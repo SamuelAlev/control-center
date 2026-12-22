@@ -2,7 +2,7 @@
 title: Sandbox dan pagar pengaman
 description: Bagaimana lapisan isolasi independen membatasi dampak agen, cara kerja mesin kebijakan terpadu allow/ask/deny, dan bagaimana push melewati Control Center.
 slug: id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Pertanyaan keamanan untuk agen AI bukanlah *"apakah agen itu tepercaya?"* — melainkan *"seberapa besar dampaknya saat agen membuat kesalahan?"* Control Center menjawabnya dengan **lapisan independen**, sehingga jika salah satu tidak tersedia, yang lain tetap bertahan.
@@ -15,7 +15,7 @@ Saat startup, `cc_server` memilih satu mode untuk seluruh server:
 - **Nonaktif (`--sandbox off`):** pemilik server secara eksplisit menjalankan agen setiap anggota tanpa batasan di host.
 - **Tidak tersedia (`sandbox=unavailable`):** host tidak memiliki backend (Windows, atau Linux yang tidak memiliki `bwrap`/`socat`). Hanya run yang dipertanggungjawabkan kepada **pemilik server** yang dapat dimulai; orang lain ditolak sebelum kredensial dibuat.
 
-Pemeriksaan tujuan berjalan di dalam sandbox sekali pakai (berhenti jika tidak ada); tinjauan tujuan selalu berjalan hanya-baca tanpa `bash`, web, atau subagen.
+Pemeriksaan tujuan berjalan di dalam sandbox sekali pakai (berhenti jika tidak ada); tinjauan tujuan selalu berjalan hanya-baca tanpa `bash`, web, atau percakapan anak.
 
 ## Lapisan pertahanan yang selalu aktif
 
@@ -23,7 +23,7 @@ Bahkan tanpa sandbox OS, lima batas tetap berlaku di setiap host:
 
 1. **Salinan repo terisolasi:** setiap space bekerja di worktree copy-on-write-nya sendiri (atau `git worktree` di Windows), tidak pernah di checkout terdaftar Anda.
 2. **Pembatasan jalur alat berkas:** alat berkas bawaan me-resolve jalur (termasuk symlink) terhadap worktree dan lampiran, memblokir penulisan di luar keduanya.
-3. **Permukaan alat mode:** mode hanya-baca (`plan`, `review`, `orchestrate`) menghapus alat yang mengubah dan langsung menolak perintah shell yang mengubah.
+3. **Permukaan alat mode:** mode hanya-baca (`plan`, `review`, `orchestrate`) menghapus alat yang mengubah dan langsung menolak perintah shell yang mengubah. Percakapan Orkestrasi tidak mengubah apa pun sendiri; percakapan anak yang dimulainya adalah percakapan Agen biasa di bawah pagar pengaman yang sama.
 4. **Pagar pengaman terpadu:** setiap panggilan alat dan panggilan skrip yang mengubah melewati satu mesin kebijakan (izinkan / tanyakan dulu / tolak). Permintaan yang tidak dijawab otomatis ditolak.
 5. **Kredensial lewat broker & env yang disterilkan:** token GitHub hanya-baca per run yang dicabut saat keluar, serta `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` yang dihapus.
 
@@ -33,7 +33,7 @@ Bahkan tanpa sandbox OS, lima batas tetap berlaku di setiap host:
 
 ## Pagar pengaman: satu mesin kebijakan, 18 kelas tindakan
 
-Setiap alat yang mengubah dipetakan ke satu atau lebih dari 18 kelas tindakan tertutup (dievaluasi di seluruh **Space > Agent > Workspace > Preset mode > Default bawaan**; spesifisitas menang lebih dulu, yang paling membatasi memutuskan seri):
+Setiap alat yang mengubah dipetakan ke satu atau lebih dari 18 kelas tindakan tertutup (dievaluasi di seluruh **Space > Ruang kerja > Preset mode > Default bawaan**; spesifisitas menang lebih dulu, yang paling membatasi memutuskan seri):
 
 | Default | Kelas tindakan |
 | --- | --- |

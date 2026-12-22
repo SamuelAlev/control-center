@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_dynamic_calls
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -23,7 +24,6 @@ class _ScopeProbeTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string'},
-      'agent_id': {'type': 'string'},
       'conversation_id': {'type': 'string'},
       'space_id': {'type': 'string'},
     },
@@ -36,22 +36,22 @@ class _ScopeProbeTool extends McpTool {
   }
 }
 
-/// Declares the delegation identities `ask_agent`/`delegate_ticket` take.
-class _DelegationProbe extends _ScopeProbeTool {
+/// Declares caller identities, as a tool that acts as its caller does.
+class _CallerProbe extends _ScopeProbeTool {
   @override
   Map<String, dynamic> get inputSchema => {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string'},
-      'from_agent_id': {'type': 'string'},
-      'delegated_by_agent_id': {'type': 'string'},
+      'requester_id': {'type': 'string'},
+      'sender_id': {'type': 'string'},
     },
   };
 }
 
 class _ForcedScopeProbe extends _ScopeProbeTool {
   @override
-  Set<String> get forcedScopeKeys => const {'space_id', 'agent_id'};
+  Set<String> get forcedScopeKeys => const {'space_id', 'conversation_id'};
 }
 
 class _EchoTool extends McpTool {
@@ -307,23 +307,23 @@ void main() {
                   // A model-supplied FOREIGN workspace must be overridden —
                   // workspace_id is the isolation boundary.
                   'workspace_id': 'ws-foreign',
-                  // An explicit agent_id is preserved (fill only when empty).
-                  'agent_id': 'agent-explicit',
+                  // An explicit conversation is preserved (fill only when
+                  // empty): it names a target.
+                  'conversation_id': 'conv-explicit',
                 },
               },
               id: 1,
             ),
             scope: const McpCallScope(
               workspaceId: 'ws-own',
-              agentId: 'agent-own',
+              runRole: RunRole.agent,
               conversationId: 'conv-1',
               spaceId: 'sp-1',
             ),
           );
 
           expect(probe.lastArgs!['workspace_id'], 'ws-own');
-          expect(probe.lastArgs!['agent_id'], 'agent-explicit');
-          expect(probe.lastArgs!['conversation_id'], 'conv-1');
+          expect(probe.lastArgs!['conversation_id'], 'conv-explicit');
           expect(probe.lastArgs!['space_id'], 'sp-1');
         },
       );
@@ -342,27 +342,28 @@ void main() {
               'arguments': {
                 'workspace_id': 'ws-foreign',
                 'space_id': 'sp-other',
-                'agent_id': 'agent-other',
+                'conversation_id': 'conv-other',
               },
             },
             id: 3,
           ),
           scope: const McpCallScope(
             workspaceId: 'ws-own',
-            agentId: 'agent-own',
+            runRole: RunRole.agent,
+            conversationId: 'conv-own',
             spaceId: 'sp-own',
           ),
         );
 
         expect(probe.lastArgs!['workspace_id'], 'ws-own');
         expect(probe.lastArgs!['space_id'], 'sp-own');
-        expect(probe.lastArgs!['agent_id'], 'agent-own');
+        expect(probe.lastArgs!['conversation_id'], 'conv-own');
       });
 
       test(
-        'a forged delegation identity is overridden by the caller',
+        'a forged caller identity is overridden by the caller',
         () async {
-          final probe = _DelegationProbe();
+          final probe = _CallerProbe();
           final scopedDispatcher = McpToolDispatcher(
             registry: McpToolRegistry([probe]),
           );
@@ -374,27 +375,28 @@ void main() {
                 'name': 'scope_probe',
                 'arguments': {
                   'workspace_id': 'ws-own',
-                  'from_agent_id': 'agent-victim',
-                  'delegated_by_agent_id': 'agent-victim',
+                  'requester_id': 'victim',
+                  'sender_id': 'victim',
                 },
               },
               id: 4,
             ),
             scope: const McpCallScope(
               workspaceId: 'ws-own',
-              agentId: 'agent-own',
+              conversationId: 'conv-1',
+              runRole: RunRole.agent,
             ),
           );
 
-          expect(probe.lastArgs!['from_agent_id'], 'agent-own');
-          expect(probe.lastArgs!['delegated_by_agent_id'], 'agent-own');
+          expect(probe.lastArgs!['requester_id'], 'conv-1');
+          expect(probe.lastArgs!['sender_id'], 'conv-1');
         },
       );
 
       test(
-        'a delegation identity without a trusted caller is dropped',
+        'a caller identity without a trusted caller is dropped',
         () async {
-          final probe = _DelegationProbe();
+          final probe = _CallerProbe();
           final scopedDispatcher = McpToolDispatcher(
             registry: McpToolRegistry([probe]),
           );
@@ -406,7 +408,7 @@ void main() {
                 'name': 'scope_probe',
                 'arguments': {
                   'workspace_id': 'ws-own',
-                  'from_agent_id': 'agent-victim',
+                  'sender_id': 'victim',
                 },
               },
               id: 5,
@@ -414,7 +416,10 @@ void main() {
             scope: const McpCallScope(workspaceId: 'ws-own'),
           );
 
-          expect(probe.lastArgs!.containsKey('from_agent_id'), isFalse);
+          expect(
+            probe.lastArgs!.containsKey('sender_id'),
+            isFalse,
+          );
         },
       );
 
@@ -438,7 +443,7 @@ void main() {
           );
 
           expect(probe.lastArgs!['workspace_id'], 'ws-any');
-          expect(probe.lastArgs!.containsKey('agent_id'), isFalse);
+          expect(probe.lastArgs!.containsKey('conversation_id'), isFalse);
         },
       );
     });

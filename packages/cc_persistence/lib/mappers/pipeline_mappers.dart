@@ -95,6 +95,7 @@ PipelineDefinition pipelineDefinitionFromRow(PipelinesTableData row) {
     isBuiltIn: row.isBuiltIn,
     isEnabled: row.isEnabled,
     maxParallelRuns: row.maxParallelRuns,
+    maxCostMicros: row.maxCostMicros,
     version: row.version,
   );
 }
@@ -151,6 +152,7 @@ PipelinesTableCompanion pipelineDefinitionToCompanion(
     isBuiltIn: Value(def.isBuiltIn),
     isEnabled: Value(def.isEnabled),
     maxParallelRuns: Value(def.maxParallelRuns),
+    maxCostMicros: Value(def.maxCostMicros),
     version: version != null ? Value(version) : const Value.absent(),
     createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
     updatedAt: Value(updatedAt),
@@ -164,6 +166,7 @@ StepKind _kindFromString(String s) => switch (s) {
   'router' => StepKind.router,
   'forEach' => StepKind.forEach,
   'terminal' => StepKind.terminal,
+  'resource' => StepKind.resource,
   _ => throw ArgumentError('Unknown step kind: $s'),
 };
 
@@ -174,4 +177,5 @@ String _kindToString(StepKind k) => switch (k) {
   StepKind.router => 'router',
   StepKind.forEach => 'forEach',
   StepKind.terminal => 'terminal',
+  StepKind.resource => 'resource',
 };

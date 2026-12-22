@@ -55,32 +55,26 @@ void main() {
     }
   });
 
-  Future<void> setPool(AccountPool pool, {String? agentId}) => settings.set(
+  Future<void> setPool(AccountPool pool) => settings.set(
     ws,
-    accountPoolKey(AccountPoolLanes.harness(provider), agentId)!,
+    accountPoolKey(AccountPoolLanes.harness(provider))!,
     jsonEncode(pool.toJson()),
   );
 
   Future<AccountPoolOrder> resolve({
-    String? agentId,
     List<String> credentialIds = const ['a', 'b', 'c'],
   }) => resolveHarnessRotationOrder(
     settings: settings,
     cooldowns: cooldowns,
     workspaceId: ws,
-    agentId: agentId,
     providerId: provider,
     credentialIds: credentialIds,
   );
 
   Future<List<String>?> order({
-    String? agentId,
     List<String> credentialIds = const ['a', 'b', 'c'],
   }) async {
-    final answer = await resolve(
-      agentId: agentId,
-      credentialIds: credentialIds,
-    );
+    final answer = await resolve(credentialIds: credentialIds);
     expect(answer.refusal, isNull);
     return answer.order;
   }
@@ -103,7 +97,7 @@ void main() {
       () async {
         await settings.set(
           ws,
-          accountPoolKey(AccountPoolLanes.harness(provider), null)!,
+          accountPoolKey(AccountPoolLanes.harness(provider))!,
           '{ not json',
         );
         expect(await order(), isNull);
@@ -123,8 +117,8 @@ void main() {
     });
 
     test('refuses with only one key left on the store', () async {
-      await setPool(const AccountPool(accountIds: ['gone']), agentId: 'ag');
-      final answer = await resolve(agentId: 'ag', credentialIds: ['a']);
+      await setPool(const AccountPool(accountIds: ['gone']));
+      final answer = await resolve(credentialIds: ['a']);
       expect(answer.refusal?.reason, RunCredentialReason.accountsRemoved);
     });
   });
@@ -182,7 +176,7 @@ void main() {
       await order();
       expect(
         settings
-            .values['$ws/${accountPoolKey(AccountPoolLanes.harness(provider), null)}.cursor'],
+            .values['$ws/${accountPoolKey(AccountPoolLanes.harness(provider))}.cursor'],
         '1',
       );
     });
@@ -195,51 +189,6 @@ void main() {
         'c',
       ], reason: 'leader first, pool order after');
     });
-  });
-
-  group('scope', () {
-    test('an agent pool overrides the workspace one', () async {
-      await setPool(const AccountPool(accountIds: ['a', 'b', 'c']));
-      await setPool(const AccountPool(accountIds: ['c']), agentId: 'agent-1');
-      expect(await order(agentId: 'agent-1'), ['c']);
-      expect(await order(), ['a', 'b', 'c']);
-    });
-
-    test(
-      'an empty agent pool falls back to the workspace, not to nothing',
-      () async {
-        // An empty list is what an editor leaves behind when the last row is
-        // removed; reading it as a deliberate opt-out would stop every run for
-        // that agent.
-        await setPool(const AccountPool(accountIds: ['a', 'b']));
-        await setPool(const AccountPool(), agentId: 'agent-1');
-        expect(await order(agentId: 'agent-1'), ['a', 'b']);
-      },
-    );
-
-    test(
-      'agent and workspace pools keep separate round-robin cursors',
-      () async {
-        await setPool(
-          const AccountPool(
-            accountIds: ['a', 'b'],
-            strategy: AccountRotationStrategy.roundRobin,
-          ),
-        );
-        await setPool(
-          const AccountPool(
-            accountIds: ['b', 'c'],
-            strategy: AccountRotationStrategy.roundRobin,
-          ),
-          agentId: 'agent-1',
-        );
-        // Advancing one must not move the other's position.
-        expect((await order())!.first, 'a');
-        expect((await order(agentId: 'agent-1'))!.first, 'b');
-        expect((await order())!.first, 'b');
-        expect((await order(agentId: 'agent-1'))!.first, 'c');
-      },
-    );
   });
 
   group('everything cooling off', () {
@@ -260,11 +209,8 @@ void main() {
 
     final settings = {
       'claude_accounts.pool': pool(['gone', 'a', 'b']),
-      'claude_accounts.pool.agent.x': pool(['gone', 'a']),
-      'claude_accounts.pool.agent.y': pool(['b']),
-      'claude_accounts.pool.agent.x.cursor': '3',
+      'claude_accounts.pool.cursor': '3',
       'harness_accounts.pool.openai': pool(['gone', 'a']),
-      'harness_accounts.pool.openai.agent.x': pool(['gone', 'b']),
       'harness_accounts.pool.openai-compat': pool(['gone', 'a']),
       'unrelated': 'value',
     };
@@ -273,40 +219,32 @@ void main() {
       jsonDecode(json) as Map<String, dynamic>,
     ).accountIds;
 
-    test('the Claude lane touches only Claude pools', () {
+    test('the Claude lane touches only the Claude pool', () {
       final out = prunedAccountPools(
         settings,
         lane: AccountPoolLanes.claudeCode,
         existing: {'a', 'b'},
       );
-      expect(out.keys, {
-        'claude_accounts.pool',
-        'claude_accounts.pool.agent.x',
-      });
+      expect(out.keys, {'claude_accounts.pool'});
       expect(ids(out['claude_accounts.pool']!), ['a', 'b']);
-      expect(ids(out['claude_accounts.pool.agent.x']!), ['a']);
     });
 
-    test("a harness lane touches only that provider's pools", () {
+    test("a harness lane touches only that provider's pool", () {
       final out = prunedAccountPools(
         settings,
         lane: AccountPoolLanes.harness('openai'),
         existing: {'a', 'b'},
       );
-      expect(out.keys, {
-        'harness_accounts.pool.openai',
-        'harness_accounts.pool.openai.agent.x',
-      });
+      expect(out.keys, {'harness_accounts.pool.openai'});
+      expect(ids(out['harness_accounts.pool.openai']!), ['a']);
     });
 
     test('leaves a pool alone rather than emptying it', () {
-      // Emptied, the agent would inherit the workspace's accounts — exactly
-      // the ones it was configured to stay off.
+      // Emptied, the pool would read as unconfigured and every credential of
+      // the lane would be spent: exactly the ones it was set to stay off.
       expect(
         prunedAccountPools(
-          {
-            'claude_accounts.pool.agent.x': pool(['gone']),
-          },
+          {'claude_accounts.pool': pool(['gone'])},
           lane: AccountPoolLanes.claudeCode,
           existing: {'a'},
         ),
@@ -333,22 +271,18 @@ void main() {
   group('accountPoolKey', () {
     test('keeps the keys existing pools were written under', () {
       expect(
-        accountPoolKey(AccountPoolLanes.claudeCode, null),
+        accountPoolKey(AccountPoolLanes.claudeCode),
         'claude_accounts.pool',
       );
       expect(
-        accountPoolKey(AccountPoolLanes.claudeCode, 'ag'),
-        'claude_accounts.pool.agent.ag',
-      );
-      expect(
-        accountPoolKey(AccountPoolLanes.harness('qwen'), 'ag'),
-        'harness_accounts.pool.qwen.agent.ag',
+        accountPoolKey(AccountPoolLanes.harness('qwen')),
+        'harness_accounts.pool.qwen',
       );
     });
 
     test('refuses a lane it does not know', () {
-      expect(accountPoolKey('anything', null), isNull);
-      expect(accountPoolKey('harness:', null), isNull);
+      expect(accountPoolKey('anything'), isNull);
+      expect(accountPoolKey('harness:'), isNull);
     });
   });
 }

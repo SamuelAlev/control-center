@@ -2,7 +2,7 @@
 title: Szójegyzék
 description: A Control Center egészében használt kulcsfogalmak közérthető meghatározásai.
 slug: hu-HU/kezikonyv/referencia/szojegyzek
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Munkaterület", "Elkülönített projektterület saját adatbázissal az ügynökök, repók, terek, dokumentumok, jegyek, memória és pipeline-ok számára. Az alkalmazáson belüli URL-ek a /workspaces/<id> előtaggal kezdődnek."],
+["Munkaterület", "Elkülönített projektterület saját adatbázissal a repók, terek, dokumentumok, jegyek, memória és pipeline-ok számára. Az alkalmazáson belüli URL-ek a /workspaces/<id> előtaggal kezdődnek."],
 ["Szerver tulajdonosa", "Az a személy, aki először beállította a szervert. Csak ő hoz létre munkaterületet, és csak ő hagyja jóvá vagy futtatja a gazdagépi végrehajtást homokozón kívül (a munkaterület-adminisztrátortól eltérően)."],
 ["Munkaterületi szerep", "Egy tag jogosultsági szintje a munkaterületen: tulajdonos, adminisztrátor, tag, megtekintő vagy vendég."],
 ["Repó-jogosultság", "Repónkénti hozzáférés egy munkaterületen: nincs, olvasás, átnézés vagy írás. A kód továbbra is olvasási jogot igényel a személy saját kódhoszt-bejelentkezésén."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Commit-aláírókulcs", "Egy SSH-aláírókulcs, amelyet a szerver hoz létre és tart a Beállítások → Ön → Commitok alatt, hogy a commitjaidat aláírja a GitHubon vagy a GitLabon."],
 ["Tér", "Az a hely, ahol személyek és ügynökök együtt dolgoznak egy témán, a beszélgetéseik között megosztott elkülönített repómásolatokkal."],
 ["Oldalsávi mappa", "Munkaterületi mappa, amely a tereket csoportosítja az oldalsávon. Megosztásig privát; a mappa szerepe a benne lévő terekre öröklődik."],
-["Beszélgetés", "Egy üzenetfolyam egy térben, saját előzménnyel és móddal."],
+["Beszélgetés", "Egy üzenetfolyam egy térben, saját előzménnyel, móddal és egy ügynökkel. Lehetnek gyermekbeszélgetései."],
 ["Szál", "Nem egymásba ágyazott beszélgetés, amely egy másik beszélgetés egy üzenetéhez van horgonyozva, friss ügynökkontextussal indul."],
-["Mód", "Beszélgetésenkénti viselkedés: Ügynök (írható), Terv (csak olvasható), Orchestráció (csak olvasható), vagy a rendszer által beállított Átnézés (csak olvasható)."],
-["Dokumentum", "Markdown-oldal alaloldalakkal, előzménnyel és élő szerkesztéssel. Megosztásig privát; személyekkel, ügynökökkel vagy a munkaterülettel osztható meg."],
+["Mód", "Beszélgetésenkénti viselkedés: Ügynök (írható), Terv (csak olvasható, egy Ön által jóváhagyott tervben végződik), Orchestrálás (gyermekbeszélgetésekre bontja a munkát, maga nem szerkeszt semmit), vagy a rendszer által beállított Átnézés (csak olvasható)."],
+["Dokumentum", "Markdown-oldal al-oldalakkal, előzménnyel és élő szerkesztéssel. Személyekkel vagy a munkaterülettel való megosztásig privát."],
 ["Vászon", "Táblás dokumentum alakzatokhoz, nyilakhoz, rajzokhoz, médiabeágyazásokhoz és szöveghez, amelyet bármely más dokumentumhoz hasonlóan lehet megosztani."],
 ["Követés, irányítás és átvétel", "A követés egy másik csapattag képernyőjét tükrözi. Az irányítás útmutatást sorba állít egy futó ügynöknek. Az átvétel szünetelteti a futtatásokat, hogy biztonságosan szerkeszthesd a munkapéldányt."],
-["Ügynök", "Egy MI-munkavégző egy munkaterületen, névvel, utasításokkal, képességekkel, adapterrel és modellel."],
-["Adapter", "Az ügynököt futtató futtató: a Control Center (beépített) vagy a Claude Code."],
+["Ügynök", "Egy beszélgetésben dolgozó modell. Egy beszélgetésnek egy ügynöke van, és minden üzenet, amelyet egy személy ír benne, ehhez az ügynökhöz kerül."],
+["Gyermekbeszélgetés", "Egy beszélgetés, amelyet egy másik beszélgetés ügynöke indított a feladat egy részére, saját címmel, feladattal, modellel és előzménnyel. A szülője alá tartozik, és befejezéskor jelentést küld neki."],
+["Ellenőrző", "Csak olvasható futtatás abban a beszélgetésben, amelyet ellenőriz, friss előzménnyel, amely a célra tett állítást vagy az ügynök munkáját átnézi."],
+["Modell és erőfeszítés", "A modell, amelyen egy beszélgetés fut, és az, hogy mennyire erősen gondolkodik. Beszélgetésenként a beviteli mezőből állítható be, a munkaterület alapértelmezésével."],
+["Adapter", "Az a sáv, amelyen egy modell fut: Control Center (built-in) vagy Claude Code."],
 ["Fiókkészlet", "Több bejelentkezés egy szolgáltatóhoz vagy a Claude Code-hoz, amelyek rögzítve, körforgásban vagy egyesével váltakoznak."],
-["Képesség", "Újrafelhasználható utasításcsomag, amelyet GitHubról történő telepítéskor átvizsgálnak és egy commithoz rögzítenek (vagy a repó skills mappájából töltenek be)."],
-["Csapat", "Vezetővel rendelkező, elnevezett ügynökcsoport. A csapatnak kiosztott jegyek a vezetőjét ébresztik."],
-["Futtatás", "Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját átirattal, naplóval és költséggel."],
+["Képesség", "Újrafelhasználható utasításcsomag, amelyet a munkaterületre GitHubról telepítenek (átvizsgálják és egy commithoz rögzítik), vagy egy repó skills mappájában szállítanak."],
+["Futtatás", "Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját átirattal, naplóval és költséggel, a Futtatások oldalon listázva."],
 ["Ébresztő", "Tartós adatbázis-kérés, amely egy ügynök futtatását indítja vagy folytatja egy időpontban vagy eseményre; a szerver újraindítását is túléli."],
 ["Ütemezés", "Szabály, amely egy ügynököt időközre, cronra, időpontra vagy önütemezett késleltetésre ébreszt, futtatási és költségplafonokkal."],
 ["Figyelő", "Szabály, amely egy ügynököt ébreszt, ha egy PR ellenőrzése, átnézése vagy összevonása, egy környezeti feladat, egy jegy vagy egy pipeline-futtatás frissül."],
 ["Cél", "Munka, amelyen egy ügynök korlátos futtatásokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja."],
-["Kérdés", "Egy követett társügynök-kérdés az Általános → Kérdések alatt; a kérdező ügynököt egyszer, az eredménnyel ébreszti."],
-["Fejlesztési javaslat", "Javasolt memória-, szabályzat-, ügynökjegyzet- vagy képességszerkesztés, amelyet egy ellenőrzött cél vagy a /refine után hoznak létre. Emberi elfogadást igényel."],
-["Memória", "Munkaterület-szintű tudás: kereshető tények, mindig beillesztett aktív szabályzatok és privát ügynöki jegyzetfüzetek."],
-["Tervstúdió", "Vizuális gráfszerkesztő tervek és forgatókönyvek vizsgálatához, becsléséhez, összevetéséhez, szerkesztéséhez és jóváhagyásához."],
-["Orchestráció", "Egy nagy cél szerepkörökre, részjegyekre és összegző lépésre bontva. A jóváhagyás determinisztikusan pipeline-ná alakítja."],
+["Jelentés", "A gyermekbeszélgetés végső válasza a szülője által rábízott munkára, amelyet a szülőnek kézbesítenek, és amely felébreszti az ügynökét."],
+["Fejlesztési javaslat", "Javasolt memória-, szabályzat- vagy képességszerkesztés, amelyet egy ellenőrzött cél vagy a /refine után hoznak létre. Emberi elfogadást igényel."],
+["Memória", "Munkaterület-szintű tudás: kereshető tények, mindig beillesztett aktív szabályzatok és minden beszélgetés munkajegyzetei."],
+["Tér-memória", "Egy tér Markdown-szövege, csatolt jegyekkel és dokumentumokkal, amelyet a térben minden futtatás olvas."],
+["Terv", "Amit a Terv módban lévő beszélgetés kézbesít: cél, lépések és tisztázások, amelyeket egy személy a beszélgetésben jóváhagy, finomít vagy elutasít. A jóváhagyás elindítja a beszélgetés ügynökét a terv szerint."],
 ["Pipeline", "Újrafelhasználható DAG-munkafolyamat ügynökfuttatásokból, szkriptekből, útválasztókból és jóváhagyásokból, amelyet kézzel vagy automatikusan lehet indítani."],
+["Agent-csomópont", "Pipeline-csomópont, amely utasításokat, modellt és képességeket tartalmaz, amelyekre az ügynököt futtató lépések hivatkoznak. Soha nem fut önmagában."],
 ["Művelettípus", "A 18 zárt hatáskategória egyike (például gitPush vagy fileDelete), amelyet a védelmi korlátok engedélyeznek, először kérdeznek, vagy megtagadnak."],
 ["Állandó jóváhagyás", "Ideiglenes, szűk térszabály, amely a jóváhagyási kártyán a Jóváhagyás gombra kattintva, 8 órára jön létre. Soha nem írja felül a Megtagadást."],
-["Autonómia-tárcsa", "Térenként és ügynökönként beállított érték: Alapértelmezett, Csak javaslat, Művelet jóváhagyással vagy Művelet szabadon."],
+["Autonómia-tárcsa", "Térenként beállított érték az ügynökeihez: Alapértelmezett, Csak javaslat, Cselekvés jóváhagyással vagy Szabad cselekvés."],
 ["Homokozó", "Az ügynökparancsok körüli operációsrendszer-szintű korlátozás (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n). Homokozó nélkül csak a szerver tulajdonosának futtatásai indulnak el."],
 ["Ügynökfuttatási átjáró", "A szerver végpontja, amely közvetíti az ügynökök Git-lekéréseit és a GitHub-feltöltéseket, a szerver által tartott tokenekkel ellenőrizve a védelmi korlátokat."],
 ["Állomás", "Eldobható gép, amelyet az ügynök élőben vezérel (böngésző, Linux-asztal, Android, iOS-szimulátor vagy terminál-VM)."],
 ["Elszigetelt környezet", "Egy VM-alapú állomás elkülönített határa: saját kernel, eldobható lemez és alapértelmezetten tiltó hálózat."],
 ["Környezet", "Egy tér futó stackjének munkaterületi definíciója (compose, CLI, folyamat, feladat vagy asztali alkalmazás), a gazdagépen vagy egy állomáson."],
 ["Kódmód", "A repl eszköz, amely egy lezárt JavaScript-szkriptet futtat más eszközök hívásához, és csak azt adja vissza, amire az ügynöknek szüksége van."],
-["Közvetlen eszköz", "Alapeszköz, amelynek teljes sémája minden kérésben utazik (fájl- és shell-eszközök, ask_user, task, todo_write, search_memory, send_message, mód-igék)."],
+["Közvetlen eszköz", "Alapeszköz, amelynek teljes sémája minden kérésben utazik (fájl- és shell-eszközök, ask_user, spawn_agent, todo_write, search_memory, send_message, mód-igék)."],
 ["Csak szkriptből hívható eszköz", "Olyan eszköz, amelyet csak egy repl-szkripten belülről lehet elérni, ha a kódmód elérhető (egyébként első használatkor töltődik be)."],
 ["Beágyazott hívás", "Egy repl-szkripten belül indított eszközhívás; ugyanazon mód-szűrőn, védelmi korlátokon és jóváhagyási kérdéseken megy át, mint a közvetlen hívás."],
 ["Kódmód-futtató", "A cc_codemode, a csomagolt folyamat, amely a repl-szkripteket operációsrendszeri zárolás alatt futtatja."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Munkaterületek és személyek
 
-**Munkaterület**: Elkülönített projektterület saját adatbázissal az ügynökök, repók, terek, dokumentumok, jegyek, memória és pipeline-ok számára. Az alkalmazáson belüli URL-ek a `/workspaces/<id>` előtaggal kezdődnek. Lásd: [Munkaterületek és együttműködés](/hu-HU/kezikonyv/fogalmak/munkateruletek/).
+**Munkaterület**: Elkülönített projektterület saját adatbázissal a repók, terek, dokumentumok, jegyek, memória és pipeline-ok számára. Az alkalmazáson belüli URL-ek a `/workspaces/<id>` előtaggal kezdődnek. Lásd: [Munkaterületek és együttműködés](/hu-HU/kezikonyv/fogalmak/munkateruletek/).
 
 **Szerver tulajdonosa**: Az a személy, aki először beállította a szervert. Csak ő hoz létre munkaterületeket, és csak ő hagyja jóvá vagy futtatja a gazdagépi végrehajtást homokozón kívül (a munkaterület-adminisztrátortól eltérően). Lásd: [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Oldalsávi mappa**: Munkaterületi mappa, amely a tereket csoportosítja az oldalsávon. Megosztásig privát; a mappaszerepek a benne lévő terekre öröklődnek.
 
-**Beszélgetés**: Egy üzenetfolyam egy térben, saját előzménnyel és móddal.
+**Beszélgetés**: Egy üzenetfolyam egy térben, saját előzménnyel, móddal és egy ügynökkel. Lehetnek gyermekbeszélgetései.
 
 **Szál**: Nem egymásba ágyazott beszélgetés, amely egy másik beszélgetés egy üzenetéhez van horgonyozva, friss ügynökkontextussal indul.
 
-**Mód**: Beszélgetésenkénti viselkedés: **Ügynök** (írható), **Terv** (csak olvasható), **Orchestrálás** (csak olvasható), vagy a rendszer által beállított **Átnézés** (csak olvasható). Lásd: [Így működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#beszélgetési-módok).
+**Mód**: Beszélgetésenkénti viselkedés: **Ügynök** (írható), **Terv** (csak olvasható, egy Ön által jóváhagyott tervben végződik), **Orchestrálás** (gyermekbeszélgetésekre bontja a munkát, maga nem szerkeszt semmit), vagy a rendszer által beállított **Átnézés** (csak olvasható). Lásd: [Így működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#beszélgetési-módok).
 
-**Dokumentum**: Markdown-oldal alaloldalakkal, előzménnyel és élő szerkesztéssel. Megosztásig privát; személyekkel, ügynökökkel vagy a munkaterülettel osztható meg. Lásd: [Dokumentumok és vásznak](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/).
+**Dokumentum**: Markdown-oldal al-oldalakkal, előzménnyel és élő szerkesztéssel. Személyekkel vagy a munkaterülettel való megosztásig privát. Lásd: [Dokumentumok és vásznak](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/).
 
 **Vászon**: Táblafehér dokumentum alakzatokhoz, nyilakhoz, rajzokhoz, médiabeágyazásokhoz és szöveghez, amelyet bármely más dokumentumhoz hasonlóan lehet megosztani.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Ügynökök és futtatások
 
-**Ügynök**: Egy MI-munkavégző egy munkaterületen, névvel, utasításokkal, képességekkel, adapterrel és modellel. Lásd: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
+**Ügynök**: Egy beszélgetésben dolgozó modell. Egy beszélgetésnek egy ügynöke van, és minden üzenet, amelyet egy személy ír benne, ehhez az ügynökhöz kerül. Lásd: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
 
-**Adapter**: Az ügynököt futtató végrehajtó: a **Control Center (built-in)**, amely közvetlenül hívja a modellszolgáltatókat, vagy a **Claude Code**. Lásd: [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
+**Gyermekbeszélgetés**: Egy beszélgetés, amelyet egy másik beszélgetés ügynöke indított a feladat egy részére, saját címmel, feladattal, modellel és előzménnyel. A szülője alá tartozik, és befejezéskor jelentést küld neki. Lásd: [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/).
+
+**Ellenőrző**: Csak olvasható futtatás abban a beszélgetésben, amelyet ellenőriz, friss előzménnyel, amely a célra tett állítást vagy az ügynök munkáját átnézi.
+
+**Modell és erőfeszítés**: A modell, amelyen egy beszélgetés fut, és az, hogy mennyire erősen gondolkodik. Beszélgetésenként a beviteli mezőből állítható be, a munkaterület alapértelmezésével. Lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/).
+
+**Adapter**: Az a sáv, amelyen egy modell fut: **Control Center (built-in)** vagy **Claude Code**. Lásd: [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
 
 **Fiókkészlet**: Több bejelentkezés egy szolgáltatóhoz vagy a Claude Code-hoz, amelyek rögzítve, körforgásban vagy egyesével váltakoznak.
 
-**Képesség**: Újrafelhasználható utasításcsomag, amelyet GitHubról telepítéskor átvizsgálnak és egy commithoz rögzítenek (vagy a repó skills mappájából töltenek be). Lásd: [Képességek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
+**Képesség**: Újrafelhasználható utasításcsomag, amelyet a munkaterületre GitHubról telepítenek (átvizsgálják és egy commithoz rögzítik), vagy egy repó skills mappájában szállítanak. Lásd: [Képességek és Munkaterület-memória](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
 
-**Csapat**: Vezetővel rendelkező, elnevezett ügynökcsoport. A csapatnak kiosztott jegyek a vezetőjét ébresztik. Lásd: [Ügynök és ügynökcsapat létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/#ügynökcsapat-építése).
-
-**Futtatás**: Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját átirattal, naplóval és költséggel.
+**Futtatás**: Egy ügynök egyetlen végrehajtása a prompttól a végéig, saját átirattal, naplóval és költséggel, a Futtatások oldalon listázva. Lásd: [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#futtatás-megkeresése).
 
 **Ébresztő**: Tartós adatbázis-kérés egy ügynök futtatásának elindítására vagy folytatására időponthoz vagy eseményhez kötve; a szerver újraindítását is túléli. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Cél**: Munka, amelyen egy ügynök korlátos futtatásokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja. Lásd: [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/).
 
-**Kérdés**: Követett társügynök-kérdés az **Általános → Kérdések** alatt; a kérdező ügynököt egyszer, az eredménnyel ébreszti.
+**Jelentés**: A gyermekbeszélgetés végső válasza a szülője által rábízott munkára, amelyet a szülőnek kézbesítenek, és amely felébreszti az ügynökét.
 
-**Fejlesztési javaslat**: Javasolt memória-, szabályzat-, ügynökjegyzet- vagy képességszerkesztés, amelyet egy ellenőrzött cél vagy a `/refine` után hoznak létre. Emberi elfogadást igényel.
+**Fejlesztési javaslat**: Javasolt memória-, szabályzat- vagy képességszerkesztés, amelyet egy ellenőrzött cél vagy a `/refine` után hoznak létre. Emberi elfogadást igényel.
 
-**Memória**: Munkaterület-szintű tudás: kereshető tények, mindig beillesztett aktív szabályzatok és privát ügynöki jegyzetfüzetek. Lásd: [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/).
+**Memória**: Munkaterület-szintű tudás: kereshető tények, mindig beillesztett aktív szabályzatok és minden beszélgetés munkajegyzetei. Lásd: [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/).
 
-**Tervstúdió**: Vizuális gráfszerkesztő tervek és forgatókönyvek vizsgálatához, becsléséhez, összevetéséhez, szerkesztéséhez és jóváhagyásához. Lásd: [Tervmód és Plan Studio](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
+**Tér-memória**: Egy tér Markdown-szövege, csatolt jegyekkel és dokumentumokkal, amelyet a térben minden futtatás olvas. Lásd: [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#tér-memória-megtartása).
 
-**Orchestráció**: Nagy cél szerepkörökre, részjegyekre és összegző lépésre bontva. A jóváhagyás determinisztikusan pipeline-ná alakítja.
+**Terv**: Amit a Terv módban lévő beszélgetés kézbesít: cél, lépések és tisztázások, amelyeket egy személy a beszélgetésben jóváhagy, finomít vagy elutasít. A jóváhagyás elindítja a beszélgetés ügynökét a terv szerint. Lásd: [Tervezés építés előtt](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#tervezés-az-építés-előtt).
 
-**Pipeline**: Újrafelhasználható DAG-munkafolyamat ügynökfuttatásokból, szkriptekből, útválasztókból és jóváhagyásokból, amelyet kézzel vagy automatikusan lehet indítani. Lásd: [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/).
+**Pipeline**: Újrafelhasználható DAG-munkafolyamat ügynökfuttatásokból, szkriptekből, útválasztókból és jóváhagyásokból, amely kézzel vagy automatikusan indítható. Lásd: [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/).
+
+**Agent-csomópont**: Pipeline-csomópont, amely utasításokat, modellt és képességeket tartalmaz, amelyekre az ügynököt futtató lépések hivatkoznak. Soha nem fut önmagában. Lásd: [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/#az-ügynök-meghatározása-amelyet-egy-lépés-futtat).
 
 ## Biztonság és gépek
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Állandó jóváhagyás**: Ideiglenes, szűk térszabály, amely a jóváhagyási kártyán a **Jóváhagyás 8 órára** gombra kattintva jön létre. Soha nem írja felül a **Tiltás** gombot.
 
-**Autonómia-tárcsa**: Tér- és ügynökpáronként beállított érték: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
+**Autonómia-tárcsa**: Térenként beállított érték az ügynökeihez: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
 
 **Homokozó**: Operációs rendszer szintű korlátozás az ügynökparancsok körül (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n). Homokozó nélkül csak a szerver tulajdonosának futtatásai indulnak el.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Kódmód**: A `repl` eszköz, amely lezárt JavaScript-szkriptet futtat más eszközök hívásához, és csak azt adja vissza, amire az ügynöknek szüksége van. Lásd: [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/).
 
-**Közvetlen eszköz**: Alapeszköz, amelynek teljes sémája minden kérésben utazik (fájl- és shell-eszközök, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, mód-igék).
+**Közvetlen eszköz**: Alapeszköz, amelynek teljes sémája minden kérésben utazik (fájl- és shell-eszközök, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, mód-igék).
 
 **Csak szkriptből hívható eszköz**: Olyan eszköz, amelyet csak egy `repl`-szkripten belülről lehet elérni, ha a kódmód elérhető (egyébként első használatkor töltődik be).
 

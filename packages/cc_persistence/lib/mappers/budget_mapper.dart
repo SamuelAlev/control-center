@@ -1,5 +1,5 @@
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/governance/domain/entities/budget_incident.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/budget_scope.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';

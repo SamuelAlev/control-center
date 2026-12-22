@@ -2,7 +2,7 @@
 title: Objetivos de larga duración
 description: Dale a un agente un objetivo que persigue a lo largo de ejecuciones acotadas y reinicios hasta que las verificaciones y una revisión confirmen que está terminado.
 slug: es-MX/manual/guias/perseguir-un-objetivo
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Un **objetivo** es trabajo que un agente sigue persiguiendo a lo largo de ejecuciones acotadas (**segmentos**) y reinicios del servidor, hasta que las verificaciones y una revisión confirmen que está terminado, una persona lo cierre o se alcance un límite. Un agente no puede cerrar un objetivo solo afirmando que ya terminó.
@@ -21,18 +21,18 @@ Escribe `/goal` en el compositor de una conversación (`/goal` solo abre una ent
 | `--max <N>` | Máximo de segmentos (por defecto, sin límite) |
 | `--days <N>` | Fecha límite en días desde ahora |
 | `--check "<cmd>"` | Comando que debe aprobarse antes de terminar (máximo 5; se ejecuta en el sandbox del worktree) |
-| `--checker <agent>` | Agente independiente que revisa la afirmación de que terminó (nombre o id) |
+| `--checker <adapter/model>` | Modelo que revisa la afirmación de que terminó, tal como lo imprime `list_models` |
 | `--fresh` | Inicia cada segmento solo desde las notas del objetivo, sin historial de chat |
 | `--unattended wait` \| `assume` | Si se pausa ante preguntas sin respuesta o se asume tras 10 min |
 
-Solo puede haber un objetivo activo por agente y por espacio de trabajo. Puedes incluir secciones estructuradas (`## Success criteria` hasta 12, `## Boundaries`, `## Stop conditions` y `## Checks`, hasta 5, con 300 s por defecto y 1,800 s como máximo, o `environment task <name>`).
+Un solo objetivo activo por conversación. Puedes incluir secciones estructuradas (`## Success criteria` hasta 12, `## Boundaries`, `## Stop conditions` y `## Checks`, hasta 5, con 300 s por defecto y 1,800 s como máximo, o `environment task <name>`).
 
 ## Cómo avanza un objetivo y cómo termina
 
 Después de cada segmento, el servidor revisa el progreso:
 
 - **Hizo progreso:** inicia el siguiente segmento.
-- **Esperando una reactivación configurada** (programación, vigilancia, pregunta o ticket delegado): espera a que se cumpla.
+- **Esperando una reactivación configurada** (programación, vigilancia o conversación hija): espera a que se cumpla.
 - **Sin progreso (3 seguidos):** pausa (*Sin progreso en sus últimos segmentos*).
 - **Falló (3 seguidos):** el objetivo falla.
 - **Preguntó a una persona:** pausa (**Necesita a una persona**).
@@ -41,7 +41,7 @@ Después de cada segmento, el servidor revisa el progreso:
 Cuando el agente llama a `complete_goal` con evidencia:
 
 1. **Las verificaciones se ejecutan** dentro de un sandbox (nunca directamente en el host; si no hay sandbox, el objetivo se detiene para una persona).
-2. **Un revisor evalúa** el resultado (el revisor del objetivo, el del espacio o el propio agente; la autorrevisión se marca como **Verificado por sí mismo**). Usar un revisor de otro proveedor evita puntos ciegos.
+2. **Un revisor evalúa** el resultado (el verificador del objetivo; si no tiene, el del espacio; si tampoco, el modelo propio de la conversación; la autorrevisión se marca como **Verificado por sí mismo**). Usar un verificador de otro proveedor evita puntos ciegos.
 3. **Veredicto:** *Hecho* completa el objetivo. *No hecho* devuelve los hallazgos al agente (tras 3 rechazos o un veredicto incierto, el objetivo espera a que tú decidas).
 
 ## Seguimiento, control y reglas sin supervisión
@@ -55,7 +55,7 @@ Sigue el progreso en la tarjeta **Objetivos** del panel **General**, en la pesta
 
 ## Mejoras después de un objetivo
 
-Después de que la verificación pase (o con `/refine`), una revisión breve de solo lectura (máximo `$1`) puede proponer datos de memoria, políticas, notas de agente o ediciones de skills en **Ajustes → Espacio de trabajo → Memoria → Mejoras**. Nada cambia hasta que se acepte (las ediciones de skills y las políticas del espacio requieren un administrador, y las ediciones de skills requieren antes una evaluación).
+Después de que la verificación pase (o con `/refine`), una revisión breve de solo lectura (máximo `$1`) puede proponer hechos de memoria, políticas o ediciones de skills en **Ajustes → Espacio de trabajo → Memoria → Mejoras**. Nada cambia hasta que se acepte (las ediciones de skills y las políticas del espacio de trabajo requieren un administrador; las ediciones de skills requieren antes una evaluación).
 
 Los objetivos también pueden ejecutarse dentro de pipelines con el paso **Pursue a goal** (`goal.pursue`).
 

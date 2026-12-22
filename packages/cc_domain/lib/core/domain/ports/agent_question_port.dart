@@ -50,7 +50,6 @@ class AgentQuestionRequest {
     this.options = const [],
     this.allowFreeText = false,
     this.multiSelect = false,
-    this.askedByAgentId,
     this.askedByName,
     this.runId,
     this.origin,
@@ -82,10 +81,7 @@ class AgentQuestionRequest {
   /// Whether more than one option may be selected.
   final bool multiSelect;
 
-  /// Agent id that asked (used as the message sender).
-  final String? askedByAgentId;
-
-  /// Display name of the asking agent.
+  /// Display label of the asking agent.
   final String? askedByName;
 
   /// The run (run-log id) that is blocked on the answer, when the asker

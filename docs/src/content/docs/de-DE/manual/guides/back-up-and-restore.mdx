@@ -2,7 +2,7 @@
 title: Sichern und wiederherstellen
 description: Live-Momentaufnahmen der Installation erstellen, Sicherungen von Arbeitsbereichen planen, Arbeitsbereiche zwischen Servern verschieben und Kopien außerhalb des Hosts synchronisieren.
 slug: de-DE/handbuch/anleitungen/sichern-und-wiederherstellen
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Momentaufnahmen und Übertragungen verwaltest du unter **Einstellungen → Server → Wartung → Sicherung & Wiederherstellung** (Desktop- oder Web-App; auf Telefonen nicht verfügbar). Aufbau, Grenzwerte und Validierungsregeln der Snapshots findest du in der [Referenz zur cc_server-CLI und zu Sicherungen](/de-DE/handbuch/referenz/cc-server-cli/#backup-export-und-import).
@@ -12,7 +12,7 @@ Momentaufnahmen und Übertragungen verwaltest du unter **Einstellungen → Serve
 - **Arbeitsbereich aus beliebiger Quelle wiederherstellen:** der Server-Eigentümer, der außerdem Eigentümer dieses Arbeitsbereichs sein muss.
 
 :::caution[Nur Datenbanken, unverschlüsselt]
-Sicherungen enthalten nur SQLite-Datenbanken — **nicht** `secrets.json` (Pairing-Schlüssel, Anbieter-Anmeldungen, SSO, Webhooks), eingefügte Bilder (`blobs/`), `chat_credentials/`, `skills/`, `agents/` oder `meetings/`. Bewahre Kopien privat auf und kopiere diese Ordner separat, wenn du einen Host neu aufsetzt.
+Sicherungen enthalten nur SQLite-Datenbanken — **nicht** `secrets.json` (Pairing-Schlüssel, Anbieter-Anmeldungen, SSO, Webhooks), eingefügte Bilder (`blobs/`), `chat_credentials/`, `skills/` oder `meetings/`. Bewahre Kopien privat auf und kopiere diese Ordner separat, wenn du einen Host neu aufsetzt.
 :::
 
 ## Momentaufnahmen erstellen und Sicherungen planen

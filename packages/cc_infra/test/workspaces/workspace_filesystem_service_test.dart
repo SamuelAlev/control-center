@@ -51,9 +51,7 @@ void main() {
       await fs.ensureSpaceDir('ws-1', 'c-1');
       await fs.ensureSpaceDir('ws-1', 'c-1'); // no throw
       expect(
-        Directory(
-          p.join(tempRoot.path, 'ws-1', 'spaces', 'c-1'),
-        ).existsSync(),
+        Directory(p.join(tempRoot.path, 'ws-1', 'spaces', 'c-1')).existsSync(),
         isTrue,
       );
     });
@@ -71,31 +69,10 @@ void main() {
         p.join(tempRoot.path, 'ws-1', 'skills', 'git', 'SKILL.md'),
       );
     });
-
-    test('agentsDir nests under the workspace', () async {
-      expect(
-        await fs.agentsDir('ws-1'),
-        p.join(tempRoot.path, 'ws-1', 'agents'),
-      );
-    });
-
-    test('agentFilePath ends with AGENTS.md', () async {
-      expect(
-        await fs.agentFilePath('ws-1', 'qa'),
-        p.join(tempRoot.path, 'ws-1', 'agents', 'qa', 'AGENTS.md'),
-      );
-    });
-
-    test('agentSkillsLinkDir nests under .agents/skills', () async {
-      expect(
-        await fs.agentSkillsLinkDir('ws-1', 'qa'),
-        p.join(tempRoot.path, 'ws-1', 'agents', 'qa', '.agents', 'skills'),
-      );
-    });
   });
 
-  group('workspace + agent dirs', () {
-    test('ensureWorkspaceDirs creates skills and agents', () async {
+  group('workspace dirs', () {
+    test('ensureWorkspaceDirs creates the workspace and its skills', () async {
       await fs.ensureWorkspaceDirs('ws-1');
       expect(Directory(p.join(tempRoot.path, 'ws-1')).existsSync(), isTrue);
       expect(
@@ -104,64 +81,13 @@ void main() {
       );
       expect(
         Directory(p.join(tempRoot.path, 'ws-1', 'agents')).existsSync(),
-        isTrue,
+        isFalse,
       );
     });
 
     test('ensureWorkspaceDirs is idempotent', () async {
       await fs.ensureWorkspaceDirs('ws-1');
       await fs.ensureWorkspaceDirs('ws-1');
-    });
-
-    test('ensureAgentDir creates the per-agent directory', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.ensureAgentDir('ws-1', 'qa');
-      expect(
-        Directory(p.join(tempRoot.path, 'ws-1', 'agents', 'qa')).existsSync(),
-        isTrue,
-      );
-    });
-  });
-
-  group('agent file CRUD', () {
-    test('writeAgentFile creates the dir and writes AGENTS.md', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeAgentFile('ws-1', 'qa', 'body');
-      final f = File(
-        p.join(tempRoot.path, 'ws-1', 'agents', 'qa', 'AGENTS.md'),
-      );
-      expect(f.existsSync(), isTrue);
-      expect(f.readAsStringSync(), 'body');
-    });
-
-    test('deleteAgentDir removes the agent directory', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeAgentFile('ws-1', 'qa', 'body');
-      await fs.deleteAgentDir('ws-1', 'qa');
-      expect(
-        Directory(p.join(tempRoot.path, 'ws-1', 'agents', 'qa')).existsSync(),
-        isFalse,
-      );
-    });
-
-    test('deleteAgentDir is a no-op when the dir is missing', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.deleteAgentDir('ws-1', 'missing');
-    });
-
-    test('listAgentSlugs returns empty when agents dir is missing', () async {
-      expect(await fs.listAgentSlugs('ws-1'), isEmpty);
-    });
-
-    test('listAgentSlugs returns only directories', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeAgentFile('ws-1', 'qa', 'a');
-      await fs.writeAgentFile('ws-1', 'arch', 'b');
-      // A stray file in agents/ should be ignored.
-      await File(
-        p.join(tempRoot.path, 'ws-1', 'agents', 'stray.txt'),
-      ).writeAsString('x');
-      expect((await fs.listAgentSlugs('ws-1')).toSet(), {'qa', 'arch'});
     });
   });
 
@@ -209,119 +135,6 @@ void main() {
 
     test('listSkillSlugs returns empty when skills dir is missing', () async {
       expect(await fs.listSkillSlugs('ws-1'), isEmpty);
-    });
-  });
-
-  group('syncAgentSkillLinks', () {
-    Set<String> linkNames() {
-      // On macOS a directory-symlink shows up as _Directory in listSync, so
-      // identify links via FileSystemEntity.type with followLinks:false rather
-      // than whereType<Link>.
-      final dir = Directory(
-        p.join(tempRoot.path, 'ws-1', 'agents', 'qa', '.agents', 'skills'),
-      );
-      return dir
-          .listSync()
-          .where(
-            (e) =>
-                FileSystemEntity.typeSync(e.path, followLinks: false) ==
-                FileSystemEntityType.link,
-          )
-          .map((e) => p.basename(e.path))
-          .toSet();
-    }
-
-    test('creates symlinks for wanted slugs', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      // Target skills must exist for the symlink target path to be sensible.
-      await fs.writeSkillFile('ws-1', 'git', 'a');
-      await fs.writeSkillFile('ws-1', 'review', 'b');
-
-      // Sync: link git and review.
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git', 'review']);
-      expect(linkNames(), {'git', 'review'});
-    });
-
-    test('adds new wanted symlinks alongside existing ones', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeSkillFile('ws-1', 'git', 'a');
-      await fs.writeSkillFile('ws-1', 'review', 'b');
-      await fs.writeSkillFile('ws-1', 'old', 'c');
-
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git', 'review']);
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git', 'old']);
-      // git kept, old added.
-      expect(linkNames(), containsAll(['git', 'old']));
-    });
-
-    test('is idempotent when the wanted set is unchanged', () async {
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeSkillFile('ws-1', 'git', 'a');
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git']);
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git']);
-      expect(linkNames(), {'git'});
-    });
-  });
-
-  group('syncAgentSkillLinks quarantine filter', () {
-    Set<String> linkNames() {
-      final dir = Directory(
-        p.join(tempRoot.path, 'ws-1', 'agents', 'qa', '.agents', 'skills'),
-      );
-      return dir
-          .listSync()
-          .where(
-            (e) =>
-                FileSystemEntity.typeSync(e.path, followLinks: false) ==
-                FileSystemEntityType.link,
-          )
-          .map((e) => p.basename(e.path))
-          .toSet();
-    }
-
-    test('a refused slug never gains a link', () async {
-      final gated = WorkspaceFilesystemService(
-        paths,
-        linkFilter: (ws, slug) async => slug != 'quarantined',
-      );
-      await gated.ensureWorkspaceDirs('ws-1');
-      await gated.writeSkillFile('ws-1', 'git', 'a');
-      await gated.writeSkillFile('ws-1', 'quarantined', 'b');
-
-      await gated.syncAgentSkillLinks('ws-1', 'qa', ['git', 'quarantined']);
-      expect(linkNames(), {'git'});
-    });
-
-    test('a refused slug loses an existing link on the next sync', () async {
-      // No filter yet: the skill links normally.
-      await fs.ensureWorkspaceDirs('ws-1');
-      await fs.writeSkillFile('ws-1', 'git', 'a');
-      await fs.writeSkillFile('ws-1', 'quarantined', 'b');
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git', 'quarantined']);
-      expect(linkNames(), {'git', 'quarantined'});
-
-      // The verdict flips to quarantine (filter attached post-construction,
-      // exactly like the runtime wires it over SkillBundleService): the same
-      // attachment list now reconciles the link away.
-      fs.linkFilter = (ws, slug) async => slug != 'quarantined';
-      await fs.syncAgentSkillLinks('ws-1', 'qa', ['git', 'quarantined']);
-      expect(linkNames(), {'git'});
-    });
-
-    test('the filter is consulted per workspace', () async {
-      final seen = <String>[];
-      final gated = WorkspaceFilesystemService(
-        paths,
-        linkFilter: (ws, slug) async {
-          seen.add('$ws:$slug');
-          return true;
-        },
-      );
-      await gated.ensureWorkspaceDirs('ws-1');
-      await gated.writeSkillFile('ws-1', 'git', 'a');
-      await gated.syncAgentSkillLinks('ws-1', 'qa', ['git']);
-      expect(linkNames(), {'git'});
-      expect(seen, ['ws-1:git']);
     });
   });
 

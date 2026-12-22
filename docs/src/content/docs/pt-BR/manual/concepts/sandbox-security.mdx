@@ -2,7 +2,7 @@
 title: Sandboxes e salvaguardas
 description: Como camadas de contenção independentes limitam o raio de impacto de um agente, como funciona o motor unificado de políticas permitir / perguntar / negar e como os pushes passam pelo Control Center.
 slug: pt-BR/manual/conceitos/sandbox-e-seguranca
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 A pergunta de segurança sobre agentes de IA não é *“o agente é confiável?”*; é *“qual é o raio de impacto quando ele comete um erro?”*. O Control Center responde com **camadas independentes**, de modo que, se uma estiver indisponível, as outras continuam valendo.
@@ -15,7 +15,7 @@ Na inicialização, o `cc_server` escolhe um modo para todo o servidor:
 - **Desligado (`--sandbox off`):** o proprietário do servidor executa explicitamente os agentes de todos os membros sem confinamento no host.
 - **Indisponível (`sandbox=unavailable`):** o host não tem backend (Windows, ou Linux sem `bwrap`/`socat`). Apenas execuções pelas quais o **proprietário do servidor** responde são iniciadas; todos os demais são recusados antes que as credenciais sejam emitidas.
 
-As verificações de objetivo rodam dentro de um sandbox de uso único (parando se nenhum existir); as revisões de objetivo sempre rodam somente leitura, sem `bash`, web ou subagentes.
+As verificações de objetivo rodam dentro de um sandbox de uso único (parando se nenhum existir); as revisões de objetivo sempre rodam somente leitura, sem `bash`, web ou conversas filhas.
 
 ## Camadas de defesa sempre ativas
 
@@ -23,7 +23,7 @@ Mesmo sem sandbox do SO, cinco fronteiras valem em todos os hosts:
 
 1. **Cópias de repositório isoladas:** cada espaço trabalha em seu próprio worktree de copy-on-write (ou `git worktree` no Windows), nunca no checkout registrado por você.
 2. **Confinamento de caminho das ferramentas de arquivo:** as ferramentas de arquivo integradas resolvem os caminhos (links simbólicos incluídos) em relação ao worktree e aos anexos, bloqueando gravações fora deles.
-3. **Superfície de ferramentas do modo:** os modos somente leitura (`plan`, `review`, `orchestrate`) removem ferramentas mutáveis e negam diretamente comandos de shell mutáveis.
+3. **Superfície de ferramentas do modo:** os modos somente leitura (`plan`, `review`, `orchestrate`) removem ferramentas mutáveis e negam diretamente comandos de shell mutáveis. Uma conversa no modo Orquestração não edita nada por conta própria; as conversas filhas que ela inicia são conversas comuns do modo Agente, sob as mesmas barreiras de proteção.
 4. **Salvaguardas unificadas:** toda chamada de ferramenta mutável e toda chamada de script passa por um único motor de políticas (permitir / perguntar primeiro / negar). Prompts sem resposta são negados automaticamente.
 5. **Credenciais intermediadas e ambiente sanitizado:** tokens do GitHub somente leitura por execução, revogados ao sair, além da remoção de `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ O `git` de um agente não tem credenciais, e o token `gh` dele é somente leitur
 
 ## Salvaguardas: um motor de políticas, 18 classes de ação
 
-Cada ferramenta mutável é mapeada para uma ou mais das 18 classes de ação fechadas (avaliadas em **Espaço > Agente > Espaço de trabalho > Predefinição de modo > Padrão embutido**; a especificidade vence primeiro, e a mais restritiva desempata):
+Cada ferramenta mutável é mapeada para uma ou mais das 18 classes de ação fechadas (avaliadas em **Espaço > Espaço de trabalho > Predefinição de modo > Padrão embutido**; a especificidade vence primeiro, e a mais restritiva desempata):
 
 | Padrão | Classes de ação |
 | --- | --- |

@@ -76,6 +76,16 @@ abstract interface class WakeAdmissionGuard {
   Future<WakeAdmission> admit(Wake wake, {required DateTime now});
 }
 
+/// A [WakeAdmissionGuard] that holds something for a wake it admits (a
+/// parent's running slot) until the wake's run starts. The queue tells it
+/// when the delivery of a wake every check admitted is over, whatever it
+/// came to (a run, a live run's lane, a deferral, a skip, a refused
+/// dispatch), so nothing stays held for a run that did not start.
+abstract interface class WakeAdmissionRelease {
+  /// The delivery of [wake], admitted, is over. Must not throw.
+  void admittedNotStarted(Wake wake);
+}
+
 /// What [Wake] delivery came to, for a producer that delivers at once
 /// (`WakeQueueService.enqueueAndDeliver`).
 sealed class WakeReceipt {
@@ -104,7 +114,7 @@ final class WakePushed extends WakeReceipt {
 /// The wake is waiting, for [kind]: `not_due`, `quiet_window`, a deferral
 /// reason (`take_over`, `rate_cap_conversation`, `rate_cap_workspace`,
 /// `live_run_no_input`, `live_run_other_options`, `live_run_other_person`,
-/// `budget_blocked`, `agent_paused`, a guard's reason), `held`.
+/// `budget_blocked`, a guard's reason), `held`.
 final class WakeWaiting extends WakeReceipt {
   /// Creates the receipt.
   const WakeWaiting(this.kind);
@@ -172,15 +182,21 @@ abstract final class WakeStateReasons {
   /// The target agent is retired (archived): the wake is skipped.
   static const String agentNotDispatchable = 'agent_not_dispatchable';
 
-  /// The target agent is paused: the wake waits (it expires after its
-  /// bound, `WakeQueueService.maxWaitOnRefusal`, with this kind).
-  static const String agentPaused = 'agent_paused';
+  /// The conversation is archived (with its tree): nothing runs in it
+  /// until a person reopens it.
+  static const String conversationArchived = 'conversation_archived';
+
+  /// The conversation is open but its space is archived (its trees are
+  /// being reopened by the space's restore): the wake waits for the
+  /// restore, looked at again in a minute.
+  static const String spaceArchived = 'space_archived';
 
   /// The person the wake acts for is no longer a member.
   static const String personRemoved = 'person_removed';
 
-  /// The agent's or workspace's budget blocks a run: the wake waits, as
-  /// for [agentPaused].
+  /// The agent's or workspace's budget blocks a run: the wake waits (it
+  /// expires after its bound, `WakeQueueService.maxWaitOnRefusal`, with this
+  /// kind).
   static const String budgetBlocked = 'budget_blocked';
 
   /// A person holds the conversation's worktree.

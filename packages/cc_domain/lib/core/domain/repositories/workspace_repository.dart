@@ -83,3 +83,18 @@ final class DeletedWorkspaceException implements Exception {
   String toString() =>
       'DeletedWorkspaceException: workspace $workspaceId was deleted';
 }
+
+/// Thrown when a workspace database is asked for while a restore replaces
+/// its file: no connection may open on the file being replaced.
+final class WorkspaceFileReplacingException implements Exception {
+  /// Creates the exception for [workspaceId].
+  const WorkspaceFileReplacingException(this.workspaceId);
+
+  /// The workspace whose file is being replaced.
+  final String workspaceId;
+
+  @override
+  String toString() =>
+      'WorkspaceFileReplacingException: workspace $workspaceId is being '
+      'restored; try again in a moment';
+}

@@ -1,0 +1,76 @@
+---
+title: Model ve efor seçme
+description: Bir konuşmanın çalışacağı modeli ve akıl yürütme eforunu seçin, bunları konuşma sırasında değiştirin ve çalışma alanı varsayılanını ile kısa işler modelini ayarlayın.
+slug: tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Her konuşma bir **model** ve bir **efor** düzeyinde çalışır. Model, bağlı bir sağlayıcıdan gelir ve bir şeritte (**Control Center (yerleşik)** ya da **Claude Code**) çalışır; efor ise o modelin kabul ettiği düzeylerden biridir. Talimatlar mesajlarınızdan, alan belleğinden ve çalışma alanının becerilerinden gelir.
+
+## Başlamadan önce
+
+- Bir model sağlayıcısını **Ayarlar → Sunucu → Model sağlayıcıları** altında bağlayın ya da Claude Code CLI'yi sunucu makinesine kurun. Bkz. [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
+- Model listesi yalnızca çalışma alanının izin verdiği sağlayıcıların modellerini gösterir.
+
+## Henüz hiçbir model çalışamadığında
+
+Çalışma alanında hiçbir model çalışamadan önce bir konuşmayı açıp mesaj yazabilirsiniz; ancak henüz hiçbir ajan bunu yanıtlayamaz. Sunucu çalışma alanı için hiçbir model listelemediğinde (hiçbir sağlayıcı bağlı değilse, sunucuda Claude Code CLI kurulu değilse ya da çalışma alanının izin verdiği bir model yoksa):
+
+- Yazma alanının üzerinde bir bildirim bunu söyler ve model çipi **Bir sağlayıcıda oturum açın** yazar.
+- Gönder düğmesi kapalıdır. Taslağınız kalır.
+- Sunucu sahibi model çipine ya da **Sağlayıcıları aç** düğmesine tıklayarak **Ayarlar → Sunucu → Model sağlayıcıları** bölümüne gidebilir ve orada oturum açabilir.
+- Diğer herkes **Kullanılabilir model yok** görür ve sunucu sahibinden bir sağlayıcıda oturum açması istenir, çünkü sağlayıcıları yalnızca sunucu sahibi bağlayabilir.
+- Bildirim, bir model listelendiği anda, yeniden başlatmaya gerek kalmadan kendiliğinden kaybolur: Ayarlar'dan geri döndüğünüzde, uygulamaya tekrar geçtiğinizde ya da **Yeniden kontrol et** düğmesine tıkladığınızda.
+
+Telefonda aynı bildirim, telefonda sağlayıcılar sayfası olmadığından, oturum açılacak masaüstü ya da web sayfasını belirtir ve **Yeniden dene** düğmesi sunar.
+
+Sunucu bir sağlayıcının model listesini o anda okuyamazsa, bildirim bunun yerine listenin okunamadığını söyler. Bu durumda hiçbir şey engellenmez: yine de gönderebilirsiniz; **Yeniden kontrol et** (ya da **Model ve efor** içindeki **Yeniden dene**) listeyi yeniden okur.
+
+Claude Code, sunucudaki CLI'nin bildirdiği modelleri listeler. Sunucu bu listeyi okuyamazsa (CLI yanıt vermezse), Claude Code model ailelerini (Opus, Sonnet, Haiku ve Fable) efor düzeyleri olmadan sunar; bir konuşmada ya da varsayılan olarak zaten ayarlı bir Claude Code modeli kullanılmaya devam eder ve çalıştırmanın kendisi Claude Code'un bu modeli çalıştırıp çalıştıramadığını gösterir. Ardından **Model ve efor**, listenin altında Claude Code'un modellerini okuyamadığını bildirir ve **Yeniden dene** ile yeniden okuyabilirsiniz. Liste, **Model ve efor** bölümünü açtığınızda ya da uygulamaya geri döndüğünüzde de yeniden okunur; böylece CLI yanıt verdiğinde (örneğin oturum açtıktan sonra) gerçek modelleri gösterir.
+
+## Bir konuşma için model seçme
+
+1. Yazma alanının araç çubuğunda, mod seçicinin yanındaki model çipine tıklayın.
+2. **Model ve efor** bölümünde listeyi arayın ya da kaydırın. Modeller şeritlere göre gruplanmıştır.
+3. **Efor** kaydırıcısını hareket ettirin. Vurgulanan modelin düzeylerini gösterir; düzeyi olmayan bir model için gizlenir.
+4. `Enter` tuşuna basın ya da **Uygula** düğmesine tıklayın.
+
+Konuşmanın kendi seçimini bırakıp bunun yerine çalışma alanı varsayılanını izlemek için **Çalışma alanı varsayılanını kullan** seçeneğini seçin. Sunucu varsayılanı çalıştıramadığında bu seçenek sunulmaz.
+
+Yeni bir konuşma, bu çalışma alanında en son seçtiğiniz modelle başlar; hiçbirini seçmediyseniz çalışma alanı varsayılanıyla başlar. İkisi de yoksa, gönderdiğinizde önce **Model ve efor** açılır ve taslağınız korunur; seçim yaptıktan sonra yeniden gönderin. Bu çalışma alanının artık çalıştıramadığı, daha önce seçtiğiniz bir model (sağlayıcısının bağlantısı kesildiyse ya da sağlayıcı onu listelemeyi bıraktıysa) gönderilmek yerine unutulur. Bir mesaj, yeni bir ileti dizisi ya da bir çekme isteğindeki çakışmanın **Yapay zekâya sor** ile devri, çalışma alanı modelini artık çalıştıramadığı için reddedilirse, Control Center bunu söyler ve **Model ve efor** açılır; böylece başka bir model seçip devam edebilirsiniz. Konuşmanın kendi modeli yoksa ve çalışma alanı varsayılanı bu sunucunun çalıştıramadığı bir model ise (örneğin, bu modelin çalışma yolu sunucuda kurulu değilse), mesaj varsayılanın çalıştırılamadığını söyler ve **Model ve efor**, **Çalışma alanı varsayılanını kullan** seçeneği olmadan açılır. Seçim yaptıktan sonra yeniden reddedilen bir gönderim nedenini söyler. Başarısız bir turda **Yeniden dene**, bu sunucu konuşmanın modelini (ya da ona geri düşeceği varsayılanı) çalıştıramıyorsa aynı şekilde reddedilir ve bunu söyler; önce model çipiyle başka bir model seçin, sonra yeniden deneyin.
+
+## Konuşma sırasında modeli değiştirme
+
+Çipi açın ve istediğiniz zaman başka bir model seçin. Değişiklik bir sonraki çalıştırmadan itibaren geçerli olur; zaten akmakta olan bir çalıştırma, başladığı modeli korur.
+
+- **Aynı şerit:** bir sonraki çalıştırma konuşmanın oturumunu sürdürür.
+- **Başka bir şerit** (yerleşikten Claude Code'a ya da tersine): bir sonraki çalıştırma bunun yerine yeni bir oturum başlatır ve yakın konuşma geçmişini (50.000 karakterle sınırlı) alır.
+
+Alana yazabilen herkes bir konuşmanın modelini değiştirebilir. Alt sohbetler, ajan onlar için başka bir model seçmedikçe üst öğelerinin modeliyle başlar; bkz. [Alt sohbetlerle çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/).
+
+:::tip[İstem önbelleklerini sıcak tutun]
+Modelin ya da eforun her değiştirilmesi soğuk bir önbellek başlatır. Değişikliği yalnızca görev değiştiğinde yapın, tur tur değil.
+:::
+
+## Çalışma alanı varsayılanını ve kısa işler modelini ayarlama
+
+**Ayarlar → Çalışma alanı → Modeller** bölümünü açın. Bunları yalnızca çalışma alanı yöneticileri değiştirebilir.
+
+- **Varsayılan model:** model adı vermeyen bir konuşmanın, pipeline düğümünün ya da zamanlamanın çalışacağı model. Yeni bir çalışma alanı, oluşturulduğunda sunucunun çalıştırabildiği bir modelle başlar (örneğin CLI o zamana kadar kuruluysa bir Claude Code modeli). Hiçbir model henüz çalışamıyorsa, üst düzey bir konuşma için birinin ilk modeli seçene kadar varsayılan yoktur; bu seçim varsayılanı belirler ve kısa bir mesaj bunu ve nerede değiştirileceğini söyler. Modelleri okunamamış bir çalışma yolundan (örneğin Claude Code'un model aileleri) yapılan seçim çalışır, ama asla varsayılan olmaz. Sonraki bir seçim onun yerini asla almaz; bir ileti dizisi ya da alt sohbet için yapılan seçim ise hiçbir zaman varsayılanı ayarlamaz. Etkinlik günlüğü bunu, bir üyenin seçiminin çalışma alanı varsayılanına dönüştüğü şeklinde kaydeder. Burada değiştirin. Varsayılan yoksa, biri seçilene kadar model adı vermeyen bir çalıştırma reddedilir (zamanlamanın atlanan tetiklemesi ve reddedilen gönderim ikisi de bunu söyler).
+- **Kısa işler için model:** konuşma başlıkları, `/btw` ve `/handoff` yanıtları ile `/goal` görüşmesi. **Otomatik**, varsayılan modelin sağlayıcısından hızlı bir model seçer. Varsayılan da kısa işler modeli de yoksa bu özellikler kapalıdır.
+- **Aylık bütçe:** çalışma alanının çalıştırmalarının bir ayda en fazla maliyeti; bkz. [Aylık çalışma alanı bütçesi belirleme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#aylık-çalışma-alanı-bütçesi-belirleme).
+
+## Bir çalıştırmanın hangi modeli kullandığını denetleme
+
+**Gözlemlenebilirlik → Çalıştırmalar** bölümünü açın (ya da komut paletindeki **Ajan çalışmaları**). Her çalıştırma kullandığı modeli listeler; karşılaştırmak için **Model** ile süzün. Bkz. [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#bir-çalıştırmayı-bulma).
+
+## İlgili kılavuzlar
+
+- [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
+- [Alt sohbetlerle çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
+
+## İlgili kavramlar
+
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)

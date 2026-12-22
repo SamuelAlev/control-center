@@ -1,10 +1,11 @@
-import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/ticket_providers.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The workspace's creation status and optional agent assignment.
+/// The new ticket's creation status and optional assignee (a workspace
+/// member).
 class TicketCreationOptions extends StatelessWidget {
   const TicketCreationOptions({
     super.key,
@@ -12,7 +13,7 @@ class TicketCreationOptions extends StatelessWidget {
     required this.onStatusChanged,
     required this.assignee,
     required this.onAssigneeChanged,
-    required this.agents,
+    required this.assignees,
     this.enabled = true,
   });
 
@@ -20,7 +21,7 @@ class TicketCreationOptions extends StatelessWidget {
   final ValueChanged<String> onStatusChanged;
   final String? assignee;
   final ValueChanged<String?> onAssigneeChanged;
-  final AsyncValue<List<AgentDto>> agents;
+  final AsyncValue<List<TicketAssignee>> assignees;
   final bool enabled;
 
   @override
@@ -53,11 +54,11 @@ class TicketCreationOptions extends StatelessWidget {
         const SizedBox(height: 20),
         Text(l10n.assign, style: TextStyle(color: t.textSecondary)),
         const SizedBox(height: 8),
-        if (agents.isLoading)
+        if (assignees.isLoading)
           const CcSpinner(size: 20)
-        else if (agents.hasError)
+        else if (assignees.hasError)
           Text(
-            agents.error.toString(),
+            assignees.error.toString(),
             style: TextStyle(color: t.textErrorPrimary),
           )
         else
@@ -73,14 +74,16 @@ class TicketCreationOptions extends StatelessWidget {
                 onPressed: enabled ? () => onAssigneeChanged(null) : null,
                 child: Text(l10n.mobileTicketUnassigned),
               ),
-              for (final agent in agents.value ?? <AgentDto>[])
+              for (final person in assignees.value ?? <TicketAssignee>[])
                 CcButton(
                   size: CcButtonSize.lg,
-                  variant: assignee == agent.id
+                  variant: assignee == person.userId
                       ? CcButtonVariant.line
                       : CcButtonVariant.secondary,
-                  onPressed: enabled ? () => onAssigneeChanged(agent.id) : null,
-                  child: Text(agent.name),
+                  onPressed: enabled
+                      ? () => onAssigneeChanged(person.userId)
+                      : null,
+                  child: Text(person.name),
                 ),
             ],
           ),

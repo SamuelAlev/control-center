@@ -39,8 +39,9 @@ const List<MagicKeyword> builtinMagicKeywords = [
     word: 'orchestrate',
     instruction:
         'Treat this as substantial work to be run in parallel. Scope the full '
-        'task first, split it into genuinely independent pieces, delegate '
-        'them concurrently with the task tool, and VERIFY each result before '
+        'task first, split it into genuinely independent pieces, hand them '
+        'to child conversations with spawn_agent, and VERIFY each result '
+        'before '
         'building on it. Keep going until the whole request is complete — do '
         'not stop after the first phase.',
   ),

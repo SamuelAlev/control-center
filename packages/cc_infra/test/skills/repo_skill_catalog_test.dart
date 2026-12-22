@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cc_domain/features/skills/domain/ports/skill_scan_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
+import 'package:cc_domain/features/skills/domain/value_objects/skill_ref.dart';
 import 'package:cc_infra/src/skills/repo_skill_catalog.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -147,5 +148,47 @@ void main() {
     );
     expect(c.repos(), isEmpty);
     expect(await c.listAll(), isEmpty);
+  });
+
+  test(
+    'entries carry the repo:<repoId>:<slug> ref of their repository',
+    () async {
+      writeSkill('shop-ui', 'forms');
+      writeSkill('api', 'forms');
+
+      final all = await RepoSkillCatalog(
+        workspaceId: 'ws',
+        reposDir: repos,
+        repoIds: const {'shop-ui': 'r-shop', 'api': 'r-api'},
+        scanner: _FakeScanner(),
+      ).listAll();
+
+      expect(all.map((s) => s.ref?.format()).toList()..sort(), [
+        'repo:r-api:forms',
+        'repo:r-shop:forms',
+      ]);
+    },
+  );
+
+  test('a selection offers and scans only the skills it names', () async {
+    writeSkill('shop-ui', 'forms');
+    writeSkill('shop-ui', 'testing');
+    writeSkill('api', 'forms');
+    writeSkill('unknown', 'forms');
+    final scanner = _FakeScanner();
+
+    final all = await RepoSkillCatalog(
+      workspaceId: 'ws',
+      reposDir: repos,
+      repoIds: const {'shop-ui': 'r-shop', 'api': 'r-api'},
+      selection: [
+        SkillRef.repo('r-shop', 'forms'),
+        SkillRef.workspace('testing'),
+      ],
+      scanner: scanner,
+    ).listAll();
+
+    expect(all.map((s) => s.qualifiedName), ['shop-ui:forms']);
+    expect(scanner.scanned, ['forms']);
   });
 }

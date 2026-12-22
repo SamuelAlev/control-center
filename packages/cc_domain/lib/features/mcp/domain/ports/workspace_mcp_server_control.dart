@@ -191,6 +191,11 @@ abstract interface class WorkspaceMcpServerControl {
     McpServerScope scope,
   );
 
+  /// The URL the browser comes back to after a sign-in in [workspaceId]:
+  /// what a pre-registered OAuth client has to allow as its redirect. Empty
+  /// when the server advertises no reachable URL.
+  Future<String> oauthRedirectUri(String workspaceId);
+
   /// Adds or changes a server of [scope] in [workspaceId] and returns it as
   /// stored.
   Future<WorkspaceMcpServerEntry> save(

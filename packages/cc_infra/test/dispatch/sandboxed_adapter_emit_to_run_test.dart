@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -21,6 +19,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/dispatch/sandboxed_agent_dispatch_adapter.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _Sandbox implements SandboxPort {
@@ -41,11 +40,6 @@ class _Sandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Unused implements CredentialBrokerPort, AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -110,7 +104,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _Sandbox(),
-      agentRepository: _Unused(),
       harnessCredentialStore: _KeylessStore(),
       agentLoop: loop,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -122,14 +115,12 @@ void main() {
     addTearDown(adapter.shutdown);
 
     final handle = adapter.start(
+      actor: testRunActor(workspaceId: 'ws-1', modelId: 'openai/test-model'),
       wakeContext: const WakeContext.userMessage(),
       freshHistory: false,
-      readOnly: false,
       cliName: 'cc-harness',
       prompt: 'go',
       workingDirectory: dir.path,
-      modelId: 'openai/test-model',
-      workspaceId: 'ws-1',
     );
     final events = handle.events.toList();
     await loop.started.future;

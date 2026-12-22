@@ -1,71 +1,94 @@
 ---
-title: Rulează agenți în paralel și împreună
-description: Evită coliziunile de fișiere cu spații separate, lasă agenții să ceară și să delege unul altuia sau dirijează lucrătorii de fundal cu /vibe.
+title: Lucrul cu conversațiile copil și cu spațiile paralele
+description: Împarte munca pe mai multe spații, lasă agentul unei conversații să pornească conversații copil, urmărește mesajele și rapoartele lor, scrie în ele și oprește-le sau închide-le.
 slug: ro-RO/manual/ghiduri-practice/agenti-in-paralel
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Deoarece fiecare spațiu primește propria copie izolată și propria ramură a depozitelor tale, **spațiul este unitatea de izolare**, nu agentul.
-
-- **Spații diferite** = checkout-uri și ramuri separate (sigur pentru editări în paralel).
-- **Același spațiu** = checkout și ramură comune (bun pentru colaborare, de exemplu unul editează în timp ce altul revizuiește — scrierile simultane în același fișier se suprascriu reciproc).
+Fiecare spațiu primește propria copie și propria ramură a depozitelor tale, deci **spațiul este unitatea de izolare**. În interiorul unui spațiu, agentul unei conversații poate preda părți dintr-o sarcină unor **conversații copil** care rulează alături de el, pe același checkout. O conversație copil este o conversație obișnuită, cu agentul, sarcina, modelul și istoricul ei; apare imbricată sub conversația care a pornit-o.
 
 ## Alege modelul potrivit
 
 | Obiectiv | Folosește |
 | --- | --- |
 | Sarcini de codare independente, în același timp | **Spații separate**, câte unul per sarcină |
-| Doi agenți care discută sau editează și revizuiesc aceeași modificare | **Un singur spațiu**, menționându-i pe amândoi cu `@` |
-| Un agent care dirijează mai multe subsarcini în paralel | **Modul vibe** (`/vibe`) |
-| Flux fix de fan-out (de exemplu revizuirea unui PR) | Un [pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/) sau o [orchestrare](/ro-RO/manual/ghiduri-practice/plan-studio/) |
+| O sarcină cu părți care pot rula una lângă alta (cercetare, modificări pe pachete, o a doua opinie) | **Conversații copil**, pornite de agentul unei conversații |
+| Două subiecte pe același checkout | **Două conversații** într-un spațiu (scrierile simultane în același fișier se suprascriu) |
+| Un agent care doar împarte munca și o urmărește | O conversație în modul **Orchestrează** |
+| O distribuire fixă pe care o rulezi din nou și din nou | Un [pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/) |
 
-Urmărește tot ce rulează în spațiul de lucru în **Observabilitate → Live**, unde poți inspecta transcrierile și opri rulări individuale.
+Coliziunile dintre spații apar ca simple conflicte Git când se îmbină a doua cerere de modificare. Verifică ce atinge o modificare cu [graful de cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/#caută-cod-cu-graful-de-cod) înainte s-o împarți.
 
-### Evită conflictele de merge
+## Cere conversații copil
 
-Dă fiecărui agent un modul sau un domeniu de fișiere distinct și verifică mai întâi dependențele cu [graful de cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/#caută-cod-cu-graful-de-cod). Coliziunile dintre spații apar ca conflicte Git obișnuite la merge-ul celui de-al doilea PR.
+Spune cum să împartă munca, iar agentul apelează `spawn_agent` o dată pentru fiecare parte:
 
-## Agenții care cer și deleagă unul altuia
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenții nu trebuie să sondeze sau să stea inactivi așteptând colegii. Când un agent are nevoie de ajutor, apelează:
+Fiecare conversație copil primește:
 
-- **`ask_agent`:** așteaptă un răspuns (implicit 600 s, maxim 1.800 s) sau rulează **în fundal**. Când se termină (sau eșuează ori expiră după 24 de ore), agentul care a întrebat se trezește o singură dată cu rezultatul.
-- **`consult_agent`:** adaugă în spațiu specialistul cu cele mai potrivite abilități și trimite un brief.
-- **`request_peer_review`:** cere o a doua opinie asupra unei constatări a revizuirii.
-- **`send_to_agent`:** trimite un mesaj unidirecțional.
-- **`delegate_task`:** creează un tichet copil urmărit, atribuit altui agent, și trezește delegatorul când acesta se finalizează.
-- **`agent_activity`:** inspectează ce face alt agent, fără să-l trezească.
+- un **titlu** (`Scout the callers`, `Migrate billing`), unic între copiii aceleiași conversații;
+- **sarcina** ei, scrisă de agentul care a pornit-o, ca să nu aibă nevoie de nimic altceva ca să înceapă;
+- un **model** și un **efort**, ale părintelui, dacă agentul nu numește altul (`list_models` arată ce poate rula spațiul de lucru);
+- abilitățile pe care le alege agentul și, opțional, instrumentele **doar-citire**.
 
-Vezi și anulează întrebările în așteptare în secțiunea **General → Întrebări** a conversației (**Anulează întrebarea** împiedică trezirea celui care a întrebat; nu oprește rularea celui care răspunde).
+O conversație copil lucrează pe același checkout și aceeași ramură ca părintele ei, acționează pentru aceeași persoană și nu are niciodată mai multe instrumente decât părintele. Dă-i fiecăreia propriile fișiere sau fă-o doar-citire, ca să nu se suprascrie între ele.
 
-**Limite impuse de server:**
+În modul **Orchestrează**, agentul nu editează nimic singur: împarte munca în conversații copil, le urmărește și îți raportează. Copiii lui editează ca de obicei.
+
+## Urmărește lucrul
+
+- **În bara laterală:** conversațiile copil stau sub părinte, indentate, fiecare cu un indicator de activitate cât timp rulează și cu propriul număr de necitite. O conversație copil oprită apare estompată. Restrânge o conversație ca să-i ascunzi copiii; o conversație restrânsă arată câți dintre ei rulează.
+- **În fluxul părintelui:** mesajele dintre cele două apar ca rânduri compacte (de la, către și un tip: **Întrebare**, **Răspuns**, **Progres** sau **Raport**), numite după titlul conversației. Dă clic pe titlul celuilalt capăt ca să-l deschizi.
+- **În secțiunea Agenți** din panoul **General** al unei conversații: agentul propriu al conversației, apoi copiii ei direcți, cu stare (rulează, în coadă, în așteptare, reținut, inactiv sau oprit), model, efort și sarcină. Antetul filei unui copil arată aceeași stare și de ce așteaptă. Pe telefon, vizualizarea progresului conversației îi listează în același fel. Dă clic pe un copil ca să-l deschizi în propria filă.
+- **În [pagina Rulări](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#găsește-o-rulare):** fiecare rulare este etichetată cu calea conversației ei, de exemplu `Release prep › Scout the callers`. Filtrează ca să vezi copiii unei singure conversații.
+
+Când agentul unei conversații copil termină lucrul pe care i l-a dat părintele, răspunsul lui final ajunge la părinte ca un **Raport** și trezește agentul părintelui. O conversație copil își trimite întrebările părintelui.
+
+Un mesaj către un copil se consideră livrat doar când una dintre rulările lui îl preia. Până atunci, copilul arată de ce:
+
+- **În coadă:** părintele lui rulează deja patru copii; pornește când unul se termină.
+- **În așteptare:** rularea lui așteaptă ceva ce se curăță singur sau expiră, cum ar fi bugetul spațiului de lucru, preluarea worktree-ului de către o persoană sau o limită de rată. Motivul apare sub starea lui.
+- **Reținut:** o persoană l-a oprit, iar nimic nu rulează până când cineva scrie în el sau îi reia lucrul reținut.
+
+Dacă prima rulare a unui copil, sau un mesaj către el, se termină fără o rulare (a expirat sau a fost refuzat), copilul rămâne inactiv, iar părintele primește un raport care spune că nu a pornit sau că nu a citit mesajul.
+
+## Scrie într-o conversație copil
+
+O conversație copil se deschide ca o filă de chat obișnuită. Antetul ei arată titlul părintelui (dă clic pe el ca să deschizi părintele), sarcina copilului fixată sus și **Închide**. Poți scrie în ea, reîncerca o tură eșuată, schimba modelul și o poți redenumi. Este mereu în modul Agent. O rulare pe care o pornești într-un copil nu trimite un raport părintelui: vorbești cu copilul.
+
+## Oprește sau închide o conversație copil
+
+- **Oprește-i rularea:** dă clic pe **Oprește** de pe rândul ei din secțiunea **Agenți**, sau pe butonul de oprire din filă. Rularea se termină, iar copilul rămâne deschis; așteaptă până scrie cineva în el.
+- **Închide-o:** dă clic pe **Închide** din antetul filei. Rularea ei se oprește, trezirile ei în așteptare sunt anulate, iar părintele nu mai poate scrie în ea. Dacă scrii în ea mai târziu, se redeschide, cât timp rădăcina are loc pentru un alt copil.
+- **Tot ce e sub o conversație:** oprește rularea părintelui. Rulările fiecărui copil care rulează sau așteaptă sub el se opresc și ele; copiii rămân, inactivi, cu ce știu. Nimic nu-i trezește din nou până nu scrii în ei.
+
+O conversație copil se arhivează odată cu conversația din vârful arborelui ei, niciodată singură. Arhivarea arborelui sau a spațiului său oprește fiecare rulare din el (rularea arată **Oprită: conversația ei a fost arhivată** pe pagina Rulări, nu ca eșec).
+
+## Limite
+
+Serverul impune acestea:
 
 | Limită | Valoare |
 | --- | --- |
-| Adâncime maximă de lanț pentru întrebări și delegări | 3 |
-| Întrebări în așteptare per agent care întreabă / per agent țintă | 10 / 20 |
-| Mesaje între orice pereche de agenți | 10 pe minut |
-
-Delegarea blochează și ciclurile și nu acordă niciodată mai multă autonomie sau buget decât deține agentul delegator.
-
-## Dirijează lucrătorii de fundal (`/vibe`)
-
-În **modul vibe** (doar adaptorul încorporat), agentul conversației devine un **director** cu instrumente doar de citire plus cinci verbe de lucrător. Scrie brief-uri și verifică fișierele modificate, în timp ce până la **8 lucrători de fundal** fac editarea.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Lucrătorii pornesc fără istoricul conversației, deci brief-urile bune numesc fișierele exacte, comenzile și ce înseamnă „gata”. Lucrătorii se termină când se termină rularea și respectă aceleași protecții și solicitări de aprobare. Pentru pașii secvențiali care depind unul de altul, folosește un [pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/) sau [Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/).
+| Imbricare | O conversație pornește copii; un copil poate porni la rândul lui copii, dar nu mai adânc |
+| Conversații copil deschise | 8 pe arbore, care nu sunt închise |
+| Rulate simultan | 4 pe părinte; restul așteaptă în coadă |
+| Lungimea mesajului | 16.384 de caractere |
+| Mesaje între două conversații | 10 pe minut |
+| Mesaje într-un arbore | 100 între mesajul unei persoane, în oricare dintre conversațiile lui, și următorul |
 
 ## Ghiduri conexe
 
+- [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)
 - [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
 - [Programe și treziri pe evenimente](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)
 - [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 
 ## Concepte conexe
 
 - [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
-- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
+- [Tichete, pipeline-uri și conversații copil](/ro-RO/manual/concepte/tichete/)

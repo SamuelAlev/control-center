@@ -2,7 +2,7 @@
 title: Sandboxes en beveiliging
 description: Hoe onafhankelijke insluitingslagen de schade-radius van een agent beperken, hoe de geïntegreerde allow/ask/deny-beleidsengine werkt en hoe pushes via Control Center verlopen.
 slug: nl-NL/handleiding/concepten/sandbox-en-beveiliging
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 De beveiligingsvraag voor AI-agenten is niet *"is de agent betrouwbaar?"*, maar *"wat is de schade-radius als hij een fout maakt?"* Control Center beantwoordt die met **onafhankelijke lagen**, zodat als er één niet beschikbaar is, de andere nog steeds standhouden.
@@ -15,7 +15,7 @@ Bij het opstarten kiest `cc_server` één modus voor de hele server:
 - **Uit (`--sandbox off`):** de servereigenaar laat de agenten van elk lid expliciet ongeïsoleerd op de host draaien.
 - **Niet beschikbaar (`sandbox=unavailable`):** de host heeft geen backend (Windows, of Linux zonder `bwrap` en `socat`). Alleen runs waarvoor de **servereigenaar** verantwoordelijk is, starten; alle anderen worden geweigerd voordat er inloggegevens worden aangemaakt.
 
-Doelcontroles draaien in een eenmalige sandbox (ze stoppen als er geen is); doelbeoordelingen draaien altijd alleen-lezen, zonder `bash`, web of subagents.
+Doelcontroles draaien in een eenmalige sandbox (ze stoppen als er geen is); doelbeoordelingen draaien altijd alleen-lezen, zonder `bash`, web of subgesprekken.
 
 ## Altijd-actieve verdedigingslagen
 
@@ -23,7 +23,7 @@ Zelfs zonder OS-sandbox houden vijf grenzen op elke host stand:
 
 1. **Geïsoleerde repokopieën:** elke ruimte werkt in haar eigen copy-on-write-worktree (of `git worktree` op Windows), nooit in je geregistreerde checkout.
 2. **Padinsluiting van bestandstools:** ingebouwde bestandstools lossen paden op (inclusief symlinks) ten opzichte van de worktree en bijlagen, en blokkeren schrijfacties daarbuiten.
-3. **Tooloppervlak per modus:** alleen-lezen modi (`plan`, `review`, `orchestrate`) verwijderen muterende tools en weigeren muterende shellcommando's volledig.
+3. **Tooloppervlak per modus:** alleen-lezen modi (`plan`, `review`, `orchestrate`) verwijderen muterende tools en weigeren muterende shellcommando's volledig. Een gesprek in Orkestratie-modus bewerkt zelf niets; de subgesprekken die het start, zijn gewone Agent-gesprekken onder dezelfde guardrails.
 4. **Geïntegreerde guardrails:** elke muterende toolaanroep en scriptaanroep gaat door één beleidsengine (toestaan / eerst vragen / weigeren). Onbeantwoorde vragen worden automatisch geweigerd.
 5. **Via een broker verstrekte inloggegevens en opgeschoonde omgeving:** alleen-lezen GitHub-tokens per run, ingetrokken bij afsluiten, plus gestripte `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ De `git` van een agent heeft nul inloggegevens, en zijn `gh`-token is alleen-lez
 
 ## Guardrails: één beleidsengine, 18 actieklassen
 
-Elke muterende tool wordt gekoppeld aan een of meer van de 18 gesloten actieklassen (geëvalueerd over **Ruimte > Agent > Werkruimte > Modus-preset > Ingebouwde standaard**; specificiteit wint eerst, de strengste beslist bij gelijkspel):
+Elke muterende tool hoort bij een of meer van de 18 gesloten actieklassen (geëvalueerd over **Ruimte > Werkruimte > Modus-preset > Ingebouwde standaard**; specificiteit wint eerst, de strengste beslist bij gelijkspel):
 
 | Standaard | Actieklassen |
 | --- | --- |

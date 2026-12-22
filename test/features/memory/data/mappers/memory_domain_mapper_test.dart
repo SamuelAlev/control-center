@@ -14,7 +14,6 @@ void main() {
       String label = 'Codebase',
       String? description,
       DateTime? createdAt,
-      String createdByRole = 'coder',
     }) {
       return db.MemoryDomainsTableData(
         id: id,
@@ -23,7 +22,6 @@ void main() {
         label: label,
         description: description,
         createdAt: createdAt ?? DateTime(2025, 6, 10),
-        createdByRole: createdByRole,
       );
     }
 
@@ -35,7 +33,6 @@ void main() {
         name: 'preferences',
         label: 'User Preferences',
         createdAt: now,
-        createdByRole: 'ceo',
       );
 
       final domain = mapper.toDomain(row);
@@ -45,7 +42,6 @@ void main() {
       expect(domain.name, 'preferences');
       expect(domain.label, 'User Preferences');
       expect(domain.createdAt, now);
-      expect(domain.createdByRole, 'ceo');
     });
 
     test(

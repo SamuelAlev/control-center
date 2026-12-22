@@ -14,7 +14,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/mappers/code_execution_mapper.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart' as seed;
+import 'helpers/seed_parents.dart' as seed;
 import 'helpers/seed_platform.dart';
 import 'helpers/test_database.dart';
 
@@ -35,8 +35,8 @@ void main() {
     for (final workspaceId in ['ws-a', 'ws-b']) {
       await seedWorkspaceRow(global, workspaceId);
       final db = dbs.of(workspaceId);
-      await seed.seedRunLog(db, 'run-1', agentId: 'agent-1');
-      await seed.seedRunLog(db, 'run-2', agentId: 'agent-2');
+      await seed.seedRunLog(db, 'run-1');
+      await seed.seedRunLog(db, 'run-2');
       await seed.seedConversation(db, 'conv-1', spaceId: 'space-1');
       await seed.seedConversation(db, 'conv-2', spaceId: 'space-2');
     }
@@ -62,7 +62,6 @@ void main() {
     DateTime? startedAt,
     CodeExecutionSurface surface = CodeExecutionSurface.harness,
     String? conversationId = 'conv-1',
-    String? agentId = 'agent-1',
     String? spaceId = 'space-1',
     String description = 'Count the failing tests',
     CodeModeLimits? limits,
@@ -78,7 +77,6 @@ void main() {
     sourceBytes: 42,
     limits: limits ?? CodeModeLimits(),
     conversationId: conversationId,
-    agentId: agentId,
     spaceId: spaceId,
     description: description,
   );
@@ -168,7 +166,6 @@ void main() {
     CodeExecutionStatus status = CodeExecutionStatus.completed,
     CodeExecutionSurface surface = CodeExecutionSurface.harness,
     String? conversationId = 'conv-1',
-    String? agentId = 'agent-1',
     String? spaceId = 'space-1',
     List<CodeExecutionCall> calls = const [],
   }) async {
@@ -178,7 +175,6 @@ void main() {
       startedAt: startedAt,
       surface: surface,
       conversationId: conversationId,
-      agentId: agentId,
       spaceId: spaceId,
     );
     await begin(running, workspaceId: workspaceId);
@@ -198,24 +194,14 @@ void main() {
   Future<Map<String, String>> read({
     String workspaceId = 'ws-a',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
-  }) => store.readAll(
-    workspaceId,
-    conversationId: conversationId,
-    agentId: agentId,
-  );
+  }) => store.readAll(workspaceId, conversationId: conversationId);
 
   Future<void> commit(
     List<CodeModeStoreWrite> writes, {
     String workspaceId = 'ws-a',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
-  }) => store.commit(
-    workspaceId,
-    conversationId: conversationId,
-    agentId: agentId,
-    writes: writes,
-  );
+  }) =>
+      store.commit(workspaceId, conversationId: conversationId, writes: writes);
 
   CodeModeStoreWrite put(String key, Object? value) =>
       CodeModeStoreWrite(key: key, valueJson: jsonEncode(value));
@@ -300,7 +286,6 @@ void main() {
         final done = await record(
           'bare',
           conversationId: null,
-          agentId: null,
           spaceId: null,
           status: CodeExecutionStatus.sandboxError,
         );
@@ -357,17 +342,12 @@ void main() {
       expect(await count('ws-a', 'code_executions'), 1);
     });
 
-    test('a conversation or agent already gone is recorded as none', () async {
-      final running = admitted(
-        'a',
-        conversationId: 'conv-gone',
-        agentId: 'agent-gone',
-      );
+    test('a conversation already gone is recorded as none', () async {
+      final running = admitted('a', conversationId: 'conv-gone');
       await begin(running);
 
       final kept = (await executions.get('ws-a', running.id))!.execution;
       expect(kept.conversationId, isNull);
-      expect(kept.agentId, isNull);
       expect(kept.spaceId, 'space-1');
       expect(kept.status, CodeExecutionStatus.running);
     });
@@ -591,31 +571,18 @@ void main() {
       expect(kept.payload!.output, isEmpty);
     });
 
-    test(
-      'a conversation and agent deleted mid-run do not fail the finish',
-      () async {
-        // The agent is not the run's: deleting the run's agent deletes the
-        // run, and the record with it.
-        final db = dbs.of('ws-a');
-        await seed.seedAgent(db, 'agent-x');
-        final running = admitted('a', agentId: 'agent-x');
-        await begin(running);
-        await db.customStatement(
-          "DELETE FROM conversations WHERE id = 'conv-1'",
-        );
-        await db.customStatement("DELETE FROM agents WHERE id = 'agent-x'");
+    test('a conversation deleted mid-run does not fail the finish', () async {
+      final db = dbs.of('ws-a');
+      final running = admitted('a');
+      await begin(running);
+      await db.customStatement("DELETE FROM conversations WHERE id = 'conv-1'");
 
-        expect(
-          await finish(ended(running)),
-          CodeExecutionFinishResult.finished,
-        );
-        final kept = (await executions.get('ws-a', running.id))!.execution;
-        expect(kept.status, CodeExecutionStatus.completed);
-        expect(kept.conversationId, isNull);
-        expect(kept.agentId, isNull);
-        expect(kept.spaceId, 'space-1');
-      },
-    );
+      expect(await finish(ended(running)), CodeExecutionFinishResult.finished);
+      final kept = (await executions.get('ws-a', running.id))!.execution;
+      expect(kept.status, CodeExecutionStatus.completed);
+      expect(kept.conversationId, isNull);
+      expect(kept.spaceId, 'space-1');
+    });
 
     test('a record deleted with its run mid-script finishes as gone', () async {
       final running = admitted('a');
@@ -746,7 +713,6 @@ void main() {
           // Three executions share a millisecond: the id breaks the tie.
           startedAt: t0.add(Duration(milliseconds: i < 3 ? 0 : i)),
           runId: i.isEven ? 'run-1' : 'run-2',
-          agentId: i.isEven ? 'agent-1' : 'agent-2',
           conversationId: i < 5 ? 'conv-1' : 'conv-2',
           spaceId: i < 5 ? 'space-1' : 'space-2',
           status: i % 3 == 0
@@ -816,9 +782,6 @@ void main() {
 
       expect(await ids(CodeExecutionQuery(runId: 'run-2')), [
         'ex-9', 'ex-7', 'ex-5', 'ex-3', 'ex-1', //
-      ]);
-      expect(await ids(CodeExecutionQuery(agentId: 'agent-1')), [
-        'ex-8', 'ex-6', 'ex-4', 'ex-2', 'ex-0', //
       ]);
       expect(await ids(CodeExecutionQuery(conversationId: 'conv-2')), [
         'ex-9', 'ex-8', 'ex-7', 'ex-6', 'ex-5', //
@@ -1135,17 +1098,15 @@ void main() {
       expect(await read(), {'b': '2'});
     });
 
-    test('values are scoped to the conversation and the agent', () async {
+    test('values are scoped to the conversation', () async {
       await commit([put('k', 'mine')]);
-      await commit([put('k', 'other agent')], agentId: 'agent-2');
       await commit([put('k', 'other conversation')], conversationId: 'conv-2');
 
       expect(await read(), {'k': '"mine"'});
-      expect(await read(agentId: 'agent-2'), {'k': '"other agent"'});
       expect(await read(conversationId: 'conv-2'), {
         'k': '"other conversation"',
       });
-      expect(await read(conversationId: 'conv-2', agentId: 'agent-2'), isEmpty);
+      expect(await read(workspaceId: 'ws-b'), isEmpty);
     });
 
     test('a value over 256 KiB changes nothing in the batch', () async {
@@ -1222,42 +1183,22 @@ void main() {
       expect(await read(), isEmpty);
     });
 
-    test(
-      'values go with their conversation, its space and their agent',
-      () async {
-        await commit([put('k', 1)]);
-        await commit([put('k', 2)], conversationId: 'conv-2');
-        await commit(
-          [put('k', 3)],
-          conversationId: 'conv-2',
-          agentId: 'agent-2',
-        );
-        final db = dbs.of('ws-a');
+    test('values go with their conversation and its space', () async {
+      await commit([put('k', 1)]);
+      await commit([put('k', 2)], conversationId: 'conv-2');
+      final db = dbs.of('ws-a');
 
-        await db.customStatement(
-          "DELETE FROM conversations WHERE id = 'conv-1'",
-        );
-        expect(await read(), isEmpty);
+      await db.customStatement("DELETE FROM conversations WHERE id = 'conv-1'");
+      expect(await read(), isEmpty);
+      expect(await read(conversationId: 'conv-2'), {'k': '2'});
 
-        await db.customStatement("DELETE FROM agents WHERE id = 'agent-2'");
-        expect(
-          await read(conversationId: 'conv-2', agentId: 'agent-2'),
-          isEmpty,
-        );
-        expect(await read(conversationId: 'conv-2'), {'k': '2'});
+      await db.customStatement("DELETE FROM spaces WHERE id = 'space-2'");
+      expect(await count('ws-a', 'code_mode_store'), 0);
+    });
 
-        await db.customStatement("DELETE FROM spaces WHERE id = 'space-2'");
-        expect(await count('ws-a', 'code_mode_store'), 0);
-      },
-    );
-
-    test('a commit for an unknown conversation or agent is refused', () async {
+    test('a commit for an unknown conversation is refused', () async {
       await expectLater(
         commit([put('k', 1)], conversationId: 'conv-x'),
-        throwsA(anything),
-      );
-      await expectLater(
-        commit([put('k', 1)], agentId: 'agent-x'),
         throwsA(anything),
       );
       expect(await count('ws-a', 'code_mode_store'), 0);

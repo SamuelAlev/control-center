@@ -17,11 +17,6 @@ void main() {
     dbs = createTestWorkspaceDatabases(global: global);
     for (final ws in ['ws-1', 'ws-2']) {
       await seedTestWorkspace(global, dbs, ws);
-      await dbs.of(ws).customStatement(
-        'INSERT INTO agents (id, name, title, agent_md_path, '
-        "workspace_id, skills) VALUES ('agent-1', 'A', 'Agent', '', ?, '')",
-        [ws],
-      );
     }
     runLogs = DaoAgentRunLogRepository(dbs);
   });
@@ -34,7 +29,6 @@ void main() {
   }) => runLogs.upsert(
     AgentRunLog(
       id: id,
-      agentId: 'agent-1',
       workspaceId: ws,
       startedAt: DateTime.utc(2026, 5),
       status: RunStatus.running,

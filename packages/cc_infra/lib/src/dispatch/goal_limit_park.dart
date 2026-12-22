@@ -128,7 +128,11 @@ extension _GoalLimitPark on GoalSupervisor {
         goal.hold != GoalHold.limit) {
       return true;
     }
-    await _pauseStopped(goal, claimPending: false);
+    await _pauseStopped(
+      goal,
+      claimPending: false,
+      archived: settled.reason == WakeStateReasons.conversationArchived,
+    );
     return true;
   }
 

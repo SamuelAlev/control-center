@@ -10,16 +10,12 @@ import 'package:cc_domain/features/code_graph/domain/ports/code_graph_repo_gate.
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_tree_port.dart';
 import 'package:cc_domain/features/code_graph/domain/repositories/code_graph_repository.dart';
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/governance/domain/services/approval_workflow_service.dart';
 import 'package:cc_domain/features/governance/domain/services/goal_progress_service.dart';
-import 'package:cc_domain/features/governance/domain/services/heartbeat_monitor_service.dart';
-import 'package:cc_domain/features/governance/domain/services/org_chart_service.dart';
 import 'package:cc_domain/features/governance/domain/services/work_product_service.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/services/mode_tool_guard.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_conflict_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
@@ -45,7 +41,6 @@ import 'package:cc_mcp/cc_mcp.dart';
 import 'package:cc_mcp_client/cc_mcp_client.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/database/daos/space_extras_dao.dart';
-import 'package:cc_persistence/repositories/team_activity_repository_impl.dart';
 import 'package:cc_server_core/src/authz/server_rebac_membership.dart';
 import 'package:uuid/uuid.dart';
 
@@ -74,7 +69,6 @@ McpToolRegistry buildServerMcpRegistry({
   // Which review spaces an agent run may not read (its requester's PR
   // visibility); `list_spaces` and `get_messages` withhold them.
   required HiddenSpacesForCaller hiddenSpacesForCaller,
-  MayPostInSpace? mayPostInSpace,
   // The in-process waiter behind `ask_user`. Claude and Pi only see MCP
   // tools, so without this registration a prompt that says "call ask_user"
   // is a tool the catalogue does not contain — the run says so and guesses.
@@ -94,7 +88,6 @@ McpToolRegistry buildServerMcpRegistry({
   required MemoryFactRepository memoryFactRepository,
   required MemoryPolicyRepository memoryPolicyRepository,
   required MemoryDomainRepository memoryDomainRepository,
-  required MemoryAccessGrantRepository memoryAccessGrantRepository,
   required AgentWorkingMemoryRepository agentWorkingMemoryRepository,
   required ResolveOrCreateDomainUseCase resolveDomainUseCase,
   required PromoteFactsToPolicyUseCase promoteFactsUseCase,
@@ -140,7 +133,6 @@ McpToolRegistry buildServerMcpRegistry({
     globalDb.workspaceRegistryDao,
     workspaceDbs,
   );
-  final agentRepository = DaoAgentRepository(workspaceDbs);
   final repoRepository = DaoRepoRepository(workspaceDbs);
   // Resolves the memory tools' optional `repo` argument (an id, an
   // `owner/name`, or a scope slug) to one canonical repo slug. Reads through
@@ -153,7 +145,6 @@ McpToolRegistry buildServerMcpRegistry({
   final goalRepository = DaoGoalRepository(workspaceDbs);
   final approvalRepository = DaoApprovalRepository(workspaceDbs);
   final workProductRepository = DaoWorkProductRepository(workspaceDbs);
-  final runtimeStateRepository = DaoAgentRuntimeStateRepository(workspaceDbs);
   final goalProgressService = GoalProgressService(repository: goalRepository);
   final approvalWorkflowService = ApprovalWorkflowService(
     repository: approvalRepository,
@@ -170,24 +161,11 @@ McpToolRegistry buildServerMcpRegistry({
           repository: DaoRebacRepository(workspaceDbs),
           membership: ServerRebacMembershipLookup(
             members: DaoWorkspaceMembershipRepository(workspaceDbs),
-            agents: agentRepository,
-            teams: TeamRepositoryImpl(workspaceDbs),
           ),
         ),
       );
-  final heartbeatMonitorService = HeartbeatMonitorService(
-    repository: runtimeStateRepository,
-  );
-  final orgChartService = OrgChartService(agentRepository: agentRepository);
-  final agentPresenceService = AgentPresenceService(
-    agentRepository: agentRepository,
-    runtimeStateRepository: runtimeStateRepository,
-    runLogRepository: agentRunLogRepository,
-    ticketRepository: ticketRepository,
-  );
 
-  // ── Teams + pipeline triggers (PRD 10) ──
-  final teamActivityRepository = TeamActivityRepositoryImpl(workspaceDbs);
+  // ── Pipeline triggers (PRD 10) ──
   final pipelineRepository = PipelineRepositoryImpl(
     workspaceDbs,
     validator: PipelineValidator(schemaValidator: schemaValidator),
@@ -218,11 +196,7 @@ McpToolRegistry buildServerMcpRegistry({
     // Tickets (read).
     GetTicketTool(repository: ticketRepository),
     ListTicketsTool(repository: ticketRepository),
-    // ── Teams + pipeline triggers (PRD 10) ──
-    RecordTeamActivityTool(
-      ticketRepository: ticketRepository,
-      activityRepository: teamActivityRepository,
-    ),
+    // ── Pipeline triggers (PRD 10) ──
     PreviewTriggerTool(
       triggerRepository: pipelineTriggerRepository,
       pipelineRepository: pipelineRepository,
@@ -243,7 +217,6 @@ McpToolRegistry buildServerMcpRegistry({
     SendSpaceMessageTool(
       repository: messagingRepository,
       hiddenSpaces: hiddenSpacesForCaller,
-      mayPost: mayPostInSpace,
     ),
     // Same name as the harness built-in. External clients address it as
     // `mcp__control-center__ask_user`; the harness registry registers its own
@@ -264,9 +237,8 @@ McpToolRegistry buildServerMcpRegistry({
       todoRepository: todoRepository,
       conversationRepository: DaoConversationRepository(workspaceDbs),
     ),
-    // Workspaces / agents / repos.
+    // Workspaces / repos.
     ListWorkspacesTool(repository: workspaceRepository),
-    ListAgentsTool(repository: agentRepository),
     // Conversation-aware: agent callers get their conversation's isolated
     // CoW worktree paths, never the original checkouts.
     ListReposTool(
@@ -335,10 +307,6 @@ McpToolRegistry buildServerMcpRegistry({
       approvalRepository: approvalRepository,
       conversationRepository: DaoConversationRepository(workspaceDbs),
     ),
-    AgentHeartbeatTool(service: heartbeatMonitorService),
-    ListRuntimeHealthTool(repository: runtimeStateRepository),
-    ListAgentPresenceTool(service: agentPresenceService),
-    GetOrgChartTool(service: orgChartService),
     CreateWorkProductTool(service: workProductService),
     SaveWorkProductRevisionTool(service: workProductService),
     ListWorkProductsTool(repository: workProductRepository),
@@ -366,10 +334,7 @@ McpToolRegistry buildServerMcpRegistry({
       service: resolvedDocumentService,
       loadPreviewImage: loadDocumentPreviewImage,
     ),
-    CreateDocumentTool(
-      service: resolvedDocumentService,
-      runLogRepository: agentRunLogRepository,
-    ),
+    CreateDocumentTool(service: resolvedDocumentService),
     EditDocumentTool(service: resolvedDocumentService),
     DeleteDocumentTool(service: resolvedDocumentService),
     // ── Code mode ──

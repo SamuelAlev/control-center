@@ -35,13 +35,13 @@ export const faqs: FaqItem[] = [
   {
     question: 'How much control do I have over an agent run?',
     answer:
-      'Each conversation can use Propose only, Act with approval or Act freely. Permissions and a sandbox still bound allowed actions; approval requests without an approver are denied. Soft budget limits warn, hard limits pause, and runs keep a log.',
+      'Each space can use Propose only, Act with approval or Act freely. Permissions and a sandbox still bound allowed actions; approval requests without an approver are denied. A monthly workspace budget can hold unattended runs at its limit; goals and schedules stop at their cost caps, and every run keeps a log.',
     links: [{ label: 'Preview the controls', href: '/#boundaries' }],
   },
   {
-    question: 'Does an orchestrate plan hire agents automatically?',
+    question: 'Does a plan start work automatically?',
     answer:
-      'No. Orchestrate can research and propose roles, child tickets and a plan, but hiring waits for approval. Plan Studio opens from the plan row in the originating conversation; a ticket assignment alone does not start a run.',
+      'No. In Plan mode the agent researches and delivers a plan in the conversation, and nothing runs until you approve it there; you can also refine or reject it. A ticket assignment alone does not start a run either.',
     links: [{ label: 'Follow the sample workflow', href: '/#workflows' }],
   },
   {

@@ -7,16 +7,17 @@ import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 /// every other run is started by a wake (`agent_wakes`) and carries the
 /// wake's reason.
 enum WakeReason {
-  /// User sent a message or mentioned the agent.
+  /// A person sent a message.
   userMessage,
 
-  /// Ticket was assigned to the agent.
+  /// A ticket was started with AI in this conversation.
   assignment,
 
   /// Recovery system re-dispatched after a failure.
   recovery,
 
-  /// Work the agent delegated (a ticket, a team member's run) settled.
+  /// A child conversation this agent started settled (its report is on the
+  /// bus), or a ticket it delegated settled.
   childCompleted,
 
   /// A wake rule's time trigger fired (at, every, cron, self-paced).
@@ -37,10 +38,11 @@ enum WakeReason {
   /// A watched event (`on:<event>` rule) settled.
   watch,
 
-  /// Another agent sent this agent a message.
+  /// Another conversation's agent (the parent, or a child) sent this agent a
+  /// message.
   peerMessage,
 
-  /// An agent this agent asked answered (or failed, or the ask expired).
+  /// An agent this agent asked a question answered it.
   peerReply,
 
   /// A provider usage limit the run was parked on has reset.
@@ -68,6 +70,27 @@ extension WakeReasonWire on WakeReason {
     WakeReason.peerReply => 'peer_reply',
     WakeReason.limitReset => 'limit_reset',
     WakeReason.improvementReview => 'improvement_review',
+  };
+
+  /// Whether a wake of this reason may target a child conversation. A
+  /// schedule, a watch, a pipeline step, a goal and an improvement review
+  /// target roots only; enqueueing one at a child is refused with
+  /// `conversation_child_target`.
+  bool get allowedForChild => switch (this) {
+    WakeReason.userMessage ||
+    WakeReason.assignment ||
+    WakeReason.recovery ||
+    WakeReason.childCompleted ||
+    WakeReason.peerMessage ||
+    WakeReason.peerReply ||
+    WakeReason.limitReset => true,
+    WakeReason.schedule ||
+    WakeReason.pipelineStep ||
+    WakeReason.goalContinuation ||
+    WakeReason.goalVerification ||
+    WakeReason.goalReview ||
+    WakeReason.watch ||
+    WakeReason.improvementReview => false,
   };
 
   /// Every wire name, for the stored-value check on the column.
@@ -109,7 +132,8 @@ class WakeContext {
     this.messageId,
     this.pipelineRunId,
   }) : wakes = const [],
-       nonce = null;
+       nonce = null,
+       takesHeld = false;
 
   /// A person's message (the composer, a retry, a refine, an operation a
   /// signed-in person triggers).
@@ -123,24 +147,8 @@ class WakeContext {
   /// Throws [ArgumentError] for no wakes, wakes aimed at different agents
   /// or conversations, or a malformed nonce.
   factory WakeContext.fromWakes(List<Wake> wakes, {required String nonce}) {
-    if (wakes.isEmpty) {
-      throw ArgumentError.value(wakes, 'wakes', 'must not be empty');
-    }
+    _checkWakes(wakes, nonce);
     final first = wakes.first;
-    for (final wake in wakes) {
-      if (wake.agentId != first.agentId ||
-          wake.conversationId != first.conversationId ||
-          wake.workspaceId != first.workspaceId) {
-        throw ArgumentError.value(
-          wakes,
-          'wakes',
-          'must all target one agent in one conversation',
-        );
-      }
-    }
-    if (!RegExp(r'^[0-9a-z]{5,}$').hasMatch(nonce)) {
-      throw ArgumentError.value(nonce, 'nonce', 'lowercase base36, 5 or more');
-    }
     return WakeContext._wakes(
       wakeReason: first.reason,
       spaceId: first.spaceId,
@@ -152,6 +160,29 @@ class WakeContext {
     );
   }
 
+  /// A person's message whose run also delivers [held] (oldest first): the
+  /// wakes their stop held for the conversation's agent, framed with
+  /// [nonce] like any delivered wake. The reason stays the person's, and
+  /// their text may still act as a command.
+  ///
+  /// Throws as [WakeContext.fromWakes] does.
+  factory WakeContext.personMessageTaking(
+    List<Wake> held, {
+    required String nonce,
+  }) {
+    _checkWakes(held, nonce);
+    return WakeContext._wakes(
+      wakeReason: WakeReason.userMessage,
+      spaceId: null,
+      ticketId: null,
+      messageId: null,
+      pipelineRunId: null,
+      wakes: List.unmodifiable(held),
+      nonce: nonce,
+      takesHeld: true,
+    );
+  }
+
   const WakeContext._wakes({
     required this.wakeReason,
     required this.spaceId,
@@ -160,7 +191,29 @@ class WakeContext {
     required this.pipelineRunId,
     required this.wakes,
     required this.nonce,
+    this.takesHeld = false,
   }) : startedByRunId = null;
+
+  static void _checkWakes(List<Wake> wakes, String nonce) {
+    if (wakes.isEmpty) {
+      throw ArgumentError.value(wakes, 'wakes', 'must not be empty');
+    }
+    final first = wakes.first;
+    for (final wake in wakes) {
+      if (wake.runRole != first.runRole ||
+          wake.conversationId != first.conversationId ||
+          wake.workspaceId != first.workspaceId) {
+        throw ArgumentError.value(
+          wakes,
+          'wakes',
+          'must all start one run role in one conversation',
+        );
+      }
+    }
+    if (!RegExp(r'^[0-9a-z]{5,}$').hasMatch(nonce)) {
+      throw ArgumentError.value(nonce, 'nonce', 'lowercase base36, 5 or more');
+    }
+  }
 
   /// Ticket the agent was dispatched to handle, if any.
   final String? ticketId;
@@ -178,8 +231,8 @@ class WakeContext {
   final String? pipelineRunId;
 
   /// The run whose tool call started this run by a direct dispatch (a
-  /// reviewer `dispatch_reviewers` started, a team leader an agent's
-  /// `assign_ticket` routed to): the run log's `started_by_run_id`. Null for
+  /// reviewer `dispatch_reviewers` started): the run log's
+  /// `started_by_run_id`. Null for
   /// a person's operation, a pipeline step and a run that delivers wakes
   /// (a wake carries its own lineage). Not a parent link: it nests nothing,
   /// changes no cost rollup, and the run settles like any other.
@@ -192,6 +245,10 @@ class WakeContext {
   /// The per-run nonce the wakes' payloads are framed with; null when the
   /// context carries no wakes.
   final String? nonce;
+
+  /// Whether this is a person's message that also delivers the wakes their
+  /// stop held ([WakeContext.personMessageTaking]).
+  final bool takesHeld;
 
   /// The ids of [wakes], in delivery order (the run log's `wake_ids`).
   List<String> get wakeIds => [for (final wake in wakes) wake.id];
@@ -216,25 +273,26 @@ class WakeContext {
   }
 
   /// Whether the run's text may act as a command (`/goal`, `/plan`,
-  /// `/vibe`, `/skill:…`, magic keywords): only a person's message with a
+  /// `/skill:…`, magic keywords): only a person's message with a
   /// signed-in [requestedByUserId]. Every other run's text is data.
   bool allowsCommands({required String? requestedByUserId}) =>
       wakeReason == WakeReason.userMessage &&
-      !hasWakes &&
+      (!hasWakes || takesHeld) &&
       requestedByUserId != null &&
       requestedByUserId.isNotEmpty;
 
-  /// Environment variables an agent CLI can read, for the run [runId] of
-  /// [agentId] in [workspaceId]. `CC_WAKE_REASON` is the reason's wire name.
+  /// Environment variables an agent CLI can read, for the run [runId] in
+  /// [conversationId] of [workspaceId]. `CC_WAKE_REASON` is the reason's
+  /// wire name.
   Map<String, String> toEnvironment({
     required String runId,
-    required String agentId,
+    required String? conversationId,
     required String workspaceId,
   }) {
     return {
       'CC_TASK_ID': ticketId ?? '',
       'CC_RUN_ID': runId,
-      'CC_AGENT_ID': agentId,
+      'CC_CONVERSATION_ID': ?conversationId,
       'CC_WORKSPACE_ID': workspaceId,
       'CC_WAKE_REASON': wakeReason.wire,
       'CC_SPACE_ID': ?spaceId,
@@ -261,6 +319,7 @@ class WakeContext {
           pipelineRunId == other.pipelineRunId &&
           startedByRunId == other.startedByRunId &&
           nonce == other.nonce &&
+          takesHeld == other.takesHeld &&
           _sameWakes(wakes, other.wakes);
 
   static bool _sameWakes(List<Wake> a, List<Wake> b) {
@@ -285,6 +344,7 @@ class WakeContext {
     pipelineRunId,
     startedByRunId,
     nonce,
+    takesHeld,
     Object.hashAll(wakes),
   );
 }

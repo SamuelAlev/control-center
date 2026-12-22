@@ -23,7 +23,6 @@ GoalRunView _view(
     workspaceId: 'ws-1',
     spaceId: 'c-1',
     conversationId: 'c-1',
-    agentId: 'a-1',
     userText: 'goal $id',
     status: status,
     deadlineAt: DateTime.utc(2027, 7, 6, 9),

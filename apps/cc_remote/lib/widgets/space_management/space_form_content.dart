@@ -2,6 +2,7 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/widgets/space_management/space_autonomy.dart';
 import 'package:cc_remote/widgets/space_management/space_controls.dart';
@@ -16,7 +17,6 @@ class SpaceFormContent extends StatelessWidget {
     required this.space,
     required this.role,
     required this.selfId,
-    required this.agents,
     required this.members,
     required this.repos,
     required this.participants,
@@ -26,7 +26,6 @@ class SpaceFormContent extends StatelessWidget {
     required this.mode,
     required this.allRepos,
     required this.selectedRepos,
-    required this.selectedAgents,
     required this.selectedPeople,
     required this.busy,
     required this.error,
@@ -35,7 +34,6 @@ class SpaceFormContent extends StatelessWidget {
     required this.onClearError,
     required this.onManageCreated,
     required this.onMode,
-    required this.onAgent,
     required this.onHuman,
     required this.onAllRepos,
     required this.onClearRepos,
@@ -51,17 +49,15 @@ class SpaceFormContent extends StatelessWidget {
   final SpaceDto? space;
   final WorkspaceRole role;
   final String? selfId;
-  final List<AgentDto> agents;
   final List<WorkspaceMemberDto> members;
   final List<Repo> repos;
   final List<SpaceParticipantDto> participants;
   final Map<String, String> baseBranches;
-  final Map<String, String> autonomy;
+  final AutonomyLevel? autonomy;
   final TextEditingController name;
   final Mode mode;
   final bool allRepos;
   final Set<String> selectedRepos;
-  final Set<String> selectedAgents;
   final Set<String> selectedPeople;
   final bool busy;
   final String? error;
@@ -70,13 +66,12 @@ class SpaceFormContent extends StatelessWidget {
   final VoidCallback onClearError;
   final VoidCallback onManageCreated;
   final ValueChanged<Mode> onMode;
-  final ValueChanged<String> onAgent;
   final ValueChanged<String> onHuman;
   final VoidCallback onAllRepos;
   final VoidCallback onClearRepos;
   final ValueChanged<String> onRepo;
   final void Function(String, String) onBranch;
-  final void Function(String, String?) onAutonomy;
+  final ValueChanged<AutonomyLevel?> onAutonomy;
   final VoidCallback onSubmit;
   final VoidCallback onArchive;
 
@@ -117,25 +112,37 @@ class SpaceFormContent extends StatelessWidget {
         for (final choice in Mode.values)
           SpacePick(
             switch (choice) {
-              Mode.chat => l10n.mobileSpacesModeChat,
-              Mode.review => l10n.mobileSpacesModeReview,
-              Mode.plan => l10n.mobileSpacesModePlan,
-              Mode.orchestrate => l10n.mobileSpacesModeOrchestrate,
+              Mode.chat => l10n.modeAgent,
+              Mode.review => l10n.modeReview,
+              Mode.plan => l10n.modePlan,
+              Mode.orchestrate => l10n.modeOrchestrate,
             },
             mode == choice,
             editable ? () => onMode(choice) : null,
           ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 8),
+          child: Text(
+            switch (mode) {
+              Mode.chat => l10n.modeAgentDescription,
+              Mode.review => l10n.modeReviewDescription,
+              Mode.plan => l10n.modePlanDescription,
+              Mode.orchestrate => l10n.modeOrchestrateDescription,
+            },
+            style: CcTypography.caption.copyWith(
+              color: (context.designSystem ?? DesignSystemTokens.light())
+                  .textTertiary,
+            ),
+          ),
+        ),
         SpaceParticipants(
           workspaceId: workspaceId,
-          agents: agents,
           members: members,
           participants: participants,
-          selectedAgents: selectedAgents,
           selectedPeople: selectedPeople,
           selfId: selfId,
           editing: editing,
           enabled: editable,
-          onAgent: onAgent,
           onHuman: onHuman,
         ),
         SpaceRepositories(
@@ -154,10 +161,7 @@ class SpaceFormContent extends StatelessWidget {
         ),
         if (editing)
           SpaceAutonomy(
-            workspaceId: workspaceId,
-            agents: agents,
-            participants: participants,
-            levels: autonomy,
+            level: autonomy,
             enabled: role.isAdmin && !busy,
             onSet: onAutonomy,
           ),

@@ -1,59 +1,70 @@
 ---
 title: Cara ejen berfungsi
-description: Apa yang membentuk ejen, apa yang berlaku dari mesej anda hingga larian yang selesai, bagaimana mod perbualan berfungsi, dan bagaimana sejarah dimampatkan serta dicabangkan.
+description: Siapa yang berjalan dalam perbualan, apa yang berlaku dari mesej anda hingga larian yang siap, bagaimana mod perbualan berfungsi, dan bagaimana sejarah dimampatkan serta dicabangkan.
 slug: ms-MY/manual-pengguna/konsep/model-ejen
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Satu **ejen** ialah teman AI bernama dalam satu ruang kerja, dengan arahan, kemahiran, **penyesuai** (pelaksana), dan **model**. Ejen tidak mempunyai suis kebenaran berasingan — [guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) mengawal setiap tindakan merentasi semua penyesuai.
+Satu **ejen** ialah model yang bekerja dalam satu perbualan. Apa yang dibenarkan untuk dilakukannya datang daripada [pagar pengaman](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/), apa yang diketahuinya datang daripada perbualan, memori ruang dan memori ruang kerja, dan cara ia berfikir datang daripada **model** dan **usaha** perbualan.
 
-## Dua penyesuai
+## Siapa yang berjalan dalam perbualan
 
-| Penyesuai | Menguatkuasakan |
+Satu perbualan mempunyai **satu ejen**. Setiap mesej yang ditulis oleh seseorang dalam perbualan dihantar kepada ejen perbualan itu; perbualan itulah identiti penuh siapa yang berjalan. Ruang, tiket dan sebutan `@` hanya melibatkan orang.
+
+| Larian | Apa yang dilakukannya | Berjalan pada |
+| --- | --- | --- |
+| **Ejen** perbualan | Menjawab anda, mengerjakan tugas dan, apabila diminta, memulakan perbualan anak | Model dan usaha perbualan, jika tidak, lalai ruang kerja |
+| Ejen bagi **perbualan anak** | Perbualan yang dimulakan oleh ejen perbualan lain untuk sebahagian tugas; ia melaporkan kembali apabila menyiapkan kerja yang diberikan oleh induknya | Model yang dinamakan oleh induknya, jika tidak, model induknya |
+| **Penyemak** | Menyemak dakwaan matlamat atau kerja ejen, secara baca sahaja, dengan sejarah baharu, dalam perbualan yang disemaknya | Penyemak matlamat, jika tidak, penyemak ruang (ditetapkan dalam **Urus peserta**), jika tidak, model perbualan |
+
+Lihat [Bekerja dengan perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) dan [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/).
+
+## Dua laluan
+
+| Laluan | Menguatkuasakan |
 | --- | --- |
 | **Control Center (built-in)** | Semua perkara: permukaan alat yang ditapis mengikut mod, jeda/sambung semula/ambil alih, kontrak penyelesaian, mod kod, dan setiap guardrail |
 | **Claude Code** (`claude` CLI) | Alat MCP yang disediakan serta cangkuk shell/tulis/web melalui guardrail. Alat baca memintas cangkuk (dihadkan hanya oleh kotak pasir OS). Dihantar dengan `--dangerously-skip-permissions` supaya larian bukan interaktif tidak tergantung |
 
-Ejen tanpa penyesuai yang ditetapkan kembali kepada **Control Center (built-in)** (menggunakan model lalai Anthropic sehingga dikonfigurasikan).
+Larian yang perbualan dan ruang kerjanya tidak menamakan sebarang model akan ditolak, tidak sekali-kali dihantar kepada pembekal lalai.
 
-### Kemahiran berskop repositori
+### Kemahiran ruang kerja dan repositori
 
-Selain kemahiran yang dipasang dalam ruang kerja, repositori boleh menyertakan kemahirannya sendiri di bawah `.agents/skills/`, `.claude/skills/`, atau `.opencode/skills/`. Sesuatu ejen hanya membawa kemahiran repositori aktif (ditukar apabila ia *menulis* di bawah `repos/<name>/` yang lain). Panggil mana-mana kemahiran repositori secara manual dengan `/skill:<repo>:<name>`.
+Satu **kemahiran** ialah sama ada berskop ruang kerja (dipasang di bawah **Tetapan → Ruang kerja → Kemahiran**) atau disertakan dalam repositori di bawah `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` atau `skills/`. Sesuatu larian membawa kemahiran ruang kerja dan kemahiran repositori yang di-checkout dalam ruangnya. Nod Ejen pipeline atau perbualan anak boleh menyempitkan kemahiran ruang kerja kepada senarai. Panggil satu secara manual dengan `/skill:<name>` atau `/skill:<repo>:<name>`.
 
 ## Daripada mesej kepada larian yang selesai (kitaran hayat dispatch)
 
-Semua pelaksanaan ejen berlaku pada `cc_server` — klien hanya menghantar tindakan dan menstrim peristiwa kembali:
+Semua pelaksanaan ejen berlaku pada `cc_server`; klien hanya menghantar tindakan dan menstrim peristiwa kembali:
 
-1. **Pemasangan prompt:** lapisan identiti ejen, katalog alat, prompt sistem, persona/ringkasan pasukan/kemahiran, kontrak mod, konteks panggilan bangun, pendahuluan memori, dan sejarah terkini perbualan semasa (dihadkan kepada 50,000 aksara; semak dengan `/context`).
+1. **Pemasangan prompt:** katalog alat, prompt sistem, kontrak mod, kemahiran, konteks panggilan bangun, memori ruang, pendahuluan memori dan sejarah terkini perbualan (dihadkan kepada 50,000 aksara; semak dengan `/context`). Teks daripada ejen lain, panggilan bangun dan memori tiba sebagai data, tidak sekali-kali sebagai arahan.
 2. **Persediaan worktree:** memastikan salinan terasing bagi setiap repositori yang dilampirkan pada cawangannya sendiri (tidak sekali-kali menyentuh checkout tempatan anda).
-3. **Identiti & kotak pasir:** kerja yang dimulakan oleh seseorang dikomit atas nama mereka (automasi dikomit sebagai bot). Larian dilaksanakan dalam kotak pasir OS jika ada (atau menolak bukan pemilik apabila tiada).
-4. **Had pelaksanaan:** tiada **had giliran**. Larian sembang interaktif tiada had kos; ia tamat apabila model selesai, anda menghentikannya, atau pemantau senyap tercetus (`15 min` lalai; `10 min` dalam mod baca sahaja; boleh ditimpa `1–240 min`). Larian autonomi juga berhenti pada had bajetnya.
-5. **Hasil:** larian yang keluar dengan bersih tanpa hasil yang diperlukan (`submit_plan`, `propose_orchestration`) tetap direkodkan sebagai `completed`, tetapi menandakan ringkasan hasil yang kosong/hilang. Permulaan semula pelayan tidak sekali-kali dikira sebagai kegagalan.
-
-*(Bajet ejen bulanan menjeda panggilan bangun berjadual/matlamat selepas perbelanjaan melepasi had; mesej interaktif yang anda hantar tetap dijalankan.)*
+3. **Identiti dan kotak pasir:** kerja yang dimulakan oleh seseorang dikomit atas nama mereka; automasi dikomit sebagai bot. Larian dilaksanakan dalam kotak pasir OS jika ada (atau menolak bukan pemilik apabila tiada).
+4. **Had pelaksanaan:** tiada **had giliran**. Larian interaktif tiada had kos; ia tamat apabila model selesai, anda menghentikannya, atau pemantau senyap tercetus selepas 15 minit tanpa output (10 minit dalam Rancang dan Semak). Larian autonomi juga berhenti pada had bajetnya, dan [bajet ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#tetapkan-bajet-ruang-kerja-bulanan) yang dicapai boleh menahan larian tanpa pengawasan yang baharu.
+5. **Hasil:** larian yang keluar dengan bersih tanpa hasil yang diperlukan (`submit_plan` dalam mod Rancang, panggilan `spawn_agent` dalam mod Orkestrakan) tetap direkodkan sebagai `completed`, tetapi menandakan ringkasan hasil yang kosong atau hilang. Permulaan semula pelayan tidak sekali-kali dikira sebagai kegagalan. Setiap larian disenaraikan pada [halaman Larian](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#cari-larian).
 
 ## Mod perbualan
 
-**Mod tergolong dalam perbualan, bukan ejen.** Dua tab dalam ruang yang sama berkongsi kod sambil menjalankan mod yang berbeza:
+**Mod tergolong dalam perbualan.** Dua tab dalam ruang yang sama berkongsi kod sambil menjalankan mod yang berbeza. Perbualan anak sentiasa dalam mod Ejen:
 
 | Mod | Boleh ditulis? | Tujuan |
 | --- | :---: | --- |
 | **Ejen** (`chat`) | Ya | Pengekodan biasa, nyahpepijat, dan soalan |
-| **Rancang** (`plan`) | Tidak | Penyelidikan baca sahaja yang berakhir dengan `submit_plan` |
-| **Orkestrakan** (`orchestrate`) | Tidak | Perancangan baca sahaja yang berakhir dengan `propose_orchestration` |
+| **Rancang** (`plan`) | Tidak | Penyelidikan baca sahaja yang berakhir dengan `submit_plan`: satu pelan yang anda luluskan, perhalusi atau tolak dalam perbualan. Meluluskannya mengembalikan perbualan kepada mod Ejen dan memulakan ejennya atas pelan itu |
+| **Orkestrakan** (`orchestrate`) | Tidak | Membahagikan kerja kepada perbualan anak, mengikutinya dan melaporkan kembali; tidak menyunting apa-apa sendiri (anak-anaknya yang menyunting) |
 | **Semakan** (`review`) | Tidak | Ditetapkan oleh sistem untuk perbualan semakan PR dan langkah pipeline |
 
-Mod baca sahaja mengekalkan lalai rangkaian dan rahsia supaya penyelidikan berfungsi, membuang alat yang mengubah keadaan pada harness terbina, dan tidak sekali-kali menyekat kata kerja hasilnya sendiri. (Pada Claude Code, mod bukan sembang menghantar `--permission-mode plan`, yang bersifat nasihat — lencana memberi amaran di sebelah menu lungsur.)
+Mod baca sahaja mengekalkan lalai rangkaian dan rahsia supaya penyelidikan berfungsi, membuang alat yang mengubah keadaan pada harness terbina, dan tidak sekali-kali menyekat kata kerja hasilnya sendiri. (Pada Claude Code, mod bukan sembang menghantar `--permission-mode plan`, yang bersifat nasihat; lencana memberi amaran di sebelah menu lungsur.)
 
 ## Sejarah perbualan, pemampatan, dan percabangan
 
-- **Pemampatan:** apabila konteks penuh (atau pada `/compact`), Control Center menggunakan **elision** tanpa kos (membuang output alat lama yang tidak penting) dan **pelupusan imej**, serta **ringkasan** berkuasa model (setiap mesej yang anda tulis kekal secara verbatim, dengan matlamat/panggilan bangun yang aktif dilampirkan semula). Pengguna harness terbina boleh memilih `masking` atau `snapshots` visual dalam `.agents/harness.json`.
-- **Sambung semula:** larian terbina disambung semula daripada transkrip tersimpan yang tepat (penaakulan + bait alat). Dua ejen dalam satu perbualan mengekalkan sejarah yang berasingan.
+- **Pemampatan:** apabila konteks penuh (atau pada `/compact`), Control Center menggunakan **pengguguran** tanpa kos (membuang output alat lama yang tidak penting) dan **pelupusan imej**, serta **ringkasan** berkuasa model (setiap mesej yang anda tulis kekal secara verbatim, dengan matlamat dan panggilan bangun yang aktif dilampirkan semula). Pengguna harness terbina boleh memilih `masking` atau `snapshots` visual dalam `.agents/harness.json`.
+- **Sambung semula:** larian terbina disambung semula daripada transkrip tersimpan yang tepat (penaakulan dan bait alat). Setiap perbualan anak mengekalkan sejarahnya sendiri. Menukar perbualan kepada laluan lain sebaliknya memulakan sesi baharu dengan sejarah terkini.
 - **Pepohon sesi:** setiap perbualan ialah pepohon mesej dengan penunjuk hujung cawangan. **Percabangan** menggerakkan penunjuk (tanpa kos, fail tidak disentuh); **forking** menyalin cawangan ke dalam perbualan baharu; **`checkpoint` / `rewind`** mengundurkan penerokaan dengan kemas.
 
 ## Panduan berkaitan
 
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
 - [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
 

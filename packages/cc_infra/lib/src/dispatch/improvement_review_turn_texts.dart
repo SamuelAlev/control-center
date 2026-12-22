@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/goal_turn_text_port.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/improvement_review_prompt.dart';
@@ -21,8 +22,8 @@ class ImprovementReviewTurnTexts implements GoalTurnTextPort {
   @override
   Future<GoalTurnText?> forRun({
     required String workspaceId,
-    required String agentId,
-    required String? conversationId,
+    required RunRole role,
+    required String conversationId,
     required WakeContext wakeContext,
     required bool hasRepl,
   }) async {
@@ -32,16 +33,15 @@ class ImprovementReviewTurnTexts implements GoalTurnTextPort {
     if (review == null) {
       return _goals.forRun(
         workspaceId: workspaceId,
-        agentId: agentId,
+        role: role,
         conversationId: conversationId,
         wakeContext: wakeContext,
         hasRepl: hasRepl,
       );
     }
-    if (conversationId == null ||
-        review.workspaceId != workspaceId ||
+    if (review.workspaceId != workspaceId ||
         review.conversationId != conversationId ||
-        review.agentId != agentId) {
+        review.runRole != role) {
       return null;
     }
     final goalId = review.detail.fields[kImprovementGoalField];

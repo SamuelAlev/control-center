@@ -1,25 +1,31 @@
 ---
 title: Skills and workspace memory
-description: Install, scan, and evaluate reusable agent skills, and review or correct the facts, policies, and improvement proposals agents remember.
+description: Install, scan, and evaluate workspace skills, use repository skills, and review or correct the facts, policies, and improvement proposals agents remember.
 slug: en-GB/manual/guides/manage-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Skills** give agents reusable instructions for specialized tasks. **Memory** stores what agents learn about your workspace as searchable facts, active policies, and working notes.
 
 ## Install and manage skills
 
-Open **Settings → Workspace → Skills** (**Installed** includes **New skill**; **Sources** lists GitHub repositories). Skills are workspace-scoped and every install/save passes a supply-chain scan first (**Passed**, **Warning**, or **Quarantined** — quarantined installs require ticking an explicit override; a passing scan is an admission check, not a guarantee).
+A skill is either **workspace-wide** (installed here, offered to every run of the workspace) or ships in a **repository** linked to the workspace.
+
+Open **Settings → Workspace → Skills** (**Installed** includes **New skill** and lists the repositories' skills beside the workspace's; **Sources** lists GitHub repositories). Every install/save passes a supply-chain scan first (**Passed**, **Warning**, or **Quarantined** — quarantined installs require ticking an explicit override; a passing scan is an admission check, not a guarantee).
 
 1. On **Sources**, click **Add repository** and paste a GitHub URL (e.g. `https://github.com/anthropics/skills`). Skills are folders containing a `SKILL.md`.
 2. Click a skill card to review its README, **Scan verdict**, and file count, then click **Install** (pins the commit in `skills-lock.json`).
 3. Click **Update** when **Update available** appears (quarantined updates are refused; your current pin stays put).
-4. **Invoke** from any composer with `/skill:<name>` (workspace/agent skill) or `/skill:<repo>:<name>` (repo-scoped skill).
+4. **Invoke** from any composer with `/skill:<name>` (workspace skill) or `/skill:<repo>:<name>` (repository skill).
 5. **Uninstall** removes the skill and lock pin. Removing a source repo keeps already-installed skills.
 
-:::note[Repo-scoped skills]
-Repos can ship skills in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, or `skills/`. Agents automatically load the active repo's skills after passing the same scan (quarantined repo skills are withheld with no override).
+:::note[Repository skills]
+Repos ship skills in `.agents/skills/`, `.claude/skills/`, `.opencode/skills/`, or `skills/`. A run loads the skills of the repositories checked out in its space after the same scan (quarantined repo skills are withheld with no override). A repository skill changes in its repository, not here. You see a repository's skills only if you can read the repository.
 :::
+
+### Narrow the skills a run gets
+
+By default a run is offered every workspace skill. A pipeline's [Agent node](/en-GB/manual/guides/create-pipeline/#define-the-agent-a-step-runs) can tick a list of workspace and repository skills instead (**Offer every skill** keeps all, including ones added later), and an agent can give a child conversation a list when it starts one. Both use the same references: `<slug>` for a workspace skill, `repo:<repoId>:<slug>` for a repository skill.
 
 ## Evaluate a skill
 
@@ -44,10 +50,10 @@ Open **Settings → Workspace → Memory** (agents write memory; you curate it):
 
 - **Facts:** search and filter by type, scope (workspace or repo), **Recent** / **Confidence**, or **Superseded**. Click a fact to **Edit** or **Delete** it.
 - **Policies:** grouped by domain. Use **Deactivate** / **Activate** (only active policies enter prompts), or open one to edit its rule/role or delete it.
-- **Improvements:** review proposals created after a verified goal or `/refine` (facts, policies, agent notes, or skill edits). Click **Accept** or **Reject** (accepting can be **Rolled back** if unchanged since). Skill and workspace-wide policy proposals need a workspace admin; skill edits require **Run evaluation** first.
+- **Improvements:** review proposals created after a verified goal or `/refine` (facts, policies, or skill edits). Click **Accept** or **Reject** (accepting can be **Rolled back** if unchanged since). Skill and workspace-wide policy proposals need a workspace admin; skill edits require **Run evaluation** first.
 - **Knowledge graph:** visual map of domains, topics, facts, and policies; toggle policies directly from the side panel.
 
-To edit an agent's private working scratchpad, open **Settings → Workspace → Agents → `<agent>` → Memory**.
+What one space should remember goes in its [space memory](/en-GB/manual/guides/spaces/#keep-a-space-memory) instead.
 
 :::note[Semantic search]
 Agents call `search_memory` to rank facts by meaning. Install the embedding model under **Settings → Server → Maintenance → Semantic search** *before* agents write memory (earlier facts aren't embedded retroactively).
@@ -55,7 +61,7 @@ Agents call `search_memory` to rank facts by meaning. Install the embedding mode
 
 ## Related guides
 
-- [Create and configure agents](/en-GB/manual/guides/create-agent/)
+- [Create a pipeline](/en-GB/manual/guides/create-pipeline/)
 - [Long-running goals](/en-GB/manual/guides/pursue-a-goal/)
 - [Spaces and conversations](/en-GB/manual/guides/spaces/)
 

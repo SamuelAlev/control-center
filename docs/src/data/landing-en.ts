@@ -155,11 +155,11 @@ export const en = {
       {
         title: "Account switching",
         description:
-          "Choose the accounts each agent can use, then rotate across them without losing the run's context.",
+          "Add several accounts for a provider, then rotate across them without losing the run's context.",
         link: "Manage model providers",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Control Center account pool editor showing eligible accounts for an agent.",
+        alt: "Control Center account pool editor showing a provider's accounts and rotation.",
       },
       {
         title: "Usage quota",
@@ -189,13 +189,13 @@ export const en = {
         alt: "Control Center observability view showing live agents and run insights.",
       },
       {
-        title: "Skill and agent editors",
+        title: "Models and skills",
         description:
-          "Edit workspace skills and configure each agent's model, instructions and permissions.",
+          "Pick a model and effort per conversation, set the workspace default, and edit workspace skills.",
         link: "Manage skills",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Control Center skill editor and agent settings.",
+        alt: "Control Center skill editor and model settings.",
       },
     ],
     supporting: [

@@ -29,12 +29,12 @@ void main() {
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'index' AND "
             "name IN ('idx_conversation_messages_space_created', "
-            "'idx_agent_run_logs_agent_started')",
+            "'idx_agent_run_logs_conversation_role_started')",
           )
           .get();
       final names = rows.map((r) => r.read<String>('name')).toSet();
       expect(names, contains('idx_conversation_messages_space_created'));
-      expect(names, contains('idx_agent_run_logs_agent_started'));
+      expect(names, contains('idx_agent_run_logs_conversation_role_started'));
     });
 
     test('baseline onCreate builds the meetings tables', () async {
@@ -110,7 +110,8 @@ void main() {
     test('the workspace-half DAOs are accessible', () async {
       final db = createTestDatabase();
       expect(db.repoDao, isNotNull);
-      expect(db.agentDao, isNotNull);
+      expect(db.agentRunLogDao, isNotNull);
+      expect(db.agentMessageDao, isNotNull);
       expect(db.pullRequestDao, isNotNull);
       expect(db.reviewDao, isNotNull);
       expect(db.messagingDao, isNotNull);
@@ -151,9 +152,9 @@ void main() {
       await db.close();
     });
 
-    test('agentDao watchRecentLogs returns empty', () async {
+    test('agentRunLogDao watchRecentLogs returns empty', () async {
       final db = createTestDatabase();
-      final logs = await db.agentDao.watchRecentLogs(10).first;
+      final logs = await db.agentRunLogDao.watchRecentLogs(10).first;
       expect(logs, isEmpty);
       await db.close();
     });
@@ -188,13 +189,6 @@ void main() {
       expect(migration.onCreate, isNotNull);
       expect(migration.onUpgrade, isNotNull);
       db.close();
-    });
-
-    test('agentDao watchActiveAgents returns empty', () async {
-      final db = createTestDatabase();
-      final agents = await db.agentDao.watchAll().first;
-      expect(agents, isEmpty);
-      await db.close();
     });
 
     test('messagingDao insert space', () async {

@@ -2,6 +2,7 @@
 library;
 
 import 'package:cc_domain/cc_domain.dart' show MessageDto;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
@@ -27,14 +28,15 @@ WakeView _wake(
   WakeReason reason = WakeReason.schedule,
   String? stateReason,
   bool canRelease = true,
-  String? sourceAgentId,
+  String? sourceAddress,
+  RunRole runRole = RunRole.agent,
   int attempt = 0,
 }) => WakeView(
   id: id,
   workspaceId: ws,
   spaceId: 's1',
   conversationId: 'c1',
-  agentId: 'a1',
+  runRole: runRole,
   reason: reason,
   origin: 'system',
   headline: '[schedule] headline in English',
@@ -44,7 +46,7 @@ WakeView _wake(
   createdAt: DateTime.utc(2026, 11, 20),
   canRelease: canRelease,
   stateReason: stateReason,
-  sourceAgentId: sourceAgentId,
+  sourceAddress: sourceAddress,
   attempt: attempt,
 );
 
@@ -105,14 +107,14 @@ void main() {
     expect(find.text(l.progressNothingWaiting), findsOneWidget);
   });
 
-  testWidgets('a pending wake: origin, agent, due, Deliver now and Cancel', (
+  testWidgets('a pending wake: origin, due, Deliver now and Cancel', (
     tester,
   ) async {
     await pump(tester, [
-      _wake('w1', reason: WakeReason.peerReply, sourceAgentId: 'a2'),
+      _wake('w1', reason: WakeReason.peerReply, sourceAddress: 'parent'),
     ]);
-    expect(find.text(l.wakeOriginReplyFrom('Reviewer')), findsOneWidget);
-    expect(find.text(l.wakeFor('Builder')), findsOneWidget);
+    expect(find.text(l.wakeOriginReplyFrom('parent', '')), findsOneWidget);
+    expect(find.text(l.wakeForChecker), findsNothing);
     expect(find.textContaining('Due'), findsOneWidget);
     expect(find.textContaining('headline in English'), findsNothing);
     await tapLabel(tester, l.wakeDeliverNow);
@@ -120,6 +122,23 @@ void main() {
     expect(rpc().sent.single.args, {'workspace_id': ws, 'wake_id': 'w1'});
     await tapLabel(tester, l.wakeCancel);
     expect(rpc().ops.last, 'wakes.cancel');
+  });
+
+  testWidgets('a wake names its source by title and says when it wakes the '
+      'checker', (tester) async {
+    await pump(tester, [
+      _wake(
+        'w1',
+        reason: WakeReason.childCompleted,
+        sourceAddress: 'Scout the API',
+        runRole: RunRole.checker,
+      ),
+    ]);
+    expect(
+      find.text(l.wakeOriginWorkFinishedBy('named', 'Scout the API')),
+      findsOneWidget,
+    );
+    expect(find.text(l.wakeForChecker), findsOneWidget);
   });
 
   testWidgets('a held wake: the reason in words; Resume only with '
@@ -246,12 +265,16 @@ void main() {
       messages: [
         _row(
           'm1',
-          park({...stamped, 'outcome': 'skipped', 'skipKind': 'agent_paused'}),
+          park({
+            ...stamped,
+            'outcome': 'skipped',
+            'skipKind': 'conversation_archived',
+          }),
         ),
       ],
     );
     expect(find.text(l.limitParkSkipped('Anthropic')), findsOneWidget);
-    expect(find.text(l.wakeKindAgentPaused), findsOneWidget);
+    expect(find.text(l.wakeKindConversationArchived), findsOneWidget);
     await pump(
       tester,
       const [],
@@ -326,7 +349,7 @@ void main() {
           'kind': 'limit_park',
           'wakeId': 'w1',
           'outcome': 'skipped',
-          'skipKind': 'agent_paused',
+          'skipKind': 'conversation_archived',
           'settledAt': DateTime.utc(2026, 11, 20, 15).toIso8601String(),
         }),
       ],

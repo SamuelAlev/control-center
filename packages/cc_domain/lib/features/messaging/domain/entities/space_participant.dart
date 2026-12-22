@@ -1,23 +1,19 @@
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
-
-/// A participant in a messaging space: an agent or a human user.
+/// A person taking part in a messaging space.
 ///
-/// Humans are first-class participants ([participantType] ==
-/// [PrincipalType.user] with [principalId] holding their user id) — there is
-/// no sentinel value. Each human member keeps their own row per space; read
-/// state is per conversation (`ConversationReadRepository`), not here.
+/// Each member keeps their own row per space; read state is per
+/// conversation (`ConversationReadRepository`), not here. Agents are not
+/// participants: each conversation has its own agent.
 class SpaceParticipant {
   /// Creates a new [SpaceParticipant].
   SpaceParticipant({
     required this.id,
     required this.spaceId,
-    required this.principalId,
-    required this.participantType,
+    required this.userId,
     required this.role,
     required this.joinedAt,
   }) {
-    if (principalId.isEmpty) {
-      throw ArgumentError('SpaceParticipant principalId must not be empty');
+    if (userId.isEmpty) {
+      throw ArgumentError('SpaceParticipant userId must not be empty');
     }
   }
 
@@ -27,23 +23,14 @@ class SpaceParticipant {
   /// Parent space identifier.
   final String spaceId;
 
-  /// Agent id or user id, per [participantType].
-  final String principalId;
-
-  /// Which kind of principal this participant is.
-  final PrincipalType participantType;
+  /// The participating person.
+  final String userId;
 
   /// Participant role.
   final String role;
 
   /// When the participant joined.
   final DateTime joinedAt;
-
-  /// Whether this participant is a human user.
-  bool get isUser => participantType == PrincipalType.user;
-
-  /// The typed principal this participant represents.
-  Principal get principal => Principal.of(participantType, principalId);
 
   @override
   bool operator ==(Object other) =>
@@ -52,35 +39,25 @@ class SpaceParticipant {
           runtimeType == other.runtimeType &&
           id == other.id &&
           spaceId == other.spaceId &&
-          principalId == other.principalId &&
-          participantType == other.participantType &&
+          userId == other.userId &&
           role == other.role &&
           joinedAt == other.joinedAt;
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    spaceId,
-    principalId,
-    participantType,
-    role,
-    joinedAt,
-  );
+  int get hashCode => Object.hash(id, spaceId, userId, role, joinedAt);
 
   /// Returns a copy with optional overrides.
   SpaceParticipant copyWith({
     String? id,
     String? spaceId,
-    String? principalId,
-    PrincipalType? participantType,
+    String? userId,
     String? role,
     DateTime? joinedAt,
   }) {
     return SpaceParticipant(
       id: id ?? this.id,
       spaceId: spaceId ?? this.spaceId,
-      principalId: principalId ?? this.principalId,
-      participantType: participantType ?? this.participantType,
+      userId: userId ?? this.userId,
       role: role ?? this.role,
       joinedAt: joinedAt ?? this.joinedAt,
     );

@@ -14,14 +14,14 @@ class StillInFlightRow extends StatefulWidget {
   const StillInFlightRow({
     super.key,
     required this.message,
-    required this.agentName,
+    required this.agent,
   });
 
   /// The system row (`metadata.stillInFlightFor`).
   final Message message;
 
   /// The agent it was handed to.
-  final String agentName;
+  final WorkAgentName agent;
 
   @override
   State<StillInFlightRow> createState() => _StillInFlightRowState();
@@ -50,7 +50,7 @@ class _StillInFlightRowState extends State<StillInFlightRow> {
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
-                    l10n.workFeedStillInFlight(widget.agentName),
+                    l10n.workFeedStillInFlight(widget.agent.who, widget.agent.agent),
                     style: CcTypography.caption.copyWith(
                       color: ds.textSecondary,
                     ),

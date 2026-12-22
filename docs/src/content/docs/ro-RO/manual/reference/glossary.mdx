@@ -2,7 +2,7 @@
 title: Glosar
 description: Definiții în limbaj simplu ale termenilor-cheie folosiți în tot Control Center.
 slug: ro-RO/manual/referinta/glosar
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Spațiu de lucru", "O zonă de proiect izolată, cu propria bază de date pentru agenți, depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu /workspaces/<id>."],
+["Spațiu de lucru", "O zonă de proiect izolată, cu propria bază de date pentru depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu /workspaces/<id>."],
 ["Proprietarul serverului", "Persoana care a configurat serverul pentru prima dată. Doar ea creează spații de lucru și aprobă sau rulează execuția pe gazdă în afara unui sandbox (distinctă de administratorul spațiului de lucru)."],
 ["Rol în spațiul de lucru", "Nivelul de permisiuni al unui membru într-un spațiu de lucru: proprietar, administrator, membru, observator sau invitat."],
 ["Acces la depozit", "Accesul pe depozit în cadrul unui spațiu de lucru: fără acces, citire, revizuire sau scriere. Codul necesită în continuare acces de citire prin autentificarea proprie la forge."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Cheie de semnare a commit-urilor", "O cheie SSH de semnare generată și păstrată pe server, sub Setări → Tu → Commit-uri, pentru semnarea commit-urilor pe GitHub sau GitLab."],
 ["Spațiu", "Un loc în care oamenii și agenții colaborează pe o temă, împărtășind copii izolate ale depozitelor între conversațiile sale."],
 ["Dosar din bara laterală", "Un dosar al spațiului de lucru care grupează spațiile în bara laterală. Este privat până la partajare; rolurile dosarului se transmit spațiilor depuse în el."],
-["Conversație", "Un flux de mesaje într-un spațiu, cu propriul istoric și propriul mod."],
+["Conversație", "Un flux de mesaje într-un spațiu, cu propriul istoric, mod și un singur agent. Poate avea conversații copil."],
 ["Fir", "O conversație fără cuibărire, ancorată la un mesaj dintr-o altă conversație, care pornește cu un context nou al agentului."],
-["Mod", "Comportament per conversație: Agent (cu scriere), Plan (doar citire), Orchestrează (doar citire) sau Revizuire setat de sistem (doar citire)."],
-["Document", "O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane, agenți sau spațiul de lucru."],
+["Mod", "Comportament per conversație: Agent (cu scriere), Plan (doar citire, se încheie cu un plan pe care îl aprobi), Orchestrează (împarte lucrul în conversații copil și nu editează nimic singură) sau Revizuire setată de sistem (doar citire)."],
+["Document", "O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane sau cu spațiul de lucru."],
 ["Canvas", "Un document de tip tablă albă pentru forme, săgeți, desene, materiale media încorporate și text, partajat ca orice alt document."],
 ["Urmărire, direcționare și preluare", "Urmărirea oglindește ecranul unui coleg. Direcționarea pune în coadă îndrumări pentru un agent care rulează. Preluarea oprește rulările, ca să se poată edita în siguranță worktree-ul."],
-["Agent", "Un lucrător AI dintr-un spațiu de lucru, cu nume, instrucțiuni, abilități, adaptor și model."],
-["Adaptor", "Runner-ul care execută un agent: Control Center (built-in) sau Claude Code."],
+["Agent", "Un model care lucrează într-o conversație. O conversație are un singur agent, iar fiecare mesaj pe care o persoană îl scrie într-o conversație ajunge la el."],
+["Conversație copil", "O conversație pe care agentul altei conversații a pornit-o pentru o parte a unei sarcini, cu propriul titlu, sarcină, model și istoric. Este cuibărită sub părinte și îi raportează când se termină."],
+["Verificator", "O rulare doar citire în conversația pe care o verifică, cu istoric nou, care revizuiește afirmația unui obiectiv sau munca agentului."],
+["Model și efort", "Modelul pe care rulează o conversație și cât de mult raționează. Se setează pe conversație din câmpul de scriere, cu o valoare implicită a spațiului de lucru."],
+["Adaptor", "Adaptorul pe care rulează un model: Control Center (built-in) sau Claude Code."],
 ["Pool de conturi", "Mai multe conturi pentru un furnizor sau pentru Claude Code, între care rulările alternează: fixate, în rotație circulară sau unul câte unul."],
-["Abilitate", "Un pachet reutilizabil de instrucțiuni, scanat și fixat la un commit atunci când este instalat de pe GitHub (sau încărcat din folderul de abilități al unui depozit)."],
-["Echipă", "Un grup numit de agenți, cu un lider. Tichetele atribuite echipei trezesc liderul acesteia."],
-["Rulare", "O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost."],
+["Abilitate", "Un pachet reutilizabil de instrucțiuni: instalat pentru spațiul de lucru de pe GitHub (scanat și fixat la un commit) sau livrat în folderul de abilități al unui depozit."],
+["Rulare", "O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost, listată pe pagina Rulări."],
 ["Trezire", "O cerere durabilă din baza de date de a porni sau continua o rulare a unui agent la un moment dat sau la un eveniment; supraviețuiește repornirilor serverului."],
 ["Program", "O regulă care trezește un agent la un interval, prin cron, la o oră sau după o întârziere auto-reglată, cu limite de rulări și de cost."],
 ["Urmărire", "O regulă care trezește un agent când se actualizează o verificare, o revizuire sau o îmbinare a unui PR, o sarcină de mediu, un tichet sau o rulare de pipeline."],
 ["Obiectiv", "Lucrarea pe care un agent o urmărește peste rulări limitate, până când verificările și revizuirea confirmă că este gata sau până când o persoană o închide."],
-["Întrebare", "O întrebare urmărită adresată unui agent-coleg, sub General → Întrebări; trezește o singură dată agentul care a întrebat, cu rezultatul."],
-["Propunere de îmbunătățire", "O modificare sugerată a memoriei, a unei politici, a unei notițe de agent sau a unei abilități, produsă după un obiectiv verificat sau la /refine. Necesită acceptarea unei persoane."],
-["Memorie", "Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și caiete de lucru private ale agenților."],
-["Plan Studio", "Editorul vizual de grafuri pentru inspectarea, estimarea, compararea, editarea și aprobarea planurilor și procedurilor."],
-["Orchestrare", "Un obiectiv mare împărțit în roluri, subtichete și un pas de sinteză. Aprobarea îl transformă determinist într-un pipeline."],
+["Raport", "Răspunsul final al unei conversații copil la sarcina primită de la părinte, livrat părintelui, care trezește agentul acestuia."],
+["Propunere de îmbunătățire", "O modificare sugerată a memoriei, a unei politici sau a unei abilități, produsă după un obiectiv verificat sau la /refine. Necesită acceptarea unei persoane."],
+["Memorie", "Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și notițele de lucru ale fiecărei conversații."],
+["Memorie din spațiu", "Textul Markdown al unui spațiu, plus tichetele și documentele atașate, citit de fiecare rulare din spațiu."],
+["Plan", "Ce livrează o conversație în modul Plan: un obiectiv, pași și clarificări pe care o persoană le aprobă, le rafinează sau le respinge în conversație. Aprobarea pornește agentul conversației să lucreze la el."],
 ["Pipeline", "Un flux de lucru DAG reutilizabil, format din rulări ale agenților, scripturi, routere și aprobări, declanșat manual sau automat."],
+["Nodul Agent", "Un nod de pipeline care reține instrucțiuni, un model și abilități la care sunt legați pașii care rulează agenți. Nu rulează niciodată singur."],
 ["Clasă de acțiune", "Una dintre cele 18 categorii închise de efecte (precum gitPush sau fileDelete) pe care gardienii le permit, cer confirmare sau le refuză."],
 ["Aprobare permanentă", "O regulă temporară și restrânsă pentru spațiu, creată la clic pe Aprobă pentru 8 ore pe un card de aprobare. Nu suprascrie niciodată Refuză."],
-["Cadran de autonomie", "O setare per (spațiu, agent): Implicit, Doar propune, Acționează cu aprobare sau Acționează liber."],
+["Cadran de autonomie", "O setare per spațiu pentru agenții săi: Implicit, Doar propune, Acționează cu aprobare sau Acționează liber."],
 ["Sandbox", "Izolarea la nivelul sistemului de operare în jurul comenzilor agenților (Seatbelt pe macOS, bubblewrap pe Linux/WSL2). Fără una, pornesc doar rulările proprietarului serverului."],
 ["Poarta de rulare a agentului", "Endpoint-ul serverului care mediază preluările Git și push-urile GitHub ale agenților, verificând gardienii cu token-uri ținute de server."],
 ["Stație", "O mașină de unică folosință pe care un agent o conduce în timp real (browser, desktop Linux, Android, Simulator iOS sau mașină virtuală de terminal)."],
 ["Mediu izolat", "Limita izolată a unei stații bazate pe mașină virtuală: propriul nucleu, un disc de unică folosință și o rețea care refuză implicit."],
 ["Mediu", "O definiție a spațiului de lucru pentru o stivă care rulează pe spațiu (compose, CLI, proces, sarcină sau aplicație desktop), pe gazdă sau într-o stație."],
 ["Mod cod", "Instrumentul repl, care rulează un script JavaScript blocat pentru a apela alte instrumente și a returna doar ce are nevoie agentul."],
-["Instrument direct", "Un instrument de bază al cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, ask_user, task, todo_write, search_memory, send_message, verbele modului)."],
+["Instrument direct", "Un instrument de bază a cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, ask_user, spawn_agent, todo_write, search_memory, send_message, verbele modului)."],
 ["Instrument doar prin script", "Un instrument accesibil doar din interiorul unui script repl, când modul cod este disponibil (altfel se încarcă la prima utilizare)."],
 ["Apel imbricat", "Un apel de instrument făcut în interiorul unui script repl; trece prin același filtru de mod, aceiași gardieni și aceleași solicitări de aprobare ca un apel direct."],
 ["Runner de mod cod", "cc_codemode, procesul inclus care execută scripturi repl în blocarea la nivelul sistemului de operare."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Spații de lucru și persoane
 
-**Spațiu de lucru**: O zonă de proiect izolată, cu propria bază de date pentru agenți, depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu `/workspaces/<id>`. Vezi [Spații de lucru și colaborare](/ro-RO/manual/concepte/spatii-de-lucru/).
+**Spațiu de lucru**: O zonă de proiect izolată, cu propria bază de date pentru depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu `/workspaces/<id>`. Vezi [Spații de lucru și colaborare](/ro-RO/manual/concepte/spatii-de-lucru/).
 
 **Proprietarul serverului**: Persoana care a configurat serverul pentru prima dată. Doar ea creează spații de lucru și aprobă sau rulează execuția pe gazdă în afara unui sandbox (distinctă de administratorul spațiului de lucru). Vezi [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Dosar din bara laterală**: Un dosar al spațiului de lucru care grupează spațiile în bara laterală. Este privat până la partajare; rolurile dosarului se transmit spațiilor depuse în el.
 
-**Conversație**: Un flux de mesaje într-un spațiu, cu propriul istoric și propriul mod.
+**Conversație**: Un flux de mesaje într-un spațiu, cu propriul istoric, mod și un singur agent. Poate avea conversații copil.
 
 **Fir**: O conversație fără cuibărire, ancorată la un mesaj dintr-o altă conversație, care pornește cu un context nou al agentului.
 
-**Mod**: Comportament per conversație: **Agent** (cu scriere), **Plan** (doar citire), **Orchestrează** (doar citire) sau **Revizuire** setată de sistem (doar citire). Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/#moduri-de-conversație).
+**Mod**: Comportament per conversație: **Agent** (cu scriere), **Plan** (doar citire, se încheie cu un plan pe care îl aprobi), **Orchestrează** (împarte lucrul în conversații copil și nu editează nimic singură) sau **Revizuire** setată de sistem (doar citire). Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/#moduri-de-conversație).
 
-**Document**: O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane, agenți sau spațiul de lucru. Vezi [Documente și canvas-uri](/ro-RO/manual/ghiduri-practice/documente/).
+**Document**: O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane sau cu spațiul de lucru. Vezi [Documente și canvas-uri](/ro-RO/manual/ghiduri-practice/documente/).
 
 **Canvas**: Un document de tip tablă albă pentru forme, săgeți, desene, materiale media încorporate și text, partajat ca orice alt document.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenți și rulări
 
-**Agent**: Un lucrător AI dintr-un spațiu de lucru, cu nume, instrucțiuni, abilități, adaptor și model. Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/).
+**Agent**: Un model care lucrează într-o conversație. O conversație are un singur agent, iar fiecare mesaj pe care o persoană îl scrie într-o conversație ajunge la el. Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/).
 
-**Adaptor**: Runner-ul care execută un agent: **Control Center (built-in)** sau **Claude Code**. Vezi [Furnizori de modele și adaptoare](/ro-RO/manual/ghiduri-practice/adaptoare/).
+**Conversație copil**: O conversație pe care agentul altei conversații a pornit-o pentru o parte a unei sarcini, cu propriul titlu, sarcină, model și istoric. Este cuibărită sub părinte și îi raportează când se termină. Vezi [Lucrează cu conversații copil și spații paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/).
+
+**Verificator**: O rulare doar citire în conversația pe care o verifică, cu istoric nou, care revizuiește afirmația unui obiectiv sau munca agentului.
+
+**Model și efort**: Modelul pe care rulează o conversație și cât de mult raționează. Se setează pe conversație din câmpul de scriere, cu o valoare implicită a spațiului de lucru. Vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/).
+
+**Adaptor**: Adaptorul pe care rulează un model: **Control Center (built-in)** sau **Claude Code**. Vezi [Furnizori de modele și adaptoare](/ro-RO/manual/ghiduri-practice/adaptoare/).
 
 **Pool de conturi**: Mai multe conturi pentru un furnizor sau pentru Claude Code, între care rulările alternează: fixate, în rotație circulară sau unul câte unul.
 
-**Abilitate**: Un pachet reutilizabil de instrucțiuni, scanat și fixat la un commit atunci când este instalat de pe GitHub (sau încărcat din folderul de abilități al unui depozit). Vezi [Abilități și memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
+**Abilitate**: Un pachet reutilizabil de instrucțiuni: instalat pentru spațiul de lucru de pe GitHub (scanat și fixat la un commit) sau livrat în folderul de abilități al unui depozit. Vezi [Abilități și memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
 
-**Echipă**: Un grup numit de agenți, cu un lider. Tichetele atribuite echipei trezesc liderul acesteia. Vezi [Creează și configurează agenții](/ro-RO/manual/ghiduri-practice/creeaza-agent/#construiește-o-echipă-de-agenți).
-
-**Rulare**: O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost.
+**Rulare**: O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost, listată pe pagina Rulări. Vezi [Costuri, observabilitate și diagnostice](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#găsește-o-rulare).
 
 **Trezire**: O cerere durabilă din baza de date de a porni sau continua o rulare a unui agent la un moment dat sau la un eveniment; supraviețuiește repornirilor serverului. Vezi [Programe și trezirile prin evenimente](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Obiectiv**: Lucrarea pe care un agent o urmărește peste rulări limitate, până când verificările și revizuirea confirmă că este gata sau până când o persoană o închide. Vezi [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
 
-**Întrebare**: O întrebare urmărită adresată unui agent-coleg, sub **General → Întrebări**; trezește o singură dată agentul care a întrebat, cu rezultatul.
+**Raport**: Răspunsul final al unei conversații copil la sarcina primită de la părinte, livrat părintelui, care trezește agentul acestuia.
 
-**Propunere de îmbunătățire**: O modificare sugerată a memoriei, a unei politici, a unei notițe de agent sau a unei abilități, produsă după un obiectiv verificat sau la `/refine`. Necesită acceptarea unei persoane.
+**Propunere de îmbunătățire**: O modificare sugerată a memoriei, a unei politici sau a unei abilități, produsă după un obiectiv verificat sau la `/refine`. Necesită acceptarea unei persoane.
 
-**Memorie**: Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și caiete de lucru private ale agenților. Vezi [Memorie și inteligența codului](/ro-RO/manual/concepte/memorie-si-cunostinte/).
+**Memorie**: Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și notițele de lucru ale fiecărei conversații. Vezi [Memorie și inteligența codului](/ro-RO/manual/concepte/memorie-si-cunostinte/).
 
-**Plan Studio**: Editorul vizual de grafuri pentru inspectarea, estimarea, compararea, editarea și aprobarea planurilor și procedurilor. Vezi [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/).
+**Memorie din spațiu**: Textul Markdown al unui spațiu, plus tichetele și documentele atașate, citit de fiecare rulare din spațiu. Vezi [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/#păstrează-o-memorie-din-spațiu).
 
-**Orchestrare**: Un obiectiv mare împărțit în roluri, subtichete și un pas de sinteză. Aprobarea îl transformă determinist într-un pipeline.
+**Plan**: Ce livrează o conversație în modul Plan: un obiectiv, pași și clarificări pe care o persoană le aprobă, le rafinează sau le respinge în conversație. Aprobarea pornește agentul conversației să lucreze la el. Vezi [Planifică înainte să construiești](/ro-RO/manual/ghiduri-practice/spatii/#planifică-înainte-de-a-construi).
 
-**Pipeline**: Un flux de lucru DAG reutilizabil, format din rulări ale agenților, scripturi, routere și aprobări, declanșat manual sau automat. Vezi [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/).
+**Pipeline**: Un flux de lucru DAG reutilizabil, format din rulări ale agenților, scripturi, routere și aprobări, declanșat manual sau automat. Vezi [Tichete, pipeline-uri și conversații copil](/ro-RO/manual/concepte/tichete/).
+
+**Nodul Agent**: Un nod de pipeline care reține instrucțiuni, un model și abilități la care sunt legați pașii care rulează agenți. Nu rulează niciodată singur. Vezi [Pipeline-uri și declanșatori](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/#definește-agentul-pe-care-îl-rulează-un-pas).
 
 ## Siguranță și mașini
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Aprobare permanentă**: O regulă temporară și restrânsă pentru spațiu, creată la clic pe **Aprobă pentru 8 ore** de pe un card de aprobare. Nu suprascrie niciodată **Refuză**.
 
-**Cadran de autonomie**: O setare per (spațiu, agent): **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
+**Cadran de autonomie**: O setare per spațiu pentru agenții săi: **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
 
 **Sandbox**: Izolarea la nivelul sistemului de operare în jurul comenzilor agenților (Seatbelt pe macOS, bubblewrap pe Linux/WSL2). Fără una, pornesc doar rulările proprietarului serverului.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Mod cod**: Instrumentul `repl`, care rulează un script JavaScript blocat pentru a apela alte instrumente și a returna doar ce are nevoie agentul. Vezi [Contextul instrumentelor și modul cod](/ro-RO/manual/concepte/mod-cod/).
 
-**Instrument direct**: Un instrument de bază al cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verbele modului).
+**Instrument direct**: Un instrument de bază a cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, verbele modului).
 
 **Instrument doar prin script**: Un instrument accesibil doar din interiorul unui script `repl`, când modul cod este disponibil (altfel se încarcă la prima utilizare).
 

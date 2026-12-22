@@ -2,7 +2,7 @@
 title: Uzun süreli hedefler
 description: Bir ajana, kontroller ve inceleme tamamlandığını doğrulayana kadar sınırlı çalıştırmalar ve yeniden başlatmalar boyunca peşinden gittiği bir amaç verin.
 slug: tr-TR/kilavuz/nasil-yapilir/hedef-yurutme
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Bir **hedef**, doğrulama kontrolleri ve bir inceleme tamamlandığını onaylayana, bir kişi onu kapatana ya da bir sınıra ulaşılana kadar bir ajanın sınırlı çalıştırmalar (**segmentler**) ve sunucu yeniden başlatmaları boyunca peşinden gittiği iştir. Bir ajan, bitirdiğini iddia ederek bir hedefi tek başına kapatamaz.
@@ -21,18 +21,18 @@ Bir konuşma oluşturucusunda `/goal` yazın (yalnızca `/goal` yazmak yönlendi
 | `--max <N>` | En fazla bölüm sayısı (varsayılan sınırsız) |
 | `--days <N>` | Şu andan itibaren gün cinsinden son tarih |
 | `--check "<cmd>"` | Hedef bitmeden önce geçmesi gereken komut (en fazla 5; çalışma ağacı sandbox'ında çalışır) |
-| `--checker <agent>` | Tamamlandığı iddiasını inceleyen ayrı bir ajan (ad ya da kimlik) |
+| `--checker <adapter/model>` | `list_models` çıktısında yazıldığı şekliyle, tamamlandığı iddiasını inceleyen model |
 | `--fresh` | Her bölümü yalnızca hedef notlarından başlatır, sohbet geçmişi olmadan |
 | `--unattended wait` \| `assume` | Yanıtsız sorularda duraklansın mı ya da 10 dakika sonra varsayım yapılsın mı |
 
-Her çalışma alanında her ajan için en fazla bir etkin hedef vardır. Yapılandırılmış bölümler ekleyebilirsiniz (`## Success criteria` en fazla 12, `## Boundaries`, `## Stop conditions` ve `## Checks` — en fazla 5, varsayılan 300 sn, en fazla 1.800 sn, ya da `environment task <name>`).
+Konuşma başına en fazla bir etkin hedef vardır. Yapılandırılmış bölümler ekleyebilirsiniz (`## Success criteria` en fazla 12, `## Boundaries`, `## Stop conditions` ve `## Checks` — en fazla 5, varsayılan 300 sn, en fazla 1.800 sn, ya da `environment task <name>`).
 
 ## Bir hedef nasıl ilerler ve nasıl biter
 
 Her bölümden sonra sunucu ilerlemeyi denetler:
 
 - **İlerleme kaydetti:** sonraki bölüm başlar.
-- **Kurulmuş bir uyandırmayı bekliyor** (zamanlama, izleme, soru ya da devredilmiş bilet): onu bekler.
+- **Kurulmuş bir uyandırmayı bekliyor** (zamanlama, izleme ya da alt sohbet): onu bekler.
 - **İlerleme yok (üst üste 3):** hedef duraklar (*Son bölümlerinde ilerleme yok*).
 - **Başarısız (üst üste 3):** hedef başarısız olur.
 - **Bir kişiye soruldu:** duraklar (**Bir kişiye ihtiyaç var**).
@@ -41,7 +41,7 @@ Her bölümden sonra sunucu ilerlemeyi denetler:
 Ajan kanıtla `complete_goal` çağırdığında:
 
 1. **Kontroller çalışır** bir sandbox içinde (asla doğrudan ana makinede değil; sandbox yoksa hedef bir kişi için durur).
-2. **Bir inceleyici sonucu değerlendirir** (hedefin denetçisi, alanın denetçisi ya da ajanın kendisi; kendi kendini inceleme **Kendisi doğruladı** olarak işaretlenir). Farklı bir sağlayıcıdaki bir denetçi kullanmak kör noktaları azaltır.
+2. **Bir inceleyici sonucu değerlendirir** (hedefin denetleyicisi, yoksa alanın denetleyicisi, yoksa konuşmanın kendi modeli; kendi kendini inceleme **Kendisi doğruladı** olarak işaretlenir). Farklı bir sağlayıcıdaki bir denetleyici kullanmak kör noktaları azaltır.
 3. **Karar:** *Tamamlandı* hedefi tamamlar. *Tamamlanmadı* bulguları ajana geri gönderir (3 ret ya da belirsiz bir karardan sonra hedef sizi bekler).
 
 ## Takip, kontrol ve denetimsiz kurallar
@@ -55,7 +55,7 @@ Ajan kanıtla `complete_goal` çağırdığında:
 
 ## Hedeften sonra iyileştirmeler
 
-Doğrulama geçtikten sonra (ya da `/refine` ile), kısa ve salt okunur bir inceleme (en fazla `$1`) bellek olgularını, politikaları, ajan notlarını ya da beceri düzenlemelerini önerebilir; bunlar **Ayarlar → Çalışma alanı → Bellek → İyileştirmeler** altında görünür. Kabul edilene kadar hiçbir şey değişmez (beceri düzenlemeleri ve çalışma alanı politikaları bir yönetici gerektirir; beceri düzenlemeleri önce bir değerlendirme gerektirir).
+Doğrulama geçtikten sonra (ya da `/refine` ile) kısa, salt okunur bir inceleme (en fazla `$1`) bellek olgularını, politikaları ya da beceri düzenlemelerini önerebilir; bunlar **Ayarlar → Çalışma alanı → Bellek → İyileştirmeler** altında görünür. Kabul edilene kadar hiçbir şey değişmez (beceri düzenlemeleri ve çalışma alanı politikaları bir yönetici gerektirir; beceri düzenlemeleri önce bir değerlendirme gerektirir).
 
 Hedefler, **Pursue a goal** adımını (`goal.pursue`) kullanarak pipeline'ların içinde de çalışabilir.
 

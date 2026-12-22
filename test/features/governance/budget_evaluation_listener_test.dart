@@ -1,28 +1,30 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/governance/domain/services/budget_evaluation_listener.dart';
 import 'package:cc_domain/features/governance/domain/services/budget_governance_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Records every [evaluateAgent] call; the listener under test should drive it
-/// exactly once per completed run that carries a workspace.
+/// Records every [BudgetGovernanceService.evaluate] call; the listener under
+/// test should drive it exactly once per settled run.
 class _SpyGovernance implements BudgetGovernanceService {
-  final List<({String workspaceId, String agentId})> calls = [];
+  final List<String> calls = [];
 
   @override
-  Future<BudgetDecision> evaluateAgent({
-    required String workspaceId,
-    required String agentId,
-  }) async {
-    calls.add((workspaceId: workspaceId, agentId: agentId));
+  Future<BudgetDecision> evaluate(String workspaceId) async {
+    calls.add(workspaceId);
     return const BudgetDecision(
       outcome: BudgetOutcome.ok,
       spentMicros: 0,
       budgetMicros: 0,
     );
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('_SpyGovernance.${invocation.memberName}');
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
@@ -39,10 +41,10 @@ void main() {
 
   tearDown(() => bus.dispose());
 
-  test('evaluates the agent when one of its runs settles', () async {
+  test('evaluates the workspace when one of its runs settles', () async {
     bus.publish(
       AgentRunSettled(
-        agentId: 'a1',
+        role: RunRole.agent,
         workspaceId: 'ws1',
         spaceId: null,
         conversationId: 'c1',
@@ -59,15 +61,13 @@ void main() {
     );
     await _settle();
 
-    expect(governance.calls, hasLength(1));
-    expect(governance.calls.single.workspaceId, 'ws1');
-    expect(governance.calls.single.agentId, 'a1');
+    expect(governance.calls, ['ws1']);
   });
 
   test('ignores the pre-write completion event', () async {
     bus.publish(
       AgentRunCompleted(
-        agentId: 'a2',
+        role: RunRole.agent,
         workspaceId: 'ws1',
         conversationId: 'c2',
         occurredAt: DateTime.utc(2026, 6, 30),

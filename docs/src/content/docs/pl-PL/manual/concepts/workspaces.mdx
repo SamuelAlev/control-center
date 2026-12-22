@@ -2,7 +2,7 @@
 title: Obszary robocze i współpraca wieloosobowa
 description: Dlaczego każdy projekt ma własną, odizolowaną bazę danych, jak ludzie i agenci współpracują jako równorzędni uczestnicy oraz czym obecność różni się od zapisanych danych.
 slug: pl-PL/podrecznik/koncepcje/obszary-robocze
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Granicę wokół jednego projektu lub bazy kodu wyznacza **obszar roboczy** (na przykład `api-service` lub `frontend-v2`). Wszystko w jego obrębie (agenci, repozytoria, przestrzenie, dokumenty, zgłoszenia, pamięć, potoki i członkowie) pozostaje całkowicie oddzielone od każdego innego obszaru roboczego.
@@ -17,7 +17,7 @@ Ponieważ izolację wymuszają oddzielne pliki, a nie filtr zapytań, każda ope
 
 ## Tworzenie, eksport i usuwanie obszarów roboczych
 
-Obszary robocze tworzy tylko osoba będąca **właścicielem serwera** (administrator obszaru roboczego nie może). Twórca obszaru roboczego otrzymuje rolę **właściciel**. Każdy nowy obszar roboczy startuje z sześcioma agentami (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), wbudowanymi potokami i startowymi zestawami testów ewaluacyjnych.
+Obszary robocze tworzy wyłącznie **właściciel serwera** (administrator obszaru roboczego nie może). Twórca zostaje **właścicielem** obszaru roboczego. Każdy nowy obszar roboczy zaczyna się od wbudowanych potoków i startowych zestawów eval; jego domyślny model ustawiasz w **Ustawienia → Obszar roboczy → Modele**.
 
 Ponieważ obszar roboczy to jeden plik bazy danych, jego eksport i przeniesienie to kopiowanie pliku (tylko bazy danych, zobacz [Kopie zapasowe i przywracanie](/pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie/)). Usunąć obszar roboczy może wyłącznie osoba w roli **właściciel**.
 

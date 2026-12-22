@@ -1,25 +1,31 @@
 ---
 title: Abilități și memoria spațiului de lucru
-description: Instalează, scanează și evaluează abilitățile reutilizabile ale agenților și revizuiește sau corectează faptele, politicile și propunerile de îmbunătățire pe care le reține agenții.
+description: Instalează, scanează și evaluează abilitățile spațiului de lucru, folosește abilitățile depozitelor și revizuiește sau corectează faptele, politicile și propunerile de îmbunătățire pe care le reține agenții.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Abilitățile** oferă agenților instrucțiuni reutilizabile pentru sarcini specializate. **Memoria** stochează ce învață agenții despre spațiul tău de lucru sub formă de fapte căutabile, politici active și note de lucru.
 
 ## Instalează și gestionează abilități
 
-Deschide **Setări → Spațiu de lucru → Abilități** (**Instalat** include **Abilitate nouă**; **Surse** listează depozitele GitHub). Abilitățile sunt delimitate la spațiul de lucru, iar fiecare instalare sau salvare trece mai întâi printr-o scanare a lanțului de aprovizionare (**Reușit**, **Avertisment** sau **În carantină** — instalările în carantină cer bifarea explicită a unei derogări; o scanare reușită este doar o verificare de admitere, nu o garanție).
+O abilitate este fie **la nivelul întregului spațiu de lucru** (instalată aici, oferită fiecărei rulări din spațiul de lucru), fie vine într-un **depozit** legat de spațiul de lucru.
+
+Deschide **Setări → Spațiu de lucru → Abilități** (**Instalate** include **Abilitate nouă** și listează abilitățile depozitelor alături de cele ale spațiului de lucru; **Surse** listează depozitele GitHub). Fiecare instalare sau salvare trece întâi printr-o scanare a lanțului de aprovizionare (**Trecută**, **Avertisment** sau **În carantină** — instalările în carantină cer bifarea unei derogări explicite; o scanare trecută este doar o verificare de admitere, nu o garanție).
 
 1. În **Surse**, apasă **Adaugă depozit** și lipește un URL GitHub (de exemplu `https://github.com/anthropics/skills`). Abilitățile sunt foldere care conțin un `SKILL.md`.
 2. Apasă un card de abilitate pentru a revizui README-ul, **Verdict scanare** și numărul de fișiere, apoi apasă **Instalează** (fixează commit-ul în `skills-lock.json`).
 3. Apasă **Actualizează** când apare **Actualizare disponibilă** (actualizările în carantină sunt refuzate; fixarea ta actuală rămâne neschimbată).
-4. **Invocă** din orice compozitor cu `/skill:<name>` (abilitate de spațiu de lucru sau de agent) sau `/skill:<repo>:<name>` (abilitate delimitată la depozit).
+4. **Invocă** din orice compozitor cu `/skill:<name>` (abilitate a spațiului de lucru) sau `/skill:<repo>:<name>` (abilitate a unui depozit).
 5. **Dezinstalează** elimină abilitatea și fixarea din lock. Eliminarea unui depozit sursă păstrează abilitățile deja instalate.
 
-:::note[Abilități delimitate la depozit]
-Depozitele pot livra abilități în `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` sau `skills/`. Agenții încarcă automat abilitățile depozitului activ după ce trec aceeași scanare (abilitățile de depozit aflate în carantină sunt reținute, fără derogare).
+:::note[Abilități din depozite]
+Depozitele livrează abilități în `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` sau `skills/`. O rulare încarcă abilitățile depozitelor copiate în spațiul ei, după aceeași scanare (abilitățile de depozit aflate în carantină sunt reținute, fără derogare). O abilitate de depozit se schimbă în depozitul ei, nu aici. Vezi abilitățile unui depozit doar dacă poți citi depozitul.
 :::
+
+### Restrânge abilitățile primite de o rulare
+
+Implicit, o rulare primește fiecare abilitate a spațiului de lucru. Un [nod Agent](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/#definește-agentul-pe-care-îl-rulează-un-pas) al unui pipeline poate bifa în schimb o listă de abilități ale spațiului de lucru și ale depozitelor (**Oferă fiecare abilitate** le păstrează pe toate, inclusiv pe cele adăugate mai târziu), iar un agent poate da unei conversații copil o listă când o pornește. Ambele folosesc aceleași referințe: `<slug>` pentru o abilitate a spațiului de lucru, `repo:<repoId>:<slug>` pentru o abilitate de depozit.
 
 ## Evaluează un skill
 
@@ -44,10 +50,10 @@ Deschide **Setări → Spațiu de lucru → Memorie** (agenții scriu în memori
 
 - **Fapte:** caută și filtrează după tip, domeniu (spațiu de lucru sau depozit), **Recente** / **Încredere** sau **Înlocuit**. Apasă un fapt, apoi **Editează** sau **Șterge**.
 - **Politici:** grupate pe domeniu. Folosește **Dezactivează** / **Activează** (doar politicile active intră în prompturi) sau deschide una ca să-i editezi regula ori rolul sau s-o ștergi.
-- **Îmbunătățiri:** revizuiește propunerile create după un obiectiv verificat sau `/refine` (fapte, politici, note ale agenților sau modificări de abilități). Apasă **Acceptă** sau **Respinge** (acceptarea poate fi **Anulată** dacă nu s-a schimbat între timp). Propunerile de abilități și cele de politică la nivel de spațiu de lucru necesită administrator; modificările de abilități cer mai întâi **Rulează evaluarea**.
+- **Îmbunătățiri:** revizuiește propunerile create după un obiectiv verificat sau `/refine` (fapte, politici sau modificări de abilități). Apasă **Acceptă** sau **Respinge** (acceptarea poate fi **Anulată** dacă nu s-a schimbat între timp). Propunerile de abilități și cele de politică la nivelul întregului spațiu de lucru cer un administrator al spațiului de lucru; modificările de abilități cer întâi **Rulează evaluarea**.
 - **Graf de cunoaștere:** hartă vizuală a domeniilor, subiectelor, faptelor și politicilor; comută politicile direct din panoul lateral.
 
-Pentru a edita spațiul de lucru privat al unui agent, deschide **Setări → Spațiu de lucru → Agenți → `<agent>` → Memorie**.
+Ce ar trebui să țină minte un singur spațiu merge în schimb în [memorie din spațiu](/ro-RO/manual/ghiduri-practice/spatii/#păstrează-o-memorie-din-spațiu).
 
 :::note[Căutare semantică]
 Agenții apelează `search_memory` pentru a ordona faptele după sens. Instalează modelul de embedding sub **Setări → Server → Întreținere → Căutare semantică** *înainte* ca agenții să scrie în memorie (faptele scrise mai devreme nu sunt înglobate retroactiv).
@@ -55,7 +61,7 @@ Agenții apelează `search_memory` pentru a ordona faptele după sens. Instaleaz
 
 ## Ghiduri conexe
 
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 - [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
 - [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
 

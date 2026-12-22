@@ -9,9 +9,6 @@ mixin _$WakeDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
   $ConversationsTableTable get conversationsTable =>
       attachedDatabase.conversationsTable;
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $AgentWakesTableTable get agentWakesTable => attachedDatabase.agentWakesTable;
   WakeDaoManager get managers => WakeDaoManager(this);
 }
@@ -31,13 +28,6 @@ class WakeDaoManager {
         _db.attachedDatabase,
         _db.conversationsTable,
       );
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$AgentWakesTableTableTableManager get agentWakesTable =>
       $$AgentWakesTableTableTableManager(
         _db.attachedDatabase,

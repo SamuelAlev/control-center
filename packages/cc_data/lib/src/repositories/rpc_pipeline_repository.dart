@@ -39,6 +39,7 @@ class RpcPipelineRepository implements PipelineRepository {
         isBuiltIn: d.isBuiltIn,
         isEnabled: d.isEnabled,
         maxParallelRuns: d.maxParallelRuns,
+        maxCostMicros: d.maxCostMicros,
         version: d.version,
       );
 
@@ -82,6 +83,7 @@ class RpcPipelineRepository implements PipelineRepository {
         isBuiltIn: d.isBuiltIn,
         isEnabled: d.isEnabled,
         maxParallelRuns: d.maxParallelRuns,
+        maxCostMicros: d.maxCostMicros,
         version: d.version,
       );
 

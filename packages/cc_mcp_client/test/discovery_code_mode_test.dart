@@ -45,7 +45,7 @@ void main() {
       );
 
       final on = _json(
-        await tool.run({'workspace_id': 'ws-1', 'agent_id': 'agent-1'}),
+        await tool.run({'workspace_id': 'ws-1'}),
       );
       expect(_listed(on), contains('repl'));
       expect(on['total_tools'], 3);

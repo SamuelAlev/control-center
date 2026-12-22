@@ -2,7 +2,7 @@
 title: Schůzky a kalendář
 description: Jak lokální nahrávání schůzek, přepis a popisky mluvčích fungují, kam data opouštějí počítač a jak zůstává Google Kalendář synchronizovaný.
 slug: cs-CZ/prirucka/koncepty/schuzky
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Každá **schůzka** je nahraný a přepsaný hovor s poznámkami, položkami k řešení a rozhodnutími. **Událost v kalendáři** je naplánovaná schůzka synchronizovaná z Google Kalendáře. Můžete je propojit, i když zůstávají oddělenými záznamy uvnitř jednoho pracovního prostoru.
@@ -16,6 +16,7 @@ Zápis shrnutí běží jako běžný tah agenta (pipeline `meeting_summary`) a 
 :::
 
 - **Zachycení ze dvou kanálů:** váš mikrofon (`You`) a systémový zvuk (`Others`) se nahrávají odděleně přes systémová API bez ovladačů (Core Audio taps na macOS, WASAPI loopback na Windows, PipeWire/PulseAudio na Linuxu). V prohlížeči sdílejte kartu nebo obrazovku se zapnutým zvukem.
+- **Vstupní profil:** **Nastavení → Ty → Zvuk** určuje, jak se s mikrofonem zachází, než se řeč přepíše do textu, a to pro schůzky i diktování stejně. **Izolace hlasu** (výchozí) ruší to, co tento počítač přehrává do mikrofonu, a ztlumuje hudbu, video a jiné zvuky pod vaším hlasem; **Studio** nepoužívá žádné zpracování; **Vlastní** nastavuje potlačení ozvěny a šumu jednotlivě. Hlas z televize nebo jiného člověka v místnosti, který slyšíte, když mlčíte, je stále řeč a lze ho přepsat.
 - **Modely řeči:** stahují se při prvním spuštění a načítají se při startu serveru (po přepnutí v **Nastavení → Server → Hlasové a schůzkové modely** restartujte server): Parakeet TDT 0.6B v3 (výchozí, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), nebo Whisper base.en (~198 MB).
 - **Hlasové profily:** přejmenování mluvčího může uložit jeho hlasový otisk pro automatické rozpoznávání na budoucích schůzkách pracovního prostoru.
 - **Úložiště:** nezpracovaný zvuk zůstává v `<dataDir>/meetings/<meetingId>/` a nemaže se automaticky. Agenti nemají nástroj, kterým by schůzky četli přímo; rozhodnutí se k nim dostanou, jen pokud je přidáte do paměti.
@@ -37,4 +38,4 @@ Zápis shrnutí běží jako běžný tah agenta (pipeline `meeting_summary`) a 
 ## Související koncepty
 
 - [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
-- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Tickety, pipeline a podřízené konverzace](/cs-CZ/prirucka/koncepty/tickety/)

@@ -23,7 +23,6 @@ class AskUserTool extends HarnessTool {
     required this._workspaceId,
     required this._spaceId,
     required this._conversationId,
-    this._askedByAgentId,
     this._askedByName,
     this._runId,
     this._scriptOrigins,
@@ -34,7 +33,6 @@ class AskUserTool extends HarnessTool {
   final String _workspaceId;
   final String _spaceId;
   final String _conversationId;
-  final String? _askedByAgentId;
   final String? _askedByName;
   final String? _runId;
 
@@ -159,7 +157,6 @@ class AskUserTool extends HarnessTool {
           options: parsed.options,
           allowFreeText: parsed.allowFreeText,
           multiSelect: parsed.multiSelect,
-          askedByAgentId: _askedByAgentId,
           askedByName: _askedByName,
           runId: _runId,
           origin: _originFor(context),

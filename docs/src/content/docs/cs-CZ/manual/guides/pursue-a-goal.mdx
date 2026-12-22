@@ -2,7 +2,7 @@
 title: Dlouhodobé cíle
 description: Dejte agentovi cíl, který plní napříč omezenými běhy a restarty, dokud ověření a revize nepotvrdí, že je hotovo.
 slug: cs-CZ/prirucka/navody/usilujte-o-cil
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 **Cíl** je práce, kterou agent dál plní napříč omezenými běhy (**segmenty**) a restarty serveru, dokud ji ověření a revize nepotvrdí jako hotovou, osoba cíl neuzavře, nebo se nedosáhne limitu. Agent nemůže cíl uzavřít pouhým tvrzením, že je hotový.
@@ -21,18 +21,18 @@ Napiš `/goal` do pole pro psaní v konverzaci (samotný `/goal` otevře řízen
 | `--max <N>` | Nejvíce segmentů (výchozí bez omezení) |
 | `--days <N>` | Termín, tolik dní od teď |
 | `--check "<cmd>"` | Příkaz, který musí projít, než může cíl skončit (nejvýše 5; spouští se v sandboxu worktree) |
-| `--checker <agent>` | Samostatný agent, který posoudí tvrzení, že je cíl hotový (jméno nebo id) |
+| `--checker <adapter/model>` | Model, který posuzuje tvrzení o dokončení, ve tvaru, v jakém jej vypisuje `list_models` |
 | `--fresh` | Začít každý segment bez historie konverzace, jen z poznámek cíle |
 | `--unattended wait` \| `assume` | Zda při nezodpovězených dotazech pozastavit, nebo po 10 minutách předpokládat |
 
-Jeden aktivní cíl na agenta v pracovním prostoru. Můžeš zahrnout strukturované sekce (`## Success criteria` až 12, `## Boundaries`, `## Stop conditions` a `## Checks` — až 5, výchozí 300 s / nejvýše 1 800 s, nebo `environment task <name>`).
+Jeden aktivní cíl na konverzaci. Můžete přidat strukturované sekce (`## Success criteria` až 12, `## Boundaries`, `## Stop conditions` a `## Checks` — až 5, výchozí 300 s / nejvýše 1 800 s, nebo `environment task <name>`).
 
 ## Jak cíl postupuje a jak končí
 
 Po každém segmentu server zkontroluje pokrok:
 
 - **Udělal pokrok:** spustí se další segment.
-- **Čeká na nastavené probuzení** (plán, sledování, dotaz nebo delegovaný ticket): počká na něj.
+- **Čeká na nastavené probuzení** (plán, sledování nebo podřízená konverzace): počká na něj.
 - **Bez pokroku (3 po sobě):** cíl se pozastaví (*V posledních segmentech nedošlo k žádnému pokroku*).
 - **Selhal (3 po sobě):** cíl selže.
 - **Agent se zeptal osoby:** cíl se pozastaví (**Potřebuje osobu**).
@@ -41,7 +41,7 @@ Po každém segmentu server zkontroluje pokrok:
 Když agent zavolá `complete_goal` s důkazy:
 
 1. **Kontroly běží** v sandboxu (nikdy přímo na hostiteli; pokud sandbox neexistuje, cíl se zastaví a čeká na osobu).
-2. **Revizor výsledek vyhodnotí** (kontrolor cíle, kontrolor prostoru, nebo sám agent – u vlastní revize se zobrazí štítek **Ověřeno samotným agentem**). Použití kontrolora u jiného poskytovatele pomáhá předejít slepým místům.
+2. **Kontrolor výsledek vyhodnotí** (kontrolor cíle, jinak kontrolor prostoru, jinak samotný model konverzace — sebehodnocení se označí **Ověřeno samotným agentem**). Použití kontrolora od jiného poskytovatele pomáhá předejít slepým místům.
 3. **Verdikt:** *Hotovo* cíl dokončí. *Nehotovo* pošle zjištění zpět agentovi (po 3 odmítnutích nebo při nejistém verdiktu cíl čeká na tebe).
 
 ## Sledování, ovládání a pravidla bez dozoru
@@ -55,7 +55,7 @@ Postup sleduj na kartě **Cíle** v panelu **Obecné**, na celé kartě **Cíl**
 
 ## Vylepšení po cíli
 
-Po úspěšném ověření (nebo při `/refine`) může krátká revize jen pro čtení (nejvýše `$1`) navrhnout fakta z paměti, zásady, poznámky agentů nebo úpravy dovedností v **Nastavení → Pracovní prostor → Paměť → Zlepšení**. Nic se nezmění, dokud to nepřijmeš (úpravy dovedností a zásady pracovního prostoru vyžadují správce; úpravy dovedností nejprve vyžadují vyhodnocení).
+Po úspěšném ověření (nebo při `/refine`) může krátká revize jen pro čtení (nejvýše `$1`) navrhnout paměťová fakta, politiky nebo úpravy dovedností v **Nastavení → Pracovní prostor → Paměť → Vylepšení**. Nic se nezmění, dokud je nepřijmete (úpravy dovedností a politiky pracovního prostoru vyžadují správce; úpravy dovedností nejprve vyžadují vyhodnocení).
 
 Cíle mohou běžet i uvnitř pipeline pomocí kroku **Pursue a goal** (`goal.pursue`).
 

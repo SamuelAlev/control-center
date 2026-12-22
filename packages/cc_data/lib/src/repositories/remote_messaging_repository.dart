@@ -179,15 +179,16 @@ class RemoteMessagingRepository {
     'metadata': ?metadata,
   }, idempotencyKey: idempotencyKey);
 
-  /// Adds [agentId] as a participant of [spaceId] in [workspaceId].
+  /// Adds the person [userId] as a participant of [spaceId] in
+  /// [workspaceId].
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) => _client.call('messaging.addParticipant', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
-    'agent_id': agentId,
+    'user_id': userId,
   });
 
   /// The conversation's branch tree.

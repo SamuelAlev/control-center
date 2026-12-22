@@ -2,18 +2,18 @@
 title: כלי MCP וכלי סוכן מובנים
 description: קטלוג מלא של כלי MCP שרשומים ב-cc_server, בתוספת כלי הרתמה המובנים, רשימות היתרים לפי מצב והגבלות מצב קוד.
 slug: he-IL/מדריך-למשתמש/עזר/כלי-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` מספק רישום MCP אחד (JSON-RPC 2.0, `2024-11-05`) ב-`POST /mcp` וב-`GET /sse` בפורט `9030` (**184 כלים** בשרת מלא עם גרף קוד ומפעיל מצב קוד). שרתי MCP חיצוניים מופיעים בשכבות משלהם (`mcp__<name>__<tool>`) רק להרצות סוכן (אף פעם לא לאסימוני MCP חיצוניים או למכשירים מזווגים).
+`cc_server` מספק רישום MCP אחד (JSON-RPC 2.0, `2024-11-05`) ב-`POST /mcp` וב-`GET /sse` בפורט `9030` (**179 כלים** בשרת מלא עם גרף קוד ומפעיל מצב קוד; `repl` מופיע רק להרצות סוכן, כך שלקוח MCP חיצוני רואה 178). שרתי MCP חיצוניים מופיעים בשכבות משלהם (`mcp__<name>__<tool>`) רק להרצות סוכן (אף פעם לא לאסימוני MCP חיצוניים או למכשירים מזווגים).
 
 כל הכלים עם היקף סביבת עבודה דורשים **`workspace_id`** (חריגות גלובליות: `list_workspaces`, כלי ה-newsfeed; אופציונלי ב-`search_tool_bm25` / `list_my_tools`).
 
 ## כלים ישירים, כלים לסקריפט בלבד וכלים בשימוש ראשון
 
 כשמצב קוד (`repl`) זמין:
-- **ישירים (נשלחים תמיד):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, וכן `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, ו-`task` המובנים, ופעלי מצב פעילים (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **לא ניתנים לקריאה מסקריפטים (נטענים בשימוש הראשון):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, וכן `create_ticket` *עם* `assignee`, וכן `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools` ו-`vibe_*` המובנים.
+- **ישירים (נשלחים תמיד):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, וכן `spawn_agent`, `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` המובנים, ופעלי מצב פעילים (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; במצב תזמור גם `agent_wait`).
+- **לא ניתנים לקריאה מסקריפטים (נטענים בשימוש הראשון):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, וכן `create_ticket` *עם* `assignee`, וכן `eval`, `checkpoint`, `rewind`, `compact`, `search_tools` המובנים.
 - **סקריפט בלבד:** כל כלי אחר (כולל שרתי MCP מחוברים). אם סקריפטים אינם יכולים לרוץ, הם נטענים בשימוש הראשון במקום זאת.
 
 ## קטלוג כלי MCP
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | חיפוש לפי מילות מפתח או רשימה של הכלים שניתן לקרוא להם במצב הנוכחי |
 | `repl` | הרצת JavaScript שקורא ל-`tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | הצגת סביבות העבודה (גלובלי; בלי `workspace_id`) |
-| `list_agents` | הצגת הסוכנים הרשומים בסביבת עבודה |
+| `list_models` | המודלים שהרצות סביבת העבודה רשאיות להשתמש בהם, כ-`adapter/model` עם רמות מאמץ |
 | `list_repos` | הצגת מאגרים רשומים (נתיבי worktree לקוראי סוכנים) |
 | `render_media` | הצגת תמונה, עד 4 מסגרות וידאו או אנימציה, או עד 4 עמודי PDF |
 
-### הודעות עמיתים, האצלה, השכמות ומטרות
+### שיחות-משנה, השכמות ומטרות
 
-*(עומק מקסימלי 3, בדיקת מעגליות, הגבלת קצב 10 לדקה לכל זוג, ותקרות אוטונומיה ותקציב.)*
+כלי שיחות-המשנה פועלים רק על השיחה של המתקשר, על שיחות-המשנה שלה ועל ההורה שלה, ואינם מקבלים מזהה שיחה. שיחות-משנה מזוהות לפי כותרת. *(עומק 2, עד 8 שיחות-משנה שלא נעצרו בכל עץ, עד 4 פועלות לכל הורה, הודעות של 16,384 תווים, 10 הודעות בדקה לכל זוג.)*
 
 | כלי | מטרה |
 | --- | --- |
-| `send_to_agent` | הודעה חד-כיוונית (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | שאלה לעמית (`mode: wait` ברירת מחדל 600 שניות/מקסימום 1,800 שניות, או `background`) |
-| `delegate_task` | יצירת כרטיס ילד במעקב שמוקצה לסוכן אחר |
-| `consult_agent` | הוספת המומחה המתאים ביותר לפי מיומנויות ושליחת תדריך אליו |
-| `agent_activity` | קריאת סטטוס, כלי ומסרים של סוכן אחר בלי להעיר אותו |
+| `spawn_agent` | התחלת שיחת-משנה ברקע (`title`, `task`, `model?` כ-`adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); מחזירה את ה-`title` שלה, האם היא `queued` ואת ה-`note`; מכאן ואילך מזוהים אליה לפי הכותרת. ברירת המחדל היא המודל של המתקשר |
+| `agent_send` | שליחת הודעה לשיחת-משנה לפי כותרת, ל-`all` (כל שיחות-המשנה שלכם), או ל-`parent` (ההורה שלכם) (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); נמען במצב סרק מתעורר מחדש, והערת `progress` לא מעירה אף אחד; התוצאה מציינת כל מסירה לפי כותרת (`injected`, `consumed`, `woken`, `queued` או `held`) |
+| `agent_wait` | המתנה עד שהשיחות-המשנה יתייצבו או עד שתגיע הודעה (`titles?`, `timeout_seconds` 1–240, ברירת מחדל 120); מסתיימת עם ההודעות, עם השיחות-המשנה ש-`settled`, ועם אלה ש-`held` כי אדם עצר אותן |
+| `agent_list` | שיחות-המשנה שלכם: כותרת, מצב, מודל, מאמץ חשיבה, משימה, הודעות שלא נקראו, עלות עד כה |
+| `agent_stop` | עצירה סופית של שיחת-משנה שלכם (`title`); היא לא מקבלת עוד הודעות |
+| `agent_activity` | קריאת סטטוס, כלי נוכחי והודעות אחרונות של סוכן בלי להעיר אותו (`agent`: כותרת של שיחת-משנה או `parent`, או `run_id`) |
 | `wake_me` | תזמון השכמה (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | הצגה או ביטול של לוחות הזמנים, המעקבים וההשכמות הממתינות של סוכן זה |
 | `goal_status` / `complete_goal` | קריאת מצב המטרה הפעילה, או הגשת טענת סיום לאימות |
+
+### זיכרון מרחב
+
+פועלים רק על המרחב של המתקשר; כתיבות הן שינויים בסביבת העבודה, תחת כללי ההגנה של המרחב.
+
+| כלי | מטרה |
+| --- | --- |
+| `read_space_memory` | הטקסט המלא של הזיכרון עם הגרסה שלו, והצרופות שלו |
+| `update_space_memory` | הוספה לטקסט או החלפתו (`mode`, `text`, `expected_revision`, נדרש בהחלפה) |
+| `attach_to_space_memory` / `detach_from_space_memory` | צירוף כרטיס או מסמך לזיכרון המרחב או הסרתו (עד 20) |
 
 ### מיומנויות, תוכניות, ארטיפקטים ומסמכים
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | הצגת מיומנויות סביבת העבודה, או יצירה מ-Markdown |
 | `install_skill` / `update_skill` | התקנה או עדכון של מיומנות מ-GitHub בהפניה מוצמדת, בכפוף לסריקה |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | בדיקת עדכונים, אימות hashes, או הצמדת מיומנות מקומית ב-`skills-lock.json` |
-| `submit_plan` | התוצר של מצב התכנון: `PlanDocument` שנפתח בסטודיו התכנון |
-| `create_playbook` / `run_playbook` | שמירה או הפעלה של תבנית תוכנית עם פרמטרים `{{param}}` |
+| `submit_plan` | התוצר של מצב תכנון: תכנית בשיחה שאדם מאשר, מחדד או דוחה |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | פרסום, תיקון או קריאה של ארטיפקטים עשירים מבוססי בלוקים |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | גישה למסמכים ולקנבסים בסביבת העבודה שמשותפים עם הסוכן (`edit_document` דורש `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | גישה למסמכים ולקנבסים בסביבת העבודה שהאדם שההרצה פועלת בשמו יכול לפתוח (`edit_document` דורש `base_revision_id`) |
 
 ### בקשות משיכה, ערימות והודעות
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 פועלים בשם החבר המבקש (נדחים עבור ריצות ללא בעלים). מחיקה ושינויי אוטומציה שואלים תמיד, בכל פעם (`controlPlaneDelete` / `automationChange`).
 
 - **מרחבים ושיחות:** `get_space` *(קריאה)*, `create_space`, `update_space`, `share_space`, `delete_space` *(שואל תמיד)*, `create_conversation`, `update_conversation`.
-- **ריצות:** `list_runs` *(קריאה)*, `stop_run`, `pause_run` *(למובנים בלבד)*, `resume_run`, `message_agent_in_space`.
+- **הרצות:** `list_runs` *(קריאה)*, `stop_run`, `pause_run` *(למובנים בלבד)*, `resume_run`.
+- **כרטיסים:** `start_ticket_with_ai` (פותח שיחה במרחב של הכרטיס על מודל ברירת המחדל של סביבת העבודה).
 - **פייפליינים:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(קריאה)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(שואל תמיד)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(שואל תמיד)*; `list_pipeline_runs`, `get_pipeline_run` *(קריאה)*; `start_pipeline`, `retry_pipeline_run`.
 - **לוחות זמנים:** `list_schedules` *(קריאה)*, `save_schedule` *(שואל תמיד)*, `pause_schedule`, `delete_schedule` *(שואל תמיד)*.
 - **ניווט:** `show_in_app` (פתיחת ישות או דף הגדרות לקישור בתוך האפליקציה).
 
 ### ביקורת, זיכרון, ממשל וגרף קוד
 
-- **ביקורת:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **ביקורת:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **זיכרון:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **ממשל:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **ממשל:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **גרף קוד (20 שפות):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### כרטיסים, פייפליינים, תזמור, newsfeed, סביבות ותחנות
+### כרטיסים, פייפליינים, newsfeed, סביבות ותחנות
 
-- **כרטיסים:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **צוותים ופייפליינים:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **תזמור:** `propose_orchestration`.
+- **כרטיסים:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **פייפליינים:** `preview_trigger`, `submit_output`.
 - **newsfeed (גלובלי):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **סביבות (לריצות סוכן בלבד):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **תחנות (לריצות סוכן בלבד):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### שערי מצב ואישורים
 
-- **`chat`:** כל הכלים. **`plan`:** קריאה בלבד + זיכרון, ארטיפקטים, מסמכים, גרף קוד, השכמות, `submit_plan`, `exit_plan_mode`, `environment_status`, `environment_logs`. **`review`:** ביקורת + תקשורת + קריאות + כל פעלי הכרטיסים המלאים + `environment_status`/`environment_logs`. **`orchestrate`:** קריאה ומחקר + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** כל הכלים. **`plan`:** קריאה בלבד + זיכרון, ארטיפקטים, מסמכים, גרף קוד, השכמות, `submit_plan`, `exit_plan_mode`, `environment_status`, `environment_logs`. **`review`:** ביקורת + תקשורת + קריאות + כל פעלי הכרטיסים המלאים + `environment_status`/`environment_logs`. **`orchestrate`:** קריאה ומחקר, זיכרון, גרף קוד, כלי שיחות-המשנה (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (אל השיחה שלו) והכלים של ההרצה שיש לכל מצב (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); שום דבר שכותב קבצים, מריץ פקודות או משנה כרטיסים.
 - **כלים עם `requiresApproval` מפורש:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **אין כלי עבור:** גיוס, עריכה ופיטורי סוכנים, יצירת סביבות עבודה, ניהול פרויקטים, אבחון (`doctor`), או קריאת לוח שנה, פגישות ותמלילים.
+- **אין כלי עבור:** יצירת סביבות עבודה, ניהול פרויקטים, אבחון (`doctor`), או קריאת לוח שנה, פגישות ותמלילים.
 
 ## כלי סוכן מובנים (רתמה בלבד)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (עד 4 פקודות רקע במקביל) | רק בסקריפט |
 | `read_output` | `read` | `handle`, `offset`, `limit` | ישיר |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (עוקב אחר מדיניות הרשת) | רק בסקריפט |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | ישיר |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (עד 1,000 תווים) | בשימוש ראשון |
 | `search_tools` | `read` | `query`, `limit` (טוען סכמות תואמות) | ישיר (אם יש כלים נדחים) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | רק בסקריפט |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | רק בסקריפט |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapters: `dart`, `debugpy`, `lldb`, `delve` | רק בסקריפט |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (עד 4 תמונות לתא) | בשימוש ראשון |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | ישיר (מצב vibe) |
 
 ### מגבלות מצב קוד (`repl`)
 

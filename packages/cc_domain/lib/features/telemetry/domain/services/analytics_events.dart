@@ -106,8 +106,7 @@ abstract final class AnalyticsEvents {
     required String delivery,
     required int charCount,
     required int attachmentCount,
-    required int agentMentionCount,
-    required int otherMentionCount,
+    required int mentionCount,
     String? conversationId,
     String? slashCommand,
   }) => AnalyticsEvent('message_sent', {
@@ -117,8 +116,7 @@ abstract final class AnalyticsEvents {
     'delivery': delivery,
     'char_count': charCount,
     'attachment_count': attachmentCount,
-    'agent_mention_count': agentMentionCount,
-    'other_mention_count': otherMentionCount,
+    'mention_count': mentionCount,
     'slash_command': slashCommand,
   });
 
@@ -485,19 +483,6 @@ abstract final class AnalyticsEvents {
 
   // ------------------------------------------------------- agents & tools
 
-  /// The user created an agent from the registry.
-  static AnalyticsEvent agentCreated({
-    required String workspaceId,
-    required String agentId,
-    String? adapter,
-    String? model,
-  }) => AnalyticsEvent('agent_created', {
-    'workspace_id': AnalyticsId(workspaceId),
-    'agent_id': AnalyticsId(agentId),
-    'adapter': adapter,
-    'model': model,
-  });
-
   /// An editor tab opened in a space ([kind]: `terminal`, `browser`, `rig`,
   /// `codeServer`, `file`, `chat`, …).
   static AnalyticsEvent tabOpened({required String kind}) =>
@@ -514,17 +499,6 @@ abstract final class AnalyticsEvents {
     'action': action,
     'skill_id': AnalyticsId.maybe(skillSlug),
     'blocked': blocked,
-  });
-
-  /// The user answered an orchestration proposal (`approved`, `cancelled`).
-  static AnalyticsEvent orchestrationDecided({
-    required String decision,
-    required String workspaceId,
-    required String orchestrationId,
-  }) => AnalyticsEvent('orchestration_decided', {
-    'decision': decision,
-    'workspace_id': AnalyticsId(workspaceId),
-    'orchestration_id': AnalyticsId(orchestrationId),
   });
 
   /// The user approved or rejected a plan ([partial] when only some nodes
@@ -550,14 +524,12 @@ abstract final class AnalyticsEvents {
     required String spaceId,
     required bool accepted,
     String? conversationId,
-    String? agentId,
     int? budgetMicros,
   }) => AnalyticsEvent('goal_started', {
     'kind': kind,
     'workspace_id': AnalyticsId(workspaceId),
     'space_id': AnalyticsId(spaceId),
     'conversation_id': AnalyticsId.maybe(conversationId),
-    'agent_id': AnalyticsId.maybe(agentId),
     'budget_micros': budgetMicros,
     'accepted': accepted,
   });
@@ -649,9 +621,10 @@ abstract final class AnalyticsEvents {
   ///
   /// Strings are closed vocabularies: [status] and [errorFamily] are
   /// `RunStatus` / `RunErrorFamily` names, [role] an `AgentRunRole` name,
-  /// [adapter] the adapter ID and [model] the provider's model ID.
+  /// [adapter] the adapter ID and [model] the provider's model ID. A child
+  /// conversation's title is free text a model chose, so it is never sent;
+  /// [subagent] says whether the run was a child conversation's.
   static AnalyticsEvent agentRunCompleted({
-    required String agentId,
     String? workspaceId,
     String? conversationId,
     String? runId,
@@ -675,7 +648,6 @@ abstract final class AnalyticsEvents {
     int? outputRejections,
     double? costUsd,
   }) => AnalyticsEvent('agent_run_completed', {
-    'agent_id': AnalyticsId(agentId),
     'workspace_id': AnalyticsId.maybe(workspaceId),
     'conversation_id': AnalyticsId.maybe(conversationId),
     'run_id': AnalyticsId.maybe(runId),
@@ -705,24 +677,20 @@ abstract final class AnalyticsEvents {
   static AnalyticsEvent agentAwaitingInput({
     required String kind,
     required String workspaceId,
-    String? agentId,
     String? conversationId,
   }) => AnalyticsEvent('agent_awaiting_input', {
     'kind': kind,
     'workspace_id': AnalyticsId(workspaceId),
-    'agent_id': AnalyticsId.maybe(agentId),
     'conversation_id': AnalyticsId.maybe(conversationId),
   });
 
   /// Action policy refused an agent's action.
   static AnalyticsEvent agentActionBlocked({
     required String workspaceId,
-    String? agentId,
     String? spaceId,
     String? source,
   }) => AnalyticsEvent('agent_action_blocked', {
     'workspace_id': AnalyticsId(workspaceId),
-    'agent_id': AnalyticsId.maybe(agentId),
     'space_id': AnalyticsId.maybe(spaceId),
     'source': source,
   });
@@ -773,11 +741,9 @@ abstract final class AnalyticsEvents {
   static AnalyticsEvent pullRequestMerged({
     required String workspaceId,
     required String prId,
-    String? agentId,
   }) => AnalyticsEvent('pull_request_merged', {
     'workspace_id': AnalyticsId(workspaceId),
     'pr_id': AnalyticsId(prId),
-    'agent_id': AnalyticsId.maybe(agentId),
   });
 
   /// A ticket moved between workflow statuses (`TicketStatus` names).
@@ -793,32 +759,31 @@ abstract final class AnalyticsEvents {
     'to_status': to,
   });
 
-  /// A ticket was assigned ([assigneeType]: `agent`, `team`, `human`).
+  /// A ticket was assigned to a person; [byAgent] when an agent run made
+  /// the assignment.
   static AnalyticsEvent ticketAssigned({
     required String workspaceId,
     required String ticketId,
-    required String assigneeType,
-    String? agentId,
-    String? teamId,
+    required String assignedUserId,
+    bool byAgent = false,
   }) => AnalyticsEvent('ticket_assigned', {
     'workspace_id': AnalyticsId(workspaceId),
     'ticket_id': AnalyticsId(ticketId),
-    'assignee_type': assigneeType,
-    'agent_id': AnalyticsId.maybe(agentId),
-    'team_id': AnalyticsId.maybe(teamId),
+    'assigned_user_id': AnalyticsId(assignedUserId),
+    'by_agent': byAgent,
   });
 
-  /// A ticket moved from one agent to another.
+  /// A ticket moved from one person to another (null: unassigned).
   static AnalyticsEvent ticketReassigned({
     required String workspaceId,
     required String ticketId,
-    String? fromAgentId,
-    String? toAgentId,
+    String? fromUserId,
+    String? toUserId,
   }) => AnalyticsEvent('ticket_reassigned', {
     'workspace_id': AnalyticsId(workspaceId),
     'ticket_id': AnalyticsId(ticketId),
-    'from_agent_id': AnalyticsId.maybe(fromAgentId),
-    'to_agent_id': AnalyticsId.maybe(toAgentId),
+    'from_user_id': AnalyticsId.maybe(fromUserId),
+    'to_user_id': AnalyticsId.maybe(toUserId),
   });
 
   /// A ticket's delegated work ended (`completed`, `failed`, `cancelled`).
@@ -860,13 +825,11 @@ abstract final class AnalyticsEvents {
     required String rigId,
     required String reason,
     required bool reaped,
-    String? agentId,
   }) => AnalyticsEvent('rig_closed', {
     'workspace_id': AnalyticsId(workspaceId),
     'rig_id': AnalyticsId(rigId),
     'reason': reason,
     'reaped': reaped,
-    'agent_id': AnalyticsId.maybe(agentId),
   });
 
   /// A workspace skill was written ([origin]: `registry`, `github`,
@@ -905,7 +868,7 @@ abstract final class AnalyticsEvents {
   });
 
   /// Spending crossed a budget threshold ([scopeType]: `workspace`,
-  /// `agent`, `goal`, …).
+  /// `goal`, …).
   static AnalyticsEvent budgetThresholdCrossed({
     required String scopeType,
     required String scopeId,

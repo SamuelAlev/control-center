@@ -25,18 +25,6 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-1');
     db = dbs.of('ws-1');
     repo = DaoRunTranscriptRepository(dbs);
-    await db
-        .into(db.agentsTable)
-        .insert(
-          AgentsTableCompanion.insert(
-            id: 'agent-1',
-            name: 'ceo',
-            title: 'CEO',
-            agentMdPath: '/agents/ceo.md',
-            workspaceId: 'ws-1',
-            skills: 'dart',
-          ),
-        );
   });
 
   tearDown(() async {
@@ -49,7 +37,6 @@ void main() {
       .insert(
         AgentRunLogsTableCompanion.insert(
           id: id,
-          agentId: 'agent-1',
           workspaceId: 'ws-1',
           startedAt: Value(DateTime.utc(2026, 7, 26)),
           status: const Value('running'),

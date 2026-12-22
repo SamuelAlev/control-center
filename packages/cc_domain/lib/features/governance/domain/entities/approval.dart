@@ -5,8 +5,8 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_stat
 ///
 /// Unlike a per-action confirmation prompt (resolved once, in the moment), an
 /// approval is a persisted object with a decision state machine and a comment
-/// history — the right primitive for plan-mode exits, merge decisions, release
-/// gates and hires. Every approval belongs to exactly one workspace.
+/// history — the right primitive for plan-mode exits, merge decisions and
+/// release gates. Every approval belongs to exactly one workspace.
 class Approval {
   /// Creates an [Approval].
   Approval({
@@ -51,10 +51,12 @@ class Approval {
   /// Decision state.
   final ApprovalStatus status;
 
-  /// Actor type that requested the approval.
+  /// Actor type that requested the approval: `agent` for a run, `user` for
+  /// a person.
   final String requestedByActorType;
 
-  /// Identifier of the requesting actor, if known.
+  /// Identifier of the requesting actor, if known: the run id for `agent`,
+  /// the person's id for `user`.
   final String? requestedById;
 
   /// Ticket ids this approval gates (multi-issue gate).

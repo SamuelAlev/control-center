@@ -1,12 +1,13 @@
-import 'package:cc_domain/cc_domain.dart' show AgentDto, MessageDto, UserDto;
+import 'package:cc_domain/cc_domain.dart' show MessageDto, UserDto;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/conversation_feed.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
-import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/conversation_progress/limit_park_card.dart';
 import 'package:cc_remote/widgets/messaging/work_row_frame.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -24,7 +25,7 @@ const Set<String> workSystemRowKinds = {
   'wake_rule_note',
   'limit_park',
   'command_refused',
-  'orchestration_cap_raised',
+  'pipeline_cap_raised',
   'improvement_apply_incomplete',
 };
 
@@ -44,8 +45,10 @@ String? _text(Map<dynamic, dynamic> meta, String key) {
 
 /// A long-running-work system row, by `metadata.kind`: a delivered or
 /// skipped wake (its headline from `wakeHeadline`), a schedule created,
-/// paused by someone, ended or firing its note, a pause at a usage limit, a refused command, a
-/// raised pipeline cap or a skill change that could not be applied. Every
+/// paused by someone, ended or firing its note, a pause at a usage limit, a
+/// refused command, a raised pipeline cap or a skill change that could not
+/// be applied. The agent of a row is the conversation's own, named by the
+/// conversation's title; a check of its work is "the checker". Every
 /// sentence is the app's; record text (a headline, a note, a refusal with
 /// no kind) is quoted as inert plain text.
 class WorkSystemRow extends ConsumerWidget {
@@ -66,15 +69,19 @@ class WorkSystemRow extends ConsumerWidget {
     final meta = message.metadata is Map
         ? message.metadata as Map<dynamic, dynamic>
         : const <dynamic, dynamic>{};
-    final agents = ref.watch(agentsProvider).value ?? const <AgentDto>[];
-    String agent(Object? id) {
-      final name = id is String
-          ? agents.where((a) => a.id == id).firstOrNull?.name
-          : null;
-      return name == null || name.trim().isEmpty
-          ? l.agent
-          : inertText(name, singleLine: true);
-    }
+    final spaceId = message.spaceId;
+    final conversationId = message.conversationId;
+    final title = spaceId == null || conversationId == null
+        ? null
+        : ref.watch(
+            remoteConversationTitleProvider((
+              spaceId: spaceId,
+              conversationId: conversationId,
+            )),
+          );
+    WorkAgentName agent(Object? runRole) =>
+        workAgentName(checker: runRole == RunRole.checker.wire, title: title);
+    final owner = agent(null);
 
     String person(Object? id) {
       final user = id is String ? users[id] : null;
@@ -95,20 +102,22 @@ class WorkSystemRow extends ConsumerWidget {
         final count = ids is List && ids.isNotEmpty ? ids.length : 1;
         return WorkRowFrame(
           icon: AppIcons.clock,
-          sentence: l.workRowWoke(count, agent(meta['wakeAgentId'])),
-          origin: _origin(l, meta, agent),
+          sentence: switch (agent(meta['wakeRunRole'])) {
+            (:final who, :final agent) => l.workRowWoke(count, who, agent),
+          },
+          origin: _origin(l, meta),
           detail: [?quotedHeadline],
         );
       case 'wake_skipped':
         final kind = _text(meta, 'wakeSkipKind') ?? '';
-        final who = agent(meta['wakeAgentId']);
+        final who = agent(meta['wakeRunRole']);
         final missed = kind == 'wake_missed';
         return WorkRowFrame(
           icon: missed ? AppIcons.calendar : AppIcons.circleSlash,
           sentence: missed
-              ? l.workRowWakeMissed(who)
-              : l.workRowWakeSkipped(who),
-          origin: _origin(l, meta, agent),
+              ? l.workRowWakeMissed(who.who, who.agent)
+              : l.workRowWakeSkipped(who.who, who.agent),
+          origin: _origin(l, meta),
           detail: [
             if (!missed && kind.isNotEmpty)
               WorkKindLine(sentence: wakeKindSentence(l, kind), kind: kind),
@@ -118,14 +127,14 @@ class WorkSystemRow extends ConsumerWidget {
       case 'wake_rule_created':
         return WorkRowFrame(
           icon: AppIcons.repeat,
-          sentence: l.workRowScheduleCreated(agent(meta['agentId'])),
+          sentence: l.workRowScheduleCreated(owner.who, owner.agent),
           action: _openSchedule(context, l, meta),
         );
       case 'wake_rule_ended':
         final reason = _text(meta, 'endReason') ?? '';
         return WorkRowFrame(
           icon: AppIcons.circleX,
-          sentence: l.workRowScheduleEnded(agent(meta['agentId'])),
+          sentence: l.workRowScheduleEnded(owner.who, owner.agent),
           detail: [
             if (reason.isNotEmpty)
               WorkKindLine(
@@ -140,7 +149,8 @@ class WorkSystemRow extends ConsumerWidget {
           icon: AppIcons.circleSlash,
           sentence: l.workRowSchedulePaused(
             person(meta['pausedByUserId']),
-            agent(meta['agentId']),
+            owner.who,
+            owner.agent,
           ),
           action: _openSchedule(context, l, meta),
         );
@@ -148,7 +158,7 @@ class WorkSystemRow extends ConsumerWidget {
         return WorkRowFrame(
           icon: AppIcons.messageSquare,
           sentence: meta['noteAuthor'] == 'agent'
-              ? l.workRowNoteFromAgent(agent(meta['agentId']))
+              ? l.workRowNoteFromAgent(owner.who, owner.agent)
               : l.workRowNoteFromPerson,
           detail: [
             if (message.content.trim().isNotEmpty)
@@ -203,7 +213,7 @@ class WorkSystemRow extends ConsumerWidget {
               WorkQuote(message.content.trim(), maxLines: 4),
           ],
         );
-      case 'orchestration_cap_raised':
+      case 'pipeline_cap_raised':
         final from = meta['old_micros'];
         final to = meta['new_micros'];
         return WorkRowFrame(
@@ -211,8 +221,8 @@ class WorkSystemRow extends ConsumerWidget {
           sentence: from is num && to is num
               ? l.workRowCapRaised(
                   person(meta['user_id']),
-                  planMoney(context, from.toInt()),
-                  planMoney(context, to.toInt()),
+                  formatMoney(context, from.toInt()),
+                  formatMoney(context, to.toInt()),
                 )
               : l.workRowCapRaisedNoAmounts(person(meta['user_id'])),
         );
@@ -227,18 +237,13 @@ class WorkSystemRow extends ConsumerWidget {
     return const SizedBox.shrink();
   }
 
-  String? _origin(
-    AppLocalizations l,
-    Map<dynamic, dynamic> meta,
-    String Function(Object?) agent,
-  ) {
+  String? _origin(AppLocalizations l, Map<dynamic, dynamic> meta) {
     final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     if (reason == null) return null;
-    final source = meta['wakeSourceAgentId'];
     return wakeOriginLabel(
       l,
       reason,
-      agentName: source is String ? agent(source) : null,
+      source: wakeSourceOf(meta['wakeSourceAddress']),
     );
   }
 

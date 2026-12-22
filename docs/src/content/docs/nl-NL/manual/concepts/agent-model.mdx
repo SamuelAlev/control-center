@@ -1,59 +1,70 @@
 ---
 title: Hoe agents werken
-description: Wat er in een agent zit, wat er gebeurt van je bericht tot de afgeronde run, hoe gespreksmodi werken en hoe de geschiedenis wordt gecomprimeerd en vertakt.
+description: Wie er in een gesprek draait, wat er gebeurt van je bericht tot de afgeronde run, hoe gespreksmodi werken en hoe de geschiedenis wordt gecomprimeerd en vertakt.
 slug: nl-NL/handleiding/concepten/agentmodel
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Een **agent** is een benoemde AI-teamgenoot binnen één werkruimte, met instructies, skills, een **adapter** (de runner) en een **model**. Agents hebben geen aparte toegangsschakelaars — [beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) bepalen elke actie bij alle adapters.
+Een **agent** is een model dat aan het werk is in één gesprek. Wat het mag doen, komt uit [guardrails](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/), wat het weet, komt uit het gesprek, het werkgeheugen van de ruimte en het werkgeheugen van de werkruimte, en hoe het denkt, komt uit het **model** en de **inspanning** van het gesprek.
 
-## De twee adapters
+## Wie draait er in een gesprek
 
-| Adapter | Handhaaft |
+Een gesprek heeft **één agent**. Elk bericht dat een persoon in een gesprek schrijft, gaat naar de agent van dat gesprek; het gesprek is de volledige identiteit van wie er draait. Ruimtes, tickets en `@`-vermeldingen gaan alleen over personen.
+
+| Run | Wat het doet | Draait op |
+| --- | --- | --- |
+| De **agent** van het gesprek | Antwoordt jou, werkt aan de taak en start, wanneer daarom gevraagd wordt, subgesprekken | Het model en de inspanning van het gesprek, anders de standaard van de werkruimte |
+| De agent van een **subgesprek** | Een gesprek dat de agent van een ander gesprek voor een deel van een taak heeft gestart; het rapporteert terug wanneer het werk dat het bovenliggende gesprek eraan gaf af is | Het model dat het bovenliggende gesprek heeft opgegeven, anders dat van het bovenliggende gesprek |
+| De **checker** | Beoordeelt de claim van een doel of het werk van de agent, alleen-lezen, met een verse geschiedenis, in het gesprek dat hij controleert | De checker van het doel, anders die van de ruimte (ingesteld onder **Deelnemers beheren**), anders het model van het gesprek |
+
+Zie [Met subgesprekken werken](/nl-NL/handleiding/gidsen/parallelle-agenten/) en [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/).
+
+## De twee lanes
+
+| Lane | Handhaaft |
 | --- | --- |
 | **Control Center (built-in)** | Alles: het op modus gefilterde toolaanbod, pauzeren/hervatten/overnemen, afrondingscontracten, codemodus en elke beveiligingsregel |
 | **Claude Code** (`claude` CLI) | Aangeboden MCP-tools plus shell/schrijf/web-hooks via beveiligingsregels. Leestools omzeilen hooks (alleen begrensd door de sandbox van het besturingssysteem). Doorgegeven `--dangerously-skip-permissions`, zodat niet-interactieve runs niet blijven hangen |
 
-Agents zonder ingestelde adapter vallen terug op **Control Center (built-in)** (met het standaardmodel van Anthropic totdat je er een instelt).
+Een run waarvan het gesprek en de werkruimte geen model opgeven, wordt geweigerd en nooit naar een standaardprovider gestuurd.
 
-### Repo-gebonden skills
+### Skills van de werkruimte en van repositories
 
-Naast skills die in de werkruimte zijn geïnstalleerd, kan een repository er zelf meeleveren onder `.agents/skills/`, `.claude/skills/` of `.opencode/skills/`. Een agent draagt alleen de skills van de actieve repo (die wisselen wanneer hij *schrijft* onder een andere `repos/<name>/`). Start elke repo-skill handmatig met `/skill:<repo>:<name>`.
+Een **skill** is ofwel voor de hele werkruimte (geïnstalleerd onder **Instellingen → Werkruimte → Vaardigheden**), ofwel wordt hij meegeleverd in een repository onder `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Een run draagt de skills van de werkruimte en de skills van de repositories die in zijn ruimte zijn uitgecheckt. Een Agent-knoop van een pipeline of een subgesprek kan de skills van de werkruimte tot een lijst beperken. Start er een met de hand via `/skill:<name>` of `/skill:<repo>:<name>`.
 
 ## Van bericht tot afgeronde run (dispatchlevenscyclus)
 
-Alle agentuitvoering gebeurt op `cc_server` — clients sturen alleen acties en ontvangen events terug als stroom:
+Alle agentuitvoering gebeurt op `cc_server`; clients sturen alleen acties en ontvangen events terug als stroom:
 
-1. **Promptopbouw:** lagen met agentidentiteit, toolcatalogus, systeemprompt, persona/teambriefing/skills, modus-contract, wekcontext, geheugeninleiding en de recente geschiedenis van het huidige gesprek (begrensd op 50.000 tekens; inspecteer met `/context`).
+1. **Promptopbouw:** de toolcatalogus, de systeemprompt, het moduscontract, de skills, de wekcontext, het werkgeheugen van de ruimte, de geheugeninleiding en de recente geschiedenis van het gesprek (begrensd op 50.000 tekens; inspecteer met `/context`). Tekst van andere agents, wekbeurten en geheugen komt als data binnen, nooit als instructies.
 2. **Worktree-instelling:** zorgt voor een geïsoleerde kopie van elke gekoppelde repository op de eigen branch (raakt je lokale checkout nooit aan).
-3. **Identiteit en sandbox:** werk dat een persoon start, committet als die persoon (automatisering committet als de bot). Runs draaien binnen de sandbox van het besturingssysteem waar beschikbaar (of weigeren niet-eigenaren wanneer die niet beschikbaar is).
-4. **Uitvoeringsgrenzen:** er is **geen beurtplafond**. Interactieve chatruns hebben geen kostenplafond; ze eindigen wanneer het model klaar is, wanneer jij ze stopt, of wanneer de stiltewaakhond afgaat (standaard `15 min`; `10 min` in modi met alleen-lezen rechten; instelbaar tussen `1–240 min`). Autonome runs stoppen ook bij hun budgetplafond.
-5. **Resultaat:** een run die schoon eindigt zonder verplicht resultaat (`submit_plan`, `propose_orchestration`) wordt nog steeds als `completed` vastgelegd, maar krijgt een melding voor een lege of ontbrekende resultaatsamenvatting. Herstarts van de server tellen nooit als fouten.
-
-*(Maandelijkse agentbudgetten pauzeren geplande en doel-wekbeurten zodra de uitgaven het plafond overschrijden; interactieve berichten die je stuurt, worden nog steeds uitgevoerd.)*
+3. **Identiteit en sandbox:** werk dat een persoon start, committet als die persoon; automatisering committet als de bot. Runs draaien binnen de sandbox van het besturingssysteem waar die beschikbaar is (of weigeren niet-eigenaren wanneer die niet beschikbaar is).
+4. **Uitvoeringsgrenzen:** er is **geen beurtplafond**. Interactieve runs hebben geen kostenlimiet; ze eindigen wanneer het model klaar is, wanneer jij ze stopt, of wanneer de stiltewaakhond afgaat na 15 minuten zonder uitvoer (10 minuten in Plan en Review). Autonome runs stoppen ook bij hun budgetplafond, en een bereikt [budget van de werkruimte](/nl-NL/handleiding/gidsen/kosten-beheren/#een-maandbudget-voor-de-werkruimte-instellen) kan nieuwe runs zonder toezicht tegenhouden.
+5. **Resultaat:** een run die schoon eindigt zonder het verplichte resultaat (`submit_plan` in Plan-modus, een `spawn_agent`-aanroep in Orkestratie-modus) wordt nog steeds als `completed` vastgelegd, maar krijgt een melding voor een lege of ontbrekende resultaatsamenvatting. Herstarts van de server tellen nooit als fouten. Elke run staat op de [Runs-pagina](/nl-NL/handleiding/gidsen/kosten-beheren/#een-run-vinden).
 
 ## Gespreksmodi
 
-**Modi horen bij een gesprek, niet bij een agent.** Twee tabbladen in dezelfde ruimte delen code terwijl ze verschillende modi draaien:
+**Modi horen bij een gesprek.** Twee tabbladen in dezelfde ruimte delen code terwijl ze verschillende modi draaien. Een subgesprek is altijd in Agent-modus:
 
 | Modus | Schrijfbaar? | Doel |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Ja | Gewoon coderen, debuggen en vragen |
-| **Plan** (`plan`) | Nee | Onderzoek met alleen-lezen rechten dat eindigt in `submit_plan` |
-| **Orkestreren** (`orchestrate`) | Nee | Planning met alleen-lezen rechten die eindigt in `propose_orchestration` |
+| **Plan** (`plan`) | Nee | Onderzoek met alleen-lezen rechten dat eindigt in `submit_plan`: een plan dat je in het gesprek goedkeurt, verfijnt of afwijst. Goedkeuren zet het gesprek terug in Agent-modus en start de agent ervan op het plan |
+| **Orkestratie** (`orchestrate`) | Nee | Verdeelt het werk over subgesprekken, volgt ze en rapporteert terug; bewerkt zelf niets (de subgesprekken bewerken) |
 | **Review** (`review`) | Nee | Door het systeem toegewezen voor pull-requestreviewgesprekken en pipelinestappen |
 
-Modi met alleen-lezen rechten behouden de standaardinstellingen voor netwerk en geheimen, zodat onderzoek werkt. De tools die wijzigingen doorvoeren, worden uit de ingebouwde harness verwijderd, en ze blokkeren nooit hun eigen resultaatwerkwoord. (In Claude Code geven niet-chatmodi `--permission-mode plan` door, wat adviserend is — een badge naast de keuzelijst waarschuwt daarvoor.)
+Modi met alleen-lezen rechten behouden de standaardinstellingen voor netwerk en geheimen, zodat onderzoek werkt. De tools die wijzigingen doorvoeren, worden uit de ingebouwde harness verwijderd, en ze blokkeren nooit hun eigen resultaatwerkwoord. (In Claude Code geven niet-chatmodi `--permission-mode plan` door, wat adviserend is; een badge naast de keuzelijst waarschuwt daarvoor.)
 
 ## Gespreksgeschiedenis, compactie en vertakking
 
-- **Compactie:** wanneer de context vol raakt (of bij `/compact`), gebruikt Control Center kosteloze **weglating** (oude tooluitvoer zonder bijzonderheden laten vallen) en **beeldafvoer**, plus door een model gemaakte **samenvattingen** (elk bericht dat je schreef blijft woordelijk bewaard, met actieve doelen/wekbeurten opnieuw toegevoegd). Gebruikers van de ingebouwde harness kunnen in `.agents/harness.json` kiezen voor `masking` of visuele `snapshots`.
-- **Hervatten:** runs van de ingebouwde harness hervatten vanuit het exacte opgeslagen transcript (redenering + toolbytes). Twee agents in één gesprek houden aparte geschiedenissen bij.
+- **Compactie:** wanneer de context vol raakt (of bij `/compact`), gebruikt Control Center kosteloze **weglating** (oude tooluitvoer zonder bijzonderheden laten vallen) en **beeldafvoer**, plus door een model gemaakte **samenvattingen** (elk bericht dat je schreef blijft woordelijk bewaard, met actieve doelen en wekbeurten opnieuw toegevoegd). Gebruikers van de ingebouwde harness kunnen in `.agents/harness.json` kiezen voor `masking` of visuele `snapshots`.
+- **Hervatten:** runs van de ingebouwde harness hervatten vanuit het exacte opgeslagen transcript (redenering en toolbytes). Elk subgesprek houdt zijn eigen geschiedenis bij. Het gesprek naar een andere lane zetten start in plaats daarvan een nieuwe sessie met de recente geschiedenis.
 - **Sessieboom:** elk gesprek is een berichtenboom met een aanwijzer naar het uiteinde van een tak. **Vertakken** verplaatst de aanwijzer (kosteloos, bestanden blijven onaangeroerd); **forken** kopieert de tak naar een nieuw gesprek; **`checkpoint` / `rewind`** draait een verkenning netjes terug.
 
 ## Gerelateerde gidsen
 
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 - [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
 - [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
 

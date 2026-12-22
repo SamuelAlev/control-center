@@ -2,22 +2,22 @@
 title: Tool-Kontext und Code-Modus
 description: Warum Agenten zu Beginn ein kleines direktes Tool-Set sehen, wie der Prompt-Cache warm bleibt und wie Code-Modus-Skripte Tools in einem gesperrten Prozess sicher aufrufen.
 slug: de-DE/handbuch/konzepte/code-modus
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Alle rund 200 Control-Center-Tools bei jedem Turn zu senden verschwendet Token und verschlechtert die Genauigkeit des Modells (die Auswahlgenauigkeit sinkt jenseits von etwa 30–50 Tools wegen überlappender Beschreibungen). Control Center löst beides mit einem **kleinen direkten Tool-Set**, **Prompt-Cache-freundlichem Laden** und **Code-Modus (`repl`)**.
 
 ## Direkte Tools, Nur-Skript-Tools und verzögerte Tools
 
-1. **Direktes Set (~15 Tools):** zentrale Datei- und Shell-Tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` sowie die Ergebnis-Verben des Modus. Sie werden immer vollständig gesendet.
+1. **Direktes Set (~15 Tools):** zentrale Datei- und Shell-Tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` sowie die Ergebnis-Verben des Modus; sie werden immer vollständig gesendet.
 2. **Nur-Skript-Tools (wenn `repl` verfügbar ist):** werden in JavaScript-Skripten über `tools.<name>(args)` erreicht. Ihre Schemata erreichen nie den Modell-Prompt, was Token spart und Zwischenergebnisse aus dem Kontext hält.
-3. **Verzögerte Tools (werden beim ersten Gebrauch geladen):** Tools, die Skripte nicht aufrufen dürfen (Freigaben, Delegation, Skills, Richtlinien, `eval`, `compact`), erscheinen nur mit Namen und werden bei Bedarf über `search_tools` (integriertes Harness) oder den ersten direkten Aufruf geladen. Mit `--tool-deferral=off` ist das Verzögern aus, während Nur-Skript-Tools Nur-Skript bleiben.
+3. **Verzögerte Tools (werden beim ersten Gebrauch geladen):** Tools, die Skripte nicht aufrufen dürfen (Freigaben, Starts von Läufen, Skills, Richtlinien, `eval`, `compact`), erscheinen nur mit Namen und werden bei Bedarf über `search_tools` (integriertes Harness) oder den ersten direkten Aufruf geladen. Mit `--tool-deferral=off` ist das Verzögern aus, während Nur-Skript-Tools Nur-Skript bleiben.
 
 Externe MCP-Clients sehen immer die vollständige `tools/list` (nur Agentenläufe, die Control Center startet, erhalten die gekürzte `repl`-Oberfläche).
 
 ## Prompt-Caching
 
-Anbieter-Prompt-Caches gleichen exakte Byte-Präfixe ab (Lesezugriffe kosten etwa 10 % frischer Token und schonen bei Anthropic die Ratenlimits). Um die Trefferquote hoch zu halten, **hängt das Harness nur an**: neue Nachrichten am Ende und neu geladene Tool-Schemata *nach* dem gecachten Tool-Block. Tools und Systemprompt werden eine Stunde gecacht; Subagenten gleicher Form starten versetzt, damit Geschwister den Cache-Eintrag des ersten Kindes lesen, statt ihn neu aufzubauen.
+Anbieter-Prompt-Caches gleichen exakte Byte-Präfixe ab (Lesezugriffe kosten etwa 10 % frischer Token und schonen bei Anthropic die Ratenlimits). Um die Trefferquote hoch zu halten, **hängt das Harness nur an**: neue Nachrichten am Ende und neu geladene Tool-Schemata *nach* dem gecachten Tool-Block. Tools und Systemprompt werden eine Stunde gecacht; Unterkonversationen gleicher Form starten versetzt, damit Geschwister den Cache-Eintrag der ersten Unterkonversation lesen, statt ihn neu aufzubauen.
 
 ## Code-Modus (`repl`)
 

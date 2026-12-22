@@ -30,7 +30,7 @@
   "agentActivityNotRecorded": "Nu s-a înregistrat nicio activitate pentru această rulare",
   "agentActivityNotRecordedHint": "Rulările terminate înainte de activarea capturii de activitate nu au o cronologie.",
   "agentActivityRunUnavailable": "Această rulare nu mai este disponibilă",
-  "agentActivitySubagentOf": "Subagent al {agent}",
+  "agentActivitySubagentOf": "Sub-agent al {agent}",
   "@agentActivitySubagentOf": {
     "placeholders": {
       "agent": {
@@ -57,16 +57,13 @@
   "ideAgentActivity": "Activitate agent",
   "keybindingPushToTalk": "Apasă pentru a vorbi",
   "agentPermissions": "Permisiuni agent",
-  "agentPermissionsSettingsDescription": "Decide ce pot face agenții singuri, ce trebuie să întrebe întâi și ce nu pot face niciodată — pe spațiu de lucru, agent sau spațiu.",
-  "agentPermissionsMatrixDescription": "Setează o decizie pentru fiecare tip de efect. Regulile se suprapun: spațiul prevalează asupra agentului, agentul asupra spațiului de lucru, spațiul de lucru asupra presetării de mod. Cea mai specifică regulă câștigă.",
+  "agentPermissionsSettingsDescription": "Decide ce pot face agenții singuri, ce trebuie să întrebe mai întâi și ce nu pot face niciodată, pe spațiu de lucru sau pe spațiu.",
+  "agentPermissionsMatrixDescription": "Setează o decizie pentru fiecare tip de efect. Regulile se suprapun: spațiul prevalează asupra spațiului de lucru, iar spațiul de lucru asupra setărilor implicite ale modului. Regula cea mai precisă câștigă.",
   "guardrailLoading": "Se încarcă regulile…",
   "guardrailRulesLoadFailed": "Nu s-au putut încărca regulile de permisiuni.",
   "guardrailScopeWorkspace": "Spațiu de lucru",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Spațiu",
-  "guardrailSelectAgent": "Selectează un agent",
   "guardrailSelectSpace": "Selectează un spațiu",
-  "guardrailNoAgents": "Nu există încă agenți în acest spațiu de lucru.",
   "guardrailNoSpaces": "Nu există încă spații în acest spațiu de lucru.",
   "guardrailClassFileDelete": "Șterge un fișier",
   "guardrailClassFileWriteOutsideWorktree": "Scrie în afara worktree-ului",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Acțiune",
   "guardrailProbeCommandLabel": "Comandă (opțional)",
   "guardrailProbeCommandHint": "de ex. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (opțional)",
   "guardrailProbeSpaceLabel": "Spațiu (opțional)",
   "guardrailProbeNone": "Niciunul",
   "guardrailProbeModeLabel": "Mod",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokeni",
   "obsStatTools": "instrumente",
   "openAgentActivity": "Deschide activitatea",
-  "orgChart": "Organigramă",
-  "orgChartEmpty": "Niciun agent încă",
   "navCalendar": "Calendar",
   "serverConnection": "Conexiune la server",
   "serverModeLocal": "Rulează în această aplicație",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "În care editor deschizi?",
-  "ideNotInstalled": "Neinstalat",
   "openInIde": "Deschide în {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Copiază calea relativă",
   "nameRequired": "Numele este obligatoriu",
   "import": "Importă",
-  "noMatchingAgents": "Niciun agent nu se potrivește filtrului tău",
   "watchVideoOn": "Urmărește videoclipul pe {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Șterge tichetul",
+  "ticketStartNeedsSpace": "Niciun spațiu pentru lucru",
+  "ticketStartWithAi": "Pornește cu IA",
+  "ticketOpenConversation": "Deschide conversația",
+  "ticketStartNoModelTitle": "Niciun model implicit",
+  "ticketStartNoModelBody": "Pornirea unui tichet cu IA folosește modelul implicit al spațiului de lucru, iar acesta nu este setat. Alege unul în Setări, apoi pornește din nou.",
+  "ticketStartOpenModels": "Deschide setările modelelor",
   "deleteTicketConfirm": "Ștergi \"{title}\"? Acțiunea nu poate fi anulată.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Timeout (ms)",
   "nodeConfigRetryAttempts": "Încercări de reîncercare",
   "nodeConfigContinueOnFail": "Continuă dacă acest pas eșuează",
-  "nodeConfigTeamId": "ID echipă",
-  "nodeConfigDispatchMode": "Mod de dispatch",
   "nodeConfigOutputSchema": "Schemă de ieșire (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema pe care ieșirea pasului trebuie să o îndeplinească",
   "diffLineDisplay": "Linii lungi în diff-uri",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "politică de memorie",
   "activityTargetFeed": "flux",
   "activityTargetNote": "notă",
-  "activityTargetOrchestration": "orchestrare",
   "activityTargetPipelineRun": "rulare pipeline",
   "activityTargetPipelineTrigger": "declanșator pipeline",
   "activityTargetPlan": "plan",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "revizuire",
   "activityTargetProcess": "proces",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "A actualizat depozitele legate",
   "activityUnlinkedRepo": "A dezlegat un depozit",
   "activityUpdatedActionItem": "A actualizat un element de acțiune",
+  "activityAdoptedFirstModelPick": "A ales un model, care a devenit implicitul spațiului de lucru",
   "adRulesCount": "{count} reguli de reclame",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Adaptor",
-  "adapterLabel": "Adaptor",
   "adapters": "Adaptori",
   "adaptersAutoDetected": "Runnere de agenți detectate automat pe această mașină. Instalează orice CLI lipsă ca să activezi runnere suplimentare.",
   "add": "Adaugă",
   "addAComment": "Adaugă un comentariu",
   "addAReaction": "Adaugă o reacție",
   "addASuggestion": "Adaugă o sugestie",
-  "addAgents": "Adaugă agenți",
   "addEmoji": "Adaugă emoji",
   "addFeed": "Adaugă flux",
   "addressBarHint": "Introdu un URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Se adaugă…",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{{count} conversație} few{{count} conversații} other{{count} de conversații}}",
-  "agentCount": "{count, plural, one{{count} agent} few{{count} agenți} other{{count} de agenți}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Cale Agent MD",
+  "conversationChildrenRunning": "{count, plural, one{1 lucrează} few{{count} lucrează} other{{count} lucrează}}",
+  "conversationShowChildren": "Afișează conversațiile copil",
+  "conversationHideChildren": "Ascunde conversațiile copil",
+  "conversationTreeMenu": "Opțiuni pentru {title}",
+  "childConversationOpenParent": "Deschide {parent}",
+  "childConversationParent": "Conversația părinte",
+  "childConversationClose": "Închide",
+  "childConversationTask": "Sarcină",
   "agentName": "Nume agent",
-  "agentTitle": "Titlu agent",
-  "agentUpdated": "Agent actualizat.",
   "agents": "Agenți",
-  "agentsMentionSection": "Agenți",
   "usersMentionSection": "Persoane",
   "ticketsMentionSection": "Tichete",
   "pullRequestsMentionSection": "Pull request-uri",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Întâlnire",
   "aiReview": "Revizuire AI",
   "all": "Toate",
-  "allAgentsAlreadyInSpace": "Toți agenții sunt deja în acest spațiu.",
   "allCommits": "Toate commit-urile",
   "allSources": "Toate sursele",
   "allow": "Permite",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Cere AI să revizuiască acest PR",
   "assignees": "Asignați",
   "attachImage": "Atașează imagine",
-  "attachedAgents": "Agenți atașați",
   "audioInput": "Intrare audio",
   "audioOutput": "Ieșire audio",
   "authenticationToken": "Token de autentificare",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Se verifică…",
   "chooseAppFont": "Alege fontul aplicației",
   "chooseCodeFont": "Alege fontul de cod",
-  "chooseRunner": "Alege runnerul de agent.",
   "clear": "Golește",
   "clickToRetry": "Apasă pentru a reîncerca",
   "close": "Închide",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Configurează identitățile agenților, prompturile, abilitățile și vezi rulările.",
   "configuredLabel": "Configurat.",
   "confirmedBy": "Confirmat de",
   "consensus": "Consens",
   "contentHint": "Ce ar trebui reținut",
   "contentLabel": "Conținut",
   "contentMarkdown": "Conținut (Markdown)",
-  "contextWindowSize": "Dimensiunea ferestrei de context",
-  "modelContextChip": "Model · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Continuă",
   "conversationMode": "Mod",
   "cookieRulesCount": "{count} reguli de cookie-uri",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Creează pull request",
   "createdByMe": "Create de mine",
   "currentParticipants": "Participanți curenți",
-  "customSystemPrompt": "Prompt de sistem personalizat pentru acest agent...",
   "daysAgo": "{count, plural, one{acum 1 zi} few{acum # zile} other{acum # de zile}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Dezactivează",
   "delete": "Șterge",
-  "deleteAgent": "Șterge agentul",
-  "deleteAgentConfirm": "Ștergi \"{name}\"? Acțiunea nu poate fi anulată.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Șterge spațiul",
   "deleteConfirmName": "Ștergi \"{name}\"?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Runnere detectate",
-  "detectingAdapters": "Se detectează adaptorii…",
   "detectingInputDevices": "Se detectează dispozitivele de intrare…",
   "detectionFailed": "Detectarea a eșuat: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "de ex. control-center",
   "egPlatform": "de ex. Platform",
   "egSamuelAlev": "de ex. SamuelAlev",
-  "egSoftwareArchitect": "de ex. Software Architect",
   "egTheVerge": "de ex. The Verge",
-  "egTokenLimit": "de ex. 128000",
   "embeddingInstallFailed": "Instalarea a eșuat: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Activează notificările",
   "enableSandboxing": "Activează sandboxing-ul",
   "enabled": "Activat",
-  "errorCreatingAgent": "Eroare la crearea agentului: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Eroare la ștergerea agentului: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Eroare: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Eșuat",
   "failedToLoad": "Nu s-a putut încărca",
-  "failedToLoadAgents": "Nu s-au putut încărca agenții: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Nu s-au putut încărca fluxurile: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Fișiere",
-  "filterAgents": "Filtrează agenții...",
   "filterFilesHint": "Filtrează fișierele…",
   "filterLists": "Liste de filtre",
   "filterSkillsPlaceholder": "Filtrează abilitățile…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Invită",
-  "inviteAgent": "Invită agent",
   "isolateAgentExecution": "Izolează execuția agenților.",
   "justNow": "Chiar acum",
   "keepSandboxing": "Păstrează sandboxing-ul",
   "keybindingAddRepository": "Adaugă depozit",
   "keybindingCommandPalette": "Paletă de comenzi",
   "keybindingFocusSearch": "Focalizează căutarea",
-  "keybindingNewAgent": "Agent nou",
   "keybindingNewWorkspace": "Spațiu de lucru nou",
   "keybindingNextArticle": "Articolul următor",
   "keybindingNextSpace": "Spațiul următor",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Mai puțin",
   "letsPluginTools": "Hai să-ți conectăm instrumentele.",
   "level": "Nivel",
-  "loadingAgents": "Se încarcă agenții…",
   "loadingModels": "Se încarcă modelele…",
-  "loadingProviders": "Se încarcă providerii…",
   "logLevel": "Nivel jurnal",
   "logs": "Jurnale",
   "low": "Scăzut",
@@ -2222,10 +2150,71 @@
   "mcpServer": "Server MCP",
   "medium": "Mediu",
   "memoryDataHint": "Faptele și politicile vor apărea aici pe măsură ce agenții lucrează.",
-  "memoryLabel": "Memorie",
   "merge": "Fuzionează",
   "merged": "Fuzionat",
   "messagePlaceholder": "Mesaj… (@ pentru mențiuni, / pentru comenzi)",
+  "runSettingsDialogTitle": "Model și efort",
+  "runSettingsSearchHint": "Caută modele",
+  "runSettingsUseDefault": "Folosește implicitul spațiului de lucru",
+  "runSettingsNoDefault": "Nu este setat niciun implicit al spațiului de lucru",
+  "runSettingsNoModels": "Nu sunt disponibile modele. Conectează un furnizor în Setări.",
+  "runSettingsEffort": "Efort",
+  "runSettingsEffortSemantics": "Efort pentru {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Alege un model",
+  "composerProviderSignInChip": "Conectează-te la un furnizor",
+  "composerProviderMissingChip": "Niciun model disponibil",
+  "composerProviderNoticeOwner": "Niciun model nu poate rula în acest spațiu de lucru încă. Conectează-te la un furnizor de modele ca să discuți cu un agent.",
+  "composerProviderNoticeMember": "Niciun model nu poate rula în acest spațiu de lucru încă. Cere proprietarului serverului să se conecteze la un furnizor de modele, ca să poți discuta cu un agent.",
+  "composerProviderNoticeAction": "Deschide furnizorii",
+  "composerProviderSendBlocked": "Niciun model nu poate rula în acest spațiu de lucru",
+  "composerModelsUnknownNotice": "Lista modelelor pe care le poate rula acest spațiu de lucru nu a putut fi citită. Poți trimite totuși un mesaj.",
+  "composerProviderCheckAgain": "Verifică din nou",
+  "runSettingsModelsUnreadable": "Furnizorii de modele nu au putut fi citiți chiar acum, așa că nu se poate lista niciun model. Încearcă din nou.",
+  "runSettingsLanesUnread": "Nu s-au putut citi modelele pentru {lanes}.",
+  "runSettingsChipSemantics": "Model: {model}. Schimbă modelul și efortul",
+  "runSettingsChipSemanticsEffort": "Model: {model}, efort: {effort}. Schimbă modelul și efortul",
+  "runSettingsDefaultTooltip": "{label} (implicit al spațiului de lucru)",
+  "refusalConversationArchived": "Această conversație este arhivată. Dezarhivează-o ca să pornești din nou agentul.",
+  "refusalSpaceArchived": "Acest spațiu este arhivat. Restaurează-l ca să pornești din nou agenții lui.",
+  "runSettingsBecameWorkspaceDefault": "Acest model este acum implicitul spațiului de lucru. Schimbă-l în Setări → Spațiu de lucru → Modele.",
+  "childStateHeld": "Reținută",
+  "childStateWaiting": "În așteptare",
+  "runSettingsMissing": "Alege mai întâi un model pentru această conversație",
+  "refusalAgentDepthExceeded": "O conversație copil aflată la acest nivel de adâncime nu poate porni alta.",
+  "refusalAgentRosterFull": "Această conversație are deja numărul maxim de conversații copil. Închide mai întâi una.",
+  "refusalAgentMessageTooLong": "Mesajul este prea lung pentru a fi trimis unui agent.",
+  "refusalAgentRateLimited": "Prea multe mesaje către acel agent deodată. Așteaptă puțin și încearcă din nou.",
+  "refusalAgentReplyCycle": "Acești agenți așteaptă deja unul după altul.",
+  "refusalAgentBadReply": "Răspunsul nu corespunde unei întrebări deschise.",
+  "refusalAgentQuestionAnswered": "Această întrebare are deja răspuns.",
+  "refusalAgentTitleTaken": "Există deja o altă conversație copil cu acest titlu.",
+  "refusalAgentTitleInvalid": "Titlul unei conversații copil trebuie să aibă între 1 și 80 de caractere și nu poate fi parent, all sau you.",
+  "refusalAgentUnknownTitle": "Nicio conversație copil de aici nu are acest titlu.",
+  "refusalAgentChildClosed": "Această conversație copil este închisă și nu mai primește mesaje.",
+  "refusalConversationNotChild": "Doar o conversație copil poate fi oprită sau închisă în acest mod.",
+  "refusalConversationChildMode": "Modul unei conversații copil nu poate fi schimbat.",
+  "refusalConversationChildTarget": "O conversație copil nu poate fi folosită aici. Alege conversația căreia îi aparține.",
+  "refusalConversationChildArchive": "O conversație copil se arhivează împreună cu conversația căreia îi aparține. Închide-o în schimb.",
+  "refusalPlanAlreadyDecided": "Acest plan a fost deja aprobat, respins sau înlocuit.",
+  "refusalPipelineRunNotYours": "Doar persoana pentru care acționează această rulare o poate modifica.",
+  "refusalPipelineCapInvalid": "Noul plafon trebuie să depășească plafonul actual și suma deja cheltuită și să fie cel mult {ceiling}.",
+  "refusalPipelineCapChanged": "Cineva a mărit plafonul primul. Verifică noul plafon și încearcă din nou.",
+  "refusalWorkspaceSettingReserved": "Serverul păstrează această setare; ea nu poate fi schimbată aici.",
+  "refusalAgentTurnCeiling": "Această conversație și conversațiile ei copil au trimis câte mesaje permite un tur. Încearcă din nou după începerea următorului tur al conversației principale.",
+  "refusalAgentBusBusy": "Această conversație și conversațiile ei copil sunt ocupate. Încearcă din nou peste puțin.",
+  "refusalRunSettingsUnavailable": "Spațiul de lucru nu mai poate rula acest model. Alege alt model și încearcă din nou.",
+  "refusalRunSettingsDefaultUnavailable": "Modelul implicit al spațiului de lucru nu poate rula pe acest server. Alege un model pentru această conversație sau schimbă implicitul în Setări → Spațiu de lucru → Modele.",
+  "refusalModelOverrideInvalid": "Serverul nu cunoaște acest model. Alege un model din listă.",
+  "refusalWorkspaceBudgetInvalid": "Bugetul nu este valid. Verifică limita lunară și pragul de avertizare.",
+  "refusalGoalCheckerUnavailable": "Spațiul de lucru nu poate rula acest model verificator. Alege alt verificator.",
+  "refusalConversationChildFork": "O conversație copil nu poate fi bifurcată. Bifurcă în schimb conversația principală.",
+  "refusalApprovalAuthorityRequired": "Doar persoana pentru care lucrează acest agent sau un administrator al spațiului de lucru poate răspunde la această cerere.",
+  "refusalPersonAnswersEveryTime": "Acest tip de acțiune întreabă mereu. O regulă nu o poate permite.",
+  "raiseCapAtMaximum": "{cap} este cel mai mare plafon pe care o rulare îl poate avea.",
+  "refusalTicketAlreadyStarted": "Acest tichet a fost deja pornit cu AI.",
+  "refusalTicketClosed": "Un tichet închis nu poate fi pornit cu AI.",
+  "refusalTicketSpaceMissing": "Acest tichet nu are un spațiu în care să pornească o conversație.",
   "navConversations": "Spații",
   "microphonePermissionDenied": "Permisiunea pentru microfon a fost refuzată.",
   "minutesAgo": "{count, plural, one{acum 1 minut} few{acum # minute} other{acum # de minute}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Mai mult",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Nume",
-  "nameAndTitleRequired": "Numele și titlul sunt obligatorii.",
   "nameAndUrlRequired": "Numele și URL-ul sunt obligatorii",
   "nameLabel": "Nume",
   "nativeSandboxAvailable": "Sandbox-ul nativ este disponibil pe {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Niciun spațiu de lucru activ sau depozit selectat.",
   "noActiveWorkspaceCreate": "Niciun spațiu de lucru activ",
   "noActiveWorkspaceGithub": "Niciun spațiu de lucru activ cu un depozit GitHub.",
-  "noAgents": "Niciun agent",
   "noArticlesYet": "Niciun articol încă",
   "noArticlesYetBody": "Articolele din fluxurile tale vor apărea aici.",
   "noExecutionLogsYet": "Niciun jurnal de execuție încă",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Niciun Google Fonts potrivit.",
   "noMemoryData": "Nicio dată de memorie încă",
   "noMessagesYet": "Niciun mesaj încă",
-  "noModelsAdvertised": "Niciun model anunțat de acest adaptor.",
   "noOpenPullRequests": "Niciun pull request deschis",
   "noPolicies": "Nicio politică încă",
   "noReposInWorkspaceYet": "Niciun depozit în acest spațiu de lucru încă",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Articolele pe care le salvezi vor apărea aici.",
   "noSystemFonts": "Niciun font de sistem detectat.",
   "noWorkingMemory": "Nicio notă de memorie de lucru încă.",
-  "noneAllRoles": "Niciunul (toate rolurile)",
   "notAvailable": "Indisponibil",
   "notConfiguredLabel": "Neconfigurat.",
   "notFoundLabel": "Negăsit",
@@ -2552,7 +2537,6 @@
   "openLabel": "Deschis",
   "openOnGithub": "Deschide pe GitHub",
   "openStatus": "Deschis",
-  "optionalPersonaDescription": "Descriere opțională a personajului",
   "otherLabel": "Altele",
   "ownerOrganization": "Proprietar / organizație",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Reușit",
   "pasteValueHere": "Lipește valoarea aici",
-  "persona": "Personaj",
   "policies": "Politici",
   "policiesHint": "Politicile vor apărea aici odată ce agenții promovează fapte.",
   "policy": "Politică",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Fără acces",
-  "reportsTo": "Raportează către",
   "reposCount": "Depozite ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Cere modificări",
   "requested": "Solicitat",
   "requestedChanges": "Modificări solicitate",
-  "requiredRoleOptional": "Rol obligatoriu (opțional)",
   "requirements": "Cerințe",
   "reset": "Resetează",
   "resolved": "Rezolvat",
@@ -2687,7 +2668,6 @@
   "running": "În rulare",
   "runningLabel": "în rulare",
   "runs": "Rulări",
-  "runsLabel": "Rulări",
   "sandboxBackendNativeLabel": "Sandbox nativ",
   "sandboxBackendMicrovmLabel": "VM izolată",
   "sandboxBackendNoneLabel": "Fără izolare",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Caută GIF-uri",
   "searchGifsHint": "Caută pe KLIPY",
   "searchInDiffHint": "Caută în diff…",
-  "searchOrTypeModel": "Caută sau tastează un nume de model…",
   "searchPlaceholder": "Caută…",
   "searching": "Se caută…",
   "secondsAgo": "{count, plural, one{acum 1 secundă} few{acum # secunde} other{acum # de secunde}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Selectează adaptorul",
-  "selectAdapterFirst": "Selectează mai întâi un adaptor",
-  "selectAgentToReportTo": "Selectează agentul către care raportează…",
-  "selectAnAgent": "Selectează un agent",
   "selectConversation": "Selectează o conversație",
   "selectLabel": "Selectează",
-  "selectRunner": "Selectează un runner",
   "semanticSearch": "Căutare semantică",
   "send": "Trimite",
   "sendFirstMessage": "Trimite primul mesaj",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Surse",
+  "skillsGroupWorkspace": "Spațiu de lucru",
+  "skillsGroupRepositories": "Depozite",
+  "skillsRepoSkillReadOnly": "Această abilitate vine în {repo}, deci se schimbă acolo. Fiecare rulare din acest spațiu de lucru o poate folosi.",
   "skillSourcesDisclaimer": "Abilitățile se instalează din depozite GitHub pe care le adaugi. Metadatele depozitului sunt neîncrezute — scanarea antivirus este semnalul real de siguranță.",
   "skillSourcesEmpty": "Niciun depozit de abilități",
   "skillSourcesEmptyHint": "Adaugă un depozit GitHub ca să-i răsfoiești abilitățile.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "În carantină",
   "skillPreviewVerdictWarn": "Avertisment",
   "skillQuarantineWarning": "Această abilitate a fost pusă în carantină de scanner. Instalarea ei rulează cod pe mașina ta. Continuă doar dacă ai încredere în sursă și ai revizuit constatările.",
-  "skillDetachedFromAgents": "Pusă în carantină și detașată de agenți: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Nescanat",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Manual",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Conectează",
   "onboardingStepWorkspace": "Spațiu de lucru",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adaptor",
   "onboardingStepVoice": "Voce",
   "stop": "Oprește",
   "stopped": "Oprit",
-  "strictIdentityCheck": "Verificare strictă a identității",
   "success": "Succes",
   "successLabel": "Succes",
   "suggestion": "Sugestie",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Implicit sistem",
   "systemFonts": "Fonturi de sistem",
   "systemPrompt": "Prompt de sistem",
-  "systemPromptLabel": "Prompt de sistem",
   "talkToControlCenter": "Vorbește cu Control Center.",
   "taskMentionSection": "Sarcină",
   "testLabel": "Test",
@@ -2994,7 +2960,6 @@
   "unavailable": "Indisponibil",
   "unifiedDiff": "Diff unificat",
   "unknownAuthor": "Autor necunoscut",
-  "unnamedAgent": "Agent fără nume",
   "updateLabel": "Actualizează",
   "updateToken": "Actualizează tokenul",
   "updatedDaysAgo": "Actualizat acum {count}z",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "de ex. Sprint review",
   "meetingTemplateInstructionsLabel": "Instrucțiuni",
   "meetingTemplateInstructionsHint": "Cum ar trebui AI-ul să structureze și să evidențieze aceste note?",
+  "agentAssistant": "Asistent",
   "workingMemory": "Memorie de lucru",
   "workspaceName": "Nume spațiu de lucru",
   "workspaceScopedSkills": "Fișiere de abilități din spațiul de lucru, atașate agenților.",
   "workspaces": "Spații de lucru",
-  "writePrivateNotes": "Scrie note private, observații, planuri...",
+  "conversationWorkingMemoryHint": "Notițe, observații și planuri pe care rulările acestei conversații le păstrează între ture…",
   "writeSkillContent": "Scrie aici conținutul abilității (Markdown)…",
   "yearsAgo": "{count, plural, one{acum 1 an} few{acum # ani} other{acum # de ani}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Lasă gol pentru nelimitat. Rulările extra așteaptă în coadă și pornesc pe măsură ce se eliberează locuri.",
   "pipelineRunSettingsMaxParallelHint": "Nelimitat",
   "pipelineRunSettingsMaxParallelInvalid": "Introdu un număr întreg de 1 sau mai mare, sau lasă gol pentru nelimitat.",
+  "pipelineRunSettingsCostCap": "Plafon de cost per rulare",
+  "pipelineRunSettingsCostCapHint": "Fără plafon",
+  "pipelineRunSettingsCostCapHelp": "În dolari. O rulare care îl atinge este reținută până când cineva îi mărește plafonul. Lasă gol pentru a nu avea plafon.",
+  "pipelineRunSettingsCostCapInvalid": "Introdu o sumă peste zero, de cel mult {ceiling}, sau lasă câmpul gol.",
   "pipelineRunSettingsInputsTitle": "Intrări",
   "pipelineRunSettingsAddInput": "Adaugă intrare",
   "pipelineRunSettingsNoInputs": "Nicio intrare încă.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Echipe",
-  "teamsAddTeam": "Adaugă echipă",
-  "teamsLoadError": "Nu s-au putut încărca echipele",
-  "teamsEmptyTitle": "Nicio echipă încă",
-  "teamsEmptyDescription": "Grupează agenții în echipe, astfel munca asignată unei echipe trece printr-un lider care deleagă.",
-  "teamCreateTitle": "Echipă nouă",
-  "teamEditTitle": "Editează echipa",
-  "teamNameLabel": "Nume echipă",
-  "teamNameHint": "de ex. Frontend",
-  "teamDescriptionLabel": "Descriere",
-  "teamDescriptionHint": "De ce este responsabilă această echipă",
-  "teamLeaderLabel": "Lider",
-  "teamLeaderHelp": "Coordonatorul care primește munca asignată echipei și o deleagă membrului cel mai potrivit.",
-  "teamNoLeader": "Fără lider",
-  "teamInstructionsLabel": "Instrucțiuni de operare",
-  "teamInstructionsHelp": "Adăugate briefingului liderului — convenții de echipă, reguli de escaladare, ton.",
-  "teamInstructionsHint": "Opțional",
-  "teamSaved": "Echipă salvată",
-  "teamMembersError": "Nu s-au putut încărca membrii",
-  "teamMemberCount": "{count, plural, =0{Niciun membru} one{1 membru} few{# membri} other{# de membri}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Adaugă membru",
-  "teamAddMemberTitle": "Adaugă membri",
-  "teamAddMembersCount": "{count, plural, =0{Adaugă} one{Adaugă 1} few{Adaugă #} other{Adaugă #}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Fiecare agent este deja în această echipă.",
-  "teamRemoveMember": "Elimină din echipă",
-  "teamLeaderBadge": "Lider",
-  "teamUnknownAgent": "Agent necunoscut",
-  "teamMembersEmpty": "Niciun membru încă",
-  "teamMembersEmptyDescription": "Adaugă agenți ca liderul să aibă cui să delege.",
-  "teamSelectPrompt": "Selectează o echipă",
-  "teamSelectPromptDescription": "Alege o echipă din listă sau creează una nouă.",
-  "teamDeleteTitle": "Ștergi echipa?",
-  "teamDeleteBody": "{name} va fi ștearsă. Agenții ei nu sunt afectați.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Are un lider",
   "pipelinesNav": "Pipeline-uri",
   "pipelinesTitle": "Pipeline-uri",
-  "pipelinesSubtitle": "Editor drag-and-drop pentru pipeline-urile care orchestrează agenții.",
+  "pipelinesSubtitle": "Editor drag-and-drop pentru pipeline-urile care înlănțuie rulările agenților, verificările și aprobările.",
   "pipelinesNew": "Pipeline nou",
   "pipelinesEmpty": "Niciun pipeline încă. Creează unul ca să începi.",
   "pipelineBuiltInBadge": "Încorporat",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Declanșatori",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Adaugă un declanșator",
-  "pipelineOnEvent": "La eveniment",
   "nodeConfigTitle": "Configurare nod",
   "nodeConfigLabel": "Etichetă",
   "nodeConfigRoomFromNode": "Deschis de {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Cu ce valori pornește pipeline-ul. Scrie o valoare sau un placeholder cu acolade duble, ca să transmiți una din această rulare. Un placeholder singur transmite valoarea neschimbată, deci o listă rămâne listă. Acestea au prioritate față de cheile de intrare cu același nume.",
   "nodeConfigCallInputName": "Nume intrare",
   "nodeConfigCallInputValue": "Valoare",
-  "nodeSectionTask": "Agent și prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agenți",
+  "pipelineAgentsNoneLinked": "Niciun nod Agent nu este legat. Trage de portul unui nod Agent spre marginea de jos a acestui nod ca să îl legi.",
+  "pipelineAgentsResolved": "Rulează cu: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "model implicit al spațiului de lucru",
+  "pipelineAgentModelUnsetDefault": "Modelul implicit al spațiului de lucru",
+  "pipelineAgentModelUnsetLinked": "Modelul agenților legați",
+  "pipelineAgentSkillsAllShort": "toate abilitățile",
+  "pipelineAgentSkillsSome": "{count, plural, =0{nicio abilitate} =1{1 abilitate} few{{count} abilități} other{{count} de abilități}}",
+  "pipelineAgentDefineHere": "Definește aici",
+  "pipelineAgentDefineHereHelp": "Se aplică peste nodurile Agent legate: promptul ei vine după al lor, modelul ei are prioritate, iar abilitățile ei se adaugă celor de la ele.",
+  "pipelineAgentsNotAnAgent": "Nu este un nod Agent al acestui pipeline",
+  "pipelineAgentsMoveUp": "Mută în sus",
+  "pipelineAgentsMoveDown": "Mută în jos",
+  "pipelineAgentsOpen": "Arată nodul",
+  "pipelineAgentsUnlink": "Dezleagă",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Trage spre un nod ca să legi acest agent",
+  "pipelineAgentTileSemantics": "Nodul Agent {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Legat de",
+  "pipelineAgentUsedByNone": "Niciun nod nu rulează încă acest agent.",
+  "pipelineAgentName": "Nume",
+  "pipelineAgentNameHint": "Recenzent",
+  "pipelineAgentPrompt": "Instrucțiuni",
+  "pipelineAgentPromptHelp": "Cine este agentul și cum lucrează. Vine înaintea promptului fiecărui nod care îl rulează.",
+  "pipelineAgentPromptHint": "Revizuiești PR-urile pentru corectitudine și securitate.",
+  "pipelineAgentModel": "Model",
+  "pipelineAgentSkills": "Abilități",
+  "pipelineAgentSkillsAll": "Oferă fiecare abilitate",
+  "pipelineAgentSkillsAllHelp": "Include abilitățile adăugate mai târziu.",
+  "pipelineAgentSkillsSearch": "Caută abilități",
+  "pipelineAgentSkillsCount": "{total, plural, one{{selected} din {total} selectată} few{{selected} din {total} selectate} other{{selected} din {total} selectate}}",
+  "pipelineAgentSkillsSelectAll": "Selectează tot",
+  "pipelineAgentSkillsSelectNone": "Deselectează tot",
+  "pipelineAgentSkillsWorkspaceGroup": "Spațiu de lucru",
+  "pipelineAgentSkillsWorkspaceEmpty": "Nu este instalată nicio abilitate în spațiul de lucru.",
+  "pipelineAgentSkillsMissingGroup": "Nu mai este disponibilă",
+  "pipelineIssueAgentMissing": "Acest nod rulează un agent, dar nu numește niciunul. Leagă un nod Agent sau definește unul aici.",
+  "pipelineIssueAgentRefInvalid": "Leagă „{name}”, care nu este un nod Agent al acestui pipeline.",
+  "pipelineIssueAgentNodeEmpty": "Acest nod Agent nu definește nimic. Dă-i instrucțiuni, un model sau abilități.",
+  "pipelineIssueAgentNodeUnlinked": "Niciun nod nu rulează acest agent. Leagă-l de un nod care rulează un agent sau șterge-l.",
+  "pipelineIssueAgentLinkMisplaced": "Acest nod nu rulează niciun agent, deci nu poate lega sau defini unul.",
+  "pipelineIssueAgentNodeWired": "Un nod Agent nu rulează niciodată în flux. Leagă-l de intrarea pentru agent a unui nod, în loc să-l conectezi.",
+  "pipelineIssueAgentSkillInvalid": "„{ref}” nu este o referință de abilitate.",
+  "pipelineIssueAgentModelIncomplete": "Alege modelul și furnizorul lui împreună.",
+  "pipelineIssueError": "Eroare",
+  "pipelineIssueWarning": "Avertisment",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 nod de reparat} few{{count} noduri de reparat} other{{count} de noduri de reparat}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 nod de verificat} few{{count} noduri de verificat} other{{count} de noduri de verificat}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (indisponibil)",
+  "modelFieldLabel": "Model",
   "nodeSectionGoal": "Buget și contract",
   "nodeSectionData": "Intrări și ieșire",
   "nodeSectionFlow": "Condiții de rulare",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Pornește când",
   "nodeConfigStartWhenAny": "Orice pas de intrare se termină",
   "nodeConfigStartWhenAll": "Toți pașii de intrare s-au terminat",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Alege un agent…",
   "nodeConfigInputKeys": "Chei de intrare (separate prin virgulă)",
   "nodeConfigInputKeysHelp": "Cheile de stare pe care le consumă acest nod. Folosite pentru înlocuirea placeholderelor în prompt.",
   "nodeConfigRepos": "Depozite de clonat",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Depozit",
   "pipelineRunNoRepos": "Niciun depozit în acest spațiu de lucru încă.",
   "ticketingProvider": "Provider de ticketing",
-  "connectGitHubAndTicketing": "Conectează un host de cod ca Control Center să-ți poată citi pull request-urile, issue-urile și revizuirile. Opțional, conectează un provider de ticketing. Datele de autentificare sunt deținute de serverul tău, niciodată de această mașină.",
+  "connectGitHubAndTicketing": "Conectează un host de cod ca Control Center să-ți poată citi pull request-urile, issue-urile și revizuirile. Datele de autentificare sunt deținute de serverul tău, niciodată de această mașină.",
   "triggerEventTicketAssigned": "Tichet asignat",
   "triggerEventTicketCreated": "Tichet creat",
   "triggerEventTicketStatusChanged": "Starea tichetului s-a schimbat",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Un bilet se încheie cu succes.",
   "triggerTicketFailedHelp": "O rulare a agentului a eșuat, iar biletul este marcat ca eșuat.",
   "triggerTicketCancelledHelp": "Un bilet este anulat și nu va continua.",
-  "triggerBudgetCrossedHelp": "Se depășește o limită de cheltuieli a spațiului de lucru sau a agentului.",
+  "triggerBudgetCrossedHelp": "Este depășită o limită de cheltuieli a spațiului de lucru.",
   "triggerTicketAssignedHelp": "Un bilet este atribuit unei persoane, unui agent sau unei echipe.",
   "triggerMeetingRecordingStoppedHelp": "Înregistrarea unei întâlniri se încheie.",
   "triggerSkillUpdatedHelp": "O abilitate este instalată sau actualizată.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Asignează către…",
-  "sectionMembers": "Membri",
-  "sectionAgents": "Agenți",
   "notificationsTitle": "Notificări",
   "notificationsTooltip": "Notificări",
   "notificationsEmpty": "Ești la zi",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Marchează ca necitit",
   "notificationsEntryActions": "Acțiuni notificare",
   "markAllRead": "Marchează tot ca citit",
-  "teamsNav": "Echipe",
   "noWorkspace": "Niciun spațiu de lucru",
   "selectWorkspace": "Selectează un spațiu de lucru",
   "navMemory": "Memorie",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Se încarcă verificările…",
   "noChecksYet": "Nicio verificare nu a rulat încă",
   "noChangesToReview": "Nicio modificare de revizuit",
-  "checksFailingCount": "{count} eșuate",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Afișează mai multe",
   "showLess": "Afișează mai puține",
   "backToPullRequests": "Înapoi la pull request-uri",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Redenumește un spațiu de lucru și schimbă-i marca — alege unul din stânga ca să-l editezi.",
-  "workspaceCount": "{count, plural, =0{Niciun spațiu de lucru} one{1 spațiu de lucru} few{# spații de lucru} other{# de spații de lucru}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Niciun depozit} one{1 depozit} few{# depozite} other{# de depozite}} · {agents, plural, =0{0 agenți} one{1 agent} few{# agenți} other{# de agenți}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Niciun depozit} =1{1 depozit} few{{repos} depozite} other{{repos} de depozite}} · {members, plural, =1{1 membru} few{{members} membri} other{{members} de membri}}",
+  "workspaceFactMembers": "Membri",
   "identity": "Identitate",
   "uploadImage": "Încarcă imagine",
   "failedToSaveLogo": "Nu s-a putut salva imaginea logo-ului. Asigură-te că aplicația poate citi fișierul selectat.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Ține apăsat pentru a opri înregistrarea",
   "meetingToolbarSemanticLabel": "Bară de înregistrare a întâlnirii",
   "orchestrate": "Orchestrează",
-  "orchestrationUnavailable": "Orchestrarea nu este disponibilă",
-  "orchestrationApprove": "Aprobă planul",
-  "orchestrationReject": "Respinge",
-  "orchestrationCancel": "Anulează orchestrarea",
-  "orchestrationRolesSummary": "{count} roluri — {hires} angajări noi",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} sub-tichete",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Cost estimat: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} sub-tichete gata",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Propus",
-  "orchestrationStatusApproved": "Aprobat",
-  "orchestrationStatusExecuting": "Se execută",
-  "orchestrationStatusSynthesizing": "Se sintetizează",
-  "orchestrationStatusCompleted": "Finalizat",
-  "orchestrationStatusFailed": "Eșuat",
-  "orchestrationStatusCancelled": "Anulat",
   "messageFailed": "Rularea a eșuat",
   "turnLimitReached": "Oprit la limita de tururi — răspunde ca să continui",
   "retried": "Reîncercat",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Timeout de tăcere (minute)",
-  "silenceTimeoutHint": "de ex. 15 — termină o rulare după atât timp fără ieșire",
   "transcriptThinking": "Se gândește…",
   "transcriptThoughtFor": "S-a gândit {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Agenți",
   "generalSectionTerminals": "Terminale",
   "generalTodosEmpty": "Niciun todo încă",
-  "generalAgentsEmpty": "Niciun agent în rulare",
+  "agentsPanelStopChild": "Oprește {title}",
+  "agentMessageKindQuestion": "Întrebare",
+  "agentMessageKindAnswer": "Răspuns",
+  "agentMessageKindProgress": "Progres",
+  "agentMessageKindReport": "Raport",
+  "agentMessageRowSemantics": "Mesaj de la {from} către {to}",
+  "agentMessageOpenConversation": "Deschide {title}",
   "generalTerminalsEmpty": "Niciun terminal deschis",
   "generalSectionBrowsers": "Browsere",
   "generalSectionComputers": "Computere",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "A fost util",
   "feedbackNotHelpful": "Nu a fost util",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
   "modePlan": "Plan",
   "modeReview": "Revizuire",
   "modeOrchestrate": "Orchestrează",
+  "modeAgentDescription": "Lucrează la sarcină în sine: citește, editează fișiere și rulează comenzi.",
+  "modePlanDescription": "Citește și propune un plan pe care îl aprobi tu. Nu schimbă nimic până nu o faci.",
+  "modeReviewDescription": "Revizuiește lucrarea și raportează constatările. Nu schimbă nimic.",
+  "modeOrchestrateDescription": "Deleagă lucrul conversațiilor copil și le supraveghează. Nu poate edita fișiere și nici rula comenzi.",
   "editorTheme": "Temă editor",
   "editorThemeDescription": "Importă o temă de culoare VS Code ca diff-ul și editorul încorporat să se potrivească cu IDE-ul tău.",
   "editorThemePasteHint": "Lipește conținutul unui fișier JSON de temă de culoare VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Link copiat",
   "agentResponding": "Agentul răspunde",
   "agentFinished": "Agentul a terminat",
-  "harnessConnectProviderForModels": "Conectează un provider ca să vezi modelele.",
   "providerSignOut": "Deconectează-te",
   "providerWaitingForDeviceCode": "Se așteaptă să confirmi codul în browser…",
   "providerDeviceCodeHint": "Verifică că acest cod coincide cu cel din browser, apoi aprobă.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Provider",
-  "selectProviderToLogin": "Selectează un provider pentru autentificare",
   "providerLoginFailed": "Autentificarea a eșuat: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Planuri",
-  "plansSubtitle": "Planuri active, documente de plan și playbook-uri",
-  "plansActiveSection": "Planuri active",
-  "plansDocumentsSection": "Documente de plan",
-  "plansPlaybooksSection": "Playbook-uri",
-  "plansNoActive": "Niciun plan activ încă.",
-  "plansNoDocuments": "Niciun document de plan încă.",
-  "plansNoPlaybooks": "Niciun playbook încă.",
-  "planNotFound": "Planul nu a fost găsit.",
-  "planOpenInStudio": "Deschide",
-  "planNodeTitle": "Titlu",
-  "planNodeDescription": "Descriere",
-  "planNodeDescriptionHint": "Ce ar trebui să facă acest pas…",
-  "planNodeApplyDescription": "Aplică",
-  "planNodeRole": "Rol",
-  "planNodeDependencies": "Depinde de",
-  "planNodeDependenciesHint": "Adaugă o dependență",
-  "planNodeDependencyCount": "{count, plural, one{1 dependență} few{# dependențe} other{# de dependențe}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Fără dependențe, deci rulează imediat ce pornește planul",
-  "planNodeOutputSchema": "Schemă de ieșire (JSON)",
-  "planNodeEstimate": "Estimare",
-  "planNodeProvenance": "Proveniență",
-  "planNodeAlreadyExecuted": "Deja executat — editarea bifurcă planul de aici.",
-  "planNewNodeTitle": "Pas nou",
-  "planEstimateNoHistory": "Niciun istoric încă",
-  "planEstimateBlastUnknown": "Rază de impact: necunoscută",
-  "planEstimatePartial": "parțial",
-  "planEstimateAction": "Estimează",
-  "planEstimateDuration": "Durată {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Rază de impact: {files} fișiere, {symbols} simboluri",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Aprobă planul",
-  "planApproveSelectedNodes": "Aprobă selecția",
   "planReject": "Respinge",
-  "planCancel": "Anulează rularea",
-  "planContinueNode": "Continuă nodul",
-  "planTotalNotEstimated": "Neestimat încă",
-  "planBudgetExceeded": "peste buget",
-  "planBudgetCeiling": "buget ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versiuni",
-  "planNoRevisions": "Nicio revizie încă.",
-  "planDiffIdentical": "Nicio modificare.",
-  "planDiffGoalChanged": "Obiectivul s-a schimbat",
-  "planDiffBudgetChanged": "Bugetul s-a schimbat",
-  "planDiffHeader": "Modificări de la v{fromRev} la v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Adăugat {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Eliminat {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Modificat {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Muchie adăugată: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Muchie eliminată: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Rol adăugat: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Rol eliminat: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Rol reasignat: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plan replanificat: ai aprobat v{approved}, acum este v{current}. Revizuiește diff-ul înainte să continue.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Cost real: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Rulează",
-  "planPlaybookDelete": "Șterge playbook-ul",
-  "planPlaybookProposed": "Plan propus — aprobă-l în Plan Studio.",
-  "planPlaybookAnchorTicket": "Tichet ancoră",
-  "planPlaybookPickTicket": "Alege un tichet…",
-  "planPlaybookProposeRun": "Propune planul",
-  "planPlaybookRepoHint": "Un ID de depozit",
-  "planPlaybookAgentHint": "Un ID de agent",
-  "planPlaybookRunTitle": "Rulează {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parametri",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Recente",
   "cheatSheetTitle": "Scurtături de tastatură",
   "cheatSheetGlobal": "Global",
   "cheatSheetThisScreen": "Acest ecran",
   "cheatSheetReservedInBrowser": "Rezervat browserului",
   "keybindingCheatSheet": "Scurtături de tastatură",
-  "runPlaybookLabel": "Rulează playbook",
-  "playbooksLabel": "Playbook-uri",
   "keybindingUndo": "Anulează",
   "keybindingRedo": "Refă",
   "undone": "Anulat",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Aprobă și rulează",
-  "planStatusDraft": "Ciornă",
   "planStatusProposed": "Plan",
   "planStatusApproved": "Plan aprobat",
   "planStatusRejected": "Plan respins",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Deschide planul",
+  "planTabTitle": "Plan",
+  "planRefineTitle": "Rafinează planul",
+  "planRefineHint": "Ce ar trebui schimbat?",
+  "planRejectTitle": "Respinge planul",
+  "planRejectReasonHint": "De ce? (opțional)",
+  "planStepsHeading": "Pași",
+  "planClarificationsHeading": "Clarificări",
+  "planDependsOn": "Depinde de {steps}",
   "modeDegraded": "Degradat",
   "modeDegradedTooltip": "Modul {mode} pe {adapter} se bazează doar pe sandbox; instrumentele proprii de fișiere ale agentului nu sunt interceptate.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Copiază",
   "artifactCopied": "Artifact copiat",
   "artifactsTabLabel": "Artifacte",
+  "ideTabMemory": "Memorie",
+  "spaceMemoryEmptyTitle": "Acest spațiu nu are încă memorie",
+  "spaceMemoryEmptyBody": "Fiecare rulare din acest spațiu își citește memoria înainte să pornească. Notează deciziile, convențiile și unde se află lucrurile, și atașează tichetele și documentele care contează.",
+  "spaceMemoryEmptyReadOnly": "Fiecare rulare din acest spațiu își citește memoria înainte să pornească. Încă nu a scris-o nimeni.",
+  "spaceMemoryWrite": "Scrie memoria",
+  "spaceMemoryEdit": "Editează",
+  "spaceMemoryEditorHint": "Decizii, convenții, unde se află lucrurile, întrebări deschise…",
+  "spaceMemoryUpdatedBy": "Actualizată de {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} din 1 caracter} few{{count} din {limit} caractere} other{{count} din {limit} de caractere}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 caracter peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.} few{{over} caractere peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.} other{{over} de caractere peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.}}",
+  "spaceMemoryReadOnly": "Poți citi această memorie, dar nu o poți schimba.",
+  "spaceMemoryConflictTitle": "Memoria s-a schimbat în timp ce editai",
+  "spaceMemoryConflictBody": "Compară versiunea salvată cu ciorna ta, apoi încarcă versiunea salvată sau salvează ciorna peste ea.",
+  "spaceMemoryConflictLatest": "Versiunea salvată",
+  "spaceMemoryConflictDraft": "Ciorna ta",
+  "spaceMemoryConflictReload": "Încarcă versiunea salvată",
+  "spaceMemoryConflictOverwrite": "Salvează ciorna mea peste ea",
+  "spaceMemoryAttachmentsTitle": "Atașate",
+  "spaceMemoryAttachmentsCount": "{count} din {limit}",
+  "spaceMemoryAttachmentsEmpty": "Atașează tichetele și documentele pe care fiecare rulare din acest spațiu ar trebui să le cunoască.",
+  "spaceMemoryAttach": "Atașează",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Memoria poate avea cel mult un atașament. Șterge-l ca să îl atașezi pe altul.} few{Memoria poate avea cel mult {limit} atașamente. Șterge unul ca să îl atașezi pe altul.} other{Memoria poate avea cel mult {limit} de atașamente. Șterge unul ca să îl atașezi pe altul.}}",
+  "spaceMemoryAttachmentNotReadable": "Nu o poți citi",
+  "spaceMemoryAttachmentMissing": "Șters sau în coș",
+  "spaceMemoryKindTicket": "Tichet",
+  "spaceMemoryKindDocument": "Document",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Atașează la memoria spațiului",
+  "spaceMemoryPickerSearch": "Caută tichete și documente",
+  "spaceMemoryPickerTickets": "Tichete",
+  "spaceMemoryPickerDocuments": "Documente",
+  "spaceMemoryPickerNoMatches": "Nimic nu se potrivește",
+  "spaceMemoryPickerAttached": "Atașat",
+  "spaceMemoryRefusalConflict": "Memoria s-a schimbat de când ai deschis-o. Încarcă versiunea salvată și încearcă din nou.",
+  "spaceMemoryRefusalTooLong": "Memoria este prea lungă. Păstrează-o scurtă și atașează un document pentru material mai lung.",
+  "spaceMemoryRefusalAttachmentsFull": "Memoria are deja cele mai multe atașamente posibile. Șterge mai întâi unul.",
   "artifactsEmptyTitle": "Niciun artifact încă",
   "artifactsEmptyBody": "Când un agent publică aici un tabel, un grafic sau o diagramă, apare în această listă.",
   "artifactRevisionPickerLabel": "Revizie",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Ultimele 30 de zile",
   "obsRangeAll": "Tot timpul",
   "obsAddFilter": "Adaugă filtru",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Model",
   "obsFilterStatus": "Stare",
   "obsFilterRole": "Rol",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Rulări",
   "obsLegendErrors": "Erori",
   "obsAgentsTitle": "Agenți",
-  "obsShowAllAgents": "Afișează toți cei {count} agenți",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Afișează mai puțini",
+  "obsShowFewerConversations": "Afișează mai puține",
+  "obsConversationsTitle": "Conversații",
+  "obsShowAllConversations": "{count, plural, =1{Arată 1 conversație} few{Arată toate cele {count} conversații} other{Arată toate cele {count} de conversații}}",
+  "obsColConversation": "Conversație",
+  "obsFilterConversation": "Conversație",
   "obsRunsTitle": "Rulări",
   "obsNoRunsInRange": "Nicio rulare în acest interval",
   "obsColTime": "Oră",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "În rulare",
   "obsStatusCompleted": "Finalizat",
   "obsStatusError": "Eroare",
-  "obsRosterLoadError": "Nu s-a putut încărca lista de agenți.",
   "obsRosterEmpty": "Niciun agent încă",
   "obsRosterEmptyDescription": "Trimite un agent și va apărea aici live — stare, instrument curent, tokeni, cost.",
   "obsKillAgent": "Oprește forțat agentul",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Unde cheltuie acest spațiu de lucru, pe rol de agent",
   "obsRoleMain": "Principal",
   "obsRoleSubagents": "Subagenți",
-  "obsRoleAdvisor": "Consilier",
-  "obsRoleCaption": "Principal: {main} · subagenți: {sub} · consilier: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Principale: {main} · subagenți: {sub}",
   "obsTotal": "Total",
   "obsTokenModelTitle": "Model de tokeni (5 axe)",
   "obsTokenModelSubtitle": "Fiecare token cheltuit de acest spațiu de lucru, pe axă",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Inactiv",
-  "obsAgentStatusParked": "Parcat",
-  "obsAgentStatusAborted": "Întrerupt",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "Nicio verificare nu a rulat pe acest commit.",
   "checksSummaryRunning": "{count, plural, one{În rulare — 1 job} few{În rulare — # joburi} other{În rulare — # de joburi}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Revizuiește la un alt nivel",
   "reviewFindingResolve": "Rezolvat",
   "reviewFindingResolveHint": "Marchează această constatare ca rezolvată. Nu se mai numără în revizuire.",
+  "reviewConfirmerLabel": "Recenzent {number}",
   "reviewFindingDismiss": "Respinge",
   "reviewFindingDismissHint": "Nu e o problemă reală. Recenzenții nu vor mai semnala acest pattern pe PR-urile viitoare.",
   "reviewFindingReopen": "Redeschide",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt pentru agenți AI",
   "reviewCopyAiPrompt": "Copiază promptul",
   "settingsWorkspaceAdminOnly": "Doar administratorii spațiului de lucru pot schimba acestea.",
+  "settingsModelsTitle": "Modele",
+  "settingsModelsDescription": "Modelul și efortul cu care pornește o rulare când nimic nu le numește și modelul folosit pentru sarcinile scurte.",
+  "settingsModelsDefaultTitle": "Model implicit",
+  "settingsModelsDefaultDescription": "Conversațiile, nodurile pipeline și programele care nu numesc un model rulează cu acesta. O conversație îl poate schimba oricând.",
+  "settingsModelsDefaultUnset": "Nesetat",
+  "settingsModelsDefaultMissing": "Fără implicit, o rulare care nu numește un model este refuzată până când cineva alege unul.",
+  "settingsModelsSmallTaskTitle": "Model pentru sarcini scurte",
+  "settingsModelsSmallTaskDescription": "Titlurile, rezumatele și alte sarcini scurte folosesc acest model. Automat alege un model rapid de la furnizorul modelului implicit.",
+  "settingsModelsSmallTaskAutomatic": "Automat",
+  "workspaceBudgetTitle": "Buget lunar",
+  "workspaceBudgetDescription": "Cât pot costa cel mult rulările acestui spațiu de lucru într-o lună calendaristică, numărată în UTC.",
+  "workspaceBudgetSpentOf": "{spent} cheltuiți din {limit} în această lună ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} cheltuiți în această lună. Nu este setată nicio limită.",
+  "workspaceBudgetLimitLabel": "Limită lunară",
+  "workspaceBudgetLimitInvalid": "Introdu o sumă peste zero, de cel mult {max}.",
+  "workspaceBudgetSave": "Salvează limita",
+  "workspaceBudgetRemove": "Elimină limita",
+  "workspaceBudgetHardStopTitle": "Ține rulările neasistate la limită",
+  "workspaceBudgetHardStopDescription": "Când cheltuiala lunii ajunge la limită, rulările pornite fără ca cineva să scrie (programări, obiective, răspunsuri la pull request-uri, rapoarte din conversații copil) așteaptă până la 7 zile o limită mai mare sau luna următoare, iar agenții nu pot porni conversații copil. Rulările deja în desfășurare se termină, iar un mesaj trimis de o persoană tot pornește o rulare. Când este dezactivată, atingerea limitei doar înregistrează un avertisment.",
+  "workspaceBudgetBlockedTitle": "Limita lunară a fost atinsă",
+  "workspaceBudgetBlockedBody": "Rulările pornite fără intervenție umană așteaptă, iar agenții nu pot porni conversații copil. Mărește sau elimină limita ca să le lași să plece, sau așteaptă luna următoare.",
   "chatMyAccountsTitle": "Conturi de chat legate",
   "settingsServerSso": "Autentificare unică",
   "settingsServerSsoDescription": "Autentificare SAML și OpenID Connect cu provisionare de utilizatori",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Audio",
   "settingsAudioDescription": "Microfon, dictare, detectare întâlniri și ieșire soundscape.",
   "audioDevicesSection": "Dispozitive audio",
+  "inputProfileSection": "Profil de intrare",
+  "inputProfileVoiceIsolation": "Izolare vocală",
+  "inputProfileVoiceIsolationHint": "Vocea ta în prim-plan. Muzica, videoclipurile și celelalte sunete din jur sunt reduse înainte ca dictarea și întâlnirile să fie transcrise.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Microfonul așa cum este, fără procesare. Pentru o cameră liniștită sau pentru un microfon care își curăță singur sunetul.",
+  "inputProfileCustom": "Personalizat",
+  "inputProfileCustomHint": "Alege singur procesarea.",
+  "inputProfileEchoCancellation": "Anulare ecou",
+  "inputProfileEchoCancellationHint": "Scoate din microfon ce redă acest computer, astfel încât un videoclip sau un apel să nu fie notat ca fiind tu.",
+  "inputProfileNoiseSuppression": "Reducere a zgomotului",
+  "inputProfileNoiseSuppressionHint": "Reduce sunetele care nu sunt vocea ta înainte de transcriere.",
   "voiceInputBehaviorSection": "Dictare și întâlniri",
   "audioOutputDeviceTitle": "Dispozitiv de ieșire",
   "audioOutputDefaultHint": "Tot sunetul aplicației trece prin ieșirea implicită a sistemului.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Selectează agenți",
   "newConversation": "Conversație nouă",
   "untitledConversation": "Conversație fără titlu",
   "conversationTitleOptionalHint": "Opțional — lasă gol și modelul de titluri o numește automat",
   "contentSynthesizerUnavailable": "Agentul Content synthesizer lipsește sau nu are un runner funcțional",
-  "conversationNeedsAgent": "Menționează un agent cu @ ca să începi această conversație",
   "conversationTitleGenerate": "Generează",
   "conversationTitleNoMessages": "Trimite mai întâi un mesaj. Titlul este generat din el.",
   "conversationTitleGenerateFailed": "Nu s-a putut genera un titlu. Încearcă din nou.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Definiții de instrumente",
   "contextSegmentMcpTools": "Instrumente MCP și dinamice",
   "contextSegmentDeferredTools": "Instrumente încărcate la cerere",
-  "contextSegmentSubagents": "Definiții de subagenți",
+  "contextSegmentSubagents": "Conversații copil",
   "contextSegmentMemory": "Memorie",
   "contextSegmentConversation": "Conversație",
   "contextSegmentRunner": "Promptul executorului, unelte și munca turei",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Mută în sus",
   "accountPoolMoveDown": "Mută în jos",
   "accountPoolUsingAll": "Nimic atașat încă — se folosesc toate conturile, în această ordine.",
-  "accountPoolInheriting": "Moștenește conturile spațiului de lucru.",
-  "accountPoolResetToWorkspace": "Resetează la conturile spațiului de lucru",
   "accountPoolCoolingOff": "fără cotă până la {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "cont autentificat",
-  "agentAccountsTab": "Conturi",
-  "agentClaudeAccountsNoticeTitle": "Mai multe conturi Claude Code",
-  "agentClaudeAccountsNoticeBody": "Acest runner se autentifică ca unul dintre cele {count} conturi Claude Code de pe această gazdă. Alege care, sau rotește între ele, în fila Conturi.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Ce conturi folosesc rulările acestui agent. Fiecare bloc începe moștenind alegerea spațiului de lucru.",
-  "agentAccountsNothingToRotate": "Nimic de rotit — conectează mai întâi un al doilea cont sau o a doua cheie.",
   "failedToPostReply": "Nu s-a putut posta răspunsul: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Editează depozitele",
   "editSpaceReposTitle": "Depozitele spațiului",
   "editSpaceReposWarning": "Adăugarea unui depozit îl face checkout în acest spațiu; eliminarea unuia îi șterge folderul.",
-  "agentSectionIdentity": "Identitate",
-  "agentSectionRuntime": "Runtime",
-  "agentSectionGuardrails": "Guardrail-uri",
-  "orgChartReportCount": "{count, plural, one{1 raport} few{# rapoarte} other{# de rapoarte}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Filtrează echipele…",
-  "teamsSummaryWithLeader": "Cu un lider",
-  "teamCountLabel": "{count, plural, =0{Nicio echipă} one{1 echipă} few{# echipe} other{# de echipe}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Ștergerea lui {name} elimină profilul, legăturile de abilități și istoricul de rulări. Acțiunea nu poate fi anulată.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Resetează la implicit",
-  "newAgent": "Agent nou",
   "newSkill": "Abilitate nouă",
   "newItemAction": "Nou",
   "zoomIn": "Mărește",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Nu s-a putut scrie exportul",
-  "contextCommandNoAgent": "Niciun agent în această conversație, deci nu există o fereastră de context de deschis",
-  "contextCommandNoSuchAgent": "Niciun agent numit \"{name}\" în această conversație. Încearcă: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Transcrierea a fost copiată în clipboard",
   "messageQueueHint": "Continuă să tastezi ca să pui în coadă modificări ulterioare",
   "steerNow": "Direcționează",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Atașează alt cont în setările de conturi ale acestui agent sau ale spațiului de lucru, ori golește lista ca să folosești contul implicit. Rularea continuă singură.",
   "accountPoolAllRemoved": "Toate conturile din această listă au fost eliminate de pe server. Atașează altul sau golește lista.",
   "accountPoolClear": "Golește lista",
-  "selectModel": "Selectează modelul",
-  "allModels": "Toate modelele",
   "noModelsMatchSearch": "Niciun model nu corespunde căutării",
-  "useCustomModelId": "Folosește „{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Gratuit",
-  "modelOutputTokens": "{tokens} ieșire",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} intrare / {output} ieșire per 1M tokenuri",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Efort de raționament: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Acceptă efort de raționament",
   "profileTeamMembers": "Membri: {count}",
   "noPrsByTeamInWorkspace": "Niciun pull request de la {team} în acest spațiu de lucru",
   "profilePrStateFilterLabel": "Filtrează pull request-urile după stare",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Această fereastră se închide automat după finalizarea autentificării.",
   "claudeSignInClosesItselfAll": "Această fereastră se închide automat după ce toate conturile sunt autentificate.",
   "transcriptClaudeSignInExpiredTitle": "Autentificarea Claude Code a expirat",
-  "transcriptClaudeSignInExpiredBody": "Rularea s-a oprit deoarece contul ei nu se mai autentifică. Conectează-te din nou, apoi reîncearcă tura.",
+  "transcriptClaudeSignInExpiredBody": "Rularea s-a oprit deoarece niciun cont Claude Code nu este conectat sau autentificarea lui nu mai funcționează. Conectează-te în Setări → Server → Provideri de modele, apoi reîncearcă tura.",
   "transcriptSignInExpiredTitle": "Autentificarea furnizorului a expirat",
-  "transcriptSignInExpiredBody": "Rularea s-a oprit deoarece datele de acces ale furnizorului nu mai funcționează. Reconectează-l în Setări → Furnizori, apoi reîncearcă tura.",
+  "transcriptSignInExpiredBody": "Rularea s-a oprit deoarece datele de acces ale furnizorului de modele nu mai funcționează. Reconectează-le în Setări → Server → Provideri de modele, apoi reîncearcă tura.",
   "helpMenuLabel": "Ajutor",
   "helpWhatsNew": "Noutăți",
   "helpReportProblem": "Raportează o problemă",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Cheie schimbată. Toți cei autentificați prin Connect trebuie să se autentifice din nou.",
   "connectCliLabel": "Dintr-un terminal",
   "onboardingStepSignIn": "Autentificare",
+  "onboardingStepTickets": "Tichete",
+  "onboardingTicketsTitle": "Unde sunt ținute tichetele tale?",
+  "onboardingTicketsSubtitle": "Păstrează tichetele în Control Center sau lucrează la cele pe care echipa ta le are deja în Linear. Cu Linear, autentifică-te ca ce faci acolo să fie făcut în numele tău. Poți schimba asta mai târziu în Setări → Spațiu de lucru → Integrări.",
   "onboardingConnectTitle": "Alege cum se autentifică oamenii",
   "onboardingConnectSubtitle": "Control Center lucrează cu GitHub, Google Calendar, Linear, Slack și căutarea de GIF-uri prin aplicații înregistrate la fiecare furnizor. Alege ale cui aplicații folosește acest server. Poți schimba asta mai târziu în Setări → Server → Autentificare unică.",
   "onboardingConnectOwnNext": "Creează acum o aplicație GitHub pentru acest server sau adaugă-ți aplicațiile mai târziu în Setări → Server → Autentificare unică.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Tu",
   "onboardingYouTitle": "Alege-ți numele de utilizator",
   "onboardingYouSubtitle": "Numele tău de utilizator este cum te menționează oamenii și cum este etichetată munca ta. Îl poți schimba mai târziu, la fel ca numele afișat, în Setări → Tu → Profil.",
+  "onboardingWorkspaceSubtitle": "Dă un nume primului tău spațiu de lucru: un proiect, o echipă sau o inițiativă. Poți adăuga acum un logo și poți lega repository-urile mai târziu în Setări → Spațiu de lucru → Depozite.",
+  "onboardingSandboxSubtitle": "Agenții rulează într-un sandbox, deci nu pot atinge restul computerului tău. Poți sări peste acest pas acum și îl poți activa mai târziu în Setări → Server → Sandbox.",
+  "onboardingVoiceSubtitle": "Alege un model de recunoaștere a vorbirii și instalează-l ca să dictezi mesaje în câmpul de mesaj. Parakeet TDT v3, modelul recomandat, este rapid și multilingv și rulează pe serverul tău. Poți sări peste acest pas și îl poți activa mai târziu în Setări → Server → Modele vocale și de întâlniri.",
   "signInErrorAccountAlreadyBound": "Acest cont {provider} este deja conectat la altă persoană de pe acest server. Autentifică-te cu alt cont {provider}.",
   "forgeTokenExpiresOn": "Tokenul expiră la {date}",
   "forgeTokenExpiredOn": "Tokenul a expirat la {date}. Lipește unul nou ca să continue să funcționeze.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Introdu un URL http sau https fără nume de utilizator, parolă sau #fragment.",
   "mcpServerEnvLabel": "Variabile de mediu",
   "mcpServerHeadersLabel": "Anteturi",
+  "mcpServerOauthClientTitle": "Client OAuth",
+  "mcpServerOauthClientDescription": "Doar pentru un server care permite autentificarea doar unui client înregistrat la el dinainte. Lasă-l gol și Control Center se înregistrează singur.",
+  "mcpServerOauthClientSecretStored": "Un secret este salvat. Introdu unul nou pentru a-l înlocui.",
+  "mcpServerOauthClientInvalid": "Introdu un client id fără spații. Un client secret necesită un client id.",
+  "mcpServerRegistrationRefused": "Acest server autentifică doar clienții înregistrați la el dinainte. Editează serverul și introdu un client id OAuth.",
   "mcpServerSecretsDescription": "Valorile sunt salvate ca secrete și nu mai sunt afișate.",
   "mcpServerHeadersExample": "De exemplu, un antet Authorization cu un token bearer.",
   "mcpServerEnvAdd": "Adaugă variabilă",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Serverul nu cunoaște una dintre aceste limite.",
   "codeModeRefusedLimitOutOfRange": "Una dintre aceste limite este în afara intervalului permis de server.",
   "codeModeRefusedUnknownSetting": "Serverul nu a recunoscut această setare.",
+  "runsPageTitle": "Rulări",
+  "runsPageSubtitle": "Fiecare rulare de agent din acest spațiu de lucru, cea mai nouă întâi: pe ce a rulat, cum s-a încheiat și jurnalele ei.",
+  "runsFilterSpace": "Spațiu",
+  "runsFilterConversation": "Conversație",
+  "runsFilterRole": "Rol",
+  "runsFilterChildrenOf": "Conversații copil ale lui {title}",
+  "runsFilterModel": "Model",
+  "runsFilterStatus": "Stare",
+  "runsFilterEndReason": "Cum s-a încheiat",
+  "runsFilterAll": "Toate",
+  "runsFilterClear": "Șterge filtrele",
+  "runsEmpty": "Nicio rulare nu se potrivește",
+  "runsEmptyDescription": "Rulările apar aici de îndată ce un agent începe să lucreze.",
+  "runsLoadOlder": "Încarcă rulările mai vechi",
+  "runsAllLoaded": "Nu mai sunt rulări mai vechi",
+  "runsLoadOlderFailed": "Rulările mai vechi nu au putut fi încărcate: {reason}",
+  "runsRowLabel": "Rulare în {conversation}, {status}, pornită la {started}",
+  "runsDurationRunning": "În curs",
+  "runEndCompleted": "Finalizată",
+  "runEndError": "Eșuată",
+  "runEndStoppedByUser": "Oprită de o persoană",
+  "runEndBudget": "Buget atins",
+  "runEndSilence": "A rămas tăcută",
+  "runEndUsageLimit": "Limita de utilizare",
+  "runEndServerStopped": "Server oprit",
+  "runEndArchived": "Oprită: conversația a fost arhivată",
+  "runDetailBack": "Toate rulările",
+  "runDetailNotFound": "Această rulare nu este disponibilă",
+  "runDetailStarted": "Pornită",
+  "runDetailEnded": "Încheiată",
+  "runDetailDuration": "Durată",
+  "runDetailModel": "Model",
+  "runDetailEndReason": "Cum s-a încheiat",
+  "runDetailConversation": "Conversație",
+  "runDetailOpenConversation": "Deschide conversația",
+  "runDetailError": "Eroare",
+  "runDetailSummary": "Rezumat",
+  "runDetailParent": "Pornită de",
+  "runDetailChildren": "Rulări pornite de ea",
+  "runDetailTranscript": "Transcriere",
+  "runDetailRawLog": "Jurnal brut",
+  "runDetailLogPath": "Fișier jurnal",
+  "runDetailCopyLogPath": "Copiază calea jurnalului",
+  "runDetailNoLog": "Această rulare nu a scris niciun jurnal",
+  "runDetailLogTrimmed": "Liniile mai vechi au fost tăiate de server",
+  "runDetailLogFailed": "Jurnalul nu a putut fi citit",
+  "runDetailRecord": "Rulare",
+  "agentsPanelViewLogs": "Vezi jurnalele",
+  "observabilityRunsButton": "Rulări",
+  "paletteRuns": "Rulările agenților",
   "codeExecutionsTitle": "Execuții de cod",
   "codeExecutionsSubtitle": "Scripturile rulate de agenți în acest spațiu de lucru, cu fiecare apel de instrument făcut de ele.",
   "codeExecutionsEmpty": "Încă nu a rulat niciun script aici.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 rezultat} few{{count} rezultate} other{{count} de rezultate}}",
   "codeExecutionsScopeRun": "Scripturi dintr-o rulare",
   "codeExecutionsScopeConversation": "Scripturi dintr-o conversație",
-  "codeExecutionsScopeAgent": "Scripturi de la un agent",
   "codeExecutionsShowAll": "Arată tot",
   "codeExecutionUntitled": "Script fără titlu",
   "codeExecutionRecord": "Înregistrare",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Pornit",
   "codeExecutionFactDuration": "Durată",
   "codeExecutionFactCalls": "Apeluri de instrumente",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Rulat prin",
   "codeExecutionSurfaceHarness": "Agent încorporat",
   "codeExecutionSurfaceMcp": "Agent extern",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Memorie de vârf",
   "codeExecutionOpenConversation": "Deschide conversația",
   "codeExecutionRunScripts": "Scripturi din această rulare",
-  "codeExecutionAgentScripts": "Scripturi ale acestui agent",
   "codeExecutionScript": "Script",
   "codeExecutionConsole": "Consolă",
   "codeExecutionOutputTruncated": "Ieșirea a fost tăiată pentru a încăpea în ce se păstrează.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Revizuire obiectiv",
   "wakeOriginSchedule": "Program",
   "wakeOriginWatch": "Urmărire",
-  "wakeOriginReplyFrom": "Răspuns de la {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Răspuns de la conversația părinte} other{Răspuns de la {agent}}}",
   "wakeOriginReply": "Răspuns",
-  "wakeOriginMessageFrom": "Mesaj de la {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Mesaj de la conversația părinte} other{Mesaj de la {agent}}}",
   "wakeOriginMessage": "Mesaj",
-  "wakeOriginWorkFinishedBy": "Lucru terminat de {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Lucru terminat de conversația părinte} other{Lucru terminat de {agent}}}",
   "wakeOriginWorkFinished": "Lucru terminat",
   "wakeOriginLimitReset": "Limită resetată",
   "wakeOriginRecovery": "Recuperare",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Revizuire de îmbunătățiri",
   "wakeKindStopped": "Reținută deoarece o persoană a oprit rularea.",
   "wakeKindAttempts": "Livrarea a eșuat de trei ori.",
-  "wakeKindAgentDeleted": "Agentul nu mai există.",
-  "wakeKindAgentNotDispatchable": "Agentul este retras.",
-  "wakeKindAgentPaused": "Agentul este pus pe pauză.",
+  "wakeKindAgentDeleted": "Conversația nu mai există.",
+  "wakeKindAgentNotDispatchable": "Conversația copil a fost închisă.",
+  "wakeKindConversationArchived": "Conversația este arhivată.",
   "wakeKindPersonRemoved": "Persoana în numele căreia acționează a părăsit spațiul de lucru.",
   "wakeKindBudgetBlocked": "Un buget blochează o rulare.",
   "wakeKindTakeOver": "O persoană a preluat worktree-ul.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "O repornire a serverului a oprit rularea.",
   "wakeKindServerRestarted": "Serverul a fost repornit în timpul rulării unei persoane.",
   "wakeKindGuardFailed": "O verificare înainte de livrare a eșuat.",
-  "wakeKindLimit": "Se așteaptă până la limita de utilizare a providerului.",
+  "wakeKindLimit": "Se așteaptă ca limita de utilizare a providerului să se reseteze.",
   "wakeKindLimitRunLive": "Se așteaptă ca rularea de la limita de utilizare să se încheie.",
   "wakeKindWakeMissed": "Ratată cât timp serverul a fost oprit.",
   "wakeKindPipelineRunEnded": "Rularea sa de pipeline s-a încheiat.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Trimite mesajele reținute",
   "heldSteeringDelete": "Șterge mesajul reținut",
   "heldSteeringReleased": "{count, plural, =0{Nimic nu a fost reținut.} =1{A fost trimis 1 mesaj reținut.} few{Au fost trimise {count} mesaje reținute.} other{Au fost trimise {count} de mesaje reținute.}}",
-  "workAgentUnknown": "un agent",
-  "workFeedWoke": "{count, plural, =1{A trezit {agent}} few{A trezit {agent} pentru {count} elemente în așteptare} other{A trezit {agent} pentru {count} de elemente în așteptare}}",
-  "workFeedWakeSkipped": "O trezire pentru {agent} nu a fost livrată.",
-  "workFeedWakeMissed": "O trezire pentru {agent} a fost ratată cât timp serverul era oprit.",
-  "workFeedScheduleCreated": "Program setat pentru {agent}.",
-  "workFeedScheduleEnded": "Programul pentru {agent} s-a încheiat.",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{A trezit verificatorul} unnamed{A trezit agentul acestei conversații} other{A trezit {agent}}}} few{{who, select, checker{A trezit verificatorul pentru {count} elemente în așteptare} unnamed{A trezit agentul acestei conversații pentru {count} elemente în așteptare} other{A trezit {agent} pentru {count} elemente în așteptare}}} other{{who, select, checker{A trezit verificatorul pentru {count} de elemente în așteptare} unnamed{A trezit agentul acestei conversații pentru {count} de elemente în așteptare} other{A trezit {agent} pentru {count} de elemente în așteptare}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{O trezire pentru verificator nu a fost livrată.} unnamed{O trezire pentru agentul acestei conversații nu a fost livrată.} other{O trezire pentru {agent} nu a fost livrată.}}",
+  "workFeedWakeMissed": "{who, select, checker{O trezire pentru verificator a fost ratată cât timp serverul era oprit.} unnamed{O trezire pentru agentul acestei conversații a fost ratată cât timp serverul era oprit.} other{O trezire pentru {agent} a fost ratată cât timp serverul era oprit.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Program setat pentru agentul acestei conversații.} other{Program setat pentru {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Programul agentului acestei conversații s-a încheiat.} other{Programul lui {agent} s-a încheiat.}}",
   "workFeedOpenSchedule": "Deschide programul",
-  "workFeedNoteFromAgent": "{agent} și-a lăsat această notă, în propriile cuvinte:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Agentul acestei conversații și-a lăsat această notă, în propriile cuvinte:} other{{agent} și-a lăsat această notă, în propriile cuvinte:}}",
   "workFeedNoteFromPerson": "Un memento setat de o persoană:",
   "workFeedLimitParkHeld": "Pus pe pauză la limita de utilizare a {provider}. Limita se resetează la {time}.",
   "workFeedLimitParkPending": "Pus pe pauză la limita de utilizare a {provider}. Se reia la {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Nu mai așteaptă la limita de utilizare a {provider}.",
   "workFeedLimitParkResume": "Reia",
   "workFeedLimitParkCancel": "Anulează",
-  "workFeedStillInFlight": "Starea predată {agent} după compactare",
+  "workFeedStillInFlight": "{who, select, unnamed{Starea predată agentului acestei conversații după compactare} other{Starea predată {agent} după compactare}}",
   "workFeedShowDetails": "Arată detaliile",
   "workFeedHideDetails": "Ascunde detaliile",
   "workFeedCommandRefused": "Comanda a fost refuzată.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Doar persoana care a pornit acest obiectiv poate face asta.",
   "goalRefusalNotPaused": "Pune mai întâi obiectivul pe pauză.",
   "goalRefusalContractInvalid": "Contractul obiectivului nu poate fi citit.",
-  "goalRefusalCheckerUnknown": "Niciun agent nu are acest nume.",
-  "goalRefusalCheckerAmbiguous": "Mai mulți agenți au acest nume. Folosește id-ul lui.",
-  "goalRefusalCheckerIsGoalAgent": "Verificatorul trebuie să fie alt agent decât cel care face lucrul.",
   "goalRefusalCommandInvalid": "Această comandă /goal nu poate fi citită.",
   "goalCardWorking": "Lucrează · segmentul {segment}",
   "goalCardWaiting": "Așteaptă următoarea trezire",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Afirmația sa că este terminat așteaptă o verificare.",
   "goalHoldDetailLimitParks": "A atins limitele de utilizare prea des. Verifică-l, apoi reia.",
   "goalHoldDetailInput": "Se așteaptă un răspuns în conversație.",
-  "peerAsksSection": "Întrebări",
-  "peerAskTo": "Către {agent}",
-  "peerAskKindAsk": "Întrebare",
-  "peerAskKindConsult": "Consultare",
-  "peerAskKindReview": "Revizuire",
-  "peerAskStatusPending": "În așteptare",
-  "peerAskStatusAnswered": "Cu răspuns",
-  "peerAskStatusFailed": "Eșuată",
-  "peerAskStatusExpired": "Expirată",
-  "peerAskStatusCancelled": "Anulată",
-  "peerAskAsked": "Întrebată {time}",
-  "peerAskExpires": "Expiră {time}",
-  "peerAskPromised": "A promis un răspuns",
-  "peerAskBackground": "În fundal",
-  "peerAskCancel": "Anulează întrebarea",
-  "peerAskAlreadySettled": "Această întrebare s-a încheiat deja.",
   "slashHintGoal": "Lucrează spre un obiectiv până este terminat. Opțiuni: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Repetă o sarcină, la un interval sau în ritmul agentului",
   "slashHintSchedule": "Rulează o sarcină mai târziu: in 2h, at 09:00 sau cu cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Doar un admin al spațiului de lucru poate decide asupra acestei propuneri.",
   "improvementKindMemoryFact": "Fapt din memorie",
   "improvementKindPolicy": "Politică",
-  "improvementKindAgentNote": "Notă de agent",
   "improvementKindSkillEdit": "Modificare de abilitate",
   "improvementKindSkillNew": "Abilitate nouă",
-  "improvementScopeAgent": "Acest agent",
   "improvementScopeRepository": "Acest repository",
   "improvementScopeWorkspace": "Întregul spațiu de lucru",
   "improvementStatusProposed": "Propusă",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Oprește-te și întreabă când",
   "goalContractStopWhenHint": "O migrare ar șterge date",
   "goalContractEditTitle": "Editează ce înseamnă terminat",
-  "goalCheckerTitle": "Cine verifică acest obiectiv",
   "goalCheckerLabel": "Verificator",
   "goalCheckerNone": "Fără verificator separat",
   "goalCheckerNoneWeaker": "Fără un verificator separat, agentul își revizuiește propria muncă, ceea ce prinde mai puține erori.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Proprietar: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 rulare} few{{runs} rulări} other{{runs} de rulări}}, {skips, plural, =0{nicio sărire} =1{1 sărire} few{{skips} sărituri} other{{skips} de sărituri}}",
   "scheduleExpires": "Se termină {time}",
+  "scheduleHeldSince": "Reținut din {time}: conversația a fost oprită. Un mesaj trimis acolo sau reluarea trezirilor reținute îl lasă să ruleze din nou.",
   "scheduleNextFires": "Următoarele: {times}",
   "schedulesTitle": "Programe",
   "schedulesSubtitle": "Programe, bucle și urmăriri care trezesc agenți.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Alege un spațiu",
   "scheduleConversationLabel": "Conversație",
   "scheduleConversationHint": "Alege o conversație",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Alege cine se trezește",
   "scheduleNoteLabel": "De unde pornește fiecare rulare",
   "scheduleNoteHint": "Rezumă ce s-a schimbat peste noapte și semnalează orice este blocat.",
   "scheduleExpiresInDays": "Se termină după (zile)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Reia",
   "scheduleOpenChainRoot": "Deschide primul program din acest lanț",
   "scheduleSectionFacts": "Detalii",
-  "scheduleFactAgent": "Trezește",
   "scheduleFactConversation": "În",
   "scheduleConversationUnknown": "O conversație pe care s-ar putea să nu o vezi",
   "scheduleFactOwner": "Proprietar",
   "scheduleNoOwner": "Nimeni",
   "scheduleFactNextFires": "Următoarele porniri",
   "scheduleFactNext": "Următoarea pornire",
+  "scheduleFactHeld": "Reținut",
   "scheduleFactLast": "Ultima pornire",
   "scheduleFactRuns": "Rulări",
   "scheduleRunsNoCap": "{count, plural, =1{1 rulare, fără plafon} few{{count} rulări, fără plafon} other{{count} de rulări, fără plafon}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Ca admin, decizi asupra acesteia: modifică o abilitate sau o politică pentru întregul spațiu de lucru.",
   "improvementNeedsCampaign": "Rulează o evaluare reușită înainte de a accepta această modificare de abilitate.",
   "improvementsBackToList": "Toate îmbunătățirile",
-  "improvementMeta": "{kind} · {scope} · propusă de {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Acceptă",
   "improvementAcceptedDone": "Acceptată.",
   "improvementReject": "Respinge",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Limite de programe",
   "dispatchLimitsSubtitle": "Plafoane privind câte programe și urmăriri pot avea agenții și valorile lor implicite.",
   "dispatchLimitRange": "De la 1 la {max}",
-  "dispatchLimitPerConversation": "Per agent într-o conversație",
-  "dispatchLimitPerConversationHelp": "Programe active sau în pauză pe care le poate avea un agent într-o conversație.",
-  "dispatchLimitPerAgent": "Per agent",
-  "dispatchLimitPerAgentHelp": "Programe active sau în pauză pe care le poate avea un agent în tot spațiul de lucru.",
+  "dispatchLimitPerConversation": "Per conversație",
+  "dispatchLimitPerConversationHelp": "Programe active sau în pauză pe care le poate avea o conversație.",
   "dispatchLimitPerWorkspace": "În spațiul de lucru",
   "dispatchLimitPerWorkspaceHelp": "Programe active sau în pauză din tot spațiul de lucru.",
   "dispatchLimitCostCap": "Plafon de cost implicit (dolari)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "În {zone}, fusul orar de mai sus.",
   "dispatchDigestHourRange": "De la 0 la 23",
   "goalRecordCrumb": "Obiectiv",
-  "goalNodeNeedsAgent": "Alege agentul care urmărește obiectivul.",
   "goalNodeNeedsObjective": "Scrie obiectivul.",
   "goalNodeContractInvalid": "Contractul are un câmp peste limită; nu se salvează până nu este corectat.",
   "goalNodeBudget": "Buget (dolari)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Obiectiv",
   "pipelineRunGoalStep": "Pasul {step} urmărește un obiectiv",
   "pipelineRunOpenGoal": "Deschide obiectivul",
-  "pipelineRunHeldBudget": "Această rulare este reținută: orchestrarea ei a atins plafonul de cost.",
+  "pipelineRunHeldBudget": "Această rulare este reținută: a atins plafonul ei de cost.",
   "pipelineRunHeldOther": "Această rulare este reținută ({reason}).",
   "pipelineRunHeldSpent": "Cheltuit {spent} din {cap}. Mărește plafonul și rularea continuă.",
   "pipelineRunRaiseCap": "Mărește plafonul",
-  "pipelineRunRaiseCapTitle": "Mărește plafonul de orchestrare",
+  "pipelineRunRaiseCapTitle": "Mărește plafonul de cost al rulării",
   "pipelineRunCapRaised": "Plafon mărit. Rularea continuă în curând.",
   "goalLaunchChecks": "Verificări",
   "goalLaunchChecksHelp": "Comenzi care trebuie să promoveze înainte ca obiectivul să se poată încheia. Opțional.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Nu a reluat după limita de utilizare a {provider} ({time}).",
   "workFeedCommandRefusedNamed": "Comanda /{command} a fost refuzată.",
   "improvementRefusalQueued": "O revizuire a acestei conversații așteaptă deja să ruleze.",
-  "improvementRefusalAgentNotFound": "Acest agent nu face parte din acest spațiu de lucru.",
   "workRefusalWakeQueueFull": "Există deja prea multe treziri în așteptare aici. Încearcă din nou după ce unele au rulat.",
-  "orchestrationRefusalCapInvalid": "Noul plafon trebuie să fie peste plafonul actual și peste ce s-a cheltuit, și cel mult 1.000 $.",
-  "orchestrationRefusalCapChanged": "Cineva a mărit plafonul primul. Verifică noul plafon și încearcă din nou.",
   "workFeedCapRaised": "{person} a mărit plafonul rulării de la {oldCap} la {newCap}.",
   "workFeedPersonUnknown": "O persoană",
   "workFeedApplyIncomplete": "O modificare acceptată a abilității {skill} nu a putut fi finalizată, deoarece abilitatea s-a schimbat între timp. Propunerea a fost anulată.",
   "workFeedOpenImprovement": "Deschide îmbunătățirea",
-  "peerAskFailNoOutput": "S-a încheiat fără un răspuns.",
-  "peerAskFailRunFailed": "Rularea sa a eșuat.",
-  "peerAskFailStoppedByPerson": "O persoană i-a oprit rularea.",
-  "peerAskFailBudget": "Rularea sa a atins bugetul.",
-  "peerAskFailSilence": "Rularea sa a rămas fără activitate și a fost oprită.",
-  "peerAskFailUsageLimit": "Rularea sa s-a oprit la limita de utilizare a providerului.",
-  "peerAskFailNotDelivered": "Întrebarea nu a fost livrată niciodată.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 mesaj reținut la limita de utilizare} few{{count} mesaje reținute la limita de utilizare} other{{count} de mesaje reținute la limita de utilizare}}",
-  "wakeKindRuleFolded": "A înlocuit-o un eveniment ulterior.",
+  "wakeKindRuleFolded": "A luat locul unui eveniment ulterior al aceleiași urmăriri.",
   "goalCardWaitingNext": "Așteaptă ce a pregătit · se uită din nou până la {time}",
   "raiseCapAtMost": "Introdu cel mult {max}.",
   "raiseCapNowAt": "Plafonul este acum {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "În zilele lucrătoare la 09:00",
   "schedulePresetDaily": "În fiecare zi la 09:00",
   "schedulePresetHourly": "În fiecare oră, fix la ora exactă",
-  "orchestrationRefusalNotYours": "Doar persoana pentru care acționează această rulare o poate modifica.",
   "heldSteeringLimitNote": "Acestea sunt trimise când persoana pentru care lucrează rularea o reia. Dacă nu este reluată în 7 zile de la resetare, sunt reținute pentru acea persoană.",
   "heldSteeringLimitResetsAt": "Limita se resetează la {time}. Acestea sunt trimise când persoana pentru care lucrează rularea o reia.",
   "workFeedLimitParkExpires": "Expiră {time}",
-  "workFeedSchedulePaused": "{person} a pus pe pauză programul pentru {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} a pus pe pauză programul agentului acestei conversații.} other{{person} a pus pe pauză programul pentru {agent}.}}",
   "goalCardApproveNotYours": "Doar persoana care a pornit rularea pipeline poate aproba finalizarea acestui obiectiv.",
   "goalCardObjective": "Obiectivul",
-  "planNeedsWrite": "Aprobarea sau modificarea acestui plan necesită acces de scriere la toate depozitele din acest spațiu. Un administrator al spațiului de lucru îi poate acorda accesul.",
   "scheduleSpentWithChain": "{spent} din {cap}, incluzând fiecare program din lanțul său",
   "mcpServersSettingsSubtitle": "Serverul MCP integrat și serverele MCP ale căror unelte le primesc rulările de agent din acest spațiu de lucru.",
   "mcpPersonalServers": "Serverele tale MCP",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (neverificat)",
   "prRowSelect": "Selectează {title}",
   "prTableSelectAll": "Selectează toate pull request-urile",
-  "planVersionRewind": "Revino la versiunea {version}",
   "messageAuthorYou": "Tu",
   "systemMessageLabel": "Sistem: {content}",
   "retryUploadNamed": "Reîncearcă încărcarea pentru {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Început și sfârșit, în format de 24 de ore.",
   "settingsMembersInviteAdminOnly": "Doar un administrator al spațiului de lucru poate invita membri.",
   "accountPoolNeedsSecondAccount": "Adaugă un al doilea cont ca să configurezi rotația.",
-  "settingsCountOfTotalOn": "{count} din {total} activate",
   "settingsSandboxBackendNeedsSandboxing": "Activează sandboxing-ul ca să alegi un backend.",
   "settingsPreviewSampleHeading": "Pull request pregătit pentru revizuire",
   "settingsPreviewSampleBody": "Doi agenți și-au terminat modificările, iar toate verificările au trecut.",

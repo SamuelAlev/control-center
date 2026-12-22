@@ -69,7 +69,7 @@ extension _RigServiceBudget on RigService {
         workspaceId: rig.workspaceId,
         rigId: rig.id,
         reason: reason,
-        agentId: rig.agentId,
+        conversationId: rig.conversationId,
         occurredAt: DateTime.now(),
       ),
     );

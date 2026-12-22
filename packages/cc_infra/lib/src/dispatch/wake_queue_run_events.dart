@@ -93,12 +93,13 @@ extension _WakeQueueRunEvents on WakeQueueService {
       }
       switch (event.endReason) {
         case RunEndReason.stoppedByUser:
-          // A person stopped the run: nothing of that agent here starts
-          // again until they release it (a goal's wakes are the goal's).
+          // A person stopped the run: nothing of that conversation's role
+          // starts again until they release it or write in it (a goal's
+          // wakes are the goal's).
           await hold(
             ws,
             conversationId: conv,
-            agentId: event.agentId,
+            role: event.role,
             reason: WakeStateReasons.stopped,
           );
         case RunEndReason.serverStopped:
@@ -111,7 +112,7 @@ extension _WakeQueueRunEvents on WakeQueueService {
         // Shutdown, or the boot reaper before [start]: state only.
         return;
       }
-      await _deliverKey(ws, conv, event.agentId, afterRun: true);
+      await _deliverKey(ws, conv, event.role, afterRun: true);
       await _arm();
     } on Object catch (e, st) {
       CcInfraLog.error('WakeQueueService: settled ${event.runId}', e, st);
@@ -187,7 +188,7 @@ extension _WakeQueueRunEvents on WakeQueueService {
           workspaceId: ws,
           spaceId: spaceId,
           conversationId: conv,
-          agentId: event.agentId,
+          runRole: event.role,
           reason: WakeReason.recovery,
           payload: '',
           detail: WakeDetail(sourceRunId: event.runId),

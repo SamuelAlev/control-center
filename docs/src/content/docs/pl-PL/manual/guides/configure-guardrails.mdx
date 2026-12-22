@@ -2,7 +2,7 @@
 title: Guardraile i polityki piaskownicy
 description: Ustaw reguły zezwalania, zapytaj najpierw lub odmowy dla działań agentów, zastosuj szablony polityk, testuj reguły i sprawdzaj piaskownicę systemu operacyjnego na swoim serwerze.
 slug: pl-PL/podrecznik/poradniki/konfiguracja-guardraili
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center egzekwuje dwie niezależne warstwy: **guardraile** (reguły zezwól / zapytaj najpierw / odmów, sprawdzane po stronie serwera przy każdym wywołaniu narzędzia) oraz **piaskownicę systemu operacyjnego** (Seatbelt w macOS, bubblewrap w Linux/WSL2), konfigurowaną przy starcie serwera.
@@ -11,16 +11,20 @@ Control Center egzekwuje dwie niezależne warstwy: **guardraile** (reguły zezw�
 
 Wymaga roli `admin`. Otwórz **Ustawienia → Obszar roboczy → Uprawnienia agentów**:
 
-1. Wybierz zakres: **Obszar roboczy**, **Agent** albo **Przestrzeń**. Węższe zakresy mają pierwszeństwo (**Przestrzeń > Agent > Obszar roboczy > Ustawienie wstępne trybu > Domyślny**).
+1. Wybierz zakres: **Obszar roboczy** albo **Przestrzeń**. Węższe zakresy mają pierwszeństwo (**Przestrzeń > Obszar roboczy > Preset trybu > Domyślny**).
 2. Ustaw każde działanie na **Zezwól**, **Zapytaj najpierw** albo **Odmów** (kliknij **Przywróć odziedziczone**, aby usunąć nadpisanie). Nieodpowiedziane monity **Zapytaj najpierw** są automatycznie odrzucane.
    - *Zawsze pyta:* **Usunięcie przestrzeni, pipeline'ów i uruchomień** oraz **Zmiana pipeline'ów, wyzwalaczy i harmonogramów** nigdy nie oferują opcji **Zezwól**.
 3. **Szablony:** w sekcji **Szablony polityki** zastosuj **Rygorystyczny**, **Zrównoważony** albo **Liberalny** (wszystkie odmawiają wysyłania do `main`, `master`, `release/*` i `production`). Użyj **Kopiuj politykę** / **Wklej politykę**, aby kopiować między obszarami roboczymi.
-4. **Sonda „Co jeśli?”:** przetestuj działanie + opcjonalne polecenie (np. `git push origin main`), agenta, przestrzeń i tryb, aby zobaczyć dokładną decyzję i wygrywającą regułę.
+4. **Sonda „Co jeśli?”:** przetestuj działanie + opcjonalne polecenie (np. `git push origin main`), przestrzeń i tryb, aby zobaczyć dokładną decyzję i wygrywającą regułę.
 
 ### Stałe zgody i pokrętło autonomii
 
 - **Stałe zgody (`Approve for 8 hours`):** ograniczone do przestrzeni i celu (np. gałęzi `feature/**`). Przeglądaj je lub **Cofnij** w wierszu działania w sekcji **Uprawnienia agentów → Przestrzeń**. Nigdy nie nadpisują reguły **Odmów**.
-- **Pokrętło autonomii:** w sekcji przestrzeni **Zarządzaj uczestnikami** ustaw każdego agenta na **Domyślny** (= Działa po zatwierdzeniu), **Tylko propozycje** (odrzuca działania objęte bramką), **Działa po zatwierdzeniu** albo **Działa swobodnie** (pomija domyślne monity; jawne reguły **Zapytaj najpierw** nadal pytają).
+- **Pokrętło autonomii:** w sekcji przestrzeni **Zarządzaj uczestnikami** ustaw agentów przestrzeni na **Domyślny** (= Działa po zatwierdzeniu), **Tylko propozycje** (odrzuca działania objęte bramką), **Działa po zatwierdzeniu** albo **Działa swobodnie** (pomija domyślne monity; jawne reguły **Zapytaj najpierw** nadal pytają).
+
+### Rozmowy podrzędne
+
+Rozpoczęcie [rozmowy podrzędnej](/pl-PL/podrecznik/poradniki/agenci-rownolegle/) (`spawn_agent`) to czynność **Uruchamianie w innych przestrzeniach i pipeline'ach** (`runStart`), więc domyślnie osoba, w imieniu której działa uruchomienie, jest pytana przed każdą z nich. Uruchomienie, które działa w imieniu nikogo (automatyzacja potoku, recenzja pull requesta przez bota), nie może rozpoczynać rozmów podrzędnych. Aby agenci mogli je rozpoczynać bez pytania, ustaw tę czynność na **Zezwól** dla obszaru roboczego albo przestrzeni. W trybie **Orkiestracja** rozpoczynanie i śledzenie rozmów podrzędnych jest własną pracą tego trybu i nie jest o nie pytane.
 
 *Uwaga:* **Dostęp do sieci** jest sprawdzany na początku uruchomienia — **Odmów** wyłącza sieć w piaskownicy. Odczyty plików przez Claude Code omijają hooki (ograniczone wyłącznie przez piaskownicę systemu operacyjnego).
 
@@ -47,7 +51,7 @@ W macOS uruchomienie plików binarnych z folderów w katalogu domowym, spoza ła
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 - [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 - [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
 

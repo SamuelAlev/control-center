@@ -9,7 +9,6 @@ import 'package:cc_domain/features/dispatch/domain/modes/mode_capability_profile
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/context.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
@@ -46,7 +45,6 @@ void main() {
       networkEnabled: true,
       env: const {},
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       spaceId: 'space-1',
       fileSearch: _NoFileSearch(),
@@ -54,7 +52,7 @@ void main() {
       // A run has an output store, so `read_output` is direct.
       toolOutputStore: InMemoryToolOutputStore(),
       replSlot: withRepl,
-    )..register(TaskTool(_NeverSpawns()));
+    );
     final surface = materializeHarnessToolSurface(
       registry: registry,
       surface: profile.toToolSurfaceSpec(),
@@ -147,12 +145,6 @@ class _NoScripts implements CodeExecutionPort {
     required ScriptNestedCall callNested,
     CancellationToken cancel = CancellationToken.none,
   }) => throw StateError('no scripts in this test');
-}
-
-class _NeverSpawns implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) =>
-      throw StateError('not spawned in this test');
 }
 
 class _NoFileSearch implements FileSearchPort {

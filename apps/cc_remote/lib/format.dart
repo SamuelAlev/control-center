@@ -8,7 +8,9 @@
 /// locale and the [AppLocalizations] lookup.
 library;
 
+import 'package:cc_domain/core/domain/value_objects/money.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_ui/cc_ui.dart' show ccParseDecimalUnits;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -118,6 +120,31 @@ DateTime startOfDay(DateTime when) {
 
 /// Whether [a] and [b] fall on the same local calendar day.
 bool sameDay(DateTime a, DateTime b) => _dayKey(a) == _dayKey(b);
+
+/// The phone's money formatter: [micros] (1 USD = 1,000,000) as a locale
+/// currency amount in cents.
+String formatMoney(BuildContext context, int micros) =>
+    NumberFormat.simpleCurrency(
+      locale: _localeOf(context),
+      name: 'USD',
+    ).format(micros / microsPerDollar);
+
+/// A budget typed in dollars into [raw], in micro-dollars, or null when it is
+/// not a positive amount. Digits of any script count (a Persian or Arabic
+/// keyboard types its own), with the locale's decimal and group separators;
+/// at most two decimals, never rounded.
+int? parseBudgetMicros(BuildContext context, String raw) {
+  final symbols = NumberFormat.decimalPattern(_localeOf(context)).symbols;
+  final cents = ccParseDecimalUnits(
+    raw,
+    decimalSeparator: symbols.DECIMAL_SEP,
+    groupSeparator: symbols.GROUP_SEP,
+    fractionDigits: 2,
+    maxIntegerDigits: 7,
+  );
+  if (cents == null || cents <= 0) return null;
+  return cents * microsPerCent;
+}
 
 /// The resolved locale as a BCP 47 tag, for [DateFormat] constructors.
 String _localeOf(BuildContext context) =>

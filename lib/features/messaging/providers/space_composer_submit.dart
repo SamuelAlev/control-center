@@ -1,17 +1,16 @@
-import 'dart:math' as math;
-
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:cc_harness/slash_command.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/forge/presentation/repo_code_refusal.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/conversation_run_settings_chip.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/messaging_mention_sources.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/messaging_slash_commands.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/run_settings_recovery.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/space_local_command_dispatch.dart';
-import 'package:control_center/features/messaging/providers/conversation_agent_gate.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/features/messaging/providers/space_message_send_provider.dart';
@@ -26,9 +25,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Sends what the space composer submitted.
 ///
 /// Slash commands that the client handles itself never reach the server.
-/// A message typed while an agent is already working — attachments included —
-/// becomes a queued steering card. Anything else is sent immediately, or
-/// parked while the space is still provisioning.
+/// A message typed while the conversation's agent is already working
+/// (attachments included) becomes a queued steering card. Anything else is sent
+/// immediately, or parked while the space is still provisioning. The person
+/// talks to the conversation's own agent: an `@` names people, never an
+/// agent.
+///
+/// Before a send, the person's last model pick is written to a conversation
+/// that has none of its own. When the server still finds no model, or one
+/// the workspace cannot run any more, the run settings dialog opens; a pick
+/// there sends again, a dismissal keeps the draft.
 Future<void> submitSpaceComposer({
   required WidgetRef ref,
   required BuildContext context,
@@ -61,12 +67,7 @@ Future<void> submitSpaceComposer({
     return;
   }
   final content = dispatched;
-  // An unloaded roster counts as no mention: the message then steers the run
-  // already working here, which still reaches an agent.
-  final agentMentions = agentMentionCount(
-    submission,
-    roster: ref.read(workspaceAgentsProvider(workspaceId)).value ?? const [],
-  );
+  final runsKey = (workspaceId: workspaceId, conversationId: conversationId);
   void trackSent(String delivery) => ref.track(
     AnalyticsEvents.messageSent(
       workspaceId: workspaceId,
@@ -75,18 +76,13 @@ Future<void> submitSpaceComposer({
       delivery: delivery,
       charCount: content.length,
       attachmentCount: submission.attachments.length,
-      agentMentionCount: agentMentions,
-      otherMentionCount: math.max(
-        0,
-        submission.mentions.length - agentMentions,
-      ),
+      mentionCount: submission.mentions.length,
       slashCommand: command,
     ),
   );
 
   // Mid-run steering: if agents are already working in this conversation and
-  // the user submits a conversational message (no mention of a real agent, no
-  // slash command), the submission becomes a QUEUED STEERING CARD (the strip
+  // the user submits a conversational message (no slash command), the submission becomes a QUEUED STEERING CARD (the strip
   // below the trail) instead of a new turn — the server persists it as a
   // conversation row, live harness runs inject it at their next turn boundary,
   // and anything still queued when the last run ends is converted to a normal
@@ -95,18 +91,9 @@ Future<void> submitSpaceComposer({
   // ids without moving bytes again.
   // No toast: the card appearing in the strip IS the feedback.
   if (!parsedCommand.isCommand &&
-      agentMentions == 0 &&
       (content.trim().isNotEmpty || submission.attachments.isNotEmpty)) {
     final activeRuns =
-        ref
-            .read(
-              conversationActiveRunsProvider((
-                workspaceId: workspaceId,
-                conversationId: conversationId,
-              )),
-            )
-            .asData
-            ?.value ??
+        ref.read(conversationActiveRunsProvider(runsKey)).asData?.value ??
         const [];
     if (activeRuns.isNotEmpty) {
       final attachmentRefs = ref
@@ -158,47 +145,101 @@ Future<void> submitSpaceComposer({
     }
   }
 
-  final structured = <StructuredMention>[
-    for (final m in submission.mentions.where((m) => m.kind == 'agent'))
-      if (m.payload?['agentId'] != null)
-        StructuredMention(
-          agentId: m.payload!['agentId'] as String,
-          raw: '@${m.label}',
-        ),
-  ];
+  final settingsKey = (
+    workspaceId: workspaceId,
+    spaceId: spaceId,
+    conversationId: conversationId,
+  );
   final entityRefs = entityRefsFromMentions(submission.mentions);
 
-  // Gate on provisioning: send now when ready, otherwise park the submission
-  // until the background workspace setup completes. The queue auto-flushes on
-  // the provisioning → ready transition.
-  final status = ref.read(spaceProvisioningStatusProvider(spaceId));
-  if (status != SpaceProvisioningStatus.ready) {
-    ref
-        .read(pendingSpaceSendsProvider(spaceId).notifier)
-        .enqueue(
+  // Writes the person's pending model pick to the conversation first, so the
+  // run starts on what the chip showed; then sends now, or parks the
+  // submission while the space is still provisioning (the queue flushes on
+  // the provisioning → ready transition). True when it was sent now.
+  Future<bool> deliver() async {
+    if (!parsedCommand.isCommand &&
+        await ref
+            .read(conversationRunSettingsProvider(settingsKey).notifier)
+            .commitPending() &&
+        context.mounted) {
+      announceWorkspaceDefault(context);
+    }
+    final status = ref.read(spaceProvisioningStatusProvider(spaceId));
+    if (status != SpaceProvisioningStatus.ready) {
+      ref
+          .read(pendingSpaceSendsProvider(spaceId).notifier)
+          .enqueue(
+            content: content,
+            workspaceId: workspaceId,
+            conversationId: conversationId,
+            entityRefs: entityRefs,
+            attachments: submission.attachments,
+          );
+      return false;
+    }
+    await ref
+        .read(spaceMessageSendProvider.notifier)
+        .send(
           content: content,
+          spaceId: spaceId,
           workspaceId: workspaceId,
           conversationId: conversationId,
-          structuredMentions: structured,
           entityRefs: entityRefs,
           attachments: submission.attachments,
         );
-    trackSent(AnalyticsEvents.messageDeliveryQueued);
-    return;
+    return true;
   }
 
-  await ref
-      .read(spaceMessageSendProvider.notifier)
-      .send(
-        content: content,
-        spaceId: spaceId,
-        workspaceId: workspaceId,
-        conversationId: conversationId,
-        structuredMentions: structured,
-        entityRefs: entityRefs,
-        attachments: submission.attachments,
-      );
-  trackSent(AnalyticsEvents.messageDeliverySend);
+  var sentNow = false;
+  var said = false;
+  try {
+    try {
+      sentNow = await deliver();
+    } on Object catch (e) {
+      // No model anywhere, or one the workspace cannot run any more (the
+      // conversation's own, the workspace default, or a pending pick the
+      // list had not ruled out yet): the model picker is the answer, and a
+      // pick sends again.
+      if (!isRunSettingsRefusal(e)) {
+        rethrow;
+      }
+      final picked =
+          context.mounted &&
+          await pickAfterConversationRefusal(
+            context: context,
+            ref: ref,
+            key: settingsKey,
+            error: e,
+          );
+      if (!picked) {
+        rethrow;
+      }
+      try {
+        sentNow = await deliver();
+      } on Object catch (e) {
+        // Refused again after a pick: always said, never another picker.
+        said = true;
+        if (context.mounted) {
+          showRunFailure(context, e);
+        }
+        rethrow;
+      }
+    }
+  } on Object catch (e) {
+    // Any other refusal (a stopped child whose tree is full, a budget) is
+    // said in words, and the draft stays (the composer keeps it when the
+    // submit throws). A first run settings refusal was answered by the
+    // picker; a dismissal keeps the draft quietly.
+    if (!said && !isRunSettingsRefusal(e) && context.mounted) {
+      showRunFailure(context, e);
+    }
+    rethrow;
+  }
+  trackSent(
+    sentNow
+        ? AnalyticsEvents.messageDeliverySend
+        : AnalyticsEvents.messageDeliveryQueued,
+  );
 }
 
 /// The slash command's analytics name: built-in and composer commands by

@@ -28,7 +28,7 @@ class DaoWorkingMemoryItemRepository implements WorkingMemoryItemRepository {
     db.WorkingMemoryItemsTableCompanion(
       id: Value(item.id),
       workspaceId: Value(item.workspaceId),
-      agentId: Value(item.agentId),
+      conversationId: Value(item.conversationId),
       sessionId: Value(item.sessionId),
       content: Value(item.content),
       memoryType: Value(item.memoryType.wireName),
@@ -40,11 +40,11 @@ class DaoWorkingMemoryItemRepository implements WorkingMemoryItemRepository {
   );
 
   @override
-  Future<List<WorkingMemoryItem>> getForAgent(
+  Future<List<WorkingMemoryItem>> getForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) => _dao(workspaceId)
-      .getForAgent(workspaceId, agentId)
+      .getForConversation(workspaceId, conversationId)
       .then((rows) => rows.map(_mapper.toDomain).toList());
 
   @override
@@ -54,11 +54,11 @@ class DaoWorkingMemoryItemRepository implements WorkingMemoryItemRepository {
           .then((rows) => rows.map(_mapper.toDomain).toList());
 
   @override
-  Stream<List<WorkingMemoryItem>> watchForAgent(
+  Stream<List<WorkingMemoryItem>> watchForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) => _dao(workspaceId)
-      .watchForAgent(workspaceId, agentId)
+      .watchForConversation(workspaceId, conversationId)
       .map((rows) => rows.map(_mapper.toDomain).toList());
 
   @override

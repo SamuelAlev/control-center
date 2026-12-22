@@ -100,8 +100,7 @@ class AccountPoolEditor extends ConsumerWidget {
     // it rather than falling back, on every lane, so it has to stay fixable
     // even when too few accounts are left to show the full editor.
     final allRemoved =
-        resolved?.pool.namesOnlyRemoved({for (final c in candidates) c.id}) ??
-        false;
+        resolved?.namesOnlyRemoved({for (final c in candidates) c.id}) ?? false;
     final removedNotice = allRemoved
         ? AccountPoolRemovedNotice(
             onClear: () => saveAccountPool(ref, scope, null),
@@ -152,16 +151,14 @@ class AccountPoolEditor extends ConsumerWidget {
       );
     }
 
-    final configured = resolved.pool;
+    final configured = resolved;
     final inheriting = configured.isEmpty;
-    // With nothing configured the editor shows what WOULD run — the inherited
-    // pool, or every credential in its natural order — so the operator edits
-    // from the real starting point instead of an empty list that implies
-    // nothing is attached.
+    // With nothing configured the editor shows what WOULD run — every
+    // credential in its natural order — so the operator edits from the real
+    // starting point instead of an empty list that implies nothing is
+    // attached.
     final effective = inheriting
-        ? (resolved.inherited?.isEmpty ?? true
-              ? AccountPool(accountIds: [for (final c in candidates) c.id])
-              : resolved.inherited!)
+        ? AccountPool(accountIds: [for (final c in candidates) c.id])
         : configured;
 
     final attached = [
@@ -193,21 +190,8 @@ class AccountPoolEditor extends ConsumerWidget {
         if (inheriting) ...[
           const SizedBox(height: 6),
           Text(
-            scope.agentId == null
-                ? l10n.accountPoolUsingAll
-                : l10n.accountPoolInheriting,
+            l10n.accountPoolUsingAll,
             style: TextStyle(fontSize: 11, color: t.fgSecondary),
-          ),
-        ] else if (scope.agentId != null) ...[
-          const SizedBox(height: 6),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CcButton(
-              variant: CcButtonVariant.ghost,
-              size: CcButtonSize.sm,
-              onPressed: () => saveAccountPool(ref, scope, null),
-              child: Text(l10n.accountPoolResetToWorkspace),
-            ),
           ),
         ],
       ],

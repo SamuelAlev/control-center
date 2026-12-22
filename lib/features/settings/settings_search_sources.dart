@@ -4,11 +4,11 @@ import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/mcp/providers/workspace_mcp_servers_provider.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
-import 'package:control_center/features/settings/presentation/widgets/skills_settings.dart';
 import 'package:control_center/features/settings/providers/claude_account_providers.dart';
 import 'package:control_center/features/settings/providers/governance_providers.dart';
 import 'package:control_center/features/settings/providers/harness_providers_providers.dart';
 import 'package:control_center/features/settings/providers/server_connection_provider.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/settings/providers/skill_source_providers.dart';
 import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -168,8 +168,7 @@ Iterable<String> _pipelineNames(Ref ref) sync* {
   if (workspaceId == null) {
     return;
   }
-  final pipelines =
-      ref.watch(pipelinesProvider(workspaceId)).value ?? const [];
+  final pipelines = ref.watch(pipelinesProvider(workspaceId)).value ?? const [];
   for (final pipeline in pipelines) {
     yield pipeline.name;
   }

@@ -2,22 +2,22 @@
 title: Kontekst narzędzi i tryb kodu
 description: Dlaczego agenty widzą z góry mały zestaw bezpośrednich narzędzi, jak pamięć podręczna promptów pozostaje ciepła i jak skrypty trybu kodu bezpiecznie wywołują narzędzia w zablokowanym procesie.
 slug: pl-PL/podrecznik/koncepcje/tryb-kodu
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Wysyłanie wszystkich ~200 narzędzi Control Center przy każdej turze marnuje tokeny i pogarsza trafność modelu (trafność wyboru spada powyżej ~30–50 narzędzi przez nakładające się opisy). Control Center rozwiązuje oba problemy dzięki **małemu zestawowi bezpośrednich narzędzi**, **ładowaniu przyjaznemu pamięci podręcznej promptów** oraz **trybowi kodu (`repl`)**.
 
 ## Narzędzia bezpośrednie, tylko w skrypcie i odroczone
 
-1. **Zestaw bezpośredni (ok. 15 narzędzi):** podstawowe narzędzia plików i powłoki (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` oraz czasowniki wyniku danego trybu — zawsze wysyłane w całości.
+1. **Zestaw bezpośredni (ok. 15 narzędzi):** podstawowe narzędzia plików i powłoki (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` oraz czasowniki wyniku danego trybu — zawsze wysyłane w całości.
 2. **Narzędzia tylko w skrypcie (gdy dostępne jest `repl`):** wywoływane wewnątrz skryptów JavaScript przez `tools.<name>(args)`. Ich schematy nigdy nie trafiają do promptu modelu, co oszczędza tokeny i trzyma wyniki pośrednie poza kontekstem.
-3. **Narzędzia odroczone (ładowane przy pierwszym użyciu):** narzędzia, których skrypty nie mogą wywoływać (zatwierdzenia, delegowanie, umiejętności, polityka, `eval`, `compact`), pojawiają się tylko z nazwy i ładują na żądanie przez `search_tools` (wbudowany harness) lub przy pierwszym bezpośrednim wywołaniu. Przy `--tool-deferral=off` odraczanie się wyłącza, a narzędzia tylko w skrypcie pozostają tylko w skrypcie.
+3. **Narzędzia odroczone (ładowane przy pierwszym użyciu):** narzędzia, których skrypty nie mogą wywoływać (zatwierdzenia, rozpoczynanie uruchomień, umiejętności, polityka, `eval`, `compact`), pojawiają się tylko z nazwy i ładują na żądanie przez `search_tools` (wbudowany harness) lub przy pierwszym bezpośrednim wywołaniu. Przy `--tool-deferral=off` odraczanie się wyłącza, a narzędzia tylko dla skryptów pozostają tylko dla skryptów.
 
 Zewnętrzni klienci MCP zawsze widzą pełne `tools/list` (tylko uruchomienia agentów startowane przez Control Center dostają okrojoną powierzchnię `repl`).
 
 ## Cache promptów
 
-Pamięci podręczne promptów dostawców dopasowują dokładne prefiksy bajtów (odczyty kosztują ok. 10% świeżych tokenów i oszczędzają limity zapytań w Anthropic). Aby utrzymać wysoki odsetek trafień, harness **tylko dopisuje**: nowe wiadomości na końcu i nowo załadowane schematy narzędzi *po* zbuforowanym bloku narzędzi. Narzędzia i prompt systemowy są buforowane przez godzinę; podagenci o tym samym kształcie rozkładają start w czasie, aby rodzeństwo odczytywało wpis pamięci pierwszego dziecka zamiast go odbudowywać.
+Pamięci podręczne promptów dostawców dopasowują dokładne prefiksy bajtów (odczyty kosztują ok. 10% świeżych tokenów i oszczędzają limity zapytań w Anthropic). Aby utrzymać wysoki odsetek trafień, harness **tylko dopisuje**: nowe wiadomości na końcu i nowo załadowane schematy narzędzi *po* zbuforowanym bloku narzędzi. Narzędzia i prompt systemowy są buforowane przez godzinę; rozmowy podrzędne o tym samym kształcie rozkładają start w czasie, aby rodzeństwo odczytywało wpis pamięci pierwszej rozmowy podrzędnej zamiast go odbudowywać.
 
 ## Tryb kodu (`repl`)
 

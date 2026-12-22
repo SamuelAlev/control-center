@@ -52,7 +52,7 @@ void main() {
         asker,
         GlobalTool(),
         ProbeTool('search_tool_bm25', scriptCallable: false),
-        ProbeTool('consult_agent', scriptCallable: false),
+        ProbeTool('agent_stop', scriptCallable: false),
         ProbeTool('submit_plan', scriptCallable: false),
         ProbeTool('todo_write'),
         _repl(),
@@ -100,12 +100,7 @@ void main() {
     test(
       'to repl, a tool not for scripts or an unknown name is unknown_tool',
       () async {
-        for (final name in [
-          'repl',
-          'search_tool_bm25',
-          'consult_agent',
-          'nope',
-        ]) {
+        for (final name in ['repl', 'search_tool_bm25', 'agent_stop', 'nope']) {
           final outcome = await dispatcher.callNested(
             runScope(),
             nestedRequest(name),
@@ -226,29 +221,32 @@ void main() {
       expect(asker.runs, 0);
     });
 
-    test('a card nobody answered is not a person\'s denial: the message '
-        'says nobody answered, and the script\'s next call asks again', () async {
-      approver.queued.addAll([null, false]);
-      final approvals = ScriptApprovalBudget();
-      final expired = await dispatcher.callNested(
-        runScope(),
-        nestedRequest('ask_thing'),
-        approvals: approvals,
-      );
-      expect(expired.status, NestedCallStatus.denied);
-      expect(expired.gateDecision, NestedCallGateDecision.denied);
-      expect(expired.errorMessage, contains(kUnansweredCardReason));
-      expect(expired.errorMessage, isNot(contains('User denied')));
+    test(
+      'a card nobody answered is not a person\'s denial: the message '
+      'says nobody answered, and the script\'s next call asks again',
+      () async {
+        approver.queued.addAll([null, false]);
+        final approvals = ScriptApprovalBudget();
+        final expired = await dispatcher.callNested(
+          runScope(),
+          nestedRequest('ask_thing'),
+          approvals: approvals,
+        );
+        expect(expired.status, NestedCallStatus.denied);
+        expect(expired.gateDecision, NestedCallGateDecision.denied);
+        expect(expired.errorMessage, contains(kUnansweredCardReason));
+        expect(expired.errorMessage, isNot(contains('User denied')));
 
-      final declined = await dispatcher.callNested(
-        runScope(),
-        nestedRequest('ask_thing', sequence: 2),
-        approvals: approvals,
-      );
-      expect(declined.errorMessage, 'User denied: ask_thing');
-      expect(approver.requests, hasLength(2));
-      expect(asker.runs, 0);
-    });
+        final declined = await dispatcher.callNested(
+          runScope(),
+          nestedRequest('ask_thing', sequence: 2),
+          approvals: approvals,
+        );
+        expect(declined.errorMessage, 'User denied: ask_thing');
+        expect(approver.requests, hasLength(2));
+        expect(asker.runs, 0);
+      },
+    );
 
     test('a write to a read-only workspace is denied', () async {
       readOnly = true;
@@ -762,14 +760,14 @@ void main() {
       dispatcher = McpToolDispatcher(
         registry: McpToolRegistry([
           ProbeTool('read_thing'),
-          ProbeTool('consult_agent', scriptCallable: false),
+          ProbeTool('agent_stop', scriptCallable: false),
           ProbeTool('search_tool_bm25', scriptCallable: false),
           ProbeTool('list_my_tools', scriptCallable: false),
           _repl(),
         ]),
         modeGuard: ModeToolGuard(modes),
       );
-      expect(await names(runScope()), ['consult_agent', 'repl']);
+      expect(await names(runScope()), ['agent_stop', 'repl']);
     });
 
     test('the repl description counts the script-only tools of the mode and '

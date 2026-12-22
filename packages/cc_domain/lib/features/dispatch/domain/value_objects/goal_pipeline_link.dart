@@ -1,6 +1,6 @@
 /// The pipeline step a goal was started for (`goal.pursue`): the goal's
 /// settlement settles that step, its runs are charged to that pipeline run,
-/// and its segments stop at the cap of the orchestration that owns the run.
+/// and its segments stop at that run's cost cap.
 ///
 /// Stored with the goal (`agent_goal_runs.pipeline_run_id` and
 /// `pipeline_step_id`), in the goal's own workspace database: the run and the

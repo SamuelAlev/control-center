@@ -14,14 +14,14 @@ Run every command below from `docs/`.
 
 ```mdx
 ---
-title: Créer et configurer un agent
-description: Ajoutez un agent à un espace de travail…
-slug: fr-FR/manuel/guides/creer-agent
+title: Choisir un modèle et un effort
+description: Choisissez le modèle et l'effort de raisonnement d'une conversation…
+slug: fr-FR/manuel/guides/choisir-modele
 sourceHash: 3b18e512dba79e4c8300dd08aeb37f8e728bac34
 ---
 ```
 
-- `slug` is the page's public URL: `<locale>/` and then the translated path. It has as many segments as the English id (`manual/guides/create-agent`) and extends its section page's slug, which is the `index.mdx` in the same folder.
+- `slug` is the page's public URL: `<locale>/` and then the translated path. It has as many segments as the English id (`manual/guides/choose-a-model`) and extends its section page's slug, which is the `index.mdx` in the same folder.
 - Segments are lowercase words joined by single hyphens. Latin-script locales (cs, de, en-GB, es, fr, hu, id, it, ms, nb, nl, pl, pt, ro, sv, tr, vi) use ASCII only, with each language's usual URL transliteration (`ä`→`ae` in German, tone marks dropped in Vietnamese, `ı`→`i` in Turkish). Other locales use their own script, NFC-normalized; separate words with hyphens where the language uses spaces. Product names and acronyms stay Latin (`mcp-サーバー`).
 - Base each slug on the locale's sidebar label for that page (`docs.sidebar.*` in `docs/src/content/i18n/<locale>.json`), as concise as the English segment.
 - A slug is a public URL. Don't rename a published one in passing: the Worker only redirects the pre-translation `/<locale>/manual/…` paths, not old translated ones.
@@ -48,7 +48,7 @@ sourceHash: 3b18e512dba79e4c8300dd08aeb37f8e728bac34
 ## Translation rules
 
 - Translate `title`, `description`, prose, headings, table text, alt text and user-visible component props or children. Keep frontmatter keys, `import` lines, component names, non-text props, code blocks, inline code, commands, flags, environment variables, file paths and non-manual URLs exactly as in English.
-- UI labels the manual quotes from the app (**Settings → Workspace → Agents**) must match the app's own translation in `lib/l10n/app_<lang>.arb`. Find the key by its English value in `app_en.arb`. The sparse variants (`en_GB`, `es_MX`, `fr_CA`, `pt_PT`) fall back to their base language file.
+- UI labels the manual quotes from the app (**Settings → Workspace → Models**) must match the app's own translation in `lib/l10n/app_<lang>.arb`. Find the key by its English value in `app_en.arb`. The sparse variants (`en_GB`, `es_MX`, `fr_CA`, `pt_PT`) fall back to their base language file.
 - Keep product terminology consistent with the locale's `docs.sidebar.*` labels and its landing copy (`docs/src/data/landing-*.ts`).
 - Product labels that the app and its API show in English stay in English, e.g. the AI-review verdicts **Ship**, **Hold** and **Block**. Brand and protocol names stay in Latin script.
 - Point every link to another manual page at the same locale's translated URL (the target page's `slug`, with a leading `/` and a trailing `/`). Anchors (`#…`) are generated from the target page's translated heading text, so update them when you translate headings.

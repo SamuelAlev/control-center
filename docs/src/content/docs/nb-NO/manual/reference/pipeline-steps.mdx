@@ -2,7 +2,7 @@
 title: Pipeline-steg og domenehendelser
 description: Stegtyper, nodebibliotek, 34 kroppsnøkler, kjøringsstatuser, konfigurasjonsfelt, utløserhendelser og nyttelastvariabler.
 slug: nb-NO/handbok/referanse/pipeline-steg
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Stegtyper (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Returnerer en rutenøkkel; utløser bare den utgående `routeKey`-kanten som samsvarer, og hopper over de andre |
 | `forEach` | Planlagt som `listen`; `flow.forEach` sender ut én gang med sammenslåtte elementprompter |
 | `terminal` | Avslutningsmarkør (legges til automatisk av redigeringsverktøyet) |
+| `resource` | En definisjon andre steg leser (Agent-noden). Planlegges aldri, har ingen utløsere og ingen steg-kjøringsrad |
 
 ## Nodebibliotek
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Legg inn PR-kommentar | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Gjennomgåer / Egendefinert / Konsolider | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Forfølg et mål | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Legg inn i området / Send varsel | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Rutere (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Teamutsending | `listen` | `team.dispatch` |
 | `human.gate` | Godkjenningsport | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | For hver / Kall en under-pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Rydd opp arbeidstrær | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Nøkkelkonfigurasjon for stegkropper
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Kjøres i sandkassen for OS-verten (`<cc_root>/pipelines/<runId>/`); skrivebeskyttet `GH_TOKEN` hvis `repo_full_name` er satt; skriver `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publiserer `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Høster `submit_output`; feiler på uløste `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Unntatt fra 24-timers tidsavbrudd for suspendering.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publiserer `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Koblet via sin ene utgangsport til agentinngangen på agentkjørende noder; kobles aldri inn i flyten.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Høster `submit_output`; feiler på uløste `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Unntatt fra 24-timers tidsavbrudd for suspendering.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) eller `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** leser `repo_full_name`, `pr_number` (kun utløsernyttelast), `consolidated_findings` eller `extras.message` (`@`-omtaler nøytraliseres).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (standard `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (ett sammenslått utsendingskall).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (standard `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (ett sammenslått utsendingskall).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (ingen selvrekursjon).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** rydder opp utdaterte arbeidstrær (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, eller en feiing), sikkerhetskopiering og opprydding (`extras.retentionDays`, standard 30), tree-sitter-indeks, ferdighetsskanning.
-- **Interne kropper:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Interne kropper:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Statuser, resultater og konfigurasjon for kjøringer og steg
 
-- **Statuser:** `Pending`, `Queued` (samtidighetsgrense), `Running`, `Suspended` (24 t-grense, unntatt orkestreringsgodkjenninger og mål), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Statuser:** `Pending`, `Queued` (samtidighetsgrense), `Running`, `Suspended` (24 t-grense, unntatt mål), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult`-fabrikker:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (id-ene til koblede Agent-noder, i rekkefølge), `agent` (innebygd `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Agentløsning:** en agentkjørende node trenger minst én koblet Agent-node eller en innebygd `agent` (`agentMissing`); en referanse må navngi en Agent-node (`agentRefInvalid`). Instruksjonene er de koblede promptene i koblingsrekkefølge, deretter den innebygde; ferdighetene er foreningen av dem (ingen satt gir alle ferdigheter); modellen og innsatsen er de innebygde, ellers den første koblede noden som setter dem, ellers arbeidsområdets standard.
 
 ## Utløserhendelser i domenet (24)
 
@@ -63,7 +65,7 @@ Alle kjøringer mottar `workspace_id`, `pipeline_run_id`, `step_id` og `requeste
 | **PR-er** | Ekstern PR åpnet | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR publisert | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR-status endret *(kan filtreres)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR slått sammen | `PrMerged` | `pr_id`, `agent_id` |
+| | PR slått sammen | `PrMerged` | `pr_id` |
 | | PR-hode endret | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Gjennomgang ble utdatert | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Saker** | Sak opprettet | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Alle kjøringer mottar `workspace_id`, `pipeline_run_id`, `step_id` og `requeste
 ## Se også
 
 - [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
-- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
-- [Konfigurasjon av agenter og livssyklus for saker](/nb-NO/handbok/referanse/agentkonfigurasjon/)
+- [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/)
+- [Kjøringsinnstillinger, underordnede samtaler og livssyklus for saker](/nb-NO/handbok/referanse/agentkonfigurasjon/)

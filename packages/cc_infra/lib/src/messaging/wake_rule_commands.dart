@@ -37,7 +37,6 @@ PersonGoalCommand wakeRuleCommands({
     ({
       required String workspaceId,
       required String spaceId,
-      required String agentId,
       required String prompt,
       required String requestedByUserId,
       String? conversationId,
@@ -67,7 +66,6 @@ PersonGoalCommand wakeRuleCommands({
             WakeRuleRequest(
               workspaceId: workspaceId,
               conversationId: conversation,
-              agentId: agentId,
               when: command.when,
               clock: command.clock,
               note: command.prompt,
@@ -91,7 +89,6 @@ PersonGoalCommand wakeRuleCommands({
             metadata: {
               'kind': wakeRuleCreatedRowKind,
               'ruleId': rule.id,
-              'agentId': rule.agentId,
             },
           );
           return null;

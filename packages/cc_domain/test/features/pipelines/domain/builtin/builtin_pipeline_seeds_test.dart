@@ -1,13 +1,18 @@
+import 'dart:convert';
+
 import 'package:cc_domain/features/dispatch/domain/prompts/review_mode_prompt.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_agent_nodes.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_trigger_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/downstream_planner.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pr_review/domain/prompts/review_briefs.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
+import 'package:cc_domain/features/workspaces/domain/constants/workspace_skill_seeds.dart';
 import 'package:test/test.dart';
 
 /// Calls each built-in pipeline seed and asserts the returned
@@ -18,48 +23,12 @@ import 'package:test/test.dart';
 /// what new workspaces get.
 void main() {
   const workspaceId = 'ws-1';
-  const agentIds = BuiltInAgentIds(
-    qa: 'qa-id',
-    architect: 'arch-id',
-    engineer: 'eng-id',
-    librarian: 'lib-id',
-    ceo: 'ceo-id',
-  );
-
-  group('BuiltInAgentIds', () {
-    test('defaults coder to engineer when not separately seeded', () {
-      const ids = BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'arch',
-        engineer: 'eng',
-        librarian: 'lib',
-        ceo: 'ceo',
-      );
-      expect(ids.coder, 'eng');
-    });
-
-    test('honors an explicit coder override', () {
-      const ids = BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'arch',
-        engineer: 'eng',
-        librarian: 'lib',
-        ceo: 'ceo',
-        coder: 'dedicated-coder',
-      );
-      expect(ids.coder, 'dedicated-coder');
-    });
-  });
-
   group('builtInPipelineSeeds', () {
-    final seeds = builtInPipelineSeeds(
-      workspaceId: workspaceId,
-      agentIds: agentIds,
-    );
+    final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
 
     // The structural invariants below must cover EVERY pipeline a workspace
-    // gets, not just the ones in `builtInPipelineSeeds`. The two agentless
-    // pipelines are seeded through their own entry points
+    // gets, not just the ones in `builtInPipelineSeeds`. The other pipelines
+    // are seeded through their own entry points
     // (`WorkspaceSeeder.ensureSkillAnalysisPipeline` /
     // `_ensureIndexCodePipeline`) and so sat outside this loop — which is how
     // `skill_analysis` shipped with no terminal node, leaving every run of it
@@ -149,6 +118,93 @@ void main() {
       }
     });
 
+    test('every seed carries exactly the Agent nodes its steps link', () {
+      for (final def in allSeeds) {
+        final agentNodes = {
+          for (final s in def.steps)
+            if (s.kind == StepKind.resource) s.id,
+        };
+        final linked = {for (final s in def.steps) ...s.config.agentRefs};
+        expect(agentNodes, linked, reason: def.pipelineId);
+        for (final id in agentNodes) {
+          final node = def.step(id)!;
+          expect(node.bodyKey, BuiltInBodyKeys.agentDefine);
+          expect(node.triggers, isEmpty, reason: '${def.pipelineId}:$id');
+          expect(
+            node.config.agent,
+            BuiltInAgent.byStepId(id)?.spec,
+            reason: '${def.pipelineId}:$id',
+          );
+        }
+        // Every step that runs an agent links one: no step falls back to
+        // an agent the workspace may not have.
+        for (final step in def.steps) {
+          if (pipelineStepRunsAgent(step)) {
+            expect(
+              step.config.agentRefs,
+              isNotEmpty,
+              reason: '${def.pipelineId}:${step.id} links no Agent node',
+            );
+          }
+        }
+      }
+    });
+
+    test('every built-in agent skill is a seeded workspace skill', () {
+      // A stated list restricts: a slug the workspace never gets would
+      // silently leave the agent without that skill.
+      for (final agent in BuiltInAgent.values) {
+        for (final slug in agent.skills) {
+          expect(
+            kDefaultWorkspaceSkills,
+            contains(slug),
+            reason: '${agent.name} offers "$slug"',
+          );
+        }
+      }
+    });
+
+    test('every agent step resolves to its Agent node brief', () {
+      final pr = seeds.firstWhere((d) => d.pipelineId == 'pr_review');
+      final security = pr.step('security_review')!;
+      final resolved = resolvePipelineStepAgent(security, pr);
+      expect(resolved.instructions, BuiltInAgent.security.prompt);
+      expect(resolved.skills, BuiltInAgent.security.skills);
+      // No built-in names a model: every step runs on the workspace default.
+      expect(resolved.settings, isNull);
+    });
+
+    test('every seed round-trips through JSON unchanged', () {
+      for (final def in allSeeds) {
+        // `isBuiltIn` is a column, never part of the JSON.
+        final rebuilt = PipelineDefinition.fromJson(
+          jsonDecode(jsonEncode(def.toJson())) as Map<String, dynamic>,
+        ).copyWith(isBuiltIn: true);
+        expect(
+          jsonEncode(rebuilt.toJson()),
+          jsonEncode(def.toJson()),
+          reason: def.pipelineId,
+        );
+        expect(rebuilt, def, reason: def.pipelineId);
+      }
+    });
+
+    test('the engine never schedules an Agent node', () {
+      final index = seeds.firstWhere((d) => d.pipelineId == 'index_code');
+      final first = planDownstream(
+        definition: index,
+        completed: const {'trigger'},
+        skipped: const {},
+        existing: const {'trigger'},
+        chosenRoutes: const {},
+      );
+      expect(first.toRun, ['index']);
+      expect(
+        first.toRun.where((id) => id.startsWith(kBuiltInAgentStepPrefix)),
+        isEmpty,
+      );
+    });
+
     test('every terminal is reachable from a completable step', () {
       // A terminal with no inbound edge is as unreachable as no terminal at
       // all: `planDownstream` only reports `terminalReached` for a terminal
@@ -204,12 +260,13 @@ void main() {
     });
 
     test('every non-trigger step has an inbound edge', () {
-      // Sanity: every non-trigger step must declare at least one trigger
+      // Sanity: every step that does work must declare at least one trigger
       // (listen on some upstream source), otherwise the engine would never
-      // fire it. The trigger node itself is the single root with no triggers.
+      // fire it. The trigger node itself is the single root with no triggers,
+      // and an Agent node is a definition the engine never schedules.
       for (final def in allSeeds) {
         for (final step in def.steps) {
-          if (step.kind == StepKind.trigger) {
+          if (step.kind == StepKind.trigger || step.kind == StepKind.resource) {
             continue;
           }
           expect(
@@ -271,8 +328,12 @@ void main() {
       expect(verify.config.prompt, contains('{{open_findings_ledger}}'));
       // Nobody grades their own work: the verifier is not one of the
       // agents a reviewer step runs as.
-      final reviewerAgents = {for (final r in reviewers) r.config.agentId};
-      expect(reviewerAgents, isNot(contains(verify.config.agentId)));
+      final reviewerAgents = {for (final r in reviewers) ...r.config.agentRefs};
+      expect(verify.config.agentRefs, isNotEmpty);
+      expect(
+        reviewerAgents.intersection(verify.config.agentRefs.toSet()),
+        isEmpty,
+      );
       for (final tool in [
         'confirm_review_node',
         'dismiss_review_node',
@@ -489,7 +550,8 @@ void main() {
       final collect = pr.step('collect_dismissed')!;
       final recheck = pr.step('recheck_dismissed')!;
       expect(collect.bodyKey, BuiltInBodyKeys.prReviewCollectDismissed);
-      expect(recheck.config.agentId, isNot(verify.config.agentId));
+      expect(recheck.config.agentRefs, isNotEmpty);
+      expect(recheck.config.agentRefs, isNot(verify.config.agentRefs));
       expect(
         recheck.config.extras['conversationTitle'],
         isNot(verify.config.extras['conversationTitle']),
@@ -680,17 +742,21 @@ void main() {
     test('ticket_to_pr implements then opens a draft PR in parallel', () {
       final t2p = seeds.firstWhere((d) => d.pipelineId == 'ticket_to_pr');
       expect(t2p.isEnabled, isFalse);
-      expect(t2p.step('implement')?.config.agentId, agentIds.coder);
+      expect(t2p.step('implement')?.config.agentRefs, [
+        BuiltInAgent.engineer.stepId,
+      ]);
       // The coder pushes through the run gateway and opens the PR with
       // open_pull_request: a shell step's forge token cannot do either.
       final openPr = t2p.step('open_pr')!;
       expect(openPr.kind, StepKind.listen);
       expect(openPr.bodyKey, BuiltInBodyKeys.promptAgent);
-      expect(openPr.config.agentId, agentIds.coder);
+      expect(openPr.config.agentRefs, [BuiltInAgent.engineer.stepId]);
       expect(openPr.config.outputKey, 'pr_number');
       expect(openPr.config.prompt, contains('open_pull_request'));
       expect(openPr.config.script, isNull);
-      expect(t2p.step('self_review')?.config.agentId, agentIds.engineer);
+      expect(t2p.step('self_review')?.config.agentRefs, [
+        BuiltInAgent.engineer.stepId,
+      ]);
       // Comment joins open_pr + self_review.
       final comment = t2p.step('comment')!;
       expect(comment.kind, StepKind.join);
@@ -780,7 +846,9 @@ void main() {
       final release = seeds.firstWhere((d) => d.pipelineId == 'release_notes');
       expect(release.isEnabled, isFalse);
       expect(release.step('collect')?.bodyKey, BuiltInBodyKeys.bashScript);
-      expect(release.step('draft')?.config.agentId, agentIds.librarian);
+      expect(release.step('draft')?.config.agentRefs, [
+        BuiltInAgent.librarian.stepId,
+      ]);
     });
 
     test('release_notes fails loudly when the pull request is unreadable', () {
@@ -850,10 +918,12 @@ void main() {
       expect(digest.inputs.map((i) => i.key), contains('space_id'));
     });
 
-    test('index_code dispatches the librarian when one is provided', () {
+    test('index_code dispatches the librarian', () {
       final index = seeds.firstWhere((d) => d.pipelineId == 'index_code');
       expect(index.step('index')?.bodyKey, BuiltInBodyKeys.indexCode);
-      expect(index.step('analyze')?.config.agentId, agentIds.librarian);
+      expect(index.step('analyze')?.config.agentRefs, [
+        BuiltInAgent.librarian.stepId,
+      ]);
       expect(index.step('analyze')?.triggers.single.sourceStepIds, ['space']);
       // The room opens AFTER the indexer, and only on the gate's "true"
       // branch: a run only earns a conversation — and the checkout that comes
@@ -869,9 +939,9 @@ void main() {
       expect(index.step('index')?.triggers.single.sourceStepIds, ['trigger']);
       // The room checks out only the repo being indexed, not every workspace
       // repo (heavy IO/FS) — repoId is always in the payload (RepoAdded event /
-      // required repo input) — and opens with only the librarian.
+      // required repo input).
       expect(space.config.repoIds, ['{{repo_id}}']);
-      expect(space.config.extras['agentIds'], [agentIds.librarian]);
+      expect(indexCodePipeline(workspaceId).toJson(), index.toJson());
       expect(
         index.step('analyze')?.config.extras['spaceId'],
         '{{$kPipelineSpaceStateKey}}',
@@ -888,12 +958,6 @@ void main() {
       );
       expect(input.type, PipelineInputType.boolean);
       expect(input.defaultValue, isFalse);
-      // The agentless form has no analysis, so it offers no such choice.
-      expect(
-        indexCodePipeline(workspaceId).inputs.map((i) => i.key),
-        isNot(contains(IndexCodePipeline.analyzeInputKey)),
-      );
-      expect(indexCodePipeline(workspaceId).step(gateId), isNull);
 
       const done = {'trigger', 'index', gateId};
       // "false": both analysis nodes are skipped and the run still ENDS — a
@@ -948,7 +1012,6 @@ void main() {
       // carry a space node and point its agent steps at it.
       const dispatchBodies = {
         BuiltInBodyKeys.promptAgent,
-        BuiltInBodyKeys.teamDispatch,
         BuiltInBodyKeys.humanGate,
         BuiltInBodyKeys.forEach,
       };
@@ -1056,17 +1119,6 @@ void main() {
         );
       }
     });
-
-    test(
-      'indexCodePipeline produces the standalone pipeline without analyze',
-      () {
-        final standalone = indexCodePipeline(workspaceId);
-        expect(standalone.pipelineId, 'index_code');
-        expect(standalone.step('index'), isNotNull);
-        expect(standalone.step('analyze'), isNull);
-        expect(standalone.step('index\$terminal'), isNotNull);
-      },
-    );
 
     test('skillAnalysisPipeline scans, then terminates off the scan', () {
       final skills = skillAnalysisPipeline(workspaceId);
@@ -1385,7 +1437,7 @@ void main() {
         BuiltInBodyKeys.messagingPostSpace,
         BuiltInBodyKeys.notify,
         BuiltInBodyKeys.condition,
-        BuiltInBodyKeys.teamDispatch,
+        BuiltInBodyKeys.agentDefine,
         BuiltInBodyKeys.humanGate,
         BuiltInBodyKeys.cleanupRepos,
         BuiltInBodyKeys.forEach,
@@ -1399,9 +1451,6 @@ void main() {
         BuiltInBodyKeys.meetingIdentifySpeakers,
         BuiltInBodyKeys.meetingUpdateTranscript,
         BuiltInBodyKeys.meetingAssemblePlayback,
-        BuiltInBodyKeys.orchestrationMarkPhase,
-        BuiltInBodyKeys.orchestrationPersistDeliverable,
-        BuiltInBodyKeys.orchestrationAwaitApproval,
       ]) {
         expect(key, isNotEmpty);
       }

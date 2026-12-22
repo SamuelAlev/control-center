@@ -118,7 +118,7 @@ DownstreamPlan planDownstream({
   while (changed) {
     changed = false;
     for (final s in definition.steps) {
-      if (s.kind == StepKind.trigger || s.kind == StepKind.terminal) {
+      if (!s.kind.doesWork) {
         continue;
       }
       if (existSet.contains(s.id)) {
@@ -162,7 +162,7 @@ DownstreamPlan planDownstream({
 
   final toRun = <String>[];
   for (final s in definition.steps) {
-    if (s.kind == StepKind.trigger || s.kind == StepKind.terminal) {
+    if (!s.kind.doesWork) {
       continue;
     }
     // A resumable step owns a row but has never run to completion, so the

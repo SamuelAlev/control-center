@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
@@ -34,7 +35,7 @@ class WakeMapper {
         workspaceId: row.workspaceId,
         spaceId: row.spaceId,
         conversationId: row.conversationId,
-        agentId: row.agentId,
+        runRole: RunRole.fromWire(row.runRole),
         reason: reason,
         lane: lane,
         payload: row.payload,
@@ -70,7 +71,7 @@ class WakeMapper {
     workspaceId: Value(wake.workspaceId),
     spaceId: Value(wake.spaceId),
     conversationId: Value(wake.conversationId),
-    agentId: Value(wake.agentId),
+    runRole: Value(wake.runRole.wire),
     reason: Value(wake.reason.wire),
     lane: Value(wake.lane.wire),
     payload: Value(wake.payload),

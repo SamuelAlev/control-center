@@ -1,18 +1,17 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_link.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/project_visuals.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_picker_dialog.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticket_start_with_ai.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -82,7 +81,6 @@ void showTicketContextMenu({
   overlay.insert(entry);
 }
 
-
 sealed class _MenuEntry {
   const _MenuEntry();
 }
@@ -119,7 +117,6 @@ class _MenuDivider extends _MenuEntry {
   const _MenuDivider();
 }
 
-
 List<_MenuEntry> _buildEntries({
   required BuildContext context,
   required WidgetRef ref,
@@ -130,9 +127,8 @@ List<_MenuEntry> _buildEntries({
   final l10n = AppLocalizations.of(context);
   final workflow = ref.read(ticketWorkflowServiceProvider);
   final linkService = ref.read(ticketLinkServiceProvider);
-  final agents =
-      ref.read(workspaceAgentsProvider(workspaceId)).asData?.value ??
-      const <Agent>[];
+  final people = ref.read(ticketAssigneesProvider(workspaceId));
+  final me = ref.read(currentUserIdProvider);
   final projects =
       (ref.read(workspaceProjectsProvider(workspaceId)).asData?.value ??
               const <Project>[])
@@ -181,12 +177,11 @@ List<_MenuEntry> _buildEntries({
       ),
   ];
 
-  // Assignee submenu.
   final assigneeChildren = <_MenuEntry>[
     _MenuAction(
       leading: const TicketAssigneeAvatar(name: null, size: 18),
       label: l10n.unassigned,
-      selected: ticket.assignedAgentId == null,
+      selected: ticket.assignedUserId == null,
       onTap: () {
         unawaited(
           runTicketWrite(
@@ -196,39 +191,21 @@ List<_MenuEntry> _buildEntries({
         dismiss();
       },
     ),
-    _MenuAction(
-      leading: TicketAssigneeAvatar(name: l10n.messageAuthorYou, size: 18),
-      label: l10n.messageAuthorYou,
-      selected: ticket.isAssignedToUser,
-      onTap: () {
-        final me = ref.read(currentUserIdProvider);
-        if (me != null) {
-          unawaited(
-            runTicketWrite(
-              () => workflow.assign(
-                ticket.id,
-                workspaceId: workspaceId,
-                assigneeId: me,
-                assigneeType: PrincipalType.user,
-              ),
-            ),
-          );
-        }
-        dismiss();
-      },
-    ),
-    for (final a in agents)
+    for (final person in people)
       _MenuAction(
-        leading: TicketAssigneeAvatar(name: a.name, size: 18),
-        label: a.name,
-        selected: ticket.assignedAgentId == a.id,
+        leading: TicketAssigneeAvatar(
+          name: ticketAssigneeOptionLabel(l10n, person, me: me),
+          size: 18,
+        ),
+        label: ticketAssigneeOptionLabel(l10n, person, me: me),
+        selected: ticket.assignedUserId == person.userId,
         onTap: () {
           unawaited(
             runTicketWrite(
               () => workflow.assign(
                 ticket.id,
                 workspaceId: workspaceId,
-                assigneeId: a.id,
+                assignedUserId: person.userId,
               ),
             ),
           );
@@ -333,7 +310,31 @@ List<_MenuEntry> _buildEntries({
       ),
   ];
 
+  final conversationId = ticket.conversationId;
   return [
+    if (conversationId != null)
+      _MenuAction(
+        leading: Icon(
+          AppIcons.messageSquare,
+          size: 16,
+          color: _hintColor(context),
+        ),
+        label: l10n.ticketOpenConversation,
+        onTap: () {
+          dismiss();
+          openTicketConversation(context, ticket, conversationId);
+        },
+      )
+    else if (!ticket.isTerminal)
+      _MenuAction(
+        leading: Icon(AppIcons.sparkles, size: 16, color: _hintColor(context)),
+        label: l10n.ticketStartWithAi,
+        onTap: () {
+          dismiss();
+          unawaited(startTicketWithAi(context, ref, ticket));
+        },
+      ),
+    if (conversationId != null || !ticket.isTerminal) const _MenuDivider(),
     _MenuSub(
       leading: Icon(
         AppIcons.circleDashed,
@@ -440,7 +441,6 @@ Future<void> _confirmDelete(
     context.go(ticketsRoute(workspaceId));
   }
 }
-
 
 /// Width of a menu panel. Submenus flip to the other side when there isn't
 /// room for two panels side by side.

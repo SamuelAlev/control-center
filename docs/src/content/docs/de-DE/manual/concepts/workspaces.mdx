@@ -2,7 +2,7 @@
 title: Arbeitsbereiche und Mehrbenutzerbetrieb
 description: Warum jedes Projekt in seiner eigenen isolierten Datenbank liegt, wie Menschen und Agenten als gleichberechtigte Akteure zusammenarbeiten und wie sich Anwesenheit von gespeicherten Daten unterscheidet.
 slug: de-DE/handbuch/konzepte/arbeitsbereiche
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Ein **Arbeitsbereich** ist die Grenze um ein Projekt oder eine Codebasis (zum Beispiel `api-service` oder `frontend-v2`). Alles darin (Agenten, Repositories, Bereiche, Dokumente, Tickets, Gedächtnis, Pipelines und Mitglieder) bleibt vollständig von jedem anderen Arbeitsbereich getrennt.
@@ -17,7 +17,7 @@ Da die Isolation durch getrennte Dateien statt durch einen Abfragefilter erzwung
 
 ## Arbeitsbereiche erstellen, exportieren und löschen
 
-Nur der **Server-Eigentümer** legt Arbeitsbereiche an (ein Arbeitsbereichs-Admin kann das nicht). Der Ersteller wird zum **Eigentümer** des Arbeitsbereichs. Jeder neue Arbeitsbereich startet mit sechs Agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), integrierten Pipelines und Start-Eval-Suiten.
+Nur der **Server-Eigentümer** legt Arbeitsbereiche an (ein Arbeitsbereichs-Admin kann das nicht). Der Ersteller wird zum **Eigentümer** des Arbeitsbereichs. Jeder neue Arbeitsbereich startet mit den integrierten Pipelines und den Start-Eval-Suiten; sein Standardmodell legst du unter **Einstellungen → Arbeitsbereich → Modelle** fest.
 
 Da ein Arbeitsbereich eine einzige Datenbankdatei ist, sind Exportieren und Verschieben eine Dateikopie (nur Datenbanken; siehe [Sichern und Wiederherstellen](/de-DE/handbuch/anleitungen/sichern-und-wiederherstellen/)). Nur der **Eigentümer** des Arbeitsbereichs kann ihn löschen.
 

@@ -2,7 +2,7 @@
 title: Espaces de travail et collaboration à plusieurs
 description: Pourquoi chaque projet vit dans sa propre base de données isolée, comment les personnes et les agents collaborent comme acteurs de même niveau, et en quoi la présence diffère des données enregistrées.
 slug: fr-CA/manuel/concepts/espaces-de-travail
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 La frontière autour d'un projet ou d'une base de code (par exemple `api-service` ou `frontend-v2`) est **un espace de travail**. Tout ce qui se trouve à l'intérieur (agents, dépôts, espaces, documents, tickets, mémoire, pipelines et membres) reste entièrement séparé de tout autre espace de travail.
@@ -17,7 +17,7 @@ Comme l'isolation est assurée par des fichiers séparés plutôt que par un fil
 
 ## Création, exportation et suppression des espaces de travail
 
-Seul le **propriétaire du serveur** crée des espaces de travail (un administrateur d'espace de travail ne le peut pas). Le créateur devient le **propriétaire** de l'espace de travail. Chaque nouvel espace démarre avec six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), les pipelines intégrés et des suites d'évaluation de départ.
+Seul le **propriétaire du serveur** crée des espaces de travail (un administrateur d’espace de travail ne le peut pas). Le créateur devient le **propriétaire** de l’espace de travail. Chaque nouvel espace de travail démarre avec les pipelines intégrés et des suites d’évaluation de départ ; son modèle par défaut se règle sous **Paramètres → Espace de travail → Modèles**.
 
 Comme un espace de travail est un seul fichier de base de données, l'exporter et le déplacer revient à copier un fichier (bases de données seulement, voir [Sauvegarder et restaurer](/fr-CA/manuel/guides/sauvegarder-et-restaurer/)). Seul le **propriétaire** de l'espace de travail peut le supprimer.
 

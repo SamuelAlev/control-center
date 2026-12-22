@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
@@ -14,11 +13,15 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart'
     show NodeType;
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart'
+    show kAgentRunningBodyKeys;
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_agent_issues.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_node_agents_section.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/call_pipeline_fields.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/condition_config_editor.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/goal_pursue_extras_section.dart';
-import 'package:control_center/features/pipelines/presentation/widgets/node_agent_picker.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_fields.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_header.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_section.dart';
@@ -37,13 +40,13 @@ class NodeConfigEditor extends StatefulWidget {
     super.key,
     required this.step,
     required this.nodeType,
-    required this.allSteps,
-    required this.inputs,
-    required this.workspaceAgents,
+    required this.definition,
+    required this.issues,
     required this.workspaceRepos,
     required this.workspaceSpaces,
     required this.callablePipelines,
     required this.onChange,
+    required this.onOpenStep,
     required this.onDelete,
   });
 
@@ -54,15 +57,19 @@ class NodeConfigEditor extends StatefulWidget {
   /// the panel and says what the node does.
   final NodeType? nodeType;
 
-  /// All steps in the pipeline: they label route-key fields, and with
-  /// [inputs] they decide which variables this node can read.
-  final List<PipelineStepDefinition> allSteps;
+  /// The pipeline being edited: its steps label route-key fields and, with
+  /// its inputs, decide which variables this node can read; its Agent nodes
+  /// are the ones [step] links.
+  final PipelineDefinition definition;
 
-  /// The inputs a manual run of the pipeline asks for.
-  final List<PipelineInput> inputs;
+  /// [step]'s validation issues.
+  final List<PipelineIssue> issues;
 
-  /// Agents in the active workspace (for the agent autocomplete).
-  final List<Agent> workspaceAgents;
+  /// Every step of [definition].
+  List<PipelineStepDefinition> get allSteps => definition.steps;
+
+  /// The inputs a manual run of [definition] asks for.
+  List<PipelineInput> get inputs => definition.inputs;
 
   /// Repos in the active workspace, for the checkout-scope selector shown on
   /// the node that OPENS a conversation.
@@ -79,6 +86,9 @@ class NodeConfigEditor extends StatefulWidget {
   /// Called whenever the user edits a field.
   final void Function(PipelineStepDefinition updated) onChange;
 
+  /// Selects another node (a linked Agent node).
+  final ValueChanged<String> onOpenStep;
+
   /// Called when the user clicks the delete button.
   final VoidCallback onDelete;
 
@@ -94,7 +104,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
   late TextEditingController _outputCtrl;
   late TextEditingController _timeoutCtrl;
   late TextEditingController _retryCtrl;
-  late TextEditingController _teamIdCtrl;
   late TextEditingController _schemaCtrl;
   late TextEditingController _retentionDaysCtrl;
 
@@ -114,7 +123,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
   /// `itemKey`. Built for the selected node's body only ([_textExtraKeys]).
   var _extraCtrls = <String, TemplateTextController>{};
   String? _reducer;
-  String? _dispatchMode;
   bool _continueOnFail = false;
 
   /// Whether the space node also opens a conversation in the room
@@ -180,7 +188,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
     _retryCtrl = TextEditingController(
       text: c.retryPolicy == null ? '' : '${c.retryPolicy!.maxAttempts}',
     );
-    _teamIdCtrl = TextEditingController(text: c.teamId ?? '');
     _schemaCtrl = TextEditingController(
       text: c.outputSchema == null ? '' : jsonEncode(c.outputSchema),
     );
@@ -200,7 +207,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
         key: TemplateTextController(text: _extraText(key, c.extras[key])),
     };
     _reducer = c.reducer;
-    _dispatchMode = c.dispatchMode;
     _continueOnFail = c.continueOnFail;
     _createsConversation = c.createsConversation;
     _extras = Map<String, dynamic>.from(c.extras);
@@ -233,7 +239,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
     _outputCtrl,
     _timeoutCtrl,
     _retryCtrl,
-    _teamIdCtrl,
     _retentionDaysCtrl,
     _schemaCtrl,
     _conversationTitleCtrl,
@@ -266,15 +271,9 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
   /// Without a name the step writes into the space's standing conversation, so
   /// a fan-out of steps interleaves every agent's turn into one thread. That
   /// makes the title part of the node's configuration, not an internal detail.
-  bool get _namesAStream => const {
-    BuiltInBodyKeys.promptAgent,
-    BuiltInBodyKeys.teamDispatch,
-    BuiltInBodyKeys.forEach,
-    BuiltInBodyKeys.humanGate,
-    kGoalPursueBodyKey,
-  }.contains(widget.step.bodyKey);
+  bool get _namesAStream => kAgentRunningBodyKeys.contains(widget.step.bodyKey);
 
-  void _emit({String? agentId, Map<String, dynamic>? extras}) {
+  void _emit({Map<String, dynamic>? extras}) {
     _extras = extras ?? _extras;
     final title = _conversationTitleCtrl.text.trim();
     // The conversation TOGGLE lives on the space node only. Its title is shared
@@ -361,7 +360,10 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
           label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
           prompt: _promptCtrl.text.isEmpty ? null : _promptCtrl.text,
           script: _scriptCtrl.text.isEmpty ? null : _scriptCtrl.text,
-          agentId: agentId ?? widget.step.config.agentId,
+          // Read at emit time, never cached: a link drawn on the canvas since
+          // the last keystroke must survive this edit.
+          agentRefs: widget.step.config.agentRefs,
+          agent: widget.step.config.agent,
           inputKeys: cleanInputs,
           repoIds: _repoIds,
           outputKey: _outputCtrl.text.trim().isEmpty
@@ -374,15 +376,24 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
               : StepRetryPolicy(maxAttempts: maxAttempts),
           continueOnFail: _continueOnFail,
           timeoutMs: timeoutMs,
-          teamId: _teamIdCtrl.text.trim().isEmpty
-              ? null
-              : _teamIdCtrl.text.trim(),
-          dispatchMode: _dispatchMode,
           extras: _extras,
         ),
       ),
     );
   }
+
+  /// The selected step with [config], everything else as it is.
+  PipelineStepDefinition _withConfig(PipelineNodeConfig config) =>
+      PipelineStepDefinition(
+        id: widget.step.id,
+        kind: widget.step.kind,
+        bodyKey: widget.step.bodyKey,
+        triggers: widget.step.triggers,
+        waitForStepIds: widget.step.waitForStepIds,
+        x: widget.step.x,
+        y: widget.step.y,
+        config: config,
+      );
 
   void _updateKind(StepKind kind) {
     widget.onChange(
@@ -475,12 +486,7 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
     final isGoal = bodyKey == kGoalPursueBodyKey;
     // Every body that dispatches one agent with a prompt: the loop runs it
     // per item, the gate asks it to approve.
-    final usesAgent = const {
-      BuiltInBodyKeys.promptAgent,
-      BuiltInBodyKeys.forEach,
-      BuiltInBodyKeys.humanGate,
-      kGoalPursueBodyKey,
-    }.contains(bodyKey);
+    final usesAgent = _namesAStream;
     final isLoop = bodyKey == BuiltInBodyKeys.forEach;
     final prompt = NodeFieldLabel(
       label: isGoal ? l10n.nodeConfigObjective : l10n.nodeConfigPrompt,
@@ -492,15 +498,13 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
       ),
     );
     final isCondition = bodyKey == BuiltInBodyKeys.condition;
-    final isTeam = bodyKey == BuiltInBodyKeys.teamDispatch;
     final routerEdges = [
       for (final src in _edges.keys)
         if (byId[src]?.kind == StepKind.router) src,
     ];
     final choosesStart = kind == StepKind.listen || kind == StepKind.join;
 
-    // The stream this node's agent writes into. It sits with the agent (or
-    // the team) when the node has one, and in a section of its own when not.
+    // The stream this node's agent writes into, beside the prompt.
     final room = NodeRoomField(
       key: ValueKey('room-${widget.step.id}'),
       steps: widget.allSteps,
@@ -538,23 +542,22 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
               child: VariableField(controller: _labelCtrl),
             ),
           ]),
+          PipelineNodeIssues(
+            issues: widget.issues,
+            nameOf: (id) => byId[id]?.config.label ?? id,
+          ),
           if (usesAgent)
-            _section('task', l10n.nodeSectionTask, [
-              NodeFieldLabel(
-                label: l10n.nodeConfigAgent,
-                child: NodeAgentPicker(
-                  // Re-seed the field when the selected node (and thus its
-                  // staged agent) changes.
-                  key: ValueKey('agent-${widget.step.id}'),
-                  agents: {
-                    for (final a in widget.workspaceAgents)
-                      '${a.name} · ${a.title}': a.id,
-                  },
-                  selectedAgentId: widget.step.config.agentId,
-                  hint: l10n.nodeConfigAgentHint,
-                  onSelected: (id) => _emit(agentId: id),
-                ),
+            _section('agents', l10n.pipelineAgentsSection, [
+              PipelineNodeAgentsSection(
+                workspaceId: widget.definition.workspaceId,
+                step: widget.step,
+                definition: widget.definition,
+                onConfig: (config) => widget.onChange(_withConfig(config)),
+                onOpenStep: widget.onOpenStep,
               ),
+            ]),
+          if (usesAgent)
+            _section('task', l10n.pipelineNodeSectionPrompt, [
               prompt,
               room,
               streamName,
@@ -564,7 +567,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
               GoalPursueExtrasSection(
                 key: ValueKey('goal-${widget.step.id}'),
                 extras: _extras,
-                agentId: widget.step.config.agentId,
                 objective: widget.step.config.prompt,
                 onChanged: (extras) => _emit(extras: extras),
               ),
@@ -612,30 +614,6 @@ class _NodeConfigEditorState extends State<NodeConfigEditor> {
                   _emit();
                 },
               ),
-            ]),
-          if (isTeam)
-            _section('team', l10n.team, [
-              NodeFieldLabel(
-                label: l10n.nodeConfigTeamId,
-                child: CcTextField(controller: _teamIdCtrl),
-              ),
-              NodeFieldLabel(
-                label: l10n.nodeConfigDispatchMode,
-                child: CcSelect<String>(
-                  options: const [
-                    CcSelectOption(value: 'allParallel', label: 'allParallel'),
-                    CcSelectOption(value: 'manager', label: 'manager'),
-                  ],
-                  value: _dispatchMode,
-                  onChanged: (v) {
-                    setState(() => _dispatchMode = v);
-                    _emit();
-                  },
-                ),
-              ),
-              prompt,
-              room,
-              streamName,
             ]),
           if (isLoop)
             _section(

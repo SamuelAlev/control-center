@@ -27,8 +27,7 @@ class RigMapper {
     id: row.id,
     workspaceId: row.workspaceId,
     surface: RigSurface.fromWire(row.surface) ?? RigSurface.computer,
-    backend:
-        EnclosureBackend.fromWire(row.backend) ?? EnclosureBackend.qemuHvf,
+    backend: EnclosureBackend.fromWire(row.backend) ?? EnclosureBackend.qemuHvf,
     status: RigStatus.fromStorage(
       phase: row.phase,
       detail: row.statusDetail,
@@ -38,9 +37,9 @@ class RigMapper {
     display: row.displayWidth != null && row.displayHeight != null
         ? RigDisplaySize(row.displayWidth!, row.displayHeight!)
         : null,
-    createdBy: Principal.tryParse(row.createdBy) ?? UserPrincipal(row.createdBy),
+    createdBy:
+        Principal.tryParse(row.createdBy) ?? UserPrincipal(row.createdBy),
     conversationId: row.conversationId,
-    agentId: row.agentId,
     workerId: row.workerId,
     controller: Principal.tryParse(row.controller),
     controlHeldSince: row.controlHeldSince,
@@ -65,7 +64,6 @@ class RigMapper {
         displayWidth: Value(rig.display?.width),
         displayHeight: Value(rig.display?.height),
         conversationId: Value(rig.conversationId),
-        agentId: Value(rig.agentId),
         workerId: Value(rig.workerId),
         createdBy: rig.createdBy.wire,
         controller: Value(rig.controller?.wire),

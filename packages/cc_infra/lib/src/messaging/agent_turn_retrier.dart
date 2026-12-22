@@ -1,5 +1,6 @@
 import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
@@ -7,18 +8,21 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 
-/// Starts the run that replaces a failed turn (`MessagingService.dispatchAgent`).
+/// Starts the run that replaces a failed turn of [runRole] in
+/// [conversationId] (`MessagingService`). [modelOverride] (`adapter/model`)
+/// and [effortOverride] replace the agent's settings for this run only.
 /// Returns the new turn's message id, or null when the dispatch was refused.
 typedef RetryDispatch =
     Future<String?> Function({
       required String workspaceId,
       required String spaceId,
-      required String agentId,
+      required String conversationId,
+      required RunRole runRole,
       required String prompt,
       required WakeContext wakeContext,
       String? requestedByUserId,
-      String? conversationId,
       String? modelOverride,
+      String? effortOverride,
       List<String> promptImageRefs,
       List<MentionedDocumentContext> mentionedDocuments,
     });
@@ -75,12 +79,14 @@ class AgentTurnRetrier {
   ///
   /// Does nothing when the turn is gone or cannot be retried: a repeated press
   /// is expected, and the clients' own view catches up with the stored one.
-  /// Throws [WorkspaceMismatchException] when the message is not in [spaceId].
+  /// Throws [WorkspaceMismatchException] when the message is not in
+  /// [spaceId].
   Future<void> retry({
     required String workspaceId,
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
+    String? effortOverride,
     String? requestedByUserId,
   }) async {
     final key = (workspaceId, failedMessageId);
@@ -131,13 +137,14 @@ class AgentTurnRetrier {
       final retryId = await _dispatch(
         workspaceId: workspaceId,
         spaceId: spaceId,
-        agentId: failed.senderId,
+        conversationId: failed.conversationId,
+        runRole: AgentTurnRetryPolicy.roleOf(failed),
         prompt: _prompt(failed, input?.prompt),
         // A person pressed Retry: the new run is their message's.
         wakeContext: const WakeContext.userMessage(),
         requestedByUserId: requestedByUserId,
-        conversationId: failed.conversationId,
         modelOverride: modelOverride,
+        effortOverride: effortOverride,
         promptImageRefs: input?.promptImageRefs ?? const [],
         mentionedDocuments: input?.mentionedDocuments ?? const [],
       );

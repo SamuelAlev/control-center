@@ -11,7 +11,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 import 'package:uuid/uuid.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -29,15 +29,13 @@ void main() {
     global = createTestGlobalDatabase();
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, ws);
-    await seedAgent(dbs.of(ws), 'agent-1');
-    await seedAgent(dbs.of(ws), 'agent-2');
+    await seedConversation(dbs.of(ws), 'conv-1');
     factRepo = DaoMemoryFactRepository(dbs);
     conflictRepo = DaoMemoryConflictRepository(dbs);
     edgeRepo = DaoEpisodicEdgeRepository(dbs);
     workingRepo = DaoWorkingMemoryItemRepository(dbs);
     final resolveDomain = ResolveOrCreateDomainUseCase(
       domainRepository: DaoMemoryDomainRepository(dbs),
-      grantRepository: DaoMemoryAccessGrantRepository(dbs),
     );
     record = RecordMemoryFactUseCase(
       factRepository: factRepo,
@@ -188,7 +186,7 @@ void main() {
     },
   );
 
-  test('AC: SHMR flags a cross-agent contradiction', () async {
+  test('AC: SHMR flags a contradiction across domains', () async {
     // Same topic, DIFFERENT domains → no write-time conflict (that scopes to
     // domain+topic), but SHMR clusters them by content and flags the clash.
     await record.record(
@@ -196,14 +194,12 @@ void main() {
       domain: 'backend',
       topic: 'primary database',
       content: 'the primary database is postgres',
-      authoredByAgentId: 'agent-1',
     );
     await record.record(
       workspaceId: ws,
       domain: 'data',
       topic: 'primary database',
       content: 'the primary database is mysql',
-      authoredByAgentId: 'agent-2',
     );
 
     final harmonize = HarmonizeMemoryUseCase(
@@ -226,7 +222,7 @@ void main() {
         WorkingMemoryItem(
           id: uuid.v4(),
           workspaceId: ws,
-          agentId: 'agent-1',
+          conversationId: 'conv-1',
           content: 'learned that the deploy script needs sudo',
           memoryType: MemoryType.learning,
           createdAt: now,
@@ -236,7 +232,7 @@ void main() {
         WorkingMemoryItem(
           id: uuid.v4(),
           workspaceId: ws,
-          agentId: 'agent-1',
+          conversationId: 'conv-1',
           content: 'transient note that should expire',
           memoryType: MemoryType.context,
           createdAt: now.subtract(const Duration(hours: 2)),
@@ -248,12 +244,15 @@ void main() {
         workingMemory: workingRepo,
         recordFact: record,
       );
-      final report = await service.sleep(workspaceId: ws, agentId: 'agent-1');
+      final report = await service.sleep(
+        workspaceId: ws,
+        conversationId: 'conv-1',
+      );
 
       expect(report.factsCreated, greaterThanOrEqualTo(1));
       expect(report.evicted, greaterThanOrEqualTo(1));
 
-      final remaining = await workingRepo.getForAgent(ws, 'agent-1');
+      final remaining = await workingRepo.getForConversation(ws, 'conv-1');
       expect(remaining, isEmpty);
 
       final facts = await factRepo.getActiveByWorkspace(ws);

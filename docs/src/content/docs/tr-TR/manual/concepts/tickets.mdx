@@ -1,48 +1,48 @@
 ---
-title: Biletler, pipeline'lar ve orkestrasyon
-description: Bir iş, tek biletlerden ve korumalı ajan devrinden tekrarlanabilir DAG pipeline'larına ve onaylanmış tüm ekip orkestrasyonlarına kadar nasıl ilerler.
+title: Biletler, pipeline'lar ve alt sohbetler
+description: İşin, YZ ile başlatılan tek biletlerden, bir görevi bölen alt sohbetlerden ve tekrarlanabilir DAG pipeline'larına kadar nasıl ilerlediği.
 slug: tr-TR/kilavuz/kavramlar/biletler
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center, işin adımlarının ne kadar net olduğuna bağlı olarak işi düzenlemenin üç yolunu sunar:
 
 | Şunu yapmak istediğinizde…                          | Şunu kullanın                                                |
 | --- | --- |
-| Tek bir görevi takip etmek veya tek bir ajana vermek | **Biletler** (ve bir alandaki mesajlar) |
+| Tek bir işi izlemek ya da bir ajana vermek | **Biletler** (ve bir alandaki mesajlar) |
 | Zaten bildiğiniz bir süreci her seferinde aynı şekilde çalıştırmak | **Pipelines** |
-| Büyük bir hedefi belirtip planı bir ekibin önermesine izin vermek | **Orkestrasyon** |
+| Büyük bir hedef belirtip bir ajanın bunu bölmesine ve parçaları takip etmesine izin vermek | **Orkestrasyon** modu ve alt sohbetler |
 
-## Biletler ve devretme
+## Biletler ve YZ ile başlat
 
-Bir **bilet** iş kaydeder (başlık, durum, sahip, öncelik, bağlantılar, hiyerarşi), yürütmeyi kaydetmez. Bir bileti bir ajana atamak, bir çalıştırma başlatmadan sahipliği kaydeder. (Bir **ekibe** atamak lideri uyandırır ve bir **Bilet atandı** pipeline tetikleyicisi otomatik olarak başlatabilir.)
+Bir **bilet** işi kaydeder (başlık, durum, sahip, öncelik, bağlantılar, hiyerarşi), yürütmeyi kaydetmez. Biletler kişilere atanır. **YZ ile başlat**, biletin alanında, çalışma alanının varsayılan modeli üzerinde bir konuşma açar; bu konuşmanın ajanı bileti üzerinde çalışır. Bilet bu konuşmaya bir bağlantı tutar; bu yüzden ikinci kez başlatmak onu açar. Bir **Bilet atandı** pipeline tetikleyicisi de işi otomatik olarak başlatabilir.
 
-- **Ayna + katman:** Linear gibi eşitlenen izleyiciler için satıcı *aynayı* (başlık, açıklama, öncelik, durum, etiketler, URL) sahiplenir; Control Center *katmanı* (atama, devretme, alan bağlantısı, üst öğe, proje, bağlı PR'lar) sahiplenir. Silme yalnızca yereldir, bu yüzden eşitlenen biletler bir sonraki eşitlemede geri gelebilir.
+- **Ayna ve katman:** Linear gibi eşitlenen izleyiciler için satıcı *aynayı* (başlık, açıklama, öncelik, durum, etiketler, URL) sahiplenir; Control Center *katmanı* (atama, alan ve konuşma bağlantıları, üst öğe, proje, bağlı PR'lar) sahiplenir. Silme yalnızca yereldir; bu yüzden eşitlenen biletler bir sonraki eşitlemede geri gelebilir.
 - **Yaşam döngüsü korumaları:** ajanlar `backlog → open → inProgress → inReview → done` akışını izlemek zorundadır (ayrıca `blocked`, `failed`, `cancelled`). İnsanlar, bitmiş biletleri yeniden açmak dahil, herhangi bir durumu serbestçe seçebilir.
-- **Korumalı devretme:** `delegate_task`, `delegate_ticket` ve `ask_agent` sunucu tarafı denetimleri çalıştırır: en fazla **3** zincir derinliği, döngü yok, devreden otonomisi ≤ devredenin otonomisi ve paylaşılan bütçe zarfı. Bir alt bilet sonuçlandığında devreden ajan uyanır.
+- **İşi bölme:** biletin konuşması içinde ajan parçaları [alt sohbetlere](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) verir; bunlar bitince rapor verir. Sunucu sınırları derinliği, sayıyı ve mesaj hızını sınırlar.
 
 ## Pipeline'lar (tekrarlanabilir iş akışları)
 
 Bir **pipeline**, kaydedilmiş bir adım grafiğidir; bir **çalıştırma** ise paylaşılan durum, maliyetler ve sunucu yeniden başlatmaları boyunca devam edebilen tek bir yürütmedir.
 
 - **Adım türü ve gövde:** *tür* zamanlamayı kontrol eder (hepsi başarılı olduktan sonra, hepsi bittikten sonra veya bir yönlendirici dalda); *gövde* işin kendisidir (ajan istemi, bash betiği, PR yorumu, onay kapısı, hedef).
+- **Ajanlar pipeline içinde yaşar:** bir **Ajan** düğümü talimatları, bir modeli, bir efor ayarını ve bir beceri listesini tutar. Ajan çalıştıran adımlar bir ya da daha fazla Ajan düğümüne bağlanır, kendi tanımlarını yapar ya da ikisini birden yapar; hiçbir şey pipeline'ın dışını göstermez.
 - **Odalar ve durum:** bir **Konuşmayı aç** adımı, alt akış ajan adımları için paylaşılan bir çalışma kopyası oluşturur (her adım kendi adlandırılmış konuşmasını alır). Adımlar, birbirini doğrudan çağırmak yerine, `{{key}}` yer tutucuları ve azaltıcılar aracılığıyla paylaşılan bir durum torbası üzerinden veri aktarır.
 - **Tetikleyiciler:** elle, zamanlama, webhook veya 24 alan olayı. Elle olmayan tetikleyiciler bir kişi olmadan çalışır (bu yüzden bunları etkinleştirmek genellikle bir çalışma alanı yöneticisi gerektirir). Yerleşik 14 pipeline'dan sekizi devre dışı gelir — **pipeline anahtarı, tetikleyici değil, onları açar**.
 - **Yerleşikler:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` ve `skill_analysis` her zaman açıktır; `workspace_backup` varsayılan olarak açıktır; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` ve `pr_digest` kapalı gelir.
-- **Başarısızlık destekleri:** 24 saatten uzun süre askıya alınan adımlar (orkestrasyon onayları ve hedefler hariç) ve yeniden başlatmayla kesilen, idempotent olmayan adımlar, körü körüne yeniden çalıştırmak yerine başarısız olur. Yeniden denemeler, `continueOnFail` uygulanmadan önce doğrusal veya üstel geri çekilme kullanır.
+- **Başarısızlık destekleri:** 24 saatten uzun süre askıya alınan adımlar (hedefler hariç) ve yeniden başlatmayla kesilen, idempotent olmayan adımlar, körü körüne yeniden çalıştırılmak yerine başarısız olur. Yeniden denemeler, `continueOnFail` uygulanmadan önce doğrusal ya da üstel geri çekilme kullanır.
 
-## Orkestrasyon (bir kez planla, deterministik çalıştır)
+## Orkestrasyon modu (böl, takip et, rapor ver)
 
-Bir orkestratöre (genellikle `ceo`) büyük bir hedef verdiğinizde, yapılandırılmış bir öneri döndürür: yeniden ifade edilmiş **hedef**, **roller** (mevcut veya yeni işe alımlar), **alt bilet DAG'i**, isteğe bağlı **araştırma/tartışma**, **sentez** ve bir **bütçe**; bunlar bir üst bilete ve paylaşılan alana bağlanır.
+**Orkestrasyon** modundaki bir konuşmaya büyük bir hedef verdiğinizde, ajanı kendisi hiçbir şeyi düzenlemez: işi, her biri bir başlık ve kendi kendine yeten bir görev içeren [alt sohbetlere](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) böler, bunlar rapor verdikçe onları takip eder, geri gelenleri denetler ve size rapor verir. Alt sohbetler, her zamanki gibi aynı çalışma kopyası üzerinde düzenleme yapar. Başlatabileceği şey, herhangi bir alt sohbetle aynı sınırlara, koruma önlemlerinize (bir çalıştırmayı başlatmak onay isteyebilir) ve çalışma alanı bütçesine tabidir.
 
-- **Ajanlar planlar, insanlar onaylar:** ajanların bir planı onaylamasını sağlayan bir araç yoktur. Plan Studio'da onaylandıktan sonra deterministik bir işlev bunu gerçek bir pipeline'a dönüştürür (sıfır LLM çağrısı), yeni rolleri bir **ekip** içine işe alır, üst bileti bir **proje** altında toplar ve çalıştırmayı sizin adınıza başlatır.
-- **Bütçe tavanı:** her yeni adımdan önce sunucu harcamayı bütçeyle karşılaştırır. Tavanda çalıştırma bekletilir (uçuştaki adımlar biter) ta ki talep eden kişi **Sınırı artır** düğmesine tıklayana kadar.
+Her seferinde aynı şekilde çalıştırdığınız bir süreç için bunun yerine bir pipeline olarak kaydedin. Bir pipeline çalıştırması **Çalıştırma başına maliyet sınırı** taşıyabilir: sınıra ulaşıldığında çalıştırma, talep eden kişi ya da bir çalışma alanı yöneticisi **Sınırı artır** düğmesine tıklayana kadar bekletilir (uçuştaki adımlar tamamlanır).
 
 ## İlgili kılavuzlar
 
 - [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
 - [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
-- [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/)
+- [Alt sohbetlerle ve paralel alanlarla çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 
 ## İlgili kavramlar
 

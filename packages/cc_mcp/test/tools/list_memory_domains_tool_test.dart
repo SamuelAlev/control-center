@@ -85,7 +85,6 @@ void main() {
           label: 'Tech Stack',
           description: 'Technology choices',
           createdAt: now,
-          createdByRole: 'ceo',
         ),
         MemoryDomain(
           id: 'd-2',
@@ -94,7 +93,6 @@ void main() {
           label: 'Security',
           description: null,
           createdAt: now,
-          createdByRole: 'ceo',
         ),
       ]);
 
@@ -184,7 +182,6 @@ void main() {
           name: 'ws1-domain',
           label: 'WS1',
           createdAt: now,
-          createdByRole: 'ceo',
         ),
         MemoryDomain(
           id: 'd-2',
@@ -192,7 +189,6 @@ void main() {
           name: 'ws2-domain',
           label: 'WS2',
           createdAt: now,
-          createdByRole: 'ceo',
         ),
       ]);
 

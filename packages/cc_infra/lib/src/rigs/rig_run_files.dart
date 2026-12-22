@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_file_transfer.dart';
 import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:path/path.dart' as p;
@@ -12,9 +13,9 @@ import 'package:path/path.dart' as p;
 typedef RigRunWorkdir =
     String? Function({
       required String workspaceId,
-      required String agentId,
       required String spaceId,
-      required String? conversationId,
+      required String conversationId,
+      required RunRole runRole,
     });
 
 /// The folder under a run's working directory that files pulled out of a rig

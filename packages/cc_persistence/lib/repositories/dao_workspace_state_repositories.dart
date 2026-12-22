@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:cc_domain/core/domain/repositories/editor_layout_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/editor_layout_cache_kinds.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_escalation_repository.dart';
-import 'package:cc_domain/features/plan_studio/domain/repositories/plan_divergence_repository.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:drift/drift.dart';
@@ -95,71 +92,5 @@ class DaoApprovalEscalationRepository implements ApprovalEscalationRepository {
             escalatedAt: _now(),
           ),
         );
-  }
-}
-
-/// Drift-backed [PlanDivergenceRepository] over each workspace's
-/// `plan_divergences` table.
-class DaoPlanDivergenceRepository implements PlanDivergenceRepository {
-  /// Creates the repository over the per-workspace databases.
-  DaoPlanDivergenceRepository(this._dbs);
-
-  final WorkspaceDatabaseManager _dbs;
-
-  @override
-  Future<Map<String, PlanDivergence>> forOrchestration(
-    String workspaceId,
-    String orchestrationId,
-  ) async {
-    final db = _dbs.of(workspaceId);
-    return {
-      for (final row in await (db.select(
-        db.planDivergencesTable,
-      )..where((t) => t.orchestrationId.equals(orchestrationId))).get())
-        row.nodeKey: PlanDivergence(
-          nodeKey: row.nodeKey,
-          reasons: [
-            for (final reason in jsonDecode(row.reasons) as List)
-              if (reason is String) reason,
-          ],
-          at: row.recordedAt,
-          held: row.held,
-        ),
-    };
-  }
-
-  @override
-  Future<void> record(
-    String workspaceId,
-    String orchestrationId,
-    PlanDivergence divergence,
-  ) async {
-    final db = _dbs.of(workspaceId);
-    await db
-        .into(db.planDivergencesTable)
-        .insertOnConflictUpdate(
-          PlanDivergencesTableCompanion.insert(
-            orchestrationId: orchestrationId,
-            nodeKey: divergence.nodeKey,
-            reasons: jsonEncode(divergence.reasons),
-            held: divergence.held,
-            recordedAt: divergence.at,
-          ),
-        );
-  }
-
-  @override
-  Future<void> markResumed(
-    String workspaceId,
-    String orchestrationId,
-    String nodeKey,
-  ) async {
-    final db = _dbs.of(workspaceId);
-    await (db.update(db.planDivergencesTable)..where(
-          (t) =>
-              t.orchestrationId.equals(orchestrationId) &
-              t.nodeKey.equals(nodeKey),
-        ))
-        .write(const PlanDivergencesTableCompanion(held: Value(false)));
   }
 }

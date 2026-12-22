@@ -1,37 +1,58 @@
 ---
-title: تهيئة الوكيل ودورة حياة التذكرة
-description: حقول كيان الوكيل والتعدادات وإعدادات .agents/harness.json وخطافات الصدفة والحالات الحية، وانتقالات حالة التذكرة وحقولها.
+title: إعدادات التشغيل والمحادثات الفرعية ودورة حياة التذكرة
+description: إعدادات التشغيل وحقول المحادثات الفرعية وحدودها، وإعدادات .agents/harness.json، وخطافات الصدفة، وانتقالات حالة التذكرة وحقولها.
 slug: ar-SA/دليل-المستخدم/مرجع/تهيئة-الوكيل
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## حقول كيان الوكيل
+## إعدادات التشغيل
+
+مسار التشغيل ونموذجه وجهده (`RunSettings`):
 
 | الحقل | النوع | ملاحظات |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | المعرّف الفريد ومعرّف مساحة العمل المالكة (إلزامي) |
-| `name`, `title` | `String` | معرّف الإشارة `@` القصير والمسمّى الوظيفي (إلزامي، غير فارغ) |
-| `agentMdPath` | `String` | مسار ملف تعريف الوكيل `.md` |
-| `reportsTo` | `String?` | معرّف الوكيل الأب |
-| `skills` | `AgentSkills` | مجموعة ثابتة من معرّفات المهارات، غير حساسة لحالة الأحرف |
-| `persona`, `systemPrompt` | `String?` | الشخصية السلوكية و**تعليمات الوكيل** المضافة |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (الافتراضي عند null) أو `claude-code`؛ معرّف النموذج |
-| `effort` | `String?` | معرّف مستوى الاستدلال (من `thinkingLevels` الخاصة بالنموذج) |
-| `contextSize` | `int?` | الحد الأقصى لرموز السياق (يحدّ الأداة المدمجة؛ ويقيس Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (الافتراضي) أو `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (الافتراضي)، و`paused` (إيقاف بسبب الميزانية؛ ينتظر ≤7d)، و`archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | الحد الشهري بالميكرودولار (`0` = غير محدود) أو سياسة مشتركة |
-| `silenceTimeoutMinutes` | `int?` | تجاوز (`1–240`) |
-| `maxConcurrentTasks` | `int` | الافتراضي `1` (سعة الحضور) |
-| `strictMode` | `bool` | يُخزَّن باسم **التحقق الصارم من الهوية**؛ غير مستخدم أثناء التشغيل |
-| `createdAt` | `DateTime` | الطابع الزمني للإنشاء |
+| `adapterId` | `String` | المسار: `cc-harness` (Control Center built-in) أو `claude-code` |
+| `modelId` | `String` | نموذج يعرضه المسار لمساحة العمل (`list_models`، و`runModels.list`)؛ يُكتب `adapter/model` |
+| `effort` | `String?` | أحد مستويات الجهد التي يدعمها النموذج؛ لا قيمة له للنموذج الذي لا يملك مستويات |
 
-**`AgentLiveState` المشتقة (ترتيب الفرز):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3، لكل تشغيل فقط) → `succeeded` (4، لكل تشغيل فقط) → `idle` (5) → `neverRun` (6).
+**من أين تأتي:**
+
+| التشغيل | الإعدادات |
+| --- | --- |
+| وكيل المحادثة | إعدادات المحادثة نفسها، وإلا `default_run_settings` الخاصة بمساحة العمل |
+| وكيل المحادثة الفرعية | إعداداتها الخاصة: ما سمّاه `spawn_agent`، وإلا إعدادات أصلها، وتُكتب على المحادثة الفرعية عند بدئها |
+| المدقق (`run_role = checker`) | مدقق الهدف، وإلا مدقق المساحة، وإلا مدقق المحادثة |
+| خطوة خط الأنابيب | الوكيل المضمّن في الخطوة، وإلا أول عقدة وكيل مرتبطة تضبطها، وإلا الافتراضي لمساحة العمل |
+| المهام القصيرة (العناوين، و`/btw`، و`/handoff`، ومقابلة `/goal`) | `small_task_run_settings`، وإلا نموذج سريع من مزوّد الافتراضي، وإلا الافتراضي؛ وإن لم يوجد شيء فهي معطلة |
+
+يُرفض التشغيل الذي لا يملك إعدادات بالرمز `run_settings_missing`، ويُرفض أي مسار أو نموذج أو جهد غير معروف، ولا يُستبدل بغيره أبدًا. يحتاج `conversation.setRunSettings` إلى صلاحية الكتابة في المساحة، ويسري من التشغيل التالي. ويبدأ تغيير المسار جلسة أصلية جديدة.
+
+## المحادثات الفرعية
+
+المحادثة الفرعية صف في `conversations` له أصل. لا تُضبط هذه الحقول إلا على المحادثة الفرعية:
+
+| الحقل | النوع | ملاحظات |
+| --- | --- | --- |
+| `parentConversationId` | `String` | المحادثة التي بدأها وكيلها، في المساحة نفسها |
+| `spawnDepth` | `int` | 1 لمحادثة فرعية لجذر، و2 لمحادثة فرعية لمحادثة فرعية |
+| `title` | `String` | غرضها، من 1 إلى 80 حرفًا، وفريد بين أبناء الأصل نفسه (تحتفظ المحادثة المغلقة بعنوانها) |
+| `task` | `String` | مهمتها، وتُثبَّت في أعلى تبويبها |
+| `runSettings` | `RunSettings` | المسار والنموذج والجهد الذي تستخدمها تشغيلاتها |
+| `skills` | `List<String>?` | مراجع المهارات (`slug` أو `repo:<repoId>:<slug>`)؛ إذا كانت null تُتاح كل مهارات أصلها |
+| `readOnly` | `bool` | ملف تعريف تشغيل للقراءة فقط؛ يُورَث من تشغيل أصل للقراءة فقط |
+| `subAgentState` | enum | `running`، و`queued` (تنتظر خانة تشغيل)، و`idle` (يمكن إيقاظها)، و`stopped` (مغلقة؛ الكتابة فيها تعيد فتحها) |
+
+المحادثة الفرعية دائمًا في وضع الوكيل (`chat`). تتصرف تشغيلاتها باسم الشخص الذي تصرّف له تشغيل أصلها، والتشغيل الذي يبدؤه شخص بالكتابة في المحادثة الفرعية يتصرف باسم ذلك الشخص.
+
+**الحدود:** العمق 2 (الجذر هو 0)، و8 محادثات فرعية غير مغلقة لكل شجرة، و4 قيد التشغيل لكل أصل (البقية في الانتظار)، والرسائل حتى 16,384 حرفًا، و10 رسائل لكل زوج من المحادثات في الدقيقة، و100 رسالة في الشجرة بين رسائل الشخص (`agent_turn_ceiling`).
+
+**أنواع الرفض:** `agent_depth_exceeded`، و`agent_turn_ceiling`، و`agent_roster_full`، و`agent_message_too_long`، و`agent_rate_limited`، و`agent_reply_cycle`، و`agent_bad_reply`، و`agent_bus_busy`، و`agent_question_answered`، و`agent_title_taken`، و`agent_title_invalid`، و`agent_unknown_title`، و`agent_child_closed`، و`agent_not_parent`، و`agent_unknown_model`، و`agent_skills_outside_parent`، و`agent_spawn_failed`، و`budget_blocked` (بدء محادثة فرعية أثناء إيقاف [ميزانية مساحة العمل](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إدارة-التكاليف/#ضبط-ميزانية-شهرية-لمساحة-العمل) للتشغيلات). وما لا يجوز لشخص فعله بمحادثة فرعية: `conversation_child_mode` (تغيير وضعها)، و`conversation_child_archive` (أرشفتها وحدها؛ أغلقها أو أرشف جذرها)، و`conversation_child_fork` (تشعيبها)، و`conversation_child_target` (هدف أو جدولة أو قاعدة إيقاظ أو بدء تذكرة أو جسر دردشة أو خيط عليها)، و`conversation_not_child` (إجراء خاص بالمحادثة الفرعية على جذر). و`/plan` في محادثة فرعية يُرفض بوصفه تغييرًا للوضع. ويجب أن يكون عنوان المحادثة الفرعية من 1 إلى 80 حرفًا، وفريدًا بين إخوتها مع تجاهل حالة الأحرف، ولا يكون أيًّا من `parent` و`all` و`you`.
+
+**الرسائل** (`agent_messages`): `from_conversation_id`، و`to_conversation_id`، و`kind` (`message`، و`question`، و`answer`، و`progress`، و`report`)، و`body`، و`reply_to`، و`created_at`، و`delivered_at`. تُسجَّل الرسالة قبل تسليمها، ولا تبدأ ملاحظة `progress` تشغيلًا أبدًا.
 
 ## `.agents/harness.json` (الأداة المدمجة)
 
-تُحمَّل أولًا من مجلد عمل التشغيل، ثم من `agents/<slug>/` (جميع المفاتيح اختيارية؛ يُتجاهل `hooks` داخل هذا الملف):
+تُحمَّل من مجلد عمل التشغيل (جميع المفاتيح اختيارية؛ يُتجاهَل `hooks` داخل هذا الملف):
 
 | المفتاح | الافتراضي | الأثر |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## خطافات الصدفة (لمالك الخادم فقط)
 
-توضع يدويًا في `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (سكربتات قابلة للتنفيذ مع shebang، ومهلة 30 ثانية، وتعمل داخل صندوق الحماية دون أي بيانات اعتماد):
+توضع يدويًا في `<data dir>/_agent_hooks/<workspace id>/hooks.json`، وتسري على كل تشغيل في مساحة العمل (سكربتات قابلة للتنفيذ مع shebang، ومهلة 30 ثانية، وتعمل داخل صندوق الحماية دون أي بيانات اعتماد):
 
 | المفتاح | متى | سلوك رمز الخروج |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **الأولوية (Linear 0–4):** `0` `none`، و`1` `urgent`، و`2` `high`، و`3` `medium`، و`4` `low`.
 - **المزوّدون:** `local` (الافتراضي)، و`linear` (مرآة بعيدة)؛ ويظهر `jira` و`clickup` بوصفهما قريبًا. تُخزَّن مزامنة GitHub Issues بصيغة `provider: local` + `originKind: externalSync`.
 - **المصدر:** `manual` (الافتراضي)، و`externalSync` (سحب من المزوّد). المعلنة وغير المستخدمة: `pipelineStep`، و`agentDelegation`، و`recovery`.
+- **المكلَّف:** شخص (`assignedUserId`). **ابدأ بالذكاء الاصطناعي** (`tickets.startWithAi`، أو `start_ticket_with_ai` من تشغيل) يفتح محادثة في مساحة التذكرة بالنموذج الافتراضي لمساحة العمل، ويخزّنها في `conversationId`؛ ورفض الطلب يكون بالرموز `ticket_already_started`، و`ticket_closed`، و`ticket_space_missing`، و`run_settings_missing`.
 - **العلاقات:** الحواف المخزّنة `blocks` و`relates_to` و`duplicate_of` (إضافة إلى `parentTicketId`) تشتق `blockedBy` و`blocking` و`relatedTo` و`duplicateOf` و`duplicatedBy` و`subIssueOf` و`parentOf`.
 - **نقطة التحكم في التعديل:** يتحقق `TicketWorkflowService` من ملكية مساحة العمل (`WorkspaceMismatchException`)، ويستخدم إعادة المحاولة المتفائلة عبر `version`، ويفرض الانتقالات إلا إذا فُرض التجاوز.
-- **حقول المرآة مقابل حقول الطبقة:** المرآة (`provider`، `externalKey`، `url`، `title`، `description`، `priority`، `labels`، `status`، `rawStatus`) مقابل الطبقة (`parentTicketId`، `projectId`، `assignedAgentId`، `assigneeType`، `assignedTeamId`، `delegatedByAgentId`، `delegatedFromConversationId`، `delegationDepth`، `delegationRootTicketId`، `spaceId`، `linkedPrIds`، `collaborators`).
+- **حقول المرآة مقابل حقول الطبقة:** المرآة (`provider`، و`externalKey`، و`url`، و`title`، و`description`، و`priority`، و`labels`، و`status`، و`rawStatus`) مقابل الطبقة (`parentTicketId`، و`projectId`، و`assignedUserId`، و`delegatedFromConversationId`، و`delegationDepth`، و`delegationRootTicketId`، و`spaceId`، و`conversationId`، و`linkedPrIds`، و`collaborators`).
 
 ## انظر أيضًا
 
-- [إنشاء الوكلاء وتهيئتهم](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إنشاء-وكيل/)
+- [اختيار النموذج والجهد](/ar-SA/دليل-المستخدم/أدلة-إرشادية/اختيار-النموذج/)
+- [العمل مع المحادثات الفرعية والمساحات المتوازية](/ar-SA/دليل-المستخدم/أدلة-إرشادية/وكلاء-بالتوازي/)
 - [التذاكر والمشاريع](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إدارة-التذاكر/)
 - [خطوات خط الأنابيب وأحداث النطاق](/ar-SA/دليل-المستخدم/مرجع/خطوات-خط-الأنابيب/)

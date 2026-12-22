@@ -29,6 +29,11 @@ Future<String?> createUntitledConversation(
         spaceId: spaceId,
         title: '',
         mode: Mode.chat,
+        // The person's last model pick is offered by the composer chip and
+        // written on the first send, so the new conversation starts unset.
+        runSettings: null,
+        instructions: null,
+        skills: null,
       );
   ref.track(
     AnalyticsEvents.conversationCreated(

@@ -4,9 +4,6 @@ part of 'rig_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$RigDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $RigSessionsTableTable get rigSessionsTable =>
       attachedDatabase.rigSessionsTable;
   $RigActionLogTableTable get rigActionLogTable =>
@@ -17,13 +14,6 @@ mixin _$RigDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
 class RigDaoManager {
   final _$RigDaoMixin _db;
   RigDaoManager(this._db);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$RigSessionsTableTableTableManager get rigSessionsTable =>
       $$RigSessionsTableTableTableManager(
         _db.attachedDatabase,

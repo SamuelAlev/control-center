@@ -31,6 +31,7 @@ class PipelineRunDto {
     this.totalCostMicros = 0,
     this.totalTokens = 0,
     this.dryRun = false,
+    this.maxCostMicros,
     this.canRaiseCap,
   }) : state = state ?? <String, dynamic>{};
 
@@ -67,6 +68,7 @@ class PipelineRunDto {
     totalCostMicros: (json['total_cost_micros'] as num?)?.toInt() ?? 0,
     totalTokens: (json['total_tokens'] as num?)?.toInt() ?? 0,
     dryRun: json['dry_run'] as bool? ?? false,
+    maxCostMicros: (json['max_cost_micros'] as num?)?.toInt(),
     canRaiseCap: json['can_raise_cap'] as bool?,
   );
 
@@ -100,9 +102,13 @@ class PipelineRunDto {
   final int totalTokens;
   final bool dryRun;
 
+  /// The run's cost cap in micro-dollars (`max_cost_micros`), or null for
+  /// none.
+  final int? maxCostMicros;
+
   /// Whether the viewer may raise the cap a held run waits on
   /// (`can_raise_cap`): computed per caller by the server, present only on a
-  /// run held at its orchestration's budget.
+  /// run held at its cost cap.
   final bool? canRaiseCap;
 
   Map<String, dynamic> toJson() => {
@@ -131,6 +137,7 @@ class PipelineRunDto {
     'total_cost_micros': totalCostMicros,
     'total_tokens': totalTokens,
     'dry_run': dryRun,
+    'max_cost_micros': ?maxCostMicros,
     'can_raise_cap': ?canRaiseCap,
   };
 }
@@ -220,28 +227,29 @@ class PipelineDto {
     this.isBuiltIn = false,
     this.isEnabled = true,
     this.maxParallelRuns,
+    this.maxCostMicros,
     this.version = 1,
   });
 
-  factory PipelineDto.fromJson(Map<String, dynamic> json) =>
-      PipelineDto(
-        pipelineId: json['pipeline_id'] as String,
-        workspaceId: json['workspace_id'] as String,
-        name: json['name'] as String? ?? '',
-        description: json['description'] as String?,
-        steps: ((json['steps'] as List?) ?? const [])
-            .whereType<Map<Object?, Object?>>()
-            .map((s) => s.cast<String, dynamic>())
-            .toList(),
-        inputs: ((json['inputs'] as List?) ?? const [])
-            .whereType<Map<Object?, Object?>>()
-            .map((i) => i.cast<String, dynamic>())
-            .toList(),
-        isBuiltIn: json['is_built_in'] as bool? ?? false,
-        isEnabled: json['is_enabled'] as bool? ?? true,
-        maxParallelRuns: (json['max_parallel_runs'] as num?)?.toInt(),
-        version: (json['version'] as num?)?.toInt() ?? 1,
-      );
+  factory PipelineDto.fromJson(Map<String, dynamic> json) => PipelineDto(
+    pipelineId: json['pipeline_id'] as String,
+    workspaceId: json['workspace_id'] as String,
+    name: json['name'] as String? ?? '',
+    description: json['description'] as String?,
+    steps: ((json['steps'] as List?) ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((s) => s.cast<String, dynamic>())
+        .toList(),
+    inputs: ((json['inputs'] as List?) ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((i) => i.cast<String, dynamic>())
+        .toList(),
+    isBuiltIn: json['is_built_in'] as bool? ?? false,
+    isEnabled: json['is_enabled'] as bool? ?? true,
+    maxParallelRuns: (json['max_parallel_runs'] as num?)?.toInt(),
+    maxCostMicros: (json['max_cost_micros'] as num?)?.toInt(),
+    version: (json['version'] as num?)?.toInt() ?? 1,
+  );
 
   final String pipelineId;
   final String workspaceId;
@@ -256,6 +264,10 @@ class PipelineDto {
   /// on the wire so a thin-client upsert cannot silently drop a cap the
   /// operator set in the editor.
   final int? maxParallelRuns;
+
+  /// Cost cap per run in micro-dollars (`max_cost_micros`), copied onto each
+  /// run it starts; null (omitted on the wire) for no cap.
+  final int? maxCostMicros;
   final int version;
 
   Map<String, dynamic> toJson() => {
@@ -268,6 +280,7 @@ class PipelineDto {
     'is_built_in': isBuiltIn,
     'is_enabled': isEnabled,
     'max_parallel_runs': maxParallelRuns,
+    'max_cost_micros': ?maxCostMicros,
     'version': version,
   };
 }

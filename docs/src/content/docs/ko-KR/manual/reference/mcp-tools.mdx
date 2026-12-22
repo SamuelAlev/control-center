@@ -2,18 +2,18 @@
 title: MCP 및 내장 에이전트 도구
 description: cc_server가 등록하는 MCP 도구와 내장 하네스 도구, 모드 허용 목록, 코드 모드 제한을 정리한 전체 카탈로그입니다.
 slug: ko-KR/매뉴얼/레퍼런스/mcp-도구
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server`는 포트 `9030`에서 `POST /mcp`와 `GET /sse`를 통해 하나의 MCP(JSON-RPC 2.0, `2024-11-05`) 레지스트리를 제공합니다(코드 그래프와 코드 모드 러너가 모두 있는 전체 서버에서는 **184개 도구**). 외부 MCP 서버는 자체 계층(`mcp__<name>__<tool>`)으로 에이전트 실행에만 나타나며, 외부 MCP 토큰이나 페어링된 기기에는 절대 나타나지 않습니다.
+`cc_server`는 포트 `9030`에서 `POST /mcp`와 `GET /sse`를 통해 하나의 MCP(JSON-RPC 2.0, `2024-11-05`) 레지스트리를 제공합니다(코드 그래프와 코드 모드 러너가 모두 있는 전체 서버에서는 **179개 도구**이며, `repl`은 에이전트 실행에만 나열되므로 외부 MCP 클라이언트는 178개를 봅니다). 외부 MCP 서버는 자체 계층(`mcp__<name>__<tool>`)으로 에이전트 실행에만 나타나며, 외부 MCP 토큰이나 페어링된 기기에는 절대 나타나지 않습니다.
 
 워크스페이스 범위의 도구는 모두 **`workspace_id`** 인수가 필요합니다(전역 예외: `list_workspaces`, 뉴스피드 도구. `search_tool_bm25`와 `list_my_tools`에서는 선택 사항입니다).
 
 ## 직접 도구, 스크립트 전용 도구, 첫 사용 시 로드되는 도구
 
 코드 모드(`repl`)를 사용할 수 있을 때:
-- **직접 호출(항상 전송):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, 그리고 내장 `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, 활성 모드 동사(`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **스크립트에서 호출할 수 없음(첫 사용 시 로드):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, 그리고 `assignee`를 *지정한* `create_ticket`, 그리고 내장 `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **직접 호출(항상 전송):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, 그리고 `spawn_agent`, 내장 `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, 활성 모드 동사(`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, 오케스트레이트 모드에서는 `agent_wait`도).
+- **스크립트에서 호출할 수 없음(첫 사용 시 로드):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, 그리고 `assignee`를 *지정한* `create_ticket`, 내장 `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **스크립트 전용:** 그 밖의 모든 도구(연결된 MCP 서버 포함). 스크립트를 실행할 수 없으면 대신 첫 사용 시 로드됩니다.
 
 ## MCP 도구 카탈로그
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | 현재 모드에서 호출할 수 있는 도구를 키워드로 검색하거나 나열합니다 |
 | `repl` | `tools.<id>(args)`를 호출하는 JavaScript를 실행합니다(`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | 워크스페이스를 나열합니다(전역, `workspace_id` 없음) |
-| `list_agents` | 워크스페이스에 등록된 에이전트를 나열합니다 |
+| `list_models` | 워크스페이스의 실행이 사용할 수 있는 모델을 추론 강도 수준과 함께 `adapter/model` 형식으로 나열 |
 | `list_repos` | 등록된 저장소를 나열합니다(에이전트 호출자에게는 워크트리 경로) |
 | `render_media` | 이미지 하나, 최대 4개의 동영상 또는 애니메이션 프레임, 또는 최대 4페이지의 PDF를 렌더링합니다 |
 
-### 피어 메시징, 위임, 깨우기, 목표
+### 하위 대화, 깨우기, 목표
 
-*(깊이 제한 3, 순환 검사, 쌍당 분당 10회 속도 제한, 자율성 및 예산 상한.)*
+하위 대화 도구는 호출한 대화 자신, 그 하위 대화, 그리고 상위 대화에만 작용하며 대화 ID를 받지 않습니다. 하위 대화는 제목으로 지정합니다. *(깊이 2, 트리당 중지되지 않은 하위 대화 8개, 상위 대화당 실행 중 4개, 메시지 16,384자, 쌍당 분당 메시지 10개.)*
 
 | 도구 | 용도 |
 | --- | --- |
-| `send_to_agent` | 단방향 메시지(`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | 피어에게 질문(`mode: wait` 기본값 600초, 최대 1,800초, 또는 `background`) |
-| `delegate_task` | 다른 에이전트에 할당된, 추적되는 자식 티켓을 만듭니다 |
-| `consult_agent` | 스킬 기준으로 가장 잘 맞는 전문가를 추가하고 디스패치 브리프를 보냅니다 |
-| `agent_activity` | 다른 에이전트의 상태, 도구, 메시지를 깨우지 않고 읽습니다 |
+| `spawn_agent` | 백그라운드에서 하위 대화를 시작합니다(`title`, `task`, `model?`는 `adapter/model` 형식, `effort?`, `skills?`, `read_only?`, `context?`). `title`, 대기 중인지 여부(`queued`), `note`를 반환합니다. 이후 하위 대화는 제목으로 지정합니다. 기본값은 호출자의 모델 |
+| `agent_send` | 제목으로 하위 대화에, `all`이면 모든 하위 대화에, `parent`면 상위 대화에 메시지를 보냅니다(`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`). 유휴 수신자는 깨우며, `progress` 메모는 아무도 깨우지 않습니다. 결과에는 각 전달이 제목과 함께 표시됩니다(`injected`, `consumed`, `woken`, `queued`, `held`) |
+| `agent_wait` | 하위 대화가 안정되거나 메시지가 도착할 때까지 기다립니다(`titles?`, `timeout_seconds` 1–240, 기본 120). 메시지, `settled`된 하위 대화, 사람이 중지해 `held`된 하위 대화와 함께 끝납니다 |
+| `agent_list` | 자신의 하위 대화 목록: 제목, 상태, 모델, 추론 강도, 작업, 읽지 않은 메시지, 지금까지의 비용 |
+| `agent_stop` | 자신의 하위 대화 하나를 완전히 중지합니다(`title`). 더 이상 메시지를 받지 않습니다 |
+| `agent_activity` | 에이전트의 상태, 현재 도구, 마지막 메시지를 깨우지 않고 읽습니다(`agent`: 하위 대화의 제목 또는 `parent`, 또는 `run_id`) |
 | `wake_me` | 깨우기 예약(`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | 이 에이전트의 일정, 감시, 대기 중인 깨우기를 나열하거나 취소합니다 |
 | `goal_status` / `complete_goal` | 활성 목표 상태를 읽거나, 검증을 위해 완료 주장을 제출합니다 |
+
+### 스페이스 메모리
+
+호출자 자신의 스페이스에서만 작동합니다. 쓰기는 스페이스 가드레일 아래에서 워크스페이스 변경으로 처리됩니다.
+
+| 도구 | 용도 |
+| --- | --- |
+| `read_space_memory` | 리비전과 함께 전체 메모리 텍스트, 그리고 첨부 항목 |
+| `update_space_memory` | 텍스트를 덧붙이거나 바꿉니다(`mode`, `text`, `expected_revision`, 바꾸기에는 필수) |
+| `attach_to_space_memory` / `detach_from_space_memory` | 티켓이나 문서를 첨부하거나 분리합니다(최대 20개) |
 
 ### 스킬, 플랜, 아티팩트, 문서
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | 워크스페이스 스킬을 나열하거나 Markdown에서 만듭니다 |
 | `install_skill` / `update_skill` | 고정된 참조의 GitHub 스킬을 설치하거나 업데이트합니다(스캔 게이트 적용) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | 업데이트를 확인하고, 해시를 검증하거나, 로컬 스킬을 `skills-lock.json`에 고정합니다 |
-| `submit_plan` | 플랜 모드 결과물(Plan Studio의 `PlanDocument`) |
-| `create_playbook` / `run_playbook` | 매개변수화된 `{{param}}` 플랜 템플릿을 저장하거나 인스턴스화합니다 |
+| `submit_plan` | 계획 모드의 결과물: 사람이 승인, 다듬기 또는 거절하는 대화 안의 플랜 |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | 풍부한 블록 아티팩트를 게시, 수정 또는 읽습니다 |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 에이전트와 공유된 워크스페이스 문서/캔버스에 접근합니다(`edit_document`에는 `base_revision_id`가 필요합니다) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 실행을 시작한 사람이 열 수 있는 워크스페이스 문서/캔버스에 접근합니다(`edit_document`에는 `base_revision_id`가 필요합니다) |
 
 ### 풀 리퀘스트, 스택, 메시징
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 요청한 멤버로서 동작합니다(소유되지 않은 실행에는 거부됩니다). 삭제와 자동화 변경은 항상 매번 확인을 요청합니다(`controlPlaneDelete` / `automationChange`).
 
 - **스페이스와 대화:** `get_space` *(읽기)*, `create_space`, `update_space`, `share_space`, `delete_space` *(항상 확인)*, `create_conversation`, `update_conversation`.
-- **실행:** `list_runs` *(읽기)*, `stop_run`, `pause_run` *(내장 전용)*, `resume_run`, `message_agent_in_space`.
+- **실행:** `list_runs` *(읽기)*, `stop_run`, `pause_run` *(내장 전용)*, `resume_run`.
+- **티켓:** `start_ticket_with_ai`(워크스페이스 기본 모델로 티켓의 스페이스에 대화를 엽니다).
 - **파이프라인:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(읽기)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(항상 확인)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(항상 확인)*; `list_pipeline_runs`, `get_pipeline_run` *(읽기)*; `start_pipeline`, `retry_pipeline_run`.
 - **일정:** `list_schedules` *(읽기)*, `save_schedule` *(항상 확인)*, `pause_schedule`, `delete_schedule` *(항상 확인)*.
 - **탐색:** `show_in_app`(엔터티 또는 설정 페이지를 앱 내 링크로 해석합니다).
 
 ### 검토, 메모리, 거버넌스, 코드 그래프
 
-- **검토:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **리뷰:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **메모리:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **거버넌스:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **거버넌스:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **코드 그래프(20개 언어):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### 티켓, 파이프라인, 오케스트레이션, 뉴스피드, 환경, Rig
+### 티켓, 파이프라인, 뉴스피드, 환경, Rig
 
-- **티켓:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **팀과 파이프라인:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **오케스트레이션:** `propose_orchestration`.
+- **티켓:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **파이프라인:** `preview_trigger`, `submit_output`.
 - **뉴스피드(전역):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **환경(에이전트 실행 전용):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rig(에이전트 실행 전용):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### 모드 게이팅과 승인
 
-- **`chat`:** 모든 도구. **`plan`:** 읽기 전용 + 메모리/아티팩트/문서/코드 그래프/깨우기/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** 검토 + 커뮤니케이션 + 읽기 + 전체 티켓 동사 + `environment_status`/`environment_logs`. **`orchestrate`:** 읽기/조사 + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** 모든 도구. **`plan`:** 읽기 전용 + 메모리/아티팩트/문서/코드 그래프/깨우기/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** 리뷰 + 커뮤니케이션 + 읽기 + 전체 티켓 동사 + `environment_status`/`environment_logs`. **`orchestrate`:** 읽기/조사, 메모리, 코드 그래프, 하위 대화 도구(`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message`(자신의 대화로), 그리고 모든 모드가 가진 실행 도구(`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`). 파일을 쓰거나, 명령을 실행하거나, 티켓을 바꾸는 도구는 없습니다.
 - **명시적 `requiresApproval` 도구:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **도구가 없는 항목:** 에이전트 고용/편집/해고, 워크스페이스 생성, 프로젝트 관리, 진단(`doctor`), 또는 캘린더/회의/전사본 읽기.
+- **도구가 없는 항목:** 워크스페이스 생성, 프로젝트 관리, 진단(`doctor`), 또는 캘린더/회의/전사본 읽기.
 
 ## 내장 에이전트 도구(하네스 전용)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (백그라운드 명령은 최대 4개 동시 실행) | 스크립트 전용 |
 | `read_output` | `read` | `handle`, `offset`, `limit` | 직접 |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (네트워크 정책을 따름) | 스크립트 전용 |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | 직접 |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (1,000자 이하) | 첫 사용 시 |
 | `search_tools` | `read` | `query`, `limit` (일치한 스키마를 로드합니다) | 직접 (지연 도구가 있는 경우) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | 스크립트 전용 |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | 스크립트 전용 |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); 어댑터: `dart`, `debugpy`, `lldb`, `delve` | 스크립트 전용 |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (셀당 최대 4개 이미지) | 처음 사용 시 |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | 직접 (바이브 모드) |
 
 ### 코드 모드(`repl`) 한도
 

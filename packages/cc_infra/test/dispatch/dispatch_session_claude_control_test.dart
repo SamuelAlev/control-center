@@ -8,8 +8,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -27,8 +27,10 @@ import 'package:cc_infra/src/dispatch/claude_idle_compactor.dart';
 import 'package:cc_infra/src/dispatch/dispatch_session.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/sandboxing/claude_native_session.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// A `claude` that answers stdin line by line, as the real one does. Each
@@ -118,11 +120,6 @@ class _Attempt {
   Iterable<String?> get controlSubtypes => frames
       .where((f) => f['type'] == 'control_request')
       .map((f) => (f['request'] as Map)['subtype'] as String?);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 String _controlSuccess(Map<String, dynamic> frame, Map<String, Object?> body) =>
@@ -276,7 +273,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: null,
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -286,11 +282,18 @@ void main() {
           )),
       backendRegistry: BackendRegistry({'claude': const ClaudeCliBackend()}),
       mcpServersResolver:
-          ({workspaceId, agentId, conversationId, spaceId, runToken}) async =>
+          ({workspaceId, runRole, conversationId, spaceId, runToken}) async =>
               _servers,
       mcpConfigPathResolver:
-          (cwd, {workspaceId, agentId, conversationId, spaceId, runToken}) =>
-              (configFile ?? (_) async => null)(cwd),
+          (
+            cwd, {
+            workspaceId,
+            runRole,
+            conversationId,
+            spaceId,
+            runToken,
+            runLogId,
+          }) => (configFile ?? (_) async => null)(cwd),
       onClaudeUsageWindows: (configDir, w) =>
           windows.add((configDir: configDir, windows: w)),
       claudeSessionStore: store,
@@ -298,8 +301,8 @@ void main() {
       claudeSessionSettings: settings == null ? null : () => settings,
     );
     final session = DispatchSession(
+      actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
       freshHistory: false,
-      readOnly: false,
       deps: deps,
       onResolveHandle:
           ({
@@ -322,12 +325,8 @@ void main() {
       userText: promptParts?.userText ?? 'hello',
       promptParts: promptParts,
       agentDirHostPath: temp.path,
-      modelId: null,
       callerEnv: const {},
-      agentId: compactor == null ? null : 'agent-1',
-      workspaceId: 'ws-1',
       spaceId: 'space-1',
-      conversationId: 'conv-1',
       runLogId: 'run-1',
       mode: Mode.chat,
       claudeAccounts: accounts,
@@ -360,7 +359,6 @@ void main() {
     test(
       'the secret stays off argv and out of the working directory',
       () async {
-        final stale = File('${temp.path}/.mcp.json')..writeAsStringSync('{}');
         final sandbox = _ConversingSandbox(healthy);
         final run = build(sandbox);
 
@@ -370,7 +368,10 @@ void main() {
         expect(attempt.argv, isNot(contains('--mcp-config')));
         expect(attempt.argv, contains('--strict-mcp-config'));
         expect(attempt.argv.join(' '), isNot(contains('secret-token')));
-        expect(stale.existsSync(), isFalse);
+        expect(
+          temp.listSync().map((e) => e.uri.pathSegments.last),
+          isNot(contains(startsWith('.mcp'))),
+        );
       },
     );
 
@@ -440,49 +441,56 @@ void main() {
       );
     });
 
-    test('a server still connecting at session start is not an error', () async {
-      final sandbox = _ConversingSandbox((frame, _) {
-        if (frame['type'] == 'control_request') {
-          return [_controlSuccess(frame, {'added': <String>[]})];
-        }
-        return [
-          jsonEncode({
-            'type': 'system',
-            'subtype': 'init',
-            'session_id': 's',
-            'tools': ['Bash'],
-            'mcp_servers': [
-              {'name': 'control-center', 'status': 'pending'},
-            ],
-          }),
-          jsonEncode({
-            'type': 'stream_event',
-            'event': {
-              'type': 'content_block_delta',
-              'index': 0,
-              'delta': {'type': 'text_delta', 'text': 'hello'},
-            },
-          }),
-          _success(),
-        ];
-      });
-      final run = build(sandbox);
-      final events = run.session.controller.stream.toList();
+    test(
+      'a server still connecting at session start is not an error',
+      () async {
+        final sandbox = _ConversingSandbox((frame, _) {
+          if (frame['type'] == 'control_request') {
+            return [
+              _controlSuccess(frame, {'added': <String>[]}),
+            ];
+          }
+          return [
+            jsonEncode({
+              'type': 'system',
+              'subtype': 'init',
+              'session_id': 's',
+              'tools': ['Bash'],
+              'mcp_servers': [
+                {'name': 'control-center', 'status': 'pending'},
+              ],
+            }),
+            jsonEncode({
+              'type': 'stream_event',
+              'event': {
+                'type': 'content_block_delta',
+                'index': 0,
+                'delta': {'type': 'text_delta', 'text': 'hello'},
+              },
+            }),
+            _success(),
+          ];
+        });
+        final run = build(sandbox);
+        final events = run.session.controller.stream.toList();
 
-      await run.session.run();
-      final all = await events;
+        await run.session.run();
+        final all = await events;
 
-      expect(all.whereType<ErrorEvent>(), isEmpty);
-      expect(
-        all.whereType<DebugEvent>().map((e) => e.content).join(),
-        contains('control-center still connecting'),
-      );
-    });
+        expect(all.whereType<ErrorEvent>(), isEmpty);
+        expect(
+          all.whereType<DebugEvent>().map((e) => e.content).join(),
+          contains('control-center still connecting'),
+        );
+      },
+    );
 
     test('a turn that ends with no reply and no tool call says so', () async {
       final sandbox = _ConversingSandbox((frame, _) {
         if (frame['type'] == 'control_request') {
-          return [_controlSuccess(frame, {'added': <String>[]})];
+          return [
+            _controlSuccess(frame, {'added': <String>[]}),
+          ];
         }
         return [
           _init(),
@@ -507,23 +515,51 @@ void main() {
       );
     });
 
-    test('an older CLI still gets the config file', () async {
-      final config = File('${temp.path}/.mcp.json')
-        ..writeAsStringSync(jsonEncode({'mcpServers': _servers}));
+    test('an older CLI still gets the config file, from a directory only '
+        'its own sandbox is handed', () async {
+      final data = Directory.systemTemp.createTempSync('cc_run_mcp_');
+      addTearDown(() => deleteDirBestEffort(data));
+      final config = File(agentMcpConfigFile('${data.path}/run-mcp', 'run-1'));
       final sandbox = _ConversingSandbox(healthy);
       final run = build(
         sandbox,
         binary: oldClaude,
-        configFile: (_) async => config.path,
+        configFile: (_) async {
+          config
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync(jsonEncode({'mcpServers': _servers}));
+          return config.path;
+        },
       );
 
       await run.session.run();
 
       final attempt = sandbox.attempts.single;
       expect(attempt.argv, contains('--mcp-config'));
+      expect(attempt.argv, contains(config.path));
+      // Not in the overlay the tree's runs share; its directory is this
+      // run's mount, read-only, and nothing wider of the data dir is.
+      expect(p.isWithin(temp.path, config.path), isFalse);
+      final mounts = run.specs.last.bindMounts;
+      expect(
+        mounts.where((m) => m.hostPath == config.parent.path).single.readOnly,
+        isTrue,
+      );
+      expect(
+        mounts.where(
+          (m) => p.isWithin(m.hostPath, data.path) || m.hostPath == data.path,
+        ),
+        isEmpty,
+      );
       expect(attempt.controlSubtypes, isEmpty);
       expect(attempt.prompts, hasLength(1));
       expect(attempt.argv, isNot(contains('--thinking-display')));
+      // The run ended: its directory and its dead secret go (the release
+      // is not awaited by the run's end).
+      for (var i = 0; i < 200 && config.parent.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(config.parent.existsSync(), isFalse);
     });
   });
 
@@ -579,7 +615,7 @@ void main() {
         ],
       );
 
-      await run.session.terminate();
+      await run.session.terminate(endReason: RunEndReason.stoppedByUser);
       await run.done;
       final all = await run.events;
 
@@ -601,7 +637,7 @@ void main() {
       final run = await midTurn((_) => const []);
 
       final stopped = Stopwatch()..start();
-      await run.session.terminate();
+      await run.session.terminate(endReason: RunEndReason.stoppedByUser);
       await run.done;
 
       expect(run.sandbox.destroyed, isTrue);
@@ -619,7 +655,7 @@ void main() {
       await answered.future;
 
       final stopped = Stopwatch()..start();
-      await run.session.terminate();
+      await run.session.terminate(endReason: RunEndReason.stoppedByUser);
       await done;
 
       expect(sandbox.attempts.single.controlSubtypes, ['mcp_set_servers']);
@@ -893,7 +929,7 @@ void main() {
       final turn = compactor.settled.single;
       expect(turn.conversationId, 'conv-1');
       expect(turn.spaceId, 'space-1');
-      expect(turn.agentId, 'agent-1');
+      expect(turn.runRole, RunRole.agent);
       expect(turn.contextTokens, greaterThanOrEqualTo(250000));
       expect(turn.cacheTtl, const Duration(hours: 1));
     });

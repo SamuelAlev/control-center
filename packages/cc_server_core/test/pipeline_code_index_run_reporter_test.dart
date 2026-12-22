@@ -217,18 +217,6 @@ void main() {
     );
   });
 
-  test('the agentless pipeline gets no rows it has no nodes for', () async {
-    final report = open();
-    await report.report(progress);
-    await report.finish(result);
-
-    final run = (await workspaceRuns()).single;
-    expect(
-      (await runs.stepRunsForPipeline(run.id)).map((s) => s.stepId).toSet(),
-      {IndexCodePipeline.triggerStepId, IndexCodePipeline.indexStepId},
-    );
-  });
-
   test('a failure publishes even when nothing was reported', () async {
     // An index that threw before parsing a file (a missing grammar, an
     // unreadable tree) is exactly the run worth surfacing.
@@ -476,17 +464,9 @@ void main() {
   });
 }
 
-/// The librarian-bearing `index_code`, the form a workspace with its
-/// specialists has installed.
+/// The installed `index_code`, with its analysis branch.
 PipelineDefinition _withAnalysis(String workspaceId) => builtInPipelineSeeds(
   workspaceId: workspaceId,
-  agentIds: const BuiltInAgentIds(
-    qa: 'qa',
-    architect: 'architect',
-    engineer: 'engineer',
-    librarian: 'librarian',
-    ceo: 'ceo',
-  ),
 ).firstWhere((d) => d.pipelineId == IndexCodePipeline.id);
 
 /// A run as `PipelineEngine.start` would write it: same pipeline, no watcher
@@ -505,7 +485,7 @@ PipelineRun _engineRun({required String workspaceId, required String id}) =>
 class _Pipelines implements PipelineRepository {
   _Pipelines([this._definition]);
 
-  /// The installed `index_code`; the agentless form when null.
+  /// The installed `index_code`; the seeded one when null.
   final PipelineDefinition? _definition;
 
   @override

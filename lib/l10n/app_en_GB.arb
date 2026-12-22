@@ -13,7 +13,6 @@
   "meetingReRunStarted": "Re-running the summariser on the transcript…",
   "meetingReRunNoTranscript": "There's no transcript to summarise yet.",
   "meetingRecordStop": "Stop & summarise",
-  "orchestrationStatusSynthesizing": "Synthesising",
   "meetingSaveVoiceProfileBody": "Recognise {name} automatically in future meetings by saving their voiceprint.",
   "@meetingSaveVoiceProfileBody": {
     "description": "Body of the save-voice-profile prompt after renaming a speaker",

@@ -28,7 +28,6 @@ void main() {
     String name = 'codebase',
     String label = 'Codebase',
     String? description = 'Code-related facts',
-    String createdByRole = 'coder',
   }) => MemoryDomain(
     id: id,
     workspaceId: workspaceId,
@@ -36,7 +35,6 @@ void main() {
     label: label,
     description: description,
     createdAt: DateTime(2025, 1, 1),
-    createdByRole: createdByRole,
   );
 
   group('upsert', () {
@@ -128,7 +126,6 @@ void main() {
         name: 'security',
         label: 'Security',
         description: 'Security-related facts and policies',
-        createdByRole: 'pm',
       );
       await repo.upsert(original);
 
@@ -136,7 +133,6 @@ void main() {
       expect(result!.name, original.name);
       expect(result.label, original.label);
       expect(result.description, original.description);
-      expect(result.createdByRole, original.createdByRole);
       expect(result.workspaceId, original.workspaceId);
     });
   });

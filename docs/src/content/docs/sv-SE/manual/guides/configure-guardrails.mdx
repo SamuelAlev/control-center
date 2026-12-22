@@ -2,7 +2,7 @@
 title: Skyddsräcken och sandlådepolicyer
 description: Ange regler för tillåt, fråga först eller neka för agenters åtgärder, tillämpa policymallar, testa regler och kontrollera OS-sandlådan på din server.
 slug: sv-SE/handbok/how-to-guider/konfigurera-racken
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center upprätthåller två oberoende lager: **skyddsräcken** (regler för tillåt, fråga först och neka som kontrolleras på servern vid varje verktygsanrop) och **OS-sandlådan** (Seatbelt på macOS, bubblewrap på Linux/WSL2) som konfigureras vid serverstart.
@@ -11,16 +11,20 @@ Control Center upprätthåller två oberoende lager: **skyddsräcken** (regler f
 
 Kräver rollen `admin`. Öppna **Inställningar → Arbetsyta → Agentbehörigheter**:
 
-1. Välj ett omfång: **Arbetsyta**, **Agent** eller **Yta**. Smalare omfång går före (**Yta > Agent > Arbetsyta > Lägesförinställning > Standard**).
+1. Välj ett omfång: **Arbetsyta** eller **Yta**. Smalare omfång går före (**Yta > Arbetsyta > Lägesförinställning > Standard**).
 2. Ställ in varje åtgärd till **Tillåt**, **Fråga först** eller **Neka** (klicka på **Återställ till ärvt** för att ta bort en åsidosättning). Obesvarade frågor med **Fråga först** nekas automatiskt.
    - *Frågar alltid:* **Ta bort ytor, pipelines och körningar** och **Ändra pipelines, triggers och scheman** erbjuder aldrig **Tillåt**.
 3. **Mallar:** under **Policymallar**, tillämpa **Strikt**, **Balanserad** eller **Tillåtande** (alla nekar pushar till `main`, `master`, `release/*` och `production`). Använd **Kopiera policy** / **Klistra in policy** för att kopiera mellan arbetsytor.
-4. **Tänk om-proben:** testa en åtgärd + ett valfritt kommando (t.ex. `git push origin main`), agent, yta och läge för att se det exakta beslutet och den vinnande regeln.
+4. **Tänk om-proben:** testa en åtgärd + ett valfritt kommando (t.ex. `git push origin main`), yta och läge för att se det exakta beslutet och den vinnande regeln.
 
 ### Ständiga godkännanden och autonomireglaget
 
 - **Ständiga godkännanden (`Approve for 8 hours`):** begränsade till ytan och målet (t.ex. grenarna `feature/**`). Granska eller **Återkalla** dem på åtgärdens rad under **Agentbehörigheter → Yta**. De åsidosätter aldrig en **Neka**.
-- **Autonomireglaget:** under en ytas **Hantera deltagare** ställer du in varje agent till **Standard** (= Agera med godkännande), **Bara föreslå** (vägrar grindade åtgärder), **Agera med godkännande** eller **Agera fritt** (hoppar över standardfrågor; uttryckliga regler för **Fråga först** frågar ändå).
+- **Autonomireglaget:** under en ytas **Hantera deltagare** ställer du in ytans agenter till **Standard** (= Agera med godkännande), **Bara föreslå** (vägrar grindade åtgärder), **Agera med godkännande** eller **Agera fritt** (hoppar över standardfrågor; uttryckliga regler för **Fråga först** frågar ändå).
+
+### Delsamtal
+
+Att starta ett [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/) (`spawn_agent`) är åtgärden **Starta körningar i andra ytor och pipelines** (`runStart`), så som standard frågas personen som körningen agerar för innan varje start. En körning som agerar för ingen (pipelineautomatisering, en granskning av en pull request av boten) kan inte starta delsamtal. För att låta agenter starta dem utan att fråga, ställ in åtgärden till **Tillåt** för arbetsytan eller en yta. I **Orkestrera**-läge är det att starta och följa delsamtal lägets eget arbete och frågas inte om.
 
 *Obs:* **Använd nätverket** kontrolleras när körningen startar – **Neka** stänger av sandlådans nätverk. Claude Code:s filläsningar kringgår hooks (begränsade endast av OS-sandlådan).
 
@@ -47,7 +51,7 @@ På macOS frågar körning av binärer från hemkatalogmappar utanför verktygsk
 
 ## Relaterade guider
 
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 - [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
 

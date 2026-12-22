@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cc_domain/features/skills/domain/ports/skill_scan_port.dart';
+import 'package:cc_domain/features/skills/domain/value_objects/skill_ref.dart';
 import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/skills/repo_skill_catalog.dart';
@@ -124,16 +125,25 @@ class RepoSkillProjector {
   /// and its skill frontmatter is autoloaded into a prompt, so it goes through
   /// the same verdict every installed skill does. Null disables projection
   /// entirely rather than projecting ungated content.
+  ///
+  /// [repoIds] (worktree directory name to repository id) and [selection]
+  /// (the run's skill refs; null offers every repository skill) are handed
+  /// to the [catalog]: only the selected `repo:<repoId>:<slug>` skills are
+  /// linked.
   RepoSkillProjector({
     required this.workspaceId,
     required this.overlayDir,
     required this.reposDir,
+    Map<String, String> repoIds = const {},
+    Iterable<SkillRef>? selection,
     SkillScanPort? scanner,
     void Function(String message)? onWarning,
   }) : _onWarning = onWarning,
        catalog = RepoSkillCatalog(
          workspaceId: workspaceId,
          reposDir: reposDir,
+         repoIds: repoIds,
+         selection: selection,
          scanner: scanner,
          onWarning: onWarning,
        );
@@ -157,11 +167,11 @@ class RepoSkillProjector {
 
   String? _projected;
 
-  /// The overlay's `AGENTS.md` as the provisioner left it (a symlink to the
-  /// agent's global profile), captured before the first compose.
+  /// The overlay's `AGENTS.md` as the provisioner left it (none, normally),
+  /// captured before the first compose.
   ///
-  /// Cached because the composed file REPLACES that symlink: re-reading it on
-  /// the second switch of a run would fold the previous repo's section back in
+  /// Cached because the composed file REPLACES it: re-reading it on the
+  /// second switch of a run would fold the previous repo's section back in
   /// and compound on every switch after that.
   String? _baseProfile;
 
@@ -188,10 +198,10 @@ class RepoSkillProjector {
   /// The directories the projection is written into, in the order the adapters
   /// read them.
   ///
-  /// Deliberately NOT `.agents/skills`: in the overlay that path is itself a
-  /// symlink to the agent's GLOBAL config dir, which is shared by every space
-  /// the agent works in. Writing there would leak one space's repo skills into
-  /// all the others and collide with `syncAgentSkillLinks`.
+  /// Deliberately NOT `.agents/skills`: that directory holds the links to the
+  /// workspace skills the run is offered, which the dispatch reconciles on
+  /// every run; mixing the two would let one reconcile delete the other's
+  /// links.
   static const List<String> projectedDirs = ['.claude/skills'];
 
   /// Links every repo's skills into the overlay, and inlines [activeRepo]'s
@@ -293,8 +303,7 @@ class RepoSkillProjector {
   /// For a run that must not act on the checkout's own text (a review of it).
   /// The overlay outlives a run, so a link an earlier run of the same agent
   /// left would otherwise still be there for this one to invoke. `AGENTS.md`
-  /// needs nothing: the provisioner links the plain profile back in before
-  /// every run.
+  /// needs nothing: the provisioner removes it before every run.
   Future<void> withhold() async {
     await _clear();
     _projected = null;
@@ -304,23 +313,17 @@ class RepoSkillProjector {
   /// this projector writes (the links point into the worktrees).
   List<String> get permittedLinkRoots => [reposDir];
 
-  /// Rewrites the overlay's `AGENTS.md` as a REAL file carrying the agent's
-  /// profile plus the active repo's instructions and skill index.
+  /// Writes the overlay's `AGENTS.md` as a REAL file carrying the active
+  /// repo's instructions and skill index.
   ///
-  /// The built-in harness and Claude Code both read this file. Replacing the
-  /// provisioner's symlink is safe and self-healing: `_ensureSymlink` deletes
-  /// a plain file and re-links on the next dispatch, which runs before this
-  /// does.
+  /// The built-in harness and Claude Code both read this file. It is the
+  /// run's own: the provisioner removes it before the next dispatch.
   void _writeAgentsMd(String? repo, List<_LinkedSkill> skills) {
     final file = File(p.join(overlayDir, 'AGENTS.md'));
-    // Only ever replace the provisioner's SYMLINK, an absent file, or a file
-    // this projector already wrote. Anything else is a real file somebody else
-    // owns — on the fallback dispatch path the "overlay" IS the agent's global
-    // config dir, where this name holds the agent's own profile and
-    // overwriting it would destroy it for every space. That path never reaches
-    // here today (it has no worktrees, so no projector is built), but the cost
-    // of being wrong is data loss, so the guard is explicit rather than
-    // inherited from a caller's control flow.
+    // Only ever replace a symlink, an absent file, or a file this projector
+    // already wrote. Anything else is a real file somebody else owns, and the
+    // cost of overwriting it is data loss, so the guard is explicit rather
+    // than inherited from a caller's control flow.
     if (!_ownsAgentsMd &&
         FileSystemEntity.typeSync(file.path, followLinks: false) ==
             FileSystemEntityType.file) {
@@ -374,10 +377,9 @@ class RepoSkillProjector {
     }
     try {
       file.parent.createSync(recursive: true);
-      // The entry is a SYMLINK to the agent's global profile, and a write
-      // follows it — which would edit that profile in place, corrupting it for
-      // every other space the agent works in. Unlink first, then write a
-      // regular file over the empty name.
+      // A write follows a SYMLINK, which would edit its target in place,
+      // outside this overlay. Unlink first, then write a regular file over
+      // the empty name.
       if (FileSystemEntity.isLinkSync(file.path)) {
         Link(file.path).deleteSync();
       }
@@ -388,7 +390,7 @@ class RepoSkillProjector {
     }
   }
 
-  /// The agent profile the provisioner linked in, read through the symlink.
+  /// What the overlay's `AGENTS.md` holds before the first compose.
   static String _readBaseProfile(File file) {
     try {
       return file.existsSync() ? file.readAsStringSync().trimRight() : '';

@@ -99,34 +99,6 @@ void main() {
       expect(kit.proposals.byId['p-1']!.status, ImprovementStatus.accepted);
     });
 
-    test(
-      'an agent note: appended with its marker, restored on rollback',
-      () async {
-        final kit = _Kit();
-        kit.notes.byAgent['agent-1'] = AgentWorkingMemory(
-          id: 'n-1',
-          workspaceId: _ws,
-          agentId: 'agent-1',
-          content: 'Prefer small commits.',
-          updatedAt: _t0,
-        );
-        final accepted = await kit.service.accept(
-          kit.add(
-            kind: ImprovementKind.agentNote,
-            scope: ImprovementScope.agent,
-            targetRef: null,
-          ),
-          userId: 'user-1',
-        );
-        expect(
-          kit.notes.byAgent['agent-1']!.content,
-          'Prefer small commits.\n\n[refine:p-1] Run make gen before make test.',
-        );
-        await kit.service.rollback(accepted, userId: 'user-1');
-        expect(kit.notes.byAgent['agent-1']!.content, 'Prefer small commits.');
-      },
-    );
-
     test('a decided proposal is not decided again', () async {
       final kit = _Kit();
       final p = kit.add();
@@ -152,43 +124,45 @@ void main() {
   });
 
   group('accept and rollback write what they read', () {
-    AgentWorkingMemory note(String content, DateTime at) => AgentWorkingMemory(
-      id: 'n-1',
+    MemoryPolicy policy(String rule) => MemoryPolicy(
+      id: 'pol-1',
       workspaceId: _ws,
-      agentId: 'agent-1',
-      content: content,
-      updatedAt: at,
+      domain: 'build',
+      rule: rule,
+      sourceFactIds: const [],
+      createdAt: _t0,
+      updatedAt: _t0,
     );
 
-    ImprovementProposal noteProposal(_Kit kit) => kit.add(
-      kind: ImprovementKind.agentNote,
-      scope: ImprovementScope.agent,
-      targetRef: null,
+    ImprovementProposal policyProposal(_Kit kit) => kit.add(
+      kind: ImprovementKind.policy,
+      operation: ImprovementOperation.replace,
+      targetRef: 'pol-1',
     );
 
-    test("the agent's own note edit between plan and apply is kept: the "
-        'accept is refused as changed since', () async {
+    test('an edit of the policy between plan and apply is kept: the accept '
+        'is refused as changed since', () async {
       final kit = _Kit();
-      kit.notes.byAgent['agent-1'] = note('Prefer small commits.', _t0);
-      final own = note('Prefer small commits. Rebase daily.', _t0);
-      kit.apply.between = () async => kit.notes.byAgent['agent-1'] = own;
+      kit.policies.byId['pol-1'] = policy('Run the tests.');
+      final own = policy('Run the tests. Twice.');
+      kit.apply.between = () async => kit.policies.byId['pol-1'] = own;
       await expectLater(
-        kit.service.accept(noteProposal(kit), userId: 'user-1'),
+        kit.service.accept(policyProposal(kit), userId: 'user-1'),
         _refused(ImprovementRefusedException.changedSinceKind),
       );
-      expect(kit.notes.byAgent['agent-1'], same(own));
+      expect(kit.policies.byId['pol-1'], same(own));
       expect(kit.proposals.byId['p-1']!.status, ImprovementStatus.proposed);
     });
 
     test('a crash between claim and apply leaves nothing half-done', () async {
       final kit = _Kit();
-      kit.notes.byAgent['agent-1'] = note('Prefer small commits.', _t0);
+      kit.policies.byId['pol-1'] = policy('Run the tests.');
       kit.apply.between = () async => throw StateError('server died');
       await expectLater(
-        kit.service.accept(noteProposal(kit), userId: 'user-1'),
+        kit.service.accept(policyProposal(kit), userId: 'user-1'),
         throwsStateError,
       );
-      expect(kit.notes.byAgent['agent-1']!.content, 'Prefer small commits.');
+      expect(kit.policies.byId['pol-1']!.rule, 'Run the tests.');
       final p = kit.proposals.byId['p-1']!;
       expect(p.status, ImprovementStatus.proposed);
       expect(p.appliedRef, isNull);

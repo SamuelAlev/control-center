@@ -1,45 +1,41 @@
 ---
 title: Despacha tu primer agente
-description: Crea un agente, envíale una tarea en un espacio y revisa la ejecución completada.
+description: Elige un modelo, envía a un agente una tarea en un espacio y revisa la ejecución completada.
 slug: es-MX/manual/tutoriales/primer-agente
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Lo que vas a construir:** tu propio agente configurado, un espacio para conversar con él y una ejecución completada que trabaja sobre una copia aislada de tu repositorio.
+**Lo que vas a construir:** un espacio con una conversación, una ejecución completada que trabaja sobre una copia aislada de tu repositorio y su entrada en la página Ejecuciones.
 
 **Requisitos previos:** [Tu primer espacio de trabajo](/es-MX/manual/tutoriales/primer-espacio-de-trabajo/) completado, con un repositorio registrado y al menos un proveedor de modelos conectado.
 
 <Steps>
 
-1. **Crea un agente**
+1. **Crea un espacio**
 
-   Abre **Ajustes → Espacio de trabajo → Agentes** y haz clic en **Nuevo**. En la pestaña **Ajustes**, completa:
-   - **Nombre:** un identificador corto que se usa después de `@`, como `alice`
-   - **Título:** por ejemplo, `Backend engineer`
-   - **Adaptador:** `Control Center (built-in)`
-   - **Modelo:** cualquier modelo de tu proveedor conectado
-
-   Haz clic en **Guardar cambios**. El agente aparece en la lista con un anillo de estado hueco.
-
-2. **Crea un espacio**
-
-   Haz clic en **+** junto a **Espacios** en la barra lateral, asigna un nombre al espacio, selecciona tu nuevo agente en **Añadir agentes**, deja marcado tu repositorio en **Repos a incluir** y haz clic en **Crear**.
+   Haz clic en **+** junto a **Espacios** en la barra lateral, ponle nombre al espacio, deja marcado tu repositorio en **Repos a incluir** y haz clic en **Crear**.
 
    Control Center prepara una copia independiente del repositorio en su propia rama. Tu checkout local nunca se edita.
 
+2. **Elige un modelo**
+
+   En la barra de herramientas del campo de redacción, haz clic en el chip del modelo. En **Modelo y esfuerzo**, elige un modelo de tu proveedor conectado, define **Esfuerzo** si el modelo ofrece niveles y haz clic en **Aplicar**.
+
+   Si tu espacio de trabajo ya tiene un modelo predeterminado, el chip lo muestra y puedes saltarte este paso.
+
 3. **Envía una tarea**
 
-   Escribe una tarea pequeña y verificable (como agregar una prueba, corregir un problema de lint o renombrar un símbolo) y pulsa Enter. Si solo hay un agente en el espacio, no necesitas mencionarlo con `@`.
+   Escribe una tarea pequeña y verificable (como agregar una prueba, corregir un problema de lint o renombrar un símbolo) y pulsa Intro.
 
    El botón de enviar se convierte en un botón de detener mientras el agente transmite sus pensamientos, llamadas a herramientas y ediciones.
 
-4. **Revisa el registro de ejecución**
+4. **Revisa la ejecución**
 
-   Si el agente hace una pregunta, respóndela directamente en el chat. Cuando termine, abre **Ajustes → Espacio de trabajo → Agentes**, selecciona tu agente y abre **Registros**.
+   Si el agente hace una pregunta, respóndela directamente en el chat. Cuando termine, abre **Observabilidad** en el pie de la barra lateral y haz clic en **Ejecuciones**.
 
-   Verás una fila de ejecución con su estado, duración, marcas de tiempo y adaptador, y el anillo de la lista de agentes se vuelve sólido.
+   Verás una fila con el modelo, el estado, la duración y cómo terminó. Haz clic en ella para ver la transcripción y el registro sin procesar.
 
 </Steps>
 
@@ -47,6 +43,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Resumen
 
-Creaste un agente, le asignaste un espacio y una tarea real, y confirmaste que se ejecutó de forma segura en su propia copia de tu repositorio.
+Elegiste un modelo, diste a la conversación una tarea real y confirmaste que la ejecución funcionó de forma segura en su propia copia de tu repositorio.
 
 **Siguiente:** [Revisa tu primera pull request](/es-MX/manual/tutoriales/primera-pr/) para inspeccionar diffs, comentar y fusionar. Para más contexto, consulta [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/).

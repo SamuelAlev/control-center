@@ -61,10 +61,6 @@ class ListMyToolsTool extends McpTool {
             'Your workspace id (auto-injected). Determines which '
             "conversation's mode gates the catalogue.",
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your agent id (auto-injected).',
-      },
       'conversation_id': {
         'type': 'string',
         'description': 'The conversation id (auto-injected).',
@@ -75,7 +71,6 @@ class ListMyToolsTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
-    final agentId = arguments['agent_id'];
     final conversationId = arguments['conversation_id'];
     final workspaceId = arguments['workspace_id'];
     final withRepl = callerHasRepl(_replAvailable, workspaceId: workspaceId);
@@ -92,7 +87,6 @@ class ListMyToolsTool extends McpTool {
     final Mode? mode = (workspaceId is String && workspaceId.isNotEmpty)
         ? await guard?.resolveMode(
             workspaceId: workspaceId,
-            agentId: agentId is String ? agentId : null,
             conversationId: conversationId is String ? conversationId : null,
           )
         : null;

@@ -38,11 +38,6 @@ class MemoryPolicyRow extends ConsumerWidget {
       tone: policy.active ? null : CcStatusTone.neutral,
       statusLabel: policy.active ? null : l10n.inactive,
       meta: [
-        if (policy.requiredRole != null)
-          SettingsMetaFact(
-            value: policy.requiredRole!.label,
-            icon: AppIcons.user,
-          ),
         if (sources > 0)
           Text(
             sources == 1

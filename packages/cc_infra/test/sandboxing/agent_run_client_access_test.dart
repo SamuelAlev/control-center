@@ -52,7 +52,6 @@ void main() {
       spec: SandboxSpec(
         sessionId: 'run-client',
         workspaceId: 'ws',
-        agentId: 'agent',
         bindMounts: [SandboxBindMount(hostPath: work, guestPath: work)],
         guestWorkdir: work,
         networkEnabled: false,

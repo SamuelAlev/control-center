@@ -1,8 +1,8 @@
 ---
-title: Tickets, Pipelines und Orchestrierung
-description: Wie Arbeit von einzelnen Tickets über geschützte Agenten-Delegation zu wiederholbaren DAG-Pipelines und genehmigten Orchestrierungen des ganzen Teams fließt.
+title: Tickets, Pipelines und Unterkonversationen
+description: Wie Arbeit von einzelnen Tickets, die mit KI gestartet werden, über Unterkonversationen, die eine Aufgabe aufteilen, zu wiederholbaren DAG-Pipelines fließt.
 slug: de-DE/handbuch/konzepte/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center bietet drei Wege, Arbeit zu organisieren, je nachdem, wie klar die Schritte sind:
@@ -11,38 +11,38 @@ Control Center bietet drei Wege, Arbeit zu organisieren, je nachdem, wie klar di
 | --- | --- |
 | Eine Aufgabe verfolgen oder einem Agenten übergeben | **Tickets** (und Nachrichten in einem Bereich) |
 | Einen bekannten Prozess immer gleich ausführen | **Pipelines** |
-| Ein großes Ziel nennen und das Team den Plan vorschlagen lassen | **Orchestrierung** |
+| Ein großes Ziel nennen und einen Agenten die Teile aufteilen und verfolgen lassen | Der Modus **Orchestrierung** und Unterkonversationen |
 
-## Tickets und Delegation
+## Tickets und die Aktion Mit KI starten
 
-Ein **Ticket** erfasst Arbeit (Titel, Status, Eigentümer, Priorität, Links, Hierarchie), nicht deren Ausführung. Einem Agenten ein Ticket zuzuweisen hält nur die Zuständigkeit fest, ohne einen Lauf zu starten. (Die Zuweisung an ein **Team** weckt die Leitung, und ein Auslöser **Ticket zugewiesen** kann eine Pipeline automatisch starten.)
+Ein **Ticket** erfasst Arbeit (Titel, Status, Eigentümer, Priorität, Links, Hierarchie), nicht deren Ausführung. Tickets werden Personen zugewiesen. **Mit KI starten** öffnet eine Unterhaltung im Bereich des Tickets mit dem Standardmodell des Arbeitsbereichs, deren Agent am Ticket arbeitet; das Ticket behält einen Link auf diese Unterhaltung, sodass ein erneuter Start sie stattdessen öffnet. Ein Auslöser **Ticket zugewiesen** in einer Pipeline kann Arbeit ebenfalls automatisch starten.
 
-- **Spiegel und Überlagerung:** bei synchronisierten Trackern wie Linear besitzt der Anbieter den *Spiegel* (Titel, Beschreibung, Priorität, Status, Labels, URL). Control Center besitzt die *Überlagerung* (Zuweisung, Delegation, Bereichsverknüpfung, übergeordnetes Ticket, Projekt, verknüpfte PRs). Löschen geschieht nur lokal, sodass synchronisierte Tickets bei der nächsten Synchronisierung wieder auftauchen können.
+- **Spiegel und Überlagerung:** bei synchronisierten Trackern wie Linear besitzt der Anbieter den *Spiegel* (Titel, Beschreibung, Priorität, Status, Labels, URL). Control Center besitzt die *Überlagerung* (Zuweisung, Links zu Bereich und Unterhaltung, übergeordnetes Ticket, Projekt, verknüpfte PRs). Löschen geschieht nur lokal, sodass synchronisierte Tickets bei der nächsten Synchronisierung wieder auftauchen können.
 - **Lebenszyklus-Leitplanken:** Agenten müssen `backlog → open → inProgress → inReview → done` einhalten (plus `blocked`, `failed`, `cancelled`). Menschen können frei jeden Status wählen, auch um abgeschlossene Tickets wieder zu öffnen.
-- **Geschützte Delegation:** `delegate_task`, `delegate_ticket` und `ask_agent` führen serverseitige Prüfungen durch: maximale Kettentiefe **3**, keine Zyklen, Delegationsautonomie ≤ Autonomie des Delegierenden und gemeinsamer Budgetrahmen. Wenn ein untergeordnetes Ticket abgeschlossen ist, wacht der delegierende Agent auf.
+- **Arbeit aufteilen:** Innerhalb der Unterhaltung des Tickets gibt der Agent Teile an [Unterkonversationen](/de-DE/handbuch/anleitungen/parallele-agenten/) weiter, die sich zurückmelden, sobald sie fertig sind. Server-Grenzen begrenzen Tiefe, Anzahl und Nachrichtenrate.
 
 ## Pipelines (wiederholbare Workflows)
 
 Eine **Pipeline** ist ein gespeicherter Graph aus Schritten; ein **Lauf** ist eine Ausführung mit gemeinsamem Zustand, Kosten und Wiederaufnehmbarkeit über Serverneustarts hinweg.
 
 - **Schrittart vs. Inhalt:** die *Art* steuert die Ausführungsreihenfolge (nachdem alle erfolgreich waren, nachdem alle beendet sind oder an einem Router-Zweig); der *Inhalt* ist die Arbeit (Agenten-Prompt, Bash-Skript, PR-Kommentar, Freigabe-Gate, Ziel).
+- **Agenten sind Teil der Pipeline:** ein **Agent**-Knoten enthält Anweisungen, ein Modell, einen Aufwand und eine Skill-Liste. Schritte, die einen Agenten ausführen, verknüpfen einen oder mehrere Agent-Knoten, definieren eigene oder beides; nichts zeigt außerhalb der Pipeline.
 - **Räume und Zustand:** ein Schritt **Open conversation** legt einen gemeinsamen Checkout für nachgelagerte Agentenschritte an (jeder Schritt erhält seine eigene benannte Unterhaltung). Schritte geben Daten über einen gemeinsamen Zustandsspeicher per `{{key}}`-Platzhalter und Reducer weiter, statt einander direkt aufzurufen.
 - **Auslöser:** manuell, Zeitplan, Webhook oder 24 Domänenereignisse. Nicht manuelle Auslöser laufen ohne eine Person (daher braucht ihre Aktivierung meist einen Arbeitsbereichs-Admin). Acht der 14 integrierten Pipelines sind ab Werk deaktiviert: **der Pipeline-Schalter, nicht der Auslöser, schaltet sie ein**.
 - **Integrierte Pipelines:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` und `skill_analysis` sind immer aktiv; `workspace_backup` ist standardmäßig an; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` und `pr_digest` sind ab Werk ausgeschaltet.
-- **Absicherungen bei Fehlern:** Schritte, die länger als 24 Stunden ausgesetzt sind (außer Orchestrierungsfreigaben und Ziele), sowie nicht idempotente Schritte, die durch einen Neustart unterbrochen wurden, schlagen fehl, statt blind neu zu laufen. Wiederholungen nutzen lineares oder exponentielles Backoff, bevor `continueOnFail` greift.
+- **Absicherungen bei Fehlern:** Schritte, die länger als 24 Stunden ausgesetzt sind (außer Ziele), sowie nicht idempotente Schritte, die ein Neustart unterbrochen hat, schlagen fehl, statt blind neu zu laufen. Wiederholungen nutzen lineares oder exponentielles Backoff, bevor `continueOnFail` greift.
 
-## Orchestrierung (einmal planen, deterministisch ausführen)
+## Modus Orchestrierung (aufteilen, verfolgen, zurückmelden)
 
-Gibst du einem Orchestrator (meist `ceo`) ein großes Ziel, liefert er einen strukturierten Vorschlag: das umformulierte **Ziel**, **Rollen** (bestehende oder neue), ein **Teilticket-DAG**, optional **Recherche/Diskussion**,**Synthese** und ein **Budget**, verankert an einem übergeordneten Ticket und einem gemeinsamen Bereich.
+Gibst du einer Unterhaltung im Modus **Orchestrierung** ein großes Ziel, bearbeitet ihr Agent selbst nichts: Er teilt die Arbeit in [Unterkonversationen](/de-DE/handbuch/anleitungen/parallele-agenten/) auf, jede mit einem Titel und einer in sich geschlossenen Aufgabe, verfolgt sie, während sie sich zurückmelden, prüft, was zurückkommt, und berichtet dir. Seine Unterkonversationen bearbeiten wie gewohnt dieselbe Arbeitskopie. Was er starten darf, begrenzen dieselben Grenzen wie für jede Unterkonversation, deine Leitplanken (der Start eines Laufs kann eine Freigabe verlangen) und das Arbeitsbereichs-Budget.
 
-- **Agenten planen, Menschen genehmigen:** es gibt kein Agenten-Werkzeug, um einen Plan zu genehmigen. Sobald er in Plan Studio genehmigt ist, wandelt eine deterministische Funktion ihn in eine echte Pipeline um (ohne LLM-Aufrufe), stellt neue Rollen in einem **Team** ein, legt das übergeordnete Ticket unter einem **Projekt** ab und startet den Lauf im Namen von dir.
-- **Budgetobergrenze:** vor jedem neuen Schritt prüft der Server die Ausgaben gegen das Budget. Bei Erreichen der Grenze wartet der Lauf (laufende Schritte werden fertig), bis der Anfragende auf **Grenze erhöhen** klickt.
+Für einen Ablauf, den du immer gleich ausführst, speicherst du stattdessen eine Pipeline. Ein Pipeline-Lauf kann eine **Kostenobergrenze** mitführen: Erreicht er sie, hält der Lauf an (laufende Schritte werden fertig), bis der Anfragende oder ein Arbeitsbereichs-Admin auf **Grenze erhöhen** klickt.
 
 ## Verwandte Anleitungen
 
 - [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 - [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
-- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 
 ## Verwandte Konzepte
 

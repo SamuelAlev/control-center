@@ -303,7 +303,7 @@ extension _PipelineDownstream on PipelineEngine {
       return false;
     }
     for (final step in definition.steps) {
-      if (step.kind == StepKind.trigger || step.kind == StepKind.terminal) {
+      if (!step.kind.doesWork) {
         continue;
       }
       if (!settled.contains(step.id)) {

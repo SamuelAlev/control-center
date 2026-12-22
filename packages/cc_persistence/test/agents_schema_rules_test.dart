@@ -8,7 +8,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Records the SQL of every read so a test can ask SQLite how it plans the
@@ -209,7 +209,7 @@ void main() {
         declaredIndexes('agent_run_logs'),
         containsAll([
           'idx_agent_run_logs_started',
-          'idx_agent_run_logs_agent_started',
+          'idx_agent_run_logs_conversation_role_started',
           'idx_agent_run_logs_conversation_started',
         ]),
       );
@@ -222,8 +222,8 @@ void main() {
         BudgetPolicyTableCompanion.insert(
           id: id,
           workspaceId: 'ws',
-          scopeType: 'agent',
-          scopeId: 'agent-1',
+          scopeType: 'workspace',
+          scopeId: 'ws',
           monthlyBudgetMicros: Value(micros),
         ),
       );
@@ -345,9 +345,9 @@ void main() {
   });
 
   group('delete rules', () {
-    test('a run log outlives its conversation, not its agent', () async {
+    test('a run log outlives its conversation', () async {
       await seedConversation(db, 'conv');
-      await seedRunLog(db, 'run', agentId: 'agent');
+      await seedRunLog(db, 'run');
       await db.customStatement(
         "UPDATE agent_run_logs SET conversation_id = 'conv' WHERE id = 'run'",
       );
@@ -359,9 +359,7 @@ void main() {
           )
           .getSingle();
       expect(row.read<String?>('conversation_id'), isNull);
-
-      await db.customStatement("DELETE FROM agents WHERE id = 'agent'");
-      expect(await count('agent_run_logs'), 0);
+      expect(await count('agent_run_logs'), 1);
     });
 
     test('a run log refuses an id that is not a conversation', () async {
@@ -387,23 +385,22 @@ void main() {
       expect(await count('run_call_usages'), 0);
     });
 
-    test('a team member goes with the team', () async {
-      await seedTeam(db, 'team');
-      await seedAgent(db, 'agent');
+    test('the children and the agent bus go with their root', () async {
+      await seedConversation(db, 'conv');
       await db.customStatement(
-        'INSERT INTO rebac_tuples '
-        '(workspace_id, object_type, object_id, relation, '
-        'subject_type, subject_id, subject_relation) '
-        "VALUES ('ws', 'team', 'team', 'member', 'agent', 'agent', '')",
+        'INSERT INTO conversations (id, space_id, workspace_id, title, '
+        'parent_conversation_id, spawn_depth, sub_agent_state, task, '
+        'title_key) '
+        "VALUES ('kid', 'conv', 'ws', 'Kid', 'conv', 1, 'idle', 'look', 'kid')",
       );
-      await db.customStatement("DELETE FROM teams WHERE id = 'team'");
-      final remaining = await db
-          .customSelect(
-            "SELECT COUNT(*) AS n FROM rebac_tuples WHERE object_type = 'team'",
-          )
-          .getSingle();
-      expect(remaining.read<int>('n'), 0);
-      expect(await count('agents'), 1);
+      await db.customStatement(
+        'INSERT INTO agent_messages (id, workspace_id, from_conversation_id, '
+        "to_conversation_id, kind, body, created_at_ms) VALUES ('m1', 'ws', "
+        "'conv', 'kid', 'message', 'go', 0)",
+      );
+      await db.customStatement("DELETE FROM conversations WHERE id = 'conv'");
+      expect(await count('conversations'), 0);
+      expect(await count('agent_messages'), 0);
     });
 
     test(
@@ -518,19 +515,19 @@ void main() {
     }
 
     test('the recent-runs watch walks the start index', () async {
-      await planned.agentDao.watchRecentLogs(20).first;
+      await planned.agentRunLogDao.watchRecentLogs(20).first;
       final plan = await planOfLastRead();
       expect(plan, contains('idx_agent_run_logs_started'));
       expect(plan, isNot(contains('TEMP B-TREE')));
     });
 
     test('the non-terminal read probes the status index', () async {
-      await planned.agentDao.nonTerminalLogs();
+      await planned.agentRunLogDao.nonTerminalLogs();
       expect(await planOfLastRead(), contains('idx_agent_run_logs_status'));
     });
 
     test('the per-conversation list walks its index in order', () async {
-      await planned.agentDao.watchLogsByConversation('ws', 'conv').first;
+      await planned.agentRunLogDao.watchLogsByConversation('ws', 'conv').first;
       final plan = await planOfLastRead();
       expect(plan, contains('idx_agent_run_logs_conversation_started'));
       expect(plan, isNot(contains('TEMP B-TREE')));

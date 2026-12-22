@@ -1,8 +1,8 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/app_locale.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
@@ -11,35 +11,26 @@ import 'package:cc_domain/features/dispatch/domain/prompts/mode_prompts.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_memory_context_use_case.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
+import 'package:cc_domain/src/errors/app_exceptions.dart';
 
 /// The most history, in characters, a dispatch inlines into the prompt.
+/// Older history is fetched on demand, so dispatch stays small and prompt
+/// prefixes stay stable.
 const int maxConversationContextChars = 50000;
 
-/// The history block's character budget for an agent whose window is
-/// [contextTokens] tokens (null: unset).
-///
-/// Capped at [maxConversationContextChars] so dispatch stays small and prompt
-/// prefixes stay stable — older history is fetched on demand. A small window
-/// shrinks it further: history never takes more than a quarter of the window,
-/// at ~4 characters per token, which is the window's own token count.
-int conversationCharacterBudget(int? contextTokens) => contextTokens == null
-    ? maxConversationContextChars
-    : contextTokens.clamp(0, maxConversationContextChars);
-
 /// The fully-resolved result of preparing an agent dispatch, containing
-/// the effective prompt, conversation target, resolved adapter and mode.
+/// the effective prompt, the actor, its resolved adapter and the mode.
 class PreparedDispatch {
   /// Creates a [PreparedDispatch] with the given resolved values.
   const PreparedDispatch({
     required this.effectivePrompt,
     required this.promptParts,
-    required this.effectiveConversationId,
-    required this.agent,
+    required this.actor,
+    required this.adapter,
     required this.mode,
-    required this.resolvedAdapterId,
-    required this.cliName,
-    required this.transport,
     this.rawUserText = '',
   });
 
@@ -60,38 +51,34 @@ class PreparedDispatch {
   /// The user's message verbatim, before any context layering.
   ///
   /// [effectivePrompt] is wrapped as `<context>…</context>\n\n<text>`, which
-  /// means a leading-slash test against it always fails — that is why `/plan`,
-  /// `/goal`, `/loop` and `/skill:<name>` silently did nothing when typed in a
-  /// space. Slash-command parsing reads this field instead.
+  /// means a leading-slash test against it always fails, so `/plan`, `/goal`,
+  /// `/loop` and `/skill:<name>` parsing reads this field instead.
   final String rawUserText;
 
-  /// The effective conversation id to use, if any.
-  final String? effectiveConversationId;
+  /// Who runs: the conversation, the run role and the run settings.
+  final RunActor actor;
 
-  /// The resolved agent, if found.
-  final Agent? agent;
+  /// The lane `actor.settings.adapterId` names. Its `transport` says what a
+  /// read-only run can be held to (`ReadOnlyRunProfile.enforcedOn`).
+  final Adapter adapter;
 
   /// The conversation mode (chat, pr_review, etc.).
   final Mode mode;
 
-  /// The resolved adapter id, if determined.
-  final String? resolvedAdapterId;
+  /// The conversation the run belongs to.
+  String get conversationId => actor.conversationId;
 
-  /// The CLI name for the backend to use.
-  final String cliName;
-
-  /// How the resolved adapter is driven: what a read-only run can be held
-  /// to (`ReadOnlyRunProfile.enforcedOn`).
-  final AdapterTransport transport;
+  /// The CLI name of [adapter].
+  String get cliName => adapter.cliName;
 }
 
-/// Orchestrates the full agent dispatch flow: resolves the agent, builds the
-/// prompt with all layers, determines the mode and adapter and returns a
-/// [PreparedDispatch] ready for the dispatch port.
+/// Orchestrates the agent dispatch flow for one [RunActor]: resolves its
+/// lane, builds the prompt with all layers, determines the mode and returns
+/// a [PreparedDispatch] ready for the dispatch port.
 class DispatchAgentUseCase {
   /// Creates a [DispatchAgentUseCase].
   DispatchAgentUseCase({
-    required this._agentRepo,
+    required this._conversations,
     required this._goalTurnText,
     required this._codeExecutions,
     this._memoryContextUseCase,
@@ -100,7 +87,9 @@ class DispatchAgentUseCase {
     this._locale,
   });
 
-  final AgentRepository _agentRepo;
+  /// The conversations, for the prompt's child-conversation section; null
+  /// where none run (a client, a test).
+  final ConversationRepository? _conversations;
 
   /// The goal text of a wake-started run (a segment's goal block, a
   /// reviewer's prompt); null where no goals run (a client, a test).
@@ -120,82 +109,71 @@ class DispatchAgentUseCase {
   void _log(String message) =>
       CcDomainLog.info('DispatchAgentUseCase: $message');
 
-  /// Executes the full dispatch preparation, returning a [PreparedDispatch].
+  /// The lane [actor]'s settings name. Throws
+  /// [RunSettingsUnavailableException] (`run_settings_unavailable`, no
+  /// source: who resolved the actor says where its settings came from) when
+  /// no lane of this server has that id, or when the model or effort is not
+  /// a value a run takes ([RunSettings.isRunnable]): the run never moves to
+  /// another lane.
+  static Adapter adapterFor(RunActor actor) {
+    final settings = actor.settings;
+    final adapter = predefinedAdapters
+        .where((a) => a.id == settings.adapterId)
+        .firstOrNull;
+    if (adapter == null || !settings.isRunnable) {
+      throw RunSettingsUnavailableException(
+        adapterId: settings.adapterId,
+        modelId: settings.modelId,
+        effort: settings.effort,
+        source: null,
+      );
+    }
+    return adapter;
+  }
+
+  /// Executes the full dispatch preparation for [actor], returning a
+  /// [PreparedDispatch].
   ///
-  /// [workspaceId] is the workspace the dispatch runs in; it scopes the agent,
-  /// mode and conversation-history reads, so an id from another workspace
-  /// resolves to nothing instead of being read. [freshHistory] leaves the
-  /// conversation's history out of the prompt (a run that starts fresh).
+  /// The actor's workspace and conversation scope every read, so an id from
+  /// another workspace resolves to nothing instead of being read.
+  /// [freshHistory] leaves the conversation's history out of the prompt (a
+  /// run that starts fresh). [spaceMemory] is the rendered memory of the
+  /// run's space, as the person the run acts for may see it. [skills] is the
+  /// skills index of the actor's selection. Throws
+  /// [RunSettingsUnavailableException] for a lane this server does not have
+  /// ([adapterFor]).
   Future<PreparedDispatch> execute({
-    required String workspaceId,
-    required String agentId,
+    required RunActor actor,
     required String prompt,
     required bool freshHistory,
     required WakeContext wakeContext,
     String? spaceId,
-    String? conversationId,
-    String? adapterId,
-    MentionContext? mentionContext,
+    required String? spaceMemory,
+    List<PromptSkill> skills = const [],
   }) async {
-    final agent = await _agentRepo.getById(workspaceId, agentId);
-    // An agent with no adapter — every seeded specialist until someone picks
-    // one — runs on the BUILT-IN loop, not on an external CLI. The built-in
-    // adapter ships inside the server, so the worst case is a legible
-    // "connect a provider" error instead of a missing binary.
-    final resolvedAdapter =
-        predefinedAdapters
-            .where((a) => a.id == (adapterId ?? agent?.adapterId))
-            .firstOrNull ??
-        builtInAdapter;
-    // Reported rather than left null, so the run log records what actually ran
-    // and the per-adapter launch overrides resolve for the fallback too.
-    final resolvedAdapterId = resolvedAdapter.id;
-    final cliName = resolvedAdapter.cliName;
-
-    // A space id never names a conversation: a run with no conversation
-    // records none, and the run log's key to conversations refuses a space id.
-    final effectiveConversationId = conversationId;
-
-    // The authorization boundary is the agent lookup above: `workspaceId`
-    // scopes it, so an agent id from another workspace resolves to nothing and
-    // every read below is scoped to THIS workspace (memory to the agent's own
-    // workspace, which is never null; history and the roster to
-    // `workspaceId`). Past that boundary the four reads are independent, so
-    // they run CONCURRENTLY — the dispatch waits on the slowest, not their
-    // sum. Each read keeps its own try/catch, so one failing (memory store
-    // down, roster lookup error) yields an empty layer and logs, and never
-    // aborts the others: the prompt still assembles.
+    final adapter = adapterFor(actor);
+    // Each read keeps its own try/catch, so one failing (memory store down,
+    // tree lookup error) yields an empty layer and logs, and never aborts
+    // the others: the prompt still assembles. They run concurrently.
     // Read once, so the goal text and the turn's texts agree.
     final hasRepl = _codeExecutions?.availability.isAvailable ?? false;
     final results = await Future.wait<Object?>([
-      _resolveMode(workspaceId, conversationId),
-      _loadMemoryContext(agent, prompt),
+      _resolveMode(actor),
+      _loadMemoryContext(actor, prompt),
       // A fresh run starts with no history from before it: no conversation
       // window. Memory, the checklist and the repository stay.
       if (freshHistory)
         Future<ConversationContextParts?>.value()
       else
-        _loadConversationContext(
-          agent,
-          workspaceId,
-          spaceId,
-          conversationId,
-          prompt,
-        ),
-      _loadTeammates(agent),
-      _loadGoalText(
-        workspaceId: workspaceId,
-        agentId: agentId,
-        conversationId: conversationId,
-        wakeContext: wakeContext,
-        hasRepl: hasRepl,
-      ),
+        _loadConversationContext(actor, spaceId, prompt),
+      _loadTree(actor),
+      _loadGoalText(actor: actor, wakeContext: wakeContext, hasRepl: hasRepl),
     ]);
 
     final mode = results[0]! as Mode;
     final memoryContext = results[1] as String?;
     final conversationParts = results[2] as ConversationContextParts?;
-    final teammates = results[3]! as List<TeammateBrief>;
+    final tree = results[3]! as _TreeView;
     final goalText = results[4] as GoalTurnText?;
 
     final modeContext = mode == Mode.plan
@@ -204,79 +182,68 @@ class DispatchAgentUseCase {
 
     // One assembly produces the flattened prompt AND its standing/per-turn
     // split. Order is fixed by the builder, never by which concurrent read
-    // finished first. [wakeContext] rides the per-turn half: the execution
-    // procedure tells the agent to check the "Why you were woken" section, so
-    // it must actually reach the prompt rather than being dropped here.
+    // finished first.
     final promptParts = _buildPrompt.buildParts(
       prompt: prompt,
-      agent: agent,
+      actor: actor,
       hasRepl: hasRepl,
+      skills: skills,
+      conversation: tree.conversation,
+      children: tree.children,
+      spaceMemory: spaceMemory,
       memoryContext: memoryContext,
       conversationContext: conversationParts?.text,
       conversationEntries: conversationParts?.entries,
       mode: mode,
       modeContext: modeContext,
-      mentionContext: mentionContext,
       wakeContext: wakeContext,
       goalText: goalText,
       locale: _locale,
-      teammates: teammates,
-      transport: resolvedAdapter.transport,
+      transport: adapter.transport,
     );
 
     return PreparedDispatch(
       effectivePrompt: promptParts.fullPrompt,
       promptParts: promptParts,
-      effectiveConversationId: effectiveConversationId,
-      agent: agent,
+      actor: actor,
+      adapter: adapter,
       mode: mode,
-      resolvedAdapterId: resolvedAdapterId,
-      cliName: cliName,
-      transport: resolvedAdapter.transport,
       rawUserText: prompt,
     );
   }
 
   /// Resolves the conversation's mode, defaulting to [Mode.chat] when there
-  /// is no resolver wired or the run belongs to no conversation.
-  Future<Mode> _resolveMode(String workspaceId, String? conversationId) async {
+  /// is no resolver wired.
+  Future<Mode> _resolveMode(RunActor actor) async {
     final resolver = _modeResolver;
-    if (resolver == null || conversationId == null) {
+    if (resolver == null) {
       return Mode.chat;
     }
-    return resolver.resolveForConversation(workspaceId, conversationId);
+    return resolver.resolveForConversation(
+      actor.workspaceId,
+      actor.conversationId,
+    );
   }
 
-  /// Loads the agent's memory context, scoped to the agent's own workspace
-  /// (`Agent.workspaceId` is never null). Best-effort: a failure logs and
-  /// yields null rather than aborting the dispatch.
-  Future<String?> _loadMemoryContext(Agent? agent, String prompt) async {
-    if (_memoryContextUseCase == null) {
+  /// Loads the memory context: the workspace's policies and facts and the
+  /// conversation's notes. Best-effort: a failure logs and yields null
+  /// rather than aborting the dispatch.
+  Future<String?> _loadMemoryContext(RunActor actor, String prompt) async {
+    final useCase = _memoryContextUseCase;
+    if (useCase == null) {
       _log('Memory context: skipped (use case not wired)');
       return null;
     }
-    if (agent == null) {
-      _log('Memory context: skipped (agent not found)');
-      return null;
-    }
-    final workspaceId = agent.workspaceId;
     try {
-      final memoryContext = await _memoryContextUseCase.execute(
-        workspaceId: workspaceId,
-        agentId: agent.id,
+      final memoryContext = await useCase.execute(
+        workspaceId: actor.workspaceId,
+        conversationId: actor.conversationId,
         taskDescription: prompt,
       );
-      if (memoryContext.isEmpty) {
-        _log(
-          'Memory context: returned empty for '
-          'workspace=$workspaceId agent=${agent.id}',
-        );
-      } else {
-        _log(
-          'Memory context: ${memoryContext.length} chars loaded for '
-          'workspace=$workspaceId agent=${agent.id}',
-        );
-      }
+      _log(
+        'Memory context: ${memoryContext.length} chars for '
+        'conversation=${actor.conversationId} role=${actor.role.wire}',
+      );
       return memoryContext;
     } catch (e, st) {
       _log('Memory context: build failed — $e\n$st');
@@ -284,22 +251,16 @@ class DispatchAgentUseCase {
     }
   }
 
-  /// Loads the conversation-history block of [conversationId] alone, scoped
-  /// to [workspaceId] and [spaceId]. A run that belongs to no conversation
-  /// gets no history: there is no conversation to read, and another one's
-  /// history is never a stand-in. Best-effort: a failure logs and yields null.
+  /// Loads the conversation-history block of the actor's conversation alone,
+  /// scoped to its workspace and [spaceId]. Best-effort: a failure logs and
+  /// yields null.
   Future<ConversationContextParts?> _loadConversationContext(
-    Agent? agent,
-    String workspaceId,
+    RunActor actor,
     String? spaceId,
-    String? conversationId,
     String prompt,
   ) async {
-    final agentId = agent?.id;
-    if (_conversationContextUseCase == null ||
-        spaceId == null ||
-        conversationId == null ||
-        agentId == null) {
+    final useCase = _conversationContextUseCase;
+    if (useCase == null || spaceId == null) {
       _log('Conversation context: skipped');
       return null;
     }
@@ -307,28 +268,49 @@ class DispatchAgentUseCase {
       // Older history is retrieved on demand via the get_messages MCP tool,
       // and the use case still surfaces semantically-relevant older
       // messages. The context inspection sizes the same block.
-      final characterBudget = conversationCharacterBudget(agent?.contextSize);
-      final context = await _conversationContextUseCase.executeStructured(
-        workspaceId: workspaceId,
+      final context = await useCase.executeStructured(
+        workspaceId: actor.workspaceId,
         spaceId: spaceId,
-        conversationId: conversationId,
-        selfAgentId: agentId,
-        selfAgentName: agent?.name ?? agentId,
+        conversationId: actor.conversationId,
+        readerRole: actor.role,
         taskDescription: prompt,
-        characterBudget: characterBudget,
+        characterBudget: maxConversationContextChars,
       );
-      if (context.text.isEmpty) {
-        _log('Conversation context: empty');
-      } else {
-        _log(
-          'Conversation context: ${context.text.length} chars, '
-          '${context.entries.length} entries',
-        );
-      }
+      _log(
+        'Conversation context: ${context.text.length} chars, '
+        '${context.entries.length} entries',
+      );
       return context;
     } catch (e, st) {
       _log('Conversation context: build failed — $e\n$st');
       return null;
+    }
+  }
+
+  /// The run's conversation and its children, for the prompt's child
+  /// rules and child-conversation section. Best-effort: a failed lookup
+  /// yields neither and logs.
+  Future<_TreeView> _loadTree(RunActor actor) async {
+    final conversations = _conversations;
+    if (conversations == null) {
+      return const _TreeView(null, []);
+    }
+    try {
+      final conversation = await conversations.getById(
+        workspaceId: actor.workspaceId,
+        conversationId: actor.conversationId,
+      );
+      if (conversation == null || actor.isChecker) {
+        return _TreeView(conversation, const []);
+      }
+      final children = await conversations.childrenOf(
+        workspaceId: actor.workspaceId,
+        parentConversationId: actor.conversationId,
+      );
+      return _TreeView(conversation, children);
+    } catch (e, st) {
+      _log('Child conversations: lookup failed — $e\n$st');
+      return const _TreeView(null, []);
     }
   }
 
@@ -337,9 +319,7 @@ class DispatchAgentUseCase {
   /// whether scripts can run now, on any transport. Best-effort: a failure
   /// logs and yields null.
   Future<GoalTurnText?> _loadGoalText({
-    required String workspaceId,
-    required String agentId,
-    required String? conversationId,
+    required RunActor actor,
     required WakeContext wakeContext,
     required bool hasRepl,
   }) async {
@@ -349,9 +329,9 @@ class DispatchAgentUseCase {
     }
     try {
       return await port.forRun(
-        workspaceId: workspaceId,
-        agentId: agentId,
-        conversationId: conversationId,
+        workspaceId: actor.workspaceId,
+        role: actor.role,
+        conversationId: actor.conversationId,
         wakeContext: wakeContext,
         hasRepl: hasRepl,
       );
@@ -360,33 +340,13 @@ class DispatchAgentUseCase {
       return null;
     }
   }
+}
 
-  /// The workspace's other agents, for the prompt's staffing decision.
-  ///
-  /// Best-effort: a roster lookup must never block a dispatch and an agent with
-  /// no roster simply falls back to doing the work itself.
-  Future<List<TeammateBrief>> _loadTeammates(Agent? agent) async {
-    if (agent == null) {
-      return const [];
-    }
-    try {
-      final agents = await _agentRepo.watchByWorkspace(agent.workspaceId).first;
-      final mates = [
-        for (final other in agents)
-          if (other.id != agent.id)
-            TeammateBrief(
-              id: other.id,
-              name: other.name,
-              title: other.title,
-              skills: other.skills.toList(),
-              isTopLevel: other.isTopLevel,
-            ),
-      ];
-      _log('Team roster: ${mates.length} teammate(s) for ${agent.name}');
-      return mates;
-    } catch (e, st) {
-      _log('Team roster: lookup failed — $e\n$st');
-      return const [];
-    }
-  }
+/// The run's conversation and its child conversations, as the prompt reads
+/// them.
+final class _TreeView {
+  const _TreeView(this.conversation, this.children);
+
+  final Conversation? conversation;
+  final List<Conversation> children;
 }

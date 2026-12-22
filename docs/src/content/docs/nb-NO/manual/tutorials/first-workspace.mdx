@@ -2,12 +2,12 @@
 title: Ditt første arbeidsområde
 description: Opprett et arbeidsområde, registrer et repo, og se hvordan arbeidsområder holdes isolerte.
 slug: nb-NO/handbok/veiledninger/forste-arbeidsomrade
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Det du bygger:** et prosjektarbeidsområde med et registrert repo, én agent klar til bruk, og et andre tomt arbeidsområde som viser hvordan prosjekter holdes adskilt.
+**Det du bygger:** et prosjektarbeidsområde med et registrert repo, en standardmodell, og et andre tomt arbeidsområde som viser hvordan prosjekter holdes adskilt.
 
 **Forutsetninger:** du må være serverens eier (standard på en desktop som kjører sin egen server), og ha en Git-utsjekking på servermaskinen der `origin` peker mot GitHub, GitLab eller Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klikk arbeidsområdebrikken i tittellinjen, velg **Legg til arbeidsområde…**, skriv inn et prosjektnavn (som `api-service` eller `frontend-v2`), og klikk **Legg til arbeidsområde**.
 
-   Control Center bytter til det nye arbeidsområdet og legger inn seks agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`) samt de innebygde pipelinene. Åpne **Innstillinger → Arbeidsområde → Agenter** for å bekrefte at alle vises med tomme statusringer.
+   Control Center bytter til det nye arbeidsområdet og legger inn de innebygde pipelinene. Åpne **Innstillinger → Arbeidsområde → Pipelines** for å se dem.
 
 2. **Legg til et repo**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Du skal se det listet med navnet `owner/repo` og kodeverten sin.
 
-3. **Konfigurer én agent**
+3. **Sjekk standardmodellen**
 
-   Agenter i et nytt arbeidsområde starter uten adapter eller modell. Åpne **Innstillinger → Arbeidsområde → Agenter**, velg `engineer`, sett **Adapter** til `Control Center (built-in)`, velg en **Modell** fra en tilkoblet leverandør, og klikk **Lagre endringer**.
+   Åpne **Innstillinger → Arbeidsområde → Modeller**. **Standardmodell** viser den første modellen arbeidsområdet kan kjøre; velg en annen modell og dens innsats hvis du foretrekker det. Samtaler, pipeline-steg og tidsplaner som ikke nevner en modell, kjører på den.
 
-   (Koble til en leverandør under **Innstillinger → Server → Modellleverandører** hvis modelllisten er tom.)
+   (Hvis den viser **Ikke satt**, kobler du til en leverandør under **Innstillinger → Server → Modellleverandører**, og velger deretter en modell.)
 
 4. **Kontroller arbeidsområdeisolasjon**
 
-   Opprett et andre arbeidsområde fra arbeidsområdebrikken i tittellinjen, akkurat som i steg 1. Legg merke til at **Arkiv**, **Områder**, saker og minne er tomme, og at `engineer` ikke har adapter eller modell ennå.
+   Opprett et andre arbeidsområde fra tittellinjebrikken akkurat som i steg 1. Legg merke til at **Arkiv**, **Områder**, saker og minne er tomme, og at det andre arbeidsområdet har sin egen standardmodell.
 
    Hvert arbeidsområde lagrer data i sin egen databasefil, så ingenting lekker mellom prosjekter. Bytt tilbake med arbeidsområdebrikken i tittellinjen eller **Administrer arbeidsområder**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Oppsummering
 
-Du opprettet et arbeidsområde, registrerte et repo, konfigurerte én agent, og bekreftet at et andre arbeidsområde starter helt isolert.
+Du opprettet et arbeidsområde, registrerte et repo, sjekket standardmodellen, og bekreftet at et andre arbeidsområde starter helt isolert.
 
 **Neste:** [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) for å sette arbeidsområdet ditt i arbeid.

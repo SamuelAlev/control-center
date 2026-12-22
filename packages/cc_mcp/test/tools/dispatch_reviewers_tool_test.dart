@@ -299,7 +299,7 @@ void main() {
       test('returns dispatched and unmatched lists', () async {
         service.stubResult({
           'dispatched': [
-            {'role': 'security', 'agent_id': 'agent-1'},
+            {'role': 'security', 'conversation_id': 'conv-security'},
           ],
           'unmatched': [
             {'role': 'rust-expert'},
@@ -332,7 +332,7 @@ void main() {
       test('next_step is reviewers_ready when nothing unmatched', () async {
         service.stubResult({
           'dispatched': [
-            {'role': 'security', 'agent_id': 'agent-1'},
+            {'role': 'security', 'conversation_id': 'conv-security'},
           ],
           'unmatched': <Map<String, dynamic>>[],
         });
@@ -368,7 +368,7 @@ void main() {
             jsonDecode(result.content.first.text) as Map<String, dynamic>;
         expect(
           data['next_step'],
-          'report each unmatched role so the user can decide on hires',
+          'report each unmatched role so the user can decide how to cover it',
         );
       });
     });

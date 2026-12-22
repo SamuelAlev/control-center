@@ -1,25 +1,31 @@
 ---
 title: Kỹ năng và bộ nhớ không gian làm việc
-description: Cài đặt, quét và đánh giá các kỹ năng agent có thể tái sử dụng, đồng thời xem lại hoặc sửa các sự kiện, chính sách và đề xuất cải tiến mà agent đã ghi nhớ.
+description: Cài đặt, quét và đánh giá kỹ năng của không gian làm việc, dùng kỹ năng của kho mã, và xem lại hoặc sửa các sự kiện, chính sách và đề xuất cải tiến mà agent ghi nhớ.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Kỹ năng** cung cấp cho agent các hướng dẫn có thể tái sử dụng cho những tác vụ chuyên biệt. **Bộ nhớ** lưu những gì agent học được về không gian làm việc của bạn dưới dạng sự kiện có thể tìm kiếm, chính sách đang hoạt động và ghi chú làm việc.
 
 ## Cài đặt và quản lý kỹ năng
 
-Mở **Cài đặt → Không gian làm việc → Kỹ năng** (**Đã cài** bao gồm **Skill mới**; **Nguồn** liệt kê các kho GitHub). Kỹ năng thuộc phạm vi không gian làm việc, và mọi lần cài đặt hoặc lưu đều phải qua bước quét chuỗi cung ứng trước (**Đã đạt**, **Cảnh báo** hoặc **Đã cách ly**; kỹ năng đã cách ly chỉ được cài khi bạn chọn tùy chọn ghi đè rõ ràng; kết quả quét đạt chỉ là kiểm tra đầu vào, không phải là sự đảm bảo).
+Một kỹ năng hoặc là **toàn không gian làm việc** (cài đặt ở đây, được cung cấp cho mọi lần chạy của không gian làm việc) hoặc đi kèm trong một **kho mã** được liên kết với không gian làm việc.
+
+Mở **Cài đặt → Không gian làm việc → Kỹ năng** (**Đã cài** bao gồm **Skill mới** và liệt kê các kỹ năng của kho bên cạnh của không gian làm việc; **Nguồn** liệt kê các kho GitHub). Mọi lần cài hoặc lưu đều phải qua bước quét chuỗi cung ứng trước (**Đã đạt**, **Cảnh báo** hoặc **Đã cách ly**; kỹ năng đã cách ly chỉ được cài khi bạn chọn tùy chọn ghi đè rõ ràng; kết quả quét đạt chỉ là kiểm tra đầu vào, không phải là sự bảo đảm).
 
 1. Trong **Nguồn**, nhấn **Thêm kho lưu trữ** và dán URL GitHub (ví dụ `https://github.com/anthropics/skills`). Kỹ năng là các thư mục chứa một tệp `SKILL.md`.
 2. Nhấn vào thẻ kỹ năng để xem README, **Kết luận quét**, và số lượng tệp, rồi nhấn **Cài đặt** (ghim commit trong `skills-lock.json`).
 3. Nhấn **Cập nhật** khi **Có bản cập nhật** xuất hiện (bản cập nhật đã cách ly sẽ bị từ chối; ghim hiện tại được giữ nguyên).
-4. **Gọi** từ bất kỳ ô soạn thảo nào bằng `/skill:<name>` (kỹ năng của không gian làm việc/agent) hoặc `/skill:<repo>:<name>` (kỹ năng theo kho).
+4. **Gọi** từ bất kỳ khung soạn thảo nào bằng `/skill:<name>` (kỹ năng của không gian làm việc) hoặc `/skill:<repo>:<name>` (kỹ năng của kho).
 5. **Gỡ cài đặt** xóa kỹ năng và ghim khóa. Xóa một kho nguồn sẽ giữ lại các kỹ năng đã cài.
 
-:::note[Kỹ năng theo kho]
-Kho mã có thể đi kèm kỹ năng trong `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` hoặc `skills/`. Agent tự động tải kỹ năng của kho đang hoạt động sau khi các kỹ năng đó đạt cùng bước quét (kỹ năng theo kho đã cách ly sẽ bị giữ lại, không có tùy chọn ghi đè).
+:::note[Kỹ năng của kho]
+Kho mã đi kèm kỹ năng trong `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` hoặc `skills/`. Một lần chạy tải kỹ năng của các kho đã checkout trong Space của nó sau cùng bước quét (kỹ năng kho đã cách ly sẽ bị giữ lại, không có tùy chọn ghi đè). Kỹ năng của kho thay đổi trong kho của nó, không phải ở đây. Bạn chỉ thấy kỹ năng của một kho nếu bạn có quyền đọc kho đó.
 :::
+
+### Thu hẹp các kỹ năng mà một lần chạy nhận được
+
+Theo mặc định, một lần chạy được cung cấp mọi kỹ năng của không gian làm việc. [Node Agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/#xác-định-agent-mà-một-bước-chạy) của một pipeline có thể chọn một danh sách kỹ năng của không gian làm việc và kho mã thay thế (**Cung cấp mọi kỹ năng** giữ lại tất cả, kể cả những kỹ năng thêm sau), và một agent có thể cấp cho hội thoại con một danh sách khi nó khởi tạo một hội thoại con. Cả hai dùng cùng cách tham chiếu: `<slug>` cho kỹ năng của không gian làm việc, `repo:<repoId>:<slug>` cho kỹ năng của kho.
 
 ## Đánh giá một kỹ năng
 
@@ -44,10 +50,10 @@ Mở **Cài đặt → Không gian làm việc → Bộ nhớ** (agent ghi bộ 
 
 - **Sự kiện:** tìm kiếm và lọc theo loại, phạm vi (không gian làm việc hoặc kho), theo **Gần đây** / **Độ tin cậy**, hoặc **Đã thay thế**. Nhấn một sự kiện để **Sửa** hoặc **Xóa** nó.
 - **Chính sách:** được nhóm theo miền. Dùng **Vô hiệu hóa** / **Kích hoạt** (chỉ các chính sách đang hoạt động mới được đưa vào prompt), hoặc mở một chính sách để sửa quy tắc/vai trò hoặc xóa nó.
-- **Cải tiến:** xem xét các đề xuất được tạo sau một mục tiêu đã xác minh hoặc `/refine` (sự kiện, chính sách, ghi chú agent, hoặc chỉnh sửa kỹ năng). Nhấn **Chấp nhận** hoặc **Từ chối** (việc chấp nhận có thể được **Đã hoàn tác** nếu nội dung chưa thay đổi kể từ đó). Đề xuất về kỹ năng và chính sách toàn không gian làm việc cần quản trị viên không gian làm việc; chỉnh sửa kỹ năng yêu cầu **Chạy đánh giá** trước.
+- **Cải tiến:** xem xét các đề xuất được tạo sau một mục tiêu đã xác minh hoặc `/refine` (sự kiện, chính sách, hoặc chỉnh sửa kỹ năng). Nhấn **Chấp nhận** hoặc **Từ chối** (việc chấp nhận có thể được **Đã hoàn tác** nếu nội dung chưa thay đổi kể từ đó). Đề xuất về kỹ năng và chính sách toàn không gian làm việc cần quản trị viên không gian làm việc; chỉnh sửa kỹ năng yêu cầu **Chạy đánh giá** trước.
 - **Đồ thị tri thức:** bản đồ trực quan các miền, chủ đề, sự kiện và chính sách; bật hoặc tắt chính sách trực tiếp từ bảng bên.
 
-Để sửa vùng nháp làm việc riêng của một agent, mở **Cài đặt → Không gian làm việc → Agent → `<agent>` → Bộ nhớ**.
+Điều một space nên ghi nhớ thì thay vào đó đi vào [bộ nhớ Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#giữ-bộ-nhớ-space) của nó.
 
 :::note[Tìm kiếm ngữ nghĩa]
 Agent gọi `search_memory` để xếp hạng các sự kiện theo ý nghĩa. Cài mô hình embedding trong **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** *trước khi* agent ghi bộ nhớ (các sự kiện đã ghi trước đó sẽ không được nhúng lại).
@@ -55,7 +61,7 @@ Agent gọi `search_memory` để xếp hạng các sự kiện theo ý nghĩa. 
 
 ## Hướng dẫn liên quan
 
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Tạo một pipeline](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
 - [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
 - [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
 

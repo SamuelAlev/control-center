@@ -61,7 +61,6 @@ Widget _wrap({Stream<List<MemoryFact>>? facts}) => ProviderScope(
           name: 'prefs',
           label: 'Preferences',
           createdAt: DateTime(2026),
-          createdByRole: 'ceo',
         ),
       ]),
     ),

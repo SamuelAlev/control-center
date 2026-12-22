@@ -2,7 +2,7 @@
 title: Rychlý start
 description: Nastav Control Center a pošli prvnímu agentovi AI úkol za pět minut.
 slug: cs-CZ/prirucka/rychly-start
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Požádej ho o pozvánku nebo párovací odkaz, při prvním spuštění klikni 
    - **Ty:** vyber si uživatelské jméno.
    - **Přihlášení:** vyber **Použít aplikace Control Center** (nejrychlejší), **Použít vlastní aplikace** (dostupné je jednokrokové **Vytvořit moji aplikaci GitHub**), nebo **Použít vlastní server Connect**.
    - **Připojit:** přihlas se ke GitHubu, nebo vlož token GitLabu nebo Bitbucketu.
-   - **Pracovní prostor:** pojmenuj první pracovní prostor. Začíná se šesti agenty (`ceo`, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`) a vestavěnými pipeline.
+   - **Pracovní prostor:** pojmenuj první pracovní prostor. Začíná s vestavěnými pipeline.
    - **Sandbox:** zvol své nastavení sandboxu.
-   - **Adaptér:** zvol **Control Center (built-in)** a přihlas se k poskytovateli modelů, aby se naplnil seznam modelů. Tvá volba platí pro všech šest přednastavených agentů.
    - **Hlas (volitelné):** nainstaluj řečový model na zařízení pro diktování, nebo ho přeskoč.
 
 3. **Přidej repozitář**
 
    Otevři **Nastavení → Pracovní prostor → Repozitáře** a klikni na **Přidat repozitář**. Procházej složky na počítači se serverem, zaškrtni checkout Gitu, jehož `origin` ukazuje na GitHub, GitLab nebo Bitbucket, a zaregistruj ho.
 
-4. **Zkontroluj model svého agenta**
+4. **Připoj poskytovatele modelů**
 
-   Otevři **Nastavení → Pracovní prostor → Agenti**, vyber `engineer` a ověř, že jsou vyplněné **Adaptér** a **Model**. (Agenti v pracovních prostorech, které později vytvoříš, začínají bez nich a je potřeba nastavit oba.)
+   Otevři **Nastavení → Server → Poskytovatelé modelů** a přihlas se k poskytovateli. Také Claude Code se počítá mezi poskytovatele: jakmile je CLI Claude Code nainstalováno na serveru, jeho modely se vypíší a přihlásíš se k němu na téže stránce (nebo ve chvíli, kdy tě o to požádá jeho první běh). Dokud v pracovním prostoru nemůže běžet žádný model, pole pro zprávy to oznámí a odesílání zůstává vypnuté; kliknutím na jeho štítek modelu se otevře tato stránka. Upozornění zmizí samo, jakmile je model vypsán, nebo když klikneš na **Zkontrolovat znovu**. Poskytovatele může připojit jen vlastník serveru; ostatní uživatelé jsou požádáni, aby to zařídil vlastník serveru.
 
 5. **Pošli úkol**
 
-   V postranním panelu klikni na **+** vedle **Prostory**, pojmenuj prostor, v části **Přidat agenty** přidej `engineer` a klikni na **Vytvořit**. Napiš malý úkol pro svůj repozitář a stiskni Enter.
+   V postranním panelu klikni na **+** vedle **Prostory**, pojmenuj prostor a klikni na **Vytvořit**. Napiš pro svůj repozitář malý úkol a stiskni Enter. Pokud pracovní prostor zatím nemá výchozí model, místo toho se otevře **Model a úsilí**: vyber model, stiskni **Použít** a pak stiskni Enter znovu (koncept zůstane v poli pro zprávy). Tento první výběr se stane výchozím modelem pracovního prostoru a krátká zpráva řekne, kde to změnit (**Nastavení → Pracovní prostor → Modely**). Pokud mohl model běžet už v době, kdy jsi pracovní prostor vytvářel (například pokud byl nainstalován Claude Code), začne pracovní prostor s tímto modelem jako výchozím a tvůj úkol se rovnou odešle. Viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/).
 
    Control Center dá prostoru vlastní kopii tvého repozitáře. Tvého lokálního checkoutu se nikdy nedotkne.
 
 6. **Sleduj běh**
 
-   Tlačítko odeslání se během streamování agenta změní na tlačítko zastavení; agent přitom streamuje své uvažování, volání nástrojů a úpravy. Až skončí, otevři **Nastavení → Pracovní prostor → Agenti → `engineer` → Logy**, kde uvidíš souhrn běhu, délku a stav.
+   Tlačítko odeslání se během streamování agenta změní na tlačítko zastavení; agent přitom streamuje své uvažování, volání nástrojů a úpravy. Až skončí, otevři **Observabilita → Běhy**, kde uvidíš model běhu, délku, stav a logy.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Požádej ho o pozvánku nebo párovací odkaz, při prvním spuštění klikni 
 
 - [Tvůj první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/): projdi pracovní prostory pomalu a uvidíš, jak funguje izolace
 - [Zkontroluj svůj první pull request](/cs-CZ/prirucka/tutorialy/prvni-pr/): prohlédni diffy, komentuj přímo v řádcích a slučuj
-- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/): vlákna, @-zmínky, režimy a větvení
-- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/): proměň velké požadavky ve schválený plán
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/): vlákna, paměť prostoru, režimy a větvení
+- [Nejprve naplánuj](/cs-CZ/prirucka/navody/prostory/#plánování-před-stavbou): proměň velké požadavky ve schválený plán
 - [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/): ovládej agenty a schvaluj akce za pochodu

@@ -2,7 +2,7 @@
 title: Meetings and calendar
 description: How local meeting capture, transcription, and speaker labels work, where data leaves the machine, and how Google Calendar stays in sync.
 slug: en-GB/manual/concepts/meetings
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 A **meeting** is a recorded, transcribed call with notes, action items, and decisions. A **calendar event** is a scheduled appointment synced from Google Calendar. You can link them together, though they stay separate records inside one workspace.
@@ -16,6 +16,7 @@ Writing the summary runs as a normal agent turn (`meeting_summary` pipeline), se
 :::
 
 - **Two-channel capture:** your microphone (`You`) and system audio (`Others`) record separately via driverless OS APIs (Core Audio taps on macOS, WASAPI loopback on Windows, PipeWire/PulseAudio on Linux). In the browser, share a tab or screen with audio enabled.
+- **Input profile:** **Settings → You → Audio** decides how the microphone is treated before speech is transcribed, for meetings and dictation alike. **Voice isolation** (the default) cancels what this computer is playing out of the microphone and turns down music, video and other sound under your voice; **Studio** applies no processing; **Custom** sets echo cancellation and noise suppression one by one. A voice from a television or another person in the room, heard while you are silent, is still speech and can be transcribed.
 - **Speech models:** downloaded on first boot and loaded at server startup (restart after switching in **Settings → Server → Voice & meeting models**): Parakeet TDT 0.6B v3 (default, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), or Whisper base.en (~198 MB).
 - **Voice profiles:** renaming a speaker can save their voiceprint for automatic recognition in future workspace meetings.
 - **Storage:** raw audio stays under `<dataDir>/meetings/<meetingId>/` with no auto-deletion. Agents have no tool to read meetings directly; decisions reach them only if added to memory.
@@ -37,4 +38,4 @@ Calendar accounts belong to one workspace and one member (multiple Google accoun
 ## Related concepts
 
 - [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/)
-- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/)
+- [Tickets, pipelines, and child conversations](/en-GB/manual/concepts/tickets/)

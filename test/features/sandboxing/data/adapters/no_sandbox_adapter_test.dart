@@ -9,18 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Helper that creates a `SandboxSpec` with a session id and a single
 /// bind mount so `launch` picks up the working directory.
-SandboxSpec _spec({
-  String sessionId = 's1',
-  String hostPath = '/tmp/work',
-  String? agentId,
-}) {
+SandboxSpec _spec({String sessionId = 's1', String hostPath = '/tmp/work'}) {
   return SandboxSpec(
     sessionId: sessionId,
     workspaceId: 'ws',
     bindMounts: [
       const SandboxBindMount(hostPath: '/tmp/work', guestPath: '/tmp/work'),
     ],
-    agentId: agentId,
     guestWorkdir: hostPath,
   );
 }

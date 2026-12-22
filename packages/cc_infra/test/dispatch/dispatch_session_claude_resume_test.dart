@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/llm_call_purpose.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
@@ -30,6 +29,7 @@ import 'package:cc_infra/src/sandboxing/claude_mcp_discovery_cache.dart';
 import 'package:cc_infra/src/sandboxing/claude_native_session.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// A stand-in `claude`: reads stdin as stream-json user messages, hands each to
@@ -158,11 +158,6 @@ class _Runner implements CodeExecutionPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 /// One conversation entry, keyed exactly the way the real builder keys it: the
 /// message kind + id + a digest of its rendered text, so an EDIT changes the
 /// key and an untouched message keeps it.
@@ -250,13 +245,16 @@ void main() {
         ClaudeMcpDiscoveryCachePolicy.disabled,
     CodeExecutionPort? codeExecutions,
   }) => DispatchSession(
-    readOnly: false,
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: conversationId,
+      effort: effortLevel,
+    ),
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: null,
       eventBus: eventBus,
       backendRegistry: BackendRegistry({'claude': const ClaudeCliBackend()}),
@@ -293,14 +291,9 @@ void main() {
     claudeResumeReset: claudeResumeReset,
     freshHistory: freshHistory,
     runStartedAt: runStartedAt,
-    effortLevel: effortLevel,
     agentDirHostPath: agentDirHostPath,
-    modelId: null,
     callerEnv: callerEnv,
     adapterEnvOverride: adapterEnv,
-    agentId: null,
-    workspaceId: 'ws-1',
-    conversationId: conversationId,
     runLogId: 'run-1',
     mode: Mode.chat,
     claudeConfigDir: claudeConfigDir,

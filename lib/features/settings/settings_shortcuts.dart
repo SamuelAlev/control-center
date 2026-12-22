@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Contributes the settings sub-page navigation shortcuts (J / K to cycle
 /// through the sidebar) plus any page-specific [extraBindings] (e.g.
-/// `settings.adapters-refresh`, `settings.agents-new`) to the central
+/// `settings.adapters-refresh`, `settings.repos-add`) to the central
 /// [KeybindingDispatcher].
 ///
 /// While a settings page is mounted these bindings are active; the dispatcher

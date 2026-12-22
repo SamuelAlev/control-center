@@ -21,16 +21,8 @@ void main() {
     await global.close();
   });
 
-  const ids = BuiltInAgentIds(
-    qa: 'qa',
-    architect: 'arch',
-    engineer: 'eng',
-    librarian: 'lib',
-    ceo: 'ceo',
-  );
-
   test('built-in pipeline inputs survive a persistence round-trip', () async {
-    final seeds = builtInPipelineSeeds(workspaceId: 'w', agentIds: ids);
+    final seeds = builtInPipelineSeeds(workspaceId: 'w');
     for (final seed in seeds) {
       await repo.upsert(seed);
       final loaded = await repo.getById('w', seed.pipelineId);
@@ -50,7 +42,7 @@ void main() {
   });
 
   test('re-upsert (reseed) refreshes inputs on an existing row', () async {
-    final seeds = builtInPipelineSeeds(workspaceId: 'w', agentIds: ids);
+    final seeds = builtInPipelineSeeds(workspaceId: 'w');
     final depAudit = seeds.firstWhere((s) => s.pipelineId == 'dep_audit');
     // Simulate a stale row that predates declared inputs.
     await repo.upsert(depAudit.copyWith(inputs: const []));
@@ -61,22 +53,24 @@ void main() {
     expect(loaded!.inputs.map((i) => i.key), contains('repo_full_name'));
   });
 
-  test('the run-concurrency cap survives a round-trip and can be cleared', () async {
-    final seed = builtInPipelineSeeds(
-      workspaceId: 'w',
-      agentIds: ids,
-    ).firstWhere((s) => s.pipelineId == 'index_code');
-    expect(seed.maxParallelRuns, 1, reason: 'index_code ships capped at 1');
+  test(
+    'the run-concurrency cap survives a round-trip and can be cleared',
+    () async {
+      final seed = builtInPipelineSeeds(
+        workspaceId: 'w',
+      ).firstWhere((s) => s.pipelineId == 'index_code');
+      expect(seed.maxParallelRuns, 1, reason: 'index_code ships capped at 1');
 
-    await repo.upsert(seed);
-    expect((await repo.getById('w', 'index_code'))!.maxParallelRuns, 1);
+      await repo.upsert(seed);
+      expect((await repo.getById('w', 'index_code'))!.maxParallelRuns, 1);
 
-    // Clearing the cap must actually write NULL, not keep the stored value:
-    // `copyWith` treats an omitted cap as "unchanged", so the explicit null is
-    // the only way a user goes back to unlimited.
-    await repo.upsert(seed.copyWith(maxParallelRuns: null));
-    expect((await repo.getById('w', 'index_code'))!.maxParallelRuns, isNull);
-  });
+      // Clearing the cap must actually write NULL, not keep the stored value:
+      // `copyWith` treats an omitted cap as "unchanged", so the explicit null is
+      // the only way a user goes back to unlimited.
+      await repo.upsert(seed.copyWith(maxParallelRuns: null));
+      expect((await repo.getById('w', 'index_code'))!.maxParallelRuns, isNull);
+    },
+  );
 
   test('every built-in seed is value-identical after a round-trip', () async {
     // The boot reconcile (`WorkspaceSeeder.reseedPipelines`) decides whether to
@@ -87,7 +81,7 @@ void main() {
     // exactly (e.g. several unconditional triggers on one step, which load
     // regroups into one) is what breaks this.
     final seeds = [
-      ...builtInPipelineSeeds(workspaceId: 'w', agentIds: ids),
+      ...builtInPipelineSeeds(workspaceId: 'w'),
       skillAnalysisPipeline('w'),
     ];
     for (final seed in seeds) {

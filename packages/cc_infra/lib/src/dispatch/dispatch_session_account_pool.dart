@@ -22,7 +22,6 @@ extension _DispatchSessionAccountPool on DispatchSession {
     }
     final answer = await resolve(
       workspaceId: workspaceId,
-      agentId: agentId,
       providerId: providerId,
       credentialIds: [for (final c in stored) c.credentialId],
     );
@@ -66,8 +65,7 @@ extension _DispatchSessionAccountPool on DispatchSession {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
-        agentName: agentName,
+        agentName: agentLabel,
       ),
       // Re-asking the pool IS the probe: an edit to it lands in workspace
       // settings, which only a fresh read observes.
@@ -79,7 +77,6 @@ extension _DispatchSessionAccountPool on DispatchSession {
             const <ProviderCredential>[];
         final answer = await resolve(
           workspaceId: workspaceId,
-          agentId: agentId,
           providerId: refused.providerId,
           credentialIds: [for (final c in stored) c.credentialId],
         );

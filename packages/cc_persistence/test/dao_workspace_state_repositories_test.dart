@@ -1,18 +1,24 @@
 import 'package:cc_domain/core/domain/value_objects/editor_layout_cache_kinds.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_takeover.dart';
-import 'package:cc_domain/features/plan_studio/domain/repositories/plan_divergence_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/agent_pull_request_requester_repository.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/seed_platform.dart';
 import 'helpers/test_database.dart';
 
 /// The workspace tables that took over durable state from the `caches`
 /// table: each keeps what it holds for as long as its owner row exists, and
 /// goes with that row.
+final _checker = RunSettings(
+  adapterId: 'claude',
+  modelId: 'opus',
+  effort: 'high',
+);
+
 void main() {
   late GlobalDatabase global;
   late WorkspaceDatabaseManager dbs;
@@ -33,7 +39,6 @@ void main() {
               name: 'General',
             ),
           );
-      await seedAgent(db, 'agent-1');
     }
   });
 
@@ -92,7 +97,7 @@ void main() {
       final repo = DaoSpaceTakeoverRepository(dbs);
       await repo.claim('ws-1', takeover('u-1'));
       final checkers = DaoSpaceCheckerRepository(dbs);
-      await checkers.setChecker('ws-1', 'sp-1', 'agent-1');
+      await checkers.setChecker('ws-1', 'sp-1', _checker);
 
       final db = dbs.of('ws-1');
       await (db.delete(db.spacesTable)..where((t) => t.id.equals('sp-1'))).go();
@@ -104,9 +109,9 @@ void main() {
 
   test('a space checker is set, read and cleared per workspace', () async {
     final repo = DaoSpaceCheckerRepository(dbs);
-    await repo.setChecker('ws-1', 'sp-1', 'agent-1');
+    await repo.setChecker('ws-1', 'sp-1', _checker);
 
-    expect(await repo.checkerOf('ws-1', 'sp-1'), 'agent-1');
+    expect(await repo.checkerOf('ws-1', 'sp-1'), _checker);
     expect(await repo.checkerOf('ws-2', 'sp-1'), isNull);
 
     await repo.clearChecker('ws-1', 'sp-1');
@@ -168,32 +173,6 @@ void main() {
     );
   });
 
-  test('a plan divergence is recorded and resumed', () async {
-    await dbs
-        .of('ws-1')
-        .customStatement(
-          'INSERT INTO orchestrations (id, workspace_id, proposal_json) '
-          "VALUES ('o-1', 'ws-1', '{}')",
-        );
-    final repo = DaoPlanDivergenceRepository(dbs);
-    await repo.record(
-      'ws-1',
-      'o-1',
-      PlanDivergence(
-        nodeKey: 'n-1',
-        reasons: const ['scope'],
-        at: DateTime(2026, 6, 1),
-        held: true,
-      ),
-    );
-
-    await repo.markResumed('ws-1', 'o-1', 'n-1');
-
-    final markers = await repo.forOrchestration('ws-1', 'o-1');
-    expect(markers['n-1']?.held, isFalse);
-    expect(markers['n-1']?.reasons, ['scope']);
-  });
-
   group('agent pull request requesters', () {
     late DaoAgentPullRequestRequesterRepository repo;
 
@@ -241,16 +220,29 @@ void main() {
   });
 
   test('a pending PR reply is taken once', () async {
-    await seedRunLog(dbs.of('ws-1'), 'r-1');
+    await seedWake(dbs.of('ws-1'), 'w-1');
     final repo = DaoPendingPrReplyRepository(dbs);
-    await repo.save('ws-1', 'r-1', {'comment_id': 7});
+    await repo.save('ws-1', 'w-1', {'comment_id': 7});
 
     final taken = await Future.wait([
-      repo.take('ws-1', 'r-1'),
-      repo.take('ws-1', 'r-1'),
+      repo.take('ws-1', 'w-1'),
+      repo.take('ws-1', 'w-1'),
     ]);
 
     expect(taken.whereType<Map<String, dynamic>>(), hasLength(1));
     expect(taken.whereType<Map<String, dynamic>>().single, {'comment_id': 7});
+  });
+
+  test('a pending PR reply needs its wake and goes with it', () async {
+    final db = dbs.of('ws-1');
+    final repo = DaoPendingPrReplyRepository(dbs);
+    await expectLater(
+      repo.save('ws-1', 'w-none', {'comment_id': 7}),
+      throwsA(isA<SqliteException>()),
+    );
+    await seedWake(db, 'w-2');
+    await repo.save('ws-1', 'w-2', {'comment_id': 8});
+    await db.customStatement("DELETE FROM agent_wakes WHERE id = 'w-2'");
+    expect(await repo.take('ws-1', 'w-2'), isNull);
   });
 }

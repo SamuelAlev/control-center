@@ -22,7 +22,6 @@ class EvalsMapper {
         id: row.id,
         workspaceId: row.workspaceId,
         runLogId: row.runLogId,
-        agentId: row.agentId,
         conversationId: row.conversationId,
         configHash: row.configHash,
         hashVersion: row.hashVersion,
@@ -40,7 +39,6 @@ class EvalsMapper {
         id: Value(r.id),
         workspaceId: Value(r.workspaceId),
         runLogId: Value(r.runLogId),
-        agentId: Value(r.agentId),
         conversationId: Value(r.conversationId),
         configHash: Value(r.configHash),
         hashVersion: Value(r.hashVersion),
@@ -58,7 +56,8 @@ class EvalsMapper {
   GoldenSession goldenFromRow(GoldenSessionsTableData row) => GoldenSession(
     id: row.id,
     workspaceId: row.workspaceId,
-    agentId: row.agentId,
+    adapterId: row.adapterId,
+    modelId: row.modelId,
     recordingId: row.recordingId,
     mode: row.mode,
     name: row.name,
@@ -74,7 +73,8 @@ class EvalsMapper {
       GoldenSessionsTableCompanion(
         id: Value(g.id),
         workspaceId: Value(g.workspaceId),
-        agentId: Value(g.agentId),
+        adapterId: Value(g.adapterId),
+        modelId: Value(g.modelId),
         recordingId: Value(g.recordingId),
         mode: Value(GoldenMode.parse(g.mode).wire),
         name: Value(g.name),
@@ -158,14 +158,15 @@ class EvalsMapper {
     finishedAt: Value(r.finishedAt),
   );
 
-  // ── Agent config versions ──
+  // ── Run config versions ──
 
-  /// Agent-config-version row to domain.
+  /// Config-version row to domain.
   AgentConfigVersion configVersionFromRow(AgentConfigVersionsTableData row) =>
       AgentConfigVersion(
         id: row.id,
         workspaceId: row.workspaceId,
-        agentId: row.agentId,
+        adapterId: row.adapterId,
+        modelId: row.modelId,
         configHash: row.configHash,
         hashVersion: row.hashVersion,
         configJson: row.configJson,
@@ -176,13 +177,14 @@ class EvalsMapper {
         createdAt: row.createdAt,
       );
 
-  /// Agent config version to companion (full-row upsert).
+  /// Config version to companion (full-row upsert).
   AgentConfigVersionsTableCompanion configVersionToCompanion(
     AgentConfigVersion v,
   ) => AgentConfigVersionsTableCompanion(
     id: Value(v.id),
     workspaceId: Value(v.workspaceId),
-    agentId: Value(v.agentId),
+    adapterId: Value(v.adapterId),
+    modelId: Value(v.modelId),
     configHash: Value(v.configHash),
     hashVersion: Value(v.hashVersion),
     configJson: Value(v.configJson),

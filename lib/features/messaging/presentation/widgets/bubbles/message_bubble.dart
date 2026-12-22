@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
 import 'package:control_center/core/theme/font_settings.dart';
+import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_message_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_turn.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/artifact_bubble.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/compaction_divider.dart';
@@ -15,7 +16,6 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/t
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/user_bubble.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_system_row.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
-import 'package:control_center/features/orchestration/presentation/widgets/orchestration_proposal_bubble.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +62,7 @@ class SpaceMessageBubble extends ConsumerWidget {
   final Map<String, String> legacyFindingTraces;
 
   /// Hover-rail "start thread" affordance, forwarded to text bubbles only —
-  /// cards (ticket/plan/artifact/question/review/orchestration/system) never
+  /// cards (ticket/plan/artifact/question/review/system) never
   /// offer it.
   final VoidCallback? onStartThread;
 
@@ -78,6 +78,7 @@ class SpaceMessageBubble extends ConsumerWidget {
       // this point is "the agent's memory of everything above is now a
       // summary", not the summary itself. Collapsed by default, expandable.
       MessageType.compaction => CompactionDivider(message: message),
+      MessageType.agentMessage => AgentMessageRow(message: message),
       MessageType.system =>
         isWorkSystemRow(message)
             ? WorkSystemRow(message: message)
@@ -89,9 +90,6 @@ class SpaceMessageBubble extends ConsumerWidget {
       MessageType.reviewNode => ReviewNodeBubble(
         message: message,
         legacyTrace: legacyFindingTraces[message.id],
-      ),
-      MessageType.orchestrationProposal => OrchestrationProposalBubble(
-        message: message,
       ),
       // An injected steering message: it already rendered in the queue strip
       // while queued; here it reads as the user's words with a quiet marker
@@ -105,7 +103,6 @@ class SpaceMessageBubble extends ConsumerWidget {
       // Rendered by sender below: the user's bubble or the agent's turn.
       MessageType.text ||
       MessageType.agentTurn ||
-      MessageType.hireProposal ||
       MessageType.reviewSummary => null,
     };
     if (card != null) {

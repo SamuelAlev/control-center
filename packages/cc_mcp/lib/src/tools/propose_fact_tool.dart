@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/features/memory/domain/usecases/record_memory_fact_use_case.dart';
@@ -13,21 +12,13 @@ import 'package:cc_mcp/src/tools/memory_repo_scope_arg.dart';
 /// MCP tool that stores a fact in shared workspace memory.
 class ProposeFactTool extends McpTool {
   /// Creates a [ProposeFactTool].
-  ProposeFactTool({
-    required this._recordFact,
-    required this._repoScope,
-  });
+  ProposeFactTool({required this._recordFact, required this._repoScope});
 
   final RecordMemoryFactUseCase _recordFact;
   final MemoryRepoScopeResolver _repoScope;
 
   @override
   String get name => 'propose_fact';
-
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
 
   @override
   String get description =>
@@ -98,17 +89,6 @@ class ProposeFactTool extends McpTool {
             'confidence weighting: "stated" (user-asserted) outranks "tool" '
             '(tool-observed) on a conflict tie.',
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'Id of the agent proposing this fact.',
-      },
-      'agent_role': {
-        'type': 'string',
-        'description':
-            'Role of the proposing agent (e.g. "coder", "reviewer", '
-            '"security"). Determines write permissions when the domain '
-            'is created.',
-      },
     },
     'required': ['workspace_id', 'domain', 'topic', 'content'],
   };
@@ -117,8 +97,6 @@ class ProposeFactTool extends McpTool {
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
       'confidence': ArgShape.number,
-      'agent_id': ArgShape.string,
-      'agent_role': ArgShape.string,
       'domain_label': ArgShape.string,
       'domain_description': ArgShape.string,
       'veracity': ArgShape.string,
@@ -148,10 +126,6 @@ class ProposeFactTool extends McpTool {
     }
 
     final confidence = (arguments['confidence'] as num?)?.toDouble() ?? 1.0;
-    final agentId = arguments['agent_id'] as String?;
-    final agentRole =
-        AgentRole.tryParse(arguments['agent_role'] as String?) ??
-        AgentRole.general;
     final domainLabel = arguments['domain_label'] as String?;
     final domainDescription = arguments['domain_description'] as String?;
     final veracity = MemoryVeracity.parse(arguments['veracity'] as String?);
@@ -169,7 +143,7 @@ class ProposeFactTool extends McpTool {
     CcMcpLog.d(
       'propose_fact',
       'recording workspace=$workspaceId domain="$domainInput" '
-          'repo=${repoSlug ?? '(workspace)'} role=${agentRole.name}',
+          'repo=${repoSlug ?? '(workspace)'}',
     );
     // Delegate to the shared writer: domain resolution + dedup (Bayesian
     // re-mention) + typed classification + conflict supersession + episodic
@@ -180,8 +154,6 @@ class ProposeFactTool extends McpTool {
       topic: topic,
       content: content,
       confidence: confidence,
-      authoredByAgentId: agentId,
-      authorRole: agentRole,
       domainLabel: domainLabel,
       domainDescription: domainDescription,
       repoSlug: repoSlug,

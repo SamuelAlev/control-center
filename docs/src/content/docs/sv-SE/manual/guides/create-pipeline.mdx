@@ -1,11 +1,11 @@
 ---
 title: Pipelines och triggers
-description: Bygg återanvändbara DAG-arbetsflöden, koppla manuella triggers, händelse-, schema- eller webhook-triggers, kör dem och övervaka eller återställ misslyckade steg.
+description: Bygg återanvändbara DAG-arbetsflöden, definiera agenterna som stegen kör, koppla manuella triggers, händelse-, schema- eller webhook-triggers, och övervaka eller återställ misslyckade steg.
 slug: sv-SE/handbok/how-to-guider/skapa-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-En **pipeline** är ett återanvändbart, grafbaserat arbetsflöde av agentkörningar, skalskript, routrar och godkännanden. Hantera definitioner under **Inställningar → Arbetsyta → Pipelines**, och kör eller övervaka dem under **Pipelines** i sidofältet.
+En **pipeline** är ett återanvändbart, grafbaserat arbetsflöde av agentkörningar, skalskript, routrar och godkännanden. Varje steg som kör en agent anger vilken agent det kör genom en **Agent**-nod eller sin egen definition. Hantera definitioner under **Inställningar → Arbetsyta → Pipelines**, och kör eller övervaka dem under **Pipelines** i sidofältet.
 
 Alla nodtyper och trigger-payloads finns i [Pipeline-steg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/).
 
@@ -13,19 +13,34 @@ Alla nodtyper och trigger-payloads finns i [Pipeline-steg och domänhändelser](
 
 1. Öppna **Inställningar → Arbetsyta → Pipelines**, klicka på **Ny pipeline** och byt namn på den. (Inbyggda pipelines är skrivskyddade – klicka på **Duplicera** för att anpassa en.)
 2. Dra noder från **Nodbibliotek** till canvasen och koppla varje utgångsport till nästa nods ingångsport (håll musen över en koppling → **Ta bort anslutning**).
-   - **Agentnoder** (prompt, teamdispatch, for-each, godkännande, mål) kräver ett rum: koppla en nod **Öppna samtal** före dem (med repositorier + gren) eller välj en befintlig yta.
-3. Välj en nod för att konfigurera dess **Namn**, **Agent / promptmall** (använd **Infoga en variabel** för platshållare `{{key}}`), **Utdatanyckel**, **Starta när**, **Ruttnyckel** (efter routrar), **Timeout (ms)**, **Antal omförsök**, **Fortsätt om det här steget misslyckas**, **Reducerare** och **Utdataschema (JSON)**.
-4. Klicka på **Spara** och kontrollera sedan att pipelinens **aktiverad-växel** är på i listan (inaktiverade pipelines körs aldrig).
+   - **Noder som kör agenter** (prompt, for-each, godkännande, mål) kräver ett rum: koppla en nod **Öppna samtal** före dem (med repositorier + gren) eller välj en befintlig yta.
+3. Ge varje nod som kör en agent dess agent (se [Ange agenten ett steg kör](#ange-agenten-ett-steg-kör)).
+4. Välj en nod för att konfigurera dess **Namn**, **Promptmall** (använd **Infoga en variabel** för platshållare `{{key}}`), **Utdatanyckel**, **Starta när**, **Ruttnyckel** (efter routrar), **Timeout (ms)**, **Antal omförsök**, **Fortsätt om det här steget misslyckas**, **Reducerare** och **Utdataschema (JSON)**.
+5. Klicka på **Spara** och kontrollera sedan att pipelinens **aktiverad-växel** är på i listan (inaktiverade pipelines körs aldrig).
 
 :::note[Bash-skriptsteg]
 Endast arbetsytans administratörer kan spara bash-steg. Skript körs i värdens OS-sandlåda (avvisas om sandlådan inte är tillgänglig), delar en katalog över körningen och kan läsa (inte skriva) ett länkat GitHub-repositorium via `gh` / `git clone`.
 :::
 
+## Ange agenten ett steg kör
+
+En agent definieras i pipelinen själv: dess instruktioner, dess modell och insats och de skills den erbjuds.
+
+1. Dra en **Agent**-nod från nodbiblioteket till canvasen. Ställ in följande i dess inspektor:
+   - **Namn** (t.ex. `Reviewer`);
+   - **Instruktioner**: vem agenten är och hur den arbetar, placerade före prompten för varje nod som kör den;
+   - **Modell**: en modell och insats, eller tomt för arbetsytans standard;
+   - **Färdigheter**: bocka i arbetsytans och repositoriernas skills, eller **Erbjud alla färdigheter** (som inkluderar skills som läggs till senare).
+2. Dra från Agent-nodens port till nedre kanten på varje nod som ska köra den. Länken ritas streckad; en Agent-nod kan betjäna många noder, och en nod kan länka flera.
+3. För att justera bara en nod, öppna dess avsnitt **Agenter** och använd **Definiera här**. Det du anger där gäller ovanpå de länkade Agent-noderna: dess instruktioner kommer efter deras, dess modell går före, och dess skills läggs till deras. En nod kan också använda **Definiera här** ensam, utan någon Agent-nod.
+
+Agent-noden körs aldrig i flödet; koppla den inte mellan steg. Problemchippet flaggar en nod som kör en agent men inte anger någon, en länk till något som inte är en Agent-nod och en Agent-nod som ingen länkar. De inbyggda pipelinesen har egna Agent-noder, var och en med en instruktionsprompt och en uppsättning skills på arbetsytans standardmodell, märkta efter vad agenten gör (Utvecklare, QA, Arkitekt, Säkerhet, Prestanda, Ledare, Bibliotekarie); en inbyggd pipeline lägger bara till de som dess steg länkar. Duplicera en inbyggd pipeline för att ändra dess Agent-noders instruktioner, modell eller skills.
+
 ## Lägg till triggers och indata
 
 Dra triggers från avsnittet **Triggrar** i nodbiblioteket, koppla dem till ditt startsteg, välj triggern och växla **Aktiverad** (ändringar av triggers sparas automatiskt; högst en trigger per händelsetyp och en webhook per pipeline):
 
-- **Manuell körning:** möjliggör start från **Pipelines → Kör pipeline**. Deklarera typade **Indata** (Text, Multi-line, Number, Toggle, Select, Repository) och valfria **Max parallella körningar** här.
+- **Manuell körning:** gör att körningen kan startas från **Pipelines → Kör pipeline**. Deklarera typade **Indata** (Text, Multi-line, Number, Toggle, Select, Repository), valfria **Max parallella körningar** och ett valfritt **Kostnadstak per körning** (hela dollar) här.
 - **Händelseutlösare:** startar på domänhändelser som **PR sammanslagen**, **Ärende tilldelat** eller **Miljö klar** (filtrera **PR-status ändrad** på `merged`, `closed`, `approved`, `opened` eller `reopened`).
 - **Schema:** accepterar ett 5-fälts cron (`0 9 * * 1`) eller `every:<seconds>`, valfri IANA-**Tidszon** (standard UTC) och **Vid missade körningar** (**Kör en gång** eller **Hoppa över**).
 - **Webhook:** skapar en hemlig sökväg `POST /webhooks/<token>`. Anrop måste innehålla `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (annars `401 invalid signature`). Dubbletter ignoreras via deduplikeringsnyckeln.
@@ -40,17 +55,17 @@ Att aktivera utlösare som inte är manuella kräver en arbetsytadministratör (
 
 Klicka på valfritt steg i grafen för att granska **Indata**, **Utdata** (`submit_output` eller stdout), **Fel** / **Hoppad över**-orsak, **Startad / Varaktighet / Tidigare försök**, **Kostnad** och levande **Agentaktivitet**.
 
-- **Pausad** är normalt medan man väntar på en agent eller ett godkännande (24 h timeout, utom för orkestreringar och **Pursue a goal**-steg).
+- **Pausad** är normalt medan man väntar på en agent eller ett godkännande (24 h timeout, utom för **Pursue a goal**-steg).
+- **Vid sitt kostnadstak:** en körning i en pipeline med ett **Kostnadstak per körning** slutar starta steg när utgifterna når taket. Den som startade den, eller en arbetsytans administratör, klickar på **Höj gräns** på körningssidan och anger ett högre belopp; körningen fortsätter från där den stoppades.
 - **Återställ:** åtgärda orsaken (saknad `{{key}}`-variabel, timeout i ms, bash-exitkod, schemafel eller saknat rum) och klicka på **Försök igen** på en misslyckad eller avbruten körning. Slutförda och överhoppade steg behåller sina utdata.
 - **Stoppa:** välj det aktiva steget och klicka på **Avsluta körning** (misslyckar körningen). Använd klockikonen för att granska tidigare återförsök, eller **Ta bort** för att ta bort körningen.
 
 ## Relaterade guider
 
-- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
 - [Granska och slå ihop PR:er](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
 - [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
 
 ## Relaterade koncept
 
-- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)
+- [Ärenden, pipelines och delsamtal](/sv-SE/handbok/koncept/arenden/)
 - [Referens för pipelinesteg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/)

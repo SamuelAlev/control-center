@@ -2,7 +2,7 @@
 title: Slash-kommandon, genvägar och rutter
 description: Kommandon för meddelandefältet, magiska nyckelord, tangentbordsgenvägar, tillgänglighetsnoteringar och alla app-URL-rutter.
 slug: sv-SE/handbok/referens/slash-kommandon
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash-kommandon
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Utskick | Schemalägg en återkommande väckning som startar nu (minst 60 s; utelämna `every` för självstyrd 1–60 min). Flaggor: `--max`, `--days` (standard 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Utskick | Schemalägg en senare väckning (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Samma flaggor som `/loop` |
 | `/refine` | Skicka | Kort skrivskyddad granskning som föreslår förbättringar under **Minne → Förbättringar** (max 1 / 20 min per konversation) |
-| `/vibe [task]` | Skicka (inbyggd) | Regissörsläge: skrivskyddade verktyg + 5 arbetarverb som startar parallella redigerare |
 | `/compact` | Lokal → server | Sammanfattar äldre historik till komprimerad kontext (vänta tills turen är klar) |
 | `/shake [tool_output\|images\|all]` | Lokal → server | Tar bort äldre verktygsutdata och skärmbilder utan modellanrop (standard `tool_output`) |
 | `/context [agent]` | Lokalt | Öppnar fliken för kontextutforskaren (`Context · <name>`) som visar tokenkostnad per lager |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Skicka (inbyggd) | Tillämpar en installerad skill i arbetsytan (eller `/skill:<repo>:<name>` för repo-skills) |
 | `/<custom> [args]` | Skicka (inbyggd) | Kör ett Markdown-kommando under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Magiska nyckelord (inbyggt harness, fristående med gemener utanför kodblock):** `ultrathink` (maximal resonemangsansträngning för turen), `orchestrate` (parallell delegering + verifiering).
+**Magiska nyckelord (inbyggt harness, fristående med gemener utanför kodblock):** `ultrathink` (maximal resonemangsansträngning för turen), `orchestrate` (delar upp arbetet i delsamtal + verifierar varje resultat).
 
 ## Tangentbordsgenvägar
 
@@ -68,18 +67,18 @@ Tryck på `?` i appen för genvägsöversikten. `Cmd` = `⌘` på macOS, `Ctrl` 
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Ärenden och projekt |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-lista, skrivfält, arbetsbänk |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista över pipelines, startare, körningsdetalj |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Mötesslista, inspelare, referat |
 | `/calendar`, `/calendar/:eventId` | — | Kalendervyer och detaljer för händelse |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Flöden och läsare |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Användning, insikter, direkt, kvalitet, skript |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Användning, insikter, direkt, kvalitet, skript |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Körningssidan och en körning |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub-användar- och team-profiler |
 | `/api-keys` | — | API-nycklar (endast URL) |
 
 **Inställningsrutter** (`/settings` → `/settings/you/profile`):
 
 - **Du:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Arbetsyta:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Arbetsyta:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(ägare)*, `providers` (`?adapter=`), `mcp` *(ägare/administratörer)*, `voice`, `rigs`, `sandbox`, `people` *(ägare)*, `audit` *(ägare/administratörer)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Se även

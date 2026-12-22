@@ -1,26 +1,24 @@
 ---
 title: Memory and code intelligence
-description: How workspace memory (facts, policies, scratchpads) reaches agent prompts, and how the code graph, LSP, structural search, and debugger complement each other.
+description: How workspace memory (facts, policies, working notes) and space memory reach agent prompts, and how the code graph, LSP, structural search, and debugger complement each other.
 ---
 
 Control Center gives agents two kinds of durable awareness: **memory** (what your team decided and learned) and **code intelligence** (what your code defines, calls, and compiles).
 
-## Workspace memory: facts, policies, and scratchpads
+## Memory: facts, policies, space memory and working notes
 
 | Layer | Purpose | How it reaches the prompt |
 | --- | --- | --- |
 | **Facts** | Knowledge with a confidence score (conventions, outcomes, decisions) | Searched via `search_memory` (plus a small keyword shortlist at dispatch) |
 | **Policies** | Rules agents must follow, grouped by domain | **All active policies** are injected into every dispatch, unfiltered |
-| **Working memory** | Private per-agent scratchpad | Injected into that agent's prompt verbatim |
+| **Space memory** | One Markdown text per space plus attached tickets and documents, written by people and agents | Every run in the space gets it as data: the first 12,000 characters, and each attachment's title, state and excerpt the run's person can read |
+| **Working notes** | A conversation's scratchpad (`get_my_notes`, `update_my_notes`), read and written by the conversation's agent | Injected into the conversation's runs verbatim |
 
 - **History over overwrites:** contradicting a fact supersedes the old one instead of overwriting it, keeping an audit trail.
 - **Scope:** domains are either workspace-wide or scoped to one repository (repo-scoped facts rank higher inside that repo).
-- **Dispatch preamble:** includes every active policy, the agent's scratchpad, and up to 5 keyword-matched facts (~1,200 chars, only for tasks ≥20 chars). Agents call `search_memory` for hybrid keyword + semantic recall (semantic recall requires the embedding model installed *before* facts are written).
-- **Who writes:** agents write via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, and `harmonize_memory`. After a verified goal or `/refine`, proposed **improvements** wait for human approval.
-
-:::note[Memory read permissions]
-Memory reads are fail-open by default: missing `memory_access_grant.*` entries default to `read`, while policy writes (`propose_policy`) require explicit `write`. Write an explicit `none` grant if a role must not read a domain.
-:::
+- **Dispatch preamble:** includes every active policy, the space memory, the conversation's working notes, and up to 5 keyword-matched facts (~1,200 chars, only for tasks ≥20 chars). Agents call `search_memory` for hybrid keyword + semantic recall (semantic recall requires the embedding model installed *before* facts are written).
+- **Who writes:** agents write via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, and `harmonize_memory`. After a verified goal or `/refine`, proposed **improvements** wait for human approval. The space memory is written with `update_space_memory`, `attach_to_space_memory` and `detach_from_space_memory`.
+- **Space memory vs workspace memory:** facts and policies hold for the whole workspace; the space memory holds what one topic needs across its conversations. See [Keep a space memory](/manual/guides/spaces/#keep-a-space-memory).
 
 ## Code intelligence: four complementary tools
 

@@ -1,8 +1,8 @@
 ---
 title: Kostnader, observability och diagnostik
-description: Följ och begränsa agenternas utgifter, inspektera live-körningar och skriptloggar samt felsök agenter som inte startar.
+description: Följ och begränsa agenternas utgifter, ange en månadsbudget för arbetsytan, hitta en körning och dess loggar på sidan Körningar, och felsök agenter som inte startar.
 slug: sv-SE/handbok/how-to-guider/hantera-kostnader
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Öppna **Observability** från sidofotens sidofält för att granska användning, kostnader, levande agenter, kvalitetsutvärderingar och kodkörningar i kodläge (läser de 2 000 senaste körningarna på servern). Priser hämtas från models.dev (omprissatta och lokala modeller registreras med **$0**).
@@ -14,14 +14,15 @@ sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 | Flik | Vad den visar |
 | --- | --- |
 | **Användning** | Totalt antal tokens, aktiva serier, 1-årig aktivitetskalender (Dagligen / Veckovis / Kumulativt), 7- och 30-dagarstrender och modellfördelning |
-| **Insikter** | Kostnadsdiagram filtrerade efter intervall, agent, modell, status och roll, **Kostnad per roll** (huvud / underagent / rådgivare), **Tokenmodell (5 axlar)**, främsta agenter, körlista och lokala räkningar av signaler för frustration |
+| **Insikter** | Kostnadsdiagram filtrerade efter intervall, konversation, modell, status och roll, **Kostnad per roll** (**Huvud**: konversationer på översta nivån; **Subagenter**: delsamtal och de subagenter som en harness startar inom en körning), **Tokenmodell (5 axlar)**, främsta konversationer, körlista och lokala räkningar av signaler för frustration |
 | **Live** | Körande agenter med live-transkript och **Avsluta agent**, flottans **Workers** och **Jobb**, samt lokala **Konfigurerade gränser** / mål (endast rådgivande, de stoppar inte körningar) |
 | **Kvalitet** | Utvärderingskampanjer för skills, benchmark för senaste körningarna (framgångsgrad, **Kostnad / uppgift**, försök, kopierbar Markdown-rapport) och utvärderingssviter |
+| **Körningar** | Knappen längst upp till höger som öppnar [Körningssidan](#hitta-en-körning): varje agentkörning i arbetsytan med dess loggar |
 | **Kodkörningar** | Knappen längst upp till höger som listar varje [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript, filtrerbart efter utfall, körning eller agent |
 
 ## Begränsa autonoma utgifter och minska tokenanvändning
 
-Interaktiva chattomgångar har ingen hård gräns. Autonoma körningar tillämpar dessa gränser:
+Interaktiva chattomgångar har ingen egen kostnadsgräns. Autonoma körningar tillämpar dessa gränser:
 
 | Körningstyp | Standardgräns |
 | --- | --- |
@@ -29,18 +30,41 @@ Interaktiva chattomgångar har ingen hård gräns. Autonoma körningar tillämpa
 | Schema- eller bevakningskörning | 5 USD per körning; schemagräns på 50 USD (eller `--budget` / arbetsytans standard) |
 | Granskning efter mål eller `/refine` | 1 USD |
 
-När en körning med gräns når taket stoppas den (**Budgeten är slut** för mål; **Höj gräns** för pipelinekörningar som hålls vid en orkestreringsgräns).
+När en körning med gräns når taket stoppas den (**Budgeten är slut** för mål). En pipelinekörning som hålls vid sitt **Kostnadstak per körning** väntar tills begäraren eller en arbetsytans administratör klickar på **Höj gräns** (se [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/#kör-och-övervaka)).
 
-**För att minska tokenanvändningen:** kör `/compact` i långa chattar, sänk **Resonemangsinsats** per agent, använd billigare modeller för triage- och syntesagenter, och granska avvikande transkript i **Insikter**.
+### Ange en månadsbudget för arbetsytan
+
+Öppna **Inställningar → Arbetsyta → Modeller → Månadsbudget**. Alla medlemmar ser månadens utgifter (kalendermånaden i UTC) mot gränsen; bara arbetsytans administratörer kan ändra den.
+
+1. Ange en **Månadsgräns** i hela dollar (upp till 1 000 000 $) och klicka på **Spara gräns**. Stapeln växlar till sin varningsfärg vid 80 % av gränsen.
+2. Låt **Håll körningar utan någon vid gränsen** vara på (standard) för att gränsen ska gälla. Stängs den av ger det att nå gränsen bara en varning.
+3. För att häva den, höj gränsen eller klicka på **Ta bort gräns**.
+
+När månadens utgifter når en gräns som gäller:
+
+- Körningar som startar utan att någon skriver (scheman, mål, svar på pull requests, rapporter från delsamtal) väntar. Servern kontrollerar på nytt varje minut och startar dem när gränsen höjs eller tas bort, eller när nästa månad börjar. En körning som fortfarande väntar efter 7 dagar går ut, med en notis i dess konversation.
+- Agenter kan inte starta delsamtal (`spawn_agent` nekas).
+- Körningar som redan pågår slutförs, och ett meddelande som en person skickar startar fortfarande en körning.
+
+**För att minska tokenanvändningen:** kör `/compact` i långa chattar, sänk konversationens **Insats**, ge **Modell för korta uppgifter** en liten modell, lägg skrivskyddade delsamtal på billigare modeller och granska avvikande transkript i **Insikter**. Se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/).
+
+## Hitta en körning
+
+Sidan **Körningar** listar varje agentkörning i arbetsytan, nyast först: körningarna av konversationer och deras delsamtal, granskare, pipelinesteg och schemalagda körningar. Varje körning märks med sin konversations sökväg (`Release prep › Scout the callers`), och en granskares med **Granskare**. Öppna den från knappen **Körningar** under **Observability** eller **Agentkörningar** i kommandopaletten.
+
+- **Filter** på **Yta**, **Samtal** (eller **Delsamtal till** ett samtal), **Roll** (agent eller granskare), **Modell**, **Status** och **Hur den avslutades** (**Slutförd**, **Misslyckad**, **Stoppad av en person**, **Budgetgränsen nådd**, **Blev tyst**, **Användningsgräns**, **Servern stoppades**).
+- **Öppna en körning** för dess modell, start, slut och varaktighet, felet, sammanfattningen, körningen som startade den och de körningar den startade, transkriptet och den råa loggen (**Kopiera sökväg till logg** ger filen på servern).
+
+Listan läser in 50 körningar i taget; klicka på **Läs in äldre körningar** i slutet för att gå längre bakåt.
 
 ## Diagnostisera en agent
 
 Arbeta uppifrån och ned när en agent inte svarar eller misslyckas:
 
-1. **Körloggar:** öppna **Inställningar → Arbetsyta → Agenter → `<agent>` → Loggar → Visa** för den råa händelseströmmen (**Stoppa** och **Avsluta körning** styr pågående körningar).
-   - *Inga körningar:* meddelandet nämnde inte agenten korrekt med `@`; kontrollera steg 2.
+1. **Körlogg:** hitta körningen på [Körningssidan](#hitta-en-körning) och öppna dess **Fel** och **Rå logg**.
+   - *Ingen körning:* konversationen har ingen modell och arbetsytan ingen standard; välj en i skrivfältet (se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)) och kontrollera sedan steg 2.
    - *Omedelbart fel:* startfel, saknad autentiseringsuppgift, eller *"This server has no sandbox, so only its owner can run agents here"* (se [Skyddsregler och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)).
-   - *Fastnat i körning:* stoppa den och kontrollera **Avancerat → Tystnadstimeout (minuter)**.
+   - *Blev tyst:* körningen gav inget utdata på 15 minuter (10 i Plan och Granskning) och stoppades.
 2. **Backendprobe:** **Inställningar → Server → Modellleverantörer → Upptäckta körare**. Klicka på **Uppdatera** för att köra om sonderingen mot serverns värds `PATH`. (Appar som startats från det grafiska gränssnittet kan missa `PATH`-poster som bara finns i skalet.)
 3. **Serverhälsa:** **Inställningar → Server → Anslutning och status**, eller `curl http://localhost:9030/healthz`.
 4. **Värddiagnostik:** **Inställningar → Server → Underhåll → Diagnostik och integritet** visar sandlådebackends, inbäddningsmodellens status och **Loggnivå**.

@@ -1,48 +1,48 @@
 ---
-title: Tickets, pipelines et orchestration
-description: Comment le travail se déroule, des tickets isolés à la délégation encadrée par des agents, puis aux pipelines DAG répétables et aux orchestrations d’équipe approuvées.
+title: Tickets, pipelines et sous-conversations
+description: Comment le travail passe de tickets isolés lancés avec l’IA aux sous-conversations qui découpent une tâche, puis aux pipelines DAG répétables.
 slug: fr-FR/manuel/concepts/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center propose trois façons d’organiser le travail, selon la clarté des étapes :
 
 | Quand vous voulez…                                  | Utilisez                                                     |
 | --- | --- |
-| Suivre une tâche ou la confier à un seul agent | **Tickets** (et messages dans un espace) |
+| Suivre une tâche ou la confier à un agent | **Tickets** (et messages dans un espace) |
 | Exécuter un processus connu, toujours de la même façon | **Pipelines** |
-| Énoncer un grand objectif et laisser une équipe proposer le plan | **Orchestration** |
+| Énoncer un grand objectif et laisser un agent le découper et suivre ses parties | **Mode Orchestration** et sous-conversations |
 
-## Tickets et délégation
+## Tickets et démarrage avec l’IA
 
-On utilise **un ticket** pour enregistrer le travail (titre, statut, propriétaire, priorité, liens, hiérarchie), sans l’exécuter. Assigner un ticket à un agent enregistre la propriété sans démarrer d’exécution. (Assigner à une **équipe** réveille le responsable, et un déclencheur de pipeline **Ticket assigné** peut le lancer automatiquement.)
+Un **ticket** enregistre du travail (titre, statut, propriétaire, priorité, liens, hiérarchie), sans l’exécuter. Les tickets sont assignés à des personnes. **Démarrer avec l’IA** ouvre une conversation dans l’espace du ticket, sur le modèle par défaut de l’espace de travail, dont l’agent travaille le ticket ; le ticket garde un lien vers cette conversation, si bien qu’un second démarrage l’ouvre à la place. Un déclencheur de pipeline **Ticket assigné** peut aussi lancer le travail automatiquement.
 
-- **Miroir et surcouche :** pour les gestionnaires synchronisés comme Linear, le fournisseur possède le *miroir* (titre, description, priorité, statut, étiquettes, URL) ; Control Center possède la *surcouche* (affectation, délégation, lien d’espace, parent, projet, PR liées). La suppression est locale uniquement, donc les tickets synchronisés peuvent réapparaître à la synchronisation suivante.
+- **Miroir et surcouche :** pour les gestionnaires synchronisés comme Linear, le fournisseur possède le *miroir* (titre, description, priorité, statut, étiquettes, URL) ; Control Center possède la *surcouche* (assigné, liens vers l’espace et la conversation, parent, projet, PR liées). La suppression est locale uniquement, donc les tickets synchronisés peuvent réapparaître à la synchronisation suivante.
 - **Garde-fous du cycle de vie :** les agents doivent suivre `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Les humains peuvent choisir librement n’importe quel statut, y compris rouvrir des tickets terminés.
-- **Délégation encadrée :** `delegate_task`, `delegate_ticket` et `ask_agent` exécutent des vérifications côté serveur : profondeur de chaîne maximale **3**, pas de cycles, autonomie du délégué ≤ celle du délégant, et enveloppe budgétaire partagée. Lorsqu’un ticket enfant est réglé, l’agent délégant est réveillé.
+- **Découpage du travail :** dans la conversation du ticket, l’agent confie des parties à des [sous-conversations](/fr-FR/manuel/guides/agents-en-parallele/), qui font leur rapport lorsqu’elles ont terminé. Les limites du serveur encadrent la profondeur, le nombre et le débit des messages.
 
 ## Pipelines (flux de travail répétables)
 
 On enregistre **un pipeline** sous la forme d’un graphe d’étapes ; une **exécution** est un passage unique avec un état partagé, des coûts et une reprise possible après un redémarrage du serveur.
 
 - **Type d’étape et corps :** le *type* contrôle l’ordonnancement (après le succès de toutes, après la fin de toutes, ou sur une branche de routeur) ; le *corps* est le travail (prompt d’agent, script bash, commentaire de PR, porte d’approbation, objectif).
+- **Les agents vivent dans le pipeline :** un nœud **Agent** porte des instructions, un modèle, un effort et une liste de compétences. Les étapes qui font tourner un agent renvoient à un ou plusieurs nœuds Agent, en définissent de propres, ou les deux ; rien ne pointe hors du pipeline.
 - **Contexte et état :** une étape **Open conversation** crée une copie de travail partagée pour les étapes d’agent en aval (chaque étape a sa propre conversation nommée). Les étapes se transmettent les données par un sac d’état partagé via des placeholders `{{key}}` et des réducteurs, au lieu de s’appeler directement.
 - **Déclencheurs :** manuel, planifié, webhook ou 24 événements de domaine. Les déclencheurs non manuels s’exécutent sans personne (leur activation exige donc généralement un administrateur d’espace de travail). Huit des 14 pipelines intégrés sont désactivés à la livraison — **l’interrupteur du pipeline, pas le déclencheur, les active**.
 - **Intégrés :** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` et `skill_analysis` sont toujours actifs ; `workspace_backup` est activé par défaut ; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` et `pr_digest` sont désactivés par défaut.
-- **Filets de sécurité en cas d’échec :** les étapes suspendues depuis plus de 24 h (sauf les approbations d’orchestration et les objectifs) et les étapes non idempotentes interrompues par un redémarrage échouent au lieu d’être relancées aveuglément. Les nouvelles tentatives utilisent un recul linéaire ou exponentiel avant que `continueOnFail` ne s’applique.
+- **Filets de sécurité en cas d’échec :** les étapes suspendues depuis plus de 24 h (sauf les objectifs) et les étapes non idempotentes interrompues par un redémarrage échouent au lieu d’être relancées aveuglément. Les nouvelles tentatives utilisent un recul linéaire ou exponentiel avant que `continueOnFail` ne s’applique.
 
-## Orchestration (planifier une fois, exécuter de façon déterministe)
+## Mode Orchestration (découper, suivre, rendre compte)
 
-Lorsque vous confiez un grand objectif à un orchestrateur (généralement `ceo`), il renvoie une proposition structurée : l’**objectif** reformulé, les **rôles** (existants ou nouvelles recrues), un **DAG de sous-tickets**, une **recherche/discussion** facultative, une **synthèse** et **un budget**, rattachés à un ticket parent et à un espace partagé.
+Lorsque vous donnez un grand objectif à une conversation en mode **Orchestration**, son agent ne modifie rien lui-même : il découpe le travail en [sous-conversations](/fr-FR/manuel/guides/agents-en-parallele/), chacune avec un titre et une tâche autonome, les suit à mesure qu’elles font leur rapport, vérifie ce qui revient et vous rend compte. Ses sous-conversations modifient comme d’habitude, dans la même copie de travail. Ce qu’il peut démarrer est encadré par les mêmes limites que toute sous-conversation, par vos garde-fous (démarrer une exécution peut demander une approbation) et par le budget de l’espace de travail.
 
-- **Les agents planifient, les humains approuvent :** aucun outil d’agent ne permet d’approuver un plan. Une fois approuvé dans Plan Studio, une fonction déterministe le convertit en un vrai pipeline (zéro appel LLM), embauche de nouveaux rôles dans une **équipe**, classe le ticket parent sous **un projet** et démarre l’exécution en agissant en votre nom.
-- **Plafond budgétaire :** avant chaque nouvelle étape, le serveur compare les dépenses au budget. Au plafond, l’exécution se met en attente (les étapes en cours se terminent) jusqu’à ce que le demandeur clique sur **Relever le plafond**.
+Pour un processus que vous exécutez toujours de la même façon, enregistrez-le plutôt comme pipeline. Une exécution de pipeline peut porter un **plafond de coût** : au plafond, l’exécution se met en attente (les étapes en cours se terminent) jusqu’à ce que le demandeur ou un administrateur de l’espace de travail clique sur **Relever le plafond**.
 
 ## Guides pratiques
 
 - [Tickets et projets](/fr-FR/manuel/guides/gerer-tickets/)
 - [Pipelines et déclencheurs](/fr-FR/manuel/guides/creer-pipeline/)
-- [Mode Plan et Plan Studio](/fr-FR/manuel/guides/plan-studio/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-FR/manuel/guides/agents-en-parallele/)
 
 ## Concepts connexes
 

@@ -5,15 +5,12 @@ import 'package:cc_connect_core/cc_connect_core.dart'
     show ConnectOAuthLane, SealedGrant, SignInLaneMode;
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, NotFoundException, ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/user_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_connection.dart'
     show ForgeConnectionStatus;
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/chat_bridge/domain/entities/chat_space_link.dart';
 import 'package:cc_domain/features/chat_bridge/domain/entities/chat_user_link.dart';
 import 'package:cc_domain/features/chat_bridge/domain/repositories/chat_link_repositories.dart';
@@ -80,7 +77,6 @@ void main() {
       streamRegistry: ActiveStreamRegistry(),
       messaging: _FakeMessaging(),
       messages: _FakeMessages(),
-      agents: _FakeAgents(),
       spaceLinks: _FakeSpaceLinks(),
       userLinks: userLinks,
       users: _FakeUsers(),
@@ -1111,15 +1107,6 @@ class _FakeMessages implements MessagingRepository {
   }) async => throw UnimplementedError();
 }
 
-class _FakeAgents implements AgentRepository {
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(const []);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _FakeUsers implements UserRepository {
   @override
   Future<Never?> getById(String id) async => null;
@@ -1154,16 +1141,13 @@ class _FakeTickets implements TicketWorkflowService {
     required String title,
     String? id,
     String? description,
-    TicketStatus status = TicketStatus.open,
-    String? createdByType,
-    String? createdById,
     TicketProvider provider = TicketProvider.local,
     TicketPriority priority = TicketPriority.none,
+    TicketStatus status = TicketStatus.open,
     List<String> labels = const [],
-    String? assignedAgentId,
-    PrincipalType assigneeType = PrincipalType.agent,
-    String? assignedTeamId,
-    String? delegatedByAgentId,
+    String? assignedUserId,
+    String? createdByType,
+    String? createdById,
     String? delegatedFromConversationId,
     int delegationDepth = 0,
     String? delegationRootTicketId,

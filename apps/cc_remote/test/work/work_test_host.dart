@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
-import 'package:cc_domain/cc_domain.dart'
-    show AgentDto, RpcMethods, SpaceDto, UserDto;
+import 'package:cc_domain/cc_domain.dart' show RpcMethods, SpaceDto, UserDto;
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/l10n/phone_widgets_localizations.dart';
@@ -25,7 +24,8 @@ const ws = 'ws1';
 typedef SentOp = ({String op, Map<String, dynamic> args});
 
 /// An in-process server: records every op and answers it, or refuses it
-/// with a `data.kind` when [refuse] names one.
+/// with a `data.kind` when [refuse] names one (the model picker's reads are
+/// answered only).
 class WorkRpcHost {
   WorkRpcHost() {
     final (host, channel) = InProcessRpcChannel.pair();
@@ -41,6 +41,8 @@ class WorkRpcHost {
   Map<String, dynamic> Function(String op, Map<String, dynamic> args)? answer;
 
   List<String> get ops => [for (final s in sent) s.op];
+
+  static const _pickerReads = {'runModels.list', 'conversation.getById'};
 
   void _handle(Map<String, dynamic> frame) {
     final id = frame['id'];
@@ -58,6 +60,19 @@ class WorkRpcHost {
     }
     final op = params['op'] as String;
     final args = (params['args'] as Map).cast<String, dynamic>();
+    // The reads every model picker makes (the model list, the
+    // conversation's current model) are answered but neither recorded nor
+    // refused, so the ops a test asserts stay its own.
+    if (_pickerReads.contains(op)) {
+      unawaited(
+        _server.send({
+          'jsonrpc': '2.0',
+          'id': id,
+          'result': {'op': op, 'data': answer?.call(op, args) ?? _defaults(op)},
+        }),
+      );
+      return;
+    }
     sent.add((op: op, args: args));
     final kind = refuse;
     unawaited(
@@ -97,7 +112,6 @@ class WorkRpcHost {
         'workspace_id': ws,
         'space_id': 's1',
         'conversation_id': 'c1',
-        'agent_id': 'a1',
         'origin': 'person',
         'trigger': 'every:30m',
         'trigger_kind': 'every',
@@ -111,6 +125,12 @@ class WorkRpcHost {
       },
     },
     'wakes.deliverNow' => {'outcome': 'started', 'run_id': 'r9'},
+    'runModels.list' => {
+      'models': const <Object>[],
+      'failed_lanes': const <Object>[],
+    },
+    'conversation.getById' => {'conversation': null},
+    'conversation.setRunSettings' => {'ok': true},
     'agentGoalRuns.approveCompletion' || 'agentGoalRuns.setChecker' => {
       'goal': {
         'id': 'g1',
@@ -125,16 +145,6 @@ class WorkRpcHost {
   Future<void> close() => _server.close();
 }
 
-AgentDto agent(String id, String name) => AgentDto(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '',
-  workspaceId: ws,
-  skills: const [],
-  lifecycleStatus: 'active',
-);
-
 SpaceDto space(String id, String name) => SpaceDto(
   id: id,
   name: name,
@@ -144,29 +154,27 @@ SpaceDto space(String id, String name) => SpaceDto(
 );
 
 /// The overrides every work screen needs: the active workspace, the role,
-/// agents, spaces, people and the repositories over [rpc].
+/// spaces, people and the repositories over [rpc].
 List<Override> workOverrides(
   WorkRpcHost rpc, {
   WorkspaceRole role = WorkspaceRole.member,
-  List<AgentDto>? agents,
   List<SpaceDto> spaces = const [],
   Map<String, UserDto> users = const {},
   String userId = 'u1',
+  bool isServerOwner = false,
 }) => [
   activeWorkspaceIdProvider.overrideWith((ref) async* {
     yield ws;
   }),
   remoteIdentityProvider.overrideWith(
-    (ref) async =>
-        RemoteIdentity(userId: userId, deviceId: 'd1', isServerOwner: false),
+    (ref) async => RemoteIdentity(
+      userId: userId,
+      deviceId: 'd1',
+      isServerOwner: isServerOwner,
+    ),
   ),
   rpcClientProvider.overrideWith((ref) => Stream.value(rpc.client)),
   workspaceRoleProvider.overrideWith((ref) => Stream.value(role)),
-  agentsProvider.overrideWith(
-    (ref) => Stream.value(
-      agents ?? [agent('a1', 'Builder'), agent('a2', 'Reviewer')],
-    ),
-  ),
   spacesProvider.overrideWith((ref) => Stream.value(spaces)),
   remoteUsersProvider.overrideWith((ref) => Stream.value(users)),
   phoneGoalRunsRepositoryProvider.overrideWithValue(

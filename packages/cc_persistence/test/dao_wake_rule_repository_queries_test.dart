@@ -4,7 +4,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.da
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// The reads and writes the rule service added to [DaoWakeRuleRepository]:
@@ -22,7 +22,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1', 'agent-2'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
       await seedConversation(db, 'conv-2', spaceId: 'sp-1');
     }
@@ -37,7 +37,6 @@ void main() {
     String id, {
     String workspaceId = 'w-1',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
     String? createdByRunId,
     WakeTrigger? trigger,
     DateTime? createdAt,
@@ -46,7 +45,6 @@ void main() {
     workspaceId: workspaceId,
     spaceId: 'sp-1',
     conversationId: conversationId,
-    agentId: agentId,
     trigger: trigger ?? Every(const Duration(hours: 1)),
     note: 'check the build',
     costCapMicros: 2000000,
@@ -62,7 +60,6 @@ void main() {
       await repo.insertWithinLimits(
         r,
         perConversation: 100,
-        perAgent: 100,
         perWorkspace: 100,
         lineage: null,
       ),
@@ -89,7 +86,11 @@ void main() {
       );
       await insert(rule('r-other-run', createdByRunId: 'run-2'));
       await insert(
-        rule('r-other-agent', agentId: 'agent-2', createdByRunId: 'run-1'),
+        rule(
+          'r-other-conversation',
+          conversationId: 'conv-2',
+          createdByRunId: 'run-1',
+        ),
       );
       await insert(
         rule('r-other-ws', workspaceId: 'w-2', createdByRunId: 'run-1'),
@@ -106,7 +107,6 @@ void main() {
       final made = await repo.listCreatedByRun(
         'w-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         runId: 'run-1',
       );
       expect([for (final r in made) r.id], ['r-every', 'r-once']);
@@ -114,7 +114,6 @@ void main() {
         await repo.listCreatedByRun(
           'w-2',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           runId: 'run-1',
         ),
         hasLength(1),

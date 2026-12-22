@@ -2,18 +2,18 @@
 title: ابزارهای MCP و ابزارهای داخلی عامل
 description: کاتالوگ کامل ابزارهای MCP که cc_server ثبت می‌کند، به‌علاوهٔ ابزارهای داخلی harness، فهرست‌های مجاز حالت‌ها و محدودیت‌های حالت کد.
 slug: fa-IR/راهنمای-کاربر/مرجع/ابزارهای-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` یک رجیستری MCP (JSON-RPC 2.0، `2024-11-05`) را در `POST /mcp` و `GET /sse` روی پورت `9030` عرضه می‌کند (**184 ابزار** روی سرور کامل با گراف کد و اجراکنندهٔ حالت کد). ابزارهای MCP خارجی فقط برای اجراهای عامل، در لایه‌های خودشان (`mcp__<name>__<tool>`) ظاهر می‌شوند؛ هرگز برای توکن‌های MCP خارجی یا دستگاه‌های جفت‌شده.
+`cc_server` یک رجیستری MCP (JSON-RPC 2.0، `2024-11-05`) را در `POST /mcp` و `GET /sse` روی پورت `9030` عرضه می‌کند (**179 ابزار** روی سرور کامل با گراف کد و اجراکنندهٔ حالت کد؛ `repl` فقط به اجراهای عامل فهرست می‌شود، بنابراین یک کلاینت MCP خارجی 178 ابزار می‌بیند). ابزارهای MCP خارجی فقط برای اجراهای عامل، در لایه‌های خودشان (`mcp__<name>__<tool>`) ظاهر می‌شوند؛ هرگز برای توکن‌های MCP خارجی یا دستگاه‌های جفت‌شده.
 
 همهٔ ابزارهای با دامنهٔ فضای کاری به **`workspace_id`** نیاز دارند (استثناهای سراسری: `list_workspaces` و ابزارهای خبرخوان؛ اختیاری روی `search_tool_bm25` / `list_my_tools`).
 
 ## ابزارهای مستقیم، فقط اسکریپت و اولین استفاده
 
 وقتی code mode (`repl`) در دسترس است:
-- **مستقیم (همیشه ارسال می‌شود):** `send_message`، `todo_write`، `search_memory`، `ask_user`، `repl`، و همچنین ابزارهای داخلی `read`، `write`، `edit`، `search`، `find`، `bash`، `read_output`، `task`، و فعل‌های حالت فعال (`add_review_node`، `confirm_review_node`، `dismiss_review_node`، `resolve_review_node`، `submit_plan`، `exit_plan_mode`، `propose_orchestration`).
-- **غیرقابل‌فراخوانی از اسکریپت‌ها (با نخستین استفاده بار می‌شوند):** `arm_pipeline_trigger`، `ask_agent`، `assign_ticket`، `comment_approval`، `comment_on_ticket`، `consult_agent`، `create_approval`، `create_skill`، `decide_approval`، `delegate_task`، `delegate_ticket`، `delete_pipeline`، `delete_pipeline_run`، `delete_pipeline_trigger`، `delete_schedule`، `delete_space`، `dispatch_reviewers`، `enable_pipeline`، `exit_plan_mode`، `install_skill`، `list_my_tools`، `message_agent_in_space`، `pin_skill`، `propose_orchestration`، `propose_policy`، `reassign_ticket`، `repl`، `request_peer_review`، `resume_run`، `retry_pipeline_run`، `run_playbook`، `save_pipeline`، `save_pipeline_trigger`، `save_schedule`، `search_tool_bm25`، `send_message`، `send_to_agent`، `share_space`، `start_ai_review`، `start_pipeline`، `submit_output`، `submit_plan`، `supersede_policy`، `update_skill`، به‌علاوهٔ `create_ticket` *با* `assignee`، و ابزارهای داخلی `eval`، `task`، `checkpoint`، `rewind`، `compact`، `search_tools`، `vibe_*`.
+- **مستقیم (همیشه ارسال می‌شود):** `send_message`، `todo_write`، `search_memory`، `ask_user`، `repl`، به‌علاوهٔ `spawn_agent`، ابزارهای داخلی `read`، `write`، `edit`، `search`، `find`، `bash`، `read_output`، و فعل‌های حالت فعال (`add_review_node`، `confirm_review_node`، `dismiss_review_node`، `resolve_review_node`، `submit_plan`، `exit_plan_mode`؛ در حالت ارکستر، `agent_wait` هم).
+- **غیرقابل‌فراخوانی از اسکریپت‌ها (با نخستین استفاده بار می‌شوند):** `arm_pipeline_trigger`، `assign_ticket`، `comment_approval`، `create_approval`، `create_skill`، `decide_approval`، `delete_pipeline`، `delete_pipeline_run`، `delete_pipeline_trigger`، `delete_schedule`، `delete_space`، `dispatch_reviewers`، `enable_pipeline`، `exit_plan_mode`، `install_skill`، `list_my_tools`، `pin_skill`، `propose_policy`، `reassign_ticket`، `repl`، `resume_run`، `retry_pipeline_run`، `save_pipeline`، `save_pipeline_trigger`، `save_schedule`، `search_tool_bm25`، `send_message`، `share_space`، `start_ai_review`، `start_pipeline`، `start_ticket_with_ai`، `submit_output`، `submit_plan`، `supersede_policy`، `update_skill`، به‌علاوهٔ `create_ticket` *با* `assignee`، و ابزارهای داخلی `eval`، `checkpoint`، `rewind`، `compact`، `search_tools`.
 - **فقط اسکریپت:** هر ابزار دیگری (از جمله سرورهای MCP متصل). اگر اسکریپت‌ها نمی‌توانند اجرا شوند، این ابزارها با نخستین استفاده بار می‌شوند.
 
 ## کاتالوگ ابزارهای MCP
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | جست‌وجوی کلیدواژه یا فهرست‌کردن ابزارهای قابل فراخوانی در حالت جاری |
 | `repl` | اجرای JavaScript که `tools.<id>(args)` را فرا می‌خواند (`code`، `description`، `timeout_ms?`، `max_output_tokens?`) |
 | `list_workspaces` | فهرست‌کردن فضاهای کاری (سراسری؛ بدون `workspace_id`) |
-| `list_agents` | فهرست‌کردن عامل‌های ثبت‌شده در یک فضای کاری |
+| `list_models` | مدل‌هایی که اجراهای فضای کاری می‌توانند استفاده کنند، به شکل `adapter/model` همراه با سطوح تلاش |
 | `list_repos` | فهرست‌کردن مخزن‌های ثبت‌شده (مسیرهای worktree برای فراخواننده‌های عامل) |
 | `render_media` | رندر یک تصویر، تا چهار فریم ویدیو یا انیمیشن، یا تا چهار صفحهٔ PDF |
 
-### پیام‌رسانی همتایان، واگذاری، بیدارباش‌ها و هدف‌ها
+### گفتگوهای فرعی، بیدارباش‌ها و هدف‌ها
 
-*(حد عمق ۳، بررسی چرخه، محدودیت ۱۰ در دقیقه برای هر جفت، و سقف‌های خودمختاری و بودجه.)*
+ابزارهای گفتگوی فرعی فقط روی گفتگوی خود فراخوان‌کننده، گفتگوهای فرعی آن و والدش عمل می‌کنند و شناسهٔ گفتگو نمی‌گیرند. به گفتگوهای فرعی با عنوانشان اشاره می‌شود. *(عمق 2، 8 گفتگوی فرعیِ بسته‌نشده در هر درخت، 4 اجرای همزمان برای هر والد، پیام‌های 16,384 نویسه‌ای، 10 پیام در دقیقه برای هر جفت.)*
 
 | ابزار | کاربرد |
 | --- | --- |
-| `send_to_agent` | پیام یک‌طرفه (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | پرسیدن از همتا (`mode: wait` با پیش‌فرض ۶۰۰ ثانیه و بیشینهٔ ۱٬۸۰۰ ثانیه، یا `background`) |
-| `delegate_task` | ایجاد یک تیکت فرزند ردیابی‌شده که به عامل دیگری سپرده می‌شود |
-| `consult_agent` | افزودن بهترین متخصص بر پایهٔ مهارت‌ها و اعزام با یک شرح مأموریت |
-| `agent_activity` | خواندن وضعیت، ابزار جاری و پیام‌های عامل دیگر بدون بیدار کردن آن |
+| `spawn_agent` | گفتگوی فرعی را در پس‌زمینه آغاز می‌کند (`title`، `task`، `model?` به‌شکل `adapter/model`، `effort?`، `skills?`، `read_only?`، `context?`)؛ `title` آن، اینکه `queued` است یا نه، و یک `note` را برمی‌گرداند؛ از آن پس گفتگوی فرعی با عنوانش نشانی می‌شود. پیش‌فرض، مدل فراخوان‌کننده است |
+| `agent_send` | پیام به یک گفتگوی فرعی با عنوانش، به `all` (همهٔ گفتگوهای فرعی‌تان)، یا به `parent` (والدتان) (`to`، `text`، `expects_reply?`، `progress?`، `reply_to?`)؛ گیرندهٔ بیکار بیدار می‌شود، یادداشت `progress` هیچ‌کس را بیدار نمی‌کند؛ نتیجه هر تحویل را با عنوان نام می‌برد (`injected`، `consumed`، `woken`، `queued` یا `held`) |
+| `agent_wait` | منتظر می‌ماند تا گفتگوهای فرعی آرام شوند یا پیامی برسد (`titles?`، `timeout_seconds` با مقدار 1–240، پیش‌فرض 120)؛ با پیام‌ها، گفتگوهای فرعیِ `settled` و آن‌هایی که چون شخصی آن‌ها را متوقف کرده `held` هستند، پایان می‌یابد |
+| `agent_list` | گفتگوهای فرعی شما: عنوان، وضعیت، مدل، تلاش، کار، پیام‌های خوانده‌نشده، و هزینهٔ تاکنون |
+| `agent_stop` | یکی از گفتگوهای فرعی‌تان را برای همیشه متوقف می‌کند (`title`)؛ دیگر پیامی نمی‌گیرد |
+| `agent_activity` | خواندن وضعیت، ابزار جاری و آخرین پیام‌های یک عامل بدون بیدار کردن آن (`agent`: عنوان یک گفتگوی فرعی یا `parent`، یا `run_id`) |
 | `wake_me` | زمان‌بندی بیدارباش (`in:20m`، `at:<ISO>`، `every:30m`، `cron:…`، `next`، `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | فهرست یا لغو زمان‌بندی‌ها، پایش‌ها و بیدارباش‌های در انتظار این عامل |
 | `goal_status` / `complete_goal` | خواندن وضعیت هدف فعال، یا ارسال ادعای انجام برای راستی‌آزمایی |
+
+### حافظهٔ فضا
+
+فقط روی فضای خود فراخوان‌کننده عمل می‌کند؛ نوشتن‌ها، تغییرات فضای کاری هستند که زیر حفاظ‌های فضا انجام می‌شوند.
+
+| ابزار | کاربرد |
+| --- | --- |
+| `read_space_memory` | کل متن حافظه با نسخهٔ آن، و پیوست‌هایش |
+| `update_space_memory` | افزودن به متن یا جایگزین کردن آن (`mode`، `text`، `expected_revision`، برای جایگزینی الزامی است) |
+| `attach_to_space_memory` / `detach_from_space_memory` | پیوست کردن یا جدا کردن یک تیکت یا سند (حداکثر 20) |
 
 ### مهارت‌ها، طرح‌ها، آرتیفکت‌ها و سندها
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | فهرست مهارت‌های فضای کاری یا ساخت مهارت از Markdown |
 | `install_skill` / `update_skill` | نصب یا به‌روزرسانی مهارت GitHub در ref سنجاق‌شده (با دروازهٔ بررسی) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | بررسی به‌روزرسانی‌ها، راستی‌آزمایی هش‌ها، یا سنجاق‌کردن مهارت محلی در `skills-lock.json` |
-| `submit_plan` | خروجی حالت طرح (`PlanDocument` در Plan Studio) |
-| `create_playbook` / `run_playbook` | ذخیره یا نمونه‌سازی یک الگوی طرح پارامتری `{{param}}` |
+| `submit_plan` | خروجی حالت برنامه: برنامه‌ای در گفتگو که شخص تأیید، اصلاح یا رد می‌کند |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | انتشار، بازنگری یا خواندن آرتیفکت‌های بلوکی غنی |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | دسترسی به سندها و بوم‌های فضای کاری که با عامل به اشتراک گذاشته شده‌اند (`edit_document` به `base_revision_id` نیاز دارد) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | دسترسی به اسناد و بوم‌های فضای کاری که شخصِ این اجرا می‌تواند باز کند (`edit_document` به `base_revision_id` نیاز دارد) |
 
 ### درخواست‌های ادغام، پشته‌ها و پیام‌رسانی
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 به‌عنوان عضوی که درخواست کرده عمل می‌کند (برای اجراهای بدون مالک رد می‌شود). حذف یا تغییرات خودکار همیشه هر بار می‌پرسد (`controlPlaneDelete` / `automationChange`).
 
 - **فضاها و گفتگوها:** `get_space` *(خواندن)*، `create_space`، `update_space`، `share_space`، `delete_space` *(همیشه می‌پرسد)*، `create_conversation`، `update_conversation`.
-- **اجراها:** `list_runs` *(خواندن)*، `stop_run`، `pause_run` *(فقط داخلی)*، `resume_run`، `message_agent_in_space`.
+- **اجراها:** `list_runs` *(خواندن)*، `stop_run`، `pause_run` *(فقط داخلی)*، `resume_run`.
+- **تیکت‌ها:** `start_ticket_with_ai` (باز کردن گفتگو در فضای تیکت با مدل پیش‌فرض فضای کاری).
 - **پایپ‌لاین‌ها:** `list_pipelines`، `get_pipeline`، `validate_pipeline` *(خواندن)*؛ `save_pipeline`، `enable_pipeline`، `save_pipeline_trigger`، `arm_pipeline_trigger` *(همیشه می‌پرسد)*؛ `disable_pipeline`، `disarm_pipeline_trigger`، `cancel_pipeline_run`؛ `delete_pipeline`، `delete_pipeline_trigger`، `delete_pipeline_run` *(همیشه می‌پرسد)*؛ `list_pipeline_runs`، `get_pipeline_run` *(خواندن)*؛ `start_pipeline`، `retry_pipeline_run`.
 - **زمان‌بندی‌ها:** `list_schedules` *(خواندن)*، `save_schedule` *(همیشه می‌پرسد)*، `pause_schedule`، `delete_schedule` *(همیشه می‌پرسد)*.
 - **ناوبری:** `show_in_app` (تبدیل یک موجودیت یا صفحهٔ تنظیمات به پیوند داخل برنامه).
 
 ### بازبینی، حافظه، حاکمیت و گراف کد
 
-- **بازبینی:** `start_ai_review`، `add_review_node`، `confirm_review_node`، `resolve_review_node`، `dismiss_review_node`، `request_peer_review`، `dispatch_reviewers`، `submit_reviewer_verdict`، `finalize_review`، `set_cohort_summary`، `add_review_diagram`، `publish_review_to_github`.
+- **بازبینی:** `start_ai_review`، `add_review_node`، `confirm_review_node`، `resolve_review_node`، `dismiss_review_node`، `dispatch_reviewers`، `submit_reviewer_verdict`، `finalize_review`، `set_cohort_summary`، `add_review_diagram`، `publish_review_to_github`.
 - **حافظه:** `search_memory`، `propose_fact`، `supersede_fact`، `propose_policy`، `supersede_policy`، `list_policies`، `list_memory_domains`، `record_observation`، `get_my_notes`، `update_my_notes`، `remember`، `consolidate_memory`، `harmonize_memory`، `list_memory_conflicts`.
-- **حاکمیت:** `create_goal`، `list_goals`، `update_goal_progress`، `create_approval`، `list_approvals`، `decide_approval`، `comment_approval`، `exit_plan_mode`، `agent_heartbeat`، `list_runtime_health`، `list_agent_presence`، `get_org_chart`، `create_work_product`، `save_work_product_revision`، `list_work_products`، `get_work_product`.
+- **حاکمیت:** `create_goal`، `list_goals`، `update_goal_progress`، `create_approval`، `list_approvals`، `decide_approval`، `comment_approval`، `exit_plan_mode`، `create_work_product`، `save_work_product_revision`، `list_work_products`، `get_work_product`.
 - **گراف کد (۲۰ زبان):** `search_code`، `code_symbol`، `code_callers`، `code_callees`، `code_impact`.
 
-### تیکت‌ها، پایپ‌لاین‌ها، ارکستراسیون، خبرخوان، شروع‌ها و ریگ‌ها
+### تیکت‌ها، پایپ‌لاین‌ها، خبرخوان، شروع‌ها و ریگ‌ها
 
-- **تیکت‌ها:** `create_ticket`، `get_ticket`، `list_tickets`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `add_ticket_collaborator`، `comment_on_ticket`، `close_ticket`، `fail_ticket`، `delegate_ticket`، `ticket_pr_link`، `ticket_relation`، `list_ticket_relations`.
-- **تیم‌ها و پایپ‌لاین‌ها:** `record_team_activity`، `preview_trigger`، `submit_output`.
-- **ارکستراسیون:** `propose_orchestration`.
+- **تیکت‌ها:** `create_ticket`، `get_ticket`، `list_tickets`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `add_ticket_collaborator`، `comment_on_ticket`، `close_ticket`، `fail_ticket`، `ticket_pr_link`، `ticket_relation`، `list_ticket_relations`.
+- **پایپ‌لاین‌ها:** `preview_trigger`، `submit_output`.
 - **خبرخوان (سراسری):** `list_feeds`، `list_articles`، `get_article`، `set_article_read`، `set_article_saved`، `refresh_feeds`.
 - **شروع‌ها (فقط برای اجراهای عامل):** `environment_status`، `environment_logs`، `environment_up`، `environment_down`، `environment_restart`، `environment_reset`، `environment_destroy`، `environment_exec`، `environment_run_task`، `environment_launch_app`، `environment_stop_app`، `app_use`.
 - **ریگ‌ها (فقط برای اجراهای عامل):** `computer_use`، `browser_use`، `mobile_use`، `ios_use`، `rig_list`، `rig_open`، `rig_open_device`، `rig_park`، `rig_resume`، `rig_exec`، `rig_files`، `rig_ports`، `rig_record`، `rig_close`.
 
 ### گیت حالت و تأییدها
 
-- **`chat`:** همهٔ ابزارها. **`plan`:** فقط خواندنی + حافظه، آرتیفکت‌ها، سندها، گراف کد، بیدارباش‌ها، `submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** بازبینی + ارتباطات + خواندن‌ها + همهٔ فعل‌های کامل تیکت + `environment_status`/`environment_logs`. **`orchestrate`:** خواندن و پژوهش + `propose_orchestration`، `create_playbook`، `run_playbook`.
+- **`chat`:** همهٔ ابزارها. **`plan`:** فقط خواندنی + حافظه، آرتیفکت‌ها، اسناد، گراف کد، بیدارباش‌ها، `submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** بازبینی + ارتباطات + خواندن‌ها + همهٔ فعل‌های کامل تیکت + `environment_status`/`environment_logs`. **`orchestrate`:** خواندن و پژوهش، حافظه، گراف کد، ابزارهای گفتگوی فرعی (`spawn_agent`، `agent_send`، `agent_wait`، `agent_list`، `agent_stop`، `agent_activity`)، `send_message` (به گفتگوی خودش) و ابزارهای اجرایی که هر حالتی دارد (`ask_user`، `todo_write`، `repl`، `wake_me`، `list_wakes`، `cancel_wake`)؛ هیچ ابزاری که فایل بنویسد، فرمان اجرا کند یا تیکت‌ها را تغییر دهد وجود ندارد.
 - **ابزارهای `requiresApproval` صریح:** `create_ticket`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `close_ticket`، `ticket_relation`، `create_goal`، `update_goal_progress`، `create_approval`، `decide_approval`، `comment_approval`، `create_work_product`، `save_work_product_revision`، `install_skill`، `update_skill`.
-- **ابزاری وجود ندارد برای:** استخدام، ویرایش یا اخراج عامل‌ها، ساخت فضاهای کاری، مدیریت پروژه‌ها، تشخیص (`doctor`)، یا خواندن تقویم، Meetingها و رونوشت‌ها.
+- **ابزاری وجود ندارد برای:** ساخت فضاهای کاری، مدیریت پروژه‌ها، تشخیص (`doctor`)، یا خواندن تقویم، جلسات و رونوشت‌ها.
 
 ## ابزارهای داخلی عامل (فقط harness)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (حداکثر 4 دستور هم‌زمان در پس‌زمینه) | فقط اسکریپت |
 | `read_output` | `read` | `handle`، `offset`، `limit` | مستقیم |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (از سیاست شبکهٔ اجرا پیروی می‌کند) | فقط اسکریپت |
-| `task` | `read` | `description`، `label`، `subagent_type`، `model`، `effort` | مستقیم |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 نویسه) | نخستین استفاده |
 | `search_tools` | `read` | `query`، `limit` (طرح‌واره‌های منطبق را بار می‌کند) | مستقیم (اگر ابزار به‌تعویق‌افتاده وجود داشته باشد) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`)، `file`، `line`، `symbol`، `query` | فقط اسکریپت |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`، `rewrite`، `path`، `language`، `max_results`، `edit_id`، `action` (`accept`\|`discard`) | فقط اسکریپت |
 | `debug` | `exec` | `op` (`adapters`، `status`، `breakpoints`، `launch`، `attach`، `continue`، `pause`، `step_over/in/out`، `threads`، `stack`، `scopes`، `variables`، `evaluate`، `output`، `terminate`)؛ آداپتورها: `dart`، `debugpy`، `lldb`، `delve` | فقط اسکریپت |
 | `eval` | `exec` | `code`، `description`، `language` (`python`\|`javascript`)، `reset` (حداکثر ۴ تصویر در هر سلول) | نخستین استفاده |
-| `vibe_*` | `read` | `vibe_spawn`، `vibe_send`، `vibe_wait`، `vibe_kill`، `vibe_list` (`tier`: `fast`\|`good`) | مستقیم (حالت vibe) |
 
 ### محدودیت‌های code mode (`repl`)
 

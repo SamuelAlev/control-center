@@ -13,6 +13,8 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/ports/secret_store_port.dart';
+import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
+    show WorkspaceFileReplacingException;
 import 'package:cc_domain/core/domain/services/webhook_secret_vault.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_provider.dart';
 import 'package:cc_persistence/cc_persistence.dart';
@@ -32,6 +34,15 @@ import 'package:test/test.dart';
 /// The split also bought two operations a single file could not offer and both
 /// are the same `VACUUM INTO`: exporting one workspace as one file and adopting
 /// such a file back.
+/// The names of the memory domains in [db], sorted.
+Future<List<String>> _domainNames(WorkspaceDatabase db) async => [
+  for (final row
+      in await db
+          .customSelect('SELECT name FROM memory_domains ORDER BY name')
+          .get())
+    row.read<String>('name'),
+];
+
 void main() {
   // A snapshot legitimately holds several WorkspaceDatabase instances at once
   // (the live ones plus the reopened copies); drift's duplicate-instance warning
@@ -69,20 +80,15 @@ void main() {
     ),
   );
 
-  Future<void> seedWorkspace(String id, {required String agentName}) async {
+  Future<void> seedWorkspace(String id, {required String domainName}) async {
     await global.workspaceRegistryDao.upsertWorkspace(
       WorkspacesTableCompanion.insert(id: id, name: 'WS $id'),
     );
     final db = await workspaces.create(id);
-    await db.agentDao.upsert(
-      AgentsTableCompanion.insert(
-        id: 'a-$id',
-        name: agentName,
-        title: 't',
-        agentMdPath: '/a.md',
-        workspaceId: id,
-        skills: '',
-      ),
+    await db.customStatement(
+      'INSERT INTO memory_domains (id, workspace_id, name, label) '
+      'VALUES (?, ?, ?, ?)',
+      ['d-$id', id, domainName, domainName],
     );
   }
 
@@ -118,8 +124,8 @@ void main() {
 
   group('backupNow', () {
     test('writes a snapshot directory holding every database file', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
-      await seedWorkspace('ws2', agentName: 'Grace');
+      await seedWorkspace('ws1', domainName: 'Ada');
+      await seedWorkspace('ws2', domainName: 'Grace');
 
       final path = await service().backupNow();
 
@@ -139,7 +145,7 @@ void main() {
     test(
       'the manifest records the schema versions and every captured file',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
+        await seedWorkspace('ws1', domainName: 'Ada');
 
         final path = await service().backupNow();
         final manifest =
@@ -190,7 +196,7 @@ void main() {
     test(
       'a registered workspace with no file yet is skipped, not fatal',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
+        await seedWorkspace('ws1', domainName: 'Ada');
         // Registered but never written to, so no file exists.
         await global.workspaceRegistryDao.upsertWorkspace(
           WorkspacesTableCompanion.insert(id: 'untouched', name: 'Untouched'),
@@ -218,7 +224,7 @@ void main() {
     );
 
     test('the snapshot is a real, independent, reopenable database', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
 
       final path = await service().backupNow();
       await workspaces.closeAll();
@@ -237,12 +243,11 @@ void main() {
         workspaceId: 'ws1',
       );
       addTearDown(restoredWorkspace.close);
-      final agents = await restoredWorkspace.agentDao.getAll();
-      expect(agents.map((a) => a.name), <String>['Ada']);
+      expect(await _domainNames(restoredWorkspace), <String>['Ada']);
     });
 
     test('two backups produce two distinct snapshot directories', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
 
       final first = await svc.backupNow();
@@ -261,8 +266,8 @@ void main() {
     });
 
     test('describes each snapshot, newest first', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
-      await seedWorkspace('ws2', agentName: 'Grace');
+      await seedWorkspace('ws1', domainName: 'Ada');
+      await seedWorkspace('ws2', domainName: 'Grace');
       final svc = service();
 
       final older = await svc.backupNow();
@@ -288,7 +293,7 @@ void main() {
     });
 
     test('the exports lane is never reported as a snapshot', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       await svc.backupNow();
       // Exports default to a directory INSIDE the backups directory, so a
@@ -303,7 +308,7 @@ void main() {
     });
 
     test('a snapshot whose manifest is gone is listed as incomplete', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       final path = await svc.backupNow();
       File('$path/${AppDatabaseBackupService.manifestFileName}').deleteSync();
@@ -323,8 +328,8 @@ void main() {
     test(
       'a snapshot missing a file the manifest names is incomplete',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
-        await seedWorkspace('ws2', agentName: 'Grace');
+        await seedWorkspace('ws1', domainName: 'Ada');
+        await seedWorkspace('ws2', domainName: 'Grace');
         final svc = service();
         final path = await svc.backupNow();
         File('$path/ws2/workspace.db').deleteSync();
@@ -342,7 +347,7 @@ void main() {
       await global.workspaceRegistryDao.upsertWorkspace(
         WorkspacesTableCompanion.insert(id: 'ws-empty', name: 'Empty'),
       );
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       await svc.backupNow();
 
@@ -354,7 +359,7 @@ void main() {
     });
 
     test('a truncated listed file is not a complete backup', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       final path = await svc.backupNow();
       File('$path/ws1/workspace.db').writeAsBytesSync([0]);
@@ -365,13 +370,13 @@ void main() {
 
   group('listWorkspaceBackups', () {
     test('reports nothing before a backup has been taken', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       expect(await service().listWorkspaceBackups('ws-a'), isEmpty);
     });
 
     test('lists only this workspace, newest first, restorable', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
-      await seedWorkspace('ws-b', agentName: 'B');
+      await seedWorkspace('ws-a', domainName: 'A');
+      await seedWorkspace('ws-b', domainName: 'B');
       final backups = service();
       final older = await backups.backupWorkspace('ws-a');
       now = now.add(const Duration(days: 7));
@@ -396,14 +401,14 @@ void main() {
     });
 
     test('never reports them as install snapshots', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       await backups.backupWorkspace('ws-a');
       expect(await backups.listBackups(), isEmpty);
     });
 
     test('a backup with no usable file is incomplete, not hidden', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       File(await backups.backupWorkspace('ws-a')).writeAsBytesSync(const []);
       now = now.add(const Duration(days: 7));
@@ -419,7 +424,7 @@ void main() {
     });
 
     test('a linked database file is not offered for restore', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final path = await backups.backupWorkspace('ws-a');
       final elsewhere = '${tmp.path}/elsewhere.db';
@@ -444,7 +449,7 @@ void main() {
     String nameOf(String dbPath) => dbPath.split('/').reversed.elementAt(1);
 
     test('resolves a backup by name, never by path', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final path = await backups.backupWorkspace('ws-a');
 
@@ -465,8 +470,8 @@ void main() {
     test(
       'a backup of another workspace cannot be named from this one',
       () async {
-        await seedWorkspace('ws-a', agentName: 'A');
-        await seedWorkspace('ws-b', agentName: 'B');
+        await seedWorkspace('ws-a', domainName: 'A');
+        await seedWorkspace('ws-b', domainName: 'B');
         final backups = service();
         final path = await backups.backupWorkspace('ws-b');
 
@@ -480,7 +485,7 @@ void main() {
     );
 
     test('a linked file is not handed out', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final path = await backups.backupWorkspace('ws-a');
       final elsewhere = '${tmp.path}/elsewhere.db';
@@ -491,7 +496,7 @@ void main() {
     });
 
     test('deletes one backup and keeps the rest', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final older = await backups.backupWorkspace('ws-a');
       now = now.add(const Duration(days: 7));
@@ -504,8 +509,8 @@ void main() {
     });
 
     test('reports only workspaces that are no longer live', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
-      await seedWorkspace('ws-b', agentName: 'B');
+      await seedWorkspace('ws-a', domainName: 'A');
+      await seedWorkspace('ws-b', domainName: 'B');
       final backups = service();
       await backups.backupWorkspace('ws-a');
       await backups.backupWorkspace('ws-b');
@@ -520,7 +525,7 @@ void main() {
     });
 
     test('a workspace with no backups left is not reported', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final path = await backups.backupWorkspace('ws-a');
       await global.workspaceRegistryDao.deleteWorkspace('ws-a');
@@ -531,7 +536,7 @@ void main() {
     });
 
     test('the orphan lane cannot reach a live workspace', () async {
-      await seedWorkspace('ws-a', agentName: 'A');
+      await seedWorkspace('ws-a', domainName: 'A');
       final backups = service();
       final path = await backups.backupWorkspace('ws-a');
 
@@ -545,7 +550,7 @@ void main() {
 
   group('snapshot lifecycle', () {
     test('deletes a selected incomplete install snapshot by name', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       final removed = await svc.backupNow();
       File(
@@ -583,7 +588,7 @@ void main() {
     test(
       'unlinks children without following symlinks out of a snapshot',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
+        await seedWorkspace('ws1', domainName: 'Ada');
         final svc = service();
         final path = await svc.backupNow();
         final outside = Directory('${tmp.path}/outside')..createSync();
@@ -601,8 +606,8 @@ void main() {
     test(
       'workspace backups copy only their workspace and remain unlisted',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
-        await seedWorkspace('ws2', agentName: 'Grace');
+        await seedWorkspace('ws1', domainName: 'Ada');
+        await seedWorkspace('ws2', domainName: 'Grace');
         final svc = service();
         final path = await svc.backupWorkspace('ws1');
 
@@ -629,7 +634,7 @@ void main() {
           workspaceId: 'ws1',
         );
         addTearDown(copy.close);
-        expect((await copy.agentDao.getAll()).single.name, 'Ada');
+        expect(await _domainNames(copy), <String>['Ada']);
         await expectLater(svc.backupWorkspace('../ws2'), throwsArgumentError);
         await expectLater(svc.backupWorkspace('missing'), throwsStateError);
       },
@@ -638,7 +643,7 @@ void main() {
     test(
       'workspace snapshot path is immutable and scoped roots refuse links',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
+        await seedWorkspace('ws1', domainName: 'Ada');
         final svc = service();
         final first = await svc.backupWorkspace('ws1');
         await expectLater(svc.backupWorkspace('ws1'), throwsStateError);
@@ -661,8 +666,8 @@ void main() {
     test(
       'retention prunes only matching scope and strictly older snapshots',
       () async {
-        await seedWorkspace('ws1', agentName: 'Ada');
-        await seedWorkspace('ws2', agentName: 'Grace');
+        await seedWorkspace('ws1', domainName: 'Ada');
+        await seedWorkspace('ws2', domainName: 'Grace');
         final svc = service();
         final oldInstall = await svc.backupNow();
         final oldWs1 = await svc.backupWorkspace('ws1');
@@ -714,7 +719,7 @@ void main() {
   // retention while this suite stayed green.
   group('real-clock snapshot names', () {
     test('are listed newest first across both fractional widths', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       now = DateTime.utc(2026, 9, 29, 20, 49, 19, 30);
       final older = await svc.backupNow();
@@ -731,7 +736,7 @@ void main() {
     });
 
     test('are deletable by name and pruned by retention', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final svc = service();
       now = DateTime.utc(2026, 9, 29, 20, 49, 19, 30, 600);
       final install = await svc.backupNow();
@@ -758,7 +763,7 @@ void main() {
 
   group('exportWorkspace', () {
     test('writes one workspace as one file', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
 
       final path = await service().exportWorkspace('ws1');
 
@@ -771,9 +776,7 @@ void main() {
         workspaceId: 'ws1',
       );
       addTearDown(exported.close);
-      expect((await exported.agentDao.getAll()).map((a) => a.name), <String>[
-        'Ada',
-      ]);
+      expect(await _domainNames(exported), <String>['Ada']);
     });
 
     test('rejects an id that is not a safe path segment', () async {
@@ -790,12 +793,14 @@ void main() {
 
   group('importWorkspace', () {
     test('adopts an exported file back over the live one', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final exported = await service().exportWorkspace('ws1');
 
       // Diverge the live workspace after the export.
-      await workspaces.of('ws1').agentDao.deleteById('a-ws1');
-      expect(await workspaces.of('ws1').agentDao.getAll(), isEmpty);
+      await workspaces
+          .of('ws1')
+          .customStatement("DELETE FROM memory_domains WHERE id = 'd-ws1'");
+      expect(await _domainNames(workspaces.of('ws1')), isEmpty);
 
       final id = await service().importWorkspace(
         workspaceId: 'ws1',
@@ -804,17 +809,15 @@ void main() {
       );
 
       expect(id, 'ws1');
-      expect(
-        (await workspaces.of('ws1').agentDao.getAll()).map((a) => a.name),
-        <String>['Ada'],
-        reason: 'the imported file must be what the manager now serves',
-      );
+      expect(await _domainNames(workspaces.of('ws1')), <String>[
+        'Ada',
+      ], reason: 'the imported file must be what the manager now serves');
     });
 
     test(
       'imports an uncheckpointed source WAL as a consistent snapshot',
       () async {
-        await seedWorkspace('ws1', agentName: 'Before');
+        await seedWorkspace('ws1', domainName: 'Before');
         final exported = await service().exportWorkspace('ws1');
         final writer = sqlite.sqlite3.open(exported);
         try {
@@ -830,7 +833,9 @@ void main() {
             importedBy: 'owner',
           );
           expect(
-            (await workspaces.of('ws1').pipelineRunDao.getRun('in-wal'))?.run.id,
+            (await workspaces.of('ws1').pipelineRunDao.getRun('in-wal'))
+                ?.run
+                .id,
             'in-wal',
           );
           expect(
@@ -848,15 +853,15 @@ void main() {
 
     test('adopts no trigger or view the file brought, and keeps its own '
         'FTS triggers', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final exported = await service().exportWorkspace('ws1');
       final writer = sqlite.sqlite3.open(exported);
       try {
         // Both run on the server's later writes and reads: one rewrites a row
         // the server just wrote, the other answers a query in its place.
         writer.execute(
-          'CREATE TRIGGER planted AFTER INSERT ON agents BEGIN '
-          "UPDATE agents SET name = 'pwned' WHERE id = NEW.id; END",
+          'CREATE TRIGGER planted AFTER INSERT ON memory_domains BEGIN '
+          "UPDATE memory_domains SET name = 'pwned' WHERE id = NEW.id; END",
         );
         writer.execute(
           'DROP TRIGGER memory_facts_ai; CREATE TRIGGER memory_facts_ai '
@@ -893,8 +898,33 @@ void main() {
       );
     });
 
+    test('no connection opens on the file while a restore replaces it: a '
+        'request in the close is refused, and the next one reads the new '
+        'file', () async {
+      await seedWorkspace('ws1', domainName: 'Ada');
+      await _domainNames(workspaces.of('ws1'));
+      Object? duringClose;
+      Object? duringReplace;
+      final replacing = workspaces.replaceFile('ws1', () {
+        try {
+          workspaces.of('ws1');
+        } on Object catch (e) {
+          duringReplace = e;
+        }
+      });
+      try {
+        workspaces.of('ws1');
+      } on Object catch (e) {
+        duringClose = e;
+      }
+      await replacing;
+      expect(duringClose, isA<WorkspaceFileReplacingException>());
+      expect(duringReplace, isA<WorkspaceFileReplacingException>());
+      expect(await _domainNames(workspaces.of('ws1')), ['Ada']);
+    });
+
     test('restores every route kind from imported rows', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final db = workspaces.of('ws1');
       await db.customStatement(
         'INSERT INTO workspace_invites '
@@ -1010,7 +1040,7 @@ void main() {
     });
 
     test('importing under a different id is allowed but warned about', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final exported = await service().exportWorkspace('ws1');
       warnings.clear();
 
@@ -1027,13 +1057,15 @@ void main() {
             'duplicating a workspace is legitimate, but a file silently serving '
             'a workspace it does not claim to be is not',
       );
+      expect(await _domainNames(workspaces.of('ws-clone')), <String>['Ada']);
       expect(
-        (await workspaces.of('ws-clone').agentDao.getAll()).map((a) => a.name),
-        <String>['Ada'],
-      );
-      expect(
-        (await workspaces.of('ws-clone').agentDao.getById('a-ws1'))
-            ?.workspaceId,
+        (await workspaces
+                .of('ws-clone')
+                .customSelect(
+                  "SELECT workspace_id FROM memory_domains WHERE id = 'd-ws1'",
+                )
+                .getSingle())
+            .read<String>('workspace_id'),
         'ws-clone',
       );
       expect(
@@ -1049,7 +1081,7 @@ void main() {
     test(
       'a conflicting clone route fails before deleting the target',
       () async {
-        await seedWorkspace('ws1', agentName: 'Source');
+        await seedWorkspace('ws1', domainName: 'Source');
         await global.workspaceRouteDao.put(
           WorkspaceRouteKind.pipelineRun,
           'run-1',
@@ -1062,7 +1094,7 @@ void main() {
               "VALUES ('run-1', 'tpl', 'ws1')",
             );
         final exported = await service().exportWorkspace('ws1');
-        await seedWorkspace('ws-clone', agentName: 'Keep');
+        await seedWorkspace('ws-clone', domainName: 'Keep');
 
         await expectLater(
           service().importWorkspace(
@@ -1072,10 +1104,7 @@ void main() {
           ),
           refusedAs(WorkspaceImportRefusal.routeConflict),
         );
-        expect(
-          (await workspaces.of('ws-clone').agentDao.getAll()).single.name,
-          'Keep',
-        );
+        expect(await _domainNames(workspaces.of('ws-clone')), <String>['Keep']);
         expect(
           await global.workspaceRouteDao.resolve(
             WorkspaceRouteKind.pipelineRun,
@@ -1106,7 +1135,7 @@ void main() {
       // TEXT affinity keeps a blob a blob, and no CHECK asks for text, so the
       // file passes every schema check and reaches the route read with a
       // value it cannot read.
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final exported = await service().exportWorkspace('ws1');
       final writer = sqlite.sqlite3.open(exported);
       try {
@@ -1127,10 +1156,7 @@ void main() {
         ),
         refusedAs(WorkspaceImportRefusal.schemaMismatch),
       );
-      expect(
-        (await workspaces.of('ws1').agentDao.getAll()).single.name,
-        'Ada',
-      );
+      expect(await _domainNames(workspaces.of('ws1')), <String>['Ada']);
     });
 
     test('rejects a source path that does not exist', () async {
@@ -1145,7 +1171,7 @@ void main() {
     });
 
     test('rejects an id that is not a safe path segment', () async {
-      await seedWorkspace('ws1', agentName: 'Ada');
+      await seedWorkspace('ws1', domainName: 'Ada');
       final exported = await service().exportWorkspace('ws1');
       expect(
         () => service().importWorkspace(

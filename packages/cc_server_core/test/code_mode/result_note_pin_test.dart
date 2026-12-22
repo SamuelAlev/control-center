@@ -6,7 +6,6 @@ import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 import 'package:cc_harness/context.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
@@ -52,7 +51,6 @@ void main() {
         networkEnabled: true,
         env: const {},
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         conversationId: 'conv-1',
         spaceId: 'space-1',
         fileSearch: _NoFileSearch(),
@@ -60,7 +58,7 @@ void main() {
         // A run has an output store, so `read_output` is direct.
         toolOutputStore: InMemoryToolOutputStore(),
         replSlot: true,
-      )..register(TaskTool(_NeverSpawns()));
+      );
       final direct = directFor(mode);
       for (final tool in registry.toolsFor(
         profileFor(mode).toToolSurfaceSpec(),
@@ -175,12 +173,6 @@ void main() {
       expect(note.length, lessThanOrEqualTo(240), reason: name);
     }
   });
-}
-
-class _NeverSpawns implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) =>
-      throw StateError('not spawned in this test');
 }
 
 class _NoFileSearch implements FileSearchPort {

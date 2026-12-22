@@ -2,7 +2,7 @@
 title: Programe și treziri după evenimente
 description: Trezește agenții mai târziu, la un interval, printr-o expresie cron sau la un eveniment din depozit, în loc să sondeze, și gestionează treziile în așteptare și limitele.
 slug: ro-RO/manual/ghiduri-practice/programe-si-treziri
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenții nu dorm și nu sondează în timp ce așteaptă. În schimb, tu sau agentul programați o **trezire**, adică o intrare durabilă în baza de date, care pornește sau continuă o rulare la o oră stabilită sau când are loc un eveniment și care supraviețuiește repornirilor serverului.
@@ -37,7 +37,7 @@ Agenții folosesc `wake_me` pentru programe (cel mult 30 de zile, implicit 7) ș
 | `on:ticket:<id>` | Tichetul se stabilizează |
 | `on:pipeline_run:<id>` | Se încheie o rulare de pipeline |
 
-Acțiunile proprii ale unui agent nu declanșează niciodată urmăririle lui. Pe harness-ul încorporat, comenzile `bash` rulate în fundal îl trezesc pe agent și când se termină.
+Programele, urmăririle și `wake_me` aparțin unei conversații de nivel superior: o [conversație copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) nu le poate avea (sunt refuzate cu `conversation_child_target`), iar dialogul programului nu o oferă ca țintă. Acțiunile proprii ale unui agent nu declanșează niciodată urmăririle lui. Pe harness-ul încorporat, comenzile `bash` rulate în fundal îl trezesc pe agent și când se termină.
 
 ## Inspectează și controlează treziile
 
@@ -64,7 +64,7 @@ Administratorii configurează valorile implicite din **Setări → Spațiu de lu
 ## Ghiduri conexe
 
 - [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
-- [Rulează agenți în paralel și împreună](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
 
 ## Concepte conexe

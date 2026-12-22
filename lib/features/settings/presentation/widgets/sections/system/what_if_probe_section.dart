@@ -1,11 +1,9 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/services/policy_resolver.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/system/guardrail_vocabulary.dart';
 import 'package:control_center/features/settings/providers/guardrail_policy_providers.dart';
@@ -16,7 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The "what if?" probe (PRD 24 §4): pick an [ActionClass] (and optionally a
-/// command, an agent/space scope and a [Mode]) and see exactly how the live
+/// command, a space and a [Mode]) and see exactly how the live
 /// rule set would resolve it — decision, reason and the winning rule's
 /// provenance. Runs the same [PolicyResolver] the enforcement path uses, fully
 /// client-side against the watched rules.
@@ -35,7 +33,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
   final TextEditingController _commandController = TextEditingController();
 
   ActionClass _cls = ActionClass.fileDelete;
-  String _agentId = _none;
   String _spaceId = _none;
   Mode _mode = Mode.chat;
 
@@ -46,7 +43,7 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
   }
 
   String _modeLabel(AppLocalizations l10n, Mode mode) => switch (mode) {
-    Mode.chat => l10n.modeChat,
+    Mode.chat => l10n.modeAgent,
     Mode.plan => l10n.modePlan,
     Mode.review => l10n.modeReview,
     Mode.orchestrate => l10n.modeOrchestrate,
@@ -59,10 +56,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
     final rules =
         ref.watch(workspaceActionPoliciesProvider).asData?.value ?? const [];
-    final List<Agent> agents = workspaceId == null
-        ? const <Agent>[]
-        : ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-              const <Agent>[];
     final List<Space> spaces = workspaceId == null
         ? const <Space>[]
         : ref.watch(workspaceSpacesProvider(workspaceId)).asData?.value ??
@@ -101,17 +94,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
           ),
           const SizedBox(height: AppSpacing.md),
           CcSelect<String>(
-            label: l10n.guardrailProbeAgentLabel,
-            options: [
-              CcSelectOption(value: _none, label: l10n.guardrailProbeNone),
-              for (final a in agents)
-                CcSelectOption(value: a.id, label: a.name),
-            ],
-            value: _agentId,
-            onChanged: (id) => setState(() => _agentId = id),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          CcSelect<String>(
             label: l10n.guardrailProbeSpaceLabel,
             options: [
               CcSelectOption(value: _none, label: l10n.guardrailProbeNone),
@@ -146,7 +128,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
   }
 
   PolicyResolution _probe(List<ActionPolicyRule> rules, String command) {
-    final agentId = _agentId == _none ? null : _agentId;
     final spaceId = _spaceId == _none ? null : _spaceId;
     if (command.isNotEmpty) {
       return _resolver
@@ -155,7 +136,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
             rules: rules,
             command: command,
             spaceId: spaceId,
-            agentId: agentId,
             mode: _mode,
             now: DateTime.now(),
           )
@@ -165,7 +145,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
       _cls,
       rules: rules,
       spaceId: spaceId,
-      agentId: agentId,
       mode: _mode,
       now: DateTime.now(),
     );
@@ -176,7 +155,6 @@ class _WhatIfProbeSectionState extends ConsumerState<WhatIfProbeSection> {
   String _sourceLabel(AppLocalizations l10n, PolicyResolution resolution) {
     final scope = switch (resolution.source) {
       'workspace' => l10n.guardrailScopeWorkspace,
-      'agent' => l10n.guardrailScopeAgent,
       'space' => l10n.guardrailScopeSpace,
       'preset' => l10n.guardrailSourcePreset,
       _ => l10n.guardrailSourceDefault,

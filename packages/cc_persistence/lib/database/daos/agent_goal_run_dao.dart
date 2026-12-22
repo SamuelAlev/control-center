@@ -48,16 +48,17 @@ class AgentGoalRunDao extends DatabaseAccessor<WorkspaceDatabase>
 
   /// Returns the agent's currently active goal in [workspaceId], or null.
   ///
-  /// At most one goal per agent is active (`uq_agent_goal_runs_active_agent`),
-  /// which lets the `complete_goal` tool resolve "my goal" without an id.
-  Future<AgentGoalRunsTableData?> getActiveForAgent(
+  /// At most one goal per conversation is active
+  /// (`uq_agent_goal_runs_active_conversation`), which lets the
+  /// `complete_goal` tool resolve "my goal" without an id.
+  Future<AgentGoalRunsTableData?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) =>
       (select(agentGoalRunsTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
-                t.agentId.equals(agentId) &
+                t.conversationId.equals(conversationId) &
                 t.status.equals('active'),
           ))
           .getSingleOrNull();
@@ -123,11 +124,11 @@ class AgentGoalRunDao extends DatabaseAccessor<WorkspaceDatabase>
     String id,
     AgentGoalRunsTableCompanion entry,
   ) async {
-    final written = await (update(
-      agentGoalRunsTable,
-    )..where((t) => t.workspaceId.equals(workspaceId) & t.id.equals(id))).write(
-      entry,
-    );
+    final written =
+        await (update(agentGoalRunsTable)..where(
+              (t) => t.workspaceId.equals(workspaceId) & t.id.equals(id),
+            ))
+            .write(entry);
     return written > 0;
   }
 

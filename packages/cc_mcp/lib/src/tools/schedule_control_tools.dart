@@ -20,7 +20,6 @@ String? _iso(DateTime? at) => at?.toUtc().toIso8601String();
 Map<String, dynamic> _ruleJson(WakeRule rule, DateTime? nextFire) => {
   'id': rule.id,
   'conversation_id': rule.conversationId,
-  'agent_id': rule.agentId,
   'when': formatWakeWhen(rule.trigger),
   'tz': ?formatWakeZone(rule.trigger),
   'note': rule.note,
@@ -37,7 +36,8 @@ Map<String, dynamic> _ruleJson(WakeRule rule, DateTime? nextFire) => {
 };
 
 const String _ruleNote =
-    '{id, conversation_id, agent_id, when, tz, note, origin (agent or '
+    '{id, conversation_id (whose agent it wakes), when, tz, note, '
+    'origin (agent or '
     'person), status (active, paused, ended), deliver, when_busy, '
     'next_fire_at, expires_at, run_count, max_runs, cost_micros, '
     'cost_cap_micros}';
@@ -64,7 +64,7 @@ class ListSchedulesTool extends ControlPlaneTool {
   String get description =>
       'Lists the schedules, loops and watches (wake rules) of the workspace '
       'in spaces the person this run acts for may read, or of one '
-      'conversation: when each wakes which agent, with what note, and how '
+      'conversation: when each wakes the conversation, with what note, and how '
       'many runs and how much cost it has used.';
 
   @override
@@ -112,7 +112,8 @@ class ListSchedulesTool extends ControlPlaneTool {
   }
 }
 
-/// Creates a schedule that wakes an agent in a conversation.
+/// Creates a schedule that wakes the agent of a conversation: the
+/// calling run's own unless the call names another.
 class SaveScheduleTool extends ControlPlaneTool {
   /// Creates a [SaveScheduleTool].
   SaveScheduleTool({required this._schedules});
@@ -131,9 +132,9 @@ class SaveScheduleTool extends ControlPlaneTool {
 
   @override
   String get description =>
-      'Creates a schedule, loop or watch that wakes an agent in a '
-      'conversation (any conversation the person this run acts for may '
-      'read; for your own, wake_me is simpler). It runs as that person and '
+      'Creates a schedule, loop or watch that wakes the main agent of a '
+      'conversation: this one, or any other the person this run acts for '
+      'may read (for yourself, wake_me is simpler). It runs as that person and '
       "keeps every limit of an agent's schedule: a repeating one needs "
       'max_runs or expires_in, it ends within 30 days, it runs under the '
       "workspace's default cost cap, and it shares the end, runs and cost "
@@ -151,12 +152,9 @@ class SaveScheduleTool extends ControlPlaneTool {
       'workspace_id': ControlPlaneTool.workspaceProperty,
       'target_conversation_id': {
         'type': 'string',
-        'description': 'The conversation the schedule wakes.',
-      },
-      'target_agent_id': {
-        'type': 'string',
         'description':
-            'The agent it wakes there. Defaults to the agent of this run.',
+            'The conversation whose main agent it wakes. Defaults to this '
+            'conversation.',
       },
       'when': {'type': 'string', 'description': 'When it fires; see above.'},
       'tz': {
@@ -184,7 +182,7 @@ class SaveScheduleTool extends ControlPlaneTool {
             'run (default) starts a run; notify only posts the note.',
       },
     },
-    'required': ['workspace_id', 'target_conversation_id', 'when', 'note'],
+    'required': ['workspace_id', 'when', 'note'],
   };
 
   /// The draft the call describes, or the refusal of its arguments.
@@ -196,13 +194,12 @@ class SaveScheduleTool extends ControlPlaneTool {
       final String v when v.trim().isNotEmpty => v.trim(),
       _ => null,
     };
-    final conversationId = text('target_conversation_id');
-    final agentId = text('target_agent_id') ?? scope?.agentId;
+    final conversationId =
+        text('target_conversation_id') ?? scope?.conversationId;
     final when = text('when');
     final note = text('note');
     for (final (key, value) in [
       ('target_conversation_id', conversationId),
-      ('target_agent_id', agentId),
       ('when', when),
       ('note', note),
     ]) {
@@ -239,7 +236,6 @@ class SaveScheduleTool extends ControlPlaneTool {
     return (
       draft: ScheduleDraft(
         conversationId: conversationId!,
-        agentId: agentId!,
         note: note!,
         when: when,
         timeZone: text('tz'),
@@ -267,8 +263,7 @@ class SaveScheduleTool extends ControlPlaneTool {
     return ApprovalPayload(
       title: 'Schedule an agent to wake: ${draft.when}?',
       detail: [
-        'It wakes agent ${draft.agentId}',
-        'in conversation ${draft.conversationId},',
+        'It wakes the main agent of conversation ${draft.conversationId},',
         'as you, with the note "$note".',
         if (draft.maxRuns != null) 'At most ${draft.maxRuns} runs.',
         if (draft.expiresIn != null)
@@ -404,7 +399,8 @@ class PauseScheduleTool extends _ScheduleActionTool {
 
   @override
   String detailFor(WakeRule rule) =>
-      'It stops waking agent ${rule.agentId} until its person resumes it.';
+      'It stops waking the agent of conversation '
+      '${rule.conversationId} until its person resumes it.';
 
   @override
   Future<bool> act(ControlPlaneCall call, String id) => _schedules.pauseRule(
@@ -451,7 +447,8 @@ class DeleteScheduleTool extends _ScheduleActionTool {
 
   @override
   String detailFor(WakeRule rule) =>
-      'It never wakes agent ${rule.agentId} again; it has run '
+      'It never wakes the agent of conversation '
+      '${rule.conversationId} again; it has run '
       '${rule.runCount} time${rule.runCount == 1 ? '' : 's'}.';
 
   @override

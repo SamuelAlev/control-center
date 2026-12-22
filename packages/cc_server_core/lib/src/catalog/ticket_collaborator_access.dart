@@ -51,17 +51,14 @@ Future<void> requireTicketCollaboratorChange(
 }
 
 /// Refuses [collaborator] as a grant on its ticket in [workspaceId]: a
-/// relation or subject the schema does not take there, or a person or agent
-/// who is not a member of the workspace.
+/// relation the schema does not take there, or a person who is not a member
+/// of the workspace.
 Future<void> validateTicketCollaborator(
   RebacEngine rebac,
   String workspaceId,
   TicketCollaborator collaborator,
 ) async {
-  final subject = RebacSubject(
-    type: collaborator.collaboratorType.wireName,
-    id: collaborator.principalId,
-  );
+  final subject = RebacSubject.user(collaborator.userId);
   rebac.schema.validateGrantSubject(
     workspaceId,
     RebacObject.ticket(collaborator.ticketId).type,

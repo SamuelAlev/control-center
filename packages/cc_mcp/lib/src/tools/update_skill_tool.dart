@@ -76,7 +76,6 @@ class UpdateSkillTool extends McpTool {
         // person's decision (`skills.updateSkill`), never a tool argument.
         allowQuarantineOverride: false,
         spaceId: str('space_id'),
-        agentId: str('agent_id'),
       );
       return CallResult.success(
         jsonEncode({

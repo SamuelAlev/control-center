@@ -2,22 +2,22 @@
 title: Contexte des outils et mode code
 description: Pourquoi les agents voient d’abord un petit ensemble d’outils directs, comment le cache des prompts reste chaud, et comment les scripts du mode code appellent les outils en toute sécurité dans un processus verrouillé.
 slug: fr-CA/manuel/concepts/mode-code
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Envoyer les quelque 200 outils de Control Center à chaque tour gaspille des jetons et dégrade la précision du modèle (la justesse de la sélection chute au-delà d’environ 30 à 50 outils, à cause des descriptions qui se chevauchent). Control Center règle les deux problèmes grâce à un **petit ensemble d’outils directs**, à un **chargement compatible avec le cache des prompts** et au **mode code (`repl`)**.
 
 ## Outils directs, réservés aux scripts et différés
 
-1. **Ensemble direct (environ 15 outils) :** outils de fichiers et de shell de base (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, et les verbes de livraison du mode — toujours envoyés en entier.
+1. **Ensemble direct (environ 15 outils) :** outils de fichiers et de shell de base (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, et les verbes de livraison du mode — toujours envoyés en entier.
 2. **Outils réservés aux scripts (lorsque `repl` est disponible) :** appelés dans les scripts JavaScript via `tools.<name>(args)`. Leurs schémas n’atteignent jamais l’invite du modèle, ce qui économise des jetons et garde les résultats intermédiaires hors du contexte.
-3. **Outils différés (chargés au premier usage) :** outils que les scripts ne peuvent pas appeler (approbations, délégation, compétences, politique, `eval`, `compact`) n’apparaissent que par leur nom et se chargent à la demande via `search_tools` (harnais intégré) ou au premier appel direct. Avec `--tool-deferral=off`, le report est désactivé, mais les outils réservés aux scripts le restent.
+3. **Outils différés (chargés au premier usage) :** outils que les scripts ne peuvent pas appeler (approbations, démarrages d’exécutions, compétences, politique, `eval`, `compact`) n’apparaissent que par leur nom et se chargent à la demande via `search_tools` (harnais intégré) ou au premier appel direct. Avec `--tool-deferral=off`, le report est désactivé, mais les outils réservés aux scripts le restent.
 
 Les clients MCP externes voient toujours la liste `tools/list` complète (seules les exécutions d’agents lancées par Control Center reçoivent la surface réduite avec `repl`).
 
 ## Le cache de prompts
 
-Les caches de prompts des fournisseurs correspondent à des préfixes d’octets exacts (les lectures coûtent environ 10 % des jetons frais et allègent les limites de débit sur Anthropic). Pour maintenir des taux de succès élevés, le harnais **ajoute seulement** : de nouveaux messages à la fin et de nouveaux schémas d’outils chargés *après* le bloc d’outils mis en cache. Les outils et l’invite système restent en cache une heure ; les sous-agents de même forme décalent leur démarrage pour que les frères et sœurs lisent l’entrée de cache du premier enfant au lieu de la reconstruire.
+Les caches de prompts des fournisseurs correspondent à des préfixes d’octets exacts (les lectures coûtent environ 10 % des jetons frais et allègent les limites de débit sur Anthropic). Pour maintenir des taux de succès élevés, le harnais **n’ajoute que** : de nouveaux messages à la fin et de nouveaux schémas d’outils chargés *après* le bloc d’outils mis en cache. Les outils et l’invite système restent en cache une heure ; les sous-conversations de même forme décalent leur démarrage pour que les suivantes lisent l’entrée de cache de la première au lieu de la reconstruire.
 
 ## Mode code (`repl`)
 

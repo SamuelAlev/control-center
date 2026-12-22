@@ -2,7 +2,7 @@
 title: Pași de pipeline și evenimente de domeniu
 description: Tipuri de pași, biblioteca de noduri, 34 de chei de corp, stările rulărilor, câmpurile de configurare, evenimentele declanșatoare și variabilele din payload.
 slug: ro-RO/manual/referinta/pasi-pipeline
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Tipuri de pași (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Returnează o cheie de rută; activează doar muchia de ieșire `routeKey` care se potrivește și le sare pe celelalte |
 | `forEach` | Programat ca `listen`; `flow.forEach` trimite o singură dată, cu promptele elementelor concatenate |
 | `terminal` | Marcaj de finalizare (adăugat automat de editor) |
+| `resource` | O definiție pe care o citesc alți pași (nodul Agent). Nu este niciodată programată, nu are declanșatori și nu are rând de rulare de pas |
 
 ## Bibliotecă de noduri
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Postează comentariu PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Revizor / Personalizat / Consolidare | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Urmărește un obiectiv | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Postează în spațiu / Trimite notificare | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routere (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Trimitere către echipă | `listen` | `team.dispatch` |
 | `human.gate` | Poartă de aprobare | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Pentru fiecare / Apelează sub-pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Curăță worktree-urile | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Configurările cheilor de corp ale pașilor
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Rulează în sandbox-ul sistemului de operare al gazdei (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` doar pentru citire dacă `repo_full_name` este setat; scrie `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publică `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Culege `submit_output`; eșuează la `{{key}}` nerezolvat.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Scutit de timeout-ul de suspendare de 24 h.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publică `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Legat prin unicul său port de ieșire la intrarea agentului nodurilor care rulează agenți; nu este conectat niciodată în flux.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Culege `submit_output`; eșuează la `{{key}}` nerezolvat.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Scutit de timeout-ul de suspendare de 24 h.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) sau `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** citește `repo_full_name`, `pr_number` (doar din payload-ul declanșatorului), `consolidated_findings` sau `extras.message` (`@`-mențiunile sunt neutralizate).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (implicit `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (o singură trimitere concatenată).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (implicit `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (o singură trimitere concatenată).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (fără auto-recursivitate).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** curăță worktree-urile vechi (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` sau o măturare completă), face backup și pruning (`extras.retentionDays`, implicit 30), indexare tree-sitter, scanare a abilităților.
-- **Corpuri interne:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Corpuri interne:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Stările rulărilor și ale pașilor, rezultate și configurare
 
-- **Stări:** `Pending`, `Queued` (plafonul de concurență), `Running`, `Suspended` (plafon de 24 h, cu excepția aprobărilor de orchestrare și a obiectivelor), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Stări:** `Pending`, `Queued` (plafonul de concurență), `Running`, `Suspended` (plafon de 24 h, cu excepția obiectivelor), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Fabrici `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (id-urile nodurilor Agent legate, în ordine), `agent` (`PipelineAgentSpec`, inline), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Rezolvarea agentului:** un nod care rulează un agent are nevoie de cel puțin un nod Agent legat sau de un `agent` inline (`agentMissing`); o referință trebuie să numească un nod Agent (`agentRefInvalid`). Instrucțiunile sunt prompturile legate, în ordinea legăturilor, apoi cel inline; abilitățile sunt reuniunea lor (dacă niciuna nu este setată, se oferă toate abilitățile); modelul și efortul sunt cele inline, altfel ale primului nod legat care le setează, altfel implicitul spațiului de lucru.
 
 ## Evenimente de domeniu ale declanșatoarelor (24)
 
@@ -63,7 +65,7 @@ Toate rulările primesc `workspace_id`, `pipeline_run_id`, `step_id` și `reques
 | **PR-uri** | PR extern deschis | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR publicat | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Starea PR-ului s-a schimbat *(filtrabil)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR îmbinat | `PrMerged` | `pr_id`, `agent_id` |
+| | PR îmbinat | `PrMerged` | `pr_id` |
 | | Capul PR-ului s-a schimbat | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Revizuirea a devenit învechită | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Tichete** | Tichet creat | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Toate rulările primesc `workspace_id`, `pipeline_run_id`, `step_id` și `reques
 ## Vezi și
 
 - [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
-- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
-- [Configurarea agenților și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/)
+- [Tichete, pipeline-uri și conversații copil](/ro-RO/manual/concepte/tichete/)
+- [Setări de rulare, conversații copil și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/)

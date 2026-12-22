@@ -8,24 +8,24 @@ import 'package:test/test.dart';
 class FakeAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
   final Map<String, AgentWorkingMemory> _store = {};
 
-  String _key(String wsId, String agentId) => '$wsId:$agentId';
+  String _key(String wsId, String conversationId) => '$wsId:$conversationId';
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(
+  Future<AgentWorkingMemory?> getByConversation(
     String workspaceId,
-    String agentId,
-  ) async => _store[_key(workspaceId, agentId)];
+    String conversationId,
+  ) async => _store[_key(workspaceId, conversationId)];
 
   @override
   Future<void> upsert(AgentWorkingMemory memory) async {
-    _store[_key(memory.workspaceId, memory.agentId)] = memory;
+    _store[_key(memory.workspaceId, memory.conversationId)] = memory;
   }
 
   @override
-  Stream<AgentWorkingMemory?> watchByAgent(
+  Stream<AgentWorkingMemory?> watchByConversation(
     String workspaceId,
-    String agentId,
-  ) => Stream.value(_store[_key(workspaceId, agentId)]);
+    String conversationId,
+  ) => Stream.value(_store[_key(workspaceId, conversationId)]);
 
   @override
   Stream<List<AgentWorkingMemory>> watchByWorkspace(String workspaceId) =>
@@ -53,7 +53,7 @@ void main() {
     test('records an observation', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'Test observation',
       });
 
@@ -67,14 +67,14 @@ void main() {
       fakeRepo._store['ws-1:a-1'] = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'a-1',
         content: '- Existing note',
         updatedAt: DateTime.now(),
       );
 
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'New observation',
       });
 
@@ -84,11 +84,14 @@ void main() {
     });
 
     test('returns error for missing workspace_id', () async {
-      final result = await tool.run({'agent_id': 'a-1', 'content': 'test'});
+      final result = await tool.run({
+        'caller_conversation_id': 'a-1',
+        'content': 'test',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error for missing agent_id', () async {
+    test('returns error for missing conversation', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
         'content': 'test',
@@ -99,7 +102,7 @@ void main() {
     test('returns error for missing content', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isTrue);
     });
@@ -109,10 +112,7 @@ void main() {
     test('inputSchema has type=object and required includes all fields', () {
       final schema = tool.inputSchema;
       expect(schema['type'], 'object');
-      expect(
-        schema['required'],
-        containsAll(['workspace_id', 'agent_id', 'content']),
-      );
+      expect(schema['required'], containsAll(['workspace_id', 'content']));
     });
 
     test('description is non-empty', () {
@@ -123,27 +123,27 @@ void main() {
     test('workspace_id as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 42,
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'test',
       });
       expect(result.isError, isTrue);
       expect(result.content.first.text, contains('workspace_id'));
     });
 
-    test('agent_id as int returns error', () async {
+    test('conversation as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 99,
+        'caller_conversation_id': 99,
         'content': 'test',
       });
       expect(result.isError, isTrue);
-      expect(result.content.first.text, contains('agent_id'));
+      expect(result.content.first.text, contains('agent run'));
     });
 
     test('content as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 123,
       });
       expect(result.isError, isTrue);
@@ -153,16 +153,16 @@ void main() {
     test('workspace_id as null returns error', () async {
       final result = await tool.run({
         'workspace_id': null,
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'test',
       });
       expect(result.isError, isTrue);
     });
 
-    test('agent_id as null returns error', () async {
+    test('conversation as null returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': null,
+        'caller_conversation_id': null,
         'content': 'test',
       });
       expect(result.isError, isTrue);
@@ -171,7 +171,7 @@ void main() {
     test('content as null returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': null,
       });
       expect(result.isError, isTrue);
@@ -180,7 +180,7 @@ void main() {
     test('first observation creates bullet-point format', () async {
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'First observation',
       });
 
@@ -192,7 +192,7 @@ void main() {
     test('empty observation string records empty bullet', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': '',
       });
 
@@ -206,7 +206,7 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': longText,
       });
 
@@ -219,17 +219,17 @@ void main() {
     test('multiple successive observations accumulate properly', () async {
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'first',
       });
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'second',
       });
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'third',
       });
 
@@ -237,15 +237,15 @@ void main() {
       expect(content, '- first\n- second\n- third');
     });
 
-    test('different agent_ids create separate memory entries', () async {
+    test('different conversations create separate memory entries', () async {
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'agent-alpha',
+        'caller_conversation_id': 'agent-alpha',
         'content': 'Alpha observation',
       });
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'agent-beta',
+        'caller_conversation_id': 'agent-beta',
         'content': 'Beta observation',
       });
 
@@ -258,11 +258,11 @@ void main() {
     });
 
     test(
-      'response JSON has status recorded, agent_id, observation_length',
+      'response JSON has status recorded, conversation, observation_length',
       () async {
         final result = await tool.run({
           'workspace_id': 'ws-1',
-          'agent_id': 'a-1',
+          'caller_conversation_id': 'a-1',
           'content': 'Hello world',
         });
 
@@ -270,7 +270,7 @@ void main() {
         final json =
             jsonDecode(result.content.first.text) as Map<String, dynamic>;
         expect(json['status'], 'recorded');
-        expect(json['agent_id'], 'a-1');
+        expect(json['conversation_id'], 'a-1');
         expect(json.containsKey('observation_length'), isTrue);
       },
     );
@@ -281,7 +281,7 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': observation,
       });
 

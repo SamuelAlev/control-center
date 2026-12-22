@@ -1,5 +1,6 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
 
 /// One line of a side-channel prompt, or null when [message] has no text.
 ///
@@ -14,7 +15,7 @@ String? sideChannelLine(Message message) {
   final who = message.isUser
       ? 'User'
       : message.isAgentTurn
-      ? (message.metadata?['agentName'] as String? ?? 'Agent')
+      ? agentMessageLabel(message)
       : 'System';
   return '$who: $body';
 }

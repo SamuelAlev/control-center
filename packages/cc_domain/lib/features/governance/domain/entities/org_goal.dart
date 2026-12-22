@@ -1,11 +1,11 @@
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_status.dart';
 
-/// A node in the organizational goal hierarchy (company → team → agent → task).
+/// A node in the organizational goal hierarchy (company → objective → task).
 ///
 /// A goal cascades from a parent: the company mission is the root
-/// ([parentGoalId] is null), team objectives report to it, agent goals to a
-/// team and tasks to an agent goal. Progress aggregates upward from task
+/// ([parentGoalId] is null), objectives report to it and tasks to an
+/// objective. Progress aggregates upward from task
 /// completion. Every goal belongs to exactly one workspace.
 class OrgGoal {
   /// Creates an [OrgGoal].
@@ -17,8 +17,6 @@ class OrgGoal {
     this.parentGoalId,
     this.description,
     this.status = OrgGoalStatus.active,
-    this.ownerAgentId,
-    this.teamId,
     this.targetTicketId,
     this.progress = 0,
     required this.createdAt,
@@ -53,12 +51,6 @@ class OrgGoal {
   /// Lifecycle status.
   final OrgGoalStatus status;
 
-  /// Owning agent (agent/task-level goals), if any.
-  final String? ownerAgentId;
-
-  /// Owning team (team-level goals), if any.
-  final String? teamId;
-
   /// Ticket realizing this goal (task-level goals), if any.
   final String? targetTicketId;
 
@@ -88,10 +80,6 @@ class OrgGoal {
     String? description,
     bool removeDescription = false,
     OrgGoalStatus? status,
-    String? ownerAgentId,
-    bool removeOwnerAgentId = false,
-    String? teamId,
-    bool removeTeamId = false,
     String? targetTicketId,
     bool removeTargetTicketId = false,
     int? progress,
@@ -108,10 +96,6 @@ class OrgGoal {
           : (parentGoalId ?? this.parentGoalId),
       description: removeDescription ? null : (description ?? this.description),
       status: status ?? this.status,
-      ownerAgentId: removeOwnerAgentId
-          ? null
-          : (ownerAgentId ?? this.ownerAgentId),
-      teamId: removeTeamId ? null : (teamId ?? this.teamId),
       targetTicketId: removeTargetTicketId
           ? null
           : (targetTicketId ?? this.targetTicketId),
@@ -133,8 +117,6 @@ class OrgGoal {
           parentGoalId == other.parentGoalId &&
           description == other.description &&
           status == other.status &&
-          ownerAgentId == other.ownerAgentId &&
-          teamId == other.teamId &&
           targetTicketId == other.targetTicketId &&
           progress == other.progress &&
           createdAt == other.createdAt &&
@@ -149,8 +131,6 @@ class OrgGoal {
     parentGoalId,
     description,
     status,
-    ownerAgentId,
-    teamId,
     targetTicketId,
     progress,
     createdAt,

@@ -2,10 +2,10 @@
 title: Slack 与聊天桥接
 description: 无需公开 URL 即可连接 Slack、关联成员账户、自定义机器人，并通过讨论串驱动智能体或起草工单。
 slug: zh-CN/手册/操作指南/slack-集成
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-将工作区桥接到 **Slack**，让团队成员可以通过 `@` 提及智能体、在讨论串中跟进回复，并直接在 Slack 中起草工单。桥接以 Socket Mode *向外*连接，因此你的服务器**无需公开 URL、隧道或开放端口**。
+将工作区与 **Slack** 桥接，使团队成员可以提及机器人来让智能体开始工作、在讨论串中跟进回复，并直接从 Slack 起草工单。桥接以 Socket Mode *向外*连接，因此你的服务器**无需公开 URL、隧道或开放端口**。
 
 需要工作区 `owner` 或 `admin` 角色，以及安装 Slack 应用的权限。
 
@@ -69,7 +69,8 @@ sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 <summary>故障排查</summary>
 
 - **`Connection error`：** 请检查 `invalid_auth` / `token_revoked`（重新粘贴令牌），或 `missing_scope`（添加权限范围、在 Slack 中重新安装，然后重新连接）。
-- **机器人忽略提及：** 确认已 `/invite @bot`、账户已关联、角色为 `member` 或更高（而非 `viewer`/`guest`），并且工作区至少有一个智能体。
+- **机器人忽略提及：** 确认已 `/invite @bot`、账户已关联，并且角色为 `member` 或更高（而非 `viewer`/`guest`）。
+- **机器人回复“运行无法启动”：** 该对话没有可运行的模型。你的消息会保留在空间中；请在 **设置 → 工作区 → 模型** 中设置默认模型，或为该对话选择一个模型，然后再次发送。
 - **整条回复而非流式输出：** Slack 的流式 API 需要付费套餐中的 Agents & AI Apps。超过 40,000 个字符的消息会在 39,000 个字符处截断，并附带完整记录的链接。
 
 </details>

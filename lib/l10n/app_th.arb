@@ -57,16 +57,13 @@
   "ideAgentActivity": "กิจกรรมของเอเจนต์",
   "keybindingPushToTalk": "กดเพื่อพูด",
   "agentPermissions": "สิทธิ์ของเอเจนต์",
-  "agentPermissionsSettingsDescription": "กำหนดว่าเอเจนต์ทำอะไรได้เอง ต้องถามก่อน หรือห้ามทำ — ตามเวิร์กสเปซ เอเจนต์ หรือสเปซ",
-  "agentPermissionsMatrixDescription": "ตั้งค่าการตัดสินใจสำหรับแต่ละประเภทผลกระทบ กฎซ้อนกัน: สเปซทับเอเจนต์ ทับเวิร์กสเปซ ทับพรีเซ็ตโหมด กฎที่เจาะจงที่สุดมีผล",
+  "agentPermissionsSettingsDescription": "กำหนดว่าเอเจนต์ทำอะไรได้เอง ต้องถามก่อน หรือห้ามทำ — ต่อเวิร์กสเปซหรือสเปซ",
+  "agentPermissionsMatrixDescription": "กำหนดการตัดสินใจสำหรับผลกระทบแต่ละประเภท กฎซ้อนกัน: สเปซทับเวิร์กสเปซ ทับพรีเซ็ตโหมด กฎที่เจาะจงที่สุดมีผล",
   "guardrailLoading": "กำลังโหลดกฎ…",
   "guardrailRulesLoadFailed": "โหลดกฎสิทธิ์ไม่ได้",
   "guardrailScopeWorkspace": "เวิร์กสเปซ",
-  "guardrailScopeAgent": "เอเจนต์",
   "guardrailScopeSpace": "สเปซ",
-  "guardrailSelectAgent": "เลือกเอเจนต์",
   "guardrailSelectSpace": "เลือกสเปซ",
-  "guardrailNoAgents": "ยังไม่มีเอเจนต์ในเวิร์กสเปซนี้",
   "guardrailNoSpaces": "ยังไม่มีสเปซในเวิร์กสเปซนี้",
   "guardrailClassFileDelete": "ลบไฟล์",
   "guardrailClassFileWriteOutsideWorktree": "เขียนนอก worktree",
@@ -88,14 +85,6 @@
   "rigSurfaceAndroid": "Android",
   "rigSurfaceIosSimulator": "เครื่องจำลอง iOS",
   "rigSurfaceAppWindow": "หน้าต่างแอป",
-  "@rigTabBrowserEngine": {
-    "description": "Rig tab label naming the browser engine.",
-    "placeholders": {
-      "engine": {
-        "type": "String"
-      }
-    }
-  },
   "rigSurfaceBrowserEngine": "{engine}",
   "@rigSurfaceBrowserEngine": {
     "description": "Browser rig surface name, by engine.",
@@ -313,7 +302,6 @@
   "guardrailProbeActionLabel": "การกระทำ",
   "guardrailProbeCommandLabel": "คำสั่ง (ไม่บังคับ)",
   "guardrailProbeCommandHint": "เช่น git push origin main",
-  "guardrailProbeAgentLabel": "เอเจนต์ (ไม่บังคับ)",
   "guardrailProbeSpaceLabel": "สเปซ (ไม่บังคับ)",
   "guardrailProbeNone": "ไม่มี",
   "guardrailProbeModeLabel": "โหมด",
@@ -334,8 +322,6 @@
   "obsStatTokens": "โทเค็น",
   "obsStatTools": "เครื่องมือ",
   "openAgentActivity": "เปิดกิจกรรม",
-  "orgChart": "ผังองค์กร",
-  "orgChartEmpty": "ยังไม่มีเอเจนต์",
   "navCalendar": "ปฏิทิน",
   "serverConnection": "การเชื่อมต่อเซิร์ฟเวอร์",
   "serverModeLocal": "รันในแอปนี้",
@@ -622,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "เปิดในตัวแก้ไขใด?",
-  "ideNotInstalled": "ไม่ได้ติดตั้ง",
   "openInIde": "เปิดใน {editor}",
   "@openInIde": {
     "placeholders": {
@@ -647,13 +632,6 @@
   "stopAgentRunConfirm": "หยุดรันนี้หรือไม่? งานที่ค้างอยู่จะหายไป",
   "inProgress": "กำลังดำเนินการ",
   "drafts": "ฉบับร่าง",
-  "@showAllCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sortOldest": "เก่าสุด",
   "sortLargest": "ใหญ่สุด",
   "prFilterTooltip": "ตัวกรอง",
@@ -745,13 +723,6 @@
   "prPropertyDiff": "Diff",
   "prPropertyComments": "ความคิดเห็น",
   "keybindingOpenFilterMenu": "เปิดเมนูตัวกรอง",
-  "@mergeCountReady": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "countSelected": "{count, plural, =1{เลือกแล้ว 1 รายการ} other{เลือกแล้ว {count} รายการ}}",
   "@countSelected": {
     "placeholders": {
@@ -808,23 +779,6 @@
   "copyRelativePath": "คัดลอกพาธสัมพัทธ์",
   "nameRequired": "ต้องระบุชื่อ",
   "import": "นำเข้า",
-  "noMatchingAgents": "ไม่มีเอเจนต์ที่ตรงกับตัวกรอง",
-  "@runsInLastSixMonths": {
-    "description": "Total agent runs in the last six months",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "@discoverAgentsFound": {
-    "description": "Count of importable agent definitions found on disk",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "watchVideoOn": "ดูวิดีโอบน {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -864,6 +818,12 @@
     }
   },
   "deleteTicket": "ลบตั๋วงาน",
+  "ticketStartNeedsSpace": "ไม่มีสเปซให้ทำงาน",
+  "ticketStartWithAi": "เริ่มด้วย AI",
+  "ticketOpenConversation": "เปิดการสนทนา",
+  "ticketStartNoModelTitle": "ไม่มีโมเดลเริ่มต้น",
+  "ticketStartNoModelBody": "การเริ่มตั๋วงานด้วย AI ใช้โมเดลเริ่มต้นของเวิร์กสเปซ แต่ยังไม่ได้ตั้งค่าไว้ เลือกโมเดลในการตั้งค่า แล้วเริ่มใหม่อีกครั้ง",
+  "ticketStartOpenModels": "เปิดการตั้งค่าโมเดล",
   "deleteTicketConfirm": "ลบ \"{title}\" หรือไม่? เลิกทำไม่ได้",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -917,8 +877,6 @@
   "nodeConfigTimeoutMs": "หมดเวลา (ms)",
   "nodeConfigRetryAttempts": "ครั้งที่ลองใหม่",
   "nodeConfigContinueOnFail": "ทำต่อหากขั้นตอนนี้ล้มเหลว",
-  "nodeConfigTeamId": "ID ทีม",
-  "nodeConfigDispatchMode": "โหมดจัดส่ง",
   "nodeConfigOutputSchema": "สคีมาเอาต์พุต (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema ที่เอาต์พุตของขั้นตอนต้องผ่าน",
   "diffLineDisplay": "บรรทัดยาวใน diff",
@@ -1006,13 +964,6 @@
   },
   "activityVerbInvited": "เชิญ {target}",
   "@activityVerbInvited": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "@activityVerbRevoked": {
     "placeholders": {
       "target": {
         "type": "String"
@@ -1489,11 +1440,9 @@
   "activityTargetMemoryPolicy": "นโยบายหน่วยความจำ",
   "activityTargetFeed": "ฟีด",
   "activityTargetNote": "บันทึก",
-  "activityTargetOrchestration": "การประสานงาน",
   "activityTargetPipelineRun": "รันไปป์ไลน์",
   "activityTargetPipelineTrigger": "ทริกเกอร์ไปป์ไลน์",
   "activityTargetPlan": "แผน",
-  "activityTargetPlaybook": "เพลย์บุ๊ก",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "รีวิว",
   "activityTargetProcess": "โพรเซส",
@@ -1539,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "อัปเดตรีโพสิทอรีที่ลิงก์",
   "activityUnlinkedRepo": "เลิกลิงก์รีโพสิทอรี",
   "activityUpdatedActionItem": "อัปเดตรายการที่ต้องทำ",
+  "activityAdoptedFirstModelPick": "เลือกโมเดลที่กลายเป็นค่าเริ่มต้นของเวิร์กสเปซ",
   "adRulesCount": "กฎโฆษณา {count} ข้อ",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1549,14 +1499,12 @@
     }
   },
   "adapter": "อะแดปเตอร์",
-  "adapterLabel": "อะแดปเตอร์",
   "adapters": "อะแดปเตอร์",
   "adaptersAutoDetected": "ตรวจพบตัวรันเอเจนต์ที่ใช้ได้บนเครื่องนี้ ติดตั้ง CLI ที่ขาดเพื่อเปิดใช้ตัวรันเพิ่ม",
   "add": "เพิ่ม",
   "addAComment": "เพิ่มความคิดเห็น",
   "addAReaction": "เพิ่มปฏิกิริยา",
   "addASuggestion": "เพิ่มข้อเสนอแนะ",
-  "addAgents": "เพิ่มเอเจนต์",
   "addEmoji": "เพิ่มอิโมจิ",
   "addFeed": "เพิ่มฟีด",
   "addressBarHint": "ใส่ URL",
@@ -1586,32 +1534,16 @@
   "addingEllipsis": "กำลังเพิ่ม…",
   "agent": "เอเจนต์",
   "conversationCount": "{count, plural, =1{1 การสนทนา} other{{count} การสนทนา}}",
-  "agentCount": "{count, plural, =1{1 เอเจนต์} other{{count} เอเจนต์}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "พาธ Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 กำลังทำงาน} other{{count} กำลังทำงาน}}",
+  "conversationShowChildren": "แสดงการสนทนาย่อย",
+  "conversationHideChildren": "ซ่อนการสนทนาย่อย",
+  "conversationTreeMenu": "ตัวเลือกสำหรับ {title}",
+  "childConversationOpenParent": "เปิด {parent}",
+  "childConversationParent": "การสนทนาแม่",
+  "childConversationClose": "ปิด",
+  "childConversationTask": "งาน",
   "agentName": "ชื่อเอเจนต์",
-  "agentTitle": "ตำแหน่งเอเจนต์",
-  "agentUpdated": "อัปเดตเอเจนต์แล้ว",
   "agents": "เอเจนต์",
-  "@agentsCount": {
-    "description": "Locale string for agentsCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "plural": {
-        "type": "num"
-      }
-    }
-  },
-  "agentsMentionSection": "เอเจนต์",
   "usersMentionSection": "บุคคล",
   "ticketsMentionSection": "ตั๋วงาน",
   "pullRequestsMentionSection": "Pull request",
@@ -1621,7 +1553,6 @@
   "entityRefMeetingFallback": "การประชุม",
   "aiReview": "รีวิว AI",
   "all": "ทั้งหมด",
-  "allAgentsAlreadyInSpace": "เอเจนต์ทั้งหมดอยู่ในสเปซนี้แล้ว",
   "allCommits": "คอมมิตทั้งหมด",
   "allSources": "แหล่งทั้งหมด",
   "allow": "อนุญาต",
@@ -1659,18 +1590,9 @@
   "askAiReviewDescription": "ให้ AI รีวิว PR นี้",
   "assignees": "ผู้รับมอบหมาย",
   "attachImage": "แนบภาพ",
-  "attachedAgents": "เอเจนต์ที่แนบ",
   "audioInput": "อินพุตเสียง",
   "audioOutput": "เอาต์พุตเสียง",
   "authenticationToken": "โทเค็นยืนยันตัวตน",
-  "@authorsWithCount": {
-    "description": "Authors filter with count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "autoRecommended": "อัตโนมัติ (แนะนำ)",
   "available": "พร้อมใช้",
   "back": "กลับ",
@@ -1693,7 +1615,6 @@
   "checkingEllipsis": "กำลังตรวจ…",
   "chooseAppFont": "เลือกแบบอักษรแอป",
   "chooseCodeFont": "เลือกแบบอักษรโค้ด",
-  "chooseRunner": "เลือกตัวรันเอเจนต์",
   "clear": "ล้าง",
   "clickToRetry": "คลิกเพื่อลองใหม่",
   "close": "ปิด",
@@ -1766,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "กำหนดตัวตน พรอมต์ สกิลของเอเจนต์ และดูรัน",
   "configuredLabel": "ตั้งค่าแล้ว",
   "confirmedBy": "ยืนยันโดย",
   "consensus": "ฉันทามติ",
   "contentHint": "สิ่งที่ควรจำไว้",
   "contentLabel": "เนื้อหา",
   "contentMarkdown": "เนื้อหา (Markdown)",
-  "contextWindowSize": "ขนาดหน้าต่างบริบท",
-  "modelContextChip": "โมเดล · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "ดำเนินการต่อ",
   "conversationMode": "โหมด",
   "cookieRulesCount": "กฎคุกกี้ {count} ข้อ",
@@ -1814,7 +1724,6 @@
   "createPullRequest": "สร้าง pull request",
   "createdByMe": "สร้างโดยฉัน",
   "currentParticipants": "ผู้เข้าร่วมปัจจุบัน",
-  "customSystemPrompt": "พรอมต์ระบบที่กำหนดเองสำหรับเอเจนต์นี้...",
   "daysAgo": "{count, plural, =1{1 วันที่แล้ว} other{{count} วันที่แล้ว}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1825,25 +1734,7 @@
     }
   },
   "deactivate": "ปิดใช้",
-  "@defaultPortHint": {
-    "description": "Default port number hint",
-    "placeholders": {
-      "port": {
-        "type": "int"
-      }
-    }
-  },
   "delete": "ลบ",
-  "deleteAgent": "ลบเอเจนต์",
-  "deleteAgentConfirm": "ลบ \"{name}\" หรือไม่? เลิกทำไม่ได้",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "ลบสเปซ",
   "deleteConfirmName": "ลบ \"{name}\" หรือไม่?",
   "@deleteConfirmName": {
@@ -1890,21 +1781,12 @@
     }
   },
   "detectedRunners": "ตัวรันที่ตรวจพบ",
-  "detectingAdapters": "กำลังตรวจจับอะแดปเตอร์…",
   "detectingInputDevices": "กำลังตรวจจับอุปกรณ์อินพุต…",
   "detectionFailed": "ตรวจจับไม่สำเร็จ: {error}",
   "@detectionFailed": {
     "description": "Sandboxing detection failure",
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@diffFailed": {
-    "description": "Diff rendering error",
-    "placeholders": {
-      "message": {
         "type": "String"
       }
     }
@@ -1947,9 +1829,7 @@
   "egControlCenter": "เช่น control-center",
   "egPlatform": "เช่น Platform",
   "egSamuelAlev": "เช่น SamuelAlev",
-  "egSoftwareArchitect": "เช่น Software Architect",
   "egTheVerge": "เช่น The Verge",
-  "egTokenLimit": "เช่น 128000",
   "embeddingInstallFailed": "ติดตั้งไม่สำเร็จ: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1984,32 +1864,6 @@
   "enableNotifications": "เปิดการแจ้งเตือน",
   "enableSandboxing": "เปิดใช้แซนด์บ็อกซ์",
   "enabled": "เปิดใช้",
-  "@enterToken": {
-    "description": "Token dialog title",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "errorCreatingAgent": "เกิดข้อผิดพลาดขณะสร้างเอเจนต์: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "เกิดข้อผิดพลาดขณะลบเอเจนต์: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "ข้อผิดพลาด: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -2063,15 +1917,6 @@
   },
   "failed": "ล้มเหลว",
   "failedToLoad": "โหลดไม่ได้",
-  "failedToLoadAgents": "โหลดเอเจนต์ไม่ได้: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "โหลดฟีดไม่ได้: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2157,7 +2002,6 @@
     }
   },
   "filesMentionSection": "ไฟล์",
-  "filterAgents": "กรองเอเจนต์...",
   "filterFilesHint": "กรองไฟล์…",
   "filterLists": "รายการตัวกรอง",
   "filterSkillsPlaceholder": "กรองสกิล…",
@@ -2254,14 +2098,12 @@
     }
   },
   "invite": "เชิญ",
-  "inviteAgent": "เชิญเอเจนต์",
   "isolateAgentExecution": "แยกการรันของเอเจนต์",
   "justNow": "เมื่อสักครู่",
   "keepSandboxing": "ใช้แซนด์บ็อกซ์ต่อไป",
   "keybindingAddRepository": "เพิ่มรีโพสิทอรี",
   "keybindingCommandPalette": "จานคำสั่ง",
   "keybindingFocusSearch": "โฟกัสการค้นหา",
-  "keybindingNewAgent": "เอเจนต์ใหม่",
   "keybindingNewWorkspace": "เวิร์กสเปซใหม่",
   "keybindingNextArticle": "บทความถัดไป",
   "keybindingNextSpace": "สเปซถัดไป",
@@ -2294,9 +2136,7 @@
   "lessLabel": "น้อยลง",
   "letsPluginTools": "มาเสียบเครื่องมือของคุณกัน",
   "level": "ระดับ",
-  "loadingAgents": "กำลังโหลดเอเจนต์…",
   "loadingModels": "กำลังโหลดโมเดล…",
-  "loadingProviders": "กำลังโหลดผู้ให้บริการ…",
   "logLevel": "ระดับบันทึก",
   "logs": "บันทึก",
   "low": "ต่ำ",
@@ -2305,39 +2145,76 @@
   "manageWorkspaces": "จัดการเวิร์กสเปซ",
   "reorderWorkspace": "จัดลำดับเวิร์กสเปซ",
   "matchOsAppearance": "ตามลักษณะของระบบปฏิบัติการ หรือเลือกโหมดคงที่",
-  "@mcpDefaultPort": {
-    "description": "Default port number hint",
-    "placeholders": {
-      "port": {
-        "type": "int"
-      }
-    }
-  },
-  "@mcpListeningOn": {
-    "description": "MCP server status when running",
-    "placeholders": {
-      "port": {
-        "type": "int"
-      }
-    }
-  },
-  "@mcpListeningOnPort": {
-    "description": "MCP server listening status with port",
-    "placeholders": {
-      "port": {
-        "type": "int"
-      }
-    }
-  },
   "mcpNotAvailableOnServer": "ควบคุมเซิร์ฟเวอร์ MCP ไม่ได้บนเซิร์ฟเวอร์ที่เชื่อมต่อ",
   "modelManagedOnServer": "โมเดลนี้รันบนโฮสต์เซิร์ฟเวอร์และจัดการที่นั่น",
   "mcpServer": "เซิร์ฟเวอร์ MCP",
   "medium": "ปานกลาง",
   "memoryDataHint": "ข้อเท็จจริงและนโยบายจะปรากฏที่นี่เมื่อเอเจนต์ทำงาน",
-  "memoryLabel": "หน่วยความจำ",
   "merge": "รวม",
   "merged": "รวมแล้ว",
   "messagePlaceholder": "ข้อความ… (@ เพื่อกล่าวถึง, / สำหรับคำสั่ง)",
+  "runSettingsDialogTitle": "โมเดลและความพยายาม",
+  "runSettingsSearchHint": "ค้นหาโมเดล",
+  "runSettingsUseDefault": "ใช้ค่าเริ่มต้นของเวิร์กสเปซ",
+  "runSettingsNoDefault": "ยังไม่ได้ตั้งค่าเริ่มต้นของเวิร์กสเปซ",
+  "runSettingsNoModels": "ไม่มีโมเดลให้ใช้ เชื่อมต่อผู้ให้บริการในการตั้งค่า",
+  "runSettingsEffort": "ความพยายาม",
+  "runSettingsEffortSemantics": "ความพยายามสำหรับ {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "เลือกโมเดล",
+  "composerProviderSignInChip": "ลงชื่อเข้าใช้ผู้ให้บริการ",
+  "composerProviderMissingChip": "ไม่มีโมเดลที่ใช้ได้",
+  "composerProviderNoticeOwner": "ยังไม่มีโมเดลที่รันได้ในเวิร์กสเปซนี้ ลงชื่อเข้าใช้ผู้ให้บริการโมเดลเพื่อแชตกับเอเจนต์",
+  "composerProviderNoticeMember": "ยังไม่มีโมเดลที่รันได้ในเวิร์กสเปซนี้ ขอให้เจ้าของเซิร์ฟเวอร์ลงชื่อเข้าใช้ผู้ให้บริการโมเดลเพื่อให้คุณแชตกับเอเจนต์ได้",
+  "composerProviderNoticeAction": "เปิดผู้ให้บริการ",
+  "composerProviderSendBlocked": "ไม่มีโมเดลที่รันได้ในเวิร์กสเปซนี้",
+  "composerModelsUnknownNotice": "ไม่สามารถอ่านรายการโมเดลที่เวิร์กสเปซนี้รันได้ คุณยังส่งข้อความได้",
+  "composerProviderCheckAgain": "ตรวจสอบอีกครั้ง",
+  "runSettingsModelsUnreadable": "ตอนนี้อ่านรายการโมเดลจากผู้ให้บริการไม่ได้ จึงแสดงรายการโมเดลไม่ได้ ลองใหม่",
+  "runSettingsLanesUnread": "ไม่สามารถอ่านโมเดลของ {lanes} ได้",
+  "runSettingsChipSemantics": "โมเดล: {model} เปลี่ยนโมเดลและความพยายาม",
+  "runSettingsChipSemanticsEffort": "โมเดล: {model} ความพยายาม: {effort} เปลี่ยนโมเดลและความพยายาม",
+  "runSettingsDefaultTooltip": "{label} (ค่าเริ่มต้นของเวิร์กสเปซ)",
+  "refusalConversationArchived": "การสนทนานี้ถูกเก็บถาวรแล้ว เลิกเก็บถาวรเพื่อเริ่มเอเจนต์อีกครั้ง",
+  "refusalSpaceArchived": "สเปซนี้ถูกเก็บถาวร เลิกเก็บถาวรเพื่อเริ่มเอเจนต์อีกครั้ง",
+  "runSettingsBecameWorkspaceDefault": "โมเดลนี้เป็นค่าเริ่มต้นของเวิร์กสเปซแล้ว เปลี่ยนได้ในการตั้งค่า → เวิร์กสเปซ → โมเดล",
+  "childStateHeld": "พักไว้",
+  "childStateWaiting": "รออยู่",
+  "runSettingsMissing": "เลือกโมเดลสำหรับการสนทนานี้ก่อน",
+  "refusalAgentDepthExceeded": "การสนทนาย่อยที่ซ้อนลึกขนาดนี้ เริ่มการสนทนาย่อยอื่นไม่ได้",
+  "refusalAgentRosterFull": "การสนทนานี้มีการสนทนาย่อยเต็มจำนวนที่รองรับได้แล้ว ปิดหนึ่งรายการก่อน",
+  "refusalAgentMessageTooLong": "ข้อความนั้นยาวเกินไปที่จะส่งให้เอเจนต์",
+  "refusalAgentRateLimited": "ส่งข้อความถึงเอเจนต์นั้นพร้อมกันมากเกินไป รอสักครู่แล้วลองอีกครั้ง",
+  "refusalAgentReplyCycle": "เอเจนต์เหล่านั้นกำลังรอกันและกันอยู่แล้ว",
+  "refusalAgentBadReply": "คำตอบนั้นไม่ตรงกับคำถามที่เปิดอยู่",
+  "refusalAgentQuestionAnswered": "คำถามนั้นมีคำตอบแล้ว",
+  "refusalAgentTitleTaken": "การสนทนาย่อยอื่นที่นี่มีชื่อนั้นอยู่แล้ว",
+  "refusalAgentTitleInvalid": "ชื่อของการสนทนาย่อยต้องมี 1 ถึง 80 อักขระ และห้ามเป็น parent, all หรือ you",
+  "refusalAgentUnknownTitle": "ไม่มีการสนทนาย่อยที่นี่ที่ใช้ชื่อนั้น",
+  "refusalAgentChildClosed": "การสนทนาย่อยนั้นปิดแล้วและไม่รับข้อความเพิ่มอีก",
+  "refusalConversationNotChild": "หยุดหรือปิดได้ด้วยวิธีนี้เฉพาะการสนทนาย่อยเท่านั้น",
+  "refusalConversationChildMode": "เปลี่ยนโหมดของการสนทนาย่อยไม่ได้",
+  "refusalConversationChildTarget": "ใช้การสนทนาย่อยที่นี่ไม่ได้ เลือกการสนทนาแม่ที่การสนทนาย่อยนั้นสังกัดอยู่",
+  "refusalConversationChildArchive": "การสนทนาย่อยจะถูกเก็บถาวรพร้อมการสนทนาที่สังกัดอยู่ ให้ปิดแทน",
+  "refusalPlanAlreadyDecided": "แผนนี้ได้รับการอนุมัติ ปฏิเสธ หรือแทนที่ไปแล้ว",
+  "refusalPipelineRunNotYours": "มีเพียงบุคคลที่การรันนี้ทำงานแทนเท่านั้นที่เปลี่ยนแปลงได้",
+  "refusalPipelineCapInvalid": "เพดานใหม่ต้องสูงกว่าเพดานปัจจุบันและยอดที่ใช้ไปแล้ว และไม่เกิน {ceiling}",
+  "refusalPipelineCapChanged": "มีคนเพิ่มเพดานไปก่อนแล้ว ตรวจสอบเพดานใหม่แล้วลองอีกครั้ง",
+  "refusalWorkspaceSettingReserved": "เซิร์ฟเวอร์เก็บการตั้งค่านี้ไว้ จึงเปลี่ยนที่นี่ไม่ได้",
+  "refusalAgentTurnCeiling": "การสนทนานี้และการสนทนาย่อยส่งข้อความครบจำนวนที่หนึ่งรอบอนุญาตแล้ว ลองอีกครั้งหลังรอบถัดไปของการสนทนาหลักเริ่ม",
+  "refusalAgentBusBusy": "การสนทนานี้และการสนทนาย่อยกำลังยุ่งอยู่ ลองอีกครั้งในอีกสักครู่",
+  "refusalRunSettingsUnavailable": "เวิร์กสเปซนี้รันโมเดลนั้นไม่ได้อีกแล้ว เลือกโมเดลอื่นแล้วลองอีกครั้ง",
+  "refusalRunSettingsDefaultUnavailable": "โมเดลเริ่มต้นของเวิร์กสเปซใช้บนเซิร์ฟเวอร์นี้ไม่ได้ เลือกโมเดลสำหรับการสนทนานี้ หรือเปลี่ยนค่าเริ่มต้นในการตั้งค่า → เวิร์กสเปซ → โมเดล",
+  "refusalModelOverrideInvalid": "เซิร์ฟเวอร์นี้ไม่รู้จักโมเดลนั้น เลือกโมเดลจากรายการ",
+  "refusalWorkspaceBudgetInvalid": "งบประมาณนั้นไม่ถูกต้อง ตรวจสอบวงเงินรายเดือนและเกณฑ์เตือน",
+  "refusalGoalCheckerUnavailable": "เวิร์กสเปซนี้รันโมเดลตัวตรวจนั้นไม่ได้ เลือกตัวตรวจอื่น",
+  "refusalConversationChildFork": "แยกสาขาการสนทนาย่อยไม่ได้ ให้แยกสาขาการสนทนาหลักแทน",
+  "refusalApprovalAuthorityRequired": "มีเพียงบุคคลที่เอเจนต์นี้ทำงานให้ หรือผู้ดูแลเวิร์กสเปซ เท่านั้นที่ตอบคำขอนี้ได้",
+  "refusalPersonAnswersEveryTime": "การกระทำชนิดนี้ต้องถามทุกครั้ง กฎจะอนุญาตไม่ได้",
+  "raiseCapAtMaximum": "{cap} คือเพดานสูงสุดที่การรันมีได้",
+  "refusalTicketAlreadyStarted": "ตั๋วงานนี้เริ่มด้วย AI ไปแล้ว",
+  "refusalTicketClosed": "ตั๋วงานที่ปิดแล้วเริ่มด้วย AI ไม่ได้",
+  "refusalTicketSpaceMissing": "ตั๋วงานนี้ไม่มีสเปซให้เริ่มการสนทนา",
   "navConversations": "สเปซ",
   "microphonePermissionDenied": "ถูกปฏิเสธสิทธิ์ไมโครโฟน",
   "minutesAgo": "{count, plural, =1{1 นาทีที่แล้ว} other{{count} นาทีที่แล้ว}}",
@@ -2363,7 +2240,6 @@
   "moreLabel": "เพิ่มเติม",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "ชื่อ",
-  "nameAndTitleRequired": "ต้องระบุชื่อและตำแหน่ง",
   "nameAndUrlRequired": "ต้องระบุชื่อและ URL",
   "nameLabel": "ชื่อ",
   "nativeSandboxAvailable": "แซนด์บ็อกซ์เนทีฟพร้อมใช้บน {platform}",
@@ -2398,7 +2274,6 @@
   "noActiveWorkspace": "ไม่ได้เลือกเวิร์กสเปซหรือรีโพสิทอรีที่ใช้งาน",
   "noActiveWorkspaceCreate": "ไม่มีเวิร์กสเปซที่ใช้งาน",
   "noActiveWorkspaceGithub": "ไม่มีเวิร์กสเปซที่ใช้งานที่มีรีโพสิทอรี GitHub",
-  "noAgents": "ไม่มีเอเจนต์",
   "noArticlesYet": "ยังไม่มีบทความ",
   "noArticlesYetBody": "บทความจากฟีดของคุณจะปรากฏที่นี่",
   "noExecutionLogsYet": "ยังไม่มีบันทึกการรัน",
@@ -2412,7 +2287,6 @@
   "noMatchingGoogleFonts": "ไม่มี Google Fonts ที่ตรง",
   "noMemoryData": "ยังไม่มีข้อมูลหน่วยความจำ",
   "noMessagesYet": "ยังไม่มีข้อความ",
-  "noModelsAdvertised": "อะแดปเตอร์นี้ไม่ได้ประกาศโมเดล",
   "noOpenPullRequests": "ไม่มี pull request ที่เปิดอยู่",
   "noPolicies": "ยังไม่มีนโยบาย",
   "noReposInWorkspaceYet": "ยังไม่มีรีโพสิทอรีในเวิร์กสเปซนี้",
@@ -2421,7 +2295,6 @@
   "noSavedArticlesBody": "บทความที่คุณบันทึกจะปรากฏที่นี่",
   "noSystemFonts": "ไม่พบแบบอักษรของระบบ",
   "noWorkingMemory": "ยังไม่มีบันทึกหน่วยความจำทำงาน",
-  "noneAllRoles": "ไม่มี (ทุกบทบาท)",
   "notAvailable": "ไม่พร้อมใช้",
   "notConfiguredLabel": "ยังไม่ได้ตั้งค่า",
   "notFoundLabel": "ไม่พบ",
@@ -2664,7 +2537,6 @@
   "openLabel": "เปิด",
   "openOnGithub": "เปิดบน GitHub",
   "openStatus": "เปิด",
-  "optionalPersonaDescription": "คำอธิบายเพอร์โซนา (ไม่บังคับ)",
   "otherLabel": "อื่น ๆ",
   "ownerOrganization": "เจ้าของ / องค์กร",
   "p0": "P0",
@@ -2673,7 +2545,6 @@
   "p3": "P3",
   "passed": "ผ่าน",
   "pasteValueHere": "วางค่าที่นี่",
-  "persona": "เพอร์โซนา",
   "policies": "นโยบาย",
   "policiesHint": "นโยบายจะปรากฏที่นี่เมื่อเอเจนต์เลื่อนขั้นข้อเท็จจริง",
   "policy": "นโยบาย",
@@ -2740,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "ไม่มีสิทธิ์เข้าถึง",
-  "reportsTo": "รายงานต่อ",
   "reposCount": "รีโพสิทอรี ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2778,7 +2648,6 @@
   "requestChanges": "ขอให้แก้ไข",
   "requested": "ขอแล้ว",
   "requestedChanges": "ขอให้แก้ไขแล้ว",
-  "requiredRoleOptional": "บทบาทที่จำเป็น (ไม่บังคับ)",
   "requirements": "ข้อกำหนด",
   "reset": "รีเซ็ต",
   "resolved": "ปิดแล้ว",
@@ -2799,7 +2668,6 @@
   "running": "กำลังรัน",
   "runningLabel": "กำลังรัน",
   "runs": "รัน",
-  "runsLabel": "รัน",
   "sandboxBackendNativeLabel": "แซนด์บ็อกซ์เนทีฟ",
   "sandboxBackendMicrovmLabel": "VM ที่หุ้ม",
   "sandboxBackendNoneLabel": "ไม่แยก",
@@ -2833,7 +2701,6 @@
   "searchGifs": "ค้นหา GIF",
   "searchGifsHint": "ค้นหาใน KLIPY",
   "searchInDiffHint": "ค้นหาใน diff…",
-  "searchOrTypeModel": "ค้นหาหรือพิมพ์ชื่อโมเดล…",
   "searchPlaceholder": "ค้นหา…",
   "searching": "กำลังค้นหา…",
   "secondsAgo": "{count, plural, =1{1 วินาทีที่แล้ว} other{{count} วินาทีที่แล้ว}}",
@@ -2845,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "เลือกอะแดปเตอร์",
-  "selectAdapterFirst": "เลือกอะแดปเตอร์ก่อน",
-  "selectAgentToReportTo": "เลือกเอเจนต์ที่จะรายงานต่อ…",
-  "selectAnAgent": "เลือกเอเจนต์",
   "selectConversation": "เลือกการสนทนา",
   "selectLabel": "เลือก",
-  "selectRunner": "เลือกตัวรัน",
   "semanticSearch": "ค้นหาเชิงความหมาย",
   "send": "ส่ง",
   "sendFirstMessage": "ส่งข้อความแรก",
@@ -2891,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "แหล่ง",
+  "skillsGroupWorkspace": "เวิร์กสเปซ",
+  "skillsGroupRepositories": "รีโพสิทอรี",
+  "skillsRepoSkillReadOnly": "สกิลนี้มาพร้อมกับ {repo} จึงเปลี่ยนแปลงที่นั่น การรันทุกครั้งในเวิร์กสเปซนี้ใช้สกิลนี้ได้",
   "skillSourcesDisclaimer": "สกิลติดตั้งจากรีโพสิทอรี GitHub ที่คุณเพิ่ม เมตาดาต้าของรีโพสิทอรีไม่น่าเชื่อถือ — การสแกนแอนติไวรัสคือสัญญาณความปลอดภัยที่แท้จริง",
   "skillSourcesEmpty": "ไม่มีรีโพสิทอรีสกิล",
   "skillSourcesEmptyHint": "เพิ่มรีโพสิทอรี GitHub เพื่อเรียกดูสกิล",
@@ -2996,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "กักกัน",
   "skillPreviewVerdictWarn": "คำเตือน",
   "skillQuarantineWarning": "สกิลนี้ถูกกักกันโดยตัวสแกน การติดตั้งจะรันโค้ดบนเครื่องคุณ ดำเนินการต่อเฉพาะเมื่อเชื่อแหล่งที่มาและตรวจข้อค้นพบแล้ว",
-  "skillDetachedFromAgents": "ถูกกักกันและถอดออกจากเอเจนต์: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "ยังไม่ได้สแกน",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "ด้วยตนเอง",
@@ -3064,11 +2921,9 @@
   "onboardingStepConnect": "เชื่อมต่อ",
   "onboardingStepWorkspace": "เวิร์กสเปซ",
   "onboardingStepSandbox": "แซนด์บ็อกซ์",
-  "onboardingStepAdapter": "อะแดปเตอร์",
   "onboardingStepVoice": "เสียง",
   "stop": "หยุด",
   "stopped": "หยุดแล้ว",
-  "strictIdentityCheck": "ตรวจตัวตนแบบเข้มงวด",
   "success": "สำเร็จ",
   "successLabel": "สำเร็จ",
   "suggestion": "ข้อเสนอแนะ",
@@ -3077,7 +2932,6 @@
   "systemDefault": "ค่าเริ่มต้นของระบบ",
   "systemFonts": "แบบอักษรระบบ",
   "systemPrompt": "พรอมต์ระบบ",
-  "systemPromptLabel": "พรอมต์ระบบ",
   "talkToControlCenter": "คุยกับ Control Center",
   "taskMentionSection": "งาน",
   "testLabel": "ทดสอบ",
@@ -3089,14 +2943,6 @@
   "ticketLabel": "ตั๋วงาน",
   "titleLabel": "ชื่อ",
   "todayLabel": "วันนี้",
-  "@tokenName": {
-    "description": "Token field label",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "topic": "หัวข้อ",
   "topicHint": "เช่น Tech Stack, Design System",
   "totalRuns": "รันทั้งหมด",
@@ -3114,7 +2960,6 @@
   "unavailable": "ไม่พร้อมใช้",
   "unifiedDiff": "Diff รวม",
   "unknownAuthor": "ไม่ทราบผู้เขียน",
-  "unnamedAgent": "เอเจนต์ไม่มีชื่อ",
   "updateLabel": "อัปเดต",
   "updateToken": "อัปเดตโทเค็น",
   "updatedDaysAgo": "อัปเดตเมื่อ {count} วันที่แล้ว",
@@ -3182,11 +3027,12 @@
   "meetingTemplateNameHint": "เช่น Sprint review",
   "meetingTemplateInstructionsLabel": "คำสั่ง",
   "meetingTemplateInstructionsHint": "AI ควรจัดโครงสร้างและเน้นบันทึกเหล่านี้อย่างไร?",
+  "agentAssistant": "ผู้ช่วย",
   "workingMemory": "หน่วยความจำทำงาน",
   "workspaceName": "ชื่อเวิร์กสเปซ",
   "workspaceScopedSkills": "ไฟล์สกิลระดับเวิร์กสเปซที่แนบกับเอเจนต์",
   "workspaces": "เวิร์กสเปซ",
-  "writePrivateNotes": "เขียนบันทึกส่วนตัว ข้อสังเกต แผน...",
+  "conversationWorkingMemoryHint": "บันทึก ข้อสังเกต และแผนที่การรันของการสนทนานี้เก็บไว้ระหว่างรอบ…",
   "writeSkillContent": "เขียนเนื้อหาสกิลที่นี่ (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 ปีที่แล้ว} other{{count} ปีที่แล้ว}}",
   "@yearsAgo": {
@@ -3234,15 +3080,6 @@
   "notificationSoundPost": "Post",
   "notificationSoundTest": "ทดสอบ",
   "notificationVolume": "ระดับเสียง",
-  "@acrossNRepos": {
-    "description": "Summary label showing how many repos the filters cover",
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "compact"
-      }
-    }
-  },
   "noPrsByUserInWorkspace": "ไม่มี PR โดย @{login} ในเวิร์กสเปซนี้",
   "@noPrsByUserInWorkspace": {
     "description": "Empty state on user profile screen when the user has no PRs in the current workspace",
@@ -3386,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "เว้นว่างเพื่อไม่จำกัด รันส่วนเกินจะรอในคิวและเริ่มเมื่อมีช่องว่าง",
   "pipelineRunSettingsMaxParallelHint": "ไม่จำกัด",
   "pipelineRunSettingsMaxParallelInvalid": "ใส่จำนวนเต็ม 1 ขึ้นไป หรือเว้นว่างเพื่อไม่จำกัด",
+  "pipelineRunSettingsCostCap": "เพดานค่าใช้จ่ายต่อการรัน",
+  "pipelineRunSettingsCostCapHint": "ไม่มีเพดาน",
+  "pipelineRunSettingsCostCapHelp": "เป็นดอลลาร์ การรันที่ถึงเพดานนี้จะถูกพักไว้จนกว่าจะมีคนเพิ่มเพดาน เว้นว่างไว้หากไม่ต้องการเพดาน",
+  "pipelineRunSettingsCostCapInvalid": "ป้อนจำนวนที่มากกว่าศูนย์และไม่เกิน {ceiling} หรือเว้นว่างไว้",
   "pipelineRunSettingsInputsTitle": "อินพุต",
   "pipelineRunSettingsAddInput": "เพิ่มอินพุต",
   "pipelineRunSettingsNoInputs": "ยังไม่มีอินพุต",
@@ -3434,22 +3275,6 @@
   "pipelineStatusFailed": "ล้มเหลว",
   "pipelineStatusCancelled": "ยกเลิกแล้ว",
   "pipelineStatusSkipped": "ข้ามแล้ว",
-  "@pipelineRunDuration": {
-    "description": "Duration of a pipeline run in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@pipelineStepDuration": {
-    "description": "Duration of a pipeline step in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "pipelineRunStepProgress": "{completed} จาก {total} ขั้นตอน",
   "@pipelineRunStepProgress": {
     "description": "Run header progress: completed vs total steps",
@@ -3565,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "ทีม",
-  "teamsAddTeam": "เพิ่มทีม",
-  "teamsLoadError": "โหลดทีมไม่ได้",
-  "teamsEmptyTitle": "ยังไม่มีทีม",
-  "teamsEmptyDescription": "จัดกลุ่มเอเจนต์เป็นทีม เพื่อให้งานที่มอบหมายให้ทีมผ่านหัวหน้าซึ่งมอบหมายต่อ",
-  "teamCreateTitle": "ทีมใหม่",
-  "teamEditTitle": "แก้ไขทีม",
-  "teamNameLabel": "ชื่อทีม",
-  "teamNameHint": "เช่น Frontend",
-  "teamDescriptionLabel": "คำอธิบาย",
-  "teamDescriptionHint": "ทีมนี้รับผิดชอบอะไร",
-  "teamLeaderLabel": "หัวหน้า",
-  "teamLeaderHelp": "ผู้ประสานที่รับงานของทีมและมอบหมายให้สมาชิกที่เหมาะสมที่สุด",
-  "teamNoLeader": "ไม่มีหัวหน้า",
-  "teamInstructionsLabel": "คำสั่งการทำงาน",
-  "teamInstructionsHelp": "ต่อท้ายบรีฟของหัวหน้า — ข้อตกลงของทีม กฎการยกระดับ น้ำเสียง",
-  "teamInstructionsHint": "ไม่บังคับ",
-  "teamSaved": "บันทึกทีมแล้ว",
-  "teamMembersError": "โหลดสมาชิกไม่ได้",
-  "teamMemberCount": "{count, plural, =0{ไม่มีสมาชิก} =1{1 สมาชิก} other{{count} สมาชิก}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "เพิ่มสมาชิก",
-  "teamAddMemberTitle": "เพิ่มสมาชิก",
-  "teamAddMembersCount": "{count, plural, =0{เพิ่ม} =1{เพิ่ม 1} other{เพิ่ม {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "เอเจนต์ทุกคนอยู่ในทีมนี้แล้ว",
-  "teamRemoveMember": "ลบออกจากทีม",
-  "teamLeaderBadge": "หัวหน้า",
-  "teamUnknownAgent": "เอเจนต์ที่ไม่ทราบ",
-  "teamMembersEmpty": "ยังไม่มีสมาชิก",
-  "teamMembersEmptyDescription": "เพิ่มเอเจนต์เพื่อให้หัวหน้ามีคนมอบหมายงาน",
-  "teamSelectPrompt": "เลือกทีม",
-  "teamSelectPromptDescription": "เลือกทีมจากรายการ หรือสร้างใหม่",
-  "teamDeleteTitle": "ลบทีมหรือไม่?",
-  "teamDeleteBody": "{name} จะถูกลบ เอเจนต์จะไม่ได้รับผลกระทบ",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "มีหัวหน้า",
   "pipelinesNav": "ไปป์ไลน์",
   "pipelinesTitle": "ไปป์ไลน์",
-  "pipelinesSubtitle": "ตัวแก้ไขลากแล้ววางสำหรับไปป์ไลน์ที่ประสานเอเจนต์ของคุณ",
+  "pipelinesSubtitle": "ตัวแก้ไขแบบลากแล้ววางสำหรับไปป์ไลน์ที่เชื่อมการรันเอเจนต์ การตรวจสอบ และการอนุมัติเข้าด้วยกัน",
   "pipelinesNew": "ไปป์ไลน์ใหม่",
   "pipelinesEmpty": "ยังไม่มีไปป์ไลน์ สร้างหนึ่งรายการเพื่อเริ่มต้น",
   "pipelineBuiltInBadge": "ในตัว",
@@ -3660,7 +3427,6 @@
   "nodeCategoryTriggers": "ทริกเกอร์",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "เพิ่มทริกเกอร์",
-  "pipelineOnEvent": "เมื่อเกิดเหตุการณ์",
   "nodeConfigTitle": "การตั้งค่าโหนด",
   "nodeConfigLabel": "ป้าย",
   "nodeConfigRoomFromNode": "เปิดโดย {node}",
@@ -3684,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "ค่าเริ่มต้นที่ส่งให้ไปป์ไลน์ที่เรียก พิมพ์ค่า หรือพิมพ์ตัวยึดในวงเล็บปีกกาคู่เพื่อส่งค่าหนึ่งจากการรันนี้ ตัวยึดที่อยู่โดยลำพังจะส่งค่าโดยไม่เปลี่ยนแปลง รายการจึงยังเป็นรายการ ค่าเหล่านี้มีความสำคัญกว่าคีย์อินพุตที่มีชื่อเดียวกัน",
   "nodeConfigCallInputName": "ชื่ออินพุต",
   "nodeConfigCallInputValue": "ค่า",
-  "nodeSectionTask": "เอเจนต์และพรอมต์",
+  "pipelineNodeSectionPrompt": "พรอมต์",
+  "pipelineAgentsSection": "เอเจนต์",
+  "pipelineAgentsNoneLinked": "ยังไม่ได้ลิงก์โหนดเอเจนต์ ลากจากพอร์ตของโหนดเอเจนต์ไปยังขอบล่างของโหนดนี้เพื่อลิงก์",
+  "pipelineAgentsResolved": "รันด้วย: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "โมเดลเริ่มต้นของเวิร์กสเปซ",
+  "pipelineAgentModelUnsetDefault": "โมเดลเริ่มต้นของเวิร์กสเปซ",
+  "pipelineAgentModelUnsetLinked": "โมเดลของเอเจนต์ที่ลิงก์",
+  "pipelineAgentSkillsAllShort": "ทุกสกิล",
+  "pipelineAgentSkillsSome": "{count, plural, =0{ไม่มีสกิล} =1{1 สกิล} other{{count} สกิล}}",
+  "pipelineAgentDefineHere": "กำหนดที่นี่",
+  "pipelineAgentDefineHereHelp": "ใช้ซ้อนกับโหนดเอเจนต์ที่ลิงก์: พรอมต์ของโหนดนี้อยู่หลังของโหนดเหล่านั้น โมเดลของโหนดนี้มีผลก่อน และสกิลของโหนดนี้จะถูกเพิ่มเข้าไป",
+  "pipelineAgentsNotAnAgent": "ไม่ใช่โหนดเอเจนต์ของไปป์ไลน์นี้",
+  "pipelineAgentsMoveUp": "เลื่อนขึ้น",
+  "pipelineAgentsMoveDown": "เลื่อนลง",
+  "pipelineAgentsOpen": "แสดงโหนด",
+  "pipelineAgentsUnlink": "เลิกลิงก์",
+  "pipelineAgentNodeTitle": "เอเจนต์",
+  "pipelineAgentEyebrow": "เอเจนต์",
+  "pipelineAgentDragToLink": "ลากไปยังโหนดเพื่อลิงก์เอเจนต์นี้",
+  "pipelineAgentTileSemantics": "โหนดเอเจนต์ {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "ลิงก์กับ",
+  "pipelineAgentUsedByNone": "ยังไม่มีโหนดใดรันเอเจนต์นี้",
+  "pipelineAgentName": "ชื่อ",
+  "pipelineAgentNameHint": "ผู้รีวิว",
+  "pipelineAgentPrompt": "คำสั่ง",
+  "pipelineAgentPromptHelp": "เอเจนต์เป็นใครและทำงานอย่างไร ข้อความนี้อยู่ก่อนพรอมต์ของทุกโหนดที่รันเอเจนต์นี้",
+  "pipelineAgentPromptHint": "คุณรีวิว PR เพื่อความถูกต้องและความปลอดภัย",
+  "pipelineAgentModel": "โมเดล",
+  "pipelineAgentSkills": "สกิล",
+  "pipelineAgentSkillsAll": "ให้ทุกสกิล",
+  "pipelineAgentSkillsAllHelp": "รวมสกิลที่เพิ่มในภายหลังด้วย",
+  "pipelineAgentSkillsSearch": "ค้นหาสกิล",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} จาก 1 ที่เลือก} other{{selected} จาก {total} ที่เลือก}}",
+  "pipelineAgentSkillsSelectAll": "เลือกทั้งหมด",
+  "pipelineAgentSkillsSelectNone": "ไม่เลือกเลย",
+  "pipelineAgentSkillsWorkspaceGroup": "เวิร์กสเปซ",
+  "pipelineAgentSkillsWorkspaceEmpty": "ยังไม่ได้ติดตั้งสกิลของเวิร์กสเปซ",
+  "pipelineAgentSkillsMissingGroup": "ไม่มีให้ใช้แล้ว",
+  "pipelineIssueAgentMissing": "โหนดนี้รันเอเจนต์แต่ไม่ได้ระบุชื่อ ลิงก์โหนดเอเจนต์หรือกำหนดเอเจนต์ที่นี่",
+  "pipelineIssueAgentRefInvalid": "ลิงก์ “{name}” ซึ่งไม่ใช่โหนดเอเจนต์ของไปป์ไลน์นี้",
+  "pipelineIssueAgentNodeEmpty": "โหนดเอเจนต์นี้ไม่ได้กำหนดอะไรเลย ใส่คำสั่ง โมเดล หรือสกิลให้ด้วย",
+  "pipelineIssueAgentNodeUnlinked": "ไม่มีโหนดใดรันเอเจนต์นี้ ลิงก์กับโหนดที่รันเอเจนต์ หรือลบออก",
+  "pipelineIssueAgentLinkMisplaced": "โหนดนี้ไม่รันเอเจนต์ จึงลิงก์หรือกำหนดเอเจนต์ไม่ได้",
+  "pipelineIssueAgentNodeWired": "โหนดเอเจนต์ไม่เคยรันในโฟลว์ ให้ลิงก์กับอินพุตเอเจนต์ของโหนดแทนการเชื่อมสาย",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” ไม่ใช่การอ้างอิงสกิล",
+  "pipelineIssueAgentModelIncomplete": "เลือกโมเดลและผู้ให้บริการพร้อมกัน",
+  "pipelineIssueError": "ข้อผิดพลาด",
+  "pipelineIssueWarning": "คำเตือน",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 โหนดที่ต้องแก้ไข} other{{count} โหนดที่ต้องแก้ไข}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 โหนดที่ต้องตรวจสอบ} other{{count} โหนดที่ต้องตรวจสอบ}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (ไม่พร้อมใช้งาน)",
+  "modelFieldLabel": "โมเดล",
   "nodeSectionGoal": "งบประมาณและนิยาม",
   "nodeSectionData": "อินพุตและเอาต์พุต",
   "nodeSectionFlow": "การเริ่มทำงาน",
@@ -3698,8 +3517,6 @@
   "nodeConfigStartWhen": "เริ่มทำงานเมื่อ",
   "nodeConfigStartWhenAny": "ขั้นตอนที่เชื่อมเข้ามาขั้นใดขั้นหนึ่งเสร็จสิ้น",
   "nodeConfigStartWhenAll": "ขั้นตอนที่เชื่อมเข้ามาทุกขั้นเสร็จสิ้นแล้ว",
-  "nodeConfigAgent": "เอเจนต์",
-  "nodeConfigAgentHint": "เลือกเอเจนต์…",
   "nodeConfigInputKeys": "คีย์อินพุต (คั่นด้วยจุลภาค)",
   "nodeConfigInputKeysHelp": "คีย์สถานะที่โหนดนี้ใช้ สำหรับแทนที่ตัวยึดในพรอมต์",
   "nodeConfigRepos": "รีโพสิทอรีที่จะโคลน",
@@ -3861,7 +3678,7 @@
   "pipelineInputTypeRepo": "รีโพสิทอรี",
   "pipelineRunNoRepos": "ยังไม่มีรีโพสิทอรีในเวิร์กสเปซนี้",
   "ticketingProvider": "ผู้ให้บริการตั๋วงาน",
-  "connectGitHubAndTicketing": "เชื่อมต่อโฮสต์โค้ดเพื่อให้ Control Center อ่าน pull request, issue และรีวิวของคุณ ได้เชื่อมต่อผู้ให้บริการตั๋วงานด้วยก็ได้ ข้อมูลรับรองอยู่ที่เซิร์ฟเวอร์ ไม่ใช่เครื่องนี้",
+  "connectGitHubAndTicketing": "เชื่อมต่อโฮสต์โค้ดเพื่อให้ Control Center อ่าน pull request, issue และรีวิวของคุณ ข้อมูลรับรองอยู่ที่เซิร์ฟเวอร์ ไม่ใช่เครื่องนี้",
   "triggerEventTicketAssigned": "มอบหมายตั๋วงาน",
   "triggerEventTicketCreated": "สร้างตั๋วงานแล้ว",
   "triggerEventTicketStatusChanged": "สถานะตั๋วงานเปลี่ยน",
@@ -3887,7 +3704,7 @@
   "triggerTicketCompletedHelp": "ตั๋วเสร็จสมบูรณ์",
   "triggerTicketFailedHelp": "การรันเอเจนต์ล้มเหลว และตั๋วถูกทำเครื่องหมายว่าล้มเหลว",
   "triggerTicketCancelledHelp": "ตั๋วถูกยกเลิกและจะไม่ต่อ",
-  "triggerBudgetCrossedHelp": "เกินขีดจำกัดการใช้จ่ายของพื้นที่ทำงานหรือเอเจนต์",
+  "triggerBudgetCrossedHelp": "เกินขีดจำกัดการใช้จ่ายของเวิร์กสเปซ",
   "triggerTicketAssignedHelp": "ตั๋วถูกมอบหมายให้บุคคล เอเจนต์ หรือทีม",
   "triggerMeetingRecordingStoppedHelp": "การบันทึกการประชุมสิ้นสุด",
   "triggerSkillUpdatedHelp": "สกิลถูกติดตั้งหรืออัปเดต",
@@ -3961,8 +3778,6 @@
     }
   },
   "assignTo": "มอบหมายให้…",
-  "sectionMembers": "สมาชิก",
-  "sectionAgents": "เอเจนต์",
   "notificationsTitle": "การแจ้งเตือน",
   "notificationsTooltip": "การแจ้งเตือน",
   "notificationsEmpty": "คุณตามทันหมดแล้ว",
@@ -3979,23 +3794,8 @@
   "notificationsMarkUnread": "ทำเครื่องหมายว่ายังไม่อ่าน",
   "notificationsEntryActions": "การกระทำของการแจ้งเตือน",
   "markAllRead": "ทำเครื่องหมายทั้งหมดว่าอ่านแล้ว",
-  "teamsNav": "ทีม",
   "noWorkspace": "ไม่มีเวิร์กสเปซ",
   "selectWorkspace": "เลือกเวิร์กสเปซ",
-  "@agentIdShort": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@runningProcessesLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "navMemory": "หน่วยความจำ",
   "memoryTabFacts": "ข้อเท็จจริง",
   "memoryTabPolicies": "นโยบาย",
@@ -4258,17 +4058,6 @@
   "checksPassing": "การตรวจผ่าน",
   "checksRunning": "กำลังตรวจ",
   "needsYourReview": "ต้องรีวิวจากคุณ",
-  "@diffSummary": {
-    "description": "Tooltip summarizing a PR's added/removed line counts",
-    "placeholders": {
-      "additions": {
-        "type": "int"
-      },
-      "deletions": {
-        "type": "int"
-      }
-    }
-  },
   "checks": "การตรวจ",
   "noReviewersAssigned": "ยังไม่ได้มอบหมายผู้รีวิว",
   "noAssignees": "ไม่มีผู้รับมอบหมาย",
@@ -4276,15 +4065,6 @@
   "loadingChecks": "กำลังโหลดการตรวจ…",
   "noChecksYet": "ยังไม่มีการตรวจที่รัน",
   "noChangesToReview": "ไม่มีการเปลี่ยนแปลงให้ตรวจ",
-  "checksFailingCount": "ล้มเหลว {count} รายการ",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "แสดงเพิ่ม",
   "showLess": "แสดงน้อยลง",
   "backToPullRequests": "กลับไปที่ pull request",
@@ -4292,14 +4072,6 @@
   "pullRequestNotFoundBody": "อาจถูกรวม ปิด หรือย้ายแล้ว",
   "couldntLoadPullRequest": "โหลด pull request นี้ไม่ได้",
   "showDetails": "แสดงรายละเอียด",
-  "@loadingPullRequestNumber": {
-    "description": "Loading message for the PR detail screen",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "noDescriptionProvided": "ไม่มีคำอธิบาย",
   "factsHint": "ข้อเท็จจริงจะปรากฏที่นี่เมื่อเอเจนต์เรียนรู้",
   "noFactsMatch": "ไม่มีข้อเท็จจริงที่ตรงกับการค้นหา",
@@ -4368,20 +4140,6 @@
   "searchTicketsHint": "ค้นหาตั๋วงาน…",
   "noMatchingTickets": "ไม่มีตั๋วงานที่ตรง",
   "clearAll": "ล้างทั้งหมด",
-  "@blockedCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@needsYouCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewSummary": "{prs, plural, =1{1 PR} other{{prs} PR}} รอการรีวิวของคุณใน {repos, plural, =1{1 รีโพสิทอรี} other{{repos} รีโพสิทอรี}}",
   "@reviewSummary": {
     "placeholders": {
@@ -4393,45 +4151,9 @@
       }
     }
   },
-  "@stepsProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@workspaceEyebrow": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "manageWorkspacesSubtitle": "เปลี่ยนชื่อเวิร์กสเปซและเปลี่ยนเครื่องหมาย — เลือกด้านซ้ายเพื่อแก้ไข",
-  "workspaceCount": "{count, plural, =0{ไม่มีเวิร์กสเปซ} =1{1 เวิร์กสเปซ} other{{count} เวิร์กสเปซ}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{ไม่มีรีโพสิทอรี} =1{1 รีโพสิทอรี} other{{repos} รีโพสิทอรี}} · {agents, plural, =0{0 เอเจนต์} =1{1 เอเจนต์} other{{agents} เอเจนต์}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{ไม่มีรีโพสิทอรี} =1{1 รีโพสิทอรี} other{{repos} รีโพสิทอรี}} · {members, plural, =1{1 สมาชิก} other{{members} สมาชิก}}",
+  "workspaceFactMembers": "สมาชิก",
   "identity": "ตัวตน",
   "uploadImage": "อัปโหลดรูป",
   "failedToSaveLogo": "บันทึกรูปโลโก้ไม่สำเร็จ ตรวจว่าแอปอ่านไฟล์ที่เลือกได้",
@@ -4498,14 +4220,6 @@
   "suggestedReviewers": "ผู้รีวิวที่แนะนำ",
   "noMatchingUsers": "ไม่มีคนที่ตรง",
   "noMatchingReviewers": "ไม่พบรายการ",
-  "@addCount": {
-    "description": "Confirm button with selected count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "requiredByCodeOwners": "จำเป็นตาม code owners",
   "reviewRequestedWhenReady": "ขอรีวิวเมื่อทำเครื่องหมายว่าพร้อมรีวิว",
   "codeOwnerOfFile": "คุณเป็น code owner ของไฟล์นี้",
@@ -4637,13 +4351,6 @@
   "meetingsNoMatch": "ไม่มีการประชุมที่ตรง",
   "meetingsNoMatchHint": "ลองตัวกรองหรือคำค้นอื่น",
   "meetingBackAllMeetings": "การประชุมทั้งหมด",
-  "@meetingPeopleCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "meetingReRunSummary": "รันสรุปใหม่",
   "meetingExport": "ส่งออก",
   "meetingAugmentingBanner": "กำลังเสริมโน้ตจากทรานสคริปต์ — ดึงการตัดสินใจและรายการดำเนินการ…",
@@ -4756,55 +4463,6 @@
   "meetingToolbarHoldToStop": "กดค้างเพื่อหยุดบันทึก",
   "meetingToolbarSemanticLabel": "แถบเครื่องมือบันทึกการประชุม",
   "orchestrate": "ประสานงาน",
-  "orchestrationUnavailable": "การประสานงานใช้ไม่ได้",
-  "orchestrationApprove": "อนุมัติแผน",
-  "orchestrationReject": "ปฏิเสธ",
-  "orchestrationCancel": "ยกเลิกการประสานงาน",
-  "orchestrationRolesSummary": "{count} บทบาท — พนักงานใหม่ {hires}",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "ตั๋วงานย่อย {count}",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "ค่าใช้จ่ายโดยประมาณ: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "ตั๋วงานย่อยเสร็จ {done}/{total}",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "เสนอแล้ว",
-  "orchestrationStatusApproved": "อนุมัติแล้ว",
-  "orchestrationStatusExecuting": "กำลังดำเนินการ",
-  "orchestrationStatusSynthesizing": "กำลังสังเคราะห์",
-  "orchestrationStatusCompleted": "เสร็จแล้ว",
-  "orchestrationStatusFailed": "ล้มเหลว",
-  "orchestrationStatusCancelled": "ยกเลิกแล้ว",
   "messageFailed": "รันล้มเหลว",
   "turnLimitReached": "หยุดที่ขีดจำกัดเทิร์น — ตอบกลับเพื่อทำต่อ",
   "retried": "ลองใหม่แล้ว",
@@ -4812,15 +4470,6 @@
   "@replyingTo": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "silenceTimeoutLabel": "หมดเวลาเงียบ (นาที)",
-  "silenceTimeoutHint": "เช่น 15 — จบรันหลังจากไม่มีเอาต์พุตนานเท่านี้",
-  "@missingRequiredField": {
-    "placeholders": {
-      "field": {
         "type": "String"
       }
     }
@@ -4883,16 +4532,6 @@
         "type": "int"
       },
       "files": {
-        "type": "int"
-      }
-    }
-  },
-  "@transcriptDiffStats": {
-    "placeholders": {
-      "adds": {
-        "type": "int"
-      },
-      "dels": {
         "type": "int"
       }
     }
@@ -4968,14 +4607,6 @@
       }
     }
   },
-  "@remoteControlQrExpiresIn": {
-    "description": "Pairing QR expiry countdown",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "connectedLabel": "เชื่อมต่อแล้ว",
   "ideTabGeneral": "ทั่วไป",
   "ideTabExplorer": "ตัวสำรวจ",
@@ -5003,7 +4634,13 @@
   "generalSectionAgents": "เอเจนต์",
   "generalSectionTerminals": "เทอร์มินัล",
   "generalTodosEmpty": "ยังไม่มีสิ่งที่ต้องทำ",
-  "generalAgentsEmpty": "ไม่มีเอเจนต์ที่กำลังรัน",
+  "agentsPanelStopChild": "หยุด {title}",
+  "agentMessageKindQuestion": "คำถาม",
+  "agentMessageKindAnswer": "คำตอบ",
+  "agentMessageKindProgress": "ความคืบหน้า",
+  "agentMessageKindReport": "รายงาน",
+  "agentMessageRowSemantics": "ข้อความจาก {from} ถึง {to}",
+  "agentMessageOpenConversation": "เปิด {title}",
   "generalTerminalsEmpty": "ไม่มีเทอร์มินัลที่เปิด",
   "generalSectionBrowsers": "เบราว์เซอร์",
   "generalSectionComputers": "คอมพิวเตอร์",
@@ -5085,13 +4722,6 @@
       }
     }
   },
-  "@generalAgentTurns": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "terminal": "เทอร์มินัล",
   "ideCloseTab": "ปิดแท็บ",
   "ideReopenClosedTab": "เปิดแท็บที่ปิดอีกครั้ง",
@@ -5162,13 +4792,6 @@
   "ideSourceControlNoChanges": "ไม่มีการเปลี่ยนแปลง",
   "noReposInConversation": "ไม่มีรีโพสิทอรีในการสนทนานี้",
   "ideSourceControlNoSpace": "เปิดการสนทนาเพื่อดูการเปลี่ยนแปลง",
-  "@ideSourceControlChangedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "ideFileLoading": "กำลังโหลด…",
   "ideFileBinary": "ไฟล์ไบนารี",
   "mcpApprovalMode": "การอนุมัติเครื่องมือ",
@@ -5177,13 +4800,6 @@
   "mcpApprovalWrite": "อนุมัติการเขียนอัตโนมัติ",
   "mcpApprovalYolo": "อนุมัติทั้งหมดอัตโนมัติ",
   "mcpReconnect": "เชื่อมต่ออีกครั้ง",
-  "@mcpToolsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mcpStatusConnected": "เชื่อมต่อแล้ว",
   "mcpStatusConnecting": "กำลังเชื่อมต่อ…",
   "mcpStatusNeedsAuth": "ต้องอนุญาต",
@@ -5192,17 +4808,6 @@
   "mcpStatusDisabled": "ปิดใช้",
   "providersAndModels": "ผู้ให้บริการและโมเดล",
   "providersAndModelsDescription": "แสดงผู้ให้บริการทุกตัวที่เอเจนต์ในตัวใช้ได้ — ตั้งคีย์ API หรือลงชื่อเข้าใช้ด้วยเบราว์เซอร์ ดูโมเดลและราคาของแต่ละผู้ให้บริการที่เชื่อมต่อ และกำกับว่าเวิร์กสเปซนี้อาจใช้ผู้ให้บริการใด",
-  "@modelsCountFromProviders": {
-    "description": "Count of models across providers",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "providers": {
-        "type": "int"
-      }
-    }
-  },
   "syncNow": "ซิงค์ตอนนี้",
   "syncNowResult": "ซิงค์เสร็จ — ใช้แล้ว {applied} ล้มเหลว {failed}",
   "@syncNowResult": {
@@ -5239,22 +4844,6 @@
     "description": "Provider enabled via env var",
     "placeholders": {
       "key": {
-        "type": "String"
-      }
-    }
-  },
-  "@enabledViaAccount": {
-    "description": "Provider enabled via account",
-    "placeholders": {
-      "service": {
-        "type": "String"
-      }
-    }
-  },
-  "@disabledSetEnvHint": {
-    "description": "Provider disabled hint",
-    "placeholders": {
-      "keys": {
         "type": "String"
       }
     }
@@ -5297,10 +4886,14 @@
   },
   "feedbackHelpful": "มีประโยชน์",
   "feedbackNotHelpful": "ไม่มีประโยชน์",
-  "modeChat": "แชท",
+  "modeAgent": "เอเจนต์",
   "modePlan": "แผน",
   "modeReview": "รีวิว",
   "modeOrchestrate": "ประสานงาน",
+  "modeAgentDescription": "ลงมือทำงานนั้นเอง: อ่าน แก้ไขไฟล์ และรันคำสั่ง",
+  "modePlanDescription": "อ่านและเสนอแผนให้คุณอนุมัติ ยังไม่เปลี่ยนแปลงอะไรจนกว่าคุณจะอนุมัติ",
+  "modeReviewDescription": "ตรวจงานและรายงานข้อสังเกต ไม่เปลี่ยนแปลงอะไร",
+  "modeOrchestrateDescription": "มอบหมายงานให้การสนทนาย่อยและกำกับดูแลการสนทนาเหล่านั้น ตัวเองแก้ไขไฟล์หรือรันคำสั่งไม่ได้",
   "editorTheme": "ธีมตัวแก้ไข",
   "editorThemeDescription": "นำเข้าธีมสี VS Code เพื่อให้ diff และตัวแก้ไขฝังตรงกับ IDE ของคุณ",
   "editorThemePasteHint": "วางเนื้อหาไฟล์ JSON ธีมสี VS Code",
@@ -5400,35 +4993,13 @@
   "newMessages": "ใหม่",
   "copyLink": "คัดลอกลิงก์",
   "linkCopied": "คัดลอกลิงก์แล้ว",
-  "@newMessagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "agentResponding": "เอเจนต์กำลังตอบ",
   "agentFinished": "เอเจนต์ทำงานเสร็จ",
-  "harnessConnectProviderForModels": "เชื่อมต่อผู้ให้บริการเพื่อดูโมเดล",
   "providerSignOut": "ลงชื่อออก",
   "providerWaitingForDeviceCode": "กำลังรอให้คุณยืนยันรหัสในเบราว์เซอร์…",
   "providerDeviceCodeHint": "ตรวจว่ารหัสนี้ตรงกับที่แสดงในเบราว์เซอร์ แล้วอนุมัติ",
   "providerPlanUsageLoading": "กำลังตรวจการใช้งานแผน…",
   "providerPlanUsageUnavailable": "แผนนี้ไม่ได้รายงานการใช้งาน",
-  "@providerSignOutConfirmTitle": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "@providerSignOutConfirmBody": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
   "providerRemoveKeyConfirmTitle": "ลบคีย์ API ของ {provider} หรือไม่?",
   "@providerRemoveKeyConfirmTitle": {
     "placeholders": {
@@ -5497,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "ผู้ให้บริการ",
-  "selectProviderToLogin": "เลือกผู้ให้บริการเพื่อลงชื่อเข้าใช้",
   "providerLoginFailed": "ลงชื่อเข้าใช้ไม่สำเร็จ: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5905,269 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "แผน",
-  "plansSubtitle": "แผนที่ใช้งาน เอกสารแผน และเพลย์บุ๊ก",
-  "plansActiveSection": "แผนที่ใช้งาน",
-  "plansDocumentsSection": "เอกสารแผน",
-  "plansPlaybooksSection": "เพลย์บุ๊ก",
-  "plansNoActive": "ยังไม่มีแผนที่ใช้งาน",
-  "plansNoDocuments": "ยังไม่มีเอกสารแผน",
-  "plansNoPlaybooks": "ยังไม่มีเพลย์บุ๊ก",
-  "planNotFound": "ไม่พบแผน",
-  "planOpenInStudio": "เปิด",
-  "planNodeTitle": "ชื่อเรื่อง",
-  "planNodeDescription": "คำอธิบาย",
-  "planNodeDescriptionHint": "ขั้นตอนนี้ควรทำอะไร…",
-  "planNodeApplyDescription": "ใช้",
-  "planNodeRole": "บทบาท",
-  "planNodeDependencies": "ขึ้นกับ",
-  "planNodeDependenciesHint": "เพิ่มการพึ่งพา",
-  "planNodeDependencyCount": "{count, plural, =1{1 การพึ่งพา} other{{count} การพึ่งพา}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "ไม่มีการพึ่งพา จึงรันทันทีที่แผนเริ่ม",
-  "planNodeOutputSchema": "สคีมาเอาต์พุต (JSON)",
-  "planNodeEstimate": "ประมาณการ",
-  "planNodeProvenance": "แหล่งที่มา",
-  "planNodeAlreadyExecuted": "รันแล้ว — การแก้ไขจะแยกแผนจากที่นี่",
-  "planNewNodeTitle": "ขั้นตอนใหม่",
-  "planEstimateNoHistory": "ยังไม่มีประวัติ",
-  "planEstimateBlastUnknown": "รัศมีผลกระทบ: ไม่ทราบ",
-  "planEstimatePartial": "บางส่วน",
-  "planEstimateAction": "ประมาณการ",
-  "planEstimateDuration": "ระยะเวลา {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "รัศมีผลกระทบ: {files} ไฟล์, {symbols} สัญลักษณ์",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "อนุมัติแผน",
-  "planApproveSelectedNodes": "อนุมัติที่เลือก",
   "planReject": "ปฏิเสธ",
-  "planCancel": "ยกเลิกรัน",
-  "planContinueNode": "ทำโหนดต่อ",
-  "planTotalNotEstimated": "ยังไม่ประมาณการ",
-  "planBudgetExceeded": "เกินงบ",
-  "planBudgetCeiling": "งบ ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "เวอร์ชัน",
-  "planNoRevisions": "ยังไม่มีการแก้ไข",
-  "planDiffIdentical": "ไม่มีการเปลี่ยนแปลง",
-  "planDiffGoalChanged": "เป้าหมายเปลี่ยน",
-  "planDiffBudgetChanged": "งบประมาณเปลี่ยน",
-  "planDiffHeader": "การเปลี่ยนแปลงจาก v{fromRev} ถึง v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "เพิ่ม {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "ลบ {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "เปลี่ยน {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "เพิ่มเส้น: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "ลบเส้น: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "เพิ่มบทบาท: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "ลบบทบาท: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "มอบหมายบทบาทใหม่: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "วางแผนใหม่: คุณอนุมัติ v{approved} ตอนนี้เป็น v{current} ตรวจ diff ก่อนดำเนินการต่อ",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "ค่าใช้จ่ายจริง: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "รัน",
-  "planPlaybookDelete": "ลบเพลย์บุ๊ก",
-  "planPlaybookProposed": "เสนอแผนแล้ว — อนุมัติใน Plan Studio",
-  "planPlaybookAnchorTicket": "ตั๋วงานหลัก",
-  "planPlaybookPickTicket": "เลือกตั๋วงาน…",
-  "planPlaybookProposeRun": "เสนอแผน",
-  "planPlaybookRepoHint": "ID รีโพสิทอรี",
-  "planPlaybookAgentHint": "ID เอเจนต์",
-  "planPlaybookRunTitle": "รัน {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} พารามิเตอร์",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioFilesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioBlockingAxes": {
-    "placeholders": {
-      "axes": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioBreakingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioChangedRegion": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioAffectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioTransitiveAt": {
-    "placeholders": {
-      "depth": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "ล่าสุด",
   "cheatSheetTitle": "ทางลัดแป้นพิมพ์",
   "cheatSheetGlobal": "ทั่วไป",
   "cheatSheetThisScreen": "หน้าจอนี้",
   "cheatSheetReservedInBrowser": "สงวนในเบราว์เซอร์",
   "keybindingCheatSheet": "ทางลัดแป้นพิมพ์",
-  "runPlaybookLabel": "รันเพลย์บุ๊ก",
-  "playbooksLabel": "เพลย์บุ๊ก",
   "keybindingUndo": "เลิกทำ",
   "keybindingRedo": "ทำซ้ำ",
   "undone": "เลิกทำแล้ว",
@@ -6448,13 +5761,6 @@
   "symbolLookupFromBase": "จากเช็กเอาต์ฐาน — เวิร์กทรีของ PR นี้ยังไม่ได้จัดทำดัชนี",
   "symbolImplementations": "การใช้งาน",
   "symbolCallersCount": "{count} ผู้เรียก",
-  "@uncommittedChanges": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "commitMessageHint": "ข้อความคอมมิต",
   "pushedToPr": "พุชไป PR แล้ว",
   "pushFailed": "พุชไม่สำเร็จ",
@@ -6642,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "อนุมัติและรัน",
-  "planStatusDraft": "ฉบับร่าง",
   "planStatusProposed": "แผน",
   "planStatusApproved": "อนุมัติแผนแล้ว",
   "planStatusRejected": "ปฏิเสธแผนแล้ว",
@@ -6656,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "เปิดแผน",
+  "planTabTitle": "แผน",
+  "planRefineTitle": "ปรับปรุงแผน",
+  "planRefineHint": "ต้องการให้เปลี่ยนอะไร?",
+  "planRejectTitle": "ปฏิเสธแผน",
+  "planRejectReasonHint": "ทำไม (ไม่บังคับ)",
+  "planStepsHeading": "ขั้นตอน",
+  "planClarificationsHeading": "คำชี้แจง",
+  "planDependsOn": "ขึ้นอยู่กับ {steps}",
   "modeDegraded": "ลดระดับ",
   "modeDegradedTooltip": "โหมด {mode} บน {adapter} พึ่งแซนด์บ็อกซ์อย่างเดียว เครื่องมือไฟล์ของเอเจนต์เองไม่ถูกสกัด",
   "@modeDegradedTooltip": {
@@ -6684,6 +5998,42 @@
   "artifactCopy": "คัดลอก",
   "artifactCopied": "คัดลอกอาร์ติแฟกต์แล้ว",
   "artifactsTabLabel": "อาร์ติแฟกต์",
+  "ideTabMemory": "หน่วยความจำ",
+  "spaceMemoryEmptyTitle": "สเปซนี้ยังไม่มีหน่วยความจำ",
+  "spaceMemoryEmptyBody": "ทุกการรันในสเปซนี้อ่านหน่วยความจำก่อนเริ่มทำงาน จดการตัดสินใจ แบบแผน และตำแหน่งของสิ่งต่าง ๆ แล้วแนบตั๋วงานและเอกสารที่สำคัญ",
+  "spaceMemoryEmptyReadOnly": "ทุกการรันในสเปซนี้อ่านหน่วยความจำก่อนเริ่มทำงาน ยังไม่มีใครเขียนไว้",
+  "spaceMemoryWrite": "เขียนหน่วยความจำ",
+  "spaceMemoryEdit": "แก้ไข",
+  "spaceMemoryEditorHint": "การตัดสินใจ แบบแผน ตำแหน่งของสิ่งต่าง ๆ คำถามที่ยังค้างอยู่…",
+  "spaceMemoryUpdatedBy": "อัปเดตโดย {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} จาก 1 ตัวอักษร} other{{count} จาก {limit} ตัวอักษร}}",
+  "spaceMemoryTooLong": "{over, plural, =1{เกินขีดจำกัดไป 1 ตัวอักษร ทำให้หน่วยความจำสั้นลงและแนบเอกสารสำหรับเนื้อหาที่ยาวกว่า} other{เกินขีดจำกัดไป {over} ตัวอักษร ทำให้หน่วยความจำสั้นลงและแนบเอกสารสำหรับเนื้อหาที่ยาวกว่า}}",
+  "spaceMemoryReadOnly": "คุณอ่านหน่วยความจำนี้ได้แต่เปลี่ยนแปลงไม่ได้",
+  "spaceMemoryConflictTitle": "หน่วยความจำมีการเปลี่ยนแปลงขณะที่คุณกำลังแก้ไข",
+  "spaceMemoryConflictBody": "เปรียบเทียบฉบับที่บันทึกไว้กับฉบับร่างของคุณ แล้วโหลดฉบับที่บันทึกไว้ หรือบันทึกฉบับร่างของคุณทับลงไป",
+  "spaceMemoryConflictLatest": "ฉบับที่บันทึกไว้",
+  "spaceMemoryConflictDraft": "ฉบับร่างของคุณ",
+  "spaceMemoryConflictReload": "โหลดฉบับที่บันทึกไว้",
+  "spaceMemoryConflictOverwrite": "บันทึกฉบับร่างของฉันทับ",
+  "spaceMemoryAttachmentsTitle": "แนบแล้ว",
+  "spaceMemoryAttachmentsCount": "{count} จาก {limit}",
+  "spaceMemoryAttachmentsEmpty": "แนบตั๋วงานและเอกสารที่ทุกการรันในสเปซนี้ควรรู้",
+  "spaceMemoryAttach": "แนบ",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{หน่วยความจำรองรับการแนบได้สูงสุด 1 รายการ ลบรายการนั้นก่อนเพื่อแนบรายการอื่น} other{หน่วยความจำรองรับการแนบได้สูงสุด {limit} รายการ ลบรายการหนึ่งก่อนเพื่อแนบรายการอื่น}}",
+  "spaceMemoryAttachmentNotReadable": "คุณอ่านไม่ได้",
+  "spaceMemoryAttachmentMissing": "ถูกลบหรืออยู่ในถังขยะ",
+  "spaceMemoryKindTicket": "ตั๋วงาน",
+  "spaceMemoryKindDocument": "เอกสาร",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "แนบกับหน่วยความจำของสเปซ",
+  "spaceMemoryPickerSearch": "ค้นหาตั๋วงานและเอกสาร",
+  "spaceMemoryPickerTickets": "ตั๋วงาน",
+  "spaceMemoryPickerDocuments": "เอกสาร",
+  "spaceMemoryPickerNoMatches": "ไม่พบรายการที่ตรงกัน",
+  "spaceMemoryPickerAttached": "แนบแล้ว",
+  "spaceMemoryRefusalConflict": "หน่วยความจำเปลี่ยนไปตั้งแต่คุณเปิด โหลดฉบับที่บันทึกไว้แล้วลองอีกครั้ง",
+  "spaceMemoryRefusalTooLong": "หน่วยความจำยาวเกินไป ทำให้สั้นลงและแนบเอกสารสำหรับเนื้อหาที่ยาวกว่า",
+  "spaceMemoryRefusalAttachmentsFull": "หน่วยความจำแนบได้เต็มจำนวนแล้ว ลบหนึ่งรายการก่อน",
   "artifactsEmptyTitle": "ยังไม่มีอาร์ติแฟกต์",
   "artifactsEmptyBody": "เมื่อเอเจนต์เผยแพร่ตาราง กราฟ หรือไดอะแกรมที่นี่ จะปรากฏในรายการนี้",
   "artifactRevisionPickerLabel": "ฉบับแก้ไข",
@@ -6826,7 +6176,6 @@
   "obsRangeLast30d": "30 วันที่แล้ว",
   "obsRangeAll": "ทั้งหมด",
   "obsAddFilter": "เพิ่มตัวกรอง",
-  "obsFilterAgent": "เอเจนต์",
   "obsFilterModel": "โมเดล",
   "obsFilterStatus": "สถานะ",
   "obsFilterRole": "บทบาท",
@@ -6850,15 +6199,11 @@
   "obsLegendRuns": "รัน",
   "obsLegendErrors": "ข้อผิดพลาด",
   "obsAgentsTitle": "เอเจนต์",
-  "obsShowAllAgents": "แสดงเอเจนต์ทั้งหมด {count} ตัว",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "แสดงน้อยลง",
+  "obsShowFewerConversations": "แสดงน้อยลง",
+  "obsConversationsTitle": "การสนทนา",
+  "obsShowAllConversations": "{count, plural, =1{แสดงการสนทนา 1 รายการ} other{แสดงการสนทนาทั้งหมด {count} รายการ}}",
+  "obsColConversation": "การสนทนา",
+  "obsFilterConversation": "การสนทนา",
   "obsRunsTitle": "รัน",
   "obsNoRunsInRange": "ไม่มีรันในช่วงนี้",
   "obsColTime": "เวลา",
@@ -6876,7 +6221,6 @@
   "obsStatusRunning": "กำลังรัน",
   "obsStatusCompleted": "เสร็จแล้ว",
   "obsStatusError": "ข้อผิดพลาด",
-  "obsRosterLoadError": "โหลดรายชื่อเอเจนต์ไม่ได้",
   "obsRosterEmpty": "ยังไม่มีเอเจนต์",
   "obsRosterEmptyDescription": "จัดส่งเอเจนต์แล้วจะปรากฏที่นี่แบบสด — สถานะ เครื่องมือปัจจุบัน โทเค็น ค่าใช้จ่าย",
   "obsKillAgent": "ฆ่าเอเจนต์",
@@ -6885,21 +6229,7 @@
   "obsCostByRoleSubtitle": "เวิร์กสเปซนี้ใช้จ่ายที่ไหน ตามบทบาทเอเจนต์",
   "obsRoleMain": "หลัก",
   "obsRoleSubagents": "ซับเอเจนต์",
-  "obsRoleAdvisor": "ที่ปรึกษา",
-  "obsRoleCaption": "หลัก: {main} · ซับเอเจนต์: {sub} · ที่ปรึกษา: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "หลัก: {main} · ซับเอเจนต์: {sub}",
   "obsTotal": "ทั้งหมด",
   "obsTokenModelTitle": "โมเดลโทเค็น (5 แกน)",
   "obsTokenModelSubtitle": "ทุกโทเค็นที่เวิร์กสเปซนี้ใช้ ตามแกน",
@@ -6918,13 +6248,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@obsTokensSuffix": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
       }
     }
   },
@@ -7070,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "ว่าง",
-  "obsAgentStatusParked": "จอดไว้",
-  "obsAgentStatusAborted": "ยกเลิกแล้ว",
   "obsAgentKindSub": "ซับ",
   "noChecksOnCommit": "ยังไม่มีการตรวจที่รันบนคอมมิตนี้",
   "checksSummaryRunning": "{count, plural, =1{กำลังรัน — 1 งาน} other{กำลังรัน — {count} งาน}}",
@@ -7109,14 +6430,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@checksFailingBadge": {
-    "description": "Badge counting failing checks",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -7587,6 +6900,7 @@
   "askAiReviewAtLevel": "รีวิวที่ระดับอื่น",
   "reviewFindingResolve": "แก้แล้ว",
   "reviewFindingResolveHint": "ทำเครื่องหมายข้อค้นพบนี้ว่าแก้แล้ว จะไม่นับกับรีวิว",
+  "reviewConfirmerLabel": "ผู้รีวิว {number}",
   "reviewFindingDismiss": "ปิดทิ้ง",
   "reviewFindingDismissHint": "ไม่ใช่ปัญหาจริง ผู้รีวิวจะหยุดชี้รูปแบบนี้บน PR ครั้งหน้า",
   "reviewFindingReopen": "เปิดอีกครั้ง",
@@ -7644,18 +6958,28 @@
   "reviewProposedFix": "การแก้ไขที่เสนอ",
   "reviewAiAgentPrompt": "พรอมต์สำหรับเอเจนต์ AI",
   "reviewCopyAiPrompt": "คัดลอกพรอมต์",
-  "@reviewEstimatedEffort": {
-    "description": "Locale string for reviewEstimatedEffort",
-    "placeholders": {
-      "score": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "settingsWorkspaceAdminOnly": "เฉพาะแอดมินเวิร์กสเปซเปลี่ยนสิ่งเหล่านี้ได้",
+  "settingsModelsTitle": "โมเดล",
+  "settingsModelsDescription": "โมเดลและความพยายามที่การรันได้รับเมื่อไม่มีการระบุ และโมเดลที่งานสั้น ๆ ใช้",
+  "settingsModelsDefaultTitle": "โมเดลเริ่มต้น",
+  "settingsModelsDefaultDescription": "การสนทนา โหนดไปป์ไลน์ และตารางเวลาที่ไม่ได้ระบุโมเดลจะรันด้วยโมเดลนี้ การสนทนาเปลี่ยนได้ตลอดเวลา",
+  "settingsModelsDefaultUnset": "ยังไม่ได้ตั้งค่า",
+  "settingsModelsDefaultMissing": "หากไม่มีค่าเริ่มต้น การรันที่ไม่ได้ระบุโมเดลจะถูกปฏิเสธจนกว่าจะมีคนเลือกโมเดล",
+  "settingsModelsSmallTaskTitle": "โมเดลสำหรับงานสั้น ๆ",
+  "settingsModelsSmallTaskDescription": "ชื่อเรื่อง บทสรุป และงานสั้น ๆ อื่น ๆ ใช้โมเดลนี้ อัตโนมัติจะเลือกโมเดลที่เร็วจากผู้ให้บริการของโมเดลเริ่มต้น",
+  "settingsModelsSmallTaskAutomatic": "อัตโนมัติ",
+  "workspaceBudgetTitle": "งบประมาณรายเดือน",
+  "workspaceBudgetDescription": "ค่าใช้จ่ายสูงสุดของการรันในเวิร์กสเปซนี้ต่อหนึ่งเดือนตามปฏิทิน นับตาม UTC",
+  "workspaceBudgetSpentOf": "ใช้ไป {spent} จาก {limit} ในเดือนนี้ ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "ใช้ไป {spent} ในเดือนนี้ ยังไม่ได้ตั้งขีดจำกัด",
+  "workspaceBudgetLimitLabel": "ขีดจำกัดรายเดือน",
+  "workspaceBudgetLimitInvalid": "ป้อนจำนวนที่มากกว่าศูนย์และไม่เกิน {max}",
+  "workspaceBudgetSave": "บันทึกขีดจำกัด",
+  "workspaceBudgetRemove": "ลบขีดจำกัด",
+  "workspaceBudgetHardStopTitle": "พักการรันแบบไม่มีคนอยู่ที่ขีดจำกัด",
+  "workspaceBudgetHardStopDescription": "เมื่อยอดใช้จ่ายของเดือนนี้ถึงวงเงิน การรันที่เริ่มโดยไม่มีคนพิมพ์ (ตารางเวลา เป้าหมาย การตอบกลับ pull request และรายงานจากการสนทนาย่อย) จะรอไม่เกิน 7 วันเพื่อให้มีวงเงินสูงขึ้นหรือถึงเดือนถัดไป และเอเจนต์จะเริ่มการสนทนาย่อยไม่ได้ การรันที่กำลังทำงานอยู่จะทำต่อจนเสร็จ และข้อความที่คนส่งยังเริ่มการรันได้ เมื่อปิดไว้ การถึงวงเงินจะบันทึกเป็นคำเตือนอย่างเดียว",
+  "workspaceBudgetBlockedTitle": "ถึงขีดจำกัดรายเดือนแล้ว",
+  "workspaceBudgetBlockedBody": "การรันที่ไม่มีคนเป็นผู้เริ่มกำลังรออยู่ และเอเจนต์เริ่มการสนทนาย่อยไม่ได้ เพิ่มหรือลบวงเงินเพื่อปล่อยการรันเหล่านั้น หรือรอจนถึงเดือนถัดไป",
   "chatMyAccountsTitle": "บัญชีแชทที่ลิงก์",
   "settingsServerSso": "ลงชื่อเข้าใช้ครั้งเดียว",
   "settingsServerSsoDescription": "การลงชื่อเข้าใช้ SAML และ OpenID Connect พร้อมการจัดหาผู้ใช้",
@@ -7744,20 +7068,23 @@
   "settingsAudio": "เสียง",
   "settingsAudioDescription": "ไมโครโฟน การป้อนด้วยเสียง การตรวจจับการประชุม และเอาต์พุตซาวด์สเคป",
   "audioDevicesSection": "อุปกรณ์เสียง",
+  "inputProfileSection": "โปรไฟล์อินพุต",
+  "inputProfileVoiceIsolation": "การแยกเสียงพูด",
+  "inputProfileVoiceIsolationHint": "เสียงของคุณอยู่ด้านหน้า เสียงเพลง วิดีโอ และเสียงอื่นรอบตัวจะถูกลดระดับลงก่อนถอดเสียงการป้อนด้วยเสียงและการประชุม",
+  "inputProfileStudio": "สตูดิโอ",
+  "inputProfileStudioHint": "ไมโครโฟนตามที่เป็นอยู่ ไม่มีการประมวลผลใด ๆ เหมาะสำหรับห้องที่เงียบ หรือไมโครโฟนที่ปรับเสียงของตัวเองอยู่แล้ว",
+  "inputProfileCustom": "กำหนดเอง",
+  "inputProfileCustomHint": "เลือกการประมวลผลด้วยตัวคุณเอง",
+  "inputProfileEchoCancellation": "การตัดเสียงสะท้อน",
+  "inputProfileEchoCancellationHint": "ตัดเสียงที่คอมพิวเตอร์เครื่องนี้เล่นออกจากไมโครโฟน เพื่อไม่ให้วิดีโอหรือการโทรถูกบันทึกเป็นเสียงของคุณ",
+  "inputProfileNoiseSuppression": "การลดเสียงรบกวน",
+  "inputProfileNoiseSuppressionHint": "ลดเสียงที่ไม่ใช่เสียงของคุณก่อนนำไปถอดเป็นข้อความ",
   "voiceInputBehaviorSection": "การป้อนด้วยเสียงและการประชุม",
   "audioOutputDeviceTitle": "อุปกรณ์เอาต์พุต",
   "audioOutputDefaultHint": "เสียงแอปทั้งหมดเล่นผ่านเอาต์พุตเริ่มต้นของระบบ",
   "audioOutputGone": "อุปกรณ์เอาต์พุตที่เลือกไม่ได้เชื่อมต่อแล้ว — ใช้ค่าเริ่มต้นของระบบจนกว่าคุณจะเลือกอันอื่น",
   "reviewHubIntroBody": "เอเจนต์วิเคราะห์ diff แผนที่พื้นที่ที่เปลี่ยน และสรุปคำตัดสินร่วม",
   "reviewHubAlreadyRunning": "มีรีวิวกำลังรันสำหรับ pull request นี้อยู่แล้ว",
-  "@reviewHubCiTouchesFile": {
-    "description": "A CI frame correlated to a changed file",
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
   "reviewHubDeltaSummary": "ตั้งแต่รีวิวล่าสุด: ปิดแล้ว {resolved} · ใหม่ {added} · ยังเปิด {open}",
   "@reviewHubDeltaSummary": {
     "description": "Strip: what moved since the previous review pass",
@@ -7809,17 +7136,6 @@
       }
     }
   },
-  "@reviewHubStatsSummary": {
-    "description": "Review effectiveness counters",
-    "placeholders": {
-      "made": {
-        "type": "int"
-      },
-      "addressed": {
-        "type": "int"
-      }
-    }
-  },
   "webConnectStayConnected": "เชื่อมต่อต่อไปบนอุปกรณ์นี้",
   "webConnectStayConnectedDetail": "เชื่อมต่อต่อไปบนอุปกรณ์นี้ (เก็บคีย์ในเบราว์เซอร์นี้)",
   "failedToCreateWorkspace": "สร้างเวิร์กสเปซไม่สำเร็จ: {error}",
@@ -7840,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "เลือกเอเจนต์",
   "newConversation": "การสนทนาใหม่",
   "untitledConversation": "การสนทนาไม่มีชื่อ",
   "conversationTitleOptionalHint": "ไม่บังคับ — เว้นว่างแล้วโมเดลชื่อจะตั้งให้อัตโนมัติ",
   "contentSynthesizerUnavailable": "ไม่มีเอเจนต์ Content synthesizer หรือไม่มีตัวรันที่ใช้งานได้",
-  "conversationNeedsAgent": "กล่าวถึงเอเจนต์ด้วย @ เพื่อเริ่มการสนทนานี้",
   "conversationTitleGenerate": "สร้าง",
   "conversationTitleNoMessages": "ส่งข้อความก่อน ชื่อจะสร้างจากข้อความนั้น",
   "conversationTitleGenerateFailed": "สร้างชื่อไม่ได้ ลองอีกครั้ง",
@@ -7924,7 +7238,7 @@
   "contextSegmentToolDefinitions": "คำจำกัดความเครื่องมือ",
   "contextSegmentMcpTools": "เครื่องมือ MCP และไดนามิก",
   "contextSegmentDeferredTools": "เครื่องมือที่โหลดตามต้องการ",
-  "contextSegmentSubagents": "คำจำกัดความซับเอเจนต์",
+  "contextSegmentSubagents": "การสนทนาย่อย",
   "contextSegmentMemory": "หน่วยความจำ",
   "contextSegmentConversation": "การสนทนา",
   "contextSegmentRunner": "พรอมต์ของตัวรัน เครื่องมือ และงานในรอบ",
@@ -8197,8 +7511,6 @@
   "accountPoolMoveUp": "ย้ายขึ้น",
   "accountPoolMoveDown": "ย้ายลง",
   "accountPoolUsingAll": "ยังไม่ได้แนบอะไร — ใช้ทุกบัญชี ตามลำดับนี้",
-  "accountPoolInheriting": "สืบทอดบัญชีของเวิร์กสเปซ",
-  "accountPoolResetToWorkspace": "รีเซ็ตเป็นบัญชีของเวิร์กสเปซ",
   "accountPoolCoolingOff": "โควตาหมดจนถึง {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -8218,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "บัญชีที่ลงชื่อเข้าใช้",
-  "agentAccountsTab": "บัญชี",
-  "agentClaudeAccountsNoticeTitle": "หลายบัญชี Claude Code",
-  "agentClaudeAccountsNoticeBody": "ตัวรันนี้ลงชื่อเข้าใช้เป็นหนึ่งใน {count} บัญชี Claude Code บนโฮสต์นี้ เลือกอันใด หรือหมุนเวียนระหว่างกัน ในแท็บบัญชี",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "บัญชีใดที่รันของเอเจนต์นี้ใช้ แต่ละบล็อกเริ่มต้นสืบทอดตัวเลือกของเวิร์กสเปซ",
-  "agentAccountsNothingToRotate": "ไม่มีอะไรให้หมุนเวียน — เชื่อมต่อบัญชีหรือคีย์ที่สองก่อน",
   "failedToPostReply": "โพสต์คำตอบไม่ได้: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -8392,40 +7692,6 @@
   "editSpaceRepos": "แก้ไขรีโพสิทอรี",
   "editSpaceReposTitle": "รีโพสิทอรีของสเปซ",
   "editSpaceReposWarning": "การเพิ่มรีโพสิทอรีจะเช็กเอาต์เข้าสเปซนี้ การนำออกจะลบโฟลเดอร์",
-  "agentSectionIdentity": "ตัวตน",
-  "agentSectionRuntime": "รันไทม์",
-  "agentSectionGuardrails": "การ์ดเรล",
-  "orgChartReportCount": "{count, plural, =1{1 รายงาน} other{{count} รายงาน}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "กรองทีม…",
-  "teamsSummaryWithLeader": "มีหัวหน้า",
-  "teamCountLabel": "{count, plural, =0{ไม่มีทีม} =1{1 ทีม} other{{count} ทีม}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "การลบ {name} จะลบโปรไฟล์ ลิงก์สกิล และประวัติรัน เลิกทำไม่ได้",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "รีเซ็ตเป็นค่าเริ่มต้น",
-  "newAgent": "เอเจนต์ใหม่",
   "newSkill": "สกิลใหม่",
   "newItemAction": "ใหม่",
   "zoomIn": "ซูมเข้า",
@@ -8539,19 +7805,6 @@
     }
   },
   "exportFailed": "เขียนการส่งออกไม่ได้",
-  "contextCommandNoAgent": "ไม่มีเอเจนต์ในการสนทนานี้ จึงไม่มีหน้าต่างบริบทให้เปิด",
-  "contextCommandNoSuchAgent": "ไม่มีเอเจนต์ชื่อ “{name}” ในการสนทนานี้ ลอง: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "คัดลอกทรานสคริปต์ไปคลิปบอร์ดแล้ว",
   "messageQueueHint": "พิมพ์ต่อเพื่อคิวการเปลี่ยนแปลงตามมา",
   "steerNow": "ชี้นำ",
@@ -8814,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "แนบบัญชีอื่นในการตั้งค่าบัญชีของเอเจนต์นี้หรือของเวิร์กสเปซ หรือล้างรายการเพื่อใช้บัญชีเริ่มต้น การรันจะดำเนินต่อเอง",
   "accountPoolAllRemoved": "บัญชีทั้งหมดในรายการนี้ถูกนำออกจากเซิร์ฟเวอร์แล้ว แนบบัญชีอื่น หรือล้างรายการ",
   "accountPoolClear": "ล้างรายการ",
-  "selectModel": "เลือกโมเดล",
-  "allModels": "โมเดลทั้งหมด",
   "noModelsMatchSearch": "ไม่มีโมเดลที่ตรงกับการค้นหาของคุณ",
-  "useCustomModelId": "ใช้ “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "ฟรี",
-  "modelOutputTokens": "เอาต์พุต {tokens}",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "อินพุต {input} / เอาต์พุต {output} ต่อ 1M โทเค็น",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "ความพยายามในการคิด: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "รองรับความพยายามในการคิด",
   "profileTeamMembers": "สมาชิก: {count}",
   "noPrsByTeamInWorkspace": "ไม่มี Pull Request จาก {team} ในพื้นที่ทำงานนี้",
   "profilePrStateFilterLabel": "กรอง Pull Request ตามสถานะ",
@@ -9136,9 +8350,9 @@
   "claudeSignInClosesItself": "กล่องโต้ตอบนี้จะปิดเองเมื่อการลงชื่อเข้าใช้เสร็จสิ้น",
   "claudeSignInClosesItselfAll": "กล่องโต้ตอบนี้จะปิดเองเมื่อทุกบัญชีลงชื่อเข้าใช้เสร็จสิ้น",
   "transcriptClaudeSignInExpiredTitle": "การลงชื่อเข้าใช้ Claude Code หมดอายุ",
-  "transcriptClaudeSignInExpiredBody": "การทำงานหยุดลงเพราะบัญชีของมันยืนยันตัวตนไม่ได้อีกต่อไป ลงชื่อเข้าใช้อีกครั้ง แล้วลองรอบนี้ใหม่",
+  "transcriptClaudeSignInExpiredBody": "การทำงานหยุดลงเพราะไม่ได้ลงชื่อเข้าใช้บัญชี Claude Code หรือการลงชื่อเข้าใช้ใช้ไม่ได้อีกต่อไป ลงชื่อเข้าใช้ในการตั้งค่า → เซิร์ฟเวอร์ → ผู้ให้บริการโมเดล แล้วลองรอบนี้ใหม่",
   "transcriptSignInExpiredTitle": "การลงชื่อเข้าใช้ผู้ให้บริการหมดอายุ",
-  "transcriptSignInExpiredBody": "การทำงานหยุดลงเพราะข้อมูลรับรองของผู้ให้บริการใช้ไม่ได้อีกต่อไป เชื่อมต่อใหม่ในการตั้งค่า → ผู้ให้บริการ แล้วลองรอบนี้ใหม่",
+  "transcriptSignInExpiredBody": "การทำงานหยุดลงเพราะข้อมูลรับรองของผู้ให้บริการใช้ไม่ได้อีกต่อไป เชื่อมต่อใหม่ในการตั้งค่า → เซิร์ฟเวอร์ → ผู้ให้บริการโมเดล แล้วลองรอบนี้ใหม่",
   "helpMenuLabel": "ความช่วยเหลือ",
   "helpWhatsNew": "มีอะไรใหม่",
   "helpReportProblem": "รายงานปัญหา",
@@ -9542,6 +8756,9 @@
   "connectRotateKeyDone": "หมุนเวียนคีย์แล้ว ทุกคนที่ลงชื่อเข้าใช้ผ่าน Connect ต้องลงชื่อเข้าใช้ใหม่",
   "connectCliLabel": "จากเทอร์มินัล",
   "onboardingStepSignIn": "ลงชื่อเข้าใช้",
+  "onboardingStepTickets": "ตั๋วงาน",
+  "onboardingTicketsTitle": "ตั๋วงานของคุณเก็บไว้ที่ไหน",
+  "onboardingTicketsSubtitle": "เก็บตั๋วงานไว้ใน Control Center หรือทำงานกับตั๋วงานที่ทีมมีอยู่แล้วใน Linear เมื่อใช้ Linear ให้ลงชื่อเข้าใช้ เพื่อให้สิ่งที่ทำที่นั่นดำเนินการในชื่อของคุณ คุณเปลี่ยนแปลงได้ภายหลังในการตั้งค่า → เวิร์กสเปซ → การผสานรวม",
   "onboardingConnectTitle": "เลือกวิธีที่ผู้คนลงชื่อเข้าใช้",
   "onboardingConnectSubtitle": "Control Center ทำงานร่วมกับ GitHub, Google Calendar, Linear, Slack และการค้นหา GIF ผ่านแอปที่ลงทะเบียนกับผู้ให้บริการแต่ละราย เลือกว่าเซิร์ฟเวอร์นี้จะใช้แอปของใคร คุณเปลี่ยนได้ภายหลังใน การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว",
   "onboardingConnectOwnNext": "สร้างแอป GitHub สำหรับเซิร์ฟเวอร์นี้ตอนนี้ หรือเพิ่มแอปของคุณภายหลังใน การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว",
@@ -9799,6 +9016,9 @@
   "onboardingStepYou": "คุณ",
   "onboardingYouTitle": "เลือกชื่อผู้ใช้ของคุณ",
   "onboardingYouSubtitle": "ชื่อผู้ใช้คือวิธีที่ผู้อื่นกล่าวถึงคุณ และเป็นป้ายกำกับของงานคุณ คุณเปลี่ยนชื่อนี้และชื่อที่แสดงได้ภายหลังที่ การตั้งค่า → คุณ → โปรไฟล์",
+  "onboardingWorkspaceSubtitle": "ตั้งชื่อเวิร์กสเปซแรกของคุณ อาจเป็นโปรเจกต์ ทีม หรือโครงการ ตอนนี้เพิ่มโลโก้ได้ และเชื่อมรีโพซิทอรีภายหลังในการตั้งค่า → เวิร์กสเปซ → รีโพสิทอรี",
+  "onboardingSandboxSubtitle": "เอเจนต์รันอยู่ภายในแซนด์บ็อกซ์ จึงเข้าถึงส่วนอื่นของเครื่องคุณไม่ได้ ข้ามขั้นนี้ได้และเปิดภายหลังในการตั้งค่า → เซิร์ฟเวอร์ → แซนด์บ็อกซ์",
+  "onboardingVoiceSubtitle": "เลือกโมเดลเสียงแล้วติดตั้งเพื่อพิมพ์ข้อความลงช่องพิมพ์ข้อความด้วยเสียง Parakeet TDT v3 ซึ่งเป็นโมเดลที่แนะนำ เร็วและรองรับหลายภาษา และรันบนเซิร์ฟเวอร์ของคุณ ข้ามขั้นนี้ได้และเปิดภายหลังในการตั้งค่า → เซิร์ฟเวอร์ → โมเดลเสียงและการประชุม",
   "signInErrorAccountAlreadyBound": "บัญชี {provider} นี้เชื่อมต่ออยู่กับผู้ใช้อีกคนบนเซิร์ฟเวอร์นี้แล้ว ลงชื่อเข้าใช้ด้วยบัญชี {provider} อื่น",
   "forgeTokenExpiresOn": "โทเค็นหมดอายุ {date}",
   "forgeTokenExpiredOn": "โทเค็นหมดอายุเมื่อ {date} วางโทเค็นใหม่เพื่อใช้งานต่อ",
@@ -10060,6 +9280,11 @@
   "mcpServerUrlInvalid": "กรอก URL แบบ http หรือ https ที่ไม่มีชื่อผู้ใช้ รหัสผ่าน หรือ #fragment",
   "mcpServerEnvLabel": "ตัวแปรสภาพแวดล้อม",
   "mcpServerHeadersLabel": "เฮดเดอร์",
+  "mcpServerOauthClientTitle": "OAuth client",
+  "mcpServerOauthClientDescription": "ใช้เฉพาะกับเซิร์ฟเวอร์ที่ให้ลงชื่อเข้าใช้ได้เฉพาะ client ที่ลงทะเบียนไว้ล่วงหน้า หากเว้นว่างไว้ Control Center จะลงทะเบียนตัวเองให้",
+  "mcpServerOauthClientSecretStored": "มีการเก็บความลับไว้แล้ว กรอกค่าใหม่เพื่อแทนที่",
+  "mcpServerOauthClientInvalid": "กรอก client id ที่ไม่มีช่องว่าง และ client secret ต้องมี client id ด้วย",
+  "mcpServerRegistrationRefused": "เซิร์ฟเวอร์นี้ให้ลงชื่อเข้าใช้ได้เฉพาะ client ที่ลงทะเบียนไว้ล่วงหน้า แก้ไขเซิร์ฟเวอร์และกรอก OAuth client id",
   "mcpServerSecretsDescription": "ค่าจะถูกเก็บเป็นความลับและจะไม่แสดงอีก",
   "mcpServerHeadersExample": "ตัวอย่างเช่น เฮดเดอร์ Authorization ที่มีโทเคน bearer",
   "mcpServerEnvAdd": "เพิ่มตัวแปร",
@@ -10138,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "เซิร์ฟเวอร์ไม่รู้จักขีดจำกัดบางรายการ",
   "codeModeRefusedLimitOutOfRange": "ขีดจำกัดบางรายการอยู่นอกช่วงที่เซิร์ฟเวอร์อนุญาต",
   "codeModeRefusedUnknownSetting": "เซิร์ฟเวอร์ไม่รู้จักการตั้งค่านี้",
+  "runsPageTitle": "การรัน",
+  "runsPageSubtitle": "การรันของเอเจนต์ทุกครั้งในเวิร์กสเปซนี้ เรียงจากใหม่สุด: รันด้วยอะไร จบอย่างไร และบันทึกของการรัน",
+  "runsFilterSpace": "สเปซ",
+  "runsFilterConversation": "การสนทนา",
+  "runsFilterRole": "บทบาท",
+  "runsFilterChildrenOf": "การสนทนาย่อยของ {title}",
+  "runsFilterModel": "โมเดล",
+  "runsFilterStatus": "สถานะ",
+  "runsFilterEndReason": "จบลงอย่างไร",
+  "runsFilterAll": "ทั้งหมด",
+  "runsFilterClear": "ล้างตัวกรอง",
+  "runsEmpty": "ไม่พบการรันที่ตรงกัน",
+  "runsEmptyDescription": "การรันจะปรากฏที่นี่เมื่อเอเจนต์เริ่มทำงาน",
+  "runsLoadOlder": "โหลดการรันที่เก่ากว่า",
+  "runsAllLoaded": "ไม่มีการรันที่เก่ากว่า",
+  "runsLoadOlderFailed": "โหลดการรันที่เก่ากว่าไม่ได้: {reason}",
+  "runsRowLabel": "การรันใน {conversation}, {status}, เริ่มเมื่อ {started}",
+  "runsDurationRunning": "กำลังทำงาน",
+  "runEndCompleted": "เสร็จสมบูรณ์",
+  "runEndError": "ล้มเหลว",
+  "runEndStoppedByUser": "หยุดโดยคน",
+  "runEndBudget": "ใช้งบประมาณถึงขีดจำกัดแล้ว",
+  "runEndSilence": "เงียบไป",
+  "runEndUsageLimit": "ขีดจำกัดการใช้งาน",
+  "runEndServerStopped": "เซิร์ฟเวอร์หยุดทำงาน",
+  "runEndArchived": "หยุดแล้ว: การสนทนาถูกเก็บถาวร",
+  "runDetailBack": "การรันทั้งหมด",
+  "runDetailNotFound": "การรันนี้ไม่พร้อมใช้งาน",
+  "runDetailStarted": "เริ่มเมื่อ",
+  "runDetailEnded": "สิ้นสุดแล้ว",
+  "runDetailDuration": "ระยะเวลา",
+  "runDetailModel": "โมเดล",
+  "runDetailEndReason": "จบลงอย่างไร",
+  "runDetailConversation": "การสนทนา",
+  "runDetailOpenConversation": "เปิดการสนทนา",
+  "runDetailError": "ข้อผิดพลาด",
+  "runDetailSummary": "สรุป",
+  "runDetailParent": "เริ่มโดย",
+  "runDetailChildren": "การรันที่เริ่ม",
+  "runDetailTranscript": "ทรานสคริปต์",
+  "runDetailRawLog": "บันทึกดิบ",
+  "runDetailLogPath": "ไฟล์บันทึก",
+  "runDetailCopyLogPath": "คัดลอกเส้นทางบันทึก",
+  "runDetailNoLog": "การรันนี้ไม่ได้เขียนบันทึก",
+  "runDetailLogTrimmed": "เซิร์ฟเวอร์ตัดบรรทัดเก่าออกแล้ว",
+  "runDetailLogFailed": "อ่านบันทึกไม่ได้",
+  "runDetailRecord": "การรัน",
+  "agentsPanelViewLogs": "ดูบันทึก",
+  "observabilityRunsButton": "การรัน",
+  "paletteRuns": "การรันของเอเจนต์",
   "codeExecutionsTitle": "การรันโค้ด",
   "codeExecutionsSubtitle": "สคริปต์ที่เอเจนต์รันในเวิร์กสเปซนี้ พร้อมการเรียกเครื่องมือทุกครั้งที่ทำ",
   "codeExecutionsEmpty": "ยังไม่มีการรันสคริปต์ที่นี่",
@@ -10147,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{ผลลัพธ์ 1 รายการ} other{ผลลัพธ์ {count} รายการ}}",
   "codeExecutionsScopeRun": "สคริปต์จากการรันหนึ่งครั้ง",
   "codeExecutionsScopeConversation": "สคริปต์จากการสนทนาหนึ่งรายการ",
-  "codeExecutionsScopeAgent": "สคริปต์ของเอเจนต์หนึ่งตัว",
   "codeExecutionsShowAll": "แสดงทั้งหมด",
   "codeExecutionUntitled": "สคริปต์ที่ไม่มีชื่อ",
   "codeExecutionRecord": "บันทึก",
@@ -10158,7 +9432,6 @@
   "codeExecutionFactStarted": "เริ่มเมื่อ",
   "codeExecutionFactDuration": "ใช้เวลา",
   "codeExecutionFactCalls": "การเรียกเครื่องมือ",
-  "codeExecutionFactAgent": "เอเจนต์",
   "codeExecutionFactSurface": "รันผ่าน",
   "codeExecutionSurfaceHarness": "เอเจนต์ในตัว",
   "codeExecutionSurfaceMcp": "เอเจนต์ภายนอก",
@@ -10166,7 +9439,6 @@
   "codeExecutionFactMemory": "หน่วยความจำสูงสุด",
   "codeExecutionOpenConversation": "เปิดการสนทนา",
   "codeExecutionRunScripts": "สคริปต์ในการรันนี้",
-  "codeExecutionAgentScripts": "สคริปต์ของเอเจนต์นี้",
   "codeExecutionScript": "สคริปต์",
   "codeExecutionConsole": "คอนโซล",
   "codeExecutionOutputTruncated": "ตัดเอาต์พุตให้พอดีกับที่เก็บไว้",
@@ -10225,11 +9497,11 @@
   "wakeOriginGoalReview": "การรีวิวเป้าหมาย",
   "wakeOriginSchedule": "ตารางเวลา",
   "wakeOriginWatch": "การเฝ้าดู",
-  "wakeOriginReplyFrom": "ตอบกลับจาก {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{ตอบกลับจากการสนทนาแม่} other{ตอบกลับจาก {agent}}}",
   "wakeOriginReply": "ตอบกลับ",
-  "wakeOriginMessageFrom": "ข้อความจาก {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{ข้อความจากการสนทนาแม่} other{ข้อความจาก {agent}}}",
   "wakeOriginMessage": "ข้อความ",
-  "wakeOriginWorkFinishedBy": "งานที่เสร็จจาก {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{งานที่เสร็จจากการสนทนาแม่} other{งานที่เสร็จจาก {agent}}}",
   "wakeOriginWorkFinished": "งานที่เสร็จแล้ว",
   "wakeOriginLimitReset": "ขีดจำกัดการใช้งานรีเซ็ต",
   "wakeOriginRecovery": "การกู้คืน",
@@ -10238,9 +9510,9 @@
   "wakeOriginImprovementReview": "การรีวิวเพื่อปรับปรุง",
   "wakeKindStopped": "พักไว้เพราะมีคนหยุดการรัน",
   "wakeKindAttempts": "ส่งไม่สำเร็จสามครั้ง",
-  "wakeKindAgentDeleted": "เอเจนต์นี้ไม่มีอยู่แล้ว",
-  "wakeKindAgentNotDispatchable": "เอเจนต์นี้ถูกเลิกใช้แล้ว",
-  "wakeKindAgentPaused": "เอเจนต์หยุดชั่วคราวอยู่",
+  "wakeKindAgentDeleted": "การสนทนานี้ไม่มีอยู่แล้ว",
+  "wakeKindAgentNotDispatchable": "การสนทนาย่อยนี้ถูกปิดแล้ว",
+  "wakeKindConversationArchived": "การสนทนานี้ถูกเก็บถาวรแล้ว",
   "wakeKindPersonRemoved": "บุคคลที่การปลุกนี้ทำแทนออกจากเวิร์กสเปซแล้ว",
   "wakeKindBudgetBlocked": "งบประมาณกำลังบล็อกการรัน",
   "wakeKindTakeOver": "มีคนเข้าควบคุม worktree แล้ว",
@@ -10255,7 +9527,7 @@
   "wakeKindServerStopped": "การรีสตาร์ทเซิร์ฟเวอร์หยุดการรัน",
   "wakeKindServerRestarted": "เซิร์ฟเวอร์รีสตาร์ทระหว่างการรันของบุคคล",
   "wakeKindGuardFailed": "การตรวจก่อนส่งไม่ผ่าน",
-  "wakeKindLimit": "กำลังรอที่ขีดจำกัดการใช้งานของผู้ให้บริการ",
+  "wakeKindLimit": "กำลังรอให้ขีดจำกัดการใช้งานของผู้ให้บริการรีเซ็ต",
   "wakeKindLimitRunLive": "กำลังรอให้การรันที่ถึงขีดจำกัดการใช้งานสิ้นสุด",
   "wakeKindWakeMissed": "พลาดไปขณะเซิร์ฟเวอร์ปิดอยู่",
   "wakeKindPipelineRunEnded": "การรันไปป์ไลน์สิ้นสุดแล้ว",
@@ -10291,14 +9563,13 @@
   "heldSteeringResume": "ส่งข้อความที่พักไว้",
   "heldSteeringDelete": "ลบข้อความที่พักไว้",
   "heldSteeringReleased": "{count, plural, =0{ไม่มีข้อความที่ถูกพักไว้} =1{ส่งข้อความที่พักไว้ 1 รายการแล้ว} other{ส่งข้อความที่พักไว้ {count} รายการแล้ว}}",
-  "workAgentUnknown": "เอเจนต์ตัวหนึ่ง",
-  "workFeedWoke": "{count, plural, =1{ปลุก {agent} แล้ว} other{ปลุก {agent} สำหรับ {count} รายการที่รออยู่}}",
-  "workFeedWakeSkipped": "การปลุกสำหรับ {agent} ยังไม่ได้ส่ง",
-  "workFeedWakeMissed": "พลาดการปลุกสำหรับ {agent} ขณะเซิร์ฟเวอร์ปิดอยู่",
-  "workFeedScheduleCreated": "ตั้งตารางเวลาสำหรับ {agent} แล้ว",
-  "workFeedScheduleEnded": "ตารางเวลาของ {agent} สิ้นสุดแล้ว",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{ปลุกตัวตรวจแล้ว} unnamed{ปลุกเอเจนต์ของการสนทนานี้แล้ว} other{ปลุก {agent} แล้ว}}} other{{who, select, checker{ปลุกตัวตรวจ สำหรับ {count} รายการที่รออยู่} unnamed{ปลุกเอเจนต์ของการสนทนานี้ สำหรับ {count} รายการที่รออยู่} other{ปลุก {agent} สำหรับ {count} รายการที่รออยู่}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{การปลุกสำหรับตัวตรวจยังไม่ได้ส่ง} unnamed{การปลุกสำหรับเอเจนต์ของการสนทนานี้ยังไม่ได้ส่ง} other{การปลุกสำหรับ {agent} ยังไม่ได้ส่ง}}",
+  "workFeedWakeMissed": "{who, select, checker{พลาดการปลุกสำหรับตัวตรวจขณะเซิร์ฟเวอร์ปิดอยู่} unnamed{พลาดการปลุกสำหรับเอเจนต์ของการสนทนานี้ขณะเซิร์ฟเวอร์ปิดอยู่} other{พลาดการปลุกสำหรับ {agent} ขณะเซิร์ฟเวอร์ปิดอยู่}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{ตั้งตารางเวลาสำหรับเอเจนต์ของการสนทนานี้แล้ว} other{ตั้งตารางเวลาสำหรับ {agent} แล้ว}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{ตารางเวลาของเอเจนต์ในการสนทนานี้สิ้นสุดแล้ว} other{ตารางเวลาของ {agent} สิ้นสุดแล้ว}}",
   "workFeedOpenSchedule": "เปิดตารางเวลา",
-  "workFeedNoteFromAgent": "{agent} ทิ้งโน้ตนี้ไว้ให้ตัวเอง ด้วยคำพูดของตัวเอง:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{เอเจนต์ของการสนทนานี้ทิ้งโน้ตนี้ไว้ให้ตัวเอง ด้วยคำพูดของตัวเอง:} other{{agent} ทิ้งโน้ตนี้ไว้ให้ตัวเอง ด้วยคำพูดของตัวเอง:}}",
   "workFeedNoteFromPerson": "การเตือนที่บุคคลตั้งไว้:",
   "workFeedLimitParkHeld": "หยุดชั่วคราวที่ขีดจำกัดการใช้งานของ {provider} ขีดจำกัดจะรีเซ็ตเวลา {time}",
   "workFeedLimitParkPending": "หยุดชั่วคราวที่ขีดจำกัดการใช้งานของ {provider} จะทำต่อเวลา {time}",
@@ -10306,7 +9577,7 @@
   "workFeedLimitParkGone": "ไม่ได้รอที่ขีดจำกัดการใช้งานของ {provider} แล้ว",
   "workFeedLimitParkResume": "ทำต่อ",
   "workFeedLimitParkCancel": "ยกเลิก",
-  "workFeedStillInFlight": "สถานะที่ส่งให้ {agent} หลังการย่อ",
+  "workFeedStillInFlight": "{who, select, unnamed{สถานะที่ส่งให้เอเจนต์ของการสนทนานี้หลังการย่อ} other{สถานะที่ส่งให้ {agent} หลังการย่อ}}",
   "workFeedShowDetails": "แสดงรายละเอียด",
   "workFeedHideDetails": "ซ่อนรายละเอียด",
   "workFeedCommandRefused": "คำสั่งถูกปฏิเสธ",
@@ -10341,9 +9612,6 @@
   "goalRefusalNotYours": "มีเพียงบุคคลที่เริ่มเป้าหมายนี้เท่านั้นที่ทำสิ่งนั้นได้",
   "goalRefusalNotPaused": "หยุดเป้าหมายชั่วคราวก่อน",
   "goalRefusalContractInvalid": "อ่านข้อกำหนดของเป้าหมายไม่ได้",
-  "goalRefusalCheckerUnknown": "ไม่มีเอเจนต์ที่ชื่อนั้น",
-  "goalRefusalCheckerAmbiguous": "มีเอเจนต์มากกว่าหนึ่งตัวที่ชื่อนั้น ใช้รหัสของเอเจนต์แทน",
-  "goalRefusalCheckerIsGoalAgent": "ตัวตรวจต้องเป็นเอเจนต์อื่นที่ไม่ใช่ตัวที่ทำงานนี้",
   "goalRefusalCommandInvalid": "อ่านคำสั่ง /goal นี้ไม่ได้",
   "goalCardWorking": "กำลังทำงาน · ช่วงที่ {segment}",
   "goalCardWaiting": "รอการปลุกครั้งถัดไป",
@@ -10395,22 +9663,6 @@
   "goalHoldDetailClaimPending": "การอ้างว่าเสร็จแล้วกำลังรอการตรวจ",
   "goalHoldDetailLimitParks": "หยุดชั่วคราวที่ขีดจำกัดการใช้งานบ่อยเกินไป ตรวจดูแล้วทำต่อ",
   "goalHoldDetailInput": "กำลังรอคำตอบในการสนทนา",
-  "peerAsksSection": "คำขอ",
-  "peerAskTo": "ถึง {agent}",
-  "peerAskKindAsk": "คำถาม",
-  "peerAskKindConsult": "ปรึกษา",
-  "peerAskKindReview": "รีวิว",
-  "peerAskStatusPending": "กำลังรอ",
-  "peerAskStatusAnswered": "ตอบแล้ว",
-  "peerAskStatusFailed": "ล้มเหลว",
-  "peerAskStatusExpired": "หมดอายุแล้ว",
-  "peerAskStatusCancelled": "ยกเลิกแล้ว",
-  "peerAskAsked": "ถามเมื่อ {time}",
-  "peerAskExpires": "หมดอายุ {time}",
-  "peerAskPromised": "รับปากว่าจะตอบ",
-  "peerAskBackground": "ทำเบื้องหลัง",
-  "peerAskCancel": "ยกเลิกคำขอ",
-  "peerAskAlreadySettled": "คำขอนั้นจบไปแล้ว",
   "slashHintGoal": "ทำงานไปสู่เป้าหมายจนกว่าจะเสร็จ ตัวเลือก: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "ทำงานซ้ำตามช่วงเวลาที่กำหนด หรือตามจังหวะของเอเจนต์",
   "slashHintSchedule": "รันงานภายหลัง: in 2h, at 09:00 หรือ on a cron",
@@ -10438,10 +9690,8 @@
   "improvementRefusalAdminRequired": "มีเพียงผู้ดูแลเวิร์กสเปซเท่านั้นที่ตัดสินข้อเสนอนี้ได้",
   "improvementKindMemoryFact": "ข้อมูลในหน่วยความจำ",
   "improvementKindPolicy": "นโยบาย",
-  "improvementKindAgentNote": "โน้ตของเอเจนต์",
   "improvementKindSkillEdit": "การเปลี่ยนแปลงสกิล",
   "improvementKindSkillNew": "สกิลใหม่",
-  "improvementScopeAgent": "เอเจนต์นี้",
   "improvementScopeRepository": "รีโพสิทอรีนี้",
   "improvementScopeWorkspace": "ทั้งเวิร์กสเปซ",
   "improvementStatusProposed": "เสนอแล้ว",
@@ -10497,7 +9747,6 @@
   "goalContractStopWhen": "หยุดและถามเมื่อ",
   "goalContractStopWhenHint": "การย้ายข้อมูลจะลบข้อมูล",
   "goalContractEditTitle": "แก้ไขนิยามของเสร็จแล้ว",
-  "goalCheckerTitle": "ใครเป็นผู้ตรวจเป้าหมายนี้",
   "goalCheckerLabel": "ตัวตรวจ",
   "goalCheckerNone": "ไม่มีตัวตรวจแยก",
   "goalCheckerNoneWeaker": "หากไม่มีตัวตรวจแยก เอเจนต์จะรีวิวงานของตัวเอง ซึ่งจับข้อผิดพลาดได้น้อยกว่า",
@@ -10559,6 +9808,7 @@
   "scheduleOwnedBy": "เจ้าของ: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{รัน 1 ครั้ง} other{รัน {runs} ครั้ง}}, {skips, plural, =0{ไม่มีการข้าม} =1{ข้าม 1 ครั้ง} other{ข้าม {skips} ครั้ง}}",
   "scheduleExpires": "สิ้นสุด {time}",
+  "scheduleHeldSince": "พักไว้ตั้งแต่ {time}: การสนทนาถูกหยุดไว้ ข้อความในการสนทนานั้น หรือการทำการปลุกที่พักไว้ต่อ จะทำให้กลับมาทำงานได้",
   "scheduleNextFires": "ถัดไป: {times}",
   "schedulesTitle": "ตารางเวลา",
   "schedulesSubtitle": "ตารางเวลา ลูป และการเฝ้าดูที่ปลุกเอเจนต์",
@@ -10582,8 +9832,6 @@
   "scheduleSpaceHint": "เลือกสเปซ",
   "scheduleConversationLabel": "การสนทนา",
   "scheduleConversationHint": "เลือกการสนทนา",
-  "scheduleAgentLabel": "เอเจนต์",
-  "scheduleAgentHint": "เลือกว่าใครจะถูกปลุก",
   "scheduleNoteLabel": "แต่ละการรันเริ่มจาก",
   "scheduleNoteHint": "สรุปสิ่งที่เปลี่ยนแปลงข้ามคืนและระบุสิ่งที่ถูกบล็อก",
   "scheduleExpiresInDays": "สิ้นสุดหลังจาก (วัน)",
@@ -10619,13 +9867,13 @@
   "scheduleResume": "ทำต่อ",
   "scheduleOpenChainRoot": "เปิดตารางเวลาแรกของสายโซ่นี้",
   "scheduleSectionFacts": "รายละเอียด",
-  "scheduleFactAgent": "การปลุก",
   "scheduleFactConversation": "ใน",
   "scheduleConversationUnknown": "การสนทนาที่คุณอาจมองไม่เห็น",
   "scheduleFactOwner": "เจ้าของ",
   "scheduleNoOwner": "ไม่มีใคร",
   "scheduleFactNextFires": "การทำงานครั้งถัดไป",
   "scheduleFactNext": "ทำงานครั้งถัดไป",
+  "scheduleFactHeld": "พักไว้",
   "scheduleFactLast": "ทำงานล่าสุด",
   "scheduleFactRuns": "การรัน",
   "scheduleRunsNoCap": "{count, plural, =1{รัน 1 ครั้ง ไม่จำกัด} other{รัน {count} ครั้ง ไม่จำกัด}}",
@@ -10665,7 +9913,7 @@
   "improvementAdminDecides": "ในฐานะผู้ดูแล คุณเป็นผู้ตัดสินรายการนี้ เพราะมีการเปลี่ยนสกิลหรือนโยบายทั้งเวิร์กสเปซ",
   "improvementNeedsCampaign": "รันการประเมินที่ผ่านก่อนจึงจะอนุมัติการเปลี่ยนแปลงสกิลนี้ได้",
   "improvementsBackToList": "การปรับปรุงทั้งหมด",
-  "improvementMeta": "{kind} · {scope} · เสนอโดย {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "อนุมัติ",
   "improvementAcceptedDone": "อนุมัติแล้ว",
   "improvementReject": "ปฏิเสธ",
@@ -10700,10 +9948,8 @@
   "dispatchLimitsLabel": "ขีดจำกัดตารางเวลา",
   "dispatchLimitsSubtitle": "จำนวนสูงสุดของตารางเวลาและการเฝ้าดูที่เอเจนต์ถือได้ และค่าเริ่มต้น",
   "dispatchLimitRange": "1 ถึง {max}",
-  "dispatchLimitPerConversation": "ต่อเอเจนต์ในการสนทนา",
-  "dispatchLimitPerConversationHelp": "ตารางเวลาที่ใช้งานอยู่หรือหยุดชั่วคราวซึ่งเอเจนต์หนึ่งตัวถือได้ในการสนทนาหนึ่ง",
-  "dispatchLimitPerAgent": "ต่อเอเจนต์",
-  "dispatchLimitPerAgentHelp": "ตารางเวลาที่ใช้งานอยู่หรือหยุดชั่วคราวซึ่งเอเจนต์หนึ่งตัวถือได้ทั่วทั้งเวิร์กสเปซ",
+  "dispatchLimitPerConversation": "ต่อการสนทนา",
+  "dispatchLimitPerConversationHelp": "ตารางเวลาที่ใช้งานอยู่หรือพักไว้ ที่การสนทนาหนึ่งถือได้",
   "dispatchLimitPerWorkspace": "ในเวิร์กสเปซ",
   "dispatchLimitPerWorkspaceHelp": "ตารางเวลาที่ใช้งานอยู่หรือหยุดชั่วคราวทั้งหมดในเวิร์กสเปซ",
   "dispatchLimitCostCap": "เพดานค่าใช้จ่ายเริ่มต้น (ดอลลาร์)",
@@ -10719,7 +9965,6 @@
   "dispatchDigestHourHelp": "ตาม {zone} ซึ่งเป็นเขตเวลาด้านบน",
   "dispatchDigestHourRange": "0 ถึง 23",
   "goalRecordCrumb": "เป้าหมาย",
-  "goalNodeNeedsAgent": "เลือกเอเจนต์ที่จะดำเนินการตามเป้าหมาย",
   "goalNodeNeedsObjective": "เขียนวัตถุประสงค์",
   "goalNodeContractInvalid": "นิยามมีช่องที่เกินขีดจำกัด จะยังไม่บันทึกจนกว่าจะแก้ไข",
   "goalNodeBudget": "งบประมาณ (ดอลลาร์)",
@@ -10735,11 +9980,11 @@
   "nodeConfigObjective": "วัตถุประสงค์",
   "pipelineRunGoalStep": "ขั้นตอน {step} ดำเนินการตามเป้าหมาย",
   "pipelineRunOpenGoal": "เปิดเป้าหมาย",
-  "pipelineRunHeldBudget": "การรันนี้ถูกพักไว้: การประสานงานถึงเพดานค่าใช้จ่ายแล้ว",
+  "pipelineRunHeldBudget": "การรันนี้ถูกพักไว้: ถึงเพดานค่าใช้จ่ายแล้ว",
   "pipelineRunHeldOther": "การรันนี้ถูกพักไว้ ({reason})",
   "pipelineRunHeldSpent": "ใช้ไป {spent} จาก {cap} เพิ่มเพดานแล้วการรันจะดำเนินต่อ",
   "pipelineRunRaiseCap": "เพิ่มเพดาน",
-  "pipelineRunRaiseCapTitle": "เพิ่มเพดานการประสานงาน",
+  "pipelineRunRaiseCapTitle": "เพิ่มเพดานค่าใช้จ่ายของการรัน",
   "pipelineRunCapRaised": "เพิ่มเพดานแล้ว การรันจะดำเนินต่อในไม่ช้า",
   "goalLaunchChecks": "การตรวจสอบ",
   "goalLaunchChecksHelp": "คำสั่งที่ต้องผ่านก่อนเป้าหมายจะจบได้ ไม่บังคับ",
@@ -10753,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "ไม่ได้ทำต่อหลังขีดจำกัดการใช้งานของ {provider} ({time})",
   "workFeedCommandRefusedNamed": "คำสั่ง /{command} ถูกปฏิเสธ",
   "improvementRefusalQueued": "การรีวิวการสนทนานี้กำลังรอให้รันอยู่แล้ว",
-  "improvementRefusalAgentNotFound": "เอเจนต์นั้นไม่ใช่เอเจนต์ของเวิร์กสเปซนี้",
   "workRefusalWakeQueueFull": "มีการปลุกรออยู่ที่นี่มากเกินไปแล้ว ลองอีกครั้งเมื่อการปลุกบางรายการทำงานแล้ว",
-  "orchestrationRefusalCapInvalid": "เพดานใหม่ต้องมากกว่าเพดานปัจจุบันและยอดที่ใช้ไปแล้ว และไม่เกิน $1,000",
-  "orchestrationRefusalCapChanged": "มีคนเพิ่มเพดานไปก่อนแล้ว ตรวจสอบเพดานใหม่แล้วลองอีกครั้ง",
   "workFeedCapRaised": "{person} เพิ่มเพดานการใช้จ่ายของการรันจาก {oldCap} เป็น {newCap}",
   "workFeedPersonUnknown": "บุคคลหนึ่ง",
   "workFeedApplyIncomplete": "การเปลี่ยนแปลงที่ได้รับอนุมัติของสกิล {skill} ทำให้เสร็จไม่ได้ เพราะสกิลเปลี่ยนไปในระหว่างนั้น ข้อเสนอถูกย้อนกลับแล้ว",
   "workFeedOpenImprovement": "เปิดข้อเสนอการปรับปรุง",
-  "peerAskFailNoOutput": "จบโดยไม่มีคำตอบ",
-  "peerAskFailRunFailed": "การรันล้มเหลว",
-  "peerAskFailStoppedByPerson": "มีบุคคลหยุดการรัน",
-  "peerAskFailBudget": "การรันถึงงบประมาณแล้ว",
-  "peerAskFailSilence": "การรันเงียบไปและถูกหยุด",
-  "peerAskFailUsageLimit": "การรันหยุดที่ขีดจำกัดการใช้งานของผู้ให้บริการ",
-  "peerAskFailNotDelivered": "คำถามไม่เคยถูกส่งถึง",
   "heldSteeringLimitHeader": "{count, plural, =1{มี 1 ข้อความถูกพักไว้ที่ขีดจำกัดการใช้งาน} other{มี {count} ข้อความถูกพักไว้ที่ขีดจำกัดการใช้งาน}}",
-  "wakeKindRuleFolded": "มีเหตุการณ์ที่มาทีหลังมาแทนที่",
+  "wakeKindRuleFolded": "มีเหตุการณ์ของการเฝ้าดูเดียวกันที่มาทีหลังมาแทนที่",
   "goalCardWaitingNext": "รอสิ่งที่ตั้งไว้ · จะตรวจอีกครั้งภายใน {time}",
   "raiseCapAtMost": "กรอกไม่เกิน {max}",
   "raiseCapNowAt": "เพดานตอนนี้คือ {cap}",
@@ -10815,14 +10050,12 @@
   "schedulePresetWeekdays": "วันธรรมดา เวลา 09:00",
   "schedulePresetDaily": "ทุกวัน เวลา 09:00",
   "schedulePresetHourly": "ทุกชั่วโมง ที่นาทีที่ 0",
-  "orchestrationRefusalNotYours": "เฉพาะคนที่รันนี้ทำงานให้เท่านั้นที่เปลี่ยนแปลงได้",
   "heldSteeringLimitNote": "ข้อความเหล่านี้จะถูกส่งเมื่อบุคคลที่รันทำงานให้กดทำต่อ หากไม่ได้ทำต่อภายใน 7 วันหลังการรีเซ็ต ข้อความจะถูกพักไว้ให้บุคคลนั้น",
   "heldSteeringLimitResetsAt": "ขีดจำกัดการใช้งานจะรีเซ็ตเวลา {time} ข้อความเหล่านี้จะถูกส่งเมื่อบุคคลที่รันทำงานให้กดทำต่อ",
   "workFeedLimitParkExpires": "หมดอายุ {time}",
-  "workFeedSchedulePaused": "{person} หยุดชั่วคราวตารางเวลาของ {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} หยุดชั่วคราวตารางเวลาของเอเจนต์ในการสนทนานี้.} other{{person} หยุดชั่วคราวตารางเวลาของ {agent}.}}",
   "goalCardApproveNotYours": "เฉพาะบุคคลที่เริ่มการรันไปป์ไลน์เท่านั้นที่อนุมัติการเสร็จสิ้นของเป้าหมายนี้ได้",
   "goalCardObjective": "วัตถุประสงค์",
-  "planNeedsWrite": "การอนุมัติหรือการเปลี่ยนแปลงแผนนี้ต้องมีสิทธิ์เขียนในทุกรีโพสิทอรีของสเปซนี้ ผู้ดูแลเวิร์กสเปซให้สิทธิ์นี้ได้",
   "scheduleSpentWithChain": "{spent} จาก {cap} นับรวมทุกตารางเวลาในห่วงโซ่",
   "mcpServersSettingsSubtitle": "เซิร์ฟเวอร์ MCP ในตัว และเซิร์ฟเวอร์ MCP ที่เครื่องมือของมันจะถูกส่งให้การรันเอเจนต์ในเวิร์กสเปซนี้",
   "mcpPersonalServers": "เซิร์ฟเวอร์ MCP ของคุณ",
@@ -10847,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (ยังไม่ได้ตรวจสอบ)",
   "prRowSelect": "เลือก {title}",
   "prTableSelectAll": "เลือก Pull request ทั้งหมด",
-  "planVersionRewind": "ย้อนกลับไปยังเวอร์ชัน {version}",
   "messageAuthorYou": "คุณ",
   "systemMessageLabel": "ระบบ: {content}",
   "retryUploadNamed": "ลองอัปโหลด {name} อีกครั้ง",
@@ -11046,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -11139,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "เวลาเริ่มและเวลาสิ้นสุด ในรูปแบบ 24 ชั่วโมง",
   "settingsMembersInviteAdminOnly": "มีเพียงผู้ดูแลพื้นที่ทำงานเท่านั้นที่เชิญสมาชิกได้",
   "accountPoolNeedsSecondAccount": "เพิ่มบัญชีที่สองเพื่อตั้งค่าการหมุนเวียน",
-  "settingsCountOfTotalOn": "เปิด {count} จาก {total}",
   "settingsSandboxBackendNeedsSandboxing": "เปิดการแซนด์บ็อกซ์เพื่อเลือกกลไก",
   "settingsPreviewSampleHeading": "Pull request พร้อมให้รีวิว",
   "settingsPreviewSampleBody": "เอเจนต์สองตัวทำงานเสร็จแล้ว และทุกการตรวจสอบผ่านหมด",

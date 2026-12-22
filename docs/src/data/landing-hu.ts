@@ -156,11 +156,11 @@ export const hu: LandingCopy = {
       {
         title: "Fiókváltás",
         description:
-          "Válaszd ki, mely fiókokat használhatja az egyes ügynök, és válts köztük a futás kontextusának elvesztése nélkül.",
+          "Több fiókot adhat meg egy szolgáltatóhoz, majd ezek között váltogathat a futás kontextusának elvesztése nélkül.",
         link: "Modellszolgáltatók kezelése",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Fiókcsoport-szerkesztő a Control Centerben az ügynök számára elérhető fiókokkal.",
+        alt: "Control Center fiókcsoport-szerkesztő, amely egy szolgáltató fiókjait és a váltogatást mutatja.",
       },
       {
         title: "Felhasználási keret",
@@ -190,13 +190,13 @@ export const hu: LandingCopy = {
         alt: "A Control Center futásáttekintő nézete aktív ügynökökkel és a futások adataival.",
       },
       {
-        title: "Képesség- és ügynökszerkesztők",
+        title: "Modellek és képességek",
         description:
-          "Szerkeszd a munkaterület képességeit, és állítsd be minden ügynök modelljét, utasításait és jogosultságait.",
+          "Modellt és erőfeszítést választhat beszélgetésenként, beállíthatja a munkaterület alapértelmezését, és szerkesztheti a munkaterület képességeit.",
         link: "Képességek kezelése",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Képességszerkesztő és ügynökbeállítások a Control Centerben.",
+        alt: "Control Center képességszerkesztő és modellbeállítások.",
       },
     ],
     supporting: [
@@ -291,15 +291,15 @@ export const hu: LandingCopy = {
       {
         question: "Mennyi beleszólásom van egy ügynökfutásba?",
         answer:
-          "Minden beszélgetés használhatja a Csak javaslat, a Cselekvés jóváhagyással vagy a Szabad cselekvés módot. Az engedélyek és a sandbox továbbra is határolják a megengedett műveleteket; jóváhagyó nélkül a kérések elutasítva. A puha keretek figyelmeztetnek, a kemények szüneteltetnek, a futások pedig naplót kapnak.",
+          "Minden térben használható a Csak javaslat, a Cselekvés jóváhagyással vagy a Szabad cselekvés. Az engedélyek és a homokozó továbbra is korlátozzák a megengedett műveleteket; jóváhagyó nélküli jóváhagyási kérések elutasításra kerülnek. A havi munkaterületi költségkeret a határánál tarthatja szünetelni a felügyelet nélküli futtatásokat; a célok és ütemezések a költségkorlátjukon állnak meg, és minden futtatás naplót vezet.",
         links: [
           { label: "A vezérlés megtekintése", href: "/hu-HU/#boundaries" },
         ],
       },
       {
-        question: "Egy Orchestrate-terv automatikusan ügynököket fogad fel?",
+        question: "Elindít egy terv automatikusan munkát?",
         answer:
-          "Nem. Az Orchestrate felkutathat és javasolhat szerepeket, gyermekjegyeket és egy tervet, de a felvétel jóváhagyásra vár. A Plan Studio a terv során nyílik meg az eredeti beszélgetésben; egy jegy kiosztása önmagában nem indít futást.",
+          "Nem. A Terv módban az ügynök kutat, és a tervet a beszélgetésben kézbesíti; semmi sem fut le addig, amíg ott nem hagyja jóvá. Finomíthatja vagy elutasíthatja is. Önmagában a jegy kiosztása sem indít futtatást.",
         links: [
           { label: "A mintafolyamat követése", href: "/hu-HU/#workflows" },
         ],

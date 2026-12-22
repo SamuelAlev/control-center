@@ -182,7 +182,7 @@ class DemoProfile {
     'subscriptions.usage',
     // Runner detection. The real probe spawns `--version` and reads PATH.
     // The demo answers from a static pair (the built-in harness and Claude
-    // Code) so Settings and the agent form can offer them. The rest of
+    // Code) so Settings and the model dialog can offer them. The rest of
     // `adapter.` stays denied: launch configuration is host process state.
     'adapter.detectOne',
     'adapter.detectAll',
@@ -213,6 +213,9 @@ class DemoProfile {
     'agent_run_log.get',
     'agent_run_log.getTranscript',
     'agent_run_log.readEvents',
+    // The Runs page and a conversation's live run read the seeded runs.
+    'agent_run_log.page',
+    'agent_run_log.activeRunFor',
     'pr_lifecycle.getById',
     'workspace_settings.getAll',
     'action_policy.list',
@@ -233,7 +236,7 @@ class DemoProfile {
     'isolated_repo.forTicket',
     // Seeded skill files. `skills.installedList` returns the markdown through
     // the bundle service (the `fs.*` port stays unwired, so a read through it
-    // used to come back empty). `fs.listSkillSlugs` feeds the agent picker.
+    // used to come back empty). `fs.listSkillSlugs` feeds the skill picker.
     // Install, scan and save stay denied: a save writes outside the worktree,
     // and an install fetches code onto the public host.
     'skills.installedList',
@@ -252,13 +255,6 @@ class DemoProfile {
     'workspace.listBackups',
     // What an imported file claimed; the demo imports none.
     'workspace.importHolds.list',
-    // CROSS-WORKSPACE BY DESIGN lookups with no membership gate at the
-    // dispatcher: rows of EVERY visitor's workspace pass through them, and
-    // only the handler's per-row membership filter stands between visitors.
-    // The server's own listener calls the repository in-process; no client
-    // surface needs either op, so the demo refuses them outright.
-    'orchestration.approvedNeedingMaterialization',
-    'orchestration.forPipelineRunAnyWorkspace',
     // The other `pr.*` one-shots dial GitHub. `pr.closedByAuthorForWorkspace`
     // is admitted: the demo answers it from the seeded cache (see
     // `DemoMergedHistory`) so the inbox's "Merging and recently merged"
@@ -275,8 +271,8 @@ class DemoProfile {
   };
 
   /// The mutating surface a visitor actually needs to drive every demo screen:
-  /// chat and dispatch, tickets and todos, PR review write-back, plans and
-  /// orchestrations, memory, notifications and their own preferences.
+  /// chat and dispatch, tickets and todos, PR review write-back, memory,
+  /// notifications and their own preferences.
   static const Set<String> defaultAllowedMutations = {
     // Chat + spaces.
     'messaging.sendMessage',
@@ -307,24 +303,27 @@ class DemoProfile {
     'conversation.ensure',
     'conversation.rename',
     'conversation.setMode',
+    // Which model the conversation's runs use: a row write in the visitor's
+    // own workspace; a demo runs no model either way.
+    'conversation.setRunSettings',
     'conversation.archive',
     'conversation_read.markRead',
     'stack.cut',
     'stack.checkout',
     'notes.update',
+    // A space's memory: rows in the visitor's own workspace, like the notes.
+    'spaceMemory.save',
+    'spaceMemory.attach',
+    'spaceMemory.detach',
     'reactions.toggle',
     'blob.put',
     // The inverse of `blob.put`: tombstones only the caller's own unclaimed
     // draft upload in this workspace, and reclaims bytes nothing else holds.
     'files.discard',
-    // Agents + the scripted run lane.
-    'agents.upsert',
-    'agents.create',
-    'agents.delete',
+    // The scripted run lane.
     'dispatch.sendAndDispatch',
     'dispatch.sendUserMessage',
     'dispatch.dispatchAgent',
-    'dispatch.addAgentToSpace',
     'dispatch.stopRun',
     'dispatch.pauseRun',
     'dispatch.resumeRun',
@@ -342,6 +341,8 @@ class DemoProfile {
     'steering.forceSend',
     'steering.release',
     'autonomy.setForSpace',
+    // The workspace budget is read on a demo, never set.
+    'budget.setForWorkspace',
     'checker.setForSpace',
     'takeover.begin',
     'takeover.handBack',
@@ -405,14 +406,6 @@ class DemoProfile {
     'review_studio.setContractDecision',
     // review_hub.start starts the pr_review pipeline (processSpawn). Denied.
     // review_hub.demoStart is the scripted stand-in and is allowed below.
-    // Plans, orchestrations, pipelines, playbooks.
-    'plan.updateStatus',
-    'plan.estimate',
-    'plan.delete',
-    'orchestration.cancel',
-    'orchestration.saveRevision',
-    'playbook.save',
-    'playbook.delete',
     // Pipeline rows live in the visitor's own workspace database. Runs stay
     // history (run rows are never wire-writable on any host; deleting one is
     // the only run write, refused here): start/retry/kill are refused below,
@@ -489,8 +482,6 @@ class DemoProfile {
     'memory_domain.upsert',
     'memory_policy.upsert',
     'memory_policy.delete',
-    'memory_access_grant.upsert',
-    'memory_access_grant.upsertAll',
     'agent_working_memory.upsert',
     // Newsfeed article state — personal, per-user rows in global.db. The
     // FEED-management verbs (add/delete/toggle/refresh) stay denied; these
@@ -498,12 +489,7 @@ class DemoProfile {
     'newsfeed.setArticleRead',
     'newsfeed.setArticleSaved',
     'newsfeed.markAllRead',
-    // Teams, notifications, preferences.
-    'team.insertTeam',
-    'team.updateTeam',
-    'team.deleteTeam',
-    'team.addMember',
-    'team.removeMember',
+    // Notifications, preferences.
     'notifications.setItemRead',
     'notifications.markAllRead',
     'notifications.dismissItem',
@@ -528,16 +514,21 @@ class DemoProfile {
     'wakes.cancel',
     'wakes.release',
     'wakes.deliverNow',
-    // Cancelling an ask settles an agent's wait; a demo has none.
-    'peerAsks.cancel',
+    // Stopping or closing a child conversation ends its live runs; a demo
+    // has none to stop.
+    'conversation.stopChildRun',
+    'conversation.closeChild',
+    // Starting a ticket with AI opens a conversation and wakes its agent;
+    // a demo dispatches nothing.
+    'tickets.startWithAi',
     // Accepting a proposal writes memory, notes or a skill; a campaign
     // spends money. A demo has no proposals to decide.
     'improvements.accept',
     'improvements.reject',
     'improvements.rollback',
     'improvements.startCampaign',
-    // Raising an orchestration's cap lets its held run spend again.
-    'orchestration.raiseCap',
+    // Raising a pipeline run's cap lets its held run spend again.
+    'pipeline_run.raiseCap',
     // A wake rule schedules agent runs; a visitor creates, changes and
     // removes none, nor the workspace's limits.
     'wakeRules.create',
@@ -588,8 +579,6 @@ class DemoProfile {
     // class as well (gitPush, prCreate); named here so the lockdown ratchet
     // sees the decision. The client toasts the refusal.
     'stack.publish',
-    // Process control on the host.
-    'agents.killProcesses',
     // What a durable goal must meet: its checks are commands the server runs
     // in the goal's worktree, and its checker is another agent run. A demo
     // dispatches nothing, so the contract stays as it was seeded.
@@ -605,19 +594,17 @@ class DemoProfile {
     'codeMode.setWorkspaceSetting',
     // Pipeline execution. Authoring is allowed above; starting is not. The
     // engine port is null, so these ops are also absent — the names are the
-    // belt if that port is wired by mistake. Playbook run and plan/orchestration approve
-    // are the same engine through another door. `review_hub.start` fans the
+    // belt if that port is wired by mistake. `review_hub.start` fans the
     // `pr_review` pipeline. The bash body stays registered but never
     // `Process.start` (see `enableBashScript`), and upsert refuses the body.
     'pipeline.start',
     'pipeline.cancel',
     'pipeline.retry',
     'pipeline.killStep',
-    'playbook.run',
-    'orchestration.approve',
-    'orchestration.approveNodes',
-    'orchestration.continueNode',
-    'plan.approve',
+    // Approving a plan starts a run of its conversation's agent; a demo
+    // dispatches nothing, so it decides no plan either way.
+    'messaging.approvePlan',
+    'messaging.rejectPlan',
     'review_hub.start',
     // Repo wiring: the demo has no repos row at all.
     'messaging.setSpaceRepos',
@@ -768,9 +755,9 @@ class DemoProfile {
     // A conversation's waiting wakes: workspace-scoped, database-only, and
     // empty on a demo (nothing produces wakes there).
     'wakes.watchForConversation',
-    // The asks an agent waits on in a conversation: workspace-scoped,
-    // database-only, and empty on a demo.
-    'peerAsks.watchForConversation',
+    // One plan, live: workspace-scoped, database-only, gated by the space
+    // read of its conversation.
+    'messaging.planById',
     // Improvement proposals: workspace-scoped, database-only, filtered per
     // subscriber by the space gate, and empty on a demo.
     'improvements.watchForWorkspace',
@@ -783,17 +770,16 @@ class DemoProfile {
     'agent_run_log.watchActiveByConversation',
     'agent_run_log.watchActiveBySpace',
     'agent_run_log.watchActiveByWorkspace',
-    'agent_run_log.watchByAgent',
     'agent_run_log.watchByConversation',
     'agent_run_log.watchBySpace',
     'agent_run_log.watchRecent',
     'agent_run_log.watchRunTranscript',
-    'agent_working_memory.watchByAgent',
+    'agent_working_memory.watchByConversation',
     'agent_working_memory.watchByWorkspace',
-    'agents.watchAll',
-    'agents.watchForWorkspace',
     'approvals.watchForWorkspace',
     'autonomy.watchForSpace',
+    // The workspace budget: workspace-scoped, database-only.
+    'budget.watchForWorkspace',
     'calendar.watchAccounts',
     'calendar.watchEventById',
     'calendar.watchEventsInRange',
@@ -842,7 +828,6 @@ class DemoProfile {
     // LOOKED at, not because a visitor can reach them.
     'terminal.output',
     'terminal.titles',
-    'memory_access_grant.watchByWorkspace',
     'memory_domain.watchForWorkspace',
     'memory_fact.watchForWorkspace',
     'memory_policy.watchForWorkspace',
@@ -860,12 +845,12 @@ class DemoProfile {
     'newsfeed.watchArticles',
     'newsfeed.watchFeeds',
     'notes.watchForSpace',
+    // A space's memory: workspace-scoped, database-only, gated by the space
+    // read.
+    'spaceMemory.watch',
     'notifications.watch',
     'notifications.watchItemStates',
     'notifications.watchReadMark',
-    'orchestration.watchById',
-    'orchestration.watchForWorkspace',
-    'orchestration.watchRevisions',
     'pairing.watchOwn',
     'pipeline_run.watchAll',
     'pipeline_run.watchCounts',
@@ -874,9 +859,6 @@ class DemoProfile {
     'pipeline_run.watchStepRunsForPipeline',
     'pipeline.watchForWorkspace',
     'pipeline_trigger.watchForWorkspace',
-    'plan.watchById',
-    'plan.watchForWorkspace',
-    'playbook.watchForWorkspace',
     'pr.watchForSpaceBranches',
     'pr.watchNeedsMyReviewCount',
     'pr.watchOpenForWorkspace',
@@ -924,8 +906,6 @@ class DemoProfile {
     // `takeover.status`).
     'takeover.watch',
     'telemetry.watch',
-    'team.watchMembersOf',
-    'team.watchTeamsForWorkspace',
     'ticket_link.watchForTicket',
     'ticket_sync_config.watchForWorkspace',
     'ticket_sync_log.watchForWorkspace',

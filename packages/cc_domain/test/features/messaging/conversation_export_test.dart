@@ -23,12 +23,12 @@ Message agent(String content, {List<TranscriptSegment> segments = const []}) =>
       id: 'a-${content.hashCode}',
       spaceId: 'sp',
       conversationId: 'c1',
-      senderId: 'agent-1',
+      senderId: 'c1',
       senderType: SenderType.agent,
       messageType: MessageType.agentTurn,
       content: content,
       metadata: {
-        'agentName': 'Architect',
+        'modelLabel': 'Claude Opus',
         if (segments.isNotEmpty)
           'segments': jsonDecode(
             jsonEncode([for (final s in segments) s.toJson()]),
@@ -74,27 +74,30 @@ void main() {
       expect(html, contains('&lt;script&gt;'));
     });
 
-    test('names the agent from its metadata', () {
+    test('names the model from its metadata', () {
       final html = renderConversationHtml(
         title: 'x',
         messages: [agent('done')],
       );
-      expect(html, contains('Architect'));
+      expect(html, contains('>Claude Opus<'));
     });
 
     test('renders a tool call as a collapsed card with both sides', () {
       final html = renderConversationHtml(
         title: 'x',
         messages: [
-          agent('', segments: [
-            ToolSegment(
-              startedAt: DateTime.utc(2026),
-              toolName: 'read',
-              toolCallId: 't1',
-              inputs: {'path': 'lib/auth.dart'},
-              outputs: 'class Auth {}',
-            ),
-          ]),
+          agent(
+            '',
+            segments: [
+              ToolSegment(
+                startedAt: DateTime.utc(2026),
+                toolName: 'read',
+                toolCallId: 't1',
+                inputs: {'path': 'lib/auth.dart'},
+                outputs: 'class Auth {}',
+              ),
+            ],
+          ),
         ],
       );
       expect(html, contains('<details class="tool"'));
@@ -106,15 +109,18 @@ void main() {
       final html = renderConversationHtml(
         title: 'x',
         messages: [
-          agent('', segments: [
-            ToolSegment(
-              startedAt: DateTime.utc(2026),
-              toolName: 'bash',
-              toolCallId: 't1',
-              outputs: 'command not found',
-              status: ToolSegmentStatus.error,
-            ),
-          ]),
+          agent(
+            '',
+            segments: [
+              ToolSegment(
+                startedAt: DateTime.utc(2026),
+                toolName: 'bash',
+                toolCallId: 't1',
+                outputs: 'command not found',
+                status: ToolSegmentStatus.error,
+              ),
+            ],
+          ),
         ],
       );
       expect(html, contains('tool err'));
@@ -134,20 +140,23 @@ void main() {
         title: 'Fixing auth',
         messages: [
           user('why is login failing?'),
-          agent('looking', segments: [
-            ToolSegment(
-              startedAt: DateTime.utc(2026),
-              toolName: 'grep',
-              toolCallId: 't1',
-              inputs: {'pattern': 'login'},
-              outputs: 'lib/auth.dart:12',
-            ),
-          ]),
+          agent(
+            'looking',
+            segments: [
+              ToolSegment(
+                startedAt: DateTime.utc(2026),
+                toolName: 'grep',
+                toolCallId: 't1',
+                inputs: {'pattern': 'login'},
+                outputs: 'lib/auth.dart:12',
+              ),
+            ],
+          ),
         ],
       );
       expect(md, startsWith('# Fixing auth'));
       expect(md, contains('## You —'));
-      expect(md, contains('## Architect —'));
+      expect(md, contains('## Claude Opus —'));
       expect(md, contains('why is login failing?'));
       expect(md, contains('<summary>grep</summary>'));
       expect(md, contains('lib/auth.dart:12'));
@@ -159,9 +168,15 @@ void main() {
       final md = renderConversationMarkdown(
         title: 'x',
         messages: [
-          agent('the answer', segments: [
-            ReasoningSegment(startedAt: DateTime.utc(2026), text: 'private deliberation'),
-          ]),
+          agent(
+            'the answer',
+            segments: [
+              ReasoningSegment(
+                startedAt: DateTime.utc(2026),
+                text: 'private deliberation',
+              ),
+            ],
+          ),
         ],
       );
       expect(md, isNot(contains('private deliberation')));

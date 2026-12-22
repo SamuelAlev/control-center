@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+
 /// The task an eval suite runs against a fixture (PRD 21 §5).
 class EvalTask {
   /// Creates an [EvalTask].
   const EvalTask({
     required this.prompt,
-    this.agentId,
+    this.settings,
     this.mode = 'chat',
     this.setup = const {},
   });
@@ -13,7 +15,9 @@ class EvalTask {
   /// Parses from a suite's `taskJson`.
   factory EvalTask.fromJson(Map<String, dynamic> json) => EvalTask(
     prompt: json['prompt'] as String? ?? '',
-    agentId: json['agentId'] as String?,
+    settings: RunSettings.tryFromJson(
+      (json['settings'] as Map?)?.cast<String, dynamic>(),
+    ),
     mode: json['mode'] as String? ?? 'chat',
     setup: (json['setup'] as Map?)?.cast<String, dynamic>() ?? const {},
   );
@@ -28,8 +32,9 @@ class EvalTask {
   /// The task prompt the agent runs.
   final String prompt;
 
-  /// The target agent id (or null to use the suite's default agent).
-  final String? agentId;
+  /// The adapter, model and effort the task runs on, or null for the
+  /// workspace default.
+  final RunSettings? settings;
 
   /// The conversation mode.
   final String mode;
@@ -40,7 +45,7 @@ class EvalTask {
   /// Serializes to JSON.
   Map<String, dynamic> toJson() => {
     'prompt': prompt,
-    if (agentId != null) 'agentId': agentId,
+    if (settings case final s?) 'settings': s.toJson(),
     'mode': mode,
     if (setup.isNotEmpty) 'setup': setup,
   };
@@ -53,12 +58,12 @@ class EvalTask {
       identical(this, other) ||
       other is EvalTask &&
           prompt == other.prompt &&
-          agentId == other.agentId &&
+          settings == other.settings &&
           mode == other.mode &&
           _mapEquals(setup, other.setup);
 
   @override
-  int get hashCode => Object.hash(prompt, agentId, mode, setup.length);
+  int get hashCode => Object.hash(prompt, settings, mode, setup.length);
 }
 
 bool _mapEquals(Map<String, dynamic> a, Map<String, dynamic> b) {

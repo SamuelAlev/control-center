@@ -153,6 +153,15 @@ void main() {
       expect(find.textContaining(l.scheduleStatusPaused), findsWidgets);
     });
 
+    testWidgets("a rule a stop holds says so in the list, one it doesn't "
+        'says nothing', (tester) async {
+      repo.rules = [ruleFixture(heldSince: t0), ruleFixture(id: 'rule-2')];
+      await pumpList(tester);
+      final l = l10n(tester, SchedulesList);
+      final at = workTimeLabel(tester.element(find.byType(SchedulesList)), t0);
+      expect(find.text(l.scheduleHeldSince(at)), findsOneWidget);
+    });
+
     testWidgets('right to left lays the list out without errors', (
       tester,
     ) async {
@@ -240,7 +249,6 @@ void main() {
       for (final (hint, choice) in [
         (l.scheduleSpaceHint, 'Ops'),
         (l.scheduleConversationHint, 'Releases'),
-        (l.scheduleAgentHint, 'Ada'),
       ]) {
         await tester.tap(find.text(hint));
         await tester.pumpAndSettle();
@@ -270,7 +278,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls.last, 'create:$kTestWorkspaceId');
       expect(repo.draft?.when, 'every:2h');
-      expect(repo.draft?.agentId, 'agent-2');
       expect(repo.draft?.conversationId, 'conv-1');
       expect(find.byType(CcDialog), findsNothing);
     });
@@ -307,6 +314,16 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets("a held rule's facts say since when and how it runs "
+        'again', (tester) async {
+      repo.rules = [ruleFixture(heldSince: t0)];
+      await pumpPage(tester);
+      final l = l10n(tester, SchedulePage);
+      final at = workTimeLabel(tester.element(find.byType(SchedulePage)), t0);
+      expect(find.text(l.scheduleFactHeld), findsOneWidget);
+      expect(find.text(l.scheduleHeldSince(at)), findsOneWidget);
     });
 
     testWidgets('pause, delete with confirmation', (tester) async {

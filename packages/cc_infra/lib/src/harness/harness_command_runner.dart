@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/core/domain/value_objects/script_call_origin.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
@@ -98,7 +99,7 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
     this.sandboxSpec,
     this.actionGuard,
     this.workspaceId,
-    this.agentId,
+    this.runRole,
     this.conversationId,
     this.spaceId,
     this.runId,
@@ -183,7 +184,7 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
   final String? workspaceId;
 
   /// Agent the run belongs to.
-  final String? agentId;
+  final RunRole? runRole;
 
   /// Conversation identity used for the sandbox session.
   final String? conversationId;
@@ -260,7 +261,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
             spaceId: spaceId,
             runId: runId,
             onBehalfOfUserId: onBehalfOfUserId,
-            agentId: agentId,
             actionSummary: summary,
             origin:
                 origin ?? ScriptCallOrigin(parentToolCallId: parentToolCallId),
@@ -314,7 +314,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
           classes: classes,
           command: command,
           spaceId: spaceId,
-          agentId: agentId,
           mode: _mode,
           request: request,
         );
@@ -325,7 +324,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
               resolution: scriptApprovalDenial(resolution, refusal),
               applied: ActionDecision.deny,
               classes: classes,
-              agentId: agentId,
               spaceId: spaceId,
               runId: runId,
               onBehalfOfUserId: onBehalfOfUserId,
@@ -351,7 +349,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
           runId: runId,
           onBehalfOfUserId: onBehalfOfUserId,
           conversationId: conversationId,
-          agentId: agentId,
           mode: _mode,
           actionSummary: 'bash: $command',
           request: request,
@@ -435,7 +432,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
                 resolution: scriptApprovalDenial(resolution, refusal),
                 applied: ActionDecision.deny,
                 classes: classes,
-                agentId: agentId,
                 spaceId: spaceId,
                 runId: runId,
                 onBehalfOfUserId: onBehalfOfUserId,
@@ -460,7 +456,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
               spaceId: spaceId,
               conversationId: conversationId,
               workspaceId: workspaceId,
-              agentId: agentId,
               actionSummary: 'bash: $command',
               severity: ConfirmationSeverity.warning,
               kind: ConfirmationKind.command,
@@ -582,7 +577,8 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
         pid: process.pid,
         workspaceId: workspaceId,
         spaceId: spaceId,
-        agentId: agentId,
+        conversationId: conversationId,
+        runRole: runRole,
         command: command,
         onRegistered: (id) => outputId = id,
       );
@@ -773,7 +769,7 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
 
   String get _sandboxSessionId =>
       sandboxSessionId ??
-      'harness-${agentId ?? 'oneshot'}::${conversationId ?? 'no-conv'}';
+      'harness-${runRole?.wire ?? 'oneshot'}::${conversationId ?? 'no-conv'}';
 
   Future<SandboxConfig> _buildSandboxConfig(String cwd) async {
     final runSpec = await sandboxSpec?.call(_sandboxSessionId);
@@ -782,7 +778,6 @@ class SandboxedHarnessCommandRunner implements HarnessCommandRunner {
           processSandboxSpec(
             sessionId: _sandboxSessionId,
             workspaceId: workspaceId ?? '',
-            agentId: agentId,
             workdir: cwd,
             networkEnabled: _networkEnabled,
             mode: _mode,

@@ -1,37 +1,58 @@
 ---
-title: Configuración de agentes y ciclo de vida de tickets
-description: Campos de la entidad de agente, enumeraciones, ajustes de .agents/harness.json, hooks de shell, estados en vivo y transiciones de estado y campos de tickets.
+title: Ajustes de ejecución, conversaciones hijas y ciclo de vida de tickets
+description: Ajustes de ejecución, campos y límites de las conversaciones hijas, ajustes de .agents/harness.json, hooks de shell, y transiciones de estado y campos de tickets.
 slug: es-ES/manual/referencia/configuracion-de-agentes
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Campos de la entidad de agente
+## Ajustes de ejecución
+
+El carril, el modelo y el esfuerzo de una ejecución (`RunSettings`):
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID único y espacio de trabajo propietario (obligatorio) |
-| `name`, `title` | `String` | ID corto de mención con `@` y título del rol (obligatorio, no vacío) |
-| `agentMdPath` | `String` | Ruta al archivo de definición `.md` del agente |
-| `reportsTo` | `String?` | ID del agente superior |
-| `skills` | `AgentSkills` | Conjunto inmutable de IDs de skills, sin distinguir mayúsculas |
-| `persona`, `systemPrompt` | `String?` | Persona de comportamiento y **Instrucciones del agente** añadidas |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (por defecto si es null) o `claude-code`; ID del modelo |
-| `effort` | `String?` | ID del nivel de razonamiento (de `thinkingLevels` del modelo) |
-| `contextSize` | `int?` | Máximo de tokens de contexto (limita el built-in; mide Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (por defecto) o `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (por defecto), `paused` (parada por presupuesto; espera ≤7 d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Límite mensual en microdólares (`0` = ilimitado) o política compartida |
-| `silenceTimeoutMinutes` | `int?` | Anulación (`1–240`) |
-| `maxConcurrentTasks` | `int` | Por defecto `1` (capacidad de presencia) |
-| `strictMode` | `bool` | Se guarda como **Verificación estricta de identidad**; no se usa en tiempo de ejecución |
-| `createdAt` | `DateTime` | Marca de tiempo de creación |
+| `adapterId` | `String` | El carril: `cc-harness` (Control Center built-in) o `claude-code` |
+| `modelId` | `String` | Un modelo que el carril lista para el espacio de trabajo (`list_models`, `runModels.list`); se escribe `adapter/model` |
+| `effort` | `String?` | Uno de los niveles de esfuerzo del modelo; ninguno para un modelo sin niveles |
 
-**`AgentLiveState` derivado (orden de clasificación):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, solo por ejecución) → `succeeded` (4, solo por ejecución) → `idle` (5) → `neverRun` (6).
+**De dónde proceden:**
+
+| Ejecución | Ajustes |
+| --- | --- |
+| El agente de una conversación | Los de la propia conversación; si no, los `default_run_settings` del espacio de trabajo |
+| El agente de una conversación hija | Los suyos: los que indicó `spawn_agent`; si no, los de su conversación padre, escritos en la hija al iniciarla |
+| Verificador (`run_role = checker`) | El verificador del objetivo; si no, el del espacio; si no, el de la conversación |
+| Paso de pipeline | El agente en línea del paso; si no, el primer nodo de agente vinculado que los defina; si no, el predeterminado del espacio de trabajo |
+| Tareas cortas (títulos, `/btw`, `/handoff`, entrevista de `/goal`) | `small_task_run_settings`; si no, un modelo rápido del proveedor predeterminado; si no, el predeterminado; desactivadas si no hay ninguno |
+
+Una ejecución sin ajustes se rechaza con `run_settings_missing`; un carril, modelo o esfuerzo desconocido también se rechaza, nunca se sustituye. `conversation.setRunSettings` requiere permiso de escritura en el espacio y se aplica desde la siguiente ejecución. Un cambio de carril inicia una sesión nativa nueva.
+
+## Conversaciones hijas
+
+Una conversación hija es una fila de `conversations` con una conversación padre. Estos campos solo se definen en una hija:
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `parentConversationId` | `String` | La conversación cuyo agente la inició, en el mismo espacio |
+| `spawnDepth` | `int` | 1 para una hija de una raíz, 2 para una hija de una hija |
+| `title` | `String` | Su propósito, de 1 a 80 caracteres, único entre las hijas del mismo padre (una hija cerrada conserva su título) |
+| `task` | `String` | Su encargo, fijado en la parte superior de su pestaña |
+| `runSettings` | `RunSettings` | El carril, el modelo y el esfuerzo que usan sus ejecuciones |
+| `skills` | `List<String>?` | Referencias de skills (`slug` o `repo:<repoId>:<slug>`); null ofrece todas las skills que tenga su padre |
+| `readOnly` | `bool` | Perfil de ejecución de solo lectura; se hereda de una ejecución padre de solo lectura |
+| `subAgentState` | enum | `running`, `queued` (espera un hueco de ejecución libre), `idle` (puede reactivarse), `stopped` (cerrada; escribir en ella la reabre) |
+
+Una hija siempre está en modo Agente (`chat`). Sus ejecuciones actúan en nombre de la persona en cuyo nombre actuó la ejecución padre; una ejecución que una persona inicia escribiendo en la hija actúa en nombre de esa persona.
+
+**Límites:** profundidad 2 (una raíz es 0), 8 hijas no cerradas por árbol, 4 en ejecución por padre (el resto espera en cola), mensajes de hasta 16.384 caracteres, 10 mensajes por par de conversaciones y minuto, 100 mensajes en un árbol entre dos mensajes de una persona (`agent_turn_ceiling`).
+
+**Tipos de rechazo:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, y `budget_blocked` (un lanzamiento mientras el [presupuesto del espacio de trabajo](/es-ES/manual/guias/gestionar-costes/#definir-un-presupuesto-mensual-del-espacio-de-trabajo) bloquea ejecuciones). Lo que una persona no puede hacer con una hija: `conversation_child_mode` (cambiar su modo), `conversation_child_archive` (archivarla por su cuenta; ciérrala o archiva su raíz), `conversation_child_fork` (bifurcarla), `conversation_child_target` (un objetivo, programación, regla de reactivación, inicio de ticket, puente de chat o hilo en ella), y `conversation_not_child` (una acción de hija sobre una raíz). `/plan` en una hija se rechaza como cambio de modo. El título de una hija tiene de 1 a 80 caracteres, es único entre sus hermanas sin distinguir mayúsculas, y no puede ser ninguno de `parent`, `all` ni `you`.
+
+**Mensajes** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Un mensaje se registra antes de entregarse; una nota `progress` nunca inicia una ejecución.
 
 ## `.agents/harness.json` (harness integrado)
 
-Se carga primero desde el directorio de trabajo de la ejecución y después desde `agents/<slug>/` (todas las claves son opcionales; `hooks` dentro de este archivo se ignora):
+Se carga desde el directorio de trabajo de la ejecución (todas las claves son opcionales; `hooks` dentro de este archivo se ignora):
 
 | Clave | Por defecto | Efecto |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Se carga primero desde el directorio de trabajo de la ejecución y después desd
 
 ## Hooks de shell (solo propietario del servidor)
 
-Se colocan manualmente en `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (scripts ejecutables con shebang, tiempo límite de 30 s, en sandbox y sin credenciales):
+Se colocan manualmente en `<data dir>/_agent_hooks/<workspace id>/hooks.json`; se aplican a cada ejecución del espacio de trabajo (scripts ejecutables con shebang, tiempo límite de 30 s, en sandbox y sin credenciales):
 
 | Clave | Cuándo | Comportamiento del código de salida |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Se guardan en camelCase (null se interpreta como `open`): `backlog`, `open` (`to
 - **Prioridad (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Proveedores:** `local` (predeterminado), `linear` (réplica remota); `jira` y `clickup` se muestran como próximamente. La sincronización de GitHub Issues guarda los tickets como `provider: local` + `originKind: externalSync`.
 - **Origen:** `manual` (predeterminado), `externalSync` (extracción desde el proveedor). Declarados pero sin uso: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Asignado:** una persona (`assignedUserId`). **Empezar con IA** (`tickets.startWithAi`, o `start_ticket_with_ai` desde una ejecución) abre una conversación en el espacio del ticket con el modelo predeterminado del espacio de trabajo y la guarda como `conversationId`; los rechazos son `ticket_already_started`, `ticket_closed`, `ticket_space_missing` y `run_settings_missing`.
 - **Relaciones:** las aristas almacenadas `blocks`, `relates_to`, `duplicate_of` (más `parentTicketId`) derivan `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Punto de mutación:** `TicketWorkflowService` comprueba la pertenencia al espacio de trabajo (`WorkspaceMismatchException`), usa reintentos optimistas con `version` y aplica las transiciones salvo que se fuercen.
-- **Campos espejo frente a campos superpuestos:** espejo (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) frente a superpuestos (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Campos espejo frente a campos superpuestos:** espejo (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) frente a superpuestos (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Consulta también
 
-- [Crear y configurar agentes](/es-ES/manual/guias/crear-agente/)
+- [Elegir un modelo y un esfuerzo](/es-ES/manual/guias/elegir-modelo-y-esfuerzo/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-ES/manual/guias/agentes-en-paralelo/)
 - [Tickets y proyectos](/es-ES/manual/guias/gestionar-tickets/)
 - [Pasos del pipeline y eventos de dominio](/es-ES/manual/referencia/pasos-de-pipeline/)

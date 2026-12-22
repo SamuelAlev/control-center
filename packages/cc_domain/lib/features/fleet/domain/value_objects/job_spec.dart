@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_capabilities.dart';
 
 /// The kind of executable work a job represents (PRD 20 §2).
@@ -104,9 +106,10 @@ mixin _JobSpecEquality on JobSpec {
 /// A single agent run (PRD 20 §2).
 class AgentRunJobSpec extends JobSpec with _JobSpecEquality {
   /// Creates an [AgentRunJobSpec].
-  const AgentRunJobSpec({
-    required this.agentId,
+  AgentRunJobSpec({
     this.conversationId,
+    this.runRole = RunRole.agent,
+    this.settings,
     this.runLogId,
     this.prompt,
     this.mode,
@@ -120,8 +123,11 @@ class AgentRunJobSpec extends JobSpec with _JobSpecEquality {
   /// Parses from JSON.
   factory AgentRunJobSpec.fromJson(Map<String, dynamic> json) =>
       AgentRunJobSpec(
-        agentId: json['agentId'] as String? ?? '',
         conversationId: json['conversationId'] as String?,
+        runRole: RunRole.fromWire(json['runRole'] as String?),
+        settings: RunSettings.tryFromJson(
+          (json['settings'] as Map?)?.cast<String, dynamic>(),
+        ),
         runLogId: json['runLogId'] as String?,
         prompt: json['prompt'] as String?,
         mode: json['mode'] as String?,
@@ -136,11 +142,15 @@ class AgentRunJobSpec extends JobSpec with _JobSpecEquality {
             .toSet(),
       );
 
-  /// The agent to run.
-  final String agentId;
-
-  /// The conversation (space) the run belongs to.
+  /// The conversation the run belongs to.
   final String? conversationId;
+
+  /// The run it is in [conversationId]: the conversation's agent, or a
+  /// checker.
+  final RunRole runRole;
+
+  /// The lane, model and effort, or null for the conversation's own.
+  final RunSettings? settings;
 
   /// The run-log id to write under (if pre-allocated).
   final String? runLogId;
@@ -177,8 +187,9 @@ class AgentRunJobSpec extends JobSpec with _JobSpecEquality {
 
   @override
   Map<String, dynamic> toJson() => {
-    'agentId': agentId,
     if (conversationId != null) 'conversationId': conversationId,
+    'runRole': runRole.wire,
+    if (settings != null) 'settings': settings!.toJson(),
     if (runLogId != null) 'runLogId': runLogId,
     if (prompt != null) 'prompt': prompt,
     if (mode != null) 'mode': mode,

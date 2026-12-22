@@ -209,7 +209,6 @@ class SkillBundleService implements SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) async {
     final resolved = await _fetch(
@@ -228,7 +227,6 @@ class SkillBundleService implements SkillBundlePort {
       runLlmReview: true,
       allowQuarantineOverride: allowQuarantineOverride,
       spaceId: spaceId,
-      agentId: agentId,
     );
     final entry = SkillLockEntry(
       slug: slug,
@@ -313,7 +311,6 @@ class SkillBundleService implements SkillBundlePort {
     required bool runLlmReview,
     required bool allowQuarantineOverride,
     String? spaceId,
-    String? agentId,
   }) async {
     final scanResult = await _runGate(
       workspaceId: workspaceId,
@@ -329,7 +326,6 @@ class SkillBundleService implements SkillBundlePort {
       files: files,
       scanResult: scanResult,
       spaceId: spaceId,
-      agentId: agentId,
     );
     await _replaceSkillDir(workspaceId, slug, files);
     final hash = await computeSkillHash(workspaceId, slug);
@@ -415,7 +411,6 @@ class SkillBundleService implements SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) async {
     final lock = await readLock(workspaceId);
@@ -451,7 +446,6 @@ class SkillBundleService implements SkillBundlePort {
       runLlmReview: true,
       allowQuarantineOverride: allowQuarantineOverride,
       spaceId: spaceId,
-      agentId: agentId,
     );
     final entry = SkillLockEntry(
       slug: slug,
@@ -542,8 +536,8 @@ class SkillBundleService implements SkillBundlePort {
       runLlmReview: runLlmReview,
     );
     if (result.verdict == SkillScanVerdict.quarantine) {
-      // Make the quarantine durable: enforcement (the agent-link filter and
-      // detach passes) reads lock verdicts, so a quarantined skill MUST have a
+      // Make the quarantine durable: enforcement (the run-skill link filter)
+      // reads lock verdicts, so a quarantined skill MUST have a
       // lock entry — an unmanaged skill is adopted as manual-origin here. A
       // non-quarantine verdict leaves the lock untouched (scan is not a pin).
       final hash = await computeSkillHash(workspaceId, slug);
@@ -573,7 +567,6 @@ class SkillBundleService implements SkillBundlePort {
     required String content,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
   }) async {
     // Compose the full on-disk bundle before scanning. The editor changes
     // SKILL.md, but companion files are still installed and hash-locked.
@@ -587,7 +580,6 @@ class SkillBundleService implements SkillBundlePort {
       runLlmReview: false,
       allowQuarantineOverride: allowQuarantineOverride,
       spaceId: spaceId,
-      agentId: agentId,
     );
     final existing = (await readLock(workspaceId)).skills[slug];
     final entry = SkillLockEntry(
@@ -691,8 +683,8 @@ class SkillBundleService implements SkillBundlePort {
         // The pin itself is NOT refreshed: a drifted skill stays drifted (the
         // tamper signal `verify()` reports survives the sweep). Only the
         // verdict/rulesVersion move — and the verdict describes the CURRENT
-        // on-disk bytes, which is what enforcement (the agent-link filter)
-        // reads.
+        // on-disk bytes, which is what enforcement (the run-skill link
+        // filter) reads.
         final updated = SkillLockEntry(
           slug: entry.slug,
           source: entry.source,
@@ -767,7 +759,6 @@ class SkillBundleService implements SkillBundlePort {
     required Map<String, String> files,
     required SkillScanResult? scanResult,
     String? spaceId,
-    String? agentId,
   }) async {
     final guard = _actionGuard;
     if (guard == null) {
@@ -798,7 +789,6 @@ class SkillBundleService implements SkillBundlePort {
         workspaceId: workspaceId,
         classes: classes,
         spaceId: spaceId,
-        agentId: agentId,
         // A distinct summary keeps this install-time capability prompt from
         // colliding with the tool-level guard's remembered decisions.
         actionSummary:
@@ -866,7 +856,7 @@ class SkillBundleService implements SkillBundlePort {
         stale.add(entry.slug);
       }
       // A lock-recorded quarantine is blocked pending operator action (PRD 23
-      // §6): enforcement (agent-link filtering) already detaches these.
+      // §6): the run-skill link filter keeps it out of every run.
       if (entry.scanVerdict == SkillScanVerdict.quarantine) {
         quarantined.add(entry.slug);
       }

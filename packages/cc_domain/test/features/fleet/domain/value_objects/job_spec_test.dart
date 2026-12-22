@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/job_spec.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_capabilities.dart';
 import 'package:test/test.dart';
@@ -53,7 +55,7 @@ void main() {
   group('JobSpec.fromJson dispatch', () {
     test('routes each kind to its concrete spec', () {
       expect(
-        JobSpec.fromJson(JobKind.agentRun, const {'agentId': 'a1'}),
+        JobSpec.fromJson(JobKind.agentRun, const {'conversationId': 'c1'}),
         isA<AgentRunJobSpec>(),
       );
       expect(
@@ -101,15 +103,20 @@ void main() {
     test('fromJsonString tolerates a blank payload', () {
       final spec = JobSpec.fromJsonString(JobKind.agentRun, '   ');
       expect(spec, isA<AgentRunJobSpec>());
-      expect((spec as AgentRunJobSpec).agentId, '');
+      expect((spec as AgentRunJobSpec).runRole, RunRole.agent);
     });
   });
 
   group('AgentRunJobSpec', () {
     test('round-trips a fully populated spec through toJson/fromJson', () {
-      const spec = AgentRunJobSpec(
-        agentId: 'a1',
+      final spec = AgentRunJobSpec(
         conversationId: 'c1',
+        runRole: RunRole.checker,
+        settings: RunSettings(
+          adapterId: 'harness',
+          modelId: 'm1',
+          effort: 'high',
+        ),
         runLogId: 'rl1',
         prompt: 'do thing',
         mode: 'chat',
@@ -122,8 +129,9 @@ void main() {
       final decoded = AgentRunJobSpec.fromJson(
         jsonDecode(jsonEncode(spec)) as Map<String, dynamic>,
       );
-      expect(decoded.agentId, 'a1');
       expect(decoded.conversationId, 'c1');
+      expect(decoded.runRole, RunRole.checker);
+      expect(decoded.settings, spec.settings);
       expect(decoded.runLogId, 'rl1');
       expect(decoded.prompt, 'do thing');
       expect(decoded.mode, 'chat');
@@ -135,8 +143,7 @@ void main() {
     });
 
     test('kind is agentRun and capability seeds mirror extra sets', () {
-      const spec = AgentRunJobSpec(
-        agentId: 'a',
+      final spec = AgentRunJobSpec(
         extraRequiredCaps: {'a'},
         extraPreferredCaps: {'b'},
       );
@@ -146,27 +153,31 @@ void main() {
     });
 
     test('toJson omits null fields and sorts cap lists', () {
-      final json = const AgentRunJobSpec(
-        agentId: 'a',
-        extraRequiredCaps: {'b', 'a'},
+      final json = AgentRunJobSpec(
+        extraRequiredCaps: const {'b', 'a'},
       ).toJson();
-      expect(json['agentId'], 'a');
+      expect(json['runRole'], 'agent');
       expect(json.containsKey('conversationId'), isFalse);
+      expect(json.containsKey('settings'), isFalse);
       expect(json.containsKey('prompt'), isFalse);
       expect(json.containsKey('extraPreferredCaps'), isFalse);
       expect(json['extraRequiredCaps'], ['a', 'b']);
     });
 
     test('fromJson tolerates missing fields and null cap lists', () {
-      final decoded = AgentRunJobSpec.fromJson(const {'agentId': 'a'});
-      expect(decoded.agentId, 'a');
-      expect(decoded.conversationId, isNull);
+      final decoded = AgentRunJobSpec.fromJson(const {'conversationId': 'c'});
+      expect(decoded.conversationId, 'c');
+      expect(decoded.runRole, RunRole.agent);
+      expect(decoded.settings, isNull);
       expect(decoded.extraRequiredCaps, isEmpty);
       expect(decoded.extraPreferredCaps, isEmpty);
     });
 
-    test('fromJson defaults a missing agentId to empty', () {
-      expect(AgentRunJobSpec.fromJson(const {}).agentId, '');
+    test('reads an unknown run role as the agent, never as the checker', () {
+      expect(
+        AgentRunJobSpec.fromJson(const {'runRole': 'scout'}).runRole,
+        RunRole.agent,
+      );
     });
   });
 

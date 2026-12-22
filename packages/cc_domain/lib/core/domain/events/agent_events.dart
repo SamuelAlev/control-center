@@ -1,17 +1,19 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
     show RunStatus;
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 
 /// Fired when an agent finishes a run (success or failure).
 class AgentRunCompleted implements DomainEvent {
   /// Creates an [AgentRunCompleted] event.
   const AgentRunCompleted({
-    required this.agentId,
+    required this.role,
     required this.workspaceId,
     required this.conversationId,
     required this.occurredAt,
@@ -20,15 +22,13 @@ class AgentRunCompleted implements DomainEvent {
 
   /// Run-log id of the finished run, when known. Lets listeners read the run
   /// log directly (exact cost rollup, audit) instead of re-deriving it from
-  /// the agent's most-recent log.
+  /// the conversation's most-recent log.
   final String? runId;
 
-  /// Agent that finished the run.
-  final String agentId;
+  /// What the run did in [conversationId]: its agent's work, or a check.
+  final RunRole role;
 
-  /// Workspace the run was executed in.
-  ///
-  /// `Agent.workspaceId` is non-null and no production site passes null here.
+  /// Workspace the run was executed in. No production site passes null here.
   ///
   /// `required` but still nullable, and the second half is deliberate rather
   /// than forgotten: the DISPATCH CHAIN cannot yet prove non-null.
@@ -53,12 +53,13 @@ class AgentRunCompleted implements DomainEvent {
 /// what happened from the event and never re-reads a row that may not be
 /// final yet. A second terminal write for the same run publishes nothing.
 ///
-/// Only top-level runs settle: a subagent's child row (one with a parent run)
-/// ends inside its parent's run and publishes no event of its own.
+/// Every dispatched run settles, a child conversation's included. A lane's
+/// own in-process subagent row (`AgentRunLog.isLaneSubagent`) ends inside its
+/// parent's run and publishes no event of its own.
 class AgentRunSettled implements DomainEvent {
   /// Creates an [AgentRunSettled] event.
   const AgentRunSettled({
-    required this.agentId,
+    required this.role,
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
@@ -73,8 +74,8 @@ class AgentRunSettled implements DomainEvent {
     required this.occurredAt,
   });
 
-  /// Agent whose run ended.
-  final String agentId;
+  /// What the run did in [conversationId]: its agent's work, or a check.
+  final RunRole role;
 
   /// Workspace the run belongs to.
   final String workspaceId;
@@ -127,7 +128,6 @@ class GoalSettled implements DomainEvent {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.status,
     required this.hold,
     required this.summary,
@@ -146,9 +146,6 @@ class GoalSettled implements DomainEvent {
 
   /// Conversation the goal runs in.
   final String conversationId;
-
-  /// Agent pursuing the goal.
-  final String agentId;
 
   /// The goal's status after the change: a terminal status, or
   /// [AgentGoalStatus.paused] for a pause that needs a person.
@@ -178,7 +175,6 @@ class WakeRuleEnded implements DomainEvent {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.reason,
     required this.requestedByUserId,
     required this.occurredAt,
@@ -195,9 +191,6 @@ class WakeRuleEnded implements DomainEvent {
 
   /// Conversation the rule wakes.
   final String conversationId;
-
-  /// Agent the rule wakes.
-  final String agentId;
 
   /// Why it ended.
   final WakeRuleEndReason reason;
@@ -240,7 +233,6 @@ class AgentAwaitingInput implements DomainEvent {
     required this.occurredAt,
     this.spaceId,
     this.conversationId,
-    this.agentId,
     this.agentName,
     this.runId,
   });
@@ -265,10 +257,8 @@ class AgentAwaitingInput implements DomainEvent {
   /// The conversation within [spaceId], when known.
   final String? conversationId;
 
-  /// The waiting agent, when known.
-  final String? agentId;
-
-  /// The waiting agent's display name, when known.
+  /// The waiting agent's display label (its model's name, with the child
+  /// conversation's title for a child), when known.
   final String? agentName;
 
   /// The waiting run (run-log id), when known.
@@ -318,7 +308,7 @@ class AgentActionBlocked implements DomainEvent {
     required this.reason,
     required this.occurredAt,
     this.spaceId,
-    this.agentId,
+    this.conversationId,
     this.agentName,
     this.actionSummary = '',
     this.source,
@@ -335,19 +325,49 @@ class AgentActionBlocked implements DomainEvent {
   /// to change the work, or the rule.
   final String? spaceId;
 
-  /// The agent that was refused, when known.
-  final String? agentId;
+  /// The conversation the refused run belongs to, when known.
+  final String? conversationId;
 
-  /// The refused agent's display name, when known.
+  /// The refused agent's display label, when known.
   final String? agentName;
 
   /// A short description of the refused action (tool/op name + effect
   /// classes), when the guard had one. Empty when it did not.
   final String actionSummary;
 
-  /// Provenance of the denying decision (space/agent/workspace/preset), when
+  /// Provenance of the denying decision (space/workspace/preset), when
   /// the guard resolved one.
   final String? source;
+
+  @override
+  final DateTime occurredAt;
+}
+
+/// A child conversation's state (`sub_agent_state`) was written (`SubAgentService`,
+/// after the row write): it was queued, started, settled to idle or
+/// stopped. For server listeners; clients read the state from the
+/// conversation watch.
+class ChildConversationStateChanged implements DomainEvent {
+  /// Creates a [ChildConversationStateChanged] event.
+  const ChildConversationStateChanged({
+    required this.workspaceId,
+    required this.conversationId,
+    required this.parentConversationId,
+    required this.state,
+    required this.occurredAt,
+  });
+
+  /// Workspace of the tree.
+  final String workspaceId;
+
+  /// The child conversation.
+  final String conversationId;
+
+  /// The conversation that started it.
+  final String parentConversationId;
+
+  /// The state just written.
+  final SubAgentState state;
 
   @override
   final DateTime occurredAt;

@@ -1,8 +1,8 @@
 ---
 title: Chi phí, khả năng quan sát và chẩn đoán
-description: Theo dõi và giới hạn chi tiêu của agent, kiểm tra các lần chạy trực tiếp và nhật ký script, và khắc phục sự cố các agent không khởi động được.
+description: Theo dõi và giới hạn chi tiêu của agent, đặt ngân sách hàng tháng cho không gian làm việc, tìm mọi lần chạy cùng nhật ký của nó trên trang Lần chạy, và khắc phục sự cố các agent không khởi động được.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Mở **Quan sát** từ chân thanh bên để kiểm tra mức sử dụng, chi phí, agent đang chạy, đánh giá chất lượng và các lần thực thi trong chế độ code (đọc 2.000 lần chạy mới nhất trên máy chủ). Giá lấy từ models.dev (các model không có giá hoặc cục bộ ghi **$0**).
@@ -14,14 +14,15 @@ Mở **Quan sát** từ chân thanh bên để kiểm tra mức sử dụng, chi
 | Tab | Nội dung hiển thị |
 | --- | --- |
 | **Mức dùng** | Tổng số token, chuỗi ngày hoạt động, lịch hoạt động 1 năm (Daily / Weekly / Cumulative), xu hướng 7/30 ngày và phân chia theo model |
-| **Phân tích** | Biểu đồ chi phí được lọc theo khoảng thời gian, agent, model, trạng thái hoặc vai trò, **Chi phí theo vai trò** (main / subagent / advisor), **Mô hình token (5 trục)**, các agent hàng đầu, danh sách lần chạy, và số lượng tín hiệu bực bội chỉ cục bộ |
+| **Phân tích** | Biểu đồ chi phí được lọc theo khoảng thời gian, hội thoại, mô hình, trạng thái hoặc vai trò, **Chi phí theo vai trò** (**Chính**: các hội thoại cấp cao nhất; **Subagent**: hội thoại con và các subagent mà harness khởi tạo bên trong một lần chạy), **Mô hình token (5 trục)**, các hội thoại hàng đầu, danh sách lần chạy, và số lượng tín hiệu bực bội chỉ cục bộ |
 | **Trực tiếp** | Các agent đang chạy với transcript trực tiếp và **Dừng agent**, **Worker** và **Công việc** của fleet, và **Giới hạn đã cấu hình** / mục tiêu chỉ dùng cục bộ (chỉ mang tính tư vấn, không dừng các lần chạy) |
 | **Chất lượng** | Chiến dịch đánh giá kỹ năng, benchmark các lần chạy gần đây (tỷ lệ thành công, **Chi phí / tác vụ**, số lần thử, báo cáo Markdown có thể sao chép) và bộ đánh giá |
+| **Lần chạy** | Nút ở góc trên bên phải mở [trang Lần chạy](#tìm-một-lần-chạy): mọi lần chạy agent của không gian làm việc cùng nhật ký của chúng |
 | **Thực thi code** | Nút ở góc trên bên phải liệt kê mọi script [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/), có thể lọc theo kết quả, lần chạy hoặc agent |
 
 ## Giới hạn chi tiêu tự động và cắt giảm dùng token
 
-Các lượt trò chuyện trực tiếp không có giới hạn cứng. Các lần chạy tự động áp dụng những giới hạn sau:
+Các lượt trò chuyện tương tác không có giới hạn chi phí riêng. Các lần chạy tự động áp dụng những giới hạn sau:
 
 | Loại lần chạy | Giới hạn mặc định |
 | --- | --- |
@@ -29,18 +30,41 @@ Các lượt trò chuyện trực tiếp không có giới hạn cứng. Các l�
 | Lịch / lần chạy theo dõi | $5/lần chạy; giới hạn lịch $50 (hoặc `--budget` / mặc định của không gian làm việc) |
 | Xem xét sau mục tiêu hoặc `/refine` | $1 |
 
-Khi một lần chạy có giới hạn đạt đến mức trần, nó sẽ dừng (**Hết ngân sách** đối với mục tiêu; **Tăng giới hạn** đối với pipeline đang bị giữ ở giới hạn điều phối).
+Khi một lần chạy có giới hạn chạm trần, nó sẽ dừng (**Hết ngân sách** đối với mục tiêu). Một lần chạy pipeline bị giữ ở **Giới hạn chi phí mỗi lần chạy** sẽ chờ cho đến khi người yêu cầu hoặc quản trị viên không gian làm việc nhấn **Tăng giới hạn** (xem [Pipeline và trigger](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/#chạy-và-theo-dõi)).
 
-**Để giảm mức dùng token:** chạy `/compact` trong các cuộc trò chuyện dài, giảm **Mức suy luận** cho từng agent, dùng mô hình rẻ hơn cho các agent phân loại và tổng hợp, và kiểm tra các bản ghi bất thường trong **Phân tích**.
+### Đặt ngân sách hàng tháng cho không gian làm việc
+
+Mở **Cài đặt → Không gian làm việc → Mô hình → Ngân sách hàng tháng**. Mọi thành viên thấy chi tiêu của tháng này (theo tháng dương lịch UTC) so với giới hạn; chỉ quản trị viên không gian làm việc mới có thể đổi nó.
+
+1. Nhập một **Giới hạn hàng tháng** bằng đô la nguyên (tối đa 1.000.000 đô la) và nhấn **Lưu giới hạn**. Thanh chuyển sang màu cảnh báo khi đạt 80% giới hạn.
+2. Để **Giữ các lần chạy không có người theo dõi ở mức giới hạn** bật (mặc định) để giới hạn có hiệu lực. Khi tắt, việc chạm giới hạn chỉ ghi lại một cảnh báo.
+3. Để gỡ giới hạn, tăng giới hạn hoặc nhấn **Xóa giới hạn**.
+
+Khi chi tiêu của tháng này chạm một giới hạn có hiệu lực:
+
+- Các lần chạy bắt đầu mà không có ai gõ (lịch, mục tiêu, phản hồi pull request, báo cáo từ hội thoại con) sẽ chờ. Máy chủ kiểm tra lại mỗi phút và khởi chạy chúng khi giới hạn được tăng hoặc gỡ bỏ, hoặc khi tháng mới bắt đầu. Lần chạy vẫn đang chờ sau 7 ngày sẽ hết hạn, kèm một ghi chú trong hội thoại của nó.
+- Agent không thể bắt đầu hội thoại con (`spawn_agent` bị từ chối).
+- Các lần chạy đang diễn ra sẽ hoàn tất, và tin nhắn mà một người gửi vẫn bắt đầu một lần chạy.
+
+**Để giảm lượng token dùng:** chạy `/compact` trên các cuộc trò chuyện dài, hạ **Mức suy luận** của hội thoại, đặt **Mô hình cho tác vụ ngắn** là một mô hình nhỏ, đưa các hội thoại con chỉ đọc sang mô hình rẻ hơn, và kiểm tra các bản ghi bất thường trong **Phân tích**. Xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/).
+
+## Tìm một lần chạy
+
+Trang **Lần chạy** liệt kê mọi lần chạy agent trong không gian làm việc, mới nhất trước: các lần chạy của hội thoại và hội thoại con của chúng, checker, bước pipeline và lần chạy theo lịch. Mỗi lần chạy được gắn nhãn bằng đường dẫn hội thoại của nó (`Release prep › Scout the callers`), và của một checker được gắn nhãn **Checker**. Mở nó từ nút **Lần chạy** trong **Quan sát** hoặc **Các lượt chạy của agent** trong bảng lệnh.
+
+- **Lọc** theo **Space**, **Hội thoại** (hoặc **Con của** một hội thoại), **Vai trò** (agent hoặc checker), **Mô hình**, **Trạng thái** và **Cách kết thúc** (**Hoàn thành**, **Thất bại**, **Người dùng đã dừng**, **Đã chạm giới hạn ngân sách**, **Im lặng quá lâu**, **Giới hạn sử dụng**, **Máy chủ đã dừng**).
+- **Mở một lần chạy** để xem mô hình, thời điểm bắt đầu, kết thúc và thời lượng của nó, lỗi, bản tóm tắt, lần chạy đã khởi chạy nó và các lần chạy mà nó khởi chạy, bản ghi hội thoại và nhật ký gốc (**Sao chép đường dẫn nhật ký** cho biết tệp trên máy chủ).
+
+Danh sách tải 50 lần chạy mỗi lần; nhấn **Tải các lần chạy cũ hơn** ở cuối để xem xa hơn.
 
 ## Chẩn đoán một agent
 
 Làm theo thứ tự từ trên xuống khi một agent không phản hồi hoặc bị lỗi:
 
-1. **Nhật ký chạy:** mở **Cài đặt → Không gian làm việc → Agent → `<agent>` → Nhật ký → Xem** để xem luồng sự kiện thô (các nút **Dừng** / **Hủy đang chạy** điều khiển các lần chạy đang diễn ra).
-   - *Không có lần chạy nào:* tin nhắn chưa `@`-mention agent đúng cách; hãy kiểm tra bước 2.
+1. **Nhật ký lần chạy:** tìm lần chạy trên [trang Lần chạy](#tìm-một-lần-chạy) và mở **Lỗi** và **Nhật ký gốc** của nó.
+   - *Không có lần chạy:* hội thoại không có mô hình và không gian làm việc không có mặc định; hãy chọn một mô hình trong khung soạn thảo (xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)), rồi kiểm tra bước 2.
    - *Lỗi ngay lập tức:* khởi chạy thất bại, thiếu thông tin xác thực, hoặc *"Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây"* (xem [Guardrail và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)).
-   - *Bị kẹt ở trạng thái đang chạy:* dừng nó và kiểm tra **Nâng cao → Thời gian chờ im lặng (phút)**.
+   - *Im lặng quá lâu:* lần chạy không tạo đầu ra trong 15 phút (10 phút ở Kế hoạch và Rà soát) và đã bị dừng.
 2. **Thăm dò backend:** **Cài đặt → Máy chủ → Nhà cung cấp mô hình → Runner được phát hiện**. Nhấn **Làm mới** để thăm dò lại `PATH` của máy chủ host. (Các ứng dụng khởi chạy từ GUI có thể bỏ sót các mục `PATH` chỉ có trong shell.)
 3. **Sức khỏe máy chủ:** **Cài đặt → Máy chủ → Kết nối & trạng thái**, hoặc `curl http://localhost:9030/healthz`.
 4. **Chẩn đoán host:** **Cài đặt → Máy chủ → Bảo trì → Chẩn đoán & quyền riêng tư** hiển thị các backend sandbox mà host này cung cấp, trạng thái mô hình embedding, và **Mức nhật ký**.

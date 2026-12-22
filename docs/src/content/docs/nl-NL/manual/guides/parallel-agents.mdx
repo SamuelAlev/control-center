@@ -1,71 +1,94 @@
 ---
-title: Agenten parallel en samen uitvoeren
-description: Voorkom bestandsbotsingen met aparte ruimtes, laat agents elkaar vragen stellen en werk aan elkaar delegeren, of stuur achtergrondworkers aan met /vibe.
+title: Werken met subgesprekken en parallelle ruimtes
+description: Verdeel werk over ruimtes, laat de agent van een gesprek subgesprekken starten, volg hun berichten en rapporten, schrijf erin, en stop of sluit ze.
 slug: nl-NL/handleiding/gidsen/parallelle-agenten
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Omdat elke ruimte een eigen geïsoleerde kopie en branch van je repositories krijgt, is **de ruimte de eenheid van isolatie**, niet de agent.
-
-- **Verschillende ruimtes** = aparte checkouts en branches (veilig voor parallelle bewerkingen).
-- **Dezelfde ruimte** = gedeelde checkout en branch (goed om samen te werken, bijvoorbeeld als de een bewerkt terwijl de ander reviewt; gelijktijdige schrijfacties naar hetzelfde bestand overschrijven elkaar).
+Elke ruimte krijgt een eigen kopie en branch van je repositories, dus **de ruimte is de eenheid van isolatie**. Binnen één ruimte kan de agent van een gesprek delen van een taak doorgeven aan **subgesprekken** die naast het gesprek draaien op dezelfde checkout. Een subgesprek is een gewoon gesprek met een eigen agent, taak, model en geschiedenis; het verschijnt genest onder het gesprek dat het startte.
 
 ## Kies het juiste patroon
 
 | Doel | Gebruik |
 | --- | --- |
 | Onafhankelijke codeertaken tegelijk | **Aparte ruimtes**, één per taak |
-| Twee agents die een wijziging bespreken of bewerken en reviewen | **Eén ruimte**, beide met `@` vermeld |
-| Eén agent die meerdere parallelle subtaken aanstuurt | **Vibe-modus** (`/vibe`) |
-| Vaste fan-outworkflow (bijvoorbeeld PR-review) | Een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/) of [orkestratie](/nl-NL/handleiding/gidsen/plan-studio/) |
+| Eén taak met delen die naast elkaar kunnen draaien (onderzoek, bewerkingen per pakket, een tweede mening) | **Subgesprekken**, gestart door de agent van één gesprek |
+| Twee onderwerpen op dezelfde checkout | **Twee gesprekken** in één ruimte (gelijktijdige schrijfacties naar hetzelfde bestand overschrijven elkaar) |
+| Een agent die werk alleen splitst en volgt | Een gesprek in **Orkestratie**-modus |
+| Een vaste fan-out die je steeds opnieuw draait | Een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/) |
 
-Volg alles wat in de werkruimte draait via **Observeerbaarheid → Live**, waar je transcripten kunt bekijken en afzonderlijke runs kunt stoppen.
+Botsingen tussen ruimtes verschijnen als gewone Git-mergeconflicten wanneer de tweede pull request wordt samengevoegd. Controleer wat een wijziging raakt met de [codegraaf](/nl-NL/handleiding/gidsen/repos-toevoegen/#code-doorzoeken-met-de-codegraaf) voordat je die wijziging splitst.
 
-### Mergeconflicten vermijden
+## Subgesprekken aanvragen
 
-Geef elke agent een eigen module- of bestandsbereik en controleer eerst de afhankelijkheden met de [codegraaf](/nl-NL/handleiding/gidsen/repos-toevoegen/#code-doorzoeken-met-de-codegraaf). Botsingen tussen ruimtes verschijnen als gewone Git-mergeconflicten wanneer de tweede PR wordt samengevoegd.
+Zeg hoe het werk moet worden gesplitst, en de agent roept `spawn_agent` één keer per deel aan:
 
-## Agents die elkaar vragen stellen en werk delegeren
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agents hoeven niet te pollen of stil te zitten wachten op teamgenoten. Wanneer een agent hulp nodig heeft, roept hij aan:
+Elk subgesprek krijgt:
 
-- **`ask_agent`:** wacht op een antwoord (standaard 600 s, maximaal 1.800 s) of draait **op de achtergrond**. Wanneer die klaar is (of na 24 uur mislukt of verlopen is), wordt de vragensteller één keer gewekt met het resultaat.
-- **`consult_agent`:** voegt de best passende specialist op basis van vaardigheden toe aan de ruimte en stuurt een briefing.
-- **`request_peer_review`:** vraagt een tweede mening over een reviewbevinding.
-- **`send_to_agent`:** stuurt een eenrichtingsbericht.
-- **`delegate_task`:** maakt een gevolgd subticket aan dat aan een andere agent wordt toegewezen en wekt de delegerende agent zodra dat is afgerond.
-- **`agent_activity`:** bekijkt wat een andere agent doet, zonder die agent te wekken.
+- een **titel** (`Scout the callers`, `Migrate billing`), uniek onder de subgesprekken van hetzelfde gesprek;
+- zijn **taak**, geschreven door de agent die het startte, zodat het subgesprek niets anders nodig heeft om te beginnen;
+- een **model** en **inspanning**, die van het bovenliggende gesprek tenzij de agent een ander noemt (`list_models` toont wat de werkruimte kan draaien);
+- de skills die de agent selecteert, en optioneel **alleen-lezen** tools.
 
-Bekijk en annuleer openstaande vragen in de sectie **Algemeen → Vragen** van het gesprek (**Vraag annuleren** voorkomt dat de vragensteller wordt gewekt; het stopt de run van de antwoordgever niet).
+Een subgesprek werkt op dezelfde checkout en branch als zijn bovenliggende gesprek, handelt voor dezelfde persoon en heeft nooit meer tools dan zijn bovenliggende gesprek. Geef elk zijn eigen bestanden, of maak het alleen-lezen, zodat ze elkaars werk niet overschrijven.
 
-**Door de server afgedwongen limieten:**
+In **Orkestratie**-modus bewerkt de agent zelf niets: hij splitst het werk in subgesprekken, volgt ze en rapporteert terug aan jou. De subgesprekken bewerken zoals gewoonlijk.
+
+## Het werk volgen
+
+- **In de zijbalk:** subgesprekken staan onder hun bovenliggende gesprek, ingesprongen, elk met een spinner terwijl het bezig is en zijn eigen aantal ongelezen berichten. Een gestopt subgesprek is gedimd. Vouw een gesprek in om zijn subgesprekken te verbergen; een ingevouwen gesprek toont hoeveel ervan bezig zijn.
+- **In de feed van het bovenliggende gesprek:** berichten tussen de twee verschijnen als compacte rijen (van, naar en een soort: **Vraag**, **Antwoord**, **Voortgang** of **Rapport**), met de naam van het gesprek als titel. Klik op de titel van de andere kant om die te openen.
+- **In het gedeelte Agents** van het paneel **Algemeen** van een gesprek: de eigen agent van het gesprek, daarna zijn directe subgesprekken met status (bezig, in de wachtrij, wachtend, vastgehouden, inactief of gestopt), model, inspanning en taak. De tabbladkop van een subgesprek toont dezelfde status en waarom het wacht. Op de telefoon staan ze op dezelfde manier in de voortgangsweergave van het gesprek. Klik op een subgesprek om het in zijn eigen tabblad te openen.
+- **Op de [Runs-pagina](/nl-NL/handleiding/gidsen/kosten-beheren/#een-run-vinden):** elke run krijgt het pad van zijn gesprek als label, zoals `Release prep › Scout the callers`. Filter op de subgesprekken van één gesprek.
+
+Wanneer de agent van een subgesprek klaar is met het werk dat zijn bovenliggende gesprek eraan gaf, komt het eindantwoord bij het bovenliggende gesprek aan als een **Rapport** en wekt het de agent van het bovenliggende gesprek. Een subgesprek stuurt zijn vragen naar zijn bovenliggende gesprek.
+
+Een bericht aan een subgesprek geldt pas als afgeleverd wanneer een van zijn runs het oppakt. Tot die tijd toont het waarom:
+
+- **In de wachtrij:** het bovenliggende gesprek draait al vier subgesprekken; het start zodra er een klaar is.
+- **Wachtend:** de run wacht op iets dat vanzelf wordt vrijgegeven of verloopt, zoals het werkruimtebudget, het overnemen van de worktree door iemand of een snelheidslimiet. De reden staat onder de status.
+- **Vastgehouden:** iemand heeft het gestopt, en er draait niets totdat iemand erin schrijft of het vastgehouden werk hervat.
+
+Als de eerste run van een subgesprek, of een bericht eraan, eindigt zonder run (het verliep, of het werd geweigerd), blijft het subgesprek inactief en krijgt het bovenliggende gesprek een rapport waarin staat dat het niet is gestart of het bericht niet heeft gelezen.
+
+## Schrijven in een subgesprek
+
+Een subgesprek opent als een gewoon chattabblad. De koptekst toont de titel van het bovenliggende gesprek (klik erop om het bovenliggende gesprek te openen), de taak van het subgesprek vastgezet bovenaan, en **Sluiten**. Je kunt erin schrijven, een mislukte beurt opnieuw proberen, het model wijzigen en het hernoemen. Het staat altijd in Agent-modus. Een run die je in een subgesprek start, stuurt geen rapport naar het bovenliggende gesprek: je praat met het subgesprek.
+
+## Een subgesprek stoppen of sluiten
+
+- **Zijn run stoppen:** klik op **Stoppen** in de rij in het gedeelte **Agents**, of op de stopknop in het tabblad. De run eindigt en het subgesprek blijft open; het wacht tot iemand erin schrijft.
+- **Sluit het:** klik op **Sluiten** in de koptekst van het tabblad. De run ervan stopt, de wachtende wekbeurten worden geannuleerd en het bovenliggende gesprek kan er niet langer naar schrijven. Later erin schrijven opent het weer, zolang het hoofdgesprek ruimte heeft voor nog een subgesprek.
+- **Alles onder een gesprek:** stop de run van het bovenliggende gesprek. De runs van elk bezig of wachtend subgesprek eronder stoppen ook; de subgesprekken blijven, inactief, met wat ze weten. Niets wekt ze opnieuw totdat je erin schrijft.
+
+Een subgesprek wordt gearchiveerd met het gesprek bovenaan zijn boom, nooit op zichzelf. Het archiveren van de boom, of van zijn ruimte, stopt elke run erin (de run toont **Gestopt: het gesprek is gearchiveerd** op de pagina Runs, niet als fout).
+
+## Limieten
+
+De server dwingt deze limieten af:
 
 | Limiet | Waarde |
 | --- | --- |
-| Maximale ketendiepte voor vragen en delegaties | 3 |
-| Openstaande vragen per vragende agent / per doelagent | 10 / 20 |
-| Berichten tussen een willekeurig paar agents | 10 per minuut |
-
-Delegeren blokkeert ook cycli en verleent nooit meer autonomie of budget dan de delegerende agent zelf heeft.
-
-## Achtergrondworkers aansturen (`/vibe`)
-
-In **vibe-modus** (alleen de ingebouwde adapter) wordt de agent van het gesprek een **regisseur** met alleen-lezentools plus vijf werkwoorden voor workers. Hij schrijft briefings en controleert gewijzigde bestanden, terwijl tot **8 achtergrondworkers** de bewerkingen uitvoeren.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Workers starten zonder gespreksgeschiedenis, dus goede briefings noemen exacte bestanden, commando's en wat „klaar“ betekent. Workers stoppen wanneer de run eindigt en volgen dezelfde guardrails en goedkeuringsvragen. Voor opeenvolgende stappen die van elkaar afhangen, gebruik je in plaats daarvan een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/) of [Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/).
+| Nestdiepte | Een gesprek start subgesprekken; een subgesprek mag daar nog eens subgesprekken onder starten, niet dieper |
+| Open subgesprekken | 8 per boom die niet gesloten zijn |
+| Tegelijk actief | 4 per bovenliggend gesprek; de rest wacht in de wachtrij |
+| Lengte van berichten | 16.384 tekens |
+| Berichten tussen twee gesprekken | 10 per minuut |
+| Berichten in een boom | 100 tussen een bericht van een persoon in een van de gesprekken en het volgende |
 
 ## Gerelateerde gidsen
 
+- [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)
 - [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
 - [Schema's en wekbeurten op gebeurtenissen](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)
 - [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
 ## Gerelateerde concepten
 
 - [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
-- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/)

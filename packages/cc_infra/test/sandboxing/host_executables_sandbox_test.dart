@@ -140,7 +140,6 @@ void main() {
       spec: SandboxSpec(
         sessionId: 's',
         workspaceId: 'ws',
-        agentId: 'agent',
         bindMounts: const [],
         guestWorkdir: work,
         networkEnabled: false,
@@ -303,7 +302,6 @@ Future<SandboxConfig> _config({required String home, required String work}) =>
         spec: SandboxSpec(
           sessionId: 'host-executables',
           workspaceId: 'ws',
-          agentId: 'agent',
           bindMounts: [SandboxBindMount(hostPath: work, guestPath: work)],
           guestWorkdir: work,
           networkEnabled: false,

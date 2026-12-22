@@ -2,22 +2,22 @@
 title: Verktygskontext och kodläge
 description: Varför agenter ser en liten uppsättning direkta verktyg i förväg, hur prompt-cachen förblir varm och hur kodlägesskript anropar verktyg säkert i en låst process.
 slug: sv-SE/handbok/koncept/kodlage
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Att skicka alla ~200 Control Center-verktyg vid varje tur slösar tokens och försämrar modellens träffsäkerhet (urvalsprecisionen sjunker efter ~30–50 verktyg på grund av överlappande beskrivningar). Control Center löser båda med en **liten uppsättning direkta verktyg**, **inläsning anpassad efter prompt-cachen** och **kodläge (`repl`)**.
 
 ## Direkta verktyg, skriptverktyg och uppskjutna verktyg
 
-1. **Direkt uppsättning (~15 verktyg):** centrala fil- och skalverktyg (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` och lägets leveransverb – skickas alltid i sin helhet.
+1. **Direktuppsättning (~15 verktyg):** centrala fil- och skalverktyg (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` och lägets leveransverb – skickas alltid i sin helhet.
 2. **Skriptverktyg (när `repl` finns):** nås inuti JavaScript-skript via `tools.<name>(args)`. Deras scheman når aldrig modellens prompt, vilket sparar tokens och håller mellanresultat utanför kontexten.
-3. **Uppskjutna verktyg (laddas vid första användning):** verktyg som skript inte får anropa (godkännanden, delegering, skills, policy, `eval`, `compact`) visas bara med namn och laddas vid behov via `search_tools` (inbyggd harness) eller vid första direkta anrop. Med `--tool-deferral=off` stängs uppskjutningen av, medan skriptverktyg förblir skriptverktyg.
+3. **Uppskjutna verktyg (laddas vid första användning):** verktyg som skript inte får anropa (godkännanden, körningsstarter, skills, policy, `eval`, `compact`) visas bara med namn och laddas vid behov via `search_tools` (inbyggd harness) eller vid första direkta anrop. Med `--tool-deferral=off` stängs uppskjutningen av, medan skriptverktyg förblir skriptverktyg.
 
 Externa MCP-klienter ser alltid hela `tools/list` (bara agentkörningar som startats av Control Center får den beskurna `repl`-ytan).
 
 ## Promptcache
 
-Leverantörers prompt-cacher matchar exakta bytesprefix (läsningar kostar ~10 % av nya tokens och sparar hastighetsgränser hos Anthropic). För att hålla träffsäkerheten hög **lägger harnessen bara till**: nya meddelanden sist och nyladdade verktygsscheman *efter* det cachade verktygsblocket. Verktyg och systemprompt cachas i en timme; underagenter av samma form staggar sin uppstart så att syskonen läser det första barnets cacheinlägg i stället för att bygga upp det igen.
+Leverantörers prompt-cacher matchar exakta bytesprefix (läsningar kostar ~10 % av nya tokens och sparar hastighetsgränser hos Anthropic). För att hålla träffsäkerheten hög **lägger harnessen bara till**: nya meddelanden sist och nyladdade verktygsscheman *efter* det cachade verktygsblocket. Verktyg och systemprompt cachas i en timme; delsamtal av samma form staggar sin uppstart så att syskonen läser det första barnets cacheinlägg i stället för att bygga upp det igen.
 
 ## Kodläge (`repl`)
 

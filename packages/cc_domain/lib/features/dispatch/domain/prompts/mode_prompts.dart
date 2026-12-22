@@ -18,15 +18,10 @@ class ModePromptContext {
     this.prTitle,
     this.prBody,
     this.priority,
-    this.orchestrationId,
   });
 
   /// One-sentence goal for the plan-mode conversation.
   final String? planGoal;
-
-  /// Existing orchestration id when re-dispatching the orchestrator to revise
-  /// a proposal (orchestrate mode).
-  final String? orchestrationId;
 
   /// GitHub PR number, for review mode.
   final int? prNumber;
@@ -57,6 +52,6 @@ String buildModeSystemBlock(Mode mode, {ModePromptContext? ctx}) {
     case Mode.plan:
       return buildPlanModePrompt(conversationGoal: ctx?.planGoal);
     case Mode.orchestrate:
-      return buildOrchestrateModePrompt(orchestrationId: ctx?.orchestrationId);
+      return buildOrchestrateModePrompt();
   }
 }

@@ -2,8 +2,9 @@
  *
  * ONE cdylib covering both on-device ML workloads, over ONE statically linked
  * ONNX Runtime:
- *   * speech — offline ASR (Whisper + transducer), Silero VAD, pyannote
- *     diarization, WeSpeaker voiceprints (sherpa-onnx);
+ *   * speech — offline ASR (Whisper + transducer), Silero VAD, streaming
+ *     speech enhancement, pyannote diarization, WeSpeaker voiceprints
+ *     (sherpa-onnx);
  *   * text  — BERT sentence embeddings for semantic search (ONNX Runtime).
  *
  * The C ABI contract mirrored 1:1 by
@@ -28,7 +29,7 @@
 extern "C" {
 #endif
 
-#define CC_INFERENCE_ABI_VERSION 2u
+#define CC_INFERENCE_ABI_VERSION 3u
 
 /* The ABI version this library speaks. */
 uint32_t cc_inference_abi_version(void);
@@ -129,6 +130,48 @@ void cc_vad_pop(CcVad* handle);
 void cc_vad_clear(CcVad* handle);
 void cc_vad_flush(CcVad* handle);
 void cc_vad_destroy(CcVad* handle);
+
+/* ── Speech enhancement ────────────────────────────────────────────────────
+ * Streaming denoiser: voice in, the same voice with music, a television or
+ * room noise under it turned down. The engine works in fixed hops, so a call
+ * can return fewer samples than it was given; cleaned samples the caller's
+ * buffer has no room for stay queued in the handle and come out first on the
+ * next call. */
+
+typedef struct CcDenoiser CcDenoiser;
+
+#define CC_DENOISE_KIND_GTCRN   0
+#define CC_DENOISE_KIND_DPDFNET 1
+
+/* `kind` is one of CC_DENOISE_KIND_*. `num_threads` <= 0 means one. NULL on
+ * failure. */
+CcDenoiser* cc_denoise_create(const char* model_utf8,
+                              int32_t kind,
+                              int32_t num_threads);
+
+/* The sample rate the model works at; 0 for a NULL handle. */
+int32_t cc_denoise_sample_rate(const CcDenoiser* handle);
+
+/* Feeds `n` samples at `sample_rate` and writes up to `out_capacity` cleaned
+ * samples into `out`. Returns how many were written, -1 on failure. `n` may be
+ * 0 to collect samples an earlier call had no room for. */
+intptr_t cc_denoise_run(CcDenoiser* handle,
+                        const float* samples,
+                        intptr_t n,
+                        int32_t sample_rate,
+                        float* out,
+                        intptr_t out_capacity);
+
+/* Ends the stream: pushes the held-back tail through, resets the engine for a
+ * new stream and writes up to `out_capacity` cleaned samples into `out`.
+ * Returns how many were written, -1 on failure. */
+intptr_t cc_denoise_flush(CcDenoiser* handle,
+                          int32_t sample_rate,
+                          float* out,
+                          intptr_t out_capacity);
+
+/* NULL-safe. */
+void cc_denoise_destroy(CcDenoiser* handle);
 
 /* ── Speaker diarization ───────────────────────────────────────────────────*/
 

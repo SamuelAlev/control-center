@@ -2,7 +2,7 @@
 title: Guardraily a politiky sandboxu
 description: Nastav pravidla Povolit, Nejdřív se zeptat nebo Zakázat pro akce agenta, použij šablony politik, otestuj pravidla a zkontroluj izolaci OS sandboxem na svém serveru.
 slug: cs-CZ/prirucka/navody/nastaveni-guardrailu
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center vynucuje dvě nezávislé vrstvy: **guardraily** (pravidla povolit / nejdřív se zeptat / zakázat, kontrolovaná na serveru při každém volání nástroje) a **OS sandbox** (Seatbelt na macOS, bubblewrap na Linuxu/WSL2), nakonfigurovaný při startu serveru.
@@ -11,16 +11,20 @@ Control Center vynucuje dvě nezávislé vrstvy: **guardraily** (pravidla povoli
 
 Vyžaduje roli `admin`. Otevřete **Nastavení → Pracovní prostor → Oprávnění agentů**:
 
-1. Vyberte rozsah: **Pracovní prostor**, **Agent**, nebo **Prostor**. Užší rozsahy mají přednost (**Prostor > Agent > Pracovní prostor > Předvolba režimu > Výchozí**).
+1. Vyberte rozsah: **Pracovní prostor** nebo **Prostor**. Užší rozsahy mají přednost (**Prostor > Pracovní prostor > Předvolba režimu > Výchozí**).
 2. Nastavte každou akci na **Povolit**, **Nejdřív se zeptat**, nebo **Zakázat** (kliknutím na **Obnovit zděděné** odstraníte přepsání). Nezodpovězené výzvy **Nejdřív se zeptat** se automaticky zamítnou.
    - *Vždy se ptá:* **Smazat prostory, pipeline a běhy** a **Změnit pipeline, spouštěče a rozvrhy** nikdy nenabízejí **Povolit**.
 3. **Šablony:** v části **Šablony politik** použijte **Přísná**, **Vyvážená**, nebo **Permisivní** (všechny zakazují push do `main`, `master`, `release/*` a `production`). Pro kopírování mezi pracovními prostory použijte **Kopírovat politiku** / **Vložit politiku**.
-4. **Sonda „Co když?“:** otestujte akci a volitelný příkaz (např. `git push origin main`), agenta, prostor a režim, abyste viděli přesné rozhodnutí a rozhodující pravidlo.
+4. **Sonda „Co když?“:** otestujte akci a volitelný příkaz (např. `git push origin main`), prostor a režim, abyste viděli přesné rozhodnutí a rozhodující pravidlo.
 
 ### Trvalá schválení a volič autonomie
 
 - **Trvalá schválení (`Approve for 8 hours`):** platí pro prostor a cíl (např. větve `feature/**`). Zkontrolujte je nebo je **Odvolejte** v řádku dané akce v části **Oprávnění agentů → Prostor**. Nikdy nepřebíjejí **Zakázat**.
-- **Volič autonomie:** v části **Spravovat účastníky** prostoru nastavte každého agenta na **Výchozí** (= Jednat se schválením), **Jen navrhovat** (odmítá akce vyžadující schválení), **Jednat se schválením**, nebo **Jednat volně** (přeskakuje výchozí výzvy; výslovná pravidla **Nejdřív se zeptat** se ptají dál).
+- **Volič autonomie:** v části **Spravovat účastníky** nastavte agenty prostoru na **Výchozí** (= Jednat se schválením), **Jen navrhovat** (odmítá akce vyžadující schválení), **Jednat se schválením**, nebo **Jednat volně** (přeskakuje výchozí výzvy; výslovná pravidla **Nejdřív se zeptat** se ptají dál).
+
+### Podřízené konverzace
+
+Spuštění [podřízené konverzace](/cs-CZ/prirucka/navody/paralelni-agenti/) (`spawn_agent`) je akce **Spustit běhy v jiných prostorech a pipeline** (`runStart`), takže se ve výchozím nastavení před každou ptá osoby, za kterou běh jedná. Běh, který jedná za nikoho (automatizace pipeline, kontrola pull requestu botem), nemůže podřízené konverzace spouštět. Aby agenti mohli spouštět podřízené konverzace bez dotazu, nastavte tuto akci na **Povolit** pro pracovní prostor nebo prostor. V režimu **Orchestrace** je spouštění a sledování podřízených konverzací vlastní prací režimu a neptá se na ni.
 
 *Poznámka:* **Přístup k síti** se kontroluje na začátku běhu — **Zakázat** vypne síť sandboxu. Čtení souborů Claude Code obchází háčky (omezené pouze OS sandboxem).
 
@@ -47,7 +51,7 @@ Na macOS se při spuštění binárních souborů ze složek v domovském adres�
 
 ## Související návody
 
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 - [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
 

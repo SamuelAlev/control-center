@@ -4,6 +4,8 @@ import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/screens/session_utils.dart';
+import 'package:cc_remote/space_management_providers.dart';
+import 'package:cc_remote/ticket_providers.dart';
 import 'package:cc_remote/widgets/ticket_fields_form.dart';
 import 'package:cc_remote/widgets/ticket_list_parts.dart';
 import 'package:cc_remote/widgets/touch_target.dart';
@@ -53,11 +55,8 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
       _priority = '';
     }
     final async = ref.watch(ticketsProvider);
-    final agents = ref.watch(agentsProvider);
-    final agentNames = {
-      for (final agent in agents.asData?.value ?? const <AgentDto>[])
-        agent.id: agent.name,
-    };
+    final assignees = ref.watch(ticketAssigneesProvider);
+    final assigneeNames = ref.watch(ticketAssigneeNamesProvider);
     final q = _query.trim().toLowerCase();
     final hasFilters =
         q.isNotEmpty ||
@@ -67,7 +66,7 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
     final tickets = _filteredTickets(
       async.asData?.value,
       workspaceId,
-      agentNames,
+      assigneeNames,
       q,
     );
     return ColoredBox(
@@ -123,11 +122,11 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
               '',
               'assigned',
               'unassigned',
-              ...agentNames.keys,
+              ...assigneeNames.keys,
               if (_assignee.isNotEmpty &&
                   _assignee != 'assigned' &&
                   _assignee != 'unassigned' &&
-                  !agentNames.containsKey(_assignee))
+                  !assigneeNames.containsKey(_assignee))
                 _assignee,
             ],
             selected: _assignee,
@@ -135,21 +134,22 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
               'assigned' => l10n.mobileTicketAssignedFilter,
               'unassigned' => l10n.mobileTicketUnassigned,
               '' => l10n.all,
-              _ => agentNames[value] ?? value,
+              _ => assigneeNames[value] ?? value,
             },
             onChanged: (value) => setState(() => _assignee = value),
           ),
-          if (agents.hasError)
+          if (assignees.hasError)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
               child: CcAlert(
                 variant: CcAlertVariant.danger,
-                title: l10n.mobileTicketAgentsLoadFailed,
-                description: Text(agents.error.toString()),
+                title: l10n.mobileTicketAssigneesLoadFailed,
+                description: Text(assignees.error.toString()),
                 action: CcButton(
                   size: CcButtonSize.lg,
                   variant: CcButtonVariant.secondary,
-                  onPressed: () => ref.invalidate(agentsProvider),
+                  onPressed: () =>
+                      ref.invalidate(remoteSpaceMembersProvider(workspaceId!)),
                   child: Text(l10n.retry),
                 ),
               ),
@@ -222,7 +222,7 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, i) => TicketListCard(
                       ticket: tickets[i],
-                      assigneeName: agentNames[tickets[i].assignee],
+                      assigneeName: assigneeNames[tickets[i].assignee],
                       onOpen: () => context.push(
                         remoteWorkspaceLocation(
                           '/ticket/${Uri.encodeComponent(tickets[i].id)}',

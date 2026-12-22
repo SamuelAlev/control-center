@@ -5,14 +5,14 @@ import 'package:test/test.dart';
 const ToolOutputScope _scope = ToolOutputScope(
   workspaceId: 'ws',
   conversationId: 'conv',
-  agentId: 'agent',
+  runRole: 'agent',
 );
 
 HarnessToolContext _ctx({String? workspaceId = 'ws'}) => HarnessToolContext(
   workingDirectory: '/workspace',
   workspaceId: workspaceId,
   conversationId: 'conv',
-  agentId: 'agent',
+  runRole: 'agent',
 );
 
 /// Reads a stored output back in full, paging through every bounded slice.

@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_port.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// MCP tool that marks a review node finding fixed.
 ///
@@ -27,10 +29,10 @@ class ResolveReviewNodeTool extends McpTool {
   @override
   String get name => 'resolve_review_node';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// Acts as the agent calling: its conversation and handle come from the
+  /// run's attested scope, never from an argument.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get resultNote =>
@@ -58,10 +60,7 @@ class ResolveReviewNodeTool extends McpTool {
         'type': 'string',
         'description': 'The message ID of the review node that was fixed.',
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'The ID of the agent that made the fix.',
-      },
+      ...callerAgentProperties,
       'note': {
         'type': 'string',
         'description':
@@ -69,7 +68,7 @@ class ResolveReviewNodeTool extends McpTool {
             'beside the finding.',
       },
     },
-    'required': ['workspace_id', 'space_id', 'node_message_id', 'agent_id'],
+    'required': ['workspace_id', 'space_id', 'node_message_id'],
   };
 
   @override
@@ -90,12 +89,11 @@ class ResolveReviewNodeTool extends McpTool {
         'Missing or invalid argument: node_message_id (expected string)',
       );
     }
-    final rawAgentId = arguments['agent_id'];
-    if (rawAgentId is! String) {
-      return CallResult.error(
-        'Missing or invalid argument: agent_id (expected string)',
-      );
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
+    final rawAgentId = callerPrincipalId(caller.conversationId);
     final rawNote = arguments['note'];
 
     try {
@@ -104,7 +102,7 @@ class ResolveReviewNodeTool extends McpTool {
         spaceId: rawSpaceId,
         nodeMessageId: rawNodeMessageId,
         status: ReviewNodeStatus.resolved,
-        actorLabel: rawAgentId,
+        actorLabel: AgentPrincipal(conversationId: caller.conversationId).wire,
         automated: true,
         reason: rawNote is String ? rawNote : null,
       );

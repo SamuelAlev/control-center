@@ -6,10 +6,13 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/condition_operators.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_agent_validation.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart'
     show PipelineBodyRegistry;
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart'
     show kPipelineStartEventTypeKey;
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart'
+    show kAgentRunningBodyKeys;
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_references.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_variable_catalog.dart';
 import 'package:cc_domain/features/pipelines/domain/services/state_reducer.dart';
@@ -33,6 +36,32 @@ enum PipelineIssueKind {
 
   /// A step writes the variable, but does not run before the reader.
   variableNotUpstream,
+
+  /// A node that runs an agent links no Agent node and defines none inline.
+  agentMissing,
+
+  /// A node links a step ([PipelineIssue.key]) that is not an Agent node.
+  agentRefInvalid,
+
+  /// An Agent node sets no prompt, no model and no skill.
+  agentNodeEmpty,
+
+  /// No step links this Agent node (a warning).
+  agentNodeUnlinked,
+
+  /// A node that runs no agent links Agent nodes or defines one.
+  agentLinkMisplaced,
+
+  /// A flow edge starts or ends at an Agent node, or a resource step is not
+  /// an Agent node.
+  agentNodeWired,
+
+  /// A skill entry ([PipelineIssue.key]) is not a skill ref.
+  agentSkillInvalid,
+
+  /// An agent names a lane without a model, a model without a lane, or an
+  /// effort without either.
+  agentModelIncomplete,
 }
 
 /// A single problem found by [PipelineValidator].
@@ -59,7 +88,7 @@ class PipelineIssue {
   /// rest, whose [message] is the only description.
   final PipelineIssueKind? kind;
 
-  /// The variable reference a [kind] issue is about.
+  /// The variable, linked step or skill ref a [kind] issue is about.
   final String? key;
 
   /// Whether this issue blocks save/run.
@@ -259,6 +288,9 @@ class PipelineValidator {
         );
       }
     }
+
+    // ── Agent nodes and the nodes that run them ─────────────────────────
+    issues.addAll(pipelineAgentIssues(def));
 
     // ── Duplicate step ids ──────────────────────────────────────────────
     final seen = <String>{};
@@ -586,30 +618,20 @@ List<String> _predicateIssues(Map<String, dynamic> node) {
   }
 }
 
-/// Whether [s] dispatches agents into a conversation — the steps that must name
-/// a room. Keyed on the body, because that is what actually dispatches.
 /// What [s] still lacks before its body can run, as the rest of a sentence
-/// that starts with the step: the agent, prompt or team it dispatches, or
-/// the pipeline it runs (never [pipelineId], the one it is part of).
+/// that starts with the step: the prompt it sends, or the pipeline it runs
+/// (never [pipelineId], the one it is part of). The agent a step runs is
+/// checked by [pipelineAgentIssues].
 List<String> _unconfigured(PipelineStepDefinition s, String pipelineId) {
   bool blank(String? v) => v == null || v.trim().isEmpty;
   final c = s.config;
   final body = s.bodyKey;
-  final needsAgent = const {
-    BuiltInBodyKeys.promptAgent,
-    BuiltInBodyKeys.forEach,
-    BuiltInBodyKeys.humanGate,
-  }.contains(body);
   final needsPrompt = const {
     BuiltInBodyKeys.promptAgent,
     BuiltInBodyKeys.forEach,
-    BuiltInBodyKeys.teamDispatch,
   }.contains(body);
   final target = c.extras['pipelineId'];
   return [
-    if (needsAgent && blank(c.agentId)) 'has no agent. Pick the agent it runs.',
-    if (body == BuiltInBodyKeys.teamDispatch && blank(c.teamId))
-      'has no team. Set the team it dispatches.',
     if (needsPrompt && blank(c.prompt)) 'has no prompt. Write what it asks.',
     if (body == BuiltInBodyKeys.callFlow)
       if (target is! String || target.trim().isEmpty)
@@ -619,13 +641,10 @@ List<String> _unconfigured(PipelineStepDefinition s, String pipelineId) {
   ];
 }
 
-bool _dispatchesAgents(PipelineStepDefinition s) => const {
-  BuiltInBodyKeys.promptAgent,
-  BuiltInBodyKeys.teamDispatch,
-  BuiltInBodyKeys.forEach,
-  BuiltInBodyKeys.humanGate,
-  kGoalPursueBodyKey,
-}.contains(s.bodyKey);
+/// Whether [s] runs an agent in a conversation — the steps that must name a
+/// room. Keyed on the body, because that is what actually dispatches.
+bool _dispatchesAgents(PipelineStepDefinition s) =>
+    kAgentRunningBodyKeys.contains(s.bodyKey);
 
 /// Whether [s] opens a conversation and publishes its id under its output key.
 bool _opensARoom(PipelineStepDefinition s) =>

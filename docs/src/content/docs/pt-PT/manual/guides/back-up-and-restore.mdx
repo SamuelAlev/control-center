@@ -2,7 +2,7 @@
 title: Fazer cópia de segurança e restaurar
 description: Tire instantâneos da instalação em funcionamento, agende cópias de segurança dos espaços de trabalho, mova espaços de trabalho entre servidores e sincronize cópias fora do host.
 slug: pt-PT/manual/guias/copia-de-seguranca-e-restauro
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Faça a gestão de instantâneos e transferências em **Definições → Servidor → Manutenção → Backup e restauro** (aplicação de desktop ou web; não disponível em telemóveis). A estrutura dos instantâneos, os limites e as regras de validação estão em [Referência da CLI do cc_server e dos backups](/pt-PT/manual/referencia/cc-server-cli/#cópia-de-segurança-exportação-e-importação).
@@ -12,7 +12,7 @@ Faça a gestão de instantâneos e transferências em **Definições → Servido
 - **Restauro do espaço de trabalho (qualquer origem):** proprietário do servidor que também é proprietário desse espaço de trabalho.
 
 :::caution[Apenas bases de dados, sem encriptação]
-As cópias de segurança contêm apenas bases de dados SQLite — **não** `secrets.json` (chaves de emparelhamento, inícios de sessão em fornecedores, SSO, webhooks), imagens coladas (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ou `meetings/`. Guarde as cópias em privado e copie essas pastas separadamente se reconstruir um host.
+As cópias de segurança contêm apenas bases de dados SQLite — **não** `secrets.json` (chaves de emparelhamento, inícios de sessão em fornecedores, SSO, webhooks), imagens coladas (`blobs/`), `chat_credentials/`, `skills/` ou `meetings/`. Guarde as cópias em privado e copie essas pastas separadamente se reconstruir um host.
 :::
 
 ## Tirar instantâneos e agendar cópias de segurança

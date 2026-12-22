@@ -1,3 +1,4 @@
+import 'package:cc_data/src/run_refusals.dart';
 import 'package:cc_domain/features/pr_review/domain/services/lockfile_diff.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/api_contract_diff.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pr_dependency_diff.dart';
@@ -197,15 +198,16 @@ class RemoteReviewStudioRepository {
     ..._prArgs(owner, repo, prNumber),
   });
 
-  /// Starts an agent resolving PR #[prNumber]'s merge conflicts in a new
-  /// conversation of the PR's space. Returns
-  /// `{space_id, conversation_id, agent_id, run_id}`.
+  /// Starts a run resolving PR #[prNumber]'s merge conflicts in a new
+  /// conversation of the PR's space, on the workspace default model. Returns
+  /// `{space_id, conversation_id, run_id}`; a workspace without a default
+  /// model throws `RunSettingsMissingException`.
   Future<Map<String, dynamic>> fixMergeConflicts({
     required String workspaceId,
     required String owner,
     required String repo,
     required int prNumber,
-  }) => _client.call('pr_review.fixMergeConflicts', {
+  }) => _client.callForRun('pr_review.fixMergeConflicts', {
     'workspace_id': workspaceId,
     ..._prArgs(owner, repo, prNumber),
   });

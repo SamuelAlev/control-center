@@ -8,7 +8,6 @@ import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/editor_layout_snapshot.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
@@ -149,7 +148,6 @@ _pumpRevisitHarness(WidgetTester tester) async {
         workspaceSpacesProvider(
           _kWorkspaceId,
         ).overrideWith((ref) => Stream.value([_testSpaceA, _testSpaceB])),
-        agentsProvider.overrideWith((ref) => Stream.value(const [])),
         workspacesProvider.overrideWith((ref) => Stream.value(const [])),
         conversationReadRepositoryProvider.overrideWith(
           (ref) => FakeConversationReadRepository(),
@@ -369,7 +367,6 @@ void main() {
           workspaceSpacesProvider(
             _kWorkspaceId,
           ).overrideWith((ref) => spaces.stream),
-          agentsProvider.overrideWith((ref) => Stream.value(const [])),
           spaceParticipantsProvider(
             'ch-2',
           ).overrideWith((ref) => Stream.value(const [])),
@@ -514,7 +511,6 @@ void main() {
           workspaceSpacesProvider(
             _kWorkspaceId,
           ).overrideWith((ref) => Stream.value([_testSpaceB])),
-          agentsProvider.overrideWith((ref) => Stream.value(const [])),
           spaceParticipantsProvider(
             'ch-2',
           ).overrideWith((ref) => Stream.value(const [])),
@@ -658,7 +654,6 @@ void main() {
           workspaceSpacesProvider(
             _kWorkspaceId,
           ).overrideWith((ref) => Stream.value([_testSpaceA, _testSpaceB])),
-          agentsProvider.overrideWith((ref) => Stream.value(const [])),
           workspacesProvider.overrideWith((ref) => Stream.value(const [])),
           conversationReadRepositoryProvider.overrideWith(
             (ref) => FakeConversationReadRepository(),
@@ -855,7 +850,6 @@ void main() {
       workspaceSpacesProvider(
         _kWorkspaceId,
       ).overrideWith((ref) => Stream.value([_testSpaceA])),
-      agentsProvider.overrideWith((ref) => Stream.value(const [])),
       spaceParticipantsProvider(
         'ch-1',
       ).overrideWith((ref) => Stream.value(const [])),
@@ -1038,7 +1032,6 @@ void main() {
         workspaceSpacesProvider(
           _kWorkspaceId,
         ).overrideWith((ref) => Stream.value([_testSpaceA, _testSpaceB])),
-        agentsProvider.overrideWith((ref) => Stream.value(const [])),
         spaceParticipantsProvider(
           'ch-1',
         ).overrideWith((ref) => Stream.value(const [])),
@@ -1329,7 +1322,6 @@ void main() {
           workspaceSpacesProvider(
             _kWorkspaceId,
           ).overrideWith((ref) => Stream.value([_testSpaceA])),
-          agentsProvider.overrideWith((ref) => Stream.value(const [])),
           spaceParticipantsProvider(
             'ch-1',
           ).overrideWith((ref) => Stream.value(const [])),
@@ -1477,7 +1469,6 @@ void main() {
           workspaceSpacesProvider(
             _kWorkspaceId,
           ).overrideWith((ref) => Stream.value([_testSpaceA, _testSpaceB])),
-          agentsProvider.overrideWith((ref) => Stream.value(const [])),
           workspacesProvider.overrideWith((ref) => Stream.value(const [])),
           conversationReadRepositoryProvider.overrideWith(
             (ref) => FakeConversationReadRepository(),

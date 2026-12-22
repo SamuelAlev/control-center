@@ -1,59 +1,70 @@
 ---
 title: How agents work
-description: What makes up an agent, what happens from your message to the finished run, how conversation modes work, and how history is compacted and branched.
+description: Who runs in a conversation, what happens from your message to the finished run, how conversation modes work, and how history is compacted and branched.
 slug: en-GB/manual/concepts/agent-model
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-An **agent** is a named AI teammate inside one workspace, with instructions, skills, an **adapter** (the runner), and a **model**. Agents have no separate permission toggles — [guardrails](/en-GB/manual/concepts/sandbox-security/) govern every action across all adapters.
+An **agent** is a model at work in one conversation. What it may do comes from [guardrails](/en-GB/manual/concepts/sandbox-security/), what it knows comes from the conversation, the space memory and the workspace memory, and how it thinks comes from the conversation's **model** and **effort**.
 
-## The two adapters
+## Who runs in a conversation
 
-| Adapter | Enforces |
+A conversation has **one agent**. Every message a person writes in a conversation goes to that conversation's agent; the conversation is the whole identity of who runs. Spaces, tickets and `@` mentions involve people only.
+
+| Run | What it does | Runs on |
+| --- | --- | --- |
+| The conversation's **agent** | Answers you, works on the task and, when asked, starts child conversations | The conversation's model and effort, else the workspace default |
+| The agent of a **child conversation** | A conversation another conversation's agent started for part of a task; it reports back when it finishes work its parent gave it | The model its parent named, else its parent's |
+| The **checker** | Reviews a goal's claim or the agent's work, read-only, with fresh history, in the conversation it checks | The goal's checker, else the space's (set in **Manage participants**), else the conversation's model |
+
+See [Work with child conversations](/en-GB/manual/guides/parallel-agents/) and [Choose a model and effort](/en-GB/manual/guides/choose-a-model/).
+
+## The two lanes
+
+| Lane | Enforces |
 | --- | --- |
 | **Control Center (built-in)** | Everything: mode-filtered tool surface, pause/resume/take-over, completion contracts, code mode, and every guardrail |
 | **Claude Code** (`claude` CLI) | Served MCP tools plus shell/write/web hooks through guardrails. Read tools bypass hooks (bounded only by the OS sandbox). Passed `--dangerously-skip-permissions` so non-interactive runs don't hang |
 
-Agents with no adapter set fall back to **Control Center (built-in)** (using Anthropic's default model until configured).
+A run whose conversation and workspace name no model is refused, never sent to a default provider.
 
-### Repo-scoped skills
+### Workspace and repository skills
 
-Besides skills installed in the workspace, a repository can ship its own under `.agents/skills/`, `.claude/skills/`, or `.opencode/skills/`. An agent carries only the active repo's skills (swapping when it *writes* under another `repos/<name>/`). Invoke any repo skill manually with `/skill:<repo>:<name>`.
+A **skill** is either workspace-wide (installed under **Settings → Workspace → Skills**) or ships in a repository under `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` or `skills/`. A run carries the workspace skills and the skills of the repositories checked out in its space. A pipeline's Agent node or a child conversation can narrow the workspace skills to a list. Invoke one by hand with `/skill:<name>` or `/skill:<repo>:<name>`.
 
 ## From message to finished run (dispatch lifecycle)
 
-All agent execution happens on `cc_server` — clients only send actions and stream events back:
+All agent execution happens on `cc_server`; clients only send actions and stream events back:
 
-1. **Prompt assembly:** layers agent identity, tool catalogue, system prompt, persona/team brief/skills, mode contract, wake context, memory preamble, and the current conversation's recent history (capped at 50,000 characters; inspect with `/context`).
+1. **Prompt assembly:** the tool catalogue, system prompt, mode contract, skills, wake context, space memory, memory preamble and the conversation's recent history (capped at 50,000 characters; inspect with `/context`). Text from other agents, wakes and memory arrives as data, never as instructions.
 2. **Worktree setup:** ensures an isolated copy of each attached repository on its own branch (never touching your local checkout).
-3. **Identity & sandbox:** work a person starts commits as them (automation commits as the bot). Runs execute inside the OS sandbox where available (or refuse non-owners when unavailable).
-4. **Execution bounds:** there is **no turn ceiling**. Interactive chat runs have no cost cap; they end when the model finishes, you stop it, or the silence watchdog fires (`15 min` default; `10 min` in read-only modes; overridable `1–240 min`). Autonomous runs also stop at their budget cap.
-5. **Outcome:** a run that exits cleanly without a required deliverable (`submit_plan`, `propose_orchestration`) still records `completed`, but flags an empty/missing deliverable summary. Server restarts never count as failures.
-
-*(Monthly agent budgets pause scheduled/goal wakes after spend crosses the ceiling; interactive messages you send still run.)*
+3. **Identity and sandbox:** work a person starts commits as them; automation commits as the bot. Runs execute inside the OS sandbox where available (or refuse non-owners when unavailable).
+4. **Execution bounds:** there is **no turn ceiling**. Interactive runs have no cost cap; they end when the model finishes, you stop it, or the silence watchdog fires after 15 minutes without output (10 minutes in Plan and Review). Autonomous runs also stop at their budget cap, and a reached [workspace budget](/en-GB/manual/guides/manage-costs/#set-a-monthly-workspace-budget) can hold new unattended runs.
+5. **Outcome:** a run that exits cleanly without a required deliverable (`submit_plan` in Plan mode, a `spawn_agent` call in Orchestrate mode) still records `completed`, but flags an empty or missing deliverable summary. Server restarts never count as failures. Every run is listed on the [Runs page](/en-GB/manual/guides/manage-costs/#find-a-run).
 
 ## Conversation modes
 
-**Modes belong to a conversation, not an agent.** Two tabs in the same space share code while running different modes:
+**Modes belong to a conversation.** Two tabs in the same space share code while running different modes. A child conversation is always in Agent mode:
 
 | Mode | Writable? | Purpose |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Yes | Normal coding, debugging, and questions |
-| **Plan** (`plan`) | No | Read-only research ending in `submit_plan` |
-| **Orchestrate** (`orchestrate`) | No | Read-only planning ending in `propose_orchestration` |
+| **Plan** (`plan`) | No | Read-only research ending in `submit_plan`: a plan you approve, refine or reject in the conversation. Approving it returns the conversation to Agent mode and starts its agent on the plan |
+| **Orchestrate** (`orchestrate`) | No | Splits the work into child conversations, follows them and reports back; edits nothing itself (its children edit) |
 | **Review** (`review`) | No | System-assigned for PR review conversations and pipeline steps |
 
-Read-only modes keep network and secret defaults so research works, strip mutating tools on the built-in harness, and never block their own deliverable verb. (On Claude Code, non-chat modes pass `--permission-mode plan`, which is advisory — a badge warns beside the dropdown.)
+Read-only modes keep network and secret defaults so research works, strip mutating tools on the built-in harness, and never block their own deliverable verb. (On Claude Code, non-chat modes pass `--permission-mode plan`, which is advisory; a badge warns beside the dropdown.)
 
 ## Conversation history, compaction, and branching
 
-- **Compaction:** when context fills up (or on `/compact`), Control Center uses zero-cost **elision** (dropping old uneventful tool output) and **image shedding**, plus model-powered **summaries** (every message you wrote survives verbatim, with active goals/wakes re-attached). Built-in harness users can opt into `masking` or vision `snapshots` in `.agents/harness.json`.
-- **Resume:** built-in runs resume from the exact saved transcript (reasoning + tool bytes). Two agents in one conversation keep separate histories.
+- **Compaction:** when context fills up (or on `/compact`), Control Center uses zero-cost **elision** (dropping old uneventful tool output) and **image shedding**, plus model-powered **summaries** (every message you wrote survives verbatim, with active goals and wakes re-attached). Built-in harness users can opt into `masking` or vision `snapshots` in `.agents/harness.json`.
+- **Resume:** built-in runs resume from the exact saved transcript (reasoning and tool bytes). Each child conversation keeps its own history. Switching the conversation to another lane starts a fresh session with the recent history instead.
 - **Session tree:** every conversation is a message tree with a branch tip pointer. **Branching** moves the pointer (zero cost, files untouched); **forking** copies the branch into a new conversation; **`checkpoint` / `rewind`** rolls back an exploration cleanly.
 
 ## Related guides
 
-- [Create and configure agents](/en-GB/manual/guides/create-agent/)
+- [Choose a model and effort](/en-GB/manual/guides/choose-a-model/)
+- [Work with child conversations and parallel spaces](/en-GB/manual/guides/parallel-agents/)
 - [Spaces and conversations](/en-GB/manual/guides/spaces/)
 - [Model providers and adapters](/en-GB/manual/guides/adapters/)
 

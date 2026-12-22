@@ -31,7 +31,7 @@ void main() {
       workingDirectory: root.path,
       workspaceId: 'ws',
       conversationId: 'conv',
-      agentId: 'agent',
+      runRole: 'agent',
     );
   });
   tearDown(() => root.deleteSync(recursive: true));
@@ -214,7 +214,7 @@ void main() {
           scope: const ToolOutputScope(
             workspaceId: 'ws',
             conversationId: 'conv',
-            agentId: 'agent',
+            runRole: 'agent',
           ),
           toolName: 'bash',
           content: 'x' * 50,

@@ -64,7 +64,7 @@ const EdgeInsets _composerMargin = EdgeInsets.symmetric(
 /// A keyboard-first chat composer with multi-source `@` mentions, file attachments and
 /// (scaffolded) voice dictation.
 /// Usage: Composer( hint: 'Message #general… (@ to mention, / for commands)', sources: [
-/// AgentMentionSource(agents), SpaceMentionSource(spaces), FileMentionSource(search: (q) =>
+/// UserMentionSource(members), SpaceMentionSource(spaces), FileMentionSource(search: (q) =>
 /// searchWorkspaceFilesOverRpc(q)), ScratchpadMentionSource(scratchpad: pad, workspaceId:
 /// id), SlashCommandSource(commands), ], onSubmit: (submission) async { await
 /// sendUseCase.execute(content: submission.text, ...); }, )
@@ -95,6 +95,7 @@ class Composer extends ConsumerStatefulWidget {
     this.banner,
     this.clearOnSubmit = true,
     this.submitGuard,
+    this.sendBlockedReason,
     this.onEscape,
     this.attachmentUpload,
     this.attachmentDiscard,
@@ -222,6 +223,12 @@ class Composer extends ConsumerStatefulWidget {
   /// Decides whether a submission may be sent. False keeps the draft as it is
   /// and skips [onSubmit]; the guard tells the person why. Null sends all.
   final bool Function(ComposerSubmission submission)? submitGuard;
+
+  /// Why nothing can be sent right now (no model provider is connected), or
+  /// null. The send button is disabled with this as its tooltip and Enter
+  /// keeps the draft; the host says the same near the field, with what to do
+  /// about it.
+  final String? sendBlockedReason;
 
   /// Called instead of blurring when Escape is pressed and the mention popup
   /// is closed. History recall still yields to this, so a session that owns
@@ -1131,7 +1138,9 @@ class _ComposerState extends ConsumerState<Composer> {
   }
 
   Future<void> _submit() async {
-    if (_isSending || _blockedUploadMessage != null) {
+    if (_isSending ||
+        _blockedUploadMessage != null ||
+        widget.sendBlockedReason != null) {
       return;
     }
     final scope = widget.attachmentScope;
@@ -1820,9 +1829,7 @@ class _ComposerState extends ConsumerState<Composer> {
                 trailing: widget.trailing,
                 sending: _isSending,
                 canSend:
-                    !_isEmpty ||
-                    _attachments.isNotEmpty ||
-                    _dictation.isActive,
+                    !_isEmpty || _attachments.isNotEmpty || _dictation.isActive,
                 showStop:
                     widget.isBusy &&
                     _isEmpty &&
@@ -1832,7 +1839,7 @@ class _ComposerState extends ConsumerState<Composer> {
                 enableFilePicker: widget.enableFilePicker,
                 onPickFiles: _pickFiles,
                 onSubmit: _submit,
-                blockedMessage: blockedMessage,
+                blockedMessage: blockedMessage ?? widget.sendBlockedReason,
                 composerFocused: _composerFocused,
                 onDictationPartial: _applyDictationPartial,
                 expanded: widget.expanded,

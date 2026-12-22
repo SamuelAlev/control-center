@@ -23,10 +23,12 @@ class RpcMeetingRecordingControl implements MeetingRecordingControlPort {
   Future<String> startRecording({
     required String title,
     required String mode,
+    required bool noiseSuppression,
   }) async {
     final res = await _client.call('meeting.startRecording', {
       'title': title,
       'mode': mode,
+      'noise_suppression': noiseSuppression,
     });
     return res['meeting_id'] as String;
   }

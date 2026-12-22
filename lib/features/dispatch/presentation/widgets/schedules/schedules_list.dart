@@ -9,7 +9,6 @@ import 'package:control_center/features/dispatch/presentation/widgets/work_list_
 import 'package:control_center/features/dispatch/presentation/widgets/work_record_states.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -97,8 +96,9 @@ class SchedulesList extends ConsumerWidget {
 }
 
 /// One schedule in the list: the trigger in words (a cron's next three fire
-/// times in the viewer's zone), agent and conversation, owner, runs and
-/// skips, money of its cap, expiry, and its next fire at the end.
+/// times in the viewer's zone), conversation, owner, runs and
+/// skips, money of its cap, expiry, since when a stop holds it, and its next
+/// fire at the end.
 class ScheduleRow extends ConsumerWidget {
   /// Creates the row.
   const ScheduleRow({super.key, required this.rule, this.first = false});
@@ -115,11 +115,6 @@ class ScheduleRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final ws = rule.workspaceId;
     final locale = Localizations.localeOf(context).toString();
-    final agent =
-        ref.watch(
-          workAgentNameProvider((workspaceId: ws, agentId: rule.agentId)),
-        ) ??
-        l10n.workAgentUnknown;
     final where = ref.watch(
       workConversationLabelProvider((
         workspaceId: ws,
@@ -140,6 +135,7 @@ class ScheduleRow extends ConsumerWidget {
         ? upcomingFires(rule, DateTime.now().toUtc())
         : const <DateTime>[];
     final next = rule.nextFireAt;
+    final held = rule.heldSince;
     return WorkListRow(
       first: first,
       tag: CcStatusTag(
@@ -149,7 +145,6 @@ class ScheduleRow extends ConsumerWidget {
       title: scheduleTriggerSentence(context, rule) ?? rule.trigger,
       meta: [
         [
-          agent,
           ?where,
           if (owner != null) l10n.scheduleOwnedBy(owner),
         ].join(' · '),
@@ -166,6 +161,7 @@ class ScheduleRow extends ConsumerWidget {
           l10n.scheduleNextFires(
             fires.map((f) => workTimeLabel(context, f)).join(' · '),
           ),
+        if (held != null) l10n.scheduleHeldSince(workTimeLabel(context, held)),
       ],
       trailing: next == null || rule.status != WakeRuleStatus.active
           ? null

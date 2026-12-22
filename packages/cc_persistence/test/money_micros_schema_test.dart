@@ -100,14 +100,6 @@ void main() {
         .getSingle();
     expect(row.read<int>('cost_cap_micros'), 50000000);
     expect(row.read<int>('cost_micros'), 0);
-    // The agent stays; the monthly budget a person set in cents is not
-    // carried over and reads as unlimited until it is set again.
-    final agent = await db
-        .customSelect(
-          "SELECT monthly_budget_micros FROM agents WHERE id = 'a1'",
-        )
-        .getSingle();
-    expect(agent.read<int>('monthly_budget_micros'), 0);
     expect(await centsColumns(db), isEmpty);
   });
 }

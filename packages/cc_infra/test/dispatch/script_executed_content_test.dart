@@ -6,7 +6,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
@@ -47,6 +46,7 @@ import 'package:test/test.dart';
 
 import '../code_mode/code_mode_test_support.dart'
     show MemoryExecutions, MemoryStore;
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// A script's call to a tool that runs what it is handed (a `debug` program
@@ -106,8 +106,12 @@ void main() {
     AgentRunGateway? gateway,
   }) async {
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: HostExecutionGate(
           posture: HostExecutionPosture.offByOwner,
@@ -117,13 +121,10 @@ void main() {
                 required workspaceId,
                 required requestedByUserId,
                 required personalUserId,
-              }) async => const McpServerGrant(
-                workspace: {'srv'},
-                personal: {},
-              ),
+              }) async =>
+                  const McpServerGrant(workspace: {'srv'}, personal: {}),
         ),
         sandbox: _NoopSandbox(),
-        agentRepo: _UnusedAgentRepo(),
         runLogRepo: _RunLogs(),
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -139,7 +140,7 @@ void main() {
         mcpRegistry: McpToolRegistry(const [])
           ..setWorkspaceTools('ws-1', external),
         confirmationPort: approver,
-        autonomyResolver: autonomy == null ? null : (_, _, _) async => autonomy,
+        autonomyResolver: autonomy == null ? null : (_, _) async => autonomy,
         agentRunGateway: gateway,
         actionGuard: ActionGuardService(
           repository: _NoRules(),
@@ -170,11 +171,7 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'go',
       agentDirHostPath: dir.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent-1',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       spaceId: 'space-1',
       runLogId: 'run-1',
       mode: Mode.chat,
@@ -499,11 +496,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

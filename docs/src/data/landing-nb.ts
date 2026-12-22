@@ -156,11 +156,11 @@ export const nb: LandingCopy = {
       {
         title: "Bytte mellom kontoer",
         description:
-          "Velg hvilke kontoer hver agent kan bruke, og bytt mellom dem uten å miste konteksten i kjøringen.",
+          "Legg til flere kontoer for en leverandør, og bytt mellom dem uten å miste konteksten i kjøringen.",
         link: "Administrer modelltilbydere",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Redigering av kontogrupper i Control Center med tilgjengelige kontoer for en agent.",
+        alt: "Redigering av kontopooler i Control Center, med en leverandørs kontoer og rotasjon.",
       },
       {
         title: "Brukskvote",
@@ -190,13 +190,13 @@ export const nb: LandingCopy = {
         alt: "Oversikt i Control Center med aktive agenter og innsikt i kjøringene deres.",
       },
       {
-        title: "Redigering av ferdigheter og agenter",
+        title: "Modeller og ferdigheter",
         description:
-          "Rediger ferdigheter i arbeidsområdet og konfigurer modell, instruksjoner og tillatelser for hver agent.",
+          "Velg modell og resonneringsinnsats per samtale, sett arbeidsområdets standard, og rediger ferdigheter i arbeidsområdet.",
         link: "Administrer ferdigheter",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Ferdighetsredigering og agentinnstillinger i Control Center.",
+        alt: "Ferdighetsredigering og modellinnstillinger i Control Center.",
       },
     ],
     supporting: [
@@ -288,13 +288,13 @@ export const nb: LandingCopy = {
       {
         question: "Hvor mye kontroll har jeg over en agentkjøring?",
         answer:
-          "Hver samtale kan bruke Bare foreslå, Handle med godkjenning eller Handle fritt. Tillatelser og en sandkasse begrenser fortsatt lovlige handlinger; godkjenningsforespørsler uten en godkjenner avslås. Myke budsjettgrenser varsler, harde setter på pause, og kjøringer beholder en logg.",
+          "Hvert område kan bruke Bare foreslå, Handle med godkjenning eller Handle fritt. Tillatelser og en sandkasse begrenser fortsatt tillatte handlinger; godkjenningsforespørsler uten en godkjenner avslås. Et månedlig arbeidsområdebudsjett kan holde kjøringer uten tilsyn tilbake ved grensen; mål og tidsplaner stopper ved kostnadstakene sine, og hver kjøring beholder en logg.",
         links: [{ label: "Se kontrollene", href: "/nb-NO/#boundaries" }],
       },
       {
-        question: "Ansetter en Orchestrate-plan agenter automatisk?",
+        question: "Starter en plan arbeid automatisk?",
         answer:
-          "Nei. Orchestrate kan undersøke og foreslå roller, undersaker og en plan, men ansettelse venter på godkjenning. Plan Studio åpnes fra planraden i den opprinnelige samtalen; det å tildele en sak starter ikke en kjøring alene.",
+          "Nei. I Plan-modus undersøker agenten og leverer en plan i samtalen, og ingenting kjøres før du godkjenner den der; du kan også forbedre eller avvise den. Å tildele en sak alene starter heller ingen kjøring.",
         links: [{ label: "Følg eksempelflyten", href: "/nb-NO/#workflows" }],
       },
       {

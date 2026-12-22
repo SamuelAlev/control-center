@@ -267,7 +267,7 @@ String? invalidToolOutputScope(ToolOutputScope scope) {
   final ids = <(String, String?)>[
     ('workspace', scope.workspaceId),
     ('conversation', scope.conversationId),
-    ('agent', scope.agentId),
+    ('run role', scope.runRole),
   ];
   for (final (label, id) in ids) {
     if (id == null) {
@@ -390,8 +390,7 @@ class InMemoryToolOutputStore implements ToolOutputStore {
   @override
   Future<List<ToolOutputEntry>> list(ToolOutputScope scope) async => [
     for (final MapEntry(key: handle, value: e)
-        in (_entries[scope.key] ?? const <String, _InMemoryEntry>{})
-            .entries
+        in (_entries[scope.key] ?? const <String, _InMemoryEntry>{}).entries
             .toList()
             .reversed)
       ToolOutputEntry(
@@ -541,6 +540,6 @@ ToolOutputScope? buildToolOutputScope(HarnessToolContext context) {
   return ToolOutputScope(
     workspaceId: workspaceId,
     conversationId: context.conversationId,
-    agentId: context.agentId,
+    runRole: context.runRole,
   );
 }

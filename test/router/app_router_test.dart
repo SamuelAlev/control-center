@@ -85,7 +85,7 @@ GoRouter buildRouter({OnboardingGate gate = OnboardingGate.complete}) {
         builder: (_, _) => const SizedBox(),
       ),
       GoRoute(
-        path: settingsAgentsRoute(workspaceIdParam),
+        path: settingsModelsRoute(workspaceIdParam),
         builder: (_, _) => const SizedBox(),
       ),
       GoRoute(
@@ -432,19 +432,19 @@ void main() {
       expect(location, contains(settingsAdaptersRoute('ws-1')));
     });
 
-    testWidgets('/settings/agents navigates correctly', (tester) async {
+    testWidgets('/settings/workspace/models navigates correctly', (tester) async {
       final router = buildRouter();
       addTearDown(router.dispose);
 
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pump();
 
-      router.go(settingsAgentsRoute('ws-1'));
+      router.go(settingsModelsRoute('ws-1'));
       await tester.pump();
 
       final location = router.routerDelegate.currentConfiguration.uri
           .toString();
-      expect(location, contains(settingsAgentsRoute('ws-1')));
+      expect(location, contains(settingsModelsRoute('ws-1')));
     });
 
     testWidgets('/settings/repositories navigates correctly', (tester) async {
@@ -801,7 +801,7 @@ void main() {
         apiKeysRoute('ws-1'),
         settingsAppearanceRoute('ws-1'),
         settingsAdaptersRoute('ws-1'),
-        settingsAgentsRoute('ws-1'),
+        settingsModelsRoute('ws-1'),
         settingsReposRoute('ws-1'),
         settingsSkillsRoute('ws-1'),
         settingsMeetingsRoute('ws-1'),

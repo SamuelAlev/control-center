@@ -265,22 +265,19 @@ class RigOpenTool extends RigRunTool {
 
     final RigSpec spec;
     if (surface == 'terminal') {
-      final agentId = call.agentId;
-      final workdir = agentId == null
-          ? null
-          : _workdirOf?.call(
-              workspaceId: call.workspaceId,
-              agentId: agentId,
-              spaceId: call.spaceId,
-              conversationId: call.conversationId,
-            );
+      final workdir = _workdirOf?.call(
+        workspaceId: call.workspaceId,
+        spaceId: call.spaceId,
+        conversationId: call.conversationId,
+        runRole: call.runRole,
+      );
       // No opener and no repository: the machine carries nobody's
       // credentials, and its forge scope stays read.
       spec = RigSpec.exec(
         conversationId: call.spaceId,
         worktreePath: workdir,
         egressAllowlist: execRigEgressAllowlist(),
-      ).copyWith(agentId: call.agentId, slotId: kAgentTerminalSlotId);
+      ).copyWith(slotId: kAgentTerminalSlotId);
     } else {
       spec = agentRigSpec(
         call,

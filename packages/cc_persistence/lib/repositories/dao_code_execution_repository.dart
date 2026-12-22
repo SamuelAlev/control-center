@@ -189,7 +189,6 @@ class DaoCodeExecutionRepository implements CodeExecutionRepository {
       after: after,
       runId: query.runId,
       conversationId: query.conversationId,
-      agentId: query.agentId,
       spaceId: query.spaceId,
       toolCallId: query.toolCallId,
       hiddenSpaceIds: query.hiddenSpaceIds,

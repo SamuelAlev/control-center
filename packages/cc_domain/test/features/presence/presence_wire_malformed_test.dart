@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/presence/domain/value_objects/participant_presence.dart';
 import 'package:cc_domain/features/presence/domain/value_objects/presence_locus.dart';
 import 'package:test/test.dart';
@@ -27,14 +28,17 @@ void main() {
       );
     });
 
-    test('ticket and plan: wrong-typed ids read as absent', () {
+    test('ticket: a wrong-typed id reads as absent', () {
       expect(
         PresenceLocus.fromWire({'t': 'tk', 'id': <Object?>[]}),
         const TicketLocus(ticketId: ''),
       );
+    });
+
+    test('a locus kind this build no longer has is not a locus', () {
       expect(
-        PresenceLocus.fromWire({'t': 'plan', 'o': 'o1', 'n': 5}),
-        const PlanNodeLocus(orchestrationId: 'o1', nodeId: ''),
+        PresenceLocus.fromWire({'t': 'plan', 'o': 'o1', 'n': 'n1'}),
+        isNull,
       );
     });
 
@@ -48,5 +52,27 @@ void main() {
       SoftClaim.fromWire({'t': 3, 'id': 'tk-1'}),
       const SoftClaim(entityType: '', entityId: 'tk-1'),
     );
+  });
+
+  group('ParticipantPresence', () {
+    test('is people only', () {
+      expect(
+        () => ParticipantPresence.fromWire({'p': 'agent:c1', 'a': 'online'}),
+        throwsFormatException,
+      );
+      expect(
+        () => ParticipantPresence(
+          principal: const AgentPrincipal(conversationId: 'c1'),
+          displayName: 'main',
+          availability: PresenceAvailability.online,
+        ),
+        throwsArgumentError,
+      );
+      final person = ParticipantPresence.fromWire({
+        'p': 'user:u1',
+        'a': 'online',
+      });
+      expect(person.principal, const UserPrincipal('u1'));
+    });
   });
 }

@@ -8,42 +8,32 @@ final accountPoolsRepositoryProvider = Provider<RpcAccountPoolsRepository>(
   (ref) => RpcAccountPoolsRepository(ref.watch(rpcClientProvider)),
 );
 
-/// Identifies one editable pool: a lane, optionally narrowed to an agent.
+/// Identifies one editable pool: the workspace's pool for a lane.
 ///
-/// A value class rather than two family arguments because Riverpod keys
-/// families by equality — two records with the same lane and agent must resolve
-/// to the same provider, or the editor would re-fetch on every rebuild.
+/// A value class so Riverpod keys the family by equality: two scopes with the
+/// same lane resolve to the same provider.
 class AccountPoolScope {
   /// Creates an [AccountPoolScope].
-  const AccountPoolScope({required this.lane, this.agentId});
+  const AccountPoolScope({required this.lane});
 
   /// `claude-code`, or `harness:<providerId>`.
   final String lane;
-
-  /// The agent whose override is being edited, or null for the workspace's own.
-  final String? agentId;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AccountPoolScope &&
           runtimeType == other.runtimeType &&
-          lane == other.lane &&
-          agentId == other.agentId;
+          lane == other.lane;
 
   @override
-  int get hashCode => Object.hash(lane, agentId);
+  int get hashCode => lane.hashCode;
 }
-
-/// The pool configured for a scope, plus what it would inherit when unset.
-typedef AccountPoolView = ({AccountPool pool, AccountPool? inherited});
 
 /// Reads one scope's pool.
 final accountPoolProvider = FutureProvider.autoDispose
-    .family<AccountPoolView, AccountPoolScope>(
-      (ref, scope) => ref
-          .watch(accountPoolsRepositoryProvider)
-          .get(scope.lane, agentId: scope.agentId),
+    .family<AccountPool, AccountPoolScope>(
+      (ref, scope) => ref.watch(accountPoolsRepositoryProvider).get(scope.lane),
     );
 
 /// Whether [scope]'s pool is configured but every account on it is gone from
@@ -60,15 +50,14 @@ bool watchPoolNamesOnlyRemoved(
     ref
         .watch(accountPoolProvider(scope))
         .value
-        ?.pool
-        .namesOnlyRemoved(existingIds.toSet()) ??
+        ?.namesOnlyRemoved(existingIds.toSet()) ??
     false;
 
 /// Whether [scope]'s editor has anything to show: a choice between two or
 /// more credentials, or a pool naming only removed ones that must stay fixable.
 ///
-/// What a surface listing editors (the agent tab) asks to decide whether it
-/// has anything to list. An editor shown on its own page does not hide below
+/// What a surface listing editors asks to decide whether it has anything to
+/// list. An editor shown on its own page does not hide below
 /// two accounts: it stays, inert, and says a second account is needed.
 bool watchAccountPoolEditorVisible(
   WidgetRef ref,
@@ -81,16 +70,14 @@ bool watchAccountPoolEditorVisible(
 
 /// Writes a scope's pool and refreshes the read.
 ///
-/// A null [pool] clears it, which is how an agent goes back to inheriting the
-/// workspace's — distinct from an empty pool, which the server also treats as
-/// unconfigured but which the editor never writes deliberately.
+/// A null [pool] clears it, so every credential runs in its natural order —
+/// distinct from an empty pool, which the server also treats as unconfigured
+/// but which the editor never writes deliberately.
 Future<void> saveAccountPool(
   WidgetRef ref,
   AccountPoolScope scope,
   AccountPool? pool,
 ) async {
-  await ref
-      .read(accountPoolsRepositoryProvider)
-      .set(scope.lane, pool, agentId: scope.agentId);
+  await ref.read(accountPoolsRepositoryProvider).set(scope.lane, pool);
   ref.invalidate(accountPoolProvider(scope));
 }

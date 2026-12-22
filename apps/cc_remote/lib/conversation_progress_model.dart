@@ -7,7 +7,6 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_t
 ({int? usedTokens, int? windowTokens, bool measured}) progressContextReading(
   ConversationTokenTotals? totals,
   ContextInspection? inspection,
-  int? configuredWindow,
 ) {
   final reportedWindow = totals?.reportedWindowTokens;
   final serverWindow = inspection?.windowTokens;
@@ -15,8 +14,6 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_t
       ? reportedWindow
       : serverWindow != null && serverWindow > 0
       ? serverWindow
-      : configuredWindow != null && configuredWindow > 0
-      ? configuredWindow
       : null;
   final reported = totals?.reportedContextTokens;
   int? estimate;

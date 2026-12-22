@@ -37,7 +37,6 @@ extension _GatewayEnvironmentCommands on AgentRunGateway {
         spaceId: spaceId,
         conversationId: grant.conversationId,
         runId: grant.runLogId,
-        agentId: grant.agentId,
         mode: grant.mode,
         actingUserId: grant.actingUserId,
         autonomy: await AgentRunGateway._autonomyOf(grant),

@@ -28,6 +28,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_pa
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_host/cc_host.dart' show CcHostLog;
 import 'package:cc_persistence/database/workspace_database_manager.dart';
+import 'package:cc_persistence/repositories/dao_conversation_repository.dart';
 import 'package:cc_server_core/src/demo/demo_pr_cache.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 import 'package:uuid/uuid.dart';
@@ -68,7 +69,12 @@ class DemoReviewService {
   final _activePr = <String, String>{};
   static const _uuid = Uuid();
 
-  static const _agentId = 'demo-agent-reviewer';
+  /// The agent of the review space's standing conversation, which the demo
+  /// review's messages come from: an agent message names its conversation.
+  Future<String> _agentOf(_Session session) async =>
+      (await DaoConversationRepository(
+        _databases,
+      ).ensure(workspaceId: session.workspaceId, spaceId: session.spaceId)).id;
   static const _pipelineId = 'pr_review';
   static const _bugPath = 'evalkit/budget.py';
   static const _bugNeedle = '+ self._ledger.spent';
@@ -339,7 +345,7 @@ class DemoReviewService {
       workspaceId: session.workspaceId,
       spaceId: session.spaceId,
       content: finding.summary,
-      senderId: _agentId,
+      senderId: await _agentOf(session),
       senderType: 'agent',
       messageType: 'review_node',
       metadata: payload
@@ -381,7 +387,6 @@ class DemoReviewService {
         workspaceId: session.workspaceId,
         title: 'Review: PR #${session.prNumber}',
         artifactType: WorkProductType.report,
-        agentId: _agentId,
         createdAt: now,
         updatedAt: now,
       );
@@ -394,7 +399,7 @@ class DemoReviewService {
           revisionNumber: 1,
           content: document.toEnvelopeJsonString(),
           authorType: 'agent',
-          authorId: _agentId,
+          authorId: await _agentOf(session),
           summary: script.headline,
           createdAt: now,
         ),
@@ -406,7 +411,7 @@ class DemoReviewService {
         workspaceId: session.workspaceId,
         spaceId: session.spaceId,
         content: script.headline,
-        senderId: _agentId,
+        senderId: await _agentOf(session),
         senderType: 'agent',
         messageType: 'artifact',
         metadata: {'workProductId': productId, 'revisionId': revisionId},
@@ -415,7 +420,7 @@ class DemoReviewService {
         workspaceId: session.workspaceId,
         spaceId: session.spaceId,
         content: script.walkthrough,
-        senderId: _agentId,
+        senderId: await _agentOf(session),
         senderType: 'agent',
         messageType: 'review_summary',
         metadata: {
@@ -482,7 +487,6 @@ class DemoReviewService {
     final space = await _messaging.createSpace(
       session.workspaceId,
       reviewSpaceName(session.prNumber, session.title),
-      const [_agentId],
       repoIds: const [],
     );
     final association = await _reviewSpaces.create(

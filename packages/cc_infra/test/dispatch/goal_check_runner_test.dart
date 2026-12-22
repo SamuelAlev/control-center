@@ -78,7 +78,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'space-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         contract: GoalContract(checks: checks),
       );
 
@@ -227,7 +226,7 @@ void main() {
       ]);
       expect(outcome.results.single.passed, isTrue);
       expect(outcome.results.single.outputTail, 'ok');
-      expect(environments.calls.single, ('space-1', 'smoke', 'agent-1'));
+      expect(environments.calls.single, ('space-1', 'smoke', 'conv-1'));
       expect(manager.argvs, isEmpty, reason: 'no worktree sandbox needed');
     });
 

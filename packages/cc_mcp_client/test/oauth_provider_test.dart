@@ -169,8 +169,84 @@ void main() {
     metadataExtra = {'registration_endpoint': null};
     await expectLater(
       provider().begin(redirectUri: 'https://cc.example.com/cb', state: 's'),
-      throwsA(isA<OAuthException>()),
+      throwsA(isA<OAuthClientRegistrationException>()),
     );
+  });
+
+  group('a client registered in advance', () {
+    McpOAuthProvider configured({String? secret}) => McpOAuthProvider(
+      serverUrl: '$base/mcp',
+      tokenStore: store,
+      clientId: 'pre-registered',
+      clientSecret: secret,
+    );
+
+    test('signs in as itself: nothing is registered, and the client an '
+        'earlier sign-in used is not reused', () async {
+      // Even where registration would be refused or is not offered.
+      registrationStatus = 403;
+      const redirect = 'https://cc.example.com/oauth/mcp/callback';
+      await store.write(
+        McpOAuthProvider.oauthServerKey('$base/mcp'),
+        const McpOAuthToken(
+          accessToken: 'old',
+          clientId: 'client-1',
+          redirectUri: redirect,
+        ),
+      );
+      final subject = configured();
+      final pending = await subject.begin(redirectUri: redirect, state: 'st');
+      expect(
+        pending.authorizationUrl.queryParameters['client_id'],
+        'pre-registered',
+      );
+      expect(registrations, isEmpty);
+
+      final token = await subject.complete(pending, 'code-1');
+      expect(token.clientId, 'pre-registered');
+      expect(tokenCalls.single.form['client_id'], 'pre-registered');
+      expect(tokenCalls.single.form.containsKey('client_secret'), isFalse);
+      expect(tokenCalls.single.authorization, isNull);
+    });
+
+    test('sends its secret as HTTP Basic, on the exchange and the '
+        'refresh', () async {
+      metadataExtra = {
+        'token_endpoint_auth_methods_supported': [
+          'client_secret_basic',
+          'client_secret_post',
+        ],
+      };
+      final subject = configured(secret: 's3cret');
+      final pending = await subject.begin(
+        redirectUri: 'https://cc.example.com/cb',
+        state: 's',
+      );
+      await subject.complete(pending, 'code-1');
+      final basic =
+          'Basic ${base64.encode(utf8.encode('pre-registered:s3cret'))}';
+      expect(tokenCalls.single.authorization, basic);
+      expect(tokenCalls.single.form.containsKey('client_secret'), isFalse);
+
+      await subject.authHeaders();
+      expect(tokenCalls.last.form['grant_type'], 'refresh_token');
+      expect(tokenCalls.last.authorization, basic);
+    });
+
+    test('sends its secret in the form where the server takes only '
+        'that', () async {
+      metadataExtra = {
+        'token_endpoint_auth_methods_supported': ['client_secret_post'],
+      };
+      final subject = configured(secret: 's3cret');
+      final pending = await subject.begin(
+        redirectUri: 'https://cc.example.com/cb',
+        state: 's',
+      );
+      await subject.complete(pending, 'code-1');
+      expect(tokenCalls.single.authorization, isNull);
+      expect(tokenCalls.single.form['client_secret'], 's3cret');
+    });
   });
 
   test('a refused registration says what the server answered, as plain '
@@ -183,7 +259,7 @@ void main() {
     await expectLater(
       provider().begin(redirectUri: 'https://cc.example.com/cb', state: 's'),
       throwsA(
-        isA<OAuthException>().having(
+        isA<OAuthClientRegistrationException>().having(
           (e) => e.message,
           'message',
           allOf(

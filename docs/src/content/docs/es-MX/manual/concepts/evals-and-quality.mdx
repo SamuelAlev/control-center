@@ -2,14 +2,14 @@
 title: Evaluaciones y calidad
 description: Cómo miden las suites de evaluación de una sola tarea y las campañas de skills fijadas a revisiones el comportamiento de los agentes, y cómo leer su evidencia con cuidado.
 slug: es-MX/manual/conceptos/evaluaciones-y-calidad
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observabilidad → Calidad** registra dos tipos de controles de calidad: **suites de evaluación** de una sola tarea y **campañas de evaluación de skills** emparejadas.
 
 ## Suites de evaluación
 
-Con **una suite de evaluación** se define una prueba repetible contra un agente: prompt, agente y modo objetivo, fixture opcional en un SHA fijado y calificadores (primero las verificaciones deterministas y, para el resto, un juez por rúbrica de LLM). Los espacios de trabajo nuevos incluyen cinco suites iniciales que cubren propuestas de orquestación, revisiones de búsqueda de errores, el modo plan de solo lectura, la salida del plan y los ciclos de ida y vuelta de tickets. *(Nota: el servidor no puede ejecutar suites directamente por ahora; al hacer clic en **Ejecutar** se reporta `"Couldn't run the suite"`.)*
+Una **suite de evaluación** define una prueba repetible contra un agente: prompt, agente y modo objetivo, fixture opcional en un SHA fijado y calificadores (primero las verificaciones deterministas y, para el resto, un juez por rúbrica de LLM). Los espacios de trabajo nuevos incluyen cinco suites iniciales que cubren la delegación en conversaciones hijas, revisiones de búsqueda de errores, el modo Plan de solo lectura, la salida del plan y los ciclos de ida y vuelta de tickets. *(Nota: por ahora el servidor no puede ejecutar suites directamente; al hacer clic en **Ejecutar** se informa `"Couldn't run the suite"`.)*
 
 ## Campañas de skills
 

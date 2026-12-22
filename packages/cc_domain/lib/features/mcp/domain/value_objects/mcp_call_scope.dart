@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
     show McpServerGrant, McpToolView;
 
@@ -14,8 +15,8 @@ class McpCallScope {
   /// Creates a call scope. Empty strings are treated as absent.
   const McpCallScope({
     this.workspaceId,
-    this.agentId,
     this.conversationId,
+    this.runRole,
     this.spaceId,
     this.attested = false,
     this.personalMcpUserId,
@@ -99,12 +100,14 @@ class McpCallScope {
   /// `workspace_id` argument have it overridden to this value.
   final String? workspaceId;
 
-  /// The calling agent's id, injected into an empty `agent_id` argument.
-  final String? agentId;
-
   /// The conversation (message stream) the agent's run belongs to, injected
   /// into an empty `conversation_id` argument.
   final String? conversationId;
+
+  /// What the calling run does in [conversationId]: its agent's work, or a
+  /// check. The agent is the conversation; a tool that acts as it reads
+  /// [conversationId] and this from the scope, never from a model argument.
+  final RunRole? runRole;
 
   /// The space that conversation lives in, injected into an empty `space_id`
   /// argument.
@@ -119,16 +122,23 @@ class McpCallScope {
   /// Whether any component is present.
   bool get isEmpty =>
       (workspaceId == null || workspaceId!.isEmpty) &&
-      (agentId == null || agentId!.isEmpty) &&
       (conversationId == null || conversationId!.isEmpty) &&
+      runRole == null &&
       (spaceId == null || spaceId!.isEmpty);
 
+  /// The scope key ([firstMissing]) of the calling run's [runRole].
+  static const String runRoleKey = 'run_role';
+
   /// The first required identity field absent from this trusted context.
+  ///
+  /// Keys are `workspace_id`, `conversation_id`, `space_id` and [runRoleKey];
+  /// a tool that acts as the calling agent requires both `conversation_id`
+  /// and [runRoleKey].
   String? firstMissing(Iterable<String> keys) {
     for (final key in keys) {
       final value = switch (key) {
         'workspace_id' => workspaceId,
-        'agent_id' => agentId,
+        runRoleKey => runRole?.wire,
         'conversation_id' => conversationId,
         'space_id' => spaceId,
         _ => null,
@@ -181,7 +191,6 @@ class McpCallScope {
       }
     }
 
-    fillIfEmpty('agent_id', agentId);
     fillIfEmpty('conversation_id', conversationId);
     fillIfEmpty('space_id', spaceId);
     // The calling run's own conversation, for a tool that bounds what it
@@ -195,16 +204,16 @@ class McpCallScope {
         scoped.remove(callerConversationKey);
       }
     }
-    // Delegation identities name the CALLER on every tool that declares them,
-    // never a model-chosen value: they drive sender attribution, the per-pair
-    // rate limit, the cycle chain and the autonomy/budget lookups. With no
-    // trusted caller the model's value is dropped, so the tool refuses for a
-    // missing argument instead of acting as whoever the model named.
+    // Caller identities name the CALLER on every tool that declares them,
+    // never a model-chosen value: they drive sender attribution and the
+    // per-pair rate limit. With no trusted caller the model's value is
+    // dropped, so the tool refuses for a missing argument instead of acting
+    // as whoever the model named.
     for (final key in callerIdentityKeys) {
       if (!props.containsKey(key)) {
         continue;
       }
-      final caller = agentId;
+      final caller = conversationId;
       if (caller == null || caller.isEmpty) {
         scoped.remove(key);
       } else {
@@ -221,19 +230,16 @@ class McpCallScope {
   static const String callerConversationKey = 'caller_conversation_id';
 
   /// Arguments that always name the calling agent and are therefore FORCED to
-  /// [agentId] by [apply], whatever the tool's `forcedScopeKeys` say.
+  /// its principal id, [conversationId], by [apply], whatever the tool's
+  /// `forcedScopeKeys` say.
   ///
   /// A tool that names its caller under one of these keys gets the forcing,
   /// and the hiding from the model-facing schema wherever the run can supply
-  /// the agent, by declaring the key; nothing else to opt into. A tool whose
-  /// caller argument is called `agent_id` lists it in `forcedScopeKeys`
-  /// instead (most tools use `agent_id` for a target). Every tool declaring
-  /// one of these keys means "the agent calling": the sender of a message
-  /// (`send_message`, `add_review_node`), the asker of a peer review, the
-  /// reviewer recording a verdict.
+  /// the agent, by declaring the key; nothing else to opt into. Every tool
+  /// declaring one of these keys means "the agent calling": the sender of a
+  /// message (`send_message`, `add_review_node`), the requester, the reviewer
+  /// recording a verdict.
   static const Set<String> callerIdentityKeys = {
-    'from_agent_id',
-    'delegated_by_agent_id',
     'sender_id',
     'requester_id',
     'reviewer_id',
@@ -244,8 +250,8 @@ class McpCallScope {
       identical(this, other) ||
       other is McpCallScope &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
           conversationId == other.conversationId &&
+          runRole == other.runRole &&
           spaceId == other.spaceId &&
           attested == other.attested &&
           personalMcpUserId == other.personalMcpUserId &&
@@ -258,8 +264,8 @@ class McpCallScope {
   @override
   int get hashCode => Object.hash(
     workspaceId,
-    agentId,
     conversationId,
+    runRole,
     spaceId,
     attested,
     personalMcpUserId,

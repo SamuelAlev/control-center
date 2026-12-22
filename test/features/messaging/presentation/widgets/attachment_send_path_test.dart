@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,19 +76,15 @@ void main() {
       expect(queue.state, isEmpty);
     });
 
-    test('carries mentions and refs alongside', () {
+    test('carries refs and attachments alongside', () {
       queue.enqueue(
         workspaceId: 'workspace-a',
         conversationId: 'conv-1',
         content: 'ship it',
-        structuredMentions: [
-          const StructuredMention(agentId: 'a1', raw: '@dev'),
-        ],
         entityRefs: [const EntityRef(type: EntityRefType.ticket, id: 't1')],
         attachments: [_image('a.png')],
       );
       final parked = queue.state.single;
-      expect(parked.structuredMentions, hasLength(1));
       expect(parked.entityRefs, hasLength(1));
       expect(parked.attachments, hasLength(1));
     });

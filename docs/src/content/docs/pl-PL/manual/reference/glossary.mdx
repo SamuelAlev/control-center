@@ -2,7 +2,7 @@
 title: Słownik
 description: Proste definicje kluczowych pojęć używanych w Control Center.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/slownik
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Obszar roboczy", "Odrębny obszar projektu z własną bazą danych dla agentów, repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od /workspaces/<id>."],
+["Obszar roboczy", "Odrębny obszar projektu z własną bazą danych dla repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od /workspaces/<id>."],
 ["Właściciel serwera", "Osoba, która jako pierwsza skonfigurowała serwer. Tylko ona tworzy obszary robocze oraz zatwierdza lub uruchamia wykonanie na maszynie hosta poza piaskownicą (różni się od administratora obszaru roboczego)."],
 ["Rola w obszarze roboczym", "Poziom uprawnień członka w obszarze roboczym: właściciel, administrator, członek, przeglądający lub gość."],
 ["Uprawnienie do repozytorium", "Dostęp do repozytorium w obszarze roboczym: brak, odczyt, recenzja lub zapis. Dostęp do kodu nadal wymaga odczytu na własnym logowaniu do hosta kodu."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Klucz podpisu commitów", "Klucz podpisu SSH wygenerowany i przechowywany na serwerze w Ustawienia → Ty → Commity, którym podpisujesz commity na GitHubie lub GitLabie."],
 ["Przestrzeń", "Miejsce, w którym osoby i agenci współpracują nad jednym tematem, współdzieląc izolowane kopie repozytoriów między swoimi rozmowami."],
 ["Folder paska bocznego", "Folder obszaru roboczego grupujący przestrzenie na pasku bocznym. Jest prywatny, dopóki nie zostanie udostępniony; role folderu przechodzą na przestrzenie w nim umieszczone."],
-["Rozmowa", "Strumień wiadomości w przestrzeni, z własną historią i trybem."],
+["Rozmowa", "Pojedynczy strumień wiadomości w przestrzeni, z własną historią, trybem i jednym agentem. Może mieć rozmowy podrzędne."],
 ["Wątek", "Rozmowa niezagnieżdżona, zakotwiczona w jednej wiadomości innej rozmowy, zaczynająca się od świeżego kontekstu agenta."],
-["Tryb", "Zachowanie w ramach rozmowy: Agent (zapis), Plan (tylko do odczytu), Orkiestruj (tylko do odczytu) lub ustawiana przez system Recenzja (tylko do odczytu)."],
-["Dokument", "Strona Markdown z podstronami, historią i edycją na żywo. Jest prywatna, dopóki nie zostanie udostępniona osobom, agentom lub obszarowi roboczemu."],
+["Tryb", "Zachowanie w ramach rozmowy: Agent (zapis), Plan (tylko do odczytu, kończy się planem, który zatwierdzasz), Orkiestracja (dzieli pracę na rozmowy podrzędne i sama niczego nie edytuje) albo ustawiany przez system Przegląd (tylko do odczytu)."],
+["Dokument", "Strona Markdown z podstronami, historią i edycją na żywo. Jest prywatna, dopóki nie zostanie udostępniona osobom lub obszarowi roboczemu."],
 ["Tablica", "Dokument typu tablica do rysowania z kształtami, strzałkami, rysunkami, osadzonymi multimediami i tekstem, udostępniany jak każdy inny dokument."],
 ["Podążanie, sterowanie i przejęcie", "Podążanie odzwierciedla ekran współpracownika. Sterowanie przekazuje działającemu agentowi wskazówki. Przejęcie wstrzymuje uruchomienia, abyś mógł bezpiecznie edytować katalog roboczy."],
-["Agent", "Pracownik AI w obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem."],
-["Adapter", "Runner, który wykonuje agenta: Control Center (built-in) lub Claude Code."],
+["Agent", "Model pracujący w jednej rozmowie. Rozmowa ma jednego agenta, a każda wiadomość, którą osoba pisze w rozmowie, trafia do niego."],
+["Rozmowa podrzędna", "Rozmowa, którą agent innej rozmowy uruchomił do części zadania, z własnym tytułem, zadaniem, modelem i historią. Jest zagnieżdżona w swojej rozmowie nadrzędnej i przekazuje raport, gdy się zakończy."],
+["Kontroler", "Uruchomienie tylko do odczytu w sprawdzanej rozmowie, ze świeżą historią, które ocenia twierdzenie celu lub pracę agenta."],
+["Model i wysiłek", "Model, na którym działa rozmowa, i to, jak mocno rozumuje. Ustawiane dla każdej rozmowy z pola wiadomości, z domyślnym ustawieniem obszaru roboczego."],
+["Adapter", "Adapter, na którym działa model: Control Center (built-in) albo Claude Code."],
 ["Pula kont", "Wiele logowań do jednego dostawcy albo do Claude Code, rotowanych jako przypisane, rotacyjnie lub jedno naraz."],
-["Umiejętność", "Wielokrotnego użytku zestaw instrukcji, skanowany i przypinany do commita przy instalacji z GitHuba (lub wczytywany z folderu umiejętności repozytorium)."],
-["Zespół", "Nazwana grupa agentów z liderem. Zgłoszenia przypisane do zespołu budzą jego lidera."],
-["Uruchomienie", "Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem."],
+["Umiejętność", "Wielokrotnego użytku zestaw instrukcji, zainstalowany dla obszaru roboczego z GitHuba (przeskanowany i przypięty do commita) albo dostarczony w folderze umiejętności repozytorium."],
+["Uruchomienie", "Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem, wymienione na stronie Uruchomienia."],
 ["Wybudzenie", "Trwałe żądanie w bazie danych, aby uruchomić lub kontynuować uruchomienie agenta o czasie lub przy zdarzeniu; przetrwa restarty serwera."],
 ["Harmonogram", "Reguła budząca agenta w interwale, według cron, o czasie lub po samodzielnie ustalonym opóźnieniu, z limitami uruchomień i kosztów."],
 ["Obserwacja", "Reguła budząca agenta, gdy zaktualizuje się sprawdzenie, recenzja lub scalenie PR-a, zadanie środowiska, zgłoszenie albo uruchomienie potoku."],
 ["Cel", "Praca, do której agent wraca w ograniczonych uruchomieniach, aż sprawdzenia i recenzja potwierdzą jej ukończenie albo osoba ją zamknie."],
-["Pytanie", "Śledzone pytanie do agenta-partnera w Ogólne → Pytania; budzi pytającego agenta raz, z wynikiem."],
-["Propozycja usprawnienia", "Sugerowana zmiana pamięci, polityki, notatki agenta lub umiejętności, wygenerowana po zweryfikowanym celu lub przy /refine. Wymaga akceptacji człowieka."],
-["Pamięć", "Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, aktywne polityki wstrzykiwane zawsze oraz prywatne notatniki agentów."],
-["Plan Studio", "Wizualny edytor grafów do sprawdzania, szacowania, porównywania, edycji i zatwierdzania planów oraz playbooków."],
-["Orkiestracja", "Duży cel rozbity na role, podzgłoszenia i etap syntezy. Zatwierdzenie zamienia go deterministycznie w potok."],
+["Raport", "Ostateczna odpowiedź rozmowy podrzędnej na zadanie, które przydzieliła jej rozmowa nadrzędna; trafia do rozmowy nadrzędnej i wybudza jej agenta."],
+["Propozycja usprawnienia", "Sugerowana zmiana pamięci, polityki albo umiejętności, powstała po zweryfikowanym celu lub przy /refine. Wymaga akceptacji człowieka."],
+["Pamięć", "Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, zawsze wstrzykiwane aktywne polityki oraz bieżące notatki roboczne każdej rozmowy."],
+["Pamięć przestrzeni", "Tekst Markdown przestrzeni oraz dołączone zgłoszenia i dokumenty, czytane przez każde uruchomienie w przestrzeni."],
+["Plan", "To, co dostarcza rozmowa w trybie Plan: cel, kroki i wyjaśnienia, które osoba zatwierdza, poprawia lub odrzuca w rozmowie. Zatwierdzenie uruchamia agenta rozmowy na tym planie."],
 ["Potok", "Wielokrotnego użytku przepływ pracy DAG z uruchomień agentów, skryptów, routerów i zatwierdzeń, uruchamiany ręcznie lub automatycznie."],
+["Węzeł Agent", "Węzeł potoku z instrukcjami, modelem i umiejętnościami, do których łączą się kroki uruchamiające agenta. Nigdy sam nie działa."],
 ["Klasa akcji", "Jedna z 18 zamkniętych kategorii skutków (na przykład gitPush lub fileDelete), które zabezpieczenia dopuszczają, pytają o zgodę albo odrzucają."],
 ["Stała zgoda", "Tymczasowa, wąska reguła przestrzeni, tworzona po kliknięciu Zatwierdź na 8 godzin na karcie zatwierdzenia. Nigdy nie nadpisuje Odmów."],
-["Pokrętło autonomii", "Ustawienie dla pary przestrzeń–agent: Domyślne, Tylko propozycje, Działa po zatwierdzeniu lub Działa swobodnie."],
+["Pokrętło autonomii", "Ustawienie przestrzeni dla jej agentów, określające, jak daleko mogą działać samodzielnie: Domyślny, Tylko propozycje, Działa po zatwierdzeniu albo Działa swobodnie."],
 ["Piaskownica", "Ograniczenie na poziomie systemu wokół poleceń agenta (Seatbelt na macOS, bubblewrap na Linux i WSL2). Bez niego uruchamiają się tylko uruchomienia właściciela serwera."],
 ["Brama uruchomienia agenta", "Punkt końcowy serwera pośredniczący w pobieraniu Gita przez agentów i wysyłaniu do GitHuba, sprawdzający zabezpieczenia z tokenami przechowywanymi przez serwer."],
 ["Rig", "Jednorazowa maszyna, którą agent steruje na żywo (przeglądarka, pulpit Linux, Android, iOS Simulator lub terminal w maszynie wirtualnej)."],
 ["Obudowa", "Izolowana granica rigu opartego na maszynie wirtualnej: własne jądro, jednorazowy dysk i sieć domyślnie blokująca ruch."],
 ["Środowisko", "Definicja w obszarze roboczym stosu uruchomieniowego przestrzeni (compose, CLI, proces, zadanie lub aplikacja desktopowa), na hoście lub w rigu."],
 ["Tryb kodu", "Narzędzie repl, które uruchamia zablokowany skrypt JavaScript wywołujący inne narzędzia i zwracający tylko to, czego agent potrzebuje."],
-["Narzędzie bezpośrednie", "Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, ask_user, task, todo_write, search_memory, send_message, czasowniki trybu)."],
+["Narzędzie bezpośrednie", "Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, ask_user, spawn_agent, todo_write, search_memory, send_message, czasowniki trybu)."],
 ["Narzędzie tylko w skrypcie", "Narzędzie osiągalne wyłącznie z wnętrza skryptu repl, gdy dostępny jest tryb kodu (w przeciwnym razie ładowane przy pierwszym użyciu)."],
 ["Wywołanie zagnieżdżone", "Wywołanie narzędzia wykonane wewnątrz skryptu repl; przechodzi przez ten sam filtr trybu, zabezpieczenia i zapytania o zatwierdzenie co wywołanie bezpośrednie."],
 ["Runner trybu kodu", "cc_codemode, dołączony proces, który wykonuje skrypty repl w blokadzie systemowej."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Obszary robocze i osoby
 
-**Obszar roboczy**: Odrębny obszar projektu z własną bazą danych dla agentów, repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od `/workspaces/<id>`. Zobacz [Obszary robocze i wieloosobowość](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
+**Obszar roboczy**: Odrębny obszar projektu z własną bazą danych dla repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od `/workspaces/<id>`. Zobacz [Obszary robocze i wieloosobowość](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
 
 **Właściciel serwera**: Osoba, która jako pierwsza skonfigurowała serwer. Tylko ona tworzy obszary robocze oraz zatwierdza lub uruchamia wykonanie na maszynie hosta poza piaskownicą (różni się od administratora obszaru roboczego). Zobacz [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Folder paska bocznego**: Folder obszaru roboczego grupujący przestrzenie na pasku bocznym. Prywatny, dopóki nie zostanie udostępniony; role folderu przechodzą na przestrzenie w nim umieszczone.
 
-**Rozmowa**: Strumień wiadomości w przestrzeni, z własną historią i trybem.
+**Rozmowa**: Pojedynczy strumień wiadomości w przestrzeni, z własną historią, trybem i jednym agentem. Może mieć rozmowy podrzędne.
 
 **Wątek**: Rozmowa niezagnieżdżona, zakotwiczona w jednej wiadomości innej rozmowy, zaczynająca się od świeżego kontekstu agenta.
 
-**Tryb**: Zachowanie w ramach rozmowy: **Agent** (zapis), **Plan** (tylko do odczytu), **Orkiestruj** (tylko do odczytu) lub ustawiana przez system **Recenzja** (tylko do odczytu). Zobacz [Jak działają agenty](/pl-PL/podrecznik/koncepcje/model-agentow/#tryby-rozmowy).
+**Tryb**: Zachowanie w ramach rozmowy: **Agent** (zapis), **Plan** (tylko do odczytu, kończy się planem, który zatwierdzasz), **Orkiestracja** (dzieli pracę na rozmowy podrzędne i sama niczego nie edytuje) albo ustawiany przez system **Przegląd** (tylko do odczytu). Zobacz [Jak działają agenty](/pl-PL/podrecznik/koncepcje/model-agentow/#tryby-rozmowy).
 
-**Dokument**: Strona Markdown z podstronami, historią i edycją na żywo. Prywatna, dopóki nie zostanie udostępniona osobom, agentom lub obszarowi roboczemu. Zobacz [Dokumenty i tablice](/pl-PL/podrecznik/poradniki/dokumenty/).
+**Dokument**: Strona Markdown z podstronami, historią i edycją na żywo. Jest prywatna, dopóki nie zostanie udostępniona osobom lub obszarowi roboczemu. Zobacz [Dokumenty i tablice](/pl-PL/podrecznik/poradniki/dokumenty/).
 
 **Tablica**: Dokument typu tablica do rysowania z kształtami, strzałkami, rysunkami, osadzonymi multimediami i tekstem, udostępniany jak każdy inny dokument.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenci i uruchomienia
 
-**Agent**: Pracownik AI w obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem. Zobacz [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/).
+**Agent**: Model pracujący w jednej rozmowie. Rozmowa ma jednego agenta, a każda wiadomość, którą osoba pisze w rozmowie, trafia do niego. Zobacz [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/).
 
-**Adapter**: Runner, który wykonuje agenta: **Control Center (built-in)** lub **Claude Code**. Zobacz [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/).
+**Rozmowa podrzędna**: Rozmowa, którą agent innej rozmowy uruchomił do części zadania, z własnym tytułem, zadaniem, modelem i historią. Jest zagnieżdżona w swojej rozmowie nadrzędnej i przekazuje raport, gdy się zakończy. Zobacz [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/).
+
+**Kontroler**: Uruchomienie tylko do odczytu w sprawdzanej rozmowie, ze świeżą historią, które ocenia twierdzenie celu lub pracę agenta.
+
+**Model i wysiłek**: Model, na którym działa rozmowa, i to, jak mocno rozumuje. Ustawiane dla każdej rozmowy z pola wiadomości, z domyślnym ustawieniem obszaru roboczego. Zobacz [Wybierz model i wysiłek](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/).
+
+**Adapter**: Adapter, na którym działa model: **Control Center (built-in)** albo **Claude Code**. Zobacz [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/).
 
 **Pula kont**: Wiele logowań do jednego dostawcy lub do Claude Code, rotowanych jako przypisane, rotacyjnie albo jedno naraz.
 
-**Umiejętność**: Wielokrotnego użytku zestaw instrukcji, skanowany i przypinany do commita przy instalacji z GitHuba (lub wczytywany z folderu umiejętności repozytorium). Zobacz [Instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
+**Umiejętność**: Wielokrotnego użytku zestaw instrukcji, zainstalowany dla obszaru roboczego z GitHuba (przeskanowany i przypięty do commita) albo dostarczony w folderze umiejętności repozytorium. Zobacz [Instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
 
-**Zespół**: Nazwana grupa agentów z liderem. Zgłoszenia przypisane do zespołu budzą jego lidera. Zobacz [Tworzenie i konfigurowanie agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/#zbuduj-zespół-agentów).
-
-**Uruchomienie**: Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem.
+**Uruchomienie**: Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem, wymienione na stronie Uruchomienia. Zobacz [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#znajdź-uruchomienie).
 
 **Wybudzenie**: Trwałe żądanie w bazie danych, aby uruchomić lub kontynuować uruchomienie agenta o czasie lub przy zdarzeniu; przetrwa restarty serwera. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Cel**: Praca, do której agent wraca w ograniczonych uruchomieniach, aż sprawdzenia i recenzja tylko do odczytu potwierdzą jej ukończenie albo osoba ją zamknie. Zobacz [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/).
 
-**Pytanie**: Śledzone pytanie do agenta-partnera w **Ogólne → Pytania**; budzi pytającego agenta raz, z wynikiem.
+**Raport**: Ostateczna odpowiedź rozmowy podrzędnej na zadanie, które przydzieliła jej rozmowa nadrzędna; trafia do rozmowy nadrzędnej i wybudza jej agenta.
 
-**Propozycja usprawnienia**: Sugerowana zmiana pamięci, polityki, notatki agenta lub umiejętności, wygenerowana po zweryfikowanym celu albo przy `/refine`. Wymaga akceptacji człowieka.
+**Propozycja usprawnienia**: Sugerowana zmiana pamięci, polityki albo umiejętności, powstała po zweryfikowanym celu lub przy `/refine`. Wymaga akceptacji człowieka.
 
-**Pamięć**: Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, aktywne polityki wstrzykiwane zawsze oraz prywatne notatniki agentów. Zobacz [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/).
+**Pamięć**: Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, zawsze wstrzykiwane aktywne polityki oraz bieżące notatki roboczne każdej rozmowy. Zobacz [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/).
 
-**Plan Studio**: Wizualny edytor grafów do sprawdzania, szacowania, porównywania, edycji i zatwierdzania planów oraz playbooków. Zobacz [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
+**Pamięć przestrzeni**: Tekst Markdown przestrzeni oraz dołączone zgłoszenia i dokumenty, czytane przez każde uruchomienie w przestrzeni. Zobacz [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/#zachowaj-pamięć-przestrzeni).
 
-**Orkiestracja**: Duży cel rozbity na role, podzgłoszenia i etap syntezy. Zatwierdzenie zamienia go deterministycznie w potok.
+**Plan**: To, co dostarcza rozmowa w trybie Plan: cel, kroki i wyjaśnienia, które osoba zatwierdza, poprawia lub odrzuca w rozmowie. Zatwierdzenie uruchamia agenta rozmowy na tym planie. Zobacz [Planuj przed budową](/pl-PL/podrecznik/poradniki/przestrzenie/#planuj-przed-budowaniem).
 
-**Potok**: Wielokrotnego użytku przepływ pracy DAG z uruchomień agentów, skryptów, routerów i zatwierdzeń, uruchamiany ręcznie lub automatycznie. Zobacz [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/).
+**Potok**: Wielokrotnego użytku przepływ pracy DAG z uruchomień agentów, skryptów, routerów i zatwierdzeń, uruchamiany ręcznie lub automatycznie. Zobacz [Zgłoszenia, potoki i rozmowy podrzędne](/pl-PL/podrecznik/koncepcje/zgloszenia/).
+
+**Węzeł Agent**: Węzeł potoku z instrukcjami, modelem i umiejętnościami, do których łączą się kroki uruchamiające agenta. Nigdy sam nie działa. Zobacz [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/#zdefiniuj-agenta-którego-uruchamia-krok).
 
 ## Bezpieczeństwo i maszyny
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Stała zgoda**: Tymczasowa, wąska reguła przestrzeni, tworzona po kliknięciu **Zatwierdź na 8 godzin** na karcie zatwierdzenia. Nigdy nie nadpisuje **Odmów**.
 
-**Pokrętło autonomii**: Ustawienie dla pary przestrzeń–agent: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
+**Pokrętło autonomii**: Ustawienie przestrzeni dla jej agentów: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
 
 **Piaskownica**: Ograniczenie na poziomie systemu wokół poleceń agenta (Seatbelt na macOS, bubblewrap na Linux/WSL2). Bez niego uruchamiają się tylko uruchomienia właściciela serwera.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Tryb kodu**: Narzędzie `repl`, które uruchamia zablokowany skrypt JavaScript wywołujący inne narzędzia i zwracający tylko to, czego agent potrzebuje. Zobacz [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
-**Narzędzie bezpośrednie**: Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, czasowniki trybu).
+**Narzędzie bezpośrednie**: Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, czasowniki trybu).
 
 **Narzędzie tylko w skrypcie**: Narzędzie osiągalne wyłącznie z wnętrza skryptu `repl`, gdy dostępny jest tryb kodu (w przeciwnym razie ładowane przy pierwszym użyciu).
 

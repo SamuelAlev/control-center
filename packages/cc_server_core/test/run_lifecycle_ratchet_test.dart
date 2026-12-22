@@ -160,6 +160,11 @@ final RegExp _completedSubscription = RegExp(
 const Map<String, String> _dispatchAllowlist = {
   'packages/cc_infra/lib/src/messaging/messaging_service.dart':
       'The definition, and the conversation-send path a person starts.',
+  'packages/cc_infra/lib/src/messaging/messaging_retry.dart':
+      "A person's retry of a failed turn (a part of messaging_service.dart).",
+  'packages/cc_infra/lib/src/messaging/messaging_plan_refinement.dart':
+      "A person's feedback on a plan, run in the plan's conversation (a part "
+      'of messaging_service.dart).',
   'packages/cc_server_core/lib/src/runtime/server_wake_queue_wiring.dart':
       'The wake drain: the one place a queued wake becomes a run.',
   'packages/cc_server_core/lib/src/cc_server_runtime.dart':

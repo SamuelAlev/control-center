@@ -6,7 +6,7 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_removal.da
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {

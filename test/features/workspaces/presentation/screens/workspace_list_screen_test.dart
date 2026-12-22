@@ -9,10 +9,10 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/server_switch_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/workspaces/presentation/screens/workspace_list_screen.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -76,13 +76,11 @@ Widget _wrap({
         (ref) => const EmptyPrReviewRepository(),
       ),
       workspacesProvider.overrideWith((ref) => workspacesStream),
-      // Per-row repo + agent counts read reposForWorkspaceProvider /
-      // workspaceAgentsProvider, which now flow over the RPC-flipped repository
-      // providers (composition flip) and would try to open an in-process host.
-      // Stub both to empty streams — the counts are presentational and not
-      // under test here.
+      // The per-row repo, member and skill counts read over RPC. Stub them
+      // empty: the counts are presentational and not under test here.
       reposForWorkspaceProvider.overrideWith((ref, _) => const Stream.empty()),
-      workspaceAgentsProvider.overrideWith((ref, _) => const Stream.empty()),
+      workspaceMembersProvider.overrideWith((ref, _) => const Stream.empty()),
+      skillListProvider.overrideWith((ref, _) async => const []),
       activeWorkspaceIdProvider.overrideWith(
         () => _FixedWorkspaceId(activeId ?? 'ws1'),
       ),

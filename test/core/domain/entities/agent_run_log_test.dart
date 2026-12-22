@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -7,7 +8,7 @@ void main() {
 
   AgentRunLog createLog({
     String id = 'log-1',
-    String agentId = 'agent-1',
+    RunRole runRole = RunRole.agent,
     String? workspaceId,
     String? conversationId,
     DateTime? startedAt,
@@ -19,7 +20,7 @@ void main() {
   }) {
     return AgentRunLog(
       id: id,
-      agentId: agentId,
+      runRole: runRole,
       workspaceId: workspaceId,
       conversationId: conversationId,
       startedAt: startedAt ?? testStartedAt,
@@ -46,12 +47,11 @@ void main() {
       test('creates log with required fields', () {
         final log = AgentRunLog(
           id: 'log-1',
-          agentId: 'agent-1',
           startedAt: testStartedAt,
           status: RunStatus.running,
         );
         expect(log.id, 'log-1');
-        expect(log.agentId, 'agent-1');
+        expect(log.runRole, RunRole.agent);
         expect(log.startedAt, testStartedAt);
         expect(log.status, RunStatus.running);
         expect(log.workspaceId, isNull);
@@ -64,7 +64,6 @@ void main() {
       test('creates log with all fields', () {
         final log = AgentRunLog(
           id: 'log-full',
-          agentId: 'agent-2',
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
           startedAt: testStartedAt,
@@ -74,7 +73,7 @@ void main() {
           adapter: 'openai',
         );
         expect(log.id, 'log-full');
-        expect(log.agentId, 'agent-2');
+        expect(log.runRole, RunRole.agent);
         expect(log.workspaceId, 'ws-1');
         expect(log.conversationId, 'conv-1');
         expect(log.startedAt, testStartedAt);
@@ -87,7 +86,6 @@ void main() {
       test('creates log in error state', () {
         final log = AgentRunLog(
           id: 'log-err',
-          agentId: 'agent-3',
           startedAt: testStartedAt,
           status: RunStatus.error,
           summary: 'Connection timeout',
@@ -95,18 +93,6 @@ void main() {
         expect(log.status, RunStatus.error);
         expect(log.isError, isTrue);
         expect(log.summary, 'Connection timeout');
-      });
-
-      test('constructor rejects agentId is not empty', () {
-        expect(
-          () => AgentRunLog(
-            id: 'log-x',
-            agentId: '',
-            startedAt: testStartedAt,
-            status: RunStatus.running,
-          ),
-          throwsA(isA<ArgumentError>()),
-        );
       });
     });
 
@@ -156,8 +142,12 @@ void main() {
         expect(createLog(id: 'a') == createLog(id: 'b'), isFalse);
       });
 
-      test('== returns false for different agentId', () {
-        expect(createLog(agentId: 'a') == createLog(agentId: 'b'), isFalse);
+      test('== returns false for different runRole', () {
+        expect(
+          createLog(runRole: RunRole.agent) ==
+              createLog(runRole: RunRole.checker),
+          isFalse,
+        );
       });
 
       test('== returns false for different workspaceId', () {
@@ -240,9 +230,9 @@ void main() {
         expect(copy.id, 'new-id');
       });
 
-      test('updates agentId', () {
-        final copy = createLog().copyWith(agentId: 'agent-2');
-        expect(copy.agentId, 'agent-2');
+      test('updates runRole', () {
+        final copy = createLog().copyWith(runRole: RunRole.checker);
+        expect(copy.runRole, RunRole.checker);
       });
 
       test('updates workspaceId', () {
@@ -333,12 +323,12 @@ void main() {
       test('copyWith preserves other fields unchanged', () {
         final log = createLog(
           id: 'log-x',
-          agentId: 'agent-x',
+          runRole: RunRole.checker,
           workspaceId: 'ws-x',
         );
         final copy = log.copyWith(status: RunStatus.error);
         expect(copy.id, 'log-x');
-        expect(copy.agentId, 'agent-x');
+        expect(copy.runRole, RunRole.checker);
         expect(copy.workspaceId, 'ws-x');
         expect(copy.status, RunStatus.error);
       });

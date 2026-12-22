@@ -2,12 +2,12 @@
 title: Không gian làm việc đầu tiên của bạn
 description: Tạo một không gian làm việc, đăng ký một kho mã và xem cách các không gian làm việc được cô lập.
 slug: vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Bạn sẽ xây dựng:** một không gian làm việc dự án với một kho mã đã đăng ký, một agent sẵn sàng chạy và một không gian làm việc thứ hai còn trống để cho thấy các dự án được tách biệt ra sao.
+**Bạn sẽ xây dựng:** một không gian làm việc dự án với một kho mã đã đăng ký, một mô hình mặc định, và một không gian làm việc thứ hai còn trống để cho thấy các dự án được tách biệt ra sao.
 
 **Điều kiện tiên quyết:** bạn phải là chủ máy chủ (mặc định đúng trên máy tính chạy máy chủ riêng), và có một checkout Git trên máy chủ mà `origin` trỏ tới GitHub, GitLab hoặc Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Nhấn vào chip không gian làm việc trên thanh tiêu đề, chọn **Thêm không gian làm việc…**, nhập tên dự án (như `api-service` hoặc `frontend-v2`), rồi nhấn **Thêm không gian làm việc**.
 
-   Control Center chuyển sang không gian làm việc mới và gieo sẵn sáu agent (`ceo`, `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`) cùng các pipeline tích hợp sẵn. Mở **Cài đặt → Không gian làm việc → Agent** để kiểm tra tất cả đều xuất hiện với vòng trạng thái rỗng.
+   Control Center chuyển sang không gian làm việc mới và gieo các pipeline tích hợp sẵn. Mở **Cài đặt → Không gian làm việc → Pipelines** để xem chúng.
 
 2. **Thêm một kho mã**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Bạn sẽ thấy nó được liệt kê với tên `owner/repo` và máy chủ mã của nó.
 
-3. **Cấu hình một agent**
+3. **Kiểm tra mô hình mặc định**
 
-   Agent trong một không gian làm việc mới bắt đầu mà chưa có bộ điều hợp hay mô hình. Mở **Cài đặt → Không gian làm việc → Agent**, chọn `engineer`, đặt **Bộ điều hợp** thành `Control Center (built-in)`, chọn một **Mô hình** từ nhà cung cấp đã kết nối, rồi nhấn **Lưu thay đổi**.
+   Mở **Cài đặt → Không gian làm việc → Mô hình**. **Mô hình mặc định** hiển thị mô hình đầu tiên mà không gian làm việc có thể chạy; nếu muốn, hãy chọn mô hình khác và mức suy luận của nó. Các cuộc hội thoại, bước pipeline và lịch không chỉ định mô hình nào sẽ chạy trên mô hình này.
 
-   (Kết nối một nhà cung cấp trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình** nếu danh sách mô hình trống.)
+   (Nếu hiển thị **Chưa đặt**, hãy kết nối một nhà cung cấp trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**, rồi chọn một mô hình.)
 
 4. **Kiểm tra cô lập không gian làm việc**
 
-   Tạo một không gian làm việc thứ hai từ chip trên thanh tiêu đề giống như ở Bước 1. Lưu ý rằng **Kho lưu trữ**, **Không gian**, phiếu và bộ nhớ đều trống, và `engineer` chưa có bộ điều hợp hay mô hình.
+   Tạo một không gian làm việc thứ hai từ chip trên thanh tiêu đề giống như ở Bước 1. Lưu ý rằng **Kho lưu trữ**, **Không gian**, phiếu và bộ nhớ đều trống, và không gian làm việc thứ hai có mô hình mặc định riêng.
 
    Mỗi không gian làm việc lưu dữ liệu trong tệp cơ sở dữ liệu riêng, nên không có gì rò rỉ giữa các dự án. Quay lại bằng chip trên thanh tiêu đề hoặc **Quản lý không gian làm việc**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Tóm tắt
 
-Bạn đã tạo một không gian làm việc, đăng ký một kho mã, cấu hình một agent và xác nhận rằng một không gian làm việc thứ hai bắt đầu hoàn toàn cô lập.
+Bạn đã tạo một không gian làm việc, đăng ký một kho mã, kiểm tra mô hình mặc định của nó, và xác nhận rằng một không gian làm việc thứ hai bắt đầu hoàn toàn cô lập.
 
 **Tiếp theo:** [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) để đưa không gian làm việc của bạn vào việc.

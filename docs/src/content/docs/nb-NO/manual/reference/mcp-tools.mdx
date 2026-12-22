@@ -2,18 +2,18 @@
 title: MCP- og innebygde agentverktøy
 description: Fullstendig katalog over MCP-verktøy registrert av cc_server, pluss innebygde verktøy for agentkjøretiden, modusenes tillatelseslister og begrensninger for kodemodus.
 slug: nb-NO/handbok/referanse/mcp-verktoy
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` tilbyr ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` og `GET /sse` på port `9030` (**184 verktøy** på en fullstendig server med kodegraf og kjører for kodemodus). Eksterne MCP-servere vises i egne lag (`mcp__<name>__<tool>`) bare for agentkjøringer (aldri for eksterne MCP-tokener eller parede enheter).
+`cc_server` tilbyr ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` og `GET /sse` på port `9030` (**179 verktøy** på en fullstendig server med kodegraf og kjører for kodemodus; `repl` vises bare for agentkjøringer, så en ekstern MCP-klient ser 178). Eksterne MCP-servere vises i egne lag (`mcp__<name>__<tool>`) bare for agentkjøringer (aldri for eksterne MCP-tokener eller parede enheter).
 
 Alle arbeidsområdeomfattede verktøy krever **`workspace_id`** (globale unntak: `list_workspaces` og nyhetsstrøm-verktøy; valgfritt på `search_tool_bm25` / `list_my_tools`).
 
 ## Direkte, kun skript og ved første bruk
 
 Når kodemodus (`repl`) er tilgjengelig:
-- **Direkte (alltid sendt):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, pluss innebygde `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, og aktive modusverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Ikke kallbare fra skript (lastes ved første bruk):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, pluss `create_ticket` *med* `assignee`, og innebygde `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Direkte (alltid sendt):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, pluss `spawn_agent`, innebygde `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, og aktive modusverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; i Orkestrer-modus også `agent_wait`).
+- **Ikke kallbare fra skript (lastes ved første bruk):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, pluss `create_ticket` *med* `assignee`, og innebygde `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Kun skript:** alle andre verktøy (inkludert tilkoblede MCP-servere). Hvis skript ikke kan kjøres, lastes de ved første bruk i stedet.
 
 ## MCP-verktøykatalog
@@ -25,24 +25,35 @@ Når kodemodus (`repl`) er tilgjengelig:
 | `search_tool_bm25` / `list_my_tools` | Søk med nøkkelord i, eller list opp, verktøy som kan kalles i gjeldende modus |
 | `repl` | Kjør JavaScript som kaller `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | List opp arbeidsområder (globalt; ingen `workspace_id`) |
-| `list_agents` | List opp de registrerte agentene i et arbeidsområde |
+| `list_models` | Modellene arbeidsområdets kjøringer kan bruke, som `adapter/model` med resonneringsinnsatsnivåer |
 | `list_repos` | List registrerte repo (arbeidstrær for agentkallere) |
 | `render_media` | Gjengi et bilde, opptil 4 video- eller animasjonsrammer, eller opptil 4 PDF-sider |
 
-### Meldinger mellom agenter, delegering, vekkinger og mål
+### Underordnede samtaler, vekkinger og mål
 
-*(Dybdegrense 3, syklussjekk, hastighetsgrense 10/min per par, grenser for autonomi og budsjett.)*
+Verktøyene for underordnede samtaler virker bare på innringerens egen samtale, dens underordnede og dens overordnede, og tar ingen samtale-ID. Underordnede adresseres med tittel. *(Dybde 2, 8 underordnede som ikke er stoppet per tre, 4 kjørende per overordnet, meldinger på 16 384 tegn, 10 meldinger per minutt per par.)*
 
 | Verktøy | Formål |
 | --- | --- |
-| `send_to_agent` | Enveismelding (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Spør en jevnbyrdig agent (`mode: wait` standard 600 s / maks 1 800 s, eller `background`) |
-| `delegate_task` | Deleger en oppgave til en annen agent som en sporet underordnet sak |
-| `consult_agent` | Legg til den best matchende spesialisten etter ferdigheter, og send ut oppdragsbeskrivelsen |
-| `agent_activity` | Les en annen agents status, verktøy og meldinger uten å vekke den |
+| `spawn_agent` | Starter en underordnet samtale i bakgrunnen (`title`, `task`, `model?` som `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); returnerer dens `title`, om den er `queued`, og en `note`; den underordnede adresseres med tittel fra da av. Bruker innringerens modell som standard |
+| `agent_send` | Sender melding til en underordnet med tittel, til alle dine underordnede (`all`), eller til din overordnede (`parent`) (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); en inaktiv mottaker vekkes, en `progress`-notis vekker ingen; resultatet nevner hver levering med tittel (`injected`, `consumed`, `woken`, `queued` eller `held`) |
+| `agent_wait` | Venter på at underordnede skal sette seg, eller på at en melding kommer (`titles?`, `timeout_seconds` 1–240, standard 120); avsluttes med meldingene, de underordnede som `settled`, og de som er `held` fordi en person stoppet dem |
+| `agent_list` | Dine underordnede samtaler: tittel, tilstand, modell, innsats, oppgave, uleste meldinger, kostnad så langt |
+| `agent_stop` | Stopper en av dine underordnede for godt (`title`); den tar ikke imot flere meldinger |
+| `agent_activity` | Leser en agents status, nåværende verktøy og siste meldinger uten å vekke den (`agent`: en underordnets tittel eller `parent`, eller `run_id`) |
 | `wake_me` | Planlegg en vekking (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | List opp eller avbryt denne agentens tidsplaner, overvåkinger og ventende vekkinger |
 | `goal_status` / `complete_goal` | Les status for aktivt mål, eller send inn en fullføringspåstand for verifisering |
+
+### Områdets minne
+
+Virker bare på innringerens eget område; skrivinger er arbeidsområdeendringer under områdets regler.
+
+| Verktøy | Formål |
+| --- | --- |
+| `read_space_memory` | Hele minneteksten med revisjon, og vedleggene |
+| `update_space_memory` | Legger til i eller erstatter teksten (`mode`, `text`, `expected_revision`, påkrevd ved erstatning) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Fester eller løsner en sak eller et dokument (høyst 20) |
 
 ### Ferdigheter, planer, artefakter og dokumenter
 
@@ -51,10 +62,9 @@ Når kodemodus (`repl`) er tilgjengelig:
 | `list_skills` / `create_skill` | List opp arbeidsområdets ferdigheter, eller opprett en fra Markdown |
 | `install_skill` / `update_skill` | Installer eller oppdater en GitHub-ferdighet på fast ref (skannet før bruk) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Sjekk oppdateringer, verifiser hasher, eller lås en lokal ferdighet i `skills-lock.json` |
-| `submit_plan` | Leveranse i planmodus (`PlanDocument` i Plan Studio) |
-| `create_playbook` / `run_playbook` | Lagre eller instansier en parameterisert plan-mal med `{{param}}` |
+| `submit_plan` | Leveranse i Plan-modus: en plan i samtalen som en person godkjenner, forbedrer eller avviser |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publiser, revider eller les rike blokkartefakter |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Tilgang til arbeidsområdets dokumenter og lerreter som er delt med agenten (`edit_document` krever `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Tilgang til arbeidsområdedokumenter og lerreter som kjøringens person kan åpne (`edit_document` krever `base_revision_id`) |
 
 ### Pull-requester, stabler og meldinger
 
@@ -73,32 +83,32 @@ Når kodemodus (`repl`) er tilgjengelig:
 Handler som det forespørrende medlemmet (avvist for kjøringer uten eier). Sletting og automatiseringsendringer spør alltid hver gang (`controlPlaneDelete` / `automationChange`).
 
 - **Områder og samtaler:** `get_space` *(lesing)*, `create_space`, `update_space`, `share_space`, `delete_space` *(spør alltid)*, `create_conversation`, `update_conversation`.
-- **Kjøringer:** `list_runs` *(lesing)*, `stop_run`, `pause_run` *(kun innebygd)*, `resume_run`, `message_agent_in_space`.
+- **Kjøringer:** `list_runs` *(lesing)*, `stop_run`, `pause_run` *(kun innebygd)*, `resume_run`.
+- **Saker:** `start_ticket_with_ai` (åpner en samtale i sakens område på arbeidsområdets standardmodell).
 - **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(lesing)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(spør alltid)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(spør alltid)*; `list_pipeline_runs`, `get_pipeline_run` *(lesing)*; `start_pipeline`, `retry_pipeline_run`.
 - **Tidsplaner:** `list_schedules` *(lesing)*, `save_schedule` *(spør alltid)*, `pause_schedule`, `delete_schedule` *(spør alltid)*.
 - **Navigasjon:** `show_in_app` (finner en enhet eller innstillingsside som en lenke i appen).
 
 ### Gjennomgang, minne, styring og kodegraf
 
-- **Gjennomgang:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Gjennomgang:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Minne:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Styring:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Styring:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Kodegraf (20 språk):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Saker, pipelines, orkestrering, nyhetsstrøm, miljøer og rigger
+### Saker, pipelines, nyhetsstrøm, miljøer og rigger
 
-- **Saker:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Team og pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orkestrering:** `propose_orchestration`.
+- **Saker:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipelines:** `preview_trigger`, `submit_output`.
 - **Nyhetsstrøm (globalt):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Miljøer (kun agentkjøringer):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rigger (kun agentkjøringer):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Modusstyring og godkjenninger
 
-- **`chat`:** alle verktøy. **`plan`:** skrivebeskyttet + minne, artefakter, dokumenter, kodegraf, vekkinger, `submit_plan`, `exit_plan_mode`, `environment_status` og `environment_logs`. **`review`:** gjennomgang + kommunikasjon + lesing + fulle sakverb + `environment_status`/`environment_logs`. **`orchestrate`:** lesing og undersøkelse + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** alle verktøy. **`plan`:** skrivebeskyttet + minne, artefakter, dokumenter, kodegraf, vekkinger, `submit_plan`, `exit_plan_mode`, `environment_status` og `environment_logs`. **`review`:** gjennomgang + kommunikasjon + lesing + fulle sakverb + `environment_status`/`environment_logs`. **`orchestrate`:** lesing og undersøkelse, minne, kodegraf, de underordnede samtaleverktøyene (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (inn i sin egen samtale) og kjøreverktøyene alle moduser har (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); ingenting som skriver filer, kjører kommandoer eller endrer saker.
 - **Eksplisitte `requiresApproval`-verktøy:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Ingen verktøy finnes for:** å ansette, redigere eller si opp agenter, opprette arbeidsområder, administrere prosjekter, diagnostikk (`doctor`), eller lese kalender, møter og transkripsjoner.
+- **Ingen verktøy finnes for:** å opprette arbeidsområder, administrere prosjekter, diagnostikk (`doctor`), eller lese kalender, møter og transkripsjoner.
 
 ## Innebygde agentverktøy (kun i agentkjøretiden)
 
@@ -113,7 +123,6 @@ Ikke eksponert over ekstern MCP.
 | `bash_output` / `bash_kill` | `exec` | `handle` (maks 4 samtidige bakgrunnskommandoer) | Kun i skript |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Direkte |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (følger nettverkspolicyen) | Kun i skript |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direkte |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1 000 tegn) | Ved første bruk |
 | `search_tools` | `read` | `query`, `limit` (laster inn samsvarende skjemaer) | Direkte (hvis utsatte verktøy finnes) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Kun i skript |
@@ -121,7 +130,6 @@ Ikke eksponert over ekstern MCP.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Kun i skript |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptere: `dart`, `debugpy`, `lldb`, `delve` | Kun i skript |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (maks 4 bilder per celle) | Ved første bruk |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direkte (vibe-modus) |
 
 ### Grenser for kodemodus (`repl`)
 

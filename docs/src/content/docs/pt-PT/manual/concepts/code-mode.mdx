@@ -2,22 +2,22 @@
 title: Contexto de ferramentas e modo de código
 description: Porque é que os agentes veem um pequeno conjunto de ferramentas diretas à partida, como a cache de prompts se mantém quente e como os scripts do modo de código chamam ferramentas em segurança num processo bloqueado.
 slug: pt-PT/manual/conceitos/modo-de-codigo
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Enviar todas as cerca de 200 ferramentas do Control Center em cada turno desperdiça tokens e degrada a precisão do modelo (a precisão de seleção desce acima de cerca de 30–50 ferramentas, devido a descrições sobrepostas). O Control Center resolve ambos com um **pequeno conjunto de ferramentas diretas**, **carregamento compatível com a cache de prompts** e **modo de código (`repl`)**.
 
 ## Ferramentas diretas, só de script e diferidas
 
-1. **Conjunto direto (~15 ferramentas):** ferramentas centrais de ficheiros e shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` e os verbos de entrega do modo, sempre enviados por completo.
+1. **Conjunto direto (~15 ferramentas):** ferramentas centrais de ficheiros e shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` e os verbos de entrega do modo, sempre enviados por completo.
 2. **Ferramentas só de script (quando `repl` está disponível):** invocadas dentro de scripts JavaScript via `tools.<name>(args)`. Os seus esquemas nunca chegam ao prompt do modelo, o que poupa tokens e mantém os resultados intermédios fora do contexto.
-3. **Ferramentas diferidas (carregadas na primeira utilização):** ferramentas que os scripts não podem chamar (aprovações, delegação, competências, política, `eval`, `compact`) aparecem apenas pelo nome e carregam-se a pedido via `search_tools` (harness integrado) ou na primeira chamada direta. Com `--tool-deferral=off`, o diferimento fica desligado, mas as ferramentas só de script continuam só de script.
+3. **Ferramentas diferidas (carregadas na primeira utilização):** ferramentas que os scripts não podem chamar (aprovações, arranques de execuções, competências, política, `eval`, `compact`) surgem apenas pelo nome e carregam-se a pedido através de `search_tools` (harness integrado) ou na primeira chamada direta. Com `--tool-deferral=off`, o diferimento fica desligado, mas as ferramentas só de script continuam só de script.
 
 Os clientes MCP externos veem sempre a lista `tools/list` completa (apenas as execuções de agentes iniciadas pelo Control Center recebem a superfície `repl` reduzida).
 
 ## Cache de prompts
 
-As caches de prompts dos fornecedores correspondem a prefixos de bytes exatos (as leituras custam cerca de 10% dos tokens novos e poupam limites de taxa na Anthropic). Para manter as taxas de acerto elevadas, o harness **apenas acrescenta**: novas mensagens no fim e esquemas de ferramentas recém-carregados *depois* do bloco de ferramentas em cache. As ferramentas e o prompt de sistema ficam em cache durante uma hora; os subagentes com a mesma forma escalonam o arranque para que os irmãos leiam a entrada de cache do primeiro filho em vez de a reconstruírem.
+As caches de prompts dos fornecedores correspondem a prefixos de bytes exatos (as leituras custam cerca de 10% dos tokens novos e poupam limites de taxa na Anthropic). Para manter as taxas de acerto elevadas, o harness **só acrescenta**: novas mensagens no fim e esquemas de ferramentas recém-carregados *depois* do bloco de ferramentas em cache. As ferramentas e o prompt de sistema ficam em cache durante uma hora; as conversas filhas com a mesma forma escalonam o arranque, para que as conversas irmãs leiam a entrada de cache da primeira conversa filha em vez de a reconstruírem.
 
 ## Modo de código (`repl`)
 

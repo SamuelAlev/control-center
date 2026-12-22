@@ -104,8 +104,8 @@ void main() {
       // ⌘W close / ⌘⇧T reopen the active tab in the PR workbench (desktop-only,
       // like the messaging IDE).
       'pr.detail-close-tab', 'pr.detail-reopen-closed-tab',
-      // ⌘N new workspace / new agent / add repo.
-      'ws.new', 'settings.agents-new', 'settings.repos-add',
+      // ⌘N new workspace / add repo.
+      'ws.new', 'settings.repos-add',
     };
 
     test('all() reserved-in-browser ids match the reviewed set', () {

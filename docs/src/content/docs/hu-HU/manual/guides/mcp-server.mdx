@@ -2,7 +2,7 @@
 title: MCP-kliensek és -szerverek csatlakoztatása
 description: Tegye elérhetővé a Control Center eszközeit MCP-n keresztül a külső szerkesztők és CLI-k számára, és csatlakoztasson külső munkaterületi vagy személyes MCP-szervereket az ügynökeihez.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 A Control Center az MCP **mindkét oldalán** működik: a saját eszközregisztrációját kiszolgálja a külső klienseknek (például a Claude Code-nak vagy szerkesztőknek), és harmadik féltől származó MCP-szerverekhez csatlakozik, hogy az ügynökei használhassák azok eszközeit.
@@ -48,6 +48,7 @@ A csatlakoztatott szerverek eszközei `mcp__<name>__<tool>` néven jelennek meg 
    - **HTTP / SSE:** URL és titkos fejlécek (a nyilvános URL-ek azonnal működnek; a `localhost`/privát IP-címek a **szerver tulajdonosa** jóváhagyását igénylik). A személyes tagi szerverek csak URL-t tartalmazhatnak, hacsak nem Ön a szerver tulajdonosa.
 2. Mentse a szervert, és ellenőrizze, hogy a **Csatlakoztatva** állapot jelenik-e meg az eszközök számával. A titkos adatok csak írhatók, és soha nem jelennek meg újra.
 3. **OAuth-bejelentkezés:** ha egy URL-szerver a **Felhatalmazás szükséges** állapotot mutatja, kattintson a **Bejelentkezés** gombra, hagyja jóvá a böngészőben, és illessze be a visszakapott kódot. (Az adminisztrátorok a munkaterületi szerverekbe minden futtatáshoz jelentkeznek be; a személyes bejelentkezések csak az Ön futtatásait fedik le.)
+4. **OAuth-kliens (csak ha a bejelentkezés el van utasítva):** egyes szerverek csak olyan klienseket engednek be, amelyeket előzetesen regisztráltak náluk. Regisztráljon egy OAuth-alkalmazást a szolgáltatónál, engedélyezze a szerkesztő által megjelenített **Redirect URI**-t, majd szerkessze a szervert. Az **Haladó** alatt adja meg a **Kliens-ID**-t (és ha a szolgáltató kiadott ilyet, a **Kliens titok** mezőt is). A titok csak írható: megadható, de utólag nem jelenik meg. A kliens módosítása kijelentkezteti a szervert.
 
 ## Kapcsolódó útmutatók
 

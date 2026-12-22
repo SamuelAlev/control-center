@@ -518,12 +518,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reassign => '再割り当て';
 
   @override
-  String get noAgents => 'エージェントがありません';
-
-  @override
-  String get noAgentsDescription => 'このワークスペースのエージェントを割り当ててください。';
-
-  @override
   String get statusOpen => 'オープン';
 
   @override
@@ -944,9 +938,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mobilePermissions => '権限と監査';
 
   @override
-  String get mobilePlans => 'プラン';
-
-  @override
   String get mobileGoals => '監督付きゴール';
 
   @override
@@ -1094,9 +1085,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mobileTicketAssignedFilter => '割り当て済み';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'エージェントを読み込めませんでした';
-
-  @override
   String get mobileTicketSearch => 'チケットを検索';
 
   @override
@@ -1154,16 +1142,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permissionWorkspaceScope => 'ワークスペース';
 
   @override
-  String get permissionAgentScope => 'エージェント';
-
-  @override
   String get permissionSpaceScope => 'スペース';
-
-  @override
-  String get permissionAgentContext => 'このスペースで操作するエージェント';
-
-  @override
-  String get permissionNoAgentContext => 'エージェントが未選択です';
 
   @override
   String get permissionTargetsFailed => 'スコープの対象を読み込めませんでした';
@@ -1237,10 +1216,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       '操作の引数を指定しない場合、このスコープで適用される設定です。以下の条件付き許可は一致するリクエストにのみ適用されます。最終的な判定はサーバーが行います。';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'エージェントが未選択です。上で選択するまで、エージェント固有のルールは表示されません。';
 
   @override
   String get permissionScopedGrants => 'このスコープのルール';
@@ -1380,28 +1355,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permissionAuditFailed => '認可履歴を読み込めませんでした';
 
   @override
-  String get mobilePlansLoadFailed => 'プランを読み込めませんでした';
-
-  @override
-  String get mobilePlansEmpty => 'プランはまだありません';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'エージェントから提出されたプランがここに表示され、レビューできます。';
-
-  @override
-  String get mobilePlanTitle => 'プラン';
-
-  @override
   String get mobilePlanMissing => 'このプランは現在のワークスペースでは利用できなくなりました。';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$countステップ';
-  }
-
-  @override
-  String get mobilePlanDraft => '下書き';
 
   @override
   String get mobilePlanProposed => 'レビュー待ち';
@@ -1414,26 +1368,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => '置き換え済み';
-
-  @override
-  String get mobilePlanExecuting => '実行中';
-
-  @override
-  String get mobilePlanSynthesizing => '統合中';
-
-  @override
-  String get mobilePlanCompleted => '完了';
-
-  @override
-  String get mobilePlanFailed => '失敗';
-
-  @override
-  String get mobilePlanCancelled => 'キャンセル済み';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'リビジョン $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'ステップ';
@@ -1450,95 +1384,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return '最大見積額: $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => '選択';
-
-  @override
-  String get mobilePlanSelected => '選択済み';
-
-  @override
-  String get mobilePlanEstimate => '費用を見積もる';
-
-  @override
-  String get mobilePlanEstimateRequired => '実行を承認する前にプランを見積もってください。';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return '推定費用: $low～$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => '利用できません';
-
-  @override
-  String get mobilePlanNoHardCap => '厳密な上限なし';
-
-  @override
-  String get mobilePlanExceedsBudget => '見積額が設定済みの予算を超えています。承認前に確認してください。';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'この見積もりはプラン全体のものです。選択したステップだけなら費用が下がる場合があります。';
-
-  @override
-  String get mobilePlanConfirmAll => 'プラン全体を開始しますか？';
-
-  @override
-  String get mobilePlanConfirmSelected => '選択したステップを開始しますか？';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return '承認すると実行が始まり、料金が発生する場合があります。推定費用の上限: $cost。予算上限: $cap。';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'すべて承認して実行';
-
-  @override
-  String get mobilePlanApproveSelected => '選択分を承認して実行';
-
-  @override
-  String get mobilePlanWiden => '追加のステップを承認';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'さらに$countステップの実行を許可しますか？料金が発生する場合があります。現在の実行費用の上限: $cap。';
-  }
-
-  @override
-  String get mobilePlanChanged => 'レビュー中にプランが変更されました。最新のリビジョンを開いて再度見積もってください。';
-
-  @override
   String get mobilePlanReject => 'プランを却下';
 
   @override
   String get mobilePlanRejectConfirm => 'このプランを却下しますか？実行されなくなります。';
 
   @override
-  String get mobilePlanStop => '実行を停止';
+  String get mobilePlanApproveAndRun => '承認して実行';
 
   @override
-  String get mobilePlanStopConfirm => 'プランの実行を停止しますか？完了済みの作業は元に戻りません。';
+  String get mobilePlanApproveConfirmTitle => 'このプランを承認しますか？';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return '実行ID: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending => '承認されました。実行記録を待っています…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '実行ステップ$total件中$completed件が完了';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => '会話を開く';
+  String get mobilePlanApproveConfirm =>
+      'この会話のエージェントは、今すぐプランの実行を開始します。実行には料金が発生することがあります。';
 
   @override
   String get mobileGoalsTitle => '監督付きゴール';
@@ -1618,17 +1477,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'ゴールを開始する前にスペースを作成してください。';
-
-  @override
-  String get mobileGoalChooseAgent => '実行するエージェント';
-
-  @override
-  String get mobileGoalNoAgents => 'ゴールを開始する前に有効なエージェントを追加してください。';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '$nameを選択中';
-  }
 
   @override
   String get mobileGoalObjectiveHint => 'エージェントに達成してほしいことは？';
@@ -1808,9 +1656,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mobileSpacesName => 'スペース名';
 
   @override
-  String get mobileSpacesAgents => 'エージェント';
-
-  @override
   String get mobileSpacesMembers => 'ユーザー';
 
   @override
@@ -1832,16 +1677,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mobileSpacesMode => 'モード';
 
   @override
-  String get mobileSpacesModeChat => 'チャット';
+  String get modeAgent => 'エージェント';
 
   @override
-  String get mobileSpacesModeReview => 'レビュー（読み取り専用）';
+  String get modeReview => 'レビュー';
 
   @override
-  String get mobileSpacesModePlan => 'プラン（読み取り専用）';
+  String get modePlan => 'プラン';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'オーケストレーション';
+  String get modeOrchestrate => 'オーケストレート';
+
+  @override
+  String get modeAgentDescription =>
+      'タスクそのものに取り組みます。ファイルの読み取りと編集、コマンドの実行を行います。';
+
+  @override
+  String get modePlanDescription => 'プランを読み取って提案し、承認を求めます。承認されるまで何も変更しません。';
+
+  @override
+  String get modeReviewDescription => '作業をレビューし、指摘事項を報告します。何も変更しません。';
+
+  @override
+  String get modeOrchestrateDescription =>
+      '作業を子会話に委譲し、その進行を監督します。ファイルの編集やコマンドの実行は自分では行えません。';
 
   @override
   String get mobileSpacesAutonomy => '自律性の上書き設定';
@@ -1894,9 +1753,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'エージェントが実行中';
-
-  @override
-  String get mobileSpacesNoAgents => 'このワークスペースにエージェントはいません';
 
   @override
   String get mobileSpacesNoMembers => 'ほかのワークスペースメンバーはいません';
@@ -2095,9 +1951,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get progressContext => 'コンテキストと上限';
 
   @override
-  String get progressNoAgent => '確認できるエージェントがいません';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $windowトークン';
   }
@@ -2114,11 +1967,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return 'コンテキストウィンドウの$percent%';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return '設定済みのエージェント月間上限: $amount';
   }
 
   @override
@@ -2150,7 +1998,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get progressContextDeferred => '遅延読み込みツール';
 
   @override
-  String get progressContextSubagents => 'サブエージェント';
+  String get progressContextSubagents => '子会話';
 
   @override
   String get progressContextRunner => '外部ランナー';
@@ -2216,6 +2064,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'プランを開く';
+
+  @override
+  String get progressHidePlan => 'プランを非表示';
 
   @override
   String progressOpenDiff(String label) {
@@ -2474,14 +2325,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'アカウントが認証できなくなったため、実行が停止しました。再度サインインしてから、このターンを再試行してください。';
+      'Claude Code アカウントにサインインしていないか、サインインが使えなくなったため、実行が停止しました。設定 → サーバー → モデルプロバイダーでサインインしてから、このターンを再試行してください。';
 
   @override
   String get transcriptSignInExpiredTitle => 'プロバイダーのサインインの有効期限が切れました';
 
   @override
   String get transcriptSignInExpiredBody =>
-      'プロバイダーの認証情報が使えなくなったため、実行が停止しました。設定 → プロバイダーで再接続してから、このターンを再試行してください。';
+      'プロバイダーの認証情報が使えなくなったため、実行が停止しました。設定 → サーバー → モデルプロバイダーで再接続してから、このターンを再試行してください。';
 
   @override
   String get permissionHostExecution => 'ホストでコマンドを実行';
@@ -2858,13 +2709,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wakeKindAttempts => '配信が3回失敗しました。';
 
   @override
-  String get wakeKindAgentDeleted => 'エージェントはもう存在しません。';
+  String get wakeKindAgentDeleted => '会話はもう存在しません。';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'エージェントは退役済みです。';
+  String get wakeKindAgentNotDispatchable => '子会話は閉じられました。';
 
   @override
-  String get wakeKindAgentPaused => 'エージェントは一時停止中です。';
+  String get wakeKindConversationArchived => '会話はアーカイブされています。';
 
   @override
   String get wakeKindPersonRemoved => '代わりに動く担当者がワークスペースを離れました。';
@@ -2955,7 +2806,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wakeRefusalSettled => 'この起動予約はすでに決着しています。';
 
   @override
-  String get goalRefusalAlreadyActive => 'このエージェントにはすでに進行中のゴールがあります。';
+  String get goalRefusalAlreadyActive => 'この会話にはすでに進行中のゴールがあります。';
 
   @override
   String get goalRefusalNotInReview => 'このゴールはレビュー待ちではありません。';
@@ -2979,16 +2830,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get goalRefusalContractInvalid => 'ゴールの契約を読み取れません。';
 
   @override
-  String get goalRefusalCheckerUnknown => 'その名前のエージェントはありません。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => 'その名前のエージェントが複数あります。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'チェッカーは、作業を行うエージェントとは別のエージェントである必要があります。';
-
-  @override
   String get goalRefusalCommandInvalid => 'このゴールを読み取れません:';
 
   @override
@@ -3007,8 +2848,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wakeRuleRefusalExpiryRequired => '終了日、または実行回数を指定してください。';
 
   @override
-  String get wakeRuleRefusalLimitReached =>
-      'この会話またはエージェントにはすでに上限までのスケジュールがあります。';
+  String get wakeRuleRefusalLimitReached => 'この会話にはすでに上限までのスケジュールがあります。';
 
   @override
   String get wakeRuleRefusalInvalidWhen => '時刻を読み取れません。';
@@ -3263,9 +3103,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => '自身で検証（別のチェッカーなし）';
-
-  @override
   String get goalClosedByPerson => '合格したチェックなしに、担当者が閉じました';
 
   @override
@@ -3458,11 +3295,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scheduleStatusEnded => '終了';
 
   @override
-  String scheduleWakes(String agent) {
-    return '起動するエージェント: $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return '次回の実行 $time';
   }
@@ -3625,23 +3457,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wakeOriginImprovementReview => '改善のレビュー';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '$agentからの返信';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '親の会話からの返信',
+      'other': '$agentからの返信',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '$agentからのメッセージ';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '親の会話からのメッセージ',
+      'other': '$agentからのメッセージ',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agentが完了した作業';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '$agent向け';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '親の会話からの完了した作業',
+      'other': '$agentが完了した作業',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3829,9 +3668,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get improvementRefusalQueued => 'この会話の改善のレビューは、すでに実行待ちです。';
 
   @override
-  String get improvementRefusalAgentNotFound => 'そのエージェントは、このワークスペースにありません。';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       '利用上限で保留されたメッセージは、手動で送信できません。一時停止中の実行が再開するのを待ちます。';
 
@@ -3863,43 +3699,78 @@ class AppLocalizationsJa extends AppLocalizations {
   String get heldSteeringOtherTitle => 'サーバーが保留中です。削除できます。';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '待機中の $countString 件のためチェッカーを起動しました',
+      'unnamed': '待機中の $countString 件のためこの会話のエージェントを起動しました',
+      'other': '待機中の $countString 件のため$agentを起動しました',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'チェッカーを起動しました',
+      'unnamed': 'この会話のエージェントを起動しました',
+      'other': '$agentを起動しました',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '待機中の $countString件のため$agentを起動しました',
-      one: '$agentを起動しました',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'チェッカーへの起動予約は、サーバーの停止中に逃されました。',
+      'unnamed': 'この会話のエージェントへの起動予約は、サーバーの停止中に逃されました。',
+      'other': '$agentへの起動予約は、サーバーの停止中に逃されました。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '$agentへの起動予約は、サーバーの停止中に逃されました。';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'チェッカーへの起動予約は配信されませんでした。',
+      'unnamed': 'この会話のエージェントへの起動予約は配信されませんでした。',
+      'other': '$agentへの起動予約は配信されませんでした。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '$agentへの起動予約は配信されませんでした。';
+  String get wakeForChecker => 'チェッカー向け';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'この会話のエージェントのスケジュールを設定しました。',
+      'other': '$agentのスケジュールを設定しました。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '$agentのスケジュールを設定しました。';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'この会話のエージェントのスケジュールが終了しました。',
+      'other': '$agentのスケジュールが終了しました。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agentのスケジュールが終了しました。';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '$agentからのスケジュールのノート:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'この会話のエージェントが、自分自身に残したノートです（本人の言葉）:',
+      'other': '$agentが自分自身に残したノートです（本人の言葉）:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3952,8 +3823,104 @@ class AppLocalizationsJa extends AppLocalizations {
       'ほかの人の代わりに動いている実行に指示を送るには、このスペースのリポジトリへの書き込み権限が必要です。';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$nameが$agentのスケジュールを一時停止しました。';
+  String get refusalPlanAlreadyDecided => 'このプランは、すでに承認、却下、または置き換えられています。';
+
+  @override
+  String get refusalConversationNotChild => 'この方法で停止または閉じられるのは子会話だけです。';
+
+  @override
+  String get refusalAgentChildClosed => 'その子会話は閉じられており、これ以上メッセージを受け付けません。';
+
+  @override
+  String get refusalConversationChildTarget =>
+      '子会話はここでは使えません。それが属する会話を選んでください。';
+
+  @override
+  String get refusalConversationChildMode => '子会話のモードは変更できません。';
+
+  @override
+  String get refusalConversationChildArchive =>
+      '子会話は、所属する会話と一緒にアーカイブされます。代わりに閉じてください。';
+
+  @override
+  String get refusalConversationChildFork =>
+      '子会話は分岐できません。代わりにそのメインの会話を分岐してください。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'この会話とその子会話は、1 ターンで送れるメッセージ数の上限に達しました。メインの会話の次のターンが始まってから、もう一度試してください。';
+
+  @override
+  String get refusalAgentBusBusy => 'この会話とその子会話は混雑しています。少し待ってから、もう一度試してください。';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'この会話が保持できる子会話の数の上限に達しています。先に 1 つ閉じてください。';
+
+  @override
+  String get refusalAgentTitleTaken => 'ここには同じタイトルの子会話がすでにあります。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子会話のタイトルは 1 文字以上 80 文字以内で、「parent」「all」「you」は使えません。';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'このワークスペースでは、そのモデルはもう実行できません。別のモデルを選んで、もう一度試してください。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'このワークスペースの既定のモデルは、このサーバーでは実行できません。この会話のモデルを選ぶか、設定 → ワークスペース → モデルで既定を変更してください（デスクトップまたはWebアプリで）。';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'このワークスペースでは、そのチェッカーモデルを実行できません。別のチェッカーを選んでください。';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'この依頼に答えられるのは、このエージェントの代わりに動いている人か、ワークスペースの管理者だけです。';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'この種類の操作は毎回確認が必要です。ルールで許可することはできません。';
+
+  @override
+  String get refusalStorageBusy => 'サーバーのデータベースは現在混み合っています。しばらくしてから再試行してください。';
+
+  @override
+  String get refusalStorageFull =>
+      'サーバーのディスクに空きがないため、何も保存できません。サーバーオーナーが空き容量を確保する必要があります。';
+
+  @override
+  String get refusalStorageDamaged =>
+      'このワークスペースのデータが破損しています。サーバーオーナーがバックアップから復元する必要があります。';
+
+  @override
+  String get refusalStorageReadOnly =>
+      '整合性チェックに失敗したため、サーバーオーナーがバックアップから復元するまで、このワークスペースは読み取り専用です。変更は保存できません。';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'このデータは新しいバージョンのサーバーで書き込まれています。サーバーを更新してから、もう一度お試しください。';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'サーバーが、自身で書き込んでいないデータベースファイルを見つけました。サーバーオーナーがサーバーのデータフォルダーを確認する必要があります。';
+
+  @override
+  String get refusalWorkspaceDeleted => 'このワークスペースは削除されました。';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'このリクエストはまだ処理中です。完了を待ってから、結果を確認してください。';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$nameがこの会話のエージェントのスケジュールを一時停止しました。',
+      'other': '$nameが$agentのスケジュールを一時停止しました。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3961,4 +3928,208 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'あなたの回答を待っています';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed => 'ワークスペースのメンバーを読み込めませんでした';
+
+  @override
+  String get mobileTicketNoAssignees => 'このワークスペースに担当者にできるメンバーがいません';
+
+  @override
+  String get mobileTicketUnassign => '担当を外す';
+
+  @override
+  String get ticketStartWithAi => 'AIで開始';
+
+  @override
+  String get ticketOpenAiConversation => 'AIの会話を開く';
+
+  @override
+  String get ticketStartNoModel =>
+      '開始するモデルがありません。先にデスクトップアプリでワークスペースの既定のモデルを設定してください。';
+
+  @override
+  String get ticketStartClosed => 'このチケットは閉じられています。';
+
+  @override
+  String get ticketStartNoSpace => 'このチケットには、作業するスペースがありません。';
+
+  @override
+  String get ticketStartAlreadyStarted => 'このチケットは、すでに会話で作業されています。';
+
+  @override
+  String get runSettingsTitle => 'モデル';
+
+  @override
+  String get runSettingsModelsFailed => 'モデルを読み込めませんでした';
+
+  @override
+  String get runSettingsNoModels => '使えるモデルがありません。デスクトップアプリでプロバイダーを接続してください。';
+
+  @override
+  String get runSettingsEffort => '推論の程度';
+
+  @override
+  String get runSettingsEffortDefault => 'デフォルト';
+
+  @override
+  String get runSettingsWorkspaceDefault => 'ワークスペースの既定を使う';
+
+  @override
+  String get runSettingsNoWorkspaceDefault => 'ワークスペースの既定は設定されていません';
+
+  @override
+  String get runSettingsPickModel => 'モデルを選ぶ';
+
+  @override
+  String get runSettingsProviderSignIn => 'プロバイダーにサインイン';
+
+  @override
+  String get runSettingsProviderMissing => '利用できるモデルがありません';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'このワークスペースではまだ実行できるモデルがありません。デスクトップ版またはWeb版の設定 → サーバー → モデルプロバイダーでモデルプロバイダーにサインインすると、エージェントとチャットできます。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'このワークスペースではまだ実行できるモデルがありません。サーバーオーナーにモデルプロバイダーへのサインインを依頼すると、エージェントとチャットできます。';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'このワークスペースで実行できるモデルの一覧を読み込めませんでした。それでもメッセージは送信できます。';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'モデルプロバイダーを今は読み込めなかったため、モデルを一覧表示できません。もう一度お試しください。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '$lanes のモデルを読み込めませんでした。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'モデル: $model。モデルを変更';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => '既定';
+
+  @override
+  String get agentAssistant => 'アシスタント';
+
+  @override
+  String get agentMessageKindQuestion => '質問';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '進捗';
+
+  @override
+  String get agentMessageKindReport => 'レポート';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '$from から $to へのメッセージ';
+  }
+
+  @override
+  String get agentMessageShowMore => 'さらに表示';
+
+  @override
+  String get agentMessageShowLess => '表示を減らす';
+
+  @override
+  String get progressSubAgentIdle => 'アイドル';
+
+  @override
+  String get progressSubAgentStopped => '停止済み';
+
+  @override
+  String get progressSubAgentReadOnly => '読み取り専用';
+
+  @override
+  String get progressStopSubAgent => '停止';
+
+  @override
+  String get progressChildConversations => '子会話';
+
+  @override
+  String get progressNoChildConversations => 'この会話のエージェントは、まだ子会話を開始していません。';
+
+  @override
+  String get progressChildQueued => 'キュー待ち';
+
+  @override
+  String progressOpenChild(String title) {
+    return '$title を開く';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '$title を停止しますか？';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      '実行中の処理が停止します。子会話は開いたままで、そこにメッセージを書き込むと再び実行されます。';
+
+  @override
+  String get progressCloseChild => '閉じる';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '$title を閉じますか？';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      '実行は停止し、保留中の起動予約はキャンセルされます。親の会話からは書き込めなくなります。ご自身で書き込むと、再び開きます。';
+
+  @override
+  String get progressRunChecker => 'チェッカー';
+
+  @override
+  String get progressRunSubagent => 'サブエージェント';
+
+  @override
+  String get goalCheckerDefault => '既定のチェッカー';
+
+  @override
+  String get goalCheckerDefaultDetail => 'スペースのチェッカー、または会話のモデル';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '$model が確認';
+  }
+
+  @override
+  String get workModel => 'モデル';
+
+  @override
+  String get workModelConversation => '会話のモデル';
+
+  @override
+  String get workModelConversationDetail => '会話が使うモデル、またはワークスペースの既定';
+
+  @override
+  String get refusalConversationArchived =>
+      'この会話はアーカイブされています。エージェントを再び起動するには、アーカイブを解除してください。';
+
+  @override
+  String get refusalSpaceArchived =>
+      'このスペースはアーカイブされています。エージェントを再び起動するには、復元してください。';
+
+  @override
+  String get childStateHeld => '保留中';
+
+  @override
+  String get childStateWaiting => '待機中';
+
+  @override
+  String get workRunSettingsMissing =>
+      '先にモデルを選んでください。この会話にはモデルがなく、ワークスペースにも既定がありません。';
 }

@@ -1,15 +1,15 @@
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/features/skills/domain/entities/listed_skill.dart';
 import 'package:cc_domain/features/skills/domain/entities/skill_lock.dart';
 import 'package:cc_domain/features/skills/domain/scanner/installed_skill_status.dart';
-import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
+import 'package:cc_domain/features/skills/domain/value_objects/skill_ref.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/skills/skill_evaluation_panel.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/skills/skill_scan_widgets.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/skills/skill_sources_panel.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/settings/providers/skill_security_providers.dart';
 import 'package:control_center/features/settings/providers/skill_source_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -21,136 +21,14 @@ import 'package:control_center/shared/widgets/page_wrapper.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yaml/yaml.dart';
 
 part 'skills_settings_editor.dart';
 part 'skills_settings_rail.dart';
+part 'skills_settings_repo_tiles.dart';
 
-/// Parsed skill metadata (name, content, description) plus its antivirus
-/// posture (PRD 23): lock provenance and the freshest scan verdict for the
-/// CURRENT on-disk bytes. Security fields are nullable: an unmanaged skill has
-/// no lock state, origin or trust tier, and unscanned bytes have no verdict.
-class SkillInfo {
-  /// Creates a [SkillInfo].
-  const SkillInfo({
-    required this.name,
-    required this.content,
-    required this.description,
-    this.computedHash = '',
-    this.lockState,
-    this.origin,
-    this.trustTier,
-    this.scanVerdict,
-    this.scanFindings = const [],
-    this.scanLlmReviewed = false,
-    this.scanRulesStale = false,
-  });
-
-  /// Skill file name.
-  final String name;
-
-  /// Raw skill file content.
-  final String content;
-
-  /// Skill description extracted from YAML front-matter.
-  final String description;
-
-  /// Exact current package hash supplied by the catalog.
-  final String computedHash;
-
-  /// How the skill relates to `skills-lock.json`.
-  final InstalledSkillLockState? lockState;
-
-  /// Lock-recorded origin (null when unmanaged).
-  final SkillOrigin? origin;
-
-  /// Lock-recorded provenance trust tier (null when unmanaged).
-  final SkillTrustTier? trustTier;
-
-  /// The freshest cached scan verdict for the current bytes (null = these
-  /// exact bytes were never scanned).
-  final SkillScanVerdict? scanVerdict;
-
-  /// The findings of that cached scan.
-  final List<SkillScanFinding> scanFindings;
-
-  /// Whether the Layer 3 LLM review ran for that scan.
-  final bool scanLlmReviewed;
-
-  /// Whether the cached scan predates the current scanner rules version.
-  final bool scanRulesStale;
-}
-
-/// Provides the list of skills for a workspace with their antivirus posture.
-///
-/// One `skills.installedList` round trip: metadata + content + verdicts.
-final skillListProvider = FutureProvider.family<List<SkillInfo>, String>((
-  ref,
-  workspaceId,
-) async {
-  final dtos = await ref
-      .watch(skillSecurityControlProvider)
-      .listInstalled(workspaceId);
-  final skills = <SkillInfo>[
-    for (final d in dtos)
-      if (d.content != null)
-        SkillInfo(
-          name: d.slug,
-          computedHash: d.computedHash,
-          content: d.content!,
-          description: extractYamlField(d.content!, 'description') ?? '',
-          lockState: d.lockState,
-          origin: d.origin,
-          trustTier: d.trustTier,
-          scanVerdict: d.scanVerdict,
-          scanFindings: d.scanFindings,
-          scanLlmReviewed: d.scanLlmReviewed,
-          scanRulesStale: d.scanRulesStale,
-        ),
-  ];
-  skills.sort((a, b) => a.name.compareTo(b.name));
-  return skills;
-});
-
-/// Extracts the value of [field] from a YAML front-matter block.
-String? extractYamlField(String content, String field) {
-  final trimmed = content.trim();
-  if (!trimmed.startsWith('---')) {
-    return null;
-  }
-  final secondDelim = trimmed.indexOf('---', 3);
-  if (secondDelim == -1) {
-    return null;
-  }
-  final yamlStr = trimmed.substring(3, secondDelim).trim();
-  try {
-    final parsed = loadYaml(yamlStr);
-    if (parsed is YamlMap) {
-      if (parsed.containsKey(field)) {
-        return (parsed[field] ?? '').toString();
-      }
-      return null;
-    }
-  } on Object catch (_) {
-    // Malformed skill front-matter — treat as absent.
-  }
-  return null;
-}
-
-/// Returns the Markdown body after stripping YAML front-matter.
-String extractMarkdownBody(String content) {
-  final trimmed = content.trim();
-  if (!trimmed.startsWith('---')) {
-    return trimmed;
-  }
-  final secondDelim = trimmed.indexOf('---', 3);
-  if (secondDelim == -1) {
-    return trimmed;
-  }
-  return trimmed.substring(secondDelim + 3).trim();
-}
-
-/// Settings screen for managing workspace-scoped skill files.
+/// Settings screen for the workspace's skills: the ones installed in the
+/// workspace, editable here, and the ones its repositories ship, read-only.
+/// Every run can use all of them; a pipeline Agent node narrows the set.
 class SkillsSettings extends ConsumerWidget {
   /// Creates a new [SkillsSettings].
   const SkillsSettings({super.key});
@@ -202,7 +80,9 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
   bool _saving = false;
   bool _scanning = false;
   bool _isNew = false;
-  Set<String> _attachedAgentIds = const {};
+
+  /// The repository skill shown read-only, when one is selected.
+  ListedSkill? _repoSkill;
 
   @override
   void initState() {
@@ -231,29 +111,24 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
     final skill = skills.firstWhere((s) => s.name == name);
     setState(() {
       _selectedSkill = name;
+      _repoSkill = null;
       _isNew = false;
       _nameCtl.text = skill.name;
       _descCtl.text = skill.description;
       _bodyCtl.text = extractMarkdownBody(skill.content);
       _dirty = false;
-      // Watched by the list, so loaded before the first skill opens.
-      final agents = ref.read(workspaceAgentsProvider(widget.workspaceId));
-      _attachedAgentIds = {
-        for (final a in [...?agents.value])
-          if (a.hasSkill(name)) a.id,
-      };
     });
   }
 
   void _startNew() {
     setState(() {
       _selectedSkill = null;
+      _repoSkill = null;
       _isNew = true;
       _nameCtl.clear();
       _descCtl.clear();
       _bodyCtl.clear();
       _dirty = false;
-      _attachedAgentIds = const {};
     });
   }
 
@@ -336,32 +211,6 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
         return;
       }
 
-      if (_attachedAgentIds.isNotEmpty) {
-        final repo = ref.read(agentRepositoryProvider);
-        final fs = ref.read(workspaceFilesystemPortProvider);
-        for (final agentId in _attachedAgentIds) {
-          final agent = await repo.getById(widget.workspaceId, agentId);
-          if (agent != null) {
-            // AgentSkills.toList() is unmodifiable; copy before editing.
-            final currentSkills = [...agent.skills.toList()];
-            if (_selectedSkill != null && _selectedSkill != name) {
-              currentSkills.remove(_selectedSkill);
-            }
-            if (!currentSkills.contains(name)) {
-              currentSkills.add(name);
-            }
-            await repo.upsert(
-              agent.copyWith(skills: AgentSkills(currentSkills)),
-            );
-            await fs.syncAgentSkillLinks(
-              widget.workspaceId,
-              agent.name,
-              currentSkills,
-            );
-          }
-        }
-      }
-
       ref.invalidate(skillListProvider(widget.workspaceId));
 
       if (mounted) {
@@ -431,8 +280,7 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
   }
 
   /// Re-scans the currently selected skill's on-disk bytes and shows the full
-  /// report. A `quarantine` verdict has already been enforced server-side (the
-  /// skill is detached from its agents); the report names them.
+  /// report. A `quarantine` verdict has already been enforced server-side.
   Future<void> _scanSkill() async {
     final skill = _selectedSkill;
     if (skill == null || _scanning || ref.read(isDemoServerProvider)) {
@@ -553,8 +401,8 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
     final l10n = AppLocalizations.of(context);
     final skillsAsync = ref.watch(skillListProvider(widget.workspaceId));
     final readOnly = ref.watch(isDemoServerProvider);
-    // Keeps the agents loaded, so _loadSkill sees who carries a skill.
-    ref.watch(workspaceAgentsProvider(widget.workspaceId));
+    final repoSkills =
+        ref.watch(repoSkillsProvider(widget.workspaceId)).value ?? const [];
 
     return skillsAsync.when(
       loading: () => const Center(child: CcSpinner()),
@@ -563,6 +411,13 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
         final editing = _selectedSkill != null || _isNew;
         final filter = _filterCtl.text.toLowerCase();
         final filteredSkills = skills
+            .where(
+              (s) =>
+                  s.name.toLowerCase().contains(filter) ||
+                  s.description.toLowerCase().contains(filter),
+            )
+            .toList();
+        final filteredRepoSkills = repoSkills
             .where(
               (s) =>
                   s.name.toLowerCase().contains(filter) ||
@@ -610,7 +465,9 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
                     railPadding: EdgeInsets.zero,
                     rail: _SkillRailContent(
                       skills: filteredSkills,
+                      repoSkills: filteredRepoSkills,
                       selectedSkill: _selectedSkill,
+                      selectedRepoSkill: _repoSkill?.ref,
                       filterController: _filterCtl,
                       filterAction: readOnly
                           ? CcTooltip(
@@ -619,8 +476,16 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
                             )
                           : newSkill,
                       onSelect: (name) => _loadSkill(name, skills),
+                      onSelectRepo: (skill) => setState(() {
+                        _repoSkill = skill;
+                        _selectedSkill = null;
+                        _isNew = false;
+                        _dirty = false;
+                      }),
                     ),
-                    detail: editing
+                    detail: _repoSkill != null
+                        ? _RepoSkillContent(skill: _repoSkill!)
+                        : editing
                         ? _SkillEditorContent(
                             isNew: _isNew,
                             selectedSkill: _selectedSkill,
@@ -634,15 +499,10 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
                             nameCtl: _nameCtl,
                             descCtl: _descCtl,
                             bodyCtl: _bodyCtl,
-                            attachedAgentIds: _attachedAgentIds,
                             dirty: _dirty,
                             saving: _saving,
                             scanning: _scanning,
                             onEdited: _markDirty,
-                            onAttachedChange: (ids) => setState(() {
-                              _attachedAgentIds = ids;
-                              _dirty = true;
-                            }),
                             onSave: _save,
                             onScan: _scanSkill,
                             onDelete: _delete,

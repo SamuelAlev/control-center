@@ -164,8 +164,7 @@ void main() {
           delivery: AnalyticsEvents.messageDeliverySend,
           charCount: 10,
           attachmentCount: 1,
-          agentMentionCount: 1,
-          otherMentionCount: 0,
+          mentionCount: 1,
           slashCommand: 'plan',
         ),
         AnalyticsEvents.approvalDecided(
@@ -177,7 +176,6 @@ void main() {
           severity: 'high',
         ),
         AnalyticsEvents.agentRunCompleted(
-          agentId: 'a',
           workspaceId: 'w',
           runId: 'r',
           status: 'completed',
@@ -252,12 +250,6 @@ void main() {
           ),
         ),
         AnalyticsEvents.notificationAction(action: 'mark_all_read'),
-        AnalyticsEvents.agentCreated(
-          workspaceId: 'w',
-          agentId: 'a',
-          adapter: 'claude_code',
-          model: 'claude-opus-5-5',
-        ),
         AnalyticsEvents.tabOpened(kind: 'codeServer'),
         AnalyticsEvents.skillAction(action: 'install', skillSlug: 'acme-x'),
         AnalyticsEvents.planDecided(

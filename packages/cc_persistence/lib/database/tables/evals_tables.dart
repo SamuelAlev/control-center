@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:drift/drift.dart';
@@ -8,16 +7,12 @@ import 'package:drift/drift.dart';
 ///
 /// Bundles the event stream, the LLM/tool cassettes (content-addressed refs),
 /// the fixture ref and the [configHash] — the content hash over the effective
-/// agent config. Workspace-scoped. Recording is opt-in per agent/space, so
-/// most runs have no row here.
+/// run config. Workspace-scoped. Recording is opt-in per space, so most runs
+/// have no row here.
 ///
 /// A recording goes with the run log it captures.
 @TableIndex(name: 'idx_session_recordings_config', columns: {#configHash})
 @TableIndex(name: 'idx_session_recordings_runlog', columns: {#runLogId})
-@TableIndex(
-  name: 'idx_session_recordings_agent',
-  columns: {#agentId, #createdAt},
-)
 @TableIndex(name: 'idx_session_recordings_created', columns: {#createdAt})
 class SessionRecordingsTable extends Table {
   @override
@@ -33,14 +28,6 @@ class SessionRecordingsTable extends Table {
   TextColumn get runLogId =>
       text().references(AgentRunLogsTable, #id, onDelete: KeyAction.cascade)();
 
-  /// The agent whose config produced this run (nullable for ad-hoc runs).
-  /// `SET NULL`: the recording outlives the agent.
-  TextColumn get agentId => text().nullable().references(
-    AgentsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
   /// The conversation (space) id, when applicable. No foreign key: the
   /// recorder passes whichever of the two the run carried.
   TextColumn get conversationId => text().nullable()();
@@ -50,7 +37,7 @@ class SessionRecordingsTable extends Table {
 
   /// Version of the config-hash field list (re-keys deliberately, not
   /// silently, when the hashed field set changes).
-  IntColumn get hashVersion => integer().withDefault(const Constant(1))();
+  IntColumn get hashVersion => integer().withDefault(const Constant(2))();
 
   /// Content-addressed ref to the serialized event stream (JSONL under the
   /// server data dir).
@@ -75,9 +62,9 @@ class SessionRecordingsTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// A blessed recording pinned as a golden per agent/playbook (PRD 21 §4).
+/// A blessed recording pinned as a golden per lane and model (PRD 21 §4).
 /// A golden goes with its recording.
-@TableIndex(name: 'idx_golden_sessions_agent', columns: {#agentId})
+@TableIndex(name: 'idx_golden_sessions_model', columns: {#adapterId, #modelId})
 @TableIndex(name: 'idx_golden_sessions_recording', columns: {#recordingId})
 @TableIndex(name: 'idx_golden_sessions_blessed', columns: {#blessedAt})
 class GoldenSessionsTable extends Table {
@@ -90,9 +77,11 @@ class GoldenSessionsTable extends Table {
   /// Workspace scope.
   TextColumn get workspaceId => text()();
 
-  /// The agent (or playbook, by convention) this golden protects. No foreign
-  /// key: it may name a playbook.
-  TextColumn get agentId => text()();
+  /// The lane of the model this golden protects.
+  TextColumn get adapterId => text()();
+
+  /// The model this golden protects, as [adapterId] names it.
+  TextColumn get modelId => text()();
 
   /// The recording that is the golden.
   TextColumn get recordingId => text().references(
@@ -138,6 +127,11 @@ class GoldenSessionsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (adapter_id <> '' AND model_id <> '')",
+  ];
 }
 
 /// A workspace-scoped eval suite: task + fixture + graders (PRD 21 §5).
@@ -270,12 +264,11 @@ class EvalRunsTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// A versioned agent config with a canary/live/retired lifecycle (PRD 21 §6).
-///
-/// A config version goes with its agent.
+/// A versioned run config of one lane and model with a canary/live/retired
+/// lifecycle (PRD 21 §6).
 @TableIndex(
-  name: 'idx_agent_config_versions_agent',
-  columns: {#agentId, #status, #createdAt},
+  name: 'idx_agent_config_versions_model',
+  columns: {#adapterId, #modelId, #status, #createdAt},
 )
 class AgentConfigVersionsTable extends Table {
   @override
@@ -287,15 +280,17 @@ class AgentConfigVersionsTable extends Table {
   /// Workspace scope.
   TextColumn get workspaceId => text()();
 
-  /// The agent this config version belongs to.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
+  /// The lane this config version runs on.
+  TextColumn get adapterId => text()();
+
+  /// The model this config version runs, as [adapterId] names it.
+  TextColumn get modelId => text()();
 
   /// SHA-256 config hash (the version identity).
   TextColumn get configHash => text()();
 
   /// Version of the config-hash field list.
-  IntColumn get hashVersion => integer().withDefault(const Constant(1))();
+  IntColumn get hashVersion => integer().withDefault(const Constant(2))();
 
   /// JSON snapshot of the effective config document.
   TextColumn get configJson => text()
@@ -332,7 +327,12 @@ class AgentConfigVersionsTable extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-    {agentId, configHash},
+    {adapterId, modelId, configHash},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (adapter_id <> '' AND model_id <> '')",
   ];
 }
 

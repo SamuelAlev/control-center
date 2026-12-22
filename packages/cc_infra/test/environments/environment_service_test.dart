@@ -764,7 +764,9 @@ void main() {
     });
 
     test('an agent gets agentDefault', () async {
-      final env = await h.ensure(by: const AgentPrincipal('agent-1'));
+      final env = await h.ensure(
+        by: const AgentPrincipal(conversationId: 'c-1'),
+      );
       expect(env.options['dns'], isFalse);
       expect(env.options['mode'], 'web');
     });

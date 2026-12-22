@@ -2,7 +2,7 @@
 title: CLI cc_server dan sandaran
 description: Bendera CLI, pemboleh ubah persekitaran, subperintah, kod keluar, susun atur direktori data, format syot kilat sandaran, pengesahan dan laluan pemindahan.
 slug: ms-MY/manual-pengguna/rujukan/cli-cc-server
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 Bendera CLI mengatasi pemboleh ubah persekitaran, yang mengatasi `.env`, yang mengatasi lalai. **Bendera yang tidak dikenali diabaikan secara senyap** (kecuali nilai `--code-mode-*` yang tidak sah, yang keluar dengan `78`).
@@ -54,11 +54,11 @@ Rahsia yang ditandakan **Hanya `.env`** menyebabkan keluar `78` jika dieksport d
 Lalai: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Dikekalkan `0700`.
 
 - **Teras:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **Setiap ruang kerja (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(dibina semula)*, `cache.db` *(dibina semula)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **Setiap ruang kerja (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(dibina semula)*, `cache.db` *(dibina semula)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## Sandaran, eksport dan import
 
-Semua sandaran menggunakan `VACUUM INTO` SQLite langsung dan mengandungi **pangkalan data sahaja, tidak disulitkan** (tidak sekali-kali `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, atau `meetings/`).
+Semua sandaran menggunakan `VACUUM INTO` SQLite langsung dan mengandungi **pangkalan data sahaja, tidak disulitkan** (tidak sekali-kali `secrets.json`, `blobs/`, `skills/`, `chat_credentials/`, atau `meetings/`).
 
 | Artifak | Laluan | Operasi (desktop/web sahaja; telefon disekat) |
 | --- | --- | --- |

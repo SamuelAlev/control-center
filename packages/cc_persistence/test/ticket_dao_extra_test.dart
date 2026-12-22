@@ -6,7 +6,7 @@ import 'helpers/test_database.dart';
 
 /// Covers the [TicketDao] paths the basic `ticket_dao_test.dart` does not
 /// exercise: optimistic-concurrency updateById, patchFields, getByExternalKey,
-/// forAgent, childrenOf, watchByStatus, watchByAssignee, removeCollaborator.
+/// forAssignee, childrenOf, watchByStatus, watchByAssignee, removeCollaborator.
 void main() {
   late WorkspaceDatabase db;
 
@@ -24,7 +24,7 @@ void main() {
     String title = 'T',
     String? externalKey,
     String status = 'open',
-    String? assignedAgentId,
+    String? assignedUserId,
     String? parentTicketId,
     int version = 0,
   }) => db.ticketDao.insert(
@@ -36,9 +36,9 @@ void main() {
           ? const Value.absent()
           : Value(externalKey),
       status: Value(status),
-      assignedAgentId: assignedAgentId == null
+      assignedUserId: assignedUserId == null
           ? const Value.absent()
-          : Value(assignedAgentId),
+          : Value(assignedUserId),
       parentTicketId: parentTicketId == null
           ? const Value.absent()
           : Value(parentTicketId),
@@ -140,10 +140,10 @@ void main() {
       expect(await db.ticketDao.getByExternalKey('local', 'missing'), isNull);
     });
 
-    test('forAgent is workspace-scoped', () async {
-      await seed(id: 't-1', ws: 'w-1', assignedAgentId: 'a-1');
-      await seed(id: 't-2', ws: 'w-2', assignedAgentId: 'a-1');
-      final rows = await db.ticketDao.forAgent('w-1', 'a-1');
+    test('forAssignee is workspace-scoped', () async {
+      await seed(id: 't-1', ws: 'w-1', assignedUserId: 'u-1');
+      await seed(id: 't-2', ws: 'w-2', assignedUserId: 'u-1');
+      final rows = await db.ticketDao.forAssignee('w-1', 'u-1');
       expect(rows, hasLength(1));
       expect(rows.first.id, 't-1');
     });
@@ -169,9 +169,9 @@ void main() {
     });
 
     test('watchByAssignee is workspace-scoped', () async {
-      await seed(id: 't-1', ws: 'w-1', assignedAgentId: 'a-1');
-      await seed(id: 't-2', ws: 'w-2', assignedAgentId: 'a-1');
-      final rows = await db.ticketDao.watchByAssignee('w-1', 'a-1').first;
+      await seed(id: 't-1', ws: 'w-1', assignedUserId: 'u-1');
+      await seed(id: 't-2', ws: 'w-2', assignedUserId: 'u-1');
+      final rows = await db.ticketDao.watchByAssignee('w-1', 'u-1').first;
       expect(rows, hasLength(1));
       expect(rows.first.id, 't-1');
     });
@@ -188,7 +188,7 @@ void main() {
             objectType: 'ticket',
             objectId: 't-1',
             relation: 'collaborator',
-            subjectType: 'agent',
+            subjectType: 'user',
             subjectId: 'p-1',
           ),
         );
@@ -199,7 +199,7 @@ void main() {
             objectType: 'ticket',
             objectId: 't-1',
             relation: 'collaborator',
-            subjectType: 'agent',
+            subjectType: 'user',
             subjectId: 'p-1',
           ),
         );

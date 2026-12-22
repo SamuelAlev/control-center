@@ -2,7 +2,7 @@
 title: Piaskownice i zabezpieczenia
 description: Jak niezależne warstwy ograniczają zasięg szkód wywołanych przez agenta, jak działa ujednolicony silnik reguł zezwól/zapytaj/odmów i jak wypychanie zmian przechodzi przez Control Center.
 slug: pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Pytanie o bezpieczeństwo agentów AI nie brzmi *„czy agent jest godny zaufania?”*, tylko *„jaki jest zasięg szkód, gdy popełni błąd?”*. Control Center odpowiada na nie **niezależnymi warstwami**, więc gdy jedna z nich jest niedostępna, pozostałe nadal działają.
@@ -15,7 +15,7 @@ Przy uruchomieniu `cc_server` wybiera jeden tryb dla całego serwera:
 - **Wyłączona (`--sandbox off`):** właściciel serwera jawnie uruchamia agentów wszystkich członków na hoście bez ograniczeń.
 - **Niedostępna (`sandbox=unavailable`):** host nie ma backendu (Windows lub Linux bez `bwrap` i `socat`). Startują tylko uruchomienia, za które odpowiada się przed **właścicielem serwera**; wszystkie pozostałe są odrzucane, zanim zostaną wystawione poświadczenia.
 
-Kontrole celu działają w jednorazowej piaskownicy (gdy jej brak, zatrzymują się); przeglądy celu zawsze działają tylko do odczytu, bez `bash`, sieci i subagentów.
+Kontrole celu działają w jednorazowej piaskownicy (gdy jej brak, zatrzymują się); przeglądy celu zawsze działają tylko do odczytu, bez `bash`, sieci i rozmów podrzędnych.
 
 ## Zawsze włączone warstwy obrony
 
@@ -23,7 +23,7 @@ Nawet bez piaskownicy systemowej pięć granic obowiązuje na każdym hoście:
 
 1. **Izolowane kopie repozytoriów:** każda przestrzeń pracuje we własnej kopii copy-on-write (lub `git worktree` w Windows), nigdy w zarejestrowanej przez Ciebie kopii roboczej.
 2. **Ograniczenie ścieżek narzędzi plikowych:** wbudowane narzędzia plikowe rozwiązują ścieżki (łącznie z dowiązaniami symbolicznymi) względem worktree i załączników, blokując zapisy poza nimi.
-3. **Powierzchnia narzędzi trybu:** tryby tylko do odczytu (`plan`, `review`, `orchestrate`) usuwają narzędzia modyfikujące i od razu odrzucają modyfikujące polecenia powłoki.
+3. **Powierzchnia narzędzi trybu:** tryby tylko do odczytu (`plan`, `review`, `orchestrate`) usuwają narzędzia modyfikujące i od razu odrzucają modyfikujące polecenia powłoki. Rozmowa w trybie Orkiestracja niczego sama nie edytuje; rozmowy podrzędne, które uruchamia, są zwykłymi rozmowami w trybie Agent, objętymi tymi samymi zabezpieczeniami.
 4. **Ujednolicone zabezpieczenia:** każde wywołanie narzędzia modyfikującego i każde wywołanie skryptu przechodzi przez jeden silnik reguł (zezwól / zapytaj najpierw / odmów). Pytania bez odpowiedzi są automatycznie odrzucane.
 5. **Pośredniczone poświadczenia i oczyszczone środowisko:** tokeny GitHub tylko do odczytu, przypisane do każdego uruchomienia i unieważniane przy wyjściu, oraz usunięte `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Nawet bez piaskownicy systemowej pięć granic obowiązuje na każdym hoście:
 
 ## Zasady: jeden silnik reguł, 18 klas akcji
 
-Każde narzędzie modyfikujące odpowiada jednej lub kilku z 18 zamkniętych klas akcji (oceniane w kolejności **Przestrzeń > Agent > Obszar roboczy > Preset trybu > Wbudowana wartość domyślna**; najpierw wygrywa większa szczegółowość, a przy remisie najbardziej restrykcyjna):
+Każde narzędzie modyfikujące odpowiada jednej lub kilku z 18 zamkniętych klas akcji (oceniane w kolejności **Przestrzeń > Obszar roboczy > Preset trybu > Wbudowana wartość domyślna**; najpierw wygrywa większa szczegółowość, a przy remisie najbardziej restrykcyjna):
 
 | Domyślnie | Klasy akcji |
 | --- | --- |

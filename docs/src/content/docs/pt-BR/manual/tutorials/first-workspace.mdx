@@ -2,12 +2,12 @@
 title: Seu primeiro espaço de trabalho
 description: Crie um espaço de trabalho, registre um repositório nele e veja como os espaços de trabalho permanecem isolados.
 slug: pt-BR/manual/tutoriais/primeiro-espaco-de-trabalho
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**O que você vai criar:** um espaço de trabalho de projeto com um repositório registrado, um agente pronto para uso e um segundo espaço de trabalho vazio que mostra como os projetos ficam separados.
+**O que você vai criar:** um espaço de trabalho de projeto com um repositório registrado, um modelo padrão e um segundo espaço de trabalho vazio que mostra como os projetos ficam separados.
 
 **Pré-requisitos:** você precisa ser o proprietário do servidor (isso é padrão em um desktop que roda o próprio servidor) e ter um checkout Git na máquina do servidor cujo `origin` aponte para GitHub, GitLab ou Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Clique no chip do espaço de trabalho na barra de título, escolha **Adicionar espaço de trabalho…**, digite um nome de projeto (como `api-service` ou `frontend-v2`) e clique em **Adicionar espaço de trabalho**.
 
-   O Control Center muda para o novo espaço de trabalho e cria seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`), além dos pipelines integrados. Abra **Configurações → Espaço de trabalho → Agentes** para verificar se todos aparecem com anéis de status vazios.
+   O Control Center muda para o novo espaço de trabalho e cria os pipelines integrados. Abra **Configurações → Espaço de trabalho → Pipelines** para vê-los.
 
 2. **Adicione um repositório**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Ele deve aparecer listado com o nome `owner/repo` e o host de código.
 
-3. **Configure um agente**
+3. **Verifique o modelo padrão**
 
-   Agentes em um novo espaço de trabalho começam sem adaptador ou modelo. Abra **Configurações → Espaço de trabalho → Agentes**, selecione `engineer`, defina **Adaptador** como `Control Center (built-in)`, escolha um **Modelo** de um provedor conectado e clique em **Guardar alterações**.
+   Abra **Configurações → Espaço de trabalho → Modelos**. **Modelo padrão** mostra o primeiro modelo que o espaço de trabalho pode executar; escolha outro modelo e o esforço dele, se preferir. Conversas, etapas de pipeline e programações que não citam um modelo rodam com ele.
 
-   (Conecte um provedor em **Configurações → Servidor → Provedores de modelos** se a lista de modelos estiver vazia.)
+   (Se aparecer **Não definido**, conecte um provedor em **Configurações → Servidor → Provedores de modelos** e depois escolha um modelo.)
 
 4. **Verifique o isolamento do espaço de trabalho**
 
-   Crie um segundo espaço de trabalho pelo chip na barra de título, exatamente como no Passo 1. Repare que **Repositórios**, **Espaços**, tickets e memória estão vazios, e `engineer` ainda não tem adaptador nem modelo.
+   Crie um segundo espaço de trabalho pelo chip na barra de título, exatamente como no Passo 1. Repare que **Repositórios**, **Espaços**, tickets e memória estão vazios, e o segundo espaço de trabalho tem o próprio modelo padrão.
 
    Cada espaço de trabalho guarda seus dados no próprio arquivo de banco de dados, então nada vaza entre projetos. Volte pelo chip na barra de título ou por **Gerenciar espaços de trabalho**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Resumo
 
-Você criou um espaço de trabalho, registrou um repositório, configurou um agente e confirmou que um segundo espaço de trabalho começa totalmente isolado.
+Você criou um espaço de trabalho, registrou um repositório, conferiu o modelo padrão dele e verificou que um segundo espaço de trabalho começa totalmente isolado.
 
 **A seguir:** [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) para colocar seu espaço de trabalho para trabalhar.

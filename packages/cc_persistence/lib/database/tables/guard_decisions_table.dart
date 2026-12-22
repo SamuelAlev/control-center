@@ -51,7 +51,7 @@ class GuardDecisionsTable extends Table {
   TextColumn get onBehalfOfUserId => text().nullable()();
 
   /// Delegation chain root (the original ticket/task id) when the authority
-  /// arrived via `delegate_task`; null for direct actions.
+  /// arrived via delegation; null for direct actions.
   TextColumn get delegationChainId => text().nullable()();
 
   /// Depth in the delegation chain (0 = direct).

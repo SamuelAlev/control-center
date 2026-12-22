@@ -2,7 +2,7 @@
 title: Backup e ripristino
 description: Scatta istantanee live dell'installazione, pianifica i backup dello spazio di lavoro, sposta spazi di lavoro tra server e sincronizza copie fuori dall'host.
 slug: it-IT/manuale/guide/backup-e-ripristino
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gestisci istantanee e trasferimenti in **Impostazioni → Server → Manutenzione → Backup e ripristino** (app desktop o web; non disponibile sui telefoni). Layout delle istantanee, limiti e regole di validazione sono nel [riferimento della CLI e dei backup di cc_server](/it-IT/manuale/riferimento/cc-server-cli/#backup-esportazione-e-importazione).
@@ -12,7 +12,7 @@ Gestisci istantanee e trasferimenti in **Impostazioni → Server → Manutenzion
 - **Ripristino dello spazio di lavoro (da qualsiasi origine):** proprietario del server che è anche proprietario di quello spazio di lavoro.
 
 :::caution[Solo database, non cifrati]
-I backup contengono solo database SQLite — **non** `secrets.json` (chiavi di abbinamento, accessi ai fornitori, SSO, webhook), le immagini incollate (`blobs/`), `chat_credentials/`, `skills/`, `agents/` o `meetings/`. Conserva le copie in modo privato e copia separatamente quelle cartelle se ricostruisci un host.
+I backup contengono solo database SQLite — **non** `secrets.json` (chiavi di abbinamento, accessi ai fornitori, SSO, webhook), le immagini incollate (`blobs/`), `chat_credentials/`, `skills/` o `meetings/`. Conserva le copie in modo privato e copia separatamente quelle cartelle se ricostruisci un host.
 :::
 
 ## Scatta istantanee e pianifica i backup

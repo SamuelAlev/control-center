@@ -1,7 +1,6 @@
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart';
@@ -49,7 +48,7 @@ void main() {
       );
 
   setUp(() async {
-    rebac = await RebacFixture.open(members: _Members(), agents: _Agents());
+    rebac = await RebacFixture.open(members: _Members());
     addTearDown(rebac.close);
     calendars = DaoCalendarRepository(rebac.dbs);
     for (final (id, userId) in [('acc-ada', 'ada'), ('acc-bob', 'bob')]) {
@@ -357,11 +356,6 @@ class _Members implements WorkspaceMembershipRepository {
         joinedAt: DateTime.utc(2026),
       );
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Agents implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

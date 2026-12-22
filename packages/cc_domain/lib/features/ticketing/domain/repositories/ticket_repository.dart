@@ -20,7 +20,7 @@ abstract interface class TicketRepository {
   Future<void> update(Ticket ticket, {int? expectedVersion});
 
   /// Upserts only the mirror columns from a remote sync, preserving the local
-  /// overlay (assignee/team/space).
+  /// overlay (assignee/space/conversation).
   Future<void> upsertMirror(Ticket ticket);
 
   /// Deletes a ticket (and its collaborators + child tickets via cascade),
@@ -42,8 +42,8 @@ abstract interface class TicketRepository {
   /// workspaces they were not pointed at.
   Future<Ticket?> getByExternal(TicketProvider provider, String externalKey);
 
-  /// Tickets assigned to an agent, scoped to [workspaceId].
-  Future<List<Ticket>> forAgent(String workspaceId, String agentId);
+  /// Tickets assigned to the person [userId], scoped to [workspaceId].
+  Future<List<Ticket>> forAssignee(String workspaceId, String userId);
 
   /// Direct children of a parent ticket, scoped to [workspaceId].
   Future<List<Ticket>> childrenOf(String workspaceId, String parentTicketId);
@@ -54,12 +54,13 @@ abstract interface class TicketRepository {
   /// Watches tickets in a workspace filtered by status.
   Stream<List<Ticket>> watchByStatus(String workspaceId, TicketStatus status);
 
-  /// Watches tickets assigned to an agent, scoped to [workspaceId].
-  Stream<List<Ticket>> watchByAssignee(String workspaceId, String agentId);
+  /// Watches tickets assigned to the person [userId], scoped to
+  /// [workspaceId].
+  Stream<List<Ticket>> watchByAssignee(String workspaceId, String userId);
 
   // --- collaborators ---
 
-  /// Adds a collaborator (idempotent on (ticketId, agentId)), scoped to
+  /// Adds a collaborator (idempotent on (ticketId, userId)), scoped to
   /// [workspaceId].
   Future<void> addCollaborator(
     String workspaceId,
@@ -70,7 +71,7 @@ abstract interface class TicketRepository {
   Future<void> removeCollaborator(
     String workspaceId,
     String ticketId,
-    String agentId,
+    String userId,
   );
 
   /// Watches the collaborators of a ticket, scoped to [workspaceId].

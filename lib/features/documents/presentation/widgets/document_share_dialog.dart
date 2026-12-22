@@ -4,11 +4,9 @@ import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_permission.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/documents/presentation/widgets/document_share_rows.dart';
 import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
-import 'package:control_center/features/teams/providers/team_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +26,7 @@ Future<void> showDocumentShareDialog(
   ),
 );
 
-/// Zanzibar ReBAC permissions manager for people, agents, teams, and workspace.
+/// Zanzibar ReBAC permissions manager for people and the workspace.
 class DocumentShareDialog extends ConsumerStatefulWidget {
   /// Creates a [DocumentShareDialog].
   const DocumentShareDialog({
@@ -60,13 +58,16 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
     try {
       await ref
           .read(documentActionsProvider(widget.document.workspaceId))
-          .grant(documentId: widget.document.id, relation: rel, subject: subject);
+          .grant(
+            documentId: widget.document.id,
+            relation: rel,
+            subject: subject,
+          );
     } on Object catch (e) {
       if (mounted) {
-        CcToastScope.maybeOf(context)?.show(
-          documentErrorMessage(l10n, e),
-          variant: CcToastVariant.danger,
-        );
+        CcToastScope.maybeOf(
+          context,
+        )?.show(documentErrorMessage(l10n, e), variant: CcToastVariant.danger);
       }
     }
   }
@@ -87,10 +88,9 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
           );
     } on Object catch (e) {
       if (mounted) {
-        CcToastScope.maybeOf(context)?.show(
-          documentErrorMessage(l10n, e),
-          variant: CcToastVariant.danger,
-        );
+        CcToastScope.maybeOf(
+          context,
+        )?.show(documentErrorMessage(l10n, e), variant: CcToastVariant.danger);
       }
     }
   }
@@ -108,10 +108,9 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
     );
     final usersById =
         ref.watch(usersByIdProvider).value ?? const <String, UserDto>{};
-    final members = ref.watch(workspaceMembersProvider(wsId)).value ??
+    final members =
+        ref.watch(workspaceMembersProvider(wsId)).value ??
         const <WorkspaceMemberDto>[];
-    final agents = ref.watch(workspaceAgentsProvider(wsId)).value ?? const [];
-    final teams = ref.watch(teamsForWorkspaceProvider(wsId)).value ?? const [];
 
     final grants = grantsAsync.value?.grants ?? const <DocumentGrantView>[];
     final directOwnerCount = grants
@@ -162,8 +161,6 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
               DocumentAddGrantRow(
                 members: members,
                 usersById: usersById,
-                agents: agents,
-                teams: teams,
                 selectedRelation: _newRelation,
                 onRelationChanged: (r) => setState(() => _newRelation = r),
                 onGrant: _grant,
@@ -180,7 +177,9 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
               child: grants.isEmpty
                   ? Text(
                       l10n.documentShareNoAccess,
-                      style: CcTypography.bodySm.copyWith(color: t.textSecondary),
+                      style: CcTypography.bodySm.copyWith(
+                        color: t.textSecondary,
+                      ),
                     )
                   : ListView.builder(
                       shrinkWrap: true,
@@ -197,15 +196,11 @@ class _DocumentShareDialogState extends ConsumerState<DocumentShareDialog> {
                             l10n,
                             g.tuple.subject,
                             usersById: usersById,
-                            agents: agents,
-                            teams: teams,
                           ),
                           canRevoke:
                               widget.canShare && !g.inherited && !isSoleOwner,
-                          onRevoke: () => _revoke(
-                            g.tuple.subject,
-                            g.tuple.relation,
-                          ),
+                          onRevoke: () =>
+                              _revoke(g.tuple.subject, g.tuple.relation),
                         );
                       },
                     ),

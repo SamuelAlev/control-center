@@ -68,38 +68,6 @@ class RpcWorkspaceFilesystemPort implements WorkspaceFilesystemPort {
       );
 
   @override
-  Future<String> agentsDir(String workspaceId) async =>
-      _path(await _client.call('fs.agentsDir', {'workspace_id': workspaceId}));
-
-  @override
-  Future<String> agentDir(String workspaceId, String agentSlug) async => _path(
-    await _client.call('fs.agentDir', {
-      'workspace_id': workspaceId,
-      'agent_slug': agentSlug,
-    }),
-  );
-
-  @override
-  Future<String> agentFilePath(String workspaceId, String agentSlug) async =>
-      _path(
-        await _client.call('fs.agentFilePath', {
-          'workspace_id': workspaceId,
-          'agent_slug': agentSlug,
-        }),
-      );
-
-  @override
-  Future<String> agentSkillsLinkDir(
-    String workspaceId,
-    String agentSlug,
-  ) async => _path(
-    await _client.call('fs.agentSkillsLinkDir', {
-      'workspace_id': workspaceId,
-      'agent_slug': agentSlug,
-    }),
-  );
-
-  @override
   Future<String> prCloneDir(
     String workspaceId,
     String owner,
@@ -126,16 +94,6 @@ class RpcWorkspaceFilesystemPort implements WorkspaceFilesystemPort {
   // ---- List slugs ----
 
   @override
-  Future<List<String>> listAgentSlugs(String workspaceId) async {
-    final data = await _client.readOr('fs.listAgentSlugs', {
-      'workspace_id': workspaceId,
-    }, const {});
-    return ((data['slugs'] as List?) ?? const [])
-        .map((s) => s.toString())
-        .toList();
-  }
-
-  @override
   Future<List<String>> listSkillSlugs(String workspaceId) async {
     final data = await _client.readOr('fs.listSkillSlugs', {
       'workspace_id': workspaceId,
@@ -150,42 +108,6 @@ class RpcWorkspaceFilesystemPort implements WorkspaceFilesystemPort {
   @override
   Future<void> ensureWorkspaceDirs(String workspaceId) =>
       _client.call('fs.ensureWorkspaceDirs', {'workspace_id': workspaceId});
-
-  @override
-  Future<void> ensureAgentDir(String workspaceId, String agentSlug) =>
-      _client.call('fs.ensureAgentDir', {
-        'workspace_id': workspaceId,
-        'agent_slug': agentSlug,
-      });
-
-  @override
-  Future<void> writeAgentFile(
-    String workspaceId,
-    String agentSlug,
-    String content,
-  ) => _client.call('fs.writeAgentFile', {
-    'workspace_id': workspaceId,
-    'agent_slug': agentSlug,
-    'content': content,
-  });
-
-  @override
-  Future<void> deleteAgentDir(String workspaceId, String agentSlug) =>
-      _client.call('fs.deleteAgentDir', {
-        'workspace_id': workspaceId,
-        'agent_slug': agentSlug,
-      });
-
-  @override
-  Future<void> syncAgentSkillLinks(
-    String workspaceId,
-    String agentSlug,
-    List<String> skillSlugs,
-  ) => _client.call('fs.syncAgentSkillLinks', {
-    'workspace_id': workspaceId,
-    'agent_slug': agentSlug,
-    'skill_slugs': skillSlugs,
-  });
 
   @override
   Future<void> writeSkillFile(

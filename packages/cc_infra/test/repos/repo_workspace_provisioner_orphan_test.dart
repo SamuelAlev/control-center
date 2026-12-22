@@ -70,7 +70,6 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: '_pr',
         prHeadRef: 'refs/pull/42/head',
         prHeadRepoFullName: 'acme/shop-ui',
         prBranch: 'pr/42',
@@ -98,7 +97,6 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: '_pr',
         prHeadRef: 'refs/pull/42/head',
         prHeadRepoFullName: 'acme/shop-ui',
         prBranch: 'pr/42',
@@ -128,7 +126,6 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: '_pr',
         prHeadRef: 'refs/pull/42/head',
         prHeadRepoFullName: 'acme/shop-ui',
         prBranch: 'pr/42',
@@ -161,7 +158,6 @@ void main() {
         SpaceWorkspaceRequest(
           workspaceId: 'ws-1',
           spaceId: 'sp-1',
-          agentSlug: '_pr',
           prHeadRef: 'refs/pull/42/head',
           prHeadRepoFullName: 'acme/shop-ui',
           prBranch: 'pr/42',
@@ -177,6 +173,31 @@ void main() {
       expect(registry.upserts.map((row) => row.repoId), ['repo-1', 'repo-2']);
     },
   );
+
+  test("a closed conversation's overlays go, every role's; another's, the "
+      'shared worktrees and what a link points at stay', () async {
+    final agents = p.join(root.path, 'spaces', 'sp-1', 'agents');
+    final outside = Directory(p.join(root.path, 'outside'))..createSync();
+    File(p.join(outside.path, 'keep.txt')).writeAsStringSync('keep');
+    for (final name in const ['conv-1', 'conv-1_checker', 'conv-2']) {
+      Directory(p.join(agents, name)).createSync(recursive: true);
+      Link(p.join(agents, name, 'repos')).createSync(outside.path);
+    }
+    final repos = Directory(p.join(root.path, 'spaces', 'sp-1', 'repos', 'a'))
+      ..createSync(recursive: true);
+
+    await provisioner.removeConversationOverlays(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      conversationId: 'conv-1',
+    );
+
+    expect(Directory(p.join(agents, 'conv-1')).existsSync(), isFalse);
+    expect(Directory(p.join(agents, 'conv-1_checker')).existsSync(), isFalse);
+    expect(Directory(p.join(agents, 'conv-2')).existsSync(), isTrue);
+    expect(repos.existsSync(), isTrue);
+    expect(File(p.join(outside.path, 'keep.txt')).existsSync(), isTrue);
+  });
 }
 
 /// Records the calls and mimics the on-disk effect of each: `provision`
@@ -238,6 +259,10 @@ class _FakeFilesystem implements WorkspaceFilesystemPort {
   _FakeFilesystem(this.root);
 
   final String root;
+
+  @override
+  Future<String> spaceDir(String workspaceId, String spaceId) async =>
+      p.join(root, 'spaces', spaceId);
 
   @override
   Future<String> ensureSpaceDir(String workspaceId, String spaceId) async {

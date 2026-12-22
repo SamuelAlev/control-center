@@ -2,14 +2,14 @@
 title: Évaluations et qualité
 description: Comment les suites d’évaluation à tâche unique et les campagnes de compétences épinglées à des révisions mesurent le comportement des agents, et comment en lire les preuves en toute sécurité.
 slug: fr-FR/manuel/concepts/evaluations-et-qualite
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observabilité → Qualité** suit deux types de contrôles de qualité : les **suites d’évaluation** à tâche unique et les **campagnes d’évaluation de compétences** appariées.
 
 ## Suites d’évaluation
 
-Dans Control Center, **une suite d'évaluation** définit un test reproductible sur un agent : prompt, agent et mode cibles, fixture facultative à un SHA épinglé, et graders (vérifications déterministes d’abord, juge à rubrique LLM pour le reste). Les nouveaux espaces de travail amorcent cinq suites de départ couvrant les propositions d’orchestration, la recherche de bogues en revue, le mode plan en lecture seule, la sortie de plan et les allers-retours de tickets. *(Remarque : le serveur ne peut pas actuellement exécuter directement les suites ; cliquer sur **Exécuter** affiche `"Couldn't run the suite"`.)*
+Une **suite d’évaluation** définit un test reproductible pour un agent : prompt, agent et mode cibles, fixture facultative à un SHA épinglé, et graders (vérifications déterministes d’abord, juge à rubrique LLM pour le reste). Les nouveaux espaces de travail amorcent cinq suites de départ couvrant la délégation aux sous-conversations, la recherche de bogues en revue, le mode Plan en lecture seule, la sortie de plan et les allers-retours de tickets. *(Remarque : le serveur ne peut pas actuellement exécuter directement les suites ; cliquer sur **Exécuter** affiche `"Couldn't run the suite"`.)*
 
 ## Campagnes de skills
 

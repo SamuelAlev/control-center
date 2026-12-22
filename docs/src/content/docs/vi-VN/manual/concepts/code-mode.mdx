@@ -2,22 +2,22 @@
 title: Công cụ ngữ cảnh và chế độ code
 description: Vì sao agent chỉ thấy một bộ công cụ trực tiếp nhỏ ngay từ đầu, cách bộ nhớ đệm prompt giữ ấm, và cách script chế độ code gọi công cụ một cách an toàn trong một tiến trình bị khóa chặt.
 slug: vi-VN/so-tay/khai-niem/che-do-code
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Gửi tất cả ~200 công cụ của Control Center trong mỗi lượt sẽ lãng phí token và làm giảm độ chính xác của mô hình (độ chính xác khi chọn giảm sau khoảng 30–50 công cụ do mô tả chồng chéo). Control Center giải quyết cả hai bằng **một bộ công cụ trực tiếp nhỏ**, **tải thân thiện với bộ nhớ đệm prompt**, và **chế độ code (`repl`)**.
 
 ## Công cụ trực tiếp, chỉ qua script và công cụ trì hoãn
 
-1. **Bộ trực tiếp (~15 công cụ):** công cụ tệp và shell cốt lõi (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, và các động từ sản phẩm của chế độ — luôn được gửi đầy đủ.
+1. **Bộ trực tiếp (~15 công cụ):** các công cụ tệp và shell cốt lõi (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, cùng các động từ sản phẩm của chế độ — luôn được gửi đầy đủ.
 2. **Công cụ chỉ qua script (khi có `repl`):** được gọi bên trong script JavaScript qua `tools.<name>(args)`. Schema của chúng không bao giờ đến prompt của mô hình, tiết kiệm token và giữ các kết quả trung gian khỏi ngữ cảnh.
-3. **Công cụ trì hoãn (tải khi dùng lần đầu):** các công cụ mà script không được gọi (phê duyệt, ủy quyền, kỹ năng, chính sách, `eval`, `compact`) chỉ xuất hiện theo tên và được tải theo yêu cầu qua `search_tools` (harness tích hợp) hoặc lần gọi trực tiếp đầu tiên. Với `--tool-deferral=off`, việc trì hoãn tắt trong khi công cụ chỉ qua script vẫn chỉ qua script.
+3. **Công cụ trì hoãn (tải khi dùng lần đầu):** các công cụ mà script không được gọi (phê duyệt, khởi chạy lượt chạy, kỹ năng, chính sách, `eval`, `compact`) chỉ hiện theo tên và được tải theo yêu cầu qua `search_tools` (harness tích hợp) hoặc khi có lần gọi trực tiếp đầu tiên. Với `--tool-deferral=off`, việc trì hoãn tắt, còn công cụ chỉ dành cho script vẫn chỉ dành cho script.
 
 Client MCP bên ngoài luôn thấy toàn bộ `tools/list` (chỉ các lần chạy agent do Control Center khởi tạo mới nhận bề mặt `repl` đã được cắt gọn).
 
 ## Bộ nhớ đệm prompt
 
-Bộ nhớ đệm prompt của nhà cung cấp khớp đúng tiền tố byte (đọc tốn khoảng 10% token mới và tiết kiệm giới hạn tốc độ trên Anthropic). Để giữ tỷ lệ trúng cao, harness **chỉ nối thêm**: tin nhắn mới ở cuối và schema công cụ mới được tải *sau* khối công cụ đã được cache. Công cụ và system prompt được cache trong một giờ; các subagent cùng dạng sẽ so le thời điểm khởi động để các subagent cùng nhóm đọc mục cache của subagent đầu tiên thay vì xây lại.
+Bộ nhớ đệm prompt của nhà cung cấp khớp đúng tiền tố byte (một lần đọc chỉ tốn khoảng 10% so với token mới và tiết kiệm giới hạn tốc độ trên Anthropic). Để giữ tỷ lệ trúng cao, harness **chỉ nối thêm**: tin nhắn mới nằm ở cuối và schema công cụ mới được tải *sau* khối công cụ đã cache. Công cụ và system prompt được cache trong một giờ; các hội thoại con cùng dạng sẽ so le thời điểm khởi động để các hội thoại con anh em đọc mục cache của hội thoại con đầu tiên thay vì dựng lại.
 
 ## Chế độ code (`repl`)
 

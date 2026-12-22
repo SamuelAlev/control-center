@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
-import 'package:control_center/features/agents/providers/run_activity_providers.dart';
+import 'package:control_center/features/observability/providers/run_activity_providers.dart';
 import 'package:control_center/shared/widgets/transcript/util/nested_calls.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

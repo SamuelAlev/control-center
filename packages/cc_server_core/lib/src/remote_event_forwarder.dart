@@ -18,10 +18,6 @@ import 'package:cc_host/cc_host.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_server_core/src/notification_wire.dart';
 
-/// Resolves the workspace id a ticket belongs to (for events that don't carry
-/// one, e.g. [TicketReassigned]). Returning null skips the event.
-typedef TicketWorkspaceResolver = Future<String?> Function(String ticketId);
-
 /// Resolves whether the session user is a member of [workspaceId]. Bound
 /// per-session at construction; null on hosts without identity wiring
 /// (single-user), where forwarding stays unconditional.
@@ -58,7 +54,6 @@ class RemoteEventForwarder {
     required this.userId,
     this.isMember,
     this.canView,
-    this.resolveTicketWorkspace,
   });
 
   final DomainEventBus _eventBus;
@@ -79,9 +74,6 @@ class RemoteEventForwarder {
   /// Per-frame visibility of a workspace notification (repo grants, space
   /// access, PR visibility). Null on hosts without identity wiring.
   final NotificationViewCheck? canView;
-
-  /// Optional resolver for events without a workspace id ([TicketReassigned]).
-  final TicketWorkspaceResolver? resolveTicketWorkspace;
 
   final List<StreamSubscription<Object?>> _subs = [];
 
@@ -221,15 +213,8 @@ class RemoteEventForwarder {
     _forward(ticketStatusChangedFrame(event));
   }
 
-  Future<void> _onTicketReassigned(TicketReassigned event) async {
-    // TicketReassigned carries no workspace id; resolve it (when a resolver is
-    // wired) only to populate the payload's workspace_id so the client can
-    // filter — forwarding is unconditional (the server is stateless).
-    final resolver = resolveTicketWorkspace;
-    final workspaceId = resolver == null
-        ? null
-        : await resolver(event.ticketId);
-    _forward(ticketReassignedFrame(event, workspaceId));
+  void _onTicketReassigned(TicketReassigned event) {
+    _forward(ticketReassignedFrame(event));
   }
 
   void _onPullRequestPublished(PullRequestPublished event) {
@@ -314,8 +299,8 @@ class RemoteEventForwarder {
   /// Delivers a notification frame when the session user is entitled to its
   /// workspace. A frame whose `workspace_id` names a workspace the user does
   /// NOT belong to is dropped server-side — the client never sees it. Frames
-  /// without a workspace id are user-targeted (mentions, unresolved
-  /// reassignments) and pass through, matching the pre-gate behavior.
+  /// without a workspace id are user-targeted (mentions) and pass
+  /// through.
   void _deliver(String method, Map<String, dynamic> params) {
     final checker = isMember;
     final workspaceId = params['workspace_id'];

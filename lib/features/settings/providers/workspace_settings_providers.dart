@@ -1,5 +1,6 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -50,6 +51,41 @@ Future<void> setWorkspaceSetting(
       .read(workspaceSettingsRepositoryProvider)
       .set(workspaceId, key, value);
 }
+
+/// What a conversation of a workspace without its own run settings runs on
+/// (`default_run_settings`), live; null while unset.
+final workspaceDefaultRunSettingsProvider = StreamProvider.autoDispose
+    .family<RunSettings?, String>(
+      (ref, workspaceId) => ref
+          .watch(workspaceSettingsRepositoryProvider)
+          .watchDefaultRunSettings(workspaceId),
+    );
+
+/// The model a workspace's short tasks (titles, side questions, the goal
+/// interview) run on (`small_task_run_settings`), live; null means the server
+/// picks automatically.
+final workspaceSmallTaskRunSettingsProvider = StreamProvider.autoDispose
+    .family<RunSettings?, String>(
+      (ref, workspaceId) => ref
+          .watch(workspaceSettingsRepositoryProvider)
+          .watchSmallTaskRunSettings(workspaceId),
+    );
+
+/// Sets (or, with null, clears) the default run settings of [workspaceId].
+/// Server-gated on the admin role.
+Future<void> setWorkspaceDefaultRunSettings(
+  WorkspaceSettingsRepository repository,
+  String workspaceId,
+  RunSettings? settings,
+) => repository.setDefaultRunSettings(workspaceId, settings);
+
+/// Sets (or, with null, clears) the short-task run settings of
+/// [workspaceId]. Server-gated on the admin role.
+Future<void> setWorkspaceSmallTaskRunSettings(
+  WorkspaceSettingsRepository repository,
+  String workspaceId,
+  RunSettings? settings,
+) => repository.setSmallTaskRunSettings(workspaceId, settings);
 
 /// The workspace's branch-name template, falling back to the built-in default.
 ///

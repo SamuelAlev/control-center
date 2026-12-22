@@ -5,6 +5,7 @@ import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
@@ -20,7 +21,6 @@ class SpaceForm extends ConsumerStatefulWidget {
     required this.space,
     required this.role,
     required this.selfId,
-    required this.agents,
     required this.members,
     required this.repos,
     required this.participants,
@@ -35,13 +35,12 @@ class SpaceForm extends ConsumerStatefulWidget {
   final SpaceDto? space;
   final WorkspaceRole role;
   final String? selfId;
-  final List<AgentDto> agents;
   final List<WorkspaceMemberDto> members;
   final List<Repo> repos;
   final List<SpaceParticipantDto> participants;
   final List<String>? selectedRepos;
   final Map<String, String> baseBranches;
-  final Map<String, String> autonomy;
+  final AutonomyLevel? autonomy;
 
   /// The edited space's standing conversation, whose mode the form shows
   /// and saves; null for a new space or one with no conversation yet.
@@ -53,7 +52,6 @@ class SpaceForm extends ConsumerStatefulWidget {
 
 class _SpaceFormState extends ConsumerState<SpaceForm> {
   final _name = TextEditingController();
-  final _agents = <String>{};
   final _people = <String>{};
   final _repos = <String>{};
   final _branches = <String, TextEditingController>{};
@@ -137,7 +135,6 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
         _createdSpaceId = await commands.create(
           widget.workspaceId,
           name,
-          _agents.toList(),
           mode: _mode,
           repoIds: selected,
           repoBranches: branches,
@@ -197,28 +194,24 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
     });
   }
 
-  void _participant(String id, {required bool human}) {
+  void _participant(String userId) {
     final space = widget.space;
     if (space == null) {
       setState(() {
-        final selected = human ? _people : _agents;
-        if (!selected.add(id)) selected.remove(id);
+        if (!_people.add(userId)) _people.remove(userId);
       });
       return;
     }
     final selected = widget.participants.any(
-      (participant) =>
-          participant.principalId == id &&
-          participant.participantType == (human ? 'user' : 'agent'),
+      (participant) => participant.userId == userId,
     );
     unawaited(
       _run(
         () => _commands.changeParticipant(
           widget.workspaceId,
           space.id,
-          id,
+          userId,
           add: !selected,
-          human: human,
         ),
       ),
     );
@@ -233,7 +226,6 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
     space: widget.space,
     role: widget.role,
     selfId: widget.selfId,
-    agents: widget.agents,
     members: widget.members,
     repos: widget.repos,
     participants: widget.participants,
@@ -243,7 +235,6 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
     mode: _mode,
     allRepos: _allRepos,
     selectedRepos: _repos,
-    selectedAgents: _agents,
     selectedPeople: _people,
     busy: _busy,
     error: _error,
@@ -252,8 +243,7 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
     onClearError: () => setState(() => _error = null),
     onManageCreated: _manageCreated,
     onMode: (value) => setState(() => _mode = value),
-    onAgent: (id) => _participant(id, human: false),
-    onHuman: (id) => _participant(id, human: true),
+    onHuman: _participant,
     onAllRepos: () => setState(() => _allRepos = true),
     onClearRepos: () => setState(_repos.clear),
     onRepo: (id) => setState(() {
@@ -261,10 +251,9 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
     }),
     onBranch: (id, branch) =>
         setState(() => _branchController(id).text = branch),
-    onAutonomy: (id, level) => unawaited(
+    onAutonomy: (level) => unawaited(
       _run(
-        () =>
-            _commands.autonomy(widget.workspaceId, widget.space!.id, id, level),
+        () => _commands.autonomy(widget.workspaceId, widget.space!.id, level),
         admin: true,
       ),
     ),

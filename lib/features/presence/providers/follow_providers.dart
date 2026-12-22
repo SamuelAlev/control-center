@@ -84,7 +84,6 @@ String? routeForLocus(String workspaceId, PresenceLocus locus) {
     case TicketLocus(:final ticketId):
       return ticketDetailRoute(workspaceId, ticketId);
     case FileLocus():
-    case PlanNodeLocus():
       return null;
   }
 }

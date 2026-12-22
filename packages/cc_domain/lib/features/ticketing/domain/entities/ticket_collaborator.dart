@@ -1,23 +1,18 @@
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
-
-/// A Control-Center participant invited to collaborate on a ticket.
+/// A person invited to collaborate on a ticket.
 ///
-/// Mirrors messaging's `SpaceParticipant` exactly: [principalId] is an
-/// agent id or a user id per [collaboratorType], with no foreign key (deleted
-/// principals are tolerated and cleaned up in application code). Humans are
-/// first-class rows — there is no sentinel.
+/// [userId] has no foreign key (a removed member is tolerated and cleaned up
+/// in application code).
 class TicketCollaborator {
   /// Creates a [TicketCollaborator].
   TicketCollaborator({
     required this.id,
     required this.ticketId,
-    required this.principalId,
-    this.collaboratorType = PrincipalType.agent,
+    required this.userId,
     this.role = TicketCollaboratorRole.collaborator,
     required this.joinedAt,
   }) {
-    if (principalId.isEmpty) {
-      throw ArgumentError('principalId must not be empty');
+    if (userId.isEmpty) {
+      throw ArgumentError('userId must not be empty');
     }
   }
 
@@ -27,20 +22,14 @@ class TicketCollaborator {
   /// Ticket this collaborator belongs to.
   final String ticketId;
 
-  /// Agent id or user id, per [collaboratorType].
-  final String principalId;
-
-  /// Which kind of principal this collaborator is.
-  final PrincipalType collaboratorType;
+  /// The collaborating person.
+  final String userId;
 
   /// The collaborator's role on the ticket.
   final TicketCollaboratorRole role;
 
   /// When they joined.
   final DateTime joinedAt;
-
-  /// Whether this collaborator is a human user.
-  bool get isUser => collaboratorType == PrincipalType.user;
 
   @override
   bool operator ==(Object other) =>
@@ -49,18 +38,16 @@ class TicketCollaborator {
           runtimeType == other.runtimeType &&
           id == other.id &&
           ticketId == other.ticketId &&
-          principalId == other.principalId &&
-          collaboratorType == other.collaboratorType &&
+          userId == other.userId &&
           role == other.role;
 
   @override
-  int get hashCode =>
-      Object.hash(id, ticketId, principalId, collaboratorType, role);
+  int get hashCode => Object.hash(id, ticketId, userId, role);
 }
 
 /// The role a [TicketCollaborator] plays on a ticket.
 enum TicketCollaboratorRole {
-  /// Primary owner of the work (in addition to the ticket's `assignedAgentId`).
+  /// Primary owner of the work (in addition to the ticket's assignee).
   assignee,
 
   /// Invited to help.

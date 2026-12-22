@@ -2,12 +2,12 @@
 title: İlk çalışma alanınız
 description: Bir çalışma alanı oluşturun, bir depo kaydedin ve çalışma alanlarının nasıl yalıtıldığını görün.
 slug: tr-TR/kilavuz/ogreticiler/ilk-calisma-alani
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ne oluşturacaksınız:** kayıtlı bir depoya, çalıştırmaya hazır bir ajana ve projelerin nasıl ayrı tutulduğunu gösteren ikinci bir boş çalışma alanına sahip bir proje çalışma alanı.
+**Ne oluşturacaksınız:** kayıtlı bir depoya, varsayılan bir modele ve projelerin nasıl ayrı tutulduğunu gösteren ikinci bir boş çalışma alanına sahip bir proje çalışma alanı.
 
 **Ön koşullar:** sunucu sahibi olmanız gerekir (kendi sunucusunu çalıştıran bir masaüstünde varsayılan olarak öyledir) ve sunucu makinesinde `origin` adresi GitHub, GitLab veya Bitbucket'i gösteren bir Git checkout'una sahip olmanız gerekir.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Başlık çubuğundaki çalışma alanı çipine tıklayın, **Çalışma alanı ekle…** seçeneğini seçin, bir proje adı girin (ör. `api-service` veya `frontend-v2`) ve **Çalışma alanı ekle** düğmesine tıklayın.
 
-   Control Center yeni çalışma alanına geçer ve altı ajanı (`ceo`, `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer`) yerleşik pipeline'larla birlikte önceden oluşturur. Hepsinin içi boş durum halkalarıyla göründüğünü doğrulamak için **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın.
+   Control Center yeni çalışma alanına geçer ve yerleşik pipeline'ları önceden oluşturur. Bunları görmek için **Ayarlar → Çalışma alanı → Pipelines** bölümünü açın.
 
 2. **Depo ekleyin**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Listede `owner/repo` adı ve kod barındırıcısıyla birlikte göründüğünü görmelisiniz.
 
-3. **Bir ajanı yapılandırın**
+3. **Varsayılan modeli kontrol edin**
 
-   Yeni bir çalışma alanındaki ajanlar adaptör veya model olmadan başlar. **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın, `engineer` seçin, **Adaptör** değerini `Control Center (built-in)` olarak ayarlayın, bağlı bir sağlayıcıdan bir **Model** seçin ve **Değişiklikleri kaydet** düğmesine tıklayın.
+   **Ayarlar → Çalışma alanı → Modeller** bölümünü açın. **Varsayılan model**, çalışma alanının çalıştırabileceği ilk modeli gösterir; isterseniz başka bir model ve onun eforunu seçin. Model adı vermeyen konuşmalar, pipeline adımları ve zamanlamalar onunla çalışır.
 
-   (Model listesi boşsa **Ayarlar → Sunucu → Model sağlayıcıları** bölümünden bir sağlayıcı bağlayın.)
+   (**Ayarlanmamış** görünüyorsa **Ayarlar → Sunucu → Model sağlayıcıları** bölümünden bir sağlayıcı bağlayın, ardından bir model seçin.)
 
 4. **Çalışma alanı yalıtımını kontrol edin**
 
-   Adım 1'deki gibi başlık çubuğundaki çipten ikinci bir çalışma alanı oluşturun. **Depolar**, **Alanlar**, biletlerin ve belleğin boş olduğuna ve `engineer` ajanının henüz adaptörü veya modeli olmadığına dikkat edin.
+   Adım 1'deki gibi başlık çubuğundaki çipten ikinci bir çalışma alanı oluşturun. **Depolar**, **Alanlar**, biletlerin ve belleğin boş olduğuna ve ikinci çalışma alanının kendi varsayılan modeline sahip olduğuna dikkat edin.
 
    Her çalışma alanı verilerini kendi veritabanı dosyasında saklar; bu yüzden projeler arasında hiçbir şey sızmaz. Başlık çubuğundaki çip veya **Çalışma alanlarını yönet** ile geri dönün.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Özet
 
-Bir çalışma alanı oluşturdunuz, bir depo kaydettiniz, bir ajanı yapılandırdınız ve ikinci bir çalışma alanının tamamen yalıtılmış olarak başladığını doğruladınız.
+Bir çalışma alanı oluşturdunuz, bir depo kaydettiniz, varsayılan modelini kontrol ettiniz ve ikinci bir çalışma alanının tamamen yalıtılmış olarak başladığını doğruladınız.
 
 **Sonraki:** çalışma alanınızı çalıştırmak için [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/).

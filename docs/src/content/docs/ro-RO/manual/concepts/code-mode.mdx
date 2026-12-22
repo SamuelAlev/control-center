@@ -2,22 +2,22 @@
 title: Contextul instrumentelor și modul cod
 description: De ce văd agenții un set mic de instrumente directe din start, cum rămân calde cache-urile de prompt și cum apelează scripturile din modul cod instrumentele în siguranță, într-un proces blocat.
 slug: ro-RO/manual/concepte/mod-cod
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Trimiterea tuturor celor ~200 de instrumente Control Center la fiecare tură irosește tokeni și degradează acuratețea modelului (acuratețea selecției scade peste ~30–50 de instrumente, din cauza descrierilor care se suprapun). Control Center rezolvă ambele cu un **set mic de instrumente directe**, **încărcare prietenoasă cu cache-ul de prompt** și **modul cod (`repl`)**.
 
 ## Instrumente directe, doar prin script și amânate
 
-1. **Set direct (~15 instrumente):** instrumente de bază pentru fișiere și shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` și verbele de livrabil ale modului — trimise mereu complet.
+1. **Setul direct (~15 instrumente):** instrumentele de bază pentru fișiere și shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` și verbele de livrabil ale modului, trimise mereu complet.
 2. **Instrumente doar prin script (când `repl` este disponibil):** accesate în interiorul scripturilor JavaScript prin `tools.<name>(args)`. Schemele lor nu ajung niciodată în promptul modelului, economisind tokeni și ținând rezultatele intermediare departe de context.
-3. **Instrumente amânate (încărcate la prima utilizare):** instrumente pe care scripturile nu le pot apela (aprobări, delegare, abilități, politică, `eval`, `compact`) apar doar cu numele și se încarcă la cerere prin `search_tools` (harness-ul încorporat) sau la primul apel direct. Cu `--tool-deferral=off`, amânarea se oprește, iar instrumentele doar-script rămân doar-script.
+3. **Instrumente amânate (încărcate la prima utilizare):** instrumente pe care scripturile nu le pot apela (aprobări, pornirea rulărilor, abilități, politică, `eval`, `compact`) apar doar cu numele și se încarcă la cerere prin `search_tools` (harness-ul încorporat) sau la primul apel direct. Cu `--tool-deferral=off`, amânarea se oprește, iar instrumentele doar-script rămân doar-script.
 
 Clienții MCP externi văd mereu `tools/list` complet (doar rulările de agenți pornite de Control Center primesc suprafața redusă `repl`).
 
 ## Cache-ul prompturilor
 
-Cache-urile de prompt ale furnizorilor se potrivesc pe prefixe exacte de octeți (citirile costă ~10% din tokenii proaspeți și economisesc limitele de rată pe Anthropic). Pentru a menține ratele ridicate de potrivire, harness-ul **doar adaugă**: mesaje noi la final și scheme de instrumente nou încărcate *după* blocul de instrumente din cache. Instrumentele și promptul de sistem stau în cache o oră; subagenții de aceeași formă își eșalonează pornirea, ca frații să citească intrarea de cache a primului copil în loc să o reconstruiască.
+Cache-urile de prompt ale furnizorilor se potrivesc pe prefixe exacte de octeți (citirile costă ~10% din tokenii proaspeți și economisesc limitele de rată pe Anthropic). Pentru a menține ratele ridicate de potrivire, harness-ul **doar adaugă**: mesaje noi la final și scheme de instrumente nou încărcate *după* blocul de instrumente din cache. Instrumentele și promptul de sistem stau în cache o oră; conversațiile copil de aceeași formă își eșalonează pornirea, ca frații să citească intrarea de cache a primului copil în loc să o reconstruiască.
 
 ## Mod cod (`repl`)
 

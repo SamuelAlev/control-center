@@ -7,9 +7,9 @@ import 'package:cc_infra/src/code_mode/run_script_origins.dart';
 import 'package:cc_infra/src/dispatch/run_code_executions.dart';
 import 'package:test/test.dart';
 
-/// Every script of a session, whichever loop runs it (the run or a
-/// subagent), is sent as one run tree's, and two sessions are two trees: the
-/// slots a run and its subagents hold together are bounded by that key.
+/// Every script of a session is sent as one run tree's, and two sessions
+/// are two trees: the slots a run's scripts hold together are bounded by
+/// that key.
 void main() {
   CodeExecutionRequest request(String runId) => CodeExecutionRequest(
     readOnly: false,
@@ -24,13 +24,13 @@ void main() {
     tools: const [],
   );
 
-  test('a session\'s loops share one run tree; sessions do not', () async {
+  test("a session's scripts share one run tree; sessions do not", () async {
     final service = _Service();
     final first = RunCodeExecutions(service, gateway: null);
     final second = RunCodeExecutions(service, gateway: null);
     for (final (executions, run) in [
       (first, 'parent'),
-      (first, 'subagent'),
+      (first, 'again'),
       (second, 'other'),
     ]) {
       await expectLater(
@@ -46,7 +46,7 @@ void main() {
     expect(trees[2], isNot(trees[0]));
     expect(
       [for (final r in service.requests) r.runId],
-      ['parent', 'subagent', 'other'],
+      ['parent', 'again', 'other'],
     );
   });
 }

@@ -16,7 +16,8 @@ import 'package:cc_persistence/database/workspace_database_manager.dart';
 /// space is client-defined, every row is streamed back to every connected
 /// member and an unbounded value or key count is a denial of service on the
 /// workspace.
-class DaoWorkspaceSettingsRepository implements WorkspaceSettingsRepository {
+class DaoWorkspaceSettingsRepository
+    implements WorkspaceSettingsRepository, WorkspaceSettingFirstWrite {
   /// Creates a [DaoWorkspaceSettingsRepository] over the workspace database manager.
   DaoWorkspaceSettingsRepository(this._databases);
 
@@ -47,6 +48,22 @@ class DaoWorkspaceSettingsRepository implements WorkspaceSettingsRepository {
       .workspaceSettingDao
       .watchForWorkspace(workspaceId)
       .map((rows) => {for (final row in rows) row.key: row.value});
+
+  @override
+  Future<bool> setIfAbsent(String workspaceId, String key, String value) {
+    if (key.isEmpty || utf8.encode(value).length > maxValueBytes) {
+      throw ValidationException('Setting "$key" cannot be stored.');
+    }
+    return _databases
+        .of(workspaceId)
+        .workspaceSettingDao
+        .setValueIfAbsent(
+          workspaceId,
+          key,
+          value,
+          maxKeys: maxKeysPerWorkspace,
+        );
+  }
 
   @override
   Future<void> set(String workspaceId, String key, String? value) async {

@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_infra/cc_infra.dart'
     show
@@ -13,7 +14,7 @@ typedef ClaudeRunDispatcher =
     Future<String?> Function({
       required String workspaceId,
       required String spaceId,
-      required String agentId,
+      required RunRole runRole,
       required String prompt,
       required WakeContext wakeContext,
       required bool freshHistory,
@@ -69,7 +70,7 @@ class ClaudeSessionRuntime {
       return dispatch(
         workspaceId: turn.workspaceId,
         spaceId: turn.spaceId,
-        agentId: turn.agentId,
+        runRole: turn.runRole,
         prompt: kClaudeIdleCompactionPrompt,
         wakeContext: const WakeContext.userMessage(),
         // It continues the session's own history and may write its state.

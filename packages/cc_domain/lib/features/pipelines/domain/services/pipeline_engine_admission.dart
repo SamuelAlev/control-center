@@ -133,6 +133,9 @@ extension _PipelineAdmission on PipelineEngine {
       pipelineVersion: definition.version,
       pipelineSnapshot: definition,
       dryRun: dryRun,
+      // Contract §5.2: the run's cap is the pipeline's at creation; a later
+      // edit of the pipeline leaves it, only a raise moves it.
+      maxCostMicros: definition.maxCostMicros,
     );
 
     final cap = definition.maxParallelRuns;

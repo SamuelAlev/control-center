@@ -319,7 +319,6 @@ CodeExecutionQuery _query(
     limit: limit,
     runId: _optionalString(ctx, 'run_id'),
     conversationId: _optionalString(ctx, 'conversation_id'),
-    agentId: _optionalString(ctx, 'agent_id'),
     spaceId: spaceId,
     toolCallId: _optionalString(ctx, 'tool_call_id'),
     hiddenSpaceIds: hiddenSpaceIds,

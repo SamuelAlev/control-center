@@ -2,7 +2,7 @@
 title: Mục tiêu chạy dài
 description: Giao cho agent một mục tiêu mà nó theo đuổi qua các lần chạy có giới hạn và khi khởi động lại, cho tới khi kiểm tra và đánh giá xác nhận đã hoàn thành.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Một **mục tiêu** là công việc mà agent tiếp tục theo đuổi qua các lần chạy có giới hạn (**phân đoạn**) và khi máy chủ khởi động lại, cho tới khi các kiểm tra xác minh và một đánh giá xác nhận nó đã xong, một người đóng nó, hoặc đạt đến giới hạn. Agent không thể đóng một mục tiêu chỉ bằng cách khẳng định rằng nó đã xong.
@@ -21,18 +21,18 @@ Gõ `/goal` trong ô soạn của cuộc hội thoại (chỉ gõ `/goal` sẽ m
 | `--max <N>` | Số phân đoạn tối đa (mặc định không giới hạn) |
 | `--days <N>` | Hạn chót tính bằng số ngày kể từ bây giờ |
 | `--check "<cmd>"` | Lệnh phải chạy đạt trước khi kết thúc (tối đa 5; chạy trong sandbox của worktree) |
-| `--checker <agent>` | Agent riêng đánh giá khẳng định hoàn thành (tên hoặc id) |
+| `--checker <adapter/model>` | Mô hình đánh giá khẳng định hoàn thành, theo cách `list_models` in ra |
 | `--fresh` | Bắt đầu mỗi phân đoạn chỉ từ ghi chú mục tiêu, không có lịch sử trò chuyện |
 | `--unattended wait` \| `assume` | Tạm dừng khi có câu hỏi chưa được trả lời, hoặc tự giả định sau 10 phút |
 
-Mỗi agent chỉ có một mục tiêu đang hoạt động trong mỗi không gian làm việc. Bạn có thể đưa vào các mục có cấu trúc (`## Success criteria` tối đa 12, `## Boundaries`, `## Stop conditions`, và `## Checks` — tối đa 5, mặc định 300s / tối đa 1.800s, hoặc `environment task <name>`).
+Mỗi hội thoại chỉ có một mục tiêu đang hoạt động. Bạn có thể đưa vào các mục có cấu trúc (`## Success criteria` tối đa 12, `## Boundaries`, `## Stop conditions`, và `## Checks` — tối đa 5, mặc định 300 giây / tối đa 1.800 giây, hoặc `environment task <name>`).
 
 ## Mục tiêu tiến triển và kết thúc như thế nào
 
 Sau mỗi phân đoạn, máy chủ kiểm tra tiến độ:
 
 - **Có tiến triển:** phân đoạn tiếp theo bắt đầu.
-- **Đang chờ một lượt đánh thức đã thiết lập** (Lịch, Theo dõi, Yêu cầu, hoặc phiếu đã ủy thác): chờ lượt đó.
+- **Đang chờ một lượt đánh thức đã thiết lập** (lịch, theo dõi hoặc hội thoại con): chờ lượt đó.
 - **Không có tiến triển (3 lần liên tiếp):** tạm dừng (*Không có tiến triển trong các phân đoạn gần nhất*).
 - **Thất bại (3 lần liên tiếp):** mục tiêu thất bại.
 - **Đã hỏi một người:** tạm dừng (**Cần một người**).
@@ -41,7 +41,7 @@ Sau mỗi phân đoạn, máy chủ kiểm tra tiến độ:
 Khi agent gọi `complete_goal` kèm bằng chứng:
 
 1. **Các kiểm tra chạy** trong sandbox (không bao giờ trực tiếp trên máy host; nếu không có sandbox, mục tiêu dừng chờ một người).
-2. **Người đánh giá xem xét** kết quả (người kiểm tra của mục tiêu, người kiểm tra của space, hoặc chính agent — tự đánh giá được gắn cờ **Tự xác minh**). Dùng một người kiểm tra từ nhà cung cấp khác giúp tránh điểm mù.
+2. **Một người đánh giá xem xét** kết quả (Checker của mục tiêu, nếu không có thì Checker của Space, nếu không thì mô hình của chính hội thoại — tự đánh giá được gắn cờ **Tự xác minh**). Dùng một Checker từ nhà cung cấp khác giúp tránh điểm mù.
 3. **Kết luận:** *Hoàn thành* hoàn tất mục tiêu. *Chưa hoàn thành* gửi các phát hiện về cho agent (sau 3 lần bị từ chối hoặc kết luận không chắc chắn, mục tiêu chờ bạn).
 
 ## Theo dõi, điều khiển và quy tắc khi không có người
@@ -55,7 +55,7 @@ Theo dõi tiến độ trên thẻ **Mục tiêu** trong bảng **Chung**, tab *
 
 ## Cải tiến sau một mục tiêu
 
-Sau khi xác minh đạt (hoặc khi dùng `/refine`), một lượt đánh giá ngắn chỉ đọc (tối đa `$1`) có thể đề xuất dữ kiện bộ nhớ, chính sách, ghi chú agent hoặc chỉnh sửa kỹ năng trong **Cài đặt → Không gian làm việc → Bộ nhớ → Cải tiến**. Không có gì thay đổi cho tới khi được chấp nhận (chỉnh sửa kỹ năng và chính sách không gian làm việc cần quản trị viên; chỉnh sửa kỹ năng cần đánh giá trước).
+Sau khi xác minh đạt (hoặc khi dùng `/refine`), một lượt đánh giá ngắn chỉ đọc (tối đa `$1`) có thể đề xuất các dữ kiện bộ nhớ, chính sách hoặc chỉnh sửa kỹ năng trong **Cài đặt → Không gian làm việc → Bộ nhớ → Cải tiến**. Không có gì thay đổi cho đến khi được chấp nhận (chỉnh sửa kỹ năng và chính sách không gian làm việc cần quản trị viên; chỉnh sửa kỹ năng cần đánh giá trước).
 
 Mục tiêu cũng có thể chạy trong pipeline bằng bước **Pursue a goal** (`goal.pursue`).
 

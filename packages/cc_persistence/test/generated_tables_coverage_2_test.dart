@@ -1,7 +1,7 @@
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Second batch of generated-table coverage: drives the companion/data/mapper
@@ -78,42 +78,6 @@ void main() {
         db.pipelineRunsTable,
       )..where((t) => t.id.equals('pr-1'))).getSingle();
       expect(row.pipelineId, 'tpl-1');
-    });
-  });
-
-  group('Orchestration generated tables', () {
-    test('orchestrations + revisions round-trip', () async {
-      await db
-          .into(db.orchestrationsTable)
-          .insert(
-            OrchestrationsTableCompanion.insert(
-              id: 'orc-1',
-              workspaceId: 'ws',
-              proposalJson: '{}',
-            ),
-          );
-      final orc = await (db.select(
-        db.orchestrationsTable,
-      )..where((t) => t.id.equals('orc-1'))).getSingle();
-      expect(orc.proposalJson, '{}');
-
-      await db
-          .into(db.orchestrationRevisionsTable)
-          .insert(
-            OrchestrationRevisionsTableCompanion.insert(
-              id: 'rev-1',
-              workspaceId: 'ws',
-              orchestrationId: 'orc-1',
-              revision: 1,
-              proposalJson: '{}',
-              authoredBy: 'a-1',
-            ),
-          );
-      final rev = await (db.select(
-        db.orchestrationRevisionsTable,
-      )..where((t) => t.id.equals('rev-1'))).getSingle();
-      expect(rev.orchestrationId, 'orc-1');
-      expect(rev.revision, 1);
     });
   });
 
@@ -237,7 +201,6 @@ void main() {
     });
 
     test('space autonomy round-trip', () async {
-      await seedAgent(db, 'a-1');
       await db
           .into(db.spacesTable)
           .insert(
@@ -254,7 +217,6 @@ void main() {
               id: 'ca-1',
               workspaceId: 'ws',
               spaceId: 'c-2',
-              agentId: 'a-1',
               autonomyLevel: 'actFreely',
             ),
           );
@@ -284,10 +246,9 @@ void main() {
     });
   });
 
-  group('Plan / playbook generated tables', () {
-    test('plan documents + playbooks round-trip', () async {
+  group('Plan document generated table', () {
+    test('plan documents round-trip', () async {
       await seedConversation(db, 'c-1');
-      await seedAgent(db, 'a-1');
       await db
           .into(db.planDocumentsTable)
           .insert(
@@ -295,28 +256,13 @@ void main() {
               id: 'pd-1',
               workspaceId: 'ws',
               conversationId: 'c-1',
-              agentId: 'a-1',
               planJson: '{}',
-            ),
-          );
-      await db
-          .into(db.playbooksTable)
-          .insert(
-            PlaybooksTableCompanion.insert(
-              id: 'pb-1',
-              workspaceId: 'ws',
-              name: 'deploy',
-              sourceProposalJson: '{}',
             ),
           );
       final plan = await (db.select(
         db.planDocumentsTable,
       )..where((t) => t.id.equals('pd-1'))).getSingle();
-      expect(plan.agentId, 'a-1');
-      final playbook = await (db.select(
-        db.playbooksTable,
-      )..where((t) => t.id.equals('pb-1'))).getSingle();
-      expect(playbook.name, 'deploy');
+      expect(plan.conversationId, 'c-1');
     });
   });
 }

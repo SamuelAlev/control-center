@@ -3,7 +3,6 @@ import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/message_bubble.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -22,7 +21,6 @@ List<Override> _testOverrides() => [
   codeFontFamilyProvider.overrideWith((ref) => 'monospace'),
   githubUserProvider.overrideWith((ref) async => null),
   activeStreamRegistryProvider.overrideWithValue(ActiveStreamRegistry()),
-  agentDetailProvider('agent-1').overrideWith((ref) => null),
 ];
 
 Message _createMsg({
@@ -56,7 +54,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
-    final msg = _createMsg(content: 'Agent response');
+    final msg = _createMsg(content: 'Agent response', senderId: 'main');
 
     await tester.pumpWidget(
       ProviderScope(
@@ -72,8 +70,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Agent response'), findsOneWidget);
-    // Flat agent turn: name-only header present (senderId prefix), no avatar.
-    expect(find.text('agen'), findsOneWidget);
+    // Flat agent turn: a name-only header (no model recorded → the generic
+    // assistant label), no avatar.
+    expect(find.text('Assistant'), findsOneWidget);
     expect(find.byType(GitHubUserAvatar), findsNothing);
   });
 

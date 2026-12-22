@@ -2,7 +2,7 @@
 title: Model providers and adapters
 description: Connect LLM providers, switch between the built-in harness and Claude Code, rotate accounts, and tune tool context and prompt caching.
 slug: en-GB/manual/guides/adapters
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 All runner and provider setup lives at **Settings → Server → Model providers**. Credentials are server-global (shared across workspaces) and detection always probes the **server host's** `PATH`.
@@ -28,7 +28,7 @@ Under **Providers & models**, click a provider row to connect:
 
 To restrict a provider for one workspace, flip its **allow** switch off.
 
-Assign an adapter and model per agent under **Settings → Workspace → Agents**. Prices and context windows come from [models.dev](https://models.dev) (unlisted models still run with unknown price). Seeded agents in new workspaces start unset and fall back to built-in Anthropic default until configured.
+Pick the model a conversation runs on from the composer, and the workspace default under **Settings → Workspace → Models**; see [Choose a model and effort](/en-GB/manual/guides/choose-a-model/). Prices and context windows come from [models.dev](https://models.dev) (unlisted models still run with unknown price).
 
 ## Rotate across multiple accounts
 
@@ -38,7 +38,7 @@ Add extra logins with **Add account** (under **Claude Code accounts**) or **Add 
 - **Round robin:** advance each dispatch.
 - **One at a time:** exhaust one account before moving on.
 
-Exhausted accounts show **out of quota until** reset and are skipped automatically. Override rotation per agent on its **Accounts** tab (**Reset to the workspace's accounts** restores inheritance).
+Exhausted accounts show **out of quota until** reset and are skipped automatically.
 
 ### Claude Code accounts and compaction
 
@@ -48,24 +48,24 @@ Control Center creates isolated config directories for each Claude Code account 
 Per-adapter **Extra arguments** and **Environment variables** stay on your device and aren't sent to server runs. Put credentials in **Model providers** instead.
 :::
 
-### Content synthesizer
+### Short tasks
 
-The seeded **Content synthesizer** agent writes conversation titles, `/btw` replies, `/handoff` docs, and `/goal` interviews. Give it a small, fast model, edit its persona to tune tone/length, or delete it to disable those features.
+Conversation titles, `/btw` and `/handoff` replies, and the `/goal` interview run on the workspace's **Model for short tasks** (**Settings → Workspace → Models**). Give it a small, fast model; **Automatic** picks one from the default model's provider.
 
 ## Tune tool context and prompt caching
 
 For details on why agents only load a subset of tools per request, see [Tool context and code mode](/en-GB/manual/concepts/code-mode/).
 
 - **Inspect the prompt:** click the context-usage indicator in a conversation header → **See more** (or run `/context`). Check **Tool definitions** / **MCP & dynamic tools** (direct set) and **Tools loaded on demand** (deferred index; empty when `--tool-deferral=off`).
-- **Fix bad tool choices:** open the run log (**Agents → Logs → View**) and search for `[harness] loaded N deferred tool(s)`:
+- **Fix bad tool choices:** open the run on the [Runs page](/en-GB/manual/guides/manage-costs/#find-a-run), then its **Raw log**, and search for `[harness] loaded N deferred tool(s)`:
   - *Nothing logged & agent claimed missing tool:* prompt problem — tell it to search.
   - *Search logged, nothing loaded:* retrieval miss — add richer synonym keywords to the MCP tool's description.
   - *Wrong tool picked:* descriptions look too alike — merge them or differentiate clearly.
-- **Keep cache hit rates high:** check **Observability → Insights → Cache rate**. Avoid switching models or reasoning effort mid-conversation, compact deeply rather than frequently, and keep timestamps out of static instructions.
+- **Keep cache hit rates high:** check **Observability → Insights → Cache rate**. Avoid switching models or effort turn by turn, compact deeply rather than frequently, and keep timestamps out of static instructions.
 
 ## Related guides
 
-- [Create and configure agents](/en-GB/manual/guides/create-agent/)
+- [Choose a model and effort](/en-GB/manual/guides/choose-a-model/)
 - [Costs, observability, and diagnostics](/en-GB/manual/guides/manage-costs/)
 - [Connect MCP clients and servers](/en-GB/manual/guides/mcp-server/)
 

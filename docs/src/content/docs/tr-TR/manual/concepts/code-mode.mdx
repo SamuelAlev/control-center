@@ -2,22 +2,22 @@
 title: Araç bağlamı ve kod modu
 description: Ajanların neden küçük bir doğrudan araç kümesi gördüğü, istem önbelleğinin nasıl sıcak kaldığı ve kod modu betiklerinin kilitli bir süreçte araçları nasıl güvenle çağırdığı.
 slug: tr-TR/kilavuz/kavramlar/kod-modu
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Her turda ~200 Control Center aracının tamamını göndermek jetonları boşa harcar ve model doğruluğunu düşürür (üst üste binen açıklamalar nedeniyle seçim doğruluğu ~30–50 aracın üzerinde düşer). Control Center ikisini de **küçük bir doğrudan araç kümesi**, **istem önbelleği dostu yükleme** ve **kod modu (`repl`)** ile çözer.
 
 ## Doğrudan, yalnızca betik ve ertelenmiş araçlar
 
-1. **Doğrudan küme (~15 araç):** temel dosya ve kabuk araçları (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` ve modun teslimat fiilleri — her zaman tam olarak gönderilir.
+1. **Doğrudan küme (~15 araç):** temel dosya ve kabuk araçları (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` ve modun teslimat fiilleri; bunlar her zaman tam olarak gönderilir.
 2. **Yalnızca betik araçları (`repl` kullanılabilir olduğunda):** JavaScript betikleri içinden `tools.<name>(args)` ile erişilir. Şemaları model istemine hiçbir zaman ulaşmaz; bu jetonlardan tasarruf sağlar ve ara sonuçları bağlamın dışında tutar.
-3. **Ertelenmiş araçlar (ilk kullanımda yüklenir):** betiklerin çağıramayacağı araçlar (onaylar, devretme, beceriler, politika, `eval`, `compact`) yalnızca adlarıyla görünür ve `search_tools` (yerleşik harness) ile ya da ilk doğrudan çağrıyla isteğe bağlı yüklenir. `--tool-deferral=off` ile erteleme kapanır; yalnızca betik araçları yalnızca betik olarak kalır.
+3. **Ertelenmiş araçlar (ilk kullanımda yüklenir):** betiklerin çağıramayacağı araçlar (onaylar, çalıştırma başlatmalar, beceriler, politika, `eval`, `compact`) yalnızca adlarıyla görünür ve `search_tools` (yerleşik harness) ile ya da ilk doğrudan çağrıyla isteğe bağlı olarak yüklenir. `--tool-deferral=off` ile erteleme kapanır; yalnızca betik olan araçlar yalnızca betik olarak kalır.
 
 Harici MCP istemcileri her zaman tam `tools/list` görür (yalnızca Control Center tarafından başlatılan ajan çalıştırmaları kırpılmış `repl` yüzeyini alır).
 
 ## İstem önbelleği
 
-Sağlayıcı istem önbellekleri tam bayt önekleriyle eşleşir (okumalar, taze jetonların yaklaşık %10'una mal olur ve Anthropic'te hız sınırlarını korur). Önbellek isabet oranlarını yüksek tutmak için harness **yalnızca ekler**: yeni mesajlar sona eklenir ve yeni yüklenen araç şemaları önbelleğe alınmış araç bloğundan *sonra* gelir. Araçlar ve sistem istemi bir saat önbelleğe alınır; aynı şekle sahip alt ajanlar başlangıcı kaydırır, böylece kardeşler yeniden oluşturmak yerine ilk alt öğenin önbellek girdisini okur.
+Sağlayıcı istem önbellekleri tam bayt önekleriyle eşleşir (okumalar, taze jetonların yaklaşık %10'una mal olur ve Anthropic'te hız sınırlarını korur). Önbellek isabet oranlarını yüksek tutmak için harness **yalnızca ekler**: yeni mesajlar sona eklenir, yeni yüklenen araç şemaları ise önbelleğe alınmış araç bloğundan *sonra* gelir. Araçlar ve sistem istemi bir saat önbelleğe alınır; aynı biçimdeki alt sohbetler başlangıcı kaydırır, böylece kardeşler yeniden oluşturmak yerine ilk alt sohbetin önbellek girdisini okur.
 
 ## Kod modu (`repl`)
 

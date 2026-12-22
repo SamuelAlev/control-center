@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart'
     as db;
 import 'package:cc_persistence/mappers/memory_policy_mapper.dart';
@@ -16,7 +15,6 @@ void main() {
       String domain = 'codebase',
       String rule = 'Always write tests',
       String sourceFactIds = '[]',
-      String? requiredRole,
       bool active = true,
       DateTime? createdAt,
       DateTime? updatedAt,
@@ -28,7 +26,6 @@ void main() {
         domain: domain,
         rule: rule,
         sourceFactIds: sourceFactIds,
-        requiredRole: requiredRole,
         active: active,
         createdAt: createdAt ?? now,
         updatedAt: updatedAt ?? now,
@@ -91,42 +88,6 @@ void main() {
         final policy = mapper.toDomain(row);
 
         expect(policy.sourceFactIds, isEmpty);
-      },
-    );
-
-    test(
-      'parses requiredRole to AgentRole',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(requiredRole: 'coder');
-
-        final policy = mapper.toDomain(row);
-
-        expect(policy.requiredRole, AgentRole.coder);
-      },
-    );
-
-    test(
-      'returns null requiredRole when not set',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(requiredRole: null);
-
-        final policy = mapper.toDomain(row);
-
-        expect(policy.requiredRole, isNull);
-      },
-    );
-
-    test(
-      'returns null requiredRole for unknown role string',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(requiredRole: 'nonexistent_role');
-
-        final policy = mapper.toDomain(row);
-
-        expect(policy.requiredRole, isNull);
       },
     );
 

@@ -9,7 +9,7 @@ part of 'dtos.dart';
 class AgentRunLogDto {
   AgentRunLogDto({
     required this.id,
-    required this.agentId,
+    this.runRole = 'agent',
     this.workspaceId,
     this.conversationId,
     this.ticketId,
@@ -62,7 +62,7 @@ class AgentRunLogDto {
 
   factory AgentRunLogDto.fromJson(Map<String, dynamic> json) => AgentRunLogDto(
     id: json['id'] as String,
-    agentId: json['agent_id'] as String? ?? '',
+    runRole: json['run_role'] as String? ?? 'agent',
     workspaceId: json['workspace_id'] as String?,
     conversationId: json['conversation_id'] as String?,
     ticketId: json['ticket_id'] as String?,
@@ -129,7 +129,9 @@ class AgentRunLogDto {
   );
 
   final String id;
-  final String agentId;
+
+  /// Wire name of the `RunRole` (`agent` | `checker`).
+  final String runRole;
   final String? workspaceId;
   final String? conversationId;
   final String? ticketId;
@@ -177,7 +179,7 @@ class AgentRunLogDto {
   /// Whether this run RESUMED [nativeSessionId] rather than starting fresh.
   final bool resumedNativeSession;
 
-  /// Run role for per-role cost attribution: `main` | `sub` | `advisor`.
+  /// Run role for per-role cost attribution: `main` | `sub`.
   final String? agentRole;
   final int? durationMs;
   final int? timeToFirstTokenMs;
@@ -195,10 +197,11 @@ class AgentRunLogDto {
   final String? retryOfRunId;
   final int retryAttempt;
 
-  /// Run id of the parent run that spawned this one as an ephemeral subagent.
+  /// Run id of the run that started this one (a child conversation's first
+  /// run, or a lane subagent run).
   final String? parentRunId;
 
-  /// Id of the parent's `task` tool call that spawned this subagent run.
+  /// Id of the parent's tool call that spawned this lane subagent run.
   final String? spawnToolCallId;
 
   /// Wire name of `RunEndReason` (`completed` | `error` | `stopped_by_user` |
@@ -219,7 +222,7 @@ class AgentRunLogDto {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'agent_id': agentId,
+    'run_role': runRole,
     'workspace_id': ?workspaceId,
     'conversation_id': ?conversationId,
     'ticket_id': ?ticketId,

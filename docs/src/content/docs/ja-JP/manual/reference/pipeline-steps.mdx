@@ -2,7 +2,7 @@
 title: パイプラインステップとドメインイベント
 description: ステップの種類、ノードライブラリ、34 の本体キー、実行ステータス、設定フィールド、トリガーイベント、ペイロード変数。
 slug: ja-JP/マニュアル/リファレンス/パイプラインステップ
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## ステップの種類（`StepKind`）
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | ルートキーを返します。一致する送信 `routeKey` のエッジのみを発火し、他はスキップします |
 | `forEach` | `listen` と同様にスケジュールされます。`flow.forEach` は、連結された項目のプロンプトで一度だけディスパッチします |
 | `terminal` | 完了の番兵（エディターが自動で追加します） |
+| `resource` | 他のステップが読み取る定義（エージェントノード）。スケジュールされることも、トリガーを持つことも、ステップ実行の行を持つこともありません |
 
 ## ノードライブラリ
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR にコメントを投稿 | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | レビュアー / カスタム / 統合 | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | ゴールを追求する | `listen` | `goal.pursue` |
+| `agent.definition` | エージェント | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | スペースに投稿 / 通知を送信 | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | ルーター（switch / fileExists） | `router` | `pipeline.condition` |
-| `team.dispatch` | チームへのディスパッチ | `listen` | `team.dispatch` |
 | `human.gate` | 承認ゲート | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | 各要素について / サブパイプラインを呼び出す | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | ワークツリーをクリーンアップ | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 主要ステップ本体の設定
 
 - **`pipeline.bashScript`:** `script`、`outputKey`。ホスト OS のサンドボックス（`<cc_root>/pipelines/<runId>/`）で実行されます。`repo_full_name` が設定されている場合は読み取り専用の `GH_TOKEN` を使用します。`<stepId>_runDir` を書き込みます。
-- **`messaging.createSpace`:** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。`pipeline_space_id` を公開します。
-- **`conversation.promptAgent`:** `agentId`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。`submit_output` を収集します。解決されていない `{{key}}` では失敗します。
-- **`goal.pursue`:** `agentId`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。24 時間の中断タイムアウトの対象外です。
+- **`messaging.createSpace`:** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。`pipeline_space_id` を公開します。
+- **`agent.define`:** `agent`（`prompt`、`skills`、`adapterId`、`modelId`、`effort`、`label`）。1 つの出力ポートを通じて、エージェントを実行するノードのエージェント入力にリンクされます。フローに直接配線されることはありません。
+- **`conversation.promptAgent`:** `agentRefs`、`agent`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。`submit_output` を収集します。解決されていない `{{key}}` があると失敗します。
+- **`goal.pursue`:** `agentRefs`、`agent`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。24 時間の中断タイムアウトの対象外です。
 - **`pipeline.condition`:** `extras.predicate`（`fileExists`、`comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`、`and`/`or`/`not` → `"true"`/`"false"`）、または `extras.switchKey` + `cases[]` + `default`。
 - **`prReview.comment`:** `repo_full_name`、`pr_number`（トリガーのペイロードのみ）、`consolidated_findings`、または `extras.message`（`@` によるメンションは無効化されます）を読み取ります。
-- **`team.dispatch`:** `teamId`、`prompt`、`dispatchMode`（`allParallel` \| `manager`）、`outputKey`、`extras.spaceId`。
-- **`human.gate`:** `agentId`、`prompt?`、`outputKey`（デフォルトは `approval_decision`）、`outputSchema`（`{decision, reason}`）。
-- **`flow.forEach`:** `agentId`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（連結された単一のディスパッチ）。
+- **`human.gate`:** `agentRefs`、`agent`、`prompt?`、`outputKey`（既定は `approval_decision`）、`outputSchema`（`{decision, reason}`）。
+- **`flow.forEach`:** `agentRefs`、`agent`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（1 回にまとめて連結されたディスパッチ）。
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`、`inputKeys`、`outputKey`（自己の再帰はできません）。
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** 古いワークツリーを整理します（`ticket_id`、`repo_full_name` + `pr_number`、`space_id`、またはスイープ）。バックアップ / 整理（`extras.retentionDays`、デフォルトは 30）、tree-sitter インデックス、スキルのスキャン。
-- **内部本体:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`orchestration.{markPhase, persistDeliverable, awaitApproval}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
+- **内部本体:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
 
 ## 実行とステップのステータス、結果、設定
 
-- **ステータス:** `Pending`、`Queued`（同時実行の上限）、`Running`、`Suspended`（オーケストレーションの承認とゴールを除き 24 時間の上限）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
+- **ステータス:** `Pending`、`Queued`（同時実行の上限）、`Running`、`Suspended`（ゴールを除き 24 時間の上限）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
 - **`StepResult` のファクトリ:** `ok`、`route(key)`、`suspendUntilEvent(type)`、`suspendUntilTasksComplete(ids)`、`terminal`、`failed(msg)`。
-- **`PipelineNodeConfig`:** `prompt`、`script`、`agentId`、`teamId`、`dispatchMode`、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **`PipelineNodeConfig`:** `prompt`、`script`、`agentRefs`（リンクされたエージェントノードの ID、順番どおり）、`agent`（インラインの `PipelineAgentSpec`）、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **エージェントの解決:** エージェントを実行するノードには、リンクされたエージェントノードが 1 つ以上、またはインラインの `agent` が必要です（`agentMissing`）。参照はエージェントノードを指す必要があります（`agentRefInvalid`）。指示は、リンクされたプロンプトをリンクの順に並べたもの、その後にインラインのプロンプトです。スキルはそれらの和集合です（何も設定しなければすべてのスキルが使えます）。モデルと推論の程度は、インラインの設定を優先し、なければそれを設定する最初のリンク済みノード、それもなければワークスペースの既定の設定です。
 
 ## トリガーのドメインイベント（24）
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | 外部 PR がオープン | `ExternalPrDetected` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`author` |
 | | PR が公開された | `PullRequestPublished` | `pr_id`、`repo_owner`、`repo_name` |
 | | PR のステータスが変わった *（フィルター可能）* | `PullRequestStatusChanged` | `status`; `pr_id`、`repo_full_name`、`pr_number` |
-| | PR のマージ | `PrMerged` | `pr_id`、`agent_id` |
+| | PR のマージ | `PrMerged` | `pr_id` |
 | | PR のヘッドが変わった | `PrHeadChanged` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`previous_head_sha`、`head_sha` |
 | | レビューが古くなった | `ReviewBecameStale` | `space_id`、`repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`reviewed_head_sha`、`head_sha` |
 | **チケット** | チケットの作成 | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 関連項目
 
 - [パイプラインとトリガー](/ja-JP/マニュアル/ハウツーガイド/パイプライン作成/)
-- [チケット、パイプライン、オーケストレーション](/ja-JP/マニュアル/コンセプト/チケット/)
-- [エージェントの構成とチケットのライフサイクル](/ja-JP/マニュアル/リファレンス/エージェント設定/)
+- [チケット、パイプライン、子会話](/ja-JP/マニュアル/コンセプト/チケット/)
+- [実行設定、子会話、チケットのライフサイクル](/ja-JP/マニュアル/リファレンス/エージェント設定/)

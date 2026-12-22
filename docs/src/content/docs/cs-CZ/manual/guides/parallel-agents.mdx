@@ -1,71 +1,94 @@
 ---
-title: Spouštěj agenty paralelně a společně
-description: Vyhni se kolizím souborů v oddělených prostorech, nech agenty se ptát a delegovat práci jeden na druhého, nebo řiď pomocné workery na pozadí přes /vibe.
+title: Práce s podřízenými konverzacemi a paralelními prostory
+description: Rozdělujte práci mezi prostory, nechte agenta konverzace spouštět podřízené konverzace, sledujte jejich zprávy a hlášení, pište do nich a zastavujte je nebo zavírejte.
 slug: cs-CZ/prirucka/navody/paralelni-agenti
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Protože každý prostor dostane vlastní izolovanou kopii a větev tvých repozitářů, **jednotkou izolace je prostor**, ne agent.
-
-- **Různé prostory** = oddělené checkouty a větve (bezpečné pro paralelní úpravy).
-- **Stejný prostor** = sdílený checkout a větev (vhodné ke spolupráci, např. jeden upravuje, zatímco jiný kontroluje; současné zápisy do stejného souboru se přepisují).
+Každý prostor dostane vlastní kopii a větev vašich repozitářů, takže **prostor je jednotka izolace**. Uvnitř jednoho prostoru může agent konverzace předat části úkolu **podřízeným konverzacím**, které běží vedle něj ve stejné pracovní kopii. Podřízená konverzace je běžná konverzace s vlastním agentem, úkolem, modelem a historií; v seznamu se zobrazí vnořená pod konverzací, která ji spustila.
 
 ## Zvol správný postup
 
 | Cíl | Použij |
 | --- | --- |
 | Nezávislé programátorské úkoly ve stejný čas | **Oddělené prostory**, jeden na úkol |
-| Dva agenti diskutující nebo upravující a kontrolující jednu změnu | **Jeden prostor**, s `@`-zmínkou obou |
-| Jeden agent řídí několik paralelních podúkolů | **Režim vibe** (`/vibe`) |
-| Pevný rozvětvený pracovní postup (např. kontrola PR) | [pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/) nebo [orchestrace](/cs-CZ/prirucka/navody/plan-studio/) |
+| Jeden úkol s částmi, které mohou běžet vedle sebe (výzkum, úpravy jednotlivých balíčků, druhý názor) | **Podřízené konverzace**, spuštěné agentem jedné konverzace |
+| Dvě témata nad stejnou pracovní kopií | **Dvě konverzace** v jednom prostoru (současné zápisy do stejného souboru se přepisují) |
+| Agent, který jen práci rozděluje a sleduje ji | Konverzace v režimu **Orchestrace** |
+| Pevné rozvětvení, které spouštíte znovu a znovu | [Pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/) |
 
-Všechno, co v pracovním prostoru běží, sleduj v **Observabilita → Živé**, kde můžeš prohlížet přepisy a jednotlivé běhy zastavit.
+Kolize mezi prostory se projeví jako běžné konflikty Gitu při sloučení druhého pull requestu. Než práci rozdělíte, zkontrolujte, čeho se změna dotýká, v [grafu kódu](/cs-CZ/prirucka/navody/pridani-repozitaru/#vyhledávání-v-kódu-pomocí-grafu-kódu).
 
-### Vyhni se konfliktům při slučování
+## Požádání o podřízené konverzace
 
-Každému agentovi přiděl odlišný modul nebo rozsah souborů a závislosti nejdřív zkontroluj v [grafu kódu](/cs-CZ/prirucka/navody/pridani-repozitaru/#vyhledávání-v-kódu-pomocí-grafu-kódu). Kolize mezi prostory se projeví jako běžné konflikty Gitu při slučování druhého PR.
+Řekněte, jak práci rozdělit, a agent zavolá `spawn_agent` jednou za každou část:
 
-## Agenti se ptají a delegují práci jeden druhému
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenti nemusí čekat ani nečinně sedět a čekat na kolegy. Když agent potřebuje pomoc, zavolá:
+Každá podřízená konverzace dostane:
 
-- **`ask_agent`:** čeká na odpověď (výchozí 600 s, nejvýše 1 800 s), nebo běží **na pozadí**. Po dokončení (nebo selhání či vypršení po 24 hodinách) se tazatel probudí jednou s výsledkem.
-- **`consult_agent`:** přidá do prostoru nejlépe odpovídajícího specialistu podle dovedností a odešle mu stručné zadání.
-- **`request_peer_review`:** vyžádá druhý názor na nález kontroly.
-- **`send_to_agent`:** odešle jednosměrnou zprávu.
-- **`delegate_task`:** vytvoří sledovaný podřízený ticket přiřazený jinému agentovi a když se vyřeší, probudí delegujícího.
-- **`agent_activity`:** prohlédne, co jiný agent dělá, aniž by ho probudil.
+- **název** (`Scout the callers`, `Migrate billing`), jedinečný mezi podřízenými konverzacemi téže konverzace;
+- její **úkol**, napsaný agentem, který ji spustil, aby podřízená konverzace nic dalšího ke startu nepotřebovala;
+- **model** a **úsilí**, shodné s nadřazenou konverzací, pokud agent neurčí jiný (`list_models` ukáže, co pracovní prostor umí spustit);
+- dovednosti, které agent vybere, a volitelně nástroje jen pro **čtení**.
 
-Čekající dotazy zobrazíš a rušíš v sekci **Obecné → Dotazy** konverzace (**Zrušit dotaz** zabrání probuzení tazatele; nezastaví běh odpovídajícího).
+Podřízená konverzace pracuje na stejné pracovní kopii a větvi jako její nadřazená konverzace, jedná za stejnou osobu a nikdy nemá více nástrojů než nadřazená konverzace. Dejte každé z nich vlastní soubory, nebo ji nastavte jen pro čtení, aby se navzájem nepřepisovaly.
 
-**Limity vynucované serverem:**
+V režimu **Orchestrace** agent sám nic neupravuje: rozdělí práci na podřízené konverzace, sleduje je a hlásí vám výsledek. Jeho podřízené konverzace upravují jako obvykle.
+
+## Sledování práce
+
+- **V postranním panelu:** podřízené konverzace jsou pod svou nadřazenou konverzací odsazené, každá s točícím se indikátorem, dokud běží, a vlastním počtem nepřečtených. Zastavená podřízená konverzace je ztlumená. Sbalte konverzaci, aby se skryly její podřízené konverzace; sbalená konverzace ukazuje, kolik jich právě běží.
+- **V kanálu nadřazené konverzace:** zprávy mezi oběma se zobrazují jako kompaktní řádky (odesílatel, příjemce a druh: **Otázka**, **Odpověď**, **Průběh** nebo **Report**), pojmenované podle názvu konverzace. Kliknutím na název druhé strany ji otevřete.
+- **V sekci Agenti** panelu **Obecné** konverzace: vlastní agent konverzace, pak její přímé podřízené konverzace se stavem (běží, ve frontě, čeká, pozastaveno, nečinná nebo zastavená), modelem, úsilím a úkolem. Stav a důvod čekání podřízené konverzace se zobrazují v záhlaví její karty. Na telefonu je v zobrazení průběhu konverzace vypisuje stejným způsobem. Kliknutím na podřízenou konverzaci ji otevřete na vlastní kartě.
+- **Na [stránce Běhy](/cs-CZ/prirucka/navody/sprava-nakladu/#najděte-běh):** každý běh je označen cestou své konverzace, například `Release prep › Scout the callers`. Filtrem zobrazíte podřízené konverzace jedné konverzace.
+
+Když agent podřízené konverzace dokončí práci, kterou mu zadala nadřazená konverzace, jeho závěrečná odpověď dorazí nadřazené jako **Report** a probudí agenta nadřazené. Podřízená konverzace posílá své otázky nadřazené.
+
+Zpráva podřízené konverzaci se počítá jako doručená, až když ji jeden z jejích běhů převezme. Dokud se tak nestane, podřízená konverzace ukazuje, proč:
+
+- **Ve frontě:** její nadřazená konverzace už má spuštěné čtyři podřízené konverzace; spustí se, až jedna z nich skončí.
+- **Čeká:** její běh čeká na něco, co se samo uvolní nebo vyprší, například na rozpočet pracovního prostoru, na převzetí pracovního stromu člověkem nebo na omezení rychlosti. Důvod se zobrazí pod jejím stavem.
+- **Pozastaveno:** člověk ji zastavil a nic neběží, dokud do ní někdo nenapíše nebo neobnoví její pozastavenou práci.
+
+Pokud první běh podřízené konverzace, nebo zpráva pro ni, skončí bez běhu, protože vypršela platnost nebo byla odmítnuta, podřízená konverzace zůstane nečinná a nadřazená konverzace dostane zprávu, že se nespustila nebo zprávu nepřečetla.
+
+## Psaní do podřízené konverzace
+
+Podřízená konverzace se otevře jako běžná karta chatu. Její záhlaví ukazuje název nadřazené konverzace (kliknutím ji otevřete), úkol podřízené konverzace připnutý nahoře a tlačítko **Zavřít**. Můžete do ní psát, zopakovat neúspěšný tah, změnit její model a přejmenovat ji. Vždy je v režimu Agent. Běh, který v podřízené konverzaci spustíte, nepošle zprávu nadřazené konverzaci: mluvíte s podřízenou konverzací.
+
+## Zastavení nebo zavření podřízené konverzace
+
+- **Zastavit její běh:** klikněte na **Zastavit** na jejím řádku v sekci **Agenti**, nebo na tlačítko zastavení na její kartě. Běh skončí, podřízená konverzace zůstane otevřená a čeká, dokud do ní někdo nenapíše.
+- **Zavřít ji:** klikněte na **Zavřít** v záhlaví její karty. Její běh se zastaví, čekající probuzení se zruší a nadřazená konverzace do ní už nebude moci psát. Pozdější zápis do ní ji znovu otevře, pokud má kořen místo pro další podřízenou konverzaci.
+- **Vše pod konverzací:** zastavte běh nadřazené konverzace. Běhy všech běžících nebo ve frontě čekajících podřízených konverzací pod ní se zastaví také; podřízené konverzace zůstanou nečinné se svými znalostmi. Nic je znovu neprobudí, dokud do nich nenapíšete.
+
+Podřízená konverzace se archivuje spolu s konverzací na vrcholu svého stromu, nikdy sama o sobě. Archivace stromu nebo jeho prostoru zastaví všechny běhy v něm (běh je na stránce Běhy označen **Zastaveno: jeho konverzace byla archivována**, nikoli jako selhání).
+
+## Limity
+
+Server tyto limity vynucuje:
 
 | Limit | Hodnota |
 | --- | --- |
-| Maximální hloubka řetězu dotazů a delegací | 3 |
-| Čekající dotazy na jednoho ptajícího se agenta / cílového agenta | 10 / 20 |
-| Zprávy mezi libovolnou dvojicí agentů | 10 za minutu |
-
-Delegování také blokuje cykly a nikdy nepředá více autonomie nebo rozpočtu, než má delegující agent.
-
-## Řízení workerů na pozadí (`/vibe`)
-
-V **režimu vibe** (jen vestavěný adaptér) se agent konverzace stává **direktorem** s nástroji pouze pro čtení a pěti slovesy pro workery. Píše zadání a ověřuje změněné soubory, zatímco až **8 workerů na pozadí** provádí úpravy.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Workery začínají bez historie konverzace, takže dobrá zadání pojmenovávají přesné soubory, příkazy a to, co znamená „hotovo“. Workery končí, když skončí běh, a řídí se stejnými pravidly a schvalovacími výzvami. Pro sekvenční kroky, na sobě závislé, použij [pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/) nebo [Plan Studio](/cs-CZ/prirucka/navody/plan-studio/).
+| Zanoření | Konverzace spouští podřízené konverzace; ty mohou spouštět další, ale hlouběji už ne |
+| Otevřené podřízené konverzace | 8 na strom, které nejsou zavřené |
+| Běžící současně | 4 na nadřazenou konverzaci; zbytek čeká ve frontě |
+| Délka zprávy | 16 384 znaků |
+| Zprávy mezi dvěma konverzacemi | 10 za minutu |
+| Zprávy ve stromu | 100 mezi zprávou osoby v kterékoli konverzaci stromu a další zprávou osoby |
 
 ## Související návody
 
+- [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)
 - [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
 - [Plány a probuzení událostmi](/cs-CZ/prirucka/navody/plany-a-probuzeni/)
-- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
+- [Náklady, observabilita a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
 ## Související koncepty
 
 - [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
-- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Tickety, pipeline a podřízené konverzace](/cs-CZ/prirucka/koncepty/tickety/)

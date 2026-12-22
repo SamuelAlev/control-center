@@ -8,7 +8,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/mappers/ticket_mapper.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -19,10 +19,9 @@ void main() {
     db = createTestDatabase();
     await seedParents(
       db,
-      agents: ['agent-0', 'agent-1'],
       projects: ['proj-1'],
-      teams: ['team-1'],
       spaces: ['chan-1'],
+      conversations: ['conv-1'],
     );
   });
 
@@ -44,9 +43,8 @@ void main() {
     rawStatus: 'In Progress',
     parentTicketId: null,
     projectId: 'proj-1',
-    assignedAgentId: 'agent-1',
-    assignedTeamId: 'team-1',
-    delegatedByAgentId: 'agent-0',
+    assignedUserId: 'user-1',
+    conversationId: 'conv-1',
     delegatedFromConversationId: 'conv-9',
     spaceId: 'chan-1',
     errorMessage: null,
@@ -63,7 +61,8 @@ void main() {
   test('toCompanion writes every kept column', () {
     final companion = mapper.toCompanion(fullTicket());
     expect(companion.status.value, TicketStatus.inProgress.toStorageString());
-    expect(companion.assignedAgentId.value, 'agent-1');
+    expect(companion.assignedUserId.value, 'user-1');
+    expect(companion.conversationId.value, 'conv-1');
     expect(companion.title.value, 'Test ticket');
     expect(companion.spaceId.value, 'chan-1');
     expect(companion.version.value, 7);
@@ -91,9 +90,8 @@ void main() {
     expect(restored.status, ticket.status);
     expect(restored.priority, ticket.priority);
     expect(restored.labels, ticket.labels);
-    expect(restored.assignedAgentId, ticket.assignedAgentId);
-    expect(restored.assignedTeamId, ticket.assignedTeamId);
-    expect(restored.delegatedByAgentId, ticket.delegatedByAgentId);
+    expect(restored.assignedUserId, ticket.assignedUserId);
+    expect(restored.conversationId, ticket.conversationId);
     expect(restored.delegatedFromConversationId, 'conv-9');
     expect(restored.spaceId, ticket.spaceId);
     expect(restored.projectId, ticket.projectId);
@@ -110,7 +108,7 @@ void main() {
     final c = TicketCollaborator(
       id: 'c1',
       ticketId: 't1',
-      principalId: 'a1',
+      userId: 'u1',
       role: TicketCollaboratorRole.reviewer,
       joinedAt: DateTime.utc(2024, 1, 1),
     );
@@ -118,8 +116,8 @@ void main() {
     expect(companion.workspaceId.value, 'ws-1');
     expect(companion.objectType.value, 'ticket');
     expect(companion.objectId.value, 't1');
-    expect(companion.subjectId.value, 'a1');
-    expect(companion.subjectType.value, 'agent');
+    expect(companion.subjectId.value, 'u1');
+    expect(companion.subjectType.value, 'user');
     expect(companion.relation.value, 'reviewer');
     final roundTrip = mapper.collaboratorFromTuple(
       RebacTuplesTableData(
@@ -135,7 +133,7 @@ void main() {
       ),
     );
     expect(roundTrip.ticketId, 't1');
-    expect(roundTrip.principalId, 'a1');
+    expect(roundTrip.userId, 'u1');
     expect(roundTrip.role, TicketCollaboratorRole.reviewer);
   });
 }

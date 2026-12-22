@@ -1,40 +1,39 @@
 ---
 title: Tichete și proiecte
-description: Creează și urmărește tichete, grupează-le în proiecte, atribuie proprietari și delegă munca agenților.
+description: Creează și urmărește tichete, grupează-le în proiecte, asignează persoane și pornește lucrul pe un tichet cu IA.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-tichete
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tichetele urmăresc unități de muncă în interiorul unui spațiu de lucru, folosind implicit furnizorul **Local** (sau Linear; vezi [Linear și sisteme externe de urmărire](/ro-RO/manual/ghiduri-practice/integrare-linear/)). **Proiectele** grupează tichetele local către un obiectiv comun.
 
 ## Creează un tichet
 
-- **În aplicație:** deschide **Tichete** din bara laterală, apasă **Tichet nou**, introdu un **Titlu** (obligatoriu), o **Descriere** opțională în markdown, **Stare** (`To do` sau `Backlog`), **Prioritate**, **Asignat** (persoană, agent sau echipă) și **Proiect**, apoi apasă **Creează**. Activează **Creează încă** pentru introducere rapidă.
+- **În aplicație:** deschide **Tichete** din bara laterală, apasă **Tichet nou**, introdu un **Titlu** (obligatoriu), o **Descriere** opțională în markdown, **Stare** (`To do` sau `Backlog`), **Prioritate**, **Asignat** (o persoană) și **Proiect**, apoi apasă **Creează**. Activează **Creează încă** pentru introducere rapidă.
 - **Dintr-un agent:** cere-i într-un spațiu (de exemplu *„Creează un tichet pentru remedierea expirării autentificării pe conexiuni lente”*). Agentul apelează `create_ticket` și cere aprobare.
 
 ## Actualizează, etichetează, leagă și șterge tichete
 
-- **Stare:** schimb-o din panoul de proprietăți, din meniul cu clic dreapta sau din bara flotantă de selecție multiplă. Redeschide oricând tichetele **Gata** sau **Anulat**. (Doar agenții setează **Eșuat**; vezi [Configurarea agenților și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/#ciclul-de-viață-al-tichetelor).)
+- **Stare:** schimb-o din panoul de proprietăți, din meniul cu clic dreapta sau din bara flotantă de selecție multiplă. Redeschide oricând tichetele **Gata** sau **Anulat**. (Doar agenții setează **Eșuat**; vezi [Setările de rulare, conversațiile copil și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/#ciclul-de-viață-al-tichetelor).)
 - **Etichete:** selectează unul sau mai multe rânduri prin casetele de bifare din lista de tichete, deschide **Etichete** din bara flotantă și alege o etichetă (sau **Șterge etichetele**). Agenții pot inventa etichete noi.
 - **Relații:** pe cardul **Relații** al unui tichet (sau clic dreapta → **Leagă de**), adaugă **Sub-issue al…**, **Părinte al…**, **Blocat de…**, **Blochează…**, **Legat de…** sau **Duplicat al…**.
 - **Pull request-uri:** leagă PR-urile deschise din cardul **Pull request-uri legate**.
-- **Colaboratori:** adaugă agenții implicați din **Adaugă colaborator** (înregistrează doar participarea; nu acordă acces).
+- **Colaboratori:** adaugă persoanele implicate din **Adaugă colaborator** (înregistrează doar participarea; nu acordă acces).
 - **Ștergere:** folosește **Șterge tichetul** din panoul de proprietăți, din meniul cu clic dreapta sau din bara flotantă.
 
 :::note[Sisteme externe de urmărire]
 Ștergerea unui tichet sincronizat îl elimină doar local; poate reapărea la următoarea sincronizare, dacă nu este șters și în sistemul extern de urmărire.
 :::
 
-## Deleagă munca unui agent sau unei echipe
+## Pornește un tichet cu IA
 
-Atribuirea unui tichet unui agent individual doar înregistrează proprietatea. Pentru a porni munca:
+Deschide tichetul și apasă **Pornește cu IA** în panoul lui de detalii.
 
-1. Deschide sau creează un spațiu și menționează agentul prin `@`.
-2. Referențiază tichetul cu `#` (composerul completează automat tichetele) și descrie ce vrei să se facă.
+Control Center deschide o conversație nouă în spațiul tichetului, pe modelul implicit al spațiului de lucru, iar agentul ei începe să lucreze la tichet. Butonul afișează apoi **Deschide conversația**; urmărești lucrul, răspunzi la întrebări și îl direcționezi acolo, ca în orice conversație. Cere-i să împartă munca și el predă părți din ea unor [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/).
 
-Atribuirea unui tichet către o **echipă** trezește automat liderul echipei, care delegă subsarcini membrilor.
+Pornirea cu IA este refuzată pentru un tichet care este gata, eșuat sau anulat, pentru un tichet care nu aparține niciunui spațiu sau pentru unul deja pornit (butonul afișează atunci **Deschide conversația**). Fără un model implicit al spațiului de lucru, **Deschide setările modelelor** te duce la **Setări → Spațiu de lucru → Modele** (vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)).
 
-Agenții pot diviza singuri munca folosind `delegate_task`, creând un tichet copil atribuit altui agent. Când tichetul copil se termină, eșuează sau este anulat, agentul părinte se trezește. Serverul impune o adâncime maximă de **3**, blochează ciclurile și limitează autonomia și bugetul.
+Un agent poate porni un tichet în același fel, cu `start_ticket_with_ai`, sub garanțiile spațiului. Ca lucrul pe tichete să pornească automat, folosește un pipeline cu un declanșator **Tichet asignat**.
 
 ## Organizează munca în proiecte
 
@@ -46,17 +45,12 @@ Proiectele sunt grupări doar din Control Center (nu se sincronizează cu Linear
 
 Prezentarea fiecărui proiect arată o bară de progres finalizate din total și tichetele grupate pe stare. Folosește meniul `…` ca să **Marchează finalizat** / **Marchează activ**, **Arhivează** / **Restaurează**, **Editează proiectul** sau **Șterge proiectul** (tichetele rămân fără proiect). Agenții gestionează tichete, nu proiecte.
 
-:::note[Orchestrări]
-Aprobarea unui plan în [Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/) creează automat un proiect și trimite acolo tichetul părinte.
-:::
-
 ## Ghiduri conexe
 
 - [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
-- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Linear și sisteme externe de urmărire](/ro-RO/manual/ghiduri-practice/integrare-linear/)
 
 ## Concepte conexe
 
-- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
+- [Tichete, pipeline-uri și conversații copil](/ro-RO/manual/concepte/tichete/)

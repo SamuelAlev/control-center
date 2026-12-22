@@ -1,37 +1,58 @@
 ---
-title: Konfigurasi agen dan siklus hidup tiket
-description: Bidang entitas agen, enum, pengaturan .agents/harness.json, hook shell, status langsung, serta transisi dan bidang status tiket.
+title: Pengaturan run, percakapan anak, dan siklus hidup tiket
+description: Pengaturan run, bidang dan batas percakapan anak, pengaturan .agents/harness.json, hook shell, serta transisi status dan bidang tiket.
 slug: id-ID/panduan-pengguna/referensi/konfigurasi-agen
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Bidang entitas agen
+## Pengaturan run
+
+Jalur, model, dan upaya run (`RunSettings`):
 
 | Bidang | Tipe | Catatan |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID unik dan ruang kerja pemilik (wajib) |
-| `name`, `title` | `String` | ID mention `@` singkat dan judul peran (wajib, tidak boleh kosong) |
-| `agentMdPath` | `String` | Jalur ke file definisi agen `.md` |
-| `reportsTo` | `String?` | ID agen induk |
-| `skills` | `AgentSkills` | Kumpulan ID skill yang tidak dapat diubah dan tidak peka huruf besar-kecil |
-| `persona`, `systemPrompt` | `String?` | Persona perilaku dan **Instruksi agen** yang ditambahkan |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (bawaan jika null) atau `claude-code`; ID model |
-| `effort` | `String?` | ID tingkat penalaran (dari `thinkingLevels` model) |
-| `contextSize` | `int?` | Maksimum token konteks (membatasi built-in; mengukur Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (bawaan) atau `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (bawaan), `paused` (berhenti karena anggaran; menunggu ≤7 hari), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Batas bulanan dalam mikrodolar (`0` = tak terbatas) atau kebijakan bersama |
-| `silenceTimeoutMinutes` | `int?` | Penimpaan (`1–240`) |
-| `maxConcurrentTasks` | `int` | Bawaan `1` (kapasitas kehadiran) |
-| `strictMode` | `bool` | Disimpan sebagai **Pemeriksaan identitas ketat**; tidak digunakan saat runtime |
-| `createdAt` | `DateTime` | Stempel waktu pembuatan |
+| `adapterId` | `String` | Jalur: `cc-harness` (Control Center built-in) atau `claude-code` |
+| `modelId` | `String` | Model yang didaftarkan jalur untuk ruang kerja (`list_models`, `runModels.list`); ditulis `adapter/model` |
+| `effort` | `String?` | Salah satu tingkat upaya model; kosong untuk model tanpa tingkat upaya |
 
-**`AgentLiveState` turunan (urutan pengurutan):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, hanya per run) → `succeeded` (4, hanya per run) → `idle` (5) → `neverRun` (6).
+**Asal pengaturan:**
+
+| Run | Pengaturan |
+| --- | --- |
+| Agen sebuah percakapan | Milik percakapan itu sendiri; jika tidak ada, milik ruang kerja di `default_run_settings` |
+| Agen percakapan anak | Miliknya sendiri, yaitu yang dinamai `spawn_agent`; jika tidak ada, milik induknya, dicatat pada percakapan anak saat dimulai |
+| Pemeriksa (`run_role = checker`) | Pemeriksa tujuan; jika tidak ada, milik space; jika tidak ada, milik percakapan |
+| Langkah pipeline | Agen sebaris langkah; jika tidak ada, node Agen pertama yang terhubung dan mengaturnya; jika tidak ada, default ruang kerja |
+| Tugas singkat (judul, `/btw`, `/handoff`, wawancara `/goal`) | `small_task_run_settings`; jika tidak ada, model cepat dari penyedia default; jika tidak ada, default; nonaktif jika tidak ada apa pun |
+
+Run tanpa pengaturan ditolak dengan `run_settings_missing`; jalur, model, atau upaya yang tidak dikenal juga ditolak dan tidak pernah diganti. `conversation.setRunSettings` memerlukan izin tulis pada space dan berlaku mulai run berikutnya. Perubahan jalur memulai sesi native baru.
+
+## Percakapan anak
+
+Percakapan anak adalah baris di `conversations` yang memiliki induk. Bidang berikut hanya diisi pada percakapan anak:
+
+| Bidang | Tipe | Catatan |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Percakapan yang agennya memulainya, dalam space yang sama |
+| `spawnDepth` | `int` | 1 untuk anak dari percakapan akar, 2 untuk anak dari anak |
+| `title` | `String` | Tujuannya, 1 sampai 80 karakter, unik di antara anak dari induk yang sama (anak yang sudah ditutup tetap menyimpan judulnya) |
+| `task` | `String` | Brief-nya, disematkan di bagian atas tab-nya |
+| `runSettings` | `RunSettings` | Jalur, model, dan upaya yang dipakai run-nya |
+| `skills` | `List<String>?` | Referensi skill (`slug` atau `repo:<repoId>:<slug>`); nilai kosong menawarkan setiap skill yang dimiliki induknya |
+| `readOnly` | `bool` | Profil run hanya-baca; diwarisi dari run induk yang hanya-baca |
+| `subAgentState` | enum | `running`, `queued` (menunggu slot yang sedang berjalan), `idle` (dapat dibangunkan), `stopped` (ditutup; menulis di dalamnya membukanya kembali) |
+
+Percakapan anak selalu berada dalam mode Agen (`chat`). Run-nya bertindak atas nama orang yang diwakili run induknya; run yang dimulai seseorang dengan menulis di percakapan anak bertindak atas nama orang itu.
+
+**Batas:** kedalaman 2 (akar bernilai 0), 8 anak yang belum ditutup per pohon, 4 yang berjalan per induk (sisanya mengantre), pesan hingga 16.384 karakter, 10 pesan per pasang percakapan per menit, 100 pesan dalam satu pohon di antara pesan-pesan seseorang (`agent_turn_ceiling`).
+
+**Jenis penolakan:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, dan `budget_blocked` (pembuatan percakapan anak saat [anggaran ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#atur-anggaran-bulanan-ruang-kerja) sedang menahan run). Yang tidak boleh dilakukan seseorang terhadap anak: `conversation_child_mode` (mengubah modenya), `conversation_child_archive` (mengarsipkannya sendiri; tutup atau arsipkan akarnya), `conversation_child_fork` (fork), `conversation_child_target` (tujuan, jadwal, aturan Pengingat, mulai tiket, jembatan chat, atau thread padanya), dan `conversation_not_child` (aksi anak pada akar). `/plan` di percakapan anak ditolak sebagai perubahan mode. Judul percakapan anak berisi 1 sampai 80 karakter, unik di antara saudaranya tanpa memperhatikan huruf besar-kecil, dan tidak boleh berupa `parent`, `all`, atau `you`.
+
+**Pesan** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Pesan dicatat sebelum dikirim; catatan `progress` tidak pernah memulai run.
 
 ## `.agents/harness.json` (harness bawaan)
 
-Dimuat dari direktori kerja run terlebih dahulu, lalu `agents/<slug>/` (semua kunci bersifat opsional; `hooks` di dalam file ini diabaikan):
+Dimuat dari direktori kerja run (semua kunci bersifat opsional; `hooks` di dalam file ini diabaikan):
 
 | Kunci | Bawaan | Efek |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Dimuat dari direktori kerja run terlebih dahulu, lalu `agents/<slug>/` (semua ku
 
 ## Hook shell (hanya pemilik server)
 
-Ditempatkan secara manual di `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (skrip yang dapat dieksekusi dengan shebang, batas waktu 30 detik, dan berada di dalam sandbox tanpa kredensial sama sekali):
+Ditempatkan secara manual di `<data dir>/_agent_hooks/<workspace id>/hooks.json`; berlaku untuk setiap run di ruang kerja (skrip yang dapat dieksekusi dengan shebang, batas waktu 30 detik, dan berada di dalam sandbox tanpa kredensial sama sekali):
 
 | Kunci | Kapan | Perilaku kode keluar |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Disimpan dalam camelCase (null diurai sebagai `open`): `backlog`, `open` (`todo`
 - **Prioritas (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Penyedia:** `local` (bawaan), `linear` (cermin jarak jauh); `jira` dan `clickup` ditampilkan sebagai segera hadir. Sinkronisasi GitHub Issues disimpan sebagai `provider: local` + `originKind: externalSync`.
 - **Asal:** `manual` (bawaan), `externalSync` (tarikan dari vendor). Dideklarasikan tetapi tidak digunakan: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Penanggung jawab:** seseorang (`assignedUserId`). **Mulai dengan AI** (`tickets.startWithAi`, atau `start_ticket_with_ai` dari run) membuka percakapan di space tiket dengan model default ruang kerja dan menyimpannya sebagai `conversationId`; penolakannya adalah `ticket_already_started`, `ticket_closed`, `ticket_space_missing`, dan `run_settings_missing`.
 - **Relasi:** tepi tersimpan `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) menurunkan `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Titik mutasi:** `TicketWorkflowService` memeriksa kepemilikan ruang kerja (`WorkspaceMismatchException`), menggunakan percobaan ulang `version` secara optimistik, dan menegakkan transisi kecuali dipaksa.
-- **Bidang cermin vs overlay:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs overlay (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Bidang cermin vs overlay:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs overlay (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Lihat juga
 
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 - [Langkah pipeline dan event domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)

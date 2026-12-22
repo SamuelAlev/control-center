@@ -1,37 +1,58 @@
 ---
-title: Cấu hình agent và vòng đời phiếu
-description: Các trường của thực thể agent, enum, cài đặt `.agents/harness.json`, shell hook, trạng thái trực tiếp, cùng các chuyển trạng thái và trường của phiếu.
+title: Cài đặt lần chạy, hội thoại con và vòng đời phiếu
+description: Cài đặt lần chạy, các trường và giới hạn của hội thoại con, cài đặt `.agents/harness.json`, shell hook, và các chuyển trạng thái và trường của phiếu.
 slug: vi-VN/so-tay/tham-chieu/cau-hinh-agent
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Các trường của thực thể agent
+## Cài đặt lần chạy
+
+Làn, mô hình và mức suy luận của một lần chạy (`RunSettings`):
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID duy nhất và không gian làm việc sở hữu (bắt buộc) |
-| `name`, `title` | `String` | `@`-mention ngắn và chức danh vai trò (bắt buộc, không rỗng) |
-| `agentMdPath` | `String` | Đường dẫn tới tệp định nghĩa `.md` của agent |
-| `reportsTo` | `String?` | ID của agent cha |
-| `skills` | `AgentSkills` | Tập bất biến, không phân biệt hoa thường, gồm các ID kỹ năng |
-| `persona`, `systemPrompt` | `String?` | Persona hành vi và **Chỉ dẫn agent** được nối thêm |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (mặc định nếu null) hoặc `claude-code`; ID mô hình |
-| `effort` | `String?` | ID mức suy luận (từ `thinkingLevels` của mô hình) |
-| `contextSize` | `int?` | Số token ngữ cảnh tối đa (giới hạn built-in; đo lường Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (mặc định) hoặc `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (mặc định), `paused` (dừng do ngân sách; chờ ≤7 ngày), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Mức trần hàng tháng tính bằng micro-đô la (`0` = không giới hạn) hoặc chính sách dùng chung |
-| `silenceTimeoutMinutes` | `int?` | Ghi đè (`1–240`) |
-| `maxConcurrentTasks` | `int` | Mặc định `1` (sức chứa hiện diện) |
-| `strictMode` | `bool` | Được lưu dưới tên **Kiểm tra danh tính nghiêm ngặt**; không dùng khi chạy |
-| `createdAt` | `DateTime` | Thời điểm tạo |
+| `adapterId` | `String` | Làn: `cc-harness` (Control Center built-in) hoặc `claude-code` |
+| `modelId` | `String` | Một mô hình mà làn liệt kê cho không gian làm việc (`list_models`, `runModels.list`); được ghi dưới dạng `adapter/model` |
+| `effort` | `String?` | Một trong các mức suy luận của mô hình; không có với mô hình không có mức nào |
 
-**`AgentLiveState` đã suy ra (thứ tự sắp xếp):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, chỉ theo từng lần chạy) → `succeeded` (4, chỉ theo từng lần chạy) → `idle` (5) → `neverRun` (6).
+**Chúng được lấy từ đâu:**
+
+| Lần chạy | Cài đặt |
+| --- | --- |
+| Agent của một cuộc hội thoại | Cài đặt riêng của cuộc hội thoại, nếu không có thì `default_run_settings` của không gian làm việc |
+| Agent của hội thoại con | Cài đặt riêng: thứ mà `spawn_agent` đã chỉ định, nếu không có thì của hội thoại cha, được ghi vào hội thoại con khi nó được khởi động |
+| Checker (`run_role = checker`) | Checker của mục tiêu, nếu không có thì của space, nếu không có thì của cuộc hội thoại |
+| Bước pipeline | Agent nội tuyến của bước, nếu không có thì node Agent được liên kết đầu tiên có đặt các cài đặt này, nếu không có thì mặc định của không gian làm việc |
+| Tác vụ ngắn (tiêu đề, `/btw`, `/handoff`, phỏng vấn `/goal`) | `small_task_run_settings`, nếu không có thì một mô hình nhanh của nhà cung cấp mặc định, nếu không có thì mặc định; tắt nếu không có cái nào |
+
+Lần chạy không có cài đặt nào sẽ bị từ chối với `run_settings_missing`; làn, mô hình hoặc mức suy luận không xác định cũng bị từ chối, không bao giờ bị thay thế. `conversation.setRunSettings` cần quyền ghi trên space và có hiệu lực từ lần chạy tiếp theo. Khi đổi làn, một phiên gốc mới sẽ được bắt đầu.
+
+## Hội thoại con
+
+Hội thoại con là một hàng trong `conversations` có cha. Các trường này chỉ được đặt trên hội thoại con:
+
+| Trường | Kiểu | Ghi chú |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Cuộc hội thoại mà agent của nó đã khởi động hội thoại này, trong cùng space |
+| `spawnDepth` | `int` | 1 với hội thoại con của hội thoại gốc, 2 với hội thoại con của hội thoại con |
+| `title` | `String` | Mục đích của hội thoại, từ 1 đến 80 ký tự, duy nhất giữa các hội thoại con cùng cha (hội thoại con đã đóng vẫn giữ tiêu đề của nó) |
+| `task` | `String` | Bản mô tả nhiệm vụ của nó, được ghim ở đầu tab |
+| `runSettings` | `RunSettings` | Làn, mô hình và mức suy luận mà các lần chạy của nó sử dụng |
+| `skills` | `List<String>?` | Tham chiếu kỹ năng (`slug` hoặc `repo:<repoId>:<slug>`); null cung cấp mọi kỹ năng mà cha của nó có |
+| `readOnly` | `bool` | Hồ sơ lần chạy chỉ đọc; được kế thừa từ lần chạy cha chỉ đọc |
+| `subAgentState` | enum | `running`, `queued` (chờ có chỗ chạy), `idle` (có thể được đánh thức), `stopped` (đã đóng; ghi vào đó sẽ mở lại) |
+
+Hội thoại con luôn ở chế độ Agent (`chat`). Các lần chạy của nó hành động nhân danh người mà lần chạy của cha đã hành động nhân danh; lần chạy do một người khởi động bằng cách viết trong hội thoại con sẽ hành động nhân danh người đó.
+
+**Giới hạn:** độ sâu 2 (gốc là 0), tối đa 8 hội thoại con chưa dừng trên mỗi cây, 4 đang chạy trên mỗi cha (phần còn lại xếp hàng), tin nhắn tối đa 16,384 ký tự, 10 tin nhắn mỗi phút giữa mỗi cặp cuộc hội thoại, 100 tin nhắn trong một cây giữa các tin nhắn của một người (`agent_turn_ceiling`).
+
+**Loại từ chối:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, và `budget_blocked` (một lần tạo khi [ngân sách không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#đặt-ngân-sách-hàng-tháng-cho-không-gian-làm-việc) đang giữ các lần chạy). Người dùng không được làm những việc sau với hội thoại con: `conversation_child_mode` (đổi chế độ của nó), `conversation_child_archive` (lưu trữ riêng lẻ; hãy đóng nó hoặc lưu trữ gốc của nó), `conversation_child_fork` (nhân bản nó), `conversation_child_target` (đặt mục tiêu, lịch, quy tắc đánh thức, khởi động phiếu, cầu nối chat hoặc luồng trên nó), và `conversation_not_child` (thao tác của hội thoại con trên một hội thoại gốc). `/plan` trong hội thoại con bị từ chối vì là thay đổi chế độ. Tiêu đề của hội thoại con dài từ 1 đến 80 ký tự, duy nhất giữa các anh em không phân biệt hoa thường, và không được trùng với `parent`, `all` hay `you`.
+
+**Tin nhắn** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Một tin nhắn được ghi lại trước khi chuyển đi; ghi chú `progress` không bao giờ khởi động một lần chạy.
 
 ## `.agents/harness.json` (harness tích hợp sẵn)
 
-Được tải từ thư mục làm việc của lần chạy trước, sau đó từ `agents/<slug>/` (mọi khóa đều tùy chọn; `hooks` trong tệp này bị bỏ qua):
+Được tải từ thư mục làm việc của lần chạy (mọi khóa đều tùy chọn; `hooks` trong tệp này bị bỏ qua):
 
 | Khóa | Mặc định | Tác dụng |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## Shell hook (chỉ chủ máy chủ)
 
-Đặt thủ công tại `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (tệp thực thi có shebang, timeout 30 giây, chạy trong sandbox không có thông tin xác thực nào):
+Đặt thủ công tại `<data dir>/_agent_hooks/<workspace id>/hooks.json`; chúng áp dụng cho mọi lần chạy của không gian làm việc (tệp thực thi có shebang, timeout 30 giây, chạy trong sandbox không có thông tin xác thực nào):
 
 | Khóa | Khi nào | Hành vi mã thoát |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Lưu dạng camelCase (null được phân tích thành `open`): `backlog`, `ope
 - **Độ ưu tiên (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Nhà cung cấp:** `local` (mặc định), `linear` (bản sao từ xa); `jira` và `clickup` được hiển thị là sắp ra mắt. Đồng bộ GitHub Issues lưu thành `provider: local` + `originKind: externalSync`.
 - **Nguồn gốc:** `manual` (mặc định), `externalSync` (kéo từ nhà cung cấp). Đã khai báo nhưng chưa dùng: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Người được giao:** một người (`assignedUserId`). **Bắt đầu với AI** (`tickets.startWithAi`, hoặc `start_ticket_with_ai` từ một lần chạy) mở một cuộc hội thoại trong space của phiếu với mô hình mặc định của không gian làm việc và lưu nó làm `conversationId`; các lần từ chối là `ticket_already_started`, `ticket_closed`, `ticket_space_missing` và `run_settings_missing`.
 - **Quan hệ:** các cạnh được lưu `blocks`, `relates_to`, `duplicate_of` (cùng `parentTicketId`) suy ra `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Điểm chặn thay đổi:** `TicketWorkflowService` kiểm tra quyền sở hữu không gian làm việc (`WorkspaceMismatchException`), thử lại `version` theo kiểu lạc quan, và bắt buộc tuân theo chuyển trạng thái trừ khi bị ép buộc.
-- **Trường đồng bộ và trường phủ:** đồng bộ (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) và phủ (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Trường phản chiếu và trường phủ:** phản chiếu (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`), còn phủ (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Xem thêm
 
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 - [Các bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/)

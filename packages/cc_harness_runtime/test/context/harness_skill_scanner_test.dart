@@ -51,6 +51,46 @@ Do the review.
     expect(await const HarnessSkillScanner().scan([null]), isEmpty);
   });
 
+  group('allow-list', () {
+    test('null offers every skill found', () async {
+      writeSkill('.agents/skills', 'a', 'A');
+      writeSkill('.agents/skills', 'b', 'B');
+      final skills = await const HarnessSkillScanner().scan([dir.path]);
+      expect(skills.map((s) => s.name), unorderedEquals(['a', 'b']));
+    });
+
+    test('an empty list offers none', () async {
+      writeSkill('.agents/skills', 'a', 'A');
+      final skills = await const HarnessSkillScanner(only: []).scan([dir.path]);
+      expect(skills, isEmpty);
+    });
+
+    test('a pick without a base matches its slug under any base', () async {
+      writeSkill('.agents/skills', 'a', '---\nname: alpha\n---\n');
+      writeSkill('.agents/skills', 'b', 'B');
+      final skills = await const HarnessSkillScanner(
+        only: [HarnessSkillPick('a')],
+      ).scan([dir.path]);
+      expect(skills.single.name, 'alpha');
+    });
+
+    test('a pick with a base matches only under that base', () async {
+      final repo = Directory(p.join(dir.path, 'repo'))..createSync();
+      final other = Directory(p.join(dir.path, 'other'))..createSync();
+      for (final base in [repo, other]) {
+        final d = Directory(p.join(base.path, '.agents/skills', 'lint'))
+          ..createSync(recursive: true);
+        File(
+          p.join(d.path, 'SKILL.md'),
+        ).writeAsStringSync('---\nname: lint-${p.basename(base.path)}\n---\n');
+      }
+      final skills = await HarnessSkillScanner(
+        only: [HarnessSkillPick('lint', base: repo.path)],
+      ).scan([other.path, repo.path]);
+      expect(skills.single.name, 'lint-repo');
+    });
+  });
+
   group('symlinked skill entries', () {
     late Directory managed;
 

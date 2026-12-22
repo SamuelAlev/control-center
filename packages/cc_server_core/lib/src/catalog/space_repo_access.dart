@@ -167,6 +167,14 @@ final class SpaceRepoAccess implements SpaceReadGate {
     }
   }
 
+  /// Refuses [userId] reading the code of the linked repository [repoId]
+  /// unless they hold its read grant and their own forge read of it.
+  Future<void> requireRepoRead({
+    required String workspaceId,
+    required String userId,
+    required String repoId,
+  }) async => (await _reader(workspaceId, userId))(repoId);
+
   /// Refuses [userId] changing what space [spaceId] exposes (steering a
   /// run that acts on someone else's forge sign-in) unless they hold the
   /// write grant on every repository it exposes; a space with none passes.
@@ -192,10 +200,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
   }
 
   @override
-  Future<Set<String>> hiddenFromAgent(
-    String workspaceId,
-    String? agentId,
-  ) async {
+  Future<Set<String>> hiddenFromBot(String workspaceId) async {
     final dbs = _dbs;
     if (dbs == null) {
       return const {};
@@ -209,28 +214,17 @@ final class SpaceRepoAccess implements SpaceReadGate {
     if (allIds.isEmpty) {
       return const {};
     }
-    final Set<String> open;
-    if (agentId != null) {
-      open = await _rebac.listAccessibleIds(
+    final open = {
+      for (final t in await db.rebacDao.tuplesForObjectType(
         workspaceId,
-        RebacSubject.agent(agentId),
         'space',
-        'view',
-        candidateIds: allIds,
-      );
-    } else {
-      open = {
-        for (final t in await db.rebacDao.tuplesForObjectType(
-          workspaceId,
-          'space',
-        ))
-          if (t.subjectType == 'workspace' &&
-              t.subjectId == workspaceId &&
-              t.subjectRelation == 'member' &&
-              t.relation != 'denied')
-            t.objectId,
-      };
-    }
+      ))
+        if (t.subjectType == 'workspace' &&
+            t.subjectId == workspaceId &&
+            t.subjectRelation == 'member' &&
+            t.relation != 'denied')
+          t.objectId,
+    };
     return allIds.difference(open);
   }
 

@@ -10,8 +10,8 @@ import 'package:flutter/widgets.dart';
 /// The `goal.pursue` node's own fields: the goal's budget (required), its
 /// segment cap and deadline (optional), and its contract (the editor the
 /// goal page uses). Each field says what is wrong with it in words; the
-/// section also says when the node has no agent or no objective, the two
-/// fields the panel above holds. Writes into the node's extras
+/// section also says when the node has no objective, which the panel above
+/// holds. Writes into the node's extras
 /// (`budgetMicros`, `maxRuns`, `deadlineHours`, `contract`) as
 /// [GoalPursueConfig] reads them; an invalid value is not written.
 class GoalPursueExtrasSection extends StatefulWidget {
@@ -19,16 +19,12 @@ class GoalPursueExtrasSection extends StatefulWidget {
   const GoalPursueExtrasSection({
     super.key,
     required this.extras,
-    required this.agentId,
     required this.objective,
     required this.onChanged,
   });
 
   /// The node's extras as saved.
   final Map<String, dynamic> extras;
-
-  /// The node's agent, if picked.
-  final String? agentId;
 
   /// The node's objective (its prompt), if written.
   final String? objective;
@@ -130,7 +126,6 @@ class _GoalPursueExtrasSectionState extends State<GoalPursueExtrasSection> {
     final ds = context.ds;
     const maxDollars = GoalPursueConfig.maxBudgetMicros ~/ 1000000;
     final missing = [
-      if (widget.agentId?.trim().isEmpty ?? true) l10n.goalNodeNeedsAgent,
       if (widget.objective?.trim().isEmpty ?? true) l10n.goalNodeNeedsObjective,
       if (!_contractValid) l10n.goalNodeContractInvalid,
     ];

@@ -2,7 +2,7 @@
 title: Βήματα pipeline και συμβάντα τομέα
 description: Είδη βημάτων, βιβλιοθήκη κόμβων, 34 κλειδιά σωμάτων, καταστάσεις εκτελέσεων, πεδία διαμόρφωσης, συμβάντα ενεργοποίησης και μεταβλητές δεδομένων συμβάντων.
 slug: el-GR/εγχειρίδιο/αναφορά/βήματα-pipeline
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Είδη βημάτων (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Επιστρέφει ένα κλειδί διαδρομής· ενεργοποιεί μόνο την αντίστοιχη εξερχόμενη ακμή `routeKey` και παρακάμπτει τις υπόλοιπες |
 | `forEach` | Προγραμματίζεται όπως το `listen`· το `flow.forEach` αποστέλλει μία φορά με συνενωμένες προτροπές στοιχείων |
 | `terminal` | Δείκτης ολοκλήρωσης (προστίθεται αυτόματα από τον επεξεργαστή) |
+| `resource` | Ορισμός που διαβάζουν άλλα βήματα (ο κόμβος πράκτορα). Δεν προγραμματίζεται ποτέ, χωρίς ενεργοποιητές, χωρίς γραμμή εκτέλεσης βήματος |
 
 ## Βιβλιοθήκη κόμβων
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Δημοσίευση σχολίου PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Αναθεωρητής / Προσαρμοσμένη / Συγκέντρωση | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Επιδίωξη στόχου | `listen` | `goal.pursue` |
+| `agent.definition` | Κόμβος πράκτορα | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Δημοσίευση στον χώρο / Αποστολή ειδοποίησης | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Δρομολογητές (διακόπτης / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Αποστολή ομάδας | `listen` | `team.dispatch` |
 | `human.gate` | Πύλη έγκρισης | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Για κάθε / Κλήση υποαγωγού | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Καθαρισμός worktrees | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Βασικές ρυθμίσεις σωμάτων βημάτων
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Εκτελείται στο περιβάλλον απομόνωσης του λειτουργικού συστήματος του κεντρικού υπολογιστή (`<cc_root>/pipelines/<runId>/`)· μόνο για ανάγνωση `GH_TOKEN` αν έχει οριστεί το `repo_full_name`· γράφει το `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Δημοσιεύει το `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Συλλέγει το `submit_output`· αποτυγχάνει σε μη επιλυμένο `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Εξαιρείται από το χρονικό όριο αναστολής 24 ωρών.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Δημοσιεύει το `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Συνδέεται μέσω της μίας θύρας εξόδου της με την είσοδο πράκτορα των κόμβων που εκτελούν πράκτορα· δεν συνδέεται ποτέ στη ροή.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Συλλέγει το `submit_output`· αποτυγχάνει σε μη επιλυμένο `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Εξαιρείται από το χρονικό όριο αναστολής 24 ωρών.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) ή `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** διαβάζει το `repo_full_name`, το `pr_number` (μόνο από το ωφέλιμο φορτίο ενεργοποίησης), το `consolidated_findings` ή το `extras.message` (τα `@`-mentions ουδετεροποιούνται).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (προεπιλογή `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (μία συνενωμένη αποστολή).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (προεπιλογή `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (μία συνενωμένη αποστολή).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (χωρίς αναδρομή στον εαυτό του).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** καθαρίζει παλιά worktrees (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, ή σάρωση), αντίγραφα ασφαλείας και περικοπή (`extras.retentionDays`, προεπιλογή 30), ευρετήριο tree-sitter, σάρωση δεξιοτήτων.
-- **Εσωτερικά σώματα:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Εσωτερικά σώματα:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Καταστάσεις, αποτελέσματα και ρυθμίσεις εκτελέσεων και βημάτων
 
-- **Καταστάσεις:** `Pending`, `Queued` (όριο ταυτοχρονισμού), `Running`, `Suspended` (όριο 24 ωρών, εκτός από εγκρίσεις ενορχήστρωσης και στόχους), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Καταστάσεις:** `Pending`, `Queued` (όριο ταυτοχρονισμού), `Running`, `Suspended` (όριο 24 ωρών, εκτός από στόχους), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Δημιουργοί του `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (τα ids των συνδεδεμένων κόμβων πράκτορα, με τη σειρά), `agent` (ενσωματωμένο `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Επίλυση πράκτορα:** ένας κόμβος που εκτελεί πράκτορα χρειάζεται τουλάχιστον έναν συνδεδεμένο κόμβο πράκτορα ή ένα ενσωματωμένο `agent` (`agentMissing`)· μια αναφορά πρέπει να ονομάζει κόμβο πράκτορα (`agentRefInvalid`). Οι οδηγίες είναι οι συνδεδεμένες προτροπές με τη σειρά σύνδεσης και μετά η ενσωματωμένη· οι δεξιότητες είναι η ένωσή τους (όταν δεν ορίζεται καμία, προσφέρονται όλες)· το μοντέλο και η προσπάθεια είναι τα ενσωματωμένα, αλλιώς του πρώτου συνδεδεμένου κόμβου που τα ορίζει, αλλιώς του προεπιλεγμένου του χώρου εργασίας.
 
 ## Συμβάντα ενεργοποίησης τομέα (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PRs** | Ανοίχτηκε εξωτερικό PR | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR δημοσιεύτηκε | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Άλλαξε η κατάσταση PR *(με φίλτρο)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR συγχωνεύτηκε | `PrMerged` | `pr_id`, `agent_id` |
+| | PR συγχωνεύτηκε | `PrMerged` | `pr_id` |
 | | Άλλαξε η κεφαλή του PR | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Η ανασκόπηση έγινε παρωχημένη | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Εισιτήρια** | Δημιουργήθηκε εισιτήριο | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Δείτε επίσης
 
 - [Pipelines και ενεργοποιητές](/el-GR/εγχειρίδιο/οδηγοί-πρακτικής/δημιουργία-pipeline/)
-- [Εισιτήρια, pipelines και ενορχήστρωση](/el-GR/εγχειρίδιο/έννοιες/εισιτήρια/)
-- [Διαμόρφωση πράκτορα και κύκλος ζωής εισιτηρίου](/el-GR/εγχειρίδιο/αναφορά/διαμόρφωση-πράκτορα/)
+- [Εισιτήρια, pipelines και θυγατρικές συνομιλίες](/el-GR/εγχειρίδιο/έννοιες/εισιτήρια/)
+- [Ρυθμίσεις εκτέλεσης, θυγατρικές συνομιλίες και κύκλος ζωής εισιτηρίου](/el-GR/εγχειρίδιο/αναφορά/διαμόρφωση-πράκτορα/)

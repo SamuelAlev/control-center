@@ -295,20 +295,17 @@ class MemoryStore implements CodeModeStoreRepository {
   Object? failCommitWith;
   int commits = 0;
 
-  String _key(String c, String a) => '$c|$a';
 
   @override
   Future<Map<String, String>> readAll(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
-  }) async => Map.of(values[_key(conversationId, agentId)] ?? const {});
+  }) async => Map.of(values[conversationId] ?? const {});
 
   @override
   Future<void> commit(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required List<CodeModeStoreWrite> writes,
   }) async {
     final failure = failCommitWith;
@@ -316,8 +313,10 @@ class MemoryStore implements CodeModeStoreRepository {
       throw failure;
     }
     commits++;
-    final key = _key(conversationId, agentId);
-    values[key] = CodeModeStoreRules.apply(values[key] ?? const {}, writes);
+    values[conversationId] = CodeModeStoreRules.apply(
+      values[conversationId] ?? const {},
+      writes,
+    );
   }
 }
 

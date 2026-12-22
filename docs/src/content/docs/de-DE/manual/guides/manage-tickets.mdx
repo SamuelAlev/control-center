@@ -1,40 +1,39 @@
 ---
 title: Tickets und Projekte
-description: Lege Tickets an und verfolge sie, gruppiere sie in Projekten, weise Verantwortliche zu und delegiere Arbeit an Agenten.
+description: Tickets anlegen und verfolgen, sie in Projekten gruppieren, Personen zuweisen und die Arbeit an einem Ticket mit KI starten.
 slug: de-DE/handbuch/anleitungen/tickets-verwalten
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tickets verfolgen Arbeitseinheiten innerhalb eines Arbeitsbereichs und nutzen standardmäßig den Anbieter **Lokal** (oder Linear; siehe [Linear und externe Tracker](/de-DE/handbuch/anleitungen/linear-integration/)). **Projekte** bündeln Tickets lokal auf ein gemeinsames Ziel hin.
 
 ## Ein Ticket anlegen
 
-- **In der App:** öffne **Tickets** in der Seitenleiste, klicke auf **Neues Ticket**, gib einen **Titel** (Pflichtfeld) sowie optional eine Markdown-**Beschreibung**, den **Status** (`To do` oder `Backlog`), die **Priorität**, **Zugewiesen an** (Person, Agent oder Team) und das **Projekt** ein und klicke dann auf **Erstellen**. Aktiviere **Weitere erstellen** für schnelles Erfassen.
+- **In der App:** öffne **Tickets** in der Seitenleiste, klicke auf **Neues Ticket**, gib einen **Titel** (Pflichtfeld) sowie optional eine Markdown-**Beschreibung**, den **Status** (`To do` oder `Backlog`), die **Priorität**, **Zugewiesen an** (eine Person) und das **Projekt** ein und klicke dann auf **Erstellen**. Aktiviere **Weitere erstellen** für schnelles Erfassen.
 - **Von einem Agenten:** frage in einem Bereich (z. B. *„Erstelle ein Ticket, um den Login-Timeout bei langsamen Verbindungen zu beheben“*). Der Agent ruft `create_ticket` auf und bittet um Freigabe.
 
 ## Tickets aktualisieren, beschriften, verknüpfen und löschen
 
-- **Status:** ändere ihn im Eigenschaftenpanel, im Rechtsklick-Menü oder in der schwebenden Leiste bei Mehrfachauswahl. Tickets mit **Erledigt** oder **Cancelled** kannst du jederzeit wieder öffnen. (Nur Agenten setzen **Fehlgeschlagen**; siehe [Agentenkonfiguration und Ticket-Lebenszyklus](/de-DE/handbuch/referenz/agentenkonfiguration/#ticket-lebenszyklus).)
+- **Status:** ändere ihn im Eigenschaftenpanel, im Rechtsklick-Menü oder in der schwebenden Leiste bei Mehrfachauswahl. Tickets mit **Erledigt** oder **Abgebrochen** kannst du jederzeit wieder öffnen. (Nur Agenten setzen **Fehlgeschlagen**; siehe [Laufeinstellungen, Unterkonversationen und Ticket-Lebenszyklus](/de-DE/handbuch/referenz/agentenkonfiguration/#ticket-lebenszyklus).)
 - **Labels:** wähle eine oder mehrere Zeilen über die Kontrollkästchen in der Ticketliste aus, öffne **Labels** in der schwebenden Leiste und wähle ein Label (oder **Labels entfernen**). Agenten dürfen neue Labels erfinden.
 - **Beziehungen:** auf der Karte **Beziehungen** eines Tickets (oder Rechtsklick → **Verknüpfen mit**) füge **Unteraufgabe von…**, **Übergeordnet zu…**, **Blockiert von…**, **Blockiert…**, **Verwandt mit…** oder **Duplikat von…** hinzu.
 - **Pull Requests:** verknüpfe offene PRs über die Karte **Verknüpfte Pull Requests**.
-- **Mitarbeiter:** füge beteiligte Agenten über **Mitarbeiter hinzufügen** hinzu (das erfasst nur die Mitwirkung und gewährt keinen Zugriff).
+- **Mitarbeiter:** füge beteiligte Personen über **Mitarbeiter hinzufügen** hinzu (das erfasst nur die Mitwirkung und gewährt keinen Zugriff).
 - **Löschen:** verwende **Ticket löschen** im Eigenschaftenpanel, im Rechtsklick-Menü oder in der schwebenden Leiste.
 
 :::note[Externe Tracker]
 Das Löschen eines synchronisierten Tickets entfernt es nur lokal; es kann bei der nächsten Synchronisierung wieder erscheinen, sofern es nicht auch im externen Tracker gelöscht wurde.
 :::
 
-## Arbeit an einen Agenten oder ein Team delegieren
+## Ein Ticket mit KI starten
 
-Einem einzelnen Agenten ein Ticket zuzuweisen, hält nur die Zuständigkeit fest. So startest du die Arbeit:
+Öffne das Ticket und klicke in seinem Detailbereich auf **Mit KI starten**.
 
-1. Öffne oder lege einen Bereich an und erwähne den Agenten mit `@`.
-2. Verweise mit `#` auf das Ticket (der Composer vervollständigt Tickets) und beschreibe, was erledigt werden soll.
+Control Center öffnet eine neue Unterhaltung im Bereich des Tickets mit dem Standardmodell des Arbeitsbereichs, und der Agent beginnt, am Ticket zu arbeiten. Die Schaltfläche heißt dann **Konversation öffnen**; dort verfolgst du die Arbeit, beantwortest Fragen und steuerst sie wie jede andere Unterhaltung. Bittest du ihn, die Arbeit aufzuteilen, gibt er Teile an [Unterkonversationen](/de-DE/handbuch/anleitungen/parallele-agenten/) weiter.
 
-Wenn du ein Ticket einem **Team** zuweist, weckt das automatisch die Leitung des Teams, die Teilaufgaben an die Mitglieder delegiert.
+Mit KI starten wird für ein Ticket abgelehnt, das erledigt, fehlgeschlagen oder abgebrochen ist, zu keinem Bereich gehört oder bereits gestartet wurde (die Schaltfläche heißt dann **Konversation öffnen**). Ohne Standardmodell des Arbeitsbereichs führt dich **Modelleinstellungen öffnen** zu **Einstellungen → Arbeitsbereich → Modelle** (siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)).
 
-Agenten können Arbeit auch selbst mit `delegate_task` aufteilen und dabei ein untergeordnetes Ticket anlegen, das einem anderen Agenten zugewiesen ist. Wenn dieses untergeordnete Ticket abgeschlossen, fehlgeschlagen oder abgebrochen wird, weckt das den übergeordneten Agenten. Der Server erzwingt eine maximale Tiefe von **3**, blockiert Zyklen und begrenzt Autonomie und Budget.
+Ein Agent kann ein Ticket auf dieselbe Weise mit `start_ticket_with_ai` starten, unter den Leitplanken des Bereichs. Um die Arbeit an Tickets automatisch zu starten, verwende eine Pipeline mit einem Auslöser **Ticket zugewiesen**.
 
 ## Arbeit mit Projekten organisieren
 
@@ -46,17 +45,12 @@ Projekte sind reine Gruppierungen von Control Center (sie werden nicht mit Linea
 
 Jede Projektübersicht zeigt einen Fortschrittsbalken (erledigt von gesamt) und Tickets, gruppiert nach Status. Über das Menü `…` kannst du **Als abgeschlossen markieren** / **Als aktiv markieren**, **Archivieren** / **Wiederherstellen**, **Projekt bearbeiten** oder **Projekt löschen** wählen (Tickets bleiben ohne Zuordnung erhalten). Agenten verwalten Tickets, nicht Projekte.
 
-:::note[Orchestrierungen]
-Das Genehmigen eines Plans in [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/) legt automatisch ein Projekt an und ordnet dort das übergeordnete Ticket zu.
-:::
-
 ## Verwandte Anleitungen
 
 - [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Linear und externe Tracker](/de-DE/handbuch/anleitungen/linear-integration/)
 
 ## Verwandte Konzepte
 
-- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Tickets, Pipelines und Unterkonversationen](/de-DE/handbuch/konzepte/tickets/)

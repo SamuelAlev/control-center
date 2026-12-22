@@ -3,7 +3,6 @@ import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest, RepoOpKind;
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval_comment.dart';
 import 'package:cc_domain/features/governance/domain/entities/org_goal.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/agent_presence.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
@@ -11,11 +10,7 @@ import 'package:cc_domain/features/governance/domain/value_objects/org_goal_stat
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_server_core/cc_server_core.dart'
-    show
-        agentPresenceToWire,
-        approvalCommentToWire,
-        approvalToWire,
-        orgGoalToWire;
+    show approvalCommentToWire, approvalToWire, orgGoalToWire;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Proves the PRD 09 governance READ surface round-trips end to end over the
@@ -72,13 +67,6 @@ void main() {
     body: 'Tighten the rollback plan first.',
     createdAt: now,
   );
-  const presence = AgentPresence(
-    availability: AgentAvailability.online,
-    workload: Workload.working,
-    runningCount: 2,
-    queuedCount: 1,
-    capacity: 3,
-  );
 
   late RemoteRpcSession session;
   late RemoteRpcClient client;
@@ -112,13 +100,6 @@ void main() {
             requiredArgs: ['approval_id'],
             handler: (ctx) async => {
               'comments': [approvalCommentToWire(comment)],
-            },
-          ),
-          RepoOp(
-            name: 'agent_presence.forWorkspace',
-            kind: RepoOpKind.read,
-            handler: (ctx) async => {
-              'presence': {'agent-7': agentPresenceToWire(presence)},
             },
           ),
         ], catalogVersion: 1),
@@ -190,17 +171,6 @@ void main() {
         .watchByStatus('ws1', ApprovalStatus.approved.storage)
         .first;
     expect(approvedOnly, isEmpty);
-  });
-
-  test('RpcAgentPresenceReader round-trips the presence summary', () async {
-    final reader = RpcAgentPresenceReader(client);
-    final byAgent = await reader.presenceForWorkspace('ws1');
-    final p = byAgent['agent-7'];
-    expect(p, isNotNull);
-    expect(p!.availability, AgentAvailability.online);
-    expect(p.workload, Workload.working);
-    // The PRD 09 acceptance phrasing.
-    expect(p.summary, 'online + working (2/3)');
   });
 
   test('governance write methods throw (read-only over RPC)', () async {

@@ -1,37 +1,58 @@
 ---
-title: پیکربندی عامل و چرخهٔ عمر تیکت
-description: فیلدهای موجودیت عامل، enum ها، تنظیمات .agents/harness.json، hook های shell، وضعیت‌های زنده، و گذارهای وضعیت و فیلدهای تیکت.
+title: تنظیمات اجرا، گفتگوهای فرعی و چرخهٔ عمر تیکت
+description: تنظیمات اجرا، فیلدها و محدودیت‌های گفتگوی فرعی، تنظیمات .agents/harness.json، hook های shell، و گذارهای وضعیت و فیلدهای تیکت.
 slug: fa-IR/راهنمای-کاربر/مرجع/پیکربندی-عامل
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## فیلدهای موجودیت عامل
+## تنظیمات اجرا
+
+مسیر، مدل و تلاش یک اجرا (`RunSettings`):
 
 | فیلد | نوع | توضیح |
 | --- | --- | --- |
-| `id`، `workspaceId` | `String` | شناسهٔ یکتا و فضای کاری مالک (الزامی) |
-| `name`، `title` | `String` | شناسهٔ کوتاه منشن با `@` و عنوان نقش (الزامی، غیرخالی) |
-| `agentMdPath` | `String` | مسیر فایل تعریف `.md` عامل |
-| `reportsTo` | `String?` | شناسهٔ عامل والد |
-| `skills` | `AgentSkills` | مجموعهٔ تغییرناپذیرِ شناسه‌های مهارت، بدون حساسیت به حروف بزرگ و کوچک |
-| `persona`، `systemPrompt` | `String?` | persona رفتاری و **دستورالعمل‌های عامل** که به آن افزوده می‌شود |
-| `adapterId`، `modelId` | `String?` | `cc-harness` (در صورت null پیش‌فرض) یا `claude-code`؛ شناسهٔ مدل |
-| `effort` | `String?` | شناسهٔ سطح استدلال (از `thinkingLevels` مدل) |
-| `contextSize` | `int?` | حداکثر توکن‌های context (سقف داخلی را تعیین می‌کند؛ Claude Code را اندازه‌گیری می‌کند) |
-| `role` | `AgentRole?` | `ceo`، `coder`، `reviewer`، `qa`، `designer`، `security`، `devops`، `pm`، `general` |
-| `visibility` | `AgentVisibility` | `workspace` (پیش‌فرض) یا `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (پیش‌فرض)، `paused` (توقف بودجه؛ تا ۷ روز منتظر می‌ماند)، `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | سقف ماهانه به میکرودلار (`0` = نامحدود) یا سیاست مشترک |
-| `silenceTimeoutMinutes` | `int?` | بازنویسی (`1–240`) |
-| `maxConcurrentTasks` | `int` | پیش‌فرض `1` (ظرفیت حضور) |
-| `strictMode` | `bool` | با نام **بررسی هویت سخت‌گیرانه** ذخیره می‌شود؛ در زمان اجرا استفاده نمی‌شود |
-| `createdAt` | `DateTime` | زمان‌نمای ایجاد |
+| `adapterId` | `String` | مسیر: `cc-harness` (Control Center built-in) یا `claude-code` |
+| `modelId` | `String` | مدلی که مسیر برای فضای کاری فهرست می‌کند (`list_models`، `runModels.list`)؛ به شکل `adapter/model` نوشته می‌شود |
+| `effort` | `String?` | یکی از سطوح تلاش مدل؛ برای مدلی که سطح ندارد، هیچ |
 
-**`AgentLiveState` مشتق‌شده (ترتیب مرتب‌سازی):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3، فقط در سطح هر اجرا) → `succeeded` (4، فقط در سطح هر اجرا) → `idle` (5) → `neverRun` (6).
+**منشأ آن‌ها:**
+
+| اجرا | تنظیمات |
+| --- | --- |
+| عامل یک گفتگو | تنظیمات خود گفتگو، در غیر این صورت `default_run_settings` فضای کاری |
+| عامل یک گفتگوی فرعی | تنظیمات خودش: آنچه `spawn_agent` نام برده است، در غیر این صورت تنظیمات گفتگوی والد، که هنگام شروع روی گفتگوی فرعی نوشته می‌شود |
+| بررسی‌کننده (`run_role = checker`) | بررسی‌کنندهٔ هدف، در غیر این صورت بررسی‌کنندهٔ فضا، در غیر این صورت بررسی‌کنندهٔ گفتگو |
+| مرحلهٔ پایپ‌لاین | عامل درون‌خطی مرحله، در غیر این صورت اولین گرهٔ عامل پیوندشده که آن‌ها را تنظیم می‌کند، در غیر این صورت پیش‌فرض فضای کاری |
+| کارهای کوتاه (عنوان‌ها، `/btw`، `/handoff`، مصاحبهٔ `/goal`) | `small_task_run_settings`، در غیر این صورت یک مدل سریع از ارائه‌دهندهٔ پیش‌فرض، در غیر این صورت پیش‌فرض؛ در صورت نبودن هیچ‌کدام، خاموش است |
+
+اجرایی که هیچ تنظیمی ندارد با `run_settings_missing` رد می‌شود؛ مسیر، مدل یا تلاش ناشناخته رد می‌شود و هرگز جایگزین نمی‌شود. `conversation.setRunSettings` به دسترسی نوشتن در فضا نیاز دارد و از اجرای بعدی اعمال می‌شود. تغییر مسیر یک نشست بومی تازه آغاز می‌کند.
+
+## گفتگوهای فرعی
+
+گفتگوی فرعی یک ردیف در `conversations` با یک والد است. این فیلدها فقط روی گفتگوی فرعی تنظیم می‌شوند:
+
+| فیلد | نوع | توضیح |
+| --- | --- | --- |
+| `parentConversationId` | `String` | گفتگویی که عاملش آن را آغاز کرده، در همان فضا |
+| `spawnDepth` | `int` | 1 برای گفتگوی فرعیِ یک گفتگوی ریشه، 2 برای گفتگوی فرعیِ یک گفتگوی فرعی |
+| `title` | `String` | هدف آن، 1 تا 80 نویسه، یکتا در میان گفتگوهای فرعیِ همان والد (گفتگوی فرعیِ بسته‌شده عنوانش را نگه می‌دارد) |
+| `task` | `String` | شرح کار آن، سنجاق‌شده در بالای برگه‌اش |
+| `runSettings` | `RunSettings` | مسیر، مدل و تلاشی که اجراهایش استفاده می‌کنند |
+| `skills` | `List<String>?` | ارجاع‌های مهارت (`slug` یا `repo:<repoId>:<slug>`)؛ null همهٔ مهارت‌های والد را پیشنهاد می‌دهد |
+| `readOnly` | `bool` | نمایهٔ اجرای فقط‌خواندنی؛ از یک اجرای والد فقط‌خواندنی به ارث می‌رسد |
+| `subAgentState` | enum | `running`، `queued` (منتظر جایگاه اجرا)، `idle` (می‌تواند بیدار شود)، `stopped` (بسته؛ نوشتن در آن دوباره بازش می‌کند) |
+
+گفتگوی فرعی همیشه در حالت عامل (`chat`) است. اجراهایش به نمایندگی از همان شخصی عمل می‌کنند که اجرای والدش از طرف او عمل کرده است؛ اجرایی که شخص با نوشتن در گفتگوی فرعی آغاز می‌کند، به نمایندگی از همان شخص عمل می‌کند.
+
+**محدودیت‌ها:** عمق 2 (ریشه 0 است)، 8 گفتگوی فرعیِ بسته‌نشده در هر درخت، 4 اجرای همزمان برای هر والد (بقیه در صف می‌مانند)، پیام‌های تا 16,384 نویسه، 10 پیام برای هر جفت گفتگو در دقیقه، 100 پیام در یک درخت بین پیام‌های یک شخص (`agent_turn_ceiling`).
+
+**انواع رد:** `agent_depth_exceeded`، `agent_turn_ceiling`، `agent_roster_full`، `agent_message_too_long`، `agent_rate_limited`، `agent_reply_cycle`، `agent_bad_reply`، `agent_bus_busy`، `agent_question_answered`، `agent_title_taken`، `agent_title_invalid`، `agent_unknown_title`، `agent_child_closed`، `agent_not_parent`، `agent_unknown_model`، `agent_skills_outside_parent`، `agent_spawn_failed` و `budget_blocked` (شروع گفتگوی فرعی هنگامی که [بودجهٔ فضای کاری](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/مدیریت-هزینه/#تنظیم-بودجهٔ-ماهانهٔ-فضای-کاری) اجراها را نگه داشته است). کارهایی که شخص نمی‌تواند روی گفتگوی فرعی انجام دهد: `conversation_child_mode` (تغییر حالت آن)، `conversation_child_archive` (بایگانی جداگانهٔ آن؛ آن را ببندید یا ریشه‌اش را بایگانی کنید)، `conversation_child_fork` (انشعاب آن)، `conversation_child_target` (هدف، زمان‌بندی، قاعدهٔ بیدارباش، شروع تیکت، پل چت یا رشته روی آن)، و `conversation_not_child` (کار گفتگوی فرعی روی یک ریشه). `/plan` در گفتگوی فرعی به‌عنوان تغییر حالت رد می‌شود. عنوان گفتگوی فرعی 1 تا 80 نویسه است، بدون توجه به حروف بزرگ و کوچک میان خواهرانش یکتاست، و هیچ‌کدام از `parent`، `all` و `you` نیست.
+
+**پیام‌ها** (`agent_messages`): `from_conversation_id`، `to_conversation_id`، `kind` (`message`، `question`، `answer`، `progress`، `report`)، `body`، `reply_to`، `created_at`، `delivered_at`. پیام پیش از تحویل ثبت می‌شود؛ یادداشت `progress` هرگز اجرایی را آغاز نمی‌کند.
 
 ## `.agents/harness.json` (هارنس داخلی)
 
-ابتدا از پوشهٔ کاری اجرا و سپس از `agents/<slug>/` بارگذاری می‌شود (همهٔ کلیدها اختیاری‌اند؛ `hooks` داخل این فایل نادیده گرفته می‌شود):
+از پوشهٔ کاری اجرا بارگذاری می‌شود (همهٔ کلیدها اختیاری‌اند؛ `hooks` داخل این فایل نادیده گرفته می‌شود):
 
 | کلید | پیش‌فرض | اثر |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## hook های shell (فقط مالک سرور)
 
-به‌صورت دستی در `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` قرار داده می‌شود (اسکریپت‌های اجرایی با shebang، مهلت 30 ثانیه، و در سندباکس با صفر اعتبارنامه):
+به‌صورت دستی در `<data dir>/_agent_hooks/<workspace id>/hooks.json` قرار داده می‌شود و روی هر اجرای فضای کاری اعمال می‌شود (اسکریپت‌های اجرایی با shebang، مهلت 30 ثانیه، و در سندباکس با صفر اعتبارنامه):
 
 | کلید | زمان | رفتار کد خروج |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **اولویت (Linear 0–4):** `0` `none`، `1` `urgent`، `2` `high`، `3` `medium`، `4` `low`.
 - **ارائه‌دهندگان:** `local` (پیش‌فرض)، `linear` (آینهٔ راه‌دور)؛ `jira` و `clickup` به‌زودی عرضه می‌شوند. همگام‌سازی GitHub Issues به‌صورت `provider: local` + `originKind: externalSync` ذخیره می‌شود.
 - **منشأ:** `manual` (پیش‌فرض)، `externalSync` (دریافت از ارائه‌دهنده). تعریف‌شده/استفاده‌نشده: `pipelineStep`، `agentDelegation`، `recovery`.
+- **مسئول:** یک شخص (`assignedUserId`). **شروع با هوش مصنوعی** (`tickets.startWithAi`، یا `start_ticket_with_ai` از یک اجرا) گفتگویی را در فضای تیکت با مدل پیش‌فرض فضای کاری باز می‌کند و آن را به‌صورت `conversationId` ذخیره می‌کند؛ دلایل رد عبارت‌اند از `ticket_already_started`، `ticket_closed`، `ticket_space_missing` و `run_settings_missing`.
 - **روابط:** یال‌های ذخیره‌شدهٔ `blocks`، `relates_to`، `duplicate_of` (به‌علاوهٔ `parentTicketId`) مقادیر `blockedBy`، `blocking`، `relatedTo`، `duplicateOf`، `duplicatedBy`، `subIssueOf`، `parentOf` را مشتق می‌کنند.
 - **نقطهٔ گلوگاه تغییر:** `TicketWorkflowService` مالکیت فضای کاری (`WorkspaceMismatchException`) را بررسی می‌کند، با `version` تلاش مجدد خوش‌بینانه انجام می‌دهد، و گذارها را مگر در صورت اجباری بودن اعمال می‌کند.
-- **فیلدهای آینه در برابر لایه‌ای:** آینه (`provider`، `externalKey`، `url`، `title`، `description`، `priority`، `labels`، `status`، `rawStatus`) در برابر لایه (`parentTicketId`، `projectId`، `assignedAgentId`، `assigneeType`، `assignedTeamId`، `delegatedByAgentId`، `delegatedFromConversationId`، `delegationDepth`، `delegationRootTicketId`، `spaceId`، `linkedPrIds`، `collaborators`).
+- **فیلدهای آینه در برابر لایه‌ای:** آینه (`provider`، `externalKey`، `url`، `title`، `description`، `priority`، `labels`، `status`، `rawStatus`) در برابر لایه (`parentTicketId`، `projectId`، `assignedUserId`، `delegatedFromConversationId`، `delegationDepth`، `delegationRootTicketId`، `spaceId`، `conversationId`، `linkedPrIds`، `collaborators`).
 
 ## همچنین ببینید
 
-- [ایجاد و پیکربندی عامل‌ها](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/ایجاد-عامل/)
+- [انتخاب مدل و تلاش](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/انتخاب-مدل/)
+- [کار با گفتگوهای فرعی و فضاهای موازی](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/عاملهای-موازی/)
 - [تیکت‌ها و پروژه‌ها](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/مدیریت-تیکتها/)
 - [گام‌های پایپ‌لاین و رویدادهای دامنه](/fa-IR/راهنمای-کاربر/مرجع/گامهای-پایپلاین/)

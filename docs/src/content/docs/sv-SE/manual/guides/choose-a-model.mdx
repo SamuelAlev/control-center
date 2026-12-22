@@ -1,0 +1,76 @@
+---
+title: Välj modell och insats
+description: Välj modell och insats för en konversation, byt dem mitt i konversationen och ange arbetsytans standard och modellen för korta uppgifter.
+slug: sv-SE/handbok/how-to-guider/valj-modell
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Varje konversation körs på en **modell** och en **insatsnivå**. Modellen kommer från en ansluten leverantör och körs på en körbana (**Control Center (inbyggd)** eller **Claude Code**); insatsen är en av de nivåer som modellen accepterar. Instruktioner kommer från dina meddelanden, ytans minne och arbetsytans skills.
+
+## Innan du börjar
+
+- Anslut en modellleverantör under **Inställningar → Server → Modellleverantörer**, eller installera Claude Code CLI på servermaskinen. Se [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/).
+- Modellistan visar bara modeller från leverantörer som arbetsytan tillåter.
+
+## När ingen modell kan köras ännu
+
+Du kan öppna en konversation och skriva ett meddelande innan någon modell kan köras i arbetsytan, men ingen agent kan svara på det ännu. Medan servern inte listar någon modell för arbetsytan (ingen leverantör är ansluten, Claude Code CLI är inte installerat på servern, eller ingen är tillåten för arbetsytan):
+
+- Ett meddelande ovanför skrivfältet säger det, och modellchippet visar **Logga in hos en leverantör**.
+- Knappen Skicka är inaktiv. Ditt utkast finns kvar.
+- Serverägaren kan klicka på modellchippet eller **Öppna leverantörer** för att gå till **Inställningar → Server → Modellleverantörer** och logga in där.
+- Andra ser **Ingen modell tillgänglig** och ombeds att be serverägaren logga in hos en leverantör, eftersom bara serverägaren kan ansluta leverantörer.
+- Meddelandet försvinner av sig självt, utan omstart, så snart en modell visas: när du kommer tillbaka från Inställningar, när du växlar tillbaka till appen eller när du klickar på **Kontrollera igen**.
+
+På telefonen nämner samma meddelande den dator- eller webbsida där man loggar in, eftersom telefonen saknar en leverantörssida, och erbjuder **Försök igen**.
+
+Om servern inte kan läsa en leverantörs modellista just nu säger meddelandet i stället att listan inte kunde läsas. Ingenting blockeras då: du kan fortfarande skicka, och **Kontrollera igen** (eller **Försök igen** under **Modell och insats**) läser listan på nytt.
+
+Claude Code visar de modeller som CLI:n på servern rapporterar. Om servern inte kan läsa listan (CLI:n svarar inte på frågan) visar Claude Code sina modellfamiljer (Opus, Sonnet, Haiku och Fable) utan insatsnivåer; en Claude Code-modell som redan är vald för en konversation eller som standard används kvar, och själva körningen visar om Claude Code kan köra den. **Modell och insats** säger sedan under listan att den inte kunde läsa modellerna i Claude Code, med **Försök igen** för att läsa dem igen. Listan läses också in på nytt när du öppnar **Modell och insats** eller växlar tillbaka till appen, så den visar de riktiga modellerna när CLI:n svarar (till exempel efter att du loggat in i den).
+
+## Välj modell för en konversation
+
+1. I skrivfältets verktygsrad klickar du på modellchippet bredvid lägesväljaren.
+2. Under **Modell och insats** söker eller bläddrar du i listan. Modellerna grupperas efter körbana.
+3. Flytta **Insats**-reglaget. Det visar nivåerna för den markerade modellen och döljs för en modell utan nivåer.
+4. Tryck på `Enter` eller klicka på **Tillämpa**.
+
+Välj **Använd arbetsytans standard** för att släppa konversationens eget val och följa arbetsytans standard i stället. Det erbjuds inte när servern inte kan köra standarden.
+
+En ny konversation startar på den senaste modell du valde i arbetsytan, eller på arbetsytans standard om du inte har valt någon. Om varken det ena eller det andra finns öppnas **Modell och insats** först när du skickar, och ditt utkast behålls; skicka det igen när du har valt. En modell du valt tidigare som arbetsytan inte längre kan köra (dess leverantör kopplades bort, eller leverantören slutade lista den) glöms i stället för att skickas. Om ett meddelande, en ny tråd eller överlämningen till **Fråga AI** vid en pull-konflikt avvisas för att arbetsytan inte längre kan köra sin modell, säger Control Center det och öppnar **Modell och insats**, så att du kan välja en annan och fortsätta. När konversationen saknar egen modell och arbetsytans standard är en modell som den här servern inte kan köra (till exempel om dess körmiljö inte är installerad på servern), säger meddelandet att standarden inte kan köras, och **Modell och insats** öppnas utan **Använd arbetsytans standard**. Ett skickande som avvisas igen efter ditt val säger varför. **Försök igen** på en misslyckad tur avvisas på samma sätt när den här servern inte kan köra konversationens modell (eller standarden den faller tillbaka på), och säger det; välj en annan modell med väljaren och försök sedan igen.
+
+## Byt modell mitt i en konversation
+
+Öppna chippet och välj en annan modell när som helst. Ändringen gäller från nästa körning; en körning som redan strömmar behåller den modell den startade med.
+
+- **Samma körbana:** nästa körning fortsätter konversationens session.
+- **Annan körbana** (inbyggd till Claude Code eller tillbaka): nästa körning startar i stället en ny session och får den senaste konversationshistoriken (upp till 50 000 tecken).
+
+Vem som helst som kan skriva i ytan kan ändra en konversations modell. Delsamtal startar med sin förälders modell om inte agenten väljer en annan för dem; se [Arbeta med delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/).
+
+:::tip[Håll promptcacher varma]
+Varje byte av modell eller insats startar en kall cache. Byt när uppgiften ändras, inte tur för tur.
+:::
+
+## Ställ in arbetsytans standard och modellen för korta uppgifter
+
+Öppna **Inställningar → Arbetsyta → Modeller**. Bara arbetsytans administratörer kan ändra dessa.
+
+- **Standardmodell:** det som en konversation, pipelinenod eller ett schema som inte anger någon modell körs på. En ny arbetsyta startar på en modell som servern kan köra när arbetsytan skapas (en Claude Code-modell till exempel, om CLI:t är installerat vid den tidpunkten). Om ingenting kan köras ännu finns ingen standardmodell förrän någon väljer den första modellen för en konversation på översta nivån; det valet blir standard, och ett kort meddelande säger det och var det ändras. Ett val från en körmiljö vars lista inte kunde läsas (till exempel Claude Code-modellfamiljerna) körs, men blir aldrig standard. Ett senare val ersätter den aldrig, och ett val för en tråd eller ett delsamtal ställer den aldrig in. Aktivitetsloggen registrerar det som att medlemmens val blev arbetsytans standard. Ändra den här. Utan standard vägras en körning som inte anger någon modell (ett schemas överhoppade körning och ett avvisat meddelande säger båda det) tills någon väljer en.
+- **Modell för korta uppgifter:** konversationstitlar, svar på `/btw` och `/handoff` samt `/goal`-intervjun. **Automatisk** väljer en snabb modell från standardmodellens leverantör. Utan standard och utan modell för korta uppgifter är dessa funktioner avstängda.
+- **Månadsbudget:** det mest arbetsytans körningar får kosta under en månad; se [Ange en månadsbudget för arbetsytan](/sv-SE/handbok/how-to-guider/hantera-kostnader/#ange-en-månadsbudget-för-arbetsytan).
+
+## Kontrollera vilken modell en körning använde
+
+Öppna **Observability → Körningar** (eller **Agentkörningar** i kommandopaletten). Varje körning visar modellen den kördes på; filtrera på **Modell** för att jämföra. Se [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/#hitta-en-körning).
+
+## Relaterade guider
+
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
+- [Arbeta med delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+
+## Relaterade koncept
+
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)

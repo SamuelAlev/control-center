@@ -2,7 +2,7 @@
 title: Jadual dan panggilan bangun acara
 description: Bangunkan ejen kemudian mengikut selang, cron, atau peristiwa repositori dan bukannya meninjau, serta urus panggilan bangun dan had yang menunggu.
 slug: ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Ejen tidak pernah tidur atau meninjau semasa menunggu. Sebaliknya, anda atau ejen menjadualkan **panggilan bangun** — entri pangkalan data kekal yang memulakan atau menyambung semula larian pada masa yang ditetapkan atau apabila peristiwa berlaku, dan kekal selepas pelayan dimulakan semula.
@@ -37,7 +37,7 @@ Ejen menggunakan `wake_me` untuk jadual (maks 30 hari, lalai 7) dan **pantauan**
 | `on:ticket:<id>` | Tiket selesai |
 | `on:pipeline_run:<id>` | Larian pipeline tamat |
 
-Tindakan ejen sendiri tidak pernah mencetuskan pantauannya. Pada harness terbina dalam, arahan `bash` latar belakang turut membangunkan ejen apabila ia keluar.
+Jadual, pantauan dan `wake_me` tergolong dalam perbualan peringkat atas: [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) tidak boleh memilikinya (ditolak dengan `conversation_child_target`), dan dialog jadual tidak menawarkannya sebagai sasaran. Tindakan ejen sendiri tidak sekali-kali mencetuskan pantauannya. Pada harness terbina, arahan `bash` latar belakang juga membangunkan ejen apabila ia keluar.
 
 ## Periksa dan kawal panggilan bangun
 
@@ -64,7 +64,7 @@ Pentadbir mengkonfigurasi lalai di bawah **Tetapan → Ruang kerja → Jadual**:
 ## Panduan berkaitan
 
 - [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
-- [Jalankan ejen secara selari dan bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
 
 ## Konsep berkaitan

@@ -1,40 +1,39 @@
 ---
 title: Phiếu và dự án
-description: Tạo và theo dõi phiếu, nhóm chúng vào dự án, gán người phụ trách và giao việc cho agent.
+description: Tạo và theo dõi phiếu, nhóm chúng thành dự án, gán người thực hiện, và bắt đầu công việc trên một phiếu bằng AI.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Phiếu theo dõi các đơn vị công việc trong không gian làm việc, mặc định dùng nhà cung cấp **Cục bộ** (hoặc Linear; xem [Linear và hệ thống theo dõi bên ngoài](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear/)). **Dự án** nhóm các phiếu theo một mục tiêu chung ở phía cục bộ.
 
 ## Tạo một phiếu
 
-- **Trong ứng dụng:** mở **Phiếu** ở thanh bên, nhấn **Phiếu mới**, nhập **Tiêu đề** (bắt buộc) cùng **Mô tả** markdown (không bắt buộc), **Trạng thái** (`To do` hoặc `Backlog`), **Độ ưu tiên**, **Người được gán** (người, agent hoặc nhóm), và **Dự án**, rồi nhấn **Tạo**. Bật **Tạo thêm** để nhập nhanh.
+- **Trong ứng dụng:** mở **Phiếu** ở thanh bên, nhấn **Phiếu mới**, nhập **Tiêu đề** (bắt buộc) cùng **Mô tả** markdown (không bắt buộc), **Trạng thái** (`To do` hoặc `Backlog`), **Độ ưu tiên**, **Người được gán** (một người), và **Dự án**, rồi nhấn **Tạo**. Bật **Tạo thêm** để nhập nhanh.
 - **Từ một agent:** yêu cầu trong một space (ví dụ *"Tạo một phiếu để sửa lỗi hết thời gian chờ đăng nhập trên kết nối chậm"*). Agent gọi `create_ticket` và yêu cầu phê duyệt.
 
 ## Cập nhật, gắn nhãn, liên kết và xóa phiếu
 
-- **Trạng thái:** đổi trạng thái từ thanh thuộc tính, menu chuột phải, hoặc thanh nổi khi chọn nhiều phiếu. Mở lại phiếu **Hoàn tất** hoặc **Đã hủy** bất cứ lúc nào. (Chỉ agent mới đặt **Thất bại**; xem [Cấu hình agent và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/#vòng-đời-phiếu).)
+- **Trạng thái:** đổi trạng thái từ thanh thuộc tính, menu chuột phải, hoặc thanh nổi khi chọn nhiều phiếu. Mở lại phiếu **Hoàn tất** hoặc **Đã hủy** bất cứ lúc nào. (Chỉ agent mới đặt **Thất bại**; xem [Cài đặt lần chạy, hội thoại con và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/#vòng-đời-phiếu).)
 - **Nhãn:** chọn một hoặc nhiều hàng bằng hộp kiểm trong danh sách phiếu, mở **Nhãn** trong thanh nổi, và chọn một nhãn (hoặc **Xóa nhãn**). Agent có thể tạo nhãn mới.
 - **Liên kết:** trên thẻ **Liên kết** của phiếu (hoặc chuột phải → **Liên kết với**), thêm **Phiếu con của…**, **Phiếu cha của…**, **Bị chặn bởi…**, **Đang chặn…**, **Liên quan đến…**, hoặc **Trùng với…**.
 - **Pull request:** liên kết các PR đang mở từ thẻ **Pull request đã liên kết**.
-- **Cộng tác viên:** thêm các agent liên quan từ **Thêm cộng tác viên** (chỉ ghi nhận sự tham gia; không cấp quyền truy cập).
+- **Cộng tác viên:** thêm những người liên quan từ **Thêm cộng tác viên** (chỉ ghi nhận sự tham gia; không cấp quyền truy cập).
 - **Xóa:** dùng **Xóa phiếu** trong thanh thuộc tính, menu chuột phải, hoặc thanh nổi.
 
 :::note[Hệ thống theo dõi bên ngoài]
 Xóa một phiếu đã đồng bộ chỉ gỡ nó ở phía cục bộ; phiếu có thể xuất hiện lại trong lần đồng bộ tiếp theo nếu không bị xóa trong hệ thống theo dõi bên ngoài.
 :::
 
-## Giao việc cho agent hoặc nhóm
+## Bắt đầu một phiếu với AI
 
-Gán phiếu cho một agent riêng lẻ chỉ ghi nhận quyền sở hữu. Để bắt đầu công việc:
+Mở phiếu và nhấn **Bắt đầu với AI** trong bảng chi tiết của nó.
 
-1. Mở hoặc tạo một space và `@`-mention agent đó.
-2. Tham chiếu phiếu bằng `#` (ô soạn thảo tự động hoàn thành tên phiếu) và mô tả việc bạn muốn làm.
+Control Center mở một hội thoại mới trong Space của phiếu, trên mô hình mặc định của không gian làm việc, và agent của hội thoại bắt đầu xử lý phiếu. Khi đó nút hiển thị **Mở cuộc trò chuyện**; hãy theo dõi công việc, trả lời câu hỏi và điều hướng tại đó như mọi hội thoại khác. Nếu bạn yêu cầu nó chia công việc, nó sẽ giao các phần cho [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/).
 
-Gán phiếu cho một **nhóm** sẽ tự động đánh thức trưởng nhóm, người sẽ giao các tác vụ con cho các thành viên.
+Bắt đầu với AI bị từ chối đối với một phiếu đã hoàn tất, thất bại hoặc đã hủy, phiếu không thuộc Space nào, hoặc phiếu đã được bắt đầu trước đó (lúc này nút hiển thị **Mở cuộc trò chuyện**). Khi không có mô hình mặc định của không gian làm việc, **Mở cài đặt mô hình** sẽ đưa bạn đến **Cài đặt → Không gian làm việc → Mô hình** (xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)).
 
-Agent cũng có thể tự chia việc bằng `delegate_task`, tạo một phiếu con được gán cho agent khác. Khi phiếu con đó hoàn tất, thất bại hoặc bị hủy, agent cha sẽ được đánh thức. Máy chủ giới hạn độ sâu tối đa là **3**, chặn các vòng lặp, và giới hạn mức tự chủ cũng như ngân sách.
+Một agent có thể bắt đầu một phiếu theo cách tương tự bằng `start_ticket_with_ai`, dưới các rào chắn của Space. Để tự động bắt đầu công việc trên các phiếu, hãy dùng một pipeline với trigger **Phiếu được gán**.
 
 ## Sắp xếp công việc theo dự án
 
@@ -46,17 +45,12 @@ Dự án chỉ là các nhóm trong Control Center (chúng không đồng bộ v
 
 Phần tổng quan của mỗi dự án hiển thị thanh tiến độ số phiếu đã xong trên tổng số và các phiếu được nhóm theo trạng thái. Dùng menu `…` để **Đánh dấu hoàn thành** / **Đánh dấu đang hoạt động**, **Lưu trữ** / **Khôi phục**, **Sửa dự án**, hoặc **Xóa dự án** (các phiếu được giữ lại mà không thuộc dự án nào). Agent quản lý phiếu, không quản lý dự án.
 
-:::note[Điều phối]
-Khi phê duyệt một kế hoạch trong [Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/), dự án được tạo tự động và phiếu cha của kế hoạch được gắn vào đó.
-:::
-
 ## Hướng dẫn liên quan
 
 - [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Linear và hệ thống theo dõi bên ngoài](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear/)
 
 ## Khái niệm liên quan
 
-- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/)

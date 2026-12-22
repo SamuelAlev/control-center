@@ -1,28 +1,26 @@
 ---
 title: Memoria e intelligenza del codice
-description: Come la memoria dello spazio di lavoro (fatti, regole e memoria di lavoro) raggiunge i prompt degli agenti, e come il grafo del codice, LSP, la ricerca strutturale e il debugger si integrano a vicenda.
+description: Come la memoria dello spazio di lavoro (fatti, regole, appunti di lavoro) e la memoria dello spazio raggiungono i prompt degli agenti, e come il grafo del codice, LSP, la ricerca strutturale e il debugger si integrano a vicenda.
 slug: it-IT/manuale/concetti/memoria-e-conoscenza
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center offre agli agenti due tipi di consapevolezza duratura: **memoria** (ciò che il tuo team ha deciso e appreso) e **intelligenza del codice** (ciò che il tuo codice definisce, chiama e compila).
 
-## Memoria dello spazio di lavoro: fatti, regole e blocchi appunti
+## Memoria: fatti, regole, memoria dello spazio e appunti di lavoro
 
 | Livello | Scopo | Come raggiunge il prompt |
 | --- | --- | --- |
 | **Fatti** | Conoscenza con un punteggio di confidenza (convenzioni, esiti, decisioni) | Cercati tramite `search_memory` (più una piccola lista di parole chiave al dispatch) |
 | **Regole** | Regole che gli agenti devono seguire, raggruppate per dominio | **Tutte le regole attive** vengono iniettate in ogni dispatch, senza filtri |
-| **Memoria di lavoro** | Blocco appunti privato per agente | Iniettato nel prompt di quell'agente così com'è |
+| **Memoria dello spazio** | Un testo Markdown per spazio, più i ticket e i documenti allegati, scritto da persone e agenti | Ogni esecuzione nello spazio lo riceve come dato: i primi 12.000 caratteri e il titolo, lo stato e l'estratto di ogni allegato che la persona dell'esecuzione può leggere |
+| **Appunti di lavoro** | Il blocco appunti di una conversazione (`get_my_notes`, `update_my_notes`), letto e scritto dall'agente della conversazione | Iniettato nelle esecuzioni della conversazione così com'è |
 
 - **Storia invece di sovrascritture:** contraddire un fatto ne sostituisce uno precedente invece di sovrascriverlo, mantenendo una traccia di audit.
 - **Ambito:** i domini sono validi per l'intero spazio di lavoro oppure limitati a un singolo repository (i fatti con ambito repository hanno priorità più alta all'interno di quel repository).
-- **Preambolo di dispatch:** include ogni regola attiva, il blocco appunti dell'agente e fino a 5 fatti corrispondenti per parole chiave (~1.200 caratteri, solo per attività di almeno 20 caratteri). Gli agenti chiamano `search_memory` per il richiamo ibrido per parole chiave e semantico (il richiamo semantico richiede che il modello di embedding sia installato *prima* che i fatti vengano scritti).
-- **Chi scrive:** gli agenti scrivono tramite `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` e `harmonize_memory`. Dopo un obiettivo verificato o un `/refine`, i **miglioramenti** proposti attendono l'approvazione umana.
-
-:::note[Permessi di lettura della memoria]
-Per impostazione predefinita, le letture della memoria consentono l'accesso in caso di errore: le voci `memory_access_grant.*` mancanti valgono come `read`, mentre le scritture di policy (`propose_policy`) richiedono `write` esplicito. Scrivi una concessione `none` esplicita se un ruolo non deve leggere un dominio.
-:::
+- **Preambolo di dispatch:** include ogni regola attiva, la memoria dello spazio, gli appunti di lavoro della conversazione e fino a 5 fatti corrispondenti per parole chiave (~1.200 caratteri, solo per attività di almeno 20 caratteri). Gli agenti chiamano `search_memory` per il richiamo ibrido per parole chiave e semantico (il richiamo semantico richiede che il modello di embedding sia installato *prima* che i fatti vengano scritti).
+- **Chi scrive:** gli agenti scrivono tramite `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` e `harmonize_memory`. Dopo un obiettivo verificato o un `/refine`, i **miglioramenti** proposti attendono l'approvazione umana. La memoria dello spazio viene scritta con `update_space_memory`, `attach_to_space_memory` e `detach_from_space_memory`.
+- **Memoria dello spazio e memoria dello spazio di lavoro:** fatti e regole valgono per l'intero spazio di lavoro; la memoria dello spazio contiene ciò che un argomento richiede lungo le sue conversazioni. Vedi [Mantenere una memoria dello spazio](/it-IT/manuale/guide/spazi/#mantenere-una-memoria-dello-spazio).
 
 ## Intelligenza del codice: quattro strumenti complementari
 

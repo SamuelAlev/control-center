@@ -285,7 +285,10 @@ class WorkspaceMcpServers {
     );
     await _repository.save(saved);
     await _secrets.apply(saved: saved, previous: previous, draft: draft);
-    if (previous != null && previous.url != saved.url) {
+    // A sign-in belongs to the URL it was made at and the client it was
+    // made as: its refresh would still present the old client.
+    if (previous != null &&
+        (previous.url != saved.url || draft.changesOAuthClient(previous))) {
       await _forgetSignIn(previous);
     }
     await sync(workspaceId);

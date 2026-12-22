@@ -4,7 +4,7 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
-import 'package:control_center/features/messaging/presentation/widgets/space_conversation_activity_row.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_conversation_tree_rows.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_conversations_accordion.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_height_reveal.dart';
@@ -106,14 +106,18 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
         ? ref.watch(spaceConversationsProvider(space.id)).value ??
               const <Conversation>[]
         : const <Conversation>[];
-    // Listed the way the open space's tab strip shows them, so dragging a
-    // tab moves its row here too.
-    final active = orderByConversationTabs(
-      conversations.where((c) => !c.isArchived).toList(growable: false),
+    // Roots are listed the way the open space's tab strip shows them, so
+    // dragging a tab moves its row here too; child conversations nest under
+    // their parent.
+    final unarchived = conversations.where((c) => !c.isArchived);
+    final roots = orderByConversationTabs(
+      unarchived.where((c) => !c.isChild).toList(growable: false),
       selected
           ? ref.watch(spaceConversationTabOrderProvider(space.id))
           : const <String>[],
     );
+    final children = unarchived.where((c) => c.isChild).toList(growable: false);
+    final active = [...roots, ...children];
     final listed = active.length > 1;
     final busyIds = listed
         ? ref.watch(spaceBusyConversationIdsProvider(space.id))
@@ -142,6 +146,7 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
               .where(
                 (c) =>
                     c.isArchived &&
+                    !c.isChild &&
                     c.workspaceId == workspaceId &&
                     c.spaceId == space.id,
               )
@@ -190,14 +195,13 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
               children: [
                 if (showThreads)
                   SpaceConversationsAccordion(
-                    label: l10n.conversationCount(active.length),
+                    label: l10n.conversationCount(roots.length),
                     children: [
-                      for (final c in active)
-                        SpaceConversationActivityRow(
-                          key: ValueKey(c.id),
-                          conversation: c,
-                          spaceId: space.id,
-                        ),
+                      SpaceConversationTreeRows(
+                        spaceId: space.id,
+                        roots: roots,
+                        children: children,
+                      ),
                     ],
                   ),
                 if (showArchiveRow)

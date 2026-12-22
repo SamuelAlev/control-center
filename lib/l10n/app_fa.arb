@@ -30,7 +30,7 @@
   "agentActivityNotRecorded": "هیچ فعالیتی برای این اجرا ثبت نشد",
   "agentActivityNotRecordedHint": "اجراهایی که پیش از فعال‌شدن ثبت فعالیت تمام شده‌اند خط زمانی ندارند.",
   "agentActivityRunUnavailable": "این اجرا دیگر در دسترس نیست",
-  "agentActivitySubagentOf": "زیرعاملِ ⁨{agent}⁩",
+  "agentActivitySubagentOf": "زیرعامل {agent}",
   "@agentActivitySubagentOf": {
     "placeholders": {
       "agent": {
@@ -57,16 +57,13 @@
   "ideAgentActivity": "فعالیت عامل",
   "keybindingPushToTalk": "فشار دهید تا صحبت کنید",
   "agentPermissions": "مجوزهای عامل",
-  "agentPermissionsSettingsDescription": "تعیین کنید عامل‌ها چه کارهایی را خودشان می‌توانند انجام دهند، دربارهٔ چه چیزی باید اول بپرسند، و چه چیزی را هرگز نمی‌توانند — به‌ازای فضای کاری، عامل یا فضا.",
-  "agentPermissionsMatrixDescription": "برای هر نوع اثر یک تصمیم بگذارید. قواعد آبشاری‌اند: فضا بر عامل، عامل بر فضای کاری، و فضای کاری بر پیش‌تنظیم حالت غلبه می‌کند. خاص‌ترین قاعده برنده است.",
+  "agentPermissionsSettingsDescription": "تعیین کنید عامل‌ها چه کارهایی را خودشان می‌توانند انجام دهند، دربارهٔ چه چیزی باید اول بپرسند، و چه چیزی را هرگز نمی‌توانند — به‌ازای فضای کاری یا فضا.",
+  "agentPermissionsMatrixDescription": "برای هر نوع اثر یک تصمیم بگذارید. قواعد آبشاری‌اند: فضا بر فضای کاری، و فضای کاری بر پیش‌تنظیم حالت غلبه می‌کند. خاص‌ترین قاعده برنده است.",
   "guardrailLoading": "در حال بارگذاری قواعد…",
   "guardrailRulesLoadFailed": "بارگذاری قواعد مجوز ممکن نشد.",
   "guardrailScopeWorkspace": "فضای کاری",
-  "guardrailScopeAgent": "عامل",
   "guardrailScopeSpace": "فضا",
-  "guardrailSelectAgent": "یک عامل انتخاب کنید",
   "guardrailSelectSpace": "یک فضا انتخاب کنید",
-  "guardrailNoAgents": "هنوز عاملی در این فضای کاری نیست.",
   "guardrailNoSpaces": "هنوز فضایی در این فضای کاری نیست.",
   "guardrailClassFileDelete": "حذف یک فایل",
   "guardrailClassFileWriteOutsideWorktree": "نوشتن بیرون از ⁨worktree⁩",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "کنش",
   "guardrailProbeCommandLabel": "فرمان (اختیاری)",
   "guardrailProbeCommandHint": "مثلاً ⁨git push origin main⁩",
-  "guardrailProbeAgentLabel": "عامل (اختیاری)",
   "guardrailProbeSpaceLabel": "فضا (اختیاری)",
   "guardrailProbeNone": "هیچ",
   "guardrailProbeModeLabel": "حالت",
@@ -326,8 +322,6 @@
   "obsStatTokens": "توکن‌ها",
   "obsStatTools": "ابزارها",
   "openAgentActivity": "باز کردن فعالیت",
-  "orgChart": "نمودار سازمانی",
-  "orgChartEmpty": "هنوز عاملی نیست",
   "navCalendar": "تقویم",
   "serverConnection": "اتصال سرور",
   "serverModeLocal": "اجرا در این برنامه",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "در کدام ویرایشگر باز شود؟",
-  "ideNotInstalled": "نصب نشده",
   "openInIde": "باز کردن در ⁨{editor}⁩",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "کپی مسیر نسبی",
   "nameRequired": "نام لازم است",
   "import": "وارد کردن",
-  "noMatchingAgents": "عاملی با فیلتر شما جور نیست",
   "watchVideoOn": "تماشای ویدیو در ⁨{provider}⁩",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "حذف تیکت",
+  "ticketStartNeedsSpace": "فضایی برای کار نیست",
+  "ticketStartWithAi": "شروع با هوش مصنوعی",
+  "ticketOpenConversation": "باز کردن گفتگو",
+  "ticketStartNoModelTitle": "مدل پیش‌فرضی نیست",
+  "ticketStartNoModelBody": "شروع تیکت با هوش مصنوعی از مدل پیش‌فرض فضای کاری استفاده می‌کند و هیچ مدلی تنظیم نشده است. یک مدل را در تنظیمات انتخاب کنید و دوباره شروع کنید.",
+  "ticketStartOpenModels": "باز کردن تنظیمات مدل",
   "deleteTicketConfirm": "«⁨{title}⁩» حذف شود؟ این کار برگشت‌ناپذیر است.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "مهلت (ms)",
   "nodeConfigRetryAttempts": "تعداد تلاش مجدد",
   "nodeConfigContinueOnFail": "ادامه اگر این گام ناموفق شد",
-  "nodeConfigTeamId": "شناسهٔ تیم",
-  "nodeConfigDispatchMode": "حالت اعزام",
   "nodeConfigOutputSchema": "شِمای خروجی (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema که خروجی گام باید برآورده کند",
   "diffLineDisplay": "خطوط بلند در دیف‌ها",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "سیاست حافظه",
   "activityTargetFeed": "خوراک",
   "activityTargetNote": "یادداشت",
-  "activityTargetOrchestration": "ارکستراسیون",
   "activityTargetPipelineRun": "اجرای پایپ‌لاین",
   "activityTargetPipelineTrigger": "تریگر پایپ‌لاین",
   "activityTargetPlan": "برنامه",
-  "activityTargetPlaybook": "کتابچه",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "بازبینی",
   "activityTargetProcess": "فرایند",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "مخزن‌های پیوندشده به‌روزرسانی شدند",
   "activityUnlinkedRepo": "یک مخزن از پیوند خارج شد",
   "activityUpdatedActionItem": "یک مورد اقدام به‌روزرسانی شد",
+  "activityAdoptedFirstModelPick": "مدلی انتخاب شد که پیش‌فرض فضای کاری شد",
   "adRulesCount": "{count} قاعدهٔ تبلیغ",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "آداپتور",
-  "adapterLabel": "آداپتور",
   "adapters": "آداپتورها",
   "adaptersAutoDetected": "اجراکننده‌های عامل روی این ماشین به‌صورت خودکار تشخیص داده شدند. CLIهای جاافتاده را نصب کنید تا اجراکننده‌های بیشتری فعال شوند.",
   "add": "افزودن",
   "addAComment": "افزودن نظر",
   "addAReaction": "افزودن واکنش",
   "addASuggestion": "افزودن پیشنهاد",
-  "addAgents": "افزودن عامل‌ها",
   "addEmoji": "افزودن اموجی",
   "addFeed": "افزودن خوراک",
   "addressBarHint": "یک URL وارد کنید",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "در حال افزودن…",
   "agent": "عامل",
   "conversationCount": "{count, plural, =1{1 گفتگو} other{{count} گفتگو}}",
-  "agentCount": "{count, plural, =1{1 عامل} other{{count} عامل‌ها}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "مسیر MD عامل",
+  "conversationChildrenRunning": "{count, plural, =1{1 در حال کار} other{{count} در حال کار}}",
+  "conversationShowChildren": "نمایش گفتگوهای فرعی",
+  "conversationHideChildren": "پنهان کردن گفتگوهای فرعی",
+  "conversationTreeMenu": "گزینه‌ها برای {title}",
+  "childConversationOpenParent": "باز کردن {parent}",
+  "childConversationParent": "گفتگوی والد",
+  "childConversationClose": "بستن",
+  "childConversationTask": "کار",
   "agentName": "نام عامل",
-  "agentTitle": "عنوان عامل",
-  "agentUpdated": "عامل به‌روزرسانی شد.",
   "agents": "عامل‌ها",
-  "agentsMentionSection": "عامل‌ها",
   "usersMentionSection": "افراد",
   "ticketsMentionSection": "تیکت‌ها",
   "pullRequestsMentionSection": "Pull requestها",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "جلسه",
   "aiReview": "بازبینی AI",
   "all": "همه",
-  "allAgentsAlreadyInSpace": "همهٔ عامل‌ها از قبل در این فضا هستند.",
   "allCommits": "همهٔ کامیت‌ها",
   "allSources": "همهٔ منابع",
   "allow": "اجازه",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "از AI بخواهید این PR را بازبینی کند",
   "assignees": "تخصیص‌یافته‌ها",
   "attachImage": "پیوست تصویر",
-  "attachedAgents": "عامل‌های پیوست‌شده",
   "audioInput": "ورودی صدا",
   "audioOutput": "خروجی صدا",
   "authenticationToken": "توکن احراز هویت",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "در حال بررسی…",
   "chooseAppFont": "انتخاب فونت برنامه",
   "chooseCodeFont": "انتخاب فونت کد",
-  "chooseRunner": "اجراکنندهٔ عامل را انتخاب کنید.",
   "clear": "پاک کردن",
   "clickToRetry": "برای تلاش مجدد کلیک کنید",
   "close": "بستن",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "هویت، پرامپت و مهارت عامل‌ها را پیکربندی کنید و اجراها را ببینید.",
   "configuredLabel": "پیکربندی شد.",
   "confirmedBy": "تأییدشده توسط",
   "consensus": "اجماع",
   "contentHint": "چه چیزی باید به خاطر سپرده شود",
   "contentLabel": "محتوا",
   "contentMarkdown": "محتوا (Markdown)",
-  "contextWindowSize": "اندازهٔ پنجرهٔ زمینه",
-  "modelContextChip": "مدل · ⁨{size}⁩",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "ادامه",
   "conversationMode": "حالت",
   "cookieRulesCount": "{count} قاعدهٔ کوکی",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "ایجاد pull request",
   "createdByMe": "ایجادشده توسط من",
   "currentParticipants": "مشارکت‌کنندگان فعلی",
-  "customSystemPrompt": "پرامپت سیستم سفارشی برای این عامل…",
   "daysAgo": "{count, plural, =1{1 روز پیش} other{{count} روز پیش}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "غیرفعال‌سازی",
   "delete": "حذف",
-  "deleteAgent": "حذف عامل",
-  "deleteAgentConfirm": "«⁨{name}⁩» حذف شود؟ این کار برگشت‌ناپذیر است.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "حذف فضا",
   "deleteConfirmName": "«⁨{name}⁩» حذف شود؟",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "اجراکننده‌های تشخیص‌داده‌شده",
-  "detectingAdapters": "در حال تشخیص آداپتورها…",
   "detectingInputDevices": "در حال تشخیص دستگاه‌های ورودی…",
   "detectionFailed": "تشخیص ناموفق: ⁨{error}⁩",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "مثلاً ⁨control-center⁩",
   "egPlatform": "مثلاً Platform",
   "egSamuelAlev": "مثلاً ⁨SamuelAlev⁩",
-  "egSoftwareArchitect": "مثلاً معمار نرم‌افزار",
   "egTheVerge": "مثلاً The Verge",
-  "egTokenLimit": "مثلاً ⁨128000⁩",
   "embeddingInstallFailed": "نصب ناموفق: ⁨{error}⁩",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "فعال‌سازی اعلان‌ها",
   "enableSandboxing": "فعال‌سازی سندباکس",
   "enabled": "فعال",
-  "errorCreatingAgent": "خطا در ایجاد عامل: ⁨{error}⁩",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "خطا در حذف عامل: ⁨{error}⁩",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "خطا: ⁨{error}⁩",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "ناموفق",
   "failedToLoad": "بارگذاری ناموفق بود",
-  "failedToLoadAgents": "بارگذاری عامل‌ها ناموفق: ⁨{error}⁩",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "بارگذاری خوراک‌ها ناموفق: ⁨{error}⁩",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "فایل‌ها",
-  "filterAgents": "فیلتر عامل‌ها…",
   "filterFilesHint": "فیلتر فایل‌ها…",
   "filterLists": "فهرست‌های فیلتر",
   "filterSkillsPlaceholder": "فیلتر مهارت‌ها…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "دعوت",
-  "inviteAgent": "دعوت عامل",
   "isolateAgentExecution": "اجرای عامل را جدا کنید.",
   "justNow": "همین حالا",
   "keepSandboxing": "نگه داشتن سندباکس",
   "keybindingAddRepository": "افزودن مخزن",
   "keybindingCommandPalette": "پالت فرمان",
   "keybindingFocusSearch": "تمرکز روی جستجو",
-  "keybindingNewAgent": "عامل جدید",
   "keybindingNewWorkspace": "فضای کاری جدید",
   "keybindingNextArticle": "مقالهٔ بعدی",
   "keybindingNextSpace": "فضای بعدی",
@@ -2206,9 +2136,7 @@
   "lessLabel": "کمتر",
   "letsPluginTools": "ابزارهایتان را وصل کنیم.",
   "level": "سطح",
-  "loadingAgents": "در حال بارگذاری عامل‌ها…",
   "loadingModels": "در حال بارگذاری مدل‌ها…",
-  "loadingProviders": "در حال بارگذاری ارائه‌دهنده‌ها…",
   "logLevel": "سطح گزارش",
   "logs": "گزارش‌ها",
   "low": "پایین",
@@ -2222,10 +2150,71 @@
   "mcpServer": "سرور MCP",
   "medium": "متوسط",
   "memoryDataHint": "با کار عامل‌ها واقعیت‌ها و سیاست‌ها اینجا ظاهر می‌شوند.",
-  "memoryLabel": "حافظه",
   "merge": "ادغام",
   "merged": "ادغام‌شده",
   "messagePlaceholder": "پیام… (@ برای منشن، / برای فرمان‌ها)",
+  "runSettingsDialogTitle": "مدل و تلاش",
+  "runSettingsSearchHint": "جستجوی مدل‌ها",
+  "runSettingsUseDefault": "استفاده از پیش‌فرض فضای کاری",
+  "runSettingsNoDefault": "هیچ پیش‌فرض فضای کاری تنظیم نشده است",
+  "runSettingsNoModels": "هیچ مدلی در دسترس نیست. یک ارائه‌دهنده را در تنظیمات متصل کنید.",
+  "runSettingsEffort": "تلاش",
+  "runSettingsEffortSemantics": "تلاش برای {model}",
+  "runSettingsModelRowSemantics": "{model}، {lane}",
+  "runSettingsChoose": "انتخاب مدل",
+  "composerProviderSignInChip": "ورود به یک ارائه‌دهنده",
+  "composerProviderMissingChip": "هیچ مدلی در دسترس نیست",
+  "composerProviderNoticeOwner": "هنوز هیچ مدلی در این فضای کاری اجرا نمی‌شود. برای گفتگو با یک عامل، به یک ارائه‌دهندهٔ مدل وارد شوید.",
+  "composerProviderNoticeMember": "هنوز هیچ مدلی در این فضای کاری اجرا نمی‌شود. از مالک سرور بخواهید به یک ارائه‌دهندهٔ مدل وارد شود تا بتوانید با یک عامل گفتگو کنید.",
+  "composerProviderNoticeAction": "باز کردن ارائه‌دهندگان",
+  "composerProviderSendBlocked": "در این فضای کاری هیچ مدلی اجرا نمی‌شود",
+  "composerModelsUnknownNotice": "فهرست مدل‌هایی که این فضای کاری می‌تواند اجرا کند خوانده نشد. همچنان می‌توانید پیام بفرستید.",
+  "composerProviderCheckAgain": "دوباره بررسی کنید",
+  "runSettingsModelsUnreadable": "ارائه‌دهندگان مدل هم‌اکنون خوانده نشدند، پس هیچ مدلی نمی‌تواند فهرست شود. دوباره امتحان کنید.",
+  "runSettingsLanesUnread": "مدل‌های {lanes} خوانده نشدند.",
+  "runSettingsChipSemantics": "مدل: {model}. تغییر مدل و تلاش",
+  "runSettingsChipSemanticsEffort": "مدل: {model}، تلاش: {effort}. تغییر مدل و تلاش",
+  "runSettingsDefaultTooltip": "{label} (پیش‌فرض فضای کاری)",
+  "refusalConversationArchived": "این گفتگو بایگانی شده است. برای شروع دوبارهٔ عامل آن، از بایگانی خارجش کنید.",
+  "refusalSpaceArchived": "این فضا بایگانی شده است. برای شروع دوبارهٔ عامل‌هایش، آن را بازیابی کنید.",
+  "runSettingsBecameWorkspaceDefault": "این مدل اکنون پیش‌فرض فضای کاری است. آن را در تنظیمات → فضای کاری → مدل‌ها تغییر دهید.",
+  "childStateHeld": "نگه‌داشته‌شده",
+  "childStateWaiting": "در انتظار",
+  "runSettingsMissing": "ابتدا یک مدل برای این گفتگو انتخاب کنید",
+  "refusalAgentDepthExceeded": "یک گفتگوی فرعی در این عمق نمی‌تواند گفتگوی فرعی دیگری شروع کند.",
+  "refusalAgentRosterFull": "این گفتگو به حداکثر تعداد گفتگوهای فرعی باز که می‌تواند داشته باشد رسیده است. ابتدا یکی از آن‌ها را ببندید.",
+  "refusalAgentMessageTooLong": "آن پیام برای ارسال به یک عامل خیلی طولانی است.",
+  "refusalAgentRateLimited": "پیام‌های زیادی همزمان به آن عامل فرستاده شده است. کمی صبر کنید و دوباره امتحان کنید.",
+  "refusalAgentReplyCycle": "آن عامل‌ها از قبل منتظر یکدیگرند.",
+  "refusalAgentBadReply": "آن پاسخ با هیچ پرسش باز مطابقت ندارد.",
+  "refusalAgentQuestionAnswered": "آن پرسش از قبل پاسخ دارد.",
+  "refusalAgentTitleTaken": "گفتگوی فرعی دیگری اینجا از قبل این عنوان را دارد.",
+  "refusalAgentTitleInvalid": "عنوان گفتگوی فرعی باید بین ۱ تا ۸۰ نویسه باشد و نمی‌تواند parent، all یا you باشد.",
+  "refusalAgentUnknownTitle": "هیچ گفتگوی فرعی اینجا این عنوان را ندارد.",
+  "refusalAgentChildClosed": "آن گفتگوی فرعی بسته شده و دیگر پیامی نمی‌پذیرد.",
+  "refusalConversationNotChild": "فقط یک گفتگوی فرعی را می‌توان به این روش متوقف یا بسته کرد.",
+  "refusalConversationChildMode": "حالت یک گفتگوی فرعی را نمی‌توان تغییر داد.",
+  "refusalConversationChildTarget": "گفتگوی فرعی را اینجا نمی‌توان استفاده کرد. گفتگویی را انتخاب کنید که به آن تعلق دارد.",
+  "refusalConversationChildArchive": "گفتگوی فرعی همراه با گفتگوی والدش بایگانی می‌شود. به جای آن بستنش را انتخاب کنید.",
+  "refusalPlanAlreadyDecided": "این برنامه از قبل تأیید، رد یا جایگزین شده است.",
+  "refusalPipelineRunNotYours": "فقط شخصی که این اجرا از طرف او عمل می‌کند می‌تواند آن را تغییر دهد.",
+  "refusalPipelineCapInvalid": "سقف جدید باید بالاتر از سقف فعلی و مبلغ خرج‌شده باشد و حداکثر {ceiling} باشد.",
+  "refusalPipelineCapChanged": "کسی پیش‌تر سقف را بالا برده است. سقف جدید را بررسی کنید و دوباره تلاش کنید.",
+  "refusalWorkspaceSettingReserved": "سرور این تنظیم را نگه می‌دارد؛ اینجا نمی‌توان آن را تغییر داد.",
+  "refusalAgentTurnCeiling": "این گفتگو و گفتگوهای فرعی‌اش به حد پیام‌های مجاز برای یک نوبت رسیده‌اند. پس از شروع نوبت بعدی گفتگوی اصلی دوباره تلاش کنید.",
+  "refusalAgentBusBusy": "این گفتگو و گفتگوهای فرعی‌اش مشغول‌اند. لحظه‌ای دیگر دوباره تلاش کنید.",
+  "refusalRunSettingsUnavailable": "این فضای کاری دیگر نمی‌تواند آن مدل را اجرا کند. مدل دیگری انتخاب کنید و دوباره تلاش کنید.",
+  "refusalRunSettingsDefaultUnavailable": "مدل پیش‌فرض فضای کاری روی این سرور قابل اجرا نیست. برای این گفتگو یک مدل انتخاب کنید، یا پیش‌فرض را در تنظیمات → فضای کاری → مدل‌ها تغییر دهید.",
+  "refusalModelOverrideInvalid": "این سرور آن مدل را نمی‌شناسد. مدلی از فهرست انتخاب کنید.",
+  "refusalWorkspaceBudgetInvalid": "آن بودجه معتبر نیست. حد ماهانه و آستانهٔ هشدار را بررسی کنید.",
+  "refusalGoalCheckerUnavailable": "این فضای کاری نمی‌تواند آن مدل بررسی‌کننده را اجرا کند. بررسی‌کننده‌ای دیگر انتخاب کنید.",
+  "refusalConversationChildFork": "یک گفتگوی فرعی را نمی‌توان شاخه‌بندی کرد. به جای آن گفتگوی اصلی‌اش را شاخه‌بندی کنید.",
+  "refusalApprovalAuthorityRequired": "فقط شخصی که این عامل برای او کار می‌کند یا مدیر فضای کاری می‌تواند به این درخواست پاسخ دهد.",
+  "refusalPersonAnswersEveryTime": "این نوع اقدام همیشه می‌پرسد. یک قاعده نمی‌تواند آن را مجاز کند.",
+  "raiseCapAtMaximum": "{cap} بالاترین سقفی است که یک اجرا می‌تواند داشته باشد.",
+  "refusalTicketAlreadyStarted": "این تیکت از قبل با هوش مصنوعی شروع شده است.",
+  "refusalTicketClosed": "یک تیکت بسته را نمی‌توان با هوش مصنوعی شروع کرد.",
+  "refusalTicketSpaceMissing": "این تیکت فضایی ندارد که گفتگو در آن شروع شود.",
   "navConversations": "فضاها",
   "microphonePermissionDenied": "مجوز میکروفون رد شد.",
   "minutesAgo": "{count, plural, =1{1 دقیقه پیش} other{{count} دقیقه پیش}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "بیشتر",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "نام",
-  "nameAndTitleRequired": "نام و عنوان لازم است.",
   "nameAndUrlRequired": "نام و URL لازم است",
   "nameLabel": "نام",
   "nativeSandboxAvailable": "سندباکس بومی روی ⁨{platform}⁩ در دسترس است.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "فضای کاری یا مخزن فعالی انتخاب نشده.",
   "noActiveWorkspaceCreate": "فضای کاری فعالی نیست",
   "noActiveWorkspaceGithub": "فضای کاری فعالی با مخزن GitHub نیست.",
-  "noAgents": "عاملی نیست",
   "noArticlesYet": "هنوز مقاله‌ای نیست",
   "noArticlesYetBody": "مقاله‌های خوراک‌هایتان اینجا ظاهر می‌شوند.",
   "noExecutionLogsYet": "هنوز گزارش اجرایی نیست",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "فونت Google مطابقی نیست.",
   "noMemoryData": "هنوز دادهٔ حافظه نیست",
   "noMessagesYet": "هنوز پیامی نیست",
-  "noModelsAdvertised": "این آداپتور مدلی اعلام نکرده است.",
   "noOpenPullRequests": "pull request بازی نیست",
   "noPolicies": "هنوز سیاستی نیست",
   "noReposInWorkspaceYet": "هنوز مخزنی در این فضای کاری نیست",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "مقاله‌هایی که ذخیره می‌کنید اینجا ظاهر می‌شوند.",
   "noSystemFonts": "فونت سیستمی تشخیص داده نشد.",
   "noWorkingMemory": "هنوز یادداشت حافظهٔ کاری نیست.",
-  "noneAllRoles": "هیچ (همهٔ نقش‌ها)",
   "notAvailable": "در دسترس نیست",
   "notConfiguredLabel": "پیکربندی نشده.",
   "notFoundLabel": "یافت نشد",
@@ -2552,7 +2537,6 @@
   "openLabel": "باز",
   "openOnGithub": "باز کردن در GitHub",
   "openStatus": "باز",
-  "optionalPersonaDescription": "شرح پرسونای اختیاری",
   "otherLabel": "سایر",
   "ownerOrganization": "مالک / سازمان",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "موفق",
   "pasteValueHere": "مقدار را اینجا جای‌گذاری کنید",
-  "persona": "پرسونا",
   "policies": "سیاست‌ها",
   "policiesHint": "سیاست‌ها وقتی عامل‌ها واقعیت‌ها را ارتقا دهند اینجا ظاهر می‌شوند.",
   "policy": "سیاست",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "بدون دسترسی",
-  "reportsTo": "گزارش به",
   "reposCount": "مخزن‌ها ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "درخواست تغییرات",
   "requested": "درخواست‌شده",
   "requestedChanges": "تغییرات درخواست‌شده",
-  "requiredRoleOptional": "نقش لازم (اختیاری)",
   "requirements": "الزامات",
   "reset": "بازنشانی",
   "resolved": "حل‌شده",
@@ -2687,7 +2668,6 @@
   "running": "در حال اجرا",
   "runningLabel": "در حال اجرا",
   "runs": "اجراها",
-  "runsLabel": "اجراها",
   "sandboxBackendNativeLabel": "سندباکس بومی",
   "sandboxBackendMicrovmLabel": "VM محفظه‌ای",
   "sandboxBackendNoneLabel": "بدون جداسازی",
@@ -2721,7 +2701,6 @@
   "searchGifs": "جستجوی GIF",
   "searchGifsHint": "جستجو در KLIPY",
   "searchInDiffHint": "جستجو در دیف…",
-  "searchOrTypeModel": "جستجو یا تایپ نام مدل…",
   "searchPlaceholder": "جستجو…",
   "searching": "در حال جستجو…",
   "secondsAgo": "{count, plural, =1{1 ثانیه پیش} other{{count} ثانیه پیش}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "انتخاب آداپتور",
-  "selectAdapterFirst": "ابتدا یک آداپتور انتخاب کنید",
-  "selectAgentToReportTo": "عاملی را برای گزارش انتخاب کنید…",
-  "selectAnAgent": "یک عامل انتخاب کنید",
   "selectConversation": "یک گفتگو انتخاب کنید",
   "selectLabel": "انتخاب",
-  "selectRunner": "یک اجراکننده انتخاب کنید",
   "semanticSearch": "جستجوی معنایی",
   "send": "ارسال",
   "sendFirstMessage": "اولین پیام را بفرستید",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "منابع",
+  "skillsGroupWorkspace": "فضای کاری",
+  "skillsGroupRepositories": "مخزن‌ها",
+  "skillsRepoSkillReadOnly": "این مهارت در {repo} همراه است، پس تغییرش همان‌جا انجام می‌شود. هر اجرا در این فضای کاری می‌تواند از آن استفاده کند.",
   "skillSourcesDisclaimer": "مهارت‌ها از مخزن‌های GitHub که اضافه می‌کنید نصب می‌شوند. فرادادهٔ مخزن غیرقابل اعتماد است — اسکن آنتی‌ویروس سیگنال ایمنی واقعی است.",
   "skillSourcesEmpty": "مخزن مهارتی نیست",
   "skillSourcesEmptyHint": "یک مخزن GitHub اضافه کنید تا مهارت‌هایش را ببینید.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "قرنطینه",
   "skillPreviewVerdictWarn": "هشدار",
   "skillQuarantineWarning": "اسکنر این مهارت را قرنطینه کرد. نصبش روی ماشین شما کد اجرا می‌کند. فقط اگر به منبع اعتماد دارید و یافته‌ها را دیده‌اید ادامه دهید.",
-  "skillDetachedFromAgents": "قرنطینه و از عامل‌ها جدا شد: ⁨{agents}⁩",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "اسکن نشده",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "دستی",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "اتصال",
   "onboardingStepWorkspace": "فضای کاری",
   "onboardingStepSandbox": "سندباکس",
-  "onboardingStepAdapter": "آداپتور",
   "onboardingStepVoice": "صدا",
   "stop": "توقف",
   "stopped": "متوقف",
-  "strictIdentityCheck": "بررسی هویت سخت‌گیرانه",
   "success": "موفقیت",
   "successLabel": "موفقیت",
   "suggestion": "پیشنهاد",
@@ -2965,7 +2932,6 @@
   "systemDefault": "پیش‌فرض سیستم",
   "systemFonts": "فونت‌های سیستم",
   "systemPrompt": "پرامپت سیستم",
-  "systemPromptLabel": "پرامپت سیستم",
   "talkToControlCenter": "با Control Center حرف بزنید.",
   "taskMentionSection": "کار",
   "testLabel": "آزمایش",
@@ -2994,7 +2960,6 @@
   "unavailable": "در دسترس نیست",
   "unifiedDiff": "دیف یکپارچه",
   "unknownAuthor": "ناشناخته",
-  "unnamedAgent": "عامل بی‌نام",
   "updateLabel": "به‌روزرسانی",
   "updateToken": "به‌روزرسانی توکن",
   "updatedDaysAgo": "{count} روز پیش به‌روزرسانی شد",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "مثلاً بازبینی اسپرینت",
   "meetingTemplateInstructionsLabel": "دستورالعمل‌ها",
   "meetingTemplateInstructionsHint": "AI چطور این یادداشت‌ها را ساختار دهد و برجسته کند؟",
+  "agentAssistant": "دستیار",
   "workingMemory": "حافظهٔ کاری",
   "workspaceName": "نام فضای کاری",
   "workspaceScopedSkills": "فایل‌های مهارت محدود به فضای کاری که به عامل‌ها پیوست شده‌اند.",
   "workspaces": "فضاهای کاری",
-  "writePrivateNotes": "یادداشت خصوصی، مشاهده و برنامه بنویسید…",
+  "conversationWorkingMemoryHint": "یادداشت‌ها، مشاهدات و برنامه‌هایی که اجراهای این گفتگو بین نوبت‌ها نگه می‌دارند…",
   "writeSkillContent": "محتوای مهارت را اینجا بنویسید (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 سال پیش} other{{count} سال پیش}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "برای نامحدود خالی بگذارید. اجراهای اضافه در صف می‌مانند و با آزاد شدن جا شروع می‌شوند.",
   "pipelineRunSettingsMaxParallelHint": "نامحدود",
   "pipelineRunSettingsMaxParallelInvalid": "یک عدد صحیح 1 یا بیشتر وارد کنید، یا برای نامحدود خالی بگذارید.",
+  "pipelineRunSettingsCostCap": "سقف هزینه برای هر اجرا",
+  "pipelineRunSettingsCostCapHint": "بدون سقف",
+  "pipelineRunSettingsCostCapHelp": "بر حسب دلار. اجرایی که به آن برسد نگه‌داشته می‌شود تا کسی سقفش را بالا ببرد. برای نبودن سقف، خالی بگذارید.",
+  "pipelineRunSettingsCostCapInvalid": "مبلغی بالاتر از صفر، تا {ceiling}، وارد کنید یا آن را خالی بگذارید.",
   "pipelineRunSettingsInputsTitle": "ورودی‌ها",
   "pipelineRunSettingsAddInput": "افزودن ورودی",
   "pipelineRunSettingsNoInputs": "هنوز ورودی نیست.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "تیم‌ها",
-  "teamsAddTeam": "افزودن تیم",
-  "teamsLoadError": "بارگذاری تیم‌ها ممکن نشد",
-  "teamsEmptyTitle": "هنوز تیمی نیست",
-  "teamsEmptyDescription": "عامل‌ها را در تیم‌ها گروه‌بندی کنید تا کار تخصیص‌یافته به تیم از رهبر بگذرد و تفویض شود.",
-  "teamCreateTitle": "تیم جدید",
-  "teamEditTitle": "ویرایش تیم",
-  "teamNameLabel": "نام تیم",
-  "teamNameHint": "مثلاً فرانت‌اند",
-  "teamDescriptionLabel": "شرح",
-  "teamDescriptionHint": "این تیم مسئول چیست",
-  "teamLeaderLabel": "رهبر",
-  "teamLeaderHelp": "هماهنگ‌کننده‌ای که کار تخصیص‌یافته به تیم را می‌گیرد و به مناسب‌ترین عضو تفویض می‌کند.",
-  "teamNoLeader": "بدون رهبر",
-  "teamInstructionsLabel": "دستورالعمل عملیاتی",
-  "teamInstructionsHelp": "به بریفینگ رهبر اضافه می‌شود — قراردادهای تیم، قواعد تشدید، لحن.",
-  "teamInstructionsHint": "اختیاری",
-  "teamSaved": "تیم ذخیره شد",
-  "teamMembersError": "بارگذاری اعضا ممکن نشد",
-  "teamMemberCount": "{count, plural, =0{بدون عضو} =1{1 عضو} other{{count} عضو}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "افزودن عضو",
-  "teamAddMemberTitle": "افزودن اعضا",
-  "teamAddMembersCount": "{count, plural, =0{افزودن} =1{افزودن 1} other{افزودن {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "همهٔ عامل‌ها از قبل در این تیم‌اند.",
-  "teamRemoveMember": "برداشتن از تیم",
-  "teamLeaderBadge": "رهبر",
-  "teamUnknownAgent": "عامل ناشناخته",
-  "teamMembersEmpty": "هنوز عضوی نیست",
-  "teamMembersEmptyDescription": "عامل اضافه کنید تا رهبر کسی برای تفویض داشته باشد.",
-  "teamSelectPrompt": "یک تیم انتخاب کنید",
-  "teamSelectPromptDescription": "تیمی از فهرست انتخاب کنید، یا یکی جدید بسازید.",
-  "teamDeleteTitle": "تیم حذف شود؟",
-  "teamDeleteBody": "⁨{name}⁩ حذف می‌شود. عامل‌هایش تحت تأثیر نیستند.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "رهبر دارد",
   "pipelinesNav": "پایپ‌لاین‌ها",
   "pipelinesTitle": "پایپ‌لاین‌ها",
-  "pipelinesSubtitle": "ویرایشگر کشیدن‌ورها کردن برای پایپ‌لاین‌هایی که عامل‌ها را ارکستر می‌کنند.",
+  "pipelinesSubtitle": "ویرایشگر کشیدن‌ورها کردن برای پایپ‌لاین‌هایی که اجراهای عامل، بررسی‌ها و تأییدها را به هم زنجیر می‌کنند.",
   "pipelinesNew": "پایپ‌لاین جدید",
   "pipelinesEmpty": "هنوز پایپ‌لاینی نیست. یکی بسازید تا شروع کنید.",
   "pipelineBuiltInBadge": "داخلی",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "تریگرها",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "افزودن تریگر",
-  "pipelineOnEvent": "روی رویداد",
   "nodeConfigTitle": "پیکربندی گره",
   "nodeConfigLabel": "برچسب",
   "nodeConfigRoomFromNode": "باز شده توسط {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "پایپ‌لاین فراخوانی‌شده با این مقادیر شروع می‌شود. مقداری بنویسید یا یک نگه‌دار دوقلاب بنویسید تا مقداری از این اجرا فرستاده شود. نگه‌دارِ تنها مقدار را بدون تغییر منتقل می‌کند، پس لیست لیست می‌ماند. این مقادیر بر کلیدهای ورودی با همین نام مقدم‌اند.",
   "nodeConfigCallInputName": "نام ورودی",
   "nodeConfigCallInputValue": "مقدار",
-  "nodeSectionTask": "عامل و پرامپت",
+  "pipelineNodeSectionPrompt": "پرامپت",
+  "pipelineAgentsSection": "عامل‌ها",
+  "pipelineAgentsNoneLinked": "هیچ گرهٔ عاملی پیوند نخورده است. از پورت خروجی یک گرهٔ عامل تا لبهٔ پایینی این گره بکشید تا پیوند بخورد.",
+  "pipelineAgentsResolved": "اجرا با: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "مدل پیش‌فرض فضای کاری",
+  "pipelineAgentModelUnsetDefault": "مدل پیش‌فرض فضای کاری",
+  "pipelineAgentModelUnsetLinked": "مدل عامل‌های پیوندخورده",
+  "pipelineAgentSkillsAllShort": "همهٔ مهارت‌ها",
+  "pipelineAgentSkillsSome": "{count, plural, =0{بدون مهارت} =1{یک مهارت} other{{count} مهارت}}",
+  "pipelineAgentDefineHere": "تعریف در اینجا",
+  "pipelineAgentDefineHereHelp": "روی گره‌های عامل پیوندخورده اعمال می‌شود: پرامپتش بعد از پرامپت آن‌ها می‌آید، مدلش برنده می‌شود و مهارت‌هایش به مهارت‌های آن‌ها اضافه می‌شود.",
+  "pipelineAgentsNotAnAgent": "گرهٔ عامل این پایپ‌لاین نیست",
+  "pipelineAgentsMoveUp": "انتقال به بالا",
+  "pipelineAgentsMoveDown": "انتقال به پایین",
+  "pipelineAgentsOpen": "نمایش گره",
+  "pipelineAgentsUnlink": "قطع پیوند",
+  "pipelineAgentNodeTitle": "عامل",
+  "pipelineAgentEyebrow": "عامل",
+  "pipelineAgentDragToLink": "برای پیوند این عامل، آن را به یک گره بکشید",
+  "pipelineAgentTileSemantics": "گرهٔ عامل {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "پیوندخورده به",
+  "pipelineAgentUsedByNone": "هنوز هیچ گره‌ای این عامل را اجرا نمی‌کند.",
+  "pipelineAgentName": "نام",
+  "pipelineAgentNameHint": "بازبین",
+  "pipelineAgentPrompt": "دستورالعمل‌ها",
+  "pipelineAgentPromptHelp": "عامل کیست و چگونه کار می‌کند. پیش از پرامپت هر گره‌ای که آن را اجرا می‌کند می‌آید.",
+  "pipelineAgentPromptHint": "شما درخواست‌های ادغام را از نظر درستی و امنیت بازبینی می‌کنید.",
+  "pipelineAgentModel": "مدل",
+  "pipelineAgentSkills": "مهارت‌ها",
+  "pipelineAgentSkillsAll": "دادن همهٔ مهارت‌ها",
+  "pipelineAgentSkillsAllHelp": "شامل مهارت‌هایی می‌شود که بعداً اضافه شوند.",
+  "pipelineAgentSkillsSearch": "جستجوی مهارت‌ها",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} از 1 انتخاب‌شده} other{{selected} از {total} انتخاب‌شده}}",
+  "pipelineAgentSkillsSelectAll": "انتخاب همه",
+  "pipelineAgentSkillsSelectNone": "لغو انتخاب همه",
+  "pipelineAgentSkillsWorkspaceGroup": "فضای کاری",
+  "pipelineAgentSkillsWorkspaceEmpty": "هیچ مهارت فضای کاری نصب نشده است.",
+  "pipelineAgentSkillsMissingGroup": "دیگر در دسترس نیست",
+  "pipelineIssueAgentMissing": "این گره عامل اجرا می‌کند اما نام عاملی ندارد. یک گرهٔ عامل پیوند بزنید یا اینجا یکی تعریف کنید.",
+  "pipelineIssueAgentRefInvalid": "«{name}» پیوند خورده، اما گرهٔ عامل این پایپ‌لاین نیست.",
+  "pipelineIssueAgentNodeEmpty": "این گرهٔ عامل هیچ چیزی تعریف نکرده است. دستورالعمل، مدل یا مهارت بدهید.",
+  "pipelineIssueAgentNodeUnlinked": "هیچ گره‌ای این عامل را اجرا نمی‌کند. آن را به گرهٔ اجراکنندهٔ عامل پیوند دهید یا حذفش کنید.",
+  "pipelineIssueAgentLinkMisplaced": "این گره عامل اجرا نمی‌کند، پس نمی‌تواند عاملی را پیوند بزند یا تعریف کند.",
+  "pipelineIssueAgentNodeWired": "گرهٔ عامل هرگز در جریان اجرا نمی‌شود. به‌جای سیم‌کشی، آن را به ورودی عامل یک گره پیوند دهید.",
+  "pipelineIssueAgentSkillInvalid": "«{ref}» یک ارجاع مهارت نیست.",
+  "pipelineIssueAgentModelIncomplete": "مدل و ارائه‌دهندهٔ آن را با هم انتخاب کنید.",
+  "pipelineIssueError": "خطا",
+  "pipelineIssueWarning": "هشدار",
+  "pipelineIssuesBlocking": "{count, plural, =1{یک گره برای اصلاح} other{{count} گره برای اصلاح}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{یک گره برای بررسی} other{{count} گره برای بررسی}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (در دسترس نیست)",
+  "modelFieldLabel": "مدل",
   "nodeSectionGoal": "بودجه و قرارداد",
   "nodeSectionData": "ورودی‌ها و خروجی",
   "nodeSectionFlow": "زمان اجرا",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "شروع وقتی",
   "nodeConfigStartWhenAny": "هر مرحلهٔ ورودی تمام شود",
   "nodeConfigStartWhenAll": "همهٔ مراحل ورودی تمام شده باشند",
-  "nodeConfigAgent": "عامل",
-  "nodeConfigAgentHint": "یک عامل انتخاب کنید…",
   "nodeConfigInputKeys": "کلیدهای ورودی (جدا با ویرگول)",
   "nodeConfigInputKeysHelp": "کلیدهای حالتی که این گره مصرف می‌کند. برای جایگزینی نگه‌دار در پرامپت.",
   "nodeConfigRepos": "مخزن‌ها برای کلون",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "مخزن",
   "pipelineRunNoRepos": "هنوز مخزنی در این فضای کاری نیست.",
   "ticketingProvider": "ارائه‌دهندهٔ تیکتینگ",
-  "connectGitHubAndTicketing": "یک میزبان کد وصل کنید تا Control Center بتواند pull requestها، ایشوها و بازبینی‌ها را بخواند. اختیاری یک ارائه‌دهندهٔ تیکتینگ وصل کنید. اعتبارنامه‌ها نزد سرور شماست، نه این ماشین.",
+  "connectGitHubAndTicketing": "یک میزبان کد وصل کنید تا Control Center بتواند pull requestها، ایشوها و بازبینی‌ها را بخواند. اعتبارنامه‌ها نزد سرور شماست، نه این ماشین.",
   "triggerEventTicketAssigned": "تیکت تخصیص یافت",
   "triggerEventTicketCreated": "تیکت ایجاد شد",
   "triggerEventTicketStatusChanged": "وضعیت تیکت تغییر کرد",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "یک تیکت با موفقیت تمام می‌شود.",
   "triggerTicketFailedHelp": "اجرای عامل شکست خورد و تیکت به‌عنوان ناموفق علامت می‌خورد.",
   "triggerTicketCancelledHelp": "یک تیکت لغو می‌شود و ادامه نمی‌یابد.",
-  "triggerBudgetCrossedHelp": "حد هزینه فضای کاری یا عامل عبور می‌کند.",
+  "triggerBudgetCrossedHelp": "حد هزینهٔ فضای کاری عبور می‌کند.",
   "triggerTicketAssignedHelp": "یک تیکت به شخص، عامل یا تیم اختصاص می‌یابد.",
   "triggerMeetingRecordingStoppedHelp": "ضبط یک جلسه تمام می‌شود.",
   "triggerSkillUpdatedHelp": "یک مهارت نصب یا به‌روزرسانی می‌شود.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "تخصیص به…",
-  "sectionMembers": "اعضا",
-  "sectionAgents": "عامل‌ها",
   "notificationsTitle": "اعلان‌ها",
   "notificationsTooltip": "اعلان‌ها",
   "notificationsEmpty": "همه را دیده‌اید",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "علامت خوانده‌نشده",
   "notificationsEntryActions": "کنش‌های اعلان",
   "markAllRead": "علامت همه خوانده‌شده",
-  "teamsNav": "تیم‌ها",
   "noWorkspace": "بدون فضای کاری",
   "selectWorkspace": "یک فضای کاری انتخاب کنید",
   "navMemory": "حافظه",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "در حال بارگذاری بررسی‌ها…",
   "noChecksYet": "هنوز بررسی‌ای اجرا نشده",
   "noChangesToReview": "تغییری برای بازبینی نیست",
-  "checksFailingCount": "{count} ناموفق",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "نمایش بیشتر",
   "showLess": "نمایش کمتر",
   "backToPullRequests": "بازگشت به pull requestها",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "فضای کاری را نام‌گذاری کنید و نشانش را عوض کنید — یکی را در چپ انتخاب کنید تا ویرایش شود.",
-  "workspaceCount": "{count, plural, =0{بدون فضای کاری} =1{1 فضای کاری} other{{count} فضای کاری}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{بدون مخزن} =1{1 مخزن} other{{repos} مخزن}} · {agents, plural, =0{0 عامل} =1{1 عامل} other{{agents} عامل}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{بدون مخزن} =1{یک مخزن} other{{repos} مخزن}} · {members, plural, =1{یک عضو} other{{members} عضو}}",
+  "workspaceFactMembers": "اعضا",
   "identity": "هویت",
   "uploadImage": "بارگذاری تصویر",
   "failedToSaveLogo": "ذخیرهٔ تصویر لوگو ناموفق بود. مطمئن شوید برنامه می‌تواند فایل انتخاب‌شده را بخواند.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "نگه دارید تا ضبط متوقف شود",
   "meetingToolbarSemanticLabel": "نوار ابزار ضبط جلسه",
   "orchestrate": "ارکستر کردن",
-  "orchestrationUnavailable": "ارکستراسیون در دسترس نیست",
-  "orchestrationApprove": "تأیید برنامه",
-  "orchestrationReject": "رد",
-  "orchestrationCancel": "لغو ارکستراسیون",
-  "orchestrationRolesSummary": "{count} نقش — {hires} استخدام جدید",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} زیرتیکت",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "هزینهٔ برآوردی: ⁨${amount}⁩",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} زیرتیکت انجام‌شده",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "پیشنهادشده",
-  "orchestrationStatusApproved": "تأییدشده",
-  "orchestrationStatusExecuting": "در حال اجرا",
-  "orchestrationStatusSynthesizing": "در حال ترکیب",
-  "orchestrationStatusCompleted": "کامل‌شده",
-  "orchestrationStatusFailed": "ناموفق",
-  "orchestrationStatusCancelled": "لغوشده",
   "messageFailed": "اجرا ناموفق",
   "turnLimitReached": "در حد نوبت متوقف شد — برای ادامه پاسخ دهید",
   "retried": "دوباره تلاش شد",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "مهلت سکوت (دقیقه)",
-  "silenceTimeoutHint": "مثلاً 15 — اجرا را پس از این مدت بدون خروجی پایان بده",
   "transcriptThinking": "در حال فکر…",
   "transcriptThoughtFor": "فکر کرد به مدت {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "عامل‌ها",
   "generalSectionTerminals": "ترمینال‌ها",
   "generalTodosEmpty": "هنوز کاری نیست",
-  "generalAgentsEmpty": "عاملی در حال اجرا نیست",
+  "agentsPanelStopChild": "توقف {title}",
+  "agentMessageKindQuestion": "پرسش",
+  "agentMessageKindAnswer": "پاسخ",
+  "agentMessageKindProgress": "پیشرفت",
+  "agentMessageKindReport": "گزارش",
+  "agentMessageRowSemantics": "پیام از {from} به {to}",
+  "agentMessageOpenConversation": "باز کردن {title}",
   "generalTerminalsEmpty": "ترمینالی باز نیست",
   "generalSectionBrowsers": "مرورگرها",
   "generalSectionComputers": "رایانه‌ها",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "مفید بود",
   "feedbackNotHelpful": "مفید نبود",
-  "modeChat": "گفتگو",
+  "modeAgent": "عامل",
   "modePlan": "برنامه",
   "modeReview": "بازبینی",
   "modeOrchestrate": "ارکستر",
+  "modeAgentDescription": "مستقیماً روی کار اصلی کار می‌کند: فایل‌ها را می‌خواند، ویرایش می‌کند و دستورها را اجرا می‌کند.",
+  "modePlanDescription": "برنامه‌ای می‌خواند و پیشنهاد می‌کند تا شما تأیید کنید. تا زمانی که شما تأیید نکنید، چیزی را تغییر نمی‌دهد.",
+  "modeReviewDescription": "کار را بازبینی می‌کند و یافته‌ها را گزارش می‌دهد. چیزی را تغییر نمی‌دهد.",
+  "modeOrchestrateDescription": "کار را به گفتگوهای فرعی واگذار می‌کند و بر آن‌ها نظارت می‌کند. خودش نمی‌تواند فایل‌ها را ویرایش کند یا دستورها را اجرا کند.",
   "editorTheme": "تم ویرایشگر",
   "editorThemeDescription": "یک تم رنگی VS Code وارد کنید تا دیف و ویرایشگر توکار با IDE شما جور شود.",
   "editorThemePasteHint": "محتوای فایل JSON تم رنگی VS Code را جای‌گذاری کنید",
@@ -5105,7 +4995,6 @@
   "linkCopied": "پیوند کپی شد",
   "agentResponding": "عامل در حال پاسخ",
   "agentFinished": "عامل تمام کرد",
-  "harnessConnectProviderForModels": "برای دیدن مدل‌ها یک ارائه‌دهنده وصل کنید.",
   "providerSignOut": "خروج",
   "providerWaitingForDeviceCode": "منتظر تأیید کد در مرورگر شما…",
   "providerDeviceCodeHint": "مطمئن شوید این کد با آنچه در مرورگر نشان داده می‌شود یکی است، سپس تأیید کنید.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "ارائه‌دهنده",
-  "selectProviderToLogin": "ارائه‌دهنده‌ای برای ورود انتخاب کنید",
   "providerLoginFailed": "ورود ناموفق: ⁨{error}⁩",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "برنامه‌ها",
-  "plansSubtitle": "برنامه‌های فعال، اسناد برنامه و کتابچه‌ها",
-  "plansActiveSection": "برنامه‌های فعال",
-  "plansDocumentsSection": "اسناد برنامه",
-  "plansPlaybooksSection": "کتابچه‌ها",
-  "plansNoActive": "هنوز برنامهٔ فعالی نیست.",
-  "plansNoDocuments": "هنوز سند برنامه‌ای نیست.",
-  "plansNoPlaybooks": "هنوز کتابچه‌ای نیست.",
-  "planNotFound": "برنامه یافت نشد.",
-  "planOpenInStudio": "باز کردن",
-  "planNodeTitle": "عنوان",
-  "planNodeDescription": "شرح",
-  "planNodeDescriptionHint": "این گام باید چه کند…",
-  "planNodeApplyDescription": "اعمال",
-  "planNodeRole": "نقش",
-  "planNodeDependencies": "وابسته به",
-  "planNodeDependenciesHint": "افزودن وابستگی",
-  "planNodeDependencyCount": "{count, plural, =1{1 وابستگی} other{{count} وابستگی}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "بدون وابستگی، پس به‌محض شروع برنامه اجرا می‌شود",
-  "planNodeOutputSchema": "شِمای خروجی (JSON)",
-  "planNodeEstimate": "برآورد",
-  "planNodeProvenance": "منشأ",
-  "planNodeAlreadyExecuted": "از قبل اجرا شده — ویرایش برنامه را از اینجا شاخه می‌کند.",
-  "planNewNodeTitle": "گام جدید",
-  "planEstimateNoHistory": "هنوز تاریخچه‌ای نیست",
-  "planEstimateBlastUnknown": "شعاع اثر: ناشناخته",
-  "planEstimatePartial": "جزئی",
-  "planEstimateAction": "برآورد",
-  "planEstimateDuration": "مدت {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "شعاع اثر: {files} فایل، {symbols} نماد",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "تأیید برنامه",
-  "planApproveSelectedNodes": "تأیید انتخاب‌شده‌ها",
   "planReject": "رد",
-  "planCancel": "لغو اجرا",
-  "planContinueNode": "ادامهٔ گره",
-  "planTotalNotEstimated": "هنوز برآورد نشده",
-  "planBudgetExceeded": "فراتر از بودجه",
-  "planBudgetCeiling": "بودجه ≤ ⁨${amount}⁩",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "نسخه‌ها",
-  "planNoRevisions": "هنوز بازبینی‌ای نیست.",
-  "planDiffIdentical": "بدون تغییر.",
-  "planDiffGoalChanged": "هدف تغییر کرد",
-  "planDiffBudgetChanged": "بودجه تغییر کرد",
-  "planDiffHeader": "تغییرات از v{fromRev} تا v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "⁨{node}⁩ افزوده شد",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "⁨{node}⁩ برداشته شد",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "⁨{node}⁩ تغییر کرد: ⁨{fields}⁩",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "یال افزوده شد: ⁨{edge}⁩",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "یال برداشته شد: ⁨{edge}⁩",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "نقش افزوده شد: ⁨{role}⁩",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "نقش برداشته شد: ⁨{role}⁩",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "نقش دوباره تخصیص یافت: ⁨{role}⁩",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "برنامه دوباره طرح شد: شما v{approved} را تأیید کردید، اکنون v{current} است. پیش از ادامه دیف را ببینید.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "هزینهٔ واقعی: ⁨${amount}⁩",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "اجرا",
-  "planPlaybookDelete": "حذف کتابچه",
-  "planPlaybookProposed": "برنامه پیشنهاد شد — در Plan Studio تأییدش کنید.",
-  "planPlaybookAnchorTicket": "تیکت لنگر",
-  "planPlaybookPickTicket": "یک تیکت انتخاب کنید…",
-  "planPlaybookProposeRun": "پیشنهاد برنامه",
-  "planPlaybookRepoHint": "شناسهٔ یک مخزن",
-  "planPlaybookAgentHint": "شناسهٔ یک عامل",
-  "planPlaybookRunTitle": "اجرای ⁨{name}⁩",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} پارامتر",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "اخیر",
   "cheatSheetTitle": "میانبرهای صفحه‌کلید",
   "cheatSheetGlobal": "سراسری",
   "cheatSheetThisScreen": "این صفحه",
   "cheatSheetReservedInBrowser": "رزرو مرورگر",
   "keybindingCheatSheet": "میانبرهای صفحه‌کلید",
-  "runPlaybookLabel": "اجرای کتابچه",
-  "playbooksLabel": "کتابچه‌ها",
   "keybindingUndo": "واگرد",
   "keybindingRedo": "ازنو",
   "undone": "واگرد شد",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "تأیید و اجرا",
-  "planStatusDraft": "پیش‌نویس",
   "planStatusProposed": "برنامه",
   "planStatusApproved": "برنامه تأیید شد",
   "planStatusRejected": "برنامه رد شد",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "باز کردن برنامه",
+  "planTabTitle": "برنامه",
+  "planRefineTitle": "اصلاح برنامه",
+  "planRefineHint": "چه چیزی باید تغییر کند؟",
+  "planRejectTitle": "رد برنامه",
+  "planRejectReasonHint": "چرا؟ (اختیاری)",
+  "planStepsHeading": "گام‌ها",
+  "planClarificationsHeading": "شفاف‌سازی‌ها",
+  "planDependsOn": "وابسته به {steps}",
   "modeDegraded": "تضعیف‌شده",
   "modeDegradedTooltip": "حالت ⁨{mode}⁩ روی ⁨{adapter}⁩ فقط به سندباکس متکی است؛ ابزارهای فایل خود عامل رهگیری نمی‌شوند.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "کپی",
   "artifactCopied": "آرتیفکت کپی شد",
   "artifactsTabLabel": "آرتیفکت‌ها",
+  "ideTabMemory": "حافظه",
+  "spaceMemoryEmptyTitle": "این فضا هنوز حافظه‌ای ندارد",
+  "spaceMemoryEmptyBody": "هر اجرا در این فضا پیش از شروع حافظه‌اش را می‌خواند. تصمیم‌ها، قراردادها و محل چیزها را بنویسید و تیکت‌ها و اسنادی را که مهم‌اند پیوست کنید.",
+  "spaceMemoryEmptyReadOnly": "هر اجرا در این فضا پیش از شروع حافظه‌اش را می‌خواند. هنوز کسی آن را ننوشته است.",
+  "spaceMemoryWrite": "نوشتن حافظه",
+  "spaceMemoryEdit": "ویرایش",
+  "spaceMemoryEditorHint": "تصمیم‌ها، قراردادها، محل چیزها، پرسش‌های باز…",
+  "spaceMemoryUpdatedBy": "آخرین ویرایش از {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} از 1 نویسه} other{{count} از {limit} نویسه}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 نویسه بیش از حد مجاز است. حافظه را کوتاه نگه دارید و برای مطالب طولانی‌تر یک سند پیوست کنید.} other{{over} نویسه بیش از حد مجاز است. حافظه را کوتاه نگه دارید و برای مطالب طولانی‌تر یک سند پیوست کنید.}}",
+  "spaceMemoryReadOnly": "می‌توانید این حافظه را بخوانید اما نمی‌توانید آن را تغییر دهید.",
+  "spaceMemoryConflictTitle": "حافظه در زمان ویرایش شما تغییر کرد",
+  "spaceMemoryConflictBody": "نسخهٔ ذخیره‌شده را با پیش‌نویس خود مقایسه کنید، سپس نسخهٔ ذخیره‌شده را بارگذاری کنید یا پیش‌نویس خود را روی آن ذخیره کنید.",
+  "spaceMemoryConflictLatest": "نسخهٔ ذخیره‌شده",
+  "spaceMemoryConflictDraft": "پیش‌نویس شما",
+  "spaceMemoryConflictReload": "بارگذاری نسخهٔ ذخیره‌شده",
+  "spaceMemoryConflictOverwrite": "ذخیرهٔ پیش‌نویس من روی آن",
+  "spaceMemoryAttachmentsTitle": "پیوست‌شده",
+  "spaceMemoryAttachmentsCount": "{count} از {limit}",
+  "spaceMemoryAttachmentsEmpty": "تیکت‌ها و اسنادی را که هر اجرا در این فضا باید بداند پیوست کنید.",
+  "spaceMemoryAttach": "پیوست",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{حافظه حداکثر 1 پیوست دارد. برای پیوست دیگری، آن را حذف کنید.} other{حافظه حداکثر {limit} پیوست دارد. برای پیوست دیگری، یکی را حذف کنید.}}",
+  "spaceMemoryAttachmentNotReadable": "برای شما قابل خواندن نیست",
+  "spaceMemoryAttachmentMissing": "حذف‌شده یا در سطل زباله",
+  "spaceMemoryKindTicket": "تیکت",
+  "spaceMemoryKindDocument": "سند",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "پیوست به حافظهٔ فضا",
+  "spaceMemoryPickerSearch": "جستجوی تیکت‌ها و اسناد",
+  "spaceMemoryPickerTickets": "تیکت‌ها",
+  "spaceMemoryPickerDocuments": "اسناد",
+  "spaceMemoryPickerNoMatches": "موردی پیدا نشد",
+  "spaceMemoryPickerAttached": "پیوست‌شده",
+  "spaceMemoryRefusalConflict": "حافظه از زمانی که آن را باز کردید تغییر کرده است. نسخهٔ ذخیره‌شده را بارگذاری کنید و دوباره امتحان کنید.",
+  "spaceMemoryRefusalTooLong": "حافظه خیلی طولانی است. آن را کوتاه نگه دارید و برای مطالب طولانی‌تر یک سند پیوست کنید.",
+  "spaceMemoryRefusalAttachmentsFull": "حافظه از قبل به حداکثر تعداد پیوست رسیده است. ابتدا یکی را حذف کنید.",
   "artifactsEmptyTitle": "هنوز آرتیفکتی نیست",
   "artifactsEmptyBody": "وقتی عاملی جدول، نمودار یا دیاگرام اینجا منتشر کند، در این فهرست ظاهر می‌شود.",
   "artifactRevisionPickerLabel": "بازبینی",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "30 روز گذشته",
   "obsRangeAll": "همهٔ زمان",
   "obsAddFilter": "افزودن فیلتر",
-  "obsFilterAgent": "عامل",
   "obsFilterModel": "مدل",
   "obsFilterStatus": "وضعیت",
   "obsFilterRole": "نقش",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "اجراها",
   "obsLegendErrors": "خطاها",
   "obsAgentsTitle": "عامل‌ها",
-  "obsShowAllAgents": "نمایش همهٔ {count} عامل",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "نمایش کمتر",
+  "obsShowFewerConversations": "نمایش کمتر",
+  "obsConversationsTitle": "گفتگوها",
+  "obsShowAllConversations": "{count, plural, =1{نمایش 1 گفتگو} other{نمایش همهٔ {count} گفتگو}}",
+  "obsColConversation": "گفتگو",
+  "obsFilterConversation": "گفتگو",
   "obsRunsTitle": "اجراها",
   "obsNoRunsInRange": "اجرایی در این بازه نیست",
   "obsColTime": "زمان",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "در حال اجرا",
   "obsStatusCompleted": "کامل‌شده",
   "obsStatusError": "خطا",
-  "obsRosterLoadError": "بارگذاری فهرست عامل‌ها ممکن نشد.",
   "obsRosterEmpty": "هنوز عاملی نیست",
   "obsRosterEmptyDescription": "عاملی را دیسپچ کنید و اینجا زنده ظاهر می‌شود — وضعیت، ابزار فعلی، توکن، هزینه.",
   "obsKillAgent": "کشتن عامل",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "این فضای کاری کجا خرج می‌کند، بر اساس نقش عامل",
   "obsRoleMain": "اصلی",
   "obsRoleSubagents": "زیرعامل‌ها",
-  "obsRoleAdvisor": "مشاور",
-  "obsRoleCaption": "اصلی: {main} · زیرعامل‌ها: {sub} · مشاور: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "اصلی: {main} · زیرعامل‌ها: {sub}",
   "obsTotal": "مجموع",
   "obsTokenModelTitle": "مدل توکن (5 محور)",
   "obsTokenModelSubtitle": "هر توکنی که این فضای کاری خرج کرده، بر اساس محور",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "بیکار",
-  "obsAgentStatusParked": "پارک‌شده",
-  "obsAgentStatusAborted": "سقط‌شده",
   "obsAgentKindSub": "زیر",
   "noChecksOnCommit": "هیچ بررسی‌ای روی این کامیت اجرا نشده.",
   "checksSummaryRunning": "{count, plural, =1{در حال اجرا — 1 کار} other{در حال اجرا — {count} کار}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "بازبینی در سطح دیگر",
   "reviewFindingResolve": "رفع شد",
   "reviewFindingResolveHint": "این یافته را رفع‌شده علامت بزنید. دیگر در بازبینی شمرده نمی‌شود.",
+  "reviewConfirmerLabel": "بازبین {number}",
   "reviewFindingDismiss": "رد کردن",
   "reviewFindingDismissHint": "مشکل واقعی نیست. بازبین‌ها این الگو را در PRهای بعدی علامت نمی‌زنند.",
   "reviewFindingReopen": "بازگشایی",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "پرامپت برای عامل‌های هوش مصنوعی",
   "reviewCopyAiPrompt": "کپی پرامپت",
   "settingsWorkspaceAdminOnly": "فقط ادمین‌های فضای کاری می‌توانند این‌ها را عوض کنند.",
+  "settingsModelsTitle": "مدل‌ها",
+  "settingsModelsDescription": "مدل و تلاشی که یک اجرا وقتی چیزی را تعیین نکرده می‌گیرد، و مدلی که کارهای کوتاه از آن استفاده می‌کنند.",
+  "settingsModelsDefaultTitle": "مدل پیش‌فرض",
+  "settingsModelsDefaultDescription": "گفتگوها، گره‌های پایپ‌لاین و زمان‌بندی‌هایی که مدلی نام نمی‌برند با این مدل اجرا می‌شوند. یک گفتگو می‌تواند هر زمان آن را تغییر دهد.",
+  "settingsModelsDefaultUnset": "تنظیم نشده",
+  "settingsModelsDefaultMissing": "بدون مدل پیش‌فرض، اجرایی که مدلی نام نمی‌برد رد می‌شود تا وقتی کسی یکی را انتخاب کند.",
+  "settingsModelsSmallTaskTitle": "مدل کارهای کوتاه",
+  "settingsModelsSmallTaskDescription": "عنوان‌ها، خلاصه‌ها و دیگر کارهای کوتاه از این مدل استفاده می‌کنند. «خودکار» یک مدل سریع از ارائه‌دهندهٔ مدل پیش‌فرض انتخاب می‌کند.",
+  "settingsModelsSmallTaskAutomatic": "خودکار",
+  "workspaceBudgetTitle": "بودجهٔ ماهانه",
+  "workspaceBudgetDescription": "بیشترین هزینه‌ای که اجراهای این فضای کاری می‌توانند در یک ماه تقویمی داشته باشند، بر اساس UTC.",
+  "workspaceBudgetSpentOf": "{spent} از {limit} این ماه ({percent}%) خرج شده",
+  "workspaceBudgetSpentNoLimit": "{spent} این ماه خرج شده. سقفی تعیین نشده است.",
+  "workspaceBudgetLimitLabel": "سقف ماهانه",
+  "workspaceBudgetLimitInvalid": "مبلغی بالاتر از صفر، تا {max}، وارد کنید.",
+  "workspaceBudgetSave": "ذخیرهٔ سقف",
+  "workspaceBudgetRemove": "حذف سقف",
+  "workspaceBudgetHardStopTitle": "نگه داشتن اجراهای بدون سرپرست در سقف",
+  "workspaceBudgetHardStopDescription": "وقتی هزینهٔ این ماه به حد برسد، اجراهایی که بدون تایپ کردن کسی شروع می‌شوند (زمان‌بندی‌ها، هدف‌ها، پاسخ‌های درخواست ادغام، گزارش‌های گفتگوهای فرعی) تا ۷ روز یا تا ماه بعد یا تا رسیدن به حد بالاتر منتظر می‌مانند و عامل‌ها نمی‌توانند گفتگوی فرعی شروع کنند. اجراهایی که در جریان‌اند تمام می‌شوند و پیامی که شخص می‌فرستد همچنان یک اجرا را شروع می‌کند. وقتی خاموش باشد، رسیدن به حد فقط یک هشدار ثبت می‌کند.",
+  "workspaceBudgetBlockedTitle": "سقف ماهانه پر شده است",
+  "workspaceBudgetBlockedBody": "اجراهای بدون حضور فرد منتظرند و عامل‌ها نمی‌توانند گفتگوی فرعی شروع کنند. برای آزاد شدن آن‌ها حد را بالا ببرید یا حذف کنید، یا تا ماه بعد صبر کنید.",
   "chatMyAccountsTitle": "حساب‌های گفتگوی پیوندشده",
   "settingsServerSso": "ورود یکپارچه",
   "settingsServerSsoDescription": "ورود SAML و OpenID Connect با تأمین کاربر",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "صدا",
   "settingsAudioDescription": "میکروفون، دیکته، تشخیص جلسه و خروجی منظر صوتی.",
   "audioDevicesSection": "دستگاه‌های صوتی",
+  "inputProfileSection": "نمایه ورودی",
+  "inputProfileVoiceIsolation": "جداسازی صدا",
+  "inputProfileVoiceIsolationHint": "صدای شما در اولویت. موسیقی، ویدیو و سایر صداهای اطرافتان پیش از تبدیل دیکته و جلسات به متن، کم می‌شوند.",
+  "inputProfileStudio": "استودیو",
+  "inputProfileStudioHint": "میکروفون همان‌طور که هست، بدون هیچ پردازشی. برای اتاق ساکت، یا میکروفونی که خودش صدایش را پاک می‌کند.",
+  "inputProfileCustom": "سفارشی",
+  "inputProfileCustomHint": "پردازش را خودتان انتخاب کنید.",
+  "inputProfileEchoCancellation": "حذف پژواک",
+  "inputProfileEchoCancellationHint": "صدایی را که این رایانه پخش می‌کند از میکروفون حذف می‌کند تا ویدیو یا تماس به‌عنوان صحبت شما ثبت نشود.",
+  "inputProfileNoiseSuppression": "کاهش نویز",
+  "inputProfileNoiseSuppressionHint": "پیش از تبدیل به متن، صداهایی را که صدای شما نیستند کم می‌کند.",
   "voiceInputBehaviorSection": "دیکته و جلسات",
   "audioOutputDeviceTitle": "دستگاه خروجی",
   "audioOutputDefaultHint": "همهٔ صدای برنامه از خروجی پیش‌فرض سیستم پخش می‌شود.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "انتخاب عامل‌ها",
   "newConversation": "گفتگوی جدید",
   "untitledConversation": "گفتگوی بدون عنوان",
   "conversationTitleOptionalHint": "اختیاری — خالی بگذارید تا مدل عنوان خودش نام‌گذاری کند",
   "contentSynthesizerUnavailable": "عامل Content synthesizer وجود ندارد یا اجراکننده‌ای که کار کند ندارد",
-  "conversationNeedsAgent": "برای شروع این گفتگو، با @ از یک عامل نام ببرید",
   "conversationTitleGenerate": "تولید",
   "conversationTitleNoMessages": "ابتدا یک پیام بفرستید؛ عنوان از روی آن ساخته می‌شود.",
   "conversationTitleGenerateFailed": "ساخت عنوان ممکن نشد. دوباره تلاش کنید.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "تعریف ابزارها",
   "contextSegmentMcpTools": "ابزارهای MCP و پویا",
   "contextSegmentDeferredTools": "ابزارهای بارگذاری‌شده به‌درخواست",
-  "contextSegmentSubagents": "تعریف زیرعامل‌ها",
+  "contextSegmentSubagents": "گفتگوهای فرعی",
   "contextSegmentMemory": "حافظه",
   "contextSegmentConversation": "گفتگو",
   "contextSegmentRunner": "پرامپت اجراکننده، ابزارها و کار نوبت",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "حرکت به بالا",
   "accountPoolMoveDown": "حرکت به پایین",
   "accountPoolUsingAll": "هنوز چیزی پیوست نشده — همهٔ حساب‌ها به همین ترتیب استفاده می‌شوند.",
-  "accountPoolInheriting": "ارث‌بری حساب‌های فضای کاری.",
-  "accountPoolResetToWorkspace": "بازنشانی به حساب‌های فضای کاری",
   "accountPoolCoolingOff": "خارج از سهمیه تا {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "حساب واردشده",
-  "agentAccountsTab": "حساب‌ها",
-  "agentClaudeAccountsNoticeTitle": "چند حساب Claude Code",
-  "agentClaudeAccountsNoticeBody": "این اجراکننده به‌عنوان یکی از {count} حساب Claude Code این میزبان وارد می‌شود. کدام را انتخاب کنید، یا بینشان بچرخانید، در زبانهٔ حساب‌ها.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "اجراهای این عامل از کدام حساب‌ها استفاده می‌کنند. هر بلوک ابتدا انتخاب فضای کاری را به ارث می‌برد.",
-  "agentAccountsNothingToRotate": "چیزی برای چرخش نیست — ابتدا حساب یا کلید دوم را وصل کنید.",
   "failedToPostReply": "ارسال پاسخ ممکن نشد: ⁨{error}⁩",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "ویرایش مخزن‌ها",
   "editSpaceReposTitle": "مخزن‌های فضا",
   "editSpaceReposWarning": "افزودن مخزن آن را در این فضا checkout می‌کند؛ برداشتن یکی پوشه‌اش را حذف می‌کند.",
-  "agentSectionIdentity": "هویت",
-  "agentSectionRuntime": "زمان اجرا",
-  "agentSectionGuardrails": "گاردریل‌ها",
-  "orgChartReportCount": "{count, plural, =1{1 گزارش‌دهنده} other{{count} گزارش‌دهنده}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "فیلتر تیم‌ها…",
-  "teamsSummaryWithLeader": "با رهبر",
-  "teamCountLabel": "{count, plural, =0{بدون تیم} =1{1 تیم} other{{count} تیم}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "حذف ⁨{name}⁩ نمایه، پیوند مهارت‌ها و تاریخچهٔ اجرا را برمی‌دارد. برگشت‌ناپذیر است.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "بازنشانی به پیش‌فرض",
-  "newAgent": "عامل جدید",
   "newSkill": "مهارت جدید",
   "newItemAction": "جدید",
   "zoomIn": "بزرگ‌نمایی",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "نوشتن خروجی ممکن نشد",
-  "contextCommandNoAgent": "عاملی در این گفتگو نیست، پس پنجرهٔ زمینه‌ای برای باز کردن نیست",
-  "contextCommandNoSuchAgent": "عاملی به نام «⁨{name}⁩» در این گفتگو نیست. امتحان کنید: ⁨{names}⁩",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "رونوشت در کلیپ‌بورد کپی شد",
   "messageQueueHint": "به تایپ ادامه دهید تا تغییرات بعدی صف شوند",
   "steerNow": "هدایت",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "در تنظیمات حساب این عامل یا فضای کاری، حساب دیگری پیوست کنید یا فهرست را پاک کنید تا از حساب پیش‌فرض استفاده شود. اجرا خودبه‌خود ادامه می‌یابد.",
   "accountPoolAllRemoved": "همهٔ حساب‌های این فهرست از سرور حذف شده‌اند. حساب دیگری پیوست کنید یا فهرست را پاک کنید.",
   "accountPoolClear": "پاک کردن فهرست",
-  "selectModel": "انتخاب مدل",
-  "allModels": "همه مدل‌ها",
   "noModelsMatchSearch": "هیچ مدلی با جستجوی شما مطابقت ندارد",
-  "useCustomModelId": "استفاده از «{id}»",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "رایگان",
-  "modelOutputTokens": "{tokens} خروجی",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} ورودی / {output} خروجی به ازای هر ۱M توکن",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "تلاش استدلال: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "از تلاش استدلال پشتیبانی می‌کند",
   "profileTeamMembers": "اعضا: {count}",
   "noPrsByTeamInWorkspace": "هیچ pull requestی از {team} در این فضای کاری وجود ندارد",
   "profilePrStateFilterLabel": "فیلتر pull requestها بر اساس وضعیت",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "این پنجره پس از کامل شدن ورود، خودبه‌خود بسته می‌شود.",
   "claudeSignInClosesItselfAll": "این پنجره پس از ورود همهٔ حساب‌ها، خودبه‌خود بسته می‌شود.",
   "transcriptClaudeSignInExpiredTitle": "ورود Claude Code منقضی شده است",
-  "transcriptClaudeSignInExpiredBody": "اجرا متوقف شد چون حساب آن دیگر احراز هویت نمی‌شود. دوباره وارد شوید و سپس این نوبت را دوباره امتحان کنید.",
+  "transcriptClaudeSignInExpiredBody": "اجرا متوقف شد چون هیچ حساب Claude Code وارد نشده است یا ورود آن دیگر کار نمی‌کند. زیر تنظیمات → سرور → ارائه‌دهندگان مدل وارد شوید، سپس این نوبت را دوباره امتحان کنید.",
   "transcriptSignInExpiredTitle": "ورود ارائه‌دهنده منقضی شده است",
-  "transcriptSignInExpiredBody": "اجرا متوقف شد چون اعتبارنامهٔ ارائه‌دهنده دیگر کار نمی‌کند. آن را در تنظیمات ← ارائه‌دهندگان دوباره وصل کنید و سپس این نوبت را دوباره امتحان کنید.",
+  "transcriptSignInExpiredBody": "اجرا متوقف شد چون اعتبارنامهٔ ارائه‌دهندهٔ مدل آن دیگر کار نمی‌کند. آن را در تنظیمات → سرور → ارائه‌دهندگان مدل دوباره وصل کنید، سپس این نوبت را دوباره امتحان کنید.",
   "helpMenuLabel": "راهنما",
   "helpWhatsNew": "تازه‌ها",
   "helpReportProblem": "گزارش مشکل",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "کلید چرخانده شد. همهٔ کسانی که از طریق Connect وارد شده بودند باید دوباره وارد شوند.",
   "connectCliLabel": "از ترمینال",
   "onboardingStepSignIn": "ورود",
+  "onboardingStepTickets": "تیکت‌ها",
+  "onboardingTicketsTitle": "تیکت‌هایتان کجا نگهداری می‌شوند؟",
+  "onboardingTicketsSubtitle": "تیکت‌ها را در Control Center نگه دارید، یا روی تیکت‌هایی کار کنید که تیمتان از قبل در Linear دارد. با Linear، وارد حساب خود شوید تا کارهایی که آنجا انجام می‌دهید به نام خودتان انجام شود. می‌توانید این را بعداً در تنظیمات → فضای کاری → یکپارچه‌سازی‌ها تغییر دهید.",
   "onboardingConnectTitle": "انتخاب کنید افراد چگونه وارد شوند",
   "onboardingConnectSubtitle": "Control Center از طریق برنامه‌هایی که نزد هر ارائه‌دهنده ثبت شده‌اند با GitHub، Google Calendar، Linear، Slack و جست‌وجوی GIF کار می‌کند. انتخاب کنید این سرور از برنامه‌های چه کسی استفاده کند. بعداً می‌توانید آن را در تنظیمات ← سرور ← ورود یکپارچه تغییر دهید.",
   "onboardingConnectOwnNext": "همین حالا یک برنامهٔ GitHub برای این سرور بسازید، یا بعداً برنامه‌هایتان را در تنظیمات ← سرور ← ورود یکپارچه اضافه کنید.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "شما",
   "onboardingYouTitle": "نام کاربری خود را انتخاب کنید",
   "onboardingYouSubtitle": "نام کاربری شما راهی است که مردم به شما اشاره می‌کنند و کارتان با آن نام‌گذاری می‌شود. بعداً می‌توانید آن و نام نمایشی‌تان را در تنظیمات ← شما ← نمایه تغییر دهید.",
+  "onboardingWorkspaceSubtitle": "اولین فضای کاری‌تان را نام بگذارید: یک پروژه، یک تیم یا یک ابتکار. می‌توانید همین حالا لوگو اضافه کنید و مخزن‌ها را بعداً در تنظیمات → فضای کاری → مخزن‌ها وصل کنید.",
+  "onboardingSandboxSubtitle": "عامل‌ها داخل یک سندباکس اجرا می‌شوند، پس به بقیهٔ دستگاه شما دست نمی‌زنند. می‌توانید این مرحله را رد کنید و بعداً در تنظیمات → سرور → سندباکس روشنش کنید.",
+  "onboardingVoiceSubtitle": "یک مدل گفتار انتخاب کنید و آن را نصب کنید تا پیام‌ها را در جعبهٔ نوشتن دیکته کنید. Parakeet TDT v3، مدل پیشنهادی، سریع و چندزبانه است و روی سرور شما اجرا می‌شود. می‌توانید این مرحله را رد کنید و بعداً در تنظیمات → سرور → مدل‌های صدا و جلسه روشنش کنید.",
   "signInErrorAccountAlreadyBound": "این حساب {provider} از قبل به شخص دیگری روی این سرور وصل است. با حساب {provider} دیگری وارد شوید.",
   "forgeTokenExpiresOn": "توکن در {date} منقضی می‌شود",
   "forgeTokenExpiredOn": "توکن در {date} منقضی شد. برای ادامهٔ کار یک توکن جدید بچسبانید.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "یک نشانی http یا https بدون نام کاربری، گذرواژه یا #fragment وارد کنید.",
   "mcpServerEnvLabel": "متغیرهای محیطی",
   "mcpServerHeadersLabel": "سرایندها",
+  "mcpServerOauthClientTitle": "کلاینت OAuth",
+  "mcpServerOauthClientDescription": "فقط برای سروری که تنها کلاینتی را می‌پذیرد که از قبل نزد آن ثبت شده است. خالی بگذارید تا Control Center خودش را ثبت کند.",
+  "mcpServerOauthClientSecretStored": "یک راز ذخیره شده است. برای جایگزینی، راز جدیدی وارد کنید.",
+  "mcpServerOauthClientInvalid": "شناسهٔ کلاینت را بدون فاصله وارد کنید. راز کلاینت به شناسهٔ کلاینت نیاز دارد.",
+  "mcpServerRegistrationRefused": "این سرور فقط کلاینت‌هایی را می‌پذیرد که از قبل نزد آن ثبت شده‌اند. سرور را ویرایش کنید و شناسهٔ کلاینت OAuth را وارد کنید.",
   "mcpServerSecretsDescription": "مقادیر به‌عنوان محرمانه ذخیره می‌شوند و دوباره نمایش داده نمی‌شوند.",
   "mcpServerHeadersExample": "برای نمونه، سرایند Authorization با توکن bearer.",
   "mcpServerEnvAdd": "افزودن متغیر",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "سرور یکی از این محدودیت‌ها را نمی‌شناسد.",
   "codeModeRefusedLimitOutOfRange": "یکی از این محدودیت‌ها خارج از حد مجاز سرور است.",
   "codeModeRefusedUnknownSetting": "سرور این تنظیم را نشناخت.",
+  "runsPageTitle": "اجراها",
+  "runsPageSubtitle": "همهٔ اجراهای عامل در این فضای کاری، از جدید به قدیم: روی چه چیزی اجرا شدند، چطور تمام شدند و گزارش‌هایشان.",
+  "runsFilterSpace": "فضا",
+  "runsFilterConversation": "گفتگو",
+  "runsFilterRole": "نقش",
+  "runsFilterChildrenOf": "گفتگوهای فرعی {title}",
+  "runsFilterModel": "مدل",
+  "runsFilterStatus": "وضعیت",
+  "runsFilterEndReason": "چطور تمام شد",
+  "runsFilterAll": "همه",
+  "runsFilterClear": "پاک کردن فیلترها",
+  "runsEmpty": "هیچ اجرایی مطابقت ندارد",
+  "runsEmptyDescription": "به محض اینکه یک عامل کار را شروع کند، اجراها اینجا ظاهر می‌شوند.",
+  "runsLoadOlder": "بارگذاری اجراهای قدیمی‌تر",
+  "runsAllLoaded": "اجراهای قدیمی‌تری نیست",
+  "runsLoadOlderFailed": "اجراهای قدیمی‌تر بارگذاری نشدند: {reason}",
+  "runsRowLabel": "اجرا در {conversation}، {status}، شروع‌شده در {started}",
+  "runsDurationRunning": "در حال اجرا",
+  "runEndCompleted": "تکمیل شد",
+  "runEndError": "ناموفق",
+  "runEndStoppedByUser": "توقف توسط یک فرد",
+  "runEndBudget": "بودجه به پایان رسید",
+  "runEndSilence": "بی‌پاسخ ماند",
+  "runEndUsageLimit": "سقف استفاده",
+  "runEndServerStopped": "سرور متوقف شد",
+  "runEndArchived": "متوقف شد: گفتگویش بایگانی شده بود",
+  "runDetailBack": "همهٔ اجراها",
+  "runDetailNotFound": "این اجرا در دسترس نیست",
+  "runDetailStarted": "شروع‌شده",
+  "runDetailEnded": "پایان‌یافته",
+  "runDetailDuration": "مدت",
+  "runDetailModel": "مدل",
+  "runDetailEndReason": "چطور تمام شد",
+  "runDetailConversation": "گفتگو",
+  "runDetailOpenConversation": "باز کردن گفتگو",
+  "runDetailError": "خطا",
+  "runDetailSummary": "خلاصه",
+  "runDetailParent": "شروع‌شده توسط",
+  "runDetailChildren": "اجراهایی که شروع کرده",
+  "runDetailTranscript": "رونوشت",
+  "runDetailRawLog": "گزارش خام",
+  "runDetailLogPath": "فایل گزارش",
+  "runDetailCopyLogPath": "کپی مسیر گزارش",
+  "runDetailNoLog": "این اجرا گزارشی ننوشت",
+  "runDetailLogTrimmed": "خطوط قدیمی‌تر توسط سرور کوتاه شدند",
+  "runDetailLogFailed": "گزارش خوانده نشد",
+  "runDetailRecord": "اجرا",
+  "agentsPanelViewLogs": "نمایش گزارش‌ها",
+  "observabilityRunsButton": "اجراها",
+  "paletteRuns": "اجراهای عامل",
   "codeExecutionsTitle": "اجراهای کد",
   "codeExecutionsSubtitle": "اسکریپت‌هایی که عامل‌ها در این فضای کاری اجرا کرده‌اند، همراه با هر فراخوانی ابزار که انجام داده‌اند.",
   "codeExecutionsEmpty": "هنوز هیچ اسکریپتی اینجا اجرا نشده است.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{۱ نتیجه} other{{count} نتیجه}}",
   "codeExecutionsScopeRun": "اسکریپت‌ها از یک اجرا",
   "codeExecutionsScopeConversation": "اسکریپت‌ها از یک گفتگو",
-  "codeExecutionsScopeAgent": "اسکریپت‌ها از یک عامل",
   "codeExecutionsShowAll": "نمایش همه",
   "codeExecutionUntitled": "اسکریپت بی‌عنوان",
   "codeExecutionRecord": "ضبط",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "شروع‌شده",
   "codeExecutionFactDuration": "مدت",
   "codeExecutionFactCalls": "فراخوانی ابزارها",
-  "codeExecutionFactAgent": "عامل",
   "codeExecutionFactSurface": "اجرا شده از طریق",
   "codeExecutionSurfaceHarness": "عامل داخلی",
   "codeExecutionSurfaceMcp": "عامل بیرونی",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "بیشترین حافظه",
   "codeExecutionOpenConversation": "باز کردن گفتگو",
   "codeExecutionRunScripts": "اسکریپت‌های این اجرا",
-  "codeExecutionAgentScripts": "اسکریپت‌های این عامل",
   "codeExecutionScript": "اسکریپت",
   "codeExecutionConsole": "کنسول",
   "codeExecutionOutputTruncated": "خروجی برای جا شدن در آنچه نگه داشته می‌شود، کوتاه شد.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "بازبینی هدف",
   "wakeOriginSchedule": "زمان‌بندی",
   "wakeOriginWatch": "پایش",
-  "wakeOriginReplyFrom": "پاسخ از {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{پاسخ از گفتگوی والد} other{پاسخ از {agent}}}",
   "wakeOriginReply": "پاسخ",
-  "wakeOriginMessageFrom": "پیام از {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{پیام از گفتگوی والد} other{پیام از {agent}}}",
   "wakeOriginMessage": "پیام",
-  "wakeOriginWorkFinishedBy": "کار تمام‌شده از {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{کار تمام‌شده از گفتگوی والد} other{کار تمام‌شده از {agent}}}",
   "wakeOriginWorkFinished": "کار تمام‌شده",
   "wakeOriginLimitReset": "بازنشانی محدودیت",
   "wakeOriginRecovery": "بازیابی",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "بازبینی بهبود",
   "wakeKindStopped": "نگه داشته شد، چون یک شخص اجرا را متوقف کرد.",
   "wakeKindAttempts": "ارسال سه بار ناموفق بود.",
-  "wakeKindAgentDeleted": "عامل دیگر وجود ندارد.",
-  "wakeKindAgentNotDispatchable": "عامل بازنشسته شده است.",
-  "wakeKindAgentPaused": "عامل مکث شده است.",
+  "wakeKindAgentDeleted": "گفتگو دیگر وجود ندارد.",
+  "wakeKindAgentNotDispatchable": "گفتگوی فرعی بسته شده است.",
+  "wakeKindConversationArchived": "گفتگو بایگانی شده است.",
   "wakeKindPersonRemoved": "شخصی که این برای او کار می‌کند فضای کاری را ترک کرده است.",
   "wakeKindBudgetBlocked": "یک بودجه اجرا را مسدود می‌کند.",
   "wakeKindTakeOver": "یک شخص درخت کار (worktree) را در اختیار گرفته است.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "راه‌اندازی مجدد سرور اجرا را متوقف کرد.",
   "wakeKindServerRestarted": "سرور در حین اجرای یک شخص راه‌اندازی مجدد شد.",
   "wakeKindGuardFailed": "یک بررسی پیش از ارسال ناموفق بود.",
-  "wakeKindLimit": "در انتظار محدودیت مصرف ارائه‌دهنده.",
+  "wakeKindLimit": "در انتظار بازنشانی محدودیت مصرف ارائه‌دهنده.",
   "wakeKindLimitRunLive": "در انتظار پایان اجرای در محدودیت مصرف.",
   "wakeKindWakeMissed": "در زمانی که سرور خاموش بود از دست رفت.",
   "wakeKindPipelineRunEnded": "اجرای پایپ‌لاینش پایان یافت.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "ارسال پیام‌های نگه‌داشته‌شده",
   "heldSteeringDelete": "حذف پیام نگه‌داشته‌شده",
   "heldSteeringReleased": "{count, plural, =0{چیزی نگه داشته نشده بود.} =1{1 پیام نگه‌داشته‌شده ارسال شد.} other{{count} پیام نگه‌داشته‌شده ارسال شد.}}",
-  "workAgentUnknown": "یک عامل",
-  "workFeedWoke": "{count, plural, =1{{agent} بیدار شد} other{{agent} را برای {count} مورد در انتظار بیدار کرد}}",
-  "workFeedWakeSkipped": "بیدارباشی برای {agent} ارسال نشد.",
-  "workFeedWakeMissed": "بیدارباشی برای {agent} در زمانی که سرور خاموش بود از دست رفت.",
-  "workFeedScheduleCreated": "زمان‌بندی برای {agent} تنظیم شد.",
-  "workFeedScheduleEnded": "زمان‌بندی {agent} پایان یافت.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{بررسی‌کننده را بیدار کرد} unnamed{عامل این گفتگو را بیدار کرد} other{{agent} را بیدار کرد}}} other{{who, select, checker{بررسی‌کننده را برای {count} مورد در انتظار بیدار کرد} unnamed{عامل این گفتگو را برای {count} مورد در انتظار بیدار کرد} other{{agent} را برای {count} مورد در انتظار بیدار کرد}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{بیدارباشی برای بررسی‌کننده ارسال نشد.} unnamed{بیدارباشی برای عامل این گفتگو ارسال نشد.} other{بیدارباشی برای {agent} ارسال نشد.}}",
+  "workFeedWakeMissed": "{who, select, checker{بیدارباشی برای بررسی‌کننده در زمانی که سرور خاموش بود از دست رفت.} unnamed{بیدارباشی برای عامل این گفتگو در زمانی که سرور خاموش بود از دست رفت.} other{بیدارباشی برای {agent} در زمانی که سرور خاموش بود از دست رفت.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{زمان‌بندی برای عامل این گفتگو تنظیم شد.} other{زمان‌بندی برای {agent} تنظیم شد.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{زمان‌بندی عامل این گفتگو پایان یافت.} other{زمان‌بندی {agent} پایان یافت.}}",
   "workFeedOpenSchedule": "باز کردن زمان‌بندی",
-  "workFeedNoteFromAgent": "{agent} این یادداشت را با کلمات خودش برای خودش گذاشت:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{عامل این گفتگو این یادداشت را با کلمات خودش برای خودش گذاشت:} other{{agent} این یادداشت را با کلمات خودش برای خودش گذاشت:}}",
   "workFeedNoteFromPerson": "یادآوری‌ای که یک شخص تنظیم کرد:",
   "workFeedLimitParkHeld": "در محدودیت مصرف {provider} مکث شد. محدودیت در {time} بازنشانی می‌شود.",
   "workFeedLimitParkPending": "در محدودیت مصرف {provider} مکث شد. در {time} خودبه‌خود ازسر گرفته می‌شود.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "دیگر در محدودیت مصرف {provider} در انتظار نیست.",
   "workFeedLimitParkResume": "ازسرگیری",
   "workFeedLimitParkCancel": "لغو",
-  "workFeedStillInFlight": "وضعیتی که پس از فشرده‌سازی گفتگو به {agent} داده شد",
+  "workFeedStillInFlight": "{who, select, unnamed{وضعیتی که پس از فشرده‌سازی گفتگو به عامل این گفتگو داده شد} other{وضعیتی که پس از فشرده‌سازی گفتگو به {agent} داده شد}}",
   "workFeedShowDetails": "نمایش جزئیات",
   "workFeedHideDetails": "پنهان کردن جزئیات",
   "workFeedCommandRefused": "این فرمان رد شد.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "فقط شخصی که این هدف را شروع کرده می‌تواند این کار را انجام دهد.",
   "goalRefusalNotPaused": "ابتدا هدف را مکث کنید.",
   "goalRefusalContractInvalid": "قرارداد هدف خوانده نمی‌شود.",
-  "goalRefusalCheckerUnknown": "هیچ عاملی با این نام وجود ندارد.",
-  "goalRefusalCheckerAmbiguous": "بیش از یک عامل این نام را دارد. از شناسه آن استفاده کنید.",
-  "goalRefusalCheckerIsGoalAgent": "بررسی‌کننده باید عاملی غیر از عاملی باشد که کار را انجام می‌دهد.",
   "goalRefusalCommandInvalid": "این فرمان /goal خوانده نمی‌شود.",
   "goalCardWorking": "در حال کار · بخش {segment}",
   "goalCardWaiting": "انتظار برای بیدارباش بعدی‌اش",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "ادعایش مبنی بر انجام‌شدن منتظر یک بررسی است.",
   "goalHoldDetailLimitParks": "خیلی زیاد به محدودیت‌های مصرف خورده است. آن را بررسی کنید، سپس ازسرگیری کنید.",
   "goalHoldDetailInput": "در انتظار پاسخ در گفتگو.",
-  "peerAsksSection": "پرسش‌ها",
-  "peerAskTo": "به {agent}",
-  "peerAskKindAsk": "پرسش",
-  "peerAskKindConsult": "مشورت",
-  "peerAskKindReview": "بازبینی",
-  "peerAskStatusPending": "در انتظار",
-  "peerAskStatusAnswered": "پاسخ داده شد",
-  "peerAskStatusFailed": "ناموفق",
-  "peerAskStatusExpired": "منقضی شد",
-  "peerAskStatusCancelled": "لغو شد",
-  "peerAskAsked": "پرسیده شد {time}",
-  "peerAskExpires": "انقضا {time}",
-  "peerAskPromised": "پاسخ را قول داد",
-  "peerAskBackground": "در پس‌زمینه",
-  "peerAskCancel": "لغو پرسش",
-  "peerAskAlreadySettled": "این پرسش قبلاً تکلیفش روشن شده است.",
   "slashHintGoal": "روی یک هدف کار کنید تا انجام شود. پرچم‌ها: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "یک کار را در هر فاصله زمانی یا با سرعت عامل تکرار کنید",
   "slashHintSchedule": "کار را بعداً اجرا کنید: مثلاً بعد از 2h، ساعت 09:00 یا با cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "فقط مدیر فضای کاری می‌تواند درباره این پیشنهاد تصمیم بگیرد.",
   "improvementKindMemoryFact": "واقعیت حافظه",
   "improvementKindPolicy": "سیاست",
-  "improvementKindAgentNote": "یادداشت عامل",
   "improvementKindSkillEdit": "تغییر مهارت",
   "improvementKindSkillNew": "مهارت جدید",
-  "improvementScopeAgent": "این عامل",
   "improvementScopeRepository": "این مخزن",
   "improvementScopeWorkspace": "کل فضای کاری",
   "improvementStatusProposed": "پیشنهادشده",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "توقف و پرسیدن وقتی",
   "goalContractStopWhenHint": "یک مهاجرت داده‌ها را حذف می‌کند",
   "goalContractEditTitle": "ویرایش معنای انجام‌شدن",
-  "goalCheckerTitle": "چه کسی این هدف را بررسی می‌کند",
   "goalCheckerLabel": "بررسی‌کننده",
   "goalCheckerNone": "بدون بررسی‌کننده جداگانه",
   "goalCheckerNoneWeaker": "بدون بررسی‌کننده جداگانه، عامل کار خودش را بازبینی می‌کند و موارد کمتری را می‌گیرد.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "مالک: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 اجرا} other{{runs} اجرا}}، {skips, plural, =0{بدون رد شدن} =1{1 رد شدن} other{{skips} رد شدن}}",
   "scheduleExpires": "پایان {time}",
+  "scheduleHeldSince": "نگه‌داشته‌شده از {time}: گفتگو متوقف شد. یک پیام در آن، یا از سرگیری بیدارباش‌های نگه‌داشته‌شده‌اش، اجازه می‌دهد دوباره اجرا شود.",
   "scheduleNextFires": "بعدی: {times}",
   "schedulesTitle": "زمان‌بندی‌ها",
   "schedulesSubtitle": "زمان‌بندی‌ها، حلقه‌ها و پایش‌هایی که عامل‌ها را بیدار می‌کنند.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "یک فضا انتخاب کنید",
   "scheduleConversationLabel": "گفتگو",
   "scheduleConversationHint": "یک گفتگو انتخاب کنید",
-  "scheduleAgentLabel": "عامل",
-  "scheduleAgentHint": "انتخاب کنید چه کسی بیدار شود",
   "scheduleNoteLabel": "هر اجرا از چه شروع می‌شود",
   "scheduleNoteHint": "آنچه شب تغییر کرده را خلاصه کنید و هر مورد مسدودشده را علامت بزنید.",
   "scheduleExpiresInDays": "پایان بعد از (روز)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "ازسرگیری",
   "scheduleOpenChainRoot": "باز کردن اولین زمان‌بندی این زنجیره",
   "scheduleSectionFacts": "جزئیات",
-  "scheduleFactAgent": "بیدار می‌کند",
   "scheduleFactConversation": "در",
   "scheduleConversationUnknown": "گفتگویی که ممکن است نبینید",
   "scheduleFactOwner": "مالک",
   "scheduleNoOwner": "هیچ‌کس",
   "scheduleFactNextFires": "زمان‌های اجرای بعدی",
   "scheduleFactNext": "اجرای بعدی",
+  "scheduleFactHeld": "نگه‌داشته‌شده",
   "scheduleFactLast": "آخرین اجرا",
   "scheduleFactRuns": "اجراها",
   "scheduleRunsNoCap": "{count, plural, =1{1 اجرا، بدون سقف} other{{count} اجرا، بدون سقف}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "به‌عنوان مدیر، شما درباره این مورد تصمیم می‌گیرید: یک مهارت یا سیاست را برای کل فضای کاری تغییر می‌دهد.",
   "improvementNeedsCampaign": "پیش از پذیرفتن این تغییر مهارت، یک ارزیابی قبول‌شده اجرا کنید.",
   "improvementsBackToList": "همه بهبودها",
-  "improvementMeta": "{kind} · {scope} · پیشنهاد از {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "پذیرفتن",
   "improvementAcceptedDone": "پذیرفته شد.",
   "improvementReject": "رد",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "محدودیت‌های زمان‌بندی",
   "dispatchLimitsSubtitle": "سقف تعداد زمان‌بندی‌ها و پایش‌هایی که عامل‌ها می‌توانند داشته باشند، و پیش‌فرض‌هایشان.",
   "dispatchLimitRange": "1 تا {max}",
-  "dispatchLimitPerConversation": "برای هر عامل در یک گفتگو",
-  "dispatchLimitPerConversationHelp": "زمان‌بندی‌های فعال یا مکث‌شده‌ای که یک عامل می‌تواند در یک گفتگو داشته باشد.",
-  "dispatchLimitPerAgent": "برای هر عامل",
-  "dispatchLimitPerAgentHelp": "زمان‌بندی‌های فعال یا مکث‌شده‌ای که یک عامل می‌تواند در کل فضای کاری داشته باشد.",
+  "dispatchLimitPerConversation": "برای هر گفتگو",
+  "dispatchLimitPerConversationHelp": "زمان‌بندی‌های فعال یا مکث‌شده‌ای که یک گفتگو می‌تواند داشته باشد.",
   "dispatchLimitPerWorkspace": "در فضای کاری",
   "dispatchLimitPerWorkspaceHelp": "زمان‌بندی‌های فعال یا مکث‌شده در کل فضای کاری.",
   "dispatchLimitCostCap": "سقف هزینه پیش‌فرض (دلار)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "در {zone}، منطقه زمانی بالا.",
   "dispatchDigestHourRange": "0 تا 23",
   "goalRecordCrumb": "هدف",
-  "goalNodeNeedsAgent": "عاملی را که هدف را پیگیری می‌کند انتخاب کنید.",
   "goalNodeNeedsObjective": "هدف را بنویسید.",
   "goalNodeContractInvalid": "قرارداد یک فیلد بیشتر از حد مجاز دارد؛ تا رفع نشود ذخیره نمی‌شود.",
   "goalNodeBudget": "بودجه (دلار)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "هدف",
   "pipelineRunGoalStep": "مرحله {step} یک هدف را پیگیری می‌کند",
   "pipelineRunOpenGoal": "باز کردن هدف",
-  "pipelineRunHeldBudget": "این اجرا نگه داشته شده است: هماهنگی آن به سقف هزینه‌اش رسیده است.",
+  "pipelineRunHeldBudget": "این اجرا نگه‌داشته شده است: به سقف هزینه‌اش رسیده است.",
   "pipelineRunHeldOther": "این اجرا نگه داشته شده است ({reason}).",
   "pipelineRunHeldSpent": "{spent} از {cap} خرج شده است. سقف را افزایش دهید و اجرا ادامه می‌یابد.",
   "pipelineRunRaiseCap": "افزایش سقف",
-  "pipelineRunRaiseCapTitle": "افزایش سقف هماهنگی",
+  "pipelineRunRaiseCapTitle": "افزایش سقف هزینهٔ اجرا",
   "pipelineRunCapRaised": "سقف افزایش یافت. اجرا به‌زودی ادامه می‌یابد.",
   "goalLaunchChecks": "بررسی‌ها",
   "goalLaunchChecksHelp": "فرمان‌هایی که باید موفق شوند تا هدف بتواند تمام شود. اختیاری.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "بعد از محدودیت مصرف {provider} ازسر گرفته نشد ({time}).",
   "workFeedCommandRefusedNamed": "فرمان /{command} رد شد.",
   "improvementRefusalQueued": "یک بازبینی از این گفتگو هم‌اکنون در انتظار اجرا است.",
-  "improvementRefusalAgentNotFound": "این عامل جزو عامل‌های این فضای کاری نیست.",
   "workRefusalWakeQueueFull": "هم‌اکنون بیدارباش‌های زیادی اینجا در انتظارند. بعد از اجرای برخی، دوباره تلاش کنید.",
-  "orchestrationRefusalCapInvalid": "سقف جدید باید بالاتر از سقف فعلی و هزینه‌شده باشد و حداکثر $1,000.",
-  "orchestrationRefusalCapChanged": "یک نفر زودتر سقف را افزایش داد. سقف جدید را بررسی کنید و دوباره تلاش کنید.",
   "workFeedCapRaised": "{person} سقف هزینه اجرای نگه‌داشته‌شده را از {oldCap} به {newCap} افزایش داد.",
   "workFeedPersonUnknown": "یک شخص",
   "workFeedApplyIncomplete": "تغییر پذیرفته‌شده مهارت {skill} تمام نشد، چون مهارت در این میان تغییر کرد. پیشنهاد برگشت داده شد.",
   "workFeedOpenImprovement": "باز کردن بهبود",
-  "peerAskFailNoOutput": "بدون پاسخ تمام شد.",
-  "peerAskFailRunFailed": "اجرایش ناموفق بود.",
-  "peerAskFailStoppedByPerson": "یک شخص اجرایش را متوقف کرد.",
-  "peerAskFailBudget": "اجرایش به بودجه‌اش رسید.",
-  "peerAskFailSilence": "اجرایش بی‌صدا ماند و متوقف شد.",
-  "peerAskFailUsageLimit": "اجرایش در محدودیت مصرف ارائه‌دهنده متوقف شد.",
-  "peerAskFailNotDelivered": "پرسش هرگز تحویل داده نشد.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 پیام در محدودیت مصرف نگه‌داشته شد} other{{count} پیام در محدودیت مصرف نگه‌داشته شد}}",
-  "wakeKindRuleFolded": "یک رویداد بعدی جایگزینش شد.",
+  "wakeKindRuleFolded": "یک رویداد بعدی همان پایش جایش را گرفت.",
   "goalCardWaitingNext": "در انتظار کاری که خودش راه انداخته · تا {time} دوباره بررسی می‌کند",
   "raiseCapAtMost": "حداکثر {max} وارد کنید.",
   "raiseCapNowAt": "سقف هم‌اکنون {cap} است.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "روزهای هفته ساعت 09:00",
   "schedulePresetDaily": "هر روز ساعت 09:00",
   "schedulePresetHourly": "هر ساعت، سر ساعت",
-  "orchestrationRefusalNotYours": "فقط شخصی که این اجرا از طرف او کار می‌کند می‌تواند آن را تغییر دهد.",
   "heldSteeringLimitNote": "این‌ها وقتی ارسال می‌شوند که شخصی که اجرا برایش کار می‌کند آن را ازسرگیری کند. اگر ظرف 7 روز پس از بازنشانی ازسرگیری نشود، برای همان شخص نگه‌داشته می‌شوند.",
   "heldSteeringLimitResetsAt": "محدودیت مصرف در {time} بازنشانی می‌شود. این‌ها وقتی ارسال می‌شوند که شخصی که اجرا برایش کار می‌کند آن را ازسرگیری کند.",
   "workFeedLimitParkExpires": "انقضا {time}",
-  "workFeedSchedulePaused": "{person} زمان‌بندی {agent} را متوقف کرد.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} زمان‌بندی عامل این گفتگو را متوقف کرد.} other{{person} زمان‌بندی {agent} را متوقف کرد.}}",
   "goalCardApproveNotYours": "فقط شخصی که اجرای پایپ‌لاین را شروع کرده می‌تواند تکمیل این هدف را تأیید کند.",
   "goalCardObjective": "خودِ هدف",
-  "planNeedsWrite": "تأیید یا تغییر این طرح به دسترسی نوشتن در همهٔ مخزن‌های این فضا نیاز دارد. یک مدیر فضای کاری می‌تواند این دسترسی را بدهد.",
   "scheduleSpentWithChain": "{spent} از {cap}، با احتساب هر زمان‌بندی در زنجیره‌اش",
   "mcpServersSettingsSubtitle": "سرور MCP داخلی و سرورهای MCP که ابزارهایشان را اجراهای عامل این فضای کاری دریافت می‌کنند.",
   "mcpPersonalServers": "سرورهای MCP شما",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (تأیید‌نشده)",
   "prRowSelect": "انتخاب {title}",
   "prTableSelectAll": "انتخاب همه pull requestها",
-  "planVersionRewind": "بازگشت به نسخه {version}",
   "messageAuthorYou": "شما",
   "systemMessageLabel": "سیستم: {content}",
   "retryUploadNamed": "تلاش مجدد برای بارگذاری {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "شروع و پایان، با قالب ۲۴ ساعته.",
   "settingsMembersInviteAdminOnly": "فقط مدیر فضای کاری می‌تواند عضو دعوت کند.",
   "accountPoolNeedsSecondAccount": "برای تنظیم چرخش، یک حساب دوم اضافه کنید.",
-  "settingsCountOfTotalOn": "{count} از {total} روشن",
   "settingsSandboxBackendNeedsSandboxing": "برای انتخاب بک‌اند، sandboxing را روشن کنید.",
   "settingsPreviewSampleHeading": "pull request آماده بررسی است",
   "settingsPreviewSampleBody": "دو عامل تغییراتشان را تمام کردند و همه بررسی‌ها موفق بودند.",

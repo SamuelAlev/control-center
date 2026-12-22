@@ -50,7 +50,6 @@ class MemoryDomainDao extends DatabaseAccessor<WorkspaceDatabase>
           (_) => MemoryDomainsTableCompanion(
             label: entry.label,
             description: entry.description,
-            createdByRole: entry.createdByRole,
           ),
           target: [memoryDomainsTable.name],
         ),

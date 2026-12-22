@@ -47,7 +47,6 @@ Map<String, dynamic> jobToWire(Job j) => {
   'attempts': j.attempts,
   'maxAttempts': j.maxAttempts,
   'error': j.error,
-  'agentId': j.agentId,
   'conversationId': j.conversationId,
   'createdAt': j.createdAt.toIso8601String(),
   'startedAt': j.startedAt?.toIso8601String(),

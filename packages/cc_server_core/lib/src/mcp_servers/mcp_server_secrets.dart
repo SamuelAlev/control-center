@@ -9,7 +9,9 @@ import 'package:cc_mcp_client/cc_mcp_client.dart';
 /// browser sign-ins, kept in the server's owner-only secrets store and never
 /// in a database row.
 ///
-/// Value slots are `mcp_server:<scope>:<id>:<env|header>:<name>` and sign-in
+/// Value slots are `mcp_server:<scope>:<id>:<env|header>:<name>`, the secret
+/// of a server's pre-registered OAuth client is
+/// `mcp_server:<scope>:<id>:oauth:client_secret`, and sign-in
 /// slots `mcp_oauth:<scope>:<server origin>`, with the scope `ws:<workspaceId>`
 /// for the workspace's servers or `wsu:<workspaceId>:<userId>` for one
 /// member's own. `:` appears in no id, environment variable or header name,
@@ -37,6 +39,9 @@ class McpServerSecrets {
   static String _headerKey(McpServerDefinition d, String name) =>
       '${_serverPrefix(d)}header:${name.toLowerCase()}';
 
+  static String _oauthClientSecretKey(McpServerDefinition d) =>
+      '${_serverPrefix(d)}oauth:client_secret';
+
   /// The sign-ins of one audience: the workspace's servers ([userId] null)
   /// or one member's own. Each audience has its own, so a member's sign-in
   /// is never sent on the workspace's connection to the same origin.
@@ -53,7 +58,9 @@ class McpServerSecrets {
 
   /// Applies [draft]'s values to [saved], the definition as just stored.
   /// [previous] is what it replaced: a change of transport drops every value
-  /// it had, and names [saved] no longer carries are deleted.
+  /// it had, and names [saved] no longer carries are deleted. The OAuth
+  /// client's secret is written when the draft sends one and deleted when
+  /// [saved] keeps none.
   Future<void> apply({
     required McpServerDefinition saved,
     required McpServerDefinition? previous,
@@ -77,7 +84,14 @@ class McpServerSecrets {
       for (final entry in draft.headerSet.entries) {
         await _secrets.write(_headerKey(saved, entry.key), entry.value);
       }
+      final clientSecret = draft.oauthClientSecret;
+      if (!saved.hasOauthClientSecret) {
+        await _secrets.delete(_oauthClientSecretKey(saved));
+      } else if (clientSecret != null) {
+        await _secrets.write(_oauthClientSecretKey(saved), clientSecret);
+      }
     } else {
+      await _secrets.delete(_oauthClientSecretKey(saved));
       for (final entry in draft.envSet.entries) {
         await _secrets.write(_envKey(saved, entry.key), entry.value);
       }
@@ -127,6 +141,14 @@ class McpServerSecrets {
     bool publicOnly = false,
   }) async {
     final values = await resolve(definition);
+    // A secret missing from the store (a secrets file restored without it)
+    // reads as none: the provider then refuses the client, visibly.
+    final clientSecret = definition.hasOauthClientSecret
+        ? await _secrets.read(_oauthClientSecretKey(definition))
+        : null;
+    final oauthClientSecret = clientSecret == null || clientSecret.isEmpty
+        ? null
+        : clientSecret;
     return switch (definition.transport) {
       McpServerTransport.stdio => McpServerConfig.stdio(
         name: definition.name,
@@ -141,6 +163,8 @@ class McpServerSecrets {
         url: definition.url!,
         headers: values.headers,
         enabled: definition.enabled,
+        oauthClientId: definition.oauthClientId,
+        oauthClientSecret: oauthClientSecret,
         source: source,
       ).copyWith(publicOnly: publicOnly),
       McpServerTransport.sse => McpServerConfig.sse(
@@ -148,6 +172,8 @@ class McpServerSecrets {
         url: definition.url!,
         headers: values.headers,
         enabled: definition.enabled,
+        oauthClientId: definition.oauthClientId,
+        oauthClientSecret: oauthClientSecret,
         source: source,
       ).copyWith(publicOnly: publicOnly),
     };

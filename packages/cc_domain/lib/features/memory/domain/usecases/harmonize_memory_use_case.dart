@@ -36,7 +36,6 @@ class HarmonizeMemoryUseCase {
       for (final f in facts)
         shmr.ShmrItem(
           factId: f.id,
-          agentId: f.authoredByAgentId ?? '',
           topic: f.topic,
           content: f.content,
           confidence: f.confidence,

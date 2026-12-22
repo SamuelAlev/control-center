@@ -78,3 +78,20 @@ bool messageCountsTowardContextBudget(Message message) {
   }
   return true;
 }
+
+/// The metadata `kind` of a comment an agent posted on a ticket
+/// (`comment_on_ticket`): a row for the people in the ticket's discussion,
+/// never history ([messageInHistory]).
+const String ticketCommentKind = 'ticket_comment';
+
+/// Whether [message] is in the history a run of its conversation reads.
+///
+/// A conversation's history is its own feed: a child conversation reads only
+/// its own turns, because they are the only turns in it. Agent traffic is
+/// never history: a message between conversations (`agent_message`)
+/// reaches its recipient once, inside a wake's data envelope, and is not
+/// replayed raw. Neither is an agent's comment on a ticket
+/// ([ticketCommentKind]), which another conversation's agent may have
+/// written.
+bool messageInHistory(Message message) =>
+    !message.isAgentMessage && message.metadata?['kind'] != ticketCommentKind;

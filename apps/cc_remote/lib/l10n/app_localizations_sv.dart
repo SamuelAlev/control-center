@@ -528,13 +528,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get reassign => 'Tilldela om';
 
   @override
-  String get noAgents => 'Inga agenter';
-
-  @override
-  String get noAgentsDescription =>
-      'Tilldela en agent från den här arbetsytan.';
-
-  @override
   String get statusOpen => 'Öppen';
 
   @override
@@ -963,9 +956,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mobilePermissions => 'Behörigheter och granskningslogg';
 
   @override
-  String get mobilePlans => 'Planer';
-
-  @override
   String get mobileGoals => 'Övervakade mål';
 
   @override
@@ -1120,9 +1110,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'Tilldelade';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'Kunde inte läsa in agenter';
-
-  @override
   String get mobileTicketSearch => 'Sök ärenden';
 
   @override
@@ -1184,16 +1171,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get permissionWorkspaceScope => 'Arbetsyta';
 
   @override
-  String get permissionAgentScope => 'Agent';
-
-  @override
   String get permissionSpaceScope => 'Yta';
-
-  @override
-  String get permissionAgentContext => 'Agent som agerar på ytan';
-
-  @override
-  String get permissionNoAgentContext => 'Ingen agent vald';
 
   @override
   String get permissionTargetsFailed => 'Kunde inte läsa in objekt för nivån';
@@ -1271,10 +1249,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'Gäller på den här nivån utan åtgärdsargument. Villkorade behörigheter nedan gäller bara matchande förfrågningar. Servern fattar det slutliga beslutet.';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'Ingen agent vald. Agentspecifika regler visas först när du väljer en agent ovan.';
 
   @override
   String get permissionScopedGrants => 'Regler på den här nivån';
@@ -1420,29 +1394,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kunde inte läsa in behörighetshistoriken';
 
   @override
-  String get mobilePlansLoadFailed => 'Kunde inte läsa in planer';
-
-  @override
-  String get mobilePlansEmpty => 'Inga planer ännu';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'Planer som agenter skickar in visas här för granskning.';
-
-  @override
-  String get mobilePlanTitle => 'Plan';
-
-  @override
   String get mobilePlanMissing =>
       'Den här planen är inte längre tillgänglig i den här arbetsytan.';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count steg';
-  }
-
-  @override
-  String get mobilePlanDraft => 'Utkast';
 
   @override
   String get mobilePlanProposed => 'Väntar på granskning';
@@ -1455,26 +1408,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'Ersatt';
-
-  @override
-  String get mobilePlanExecuting => 'Körs';
-
-  @override
-  String get mobilePlanSynthesizing => 'Syntetiserar';
-
-  @override
-  String get mobilePlanCompleted => 'Slutförd';
-
-  @override
-  String get mobilePlanFailed => 'Misslyckades';
-
-  @override
-  String get mobilePlanCancelled => 'Avbruten';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'Revision $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'Steg';
@@ -1492,72 +1425,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'Beräknas kosta högst $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => 'Välj';
-
-  @override
-  String get mobilePlanSelected => 'Vald';
-
-  @override
-  String get mobilePlanEstimate => 'Beräkna kostnad';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'Beräkna planens kostnad innan du godkänner körningen.';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'Beräknad kostnad: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'inte tillgänglig';
-
-  @override
-  String get mobilePlanNoHardCap => 'inget fast tak';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'Den beräknade kostnaden överskrider den inställda budgeten. Granska innan du godkänner.';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'Kostnadsberäkningen gäller hela planen. Valda steg kan kosta mindre.';
-
-  @override
-  String get mobilePlanConfirmAll => 'Starta hela planen?';
-
-  @override
-  String get mobilePlanConfirmSelected => 'Starta valda steg?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'Godkännandet startar körningen och kan medföra kostnader. Beräknad övre kostnad: $cost. Budgettak: $cap.';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'Godkänn alla och kör';
-
-  @override
-  String get mobilePlanApproveSelected => 'Godkänn valda och kör';
-
-  @override
-  String get mobilePlanWiden => 'Godkänn fler steg';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'Tillåt körning av ytterligare $count steg? De kan medföra kostnader. Befintligt kostnadstak för körningen: $cap.';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'Planen ändrades under granskningen. Öppna den senaste revisionen och beräkna kostnaden igen.';
-
-  @override
   String get mobilePlanReject => 'Avvisa plan';
 
   @override
@@ -1565,28 +1432,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Avvisa den här planen? Den kommer inte att köras.';
 
   @override
-  String get mobilePlanStop => 'Stoppa körning';
+  String get mobilePlanApproveAndRun => 'Godkänn och kör';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'Stoppa körningen av den här planen? Redan slutfört arbete ångras inte.';
+  String get mobilePlanApproveConfirmTitle => 'Godkänn den här planen?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'Körning: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'Godkännandet har tagits emot. Väntar på att körningen registreras…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '$completed av $total körningssteg slutförda';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'Öppna samtal';
+  String get mobilePlanApproveConfirm =>
+      'Samtalets agent börjar utföra den nu. Körningen kan medföra kostnader.';
 
   @override
   String get mobileGoalsTitle => 'Övervakade mål';
@@ -1669,18 +1522,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'Skapa en yta innan du startar ett mål.';
-
-  @override
-  String get mobileGoalChooseAgent => 'Kör med agent';
-
-  @override
-  String get mobileGoalNoAgents =>
-      'Lägg till en aktiv agent innan du startar ett mål.';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '$name har valts';
-  }
 
   @override
   String get mobileGoalObjectiveHint =>
@@ -1870,9 +1711,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mobileSpacesName => 'Ytnamn';
 
   @override
-  String get mobileSpacesAgents => 'Agenter';
-
-  @override
   String get mobileSpacesMembers => 'Personer';
 
   @override
@@ -1894,16 +1732,32 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mobileSpacesMode => 'Läge';
 
   @override
-  String get mobileSpacesModeChat => 'Chatt';
+  String get modeAgent => 'Agent';
 
   @override
-  String get mobileSpacesModeReview => 'Granska (skrivskyddat)';
+  String get modeReview => 'Granskning';
 
   @override
-  String get mobileSpacesModePlan => 'Planera (skrivskyddat)';
+  String get modePlan => 'Plan';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'Orkestrera';
+  String get modeOrchestrate => 'Orkestrera';
+
+  @override
+  String get modeAgentDescription =>
+      'Arbetar med uppgiften själv: läser, redigerar filer och kör kommandon.';
+
+  @override
+  String get modePlanDescription =>
+      'Läser och föreslår en plan för dig att godkänna. Ändrar ingenting förrän du gör det.';
+
+  @override
+  String get modeReviewDescription =>
+      'Granskar arbetet och rapporterar fynd. Ändrar ingenting.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Delegerar arbetet till delsamtal och övervakar dem. Kan inte redigera filer eller köra kommandon själv.';
 
   @override
   String get mobileSpacesAutonomy => 'Åsidosätt autonomi';
@@ -1956,9 +1810,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'Agenten körs';
-
-  @override
-  String get mobileSpacesNoAgents => 'Inga agenter i den här arbetsytan';
 
   @override
   String get mobileSpacesNoMembers => 'Inga andra medlemmar i arbetsytan';
@@ -2160,9 +2011,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get progressContext => 'Kontext och gränser';
 
   @override
-  String get progressNoAgent => 'Ingen agent att inspektera';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window token';
   }
@@ -2182,11 +2030,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '$percent% av kontextfönstret';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'Inställd månadsgräns för agenten: $amount';
   }
 
   @override
@@ -2218,7 +2061,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get progressContextDeferred => 'Uppskjutna verktyg';
 
   @override
-  String get progressContextSubagents => 'Subagenter';
+  String get progressContextSubagents => 'Delsamtal';
 
   @override
   String get progressContextRunner => 'Extern körare';
@@ -2286,6 +2129,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'Öppna plan';
+
+  @override
+  String get progressHidePlan => 'Dölj plan';
 
   @override
   String progressOpenDiff(String label) {
@@ -2554,7 +2400,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Körningen stoppades eftersom kontot inte längre autentiseras. Logga in igen och försök sedan med turen igen.';
+      'Körningen stoppades eftersom inget Claude Code-konto är inloggat, eller för att inloggningen inte längre fungerar. Logga in under Inställningar → Server → Modellleverantörer och försök sedan med turen igen.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2562,7 +2408,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Körningen stoppades eftersom leverantörens inloggningsuppgifter inte längre fungerar. Anslut den igen under Inställningar → Leverantörer och försök sedan med turen igen.';
+      'Körningen stoppades eftersom leverantörens inloggningsuppgifter inte längre fungerar. Anslut dem igen under Inställningar → Server → Modellleverantörer och försök sedan med turen igen.';
 
   @override
   String get permissionHostExecution => 'Kör kommandon på värden';
@@ -2953,13 +2799,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get wakeKindAttempts => 'Leveransen misslyckades tre gånger.';
 
   @override
-  String get wakeKindAgentDeleted => 'Agenten finns inte längre.';
+  String get wakeKindAgentDeleted => 'Samtalet finns inte längre.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Agenten är pensionerad.';
+  String get wakeKindAgentNotDispatchable => 'Delsamtalet har stängts.';
 
   @override
-  String get wakeKindAgentPaused => 'Agenten är pausad.';
+  String get wakeKindConversationArchived => 'Samtalet är arkiverat.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3061,7 +2907,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'Den här agenten har redan ett aktivt mål.';
+      'Det här samtalet har redan ett aktivt mål.';
 
   @override
   String get goalRefusalNotInReview => 'Målet väntar inte på granskning.';
@@ -3088,16 +2934,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalRefusalContractInvalid => 'Målets kontrakt kan inte läsas.';
 
   @override
-  String get goalRefusalCheckerUnknown => 'Ingen agent har det namnet.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => 'Mer än en agent har det namnet.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Granskaren måste vara en annan agent än den som utför arbetet.';
-
-  @override
   String get goalRefusalCommandInvalid => 'Det här målet kan inte läsas:';
 
   @override
@@ -3121,7 +2957,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'Det här samtalet eller den här agenten har redan så många scheman som det får ha.';
+      'Det här samtalet har redan så många scheman som det får ha.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'Tiden kan inte läsas.';
@@ -3395,10 +3231,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf =>
-      'Verifierad av sig själv (ingen separat granskare)';
-
-  @override
   String get goalClosedByPerson => 'Stängd av en person utan godkänd kontroll';
 
   @override
@@ -3596,11 +3428,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scheduleStatusEnded => 'Avslutat';
 
   @override
-  String scheduleWakes(String agent) {
-    return 'Väcker $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'Nästa körning $time';
   }
@@ -3766,23 +3593,30 @@ class AppLocalizationsSv extends AppLocalizations {
   String get wakeOriginImprovementReview => 'Förbättringsgranskning';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Svar från $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Svar från det överordnade samtalet',
+      'other': 'Svar från $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Meddelande från $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Meddelande från det överordnade samtalet',
+      'other': 'Meddelande från $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Klart arbete från $agent';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return 'För $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Klart arbete från det överordnade samtalet',
+      'other': 'Klart arbete från $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3979,10 +3813,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'En förbättringsgranskning av det här samtalet väntar redan på att köras.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Den agenten finns inte i den här arbetsytan.';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'Meddelanden som parkerats vid en användningsgräns kan inte skickas för hand. De väntar på att den pausade körningen ska återupptas.';
 
@@ -4015,43 +3845,82 @@ class AppLocalizationsSv extends AppLocalizations {
       'Parkerade av servern. Du kan ta bort dem.';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Väckte kontrollen för $countString väntande poster',
+      'unnamed':
+          'Väckte det här samtalets agent för $countString väntande poster',
+      'other': 'Väckte $agent för $countString väntande poster',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Väckte kontrollen',
+      'unnamed': 'Väckte det här samtalets agent',
+      'other': 'Väckte $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Väckte $agent för $countString väntande poster',
-      one: 'Väckte $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'En väckning för kontrollen missades medan servern var nere.',
+      'unnamed':
+          'En väckning för det här samtalets agent missades medan servern var nere.',
+      'other': 'En väckning för $agent missades medan servern var nere.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return 'En väckning för $agent missades medan servern var nere.';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'En väckning för kontrollen levererades inte.',
+      'unnamed': 'En väckning för det här samtalets agent levererades inte.',
+      'other': 'En väckning för $agent levererades inte.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return 'En väckning för $agent levererades inte.';
+  String get wakeForChecker => 'För kontrollen';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Schema satt för det här samtalets agent.',
+      'other': 'Schema satt för $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return 'Schema satt för $agent.';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Schemat för det här samtalets agent avslutades.',
+      'other': 'Schemat för $agent avslutades.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '${agent}s schema avslutades.';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return 'Schemanotering från $agent:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Det här samtalets agent lämnade den här anteckningen till sig själv, med egna ord:',
+      'other':
+          '$agent lämnade den här anteckningen till sig själv, med egna ord:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4104,8 +3973,111 @@ class AppLocalizationsSv extends AppLocalizations {
       'Du behöver skrivåtkomst till den här ytans arkiv för att styra en körning som agerar för någon annan.';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name pausade schemat för $agent.';
+  String get refusalPlanAlreadyDecided =>
+      'Den här planen har redan godkänts, avvisats eller ersatts.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Bara ett delsamtal kan stoppas eller stängas på det här sättet.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Det delsamtalet är avslutat och tar inte emot fler meddelanden.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Ett delsamtal kan inte användas här. Välj samtalet det tillhör.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Ett delsamtals läge kan inte ändras.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Ett delsamtal arkiveras tillsammans med samtalet det tillhör. Stäng det i stället.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Ett delsamtal kan inte förgrenas. Förgrena i stället dess huvudsamtal.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Det här samtalet och dess delsamtal har skickat så många meddelanden som en tur tillåter. Försök igen när samtalets nästa tur börjar.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Det här samtalet och dess delsamtal är upptagna. Försök igen om en stund.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Det här samtalet har redan så många delsamtal som det kan hålla. Stäng ett först.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Ett annat delsamtal här har redan den titeln.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Titeln på ett delsamtal måste vara 1 till 80 tecken och får inte vara parent, all eller you.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Arbetsytan kan inte längre köra den modellen. Välj en annan modell och försök igen.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Arbetsytans standardmodell kan inte köras på den här servern. Välj en modell för det här samtalet eller ändra standarden under Inställningar → Arbetsyta → Modeller i skrivbords- eller webbappen.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Arbetsytan kan inte köra den kontrollmodellen. Välj en annan kontroll.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Bara personen agenten arbetar för, eller en arbetsytadministratör, kan svara på den här begäran.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Den här typen av åtgärd frågar alltid. En regel kan inte tillåta den.';
+
+  @override
+  String get refusalStorageBusy =>
+      'Serverns databas är upptagen just nu. Försök igen om en stund.';
+
+  @override
+  String get refusalStorageFull =>
+      'Servern har slut på diskutrymme, så inget kan sparas. Serverägaren måste frigöra lite utrymme.';
+
+  @override
+  String get refusalStorageDamaged =>
+      'Den här arbetsytans data är skadad. Serverägaren måste återställa den från en säkerhetskopia.';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'Den här arbetsytan är skrivskyddad tills serverägaren återställer den från en säkerhetskopia, så ändringar kan inte sparas.';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'Den här datan skrevs av en nyare version av servern. Uppdatera servern och försök sedan igen.';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'Servern hittade en databasfil som den inte skrev. Serverägaren måste kontrollera serverns datamapp.';
+
+  @override
+  String get refusalWorkspaceDeleted => 'Den här arbetsytan togs bort.';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'Den här begäran behandlas fortfarande. Vänta tills den är klar och kontrollera sedan resultatet.';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name pausade schemat för det här samtalets agent.',
+      'other': '$name pausade schemat för $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4113,4 +4085,217 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'Väntar på ditt svar';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'Kunde inte läsa in arbetsytans personer';
+
+  @override
+  String get mobileTicketNoAssignees =>
+      'Ingen i den här arbetsytan att tilldela';
+
+  @override
+  String get mobileTicketUnassign => 'Ta bort tilldelning';
+
+  @override
+  String get ticketStartWithAi => 'Starta med AI';
+
+  @override
+  String get ticketOpenAiConversation => 'Öppna AI-samtal';
+
+  @override
+  String get ticketStartNoModel =>
+      'Ingen modell att starta med. Ange en standardmodell för arbetsytan i skrivbordsappen först.';
+
+  @override
+  String get ticketStartClosed => 'Det här ärendet är stängt.';
+
+  @override
+  String get ticketStartNoSpace =>
+      'Det här ärendet har ingen yta att arbeta i.';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'Ett samtal arbetar redan med det här ärendet.';
+
+  @override
+  String get runSettingsTitle => 'Modell';
+
+  @override
+  String get runSettingsModelsFailed => 'Kunde inte läsa in modeller';
+
+  @override
+  String get runSettingsNoModels =>
+      'Inga modeller finns tillgängliga. Anslut en leverantör i skrivbordsappen.';
+
+  @override
+  String get runSettingsEffort => 'Insats';
+
+  @override
+  String get runSettingsEffortDefault => 'Standard';
+
+  @override
+  String get runSettingsWorkspaceDefault => 'Använd arbetsytans standard';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'Ingen standard för arbetsytan är angiven';
+
+  @override
+  String get runSettingsPickModel => 'Välj en modell';
+
+  @override
+  String get runSettingsProviderSignIn => 'Logga in hos en leverantör';
+
+  @override
+  String get runSettingsProviderMissing => 'Ingen modell tillgänglig';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Ingen modell kan köras i den här arbetsytan än. Logga in hos en modelleverantör under Inställningar → Server → Modellleverantörer i skrivbords- eller webbappen för att chatta med en agent.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Ingen modell kan köras i den här arbetsytan än. Be serverägaren att logga in hos en modelleverantör så att du kan chatta med en agent.';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Listan över modeller som den här arbetsytan kan köra kunde inte läsas. Du kan fortfarande skicka ett meddelande.';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Modelleverantörerna kunde inte läsas just nu, så inga modeller kan visas. Försök igen.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Kunde inte läsa modellerna för $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Modell: $model. Ändra modell';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'standard';
+
+  @override
+  String get agentAssistant => 'Assistent';
+
+  @override
+  String get agentMessageKindQuestion => 'Fråga';
+
+  @override
+  String get agentMessageKindAnswer => 'Svar';
+
+  @override
+  String get agentMessageKindProgress => 'Förlopp';
+
+  @override
+  String get agentMessageKindReport => 'Rapport';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Meddelande från $from till $to';
+  }
+
+  @override
+  String get agentMessageShowMore => 'Visa mer';
+
+  @override
+  String get agentMessageShowLess => 'Visa mindre';
+
+  @override
+  String get progressSubAgentIdle => 'Overksam';
+
+  @override
+  String get progressSubAgentStopped => 'Stoppad';
+
+  @override
+  String get progressSubAgentReadOnly => 'Skrivskyddad';
+
+  @override
+  String get progressStopSubAgent => 'Stoppa';
+
+  @override
+  String get progressChildConversations => 'Delsamtal';
+
+  @override
+  String get progressNoChildConversations =>
+      'Det här samtalets agent har inte startat några delsamtal';
+
+  @override
+  String get progressChildQueued => 'I kö';
+
+  @override
+  String progressOpenChild(String title) {
+    return 'Öppna $title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return 'Stoppa $title?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'Dess pågående körning stoppas. Delsamtalet förblir öppet och körs igen när du skriver i det.';
+
+  @override
+  String get progressCloseChild => 'Stäng';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return 'Stäng $title?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'Dess körning stoppas och dess väntande väckningar avbryts. Dess överordnade samtal kan inte längre skriva till det; om du skriver i det själv öppnas det igen.';
+
+  @override
+  String get progressRunChecker => 'Kontroll';
+
+  @override
+  String get progressRunSubagent => 'Subagent';
+
+  @override
+  String get goalCheckerDefault => 'Standardkontrollant';
+
+  @override
+  String get goalCheckerDefaultDetail =>
+      'Ytans kontrollant, eller samtalets modell';
+
+  @override
+  String goalCheckerModel(String model) {
+    return 'Kontrollerad av $model';
+  }
+
+  @override
+  String get workModel => 'Modell';
+
+  @override
+  String get workModelConversation => 'Samtalets modell';
+
+  @override
+  String get workModelConversationDetail =>
+      'Det samtalet kör med, eller arbetsytans standard';
+
+  @override
+  String get refusalConversationArchived =>
+      'Det här samtalet är arkiverat. Avarkivera det för att starta dess agent igen.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Den här ytan är arkiverad. Återställ den för att starta dess agenter igen.';
+
+  @override
+  String get childStateHeld => 'Parkerad';
+
+  @override
+  String get childStateWaiting => 'Väntar';
+
+  @override
+  String get workRunSettingsMissing =>
+      'Välj först en modell: det här samtalet har ingen och arbetsytan har ingen standard.';
 }

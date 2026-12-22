@@ -2,10 +2,10 @@
 title: Slack và cầu nối chat
 description: Kết nối Slack mà không cần URL công khai, liên kết tài khoản thành viên, tùy chỉnh bot, và điều khiển agent hoặc soạn phiếu từ các luồng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Kết nối một không gian làm việc với **Slack** để đồng đội có thể `@`-nhắc agent, theo dõi phản hồi trong luồng và soạn phiếu ngay từ Slack. Cầu nối kết nối *ra ngoài* qua Socket Mode, nên máy chủ của bạn **không cần URL công khai, tunnel hay cổng mở**.
+Kết nối một không gian làm việc với **Slack** để đồng đội có thể nhắc bot nhằm đưa agent vào việc, theo dõi phản hồi trong luồng và soạn phiếu ngay từ Slack. Cầu nối kết nối *ra ngoài* qua Socket Mode, nên máy chủ của bạn **không cần URL công khai, tunnel hay cổng mở**.
 
 Cần vai trò `owner` hoặc `admin` của không gian làm việc, cùng quyền cài đặt app Slack.
 
@@ -69,7 +69,8 @@ Thao tác này tạo một **bản nháp** riêng đang chờ trong **Cài đặ
 <summary>Xử lý sự cố</summary>
 
 - **`Connection error`:** kiểm tra `invalid_auth` / `token_revoked` (dán lại token) hoặc `missing_scope` (thêm scope, cài lại trong Slack, kết nối lại).
-- **Bot bỏ qua các lượt nhắc:** xác nhận đã chạy `/invite @bot`, tài khoản đã được liên kết, vai trò là `member` trở lên (không phải `viewer`/`guest`), và không gian làm việc có ít nhất một agent.
+- **Bot bỏ qua các lượt nhắc:** xác nhận `/invite @bot` đã chạy, tài khoản đã được liên kết, và vai trò là `member` trở lên (không phải `viewer`/`guest`).
+- **Bot trả lời "Không thể bắt đầu lần chạy":** hội thoại không có mô hình nào nó có thể chạy. Tin nhắn của bạn được giữ lại trong Space; hãy đặt một mô hình mặc định trong **Cài đặt → Không gian làm việc → Mô hình**, hoặc chọn một mô hình cho hội thoại, rồi gửi lại.
 - **Phản hồi trọn vẹn thay vì truyền trực tiếp:** API truyền trực tiếp của Slack yêu cầu Agents & AI Apps trên gói trả phí. Tin nhắn vượt quá 40.000 ký tự sẽ bị cắt ở 39.000 kèm liên kết tới bản ghi đầy đủ.
 
 </details>

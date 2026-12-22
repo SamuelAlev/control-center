@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -11,7 +13,7 @@ import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/run_control_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_control_port.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_mcp/cc_mcp.dart';
+import 'package:cc_mcp/src/tools/space_control_tools.dart';
 import 'package:test/test.dart';
 
 final _t = DateTime.utc(2026);
@@ -55,7 +57,6 @@ class _Spaces implements SpaceControlPort {
     required String workspaceId,
     required String userId,
     required String name,
-    required List<String> agentIds,
     Mode mode = Mode.chat,
     bool isPrivate = false,
     List<String>? repoIds,
@@ -64,7 +65,7 @@ class _Spaces implements SpaceControlPort {
     String? pipelineRunId,
   }) async {
     calls.add(
-      'create $workspaceId $userId $name $agentIds ${mode.name} '
+      'create $workspaceId $userId $name ${mode.name} '
       '$isPrivate $repoIds',
     );
     return Space(id: 'new', name: name, createdAt: _t, updatedAt: _t);
@@ -132,19 +133,9 @@ class _Spaces implements SpaceControlPort {
     required String userId,
     required String spaceId,
     required List<String>? repoIds,
-  }) async => calls.add('repos $spaceId $repoIds');
-
-  @override
-  Future<void> addAgent({
-    required String workspaceId,
-    required String userId,
-    required String spaceId,
-    required String agentId,
   }) async {
-    if (agentId == 'forbidden') {
-      throw const AuthException('You may not run this agent');
-    }
-    calls.add('seat $agentId');
+    _may('configure');
+    calls.add('repos $spaceId $repoIds');
   }
 
   @override
@@ -152,8 +143,8 @@ class _Spaces implements SpaceControlPort {
     required String workspaceId,
     required String userId,
     required String spaceId,
-    required String principalId,
-  }) async => calls.add('unseat $principalId');
+    required String participantUserId,
+  }) async => calls.add('unseat $participantUserId');
 
   @override
   Future<void> shareSpace({
@@ -175,9 +166,10 @@ class _Spaces implements SpaceControlPort {
     required String workspaceId,
     required String userId,
     required String spaceId,
+    required bool rootsOnly,
   }) async => [
     for (final c in conversations.values)
-      if (c.spaceId == spaceId) c,
+      if (c.spaceId == spaceId && (!rootsOnly || !c.isChild)) c,
   ];
 
   @override
@@ -186,10 +178,13 @@ class _Spaces implements SpaceControlPort {
     required String userId,
     required String spaceId,
     required String title,
+    required RunSettings? runSettings,
     Mode? mode,
     String? anchorMessageId,
   }) async {
     mode ??= Mode.chat;
+    // A tool never picks a model: the workspace default runs it.
+    expect(runSettings, isNull);
     calls.add('conversation $spaceId $title ${mode.name}');
     return Conversation(
       id: 'c-new',
@@ -258,7 +253,7 @@ class _Runs implements RunControlPort {
 
 const _alice = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'c-own',
   spaceId: 's-own',
   attested: true,
@@ -266,7 +261,7 @@ const _alice = McpCallScope(
 );
 const _nobody = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   spaceId: 's-own',
   attested: true,
 );
@@ -362,35 +357,29 @@ void main() {
   });
 
   group('create_space', () {
-    test(
-      'creates as the acting person with the named agents and repos',
-      () async {
-        final out = _json(
-          await _call(CreateSpaceTool(spaces: spaces), {
-            'name': 'Launch',
-            'agent_ids': ['a1', 'a2'],
-            'repo_ids': <String>[],
-            'private': true,
-            'mode': 'orchestrate',
-          }),
-        );
-        expect((out['space'] as Map)['id'], 'new');
-        expect(
-          spaces.calls.single,
-          'create ws1 alice Launch [a1, a2] orchestrate true []',
-        );
-      },
-    );
+    test('creates as the acting person with the named repos', () async {
+      final out = _json(
+        await _call(CreateSpaceTool(spaces: spaces), {
+          'name': 'Launch',
+          'repo_ids': <String>[],
+          'private': true,
+          'mode': 'orchestrate',
+        }),
+      );
+      expect((out['space'] as Map)['id'], 'new');
+      expect(
+        spaces.calls.single,
+        'create ws1 alice Launch orchestrate true []',
+      );
+    });
 
     test('the card is written from the arguments', () async {
       final card = await CreateSpaceTool(spaces: spaces).describeForApproval({
         'workspace_id': 'ws1',
         'name': ' Launch ',
-        'agent_ids': ['a1'],
       }, _alice);
       expect(card!.title, 'Create the space "Launch"?');
       expect(card.detail, contains('every member'));
-      expect(card.detail, contains('1 agent is seated'));
       expect(card.detail, contains('every repository'));
     });
 
@@ -412,23 +401,13 @@ void main() {
           'name': 'Release 2',
           'archived': true,
           'repo_ids': null,
-          'add_agent_ids': ['a9'],
-          'remove_agent_ids': ['a1'],
         }),
       );
-      expect(out['applied'], [
-        'name',
-        'archived',
-        'repo_ids',
-        'add_agent:a9',
-        'remove_agent:a1',
-      ]);
+      expect(out['applied'], ['name', 'archived', 'repo_ids']);
       expect(spaces.calls, [
         'rename s1 Release 2',
         'archived s1 true',
         'repos s1 null',
-        'seat a9',
-        'unseat a1',
       ]);
     });
 
@@ -451,15 +430,16 @@ void main() {
     });
 
     test('stops at the first refused change and says what was done', () async {
+      spaces.denied.add('configure');
       final result = await _call(UpdateSpaceTool(spaces: spaces), {
         'space_id': 's1',
         'archived': false,
-        'add_agent_ids': ['forbidden', 'a2'],
+        'repo_ids': ['r1'],
       });
       expect(result.isError, isTrue);
       final out = jsonDecode(_text(result)) as Map<String, dynamic>;
       expect(out['applied'], ['archived']);
-      expect(out['refused'], contains('may not run'));
+      expect(out['refused'], contains('may not configure'));
       expect(spaces.calls, ['archived s1 false']);
     });
 
@@ -580,16 +560,27 @@ void main() {
       _json(
         await _call(tool, {
           'space_id': 's1',
-          'subject_type': 'team',
-          'subject_id': 't1',
+          'subject_type': 'user',
+          'subject_id': 'carol',
           'role': 'viewer',
           'revoke': true,
         }),
       );
       expect(spaces.calls, [
         'share s1 user:bob editor false',
-        'share s1 team:t1 viewer true',
+        'share s1 user:carol viewer true',
       ]);
+    });
+
+    test('shares with people only', () async {
+      final result = await _call(ShareSpaceTool(spaces: spaces), {
+        'space_id': 's1',
+        'subject_type': 'team',
+        'subject_id': 't1',
+        'role': 'viewer',
+      });
+      expect(result.isError, isTrue);
+      expect(spaces.calls, isEmpty);
     });
 
     test('a person who may not share is refused', () async {

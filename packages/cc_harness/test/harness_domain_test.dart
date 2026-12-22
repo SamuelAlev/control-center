@@ -124,10 +124,10 @@ void main() {
     });
 
     test('HarnessToolContext.withCancel copies', () {
-      const ctx = HarnessToolContext(workingDirectory: '/w', agentId: 'a');
+      const ctx = HarnessToolContext(workingDirectory: '/w', runRole: 'a');
       final withCancel = ctx.withCancel(null);
       expect(withCancel.workingDirectory, '/w');
-      expect(withCancel.agentId, 'a');
+      expect(withCancel.runRole, 'a');
     });
 
     test('HarnessTool actionClasses default by tier', () {
@@ -283,48 +283,6 @@ void main() {
         HarnessProviderEnabled.disabled,
       );
     });
-  });
-
-  group('SubagentProfile', () {
-    test('SubagentType.fromId defaults to general', () {
-      expect(SubagentType.fromId('explore'), SubagentType.explore);
-      expect(SubagentType.fromId('plan'), SubagentType.plan);
-      expect(SubagentType.fromId(null), SubagentType.general);
-      expect(SubagentType.fromId('bogus'), SubagentType.general);
-    });
-
-    test('every type has a profile', () {
-      for (final t in SubagentType.values) {
-        final p = subagentProfileFor(t);
-        expect(p.type, t);
-        expect(p.allowedTiers, isNotEmpty);
-        expect(p.systemPromptAddendum, isNotEmpty);
-      }
-    });
-
-    test('filterTools keeps only allowed tiers', () {
-      final tools = [
-        FakeTool(ToolApprovalTier.read),
-        FakeTool(ToolApprovalTier.write),
-        FakeTool(ToolApprovalTier.exec),
-      ];
-      final explore = subagentProfileFor(SubagentType.explore);
-      expect(explore.filterTools(tools).length, 1);
-      expect(
-        explore.filterTools(tools).first.approvalTier,
-        ToolApprovalTier.read,
-      );
-    });
-
-    test(
-      'buildSystemPrompt appends addendum; empty base starts at the addendum',
-      () {
-        final p = subagentProfileFor(SubagentType.general);
-        expect(p.buildSystemPrompt(''), startsWith(p.systemPromptAddendum));
-        expect(p.buildSystemPrompt('base'), contains('base'));
-        expect(p.buildSystemPrompt('base'), contains(p.systemPromptAddendum));
-      },
-    );
   });
 
   group('Llm provider events', () {

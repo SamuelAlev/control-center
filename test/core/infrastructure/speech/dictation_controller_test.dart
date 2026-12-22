@@ -17,7 +17,7 @@ class _FailingControl implements DictationControlPort {
   final gate = Completer<void>();
 
   @override
-  Future<String> start() async {
+  Future<String> start({required bool noiseSuppression}) async {
     await gate.future;
     throw StateError('no ASR model installed');
   }

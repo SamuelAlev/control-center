@@ -6,7 +6,6 @@ import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_server_core/src/catalog/pr_merge_conflict_ops.dart';
 import 'package:cc_server_core/src/pr_review/pr_merge_conflict_service.dart';
@@ -62,10 +61,8 @@ void main() {
               required prNumber,
               required title,
             }) async => null,
-        defaultAgent: (_) async => null,
         conversations: _Conversations(),
         messaging: _Messaging(),
-        messagingRepository: _MessagingRepository(),
       ),
       linkedRepos: (workspaceId) async =>
           workspaceId == 'ws1' ? [widgets, vault] : const [],
@@ -164,7 +161,3 @@ class _Messaging implements MessagingPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _MessagingRepository implements MessagingRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}

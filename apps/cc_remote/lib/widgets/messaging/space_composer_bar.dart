@@ -17,6 +17,7 @@ class SpaceComposerBar extends StatelessWidget {
     required this.onSend,
     required this.onRemovePending,
     required this.onRetryPending,
+    this.header,
     this.detailsMaxHeight = 120,
     this.maxLines = 5,
     super.key,
@@ -31,6 +32,9 @@ class SpaceComposerBar extends StatelessWidget {
   final VoidCallback onSend;
   final ValueChanged<DraftAttachment> onRemovePending;
   final ValueChanged<DraftAttachment> onRetryPending;
+
+  /// A line above the text field: the conversation's model chip.
+  final Widget? header;
   final double detailsMaxHeight;
   final int maxLines;
 
@@ -106,6 +110,8 @@ class SpaceComposerBar extends StatelessWidget {
                   ),
                 ),
               ),
+            if (header != null)
+              Align(alignment: AlignmentDirectional.centerStart, child: header),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

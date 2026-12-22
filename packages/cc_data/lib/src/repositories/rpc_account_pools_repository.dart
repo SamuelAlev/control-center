@@ -2,8 +2,8 @@ import 'package:cc_data/src/absent_op.dart';
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
-/// Reads and writes account pools — which credentials a workspace (or one of
-/// its agents) may spend, in what order, and how to choose between them.
+/// Reads and writes account pools — which credentials a workspace's runs may
+/// spend, in what order, and how to choose between them.
 ///
 /// One repository for every lane (see `AccountPoolLanes`). `claude-code` names the CLI adapter's account
 /// directories and `harness:<providerId>` names one harness provider's stored
@@ -14,33 +14,20 @@ class RpcAccountPoolsRepository {
 
   final RemoteRpcClient _client;
 
-  /// The pool for [lane], plus what an agent would inherit when unset.
-  Future<({AccountPool pool, AccountPool? inherited})> get(
-    String lane, {
-    String? agentId,
-  }) async {
+  /// The workspace's pool for [lane]; an empty pool when none is set.
+  Future<AccountPool> get(String lane) async {
     final data = await _client.readOr('account_pools.get', {
       'lane': lane,
-      'agent_id': ?agentId,
     }, const {});
     final pool = data['pool'];
-    final inherited = data['inherited'];
-    return (
-      pool: pool is Map<String, dynamic>
-          ? AccountPool.fromJson(pool)
-          : const AccountPool(),
-      inherited: inherited is Map<String, dynamic>
-          ? AccountPool.fromJson(inherited)
-          : null,
-    );
+    return pool is Map<String, dynamic>
+        ? AccountPool.fromJson(pool)
+        : const AccountPool();
   }
 
-  /// Writes [pool] for [lane]. A null pool clears it, which is how an agent
-  /// goes back to inheriting the workspace's.
-  Future<void> set(String lane, AccountPool? pool, {String? agentId}) =>
-      _client.call('account_pools.set', {
-        'lane': lane,
-        'agent_id': ?agentId,
-        'pool': ?pool?.toJson(),
-      });
+  /// Writes the workspace's [pool] for [lane]. A null pool clears it.
+  Future<void> set(String lane, AccountPool? pool) => _client.call(
+    'account_pools.set',
+    {'lane': lane, 'pool': ?pool?.toJson()},
+  );
 }

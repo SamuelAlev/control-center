@@ -1,11 +1,11 @@
 ---
 title: Pipelines und Trigger
-description: Wiederholbare DAG-Workflows aufbauen, manuelle, Ereignis-, Zeitplan- oder Webhook-Trigger verbinden, sie ausführen und fehlgeschlagene Schritte überwachen oder wiederherstellen.
+description: Wiederholbare DAG-Workflows aufbauen, die Agenten festlegen, die ihre Schritte ausführen, manuelle, Ereignis-, Zeitplan- oder Webhook-Trigger verbinden sowie fehlgeschlagene Schritte überwachen oder wiederherstellen.
 slug: de-DE/handbuch/anleitungen/pipeline-erstellen
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Eine **Pipeline** ist ein wiederverwendbarer, graphbasierter Workflow aus Agentenläufen, Shell-Skripten, Routern und Freigaben. Verwalte Definitionen unter **Einstellungen → Arbeitsbereich → Pipelines** und führe oder überwache sie unter **Pipelines** in der Seitenleiste.
+Eine **Pipeline** ist ein wiederverwendbarer, graphbasierter Workflow aus Agentenläufen, Shell-Skripten, Routern und Freigaben. Jeder Schritt, der einen Agenten ausführt, legt über einen **Agent**-Knoten oder eine eigene Definition fest, welcher Agent ihn ausführt. Verwalte Definitionen unter **Einstellungen → Arbeitsbereich → Pipelines** und führe oder überwache sie unter **Pipelines** in der Seitenleiste.
 
 Jeder Knotentyp und jede Trigger-Nutzlast ist in [Pipeline-Schritte und Domänenereignisse](/de-DE/handbuch/referenz/pipeline-schritte/) beschrieben.
 
@@ -13,19 +13,34 @@ Jeder Knotentyp und jede Trigger-Nutzlast ist in [Pipeline-Schritte und Domänen
 
 1. Öffne **Einstellungen → Arbeitsbereich → Pipelines**, klicke auf **Neue Pipeline** und benenne sie um. (Integrierte Pipelines sind schreibgeschützt — klicke auf **Duplizieren**, um eine anzupassen.)
 2. Ziehe Knoten aus der **Knotenbibliothek** auf die Arbeitsfläche und verbinde jeden Ausgangsport mit dem Eingangsport des nächsten Knotens (fahre mit der Maus über eine Verbindung → **Verbindung entfernen**).
-   - **Agent-Knoten** (Prompt, Team-Dispatch, For-each, Freigabe, Ziel) benötigen einen Raum: Verbinde davor einen Knoten **Open conversation** (mit Repositories und Branch) oder wähle einen bestehenden Bereich.
-3. Wähle einen Knoten aus, um seinen **Name**, die **Agent-/Prompt-Vorlage** (verwende **Variable einfügen** für `{{key}}`-Platzhalter), den **Ausgabeschlüssel**, **Starten, wenn**, den **Routenschlüssel** (nach Routern), das **Zeitlimit (ms)**, die **Wiederholungsversuche**, **Fortfahren, wenn dieser Schritt fehlschlägt**, den **Reduzierer** und das **Ausgabeschema (JSON)** zu konfigurieren.
-4. Klicke auf **Speichern** und prüfe dann in der Liste, dass der **Aktiviert-Schalter** der Pipeline eingeschaltet ist (deaktivierte Pipelines laufen nie).
+   - **Knoten, die einen Agenten ausführen** (Prompt, For-each, Freigabe, Ziel) benötigen einen Raum: Verbinde davor einen Knoten **Konversation öffnen** (mit Repositories und Branch) oder wähle einen bestehenden Bereich.
+3. Gib jedem Knoten, der einen Agenten ausführt, seinen Agenten (siehe [Den Agenten eines Schritts festlegen](#den-agenten-eines-schritts-festlegen)).
+4. Wähle einen Knoten aus, um seinen **Name**, die **Prompt-Vorlage** (verwende **Variable einfügen** für `{{key}}`-Platzhalter), den **Ausgabeschlüssel**, **Starten, wenn**, den **Routenschlüssel** (nach Routern), das **Zeitlimit (ms)**, die **Wiederholungsversuche**, **Fortfahren, wenn dieser Schritt fehlschlägt**, den **Reduzierer** und das **Ausgabeschema (JSON)** zu konfigurieren.
+5. Klicke auf **Speichern** und prüfe dann in der Liste, dass der **Aktiviert-Schalter** der Pipeline eingeschaltet ist (deaktivierte Pipelines laufen nie).
 
 :::note[Bash-Skript-Schritte]
 Nur Arbeitsbereich-Admins können Bash-Schritte speichern. Skripte laufen in der Betriebssystem-Sandbox des Hosts (schlagen sicher fehl, falls diese nicht verfügbar ist), teilen sich während des gesamten Laufs ein Verzeichnis und können ein verknüpftes GitHub-Repository mit `gh` / `git clone` lesen (aber nicht schreiben).
 :::
 
+## Den Agenten eines Schritts festlegen
+
+Ein Agent wird in der Pipeline selbst festgelegt: mit seinen Anweisungen, seinem Modell und Aufwand und den Skills, die ihm angeboten werden.
+
+1. Ziehe einen **Agent**-Knoten aus der Knotenbibliothek auf die Arbeitsfläche. Setze in seinem Inspektor:
+   - **Name** (z. B. `Reviewer`);
+   - **Anweisungen**: wer der Agent ist und wie er arbeitet; sie kommt vor den Prompt jedes Knotens, der ihn ausführt;
+   - **Modell**: ein Modell und Aufwand oder leer für den Standard des Arbeitsbereichs;
+   - **Skills**: markiere Skills des Arbeitsbereichs und Repositories oder **Alle Skills anbieten** (das schließt später hinzugefügte Skills ein).
+2. Ziehe vom Port des Agent-Knotens zur unteren Kante jedes Knotens, der ihn ausführen soll. Die Verbindung wird gestrichelt gezeichnet; ein Agent-Knoten kann vielen Knoten dienen, und ein Knoten kann mehrere verknüpfen.
+3. Um nur einen Knoten anzupassen, öffne seinen Abschnitt **Agenten** und nutze **Hier definieren**. Was du dort festlegst, gilt zusätzlich zu den verknüpften Agent-Knoten: Seine Anweisungen kommen nach deren Anweisungen, sein Modell hat Vorrang, und seine Skills werden zu deren Skills hinzugefügt. Ein Knoten kann auch **Hier definieren** allein nutzen, ohne Agent-Knoten.
+
+Der Agent-Knoten läuft nie im Ablauf; verbinde ihn nicht zwischen Schritten. Die Problemanzeige markiert einen Knoten, der einen Agenten ausführt, aber keinen nennt, eine Verbindung zu etwas, das kein Agent-Knoten ist, und einen Agent-Knoten, den niemand verknüpft. Die integrierten Pipelines bringen eigene Agent-Knoten mit, jeder mit einer Anweisung als Prompt und einer Reihe von Skills auf dem Standardmodell des Arbeitsbereichs, benannt nach dem, was der Agent tut (Entwicklung, QA, Architektur, Sicherheit, Performance, Leitung, Bibliothekar); eine integrierte Pipeline fügt nur die hinzu, die ihre Schritte verknüpfen. Dupliziere eine integrierte Pipeline, um die Anweisungen, das Modell oder die Skills ihrer Agent-Knoten zu ändern.
+
 ## Trigger und Eingaben hinzufügen
 
 Ziehe Trigger aus dem Abschnitt **Auslöser** der Knotenbibliothek, verbinde sie mit deinem Startschritt, wähle den Trigger aus und schalte **Aktiviert** ein (Änderungen an Triggern werden automatisch gespeichert; pro Ereignistyp ist höchstens ein Trigger und pro Pipeline höchstens ein Webhook erlaubt):
 
-- **Manueller Lauf:** ermöglicht das Starten über **Pipelines → Pipeline ausführen**. Deklariere hier typisierte **Eingaben** (Text, Mehrzeilig, Zahl, Schalter, Auswahl, Repository) und optional **Max. parallele Läufe**.
+- **Manueller Lauf:** ermöglicht das Starten über **Pipelines → Pipeline ausführen**. Deklariere hier typisierte **Eingaben** (Text, Mehrzeilig, Zahl, Schalter, Auswahl, Repository), optional **Max. parallele Läufe** und optional eine **Kostenobergrenze pro Lauf** (ganze Dollar).
 - **Ereignis-Trigger:** wird bei Domänenereignissen ausgelöst, etwa bei **PR zusammengeführt**, **Ticket zugewiesen** oder **Umgebung bereit** (filtere **PR-Status geändert** nach `merged`, `closed`, `approved`, `opened` oder `reopened`).
 - **Zeitplan:** akzeptiert einen 5-Felder-Cron (`0 9 * * 1`) oder `every:<seconds>`, optional eine **Zeitzone** (IANA, Standard UTC) und **Bei verpassten Läufen** (**Einmal ausführen** oder **Überspringen**).
 - **Webhook:** legt einen geheimen Pfad `POST /webhooks/<token>` an. Anfragen müssen `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` enthalten (sonst `401 invalid signature`). Duplikate werden anhand des Deduplizierungsschlüssels ignoriert.
@@ -40,17 +55,17 @@ Das Aktivieren nicht-manueller Trigger erfordert einen Administrator des Arbeits
 
 Klicke auf einen beliebigen Schritt im Graphen, um **Eingabe**, **Ausgabe** (`submit_output` oder stdout), **Fehler** bzw. den **Skipped**-Grund, **Gestartet / Dauer / Vorherige Versuche**, **Kosten** und die Live-**Agent-Aktivität** zu prüfen.
 
-- **Suspended** ist normal, während auf einen Agenten oder eine Freigabe gewartet wird (24-Stunden-Timeout, außer bei Orchestrierungen und **Pursue a goal**-Schritten).
+- **Ausgesetzt** ist normal, während auf einen Agenten oder eine Freigabe gewartet wird (24-Stunden-Timeout, außer bei **Ein Ziel verfolgen**-Schritten).
+- **Bei der Kostenobergrenze angehalten:** ein Lauf einer Pipeline mit einer **Kostenobergrenze pro Lauf** startet keine Schritte mehr, sobald die Ausgaben die Obergrenze erreichen. Wer ihn gestartet hat oder ein Arbeitsbereichs-Admin klickt auf der Laufseite auf **Grenze erhöhen** und gibt einen höheren Betrag ein; der Lauf läuft dort weiter, wo er angehalten wurde.
 - **Wiederherstellen:** behebe die Ursache (fehlende `{{key}}`-Variable, Timeout in ms, Bash-Exitcode, Schema-Abweichung oder fehlender Raum) und klicke bei einem fehlgeschlagenen oder abgebrochenen Lauf auf **Erneut versuchen**. Abgeschlossene und übersprungene Schritte behalten ihre Ausgaben.
 - **Stoppen:** wähle den aktiven Schritt aus und klicke auf **Laufenden beenden** (der Lauf schlägt fehl). Mit dem Uhr-Symbol siehst du frühere Wiederholungsversuche, mit **Löschen** entfernst du den Lauf.
 
 ## Verwandte Anleitungen
 
-- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
 - [Pull-Requests prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
 - [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
 
 ## Verwandte Konzepte
 
-- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Tickets, Pipelines und Unterkonversationen](/de-DE/handbuch/konzepte/tickets/)
 - [Referenz zu Pipeline-Schritten und Domänenereignissen](/de-DE/handbuch/referenz/pipeline-schritte/)

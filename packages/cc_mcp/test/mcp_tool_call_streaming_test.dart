@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_mcp/src/mcp_request_handler.dart';
@@ -100,7 +101,12 @@ void main() {
       dispatcher: dispatcher,
       // Two live runs, so a cancel can come from the wrong one.
       attestRun: (secret) => secret.startsWith('run-')
-          ? McpCallScope(workspaceId: 'ws-1', agentId: secret, attested: true)
+          ? McpCallScope(
+                workspaceId: 'ws-1',
+                conversationId: secret,
+                runRole: RunRole.agent,
+                attested: true,
+              )
           : null,
       streamAfter: _streamAfter,
       streamHeartbeat: _heartbeat,

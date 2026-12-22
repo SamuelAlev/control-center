@@ -63,7 +63,7 @@ ScriptToolDescriptor scriptToolDescriptor(
 }) {
   final bridge = McpToolBridge(
     tool,
-    hiddenScopeParams: hiddenScopeParams(tool, scope),
+    hiddenScopeParams: hiddenScopeParams(scope),
   );
   return ScriptToolDescriptor(
     name: tool.name,
@@ -77,22 +77,18 @@ ScriptToolDescriptor scriptToolDescriptor(
   );
 }
 
-/// The arguments [scope] fills for [tool], by the rule the harness registry
-/// uses: identity the run can supply, and `agent_id` only for a tool that
-/// forces it to the caller (elsewhere it is a target).
-Set<String> hiddenScopeParams(McpTool tool, McpCallScope scope) {
+/// The arguments [scope] fills for a tool, by the rule the harness registry
+/// uses: the identity the run can supply.
+Set<String> hiddenScopeParams(McpCallScope scope) {
   bool has(String? v) => v != null && v.isNotEmpty;
   return {
     if (has(scope.workspaceId)) 'workspace_id',
     if (has(scope.conversationId)) ...{
       'conversation_id',
       McpCallScope.callerConversationKey,
+      ...McpCallScope.callerIdentityKeys,
     },
     if (has(scope.spaceId)) 'space_id',
-    if (has(scope.agentId)) ...{
-      ...McpCallScope.callerIdentityKeys,
-      if (tool.forcedScopeKeys.contains('agent_id')) 'agent_id',
-    },
   };
 }
 

@@ -15,7 +15,6 @@ AgentRunLog _run({
 }) {
   return AgentRunLog(
     id: id,
-    agentId: 'agent-1',
     startedAt: startedAt ?? DateTime(2026, 1, 1, 12),
     status: RunStatus.completed,
     cost: cost,
@@ -134,19 +133,16 @@ void main() {
       const breakdown = RoleCostBreakdown(
         main: TokenAxisTotals(costMicros: 100),
         sub: TokenAxisTotals(costMicros: 30),
-        advisor: TokenAxisTotals(costMicros: 5),
       );
       expect(breakdown.mainCostMicros, 100);
       expect(breakdown.subCostMicros, 30);
-      expect(breakdown.advisorCostMicros, 5);
-      expect(breakdown.totalCostMicros, 135);
+      expect(breakdown.totalCostMicros, 130);
     });
 
     test('defaults to zero buckets', () {
       const breakdown = RoleCostBreakdown();
       expect(breakdown.main, TokenAxisTotals.zero);
       expect(breakdown.sub, TokenAxisTotals.zero);
-      expect(breakdown.advisor, TokenAxisTotals.zero);
       expect(breakdown.totalCostMicros, 0);
     });
 
@@ -253,20 +249,13 @@ void main() {
           role: AgentRunRole.sub,
           cost: _cost(output: 20, micros: 8),
         ),
-        _run(
-          id: 'adv',
-          role: AgentRunRole.advisor,
-          cost: _cost(reasoning: 3, micros: 2),
-        ),
       ]);
 
       expect(result.byRole.main.input, 110);
       expect(result.byRole.mainCostMicros, 55);
       expect(result.byRole.sub.output, 20);
       expect(result.byRole.subCostMicros, 8);
-      expect(result.byRole.advisor.reasoning, 3);
-      expect(result.byRole.advisorCostMicros, 2);
-      expect(result.byRole.totalCostMicros, 65);
+      expect(result.byRole.totalCostMicros, 63);
     });
 
     test('a role with no runs stays at zero', () {
@@ -274,7 +263,6 @@ void main() {
         _run(role: AgentRunRole.main, cost: _cost(input: 1, micros: 1)),
       ]);
       expect(result.byRole.sub, TokenAxisTotals.zero);
-      expect(result.byRole.advisor, TokenAxisTotals.zero);
     });
   });
 
@@ -472,7 +460,7 @@ void main() {
           ),
           _run(
             id: '3',
-            role: AgentRunRole.advisor,
+            role: AgentRunRole.sub,
             modelId: 'codex-1',
             startedAt: DateTime(2026, 2, 2, 9),
             cost: _cost(output: 20, cacheRead: 8, micros: 3),

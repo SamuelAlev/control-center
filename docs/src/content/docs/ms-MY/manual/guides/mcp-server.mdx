@@ -2,7 +2,7 @@
 title: Sambungkan klien dan pelayan MCP
 description: Dedahkan alat Control Center melalui MCP kepada editor atau CLI luaran, dan pasangkan pelayan MCP ruang kerja atau peribadi luaran ke dalam ejen anda.
 slug: ms-MY/manual-pengguna/panduan-cara/pelayan-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center berfungsi di **kedua-dua belah** MCP: ia menyediakan pendaftaran alatnya sendiri kepada klien luaran (seperti Claude Code atau editor), dan ia menyambung ke pelayan MCP pihak ketiga supaya ejen anda boleh menggunakan alat mereka.
@@ -48,6 +48,7 @@ Alat daripada pelayan yang disambungkan muncul kepada harness terbina dan Claude
    - **HTTP / SSE:** URL dan pengepala rahsia (URL awam berfungsi serta-merta; `localhost` atau IP persendirian memerlukan kelulusan **pemilik pelayan**). Pelayan ahli peribadi hanya URL melainkan anda pemilik pelayan.
 2. Simpan dan sahkan ia memaparkan **Disambungkan** dengan bilangan alat. Rahsia hanya boleh ditulis dan tidak dipaparkan semula.
 3. **Log masuk OAuth:** jika pelayan URL memaparkan **Memerlukan kebenaran**, klik **Log masuk**, luluskan dalam pelayar, dan tampal kod yang dikembalikan. (Pentadbir log masuk ke pelayan ruang kerja untuk semua larian; log masuk peribadi hanya meliputi larian anda.)
+4. **Klien OAuth (hanya jika log masuk ditolak):** sesetengah pelayan hanya membenarkan log masuk klien yang telah didaftarkan dengannya terlebih dahulu. Daftarkan aplikasi OAuth dengan pembekal, benarkan **URI ubah hala** yang dipaparkan oleh editor, kemudian sunting pelayan dan masukkan **ID klien** (dan **Rahsia klien**, jika pembekal mengeluarkannya) di bawah **Lanjutan**. Rahsia ini hanya boleh ditulis: ia boleh dimasukkan tetapi tidak akan dipaparkan semula; menukar klien akan log keluar pelayan.
 
 ## Panduan berkaitan
 

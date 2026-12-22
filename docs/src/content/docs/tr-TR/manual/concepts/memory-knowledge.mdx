@@ -1,28 +1,26 @@
 ---
 title: Bellek ve kod zekâsı
-description: Çalışma alanı belleğinin (olgular, politikalar ve geçici notlar) ajan istemlerine nasıl ulaştığı; kod grafiği, LSP, yapısal arama ve hata ayıklayıcının birbirini nasıl tamamladığı.
+description: Çalışma alanı belleğinin (olgular, politikalar, çalışma notları) ve alan belleğinin ajan istemlerine nasıl ulaştığı; kod grafiğinin, LSP'nin, yapısal aramanın ve hata ayıklayıcının birbirini nasıl tamamladığı.
 slug: tr-TR/kilavuz/kavramlar/bellek-ve-bilgi
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center ajanlara iki tür kalıcı farkındalık sunar: **bellek** (ekibinizin ne karar verdiği ve neyi öğrendiği) ve **kod zekâsı** (kodunuzun neyi tanımladığı, neyi çağırdığı ve neyi derlediği).
 
-## Çalışma alanı belleği: olgular, politikalar ve geçici notlar
+## Bellek: olgular, politikalar, alan belleği ve çalışma notları
 
 | Katman | Amaç | İstemine nasıl ulaşır |
 | --- | --- | --- |
 | **Olgular** | Güven puanı olan bilgi (kurallar, sonuçlar, kararlar) | `search_memory` ile aranır (ayrıca gönderimde küçük bir anahtar kelime listesi ile) |
 | **Politikalar** | Ajanların uyması gereken, alan başına gruplanmış kurallar | **Tüm etkin politikalar** her gönderime filtrelenmeden eklenir |
-| **Çalışma belleği** | Ajana özel, kişisel geçici not defteri | Bu ajanın istemine olduğu gibi eklenir |
+| **Alan belleği** | Alan başına bir Markdown metni artı eklenen biletler ve belgeler; insanlar ve ajanlar tarafından yazılır | Alandaki her çalıştırma bunu veri olarak alır: ilk 12.000 karakteri ve çalıştırmanın kişisinin okuyabildiği her ekin başlığını, durumunu ve alıntısını |
+| **Çalışma notları** | Bir konuşmanın not defteri (`get_my_notes`, `update_my_notes`); konuşmanın ajanı okur ve yazar | Konuşmanın çalıştırmalarına olduğu gibi eklenir |
 
 - **Geçmiş, üzerine yazmanın yerini alır:** bir olguyla çelişen bir kayıt, eskisinin üzerine yazmak yerine onu geçersiz kılar; böylece bir denetim izi korunur.
 - **Kapsam:** alanlar çalışma alanının tamamına yayılmış ya da tek bir depoya bağlı olabilir (depoya özgü olgular o depo içinde daha üst sırada yer alır).
-- **Gönderim öncesi bölüm:** her etkin politikayı, ajanın geçici notlarını ve anahtar kelimeyle eşleşen en fazla 5 olguyu içerir (~1.200 karakter; yalnızca 20 karakterden uzun görevler için). Ajanlar anahtar kelimeyle ve anlamsal geri çağırmanın birleşimi için `search_memory` çağırır (anlamsal geri çağırma, olgular yazılmadan *önce* gömme modelinin kurulu olmasını gerektirir).
-- **Kim yazar:** ajanlar `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` ve `harmonize_memory` ile yazar. Doğrulanmış bir hedeften veya `/refine` sonrasında önerilen **iyileştirmeler** insan onayını bekler.
-
-:::note[Bellek okuma izinleri]
-Bellek okumaları varsayılan olarak hata durumunda izin verecek şekilde açıktır: eksik `memory_access_grant.*` girdileri varsayılan olarak `read` olur; politika yazmaları (`propose_policy`) ise açık `write` gerektirir. Bir rolün bir alanı okumaması gerekiyorsa açık bir `none` yetkisi yazın.
-:::
+- **Gönderim öncesi bölüm:** her etkin politikayı, alan belleğini, konuşmanın çalışma notlarını ve anahtar kelimeyle eşleşen en fazla 5 olguyu içerir (~1.200 karakter; yalnızca 20 karakter ve üzeri görevler için). Ajanlar, anahtar kelime ile anlamsal geri çağırmanın birleşimi için `search_memory` çağırır (anlamsal geri çağırma, olgular yazılmadan *önce* gömme modelinin kurulu olmasını gerektirir).
+- **Kim yazar:** ajanlar `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` ve `harmonize_memory` ile yazar. Doğrulanmış bir hedeften ya da `/refine` sonrasında önerilen **iyileştirmeler** insan onayını bekler. Alan belleği `update_space_memory`, `attach_to_space_memory` ve `detach_from_space_memory` ile yazılır.
+- **Alan belleği ile çalışma alanı belleği:** olgular ve politikalar tüm çalışma alanı için geçerlidir; alan belleği ise bir konunun konuşmaları boyunca ihtiyaç duyduğu şeyi tutar. Bkz. [Alan belleği tutma](/tr-TR/kilavuz/nasil-yapilir/alanlar/#alan-belleği-tutma).
 
 ## Kod zekâsı: dört tamamlayıcı araç
 

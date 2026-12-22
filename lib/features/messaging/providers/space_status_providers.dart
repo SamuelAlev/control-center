@@ -4,13 +4,11 @@ library;
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_step.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
-import 'package:control_center/features/agents/providers/conversation_run_tree_provider.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter/foundation.dart';
@@ -210,110 +208,6 @@ class _ConversationIds {
   @override
   int get hashCode => Object.hashAllUnordered(ids);
 }
-
-/// When a run last showed a sign of life: its newest of output, completion and
-/// start. A pending run has only a start, a streaming one has output, a
-/// finished one has all three — so the newest is the honest "this agent was the
-/// last to speak here" stamp for every state.
-DateTime _runActivityAt(AgentRunLog run) {
-  var at = run.startedAt;
-  for (final stamp in [run.lastOutputAt, run.completedAt]) {
-    if (stamp != null && stamp.isAfter(at)) {
-      at = stamp;
-    }
-  }
-  return at;
-}
-
-/// Agent whose context window the space header meters.
-///
-/// Rank by last activity from the run log (not join order). In-flight is a
-/// tie-break only — an orphaned `running` row must not pin forever.
-/// [stateOrNull] holds across loading/gate. Subagent runs never steal the meter.
-class SpaceMeteredAgentNotifier extends Notifier<String?> {
-  /// Creates a [SpaceMeteredAgentNotifier] scoped to [spaceId].
-  SpaceMeteredAgentNotifier(this.spaceId);
-
-  /// The space whose agents this tracks.
-  final String spaceId;
-
-  @override
-  String? build() {
-    final participants =
-        ref.watch(spaceParticipantsProvider(spaceId)).asData?.value ??
-        const <SpaceParticipant>[];
-    final agentIds = <String>{
-      for (final p in participants)
-        if (!p.isUser) p.principalId,
-    };
-    if (agentIds.isEmpty) {
-      return null;
-    }
-    if (agentIds.length == 1) {
-      return agentIds.first;
-    }
-
-    // Read BEFORE the run watch below: `stateOrNull` is the previous build's
-    // answer (null on the first one), which is what holds the subject steady
-    // while the run stream has not answered yet.
-    final previous = stateOrNull;
-
-    // Ownership-gated exactly like [spaceStatusProvider]: an ungated read opens
-    // a run-log subscription for a `(new workspace, old space)` pair on every
-    // workspace switch. See [workspaceOwningSpace].
-    //
-    // The SPACE's whole run log, not just the live rows: "who is working" only
-    // answers while something is running, and the meter has to keep meaning
-    // something in between — which is exactly when a human reads it.
-    final workspaceId = workspaceOwningSpace(ref, spaceId);
-    final runs = workspaceId == null
-        ? const <AgentRunLog>[]
-        : ref
-                  .watch(
-                    spaceRunLogsProvider((
-                      workspaceId: workspaceId,
-                      spaceId: spaceId,
-                    )),
-                  )
-                  .asData
-                  ?.value ??
-              const <AgentRunLog>[];
-
-    String? bestAgentId;
-    DateTime? bestAt;
-    var bestIsActive = false;
-    for (final run in runs) {
-      if (!agentIds.contains(run.agentId)) {
-        continue;
-      }
-      final at = _runActivityAt(run);
-      final isActive = run.isActive;
-      final wins =
-          bestAt == null ||
-          at.isAfter(bestAt) ||
-          (at == bestAt && isActive && !bestIsActive);
-      if (wins) {
-        bestAgentId = run.agentId;
-        bestAt = at;
-        bestIsActive = isActive;
-      }
-    }
-    if (bestAgentId != null) {
-      return bestAgentId;
-    }
-    return previous != null && agentIds.contains(previous)
-        ? previous
-        : agentIds.first;
-  }
-}
-
-/// Per-space "which agent's context window is on screen" — the header meter's
-/// subject. See [SpaceMeteredAgentNotifier]. Null while the participant list is
-/// still loading, and for a space with no agents in it.
-final spaceMeteredAgentIdProvider = NotifierProvider.family
-    .autoDispose<SpaceMeteredAgentNotifier, String?, String>(
-      SpaceMeteredAgentNotifier.new,
-    );
 
 /// Per-space provisioning status: `provisioning` while the background
 /// worktree + overlay + `.mcp.json` setup runs, `ready` when dispatch is

@@ -57,16 +57,13 @@
   "ideAgentActivity": "ایجنٹ سرگرمی",
   "keybindingPushToTalk": "دبا کر بولیں",
   "agentPermissions": "ایجنٹ اجازتیں",
-  "agentPermissionsSettingsDescription": "طے کریں کہ ایجنٹ خود کیا کر سکتے ہیں، پہلے کس بارے میں پوچھیں، یا کبھی نہ کریں — فی ورک اسپیس، ایجنٹ، یا اسپیس۔",
-  "agentPermissionsMatrixDescription": "ہر قسم کے اثر کے لیے فیصلہ سیٹ کریں۔ قواعد کی ترتیب: اسپیس ایجنٹ پر غالب، ایجنٹ ورک اسپیس پر، ورک اسپیس موڈ پری سیٹ پر۔ سب سے مخصوص قاعدہ لاگو ہوتا ہے۔",
+  "agentPermissionsSettingsDescription": "طے کریں کہ ایجنٹس خود کیا کر سکتے ہیں، کس چیز پر پہلے پوچھنا ہے، اور کیا وہ کبھی نہیں کر سکتے — ورک اسپیس یا اسپیس کے لحاظ سے۔",
+  "agentPermissionsMatrixDescription": "ہر قسم کے اثر کے لیے فیصلہ مقرر کریں۔ قواعد آبشار کی طرح لاگو ہوتے ہیں: اسپیس، ورک اسپیس پر غالب ہے، اور ورک اسپیس موڈ پری سیٹ پر۔ سب سے مخصوص قاعدہ جیتتا ہے۔",
   "guardrailLoading": "قواعد لوڈ ہو رہے ہیں…",
   "guardrailRulesLoadFailed": "اجازت کے قواعد لوڈ نہیں ہو سکے۔",
   "guardrailScopeWorkspace": "ورک اسپیس",
-  "guardrailScopeAgent": "ایجنٹ",
   "guardrailScopeSpace": "اسپیس",
-  "guardrailSelectAgent": "ایجنٹ منتخب کریں",
   "guardrailSelectSpace": "اسپیس منتخب کریں",
-  "guardrailNoAgents": "اس ورک اسپیس میں ابھی کوئی ایجنٹ نہیں۔",
   "guardrailNoSpaces": "اس ورک اسپیس میں ابھی کوئی اسپیس نہیں۔",
   "guardrailClassFileDelete": "فائل حذف کریں",
   "guardrailClassFileWriteOutsideWorktree": "worktree سے باہر لکھیں",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "ایکشن",
   "guardrailProbeCommandLabel": "کمانڈ (اختیاری)",
   "guardrailProbeCommandHint": "مثال: ⁨git push origin main⁩",
-  "guardrailProbeAgentLabel": "ایجنٹ (اختیاری)",
   "guardrailProbeSpaceLabel": "اسپیس (اختیاری)",
   "guardrailProbeNone": "کوئی نہیں",
   "guardrailProbeModeLabel": "موڈ",
@@ -326,8 +322,6 @@
   "obsStatTokens": "ٹوکنز",
   "obsStatTools": "ٹولز",
   "openAgentActivity": "سرگرمی کھولیں",
-  "orgChart": "آرگ چارٹ",
-  "orgChartEmpty": "ابھی کوئی ایجنٹ نہیں",
   "navCalendar": "کیلنڈر",
   "serverConnection": "سرور کنکشن",
   "serverModeLocal": "اس ایپ میں چلائیں",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "کس ایڈیٹر میں کھولیں؟",
-  "ideNotInstalled": "انسٹال نہیں",
   "openInIde": "⁨{editor}⁩ میں کھولیں",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "نسبتی پاتھ کاپی کریں",
   "nameRequired": "نام ضروری ہے",
   "import": "درآمد",
-  "noMatchingAgents": "آپ کے فلٹر سے کوئی ایجنٹ میل نہیں کھاتا",
   "watchVideoOn": "ویڈیو ⁨{provider}⁩ پر دیکھیں",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "ٹکٹ حذف کریں",
+  "ticketStartNeedsSpace": "کام کرنے کے لیے کوئی اسپیس نہیں",
+  "ticketStartWithAi": "AI کے ساتھ شروع کریں",
+  "ticketOpenConversation": "گفتگو کھولیں",
+  "ticketStartNoModelTitle": "کوئی ڈیفالٹ ماڈل نہیں",
+  "ticketStartNoModelBody": "ٹکٹ کو AI کے ساتھ شروع کرنے پر ورک اسپیس کا ڈیفالٹ ماڈل استعمال ہوتا ہے، اور وہ مقرر نہیں ہے۔ ترتیبات میں ایک ماڈل چنیں، پھر دوبارہ شروع کریں۔",
+  "ticketStartOpenModels": "ماڈل کی ترتیبات کھولیں",
   "deleteTicketConfirm": "\"⁨{title}⁩\" حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "ٹائم آؤٹ (ms)",
   "nodeConfigRetryAttempts": "دوبارہ کوششیں",
   "nodeConfigContinueOnFail": "اگر یہ مرحلہ ناکام ہو تو جاری رکھیں",
-  "nodeConfigTeamId": "Team ID",
-  "nodeConfigDispatchMode": "ڈسپیچ موڈ",
   "nodeConfigOutputSchema": "آؤٹ پٹ اسکیما (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema جسے مرحلے کے آؤٹ پٹ کو پورا کرنا چاہیے",
   "diffLineDisplay": "Diff میں لمبی لائنیں",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "میموری پالیسی",
   "activityTargetFeed": "فیڈ",
   "activityTargetNote": "نوٹ",
-  "activityTargetOrchestration": "آرکیسٹریشن",
   "activityTargetPipelineRun": "پائپ لائن رن",
   "activityTargetPipelineTrigger": "پائپ لائن ٹرگر",
   "activityTargetPlan": "پلان",
-  "activityTargetPlaybook": "پلے بک",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "ریویو",
   "activityTargetProcess": "پراسیس",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "لنک شدہ ریپوزٹریز اپ ڈیٹ کیں",
   "activityUnlinkedRepo": "ریپوزٹری ان لنک کی",
   "activityUpdatedActionItem": "ایکشن آئٹم اپ ڈیٹ کیا",
+  "activityAdoptedFirstModelPick": "ایک ایسا ماڈل چنا جو ورک اسپیس کا ڈیفالٹ بن گیا",
   "adRulesCount": "{count} اشتہاری قواعد",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "اڈاپٹر",
-  "adapterLabel": "اڈاپٹر",
   "adapters": "اڈاپٹرز",
   "adaptersAutoDetected": "اس مشین پر خود دریافت شدہ ایجنٹ رنرز۔ اضافی رنرز فعال کرنے کے لیے کوئی غائب CLI ٹول انسٹال کریں۔",
   "add": "شامل کریں",
   "addAComment": "تبصرہ شامل کریں",
   "addAReaction": "ردعمل شامل کریں",
   "addASuggestion": "تجویز شامل کریں",
-  "addAgents": "ایجنٹس شامل کریں",
   "addEmoji": "ایموجی شامل کریں",
   "addFeed": "فیڈ شامل کریں",
   "addressBarHint": "URL درج کریں",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "شامل ہو رہا ہے…",
   "agent": "ایجنٹ",
   "conversationCount": "{count, plural, one{{count} گفتگو} other{{count} گفتگوئیں}}",
-  "agentCount": "{count, plural, one{{count} ایجنٹ} other{{count} ایجنٹس}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "ایجنٹ MD پاتھ",
+  "conversationChildrenRunning": "{count, plural, one{1 کام کر رہی ہے} other{{count} کام کر رہی ہیں}}",
+  "conversationShowChildren": "ذیلی گفتگوئیں دکھائیں",
+  "conversationHideChildren": "ذیلی گفتگوئیں چھپائیں",
+  "conversationTreeMenu": "{title} کے اختیارات",
+  "childConversationOpenParent": "{parent} کھولیں",
+  "childConversationParent": "والد گفتگو",
+  "childConversationClose": "بند کریں",
+  "childConversationTask": "کام",
   "agentName": "ایجنٹ کا نام",
-  "agentTitle": "ایجنٹ کا عنوان",
-  "agentUpdated": "ایجنٹ اپ ڈیٹ ہو گیا۔",
   "agents": "ایجنٹس",
-  "agentsMentionSection": "ایجنٹس",
   "usersMentionSection": "لوگ",
   "ticketsMentionSection": "ٹکٹس",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "میٹنگ",
   "aiReview": "AI ریویو",
   "all": "سب",
-  "allAgentsAlreadyInSpace": "تمام ایجنٹس پہلے سے اس اسپیس میں ہیں۔",
   "allCommits": "تمام کمیٹس",
   "allSources": "تمام ذرائع",
   "allow": "اجازت دیں",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "اس PR کا ریویو AI سے پوچھیں",
   "assignees": "تفویض شدہ",
   "attachImage": "تصویر منسلک کریں",
-  "attachedAgents": "منسلک ایجنٹس",
   "audioInput": "آڈیو ان پٹ",
   "audioOutput": "آڈیو آؤٹ پٹ",
   "authenticationToken": "تصدیقی ٹوکن",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "چیک ہو رہا ہے…",
   "chooseAppFont": "ایپ فونٹ منتخب کریں",
   "chooseCodeFont": "کوڈ فونٹ منتخب کریں",
-  "chooseRunner": "اپنا ایجنٹ رنر منتخب کریں۔",
   "clear": "صاف کریں",
   "clickToRetry": "دوبارہ کوشش کے لیے کلک کریں",
   "close": "بند کریں",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "ایجنٹ شناختیں، پرامپٹس، مہارتیں کنفیگر کریں اور رنز دیکھیں۔",
   "configuredLabel": "کنفیگر شدہ۔",
   "confirmedBy": "تصدیق از",
   "consensus": "اتفاق",
   "contentHint": "کیا یاد رکھا جائے",
   "contentLabel": "مواد",
   "contentMarkdown": "مواد (Markdown)",
-  "contextWindowSize": "سیاق ونڈو سائز",
-  "modelContextChip": "ماڈل · ⁨{size}⁩",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "جاری رکھیں",
   "conversationMode": "موڈ",
   "cookieRulesCount": "{count} کوکی قواعد",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "pull request بنائیں",
   "createdByMe": "میرے بنائے ہوئے",
   "currentParticipants": "موجودہ شرکاء",
-  "customSystemPrompt": "اس ایجنٹ کے لیے حسبِ ضرورت سسٹم پرامپٹ...",
   "daysAgo": "{count, plural, one{1 دن پہلے} other{{count} دن پہلے}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "غیر فعال کریں",
   "delete": "حذف کریں",
-  "deleteAgent": "ایجنٹ حذف کریں",
-  "deleteAgentConfirm": "\"⁨{name}⁩\" حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "اسپیس حذف کریں",
   "deleteConfirmName": "\"⁨{name}⁩\" حذف کریں؟",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "دریافت شدہ رنرز",
-  "detectingAdapters": "اڈاپٹرز دریافت ہو رہے ہیں…",
   "detectingInputDevices": "ان پٹ ڈیوائسز دریافت ہو رہی ہیں…",
   "detectionFailed": "دریافت ناکام: ⁨{error}⁩",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "مثال: ⁨control-center⁩",
   "egPlatform": "مثال: Platform",
   "egSamuelAlev": "مثال: ⁨SamuelAlev⁩",
-  "egSoftwareArchitect": "مثال: ⁨Software Architect⁩",
   "egTheVerge": "مثال: ⁨The Verge⁩",
-  "egTokenLimit": "مثال: ⁨128000⁩",
   "embeddingInstallFailed": "انسٹال ناکام: ⁨{error}⁩",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "اطلاعات فعال کریں",
   "enableSandboxing": "سینڈ باکسنگ فعال کریں",
   "enabled": "فعال",
-  "errorCreatingAgent": "ایجنٹ بناتے ہوئے خرابی: ⁨{error}⁩",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "ایجنٹ حذف کرتے ہوئے خرابی: ⁨{error}⁩",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "خرابی: ⁨{error}⁩",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "ناکام",
   "failedToLoad": "لوڈ نہیں ہو سکا",
-  "failedToLoadAgents": "ایجنٹس لوڈ نہیں ہو سکے: ⁨{error}⁩",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "فیڈز لوڈ نہیں ہو سکیں: ⁨{error}⁩",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "فائلیں",
-  "filterAgents": "ایجنٹس فلٹر کریں...",
   "filterFilesHint": "فائلیں فلٹر کریں…",
   "filterLists": "فہرستیں فلٹر کریں",
   "filterSkillsPlaceholder": "مہارتیں فلٹر کریں…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "مدعو کریں",
-  "inviteAgent": "ایجنٹ مدعو کریں",
   "isolateAgentExecution": "ایجنٹ عمل درآمد الگ کریں۔",
   "justNow": "ابھی",
   "keepSandboxing": "سینڈ باکسنگ رکھیں",
   "keybindingAddRepository": "ریپوزٹری شامل کریں",
   "keybindingCommandPalette": "کمانڈ پیلیٹ",
   "keybindingFocusSearch": "تلاش پر فوکس",
-  "keybindingNewAgent": "نیا ایجنٹ",
   "keybindingNewWorkspace": "نیا ورک اسپیس",
   "keybindingNextArticle": "اگلا مضمون",
   "keybindingNextSpace": "اگلی اسپیس",
@@ -2206,9 +2136,7 @@
   "lessLabel": "کم",
   "letsPluginTools": "آئیے آپ کے ٹولز جوڑیں۔",
   "level": "سطح",
-  "loadingAgents": "ایجنٹس لوڈ ہو رہے ہیں…",
   "loadingModels": "ماڈلز لوڈ ہو رہے ہیں…",
-  "loadingProviders": "فراہم کنندگان لوڈ ہو رہے ہیں…",
   "logLevel": "لاگ لیول",
   "logs": "لاگز",
   "low": "کم",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP سرور",
   "medium": "درمیانہ",
   "memoryDataHint": "ایجنٹس کے کام کے ساتھ فیکٹس اور پالیسیاں یہاں نظر آئیں گی۔",
-  "memoryLabel": "میموری",
   "merge": "مرج",
   "merged": "مرج شدہ",
   "messagePlaceholder": "پیغام… (ذکر کے لیے @، کمانڈز کے لیے /)",
+  "runSettingsDialogTitle": "ماڈل اور ریزننگ کا زور",
+  "runSettingsSearchHint": "ماڈلز تلاش کریں",
+  "runSettingsUseDefault": "ورک اسپیس کا ڈیفالٹ استعمال کریں",
+  "runSettingsNoDefault": "ورک اسپیس کا کوئی ڈیفالٹ مقرر نہیں",
+  "runSettingsNoModels": "کوئی ماڈل دستیاب نہیں۔ ترتیبات میں کوئی فراہم کنندہ جوڑیں۔",
+  "runSettingsEffort": "ریزننگ کا زور",
+  "runSettingsEffortSemantics": "{model} کے لیے ریزننگ کا زور",
+  "runSettingsModelRowSemantics": "{model}، {lane}",
+  "runSettingsChoose": "ایک ماڈل چنیں",
+  "composerProviderSignInChip": "فراہم کنندہ میں سائن ان کریں",
+  "composerProviderMissingChip": "کوئی ماڈل دستیاب نہیں",
+  "composerProviderNoticeOwner": "اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے کسی ماڈل فراہم کنندہ میں سائن ان کریں۔",
+  "composerProviderNoticeMember": "اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے سرور کے مالک سے کہیں کہ کسی ماڈل فراہم کنندہ میں سائن ان کریں۔",
+  "composerProviderNoticeAction": "فراہم کنندگان کھولیں",
+  "composerProviderSendBlocked": "اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا",
+  "composerModelsUnknownNotice": "اس ورک اسپیس کے چلا سکنے والے ماڈلز کی فہرست نہیں پڑھی جا سکی۔ آپ پھر بھی پیغام بھیج سکتے ہیں۔",
+  "composerProviderCheckAgain": "دوبارہ چیک کریں",
+  "runSettingsModelsUnreadable": "فراہم کنندگان کی فہرستیں ابھی نہیں پڑھی جا سکیں، اس لیے کوئی ماڈل دکھایا نہیں جا سکتا۔ دوبارہ کوشش کریں۔",
+  "runSettingsLanesUnread": "{lanes} کے ماڈلز پڑھے نہیں جا سکے۔",
+  "runSettingsChipSemantics": "ماڈل: {model}۔ ماڈل اور زور تبدیل کریں",
+  "runSettingsChipSemanticsEffort": "ماڈل: {model}، زور: {effort}۔ ماڈل اور زور تبدیل کریں",
+  "runSettingsDefaultTooltip": "{label} (ورک اسپیس ڈیفالٹ)",
+  "refusalConversationArchived": "یہ گفتگو آرکائیو ہے۔ ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔",
+  "refusalSpaceArchived": "یہ اسپیس آرکائیو ہے۔ اس کے ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔",
+  "runSettingsBecameWorkspaceDefault": "یہ ماڈل اب ورک اسپیس کا ڈیفالٹ ہے۔ اسے ترتیبات → ورک اسپیس → ماڈلز میں تبدیل کریں۔",
+  "childStateHeld": "روکی گئی",
+  "childStateWaiting": "انتظار میں",
+  "runSettingsMissing": "پہلے اس گفتگو کے لیے ایک ماڈل چنیں",
+  "refusalAgentDepthExceeded": "اس گہرائی پر موجود ذیلی گفتگو کوئی اور ذیلی گفتگو شروع نہیں کر سکتی۔",
+  "refusalAgentRosterFull": "اس گفتگو میں اتنی ذیلی گفتگوئیں کھلی ہیں جتنی یہ رکھ سکتی ہے۔ پہلے ایک کو بند کریں۔",
+  "refusalAgentMessageTooLong": "وہ پیغام ایجنٹ کو بھیجنے کے لیے بہت لمبا ہے۔",
+  "refusalAgentRateLimited": "اس ایجنٹ کو بیک وقت بہت سے پیغامات گئے ہیں۔ ذرا انتظار کریں اور دوبارہ کوشش کریں۔",
+  "refusalAgentReplyCycle": "وہ ایجنٹس پہلے ہی ایک دوسرے کے جواب کا انتظار کر رہے ہیں۔",
+  "refusalAgentBadReply": "وہ جواب کسی کھلے سوال سے مطابقت نہیں رکھتا۔",
+  "refusalAgentQuestionAnswered": "اس سوال کا جواب پہلے ہی دیا جا چکا ہے۔",
+  "refusalAgentTitleTaken": "یہاں ایک اور ذیلی گفتگو کا یہی عنوان ہے۔",
+  "refusalAgentTitleInvalid": "ذیلی گفتگو کا عنوان 1 سے 80 حروف کا ہونا چاہیے اور parent، all یا you نہیں ہو سکتا۔",
+  "refusalAgentUnknownTitle": "یہاں کسی ذیلی گفتگو کا یہ عنوان نہیں ہے۔",
+  "refusalAgentChildClosed": "وہ ذیلی گفتگو بند ہو چکی ہے اور اب کوئی پیغام قبول نہیں کرتی۔",
+  "refusalConversationNotChild": "صرف ذیلی گفتگو کو اس طرح روکا یا بند کیا جا سکتا ہے۔",
+  "refusalConversationChildMode": "ذیلی گفتگو کا موڈ تبدیل نہیں کیا جا سکتا۔",
+  "refusalConversationChildTarget": "ذیلی گفتگو یہاں استعمال نہیں ہو سکتی۔ وہ گفتگو چنیں جس کی یہ ذیلی گفتگو ہے۔",
+  "refusalConversationChildArchive": "ذیلی گفتگو اپنی والد گفتگو کے ساتھ آرکائیو ہوتی ہے۔ اس کے بجائے اسے بند کریں۔",
+  "refusalPlanAlreadyDecided": "یہ پلان پہلے ہی منظور، مسترد یا تبدیل ہو چکا ہے۔",
+  "refusalPipelineRunNotYours": "صرف وہ شخص جس کی جانب سے یہ رن چلتا ہے، اس میں تبدیلی کر سکتا ہے۔",
+  "refusalPipelineCapInvalid": "نئی حد موجودہ حد اور خرچ شدہ رقم سے زیادہ ہونی چاہیے، اور {ceiling} تک ہو سکتی ہے۔",
+  "refusalPipelineCapChanged": "کسی اور نے پہلے حد بڑھا دی ہے۔ نئی حد دیکھیں اور دوبارہ کوشش کریں۔",
+  "refusalWorkspaceSettingReserved": "یہ ترتیب سرور رکھتا ہے؛ یہاں اسے تبدیل نہیں کیا جا سکتا۔",
+  "refusalAgentTurnCeiling": "اس گفتگو اور اس کی ذیلی گفتگوؤں نے ایک باری میں جتنے پیغام بھیجنے کی اجازت ہے، اتنے بھیج دیے ہیں۔ مرکزی گفتگو کی اگلی باری شروع ہونے کے بعد دوبارہ کوشش کریں۔",
+  "refusalAgentBusBusy": "یہ گفتگو اور اس کی ذیلی گفتگوئیں مصروف ہیں۔ ایک لمحے بعد دوبارہ کوشش کریں۔",
+  "refusalRunSettingsUnavailable": "یہ ورک اسپیس اب وہ ماڈل نہیں چلا سکتا۔ کوئی اور ماڈل چنیں اور دوبارہ کوشش کریں۔",
+  "refusalRunSettingsDefaultUnavailable": "اس ورک اسپیس کا ڈیفالٹ ماڈل اس سرور پر نہیں چل سکتا۔ اس گفتگو کے لیے ایک ماڈل چنیں، یا ترتیبات → ورک اسپیس → ماڈلز میں ڈیفالٹ تبدیل کریں۔",
+  "refusalModelOverrideInvalid": "یہ ماڈل اس سرور کو معلوم نہیں۔ فہرست سے ماڈل چنیں۔",
+  "refusalWorkspaceBudgetInvalid": "یہ بجٹ درست نہیں ہے۔ ماہانہ حد اور انتباہی حد دیکھیں۔",
+  "refusalGoalCheckerUnavailable": "یہ ورک اسپیس وہ چیکر ماڈل نہیں چلا سکتا۔ کوئی اور چیکر چنیں۔",
+  "refusalConversationChildFork": "ذیلی گفتگو کو فورک نہیں کیا جا سکتا۔ اس کی مرکزی گفتگو کو فورک کریں۔",
+  "refusalApprovalAuthorityRequired": "صرف وہ شخص جس کے لیے یہ ایجنٹ کام کرتا ہے، یا ورک اسپیس کا ایڈمن، اس درخواست کا جواب دے سکتا ہے۔",
+  "refusalPersonAnswersEveryTime": "اس قسم کی کارروائی ہمیشہ پوچھتی ہے۔ کوئی قاعدہ اس کی اجازت نہیں دے سکتا۔",
+  "raiseCapAtMaximum": "{cap} کسی رن کی سب سے زیادہ حد ہے۔",
+  "refusalTicketAlreadyStarted": "اس ٹکٹ پر پہلے ہی AI سے کام شروع ہو چکا ہے۔",
+  "refusalTicketClosed": "بند ٹکٹ پر AI سے کام شروع نہیں ہو سکتا۔",
+  "refusalTicketSpaceMissing": "اس ٹکٹ کے پاس گفتگو شروع کرنے کے لیے کوئی اسپیس نہیں ہے۔",
   "navConversations": "اسپیسز",
   "microphonePermissionDenied": "مائیکروفون کی اجازت مسترد۔",
   "minutesAgo": "{count, plural, one{1 منٹ پہلے} other{{count} منٹ پہلے}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "مزید",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "نام",
-  "nameAndTitleRequired": "نام اور عنوان ضروری ہیں۔",
   "nameAndUrlRequired": "نام اور URL ضروری",
   "nameLabel": "نام",
   "nativeSandboxAvailable": "نیٹو سینڈ باکس ⁨{platform}⁩ پر دستیاب ہے۔",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "کوئی فعال ورک اسپیس یا ریپو منتخب نہیں۔",
   "noActiveWorkspaceCreate": "کوئی فعال ورک اسپیس نہیں",
   "noActiveWorkspaceGithub": "GitHub ریپو والا کوئی فعال ورک اسپیس نہیں۔",
-  "noAgents": "کوئی ایجنٹ نہیں",
   "noArticlesYet": "ابھی کوئی مضمون نہیں",
   "noArticlesYetBody": "آپ کی فیڈز کے مضامین یہاں نظر آئیں گے۔",
   "noExecutionLogsYet": "ابھی کوئی عمل درآمد لاگز نہیں",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "کوئی مماثل Google Fonts نہیں۔",
   "noMemoryData": "ابھی کوئی میموری ڈیٹا نہیں",
   "noMessagesYet": "ابھی کوئی پیغام نہیں",
-  "noModelsAdvertised": "اس اڈاپٹر نے کوئی ماڈل نہیں بتایا۔",
   "noOpenPullRequests": "کوئی کھلا pull request نہیں",
   "noPolicies": "ابھی کوئی پالیسی نہیں",
   "noReposInWorkspaceYet": "اس ورک اسپیس میں ابھی کوئی ریپوزٹری نہیں",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "جو مضامین آپ محفوظ کریں گے وہ یہاں نظر آئیں گے۔",
   "noSystemFonts": "کوئی سسٹم فونٹ نہیں ملا۔",
   "noWorkingMemory": "ابھی کوئی ورکنگ میموری نوٹس نہیں۔",
-  "noneAllRoles": "کوئی نہیں (تمام کردار)",
   "notAvailable": "دستیاب نہیں",
   "notConfiguredLabel": "کنفیگر نہیں۔",
   "notFoundLabel": "نہیں ملا",
@@ -2552,7 +2537,6 @@
   "openLabel": "کھولیں",
   "openOnGithub": "GitHub پر کھولیں",
   "openStatus": "کھلا",
-  "optionalPersonaDescription": "اختیاری شخصیت کی تفصیل",
   "otherLabel": "دیگر",
   "ownerOrganization": "مالک / آرگنائزیشن",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "پاس",
   "pasteValueHere": "ویلیو یہاں پیسٹ کریں",
-  "persona": "شخصیت",
   "policies": "پالیسیاں",
   "policiesHint": "ایجنٹس فیکٹس کو فروغ دیں تو پالیسیاں یہاں نظر آئیں گی۔",
   "policy": "پالیسی",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "رسائی نہیں",
-  "reportsTo": "رپورٹ کرتا ہے",
   "reposCount": "ریپوزٹریز ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "تبدیلیاں مانگیں",
   "requested": "درخواست شدہ",
   "requestedChanges": "مانگی گئی تبدیلیاں",
-  "requiredRoleOptional": "ضروری کردار (اختیاری)",
   "requirements": "ضروریات",
   "reset": "ری سیٹ",
   "resolved": "حل شدہ",
@@ -2687,7 +2668,6 @@
   "running": "چل رہا ہے",
   "runningLabel": "چل رہا ہے",
   "runs": "رنز",
-  "runsLabel": "رنز",
   "sandboxBackendNativeLabel": "نیٹو سینڈ باکس",
   "sandboxBackendMicrovmLabel": "بند VM",
   "sandboxBackendNoneLabel": "کوئی علیحدگی نہیں",
@@ -2721,7 +2701,6 @@
   "searchGifs": "GIFs تلاش کریں",
   "searchGifsHint": "KLIPY میں تلاش کریں",
   "searchInDiffHint": "Diff میں تلاش…",
-  "searchOrTypeModel": "ماڈل نام تلاش کریں یا ٹائپ کریں…",
   "searchPlaceholder": "تلاش…",
   "searching": "تلاش ہو رہی ہے…",
   "secondsAgo": "{count, plural, one{1 سیکنڈ پہلے} other{{count} سیکنڈ پہلے}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "اڈاپٹر منتخب کریں",
-  "selectAdapterFirst": "پہلے اڈاپٹر منتخب کریں",
-  "selectAgentToReportTo": "رپورٹ کرنے کے لیے ایجنٹ منتخب کریں…",
-  "selectAnAgent": "ایجنٹ منتخب کریں",
   "selectConversation": "گفتگو منتخب کریں",
   "selectLabel": "منتخب کریں",
-  "selectRunner": "رنر منتخب کریں",
   "semanticSearch": "سیمانٹک تلاش",
   "send": "بھیجیں",
   "sendFirstMessage": "پہلا پیغام بھیجیں",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "ذرائع",
+  "skillsGroupWorkspace": "ورک اسپیس",
+  "skillsGroupRepositories": "ریپوزٹریز",
+  "skillsRepoSkillReadOnly": "یہ مہارت {repo} میں آتی ہے، اس لیے یہ وہیں بدلے گی۔ اس ورک اسپیس کا ہر رن اسے استعمال کر سکتا ہے۔",
   "skillSourcesDisclaimer": "مہارتیں آپ کی شامل کردہ GitHub ریپوزٹریز سے انسٹال ہوتی ہیں۔ ریپوزٹری میٹا ڈیٹا غیر معتبر ہے — اینٹی وائرس اسکین اصل حفاظتی اشارہ ہے۔",
   "skillSourcesEmpty": "کوئی مہارت ریپوزٹری نہیں",
   "skillSourcesEmptyHint": "مہارتیں دیکھنے کے لیے GitHub ریپوزٹری شامل کریں۔",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "قرنطینہ",
   "skillPreviewVerdictWarn": "تنبیہ",
   "skillQuarantineWarning": "اسکینر نے اس مہارت کو قرنطینہ کیا۔ انسٹال کرنے سے آپ کی مشین پر کوڈ چلتا ہے۔ صرف اس صورت میں جاری رکھیں جب آپ ماخذ پر بھروسہ کریں اور نتائج دیکھ چکے ہوں۔",
-  "skillDetachedFromAgents": "قرنطینہ اور ایجنٹس سے الگ: ⁨{agents}⁩",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "اسکین نہیں ہوا",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "دستی",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "منسلک کریں",
   "onboardingStepWorkspace": "ورک اسپیس",
   "onboardingStepSandbox": "سینڈ باکس",
-  "onboardingStepAdapter": "اڈاپٹر",
   "onboardingStepVoice": "آواز",
   "stop": "روکیں",
   "stopped": "رک گیا",
-  "strictIdentityCheck": "سخت شناخت چیک",
   "success": "کامیابی",
   "successLabel": "کامیابی",
   "suggestion": "تجویز",
@@ -2965,7 +2932,6 @@
   "systemDefault": "سسٹم ڈیفالٹ",
   "systemFonts": "سسٹم فونٹس",
   "systemPrompt": "سسٹم پرامپٹ",
-  "systemPromptLabel": "سسٹم پرامپٹ",
   "talkToControlCenter": "Control Center سے بات کریں۔",
   "taskMentionSection": "کام",
   "testLabel": "ٹیسٹ",
@@ -2994,7 +2960,6 @@
   "unavailable": "دستیاب نہیں",
   "unifiedDiff": "یکجا diff",
   "unknownAuthor": "نامعلوم",
-  "unnamedAgent": "بے نام ایجنٹ",
   "updateLabel": "اپ ڈیٹ",
   "updateToken": "ٹوکن اپ ڈیٹ کریں",
   "updatedDaysAgo": "{count}د پہلے اپ ڈیٹ",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "مثال: سپرنٹ ریویو",
   "meetingTemplateInstructionsLabel": "ہدایات",
   "meetingTemplateInstructionsHint": "AI ان نوٹس کو کیسے ترتیب دے اور کس پر زور دے؟",
+  "agentAssistant": "اسسٹنٹ",
   "workingMemory": "ورکنگ میموری",
   "workspaceName": "ورک اسپیس کا نام",
   "workspaceScopedSkills": "ایجنٹس سے منسلک ورک اسپیس کی مہارت فائلیں۔",
   "workspaces": "ورک اسپیسز",
-  "writePrivateNotes": "نجی نوٹس، مشاہدات، پلانز لکھیں...",
+  "conversationWorkingMemoryHint": "وہ نوٹس، مشاہدات اور منصوبے جو اس گفتگو کے رنز ہر باری کے درمیان محفوظ رکھتے ہیں…",
   "writeSkillContent": "اپنی مہارت کا مواد یہاں لکھیں (Markdown)…",
   "yearsAgo": "{count, plural, one{1 سال پہلے} other{{count} سال پہلے}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "لامحدود کے لیے خالی چھوڑیں۔ اضافی رنز قطار میں انتظار کرتے ہیں اور سلاٹ خالی ہونے پر شروع ہوتے ہیں۔",
   "pipelineRunSettingsMaxParallelHint": "لامحدود",
   "pipelineRunSettingsMaxParallelInvalid": "1 یا اس سے زیادہ کا پورا عدد درج کریں، یا لامحدود کے لیے خالی چھوڑیں۔",
+  "pipelineRunSettingsCostCap": "ہر رن کی لاگت کی حد",
+  "pipelineRunSettingsCostCapHint": "کوئی حد نہیں",
+  "pipelineRunSettingsCostCapHelp": "ڈالر میں۔ جو رن اس حد تک پہنچے وہ کسی کے حد بڑھانے تک روکا جائے گا۔ خالی چھوڑیں تو کوئی حد نہیں۔",
+  "pipelineRunSettingsCostCapInvalid": "صفر سے زیادہ رقم درج کریں، {ceiling} تک، یا خالی چھوڑ دیں۔",
   "pipelineRunSettingsInputsTitle": "ان پٹس",
   "pipelineRunSettingsAddInput": "ان پٹ شامل کریں",
   "pipelineRunSettingsNoInputs": "ابھی کوئی ان پٹ نہیں۔",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "ٹیمز",
-  "teamsAddTeam": "ٹیم شامل کریں",
-  "teamsLoadError": "ٹیمز لوڈ نہیں ہو سکیں",
-  "teamsEmptyTitle": "ابھی کوئی ٹیم نہیں",
-  "teamsEmptyDescription": "ایجنٹس کو ٹیموں میں گروپ کریں تاکہ ٹیم کو تفویض کام لیڈر کے ذریعے جائے جو تفویض کرے۔",
-  "teamCreateTitle": "نئی ٹیم",
-  "teamEditTitle": "ٹیم میں ترمیم",
-  "teamNameLabel": "ٹیم کا نام",
-  "teamNameHint": "مثال: فرنٹ اینڈ",
-  "teamDescriptionLabel": "تفصیل",
-  "teamDescriptionHint": "اس ٹیم کی ذمہ داری کیا ہے",
-  "teamLeaderLabel": "لیڈر",
-  "teamLeaderHelp": "کوآرڈینیٹر جو ٹیم کو تفویض کام وصول کرتا ہے اور موزوں رکن کو تفویض کرتا ہے۔",
-  "teamNoLeader": "کوئی لیڈر نہیں",
-  "teamInstructionsLabel": "عملی ہدایات",
-  "teamInstructionsHelp": "لیڈر کی بریفنگ کے ساتھ جڑتی ہیں — ٹیم روایات، اسکیلیشن قواعد، لہجہ۔",
-  "teamInstructionsHint": "اختیاری",
-  "teamSaved": "ٹیم محفوظ ہو گئی",
-  "teamMembersError": "اراکین لوڈ نہیں ہو سکے",
-  "teamMemberCount": "{count, plural, =0{کوئی رکن نہیں} one{1 رکن} other{{count} اراکین}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "رکن شامل کریں",
-  "teamAddMemberTitle": "اراکین شامل کریں",
-  "teamAddMembersCount": "{count, plural, =0{شامل کریں} one{1 شامل کریں} other{{count} شامل کریں}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "ہر ایجنٹ پہلے سے اس ٹیم میں ہے۔",
-  "teamRemoveMember": "ٹیم سے ہٹائیں",
-  "teamLeaderBadge": "لیڈر",
-  "teamUnknownAgent": "نامعلوم ایجنٹ",
-  "teamMembersEmpty": "ابھی کوئی رکن نہیں",
-  "teamMembersEmptyDescription": "ایجنٹس شامل کریں تاکہ لیڈر کے پاس تفویض کرنے والے ہوں۔",
-  "teamSelectPrompt": "ٹیم منتخب کریں",
-  "teamSelectPromptDescription": "فہرست سے ٹیم منتخب کریں، یا نئی بنائیں۔",
-  "teamDeleteTitle": "ٹیم حذف کریں؟",
-  "teamDeleteBody": "⁨{name}⁩ حذف ہو جائے گی۔ اس کے ایجنٹس متاثر نہیں ہوتے۔",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "لیڈر ہے",
   "pipelinesNav": "پائپ لائنز",
   "pipelinesTitle": "پائپ لائنز",
-  "pipelinesSubtitle": "آپ کے ایجنٹس کو آرکیسٹریٹ کرنے والی پائپ لائنز کے لیے ڈریگ اینڈ ڈراپ ایڈیٹر۔",
+  "pipelinesSubtitle": "ایجنٹ رنز، چیکس اور منظوریوں کو جوڑنے والی پائپ لائنز کے لیے ڈریگ اینڈ ڈراپ ایڈیٹر۔",
   "pipelinesNew": "نئی پائپ لائن",
   "pipelinesEmpty": "ابھی کوئی پائپ لائن نہیں۔ شروع کرنے کے لیے ایک بنائیں۔",
   "pipelineBuiltInBadge": "بلٹ اِن",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "ٹرگرز",
   "triggerEventWebhook": "ویب ہک",
   "pipelineAddTrigger": "ٹرگر شامل کریں",
-  "pipelineOnEvent": "ایونٹ پر",
   "nodeConfigTitle": "نوڈ کنفیگ",
   "nodeConfigLabel": "لیبل",
   "nodeConfigRoomFromNode": "{node} کے ذریعے کھولی گئی",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "وہ ابتدائی ویلیوز جن سے کال کی گئی پائپ لائن شروع ہوتی ہے۔ کوئی ویلیو لکھیں، یا اس رن سے ایک ویلیو لینے کے لیے ڈبل بریس میں پلیس ہولڈر لکھیں۔ اکیلا پلیس ہولڈر ویلیو کو بغیر تبدیلی کے آگے بھیجتا ہے، اس لیے لسٹ لسٹ ہی رہتی ہے۔ یہ اسی نام کی ان پٹ کلیدوں پر فوقیت رکھتی ہیں۔",
   "nodeConfigCallInputName": "ان پٹ کا نام",
   "nodeConfigCallInputValue": "ویلیو",
-  "nodeSectionTask": "ایجنٹ اور پرامپٹ",
+  "pipelineNodeSectionPrompt": "پرامپٹ",
+  "pipelineAgentsSection": "ایجنٹس",
+  "pipelineAgentsNoneLinked": "کوئی ایجنٹ نوڈ منسلک نہیں ہے۔ ایجنٹ نوڈ کے پورٹ سے اس نوڈ کے نیچے والے کنارے تک گھسیٹیں تاکہ اسے جوڑا جا سکے۔",
+  "pipelineAgentsResolved": "اس کے ساتھ چلے گا: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "ورک اسپیس کا ڈیفالٹ ماڈل",
+  "pipelineAgentModelUnsetDefault": "ورک اسپیس کا ڈیفالٹ ماڈل",
+  "pipelineAgentModelUnsetLinked": "منسلک ایجنٹس کا ماڈل",
+  "pipelineAgentSkillsAllShort": "ہر مہارت",
+  "pipelineAgentSkillsSome": "{count, plural, =0{کوئی مہارت نہیں} =1{1 مہارت} other{{count} مہارتیں}}",
+  "pipelineAgentDefineHere": "یہاں متعین کریں",
+  "pipelineAgentDefineHereHelp": "منسلک ایجنٹ نوڈز کے اوپر لاگو ہوتا ہے: اس کا پرامپٹ ان کے بعد آتا ہے، اس کا ماڈل غالب آتا ہے، اور اس کی مہارتیں ان کی مہارتوں میں شامل ہوتی ہیں۔",
+  "pipelineAgentsNotAnAgent": "اس پائپ لائن کا ایجنٹ نوڈ نہیں",
+  "pipelineAgentsMoveUp": "اوپر لے جائیں",
+  "pipelineAgentsMoveDown": "نیچے لے جائیں",
+  "pipelineAgentsOpen": "نوڈ دکھائیں",
+  "pipelineAgentsUnlink": "ان لنک",
+  "pipelineAgentNodeTitle": "ایجنٹ",
+  "pipelineAgentEyebrow": "ایجنٹ",
+  "pipelineAgentDragToLink": "اس ایجنٹ کو جوڑنے کے لیے کسی نوڈ تک گھسیٹیں",
+  "pipelineAgentTileSemantics": "ایجنٹ نوڈ {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "منسلک ہے",
+  "pipelineAgentUsedByNone": "ابھی تک کوئی نوڈ یہ ایجنٹ نہیں چلاتا۔",
+  "pipelineAgentName": "نام",
+  "pipelineAgentNameHint": "ریویور",
+  "pipelineAgentPrompt": "ہدایات",
+  "pipelineAgentPromptHelp": "ایجنٹ کون ہے اور کیسے کام کرتا ہے۔ یہ ہر اس نوڈ کے پرامپٹ سے پہلے آتا ہے جو اسے چلاتا ہے۔",
+  "pipelineAgentPromptHint": "آپ پل ریکوئسٹس کی درستگی اور سیکیورٹی کا جائزہ لیتے ہیں۔",
+  "pipelineAgentModel": "ماڈل",
+  "pipelineAgentSkills": "مہارتیں",
+  "pipelineAgentSkillsAll": "ہر مہارت دیں",
+  "pipelineAgentSkillsAllHelp": "بعد میں شامل ہونے والی مہارتیں بھی شامل ہیں۔",
+  "pipelineAgentSkillsSearch": "مہارتیں تلاش کریں",
+  "pipelineAgentSkillsCount": "{total, plural, one{{selected} از 1 منتخب} other{{selected} از {total} منتخب}}",
+  "pipelineAgentSkillsSelectAll": "سب منتخب کریں",
+  "pipelineAgentSkillsSelectNone": "کوئی منتخب نہ کریں",
+  "pipelineAgentSkillsWorkspaceGroup": "ورک اسپیس",
+  "pipelineAgentSkillsWorkspaceEmpty": "کوئی ورک اسپیس مہارت انسٹال نہیں ہے۔",
+  "pipelineAgentSkillsMissingGroup": "اب دستیاب نہیں",
+  "pipelineIssueAgentMissing": "یہ نوڈ ایجنٹ چلاتا ہے مگر کوئی نام نہیں دیتا۔ ایک ایجنٹ نوڈ جوڑیں یا یہاں ایک متعین کریں۔",
+  "pipelineIssueAgentRefInvalid": "“{name}” کو جوڑا گیا ہے، جو اس پائپ لائن کا ایجنٹ نوڈ نہیں ہے۔",
+  "pipelineIssueAgentNodeEmpty": "یہ ایجنٹ نوڈ کچھ متعین نہیں کرتا۔ اسے ہدایات، ماڈل یا مہارتیں دیں۔",
+  "pipelineIssueAgentNodeUnlinked": "کوئی نوڈ یہ ایجنٹ نہیں چلاتا۔ اسے ایسے نوڈ سے جوڑیں جو ایجنٹ چلاتا ہے، یا ہٹا دیں۔",
+  "pipelineIssueAgentLinkMisplaced": "یہ نوڈ کوئی ایجنٹ نہیں چلاتا، اس لیے یہ کسی کو جوڑ یا متعین نہیں کر سکتا۔",
+  "pipelineIssueAgentNodeWired": "ایجنٹ نوڈ پائپ لائن کے بہاؤ میں کبھی نہیں چلتا۔ اسے وائر کرنے کے بجائے کسی نوڈ کے ایجنٹ ان پٹ سے جوڑیں۔",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” مہارت کا حوالہ نہیں ہے۔",
+  "pipelineIssueAgentModelIncomplete": "فراہم کنندہ اور ماڈل ایک ساتھ چنیں۔",
+  "pipelineIssueError": "خرابی",
+  "pipelineIssueWarning": "تنبیہ",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 نوڈ درست کریں} other{{count} نوڈز درست کریں}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 نوڈ چیک کریں} other{{count} نوڈز چیک کریں}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (دستیاب نہیں)",
+  "modelFieldLabel": "ماڈل",
   "nodeSectionGoal": "بجٹ اور معاہدہ",
   "nodeSectionData": "ان پٹ اور آؤٹ پٹ",
   "nodeSectionFlow": "کب چلتا ہے",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "شروع ہو جب",
   "nodeConfigStartWhenAny": "کوئی بھی آنے والا مرحلہ ختم ہو",
   "nodeConfigStartWhenAll": "تمام آنے والے مراحل ختم ہو جائیں",
-  "nodeConfigAgent": "ایجنٹ",
-  "nodeConfigAgentHint": "ایجنٹ منتخب کریں…",
   "nodeConfigInputKeys": "ان پٹ کلیدیں (کاما سے جدا)",
   "nodeConfigInputKeysHelp": "اسٹیٹ کلیدیں جو یہ نوڈ استعمال کرتا ہے۔ پرامپٹ میں پلیس ہولڈر کی جگہ کے لیے۔",
   "nodeConfigRepos": "کلون کرنے کی ریپوزٹریز",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "ریپوزٹری",
   "pipelineRunNoRepos": "اس ورک اسپیس میں ابھی کوئی ریپوزٹری نہیں۔",
   "ticketingProvider": "ٹکٹنگ فراہم کنندہ",
-  "connectGitHubAndTicketing": "کوڈ ہوسٹ منسلک کریں تاکہ Control Center آپ کے pull requests، ایشوز اور ریویوز پڑھ سکے۔ اختیاری طور پر ٹکٹنگ فراہم کنندہ منسلک کریں۔ کریڈینشلز آپ کے سرور پر رہتے ہیں، اس مشین پر نہیں۔",
+  "connectGitHubAndTicketing": "کوڈ ہوسٹ منسلک کریں تاکہ Control Center آپ کے pull requests، ایشوز اور ریویوز پڑھ سکے۔ کریڈینشلز آپ کے سرور پر رہتے ہیں، اس مشین پر نہیں۔",
   "triggerEventTicketAssigned": "ٹکٹ تفویض ہوا",
   "triggerEventTicketCreated": "ٹکٹ بن گیا",
   "triggerEventTicketStatusChanged": "ٹکٹ کی حیثیت بدل گئی",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "ٹکٹ کامیابی سے مکمل ہوتی ہے۔",
   "triggerTicketFailedHelp": "ایجنٹ رن ناکام ہوا اور ٹکٹ ناکام نشان زد ہوتی ہے۔",
   "triggerTicketCancelledHelp": "ٹکٹ منسوخ ہوتی ہے اور جاری نہیں رہے گی۔",
-  "triggerBudgetCrossedHelp": "ورک اسپیس یا ایجنٹ کی خرچ حد پار ہوتی ہے۔",
+  "triggerBudgetCrossedHelp": "ایک ورک اسپیس کی خرچ حد پار ہو جاتی ہے۔",
   "triggerTicketAssignedHelp": "ٹکٹ کسی شخص، ایجنٹ یا ٹیم کو سونپی جاتی ہے۔",
   "triggerMeetingRecordingStoppedHelp": "میٹنگ ریکارڈنگ ختم ہوتی ہے۔",
   "triggerSkillUpdatedHelp": "مہارت نصب یا تازہ ہوتی ہے۔",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "تفویض کریں…",
-  "sectionMembers": "اراکین",
-  "sectionAgents": "ایجنٹس",
   "notificationsTitle": "اطلاعات",
   "notificationsTooltip": "اطلاعات",
   "notificationsEmpty": "آپ سب دیکھ چکے ہیں",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "ان پڑھا نشان زد کریں",
   "notificationsEntryActions": "اطلاع کے ایکشنز",
   "markAllRead": "سب پڑھا ہوا نشان زد کریں",
-  "teamsNav": "ٹیمز",
   "noWorkspace": "کوئی ورک اسپیس نہیں",
   "selectWorkspace": "ورک اسپیس منتخب کریں",
   "navMemory": "میموری",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "چیکس لوڈ ہو رہے ہیں…",
   "noChecksYet": "ابھی کوئی چیک نہیں چلا",
   "noChangesToReview": "جائزے کے لیے کوئی تبدیلی نہیں",
-  "checksFailingCount": "{count} ناکام",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "مزید دکھائیں",
   "showLess": "کم دکھائیں",
   "backToPullRequests": "pull requests پر واپس",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "ورک اسپیس کا نام بدلیں اور اس کا نشان تبدیل کریں — ترمیم کے لیے بائیں سے ایک منتخب کریں۔",
-  "workspaceCount": "{count, plural, =0{کوئی ورک اسپیس نہیں} one{1 ورک اسپیس} other{{count} ورک اسپیسز}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{کوئی ریپو نہیں} one{1 ریپو} other{{repos} ریپوز}} · {agents, plural, =0{0 ایجنٹس} one{1 ایجنٹ} other{{agents} ایجنٹس}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{کوئی ریپو نہیں} =1{1 ریپو} other{{repos} ریپوز}} · {members, plural, =1{1 رکن} other{{members} اراکین}}",
+  "workspaceFactMembers": "اراکین",
   "identity": "شناخت",
   "uploadImage": "تصویر اپ لوڈ کریں",
   "failedToSaveLogo": "لوگو تصویر محفوظ نہیں ہو سکی۔ یقینی بنائیں کہ ایپ منتخب فائل پڑھ سکتی ہے۔",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "ریکارڈنگ روکنے کے لیے دبا کر رکھیں",
   "meetingToolbarSemanticLabel": "میٹنگ ریکارڈنگ ٹول بار",
   "orchestrate": "آرکیسٹریٹ",
-  "orchestrationUnavailable": "آرکیسٹریشن دستیاب نہیں",
-  "orchestrationApprove": "پلان منظور کریں",
-  "orchestrationReject": "مسترد کریں",
-  "orchestrationCancel": "آرکیسٹریشن منسوخ کریں",
-  "orchestrationRolesSummary": "{count} کردار — {hires} نئی بھرتیاں",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} ذیلی ٹکٹس",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "تخمینی لاگت: ⁨${amount}⁩",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} ذیلی ٹکٹس مکمل",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "تجویز کردہ",
-  "orchestrationStatusApproved": "منظور",
-  "orchestrationStatusExecuting": "عمل درآمد",
-  "orchestrationStatusSynthesizing": "ترکیب",
-  "orchestrationStatusCompleted": "مکمل",
-  "orchestrationStatusFailed": "ناکام",
-  "orchestrationStatusCancelled": "منسوخ",
   "messageFailed": "رن ناکام",
   "turnLimitReached": "باری کی حد پر رک گیا — جاری رکھنے کے لیے جواب دیں",
   "retried": "دوبارہ کوشش ہوئی",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "خاموشی ٹائم آؤٹ (منٹ)",
-  "silenceTimeoutHint": "مثال: 15 — اتنے دیر بغیر آؤٹ پٹ کے رن ختم کریں",
   "transcriptThinking": "سوچ رہا ہے…",
   "transcriptThoughtFor": "{duration} سوچا",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "ایجنٹس",
   "generalSectionTerminals": "ٹرمینلز",
   "generalTodosEmpty": "ابھی کوئی todo نہیں",
-  "generalAgentsEmpty": "کوئی ایجنٹ نہیں چل رہا",
+  "agentsPanelStopChild": "{title} روکیں",
+  "agentMessageKindQuestion": "سوال",
+  "agentMessageKindAnswer": "جواب",
+  "agentMessageKindProgress": "پیش رفت",
+  "agentMessageKindReport": "رپورٹ",
+  "agentMessageRowSemantics": "{from} سے {to} کو پیغام",
+  "agentMessageOpenConversation": "{title} کھولیں",
   "generalTerminalsEmpty": "کوئی ٹرمینل کھلا نہیں",
   "generalSectionBrowsers": "براؤزرز",
   "generalSectionComputers": "کمپیوٹرز",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "یہ مفید تھا",
   "feedbackNotHelpful": "یہ مفید نہیں تھا",
-  "modeChat": "چیٹ",
+  "modeAgent": "ایجنٹ",
   "modePlan": "پلان",
   "modeReview": "ریویو",
   "modeOrchestrate": "آرکیسٹریٹ",
+  "modeAgentDescription": "کام خود کرتا ہے: پڑھتا ہے، فائلیں بدلتا ہے اور کمانڈز چلاتا ہے۔",
+  "modePlanDescription": "پلان پڑھ کر تجویز کرتا ہے تاکہ آپ منظور کریں۔ آپ کے منظور کرنے تک کچھ نہیں بدلتا۔",
+  "modeReviewDescription": "ریویو کرتا ہے اور نتائج بتاتا ہے۔ کچھ نہیں بدلتا۔",
+  "modeOrchestrateDescription": "کام ذیلی گفتگوؤں کو سونپتا ہے اور ان کی نگرانی کرتا ہے۔ یہ خود فائلیں نہیں بدل سکتا اور نہ کمانڈز چلا سکتا ہے۔",
   "editorTheme": "ایڈیٹر تھیم",
   "editorThemeDescription": "VS Code کلر تھیم درآمد کریں تاکہ ایمبیڈڈ diff اور ایڈیٹر آپ کے IDE سے میل کھائیں۔",
   "editorThemePasteHint": "VS Code کلر تھیم JSON فائل کا مواد پیسٹ کریں",
@@ -5105,7 +4995,6 @@
   "linkCopied": "لنک کاپی ہو گیا",
   "agentResponding": "ایجنٹ جواب دے رہا ہے",
   "agentFinished": "ایجنٹ ختم ہوا",
-  "harnessConnectProviderForModels": "ماڈلز دیکھنے کے لیے فراہم کنندہ منسلک کریں۔",
   "providerSignOut": "سائن آؤٹ",
   "providerWaitingForDeviceCode": "براؤزر میں کوڈ کی تصدیق کا انتظار…",
   "providerDeviceCodeHint": "چیک کریں کہ یہ کوڈ براؤزر والے سے میل کھاتا ہے، پھر منظور کریں۔",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "فراہم کنندہ",
-  "selectProviderToLogin": "لاگ اِن کے لیے فراہم کنندہ منتخب کریں",
   "providerLoginFailed": "لاگ اِن ناکام: ⁨{error}⁩",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "پلانز",
-  "plansSubtitle": "فعال پلانز، پلان دستاویزات اور پلی بکس",
-  "plansActiveSection": "فعال پلانز",
-  "plansDocumentsSection": "پلان دستاویزات",
-  "plansPlaybooksSection": "پلے بکس",
-  "plansNoActive": "ابھی کوئی فعال پلان نہیں۔",
-  "plansNoDocuments": "ابھی کوئی پلان دستاویز نہیں۔",
-  "plansNoPlaybooks": "ابھی کوئی پلی بک نہیں۔",
-  "planNotFound": "پلان نہیں ملا۔",
-  "planOpenInStudio": "کھولیں",
-  "planNodeTitle": "عنوان",
-  "planNodeDescription": "تفصیل",
-  "planNodeDescriptionHint": "اس مرحلے کو کیا کرنا چاہیے…",
-  "planNodeApplyDescription": "لاگو کریں",
-  "planNodeRole": "کردار",
-  "planNodeDependencies": "انحصار",
-  "planNodeDependenciesHint": "انحصار شامل کریں",
-  "planNodeDependencyCount": "{count, plural, one{1 انحصار} other{{count} انحصار}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "کوئی انحصار نہیں، اس لیے پلان شروع ہوتے ہی یہ چلتا ہے",
-  "planNodeOutputSchema": "آؤٹ پٹ اسکیما (JSON)",
-  "planNodeEstimate": "تخمینہ",
-  "planNodeProvenance": "ماخذ",
-  "planNodeAlreadyExecuted": "پہلے چل چکا ہے — یہاں سے ترمیم پلان کو فورک کرتی ہے۔",
-  "planNewNodeTitle": "نیا مرحلہ",
-  "planEstimateNoHistory": "ابھی کوئی ہسٹری نہیں",
-  "planEstimateBlastUnknown": "اثر کا دائرہ: نامعلوم",
-  "planEstimatePartial": "جزوی",
-  "planEstimateAction": "تخمینہ",
-  "planEstimateDuration": "مدت {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "اثر کا دائرہ: {files} فائلیں، {symbols} سمبلز",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "پلان منظور کریں",
-  "planApproveSelectedNodes": "منتخب منظور کریں",
   "planReject": "مسترد کریں",
-  "planCancel": "رن منسوخ کریں",
-  "planContinueNode": "نوڈ جاری رکھیں",
-  "planTotalNotEstimated": "ابھی تخمینہ نہیں",
-  "planBudgetExceeded": "بجٹ سے زیادہ",
-  "planBudgetCeiling": "بجٹ ≤ ⁨${amount}⁩",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "ورژنز",
-  "planNoRevisions": "ابھی کوئی ریویژن نہیں۔",
-  "planDiffIdentical": "کوئی تبدیلی نہیں۔",
-  "planDiffGoalChanged": "ہدف بدلا",
-  "planDiffBudgetChanged": "بجٹ بدلا",
-  "planDiffHeader": "v⁨{fromRev}⁩ سے v⁨{toRev}⁩ تک تبدیلیاں",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "⁨{node}⁩ شامل ہوا",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "⁨{node}⁩ ہٹایا گیا",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "⁨{node}⁩ بدلا: ⁨{fields}⁩",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "کنارہ شامل: ⁨{edge}⁩",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "کنارہ ہٹایا: ⁨{edge}⁩",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "کردار شامل: ⁨{role}⁩",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "کردار ہٹایا: ⁨{role}⁩",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "کردار دوبارہ تفویض: ⁨{role}⁩",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "پلان دوبارہ بنا: آپ نے v⁨{approved}⁩ منظور کیا، اب v⁨{current}⁩ ہے۔ جاری رہنے سے پہلے diff دیکھیں۔",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "اصل لاگت: ⁨${amount}⁩",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "چلائیں",
-  "planPlaybookDelete": "پلے بک حذف کریں",
-  "planPlaybookProposed": "پلان تجویز ہوا — Plan Studio میں منظور کریں۔",
-  "planPlaybookAnchorTicket": "اینکر ٹکٹ",
-  "planPlaybookPickTicket": "ٹکٹ منتخب کریں…",
-  "planPlaybookProposeRun": "پلان تجویز کریں",
-  "planPlaybookRepoHint": "ریپوزٹری ID",
-  "planPlaybookAgentHint": "ایجنٹ ID",
-  "planPlaybookRunTitle": "⁨{name}⁩ چلائیں",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} پیرامز",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "حالیہ",
   "cheatSheetTitle": "کی بورڈ شارٹ کٹس",
   "cheatSheetGlobal": "عالمی",
   "cheatSheetThisScreen": "یہ اسکرین",
   "cheatSheetReservedInBrowser": "براؤزر محفوظ",
   "keybindingCheatSheet": "کی بورڈ شارٹ کٹس",
-  "runPlaybookLabel": "پلے بک چلائیں",
-  "playbooksLabel": "پلے بکس",
   "keybindingUndo": "انڈو",
   "keybindingRedo": "ریڈو",
   "undone": "انڈو ہو گیا",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "منظور کریں اور چلائیں",
-  "planStatusDraft": "ڈرافٹ",
   "planStatusProposed": "پلان",
   "planStatusApproved": "پلان منظور",
   "planStatusRejected": "پلان مسترد",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "پلان کھولیں",
+  "planTabTitle": "پلان",
+  "planRefineTitle": "پلان میں ترمیم کریں",
+  "planRefineHint": "کیا بدلنا چاہیے؟",
+  "planRejectTitle": "پلان مسترد کریں",
+  "planRejectReasonHint": "کیوں؟ (اختیاری)",
+  "planStepsHeading": "مراحل",
+  "planClarificationsHeading": "وضاحتیں",
+  "planDependsOn": "{steps} پر منحصر ہے",
   "modeDegraded": "کمزور",
   "modeDegradedTooltip": "⁨{adapter}⁩ پر ⁨{mode}⁩ موڈ صرف سینڈ باکس پر انحصار کرتا ہے؛ ایجنٹ کے اپنے فائل ٹولز نہیں روکے جاتے۔",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "کاپی",
   "artifactCopied": "آرٹیفیکٹ کاپی ہو گیا",
   "artifactsTabLabel": "آرٹیفیکٹس",
+  "ideTabMemory": "میموری",
+  "spaceMemoryEmptyTitle": "اس اسپیس کی ابھی کوئی میموری نہیں",
+  "spaceMemoryEmptyBody": "اس اسپیس کا ہر رن شروع ہونے سے پہلے اپنی میموری پڑھتا ہے۔ فیصلے، روایات اور چیزیں کہاں ہیں لکھیں، اور وہ ٹکٹس اور دستاویزات منسلک کریں جو اہم ہیں۔",
+  "spaceMemoryEmptyReadOnly": "اس اسپیس کا ہر رن شروع ہونے سے پہلے اپنی میموری پڑھتا ہے۔ ابھی تک کسی نے نہیں لکھی۔",
+  "spaceMemoryWrite": "میموری لکھیں",
+  "spaceMemoryEdit": "ترمیم",
+  "spaceMemoryEditorHint": "فیصلے، روایات، چیزیں کہاں ہیں، کھلے سوالات…",
+  "spaceMemoryUpdatedBy": "{name} نے {time} اپ ڈیٹ کیا",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} میں سے 1 حرف} other{{count} میں سے {limit} حروف}}",
+  "spaceMemoryTooLong": "{over, plural, =1{حد سے 1 حرف زیادہ ہے۔ میموری مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔} other{حد سے {over} حروف زیادہ ہیں۔ میموری مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔}}",
+  "spaceMemoryReadOnly": "آپ یہ میموری پڑھ سکتے ہیں مگر اسے بدل نہیں سکتے۔",
+  "spaceMemoryConflictTitle": "ترمیم کے دوران میموری بدل گئی",
+  "spaceMemoryConflictBody": "محفوظ شدہ ورژن کا اپنے مسودے سے موازنہ کریں، پھر محفوظ ورژن لوڈ کریں یا اپنا مسودہ اس کے اوپر محفوظ کریں۔",
+  "spaceMemoryConflictLatest": "محفوظ ورژن",
+  "spaceMemoryConflictDraft": "آپ کا مسودہ",
+  "spaceMemoryConflictReload": "محفوظ ورژن لوڈ کریں",
+  "spaceMemoryConflictOverwrite": "میرا مسودہ اس کے اوپر محفوظ کریں",
+  "spaceMemoryAttachmentsTitle": "منسلک",
+  "spaceMemoryAttachmentsCount": "{count} میں سے {limit}",
+  "spaceMemoryAttachmentsEmpty": "وہ ٹکٹس اور دستاویزات منسلک کریں جن کا اس اسپیس کے ہر رن کو علم ہونا چاہیے۔",
+  "spaceMemoryAttach": "منسلک کریں",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{میموری زیادہ سے زیادہ 1 منسلک رکھ سکتی ہے۔ دوسرا منسلک کرنے کے لیے اسے ہٹائیں۔} other{میموری زیادہ سے زیادہ {limit} منسلکات رکھ سکتی ہے۔ دوسرا منسلک کرنے کے لیے ایک ہٹائیں۔}}",
+  "spaceMemoryAttachmentNotReadable": "آپ کے لیے قابل مطالعہ نہیں",
+  "spaceMemoryAttachmentMissing": "حذف شدہ یا ردی میں",
+  "spaceMemoryKindTicket": "ٹکٹ",
+  "spaceMemoryKindDocument": "دستاویز",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "اسپیس میموری میں منسلک کریں",
+  "spaceMemoryPickerSearch": "ٹکٹس اور دستاویزات تلاش کریں",
+  "spaceMemoryPickerTickets": "ٹکٹس",
+  "spaceMemoryPickerDocuments": "دستاویزات",
+  "spaceMemoryPickerNoMatches": "کچھ بھی مطابق نہیں",
+  "spaceMemoryPickerAttached": "منسلک",
+  "spaceMemoryRefusalConflict": "میموری آپ کے کھولنے کے بعد بدل گئی ہے۔ محفوظ ورژن لوڈ کریں اور دوبارہ کوشش کریں۔",
+  "spaceMemoryRefusalTooLong": "میموری بہت لمبی ہے۔ اسے مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔",
+  "spaceMemoryRefusalAttachmentsFull": "میموری پہلے ہی زیادہ سے زیادہ منسلکات رکھتی ہے۔ پہلے ایک ہٹائیں۔",
   "artifactsEmptyTitle": "ابھی کوئی آرٹیفیکٹ نہیں",
   "artifactsEmptyBody": "جب ایجنٹ یہاں ٹیبل، چارٹ یا ڈایاگرام شائع کرے، وہ اس فہرست میں آتا ہے۔",
   "artifactRevisionPickerLabel": "ریویژن",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "گزشتہ 30 دن",
   "obsRangeAll": "تمام وقت",
   "obsAddFilter": "فلٹر شامل کریں",
-  "obsFilterAgent": "ایجنٹ",
   "obsFilterModel": "ماڈل",
   "obsFilterStatus": "اسٹیٹس",
   "obsFilterRole": "کردار",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "رنز",
   "obsLegendErrors": "خرابیاں",
   "obsAgentsTitle": "ایجنٹس",
-  "obsShowAllAgents": "تمام {count} ایجنٹس دکھائیں",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "کم دکھائیں",
+  "obsShowFewerConversations": "کم دکھائیں",
+  "obsConversationsTitle": "گفتگوئیں",
+  "obsShowAllConversations": "{count, plural, =1{1 گفتگو دکھائیں} other{تمام {count} گفتگوئیں دکھائیں}}",
+  "obsColConversation": "گفتگو",
+  "obsFilterConversation": "گفتگو",
   "obsRunsTitle": "رنز",
   "obsNoRunsInRange": "اس حد میں کوئی رن نہیں",
   "obsColTime": "وقت",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "چل رہا ہے",
   "obsStatusCompleted": "مکمل",
   "obsStatusError": "خرابی",
-  "obsRosterLoadError": "ایجنٹ روسٹر لوڈ نہیں ہو سکا۔",
   "obsRosterEmpty": "ابھی کوئی ایجنٹ نہیں",
   "obsRosterEmptyDescription": "ایجنٹ ڈسپیچ کریں اور وہ یہاں لائیو نظر آئے گا — اسٹیٹس، موجودہ ٹول، ٹوکنز، لاگت۔",
   "obsKillAgent": "ایجنٹ ختم کریں",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "اس ورک اسپیس کا خرچ، ایجنٹ کردار کے حساب سے",
   "obsRoleMain": "مین",
   "obsRoleSubagents": "ذیلی ایجنٹس",
-  "obsRoleAdvisor": "مشیر",
-  "obsRoleCaption": "مین: {main} · ذیلی ایجنٹس: {sub} · مشیر: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "مرکزی: {main} · ذیلی ایجنٹس: {sub}",
   "obsTotal": "کل",
   "obsTokenModelTitle": "ٹوکن ماڈل (5 محور)",
   "obsTokenModelSubtitle": "اس ورک اسپیس کے ہر خرچ شدہ ٹوکن، محور کے حساب سے",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "بیکار",
-  "obsAgentStatusParked": "پارک شدہ",
-  "obsAgentStatusAborted": "منسوخ",
   "obsAgentKindSub": "ذیلی",
   "noChecksOnCommit": "اس کمیٹ پر کوئی چیک نہیں چلا۔",
   "checksSummaryRunning": "{count, plural, one{چل رہا ہے — 1 جاب} other{چل رہا ہے — {count} جابز}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "دوسری سطح پر ریویو",
   "reviewFindingResolve": "درست",
   "reviewFindingResolveHint": "اس نتیجے کو درست نشان زد کریں۔ یہ ریویو کے خلاف گننا بند ہو جاتا ہے۔",
+  "reviewConfirmerLabel": "ریویور {number}",
   "reviewFindingDismiss": "برطرف کریں",
   "reviewFindingDismissHint": "اصل مسئلہ نہیں۔ ریویوورز مستقبل کے PRs پر اس پیٹرن کو نشان نہیں لگاتے۔",
   "reviewFindingReopen": "دوبارہ کھولیں",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "AI ایجنٹس کے لیے پرامپٹ",
   "reviewCopyAiPrompt": "پرامپٹ کاپی کریں",
   "settingsWorkspaceAdminOnly": "صرف ورک اسپیس ایڈمنز یہ بدل سکتے ہیں۔",
+  "settingsModelsTitle": "ماڈلز",
+  "settingsModelsDescription": "وہ ماڈل اور زور جو کسی رن کو ملتا ہے جب کوئی نام نہ دے، اور وہ ماڈل جو مختصر کاموں کے لیے استعمال ہوتا ہے۔",
+  "settingsModelsDefaultTitle": "ڈیفالٹ ماڈل",
+  "settingsModelsDefaultDescription": "گفتگوئیں، پائپ لائن نوڈز اور شیڈولز جو کوئی ماڈل نہیں دیتے، اسی کے ساتھ چلتے ہیں۔ گفتگو اسے کسی بھی وقت بدل سکتی ہے۔",
+  "settingsModelsDefaultUnset": "مقرر نہیں",
+  "settingsModelsDefaultMissing": "ڈیفالٹ کے بغیر، جو رن کوئی ماڈل نہیں دیتا وہ اس وقت تک روکا جاتا ہے جب تک کوئی ایک نہ چنے۔",
+  "settingsModelsSmallTaskTitle": "مختصر کاموں کے لیے ماڈل",
+  "settingsModelsSmallTaskDescription": "عنوانات، خلاصے اور دیگر مختصر کام یہ ماڈل استعمال کرتے ہیں۔ خودکار ڈیفالٹ ماڈل کے فراہم کنندہ سے ایک تیز ماڈل چنتا ہے۔",
+  "settingsModelsSmallTaskAutomatic": "خودکار",
+  "workspaceBudgetTitle": "ماہانہ بجٹ",
+  "workspaceBudgetDescription": "اس ورک اسپیس کے رنز ایک کیلنڈر مہینے میں زیادہ سے زیادہ جتنا خرچ کر سکتے ہیں، UTC کے حساب سے۔",
+  "workspaceBudgetSpentOf": "اس مہینے {spent} خرچ ہوئے، {limit} میں سے ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "اس مہینے {spent} خرچ ہوئے۔ کوئی حد مقرر نہیں ہے۔",
+  "workspaceBudgetLimitLabel": "ماہانہ حد",
+  "workspaceBudgetLimitInvalid": "صفر سے زیادہ رقم درج کریں، {max} تک۔",
+  "workspaceBudgetSave": "حد محفوظ کریں",
+  "workspaceBudgetRemove": "حد ہٹائیں",
+  "workspaceBudgetHardStopTitle": "حد پر غیر نگرانی رنز روکیں",
+  "workspaceBudgetHardStopDescription": "جب اس مہینے کا خرچ ماہانہ حد تک پہنچتا ہے تو وہ رنز جو کسی کے ٹائپ کیے بغیر شروع ہوتے ہیں (شیڈیولز، اہداف، PR کے جوابات، ذیلی گفتگوؤں کی رپورٹس) اونچی حد یا اگلے مہینے تک 7 دن انتظار کرتے ہیں، اور ایجنٹس ذیلی گفتگوئیں شروع نہیں کر سکتے۔ جو رنز پہلے سے چل رہے ہیں وہ مکمل ہوں گے، اور شخص کا بھیجا ہوا پیغام اب بھی رن شروع کرتا ہے۔ بند ہونے پر حد تک پہنچنے سے صرف انتباہ درج ہوتا ہے۔",
+  "workspaceBudgetBlockedTitle": "ماہانہ حد پوری ہو گئی",
+  "workspaceBudgetBlockedBody": "غیر نگرانی والے رنز انتظار میں ہیں اور ایجنٹس ذیلی گفتگوئیں شروع نہیں کر سکتے۔ انہیں چلنے دینے کے لیے حد بڑھائیں یا ہٹائیں، یا اگلے مہینے تک انتظار کریں۔",
   "chatMyAccountsTitle": "لنک شدہ چیٹ اکاؤنٹس",
   "settingsServerSso": "سنگل سائن آن",
   "settingsServerSsoDescription": "SAML اور OpenID Connect لاگ اِن، صارف پروویژنگ کے ساتھ",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "آڈیو",
   "settingsAudioDescription": "مائیکروفون، ڈکٹیشن، میٹنگ دریافت اور ساؤنڈ اسکیپ آؤٹ پٹ۔",
   "audioDevicesSection": "آڈیو ڈیوائسز",
+  "inputProfileSection": "ان پٹ پروفائل",
+  "inputProfileVoiceIsolation": "وائس آئسولیشن",
+  "inputProfileVoiceIsolationHint": "آپ کی آواز نمایاں۔ ڈکٹیشن اور میٹنگز کو ٹرانسکرائب کرنے سے پہلے آپ کے ارد گرد کی موسیقی، ویڈیو اور دیگر آوازیں مدھم کر دی جاتی ہیں۔",
+  "inputProfileStudio": "اسٹوڈیو",
+  "inputProfileStudioHint": "مائیکروفون جیسا ہے ویسا، بغیر کسی پروسیسنگ کے۔ پرسکون کمرے یا ایسے مائیکروفون کے لیے جو خود ہی اپنی آواز صاف کرتا ہو۔",
+  "inputProfileCustom": "حسبِ ضرورت",
+  "inputProfileCustomHint": "پروسیسنگ خود منتخب کریں۔",
+  "inputProfileEchoCancellation": "ایکو کینسلیشن",
+  "inputProfileEchoCancellationHint": "اس کمپیوٹر پر چلنے والی آواز کو مائیکروفون سے نکال دیتا ہے، تاکہ ویڈیو یا کال کو آپ کی آواز کے طور پر نہ لکھا جائے۔",
+  "inputProfileNoiseSuppression": "شور دبانا",
+  "inputProfileNoiseSuppressionHint": "ٹرانسکرائب ہونے سے پہلے آپ کی آواز کے علاوہ آوازیں کم کرتا ہے۔",
   "voiceInputBehaviorSection": "ڈکٹیشن اور میٹنگز",
   "audioOutputDeviceTitle": "آؤٹ پٹ ڈیوائس",
   "audioOutputDefaultHint": "تمام ایپ آواز سسٹم ڈیفالٹ آؤٹ پٹ سے چلتی ہے۔",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "ایجنٹس منتخب کریں",
   "newConversation": "نئی گفتگو",
   "untitledConversation": "بے عنوان گفتگو",
   "conversationTitleOptionalHint": "اختیاری — خالی چھوڑیں تو عنوان ماڈل خود نام دے گا",
   "contentSynthesizerUnavailable": "Content synthesizer ایجنٹ موجود نہیں یا اس کے پاس کام کرنے والا رنر نہیں",
-  "conversationNeedsAgent": "یہ گفتگو شروع کرنے کے لیے @ سے کسی ایجنٹ کا ذکر کریں",
   "conversationTitleGenerate": "بنائیں",
   "conversationTitleNoMessages": "پہلے ایک پیغام بھیجیں۔ عنوان اسی سے بنتا ہے۔",
   "conversationTitleGenerateFailed": "عنوان نہیں بن سکا۔ دوبارہ کوشش کریں۔",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "ٹول تعریفیں",
   "contextSegmentMcpTools": "MCP اور ڈائنامک ٹولز",
   "contextSegmentDeferredTools": "طلب پر لوڈ ٹولز",
-  "contextSegmentSubagents": "ذیلی ایجنٹ تعریفیں",
+  "contextSegmentSubagents": "ذیلی گفتگوئیں",
   "contextSegmentMemory": "میموری",
   "contextSegmentConversation": "گفتگو",
   "contextSegmentRunner": "رنر کا پرامپٹ، ٹولز اور باری کا کام",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "اوپر لے جائیں",
   "accountPoolMoveDown": "نیچے لے جائیں",
   "accountPoolUsingAll": "ابھی کچھ منسلک نہیں — ہر اکاؤنٹ اس ترتیب سے استعمال ہوتا ہے۔",
-  "accountPoolInheriting": "ورک اسپیس کے اکاؤنٹس وراثت میں۔",
-  "accountPoolResetToWorkspace": "ورک اسپیس کے اکاؤنٹس پر ری سیٹ",
   "accountPoolCoolingOff": "کوٹا ختم تا {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "سائن اِن اکاؤنٹ",
-  "agentAccountsTab": "اکاؤنٹس",
-  "agentClaudeAccountsNoticeTitle": "متعدد Claude Code اکاؤنٹس",
-  "agentClaudeAccountsNoticeBody": "یہ رنر اس ہوسٹ کے {count} Claude Code اکاؤنٹس میں سے ایک کے طور پر سائن اِن کرتا ہے۔ کون سا، یا ان کے درمیان روٹیٹ، اکاؤنٹس ٹیب میں منتخب کریں۔",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "اس ایجنٹ کے رنز کون سے اکاؤنٹس استعمال کرتے ہیں۔ ہر بلاک ورک اسپیس کا انتخاب وراثت میں شروع ہوتا ہے۔",
-  "agentAccountsNothingToRotate": "روٹیٹ کرنے کو کچھ نہیں — پہلے دوسرا اکاؤنٹ یا کلید منسلک کریں۔",
   "failedToPostReply": "جواب پوسٹ نہیں ہو سکا: ⁨{error}⁩",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "ریپوزٹریز میں ترمیم",
   "editSpaceReposTitle": "اسپیس ریپوزٹریز",
   "editSpaceReposWarning": "ریپوزٹری شامل کرنا اسے اس اسپیس میں چیک آؤٹ کرتا ہے؛ ہٹانا اس کا فولڈر حذف کرتا ہے۔",
-  "agentSectionIdentity": "شناخت",
-  "agentSectionRuntime": "رن ٹائم",
-  "agentSectionGuardrails": "گارڈریلز",
-  "orgChartReportCount": "{count, plural, one{1 رپورٹ} other{{count} رپورٹس}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "ٹیمز فلٹر کریں…",
-  "teamsSummaryWithLeader": "لیڈر کے ساتھ",
-  "teamCountLabel": "{count, plural, =0{کوئی ٹیم نہیں} one{1 ٹیم} other{{count} ٹیمز}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "⁨{name}⁩ حذف کرنے سے اس کا پروفائل، مہارت لنکس اور رن ہسٹری ہٹ جاتی ہے۔ یہ واپس نہیں ہو سکتا۔",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "ڈیفالٹ پر ری سیٹ",
-  "newAgent": "نیا ایجنٹ",
   "newSkill": "نئی مہارت",
   "newItemAction": "نیا",
   "zoomIn": "زوم اِن",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "برآمد نہیں لکھا جا سکا",
-  "contextCommandNoAgent": "اس گفتگو میں کوئی ایجنٹ نہیں، اس لیے کھولنے کے لیے سیاق ونڈو نہیں",
-  "contextCommandNoSuchAgent": "اس گفتگو میں \"⁨{name}⁩\" نام کا کوئی ایجنٹ نہیں۔ آزمائیں: ⁨{names}⁩",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "ٹرانسکرپٹ کلپ بورڈ پر کاپی ہو گیا",
   "messageQueueHint": "فالو اپ تبدیلیاں قطار میں رکھنے کے لیے ٹائپ کرتے رہیں",
   "steerNow": "اسٹیئر",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "اس ایجنٹ یا ورک اسپیس کی اکاؤنٹ ترتیبات میں کوئی دوسرا اکاؤنٹ منسلک کریں، یا ڈیفالٹ استعمال کرنے کے لیے فہرست صاف کریں۔ رن خود بخود جاری ہو جائے گا۔",
   "accountPoolAllRemoved": "اس فہرست کے تمام اکاؤنٹس سرور سے ہٹا دیے گئے ہیں۔ کوئی دوسرا منسلک کریں، یا فہرست صاف کریں۔",
   "accountPoolClear": "فہرست صاف کریں",
-  "selectModel": "ماڈل منتخب کریں",
-  "allModels": "تمام ماڈلز",
   "noModelsMatchSearch": "آپ کی تلاش سے کوئی ماڈل مماثل نہیں",
-  "useCustomModelId": "“{id}” استعمال کریں",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "مفت",
-  "modelOutputTokens": "{tokens} آؤٹ پٹ",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "فی 1M ٹوکن {input} ان پٹ / {output} آؤٹ پٹ",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "ریزننگ کا زور: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "ریزننگ کے زور کی معاونت کرتا ہے",
   "profileTeamMembers": "اراکین: {count}",
   "noPrsByTeamInWorkspace": "اس ورک اسپیس میں {team} کی کوئی پل ریکویسٹ نہیں ہے",
   "profilePrStateFilterLabel": "پل ریکویسٹس کو حالت کے لحاظ سے فلٹر کریں",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "سائن اِن مکمل ہوتے ہی یہ ڈائیلاگ خودبخود بند ہو جائے گا۔",
   "claudeSignInClosesItselfAll": "تمام اکاؤنٹس میں سائن اِن مکمل ہوتے ہی یہ ڈائیلاگ خودبخود بند ہو جائے گا۔",
   "transcriptClaudeSignInExpiredTitle": "Claude Code سائن ان کی میعاد ختم ہو گئی",
-  "transcriptClaudeSignInExpiredBody": "رن رک گیا کیونکہ اس کا اکاؤنٹ اب تصدیق نہیں ہوتا۔ دوبارہ سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔",
+  "transcriptClaudeSignInExpiredBody": "رن رک گیا کیونکہ کوئی Claude Code اکاؤنٹ سائن ان نہیں ہے، یا اس کا سائن ان اب کام نہیں کرتا۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔",
   "transcriptSignInExpiredTitle": "فراہم کنندہ سائن ان کی میعاد ختم ہو گئی",
-  "transcriptSignInExpiredBody": "رن رک گیا کیونکہ فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ اسے ترتیبات ← فراہم کنندگان میں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔",
+  "transcriptSignInExpiredBody": "رن رک گیا کیونکہ اس کے فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں انہیں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔",
   "helpMenuLabel": "مدد",
   "helpWhatsNew": "نیا کیا ہے",
   "helpReportProblem": "مسئلے کی اطلاع دیں",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "کلید بدل دی گئی۔ Connect کے ذریعے سائن اِن کرنے والے ہر شخص کو دوبارہ سائن اِن کرنا ہوگا۔",
   "connectCliLabel": "ٹرمینل سے",
   "onboardingStepSignIn": "سائن اِن",
+  "onboardingStepTickets": "ٹکٹس",
+  "onboardingTicketsTitle": "آپ کے ٹکٹس کہاں رہتے ہیں؟",
+  "onboardingTicketsSubtitle": "ٹکٹس Control Center میں رکھیں، یا وہ ٹکٹس کام کریں جو آپ کی ٹیم کے پاس پہلے سے Linear میں ہیں۔ Linear کے ساتھ، سائن ان کریں تاکہ وہاں آپ کے کیے گئے کام آپ کے نام سے ہوں۔ آپ یہ بعد میں سیٹنگز → ورک اسپیس → انٹیگریشنز میں تبدیل کر سکتے ہیں۔",
   "onboardingConnectTitle": "منتخب کریں کہ لوگ کیسے سائن اِن کریں",
   "onboardingConnectSubtitle": "Control Center ہر فراہم کنندہ کے پاس رجسٹرڈ ایپس کے ذریعے GitHub، Google Calendar، Linear، Slack اور GIF تلاش کے ساتھ کام کرتا ہے۔ منتخب کریں کہ یہ سرور کس کی ایپس استعمال کرے۔ آپ اسے بعد میں ترتیبات ← سرور ← سنگل سائن آن میں بدل سکتے ہیں۔",
   "onboardingConnectOwnNext": "ابھی اس سرور کے لیے GitHub ایپ بنائیں، یا اپنی ایپس بعد میں ترتیبات ← سرور ← سنگل سائن آن میں شامل کریں۔",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "آپ",
   "onboardingYouTitle": "اپنا یوزر نیم منتخب کریں",
   "onboardingYouSubtitle": "آپ کا یوزر نیم وہ ہے جس سے لوگ آپ کا ذکر کرتے ہیں اور آپ کے کام پر لیبل لگتا ہے۔ آپ اسے اور اپنا ڈسپلے نام بعد میں ترتیبات ← آپ ← پروفائل میں بدل سکتے ہیں۔",
+  "onboardingWorkspaceSubtitle": "اپنے پہلے ورک اسپیس کا نام رکھیں: کوئی پروجیکٹ، ٹیم یا اقدام۔ ابھی لوگو شامل کر سکتے ہیں اور ریپوزٹریز بعد میں ترتیبات → ورک اسپیس → ریپوزٹریز میں جوڑ سکتے ہیں۔",
+  "onboardingSandboxSubtitle": "ایجنٹ سینڈ باکس کے اندر چلتے ہیں، اس لیے وہ آپ کی مشین کے باقی حصے کو نہیں چھو سکتے۔ آپ اسے ابھی چھوڑ سکتے ہیں اور بعد میں ترتیبات → سرور → سینڈ باکس میں آن کر سکتے ہیں۔",
+  "onboardingVoiceSubtitle": "ایک اسپیچ ماڈل چنیں اور اسے انسٹال کریں تاکہ پیغامات کمپوزر میں ڈکٹیٹ ہو سکیں۔ Parakeet TDT v3، تجویز کردہ ماڈل، تیز اور کثیر لسانی ہے، اور یہ آپ کے سرور پر چلتا ہے۔ آپ اسے ابھی چھوڑ سکتے ہیں اور بعد میں ترتیبات → سرور → آواز اور میٹنگ ماڈلز میں آن کر سکتے ہیں۔",
   "signInErrorAccountAlreadyBound": "یہ {provider} اکاؤنٹ اس سرور پر پہلے ہی کسی اور شخص سے جڑا ہوا ہے۔ کسی مختلف {provider} اکاؤنٹ سے سائن ان کریں۔",
   "forgeTokenExpiresOn": "ٹوکن {date} کو ختم ہو جائے گا",
   "forgeTokenExpiredOn": "ٹوکن {date} کو ختم ہو گیا۔ کام جاری رکھنے کے لیے نیا ٹوکن چسپاں کریں۔",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "http یا https URL درج کریں، جس میں صارف نام، پاس ورڈ یا #fragment نہ ہو۔",
   "mcpServerEnvLabel": "ماحولیاتی متغیرات",
   "mcpServerHeadersLabel": "ہیڈرز",
+  "mcpServerOauthClientTitle": "OAuth client",
+  "mcpServerOauthClientDescription": "صرف ایسے سرور کے لیے جو پہلے سے رجسٹرڈ کلائنٹ کے علاوہ کسی کلائنٹ کو سائن ان نہیں کرنے دیتا۔ اسے خالی چھوڑیں تو Control Center خود کو رجسٹر کر لیتا ہے۔",
+  "mcpServerOauthClientSecretStored": "ایک سیکرٹ محفوظ ہے۔ اسے بدلنے کے لیے نیا درج کریں۔",
+  "mcpServerOauthClientInvalid": "بغیر خالی جگہ کے client id درج کریں۔ client secret کے لیے client id درکار ہے۔",
+  "mcpServerRegistrationRefused": "یہ سرور صرف ایسے کلائنٹس کو سائن ان کرتا ہے جو اس میں پہلے سے رجسٹر ہوں۔ سرور میں ترمیم کریں اور OAuth client id درج کریں۔",
   "mcpServerSecretsDescription": "ویلیوز سیکرٹ کے طور پر محفوظ ہوتی ہیں اور دوبارہ کبھی نہیں دکھائی جاتیں۔",
   "mcpServerHeadersExample": "مثال کے طور پر، بیئرر ٹوکن کے ساتھ ایک Authorization ہیڈر۔",
   "mcpServerEnvAdd": "متغیر شامل کریں",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "سرور ان حدوں میں سے ایک کو نہیں جانتا۔",
   "codeModeRefusedLimitOutOfRange": "ان حدوں میں سے ایک سرور کی اجازت شدہ حد سے باہر ہے۔",
   "codeModeRefusedUnknownSetting": "سرور نے یہ ترتیب نہیں پہچانی۔",
+  "runsPageTitle": "رنز",
+  "runsPageSubtitle": "اس ورک اسپیس کا ہر ایجنٹ رن، نئے سے پرانے کی ترتیب میں: کس پر چلا، کیسے ختم ہوا اور اس کے لاگز۔",
+  "runsFilterSpace": "اسپیس",
+  "runsFilterConversation": "گفتگو",
+  "runsFilterRole": "کردار",
+  "runsFilterChildrenOf": "{title} کی ذیلی گفتگوئیں",
+  "runsFilterModel": "ماڈل",
+  "runsFilterStatus": "اسٹیٹس",
+  "runsFilterEndReason": "کیسے ختم ہوا",
+  "runsFilterAll": "سب",
+  "runsFilterClear": "فلٹرز صاف کریں",
+  "runsEmpty": "کوئی رن مطابق نہیں",
+  "runsEmptyDescription": "جیسے ہی کوئی ایجنٹ کام شروع کرتا ہے، رنز یہاں ظاہر ہوتے ہیں۔",
+  "runsLoadOlder": "پرانے رنز لوڈ کریں",
+  "runsAllLoaded": "کوئی پرانا رن نہیں",
+  "runsLoadOlderFailed": "پرانے رنز لوڈ نہیں ہو سکے: {reason}",
+  "runsRowLabel": "{conversation} میں رن، {status}، شروع: {started}",
+  "runsDurationRunning": "جاری ہے",
+  "runEndCompleted": "مکمل",
+  "runEndError": "ناکام",
+  "runEndStoppedByUser": "ایک شخص نے روکا",
+  "runEndBudget": "بجٹ کی حد پوری ہو گئی",
+  "runEndSilence": "خاموش ہو گیا",
+  "runEndUsageLimit": "استعمال کی حد",
+  "runEndServerStopped": "سرور رک گیا",
+  "runEndArchived": "رک گیا: اس کی گفتگو آرکائیو کر دی گئی تھی",
+  "runDetailBack": "تمام رنز",
+  "runDetailNotFound": "یہ رن دستیاب نہیں ہے",
+  "runDetailStarted": "شروع ہوا",
+  "runDetailEnded": "ختم",
+  "runDetailDuration": "مدت",
+  "runDetailModel": "ماڈل",
+  "runDetailEndReason": "کیسے ختم ہوا",
+  "runDetailConversation": "گفتگو",
+  "runDetailOpenConversation": "گفتگو کھولیں",
+  "runDetailError": "خرابی",
+  "runDetailSummary": "خلاصہ",
+  "runDetailParent": "اسے شروع کیا",
+  "runDetailChildren": "اس کے شروع کردہ رنز",
+  "runDetailTranscript": "ٹرانسکرپٹ",
+  "runDetailRawLog": "خام لاگ",
+  "runDetailLogPath": "لاگ فائل",
+  "runDetailCopyLogPath": "لاگ کا راستہ کاپی کریں",
+  "runDetailNoLog": "اس رن نے کوئی لاگ نہیں لکھا",
+  "runDetailLogTrimmed": "پرانی سطریں سرور نے کاٹ دیں",
+  "runDetailLogFailed": "لاگ پڑھا نہیں جا سکا",
+  "runDetailRecord": "رن",
+  "agentsPanelViewLogs": "لاگز دیکھیں",
+  "observabilityRunsButton": "رنز",
+  "paletteRuns": "ایجنٹ رنز",
   "codeExecutionsTitle": "کوڈ ایگزیکیوشنز",
   "codeExecutionsSubtitle": "ایجنٹس نے اس ورک اسپیس میں جو اسکرپٹس چلائے، ان کی ہر ٹول کال کے ساتھ۔",
   "codeExecutionsEmpty": "یہاں ابھی تک کوئی اسکرپٹ نہیں چلا۔",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 نتیجہ} other{{count} نتائج}}",
   "codeExecutionsScopeRun": "ایک رن کے اسکرپٹس",
   "codeExecutionsScopeConversation": "ایک گفتگو کے اسکرپٹس",
-  "codeExecutionsScopeAgent": "ایک ایجنٹ کے اسکرپٹس",
   "codeExecutionsShowAll": "سب دکھائیں",
   "codeExecutionUntitled": "بے نام اسکرپٹ",
   "codeExecutionRecord": "ریکارڈ",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "شروع ہوا",
   "codeExecutionFactDuration": "دورانیہ",
   "codeExecutionFactCalls": "ٹول کالز",
-  "codeExecutionFactAgent": "ایجنٹ",
   "codeExecutionFactSurface": "کے ذریعے چلا",
   "codeExecutionSurfaceHarness": "بلٹ اِن ایجنٹ",
   "codeExecutionSurfaceMcp": "بیرونی ایجنٹ",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "زیادہ سے زیادہ میموری",
   "codeExecutionOpenConversation": "گفتگو کھولیں",
   "codeExecutionRunScripts": "اس رن کے اسکرپٹس",
-  "codeExecutionAgentScripts": "اس ایجنٹ کے اسکرپٹس",
   "codeExecutionScript": "اسکرپٹ",
   "codeExecutionConsole": "کنسول",
   "codeExecutionOutputTruncated": "آؤٹ پٹ محفوظ شدہ حصے میں فٹ کرنے کے لیے کاٹ دیا گیا۔",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "ہدف کا ریویو",
   "wakeOriginSchedule": "شیڈول",
   "wakeOriginWatch": "نگرانی",
-  "wakeOriginReplyFrom": "{agent} کا جواب",
+  "wakeOriginReplyFrom": "{source, select, parent{والد گفتگو کا جواب} other{{agent} کا جواب}}",
   "wakeOriginReply": "جواب",
-  "wakeOriginMessageFrom": "{agent} کا پیغام",
+  "wakeOriginMessageFrom": "{source, select, parent{والد گفتگو کا پیغام} other{{agent} کا پیغام}}",
   "wakeOriginMessage": "پیغام",
-  "wakeOriginWorkFinishedBy": "{agent} کا مکمل کیا ہوا کام",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{والد گفتگو کا مکمل کیا ہوا کام} other{{agent} کا مکمل کیا ہوا کام}}",
   "wakeOriginWorkFinished": "مکمل شدہ کام",
   "wakeOriginLimitReset": "حد ری سیٹ",
   "wakeOriginRecovery": "بحالی",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "بہتری کا ریویو",
   "wakeKindStopped": "کسی شخص نے رن روکا تھا، اس لیے یہ روکی گئی۔",
   "wakeKindAttempts": "ڈیلیوری تین بار ناکام ہوئی۔",
-  "wakeKindAgentDeleted": "ایجنٹ اب موجود نہیں۔",
-  "wakeKindAgentNotDispatchable": "ایجنٹ ریٹائر ہو چکا ہے۔",
-  "wakeKindAgentPaused": "ایجنٹ توقف پر ہے۔",
+  "wakeKindAgentDeleted": "گفتگو اب موجود نہیں۔",
+  "wakeKindAgentNotDispatchable": "ذیلی گفتگو بند ہو چکی ہے۔",
+  "wakeKindConversationArchived": "گفتگو آرکائیو ہو چکی ہے۔",
   "wakeKindPersonRemoved": "وہ شخص جس کی طرف سے یہ کام کرتا ہے، ورک اسپیس چھوڑ گیا ہے۔",
   "wakeKindBudgetBlocked": "بجٹ رن کو روک رہا ہے۔",
   "wakeKindTakeOver": "ایک شخص نے worktree سنبھال لیا ہے۔",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "سرور کے ری اسٹارٹ نے رن روک دیا۔",
   "wakeKindServerRestarted": "کسی شخص کے رن کے دوران سرور ری اسٹارٹ ہوا۔",
   "wakeKindGuardFailed": "ڈیلیوری سے پہلے ایک جانچ ناکام ہوئی۔",
-  "wakeKindLimit": "فراہم کنندہ کی استعمال کی حد پر انتظار۔",
+  "wakeKindLimit": "فراہم کنندہ کی استعمال کی حد کے ری سیٹ ہونے کا انتظار۔",
   "wakeKindLimitRunLive": "استعمال کی حد پر رن ختم ہونے کا انتظار۔",
   "wakeKindWakeMissed": "سرور بند ہونے کے دوران چھوٹ گئی۔",
   "wakeKindPipelineRunEnded": "اس کا پائپ لائن رن ختم ہو چکا ہے۔",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "روکے ہوئے پیغامات بھیجیں",
   "heldSteeringDelete": "روکا ہوا پیغام حذف کریں",
   "heldSteeringReleased": "{count, plural, =0{کوئی پیغام روکا نہیں گیا تھا۔} =1{1 روکا ہوا پیغام بھیجا گیا۔} other{{count} روکے ہوئے پیغامات بھیجے گئے۔}}",
-  "workAgentUnknown": "ایک ایجنٹ",
-  "workFeedWoke": "{count, plural, =1{{agent} کو جگایا گیا} other{{agent} کو {count} انتظار کرنے والی چیزوں کے لیے جگایا گیا}}",
-  "workFeedWakeSkipped": "{agent} کے لیے ایک بیداری نہیں بھیجی گئی۔",
-  "workFeedWakeMissed": "سرور بند ہونے کے دوران {agent} کے لیے ایک بیداری چھوٹ گئی۔",
-  "workFeedScheduleCreated": "{agent} کے لیے شیڈول مقرر کیا گیا۔",
-  "workFeedScheduleEnded": "{agent} کا شیڈول ختم ہو گیا۔",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{چیکر کو جگایا} unnamed{اس گفتگو کے ایجنٹ کو جگایا} other{{agent} کو جگایا}}} other{{who, select, checker{{count} انتظار کرنے والی چیزوں کے لیے چیکر کو جگایا} unnamed{{count} انتظار کرنے والی چیزوں کے لیے اس گفتگو کے ایجنٹ کو جگایا} other{{count} انتظار کرنے والی چیزوں کے لیے {agent} کو جگایا}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{چیکر کے لیے ایک بیداری نہیں بھیجی گئی۔} unnamed{اس گفتگو کے ایجنٹ کے لیے ایک بیداری نہیں بھیجی گئی۔} other{{agent} کے لیے ایک بیداری نہیں بھیجی گئی۔}}",
+  "workFeedWakeMissed": "{who, select, checker{سرور بند ہونے کے دوران چیکر کے لیے ایک بیداری چھوٹ گئی۔} unnamed{سرور بند ہونے کے دوران اس گفتگو کے ایجنٹ کے لیے ایک بیداری چھوٹ گئی۔} other{سرور بند ہونے کے دوران {agent} کے لیے ایک بیداری چھوٹ گئی۔}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{اس گفتگو کے ایجنٹ کے لیے شیڈول مقرر کیا گیا۔} other{{agent} کے لیے شیڈول مقرر کیا گیا۔}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{اس گفتگو کے ایجنٹ کا شیڈول ختم ہو گیا۔} other{{agent} کا شیڈول ختم ہو گیا۔}}",
   "workFeedOpenSchedule": "شیڈول کھولیں",
-  "workFeedNoteFromAgent": "{agent} نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{اس گفتگو کے ایجنٹ نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:} other{{agent} نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:}}",
   "workFeedNoteFromPerson": "ایک شخص کی طرف سے مقرر کردہ یاد دہانی:",
   "workFeedLimitParkHeld": "{provider} کی استعمال کی حد پر توقف۔ حد {time} پر ری سیٹ ہوگی۔",
   "workFeedLimitParkPending": "{provider} کی استعمال کی حد پر توقف۔ {time} پر جاری ہوگا۔",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "{provider} کی استعمال کی حد پر اب انتظار نہیں ہے۔",
   "workFeedLimitParkResume": "جاری رکھیں",
   "workFeedLimitParkCancel": "منسوخ کریں",
-  "workFeedStillInFlight": "کمپیکٹ ہونے کے بعد {agent} کو دی گئی حالت",
+  "workFeedStillInFlight": "{who, select, unnamed{کمپیکٹ ہونے کے بعد اس گفتگو کے ایجنٹ کو دی گئی حالت} other{کمپیکٹ ہونے کے بعد {agent} کو دی گئی حالت}}",
   "workFeedShowDetails": "تفصیلات دکھائیں",
   "workFeedHideDetails": "تفصیلات چھپائیں",
   "workFeedCommandRefused": "کمانڈ مسترد ہو گئی۔",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "صرف وہی شخص جس نے یہ ہدف شروع کیا، یہ کر سکتا ہے۔",
   "goalRefusalNotPaused": "پہلے ہدف کو توقف پر رکھیں۔",
   "goalRefusalContractInvalid": "ہدف کا معاہدہ پڑھا نہیں جا سکتا۔",
-  "goalRefusalCheckerUnknown": "اس نام کا کوئی ایجنٹ نہیں ہے۔",
-  "goalRefusalCheckerAmbiguous": "اس نام کے ایک سے زیادہ ایجنٹ ہیں۔ اس کا id استعمال کریں۔",
-  "goalRefusalCheckerIsGoalAgent": "چیکر کام کرنے والے ایجنٹ کے علاوہ کوئی اور ایجنٹ ہونا چاہیے۔",
   "goalRefusalCommandInvalid": "یہ /goal کمانڈ پڑھی نہیں جا سکتی۔",
   "goalCardWorking": "کام جاری · حصہ {segment}",
   "goalCardWaiting": "اگلی بیداری کا انتظار",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "مکمل ہونے کا اس کا دعویٰ جانچ کا انتظار کر رہا ہے۔",
   "goalHoldDetailLimitParks": "یہ استعمال کی حدوں پر بار بار رکا۔ اسے دیکھیں، پھر جاری رکھیں۔",
   "goalHoldDetailInput": "گفتگو میں جواب کا انتظار۔",
-  "peerAsksSection": "سوالات",
-  "peerAskTo": "{agent} کو",
-  "peerAskKindAsk": "سوال",
-  "peerAskKindConsult": "مشورہ",
-  "peerAskKindReview": "ریویو",
-  "peerAskStatusPending": "انتظار میں",
-  "peerAskStatusAnswered": "جواب دیا گیا",
-  "peerAskStatusFailed": "ناکام",
-  "peerAskStatusExpired": "ختم",
-  "peerAskStatusCancelled": "منسوخ",
-  "peerAskAsked": "{time} پر پوچھا",
-  "peerAskExpires": "{time} پر ختم",
-  "peerAskPromised": "جواب کا وعدہ کیا",
-  "peerAskBackground": "پس منظر میں",
-  "peerAskCancel": "سوال منسوخ کریں",
-  "peerAskAlreadySettled": "یہ سوال پہلے ہی طے ہو چکا ہے۔",
   "slashHintGoal": "ہدف مکمل ہونے تک اس پر کام کریں۔ فلیگز: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "ایک کام دہرائیں، ہر وقفے پر یا ایجنٹ کی رفتار سے",
   "slashHintSchedule": "کام بعد میں چلائیں: in 2h، at 09:00 یا cron پر",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "اس تجویز پر صرف ورک اسپیس ایڈمن فیصلہ کر سکتا ہے۔",
   "improvementKindMemoryFact": "میموری کی بات",
   "improvementKindPolicy": "پالیسی",
-  "improvementKindAgentNote": "ایجنٹ نوٹ",
   "improvementKindSkillEdit": "مہارت میں تبدیلی",
   "improvementKindSkillNew": "نئی مہارت",
-  "improvementScopeAgent": "یہ ایجنٹ",
   "improvementScopeRepository": "یہ ریپوزٹری",
   "improvementScopeWorkspace": "پورا ورک اسپیس",
   "improvementStatusProposed": "تجویز کردہ",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "کب رک کر پوچھنا ہے",
   "goalContractStopWhenHint": "مائیگریشن سے ڈیٹا ضائع ہو جائے گا",
   "goalContractEditTitle": "طے کریں کہ مکمل ہونے کا مطلب کیا ہے",
-  "goalCheckerTitle": "یہ ہدف کون جانچے گا",
   "goalCheckerLabel": "چیکر",
   "goalCheckerNone": "کوئی علیحدہ چیکر نہیں",
   "goalCheckerNoneWeaker": "علیحدہ چیکر کے بغیر ایجنٹ اپنا ہی کام ریویو کرتا ہے، جس سے کم چیزیں پکڑی جاتی ہیں۔",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "مالک: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 رن} other{{runs} رن}}، {skips, plural, =0{کوئی چھوڑا نہیں} =1{1 چھوڑا گیا} other{{skips} چھوڑے گئے}}",
   "scheduleExpires": "{time} پر ختم",
+  "scheduleHeldSince": "{time} سے روکا ہوا: گفتگو روکی گئی تھی۔ وہاں ایک پیغام، یا اس کی روکی گئی بیداریوں کو دوبارہ شروع کرنا، اسے چلنے دیتا ہے۔",
   "scheduleNextFires": "اگلا: {times}",
   "schedulesTitle": "شیڈولز",
   "schedulesSubtitle": "شیڈولز، لوپس اور واچز جو ایجنٹس کو جگاتے ہیں۔",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "ایک اسپیس منتخب کریں",
   "scheduleConversationLabel": "گفتگو",
   "scheduleConversationHint": "ایک گفتگو منتخب کریں",
-  "scheduleAgentLabel": "ایجنٹ",
-  "scheduleAgentHint": "منتخب کریں کون جاگے",
   "scheduleNoteLabel": "ہر رن کس بات سے شروع ہو",
   "scheduleNoteHint": "بتائیں رات بھر کیا بدلا اور جو رکا ہوا ہو اسے نشان زد کریں۔",
   "scheduleExpiresInDays": "کتنے دنوں بعد ختم (دن)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "جاری رکھیں",
   "scheduleOpenChainRoot": "اس سلسلے کا پہلا شیڈول کھولیں",
   "scheduleSectionFacts": "تفصیلات",
-  "scheduleFactAgent": "جگاتا ہے",
   "scheduleFactConversation": "میں",
   "scheduleConversationUnknown": "ایک گفتگو جو آپ نہیں دیکھ سکتے",
   "scheduleFactOwner": "مالک",
   "scheduleNoOwner": "کوئی نہیں",
   "scheduleFactNextFires": "اگلے رن",
   "scheduleFactNext": "اگلا رن",
+  "scheduleFactHeld": "روکا ہوا",
   "scheduleFactLast": "آخری بار چلا",
   "scheduleFactRuns": "رنز",
   "scheduleRunsNoCap": "{count, plural, =1{1 رن، کوئی حد نہیں} other{{count} رنز، کوئی حد نہیں}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "ایڈمن کے طور پر، اس پر فیصلہ آپ کا ہے: یہ پورے ورک اسپیس کے لیے کوئی مہارت یا پالیسی بدلتا ہے۔",
   "improvementNeedsCampaign": "اس مہارت کی تبدیلی قبول کرنے سے پہلے کامیاب جانچ چلائیں۔",
   "improvementsBackToList": "تمام بہتریاں",
-  "improvementMeta": "{kind} · {scope} · {agent} نے تجویز کیا",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "قبول کریں",
   "improvementAcceptedDone": "قبول کر لیا گیا۔",
   "improvementReject": "مسترد کریں",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "شیڈول کی حدیں",
   "dispatchLimitsSubtitle": "ایجنٹ کتنے شیڈول اور واچز رکھ سکتے ہیں، اور ان کے ڈیفالٹ۔",
   "dispatchLimitRange": "1 سے {max}",
-  "dispatchLimitPerConversation": "گفتگو میں فی ایجنٹ",
-  "dispatchLimitPerConversationHelp": "ایک گفتگو میں ایک ایجنٹ جتنے فعال یا توقف والے شیڈول رکھ سکتا ہے۔",
-  "dispatchLimitPerAgent": "فی ایجنٹ",
-  "dispatchLimitPerAgentHelp": "پورے ورک اسپیس میں ایک ایجنٹ جتنے فعال یا توقف والے شیڈول رکھ سکتا ہے۔",
+  "dispatchLimitPerConversation": "فی گفتگو",
+  "dispatchLimitPerConversationHelp": "فعال یا توقف والے شیڈول جتنے ایک گفتگو رکھ سکتی ہے۔",
   "dispatchLimitPerWorkspace": "ورک اسپیس میں",
   "dispatchLimitPerWorkspaceHelp": "پورے ورک اسپیس میں فعال یا توقف والے شیڈول۔",
   "dispatchLimitCostCap": "ڈیفالٹ لاگت کی حد (ڈالر)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "{zone} میں، جو اوپر کا ٹائم زون ہے۔",
   "dispatchDigestHourRange": "0 سے 23",
   "goalRecordCrumb": "ہدف",
-  "goalNodeNeedsAgent": "وہ ایجنٹ چنیں جو ہدف پر کام کرے۔",
   "goalNodeNeedsObjective": "مقصد لکھیں۔",
   "goalNodeContractInvalid": "معاہدے کا ایک فیلڈ اپنی حد سے بڑا ہے؛ درست ہونے تک یہ محفوظ نہیں ہوگا۔",
   "goalNodeBudget": "بجٹ (ڈالر)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "مقصد",
   "pipelineRunGoalStep": "مرحلہ {step} ایک ہدف پر کام کر رہا ہے",
   "pipelineRunOpenGoal": "ہدف کھولیں",
-  "pipelineRunHeldBudget": "یہ رن روکا ہوا ہے: اس کی آرکیسٹریشن اپنی لاگت کی حد تک پہنچ گئی۔",
+  "pipelineRunHeldBudget": "یہ رن روکا ہوا ہے: یہ اپنی لاگت کی حد تک پہنچ گیا۔",
   "pipelineRunHeldOther": "یہ رن روکا ہوا ہے ({reason})۔",
   "pipelineRunHeldSpent": "{cap} میں سے {spent} خرچ ہوئے۔ حد بڑھائیں تو رن جاری رہے گا۔",
   "pipelineRunRaiseCap": "حد بڑھائیں",
-  "pipelineRunRaiseCapTitle": "آرکیسٹریشن کی حد بڑھائیں",
+  "pipelineRunRaiseCapTitle": "رن کی لاگت کی حد بڑھائیں",
   "pipelineRunCapRaised": "حد بڑھا دی گئی۔ رن جلد ہی جاری ہوگا۔",
   "goalLaunchChecks": "چیکس",
   "goalLaunchChecksHelp": "وہ کمانڈز جو ہدف ختم ہونے سے پہلے پاس ہونی چاہئیں۔ اختیاری۔",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "{provider} کی استعمال کی حد کے بعد جاری نہیں ہوا ({time})۔",
   "workFeedCommandRefusedNamed": "/{command} کمانڈ مسترد ہو گئی۔",
   "improvementRefusalQueued": "اس گفتگو کا ایک ریویو پہلے ہی چلنے کے انتظار میں ہے۔",
-  "improvementRefusalAgentNotFound": "یہ ایجنٹ اس ورک اسپیس کا ایجنٹ نہیں ہے۔",
   "workRefusalWakeQueueFull": "یہاں پہلے ہی بہت زیادہ بیداریاں انتظار میں ہیں۔ کچھ چل جانے کے بعد دوبارہ کوشش کریں۔",
-  "orchestrationRefusalCapInvalid": "نئی حد موجودہ حد اور خرچ شدہ رقم سے زیادہ ہونی چاہیے، اور زیادہ سے زیادہ $1,000۔",
-  "orchestrationRefusalCapChanged": "کسی نے پہلے حد بڑھا دی ہے۔ نئی حد دیکھیں اور دوبارہ کوشش کریں۔",
   "workFeedCapRaised": "{person} نے رن کی حد {oldCap} سے بڑھا کر {newCap} کر دی۔",
   "workFeedPersonUnknown": "ایک شخص",
   "workFeedApplyIncomplete": "مہارت {skill} میں قبول کردہ تبدیلی مکمل نہ ہو سکی، کیونکہ اس دوران مہارت بدل گئی۔ تجویز واپس لے لی گئی۔",
   "workFeedOpenImprovement": "بہتری کھولیں",
-  "peerAskFailNoOutput": "یہ بغیر جواب کے ختم ہو گیا۔",
-  "peerAskFailRunFailed": "اس کا رن ناکام ہو گیا۔",
-  "peerAskFailStoppedByPerson": "ایک شخص نے اس کا رن روک دیا۔",
-  "peerAskFailBudget": "اس کا رن اپنے بجٹ تک پہنچ گیا۔",
-  "peerAskFailSilence": "اس کا رن خاموش ہو گیا اور روک دیا گیا۔",
-  "peerAskFailUsageLimit": "اس کا رن فراہم کنندہ کی استعمال کی حد پر رک گیا۔",
-  "peerAskFailNotDelivered": "سوال کبھی پہنچایا نہیں گیا۔",
   "heldSteeringLimitHeader": "{count, plural, =1{1 پیغام استعمال کی حد پر روکا گیا} other{{count} پیغامات استعمال کی حد پر روکے گئے}}",
-  "wakeKindRuleFolded": "ایک بعد کے واقعے نے اس کی جگہ لے لی۔",
+  "wakeKindRuleFolded": "اسی نگرانی کا ایک بعد کا واقعہ اس کی جگہ لے چکا ہے۔",
   "goalCardWaitingNext": "جو کام اس نے طے کیا ہے اس کا انتظار · {time} تک دوبارہ دیکھے گا",
   "raiseCapAtMost": "زیادہ سے زیادہ {max} درج کریں۔",
   "raiseCapNowAt": "حد اب {cap} ہے۔",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "ہفتے کے کام کے دنوں میں 09:00 بجے",
   "schedulePresetDaily": "ہر روز 09:00 بجے",
   "schedulePresetHourly": "ہر گھنٹے، ٹھیک گھنٹے پر",
-  "orchestrationRefusalNotYours": "صرف وہ شخص بدل سکتا ہے جس کے لیے یہ رن کام کرتا ہے۔",
   "heldSteeringLimitNote": "یہ اس وقت بھیجے جاتے ہیں جب وہ شخص جس کے لیے رن کام کرتا ہے اسے جاری رکھے۔ اگر ری سیٹ کے 7 دن کے اندر جاری نہ کیا جائے تو یہ اس شخص کے لیے روکے رہتے ہیں۔",
   "heldSteeringLimitResetsAt": "حد {time} پر ری سیٹ ہوگی۔ یہ اس وقت بھیجے جاتے ہیں جب وہ شخص جس کے لیے رن کام کرتا ہے اسے جاری رکھے۔",
   "workFeedLimitParkExpires": "{time} پر ختم",
-  "workFeedSchedulePaused": "{person} نے {agent} کا شیڈول موقوف کیا۔",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} نے اس گفتگو کے ایجنٹ کا شیڈول موقوف کیا۔} other{{person} نے {agent} کا شیڈول موقوف کیا۔}}",
   "goalCardApproveNotYours": "صرف وہ شخص جس نے پائپ لائن رن شروع کیا تھا اس ہدف کی تکمیل منظور کر سکتا ہے۔",
   "goalCardObjective": "مقصد",
-  "planNeedsWrite": "اس پلان کی منظوری یا تبدیلی کے لیے اس اسپیس کی ہر ریپوزٹری پر لکھنے کی رسائی درکار ہے۔ ورک اسپیس ایڈمن یہ رسائی دے سکتا ہے۔",
   "scheduleSpentWithChain": "{spent} از {cap}، اس کے سلسلے کے ہر شیڈول کو شمار کرتے ہوئے",
   "mcpServersSettingsSubtitle": "بلٹ اِن MCP سرور، اور وہ MCP سرورز جن کے ٹولز اس ورک اسپیس میں ایجنٹ رنز کو ملتے ہیں۔",
   "mcpPersonalServers": "آپ کے MCP سرورز",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (غیر تصدیق شدہ)",
   "prRowSelect": "{title} منتخب کریں",
   "prTableSelectAll": "تمام pull requests منتخب کریں",
-  "planVersionRewind": "ورژن {version} پر واپس جائیں",
   "messageAuthorYou": "آپ",
   "systemMessageLabel": "سسٹم: {content}",
   "retryUploadNamed": "{name} کا اپ لوڈ دوبارہ کوشش کریں",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "شروع اور اختتام، 24 گھنٹے کے وقت میں۔",
   "settingsMembersInviteAdminOnly": "صرف ورک اسپیس ایڈمن ممبران کو مدعو کر سکتا ہے۔",
   "accountPoolNeedsSecondAccount": "گردش ترتیب دینے کے لیے دوسرا اکاؤنٹ شامل کریں۔",
-  "settingsCountOfTotalOn": "{total} میں سے {count} آن",
   "settingsSandboxBackendNeedsSandboxing": "بیک اینڈ منتخب کرنے کے لیے سینڈباکسنگ آن کریں۔",
   "settingsPreviewSampleHeading": "Pull request ریویو کے لیے تیار ہے",
   "settingsPreviewSampleBody": "دو ایجنٹس نے اپنی تبدیلیاں مکمل کر لیں اور ہر چیک پاس ہو گیا۔",

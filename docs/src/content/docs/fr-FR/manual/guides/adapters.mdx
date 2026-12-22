@@ -2,7 +2,7 @@
 title: Fournisseurs de modèles et adaptateurs
 description: Connectez des fournisseurs de LLM, basculez entre l’adaptateur intégré et Claude Code, faites tourner les comptes et réglez le contexte des outils et la mise en cache des prompts.
 slug: fr-FR/manuel/guides/adaptateurs
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Toute la configuration des exécuteurs et des fournisseurs se trouve dans **Paramètres → Serveur → Fournisseurs de modèles**. Les identifiants sont globaux au serveur (partagés entre espaces de travail) et la détection sonde toujours le `PATH` de l’**hôte du serveur**.
@@ -28,7 +28,7 @@ Sous **Fournisseurs et modèles**, cliquez sur une ligne de fournisseur pour vou
 
 Pour restreindre un fournisseur à un espace de travail, désactivez son interrupteur **autoriser**.
 
-Attribuez un adaptateur et un modèle par agent sous **Paramètres → Espace de travail → Agents**. Les prix et les fenêtres de contexte proviennent de [models.dev](https://models.dev) (les modèles non répertoriés s’exécutent quand même, à prix inconnu). Les agents des nouveaux espaces de travail démarrent sans configuration et utilisent le modèle Anthropic par défaut intégré jusqu’à leur configuration.
+Choisissez le modèle d’une conversation depuis la zone de saisie, ou le modèle par défaut de l’espace de travail sous **Paramètres → Espace de travail → Modèles** ; voir [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/). Les prix et les fenêtres de contexte proviennent de [models.dev](https://models.dev) (les modèles non répertoriés s’exécutent quand même, à prix inconnu).
 
 ## Rotation entre plusieurs comptes
 
@@ -38,7 +38,7 @@ Ajoutez des connexions supplémentaires avec **Ajouter un compte** (sous **Compt
 - **Tour à tour :** avance à chaque envoi.
 - **Un à la fois :** épuiser un compte avant de passer au suivant.
 
-Les comptes épuisés affichent **hors quota jusqu’à** la réinitialisation et sont ignorés automatiquement. Remplacez la rotation par agent dans son onglet **Comptes** (**Revenir aux comptes de l'espace de travail** rétablit l’héritage).
+Les comptes épuisés affichent **hors quota jusqu’à** la réinitialisation et sont ignorés automatiquement.
 
 ### Comptes Claude Code et compactage
 
@@ -48,24 +48,24 @@ Control Center crée des répertoires de configuration isolés pour chaque compt
 Les **Arguments supplémentaires** et les **Variables d'environnement** propres à chaque adaptateur restent sur votre appareil et ne sont pas envoyés aux exécutions du serveur. Placez plutôt vos identifiants dans **Fournisseurs de modèles**.
 :::
 
-### Synthétiseur de contenu
+### Tâches courtes
 
-L’agent **Synthétiseur de contenu** intégré rédige les titres des conversations, les réponses `/btw`, les documents `/handoff` et les entretiens `/goal`. Donnez-lui un modèle petit et rapide, modifiez sa personnalité pour ajuster le ton et la longueur, ou supprimez-le pour désactiver ces fonctions.
+Les titres de conversation, les réponses `/btw` et `/handoff` et l’entretien `/goal` s’exécutent sur le **Modèle pour les tâches courtes** de l’espace de travail (**Paramètres → Espace de travail → Modèles**). Donnez-lui un modèle petit et rapide ; **Automatique** en choisit un parmi le fournisseur du modèle par défaut.
 
 ## Ajuster le contexte des outils et le cache de prompts
 
 Pour comprendre pourquoi les agents ne chargent qu’un sous-ensemble d’outils par requête, consultez [Contexte des outils et mode code](/fr-FR/manuel/concepts/mode-code/).
 
 - **Inspecter le prompt :** cliquez sur l’indicateur d’utilisation du contexte dans l’en-tête d’une conversation → **Voir plus** (ou exécutez `/context`). Vérifiez **Définitions d’outils** / **MCP et outils dynamiques** (ensemble direct) et **Outils chargés à la demande** (index différé ; vide si `--tool-deferral=off`).
-- **Corriger les mauvais choix d’outils :** ouvrez le journal d’exécution (**Agents → Journaux → Afficher**) et recherchez `[harness] loaded N deferred tool(s)` :
+- **Corriger les mauvais choix d’outils :** ouvrez l’exécution sur la [page Exécutions](/fr-FR/manuel/guides/gerer-couts/#trouver-une-exécution), puis son **Journal brut**, et recherchez `[harness] loaded N deferred tool(s)` :
   - *Rien dans le journal, et l’agent a dit que l’outil manquait :* problème de prompt — dites-lui de chercher l’outil.
   - *Recherche journalisée, rien chargé :* défaut de récupération — ajoutez des mots-clés synonymes plus riches à la description de l’outil MCP.
   - *Mauvais outil choisi :* les descriptions se ressemblent trop — fusionnez-les ou différenciez-les clairement.
-- **Maintenir des taux de succès du cache élevés :** consultez **Observabilité → Insights → Taux de cache**. Évitez de changer de modèle ou d’effort de raisonnement en cours de conversation, compactez en profondeur plutôt que fréquemment, et gardez les horodatages hors des instructions statiques.
+- **Maintenir des taux de succès du cache élevés :** consultez **Observabilité → Aperçu → Taux de cache**. Évitez de changer de modèle ou d’effort d’un tour à l’autre, compactez en profondeur plutôt que fréquemment, et gardez les horodatages hors des instructions statiques.
 
 ## Guides connexes
 
-- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/)
 - [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
 - [Connecter les clients et serveurs MCP](/fr-FR/manuel/guides/serveur-mcp/)
 

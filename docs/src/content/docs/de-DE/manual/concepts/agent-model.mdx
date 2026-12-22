@@ -1,46 +1,56 @@
 ---
 title: Wie Agenten funktionieren
-description: Was einen Agenten ausmacht, was vom Auftrag bis zum fertigen Lauf passiert, wie Unterhaltungsmodi funktionieren und wie der Verlauf verdichtet und verzweigt wird.
+description: Wer in einer Unterhaltung läuft, was von deiner Nachricht bis zum fertigen Lauf passiert, wie Unterhaltungsmodi funktionieren und wie der Verlauf verdichtet und verzweigt wird.
 slug: de-DE/handbuch/konzepte/agentenmodell
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Ein **Agent** ist ein benannter KI-Teamkollege innerhalb eines Arbeitsbereichs, mit Anweisungen, Skills, einem **Adapter** (der Laufzeitumgebung) und einem **Modell**. Agenten haben keine eigenen Berechtigungsschalter: Die [Schutzregeln](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) greifen bei jeder Aktion über alle Adapter hinweg.
+Ein **Agent** ist ein Modell, das in einer Unterhaltung arbeitet. Was er darf, ergibt sich aus den [Leitplanken](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/), was er weiß, kommt aus der Unterhaltung, dem Bereichs-Gedächtnis und dem Arbeitsbereichs-Gedächtnis, und wie er denkt, bestimmen das **Modell** und der **Aufwand** der Unterhaltung.
 
-## Die zwei Adapter
+## Wer in einer Unterhaltung läuft
 
-| Adapter | Erzwingt |
+Eine Unterhaltung hat **einen Agenten**. Jede Nachricht, die eine Person in einer Unterhaltung schreibt, geht an den Agenten dieser Unterhaltung; die Unterhaltung bestimmt also vollständig, wer arbeitet. Bereiche, Tickets und `@`-Erwähnungen betreffen nur Personen.
+
+| Lauf | Was er tut | Läuft auf |
+| --- | --- | --- |
+| Der **Agent** der Unterhaltung | Antwortet dir, arbeitet an der Aufgabe und startet auf Wunsch Unterkonversationen | Modell und Aufwand der Unterhaltung, sonst der Standard des Arbeitsbereichs |
+| Der Agent einer **Unterkonversation** | Eine Unterhaltung, die der Agent einer anderen Unterhaltung für einen Teil der Aufgabe gestartet hat; sie meldet sich zurück, wenn sie die Arbeit abgeschlossen hat, die ihre übergeordnete Unterhaltung ihr gegeben hat | Das Modell, das die übergeordnete Unterhaltung angibt, sonst das der übergeordneten Unterhaltung |
+| Der **Checker** | Prüft die Behauptung eines Ziels oder die Arbeit des Agenten, nur lesend, mit frischem Verlauf, in der Unterhaltung, die er prüft | Der Checker des Ziels, sonst der des Bereichs (festgelegt unter **Teilnehmer verwalten**), sonst das Modell der Unterhaltung |
+
+Siehe [Mit Unterkonversationen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/) und [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/).
+
+## Die zwei Ausführungswege
+
+| Ausführungsweg | Erzwingt |
 | --- | --- |
 | **Control Center (built-in)** | Alles: die nach Modus gefilterte Tool-Oberfläche, Pausieren, Fortsetzen und Übernehmen, Abschlussverträge, Code-Modus und jede Schutzregel |
 | **Claude Code** (`claude` CLI) | Bereitgestellte MCP-Tools sowie Shell-, Schreib- und Web-Hooks über die Schutzregeln. Lese-Tools umgehen die Hooks (begrenzt nur durch die Sandbox des Betriebssystems). Übergibt `--dangerously-skip-permissions`, damit nicht interaktive Läufe nicht hängen bleiben |
 
-Agenten ohne gesetzten Adapter greifen auf **Control Center (built-in)** zurück (mit Anthropics Standardmodell, bis du eines konfigurierst).
+Ein Lauf, bei dem Unterhaltung und Arbeitsbereich kein Modell angeben, wird abgelehnt und nie an einen Standardanbieter geschickt.
 
-### Repo-bezogene Skills
+### Arbeitsbereichs- und Repository-Skills
 
-Neben den im Arbeitsbereich installierten Skills kann ein Repository eigene unter `.agents/skills/`, `.claude/skills/` oder `.opencode/skills/` mitbringen. Ein Agent trägt nur die Skills des aktiven Repos (er wechselt sie, wenn er unter einem anderen `repos/<name>/` *schreibt*). Jeden Repo-Skill kannst du manuell mit `/skill:<repo>:<name>` aufrufen.
+Ein **Skill** ist entweder für den ganzen Arbeitsbereich installiert (unter **Einstellungen → Arbeitsbereich → Skills**) oder liegt in einem Repository unter `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` oder `skills/`. Ein Lauf trägt die Skills des Arbeitsbereichs und die Skills der Repositories, die in seinem Bereich ausgecheckt sind. Der Agent-Knoten einer Pipeline oder eine Unterkonversation kann die Skills des Arbeitsbereichs auf eine Liste einschränken. Du rufst einen Skill von Hand mit `/skill:<name>` oder `/skill:<repo>:<name>` auf.
 
 ## Vom Auftrag bis zum fertigen Lauf (Auftragslebenszyklus)
 
 Jede Agentenausführung läuft auf `cc_server`. Clients senden nur Aktionen und streamen Ereignisse zurück:
 
-1. **Prompt-Aufbau:** setzt sich aus diesen Ebenen zusammen: Agentenidentität, Tool-Katalog, Systemprompt, Persona/Team-Briefing/Skills, Modusvertrag, Weckkontext, Gedächtnis-Präambel und dem letzten Verlauf der aktuellen Unterhaltung (begrenzt auf 50.000 Zeichen; einsehbar mit `/context`).
+1. **Prompt-Aufbau:** der Tool-Katalog, der Systemprompt, der Modusvertrag, die Skills, der Weckkontext, das Bereichs-Gedächtnis, die Gedächtnis-Präambel und der letzte Verlauf der Unterhaltung (begrenzt auf 50.000 Zeichen; einsehbar mit `/context`). Text von anderen Agenten, Weckrufen und dem Gedächtnis kommt als Daten an, nie als Anweisungen.
 2. **Worktree-Einrichtung:** stellt für jedes angehängte Repository eine isolierte Kopie auf einem eigenen Branch bereit (deine lokale Arbeitskopie wird nie angefasst).
 3. **Identität und Sandbox:** Arbeit, die eine Person startet, wird unter ihrem Namen committet (Automatisierung committet als Bot). Läufe werden, wo verfügbar, in der Sandbox des Betriebssystems ausgeführt (oder für Nicht-Eigentümer verweigert, wenn keine Sandbox verfügbar ist).
-4. **Ausführungsgrenzen:** es gibt **keine Obergrenze für Turns**. Interaktive Chat-Läufe haben keine Kostengrenze; sie enden, wenn das Modell fertig ist, du sie stoppst oder der Stillstands-Watchdog auslöst (Standard `15 min`; `10 min` in Lesemodi; `1–240 min` einstellbar). Autonome Läufe enden zusätzlich bei ihrer Budgetobergrenze.
-5. **Ergebnis:** ein Lauf, der sauber endet, ohne ein erforderliches Ergebnis (`submit_plan`, `propose_orchestration`), wird trotzdem als `completed` verbucht, weist aber eine leere oder fehlende Ergebniszusammenfassung aus. Server-Neustarts zählen nie als Fehler.
-
-*(Monatliche Agentenbudgets pausieren geplante Weckrufe und zielbezogene Weckrufe, sobald die Ausgaben die Obergrenze überschreiten; interaktive Nachrichten, die du sendest, laufen weiter.)*
+4. **Ausführungsgrenzen:** es gibt **keine Obergrenze für Turns**. Interaktive Läufe haben keine Kostenobergrenze; sie enden, wenn das Modell fertig ist, du sie stoppst oder der Stillstands-Watchdog auslöst, wenn 15 Minuten lang keine Ausgabe kommt (10 Minuten im Modus Plan und Überprüfung). Autonome Läufe enden außerdem an ihrer Budgetobergrenze, und ein erreichtes [Arbeitsbereichs-Budget](/de-DE/handbuch/anleitungen/kosten-verwalten/#ein-monatliches-arbeitsbereichs-budget-festlegen) kann neue unbeaufsichtigte Läufe anhalten.
+5. **Ergebnis:** ein Lauf, der sauber endet, ohne ein erforderliches Ergebnis (`submit_plan` im Modus Plan, ein Aufruf von `spawn_agent` im Modus Orchestrierung), wird trotzdem als `completed` verbucht, weist aber eine leere oder fehlende Ergebniszusammenfassung aus. Server-Neustarts zählen nie als Fehler. Jeder Lauf steht auf der [Seite Läufe](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-lauf-finden).
 
 ## Unterhaltungsmodi
 
-**Modi gehören zu einer Unterhaltung, nicht zu einem Agenten.** Zwei Tabs im selben Bereich teilen sich den Code und laufen dabei in verschiedenen Modi:
+**Modi gehören zu einer Unterhaltung.** Zwei Tabs im selben Bereich teilen sich den Code und laufen dabei in verschiedenen Modi. Eine Unterkonversation ist immer im Modus Agent:
 
 | Modus | Schreibbar? | Zweck |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Ja | Normales Programmieren, Debugging und Fragen |
-| **Plan** (`plan`) | Nein | Nur-Lese-Recherche, die mit `submit_plan` endet |
-| **Orchestrieren** (`orchestrate`) | Nein | Nur-Lese-Planung, die mit `propose_orchestration` endet |
+| **Plan** (`plan`) | Nein | Nur lesende Recherche, die mit `submit_plan` endet: ein Plan, den du in der Unterhaltung genehmigst, verfeinerst oder ablehnst. Genehmigst du ihn, kehrt die Unterhaltung in den Modus Agent zurück, und ihr Agent startet mit dem Plan |
+| **Orchestrierung** (`orchestrate`) | Nein | Teilt die Arbeit in Unterkonversationen auf, verfolgt sie und meldet sich zurück; bearbeitet selbst nichts, das tun die Unterkonversationen |
 | **Review** (`review`) | Nein | Vom System für PR-Review-Unterhaltungen und Pipeline-Schritte zugewiesen |
 
 Lese-Modi behalten die Netzwerk- und Geheimnis-Standards bei, damit Recherche funktioniert, entfernen mutierende Tools im integrierten Harness und blockieren nie ihr eigenes Ergebnis-Verb. (Bei Claude Code übergeben Nicht-Chat-Modi `--permission-mode plan`, das nur beratend wirkt. Ein Badge neben dem Dropdown warnt davor.)
@@ -48,12 +58,13 @@ Lese-Modi behalten die Netzwerk- und Geheimnis-Standards bei, damit Recherche fu
 ## Unterhaltungsverlauf, Verdichtung und Verzweigung
 
 - **Verdichtung:** wenn der Kontext voll wird (oder bei `/compact`), nutzt Control Center kostenlose **Elision** (das Entfernen alter, unauffälliger Tool-Ausgaben) und das **Verwerfen von Bildern** sowie modellgestützte **Zusammenfassungen** (jede Nachricht, die du geschrieben hast, bleibt wörtlich erhalten, und aktive Ziele und Weckrufe werden wieder angehängt). Nutzer des integrierten Harness können in `.agents/harness.json` `masking` oder Vision-`snapshots` aktivieren.
-- **Fortsetzen:** integrierte Läufe setzen genau am gespeicherten Transkript fort (inklusive Reasoning und Tool-Bytes). Zwei Agenten in einer Unterhaltung führen getrennte Verläufe.
+- **Fortsetzen:** integrierte Läufe setzen genau am gespeicherten Transkript fort (inklusive Reasoning und Tool-Bytes). Jede Unterkonversation behält ihren eigenen Verlauf. Wechselt die Unterhaltung auf einen anderen Ausführungsweg, startet stattdessen eine neue Sitzung mit dem letzten Verlauf.
 - **Sitzungsbaum:** jede Unterhaltung ist ein Nachrichtenbaum mit einem Zeiger auf die Branch-Spitze. **Verzweigen** verschiebt den Zeiger (kostenlos, Dateien bleiben unberührt); **Forken** kopiert den Branch in eine neue Unterhaltung; **`checkpoint` / `rewind`** setzt eine Erkundung sauber zurück.
 
 ## Verwandte Anleitungen
 
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
 - [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/)
 

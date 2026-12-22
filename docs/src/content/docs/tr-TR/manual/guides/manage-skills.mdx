@@ -1,25 +1,31 @@
 ---
 title: Beceriler ve çalışma alanı belleği
-description: Ajanların yeniden kullanabileceği becerileri kurun, tarayın ve değerlendirin; ajanların hatırladığı olguları, politikaları ve iyileştirme önerilerini inceleyip düzeltin.
+description: Çalışma alanı becerilerini kurun, tarayın ve değerlendirin, depo becerilerini kullanın ve ajanların hatırladığı olguları, politikaları ve iyileştirme önerilerini inceleyip düzeltin.
 slug: tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Beceriler**, ajanlara uzmanlık gerektiren görevler için yeniden kullanılabilir talimatlar verir. **Bellek**, ajanların çalışma alanınız hakkında öğrendiklerini aranabilir olgular, etkin politikalar ve çalışma notları olarak saklar.
 
 ## Becerileri kurma ve yönetme
 
-**Ayarlar → Çalışma alanı → Beceriler** bölümünü açın (**Yüklü** sekmesinde **Yeni beceri** bulunur; **Kaynaklar** GitHub depolarını listeler). Beceriler çalışma alanına özgüdür ve her kurulum veya kaydetme işlemi önce bir tedarik zinciri taramasından geçer (**Geçti**, **Uyarı** veya **Karantinada**; karantinadaki kurulumlar açık bir geçersiz kılma onayı gerektirir. Geçen bir tarama bir kabul kontrolüdür, garanti değildir).
+Bir beceri ya **çalışma alanı genelindedir** (burada kurulur ve çalışma alanının her çalıştırmasına sunulur) ya da çalışma alanına bağlı bir **depoda** gelir.
+
+**Ayarlar → Çalışma alanı → Beceriler** bölümünü açın (**Yüklü** sekmesinde **Yeni beceri** bulunur ve çalışma alanının becerilerinin yanında depoların becerilerini de listeler; **Kaynaklar** GitHub depolarını listeler). Her kurulum ya da kaydetme, önce bir tedarik zinciri taramasından geçer (**Geçti**, **Uyarı** veya **Karantinada**; karantinadaki kurulumlar açık bir geçersiz kılma onayı gerektirir; geçen bir tarama bir kabul denetimidir, garanti değildir).
 
 1. **Kaynaklar** bölümünde **Depo ekle**'ye tıklayın ve bir GitHub URL'si yapıştırın (ör. `https://github.com/anthropics/skills`). Beceriler, bir `SKILL.md` dosyası içeren klasörlerdir.
 2. Bir beceri kartına tıklayarak README'sini, **Tarama kararı** değerini ve dosya sayısını inceleyin, ardından **Yükle**'ye tıklayın (`skills-lock.json` içinde commit'i sabitler).
 3. **Güncelleme var** göründüğünde **Güncelle**'ye tıklayın (karantinadaki güncellemeler reddedilir; mevcut sabitlemeniz yerinde kalır).
-4. **Çağır:** herhangi bir yazı alanından `/skill:<name>` (çalışma alanı veya ajan becerisi) ya da `/skill:<repo>:<name>` (depoya özgü beceri) yazın.
+4. Herhangi bir yazma alanından `/skill:<name>` (çalışma alanı becerisi) ya da `/skill:<repo>:<name>` (depo becerisi) ile **Çağır**.
 5. **Yüklemeyi kaldır**, beceriyi ve kilit sabitlemesini siler. Bir kaynak depoyu kaldırmak, zaten kurulmuş becerileri korur.
 
-:::note[Depoya özgü beceriler]
-Depolar becerilerini `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` veya `skills/` altında sunabilir. Ajanlar, etkin deponun becerilerini aynı taramadan geçirdikten sonra otomatik yükler (karantinadaki depo becerileri hiçbir geçersiz kılma olmaksızın alıkonur).
+:::note[Depo becerileri]
+Depolar becerilerini `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` ya da `skills/` altında sunar. Bir çalıştırma, alanında çıkarılmış depoların becerilerini aynı taramadan geçirdikten sonra yükler (karantinadaki depo becerileri hiçbir geçersiz kılma olmadan alıkonur). Bir depo becerisi kendi deposunda değişir, burada değil. Bir deponun becerilerini yalnızca o depoyu okuyabiliyorsanız görürsünüz.
 :::
+
+### Bir çalıştırmanın alacağı becerileri daraltma
+
+Varsayılan olarak bir çalıştırmaya çalışma alanının her becerisi sunulur. Bir pipeline'ın [Ajan düğümü](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/#adımın-çalıştıracağı-ajanı-tanımlama) bunun yerine çalışma alanı ve depo becerilerinden bir liste işaretleyebilir (**Tüm becerileri sun**, sonradan eklenenler dahil hepsini tutar); bir ajan ise bir alt sohbeti başlatırken ona bir liste verebilir. İkisi de aynı referansları kullanır: çalışma alanı becerisi için `<slug>`, depo becerisi için `repo:<repoId>:<slug>`.
 
 ## Bir beceriyi değerlendirme
 
@@ -44,10 +50,10 @@ Abonelik planlarında bütçe, API eşdeğeri kullanım üzerinde bir durdurma e
 
 - **Olgular:** türe, kapsama (çalışma alanı veya depo), **En son** / **Güven** sıralamasına veya **Geçersiz kılındı** durumuna göre arayın ve filtreleyin. Bir olguya tıklayarak **Düzenle** veya **Sil** seçeneğini kullanın.
 - **Politikalar:** alana göre gruplanır. **Devre dışı bırak** / **Etkinleştir** kullanın (yalnızca etkin politikalar istemlere girer) ya da bir politikayı açıp kuralını veya rolünü düzenleyin ya da silin.
-- **İyileştirmeler:** doğrulanmış bir hedeften veya `/refine` komutundan sonra oluşturulan önerileri (olgular, politikalar, ajan notları veya beceri düzenlemeleri) inceleyin. **Kabul et** veya **Reddet**'e tıklayın (değişmemişse kabul **Geri alındı** işlemiyle geri alınabilir). Beceri ve çalışma alanı genelindeki politika önerileri bir çalışma alanı yöneticisi gerektirir; beceri düzenlemeleri için önce **Değerlendirme çalıştır** gerekir.
+- **İyileştirmeler:** doğrulanmış bir hedeften ya da `/refine` sonrasında oluşturulan önerileri (olgular, politikalar ya da beceri düzenlemeleri) inceleyin. **Kabul et** ya da **Reddet** düğmesine tıklayın (değişmemişse kabulü **Geri alındı** işlemiyle geri alabilirsiniz). Beceri ve çalışma alanı genelindeki politika önerileri bir çalışma alanı yöneticisi gerektirir; beceri düzenlemeleri için önce **Değerlendirme çalıştır** gerekir.
 - **Bilgi grafiği:** alanların, konuların, olguların ve politikaların görsel haritası; politikaları yan panelden doğrudan açıp kapatabilirsiniz.
 
-Bir ajanın özel çalışma notlarını düzenlemek için **Ayarlar → Çalışma alanı → Ajanlar → `<agent>` → Bellek** bölümünü açın.
+Tek bir alanın hatırlaması gereken şey bunun yerine [alan belleğine](/tr-TR/kilavuz/nasil-yapilir/alanlar/#alan-belleği-tutma) girer.
 
 :::note[Anlamsal arama]
 Ajanlar, olguları anlama göre sıralamak için `search_memory` çağırır. Ajanlar belleğe yazmadan *önce* gömme modelini **Ayarlar → Sunucu → Bakım → Anlamsal arama** altında yükleyin (daha önce yazılmış olgular sonradan gömülmez).
@@ -55,7 +61,7 @@ Ajanlar, olguları anlama göre sıralamak için `search_memory` çağırır. Aj
 
 ## İlgili kılavuzlar
 
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Pipeline oluşturma](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 - [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
 - [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
 

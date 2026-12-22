@@ -2,10 +2,10 @@
 title: Slack et ponts de messagerie
 description: Connectez Slack sans URL publique, reliez les comptes des membres, personnalisez le bot, et pilotez des agents ou rédigez des tickets depuis les fils.
 slug: fr-FR/manuel/guides/integration-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Reliez un espace de travail à **Slack** pour que les coéquipiers puissent mentionner des agents avec `@`, suivre les réponses dans les fils et rédiger des tickets directement depuis Slack. Le pont se connecte *vers l’extérieur* via Socket Mode : votre serveur n’a donc besoin d’**aucune URL publique, tunnel ni port ouvert**.
+Reliez un espace de travail à **Slack** pour que les coéquipiers puissent mentionner le bot afin de mettre un agent au travail, suivre les réponses dans les fils et rédiger des tickets directement depuis Slack. Le pont se connecte *vers l’extérieur* via Socket Mode : votre serveur n’a donc besoin d’**aucune URL publique, tunnel ni port ouvert**.
 
 Nécessite le rôle `owner` ou `admin` de l’espace de travail, ainsi que l’autorisation d’installer des applications Slack.
 
@@ -69,7 +69,8 @@ Cela crée un **brouillon** privé en attente sous **Paramètres → Vous → Pr
 <summary>Dépannage</summary>
 
 - **`Connection error`:** vérifiez `invalid_auth` / `token_revoked` (collez de nouveau les jetons) ou `missing_scope` (ajoutez la portée, réinstallez l’application dans Slack, puis reconnectez-vous).
-- **Le bot ignore les mentions:** vérifiez `/invite @bot`, que le compte est lié, que le rôle est `member` ou supérieur (pas `viewer`/`guest`) et que l’espace de travail compte au moins un agent.
+- **Le bot ignore les mentions :** vérifiez `/invite @bot`, que le compte est lié et que le rôle est `member` ou supérieur (pas `viewer`/`guest`).
+- **Le bot répond "The run could not start" :** la conversation n’a aucun modèle qu’elle puisse exécuter. Votre message est conservé dans l’espace ; définissez un modèle par défaut dans **Paramètres → Espace de travail → Modèles**, ou choisissez-en un pour la conversation, puis renvoyez le message.
 - **Réponses complètes au lieu d’un flux continu:** l’API de streaming de Slack nécessite Agents & AI Apps sur une offre payante. Les messages de plus de 40 000 caractères sont tronqués à 39 000 avec un lien vers la transcription complète.
 
 </details>

@@ -1,12 +1,12 @@
 import 'package:cc_domain/cc_domain.dart' show UserDto;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/documents/presentation/editor/document_canvas_loader.dart';
 import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/markdown/styled_markdown_body.dart';
@@ -85,12 +85,6 @@ class _DocumentHistoryDrawerState extends ConsumerState<DocumentHistoryDrawer> {
     final revisionsAsync = ref.watch(documentRevisionsProvider(_doc));
     final usersById =
         ref.watch(usersByIdProvider).value ?? const <String, UserDto>{};
-    final agentNames = <String, String>{
-      for (final a
-          in ref.watch(workspaceAgentsProvider(widget.workspaceId)).value ??
-              const <Agent>[])
-        a.id: a.name,
-    };
 
     return Container(
       width: DocumentHistoryDrawer.width,
@@ -166,12 +160,7 @@ class _DocumentHistoryDrawerState extends ConsumerState<DocumentHistoryDrawer> {
                           t,
                           l10n,
                           rev: revisions[i],
-                          author: _authorOf(
-                            revisions[i],
-                            usersById,
-                            agentNames,
-                            l10n,
-                          ),
+                          author: _authorOf(revisions[i], usersById, l10n),
                           isCurrent: widget.headRevisionId == null
                               ? i == 0
                               : revisions[i].id == widget.headRevisionId,
@@ -239,16 +228,28 @@ class _DocumentHistoryDrawerState extends ConsumerState<DocumentHistoryDrawer> {
     );
   }
 
-  /// Who wrote [rev], by name: a person's display name, or what kind of
-  /// author it was (an agent, the system) when there is no person to name.
+  /// Who wrote [rev], by name: a person's display name, an agent by its
+  /// conversation's title, or what kind of author it was when there is no
+  /// name.
   String _authorOf(
     DocumentRevision rev,
     Map<String, UserDto> usersById,
-    Map<String, String> agentNames,
     AppLocalizations l10n,
   ) {
     final name = rev.authorType == 'agent'
-        ? agentNames[rev.authorId]
+        ? switch (AgentPrincipal.tryFromId(rev.authorId ?? '')) {
+            final agent? =>
+              ref
+                  .watch(
+                    conversationByIdProvider((
+                      workspaceId: widget.workspaceId,
+                      conversationId: agent.conversationId,
+                    )),
+                  )
+                  .value
+                  ?.title,
+            null => null,
+          }
         : usersById[rev.authorId]?.displayName;
     if (name != null && name.isNotEmpty) {
       return name;

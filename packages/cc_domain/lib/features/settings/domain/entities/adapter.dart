@@ -461,8 +461,7 @@ const List<ThinkingLevel> claudeThinkingLevels = [
 /// The shipped lineup is two runners:
 /// - Control Center's built-in agent loop (`cc-harness`) — always installed,
 ///   because it IS the server rather than a binary the host may or may not
-///   have. It is also the fallback for an agent with no adapter set. Cursor
-///   (and Anthropic, OpenAI, …) are LLM *providers* on this runner, not
+///   have. Cursor (and Anthropic, OpenAI, …) are LLM *providers* on this runner, not
 ///   separate CLIs.
 /// - Claude Code via `claude -p --output-format stream-json` (see
 ///   `ClaudeCliBackend` / `ClaudeStreamJsonParser`) — uses the Claude Code

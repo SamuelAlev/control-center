@@ -1,25 +1,31 @@
 ---
 title: Skills und Gedächtnis des Arbeitsbereichs
-description: Installiere, prüfe und bewerte wiederverwendbare Agenten-Skills und überprüfe oder korrigiere die Fakten, Richtlinien und Verbesserungsvorschläge, die sich Agenten merken.
+description: Skills des Arbeitsbereichs installieren, prüfen und auswerten, Repository-Skills nutzen sowie die Fakten, Richtlinien und Verbesserungsvorschläge prüfen oder korrigieren, die sich Agenten merken.
 slug: de-DE/handbuch/anleitungen/skills-verwalten
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Fähigkeiten** geben Agenten wiederverwendbare Anleitungen für spezialisierte Aufgaben. **Speicher** hält fest, was Agenten über deinen Arbeitsbereich lernen, als durchsuchbare Fakten, aktive Richtlinien und Arbeitsnotizen.
 
 ## Skills installieren und verwalten
 
-Öffne **Einstellungen → Arbeitsbereich → Fähigkeiten** (**Installiert** enthält **Neuer Skill**; **Quellen** listet GitHub-Repositories). Skills sind auf den Arbeitsbereich beschränkt, und jede Installation oder Speicherung durchläuft zuerst einen Lieferketten-Scan (**Bestanden**, **Warnung** oder **Unter Quarantäne**; Installationen unter Quarantäne erfordern das Anhaken einer ausdrücklichen Übersteuerung. Ein bestandener Scan ist eine Zulassungsprüfung, aber keine Garantie).
+Ein Skill ist entweder **arbeitsbereichsweit** (hier installiert, jedem Lauf des Arbeitsbereichs angeboten) oder liegt in einem mit dem Arbeitsbereich verknüpften **Repository**.
+
+Öffne **Einstellungen → Arbeitsbereich → Skills** (**Installiert** enthält **Neuer Skill** und listet die Skills der Repositories neben denen des Arbeitsbereichs; **Quellen** listet GitHub-Repositories). Jede Installation und Speicherung durchläuft zuerst einen Lieferketten-Scan (**Bestanden**, **Warnung** oder **Unter Quarantäne** — Installationen unter Quarantäne erfordern das Anhaken einer ausdrücklichen Übersteuerung; ein bestandener Scan ist eine Zulassungsprüfung, aber keine Garantie).
 
 1. Klicke bei **Quellen** auf **Repository hinzufügen** und füge eine GitHub-URL ein (z. B. `https://github.com/anthropics/skills`). Skills sind Ordner mit einer `SKILL.md`.
 2. Klicke auf eine Skill-Karte, um ihre README, das **Scan-Urteil** und die Anzahl der Dateien zu prüfen, und klicke dann auf **Installieren** (das fixiert den Commit in `skills-lock.json`).
 3. Klicke auf **Aktualisieren**, wenn **Update verfügbar** erscheint (Updates unter Quarantäne werden abgelehnt; dein aktueller Pin bleibt bestehen).
-4. **Aufrufen** aus jedem Composer mit `/skill:<name>` (Arbeitsbereichs- oder Agenten-Skill) oder `/skill:<repo>:<name>` (repository-bezogener Skill).
+4. **Aufrufen** aus jedem Eingabefeld mit `/skill:<name>` (Skill des Arbeitsbereichs) oder `/skill:<repo>:<name>` (Skill eines Repositories).
 5. **Deinstallieren** entfernt den Skill und den Lock-Pin. Das Entfernen eines Quell-Repositorys lässt bereits installierte Skills bestehen.
 
-:::note[Repository-bezogene Skills]
-Repositories können Skills in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` oder `skills/` mitbringen. Agenten laden die Skills des aktiven Repositorys automatisch, nachdem sie denselben Scan bestanden haben (Repository-Skills unter Quarantäne werden ohne Übersteuerung zurückgehalten).
+:::note[Repository-Skills]
+Repositories bringen Skills in `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` oder `skills/` mit. Ein Lauf lädt die Skills der Repositories, die in seinem Bereich ausgecheckt sind, nach demselben Scan (Repository-Skills unter Quarantäne werden ohne Übersteuerung zurückgehalten). Ein Repository-Skill ändert sich in seinem Repository, nicht hier. Du siehst die Skills eines Repositories nur, wenn du das Repository lesen kannst.
 :::
+
+### Die Skills eines Laufs eingrenzen
+
+Standardmäßig wird einem Lauf jeder Skill des Arbeitsbereichs angeboten. Der [Agent-Knoten](/de-DE/handbuch/anleitungen/pipeline-erstellen/#den-agenten-eines-schritts-festlegen) einer Pipeline kann stattdessen eine Liste von Skills des Arbeitsbereichs und von Repositories markieren (**Alle Skills anbieten** behält alle, auch später hinzugefügte), und ein Agent kann einer Unterkonversation beim Start eine Liste mitgeben. Beide verwenden dieselben Verweise: `<slug>` für einen Skill des Arbeitsbereichs, `repo:<repoId>:<slug>` für einen Repository-Skill.
 
 ## Einen Skill evaluieren
 
@@ -44,10 +50,10 @@ Bei Abo-Tarifen ist das Budget eine Schwelle auf der Nutzung in API-Äquivalente
 
 - **Fakten:** suche und filtere nach Typ, Geltungsbereich (Arbeitsbereich oder Repository), **Neueste** / **Konfidenz** oder **Ersetzt**. Klicke auf einen Fakt, um ihn zu **Bearbeiten** oder zu **Löschen**.
 - **Richtlinien:** nach Domäne gruppiert. Verwende **Deaktivieren** / **Aktivieren** (nur aktive Richtlinien fließen in Prompts ein) oder öffne eine, um ihre Regel bzw. Rolle zu bearbeiten oder sie zu löschen.
-- **Verbesserungen:** prüfe Vorschläge, die nach einem verifizierten Ziel oder `/refine` entstehen (Fakten, Richtlinien, Agentennotizen oder Skill-Änderungen). Klicke auf **Akzeptieren** oder **Ablehnen** (eine akzeptierte Änderung kann **Zurückgerollt** werden, wenn sich seither nichts geändert hat). Vorschläge zu Skills und arbeitsbereichsweiten Richtlinien brauchen einen Arbeitsbereich-Admin; Skill-Änderungen erfordern zuerst **Auswertung starten**.
+- **Verbesserungen:** prüfe Vorschläge, die nach einem verifizierten Ziel oder `/refine` entstehen (Fakten, Richtlinien oder Skill-Änderungen). Klicke auf **Akzeptieren** oder **Ablehnen** (eine akzeptierte Änderung kann **Zurückgerollt** werden, wenn sich seither nichts geändert hat). Vorschläge zu Skills und arbeitsbereichsweiten Richtlinien brauchen einen Arbeitsbereichs-Admin; Skill-Änderungen erfordern zuerst **Auswertung starten**.
 - **Wissensgraph:** visuelle Karte von Domänen, Themen, Fakten und Richtlinien; schalte Richtlinien direkt im Seitenpanel um.
 
-Um den privaten Arbeitsnotizblock eines Agenten zu bearbeiten, öffne **Einstellungen → Arbeitsbereich → Agenten → `<agent>` → Gedächtnis**.
+Was ein Bereich sich merken soll, gehört stattdessen in sein [Bereichs-Gedächtnis](/de-DE/handbuch/anleitungen/bereiche/#ein-bereichs-gedächtnis-pflegen).
 
 :::note[Semantische Suche]
 Agenten rufen `search_memory` auf, um Fakten nach Bedeutung zu ordnen. Installiere das Embedding-Modell unter **Einstellungen → Server → Wartung → Semantische Suche**, *bevor* Agenten Gedächtnis schreiben (frühere Fakten werden nicht nachträglich eingebettet).
@@ -55,7 +61,7 @@ Agenten rufen `search_memory` auf, um Fakten nach Bedeutung zu ordnen. Installie
 
 ## Verwandte Anleitungen
 
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
 - [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
 - [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
 

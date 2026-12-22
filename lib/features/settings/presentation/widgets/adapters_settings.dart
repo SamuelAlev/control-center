@@ -9,14 +9,17 @@ import 'package:control_center/features/settings/providers/claude_account_provid
 import 'package:control_center/features/settings/providers/settings_providers.dart';
 import 'package:control_center/features/settings/settings_shortcuts.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/page_wrapper.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Auto-detection panel for installed agent runner CLIs. Which runner and model
-/// an agent uses is set on the agent itself; there is no workspace default.
+/// Auto-detection panel for installed agent runner CLIs, then the model
+/// providers the built-in runtime signs in to. Which model a conversation runs
+/// on is picked in its composer; the workspace default is on Settings →
+/// Workspace → Models.
 /// Every runner in the catalogue used to render its whole configuration inline: the
 /// enforcement matrix, an environment-variable button and an extra-argv field, for the
 /// installed ones and the missing ones alike.
@@ -26,10 +29,15 @@ class AdaptersSettings extends ConsumerStatefulWidget {
   /// [initialAdapterId] pins the rail to that runner on the first frame
   /// (the credential gate arrives with `claude-code`). Null keeps the
   /// auto choice: first found, else first in the catalog.
-  const AdaptersSettings({this.initialAdapterId, super.key});
+  /// [openAt] `providers` ([settingsProvidersSection]) opens the page at the
+  /// model providers, where the composer sends an owner with none connected.
+  const AdaptersSettings({this.initialAdapterId, this.openAt, super.key});
 
   /// Runner to select on arrival, when the route named one.
   final String? initialAdapterId;
+
+  /// The subject the page opens at (`?section=`), or null for its top.
+  final String? openAt;
 
   @override
   ConsumerState<AdaptersSettings> createState() => _AdaptersSettingsState();
@@ -81,19 +89,44 @@ class _AdaptersSettingsState extends ConsumerState<AdaptersSettings> {
         // max extent from whichever sections are currently laid out, so the
         // desktop scrollbar thumb changes length while scrolling. Laying out
         // the page column gives the ScrollPosition its exact extent up front.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _detectedCard(context, l10n, detected),
-              const SizedBox(height: AppSpacing.xl),
-              // Model catalog & provider governance (PRD 05).
-              const ProvidersModelsSection(),
-            ],
-          ),
-        ),
+        child: widget.openAt == settingsProvidersSection
+            ? _openedAtProviders(_detectedCard(context, l10n, detected))
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _detectedCard(context, l10n, detected),
+                    const SizedBox(height: AppSpacing.xl),
+                    // Model catalog & provider governance (PRD 05).
+                    const ProvidersModelsSection(),
+                  ],
+                ),
+              ),
       ),
+    );
+  }
+
+  /// The page with the scroll starting at the providers, the runners one
+  /// scroll above. The providers' sliver is the viewport's centre, so the
+  /// runners card filling in above (detection is still running when the page
+  /// opens) grows upwards without moving the providers. Each sliver is one
+  /// box, so the scrollbar knows the page's exact extent.
+  Widget _openedAtProviders(Widget runners) {
+    const anchor = ValueKey<String>('adapters-settings.providers');
+    return CustomScrollView(
+      center: anchor,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, AppSpacing.xl),
+          sliver: SliverToBoxAdapter(child: runners),
+        ),
+        const SliverPadding(
+          key: anchor,
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
+          sliver: SliverToBoxAdapter(child: ProvidersModelsSection()),
+        ),
+      ],
     );
   }
 

@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
@@ -12,7 +10,6 @@ import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart'
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/new_ticket_dialog.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -21,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/test_wrap.dart';
+import '../helpers/ticket_people.dart';
 
 /// Minimal fake repository so we can construct a [TicketWorkflowService]
 /// subclass.
@@ -47,7 +45,8 @@ class _FakeTicketRepository implements TicketRepository {
   ) async => null;
 
   @override
-  Future<List<Ticket>> forAgent(String workspaceId, String agentId) async => [];
+  Future<List<Ticket>> forAssignee(String workspaceId, String userId) async =>
+      [];
 
   @override
   Future<List<Ticket>> childrenOf(
@@ -64,7 +63,7 @@ class _FakeTicketRepository implements TicketRepository {
       const Stream.empty();
 
   @override
-  Stream<List<Ticket>> watchByAssignee(String workspaceId, String agentId) =>
+  Stream<List<Ticket>> watchByAssignee(String workspaceId, String userId) =>
       const Stream.empty();
 
   @override
@@ -77,7 +76,7 @@ class _FakeTicketRepository implements TicketRepository {
   Future<void> removeCollaborator(
     String workspaceId,
     String ticketId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override
@@ -100,7 +99,7 @@ class _CreateTicketCall {
     required this.description,
     required this.priority,
     required this.status,
-    required this.assignedAgentId,
+    required this.assignedUserId,
     required this.projectId,
   });
   final String workspaceId;
@@ -108,7 +107,7 @@ class _CreateTicketCall {
   final String? description;
   final TicketPriority priority;
   final TicketStatus status;
-  final String? assignedAgentId;
+  final String? assignedUserId;
   final String? projectId;
 }
 
@@ -140,12 +139,9 @@ class _FakeTicketWorkflowService extends TicketWorkflowService {
     TicketPriority priority = TicketPriority.none,
     TicketStatus status = TicketStatus.open,
     List<String> labels = const [],
-    String? assignedAgentId,
-    PrincipalType assigneeType = PrincipalType.agent,
+    String? assignedUserId,
     String? createdByType,
     String? createdById,
-    String? assignedTeamId,
-    String? delegatedByAgentId,
     String? delegatedFromConversationId,
     int delegationDepth = 0,
     String? delegationRootTicketId,
@@ -162,7 +158,7 @@ class _FakeTicketWorkflowService extends TicketWorkflowService {
         description: description,
         priority: priority,
         status: status,
-        assignedAgentId: assignedAgentId,
+        assignedUserId: assignedUserId,
         projectId: projectId,
       ),
     );
@@ -189,12 +185,9 @@ class _BlockingFakeWorkflowService extends _FakeTicketWorkflowService {
     TicketPriority priority = TicketPriority.none,
     TicketStatus status = TicketStatus.open,
     List<String> labels = const [],
-    String? assignedAgentId,
-    PrincipalType assigneeType = PrincipalType.agent,
+    String? assignedUserId,
     String? createdByType,
     String? createdById,
-    String? assignedTeamId,
-    String? delegatedByAgentId,
     String? delegatedFromConversationId,
     int delegationDepth = 0,
     String? delegationRootTicketId,
@@ -211,7 +204,7 @@ class _BlockingFakeWorkflowService extends _FakeTicketWorkflowService {
         description: description,
         priority: priority,
         status: status,
-        assignedAgentId: assignedAgentId,
+        assignedUserId: assignedUserId,
         projectId: projectId,
       ),
     );
@@ -233,9 +226,7 @@ Widget _wrap(_FakeTicketWorkflowService fake, Widget child) {
   return ProviderScope(
     overrides: [
       activeWorkspaceIdProvider.overrideWith(() => _FixedWorkspaceId('ws-1')),
-      workspaceAgentsProvider.overrideWith(
-        (ref, workspaceId) => Stream.value(const <Agent>[]),
-      ),
+      ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
       workspaceProjectsProvider.overrideWith(
         (ref, workspaceId) => Stream.value(const <Project>[]),
       ),
@@ -458,9 +449,46 @@ void main() {
       expect(call.workspaceId, 'ws-1');
       expect(call.priority, TicketPriority.none);
       expect(call.status, TicketStatus.open);
-      expect(call.assignedAgentId, isNull);
+      expect(call.assignedUserId, isNull);
       expect(call.projectId, isNull);
       expect(call.description, isNull);
+    });
+
+    testWidgets('a picked person is submitted as the assignee', (tester) async {
+      final fake = _FakeTicketWorkflowService();
+      await tester.pumpWidget(
+        _wrap(
+          fake,
+          Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () =>
+                    showNewTicketDialog(context, workspaceId: 'ws-1'),
+                child: const Text('OPEN'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OPEN'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(CcTextField).at(0), 'Ship it');
+      await tester.tap(find.text('Unassigned'));
+      await tester.pumpAndSettle();
+      // People only: no agent appears among the choices.
+      expect(
+        find.byKey(const ValueKey('ticket-assignee-$kTicketTestMe')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('ticket-assignee-u-ada')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ada'), findsOneWidget);
+
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      expect(fake.createCalls.single.assignedUserId, 'u-ada');
     });
 
     testWidgets('submits description when provided', (tester) async {
@@ -684,8 +712,8 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _FixedWorkspaceId('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
+            ...ticketPeopleOverrides(
+              others: [ticketTestMember('u-ada', 'Ada')],
             ),
             workspaceProjectsProvider.overrideWith(
               (ref, workspaceId) => Stream.value(const <Project>[]),

@@ -1,5 +1,4 @@
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
@@ -20,7 +19,6 @@ AgentGoalRun _goal({
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: conversationId,
-  agentId: 'agent-1',
   userText: 'Ship the parser',
   status: status,
   costCapMicros: 50000000,
@@ -39,13 +37,11 @@ WakeRule _rule(
   int? maxRuns,
   int runCount = 0,
   WakeRuleStatus status = WakeRuleStatus.active,
-  String agentId = 'agent-1',
 }) => WakeRule(
   id: id,
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: agentId,
   trigger: trigger,
   note: note,
   costCapMicros: 50000000,
@@ -62,59 +58,40 @@ WakeRule _rule(
   updatedAt: _t0,
 );
 
-PeerAsk _ask() => PeerAsk(
-  id: 'ask-1',
-  workspaceId: 'ws-1',
-  askerAgentId: 'agent-1',
-  askerConversationId: 'conv-1',
-  askerSpaceId: 'sp-1',
-  recipientAgentId: 'agent-b',
-  questionMessageId: 'msg-q',
-  questionHash: 'h',
-  createdAt: _t0,
-  expiresAt: _t0.add(const Duration(hours: 24)),
-);
-
 void main() {
   AgentGoalRun? goal;
   var rules = <WakeRule>[];
-  var asks = <PeerAsk>[];
   var questions = <PendingPersonQuestion>[];
   var keys = <String>[];
 
   setUp(() {
     goal = null;
     rules = [];
-    asks = [];
     questions = [];
     keys = [];
   });
 
   StillInFlightLines builder() => StillInFlightLines(
-    now: () => _t0,
     localTime: (at) =>
         '${at.toUtc().hour.toString().padLeft(2, '0')}:'
         '${at.toUtc().minute.toString().padLeft(2, '0')}',
     ports: StillInFlightPorts(
       activeGoal: (_, _) async => goal,
       rules: (_, _) async => rules,
-      pendingAsks: (_, _, _) async => asks,
-      messageText: (_, id) async =>
-          id == 'msg-q' ? 'Is the cast in parser.dart safe to remove?' : null,
-      agentName: (_, id) async => id == 'agent-b' ? 'Reviewer' : null,
-      personQuestions: (_, _, _) async => questions,
-      storedKeys: (_, _, _) async => keys,
+      personQuestions: (_, _) async => questions,
+      storedKeys: (_, _) async => keys,
     ),
   );
 
-  Future<List<String>> linesOf(ToolCallForm style, {bool stored = true}) =>
-      builder().linesFor(
-        workspaceId: 'ws-1',
-        agentId: 'agent-1',
-        conversationId: 'conv-1',
-        style: style,
-        stored: stored,
-      );
+  Future<List<String>> linesOf(
+    ToolCallForm style, {
+    bool stored = true,
+  }) => builder().linesFor(
+    workspaceId: 'ws-1',
+    conversationId: 'conv-1',
+    style: style,
+    stored: stored,
+  );
 
   test('nothing in flight: no lines, and so no block', () async {
     final lines = await linesOf(ToolCallForm.script);
@@ -127,14 +104,12 @@ void main() {
     rules = [
       _rule('r1', Every(const Duration(minutes: 20)), maxRuns: 10, runCount: 2),
       _rule('r2', Cron('0 9 * * 1-5', 'UTC'), status: WakeRuleStatus.paused),
-      _rule('r3', Every(const Duration(hours: 1)), agentId: 'someone-else'),
       _rule(
         'r4',
         Every(const Duration(hours: 1)),
         status: WakeRuleStatus.ended,
       ),
     ];
-    asks = [_ask()];
     questions = [(text: 'Postgres or SQLite?', askedAt: _t0)];
     keys = ['plan', 'findings'];
 
@@ -147,10 +122,8 @@ void main() {
         'cron:0 9 * * 1-5 "Check the deploy" (paused) '
         '→ await tools.list_wakes({})';
     const askedLine =
-        'Asked: Reviewer "Is the cast in parser.dart safe to remove?" '
-        '(pending since 08:00, expires in 1d); a person "Postgres or '
-        'SQLite?" (unanswered since 08:00) → you will be woken; await '
-        'tools.agent_activity({agent_id: "agent-b"})';
+        'Asked: a person "Postgres or SQLite?" (unanswered since 08:00) '
+        '→ the answer comes back to you';
     expect(lines, [
       goalLine,
       wakesLine,
@@ -232,16 +205,12 @@ void main() {
       ports: StillInFlightPorts(
         activeGoal: (_, _) async => goal,
         rules: (_, _) async => throw StateError('db gone'),
-        pendingAsks: (_, _, _) async => const [],
-        messageText: (_, _) async => null,
-        agentName: (_, _) async => null,
-        personQuestions: (_, _, _) async => const [],
-        storedKeys: (_, _, _) async => const [],
+        personQuestions: (_, _) async => const [],
+        storedKeys: (_, _) async => const [],
       ),
     );
     final lines = await failing.linesFor(
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       style: ToolCallForm.plain,
       stored: true,

@@ -146,7 +146,6 @@ extension _Fetch on AgentRunGateway {
       workspaceId: grant.workspaceId,
       classes: classes,
       spaceId: grant.spaceId,
-      agentId: grant.agentId,
       mode: grant.mode,
       request: ActionRequest(classes: classes, hosts: [forge.gitHost]),
     );
@@ -157,7 +156,6 @@ extension _Fetch on AgentRunGateway {
         resolution: resolution,
         applied: ActionDecision.deny,
         classes: classes,
-        agentId: grant.agentId,
         spaceId: grant.spaceId,
         actionSummary: summary,
         onBehalfOfUserId: grant.actingUserId,

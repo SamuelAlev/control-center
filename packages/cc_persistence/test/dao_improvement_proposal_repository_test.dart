@@ -5,7 +5,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_val
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// [DaoImprovementProposalRepository] against in-memory databases: round
@@ -30,7 +30,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
       await seedConversation(db, 'conv-2', spaceId: 'sp-1');
       await db.customStatement(
@@ -59,11 +59,10 @@ void main() {
     return ImprovementProposal(
       id: id,
       workspaceId: workspaceId,
-      agentId: 'agent-1',
       conversationId: conversationId,
       goalId: goalId,
       kind: ImprovementKind.memoryFact,
-      scope: ImprovementScope.agent,
+      scope: ImprovementScope.workspace,
       operation: ImprovementOperation.add,
       change: 'Run the migrations before the tests.',
       expected: 'No failed first test run.',
@@ -77,7 +76,6 @@ void main() {
     final full = ImprovementProposal(
       id: 'p-1',
       workspaceId: 'w-1',
-      agentId: 'agent-1',
       spaceId: 'sp-1',
       conversationId: 'conv-1',
       reviewRunId: 'run-1',
@@ -489,8 +487,8 @@ void main() {
         .of('w-1')
         .customStatement(
           'INSERT INTO agent_goal_runs (id, workspace_id, space_id, '
-          'conversation_id, agent_id, user_text, cost_cap_micros) '
-          "VALUES ('goal-1', 'w-1', 'sp-1', 'conv-1', 'agent-1', 'x', 10)",
+          'conversation_id, user_text, cost_cap_micros) '
+          "VALUES ('goal-1', 'w-1', 'sp-1', 'conv-1', 'x', 10)",
         );
     await repo.insert(proposal('g', goalId: 'goal-1'));
     await repo.insert(proposal('done', status: ImprovementStatus.accepted));

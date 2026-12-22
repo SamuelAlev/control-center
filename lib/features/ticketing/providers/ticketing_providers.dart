@@ -31,6 +31,20 @@ final ticketRepositoryProvider = Provider<TicketRepository>(
   (ref) => RpcTicketRepository(ref.watch(rpcClientProvider)),
 );
 
+/// Starts a ticket with AI (`tickets.startWithAi`) and returns the new
+/// conversation's id. Throws `TicketAiStartRefusedException` or
+/// `RunSettingsMissingException` on a refusal.
+typedef TicketAiStarter =
+    Future<String> Function({
+      required String workspaceId,
+      required String ticketId,
+    });
+
+/// The [TicketAiStarter] over the RPC client.
+final ticketAiStarterProvider = Provider<TicketAiStarter>(
+  (ref) => RpcTicketRepository(ref.watch(rpcClientProvider)).startWithAi,
+);
+
 /// Provides the raw wire-DTO [RemoteTicketRepository] — the layer under
 /// [ticketRepositoryProvider] — for call sites that need the `tickets.patch`
 /// per-column LWW op directly (see `patchTicketFields`).

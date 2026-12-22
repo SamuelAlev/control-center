@@ -3,9 +3,10 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/process_control_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/dispatch/domain/services/run_settlement.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart'
+    show BudgetBlock;
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 
@@ -13,7 +14,8 @@ import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_ser
 /// and reaps them by marking them failed and scheduling recovery.
 class OrphanRunReaper {
   /// Creates an orphan reaper with the required repositories,
-  /// [_ticketWorkflow], [_processControl] and optional [_budgetEnforcement].
+  /// [_ticketWorkflow], [_processControl] and optional [_budgetBlocked] (the
+  /// workspace budget check every wake and spawn runs).
   /// A reaped run settles on [_eventBus] (`AgentRunSettled`, reason
   /// `serverStopped`); null writes the row and announces nothing.
   ///
@@ -28,7 +30,7 @@ class OrphanRunReaper {
     required this._processControl,
     required this._eventBus,
     required this._startedBefore,
-    this._budgetEnforcement,
+    this._budgetBlocked,
   });
 
   final DateTime _startedBefore;
@@ -39,7 +41,7 @@ class OrphanRunReaper {
   final TicketRepository _ticketRepo;
   final TicketWorkflowService _ticketWorkflow;
   final ProcessControlPort _processControl;
-  final BudgetEnforcementService? _budgetEnforcement;
+  final Future<BudgetBlock?> Function(String workspaceId)? _budgetBlocked;
 
   static const _tag = 'OrphanRunReaper';
   static const _maxRetries = 3;
@@ -130,11 +132,7 @@ class OrphanRunReaper {
     final settled = await RunSettlement(
       runLogs: _runLogRepo,
       eventBus: _eventBus,
-    ).settle(
-      failed,
-      endReason: RunEndReason.serverStopped,
-      writeCost: false,
-    );
+    ).settle(failed, endReason: RunEndReason.serverStopped, writeCost: false);
     if (!settled) {
       CcDomainLog.info(
         '$_tag: Run ${run.id} finished before it could be reaped — left as is',
@@ -195,14 +193,13 @@ class OrphanRunReaper {
       return;
     }
 
-    final budget = _budgetEnforcement;
-    if (budget != null) {
+    final budgetBlocked = _budgetBlocked;
+    final workspaceId = run.workspaceId;
+    if (budgetBlocked != null &&
+        workspaceId != null &&
+        workspaceId.isNotEmpty) {
       try {
-        final block = await budget.checkInvocationBlock(
-          agentId: run.agentId,
-          workspaceId: run.workspaceId ?? '',
-          ticketId: run.ticketId,
-        );
+        final block = await budgetBlocked(workspaceId);
 
         if (block != null) {
           CcDomainLog.warning(

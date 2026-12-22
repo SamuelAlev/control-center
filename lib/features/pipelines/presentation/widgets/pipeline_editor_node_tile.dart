@@ -2,13 +2,14 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_editor_agent_tile.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_connect_port.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
-import 'package:control_center/features/pipelines/presentation/widgets/pipeline_quick_insert.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/template_node_title.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/trigger_labels.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -31,6 +32,7 @@ class PipelineEditorNodeTile extends StatefulWidget {
     required this.selected,
     required this.connectSource,
     required this.dropTarget,
+    this.dropToAgentInput = false,
     required this.eyebrow,
     required this.onSelect,
     required this.onMoveUpdate,
@@ -56,6 +58,10 @@ class PipelineEditorNodeTile extends StatefulWidget {
 
   /// Whether a connect-drag is hovering this tile as a valid target.
   final bool dropTarget;
+
+  /// Whether that drag comes from an Agent node, so it lands on the agent
+  /// input rather than the flow input.
+  final bool dropToAgentInput;
 
   /// Optional eyebrow (`When this happens` / `Do this`).
   final String? eyebrow;
@@ -93,6 +99,21 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
 
   @override
   Widget build(BuildContext context) {
+    if (isPipelineAgentNode(widget.step)) {
+      return PipelineEditorAgentTile(
+        step: widget.step,
+        selected: widget.selected,
+        connectSource: widget.connectSource,
+        onSelect: widget.onSelect,
+        onMoveUpdate: widget.onMoveUpdate,
+        onMoveEnd: widget.onMoveEnd,
+        onConnectDragStart: widget.onConnectDragStart,
+        onConnectDragUpdate: widget.onConnectDragUpdate,
+        onConnectDragEnd: widget.onConnectDragEnd,
+        onConnectDragCancel: widget.onConnectDragCancel,
+        onConnectHandleHover: widget.onConnectHandleHover,
+      );
+    }
     final tokens = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final type = nodeTypeForStep(widget.step, widget.library);
@@ -209,7 +230,18 @@ class _PipelineEditorNodeTileState extends State<PipelineEditorNodeTile> {
               Positioned(
                 left: -8,
                 top: (kPipelineEditorNodeHeight - 16) / 2,
-                child: PipelineEditorInputPort(emphasized: widget.dropTarget),
+                child: PipelineEditorInputPort(
+                  emphasized: widget.dropTarget && !widget.dropToAgentInput,
+                ),
+              ),
+            // Where Agent node links land: the middle of the bottom edge.
+            if (pipelineStepRunsAgent(widget.step))
+              Positioned(
+                left: (kPipelineEditorNodeWidth - 16) / 2,
+                top: kPipelineEditorNodeHeight - 8,
+                child: PipelineEditorAgentInputPort(
+                  emphasized: widget.dropTarget && widget.dropToAgentInput,
+                ),
               ),
             Positioned(
               key: PipelineEditorConnectPort.keyFor(widget.step.id),
@@ -449,77 +481,4 @@ class _PipelineEditorTriggerTileState extends State<PipelineEditorTriggerTile> {
       ),
     );
   }
-}
-
-/// Placeholder at the entry anchor when the pipeline has no start triggers.
-class PipelineEditorGhostTriggerTile extends StatelessWidget {
-  /// Creates a [PipelineEditorGhostTriggerTile].
-  const PipelineEditorGhostTriggerTile({super.key, required this.onAddTrigger});
-
-  /// Ghost-picker pick.
-  final void Function(String eventType) onAddTrigger;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      width: kPipelineEditorNodeWidth,
-      height: kPipelineEditorNodeHeight,
-      child: CustomPaint(
-        painter: _DashedRectPainter(color: tokens.borderSecondary),
-        child: PipelineTriggerGhostPicker(
-          onPick: onAddTrigger,
-          child: Row(
-            children: [
-              const SizedBox(width: 12),
-              Icon(AppIcons.plus, size: 14, color: tokens.textTertiary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.pipelineAddTrigger,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.textSecondary,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedRectPainter extends CustomPainter {
-  _DashedRectPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()..addRect(Offset.zero & size);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    const dash = 5.0;
-    const gap = 4.0;
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = (distance + dash).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRectPainter old) => old.color != color;
 }

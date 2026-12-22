@@ -41,7 +41,6 @@ class TicketDraft {
         provider: provider,
         labels: labels,
         assignee: assignee,
-        assigneeType: assignee == null ? null : 'agent',
         workspaceId: workspaceId,
         createdAt: now,
         updatedAt: now,

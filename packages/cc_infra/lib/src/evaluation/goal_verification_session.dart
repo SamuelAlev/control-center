@@ -5,10 +5,10 @@ import 'package:cc_domain/cc_domain.dart'
         GoalNotActiveSegmentException,
         GoalRefusedException,
         ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -111,8 +111,13 @@ class EvaluationGoalSession {
   /// The space id every goal attempt runs under.
   static const String spaceId = 'cc-eval-space';
 
-  /// The agent id every goal attempt runs as (the harness context's).
-  static const String agentId = 'cc-eval';
+  /// The run settings an attempt's conversation records: the evaluated
+  /// backend reviews its own work (a goal with no checker reviews with its
+  /// conversation's own model), so they name the evaluation itself.
+  static final RunSettings runSettings = RunSettings(
+    adapterId: 'cc-eval',
+    modelId: 'cc-eval',
+  );
 
   /// What `complete_goal` tells the model after a claim is recorded: the
   /// product's words (`goalClaimRecordedNext`, which lives with the MCP
@@ -148,15 +153,6 @@ class EvaluationGoalSession {
       throw StateError('the task prompt is not a goal body: $e');
     }
     final at = now();
-    final agent = Agent(
-      id: agentId,
-      name: 'cc-eval',
-      title: 'Evaluated agent',
-      agentMdPath: '',
-      workspaceId: workspaceId,
-      skills: AgentSkills(const []),
-      createdAt: at,
-    );
     final conversations = EvaluationGoalConversations(
       Conversation(
         id: attemptId,
@@ -213,7 +209,8 @@ class EvaluationGoalSession {
         conversationId: goal.conversationId,
       ),
       spaceCheckerOf: (_, _) async => null,
-      agents: EvaluationGoalAgents(agent),
+      mainSettingsOf: (_, _) async => runSettings,
+      modelAvailable: (_, _) async => true,
       runLogs: runs,
     );
     final goal = AgentGoalRun(
@@ -221,7 +218,6 @@ class EvaluationGoalSession {
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: attemptId,
-      agentId: agentId,
       userText: command.objective,
       costCapMicros:
           command.budgetMicros ?? GoalSupervisor.defaultCostCapMicros,
@@ -370,7 +366,7 @@ class EvaluationGoalSession {
     final nonce = newWakeDataNonce();
     final text = await _turnTexts.forRun(
       workspaceId: workspaceId,
-      agentId: agentId,
+      role: RunRole.agent,
       conversationId: current.conversationId,
       wakeContext: WakeContext.fromWakes([wake], nonce: nonce),
       hasRepl: hasRepl,
@@ -394,7 +390,7 @@ class EvaluationGoalSession {
     final nonce = newWakeDataNonce();
     final text = await _turnTexts.forRun(
       workspaceId: workspaceId,
-      agentId: wake.agentId,
+      role: wake.runRole,
       conversationId: goal.conversationId,
       wakeContext: WakeContext.fromWakes([wake], nonce: nonce),
       hasRepl: false,
@@ -419,7 +415,7 @@ class EvaluationGoalSession {
     await _runs.upsert(
       AgentRunLog(
         id: runId,
-        agentId: wake.agentId,
+        runRole: wake.runRole,
         workspaceId: workspaceId,
         conversationId: goal.conversationId,
         spaceId: spaceId,
@@ -432,7 +428,7 @@ class EvaluationGoalSession {
     );
     await _verifier.onRunSettled(
       AgentRunSettled(
-        agentId: wake.agentId,
+        role: wake.runRole,
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: goal.conversationId,

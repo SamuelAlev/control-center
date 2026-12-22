@@ -2,7 +2,7 @@
 title: Glossar
 description: Verständliche Definitionen der zentralen Begriffe in Control Center.
 slug: de-DE/handbuch/referenz/glossar
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Arbeitsbereich", "Ein abgegrenzter Projektbereich mit eigener Datenbank für Agenten, Repositories, Bereiche, Dokumente, Tickets, Gedächtnis und Pipelines. In-App-URLs beginnen mit /workspaces/<id>."],
+["Arbeitsbereich", "Ein abgegrenzter Projektbereich mit eigener Datenbank für Repositorys, Bereiche, Dokumente, Tickets, Gedächtnis und Pipelines. In-App-URLs beginnen mit /workspaces/<id>."],
 ["Server-Eigentümer", "Die Person, die den Server zuerst eingerichtet hat. Nur sie erstellt Arbeitsbereiche und genehmigt oder führt Ausführung auf dem Host außerhalb einer Sandbox aus (anders als ein Admin eines Arbeitsbereichs)."],
 ["Rolle im Arbeitsbereich", "Die Berechtigungsstufe eines Mitglieds in einem Arbeitsbereich: Eigentümer, Admin, Mitglied, Betrachter oder Gast."],
 ["Repository-Berechtigung", "Zugriff pro Repository innerhalb eines Arbeitsbereichs: keiner, Lesen, Review oder Schreiben. Code erfordert weiterhin Lesezugriff über die eigene Anmeldung beim Code-Host."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Commit-Signaturschlüssel", "Ein SSH-Signaturschlüssel, der auf dem Server erzeugt und verwahrt wird, unter Einstellungen → Du → Commits, um Ihre Commits auf GitHub oder GitLab zu signieren."],
 ["Bereich", "Ein Raum, in dem Personen und Agenten zu einem Thema zusammenarbeiten und isolierte Repo-Kopien über ihre Unterhaltungen hinweg teilen."],
 ["Seitenleisten-Ordner", "Ein Arbeitsbereich-Ordner, der Bereiche in der Seitenleiste gruppiert. Er ist privat, bis er geteilt wird; Ordnerrollen wirken auf abgelegte Bereiche weiter."],
-["Unterhaltung", "Ein einzelner Nachrichtenstrom innerhalb eines Bereichs mit eigenem Verlauf und eigenem Modus."],
+["Konversation", "Ein einzelner Nachrichtenstrom innerhalb eines Bereichs mit eigenem Verlauf, eigenem Modus und einem Agenten. Sie kann Unterkonversationen haben."],
 ["Thread", "Eine nicht verschachtelte Unterhaltung, die an einer Nachricht einer anderen Unterhaltung verankert ist und mit frischem Agentenkontext beginnt."],
-["Modus", "Verhalten pro Unterhaltung: Agent (schreibbar), Plan (nur lesend), Orchestrieren (nur lesend) oder vom System gesetztes Review (nur lesend)."],
-["Dokument", "Eine Markdown-Seite mit Unterseiten, Verlauf und Live-Bearbeitung. Privat, bis sie mit Personen, Agenten oder dem Arbeitsbereich geteilt wird."],
+["Modus", "Verhalten pro Unterhaltung: Agent (schreibbar), Plan (nur lesend, endet mit einem Plan, den du genehmigst), Orchestrierung (teilt die Arbeit in Unterkonversationen auf und bearbeitet selbst nichts) oder vom System gesetzte Überprüfung (nur lesend)."],
+["Dokument", "Eine Markdown-Seite mit Unterseiten, Verlauf und Live-Bearbeitung. Privat, bis sie mit Personen oder dem Arbeitsbereich geteilt wird."],
 ["Canvas", "Ein Whiteboard-Dokument für Formen, Pfeile, Zeichnungen, Medieneinbettungen und Text, geteilt wie jedes andere Dokument."],
 ["Folgen, lenken und übernehmen", "Folgen spiegelt den Bildschirm einer anderen Person. Lenken stellt eine Anleitung für einen laufenden Agenten in die Warteschlange. Übernehmen pausiert Läufe, damit Sie den Worktree sicher bearbeiten können."],
-["Agent", "Ein KI-Arbeiter innerhalb eines Arbeitsbereichs mit Name, Anweisungen, Skills, Adapter und Modell."],
-["Adapter", "Der Runner, der einen Agenten ausführt: Control Center (built-in) oder Claude Code."],
+["Agent", "Ein Modell, das in einer Unterhaltung arbeitet. Eine Unterhaltung hat genau einen Agenten, und jede Nachricht, die eine Person in einer Unterhaltung schreibt, geht an ihn."],
+["Unterkonversation", "Eine Unterhaltung, die der Agent einer anderen Unterhaltung für einen Teil einer Aufgabe gestartet hat, mit eigenem Titel, eigener Aufgabe, eigenem Modell und eigenem Verlauf. Sie ist unter ihrer übergeordneten Unterhaltung verschachtelt und berichtet ihr zurück, wenn sie fertig ist."],
+["Checker", "Ein Lauf mit Nur-Lesen in der Unterhaltung, die er prüft, mit frischem Verlauf, der die Behauptung eines Ziels oder die Arbeit des Agenten prüft."],
+["Modell und Aufwand", "Das Modell, auf dem eine Unterhaltung läuft, und wie stark es denkt. Wird pro Unterhaltung im Eingabefeld gesetzt, mit einem Standard des Arbeitsbereichs."],
+["Adapter", "Der Adapter, auf dem ein Modell läuft: Control Center (built-in) oder Claude Code."],
 ["Kontenpool", "Mehrere Anmeldungen für einen Anbieter oder für Claude Code, zwischen denen ein Lauf wechselt: fest zugeordnet, reihum oder eines nach dem anderen."],
-["Skill", "Ein wiederverwendbares Anweisungspaket, das beim Installieren von GitHub gescannt und auf einen Commit festgelegt wird (oder aus dem Skills-Ordner eines Repositorys geladen wird)."],
-["Team", "Eine benannte Gruppe von Agenten mit einem Leiter. Tickets, die dem Team zugewiesen sind, wecken dessen Leiter."],
-["Lauf", "Eine Ausführung eines Agenten vom Prompt bis zum Ende, mit eigenem Transkript, Protokoll und eigenen Kosten."],
+["Skill", "Ein wiederverwendbares Anweisungspaket: für den Arbeitsbereich aus GitHub installiert (geprüft und auf einen Commit festgelegt) oder im Skills-Ordner eines Repositorys mitgeliefert."],
+["Lauf", "Eine Ausführung eines Agenten vom Prompt bis zum Ende, mit eigenem Transkript, Protokoll und eigenen Kosten, auf der Seite Läufe aufgeführt."],
 ["Weckruf", "Eine dauerhafte Datenbankanfrage, einen Agentenlauf zu einem Zeitpunkt oder bei einem Ereignis zu starten oder fortzusetzen; sie übersteht Neustarts des Servers."],
 ["Zeitplan", "Eine Regel, die einen Agenten in einem Intervall, per Cron, zu einer Uhrzeit oder nach einer selbst getakteten Verzögerung weckt, mit Obergrenzen für Läufe und Kosten."],
 ["Überwachung", "Eine Regel, die einen Agenten weckt, wenn ein PR-Check, ein Review oder Merge, eine Umgebungsaufgabe, ein Ticket oder ein Pipeline-Lauf aktualisiert wird."],
 ["Ziel", "Arbeit, an der ein Agent über begrenzte Läufe hinweg dranbleibt, bis Prüfungen und Review bestätigen, dass sie erledigt ist, oder eine Person sie schließt."],
-["Anfrage", "Eine nachverfolgte Frage an einen Peer-Agenten unter Allgemein → Anfragen; weckt den fragenden Agenten einmal mit dem Ergebnis."],
-["Verbesserungsvorschlag", "Eine vorgeschlagene Änderung an Gedächtnis, Richtlinie, Agentennotiz oder Skill, die nach einem verifizierten Ziel oder bei /refine entsteht. Erfordert die Annahme durch eine Person."],
-["Gedächtnis", "Wissen mit Arbeitsbereich-Geltung: durchsuchbare Fakten, immer eingebundene aktive Richtlinien und private Notizblöcke der Agenten."],
-["Plan Studio", "Der visuelle Graph-Editor zum Prüfen, Schätzen, Vergleichen, Bearbeiten und Freigeben von Plänen und Playbooks."],
-["Orchestrierung", "Ein großes Ziel, das in Rollen, Unter-Tickets und einen Synthese-Schritt zerlegt wird. Die Freigabe wandelt es deterministisch in eine Pipeline um."],
+["Bericht", "Die Abschlussantwort einer Unterkonversation auf eine Aufgabe, die ihr die übergeordnete Unterhaltung gegeben hat; sie wird der übergeordneten Unterhaltung zugestellt und weckt deren Agenten."],
+["Verbesserungsvorschlag", "Eine vorgeschlagene Änderung an Gedächtnis, Richtlinie oder Skill, die nach einem verifizierten Ziel oder bei /refine entsteht. Erfordert die Annahme durch eine Person."],
+["Gedächtnis", "Wissen mit Arbeitsbereich-Geltung: durchsuchbare Fakten, immer eingebundene aktive Richtlinien und die Arbeitsnotizen jeder Unterhaltung."],
+["Bereichs-Gedächtnis", "Der Markdown-Text eines Bereichs samt angehängten Tickets und Dokumenten, den jeder Lauf im Bereich liest."],
+["Plan", "Was eine Unterhaltung im Modus Plan liefert: ein Ziel, Schritte und Klärungen, die eine Person in der Unterhaltung genehmigt, verfeinert oder ablehnt. Mit der Genehmigung startet der Agent der Unterhaltung darauf."],
 ["Pipeline", "Ein wiederverwendbarer DAG-Workflow aus Agentenläufen, Skripten, Routern und Freigaben, der manuell oder automatisch ausgelöst wird."],
+["Agent-Knoten", "Ein Pipeline-Knoten mit Anweisungen, einem Modell und Skills, auf die agent-ausführende Schritte verweisen. Er läuft nie selbst."],
 ["Aktionsklasse", "Eine von 18 festen Wirkungskategorien (etwa gitPush oder fileDelete), die Schutzregeln erlauben, vorher nachfragen oder verweigern."],
 ["Dauerhafte Freigabe", "Eine befristete, eng gefasste Bereichsregel, die entsteht, wenn Sie auf einer Freigabekarte auf Für 8 Stunden freigeben klicken. Überschreibt nie Verweigern."],
-["Autonomieregler", "Eine Einstellung je Bereich und Agent: Standard, Nur vorschlagen, Mit Genehmigung handeln oder Frei handeln."],
+["Autonomieregler", "Eine Einstellung pro Bereich für dessen Agenten: Standard, Nur vorschlagen, Mit Genehmigung handeln oder Frei handeln."],
 ["Sandbox", "Betriebssystemseitige Isolation um Agentenbefehle (Seatbelt unter macOS, bubblewrap unter Linux und WSL2). Ohne eine solche Sandbox starten nur die Läufe des Server-Eigentümers."],
 ["Gateway für Agentenläufe", "Der Server-Endpunkt, der Git-Abrufe von Agenten und GitHub-Pushes vermittelt und Schutzregeln mit serverseitig verwahrten Tokens prüft."],
 ["Rig", "Eine Wegwerfmaschine, die ein Agent live steuert (Browser, Linux-Desktop, Android, iOS-Simulator oder Terminal-VM)."],
 ["Kapsel", "Die isolierte Grenze eines VM-gestützten Rigs: eigener Kernel, Wegwerf-Datenträger und standardmäßig verweigertes Netzwerk."],
 ["Environment", "Die Definition eines laufenden Stacks pro Bereich im Arbeitsbereich (Compose, CLI, Prozess, Aufgabe oder Desktop-App), auf dem Host oder in einem Rig."],
 ["Code-Modus", "Das repl-Tool, das ein abgeschottetes JavaScript-Skript ausführt, das andere Tools aufruft und nur zurückgibt, was der Agent braucht."],
-["Direktes Tool", "Ein Kern-Tool, dessen vollständiges Schema in jeder Anfrage mitgeschickt wird (Datei- und Shell-Tools, ask_user, task, todo_write, search_memory, send_message, Modus-Verben)."],
+["Direktes Tool", "Ein Kern-Tool, dessen vollständiges Schema bei jeder Anfrage mitgeschickt wird (Datei- und Shell-Tools, ask_user, spawn_agent, todo_write, search_memory, send_message, Modus-Verben)."],
 ["Nur-Skript-Tool", "Ein Tool, das nur aus einem repl-Skript heraus erreicht wird, wenn der Code-Modus verfügbar ist (sonst wird es beim ersten Gebrauch geladen)."],
 ["Verschachtelter Aufruf", "Ein Tool-Aufruf innerhalb eines repl-Skripts; er durchläuft denselben Modus-Filter, dieselben Schutzregeln und Freigabeabfragen wie ein direkter Aufruf."],
 ["Code-Modus-Runner", "cc_codemode, der mitgelieferte Prozess, der repl-Skripte innerhalb der Betriebssystem-Abschottung ausführt."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Arbeitsbereiche und Personen
 
-**Arbeitsbereich**: Ein abgegrenzter Projektbereich mit eigener Datenbank für Agenten, Repositories, Bereiche, Dokumente, Tickets, Gedächtnis und Pipelines. In-App-URLs beginnen mit `/workspaces/<id>`. Siehe [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/).
+**Arbeitsbereich**: Ein abgegrenzter Projektbereich mit eigener Datenbank für Repositorys, Bereiche, Dokumente, Tickets, Gedächtnis und Pipelines. In-App-URLs beginnen mit `/workspaces/<id>`. Siehe [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/).
 
 **Server-Eigentümer**: Die Person, die den Server zuerst eingerichtet hat. Nur sie erstellt Arbeitsbereiche und genehmigt oder führt Ausführung auf dem Host außerhalb einer Sandbox aus (anders als ein Admin eines Arbeitsbereichs). Siehe [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Seitenleisten-Ordner**: Ein Arbeitsbereich-Ordner, der Bereiche in der Seitenleiste gruppiert. Er ist privat, bis er geteilt wird; Ordnerrollen wirken auf abgelegte Bereiche weiter.
 
-**Unterhaltung**: Ein einzelner Nachrichtenstrom innerhalb eines Bereichs mit eigenem Verlauf und eigenem Modus.
+**Konversation**: Ein einzelner Nachrichtenstrom innerhalb eines Bereichs mit eigenem Verlauf, eigenem Modus und einem Agenten. Sie kann Unterkonversationen haben.
 
 **Thread**: Eine nicht verschachtelte Unterhaltung, die an einer Nachricht einer anderen Unterhaltung verankert ist und mit frischem Agentenkontext beginnt.
 
-**Modus**: Verhalten pro Unterhaltung: **Agent** (schreibbar), **Plan** (nur lesend), **Orchestrieren** (nur lesend) oder vom System gesetztes **Review** (nur lesend). Siehe [Wie Agenten arbeiten](/de-DE/handbuch/konzepte/agentenmodell/#unterhaltungsmodi).
+**Modus**: Verhalten pro Unterhaltung: **Agent** (schreibbar), **Plan** (nur lesend, endet mit einem Plan, den du genehmigst), **Orchestrierung** (teilt die Arbeit in Unterkonversationen auf und bearbeitet selbst nichts) oder vom System gesetzte **Überprüfung** (nur lesend). Siehe [Wie Agenten arbeiten](/de-DE/handbuch/konzepte/agentenmodell/#unterhaltungsmodi).
 
-**Dokument**: Eine Markdown-Seite mit Unterseiten, Verlauf und Live-Bearbeitung. Privat, bis sie mit Personen, Agenten oder dem Arbeitsbereich geteilt wird. Siehe [Dokumente und Canvases](/de-DE/handbuch/anleitungen/dokumente/).
+**Dokument**: Eine Markdown-Seite mit Unterseiten, Verlauf und Live-Bearbeitung. Privat, bis sie mit Personen oder dem Arbeitsbereich geteilt wird. Siehe [Dokumente und Canvases](/de-DE/handbuch/anleitungen/dokumente/).
 
 **Canvas**: Ein Whiteboard-Dokument für Formen, Pfeile, Zeichnungen, Medieneinbettungen und Text, geteilt wie jedes andere Dokument.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenten und Läufe
 
-**Agent**: Ein KI-Arbeiter innerhalb eines Arbeitsbereichs mit Name, Anweisungen, Skills, Adapter und Modell. Siehe [Wie Agenten arbeiten](/de-DE/handbuch/konzepte/agentenmodell/).
+**Agent**: Ein Modell, das in einer Unterhaltung arbeitet. Eine Unterhaltung hat genau einen Agenten, und jede Nachricht, die eine Person in einer Unterhaltung schreibt, geht an ihn. Siehe [Wie Agenten arbeiten](/de-DE/handbuch/konzepte/agentenmodell/).
 
-**Adapter**: Der Runner, der einen Agenten ausführt: **Control Center (built-in)** oder **Claude Code**. Siehe [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/).
+**Unterkonversation**: Eine Unterhaltung, die der Agent einer anderen Unterhaltung für einen Teil einer Aufgabe gestartet hat, mit eigenem Titel, eigener Aufgabe, eigenem Modell und eigenem Verlauf. Sie ist unter ihrer übergeordneten Unterhaltung verschachtelt und berichtet ihr zurück, wenn sie fertig ist. Siehe [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/).
+
+**Checker**: Ein Lauf mit Nur-Lesen in der Unterhaltung, die er prüft, mit frischem Verlauf, der die Behauptung eines Ziels oder die Arbeit des Agenten prüft.
+
+**Modell und Aufwand**: Das Modell, auf dem eine Unterhaltung läuft, und wie stark es denkt. Wird pro Unterhaltung im Eingabefeld gesetzt, mit einem Standard des Arbeitsbereichs. Siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/).
+
+**Adapter**: Der Adapter, auf dem ein Modell läuft: **Control Center (built-in)** oder **Claude Code**. Siehe [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/).
 
 **Kontenpool**: Mehrere Anmeldungen für einen Anbieter oder für Claude Code, die fest zugeordnet, reihum oder eines nach dem anderen rotiert werden.
 
-**Skill**: Ein wiederverwendbares Anweisungspaket, das beim Installieren von GitHub gescannt und auf einen Commit festgelegt wird (oder aus dem Skills-Ordner eines Repositorys geladen wird). Siehe [Skills und Speicher des Arbeitsbereichs](/de-DE/handbuch/anleitungen/skills-verwalten/).
+**Skill**: Ein wiederverwendbares Anweisungspaket: für den Arbeitsbereich aus GitHub installiert (geprüft und auf einen Commit festgelegt) oder im Skills-Ordner eines Repositorys mitgeliefert. Siehe [Skills und Gedächtnis des Arbeitsbereichs](/de-DE/handbuch/anleitungen/skills-verwalten/).
 
-**Team**: Eine benannte Gruppe von Agenten mit einem Leiter. Tickets, die einem Team zugewiesen sind, wecken dessen Leiter. Siehe [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/#ein-agenten-team-aufbauen).
-
-**Lauf**: Eine Ausführung eines Agenten vom Prompt bis zum Ende, mit eigenem Transkript, Protokoll und eigenen Kosten.
+**Lauf**: Eine Ausführung eines Agenten vom Prompt bis zum Ende, mit eigenem Transkript, Protokoll und eigenen Kosten, auf der Seite Läufe aufgeführt. Siehe [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-lauf-finden).
 
 **Weckruf**: Eine dauerhafte Datenbankanfrage, einen Agentenlauf zu einem Zeitpunkt oder bei einem Ereignis zu starten oder fortzusetzen; sie übersteht Neustarts des Servers. Siehe [Zeitpläne und Ereignis-Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Ziel**: Arbeit, an der ein Agent über begrenzte Läufe hinweg dranbleibt, bis Prüfungen und Review bestätigen, dass sie erledigt ist, oder eine Person sie schließt. Siehe [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/).
 
-**Anfrage**: Eine nachverfolgte Frage an einen Peer-Agenten unter **Allgemein → Anfragen**; weckt den fragenden Agenten einmal mit dem Ergebnis.
+**Bericht**: Die Abschlussantwort einer Unterkonversation auf eine Aufgabe, die ihr die übergeordnete Unterhaltung gegeben hat; sie wird der übergeordneten Unterhaltung zugestellt und weckt deren Agenten.
 
-**Verbesserungsvorschlag**: Eine vorgeschlagene Bearbeitung von Gedächtnis, Richtlinie, Agentennotiz oder Skill, die nach einem verifizierten Ziel oder bei `/refine` entsteht. Erfordert die Annahme durch eine Person.
+**Verbesserungsvorschlag**: Eine vorgeschlagene Änderung an Gedächtnis, Richtlinie oder Skill, die nach einem verifizierten Ziel oder bei `/refine` entsteht. Erfordert die Annahme durch eine Person.
 
-**Gedächtnis**: Wissen mit Arbeitsbereich-Geltung: durchsuchbare Fakten, immer eingebundene aktive Richtlinien und private Notizblöcke der Agenten. Siehe [Gedächtnis und Code-Intelligenz](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/).
+**Gedächtnis**: Wissen mit Arbeitsbereich-Geltung: durchsuchbare Fakten, immer eingebundene aktive Richtlinien und die Arbeitsnotizen jeder Unterhaltung. Siehe [Gedächtnis und Code-Intelligenz](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/).
 
-**Plan Studio**: Der visuelle Graph-Editor zum Prüfen, Schätzen, Vergleichen, Bearbeiten und Freigeben von Plänen und Playbooks. Siehe [Plan-Modus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/).
+**Bereichs-Gedächtnis**: Der Markdown-Text eines Bereichs samt angehängten Tickets und Dokumenten, den jeder Lauf im Bereich liest. Siehe [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/#ein-bereichs-gedächtnis-pflegen).
 
-**Orchestrierung**: Ein großes Ziel, das in Rollen, Unter-Tickets und einen Synthese-Schritt zerlegt wird. Die Freigabe wandelt es deterministisch in eine Pipeline um.
+**Plan**: Was eine Unterhaltung im Modus Plan liefert: ein Ziel, Schritte und Klärungen, die eine Person in der Unterhaltung genehmigt, verfeinert oder ablehnt. Mit der Genehmigung startet der Agent der Unterhaltung darauf. Siehe [Vor dem Bauen planen](/de-DE/handbuch/anleitungen/bereiche/#vor-dem-bauen-planen).
 
-**Pipeline**: Ein wiederverwendbarer DAG-Workflow aus Agentenläufen, Skripten, Routern und Freigaben, der manuell oder automatisch ausgelöst wird. Siehe [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/).
+**Pipeline**: Ein wiederverwendbarer DAG-Workflow aus Agentenläufen, Skripten, Routern und Freigaben, der manuell oder automatisch ausgelöst wird. Siehe [Tickets, Pipelines und Unterkonversationen](/de-DE/handbuch/konzepte/tickets/).
+
+**Agent-Knoten**: Ein Pipeline-Knoten mit Anweisungen, einem Modell und Skills, auf die agent-ausführende Schritte verweisen. Er läuft nie selbst. Siehe [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/#den-agenten-eines-schritts-festlegen).
 
 ## Sicherheit und Maschinen
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Dauerhafte Freigabe**: Eine befristete, eng gefasste Bereichsregel, die entsteht, wenn Sie auf einer Freigabekarte auf **Für 8 Stunden freigeben** klicken. Überschreibt nie **Verweigern**.
 
-**Autonomieregler**: Eine Einstellung je Bereich und Agent: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
+**Autonomieregler**: Eine Einstellung pro Bereich für dessen Agenten: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
 
 **Sandbox**: Betriebssystemseitige Isolation um Agentenbefehle (Seatbelt unter macOS, bubblewrap unter Linux/WSL2). Ohne eine solche Sandbox starten nur die Läufe des Server-Eigentümers.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Code-Modus**: Das `repl`-Tool, das ein abgeschottetes JavaScript-Skript ausführt, das andere Tools aufruft und nur zurückgibt, was der Agent braucht. Siehe [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-**Direktes Tool**: Ein Kern-Tool, dessen vollständiges Schema in jeder Anfrage mitgeschickt wird (Datei- und Shell-Tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, Modus-Verben).
+**Direktes Tool**: Ein Kern-Tool, dessen vollständiges Schema bei jeder Anfrage mitgeschickt wird (Datei- und Shell-Tools, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, Modus-Verben).
 
 **Nur-Skript-Tool**: Ein Tool, das nur aus einem `repl`-Skript heraus erreicht wird, wenn der Code-Modus verfügbar ist (sonst wird es beim ersten Gebrauch geladen).
 

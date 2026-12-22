@@ -1,40 +1,39 @@
 ---
 title: Saker og prosjekter
-description: Opprett og følg saker, grupper dem i prosjekter, tildel eiere og deleger arbeid til agenter.
+description: Opprett og følg saker, grupper dem i prosjekter, tildel personer, og start arbeid på en sak med KI.
 slug: nb-NO/handbok/slik-gjor-du/administrer-saker
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Saker sporer arbeidsenheter i et arbeidsområde og bruker **Lokal** som standard (eller Linear; se [Linear og eksterne sakssystemer](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)). **Prosjekter** grupperer saker lokalt mot et felles mål.
 
 ## Opprett en sak
 
-- **I appen:** åpne **Saker** i sidepanelet, klikk **Ny sak**, skriv inn en **Tittel** (påkrevd) og eventuelt en markdown-**Beskrivelse**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tildelt** (person, agent eller team) og **Prosjekt**, og klikk deretter **Opprett**. Slå på **Opprett flere** for rask registrering.
+- **I appen:** åpne **Saker** i sidepanelet, klikk **Ny sak**, skriv inn en **Tittel** (påkrevd) og eventuelt en markdown-**Beskrivelse**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tildelt** (en person) og **Prosjekt**, og klikk deretter **Opprett**. Slå på **Opprett flere** for rask registrering.
 - **Fra en agent:** be om det i et område (f.eks. *«Opprett en sak for å fikse innloggingstidsavbruddet på trege tilkoblinger»*). Agenten kaller `create_ticket` og ber om godkjenning.
 
 ## Oppdater, merk, koble og slett saker
 
-- **Status:** endre den fra egenskapspanelet, høyreklikkmenyen eller den flytende linjen for flervalg. Åpne **Ferdig** eller **Avbrutt** saker igjen når som helst. (Bare agenter setter **Mislyktes**; se [Agentkonfigurasjon og sakens livssyklus](/nb-NO/handbok/referanse/agentkonfigurasjon/#livssyklus-for-saker).)
+- **Status:** endre den fra egenskapspanelet, høyreklikkmenyen eller den flytende linjen for flervalg. Åpne **Ferdig** eller **Avbrutt** saker igjen når som helst. (Bare agenter setter **Mislyktes**; se [Kjøringsinnstillinger, underordnede samtaler og sakens livssyklus](/nb-NO/handbok/referanse/agentkonfigurasjon/#livssyklus-for-saker).)
 - **Etiketter:** velg én eller flere rader med avmerkingsboksene i saksslisten, åpne **Etiketter** i den flytende linjen, og velg en etikett (eller **Fjern etiketter**). Agenter kan finne opp nye etiketter.
 - **Relasjoner:** på et sakskort for **Relasjoner** (eller høyreklikk → **Relater til**) legger du til **Underissue av…**, **Overordnet av…**, **Blokkert av…**, **Blokkerer…**, **Relatert til…** eller **Duplikat av…**.
 - **Pull requests:** koble åpne PR-er fra kortet **Tilknyttede pull requests**.
-- **Samarbeidspartnere:** legg til involverte agenter fra **Legg til samarbeidspartner** (registrerer bare deltakelse; gir ingen tilgang).
+- **Samarbeidspartnere:** legg til involverte personer fra **Legg til samarbeidspartner** (registrerer bare deltakelse; gir ingen tilgang).
 - **Slett:** bruk **Slett sak** i egenskapspanelet, høyreklikkmenyen eller den flytende linjen.
 
 :::note[Eksterne sakssystemer]
 Å slette en synkronisert sak fjerner den bare lokalt; den kan dukke opp igjen ved neste synkronisering med mindre den slettes i det eksterne sakssystemet.
 :::
 
-## Deleger arbeid til en agent eller et team
+## Start en sak med KI
 
-Å tildele en sak til en enkelt agent registrerer bare eierskap. For å starte arbeidet:
+Åpne saken og klikk **Start med KI** i detaljpanelet.
 
-1. Åpne (eller opprett) et område og `@`-nevn agenten.
-2. Vis til saken med `#` (skrivefeltet fullfører saker automatisk) og beskriv hva som skal gjøres.
+Control Center åpner en ny samtale i sakens område på arbeidsområdets standardmodell, og agenten begynner å arbeide med saken. Knappen viser da **Åpne samtale**; følg arbeidet, svar på spørsmål og styr det der, som i enhver annen samtale. Be den dele opp arbeidet, så gir den deler til [underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/).
 
-Å tildele en sak til et **team** vekker teamlederen automatisk, som delegerer deloppgaver til medlemmene.
+Start med KI avvises for en sak som er ferdig, mislykket eller avbrutt, for en sak som ikke tilhører noe område, eller for en sak som allerede er startet (knappen viser da **Åpne samtale**). Uten arbeidsområdets standardmodell fører **Åpne modellinnstillinger** deg til **Innstillinger → Arbeidsområde → Modeller** (se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)).
 
-Agenter kan også dele opp arbeid selv med `delegate_task`, ved å opprette en barnesak tildelt en annen agent. Når barnesaken er ferdig, mislykkes eller avbrytes, vekkes den overordnede agenten. Serveren håndhever en maksdybde på **3**, blokkerer sykluser, og begrenser autonomi og budsjett.
+En agent kan starte en sak på samme måte med `start_ticket_with_ai`, under områdets sikkerhetsskranker. For å starte arbeid på saker automatisk, bruk en pipeline med en utløser **Sak tildelt**.
 
 ## Organiser arbeid med prosjekter
 
@@ -46,17 +45,12 @@ Prosjekter er grupperinger som bare finnes i Control Center (de synkroniseres ik
 
 Hver prosjektoversikt viser en fremdriftslinje for ferdige av totalt, og saker gruppert etter status. Bruk `…`-menyen til å **Merk som fullført** / **Merk som aktiv**, **Arkiver** / **Gjenopprett**, **Rediger prosjekt** eller **Slett prosjekt** (saker beholdes uten prosjekt). Agenter administrerer saker, ikke prosjekter.
 
-:::note[Orkestreringer]
-Å godkjenne en plan i [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/) oppretter automatisk et prosjekt og legger overordnet sak der.
-:::
-
 ## Relaterte guider
 
 - [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Linear og eksterne sakssystemer](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)
 
 ## Relaterte konsepter
 
-- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
+- [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/)

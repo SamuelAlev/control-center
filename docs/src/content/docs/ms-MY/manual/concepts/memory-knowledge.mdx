@@ -1,28 +1,26 @@
 ---
 title: Memori dan kecerdasan kod
-description: Cara memori ruang kerja (fakta, polisi, dan papan coret) sampai ke prompt ejen, dan cara graf kod, LSP, carian struktur, serta penyahpepijat saling melengkapi.
+description: Cara memori ruang kerja (fakta, polisi, nota kerja) dan memori ruang sampai ke prompt ejen, dan cara graf kod, LSP, carian struktur, serta penyahpepijat saling melengkapi.
 slug: ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center memberi ejen dua jenis kesedaran kekal: **memori** (apa yang pasukan anda putuskan dan pelajari) dan **kecerdasan kod** (apa yang kod anda takrifkan, panggil dan kompil).
 
-## Memori ruang kerja: fakta, polisi, dan papan coret
+## Memori: fakta, polisi, memori ruang dan nota kerja
 
 | Lapisan | Tujuan | Cara ia sampai ke prompt |
 | --- | --- | --- |
 | **Fakta** | Pengetahuan dengan skor keyakinan (konvensyen, hasil, keputusan) | Dicari melalui `search_memory` (ditambah senarai pendek kata kunci semasa penghantaran) |
 | **Polisi** | Peraturan yang mesti dipatuhi ejen, dikumpulkan mengikut domain | **Semua polisi aktif** disuntik ke dalam setiap penghantaran, tanpa penapisan |
-| **Memori kerja** | Papan coret peribadi setiap ejen | Disuntik ke dalam prompt ejen itu tepat seperti asalnya |
+| **Memori ruang** | Satu teks Markdown setiap ruang serta tiket dan dokumen yang dilampirkan, ditulis oleh orang dan ejen | Setiap larian dalam ruang menerimanya sebagai data: 12,000 aksara pertama, dan tajuk, keadaan serta petikan setiap lampiran yang boleh dibaca oleh orang yang dikaitkan dengan larian itu |
+| **Nota kerja** | Papan coret perbualan (`get_my_notes`, `update_my_notes`), dibaca dan ditulis oleh ejen perbualan | Disuntik ke dalam larian perbualan itu secara verbatim |
 
 - **Sejarah berbanding tulis ganti:** menyangkal fakta menggantikan yang lama dan bukannya menulis ganti, sekali gus mengekalkan jejak audit.
 - **Skop:** domain sama ada meliputi seluruh ruang kerja atau terhad kepada satu repositori (fakta berskop repositori mendapat kedudukan lebih tinggi dalam repositori itu).
-- **Keterangan awal penghantaran:** merangkumi setiap polisi aktif, papan coret ejen, dan sehingga 5 fakta yang sepadan dengan kata kunci (~1,200 aksara, hanya untuk tugas ≥20 aksara). Ejen memanggil `search_memory` untuk gabungan carian kata kunci + semantik (pengingatan semantik memerlukan model pembenaman dipasang *sebelum* fakta ditulis).
-- **Siapa yang menulis:** ejen menulis melalui `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, dan `harmonize_memory`. Selepas matlamat yang disahkan atau `/refine`, **penambahbaikan** yang dicadangkan menunggu kelulusan manusia.
-
-:::note[Kebenaran bacaan memori]
-Bacaan memori bersifat fail-open secara lalai: entri `memory_access_grant.*` yang tiada didefaultkan kepada `read`, manakala penulisan polisi (`propose_policy`) memerlukan `write` yang nyata. Tulis geran `none` yang nyata jika sesuatu peranan tidak boleh membaca domain.
-:::
+- **Pendahuluan dispatch:** merangkumi setiap polisi aktif, memori ruang, nota kerja perbualan, dan sehingga 5 fakta yang sepadan dengan kata kunci (~1,200 aksara, hanya untuk tugas ≥20 aksara). Ejen memanggil `search_memory` untuk ingatan gabungan kata kunci + semantik (ingatan semantik memerlukan model pembenaman dipasang *sebelum* fakta ditulis).
+- **Siapa yang menulis:** ejen menulis melalui `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, dan `harmonize_memory`. Selepas matlamat yang disahkan atau `/refine`, **penambahbaikan** yang dicadangkan menunggu kelulusan manusia. Memori ruang ditulis dengan `update_space_memory`, `attach_to_space_memory` dan `detach_from_space_memory`.
+- **Memori ruang berbanding memori ruang kerja:** fakta dan polisi berlaku untuk seluruh ruang kerja; memori ruang menyimpan apa yang diperlukan oleh satu topik merentasi perbualannya. Lihat [Simpan memori ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/#simpan-memori-ruang).
 
 ## Kecerdasan kod: empat alat pelengkap
 

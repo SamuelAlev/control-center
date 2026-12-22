@@ -10,6 +10,7 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_stat
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// The link metadata that ties a `plan_exit` [Approval] to its conversation.
 const String _planExitLinkType = 'conversation';
@@ -41,10 +42,10 @@ class ExitPlanModeTool extends McpTool {
   @override
   String get name => 'exit_plan_mode';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The run is the caller's own: its conversation comes from the run's
+  /// attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   /// Not for scripts: it leaves plan mode (see [McpTool.scriptCallable]).
   @override
@@ -64,10 +65,7 @@ class ExitPlanModeTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (resolves the active run).',
-      },
+      ...callerAgentProperties,
       'summary': {
         'type': 'string',
         'description':
@@ -75,33 +73,35 @@ class ExitPlanModeTool extends McpTool {
             'approval (shown to the human reviewer).',
       },
     },
-    'required': ['workspace_id', 'agent_id'],
+    'required': ['workspace_id'],
   };
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
       'workspace_id': ArgShape.string,
-      'agent_id': ArgShape.string,
       'summary': ArgShape.string,
     });
     if (wrongType != null) {
       return CallResult.error(McpTool.missingArgument(wrongType));
     }
     final workspaceId = arguments['workspace_id'] as String?;
-    final agentId = arguments['agent_id'] as String?;
     if (workspaceId == null || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    if (agentId == null || agentId.isEmpty) {
-      return CallResult.error('Missing agent_id.');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
 
-    final run = await _runLogs.activeRunForAgent(workspaceId, agentId);
+    final run = await _runLogs.activeRunFor(
+      workspaceId: workspaceId,
+      conversationId: caller.conversationId,
+    );
     if (run == null) {
       return CallResult.error(
-        'No active run found for agent $agentId — exit_plan_mode applies to '
-        'the conversation your current run is working in.',
+        'No active run found for you — exit_plan_mode '
+        'applies to the conversation your current run is working in.',
       );
     }
     if (run.workspaceId != workspaceId) {
@@ -175,7 +175,7 @@ class ExitPlanModeTool extends McpTool {
       description: summary == null || summary.isEmpty ? null : summary,
       kind: ApprovalKind.planExit,
       requestedByActorType: 'agent',
-      requestedById: agentId,
+      requestedById: callerPrincipalId(caller.conversationId),
       linkedEntityType: _planExitLinkType,
       linkedEntityId: conversationId,
     );

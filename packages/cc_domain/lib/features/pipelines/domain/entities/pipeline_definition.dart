@@ -1,12 +1,15 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart'
+    show kPipelineCapMaxMicros;
 import 'package:collection/collection.dart';
 
 /// Sentinel distinguishing "argument omitted" from "explicitly null" in
 /// [PipelineDefinition.copyWith] for the nullable
-/// [PipelineDefinition.maxParallelRuns] — so a caller can clear the cap back to
-/// unlimited without every other copy silently dropping it.
+/// [PipelineDefinition.maxParallelRuns] and [PipelineDefinition.maxCostMicros]
+/// — so a caller can clear a cap without every other copy silently dropping
+/// it.
 const Object _kUnset = Object();
 
 /// A declarative graph of steps that defines how a pipeline executes.
@@ -25,6 +28,7 @@ class PipelineDefinition {
     this.isBuiltIn = false,
     this.isEnabled = true,
     this.maxParallelRuns,
+    this.maxCostMicros,
     this.version = 1,
   }) {
     if (pipelineId.isEmpty) {
@@ -41,6 +45,14 @@ class PipelineDefinition {
         maxParallelRuns,
         'maxParallelRuns',
         'must be null (unlimited) or at least 1',
+      );
+    }
+    final cap = maxCostMicros;
+    if (cap != null && (cap <= 0 || cap > kPipelineCapMaxMicros)) {
+      throw ArgumentError.value(
+        cap,
+        'maxCostMicros',
+        'must be null (no cap) or 1 to $kPipelineCapMaxMicros',
       );
     }
   }
@@ -72,6 +84,7 @@ class PipelineDefinition {
       ],
       isEnabled: json['is_enabled'] as bool? ?? true,
       maxParallelRuns: (json['max_parallel_runs'] as num?)?.toInt(),
+      maxCostMicros: (json['max_cost_micros'] as num?)?.toInt(),
       version: json['version'] as int? ?? 1,
     );
   }
@@ -95,6 +108,7 @@ class PipelineDefinition {
     'inputs': [for (final i in inputs) i.toJson()],
     'is_enabled': isEnabled,
     'max_parallel_runs': ?maxParallelRuns,
+    'max_cost_micros': ?maxCostMicros,
     'version': version,
   };
 
@@ -140,6 +154,11 @@ class PipelineDefinition {
   /// something happens to trigger it again.
   final int? maxParallelRuns;
 
+  /// The cost cap in micro-dollars each run of this pipeline starts with
+  /// (`pipelines.max_cost_micros`, copied into `pipeline_runs.max_cost_micros`
+  /// at run creation), or null for none. At most [kPipelineCapMaxMicros].
+  final int? maxCostMicros;
+
   /// Monotonic version, bumped on each edit. Runs pin to the version they
   /// started against.
   final int version;
@@ -181,8 +200,8 @@ class PipelineDefinition {
   /// their current value (so callers can flip one flag without dropping
   /// [inputs], [steps], etc.).
   ///
-  /// [maxParallelRuns] is nullable-aware: omit it to keep the current cap, or
-  /// pass `null` explicitly to clear it back to unlimited.
+  /// [maxParallelRuns] and [maxCostMicros] are nullable-aware: omit one to
+  /// keep the current cap, or pass `null` explicitly to clear it.
   PipelineDefinition copyWith({
     String? name,
     String? description,
@@ -191,6 +210,7 @@ class PipelineDefinition {
     bool? isBuiltIn,
     bool? isEnabled,
     Object? maxParallelRuns = _kUnset,
+    Object? maxCostMicros = _kUnset,
     int? version,
   }) {
     return PipelineDefinition(
@@ -205,6 +225,9 @@ class PipelineDefinition {
       maxParallelRuns: identical(maxParallelRuns, _kUnset)
           ? this.maxParallelRuns
           : maxParallelRuns as int?,
+      maxCostMicros: identical(maxCostMicros, _kUnset)
+          ? this.maxCostMicros
+          : maxCostMicros as int?,
       version: version ?? this.version,
     );
   }
@@ -221,7 +244,8 @@ class PipelineDefinition {
           const DeepCollectionEquality().equals(inputs, other.inputs) &&
           isBuiltIn == other.isBuiltIn &&
           isEnabled == other.isEnabled &&
-          maxParallelRuns == other.maxParallelRuns;
+          maxParallelRuns == other.maxParallelRuns &&
+          maxCostMicros == other.maxCostMicros;
 
   @override
   int get hashCode => Object.hash(
@@ -234,5 +258,6 @@ class PipelineDefinition {
     isBuiltIn,
     isEnabled,
     maxParallelRuns,
+    maxCostMicros,
   );
 }

@@ -1,18 +1,19 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
-import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/code_mode/presentation/widgets/code_execution_record_link.dart';
 import 'package:control_center/features/environments/presentation/widgets/environment_host.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/presentation/ide/editor/standing_conversation_pending.dart';
+import 'package:control_center/features/messaging/presentation/ide/editor/start_thread.dart';
 import 'package:control_center/features/messaging/presentation/utils/conversation_display_name.dart';
 import 'package:control_center/features/messaging/presentation/utils/provisioning_step_label.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/bubble_shared.dart';
+import 'package:control_center/features/messaging/presentation/widgets/child_conversation_header.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversation_permission_prompt.dart';
 import 'package:control_center/features/messaging/presentation/widgets/manage_space_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
@@ -39,11 +40,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The chat editor tab: one conversation (stream) inside a space rendered as
-/// the IDE editor's primary surface. A space can host several parallel
-/// conversations — flat equals, one of which may be a thread anchored to a
-/// message. [conversationId] selects which one this pane shows; null resolves
-/// the space's standing conversation.
+/// The chat editor tab: one conversation inside a space, the IDE editor's
+/// primary surface. A space hosts parallel conversations, a thread anchored
+/// to a message, and child conversations other agents started.
+/// [conversationId] selects one; null resolves the standing conversation.
 class ConversationPane extends ConsumerWidget {
   /// Creates a [ConversationPane].
   const ConversationPane({
@@ -112,18 +112,11 @@ class ConversationPane extends ConsumerWidget {
         ref.watch(standingConversationIdProvider(spaceId)).value;
 
     // The header keeps the space's name while the standing conversation
-    // resolves — the pane must not blink out of existence on every open —
-    // then shows the conversation's own title once one is open.
+    // resolves, or says why it cannot be; then the conversation's own title.
     if (convId == null) {
-      return Column(
-        children: [
-          SpaceHeader(
-            space: space,
-            onManage: () => _handleManage(context, ref),
-          ),
-          const CcDivider(),
-          const Expanded(child: Center(child: CcSpinner())),
-        ],
+      return StandingConversationPending(
+        space: space,
+        onManage: () => _handleManage(context, ref),
       );
     }
 
@@ -171,10 +164,7 @@ class ConversationPane extends ConsumerWidget {
                 // What this conversation parked while the space prepares:
                 // shown as cards, so a message that has not been sent yet is
                 // still on screen.
-                PendingSpaceSendsList(
-                  spaceId: spaceId,
-                  conversationId: convId,
-                ),
+                PendingSpaceSendsList(spaceId: spaceId, conversationId: convId),
                 // Queued steering cards: mid-run nudges the user typed while
                 // an agent works, waiting to be injected. Between the trail
                 // and the composer, where "what I asked for that hasn't
@@ -213,9 +203,9 @@ class ConversationPane extends ConsumerWidget {
                 conversation: conversation,
                 onManage: () => _handleManage(context, ref),
               ),
-              // Thread parent link: when this pane shows a thread, a compact row
-              // points back at the anchor message's conversation.
+              // A thread links back to its anchor; a child to its parent.
               _ThreadParentLink(spaceId: spaceId, conversationId: convId),
+              ChildConversationHeader(conversation: conversation),
               const CcDivider(),
               // Someone else is spotlighting this space (PRD 16 §5).
               SpotlightBanner(spaceId: spaceId),
@@ -235,8 +225,15 @@ class ConversationPane extends ConsumerWidget {
                     key: ValueKey('feed-$convId'),
                     spaceId: spaceId,
                     conversationId: convId,
-                    onStartThread: (message) =>
-                        _startThread(context, ref, message),
+                    onStartThread: (message) => unawaited(
+                      startThreadFrom(
+                        context: context,
+                        ref: ref,
+                        spaceId: spaceId,
+                        anchor: message,
+                        onCreated: onSelectConversation,
+                      ),
+                    ),
                     // A thread opens exactly the way the switcher opens any
                     // conversation — it IS one.
                     onOpenThread: onSelectConversation,
@@ -263,66 +260,6 @@ class ConversationPane extends ConsumerWidget {
       context: context,
       builder: (_) => ManageSpaceDialog(spaceId: spaceId),
     );
-  }
-
-  /// Opens a thread anchored to [anchor]: a fresh conversation seeded with the
-  /// anchor message, then focuses its editor tab like the switcher's onSelect.
-  Future<void> _startThread(
-    BuildContext context,
-    WidgetRef ref,
-    Message anchor,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final workspaceId = ref.read(activeWorkspaceIdProvider);
-    if (workspaceId == null) {
-      return;
-    }
-    final controller = TextEditingController();
-    final title = await showCcDialog<String>(
-      context: context,
-      builder: (ctx) => CcDialog(
-        title: l10n.startThread,
-        content: CcTextField(
-          controller: controller,
-          autofocus: true,
-          hintText: l10n.conversationTitleOptionalHint,
-          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-        ),
-        actions: [
-          CcButton(
-            variant: CcButtonVariant.secondary,
-            onPressed: () => Navigator.pop(ctx, null),
-            child: Text(l10n.cancel),
-          ),
-          CcButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.create),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-    // Null is a cancel; an EMPTY title is a real choice — the thread starts
-    // untitled and the title model names it after its first message.
-    if (title == null || !context.mounted) {
-      return;
-    }
-    final conv = await ref
-        .read(conversationRepositoryProvider)
-        .create(
-          workspaceId: workspaceId,
-          spaceId: spaceId,
-          title: title,
-          // A thread works under the conversation it hangs off: one opened
-          // in a review stays read-only.
-          mode: ref.read(
-            conversationModeProvider((
-              spaceId: spaceId,
-              conversationId: anchor.conversationId,
-            )),
-          ),
-          anchorMessageId: anchor.id,
-        );
-    onSelectConversation?.call(conv.id);
   }
 }
 

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -26,6 +25,7 @@ import 'package:cc_infra/src/dispatch/dispatch_session.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Pins that the built-in harness honours the SAME account-pool verdict the
@@ -40,11 +40,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -167,7 +162,6 @@ void main() {
 
   Future<AccountPoolOrder> pool({
     String? workspaceId,
-    String? agentId,
     required String providerId,
     required List<String> credentialIds,
   }) async {
@@ -190,14 +184,17 @@ void main() {
     addTearDown(() => deleteDirBestEffort(tempDir));
     final loop = _Loop();
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: const HostExecutionGate(
           posture: HostExecutionPosture.offByOwner,
         ),
         sandbox: _NoopSandbox(),
-        agentRepo: _UnusedAgentRepo(),
         runLogRepo: _UnusedRunLogRepo(),
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -228,11 +225,7 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'hello',
       agentDirHostPath: tempDir.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent-1',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       runLogId: 'run-1',
       mode: Mode.chat,
       onResolveHarnessRotation: pool,

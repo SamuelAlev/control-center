@@ -1,7 +1,7 @@
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -13,7 +13,6 @@ void main() {
     // workspace, so no `w-1` / `w-2` read ever sees them.
     await seedParents(
       db,
-      agents: ['a-1', 'a-2', 'a-x', 'a-y'],
       runLogs: [
         'log-1',
         'log-new',
@@ -40,7 +39,6 @@ void main() {
       String ws,
       String id, {
       String runLogId = 'log-1',
-      String? agentId,
       String configHash = 'cfg',
       DateTime? createdAt,
     }) => db.evalsDao.upsertRecording(
@@ -49,17 +47,16 @@ void main() {
         workspaceId: ws,
         runLogId: runLogId,
         configHash: configHash,
-        agentId: agentId == null ? const Value.absent() : Value(agentId),
         createdAt: createdAt == null ? const Value.absent() : Value(createdAt),
       ),
     );
 
     test('upsert + recordingById round-trips the row', () async {
-      await putRecording('w-1', 'rec-1', agentId: 'a-1');
+      await putRecording('w-1', 'rec-1');
       final row = await db.evalsDao.recordingById('w-1', 'rec-1');
       expect(row, isNotNull);
       expect(row!.runLogId, 'log-1');
-      expect(row.agentId, 'a-1');
+      expect(row.hashVersion, 2);
     });
 
     test('upsert is idempotent — same id replaces in place', () async {
@@ -89,17 +86,16 @@ void main() {
       expect(await db.evalsDao.recordingByRunLog('w-1', 'nope'), isNull);
     });
 
-    test('recordings filters by agent and orders newest-first', () async {
+    test('recordings orders newest-first', () async {
       final t0 = DateTime.utc(2024, 1, 1);
       final t1 = DateTime.utc(2024, 1, 2);
       final t2 = DateTime.utc(2024, 1, 3);
-      await putRecording('w-1', 'r0', agentId: 'a-x', createdAt: t0);
-      await putRecording('w-1', 'r1', agentId: 'a-y', createdAt: t1);
-      await putRecording('w-1', 'r2', agentId: 'a-x', createdAt: t2);
+      await putRecording('w-1', 'r0', createdAt: t0);
+      await putRecording('w-1', 'r1', createdAt: t1);
+      await putRecording('w-1', 'r2', createdAt: t2);
       final all = await db.evalsDao.recordings('w-1');
       expect(all.map((r) => r.id), ['r2', 'r1', 'r0']);
-      final onlyX = await db.evalsDao.recordings('w-1', agentId: 'a-x');
-      expect(onlyX.map((r) => r.id), ['r2', 'r0']);
+      expect(await db.evalsDao.recordings('w-1', limit: 1), hasLength(1));
     });
 
     test('recordings stays scoped to the workspace', () async {
@@ -151,7 +147,7 @@ void main() {
     Future<void> putGolden(
       String ws,
       String id, {
-      String agentId = 'a-1',
+      String modelId = 'opus',
       String recordingId = 'rec-1',
       String mode = 'deterministic',
       bool enabled = true,
@@ -160,7 +156,8 @@ void main() {
       GoldenSessionsTableCompanion.insert(
         id: id,
         workspaceId: ws,
-        agentId: agentId,
+        adapterId: 'claude',
+        modelId: modelId,
         recordingId: recordingId,
         mode: Value(mode),
         enabled: Value(enabled),
@@ -182,21 +179,33 @@ void main() {
     });
 
     test(
-      'goldensForAgent returns only enabled goldens for that agent',
+      'goldensForModel returns only enabled goldens of that model',
       () async {
-        await putGolden('w-1', 'g-1', agentId: 'a-1', enabled: true);
-        await putGolden('w-1', 'g-2', agentId: 'a-1', enabled: false);
-        await putGolden('w-1', 'g-3', agentId: 'a-2', enabled: true);
-        final rows = await db.evalsDao.goldensForAgent('w-1', 'a-1');
+        await putGolden('w-1', 'g-1', modelId: 'opus', enabled: true);
+        await putGolden('w-1', 'g-2', modelId: 'opus', enabled: false);
+        await putGolden('w-1', 'g-3', modelId: 'sonnet', enabled: true);
+        final rows = await db.evalsDao.goldensForModel(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+        );
         expect(rows.map((g) => g.id), ['g-1']);
       },
     );
 
-    test('goldensForAgent does not leak across workspaces', () async {
-      await putGolden('w-1', 'g-1', agentId: 'a-1');
-      await putGolden('w-2', 'g-2', agentId: 'a-1');
-      final inOne = await db.evalsDao.goldensForAgent('w-1', 'a-1');
-      final inTwo = await db.evalsDao.goldensForAgent('w-2', 'a-1');
+    test('goldensForModel does not leak across workspaces', () async {
+      await putGolden('w-1', 'g-1', modelId: 'opus');
+      await putGolden('w-2', 'g-2', modelId: 'opus');
+      final inOne = await db.evalsDao.goldensForModel(
+        'w-1',
+        adapterId: 'claude',
+        modelId: 'opus',
+      );
+      final inTwo = await db.evalsDao.goldensForModel(
+        'w-2',
+        adapterId: 'claude',
+        modelId: 'opus',
+      );
       expect(inOne.single.id, 'g-1');
       expect(inTwo.single.id, 'g-2');
     });
@@ -206,7 +215,8 @@ void main() {
         GoldenSessionsTableCompanion.insert(
           id: 'g-old',
           workspaceId: 'w-1',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           recordingId: 'r',
           blessedAt: Value(DateTime.utc(2024, 1, 1)),
         ),
@@ -215,7 +225,8 @@ void main() {
         GoldenSessionsTableCompanion.insert(
           id: 'g-new',
           workspaceId: 'w-1',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           recordingId: 'r',
           blessedAt: Value(DateTime.utc(2025, 1, 1)),
         ),
@@ -224,7 +235,8 @@ void main() {
         GoldenSessionsTableCompanion.insert(
           id: 'g-other-ws',
           workspaceId: 'w-2',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           recordingId: 'r',
           blessedAt: Value(DateTime.utc(2026, 1, 1)),
         ),
@@ -458,18 +470,19 @@ void main() {
     );
   });
 
-  group('AgentConfigVersions workspace isolation', () {
+  group('Config versions workspace isolation', () {
     Future<void> putVersion(
       String ws,
       String id, {
-      String agentId = 'a-1',
+      String modelId = 'opus',
       String configHash = 'h',
       String status = 'live',
     }) => db.evalsDao.upsertConfigVersion(
       AgentConfigVersionsTableCompanion.insert(
         id: id,
         workspaceId: ws,
-        agentId: agentId,
+        adapterId: 'claude',
+        modelId: modelId,
         configHash: configHash,
         status: Value(status),
       ),
@@ -477,7 +490,12 @@ void main() {
 
     test('upsert + configVersionByHash round-trips the row', () async {
       await putVersion('w-1', 'v-1', configHash: 'hash-a');
-      final row = await db.evalsDao.configVersionByHash('w-1', 'a-1', 'hash-a');
+      final row = await db.evalsDao.configVersionByHash(
+        'w-1',
+        adapterId: 'claude',
+        modelId: 'opus',
+        configHash: 'hash-a',
+      );
       expect(row, isNotNull);
       expect(row!.id, 'v-1');
     });
@@ -485,29 +503,39 @@ void main() {
     test(
       'configVersionByHash does not surface a row from another workspace',
       () async {
-        // A file holds one (agent, hash) once; the lookup is still
+        // A file holds one (model, hash) once; the lookup is still
         // ws-scoped, so another workspace's id finds nothing.
         await putVersion('w-1', 'v-1', configHash: 'shared-hash');
         expect(
           (await db.evalsDao.configVersionByHash(
             'w-1',
-            'a-1',
-            'shared-hash',
+            adapterId: 'claude',
+            modelId: 'opus',
+            configHash: 'shared-hash',
           ))!.id,
           'v-1',
         );
         expect(
-          await db.evalsDao.configVersionByHash('w-2', 'a-1', 'shared-hash'),
+          await db.evalsDao.configVersionByHash(
+            'w-2',
+            adapterId: 'claude',
+            modelId: 'opus',
+            configHash: 'shared-hash',
+          ),
           isNull,
         );
       },
     );
 
-    test('liveConfigVersion returns the live version for the agent', () async {
+    test('liveConfigVersion returns the live version of the model', () async {
       await putVersion('w-1', 'v-canary', configHash: 'h-c', status: 'canary');
       await putVersion('w-1', 'v-old', configHash: 'h-o', status: 'retired');
       await putVersion('w-1', 'v-live', configHash: 'h-l', status: 'live');
-      final row = await db.evalsDao.liveConfigVersion('w-1', 'a-1');
+      final row = await db.evalsDao.liveConfigVersion(
+        'w-1',
+        adapterId: 'claude',
+        modelId: 'opus',
+      );
       expect(row, isNotNull);
       expect(row!.id, 'v-live');
       expect(row.status, 'live');
@@ -517,7 +545,14 @@ void main() {
       'liveConfigVersion returns null when no live version exists',
       () async {
         await putVersion('w-1', 'v-1', status: 'canary');
-        expect(await db.evalsDao.liveConfigVersion('w-1', 'a-1'), isNull);
+        expect(
+          await db.evalsDao.liveConfigVersion(
+            'w-1',
+            adapterId: 'claude',
+            modelId: 'opus',
+          ),
+          isNull,
+        );
       },
     );
 
@@ -525,17 +560,25 @@ void main() {
       'liveConfigVersion does not surface a version from another workspace',
       () async {
         await putVersion('w-1', 'v-1', status: 'live');
-        // w-2 has nothing live for the same agent.
-        expect(await db.evalsDao.liveConfigVersion('w-2', 'a-1'), isNull);
+        // w-2 has nothing live for the same model.
+        expect(
+          await db.evalsDao.liveConfigVersion(
+            'w-2',
+            adapterId: 'claude',
+            modelId: 'opus',
+          ),
+          isNull,
+        );
       },
     );
 
-    test('configVersionsForAgent lists all versions, newest-first', () async {
+    test('configVersionsForModel lists all versions, newest-first', () async {
       await db.evalsDao.upsertConfigVersion(
         AgentConfigVersionsTableCompanion.insert(
           id: 'v-1',
           workspaceId: 'w-1',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           configHash: 'h-1',
           createdAt: Value(DateTime.utc(2024, 1, 1)),
         ),
@@ -544,7 +587,8 @@ void main() {
         AgentConfigVersionsTableCompanion.insert(
           id: 'v-2',
           workspaceId: 'w-1',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           configHash: 'h-2',
           createdAt: Value(DateTime.utc(2024, 1, 2)),
         ),
@@ -553,12 +597,17 @@ void main() {
         AgentConfigVersionsTableCompanion.insert(
           id: 'v-other-ws',
           workspaceId: 'w-2',
-          agentId: 'a-1',
+          adapterId: 'claude',
+          modelId: 'opus',
           configHash: 'h-3',
           createdAt: Value(DateTime.utc(2024, 1, 3)),
         ),
       );
-      final rows = await db.evalsDao.configVersionsForAgent('w-1', 'a-1');
+      final rows = await db.evalsDao.configVersionsForModel(
+        'w-1',
+        adapterId: 'claude',
+        modelId: 'opus',
+      );
       expect(rows.map((v) => v.id), ['v-2', 'v-1']);
     });
 
@@ -575,7 +624,12 @@ void main() {
           promotedAt: promotedAt,
           scorecardJson: '{"ok":true}',
         );
-        final row = await db.evalsDao.configVersionByHash('w-1', 'a-1', 'h');
+        final row = await db.evalsDao.configVersionByHash(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+          configHash: 'h',
+        );
         expect(row!.status, 'live');
         expect(row.promotedBy, 'sam');
         expect(row.promotedAt!.toUtc(), promotedAt.toUtc());
@@ -586,7 +640,12 @@ void main() {
     test('setConfigVersionStatus is scoped — foreign id is a no-op', () async {
       await putVersion('w-1', 'v-1', status: 'canary');
       await db.evalsDao.setConfigVersionStatus('w-2', 'v-1', status: 'live');
-      final row = await db.evalsDao.configVersionByHash('w-1', 'a-1', 'h');
+      final row = await db.evalsDao.configVersionByHash(
+        'w-1',
+        adapterId: 'claude',
+        modelId: 'opus',
+        configHash: 'h',
+      );
       expect(row!.status, 'canary');
     });
   });

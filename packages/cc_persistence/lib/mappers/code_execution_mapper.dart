@@ -28,7 +28,6 @@ class CodeExecutionMapper {
       idSuffix: idSuffixOf(e),
       surface: e.surface.wire,
       conversationId: Value(e.conversationId),
-      agentId: Value(e.agentId),
       spaceId: Value(e.spaceId),
       description: Value(e.description),
       startedAtMs: e.startedAt.millisecondsSinceEpoch,
@@ -108,7 +107,6 @@ class CodeExecutionMapper {
     toolCallId: row.toolCallId,
     surface: CodeExecutionSurface.parse(row.surface),
     conversationId: row.conversationId,
-    agentId: row.agentId,
     spaceId: row.spaceId,
     description: row.description,
     startedAt: DateTime.fromMillisecondsSinceEpoch(

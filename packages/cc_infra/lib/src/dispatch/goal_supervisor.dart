@@ -3,16 +3,19 @@ import 'dart:collection';
 
 import 'package:cc_domain/cc_domain.dart'
     show
+        ChildConversationRefusedException,
         GoalAlreadyActiveException,
         GoalNotActiveSegmentException,
         GoalRefusedException,
         ValidationException;
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/money.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/goal_supervision_port.dart';
@@ -21,7 +24,6 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart'
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_budget_shares.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/goal_checker_choice.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
@@ -39,6 +41,7 @@ import 'package:cc_infra/src/dispatch/goal_owed_work.dart';
 import 'package:cc_infra/src/dispatch/goal_progress.dart';
 import 'package:cc_infra/src/dispatch/goal_store.dart';
 import 'package:cc_infra/src/dispatch/goal_verifier.dart';
+import 'package:cc_infra/src/dispatch/model_availability.dart';
 import 'package:cc_infra/src/dispatch/wake_dispatch.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 
@@ -46,13 +49,13 @@ part 'goal_limit_park.dart';
 part 'goal_segment_end.dart';
 part 'goal_sweep.dart';
 
-/// Whether an agent has a live top-level run in a conversation (the wake
+/// Whether [role] has a live top-level run in a conversation (the wake
 /// queue's `hasLiveRun` port).
 typedef GoalLiveRunCheck =
     Future<bool> Function(
       String workspaceId,
       String conversationId,
-      String agentId,
+      RunRole role,
     );
 
 /// What a run is to the goals: one of a goal's segments, or the review of a
@@ -123,7 +126,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
     required this._verifier,
     required this._progress,
     required GoalOwedWork owedWork,
-    required this._agents,
+    required this._modelAvailable,
     required this._runLogs,
     required this._todos,
     required this._hasLiveRun,
@@ -199,7 +202,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   final GoalVerifier _verifier;
   final GoalProgressObserver _progress;
   final GoalOwedWork _owed;
-  final AgentRepository _agents;
+  final ModelAvailability _modelAvailable;
   final AgentRunLogRepository _runLogs;
   final TodoRepository? _todos;
   final GoalLiveRunCheck _hasLiveRun;
@@ -235,13 +238,10 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   final LinkedHashMap<String, String> _segments = LinkedHashMap();
   static const int _maxRemembered = 1024;
 
-  /// Attaches in flight, with the conversation and agent of their segment:
-  /// a settlement or a wait that finds no goal for its run waits for those
-  /// of its own conversation and agent before looking again.
-  final Map<
-    Future<void>,
-    ({String workspaceId, String conversationId, String agentId})
-  >
+  /// Attaches in flight, with the conversation of their segment: a
+  /// settlement or a wait that finds no goal for its run waits for those of
+  /// its own conversation before looking again.
+  final Map<Future<void>, ({String workspaceId, String conversationId})>
   _attaching = {};
 
   /// Goals whose verification this supervisor is running now.
@@ -275,29 +275,35 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
 
   // --------------------------------------------------------- person actions
 
-  /// Starts a durable goal for [agentId] from a signed-in person's `/goal`
-  /// body [userText] and delivers its first segment's wake at once (with no
-  /// "Woke …" row: the person's message and the "Started" message say it).
+  /// Starts a durable goal in [conversationId] from a signed-in person's
+  /// `/goal` body [userText] and delivers its first segment's wake at once
+  /// (with no "Woke …" row: the person's message and the "Started" message
+  /// say it). The conversation's agent pursues it. Throws
+  /// [ChildConversationRefusedException] (`conversation_child_target`) in a
+  /// child conversation.
   ///
   /// Throws [GoalAlreadyActiveException] (`goal_already_active`) when the
-  /// agent already has an active goal, and a [ValidationException] with its
-  /// kind when the body is refused: [GoalCommand.parse]'s refusals, a
-  /// `--checker` that names no agent, several or the goal's own, or no
-  /// objective (`goal_command_invalid`). Returns the goal as stored after
+  /// conversation already has an active goal, and a [ValidationException]
+  /// with its kind when the body is refused: [GoalCommand.parse]'s refusals,
+  /// a `--checker` that is not `adapter/model` or names a model the
+  /// workspace cannot run, or no objective (`goal_command_invalid`). Returns the goal as stored after
   /// the first wake's delivery (its `activeRunId` is the first segment when
   /// it started at once).
   Future<AgentGoalRun?> startGoal({
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String userText,
     required String requestedByUserId,
   }) async {
-    if (await _store.goals.getActiveForAgent(workspaceId, agentId) != null) {
+    if (await _store.goals.getActiveForConversation(
+          workspaceId,
+          conversationId,
+        ) !=
+        null) {
       throw GoalAlreadyActiveException(
         workspaceId: workspaceId,
-        agentId: agentId,
+        conversationId: conversationId,
       );
     }
     final now = _store.now();
@@ -305,13 +311,9 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
     // typed `command_refused` row (`startGoalFromMessage`).
     final command = GoalCommand.parse(userText);
     final checkerRef = command.checkerRef;
-    final checkerAgentId = checkerRef == null
+    final checker = checkerRef == null
         ? null
-        : chooseGoalChecker(
-            checkerRef,
-            agents: await _agents.watchByWorkspace(workspaceId).first,
-            goalAgentId: agentId,
-          ).id;
+        : await _checkerOf(workspaceId, checkerRef);
     if (command.objective.isEmpty) {
       throw const ValidationException(
         'A goal needs an objective, e.g. "/goal keep the changelog current".',
@@ -323,7 +325,6 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
       userText: command.objective,
       deadlineAt: command.days == null
           ? null
@@ -334,11 +335,34 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       contract: command.contract,
       fresh: command.fresh,
       unattended: command.unattended ?? GoalUnattendedPolicy.wait,
-      checkerAgentId: checkerAgentId,
+      checker: checker,
       createdAt: now,
       updatedAt: now,
     );
     return _begin(draft);
+  }
+
+  /// The checker settings `--checker` [ref] names: `adapter/model` of a
+  /// model the workspace can run. Anything else is refused, never replaced
+  /// by another model.
+  Future<RunSettings> _checkerOf(String workspaceId, String ref) async {
+    final parts = splitModelRef(ref);
+    final settings = parts == null
+        ? null
+        : RunSettings(adapterId: parts.adapterId, modelId: parts.modelId);
+    if (settings == null) {
+      throw const ValidationException(
+        '--checker needs a model, as adapter/model.',
+        code: goalCommandInvalidKind,
+      );
+    }
+    if (!await _modelAvailable(workspaceId, settings)) {
+      throw ValidationException(
+        '--checker names $ref, which this workspace cannot run.',
+        code: goalCommandInvalidKind,
+      );
+    }
+    return settings;
   }
 
   /// Starts the goal a pipeline's `goal.pursue` step pursues: [startGoal]
@@ -350,7 +374,6 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String objective,
     required GoalContract? contract,
     required int costCapMicros,
@@ -366,7 +389,6 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
         userText: objective,
         deadlineAt: deadlineAt,
         costCapMicros: costCapMicros,
@@ -382,6 +404,19 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   }
 
   Future<AgentGoalRun> _begin(AgentGoalRun draft) async {
+    // A goal is a root conversation's: a child works on its parent's
+    // assignment, and nothing wakes it but its tree.
+    final conversation = await _owed.conversations?.getById(
+      workspaceId: draft.workspaceId,
+      conversationId: draft.conversationId,
+    );
+    if (conversation != null && conversation.isChild) {
+      throw const ChildConversationRefusedException(
+        'A goal runs in a top-level conversation; this one is a child '
+        'conversation of another.',
+        kind: ChildConversationRefusedException.childTargetKind,
+      );
+    }
     // The first segment is compared against the worktree as it was now,
     // and the review's "what changed" against each checkout's commit.
     final fingerprint = await _progress.fingerprintOf(draft);
@@ -470,7 +505,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   /// decides).
   ///
   /// Refused with [GoalAlreadyActiveException] (`goal_already_active`) while
-  /// another goal of the same agent is active.
+  /// another goal of the same conversation is active.
   Future<void> resumeGoal(
     String workspaceId,
     String goalId, {
@@ -482,14 +517,14 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
         (goal.status != AgentGoalStatus.paused && !fromBudget)) {
       return;
     }
-    final other = await _store.goals.getActiveForAgent(
+    final other = await _store.goals.getActiveForConversation(
       workspaceId,
-      goal.agentId,
+      goal.conversationId,
     );
     if (other != null && other.id != goal.id) {
       throw GoalAlreadyActiveException(
         workspaceId: workspaceId,
-        agentId: goal.agentId,
+        conversationId: goal.conversationId,
       );
     }
     if (fromBudget &&
@@ -636,36 +671,36 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   // ------------------------------------------------------------ agent side
 
   @override
-  Future<AgentGoalRun?> activeGoalForAgent(
+  Future<AgentGoalRun?> activeGoalForConversation(
     String workspaceId,
-    String agentId,
-  ) => _store.goals.getActiveForAgent(workspaceId, agentId);
+    String conversationId,
+  ) => _store.goals.getActiveForConversation(workspaceId, conversationId);
 
-  /// [agentId]'s active goal (status `active`) when it runs in
-  /// [conversationId]; null otherwise.
+  /// The active goal (status `active`, not paused) of [conversationId]; null
+  /// otherwise.
   Future<AgentGoalRun?> activeGoalInConversation(
     String workspaceId, {
-    required String agentId,
     required String conversationId,
   }) async {
-    final goal = await _store.goals.getActiveForAgent(workspaceId, agentId);
-    return goal != null &&
-            goal.status == AgentGoalStatus.active &&
-            goal.conversationId == conversationId
-        ? goal
-        : null;
+    final goal = await _store.goals.getActiveForConversation(
+      workspaceId,
+      conversationId,
+    );
+    return goal != null && goal.status == AgentGoalStatus.active ? goal : null;
   }
 
   @override
   Future<AgentGoalRun> claimCompletion(
-    String workspaceId,
-    String agentId, {
+    String workspaceId, {
     required String conversationId,
     required String? callingRunId,
     required String summary,
     required List<GoalClaimEvidence> evidence,
   }) async {
-    final found = await _store.goals.getActiveForAgent(workspaceId, agentId);
+    final found = await _store.goals.getActiveForConversation(
+      workspaceId,
+      conversationId,
+    );
     final covered = checkGoalClaim(
       found,
       conversationId: conversationId,
@@ -766,7 +801,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       if (await _hasLiveRun(
         wake.workspaceId,
         wake.conversationId,
-        wake.agentId,
+        wake.runRole,
       )) {
         return WakeAdmission.defer(
           reason: WakeStateReasons.liveRunNoInput,
@@ -775,7 +810,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       }
       return const WakeAdmission.admit();
     }
-    if (wake.agentId != goal.agentId) {
+    if (wake.runRole != RunRole.agent) {
       return const WakeAdmission.skip(GoalWakeReasons.goalEnded);
     }
     if (goal.status == AgentGoalStatus.paused) {
@@ -794,7 +829,7 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
         await _hasLiveRun(
           wake.workspaceId,
           wake.conversationId,
-          wake.agentId,
+          wake.runRole,
         )) {
       return WakeAdmission.defer(
         reason: WakeStateReasons.liveRunNoInput,
@@ -855,21 +890,20 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       workspaceId: request.workspaceId,
       spaceId: request.spaceId,
       conversationId: request.conversationId,
-      agentId: request.agentId,
+      runRole: request.runRole,
       wakeContext: context,
       requestedByUserId: request.requestedByUserId,
-      mentionChain: request.mentionChain,
-      inReplyToAgentId: request.inReplyToAgentId,
       costCapMicros: requested == null || requested > cap ? cap : requested,
       expectedOutputSchema: request.expectedOutputSchema,
       freshHistory: request.freshHistory || goal.fresh,
       readOnly: request.readOnly,
+      goalId: request.goalId,
+      parentRunId: request.parentRunId,
     );
     final attached = Completer<void>();
     _attaching[attached.future] = (
       workspaceId: request.workspaceId,
       conversationId: request.conversationId,
-      agentId: request.agentId,
     );
     try {
       final runId = await plain(segment);
@@ -885,6 +919,9 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
   }
 
   Future<AgentGoalRun?> _segmentGoalFor(WakeDispatchRequest request) async {
+    if (request.runRole != RunRole.agent) {
+      return null;
+    }
     final ws = request.workspaceId;
     final goalId = request.wakeContext.goalId;
     if (goalId != null) {
@@ -895,12 +932,14 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       if (own &&
           goal != null &&
           !goal.status.isTerminal &&
-          goal.agentId == request.agentId &&
           goal.conversationId == request.conversationId) {
         return goal;
       }
     }
-    final waiting = await _store.goals.getActiveForAgent(ws, request.agentId);
+    final waiting = await _store.goals.getActiveForConversation(
+      ws,
+      request.conversationId,
+    );
     if (waiting != null &&
         waiting.status == AgentGoalStatus.active &&
         waiting.hold == GoalHold.waiting &&
@@ -961,9 +1000,15 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
     if (await _limitWakeCancelled(settled)) {
       return;
     }
+    // The archive of its conversation's tree cancels its next segment: the
+    // goal pauses for a person as for a skip, else it would wait forever.
+    final archived =
+        settled.state == WakeState.cancelled &&
+        settled.reason == WakeStateReasons.conversationArchived;
     if (!isGoalSegmentWake(wake) ||
         (settled.state != WakeState.skipped &&
-            settled.state != WakeState.expired)) {
+            settled.state != WakeState.expired &&
+            !archived)) {
       return;
     }
     final kind = settled.reason ?? settled.state.name;
@@ -1054,14 +1099,13 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       _parkAtLimit(goal, event);
 
   /// The goal whose live segment is [runId]. One whose attach is still in
-  /// flight is waited for when it is of [conversationId] and [agentId]
-  /// (each only when known): a dispatch parked elsewhere (on credentials,
-  /// the path lock) never delays this lookup.
+  /// flight is waited for when it is of [conversationId] (when known): a
+  /// dispatch parked elsewhere (on credentials, the path lock) never delays
+  /// this lookup.
   Future<AgentGoalRun?> _segmentGoalOf(
     String workspaceId,
     String runId, {
     required String? conversationId,
-    required String? agentId,
   }) async {
     Future<AgentGoalRun?> find() async {
       final goalId = _segments[_runKey(workspaceId, runId)];
@@ -1075,14 +1119,13 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
     }
 
     final found = await find();
-    if (found != null || (conversationId == null && agentId == null)) {
+    if (found != null || conversationId == null) {
       return found;
     }
     final relevant = [
       for (final MapEntry(key: attach, value: of) in _attaching.entries)
         if (of.workspaceId == workspaceId &&
-            (conversationId == null || of.conversationId == conversationId) &&
-            (agentId == null || of.agentId == agentId))
+            of.conversationId == conversationId)
           attach,
     ];
     if (relevant.isEmpty) {
@@ -1174,7 +1217,6 @@ class GoalSupervisor implements GoalSupervisionPort, WakeAdmissionGuard {
       ws,
       runId,
       conversationId: event.conversationId,
-      agentId: event.agentId,
     );
     if (goal == null) {
       return;

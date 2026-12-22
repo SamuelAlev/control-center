@@ -57,16 +57,13 @@
   "ideAgentActivity": "Активность агента",
   "keybindingPushToTalk": "Нажмите, чтобы говорить",
   "agentPermissions": "Разрешения агента",
-  "agentPermissionsSettingsDescription": "Задайте, что агенты могут делать сами, о чём должны спрашивать и чего не могут — для рабочего пространства, агента или пространства.",
-  "agentPermissionsMatrixDescription": "Задайте решение для каждого вида действия. Правила каскадируются: пространство перекрывает агента, агент — рабочее пространство, рабочее пространство — пресет режима. Побеждает самое конкретное правило.",
+  "agentPermissionsSettingsDescription": "Решите, что агенты могут делать сами, о чём должны спрашивать и что им нельзя делать никогда — для рабочего пространства или пространства.",
+  "agentPermissionsMatrixDescription": "Задайте решение для каждого вида действия. Правила каскадируются: пространство перекрывает рабочее пространство, а рабочее пространство — пресет режима. Побеждает самое конкретное правило.",
   "guardrailLoading": "Загрузка правил…",
   "guardrailRulesLoadFailed": "Не удалось загрузить правила разрешений.",
   "guardrailScopeWorkspace": "Рабочее пространство",
-  "guardrailScopeAgent": "Агент",
   "guardrailScopeSpace": "Пространство",
-  "guardrailSelectAgent": "Выберите агента",
   "guardrailSelectSpace": "Выберите пространство",
-  "guardrailNoAgents": "В этом рабочем пространстве пока нет агентов.",
   "guardrailNoSpaces": "В этом рабочем пространстве пока нет пространств.",
   "guardrailClassFileDelete": "Удалить файл",
   "guardrailClassFileWriteOutsideWorktree": "Писать вне рабочего дерева",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Действие",
   "guardrailProbeCommandLabel": "Команда (необязательно)",
   "guardrailProbeCommandHint": "например, git push origin main",
-  "guardrailProbeAgentLabel": "Агент (необязательно)",
   "guardrailProbeSpaceLabel": "Пространство (необязательно)",
   "guardrailProbeNone": "Нет",
   "guardrailProbeModeLabel": "Режим",
@@ -326,8 +322,6 @@
   "obsStatTokens": "токены",
   "obsStatTools": "инструменты",
   "openAgentActivity": "Открыть активность",
-  "orgChart": "Оргсхема",
-  "orgChartEmpty": "Пока нет агентов",
   "navCalendar": "Календарь",
   "serverConnection": "Подключение к серверу",
   "serverModeLocal": "Запускать в этом приложении",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "В каком редакторе открыть?",
-  "ideNotInstalled": "Не установлен",
   "openInIde": "Открыть в {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Копировать относительный путь",
   "nameRequired": "Имя обязательно",
   "import": "Импорт",
-  "noMatchingAgents": "Нет агентов, подходящих под фильтр",
   "watchVideoOn": "Смотреть видео на {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Удалить тикет",
+  "ticketStartNeedsSpace": "Нет пространства для работы",
+  "ticketStartWithAi": "Начать с ИИ",
+  "ticketOpenConversation": "Открыть разговор",
+  "ticketStartNoModelTitle": "Модель по умолчанию не задана",
+  "ticketStartNoModelBody": "Запуск тикета с ИИ использует модель рабочего пространства по умолчанию, а она не задана. Выберите модель в настройках и запустите снова.",
+  "ticketStartOpenModels": "Открыть настройки модели",
   "deleteTicketConfirm": "Удалить «{title}»? Это действие нельзя отменить.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Таймаут (мс)",
   "nodeConfigRetryAttempts": "Число повторов",
   "nodeConfigContinueOnFail": "Продолжить при ошибке шага",
-  "nodeConfigTeamId": "ID команды",
-  "nodeConfigDispatchMode": "Режим диспетчеризации",
   "nodeConfigOutputSchema": "Схема выхода (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema, которой должен соответствовать выход шага",
   "diffLineDisplay": "Длинные строки в diff",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "политика памяти",
   "activityTargetFeed": "лента",
   "activityTargetNote": "заметка",
-  "activityTargetOrchestration": "оркестрация",
   "activityTargetPipelineRun": "запуск конвейера",
   "activityTargetPipelineTrigger": "триггер конвейера",
   "activityTargetPlan": "план",
-  "activityTargetPlaybook": "плейбук",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "ревью",
   "activityTargetProcess": "процесс",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Обновил связанные репозитории",
   "activityUnlinkedRepo": "Отвязал репозиторий",
   "activityUpdatedActionItem": "Обновил пункт действий",
+  "activityAdoptedFirstModelPick": "Выбрана модель, которая стала моделью по умолчанию для рабочего пространства",
   "adRulesCount": "{count} ad rules",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Адаптер",
-  "adapterLabel": "Адаптер",
   "adapters": "Адаптеры",
   "adaptersAutoDetected": "Автоматически обнаруженные раннеры агентов на этой машине. Установите недостающие CLI-инструменты, чтобы включить дополнительные раннеры.",
   "add": "Добавить",
   "addAComment": "Добавить комментарий",
   "addAReaction": "Добавить реакцию",
   "addASuggestion": "Добавить предложение",
-  "addAgents": "Добавить агентов",
   "addEmoji": "Добавить эмодзи",
   "addFeed": "Добавить ленту",
   "addressBarHint": "Введите URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Добавление…",
   "agent": "Агент",
   "conversationCount": "{count, plural, one{{count} беседа} few{{count} беседы} many{{count} бесед} other{{count} беседы}}",
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Путь к MD агента",
+  "conversationChildrenRunning": "{count, plural, one{{count} работает} few{{count} работают} many{{count} работают} other{{count} работают}}",
+  "conversationShowChildren": "Показать дочерние диалоги",
+  "conversationHideChildren": "Скрыть дочерние диалоги",
+  "conversationTreeMenu": "Параметры для {title}",
+  "childConversationOpenParent": "Открыть {parent}",
+  "childConversationParent": "Родительский диалог",
+  "childConversationClose": "Закрыть",
+  "childConversationTask": "Задача",
   "agentName": "Имя агента",
-  "agentTitle": "Название агента",
-  "agentUpdated": "Агент обновлён.",
   "agents": "Агенты",
-  "agentsMentionSection": "Агенты",
   "usersMentionSection": "Люди",
   "ticketsMentionSection": "Тикеты",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Встреча",
   "aiReview": "AI-ревью",
   "all": "Все",
-  "allAgentsAlreadyInSpace": "Все агенты уже в этом пространстве.",
   "allCommits": "Все коммиты",
   "allSources": "Все источники",
   "allow": "Разрешить",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Попросить AI сделать ревью этого PR",
   "assignees": "Исполнители",
   "attachImage": "Прикрепить изображение",
-  "attachedAgents": "Прикреплённые агенты",
   "audioInput": "Аудиовход",
   "audioOutput": "Аудиовыход",
   "authenticationToken": "Токен аутентификации",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Проверка…",
   "chooseAppFont": "Выберите шрифт приложения",
   "chooseCodeFont": "Выберите шрифт кода",
-  "chooseRunner": "Выберите раннер агента.",
   "clear": "Очистить",
   "clickToRetry": "Нажмите, чтобы повторить",
   "close": "Закрыть",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Настройте личности агентов, промпты, навыки и просматривайте запуски.",
   "configuredLabel": "Настроено.",
   "confirmedBy": "Подтвердил",
   "consensus": "Консенсус",
   "contentHint": "Что нужно запомнить",
   "contentLabel": "Содержимое",
   "contentMarkdown": "Содержимое (Markdown)",
-  "contextWindowSize": "Размер контекстного окна",
-  "modelContextChip": "Модель · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Продолжить",
   "conversationMode": "Режим",
   "cookieRulesCount": "{count} cookie rules",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Создать pull request",
   "createdByMe": "Созданные мной",
   "currentParticipants": "Текущие участники",
-  "customSystemPrompt": "Пользовательский системный промпт для этого агента...",
   "daysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Деактивировать",
   "delete": "Удалить",
-  "deleteAgent": "Удалить агента",
-  "deleteAgentConfirm": "Удалить «{name}»? Это действие нельзя отменить.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Удалить пространство",
   "deleteConfirmName": "Удалить «{name}»?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Обнаруженные раннеры",
-  "detectingAdapters": "Обнаружение адаптеров…",
   "detectingInputDevices": "Обнаружение устройств ввода…",
   "detectionFailed": "Ошибка обнаружения: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "напр. control-center",
   "egPlatform": "напр. Platform",
   "egSamuelAlev": "напр. SamuelAlev",
-  "egSoftwareArchitect": "напр. Software Architect",
   "egTheVerge": "напр. The Verge",
-  "egTokenLimit": "напр. 128000",
   "embeddingInstallFailed": "Не удалось установить: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Включить уведомления",
   "enableSandboxing": "Включить песочницу",
   "enabled": "Включено",
-  "errorCreatingAgent": "Ошибка создания агента: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Ошибка удаления агента: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Ошибка: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Не удалось",
   "failedToLoad": "Не удалось загрузить",
-  "failedToLoadAgents": "Не удалось загрузить агентов: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Не удалось загрузить ленты: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Файлы",
-  "filterAgents": "Фильтр агентов...",
   "filterFilesHint": "Фильтр файлов…",
   "filterLists": "Фильтровать списки",
   "filterSkillsPlaceholder": "Фильтровать навыки…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Пригласить",
-  "inviteAgent": "Пригласить агента",
   "isolateAgentExecution": "Изолировать выполнение агента.",
   "justNow": "Только что",
   "keepSandboxing": "Оставить песочницу",
   "keybindingAddRepository": "Добавить репозиторий",
   "keybindingCommandPalette": "Палитра команд",
   "keybindingFocusSearch": "Перейти к поиску",
-  "keybindingNewAgent": "Новый агент",
   "keybindingNewWorkspace": "Новое рабочее пространство",
   "keybindingNextArticle": "Следующая статья",
   "keybindingNextSpace": "Следующее пространство",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Меньше",
   "letsPluginTools": "Подключим ваши инструменты.",
   "level": "Уровень",
-  "loadingAgents": "Загрузка агентов…",
   "loadingModels": "Загрузка моделей…",
-  "loadingProviders": "Загрузка провайдеров…",
   "logLevel": "Уровень журнала",
   "logs": "Журнал",
   "low": "Низкий",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP-сервер",
   "medium": "Средний",
   "memoryDataHint": "Факты и политики будут появляться здесь по мере работы агентов.",
-  "memoryLabel": "Память",
   "merge": "Слить",
   "merged": "Слито",
   "messagePlaceholder": "Сообщение… (@ — упоминание, / — команды)",
+  "runSettingsDialogTitle": "Модель и усилие",
+  "runSettingsSearchHint": "Поиск моделей",
+  "runSettingsUseDefault": "Использовать модель рабочего пространства по умолчанию",
+  "runSettingsNoDefault": "Модель по умолчанию для рабочего пространства не задана",
+  "runSettingsNoModels": "Моделей нет. Подключите провайдера в настройках.",
+  "runSettingsEffort": "Усилие",
+  "runSettingsEffortSemantics": "Усилие для {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Выберите модель",
+  "composerProviderSignInChip": "Войти в провайдера",
+  "composerProviderMissingChip": "Нет доступной модели",
+  "composerProviderNoticeOwner": "В этом рабочем пространстве пока нет модели, которую можно запустить. Войдите в провайдера моделей, чтобы общаться с агентом.",
+  "composerProviderNoticeMember": "В этом рабочем пространстве пока нет модели, которую можно запустить. Попросите владельца сервера войти в провайдера моделей, чтобы вы могли общаться с агентом.",
+  "composerProviderNoticeAction": "Открыть провайдеров",
+  "composerProviderSendBlocked": "В этом рабочем пространстве нет модели, которую можно запустить",
+  "composerModelsUnknownNotice": "Не удалось прочитать список моделей, которые может запускать это рабочее пространство. Сообщение всё равно можно отправить.",
+  "composerProviderCheckAgain": "Проверить снова",
+  "runSettingsModelsUnreadable": "Не удалось только что прочитать провайдеров моделей, поэтому список моделей составить нельзя. Попробуйте снова.",
+  "runSettingsLanesUnread": "Не удалось прочитать модели для {lanes}.",
+  "runSettingsChipSemantics": "Модель: {model}. Изменить модель и усилие",
+  "runSettingsChipSemanticsEffort": "Модель: {model}, усилие: {effort}. Изменить модель и усилие",
+  "runSettingsDefaultTooltip": "{label} (по умолчанию для рабочего пространства)",
+  "refusalConversationArchived": "Этот диалог архивирован. Разархивируйте его, чтобы снова запустить агента.",
+  "refusalSpaceArchived": "Это пространство архивировано. Восстановите его, чтобы снова запустить его агентов.",
+  "runSettingsBecameWorkspaceDefault": "Эта модель теперь модель по умолчанию для рабочего пространства. Измените её в Настройки → Рабочее пространство → Модели.",
+  "childStateHeld": "Задержано",
+  "childStateWaiting": "Ожидание",
+  "runSettingsMissing": "Сначала выберите модель для этого разговора",
+  "refusalAgentDepthExceeded": "Дочерний диалог на такой глубине не может запустить другой.",
+  "refusalAgentRosterFull": "В этом диалоге уже максимум дочерних диалогов. Сначала закройте один.",
+  "refusalAgentMessageTooLong": "Это сообщение слишком длинное для отправки агенту.",
+  "refusalAgentRateLimited": "Слишком много сообщений этому агенту сразу. Подождите немного и попробуйте снова.",
+  "refusalAgentReplyCycle": "Эти агенты уже ждут друг друга.",
+  "refusalAgentBadReply": "Этот ответ не соответствует открытому вопросу.",
+  "refusalAgentQuestionAnswered": "На этот вопрос уже есть ответ.",
+  "refusalAgentTitleTaken": "Другой дочерний диалог здесь уже имеет такое название.",
+  "refusalAgentTitleInvalid": "Название дочернего диалога должно содержать от 1 до 80 символов и не может быть «parent», «all» или «you».",
+  "refusalAgentUnknownTitle": "Здесь нет дочернего диалога с таким названием.",
+  "refusalAgentChildClosed": "Этот дочерний диалог закрыт и не принимает новых сообщений.",
+  "refusalConversationNotChild": "Только дочерний диалог можно остановить или закрыть таким способом.",
+  "refusalConversationChildMode": "Режим дочернего диалога нельзя изменить.",
+  "refusalConversationChildTarget": "Дочерний диалог здесь нельзя использовать. Выберите диалог, к которому он относится.",
+  "refusalConversationChildArchive": "Дочерний диалог архивируется вместе с диалогом, к которому относится. Закройте его вместо этого.",
+  "refusalPlanAlreadyDecided": "Этот план уже одобрен, отклонен или заменен.",
+  "refusalPipelineRunNotYours": "Изменить этот запуск может только тот, от чьего имени он работает.",
+  "refusalPipelineCapInvalid": "Новый лимит затрат должен быть выше текущего и уже израсходованной суммы, но не больше {ceiling}.",
+  "refusalPipelineCapChanged": "Кто-то уже повысил лимит затрат. Проверьте новый лимит и попробуйте снова.",
+  "refusalWorkspaceSettingReserved": "Сервер хранит эту настройку, её нельзя изменить здесь.",
+  "refusalAgentTurnCeiling": "Этот диалог и его дочерние диалоги отправили столько сообщений, сколько допускает один ход. Попробуйте снова после начала следующего хода основного диалога.",
+  "refusalAgentBusBusy": "Этот диалог и его дочерние диалоги заняты. Попробуйте снова через минуту.",
+  "refusalRunSettingsUnavailable": "Рабочее пространство больше не может использовать эту модель. Выберите другую модель и попробуйте снова.",
+  "refusalRunSettingsDefaultUnavailable": "Модель по умолчанию для рабочего пространства не может запускаться на этом сервере. Выберите модель для этого диалога или измените значение по умолчанию в Настройки → Рабочее пространство → Модели.",
+  "refusalModelOverrideInvalid": "Этой модели нет на этом сервере. Выберите модель из списка.",
+  "refusalWorkspaceBudgetInvalid": "Этот бюджет некорректен. Проверьте месячный лимит и порог предупреждения.",
+  "refusalGoalCheckerUnavailable": "Рабочее пространство не может использовать эту модель чекера. Выберите другого чекера.",
+  "refusalConversationChildFork": "Дочерний диалог нельзя ответвить. Вместо этого ответвите основной диалог.",
+  "refusalApprovalAuthorityRequired": "Ответить на этот запрос может только тот, на кого работает этот агент, или администратор рабочего пространства.",
+  "refusalPersonAnswersEveryTime": "Этот вид действия всегда спрашивает. Правило не может его разрешить.",
+  "raiseCapAtMaximum": "{cap} — наибольший лимит, который может быть у запуска.",
+  "refusalTicketAlreadyStarted": "Этот тикет уже начат с ИИ.",
+  "refusalTicketClosed": "Закрытый тикет нельзя начать с ИИ.",
+  "refusalTicketSpaceMissing": "У тикета нет пространства, в котором можно начать диалог.",
   "navConversations": "Пространства",
   "microphonePermissionDenied": "Доступ к микрофону запрещён.",
   "minutesAgo": "{count, plural, one{{count} минуту назад} few{{count} минуты назад} many{{count} минут назад} other{{count} минут назад}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Ещё",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Имя",
-  "nameAndTitleRequired": "Имя и название обязательны.",
   "nameAndUrlRequired": "Имя и URL обязательны",
   "nameLabel": "Имя",
   "nativeSandboxAvailable": "Нативная песочница доступна на {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Не выбрано активное рабочее пространство или репозиторий.",
   "noActiveWorkspaceCreate": "Нет активного рабочего пространства",
   "noActiveWorkspaceGithub": "Нет активного рабочего пространства с репозиторием GitHub.",
-  "noAgents": "Нет агентов",
   "noArticlesYet": "Пока нет статей",
   "noArticlesYetBody": "Статьи из ваших лент появятся здесь.",
   "noExecutionLogsYet": "Пока нет журналов выполнения",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Нет подходящих Google Fonts.",
   "noMemoryData": "Пока нет данных памяти",
   "noMessagesYet": "Пока нет сообщений",
-  "noModelsAdvertised": "Этот адаптер не объявил модели.",
   "noOpenPullRequests": "Нет открытых pull request",
   "noPolicies": "Пока нет политик",
   "noReposInWorkspaceYet": "В этом рабочем пространстве пока нет репозиториев",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Сохранённые статьи появятся здесь.",
   "noSystemFonts": "Системные шрифты не обнаружены.",
   "noWorkingMemory": "Пока нет заметок рабочей памяти.",
-  "noneAllRoles": "Нет (все роли)",
   "notAvailable": "Недоступно",
   "notConfiguredLabel": "Не настроено.",
   "notFoundLabel": "Не найдено",
@@ -2552,7 +2537,6 @@
   "openLabel": "Открыть",
   "openOnGithub": "Открыть на GitHub",
   "openStatus": "Открыто",
-  "optionalPersonaDescription": "Необязательное описание персоны",
   "otherLabel": "Другое",
   "ownerOrganization": "Владелец / организация",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Пройдено",
   "pasteValueHere": "Вставьте значение",
-  "persona": "Персона",
   "policies": "Политики",
   "policiesHint": "Политики появятся здесь, когда агенты повысят факты.",
   "policy": "Политика",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Нет доступа",
-  "reportsTo": "Руководитель",
   "reposCount": "Репозитории ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Запросить изменения",
   "requested": "Запрошено",
   "requestedChanges": "Запрошены изменения",
-  "requiredRoleOptional": "Обязательная роль (необязательно)",
   "requirements": "Требования",
   "reset": "Сбросить",
   "resolved": "Разрешено",
@@ -2687,7 +2668,6 @@
   "running": "Выполняется",
   "runningLabel": "выполняется",
   "runs": "Запуски",
-  "runsLabel": "Запуски",
   "sandboxBackendNativeLabel": "Нативная песочница",
   "sandboxBackendMicrovmLabel": "Изолированная VM",
   "sandboxBackendNoneLabel": "Без изоляции",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Поиск GIF",
   "searchGifsHint": "Искать в KLIPY",
   "searchInDiffHint": "Поиск в diff…",
-  "searchOrTypeModel": "Найдите или введите имя модели…",
   "searchPlaceholder": "Поиск…",
   "searching": "Идёт поиск…",
   "secondsAgo": "{count, plural, one{{count} секунду назад} few{{count} секунды назад} many{{count} секунд назад} other{{count} секунд назад}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Выберите адаптер",
-  "selectAdapterFirst": "Сначала выберите адаптер",
-  "selectAgentToReportTo": "Выберите агента для отчёта…",
-  "selectAnAgent": "Выберите агента",
   "selectConversation": "Выберите беседу",
   "selectLabel": "Выбрать",
-  "selectRunner": "Выберите раннер",
   "semanticSearch": "Семантический поиск",
   "send": "Отправить",
   "sendFirstMessage": "Отправьте первое сообщение",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Источники",
+  "skillsGroupWorkspace": "Рабочее пространство",
+  "skillsGroupRepositories": "Репозитории",
+  "skillsRepoSkillReadOnly": "Этот навык поставляется в {repo}, поэтому меняется там. Каждый запуск в этом рабочем пространстве может его использовать.",
   "skillSourcesDisclaimer": "Скиллы устанавливаются из добавленных репозиториев GitHub. Метаданные репозитория ненадёжны — реальный сигнал безопасности даёт антивирусная проверка.",
   "skillSourcesEmpty": "Нет репозиториев скиллов",
   "skillSourcesEmptyHint": "Добавьте репозиторий GitHub, чтобы просмотреть его скиллы.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "Карантин",
   "skillPreviewVerdictWarn": "Предупреждение",
   "skillQuarantineWarning": "Сканер поместил этот скилл в карантин. Установка запускает код на вашем компьютере. Продолжайте, только если доверяете источнику и просмотрели находки.",
-  "skillDetachedFromAgents": "В карантине и отключён от агентов: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Не сканировался",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Вручную",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Подключение",
   "onboardingStepWorkspace": "Рабочее пространство",
   "onboardingStepSandbox": "Песочница",
-  "onboardingStepAdapter": "Адаптер",
   "onboardingStepVoice": "Голос",
   "stop": "Остановить",
   "stopped": "Остановлено",
-  "strictIdentityCheck": "Строгая проверка идентичности",
   "success": "Успех",
   "successLabel": "Успех",
   "suggestion": "Предложение",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Системное по умолчанию",
   "systemFonts": "Системные шрифты",
   "systemPrompt": "Системный промпт",
-  "systemPromptLabel": "Системный промпт",
   "talkToControlCenter": "Говорите с Control Center.",
   "taskMentionSection": "Задача",
   "testLabel": "Тест",
@@ -2994,7 +2960,6 @@
   "unavailable": "Недоступно",
   "unifiedDiff": "Объединённый diff",
   "unknownAuthor": "Неизвестный",
-  "unnamedAgent": "Безымянный агент",
   "updateLabel": "Обновить",
   "updateToken": "Обновить токен",
   "updatedDaysAgo": "Обновлено {count} дн. назад",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "например, обзор спринта",
   "meetingTemplateInstructionsLabel": "Инструкции",
   "meetingTemplateInstructionsHint": "Как ИИ должен структурировать эти заметки и на чём делать акцент?",
+  "agentAssistant": "Ассистент",
   "workingMemory": "Рабочая память",
   "workspaceName": "Название рабочего пространства",
   "workspaceScopedSkills": "Файлы навыков рабочего пространства, прикреплённые к агентам.",
   "workspaces": "Рабочие пространства",
-  "writePrivateNotes": "Личные заметки, наблюдения, планы...",
+  "conversationWorkingMemoryHint": "Заметки, наблюдения и планы, которые запуски этого разговора сохраняют между ходами…",
   "writeSkillContent": "Напишите содержимое навыка здесь (Markdown)…",
   "yearsAgo": "{count, plural, one{{count} год назад} few{{count} года назад} many{{count} лет назад} other{{count} лет назад}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Оставьте пустым, чтобы не ограничивать. Лишние запуски ждут в очереди и стартуют, когда освобождаются слоты.",
   "pipelineRunSettingsMaxParallelHint": "Без ограничений",
   "pipelineRunSettingsMaxParallelInvalid": "Введите целое число не меньше 1 или оставьте пустым, чтобы не ограничивать.",
+  "pipelineRunSettingsCostCap": "Лимит затрат на запуск",
+  "pipelineRunSettingsCostCapHint": "Без лимита",
+  "pipelineRunSettingsCostCapHelp": "В долларах. Запуск, который его достигнет, задерживается, пока кто-то не повысит лимит. Оставьте поле пустым, чтобы лимита не было.",
+  "pipelineRunSettingsCostCapInvalid": "Введите сумму больше нуля, не больше {ceiling}, или оставьте поле пустым.",
   "pipelineRunSettingsInputsTitle": "Входные данные",
   "pipelineRunSettingsAddInput": "Добавить поле",
   "pipelineRunSettingsNoInputs": "Пока нет входных данных.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Команды",
-  "teamsAddTeam": "Добавить команду",
-  "teamsLoadError": "Не удалось загрузить команды",
-  "teamsEmptyTitle": "Команд пока нет",
-  "teamsEmptyDescription": "Объединяйте агентов в команды: работа для команды идёт через лидера, который делегирует.",
-  "teamCreateTitle": "Новая команда",
-  "teamEditTitle": "Изменить команду",
-  "teamNameLabel": "Название команды",
-  "teamNameHint": "напр. Frontend",
-  "teamDescriptionLabel": "Описание",
-  "teamDescriptionHint": "За что отвечает эта команда",
-  "teamLeaderLabel": "Лидер",
-  "teamLeaderHelp": "Координатор, который получает работу команды и делегирует подходящему участнику.",
-  "teamNoLeader": "Без лидера",
-  "teamInstructionsLabel": "Рабочие инструкции",
-  "teamInstructionsHelp": "Добавляются к брифингу лидера — договорённости команды, эскалация, тон.",
-  "teamInstructionsHint": "Необязательно",
-  "teamSaved": "Команда сохранена",
-  "teamMembersError": "Не удалось загрузить участников",
-  "teamMemberCount": "{count, plural, =0{Нет участников} one{{count} участник} few{{count} участника} many{{count} участников} other{{count} участника}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Добавить участника",
-  "teamAddMemberTitle": "Добавить участников",
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Все агенты уже в этой команде.",
-  "teamRemoveMember": "Убрать из команды",
-  "teamLeaderBadge": "Лидер",
-  "teamUnknownAgent": "Неизвестный агент",
-  "teamMembersEmpty": "Пока нет участников",
-  "teamMembersEmptyDescription": "Добавьте агентов, чтобы лидеру было кому делегировать.",
-  "teamSelectPrompt": "Выберите команду",
-  "teamSelectPromptDescription": "Выберите команду из списка или создайте новую.",
-  "teamDeleteTitle": "Удалить команду?",
-  "teamDeleteBody": "{name} будет удалена. Агенты команды не изменятся.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Есть лидер",
   "pipelinesNav": "Конвейеры",
   "pipelinesTitle": "Конвейеры",
-  "pipelinesSubtitle": "Редактор с перетаскиванием для конвейеров, которые оркестрируют агентов.",
+  "pipelinesSubtitle": "Редактор с перетаскиванием для конвейеров, которые связывают запуски агентов, проверки и одобрения.",
   "pipelinesNew": "Новый конвейер",
   "pipelinesEmpty": "Пока нет конвейеров. Создайте первый, чтобы начать.",
   "pipelineBuiltInBadge": "Встроенный",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Триггеры",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Добавить триггер",
-  "pipelineOnEvent": "По событию",
   "nodeConfigTitle": "Настройки узла",
   "nodeConfigLabel": "Метка",
   "nodeConfigRoomFromNode": "Открыто узлом {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "С чего начинает вызванный конвейер. Введите значение или плейсхолдер в двойных фигурных скобках, чтобы передать значение из этого запуска. Плейсхолдер без других символов передаёт значение как есть, поэтому список остаётся списком. Они имеют приоритет над входными ключами с таким же именем.",
   "nodeConfigCallInputName": "Имя поля",
   "nodeConfigCallInputValue": "Значение",
-  "nodeSectionTask": "Агент и промпт",
+  "pipelineNodeSectionPrompt": "Промпт",
+  "pipelineAgentsSection": "Агенты",
+  "pipelineAgentsNoneLinked": "Узел «Агент» не связан. Перетащите от порта узла «Агент» к нижнему краю этого узла, чтобы связать их.",
+  "pipelineAgentsResolved": "Запускается с: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "модель рабочего пространства по умолчанию",
+  "pipelineAgentModelUnsetDefault": "Модель рабочего пространства по умолчанию",
+  "pipelineAgentModelUnsetLinked": "Модель связанных агентов",
+  "pipelineAgentSkillsAllShort": "все навыки",
+  "pipelineAgentSkillsSome": "{count, plural, =0{нет навыков} one{{count} навык} few{{count} навыка} many{{count} навыков} other{{count} навыка}}",
+  "pipelineAgentDefineHere": "Задать здесь",
+  "pipelineAgentDefineHereHelp": "Применяется поверх связанных узлов «Агент»: его промпт идёт после их промптов, его модель важнее, а его навыки добавляются к их навыкам.",
+  "pipelineAgentsNotAnAgent": "Не узел «Агент» этого конвейера",
+  "pipelineAgentsMoveUp": "Переместить выше",
+  "pipelineAgentsMoveDown": "Переместить ниже",
+  "pipelineAgentsOpen": "Показать узел",
+  "pipelineAgentsUnlink": "Отвязать",
+  "pipelineAgentNodeTitle": "Агент",
+  "pipelineAgentEyebrow": "Агент",
+  "pipelineAgentDragToLink": "Перетащите на узел, чтобы связать этого агента",
+  "pipelineAgentTileSemantics": "Узел «Агент» {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Связан с",
+  "pipelineAgentUsedByNone": "Ни один узел пока не запускает этого агента.",
+  "pipelineAgentName": "Имя",
+  "pipelineAgentNameHint": "Ревьюер",
+  "pipelineAgentPrompt": "Инструкции",
+  "pipelineAgentPromptHelp": "Кто этот агент и как он работает. Идёт перед промптом каждого узла, который его запускает.",
+  "pipelineAgentPromptHint": "Вы проверяете пул-реквесты на корректность и безопасность.",
+  "pipelineAgentModel": "Модель",
+  "pipelineAgentSkills": "Навыки",
+  "pipelineAgentSkillsAll": "Предоставить все навыки",
+  "pipelineAgentSkillsAllHelp": "Включает навыки, добавленные позже.",
+  "pipelineAgentSkillsSearch": "Поиск навыков",
+  "pipelineAgentSkillsCount": "{total, plural, one{выбрано {selected} из {total}} few{выбрано {selected} из {total}} many{выбрано {selected} из {total}} other{выбрано {selected} из {total}}}",
+  "pipelineAgentSkillsSelectAll": "Выбрать все",
+  "pipelineAgentSkillsSelectNone": "Снять выбор",
+  "pipelineAgentSkillsWorkspaceGroup": "Рабочее пространство",
+  "pipelineAgentSkillsWorkspaceEmpty": "Навыки рабочего пространства не установлены.",
+  "pipelineAgentSkillsMissingGroup": "Больше недоступно",
+  "pipelineIssueAgentMissing": "Этот узел запускает агента, но не называет его. Свяжите узел «Агент» или задайте агента здесь.",
+  "pipelineIssueAgentRefInvalid": "Связывает «{name}», который не является узлом «Агент» этого конвейера.",
+  "pipelineIssueAgentNodeEmpty": "Этот узел «Агент» ничего не задаёт. Добавьте инструкции, модель или навыки.",
+  "pipelineIssueAgentNodeUnlinked": "Ни один узел не запускает этого агента. Свяжите его с узлом, который запускает агента, или удалите его.",
+  "pipelineIssueAgentLinkMisplaced": "Этот узел не запускает агента, поэтому не может связывать или задавать его.",
+  "pipelineIssueAgentNodeWired": "Узел «Агент» никогда не запускается в потоке. Свяжите его с входом агента у узла вместо соединения проводом.",
+  "pipelineIssueAgentSkillInvalid": "«{ref}» не является ссылкой на навык.",
+  "pipelineIssueAgentModelIncomplete": "Выберите модель вместе с её провайдером.",
+  "pipelineIssueError": "Ошибка",
+  "pipelineIssueWarning": "Предупреждение",
+  "pipelineIssuesBlocking": "{count, plural, one{{count} узел для исправления} few{{count} узла для исправления} many{{count} узлов для исправления} other{{count} узла для исправления}}",
+  "pipelineIssuesWarnings": "{count, plural, one{{count} узел для проверки} few{{count} узла для проверки} many{{count} узлов для проверки} other{{count} узла для проверки}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (недоступна)",
+  "modelFieldLabel": "Модель",
   "nodeSectionGoal": "Бюджет и условия",
   "nodeSectionData": "Входы и выход",
   "nodeSectionFlow": "Когда запускается",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Запускать, когда",
   "nodeConfigStartWhenAny": "Завершился любой входящий шаг",
   "nodeConfigStartWhenAll": "Завершились все входящие шаги",
-  "nodeConfigAgent": "Агент",
-  "nodeConfigAgentHint": "Выберите агента…",
   "nodeConfigInputKeys": "Входные ключи (через запятую)",
   "nodeConfigInputKeysHelp": "Ключи состояния, которые потребляет этот узел. Используются для подстановки плейсхолдеров в промпт.",
   "nodeConfigRepos": "Репозитории для клонирования",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Репозиторий",
   "pipelineRunNoRepos": "В этом рабочем пространстве пока нет репозиториев.",
   "ticketingProvider": "Провайдер тикетов",
-  "connectGitHubAndTicketing": "Подключите хост кода, чтобы Control Center мог читать ваши pull requests, issues и ревью. При необходимости подключите провайдера тикетов. Учётные данные хранятся на вашем сервере, а не на этой машине.",
+  "connectGitHubAndTicketing": "Подключите хост кода, чтобы Control Center мог читать ваши pull requests, issues и ревью. Учётные данные хранятся на вашем сервере, а не на этой машине.",
   "triggerEventTicketAssigned": "Тикет назначен",
   "triggerEventTicketCreated": "Тикет создан",
   "triggerEventTicketStatusChanged": "Статус тикета изменён",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Тикет успешно завершается.",
   "triggerTicketFailedHelp": "Запуск агента не удался, и тикет помечается как неудачный.",
   "triggerTicketCancelledHelp": "Тикет отменяется и не продолжится.",
-  "triggerBudgetCrossedHelp": "Превышен лимит расходов рабочего пространства или агента.",
+  "triggerBudgetCrossedHelp": "Превышен лимит расходов рабочего пространства.",
   "triggerTicketAssignedHelp": "Тикет назначается человеку, агенту или команде.",
   "triggerMeetingRecordingStoppedHelp": "Запись встречи заканчивается.",
   "triggerSkillUpdatedHelp": "Навык устанавливается или обновляется.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Назначить…",
-  "sectionMembers": "Участники",
-  "sectionAgents": "Агенты",
   "notificationsTitle": "Уведомления",
   "notificationsTooltip": "Уведомления",
   "notificationsEmpty": "Вы всё просмотрели",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Отметить как непрочитанное",
   "notificationsEntryActions": "Действия с уведомлением",
   "markAllRead": "Отметить все как прочитанные",
-  "teamsNav": "Команды",
   "noWorkspace": "Нет рабочего пространства",
   "selectWorkspace": "Выберите рабочее пространство",
   "navMemory": "Память",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Загрузка проверок…",
   "noChecksYet": "Проверки ещё не запускались",
   "noChangesToReview": "Нет изменений для ревью",
-  "checksFailingCount": "{count} не пройдено",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Показать ещё",
   "showLess": "Показать меньше",
   "backToPullRequests": "Назад к pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Переименуйте рабочее пространство и измените его метку — выберите слева, чтобы править.",
-  "workspaceCount": "{count, plural, =0{Нет рабочих пространств} one{{count} рабочее пространство} few{{count} рабочих пространства} many{{count} рабочих пространств} other{{count} рабочих пространств}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Нет репозиториев} one{{repos} репозиторий} few{{repos} репозитория} many{{repos} репозиториев} other{{repos} репозиториев}} · {agents, plural, =0{0 агентов} one{{agents} агент} few{{agents} агента} many{{agents} агентов} other{{agents} агентов}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Нет репозиториев} one{{repos} репозиторий} few{{repos} репозитория} many{{repos} репозиториев} other{{repos} репозитория}} · {members, plural, one{{members} участник} few{{members} участника} many{{members} участников} other{{members} участника}}",
+  "workspaceFactMembers": "Участники",
   "identity": "Идентичность",
   "uploadImage": "Загрузить изображение",
   "failedToSaveLogo": "Не удалось сохранить изображение логотипа. Убедитесь, что приложение может прочитать выбранный файл.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Удерживайте, чтобы остановить запись",
   "meetingToolbarSemanticLabel": "Панель записи встречи",
   "orchestrate": "Оркестрировать",
-  "orchestrationUnavailable": "Оркестрация недоступна",
-  "orchestrationApprove": "Утвердить план",
-  "orchestrationReject": "Отклонить",
-  "orchestrationCancel": "Отменить оркестрацию",
-  "orchestrationRolesSummary": "{count} ролей — {hires} новых наймов",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} подтикетов",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Ориентировочная стоимость: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} подтикетов готово",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Предложен",
-  "orchestrationStatusApproved": "Утверждён",
-  "orchestrationStatusExecuting": "Выполняется",
-  "orchestrationStatusSynthesizing": "Синтез",
-  "orchestrationStatusCompleted": "Завершён",
-  "orchestrationStatusFailed": "Сбой",
-  "orchestrationStatusCancelled": "Отменён",
   "messageFailed": "Запуск не удался",
   "turnLimitReached": "Остановлено по лимиту ходов — ответьте, чтобы продолжить",
   "retried": "Повторено",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Таймаут тишины (минуты)",
-  "silenceTimeoutHint": "напр. 15 — завершить запуск, если столько времени нет вывода",
   "transcriptThinking": "Думаю…",
   "transcriptThoughtFor": "Думал {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Агенты",
   "generalSectionTerminals": "Терминалы",
   "generalTodosEmpty": "Пока нет задач",
-  "generalAgentsEmpty": "Нет запущенных агентов",
+  "agentsPanelStopChild": "Остановить {title}",
+  "agentMessageKindQuestion": "Вопрос",
+  "agentMessageKindAnswer": "Ответ",
+  "agentMessageKindProgress": "Прогресс",
+  "agentMessageKindReport": "Отчёт",
+  "agentMessageRowSemantics": "Сообщение от {from} к {to}",
+  "agentMessageOpenConversation": "Открыть {title}",
   "generalTerminalsEmpty": "Нет открытых терминалов",
   "generalSectionBrowsers": "Браузеры",
   "generalSectionComputers": "Компьютеры",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Это было полезно",
   "feedbackNotHelpful": "Это не помогло",
-  "modeChat": "Чат",
+  "modeAgent": "Агент",
   "modePlan": "План",
   "modeReview": "Ревью",
   "modeOrchestrate": "Оркестрация",
+  "modeAgentDescription": "Работает над самой задачей: читает и редактирует файлы, выполняет команды.",
+  "modePlanDescription": "Читает и предлагает план на одобрение. Ничего не меняет, пока вы его не одобрите.",
+  "modeReviewDescription": "Проверяет работу и сообщает о замечаниях. Ничего не меняет.",
+  "modeOrchestrateDescription": "Поручает работу дочерним диалогам и контролирует их. Сам он не может редактировать файлы или выполнять команды.",
   "editorTheme": "Тема редактора",
   "editorThemeDescription": "Импортируйте цветовую тему VS Code, чтобы встроенный diff и редактор совпадали с IDE.",
   "editorThemePasteHint": "Вставьте содержимое JSON-файла цветовой темы VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Ссылка скопирована",
   "agentResponding": "Агент отвечает",
   "agentFinished": "Агент завершил работу",
-  "harnessConnectProviderForModels": "Подключите провайдера, чтобы увидеть модели.",
   "providerSignOut": "Выйти",
   "providerWaitingForDeviceCode": "Ожидание подтверждения кода в браузере…",
   "providerDeviceCodeHint": "Убедитесь, что код совпадает с показанным в браузере, затем подтвердите.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Провайдер",
-  "selectProviderToLogin": "Выберите провайдера для входа",
   "providerLoginFailed": "Не удалось войти: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Студия планов",
-  "plansTitle": "Планы",
-  "plansSubtitle": "Активные планы, документы планов и плейбуки",
-  "plansActiveSection": "Активные планы",
-  "plansDocumentsSection": "Документы планов",
-  "plansPlaybooksSection": "Плейбуки",
-  "plansNoActive": "Пока нет активных планов.",
-  "plansNoDocuments": "Пока нет документов планов.",
-  "plansNoPlaybooks": "Пока нет плейбуков.",
-  "planNotFound": "План не найден.",
-  "planOpenInStudio": "Открыть",
-  "planNodeTitle": "Название",
-  "planNodeDescription": "Описание",
-  "planNodeDescriptionHint": "Что должен делать этот шаг…",
-  "planNodeApplyDescription": "Применить",
-  "planNodeRole": "Роль",
-  "planNodeDependencies": "Зависит от",
-  "planNodeDependenciesHint": "Добавить зависимость",
-  "planNodeDependencyCount": "{count, plural, one{{count} зависимость} few{{count} зависимости} many{{count} зависимостей} other{{count} зависимостей}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Нет зависимостей — шаг запустится сразу после старта плана",
-  "planNodeOutputSchema": "Схема вывода (JSON)",
-  "planNodeEstimate": "Оценка",
-  "planNodeProvenance": "Происхождение",
-  "planNodeAlreadyExecuted": "Уже выполнено — правки создают ответвление плана отсюда.",
-  "planNewNodeTitle": "Новый шаг",
-  "planEstimateNoHistory": "Истории пока нет",
-  "planEstimateBlastUnknown": "Радиус воздействия: неизвестен",
-  "planEstimatePartial": "частично",
-  "planEstimateAction": "Оценить",
-  "planEstimateDuration": "Длительность {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Радиус воздействия: {files} файлов, {symbols} символов",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Утвердить план",
-  "planApproveSelectedNodes": "Утвердить выбранные",
   "planReject": "Отклонить",
-  "planCancel": "Отменить запуск",
-  "planContinueNode": "Продолжить узел",
-  "planTotalNotEstimated": "Ещё не оценено",
-  "planBudgetExceeded": "сверх бюджета",
-  "planBudgetCeiling": "бюджет ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Версии",
-  "planNoRevisions": "Версий пока нет.",
-  "planDiffIdentical": "Нет изменений.",
-  "planDiffGoalChanged": "Цель изменена",
-  "planDiffBudgetChanged": "Бюджет изменён",
-  "planDiffHeader": "Изменения с v{fromRev} на v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Добавлен {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Удалён {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Изменён {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Добавлено ребро: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Удалено ребро: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Добавлена роль: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Удалена роль: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Роль переназначена: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "План перепланирован: вы утвердили v{approved}, сейчас v{current}. Просмотрите изменения перед продолжением.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Фактическая стоимость: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Запустить",
-  "planPlaybookDelete": "Удалить плейбук",
-  "planPlaybookProposed": "План предложен — утвердите его в Plan Studio.",
-  "planPlaybookAnchorTicket": "Якорный тикет",
-  "planPlaybookPickTicket": "Выберите тикет…",
-  "planPlaybookProposeRun": "Предложить план",
-  "planPlaybookRepoHint": "Идентификатор репозитория",
-  "planPlaybookAgentHint": "Идентификатор агента",
-  "planPlaybookRunTitle": "Запуск {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} параметров",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Недавние",
   "cheatSheetTitle": "Сочетания клавиш",
   "cheatSheetGlobal": "Глобальные",
   "cheatSheetThisScreen": "Этот экран",
   "cheatSheetReservedInBrowser": "Зарезервировано браузером",
   "keybindingCheatSheet": "Сочетания клавиш",
-  "runPlaybookLabel": "Запустить плейбук",
-  "playbooksLabel": "Плейбуки",
   "keybindingUndo": "Отменить",
   "keybindingRedo": "Повторить",
   "undone": "Отменено",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Одобрить и запустить",
-  "planStatusDraft": "Черновик",
   "planStatusProposed": "План",
   "planStatusApproved": "План одобрен",
   "planStatusRejected": "План отклонён",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Открыть план",
+  "planTabTitle": "План",
+  "planRefineTitle": "Доработать план",
+  "planRefineHint": "Что нужно изменить?",
+  "planRejectTitle": "Отклонить план",
+  "planRejectReasonHint": "Почему? (необязательно)",
+  "planStepsHeading": "Шаги",
+  "planClarificationsHeading": "Уточнения",
+  "planDependsOn": "Зависит от {steps}",
   "modeDegraded": "Ослаблен",
   "modeDegradedTooltip": "Режим {mode} на {adapter} опирается только на песочницу; собственные файловые инструменты агента не перехватываются.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Копировать",
   "artifactCopied": "Артефакт скопирован",
   "artifactsTabLabel": "Артефакты",
+  "ideTabMemory": "Память",
+  "spaceMemoryEmptyTitle": "У этого пространства пока нет памяти",
+  "spaceMemoryEmptyBody": "Каждый запуск в этом пространстве читает свою память перед стартом. Записывайте решения, соглашения и где что находится, а также прикрепляйте важные тикеты и документы.",
+  "spaceMemoryEmptyReadOnly": "Каждый запуск в этом пространстве читает свою память перед стартом. Её пока никто не написал.",
+  "spaceMemoryWrite": "Написать память",
+  "spaceMemoryEdit": "Изменить",
+  "spaceMemoryEditorHint": "Решения, соглашения, где что находится, открытые вопросы…",
+  "spaceMemoryUpdatedBy": "Обновил {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, one{{count} из {limit} символа} few{{count} из {limit} символа} many{{count} из {limit} символов} other{{count} из {limit} символа}}",
+  "spaceMemoryTooLong": "{over, plural, one{На {over} символ больше лимита. Сократите память и прикрепите документ для более длинного материала.} few{На {over} символа больше лимита. Сократите память и прикрепите документ для более длинного материала.} many{На {over} символов больше лимита. Сократите память и прикрепите документ для более длинного материала.} other{На {over} символа больше лимита. Сократите память и прикрепите документ для более длинного материала.}}",
+  "spaceMemoryReadOnly": "Вы можете читать эту память, но не можете её менять.",
+  "spaceMemoryConflictTitle": "Память изменилась, пока вы её редактировали",
+  "spaceMemoryConflictBody": "Сравните сохранённую версию с вашим черновиком, затем загрузите сохранённую версию или сохраните черновик поверх неё.",
+  "spaceMemoryConflictLatest": "Сохранённая версия",
+  "spaceMemoryConflictDraft": "Ваш черновик",
+  "spaceMemoryConflictReload": "Загрузить сохранённую версию",
+  "spaceMemoryConflictOverwrite": "Сохранить мой черновик поверх",
+  "spaceMemoryAttachmentsTitle": "Прикреплено",
+  "spaceMemoryAttachmentsCount": "{count} из {limit}",
+  "spaceMemoryAttachmentsEmpty": "Прикрепите тикеты и документы, о которых должны знать все запуски в этом пространстве.",
+  "spaceMemoryAttach": "Прикрепить",
+  "spaceMemoryAttachmentsFull": "{limit, plural, one{В памяти может быть не более {limit} вложения. Удалите его, чтобы прикрепить другое.} few{В памяти может быть не более {limit} вложения. Удалите одно, чтобы прикрепить другое.} many{В памяти может быть не более {limit} вложений. Удалите одно, чтобы прикрепить другое.} other{В памяти может быть не более {limit} вложения. Удалите одно, чтобы прикрепить другое.}}",
+  "spaceMemoryAttachmentNotReadable": "Недоступно для вас",
+  "spaceMemoryAttachmentMissing": "Удалено или в корзине",
+  "spaceMemoryKindTicket": "Тикет",
+  "spaceMemoryKindDocument": "Документ",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Прикрепить к памяти пространства",
+  "spaceMemoryPickerSearch": "Поиск тикетов и документов",
+  "spaceMemoryPickerTickets": "Тикеты",
+  "spaceMemoryPickerDocuments": "Документы",
+  "spaceMemoryPickerNoMatches": "Ничего не найдено",
+  "spaceMemoryPickerAttached": "Прикреплено",
+  "spaceMemoryRefusalConflict": "Память изменилась после того, как вы её открыли. Загрузите сохранённую версию и попробуйте снова.",
+  "spaceMemoryRefusalTooLong": "Память слишком длинная. Сократите её и прикрепите документ для более длинного материала.",
+  "spaceMemoryRefusalAttachmentsFull": "В памяти уже максимум вложений. Сначала удалите одно.",
   "artifactsEmptyTitle": "Пока нет артефактов",
   "artifactsEmptyBody": "Когда агент публикует сюда таблицу, график или схему, она появляется в этом списке.",
   "artifactRevisionPickerLabel": "Ревизия",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Последние 30 дней",
   "obsRangeAll": "За всё время",
   "obsAddFilter": "Добавить фильтр",
-  "obsFilterAgent": "Агент",
   "obsFilterModel": "Модель",
   "obsFilterStatus": "Статус",
   "obsFilterRole": "Роль",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Запуски",
   "obsLegendErrors": "Ошибки",
   "obsAgentsTitle": "Агенты",
-  "obsShowAllAgents": "Показать все агенты: {count}",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Показать меньше",
+  "obsShowFewerConversations": "Показать меньше",
+  "obsConversationsTitle": "Разговоры",
+  "obsShowAllConversations": "{count, plural, one{Показать {count} разговор} few{Показать все {count} разговора} many{Показать все {count} разговоров} other{Показать все {count} разговора}}",
+  "obsColConversation": "Разговор",
+  "obsFilterConversation": "Разговор",
   "obsRunsTitle": "Запуски",
   "obsNoRunsInRange": "Нет запусков в этом диапазоне",
   "obsColTime": "Время",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Выполняется",
   "obsStatusCompleted": "Завершён",
   "obsStatusError": "Ошибка",
-  "obsRosterLoadError": "Не удалось загрузить список агентов.",
   "obsRosterEmpty": "Агентов пока нет",
   "obsRosterEmptyDescription": "Запустите агента — он появится здесь в реальном времени: статус, текущий инструмент, токены, стоимость.",
   "obsKillAgent": "Остановить агента",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "На что это рабочее пространство тратит, по роли агента",
   "obsRoleMain": "Основной",
   "obsRoleSubagents": "Субагенты",
-  "obsRoleAdvisor": "Advisor",
-  "obsRoleCaption": "Основной: {main} · субагенты: {sub} · advisor: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Основные: {main} · субагенты: {sub}",
   "obsTotal": "Всего",
   "obsTokenModelTitle": "Модель токенов (5 осей)",
   "obsTokenModelSubtitle": "Все токены, потраченные этим рабочим пространством, по осям",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Простой",
-  "obsAgentStatusParked": "На паузе",
-  "obsAgentStatusAborted": "Прерван",
   "obsAgentKindSub": "Дочерний",
   "noChecksOnCommit": "На этом коммите проверки не запускались.",
   "checksSummaryRunning": "{count, plural, one{Выполняется — {count} задание} few{Выполняется — {count} задания} many{Выполняется — {count} заданий} other{Выполняется — {count} заданий}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Ревью на другом уровне",
   "reviewFindingResolve": "Исправлено",
   "reviewFindingResolveHint": "Отметить замечание как исправленное. Оно перестанет учитываться в ревью.",
+  "reviewConfirmerLabel": "Ревьюер {number}",
   "reviewFindingDismiss": "Отклонить",
   "reviewFindingDismissHint": "Это не настоящая проблема. Ревьюеры больше не будут отмечать такой паттерн в будущих PR.",
   "reviewFindingReopen": "Открыть снова",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Промпт для ИИ-агентов",
   "reviewCopyAiPrompt": "Копировать промпт",
   "settingsWorkspaceAdminOnly": "Изменять это могут только администраторы рабочего пространства.",
+  "settingsModelsTitle": "Модели",
+  "settingsModelsDescription": "Модель и усилие, которые получает запуск, если ничего не задано, а также модель для коротких задач.",
+  "settingsModelsDefaultTitle": "Модель по умолчанию",
+  "settingsModelsDefaultDescription": "Разговоры, узлы конвейеров и расписания без своей модели работают с этой моделью. Разговор может сменить её в любой момент.",
+  "settingsModelsDefaultUnset": "Не задано",
+  "settingsModelsDefaultMissing": "Без модели по умолчанию запуск, который не называет модель, отклоняется, пока кто-нибудь не выберет её.",
+  "settingsModelsSmallTaskTitle": "Модель для коротких задач",
+  "settingsModelsSmallTaskDescription": "Заголовки, сводки и другие короткие задачи используют эту модель. «Автоматически» выбирает быструю модель у провайдера модели по умолчанию.",
+  "settingsModelsSmallTaskAutomatic": "Автоматически",
+  "workspaceBudgetTitle": "Месячный бюджет",
+  "workspaceBudgetDescription": "Максимум, который могут стоить запуски этого рабочего пространства за один календарный месяц (по UTC).",
+  "workspaceBudgetSpentOf": "Потрачено {spent} из {limit} за этот месяц ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "За этот месяц потрачено {spent}. Лимит не задан.",
+  "workspaceBudgetLimitLabel": "Месячный лимит",
+  "workspaceBudgetLimitInvalid": "Введите сумму больше нуля, не больше {max}.",
+  "workspaceBudgetSave": "Сохранить лимит",
+  "workspaceBudgetRemove": "Удалить лимит",
+  "workspaceBudgetHardStopTitle": "Удерживать запуски без участия человека на лимите",
+  "workspaceBudgetHardStopDescription": "Когда расходы месяца достигнут лимита, запуски, которые начинаются без участия человека (расписания, цели, ответы на pull request, отчеты из дочерних диалогов), ждут до 7 дней более высокого лимита или следующего месяца, а агенты не могут создавать дочерние диалоги. Уже идущие запуски завершатся, а сообщение, которое отправляет человек, по-прежнему запускает работу агента. Если выключено, при достижении лимита лишь записывается предупреждение.",
+  "workspaceBudgetBlockedTitle": "Месячный лимит достигнут",
+  "workspaceBudgetBlockedBody": "Запуски без участия человека ждут, а агенты не могут создавать дочерние диалоги. Повысьте или снимите лимит, чтобы они продолжили, или дождитесь следующего месяца.",
   "chatMyAccountsTitle": "Привязанные аккаунты чата",
   "settingsServerSso": "Единый вход",
   "settingsServerSsoDescription": "Вход через SAML и OpenID Connect с подготовкой пользователей",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Аудио",
   "settingsAudioDescription": "Микрофон, диктовка, определение встреч и вывод звукового ландшафта.",
   "audioDevicesSection": "Аудиоустройства",
+  "inputProfileSection": "Профиль ввода",
+  "inputProfileVoiceIsolation": "Изоляция голоса",
+  "inputProfileVoiceIsolationHint": "Ваш голос на первом плане. Музыка, видео и другие звуки вокруг приглушаются перед расшифровкой диктовки и встреч.",
+  "inputProfileStudio": "Студия",
+  "inputProfileStudioHint": "Микрофон без какой-либо обработки. Подходит для тихого помещения или микрофона, который сам очищает звук.",
+  "inputProfileCustom": "Пользовательский",
+  "inputProfileCustomHint": "Выберите обработку самостоятельно.",
+  "inputProfileEchoCancellation": "Подавление эха",
+  "inputProfileEchoCancellationHint": "Убирает из микрофона то, что воспроизводит этот компьютер, чтобы видео или звонок не записывались как ваши слова.",
+  "inputProfileNoiseSuppression": "Шумоподавление",
+  "inputProfileNoiseSuppressionHint": "Приглушает звуки, которые не являются вашим голосом, до расшифровки.",
   "voiceInputBehaviorSection": "Диктовка и встречи",
   "audioOutputDeviceTitle": "Устройство вывода",
   "audioOutputDefaultHint": "Весь звук приложения идёт через системное устройство вывода по умолчанию.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Выберите агентов",
   "newConversation": "Новый разговор",
   "untitledConversation": "Разговор без названия",
   "conversationTitleOptionalHint": "Необязательно — оставьте пустым, и модель заголовков назовёт его автоматически",
   "contentSynthesizerUnavailable": "Агента Content synthesizer нет, или у него нет рабочего раннера",
-  "conversationNeedsAgent": "Упомяните агента через @, чтобы начать этот разговор",
   "conversationTitleGenerate": "Сгенерировать",
   "conversationTitleNoMessages": "Сначала отправьте сообщение. Название создаётся по нему.",
   "conversationTitleGenerateFailed": "Не удалось сгенерировать название. Попробуйте ещё раз.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Определения инструментов",
   "contextSegmentMcpTools": "MCP и динамические инструменты",
   "contextSegmentDeferredTools": "Инструменты по требованию",
-  "contextSegmentSubagents": "Определения субагентов",
+  "contextSegmentSubagents": "Дочерние диалоги",
   "contextSegmentMemory": "Память",
   "contextSegmentConversation": "Диалог",
   "contextSegmentRunner": "Промпт исполнителя, инструменты и работа хода",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Вверх",
   "accountPoolMoveDown": "Вниз",
   "accountPoolUsingAll": "Пока ничего не привязано — используются все учётные записи в этом порядке.",
-  "accountPoolInheriting": "Наследуются учётные записи рабочего пространства.",
-  "accountPoolResetToWorkspace": "Сбросить к учётным записям рабочего пространства",
   "accountPoolCoolingOff": "квота исчерпана до {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "вошедшая учётная запись",
-  "agentAccountsTab": "Учётные записи",
-  "agentClaudeAccountsNoticeTitle": "Несколько учётных записей Claude Code",
-  "agentClaudeAccountsNoticeBody": "Этот раннер входит под одной из {count} учётных записей Claude Code на этом хосте. Выберите нужную или чередуйте их на вкладке «Аккаунты».",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Какие учётные записи используют запуски этого агента. Каждый блок сначала наследует выбор рабочего пространства.",
-  "agentAccountsNothingToRotate": "Нечего ротировать — сначала подключите вторую учётную запись или ключ.",
   "failedToPostReply": "Не удалось отправить ответ: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Изменить репозитории",
   "editSpaceReposTitle": "Репозитории пространства",
   "editSpaceReposWarning": "Добавление репозитория извлекает его в это пространство; удаление стирает его папку.",
-  "agentSectionIdentity": "Идентичность",
-  "agentSectionRuntime": "Среда выполнения",
-  "agentSectionGuardrails": "Ограничения",
-  "orgChartReportCount": "{count, plural, one{{count} подчинённый} few{{count} подчинённых} many{{count} подчинённых} other{{count} подчинённых}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Фильтровать команды…",
-  "teamsSummaryWithLeader": "С руководителем",
-  "teamCountLabel": "{count, plural, =0{Нет команд} one{{count} команда} few{{count} команды} many{{count} команд} other{{count} команд}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Удаление {name} стирает его профиль, связи с навыками и историю запусков. Это нельзя отменить.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Сбросить по умолчанию",
-  "newAgent": "Новый агент",
   "newSkill": "Новый навык",
   "newItemAction": "Новый",
   "zoomIn": "Увеличить",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Не удалось записать экспорт",
-  "contextCommandNoAgent": "В этой переписке нет агента, поэтому окно контекста открыть нельзя",
-  "contextCommandNoSuchAgent": "В этой переписке нет агента «{name}». Попробуйте: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Транскрипт скопирован в буфер обмена",
   "messageQueueHint": "Продолжайте вводить, чтобы поставить следующие изменения в очередь",
   "steerNow": "Направить",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Привяжите другой аккаунт в настройках аккаунтов этого агента или рабочего пространства либо очистите список, чтобы использовать аккаунт по умолчанию. Запуск продолжится сам.",
   "accountPoolAllRemoved": "Все аккаунты из этого списка удалены с сервера. Привяжите другой или очистите список.",
   "accountPoolClear": "Очистить список",
-  "selectModel": "Выбрать модель",
-  "allModels": "Все модели",
   "noModelsMatchSearch": "Ни одна модель не соответствует запросу",
-  "useCustomModelId": "Использовать «{id}»",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Бесплатно",
-  "modelOutputTokens": "{tokens} вывода",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} ввод / {output} вывод за 1 млн токенов",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Усилие рассуждения: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Поддерживает усилие рассуждения",
   "profileTeamMembers": "Участников: {count}",
   "noPrsByTeamInWorkspace": "В этом рабочем пространстве нет запросов на слияние от {team}",
   "profilePrStateFilterLabel": "Фильтр запросов на слияние по состоянию",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Окно закроется автоматически после завершения входа.",
   "claudeSignInClosesItselfAll": "Окно закроется автоматически, когда все аккаунты войдут в систему.",
   "transcriptClaudeSignInExpiredTitle": "Срок входа в Claude Code истёк",
-  "transcriptClaudeSignInExpiredBody": "Запуск остановлен, потому что его аккаунт больше не проходит аутентификацию. Войдите снова, затем повторите ход.",
+  "transcriptClaudeSignInExpiredBody": "Запуск остановлен, потому что аккаунт Claude Code не вошёл в систему или его вход больше не работает. Войдите в Настройки → Сервер → Провайдеры моделей, затем повторите ход.",
   "transcriptSignInExpiredTitle": "Срок входа к провайдеру истёк",
-  "transcriptSignInExpiredBody": "Запуск остановлен, потому что учётные данные провайдера больше не работают. Переподключите его в Настройки → Провайдеры, затем повторите ход.",
+  "transcriptSignInExpiredBody": "Запуск остановлен, потому что учётные данные провайдера больше не работают. Переподключите их в Настройки → Сервер → Провайдеры моделей, затем повторите ход.",
   "helpMenuLabel": "Справка",
   "helpWhatsNew": "Что нового",
   "helpReportProblem": "Сообщить о проблеме",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Ключ сменён. Всем, кто входил через Connect, нужно войти снова.",
   "connectCliLabel": "Из терминала",
   "onboardingStepSignIn": "Вход",
+  "onboardingStepTickets": "Тикеты",
+  "onboardingTicketsTitle": "Где хранятся ваши тикеты?",
+  "onboardingTicketsSubtitle": "Храните тикеты в Control Center или работайте с теми, что уже есть у вашей команды в Linear. При работе с Linear войдите в аккаунт, чтобы действия там выполнялись от вашего имени. Это можно изменить позже в разделе Настройки → Рабочее пространство → Интеграции.",
   "onboardingConnectTitle": "Выберите, как люди будут входить",
   "onboardingConnectSubtitle": "Control Center работает с GitHub, Google Calendar, Linear, Slack и поиском GIF через приложения, зарегистрированные у каждого провайдера. Выберите, чьи приложения использует этот сервер. Это можно изменить позже в разделе Настройки → Сервер → Единый вход.",
   "onboardingConnectOwnNext": "Создайте приложение GitHub для этого сервера сейчас или добавьте свои приложения позже в разделе Настройки → Сервер → Единый вход.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Вы",
   "onboardingYouTitle": "Выберите имя пользователя",
   "onboardingYouSubtitle": "Имя пользователя — это то, как вас упоминают люди и как подписывается ваша работа. Позже вы сможете изменить его и отображаемое имя в Настройки → Вы → Профиль.",
+  "onboardingWorkspaceSubtitle": "Назовите первое рабочее пространство: проект, команду или инициативу. Логотип можно добавить сейчас, а репозитории подключить позже в Настройки → Рабочее пространство → Репозитории.",
+  "onboardingSandboxSubtitle": "Агенты работают внутри песочницы и не могут затронуть остальную часть вашего компьютера. Этот шаг можно пропустить и включить позже в Настройки → Сервер → Песочница.",
+  "onboardingVoiceSubtitle": "Выберите модель речи и установите её, чтобы диктовать сообщения в поле ввода. Parakeet TDT v3, рекомендуемая модель, быстрая и многоязычная, работает на вашем сервере. Этот шаг можно пропустить и включить позже в Настройки → Сервер → Модели голоса и встреч.",
   "signInErrorAccountAlreadyBound": "Этот аккаунт {provider} уже подключён к другому человеку на этом сервере. Войдите с другим аккаунтом {provider}.",
   "forgeTokenExpiresOn": "Токен истекает {date}",
   "forgeTokenExpiredOn": "Срок действия токена истёк {date}. Вставьте новый, чтобы продолжить работу.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Введите URL с http или https, без имени пользователя, пароля и #fragment.",
   "mcpServerEnvLabel": "Переменные окружения",
   "mcpServerHeadersLabel": "Заголовки",
+  "mcpServerOauthClientTitle": "Клиент OAuth",
+  "mcpServerOauthClientDescription": "Только для сервера, который пускает только клиента, зарегистрированного в нём заранее. Оставьте поле пустым, и Control Center зарегистрируется сам.",
+  "mcpServerOauthClientSecretStored": "Секрет сохранён. Введите новый, чтобы заменить его.",
+  "mcpServerOauthClientInvalid": "Введите ID клиента без пробелов. Секрет клиента требует ID клиента.",
+  "mcpServerRegistrationRefused": "Этот сервер пускает только клиентов, зарегистрированных в нём заранее. Измените сервер и введите ID клиента OAuth.",
   "mcpServerSecretsDescription": "Значения сохраняются как секреты и больше не показываются.",
   "mcpServerHeadersExample": "Например, заголовок Authorization с bearer-токеном.",
   "mcpServerEnvAdd": "Добавить переменную",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Сервер не знает один из этих лимитов.",
   "codeModeRefusedLimitOutOfRange": "Один из этих лимитов выходит за пределы допустимого сервером.",
   "codeModeRefusedUnknownSetting": "Сервер не распознал эту настройку.",
+  "runsPageTitle": "Запуски",
+  "runsPageSubtitle": "Все запуски агентов в этом рабочем пространстве, сначала новые: на какой модели они шли, как завершились и их логи.",
+  "runsFilterSpace": "Пространство",
+  "runsFilterConversation": "Разговор",
+  "runsFilterRole": "Роль",
+  "runsFilterChildrenOf": "Дочерние диалоги: {title}",
+  "runsFilterModel": "Модель",
+  "runsFilterStatus": "Статус",
+  "runsFilterEndReason": "Как завершился",
+  "runsFilterAll": "Все",
+  "runsFilterClear": "Сбросить фильтры",
+  "runsEmpty": "Нет подходящих запусков",
+  "runsEmptyDescription": "Запуски появляются здесь, как только агент начинает работу.",
+  "runsLoadOlder": "Загрузить старые запуски",
+  "runsAllLoaded": "Нет более старых запусков",
+  "runsLoadOlderFailed": "Не удалось загрузить старые запуски: {reason}",
+  "runsRowLabel": "Запуск в {conversation}, {status}, начат {started}",
+  "runsDurationRunning": "Выполняется",
+  "runEndCompleted": "Завершён",
+  "runEndError": "Сбой",
+  "runEndStoppedByUser": "Остановлен человеком",
+  "runEndBudget": "Достигнут бюджет",
+  "runEndSilence": "Затих",
+  "runEndUsageLimit": "Лимит использования",
+  "runEndServerStopped": "Сервер остановлен",
+  "runEndArchived": "Остановлено: его диалог был архивирован",
+  "runDetailBack": "Все запуски",
+  "runDetailNotFound": "Этот запуск недоступен",
+  "runDetailStarted": "Начат",
+  "runDetailEnded": "Завершено",
+  "runDetailDuration": "Длительность",
+  "runDetailModel": "Модель",
+  "runDetailEndReason": "Как завершился",
+  "runDetailConversation": "Разговор",
+  "runDetailOpenConversation": "Открыть разговор",
+  "runDetailError": "Ошибка",
+  "runDetailSummary": "Сводка",
+  "runDetailParent": "Запустил",
+  "runDetailChildren": "Запущенные им запуски",
+  "runDetailTranscript": "Транскрипт",
+  "runDetailRawLog": "Исходный лог",
+  "runDetailLogPath": "Файл лога",
+  "runDetailCopyLogPath": "Копировать путь к логу",
+  "runDetailNoLog": "Этот запуск не записал лог",
+  "runDetailLogTrimmed": "Старые строки обрезал сервер",
+  "runDetailLogFailed": "Не удалось прочитать лог",
+  "runDetailRecord": "Запуск",
+  "agentsPanelViewLogs": "Показать логи",
+  "observabilityRunsButton": "Запуски",
+  "paletteRuns": "Запуски агентов",
   "codeExecutionsTitle": "Выполнения кода",
   "codeExecutionsSubtitle": "Скрипты, которые агенты запускали в этом рабочем пространстве, со всеми вызовами инструментов.",
   "codeExecutionsEmpty": "Здесь ещё не запускался ни один скрипт.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 результат} few{{count} результата} many{{count} результатов} other{{count} результата}}",
   "codeExecutionsScopeRun": "Скрипты одного запуска",
   "codeExecutionsScopeConversation": "Скрипты одного разговора",
-  "codeExecutionsScopeAgent": "Скрипты одного агента",
   "codeExecutionsShowAll": "Показать все",
   "codeExecutionUntitled": "Скрипт без названия",
   "codeExecutionRecord": "Запись",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Начато",
   "codeExecutionFactDuration": "Длительность",
   "codeExecutionFactCalls": "Вызовы инструментов",
-  "codeExecutionFactAgent": "Агент",
   "codeExecutionFactSurface": "Запущен через",
   "codeExecutionSurfaceHarness": "Встроенный агент",
   "codeExecutionSurfaceMcp": "Внешний агент",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Пиковая память",
   "codeExecutionOpenConversation": "Открыть разговор",
   "codeExecutionRunScripts": "Скрипты в этом запуске",
-  "codeExecutionAgentScripts": "Скрипты этого агента",
   "codeExecutionScript": "Скрипт",
   "codeExecutionConsole": "Консоль",
   "codeExecutionOutputTruncated": "Вывод сокращён, чтобы поместиться в сохранённое.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Ревью цели",
   "wakeOriginSchedule": "Расписание",
   "wakeOriginWatch": "Наблюдение",
-  "wakeOriginReplyFrom": "Ответ от {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Ответ от родительского диалога} other{Ответ от {agent}}}",
   "wakeOriginReply": "Ответ",
-  "wakeOriginMessageFrom": "Сообщение от {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Сообщение от родительского диалога} other{Сообщение от {agent}}}",
   "wakeOriginMessage": "Сообщение",
-  "wakeOriginWorkFinishedBy": "Готовая работа от {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Готовая работа от родительского диалога} other{Готовая работа от {agent}}}",
   "wakeOriginWorkFinished": "Готовая работа",
   "wakeOriginLimitReset": "Сброс лимита",
   "wakeOriginRecovery": "Восстановление",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Ревью улучшений",
   "wakeKindStopped": "Задержано, потому что человек остановил запуск.",
   "wakeKindAttempts": "Доставка не удалась трижды.",
-  "wakeKindAgentDeleted": "Агент больше не существует.",
-  "wakeKindAgentNotDispatchable": "Агент выведен из работы.",
-  "wakeKindAgentPaused": "Агент на паузе.",
+  "wakeKindAgentDeleted": "Диалог больше не существует.",
+  "wakeKindAgentNotDispatchable": "Дочерний диалог был закрыт.",
+  "wakeKindConversationArchived": "Диалог архивирован.",
   "wakeKindPersonRemoved": "Человек, от имени которого действует пробуждение, покинул рабочее пространство.",
   "wakeKindBudgetBlocked": "Бюджет блокирует запуск.",
   "wakeKindTakeOver": "Человек взял рабочее дерево на себя.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "Перезапуск сервера остановил запуск.",
   "wakeKindServerRestarted": "Сервер перезапустился во время запуска человека.",
   "wakeKindGuardFailed": "Проверка перед доставкой не прошла.",
-  "wakeKindLimit": "Ожидание на лимите использования у провайдера.",
+  "wakeKindLimit": "Ожидание сброса лимита использования у провайдера.",
   "wakeKindLimitRunLive": "Ожидание окончания запуска на лимите использования.",
   "wakeKindWakeMissed": "Пропущено, пока сервер был выключен.",
   "wakeKindPipelineRunEnded": "Его запуск конвейера завершился.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Отправить задержанные сообщения",
   "heldSteeringDelete": "Удалить задержанное сообщение",
   "heldSteeringReleased": "{count, plural, =0{Ничего не было задержано.} one{Отправлено {count} задержанное сообщение.} few{Отправлено {count} задержанных сообщения.} many{Отправлено {count} задержанных сообщений.} other{Отправлено {count} задержанных сообщения.}}",
-  "workAgentUnknown": "агент",
-  "workFeedWoke": "{count, plural, one{Запущен агент {agent} для {count} ожидающего элемента} few{Запущен агент {agent} для {count} ожидающих элементов} many{Запущен агент {agent} для {count} ожидающих элементов} other{Запущен агент {agent} для {count} ожидающих элементов}}",
-  "workFeedWakeSkipped": "Пробуждение для {agent} не доставлено.",
-  "workFeedWakeMissed": "Пробуждение для {agent} пропущено, пока сервер был выключен.",
-  "workFeedScheduleCreated": "Расписание задано для {agent}.",
-  "workFeedScheduleEnded": "Расписание для {agent} завершено.",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{Запущен чекер} unnamed{Запущен агент этого диалога} other{Запущен агент {agent}}}} few{{who, select, checker{Запущен чекер для {count} ожидающих элемента} unnamed{Запущен агент этого диалога для {count} ожидающих элемента} other{Запущен агент {agent} для {count} ожидающих элемента}}} many{{who, select, checker{Запущен чекер для {count} ожидающих элементов} unnamed{Запущен агент этого диалога для {count} ожидающих элементов} other{Запущен агент {agent} для {count} ожидающих элементов}}} other{{who, select, checker{Запущен чекер для {count} ожидающих элемента} unnamed{Запущен агент этого диалога для {count} ожидающих элемента} other{Запущен агент {agent} для {count} ожидающих элемента}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Пробуждение для чекера не доставлено.} unnamed{Пробуждение для агента этого диалога не доставлено.} other{Пробуждение для {agent} не доставлено.}}",
+  "workFeedWakeMissed": "{who, select, checker{Пробуждение для чекера пропущено, пока сервер был выключен.} unnamed{Пробуждение для агента этого диалога пропущено, пока сервер был выключен.} other{Пробуждение для {agent} пропущено, пока сервер был выключен.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Расписание задано для агента этого диалога.} other{Расписание задано для {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Расписание агента этого диалога завершено.} other{Расписание для {agent} завершено.}}",
   "workFeedOpenSchedule": "Открыть расписание",
-  "workFeedNoteFromAgent": "{agent} оставил себе заметку своими словами:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Агент этого диалога оставил себе заметку своими словами:} other{{agent} оставил себе заметку своими словами:}}",
   "workFeedNoteFromPerson": "Напоминание, которое задал человек:",
   "workFeedLimitParkHeld": "Приостановлено на лимите использования у {provider}. Лимит сбрасывается в {time}.",
   "workFeedLimitParkPending": "Приостановлено на лимите использования у {provider}. Продолжится в {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Больше не ждёт на лимите использования у {provider}.",
   "workFeedLimitParkResume": "Продолжить",
   "workFeedLimitParkCancel": "Отменить",
-  "workFeedStillInFlight": "Состояние передано агенту {agent} после сжатия",
+  "workFeedStillInFlight": "{who, select, unnamed{Состояние передано агенту этого диалога после сжатия} other{Состояние передано агенту {agent} после сжатия}}",
   "workFeedShowDetails": "Показать подробности",
   "workFeedHideDetails": "Скрыть подробности",
   "workFeedCommandRefused": "Команда отклонена.",
@@ -9911,7 +9594,7 @@
   "wakeRuleRefusalLineageEnded": "Эта цепочка пробуждений израсходовала свои запуски или время.",
   "wakeRuleRefusalWatchTargetUnreadable": "Вы не можете прочитать, за чем это будет наблюдать.",
   "wakeRuleRefusalExpiryRequired": "Укажите окончание, например --days 3.",
-  "wakeRuleRefusalLimitReached": "В этом разговоре уже максимум допустимых расписаний.",
+  "wakeRuleRefusalLimitReached": "В этом диалоге уже максимум допустимых расписаний.",
   "wakeRuleRefusalInvalidWhen": "Не удалось разобрать время.",
   "wakeRuleRefusalNoteTooLong": "Заметка слишком длинная.",
   "wakeRuleRefusalExpiryTooLong": "Окончание слишком далеко.",
@@ -9921,7 +9604,7 @@
   "wakeRuleRefusalRuleEnded": "Это расписание уже завершено.",
   "wakeRuleRefusalNotYours": "Это расписание принадлежит другому человеку.",
   "workRefusalUnknown": "Сервер отклонил это:",
-  "goalRefusalAlreadyActive": "В этом разговоре уже есть активная цель.",
+  "goalRefusalAlreadyActive": "В этом диалоге уже есть активная цель.",
   "goalRefusalNotInReview": "Эта цель не ждёт ревью.",
   "goalRefusalEvidenceIncomplete": "Доказательства цели неполны.",
   "goalRefusalClaimPending": "Утверждение, что цель выполнена, ещё проверяется.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Это может сделать только тот человек, который начал цель.",
   "goalRefusalNotPaused": "Сначала приостановите цель.",
   "goalRefusalContractInvalid": "Условия цели нельзя прочитать.",
-  "goalRefusalCheckerUnknown": "Нет агента с таким именем.",
-  "goalRefusalCheckerAmbiguous": "Несколько агентов с таким именем. Укажите его id.",
-  "goalRefusalCheckerIsGoalAgent": "Чекер должен быть другим агентом, а не тем, который выполняет работу.",
   "goalRefusalCommandInvalid": "Эту команду /goal нельзя прочитать.",
   "goalCardWorking": "Работает · сегмент {segment}",
   "goalCardWaiting": "Ожидание следующего пробуждения",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Утверждение о выполнении ждёт проверки.",
   "goalHoldDetailLimitParks": "Слишком часто упиралась в лимиты использования. Просмотрите её и продолжите.",
   "goalHoldDetailInput": "Ожидает ответа в разговоре.",
-  "peerAsksSection": "Запросы",
-  "peerAskTo": "Агенту {agent}",
-  "peerAskKindAsk": "Вопрос",
-  "peerAskKindConsult": "Консультация",
-  "peerAskKindReview": "Ревью",
-  "peerAskStatusPending": "Ожидает",
-  "peerAskStatusAnswered": "Получен ответ",
-  "peerAskStatusFailed": "Ошибка",
-  "peerAskStatusExpired": "Истёк срок",
-  "peerAskStatusCancelled": "Отменён",
-  "peerAskAsked": "Задан {time}",
-  "peerAskExpires": "Истекает {time}",
-  "peerAskPromised": "Обещан ответ",
-  "peerAskBackground": "В фоне",
-  "peerAskCancel": "Отменить запрос",
-  "peerAskAlreadySettled": "Этот запрос уже завершён.",
   "slashHintGoal": "Работать над целью, пока она не будет выполнена. Флаги: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Повторять задачу через интервал или в темпе агента",
   "slashHintSchedule": "Запустить задачу позже: in 2h, в 09:00 или по cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Решение по этому предложению может принять только администратор рабочего пространства.",
   "improvementKindMemoryFact": "Факт памяти",
   "improvementKindPolicy": "Политика",
-  "improvementKindAgentNote": "Заметка агента",
   "improvementKindSkillEdit": "Изменение навыка",
   "improvementKindSkillNew": "Новый навык",
-  "improvementScopeAgent": "Этот агент",
   "improvementScopeRepository": "Этот репозиторий",
   "improvementScopeWorkspace": "Всё рабочее пространство",
   "improvementStatusProposed": "Предложено",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Остановиться и спросить, когда",
   "goalContractStopWhenHint": "Миграция удалит данные",
   "goalContractEditTitle": "Изменить критерии готовности",
-  "goalCheckerTitle": "Кто проверяет эту цель",
   "goalCheckerLabel": "Чекер",
   "goalCheckerNone": "Без отдельного чекера",
   "goalCheckerNoneWeaker": "Без отдельного чекера агент проверяет собственную работу, а это замечает меньше.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Ответственный: {name}",
   "scheduleRunsSkips": "{runs, plural, one{{runs} запуск} few{{runs} запуска} many{{runs} запусков} other{{runs} запуска}}, {skips, plural, =0{без пропусков} one{{skips} пропуск} few{{skips} пропуска} many{{skips} пропусков} other{{skips} пропуска}}",
   "scheduleExpires": "Заканчивается {time}",
+  "scheduleHeldSince": "Задержано с {time}: диалог остановлен. Сообщение в нем или возобновление задержанных пробуждений снова запускает расписание.",
   "scheduleNextFires": "Далее: {times}",
   "schedulesTitle": "Расписания",
   "schedulesSubtitle": "Расписания, циклы и наблюдения, которые пробуждают агентов.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Выберите пространство",
   "scheduleConversationLabel": "Разговор",
   "scheduleConversationHint": "Выберите разговор",
-  "scheduleAgentLabel": "Агент",
-  "scheduleAgentHint": "Выберите, кого пробуждать",
   "scheduleNoteLabel": "С чего начинается каждый запуск",
   "scheduleNoteHint": "Кратко опишите, что изменилось за ночь, и отметьте всё заблокированное.",
   "scheduleExpiresInDays": "Заканчивается через (дней)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Продолжить",
   "scheduleOpenChainRoot": "Открыть первое расписание этой цепочки",
   "scheduleSectionFacts": "Подробности",
-  "scheduleFactAgent": "Пробуждает",
   "scheduleFactConversation": "Где",
   "scheduleConversationUnknown": "Разговор, который вы не можете видеть",
   "scheduleFactOwner": "Ответственный",
   "scheduleNoOwner": "Никто",
   "scheduleFactNextFires": "Следующие срабатывания",
   "scheduleFactNext": "Следующее срабатывание",
+  "scheduleFactHeld": "Задержано",
   "scheduleFactLast": "Последнее срабатывание",
   "scheduleFactRuns": "Запуски",
   "scheduleRunsNoCap": "{count, plural, one{{count} запуск без предела} few{{count} запуска без предела} many{{count} запусков без предела} other{{count} запуска без предела}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Как администратор, решение по этому принимаете вы: это меняет навык или политику для всего рабочего пространства.",
   "improvementNeedsCampaign": "Прежде чем принять это изменение навыка, запустите успешную оценку.",
   "improvementsBackToList": "Все улучшения",
-  "improvementMeta": "{kind} · {scope} · предложил {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Принять",
   "improvementAcceptedDone": "Принято.",
   "improvementReject": "Отклонить",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Лимиты расписаний",
   "dispatchLimitsSubtitle": "Сколько расписаний и наблюдений могут держать агенты и какие значения по умолчанию.",
   "dispatchLimitRange": "От 1 до {max}",
-  "dispatchLimitPerConversation": "На агента в разговоре",
-  "dispatchLimitPerConversationHelp": "Активные или приостановленные расписания, которые один агент может держать в одном разговоре.",
-  "dispatchLimitPerAgent": "На агента",
-  "dispatchLimitPerAgentHelp": "Активные или приостановленные расписания, которые один агент может держать во всём рабочем пространстве.",
+  "dispatchLimitPerConversation": "На диалог",
+  "dispatchLimitPerConversationHelp": "Активные или приостановленные расписания, которые может иметь один диалог.",
   "dispatchLimitPerWorkspace": "В рабочем пространстве",
   "dispatchLimitPerWorkspaceHelp": "Активные или приостановленные расписания во всём рабочем пространстве.",
   "dispatchLimitCostCap": "Лимит стоимости по умолчанию (доллары)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "В {zone}, в часовом поясе выше.",
   "dispatchDigestHourRange": "От 0 до 23",
   "goalRecordCrumb": "Цель",
-  "goalNodeNeedsAgent": "Выберите агента, который ведёт цель.",
   "goalNodeNeedsObjective": "Опишите задачу.",
   "goalNodeContractInvalid": "В условиях есть поле вне лимита; оно не сохранится, пока не будет исправлено.",
   "goalNodeBudget": "Бюджет (доллары)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Задача",
   "pipelineRunGoalStep": "Шаг {step} ведёт цель",
   "pipelineRunOpenGoal": "Открыть цель",
-  "pipelineRunHeldBudget": "Запуск задержан: его оркестрация достигла лимита стоимости.",
+  "pipelineRunHeldBudget": "Запуск задержан: он достиг своего лимита затрат.",
   "pipelineRunHeldOther": "Запуск задержан ({reason}).",
   "pipelineRunHeldSpent": "Потрачено {spent} из {cap}. Повысьте лимит, и запуск продолжится.",
   "pipelineRunRaiseCap": "Повысить лимит",
-  "pipelineRunRaiseCapTitle": "Повысить лимит оркестрации",
+  "pipelineRunRaiseCapTitle": "Повысить лимит затрат запуска",
   "pipelineRunCapRaised": "Лимит повышен. Запуск скоро продолжится.",
   "goalLaunchChecks": "Проверки",
   "goalLaunchChecksHelp": "Команды, которые должны пройти, прежде чем цель сможет завершиться. Необязательно.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Не продолжено после лимита использования у {provider} ({time}).",
   "workFeedCommandRefusedNamed": "Команда /{command} отклонена.",
   "improvementRefusalQueued": "Ревью этого разговора уже ждёт, когда его запустят.",
-  "improvementRefusalAgentNotFound": "Этого агента нет в рабочем пространстве.",
   "workRefusalWakeQueueFull": "Здесь уже ждёт слишком много пробуждений. Попробуйте, когда часть из них запустится.",
-  "orchestrationRefusalCapInvalid": "Новый лимит должен быть выше текущего и уже потраченной суммы, и не больше $1,000.",
-  "orchestrationRefusalCapChanged": "Лимит уже повысил кто-то другой. Проверьте новый лимит и попробуйте снова.",
   "workFeedCapRaised": "{person} повысил лимит запуска с {oldCap} до {newCap}.",
   "workFeedPersonUnknown": "Человек",
   "workFeedApplyIncomplete": "Принятое изменение навыка {skill} не удалось завершить, потому что навык тем временем изменился. Предложение откатили.",
   "workFeedOpenImprovement": "Открыть улучшение",
-  "peerAskFailNoOutput": "Он завершился без ответа.",
-  "peerAskFailRunFailed": "Его запуск завершился с ошибкой.",
-  "peerAskFailStoppedByPerson": "Человек остановил его запуск.",
-  "peerAskFailBudget": "Его запуск достиг бюджета.",
-  "peerAskFailSilence": "Его запуск замолчал и был остановлен.",
-  "peerAskFailUsageLimit": "Его запуск остановился на лимите использования у провайдера.",
-  "peerAskFailNotDelivered": "Вопрос так и не был доставлен.",
   "heldSteeringLimitHeader": "{count, plural, one{{count} сообщение задержано на лимите использования} few{{count} сообщения задержаны на лимите использования} many{{count} сообщений задержано на лимите использования} other{{count} сообщения задержаны на лимите использования}}",
-  "wakeKindRuleFolded": "Его заменило более позднее событие.",
+  "wakeKindRuleFolded": "Его заменило более позднее событие этого же наблюдения.",
   "goalCardWaitingNext": "Ждёт того, что сама настроила · проверит снова к {time}",
   "raiseCapAtMost": "Введите не больше {max}.",
   "raiseCapNowAt": "Теперь лимит — {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "По будням в 09:00",
   "schedulePresetDaily": "Каждый день в 09:00",
   "schedulePresetHourly": "Каждый час, в начале часа",
-  "orchestrationRefusalNotYours": "Изменить это может только человек, от имени которого работает запуск.",
   "heldSteeringLimitNote": "Они будут отправлены, когда человек, для которого работает запуск, продолжит его. Если его не продолжат в течение 7 дней после сброса лимита, они останутся задержаны для этого человека.",
   "heldSteeringLimitResetsAt": "Лимит сбрасывается в {time}. Они будут отправлены, когда человек, для которого работает запуск, продолжит его.",
   "workFeedLimitParkExpires": "Истекает {time}",
-  "workFeedSchedulePaused": "{person} поставил на паузу расписание для {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} поставил на паузу расписание агента этого диалога.} other{{person} поставил на паузу расписание для {agent}.}}",
   "goalCardApproveNotYours": "Одобрить завершение этой цели может только тот, кто запустил конвейер.",
   "goalCardObjective": "Задача",
-  "planNeedsWrite": "Одобрять или менять этот план можно только с доступом на запись ко всем репозиториям этого пространства. Такой доступ может предоставить администратор рабочего пространства.",
   "scheduleSpentWithChain": "{spent} из {cap}, с учётом каждого расписания в его цепочке",
   "mcpServersSettingsSubtitle": "Встроенный MCP-сервер и MCP-серверы, инструменты которых получают запуски агентов в этом рабочем пространстве.",
   "mcpPersonalServers": "Ваши MCP-серверы",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (не проверено)",
   "prRowSelect": "Выбрать {title}",
   "prTableSelectAll": "Выбрать все pull requests",
-  "planVersionRewind": "Откатить к версии {version}",
   "messageAuthorYou": "Вы",
   "systemMessageLabel": "Система: {content}",
   "retryUploadNamed": "Повторить загрузку {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Начало и конец в 24-часовом формате.",
   "settingsMembersInviteAdminOnly": "Пригласить участников может только администратор рабочего пространства.",
   "accountPoolNeedsSecondAccount": "Добавьте второй аккаунт, чтобы настроить ротацию.",
-  "settingsCountOfTotalOn": "{count} из {total} включено",
   "settingsSandboxBackendNeedsSandboxing": "Включите песочницу, чтобы выбрать бэкенд.",
   "settingsPreviewSampleHeading": "Pull request готов к проверке",
   "settingsPreviewSampleBody": "Два агента завершили свои изменения, и все проверки прошли.",

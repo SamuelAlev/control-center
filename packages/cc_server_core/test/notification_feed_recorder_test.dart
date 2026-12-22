@@ -42,7 +42,6 @@ void main() {
       PrMerged(
         prId: 'pr-1',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         occurredAt: DateTime(2026, 8, 16),
       ),
     );
@@ -132,7 +131,6 @@ void main() {
         kind: AgentInputKind.question,
         summary: 'Which database?',
         spaceId: 'space-1',
-        agentId: 'agent-1',
         agentName: 'Ada',
         occurredAt: DateTime(2026, 10, 8),
       ),
@@ -156,7 +154,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'space-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         status: AgentGoalStatus.budgetExhausted,
         hold: null,
         summary: 'Durable /goal stopped: the cost cap was reached.',
@@ -180,7 +177,6 @@ void main() {
         workspaceId: 'ws-1',
         reason: 'Pushing to main is denied by workspace policy',
         spaceId: 'space-1',
-        agentId: 'agent-1',
         agentName: 'Ada',
         actionSummary: 'git push origin main',
         occurredAt: DateTime(2026, 10, 9),

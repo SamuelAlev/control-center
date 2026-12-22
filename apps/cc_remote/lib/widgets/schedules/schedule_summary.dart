@@ -1,12 +1,9 @@
-import 'package:cc_domain/cc_domain.dart' show AgentDto;
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_schedule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_when.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
-import 'package:cc_remote/providers.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -69,9 +66,7 @@ class ScheduleSummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l = AppLocalizations.of(context);
-    final agents = ref.watch(agentsProvider).value ?? const <AgentDto>[];
     final users = ref.watch(remoteUsersProvider).value ?? const {};
-    final agent = agents.where((a) => a.id == rule.agentId).firstOrNull;
     final trigger = scheduleTriggerText(context, rule);
     final caption = CcTypography.caption.copyWith(color: t.textSecondary);
     final ended = rule.status == WakeRuleStatus.ended;
@@ -117,7 +112,6 @@ class ScheduleSummary extends ConsumerWidget {
           WorkCode(codePart),
         ],
         const SizedBox(height: 6),
-        if (agent != null) Text(l.scheduleWakes(agent.name), style: caption),
         Wrap(
           spacing: 10,
           runSpacing: 2,
@@ -142,8 +136,8 @@ class ScheduleSummary extends ConsumerWidget {
               Text(l.scheduleSkipped(rule.skipCount), style: caption),
             Text(
               l.goalMoney(
-                planMoney(context, rule.costMicros),
-                planMoney(context, rule.costCapMicros),
+                formatMoney(context, rule.costMicros),
+                formatMoney(context, rule.costCapMicros),
               ),
               style: caption,
             ),

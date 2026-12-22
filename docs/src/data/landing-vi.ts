@@ -156,11 +156,11 @@ export const vi: LandingCopy = {
       {
         title: "Chuyển đổi tài khoản",
         description:
-          "Chọn tài khoản mà mỗi agent được dùng, rồi chuyển đổi giữa các tài khoản mà không mất ngữ cảnh của lượt chạy.",
+          "Thêm nhiều tài khoản cho một nhà cung cấp, rồi luân phiên giữa chúng mà không mất ngữ cảnh của lần chạy.",
         link: "Quản lý nhà cung cấp mô hình",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Trình chỉnh sửa nhóm tài khoản trong Control Center, hiển thị các tài khoản mà agent có thể dùng.",
+        alt: "Trình chỉnh sửa nhóm tài khoản của Control Center, hiển thị các tài khoản của một nhà cung cấp và cách luân phiên.",
       },
       {
         title: "Hạn mức sử dụng",
@@ -190,13 +190,13 @@ export const vi: LandingCopy = {
         alt: "Giao diện theo dõi hoạt động trong Control Center với các agent đang chạy và thông tin chi tiết về lượt chạy.",
       },
       {
-        title: "Trình chỉnh sửa kỹ năng và agent",
+        title: "Mô hình và kỹ năng",
         description:
-          "Chỉnh sửa kỹ năng trong không gian làm việc và cấu hình mô hình, hướng dẫn, quyền hạn của từng agent.",
+          "Chọn mô hình và mức suy luận cho từng cuộc hội thoại, đặt mặc định của không gian làm việc, và chỉnh sửa kỹ năng của không gian làm việc.",
         link: "Quản lý kỹ năng",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Trình chỉnh sửa kỹ năng và cài đặt agent trong Control Center.",
+        alt: "Trình chỉnh sửa kỹ năng và cài đặt mô hình của Control Center.",
       },
     ],
     supporting: [
@@ -288,13 +288,13 @@ export const vi: LandingCopy = {
       {
         question: "Tôi kiểm soát một lượt chạy của agent đến mức nào?",
         answer:
-          "Mỗi cuộc trò chuyện có thể dùng Chỉ đề xuất, Hành động khi được duyệt hoặc Hành động tự do. Quyền và sandbox vẫn giới hạn thao tác được phép; yêu cầu phê duyệt không có người duyệt sẽ bị từ chối. Hạn mức ngân sách mềm thì cảnh báo, hạn mức cứng thì tạm dừng, và các lượt chạy giữ nhật ký.",
+          "Mỗi space có thể dùng Chỉ đề xuất, Hành động khi được duyệt hoặc Hành động tự do. Quyền và sandbox vẫn giới hạn thao tác được phép; yêu cầu phê duyệt không có người duyệt sẽ bị từ chối. Ngân sách hằng tháng của không gian làm việc có thể giữ các lần chạy không có người giám sát khi chạm giới hạn; mục tiêu và lịch dừng ở giới hạn chi phí của chúng, và mọi lần chạy đều giữ nhật ký.",
         links: [{ label: "Xem phần điều khiển", href: "/vi-VN/#boundaries" }],
       },
       {
-        question: "Một kế hoạch Orchestrate có tự thuê agent không?",
+        question: "Kế hoạch có tự bắt đầu công việc không?",
         answer:
-          "Không. Orchestrate có thể tìm hiểu và đề xuất vai trò, phiếu con và một kế hoạch, nhưng việc thuê phải chờ phê duyệt. Plan Studio mở từ dòng kế hoạch trong cuộc trò chuyện gốc; chỉ giao một phiếu thì chưa bắt đầu một lượt chạy.",
+          "Không. Ở chế độ Plan, agent nghiên cứu và gửi một kế hoạch trong cuộc hội thoại, và không có gì chạy cho đến khi bạn phê duyệt ở đó; bạn cũng có thể tinh chỉnh hoặc từ chối. Chỉ giao một phiếu cũng không khởi động một lần chạy.",
         links: [{ label: "Đi theo luồng mẫu", href: "/vi-VN/#workflows" }],
       },
       {

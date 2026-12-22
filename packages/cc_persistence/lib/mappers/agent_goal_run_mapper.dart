@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -21,7 +22,6 @@ class AgentGoalRunMapper {
     workspaceId: row.workspaceId,
     spaceId: row.spaceId,
     conversationId: row.conversationId,
-    agentId: row.agentId,
     userText: row.userText,
     status: AgentGoalStatusWire.fromWire(row.status),
     // drift reads a stored time back as a local time; the goal keeps UTC.
@@ -50,9 +50,11 @@ class AgentGoalRunMapper {
     unattended:
         GoalUnattendedPolicyWire.tryParse(row.unattended) ??
         GoalUnattendedPolicy.wait,
-    checkerAgentId: (row.checkerAgentId?.isEmpty ?? true)
-        ? null
-        : row.checkerAgentId,
+    checker: RunSettings.tryOf(
+      adapterId: row.checkerAdapterId,
+      modelId: row.checkerModelId,
+      effort: row.checkerEffort,
+    ),
     verification: GoalVerification.tryParse(row.verification),
     pipeline: GoalPipelineLink.tryOf(row.pipelineRunId, row.pipelineStepId),
     progressMarks: row.progressMarks == null
@@ -85,7 +87,6 @@ class AgentGoalRunMapper {
         workspaceId: Value(goal.workspaceId),
         spaceId: Value(goal.spaceId),
         conversationId: Value(goal.conversationId),
-        agentId: Value(goal.agentId),
         userText: Value(goal.userText),
         status: Value(goal.status.wire),
         deadlineAt: Value(goal.deadlineAt),
@@ -109,7 +110,9 @@ class AgentGoalRunMapper {
         parkCount: Value(goal.parkCount),
         fresh: Value(goal.fresh),
         unattended: Value(goal.unattended.wire),
-        checkerAgentId: Value(goal.checkerAgentId),
+        checkerAdapterId: Value(goal.checker?.adapterId),
+        checkerModelId: Value(goal.checker?.modelId),
+        checkerEffort: Value(goal.checker?.effort),
         verification: Value(goal.verification?.encode()),
         pipelineRunId: Value(goal.pipeline?.pipelineRunId),
         pipelineStepId: Value(goal.pipeline?.stepId),

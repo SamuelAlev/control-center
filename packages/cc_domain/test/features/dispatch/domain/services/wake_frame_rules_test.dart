@@ -11,7 +11,6 @@ Wake _wake(WakeReason reason, WakeDetail detail) => Wake(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: reason,
   payload: 'note',
   detail: detail,

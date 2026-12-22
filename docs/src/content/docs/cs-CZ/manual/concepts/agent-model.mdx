@@ -1,46 +1,56 @@
 ---
 title: Jak fungují agenti
-description: Co tvoří agenta, co se děje od vaší zprávy po dokončený běh, jak fungují režimy konverzace a jak se historie zhutňuje a větví.
+description: Kdo běží v konverzaci, co se děje od vaší zprávy po dokončený běh, jak fungují režimy konverzace a jak se historie zhutňuje a větví.
 slug: cs-CZ/prirucka/koncepty/model-agentu
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-**agent** je pojmenovaný AI člen týmu uvnitř jednoho pracovního prostoru, s instrukcemi, dovednostmi, **adaptérem** (běhovým prostředím) a **model**em. Agenti nemají samostatné přepínače oprávnění — [guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/) řídí každou akci u všech adaptérů.
+**Agent** je model pracující v jedné konverzaci. Co smí dělat, určují [ochranná pravidla](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/), co ví, pochází z konverzace, z paměti prostoru a z paměti pracovního prostoru, a jak přemýšlí, určují **model** a **úsilí** konverzace.
 
-## Dva adaptéry
+## Kdo běží v konverzaci
 
-| Adaptér | Vynucuje |
+Konverzace má **jednoho agenta**. Každá zpráva, kterou osoba napíše v konverzaci, míří k agentovi této konverzace; konverzace je celá identita toho, kdo běží. Prostory, tickety a zmínky `@` se týkají pouze osob.
+
+| Běh | Co dělá | Běží na |
+| --- | --- | --- |
+| **agent** konverzace | Odpovídá vám, pracuje na úkolu a na žádost spouští podřízené konverzace | Model a úsilí konverzace, jinak výchozí nastavení pracovního prostoru |
+| Agent **podřízené konverzace** | Konverzace, kterou pro část úkolu spustil agent jiné konverzace; po dokončení práce, kterou jí zadala nadřazená konverzace, hlásí výsledek zpět | Model, který určila nadřazená konverzace, jinak model nadřazené konverzace |
+| **Kontrolor** | Posuzuje tvrzení cíle nebo práci agenta jen pro čtení, s čerstvou historií, v konverzaci, kterou kontroluje | Kontrolor cíle, jinak kontrolor prostoru (nastavený v **Spravovat účastníky**), jinak model konverzace |
+
+Viz [Práce s podřízenými konverzacemi](/cs-CZ/prirucka/navody/paralelni-agenti/) a [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/).
+
+## Dvě cesty běhu
+
+| Cesta | Vynucuje |
 | --- | --- |
 | **Control Center (built-in)** | Všechno: povrch nástrojů filtrovaný režimem, pozastavení, obnovení a převzetí, kontrakty dokončení, režim kódu a všechna guardraily |
 | **Claude Code** (`claude` CLI) | Zpřístupněné nástroje MCP a hooky shellu, zápisu a webu přes guardraily. Čtecí nástroje obcházejí hooky (omezuje je pouze sandbox operačního systému). Předáno `--dangerously-skip-permissions`, aby se neinteraktivní běhy nezasekly |
 
-Agenti bez nastaveného adaptéru se vracejí k **Control Center (built-in)** (používají výchozí model Anthropic, dokud není nastaven).
+Běh, u kterého konverzace ani pracovní prostor neurčují model, je odmítnut a nikdy se neodešle výchozímu poskytovateli.
 
-### Skilly vázané na repozitář
+### Dovednosti pracovního prostoru a repozitářů
 
-Kromě dovedností nainstalovaných v pracovním prostoru může repozitář dodávat vlastní v `.agents/skills/`, `.claude/skills/` nebo `.opencode/skills/`. Agent nese jen dovednosti aktivního repozitáře (při *zápisu* pod jiným `repos/<name>/` se přepíná). Libovolnou dovednost repozitáře lze spustit ručně pomocí `/skill:<repo>:<name>`.
+**Dovednost** je buď pro celý pracovní prostor (nainstalovaná v **Nastavení → Pracovní prostor → Dovednosti**), nebo je dodávána v repozitáři v `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` nebo `skills/`. Běh nese dovednosti pracovního prostoru a dovednosti repozitářů naklonovaných v jeho prostoru. Uzel Agent v pipeline nebo podřízená konverzace může dovednosti pracovního prostoru omezit na zvolený seznam. Spustit je ručně můžete příkazem `/skill:<name>` nebo `/skill:<repo>:<name>`.
 
 ## Od zprávy po dokončený běh (životní cyklus odeslání)
 
 Veškeré provádění agentů probíhá na `cc_server` — klienti jen odesílají akce a zpětně streamují události:
 
-1. **Sestavení promptu:** skládá identitu agenta, katalog nástrojů, systémový prompt, personu, brief týmu a dovednosti, kontrakt režimu, kontext probuzení, paměťový úvod a nedávnou historii aktuální konverzace (omezenou na 50 000 znaků; zobrazíte ji pomocí `/context`).
+1. **Sestavení promptu:** katalog nástrojů, systémový prompt, kontrakt režimu, dovednosti, kontext probuzení, paměť prostoru, paměťový úvod a nedávnou historii konverzace (omezenou na 50 000 znaků; zobrazíte ji pomocí `/context`). Text od jiných agentů, probuzení a paměti přichází jako data, nikdy jako pokyny.
 2. **Příprava worktree:** zajišťuje izolovanou kopii každého připojeného repozitáře na vlastní větvi (vaší lokální kopie se nikdy nedotýká).
 3. **Identita a sandbox:** práce, kterou zahájí osoba, se commituje pod ní (automatizace commituje jako bot). Běhy probíhají uvnitř sandboxu operačního systému, je-li dostupný (jinak odmítnou ne-vlastníky).
-4. **Limity běhu:** neexistuje **žádný strop počtu tahů**. Interaktivní chatové běhy nemají cenový limit; končí, až model dokončí, zastavíte je, nebo se spustí hlídač nečinnosti (výchozí `15 min`; `10 min` v režimech jen pro čtení; lze nastavit na `1–240 min`). Autonomní běhy se zastaví také při dosažení svého rozpočtového limitu.
-5. **Výsledek:** běh, který skončí čistě bez požadovaného výstupu (`submit_plan`, `propose_orchestration`), zůstane zaznamenán jako `completed`, ale je označen prázdným nebo chybějícím souhrnem výstupu. Restart serveru se nikdy nepočítá jako selhání.
-
-*(Měsíční rozpočty agentů pozastavují naplánované a cílové probuzení, jakmile výdaje překročí strop; interaktivní zprávy, které odešlete, se přesto spustí.)*
+4. **Limity běhu:** neexistuje **žádný strop počtu tahů**. Interaktivní běhy nemají strop nákladů na běh; skončí, až model dokončí práci, zastavíte je, nebo hlídač nečinnosti zasáhne po 15 minutách bez výstupu (v režimech Plán a Kontrola po 10 minutách). Autonomní běhy se zastaví také při dosažení stropu nákladů na běh a dosažený [rozpočet pracovního prostoru](/cs-CZ/prirucka/navody/sprava-nakladu/#nastavení-měsíčního-rozpočtu-pracovního-prostoru) může zadržet nové běhy bez dozoru.
+5. **Výsledek:** běh, který skončí čistě bez požadovaného výstupu (`submit_plan` v režimu Plán, volání `spawn_agent` v režimu Orchestrace), zůstane zaznamenán jako `completed`, ale je označen prázdným nebo chybějícím souhrnem výstupu. Restart serveru se nikdy nepočítá jako selhání. Každý běh je uveden na stránce [Běhy](/cs-CZ/prirucka/navody/sprava-nakladu/#najděte-běh).
 
 ## Režimy konverzace
 
-**Režimy patří ke konverzaci, ne k agentovi.** Dvě karty ve stejném prostoru sdílejí kód, přestože běží v různých režimech:
+**Režimy patří ke konverzaci.** Dvě karty ve stejném prostoru sdílejí kód, i když běží v různých režimech. Podřízená konverzace je vždy v režimu Agent:
 
 | Režim | Zapisovatelný? | Účel |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Ano | Běžné programování, ladění a dotazy |
-| **Plán** (`plan`) | Ne | Výzkum jen pro čtení končící `submit_plan` |
-| **Orchestrace** (`orchestrate`) | Ne | Plánování jen pro čtení končící `propose_orchestration` |
+| **Plán** (`plan`) | Ne | Výzkum jen pro čtení, který končí `submit_plan`: plán, který v konverzaci schválíte, upravíte nebo zamítnete. Schválení vrátí konverzaci do režimu Agent a spustí její agenta s tímto plánem |
+| **Orchestrace** (`orchestrate`) | Ne | Rozdělí práci na podřízené konverzace, sleduje je a hlásí výsledek; sama nic neupravuje (upravují podřízené konverzace) |
 | **Kontrola** (`review`) | Ne | Přiřazeno systémem pro konverzace o kontrole PR a kroky pipeline |
 
 Režimy jen pro čtení si zachovávají výchozí nastavení sítě a tajných údajů, aby výzkum fungoval, odstraňují na vestavěném harnessu nástroje, které něco mění, a nikdy neblokují vlastní výstupní sloveso. (U Claude Code předávají režimy mimo chat `--permission-mode plan`, což je jen doporučení — vedle rozbalovací nabídky upozorní odznak.)
@@ -48,12 +58,13 @@ Režimy jen pro čtení si zachovávají výchozí nastavení sítě a tajných 
 ## Historie konverzace, zhutňování a větvení
 
 - **Zhutnění:** když se kontext zaplní (nebo při `/compact`), Control Center použije bezplatné **vypouštění** (zahazuje starý nevýrazný výstup nástrojů) a **odlehčování obrázků**, plus **shrnutí** pomocí modelu (každá vaše zpráva přežije doslovně, aktivní cíle a probuzení se znovu připojí). Uživatelé vestavěného harnessu mohou zapnout `masking` nebo vizuální `snapshots` v `.agents/harness.json`.
-- **Obnovení:** běhy vestavěného harnessu se obnovují přesně z uloženého přepisu (včetně uvažování a bajtů nástrojů). Dva agenti v jedné konverzaci si drží oddělené historie.
+- **Obnovení:** běhy vestavěného harnessu se obnovují přesně z uloženého přepisu (včetně uvažování a bajtů nástrojů). Každá podřízená konverzace si drží vlastní historii. Přepnutí konverzace na jinou cestu běhu spustí místo toho nové sezení s nedávnou historií.
 - **Strom relace:** každá konverzace je stromem zpráv s ukazatelem na špičku větve. **Větvení** posune ukazatel (bez nákladů, soubory se nemění); **forkování** zkopíruje větev do nové konverzace; **`checkpoint` / `rewind`** čistě vrátí zpět průzkum.
 
 ## Související návody
 
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
 - [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
 

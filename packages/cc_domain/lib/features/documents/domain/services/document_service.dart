@@ -988,7 +988,7 @@ class DocumentService {
       );
       // A grant to someone outside the workspace would sit unseen until the
       // day that id joins, and then open the document to them.
-      if ((subject.type == 'user' || subject.type == 'agent') &&
+      if (subject.type == 'user' &&
           !await _rebac.isWorkspaceMember(workspaceId, subject)) {
         throw ValidationException(
           '${subject.canonical} is not a member of this workspace.',
@@ -1153,9 +1153,8 @@ class DocumentService {
   }
 
   /// Whether one of a document's [tuples] names an owner who can act on it:
-  /// a person who is a member, or a group (the workspace, a team). An agent
-  /// alone does not count, since no person could then reach the document to
-  /// change that. [except] is an owner to look past.
+  /// a person who is a member, or a group (the workspace). [except] is an
+  /// owner to look past.
   Future<bool> _hasActingOwner(
     String workspaceId,
     Iterable<RebacTuple> tuples, {
@@ -1164,8 +1163,7 @@ class DocumentService {
     for (final tuple in tuples) {
       final subject = tuple.subject;
       if (tuple.relation != DocumentRelation.owner.storageName ||
-          subject == except ||
-          subject.type == 'agent') {
+          subject == except) {
         continue;
       }
       if (subject.type != 'user' ||

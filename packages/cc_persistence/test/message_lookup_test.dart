@@ -198,68 +198,77 @@ void main() {
     );
   });
 
-  test('harvest reads the newest message from that agent', () async {
-    final chunk = 'z' * 4000;
-    final blob = '{"segments":[{"type":"tool","toolName":"Old","t":"$chunk"}]}';
-    await message(
-      id: 'old',
-      senderType: 'agent',
-      senderId: 'agent-1',
-      messageType: 'agent_turn',
-      second: 1,
-      content: 'old answer',
-      metadata: blob,
-    );
-    await message(
-      id: 'latest',
-      senderType: 'agent',
-      senderId: 'agent-1',
-      messageType: 'agent_turn',
-      second: 2,
-      content: 'the answer',
-      metadata: blob,
-    );
-    await message(
-      id: 'other',
-      senderType: 'agent',
-      senderId: 'agent-2',
-      messageType: 'text',
-      second: 3,
-      content: 'someone else',
-    );
+  test(
+    "harvest reads the agent's newest message, never the checker's",
+    () async {
+      final chunk = 'z' * 4000;
+      final blob =
+          '{"segments":[{"type":"tool","toolName":"Old","t":"$chunk"}]}';
+      await message(
+        id: 'old',
+        senderType: 'agent',
+        senderId: 'main',
+        messageType: 'agent_turn',
+        second: 1,
+        content: 'old answer',
+        metadata: blob,
+      );
+      await message(
+        id: 'latest',
+        senderType: 'agent',
+        senderId: 'main',
+        messageType: 'agent_turn',
+        second: 2,
+        content: 'the answer',
+        metadata: blob,
+      );
+      // The checker's turn in the same conversation is not the agent's answer.
+      await message(
+        id: 'checker',
+        senderType: 'agent',
+        senderId: 'main',
+        messageType: 'agent_turn',
+        second: 3,
+        content: 'the checker',
+        metadata: '{"run_role":"checker"}',
+      );
 
-    // Posted in the agent's name by its own tool, after the turn that called
-    // it. It is the newest row and it is not the answer: harvested, it made a
-    // review's walkthrough read "Published an artifact: ...".
-    await message(
-      id: 'announcement',
-      senderType: 'agent',
-      senderId: 'agent-1',
-      messageType: 'artifact',
-      second: 4,
-      content: 'Published an artifact: Report (3 blocks)',
-    );
+      // Posted in the agent's name by its own tool, after the turn that called
+      // it. It is the newest row and it is not the answer: harvested, it made a
+      // review's walkthrough read "Published an artifact: ...".
+      await message(
+        id: 'announcement',
+        senderType: 'agent',
+        senderId: 'main',
+        messageType: 'artifact',
+        second: 4,
+        content: 'Published an artifact: Report (3 blocks)',
+      );
 
-    final text = await repo.latestAgentContent(
-      workspaceId: 'ws-1',
-      conversationId: 'c',
-      agentId: 'agent-1',
-    );
-    expect(text, 'the answer');
-    expect(MessagingDao.latestAgentContentSql.contains('metadata'), isFalse);
-    final plan = await dbs
-        .of('ws-1')
-        .customSelect(
-          'EXPLAIN QUERY PLAN ${MessagingDao.latestAgentContentSql}',
-          variables: [Variable.withString('c'), Variable.withString('agent-1')],
-        )
-        .get();
-    final planText = plan.map((r) => r.data.values.join(' ')).join('\n');
-    expect(
-      planText,
-      contains('idx_conversation_messages_conversation_created'),
-    );
-  });
+      final text = await repo.latestAgentContent(
+        workspaceId: 'ws-1',
+        conversationId: 'c',
+      );
+      expect(text, 'the answer');
+      // `list_metadata` (no transcript) is read; the heavy column never is.
+      expect(
+        MessagingDao.latestAgentContentSql.contains(RegExp(r'\bmetadata\b')),
+        isFalse,
+      );
+      final plan = await dbs
+          .of('ws-1')
+          .customSelect(
+            'EXPLAIN QUERY PLAN ${MessagingDao.latestAgentContentSql}',
+            variables: [Variable.withString('c')],
+          )
+          .get();
+      final planText = plan.map((r) => r.data.values.join(' ')).join('\n');
+      expect(
+        planText,
+        contains('idx_conversation_messages_conversation_created'),
+      );
+    },
+  );
 
   test('harvest reads what the turn said after its last tool call', () async {
     // The turn's content is everything it said. What it said before a tool
@@ -268,7 +277,7 @@ void main() {
     await message(
       id: 'turn',
       senderType: 'agent',
-      senderId: 'agent-1',
+      senderId: 'main',
       messageType: 'agent_turn',
       second: 1,
       content: 'CI is green. Now publishing.\n\nThe walkthrough.\n\nIts end.',
@@ -282,11 +291,7 @@ void main() {
     );
 
     expect(
-      await repo.latestAgentContent(
-        workspaceId: 'ws-1',
-        conversationId: 'c',
-        agentId: 'agent-1',
-      ),
+      await repo.latestAgentContent(workspaceId: 'ws-1', conversationId: 'c'),
       'The walkthrough.\n\nIts end.',
     );
 
@@ -295,7 +300,7 @@ void main() {
     await message(
       id: 'tool-last',
       senderType: 'agent',
-      senderId: 'agent-1',
+      senderId: 'main',
       messageType: 'agent_turn',
       second: 2,
       content: 'Looking.',
@@ -305,11 +310,7 @@ void main() {
           '{"type":"tool","toolName":"Read"}]}',
     );
     expect(
-      await repo.latestAgentContent(
-        workspaceId: 'ws-1',
-        conversationId: 'c',
-        agentId: 'agent-1',
-      ),
+      await repo.latestAgentContent(workspaceId: 'ws-1', conversationId: 'c'),
       'Looking.',
     );
   });
@@ -329,7 +330,7 @@ void main() {
     await message(
       id: 'old',
       senderType: 'agent',
-      senderId: 'agent-1',
+      senderId: 'main',
       messageType: 'agent_turn',
       second: 2,
       content: 'A' * 400,
@@ -347,7 +348,7 @@ void main() {
     await message(
       id: 'tool',
       senderType: 'agent',
-      senderId: 'agent-1',
+      senderId: 'main',
       messageType: 'agent_turn',
       second: 4,
       content: '   ',
@@ -419,7 +420,7 @@ void main() {
     await message(
       id: 'turn',
       senderType: 'agent',
-      senderId: 'agent-1',
+      senderId: 'main',
       messageType: 'agent_turn',
       second: 1,
       content: 'hello',

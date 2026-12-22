@@ -2,7 +2,7 @@
 title: پائپ لائن کے قدم اور ڈومین ایونٹس
 description: قدم کی اقسام، نوڈ لائبریری، 34 باڈی کیز، رن کی حالتیں، کنفیگ فیلڈز، ٹریگر ایونٹس اور پے لوڈ متغیرات۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/پائپ-لائن-قدم
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## قدم کی اقسام (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | ایک route key لوٹاتا ہے؛ صرف متعلقہ `routeKey` آؤٹ گوئنگ edge کو فائر کرتا ہے، باقی چھوڑ دیتا ہے |
 | `forEach` | `listen` کی طرح شیڈول ہوتا ہے؛ `flow.forEach` ایک بار، آئٹم پرامپٹس کو ملا کر بھیجتا ہے |
 | `terminal` | تکمیل کا سینٹینل (ایڈیٹر خودکار طور پر شامل کرتا ہے) |
+| `resource` | ایک تعریف جسے دوسرے مراحل پڑھتے ہیں (ایجنٹ نوڈ)۔ کبھی شیڈول نہیں ہوتی، کوئی ٹریگر نہیں ہوتا، اور مرحلے کے رن کی کوئی قطار نہیں ہوتی |
 
 ## نوڈ لائبریری
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR پر تبصرہ پوسٹ کریں | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | ریویور / حسبِ ضرورت / مجتمع کریں | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | ہدف کا تعاقب کریں | `listen` | `goal.pursue` |
+| `agent.definition` | ایجنٹ | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | اسپیس میں پوسٹ کریں / اطلاع بھیجیں | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | راؤٹرز (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | ٹیم ڈسپیچ | `listen` | `team.dispatch` |
 | `human.gate` | منظوری گیٹ | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | ہر ایک کے لیے / ذیلی پائپ لائن کال کریں | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | worktrees صاف کریں | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## قدم کی اہم باڈی کنفیگز
 
 - **`pipeline.bashScript`:** `script`، `outputKey`۔ ہوسٹ OS سینڈ باکس (`<cc_root>/pipelines/<runId>/`) میں چلتا ہے؛ اگر `repo_full_name` سیٹ ہو تو صرف پڑھنے والا `GH_TOKEN`؛ `<stepId>_runDir` لکھتا ہے۔
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`۔ `pipeline_space_id` شائع کرتا ہے۔
-- **`conversation.promptAgent`:** `agentId`، `prompt`، `outputKey`، `outputSchema`، `extras.{spaceId, conversationTitle, mode}`۔ `submit_output` کو جمع کرتا ہے؛ حل نہ ہونے والے `{{key}}` پر ناکام ہوتا ہے۔
-- **`goal.pursue`:** `agentId`، `prompt`، `outputKey`، `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`۔ 24 گھنٹے کے معطل ٹائم آؤٹ سے مستثنیٰ۔
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`۔ `pipeline_space_id` شائع کرتا ہے۔
+- **`agent.define`:** `agent` (`prompt`، `skills`، `adapterId`، `modelId`، `effort`، `label`)۔ یہ اپنے ایک آؤٹ پٹ پورٹ کے ذریعے ایجنٹ چلانے والے نوڈز کے ایجنٹ ان پٹ سے منسلک ہوتا ہے؛ کبھی فلو میں نہیں جوڑا جاتا۔
+- **`conversation.promptAgent`:** `agentRefs`، `agent`، `prompt`، `outputKey`، `outputSchema`، `extras.{spaceId, conversationTitle, mode}`۔ `submit_output` کو جمع کرتا ہے؛ حل نہ ہونے والے `{{key}}` پر ناکام ہوتا ہے۔
+- **`goal.pursue`:** `agentRefs`، `agent`، `prompt`، `outputKey`، `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`۔ 24 گھنٹے کے معطل ٹائم آؤٹ سے مستثنیٰ۔
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`، `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`، `and`/`or`/`not` → `"true"`/`"false"`) یا `extras.switchKey` + `cases[]` + `default`۔
 - **`prReview.comment`:** `repo_full_name`، `pr_number` (صرف ٹریگر پے لوڈ)، `consolidated_findings` یا `extras.message` (`@`-mentions بے اثر کیے جاتے ہیں) پڑھتا ہے۔
-- **`team.dispatch`:** `teamId`، `prompt`، `dispatchMode` (`allParallel` \| `manager`)، `outputKey`، `extras.spaceId`۔
-- **`human.gate`:** `agentId`، `prompt?`، `outputKey` (ڈیفالٹ `approval_decision`)، `outputSchema` (`{decision, reason}`)۔
-- **`flow.forEach`:** `agentId`، `prompt`، `extras.{iterableKey, itemKey, spaceId}`، `outputKey` (ایک مجتمع ڈسپیچ)۔
+- **`human.gate`:** `agentRefs`، `agent`، `prompt?`، `outputKey` (ڈیفالٹ `approval_decision`)، `outputSchema` (`{decision, reason}`)۔
+- **`flow.forEach`:** `agentRefs`، `agent`، `prompt`، `extras.{iterableKey, itemKey, spaceId}`، `outputKey` (ایک مجتمع ڈسپیچ)۔
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`، `inputKeys`، `outputKey` (خود کو دوبارہ کال نہیں کر سکتا)۔
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** پرانے worktrees صاف کرتا ہے (`ticket_id`، `repo_full_name`+`pr_number`، `space_id`، یا مکمل جھاڑو)، بیک اپ اور پرُوون (`extras.retentionDays`، ڈیفالٹ 30)، tree-sitter انڈیکس، اسکل اسکین۔
-- **اندرونی باڈیز:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، `orchestration.{markPhase, persistDeliverable, awaitApproval}`، `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`۔
+- **اندرونی باڈیز:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`۔
 
 ## رن اور قدم کی حالتیں، نتائج اور کنفیگ
 
-- **حالتیں:** `Pending`، `Queued` (کنکرنسی کی حد)، `Running`، `Suspended` (24 گھنٹے کی حد، سوائے آرکیسٹریشن منظوریوں اور اہداف کے)، `Completed`، `Failed`، `Skipped`، `Cancelled`۔
+- **حالتیں:** `Pending`، `Queued` (کنکرنسی کی حد)، `Running`، `Suspended` (24 گھنٹے کی حد، سوائے اہداف کے)، `Completed`، `Failed`، `Skipped`، `Cancelled`۔
 - **`StepResult` فیکٹریاں:** `ok`، `route(key)`، `suspendUntilEvent(type)`، `suspendUntilTasksComplete(ids)`، `terminal`، `failed(msg)`۔
-- **`PipelineNodeConfig`:** `prompt`، `script`، `agentId`، `teamId`، `dispatchMode`، `inputKeys`، `repoIds`، `outputKey`، `label`، `outputSchema`، `reducer` (`append`، `mergeLists`، `mergeMaps`، `sum`، `override`)، `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، `continueOnFail`، `timeoutMs`، `extras` (`runWhen`، `failedOutput`، `idempotent: false`)۔
+- **`PipelineNodeConfig`:** `prompt`، `script`، `agentRefs` (منسلک ایجنٹ نوڈز کے آئی ڈیز، ترتیب کے مطابق)، `agent` (ان لائن `PipelineAgentSpec`)، `inputKeys`، `repoIds`، `outputKey`، `label`، `outputSchema`، `reducer` (`append`، `mergeLists`، `mergeMaps`، `sum`، `override`)، `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، `continueOnFail`، `timeoutMs`، `extras` (`runWhen`، `failedOutput`، `idempotent: false`)۔
+- **ایجنٹ کا تعین:** ایجنٹ چلانے والے نوڈ کو کم از کم ایک منسلک ایجنٹ نوڈ یا ان لائن `agent` درکار ہے (`agentMissing`)؛ حوالہ ایک ایجنٹ نوڈ کا نام ہونا چاہیے (`agentRefInvalid`)۔ ہدایات منسلک پرامپٹس ہیں، لنک کی ترتیب میں، پھر ان لائن والا؛ اسکلز ان کا اتحاد ہیں (کوئی بھی سیٹ نہ ہو تو ہر اسکل پیش کی جاتی ہے)؛ ماڈل اور ریزننگ کا زور ان لائن والے ہیں، ورنہ پہلا منسلک نوڈ جو انہیں سیٹ کرتا ہو، ورنہ ورک اسپیس کا ڈیفالٹ۔
 
 ## ٹریگر ڈومین ایونٹس (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PRs** | بیرونی PR کھلا | `ExternalPrDetected` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `author` |
 | | PR شائع ہوا | `PullRequestPublished` | `pr_id`، `repo_owner`، `repo_name` |
 | | PR کی حالت بدلی *(فلٹر کے قابل)* | `PullRequestStatusChanged` | `status`؛ `pr_id`، `repo_full_name`، `pr_number` |
-| | PR merge ہوا | `PrMerged` | `pr_id`، `agent_id` |
+| | PR merge ہوا | `PrMerged` | `pr_id` |
 | | PR کا head بدلا | `PrHeadChanged` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `previous_head_sha`، `head_sha` |
 | | ریویو باسی ہو گیا | `ReviewBecameStale` | `space_id`، `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `reviewed_head_sha`، `head_sha` |
 | **ٹکٹس** | ٹکٹ بنایا گیا | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## مزید دیکھیں
 
 - [پائپ لائنز اور ٹریگرز](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-بنائیں/)
-- [ٹکٹس، پائپ لائنز اور آرکیسٹریشن](/ur-PK/ہدایت-نامہ/تصورات/ٹکٹس/)
-- [ایجنٹ کنفیگریشن اور ٹکٹ کا لائف سائیکل](/ur-PK/ہدایت-نامہ/حوالہ/ایجنٹ-کنفیگریشن/)
+- [ٹکٹس، پائپ لائنز اور ذیلی گفتگوئیں](/ur-PK/ہدایت-نامہ/تصورات/ٹکٹس/)
+- [رن کی ترتیبات، ذیلی گفتگوئیں اور ٹکٹ کا لائف سائیکل](/ur-PK/ہدایت-نامہ/حوالہ/ایجنٹ-کنفیگریشن/)

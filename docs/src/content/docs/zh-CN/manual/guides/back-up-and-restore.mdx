@@ -2,7 +2,7 @@
 title: 备份与恢复
 description: 获取安装实例的实时快照，安排工作区的定时备份，在服务器之间迁移工作区，并将副本同步到主机之外。
 slug: zh-CN/手册/操作指南/备份与恢复
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 在 **设置 → 服务器 → 维护 → 备份与恢复** 下管理快照和迁移（桌面应用或 Web 应用；手机端不可用）。快照结构、限制和验证规则请参阅 [cc_server CLI 与备份参考](/zh-CN/手册/参考/cc-server-cli/#备份导出与导入)。
@@ -12,7 +12,7 @@ sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 - **工作区恢复（任何来源）：** 同时拥有该工作区的服务器所有者。
 
 :::caution[仅限数据库，未加密]
-备份只包含 SQLite 数据库，**不包括** `secrets.json`（配对密钥、提供商登录、单点登录、Webhook）、粘贴的图片（`blobs/`）、`chat_credentials/`、`skills/`、`agents/` 或 `meetings/`。请私下保存副本；如果要重建主机，请单独复制这些文件夹。
+备份仅包含 SQLite 数据库，**不包括** `secrets.json`（配对密钥、提供商登录、单点登录、Webhook）、粘贴的图片（`blobs/`）、`chat_credentials/`、`skills/` 或 `meetings/`。请私下保存副本；如果要重建主机，请单独复制这些文件夹。
 :::
 
 ## 创建快照并安排备份

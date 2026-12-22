@@ -36,14 +36,14 @@ class _FakeAgentGoalRunRepository implements AgentGoalRunRepository {
       goals.where((g) => g.status == AgentGoalStatus.active).toList();
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async => goals
       .where(
         (g) =>
             g.workspaceId == workspaceId &&
-            g.agentId == agentId &&
+            g.conversationId == conversationId &&
             g.status == AgentGoalStatus.active,
       )
       .firstOrNull;
@@ -218,7 +218,6 @@ AgentGoalRun _goal({
   workspaceId: workspaceId,
   spaceId: spaceId,
   conversationId: conversationId,
-  agentId: 'a-1',
   userText: userText,
   status: status,
   deadlineAt: DateTime(2026, 8, 1, 12),

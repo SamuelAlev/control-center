@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +11,8 @@ void main() {
         const config = PipelineNodeConfig.empty;
         expect(config.prompt, isNull);
         expect(config.script, isNull);
-        expect(config.agentId, isNull);
+        expect(config.agentRefs, isEmpty);
+        expect(config.agent, isNull);
         expect(config.inputKeys, isEmpty);
         expect(config.outputKey, isNull);
         expect(config.label, isNull);
@@ -19,8 +21,6 @@ void main() {
         expect(config.retryPolicy, isNull);
         expect(config.continueOnFail, isFalse);
         expect(config.timeoutMs, isNull);
-        expect(config.teamId, isNull);
-        expect(config.dispatchMode, isNull);
         expect(config.extras, isEmpty);
       },
     );
@@ -29,7 +29,14 @@ void main() {
       final json = {
         'prompt': 'Hello {{name}}',
         'script': 'echo hi',
-        'agentId': 'agent-123',
+        'agentRefs': ['agent_engineer'],
+        'agent': {
+          'prompt': 'You review security.',
+          'skills': ['threat-modeling'],
+          'adapterId': 'claude-code',
+          'modelId': 'opus',
+          'effort': 'high',
+        },
         'inputKeys': ['name'],
         'outputKey': 'greeting',
         'label': 'Greeter',
@@ -42,14 +49,16 @@ void main() {
         },
         'continueOnFail': true,
         'timeoutMs': 30000,
-        'teamId': 'team-1',
-        'dispatchMode': 'allParallel',
         'extras': {'iterableKey': 'items'},
       };
       final config = PipelineNodeConfig.fromJson(json);
       expect(config.prompt, 'Hello {{name}}');
       expect(config.script, 'echo hi');
-      expect(config.agentId, 'agent-123');
+      expect(config.agentRefs, ['agent_engineer']);
+      expect(config.agent!.prompt, 'You review security.');
+      expect(config.agent!.skills, ['threat-modeling']);
+      expect(config.agent!.modelId, 'opus');
+      expect(config.agent!.effort, 'high');
       expect(config.inputKeys, ['name']);
       expect(config.outputKey, 'greeting');
       expect(config.label, 'Greeter');
@@ -61,8 +70,6 @@ void main() {
       expect(config.retryPolicy!.initialDelayMs, 500);
       expect(config.continueOnFail, isTrue);
       expect(config.timeoutMs, 30000);
-      expect(config.teamId, 'team-1');
-      expect(config.dispatchMode, 'allParallel');
       expect(config.extras, {'iterableKey': 'items'});
     });
 
@@ -138,18 +145,6 @@ void main() {
         expect(json['retryPolicy'], isA<Map<String, dynamic>>());
         expect((json['retryPolicy'] as Map)['maxAttempts'], 3);
       });
-
-      test('teamId when set', timeout: const Timeout.factor(2), () {
-        const config = PipelineNodeConfig(teamId: 'team-42');
-        final json = config.toJson();
-        expect(json['teamId'], 'team-42');
-      });
-
-      test('dispatchMode when set', timeout: const Timeout.factor(2), () {
-        const config = PipelineNodeConfig(dispatchMode: 'allParallel');
-        final json = config.toJson();
-        expect(json['dispatchMode'], 'allParallel');
-      });
     });
 
     group('copyWith', () {
@@ -159,10 +154,18 @@ void main() {
         expect(copy.script, 'echo new');
       });
 
-      test('overrides agentId', timeout: const Timeout.factor(2), () {
-        const config = PipelineNodeConfig(agentId: 'agent-1');
-        final copy = config.copyWith(agentId: 'agent-2');
-        expect(copy.agentId, 'agent-2');
+      test('overrides agentRefs', timeout: const Timeout.factor(2), () {
+        const config = PipelineNodeConfig(agentRefs: ['agent_qa']);
+        final copy = config.copyWith(agentRefs: ['agent_lead']);
+        expect(copy.agentRefs, ['agent_lead']);
+      });
+
+      test('clears the defined agent', timeout: const Timeout.factor(2), () {
+        const config = PipelineNodeConfig(
+          agent: PipelineAgentSpec(prompt: 'p'),
+        );
+        expect(config.copyWith(prompt: 'x').agent, isNotNull);
+        expect(config.copyWith(clearAgent: true).agent, isNull);
       });
 
       test('overrides outputSchema', timeout: const Timeout.factor(2), () {
@@ -199,18 +202,6 @@ void main() {
         expect(copy.timeoutMs, 30000);
       });
 
-      test('overrides teamId', timeout: const Timeout.factor(2), () {
-        const config = PipelineNodeConfig(teamId: 'old-team');
-        final copy = config.copyWith(teamId: 'new-team');
-        expect(copy.teamId, 'new-team');
-      });
-
-      test('overrides dispatchMode', timeout: const Timeout.factor(2), () {
-        const config = PipelineNodeConfig(dispatchMode: 'single');
-        final copy = config.copyWith(dispatchMode: 'allParallel');
-        expect(copy.dispatchMode, 'allParallel');
-      });
-
       test('overrides extras', timeout: const Timeout.factor(2), () {
         const config = PipelineNodeConfig(extras: {'x': 1});
         final copy = config.copyWith(extras: {'y': 2});
@@ -224,7 +215,7 @@ void main() {
           const config = PipelineNodeConfig(
             prompt: 'p',
             script: 's',
-            agentId: 'a',
+            agentRefs: ['agent_qa'],
             inputKeys: ['in'],
             outputKey: 'out',
             label: 'L',
@@ -233,14 +224,12 @@ void main() {
             retryPolicy: StepRetryPolicy(maxAttempts: 3),
             continueOnFail: true,
             timeoutMs: 5000,
-            teamId: 't1',
-            dispatchMode: 'parallel',
             extras: {'key': 'val'},
           );
           final copy = config.copyWith(prompt: 'new-p');
           expect(copy.prompt, 'new-p');
           expect(copy.script, 's');
-          expect(copy.agentId, 'a');
+          expect(copy.agentRefs, ['agent_qa']);
           expect(copy.inputKeys, ['in']);
           expect(copy.outputKey, 'out');
           expect(copy.label, 'L');
@@ -249,8 +238,6 @@ void main() {
           expect(copy.retryPolicy!.maxAttempts, 3);
           expect(copy.continueOnFail, isTrue);
           expect(copy.timeoutMs, 5000);
-          expect(copy.teamId, 't1');
-          expect(copy.dispatchMode, 'parallel');
           expect(copy.extras, {'key': 'val'});
         },
       );

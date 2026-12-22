@@ -13,7 +13,6 @@ class _FakeMessagingRepository implements MessagingRepository {
     ({
       String workspaceId,
       String name,
-      List<String> agentIds,
       Mode mode,
       SpaceKind kind,
       List<String>? repoIds,
@@ -25,8 +24,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -38,7 +36,6 @@ class _FakeMessagingRepository implements MessagingRepository {
     created.add((
       workspaceId: workspaceId,
       name: name,
-      agentIds: agentIds,
       mode: mode,
       kind: kind,
       repoIds: repoIds,
@@ -96,7 +93,7 @@ void main() {
       final space = await SpaceFactory(
         repository: repo,
         eventBus: bus,
-      ).create('ws-1', 'review', const ['agent-a'], repoIds: const ['repo-1']);
+      ).create('ws-1', 'review', repoIds: const ['repo-1']);
 
       await Future<void>.delayed(Duration.zero);
 
@@ -120,7 +117,6 @@ void main() {
       await SpaceFactory(repository: repo, eventBus: bus).create(
         'ws-1',
         'PR #42',
-        const [],
         kind: SpaceKind.pr,
         beforeAnnounce: (space) async {
           order.add('association:${space.id}');
@@ -140,7 +136,7 @@ void main() {
 
       final space = await SpaceFactory(
         repository: repo,
-      ).create('ws-1', 'quiet', const []);
+      ).create('ws-1', 'quiet');
 
       expect(space.id, 'space-1');
       expect(repo.created, hasLength(1));

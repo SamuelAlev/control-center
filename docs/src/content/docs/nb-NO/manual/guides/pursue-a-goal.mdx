@@ -2,7 +2,7 @@
 title: Langvarige mål
 description: Gi en agent et mål den forfølger på tvers av avgrensede kjøringer og omstarter, til kontroller og gjennomgang bekrefter at det er ferdig.
 slug: nb-NO/handbok/slik-gjor-du/forfolg-et-mal
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Et **mål** er arbeid en agent fortsetter med på tvers av avgrensede kjøringer (**segmenter**) og serveromstarter, til verifiseringskontroller og en gjennomgang bekrefter at det er ferdig, en person lukker det, eller en grense er nådd. En agent kan ikke lukke et mål bare ved å hevde at det er ferdig.
@@ -21,18 +21,18 @@ Skriv `/goal` i skrivefeltet i en samtale (bare `/goal` åpner et veiledet inter
 | `--max <N>` | Maks antall segmenter (standard ubegrenset) |
 | `--days <N>` | En frist i dager fra nå |
 | `--check "<cmd>"` | Kommando som må bestå før målet kan fullføres (maks 5; kjøres i worktree-sandkassen) |
-| `--checker <agent>` | En egen agent som gjennomgår påstanden om at målet er ferdig (navn eller id) |
+| `--checker <adapter/model>` | Modell som gjennomgår påstanden om at arbeidet er ferdig, slik `list_models` skriver den ut |
 | `--fresh` | Start hvert segment kun fra målnotatene, uten samtalehistorikk |
 | `--unattended wait` \| `assume` | Om den skal pause ved ubesvarte spørsmål, eller anta etter 10 minutter |
 
-Ett aktivt mål per agent per arbeidsområde. Du kan ta med strukturerte seksjoner (`## Success criteria` opptil 12, `## Boundaries`, `## Stop conditions` og `## Checks` — opptil 5, 300 s som standard / 1 800 s maks, eller `environment task <name>`).
+Ett aktivt mål per samtale. Du kan ta med strukturerte seksjoner (`## Success criteria` opptil 12, `## Boundaries`, `## Stop conditions` og `## Checks` — opptil 5, 300 s som standard / 1 800 s maks, eller `environment task <name>`).
 
 ## Hvordan et mål går videre og avsluttes
 
 Etter hvert segment sjekker serveren fremdriften:
 
 - **Gjorde fremdrift:** starter neste segment.
-- **Venter på en vekking den satte opp** (tidsplan, overvåking, spørsmål eller delegert sak): venter på den.
+- **Venter på en vekking den satte opp** (tidsplan, overvåking eller underordnet samtale): venter på den.
 - **Ingen fremdrift (3 på rad):** settes på pause (*Ingen fremdrift i de siste segmentene*).
 - **Mislyktes (3 på rad):** målet mislykkes.
 - **Spurte en person:** settes på pause (**Trenger en person**).
@@ -41,7 +41,7 @@ Etter hvert segment sjekker serveren fremdriften:
 Når agenten kaller `complete_goal` med bevis:
 
 1. **Kontroller kjører** i en sandkasse (aldri direkte på verten; finnes ingen sandkasse, stopper målet og venter på en person).
-2. **En gjennomgang vurderer** resultatet (målets kontrollør, områdets kontrollør, eller agenten selv — selvgjennomgang merkes **Verifisert av seg selv**). Å bruke en kontrollør hos en annen leverandør unngår blinde flekker.
+2. **En gjennomgang vurderer** resultatet (målets kontrollør, ellers områdets kontrollør, ellers samtalens egen modell — selvgjennomgang merkes **Verifisert av seg selv**). Å bruke en kontrollør hos en annen leverandør unngår blinde flekker.
 3. **Vurdering:** *Ferdig* fullfører målet. *Ikke ferdig* sender funnene tilbake til agenten (etter 3 avvisninger eller en usikker vurdering venter målet på deg).
 
 ## Følge med, styre og regler uten tilsyn
@@ -55,7 +55,7 @@ Følg med på fremdriften på kortet **Mål** i panelet **Generelt**, den fulle 
 
 ## Forbedringer etter et mål
 
-Etter at verifiseringen består (eller ved `/refine`), kan en kort gjennomgang som bare leser (maks `$1`) foreslå minnefakta, retningslinjer, agentnotater eller ferdighetsendringer under **Innstillinger → Arbeidsområde → Minne → Forbedringer**. Ingenting endres før det godtas. Ferdighetsendringer og arbeidsområdepolicyer krever en administrator, og ferdighetsendringer krever en evaluering først.
+Etter at verifiseringen består (eller ved `/refine`), kan en kort gjennomgang som bare leser (maks `$1`) foreslå minnefakta, policyer eller ferdighetsendringer under **Innstillinger → Arbeidsområde → Minne → Forbedringer**. Ingenting endres før det godtas. Ferdighetsendringer og arbeidsområdepolicyer krever en administrator, og ferdighetsendringer krever en evaluering først.
 
 Mål kan også kjøre i pipelines med steget **Pursue a goal** (`goal.pursue`).
 

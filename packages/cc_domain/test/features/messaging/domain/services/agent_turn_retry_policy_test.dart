@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 import 'package:test/test.dart';
 
@@ -7,12 +8,12 @@ const _policy = AgentTurnRetryPolicy();
 const _failed = {'error': true};
 const _retried = {'error': true, 'retried': true};
 
-RetryTurn _turn(String id, String agentId, [Object? metadata]) =>
-    (id: id, agentId: agentId, metadata: metadata);
+RetryTurn _turn(String id, RunRole role, [Object? metadata]) =>
+    (id: id, role: role, metadata: metadata);
 
 Message _message(
   String id, {
-  String senderId = 'agent-1',
+  String senderId = 'conv-1',
   SenderType senderType = SenderType.agent,
   MessageType messageType = MessageType.agentTurn,
   Map<String, dynamic>? metadata,
@@ -48,8 +49,8 @@ void main() {
     test("only an agent's newest turn, and only when it failed", () {
       expect(
         _policy.retryable([
-          _turn('old-failure', 'agent-1', _failed),
-          _turn('newer-failure', 'agent-1', _failed),
+          _turn('old-failure', RunRole.agent, _failed),
+          _turn('newer-failure', RunRole.agent, _failed),
         ]),
         {'newer-failure'},
       );
@@ -65,8 +66,8 @@ void main() {
       ]) {
         expect(
           _policy.retryable([
-            _turn('failure', 'agent-1', _failed),
-            _turn('newer', 'agent-1', newer),
+            _turn('failure', RunRole.agent, _failed),
+            _turn('newer', RunRole.agent, newer),
           ]),
           isEmpty,
           reason: 'newer turn: $newer',
@@ -76,19 +77,41 @@ void main() {
 
     test('a retried turn cannot be retried again', () {
       expect(
-        _policy.retryable([_turn('failure', 'agent-1', _retried)]),
+        _policy.retryable([_turn('failure', RunRole.agent, _retried)]),
         isEmpty,
       );
     });
 
-    test("another agent's turn replaces nothing", () {
+    test("the checker's turn replaces nothing of the agent's", () {
       expect(
         _policy.retryable([
-          _turn('a-failure', 'agent-1', _failed),
-          _turn('b-answer', 'agent-2', const {'streamComplete': true}),
-          _turn('b-failure', 'agent-2', _failed),
+          _turn('a-failure', RunRole.agent, _failed),
+          _turn('b-answer', RunRole.checker, const {'streamComplete': true}),
+        ]),
+        {'a-failure'},
+      );
+      expect(
+        _policy.retryable([
+          _turn('a-failure', RunRole.checker, _failed),
+          _turn('b-failure', RunRole.agent, _failed),
         ]),
         {'a-failure', 'b-failure'},
+      );
+    });
+
+    test('a turn reads its role off its metadata; none is the agent', () {
+      expect(
+        AgentTurnRetryPolicy.roleOf(
+          _message('m', metadata: {runRoleMetadataKey: 'checker'}),
+        ),
+        RunRole.checker,
+      );
+      expect(AgentTurnRetryPolicy.roleOf(_message('m')), RunRole.agent);
+      expect(
+        AgentTurnRetryPolicy.roleOf(
+          _message('m', metadata: {runRoleMetadataKey: 'scout'}),
+        ),
+        RunRole.agent,
       );
     });
 

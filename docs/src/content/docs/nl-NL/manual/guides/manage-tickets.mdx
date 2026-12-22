@@ -1,40 +1,39 @@
 ---
 title: Tickets en projecten
-description: Tickets aanmaken en volgen, ze groeperen in projecten, eigenaars toewijzen en werk delegeren aan agents.
+description: Maak en volg tickets, groepeer ze in projecten, wijs personen toe en start werk aan een ticket met AI.
 slug: nl-NL/handleiding/gidsen/tickets-beheren
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tickets volgen werkeenheden binnen een werkruimte, standaard via de **Lokaal**-provider (of Linear; zie [Linear en externe trackers](/nl-NL/handleiding/gidsen/linear-integratie/)). **Projecten** groeperen tickets lokaal naar een gedeeld doel.
 
 ## Een ticket aanmaken
 
-- **In de app:** open **Tickets** in de zijbalk, klik op **Nieuw ticket**, vul een **Titel** (verplicht) in plus een optionele markdown-**Beschrijving**, **Status** (`To do` of `Backlog`), **Prioriteit**, **Toegewezen aan** (persoon, agent of team) en **Project**, en klik daarna op **Aanmaken**. Schakel **Meer aanmaken** in voor snelle invoer.
+- **In de app:** open **Tickets** in de zijbalk, klik op **Nieuw ticket**, vul een **Titel** (verplicht) in, plus een optionele markdown-**Beschrijving**, **Status** (`To do` of `Backlog`), **Prioriteit**, **Toegewezen aan** (een persoon) en **Project**, en klik daarna op **Aanmaken**. Schakel **Meer aanmaken** in voor snelle invoer.
 - **Vanuit een agent:** vraag in een ruimte (bijvoorbeeld *„Maak een ticket aan om de time-out bij het inloggen op trage verbindingen te repareren“*). De agent roept `create_ticket` aan en vraagt om goedkeuring.
 
 ## Tickets bijwerken, labelen, koppelen en verwijderen
 
-- **Status:** wijzig die via het eigenschappenpaneel, het contextmenu of de zwevende balk bij meerdere selecties. Heropen tickets met status **Klaar** of **Cancelled** op elk moment. (Alleen agents zetten een ticket op **Mislukt**; zie [Agentconfiguratie en ticketlevenscyclus](/nl-NL/handleiding/referentie/agentconfiguratie/#levenscyclus-van-tickets).)
+- **Status:** wijzig die via het eigenschappenpaneel, het contextmenu of de zwevende balk bij meerdere selecties. Heropen tickets met status **Klaar** of **Geannuleerd** op elk moment. (Alleen agents zetten een ticket op **Mislukt**; zie [Runinstellingen, subgesprekken en ticketlevenscyclus](/nl-NL/handleiding/referentie/agentconfiguratie/#levenscyclus-van-tickets).)
 - **Labels:** selecteer een of meer rijen via de selectievakjes in de ticketlijst, open **Labels** in de zwevende balk en kies een label (of **Labels wissen**). Agents kunnen nieuwe labels aanmaken.
 - **Relaties:** op de kaart **Relaties** van een ticket (of via rechtsklik → **Koppelen aan**) voeg je **Subtaak van…**, **Bovenliggend van…**, **Geblokkeerd door…**, **Blokkeert…**, **Gerelateerd aan…** of **Duplicaat van…** toe.
 - **Pull requests:** koppel open pull requests vanaf de kaart **Gekoppelde pull requests**.
-- **Medewerkers:** voeg betrokken agents toe via **Medewerker toevoegen** (legt alleen deelname vast; verleent geen toegang).
+- **Medewerkers:** voeg betrokken personen toe via **Medewerker toevoegen** (legt alleen deelname vast; verleent geen toegang).
 - **Verwijderen:** gebruik **Ticket verwijderen** in het eigenschappenpaneel, het contextmenu of de zwevende balk.
 
 :::note[Externe trackers]
 Het verwijderen van een gesynchroniseerd ticket verwijdert het alleen lokaal; het kan bij de volgende synchronisatie terugkomen, tenzij het ook in de externe tracker is verwijderd.
 :::
 
-## Werk delegeren aan een agent of team
+## Een ticket starten met AI
 
-Een ticket toewijzen aan één agent legt alleen het eigenaarschap vast. Om werk te starten:
+Open het ticket en klik in het detailpaneel op **Start met AI**.
 
-1. Open of maak een ruimte en vermeld de agent met `@`.
-2. Verwijs naar het ticket met `#` (de composer vult tickets automatisch aan) en beschrijf wat je gedaan wilt hebben.
+Control Center opent een nieuw gesprek in de ruimte van het ticket, op het standaardmodel van de werkruimte, en de agent begint aan het ticket te werken. De knop leest dan **Gesprek openen**; volg het werk, beantwoord vragen en stuur het daar bij zoals in elk gesprek. Vraag het het werk te splitsen, dan geeft het delen door aan [subgesprekken](/nl-NL/handleiding/gidsen/parallelle-agenten/).
 
-Een ticket toewijzen aan een **team** wekt automatisch de teamleider, die subtaken delegeert aan leden.
+Start met AI wordt geweigerd voor een ticket dat klaar, mislukt of geannuleerd is, dat bij geen enkele ruimte hoort, of dat al is gestart (de knop leest dan **Gesprek openen**). Zonder standaardmodel van de werkruimte brengt **Modelinstellingen openen** je naar **Instellingen → Werkruimte → Modellen** (zie [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)).
 
-Agents kunnen ook zelf werk opsplitsen met `delegate_task`, waarbij ze een subticket aanmaken dat aan een andere agent wordt toegewezen. Wanneer dat subticket klaar is, mislukt of wordt geannuleerd, wordt de bovenliggende agent gewekt. De server handhaaft een maximale diepte van **3**, blokkeert cycli en begrenst autonomie en budget.
+Een agent kan een ticket op dezelfde manier starten met `start_ticket_with_ai`, onder de guardrails van de ruimte. Om werk aan tickets automatisch te starten, gebruik je een pipeline met een trigger **Ticket toegewezen**.
 
 ## Werk ordenen met projecten
 
@@ -46,17 +45,12 @@ Projecten zijn groeperingen die alleen binnen Control Center bestaan (ze worden 
 
 Elk projectoverzicht toont een voortgangsbalk van voltooid ten opzichte van het totaal en tickets gegroepeerd per status. Gebruik het menu `…` om **Markeren als voltooid** / **Markeren als actief**, **Archiveren** / **Herstellen**, **Project bewerken** of **Project verwijderen** te kiezen (tickets blijven zonder project bestaan). Agents beheren tickets, niet projecten.
 
-:::note[Orkestraties]
-Het goedkeuren van een plan in [Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/) maakt automatisch een project aan en plaatst het bovenliggende ticket daarin.
-:::
-
 ## Gerelateerde gidsen
 
 - [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 - [Linear en externe trackers](/nl-NL/handleiding/gidsen/linear-integratie/)
 
 ## Gerelateerde concepten
 
-- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/)

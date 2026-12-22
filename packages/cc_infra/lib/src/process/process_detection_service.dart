@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/entities/active_process_info.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_infra/src/process/child_process.dart';
 
 /// Lists and stops the agent runs alive on this host, from the agent run log.
@@ -17,12 +17,10 @@ class ProcessDetectionService {
   /// Creates a [ProcessDetectionService] backed by the given repositories.
   ProcessDetectionService({
     required this._runLogRepo,
-    required this._agentRepo,
     required this._workspaceRepo,
   });
 
   final AgentRunLogRepository _runLogRepo;
-  final AgentRepository _agentRepo;
   final WorkspaceRepository _workspaceRepo;
 
   /// The agent runs alive on this host in a workspace [visible] admits.
@@ -37,23 +35,28 @@ class ProcessDetectionService {
       if (runs.isEmpty) {
         return [];
       }
-      final agents = await _agentRepo.watchAll().first;
       final workspaces = await _workspaceRepo.watchAll().first;
-      final agentMap = {for (final a in agents) a.id: a};
       final workspaceMap = {for (final w in workspaces) w.id: w};
       return [
         for (final log in runs)
           ActiveProcessInfo(
-            agentName: agentMap[log.agentId]?.name ?? 'Unknown',
+            agentName: runLabel(log),
             workspaceName: workspaceMap[log.workspaceId]?.name ?? '',
             pid: log.pid!,
-            command: agentMap[log.agentId]?.name ?? 'Unknown',
+            command: runLabel(log),
             startTime: log.startedAt,
           ),
       ];
     } catch (_) {
       return [];
     }
+  }
+
+  /// What a run is called in the process list: its model, marked for a
+  /// checker.
+  static String runLabel(AgentRunLog log) {
+    final model = log.modelId ?? log.adapter ?? 'Unknown';
+    return log.runRole == RunRole.checker ? '$model · checker' : model;
   }
 
   /// Signals the live agent run whose process is [pid] when [mayStop] admits

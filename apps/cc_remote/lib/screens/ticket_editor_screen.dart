@@ -154,7 +154,9 @@ class _TicketEditorScreenState extends ConsumerState<TicketEditorScreen> {
               .where((t) => t.id == ticketId && t.workspaceId == workspaceId)
               .firstOrNull;
     if (currentTicket != null) _load(currentTicket);
-    final agents = ticketId == null ? ref.watch(agentsProvider) : null;
+    final assignees = ticketId == null
+        ? ref.watch(ticketAssigneesProvider)
+        : null;
     return SafeArea(
       child: ColoredBox(
         color: t.canvas,
@@ -224,7 +226,7 @@ class _TicketEditorScreenState extends ConsumerState<TicketEditorScreen> {
                       assignee: _assignee,
                       onAssigneeChanged: (value) =>
                           setState(() => _assignee = value),
-                      agents: agents,
+                      assignees: assignees,
                       error: _error,
                     ),
             ),

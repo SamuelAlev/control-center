@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/isolation/path_lock_manager.dart';
@@ -17,26 +16,31 @@ import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_infra/cc_infra.dart'
-    show AgentDispatchService, AgentStreamProcessor, MessagingService;
+    show
+        AgentDispatchService,
+        AgentStreamProcessor,
+        MessagingService,
+        RunActorResolver;
 import 'package:test/test.dart';
+
+import '../helpers/no_space_memory.dart';
 
 class _EchoUseCase implements DispatchAgentUseCase {
   @override
   Future<PreparedDispatch> execute({
-    required String workspaceId,
-    required String agentId,
+    required RunActor actor,
     required String prompt,
     required bool freshHistory,
-    String? spaceId,
-    String? conversationId,
-    String? adapterId,
     required WakeContext wakeContext,
-    Object? mentionContext,
+    String? spaceId,
+    String? spaceMemory,
+    List<PromptSkill> skills = const [],
   }) async => PreparedDispatch(
     effectivePrompt: prompt,
     promptParts: AgentPromptParts(
@@ -49,12 +53,9 @@ class _EchoUseCase implements DispatchAgentUseCase {
       conversationEntries: const [],
       turnSections: const [],
     ),
-    effectiveConversationId: conversationId ?? 'conv-1',
-    agent: null,
+    actor: actor,
+    adapter: builtInAdapter,
     mode: Mode.chat,
-    resolvedAdapterId: null,
-    cliName: 'harness',
-    transport: AdapterTransport.harness,
     rawUserText: prompt,
   );
 }
@@ -62,6 +63,7 @@ class _EchoUseCase implements DispatchAgentUseCase {
 class _CapturingPort implements AgentDispatchPort {
   AgentPromptParts? capturedPromptParts;
   String? capturedPrompt;
+  RunRole? capturedRole;
 
   @override
   bool get readOnlyRunsAvailable => true;
@@ -72,6 +74,7 @@ class _CapturingPort implements AgentDispatchPort {
       capturedPromptParts =
           invocation.namedArguments[#promptParts] as AgentPromptParts?;
       capturedPrompt = invocation.namedArguments[#prompt] as String?;
+      capturedRole = (invocation.namedArguments[#actor] as RunActor?)?.role;
       return DispatchHandle(
         dispatchId: 'disp-1',
         events: const Stream<AgentProcessEvent>.empty(),
@@ -114,21 +117,6 @@ class _FakeMessagingRepo implements MessagingRepository {
   }
 
   @override
-  Future<List<SpaceParticipant>> getParticipants(
-    String workspaceId,
-    String spaceId,
-  ) async => [
-    SpaceParticipant(
-      id: 'p-1',
-      spaceId: spaceId,
-      principalId: 'agent-1',
-      participantType: PrincipalType.agent,
-      role: 'member',
-      joinedAt: DateTime.now().toUtc(),
-    ),
-  ];
-
-  @override
   Future<List<Message>> getMessages(
     String workspaceId,
     String spaceId, {
@@ -136,14 +124,6 @@ class _FakeMessagingRepo implements MessagingRepository {
     int? limit,
     int? offset,
   }) async => sent;
-
-  @override
-  Future<void> addParticipant(
-    String workspaceId,
-    String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {}
 
   @override
   Future<Space?> getSpaceById(String workspaceId, String spaceId) async {
@@ -171,21 +151,36 @@ class _FakeMessagingRepo implements MessagingRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeAgentRepo implements AgentRepository {
-  _FakeAgentRepo(this._agents);
-  final List<Agent> _agents;
-
+class _Conversations implements ConversationRepository {
   @override
-  Future<Agent?> getById(String workspaceId, String agentId) async =>
-      _agents.where((a) => a.id == agentId).firstOrNull;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(_agents);
+  Future<Conversation?> getById({
+    required String workspaceId,
+    required String conversationId,
+  }) async {
+    final now = DateTime.now().toUtc();
+    return Conversation(
+      id: conversationId,
+      workspaceId: workspaceId,
+      spaceId: 'space-1',
+      title: 'c',
+      runSettings: RunSettings(adapterId: 'cc-harness', modelId: 'test-model'),
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// Resolves every conversation's agent to the built-in harness.
+RunActorResolver _actors() => RunActorResolver(
+  conversations: _Conversations(),
+  workspaceDefault: (_) async => null,
+  spaceCheckers: null,
+  goals: null,
+  mayRun: (_, _) async => true,
+);
 
 void main() {
   group('formatMentionedDocumentsForPrompt', () {
@@ -248,16 +243,8 @@ void main() {
         final msgRepo = _FakeMessagingRepo();
         final port = _CapturingPort();
         final registry = ActiveStreamRegistry();
-        final agent = Agent(
-          id: 'agent-1',
-          workspaceId: 'ws1',
-          name: 'Builder',
-          title: 'Builder',
-          skills: AgentSkills(const []),
-          agentMdPath: '/tmp/AGENTS.md',
-          createdAt: DateTime.now().toUtc(),
-        );
         final dispatchSvc = AgentDispatchService(
+          spaceMemory: const NoSpaceMemory(),
           agentDispatch: port,
           dispatchUseCase: _EchoUseCase(),
           pathLock: PathLockManager(),
@@ -267,7 +254,7 @@ void main() {
         final resolvedLog = <String>[];
         final messaging = MessagingService(
           msgRepo,
-          agentRepo: _FakeAgentRepo([agent]),
+          actors: _actors(),
           agentDispatchService: dispatchSvc,
           streamRegistry: registry,
           streamProcessor: AgentStreamProcessor(
@@ -363,6 +350,7 @@ void main() {
       await h.messaging.refinePlan(
         workspaceId: 'ws1',
         spaceId: 'space-1',
+        conversationId: 'conv-1',
         feedback: 'Base it on @[doc:doc-ok:Design Canvas]',
         senderUserId: 'alice',
       );
@@ -420,7 +408,7 @@ Message _pendingPlan() => Message(
   spaceId: 'space-1',
   conversationId: 'conv-1',
   content: '1. Do the thing',
-  senderId: 'agent-1',
+  senderId: 'conv-1',
   senderType: SenderType.agent,
   messageType: MessageType.plan,
   metadata: const {'planStatus': 'pending'},
@@ -433,16 +421,8 @@ class _Harness {
   _Harness() {
     final bus = DomainEventBus();
     final registry = ActiveStreamRegistry();
-    final agent = Agent(
-      id: 'agent-1',
-      workspaceId: 'ws1',
-      name: 'Builder',
-      title: 'Builder',
-      skills: AgentSkills(const []),
-      agentMdPath: '/tmp/AGENTS.md',
-      createdAt: DateTime.now().toUtc(),
-    );
     final dispatchSvc = AgentDispatchService(
+      spaceMemory: const NoSpaceMemory(),
       agentDispatch: port,
       dispatchUseCase: _EchoUseCase(),
       pathLock: PathLockManager(),
@@ -450,7 +430,7 @@ class _Harness {
     );
     messaging = MessagingService(
       repo,
-      agentRepo: _FakeAgentRepo([agent]),
+      actors: _actors(),
       agentDispatchService: dispatchSvc,
       streamRegistry: registry,
       streamProcessor: AgentStreamProcessor(

@@ -2,7 +2,7 @@
 title: Comandi slash, scorciatoie e route
 description: Comandi slash del composer, parole chiave magiche, scorciatoie da tastiera, note di accessibilità e ogni route URL dell'app.
 slug: it-IT/manuale/riferimento/comandi-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Comandi slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Invio | Pianifica un risveglio ricorrente che parte subito (minimo 60 s; ometti `every` per la modalità autonoma da 1 a 60 min). Flag: `--max`, `--days` (predefinito 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Invio | Pianifica un risveglio successivo (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Stessi flag di `/loop` |
 | `/refine` | Invio | Breve revisione in sola lettura che propone miglioramenti in **Memoria → Miglioramenti** (massimo 1 ogni 20 min per conversazione) |
-| `/vibe [task]` | Invio (integrato) | Modalità direttore: strumenti in sola lettura e 5 verbi di lavoro che avviano editor paralleli |
 | `/compact` | Locale → server | Riassume la cronologia precedente in un contesto compattato (attendi che il turno finisca) |
 | `/shake [tool_output\|images\|all]` | Locale → server | Elimina i vecchi output degli strumenti e le schermate senza chiamate al modello (predefinito `tool_output`) |
 | `/context [agent]` | Locale | Apre la scheda dell'esploratore di contesto (`Context · <name>`) che mostra il costo in token per livello |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Invio (integrato) | Applica una skill installata nello spazio di lavoro (oppure `/skill:<repo>:<name>` per le skill del repository) |
 | `/<custom> [args]` | Invio (integrato) | Esegue un comando Markdown in `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` o `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Parole chiave magiche integrate (scritte in minuscolo fuori dai blocchi di codice):** `ultrathink` (massimo sforzo di ragionamento per il turno), `orchestrate` (delega parallela e verifica).
+**Parole chiave magiche integrate (scritte in minuscolo fuori dai blocchi di codice):** `ultrathink` (massimo sforzo di ragionamento per il turno), `orchestrate` (suddivide in conversazioni figlie e verifica ogni risultato).
 
 ## Scorciatoie da tastiera
 
@@ -48,7 +47,7 @@ Premi `?` nell'app per la scheda di riferimento. `Cmd` = `⌘` su macOS, `Ctrl` 
 | | `J` / `K` / `Enter` | Spazio successivo / precedente, oppure invia messaggio (campo del messaggio) |
 | **Visualizzatore diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | File successivo / precedente / segna come visto / comprimi / elenco dei file / trova (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Selettore degli spazi di lavoro** | `Cmd/Ctrl+N` / `Enter` | Nuovo spazio di lavoro / apri quello selezionato |
-| **Impostazioni** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cerca / successiva / precedente pagina / nuovo agente o repository / ripeti la scansione degli adattatori |
+| **Impostazioni** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cerca / pagina successiva / precedente / nuovo repository / ripeti la scansione degli adattatori |
 | **Notizie** | `J` / `K` / `Enter` / `S` / `R` | Successiva / precedente / apri / segnalibro / aggiorna |
 | **Profili** | `R` / `/` / `Cmd/Ctrl+F` | Aggiorna / porta il focus sulla ricerca |
 
@@ -68,18 +67,18 @@ Premi `?` nell'app per la scheda di riferimento. `Cmd` = `⌘` su macOS, `Ctrl` 
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Ticket e progetti |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Elenco PR, composizione, area di lavoro PR |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Elenco delle pipeline, avvio, dettaglio dell'esecuzione |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Elenco delle riunioni, registrazione, resoconto |
 | `/calendar`, `/calendar/:eventId` | — | Viste del calendario e dettaglio dell'evento |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feed e lettore |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilizzo, approfondimenti, Live, qualità, script |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Utilizzo, approfondimenti, Live, qualità, script |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Pagina Esecuzioni e una singola esecuzione |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profili utente e team di GitHub |
 | `/api-keys` | — | Chiavi API (solo URL) |
 
 **Percorsi delle impostazioni** (`/settings` → `/settings/you/profile`):
 
 - **Tu:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Spazio di lavoro:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Spazio di lavoro:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(proprietario)*, `providers` (`?adapter=`), `mcp` *(proprietario/amministratori)*, `voice`, `rigs`, `sandbox`, `people` *(proprietario)*, `audit` *(proprietario/amministratori)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Vedi anche

@@ -23,7 +23,7 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-1');
     db = dbs.of('ws-1');
     repo = DaoMessagingRepository(dbs);
-    spaceId = (await repo.createSpace('ws-1', 'Chat', const [])).id;
+    spaceId = (await repo.createSpace('ws-1', 'Chat')).id;
     conversationId = await repo.ensureStandingConversation('ws-1', spaceId);
   });
 
@@ -154,7 +154,7 @@ void main() {
 
     test('scoped by the space as well as the conversation', () async {
       await msg('m1', second: 0);
-      final other = (await repo.createSpace('ws-1', 'Other', const [])).id;
+      final other = (await repo.createSpace('ws-1', 'Other')).id;
       expect(
         await repo.getConversationOutline('ws-1', other, conversationId),
         isEmpty,
@@ -181,7 +181,10 @@ void main() {
       expect(plan, contains('idx_transcripts_message_id'));
       expect(plan, isNot(contains('SCAN m')));
       for (final blob in ['content,', 'list_metadata', 'm.*']) {
-        expect(MessagingDaoHistory.conversationOutlineSql, isNot(contains(blob)));
+        expect(
+          MessagingDaoHistory.conversationOutlineSql,
+          isNot(contains(blob)),
+        );
       }
     });
   });
@@ -284,21 +287,17 @@ void main() {
       () async {
         await conversation('conv-2', spaceId);
         await msg('elsewhere', second: 5, conversation: 'conv-2');
-        final otherSpace = (await repo.createSpace(
-          'ws-1',
-          'Other',
-          const [],
-        )).id;
+        final otherSpace = (await repo.createSpace('ws-1', 'Other')).id;
         await revert('b');
         for (final (anchor, conversationArg, spaceArg)
             in <(String, String?, String?)>[
-          ('nope', null, null),
-          ('b', null, null),
-          // A message of another conversation of the same space.
-          ('elsewhere', null, null),
-          // This conversation's message, asked for under another space.
-          ('c', null, otherSpace),
-        ]) {
+              ('nope', null, null),
+              ('b', null, null),
+              // A message of another conversation of the same space.
+              ('elsewhere', null, null),
+              // This conversation's message, asked for under another space.
+              ('c', null, otherSpace),
+            ]) {
           await expectLater(
             range(anchor, conversation: conversationArg, space: spaceArg),
             throwsA(isA<NotFoundException>()),

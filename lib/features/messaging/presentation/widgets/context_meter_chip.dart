@@ -1,9 +1,7 @@
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/context_usage_flyout.dart';
 import 'package:control_center/features/messaging/providers/context_inspection_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/widgets/agent_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,19 +10,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// approaches the model's window. Mirrors the estimate that drives
 /// auto-compaction, so a full bar means a compaction pass is imminent.
 ///
-/// One agent's window at a time. A space holding several is metered on
-/// whichever agent last worked there (the header resolves it via
-/// `spaceMeteredAgentIdProvider`) and the chip then names it — see [showAgent].
+/// The window is the conversation's own agent's; a child conversation's tab
+/// meters the child's.
 ///
 /// Tapping it opens a [ContextUsageFlyout] with the per-category breakdown.
 class ContextMeterChip extends ConsumerStatefulWidget {
-  /// Creates a [ContextMeterChip] for the conversation and agent.
+  /// Creates a [ContextMeterChip] for the conversation.
   const ContextMeterChip({
     super.key,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
-    this.showAgent = false,
   });
 
   /// The space whose usage to show.
@@ -32,17 +27,6 @@ class ContextMeterChip extends ConsumerStatefulWidget {
 
   /// The selected conversation whose usage to show.
   final String conversationId;
-
-  /// The agent whose context window bounds the meter.
-  final String agentId;
-
-  /// Whether to name the agent the reading belongs to (an avatar beside the
-  /// numbers, and the agent's name in the accessible label).
-  ///
-  /// On for a space holding more than one agent, where the meter follows
-  /// whoever is working: without attribution the numbers would silently change
-  /// subject mid-conversation and read as a context window that shrank.
-  final bool showAgent;
 
   @override
   ConsumerState<ContextMeterChip> createState() => _ContextMeterChipState();
@@ -77,7 +61,6 @@ class _ContextMeterChipState extends ConsumerState<ContextMeterChip> {
         contextInspectionProvider((
           spaceId: widget.spaceId,
           conversationId: widget.conversationId,
-          agentId: widget.agentId,
           includeContent: false,
         )),
       );
@@ -95,25 +78,13 @@ class _ContextMeterChipState extends ConsumerState<ContextMeterChip> {
       contextBreakdownProvider((
         spaceId: widget.spaceId,
         conversationId: widget.conversationId,
-        agentId: widget.agentId,
       )),
     );
     if (breakdown.windowTokens <= 0 || breakdown.totalTokens <= 0) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
-    // The breakdown's own window estimate already watches this agent, so
-    // naming it costs no extra read.
-    final name = widget.showAgent
-        ? ref.watch(agentDetailProvider(widget.agentId)).value?.name
-        : null;
-    final agentName = (name != null && name.isNotEmpty) ? name : null;
-    // Attribution belongs in the accessible name too: the meter changes
-    // subject on its own, and a reader that only ever says "context usage"
-    // would report the swap as the same window jumping.
-    final label = agentName == null
-        ? l10n.contextUsage
-        : '${l10n.contextUsage} · $agentName';
+    final label = l10n.contextUsage;
 
     // The compaction trigger's thresholds (ContextWindowUsage.isWarning /
     // isCritical), applied to the merged fraction.
@@ -135,9 +106,7 @@ class _ContextMeterChipState extends ConsumerState<ContextMeterChip> {
       overlayBuilder: (context, _) => ContextUsageFlyout(
         spaceId: widget.spaceId,
         conversationId: widget.conversationId,
-        agentId: widget.agentId,
         controller: _controller,
-        agentName: agentName,
       ),
       target: CcTappable(
         onPressed: _toggle,
@@ -170,20 +139,6 @@ class _ContextMeterChipState extends ConsumerState<ContextMeterChip> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Whose window this is, past one agent. The meter
-                    // follows whoever is working, so an unattributed number
-                    // would change subject silently and read as a context
-                    // window that shrank. Passive by construction (no
-                    // hover card): the tap belongs to the chip.
-                    if (agentName != null) ...[
-                      AgentAvatar(
-                        agentId: widget.agentId,
-                        name: agentName,
-                        size: 16,
-                        showHoverCard: false,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,

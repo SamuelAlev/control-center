@@ -58,8 +58,8 @@ class CodeExecutionsScreen extends StatelessWidget {
   }
 }
 
-/// The list filter a code executions location names: the run, conversation
-/// or agent it is scoped to and the outcomes it shows.
+/// The list filter a code executions location names: the run or
+/// conversation it is scoped to and the outcomes it shows.
 CodeExecutionsFilter codeExecutionsFilterOf(String workspaceId, Uri uri) {
   final query = uri.queryParameters;
   String? read(String key) {
@@ -71,7 +71,6 @@ CodeExecutionsFilter codeExecutionsFilterOf(String workspaceId, Uri uri) {
     workspaceId: workspaceId,
     runId: read(codeExecutionsRunParam),
     conversationId: read(codeExecutionsConversationParam),
-    agentId: read(codeExecutionsAgentParam),
     // An outcome the server never records (an old link naming `refused`) is
     // dropped rather than sent, so the list still reads.
     statuses: {
@@ -89,7 +88,6 @@ String codeExecutionsLocationOf(CodeExecutionsFilter filter) =>
       filter.workspaceId,
       runId: filter.runId,
       conversationId: filter.conversationId,
-      agentId: filter.agentId,
       statuses: [
         for (final s in kRecordedCodeExecutionStatuses)
           if (filter.statuses.contains(s)) s.wire,

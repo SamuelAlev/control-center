@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:cc_domain/cc_domain.dart'
+    show ConversationArchivedException, SpaceArchivedException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
     show RunStatus;
-import 'package:cc_domain/core/domain/entities/message.dart'
-    show Message, MessageType, SenderType;
+import 'package:cc_domain/core/domain/entities/message.dart' show Message;
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
     show TextSegment;
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
+import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -18,11 +20,12 @@ import 'package:cc_domain/features/pr_review/domain/services/finding_thread_repl
     show kReviewBotAttributionLead;
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     as mention;
-import 'package:cc_infra/cc_infra.dart' show finalAnswerOf;
+import 'package:cc_infra/cc_infra.dart' show cutWithNote, finalAnswerOf;
 import 'package:cc_server_core/src/forge/github_clients.dart' show GitHubLane;
 import 'package:cc_server_core/src/identity/github_login_directory.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_gateway.dart';
 import 'package:meta/meta.dart';
+import 'package:uuid/uuid.dart';
 
 /// Starts the AI review pipeline for one pull request as [userId] (the
 /// accountable human: the member who asked or labelled). The runtime's
@@ -49,10 +52,14 @@ typedef EnsurePrReviewSpace =
       required String title,
     });
 
-/// Resolves the agent that answers a question in a workspace that has no
-/// review running yet (a fresh PR space holds an empty roster). The runtime
-/// answers with the seeded coordinator agent.
-typedef DefaultAnswererResolver = Future<String?> Function(String workspaceId);
+/// The conversation a question to a PR's space goes to: the space's
+/// standing conversation, whose agent answers it.
+typedef PrSpaceConversation =
+    Future<String> Function(String workspaceId, String spaceId);
+
+/// Inserts a wake into the wake queue (`WakeQueueService.enqueue`); false
+/// for a duplicate dedup key.
+typedef PrQuestionWakeEnqueue = Future<bool> Function(Wake wake);
 
 /// What an inbound bot invocation asks for, once the mention is stripped.
 enum GitHubBotCommand {
@@ -269,9 +276,11 @@ class _PendingReply {
 /// Connect's own proxies, never the member's token). A timeline reply
 /// starts with [attributed]'s prefix; a reply inside a review thread has
 /// none. A run's answer is its closing text only (`finalAnswerOf`), without
-/// what it said between tool calls. Outbound: the
-/// run-log id keys a pending reply ([PendingPrReplyRepository]); one
-/// post-back attempt, then drop (the answer stays in the space).
+/// what it said between tool calls. The question reaches the space's
+/// conversation's agent as a wake (deduplicated by the comment);
+/// outbound, the wake id keys a pending reply ([PendingPrReplyRepository])
+/// and the run that delivers the wake answers it: one post-back attempt,
+/// then drop (the answer stays in the space).
 class GitHubPrConversationBridge implements GitHubPrConversationSink {
   /// Creates a [GitHubPrConversationBridge]. Call [start] to arm the
   /// outbound listener.
@@ -283,15 +292,17 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     required this._pendingReplies,
     required this._startReview,
     required this._ensureSpace,
-    required this._defaultAnswerer,
+    required this._conversationOf,
+    required this._enqueueWake,
     required this._eventBus,
+    String Function()? newId,
     this._startFullReview,
     this._onRememberRule,
     this._onIgnoreFinding,
     this._onResolveThread,
     this._onRefreshSummary,
     this._onWarning,
-  });
+  }) : _newId = newId ?? const Uuid().v4;
 
   /// How every automated reply begins, before the asker's login. Replies an
   /// earlier version posted on an unlisted Connect install are authored by
@@ -306,8 +317,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   final MessagingPort _messaging;
   final MessagingRepository _messagingRepository;
 
-  /// The reply each dispatched run owes, keyed by its run-log id (= the agent
-  /// turn's message id).
+  /// The reply each question's wake owes, keyed by the wake id.
   final PendingPrReplyRepository _pendingReplies;
   final StartAiReview _startReview;
   final StartAiReview? _startFullReview;
@@ -347,7 +357,9 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   })?
   _onRefreshSummary;
   final EnsurePrReviewSpace _ensureSpace;
-  final DefaultAnswererResolver _defaultAnswerer;
+  final PrSpaceConversation _conversationOf;
+  final PrQuestionWakeEnqueue _enqueueWake;
+  final String Function() _newId;
   final DomainEventBus _eventBus;
   final void Function(String message)? _onWarning;
 
@@ -885,55 +897,83 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       return;
     }
 
-    final answerer = await _resolveAnswerer(workspaceId, spaceId);
-    if (answerer == null) {
+    // An archived space or conversation takes nothing: said on GitHub, with
+    // nothing stored and no wake (the comment is handled).
+    Future<void> archived(ConversationArchivedException e) => reply(
+      e is SpaceArchivedException
+          ? 'This pull request\'s space is archived in Control Center, so I '
+                'cannot answer here. Restore the space to ask again.'
+          : 'This pull request\'s conversation is archived in Control '
+                'Center, so I cannot answer here. Reopen it to ask again.',
+    );
+    final String conversationId;
+    try {
+      conversationId = await _conversationOf(workspaceId, spaceId);
+    } on ConversationArchivedException catch (e) {
+      await archived(e);
+      return;
+    } on Object catch (e) {
+      _onWarning?.call(
+        'github_pr_conversation: no conversation for '
+        '$repoFullName#$prNumber: $e',
+      );
       await reply(
-        'This workspace has no agent available to answer. Ask the operator '
-        'to check the workspace\'s agents.',
+        'I could not open this pull request\'s conversation, so I cannot '
+        'answer here yet.',
       );
       return;
     }
 
-    await _messaging.sendUserMessage(
-      workspaceId,
-      spaceId,
-      question,
-      senderUserId: asker.userId,
-      metadata: {
-        'github': {
-          'comment_id': comment.id,
-          'repo': repoFullName,
-          'pr_number': prNumber,
-          'author_id': comment.authorId,
-          'author_login': comment.authorLogin,
-          'thread': comment.isReviewComment ? 'review' : 'issue',
-        },
-      },
-    );
-
-    String? runLogId;
     try {
-      runLogId = await _messaging.dispatchAgent(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        agentId: answerer,
-        prompt: question,
-        requestedByUserId: asker.userId,
-        wakeContext: const WakeContext.userMessage(),
+      await _messaging.sendUserMessage(
+        workspaceId,
+        spaceId,
+        question,
+        senderUserId: asker.userId,
+        conversationId: conversationId,
+        metadata: {
+          'github': {
+            'comment_id': comment.id,
+            'repo': repoFullName,
+            'pr_number': prNumber,
+            'author_id': comment.authorId,
+            'author_login': comment.authorLogin,
+            'thread': comment.isReviewComment ? 'review' : 'issue',
+          },
+        },
+      );
+    } on ConversationArchivedException catch (e) {
+      await archived(e);
+      return;
+    }
+
+    final wakeId = _newId();
+    final now = DateTime.now().toUtc();
+    bool enqueued;
+    try {
+      enqueued = await _enqueueWake(
+        Wake(
+          id: wakeId,
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          reason: WakeReason.userMessage,
+          payload: cutWithNote(
+            question,
+            Wake.maxPayloadLength,
+            where: 'the question',
+          ),
+          // One answer per comment, however often it is delivered here.
+          dedupKey: 'github_pr_question:$repoFullName#$prNumber:${comment.id}',
+          notBefore: now,
+          requestedByUserId: asker.userId,
+          createdAt: now,
+        ),
       );
     } on Object catch (e) {
-      // The message is in the space; only the turn failed to start. Report
-      // where the question was asked rather than letting the throw tear the
-      // poller's per-PR error handling into looking like a sweep failure.
       _onWarning?.call(
-        'github_pr_conversation: dispatch failed for '
-        '$repoFullName#$prNumber: $e',
-      );
-    }
-    if (runLogId == null || runLogId.isEmpty) {
-      _onWarning?.call(
-        'github_pr_conversation: no agent turn started for '
-        '$repoFullName#$prNumber',
+        'github_pr_conversation: the question on $repoFullName#$prNumber '
+        'could not be queued: $e',
       );
       await reply(
         'I could not start an agent on that. The question is in the review '
@@ -941,11 +981,13 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       );
       return;
     }
-
-    // The run id exists only once dispatch returns, and a run that fails
-    // fast can settle before the row below is written. [_onRunSettled]
-    // keeps such completions briefly in [_unclaimedCompletions]; one found
-    // for this run after the write is replayed so the reply is not lost.
+    if (!enqueued) {
+      // The same comment was queued before: that wake owes the reply.
+      return;
+    }
+    // The reply row hangs off the wake, so it is written once the wake
+    // exists; the queue holds a wake for its quiet window before any run
+    // starts, so the run that delivers it finds what it owes.
     final pending = _PendingReply(
       owner: owner,
       repo: repo,
@@ -955,132 +997,62 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       isReviewThread: comment.isReviewComment,
       parentCommentId: comment.isReviewComment ? comment.id : null,
     );
-    await _pendingReplies.save(workspaceId, runLogId, pending.toJson());
-    final early = _unclaimedCompletions[runLogId];
-    if (early != null) {
-      await _consumeSerialized(early.event, workspaceId, runLogId);
-    }
-  }
-
-  /// Who answers: the last agent that spoke in the space (the reviewer who
-  /// filed findings, or the consolidator), else the workspace's default
-  /// answerer — a fresh PR space holds an empty roster, so without the
-  /// fallback a first question would land in a room nobody answers.
-  Future<String?> _resolveAnswerer(String workspaceId, String spaceId) async {
-    try {
-      final participants = await _messagingRepository.getParticipants(
-        workspaceId,
-        spaceId,
-      );
-      final hasAgents = participants.any((p) => !p.isUser);
-      if (!hasAgents) {
-        final fallback = await _defaultAnswerer(workspaceId);
-        if (fallback == null || fallback.isEmpty) {
-          return null;
-        }
-        await _messaging.addAgentToSpace(
-          workspaceId,
-          spaceId,
-          fallback,
-          renameForGroup: false,
-        );
-        return fallback;
-      }
-    } on Object catch (e) {
-      _onWarning?.call('github_pr_conversation: roster read failed: $e');
-      return await _defaultAnswerer(workspaceId);
-    }
-    try {
-      final messages = await _messagingRepository.getSpaceMessages(
-        workspaceId,
-        spaceId,
-      );
-      for (final message in messages.reversed) {
-        if (message.senderType == SenderType.agent &&
-            (message.messageType == MessageType.text ||
-                message.messageType == MessageType.agentTurn)) {
-          return message.senderId;
-        }
-      }
-    } on Object catch (e) {
-      _onWarning?.call('github_pr_conversation: history read failed: $e');
-    }
-    return await _defaultAnswerer(workspaceId);
+    await _pendingReplies.save(workspaceId, wakeId, pending.toJson());
   }
 
   // ── Outbound lane ───────────────────────────────────────────────────────
 
-  /// Completions that arrived before any pending-reply row named them, by
-  /// run id, kept for [_unclaimedTtl] (a question's row is written right
-  /// after its dispatch returns).
-  final Map<String, ({AgentRunSettled event, DateTime at})>
-  _unclaimedCompletions = {};
-
-  /// The consumption in flight per run id: a replayed completion queues
-  /// behind the live one, and the row is deleted before posting, so a reply
-  /// never posts twice.
+  /// The consumption in flight per wake id: a second completion naming the
+  /// same wake queues behind the first, and the row is taken before
+  /// posting, so a reply never posts twice.
   final Map<String, Future<void>> _consuming = {};
 
-  static const Duration _unclaimedTtl = Duration(minutes: 2);
-  static const int _maxUnclaimed = 256;
-
-  Future<void> _onRunSettled(AgentRunSettled event) {
+  Future<void> _onRunSettled(AgentRunSettled event) async {
     final workspaceId = event.workspaceId;
-    final runId = event.runId;
-    if (workspaceId.isEmpty || runId.isEmpty) {
-      return Future.value();
+    if (workspaceId.isEmpty || event.runId.isEmpty) {
+      return;
     }
-    // Before any await: a question whose row lands after this point finds
-    // the completion here and replays it.
-    _rememberUnclaimed(event, runId);
-    return _consumeSerialized(event, workspaceId, runId);
+    for (final wakeId in event.wakeIds) {
+      await _consumeSerialized(event, workspaceId, wakeId);
+    }
   }
 
   Future<void> _consumeSerialized(
     AgentRunSettled event,
     String workspaceId,
-    String runId,
+    String wakeId,
   ) {
-    final previous = _consuming[runId] ?? Future<void>.value();
+    final previous = _consuming[wakeId] ?? Future<void>.value();
     late final Future<void> next;
     next = previous.then((_) async {
       try {
-        await _consumeCompletion(event, workspaceId, runId);
+        await _consumeCompletion(event, workspaceId, wakeId);
       } on Object catch (e) {
         _onWarning?.call(
-          'github_pr_conversation: handling completed run $runId failed: $e',
+          'github_pr_conversation: handling the run of wake $wakeId '
+          'failed: $e',
         );
       } finally {
-        if (identical(_consuming[runId], next)) {
-          unawaited(_consuming.remove(runId));
+        if (identical(_consuming[wakeId], next)) {
+          unawaited(_consuming.remove(wakeId));
         }
       }
     });
-    _consuming[runId] = next;
+    _consuming[wakeId] = next;
     return next;
-  }
-
-  void _rememberUnclaimed(AgentRunSettled event, String runId) {
-    final now = DateTime.now();
-    _unclaimedCompletions
-      ..removeWhere((_, v) => now.difference(v.at) > _unclaimedTtl)
-      ..[runId] = (event: event, at: now);
-    while (_unclaimedCompletions.length > _maxUnclaimed) {
-      _unclaimedCompletions.remove(_unclaimedCompletions.keys.first);
-    }
   }
 
   Future<void> _consumeCompletion(
     AgentRunSettled event,
     String workspaceId,
-    String runId,
+    String wakeId,
   ) async {
-    // Consume first: whatever happens below, this run's reply fires once.
-    final raw = await _pendingReplies.take(workspaceId, runId);
+    // Consume first: whatever happens below, this wake's reply fires once.
+    final raw = await _pendingReplies.take(workspaceId, wakeId);
     if (raw == null) {
       return;
     }
-    _unclaimedCompletions.remove(runId);
+    final runId = event.runId;
     _PendingReply? pending;
     try {
       pending = _PendingReply.fromJson(raw);
@@ -1165,6 +1137,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       switch (event.endReason) {
         RunEndReason.serverStopped => false,
         RunEndReason.stoppedByUser ||
+        RunEndReason.archived ||
         RunEndReason.usageLimit ||
         RunEndReason.budget ||
         RunEndReason.silence => message.transcript.any(

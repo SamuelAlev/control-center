@@ -1,7 +1,9 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/max_parallel_runs_field.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_section.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_cost_cap_field.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_input_field_dialog.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -9,9 +11,9 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// The pipeline's run settings as sections of the trigger inspector, under
-/// the trigger's own sections: the concurrency cap for every kind of trigger
-/// (it limits runs however they start), and the input fields for the manual
-/// trigger, the only one that shows a form.
+/// the trigger's own sections: the concurrency and cost caps for every kind
+/// of trigger (they limit runs however they start), and the input fields for
+/// the manual trigger, the only one that shows a form.
 ///
 /// Both are pipeline fields, so every edit goes to the caller's draft and
 /// saves with the pipeline; nothing here persists on its own.
@@ -20,26 +22,20 @@ class PipelineRunSettingsSections extends StatefulWidget {
   const PipelineRunSettingsSections({
     super.key,
     required this.showInputs,
-    required this.inputs,
-    required this.maxParallelRuns,
-    required this.onInputsChanged,
-    required this.onMaxParallelRunsChanged,
+    required this.draft,
+    required this.onEdit,
   });
 
-  /// Whether the inspected trigger collects inputs (the manual one does).
+  /// Whether to show the input fields (the manual trigger's form).
   final bool showInputs;
 
-  /// The draft's declared input fields.
-  final List<PipelineInput> inputs;
+  /// The pipeline being edited: its inputs, its concurrency cap (null means
+  /// unlimited) and its cost cap per run (null means none).
+  final PipelineDefinition draft;
 
-  /// The draft's concurrency cap; null means unlimited.
-  final int? maxParallelRuns;
-
-  /// Called with the whole edited input list.
-  final ValueChanged<List<PipelineInput>> onInputsChanged;
-
-  /// Called with a valid new cap, or null once the field is emptied.
-  final ValueChanged<int?> onMaxParallelRunsChanged;
+  /// Applies an edit to the caller's latest draft.
+  final ValueChanged<PipelineDefinition Function(PipelineDefinition draft)>
+  onEdit;
 
   @override
   State<PipelineRunSettingsSections> createState() =>
@@ -54,7 +50,7 @@ class _PipelineRunSettingsSectionsState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cap = widget.maxParallelRuns;
+    final cap = widget.draft.maxParallelRuns;
     final count = NumberFormat.decimalPattern(l10n.localeName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,7 +65,14 @@ class _PipelineRunSettingsSectionsState
           children: [
             _ConcurrencyField(
               initialValue: cap,
-              onChanged: widget.onMaxParallelRunsChanged,
+              onChanged: (cap) =>
+                  widget.onEdit((d) => d.copyWith(maxParallelRuns: cap)),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            PipelineCostCapField(
+              initialMicros: widget.draft.maxCostMicros,
+              onChanged: (cap) =>
+                  widget.onEdit((d) => d.copyWith(maxCostMicros: cap)),
             ),
           ],
         ),
@@ -79,13 +82,14 @@ class _PipelineRunSettingsSectionsState
             title: l10n.pipelineRunSettingsInputsTitle,
             expanded: _inputsOpen,
             onToggle: () => setState(() => _inputsOpen = !_inputsOpen),
-            summary: _inputsOpen || widget.inputs.isEmpty
+            summary: _inputsOpen || widget.draft.inputs.isEmpty
                 ? null
-                : count.format(widget.inputs.length),
+                : count.format(widget.draft.inputs.length),
             children: [
               _InputsList(
-                inputs: widget.inputs,
-                onChanged: widget.onInputsChanged,
+                inputs: widget.draft.inputs,
+                onChanged: (inputs) =>
+                    widget.onEdit((d) => d.copyWith(inputs: inputs)),
               ),
             ],
           ),

@@ -123,7 +123,7 @@ void main() {
   }
 
   test('the schema is non-trivially discovered', () {
-    expect(allTableClasses.keys, contains('AgentsTable'));
+    expect(allTableClasses.keys, contains('AgentMessagesTable'));
     expect(allTableClasses.keys, contains('WorkspacesTable'));
     expect(allTableClasses.length, greaterThan(90));
     expect(globalTables, isNotEmpty);

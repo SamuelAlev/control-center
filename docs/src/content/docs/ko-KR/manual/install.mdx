@@ -2,7 +2,7 @@
 title: 설치
 description: macOS, Windows, Linux에 Control Center를 설치하거나 브라우저에서 사용하세요.
 slug: ko-KR/매뉴얼/설치
-sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
+sourceHash: ba034b5cee77fd51c5159dba5ed88897f0817a96
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -17,7 +17,7 @@ Control Center는 **데스크톱 앱**(서버를 대신 호스팅할 수 있음)
 
     `Control-Center-<version>-arm64.dmg`를 내려받아 열고 Control Center를 **Applications** 폴더로 드래그합니다. 이 빌드는 Apple의 서명과 공증을 받았습니다.
 
-    Intel Mac용 미리 빌드된 다운로드는 없습니다. 대신 아래의 [소스에서 빌드](#build-from-source)를 참고하세요.
+    Intel Mac용 미리 빌드된 다운로드는 없습니다. 아래 [업데이트](#업데이트)에서 **소스에서 빌드**를 참고하세요.
   </TabItem>
   <TabItem label="Windows">
     **요구 사항:** Windows 10+, x64 또는 ARM64, Git, 약 200 MB 디스크.
@@ -76,7 +76,7 @@ Control Center는 **데스크톱 앱**(서버를 대신 호스팅할 수 있음)
 
 1. **설정 → 서버 → 모델 제공업체**에 어댑터가 나열됩니다. Claude Code는 서버의 `PATH`에 CLI가 있으면 '찾음'으로 표시됩니다.
 2. **설정 → 워크스페이스 → 리포지토리**에 등록된 저장소가 나열되며, 서버 폴더를 탐색할 수 있습니다.
-3. **설정 → 워크스페이스 → 에이전트**에 기본으로 생성된 에이전트 여섯 개가 각각의 어댑터와 모델과 함께 나열됩니다.
+3. **설정 → 워크스페이스 → 모델**에서 워크스페이스의 기본 모델, 짧은 작업에 쓰는 모델, 월간 예산을 볼 수 있습니다.
 4. **설정 → 서버 → 유지 관리 → 진단 및 개인정보 보호**에서 샌드박스 지원 여부, 임베딩 모델 상태, 로그를 확인할 수 있습니다.
 
 사이드바 하단의 **도움말** 버튼으로 **키보드 단축키**, **새로운 기능**, **진단 및 개인정보 보호**, **GitHub 이슈 만들기**, **정보**를 열 수 있습니다.

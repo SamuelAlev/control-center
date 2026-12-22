@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cc_infra/src/detection/claude_code_model_catalog.dart';
 import 'package:cc_infra/src/detection/claude_code_model_probe.dart';
 import 'package:test/test.dart';
@@ -10,6 +13,9 @@ class _FakeProbe extends ClaudeCodeModelProbe {
   answer;
   final calls = <({bool listCatalog, List<String> extraIds})>[];
 
+  /// When set, every answer waits for it.
+  Completer<void>? gate;
+
   @override
   Future<ClaudeCodeProbeResult> probe({
     required String binaryPath,
@@ -18,6 +24,7 @@ class _FakeProbe extends ClaudeCodeModelProbe {
     List<String> extraIds = const [],
   }) async {
     calls.add((listCatalog: listCatalog, extraIds: extraIds));
+    await gate?.future;
     return answer(listCatalog, extraIds);
   }
 }
@@ -167,7 +174,9 @@ void main() {
     });
 
     test('an unreadable CLI offers the family aliases only', () async {
-      probe.answer = (_, _) => throw StateError('not logged in');
+      // Any failure of the probe; what a real signed-out CLI answers has not
+      // been driven.
+      probe.answer = (_, _) => throw StateError('probe failed');
 
       final models = await catalog().models();
 
@@ -222,6 +231,155 @@ void main() {
       expect(await c.models(), hasLength(greaterThan(4)));
       expect(probe.calls, hasLength(2));
     });
+  });
+
+  group('lane', () {
+    test('another account (config directory) or a changed credential file '
+        'is probed anew, a remembered failure included', () async {
+      final dir = Directory.systemTemp.createTempSync('cc_claude_account');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      var configDir = '${dir.path}/a';
+      Directory(configDir).createSync();
+      final c = ClaudeCodeModelCatalog(
+        probe: probe,
+        resolveBinary: (_) async => binary,
+        configDir: () async => configDir,
+        now: () => now,
+      );
+      probe.answer = (_, _) => throw StateError('probe failed');
+      expect((await c.lane()).known, isFalse);
+      expect(probe.calls, hasLength(1));
+      // Signed in: the credential file appears.
+      probe.answer = _cli;
+      File('$configDir/.credentials.json').writeAsStringSync('{}');
+      expect((await c.lane()).known, isTrue);
+      expect(probe.calls, hasLength(2));
+      expect((await c.lane()).known, isTrue);
+      expect(probe.calls, hasLength(2), reason: 'same account: remembered');
+      // Another account is the default now.
+      configDir = '${dir.path}/b';
+      Directory(configDir).createSync();
+      await c.lane();
+      expect(probe.calls, hasLength(3));
+    });
+
+    test('a probed list is known; a failed probe answers the aliases as '
+        'not known', () async {
+      expect((await catalog().lane()).known, isTrue);
+      probe.answer = (_, _) => throw StateError('probe failed');
+      final failed = await catalog().lane();
+      expect(failed.known, isFalse);
+      expect(failed.models, ClaudeCodeModelCatalog.fallback);
+    });
+
+    test('wait: false answers not known while the first read runs, and the '
+        'read goes on', () async {
+      final c = catalog();
+      final quick = await c.lane(wait: false);
+      expect(quick.known, isFalse);
+      expect(probe.calls, hasLength(1));
+      await Future<void>.delayed(Duration.zero);
+      expect((await c.lane(wait: false)).known, isTrue);
+      expect(probe.calls, hasLength(1));
+    });
+
+    test('fresh asks again at once, a remembered failure included, and a '
+        'failed fresh read keeps the last good one', () async {
+      probe.answer = (_, _) => throw StateError('probe failed');
+      final c = catalog();
+      expect((await c.lane()).known, isFalse);
+      expect((await c.lane()).known, isFalse);
+      expect(probe.calls, hasLength(1));
+      probe.answer = _cli;
+      expect((await c.lane(fresh: true)).known, isTrue);
+      expect(probe.calls, hasLength(2));
+      probe.answer = (_, _) => throw StateError('probe failed');
+      expect((await c.lane(fresh: true)).known, isTrue);
+      expect(probe.calls, hasLength(3));
+    });
+
+    test('a rewritten credential file keeps the last list while the CLI is '
+        're-read; only a failed re-read makes the lane unknown', () async {
+      final dir = Directory.systemTemp.createTempSync('cc_claude_account');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final configDir = dir.path;
+      final credentials = File('$configDir/.credentials.json')
+        ..writeAsStringSync('{"token": 1}');
+      final c = ClaudeCodeModelCatalog(
+        probe: probe,
+        resolveBinary: (_) async => binary,
+        configDir: () async => configDir,
+        now: () => now,
+      );
+      final first = await c.lane();
+      expect(first.known, isTrue);
+      expect(probe.calls, hasLength(1));
+      // A token refresh rewrites the file.
+      credentials.writeAsStringSync('{"token": 22}');
+      final during = await c.lane(wait: false);
+      expect(during.known, isTrue, reason: 'the last list stands');
+      expect(during.models, same(first.models));
+      await Future<void>.delayed(Duration.zero);
+      expect(probe.calls, hasLength(2), reason: 're-read behind it');
+      expect((await c.lane()).known, isTrue);
+      expect(probe.calls, hasLength(2));
+      // Signed out: the file changes and the re-read fails.
+      probe.answer = (_, _) => throw StateError('signed out');
+      credentials.writeAsStringSync('{"token": 333}');
+      expect((await c.lane()).known, isTrue);
+      await Future<void>.delayed(Duration.zero);
+      expect(probe.calls, hasLength(3));
+      expect((await c.lane()).known, isFalse);
+      expect(probe.calls, hasLength(3), reason: 'the failure is remembered');
+    });
+
+    test('a probe that rewrites the credential file is not read again for '
+        'it', () async {
+      final dir = Directory.systemTemp.createTempSync('cc_claude_account');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final configDir = dir.path;
+      final credentials = File('$configDir/.credentials.json')
+        ..writeAsStringSync('{"token": 1}');
+      probe.answer = (listCatalog, extraIds) {
+        // The CLI refreshes its token while it answers.
+        credentials.writeAsStringSync('{"token": 4444}');
+        return _cli(listCatalog, extraIds);
+      };
+      final c = ClaudeCodeModelCatalog(
+        probe: probe,
+        resolveBinary: (_) async => binary,
+        configDir: () async => configDir,
+        now: () => now,
+      );
+      expect((await c.lane()).known, isTrue);
+      await c.lane();
+      await Future<void>.delayed(Duration.zero);
+      expect(probe.calls, hasLength(1));
+    });
+
+    test(
+      'where claude resolves is remembered, so a check spawns nothing',
+      () async {
+        var resolved = 0;
+        final c = ClaudeCodeModelCatalog(
+          probe: probe,
+          resolveBinary: (_) async {
+            resolved++;
+            return binary;
+          },
+          now: () => now,
+        );
+        await c.lane();
+        await c.lane(wait: false);
+        await c.lane(wait: false);
+        expect(resolved, 1);
+        now = now.add(const Duration(minutes: 1));
+        await c.lane(wait: false);
+        expect(resolved, 2);
+        await c.lane(fresh: true);
+        expect(resolved, 3);
+      },
+    );
   });
 
   group('contextWindowOf', () {

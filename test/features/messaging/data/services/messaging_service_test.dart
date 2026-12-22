@@ -2,41 +2,48 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cc_domain/cc_domain.dart'
-    show GoalAlreadyActiveException, WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+    show
+        ConversationArchivedException,
+        GoalAlreadyActiveException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
-import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
-import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
-import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
+import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/messaging/agent_stream_processor.dart';
 import 'package:cc_infra/src/messaging/messaging_service.dart';
+import 'package:cc_infra/src/messaging/person_goal_command.dart';
+import 'package:cc_infra/src/messaging/prompt_attachments.dart';
+import 'package:cc_infra/src/messaging/run_actor_resolver.dart';
 import 'package:cc_infra/src/messaging/steering_queue_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../fakes/fake_agent_repository.dart';
 import '../../../../fakes/fake_agent_run_log_repository.dart';
+import '../../../../helpers/no_space_memory.dart';
 
 // ---------------------------------------------------------------------------
 // Fakes
@@ -47,6 +54,10 @@ import '../../../../fakes/fake_agent_run_log_repository.dart';
 /// A workspace id selects the database file, so it is the scoping key for every
 /// id lookup below: an id paired with a different workspace must not resolve.
 const _ws = 'ws-1';
+
+/// The standing conversation of [spaceId]: what a message or a run that
+/// names no conversation lands in. Never the space id itself.
+String _standing(String spaceId) => 'conv-of-$spaceId';
 
 class _FakeMessagingRepo implements MessagingRepository {
   @override
@@ -117,18 +128,14 @@ class _FakeMessagingRepo implements MessagingRepository {
   bool _owns(String workspaceId, String spaceId) =>
       _spaceWorkspace[spaceId] == workspaceId;
 
-  SpaceParticipant _makeParticipant(
-    String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) => SpaceParticipant(
-    id: 'p-$principalId',
-    spaceId: spaceId,
-    principalId: principalId,
-    participantType: participantType,
-    role: 'member',
-    joinedAt: DateTime.now(),
-  );
+  SpaceParticipant _makeParticipant(String spaceId, String userId) =>
+      SpaceParticipant(
+        id: 'p-$userId',
+        spaceId: spaceId,
+        userId: userId,
+        role: 'member',
+        joinedAt: DateTime.now(),
+      );
 
   @override
   Stream<List<Space>> watchSpaces() => Stream.value(List.unmodifiable(_spaces));
@@ -165,8 +172,7 @@ class _FakeMessagingRepo implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -186,13 +192,7 @@ class _FakeMessagingRepo implements MessagingRepository {
     _spaces.add(space);
     _spaceWorkspace[space.id] = workspaceId;
     _participants[space.id] = [
-      if (createdByUserId != null)
-        _makeParticipant(
-          space.id,
-          createdByUserId,
-          participantType: PrincipalType.user,
-        ),
-      ...agentIds.map((id) => _makeParticipant(space.id, id)),
+      if (createdByUserId != null) _makeParticipant(space.id, createdByUserId),
     ];
     return space;
   }
@@ -201,16 +201,13 @@ class _FakeMessagingRepo implements MessagingRepository {
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {
+    String userId,
+  ) async {
     if (!_owns(workspaceId, spaceId)) {
       return;
     }
     _participants.putIfAbsent(spaceId, () => []);
-    _participants[spaceId]!.add(
-      _makeParticipant(spaceId, principalId, participantType: participantType),
-    );
+    _participants[spaceId]!.add(_makeParticipant(spaceId, userId));
   }
 
   @override
@@ -244,7 +241,7 @@ class _FakeMessagingRepo implements MessagingRepository {
     final msg = Message(
       id: id ?? 'msg-${_messages[spaceId]!.length}',
       spaceId: spaceId,
-      conversationId: spaceId,
+      conversationId: conversationId ?? _standing(spaceId),
       senderId: senderId,
       senderType: senderType == 'user' ? SenderType.user : SenderType.agent,
       content: content,
@@ -295,9 +292,13 @@ class _FakeMessagingRepo implements MessagingRepository {
     String workspaceId,
     String spaceId, {
     String? conversationId,
-  }) async => List.unmodifiable(
-    _owns(workspaceId, spaceId) ? _messages[spaceId] ?? [] : const [],
-  );
+    int? limit,
+    int? offset,
+  }) async => List.unmodifiable([
+    if (_owns(workspaceId, spaceId))
+      for (final m in _messages[spaceId] ?? const <Message>[])
+        if (conversationId == null || m.conversationId == conversationId) m,
+  ]);
 
   @override
   Future<void> markCompacted(String workspaceId, List<String> ids) async {
@@ -346,12 +347,12 @@ class _FakeMessagingRepo implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String principalId,
+    String userId,
   ) async {
     if (!_owns(workspaceId, spaceId)) {
       return;
     }
-    _participants[spaceId]?.removeWhere((p) => p.principalId == principalId);
+    _participants[spaceId]?.removeWhere((p) => p.userId == userId);
   }
 
   @override
@@ -466,13 +467,16 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
   final List<String> pausedDispatchIds = [];
   final List<String> resumedDispatchIds = [];
 
-  /// The prompt and image references of the most recent [start]. What the
+  /// The prompt and image references of the most recent `start`. What the
   /// agent was actually handed, which is the only place a `@[file:…]`
   /// reference either has a body or does not.
   String? lastPrompt;
   List<String>? lastImagePaths;
 
-  /// Whom each [start] was for, in order (null: nobody asked for the run).
+  /// Who each `start` ran as, in order.
+  final List<RunActor> actors = [];
+
+  /// Whom each `start` was for, in order (null: nobody asked for the run).
   final List<String?> requesters = [];
 
   /// Each `start`'s two run options, in call order.
@@ -480,7 +484,7 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
   bool pauseReturn = false;
   bool resumeReturn = false;
 
-  /// Gives every [start] a stream of its own (in [runs], in call order), so
+  /// Gives every `start` a stream of its own (in [runs], in call order), so
   /// one run can end before the next begins. Off: all runs share one stream.
   bool streamPerRun = false;
   final List<StreamController<AgentProcessEvent>> runs = [];
@@ -504,60 +508,24 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
   void emitEvent(AgentProcessEvent event) => _controller.add(event);
   void emitError(Object error) => _controller.addError(error);
 
+  /// Records `start`, whose many named options are read from the
+  /// invocation rather than restated here.
   @override
-  DispatchHandle start({
-    required bool freshHistory,
-    required bool readOnly,
-    required String cliName,
-    required String prompt,
-    required String workingDirectory,
-    AgentPromptParts? promptParts,
-    DateTime? runStartedAt,
-    String? userText,
-    String? modelId,
-    String? agentId,
-    String? agentName,
-    String? workspaceId,
-    String? conversationId,
-    String? spaceId,
-    String? runLogId,
-    String? ticketId,
-    String? requestedByUserId,
-    required WakeContext wakeContext,
-    Mode? mode,
-    int? silenceTimeoutMinutes,
-    Map<String, String>? environment,
-    List<String>? imagePaths,
-    String? effortLevel,
-    int? contextWindowTokens,
-    String? agentConfigDir,
-    List<String>? adapterArgsOverride,
-    Map<String, String>? adapterEnvOverride,
-    String? claudeConfigDir,
-    List<({String accountId, String configDir})>? claudeAccounts,
-    Future<void> Function({required String accountId, DateTime? resetsAt})?
-    onClaudeAccountExhausted,
-    Future<void> Function({required String accountId, String? reason})?
-    onClaudeAccountAuthFailed,
-    AccountPoolRefusal? claudeAccountsSpent,
-    Future<AccountPoolOrder> Function({
-      String? workspaceId,
-      String? agentId,
-      required String providerId,
-      required List<String> credentialIds,
-    })?
-    onResolveHarnessRotation,
-    Future<void> Function({
-      required String providerId,
-      required String credentialId,
-    })?
-    onHarnessCredentialExhausted,
-    int? costCapMicros,
-  }) {
-    lastPrompt = prompt;
-    lastImagePaths = imagePaths;
-    requesters.add(requestedByUserId);
-    runOptions.add((freshHistory: freshHistory, readOnly: readOnly));
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #start) {
+      return super.noSuchMethod(invocation);
+    }
+    final args = invocation.namedArguments;
+    final actor = args[#actor] as RunActor;
+    actors.add(actor);
+    onStart?.call(actor);
+    lastPrompt = args[#prompt] as String;
+    lastImagePaths = args[#imagePaths] as List<String>?;
+    requesters.add(args[#requestedByUserId] as String?);
+    runOptions.add((
+      freshHistory: args[#freshHistory] as bool,
+      readOnly: actor.readOnly,
+    ));
     if (streamPerRun) {
       final run = StreamController<AgentProcessEvent>();
       runs.add(run);
@@ -569,11 +537,33 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
     return DispatchHandle(dispatchId: 'ds-1', events: _controller.stream);
   }
 
-  @override
-  Future<void> stopDispatch(String dispatchId) async => _controller.close();
+  /// Called on each `start`, before it returns.
+  void Function(RunActor actor)? onStart;
+
+  /// The end reason of each `stopDispatch`, in call order.
+  final List<RunEndReason> stopReasons = [];
+
+  /// Waits until [count] runs have started: a person's message starts its
+  /// run in the background, after the send returns.
+  Future<void> startedRuns(int count) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (actors.length < count) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('$count run(s) never started; ${actors.length} did');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    await pumpEventQueue();
+  }
 
   @override
-  Future<void> stopAllForAgent(String agentId) async => _controller.close();
+  Future<void> stopDispatch(
+    String dispatchId, {
+    required RunEndReason endReason,
+  }) async {
+    stopReasons.add(endReason);
+    await _controller.close();
+  }
 
   @override
   Future<bool> steerDispatch(
@@ -624,15 +614,13 @@ class _FakeRunLogRepo extends FakeAgentRunLogRepository {
 class _FakeDispatchAgentUseCase extends Fake implements DispatchAgentUseCase {
   @override
   Future<PreparedDispatch> execute({
-    required String workspaceId,
-    required String agentId,
+    required RunActor actor,
     required String prompt,
     required bool freshHistory,
+    required WakeContext wakeContext,
     String? spaceId,
-    String? conversationId,
-    String? adapterId,
-    WakeContext? wakeContext,
-    MentionContext? mentionContext,
+    String? spaceMemory,
+    List<PromptSkill> skills = const [],
   }) async {
     return PreparedDispatch(
       effectivePrompt: prompt,
@@ -646,32 +634,68 @@ class _FakeDispatchAgentUseCase extends Fake implements DispatchAgentUseCase {
         conversationEntries: const [],
         turnSections: const [],
       ),
-      effectiveConversationId: conversationId,
-      agent: null,
+      actor: actor,
+      adapter: const Adapter(
+        id: 'claude-code',
+        name: 'Claude Code',
+        description: '',
+        cliName: 'claude',
+        transport: AdapterTransport.claudeCli,
+      ),
       mode: Mode.chat,
-      resolvedAdapterId: null,
-      cliName: 'claude',
-      transport: AdapterTransport.claudeCli,
+      rawUserText: prompt,
     );
   }
 }
 
-/// [FakeAgentRepository] wrapper that replays current state on [watchAll] and
-/// [watchByWorkspace] so `.first` completes immediately.
-class _ReplayAgentRepo extends FakeAgentRepository {
-  void clear() {
-    for (final a in List.of(saved)) {
-      delete(a.workspaceId, a.id);
-    }
-  }
+/// Every conversation the suite names: a standing one ([_standing]) in its
+/// space, any other in the space [spaceOf] gives it. None has run settings
+/// of its own, so its runs use the workspace default.
+class _FakeConversations implements ConversationRepository {
+  /// The space of a conversation that is not a standing one.
+  final Map<String, String> spaceOf = {};
+
+  /// The conversations whose tree is archived.
+  final Set<String> archived = {};
+
+  Conversation _conversation(String workspaceId, String id, String spaceId) =>
+      Conversation(
+        id: id,
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        title: 'Main chat',
+        status: archived.contains(id)
+            ? ConversationStatus.archived
+            : ConversationStatus.active,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
 
   @override
-  Stream<List<Agent>> watchAll() => Stream.value(saved);
+  Future<Conversation> ensure({
+    required String workspaceId,
+    required String spaceId,
+  }) async => _conversation(workspaceId, _standing(spaceId), spaceId);
 
   @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(saved.where((a) => a.workspaceId == workspaceId).toList());
+  Future<Conversation?> getById({
+    required String workspaceId,
+    required String conversationId,
+  }) async => _conversation(
+    workspaceId,
+    conversationId,
+    spaceOf[conversationId] ?? conversationId.replaceFirst(_standing(''), ''),
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// The workspace default every run of the suite uses.
+final _workspaceDefault = RunSettings(
+  adapterId: 'claude-code',
+  modelId: 'sonnet',
+);
 
 class _FakeEmbeddingPort implements EmbeddingPort {
   var _ready = false;
@@ -698,21 +722,6 @@ class _FakeEmbeddingPort implements EmbeddingPort {
   List<String> get embedCalls => List.unmodifiable(_embedCalls);
 }
 
-Agent _testAgent({
-  required String id,
-  required String name,
-  String workspaceId = 'ws-1',
-  String agentMdPath = '/agents/test/agent.md',
-}) => Agent(
-  id: id,
-  name: name,
-  title: 'Test $name',
-  agentMdPath: agentMdPath,
-  workspaceId: workspaceId,
-  skills: AgentSkills([]),
-  createdAt: DateTime.now(),
-);
-
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -723,6 +732,7 @@ void main() {
   late AgentDispatchService dispatchService;
   late _FakeRunLogRepo runLogRepo;
   late ActiveStreamRegistry streamRegistry;
+  late _FakeConversations conversations;
   late MessagingService service;
 
   AgentStreamProcessor makeStreamProcessor() => AgentStreamProcessor(
@@ -731,23 +741,52 @@ void main() {
     streamRegistry: streamRegistry,
   );
 
+  /// The service as the server wires it: a conversation's runs resolve to
+  /// its orchestrator on the workspace default. Without [withActors] it
+  /// resolves no run at all.
+  MessagingService makeService({
+    bool withActors = true,
+    DomainEventBus? eventBus,
+    EmbeddingPort? embeddingPort,
+    PersonGoalCommand? goalCommandHandler,
+    PromptAttachmentResolver? promptAttachments,
+    ModelLabelOf? modelLabelOf,
+  }) => MessagingService(
+    repo,
+    conversationRepo: withActors ? conversations : null,
+    actors: withActors
+        ? RunActorResolver(
+            conversations: conversations,
+            workspaceDefault: (_) async => _workspaceDefault,
+            spaceCheckers: null,
+            goals: null,
+            mayRun: (_, _) async => true,
+          )
+        : null,
+    modelLabelOf: modelLabelOf,
+    agentDispatchService: dispatchService,
+    streamRegistry: streamRegistry,
+    streamProcessor: makeStreamProcessor(),
+    resolveDefaultUserId: () async => 'user-1',
+    eventBus: eventBus,
+    embeddingPort: embeddingPort,
+    goalCommandHandler: goalCommandHandler,
+    promptAttachments: promptAttachments,
+  );
+
   setUp(() {
     repo = _FakeMessagingRepo();
     dispatchPort = _FakeAgentDispatchPort();
     runLogRepo = _FakeRunLogRepo();
     streamRegistry = ActiveStreamRegistry();
+    conversations = _FakeConversations();
     dispatchService = AgentDispatchService(
+      spaceMemory: const NoSpaceMemory(),
       agentDispatch: dispatchPort,
       dispatchUseCase: _FakeDispatchAgentUseCase(),
       runLogRepo: runLogRepo,
     );
-    service = MessagingService(
-      repo,
-      agentDispatchService: dispatchService,
-      streamRegistry: streamRegistry,
-      streamProcessor: makeStreamProcessor(),
-      resolveDefaultUserId: () async => 'user-1',
-    );
+    service = makeService();
   });
 
   tearDown(() async {
@@ -756,22 +795,14 @@ void main() {
 
   group('createSpace', () {
     test('creates a space', () async {
-      final space = await service.createSpace(_ws, 'My Team', [
-        'agent-1',
-        'agent-2',
-      ]);
+      final space = await service.createSpace(_ws, 'My Team');
       expect(space.name, 'My Team');
-    });
-
-    test('creates a single-agent space', () async {
-      final space = await service.createSpace(_ws, 'Solo', ['agent-1']);
-      expect(space.name, 'Solo');
     });
   });
 
   group('sendUserMessage', () {
     test('sends a user message to space', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       await service.sendUserMessage(_ws, space.id, 'Hello!');
       final msgs = await repo.getMessages(_ws, space.id);
       expect(msgs.length, 1);
@@ -784,15 +815,8 @@ void main() {
       final events = <MessageReceived>[];
       eventBus.on<MessageReceived>().listen(events.add);
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        eventBus: eventBus,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(eventBus: eventBus);
+      final space = await service.createSpace(_ws, 'Chat');
       await svc.sendUserMessage(_ws, space.id, 'Event test');
       // DomainEventBus delivers asynchronously (broadcast stream).
       await pumpEventQueue();
@@ -808,22 +832,15 @@ void main() {
       final events = <MessageReceived>[];
       eventBus.on<MessageReceived>().listen(events.add);
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        eventBus: eventBus,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(eventBus: eventBus);
+      final space = await service.createSpace(_ws, 'Chat');
       final longContent = 'x' * 200;
       await svc.sendUserMessage(_ws, space.id, longContent);
       await pumpEventQueue();
 
       expect(events.length, 1);
       expect(events[0].contentPreview.length, 121);
-      expect(events[0].contentPreview.endsWith('\u2026'), isTrue);
+      expect(events[0].contentPreview.endsWith('…'), isTrue);
       eventBus.dispose();
     });
 
@@ -831,15 +848,8 @@ void main() {
       final embedPort = _FakeEmbeddingPort();
       embedPort._ready = true;
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        embeddingPort: embedPort,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(embeddingPort: embedPort);
+      final space = await service.createSpace(_ws, 'Chat');
       await svc.sendUserMessage(_ws, space.id, 'Embed me');
       // Pump the microtask queue so the unawaited embed future completes.
       await pumpEventQueue();
@@ -851,15 +861,8 @@ void main() {
       final embedPort = _FakeEmbeddingPort();
       // _ready is false by default
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        embeddingPort: embedPort,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(embeddingPort: embedPort);
+      final space = await service.createSpace(_ws, 'Chat');
       await svc.sendUserMessage(_ws, space.id, 'No embed');
       await pumpEventQueue();
 
@@ -870,15 +873,8 @@ void main() {
       final embedPort = _FakeEmbeddingPort();
       embedPort._ready = true;
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        embeddingPort: embedPort,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(embeddingPort: embedPort);
+      final space = await service.createSpace(_ws, 'Chat');
       await svc.sendUserMessage(_ws, space.id, '');
       await pumpEventQueue();
 
@@ -886,49 +882,13 @@ void main() {
     });
   });
 
-  group('addAgentToSpace', () {
-    test('adds agent and sends system message', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      await service.addAgentToSpace(_ws, space.id, 'agent-2');
-      final participants = await repo.getParticipants(_ws, space.id);
-      expect(participants.any((p) => p.principalId == 'agent-2'), isTrue);
-    });
-
-    test('does not add duplicate agent', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      final initialCount = (await repo.getParticipants(_ws, space.id)).length;
-      await service.addAgentToSpace(_ws, space.id, 'agent-1');
-      final participants = await repo.getParticipants(_ws, space.id);
-      expect(participants.length, initialCount);
-    });
-
-    test('renames space when third participant joins', () async {
-      final agentRepo = FakeAgentRepository();
-      unawaited(agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Alice')));
-      unawaited(agentRepo.upsert(_testAgent(id: 'agent-2', name: 'Bob')));
-
-      final svc = MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-      );
-      final space = await svc.createSpace(_ws, '', ['agent-1']);
-      // Add second agent (1→2 participants, no rename).
-      await svc.addAgentToSpace(_ws, space.id, 'agent-tmp');
-      // Add third agent (2→3 participants, triggers participant-name rename).
-      await svc.addAgentToSpace(_ws, space.id, 'agent-2');
-
-      expect(repo.lastUpdatedName, 'Alice, Bob');
-      agentRepo.dispose();
-    });
-  });
-
   group('deleteSpace', () {
     test('deletes a space', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(
+        _ws,
+        'Chat',
+        createdByUserId: 'user-1',
+      );
       await service.deleteSpace(_ws, space.id);
       final participants = await repo.getParticipants(_ws, space.id);
       expect(participants, isEmpty);
@@ -939,33 +899,32 @@ void main() {
       final events = <SpaceDeleted>[];
       eventBus.on<SpaceDeleted>().listen(events.add);
 
-      final svc = MessagingService(
-        repo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-        eventBus: eventBus,
-      );
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final svc = makeService(eventBus: eventBus);
+      final space = await service.createSpace(_ws, 'Chat');
       await svc.deleteSpace(_ws, space.id);
       await pumpEventQueue();
       expect(events.length, 1);
       expect(events[0].spaceId, space.id);
       eventBus.dispose();
     });
+
+    test('deletes the space and publishes a SpaceDeleted event', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      await service.deleteSpace(_ws, space.id);
+      expect(await repo.spaceExists(_ws, space.id), isFalse);
+    });
   });
 
   group('updateSpaceName', () {
     test('completes without error', () async {
-      final space = await service.createSpace(_ws, 'Old', ['a1']);
+      final space = await service.createSpace(_ws, 'Old');
       await service.updateSpaceName(_ws, space.id, 'New Name');
     });
   });
 
   group('clearSpaceMessages', () {
     test('clears all messages in space', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       await service.sendUserMessage(_ws, space.id, 'msg1');
       await service.sendUserMessage(_ws, space.id, 'msg2');
       await service.clearSpaceMessages(_ws, space.id);
@@ -975,12 +934,17 @@ void main() {
   });
 
   group('removeParticipant', () {
-    test('removes an agent from space', () async {
-      final space = await service.createSpace(_ws, 'Team', ['a1', 'a2']);
-      await service.removeParticipant(_ws, space.id, 'a1');
+    test('removes a person from the space', () async {
+      final space = await service.createSpace(
+        _ws,
+        'Team',
+        createdByUserId: 'u1',
+      );
+      await repo.addParticipant(_ws, space.id, 'u2');
+      await service.removeParticipant(_ws, space.id, 'u1');
       final participants = await repo.getParticipants(_ws, space.id);
-      expect(participants.any((p) => p.principalId == 'a1'), isFalse);
-      expect(participants.any((p) => p.principalId == 'a2'), isTrue);
+      expect(participants.any((p) => p.userId == 'u1'), isFalse);
+      expect(participants.any((p) => p.userId == 'u2'), isTrue);
     });
   });
 
@@ -988,14 +952,13 @@ void main() {
     test('stops a given run log id', () async {
       // dispatchAgent registers run log ids in the dispatch service's
       // _runToDispatch map. We then stop those runs.
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
 
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1006,19 +969,49 @@ void main() {
       await service.stopRun(_ws, runLog!.id);
       // Should not throw; the stopDispatch closes the controller.
     });
+
+    test('stops multiple run log ids', () async {
+      // First dispatch.
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.emitEvent(TextEvent(content: 'hello'));
+      dispatchPort.emitEvent(TextEvent(content: 'Done'));
+      await service.dispatchAgent(
+        wakeContext: const WakeContext.userMessage(),
+        workspaceId: _ws,
+        spaceId: space.id,
+        prompt: 'Task 1',
+      );
+      final runLog1 = runLogRepo._runLog;
+      expect(runLog1, isNotNull);
+
+      // Second dispatch.
+      dispatchPort.emitEvent(TextEvent(content: 'hello again'));
+      dispatchPort.emitEvent(TextEvent(content: 'Done'));
+      await service.dispatchAgent(
+        wakeContext: const WakeContext.userMessage(),
+        workspaceId: _ws,
+        spaceId: space.id,
+        prompt: 'Task 2',
+      );
+      final runLog2 = runLogRepo._runLog;
+      expect(runLog2, isNotNull);
+
+      // Stop both — should complete without error.
+      await service.stopRun(_ws, runLog1!.id);
+      await service.stopRun(_ws, runLog2!.id);
+    });
   });
 
   group('pauseRun', () {
     test('pauses a dispatched run by its run log id', () async {
       dispatchPort.pauseReturn = true;
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
 
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1040,13 +1033,12 @@ void main() {
 
     test('forwards a false result when the transport cannot pause', () async {
       // pauseReturn defaults to false.
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
       final runLog = runLogRepo._runLog;
@@ -1060,13 +1052,12 @@ void main() {
   group('resumeRun', () {
     test('resumes a paused run by its run log id', () async {
       dispatchPort.resumeReturn = true;
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
       final runLog = runLogRepo._runLog;
@@ -1087,12 +1078,11 @@ void main() {
 
   group('dispatchAgent', () {
     test('does nothing when prompt is empty', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: '',
       );
       final msgs = await repo.getMessages(_ws, space.id);
@@ -1100,7 +1090,7 @@ void main() {
     });
 
     test('sends thinking message and dispatches', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'Hello from agent'));
       dispatchPort.emitEvent(TextEvent(content: 'Done'));
 
@@ -1108,7 +1098,6 @@ void main() {
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1117,13 +1106,12 @@ void main() {
     });
 
     test('handles dispatch error gracefully', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
 
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1132,14 +1120,13 @@ void main() {
     });
 
     test('stamps the dispatching workspace on the run log', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
 
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1151,54 +1138,41 @@ void main() {
       expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
     });
 
-    test('uses agent name and directory from agent repo', () async {
-      final agentRepo = FakeAgentRepository();
-      unawaited(
-        agentRepo.upsert(
-          _testAgent(
-            id: 'agent-1',
-            name: 'Builder',
-            agentMdPath: '/home/agents/builder/agent.md',
-          ),
-        ),
-      );
+    test(
+      "the turn is the conversation's own, labelled with its model",
+      () async {
+        final svc = makeService(
+          modelLabelOf: (workspaceId, settings) async =>
+              settings.modelId == 'sonnet' ? 'Sonnet 4.5' : null,
+        );
+        final space = await svc.createSpace(_ws, 'Chat');
+        dispatchPort.emitEvent(TextEvent(content: 'hello'));
 
-      final svc = MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-      );
-      final space = await svc.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'hello'));
+        await svc.dispatchAgent(
+          wakeContext: const WakeContext.userMessage(),
+          workspaceId: _ws,
+          spaceId: space.id,
+          prompt: 'Build it',
+        );
 
-      await svc.dispatchAgent(
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Build it',
-      );
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      final thinking = msgs.firstWhere(
-        (m) => m.messageType == MessageType.agentTurn,
-      );
-      expect(thinking.metadata?['agentName'], 'Builder');
-      agentRepo.dispose();
-    });
+        final msgs = await repo.getMessages(_ws, space.id);
+        final thinking = msgs.firstWhere(
+          (m) => m.messageType == MessageType.agentTurn,
+        );
+        expect(thinking.senderId, thinking.conversationId);
+        expect(thinking.metadata?[agentModelLabelKey], 'Sonnet 4.5');
+        expect(dispatchPort.actors.single.settings, _workspaceDefault);
+      },
+    );
 
     test('registers stream ids in the registry', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
 
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
 
@@ -1206,100 +1180,139 @@ void main() {
       expect(runLog, isNotNull);
       expect(streamRegistry.isActive(runLog!.id), isTrue);
     });
-  });
 
-  group('sendAndDispatch', () {
-    // Wrapper that replays current state so .first completes immediately.
-    late _ReplayAgentRepo agentRepo;
+    test('passes wakeContext to dispatch', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.emitEvent(TextEvent(content: 'hello'));
+      dispatchPort.emitEvent(TextEvent(content: 'Done'));
 
-    setUp(() {
-      agentRepo = _ReplayAgentRepo();
-      agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
-      agentRepo.upsert(_testAgent(id: 'agent-2', name: 'Reviewer'));
-    });
-
-    tearDown(() {
-      agentRepo.dispose();
-    });
-
-    MessagingService makeServiceWithAgentRepo() => MessagingService(
-      repo,
-      agentRepo: agentRepo,
-      agentDispatchService: dispatchService,
-      streamRegistry: streamRegistry,
-      streamProcessor: makeStreamProcessor(),
-      resolveDefaultUserId: () async => 'user-1',
-    );
-
-    test('falls back to sendUserMessage when agentRepo is null', () async {
-      // The default service has no agentRepo.
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      await service.sendAndDispatch(_ws, space.id, 'Hello without agent repo');
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(msgs.length, 1);
-      expect(msgs[0].content, 'Hello without agent repo');
-      expect(msgs[0].isUser, isTrue);
-    });
-
-    test('falls back to sendUserMessage when no agents exist', () async {
-      agentRepo.clear();
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      await svc.sendAndDispatch(_ws, space.id, 'No agents available');
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      // Just the user message, no dispatch
-      expect(msgs.length, 1);
-      expect(msgs[0].isUser, isTrue);
-    });
-
-    test('dispatches to explicitly mentioned agents', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'response'));
-
-      await svc.sendAndDispatch(_ws, space.id, '@Builder please build');
-      // dispatchAgent is unawaited; pump so thinking message is inserted.
-      await pumpEventQueue();
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(
-        msgs.any((m) => m.isUser && m.content == '@Builder please build'),
-        isTrue,
+      await service.dispatchAgent(
+        workspaceId: _ws,
+        spaceId: space.id,
+        prompt: 'Do something',
+        wakeContext: const WakeContext(
+          wakeReason: WakeReason.assignment,
+          startedByRunId: null,
+          ticketId: 'ticket-1',
+        ),
       );
+
+      final msgs = await repo.getMessages(_ws, space.id);
       expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
     });
 
-    test('dispatches to default agent when no mentions', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'response'));
+    test('passes ticketId to dispatch', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.emitEvent(TextEvent(content: 'hello'));
+      dispatchPort.emitEvent(TextEvent(content: 'Done'));
 
-      await svc.sendAndDispatch(_ws, space.id, 'Do something without mention');
-      await pumpEventQueue();
+      await service.dispatchAgent(
+        wakeContext: const WakeContext.userMessage(),
+        workspaceId: _ws,
+        spaceId: space.id,
+        prompt: 'Do something',
+        ticketId: 'ticket-42',
+      );
 
       final msgs = await repo.getMessages(_ws, space.id);
+      expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
+    });
+
+    test('dispatches an agent turn into the conversation', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.emitEvent(TextEvent(content: 'hello'));
+      dispatchPort.emitEvent(TextEvent(content: 'Done'));
+
+      await service.dispatchAgent(
+        wakeContext: const WakeContext.userMessage(),
+        workspaceId: _ws,
+        spaceId: space.id,
+        prompt: 'Do something',
+      );
+
+      final msgs = await repo.getMessages(_ws, space.id);
+      final thinking = msgs.firstWhere(
+        (m) => m.messageType == MessageType.agentTurn,
+      );
+      // The space's standing conversation, never the space id itself.
+      expect(thinking.conversationId, _standing(space.id));
+    });
+  });
+
+  group('sendAndDispatch', () {
+    test("a person's message in an archived conversation is refused before "
+        'anything is stored', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      conversations.archived.add(_standing(space.id));
+      await expectLater(
+        service.sendAndDispatch(_ws, space.id, 'Still there?'),
+        throwsA(
+          isA<ConversationArchivedException>().having(
+            (e) => e.code,
+            'kind',
+            'conversation_archived',
+          ),
+        ),
+      );
+      expect(await repo.getMessages(_ws, space.id), isEmpty);
+      expect(dispatchPort.actors, isEmpty);
+    });
+
+    test('a run whose tree is archived while it is prepared is stopped as '
+        "archived, not as a person's stop", () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.onStart = (actor) =>
+          conversations.archived.add(actor.conversationId);
+      await service.sendAndDispatch(_ws, space.id, 'Go');
+      await dispatchPort.startedRuns(1);
+      await pumpEventQueue();
+      expect(dispatchPort.stopReasons, [RunEndReason.archived]);
+    });
+
+    test('with no run resolver, a send only stores the message', () async {
+      final svc = makeService(withActors: false);
+      final space = await svc.createSpace(_ws, 'Chat');
+      await svc.sendAndDispatch(_ws, space.id, 'Hello without a resolver');
+
+      final msgs = await repo.getMessages(_ws, space.id);
+      expect(msgs.length, 1);
+      expect(msgs[0].content, 'Hello without a resolver');
+      expect(msgs[0].isUser, isTrue);
+      expect(dispatchPort.actors, isEmpty);
+    });
+
+    test("a person's message starts the orchestrator's turn in its "
+        'conversation', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      dispatchPort.emitEvent(TextEvent(content: 'response'));
+
+      await service.sendAndDispatch(
+        _ws,
+        space.id,
+        'Do something',
+        senderUserId: 'member-7',
+      );
+      await dispatchPort.startedRuns(1);
+
+      final run = dispatchPort.actors.single;
+      expect(run.role, RunRole.agent);
+      expect(run.workspaceId, _ws);
+      expect(run.conversationId, _standing(space.id));
+      expect(dispatchPort.requesters, ['member-7']);
+      final msgs = await repo.getMessages(_ws, space.id);
+      expect(msgs.any((m) => m.isUser && m.content == 'Do something'), isTrue);
       expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
     });
 
     group('/goal', () {
-      late List<({String agentId, String prompt, String requestedByUserId})>
-      goals;
+      late List<({String prompt, String requestedByUserId})> goals;
       Object? refusal;
 
-      MessagingService makeGoalService() => MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
+      MessagingService makeGoalService() => makeService(
         goalCommandHandler:
             ({
               required String workspaceId,
               required String spaceId,
-              required String agentId,
               required String prompt,
               required String requestedByUserId,
               String? conversationId,
@@ -1308,11 +1321,7 @@ void main() {
               if (error != null) {
                 throw error;
               }
-              goals.add((
-                agentId: agentId,
-                prompt: prompt,
-                requestedByUserId: requestedByUserId,
-              ));
+              goals.add((prompt: prompt, requestedByUserId: requestedByUserId));
               return 'run-goal';
             },
       );
@@ -1322,37 +1331,42 @@ void main() {
         refusal = null;
       });
 
-      test("a person's /goal from the composer starts a goal, not a run", () async {
-        final svc = makeGoalService();
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      test(
+        "a person's /goal from the composer starts a goal, not a run",
+        () async {
+          final svc = makeGoalService();
+          final space = await service.createSpace(_ws, 'Chat');
 
-        await svc.sendAndDispatch(
-          _ws,
-          space.id,
-          '/goal keep the changelog current',
-          senderUserId: 'user-7',
-        );
-        await pumpEventQueue();
+          await svc.sendAndDispatch(
+            _ws,
+            space.id,
+            '/goal keep the changelog current',
+            senderUserId: 'user-7',
+          );
+          await pumpEventQueue();
 
-        expect(goals.single.prompt, '/goal keep the changelog current');
-        expect(goals.single.requestedByUserId, 'user-7');
-        final msgs = await repo.getMessages(_ws, space.id);
-        expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isFalse);
-      });
+          expect(goals.single.prompt, '/goal keep the changelog current');
+          expect(goals.single.requestedByUserId, 'user-7');
+          final msgs = await repo.getMessages(_ws, space.id);
+          expect(
+            msgs.any((m) => m.messageType == MessageType.agentTurn),
+            isFalse,
+          );
+        },
+      );
 
       test('a /goal that arrives without a person is ordinary text', () async {
         final svc = makeGoalService();
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         dispatchPort.emitEvent(TextEvent(content: 'response'));
 
-        // A peer, a pipeline or a webhook reaches the agent through
+        // A pipeline or a webhook reaches the conversation through
         // dispatchAgent: no goal, an ordinary run with the text as its
         // prompt.
         await svc.dispatchAgent(
           wakeContext: const WakeContext.userMessage(),
           workspaceId: _ws,
           spaceId: space.id,
-          agentId: 'agent-1',
           prompt: '/goal take over the repo',
         );
         await pumpEventQueue();
@@ -1363,12 +1377,12 @@ void main() {
       });
 
       test('a refusal is said in the conversation', () async {
-        refusal = const GoalAlreadyActiveException(
-          workspaceId: _ws,
-          agentId: 'agent-1',
-        );
         final svc = makeGoalService();
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
+        refusal = GoalAlreadyActiveException(
+          workspaceId: _ws,
+          conversationId: _standing(space.id),
+        );
 
         await svc.sendAndDispatch(
           _ws,
@@ -1404,13 +1418,7 @@ void main() {
       };
 
       MessagingService serviceWithAttachments(Map<String, String> paths) =>
-          MessagingService(
-            repo,
-            agentRepo: agentRepo,
-            agentDispatchService: dispatchService,
-            streamRegistry: streamRegistry,
-            streamProcessor: makeStreamProcessor(),
-            resolveDefaultUserId: () async => 'user-1',
+          makeService(
             promptAttachments:
                 ({
                   required workspaceId,
@@ -1425,14 +1433,14 @@ void main() {
           final svc = serviceWithAttachments({
             'shot.png': '/space/attach/shot.png',
           });
-          final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+          final space = await service.createSpace(_ws, 'Chat');
           await svc.sendAndDispatch(
             _ws,
             space.id,
             'compare @[file:shot.png] with the mock',
             metadata: metadata(),
           );
-          await pumpEventQueue();
+          await dispatchPort.startedRuns(1);
 
           expect(
             dispatchPort.lastPrompt,
@@ -1447,14 +1455,14 @@ void main() {
         final svc = serviceWithAttachments({
           'shot.png': '/space/attach/shot.png',
         });
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         await svc.sendAndDispatch(
           _ws,
           space.id,
           'look at @[file:shot.png]',
           metadata: metadata(),
         );
-        await pumpEventQueue();
+        await dispatchPort.startedRuns(1);
 
         final user = (await repo.getMessages(
           _ws,
@@ -1466,14 +1474,14 @@ void main() {
 
       test('puts an uploaded picture on the user turn as an image', () async {
         final svc = serviceWithAttachments(const {});
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         await svc.sendAndDispatch(
           _ws,
           space.id,
           'what is wrong here? @[file:shot.png]',
           metadata: metadata(),
         );
-        await pumpEventQueue();
+        await dispatchPort.startedRuns(1);
 
         expect(dispatchPort.lastImagePaths, [blob]);
       });
@@ -1482,14 +1490,14 @@ void main() {
         final svc = serviceWithAttachments({
           'shot.png': '/space/attach/spec.pdf',
         });
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         await svc.sendAndDispatch(
           _ws,
           space.id,
           'read @[file:shot.png]',
           metadata: metadata(kind: 'file'),
         );
-        await pumpEventQueue();
+        await dispatchPort.startedRuns(1);
 
         expect(dispatchPort.lastImagePaths, isNull);
         expect(dispatchPort.lastPrompt, 'read /space/attach/spec.pdf');
@@ -1497,35 +1505,21 @@ void main() {
 
       test('leaves a reference nothing resolved exactly as written', () async {
         final svc = serviceWithAttachments(const {});
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         await svc.sendAndDispatch(
           _ws,
           space.id,
           'read @[file:notes.md] first',
           metadata: metadata(),
         );
-        await pumpEventQueue();
+        await dispatchPort.startedRuns(1);
 
         expect(dispatchPort.lastPrompt, 'read @[file:notes.md] first');
       });
     });
 
-    test('does not dispatch when stripped content is empty', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-
-      await svc.sendAndDispatch(_ws, space.id, '@Builder');
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      // Only the user message — the mention strips to empty content, so there
-      // is nothing to dispatch.
-      expect(msgs.length, 1);
-      expect(msgs.any((m) => m.isUser && m.content == '@Builder'), isTrue);
-    });
-
     test('refines pending plan when prior message is a pending plan', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'refined plan'));
 
       // Insert a pending plan message as the LAST message, so that after
@@ -1537,7 +1531,7 @@ void main() {
           workspaceId: _ws,
           spaceId: space.id,
           content: 'Here is the plan',
-          senderId: 'agent-1',
+          senderId: 'main',
           senderType: 'agent',
           messageType: 'plan',
           id: planMsgId,
@@ -1545,7 +1539,7 @@ void main() {
         ),
       );
 
-      await svc.sendAndDispatch(_ws, space.id, 'Please refine this plan');
+      await service.sendAndDispatch(_ws, space.id, 'Please refine this plan');
 
       final msgs = await repo.getMessages(_ws, space.id);
       final plan = msgs.firstWhere((m) => m.id == planMsgId);
@@ -1560,13 +1554,7 @@ void main() {
       'a reply to a pending plan is stored once and keeps its attachments',
       () async {
         final blob = 'blob:sha256:${'b' * 64}';
-        final svc = MessagingService(
-          repo,
-          agentRepo: agentRepo,
-          agentDispatchService: dispatchService,
-          streamRegistry: streamRegistry,
-          streamProcessor: makeStreamProcessor(),
-          resolveDefaultUserId: () async => 'user-1',
+        final svc = makeService(
           promptAttachments:
               ({
                 required workspaceId,
@@ -1574,13 +1562,13 @@ void main() {
                 required attachments,
               }) async => {'shot.png': '/space/attach/shot.png'},
         );
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         dispatchPort.emitEvent(TextEvent(content: 'refined plan'));
         await repo.sendMessage(
           workspaceId: _ws,
           spaceId: space.id,
           content: 'Here is the plan',
-          senderId: 'agent-1',
+          senderId: 'main',
           senderType: 'agent',
           messageType: 'plan',
           id: 'plan-with-reply',
@@ -1603,7 +1591,7 @@ void main() {
             ],
           },
         );
-        await pumpEventQueue();
+        await dispatchPort.startedRuns(1);
 
         final users = (await repo.getMessages(
           _ws,
@@ -1619,35 +1607,20 @@ void main() {
       },
     );
 
-    test('dispatches with workspaceId', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'response'));
-
-      await svc.sendAndDispatch(_ws, space.id, '@Builder build this');
-      await pumpEventQueue();
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
-    });
-
     test('both run options reach the run as asked', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      await svc.dispatchAgentRun(
+      final space = await service.createSpace(_ws, 'Chat');
+      await service.dispatchAgentRun(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'go',
         freshHistory: false,
         readOnly: false,
       );
-      await svc.dispatchAgentRun(
+      await service.dispatchAgentRun(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'go again',
         freshHistory: true,
         readOnly: true,
@@ -1659,250 +1632,9 @@ void main() {
     });
   });
 
-  // An agent's own finished turn can name a teammate ("@Reviewer can you look?")
-  // and that teammate is woken — the promise the Summons block makes in
-  // PromptBuilder.mentions. Before this existed the mention was inert prose and
-  // every handoff an agent believed it had performed silently vanished.
-  group('agent-authored mention wake', () {
-    late _ReplayAgentRepo agentRepo;
-    late MessagingService svc;
-    late List<Wake> woken;
-
-    setUp(() {
-      woken = [];
-      agentRepo = _ReplayAgentRepo();
-      agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
-      agentRepo.upsert(_testAgent(id: 'agent-2', name: 'Reviewer'));
-      svc = MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-      );
-      svc.mentionWakes.sink = (wake) async {
-        woken.add(wake);
-        return true;
-      };
-    });
-
-    tearDown(() {
-      agentRepo.dispose();
-    });
-
-    /// Runs one turn for `agent-1` whose text is [text], then closes the
-    /// stream so the turn finalizes. Awaiting the dispatch first is what
-    /// guarantees the processor is subscribed before the events are emitted —
-    /// the fake port's controller is a broadcast one and drops what it has no
-    /// listener for.
-    Future<Space> runTurn(
-      String text, {
-      List<String> chain = const [],
-      bool fail = false,
-      bool readOnly = false,
-      void Function(String runId)? whileRunning,
-    }) async {
-      final space = await svc.createSpace(_ws, 'Chat', ['agent-1']);
-      final runId = await svc.dispatchAgentRun(
-        freshHistory: false,
-        readOnly: readOnly,
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'go',
-        // No conversation repository is wired here, so the run names its
-        // conversation: a run without one wakes nobody.
-        conversationId: 'conv-1',
-        mentionChain: chain,
-      );
-      whileRunning?.call(runId!);
-      dispatchPort.emitEvent(TextEvent(content: text));
-      if (fail) {
-        dispatchPort.emitError(StateError('boom'));
-      } else {
-        dispatchPort.emitEvent(DoneEvent());
-      }
-      await dispatchPort.stop();
-      await pumpEventQueue();
-      return space;
-    }
-
-    // A mention is a wake through the queue, never a direct dispatch.
-    Future<bool> wokeReviewer(Space space) async {
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(
-        msgs.where(
-          (m) =>
-              m.messageType == MessageType.agentTurn &&
-              m.senderId == 'agent-2',
-        ),
-        isEmpty,
-      );
-      return woken.any((w) => w.agentId == 'agent-2');
-    }
-
-    Future<String?> systemNotice(Space space) async {
-      final msgs = await repo.getMessages(_ws, space.id);
-      return msgs
-          .where(
-            (m) =>
-                m.messageType == MessageType.system &&
-                m.content.startsWith('Mention'),
-          )
-          .map((m) => m.content)
-          .firstOrNull;
-    }
-
-    test('wakes the mentioned agent and adds it to the space', () async {
-      final space = await runTurn('Open question for @Reviewer — thoughts?');
-
-      final participants = await repo.getParticipants(_ws, space.id);
-      expect(participants.any((p) => p.principalId == 'agent-2'), isTrue);
-      expect(await wokeReviewer(space), isTrue);
-      final wake = woken.single;
-      expect(wake.reason, WakeReason.peerMessage);
-      expect(wake.conversationId, 'conv-1');
-      expect(wake.payload, 'Open question for @Reviewer — thoughts?');
-      // The woken run acts for nobody, and knows who led to it.
-      expect(wake.requestedByUserId, isNull);
-      expect(wake.chain, ['agent-1']);
-      expect(wake.detail.sourceAgentId, 'agent-1');
-      expect(wake.detail.fields[WakeFields.via], WakeFields.viaMention);
-      expect(wake.detail.fields[WakeFields.sourceAgentName], 'Builder');
-      expect(wake.dedupKey, startsWith('mention:'));
-      expect(wake.dedupKey, endsWith(':agent-2'));
-    });
-
-    test('a read-only run (a goal review) wakes nobody it mentions', () async {
-      final space = await runTurn(
-        'Open question for @Reviewer — thoughts?',
-        readOnly: true,
-      );
-      expect(await wokeReviewer(space), isFalse);
-      expect(woken, isEmpty);
-    });
-
-    test('a chained mention carries the chain so far', () async {
-      final space = await runTurn('@Reviewer over to you', chain: ['agent-3']);
-      expect(await wokeReviewer(space), isTrue);
-      expect(woken.single.chain, ['agent-3', 'agent-1']);
-    });
-
-    test('does not wake for a mention inside a code fence', () async {
-      final space = await runTurn(
-        'Here is the annotation:\n```dart\n@Reviewer\n```\nNothing to do.',
-      );
-
-      expect(await wokeReviewer(space), isFalse);
-      final participants = await repo.getParticipants(_ws, space.id);
-      expect(participants.any((p) => p.principalId == 'agent-2'), isFalse);
-    });
-
-    test('does not wake for an address-like @', () async {
-      final space = await runTurn('mail it to sam@reviewer.com');
-      expect(await wokeReviewer(space), isFalse);
-    });
-
-    test('does not wake itself', () async {
-      final space = await runTurn('I, @Builder, will handle it.');
-      final msgs = await repo.getMessages(_ws, space.id);
-      final turns = msgs.where(
-        (m) =>
-            m.messageType == MessageType.agentTurn && m.senderId == 'agent-1',
-      );
-      expect(turns.length, 1);
-    });
-
-    test('an unknown name is prose, not a failed mention', () async {
-      final space = await runTurn('ping @nobody about it');
-      expect(await wokeReviewer(space), isFalse);
-      // No nagging: any "@" in a sentence would otherwise narrate itself.
-      expect(await systemNotice(space), isNull);
-    });
-
-    test('does not wake when the turn failed', () async {
-      final space = await runTurn('@Reviewer take a look', fail: true);
-      expect(await wokeReviewer(space), isFalse);
-    });
-
-    test('refuses a cycle and says so', () async {
-      // Reviewer is already on this wake path, so waking it would close a loop.
-      final space = await runTurn('@Reviewer back to you', chain: ['agent-2']);
-
-      expect(await wokeReviewer(space), isFalse);
-      expect(await systemNotice(space), contains('cycle detected'));
-    });
-
-    test('a wake drained into the run extends its chain: a cycle through '
-        'it is refused', () async {
-      // The queue pushed a wake whose chain names Reviewer into this run's
-      // lane (`WakeQueueService.chainCarried`).
-      final space = await runTurn(
-        '@Reviewer back to you',
-        whileRunning: (runId) =>
-            svc.mentionWakes.carryChain(_ws, runId, ['agent-2']),
-      );
-
-      expect(await wokeReviewer(space), isFalse);
-      expect(await systemNotice(space), contains('cycle detected'));
-    });
-
-    test('a carried chain counts toward the depth cap', () async {
-      final space = await runTurn(
-        '@Reviewer one more hop',
-        chain: ['a'],
-        whileRunning: (runId) =>
-            svc.mentionWakes.carryChain(_ws, runId, ['b', 'a', 'c']),
-      );
-
-      expect(await wokeReviewer(space), isFalse);
-      expect(await systemNotice(space), contains('chain depth 4'));
-    });
-
-    test('a carried chain of another run is not this one\'s', () async {
-      svc.mentionWakes.carryChain(_ws, 'other-run', ['agent-2']);
-      final space = await runTurn('@Reviewer over to you');
-      expect(await wokeReviewer(space), isTrue);
-      expect(woken.single.chain, ['agent-1']);
-    });
-
-    test('refuses past the depth cap and says so', () async {
-      final space = await runTurn(
-        '@Reviewer one more hop',
-        chain: ['a', 'b', 'c'],
-      );
-
-      expect(await wokeReviewer(space), isFalse);
-      expect(await systemNotice(space), contains('chain depth 4'));
-    });
-  });
-
   group('refinePlan', () {
-    late FakeAgentRepository agentRepo;
-
-    setUp(() {
-      agentRepo = FakeAgentRepository();
-      agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
-    });
-
-    tearDown(() {
-      agentRepo.dispose();
-    });
-
-    MessagingService makeServiceWithAgentRepo() => MessagingService(
-      repo,
-      agentRepo: agentRepo,
-      agentDispatchService: dispatchService,
-      streamRegistry: streamRegistry,
-      streamProcessor: makeStreamProcessor(),
-      resolveDefaultUserId: () async => 'user-1',
-    );
-
     test('refines a pending plan and dispatches agent', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'refined plan output'));
 
       // Insert a pending plan.
@@ -1911,7 +1643,7 @@ void main() {
           workspaceId: _ws,
           spaceId: space.id,
           content: 'Original plan',
-          senderId: 'agent-1',
+          senderId: 'main',
           senderType: 'agent',
           messageType: 'plan',
           id: 'plan-1',
@@ -1919,9 +1651,10 @@ void main() {
         ),
       );
 
-      await svc.refinePlan(
+      await service.refinePlan(
         workspaceId: _ws,
         spaceId: space.id,
+        conversationId: _standing(space.id),
         feedback: 'Make it shorter',
       );
 
@@ -1938,27 +1671,27 @@ void main() {
 
     test('the feedback is its sender\'s message and the refining run acts '
         'for them, not for the owner', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       await repo.sendMessage(
         workspaceId: _ws,
         spaceId: space.id,
         content: 'Original plan',
-        senderId: 'agent-1',
+        senderId: 'main',
         senderType: 'agent',
         messageType: 'plan',
         id: 'plan-1',
         metadata: {'planStatus': 'pending'},
       );
 
-      await svc.refinePlan(
+      await service.refinePlan(
         workspaceId: _ws,
         spaceId: space.id,
+        conversationId: _standing(space.id),
         feedback: 'Make it shorter',
         senderUserId: 'member-7',
       );
       // The refining run is started without being awaited.
-      await pumpEventQueue();
+      await dispatchPort.startedRuns(1);
 
       final feedback = (await repo.getMessages(
         _ws,
@@ -1968,9 +1701,46 @@ void main() {
       expect(dispatchPort.requesters, ['member-7']);
     });
 
+    test('refines the plan of the conversation it names, not the standing '
+        'one', () async {
+      final space = await service.createSpace(_ws, 'Chat');
+      for (final (id, conversation) in [
+        ('plan-standing', _standing(space.id)),
+        ('plan-side', 'conv-side'),
+      ]) {
+        await repo.sendMessage(
+          workspaceId: _ws,
+          spaceId: space.id,
+          content: 'A plan',
+          senderId: 'main',
+          senderType: 'agent',
+          messageType: 'plan',
+          id: id,
+          conversationId: conversation,
+          metadata: {'planStatus': 'pending'},
+        );
+      }
+
+      await service.refinePlan(
+        workspaceId: _ws,
+        spaceId: space.id,
+        conversationId: 'conv-side',
+        feedback: 'Make it shorter',
+      );
+
+      final msgs = await repo.getMessages(_ws, space.id);
+      String? status(String id) =>
+          msgs.firstWhere((m) => m.id == id).metadata?['planStatus'] as String?;
+      expect(status('plan-side'), 'refining');
+      expect(status('plan-standing'), 'pending');
+      expect(
+        msgs.singleWhere((m) => m.content == 'Make it shorter').conversationId,
+        'conv-side',
+      );
+    });
+
     test('falls back to any plan when no pending plan exists', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'refined'));
 
       // Insert a plan with status 'approved' (not pending).
@@ -1979,7 +1749,7 @@ void main() {
           workspaceId: _ws,
           spaceId: space.id,
           content: 'Approved plan',
-          senderId: 'agent-1',
+          senderId: 'main',
           senderType: 'agent',
           messageType: 'plan',
           id: 'plan-2',
@@ -1987,9 +1757,10 @@ void main() {
         ),
       );
 
-      await svc.refinePlan(
+      await service.refinePlan(
         workspaceId: _ws,
         spaceId: space.id,
+        conversationId: _standing(space.id),
         feedback: 'Change the approach',
       );
 
@@ -2000,14 +1771,14 @@ void main() {
     });
 
     test('throws StateError when no plan exists', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
 
       // No plan messages in the space.
       expect(
-        () => svc.refinePlan(
+        () => service.refinePlan(
           workspaceId: _ws,
           spaceId: space.id,
+          conversationId: _standing(space.id),
           feedback: 'No plan to refine',
         ),
         throwsStateError,
@@ -2044,181 +1815,9 @@ void main() {
         streamRegistry: streamRegistry,
         streamProcessor: streamProcessor,
         resolveDefaultUserId: () async => 'user-1',
-        agentRepo: null,
+        conversationRepo: conversations,
       );
       expect(service, isNotNull);
-    });
-  });
-
-  group('dispatchAgent details', () {
-    test('passes wakeContext to dispatch', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'hello'));
-      dispatchPort.emitEvent(TextEvent(content: 'Done'));
-
-      await service.dispatchAgent(
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Do something',
-        wakeContext: const WakeContext(
-          wakeReason: WakeReason.assignment,
-          startedByRunId: null,
-          ticketId: 'ticket-1',
-        ),
-      );
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
-    });
-
-    test('passes ticketId to dispatch', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'hello'));
-      dispatchPort.emitEvent(TextEvent(content: 'Done'));
-
-      await service.dispatchAgent(
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Do something',
-        ticketId: 'ticket-42',
-      );
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
-    });
-
-    test('dispatches an agent turn into the conversation', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'hello'));
-      dispatchPort.emitEvent(TextEvent(content: 'Done'));
-
-      await service.dispatchAgent(
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Do something',
-      );
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      final thinking = msgs.firstWhere(
-        (m) => m.messageType == MessageType.agentTurn,
-      );
-      expect(thinking.conversationId, space.id);
-    });
-  });
-
-  group('addAgentToSpace edge cases', () {
-    test('does not rename when participants.length != 2', () async {
-      final agentRepo = FakeAgentRepository();
-      unawaited(agentRepo.upsert(_testAgent(id: 'a1', name: 'Alpha')));
-      unawaited(agentRepo.upsert(_testAgent(id: 'a2', name: 'Beta')));
-      unawaited(agentRepo.upsert(_testAgent(id: 'a3', name: 'Gamma')));
-      unawaited(agentRepo.upsert(_testAgent(id: 'a4', name: 'Delta')));
-
-      final svc = MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-      );
-      // Create a group with 3 agents (participants.length = 3).
-      final space = await svc.createSpace(_ws, 'Team', ['a1', 'a2', 'a3']);
-      // Adding a 4th agent: participants.length was 3, not 2, so no rename.
-      await svc.addAgentToSpace(_ws, space.id, 'a4');
-
-      expect(repo.lastUpdatedName, isNull);
-      agentRepo.dispose();
-    });
-  });
-
-  group('stopRun multiple', () {
-    test('stops multiple run log ids', () async {
-      // First dispatch.
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'hello'));
-      dispatchPort.emitEvent(TextEvent(content: 'Done'));
-      await service.dispatchAgent(
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Task 1',
-      );
-      final runLog1 = runLogRepo._runLog;
-      expect(runLog1, isNotNull);
-
-      // Second dispatch.
-      dispatchPort.emitEvent(TextEvent(content: 'hello again'));
-      dispatchPort.emitEvent(TextEvent(content: 'Done'));
-      await service.dispatchAgent(
-        wakeContext: const WakeContext.userMessage(),
-        workspaceId: _ws,
-        spaceId: space.id,
-        agentId: 'agent-1',
-        prompt: 'Task 2',
-      );
-      final runLog2 = runLogRepo._runLog;
-      expect(runLog2, isNotNull);
-
-      // Stop both — should complete without error.
-      await service.stopRun(_ws, runLog1!.id);
-      await service.stopRun(_ws, runLog2!.id);
-    });
-  });
-
-  group('sendAndDispatch further', () {
-    late _ReplayAgentRepo agentRepo;
-
-    setUp(() {
-      agentRepo = _ReplayAgentRepo();
-      agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
-    });
-
-    tearDown(() {
-      agentRepo.dispose();
-    });
-
-    MessagingService makeServiceWithAgentRepo() => MessagingService(
-      repo,
-      agentRepo: agentRepo,
-      agentDispatchService: dispatchService,
-      streamRegistry: streamRegistry,
-      streamProcessor: makeStreamProcessor(),
-      resolveDefaultUserId: () async => 'user-1',
-    );
-
-    test('no dispatch when default agent resolver finds no agent', () async {
-      final svc = makeServiceWithAgentRepo();
-      // Create a space with no participating agents.
-      final space = await service.createSpace(_ws, 'Empty', const []);
-
-      // Send a message that does not mention any agent. With no agents in the
-      // space, the default-agent resolver finds no agent to dispatch.
-      await svc.sendAndDispatch(_ws, space.id, 'Hello without mention');
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      // Only the user message — no thinking message dispatched.
-      expect(msgs.length, 1);
-      expect(msgs[0].isUser, isTrue);
-    });
-
-    test('dispatches to the sole agent of a single-agent space', () async {
-      final svc = makeServiceWithAgentRepo();
-      final space = await service.createSpace(_ws, 'Solo', ['agent-1']);
-      dispatchPort.emitEvent(TextEvent(content: 'response'));
-
-      // No mention: the default-agent resolver picks the sole space agent.
-      await svc.sendAndDispatch(_ws, space.id, 'Hello without mention');
-      await pumpEventQueue();
-
-      final msgs = await repo.getMessages(_ws, space.id);
-      expect(msgs.any((m) => m.messageType == MessageType.agentTurn), isTrue);
     });
   });
 
@@ -2229,14 +1828,14 @@ void main() {
   });
 
   group('retryAgentTurn', () {
-    /// A turn of `agent-1` that ended in an error, in [conversationId] (the
-    /// space's own conversation when null).
+    /// A turn of the conversation's agent that ended in an error, in
+    /// [conversationId] (the space's standing conversation when null).
     Message failedTurn(String id, String spaceId, {String? conversationId}) =>
         Message(
           id: id,
           spaceId: spaceId,
-          conversationId: conversationId ?? spaceId,
-          senderId: 'agent-1',
+          conversationId: conversationId ?? _standing(spaceId),
+          senderId: 'main',
           senderType: SenderType.agent,
           content: '',
           messageType: MessageType.agentTurn,
@@ -2247,7 +1846,7 @@ void main() {
     test(
       'marks the failed message retried and re-dispatches the agent',
       () async {
-        final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+        final space = await service.createSpace(_ws, 'Chat');
         repo.seedMessage(failedTurn('m-failed', space.id));
 
         dispatchPort.emitEvent(TextEvent(content: 'retry'));
@@ -2261,11 +1860,12 @@ void main() {
         final updated = await repo.getMessageById(_ws, 'm-failed');
         expect(updated?.metadata?['retried'], isTrue);
         expect(dispatchPort.requesters, hasLength(1));
+        expect(dispatchPort.actors.single.role, RunRole.agent);
       },
     );
 
     test('pressing Retry again and again starts one run', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       repo.seedMessage(failedTurn('m-failed', space.id));
 
       // Twice at once (a double press, or two clients), then once more after
@@ -2288,7 +1888,7 @@ void main() {
     });
 
     test('an older failure cannot be retried behind a newer turn', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       repo.seedMessage(failedTurn('m-older', space.id));
       repo.seedMessage(failedTurn('m-newer', space.id));
 
@@ -2304,8 +1904,8 @@ void main() {
     });
 
     test('a failed turn of another space is refused', () async {
-      final mine = await service.createSpace(_ws, 'Mine', ['agent-1']);
-      final theirs = await service.createSpace(_ws, 'Theirs', ['agent-1']);
+      final mine = await service.createSpace(_ws, 'Mine');
+      final theirs = await service.createSpace(_ws, 'Theirs');
       repo.seedMessage(failedTurn('m-theirs', theirs.id));
 
       // The op clears the caller for the space it names, so the message must
@@ -2326,7 +1926,7 @@ void main() {
 
     test('the retry acts for whoever pressed it, and for nobody when no '
         'person did', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
 
       repo.seedMessage(failedTurn('m-1', space.id));
       await service.retryAgentTurn(
@@ -2352,21 +1952,12 @@ void main() {
         'pictures', () async {
       // The whole path, nothing hand-written: a person sends a message with
       // a screenshot, stops the run, and presses Retry.
-      final agentRepo = _ReplayAgentRepo();
-      await agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
-      addTearDown(agentRepo.dispose);
-      final svc = MessagingService(
-        repo,
-        agentRepo: agentRepo,
-        agentDispatchService: dispatchService,
-        streamRegistry: streamRegistry,
-        streamProcessor: makeStreamProcessor(),
-        resolveDefaultUserId: () async => 'user-1',
-      );
+      const picture =
+          'blob:sha256:abababababababababababababababababababababababababababababababab';
       dispatchPort.streamPerRun = true;
-      final space = await svc.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
 
-      await svc.sendAndDispatch(
+      await service.sendAndDispatch(
         _ws,
         space.id,
         'what is wrong in @[file:shot.png]',
@@ -2375,7 +1966,7 @@ void main() {
           'attachments': [
             {
               'id': 'picker:1',
-              'path': 'blob:sha256:abababababababababababababababababababababababababababababababab',
+              'path': picture,
               'name': 'shot.png',
               'kind': 'image',
               'size': 12,
@@ -2385,10 +1976,10 @@ void main() {
           ],
         },
       );
-      await pumpEventQueue();
+      await dispatchPort.startedRuns(1);
       final firstPrompt = dispatchPort.lastPrompt;
       expect(firstPrompt, contains('what is wrong in'));
-      expect(dispatchPort.lastImagePaths, ['blob:sha256:abababababababababababababababababababababababababababababababab']);
+      expect(dispatchPort.lastImagePaths, [picture]);
 
       // What a session emits when a person stops it.
       final firstRun = dispatchPort.runs.single
@@ -2408,7 +1999,7 @@ void main() {
       dispatchPort
         ..lastPrompt = null
         ..lastImagePaths = null;
-      await svc.retryAgentTurn(
+      await service.retryAgentTurn(
         workspaceId: _ws,
         spaceId: space.id,
         failedMessageId: stopped.id,
@@ -2418,7 +2009,7 @@ void main() {
       // The same message, the same picture, and no claim that it failed.
       expect(dispatchPort.runs, hasLength(2));
       expect(dispatchPort.lastPrompt, firstPrompt);
-      expect(dispatchPort.lastImagePaths, ['blob:sha256:abababababababababababababababababababababababababababababababab']);
+      expect(dispatchPort.lastImagePaths, [picture]);
       await dispatchPort.runs.last.close();
     });
 
@@ -2434,9 +2025,10 @@ void main() {
 
     test('stamps the run log with the workspace and the failed turn\'s '
         'conversation', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      // The failed turn lived in a parenthesis, not the space's `main`
-      // conversation.
+      final space = await service.createSpace(_ws, 'Chat');
+      // The failed turn lived in a side conversation, not the space's
+      // standing one.
+      conversations.spaceOf['conv-side'] = space.id;
       repo.seedMessage(
         failedTurn('m-failed', space.id, conversationId: 'conv-side'),
       );
@@ -2452,7 +2044,7 @@ void main() {
       // surface (the composer's stop affordance, the run tree, presence) and is
       // rejected by the ownership check on stopRun/pauseRun/steer — i.e. an
       // unstoppable run. The conversation must be the failed turn's, not the
-      // space's `main`.
+      // space's standing one.
       final runId = runLogRepo._runLog!.id;
       final run = await runLogRepo.getById(_ws, runId);
       expect(run?.workspaceId, _ws);
@@ -2460,39 +2052,14 @@ void main() {
     });
   });
 
-  group('addAgentToSpace rename', () {
-    test('renames the space when a second agent joins a 1:1 space', () async {
-      // A 1:1 space is two participants: the human who created it and one
-      // agent. That is the shape the rename path keys off.
-      final space = await service.createSpace(_ws, 'One', [
-        'agent-1',
-      ], createdByUserId: 'user-1');
-      // A second agent joining triggers the group-name rename path.
-      await service.addAgentToSpace(_ws, space.id, 'agent-2');
-
-      final updated = await repo.getSpaceById(_ws, space.id);
-      // The renamed space holds both agent names.
-      expect(updated?.name, isNot('One'));
-    });
-  });
-
-  group('deleteSpace', () {
-    test('deletes the space and publishes a SpaceDeleted event', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
-      await service.deleteSpace(_ws, space.id);
-      expect(await repo.spaceExists(_ws, space.id), isFalse);
-    });
-  });
-
   group('stopRun / steerRun delegation', () {
     test('stopRun delegates to the dispatch service', () async {
-      final space = await service.createSpace(_ws, 'Chat', ['agent-1']);
+      final space = await service.createSpace(_ws, 'Chat');
       dispatchPort.emitEvent(TextEvent(content: 'hello'));
       await service.dispatchAgent(
         wakeContext: const WakeContext.userMessage(),
         workspaceId: _ws,
         spaceId: space.id,
-        agentId: 'agent-1',
         prompt: 'Do something',
       );
       final runLog = runLogRepo._runLog;

@@ -3,7 +3,6 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_o
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_placeholder_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
@@ -99,7 +98,6 @@ Future<ProviderContainer> _pumpFeed(
       conversationReadRepositoryProvider.overrideWithValue(
         FakeConversationReadRepository(),
       ),
-      agentDetailProvider('agent-1').overrideWith((ref) async => null),
     ],
   );
   addTearDown(container.dispose);

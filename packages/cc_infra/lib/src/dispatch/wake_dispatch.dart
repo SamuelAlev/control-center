@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
@@ -17,18 +17,18 @@ class WakeDispatchRequest {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
+    required this.runRole,
     required this.wakeContext,
     required this.requestedByUserId,
-    required this.mentionChain,
-    required this.inReplyToAgentId,
     required this.costCapMicros,
     required this.expectedOutputSchema,
     required this.freshHistory,
     required this.readOnly,
+    this.goalId,
+    this.parentRunId,
   });
 
-  /// The request that delivers [wakes] (one agent, one conversation, one
+  /// The request that delivers [wakes] (one conversation, one run role, one
   /// way of running: the queue's batch) with [wakeContext].
   factory WakeDispatchRequest.forWakes(
     List<Wake> wakes, {
@@ -36,21 +36,27 @@ class WakeDispatchRequest {
   }) {
     final first = wakes.first;
     final options = first.runOptions;
+    final spawn = wakes
+        .where((w) => w.reason == WakeReason.assignment)
+        .firstOrNull;
     return WakeDispatchRequest(
       workspaceId: first.workspaceId,
       spaceId: first.spaceId,
       conversationId: first.conversationId,
-      agentId: first.agentId,
+      runRole: first.runRole,
       wakeContext: wakeContext,
       requestedByUserId: first.requestedByUserId,
-      mentionChain: first.chain,
-      inReplyToAgentId: first.detail.sourceAgentId,
       costCapMicros: options?.costCapMicros,
       expectedOutputSchema: options?.outputSchema == null
           ? null
           : Map<String, dynamic>.of(options!.outputSchema!),
       freshHistory: options?.freshHistory ?? false,
       readOnly: options?.readOnly ?? false,
+      goalId: wakes
+          .map((w) => w.detail.goalId)
+          .where((id) => id != null)
+          .firstOrNull,
+      parentRunId: spawn?.detail.sourceRunId,
     );
   }
 
@@ -63,20 +69,14 @@ class WakeDispatchRequest {
   /// The conversation the run belongs to.
   final String conversationId;
 
-  /// The agent to run.
-  final String agentId;
+  /// What the run does in [conversationId]: its agent, or a checker.
+  final RunRole runRole;
 
   /// Why the run exists: the wakes it delivers.
   final WakeContext wakeContext;
 
   /// The person the run acts for; null for a bot run.
   final String? requestedByUserId;
-
-  /// The agents whose messages led here (the wake's chain).
-  final List<String> mentionChain;
-
-  /// The agent the run's turn answers, when another agent caused it.
-  final String? inReplyToAgentId;
 
   /// The run's cost cap; null for the default.
   final int? costCapMicros;
@@ -89,6 +89,15 @@ class WakeDispatchRequest {
 
   /// Run with the review mode's capabilities.
   final bool readOnly;
+
+  /// The goal one of the wakes belongs to: the goal a `checker` run
+  /// reviews.
+  final String? goalId;
+
+  /// The run that spawned the child conversation whose first run this
+  /// request starts (its spawn's `assignment` wake): the new run is that
+  /// run's child (cost role `sub`).
+  final String? parentRunId;
 
   /// The run's turn input: a fixed server sentence, never stored as a
   /// person's message ([wakeTurnInput]).
@@ -116,7 +125,8 @@ class WakeQueuePorts {
   const WakeQueuePorts({
     required this.workspaceActive,
     required this.conversationSpace,
-    required this.agent,
+    required this.isChild,
+    required this.targetRefusal,
     required this.isMember,
     required this.takenOver,
     required this.budgetBlocked,
@@ -135,8 +145,23 @@ class WakeQueuePorts {
   final Future<String?> Function(String workspaceId, String conversationId)
   conversationSpace;
 
-  /// The agent, or null when it no longer exists.
-  final Future<Agent?> Function(String workspaceId, String agentId) agent;
+  /// Whether the conversation is a child conversation (another
+  /// conversation's agent started it): only the reasons a child takes
+  /// (`WakeReason.allowedForChild`) may wake its agent.
+  final Future<bool> Function(String workspaceId, String conversationId)
+  isChild;
+
+  /// Why a run of the role in the conversation cannot start now (a skip
+  /// kind: `run_settings_missing`, `run_settings_unavailable`,
+  /// `agent_deleted` for a conversation that is gone,
+  /// `agent_not_dispatchable` for a closed child; or a kind the wake waits
+  /// out, `space_archived`), or null when it can.
+  final Future<String?> Function(
+    String workspaceId,
+    String conversationId,
+    RunRole role,
+  )
+  targetRefusal;
 
   /// Whether the user is still a member of the workspace.
   final Future<bool> Function(String workspaceId, String userId) isMember;
@@ -144,20 +169,20 @@ class WakeQueuePorts {
   /// Whether a person holds the space's worktree (take-over).
   final Future<bool> Function(String workspaceId, String spaceId) takenOver;
 
-  /// Whether a budget blocks a run of the agent
-  /// (`BudgetEnforcementService.checkInvocationBlock`).
-  final Future<bool> Function(String workspaceId, String agentId) budgetBlocked;
+  /// Whether the workspace's budget blocks every run in it
+  /// (`BudgetGovernanceService.blockFor`).
+  final Future<bool> Function(String workspaceId) budgetBlocked;
 
   /// The live dispatch sessions in the conversation (any workspace: the
-  /// queue filters by workspace and agent).
+  /// queue filters by workspace and run role).
   final List<SteeringSessionView> Function(String conversationId) liveSessions;
 
-  /// Whether a top-level run of the agent is active in the conversation
-  /// (its run log), with or without a session yet.
+  /// Whether a run of the role is active in the conversation (its run log),
+  /// with or without a session yet.
   final Future<bool> Function(
     String workspaceId,
     String conversationId,
-    String agentId,
+    RunRole role,
   )
   hasLiveRun;
 
@@ -201,8 +226,8 @@ Map<String, Object?> deliveredRowMetadata(
   'wakeOrigin': wakeLabel(wakes.first),
   'wakeHeadline': wakeHeadline(wakes.first),
   'wakeRunId': runId,
-  'wakeAgentId': wakes.first.agentId,
-  'wakeSourceAgentId': ?wakes.first.detail.sourceAgentId,
+  'wakeRunRole': wakes.first.runRole.wire,
+  'wakeSourceAddress': ?wakes.first.detail.sourceAddress,
 };
 
 /// The compact row a skipped wake leaves.
@@ -219,6 +244,6 @@ Map<String, Object?> skippedRowMetadata(Wake wake, String kind) => {
   'wakeOrigin': wakeLabel(wake),
   'wakeHeadline': wakeHeadline(wake),
   'wakeSkipKind': kind,
-  'wakeAgentId': wake.agentId,
-  'wakeSourceAgentId': ?wake.detail.sourceAgentId,
+  'wakeRunRole': wake.runRole.wire,
+  'wakeSourceAddress': ?wake.detail.sourceAddress,
 };

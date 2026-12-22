@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 
 /// The categories a conversation's context window is made of.
@@ -8,12 +9,12 @@ import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 /// declaration order is load-bearing.
 enum ContextSegmentKind {
   /// The harness base instructions, the generated capability preamble and the
-  /// standing framing sections of the `<context>` block (identity, workspace
+  /// standing framing sections of the `<context>` block (run scope, workspace
   /// layout, execution contract, mode, language).
   systemPrompt,
 
-  /// Operator-authored standing rules: the repo's `AGENTS.md`, the agent's own
-  /// system prompt and its persona / posture.
+  /// Operator-authored standing rules: the repo's `AGENTS.md` and the run's
+  /// instructions (a pipeline agent's prompt).
   rules,
 
   /// The skills index — one line per available skill, whose `SKILL.md` body the
@@ -33,7 +34,8 @@ enum ContextSegmentKind {
   /// reported separately rather than folded into [mcpTools].
   deferredTools,
 
-  /// The subagent profiles the `task` tool can spawn.
+  /// The conversation's children: the child-conversation section a run is
+  /// shown and the rules a child conversation's agent works under.
   subagents,
 
   /// What an external runner adds on its own and Control Center cannot see:
@@ -42,8 +44,8 @@ enum ContextSegmentKind {
   /// of the runner's reported context once every known part is subtracted.
   runner,
 
-  /// The memory preamble: active policies, the agent's working-memory notes and
-  /// the task-relevant fact shortlist.
+  /// The memory preamble: active policies, the conversation's notes and
+  /// the task-relevant fact shortlist, and the space's memory.
   memory,
 
   /// The conversation as the model receives it: the replayed transcript for
@@ -198,8 +200,8 @@ class ContextInspection {
   const ContextInspection({
     required this.workspaceId,
     required this.spaceId,
-    required this.agentId,
-    required this.agentName,
+    required this.conversationId,
+    this.runRole = RunRole.agent,
     required this.mode,
     required this.windowTokens,
     required this.segments,
@@ -216,8 +218,8 @@ class ContextInspection {
       ContextInspection(
         workspaceId: json['workspace_id'] as String? ?? '',
         spaceId: json['space_id'] as String? ?? '',
-        agentId: json['agent_id'] as String? ?? '',
-        agentName: json['agent_name'] as String? ?? '',
+        conversationId: json['conversation_id'] as String? ?? '',
+        runRole: RunRole.fromWire(json['run_role'] as String?),
         mode: json['mode'] as String? ?? 'chat',
         runner:
             ContextRunner.fromWire(json['runner'] as String?) ??
@@ -237,15 +239,15 @@ class ContextInspection {
   /// The workspace this reading belongs to.
   final String workspaceId;
 
-  /// The space (conversation) inspected.
+  /// The space of the inspected conversation.
   final String spaceId;
 
-  /// The agent whose context window this is.
-  final String agentId;
+  /// The conversation inspected.
+  final String conversationId;
 
-  /// The agent's display name, so the explorer can title itself without a
-  /// second lookup.
-  final String agentName;
+  /// Which run of [conversationId] this context window is for: its agent's,
+  /// or a checker's.
+  final RunRole runRole;
 
   /// The conversation mode the next dispatch would run under — it decides the
   /// tool surface, so a breakdown is only meaningful alongside it.
@@ -254,15 +256,15 @@ class ContextInspection {
   /// Who assembles the context, and therefore which segments are knowable.
   final ContextRunner runner;
 
-  /// The agent's configured model, when set.
+  /// The model the agent's next run would use, when one is set.
   final String? modelId;
 
   /// The directory the run would be cwd'd at — the overlay whose `AGENTS.md`
   /// and skills were read. Null when nothing has been provisioned yet.
   final String? workingDirectory;
 
-  /// The window, in tokens, the agent's runs actually get: the model's,
-  /// capped by the agent's own setting. Zero when unknown.
+  /// The window, in tokens, the agent's runs get: the model's. Zero when
+  /// unknown.
   final int windowTokens;
 
   /// Whether [segments] carry their parts' verbatim text.
@@ -288,8 +290,8 @@ class ContextInspection {
   Map<String, dynamic> toJson() => {
     'workspace_id': workspaceId,
     'space_id': spaceId,
-    'agent_id': agentId,
-    'agent_name': agentName,
+    'conversation_id': conversationId,
+    'run_role': runRole.wire,
     'mode': mode,
     'runner': runner.name,
     if (modelId != null) 'model_id': modelId,
@@ -302,20 +304,19 @@ class ContextInspection {
 
 /// Groups a [PromptSection] label into its [ContextSegmentKind].
 ///
-/// Operator-authored prose (the agent's own instructions, persona and voice)
-/// reads as RULES; the skills slug list rides the skills segment alongside the
-/// scanned index; the injected memory preamble is the memory segment; the
+/// Operator-authored prose (the run's instructions) reads as RULES; the
+/// skills index rides the skills segment; the injected memory preamble is the memory segment; the
 /// injected conversation window maps to conversation (an inspection payload
 /// omits it — the client owns that segment from the live messages — but a
 /// dispatch-time slice still attributes it honestly). Everything else is
 /// standing framing, i.e. the system prompt.
 ContextSegmentKind contextSegmentKindForSection(String label) =>
     switch (label) {
-      PromptBuilder.agentInstructionsLabel ||
-      PromptBuilder.personaLabel ||
-      PromptBuilder.strategicPostureLabel ||
-      PromptBuilder.voiceAndToneLabel => ContextSegmentKind.rules,
+      PromptBuilder.instructionsLabel => ContextSegmentKind.rules,
       PromptBuilder.skillsLabel => ContextSegmentKind.skills,
+      PromptBuilder.childRulesLabel ||
+      PromptBuilder.rosterLabel => ContextSegmentKind.subagents,
+      PromptBuilder.spaceMemoryLabel ||
       PromptBuilder.memoryLabel => ContextSegmentKind.memory,
       PromptBuilder.conversationLabel => ContextSegmentKind.conversation,
       _ => ContextSegmentKind.systemPrompt,

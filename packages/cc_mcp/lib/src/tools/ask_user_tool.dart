@@ -31,17 +31,13 @@ class AskUserTool extends McpScopedTool {
   @override
   String get description =>
       '$kAskUserToolDescription '
-      'workspace_id, space_id, conversation_id and agent_id are filled '
+      'workspace_id, space_id and conversation_id are filled '
       'from the session; values you pass for them are ignored.';
 
   /// The question renders in the run's conversation and is sent as the
   /// asking agent. A model-supplied destination would strand the form.
   @override
-  Set<String> get forcedScopeKeys => const {
-    'space_id',
-    'conversation_id',
-    'agent_id',
-  };
+  Set<String> get forcedScopeKeys => const {'space_id', 'conversation_id'};
 
   @override
   Set<String> get requiredScopeKeys => const {
@@ -67,10 +63,6 @@ class AskUserTool extends McpScopedTool {
         'type': 'string',
         'description':
             'The conversation the form renders in. Filled from the session.',
-      },
-      'agent_id': {
-        'type': 'string',
-        'description': 'The asking agent. Filled from the session.',
       },
       'question': {
         'type': 'string',
@@ -171,7 +163,6 @@ class AskUserTool extends McpScopedTool {
       return CallResult.error(error);
     }
 
-    final rawAgent = arguments['agent_id'];
     final AgentQuestionAnswer? answer;
     try {
       answer = await port.ask(
@@ -184,9 +175,6 @@ class AskUserTool extends McpScopedTool {
           options: parsed.options,
           allowFreeText: parsed.allowFreeText,
           multiSelect: parsed.multiSelect,
-          askedByAgentId: rawAgent is String && rawAgent.isNotEmpty
-              ? rawAgent
-              : null,
           origin: context.origin,
         ),
         abandoned: abandoned,

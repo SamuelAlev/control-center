@@ -59,6 +59,10 @@ class FakeWorkspaceMcpServerControl implements WorkspaceMcpServerControl {
   }
 
   @override
+  Future<String> oauthRedirectUri(String workspaceId) async =>
+      'https://cc.example.com/oauth/mcp/callback';
+
+  @override
   Future<WorkspaceMcpServerEntry> save(
     String workspaceId,
     McpServerScope scope,

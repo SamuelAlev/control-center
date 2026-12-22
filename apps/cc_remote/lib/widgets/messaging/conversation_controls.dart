@@ -1,9 +1,10 @@
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_remote/conversation_drafts.dart';
+import 'package:cc_remote/conversation_feed.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/messaging/held_steering.dart';
 import 'package:cc_remote/widgets/messaging/steering_queue.dart';
+import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,6 +99,12 @@ class _ControlsState extends ConsumerState<ConversationControls> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final title = ref.watch(
+      remoteConversationTitleProvider((
+        spaceId: widget.scope.spaceId,
+        conversationId: widget.scope.conversationId,
+      )),
+    );
     final active = (widget.runs.value ?? const <AgentRunLogDto>[])
         .where(
           (run) => const ['running', 'pending', 'paused'].contains(run.status),
@@ -110,7 +117,6 @@ class _ControlsState extends ConsumerState<ConversationControls> {
         _notice == null) {
       return const SizedBox.shrink();
     }
-    final agents = ref.watch(agentsProvider).value ?? const <AgentDto>[];
     final held = widget.queued.where(isHeldSteering).toList();
     final queued = widget.queued.where((m) => !isHeldSteering(m)).toList();
     return Column(
@@ -159,13 +165,7 @@ class _ControlsState extends ConsumerState<ConversationControls> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            agents
-                                    .where((agent) => agent.id == run.agentId)
-                                    .firstOrNull
-                                    ?.name ??
-                                l10n.agent,
-                          ),
+                          Text(runWhoLabel(l10n, run, title)),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,

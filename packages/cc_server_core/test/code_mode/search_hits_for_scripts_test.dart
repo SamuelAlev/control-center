@@ -48,7 +48,6 @@ void main() {
 
   McpCallScope run(String runLogId) => McpCallScope(
     workspaceId: 'ws-1',
-    agentId: 'agent-1',
     conversationId: 'conv-1',
     spaceId: 'space-1',
     attested: true,
@@ -150,7 +149,7 @@ void main() {
       }
       expect(answer['note'], 'Every hit is directly callable by its `name`.');
       // A hit a run with scripts would reach from a script runs directly.
-      final called = await call(scope, 'list_agents', {'workspace_id': 'ws-1'});
+      final called = await call(scope, 'list_spaces', {'workspace_id': 'ws-1'});
       expect(
         '${called['content']}',
         isNot(contains('is callable only from a script')),

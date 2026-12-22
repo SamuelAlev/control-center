@@ -2,7 +2,7 @@
 title: MCP-clients en -servers verbinden
 description: Stel Control Center-tools via MCP beschikbaar aan externe editors en CLI's, en koppel externe MCP-servers voor de werkruimte of persoonlijk gebruik aan je agents.
 slug: nl-NL/handleiding/gidsen/mcp-server
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center werkt aan **beide kanten** van MCP: het biedt zijn eigen toolregister aan externe clients (zoals Claude Code of editors) en het verbindt met MCP-servers van derden, zodat je agents hun tools kunnen gebruiken.
@@ -48,6 +48,7 @@ Tools van verbonden servers verschijnen voor zowel de ingebouwde harness als voo
    - **HTTP / SSE:** URL en geheime headers (publieke URL's werken meteen; `localhost` en privé-IP's vereisen goedkeuring van de **servereigenaar**). Persoonlijke servers van leden zijn alleen met een URL, tenzij je de servereigenaar bent.
 2. Sla op en controleer of er **Verbonden** staat met een aantal tools. Geheimen zijn alleen schrijfbaar en worden nooit meer getoond.
 3. **OAuth-aanmelding:** als een URL-server **Autorisatie vereist** toont, klik je op **Aanmelden**, keur je het in de browser goed en plak je de teruggegeven code. (Beheerders melden zich voor alle runs aan bij werkruimteservers; persoonlijke aanmeldingen dekken alleen je eigen runs.)
+4. **OAuth-client (alleen als aanmelden wordt geweigerd):** sommige servers melden alleen clients aan die er vooraf bij zijn geregistreerd. Registreer een OAuth-toepassing bij de provider, sta de **Redirect-URI** toe die de editor toont, bewerk daarna de server en vul de **Client-id** (en het **Client-secret**, als de provider er een heeft uitgegeven) in onder **Geavanceerd**. Het secret is alleen-schrijven: je kunt het invoeren, maar het wordt nooit opnieuw getoond, en het wijzigen van de client meldt de server af.
 
 ## Gerelateerde gidsen
 

@@ -19,7 +19,6 @@ ImprovementProposal improvementProposalFromWire(Map<String, dynamic> w) =>
     ImprovementProposal(
       id: w['id'] as String,
       workspaceId: w['workspace_id'] as String,
-      agentId: w['agent_id'] as String,
       spaceId: w['space_id'] as String?,
       conversationId: w['conversation_id'] as String?,
       goalId: w['goal_id'] as String?,
@@ -152,10 +151,8 @@ class RpcImprovementInboxRepository implements ImprovementInboxRepository {
   }
 
   @override
-  Future<ImprovementProposalView> get(
-    String workspaceId,
-    String proposalId,
-  ) => _decision('improvements.get', workspaceId, proposalId);
+  Future<ImprovementProposalView> get(String workspaceId, String proposalId) =>
+      _decision('improvements.get', workspaceId, proposalId);
 
   @override
   Future<ImprovementProposalView> accept(

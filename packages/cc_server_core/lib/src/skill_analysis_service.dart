@@ -3,9 +3,7 @@ import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_reposi
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_bundle_port.dart';
-import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
 import 'package:cc_server_core/src/skill_analysis_run_reporter.dart';
-import 'package:cc_server_core/src/skill_quarantine_guard.dart';
 
 /// The outcome of a recorded analysis pass: the scan results plus the id of
 /// the pipeline run that recorded them (null when the pipeline is disabled,
@@ -29,14 +27,12 @@ class SkillAnalysisService implements SkillAnalysisPort {
   /// Creates a [SkillAnalysisService].
   SkillAnalysisService({
     required this._bundles,
-    required this._quarantineGuard,
     required this._reporter,
     required this._pipelines,
     required this._runs,
   });
 
   final SkillBundlePort _bundles;
-  final SkillQuarantineGuard _quarantineGuard;
   final SkillAnalysisRunReporter _reporter;
   final PipelineRepository _pipelines;
   final PipelineRunRepository _runs;
@@ -61,9 +57,6 @@ class SkillAnalysisService implements SkillAnalysisPort {
           slug: slug,
           runLlmReview: runLlmReview,
         );
-        final detached = scan.verdict == SkillScanVerdict.quarantine
-            ? await _quarantineGuard.detachQuarantined(workspaceId, slug: slug)
-            : const <String>[];
         results.add(
           SkillAnalysisSkillResult(
             slug: slug,
@@ -71,7 +64,6 @@ class SkillAnalysisService implements SkillAnalysisPort {
             llmReviewed: scan.llmReviewed,
             findings: scan.findings,
             capabilities: scan.manifest.labels,
-            detachedAgents: detached,
           ),
         );
       } on Object catch (e) {

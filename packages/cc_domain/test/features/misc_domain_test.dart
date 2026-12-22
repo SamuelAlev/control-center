@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cc_domain/features/evals/domain/entities/evals_entities.dart';
+import 'package:cc_domain/features/evals/domain/value_objects/agent_config_hash.dart';
 import 'package:cc_domain/features/evals/domain/value_objects/eval_outcome.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
 import 'package:cc_domain/features/model_routing/domain/entities/credential_account.dart';
@@ -435,7 +436,7 @@ void main() {
         createdAt: DateTime(2025, 1, 1),
       );
       expect(r.eventCount, 0);
-      expect(r.hashVersion, 1);
+      expect(r.hashVersion, AgentConfigSnapshot.currentHashVersion);
       expect(r.title, '');
     });
 
@@ -443,7 +444,8 @@ void main() {
       final g = GoldenSession(
         id: 'g',
         workspaceId: 'w',
-        agentId: 'a',
+        adapterId: 'harness',
+        modelId: 'm1',
         recordingId: 'r',
         blessedAt: DateTime(2025, 1, 1),
       );
@@ -482,12 +484,13 @@ void main() {
       final v = AgentConfigVersion(
         id: 'v',
         workspaceId: 'w',
-        agentId: 'a',
+        adapterId: 'harness',
+        modelId: 'm1',
         configHash: 'h',
         createdAt: DateTime(2025, 1, 1),
       );
       expect(v.status, 'live');
-      expect(v.hashVersion, 1);
+      expect(v.hashVersion, AgentConfigSnapshot.currentHashVersion);
       expect(v.configJson, '{}');
     });
   });

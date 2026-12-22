@@ -9,10 +9,10 @@ import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart'
 /// against.
 ///
 /// One row, two concerns: **mirror** (provider fields; remote is source of
-/// truth on refresh) and **overlay** (assignedAgentId/team/delegation/spaceId/
-/// parent/project/linkedPrIds — refresh never touches). Assignment is metadata
-/// only; execution is in conversations. Optional `spaceId` links the source
-/// conversation.
+/// truth on refresh) and **overlay** (assignee/delegation/spaceId/
+/// conversationId/parent/project/linkedPrIds — refresh never touches).
+/// Assignment is metadata only and names a person; execution is in
+/// conversations ("Start with AI" opens one, [conversationId]).
 class Ticket {
   /// Creates a [Ticket].
   Ticket({
@@ -29,16 +29,14 @@ class Ticket {
     this.rawStatus,
     this.parentTicketId,
     this.projectId,
-    this.assignedAgentId,
-    this.assigneeType = PrincipalType.agent,
+    this.assignedUserId,
     this.createdByType,
     this.createdById,
-    this.assignedTeamId,
-    this.delegatedByAgentId,
     this.delegatedFromConversationId,
     this.delegationDepth = 0,
     this.delegationRootTicketId,
     this.spaceId,
+    this.conversationId,
     this.errorMessage,
     this.linkedPrIds = const [],
     this.metadata = const {},
@@ -104,13 +102,10 @@ class Ticket {
   /// provider.
   final String? projectId;
 
-  /// Principal this ticket is assigned to — an agent id or a user id per
-  /// [assigneeType] (metadata only — assigning dispatches nothing). Nullable —
-  /// remote tickets may have no Control-Center assignee.
-  final String? assignedAgentId;
-
-  /// Which kind of principal [assignedAgentId] names.
-  final PrincipalType assigneeType;
+  /// The person this ticket is assigned to (metadata only — assigning
+  /// dispatches nothing). Nullable — remote tickets may have no
+  /// Control-Center assignee.
+  final String? assignedUserId;
 
   /// The kind of principal that created the ticket (`agent` / `user`), or
   /// null when unknown (system rows).
@@ -119,15 +114,8 @@ class Ticket {
   /// Id of the creating principal, when known.
   final String? createdById;
 
-  /// Whether the ticket is assigned to a human user.
-  bool get isAssignedToUser =>
-      assignedAgentId != null && assigneeType == PrincipalType.user;
-
-  /// Team this ticket is assigned to (metadata only).
-  final String? assignedTeamId;
-
-  /// Agent that delegated this ticket (for the delegation tree).
-  final String? delegatedByAgentId;
+  /// Whether the ticket is assigned to a person.
+  bool get isAssigned => assignedUserId != null;
 
   /// The conversation the delegating agent delegated from: where the
   /// completion wake goes when this ticket settles. Null for a ticket nobody
@@ -148,6 +136,13 @@ class Ticket {
   /// conversation"), or the space a delegating agent associated it with.
   /// Nullable — most tickets have no linked conversation.
   final String? spaceId;
+
+  /// The conversation "Start with AI" opened for this ticket in [spaceId],
+  /// where its work runs. Null until the ticket is started with AI.
+  final String? conversationId;
+
+  /// Whether the ticket has been started with AI.
+  bool get isStartedWithAi => conversationId != null;
 
   /// Error message when [status] is [TicketStatus.failed].
   final String? errorMessage;
@@ -208,11 +203,14 @@ class Ticket {
 
   /// This ticket as a client sent it, with the fields only the server writes
   /// taken from [stored]: where the delegation's completion wake goes
-  /// ([delegatedFromConversationId]) is never set by a client update.
+  /// ([delegatedFromConversationId]) and the conversation "Start with AI"
+  /// opened ([conversationId]) are never set by a client update.
   Ticket keepingServerOwnedFieldsOf(Ticket stored) => copyWith(
     delegatedFromConversationId: stored.delegatedFromConversationId,
     removeDelegatedFromConversationId:
         stored.delegatedFromConversationId == null,
+    conversationId: stored.conversationId,
+    removeConversationId: stored.conversationId == null,
   );
 
   /// Returns a copy with the given fields replaced. Pass-through for nullable
@@ -236,15 +234,10 @@ class Ticket {
     bool removeParentTicketId = false,
     String? projectId,
     bool removeProjectId = false,
-    String? assignedAgentId,
-    bool removeAssignedAgentId = false,
-    PrincipalType? assigneeType,
+    String? assignedUserId,
+    bool removeAssignedUserId = false,
     PrincipalType? createdByType,
     String? createdById,
-    String? assignedTeamId,
-    bool removeAssignedTeamId = false,
-    String? delegatedByAgentId,
-    bool removeDelegatedByAgentId = false,
     String? delegatedFromConversationId,
     bool removeDelegatedFromConversationId = false,
     int? delegationDepth,
@@ -252,6 +245,8 @@ class Ticket {
     bool removeDelegationRootTicketId = false,
     String? spaceId,
     bool removeSpaceId = false,
+    String? conversationId,
+    bool removeConversationId = false,
     String? errorMessage,
     bool removeErrorMessage = false,
     List<String>? linkedPrIds,
@@ -287,20 +282,11 @@ class Ticket {
           ? null
           : (parentTicketId ?? this.parentTicketId),
       projectId: removeProjectId ? null : (projectId ?? this.projectId),
-      assignedAgentId: removeAssignedAgentId
+      assignedUserId: removeAssignedUserId
           ? null
-          : (assignedAgentId ?? this.assignedAgentId),
-      assigneeType: removeAssignedAgentId
-          ? PrincipalType.agent
-          : (assigneeType ?? this.assigneeType),
+          : (assignedUserId ?? this.assignedUserId),
       createdByType: createdByType ?? this.createdByType,
       createdById: createdById ?? this.createdById,
-      assignedTeamId: removeAssignedTeamId
-          ? null
-          : (assignedTeamId ?? this.assignedTeamId),
-      delegatedByAgentId: removeDelegatedByAgentId
-          ? null
-          : (delegatedByAgentId ?? this.delegatedByAgentId),
       delegatedFromConversationId: removeDelegatedFromConversationId
           ? null
           : (delegatedFromConversationId ?? this.delegatedFromConversationId),
@@ -309,6 +295,9 @@ class Ticket {
           ? null
           : (delegationRootTicketId ?? this.delegationRootTicketId),
       spaceId: removeSpaceId ? null : (spaceId ?? this.spaceId),
+      conversationId: removeConversationId
+          ? null
+          : (conversationId ?? this.conversationId),
       errorMessage: removeErrorMessage
           ? null
           : (errorMessage ?? this.errorMessage),

@@ -4,6 +4,45 @@ part of 'dispatch_session.dart';
 /// directory stays hidden from it (the sandbox manager hides the whole tree),
 /// so a path the run needs must be named here.
 extension _DispatchSessionSandbox on DispatchSession {
+  /// Writes this run's MCP client config ([agentMcpConfigFile], under the
+  /// server's data directory, which every sandbox hides) and returns its
+  /// path, or null when no resolver is wired, the run has no secret or no
+  /// run log. Its directory joins this run's mounts, read-only: the tree's
+  /// other runs share the overlay but never see the file. It is removed when
+  /// the run ends ([_removeMcpConfig]).
+  Future<String?> _resolveMcpConfigPath() async {
+    final resolver = deps.mcpConfigPathResolver;
+    final run = runLogId;
+    if (resolver == null || run == null || run.isEmpty) {
+      return null;
+    }
+    final path = await resolver(
+      agentDirHostPath,
+      workspaceId: workspaceId,
+      runRole: runRole,
+      conversationId: conversationId,
+      spaceId: spaceId,
+      runToken: _gatewayLease?.secret,
+      runLogId: run,
+    );
+    _mcpConfigDir = path == null ? null : File(path).parent.path;
+    return path;
+  }
+
+  /// Deletes this run's MCP config directory once the run is over: its
+  /// secret is dead, and the directory is this run's alone. A link is never
+  /// followed.
+  Future<void> _removeMcpConfig() async {
+    final dir = _mcpConfigDir;
+    _mcpConfigDir = null;
+    if (dir == null ||
+        FileSystemEntity.typeSync(dir, followLinks: false) !=
+            FileSystemEntityType.directory) {
+      return;
+    }
+    await Directory(dir).delete(recursive: true);
+  }
+
   /// Asked before anything of the run starts: on a host with no sandbox, only
   /// work the server owner is accountable for may run there. A refused run
   /// ends with the refusal as its error.
@@ -34,53 +73,41 @@ extension _DispatchSessionSandbox on DispatchSession {
 
   /// Per-dispatch bind mounts (cross-agent isolation).
   ///
-  /// Overlay: cwd **rw**; agent config **ro**; the workspace skills its
-  /// links point into **ro**; `<convRoot>/repos` **rw** when present, with
-  /// each worktree the run may not change **ro** inside it; space
-  /// `attachments/` **ro** when present (harness uses [_workspaceSharedRoots]
-  /// with no RO mode — convention only). Fallback/oneshot: writable cwd, plus
-  /// the space's `attachments/` **ro** when the run is in a space with
-  /// nothing to check out — its prompt names files there all the same.
-  /// Sibling agent dirs and other spaces are never mounted.
+  /// Overlay: cwd **rw**; the workspace skills its links point into **ro**;
+  /// `<spaceRoot>/repos` **rw** when present, with each worktree the run may
+  /// not change **ro** inside it; space `attachments/` **ro** when present
+  /// (harness uses [_workspaceSharedRoots] with no RO mode — convention
+  /// only). Outside a space: the writable cwd and the skills. Other agents'
+  /// overlays and other spaces are never mounted.
   List<SandboxBindMount> _bindMounts() {
     final cwd = agentDirHostPath;
     final layout = _layout;
+    final skills = skillsDir;
+    final skillsMount = skills != null && Directory(skills).existsSync()
+        ? SandboxBindMount(hostPath: skills, guestPath: skills, readOnly: true)
+        : null;
+    final mcpDir = _mcpConfigDir;
+    final mcpMount = mcpDir == null
+        ? null
+        : SandboxBindMount(hostPath: mcpDir, guestPath: mcpDir, readOnly: true);
     if (!layout.isOverlay) {
-      final attachmentsPath = layout.attachmentsDir;
       return [
         SandboxBindMount(hostPath: cwd, guestPath: cwd),
-        if (attachmentsPath != null)
-          SandboxBindMount(
-            hostPath: attachmentsPath,
-            guestPath: attachmentsPath,
-            readOnly: true,
-          ),
+        ?skillsMount,
+        ?mcpMount,
       ];
     }
-    final configDir = agentConfigDir!;
     final reposPath = layout.reposDir;
     final attachmentsPath = layout.attachmentsDir;
-    // `syncAgentSkillLinks` links the agent's skills to `<wsRoot>/skills`,
-    // one level above the agent dir; the links resolve only if it is mounted.
-    final skillsPath = p.join(p.dirname(p.dirname(configDir)), 'skills');
     return [
       SandboxBindMount(hostPath: cwd, guestPath: cwd),
-      SandboxBindMount(
-        hostPath: configDir,
-        guestPath: configDir,
-        readOnly: true,
-      ),
-      if (Directory(skillsPath).existsSync())
-        SandboxBindMount(
-          hostPath: skillsPath,
-          guestPath: skillsPath,
-          readOnly: true,
-        ),
+      ?skillsMount,
       // Writable so the overlay `repos` symlink resolves in the guest
       // namespace (identical host/guest paths).
       if (reposPath != null)
         SandboxBindMount(hostPath: reposPath, guestPath: reposPath),
       ..._readOnlyWorktreeMounts,
+      ?mcpMount,
       if (attachmentsPath != null)
         SandboxBindMount(
           hostPath: attachmentsPath,
@@ -109,7 +136,6 @@ extension _DispatchSessionSandbox on DispatchSession {
     return processSandboxSpec(
       sessionId: sandboxSessionId,
       workspaceId: wsId,
-      agentId: agentId,
       bindMounts: _bindMounts(),
       workdir: agentDirHostPath,
       networkEnabled: _run.networkEnabled,
@@ -124,21 +150,15 @@ extension _DispatchSessionSandbox on DispatchSession {
     );
   }
 
-  /// The sandbox session id a dispatch's CLI transports share: one per
-  /// agent, conversation and mode, so a follow-up turn can reuse it warm.
-  String get _sandboxSessionId {
-    final agentKey = (agentId != null && agentId!.isNotEmpty)
-        ? agentId!
-        : 'oneshot';
-    final convKey = conversationId ?? 'no-conv';
-    return '${DispatchSession.agentSessionPrefix}$agentKey::$convKey::'
-        '${mode.name}';
-  }
+  /// The sandbox session id a dispatch's CLI transports share: one per run
+  /// role, conversation and mode, so a follow-up turn can reuse it warm.
+  String get _sandboxSessionId =>
+      '${DispatchSession.agentSessionPrefix}${runRole.wire}::$conversationId::'
+      '${mode.name}';
 
   /// The tool sandbox sessions are this run's own (they end with it), so they
   /// are named by its dispatch id too.
-  String get _toolSessionKey =>
-      '${agentId ?? 'oneshot'}::${conversationId ?? 'no-conv'}::$dispatchId';
+  String get _toolSessionKey => '${runRole.wire}::$conversationId::$dispatchId';
 
   /// The sandbox session the harness `bash` tool runs in, shared with
   /// [_toolProcesses].
@@ -174,19 +194,16 @@ extension _DispatchSessionSandbox on DispatchSession {
         toolDirs: [hookFolder],
       );
 
-  /// This agent's folder in the server's hook folder, or null when the
-  /// server has none or the run has no agent config dir.
-  String? get _hookFolder => agentHookFolder(
-    deps.agentHooksRoot,
-    workspaceId: workspaceId,
-    agentConfigDir: agentConfigDir,
-  );
+  /// The workspace's folder in the server's hook folder, or null when the
+  /// server has none.
+  String? get _hookFolder =>
+      agentHookFolder(deps.agentHooksRoot, workspaceId: workspaceId);
 
   /// Tells the run's log which hook declarations were not honored and where
   /// the server owner puts hooks instead.
   void _reportHookConfig(HarnessRunConfig config, String? hookFolder) {
     final where = hookFolder == null
-        ? 'this server has no hook folder for this agent'
+        ? 'this server has no hook folder for this workspace'
         : 'the server owner puts them in $hookFolder/'
               '${HarnessRunConfig.hooksFileName}';
     if (config.droppedHookBase != null) {
@@ -218,9 +235,7 @@ extension _DispatchSessionSandbox on DispatchSession {
   Future<void> _releaseToolProcesses() async {
     for (final launcher in List.of(_toolLaunchers.values)) {
       await deps.lspSupervisor?.closeStartedBy(launcher);
-      final conversation = conversationId;
-      if (conversation != null &&
-          (deps.debugSupervisor?.runsUnder(conversation, launcher) ?? false)) {
+      if (deps.debugSupervisor?.runsUnder(conversationId, launcher) ?? false) {
         continue;
       }
       await launcher.release();
@@ -265,7 +280,7 @@ extension _DispatchSessionSandbox on DispatchSession {
         sessionId: sandboxSessionId,
         spec: (id) => _sandboxSpec(
           id,
-          workspaceId ?? '',
+          workspaceId,
           mode: mode,
           loopbackPorts: loopbackPorts,
           extraToolDirs: toolDirs,
@@ -295,13 +310,17 @@ extension DispatchSessionSandboxForTesting on DispatchSession {
         deps.agentRunGateway?.client ?? AgentRunClientLauncher.current,
       );
     }
-    return _sandboxSpec(_sandboxSessionId, workspaceId ?? '');
+    return _sandboxSpec(_sandboxSessionId, workspaceId);
   }
 
-  /// The run, agent and conversation an exec-grant card names: a run the
-  /// server started waits the workspace's unattended expiry on it.
+  /// Projects this run's repository skills into its overlay, as a run does
+  /// before its transport starts.
+  Future<void> repoScopingForTesting() => _initRepoScoping(workspaceId);
+
+  /// The run and conversation an exec-grant card names: a run the server
+  /// started waits the workspace's unattended expiry on it.
   ExecGrantAsker get _execGrantAsker =>
-      (runId: runLogId, agentId: agentId, conversationId: conversationId);
+      (runId: runLogId, conversationId: conversationId);
 
   /// Resolves the operator-approved exec roots for this session, asking once
   /// per undecided tree. Returns empty when no grant service is wired, which
@@ -346,7 +365,7 @@ extension DispatchSessionSandboxForTesting on DispatchSession {
   /// letting the operator approve and watch it fail again.
   Future<void> _maybeOfferExecGrant(SandboxViolation v) async {
     final service = deps.execGrantService;
-    final wsId = workspaceId ?? '';
+    final wsId = workspaceId;
     final action = v.action;
     final target = v.target;
     if (service == null ||

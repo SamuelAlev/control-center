@@ -113,9 +113,6 @@ const String kDemoProjectRepoFullName = 'SamuelAlev/control-center';
 /// The workspace name a visitor lands in.
 const String kDemoWorkspaceName = 'Helix';
 
-/// Display name of the in-product agent team that slug maps onto.
-const String kDemoTeamName = 'ML eng';
-
 /// The space Wren's HX-129 plan was authored in.
 const String kDemoPlanSpaceName = 'eval-reports';
 

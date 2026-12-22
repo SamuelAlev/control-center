@@ -1,6 +1,6 @@
 import 'package:control_center/core/constants/app_log_level.dart';
 import 'package:control_center/core/providers/app_log_provider.dart';
-import 'package:control_center/features/agents/providers/agent_awake_providers.dart';
+import 'package:control_center/core/providers/keep_awake_providers.dart';
 import 'package:control_center/features/sandboxing/providers/sandboxing_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_restore_defaults_button.dart';
 import 'package:control_center/l10n/app_localizations.dart';

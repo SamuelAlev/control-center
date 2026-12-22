@@ -65,7 +65,7 @@ abstract class ReviewFindingStatusPort {
   /// Sets [nodeMessageId]'s status to [status].
   ///
   /// [actorLabel] is who did it, as it should read in the room — a person's
-  /// display name or an agent id. [reason] is what a dismissal is worth
+  /// display name or an agent's label. [reason] is what a dismissal is worth
   /// capturing for: it becomes the suppression fact future reviewers read.
   ///
   /// [automated] says whether an agent decided this on its own (a reviewer

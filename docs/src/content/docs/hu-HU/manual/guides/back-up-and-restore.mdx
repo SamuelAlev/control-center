@@ -2,7 +2,7 @@
 title: Mentés és visszaállítás
 description: Készítsen élő pillanatképet a telepítésről, ütemezzen munkaterület-mentéseket, mozgasson munkaterületeket szerverek között, és szinkronizáljon másolatokat a gépen kívülre.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 A pillanatképeket és az átvitelt a **Beállítások → Szerver → Karbantartás → Biztonsági mentés és visszaállítás** menüpont alatt kezelheti (asztali vagy webalkalmazásban; telefonon nem érhető el). A pillanatkép-elrendezést, a korlátokat és az érvényesítési szabályokat a [cc_server CLI és mentési referencia](/hu-HU/kezikonyv/referencia/cc-server-cli/#biztonsági-mentés-export-és-import) tartalmazza.
@@ -12,7 +12,7 @@ A pillanatképeket és az átvitelt a **Beállítások → Szerver → Karbantar
 - **Munkaterület visszaállítása (bármely forrásból):** a szerver tulajdonosa, akinek a munkaterület tulajdonosának is kell lennie.
 
 :::caution[Csak adatbázisok, titkosítás nélkül]
-A mentések kizárólag SQLite-adatbázisokat tartalmaznak — **nem** a `secrets.json`-t (párosítási kulcsok, szolgáltatói bejelentkezések, SSO, webhookok), a beillesztett képeket (`blobs/`), a `chat_credentials/`, `skills/`, `agents/` vagy `meetings/` mappákat. Másolatait privát módon tárolja, és ha gépet épít újra, ezeket a mappákat külön másolja.
+A mentések kizárólag SQLite-adatbázisokat tartalmaznak — **nem** a `secrets.json`-t (párosítási kulcsok, szolgáltatói bejelentkezések, SSO, webhookok), a beillesztett képeket (`blobs/`), a `chat_credentials/`, `skills/` vagy `meetings/` mappákat. Másolatait privát módon tárolja, és ha gépet épít újra, ezeket a mappákat külön másolja.
 :::
 
 ## Pillanatképek készítése és mentések ütemezése

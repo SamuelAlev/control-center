@@ -1319,10 +1319,10 @@ void main() {
       );
     });
 
-    test('settingsAgentsRoute is scoped to the workspace', () {
+    test('settingsModelsRoute is scoped to the workspace', () {
       expect(
-        settingsAgentsRoute('w1'),
-        '/workspaces/w1/settings/workspace/agents',
+        settingsModelsRoute('w1'),
+        '/workspaces/w1/settings/workspace/models',
       );
     });
 

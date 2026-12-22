@@ -2,7 +2,7 @@
 title: Planifications et relances sur événement
 description: Relancez les agents plus tard selon un intervalle, un cron ou un événement de dépôt plutôt que par scrutation, et gérez les relances en attente et les limites.
 slug: fr-CA/manuel/guides/planifications-relances
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Les agents ne dorment jamais et ne scrutent rien en attendant. Vous ou l’agent planifiez plutôt une **relance** : une entrée durable en base de données qui démarre ou poursuit une exécution à une heure donnée ou lorsqu’un événement survient, et qui survit aux redémarrages du serveur.
@@ -37,7 +37,7 @@ Les agents utilisent `wake_me` pour les planifications (30 jours au maximum, 7 p
 | `on:ticket:<id>` | Le ticket atteint un état final |
 | `on:pipeline_run:<id>` | L’exécution du pipeline se termine |
 
-Les actions propres d’un agent ne déclenchent jamais ses surveillances. Sur le harnais intégré, les commandes `bash` en arrière-plan relancent aussi l’agent lorsqu’elles se terminent.
+Les planifications, les surveillances et `wake_me` appartiennent à une conversation de premier niveau : une [sous-conversation](/fr-CA/manuel/guides/agents-en-parallele/) ne peut pas en avoir (refusé avec `conversation_child_target`), et la boîte de dialogue de planification n’en propose aucune comme cible. Les actions propres d’un agent ne déclenchent jamais ses surveillances. Sur le harnais intégré, les commandes `bash` en arrière-plan relancent aussi l’agent lorsqu’elles se terminent.
 
 ## Inspecter et contrôler les relances
 
@@ -64,7 +64,7 @@ Les administrateurs configurent les valeurs par défaut sous **Paramètres → E
 ## Guides connexes
 
 - [Objectifs de longue durée](/fr-CA/manuel/guides/poursuivre-objectif/)
-- [Exécuter des agents en parallèle et ensemble](/fr-CA/manuel/guides/agents-en-parallele/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-CA/manuel/guides/agents-en-parallele/)
 - [Pipelines et déclencheurs](/fr-CA/manuel/guides/creer-pipeline/)
 
 ## Concepts connexes

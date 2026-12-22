@@ -6,6 +6,7 @@ import 'package:cc_domain/features/settings/domain/entities/adapter.dart'
     show claudeThinkingLevels;
 import 'package:cc_infra/src/detection/claude_code_model_probe.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
+import 'package:path/path.dart' as p;
 
 /// Claude Code's model vocabulary and context windows, read live from the
 /// installed CLI rather than curated, so a new model needs no app update.
@@ -69,13 +70,30 @@ class ClaudeCodeModelCatalog {
   ({String key, Future<_Snapshot?> future})? _inflight;
   ({String key, DateTime at})? _failure;
 
-  /// The models the picker offers, in the CLI's order.
-  Future<List<AcpModel>> models() async {
-    final snapshot = await _current();
-    if (snapshot == null) {
-      return fallback;
-    }
-    return snapshot.models;
+  /// How long where `claude` resolves is reused: resolving it can spawn
+  /// `claude --version` (a CLI only on `PATH`), which no send should pay.
+  static const Duration _resolvedFor = Duration(seconds: 30);
+  ({String? path, DateTime at})? _resolved;
+
+  /// The models the picker offers, in the CLI's order ([lane]'s models).
+  Future<List<AcpModel>> models() async => (await lane()).models;
+
+  /// The models runs may use, and whether the CLI itself answered them
+  /// (`known`). Not known is [fallback] standing in for a list nobody could
+  /// read: no binary, a probe that failed, or, with [wait] false, a first
+  /// probe still running (it goes on in the background). The lane is then
+  /// unknown, never "these four are all".
+  ///
+  /// [fresh] reads the CLI again now, a failed read included; when that
+  /// read fails, the last good one for the same binary and account stands.
+  Future<({List<AcpModel> models, bool known})> lane({
+    bool wait = true,
+    bool fresh = false,
+  }) async {
+    final snapshot = await _current(wait: wait, fresh: fresh);
+    return snapshot == null
+        ? (models: fallback, known: false)
+        : (models: snapshot.models, known: true);
   }
 
   /// The window, in tokens, Claude Code runs [modelId] with — what the meter
@@ -117,36 +135,52 @@ class ClaudeCodeModelCatalog {
     }
   }
 
-  /// Forgets the cached read (an account switch the caller knows about).
-  void invalidate() {
-    _snapshot = null;
-    _failure = null;
+  /// Where `claude` resolves, asked at most every [_resolvedFor] unless
+  /// [fresh].
+  Future<String?> _binary({required bool fresh}) async {
+    final known = _resolved;
+    if (!fresh && known != null && _now().difference(known.at) < _resolvedFor) {
+      return known.path;
+    }
+    final path = await _resolveBinary('claude');
+    _resolved = (path: path, at: _now());
+    return path;
   }
 
-  Future<_Snapshot?> _current() async {
-    final binary = await _resolveBinary('claude');
+  /// The identity of [configDir]'s credential file, `''` without one.
+  static String _credentialOf(String? configDir) => configDir == null
+      ? ''
+      : _identityOf(p.join(configDir, '.credentials.json'));
+
+  Future<_Snapshot?> _current({bool wait = true, bool fresh = false}) async {
+    final binary = await _binary(fresh: fresh);
     if (binary == null) {
       return null;
     }
     final configDir = await _configDir();
-    final key = '$binary|${_identityOf(binary)}|${configDir ?? ''}';
+    // A read is the binary's and the account's ([base]); the account's
+    // credential is part of the full [key]: a sign-in (the CLI's own
+    // credential file, or the mirror of its keychain item) is read anew,
+    // and a failure remembered from before it does not stand.
+    final base = '$binary|${_identityOf(binary)}|${configDir ?? ''}';
+    final key = '$base|${_credentialOf(configDir)}';
     final now = _now();
     final cached = _snapshot;
-    if (cached != null && cached.key == key) {
-      if (now.difference(cached.at) >= ttl &&
+    final sameAccount = cached != null && cached.base == base;
+    if (fresh) {
+      _failure = null;
+      final read = await _start(key, base, binary, configDir);
+      return read ?? (sameAccount && cached.key == key ? cached : null);
+    }
+    // The same binary and account: the last read stands while the CLI is
+    // re-read behind it, when it expired or the credential file was
+    // rewritten since (a token refresh, the keychain mirror). Only a re-read
+    // that failed under this credential makes the lane unknown.
+    if (sameAccount && (cached.key == key || _failure?.key != key)) {
+      if ((cached.key != key || now.difference(cached.at) >= ttl) &&
           _inflight?.key != key &&
           !_failedRecently(key, now)) {
-        // Stale for this same binary and account: still the right answer
-        // to show while the CLI is re-read (a full read takes seconds).
-        final future = _read(key, binary, configDir);
-        _inflight = (key: key, future: future);
-        unawaited(
-          future.whenComplete(() {
-            if (identical(_inflight?.future, future)) {
-              _inflight = null;
-            }
-          }),
-        );
+        unawaited(_start(key, base, binary, configDir));
       }
       return cached;
     }
@@ -154,18 +188,29 @@ class ClaudeCodeModelCatalog {
       return null;
     }
     final inflight = _inflight;
-    if (inflight != null && inflight.key == key) {
-      return inflight.future;
-    }
-    final future = _read(key, binary, configDir);
+    final future = inflight != null && inflight.key == key
+        ? inflight.future
+        : _start(key, base, binary, configDir);
+    return wait ? future : null;
+  }
+
+  /// Starts a read of the CLI as the one in flight.
+  Future<_Snapshot?> _start(
+    String key,
+    String base,
+    String binary,
+    String? configDir,
+  ) {
+    final future = _read(key, base, binary, configDir);
     _inflight = (key: key, future: future);
-    try {
-      return await future;
-    } finally {
-      if (identical(_inflight?.future, future)) {
-        _inflight = null;
-      }
-    }
+    unawaited(
+      future.whenComplete(() {
+        if (identical(_inflight?.future, future)) {
+          _inflight = null;
+        }
+      }),
+    );
+    return future;
   }
 
   bool _failedRecently(String key, DateTime now) {
@@ -175,7 +220,12 @@ class ClaudeCodeModelCatalog {
         now.difference(failure.at) < retryAfter;
   }
 
-  Future<_Snapshot?> _read(String key, String binary, String? configDir) async {
+  Future<_Snapshot?> _read(
+    String key,
+    String base,
+    String binary,
+    String? configDir,
+  ) async {
     try {
       final result = await _probe.probe(
         binaryPath: binary,
@@ -186,7 +236,10 @@ class ClaudeCodeModelCatalog {
         throw StateError('claude listed no models');
       }
       final snapshot = _Snapshot(
-        key: key,
+        // The credential as the probe left it: a probe that refreshed the
+        // account's token rewrote the file, and is not read again for it.
+        key: '$base|${_credentialOf(configDir)}',
+        base: base,
         at: _now(),
         binaryPath: binary,
         configDir: configDir,
@@ -355,6 +408,7 @@ class ClaudeCodeModelCatalog {
 class _Snapshot {
   _Snapshot({
     required this.key,
+    required this.base,
     required this.at,
     required this.binaryPath,
     required this.configDir,
@@ -362,7 +416,11 @@ class _Snapshot {
     required this.models,
   });
 
+  /// The binary, account and credential it was read under.
   final String key;
+
+  /// The binary and account alone.
+  final String base;
   final DateTime at;
   final String binaryPath;
   final String? configDir;

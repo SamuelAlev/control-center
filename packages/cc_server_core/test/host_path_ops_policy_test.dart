@@ -53,12 +53,7 @@ void main() {
 
   // A live run row, written the way the server's dispatch does: straight to
   // the workspace's database, since no op writes a run log.
-  Future<void> seedRun(
-    String workspace, {
-    required String id,
-    required String agentId,
-    int? pid,
-  }) async {
+  Future<void> seedRun(String workspace, {required String id, int? pid}) async {
     final seed = openSeedDatabases(tmp.path);
     try {
       final db = seed.workspaces.of(workspace);
@@ -67,7 +62,6 @@ void main() {
           .insert(
             AgentRunLogsTableCompanion.insert(
               id: id,
-              agentId: agentId,
               workspaceId: workspace,
               startedAt: Value(DateTime.now().toUtc()),
               status: const Value('running'),
@@ -278,31 +272,6 @@ void main() {
     );
   });
 
-  test(
-    "an agent's file moves only to the one the server keeps for its name",
-    () async {
-      final agent =
-          ((await owner.call('agents.create', {
-                    'workspace_id': workspaceId,
-                    'name': 'Coder',
-                    'title': 'Engineer',
-                  }))
-                  as Map)['agent']
-              as Map<String, dynamic>;
-      await expectLater(
-        owner.call('agents.upsert', {
-          'workspace_id': workspaceId,
-          'agent': {...agent, 'agent_md_path': p.join(tmp.path, 'AGENTS.md')},
-        }),
-        refused(RpcErrorCodes.validation),
-      );
-      await owner.call('agents.upsert', {
-        'workspace_id': workspaceId,
-        'agent': {...agent, 'title': 'Staff engineer'},
-      });
-    },
-  );
-
   test('no op writes a worktree row, whose paths release destroys', () async {
     await expectLater(
       owner.call('isolated_repo.upsert', {
@@ -324,21 +293,13 @@ void main() {
       'a run log', () async {
     final foreign = p.join(tmp.path, 'foreign.ndjson');
     File(foreign).writeAsStringSync('{"type":"stolen"}\n');
-    final agent =
-        (await owner.call('agents.create', {
-              'workspace_id': workspaceId,
-              'name': 'Runner',
-              'title': 'Engineer',
-            }))['agent']
-            as Map;
-    await seedRun(workspaceId, id: 'run-1', agentId: agent['id'] as String);
+    await seedRun(workspaceId, id: 'run-1');
     for (final (op, args) in <(String, Map<String, dynamic>)>[
       (
         'agent_run_log.upsert',
         {
           'log': {
             'id': 'run-1',
-            'agent_id': agent['id'],
             'workspace_id': workspaceId,
             'started_at': DateTime.utc(2026).toIso8601String(),
             'status': 'running',
@@ -390,23 +351,12 @@ void main() {
     bool alive(int pid) =>
         Process.runSync('kill', ['-0', '$pid']).exitCode == 0;
 
-    // A live running agent run in [workspace], backed by a real process.
-    Future<Process> runIn(String workspace, String agentName) async {
+    // A live running agent run `run-[name]` in [workspace], backed by a
+    // real process.
+    Future<Process> runIn(String workspace, String name) async {
       final child = await Process.start('sleep', ['300']);
       children.add(child);
-      final agent =
-          (await owner.call('agents.create', {
-                'workspace_id': workspace,
-                'name': agentName,
-                'title': 'Engineer',
-              }))['agent']
-              as Map;
-      await seedRun(
-        workspace,
-        id: 'run-$agentName',
-        agentId: agent['id'] as String,
-        pid: child.pid,
-      );
+      await seedRun(workspace, id: 'run-$name', pid: child.pid);
       return child;
     }
 

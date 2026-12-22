@@ -1,15 +1,14 @@
-import 'package:cc_domain/cc_domain.dart' show AgentDto;
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
-import 'package:cc_remote/providers.dart';
+import 'package:cc_remote/run_settings_providers.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_actions.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_contract_view.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_hold_line.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_verification_view.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -55,9 +54,7 @@ class PhoneGoalDetail extends ConsumerWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l = AppLocalizations.of(context);
     final g = view.goal;
-    final agents = ref.watch(agentsProvider).value ?? const <AgentDto>[];
-    String? agentName(String id) =>
-        agents.where((a) => a.id == id).firstOrNull?.name;
+    final options = ref.watch(phoneRunModelsProvider(workspaceId)).value;
     final secondary = CcTypography.bodySm.copyWith(color: t.textSecondary);
     final maxRuns = g.maxRuns;
     return Column(
@@ -77,8 +74,11 @@ class PhoneGoalDetail extends ConsumerWidget {
               label: phoneGoalStatus(l, g.status),
               variant: phoneGoalStatusVariant(g.status),
             ),
-            if (agentName(g.agentId) case final name?)
-              Text(name, style: secondary),
+            if (g.checker case final checker?)
+              Text(
+                l.goalCheckerModel(runSettingsLabel(checker, options)),
+                style: secondary,
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -92,8 +92,8 @@ class PhoneGoalDetail extends ConsumerWidget {
         ),
         Text(
           l.goalMoney(
-            planMoney(context, g.costMicros),
-            planMoney(context, g.costCapMicros),
+            formatMoney(context, g.costMicros),
+            formatMoney(context, g.costCapMicros),
           ),
           style: secondary,
         ),
@@ -123,7 +123,10 @@ class PhoneGoalDetail extends ConsumerWidget {
           WorkQuote(summary),
         ],
         GoalContractView(contract: g.contract),
-        GoalVerificationView(goal: g, agentName: agentName),
+        GoalVerificationView(
+          goal: g,
+          modelLabel: (settings) => runSettingsLabel(settings, options),
+        ),
         const SizedBox(height: 12),
         GoalActions(view: view, workspaceId: workspaceId),
         if (g.spaceId.isNotEmpty)

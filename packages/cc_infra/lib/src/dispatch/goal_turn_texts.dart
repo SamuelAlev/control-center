@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/goal_turn_text_port.dart';
@@ -48,17 +49,17 @@ class GoalTurnTexts implements GoalTurnTextPort {
   @override
   Future<GoalTurnText?> forRun({
     required String workspaceId,
-    required String agentId,
-    required String? conversationId,
+    required RunRole role,
+    required String conversationId,
     required WakeContext wakeContext,
     required bool hasRepl,
   }) async {
-    if (conversationId == null || !wakeContext.hasWakes) {
+    if (!wakeContext.hasWakes) {
       return null;
     }
     final nonce = wakeContext.nonce ?? newWakeDataNonce();
     final review = wakeContext.wakes.where(isGoalReviewWake);
-    if (review.isNotEmpty) {
+    if (review.isNotEmpty && role == RunRole.checker) {
       return _review(
         workspaceId,
         review.first.detail.goalId!,
@@ -67,9 +68,11 @@ class GoalTurnTexts implements GoalTurnTextPort {
         hasRepl: hasRepl,
       );
     }
+    if (role != RunRole.agent) {
+      return null;
+    }
     final goal = await _segmentGoal(
       workspaceId,
-      agentId: agentId,
       conversationId: conversationId,
       goalId: wakeContext.goalId,
     );
@@ -135,12 +138,11 @@ class GoalTurnTexts implements GoalTurnTextPort {
     );
   }
 
-  /// The goal whose segment this run is: [goalId]'s (the run delivers one of
-  /// its wakes), or the agent's goal in [conversationId] while it waits for
+  /// The goal whose segment this agent run is: [goalId]'s (the run delivers
+  /// one of its wakes), or the goal of [conversationId] while it waits for
   /// the first wake to arrive.
   Future<AgentGoalRun?> _segmentGoal(
     String workspaceId, {
-    required String agentId,
     required String conversationId,
     required String? goalId,
   }) async {
@@ -148,13 +150,15 @@ class GoalTurnTexts implements GoalTurnTextPort {
       final goal = await goals.getById(workspaceId, goalId);
       if (goal == null ||
           goal.status.isTerminal ||
-          goal.agentId != agentId ||
           goal.conversationId != conversationId) {
         return null;
       }
       return goal;
     }
-    final active = await goals.getActiveForAgent(workspaceId, agentId);
+    final active = await goals.getActiveForConversation(
+      workspaceId,
+      conversationId,
+    );
     if (active == null ||
         active.status != AgentGoalStatus.active ||
         active.conversationId != conversationId ||

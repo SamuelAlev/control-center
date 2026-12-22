@@ -15,11 +15,11 @@ ToolOutputStore? runOutputStore(
 /// read, and it reads its own scope and then the worker's.
 ///
 /// A read-only run (a goal's reviewer, an improvement review) shares its
-/// worker's conversation and agent. Without this its over-budget `repl`
+/// worker's conversation and run role. Without this its over-budget `repl`
 /// results and the outputs its loop cut would land in the worker's scope,
 /// where the worker's `outputs()` lists them and `loadOutput` reads them.
 /// Every scope passed through here keeps its workspace and conversation and
-/// gets the agent id `<agent>#ro:<runId>` ([privateScope]):
+/// gets the run role `<role>#ro:<runId>` ([privateScope]):
 ///
 /// - writes ([put]), [clearScope], [clearConversation] and [retire] touch
 ///   only that private scope;
@@ -50,7 +50,7 @@ class RunPrivateOutputStore implements ToolOutputStore {
   ToolOutputScope privateScope(ToolOutputScope scope) => ToolOutputScope(
     workspaceId: scope.workspaceId,
     conversationId: scope.conversationId,
-    agentId: '${scope.agentId ?? ''}#ro:$runId',
+    runRole: '${scope.runRole ?? ''}#ro:$runId',
   );
 
   @override

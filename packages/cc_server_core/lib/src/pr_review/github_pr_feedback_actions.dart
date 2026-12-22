@@ -2,7 +2,6 @@ import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/usecases/resolve_or_create_domain_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
@@ -99,7 +98,6 @@ class GitHubPrFeedbackActions {
       domainLabel: 'Review guidelines ($owner/$repo)',
       domainDescription:
           'Standing review rules remembered from GitHub PR feedback.',
-      authorRole: AgentRole.reviewer,
     );
     final now = DateTime.now().toUtc();
     await memoryFacts.upsert(
@@ -110,8 +108,6 @@ class GitHubPrFeedbackActions {
         topic: pathGlob ?? '',
         content: instruction,
         confidence: 0.95,
-        authoredByAgentId: userId,
-        authoredByRole: AgentRole.reviewer,
         createdAt: now,
         updatedAt: now,
       ),

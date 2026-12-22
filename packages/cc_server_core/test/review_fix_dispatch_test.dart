@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -28,7 +29,6 @@ void main() {
 
         await dispatch(
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
           prompt: 'Address the following review findings.',
           spaceId: 'space-1',
           conversationId: 'conv-fix',
@@ -51,7 +51,6 @@ void main() {
         expect(messaging.dispatches.single, {
           'workspaceId': 'ws-1',
           'spaceId': 'space-1',
-          'agentId': 'agent-1',
           'prompt': 'Address the following review findings.',
           'conversationId': 'conv-fix',
           'requestedByUserId': 'user-1',
@@ -74,7 +73,6 @@ void main() {
 
         await dispatch(
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
           prompt: 'Fix it.',
           spaceId: 'space-1',
         );
@@ -99,7 +97,6 @@ void main() {
 
       await dispatch(
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         prompt: 'Fix it.',
         spaceId: 'space-1',
         conversationId: 'conv-fix',
@@ -139,22 +136,22 @@ class _RecordingMessagingPort implements MessagingPort {
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
-    WakeContext? wakeContext,
-    String? conversationId,
+    required WakeContext wakeContext,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
   }) async {
     dispatches.add({
       'workspaceId': workspaceId,
       'spaceId': spaceId,
-      'agentId': agentId,
       'prompt': prompt,
       'conversationId': conversationId,
       'requestedByUserId': requestedByUserId,

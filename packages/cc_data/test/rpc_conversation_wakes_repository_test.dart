@@ -1,5 +1,6 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart' show RpcMethods;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
@@ -32,7 +33,7 @@ void main() {
     'workspace_id': 'ws-1',
     'space_id': 'sp-1',
     'conversation_id': 'conv-1',
-    'agent_id': 'agent-1',
+    'run_role': 'checker',
     'reason': reason,
     'origin': 'goal',
     'headline': 'your goal continues, segment 3',
@@ -88,31 +89,37 @@ void main() {
     },
   );
 
-  test('the ids of what raised a wake decode, and read null when absent', () async {
-    host.snapshotFor('wakes.watchForConversation', {
-      'wakes': [
-        {
-          ...wire(id: 'raised'),
-          'source_agent_id': 'agent-2',
-          'goal_id': 'goal-1',
-          'rule_id': 'rule-1',
-          'ask_id': 'ask-1',
-        },
-        wire(id: 'plain'),
-      ],
-    });
-    final wakes = await repo.watchForConversation('ws-1', 'conv-1').first;
-    final raised = wakes.firstWhere((w) => w.id == 'raised');
-    expect(raised.sourceAgentId, 'agent-2');
-    expect(raised.goalId, 'goal-1');
-    expect(raised.ruleId, 'rule-1');
-    expect(raised.askId, 'ask-1');
-    final plain = wakes.firstWhere((w) => w.id == 'plain');
-    expect(
-      [plain.sourceAgentId, plain.goalId, plain.ruleId, plain.askId],
-      everyElement(isNull),
-    );
-  });
+  test(
+    'the ids of what raised a wake decode, and read null when absent',
+    () async {
+      host.snapshotFor('wakes.watchForConversation', {
+        'wakes': [
+          {
+            ...wire(id: 'raised'),
+            'source_address': 'Audit the auth module',
+            'goal_id': 'goal-1',
+            'rule_id': 'rule-1',
+            'message_id': 'msg-1',
+          },
+          wire(id: 'plain'),
+        ],
+      });
+      final wakes = await repo.watchForConversation('ws-1', 'conv-1').first;
+      final raised = wakes.firstWhere((w) => w.id == 'raised');
+      expect(raised.sourceAddress, 'Audit the auth module');
+      expect(raised.runRole, RunRole.checker);
+      expect(raised.goalId, 'goal-1');
+      expect(raised.ruleId, 'rule-1');
+      expect(raised.messageId, 'msg-1');
+      final plain = wakes.firstWhere((w) => w.id == 'plain');
+      expect([
+        plain.sourceAddress,
+        plain.goalId,
+        plain.ruleId,
+        plain.messageId,
+      ], everyElement(isNull));
+    },
+  );
 
   test('cancel, release and deliver now call their ops', () async {
     host.callResults['wakes.cancel'] = {'cancelled': true};

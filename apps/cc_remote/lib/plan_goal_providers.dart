@@ -1,64 +1,26 @@
 import 'package:cc_data/cc_data.dart';
-import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/services/plan_document_compiler.dart';
+import 'package:cc_remote/conversation_progress_providers.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/work_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// A subscription always names the active workspace explicitly; changing
-/// workspaces tears down the old stream even while a detail route remains open.
-final phonePlansProvider = StreamProvider.autoDispose
-    .family<List<PlanDocument>, String>((ref, workspaceId) {
-      final client = ref.watch(rpcClientProvider).value;
-      final active = ref.watch(activeWorkspaceIdProvider).value;
-      if (client == null || active != workspaceId) return const Stream.empty();
-      return RemotePlanStudioRepository(
-        client,
-      ).watchPlanDocuments(workspaceId: workspaceId);
-    });
-
-typedef PhonePlanKey = ({String workspaceId, String planId});
-
+/// The plan [planId] the conversation of [scope] delivered, live; null when
+/// it is gone. A subscription names the active workspace explicitly, so
+/// changing workspaces tears the old stream down.
 final phonePlanProvider = StreamProvider.autoDispose
-    .family<PlanDocument?, PhonePlanKey>((ref, key) {
+    .family<PlanDocument?, ({ProgressScope scope, String planId})>((ref, key) {
       final client = ref.watch(rpcClientProvider).value;
       final active = ref.watch(activeWorkspaceIdProvider).value;
-      if (client == null || active != key.workspaceId) {
+      if (client == null || active != key.scope.workspaceId) {
         return const Stream.empty();
       }
-      return RemotePlanStudioRepository(
-        client,
-      ).watchPlanById(key.planId, workspaceId: key.workspaceId);
-    });
-
-final phonePlanExecutionProvider = StreamProvider.autoDispose
-    .family<OrchestrationDto?, PhonePlanKey>((ref, key) {
-      final client = ref.watch(rpcClientProvider).value;
-      final active = ref.watch(activeWorkspaceIdProvider).value;
-      if (client == null || active != key.workspaceId) {
-        return const Stream.empty();
-      }
-      return RemoteOrchestrationRepository(client).watchById(
-        PlanDocumentCompiler.orchestrationIdFor(key.planId),
-        workspaceId: key.workspaceId,
+      return RpcPlanRepository(client).watchById(
+        workspaceId: key.scope.workspaceId,
+        conversationId: key.scope.conversationId,
+        planId: key.planId,
       );
-    });
-
-final phonePlanStepsProvider = StreamProvider.autoDispose
-    .family<List<PipelineStepRunDto>, ({String workspaceId, String runId})>((
-      ref,
-      key,
-    ) {
-      final client = ref.watch(rpcClientProvider).value;
-      final active = ref.watch(activeWorkspaceIdProvider).value;
-      if (client == null || active != key.workspaceId) {
-        return const Stream.empty();
-      }
-      return RemotePipelineRunRepository(
-        client,
-      ).watchStepRunsForPipeline(key.runId, workspaceId: key.workspaceId);
     });
 
 final phoneWorkspaceGoalsProvider = StreamProvider.autoDispose

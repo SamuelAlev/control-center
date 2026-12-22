@@ -6,8 +6,7 @@ import 'package:cc_domain/cc_domain.dart'
         RepoOpKind,
         ValidationException,
         WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/wake_run_ledger.dart';
@@ -76,11 +75,11 @@ class _Wakes implements WakeRepository {
   Future<List<Wake>> listPendingFor(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
+    RunRole role = RunRole.agent,
   }) async => [
     for (final w in byWs[workspaceId]?.values ?? const <Wake>[])
       if (w.conversationId == conversationId &&
-          w.agentId == agentId &&
+          w.runRole == role &&
           w.state == WakeState.pending)
         w,
   ];
@@ -145,6 +144,9 @@ class _Ledger implements WakeRunLedger {
 
   @override
   Future<WakeLedgerRun?> runForWake(String w, String id) async => null;
+
+  @override
+  Future<DateTime?> lastRunEndedIn(String w, String c) async => null;
 }
 
 class _Conversations implements ConversationRepository {
@@ -191,7 +193,6 @@ void main() {
     workspaceId: ws,
     spaceId: 'sp-$ws',
     conversationId: ws == 'ws-1' ? 'conv-1' : 'conv-2',
-    agentId: 'agent-1',
     reason: WakeReason.peerMessage,
     payload: 'secret payload',
     dedupKey: 'k:$id',
@@ -217,18 +218,11 @@ void main() {
       ports: WakeQueuePorts(
         workspaceActive: (_) async => true,
         conversationSpace: (ws, _) async => 'sp-$ws',
-        agent: (ws, id) async => Agent(
-          id: id,
-          name: 'Builder',
-          title: 't',
-          agentMdPath: '/tmp/a.md',
-          workspaceId: ws,
-          skills: AgentSkills(const []),
-          createdAt: t0,
-        ),
+        isChild: (_, _) async => false,
+        targetRefusal: (_, _, _) async => null,
         isMember: (_, _) async => true,
         takenOver: (_, _) async => false,
-        budgetBlocked: (_, _) async => false,
+        budgetBlocked: (_) async => false,
         liveSessions: (_) => const [],
         hasLiveRun: (_, _, _) async => false,
         dispatch: (_) async => 'run-${++dispatched}',
@@ -367,9 +361,9 @@ void main() {
       'workspace_id': 'ws-1',
       'space_id': 'sp-ws-1',
       'conversation_id': 'conv-1',
-      'agent_id': 'agent-1',
+      'run_role': 'agent',
       'reason': 'peer_message',
-      'origin': 'peer-message',
+      'origin': 'agent-message',
       'headline': 'another agent sent you a message',
       'state': 'pending',
       'lane': 'aside',
@@ -397,25 +391,34 @@ void main() {
     expect(wire['not_before'], local.toUtc().toIso8601String());
   });
 
-  test('the wire names what raised a wake (source agent, goal, rule, ask) '
-      'and leaves out what is absent', () {
+  test('the wire names what raised a wake (source conversation, goal, rule, '
+      'message) and leaves out what is absent', () {
     final raised = wakeToWire(
       wake('r', 'ws-1').copyWith(
         detail: WakeDetail(
-          sourceAgentId: 'agent-2',
           goalId: 'goal-1',
           ruleId: 'rule-1',
-          askId: 'ask-1',
+          agentMessageId: 'msg-1',
+          sourceAddress: 'Scout',
+          sourceConversationId: 'conv-scout',
         ),
       ),
       viewerId: 'user-1',
     );
-    expect(raised['source_agent_id'], 'agent-2');
+    expect(raised['run_role'], 'agent');
+    expect(raised['source_address'], 'Scout');
+    expect(raised['source_conversation_id'], 'conv-scout');
     expect(raised['goal_id'], 'goal-1');
     expect(raised['rule_id'], 'rule-1');
-    expect(raised['ask_id'], 'ask-1');
+    expect(raised['message_id'], 'msg-1');
     final plain = wakeToWire(wake('p', 'ws-1'), viewerId: 'user-1');
-    for (final key in ['source_agent_id', 'goal_id', 'rule_id', 'ask_id']) {
+    for (final key in [
+      'source_address',
+      'source_conversation_id',
+      'goal_id',
+      'rule_id',
+      'message_id',
+    ]) {
       expect(plain.containsKey(key), isFalse, reason: key);
     }
   });

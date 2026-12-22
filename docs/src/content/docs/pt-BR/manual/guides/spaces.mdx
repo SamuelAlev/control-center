@@ -1,8 +1,8 @@
 ---
 title: Espaços e conversas
-description: Crie salas para pessoas e agentes, converse, oriente agentes em execução, mencione colegas com @ e ramifique conversas.
+description: Crie salas para pessoas e agentes, converse, oriente agentes em execução, mantenha uma Memória do Espaço, mencione colegas e ramifique conversas.
 slug: pt-BR/manual/guias/espacos
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Um **espaço** é uma sala em que você, seus colegas e agentes de IA trabalham juntos em um tema. Se você anexar repositórios, o espaço recebe uma cópia isolada de cada repositório (com checkout em `repos/<name>/`), para que os agentes nunca toquem nos seus arquivos locais. Deixe os repositórios desmarcados para trabalhos que não são de código, como especificações, pesquisas ou planejamento.
@@ -10,7 +10,7 @@ Um **espaço** é uma sala em que você, seus colegas e agentes de IA trabalham 
 ## Criar um espaço
 
 1. Clique em **+** ao lado de **Espaços** na barra lateral.
-2. Dê um nome ao espaço e, opcionalmente, adicione agentes e escolha uma **Pasta**.
+2. Dê um nome ao espaço e, opcionalmente, escolha uma **Pasta**.
 3. Em **Repos a incluir**, mantenha os repositórios que este tema precisa (todos vêm marcados por padrão; desmarque todos para uma sala geral).
 4. Clique em **Criar**.
 
@@ -29,9 +29,9 @@ Digite no compositor e pressione Enter.
 - **Comandos de barra:** digite `/` para `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` e outros. Consulte [Comandos de barra, atalhos e rotas](/pt-BR/manual/referencia/comandos-slash/).
 - **Editar uma mensagem enviada:** passe o mouse sobre uma mensagem para editá-la. Escolha **Voltar para ali** para reverter mensagens e alterações de arquivos (é possível desfazer) ou **Enviar como nova mensagem**.
 
-Enquanto um agente já está em execução, texto simples vira um **cartão de orientação** em fila, injetado no próximo limite de turno. Clique em **Orientar** para enviá-lo antes dos outros cartões, ou em **Parar e enviar** (quando nenhum agente puder aceitar orientação) para parar e enviar imediatamente. Mensagens que contêm um `@mention` ou começam com `/` nunca orientam; elas sempre são despachadas normalmente.
+Toda mensagem que você envia vai para o agente da conversa em que você escreve, no modelo da conversa (veja [Escolher um modelo e esforço](/pt-BR/manual/guias/escolher-modelo-e-esforco/)). Enquanto o agente já está em execução, texto simples vira um **cartão de orientação** em fila, injetado no próximo limite de turno. Clique em **Orientar** para enviá-lo antes dos outros cartões, ou em **Parar e enviar** (quando a execução não pode aceitar orientação) para parar e enviar imediatamente. Mensagens que começam com `/` nunca orientam.
 
-Para parar todos os agentes da conversa, limpe o compositor e clique no botão de **parar**. Para parar apenas um, use a aba de atividade dele ou **Observabilidade → Ao vivo**. Parar retém os cartões de orientação pendentes (**Enviar mensagens retidas**) e os despertares (clique no chip de despertares no cabeçalho ou em **Retomar todos** em **Geral → Despertares**).
+Para parar o agente da conversa, limpe o compositor e clique no botão **parar**: a execução dele para, e também param as execuções de cada [conversa filha](/pt-BR/manual/guias/agentes-em-paralelo/) em andamento ou na fila sob ele; cada filha continua aberta, ociosa, com o que sabe. Para parar uma conversa filha, use **Parar** na linha dela na seção **Agentes** do painel **Geral**, ou o botão de parar na aba dela (veja [Parar ou fechar uma conversa filha](/pt-BR/manual/guias/agentes-em-paralelo/#parar-ou-fechar-uma-conversa-filha)). Parar retém os cartões de orientação pendentes (**Enviar mensagens retidas**) e os despertares (clique no chip de despertares no cabeçalho ou em **Retomar todos** em **Geral → Despertares**). Despertares que chegam depois da parada também ficam retidos. Sua próxima mensagem na conversa leva para a execução o que a parada reteve, incluindo os relatórios das filhas; você também pode retomá-los.
 
 ### Aprovações e perguntas
 
@@ -43,48 +43,74 @@ Para parar todos os agentes da conversa, limpe o compositor e clique no botão d
 
 Em uma execução que você iniciou, você pode pedir em linguagem simples: *"crie um espaço privado para a refatoração de cobrança com api-server"*, ou pedir para renomear ou arquivar espaços, parar ou retomar execuções, ou gerenciar pipelines e programações. O agente age com as suas permissões e pede aprovação (excluir ou alterar automações sem supervisão sempre pede confirmação, a cada vez, sem a opção de 8 horas).
 
-## Mencione agentes e colegas com @
+## Manter uma memória do espaço
 
-Digite `@` para preencher agentes ou colegas automaticamente, ou escreva o nome diretamente:
+Um espaço tem uma **memória**: um texto curto em Markdown, mais os tickets e documentos anexados. Toda execução no espaço a lê antes de começar, em todas as conversas, então o que uma conversa aprende chega à próxima.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Abra a aba **Memória** do espaço (ao lado de **Notas** e **Artefatos**) e clique em **Escrever memória**, ou em **Editar** quando ela já tiver texto.
+2. Registre decisões, convenções, onde as coisas estão e perguntas em aberto no mesmo editor de Markdown dos documentos (barra de formatação, blocos `/` e as visões de edição, divisão e pré-visualização), depois clique em **Salvar**; nada é salvo antes. Até 65.536 caracteres, contados no próprio editor; uma execução lê os primeiros 12.000.
+3. Clique em **Anexar** e escolha até 20 tickets ou documentos do espaço de trabalho. Uma execução vê o título, o estado e um trecho curto de cada um. Clique em um anexo para abri-lo; quem pode editar a memória também pode removê-lo.
 
-- **Agentes:** agentes mencionados entram no espaço automaticamente e executam em paralelo. Sem um `@mention`, o Control Center escolhe quem respondeu por último, o dono da conversa ou o primeiro agente de nível superior.
-- **Correspondência de nome:** correspondência exata ou por prefixo, sem diferenciar maiúsculas (`@arch` corresponde a `architect`). Menções no compositor param em hífens, pontos ou espaços; por isso, dê aos agentes um nome de uma palavra ou com sublinhados. Um `@alice` sem tarefa não despacha nada.
-- **Colegas:** qualquer `@token` que não corresponda a um agente notifica esse membro do espaço de trabalho, sem iniciar uma execução de agente.
-- **Menções entre agentes:** quando o turno de um agente termina sem erros, até três `@mentions` exatas (mantendo os hífens) despertam esses agentes, com limite de profundidade 3 e sem ciclos (`A → B → A`). Para transferências confiáveis fora do espaço, os agentes usam `send_to_agent`, `ask_agent` ou `delegate_task`.
+- **Quem pode alterá-la:** qualquer pessoa que pode escrever no espaço. Os demais a leem com a nota *Você pode ler esta memória, mas não alterá-la.* Os agentes a mantêm atualizada com `update_space_memory`, `attach_to_space_memory` e `detach_from_space_memory`, sob as barreiras de proteção do espaço. Uma execução que não age em nome de ninguém, como uma que uma programação ou um webhook iniciou, pode ler a memória, mas não alterá-la.
+- **Anexos:** você e uma execução só veem um anexo se você (ou a pessoa em nome de quem a execução age) puder ler o ticket ou documento; do contrário ele aparece como **Não legível para você** para quem pode editar a memória, para que possa removê-lo, e não aparece para mais ninguém. Um que foi excluído aparece como **Excluído ou na lixeira**.
+- **Conflitos:** se alguém salvou a memória enquanto você editava, o seu salvamento é recusado e a aba mostra **Versão salva** ao lado de **Seu rascunho**. Clique em **Carregar versão salva** para descartar o seu rascunho, ou em **Salvar meu rascunho por cima**.
+
+Excluir o espaço exclui a sua memória. O conhecimento de todo o espaço de trabalho pertence à [memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-skills/#revisar-e-corrigir-a-memória-do-espaço-de-trabalho).
+
+## Mencionar colegas
+
+Digite `@` para mencionar um membro do espaço de trabalho. Ele é notificado; uma menção não inicia nenhuma execução. O agente da conversa responde a cada mensagem e repassa o trabalho para [conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/) por conta própria.
 
 ## Conversas, threads e modos
 
-Um único espaço contém várias **conversas** que compartilham as mesmas cópias de repositórios. Use o menu `+` do editor → **Nova conversa** para executar tópicos paralelos. Fechar uma aba a arquiva (`Cmd/Ctrl+Shift+T` ou **Conversas arquivadas** a restaura).
+Um único espaço contém várias **conversas** que compartilham as mesmas cópias de repositórios. Use o menu `+` do editor → **Nova conversa** para executar tópicos paralelos. Fechar uma aba a arquiva (`Cmd/Ctrl+Shift+T` ou **Conversas arquivadas** a restaura). Arquivar uma conversa arquiva junto com ela as suas conversas filhas e para as execuções delas; uma mensagem ou nova tentativa em uma conversa arquivada é recusada com *Esta conversa está arquivada. Desarquive-a para iniciar o agente novamente.*, e o seu rascunho permanece. Arquivar um espaço arquiva da mesma forma todas as conversas nele, e nada começa nele até que seja restaurado: uma nova conversa, thread ou mensagem ali é recusada com *Este espaço está arquivado. Restaure-o para iniciar os agentes novamente.* Restaurar o espaço reabre as conversas que o arquivamento fechou. Abrir um espaço arquivado mostra a conversa mais recente dele; um que nunca teve conversa informa que está arquivado e oferece **Restaurar** (no celular, **Reabrir espaço**).
 
 Passe o mouse sobre qualquer mensagem e escolha **Iniciar tópico** para abrir uma conversa não aninhada ancorada a essa mensagem, sem copiar o histórico da conversa mãe.
 
-Defina o **modo** de uma conversa na parte esquerda da barra de ferramentas do compositor (`Shift+Tab` alterna entre Agente/Plano). Um selo avisa se o adaptador do agente não consegue aplicar o modo escolhido.
+Defina o **modo** de uma conversa na parte esquerda da barra de ferramentas do compositor (`Shift+Tab` alterna entre Agente e Plano). Um selo avisa se o adaptador do agente não consegue aplicar o modo escolhido. Uma [conversa filha](/pt-BR/manual/guias/agentes-em-paralelo/) está sempre no modo Agente: ela não mostra controle de modo e não oferece `/plan`.
+
+| Modo | O que o agente faz |
+| --- | --- |
+| **Agente** | Escreve código, depura e responde a perguntas |
+| **Plano** | Pesquisa somente leitura e entrega um plano para aprovar |
+| **Orquestração** | Divide o trabalho em conversas filhas, acompanha-as e reporta de volta; não edita nada por conta própria |
+
+## Planejar antes de construir
+
+Quando uma tarefa é grande ou arriscada demais para entrar direto nas edições, peça um plano primeiro. Troque a conversa para o modo **Plano**, pressione `Shift+Tab` ou digite `/plan <request>` (não em uma conversa filha, que permanece no modo Agente).
+
+1. O agente lê arquivos e faz perguntas de esclarecimento sem editar nada.
+2. Ele entrega o plano como um cartão na conversa: o objetivo, as etapas e os esclarecimentos em que se baseou. Uma execução que termina sem plano publica um aviso visível; leia esse aviso, e não apenas o selo *concluída*.
+3. Clique em **Abrir plano** para lê-lo na própria aba.
+4. Decida, no cartão ou na aba:
+   - **Aprovar e executar:** a conversa volta ao modo **Agente** e o agente dela começa a executar o plano imediatamente, como você.
+   - **Refinar plano:** diga o que mudar; o agente revisa o plano e entrega um novo. Responder na conversa enquanto o plano aguarda uma decisão faz o mesmo.
+   - **Rejeitar:** opcionalmente diga o motivo. Nada é executado.
+
+Um plano é decidido uma única vez. Aprovar um plano marca qualquer plano anterior da conversa que ainda aguarde como substituído. No celular, abra o plano pelas saídas **Progresso** da conversa para aprovar ou rejeitar.
 
 ## Ramificar, bifurcar ou exportar uma conversa
 
 Execute `/tree` para ver a árvore de mensagens (o ramo ativo fica marcado como **Neste ramo**):
 
 - **Continuar daqui:** move o ponteiro para que sua próxima mensagem tente uma nova direção sem perder as mensagens antigas. Os arquivos do repositório permanecem intactos.
-- **Bifurcar em uma nova conversa:** copia o histórico até esse ponto para uma nova conversa no mesmo espaço.
+- **Bifurcar em uma nova conversa:** copia o histórico até esse ponto para uma nova conversa no mesmo espaço. Uma conversa filha não é bifurcada, por isso a árvore dela não oferece essa opção.
 - **Reverter até aqui:** oculta as mensagens posteriores e reverte os arquivos do repositório até esse turno (reversível com **Desfazer reversão**).
 
 Exporte qualquer transcrição com `/export` (HTML independente com cartões de ferramenta recolhíveis) ou `/dump` (copia o Markdown para a área de transferência).
 
 ## Gerenciar participantes e pastas da barra lateral
 
-Clique no ícone de pessoas no cabeçalho do espaço (**Gerenciar participantes**) para adicionar ou remover agentes ou definir a **Autonomia** de cada agente neste espaço: **Padrão**, **Somente propor**, **Agir com aprovação** ou **Agir livremente**.
+Clique no ícone de pessoas no cabeçalho do espaço (**Gerenciar participantes**) para ver quem está no espaço e definir duas coisas para os agentes dele:
+
+- **Verificador:** o modelo que revisa execuções concluídas e as afirmações de objetivos neste espaço, ou **Nenhum**.
+- **Autonomia:** até onde os agentes deste espaço podem agir por conta própria: **Padrão**, **Somente propor**, **Agir com aprovação** ou **Agir livremente**.
 
 Agrupe espaços em **Pastas** clicando com o botão direito na lista da barra lateral (**Nova pasta**) ou arrastando um espaço sobre outro. Clique com o botão direito em uma pasta para fixar, renomear, personalizar (ícone, emoji, monograma e cor), reordenar, excluir ou **Compartilhar…** (Visualizador, Editor ou Proprietário; os papéis da pasta valem para os espaços nela, embora o acesso ao repositório continue valendo). Ordene os espaços por **Última mensagem do usuário**, **Criado em** ou **Manual**.
 
 ## Guias relacionados
 
-- [Executar agentes em paralelo e em conjunto](/pt-BR/manual/guias/agentes-em-paralelo/)
-- [Modo plano e Plan Studio](/pt-BR/manual/guias/plan-studio/)
+- [Trabalhar com conversas filhas e espaços paralelos](/pt-BR/manual/guias/agentes-em-paralelo/)
 - [Documentos e canvas](/pt-BR/manual/guias/documentos/)
 - [Tickets e projetos](/pt-BR/manual/guias/gerenciar-tickets/)
 

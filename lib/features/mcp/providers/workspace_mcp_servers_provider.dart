@@ -36,6 +36,17 @@ class RpcWorkspaceMcpServerControl implements WorkspaceMcpServerControl {
     ];
   }
 
+  // The list of the caller's own servers is the one every member may read.
+  @override
+  Future<String> oauthRedirectUri(String workspaceId) async {
+    final data = await _client.call('mcpServers.list', {
+      'workspace_id': workspaceId,
+      'scope': McpServerScope.personal.wire,
+    });
+    final uri = data['oauth_redirect_uri'];
+    return uri is String ? uri : '';
+  }
+
   @override
   Future<WorkspaceMcpServerEntry> save(
     String workspaceId,
@@ -114,6 +125,15 @@ class RpcWorkspaceMcpServerControl implements WorkspaceMcpServerControl {
 final workspaceMcpServerControlProvider = Provider<WorkspaceMcpServerControl>(
   (ref) => RpcWorkspaceMcpServerControl(ref.watch(rpcClientProvider)),
 );
+
+/// The redirect URL a pre-registered OAuth client has to allow for sign-ins
+/// in a workspace; empty when the server has none to offer.
+final mcpOauthRedirectUriProvider = FutureProvider.autoDispose
+    .family<String, String>(
+      (ref, workspaceId) => ref
+          .watch(workspaceMcpServerControlProvider)
+          .oauthRedirectUri(workspaceId),
+    );
 
 /// How often a list with a connecting server is read again.
 const mcpServersSettleInterval = Duration(seconds: 2);

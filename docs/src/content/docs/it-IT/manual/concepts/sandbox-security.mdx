@@ -2,7 +2,7 @@
 title: Sandbox e salvaguardie
 description: Come livelli di contenimento indipendenti limitano il raggio d'azione di un agente, come funziona il motore unificato di policy consenti/chiedi/nega e come i push passano attraverso Control Center.
 slug: it-IT/manuale/concetti/sandbox-e-sicurezza
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 La domanda sulla sicurezza per gli agenti IA non è *«l'agente è affidabile?»*: è *«qual è il raggio d'azione quando commette un errore?»*. Control Center risponde con **livelli indipendenti**, così, se uno non è disponibile, gli altri continuano a tenere.
@@ -15,7 +15,7 @@ All'avvio, `cc_server` sceglie una modalità per l'intero server:
 - **Disattivato (`--sandbox off`):** il proprietario del server esegue esplicitamente gli agenti di ogni membro senza confinamento, direttamente sull'host.
 - **Non disponibile (`sandbox=unavailable`):** l'host non ha un backend (Windows, o Linux senza `bwrap` o `socat`). Partono solo le esecuzioni di cui risponde il **proprietario del server**; tutte le altre vengono rifiutate prima che le credenziali vengano generate.
 
-I controlli degli obiettivi girano in un sandbox monouso (si ferma se non ne esiste uno); le revisioni degli obiettivi girano sempre in sola lettura, senza `bash`, web o sottoagenti.
+I controlli degli obiettivi girano in un sandbox monouso (si ferma se non ne esiste uno); le revisioni degli obiettivi girano sempre in sola lettura, senza `bash`, web o conversazioni figlie.
 
 ## Livelli di difesa sempre attivi
 
@@ -23,7 +23,7 @@ Anche senza un sandbox del sistema operativo, cinque confini tengono su ogni hos
 
 1. **Copie del repository isolate:** ogni spazio lavora nella propria worktree copy-on-write (o `git worktree` su Windows), mai nel tuo checkout registrato.
 2. **Confinamento dei percorsi degli strumenti file:** gli strumenti file integrati risolvono i percorsi (link simbolici inclusi) rispetto alla worktree e agli allegati, bloccando le scritture al di fuori di essi.
-3. **Superficie degli strumenti per modalità:** le modalità in sola lettura (`plan`, `review`, `orchestrate`) eliminano gli strumenti mutanti e negano senza eccezioni i comandi shell mutanti.
+3. **Superficie degli strumenti per modalità:** le modalità in sola lettura (`plan`, `review`, `orchestrate`) eliminano gli strumenti mutanti e negano senza eccezioni i comandi shell mutanti. Una conversazione in modalità Orchestrazione non modifica nulla direttamente; le conversazioni figlie che avvia sono normali conversazioni in modalità Agente, sotto le stesse protezioni.
 4. **Guardrail unificati:** ogni chiamata a uno strumento mutante e ogni chiamata di script passa per un unico motore di policy (consenti / chiedi prima / nega). Le richieste senza risposta vengono negate automaticamente.
 5. **Credenziali intermediate e ambiente sanificato:** token GitHub in sola lettura per ogni esecuzione, revocati all'uscita, più la rimozione di `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Il `git` di un agente non detiene alcuna credenziale, e il suo token `gh` è in 
 
 ## Guardrail: un motore di policy, 18 classi di azione
 
-Ogni strumento mutante corrisponde a una o più delle 18 classi di azione chiuse (valutate su **Spazio > Agente > Spazio di lavoro > Preset di modalità > Default integrato**; vince la specificità, a parità prevale la più restrittiva):
+Ogni strumento mutante corrisponde a una o più delle 18 classi di azione chiuse (valutate su **Spazio > Spazio di lavoro > Preset di modalità > Default integrato**; vince prima la specificità, a parità prevale la più restrittiva):
 
 | Default | Classi di azione |
 | --- | --- |

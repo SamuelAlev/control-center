@@ -75,13 +75,12 @@ void main() {
       final event = PrMerged(
         prId: 'pr-123',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         occurredAt: now,
       );
       final payload = EventPayloadMapper.toPayload(event)!;
       expect(payload['pr_id'], 'pr-123');
       expect(payload['workspace_id'], 'ws-1');
-      expect(payload['agent_id'], 'agent-1');
+      expect(payload.containsKey('agent_id'), isFalse);
     });
 
     test(
@@ -450,12 +449,7 @@ void main() {
     );
 
     test('PrMerged dedup key', timeout: const Timeout.factor(2), () {
-      final event = PrMerged(
-        prId: 'pr-1',
-        workspaceId: 'ws',
-        agentId: 'a',
-        occurredAt: now,
-      );
+      final event = PrMerged(prId: 'pr-1', workspaceId: 'ws', occurredAt: now);
       expect(EventPayloadMapper.dedupKeyFor(event), 'pr-1');
     });
 

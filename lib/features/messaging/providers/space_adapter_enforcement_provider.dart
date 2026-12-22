@@ -1,13 +1,9 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
-import 'package:control_center/features/messaging/providers/messaging_providers.dart';
-import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The adapter a space's agents will actually run on, plus what Control
-/// Center can enforce for it.
+/// The adapter a conversation's agent will actually run on, plus what
+/// Control Center can enforce for it.
 class SpaceAdapterEnforcement {
   /// Creates a [SpaceAdapterEnforcement].
   const SpaceAdapterEnforcement({
@@ -15,8 +11,7 @@ class SpaceAdapterEnforcement {
     required this.enforcement,
   });
 
-  /// The resolved adapter. When a space's agents disagree, this is the one
-  /// whose enforcement is weakest — see [spaceAdapterEnforcementProvider].
+  /// The resolved adapter; see [conversationAdapterEnforcementProvider].
   final Adapter adapter;
 
   /// What Control Center enforces on [adapter]'s transport.
@@ -33,71 +28,24 @@ class SpaceAdapterEnforcement {
   int get hashCode => Object.hash(adapter, enforcement);
 }
 
-/// The adapter enforcement in force for `spaceId`, or null while the answer is still
-/// unknown (no workspace, or participants/agents not loaded yet) or there is no
-/// agent in the space to run anything.
-/// A space can hold several agents on different adapters and a mode guarantee is only as
-/// good as the runner most able to break it.
-/// Reporting the strongest (or the first) would let one sandbox-only agent hide behind a
-/// fully-enforced peer, which is exactly the dishonesty this whole surface exists to
-/// remove.
-final spaceAdapterEnforcementProvider = Provider.autoDispose
-    .family<SpaceAdapterEnforcement?, String>((ref, spaceId) {
-      final workspaceId = ref.watch(activeWorkspaceIdProvider);
-      if (workspaceId == null) {
+/// The adapter enforcement in force for a conversation, or null while its
+/// run settings are still unknown (no model chosen anywhere: no run starts).
+///
+/// A conversation has one agent, so its guarantee is its own adapter's. A
+/// child conversation is a conversation of its own and reports its own.
+final conversationAdapterEnforcementProvider = Provider.autoDispose
+    .family<SpaceAdapterEnforcement?, ConversationRunSettingsKey>((ref, key) {
+      final settings = ref.watch(conversationRunSettingsProvider(key)).effective;
+      if (settings == null) {
         return null;
       }
-
-      // Loading is NOT "nothing configured": the fallback below would report
-      // the built-in loop's enforcement for a space whose agents are all on
-      // Claude Code, for as long as the roster takes to arrive. An absent badge
-      // says "unknown"; a wrong one says "fine".
-      final participantsAsync = ref.watch(spaceParticipantsProvider(spaceId));
-      final agentsAsync = ref.watch(workspaceAgentsProvider(workspaceId));
-      if (!participantsAsync.hasValue || !agentsAsync.hasValue) {
-        return null;
-      }
-      final participants = participantsAsync.value ?? const [];
-      final agents = agentsAsync.value ?? const <Agent>[];
-
-      final agentIds = participants
-          .where((p) => p.participantType == PrincipalType.agent)
-          .map((p) => p.principalId)
-          .toSet();
-      // No agent, no run: a conversation only starts once one is in it, so
-      // there is no guarantee to qualify yet.
-      if (agentIds.isEmpty) {
-        return null;
-      }
-      final byId = {for (final a in agents) a.id: a};
-
-      // An agent with no runner of its own — or one naming an adapter that
-      // does not exist — runs on the built-in loop, exactly as dispatch
-      // resolves it.
-      final resolved = {
-        for (final id in agentIds)
-          predefinedAdapters
-                  .where((a) => a.id == byId[id]?.adapterId)
-                  .firstOrNull ??
-              builtInAdapter,
-      }.toList();
-
-      resolved.sort(
-        (a, b) => _enforcementRank(a).compareTo(_enforcementRank(b)),
-      );
-      final weakest = resolved.first;
+      // An adapter id the client does not know runs on the server's own
+      // lanes; its enforcement is the built-in loop's.
+      final adapter =
+          predefinedAdapters.where((a) => a.id == settings.adapterId).firstOrNull ??
+          builtInAdapter;
       return SpaceAdapterEnforcement(
-        adapter: weakest,
-        enforcement: enforcementForAdapter(weakest),
+        adapter: adapter,
+        enforcement: enforcementForAdapter(adapter),
       );
     });
-
-/// How much of a mode guarantee an adapter can keep, as a sortable score. Lower
-/// is weaker, so a plain ascending sort puts the adapter to warn about first.
-int _enforcementRank(Adapter adapter) {
-  final e = enforcementForAdapter(adapter);
-  return (e.filtersToolSurface ? 1 : 0) +
-      (e.interceptsToolCalls ? 1 : 0) +
-      (e.nativeToolsInterceptable ? 1 : 0) +
-      (e.observesCompletionContract ? 1 : 0);
-}

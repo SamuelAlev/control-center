@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, NotFoundException, RepoOpKind, ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart'
+    show modelRefOf;
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_authority.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/goal_checker_choice.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_host/cc_host.dart';
@@ -29,7 +28,7 @@ const _contractJson = {
 
 void main() {
   late _Goals goals;
-  late _Agents agents;
+  late List<(String, String)> modelsAsked;
   late _Guided guided;
   late List<(String, String, String)> spaceChecks;
   late Set<String> unreadableSpaces;
@@ -62,18 +61,17 @@ void main() {
 
   setUp(() {
     goals = _Goals();
-    agents = _Agents([
-      _agent('agent-1', 'Ada'),
-      _agent('agent-2', 'Mira'),
-      _agent('agent-x', 'Foreign', workspaceId: 'ws-2'),
-    ]);
+    modelsAsked = [];
     guided = _Guided();
     spaceChecks = [];
     unreadableSpaces = {};
     exposedAsked = [];
     ops = buildAgentGoalContractOps(
       goals: goals,
-      agents: agents,
+      modelAvailable: (workspaceId, settings) async {
+        modelsAsked.add((workspaceId, modelRefOf(settings)));
+        return settings.modelId != 'gone';
+      },
       requireSpace: (workspaceId, userId, spaceId) async {
         spaceChecks.add((workspaceId, userId, spaceId));
         if (unreadableSpaces.contains(spaceId)) {
@@ -138,7 +136,7 @@ void main() {
       await expectLater(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-1',
-          'checker_agent_id': 'agent-2',
+          'checker': _checkerJson,
         }),
         throwsA(isA<AuthException>()),
       );
@@ -205,7 +203,7 @@ void main() {
         await expectLater(
           () => call(
             'agentGoalRuns.setChecker',
-            {'goal_id': 'g-1', 'checker_agent_id': 'agent-2'},
+            {'goal_id': 'g-1', 'checker': _checkerJson},
             userId: 'user-2',
             role: role,
           ),
@@ -223,10 +221,10 @@ void main() {
       });
       await call('agentGoalRuns.setChecker', {
         'goal_id': 'g-1',
-        'checker_agent_id': 'agent-2',
+        'checker': _checkerJson,
       });
       expect(goals.byId['g-1']!.contract!.criteria, hasLength(2));
-      expect(goals.byId['g-1']!.checkerAgentId, 'agent-2');
+      expect(goals.byId['g-1']!.checker, _checker);
     });
 
     test('an admin succeeds only for a goal nobody requested', () async {
@@ -234,13 +232,13 @@ void main() {
       await expectLater(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-nobody',
-          'checker_agent_id': 'agent-2',
+          'checker': _checkerJson,
         }, userId: 'user-2'),
         notYours(),
       );
       await call(
         'agentGoalRuns.setChecker',
-        {'goal_id': 'g-nobody', 'checker_agent_id': 'agent-2'},
+        {'goal_id': 'g-nobody', 'checker': _checkerJson},
         userId: 'user-2',
         role: WorkspaceRole.admin,
       );
@@ -250,7 +248,7 @@ void main() {
         userId: 'user-2',
         role: WorkspaceRole.admin,
       );
-      expect(goals.byId['g-nobody']!.checkerAgentId, 'agent-2');
+      expect(goals.byId['g-nobody']!.checker, _checker);
       expect(goals.byId['g-nobody']!.contract, isNotNull);
     });
   });
@@ -328,71 +326,57 @@ void main() {
   });
 
   group('agentGoalRuns.setChecker', () {
-    test('sets and clears an agent of the workspace', () async {
+    test('sets run settings the workspace can run, and clears them', () async {
       final result = await call('agentGoalRuns.setChecker', {
         'goal_id': 'g-1',
-        'checker_agent_id': 'agent-2',
+        'checker': _checkerJson,
       });
-      expect((result['goal'] as Map)['checker_agent_id'], 'agent-2');
-      expect(goals.byId['g-1']!.checkerAgentId, 'agent-2');
+      expect((result['goal'] as Map)['checker'], _checkerJson);
+      expect(goals.byId['g-1']!.checker, _checker);
+      expect(modelsAsked, [('ws-1', 'cc-harness/openai/gpt-5')]);
       await call('agentGoalRuns.setChecker', {
         'goal_id': 'g-1',
-        'checker_agent_id': null,
+        'checker': null,
       });
-      expect(goals.byId['g-1']!.checkerAgentId, isNull);
+      expect(goals.byId['g-1']!.checker, isNull);
     });
 
-    test("refuses an unknown agent, another workspace's agent, the goal's own "
-        'agent, an active goal and an absent arg', () async {
+    test('refuses a model no lane offers, malformed settings, an active goal '
+        'and an absent arg', () async {
       expect(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-1',
-          'checker_agent_id': 'agent-9',
+          'checker': {'adapter_id': 'cc-harness', 'model_id': 'gone'},
         }),
-        refused(goalCheckerUnknownKind),
+        refused(goalCheckerUnavailableKind),
       );
       expect(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-1',
-          'checker_agent_id': 'agent-x',
+          'checker': {'adapter_id': 'cc-harness'},
         }),
-        refused(goalCheckerUnknownKind),
+        refused(goalCheckerUnavailableKind),
       );
       expect(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-1',
-          'checker_agent_id': 'agent-1',
+          'checker': 'agent-2',
         }),
-        refused(goalCheckerIsGoalAgentKind),
+        refused(goalCheckerUnavailableKind),
       );
       expect(
         () => call('agentGoalRuns.setChecker', {
           'goal_id': 'g-active',
-          'checker_agent_id': 'agent-2',
+          'checker': _checkerJson,
         }),
         refused(goalNotPausedKind),
       );
       expect(
         () => call('agentGoalRuns.setChecker', {'goal_id': 'g-1'}),
-        refused(goalCheckerUnknownKind),
+        refused(goalCheckerUnavailableKind),
       );
-      expect(goals.byId['g-1']!.checkerAgentId, isNull);
-    });
-
-    test('the refusal for an unknown agent lists the candidates', () async {
-      await expectLater(
-        () => call('agentGoalRuns.setChecker', {
-          'goal_id': 'g-1',
-          'checker_agent_id': 'agent-9',
-        }),
-        throwsA(
-          isA<ValidationException>().having(
-            (e) => e.message,
-            'message',
-            contains('Mira'),
-          ),
-        ),
-      );
+      await Future<void>.delayed(Duration.zero);
+      expect(goals.byId['g-1']!.checker, isNull);
     });
   });
 
@@ -405,7 +389,7 @@ void main() {
       ),
       (
         'agentGoalRuns.setChecker',
-        <String, dynamic>{'goal_id': 'g-foreign', 'checker_agent_id': null},
+        <String, dynamic>{'goal_id': 'g-foreign', 'checker': null},
       ),
     ]) {
       test('$name does not find a goal of another workspace', () async {
@@ -450,15 +434,14 @@ void main() {
           {'run': 'make test', 'in': 'worktree', 'timeoutSeconds': 600},
           {'run': 'smoke', 'in': 'environment'},
         ],
-        'checker_agent_id': 'agent-2',
-        'agent_id': 'agent-1',
+        'checker': _checkerJson,
       });
       expect(
         result['objective'],
         '## Objective\nFix it.\n\n## Success criteria\n- Tests pass\n\n'
         '## Verification\nRun them.\n\n'
         '## Checks\n- `make test` (600 s)\n- environment task `smoke` (300 s)'
-        '\n\n--checker agent-2',
+        '\n\n--checker cc-harness/openai/gpt-5',
       );
       expect(result['contract'], {
         'criteria': ['Tests pass'],
@@ -467,7 +450,7 @@ void main() {
           {'run': 'smoke', 'in': 'environment', 'timeoutSeconds': 300},
         ],
       });
-      expect(result['checker_agent_id'], 'agent-2');
+      expect(result['checker'], _checkerJson);
     });
 
     test('a goal with no checks still gets an objective', () async {
@@ -501,17 +484,9 @@ void main() {
       expect(
         () => call('dispatch.guidedGoalStep', {
           'rough': 'x',
-          'checker_agent_id': 'agent-x',
+          'checker': {'adapter_id': 'cc-harness', 'model_id': 'gone'},
         }),
-        refused(goalCheckerUnknownKind),
-      );
-      expect(
-        () => call('dispatch.guidedGoalStep', {
-          'rough': 'x',
-          'checker_agent_id': 'agent-1',
-          'agent_id': 'agent-1',
-        }),
-        refused(goalCheckerIsGoalAgentKind),
+        refused(goalCheckerUnavailableKind),
       );
       await Future<void>.delayed(Duration.zero);
       expect(guided.calls, isEmpty);
@@ -519,15 +494,9 @@ void main() {
   });
 }
 
-Agent _agent(String id, String name, {String workspaceId = 'ws-1'}) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/agents/$id.md',
-  workspaceId: workspaceId,
-  skills: AgentSkills(const []),
-  createdAt: DateTime.utc(2026),
-);
+final _checker = RunSettings(adapterId: 'cc-harness', modelId: 'openai/gpt-5');
+
+const _checkerJson = {'adapter_id': 'cc-harness', 'model_id': 'openai/gpt-5'};
 
 AgentGoalRun _goal(
   String id, {
@@ -539,7 +508,6 @@ AgentGoalRun _goal(
   workspaceId: workspaceId,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Fix it',
   costCapMicros: 50000000,
   status: status,
@@ -579,21 +547,6 @@ class _Goals implements AgentGoalRunRepository {
     byId[next.id] = next;
     return true;
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Agents implements AgentRepository {
-  _Agents(this.all);
-
-  final List<Agent> all;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) => Stream.value([
-    for (final a in all)
-      if (a.workspaceId == workspaceId) a,
-  ]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -10,13 +10,16 @@ import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_ser
 import 'package:cc_harness/tools.dart';
 import 'package:cc_mcp/src/tools/ticket_access.dart';
 
+/// A ticket as a model reads it. No conversation id: a model addresses
+/// no conversation by id (`start_ticket_with_ai` and `comment_on_ticket` act
+/// on the ticket's own conversation).
 Map<String, dynamic> _ticketJson(Ticket t) => {
   'ticket_id': t.id,
   'key': t.displayKey,
   'title': t.title,
   'status': t.status.toStorageString(),
   'priority': t.priority.name,
-  if (t.assignedAgentId != null) 'assignee': t.assignedAgentId,
+  if (t.assignedUserId != null) 'assignee': t.assignedUserId,
   if (t.labels.isNotEmpty) 'labels': t.labels,
   'provider': t.provider.toStorageString(),
   if (t.url != null) 'url': t.url,
@@ -48,15 +51,15 @@ class CreateTicketTool extends McpTool {
   @override
   String get name => 'create_ticket';
 
-  /// Assigning the new ticket publishes `TicketAssigned`, which starts the
-  /// assignee's run wherever a pipeline listens for it: a script may not
-  /// start another agent run, so it creates the ticket unassigned.
+  /// Assigning the new ticket publishes `TicketAssigned`, which starts a
+  /// run wherever a pipeline listens for it: a script may not start another
+  /// agent run, so it creates the ticket unassigned.
   @override
   String? scriptArgumentRefusal(Map<String, dynamic> arguments) =>
       arguments['assignee'] == null
       ? null
       : 'create_ticket refuses assignee when a script calls it: assigning '
-            "the ticket starts the assignee's run, which a script may not "
+            'the ticket can start a pipeline run, which a script may not '
             'do. Create it without assignee, or call create_ticket with '
             'assignee directly instead of from the script.';
   @override
@@ -81,7 +84,9 @@ class CreateTicketTool extends McpTool {
       },
       'assignee': {
         'type': 'string',
-        'description': 'Agent ID to assign (optional).',
+        'description':
+            'The member (user id) to assign (optional). To have AI work on '
+            'the ticket, call start_ticket_with_ai.',
       },
       'team_id': {
         'type': 'string',
@@ -118,7 +123,7 @@ class CreateTicketTool extends McpTool {
       priority: TicketPriority.fromStorage(
         rawPriority is int ? rawPriority : 0,
       ),
-      assignedAgentId: arguments['assignee'] as String?,
+      assignedUserId: arguments['assignee'] as String?,
       providerExtras: {
         if (teamId is String && teamId.isNotEmpty) 'teamId': teamId,
       },
@@ -168,9 +173,7 @@ class GetTicketTool extends McpTool {
     }
     final json = _ticketJson(ticket)
       ..['description'] = ticket.description ?? ''
-      ..['collaborators'] = ticket.collaborators
-          .map((c) => c.principalId)
-          .toList();
+      ..['collaborators'] = ticket.collaborators.map((c) => c.userId).toList();
     return CallResult.success(jsonEncode(json));
   }
 }
@@ -201,7 +204,7 @@ class ListTicketsTool extends McpTool {
       },
       'assignee': {
         'type': 'string',
-        'description': 'Filter by assigned agent ID.',
+        'description': 'Filter by assigned member (user id).',
       },
       'limit': {
         'type': 'integer',
@@ -233,7 +236,7 @@ class ListTicketsTool extends McpTool {
       tickets = tickets.where((t) => t.status == status).toList();
     }
     if (assigneeArg is String) {
-      tickets = tickets.where((t) => t.assignedAgentId == assigneeArg).toList();
+      tickets = tickets.where((t) => t.assignedUserId == assigneeArg).toList();
     }
     final list = tickets.take(limit).map(_ticketJson).toList();
     return CallResult.success(

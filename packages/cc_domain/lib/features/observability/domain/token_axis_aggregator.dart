@@ -87,7 +87,7 @@ class TokenAxisTotals {
       Object.hash(input, output, reasoning, cacheRead, cacheWrite, costMicros);
 }
 
-/// Cost and token usage attributed to each agent role (main / sub / advisor).
+/// Cost and token usage attributed to each agent role (main / sub).
 ///
 /// Each axis-total carries its own [TokenAxisTotals.costMicros], so the
 /// per-role cost getters read straight off the corresponding bucket.
@@ -96,7 +96,6 @@ class RoleCostBreakdown {
   const RoleCostBreakdown({
     this.main = TokenAxisTotals.zero,
     this.sub = TokenAxisTotals.zero,
-    this.advisor = TokenAxisTotals.zero,
   });
 
   /// Usage attributed to top-level driving ([AgentRunRole.main]) runs.
@@ -105,21 +104,14 @@ class RoleCostBreakdown {
   /// Usage attributed to subagent ([AgentRunRole.sub]) runs.
   final TokenAxisTotals sub;
 
-  /// Usage attributed to advisor / shadow-reviewer ([AgentRunRole.advisor])
-  /// runs.
-  final TokenAxisTotals advisor;
-
   /// Cost in micro-dollars attributed to main runs.
   int get mainCostMicros => main.costMicros;
 
   /// Cost in micro-dollars attributed to subagent runs.
   int get subCostMicros => sub.costMicros;
 
-  /// Cost in micro-dollars attributed to advisor runs.
-  int get advisorCostMicros => advisor.costMicros;
-
-  /// Combined cost in micro-dollars across all three roles.
-  int get totalCostMicros => mainCostMicros + subCostMicros + advisorCostMicros;
+  /// Combined cost in micro-dollars across both roles.
+  int get totalCostMicros => mainCostMicros + subCostMicros;
 
   @override
   bool operator ==(Object other) =>
@@ -127,11 +119,10 @@ class RoleCostBreakdown {
       other is RoleCostBreakdown &&
           runtimeType == other.runtimeType &&
           main == other.main &&
-          sub == other.sub &&
-          advisor == other.advisor;
+          sub == other.sub;
 
   @override
-  int get hashCode => Object.hash(main, sub, advisor);
+  int get hashCode => Object.hash(main, sub);
 }
 
 /// Aggregated token usage for a single model (grouped by `modelId` when
@@ -221,7 +212,7 @@ class TokenAggregation {
   /// Grand total token usage and cost across every run.
   final TokenAxisTotals totals;
 
-  /// Per-role (main / sub / advisor) cost and token attribution.
+  /// Per-role (main / sub) cost and token attribution.
   final RoleCostBreakdown byRole;
 
   /// Per-model usage, sorted by [TokenAxisTotals.costMicros] descending.
@@ -297,7 +288,6 @@ class TokenAxisAggregator {
     var totals = TokenAxisTotals.zero;
     var mainTotals = TokenAxisTotals.zero;
     var subTotals = TokenAxisTotals.zero;
-    var advisorTotals = TokenAxisTotals.zero;
 
     // Insertion-ordered so models/days first seen keep a stable relative order
     // before the final sort, making the output deterministic.
@@ -321,8 +311,6 @@ class TokenAxisAggregator {
           mainTotals += axis;
         case AgentRunRole.sub:
           subTotals += axis;
-        case AgentRunRole.advisor:
-          advisorTotals += axis;
       }
 
       final model = run.modelId ?? run.adapter ?? unknownModel;
@@ -358,11 +346,7 @@ class TokenAxisAggregator {
 
     return TokenAggregation(
       totals: totals,
-      byRole: RoleCostBreakdown(
-        main: mainTotals,
-        sub: subTotals,
-        advisor: advisorTotals,
-      ),
+      byRole: RoleCostBreakdown(main: mainTotals, sub: subTotals),
       byModel: byModel,
       byDay: byDay,
       medianRunTokens: _median(perRunTotalTokens),

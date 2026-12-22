@@ -493,12 +493,13 @@ List<RepoOp> buildMeetingOps({
     RepoOp(
       name: 'meeting.startRecording',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['title', 'mode'],
+      requiredArgs: ['title', 'mode', 'noise_suppression'],
       handler: (ctx) async {
         final meetingId = await meetingRecording.start(
           workspaceId: ctx.workspaceId!,
           title: ctx.args['title'] as String,
           mode: ctx.args['mode'] as String,
+          noiseSuppression: ctx.args['noise_suppression'] as bool,
         );
         // Whoever records a meeting owns it: they can share and delete it.
         await rebacRepository.writeTuple(
@@ -563,8 +564,12 @@ List<RepoOp> buildMeetingOps({
     RepoOp(
       name: 'dictation.start',
       kind: RepoOpKind.mutate,
+      requiredArgs: ['noise_suppression'],
       handler: (ctx) async {
-        final id = dictationService.start(ctx.workspaceId!);
+        final id = dictationService.start(
+          ctx.workspaceId!,
+          noiseSuppression: ctx.args['noise_suppression'] as bool,
+        );
         return {'ok': true, 'dictation_id': id};
       },
     ),

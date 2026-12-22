@@ -124,7 +124,6 @@ void main() {
     classes: const {ActionClass.gitPush},
     spaceId: 'sp',
     conversationId: 'conv',
-    agentId: 'agent',
     actionSummary: 'git push',
     runId: 'run-1',
     request: request,
@@ -185,11 +184,7 @@ void main() {
           confirmationPort: hasPort ? port : null,
         );
 
-        await check(
-          guard,
-          heard: heard,
-          withOrigin: origin,
-        );
+        await check(guard, heard: heard, withOrigin: origin);
 
         expect(heard, isEmpty);
         expect(port.asked, isEmpty);
@@ -327,7 +322,7 @@ void main() {
               b.decision,
               b.reason,
               b.source,
-              b.agentId,
+              b.conversationId,
               b.spaceId,
               b.actionSummary,
               b.actionClasses,
@@ -342,7 +337,7 @@ void main() {
               a.decision,
               a.reason,
               a.source,
-              a.agentId,
+              a.conversationId,
               a.spaceId,
               a.actionSummary,
               a.actionClasses,
@@ -374,7 +369,6 @@ void main() {
               b.spaceId,
               b.conversationId,
               b.workspaceId,
-              b.agentId,
             ],
             [
               a.title,
@@ -389,7 +383,6 @@ void main() {
               a.spaceId,
               a.conversationId,
               a.workspaceId,
-              a.agentId,
             ],
           );
         }

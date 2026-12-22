@@ -1,7 +1,8 @@
+import 'package:cc_data/src/run_refusals.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
-/// Dispatches a review-fix agent into a space over the RPC client — the
-/// thin-client "send findings to an agent" path.
+/// Starts a review-fix run in a space over the RPC client — the thin-client
+/// "send findings to an agent" path.
 ///
 /// Forwards to the host's `dispatch.reviewFeedbackAgent` op. The agent process
 /// spawns SERVER-SIDE via the flutter-bound dispatch stack, so the op is wired
@@ -21,16 +22,15 @@ class RemoteReviewDispatch {
 
   final RemoteRpcClient _client;
 
-  /// Dispatches [agentId] with [prompt] into [spaceId] (server-side),
-  /// optionally into a [conversationId] parenthesis so the fix stays off the
-  /// main review conversation.
+  /// Starts a run with [prompt] in [spaceId] (server-side), optionally in a
+  /// [conversationId] parenthesis so the fix stays off the main review
+  /// conversation. The run takes the conversation's model, else the
+  /// workspace default.
   Future<void> dispatch({
-    required String agentId,
     required String prompt,
     required String spaceId,
     String? conversationId,
-  }) => _client.call('dispatch.reviewFeedbackAgent', {
-    'agent_id': agentId,
+  }) => _client.callForRun('dispatch.reviewFeedbackAgent', {
     'prompt': prompt,
     'space_id': spaceId,
     'conversation_id': ?conversationId,

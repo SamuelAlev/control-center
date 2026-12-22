@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart'
-    show NotFoundException, ValidationException, WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+    show
+        ChildConversationRefusedException,
+        NotFoundException,
+        ValidationException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
@@ -11,10 +14,8 @@ import 'package:cc_domain/core/domain/events/identity_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
@@ -23,15 +24,15 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart'
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_when.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
+import 'package:cc_domain/features/messaging/domain/entities/agent_message.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/detect_pr_watch_events.dart';
-import 'package:cc_infra/src/dispatch/peer_wakes.dart';
+import 'package:cc_infra/src/dispatch/agent_bus_wakes.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 import 'package:cc_infra/src/dispatch/ticket_settled_wakes.dart';
 import 'package:cc_infra/src/dispatch/wake_queue_service.dart';
@@ -58,17 +59,17 @@ class _Timer implements Timer {
   int get tick => 0;
 }
 
-/// A Claude Code run of agent-1 in conv-1 whose turn ended while its
+/// A Claude Code run of `main` in conv-1 whose turn ended while its
 /// background task runs: live, and held only for that wait.
 class _HeldRun implements SteeringSessionView, BackgroundHoldView {
   int yields = 0;
 
   @override
-  String? get workspaceId => 'ws-1';
+  String get workspaceId => 'ws-1';
   @override
-  String? get conversationId => 'conv-1';
+  String get conversationId => 'conv-1';
   @override
-  String? get agentId => 'agent-1';
+  RunRole get runRole => RunRole.agent;
   @override
   String? get runLogId => 'live-run';
   @override
@@ -95,7 +96,7 @@ class _HeldRun implements SteeringSessionView, BackgroundHoldView {
 class _Access implements WakeWatchAccess {
   /// `ws/space/owner/name` the space exposes, polled, its person may read.
   final Set<String> prs = {'ws-1/sp-1/acme/shop-ui'};
-  final Set<String> tickets = {'ws-1/agent-1/T-1'};
+  final Set<String> tickets = {'ws-1/conv-1/T-1'};
 
   /// `ws/space/run`: a pipeline run and the space it belongs to.
   final Set<String> runs = {'ws-1/sp-1/R-1'};
@@ -140,9 +141,9 @@ class _Access implements WakeWatchAccess {
   @override
   Future<bool> ticketWatchable({
     required String workspaceId,
-    required String agentId,
+    required String conversationId,
     required String ticketId,
-  }) async => tickets.contains('$workspaceId/$agentId/$ticketId');
+  }) async => tickets.contains('$workspaceId/$conversationId/$ticketId');
 
   @override
   Future<bool> pipelineRunWatchable({
@@ -162,8 +163,9 @@ class _Access implements WakeWatchAccess {
 /// The two stores a scenario runs on: the in-memory fakes here, the real
 /// repositories over in-memory workspace databases in `cc_server_core`
 /// (`wake_rule_service_persistence_test.dart`). Workspaces `ws-1` (agents
-/// `agent-1`, `agent-2`; `conv-1` in `sp-1`, `conv-2` in `sp-2`; goal
-/// `goal-1` in `conv-1`) and `ws-2` (`agent-1`; `conv-9` in `sp-9`).
+/// `main` and `scout` in each conversation; `conv-1` in `sp-1`, `conv-2` in
+/// `sp-2`; goal `goal-1` in `conv-1`) and `ws-2` (`conv-9` in `sp-9`, no
+/// agent a rule may target).
 abstract class WakeRuleStores {
   /// The wakes.
   WakeRepository get wakes;
@@ -213,6 +215,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
   late Map<String, String> goalOfRun;
   // The wakes each dispatched run carried, by run id.
   late Map<String, List<String>> runWakes;
+  late Map<String, String> runConversations;
   late Map<String, WakeRuleRunFacts> runFacts;
   // The run whose tool call started each run by a direct dispatch (the run
   // log's `started_by_run_id`).
@@ -224,17 +227,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
   var runSeq = 0;
   var idSeq = 0;
   final zones = TimezoneZoneConverter.instance;
-
-  Agent agent(String id) => Agent(
-    id: id,
-    name: 'Builder',
-    title: 't',
-    agentMdPath: '/tmp/$id.md',
-    workspaceId: 'ws-1',
-    skills: AgentSkills(const []),
-    createdAt: DateTime.utc(2026),
-    lifecycleStatus: AgentLifecycleStatus.active,
-  );
 
   /// Builds the queue and the service over the stores, as a server boot
   /// does.
@@ -264,23 +256,27 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         workspaceActive: (ws) async => ws == 'ws-1' || ws == 'ws-2',
         conversationSpace: (ws, conv) async => switch ((ws, conv)) {
           ('ws-1', 'conv-1') => 'sp-1',
+          ('ws-1', 'child-1') => 'sp-1',
           ('ws-1', 'conv-2') => 'sp-2',
           ('ws-2', 'conv-9') => 'sp-9',
           _ => null,
         },
-        agent: (ws, id) async => ws == 'ws-1' ? agent(id) : null,
+        isChild: (ws, conv) async => conv == 'child-1',
+        targetRefusal: (ws, conv, role) async =>
+            ws == 'ws-1' ? null : WakeStateReasons.agentDeleted,
         isMember: (ws, user) async => members.contains(user),
         takenOver: (ws, space) async => false,
-        budgetBlocked: (ws, agentId) async => false,
+        budgetBlocked: (ws) async => false,
         liveSessions: (conv) => [
           for (final s in live)
             if (s.conversationId == conv) s,
         ],
-        hasLiveRun: (ws, conv, agentId) async => busy,
+        hasLiveRun: (ws, conv, role) async => busy,
         dispatch: (run) async {
           dispatched.add(run);
           final runId = 'run-${++runSeq}';
           runWakes[runId] = run.wakeContext.wakeIds;
+          runConversations[runId] = run.conversationId;
           await onDispatch?.call(run, runId);
           return runId;
         },
@@ -305,16 +301,15 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         workspaceActive: (ws) async => ws == 'ws-1' || ws == 'ws-2',
         conversationSpace: (ws, conv) async => switch ((ws, conv)) {
           ('ws-1', 'conv-1') => 'sp-1',
+          ('ws-1', 'child-1') => 'sp-1',
           ('ws-1', 'conv-2') => 'sp-2',
           ('ws-2', 'conv-9') => 'sp-9',
           _ => null,
         },
-        agentInWorkspace: (ws, id) async =>
-            ws == 'ws-1' && (id == 'agent-1' || id == 'agent-2'),
+        isChild: (ws, conv) async => conv == 'child-1',
         // As the server wires it: a run held only for its background tasks
         // is not busy.
-        agentBusy: queue.agentBusy,
-        agentName: (ws, id) async => ws == 'ws-1' ? 'Builder $id' : null,
+        agentBusy: (ws, conv) => queue.agentBusy(ws, conv, RunRole.agent),
         postRow:
             ({
               required String workspaceId,
@@ -364,6 +359,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
     settings = {};
     goalOfRun = {};
     runWakes = {};
+    runConversations = {};
     runFacts = {};
     startedBy = {};
     goalEnded = {};
@@ -400,10 +396,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
   }) async {
     bus.publish(
       AgentRunSettled(
-        agentId: 'agent-1',
+        role: RunRole.agent,
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        conversationId: 'conv-1',
+        conversationId: runConversations[runId] ?? 'conv-1',
         runId: runId,
         status: RunStatus.completed,
         endReason: endReason,
@@ -424,7 +420,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
     Duration? expiresIn,
     String conversationId = 'conv-1',
     String workspaceId = 'ws-1',
-    String agentId = 'agent-1',
     WakeWhenBusy? whenBusy,
     WakeDeliver deliver = WakeDeliver.run,
     String? createdByRunId = 'run-0',
@@ -434,7 +429,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
   }) => WakeRuleRequest(
     workspaceId: workspaceId,
     conversationId: conversationId,
-    agentId: agentId,
     when: when,
     note: 'check the deploy',
     origin: WakeRuleOrigin.agent,
@@ -499,38 +493,23 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
 
     test('each count cap refuses with its own message', () async {
       settings['ws-1/$wakeRuleLimitsSettingKey'] =
-          '{"per_conversation": 2, "per_agent": 3, "per_workspace": 4}';
+          '{"per_conversation": 3, "per_workspace": 4}';
+      Matcher refused(String words) => throwsA(
+        isA<ValidationException>()
+            .having((e) => e.code, 'code', WakeRuleRefusals.limitReached)
+            .having((e) => e.message, 'message', contains(words)),
+      );
       await service.create(agentRequest('in:1h'));
       await service.create(agentRequest('in:2h'));
+      await service.create(agentRequest('in:3h'));
       await expectLater(
-        service.create(agentRequest('in:3h')),
-        throwsA(
-          isA<ValidationException>()
-              .having((e) => e.code, 'code', WakeRuleRefusals.limitReached)
-              .having((e) => e.message, 'message', contains('conversation')),
-        ),
+        service.create(agentRequest('in:4h')),
+        refused('This conversation already has 3 wake rules'),
       );
-      await service.create(agentRequest('in:3h', conversationId: 'conv-2'));
+      await service.create(agentRequest('in:4h', conversationId: 'conv-2'));
       await expectLater(
-        service.create(agentRequest('in:4h', conversationId: 'conv-2')),
-        throwsA(
-          isA<ValidationException>()
-              .having((e) => e.code, 'code', WakeRuleRefusals.limitReached)
-              .having(
-                (e) => e.message,
-                'message',
-                contains('in this workspace'),
-              ),
-        ),
-      );
-      await service.create(agentRequest('in:4h', agentId: 'agent-2'));
-      await expectLater(
-        service.create(agentRequest('in:5h', agentId: 'agent-2')),
-        throwsA(
-          isA<ValidationException>()
-              .having((e) => e.code, 'code', WakeRuleRefusals.limitReached)
-              .having((e) => e.message, 'message', contains('across')),
-        ),
+        service.create(agentRequest('in:5h', conversationId: 'conv-2')),
+        refused('across the workspace'),
       );
     });
 
@@ -720,13 +699,13 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
             .single;
         expect(
           row.content,
-          'Builder agent-1 left a note for at:2026-05-01T12:12:00.000Z, in '
+          'The agent left a note for at:2026-05-01T12:12:00.000Z, in '
           'its own words:\n\n> check the deploy',
         );
         expect(row.metadata['noteAuthor'], 'agent');
         final told = notified.single;
         expect(told.mentions.single.wire, 'user:user-1');
-        expect(told.senderName, 'Builder agent-1');
+        expect(told.senderName, 'The agent');
         expect(told.isAgentMessage, isTrue);
         expect(told.contentPreview, '"check the deploy"');
         expect((await ruleOf(rule.id)).endReason, WakeRuleEndReason.fired);
@@ -779,7 +758,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
           const WakeRuleRequest(
             workspaceId: 'ws-1',
             conversationId: 'conv-1',
-            agentId: 'agent-1',
             when: 'next',
             note: 'keep the build green',
             origin: WakeRuleOrigin.person,
@@ -821,7 +799,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'next',
           note: 'n',
           origin: WakeRuleOrigin.person,
@@ -872,7 +849,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       final rule = await service.create(agentRequest('every:20m', maxRuns: 5));
       await advance(const Duration(minutes: 13, seconds: 3));
       expect(dispatched, hasLength(1));
-      expect((await slotWakes(rule.id)).single.notBefore, DateTime.utc(2026, 5, 1, 12, 40));
+      expect(
+        (await slotWakes(rule.id)).single.notBefore,
+        DateTime.utc(2026, 5, 1, 12, 40),
+      );
       final reset = now.add(const Duration(hours: 1));
       await settle(
         'run-1',
@@ -1032,7 +1012,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
           workspaceId: 'ws-1',
           spaceId: 'sp-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           status: AgentGoalStatus.completed,
           hold: null,
           summary: null,
@@ -1071,10 +1050,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
 
     test('pause cancels the wake; resume re-arms from the next slot', () async {
       final rule = await service.create(agentRequest('every:20m', maxRuns: 5));
-      expect(
-        await service.pause('ws-1', rule.id, pausedBy: 'user-1'),
-        isTrue,
-      );
+      expect(await service.pause('ws-1', rule.id, pausedBy: 'user-1'), isTrue);
       expect(await pending(rule.id), isEmpty);
       now = now.add(const Duration(hours: 1));
       expect(await service.resume('ws-1', rule.id), isTrue);
@@ -1082,6 +1058,30 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         (await pending(rule.id)).single.notBefore,
         DateTime.utc(2026, 5, 1, 13, 20),
       );
+    });
+
+    test("an archive's cancel leaves the rule waiting at its slot; a reopen "
+        'arms it again from the next slot', () async {
+      final rule = await service.create(agentRequest('every:20m', maxRuns: 5));
+      await queue.cancelWhere(
+        'ws-1',
+        conversationId: 'conv-1',
+        reason: WakeStateReasons.conversationArchived,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(await pending(rule.id), isEmpty);
+      expect((await ruleOf(rule.id)).status, WakeRuleStatus.active);
+      expect((await ruleOf(rule.id)).runCount, 0);
+
+      now = now.add(const Duration(hours: 1));
+      await service.rearmReopened('ws-1', ['conv-1']);
+      expect(
+        (await pending(rule.id)).single.notBefore,
+        DateTime.utc(2026, 5, 1, 13, 20),
+      );
+      // Twice is once.
+      await service.rearmReopened('ws-1', ['conv-1']);
+      expect(await pending(rule.id), hasLength(1));
     });
 
     test('delete ends a rule, then removes the ended row', () async {
@@ -1244,10 +1244,9 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       await fireTimers();
       await advance(const Duration(seconds: 3));
       expect(dispatched, hasLength(2));
-      expect(
-        [for (final w in await watchWakes(rule.id)) w.detail.status],
-        containsAll(['failing', 'passing']),
-      );
+      expect([
+        for (final w in await watchWakes(rule.id)) w.detail.status,
+      ], containsAll(['failing', 'passing']));
     });
 
     test('a burst of edges becomes one wake with the latest state', () async {
@@ -1326,28 +1325,31 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       );
     });
 
-    test('a named pull request\'s merge fires once and ends the watch', () async {
-      final rule = await service.create(
-        agentRequest('on:pr_merged:acme/shop-ui#12'),
-      );
-      bus.publish(
-        prWatchClosed(
-          workspaceId: 'ws-1',
-          repoOwner: 'acme',
-          repoName: 'shop-ui',
-          prNumber: 12,
-          last: pr(checks: 'passing'),
-          merged: true,
-          now: now,
-        ),
-      );
-      await pumpEventQueue();
-      await fireTimers();
-      await advance(const Duration(seconds: 3));
-      expect(dispatched, hasLength(1));
-      expect((await watchWakes(rule.id)).single.detail.status, 'merged');
-      expect((await ruleOf(rule.id)).endReason, WakeRuleEndReason.fired);
-    });
+    test(
+      'a named pull request\'s merge fires once and ends the watch',
+      () async {
+        final rule = await service.create(
+          agentRequest('on:pr_merged:acme/shop-ui#12'),
+        );
+        bus.publish(
+          prWatchClosed(
+            workspaceId: 'ws-1',
+            repoOwner: 'acme',
+            repoName: 'shop-ui',
+            prNumber: 12,
+            last: pr(checks: 'passing'),
+            merged: true,
+            now: now,
+          ),
+        );
+        await pumpEventQueue();
+        await fireTimers();
+        await advance(const Duration(seconds: 3));
+        expect(dispatched, hasLength(1));
+        expect((await watchWakes(rule.id)).single.detail.status, 'merged');
+        expect((await ruleOf(rule.id)).endReason, WakeRuleEndReason.fired);
+      },
+    );
 
     // An event is never dropped because of timing: one that comes while a
     // run of the agent is live waits in the queue and is delivered after
@@ -1573,10 +1575,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       );
       expect(
         service.create(
-          agentRequest('in:1h', workspaceId: 'ws-2', conversationId: 'conv-9'),
+          agentRequest('in:1h', workspaceId: 'ws-2', conversationId: 'conv-1'),
         ),
         throwsA(isA<WorkspaceMismatchException>()),
-        reason: 'agent-1 is not in ws-2',
+        reason: "ws-2 may not name ws-1's conversation",
       );
       expect(
         service.create(agentRequest('in:1h', workspaceId: 'ws-gone')),
@@ -1587,7 +1589,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
     test(
       'a watch cannot subscribe to another workspace\'s ticket or run',
       () async {
-        access.tickets.add('ws-2/agent-1/T-9');
+        access.tickets.add('ws-2/conv-9/T-9');
         access.runs.add('ws-2/sp-9/R-9');
         expect(
           service.create(agentRequest('on:ticket:T-9')),
@@ -1630,14 +1632,8 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       final rule = await service.create(
         agentRequest('every:20m', maxRuns: 5, requestedByUserId: 'user-1'),
       );
-      expect(
-        await service.pause('ws-1', rule.id, pausedBy: 'user-2'),
-        isTrue,
-      );
-      expect(
-        await service.pause('ws-1', rule.id, pausedBy: 'user-2'),
-        isFalse,
-      );
+      expect(await service.pause('ws-1', rule.id, pausedBy: 'user-2'), isTrue);
+      expect(await service.pause('ws-1', rule.id, pausedBy: 'user-2'), isFalse);
       final paused = rows
           .where((r) => r.metadata['kind'] == wakeRulePausedRowKind)
           .toList();
@@ -1648,7 +1644,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       expect(paused.single.metadata, {
         'kind': wakeRulePausedRowKind,
         'ruleId': rule.id,
-        'agentId': 'agent-1',
         'pausedByUserId': 'user-2',
       });
       expect(paused.single.content, contains('user-2'));
@@ -1658,10 +1653,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       final rule = await service.create(
         agentRequest('every:20m', maxRuns: 5, requestedByUserId: 'user-1'),
       );
-      expect(
-        await service.pause('ws-1', rule.id, pausedBy: 'user-1'),
-        isTrue,
-      );
+      expect(await service.pause('ws-1', rule.id, pausedBy: 'user-1'), isTrue);
       expect(
         rows.where((r) => r.metadata['kind'] == wakeRulePausedRowKind),
         isEmpty,
@@ -1738,7 +1730,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'every:30m',
           note: 'check the deploy',
           origin: WakeRuleOrigin.person,
@@ -1764,7 +1755,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'next',
           note: 'keep the build green',
           origin: WakeRuleOrigin.person,
@@ -1795,8 +1785,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       expect(waiting.single.notBefore, DateTime.utc(2026, 5, 1, 12, 20));
       await advance(const Duration(minutes: 13));
       expect(dispatched, hasLength(1));
-      expect((await pending(rule.id)).single.notBefore,
-          DateTime.utc(2026, 5, 1, 12, 40));
+      expect(
+        (await pending(rule.id)).single.notBefore,
+        DateTime.utc(2026, 5, 1, 12, 40),
+      );
       expect((await ruleOf(rule.id)).runCount, 1);
     });
   });
@@ -1806,7 +1798,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'next',
           note: 'keep the build green',
           origin: WakeRuleOrigin.person,
@@ -1837,7 +1828,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'next',
           note: 'keep the build green',
           origin: WakeRuleOrigin.person,
@@ -1896,10 +1886,9 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         agentRequest('cron:0 9 * * *', maxRuns: 2, timeZone: 'UTC'),
       );
       expect(await service.nextFires(capped), hasLength(2));
-      expect(
-        await service.nextFires(capped.copyWith(runCount: 1)),
-        [DateTime.utc(2026, 11, 21, 9)],
-      );
+      expect(await service.nextFires(capped.copyWith(runCount: 1)), [
+        DateTime.utc(2026, 11, 21, 9),
+      ]);
       await service.end('ws-1', capped.id, WakeRuleEndReason.cancelled);
       expect(await service.nextFires(await ruleOf(capped.id)), isEmpty);
       final every = await service.create(agentRequest('every:1h', maxRuns: 3));
@@ -1981,7 +1970,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         workspaceId: 'ws-1',
         spaceId: conversationId == 'conv-1' ? 'sp-1' : 'sp-2',
         conversationId: conversationId,
-        agentId: 'agent-1',
         reason: WakeReason.schedule,
         payload: 'check the deploy',
         detail: WakeDetail(ruleId: ruleId ?? rule.id, slot: at),
@@ -1996,6 +1984,30 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       expect(await wakes.insertIfAbsent(wake), isTrue);
       return wake;
     }
+
+    test('held since: the oldest of its newest fires a stop held, none '
+        'once a newer fire is not held', () async {
+      final rule = await service.create(agentRequest('on:environment'));
+      expect(await service.heldSince(rule), isNull);
+      await past(rule, 1);
+      final first = await past(
+        rule,
+        2,
+        state: WakeState.held,
+        stateReason: WakeStateReasons.stopped,
+        age: const Duration(minutes: 1),
+      );
+      await past(
+        rule,
+        3,
+        state: WakeState.held,
+        stateReason: WakeStateReasons.stopped,
+        age: const Duration(minutes: 2),
+      );
+      expect(await service.heldSince(rule), first.createdAt);
+      await past(rule, 4, age: const Duration(minutes: 3));
+      expect(await service.heldSince(rule), isNull);
+    });
 
     test('a rule with no wakes has an empty last page', () async {
       final rule = await service.create(agentRequest('on:environment'));
@@ -2026,9 +2038,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       expect(first.wakes[1].wake.id, 'w-058');
       expect(first.wakes.last.wake.id, 'w-010');
       final second = await service.history(rule, cursor: first.nextCursor);
-      expect([for (final r in second.wakes) r.wake.id], [
-        for (var n = 9; n >= 0; n--) 'w-${n.toString().padLeft(3, '0')}',
-      ]);
+      expect(
+        [for (final r in second.wakes) r.wake.id],
+        [for (var n = 9; n >= 0; n--) 'w-${n.toString().padLeft(3, '0')}'],
+      );
       expect(second.nextCursor, isNull);
       await expectLater(
         service.history(rule, cursor: 'garbage'),
@@ -2072,7 +2085,10 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         age: const Duration(minutes: 41),
       );
       final page = await service.history(rule);
-      expect([for (final r in page.wakes) r.wake.id], ['w-003', 'w-002', 'w-001']);
+      expect(
+        [for (final r in page.wakes) r.wake.id],
+        ['w-003', 'w-002', 'w-001'],
+      );
       expect(page.wakes[0].run!.endedAt, isNull);
       expect(page.wakes[0].run!.status, 'running');
       expect(page.wakes[1].run, isNull);
@@ -2197,65 +2213,77 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       return 'run-$runSeq';
     }
 
-    Wake peerMessage(String fromRunId, {String to = 'agent-2', PeerAsk? ask}) =>
-        peerMessageWake(
-          id: 'peer-${++seq}',
-          workspaceId: 'ws-1',
-          spaceId: 'sp-1',
-          conversationId: 'conv-1',
-          recipientAgentId: to,
-          payload: 'status of the deploy?',
-          messageId: 'm-$seq',
-          chain: const ['agent-1'],
-          now: now,
-          senderAgentId: to == 'agent-2' ? 'agent-1' : 'agent-2',
-          senderRunId: fromRunId,
-          ask: ask,
-        );
+    /// A message between `conv-1` and its child `child-1`, to [to], sent
+    /// in run [fromRunId], as the agent bus delivers it; an answer replies
+    /// to [replyTo].
+    Wake peerMessage(
+      String fromRunId, {
+      String to = 'child-1',
+      String? replyTo,
+    }) {
+      final id = 'm-${++seq}';
+      final toChild = to == 'child-1';
+      final message = AgentMessage(
+        id: id,
+        workspaceId: 'ws-1',
+        fromConversationId: toChild ? 'conv-1' : 'child-1',
+        toConversationId: to,
+        kind: replyTo == null
+            ? AgentMessageKind.question
+            : AgentMessageKind.answer,
+        body: replyTo == null ? 'status of the deploy?' : 'deployed',
+        replyTo: replyTo,
+        createdAt: now,
+      );
+      return agentMessageWake(
+        id: 'peer-$id',
+        message: message,
+        sourceAddress: toChild ? 'parent' : 'child-1',
+        spaceId: 'sp-1',
+        now: now,
+        sourceRunId: fromRunId,
+      );
+    }
 
-    PeerAsk askOf(String askerRunId) => PeerAsk(
-      id: 'ask-${++seq}',
-      workspaceId: 'ws-1',
-      mode: PeerAskMode.background,
-      askerAgentId: 'agent-1',
-      askerRunId: askerRunId,
-      askerConversationId: 'conv-1',
-      askerSpaceId: 'sp-1',
-      recipientAgentId: 'agent-2',
-      recipientConversationId: 'conv-1',
-      recipientSpaceId: 'sp-1',
-      questionHash: 'h$seq',
-      createdAt: now,
-      expiresAt: now.add(const Duration(days: 1)),
+    /// The answer to [question], sent in run [fromRunId].
+    Wake answer(Wake question, String fromRunId) => peerMessage(
+      fromRunId,
+      to: 'conv-1',
+      replyTo: question.detail.agentMessageId,
     );
 
-    Future<Object?> carried(String wakeId) async =>
-        (await wakes.getById('ws-1', wakeId))!.detail.fields[WakeFields
-            .lineageRoot];
+    Future<Object?> carried(String wakeId) async => (await wakes.getById(
+      'ws-1',
+      wakeId,
+    ))!.detail.fields[WakeFields.lineageRoot];
 
-    test("the reviewer's path: a rule's run asks a peer in the background, "
-        "the reply's run makes a rule: it is in the lineage, and refused "
-        'once the lineage is spent', () async {
+    test("the reviewer's path: a rule's run asks a child conversation, the "
+        "answer's run makes a rule: it is in the lineage, and refused once "
+        'the lineage is spent; the child makes none', () async {
       final r1 = await service.create(agentRequest('every:20m', maxRuns: 2));
       final run1 = await fire(r1);
-      final ask = askOf(run1);
-      final question = peerMessage(run1, ask: ask);
+      final question = peerMessage(run1);
       final runB = await deliver([question]);
+      expect(dispatched.last.conversationId, 'child-1');
       expect(await carried(question.id), r1.id);
-      // The peer's own rule, made in the run the question started, joins.
-      final peerRule = await service.create(
-        agentRequest('in:5m', agentId: 'agent-2', createdByRunId: runB),
+      // A child conversation sets no rule of its own.
+      await expectLater(
+        service.create(
+          agentRequest(
+            'in:5m',
+            conversationId: 'child-1',
+            createdByRunId: runB,
+          ),
+        ),
+        throwsA(
+          isA<ChildConversationRefusedException>().having(
+            (e) => e.code,
+            'code',
+            ChildConversationRefusedException.childTargetKind,
+          ),
+        ),
       );
-      expect(peerRule.rootRuleId, r1.id);
-      await service.end('ws-1', peerRule.id, WakeRuleEndReason.cancelled);
-      final reply = peerReplyWake(
-        ask: ask,
-        status: 'answered',
-        recipientName: 'Builder agent-2',
-        now: now,
-        payload: 'deployed',
-        recipientRunId: runB,
-      );
+      final reply = answer(question, runB);
       final runA2 = await deliver([reply]);
       expect(await carried(reply.id), r1.id);
       final r2 = await service.create(
@@ -2267,15 +2295,13 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       // R2's fire is the lineage's second run, R1's cap.
       final run2 = await fire(r2);
       await settle(run2, wakeIds: runWakes[run2]!);
-      // An interim notice of a second ask, with no recipient run, still
-      // continues R2's run: refused, not a fresh root.
-      final late = peerReplyWake(
-        ask: askOf(run2),
-        status: 'expired',
-        recipientName: 'Builder agent-2',
-        now: now,
-      );
-      final runA3 = await deliver([late]);
+      // A message R2's run sends continues R2's lineage: the run its
+      // answer starts is refused a rule, not a fresh root.
+      final late = peerMessage(run2);
+      final runB3 = await deliver([late]);
+      final lateReply = answer(late, runB3);
+      final runA3 = await deliver([lateReply]);
+      expect(await carried(lateReply.id), r1.id);
       await expectLater(
         service.create(agentRequest('in:5m', createdByRunId: runA3)),
         refusedWith(WakeRuleRefusals.lineageEnded),
@@ -2286,18 +2312,14 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
     test("through a delegated ticket's completion", () async {
       final r1 = await service.create(agentRequest('in:5m'));
       final run1 = await fire(r1);
-      final done = childCompletedWake(
+      final done = ticketSettledWake(
         id: 'ticket-T-1-settled',
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        delegatorAgentId: 'agent-1',
-        workerAgentId: 'agent-2',
-        workerName: 'Builder agent-2',
-        status: 'completed',
-        dedupKey: 'ticket:T-1:settled',
-        now: now,
         ticketId: 'T-1',
+        status: 'completed',
+        now: now,
         // The worker's run was started by the ticket, not by a wake.
         workerRunId: 'run-worker',
         delegatingRunId: run1,
@@ -2324,7 +2346,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         reason: WakeReason.userMessage,
         payload: 'carry on',
         detail: WakeDetail(
@@ -2342,9 +2363,9 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         agentRequest('in:5m', createdByRunId: run2),
       );
       expect(fresh.rootRuleId, isNull);
-      // A peer's message from a run in no lineage that names a root itself
-      // carries none.
-      final forged = peerMessage('run-elsewhere', to: 'agent-1');
+      // A child's message from a run in no lineage that names a root
+      // itself carries none.
+      final forged = peerMessage('run-elsewhere', to: 'conv-1');
       final run3 = await deliver([
         forged.copyWith(
           detail: forged.detail.copyWith(
@@ -2354,69 +2375,65 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       ]);
       expect(await carried(forged.id), isNull);
       expect(
-        (await service.create(agentRequest('in:5m', createdByRunId: run3)))
-            .rootRuleId,
+        (await service.create(
+          agentRequest('in:5m', createdByRunId: run3),
+        )).rootRuleId,
         isNull,
       );
     });
 
-    test("a peer's runs cost the lineage: the root ends at its cost cap, a "
-        "carried run's cap is what is left, and a carried wake after that "
-        'is skipped as a budget block', () async {
-      final r1 = await service.create(
-        agentRequest('every:20m', maxRuns: 9, costCapMicros: 3000000),
-      );
-      final run1 = await fire(r1);
-      await settle(run1, wakeIds: runWakes[run1]!, costMicros: 1000000);
-      final ask = askOf(run1);
-      final runB = await deliver([peerMessage(run1, ask: ask)]);
-      expect(dispatched.last.costCapMicros, 2000000);
-      await settle(
-        runB,
-        wakeIds: runWakes[runB]!,
-        costMicros: 1500000,
-        wakeReason: WakeReason.peerMessage,
-      );
-      expect((await ruleOf(r1.id)).costMicros, 2500000);
-      expect((await rules.lineageTotals('ws-1', r1.id)).costMicros, 2500000);
-      expect((await ruleOf(r1.id)).isActive, isTrue);
-      final reply = peerReplyWake(
-        ask: ask,
-        status: 'answered',
-        recipientName: 'Builder agent-2',
-        now: now,
-        payload: 'deployed',
-        recipientRunId: runB,
-      );
-      final runA2 = await deliver([reply]);
-      expect(dispatched.last.costCapMicros, 500000);
-      await settle(
-        runA2,
-        wakeIds: runWakes[runA2]!,
-        costMicros: 600000,
-        wakeReason: WakeReason.peerReply,
-      );
-      final after = await ruleOf(r1.id);
-      expect(after.endReason, WakeRuleEndReason.costCap);
-      expect(await pending(r1.id), isEmpty);
-      // The lineage is spent: the next message it carries starts nothing.
-      final before = dispatched.length;
-      final next = peerMessage(runA2);
-      expect(await queue.enqueue(next), isTrue);
-      await advance(const Duration(seconds: 3));
-      expect(dispatched, hasLength(before));
-      final skipped = (await wakes.getById('ws-1', next.id))!;
-      expect(skipped.state, WakeState.skipped);
-      expect(skipped.stateReason, WakeStateReasons.budgetBlocked);
-      expect(
-        rows.where(
-          (r) =>
-              r.metadata['wakeId'] == next.id &&
-              r.metadata['wakeSkipKind'] == WakeStateReasons.budgetBlocked,
-        ),
-        hasLength(1),
-      );
-    });
+    test(
+      "a child conversation's runs cost the lineage: the root ends at its cost "
+      "cap, a carried run's cap is what is left, and a carried wake after "
+      'that is skipped as a budget block',
+      () async {
+        final r1 = await service.create(
+          agentRequest('every:20m', maxRuns: 9, costCapMicros: 3000000),
+        );
+        final run1 = await fire(r1);
+        await settle(run1, wakeIds: runWakes[run1]!, costMicros: 1000000);
+        final question = peerMessage(run1);
+        final runB = await deliver([question]);
+        expect(dispatched.last.costCapMicros, 2000000);
+        await settle(
+          runB,
+          wakeIds: runWakes[runB]!,
+          costMicros: 1500000,
+          wakeReason: WakeReason.peerMessage,
+        );
+        expect((await ruleOf(r1.id)).costMicros, 2500000);
+        expect((await rules.lineageTotals('ws-1', r1.id)).costMicros, 2500000);
+        expect((await ruleOf(r1.id)).isActive, isTrue);
+        final runA2 = await deliver([answer(question, runB)]);
+        expect(dispatched.last.costCapMicros, 500000);
+        await settle(
+          runA2,
+          wakeIds: runWakes[runA2]!,
+          costMicros: 600000,
+          wakeReason: WakeReason.peerReply,
+        );
+        final after = await ruleOf(r1.id);
+        expect(after.endReason, WakeRuleEndReason.costCap);
+        expect(await pending(r1.id), isEmpty);
+        // The lineage is spent: the next message it carries starts nothing.
+        final before = dispatched.length;
+        final next = peerMessage(runA2);
+        expect(await queue.enqueue(next), isTrue);
+        await advance(const Duration(seconds: 3));
+        expect(dispatched, hasLength(before));
+        final skipped = (await wakes.getById('ws-1', next.id))!;
+        expect(skipped.state, WakeState.skipped);
+        expect(skipped.stateReason, WakeStateReasons.budgetBlocked);
+        expect(
+          rows.where(
+            (r) =>
+                r.metadata['wakeId'] == next.id &&
+                r.metadata['wakeSkipKind'] == WakeStateReasons.budgetBlocked,
+          ),
+          hasLength(1),
+        );
+      },
+    );
 
     test('a carried wake after the lineage ended is skipped as a budget '
         'block', () async {
@@ -2444,7 +2461,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'every:20m',
           note: 'standup',
           origin: WakeRuleOrigin.person,
@@ -2507,36 +2523,32 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       expect(dispatched.last.costCapMicros, 3000000);
     });
 
-    test("a run an agent's assignment started (a team leader's) is in the "
-        "assigning run's lineage and costs it; a person's assignment "
-        'carries none', () async {
+    test("a run another run's direct dispatch started is in the starting "
+        "run's lineage and costs it; a person's dispatch carries "
+        'none', () async {
       final r1 = await service.create(
         agentRequest('every:20m', maxRuns: 9, costCapMicros: 3000000),
       );
       final run1 = await fire(r1);
       await settle(run1, wakeIds: runWakes[run1]!, costMicros: 1000000);
-      startedBy['run-leader'] = run1;
-      final leaderRule = await service.create(
-        agentRequest('in:5m', agentId: 'agent-2', createdByRunId: 'run-leader'),
+      startedBy['run-started'] = run1;
+      final startedRule = await service.create(
+        agentRequest('in:5m', createdByRunId: 'run-started'),
       );
-      expect(leaderRule.rootRuleId, r1.id);
+      expect(startedRule.rootRuleId, r1.id);
       await settle(
-        'run-leader',
+        'run-started',
         costMicros: 500000,
         wakeReason: WakeReason.assignment,
       );
       expect((await ruleOf(r1.id)).costMicros, 1500000);
-      // A wake the leader's run causes carries the lineage.
-      final asked = peerMessage('run-leader', to: 'agent-1');
+      // A wake the started run causes carries the lineage.
+      final asked = peerMessage('run-started', to: 'conv-1');
       expect(await queue.enqueue(asked), isTrue);
       expect(await carried(asked.id), r1.id);
-      // Assigned by a person: the leader's run names no starter.
+      // Dispatched for a person: the run names no starter.
       final fresh = await service.create(
-        agentRequest(
-          'in:5m',
-          agentId: 'agent-2',
-          createdByRunId: 'run-person-assigned',
-        ),
+        agentRequest('in:5m', createdByRunId: 'run-person-assigned'),
       );
       expect(fresh.rootRuleId, isNull);
       await settle(
@@ -2566,11 +2578,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       // names it.
       startedBy['run-reviewer'] = run2;
       final set = await service.create(
-        agentRequest(
-          'in:10m',
-          agentId: 'agent-2',
-          createdByRunId: 'run-reviewer',
-        ),
+        agentRequest('in:10m', createdByRunId: 'run-reviewer'),
       );
       expect(set.rootRuleId, r1.id);
       await settle(
@@ -2586,7 +2594,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         ('run-person-reviewer', WakeReason.assignment),
       ]) {
         final own = await service.create(
-          agentRequest('in:10m', agentId: 'agent-2', createdByRunId: run),
+          agentRequest('in:10m', createdByRunId: run),
         );
         expect(own.rootRuleId, isNull, reason: run);
         await settle(run, costMicros: 900000, wakeReason: reason);
@@ -2612,10 +2620,7 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       );
       expect(child.rootRuleId, root.id);
       await settle(run1, wakeIds: runWakes[run1]!);
-      expect(
-        await service.pause('ws-1', root.id, pausedBy: 'user-1'),
-        isTrue,
-      );
+      expect(await service.pause('ws-1', root.id, pausedBy: 'user-1'), isTrue);
       expect((await ruleOf(child.id)).isActive, isTrue);
       expect(await pending(child.id), hasLength(1));
       final joined = await service.create(
@@ -2667,12 +2672,12 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
       final runOld = await fire(older);
       final runNew = await fire(newer);
       final run = await deliver([
-        peerMessage(runNew, to: 'agent-2'),
-        peerMessage(runOld, to: 'agent-2'),
+        peerMessage(runNew, to: 'conv-1'),
+        peerMessage(runOld, to: 'conv-1'),
       ]);
       expect(runWakes[run], hasLength(2));
       final made = await service.create(
-        agentRequest('in:5m', agentId: 'agent-2', createdByRunId: run),
+        agentRequest('in:5m', createdByRunId: run),
       );
       expect(made.rootRuleId, older.id);
     });
@@ -2728,7 +2733,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'every:20m',
           note: 'standup',
           origin: WakeRuleOrigin.person,
@@ -2762,7 +2766,6 @@ void wakeRuleServiceScenarios(OpenWakeRuleStores open) {
         const WakeRuleRequest(
           workspaceId: 'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           when: 'every:1h',
           note: 'triage CI',
           origin: WakeRuleOrigin.person,

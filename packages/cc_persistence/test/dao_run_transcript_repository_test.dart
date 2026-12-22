@@ -6,31 +6,15 @@ import 'package:test/test.dart';
 
 import 'helpers/test_database.dart';
 
-Future<void> _seedAgent(WorkspaceDatabase db, String id, String workspaceId) =>
-    db
-        .into(db.agentsTable)
-        .insert(
-          AgentsTableCompanion.insert(
-            id: id,
-            name: 'agent-$id',
-            title: 'Agent $id',
-            agentMdPath: '/agents/$id.md',
-            workspaceId: workspaceId,
-            skills: 'dart',
-          ),
-        );
-
 Future<void> _seedRun(
   WorkspaceDatabase db,
   String id, {
   required String workspaceId,
-  String agentId = 'agent-1',
 }) => db
     .into(db.agentRunLogsTable)
     .insert(
       AgentRunLogsTableCompanion.insert(
         id: id,
-        agentId: agentId,
         workspaceId: workspaceId,
         startedAt: Value(DateTime.utc(2026, 7, 26)),
         status: const Value('running'),
@@ -53,7 +37,6 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-2');
     db = dbs.of('ws-1');
     repo = DaoRunTranscriptRepository(dbs);
-    await _seedAgent(db, 'agent-1', 'ws-1');
     await _seedRun(db, 'run-1', workspaceId: 'ws-1');
   });
 

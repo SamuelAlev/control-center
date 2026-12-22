@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
@@ -26,8 +27,8 @@ PipelineDefinition _makeDef({
       kind: StepKind.listen,
       bodyKey: 'conversation.promptAgent',
       config: const PipelineNodeConfig(
-        agentId: 'librarian',
         prompt: 'Index the repo.',
+        agent: PipelineAgentSpec(prompt: 'You keep the code index current.'),
         // A step that dispatches agents must name the conversation it works
         // in; a literal room id satisfies validation (a pipeline reference
         // would need a `messaging.createSpace` provider in this fixture).

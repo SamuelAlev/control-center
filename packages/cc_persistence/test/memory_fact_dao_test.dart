@@ -1,7 +1,6 @@
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -22,8 +21,6 @@ void main() {
 
   setUp(() async {
     db = createTestDatabase();
-    await seedAgent(db, 'agent-1');
-    await seedAgent(db, 'agent-2');
   });
 
   tearDown(() async {
@@ -188,43 +185,6 @@ void main() {
         expect(rows.map((f) => f.id), ['active']);
       },
     );
-
-    test('getByAuthor returns rows by agent id, scoped', () async {
-      await db.memoryFactDao.upsert(
-        MemoryFactsTableCompanion.insert(
-          id: 'a1',
-          workspaceId: 'ws-1',
-          domain: 'ops',
-          topic: 't',
-          content: 'c',
-          authoredByAgentId: const Value('agent-1'),
-        ),
-      );
-      await db.memoryFactDao.upsert(
-        MemoryFactsTableCompanion.insert(
-          id: 'a2',
-          workspaceId: 'ws-1',
-          domain: 'ops',
-          topic: 't',
-          content: 'c',
-          authoredByAgentId: const Value('agent-2'),
-        ),
-      );
-      // Foreign workspace, same agent id — must not surface.
-      await db.memoryFactDao.upsert(
-        MemoryFactsTableCompanion.insert(
-          id: 'foreign',
-          workspaceId: 'ws-2',
-          domain: 'ops',
-          topic: 't',
-          content: 'c',
-          authoredByAgentId: const Value('agent-1'),
-        ),
-      );
-
-      final rows = await db.memoryFactDao.getByAuthor('ws-1', 'agent-1');
-      expect(rows.map((f) => f.id), ['a1']);
-    });
 
     test('getActiveByWorkspace returns non-superseded rows, scoped', () async {
       await db.memoryFactDao.upsert(fact(id: 'active', workspaceId: 'ws-1'));

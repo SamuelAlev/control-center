@@ -12,7 +12,6 @@ void main() {
       String label = 'Preferences',
       String? description,
       DateTime? createdAt,
-      String createdByRole = 'coder',
     }) {
       return MemoryDomain(
         id: id,
@@ -21,7 +20,6 @@ void main() {
         label: label,
         description: description,
         createdAt: createdAt ?? now,
-        createdByRole: createdByRole,
       );
     }
 
@@ -33,7 +31,6 @@ void main() {
       expect(domain.label, 'Preferences');
       expect(domain.description, isNull);
       expect(domain.createdAt, now);
-      expect(domain.createdByRole, 'coder');
     });
 
     test(
@@ -127,16 +124,6 @@ void main() {
       () {
         final a = createDomain(description: null);
         final b = createDomain(description: 'some desc');
-        expect(a, isNot(equals(b)));
-      },
-    );
-
-    test(
-      'domains with different createdByRole are not equal',
-      timeout: const Timeout.factor(2),
-      () {
-        final a = createDomain(createdByRole: 'coder');
-        final b = createDomain(createdByRole: 'reviewer');
         expect(a, isNot(equals(b)));
       },
     );

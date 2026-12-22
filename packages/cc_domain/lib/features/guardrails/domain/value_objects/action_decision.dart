@@ -33,13 +33,10 @@ enum ActionDecision {
 }
 
 /// The scope a rule applies at (PRD 24 §2). Precedence when resolving:
-/// `space > agent > workspace`.
+/// `space > workspace`.
 enum ActionScopeType {
   /// Applies to a whole workspace (least specific).
   workspace('workspace'),
-
-  /// Applies to a single agent.
-  agent('agent'),
 
   /// Applies to a single space (most specific).
   space('space');
@@ -49,11 +46,14 @@ enum ActionScopeType {
   /// Stable wire/storage string.
   final String wire;
 
-  /// Parses an [ActionScopeType] from its [wire] string.
+  /// Parses an [ActionScopeType] from its [wire] string. Throws
+  /// [ArgumentError] for any other value: reading an unknown scope as the
+  /// workspace would widen a rule meant for something narrower.
   static ActionScopeType fromWire(String value) =>
       ActionScopeType.values.firstWhere(
         (s) => s.wire == value,
-        orElse: () => ActionScopeType.workspace,
+        orElse: () =>
+            throw ArgumentError.value(value, 'value', 'not an ActionScopeType'),
       );
 }
 

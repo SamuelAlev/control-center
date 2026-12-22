@@ -16,13 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// 130px pitch against a 180px tile.
 void main() {
   const workspaceId = 'ws-1';
-  const agentIds = BuiltInAgentIds(
-    qa: 'qa-id',
-    architect: 'arch-id',
-    engineer: 'eng-id',
-    librarian: 'lib-id',
-    ceo: 'ceo-id',
-  );
 
   /// Breathing room required between two tiles on top of the tile size, so a
   /// seed can't pass by having its nodes exactly touch.
@@ -36,10 +29,7 @@ void main() {
   ).inflate(gap / 2);
 
   group('built-in pipeline editor layout', () {
-    final seeds = builtInPipelineSeeds(
-      workspaceId: workspaceId,
-      agentIds: agentIds,
-    );
+    final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
 
     for (final def in seeds) {
       test('${def.pipelineId} places no two nodes on top of each other', () {

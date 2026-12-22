@@ -1,19 +1,18 @@
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
-import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 
 /// MCP-layer per-mode tool allow-list guard (keys off `conversations.mode`).
 ///
-/// Mode is server-authoritative: a call that names no conversation falls back
-/// to the agent's active run via [AgentRunLogRepository]. Allow-lists live in [ModeToolPolicy]
-/// (shared with the harness); new mutating tools default to denied.
+/// Mode is server-authoritative: it is read from the conversation the call's
+/// scope names (a run's scope always names its own). Allow-lists live in
+/// [ModeToolPolicy] (shared with the harness); new mutating tools default to
+/// denied.
 class ModeToolGuard {
   /// Creates a new [ModeToolGuard].
-  ModeToolGuard(this._resolver, {this._runLogs});
+  ModeToolGuard(this._resolver);
 
   final ModeResolver _resolver;
-  final AgentRunLogRepository? _runLogs;
 
   /// Resolves the caller's conversation mode server-side, or `null` when there
   /// is no conversation to scope to (an unscoped call — treated as
@@ -23,17 +22,11 @@ class ModeToolGuard {
   Future<Mode?> resolveMode({
     required String workspaceId,
     String? conversationId,
-    String? agentId,
   }) async {
-    final resolved = await _resolveConversationId(
-      workspaceId,
-      conversationId,
-      agentId,
-    );
-    if (resolved == null) {
+    if (conversationId == null || conversationId.isEmpty) {
       return null;
     }
-    return _resolver.resolveForConversation(workspaceId, resolved);
+    return _resolver.resolveForConversation(workspaceId, conversationId);
   }
 
   /// Whether [toolName] is permitted in [mode]. Pure and in-memory; delegates
@@ -49,7 +42,7 @@ class ModeToolGuard {
     Mode.review =>
       'Tool `$toolName` is not available in a review-mode conversation. '
           'Review spaces are restricted to commentary, suggestions, '
-          'ticket creation and orchestration — not mutations of unrelated '
+          'ticket creation and delegation — not mutations of unrelated '
           'state. If you need to take action on the result of this review, '
           'finalize the review and let the user act on the published '
           'summary.',
@@ -60,28 +53,9 @@ class ModeToolGuard {
           'before this conversation leaves plan mode and mutating tools '
           'unlock.',
     Mode.orchestrate =>
-      'Tool `$toolName` is not available in orchestrate mode. Research the '
-          'request and call `propose_orchestration` once with the full '
-          'plan. Hiring agents, creating sub-tickets and completing work '
-          'all happen deterministically AFTER the user approves your '
-          'proposal — do not attempt them here.',
+      'Tool `$toolName` is not available in orchestrate mode. Hand the work '
+          'to child conversations instead: start one per independent part '
+          'with `spawn_agent` (a title and a self-contained task), follow '
+          'them with `agent_wait`, and report what they delivered.',
   };
-
-  /// Resolves the conversation a call belongs to. Prefers an explicit
-  /// [conversationId]; otherwise falls back to the calling agent's active run
-  /// so an agent cannot dodge its mode by omitting it.
-  Future<String?> _resolveConversationId(
-    String workspaceId,
-    String? conversationId,
-    String? agentId,
-  ) async {
-    if (conversationId != null && conversationId.isNotEmpty) {
-      return conversationId;
-    }
-    if (agentId == null || agentId.isEmpty || _runLogs == null) {
-      return null;
-    }
-    final activeRun = await _runLogs.activeRunForAgent(workspaceId, agentId);
-    return activeRun?.conversationId;
-  }
 }

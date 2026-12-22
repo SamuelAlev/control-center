@@ -155,11 +155,11 @@ export const pl: LandingCopy = {
       {
         title: "Przełączanie kont",
         description:
-          "Wybierz konta dostępne dla każdego agenta i przełączaj się między nimi bez utraty kontekstu uruchomienia.",
+          "Dodaj kilka kont dla jednego dostawcy, a potem przełączaj się między nimi bez utraty kontekstu uruchomienia.",
         link: "Zarządzaj dostawcami modeli",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Edytor puli kont w Control Center pokazujący konta dostępne dla agenta.",
+        alt: "Edytor puli kont Control Center pokazujący konta dostawcy i rotację.",
       },
       {
         title: "Limit użycia",
@@ -189,13 +189,13 @@ export const pl: LandingCopy = {
         alt: "Widok monitorowania Control Center z aktywnymi agentami i analizą uruchomień.",
       },
       {
-        title: "Edytory umiejętności i agentów",
+        title: "Modele i umiejętności",
         description:
-          "Edytuj umiejętności przestrzeni roboczej i konfiguruj model, instrukcje oraz uprawnienia każdego agenta.",
+          "Wybierz model i wysiłek dla każdej rozmowy, ustaw domyślny model obszaru roboczego i edytuj umiejętności obszaru roboczego.",
         link: "Zarządzaj umiejętnościami",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Edytor umiejętności i ustawienia agentów w Control Center.",
+        alt: "Edytor umiejętności Control Center i ustawienia modeli.",
       },
     ],
     supporting: [
@@ -290,13 +290,13 @@ export const pl: LandingCopy = {
       {
         question: "Ile kontroli mam nad uruchomieniem agenta?",
         answer:
-          "Każda rozmowa może używać Tylko propozycje, Działa po zatwierdzeniu albo Działa swobodnie. Uprawnienia i piaskownica nadal ograniczają dozwolone działania; prośby o zgodę bez osoby zatwierdzającej są odrzucane. Miękkie limity budżetu ostrzegają, twarde wstrzymują, a uruchomienia zostają w dzienniku.",
+          "Każda przestrzeń może używać Tylko propozycje, Działa po zatwierdzeniu albo Działa swobodnie. Uprawnienia i piaskownica nadal ograniczają dozwolone działania; prośby o zgodę bez osoby zatwierdzającej są odrzucane. Miesięczny budżet obszaru roboczego może wstrzymać uruchomienia bez nadzoru po osiągnięciu limitu; cele i harmonogramy zatrzymują się na swoich limitach kosztów, a każde uruchomienie zachowuje log.",
         links: [{ label: "Zobacz sterowanie", href: "/pl-PL/#boundaries" }],
       },
       {
-        question: "Czy plan Orchestrate zatrudnia agentów automatycznie?",
+        question: "Czy plan uruchamia pracę automatycznie?",
         answer:
-          "Nie. Orchestrate może zbadać i zaproponować role, zgłoszenia podrzędne i plan, ale zatrudnienie czeka na zgodę. Plan Studio otwiera się z wiersza planu w rozmowie źródłowej; samo przypisanie zgłoszenia nie uruchamia pracy.",
+          "Nie. W trybie Plan agent bada sprawę i dostarcza plan w rozmowie, a nic nie działa, dopóki go tam nie zatwierdzisz; możesz też poprawić go albo odrzucić. Samo przypisanie zgłoszenia także nie uruchamia uruchomienia.",
         links: [
           { label: "Zobacz przykładowy przepływ", href: "/pl-PL/#workflows" },
         ],

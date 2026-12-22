@@ -1,9 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
@@ -63,15 +61,8 @@ class FakeMemoryFactRepository implements MemoryFactRepository {
           .where((f) => f.workspaceId == workspaceId && !f.isSuperseded)
           .toList();
 
-
   @override
   Future<void> markRecalled(String workspaceId, List<String> ids) async {}
-
-  @override
-  Future<List<MemoryFact>> getByAuthor(
-    String workspaceId,
-    String agentId,
-  ) async => [];
 
   @override
   Future<void> delete(String workspaceId, String id) async {}
@@ -88,18 +79,6 @@ class _FakeDomainRepo implements MemoryDomainRepository {
   Future<void> upsert(MemoryDomain d) async {}
 }
 
-class _FakeGrantRepo implements MemoryAccessGrantRepository {
-  @override
-  Future<List<MemoryAccessGrant>> getByWorkspace(String ws) async => [];
-  @override
-  Stream<List<MemoryAccessGrant>> watchByWorkspace(String ws) =>
-      Stream.value([]);
-  @override
-  Future<void> upsert(MemoryAccessGrant g) async {}
-  @override
-  Future<void> upsertAll(List<MemoryAccessGrant> g) async {}
-}
-
 void main() {
   group('ProposeFactTool', () {
     late FakeMemoryFactRepository fakeRepo;
@@ -112,7 +91,6 @@ void main() {
           factRepository: fakeRepo,
           resolveDomainUseCase: ResolveOrCreateDomainUseCase(
             domainRepository: _FakeDomainRepo(),
-            grantRepository: _FakeGrantRepo(),
           ),
         ),
         repoScope: MemoryRepoScopeResolver(FakeRepoRepository()),
@@ -159,19 +137,6 @@ void main() {
       });
 
       expect(fakeRepo._facts[0].confidence, 1.0);
-    });
-
-    test('stores agent metadata', () async {
-      await tool.run({
-        'workspace_id': 'ws-1',
-        'domain': 'test',
-        'topic': 'test',
-        'content': 'fact',
-        'agent_id': 'a-1',
-        'agent_role': 'ceo',
-      });
-
-      expect(fakeRepo._facts[0].authoredByAgentId, 'a-1');
     });
 
     test('returns error for missing workspace_id', () async {

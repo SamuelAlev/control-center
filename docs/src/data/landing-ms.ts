@@ -155,11 +155,11 @@ export const ms: LandingCopy = {
       {
         title: "Tukar akaun",
         description:
-          "Pilih akaun yang boleh digunakan oleh setiap ejen, kemudian tukar antaranya tanpa kehilangan konteks larian.",
+          "Tambah beberapa akaun untuk satu penyedia, kemudian tukar antaranya tanpa kehilangan konteks larian.",
         link: "Urus penyedia model",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Penyunting kumpulan akaun Control Center yang menunjukkan akaun yang layak untuk ejen.",
+        alt: "Penyunting kumpulan akaun Control Center yang menunjukkan akaun penyedia dan penggiliran.",
       },
       {
         title: "Kuota penggunaan",
@@ -189,13 +189,13 @@ export const ms: LandingCopy = {
         alt: "Paparan pemantauan Control Center yang menunjukkan ejen aktif dan maklumat larian.",
       },
       {
-        title: "Penyunting kemahiran & ejen",
+        title: "Model dan kemahiran",
         description:
-          "Sunting kemahiran ruang kerja dan tetapkan model, arahan serta keizinan setiap ejen.",
+          "Pilih model dan usaha bagi setiap perbualan, tetapkan lalai ruang kerja, dan sunting kemahiran ruang kerja.",
         link: "Urus kemahiran",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Penyunting kemahiran dan tetapan ejen dalam Control Center.",
+        alt: "Penyunting kemahiran Control Center dan tetapan model.",
       },
     ],
     supporting: [
@@ -287,14 +287,14 @@ export const ms: LandingCopy = {
       {
         question: "Berapa banyak kawalan saya terhadap larian ejen?",
         answer:
-          "Setiap perbualan boleh menggunakan Cadang sahaja, Bertindak dengan kelulusan atau Bertindak bebas. Kebenaran dan kotak pasir masih mengikat tindakan yang dibenarkan; permintaan kelulusan tanpa pelulus ditolak. Had belanjawan lembut memberi amaran, had keras menjeda, dan larian menyimpan log.",
+          "Setiap ruang boleh menggunakan Cadang sahaja, Bertindak dengan kelulusan atau Bertindak bebas. Kebenaran dan kotak pasir masih mengikat tindakan yang dibenarkan; permintaan kelulusan tanpa pelulus ditolak. Bajet bulanan ruang kerja boleh menahan larian tanpa pengawasan pada hadnya; matlamat dan jadual berhenti pada had kos mereka, dan setiap larian menyimpan log.",
         links: [{ label: "Lihat kawalan", href: "/ms-MY/#boundaries" }],
       },
       {
         question:
-          "Adakah rancangan Orchestrate mengambil ejen secara automatik?",
+          "Adakah rancangan memulakan kerja secara automatik?",
         answer:
-          "Tidak. Orchestrate boleh menyelidik dan mencadangkan peranan, tiket anak dan rancangan, tetapi pengambilan menunggu kelulusan. Plan Studio dibuka daripada baris rancangan dalam perbualan asal; menugaskan tiket semata-mata tidak memulakan larian.",
+          "Tidak. Dalam mod Rancang ejen membuat penyelidikan dan menghantar rancangan dalam perbualan, dan tiada apa yang dijalankan sehingga anda meluluskannya di situ; anda juga boleh memperhalus atau menolaknya. Penugasan tiket sahaja juga tidak memulakan larian.",
         links: [{ label: "Ikuti aliran contoh", href: "/ms-MY/#workflows" }],
       },
       {

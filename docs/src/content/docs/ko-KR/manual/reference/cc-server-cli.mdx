@@ -2,7 +2,7 @@
 title: cc_server CLI와 백업
 description: CLI 플래그, 환경 변수, 하위 명령, 종료 코드, 데이터 디렉터리 구조, 백업 스냅샷 형식, 검증, 전송 경로입니다.
 slug: ko-KR/매뉴얼/레퍼런스/cc-server-cli
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 CLI 플래그가 환경 변수보다 우선하고, 환경 변수가 `.env`보다 우선하며, 그 밖에는 기본값이 적용됩니다. **알 수 없는 플래그는 조용히 무시됩니다**(잘못된 `--code-mode-*` 값은 예외로 `78`로 종료합니다).
@@ -54,11 +54,11 @@ CLI 플래그가 환경 변수보다 우선하고, 환경 변수가 `.env`보다
 기본값: `~/Library/Application Support/control-center`(macOS), `%APPDATA%\control-center`(Windows), `$XDG_DATA_HOME/control-center`(Linux). `0700`으로 유지됩니다.
 
 - **핵심:** `global.db`, `server_identity.json`, `secrets.json`(`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **워크스페이스별(`<workspaceId>/`):** `workspace.db`, `code_index.db` *(재구축됨)*, `cache.db` *(재구축됨)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **워크스페이스별(`<workspaceId>/`):** `workspace.db`, `code_index.db` *(재구축됨)*, `cache.db` *(재구축됨)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## 백업, 내보내기, 가져오기
 
-모든 백업은 실행 중인 SQLite `VACUUM INTO`를 사용하며 **데이터베이스만, 암호화되지 않은 상태로** 포함합니다(`secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `meetings/`는 절대 포함하지 않음).
+모든 백업은 실행 중인 SQLite `VACUUM INTO`를 사용하며 **데이터베이스만, 암호화되지 않은 상태로** 포함합니다(`secrets.json`, `blobs/`, `skills/`, `chat_credentials/`, `meetings/`는 절대 포함하지 않음).
 
 | 산출물 | 경로 | 작업(데스크톱/웹 전용; 휴대폰 차단) |
 | --- | --- | --- |

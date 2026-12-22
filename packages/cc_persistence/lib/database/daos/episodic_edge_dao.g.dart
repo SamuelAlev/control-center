@@ -4,9 +4,6 @@ part of 'episodic_edge_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$EpisodicEdgeDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $MemoryFactsTableTable get memoryFactsTable =>
       attachedDatabase.memoryFactsTable;
   $EpisodicEdgesTableTable get episodicEdgesTable =>
@@ -17,13 +14,6 @@ mixin _$EpisodicEdgeDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
 class EpisodicEdgeDaoManager {
   final _$EpisodicEdgeDaoMixin _db;
   EpisodicEdgeDaoManager(this._db);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$MemoryFactsTableTableTableManager get memoryFactsTable =>
       $$MemoryFactsTableTableTableManager(
         _db.attachedDatabase,

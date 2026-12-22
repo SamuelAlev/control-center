@@ -218,10 +218,10 @@ abstract class AppLocalizations {
   /// **'This run is no longer available'**
   String get agentActivityRunUnavailable;
 
-  /// No description provided for @agentActivitySubagentOf.
+  /// Header of a run in the agent activity editor tab when the run was started inside another run. agent is the name of the run that started it
   ///
   /// In en, this message translates to:
-  /// **'Subagent of {agent}'**
+  /// **'Sub-agent of {agent}'**
   String agentActivitySubagentOf(String agent);
 
   /// No description provided for @agentActivityUnsupported.
@@ -341,13 +341,13 @@ abstract class AppLocalizations {
   /// No description provided for @agentPermissionsSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Decide what agents can do on their own, must ask about first, or can never do — per workspace, agent, or space.'**
+  /// **'Decide what agents can do on their own, must ask about first, or can never do — per workspace or space.'**
   String get agentPermissionsSettingsDescription;
 
   /// No description provided for @agentPermissionsMatrixDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a decision for each kind of effect. Rules cascade: space overrides agent overrides workspace overrides mode preset. The most specific rule wins.'**
+  /// **'Set a decision for each kind of effect. Rules cascade: space overrides workspace overrides mode preset. The most specific rule wins.'**
   String get agentPermissionsMatrixDescription;
 
   /// No description provided for @guardrailLoading.
@@ -368,35 +368,17 @@ abstract class AppLocalizations {
   /// **'Workspace'**
   String get guardrailScopeWorkspace;
 
-  /// No description provided for @guardrailScopeAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get guardrailScopeAgent;
-
   /// No description provided for @guardrailScopeSpace.
   ///
   /// In en, this message translates to:
   /// **'Space'**
   String get guardrailScopeSpace;
 
-  /// No description provided for @guardrailSelectAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an agent'**
-  String get guardrailSelectAgent;
-
   /// No description provided for @guardrailSelectSpace.
   ///
   /// In en, this message translates to:
   /// **'Select a space'**
   String get guardrailSelectSpace;
-
-  /// No description provided for @guardrailNoAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents in this workspace yet.'**
-  String get guardrailNoAgents;
 
   /// No description provided for @guardrailNoSpaces.
   ///
@@ -1286,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'e.g. git push origin main'**
   String get guardrailProbeCommandHint;
 
-  /// No description provided for @guardrailProbeAgentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent (optional)'**
-  String get guardrailProbeAgentLabel;
-
   /// No description provided for @guardrailProbeSpaceLabel.
   ///
   /// In en, this message translates to:
@@ -1369,18 +1345,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open activity'**
   String get openAgentActivity;
-
-  /// No description provided for @orgChart.
-  ///
-  /// In en, this message translates to:
-  /// **'Org chart'**
-  String get orgChart;
-
-  /// No description provided for @orgChartEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents yet'**
-  String get orgChartEmpty;
 
   /// No description provided for @navCalendar.
   ///
@@ -2534,12 +2498,6 @@ abstract class AppLocalizations {
   /// **'Open in which editor?'**
   String get openInEditorPrompt;
 
-  /// No description provided for @ideNotInstalled.
-  ///
-  /// In en, this message translates to:
-  /// **'Not installed'**
-  String get ideNotInstalled;
-
   /// No description provided for @openInIde.
   ///
   /// In en, this message translates to:
@@ -3212,12 +3170,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get import;
 
-  /// No description provided for @noMatchingAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents match your filter'**
-  String get noMatchingAgents;
-
   /// Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.
   ///
   /// In en, this message translates to:
@@ -3265,6 +3217,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete ticket'**
   String get deleteTicket;
+
+  /// Beside the disabled Start with AI button of a ticket that belongs to no space
+  ///
+  /// In en, this message translates to:
+  /// **'No space to work in'**
+  String get ticketStartNeedsSpace;
+
+  /// Button on a ticket: starts a conversation in the ticket's space where an AI works the ticket with the workspace's default model
+  ///
+  /// In en, this message translates to:
+  /// **'Start with AI'**
+  String get ticketStartWithAi;
+
+  /// Button on a ticket already started with AI: opens its conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get ticketOpenConversation;
+
+  /// Dialog title when a ticket cannot be started with AI because the workspace has no default model
+  ///
+  /// In en, this message translates to:
+  /// **'No default model'**
+  String get ticketStartNoModelTitle;
+
+  /// Dialog body for the same refusal
+  ///
+  /// In en, this message translates to:
+  /// **'Starting a ticket with AI uses the workspace\'s default model, and none is set. Pick one in Settings, then start again.'**
+  String get ticketStartNoModelBody;
+
+  /// Dialog button that opens Settings → Workspace → Models
+  ///
+  /// In en, this message translates to:
+  /// **'Open model settings'**
+  String get ticketStartOpenModels;
 
   /// Confirmation body when deleting a ticket
   ///
@@ -3343,18 +3331,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue if this step fails'**
   String get nodeConfigContinueOnFail;
-
-  /// No description provided for @nodeConfigTeamId.
-  ///
-  /// In en, this message translates to:
-  /// **'Team ID'**
-  String get nodeConfigTeamId;
-
-  /// No description provided for @nodeConfigDispatchMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Dispatch mode'**
-  String get nodeConfigDispatchMode;
 
   /// No description provided for @nodeConfigOutputSchema.
   ///
@@ -4106,12 +4082,6 @@ abstract class AppLocalizations {
   /// **'note'**
   String get activityTargetNote;
 
-  /// No description provided for @activityTargetOrchestration.
-  ///
-  /// In en, this message translates to:
-  /// **'orchestration'**
-  String get activityTargetOrchestration;
-
   /// No description provided for @activityTargetPipelineRun.
   ///
   /// In en, this message translates to:
@@ -4129,12 +4099,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'plan'**
   String get activityTargetPlan;
-
-  /// No description provided for @activityTargetPlaybook.
-  ///
-  /// In en, this message translates to:
-  /// **'playbook'**
-  String get activityTargetPlaybook;
 
   /// No description provided for @activityTargetPullRequest.
   ///
@@ -4406,6 +4370,12 @@ abstract class AppLocalizations {
   /// **'Updated an action item'**
   String get activityUpdatedActionItem;
 
+  /// Activity log sentence (audit action workspace_settings.adoptFirstPick): a member picked a model in a conversation of a workspace with no default model, so that pick became the workspace default; the details name the op it came through (via)
+  ///
+  /// In en, this message translates to:
+  /// **'Picked a model that became the workspace default'**
+  String get activityAdoptedFirstModelPick;
+
   /// Locale string for adRulesCount
   ///
   /// In en, this message translates to:
@@ -4417,12 +4387,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adapter'**
   String get adapter;
-
-  /// No description provided for @adapterLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Adapter'**
-  String get adapterLabel;
 
   /// Adapters
   ///
@@ -4459,12 +4423,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a suggestion'**
   String get addASuggestion;
-
-  /// Add agents
-  ///
-  /// In en, this message translates to:
-  /// **'Add agents'**
-  String get addAgents;
 
   /// Add emoji
   ///
@@ -4592,17 +4550,53 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 conversation} other{{count} conversations}}'**
   String conversationCount(int count);
 
-  /// Agent count label
+  /// Sidebar caption of a conversation whose child conversations are folded away: how many of them are running
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
-  String agentCount(int count);
+  /// **'{count, plural, =1{1 working} other{{count} working}}'**
+  String conversationChildrenRunning(int count);
 
-  /// Agent MD Path
+  /// Sidebar menu action: unfold the child conversations under this conversation
   ///
   /// In en, this message translates to:
-  /// **'Agent MD path'**
-  String get agentMdPath;
+  /// **'Show child conversations'**
+  String get conversationShowChildren;
+
+  /// Sidebar menu action: fold away the child conversations under this conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Hide child conversations'**
+  String get conversationHideChildren;
+
+  /// Screen-reader label of a sidebar conversation row's overflow menu
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {title}'**
+  String conversationTreeMenu(String title);
+
+  /// Screen-reader label of the breadcrumb that opens a child conversation's parent conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Open {parent}'**
+  String childConversationOpenParent(String parent);
+
+  /// Breadcrumb text (a noun phrase) in a child conversation's header while the parent conversation's title is not loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Parent conversation'**
+  String get childConversationParent;
+
+  /// Button (a verb) in a child conversation's header: closes it for good (its run stops, its pending wakes are cancelled, the parent can no longer write to it)
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get childConversationClose;
+
+  /// Heading (a noun) of the task a child conversation was started with, pinned above its messages
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get childConversationTask;
 
   /// Agent name
   ///
@@ -4610,29 +4604,11 @@ abstract class AppLocalizations {
   /// **'Agent name'**
   String get agentName;
 
-  /// Agent title
-  ///
-  /// In en, this message translates to:
-  /// **'Agent title'**
-  String get agentTitle;
-
-  /// Agent updated.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent updated.'**
-  String get agentUpdated;
-
   /// Agents
   ///
   /// In en, this message translates to:
   /// **'Agents'**
   String get agents;
-
-  /// No description provided for @agentsMentionSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents'**
-  String get agentsMentionSection;
 
   /// No description provided for @usersMentionSection.
   ///
@@ -4687,12 +4663,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get all;
-
-  /// All agents are already in this space.
-  ///
-  /// In en, this message translates to:
-  /// **'All agents are already in this space.'**
-  String get allAgentsAlreadyInSpace;
 
   /// All commits
   ///
@@ -4880,12 +4850,6 @@ abstract class AppLocalizations {
   /// **'Attach image'**
   String get attachImage;
 
-  /// No description provided for @attachedAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Attached agents'**
-  String get attachedAgents;
-
   /// Audio input
   ///
   /// In en, this message translates to:
@@ -5035,12 +4999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose code font'**
   String get chooseCodeFont;
-
-  /// Choose your agent runner.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your agent runner.'**
-  String get chooseRunner;
 
   /// Clear
   ///
@@ -5264,12 +5222,6 @@ abstract class AppLocalizations {
   /// **'Confidence: {percent}%'**
   String confidenceLabel(int percent);
 
-  /// No description provided for @configureAgentIdentities.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure agent identities, prompts, skills and view runs.'**
-  String get configureAgentIdentities;
-
   /// No description provided for @configuredLabel.
   ///
   /// In en, this message translates to:
@@ -5305,18 +5257,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content (Markdown)'**
   String get contentMarkdown;
-
-  /// Locale string for contextWindowSize
-  ///
-  /// In en, this message translates to:
-  /// **'Context window size'**
-  String get contextWindowSize;
-
-  /// Preset chip that restores the selected model's context window
-  ///
-  /// In en, this message translates to:
-  /// **'Model · {size}'**
-  String modelContextChip(String size);
 
   /// Continue
   ///
@@ -5408,12 +5348,6 @@ abstract class AppLocalizations {
   /// **'Current participants'**
   String get currentParticipants;
 
-  /// No description provided for @customSystemPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom system prompt for this agent...'**
-  String get customSystemPrompt;
-
   /// Relative time: days ago with ICU plural
   ///
   /// In en, this message translates to:
@@ -5431,18 +5365,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
-
-  /// Delete agent
-  ///
-  /// In en, this message translates to:
-  /// **'Delete agent'**
-  String get deleteAgent;
-
-  /// Delete agent confirmation
-  ///
-  /// In en, this message translates to:
-  /// **'Delete \"{name}\"? This cannot be undone.'**
-  String deleteAgentConfirm(String name);
 
   /// Delete space
   ///
@@ -5527,12 +5449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detected runners'**
   String get detectedRunners;
-
-  /// No description provided for @detectingAdapters.
-  ///
-  /// In en, this message translates to:
-  /// **'Detecting adapters…'**
-  String get detectingAdapters;
 
   /// Detecting input devices…
   ///
@@ -5726,23 +5642,11 @@ abstract class AppLocalizations {
   /// **'e.g. SamuelAlev'**
   String get egSamuelAlev;
 
-  /// No description provided for @egSoftwareArchitect.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Software Architect'**
-  String get egSoftwareArchitect;
-
   /// No description provided for @egTheVerge.
   ///
   /// In en, this message translates to:
   /// **'e.g. The Verge'**
   String get egTheVerge;
-
-  /// Locale string for egTokenLimit
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. 128000'**
-  String get egTokenLimit;
 
   /// Embedding model install failure
   ///
@@ -5852,18 +5756,6 @@ abstract class AppLocalizations {
   /// **'Enabled'**
   String get enabled;
 
-  /// Error creating a new agent
-  ///
-  /// In en, this message translates to:
-  /// **'Error creating agent: {error}'**
-  String errorCreatingAgent(String error);
-
-  /// Error deleting an agent
-  ///
-  /// In en, this message translates to:
-  /// **'Error deleting agent: {error}'**
-  String errorDeletingAgent(String error);
-
   /// Error message with detail
   ///
   /// In en, this message translates to:
@@ -5923,12 +5815,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to load'**
   String get failedToLoad;
-
-  /// Error loading agents list
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load agents: {error}'**
-  String failedToLoadAgents(String error);
 
   /// Error loading newsfeed
   ///
@@ -6037,12 +5923,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files'**
   String get filesMentionSection;
-
-  /// No description provided for @filterAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter agents...'**
-  String get filterAgents;
 
   /// Placeholder text in the file filter field
   ///
@@ -6332,12 +6212,6 @@ abstract class AppLocalizations {
   /// **'Invite'**
   String get invite;
 
-  /// Invite agent
-  ///
-  /// In en, this message translates to:
-  /// **'Invite agent'**
-  String get inviteAgent;
-
   /// No description provided for @isolateAgentExecution.
   ///
   /// In en, this message translates to:
@@ -6373,12 +6247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Focus search'**
   String get keybindingFocusSearch;
-
-  /// Locale string for keybindingNewAgent
-  ///
-  /// In en, this message translates to:
-  /// **'New agent'**
-  String get keybindingNewAgent;
 
   /// Locale string for keybindingNewWorkspace
   ///
@@ -6572,23 +6440,11 @@ abstract class AppLocalizations {
   /// **'Level'**
   String get level;
 
-  /// No description provided for @loadingAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading agents…'**
-  String get loadingAgents;
-
   /// No description provided for @loadingModels.
   ///
   /// In en, this message translates to:
   /// **'Loading models…'**
   String get loadingModels;
-
-  /// No description provided for @loadingProviders.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading providers…'**
-  String get loadingProviders;
 
   /// No description provided for @logLevel.
   ///
@@ -6668,12 +6524,6 @@ abstract class AppLocalizations {
   /// **'Facts and policies will appear here as agents work.'**
   String get memoryDataHint;
 
-  /// No description provided for @memoryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory'**
-  String get memoryLabel;
-
   /// Short label for the merge pull request action button
   ///
   /// In en, this message translates to:
@@ -6691,6 +6541,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message… (@ to mention, / for commands)'**
   String get messagePlaceholder;
+
+  /// Title of the dialog that picks the model and reasoning effort a conversation runs on
+  ///
+  /// In en, this message translates to:
+  /// **'Model and effort'**
+  String get runSettingsDialogTitle;
+
+  /// No description provided for @runSettingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get runSettingsSearchHint;
+
+  /// First row of the model dialog: the conversation keeps no model of its own and runs on the workspace default
+  ///
+  /// In en, this message translates to:
+  /// **'Use workspace default'**
+  String get runSettingsUseDefault;
+
+  /// No description provided for @runSettingsNoDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace default is set'**
+  String get runSettingsNoDefault;
+
+  /// No description provided for @runSettingsNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No models are available. Connect a provider in Settings.'**
+  String get runSettingsNoModels;
+
+  /// No description provided for @runSettingsEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get runSettingsEffort;
+
+  /// No description provided for @runSettingsEffortSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort for {model}'**
+  String runSettingsEffortSemantics(String model);
+
+  /// Screen reader label of a model row: the model's name and the lane (adapter) it runs on
+  ///
+  /// In en, this message translates to:
+  /// **'{model}, {lane}'**
+  String runSettingsModelRowSemantics(String model, String lane);
+
+  /// Composer chip label when neither the conversation nor the workspace names a model
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get runSettingsChoose;
+
+  /// Composer model chip for the server owner while no model can run in the workspace (the server lists none); clicking it opens Settings → Server → Model providers
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to a provider'**
+  String get composerProviderSignInChip;
+
+  /// Composer model chip for someone other than the server owner while no model can run in the workspace (the server lists none); they cannot connect a provider themselves
+  ///
+  /// In en, this message translates to:
+  /// **'No model available'**
+  String get composerProviderMissingChip;
+
+  /// Notice above the composer, shown to the server owner while the server lists no model for this workspace
+  ///
+  /// In en, this message translates to:
+  /// **'No model can run in this workspace yet. Sign in to a model provider to chat with an agent.'**
+  String get composerProviderNoticeOwner;
+
+  /// Notice above the composer, shown to anyone other than the server owner while the server lists no model for this workspace; only the server owner may connect a provider
+  ///
+  /// In en, this message translates to:
+  /// **'No model can run in this workspace yet. Ask the server owner to sign in to a model provider so you can chat with an agent.'**
+  String get composerProviderNoticeMember;
+
+  /// Button (a verb phrase) in the composer's no-provider notice: opens the model providers in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open providers'**
+  String get composerProviderNoticeAction;
+
+  /// Tooltip of the disabled send button while the server lists no model for this workspace; the draft is kept
+  ///
+  /// In en, this message translates to:
+  /// **'No model can run in this workspace'**
+  String get composerProviderSendBlocked;
+
+  /// Notice above the composer while the server's model list could not be read (or every provider's list failed), so it is unknown whether a model can run; sending is not blocked. Shown with a button that reads the list again
+  ///
+  /// In en, this message translates to:
+  /// **'The list of models this workspace can run could not be read. You can still send a message.'**
+  String get composerModelsUnknownNotice;
+
+  /// Button (a verb phrase) in the composer's model notice: reads the list of models the workspace can run again, for a provider connected elsewhere since
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get composerProviderCheckAgain;
+
+  /// Model picker: shown instead of the list when it is empty only because the server could not read the providers' model lists (not because none is connected); a Retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'The model providers could not be read just now, so no model can be listed. Try again.'**
+  String get runSettingsModelsUnreadable;
+
+  /// Model picker: a quiet line under the list while the model lists of some providers or CLI lanes could not be read just now (for example Claude Code's model check failed), so the list shows only what could be read; a Retry button follows that reads them again
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the models of {lanes}.'**
+  String runSettingsLanesUnread(String lanes);
+
+  /// No description provided for @runSettingsChipSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}. Change model and effort'**
+  String runSettingsChipSemantics(String model);
+
+  /// No description provided for @runSettingsChipSemanticsEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}, effort: {effort}. Change model and effort'**
+  String runSettingsChipSemanticsEffort(String model, String effort);
+
+  /// No description provided for @runSettingsDefaultTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (workspace default)'**
+  String runSettingsDefaultTooltip(String label);
+
+  /// Refusal (data.kind conversation_archived) of a message, retry or agent start in an archived conversation or in a conversation whose tree or space was archived; the draft is kept
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is archived. Unarchive it to start its agent again.'**
+  String get refusalConversationArchived;
+
+  /// Refusal (data.kind space_archived): a new conversation, thread, fork or reopened conversation, or any message or run, in a space that is archived; restoring the space lifts it
+  ///
+  /// In en, this message translates to:
+  /// **'This space is archived. Restore it to start its agents again.'**
+  String get refusalSpaceArchived;
+
+  /// Toast after the first model picked for a conversation in a workspace with no default model became that workspace's default. 'Settings → Workspace → Models' must match the nav labels settingsScopeWorkspace and settingsModelsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'This model is now the workspace default. Change it in Settings → Workspace → Models.'**
+  String get runSettingsBecameWorkspaceDefault;
+
+  /// Status of a child conversation whose next run, or a message to it, is held because a person stopped it; nothing runs until a person resumes it
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get childStateHeld;
+
+  /// Status of a child conversation whose next run, or a message to it, waits for something that clears by itself or expires (a budget, a person's take-over of the worktree, a rate cap); the reason shows next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get childStateWaiting;
+
+  /// Refusal shown when a run (a message, a schedule, a pipeline, a ticket's AI start) cannot start because neither the conversation nor the workspace names a model. 'Settings → Workspace → Models' must match the nav labels settingsScopeWorkspace and settingsModelsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No model is set. Choose one for this conversation, or set a workspace default in Settings → Workspace → Models.'**
+  String get runSettingsMissing;
+
+  /// Refusal (data.kind agent_depth_exceeded): a child conversation at the deepest level tried to start another
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation this deep cannot start another.'**
+  String get refusalAgentDepthExceeded;
+
+  /// Refusal (data.kind agent_roster_full): the conversation tree already has as many open child conversations as it may; closing one frees a place
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has as many child conversations as it can hold. Close one first.'**
+  String get refusalAgentRosterFull;
+
+  /// No description provided for @refusalAgentMessageTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is too long to send to an agent.'**
+  String get refusalAgentMessageTooLong;
+
+  /// No description provided for @refusalAgentRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many messages to that agent at once. Wait a moment and try again.'**
+  String get refusalAgentRateLimited;
+
+  /// No description provided for @refusalAgentReplyCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Those agents are already waiting on each other.'**
+  String get refusalAgentReplyCycle;
+
+  /// No description provided for @refusalAgentBadReply.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer does not match an open question.'**
+  String get refusalAgentBadReply;
+
+  /// No description provided for @refusalAgentQuestionAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'That question already has its answer.'**
+  String get refusalAgentQuestionAnswered;
+
+  /// Refusal (data.kind agent_title_taken): a child conversation title already used in this conversation tree
+  ///
+  /// In en, this message translates to:
+  /// **'Another child conversation here already has that title.'**
+  String get refusalAgentTitleTaken;
+
+  /// Refusal (data.kind agent_title_invalid) and rename dialog validation: a child conversation title that is empty, too long, or one of the reserved addresses parent, all and you (kept in English: they are the words agents address each other by)
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation\'s title must be 1 to 80 characters and cannot be parent, all or you.'**
+  String get refusalAgentTitleInvalid;
+
+  /// Refusal (agent_unknown_title): a message addressed to a child conversation by a title that names none
+  ///
+  /// In en, this message translates to:
+  /// **'No child conversation here has that title.'**
+  String get refusalAgentUnknownTitle;
+
+  /// Refusal (data.kind agent_child_closed): writing to a child conversation that was closed
+  ///
+  /// In en, this message translates to:
+  /// **'That child conversation is closed and takes no more messages.'**
+  String get refusalAgentChildClosed;
+
+  /// Refusal (data.kind conversation_not_child): stopping or closing a conversation that is not a child conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Only a child conversation can be stopped or closed this way.'**
+  String get refusalConversationNotChild;
+
+  /// Refusal (data.kind conversation_child_mode): changing a child conversation's mode, or typing /plan in it
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation\'s mode cannot be changed.'**
+  String get refusalConversationChildMode;
+
+  /// Refusal (data.kind conversation_child_target): a child conversation picked as a schedule, wake rule, goal, ticket or chat-bridge target
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation cannot be used here. Pick the conversation it belongs to.'**
+  String get refusalConversationChildTarget;
+
+  /// Refusal (data.kind conversation_child_archive): archiving a child conversation on its own
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation is archived with the conversation it belongs to. Close it instead.'**
+  String get refusalConversationChildArchive;
+
+  /// Refusal (data.kind plan_already_decided): approving or rejecting a plan someone already decided
+  ///
+  /// In en, this message translates to:
+  /// **'This plan was already approved, rejected or replaced.'**
+  String get refusalPlanAlreadyDecided;
+
+  /// Refusal (pipeline_run_not_yours): raising a pipeline run's cost cap belongs to the person the run acts for (a workspace admin for a run that acts for no one)
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person this run acts for can change it.'**
+  String get refusalPipelineRunNotYours;
+
+  /// Refusal (data.kind pipeline_cap_invalid) of raising a pipeline run's cost cap: the amount is not allowed. ceiling is the highest cap, formatted as money
+  ///
+  /// In en, this message translates to:
+  /// **'The new cap must be above the current cap and what was spent, and at most {ceiling}.'**
+  String refusalPipelineCapInvalid(String ceiling);
+
+  /// Refusal (pipeline_cap_changed) of raising a pipeline run's cost cap: another raise landed first
+  ///
+  /// In en, this message translates to:
+  /// **'Someone raised the cap first. Check the new cap and try again.'**
+  String get refusalPipelineCapChanged;
+
+  /// Shown when a workspace setting the server owns is refused (data.kind workspace_setting_reserved).
+  ///
+  /// In en, this message translates to:
+  /// **'The server keeps this setting; it cannot be changed here.'**
+  String get refusalWorkspaceSettingReserved;
+
+  /// Refusal (data.kind agent_turn_ceiling): the conversations of one tree reached the per-turn message ceiling
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation and its child conversations have sent as many messages as one turn allows. Try again after the main conversation\'s next turn starts.'**
+  String get refusalAgentTurnCeiling;
+
+  /// Refusal (data.kind agent_bus_busy): the tree's message bus stayed busy too long; trying again works
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation and its child conversations are busy. Try again in a moment.'**
+  String get refusalAgentBusBusy;
+
+  /// Refusal (data.kind run_settings_unavailable): the chosen model or lane is not one the workspace can run
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace cannot run that model anymore. Choose another model and try again.'**
+  String get refusalRunSettingsUnavailable;
+
+  /// Refusal (data.kind run_settings_unavailable, data.source workspace_default): the conversation has no model of its own and the workspace default names a model or lane this server cannot run (for example Claude Code is not installed on it)
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace default model cannot run on this server. Choose a model for this conversation, or change the default in Settings → Workspace → Models.'**
+  String get refusalRunSettingsDefaultUnavailable;
+
+  /// Refusal (data.kind model_override_invalid): a model override that is not a known lane and model
+  ///
+  /// In en, this message translates to:
+  /// **'That model is not one this server knows. Choose a model from the list.'**
+  String get refusalModelOverrideInvalid;
+
+  /// Refusal (data.kind workspace_budget_invalid): a workspace budget value out of range
+  ///
+  /// In en, this message translates to:
+  /// **'That budget is not valid. Check the monthly limit and the warning threshold.'**
+  String get refusalWorkspaceBudgetInvalid;
+
+  /// Refusal (data.kind goal_checker_unavailable): a goal checker the workspace cannot run
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace cannot run that checker model. Choose another checker.'**
+  String get refusalGoalCheckerUnavailable;
+
+  /// Refusal (data.kind conversation_child_fork): forking a child conversation
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation cannot be forked. Fork its main conversation instead.'**
+  String get refusalConversationChildFork;
+
+  /// Refusal (data.kind approval_authority_required): answering an approval someone else must answer
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person this agent works for, or a workspace admin, can answer this request.'**
+  String get refusalApprovalAuthorityRequired;
+
+  /// Refusal (data.kind person_answers_every_time): storing an allow rule for an action class a person answers every time
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of action always asks. A rule cannot allow it.'**
+  String get refusalPersonAnswersEveryTime;
+
+  /// Shown instead of the Raise cap action when a run's cap is already the highest allowed
+  ///
+  /// In en, this message translates to:
+  /// **'{cap} is the highest cap a run can have.'**
+  String raiseCapAtMaximum(String cap);
+
+  /// No description provided for @refusalTicketAlreadyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket was already started with AI.'**
+  String get refusalTicketAlreadyStarted;
+
+  /// No description provided for @refusalTicketClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed ticket cannot be started with AI.'**
+  String get refusalTicketClosed;
+
+  /// No description provided for @refusalTicketSpaceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket has no space to start a conversation in.'**
+  String get refusalTicketSpaceMissing;
 
   /// No description provided for @navConversations.
   ///
@@ -6745,12 +6967,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get name;
-
-  /// No description provided for @nameAndTitleRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Name and title are required.'**
-  String get nameAndTitleRequired;
 
   /// Locale string for nameAndUrlRequired
   ///
@@ -6860,12 +7076,6 @@ abstract class AppLocalizations {
   /// **'No active workspace with a GitHub repo.'**
   String get noActiveWorkspaceGithub;
 
-  /// No description provided for @noAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents'**
-  String get noAgents;
-
   /// Locale string for noArticlesYet
   ///
   /// In en, this message translates to:
@@ -6944,12 +7154,6 @@ abstract class AppLocalizations {
   /// **'No messages yet'**
   String get noMessagesYet;
 
-  /// No description provided for @noModelsAdvertised.
-  ///
-  /// In en, this message translates to:
-  /// **'No models advertised by this adapter.'**
-  String get noModelsAdvertised;
-
   /// No description provided for @noOpenPullRequests.
   ///
   /// In en, this message translates to:
@@ -6997,12 +7201,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No working memory notes yet.'**
   String get noWorkingMemory;
-
-  /// No description provided for @noneAllRoles.
-  ///
-  /// In en, this message translates to:
-  /// **'None (all roles)'**
-  String get noneAllRoles;
 
   /// Not available status label
   ///
@@ -7487,12 +7685,6 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get openStatus;
 
-  /// Optional persona description
-  ///
-  /// In en, this message translates to:
-  /// **'Optional persona description'**
-  String get optionalPersonaDescription;
-
   /// No description provided for @otherLabel.
   ///
   /// In en, this message translates to:
@@ -7540,12 +7732,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste value here'**
   String get pasteValueHere;
-
-  /// Locale string for persona
-  ///
-  /// In en, this message translates to:
-  /// **'Persona'**
-  String get persona;
 
   /// Policies
   ///
@@ -8099,12 +8285,6 @@ abstract class AppLocalizations {
   /// **'No access'**
   String get repoNoAccessBadge;
 
-  /// No description provided for @reportsTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Reports to'**
-  String get reportsTo;
-
   /// Section label with repo count
   ///
   /// In en, this message translates to:
@@ -8164,12 +8344,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requested changes'**
   String get requestedChanges;
-
-  /// Label for required role dropdown in policy edit
-  ///
-  /// In en, this message translates to:
-  /// **'Required role (optional)'**
-  String get requiredRoleOptional;
 
   /// Requirements
   ///
@@ -8290,12 +8464,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Runs'**
   String get runs;
-
-  /// Runs label
-  ///
-  /// In en, this message translates to:
-  /// **'Runs'**
-  String get runsLabel;
 
   /// Label for the native sandbox backend
   ///
@@ -8447,12 +8615,6 @@ abstract class AppLocalizations {
   /// **'Search in diff…'**
   String get searchInDiffHint;
 
-  /// No description provided for @searchOrTypeModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search or type a model name…'**
-  String get searchOrTypeModel;
-
   /// Locale string for searchPlaceholder
   ///
   /// In en, this message translates to:
@@ -8471,30 +8633,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 second ago} other{{count} seconds ago}}'**
   String secondsAgo(int count);
 
-  /// Select adapter
-  ///
-  /// In en, this message translates to:
-  /// **'Select adapter'**
-  String get selectAdapter;
-
-  /// No description provided for @selectAdapterFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an adapter first'**
-  String get selectAdapterFirst;
-
-  /// No description provided for @selectAgentToReportTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Select agent to report to…'**
-  String get selectAgentToReportTo;
-
-  /// Select an agent
-  ///
-  /// In en, this message translates to:
-  /// **'Select an agent'**
-  String get selectAnAgent;
-
   /// Select a conversation
   ///
   /// In en, this message translates to:
@@ -8506,12 +8644,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select'**
   String get selectLabel;
-
-  /// Select a runner
-  ///
-  /// In en, this message translates to:
-  /// **'Select a runner'**
-  String get selectRunner;
 
   /// Semantic search
   ///
@@ -8602,6 +8734,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources'**
   String get skillsSourcesTab;
+
+  /// Skills settings rail heading: skills installed in the workspace
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get skillsGroupWorkspace;
+
+  /// Skills settings rail heading: skills the workspace's repositories ship
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories'**
+  String get skillsGroupRepositories;
+
+  /// Note on a repository skill in Skills settings
+  ///
+  /// In en, this message translates to:
+  /// **'This skill ships in {repo}, so it changes there. Every run in this workspace can use it.'**
+  String skillsRepoSkillReadOnly(String repo);
 
   /// Disclaimer on the skill sources panel
   ///
@@ -8849,12 +8999,6 @@ abstract class AppLocalizations {
   /// **'This skill was quarantined by the scanner. Installing it runs code on your machine. Only continue if you trust the source and have reviewed the findings.'**
   String get skillQuarantineWarning;
 
-  /// No description provided for @skillDetachedFromAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Quarantined and detached from agents: {agents}'**
-  String skillDetachedFromAgents(String agents);
-
   /// No description provided for @skillNotScanned.
   ///
   /// In en, this message translates to:
@@ -9041,12 +9185,6 @@ abstract class AppLocalizations {
   /// **'Sandbox'**
   String get onboardingStepSandbox;
 
-  /// Onboarding progress-bar label for the adapter step
-  ///
-  /// In en, this message translates to:
-  /// **'Adapter'**
-  String get onboardingStepAdapter;
-
   /// Onboarding progress-bar label for the optional voice step
   ///
   /// In en, this message translates to:
@@ -9064,12 +9202,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopped'**
   String get stopped;
-
-  /// Locale string for strictIdentityCheck
-  ///
-  /// In en, this message translates to:
-  /// **'Strict identity check'**
-  String get strictIdentityCheck;
 
   /// Success
   ///
@@ -9118,12 +9250,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System prompt'**
   String get systemPrompt;
-
-  /// No description provided for @systemPromptLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'System prompt'**
-  String get systemPromptLabel;
 
   /// Talk to Control Center.
   ///
@@ -9244,12 +9370,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get unknownAuthor;
-
-  /// Unnamed agent
-  ///
-  /// In en, this message translates to:
-  /// **'Unnamed agent'**
-  String get unnamedAgent;
 
   /// Generic update button label
   ///
@@ -9461,6 +9581,12 @@ abstract class AppLocalizations {
   /// **'How should the AI structure and emphasize these notes?'**
   String get meetingTemplateInstructionsHint;
 
+  /// Author label of an agent turn that records no model (one written before turns carried their model)
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get agentAssistant;
+
   /// Working memory
   ///
   /// In en, this message translates to:
@@ -9485,11 +9611,11 @@ abstract class AppLocalizations {
   /// **'Workspaces'**
   String get workspaces;
 
-  /// No description provided for @writePrivateNotes.
+  /// Hint in the editor of a conversation's working memory, in the IDE General sidebar
   ///
   /// In en, this message translates to:
-  /// **'Write private notes, observations, plans...'**
-  String get writePrivateNotes;
+  /// **'Notes, observations and plans the runs of this conversation keep between turns…'**
+  String get conversationWorkingMemoryHint;
 
   /// No description provided for @writeSkillContent.
   ///
@@ -10127,6 +10253,30 @@ abstract class AppLocalizations {
   /// **'Enter a whole number of 1 or more, or leave it empty for unlimited.'**
   String get pipelineRunSettingsMaxParallelInvalid;
 
+  /// Label of the pipeline editor field for the most a single run may spend, in whole US dollars
+  ///
+  /// In en, this message translates to:
+  /// **'Cost cap per run'**
+  String get pipelineRunSettingsCostCap;
+
+  /// Placeholder of the empty cost cap field
+  ///
+  /// In en, this message translates to:
+  /// **'No cap'**
+  String get pipelineRunSettingsCostCapHint;
+
+  /// Help under the pipeline cost cap field
+  ///
+  /// In en, this message translates to:
+  /// **'In dollars. A run that reaches it is held until someone raises its cap. Leave empty for no cap.'**
+  String get pipelineRunSettingsCostCapHelp;
+
+  /// Error under the pipeline cost cap field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero, up to {ceiling}, or leave it empty.'**
+  String pipelineRunSettingsCostCapInvalid(String ceiling);
+
   /// Section heading for the input fields list in run settings
   ///
   /// In en, this message translates to:
@@ -10511,210 +10661,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
   String relativeDaysAgo(int count);
 
-  /// Title for the teams settings screen
-  ///
-  /// In en, this message translates to:
-  /// **'Teams'**
-  String get teamsTitle;
-
-  /// Button to add a new team
-  ///
-  /// In en, this message translates to:
-  /// **'Add team'**
-  String get teamsAddTeam;
-
-  /// Error shown when the teams list fails to load
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load teams'**
-  String get teamsLoadError;
-
-  /// Title of the empty state when there are no teams
-  ///
-  /// In en, this message translates to:
-  /// **'No teams yet'**
-  String get teamsEmptyTitle;
-
-  /// Body of the empty state when there are no teams
-  ///
-  /// In en, this message translates to:
-  /// **'Group agents into teams so work assigned to a team routes through a leader who delegates.'**
-  String get teamsEmptyDescription;
-
-  /// Title of the create-team dialog
-  ///
-  /// In en, this message translates to:
-  /// **'New team'**
-  String get teamCreateTitle;
-
-  /// Title of the edit-team dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Edit team'**
-  String get teamEditTitle;
-
-  /// Label for the team name field
-  ///
-  /// In en, this message translates to:
-  /// **'Team name'**
-  String get teamNameLabel;
-
-  /// Placeholder for the team name field
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Frontend'**
-  String get teamNameHint;
-
-  /// Label for the team description field
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get teamDescriptionLabel;
-
-  /// Placeholder for the team description field
-  ///
-  /// In en, this message translates to:
-  /// **'What this team is responsible for'**
-  String get teamDescriptionHint;
-
-  /// Label for the team leader selector
-  ///
-  /// In en, this message translates to:
-  /// **'Leader'**
-  String get teamLeaderLabel;
-
-  /// Help text explaining the team leader's role
-  ///
-  /// In en, this message translates to:
-  /// **'The coordinator that receives team-assigned work and delegates to the best-suited member.'**
-  String get teamLeaderHelp;
-
-  /// Option for a team with no designated leader
-  ///
-  /// In en, this message translates to:
-  /// **'No leader'**
-  String get teamNoLeader;
-
-  /// Label for the team operating instructions field
-  ///
-  /// In en, this message translates to:
-  /// **'Operating instructions'**
-  String get teamInstructionsLabel;
-
-  /// Help text for the team operating instructions field
-  ///
-  /// In en, this message translates to:
-  /// **'Appended to the leader\'s briefing — team conventions, escalation rules, tone.'**
-  String get teamInstructionsHelp;
-
-  /// Placeholder for the optional team instructions field
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get teamInstructionsHint;
-
-  /// Toast shown after saving team changes
-  ///
-  /// In en, this message translates to:
-  /// **'Team saved'**
-  String get teamSaved;
-
-  /// Error shown when a team's members fail to load
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load members'**
-  String get teamMembersError;
-
-  /// Header label showing how many members a team has
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No members} =1{1 member} other{{count} members}}'**
-  String teamMemberCount(int count);
-
-  /// Button to add a member to a team
-  ///
-  /// In en, this message translates to:
-  /// **'Add member'**
-  String get teamAddMember;
-
-  /// Title of the add-member picker dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Add members'**
-  String get teamAddMemberTitle;
-
-  /// Confirm button in the add-member picker, reflecting the selection count
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Add} =1{Add 1} other{Add {count}}}'**
-  String teamAddMembersCount(int count);
-
-  /// Message when there are no more agents to add to a team
-  ///
-  /// In en, this message translates to:
-  /// **'Every agent is already on this team.'**
-  String get teamNoAgentsToAdd;
-
-  /// Tooltip for removing a member from a team
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from team'**
-  String get teamRemoveMember;
-
-  /// Badge marking the team leader in the member list
-  ///
-  /// In en, this message translates to:
-  /// **'Leader'**
-  String get teamLeaderBadge;
-
-  /// Fallback name for a member whose agent record is missing
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown agent'**
-  String get teamUnknownAgent;
-
-  /// Title of the empty state when a team has no members
-  ///
-  /// In en, this message translates to:
-  /// **'No members yet'**
-  String get teamMembersEmpty;
-
-  /// Body of the empty state when a team has no members
-  ///
-  /// In en, this message translates to:
-  /// **'Add agents so the leader has people to delegate to.'**
-  String get teamMembersEmptyDescription;
-
-  /// Prompt shown when no team is selected
-  ///
-  /// In en, this message translates to:
-  /// **'Select a team'**
-  String get teamSelectPrompt;
-
-  /// Body of the prompt shown when no team is selected
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a team from the list, or create a new one.'**
-  String get teamSelectPromptDescription;
-
-  /// Title of the delete-team confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Delete team?'**
-  String get teamDeleteTitle;
-
-  /// Body of the delete-team confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'{name} will be deleted. Its agents are not affected.'**
-  String teamDeleteBody(String name);
-
-  /// Tooltip on the leader indicator in the team roster
-  ///
-  /// In en, this message translates to:
-  /// **'Has a leader'**
-  String get teamHasLeaderTooltip;
-
   /// Sidebar entry for the pipelines settings screen
   ///
   /// In en, this message translates to:
@@ -10730,7 +10676,7 @@ abstract class AppLocalizations {
   /// Subtitle of the pipelines settings screen
   ///
   /// In en, this message translates to:
-  /// **'Drag-and-drop editor for the pipelines that orchestrate your agents.'**
+  /// **'Drag-and-drop editor for pipelines that chain agent runs, checks and approvals.'**
   String get pipelinesSubtitle;
 
   /// Button label to create a new pipeline
@@ -10889,12 +10835,6 @@ abstract class AppLocalizations {
   /// **'Add a trigger'**
   String get pipelineAddTrigger;
 
-  /// Node library entry for a pipeline trigger that fires on a domain event
-  ///
-  /// In en, this message translates to:
-  /// **'On event'**
-  String get pipelineOnEvent;
-
   /// Header for the node configuration panel
   ///
   /// In en, this message translates to:
@@ -10955,11 +10895,329 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get nodeConfigCallInputValue;
 
-  /// Accordion section title in the pipeline node settings panel: the agent that runs the node and the prompt it gets
+  /// Accordion section title in the pipeline node settings panel: the prompt the node's agent gets
   ///
   /// In en, this message translates to:
-  /// **'Agent and prompt'**
-  String get nodeSectionTask;
+  /// **'Prompt'**
+  String get pipelineNodeSectionPrompt;
+
+  /// Accordion section title in the settings panel of a pipeline node that runs an agent: the Agent nodes linked to it and the agent defined on the node itself
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get pipelineAgentsSection;
+
+  /// Empty state of the linked Agent nodes list in a pipeline node's settings
+  ///
+  /// In en, this message translates to:
+  /// **'No Agent node is linked. Drag from an Agent node\'s port to this node\'s bottom edge to link one.'**
+  String get pipelineAgentsNoneLinked;
+
+  /// Caption under a pipeline step's linked Agent nodes: the model and skills this step will actually run with once its linked Agent nodes and its own definition are combined. 'Runs with:' is a label; the text after the colon is a list (model · skills), not part of a sentence. model is a model name or the workspace default; skills a standalone phrase such as 'every skill' or '3 skills' (the same strings as the canvas tile), never inflected
+  ///
+  /// In en, this message translates to:
+  /// **'Runs with: {model} · {skills}'**
+  String pipelineAgentsResolved(String model, String skills);
+
+  /// Shown in place of a model name when a pipeline agent sets no model: the run uses the workspace default. A standalone noun phrase in the base form, lower case, shown after the label 'Runs with:'
+  ///
+  /// In en, this message translates to:
+  /// **'workspace default model'**
+  String get pipelineAgentModelWorkspaceDefault;
+
+  /// Model picker option of an agent in the pipeline editor that sets no model, so the run uses the workspace's default model.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace default model'**
+  String get pipelineAgentModelUnsetDefault;
+
+  /// Model picker option of an agent a pipeline node defines for itself that sets no model, so the model of the Agent nodes linked to the node applies.
+  ///
+  /// In en, this message translates to:
+  /// **'Model of the linked agents'**
+  String get pipelineAgentModelUnsetLinked;
+
+  /// Used when a pipeline agent does not limit its skills. A standalone noun phrase in the base form, lower case, shown after '·' on the canvas tile and in the resolved line; never inside a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'every skill'**
+  String get pipelineAgentSkillsAllShort;
+
+  /// How many skills a pipeline agent offers. A standalone noun phrase in the base form, lower case, shown after '·' on the canvas tile and in the resolved line; never inside a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no skills} =1{1 skill} other{{count} skills}}'**
+  String pipelineAgentSkillsSome(int count);
+
+  /// Heading of the inline agent definition in a pipeline node's settings, an alternative or addition to linked Agent nodes
+  ///
+  /// In en, this message translates to:
+  /// **'Define here'**
+  String get pipelineAgentDefineHere;
+
+  /// Help text under the 'Define here' heading
+  ///
+  /// In en, this message translates to:
+  /// **'Applies on top of the linked Agent nodes: its prompt comes after theirs, its model wins, and its skills are added to theirs.'**
+  String get pipelineAgentDefineHereHelp;
+
+  /// Shown on a linked agent row whose id names no Agent node
+  ///
+  /// In en, this message translates to:
+  /// **'Not an Agent node of this pipeline'**
+  String get pipelineAgentsNotAnAgent;
+
+  /// Tooltip: move a linked Agent node earlier in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get pipelineAgentsMoveUp;
+
+  /// Tooltip: move a linked Agent node later in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get pipelineAgentsMoveDown;
+
+  /// Tooltip: select the linked node on the canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Show node'**
+  String get pipelineAgentsOpen;
+
+  /// Tooltip: remove the link between an Agent node and a node that runs it
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get pipelineAgentsUnlink;
+
+  /// Settings panel title of a pipeline Agent node when its type has no display name
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get pipelineAgentNodeTitle;
+
+  /// Small label above an Agent node on the pipeline canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get pipelineAgentEyebrow;
+
+  /// Tooltip of an Agent node's output port on the pipeline canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to a node to link this agent'**
+  String get pipelineAgentDragToLink;
+
+  /// Screen reader label of an Agent node on the pipeline canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Agent node {name}'**
+  String pipelineAgentTileSemantics(String name);
+
+  /// Second line of an Agent node on the pipeline canvas: its model and how many skills it offers
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {skills}'**
+  String pipelineAgentTileSubtitle(String model, String skills);
+
+  /// Heading of the list of nodes an Agent node is linked to
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to'**
+  String get pipelineAgentUsedBy;
+
+  /// Empty state of that list
+  ///
+  /// In en, this message translates to:
+  /// **'No node runs this agent yet.'**
+  String get pipelineAgentUsedByNone;
+
+  /// Label of an Agent node's name field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get pipelineAgentName;
+
+  /// Placeholder of an Agent node's name field
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer'**
+  String get pipelineAgentNameHint;
+
+  /// Label of an Agent node's instructions field
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get pipelineAgentPrompt;
+
+  /// Help under an Agent node's instructions field
+  ///
+  /// In en, this message translates to:
+  /// **'Who the agent is and how it works. It comes before the prompt of each node that runs it.'**
+  String get pipelineAgentPromptHelp;
+
+  /// Placeholder of an Agent node's instructions field
+  ///
+  /// In en, this message translates to:
+  /// **'You review pull requests for correctness and security.'**
+  String get pipelineAgentPromptHint;
+
+  /// Label of an Agent node's model field
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get pipelineAgentModel;
+
+  /// Label of an Agent node's skill checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get pipelineAgentSkills;
+
+  /// Switch in an Agent node's skill checklist: when on, the agent gets every workspace and repository skill, including ones added later
+  ///
+  /// In en, this message translates to:
+  /// **'Offer every skill'**
+  String get pipelineAgentSkillsAll;
+
+  /// Help next to that switch
+  ///
+  /// In en, this message translates to:
+  /// **'Includes skills added later.'**
+  String get pipelineAgentSkillsAllHelp;
+
+  /// Placeholder of the skill search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get pipelineAgentSkillsSearch;
+
+  /// Count of chosen skills in an Agent node's skill checklist in the pipeline editor. selected is how many are chosen, total how many there are
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{selected} of 1 selected} other{{selected} of {total} selected}}'**
+  String pipelineAgentSkillsCount(int selected, int total);
+
+  /// Selects every skill shown
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get pipelineAgentSkillsSelectAll;
+
+  /// Clears every skill shown
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get pipelineAgentSkillsSelectNone;
+
+  /// Group heading for workspace skills in the skill checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get pipelineAgentSkillsWorkspaceGroup;
+
+  /// Empty state of the workspace skill group
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace skills installed.'**
+  String get pipelineAgentSkillsWorkspaceEmpty;
+
+  /// Group heading for chosen skills that no longer exist
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get pipelineAgentSkillsMissingGroup;
+
+  /// Pipeline validation error
+  ///
+  /// In en, this message translates to:
+  /// **'This node runs an agent but names none. Link an Agent node or define one here.'**
+  String get pipelineIssueAgentMissing;
+
+  /// Pipeline validation error; name is a node name or id
+  ///
+  /// In en, this message translates to:
+  /// **'Links “{name}”, which is not an Agent node of this pipeline.'**
+  String pipelineIssueAgentRefInvalid(String name);
+
+  /// Pipeline validation error
+  ///
+  /// In en, this message translates to:
+  /// **'This Agent node defines nothing. Give it instructions, a model or skills.'**
+  String get pipelineIssueAgentNodeEmpty;
+
+  /// Pipeline validation warning
+  ///
+  /// In en, this message translates to:
+  /// **'No node runs this agent. Link it to a node that runs an agent, or remove it.'**
+  String get pipelineIssueAgentNodeUnlinked;
+
+  /// Pipeline validation error
+  ///
+  /// In en, this message translates to:
+  /// **'This node runs no agent, so it cannot link or define one.'**
+  String get pipelineIssueAgentLinkMisplaced;
+
+  /// Pipeline validation error
+  ///
+  /// In en, this message translates to:
+  /// **'An Agent node never runs in the flow. Link it to the agent input of a node instead of wiring it.'**
+  String get pipelineIssueAgentNodeWired;
+
+  /// Pipeline validation error; ref is the stored text
+  ///
+  /// In en, this message translates to:
+  /// **'“{ref}” is not a skill reference.'**
+  String pipelineIssueAgentSkillInvalid(String ref);
+
+  /// Pipeline validation error: only one of provider and model is set
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the model and its provider together.'**
+  String get pipelineIssueAgentModelIncomplete;
+
+  /// Screen reader prefix of a blocking pipeline issue
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get pipelineIssueError;
+
+  /// Screen reader prefix of a non-blocking pipeline issue
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get pipelineIssueWarning;
+
+  /// Header button on the pipeline editor when nodes break a rule that blocks saving or running; opens the first
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 node to fix} other{{count} nodes to fix}}'**
+  String pipelineIssuesBlocking(int count);
+
+  /// Header button on the pipeline editor when nodes have warnings only
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 node to check} other{{count} nodes to check}}'**
+  String pipelineIssuesWarnings(int count);
+
+  /// Option in a model dropdown: the model's name and the provider lane it runs on
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {lane}'**
+  String modelFieldOption(String name, String lane);
+
+  /// Option for a saved model no provider lists any more; ref is provider/model
+  ///
+  /// In en, this message translates to:
+  /// **'{ref} (unavailable)'**
+  String modelFieldUnavailable(String ref);
+
+  /// Screen reader label of a model dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get modelFieldLabel;
 
   /// Accordion section title in the pipeline node settings panel for a goal node: its spending budget, limits and completion contract
   ///
@@ -11116,18 +11374,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What each item is called in the prompt, as a double-brace placeholder. Leave empty to use item.'**
   String get nodeConfigLoopItemHelp;
-
-  /// Form label for the agent picker
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get nodeConfigAgent;
-
-  /// Hint text in the agent picker
-  ///
-  /// In en, this message translates to:
-  /// **'Pick an agent…'**
-  String get nodeConfigAgentHint;
 
   /// Form label for the input keys field
   ///
@@ -11810,7 +12056,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectGitHubAndTicketing.
   ///
   /// In en, this message translates to:
-  /// **'Connect a code host so Control Center can read your pull requests, issues and reviews. Optionally connect a ticketing provider. Credentials are held by your server, never by this machine.'**
+  /// **'Connect a code host so Control Center can read your pull requests, issues and reviews. Credentials are held by your server, never by this machine.'**
   String get connectGitHubAndTicketing;
 
   /// No description provided for @triggerEventTicketAssigned.
@@ -11966,7 +12212,7 @@ abstract class AppLocalizations {
   /// No description provided for @triggerBudgetCrossedHelp.
   ///
   /// In en, this message translates to:
-  /// **'A workspace or agent spend limit is crossed.'**
+  /// **'A workspace spend limit is crossed.'**
   String get triggerBudgetCrossedHelp;
 
   /// No description provided for @triggerTicketAssignedHelp.
@@ -12323,18 +12569,6 @@ abstract class AppLocalizations {
   /// **'Assign to…'**
   String get assignTo;
 
-  /// No description provided for @sectionMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'Members'**
-  String get sectionMembers;
-
-  /// No description provided for @sectionAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents'**
-  String get sectionAgents;
-
   /// No description provided for @notificationsTitle.
   ///
   /// In en, this message translates to:
@@ -12382,12 +12616,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark all as read'**
   String get markAllRead;
-
-  /// No description provided for @teamsNav.
-  ///
-  /// In en, this message translates to:
-  /// **'Teams'**
-  String get teamsNav;
 
   /// No description provided for @noWorkspace.
   ///
@@ -13311,17 +13539,17 @@ abstract class AppLocalizations {
   /// **'Rename a workspace and change its mark — pick one on the left to edit it.'**
   String get manageWorkspacesSubtitle;
 
-  /// Count of workspaces shown in the page eyebrow
+  /// Workspace list row subtitle: repository and member counts
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No workspaces} =1{1 workspace} other{{count} workspaces}}'**
-  String workspaceCount(int count);
+  /// **'{repos, plural, =0{No repos} =1{1 repo} other{{repos} repos}} · {members, plural, =1{1 member} other{{members} members}}'**
+  String workspaceReposMembers(int repos, int members);
 
-  /// Workspace list row subtitle: repository and agent counts
+  /// Workspace overview fact cell label: how many people are members of the workspace
   ///
   /// In en, this message translates to:
-  /// **'{repos, plural, =0{No repos} =1{1 repo} other{{repos} repos}} · {agents, plural, =0{0 agents} =1{1 agent} other{{agents} agents}}'**
-  String workspaceReposAgents(int repos, int agents);
+  /// **'Members'**
+  String get workspaceFactMembers;
 
   /// Identity panel title on the manage-workspaces page
   ///
@@ -14683,96 +14911,6 @@ abstract class AppLocalizations {
   /// **'Orchestrate'**
   String get orchestrate;
 
-  /// No description provided for @orchestrationUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Orchestration unavailable'**
-  String get orchestrationUnavailable;
-
-  /// No description provided for @orchestrationApprove.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve plan'**
-  String get orchestrationApprove;
-
-  /// No description provided for @orchestrationReject.
-  ///
-  /// In en, this message translates to:
-  /// **'Reject'**
-  String get orchestrationReject;
-
-  /// No description provided for @orchestrationCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel orchestration'**
-  String get orchestrationCancel;
-
-  /// No description provided for @orchestrationRolesSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} roles — {hires} new hires'**
-  String orchestrationRolesSummary(int count, int hires);
-
-  /// No description provided for @orchestrationSubTicketsSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} sub-tickets'**
-  String orchestrationSubTicketsSummary(int count);
-
-  /// No description provided for @orchestrationEstimatedCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated cost: \${amount}'**
-  String orchestrationEstimatedCost(String amount);
-
-  /// No description provided for @orchestrationProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{done}/{total} sub-tickets done'**
-  String orchestrationProgress(int done, int total);
-
-  /// No description provided for @orchestrationStatusProposed.
-  ///
-  /// In en, this message translates to:
-  /// **'Proposed'**
-  String get orchestrationStatusProposed;
-
-  /// No description provided for @orchestrationStatusApproved.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved'**
-  String get orchestrationStatusApproved;
-
-  /// No description provided for @orchestrationStatusExecuting.
-  ///
-  /// In en, this message translates to:
-  /// **'Executing'**
-  String get orchestrationStatusExecuting;
-
-  /// No description provided for @orchestrationStatusSynthesizing.
-  ///
-  /// In en, this message translates to:
-  /// **'Synthesizing'**
-  String get orchestrationStatusSynthesizing;
-
-  /// No description provided for @orchestrationStatusCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get orchestrationStatusCompleted;
-
-  /// No description provided for @orchestrationStatusFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get orchestrationStatusFailed;
-
-  /// No description provided for @orchestrationStatusCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get orchestrationStatusCancelled;
-
   /// No description provided for @messageFailed.
   ///
   /// In en, this message translates to:
@@ -14796,18 +14934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'replying to {name}'**
   String replyingTo(String name);
-
-  /// No description provided for @silenceTimeoutLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Silence timeout (minutes)'**
-  String get silenceTimeoutLabel;
-
-  /// No description provided for @silenceTimeoutHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. 15 — terminate a run after this long with no output'**
-  String get silenceTimeoutHint;
 
   /// No description provided for @transcriptThinking.
   ///
@@ -15217,11 +15343,47 @@ abstract class AppLocalizations {
   /// **'No todos yet'**
   String get generalTodosEmpty;
 
-  /// No description provided for @generalAgentsEmpty.
+  /// Tooltip and screen-reader label of the stop button on a child conversation's row in the Agents panel; stops its live run
   ///
   /// In en, this message translates to:
-  /// **'No agents running'**
-  String get generalAgentsEmpty;
+  /// **'Stop {title}'**
+  String agentsPanelStopChild(String title);
+
+  /// No description provided for @agentMessageKindQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get agentMessageKindQuestion;
+
+  /// No description provided for @agentMessageKindAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get agentMessageKindAnswer;
+
+  /// No description provided for @agentMessageKindProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get agentMessageKindProgress;
+
+  /// No description provided for @agentMessageKindReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get agentMessageKindReport;
+
+  /// Screen-reader label of a message between two conversations' agents in the work feed. from and to are the conversations' titles
+  ///
+  /// In en, this message translates to:
+  /// **'Message from {from} to {to}'**
+  String agentMessageRowSemantics(String from, String to);
+
+  /// Screen-reader label of a conversation title on an agent message row; opens that conversation (a child or the parent) in a tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open {title}'**
+  String agentMessageOpenConversation(String title);
 
   /// No description provided for @generalTerminalsEmpty.
   ///
@@ -15955,29 +16117,53 @@ abstract class AppLocalizations {
   /// **'This wasn\'t helpful'**
   String get feedbackNotHelpful;
 
-  /// No description provided for @modeChat.
+  /// Name of the Agent conversation mode (a noun): the agent works on the task itself. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
-  /// **'Chat'**
-  String get modeChat;
+  /// **'Agent'**
+  String get modeAgent;
 
-  /// No description provided for @modePlan.
+  /// Name of the Plan conversation mode (a noun): the agent reads and proposes a plan. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
   /// **'Plan'**
   String get modePlan;
 
-  /// No description provided for @modeReview.
+  /// Name of the Review conversation mode (a noun): the agent reviews and reports. Shown wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
   /// **'Review'**
   String get modeReview;
 
-  /// No description provided for @modeOrchestrate.
+  /// Name of the Orchestrate conversation mode (a noun naming the mode, not a command): the agent splits work into child conversations. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
   /// **'Orchestrate'**
   String get modeOrchestrate;
+
+  /// What the Agent mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Works on the task itself: reads, edits files and runs commands.'**
+  String get modeAgentDescription;
+
+  /// What the Plan mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Reads and proposes a plan for you to approve. Changes nothing until you do.'**
+  String get modePlanDescription;
+
+  /// What the Review mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews the work and reports findings. Changes nothing.'**
+  String get modeReviewDescription;
+
+  /// What the Orchestrate mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Delegates the work to child conversations and supervises them. It cannot edit files or run commands itself.'**
+  String get modeOrchestrateDescription;
 
   /// No description provided for @editorTheme.
   ///
@@ -16585,12 +16771,6 @@ abstract class AppLocalizations {
   /// **'Agent finished'**
   String get agentFinished;
 
-  /// No description provided for @harnessConnectProviderForModels.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a provider to see models.'**
-  String get harnessConnectProviderForModels;
-
   /// No description provided for @providerSignOut.
   ///
   /// In en, this message translates to:
@@ -16776,18 +16956,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log in to {provider}'**
   String providerLoginDialogTitle(String provider);
-
-  /// No description provided for @providerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider'**
-  String get providerLabel;
-
-  /// No description provided for @selectProviderToLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a provider to log in'**
-  String get selectProviderToLogin;
 
   /// No description provided for @providerLoginFailed.
   ///
@@ -17821,395 +17989,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t hand back: {message}'**
   String handBackFailed(String message);
 
-  /// Plan Studio: planStudioTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Plan Studio'**
-  String get planStudioTitle;
-
-  /// Plan Studio: plansTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Plans'**
-  String get plansTitle;
-
-  /// Plan Studio: plansSubtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Active plans, plan documents and playbooks'**
-  String get plansSubtitle;
-
-  /// Plan Studio: plansActiveSection
-  ///
-  /// In en, this message translates to:
-  /// **'Active plans'**
-  String get plansActiveSection;
-
-  /// Plan Studio: plansDocumentsSection
-  ///
-  /// In en, this message translates to:
-  /// **'Plan documents'**
-  String get plansDocumentsSection;
-
-  /// Plan Studio: plansPlaybooksSection
-  ///
-  /// In en, this message translates to:
-  /// **'Playbooks'**
-  String get plansPlaybooksSection;
-
-  /// Plan Studio: plansNoActive
-  ///
-  /// In en, this message translates to:
-  /// **'No active plans yet.'**
-  String get plansNoActive;
-
-  /// Plan Studio: plansNoDocuments
-  ///
-  /// In en, this message translates to:
-  /// **'No plan documents yet.'**
-  String get plansNoDocuments;
-
-  /// Plan Studio: plansNoPlaybooks
-  ///
-  /// In en, this message translates to:
-  /// **'No playbooks yet.'**
-  String get plansNoPlaybooks;
-
-  /// Plan Studio: planNotFound
-  ///
-  /// In en, this message translates to:
-  /// **'Plan not found.'**
-  String get planNotFound;
-
-  /// Plan Studio: planOpenInStudio
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get planOpenInStudio;
-
-  /// Plan Studio: planNodeTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get planNodeTitle;
-
-  /// Plan Studio: planNodeDescription
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get planNodeDescription;
-
-  /// Plan Studio: planNodeDescriptionHint
-  ///
-  /// In en, this message translates to:
-  /// **'What this step should do…'**
-  String get planNodeDescriptionHint;
-
-  /// Plan Studio: planNodeApplyDescription
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get planNodeApplyDescription;
-
-  /// Plan Studio: planNodeRole
-  ///
-  /// In en, this message translates to:
-  /// **'Role'**
-  String get planNodeRole;
-
-  /// Plan Studio: planNodeDependencies
-  ///
-  /// In en, this message translates to:
-  /// **'Depends on'**
-  String get planNodeDependencies;
-
-  /// Plan Studio: placeholder on the node dependency picker
-  ///
-  /// In en, this message translates to:
-  /// **'Add a dependency'**
-  String get planNodeDependenciesHint;
-
-  /// Plan Studio: selected count on the node dependency picker
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 dependency} other{{count} dependencies}}'**
-  String planNodeDependencyCount(int count);
-
-  /// Plan Studio: hint shown when a node has no dependencies
-  ///
-  /// In en, this message translates to:
-  /// **'No dependencies, so this runs as soon as the plan starts'**
-  String get planNodeNoDependencies;
-
-  /// Plan Studio: planNodeOutputSchema
-  ///
-  /// In en, this message translates to:
-  /// **'Output schema (JSON)'**
-  String get planNodeOutputSchema;
-
-  /// Plan Studio: planNodeEstimate
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate'**
-  String get planNodeEstimate;
-
-  /// Plan Studio: planNodeProvenance
-  ///
-  /// In en, this message translates to:
-  /// **'Provenance'**
-  String get planNodeProvenance;
-
-  /// Plan Studio: planNodeAlreadyExecuted
-  ///
-  /// In en, this message translates to:
-  /// **'Already executed — editing forks the plan from here.'**
-  String get planNodeAlreadyExecuted;
-
-  /// Plan Studio: planNewNodeTitle
-  ///
-  /// In en, this message translates to:
-  /// **'New step'**
-  String get planNewNodeTitle;
-
-  /// Plan Studio: planEstimateNoHistory
-  ///
-  /// In en, this message translates to:
-  /// **'No history yet'**
-  String get planEstimateNoHistory;
-
-  /// Plan Studio: planEstimateBlastUnknown
-  ///
-  /// In en, this message translates to:
-  /// **'Blast radius: unknown'**
-  String get planEstimateBlastUnknown;
-
-  /// Plan Studio: planEstimatePartial
-  ///
-  /// In en, this message translates to:
-  /// **'partial'**
-  String get planEstimatePartial;
-
-  /// Plan Studio: planEstimateAction
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate'**
-  String get planEstimateAction;
-
-  /// Plan Studio: planEstimateDuration
-  ///
-  /// In en, this message translates to:
-  /// **'Duration {range}'**
-  String planEstimateDuration(String range);
-
-  /// Plan Studio: planEstimateBlastRadius
-  ///
-  /// In en, this message translates to:
-  /// **'Blast radius: {files} files, {symbols} symbols'**
-  String planEstimateBlastRadius(int files, int symbols);
-
-  /// Plan Studio: planApprove
-  ///
-  /// In en, this message translates to:
-  /// **'Approve plan'**
-  String get planApprove;
-
-  /// Plan Studio: planApproveSelectedNodes
-  ///
-  /// In en, this message translates to:
-  /// **'Approve selected'**
-  String get planApproveSelectedNodes;
-
-  /// Plan Studio: planReject
+  /// Button (a verb) on a plan card in a conversation and in the plan tab: rejects the plan; no run starts
   ///
   /// In en, this message translates to:
   /// **'Reject'**
   String get planReject;
-
-  /// Plan Studio: planCancel
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel run'**
-  String get planCancel;
-
-  /// Plan Studio: planContinueNode
-  ///
-  /// In en, this message translates to:
-  /// **'Continue node'**
-  String get planContinueNode;
-
-  /// Plan Studio: planTotalNotEstimated
-  ///
-  /// In en, this message translates to:
-  /// **'Not estimated yet'**
-  String get planTotalNotEstimated;
-
-  /// Plan Studio: planBudgetExceeded
-  ///
-  /// In en, this message translates to:
-  /// **'over budget'**
-  String get planBudgetExceeded;
-
-  /// Plan Studio: planBudgetCeiling
-  ///
-  /// In en, this message translates to:
-  /// **'budget ≤ \${amount}'**
-  String planBudgetCeiling(String amount);
-
-  /// Plan Studio: planVersionsTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Versions'**
-  String get planVersionsTitle;
-
-  /// Plan Studio: planNoRevisions
-  ///
-  /// In en, this message translates to:
-  /// **'No revisions yet.'**
-  String get planNoRevisions;
-
-  /// Plan Studio: planDiffIdentical
-  ///
-  /// In en, this message translates to:
-  /// **'No changes.'**
-  String get planDiffIdentical;
-
-  /// Plan Studio: planDiffGoalChanged
-  ///
-  /// In en, this message translates to:
-  /// **'Goal changed'**
-  String get planDiffGoalChanged;
-
-  /// Plan Studio: planDiffBudgetChanged
-  ///
-  /// In en, this message translates to:
-  /// **'Budget changed'**
-  String get planDiffBudgetChanged;
-
-  /// Plan Studio: planDiffHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Changes from v{fromRev} to v{toRev}'**
-  String planDiffHeader(int fromRev, int toRev);
-
-  /// Plan Studio: planDiffAdded
-  ///
-  /// In en, this message translates to:
-  /// **'Added {node}'**
-  String planDiffAdded(String node);
-
-  /// Plan Studio: planDiffRemoved
-  ///
-  /// In en, this message translates to:
-  /// **'Removed {node}'**
-  String planDiffRemoved(String node);
-
-  /// Plan Studio: planDiffChanged
-  ///
-  /// In en, this message translates to:
-  /// **'Changed {node}: {fields}'**
-  String planDiffChanged(String node, String fields);
-
-  /// Plan Studio: planDiffEdgeAdded
-  ///
-  /// In en, this message translates to:
-  /// **'Edge added: {edge}'**
-  String planDiffEdgeAdded(String edge);
-
-  /// Plan Studio: planDiffEdgeRemoved
-  ///
-  /// In en, this message translates to:
-  /// **'Edge removed: {edge}'**
-  String planDiffEdgeRemoved(String edge);
-
-  /// Plan Studio: planDiffRoleAdded
-  ///
-  /// In en, this message translates to:
-  /// **'Role added: {role}'**
-  String planDiffRoleAdded(String role);
-
-  /// Plan Studio: planDiffRoleRemoved
-  ///
-  /// In en, this message translates to:
-  /// **'Role removed: {role}'**
-  String planDiffRoleRemoved(String role);
-
-  /// Plan Studio: planDiffRoleReassigned
-  ///
-  /// In en, this message translates to:
-  /// **'Role reassigned: {role}'**
-  String planDiffRoleReassigned(String role);
-
-  /// Plan Studio: planReplanBanner
-  ///
-  /// In en, this message translates to:
-  /// **'Plan replanned: you approved v{approved}, it is now v{current}. Review the diff before it continues.'**
-  String planReplanBanner(int approved, int current);
-
-  /// Plan Studio: planLiveActualCost
-  ///
-  /// In en, this message translates to:
-  /// **'Actual cost: \${amount}'**
-  String planLiveActualCost(String amount);
-
-  /// Plan Studio: planPlaybookRun
-  ///
-  /// In en, this message translates to:
-  /// **'Run'**
-  String get planPlaybookRun;
-
-  /// Plan Studio: planPlaybookDelete
-  ///
-  /// In en, this message translates to:
-  /// **'Delete playbook'**
-  String get planPlaybookDelete;
-
-  /// Plan Studio: planPlaybookProposed
-  ///
-  /// In en, this message translates to:
-  /// **'Plan proposed — approve it in Plan Studio.'**
-  String get planPlaybookProposed;
-
-  /// Plan Studio: planPlaybookAnchorTicket
-  ///
-  /// In en, this message translates to:
-  /// **'Anchor ticket'**
-  String get planPlaybookAnchorTicket;
-
-  /// Plan Studio: planPlaybookPickTicket
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a ticket…'**
-  String get planPlaybookPickTicket;
-
-  /// Plan Studio: planPlaybookProposeRun
-  ///
-  /// In en, this message translates to:
-  /// **'Propose plan'**
-  String get planPlaybookProposeRun;
-
-  /// Plan Studio: planPlaybookRepoHint
-  ///
-  /// In en, this message translates to:
-  /// **'A repository id'**
-  String get planPlaybookRepoHint;
-
-  /// Plan Studio: planPlaybookAgentHint
-  ///
-  /// In en, this message translates to:
-  /// **'An agent id'**
-  String get planPlaybookAgentHint;
-
-  /// Plan Studio: planPlaybookRunTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Run {name}'**
-  String planPlaybookRunTitle(String name);
-
-  /// Plan Studio: planPlaybookParamCount
-  ///
-  /// In en, this message translates to:
-  /// **'{count} params'**
-  String planPlaybookParamCount(int count);
 
   /// No description provided for @recentLabel.
   ///
@@ -18246,18 +18030,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keyboard shortcuts'**
   String get keybindingCheatSheet;
-
-  /// No description provided for @runPlaybookLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Run playbook'**
-  String get runPlaybookLabel;
-
-  /// No description provided for @playbooksLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Playbooks'**
-  String get playbooksLabel;
 
   /// No description provided for @keybindingUndo.
   ///
@@ -19603,12 +19375,6 @@ abstract class AppLocalizations {
   /// **'Approve and run'**
   String get planApproveAndRun;
 
-  /// Plan status label: being authored
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get planStatusDraft;
-
   /// Plan status label: submitted, awaiting review
   ///
   /// In en, this message translates to:
@@ -19638,6 +19404,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Revision {revision}'**
   String planRevisionLabel(int revision);
+
+  /// Action on a plan card in a conversation: opens the whole plan in a tab beside the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Open plan'**
+  String get planOpen;
+
+  /// Tab label (a noun) for a plan whose goal is still empty
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get planTabTitle;
+
+  /// Title of the dialog where a person tells the agent what to change in its plan
+  ///
+  /// In en, this message translates to:
+  /// **'Refine the plan'**
+  String get planRefineTitle;
+
+  /// Placeholder of the field in the refine-plan dialog
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get planRefineHint;
+
+  /// Title of the dialog that rejects a plan; no run starts
+  ///
+  /// In en, this message translates to:
+  /// **'Reject the plan'**
+  String get planRejectTitle;
+
+  /// Placeholder of the optional reason field when rejecting a plan
+  ///
+  /// In en, this message translates to:
+  /// **'Why? (optional)'**
+  String get planRejectReasonHint;
+
+  /// Heading (a noun) above the numbered steps of a plan in the plan tab
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get planStepsHeading;
+
+  /// Heading (a noun) above the questions the planner asked and their answers, in the plan tab
+  ///
+  /// In en, this message translates to:
+  /// **'Clarifications'**
+  String get planClarificationsHeading;
+
+  /// Under a plan step: the steps it waits for
+  ///
+  /// In en, this message translates to:
+  /// **'Depends on {steps}'**
+  String planDependsOn(String steps);
 
   /// Badge on the mode selector when the adapter cannot enforce the selected mode
   ///
@@ -19692,6 +19512,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artifacts'**
   String get artifactsTabLabel;
+
+  /// Space memory tab of the IDE sidebar. Tab name.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get ideTabMemory;
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'This space has no memory yet'**
+  String get spaceMemoryEmptyTitle;
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Every run in this space reads its memory before it starts. Write down decisions, conventions and where things are, and attach the tickets and documents that matter.'**
+  String get spaceMemoryEmptyBody;
+
+  /// Space memory tab of the IDE sidebar. Empty state for someone who cannot edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Every run in this space reads its memory before it starts. Nobody has written it yet.'**
+  String get spaceMemoryEmptyReadOnly;
+
+  /// Space memory tab of the IDE sidebar. Button that opens the editor on an empty memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Write memory'**
+  String get spaceMemoryWrite;
+
+  /// Space memory tab of the IDE sidebar. Button that opens the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get spaceMemoryEdit;
+
+  /// Space memory tab of the IDE sidebar. Editor placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions, conventions, where things are, open questions…'**
+  String get spaceMemoryEditorHint;
+
+  /// Space memory tab of the IDE sidebar. Who saved last and when; time is a relative time such as '5 minutes ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated by {name} {time}'**
+  String spaceMemoryUpdatedBy(String name, String time);
+
+  /// Space memory tab of the IDE sidebar. Length of the draft against the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{{count} of 1 character} other{{count} of {limit} characters}}'**
+  String spaceMemoryCharacterCount(int count, int limit);
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'{over, plural, =1{1 character over the limit. Keep the memory short and attach a document for longer material.} other{{over} characters over the limit. Keep the memory short and attach a document for longer material.}}'**
+  String spaceMemoryTooLong(int over);
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'You can read this memory but not change it.'**
+  String get spaceMemoryReadOnly;
+
+  /// Space memory tab of the IDE sidebar. Conflict banner title.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory changed while you were editing'**
+  String get spaceMemoryConflictTitle;
+
+  /// Space memory tab of the IDE sidebar. Conflict banner body.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the saved version with your draft, then load the saved version or save your draft over it.'**
+  String get spaceMemoryConflictBody;
+
+  /// Space memory tab of the IDE sidebar. Heading of the server's current text in the conflict view.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved version'**
+  String get spaceMemoryConflictLatest;
+
+  /// Space memory tab of the IDE sidebar. Heading of the person's unsaved text in the conflict view.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft'**
+  String get spaceMemoryConflictDraft;
+
+  /// Space memory tab of the IDE sidebar. Discards the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Load saved version'**
+  String get spaceMemoryConflictReload;
+
+  /// Space memory tab of the IDE sidebar. Saves the draft on top of the newer version.
+  ///
+  /// In en, this message translates to:
+  /// **'Save my draft over it'**
+  String get spaceMemoryConflictOverwrite;
+
+  /// Space memory tab of the IDE sidebar. Heading of the attached tickets and documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached'**
+  String get spaceMemoryAttachmentsTitle;
+
+  /// Space memory tab of the IDE sidebar. How many attachments the memory holds against its limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit}'**
+  String spaceMemoryAttachmentsCount(int count, int limit);
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the tickets and documents every run in this space should know about.'**
+  String get spaceMemoryAttachmentsEmpty;
+
+  /// Space memory tab of the IDE sidebar. Opens the picker of tickets and documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get spaceMemoryAttach;
+
+  /// Space memory tab of the IDE sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{The memory holds at most 1 attachment. Remove it to attach another.} other{The memory holds at most {limit} attachments. Remove one to attach another.}}'**
+  String spaceMemoryAttachmentsFull(int limit);
+
+  /// Space memory tab of the IDE sidebar. An attachment the person may not open.
+  ///
+  /// In en, this message translates to:
+  /// **'Not readable for you'**
+  String get spaceMemoryAttachmentNotReadable;
+
+  /// Space memory tab of the IDE sidebar. An attachment whose ticket or document is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted or in the trash'**
+  String get spaceMemoryAttachmentMissing;
+
+  /// Space memory tab of the IDE sidebar. Kind of an attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get spaceMemoryKindTicket;
+
+  /// Space memory tab of the IDE sidebar. Kind of an attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get spaceMemoryKindDocument;
+
+  /// Space memory tab of the IDE sidebar. Chip text: an attachment's title and its state.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {state}'**
+  String spaceMemoryAttachmentLabel(String title, String state);
+
+  /// Space memory tab of the IDE sidebar. Picker dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to the space memory'**
+  String get spaceMemoryPickerTitle;
+
+  /// Space memory tab of the IDE sidebar. Picker search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tickets and documents'**
+  String get spaceMemoryPickerSearch;
+
+  /// Space memory tab of the IDE sidebar. Picker section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get spaceMemoryPickerTickets;
+
+  /// Space memory tab of the IDE sidebar. Picker section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get spaceMemoryPickerDocuments;
+
+  /// Space memory tab of the IDE sidebar. Picker section with no results.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get spaceMemoryPickerNoMatches;
+
+  /// Space memory tab of the IDE sidebar. Marks a picker row that is already attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached'**
+  String get spaceMemoryPickerAttached;
+
+  /// Space memory tab of the IDE sidebar. Refusal: a save over an older version.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory changed since you opened it. Load the saved version and try again.'**
+  String get spaceMemoryRefusalConflict;
+
+  /// Space memory tab of the IDE sidebar. Refusal: text over the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory is too long. Keep it short and attach a document for longer material.'**
+  String get spaceMemoryRefusalTooLong;
+
+  /// Space memory tab of the IDE sidebar. Refusal: attachment limit reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The memory already holds as many attachments as it can. Remove one first.'**
+  String get spaceMemoryRefusalAttachmentsFull;
 
   /// Empty state title for the artifacts panel
   ///
@@ -20178,12 +20214,6 @@ abstract class AppLocalizations {
   /// **'Add filter'**
   String get obsAddFilter;
 
-  /// No description provided for @obsFilterAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get obsFilterAgent;
-
   /// No description provided for @obsFilterModel.
   ///
   /// In en, this message translates to:
@@ -20280,17 +20310,35 @@ abstract class AppLocalizations {
   /// **'Agents'**
   String get obsAgentsTitle;
 
-  /// No description provided for @obsShowAllAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Show all {count} agents'**
-  String obsShowAllAgents(int count);
-
-  /// No description provided for @obsShowFewerAgents.
+  /// Button (a verb phrase) under the conversations list in the Insights tab: collapses it back to the first rows
   ///
   /// In en, this message translates to:
   /// **'Show fewer'**
-  String get obsShowFewerAgents;
+  String get obsShowFewerConversations;
+
+  /// No description provided for @obsConversationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get obsConversationsTitle;
+
+  /// No description provided for @obsShowAllConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 conversation} other{Show all {count} conversations}}'**
+  String obsShowAllConversations(int count);
+
+  /// No description provided for @obsColConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get obsColConversation;
+
+  /// No description provided for @obsFilterConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get obsFilterConversation;
 
   /// No description provided for @obsRunsTitle.
   ///
@@ -20394,12 +20442,6 @@ abstract class AppLocalizations {
   /// **'Error'**
   String get obsStatusError;
 
-  /// No description provided for @obsRosterLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load the agent roster.'**
-  String get obsRosterLoadError;
-
   /// No description provided for @obsRosterEmpty.
   ///
   /// In en, this message translates to:
@@ -20436,29 +20478,23 @@ abstract class AppLocalizations {
   /// **'Where this workspace spends, by agent role'**
   String get obsCostByRoleSubtitle;
 
-  /// No description provided for @obsRoleMain.
+  /// Cost-by-role bar label (a noun) in the Insights tab: runs of top-level conversations
   ///
   /// In en, this message translates to:
   /// **'Main'**
   String get obsRoleMain;
 
-  /// No description provided for @obsRoleSubagents.
+  /// Cost-by-role bar label (a noun) in the Insights tab: runs in child conversations and the sub-agents a harness starts inside a run
   ///
   /// In en, this message translates to:
-  /// **'Subagents'**
+  /// **'Sub-agents'**
   String get obsRoleSubagents;
 
-  /// No description provided for @obsRoleAdvisor.
+  /// Caption under the cost-by-role bars: what top-level runs and subagent runs (child conversations and a lane's own subagents) cost
   ///
   /// In en, this message translates to:
-  /// **'Advisor'**
-  String get obsRoleAdvisor;
-
-  /// No description provided for @obsRoleCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Main: {main} · subagents: {sub} · advisor: {advisor}'**
-  String obsRoleCaption(String main, String sub, String advisor);
+  /// **'Main: {main} · sub-agents: {sub}'**
+  String obsRoleSplitCaption(String main, String sub);
 
   /// No description provided for @obsTotal.
   ///
@@ -21041,18 +21077,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Idle'**
   String get obsAgentStatusIdle;
-
-  /// No description provided for @obsAgentStatusParked.
-  ///
-  /// In en, this message translates to:
-  /// **'Parked'**
-  String get obsAgentStatusParked;
-
-  /// No description provided for @obsAgentStatusAborted.
-  ///
-  /// In en, this message translates to:
-  /// **'Aborted'**
-  String get obsAgentStatusAborted;
 
   /// No description provided for @obsAgentKindSub.
   ///
@@ -21840,6 +21864,12 @@ abstract class AppLocalizations {
   /// **'Mark this finding as fixed. It stops counting against the review.'**
   String get reviewFindingResolveHint;
 
+  /// Badge on a PR review finding: one of the reviewers that confirmed it, numbered in confirmation order
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer {number}'**
+  String reviewConfirmerLabel(int number);
+
   /// Locale string for reviewFindingDismiss
   ///
   /// In en, this message translates to:
@@ -21995,6 +22025,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only workspace admins can change these.'**
   String get settingsWorkspaceAdminOnly;
+
+  /// Settings page title: the workspace's default model and its model for short tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get settingsModelsTitle;
+
+  /// Subtitle of the Models settings page
+  ///
+  /// In en, this message translates to:
+  /// **'The model and effort a run gets when nothing names one, and the model short tasks use.'**
+  String get settingsModelsDescription;
+
+  /// Card title on the Models settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Default model'**
+  String get settingsModelsDefaultTitle;
+
+  /// Card description on the Models settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations, pipeline nodes and schedules that name no model run with this one. A conversation can change it at any time.'**
+  String get settingsModelsDefaultDescription;
+
+  /// Unset choice of the default model select
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsModelsDefaultUnset;
+
+  /// Note under an unset default model
+  ///
+  /// In en, this message translates to:
+  /// **'With no default, a run that names no model is refused until someone picks one.'**
+  String get settingsModelsDefaultMissing;
+
+  /// Card title on the Models settings page: the model used for titles, summaries and other short tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Model for short tasks'**
+  String get settingsModelsSmallTaskTitle;
+
+  /// Card description on the Models settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Titles, summaries and other short tasks use this model. Automatic picks a fast model from the default model\'s provider.'**
+  String get settingsModelsSmallTaskDescription;
+
+  /// Unset choice of the short-task model select: the server picks a fast model
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get settingsModelsSmallTaskAutomatic;
+
+  /// Card title on Settings → Models: the workspace's monthly spending limit
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get workspaceBudgetTitle;
+
+  /// Card description of the monthly budget on Settings → Models
+  ///
+  /// In en, this message translates to:
+  /// **'The most this workspace\'s runs may cost in one calendar month, counted in UTC.'**
+  String get workspaceBudgetDescription;
+
+  /// This month's spend against the workspace limit; spent and limit are formatted amounts
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} spent of {limit} this month ({percent}%)'**
+  String workspaceBudgetSpentOf(String spent, String limit, int percent);
+
+  /// This month's spend of a workspace without a limit; spent is a formatted amount
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} spent this month. No limit is set.'**
+  String workspaceBudgetSpentNoLimit(String spent);
+
+  /// Label of the field holding the monthly limit in whole US dollars
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get workspaceBudgetLimitLabel;
+
+  /// Error under the monthly limit field; max is a formatted amount
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero, up to {max}.'**
+  String workspaceBudgetLimitInvalid(String max);
+
+  /// Button: store the monthly limit
+  ///
+  /// In en, this message translates to:
+  /// **'Save limit'**
+  String get workspaceBudgetSave;
+
+  /// Button: remove the monthly limit so the workspace has none
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get workspaceBudgetRemove;
+
+  /// Switch on the monthly budget card: whether reaching the limit holds runs
+  ///
+  /// In en, this message translates to:
+  /// **'Hold unattended runs at the limit'**
+  String get workspaceBudgetHardStopTitle;
+
+  /// What the hold at the monthly limit stops and what it leaves running
+  ///
+  /// In en, this message translates to:
+  /// **'When this month\'s spend reaches the limit, runs that start without someone typing (schedules, goals, pull request replies, reports from child conversations) wait up to 7 days for a higher limit or the next month, and agents cannot start child conversations. Runs already going finish, and a message a person sends still starts a run. When off, reaching the limit only records a warning.'**
+  String get workspaceBudgetHardStopDescription;
+
+  /// Alert title on the monthly budget card when the limit blocks runs
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly limit is reached'**
+  String get workspaceBudgetBlockedTitle;
+
+  /// Alert body on the monthly budget card when the limit blocks runs
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended runs are waiting and agents cannot start child conversations. Raise or remove the limit to let them go, or wait for the next month.'**
+  String get workspaceBudgetBlockedBody;
 
   /// Locale string for chatMyAccountsTitle
   ///
@@ -22380,6 +22536,72 @@ abstract class AppLocalizations {
   /// **'Audio devices'**
   String get audioDevicesSection;
 
+  /// Section card on You → Audio: how the microphone is processed before speech is transcribed
+  ///
+  /// In en, this message translates to:
+  /// **'Input profile'**
+  String get inputProfileSection;
+
+  /// Input profile option: echo cancellation and noise suppression both on
+  ///
+  /// In en, this message translates to:
+  /// **'Voice isolation'**
+  String get inputProfileVoiceIsolation;
+
+  /// Explains the Voice isolation input profile
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice in front. Music, video and other sound around you are turned down before dictation and meetings are transcribed.'**
+  String get inputProfileVoiceIsolationHint;
+
+  /// Input profile option: the microphone with no processing
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get inputProfileStudio;
+
+  /// Explains the Studio input profile
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone as it is, with no processing. For a quiet room, or a microphone that already cleans its own sound.'**
+  String get inputProfileStudioHint;
+
+  /// Input profile option: the user picks echo cancellation and noise suppression separately
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get inputProfileCustom;
+
+  /// Explains the Custom input profile; the two switches follow it
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the processing yourself.'**
+  String get inputProfileCustomHint;
+
+  /// Switch under the Custom input profile
+  ///
+  /// In en, this message translates to:
+  /// **'Echo cancellation'**
+  String get inputProfileEchoCancellation;
+
+  /// Explains the echo cancellation switch
+  ///
+  /// In en, this message translates to:
+  /// **'Takes what this computer is playing out of the microphone, so a video or a call is not written down as you.'**
+  String get inputProfileEchoCancellationHint;
+
+  /// Switch under the Custom input profile
+  ///
+  /// In en, this message translates to:
+  /// **'Noise suppression'**
+  String get inputProfileNoiseSuppression;
+
+  /// Explains the noise suppression switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turns down sound that is not your voice before it is transcribed.'**
+  String get inputProfileNoiseSuppressionHint;
+
   /// Section card: dictation/meeting toggles on You → Voice input
   ///
   /// In en, this message translates to:
@@ -22470,12 +22692,6 @@ abstract class AppLocalizations {
   /// **'committed {relative}'**
   String committedRelative(String relative);
 
-  /// Hint for the multi-select that attaches agents to a skill
-  ///
-  /// In en, this message translates to:
-  /// **'Select agents'**
-  String get selectAgents;
-
   /// No description provided for @newConversation.
   ///
   /// In en, this message translates to:
@@ -22499,12 +22715,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The Content synthesizer agent is missing or has no working runner'**
   String get contentSynthesizerUnavailable;
-
-  /// Composer placeholder and warning toast in a conversation with no agent in it: nothing runs until an agent is @mentioned
-  ///
-  /// In en, this message translates to:
-  /// **'Mention an agent with @ to start this conversation'**
-  String get conversationNeedsAgent;
 
   /// Button in the rename-conversation dialog that asks the short-task model to propose a title
   ///
@@ -22734,10 +22944,10 @@ abstract class AppLocalizations {
   /// **'Tools loaded on demand'**
   String get contextSegmentDeferredTools;
 
-  /// Context breakdown category: the subagent profiles the task tool can spawn
+  /// Context breakdown category: the rules for starting child conversations and the list of this conversation's children
   ///
   /// In en, this message translates to:
-  /// **'Subagent definitions'**
+  /// **'Child conversations'**
   String get contextSegmentSubagents;
 
   /// Context breakdown category: the injected memory preamble
@@ -23922,18 +24132,6 @@ abstract class AppLocalizations {
   /// **'Nothing attached yet — every account is used, in this order.'**
   String get accountPoolUsingAll;
 
-  /// No description provided for @accountPoolInheriting.
-  ///
-  /// In en, this message translates to:
-  /// **'Inheriting the workspace\'s accounts.'**
-  String get accountPoolInheriting;
-
-  /// No description provided for @accountPoolResetToWorkspace.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to the workspace\'s accounts'**
-  String get accountPoolResetToWorkspace;
-
   /// No description provided for @accountPoolCoolingOff.
   ///
   /// In en, this message translates to:
@@ -23963,36 +24161,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'signed-in account'**
   String get providerSignedInAccount;
-
-  /// No description provided for @agentAccountsTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Accounts'**
-  String get agentAccountsTab;
-
-  /// No description provided for @agentClaudeAccountsNoticeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Multiple Claude Code accounts'**
-  String get agentClaudeAccountsNoticeTitle;
-
-  /// No description provided for @agentClaudeAccountsNoticeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This runner signs in as one of the {count} Claude Code accounts on this host. Pick which one, or rotate between them, in the Accounts tab.'**
-  String agentClaudeAccountsNoticeBody(int count);
-
-  /// No description provided for @agentAccountsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Which accounts this agent\'s runs use. Each block starts out inheriting the workspace\'s choice.'**
-  String get agentAccountsDescription;
-
-  /// No description provided for @agentAccountsNothingToRotate.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to rotate — connect a second account or key first.'**
-  String get agentAccountsNothingToRotate;
 
   /// Toast shown when replying to an inline review comment failed
   ///
@@ -24323,66 +24491,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adding a repository checks it out into this space; removing one deletes its folder.'**
   String get editSpaceReposWarning;
-
-  /// Section heading for the agent form block holding name, title, reporting line and prompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Identity'**
-  String get agentSectionIdentity;
-
-  /// Section heading for the agent form block holding adapter, model and limits.
-  ///
-  /// In en, this message translates to:
-  /// **'Runtime'**
-  String get agentSectionRuntime;
-
-  /// Section heading for the agent form block holding the identity check and sandbox permissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Guardrails'**
-  String get agentSectionGuardrails;
-
-  /// Badge on an org-chart card counting an agent’s direct reports
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
-  String orgChartReportCount(int count);
-
-  /// Placeholder in the teams rail search field
-  ///
-  /// In en, this message translates to:
-  /// **'Filter teams…'**
-  String get teamsFilterHint;
-
-  /// Summary strip fact: how many teams have a leader assigned
-  ///
-  /// In en, this message translates to:
-  /// **'With a leader'**
-  String get teamsSummaryWithLeader;
-
-  /// Live count above the teams rail
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No teams} =1{1 team} other{{count} teams}}'**
-  String teamCountLabel(int count);
-
-  /// Danger-zone body in the agent settings form, above the delete button
-  ///
-  /// In en, this message translates to:
-  /// **'Deleting {name} removes its profile, its skill links and its run history. This cannot be undone.'**
-  String agentDeleteLongDescription(String name);
-
-  /// Button that stages a built-in agent’s seeded title, persona and skills back onto the form
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to default'**
-  String get resetToDefault;
-
-  /// Create an agent: the empty state's button, and the accessible name of the roster's New button
-  ///
-  /// In en, this message translates to:
-  /// **'New agent'**
-  String get newAgent;
 
   /// Create a skill: the editor's heading for an unsaved skill, and the accessible name of the rail's New button
   ///
@@ -24725,18 +24833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t write the export'**
   String get exportFailed;
-
-  /// Toast when /context runs in a space with no agent.
-  ///
-  /// In en, this message translates to:
-  /// **'No agent in this conversation, so there is no context window to open'**
-  String get contextCommandNoAgent;
-
-  /// Toast when /context names an agent that is not in the space.
-  ///
-  /// In en, this message translates to:
-  /// **'No agent named “{name}” in this conversation. Try: {names}'**
-  String contextCommandNoSuchAgent(String name, String names);
 
   /// Toast confirming /dump.
   ///
@@ -25530,59 +25626,11 @@ abstract class AppLocalizations {
   /// **'Clear the list'**
   String get accountPoolClear;
 
-  /// Title of the model browser dialog and hint of the model picker field
-  ///
-  /// In en, this message translates to:
-  /// **'Select model'**
-  String get selectModel;
-
-  /// Model browser rail item that clears the provider filter
-  ///
-  /// In en, this message translates to:
-  /// **'All models'**
-  String get allModels;
-
   /// Model browser footer when the search matches nothing
   ///
   /// In en, this message translates to:
   /// **'No models match your search'**
   String get noModelsMatchSearch;
-
-  /// Model browser row offering the raw search text as a custom model id
-  ///
-  /// In en, this message translates to:
-  /// **'Use “{id}”'**
-  String useCustomModelId(String id);
-
-  /// Price shown for a model with zero cost on both lanes
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get modelFree;
-
-  /// Compact output-token ceiling, e.g. '131k output'
-  ///
-  /// In en, this message translates to:
-  /// **'{tokens} output'**
-  String modelOutputTokens(String tokens);
-
-  /// Model price breakdown, e.g. '$1.40 in / $4.40 out per 1M tokens'
-  ///
-  /// In en, this message translates to:
-  /// **'{input} in / {output} out per 1M tokens'**
-  String modelPricePerMTokens(String input, String output);
-
-  /// The reasoning effort levels a model accepts, e.g. 'Reasoning effort: Low · Medium'
-  ///
-  /// In en, this message translates to:
-  /// **'Reasoning effort: {levels}'**
-  String modelEffortLevels(String levels);
-
-  /// Tooltip on the icon marking a model with a reasoning-effort control
-  ///
-  /// In en, this message translates to:
-  /// **'Supports reasoning effort'**
-  String get modelSupportsReasoning;
 
   /// Team member count
   ///
@@ -27019,7 +27067,7 @@ abstract class AppLocalizations {
   /// Body of the notice in a turn that failed because its Claude Code account stopped authenticating
   ///
   /// In en, this message translates to:
-  /// **'The run stopped because its account no longer authenticates. Sign in again, then retry the turn.'**
+  /// **'The run stopped because no Claude Code account is signed in, or its sign-in no longer works. Sign in under Settings → Server → Model providers, then retry the turn.'**
   String get transcriptClaudeSignInExpiredBody;
 
   /// Title of the notice in a turn that failed because its model provider credential stopped working
@@ -27031,7 +27079,7 @@ abstract class AppLocalizations {
   /// Body of the notice in a turn that failed because its model provider credential stopped working
   ///
   /// In en, this message translates to:
-  /// **'The run stopped because its provider credential no longer works. Reconnect it in Settings → Providers, then retry the turn.'**
+  /// **'The run stopped because its provider credential no longer works. Reconnect it in Settings → Server → Model providers, then retry the turn.'**
   String get transcriptSignInExpiredBody;
 
   /// Label of the help button in the sidebar footer, and the heading of its menu
@@ -29464,6 +29512,24 @@ abstract class AppLocalizations {
   /// **'Sign-in'**
   String get onboardingStepSignIn;
 
+  /// Onboarding progress label: choose where the workspace's tickets live
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get onboardingStepTickets;
+
+  /// Onboarding step title: choose the workspace's ticketing provider
+  ///
+  /// In en, this message translates to:
+  /// **'Where do your tickets live?'**
+  String get onboardingTicketsTitle;
+
+  /// Onboarding step subtitle: choose the workspace's ticketing provider; Linear is a product name, the arrow path names a settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tickets in Control Center, or work on the ones your team already has in Linear. With Linear, sign in so what you do there is done as you. You can change this later in Settings → Workspace → Integrations.'**
+  String get onboardingTicketsSubtitle;
+
   /// Onboarding step title: choose sign-in apps
   ///
   /// In en, this message translates to:
@@ -30747,6 +30813,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your username is how people mention you and how your work is labeled. You can change it and your display name later in Settings → You → Profile.'**
   String get onboardingYouSubtitle;
+
+  /// Lead of the onboarding step that creates the first workspace. 'Settings → Workspace → Repositories' must match the nav labels settingsScopeWorkspace and repositories
+  ///
+  /// In en, this message translates to:
+  /// **'Name your first workspace: a project, a team or an initiative. You can add a logo now and link repositories later in Settings → Workspace → Repositories.'**
+  String get onboardingWorkspaceSubtitle;
+
+  /// Lead of the onboarding step that turns on sandboxed agent execution. 'Settings → Server → Sandbox' must match the nav labels settingsScopeServer and settingsSandboxLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Agents run inside a sandbox, so they cannot touch the rest of your machine. You can skip this now and turn it on later in Settings → Server → Sandbox.'**
+  String get onboardingSandboxSubtitle;
+
+  /// Lead of the last onboarding step, which installs the server's speech-to-text model. 'Parakeet TDT v3' is a product name, never translated. 'Settings → Server → Voice & meeting models' must match the nav labels settingsScopeServer and settingsVoiceModels
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a speech model and install it to dictate messages into the composer. Parakeet TDT v3, the recommended model, is fast and multilingual, and it runs on your server. You can skip this and turn it on later in Settings → Server → Voice & meeting models.'**
+  String get onboardingVoiceSubtitle;
 
   /// Sign-in failure: the provider account the person signed in with is already held by another person on this server; one account acts for one person only
   ///
@@ -32200,6 +32284,36 @@ abstract class AppLocalizations {
   /// **'Headers'**
   String get mcpServerHeadersLabel;
 
+  /// Heading of the optional group in the MCP server editor where a pre-registered OAuth client id and secret are entered.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth client'**
+  String get mcpServerOauthClientTitle;
+
+  /// Explains when the OAuth client id and secret of an MCP server are needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for a server that signs in no client but one registered with it in advance. Leave it empty and Control Center registers itself.'**
+  String get mcpServerOauthClientDescription;
+
+  /// Helper under the client secret field when the MCP server already holds a secret that is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'A secret is stored. Enter a new one to replace it.'**
+  String get mcpServerOauthClientSecretStored;
+
+  /// Error under the OAuth client id field of an MCP server.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a client id with no spaces. A client secret needs a client id.'**
+  String get mcpServerOauthClientInvalid;
+
+  /// Shown when a browser sign-in to an MCP server could not start because the server refused to register Control Center as an OAuth client.
+  ///
+  /// In en, this message translates to:
+  /// **'This server only signs in clients registered with it in advance. Edit the server and enter an OAuth client id.'**
+  String get mcpServerRegistrationRefused;
+
   /// Note under the environment variables / headers heading: values are write-only
   ///
   /// In en, this message translates to:
@@ -32740,6 +32854,306 @@ abstract class AppLocalizations {
   /// **'The server didn\'t recognise that setting.'**
   String get codeModeRefusedUnknownSetting;
 
+  /// Page title: every agent run of the workspace, newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get runsPageTitle;
+
+  /// No description provided for @runsPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every agent run in this workspace, newest first: what it ran on, how it ended and its logs.'**
+  String get runsPageSubtitle;
+
+  /// No description provided for @runsFilterSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get runsFilterSpace;
+
+  /// Label (a noun) of the Runs page filter by conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get runsFilterConversation;
+
+  /// Label (a noun) of the Runs page filter by run role (the conversation's agent or a checker)
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get runsFilterRole;
+
+  /// Runs page conversation filter option: the runs of every child conversation of this conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Children of {title}'**
+  String runsFilterChildrenOf(String title);
+
+  /// No description provided for @runsFilterModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get runsFilterModel;
+
+  /// No description provided for @runsFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get runsFilterStatus;
+
+  /// No description provided for @runsFilterEndReason.
+  ///
+  /// In en, this message translates to:
+  /// **'How it ended'**
+  String get runsFilterEndReason;
+
+  /// No description provided for @runsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get runsFilterAll;
+
+  /// No description provided for @runsFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get runsFilterClear;
+
+  /// No description provided for @runsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs match'**
+  String get runsEmpty;
+
+  /// No description provided for @runsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs appear here as soon as an agent starts working.'**
+  String get runsEmptyDescription;
+
+  /// Button at the end of the Runs list: fetch the next page of older runs
+  ///
+  /// In en, this message translates to:
+  /// **'Load older runs'**
+  String get runsLoadOlder;
+
+  /// Caption at the end of the Runs list once every matching run is loaded
+  ///
+  /// In en, this message translates to:
+  /// **'No older runs'**
+  String get runsAllLoaded;
+
+  /// Error at the end of the Runs list when the next page fails; reason is the failure message
+  ///
+  /// In en, this message translates to:
+  /// **'Older runs could not be loaded: {reason}'**
+  String runsLoadOlderFailed(String reason);
+
+  /// Screen-reader label of a row in the Runs list: the conversation that ran it (a child conversation as parent › child), its state and when it started
+  ///
+  /// In en, this message translates to:
+  /// **'Run in {conversation}, {status}, started {started}'**
+  String runsRowLabel(String conversation, String status, String started);
+
+  /// No description provided for @runsDurationRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get runsDurationRunning;
+
+  /// No description provided for @runEndCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get runEndCompleted;
+
+  /// No description provided for @runEndError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get runEndError;
+
+  /// No description provided for @runEndStoppedByUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped by a person'**
+  String get runEndStoppedByUser;
+
+  /// No description provided for @runEndBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget reached'**
+  String get runEndBudget;
+
+  /// No description provided for @runEndSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'Went silent'**
+  String get runEndSilence;
+
+  /// No description provided for @runEndUsageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage limit'**
+  String get runEndUsageLimit;
+
+  /// No description provided for @runEndServerStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Server stopped'**
+  String get runEndServerStopped;
+
+  /// How a run ended (runs list filter and run detail): the server stopped it because its conversation, or that conversation's tree or space, was archived. A system stop, not a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: its conversation was archived'**
+  String get runEndArchived;
+
+  /// No description provided for @runDetailBack.
+  ///
+  /// In en, this message translates to:
+  /// **'All runs'**
+  String get runDetailBack;
+
+  /// No description provided for @runDetailNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This run is not available'**
+  String get runDetailNotFound;
+
+  /// No description provided for @runDetailStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get runDetailStarted;
+
+  /// No description provided for @runDetailEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get runDetailEnded;
+
+  /// No description provided for @runDetailDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get runDetailDuration;
+
+  /// No description provided for @runDetailModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get runDetailModel;
+
+  /// No description provided for @runDetailEndReason.
+  ///
+  /// In en, this message translates to:
+  /// **'How it ended'**
+  String get runDetailEndReason;
+
+  /// No description provided for @runDetailConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get runDetailConversation;
+
+  /// No description provided for @runDetailOpenConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get runDetailOpenConversation;
+
+  /// No description provided for @runDetailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get runDetailError;
+
+  /// No description provided for @runDetailSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get runDetailSummary;
+
+  /// No description provided for @runDetailParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Started by'**
+  String get runDetailParent;
+
+  /// No description provided for @runDetailChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs it started'**
+  String get runDetailChildren;
+
+  /// No description provided for @runDetailTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get runDetailTranscript;
+
+  /// No description provided for @runDetailRawLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw log'**
+  String get runDetailRawLog;
+
+  /// No description provided for @runDetailLogPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Log file'**
+  String get runDetailLogPath;
+
+  /// No description provided for @runDetailCopyLogPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy log path'**
+  String get runDetailCopyLogPath;
+
+  /// No description provided for @runDetailNoLog.
+  ///
+  /// In en, this message translates to:
+  /// **'This run wrote no log'**
+  String get runDetailNoLog;
+
+  /// No description provided for @runDetailLogTrimmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Older lines were trimmed by the server'**
+  String get runDetailLogTrimmed;
+
+  /// No description provided for @runDetailLogFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The log could not be read'**
+  String get runDetailLogFailed;
+
+  /// No description provided for @runDetailRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get runDetailRecord;
+
+  /// No description provided for @agentsPanelViewLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'View logs'**
+  String get agentsPanelViewLogs;
+
+  /// No description provided for @observabilityRunsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get observabilityRunsButton;
+
+  /// No description provided for @paletteRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent runs'**
+  String get paletteRuns;
+
   /// Page title: the scripts agents ran in this workspace
   ///
   /// In en, this message translates to:
@@ -32793,12 +33207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scripts from one conversation'**
   String get codeExecutionsScopeConversation;
-
-  /// Shown when the list is limited to one agent
-  ///
-  /// In en, this message translates to:
-  /// **'Scripts by one agent'**
-  String get codeExecutionsScopeAgent;
 
   /// Button: drops the run, conversation or agent limit from the list
   ///
@@ -32860,12 +33268,6 @@ abstract class AppLocalizations {
   /// **'Tool calls'**
   String get codeExecutionFactCalls;
 
-  /// Record fact label: the agent that ran the script
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get codeExecutionFactAgent;
-
   /// Record fact label: which part of the system ran the script
   ///
   /// In en, this message translates to:
@@ -32907,12 +33309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scripts in this run'**
   String get codeExecutionRunScripts;
-
-  /// Button: the list limited to this script's agent
-  ///
-  /// In en, this message translates to:
-  /// **'Scripts by this agent'**
-  String get codeExecutionAgentScripts;
 
   /// Heading above the script's source code
   ///
@@ -33190,11 +33586,11 @@ abstract class AppLocalizations {
   /// **'Watch'**
   String get wakeOriginWatch;
 
-  /// Origin chip on a waiting wake: another agent answered a question; agent is that agent's name
+  /// Origin chip on a waiting wake and a work feed row: an agent answered a question. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Reply from {agent}'**
-  String wakeOriginReplyFrom(String agent);
+  /// **'{source, select, parent{Reply from the parent conversation} other{Reply from {agent}}}'**
+  String wakeOriginReplyFrom(String source, String agent);
 
   /// Origin chip on a waiting wake: another agent answered a question (agent unknown)
   ///
@@ -33202,11 +33598,11 @@ abstract class AppLocalizations {
   /// **'Reply'**
   String get wakeOriginReply;
 
-  /// Origin chip on a waiting wake: another agent sent a message; agent is its name
+  /// Origin chip on a waiting wake and a work feed row: another conversation's agent sent a message. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Message from {agent}'**
-  String wakeOriginMessageFrom(String agent);
+  /// **'{source, select, parent{Message from the parent conversation} other{Message from {agent}}}'**
+  String wakeOriginMessageFrom(String source, String agent);
 
   /// Origin chip on a waiting wake: a message arrived (sender unknown)
   ///
@@ -33214,11 +33610,11 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get wakeOriginMessage;
 
-  /// Origin chip on a waiting wake: work the agent handed to another agent finished; agent is that agent's name
+  /// Origin chip on a waiting wake and a work feed row: a child conversation finished its work. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Finished work from {agent}'**
-  String wakeOriginWorkFinishedBy(String agent);
+  /// **'{source, select, parent{Finished work from the parent conversation} other{Finished work from {agent}}}'**
+  String wakeOriginWorkFinishedBy(String source, String agent);
 
   /// Origin chip on a waiting wake: handed-off work finished (agent unknown)
   ///
@@ -33271,20 +33667,20 @@ abstract class AppLocalizations {
   /// Why a wake was not delivered
   ///
   /// In en, this message translates to:
-  /// **'The agent no longer exists.'**
+  /// **'The conversation no longer exists.'**
   String get wakeKindAgentDeleted;
 
   /// Why a wake was not delivered
   ///
   /// In en, this message translates to:
-  /// **'The agent is retired.'**
+  /// **'The child conversation was closed.'**
   String get wakeKindAgentNotDispatchable;
 
-  /// Why a wake waits or was not delivered
+  /// Why a wake was skipped (state reason conversation_archived), shown under the wake in a conversation's progress view: the conversation, with its whole tree, was archived, so nothing runs in it until a person reopens it
   ///
   /// In en, this message translates to:
-  /// **'The agent is paused.'**
-  String get wakeKindAgentPaused;
+  /// **'The conversation is archived.'**
+  String get wakeKindConversationArchived;
 
   /// Why a wake was not delivered
   ///
@@ -33373,7 +33769,7 @@ abstract class AppLocalizations {
   /// Why a wake is held
   ///
   /// In en, this message translates to:
-  /// **'Waiting at the provider\'s usage limit.'**
+  /// **'Waiting for the provider\'s usage limit to reset.'**
   String get wakeKindLimit;
 
   /// Why a wake waits
@@ -33592,41 +33988,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Nothing was held.} =1{Sent 1 held message.} other{Sent {count} held messages.}}'**
   String heldSteeringReleased(int count);
 
-  /// Stands in for an agent whose name is not known, inside a sentence
+  /// Conversation row in the work feed: the wake queue started a run. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named; count is how many waiting items the run took
   ///
   /// In en, this message translates to:
-  /// **'an agent'**
-  String get workAgentUnknown;
+  /// **'{count, plural, =1{{who, select, checker{Woke the checker} unnamed{Woke this conversation\'s agent} other{Woke {agent}}}} other{{who, select, checker{Woke the checker for {count} waiting items} unnamed{Woke this conversation\'s agent for {count} waiting items} other{Woke {agent} for {count} waiting items}}}}'**
+  String workFeedWoke(int count, String who, String agent);
 
-  /// Conversation row: the queue started the agent; agent is its name
+  /// Conversation row in the work feed: a wake was skipped; the reason follows. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Woke {agent}} other{Woke {agent} for {count} waiting items}}'**
-  String workFeedWoke(int count, String agent);
+  /// **'{who, select, checker{A wake for the checker was not delivered.} unnamed{A wake for this conversation\'s agent was not delivered.} other{A wake for {agent} was not delivered.}}'**
+  String workFeedWakeSkipped(String who, String agent);
 
-  /// Conversation row: a wake was skipped; the reason follows
+  /// Conversation row in the work feed: a scheduled wake was missed. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'A wake for {agent} was not delivered.'**
-  String workFeedWakeSkipped(String agent);
+  /// **'{who, select, checker{A wake for the checker was missed while the server was down.} unnamed{A wake for this conversation\'s agent was missed while the server was down.} other{A wake for {agent} was missed while the server was down.}}'**
+  String workFeedWakeMissed(String who, String agent);
 
-  /// Conversation row: a scheduled wake was missed
+  /// Conversation row in the work feed: a schedule, loop or watch was created. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'A wake for {agent} was missed while the server was down.'**
-  String workFeedWakeMissed(String agent);
+  /// **'{who, select, unnamed{Schedule set for this conversation\'s agent.} other{Schedule set for {agent}.}}'**
+  String workFeedScheduleCreated(String who, String agent);
 
-  /// Conversation row: a schedule, loop or watch was created
+  /// Conversation row in the work feed: a schedule ended; the reason follows. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'Schedule set for {agent}.'**
-  String workFeedScheduleCreated(String agent);
-
-  /// Conversation row: a schedule ended; the reason follows
-  ///
-  /// In en, this message translates to:
-  /// **'The schedule for {agent} ended.'**
-  String workFeedScheduleEnded(String agent);
+  /// **'{who, select, unnamed{The schedule for this conversation\'s agent ended.} other{The schedule for {agent} ended.}}'**
+  String workFeedScheduleEnded(String who, String agent);
 
   /// Action on a schedule row: open the schedule's page
   ///
@@ -33634,11 +34024,11 @@ abstract class AppLocalizations {
   /// **'Open schedule'**
   String get workFeedOpenSchedule;
 
-  /// Conversation row: a schedule fired and shows the note its agent wrote; the note follows as a quotation
+  /// Conversation row in the work feed: a schedule fired and shows the note its agent wrote; the note follows as a quotation. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'{agent} left this note for itself, in its own words:'**
-  String workFeedNoteFromAgent(String agent);
+  /// **'{who, select, unnamed{This conversation\'s agent left this note for itself, in its own words:} other{{agent} left this note for itself, in its own words:}}'**
+  String workFeedNoteFromAgent(String who, String agent);
 
   /// Conversation row: a schedule fired and shows the note a person wrote; the note follows as a quotation
   ///
@@ -33682,11 +34072,11 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get workFeedLimitParkCancel;
 
-  /// Collapsed conversation row: what was still in flight when the conversation was compacted
+  /// Collapsed conversation row in the work feed: what was still in flight when the conversation was compacted. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'State handed to {agent} after compaction'**
-  String workFeedStillInFlight(String agent);
+  /// **'{who, select, unnamed{State handed to this conversation\'s agent after compaction} other{State handed to {agent} after compaction}}'**
+  String workFeedStillInFlight(String who, String agent);
 
   /// Action: expand a collapsed row
   ///
@@ -33891,24 +34281,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The goal\'s contract can\'t be read.'**
   String get goalRefusalContractInvalid;
-
-  /// Refusal kind goal_checker_unknown
-  ///
-  /// In en, this message translates to:
-  /// **'No agent has that name.'**
-  String get goalRefusalCheckerUnknown;
-
-  /// Refusal kind goal_checker_ambiguous
-  ///
-  /// In en, this message translates to:
-  /// **'More than one agent has that name. Use its id.'**
-  String get goalRefusalCheckerAmbiguous;
-
-  /// Refusal kind goal_checker_is_goal_agent
-  ///
-  /// In en, this message translates to:
-  /// **'The checker must be another agent than the one doing the work.'**
-  String get goalRefusalCheckerIsGoalAgent;
 
   /// Refusal kind goal_command_invalid
   ///
@@ -34222,102 +34594,6 @@ abstract class AppLocalizations {
   /// **'Waiting for an answer in the conversation.'**
   String get goalHoldDetailInput;
 
-  /// Sidebar section: questions this conversation's agents asked other agents
-  ///
-  /// In en, this message translates to:
-  /// **'Asks'**
-  String get peerAsksSection;
-
-  /// Who an ask went to; agent is its name
-  ///
-  /// In en, this message translates to:
-  /// **'To {agent}'**
-  String peerAskTo(String agent);
-
-  /// Kind of ask
-  ///
-  /// In en, this message translates to:
-  /// **'Question'**
-  String get peerAskKindAsk;
-
-  /// Kind of ask
-  ///
-  /// In en, this message translates to:
-  /// **'Consult'**
-  String get peerAskKindConsult;
-
-  /// Kind of ask
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get peerAskKindReview;
-
-  /// Ask status
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting'**
-  String get peerAskStatusPending;
-
-  /// Ask status
-  ///
-  /// In en, this message translates to:
-  /// **'Answered'**
-  String get peerAskStatusAnswered;
-
-  /// Ask status
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get peerAskStatusFailed;
-
-  /// Ask status
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get peerAskStatusExpired;
-
-  /// Ask status
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get peerAskStatusCancelled;
-
-  /// When an ask was made; time is a formatted local time
-  ///
-  /// In en, this message translates to:
-  /// **'Asked {time}'**
-  String peerAskAsked(String time);
-
-  /// When a pending ask expires; time is a formatted local time
-  ///
-  /// In en, this message translates to:
-  /// **'Expires {time}'**
-  String peerAskExpires(String time);
-
-  /// The recipient said it will answer later
-  ///
-  /// In en, this message translates to:
-  /// **'Promised an answer'**
-  String get peerAskPromised;
-
-  /// The asker did not wait for the answer
-  ///
-  /// In en, this message translates to:
-  /// **'In the background'**
-  String get peerAskBackground;
-
-  /// Action: cancel a pending ask
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel ask'**
-  String get peerAskCancel;
-
-  /// Toast when cancelling an ask that already settled
-  ///
-  /// In en, this message translates to:
-  /// **'That ask has already settled.'**
-  String get peerAskAlreadySettled;
-
   /// Slash command hint for /goal
   ///
   /// In en, this message translates to:
@@ -34489,12 +34765,6 @@ abstract class AppLocalizations {
   /// Improvement kind label
   ///
   /// In en, this message translates to:
-  /// **'Agent note'**
-  String get improvementKindAgentNote;
-
-  /// Improvement kind label
-  ///
-  /// In en, this message translates to:
   /// **'Skill change'**
   String get improvementKindSkillEdit;
 
@@ -34503,12 +34773,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New skill'**
   String get improvementKindSkillNew;
-
-  /// Improvement scope label: applies to one agent
-  ///
-  /// In en, this message translates to:
-  /// **'This agent'**
-  String get improvementScopeAgent;
 
   /// Improvement scope label: applies to one repository
   ///
@@ -34845,12 +35109,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit what done means'**
   String get goalContractEditTitle;
-
-  /// Title of the dialog choosing the goal checker agent
-  ///
-  /// In en, this message translates to:
-  /// **'Who checks this goal'**
-  String get goalCheckerTitle;
 
   /// Label of the select choosing the agent that verifies a goal
   ///
@@ -35218,6 +35476,12 @@ abstract class AppLocalizations {
   /// **'Ends {time}'**
   String scheduleExpires(String time);
 
+  /// A schedule whose fires a person's stop of its conversation holds; time is a localized time
+  ///
+  /// In en, this message translates to:
+  /// **'Held since {time}: the conversation was stopped. A message there, or resuming its held wakes, lets it run.'**
+  String scheduleHeldSince(String time);
+
   /// The next fire times of a cron schedule, in the viewer time zone; times is a comma-separated list
   ///
   /// In en, this message translates to:
@@ -35397,18 +35661,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a conversation'**
   String get scheduleConversationHint;
-
-  /// Label of the agent select in the new schedule dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get scheduleAgentLabel;
-
-  /// Hint of the agent select
-  ///
-  /// In en, this message translates to:
-  /// **'Choose who wakes'**
-  String get scheduleAgentHint;
 
   /// Label of the note a schedule run starts from
   ///
@@ -35620,12 +35872,6 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get scheduleSectionFacts;
 
-  /// Label: the agent a schedule wakes
-  ///
-  /// In en, this message translates to:
-  /// **'Wakes'**
-  String get scheduleFactAgent;
-
   /// Label: the space and conversation a schedule wakes
   ///
   /// In en, this message translates to:
@@ -35661,6 +35907,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next fire'**
   String get scheduleFactNext;
+
+  /// Label: since when a stop of the conversation holds the schedule's fires
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get scheduleFactHeld;
 
   /// Label: when the schedule last fired
   ///
@@ -35896,11 +36148,11 @@ abstract class AppLocalizations {
   /// **'All improvements'**
   String get improvementsBackToList;
 
-  /// What kind of change, where it applies, and the agent that proposed it
+  /// What kind of change an improvement is and where it applies
   ///
   /// In en, this message translates to:
-  /// **'{kind} · {scope} · proposed by {agent}'**
-  String improvementMeta(String kind, String scope, String agent);
+  /// **'{kind} · {scope}'**
+  String improvementMetaKindScope(String kind, String scope);
 
   /// Button: accept an improvement proposal
   ///
@@ -36118,29 +36370,17 @@ abstract class AppLocalizations {
   /// **'1 to {max}'**
   String dispatchLimitRange(int max);
 
-  /// Label: schedules one agent may hold in one conversation
+  /// Label: schedules one conversation may hold
   ///
   /// In en, this message translates to:
-  /// **'Per agent in a conversation'**
+  /// **'Per conversation'**
   String get dispatchLimitPerConversation;
 
   /// Help for the per-conversation limit
   ///
   /// In en, this message translates to:
-  /// **'Active or paused schedules one agent may hold in one conversation.'**
+  /// **'Active or paused schedules one conversation may hold.'**
   String get dispatchLimitPerConversationHelp;
-
-  /// Label: schedules one agent may hold in the workspace
-  ///
-  /// In en, this message translates to:
-  /// **'Per agent'**
-  String get dispatchLimitPerAgent;
-
-  /// Help for the per-agent limit
-  ///
-  /// In en, this message translates to:
-  /// **'Active or paused schedules one agent may hold across the workspace.'**
-  String get dispatchLimitPerAgentHelp;
 
   /// Label: schedules the whole workspace may hold
   ///
@@ -36232,12 +36472,6 @@ abstract class AppLocalizations {
   /// **'Goal'**
   String get goalRecordCrumb;
 
-  /// Validation on a pipeline goal node without an agent
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the agent that pursues the goal.'**
-  String get goalNodeNeedsAgent;
-
   /// Validation on a pipeline goal node without an objective
   ///
   /// In en, this message translates to:
@@ -36328,10 +36562,10 @@ abstract class AppLocalizations {
   /// **'Open goal'**
   String get pipelineRunOpenGoal;
 
-  /// A pipeline run held on its orchestration budget
+  /// A pipeline run held at its own cost cap
   ///
   /// In en, this message translates to:
-  /// **'This run is held: its orchestration reached its cost cap.'**
+  /// **'This run is held: it reached its cost cap.'**
   String get pipelineRunHeldBudget;
 
   /// A pipeline run held for another reason; reason is a machine word
@@ -36346,7 +36580,7 @@ abstract class AppLocalizations {
   /// **'Spent {spent} of {cap}. Raise the cap and the run continues.'**
   String pipelineRunHeldSpent(String spent, String cap);
 
-  /// Button raising the orchestration cost cap of a held run
+  /// Button raising the cost cap of a held pipeline run
   ///
   /// In en, this message translates to:
   /// **'Raise cap'**
@@ -36355,7 +36589,7 @@ abstract class AppLocalizations {
   /// Title of the dialog raising a held run cap
   ///
   /// In en, this message translates to:
-  /// **'Raise the orchestration cap'**
+  /// **'Raise the run\'s cost cap'**
   String get pipelineRunRaiseCapTitle;
 
   /// Confirmation after raising a held run cap
@@ -36436,35 +36670,11 @@ abstract class AppLocalizations {
   /// **'A review of this conversation is already waiting to run.'**
   String get improvementRefusalQueued;
 
-  /// Refusal of /refine: the agent to review is not in the workspace
-  ///
-  /// In en, this message translates to:
-  /// **'That agent is not an agent of this workspace.'**
-  String get improvementRefusalAgentNotFound;
-
   /// Refusal: the wake queue for this conversation is full
   ///
   /// In en, this message translates to:
   /// **'Too many wakes already wait here. Try again once some have run.'**
   String get workRefusalWakeQueueFull;
-
-  /// Refusal (orchestration_not_yours): raising a pipeline run's cap, approving more of its nodes or continuing a held node belongs to the person the run acts for (a workspace admin for a run that acts for no one)
-  ///
-  /// In en, this message translates to:
-  /// **'Only the person this run acts for can change it.'**
-  String get orchestrationRefusalNotYours;
-
-  /// Refusal of raising a pipeline run cap: the amount is not allowed
-  ///
-  /// In en, this message translates to:
-  /// **'The new cap must be above the current cap and what was spent, and at most \$1,000.'**
-  String get orchestrationRefusalCapInvalid;
-
-  /// Refusal of raising a pipeline run cap: another raise landed first
-  ///
-  /// In en, this message translates to:
-  /// **'Someone raised the cap first. Check the new cap and try again.'**
-  String get orchestrationRefusalCapChanged;
 
   /// Feed row: a person raised a held pipeline run's spending cap; caps are formatted money
   ///
@@ -36490,48 +36700,6 @@ abstract class AppLocalizations {
   /// **'Open improvement'**
   String get workFeedOpenImprovement;
 
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'It ended without an answer.'**
-  String get peerAskFailNoOutput;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'Its run failed.'**
-  String get peerAskFailRunFailed;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'A person stopped its run.'**
-  String get peerAskFailStoppedByPerson;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'Its run reached its budget.'**
-  String get peerAskFailBudget;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'Its run went silent and was stopped.'**
-  String get peerAskFailSilence;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'Its run stopped at the provider\'s usage limit.'**
-  String get peerAskFailUsageLimit;
-
-  /// Why a question to another agent failed
-  ///
-  /// In en, this message translates to:
-  /// **'The question was never delivered.'**
-  String get peerAskFailNotDelivered;
-
   /// Header of steering messages held while a run waits at a provider usage limit
   ///
   /// In en, this message translates to:
@@ -36547,7 +36715,7 @@ abstract class AppLocalizations {
   /// Why a watch wake was not delivered: a newer event folded into a later wake
   ///
   /// In en, this message translates to:
-  /// **'A later event replaced it.'**
+  /// **'A later event of the same watch took its place.'**
   String get wakeKindRuleFolded;
 
   /// Goal status: waiting for owed work; time is when it checks again anyway
@@ -36752,11 +36920,11 @@ abstract class AppLocalizations {
   /// **'Expires {time}'**
   String workFeedLimitParkExpires(String time);
 
-  /// Conversation row: someone other than its person paused a schedule; person is who paused it, agent is the schedule's agent
+  /// Conversation row in the work feed: someone other than its person paused a schedule. person is who paused it; who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'{person} paused the schedule for {agent}.'**
-  String workFeedSchedulePaused(String person, String agent);
+  /// **'{who, select, unnamed{{person} paused the schedule for this conversation\'s agent.} other{{person} paused the schedule for {agent}.}}'**
+  String workFeedSchedulePaused(String person, String who, String agent);
 
   /// Tooltip on the disabled Approve completion button when this viewer may not close the goal
   ///
@@ -36769,12 +36937,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The objective'**
   String get goalCardObjective;
-
-  /// Plan Studio: shown, with Approve and editing disabled, once the server refused this person for want of a write grant on the plan's space repositories
-  ///
-  /// In en, this message translates to:
-  /// **'Approving or changing this plan needs write access to every repository in this space. A workspace admin can grant it.'**
-  String get planNeedsWrite;
 
   /// Schedule page Spent fact for the first schedule of a chain: the figure includes the runs of every schedule it started
   ///
@@ -36829,12 +36991,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all pull requests'**
   String get prTableSelectAll;
-
-  /// Accessible name of the button that restores a plan to an earlier revision; version is the revision number
-  ///
-  /// In en, this message translates to:
-  /// **'Rewind to version {version}'**
-  String planVersionRewind(int version);
 
   /// General sidebar section heading for waiting wakes and held steering
   ///
@@ -37922,12 +38078,6 @@ abstract class AppLocalizations {
   /// **'Agents'**
   String get documentShareAgentsGroup;
 
-  /// Group label for agent teams in Share dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Teams'**
-  String get documentShareTeamsGroup;
-
   /// Label indicating a grant came from a parent document
   ///
   /// In en, this message translates to:
@@ -38461,12 +38611,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a second account to set up rotation.'**
   String get accountPoolNeedsSecondAccount;
-
-  /// Closed multi-select summary in settings: how many items of the whole set are turned on, e.g. '10 of 14 on'
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {total} on'**
-  String settingsCountOfTotalOn(int count, int total);
 
   /// Settings > Sandboxing: reason shown over the dimmed backend picker while sandboxing is off
   ///

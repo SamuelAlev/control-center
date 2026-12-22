@@ -5,9 +5,9 @@ import 'package:drift/drift.dart';
 /// User-defined action-guardrail rules (PRD 24 §2).
 ///
 /// A rule maps `(scope, ActionClass | commandPrefix) → allow | prompt | deny`
-/// at workspace / space / agent scope. Resolution (in domain) is
-/// `space > agent > workspace > mode preset > built-in default`; within a
-/// scope, longest-prefix then most-restrictive.
+/// at workspace or space scope. Resolution (in domain) is
+/// `space > workspace > mode preset > built-in default`; within a scope,
+/// longest-prefix then most-restrictive.
 ///
 /// A rule's identity is a schema fact, not a Dart convention: the two partial
 /// unique indexes below hold one per subject shape (an action class, or a
@@ -19,9 +19,9 @@ import 'package:drift/drift.dart';
 /// these indexes in one statement, so a second rule with an identity that
 /// already exists updates that row instead of joining it.
 ///
-/// No foreign key on [scopeId]: it names a space or an agent depending on
-/// [scopeType], and a rule must outlive neither (deleting a space or an agent
-/// leaves its rules unreachable, which resolves to nothing).
+/// No foreign key on [scopeId]: it names a space for a space rule, and a
+/// rule need not outlive it (deleting a space leaves its rules unreachable,
+/// which resolves to nothing).
 @TableIndex.sql(
   'CREATE UNIQUE INDEX uq_action_policies_class_rule '
   'ON action_policies (scope_type, scope_id, action_class, provenance, '
@@ -53,7 +53,7 @@ class ActionPoliciesTable extends Table {
     scopeType.isIn(AgentsStoredValues.actionScopeType),
   )();
 
-  /// Scope id: empty for `workspace` scope, the space or agent id otherwise
+  /// Scope id: empty for `workspace` scope, the space id otherwise
   /// (the table's scope-shape check holds the pairing).
   TextColumn get scopeId => text().withDefault(const Constant(''))();
 
@@ -119,7 +119,7 @@ class ActionPoliciesTable extends Table {
   Set<Column> get primaryKey => {id};
 
   /// A rule names exactly one subject, and its scope id agrees with its scope
-  /// type: none for the workspace, the space or agent otherwise.
+  /// type: none for the workspace, the space otherwise.
   @override
   List<String> get customConstraints => [
     'CHECK ((action_class IS NULL) <> (command_prefix IS NULL))',

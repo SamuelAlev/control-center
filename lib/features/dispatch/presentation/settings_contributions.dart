@@ -1,6 +1,5 @@
 import 'package:control_center/features/dispatch/presentation/settings/dispatch_settings_view.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -42,8 +41,7 @@ const List<SettingsSearchEntry> dispatchSettingsSearchEntries = [
   ),
 ];
 
-/// What each schedule row names: the agent it wakes and the conversation it
-/// wakes it in. A schedule has no name of its own, and its trigger sentence
+/// What each schedule row names: the conversation it wakes. A schedule has no name of its own, and its trigger sentence
 /// is written for the reader's language, which a source cannot do.
 const List<SettingsSearchSource> dispatchSettingsSearchSources = [
   SettingsSearchSource(pageId: 'workspace.schedules', names: _scheduleNames),
@@ -57,15 +55,6 @@ Iterable<String> _scheduleNames(Ref ref) sync* {
   final rules =
       ref.watch(workspaceWakeRulesProvider(workspaceId)).value ?? const [];
   for (final rule in rules) {
-    if (ref.watch(
-          workAgentNameProvider((
-            workspaceId: rule.workspaceId,
-            agentId: rule.agentId,
-          )),
-        )
-        case final agent?) {
-      yield agent;
-    }
     if (ref.watch(
           workConversationLabelProvider((
             workspaceId: rule.workspaceId,

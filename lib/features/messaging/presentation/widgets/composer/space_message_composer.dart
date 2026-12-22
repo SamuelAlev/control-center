@@ -1,14 +1,18 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/edit_message_choice_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/editing_message_banner.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/run_provider_notice.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/composer_command_strip.dart';
 import 'package:control_center/features/messaging/providers/composer_expanded_provider.dart';
 import 'package:control_center/features/messaging/providers/conversation_checkpoint_providers.dart';
 import 'package:control_center/features/messaging/providers/editing_message_provider.dart';
 import 'package:control_center/features/messaging/providers/message_edit_providers.dart';
+import 'package:control_center/features/messaging/providers/run_provider_readiness.dart';
 import 'package:control_center/features/messaging/providers/space_attachment_upload_provider.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:control_center/shared/widgets/composer/composer.dart';
 import 'package:control_center/shared/widgets/composer/composer_draft.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
@@ -110,6 +114,11 @@ class SpaceMessageComposer extends ConsumerStatefulWidget {
 class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
   late final FocusNode _focus;
 
+  /// Back in the foreground, an incomplete model list (a lane failed, none
+  /// listed, unreadable) is read again whatever the composer shows; a
+  /// complete one is kept.
+  late final AppLifecycleListener _resume;
+
   EditingConversation get _key =>
       (spaceId: widget.spaceId, conversationId: widget.conversationId);
 
@@ -117,6 +126,14 @@ class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
   void initState() {
     super.initState();
     _focus = FocusNode();
+    _resume = AppLifecycleListener(
+      onResume: () {
+        final workspaceId = ref.read(activeWorkspaceIdProvider);
+        if (workspaceId != null) {
+          refreshIncompleteRunModels(ref, workspaceId);
+        }
+      },
+    );
     final pending = ref.read(editingMessageProvider(_key));
     if (pending != null || widget.autofocus) {
       _focusAfterFrame();
@@ -144,6 +161,7 @@ class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
 
   @override
   void dispose() {
+    _resume.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -212,6 +230,11 @@ class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
     final uploadService = ref.watch(
       spaceAttachmentUploadServiceProvider(workspaceId),
     );
+    // No model can run here: nothing can answer, so sending is off and the
+    // strip on top says why and what to do. The draft stays. A list that
+    // could not be read blocks nothing; the strip offers to read it again.
+    final readiness = ref.watch(runModelsReadinessProvider(workspaceId));
+    final noProvider = readiness == RunModelsReadiness.none;
     return Composer(
       key: ObjectKey(widget.draft),
       attachedTop: widget.attachedTop,
@@ -240,6 +263,8 @@ class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
       // message, or start the schedule being written.
       banner: isEditing
           ? EditingMessageBanner(onCancel: _cancel)
+          : noProvider || readiness == RunModelsReadiness.unknown
+          ? RunProviderNotice(workspaceId: workspaceId, readiness: readiness)
           : ComposerCommandStrip(
               spaceId: widget.spaceId,
               conversationId: widget.conversationId,
@@ -251,6 +276,9 @@ class _SpaceMessageComposerState extends ConsumerState<SpaceMessageComposer> {
       // belonged to it.
       clearOnSubmit: !isEditing,
       submitGuard: isEditing ? null : widget.submitGuard,
+      sendBlockedReason: noProvider && !isEditing
+          ? AppLocalizations.of(context).composerProviderSendBlocked
+          : null,
       onEscape: isEditing ? _cancel : null,
       onSubmit: (submission) async {
         final current = ref.read(editingMessageProvider(_key));

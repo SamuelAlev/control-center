@@ -140,7 +140,7 @@ export function buildOpenApi({ origin, version, compareToolIds, docSlugs, locale
     info: {
       title: 'Control Center website API',
       version,
-      description: `Machine-readable surface of usectrl.dev — the Control Center website. ${MARKDOWN_NOTE} ${LANGUAGE_NOTE} Languages: ${locales.join(', ')}. The product's own API (110 MCP tools over Streamable HTTP) runs inside the self-hosted cc_server, not on this origin; see ${origin}/manual/guides/mcp-server/.`,
+      description: `Machine-readable surface of usectrl.dev — the Control Center website. ${MARKDOWN_NOTE} ${LANGUAGE_NOTE} Languages: ${locales.join(', ')}. The product's own API (179 MCP tools over Streamable HTTP) runs inside the self-hosted cc_server, not on this origin; see ${origin}/manual/guides/mcp-server/.`,
       contact: { name: 'Control Center maintainers', url: 'https://github.com/SamuelAlev/control-center/issues' },
       license: { name: 'MIT', url: 'https://github.com/SamuelAlev/control-center/blob/main/LICENSE' },
     },

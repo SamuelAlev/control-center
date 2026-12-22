@@ -6,7 +6,6 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
@@ -135,7 +134,6 @@ void main() {
               conversationReadRepositoryProvider.overrideWithValue(
                 _persistedReads(dao),
               ),
-              agentDetailProvider('agent-1').overrideWith((ref) async => null),
             ],
             child: MaterialApp.router(
               routerConfig: router,

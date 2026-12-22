@@ -1,45 +1,41 @@
 ---
 title: Điều phối agent đầu tiên của bạn
-description: Tạo một agent, gửi cho nó một tác vụ trong một space, và kiểm tra lượt chạy đã hoàn tất.
+description: Chọn một mô hình, gửi cho agent một tác vụ trong một space, và kiểm tra lần chạy đã hoàn tất.
 slug: vi-VN/so-tay/huong-dan/agent-dau-tien
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Bạn sẽ xây dựng:** một agent do chính bạn cấu hình, một space để trò chuyện với nó, và một lượt chạy đã hoàn tất trên bản sao cô lập của kho mã của bạn.
+**Bạn sẽ xây dựng:** một space có một cuộc hội thoại, một lần chạy đã hoàn tất trên bản sao cô lập của kho mã của bạn, và mục của nó trên trang Lần chạy.
 
 **Điều kiện tiên quyết:** đã hoàn thành [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/), với một kho mã đã đăng ký và ít nhất một nhà cung cấp mô hình đã được kết nối.
 
 <Steps>
 
-1. **Tạo một agent**
+1. **Tạo một space**
 
-   Mở **Cài đặt → Không gian làm việc → Agent** và nhấn **Mới**. Trên tab **Cài đặt**, điền:
-   - **Tên:** một định danh ngắn dùng sau `@`, như `alice`
-   - **Chức danh:** ví dụ `Backend engineer`
-   - **Bộ điều hợp:** `Control Center (built-in)`
-   - **Mô hình:** bất kỳ mô hình nào từ nhà cung cấp đã kết nối của bạn
-
-   Nhấn **Lưu thay đổi**. Agent xuất hiện trong danh sách với vòng trạng thái rỗng.
-
-2. **Tạo một space**
-
-   Nhấn **+** cạnh **Không gian** trên thanh bên, đặt tên cho space, chọn agent mới trong **Thêm agent**, giữ kho mã được chọn trong **Repo cần đưa vào**, rồi nhấn **Tạo**.
+   Nhấn **+** cạnh **Không gian** trên thanh bên, đặt tên cho space, giữ kho mã của bạn được chọn trong **Repo cần đưa vào**, rồi nhấn **Tạo**.
 
    Control Center chuẩn bị một bản sao riêng của repo trên nhánh riêng của nó. Bản checkout cục bộ của bạn không bao giờ bị thay đổi.
 
+2. **Chọn một mô hình**
+
+   Trên thanh công cụ của ô soạn tin, nhấn chip mô hình. Trong **Mô hình và mức suy luận**, chọn một mô hình từ nhà cung cấp đã kết nối, đặt **Mức suy luận** nếu mô hình có các mức, rồi nhấn **Áp dụng**.
+
+   Nếu không gian làm việc đã có mô hình mặc định, chip sẽ hiển thị mô hình đó và bạn có thể bỏ qua bước này.
+
 3. **Gửi một tác vụ**
 
-   Nhập một tác vụ nhỏ, có thể kiểm chứng (như thêm một bài kiểm thử, sửa một cảnh báo lint hoặc đổi tên một ký hiệu) rồi nhấn Enter. Khi chỉ có một agent trong space, bạn không cần nhắc đến nó bằng `@`.
+   Nhập một tác vụ nhỏ, có thể kiểm chứng (như thêm một bài kiểm thử, sửa một cảnh báo lint hoặc đổi tên một ký hiệu) rồi nhấn Enter.
 
    Nút gửi sẽ đổi thành nút dừng trong khi agent truyền các suy nghĩ, lệnh gọi công cụ và chỉnh sửa của nó.
 
-4. **Kiểm tra nhật ký lượt chạy**
+4. **Kiểm tra lần chạy**
 
-   Nếu agent hỏi một câu, hãy trả lời ngay trong khung chat. Khi nó hoàn tất, mở **Cài đặt → Không gian làm việc → Agent**, chọn agent của bạn và mở **Nhật ký**.
+   Nếu agent hỏi một câu, hãy trả lời ngay trong khung chat. Khi nó hoàn tất, mở **Quan sát** ở chân thanh bên và nhấn **Lần chạy**.
 
-   Bạn sẽ thấy một hàng lượt chạy với trạng thái, thời lượng, các mốc thời gian và bộ điều hợp, và vòng tròn trong danh sách agent chuyển sang đặc.
+   Bạn sẽ thấy một hàng với mô hình, trạng thái, thời lượng và cách lần chạy kết thúc. Nhấn vào hàng đó để xem bản ghi hội thoại và nhật ký thô.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Muốn biến kết quả thành một pull request? Hãy yêu cầu agent trong
 
 ## Tóm tắt
 
-Bạn đã tạo một agent, giao cho nó một space và một tác vụ thực tế, và xác nhận nó chạy an toàn trong bản sao riêng của kho mã.
+Bạn đã chọn một mô hình, giao cho cuộc hội thoại một tác vụ thực tế, và xác nhận lần chạy hoạt động an toàn trong bản sao riêng của kho mã.
 
 **Tiếp theo:** [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/) để kiểm tra diff, bình luận và hợp nhất. Để biết thêm nền tảng, xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).

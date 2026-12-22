@@ -2,7 +2,7 @@
 title: MCP istemcilerini ve sunucularını bağlama
 description: Control Center'ın araçlarını MCP üzerinden harici düzenleyicilere ve CLI'lara açın; harici çalışma alanı veya kişisel MCP sunucularını ajanlarınıza bağlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center, MCP'nin **iki tarafında da** çalışır: kendi araç kaydını harici istemcilere (Claude Code veya düzenleyiciler gibi) sunar ve ajanlarınızın araçlarını kullanabilmesi için üçüncü taraf MCP sunucularına bağlanır.
@@ -48,6 +48,7 @@ Bağlı sunuculardaki araçlar, hem yerleşik harness'e hem de Claude Code'a `mc
    - **HTTP / SSE:** URL ve gizli başlıklar (genel URL'ler hemen çalışır; `localhost` veya özel IP'ler **sunucu sahibi** onayı gerektirir). Kişisel üye sunucuları, sunucu sahibi değilseniz yalnızca URL ile tanımlanabilir.
 2. Kaydedin ve bir araç sayısıyla **Bağlı** olarak göründüğünü doğrulayın. Gizli bilgiler yalnızca yazılabilir; bir daha gösterilmez.
 3. **OAuth oturum açma:** bir URL sunucusu **Yetkilendirme gerekli** gösterirse **Oturum aç**'a tıklayın, tarayıcıda onaylayın ve dönen kodu yapıştırın. (Yöneticiler çalışma alanı sunucularında tüm çalıştırmalar için oturum açar; kişisel oturum açmalar yalnızca sizin çalıştırmalarınızı kapsar.)
+4. **OAuth istemcisi (yalnızca oturum açma reddedilirse):** bazı sunucular yalnızca önceden kendilerine kaydedilmiş istemcilerle oturum açar. Sağlayıcıda bir OAuth uygulaması kaydedin, düzenleyicinin gösterdiği **Yönlendirme URI'si**ne izin verin, ardından sunucuyu düzenleyin. **Gelişmiş** altında **İstemci id**'yi (sağlayıcı verdiyse **İstemci gizli anahtarı**nı da) girin. Gizli anahtar yalnızca yazılabilir: girilebilir ama bir daha gösterilmez. İstemciyi değiştirmek sunucunun oturumunu kapatır.
 
 ## İlgili kılavuzlar
 

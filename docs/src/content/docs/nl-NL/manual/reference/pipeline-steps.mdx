@@ -2,7 +2,7 @@
 title: Pipelinestappen en domeingebeurtenissen
 description: Stapsoorten, nodebibliotheek, 34 bodysleutels, runstatussen, configuratievelden, triggergebeurtenissen en payloadvariabelen.
 slug: nl-NL/handleiding/referentie/pipeline-stappen
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Stapsoorten (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Geeft een routesleutel terug; activeert alleen de overeenkomende uitgaande `routeKey`-verbinding en slaat de rest over |
 | `forEach` | Gepland zoals `listen`; `flow.forEach` verstuurt één keer met samengevoegde itemprompts |
 | `terminal` | Afsluitsentinel (automatisch toegevoegd door de editor) |
+| `resource` | Een definitie die andere stappen lezen (de Agent-node). Wordt nooit gepland, heeft geen triggers en geen rij voor de stapuitvoering |
 
 ## Nodebibliotheek
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR-reactie plaatsen | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Eigen / Samenvoegen | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Een doel nastreven | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Naar ruimte posten / Melding versturen | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routers (schakelaar / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Teamverdeling | `listen` | `team.dispatch` |
 | `human.gate` | Goedkeuringspoort | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Voor elk / Sub-pipeline aanroepen | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Worktrees opruimen | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Belangrijke configuratie per stapbody
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Draait in de OS-sandbox van de host (`<cc_root>/pipelines/<runId>/`); alleen-lezen `GH_TOKEN` als `repo_full_name` is ingesteld; schrijft `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publiceert `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Haalt `submit_output` op; mislukt bij een niet-opgeloste `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Vrijgesteld van de time-out van 24 uur voor opgeschorte runs.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publiceert `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Gekoppeld via zijn ene uitvoerpoort aan de agent-invoer van nodes die een agent draaien; wordt nooit in de flow aangesloten.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Haalt `submit_output` op; mislukt bij een niet-opgeloste `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Vrijgesteld van de time-out van 24 uur voor opgeschorte runs.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) of `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** leest `repo_full_name`, `pr_number` (alleen trigger-payload), `consolidated_findings` of `extras.message` (`@`-vermeldingen geneutraliseerd).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (standaard `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (één samengevoegde verzending).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (standaard `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (één samengevoegde verzending).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (geen zelfrecursie).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** ruimt verouderde worktrees op (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, of een sweep), back-up en opschoning (`extras.retentionDays`, standaard 30), tree-sitter-index, skillscan.
-- **Interne bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Interne bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Statussen van runs en stappen, resultaten en configuratie
 
-- **Statussen:** `Pending`, `Queued` (gelijktijdigheidslimiet), `Running`, `Suspended` (24-uurslimiet, behalve orkestratiegoedkeuringen en doelen), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Statussen:** `Pending`, `Queued` (gelijktijdigheidslimiet), `Running`, `Suspended` (24-uurslimiet behalve doelen), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult`-fabrieken:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (ids van gekoppelde Agent-nodes, in volgorde), `agent` (ingesloten `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Agentbepaling:** een node die een agent draait heeft minstens één gekoppelde Agent-node of een ingesloten `agent` nodig (`agentMissing`); een verwijzing moet een Agent-node noemen (`agentRefInvalid`). De instructies zijn de gekoppelde prompts in koppelvolgorde, daarna de ingesloten; skills zijn hun unie (als er geen zijn ingesteld, biedt dat elke skill); het model en de inspanning komen van de ingesloten agent-specificatie, anders van de eerste gekoppelde node die ze instelt, anders de standaard van de werkruimte.
 
 ## Triggergebeurtenissen (24)
 
@@ -63,7 +65,7 @@ Alle runs ontvangen `workspace_id`, `pipeline_run_id`, `step_id` en `requested_b
 | **PR’s** | Externe PR geopend | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR gepubliceerd | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR-status gewijzigd *(filterbaar)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR samengevoegd | `PrMerged` | `pr_id`, `agent_id` |
+| | PR samengevoegd | `PrMerged` | `pr_id` |
 | | PR-head gewijzigd | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Review verouderd | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Tickets** | Ticket aangemaakt | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Alle runs ontvangen `workspace_id`, `pipeline_run_id`, `step_id` en `requested_b
 ## Zie ook
 
 - [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
-- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
-- [Agentconfiguratie en levenscyclus van tickets](/nl-NL/handleiding/referentie/agentconfiguratie/)
+- [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/)
+- [Runinstellingen, subgesprekken en levenscyclus van tickets](/nl-NL/handleiding/referentie/agentconfiguratie/)

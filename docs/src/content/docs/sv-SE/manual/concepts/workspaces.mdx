@@ -2,7 +2,7 @@
 title: Arbetsytor och samarbete
 description: Varför varje projekt bor i sin egen isolerade databas, hur människor och agenter samarbetar som jämbördiga aktörer och hur närvaro skiljer sig från sparad data.
 slug: sv-SE/handbok/koncept/arbetsytor
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 En **arbetsyta** är gränsen kring ett projekt eller en kodbas (till exempel `api-service` eller `frontend-v2`). Allt inom den (agenter, repositorier, ytor, dokument, ärenden, minne, pipelines och medlemmar) är helt skilt från alla andra arbetsytor.
@@ -17,7 +17,7 @@ Eftersom isoleringen upprätthålls av separata filer i stället för ett fråge
 
 ## Skapa, exportera och ta bort arbetsytor
 
-Endast **serverägaren** skapar arbetsytor (en arbetsytesadministratör kan inte det). Skaparen blir arbetsytans **ägare**. Varje ny arbetsyta startar med sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), inbyggda pipelines och startsviter för utvärdering.
+Endast **serverägaren** skapar arbetsytor (en arbetsytesadministratör kan inte det). Skaparen blir arbetsytans **ägare**. Varje ny arbetsyta startar med inbyggda pipelines och startsviter för utvärdering; dess standardmodell ställs in under **Inställningar → Arbetsyta → Modeller**.
 
 Eftersom en arbetsyta är en enda databasfil är export och flytt en filkopia (endast databaser, se [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/)). Endast arbetsytans **ägare** kan ta bort en arbetsyta.
 

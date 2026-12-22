@@ -2,7 +2,7 @@
 title: Perintah slash, pintasan, dan rute
 description: Perintah slash composer, kata kunci khusus, pintasan keyboard, catatan aksesibilitas, dan setiap rute URL aplikasi.
 slug: id-ID/panduan-pengguna/referensi/perintah-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Perintah slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Dispatch | Jadwalkan pengingat berulang yang dimulai sekarang (minimal 60 dtk; hilangkan `every` untuk interval 1–60 mnt yang diatur sendiri). Flag: `--max`, `--days` (default 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Dispatch | Jadwalkan pengingat nanti (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Flag sama seperti `/loop` |
 | `/refine` | Kirim | Tinjauan singkat hanya-baca yang mengusulkan perbaikan di bawah **Memori → Peningkatan** (maks. 1 per 20 menit per percakapan) |
-| `/vibe [task]` | Kirim (bawaan) | Mode direktur: alat hanya-baca + 5 verba pekerja yang memunculkan editor paralel |
 | `/compact` | Lokal → server | Ringkas riwayat lama menjadi konteks terpadatkan (tunggu hingga giliran selesai) |
 | `/shake [tool_output\|images\|all]` | Lokal → server | Buang output alat lama dan tangkapan layar tanpa panggilan model (default `tool_output`) |
 | `/context [agent]` | Lokal | Buka tab penjelajah konteks (`Context · <name>`) yang menampilkan biaya token per lapisan |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Kirim (bawaan) | Terapkan skill ruang kerja yang terpasang (atau `/skill:<repo>:<name>` untuk skill repo) |
 | `/<custom> [args]` | Kirim (bawaan) | Jalankan perintah Markdown di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, atau `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Kata kunci ajaib (harness bawaan, huruf kecil mandiri di luar blok kode):** `ultrathink` (upaya penalaran maksimum untuk giliran), `orchestrate` (delegasi paralel + verifikasi).
+**Kata kunci ajaib (harness bawaan, huruf kecil mandiri di luar blok kode):** `ultrathink` (upaya penalaran maksimum untuk giliran), `orchestrate` (pecah menjadi percakapan anak + verifikasi setiap hasil).
 
 ## Pintasan keyboard
 
@@ -48,7 +47,7 @@ Tekan `?` di aplikasi untuk lembar contekan. `Cmd` = `⌘` di macOS, `Ctrl` di W
 | | `J` / `K` / `Enter` | Space berikutnya / sebelumnya, atau kirim pesan (komposer) |
 | **Penampil diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Berkas berikutnya / sebelumnya / tandai sudah dilihat / ciutkan / daftar berkas / cari (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Pemilih ruang kerja** | `Cmd/Ctrl+N` / `Enter` | Ruang kerja baru / buka yang dipilih |
-| **Pengaturan** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cari / berikutnya / sebelumnya halaman / agen atau repo baru / pindai ulang adapter |
+| **Pengaturan** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cari / berikutnya / sebelumnya halaman / repo baru / pindai ulang adapter |
 | **Umpan berita** | `J` / `K` / `Enter` / `S` / `R` | Berikutnya / sebelumnya / buka / tandai / segarkan |
 | **Profil** | `R` / `/` / `Cmd/Ctrl+F` | Segarkan / fokus ke pencarian |
 
@@ -68,18 +67,18 @@ Tekan `?` di aplikasi untuk lembar contekan. `Cmd` = `⌘` di macOS, `Ctrl` di W
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tiket dan proyek |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Daftar PR, komposer, workbench |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Daftar pipeline, peluncur, detail run |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Daftar rapat, perekam, tulisan rapat |
 | `/calendar`, `/calendar/:eventId` | — | Tampilan kalender dan detail acara |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feed dan pembaca |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Penggunaan, Insights, Live, Kualitas, skrip |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Penggunaan, Insights, Live, Kualitas, skrip |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Halaman Run dan satu run |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profil pengguna dan tim GitHub |
 | `/api-keys` | — | Kunci API (hanya URL) |
 
 **Rute pengaturan** (`/settings` → `/settings/you/profile`):
 
 - **Anda:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Ruang kerja:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Ruang kerja:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(pemilik)*, `providers` (`?adapter=`), `mcp` *(pemilik/admin)*, `voice`, `rigs`, `sandbox`, `people` *(pemilik)*, `audit` *(pemilik/admin)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Lihat juga

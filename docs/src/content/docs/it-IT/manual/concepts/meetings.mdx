@@ -2,7 +2,7 @@
 title: Riunioni e calendario
 description: Come funzionano la registrazione locale delle riunioni, la trascrizione e le etichette dei parlanti, dove i dati escono dalla macchina e come Google Calendar resta sincronizzato.
 slug: it-IT/manuale/concetti/riunioni
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Una chiamata registrata e trascritta, con note, elementi d'azione e decisioni, è **una riunione**. Un **evento di calendario** è un appuntamento pianificato sincronizzato da Google Calendar. Puoi collegarli tra loro, anche se restano record separati all'interno dello stesso spazio di lavoro.
@@ -16,6 +16,7 @@ La scrittura del riepilogo viene eseguita come un normale turno dell'agente (pip
 :::
 
 - **Cattura a due canali:** il tuo microfono (`You`) e l'audio di sistema (`Others`) vengono registrati separatamente tramite API audio native senza driver (Core Audio tap su macOS, WASAPI loopback su Windows, PipeWire/PulseAudio su Linux). Nel browser, condividi una scheda o uno schermo con l'audio attivato.
+- **Profilo di input:** **Impostazioni → Tu → Audio** decide come viene trattato il microfono prima che il parlato venga trascritto, sia per le riunioni sia per la dettatura. **Isolamento vocale** (predefinito) annulla ciò che questo computer riproduce nel microfono e attenua musica, video e altri suoni sotto la tua voce; **Studio** non applica alcuna elaborazione; **Personalizzato** imposta la cancellazione dell'eco e la soppressione del rumore una alla volta. Una voce proveniente da un televisore o da un'altra persona nella stanza, udita mentre tu sei in silenzio, è comunque parlato e può essere trascritta.
 - **Modelli vocali:** scaricati al primo avvio e caricati all'avvio del server (riavvia dopo averli cambiati in **Impostazioni → Server → Modelli vocali e per riunioni**): Parakeet TDT 0.6B v3 (predefinito, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) o Whisper base.en (~198 MB).
 - **Profili vocali:** rinominare un relatore può salvare la sua impronta vocale per il riconoscimento automatico nelle future riunioni dello spazio di lavoro.
 - **Archiviazione:** l'audio grezzo resta in `<dataDir>/meetings/<meetingId>/` senza eliminazione automatica. Gli agenti non hanno uno strumento per leggere direttamente le riunioni; le decisioni arrivano a loro solo se vengono aggiunte alla memoria.
@@ -37,4 +38,4 @@ Gli account di calendario appartengono a uno spazio di lavoro e a un solo membro
 ## Concetti correlati
 
 - [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)
-- [Ticket, pipeline e orchestrazione](/it-IT/manuale/concetti/ticket/)
+- [Ticket, pipeline e conversazioni figlie](/it-IT/manuale/concetti/ticket/)

@@ -1,4 +1,3 @@
-import 'package:cc_domain/features/messaging/domain/services/peer_message_limits.dart';
 import 'package:cc_domain/features/ticketing/domain/value_objects/delegation_brief.dart';
 import 'package:test/test.dart';
 
@@ -60,22 +59,6 @@ void main() {
         () => DelegationBrief(references: ['r' * 501]),
         throwsArgumentError,
       );
-    });
-  });
-
-  group('peerMessageSizeRefusal', () {
-    test('fits up to the limit and names it past it', () {
-      expect(
-        peerMessageSizeRefusal('x' * maxPeerMessageChars, label: 'message'),
-        isNull,
-      );
-      final refusal = peerMessageSizeRefusal(
-        'x' * (maxPeerMessageChars + 1),
-        label: 'message',
-      );
-      expect(refusal, contains('The message is 16385 characters'));
-      expect(refusal, contains('at most 16384'));
-      expect(refusal, contains('file or a ticket'));
     });
   });
 }

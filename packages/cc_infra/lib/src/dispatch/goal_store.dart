@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -205,7 +206,6 @@ class GoalStore {
         workspaceId: goal.workspaceId,
         spaceId: goal.spaceId,
         conversationId: goal.conversationId,
-        agentId: goal.agentId,
         status: goal.status,
         hold: hold,
         summary: summary,
@@ -249,7 +249,6 @@ class GoalStore {
         workspaceId: goal.workspaceId,
         spaceId: goal.spaceId,
         conversationId: goal.conversationId,
-        agentId: goal.agentId,
         reason: reason,
         payload: verificationRound == null
             ? ''
@@ -301,7 +300,6 @@ class GoalStore {
         workspaceId: goal.workspaceId,
         spaceId: goal.spaceId,
         conversationId: goal.conversationId,
-        agentId: goal.agentId,
         reason: WakeReason.limitReset,
         payload: '',
         detail: WakeDetail(
@@ -336,7 +334,8 @@ class GoalStore {
   String newWakeId() => _newId();
 
   /// Inserts the `goalReview` wake [wakeId] of [goal]'s verification round
-  /// [round] for [reviewerAgentId] in the goal's conversation: a fresh,
+  /// [round] for the goal's checker (handle `checker`) in the goal's
+  /// conversation: a fresh,
   /// read-only run capped at [goalReviewCapMicros] that answers with
   /// [outputSchema]. Dedup key `goal:<id>:review:<round>` (reissued once a
   /// wake with it settled). Null when it could not be written.
@@ -344,8 +343,6 @@ class GoalStore {
     AgentGoalRun goal, {
     required String wakeId,
     required int round,
-    required String reviewerAgentId,
-    required String? goalAgentName,
     required Map<String, Object?> outputSchema,
   }) => _insert(
     goal.workspaceId,
@@ -358,8 +355,6 @@ class GoalStore {
       dedupKey: key,
       notBefore: _now(),
       round: round,
-      reviewerAgentId: reviewerAgentId,
-      goalAgentName: goalAgentName,
       outputSchema: outputSchema,
     ),
   );
@@ -376,8 +371,6 @@ class GoalStore {
     required DateTime reset,
     required String provider,
     required int round,
-    required String reviewerAgentId,
-    required String? goalAgentName,
     required Map<String, Object?> outputSchema,
   }) async {
     final baseKey = LimitPark.dedupKey(runId);
@@ -392,8 +385,6 @@ class GoalStore {
         dedupKey: key,
         notBefore: LimitPark.resumeAt(reset),
         round: round,
-        reviewerAgentId: reviewerAgentId,
-        goalAgentName: goalAgentName,
         outputSchema: outputSchema,
         sourceRunId: runId,
         extra: {
@@ -418,8 +409,6 @@ class GoalStore {
     required String dedupKey,
     required DateTime notBefore,
     required int round,
-    required String reviewerAgentId,
-    required String? goalAgentName,
     required Map<String, Object?> outputSchema,
     String? sourceRunId,
     Map<String, Object?> extra = const {},
@@ -428,20 +417,18 @@ class GoalStore {
     workspaceId: goal.workspaceId,
     spaceId: goal.spaceId,
     conversationId: goal.conversationId,
-    agentId: reviewerAgentId,
+    runRole: RunRole.checker,
     reason: reason,
     payload:
         'A goal in this conversation is claimed complete; the goal review '
         'section has the claim and the checks.',
     detail: WakeDetail(
       goalId: goal.id,
-      sourceAgentId: goal.agentId,
       sourceConversationId: goal.conversationId,
       sourceRunId: sourceRunId,
       fields: {
         WakeFields.round: round,
         WakeFields.maxRounds: goalMaxVerificationRounds,
-        WakeFields.goalAgentName: ?goalAgentName,
         ...extra,
       },
     ),

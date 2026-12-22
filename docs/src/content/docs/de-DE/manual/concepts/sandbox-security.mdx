@@ -2,7 +2,7 @@
 title: Sandboxes und Leitplanken
 description: Wie unabhängige Eindämmungsschichten den Wirkungsradius eines Agenten begrenzen, wie die einheitliche Richtlinien-Engine mit Erlauben, Nachfragen und Verweigern arbeitet und wie Pushes über Control Center laufen.
 slug: de-DE/handbuch/konzepte/sandbox-und-sicherheit
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Die Sicherheitsfrage bei KI-Agenten lautet nicht *„Ist der Agent vertrauenswürdig?“*, sondern *„Wie groß ist der Wirkungsradius, wenn er einen Fehler macht?“* Control Center beantwortet das mit **unabhängigen Schichten**, sodass die übrigen greifen, wenn eine davon nicht verfügbar ist.
@@ -15,7 +15,7 @@ Beim Start wählt `cc_server` einen Modus für den gesamten Server:
 - **Aus (`--sandbox off`):** der Server-Eigentümer lässt die Agenten jedes Mitglieds ausdrücklich ohne Einschränkung auf dem Host laufen.
 - **Nicht verfügbar (`sandbox=unavailable`):** der Host hat kein Sandbox-Backend (Windows oder Linux ohne `bwrap` und `socat`). Nur Läufe, für die der **Server-Eigentümer** einsteht, starten; alle anderen werden abgelehnt, bevor Zugangsdaten ausgestellt werden.
 
-Zielprüfungen laufen in einer einmaligen Sandbox (sie stoppen, wenn es keine gibt). Zielbewertungen laufen immer nur lesend, ohne `bash`, Web oder Subagenten.
+Zielprüfungen laufen in einer einmaligen Sandbox (sie stoppen, wenn es keine gibt). Zielbewertungen laufen immer nur lesend, ohne `bash`, Web oder Unterkonversationen.
 
 ## Immer aktive Abwehrschichten
 
@@ -23,7 +23,7 @@ Selbst ohne OS-Sandbox halten auf jedem Host fünf Grenzen:
 
 1. **Isolierte Repo-Kopien:** jeder Bereich arbeitet in seiner eigenen Copy-on-Write-Arbeitskopie (oder einem `git worktree` unter Windows), nie in deinem registrierten Checkout.
 2. **Pfadbegrenzung der Dateiwerkzeuge:** eingebaute Dateiwerkzeuge lösen Pfade (einschließlich Symlinks) gegen den Worktree und die Anhänge auf und blockieren Schreibzugriffe außerhalb davon.
-3. **Werkzeugoberfläche je Modus:** Modi mit reinem Lesezugriff (`plan`, `review`, `orchestrate`) entfernen verändernde Werkzeuge und verweigern verändernde Shell-Befehle grundsätzlich.
+3. **Werkzeugoberfläche je Modus:** Modi mit reinem Lesezugriff (`plan`, `review`, `orchestrate`) entfernen verändernde Werkzeuge und verweigern verändernde Shell-Befehle grundsätzlich. Eine Unterhaltung im Modus Orchestrierung bearbeitet selbst nichts; die Unterkonversationen, die sie startet, sind gewöhnliche Unterhaltungen im Modus Agent unter denselben Leitplanken.
 4. **Einheitliche Leitplanken:** jeder verändernde Werkzeugaufruf und jeder Skriptaufruf durchläuft eine Richtlinien-Engine (erlauben / vorher fragen / verweigern). Unbeantwortete Abfragen werden automatisch verweigert.
 5. **Vermittelte Zugangsdaten und bereinigte Umgebung:** Lesetokens für GitHub pro Lauf, die beim Beenden widerrufen werden, sowie entfernte `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Das `git` eines Agenten hält keinerlei Zugangsdaten, und sein `gh`-Token ist sc
 
 ## Leitplanken: eine Richtlinien-Engine, 18 Aktionsklassen
 
-Jedes verändernde Werkzeug ist einer oder mehreren von 18 geschlossenen Aktionsklassen zugeordnet (ausgewertet über **Bereich > Agent > Arbeitsbereich > Modus-Voreinstellung > integrierter Standard**; die spezifischere Regel gewinnt zuerst, bei Gleichstand die restriktivere).
+Jedes verändernde Werkzeug ist einer oder mehreren von 18 geschlossenen Aktionsklassen zugeordnet (ausgewertet über **Bereich > Arbeitsbereich > Modus-Voreinstellung > integrierter Standard**; die spezifischere Regel gewinnt zuerst, bei Gleichstand die restriktivere).
 
 | Standard | Aktionsklassen |
 | --- | --- |

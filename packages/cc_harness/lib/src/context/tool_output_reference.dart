@@ -11,7 +11,7 @@
 ///
 /// **Why the scope is not in the reference.** The handle is opaque on purpose:
 /// a leaked transcript must not hand a reader another run's data. Which
-/// workspace/conversation/agent a handle belongs to is recorded at *write* time
+/// workspace/conversation/run role a handle belongs to is recorded at *write* time
 /// and enforced on every read, so a handle copied into a different run is
 /// denied rather than resolved.
 ///
@@ -22,14 +22,14 @@ library;
 /// The run scope a stored tool output belongs to.
 ///
 /// All three parts are compared on every read. A missing [conversationId] or
-/// [agentId] is a distinct scope (`null` is not a wildcard): a handle created
+/// [runRole] is a distinct scope (`null` is not a wildcard): a handle created
 /// with no conversation must not be readable by a run that has one.
 class ToolOutputScope {
   /// Creates a [ToolOutputScope].
   const ToolOutputScope({
     required this.workspaceId,
     this.conversationId,
-    this.agentId,
+    this.runRole,
   });
 
   /// Rebuilds from [toJson]'s output.
@@ -37,7 +37,7 @@ class ToolOutputScope {
       ToolOutputScope(
         workspaceId: json['workspace'] as String? ?? '',
         conversationId: json['conversation'] as String?,
-        agentId: json['agent'] as String?,
+        runRole: json['run_role'] as String?,
       );
 
   /// The workspace the run belongs to. Required: an unscoped run stores
@@ -47,8 +47,9 @@ class ToolOutputScope {
   /// The conversation the run belongs to, when known.
   final String? conversationId;
 
-  /// The agent that produced the output, when known.
-  final String? agentId;
+  /// The run role (`agent` or `checker`) of the run that produced the
+  /// output, when known.
+  final String? runRole;
 
   /// Whether this scope has the minimum needed to bind a handle
   /// ([workspaceId] non-empty).
@@ -62,7 +63,7 @@ class ToolOutputScope {
   /// with a delimiter would let `('a', 'b#c')` alias `('a#b', 'c')`.
   String get key =>
       '${_part(workspaceId)}${_part(conversationId)}'
-      '${_part(agentId)}';
+      '${_part(runRole)}';
 
   /// An injective, filesystem-safe directory name for this scope.
   ///
@@ -76,22 +77,22 @@ class ToolOutputScope {
   /// `'.'` is never emitted by [conversationStorageKey] or [_encodedPart], so
   /// it is an unambiguous separator — which is what lets a conversation's
   /// whole directory set be retired by prefix.
-  String get storageKey => '$conversationStorageKey.${_encodedPart(agentId)}';
+  String get storageKey => '$conversationStorageKey.${_encodedPart(runRole)}';
 
-  /// The [storageKey] prefix shared by every agent scope of this conversation.
+  /// The [storageKey] prefix shared by every run-role scope of this conversation.
   String get conversationStorageKey => _encodedPart(conversationId);
 
-  /// The [key] prefix shared by every agent scope of this conversation.
+  /// The [key] prefix shared by every run-role scope of this conversation.
   ///
   /// Self-delimiting, so a prefix match selects exactly this workspace and
   /// conversation and no other.
   String get conversationKeyPrefix =>
       '${_part(workspaceId)}${_part(conversationId)}';
 
-  /// A short label for messages (`conversation#agent`). Display only — never a
+  /// A short label for messages (`conversation#role`). Display only — never a
   /// path: it is not injective.
   String get label =>
-      '${conversationId ?? 'default'}${agentId == null ? '' : '#$agentId'}';
+      '${conversationId ?? 'default'}${runRole == null ? '' : '#$runRole'}';
 
   static String _part(String? value) =>
       value == null ? 'n' : 'v${value.length}:$value';
@@ -127,7 +128,7 @@ class ToolOutputScope {
   Map<String, dynamic> toJson() => {
     'workspace': workspaceId,
     'conversation': conversationId,
-    'agent': agentId,
+    'run_role': runRole,
   };
 
   @override
@@ -136,10 +137,10 @@ class ToolOutputScope {
       other is ToolOutputScope &&
           other.workspaceId == workspaceId &&
           other.conversationId == conversationId &&
-          other.agentId == agentId;
+          other.runRole == runRole;
 
   @override
-  int get hashCode => Object.hash(workspaceId, conversationId, agentId);
+  int get hashCode => Object.hash(workspaceId, conversationId, runRole);
 
   @override
   String toString() => 'ToolOutputScope($label in $workspaceId)';

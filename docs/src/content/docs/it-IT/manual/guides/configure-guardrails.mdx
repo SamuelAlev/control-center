@@ -2,7 +2,7 @@
 title: Guardrail e politiche della sandbox
 description: Imposta regole Consenti, Chiedi prima o Nega per le azioni degli agenti, applica modelli di criteri, verifica le regole e controlla la sandbox del sistema operativo sul tuo server.
 slug: it-IT/manuale/guide/configura-guardrail
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center applica due livelli indipendenti: i **guardrail** (regole consenti / chiedi prima / nega, verificate lato server a ogni chiamata di strumento) e la **sandbox del sistema operativo** (Seatbelt su macOS, bubblewrap su Linux/WSL2) configurata all'avvio del server.
@@ -11,16 +11,20 @@ Control Center applica due livelli indipendenti: i **guardrail** (regole consent
 
 Richiede il ruolo `admin`. Apri **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**:
 
-1. Scegli un ambito: **Spazio di lavoro**, **Agente** o **Spazio**. Gli ambiti più stretti hanno la precedenza (**Spazio > Agente > Spazio di lavoro > Preset della modalità > Predefinito**).
+1. Scegli un ambito: **Spazio di lavoro** o **Spazio**. Gli ambiti più stretti hanno la precedenza (**Spazio > Spazio di lavoro > Preset della modalità > Predefinito**).
 2. Imposta ogni azione su **Consenti**, **Chiedi prima** o **Nega** (fai clic su **Ripristina al valore ereditato** per rimuovere un'eccezione). Le richieste di **Chiedi prima** senza risposta vengono negate automaticamente.
    - *Chiede sempre:* **Eliminare spazi, pipeline ed esecuzioni** e **Modificare pipeline, trigger e pianificazioni** non offrono mai **Consenti**.
 3. **Modelli:** in **Modelli di criteri**, applica **Rigorosa**, **Bilanciata** o **Permissiva** (tutti negano i push verso `main`, `master`, `release/*` e `production`). Usa **Copia i criteri** / **Incolla i criteri** per copiarli tra spazi di lavoro.
-4. **Sonda «E se?»:** prova un'azione + un comando facoltativo (per esempio `git push origin main`), un agente, uno spazio e una modalità per vedere la decisione esatta e la regola vincente.
+4. **Sonda «E se?»:** prova un'azione + un comando facoltativo (per esempio `git push origin main`), uno spazio e una modalità per vedere la decisione esatta e la regola vincente.
 
 ### Approvazioni permanenti e quadrante dell'autonomia
 
 - **Approvazioni permanenti (`Approve for 8 hours`):** valgono per lo spazio e il bersaglio (per esempio rami `feature/**`). Rivedile o **Revoca** nella riga dell'azione in **Autorizzazioni degli agenti → Spazio**. Non sovrascrivono mai una regola **Nega**.
-- **Quadrante dell'autonomia:** in **Gestisci partecipanti** di uno spazio, imposta ogni agente su **Predefinito** (= Agisci con approvazione), **Solo proposta** (rifiuta le azioni soggette ad approvazione), **Agisci con approvazione** oppure **Agisci liberamente** (salta le richieste predefinite; le regole esplicite **Chiedi prima** continuano a chiedere).
+- **Quadrante dell'autonomia:** in **Gestisci partecipanti** di uno spazio, imposta gli agenti dello spazio su **Predefinito** (= Agisci con approvazione), **Solo proposta** (rifiuta le azioni soggette ad approvazione), **Agisci con approvazione** oppure **Agisci liberamente** (salta le richieste predefinite; le regole esplicite **Chiedi prima** continuano a chiedere).
+
+### Conversazioni figlie
+
+Avviare una [conversazione figlia](/it-IT/manuale/guide/agenti-in-parallelo/) (`spawn_agent`) è un'azione **Avviare esecuzioni in altri spazi e pipeline** (`runStart`), quindi per impostazione predefinita si chiede alla persona per conto della quale agisce l'esecuzione prima di ciascuna. Un'esecuzione che non agisce per nessuno (automazione di pipeline, revisione di una pull request da parte di un bot) non può avviare conversazioni figlie. Per permettere agli agenti di avviarle senza chiedere, imposta quell'azione su **Consenti** per lo spazio di lavoro o per uno spazio. In modalità **Orchestrazione** avviare e seguire le figlie è il lavoro della modalità stessa e non viene chiesto.
 
 *Nota:* **Accedere alla rete** viene verificato all'avvio dell'esecuzione — **Nega** disattiva la rete della sandbox. Le letture di file di Claude Code aggirano gli hook (limitate solo dalla sandbox del sistema operativo).
 
@@ -47,7 +51,7 @@ Su macOS, eseguire binari da cartelle della home al di fuori di toolchain e work
 
 ## Guide correlate
 
-- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
+- [Lavorare con le conversazioni figlie e gli spazi paralleli](/it-IT/manuale/guide/agenti-in-parallelo/)
 - [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 - [Ospita da te un server e i worker di flotta](/it-IT/manuale/guide/esegui-server-headless/)
 

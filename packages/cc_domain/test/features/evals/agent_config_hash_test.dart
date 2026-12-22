@@ -5,7 +5,9 @@ AgentConfigSnapshot _snapshot({
   String systemPrompt = 'You are a helpful agent.',
   List<String>? modePrompts,
   List<ToolFingerprint>? tools,
+  String adapterId = 'harness',
   String modelId = 'anthropic/claude-opus-4-8',
+  String? effort,
   List<String>? memoryPolicies,
   String routingHash = 'route-abc',
   int hashVersion = AgentConfigSnapshot.currentHashVersion,
@@ -18,7 +20,9 @@ AgentConfigSnapshot _snapshot({
         ToolFingerprint(name: 'read', schemaHash: 'h1'),
         ToolFingerprint(name: 'write', schemaHash: 'h2'),
       ],
+  adapterId: adapterId,
   modelId: modelId,
+  effort: effort,
   memoryPolicies: memoryPolicies ?? const ['p1@1', 'p2@1'],
   routingHash: routingHash,
   hashVersion: hashVersion,
@@ -69,6 +73,14 @@ void main() {
         memoryPolicies: const ['p2@1', 'p1@1'],
       );
       expect(a.configHash, b.configHash);
+    });
+
+    test('the adapter, model and effort are part of the hash', () {
+      final base = _snapshot().configHash;
+      expect(_snapshot(adapterId: 'claude_code').configHash, isNot(base));
+      expect(_snapshot(modelId: 'other/model').configHash, isNot(base));
+      expect(_snapshot(effort: 'high').configHash, isNot(base));
+      expect(_snapshot().canonicalDocument()['adapterId'], 'harness');
     });
 
     test('a one-character system-prompt change changes the hash', () {

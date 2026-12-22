@@ -24,12 +24,16 @@ class WorkProductService {
   static const _uuid = Uuid();
 
   /// Creates a work product (no content yet — add the first revision next).
+  ///
+  /// [actorType] and [actorId] name who created it for the audit log: a
+  /// person (`user`, their id) or a run (`agent`, the run id).
   Future<WorkProduct> create({
     required String workspaceId,
     required String title,
     WorkProductType artifactType = WorkProductType.document,
     String? ticketId,
-    String? agentId,
+    String actorType = 'user',
+    String? actorId,
     String? id,
   }) async {
     final now = DateTime.now();
@@ -39,14 +43,13 @@ class WorkProductService {
       title: title,
       artifactType: artifactType,
       ticketId: ticketId,
-      agentId: agentId,
       createdAt: now,
       updatedAt: now,
     );
     await _repository.upsert(product);
     _audit?.log(
-      actorType: agentId != null ? 'agent' : 'user',
-      actorId: agentId,
+      actorType: actorType,
+      actorId: actorId,
       action: 'work_product_created',
       entityType: 'work_product',
       entityId: product.id,

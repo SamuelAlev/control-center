@@ -2,7 +2,7 @@
 title: Munkaterületek és többszereplős működés
 description: Miért él minden projekt a saját, elkülönített adatbázisában, hogyan működnek együtt az emberek és az ügynökök egyenrangú szereplőként, és miben tér el a jelenlét a mentett adatoktól.
 slug: hu-HU/kezikonyv/fogalmak/munkateruletek
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 A **munkaterület** egy projekt vagy kódbázis határa (például `api-service` vagy `frontend-v2`). Minden benne lévő elem – ügynökök, repók, terek, dokumentumok, jegyek, memória, pipeline-ok és tagok – teljesen elkülönül minden más munkaterülettől.
@@ -17,7 +17,7 @@ Mivel az elkülönítést külön fájlok érvényesítik, nem pedig lekérdezé
 
 ## Munkaterületek létrehozása, exportálása és törlése
 
-Munkaterületet csak a **szerver tulajdonosa** hozhat létre (munkaterület-adminisztrátor nem). A létrehozó lesz a munkaterület **tulajdonosa**. Minden új munkaterület hat ügynökkel indul (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), beépített pipeline-okkal és kezdő értékelési csomagokkal.
+Munkaterületet csak a **szerver tulajdonosa** hozhat létre (munkaterület-adminisztrátor nem). A létrehozó lesz a munkaterület **tulajdonosa**. Minden új munkaterület a beépített pipeline-okkal és kezdő értékelési csomagokkal indul; alapértelmezett modelljét a **Beállítások → Munkaterület → Modellek** alatt állíthatja be.
 
 Mivel a munkaterület egyetlen adatbázisfájl, exportálása és áthelyezése fájlmásolás (csak az adatbázisok – lásd: [Biztonsági mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/)). Munkaterületet csak a munkaterület **tulajdonosa** törölhet.
 

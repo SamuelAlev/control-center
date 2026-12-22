@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:path/path.dart' as p;
@@ -50,13 +51,13 @@ class FileHarnessTranscriptStore implements HarnessTranscriptStore {
   static String keyFor({
     required String workspaceId,
     required String conversationId,
-    String? agentId,
+    required RunRole runRole,
   }) =>
-      // The agent is part of the key because two agents in one conversation
-      // hold two different histories: they saw different tool results and were
-      // given different system prompts, so merging them would hand each the
-      // other's reasoning as its own.
-      '$workspaceId/$conversationId${agentId == null ? '' : '#$agentId'}';
+      // The run role is part of the key because the agent and the checker
+      // of one conversation hold two different histories: they saw different
+      // tool results and were given different system prompts, so merging
+      // them would hand each the other's reasoning as its own.
+      '$workspaceId/$conversationId#${runRole.wire}';
 
   @override
   Future<HarnessTranscript?> load(String key) async {

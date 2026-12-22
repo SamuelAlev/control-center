@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 
 /// The reads of the run log a client makes: the watches the screens render
 /// and the single-run gets. The server's full `AgentRunLogRepository`
@@ -8,14 +9,10 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 /// A run's large values ([AgentRunLog.contextSnapshotJson],
 /// [AgentRunLog.expectedOutputSchema], [AgentRunLog.outputJson] and the
 /// detail of [AgentRunLog.verification]) are its payload. Only the single-run
-/// reads ([getById], [activeRunForAgent]) and the pipeline harvest read
+/// reads ([getById], [activeRunFor]) and the pipeline harvest read
 /// ([forPipelineStep]) carry it; every list and watch returns runs without it
 /// (those fields null, the verification verdict without detail).
 abstract interface class AgentRunLogReader {
-  /// Watches the newest run logs (bounded) for the given agent within a
-  /// workspace, newest first.
-  Stream<List<AgentRunLog>> watchByAgent(String workspaceId, String agentId);
-
   /// Returns the run logs belonging to a pipeline run within a workspace,
   /// newest first. Used to roll up per-step cost on the run waterfall.
   Future<List<AgentRunLog>> forPipelineRun(
@@ -85,9 +82,12 @@ abstract interface class AgentRunLogReader {
   /// isolation boundary.
   Future<AgentRunLog?> getById(String workspaceId, String id);
 
-  /// Returns the agent's most-recently-started run within [workspaceId] that has
-  /// not yet reached a terminal state (used to resolve which conversation an
-  /// agent is currently working in, server-side, without trusting
-  /// client-supplied arguments). Returns null when the agent has no active run.
-  Future<AgentRunLog?> activeRunForAgent(String workspaceId, String agentId);
+  /// Returns the most-recently-started [role] run of [conversationId] within
+  /// [workspaceId] that has not yet reached a terminal state. Returns null
+  /// when there is none.
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  });
 }

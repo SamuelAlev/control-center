@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
@@ -97,7 +98,6 @@ class _FakeMessagingRepo implements MessagingRepository {
 
 AgentRunLog _run({
   String id = 'run-1',
-  String agentId = 'agent-1',
   String workspaceId = 'ws-1',
   String conversationId = 'chan-1',
   String? spaceId,
@@ -108,7 +108,6 @@ AgentRunLog _run({
   RunStatus status = RunStatus.completed,
 }) => AgentRunLog(
   id: id,
-  agentId: agentId,
   workspaceId: workspaceId,
   conversationId: conversationId,
   spaceId: spaceId,
@@ -162,7 +161,7 @@ void main() {
   }) async {
     bus.publish(
       AgentRunSettled(
-        agentId: 'agent-1',
+        role: RunRole.agent,
         workspaceId: 'ws-1',
         spaceId: null,
         conversationId: conversationId,
@@ -350,7 +349,6 @@ void main() {
             ({
               required String workspaceId,
               required String conversationId,
-              required String agentId,
             }) async => 'harvested',
       )..start();
 

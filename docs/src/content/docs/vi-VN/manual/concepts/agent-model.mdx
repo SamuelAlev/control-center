@@ -1,59 +1,70 @@
 ---
 title: Cách agent hoạt động
-description: Các thành phần cấu tạo nên một agent, điều gì xảy ra từ tin nhắn của bạn đến khi lần chạy hoàn tất, cách các chế độ hội thoại hoạt động, và cách lịch sử được nén và rẽ nhánh.
+description: Ai chạy trong một hội thoại, điều gì xảy ra từ tin nhắn của bạn đến khi lần chạy hoàn tất, các chế độ hội thoại hoạt động ra sao, và lịch sử được nén và rẽ nhánh thế nào.
 slug: vi-VN/so-tay/khai-niem/mo-hinh-agent
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Một **agent** là một đồng đội AI có tên trong một không gian làm việc, gồm hướng dẫn, kỹ năng, một **adapter** (bộ chạy) và một **mô hình**. Agent không có công tắc quyền riêng — [rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) điều chỉnh mọi hành động trên tất cả adapter.
+Một **agent** là một mô hình đang làm việc trong một hội thoại. Những gì nó được phép làm đến từ [các rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/), những gì nó biết đến từ hội thoại, Bộ nhớ Space và bộ nhớ không gian làm việc, còn cách nó suy nghĩ đến từ **mô hình** và **mức suy luận** của hội thoại.
 
-## Hai adapter
+## Ai chạy trong một hội thoại
 
-| Adapter | Thực thi |
+Một hội thoại có **một agent**. Mọi tin nhắn người dùng viết trong hội thoại đều được chuyển đến agent của hội thoại đó; hội thoại chính là toàn bộ danh tính của bên đang chạy. Space, phiếu và các lượt nhắc `@` chỉ liên quan đến người.
+
+| Lần chạy | Việc nó làm | Chạy trên |
+| --- | --- | --- |
+| **Agent** của hội thoại | Trả lời bạn, thực hiện tác vụ và, khi được yêu cầu, khởi tạo các hội thoại con | Mô hình và mức suy luận của hội thoại, nếu không thì mặc định của không gian làm việc |
+| Agent của **hội thoại con** | Một hội thoại mà agent của một hội thoại khác khởi tạo cho một phần tác vụ; nó báo cáo lại khi hoàn thành phần việc mà hội thoại cha đã giao | Mô hình mà hội thoại cha chỉ định, nếu không thì mô hình của hội thoại cha |
+| **Checker** | Xem xét khẳng định của một mục tiêu hoặc công việc của agent, chỉ đọc, với lịch sử mới, trong hội thoại mà nó kiểm tra | Checker của mục tiêu, nếu không có thì Checker của Space (đặt trong **Quản lý người tham gia**), nếu không thì mô hình của hội thoại |
+
+Xem [Làm việc với hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/) và [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/).
+
+## Hai làn chạy
+
+| Làn chạy | Thực thi |
 | --- | --- |
 | **Control Center (built-in)** | Mọi thứ: bề mặt công cụ được lọc theo chế độ, tạm dừng/tiếp tục/tiếp quản, hợp đồng hoàn thành, chế độ code và mọi rào chắn |
 | **Claude Code** (`claude` CLI) | Các công cụ MCP được phục vụ cùng hook shell/ghi/web đi qua rào chắn. Công cụ đọc bỏ qua hook (chỉ bị giới hạn bởi sandbox của hệ điều hành). Được truyền `--dangerously-skip-permissions` để các lần chạy không tương tác không bị treo |
 
-Agent chưa đặt adapter sẽ dùng **Control Center (built-in)** (dùng mô hình mặc định của Anthropic cho đến khi được cấu hình).
+Một lần chạy mà hội thoại và không gian làm việc không chỉ định mô hình nào sẽ bị từ chối, không bao giờ được gửi đến một nhà cung cấp mặc định.
 
-### Kỹ năng theo phạm vi kho mã
+### Kỹ năng của không gian làm việc và của kho mã
 
-Ngoài các kỹ năng đã cài trong không gian làm việc, một kho mã có thể đi kèm kỹ năng riêng dưới `.agents/skills/`, `.claude/skills/` hoặc `.opencode/skills/`. Agent chỉ mang kỹ năng của kho đang hoạt động (đổi sang kỹ năng khác khi nó *ghi* vào `repos/<name>/` của kho khác). Gọi thủ công bất kỳ kỹ năng nào của kho bằng `/skill:<repo>:<name>`.
+Một **kỹ năng** hoặc được cài trên toàn không gian làm việc (cài dưới **Cài đặt → Không gian làm việc → Kỹ năng**), hoặc đi kèm trong một kho mã dưới `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` hoặc `skills/`. Một lần chạy mang theo các kỹ năng của không gian làm việc và kỹ năng của những kho đã được checkout trong Space của nó. Một node Agent của pipeline hoặc một hội thoại con có thể thu hẹp các kỹ năng của không gian làm việc xuống một danh sách. Gọi thủ công một kỹ năng bằng `/skill:<name>` hoặc `/skill:<repo>:<name>`.
 
 ## Từ tin nhắn đến lần chạy hoàn tất (vòng đời điều phối)
 
-Mọi việc thực thi agent đều diễn ra trên `cc_server` — các client chỉ gửi hành động và nhận sự kiện trả về:
+Mọi việc thực thi agent đều diễn ra trên `cc_server`; các client chỉ gửi hành động và nhận lại các sự kiện được truyền về:
 
-1. **Lắp ráp prompt:** gộp danh tính agent, danh mục công cụ, system prompt, persona/tóm tắt nhóm/kỹ năng, hợp đồng chế độ, ngữ cảnh lượt đánh thức, phần mở đầu bộ nhớ, và lịch sử gần đây của hội thoại hiện tại (giới hạn 50.000 ký tự; xem bằng `/context`).
+1. **Lắp ráp prompt:** danh mục công cụ, system prompt, hợp đồng chế độ, kỹ năng, ngữ cảnh lượt đánh thức, Bộ nhớ Space, phần mở đầu bộ nhớ và lịch sử gần đây của hội thoại (giới hạn 50.000 ký tự; xem bằng `/context`). Văn bản từ các agent khác, lượt đánh thức và bộ nhớ đến dưới dạng dữ liệu, không bao giờ là chỉ dẫn.
 2. **Thiết lập worktree:** đảm bảo một bản sao riêng biệt của mỗi kho đính kèm trên nhánh riêng của nó (không bao giờ chạm vào bản checkout cục bộ của bạn).
-3. **Danh tính & sandbox:** công việc do người dùng bắt đầu được commit dưới tên họ (tự động hóa commit dưới tên bot). Các lần chạy thực thi trong sandbox của hệ điều hành khi có sẵn (hoặc từ chối người không phải chủ khi không có).
-4. **Giới hạn thực thi:** **không có trần số lượt**. Các lần chạy trò chuyện tương tác không có giới hạn chi phí; chúng kết thúc khi mô hình hoàn tất, khi bạn dừng nó, hoặc khi bộ giám sát im lặng kích hoạt (mặc định `15 min`; `10 min` ở các chế độ chỉ đọc; có thể ghi đè `1–240 min`). Các lần chạy tự trị cũng dừng khi đạt ngân sách.
-5. **Kết quả:** một lần chạy thoát sạch nhưng thiếu sản phẩm bắt buộc (`submit_plan`, `propose_orchestration`) vẫn ghi nhận `completed`, nhưng gắn cờ bản tóm tắt sản phẩm rỗng hoặc thiếu. Việc khởi động lại máy chủ không bao giờ được tính là lỗi.
-
-*(Ngân sách agent hàng tháng sẽ tạm dừng các lượt đánh thức theo lịch hoặc theo mục tiêu khi chi tiêu vượt ngưỡng; tin nhắn tương tác bạn gửi vẫn chạy.)*
+3. **Danh tính và sandbox:** công việc do một người bắt đầu được commit dưới tên người đó; tự động hóa commit dưới tên bot. Các lần chạy thực thi bên trong sandbox của hệ điều hành khi có sẵn (hoặc từ chối người không phải chủ sở hữu khi không có).
+4. **Giới hạn thực thi:** **không có trần số lượt**. Các lần chạy trò chuyện tương tác không có giới hạn chi phí; chúng kết thúc khi mô hình hoàn tất, khi bạn dừng nó, hoặc khi bộ giám sát im lặng kích hoạt sau 15 phút không có đầu ra (10 phút ở chế độ Kế hoạch và Rà soát). Các lần chạy tự trị cũng dừng khi chạm giới hạn ngân sách của nó, và một [ngân sách không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#đặt-ngân-sách-hàng-tháng-cho-không-gian-làm-việc) đã đạt tới có thể giữ các lần chạy không có người tham gia mới.
+5. **Kết quả:** một lần chạy thoát sạch nhưng thiếu sản phẩm bắt buộc (`submit_plan` ở chế độ Kế hoạch, lệnh gọi `spawn_agent` ở chế độ Điều phối) vẫn ghi nhận `completed`, nhưng gắn cờ phần tóm tắt sản phẩm rỗng hoặc thiếu. Việc khởi động lại máy chủ không bao giờ được tính là lỗi. Mọi lần chạy được liệt kê trên [trang Lần chạy](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#tìm-một-lần-chạy).
 
 ## Chế độ hội thoại
 
-**Chế độ thuộc về hội thoại, không thuộc agent.** Hai tab trong cùng một space dùng chung mã nhưng chạy ở các chế độ khác nhau:
+**Chế độ thuộc về hội thoại.** Hai tab trong cùng một space dùng chung mã nhưng chạy ở các chế độ khác nhau. Hội thoại con luôn ở chế độ Agent:
 
 | Chế độ | Có thể ghi? | Mục đích |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Có | Lập trình thông thường, gỡ lỗi và đặt câu hỏi |
-| **Kế hoạch** (`plan`) | Không | Nghiên cứu chỉ đọc, kết thúc bằng `submit_plan` |
-| **Điều phối** (`orchestrate`) | Không | Lập kế hoạch chỉ đọc, kết thúc bằng `propose_orchestration` |
+| **Kế hoạch** (`plan`) | Không | Nghiên cứu chỉ đọc kết thúc bằng `submit_plan`: một kế hoạch bạn duyệt, tinh chỉnh hoặc từ chối trong hội thoại. Khi duyệt, hội thoại quay lại chế độ Agent và agent của nó bắt đầu thực hiện theo kế hoạch |
+| **Điều phối** (`orchestrate`) | Không | Chia công việc thành các hội thoại con, theo dõi chúng và báo cáo lại; tự nó không chỉnh sửa gì (các hội thoại con của nó chỉnh sửa) |
 | **Đánh giá** (`review`) | Không | Do hệ thống gán cho các hội thoại review PR và các bước pipeline |
 
-Các chế độ chỉ đọc giữ mặc định về mạng và bí mật để nghiên cứu vẫn hoạt động, gỡ các công cụ thay đổi trạng thái trên harness tích hợp, và không bao giờ chặn động từ sản phẩm của chính chúng. (Trên Claude Code, các chế độ không phải chat truyền `--permission-mode plan`, mang tính khuyến nghị — một huy hiệu cảnh báo bên cạnh menu thả xuống.)
+Các chế độ chỉ đọc vẫn giữ mặc định về mạng và bí mật để nghiên cứu hoạt động được, gỡ các công cụ có thay đổi trên harness tích hợp, và không bao giờ chặn động từ sản phẩm của chính chúng. (Trên Claude Code, các chế độ không phải chat truyền `--permission-mode plan`, chỉ mang tính khuyến nghị; một huy hiệu cảnh báo bên cạnh menu thả xuống.)
 
 ## Lịch sử hội thoại, nén và rẽ nhánh
 
-- **Nén:** khi ngữ cảnh đầy (hoặc khi dùng `/compact`), Control Center dùng **loại bỏ** không tốn chi phí (bỏ đầu ra công cụ cũ không có gì đáng chú ý) và **loại bỏ hình ảnh**, cùng với **tóm tắt** bằng mô hình (mọi tin nhắn bạn viết đều được giữ nguyên văn, và các mục tiêu/lượt đánh thức đang hoạt động được gắn lại). Người dùng harness tích hợp có thể chọn `masking` hoặc `snapshots` thị giác trong `.agents/harness.json`.
-- **Tiếp tục:** các lần chạy tích hợp tiếp tục từ đúng bản ghi đã lưu (suy luận và byte công cụ). Hai agent trong cùng một hội thoại giữ lịch sử riêng biệt.
+- **Nén:** khi ngữ cảnh đầy (hoặc khi dùng `/compact`), Control Center dùng **lược bỏ** không tốn chi phí (bỏ đầu ra công cụ cũ không đáng chú ý) và **loại bỏ hình ảnh**, cùng với **tóm tắt** bằng mô hình (mọi tin nhắn bạn viết đều được giữ nguyên văn, và các mục tiêu đang hoạt động cùng lượt đánh thức được gắn lại). Người dùng harness tích hợp có thể chọn `masking` hoặc `snapshots` thị giác trong `.agents/harness.json`.
+- **Tiếp tục:** các lần chạy tích hợp tiếp tục từ đúng bản ghi đã lưu (suy luận và byte công cụ). Mỗi hội thoại con giữ lịch sử riêng. Khi chuyển hội thoại sang làn khác, một phiên mới sẽ bắt đầu với lịch sử gần đây thay thế.
 - **Cây phiên:** mỗi hội thoại là một cây tin nhắn có con trỏ đỉnh nhánh. **Rẽ nhánh** di chuyển con trỏ (không tốn chi phí, tệp không đổi); **tách nhánh** sao chép nhánh vào một hội thoại mới; **`checkpoint` / `rewind`** quay lui một quá trình khám phá một cách gọn gàng.
 
 ## Hướng dẫn liên quan
 
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
 - [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
 

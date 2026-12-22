@@ -10,8 +10,8 @@
 library;
 
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 
 /// Why a wake waits, is held or was skipped: a `state_reason` or a skip kind.
 String? wakeKindSentence(AppLocalizations l10n, String? kind) {
@@ -26,10 +26,14 @@ String? wakeKindSentence(AppLocalizations l10n, String? kind) {
   }
   return switch (kind) {
     'stopped' => l10n.wakeKindStopped,
+    // A child's first run or a message to it waits on a person's stop.
+    'held' => l10n.wakeKindStopped,
     'attempts' => l10n.wakeKindAttempts,
     'agent_deleted' => l10n.wakeKindAgentDeleted,
     'agent_not_dispatchable' => l10n.wakeKindAgentNotDispatchable,
-    'agent_paused' => l10n.wakeKindAgentPaused,
+    'conversation_archived' => l10n.wakeKindConversationArchived,
+    // A wake into a conversation of an archived space.
+    'space_archived' => l10n.refusalSpaceArchived,
     'person_removed' => l10n.wakeKindPersonRemoved,
     'budget_blocked' => l10n.wakeKindBudgetBlocked,
     'take_over' => l10n.wakeKindTakeOver,
@@ -39,6 +43,12 @@ String? wakeKindSentence(AppLocalizations l10n, String? kind) {
     'live_run_other_options' => l10n.wakeKindLiveRunOtherOptions,
     'live_run_other_person' => l10n.wakeKindLiveRunOtherPerson,
     'dispatch_refused' => l10n.wakeKindDispatchRefused,
+    // No model anywhere: the same sentence as a refused send, so it says
+    // where the workspace default is set.
+    'run_settings_missing' => l10n.runSettingsMissing,
+    // A model is set (the conversation's or the default) but this server
+    // cannot run it now.
+    'run_settings_unavailable' => l10n.refusalRunSettingsUnavailable,
     'sandbox_unavailable' => l10n.wakeKindSandboxUnavailable,
     'read_only_unavailable' => l10n.wakeKindReadOnlyUnavailable,
     'server_stopped' => l10n.wakeKindServerStopped,
@@ -60,30 +70,38 @@ String? wakeKindSentence(AppLocalizations l10n, String? kind) {
   };
 }
 
-/// The chip label for what raised a wake. [agentName] names the agent a
-/// reply, message or finished work came from, when known.
+/// How a wake names the conversation that raised it: `source` picks the
+/// sentence's form (`parent`, or `named` for a child conversation) and
+/// `agent` is the child conversation's title, used only when named.
+typedef WakeSource = ({String source, String agent});
+
+/// The chip label for what raised a wake. [source] names the conversation
+/// whose reply, message or finished work raised it, when known.
 String wakeOriginLabel(
   AppLocalizations l10n,
   WakeReason reason, {
-  String? agentName,
+  WakeSource? source,
 }) => switch (reason) {
   WakeReason.goalContinuation => l10n.wakeOriginGoal,
   WakeReason.goalVerification => l10n.wakeOriginGoalCheck,
   WakeReason.goalReview => l10n.wakeOriginGoalReview,
   WakeReason.schedule => l10n.wakeOriginSchedule,
   WakeReason.watch => l10n.wakeOriginWatch,
-  WakeReason.peerReply =>
-    agentName == null
-        ? l10n.wakeOriginReply
-        : l10n.wakeOriginReplyFrom(agentName),
-  WakeReason.peerMessage =>
-    agentName == null
-        ? l10n.wakeOriginMessage
-        : l10n.wakeOriginMessageFrom(agentName),
-  WakeReason.childCompleted =>
-    agentName == null
-        ? l10n.wakeOriginWorkFinished
-        : l10n.wakeOriginWorkFinishedBy(agentName),
+  WakeReason.peerReply => switch (source) {
+    (:final source, :final agent) => l10n.wakeOriginReplyFrom(source, agent),
+    null => l10n.wakeOriginReply,
+  },
+  WakeReason.peerMessage => switch (source) {
+    (:final source, :final agent) => l10n.wakeOriginMessageFrom(source, agent),
+    null => l10n.wakeOriginMessage,
+  },
+  WakeReason.childCompleted => switch (source) {
+    (:final source, :final agent) => l10n.wakeOriginWorkFinishedBy(
+      source,
+      agent,
+    ),
+    null => l10n.wakeOriginWorkFinished,
+  },
   WakeReason.limitReset => l10n.wakeOriginLimitReset,
   WakeReason.recovery => l10n.wakeOriginRecovery,
   WakeReason.userMessage => l10n.wakeOriginMessage,
@@ -190,9 +208,7 @@ String? goalRefusalSentence(AppLocalizations l10n, String? kind) =>
       'goal_not_yours' => l10n.goalRefusalNotYours,
       'goal_not_paused' => l10n.goalRefusalNotPaused,
       'goal_contract_invalid' => l10n.goalRefusalContractInvalid,
-      'goal_checker_unknown' => l10n.goalRefusalCheckerUnknown,
-      'goal_checker_ambiguous' => l10n.goalRefusalCheckerAmbiguous,
-      'goal_checker_is_goal_agent' => l10n.goalRefusalCheckerIsGoalAgent,
+      'goal_checker_unavailable' => l10n.refusalGoalCheckerUnavailable,
       'goal_command_invalid' => l10n.goalRefusalCommandInvalid,
       _ => null,
     };
@@ -211,8 +227,6 @@ String? improvementRefusalSentence(AppLocalizations l10n, String? kind) =>
     switch (kind) {
       'improvement_review_cooldown' => l10n.improvementRefusalReviewCooldown,
       'improvement_review_queued' => l10n.improvementRefusalQueued,
-      'improvement_agent_not_found' ||
-      'agent_not_found' => l10n.improvementRefusalAgentNotFound,
       'improvement_changed_since' => l10n.improvementRefusalChangedSince,
       'wake_queue_full' => l10n.workRefusalWakeQueueFull,
       _ => null,
@@ -226,16 +240,6 @@ String? steeringRefusalSentence(AppLocalizations l10n, String? kind) =>
       _ => null,
     };
 
-/// An orchestration refusal (`data.kind`): `orchestration.raiseCap`, and
-/// `orchestration_not_yours` also from `approveNodes` and `continueNode`.
-String? orchestrationRefusalSentence(AppLocalizations l10n, String? kind) =>
-    switch (kind) {
-      'orchestration_not_yours' => l10n.orchestrationRefusalNotYours,
-      'orchestration_cap_invalid' => l10n.orchestrationRefusalCapInvalid,
-      'orchestration_cap_changed' => l10n.orchestrationRefusalCapChanged,
-      _ => null,
-    };
-
 /// Any refusal kind the conversation surfaces know, or null for one this
 /// version does not name.
 String? workRefusalSentence(AppLocalizations l10n, String? kind) =>
@@ -244,43 +248,9 @@ String? workRefusalSentence(AppLocalizations l10n, String? kind) =>
     wakeRefusalSentence(l10n, kind) ??
     improvementRefusalSentence(l10n, kind) ??
     steeringRefusalSentence(l10n, kind) ??
-    orchestrationRefusalSentence(l10n, kind);
+    runRefusalMessageForKind(l10n, kind);
 
 /// Any refusal kind the conversation surfaces may meet, for a toast: the
 /// localized sentence, or the generic lead-in with the raw kind.
 String workRefusalMessage(AppLocalizations l10n, String kind) =>
     workRefusalSentence(l10n, kind) ?? '${l10n.workRefusalUnknown} $kind';
-
-/// Why a question to another agent failed (`PeerAsk.error`: a kind, or
-/// `kind: detail`). Null for a kind this version does not name.
-String? peerAskFailureSentence(AppLocalizations l10n, String? error) {
-  final head = error?.split(':').first.trim();
-  return switch (head) {
-    'no_output' => l10n.peerAskFailNoOutput,
-    'run_failed' => l10n.peerAskFailRunFailed,
-    'stopped_by_person' => l10n.peerAskFailStoppedByPerson,
-    'budget' => l10n.peerAskFailBudget,
-    'silence' => l10n.peerAskFailSilence,
-    'usage_limit' => l10n.peerAskFailUsageLimit,
-    'not_delivered' => l10n.peerAskFailNotDelivered,
-    _ => null,
-  };
-}
-
-/// An ask's status, as a chip label.
-String peerAskStatusLabel(AppLocalizations l10n, PeerAskStatus status) =>
-    switch (status) {
-      PeerAskStatus.pending => l10n.peerAskStatusPending,
-      PeerAskStatus.answered => l10n.peerAskStatusAnswered,
-      PeerAskStatus.failed => l10n.peerAskStatusFailed,
-      PeerAskStatus.expired => l10n.peerAskStatusExpired,
-      PeerAskStatus.cancelled => l10n.peerAskStatusCancelled,
-    };
-
-/// An ask's kind, as a label.
-String peerAskKindLabel(AppLocalizations l10n, PeerAskKind kind) =>
-    switch (kind) {
-      PeerAskKind.ask => l10n.peerAskKindAsk,
-      PeerAskKind.consult => l10n.peerAskKindConsult,
-      PeerAskKind.review => l10n.peerAskKindReview,
-    };

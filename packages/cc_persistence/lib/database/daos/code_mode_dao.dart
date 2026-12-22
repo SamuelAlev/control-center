@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/code_mode_tables.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
@@ -64,7 +63,6 @@ enum CodeExecutionFinishOutcome {
 @DriftAccessor(
   tables: [
     AgentRunLogsTable,
-    AgentsTable,
     ConversationsTable,
     SpacesTable,
     CodeExecutionsTable,
@@ -90,7 +88,7 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
   /// The run, the id and the space are checked inside the transaction
   /// rather than left to the constraints, so a caller learns which rule
   /// refused the write instead of reading a constraint error. A conversation
-  /// or agent the row names that is gone from this file is recorded as none:
+  /// the row names that is gone from this file is recorded as none:
   /// those rows can be deleted at any moment, who may read a record does not
   /// depend on them, and the audit record must not be lost to one deleted a
   /// moment before the script was admitted. A space that is gone is refused:
@@ -134,7 +132,6 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
           conversationsTable.id,
           execution.conversationId,
         ),
-        agentId: await live(agentsTable, agentsTable.id, execution.agentId),
       ),
     );
     await into(codeExecutionPayloadsTable).insert(payload);
@@ -179,7 +176,7 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
   /// the finish back and leave the record running.
   ///
   /// [terminal] must hold only the columns that describe how the script
-  /// ended; what [beginExecution] wrote (the run, the conversation, agent and
+  /// ended; what [beginExecution] wrote (the run, the conversation and the
   /// space, the description, the start, the source) is never rewritten, so a
   /// row those point at that was deleted meanwhile cannot fail this write.
   Future<CodeExecutionFinishOutcome> finishExecution({
@@ -325,7 +322,6 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
     CodeExecutionPosition? after,
     String? runId,
     String? conversationId,
-    String? agentId,
     String? spaceId,
     String? toolCallId,
     Set<String> hiddenSpaceIds = const {},
@@ -339,7 +335,6 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
         final filters = <Expression<bool>>[
           if (runId != null) t.runId.equals(runId),
           if (conversationId != null) t.conversationId.equals(conversationId),
-          if (agentId != null) t.agentId.equals(agentId),
           if (spaceId != null) t.spaceId.equals(spaceId),
           if (toolCallId != null) t.toolCallId.equals(toolCallId),
           if (hiddenSpaceIds.isNotEmpty)
@@ -383,18 +378,15 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
 
   // ── Stored values ──
 
-  /// Every value [agentId] stored in [conversationId], key to JSON text.
-  Future<Map<String, String>> storedValues(
-    String conversationId,
-    String agentId,
-  ) async {
+  /// Every value stored in [conversationId], key to JSON text.
+  Future<Map<String, String>> storedValues(String conversationId) async {
     final rows = await (select(
       codeModeStoreTable,
-    )..where(_storeOwner(conversationId, agentId))).get();
+    )..where((t) => t.conversationId.equals(conversationId))).get();
     return {for (final row in rows) row.key: row.valueJson};
   }
 
-  /// Replaces the values of [agentId] in [conversationId] with what [next]
+  /// Replaces the values of [conversationId] with what [next]
   /// makes of the values stored now, in one transaction.
   ///
   /// [next] runs inside the transaction on the writer, so it sees every
@@ -404,10 +396,9 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
   /// upserted on its key.
   Future<void> replaceStoredValues(
     String conversationId,
-    String agentId,
     Map<String, String> Function(Map<String, String> current) next,
   ) => transaction(() async {
-    final current = await storedValues(conversationId, agentId);
+    final current = await storedValues(conversationId);
     final updated = next(Map.unmodifiable(current));
     final removed = [
       for (final key in current.keys)
@@ -416,7 +407,7 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
     if (removed.isNotEmpty) {
       await (delete(codeModeStoreTable)..where(
             (t) =>
-                _storeOwner(conversationId, agentId)(t) & t.key.isIn(removed),
+                t.conversationId.equals(conversationId) & t.key.isIn(removed),
           ))
           .go();
     }
@@ -428,7 +419,6 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
       await into(codeModeStoreTable).insertOnConflictUpdate(
         CodeModeStoreTableCompanion.insert(
           conversationId: conversationId,
-          agentId: agentId,
           key: key,
           valueJson: value,
           updatedAt: Value(now),
@@ -436,11 +426,4 @@ class CodeModeDao extends DatabaseAccessor<WorkspaceDatabase>
       );
     }
   });
-
-  static Expression<bool> Function($CodeModeStoreTableTable) _storeOwner(
-    String conversationId,
-    String agentId,
-  ) =>
-      (t) =>
-          t.conversationId.equals(conversationId) & t.agentId.equals(agentId);
 }

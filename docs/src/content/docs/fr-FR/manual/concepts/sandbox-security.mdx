@@ -2,7 +2,7 @@
 title: Bacs à sable et garde-fous
 description: Comment des couches de confinement indépendantes limitent le rayon d’action d’un agent, comment fonctionne le moteur de politiques unifié autoriser / demander / refuser, et comment les envois passent par Control Center.
 slug: fr-FR/manuel/concepts/bac-a-sable-et-securite
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 La question de sécurité pour les agents d’IA n’est pas *« l’agent est-il digne de confiance ? »*, c’est *« quel est le rayon d’impact lorsqu’il commet une erreur ? »*. Control Center y répond par des **couches indépendantes**, de sorte que si l’une est indisponible, les autres tiennent toujours.
@@ -15,7 +15,7 @@ Au démarrage, `cc_server` choisit un seul mode pour l’ensemble du serveur :
 - **Désactivé (`--sandbox off`) :** le propriétaire du serveur exécute explicitement les agents de chaque membre sans confinement, directement sur l’hôte.
 - **Indisponible (`sandbox=unavailable`) :** l’hôte n’a aucun backend de bac à sable (Windows, ou Linux sans `bwrap`/`socat`). Seules les exécutions dont le **propriétaire du serveur** est responsable démarrent ; tous les autres sont refusés avant que leurs identifiants ne soient créés.
 
-Les vérifications d’objectif s’exécutent dans un bac à sable à usage unique (elles s’arrêtent s’il n’en existe pas) ; les revues d’objectif s’exécutent toujours en lecture seule, sans `bash`, web ni sous-agents.
+Les vérifications d’objectif s’exécutent dans un bac à sable à usage unique (elles s’arrêtent s’il n’en existe pas) ; les revues d’objectif s’exécutent toujours en lecture seule, sans `bash`, web ni sous-conversations.
 
 ## Couches de défense toujours actives
 
@@ -23,7 +23,7 @@ Même sans bac à sable de l’OS, cinq frontières tiennent sur chaque hôte :
 
 1. **Copies de dépôt isolées :** chaque espace travaille dans sa propre copie à écriture différée (ou `git worktree` sous Windows), jamais dans votre copie de travail enregistrée.
 2. **Confinement des chemins des outils de fichiers :** les outils de fichiers intégrés résolvent les chemins (liens symboliques compris) par rapport au worktree et aux pièces jointes, et bloquent les écritures en dehors de ceux-ci.
-3. **Surface d’outils des modes :** les modes en lecture seule (`plan`, `review`, `orchestrate`) retirent les outils mutants et refusent purement et simplement les commandes shell mutantes.
+3. **Surface d’outils des modes :** les modes en lecture seule (`plan`, `review`, `orchestrate`) retirent les outils mutants et refusent purement et simplement les commandes shell mutantes. Une conversation en mode Orchestration ne modifie rien elle-même ; les sous-conversations qu’elle démarre sont des conversations Agent ordinaires, soumises aux mêmes garde-fous.
 4. **Garde-fous unifiés :** chaque appel d’outil mutant et chaque appel de script passe par un seul moteur de politiques (autoriser / demander d’abord / refuser). Les demandes sans réponse sont refusées automatiquement.
 5. **Identifiants délégués et environnement assaini :** jetons GitHub en lecture seule par exécution, révoqués à la sortie, et suppression de `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Le `git` d’un agent ne détient aucun identifiant, et son jeton `gh` est en le
 
 ## Garde-fous : un seul moteur de politiques, 18 classes d’actions
 
-Chaque outil mutant correspond à une ou plusieurs des 18 classes d’actions fermées (évaluées selon **Espace > Agent > Espace de travail > Préréglage de mode > Valeur par défaut intégrée** ; la spécificité l’emporte d’abord, la plus restrictive départage les égalités) :
+Chaque outil mutant correspond à une ou plusieurs des 18 classes d’actions fermées (évaluées selon **Espace > Espace de travail > Préréglage de mode > Valeur par défaut intégrée** ; la spécificité l’emporte d’abord, la plus restrictive départage les égalités) :
 
 | Valeur par défaut | Classes d’actions |
 | --- | --- |

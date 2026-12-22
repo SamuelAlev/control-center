@@ -6,8 +6,9 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repo
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 
 /// Builds the small, always-relevant memory preamble injected into an agent's
-/// dispatch prompt: active workspace policies, the agent's own working-memory
-/// notes and a keyword-matched shortlist of durable facts for the task.
+/// dispatch prompt: active workspace policies, the conversation's
+/// working-memory notes and a keyword-matched shortlist of durable facts for
+/// the task.
 ///
 /// Full durable-fact search stays on-demand via the `search_memory` MCP tool
 /// (which can run the slow embedding + vector path); the dispatch-time
@@ -39,7 +40,7 @@ class BuildMemoryContextUseCase {
   /// preference does not disappear the moment work happens inside a repo.
   Future<String> execute({
     required String workspaceId,
-    required String agentId,
+    required String conversationId,
     String? taskDescription,
     String? repoSlug,
   }) async {
@@ -71,9 +72,9 @@ class BuildMemoryContextUseCase {
     // Working memory — the most load-bearing slot for "remember my name" style
     // flows. Isolated so a policy failure cannot block it.
     try {
-      final workingMemory = await _workingMemoryRepository.getByAgent(
+      final workingMemory = await _workingMemoryRepository.getByConversation(
         workspaceId,
-        agentId,
+        conversationId,
       );
       final hasContent =
           workingMemory != null && workingMemory.content.trim().isNotEmpty;

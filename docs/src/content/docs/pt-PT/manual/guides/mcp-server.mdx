@@ -2,7 +2,7 @@
 title: Ligar clientes e servidores MCP
 description: Exponha as ferramentas do Control Center por MCP a editores e CLIs externos, e ligue servidores MCP externos, do espaço de trabalho ou pessoais, aos seus agentes.
 slug: pt-PT/manual/guias/servidor-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 O Control Center funciona **nos dois lados** do MCP: serve o seu próprio registo de ferramentas a clientes externos (como o Claude Code ou editores) e liga-se a servidores MCP de terceiros para que os seus agentes possam usar as respetivas ferramentas.
@@ -48,6 +48,7 @@ As ferramentas dos servidores ligados aparecem tanto no harness integrado como n
    - **HTTP / SSE:** URL e cabeçalhos secretos (os URLs públicos funcionam de imediato; `localhost` ou IPs privados exigem a aprovação do **proprietário do servidor**). Os servidores pessoais dos membros são apenas por URL, a menos que seja o proprietário do servidor.
 2. Grave e verifique se aparece **Ligado** com a contagem de ferramentas. Os segredos são só de escrita e nunca voltam a ser apresentados.
 3. **Início de sessão OAuth:** se um servidor por URL mostrar **Requer autorização**, clique em **Entrar**, aprove no navegador e cole o código devolvido. (Os administradores iniciam sessão nos servidores do espaço de trabalho para todas as execuções; os inícios de sessão pessoais cobrem apenas as execuções da própria pessoa.)
+4. **Cliente OAuth (apenas se o início de sessão for recusado):** alguns servidores só iniciam sessão com clientes registados neles previamente. Registe uma aplicação OAuth junto do fornecedor, permita o **URI de redirecionamento** que o editor mostra e, depois, edite o servidor e introduza o **Id de cliente** (e o **Segredo de cliente**, se o fornecedor o tiver emitido) em **Avançado**. O segredo é apenas de escrita: pode ser introduzido, mas nunca voltará a ser mostrado, e alterar o cliente termina a sessão do servidor.
 
 ## Guias relacionados
 

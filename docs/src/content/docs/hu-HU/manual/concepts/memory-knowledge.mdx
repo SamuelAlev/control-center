@@ -1,28 +1,26 @@
 ---
 title: Memória és kódintelligencia
-description: Hogyan jut el a munkaterület memóriája (tények, szabályzatok, jegyzettömbök) az ügynöki promptokba, és hogyan egészítik ki egymást a kódgráf, az LSP, a szerkezeti keresés és a hibakereső.
+description: Hogyan jut el a munkaterület-memória (tények, szabályzatok, munkajegyzetek) és a Tér-memória az ügynöki promptokba, és hogyan egészítik ki egymást a kódgráf, az LSP, a szerkezeti keresés és a hibakereső.
 slug: hu-HU/kezikonyv/fogalmak/memoria-es-tudas
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 A Control Center kétféle tartós tudatosságot ad az ügynököknek: **memóriát** (amit a csapata eldöntött és megtanult) és **kódintelligenciát** (amit a kódja definiál, hív és fordít).
 
-## Munkaterület-memória: tények, szabályzatok és jegyzettömbök
+## Memória: tények, szabályzatok, Tér-memória és munkajegyzetek
 
 | Réteg | Cél | Hogyan jut el a promptba |
 | --- | --- | --- |
 | **Tények** | Megbízhatósági pontszámmal rendelkező tudás (konvenciók, eredmények, döntések) | A `search_memory` eszközzel keresve (plusz egy rövid kulcsszavas előszűrés a kiküldéskor) |
 | **Szabályzatok** | Az ügynököknek követniük kell a szabályokat, tartományonként csoportosítva | **Minden aktív szabályzat** szűrés nélkül bekerül minden kiküldésbe |
-| **Munkamemória** | Ügynökönkénti privát jegyzettömb | Szó szerint bekerül annak az ügynöknek a promptjába |
+| **Tér-memória** | Egy Markdown-szöveg terenként, csatolt jegyekkel és dokumentumokkal, amelyet személyek és ügynökök írnak | A térben minden futtatás adatként kapja: az első 12 000 karaktert, és minden csatolmány címét, állapotát és kivonatát, amelyet a futtatás személye olvashat |
+| **Munkajegyzetek** | A beszélgetés jegyzettömbje (`get_my_notes`, `update_my_notes`), amelyet a beszélgetés ügynöke olvas és ír | Szó szerint bekerül a beszélgetés futtatásaiba |
 
 - **Előzmények felülírás helyett:** egy tényt cáfoló új tény a régit felülírás helyett lecseréli, így megmarad az ellenőrizhető előzmény.
 - **Hatókör:** a tartományok vagy az egész munkaterületre vonatkoznak, vagy egyetlen repóra korlátozódnak (a repó-hatókörű tények az adott repón belül magasabb rangot kapnak).
-- **Kiküldési bevezető:** tartalmazza az összes aktív szabályzatot, az ügynök jegyzettömbjét, valamint legfeljebb 5 kulcsszóra illeszkedő tényt (~1200 karakter, csak 20 karakternél hosszabb feladatok esetén). Az ügynökök a `search_memory` eszközzel hibrid kulcsszavas és szemantikus visszakeresést végeznek (a szemantikus visszakeresés feltétele, hogy a beágyazási modell a tények írása *előtt* telepítve legyen).
-- **Ki ír:** az ügynökök a `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` és `harmonize_memory` eszközökkel írnak. Egy ellenőrzött cél vagy a `/refine` után a javasolt **fejlesztések** emberi jóváhagyásra várnak.
-
-:::note[Memória-olvasási jogosultságok]
-A memóriaolvasás alapértelmezés szerint fail-open: a hiányzó `memory_access_grant.*` bejegyzések `read` jogosultságot kapnak, a szabályzatírás (`propose_policy`) viszont explicit `write` jogosultságot igényel. Ha egy szerepkörnek tilos egy tartomány olvasása, írjon explicit `none` jogosultságot.
-:::
+- **Kiküldési bevezető:** tartalmazza az összes aktív szabályzatot, a Tér-memóriát, a beszélgetés munkajegyzeteit, valamint legfeljebb 5, kulcsszóra illeszkedő tényt (~1 200 karakter, csak 20 karakternél hosszabb feladatok esetén). Az ügynökök a `search_memory` eszközzel hibrid kulcsszavas + szemantikus visszakeresést végeznek (a szemantikus visszakeresés feltétele, hogy a beágyazási modell a tények írása *előtt* telepítve legyen).
+- **Ki ír:** az ügynökök a `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` és `harmonize_memory` eszközökkel írnak. Egy ellenőrzött cél vagy a `/refine` után a javasolt **fejlesztések** emberi jóváhagyásra várnak. A Tér-memóriát az `update_space_memory`, `attach_to_space_memory` és `detach_from_space_memory` eszközökkel írják.
+- **Tér-memória és munkaterület-memória:** a tények és szabályzatok az egész munkaterületre érvényesek; a Tér-memória azt tartja meg, amire egy témának a beszélgetései között szüksége van. Lásd: [Tér-memória megtartása](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#tér-memória-megtartása).
 
 ## Kódintelligencia: négy egymást kiegészítő eszköz
 

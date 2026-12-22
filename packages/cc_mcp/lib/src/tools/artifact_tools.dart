@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show ConcurrencyConflictException;
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
 import 'package:cc_domain/features/governance/domain/services/artifact_announcement.dart';
@@ -12,9 +12,8 @@ import 'package:cc_domain/features/governance/domain/services/work_product_servi
 import 'package:cc_domain/features/governance/domain/value_objects/artifact_block.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
-import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:uuid/uuid.dart';
 
 /// The block grammar, described once for both publishing tools.
@@ -87,10 +86,10 @@ class PublishArtifactTool extends McpTool {
   @override
   String get name => 'publish_artifact';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// Acts as the agent calling: its conversation comes from the run's
+  /// attested scope, never from an argument.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -106,11 +105,7 @@ class PublishArtifactTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (resolves the active run).',
-      },
-      McpCallScope.callerConversationKey: callerConversationProperty,
+      ...callerAgentProperties,
       'title': {
         'type': 'string',
         'description': 'Short title shown on the artifact card.',
@@ -122,7 +117,7 @@ class PublishArtifactTool extends McpTool {
       },
       'blocks': _blocksSchema(),
     },
-    'required': ['workspace_id', 'agent_id', 'title', 'blocks'],
+    'required': ['workspace_id', 'title', 'blocks'],
   };
 
   @override
@@ -131,9 +126,9 @@ class PublishArtifactTool extends McpTool {
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'];
-    if (agentId is! String || agentId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: agent_id');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final title = arguments['title'];
     if (title is! String || title.trim().isEmpty) {
@@ -142,15 +137,17 @@ class PublishArtifactTool extends McpTool {
 
     final context = await resolveArtifactRunContext(
       runLogs: _runLogs,
-      agentId: agentId,
+      caller: caller,
       workspaceId: workspaceId,
-      callerConversationId: callerConversationOf(arguments),
       verb: 'publish_artifact',
     );
     if (context.error != null) {
       return CallResult.error(context.error!);
     }
     final conversationId = context.conversationId!;
+    final author = AgentPrincipal(
+      conversationId: caller.conversationId,
+    ).id;
 
     final decoded = ArtifactDocumentCodec.decodeLoose(arguments['blocks']);
     if (decoded.document.isEmpty) {
@@ -173,13 +170,14 @@ class PublishArtifactTool extends McpTool {
             ? arguments['artifact_type'] as String
             : null,
       ),
-      agentId: agentId,
+      actorType: 'agent',
+      actorId: author,
     );
     final revision = await _workProducts.addRevision(
       workspaceId: workspaceId,
       workProductId: product.id,
       content: document.toEnvelopeJsonString(),
-      authorId: agentId,
+      authorId: author,
       summary: 'Published ${_blocksLabel(blocks.length)}',
     );
 
@@ -196,7 +194,7 @@ class PublishArtifactTool extends McpTool {
             product.title,
             _blocksLabel(blocks.length),
           ),
-          senderId: agentId,
+          senderId: caller.conversationId,
           senderType: 'agent',
           messageType: 'artifact',
           // Ids only. The bubble watches the work-product row, so later
@@ -245,10 +243,10 @@ class ReviseArtifactTool extends McpTool {
   @override
   String get name => 'revise_artifact';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// Acts as the agent calling: its conversation comes from the run's
+  /// attested scope, never from an argument.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -262,11 +260,7 @@ class ReviseArtifactTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (resolves the active run).',
-      },
-      McpCallScope.callerConversationKey: callerConversationProperty,
+      ...callerAgentProperties,
       'work_product_id': {
         'type': 'string',
         'description': 'The artifact id returned by publish_artifact.',
@@ -277,7 +271,7 @@ class ReviseArtifactTool extends McpTool {
         'description': 'One line on what changed (shown in the history).',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'work_product_id', 'blocks'],
+    'required': ['workspace_id', 'work_product_id', 'blocks'],
   };
 
   @override
@@ -286,9 +280,9 @@ class ReviseArtifactTool extends McpTool {
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'];
-    if (agentId is! String || agentId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: agent_id');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final productId = arguments['work_product_id'];
     if (productId is! String || productId.isEmpty) {
@@ -297,9 +291,8 @@ class ReviseArtifactTool extends McpTool {
 
     final context = await resolveArtifactRunContext(
       runLogs: _runLogs,
-      agentId: agentId,
+      caller: caller,
       workspaceId: workspaceId,
-      callerConversationId: callerConversationOf(arguments),
       verb: 'revise_artifact',
     );
     if (context.error != null) {
@@ -340,7 +333,9 @@ class ReviseArtifactTool extends McpTool {
         // Optimistic concurrency against the head we just read: a human
         // restoring a revision mid-run must not be silently clobbered.
         baseRevisionId: product.currentRevisionId,
-        authorId: agentId,
+        authorId: AgentPrincipal(
+          conversationId: caller.conversationId,
+        ).id,
         summary: summary is String && summary.trim().isNotEmpty
             ? summary.trim()
             : 'Revised to ${_blocksLabel(blocks.length)}',
@@ -574,73 +569,34 @@ class ArtifactRunContext {
   final String? error;
 }
 
-/// The run making the call.
-///
-/// An agent can have several runs at once — two pull requests under review
-/// share their reviewers — so "the agent's most recent active run" is not the
-/// caller: a report published by the older run landed in the newer run's
-/// space, and its own review tab never showed it. The run's attested
-/// conversation ([callerConversationId]) picks the right one. Without it (a
-/// caller that proved no run) the most recent run is all there is to go on.
-Future<AgentRunLog?> _callingRun(
-  AgentRunLogRepository runLogs, {
-  required String workspaceId,
-  required String agentId,
-  required String? callerConversationId,
-}) async {
-  if (callerConversationId != null) {
-    final here = await runLogs.activeByConversation(
-      workspaceId,
-      callerConversationId,
-    );
-    final own = here.where((r) => r.agentId == agentId).toList()
-      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-    if (own.isNotEmpty) {
-      return own.first;
-    }
-  }
-  return runLogs.activeRunForAgent(workspaceId, agentId);
-}
-
 /// Resolves the conversation the calling run is working in, rejecting a
 /// cross-workspace run and a run with no conversation.
 ///
 /// Shared by both publishing tools so the isolation checks cannot drift apart:
-/// the workspace comes from the RUN, never from the caller's claim alone and a
-/// mismatch is denied loudly rather than silently retargeted.
+/// the run is the caller's own live run (its conversation comes from the
+/// run's attested scope), and a run of another workspace is denied
+/// loudly rather than silently retargeted.
 Future<ArtifactRunContext> resolveArtifactRunContext({
   required AgentRunLogRepository runLogs,
-  required String agentId,
+  required CallerConversation caller,
   required String workspaceId,
-  required String? callerConversationId,
   required String verb,
 }) async {
-  final run = await _callingRun(
-    runLogs,
+  final run = await runLogs.activeRunFor(
     workspaceId: workspaceId,
-    agentId: agentId,
-    callerConversationId: callerConversationId,
+    conversationId: caller.conversationId,
   );
   if (run == null) {
     return ArtifactRunContext(
       error:
-          'No active run found for agent $agentId — $verb publishes into '
-          'the conversation your current run is working in.',
+          'No active run found for you in this '
+          'conversation — $verb publishes into the conversation your current '
+          'run is working in.',
     );
   }
   if (run.workspaceId != workspaceId) {
     return const ArtifactRunContext(
       error: 'The active run belongs to a different workspace.',
-    );
-  }
-  // No aliasing: a conversation id is always its own uuid, so a run that
-  // recorded only a space names no conversation row to write into.
-  final conversationId = run.conversationId;
-  if (conversationId == null || conversationId.isEmpty) {
-    return const ArtifactRunContext(
-      error:
-          'Your active run is not tied to a conversation — an artifact '
-          'needs one to be published into.',
     );
   }
   final spaceId = run.spaceId;
@@ -651,14 +607,16 @@ Future<ArtifactRunContext> resolveArtifactRunContext({
           'be published into.',
     );
   }
-  return ArtifactRunContext(spaceId: spaceId, conversationId: conversationId);
+  return ArtifactRunContext(
+    spaceId: spaceId,
+    conversationId: caller.conversationId,
+  );
 }
 
 Map<String, dynamic> _productJson(WorkProduct w) => {
   'id': w.id,
   'title': w.title,
   'artifact_type': w.artifactType.name,
-  'agent_id': w.agentId,
   'ticket_id': w.ticketId,
   'current_revision_id': w.currentRevisionId,
   'updated_at': w.updatedAt.toIso8601String(),

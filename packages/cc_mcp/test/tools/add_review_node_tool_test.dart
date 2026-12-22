@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
@@ -114,8 +112,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -224,7 +221,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override
@@ -299,74 +296,32 @@ void main() {
       expect(repository.sentMessages, isEmpty);
     });
 
-    // A finding belongs in the stream the reviewer that filed it is working
-    // in. It used to go to the space's standing conversation — the lead's
-    // report and the artifact the PR review tab renders — which buried that
-    // report under every reviewer's findings and left each reviewer's own tab
-    // showing narration about findings it never displayed.
+    // A finding belongs in the conversation the reviewer that filed it is
+    // working in, not the space's standing conversation, which holds the
+    // lead's report and the artifact the PR review tab renders.
     group('destination conversation', () {
-      Future<Object?> fileFinding(AddReviewNodeTool t) => t.call({
+      Map<String, dynamic> finding({String? conversation}) => {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'sender_id': 'a-1',
+        'caller_conversation_id': ?conversation,
         'node_type': 'bug',
         'content': 'Null pointer on line 42',
         'priority': 'p0',
         'confidence': 0.9,
-      });
+      };
 
-      test("files into the reviewer's active-run conversation", () async {
-        final withRun = AddReviewNodeTool(
-          repository: repository,
-          anchors: const UncheckedAnchors(),
-          runLogs: _FakeRunLogs(
-            _run(workspaceId: 'ws-1', conversationId: 'conv-architect'),
-          ),
-        );
-        await fileFinding(withRun);
+      test("files into the caller's own conversation", () async {
+        await tool.call(finding(conversation: 'conv-architect'));
         expect(
           repository.sentMessages.single['conversationId'],
           'conv-architect',
         );
       });
 
-      test(
-        'falls back to the standing conversation with no active run',
-        () async {
-          final noRun = AddReviewNodeTool(
-            repository: repository,
-            anchors: const UncheckedAnchors(),
-            runLogs: _FakeRunLogs(null),
-          );
-          await fileFinding(noRun);
-          // Null lets the repository resolve the space's standing conversation —
-          // exactly where these went before, so nothing is lost.
-          expect(repository.sentMessages.single['conversationId'], isNull);
-        },
-      );
-
-      test('ignores a run belonging to another workspace', () async {
-        final foreign = AddReviewNodeTool(
-          repository: repository,
-          anchors: const UncheckedAnchors(),
-          runLogs: _FakeRunLogs(
-            _run(workspaceId: 'ws-2', conversationId: 'conv-elsewhere'),
-          ),
-        );
-        await fileFinding(foreign);
-        expect(repository.sentMessages.single['conversationId'], isNull);
-      });
-
-      test('survives a run-log lookup that throws', () async {
-        final broken = AddReviewNodeTool(
-          repository: repository,
-          anchors: const UncheckedAnchors(),
-          runLogs: _ThrowingRunLogs(),
-        );
-        final result = await fileFinding(broken);
-        // The finding is the expensive part of a review pass; a bookkeeping
-        // failure must not lose one.
-        expect((result! as CallResult).isError, isFalse);
+      test('falls back to the standing conversation with no caller', () async {
+        await tool.call(finding());
+        // Null lets the repository resolve the space's standing conversation.
         expect(repository.sentMessages.single['conversationId'], isNull);
       });
     });
@@ -847,42 +802,4 @@ void main() {
       expect(stored()['priority'], 'p3');
     });
   });
-}
-
-/// A run log positioned as the reviewer's active run.
-AgentRunLog _run({required String workspaceId, String? conversationId}) =>
-    AgentRunLog(
-      id: 'run-1',
-      agentId: 'a-1',
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-      spaceId: 'ch-1',
-      startedAt: DateTime.utc(2026),
-      status: RunStatus.running,
-    );
-
-class _FakeRunLogs implements AgentRunLogRepository {
-  _FakeRunLogs(this._active);
-
-  final AgentRunLog? _active;
-
-  @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => _active;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _ThrowingRunLogs implements AgentRunLogRepository {
-  @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => throw StateError('database unavailable');
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

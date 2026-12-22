@@ -9,7 +9,7 @@ import 'package:cc_harness/tools.dart';
 /// Mode rules used to live independently in the mode prompt, harness tool
 /// registry, guard preset, MCP allow-lists, and sandbox policy — they drifted
 /// (plan mode instructed plan-file writes after those tools were removed;
-/// orchestrate denied `vendorSyncWrite`, its only output verb's effect class).
+/// orchestrate once denied the effect class of its only output verb).
 /// Every consumer projects from this table; capability sentences in the prompt
 /// are generated from the materialized tool list (`buildCapabilityPreamble`).
 ///
@@ -23,6 +23,7 @@ class ModeCapabilityProfile {
     required this.label,
     required this.intent,
     required this.deliverableNoun,
+    required this.ownVerbs,
     required this.requiredVerbs,
     required this.forbiddenVerbs,
     required this.maxTier,
@@ -43,15 +44,20 @@ class ModeCapabilityProfile {
   /// One sentence stating what the agent is doing in this mode.
   final String intent;
 
-  /// What the mode produces, as a noun (`plan`, `proposal`, `review`). Used to
+  /// What the mode produces, as a noun (`plan`, `report`, `review`). Used to
   /// parameterize hand-authored guidance so it never hard-codes a verb.
   final String deliverableNoun;
 
-  /// Verbs the run MUST be able to call and must call to have delivered
-  /// anything. Empty means the mode has no completion contract.
-  ///
-  /// These are pinned into the tool surface and pre-approved past every gate:
-  /// a run may never be denied the one call that delivers its own output.
+  /// The mode's own verbs: pinned into the tool surface and exempt from the
+  /// mode's class preset (`deniedClasses`), so a run is never denied the
+  /// calls the mode exists for. The exemption skips only the mode preset:
+  /// workspace and space rules, and the refusal of a run nobody acts for,
+  /// still apply.
+  final Set<String> ownVerbs;
+
+  /// Verbs the run must call to have delivered anything (the completion
+  /// contract); a subset of [ownVerbs]. Empty means the mode has no
+  /// completion contract.
   final Set<String> requiredVerbs;
 
   /// Verbs named in the prompt as unavailable.
@@ -81,10 +87,11 @@ class ModeCapabilityProfile {
   /// Run summary recorded when the contract is never satisfied.
   final String? contractUnmetSummary;
 
-  /// Names that must survive every tool filter: the output verbs, the exit verb,
+  /// Names that must survive every tool filter: the mode's own verbs, the exit verb,
   /// and the user-interaction tools (which ARE the approval mechanism, so gating
   /// them would deadlock a run that needs to ask something).
   Set<String> get pinnedVerbs => {
+    ...ownVerbs,
     ...requiredVerbs,
     ?sanctionedExitVerb,
     ...interactionVerbs,
@@ -160,14 +167,15 @@ class ModeCapabilityProfile {
 ///
 /// Seeded from the behavior that already shipped, so the consumers that stopped
 /// holding their own copies are pure refactors with their existing goldens as
-/// proof. The one intentional change: plan and orchestrate mode now pin their
-/// output verbs, which is what makes their deliverables reachable.
+/// proof. Plan and orchestrate mode pin their own verbs, which is what makes
+/// their deliverables reachable.
 const Map<Mode, ModeCapabilityProfile> modeCapabilityProfiles = {
   Mode.chat: ModeCapabilityProfile(
     mode: Mode.chat,
     label: 'chat',
     intent: 'You are doing the work, not planning it.',
     deliverableNoun: 'result',
+    ownVerbs: {},
     requiredVerbs: {},
     forbiddenVerbs: {},
     maxTier: ToolApprovalTier.exec,
@@ -183,6 +191,7 @@ const Map<Mode, ModeCapabilityProfile> modeCapabilityProfiles = {
     // `finalize_review`, both of which may legitimately be called zero times
     // (a pipeline agent running in review mode completes a ticket instead), so
     // review carries no completion contract.
+    ownVerbs: {},
     requiredVerbs: {},
     forbiddenVerbs: {'write', 'edit', 'apply_patch', 'bash'},
     maxTier: ToolApprovalTier.write,
@@ -194,6 +203,7 @@ const Map<Mode, ModeCapabilityProfile> modeCapabilityProfiles = {
     label: 'plan (read-only)',
     intent: 'You are planning a request, not executing it.',
     deliverableNoun: 'plan',
+    ownVerbs: planModeRequiredVerbs,
     requiredVerbs: planModeRequiredVerbs,
     forbiddenVerbs: planModeForbiddenVerbs,
     sanctionedExitVerb: planModeExitVerb,
@@ -206,15 +216,17 @@ const Map<Mode, ModeCapabilityProfile> modeCapabilityProfiles = {
   Mode.orchestrate: ModeCapabilityProfile(
     mode: Mode.orchestrate,
     label: 'orchestrate (read-only)',
-    intent: 'You are proposing a team and a plan, not running them.',
-    deliverableNoun: 'proposal',
+    intent:
+        'You are splitting the work across child conversations and '
+        'following them, not doing it yourself.',
+    deliverableNoun: 'report',
+    ownVerbs: orchestrateModeOwnVerbs,
     requiredVerbs: orchestrateModeRequiredVerbs,
     forbiddenVerbs: {
       'write',
       'edit',
       'apply_patch',
       'bash',
-      'delegate_ticket',
       'create_ticket',
       'close_ticket',
       'fail_ticket',

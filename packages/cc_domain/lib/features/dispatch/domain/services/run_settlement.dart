@@ -2,7 +2,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 
 /// The one place a run's end is written and announced.
@@ -47,9 +46,11 @@ class RunSettlement {
   /// A row with no workspace (none is written today) is ended but not
   /// announced: every settlement listener is workspace-scoped.
   ///
-  /// A subagent's child row (role `sub`, or one with a parent run) is written
-  /// the same way but publishes nothing: it ends inside its parent's run, and
-  /// the parent's settlement is the run's end.
+  /// A lane subagent's row ([AgentRunLog.isLaneSubagent]: an adapter's own
+  /// child run, inside its parent's conversation) is written the same way but
+  /// publishes nothing: it ends inside its parent's run, and the parent's
+  /// settlement is the run's end. A child conversation's run is announced
+  /// like any other: its parent learns of its end from that event.
   Future<bool> settle(
     AgentRunLog terminal, {
     required RunEndReason endReason,
@@ -76,8 +77,7 @@ class RunSettlement {
     if (bus == null ||
         workspaceId == null ||
         workspaceId.isEmpty ||
-        terminal.role == AgentRunRole.sub ||
-        terminal.parentRunId != null) {
+        terminal.isLaneSubagent) {
       return true;
     }
     // Read back what was just written: the cost a separate usage write
@@ -93,7 +93,7 @@ class RunSettlement {
     }
     bus.publish(
       AgentRunSettled(
-        agentId: row.agentId,
+        role: row.runRole,
         workspaceId: workspaceId,
         spaceId: row.spaceId,
         conversationId: row.conversationId,

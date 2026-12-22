@@ -1,38 +1,37 @@
 ---
 title: Tickets and projects
-description: Create and track tickets, group them into projects, assign owners, and delegate work to agents.
+description: Create and track tickets, group them into projects, assign people, and start work on a ticket with AI.
 ---
 
 Tickets track units of work inside a workspace using the **Local** provider by default (or Linear; see [Linear and external trackers](/manual/guides/linear-integration/)). **Projects** group tickets toward a shared goal locally.
 
 ## Create a ticket
 
-- **In the app:** open **Tickets** in the sidebar, click **New ticket**, enter a **Title** (required) plus optional markdown **Description**, **Status** (`To do` or `Backlog`), **Priority**, **Assignee** (person, agent, or team), and **Project**, then click **Create**. Toggle **Create more** for rapid entry.
+- **In the app:** open **Tickets** in the sidebar, click **New ticket**, enter a **Title** (required) plus optional markdown **Description**, **Status** (`To do` or `Backlog`), **Priority**, **Assignee** (a person), and **Project**, then click **Create**. Toggle **Create more** for rapid entry.
 - **From an agent:** ask in a space (e.g. *"Create a ticket for fixing the login timeout on slow connections"*). The agent calls `create_ticket` and asks for approval.
 
 ## Update, label, link, and delete tickets
 
-- **Status:** change it from the properties rail, right-click menu, or the multi-select floating bar. Reopen **Done** or **Cancelled** tickets anytime. (Only agents set **Failed**; see [Agent configuration and ticket lifecycle](/manual/reference/agent-configuration/#ticket-lifecycle).)
+- **Status:** change it from the properties rail, right-click menu, or the multi-select floating bar. Reopen **Done** or **Cancelled** tickets anytime. (Only agents set **Failed**; see [Run settings, child conversations and ticket lifecycle](/manual/reference/agent-configuration/#ticket-lifecycle).)
 - **Labels:** select one or more rows via checkboxes in the ticket list, open **Labels** in the floating bar, and pick a label (or **Clear labels**). Agents can invent new labels.
 - **Relations:** on a ticket's **Relations** card (or right-click → **Relate to**), add **Sub-issue of…**, **Parent of…**, **Blocked by…**, **Blocking…**, **Related to…**, or **Duplicate of…**.
 - **Pull requests:** link open PRs from the **Linked pull requests** card.
-- **Collaborators:** add involved agents from **Add collaborator** (records participation only; grants no access).
+- **Collaborators:** add involved people from **Add collaborator** (records participation only; grants no access).
 - **Delete:** use **Delete ticket** in the properties rail, right-click menu, or floating bar.
 
 :::note[External trackers]
 Deleting a synced ticket removes it only locally; it can reappear on the next sync unless deleted in the external tracker.
 :::
 
-## Delegate work to an agent or team
+## Start a ticket with AI
 
-Assigning a ticket to an individual agent only records ownership. To start work:
+Open the ticket and click **Start with AI** in its detail panel.
 
-1. Open or create a space and `@`-mention the agent.
-2. Reference the ticket with `#` (the composer autocompletes tickets) and describe what you want done.
+Control Center opens a new conversation in the ticket's space on the workspace default model, and its agent starts working the ticket. The button then reads **Open conversation**; follow the work, answer questions and steer it there like any conversation. Ask it to split the work and it hands parts to [child conversations](/manual/guides/parallel-agents/).
 
-Assigning a ticket to a **team** wakes the team's leader automatically, who delegates sub-tasks to members.
+Start with AI is refused for a ticket that is done, failed or cancelled, that belongs to no space, or that was already started (the button reads **Open conversation** then). With no workspace default model, **Open model settings** takes you to **Settings → Workspace → Models** (see [Choose a model and effort](/manual/guides/choose-a-model/)).
 
-Agents can also split work on their own with `delegate_task`, creating a child ticket assigned to another agent. When that child ticket finishes, fails, or cancels, the parent agent wakes up. The server enforces a max depth of **3**, blocks cycles, and caps autonomy and budget.
+An agent can start a ticket the same way with `start_ticket_with_ai`, under the space's guardrails. To start work on tickets automatically, use a pipeline with a **Ticket assigned** trigger.
 
 ## Organize work with projects
 
@@ -44,17 +43,12 @@ Projects are Control Center-only groupings (they do not sync to Linear).
 
 Each project overview shows a done-of-total progress bar and tickets grouped by status. Use the `…` menu to **Mark completed** / **Mark active**, **Archive** / **Restore**, **Edit project**, or **Delete project** (tickets are kept unfiled). Agents manage tickets, not projects.
 
-:::note[Orchestrations]
-Approving a plan in [Plan Studio](/manual/guides/plan-studio/) automatically creates a project and files its parent ticket there.
-:::
-
 ## Related guides
 
 - [Spaces and conversations](/manual/guides/spaces/)
-- [Create and configure agents](/manual/guides/create-agent/)
-- [Plan mode and Plan Studio](/manual/guides/plan-studio/)
+- [Work with child conversations and parallel spaces](/manual/guides/parallel-agents/)
 - [Linear and external trackers](/manual/guides/linear-integration/)
 
 ## Related concepts
 
-- [Tickets, pipelines, and orchestration](/manual/concepts/tickets/)
+- [Tickets, pipelines, and child conversations](/manual/concepts/tickets/)

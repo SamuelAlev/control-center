@@ -114,7 +114,7 @@ export const developersPage: SitePageData = {
   title: 'Developers \\\\ Control Center',
   heading: 'Developers',
   description:
-    'Integrate with Control Center: 110 MCP tools over Streamable HTTP, the cc_server CLI and Docker images, and this site\u2019s own machine-readable surface — llms.txt, markdown twins, an OpenAPI document and a docs MCP server.',
+    'Integrate with Control Center: 179 MCP tools over Streamable HTTP, the cc_server CLI and Docker images, and this site\u2019s own machine-readable surface — llms.txt, markdown twins, an OpenAPI document and a docs MCP server.',
   intro:
     'Two surfaces, one page: the Control Center product you integrate with (its MCP tool server, CLI and Docker images) and this website itself, which is built to be read by agents — llms.txt, per-page markdown, an OpenAPI document and a docs MCP server.',
   sections: [
@@ -132,7 +132,7 @@ export const developersPage: SitePageData = {
     {
       id: 'mcp',
       title: 'The MCP server',
-      html: `<p>Control Center registers <strong>110 typed tools</strong> and serves them over the Model Context Protocol on the main <code>cc_server</code> listener — no separate port:</p>
+      html: `<p>Control Center registers <strong>179 typed tools</strong> and serves them over the Model Context Protocol on the main <code>cc_server</code> listener — no separate port:</p>
 <ul>
 <li><code>POST /mcp</code> — Streamable HTTP transport; the one clients speak.</li>
 <li><code>GET /sse</code> — server-sent notification stream.</li>

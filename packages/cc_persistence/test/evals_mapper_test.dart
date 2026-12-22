@@ -16,7 +16,6 @@ void main() {
       id: 'rec-1',
       workspaceId: 'ws-1',
       runLogId: 'log-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       configHash: 'hash-1',
       hashVersion: 2,
@@ -33,7 +32,6 @@ void main() {
       expect(r.id, 'rec-1');
       expect(r.workspaceId, 'ws-1');
       expect(r.runLogId, 'log-1');
-      expect(r.agentId, 'agent-1');
       expect(r.conversationId, 'conv-1');
       expect(r.configHash, 'hash-1');
       expect(r.hashVersion, 2);
@@ -57,7 +55,6 @@ void main() {
         createdAt: createdAt,
       );
       final r = mapper.recordingFromRow(sparse);
-      expect(r.agentId, isNull);
       expect(r.conversationId, isNull);
       expect(r.eventsRef, isNull);
       expect(r.cassetteRef, isNull);
@@ -70,7 +67,6 @@ void main() {
       expect(c.id.value, 'rec-1');
       expect(c.workspaceId.value, 'ws-1');
       expect(c.runLogId.value, 'log-1');
-      expect(c.agentId.value, 'agent-1');
       expect(c.conversationId.value, 'conv-1');
       expect(c.configHash.value, 'hash-1');
       expect(c.hashVersion.value, 2);
@@ -95,7 +91,8 @@ void main() {
     final row = GoldenSessionsTableData(
       id: 'g-1',
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
+      adapterId: 'claude',
+      modelId: 'opus',
       recordingId: 'rec-1',
       mode: 'live',
       name: 'baseline',
@@ -110,7 +107,8 @@ void main() {
       final g = mapper.goldenFromRow(row);
       expect(g.id, 'g-1');
       expect(g.workspaceId, 'ws-1');
-      expect(g.agentId, 'agent-1');
+      expect(g.adapterId, 'claude');
+      expect(g.modelId, 'opus');
       expect(g.recordingId, 'rec-1');
       expect(g.mode, 'live');
       expect(g.name, 'baseline');
@@ -125,7 +123,8 @@ void main() {
       final sparse = GoldenSessionsTableData(
         id: 'g-2',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
+        adapterId: 'claude',
+        modelId: 'opus',
         recordingId: 'rec-2',
         mode: 'deterministic',
         name: '',
@@ -143,7 +142,8 @@ void main() {
       final c = mapper.goldenToCompanion(original);
       expect(c.id.value, 'g-1');
       expect(c.workspaceId.value, 'ws-1');
-      expect(c.agentId.value, 'agent-1');
+      expect(c.adapterId.value, 'claude');
+      expect(c.modelId.value, 'opus');
       expect(c.recordingId.value, 'rec-1');
       expect(c.mode.value, 'live');
       expect(c.name.value, 'baseline');
@@ -324,14 +324,15 @@ void main() {
     });
   });
 
-  group('EvalsMapper agent config versions', () {
+  group('EvalsMapper config versions', () {
     final createdAt = DateTime.utc(2026, 3, 1);
     final promotedAt = DateTime.utc(2026, 3, 2);
 
     final row = AgentConfigVersionsTableData(
       id: 'v-1',
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
+      adapterId: 'claude',
+      modelId: 'opus',
       configHash: 'hash-1',
       hashVersion: 3,
       configJson: '{"model": "x"}',
@@ -346,7 +347,8 @@ void main() {
       final v = mapper.configVersionFromRow(row);
       expect(v.id, 'v-1');
       expect(v.workspaceId, 'ws-1');
-      expect(v.agentId, 'agent-1');
+      expect(v.adapterId, 'claude');
+      expect(v.modelId, 'opus');
       expect(v.configHash, 'hash-1');
       expect(v.hashVersion, 3);
       expect(v.configJson, '{"model": "x"}');
@@ -361,7 +363,8 @@ void main() {
       final sparse = AgentConfigVersionsTableData(
         id: 'v-2',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
+        adapterId: 'claude',
+        modelId: 'opus',
         configHash: 'hash-2',
         hashVersion: 1,
         configJson: '{}',
@@ -379,7 +382,8 @@ void main() {
       final c = mapper.configVersionToCompanion(original);
       expect(c.id.value, 'v-1');
       expect(c.workspaceId.value, 'ws-1');
-      expect(c.agentId.value, 'agent-1');
+      expect(c.adapterId.value, 'claude');
+      expect(c.modelId.value, 'opus');
       expect(c.configHash.value, 'hash-1');
       expect(c.hashVersion.value, 3);
       expect(c.configJson.value, '{"model": "x"}');
@@ -404,7 +408,6 @@ extension on SessionRecordingsTableCompanion {
     id: id.value,
     workspaceId: workspaceId.value,
     runLogId: runLogId.value,
-    agentId: agentId.present ? agentId.value : null,
     conversationId: conversationId.present ? conversationId.value : null,
     configHash: configHash.value,
     hashVersion: hashVersion.value,
@@ -422,7 +425,8 @@ extension on GoldenSessionsTableCompanion {
   GoldenSessionsTableData toData() => GoldenSessionsTableData(
     id: id.value,
     workspaceId: workspaceId.value,
-    agentId: agentId.value,
+    adapterId: adapterId.value,
+    modelId: modelId.value,
     recordingId: recordingId.value,
     mode: mode.value,
     name: name.value,
@@ -479,7 +483,8 @@ extension on AgentConfigVersionsTableCompanion {
   AgentConfigVersionsTableData toData() => AgentConfigVersionsTableData(
     id: id.value,
     workspaceId: workspaceId.value,
-    agentId: agentId.value,
+    adapterId: adapterId.value,
+    modelId: modelId.value,
     configHash: configHash.value,
     hashVersion: hashVersion.value,
     configJson: configJson.value,

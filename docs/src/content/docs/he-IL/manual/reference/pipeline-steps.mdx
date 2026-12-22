@@ -2,7 +2,7 @@
 title: שלבי פייפליין ואירועי תחום
 description: סוגי שלבים, ספריית צמתים, 34 מפתחות גוף, סטטוסים של הרצה, שדות תצורה, אירועי טריגר ומשתני מטען.
 slug: he-IL/מדריך-למשתמש/עזר/שלבי-פייפליין
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## סוגי שלבים (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | מחזיר מפתח ניתוב; מפעיל רק את קשת היציאה `routeKey` התואמת, ומדלג על האחרות |
 | `forEach` | מתוזמן כמו `listen`; `flow.forEach` שולח פעם אחת עם הנחיות הפריטים המשורשרות |
 | `terminal` | שומר קצה לסיום (מתווסף אוטומטית על ידי העורך) |
+| `resource` | הגדרה שצעדים אחרים קוראים (צומת הסוכן). לעולם לא מתוזמנת, בלי טריגרים ובלי שורת הרצת שלב |
 
 ## ספריית צמתים
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | פרסום תגובה ל-PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | סוקר / מותאם אישית / איחוד | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | השגת מטרה | `listen` | `goal.pursue` |
+| `agent.definition` | סוכן | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | פרסום למרחב / שליחת התראה | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | מנתבים (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | שיגור צוות | `listen` | `team.dispatch` |
 | `human.gate` | שער אישור | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | לכל אחד / קריאה לתת-פייפליין | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | ניקוי עצי עבודה | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## תצורות מרכזיות של גוף שלב
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. רץ בארגז החול של מערכת ההפעלה של המארח (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` לקריאה בלבד אם `repo_full_name` מוגדר; כותב `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. מפרסם `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. אוסף את `submit_output`; נכשל על `{{key}}` שלא נפתר.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. פטור ממגבלת ההשהיה של 24 שעות.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. מפרסם `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). מקושר דרך היציאה האחת שלו לכניסת הסוכן של צמתים שמריצים סוכן; לעולם לא מחובר לזרימה עצמה.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. אוסף את `submit_output`; נכשל על `{{key}}` שלא נפתר.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. פטור ממגבלת ההשהיה של 24 שעות.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) או `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** קורא `repo_full_name`, `pr_number` (רק ממטען הטריגר), `consolidated_findings` או `extras.message` (תיוגי `@` מנוטרלים).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (ברירת מחדל `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (שיגור יחיד ומשורשר).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (ברירת מחדל `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (שיגור יחיד ומשורשר).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (ללא רקורסיה עצמית).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** ניקוי עצי עבודה מיושנים (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, או סריקה כללית), גיבוי וגיזום (`extras.retentionDays`, ברירת מחדל 30), אינדקס tree-sitter, סריקת מיומנויות.
-- **גופים פנימיים:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **גופים פנימיים:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## סטטוסים של הרצות ושלבים, תוצאות ותצורה
 
-- **סטטוסים:** `Pending`, `Queued` (מגבלת מקביליות), `Running`, `Suspended` (מגבלה של 24 שעות, למעט אישורי תזמור ומטרות), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **סטטוסים:** `Pending`, `Queued` (מגבלת מקביליות), `Running`, `Suspended` (מגבלה של 24 שעות, למעט מטרות), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **פונקציות היצירה של `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (מזהי צמתי סוכן מקושרים, לפי הסדר), `agent` (`PipelineAgentSpec` מוטמע), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **פענוח סוכן:** צומת שמריץ סוכן צריך לפחות צומת סוכן מקושר אחד או `agent` מוטמע (`agentMissing`); הפניה חייבת לציין צומת סוכן (`agentRefInvalid`). ההוראות הן הפרומפטים המקושרים לפי סדר הקישור, ואחריהם המוטמע; המיומנויות הן האיחוד שלהם (אם לא הוגדר אף אחד, מוצעות כל המיומנויות); המודל ומאמץ החשיבה הם המוטמעים, אחרת של הצומת המקושר הראשון שמגדיר אותם, אחרת ברירת המחדל של סביבת העבודה.
 
 ## אירועי תחום של טריגרים (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PRs** | PR חיצוני נפתח | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR פורסמה | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | סטטוס PR השתנה *(ניתן לסינון)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR מוזגה | `PrMerged` | `pr_id`, `agent_id` |
+| | PR מוזגה | `PrMerged` | `pr_id` |
 | | ראש ה-PR השתנה | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | סקירה הפכה מיושנת | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **כרטיסים** | כרטיס נוצר | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## ראו גם
 
 - [פייפליינים וטריגרים](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/יצירת-פייפליין/)
-- [כרטיסים, פייפליינים ותזמור](/he-IL/מדריך-למשתמש/מושגים/כרטיסים/)
-- [הגדרת סוכן ומחזור חיי כרטיס](/he-IL/מדריך-למשתמש/עזר/הגדרת-סוכן/)
+- [כרטיסים, פייפליינים ושיחות-משנה](/he-IL/מדריך-למשתמש/מושגים/כרטיסים/)
+- [הגדרות הרצה, שיחות-משנה ומחזור החיים של כרטיס](/he-IL/מדריך-למשתמש/עזר/הגדרת-סוכן/)

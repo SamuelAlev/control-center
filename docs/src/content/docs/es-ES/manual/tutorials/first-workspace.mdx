@@ -2,12 +2,12 @@
 title: Tu primer espacio de trabajo
 description: Crea un espacio de trabajo, registra un repositorio y comprueba cómo los espacios de trabajo se mantienen aislados.
 slug: es-ES/manual/tutoriales/primer-espacio-de-trabajo
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Qué vas a construir:** un espacio de trabajo de proyecto con un repositorio registrado, un agente listo para ejecutarse y un segundo espacio de trabajo vacío que muestra cómo se mantienen separados los proyectos.
+**Lo que vas a construir:** un espacio de trabajo de proyecto con un repositorio registrado, un modelo predeterminado y un segundo espacio de trabajo vacío que muestra cómo se mantienen separados los proyectos.
 
 **Requisitos previos:** debes ser el propietario del servidor (lo es por defecto en un escritorio que ejecuta su propio servidor) y tener una copia de Git en la máquina del servidor cuyo `origin` apunte a GitHub, GitLab o Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Haz clic en el chip del espacio de trabajo en la barra de título, elige **Añadir espacio de trabajo…**, introduce un nombre de proyecto (como `api-service` o `frontend-v2`) y haz clic en **Añadir espacio de trabajo**.
 
-   Control Center cambia al nuevo espacio de trabajo y crea seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`) junto con los pipelines integrados. Abre **Ajustes → Espacio de trabajo → Agentes** para comprobar que aparecen todos con anillos de estado vacíos.
+   Control Center cambia al nuevo espacio de trabajo y crea los pipelines integrados. Abre **Ajustes → Espacio de trabajo → Pipelines** para verlos.
 
 2. **Añadir un repositorio**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Deberías verlo en la lista con su nombre `owner/repo` y su host de código.
 
-3. **Configurar un agente**
+3. **Comprueba el modelo predeterminado**
 
-   Los agentes de un espacio de trabajo nuevo empiezan sin adaptador ni modelo. Abre **Ajustes → Espacio de trabajo → Agentes**, selecciona `engineer`, define **Adaptador** como `Control Center (built-in)`, elige un **Modelo** de un proveedor conectado y haz clic en **Guardar cambios**.
+   Abre **Ajustes → Espacio de trabajo → Modelos**. **Modelo predeterminado** muestra el primer modelo que puede ejecutar el espacio de trabajo; elige otro modelo y su esfuerzo si lo prefieres. Las conversaciones, los pasos de pipeline y las programaciones que no indican ningún modelo se ejecutan con él.
 
-   (Conecta un proveedor en **Ajustes → Servidor → Proveedores de modelos** si la lista de modelos está vacía.)
+   (Si muestra **Sin definir**, conecta un proveedor en **Ajustes → Servidor → Proveedores de modelos** y después elige un modelo.)
 
 4. **Comprobar el aislamiento del espacio de trabajo**
 
-   Crea un segundo espacio de trabajo desde el chip de la barra de título, igual que en el paso 1. Observa que **Repositorios**, **Espacios**, los tickets y la memoria están vacíos, y que `engineer` todavía no tiene adaptador ni modelo.
+   Crea un segundo espacio de trabajo desde el chip de la barra de título, igual que en el paso 1. Observa que **Repositorios**, **Espacios**, los tickets y la memoria están vacíos, y que el segundo espacio de trabajo tiene su propio modelo predeterminado.
 
    Cada espacio de trabajo guarda sus datos en su propio archivo de base de datos, así que nada se filtra entre proyectos. Vuelve con el chip de la barra de título o con **Gestionar espacios de trabajo**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Resumen
 
-Creaste un espacio de trabajo, registraste un repositorio, configuraste un agente y verificaste que un segundo espacio de trabajo empieza completamente aislado.
+Creaste un espacio de trabajo, registraste un repositorio, comprobaste su modelo predeterminado y verificaste que un segundo espacio de trabajo empieza completamente aislado.
 
 **Siguiente:** [Despacha tu primer agente](/es-ES/manual/tutoriales/primer-agente/) para poner tu espacio de trabajo a trabajar.

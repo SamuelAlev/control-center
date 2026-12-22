@@ -2,7 +2,7 @@
 title: Comandos slash, atalhos e rotas
 description: Comandos slash do compositor, palavras-chave mágicas, atalhos de teclado, notas de acessibilidade e todas as rotas de URL da aplicação.
 slug: pt-PT/manual/referencia/comandos-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Comandos slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Envio | Agenda um despertar recorrente a começar já (mínimo 60 s; omita `every` para um ritmo autodefinido de 1–60 min). Opções: `--max`, `--days` (predefinido 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Envio | Agenda um despertar para mais tarde (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Mesmas opções que `/loop` |
 | `/refine` | Despacho | Revisão curta e só de leitura que propõe melhorias em **Memória → Melhorias** (máx. 1 / 20 min por conversa) |
-| `/vibe [task]` | Despacho (integrado) | Modo de direção: ferramentas só de leitura + 5 verbos de trabalhador que geram editores em paralelo |
 | `/compact` | Local → servidor | Resume o histórico mais antigo num contexto compactado (aguarde até a resposta terminar) |
 | `/shake [tool_output\|images\|all]` | Local → servidor | Remove resultados de ferramentas antigos e capturas de ecrã sem chamadas ao modelo (predefinição `tool_output`) |
 | `/context [agent]` | Local | Abrir o separador do explorador de contexto (`Context · <name>`) com o custo em tokens por camada |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Despacho (integrado) | Aplicar uma competência instalada no espaço de trabalho (ou `/skill:<repo>:<name>` para competências de repositório) |
 | `/<custom> [args]` | Despacho (integrado) | Executar um comando Markdown em `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` ou `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Palavras-chave mágicas (integradas no harness, em minúsculas isoladas fora de blocos de código):** `ultrathink` (esforço de raciocínio máximo para a resposta), `orchestrate` (delegação paralela + verificação).
+**Palavras-chave mágicas (integradas no harness, em minúsculas isoladas fora de blocos de código):** `ultrathink` (esforço de raciocínio máximo para a resposta), `orchestrate` (divide o trabalho em conversas filhas e verifica cada resultado).
 
 ## Atalhos de teclado
 
@@ -48,7 +47,7 @@ Prima `?` na aplicação para ver a folha de atalhos. `Cmd` = `⌘` no macOS, `C
 | | `J` / `K` / `Enter` | Espaço seguinte / anterior, ou enviar mensagem (compositor) |
 | **Visualizador de diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Ficheiro seguinte / anterior / marcar como visto / recolher / lista de ficheiros / pesquisar (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Seletor de espaço de trabalho** | `Cmd/Ctrl+N` / `Enter` | Novo espaço de trabalho / abrir o selecionado |
-| **Definições** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Pesquisar / página seguinte / anterior / novo agente ou repositório / reanalisar adaptadores |
+| **Definições** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Pesquisar / página seguinte / anterior / novo repositório / reanalisar adaptadores |
 | **Notícias** | `J` / `K` / `Enter` / `S` / `R` | Seguinte / anterior / abrir / marcar / atualizar |
 | **Perfis** | `R` / `/` / `Cmd/Ctrl+F` | Atualizar / focar a pesquisa |
 
@@ -68,18 +67,18 @@ Prima `?` na aplicação para ver a folha de atalhos. `Cmd` = `⌘` no macOS, `C
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets e projetos |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Lista de PRs, compositor, bancada de trabalho |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista de pipelines, lançador e detalhe de execução |
-| `/plans`, `/plans/:kind/:id` | — | Estúdio de planos (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Lista de reuniões, gravador, resumo escrito |
 | `/calendar`, `/calendar/:eventId` | — | Vistas do calendário e detalhe do evento |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeds e leitor |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilização, Insights, Em direto, Qualidade, scripts |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Utilização, Insights, Em direto, Qualidade, scripts |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Página de execuções e uma execução |
 | `/users/:login`, `/teams/:organization/:slug` | — | Perfis de utilizador e de equipa do GitHub |
 | `/api-keys` | — | Chaves de API (só URL) |
 
 **Rotas das definições** (`/settings` → `/settings/you/profile`):
 
 - **Você:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Espaço de trabalho:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Espaço de trabalho:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Servidor:** `connection`, `sso` *(proprietário)*, `providers` (`?adapter=`), `mcp` *(proprietário/administradores)*, `voice`, `rigs`, `sandbox`, `people` *(proprietário)*, `audit` *(proprietário/administradores)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Ver também

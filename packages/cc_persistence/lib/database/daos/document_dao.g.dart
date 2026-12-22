@@ -10,10 +10,6 @@ mixin _$DocumentDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $ConversationsTableTable get conversationsTable =>
       attachedDatabase.conversationsTable;
   $ProjectsTableTable get projectsTable => attachedDatabase.projectsTable;
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
-  $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
   $TicketsTableTable get ticketsTable => attachedDatabase.ticketsTable;
   $DocumentsTableTable get documentsTable => attachedDatabase.documentsTable;
   $DocumentRevisionsTableTable get documentRevisionsTable =>
@@ -40,15 +36,6 @@ class DocumentDaoManager {
       );
   $$ProjectsTableTableTableManager get projectsTable =>
       $$ProjectsTableTableTableManager(_db.attachedDatabase, _db.projectsTable);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
-  $$TeamsTableTableTableManager get teamsTable =>
-      $$TeamsTableTableTableManager(_db.attachedDatabase, _db.teamsTable);
   $$TicketsTableTableTableManager get ticketsTable =>
       $$TicketsTableTableTableManager(_db.attachedDatabase, _db.ticketsTable);
   $$DocumentsTableTableTableManager get documentsTable =>

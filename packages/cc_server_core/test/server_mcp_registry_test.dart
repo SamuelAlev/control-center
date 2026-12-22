@@ -56,7 +56,6 @@ void main() {
       containsAll(<String>[
         'list_workspaces',
         'render_media',
-        'list_agents',
         'list_spaces',
         'get_messages',
         // Long instructed by prompts/mode-guard but historically never
@@ -83,8 +82,6 @@ void main() {
         'list_repos',
         'list_articles',
         'list_goals',
-        'agent_heartbeat',
-        'get_org_chart',
       ]),
     );
 
@@ -133,7 +130,6 @@ void main() {
 
     McpCallScope scope({required bool attested}) => McpCallScope(
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       spaceId: 'space-1',
       attested: attested,

@@ -2,7 +2,7 @@
 title: Reuniões e agenda
 description: Como funcionam a captura local de reuniões, a transcrição e os rótulos de falantes, para onde os dados saem da máquina e como o Google Calendar permanece sincronizado.
 slug: pt-BR/manual/conceitos/reunioes
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Uma **reunião** é uma chamada gravada e transcrita, com notas, itens de ação e decisões. Um **evento de agenda** é um compromisso agendado, sincronizado do Google Calendar. Você pode vinculá-los entre si, embora continuem sendo registros separados dentro de um mesmo espaço de trabalho.
@@ -16,6 +16,7 @@ A geração do resumo roda como um turno normal de agente (pipeline `meeting_sum
 :::
 
 - **Captura de dois canais:** seu microfone (`You`) e o áudio do sistema (`Others`) são gravados separadamente por APIs nativas do SO sem driver (taps do Core Audio no macOS, loopback do WASAPI no Windows, PipeWire/PulseAudio no Linux). No navegador, compartilhe uma aba ou tela com áudio habilitado.
+- **Perfil de entrada:** **Configurações → Você → Áudio** define como o microfone é tratado antes de a fala ser transcrita, tanto nas reuniões quanto no ditado. **Isolamento de voz** (o padrão) cancela o que este computador está reproduzindo pelo microfone e reduz música, vídeo e outros sons sob a sua voz; **Estúdio** não aplica processamento; **Personalizado** define o cancelamento de eco e a supressão de ruído um a um. Uma voz de uma televisão ou de outra pessoa na sala, ouvida enquanto você está em silêncio, ainda é fala e pode ser transcrita.
 - **Modelos de fala:** baixados no primeiro início e carregados na inicialização do servidor (reinicie após trocar em **Configurações → Servidor → Modelos de voz e reunião**): Parakeet TDT 0.6B v3 (padrão, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) ou Whisper base.en (~198 MB).
 - **Perfis de voz:** renomear um falante pode salvar a impressão vocal dessa pessoa para o reconhecimento automático em reuniões futuras do espaço de trabalho.
 - **Armazenamento:** o áudio bruto fica em `<dataDir>/meetings/<meetingId>/`, sem exclusão automática. Os agentes não têm ferramenta para ler reuniões diretamente; as decisões só chegam a eles se forem adicionadas à memória.
@@ -37,4 +38,4 @@ As contas de calendário pertencem a um espaço de trabalho e a um membro (vári
 ## Conceitos relacionados
 
 - [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/)
-- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)
+- [Tickets, pipelines e conversas filhas](/pt-BR/manual/conceitos/tickets/)

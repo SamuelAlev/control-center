@@ -49,7 +49,6 @@ extension on WakeRuleService {
       workspaceId: ws,
       spaceId: rule.spaceId,
       conversationId: rule.conversationId,
-      agentId: rule.agentId,
       reason: WakeReason.limitReset,
       payload: wake.payload,
       detail: WakeDetail(

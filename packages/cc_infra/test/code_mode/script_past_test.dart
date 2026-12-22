@@ -201,7 +201,7 @@ void main() {
   const scope = ToolOutputScope(
     workspaceId: 'ws-1',
     conversationId: 'conv-1',
-    agentId: 'agent-1',
+    runRole: 'agent',
   );
 
   setUp(() async {
@@ -259,7 +259,6 @@ void main() {
       limits: limits ?? CodeModeLimits(),
       tools: _tools,
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       spaceId: 'space-1',
     ),
     callNested: (_) async =>
@@ -502,7 +501,7 @@ await probe(() => history("all"));
           scope: ToolOutputScope(
             workspaceId: 'ws-1',
             conversationId: 'conv-2',
-            agentId: 'agent-1',
+            runRole: 'agent',
           ),
           toolName: 'bash',
           content: 'SECRET OF ANOTHER CONVERSATION',
@@ -721,7 +720,7 @@ await probe(() => keep(1, 2));
 
   group('a read-only run', () {
     setUp(() {
-      store.values['conv-1|agent-1'] = {'plan': '{"step":2}'};
+      store.values['conv-1'] = {'plan': '{"step":2}'};
     });
 
     test('reads what earlier runs stored; store and keep are refused and '
@@ -747,13 +746,13 @@ await probe(() => keep(1, 2));
       expect(out[3], 'ERR ${ScriptPastCalls.readOnlyKeep}');
       expect(r.result.text, contains(ScriptPastCalls.readOnlyStore));
       expect(store.commits, 0);
-      expect(store.values['conv-1|agent-1'], {'plan': '{"step":2}'});
+      expect(store.values['conv-1'], {'plan': '{"step":2}'});
       expect(await outputs.list(scope), isEmpty);
     });
   });
 
   test('storedKeys lists the snapshot and this script\'s writes', () async {
-    store.values['conv-1|agent-1'] = {'b': '"two"', 'a': '1'};
+    store.values['conv-1'] = {'b': '"two"', 'a': '1'};
     final out = await probe('''
 out.push(storedKeys());
 store("c", { long: "é" });

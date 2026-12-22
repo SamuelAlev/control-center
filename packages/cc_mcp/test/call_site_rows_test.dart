@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart';
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution_call.dart';
@@ -51,7 +52,7 @@ const _onOneLine =
 
 const _scope = McpCallScope(
   workspaceId: 'ws-own',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'conv-1',
   spaceId: 'sp-1',
   attested: true,
@@ -189,7 +190,7 @@ String _audit(GuardAudit a) => jsonEncode({
   'decision': a.decision.name,
   'reason': a.reason,
   'source': a.source,
-  'agentId': a.agentId,
+  'conversationId': a.conversationId,
   'spaceId': a.spaceId,
   'actionSummary': a.actionSummary,
   'actionClasses': a.actionClasses,
@@ -215,7 +216,6 @@ String _card(ConfirmationRequest c) => jsonEncode({
   'fingerprint': c.fingerprint,
   'workspaceId': c.workspaceId,
   'actionClasses': c.actionClasses,
-  'agentId': c.agentId,
   'constraintJson': c.constraintJson,
   'origin': '${c.origin?.parentToolCallId}|${c.origin?.executionId}',
 });

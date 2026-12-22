@@ -2,7 +2,7 @@
 title: أوامر الشرطة المائلة والاختصارات والمسارات
 description: أوامر حقل الكتابة، والكلمات السحرية، واختصارات لوحة المفاتيح، وملاحظات إمكانية الوصول، وكل مسار من مسارات التطبيق.
 slug: ar-SA/دليل-المستخدم/مرجع/أوامر-الشرطة-المائلة
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## أوامر الشرطة المائلة
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | إرسال | جدوِل إيقاظًا متكررًا يبدأ الآن (الحد الأدنى 60 ثانية؛ احذف `every` للتوقيت الذاتي 1–60 دقيقة). الأعلام: `--max`، و`--days` (الافتراضي 30)، و`--budget` |
 | `/schedule <when> [flags] <prompt>` | إرسال | جدوِل إيقاظًا لاحقًا (`in 2h`، و`at 09:00`، و`at <ISO>`، و`cron "0 9 * * 1-5"`). الأعلام نفسها الخاصة بـ `/loop` |
 | `/refine` | الإرسال | مراجعة قصيرة للقراءة فقط تقترح تحسينات ضمن **الذاكرة ← التحسينات** (بحد أقصى مرة واحدة كل 20 دقيقة لكل محادثة) |
-| `/vibe [task]` | الإرسال (مدمج) | وضع المدير: أدوات للقراءة فقط مع 5 أفعال عمّال تُشغّل محررين متوازيين |
 | `/compact` | محلي → الخادم | تلخيص السجل الأقدم في سياق مضغوط (انتظر حتى ينتهي الدور) |
 | `/shake [tool_output\|images\|all]` | محلي → الخادم | حذف مخرجات الأدوات القديمة أو لقطات الشاشة دون أي استدعاء للنموذج (الافتراضي `tool_output`) |
 | `/context [agent]` | محلي | فتح تبويب مستكشف السياق (`Context · <name>`) الذي يعرض تكلفة الرموز لكل طبقة |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | الإرسال (مدمج) | تطبيق مهارة مثبتة في مساحة العمل (أو `/skill:<repo>:<name>` لمهارات المستودع) |
 | `/<custom> [args]` | الإرسال (مدمج) | تشغيل أمر Markdown ضمن `.agents/commands` أو `.agent/commands` أو `.claude/commands` أو `.codex/commands` أو `.opencode/commands` (`$1`، `$@`، `$ARGUMENTS`) |
 
-**كلمات سحرية (مدمجة في الأداة، بأحرف صغيرة خارج كتل الشيفرة):** `ultrathink` (أقصى جهد للاستدلال في الدور)، `orchestrate` (تفويض متوازٍ مع التحقق).
+**كلمات سحرية (مدمجة في الأداة، بأحرف صغيرة مستقلة خارج كتل الشيفرة):** `ultrathink` (أقصى جهد للاستدلال في الدور)، `orchestrate` (تقسيم إلى محادثات فرعية مع التحقق من كل نتيجة).
 
 ## اختصارات لوحة المفاتيح
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | المساحة التالية / السابقة أو إرسال الرسالة (المحرر) |
 | **عارض الفروق** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | الملف التالي / السابق / وضع علامة مُعايَن / طيّ / قائمة الملفات / بحث (`Enter`/`Shift+Enter`، `Esc`، `Cmd/Ctrl+C`) |
 | **منتقي مساحات العمل** | `Cmd/Ctrl+N` / `Enter` | مساحة عمل جديدة / فتح المحددة |
-| **الإعدادات** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | بحث / الصفحة التالية / الصفحة السابقة / وكيل أو مستودع جديد / إعادة فحص المحوّلات |
+| **الإعدادات** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | بحث / الصفحة التالية / الصفحة السابقة / مستودع جديد / إعادة فحص المحوّلات |
 | **موجز الأخبار** | `J` / `K` / `Enter` / `S` / `R` | التالي / السابق / فتح / إشارة مرجعية / تحديث |
 | **الملفات الشخصية** | `R` / `/` / `Cmd/Ctrl+F` | تحديث / التركيز على البحث |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`، `/tickets/:ticketId`، `/projects/:projectId` | — | التذاكر والمشاريع |
 | `/pull-requests`، `/compose`، `/:owner/:repo/:prNumber` | `?repo=`، `?space=`، `?tab=`، `?comment=`، `?commits=`، `?forge=` | قائمة طلبات السحب والمحرر والمنضدة |
 | `/pipelines`، `/run`، `/:runId` | `?pipelineId=`، `?attempt=` | قائمة خطوط الأنابيب ومُشغّل التشغيل وتفاصيل التشغيل |
-| `/plans`، `/plans/:kind/:id` | — | استوديو الخطط (`orchestration` \| `document`) |
 | `/meetings`، `/record`، `/:meetingId` | — | قائمة الاجتماعات والمسجّل والملخص المكتوب |
 | `/calendar`، `/calendar/:eventId` | — | عروض التقويم وتفاصيل الحدث |
 | `/newsfeed`، `/newsfeed/article/:articleId` | — | الموجزات وقارئ المقالات |
-| `/observability`، `/code-executions`، `/:executionId` | `?tab=`، `?run=`، `?conversation=`، `?agent=`، `?status=` | الاستخدام والتحليلات والمباشر والجودة والنصوص البرمجية |
+| `/observability`، و`/code-executions`، و`/:executionId` | `?tab=`، و`?run=`، و`?conversation=`، و`?status=` | الاستخدام والتحليلات والمباشر والجودة والنصوص البرمجية |
+| `/observability/runs`، و`/observability/runs/:runId` | `?space=`، و`?conversation=`، و`?child_of=`، و`?role=`، و`?model=`، و`?status=`، و`?ended=` | صفحة التشغيلات وتشغيل واحد |
 | `/users/:login`، `/teams/:organization/:slug` | — | ملفات مستخدمي GitHub وملفات فرقه في المنظمات |
 | `/api-keys` | — | مفاتيح API (بالرابط فقط) |
 
 **مسارات الإعدادات** (`/settings` → `/settings/you/profile`):
 
 - **أنت:** `profile` (`?section=accounts`)، `appearance`، `audio`، `notifications`، `commits`، `desktop`، `devices`، `newsfeed`، `labs`.
-- **مساحة العمل:** `profile`، `general`، `integrations`، `meetings`، `members`، `repositories`، `environments` (`/:definitionId`)، `agents`، `skills`، `/settings/memory` (`facts/:id`، `policies/:id`، `improvements/:id`)، `permissions`، `code-mode`، `schedules` (`/:recordId`)، `/settings/pipelines` (`/:pipelineId`).
+- **مساحة العمل:** `profile`، و`general`، و`integrations`، و`meetings`، و`members`، و`repositories`، و`environments` (`/:definitionId`)، و`models`، و`skills`، و`/settings/memory` (`facts/:id`، و`policies/:id`، و`improvements/:id`)، و`permissions`، و`code-mode`، و`schedules` (`/:recordId`)، و`/settings/pipelines` (`/:pipelineId`).
 - **الخادم:** `connection`، `sso` *(المالك)*، `providers` (`?adapter=`)، `mcp` *(المالك/المشرفون)*، `voice`، `rigs`، `sandbox`، `people` *(المالك)*، `audit` *(المالك/المشرفون)*، `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## انظر أيضًا

@@ -2,7 +2,7 @@
 title: Korumalar ve sandbox politikaları
 description: Ajan eylemleri için izin ver, önce sor ve reddet kuralları belirleyin, politika şablonları uygulayın, kuralları test edin ve sunucunuzdaki işletim sistemi sandbox'ını denetleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center iki bağımsız katmanı uygular: her araç çağrısında sunucu tarafında denetlenen **korumalar** (izin ver / önce sor / reddet kuralları) ve sunucu başlatılırken yapılandırılan **işletim sistemi sandbox'ı** (macOS'ta Seatbelt, Linux ve WSL2'de bubblewrap).
@@ -11,16 +11,20 @@ Control Center iki bağımsız katmanı uygular: her araç çağrısında sunucu
 
 `admin` rolü gerekir. **Ayarlar → Çalışma alanı → Ajan izinleri** bölümünü açın:
 
-1. Bir kapsam seçin: **Çalışma alanı**, **Ajan** ya da **Alan**. Daha dar kapsamlar önceliklidir (**Alan > Ajan > Çalışma alanı > Mod ön ayarı > Varsayılan**).
+1. Bir kapsam seçin: **Çalışma alanı** ya da **Alan**. Daha dar kapsamlar önceliklidir (**Alan > Çalışma alanı > Mod ön ayarı > Varsayılan**).
 2. Her eylemi **İzin ver**, **Önce sor** ya da **Reddet** olarak ayarlayın (devralınan bir geçersiz kılmayı kaldırmak için **Devralınana sıfırla** düğmesine tıklayın). Yanıtlanmayan **Önce sor** istemleri otomatik olarak reddedilir.
    - *Her zaman sorar:* **Alanları, pipeline’ları ve çalıştırmaları sil** ile **Pipeline’ları, tetikleyicileri ve zamanlamaları değiştir** hiçbir zaman **İzin ver** seçeneğini sunmaz.
 3. **Şablonlar:** **İlke şablonları** altında **Katı**, **Dengeli** ya da **İzin verici** şablonunu uygulayın (hepsi `main`, `master`, `release/*` ve `production` dallarına push'u reddeder). Çalışma alanları arasında kopyalamak için **Politikayı kopyala** / **Politikayı yapıştır** seçeneklerini kullanın.
-4. **Ne olur? sondası:** bir eylemi ve isteğe bağlı bir komutu (ör. `git push origin main`), ajanı, alanı ve modu sınayarak tam kararı ve kazanan kuralı görün.
+4. **Ne olur? sondası:** bir eylemi ve isteğe bağlı bir komutu (ör. `git push origin main`), alanı ve modu sınayarak tam kararı ve kazanan kuralı görün.
 
 ### Kalıcı onaylar ve özerklik kadranı
 
 - **Kalıcı onaylar (`Approve for 8 hours`):** alana ve hedefe kapsamlıdır (ör. `feature/**` dalları). Bunları **Ajan izinleri → Alan** altındaki eylem satırında inceleyebilir ya da **İptal et** ile geri alabilirsiniz. Hiçbir zaman bir **Reddet** kuralını geçersiz kılmazlar.
-- **Özerklik kadranı:** bir alanın **Katılımcıları yönet** bölümünde her ajanı **Varsayılan** (= Onayla hareket et), **Yalnızca öner** (kapılı eylemleri reddeder), **Onayla hareket et** ya da **Serbest hareket et** olarak ayarlayın (varsayılan istemleri atlar; açık **Önce sor** kuralları yine sorar).
+- **Özerklik kadranı:** bir alanın **Katılımcıları yönet** bölümünde alanın ajanlarını **Varsayılan** (= Onayla hareket et), **Yalnızca öner** (kapılı eylemleri reddeder), **Onayla hareket et** ya da **Serbest hareket et** olarak ayarlayın (varsayılan istemleri atlar; açık **Önce sor** kuralları yine sorar).
+
+### Alt sohbetler
+
+Bir [alt sohbet](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) (`spawn_agent`) başlatmak, **Diğer alanlarda ve pipeline’larda çalıştırma başlat** eylemidir (`runStart`); bu nedenle varsayılan olarak, her biri için çalıştırmanın adına hareket ettiği kişiye sorulur. Kimse adına hareket etmeyen bir çalıştırma (pipeline otomasyonu, bir bot çekme isteği incelemesi) alt sohbet başlatamaz. Ajanların sormadan başlatmasına izin vermek için bu eylemi çalışma alanı ya da bir alan için **İzin ver** olarak ayarlayın. **Orkestrasyon** modunda alt sohbetleri başlatmak ve takip etmek modun kendi işidir ve bunun için sorulmaz.
 
 *Not:* **Ağa eriş** çalıştırma başlarken denetlenir; **Reddet** sandbox ağını devre dışı bırakır. Claude Code'un dosya okumaları kancaları atlar (yalnızca işletim sistemi sandbox'ıyla sınırlıdır).
 
@@ -47,7 +51,7 @@ macOS'ta, araç zincirleri ve çalışma ağaçları dışındaki ana dizin klas
 
 ## İlgili kılavuzlar
 
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Alt sohbetlerle ve paralel alanlarla çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 - [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 - [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
 

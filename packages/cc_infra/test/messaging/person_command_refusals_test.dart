@@ -16,14 +16,12 @@ void main() {
     ({
       required workspaceId,
       required spaceId,
-      required agentId,
       required prompt,
       required requestedByUserId,
       conversationId,
     }) async => throw refusal,
     workspaceId: 'ws-1',
     spaceId: 'sp-1',
-    agentId: 'agent-1',
     prompt: prompt,
     requestedByUserId: 'user-1',
     conversationId: 'conv-1',
@@ -54,7 +52,10 @@ void main() {
   test('the kind is the refusal exception\'s own data.kind', () async {
     await send(
       '/goal two',
-      const GoalAlreadyActiveException(workspaceId: 'ws-1', agentId: 'a'),
+      const GoalAlreadyActiveException(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+      ),
     );
     expect(rows.single.metadata['refusalKind'], 'goal_already_active');
     expect(rows.single.metadata['command'], 'goal');
@@ -76,14 +77,12 @@ void main() {
       ({
         required workspaceId,
         required spaceId,
-        required agentId,
         required prompt,
         required requestedByUserId,
         conversationId,
       }) async => 'run-1',
       workspaceId: 'ws-1',
       spaceId: 'sp-1',
-      agentId: 'agent-1',
       prompt: '/goal ship it',
       requestedByUserId: 'user-1',
       conversationId: 'conv-1',

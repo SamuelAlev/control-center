@@ -8,20 +8,17 @@ import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart'
     show AccountPoolOrder;
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
-import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart'
     as ap;
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart'
     hide ThinkingEvent;
-import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
-import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -169,8 +166,7 @@ class _FakeMessagingRepo implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -183,9 +179,8 @@ class _FakeMessagingRepo implements MessagingRepository {
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {}
+    String userId,
+  ) async {}
   @override
   Future<bool> spaceExists(String workspaceId, String spaceId) async => true;
   @override
@@ -207,7 +202,7 @@ class _FakeMessagingRepo implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
   @override
   Future<List<({String messageId, Uint8List embedding})>>
@@ -281,7 +276,6 @@ class _FakeAgentDispatchService implements AgentDispatchService {
   @override
   Future<AccountPoolOrder> Function({
     String? workspaceId,
-    String? agentId,
     required String providerId,
     required List<String> credentialIds,
   })?
@@ -298,7 +292,6 @@ class _FakeAgentDispatchService implements AgentDispatchService {
   Future<ClaudeAccountPlan?> Function({
     String? workspaceId,
     String? conversationId,
-    String? agentId,
     String? accountId,
     String? workingDirectory,
   })?
@@ -347,34 +340,6 @@ class _FakeAgentDispatchService implements AgentDispatchService {
   }
 
   @override
-  Future<AgentDispatchResult> dispatch({
-    required String agentId,
-    required String prompt,
-    required String workingDirectory,
-    required String workspaceId,
-    String? adapterId,
-    String? conversationId,
-    String? spaceId,
-    String? ticketId,
-    String? pipelineRunId,
-    String? pipelineStepId,
-    String? claudeAccountId,
-    String? requestedByUserId,
-    Map<String, dynamic>? expectedOutputSchema,
-    OutputContractMode outputContractMode = OutputContractMode.strict,
-    required WakeContext wakeContext,
-    MentionContext? mentionContext,
-    List<MentionedDocumentContext> mentionedDocuments = const [],
-    AgentRunRole role = AgentRunRole.main,
-    String? parentAgentId,
-    int? costCapMicros,
-    String? modelOverride,
-    List<String> promptImageRefs = const [],
-    required bool freshHistory,
-    required bool readOnly,
-  }) async => throw UnimplementedError();
-
-  @override
   Future<void> stopRun(String workspaceId, String runLogId) async =>
       throw UnimplementedError();
 
@@ -400,9 +365,14 @@ class _UpdateCall {
 
 AgentRunLog _testRunLog() => AgentRunLog(
   id: 'run-1',
-  agentId: 'agent-1',
   startedAt: DateTime(2025, 1, 1, 12, 0),
   status: RunStatus.running,
+);
+
+final _actor = RunActor(
+  workspaceId: _ws,
+  conversationId: 'ch-1',
+  settings: RunSettings(adapterId: 'cc-harness', modelId: 'model-a'),
 );
 
 DateTime _t(int second) => DateTime(2025, 1, 1, 12, 0, second);
@@ -431,11 +401,13 @@ Future<_Result> _run(
     dispatchResult: AgentDispatchResult(
       stream: controller.stream,
       dispatchId: 'd-1',
+      actor: _actor,
+      workingDirectory: '/tmp/run',
       runLog: _testRunLog(),
     ),
     spaceId: 'ch-1',
-    agentId: 'agent-1',
-    agentName: 'Tester',
+    modelLabel: 'Tester',
+    runRole: RunRole.agent,
     messageId: messageId,
   );
 
@@ -848,11 +820,13 @@ void main() {
         dispatchResult: AgentDispatchResult(
           stream: controller.stream,
           dispatchId: 'd-1',
+          actor: _actor,
+          workingDirectory: '/tmp/run',
           runLog: _testRunLog(),
         ),
         spaceId: 'ch-1',
-        agentId: 'agent-1',
-        agentName: 'Tester',
+        modelLabel: 'Tester',
+        runRole: RunRole.agent,
         messageId: 'run-1',
       );
       controller.add(TextEvent(content: 'partial answer', timestamp: _t(1)));
@@ -899,11 +873,13 @@ void main() {
         dispatchResult: AgentDispatchResult(
           stream: controller.stream,
           dispatchId: 'd-1',
+          actor: _actor,
+          workingDirectory: '/tmp/run',
           runLog: _testRunLog(),
         ),
         spaceId: 'ch-1',
-        agentId: 'agent-1',
-        agentName: 'Tester',
+        modelLabel: 'Tester',
+        runRole: RunRole.agent,
         messageId: 'run-1',
       );
       controller.addError(StateError('stream blew up'));
@@ -939,11 +915,13 @@ void main() {
         dispatchResult: AgentDispatchResult(
           stream: controller.stream,
           dispatchId: 'd-1',
+          actor: _actor,
+          workingDirectory: '/tmp/run',
           runLog: _testRunLog(),
         ),
         spaceId: 'ch-1',
-        agentId: 'agent-1',
-        agentName: 'Tester',
+        modelLabel: 'Tester',
+        runRole: RunRole.agent,
         messageId: 'run-1',
       );
 

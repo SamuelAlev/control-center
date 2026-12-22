@@ -74,8 +74,8 @@ void main() {
           objectType: 'ticket',
           objectId: 't-4',
           relation: 'collaborator',
-          subjectType: 'agent',
-          subjectId: 'agent-1',
+          subjectType: 'user',
+          subjectId: 'user-1',
         ),
       );
       // Duplicate (ticketId, principalId) is ignored.
@@ -85,8 +85,8 @@ void main() {
           objectType: 'ticket',
           objectId: 't-4',
           relation: 'collaborator',
-          subjectType: 'agent',
-          subjectId: 'agent-1',
+          subjectType: 'user',
+          subjectId: 'user-1',
         ),
       );
       final collaborators = await db.ticketDao.getCollaborators('t-4');
@@ -109,8 +109,8 @@ void main() {
             objectType: 'ticket',
             objectId: 't-6',
             relation: 'collaborator',
-            subjectType: 'agent',
-            subjectId: 'agent-1',
+            subjectType: 'user',
+            subjectId: 'user-1',
           ),
         );
 

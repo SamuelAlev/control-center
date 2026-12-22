@@ -54,7 +54,9 @@ void main() {
             id: id,
             spaceId: 's',
             conversationId: conversationId,
-            senderId: senderId ?? id,
+            // An agent's turn is the orchestrator's unless a test names
+            // another handle, as dispatch writes it.
+            senderId: senderId ?? (senderType == 'agent' ? 'main' : id),
             senderType: senderType,
             content: content,
             messageType: Value(messageType),
@@ -150,16 +152,17 @@ void main() {
       dao.contextTailSql(hasCursor: false),
       isNot(contains('transcript_segments')),
     );
+    // `list_metadata` (no transcript) is read; the heavy column never is.
     expect(
-      MessagingDao.latestContextAgentTurnIdSql.contains('metadata'),
+      MessagingDao.latestContextAgentTurnsSql.contains(RegExp(r'\bmetadata\b')),
       isFalse,
     );
 
     final turnPlan = await dbs
         .of('ws-1')
         .customSelect(
-          'EXPLAIN QUERY PLAN ${MessagingDao.latestContextAgentTurnIdSql}',
-          variables: [Variable.withString('c')],
+          'EXPLAIN QUERY PLAN ${MessagingDao.latestContextAgentTurnsSql}',
+          variables: [Variable.withString('c'), Variable.withInt(8)],
         )
         .get();
     final turnText = turnPlan.map((r) => r.data.values.join(' ')).join('\n');
@@ -167,6 +170,60 @@ void main() {
       turnText,
       contains('idx_conversation_messages_conversation_created'),
     );
+  });
+
+  test("the agent's window and digest leave out agent messages, and its "
+      "last turn is never the checker's", () async {
+    await message(
+      id: 'agent-turn',
+      senderId: 'c',
+      senderType: 'agent',
+      messageType: 'agent_turn',
+      second: 1,
+      content: 'AGENT'.padRight(100, 'a'),
+    );
+    await message(
+      id: 'person',
+      senderId: 'user',
+      senderType: 'user',
+      messageType: 'text',
+      second: 2,
+      content: 'PERSON'.padRight(100, 'p'),
+    );
+    for (var second = 3; second < 7; second++) {
+      await message(
+        id: 'bus-$second',
+        senderId: 'child',
+        senderType: 'agent',
+        messageType: 'agent_message',
+        second: second,
+        content: 'BUS'.padRight(100, 'b'),
+      );
+    }
+    await message(
+      id: 'checker-turn',
+      senderId: 'c',
+      senderType: 'agent',
+      messageType: 'agent_turn',
+      second: 8,
+      content: 'CHECKER'.padRight(40, 'k'),
+      metadata: '{"run_role":"checker"}',
+    );
+
+    final history = await repo.dispatchContextHistory(
+      workspaceId: 'ws-1',
+      spaceId: 's',
+      conversationId: 'c',
+      characterBudget: 250,
+      pageSize: 3,
+    );
+    // The bus rows did not fill the budget: the person's message and the
+    // agent's own turn are reached. The checker's turn is no last turn.
+    expect(
+      history.messages.map((m) => m.id),
+      containsAll(['person', 'agent-turn']),
+    );
+    expect(history.lastAgentTurn?.id, 'agent-turn');
   });
 
   test('a conversation\'s history is its own, never the standing '

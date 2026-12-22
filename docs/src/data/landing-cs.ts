@@ -155,11 +155,11 @@ export const cs: LandingCopy = {
       {
         title: "Přepínání účtů",
         description:
-          "Vyber účty, které může každý agent používat, a střídej je bez ztráty kontextu běhu.",
+          "Přidej více účtů pro jednoho poskytovatele a střídej je bez ztráty kontextu běhu.",
         link: "Spravovat poskytovatele modelů",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editor fondu účtů v Control Center ukazuje účty dostupné pro agenta.",
+        alt: "Editor fondu účtů v Control Center, který ukazuje účty poskytovatele a jejich střídání.",
       },
       {
         title: "Limit využití",
@@ -189,13 +189,13 @@ export const cs: LandingCopy = {
         alt: "Přehled běhů v Control Center s aktivními agenty a údaji o bězích.",
       },
       {
-        title: "Editory dovedností a agentů",
+        title: "Modely a dovednosti",
         description:
-          "Upravuj dovednosti pracovního prostoru a nastav model, pokyny a oprávnění každého agenta.",
+          "Vyber model a úsilí pro každou konverzaci, nastav výchozí model pracovního prostoru a uprav dovednosti pracovního prostoru.",
         link: "Spravovat dovednosti",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Editor dovedností a nastavení agentů v Control Center.",
+        alt: "Editor dovedností a nastavení modelů v Control Center.",
       },
     ],
     supporting: [
@@ -289,15 +289,15 @@ export const cs: LandingCopy = {
       {
         question: "Jak velkou kontrolu mám nad během agenta?",
         answer:
-          "Každý rozhovor může používat Jen navrhovat, Jednat se schválením nebo Jednat volně. Oprávnění a sandbox dál omezují povolené akce; žádosti o schválení bez schvalovatele se zamítnou. Měkké limity rozpočtu varují, tvrdé pozastaví a běhy si vedou záznam.",
+          "Každý prostor může používat Jen navrhovat, Jednat se schválením nebo Jednat volně. Oprávnění a sandbox dál omezují povolené akce; žádosti o schválení bez schvalovatele se zamítnou. Měsíční rozpočet pracovního prostoru může zadržet běhy bez dozoru na svém limitu; cíle a plány se zastaví na svých stropech nákladů a každý běh si vede záznam.",
         links: [
           { label: "Podívat se na ovládání", href: "/cs-CZ/#boundaries" },
         ],
       },
       {
-        question: "Najímá plán Orchestrate agenty automaticky?",
+        question: "Spouští plán práci automaticky?",
         answer:
-          "Ne. Orchestrate umí prozkoumat a navrhnout role, podřízené tickety a plán, ale najímání čeká na schválení. Plan Studio se otevře z řádku plánu v původním rozhovoru; samotné přiřazení ticketu běh nespustí.",
+          "Ne. V režimu Plán agent prozkoumá zadání a doručí plán do konverzace; nic se nespustí, dokud ho tam neschválíš. Můžeš ho také upřesnit nebo zamítnout. Přiřazení ticketu samo o sobě běh také nespustí.",
         links: [
           { label: "Sledovat ukázkový postup", href: "/cs-CZ/#workflows" },
         ],

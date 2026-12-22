@@ -149,6 +149,14 @@ class PipelineRunsTable extends Table {
   /// Aggregated cost of all agent work in this run, in micro-dollars.
   IntColumn get totalCostMicros => integer().withDefault(const Constant(0))();
 
+  /// The run's spend cap in micro-dollars, copied from its pipeline at start
+  /// and raised by its requester (`pipeline_run.raiseCap`); null for none.
+  /// Reaching it holds the run (`budget_cap`).
+  IntColumn get maxCostMicros =>
+      integer().nullable()
+      // ignore: recursive_getters
+      .check(maxCostMicros.isBiggerThanValue(0))();
+
   /// Aggregated token usage across all agent work in this run.
   IntColumn get totalTokens => integer().withDefault(const Constant(0))();
 

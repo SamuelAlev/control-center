@@ -2,7 +2,7 @@
 title: Łącz klientów i serwery MCP
 description: Udostępniaj narzędzia Control Center przez MCP zewnętrznym edytorom i CLI oraz podłączaj zewnętrzne serwery MCP obszaru roboczego lub osobiste do swoich agentów.
 slug: pl-PL/podrecznik/poradniki/serwer-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center działa po **obu stronach** MCP: udostępnia własny rejestr narzędzi zewnętrznym klientom (takim jak Claude Code czy edytory) i łączy się z serwerami MCP innych dostawców, dzięki czemu agenty mogą używać ich narzędzi.
@@ -48,6 +48,7 @@ Narzędzia z połączonych serwerów pojawiają się zarówno w wbudowanym harne
    - **HTTP / SSE:** adres URL i nagłówki z sekretami (publiczne adresy działają od razu; `localhost` i prywatne adresy IP wymagają zatwierdzenia jako **właścicielem serwera**). Osobiste serwery członków przyjmują tylko adres URL, chyba że jesteś właścicielem serwera.
 2. Zapisz i sprawdź, czy wpis pokazuje **Połączono** z liczbą narzędzi. Sekrety są tylko do zapisu i nigdy więcej nie są wyświetlane.
 3. **Logowanie OAuth:** jeśli serwer z adresem URL pokazuje **Wymaga autoryzacji**, kliknij **Zaloguj się**, zatwierdź w przeglądarce i wklej zwrócony kod. (Administratorzy logują się do serwerów obszaru roboczego dla wszystkich uruchomień; osobiste logowania obejmują tylko twoje uruchomienia.)
+4. **Klient OAuth (tylko jeśli logowanie jest odrzucane):** niektóre serwery logują tylko klientów zarejestrowanych u nich wcześniej. Zarejestruj aplikację OAuth u dostawcy, zezwól na **URI przekierowania** pokazywane przez edytor, następnie edytuj serwer i wpisz **Identyfikator klienta** (oraz **Sekret klienta**, jeśli dostawca go wydał) w sekcji **Zaawansowane**. Sekret jest tylko do zapisu: można go wpisać, ale nie jest ponownie wyświetlany; zmiana klienta wylogowuje serwer.
 
 ## Powiązane poradniki
 

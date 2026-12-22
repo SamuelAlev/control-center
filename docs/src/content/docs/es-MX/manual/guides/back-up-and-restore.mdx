@@ -2,7 +2,7 @@
 title: Respaldar y restaurar
 description: Toma instantáneas de la instalación en vivo, programa copias de seguridad de espacios de trabajo, muévelos entre servidores y sincroniza copias fuera del host.
 slug: es-MX/manual/guias/respaldar-y-restaurar
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gestiona las instantáneas y las transferencias en **Ajustes → Servidor → Mantenimiento → Copia de seguridad y restauración** (app de escritorio o web; no disponible en teléfonos). La estructura de las instantáneas, los límites y las reglas de validación están en [referencia de la CLI y copias de seguridad de cc_server](/es-MX/manual/referencia/cc-server-cli/#copia-de-seguridad-exportación-e-importación).
@@ -12,7 +12,7 @@ Gestiona las instantáneas y las transferencias en **Ajustes → Servidor → Ma
 - **Restauración del espacio de trabajo (desde cualquier origen):** el propietario del servidor que además es propietario de ese espacio de trabajo.
 
 :::caution[Solo bases de datos, sin cifrar]
-Las copias de seguridad contienen solo bases de datos SQLite — **no** `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, SSO, webhooks), imágenes pegadas (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ni `meetings/`. Guarda las copias de forma privada y copia esas carpetas por separado si reconstruyes un host.
+Las copias de seguridad contienen solo bases de datos SQLite — **no** `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, SSO, webhooks), imágenes pegadas (`blobs/`), `chat_credentials/`, `skills/` ni `meetings/`. Guárdalas de forma privada y copia esas carpetas por separado si reconstruyes un host.
 :::
 
 ## Tomar instantáneas y programar copias de seguridad

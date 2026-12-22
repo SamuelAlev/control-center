@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
@@ -29,7 +28,6 @@ void main() {
     String domain = 'codebase',
     String rule = 'Allow read access',
     List<String> sourceFactIds = const [],
-    AgentRole? requiredRole,
     bool active = true,
   }) => MemoryPolicy(
     id: id,
@@ -37,7 +35,6 @@ void main() {
     domain: domain,
     rule: rule,
     sourceFactIds: sourceFactIds,
-    requiredRole: requiredRole,
     active: active,
     createdAt: DateTime(2025, 1, 1),
     updatedAt: DateTime(2025, 6, 1),
@@ -69,14 +66,6 @@ void main() {
 
       final result = await repo.getById('ws-1', 'p-1');
       expect(result!.sourceFactIds, ['f-1', 'f-2', 'f-3']);
-    });
-
-    test('with requiredRole round-trip', () async {
-      final policy = makePolicy(requiredRole: AgentRole.reviewer);
-      await repo.upsert(policy);
-
-      final result = await repo.getById('ws-1', 'p-1');
-      expect(result!.requiredRole, AgentRole.reviewer);
     });
   });
 

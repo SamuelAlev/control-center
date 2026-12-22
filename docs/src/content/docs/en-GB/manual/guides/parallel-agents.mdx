@@ -1,71 +1,94 @@
 ---
-title: Run agents in parallel and together
-description: Avoid file collisions with separate spaces, let agents ask and delegate to each other, or direct background workers with /vibe.
+title: Work with child conversations and parallel spaces
+description: Split work across spaces, let a conversation's agent start child conversations, follow their messages and reports, write in them, and stop or close them.
 slug: en-GB/manual/guides/parallel-agents
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Because each space gets its own isolated copy and branch of your repositories, **the space is the unit of isolation**, not the agent.
-
-- **Different spaces** = separate checkouts and branches (safe for parallel edits).
-- **Same space** = shared checkout and branch (good for collaborating, e.g. one edits while another reviews — simultaneous writes to the same file overwrite each other).
+Each space gets its own copy and branch of your repositories, so **the space is the unit of isolation**. Inside one space, a conversation's agent can hand parts of a task to **child conversations** that run beside it on the same checkout. A child conversation is an ordinary conversation with its own agent, task, model and history; it appears nested under the conversation that started it.
 
 ## Choose the right pattern
 
 | Goal | Use |
 | --- | --- |
 | Independent coding tasks at the same time | **Separate spaces**, one per task |
-| Two agents discussing or editing + reviewing one change | **One space**, `@`-mentioning both |
-| One agent directing several parallel subtasks | **Vibe mode** (`/vibe`) |
-| Fixed fan-out workflow (e.g. PR review) | A [pipeline](/en-GB/manual/guides/create-pipeline/) or [orchestration](/en-GB/manual/guides/plan-studio/) |
+| One task with parts that can run side by side (research, per-package edits, a second opinion) | **Child conversations**, started by one conversation's agent |
+| Two topics on the same checkout | **Two conversations** in one space (simultaneous writes to the same file overwrite each other) |
+| An agent that only splits work and follows it | A conversation in **Orchestrate** mode |
+| A fixed fan-out you run again and again | A [pipeline](/en-GB/manual/guides/create-pipeline/) |
 
-Watch everything running across the workspace in **Observability → Live**, where you can inspect transcripts and stop individual runs.
+Collisions across spaces show up as ordinary Git merge conflicts when the second pull request merges. Check what a change touches with the [code graph](/en-GB/manual/guides/add-repos/#search-code-with-the-code-graph) before you split it.
 
-### Avoid merge conflicts
+## Ask for child conversations
 
-Give each agent a distinct module or file scope, and check dependencies with the [code graph](/en-GB/manual/guides/add-repos/#search-code-with-the-code-graph) first. Collisions across spaces show up as normal Git merge conflicts when merging the second PR.
+Say how to split the work, and the agent calls `spawn_agent` once per part:
 
-## Agents asking and delegating to each other
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agents don't have to poll or sit idle waiting for teammates. When one agent needs help, it calls:
+Each child conversation gets:
 
-- **`ask_agent`:** waits for a reply (default 600s, max 1,800s) or runs **in the background**. When finished (or failed/expired after 24h), the asker wakes once with the result.
-- **`consult_agent`:** adds the best-matching specialist by skills to the space and dispatches a brief.
-- **`request_peer_review`:** requests a second opinion on a review finding.
-- **`send_to_agent`:** sends a one-way message.
-- **`delegate_task`:** creates a tracked child ticket assigned to another agent and wakes the delegator when it settles.
-- **`agent_activity`:** inspects what another agent is doing without waking it.
+- a **title** (`Scout the callers`, `Migrate billing`), unique among the children of the same conversation;
+- its **task**, written by the agent that started it so the child needs nothing else to begin;
+- a **model** and **effort**, its parent's unless the agent names another (`list_models` shows what the workspace can run);
+- the skills the agent selects, and optionally **read-only** tools.
 
-View and cancel pending questions in the conversation's **General → Asks** section (**Cancel ask** prevents waking the asker; it doesn't stop the responder's run).
+A child conversation works on the same checkout and branch as its parent, acts for the same person, and never has more tools than its parent. Give each one its own files, or make it read-only, so they do not overwrite each other.
 
-**Server-enforced limits:**
+In **Orchestrate** mode the agent edits nothing itself: it splits the work into child conversations, follows them and reports back to you. Its children edit as usual.
+
+## Follow the work
+
+- **In the sidebar:** child conversations sit under their parent, indented, each with a spinner while it runs and its own unread count. A stopped child is dimmed. Fold a conversation to hide its children; a folded conversation shows how many of them are running.
+- **In the parent's feed:** messages between the two show as compact rows (from, to, and a kind: **Question**, **Answer**, **Progress** or **Report**), named by conversation title. Click the other end's title to open it.
+- **In the Agents section** of a conversation's **General** panel: the conversation's own agent, then its direct children with state (running, queued, waiting, held, idle or stopped), model, effort and task. A child's tab header shows the same state, and why it waits. On the phone, the conversation's progress view lists them the same way. Click a child to open it in its own tab.
+- **On the [Runs page](/en-GB/manual/guides/manage-costs/#find-a-run):** each run is labelled with its conversation's path, such as `Release prep › Scout the callers`. Filter to the children of one conversation.
+
+When a child conversation's agent finishes work its parent gave it, its final answer reaches the parent as a **Report** and wakes the parent's agent. A child sends its questions to its parent.
+
+A message to a child counts as delivered only when one of its runs takes it. Until then the child shows why:
+
+- **Queued:** its parent already runs four children; it starts when one finishes.
+- **Waiting:** its run waits for something that clears by itself or expires, such as the workspace budget, a person's take-over of the worktree or a rate cap. The reason shows under its state.
+- **Held:** a person stopped it, and nothing runs until someone writes in it or resumes its held work.
+
+If a child's first run, or a message to it, ends without a run (it expired, or it was refused), the child stays idle and its parent gets a report saying it did not start or did not read the message.
+
+## Write in a child conversation
+
+A child conversation opens as an ordinary chat tab. Its header shows the parent's title (click it to open the parent), the child's task pinned at the top, and **Close**. You can write in it, retry a failed turn, change its model and rename it. It is always in Agent mode. A run you start in a child does not send a report to the parent: you are talking to the child.
+
+## Stop or close a child conversation
+
+- **Stop its run:** click **Stop** on its row in the **Agents** section, or the stop button in its tab. The run ends and the child stays open; it waits until someone writes in it.
+- **Close it:** click **Close** in its tab header. Its run stops, its pending wakes are cancelled and its parent can no longer write to it. Writing in it later reopens it, while the root has room for another child.
+- **Everything below a conversation:** stop the parent's run. The runs of every running or queued child under it stop too; the children stay, idle, with what they know. Nothing wakes them again until you write in them.
+
+A child conversation is archived with the conversation at the top of its tree, never on its own. Archiving the tree, or its space, stops every run in it (the run reads **Stopped: its conversation was archived** on the Runs page, not as a failure).
+
+## Limits
+
+The server enforces these:
 
 | Limit | Value |
 | --- | --- |
-| Max chain depth for asks/delegations | 3 |
-| Pending asks per asking agent / target agent | 10 / 20 |
-| Messages between any pair of agents | 10 per minute |
-
-Delegation also blocks cycles and never grants more autonomy or budget than the delegating agent holds.
-
-## Direct background workers (`/vibe`)
-
-In **vibe mode** (built-in adapter only), the conversation's agent becomes a **director** with read-only tools plus five worker verbs. It writes briefs and verifies changed files while up to **8 background workers** do the editing.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Workers start with no conversation history, so good briefs name exact files, commands, and what "done" means. Workers end when the run ends and follow the same guardrails and approval prompts. For sequential steps that depend on each other, use a [pipeline](/en-GB/manual/guides/create-pipeline/) or [Plan Studio](/en-GB/manual/guides/plan-studio/) instead.
+| Nesting | A conversation starts children; a child may start children once more, no deeper |
+| Open child conversations | 8 per tree that are not closed |
+| Running at once | 4 per parent; the rest queue |
+| Message length | 16,384 characters |
+| Messages between two conversations | 10 per minute |
+| Messages in a tree | 100 between a person's message in any of its conversations and the next |
 
 ## Related guides
 
+- [Choose a model and effort](/en-GB/manual/guides/choose-a-model/)
 - [Spaces and conversations](/en-GB/manual/guides/spaces/)
-- [Create and configure agents](/en-GB/manual/guides/create-agent/)
 - [Schedules and event wakes](/en-GB/manual/guides/schedules-and-wakes/)
-- [Costs, observability, and diagnostics](/en-GB/manual/guides/manage-costs/)
+- [Costs, observability and diagnostics](/en-GB/manual/guides/manage-costs/)
 
 ## Related concepts
 
 - [How agents work](/en-GB/manual/concepts/agent-model/)
-- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/)
+- [Tickets, pipelines, and child conversations](/en-GB/manual/concepts/tickets/)

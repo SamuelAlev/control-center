@@ -1,37 +1,58 @@
 ---
-title: Конфігурація агента та життєвий цикл тікета
-description: Поля сутності агента, переліки, налаштування `.agents/harness.json`, shell-хуки, живі стани, а також переходи статусів тікетів і їхні поля.
+title: Налаштування запуску, дочірні розмови та життєвий цикл тікета
+description: Налаштування запуску, поля та обмеження дочірніх розмов, налаштування .agents/harness.json, shell-хуки, а також переходи статусів тікетів і їхні поля.
 slug: uk-UA/керівництво/довідка/конфігурація-агента
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Поля сутності агента
+## Налаштування запуску
+
+Адаптер, модель і зусилля запуску (`RunSettings`):
 
 | Поле | Тип | Примітки |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Унікальний ID і робочий простір-власник (обов’язково) |
-| `name`, `title` | `String` | Короткий ID для згадування через `@` і посада (обов’язково, не порожнє) |
-| `agentMdPath` | `String` | Шлях до файлу визначення агента `.md` |
-| `reportsTo` | `String?` | ID батьківського агента |
-| `skills` | `AgentSkills` | Незмінна множина ID навичок без урахування регістру |
-| `persona`, `systemPrompt` | `String?` | Поведінкова персона та доданих **Інструкції агента** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (типово, якщо null) або `claude-code`; ID моделі |
-| `effort` | `String?` | ID рівня міркування (з `thinkingLevels` моделі) |
-| `contextSize` | `int?` | Максимум токенів контексту (обмежує вбудований harness; показує лічильник для Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (типово) або `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (типово), `paused` (зупинка через бюджет; чекає ≤7 днів), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Місячний ліміт у мікродоларах (`0` = без обмежень) або спільна політика |
-| `silenceTimeoutMinutes` | `int?` | Перевизначення (`1–240`) |
-| `maxConcurrentTasks` | `int` | Типово `1` (місткість присутності) |
-| `strictMode` | `bool` | Зберігається як **Сувора перевірка ідентичності**; під час роботи не використовується |
-| `createdAt` | `DateTime` | Мітка часу створення |
+| `adapterId` | `String` | Адаптер: `cc-harness` (Control Center, вбудований) або `claude-code` |
+| `modelId` | `String` | Модель, яку адаптер перелічує для робочого простору (`list_models`, `runModels.list`); записується як `adapter/model` |
+| `effort` | `String?` | Один із рівнів зусиль моделі; для моделі без рівнів немає |
 
-**Похідний `AgentLiveState` (порядок сортування):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, лише для окремого запуску) → `succeeded` (4, лише для окремого запуску) → `idle` (5) → `neverRun` (6).
+**Звідки вони беруться:**
+
+| Запуск | Налаштування |
+| --- | --- |
+| Агент розмови | Власні налаштування розмови, інакше `default_run_settings` робочого простору |
+| Агент дочірньої розмови | Власні: те, що вказано в `spawn_agent`, інакше налаштування батьківської розмови, записані в дочірню розмову під час її запуску |
+| Перевірник (`run_role = checker`) | Перевірник цілі, інакше простору, інакше розмови |
+| Крок конвеєра | Вбудований агент кроку, інакше перший пов’язаний вузол агента, який їх задає, інакше типові налаштування робочого простору |
+| Короткі завдання (назви, `/btw`, `/handoff`, опитування `/goal`) | `small_task_run_settings`, інакше швидка модель постачальника типової моделі, інакше типові налаштування; без них вимкнено |
+
+Запуск без налаштувань відхиляється з `run_settings_missing`; невідомий адаптер, модель або зусилля теж відхиляються і ніколи не замінюються. `conversation.setRunSettings` потребує права запису в просторі та застосовується з наступного запуску. Зміна адаптера починає нову нативну сесію.
+
+## Дочірні розмови
+
+Дочірня розмова — це рядок у `conversations` з батьківською розмовою. Ці поля задаються лише для дочірньої розмови:
+
+| Поле | Тип | Примітки |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Розмова, чий агент її запустив, у тому самому просторі |
+| `spawnDepth` | `int` | 1 для дочірньої розмови кореневої, 2 для дочірньої дочірньої |
+| `title` | `String` | Її призначення, від 1 до 80 символів, унікальне серед дочірніх розмов тієї самої батьківської розмови (закрита дочірня розмова зберігає свою назву) |
+| `task` | `String` | Її завдання, закріплене вгорі її вкладки |
+| `runSettings` | `RunSettings` | Адаптер, модель і зусилля, які використовують її запуски |
+| `skills` | `List<String>?` | Посилання на навички (`slug` або `repo:<repoId>:<slug>`); null пропонує кожну навичку, яку має батьківська розмова |
+| `readOnly` | `bool` | Профіль запуску лише для читання; успадковується від батьківського запуску лише для читання |
+| `subAgentState` | enum | `running`, `queued` (очікує вільного слота), `idle` (її можна пробудити), `stopped` (закрита; запис у неї відкриває її знову) |
+
+Дочірня розмова завжди в режимі Агент (`chat`). Її запуски діють від імені тієї особи, від імені якої діяв запуск батьківської розмови; запуск, який людина починає, пишучи в дочірній розмові, діє від імені цієї людини.
+
+**Обмеження:** глибина 2 (корінь має 0), 8 незупинених дочірніх розмов на дерево, 4 запущені на батьківську розмову (решта чекає в черзі), повідомлення до 16 384 символів, 10 повідомлень на пару розмов за хвилину, 100 повідомлень у дереві між повідомленнями людини (`agent_turn_ceiling`).
+
+**Види відмов:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` і `budget_blocked` (запуск дочірньої розмови, поки [бюджет робочого простору](/uk-UA/керівництво/практичні-посібники/керувати-витратами/#задати-місячний-бюджет-робочого-простору) утримує запуски). Чого людина не може зробити з дочірньою розмовою: `conversation_child_mode` (змінити її режим), `conversation_child_archive` (архівувати її окремо; закрийте її або архівуйте її корінь), `conversation_child_fork` (форкнути її), `conversation_child_target` (ціль, розклад, правило пробудження, старт тікета, міст чату або гілку на ній) і `conversation_not_child` (дія дочірньої розмови над коренем). `/plan` у дочірній розмові відхиляється як зміна режиму. Назва дочірньої розмови має від 1 до 80 символів, унікальна серед сестринських розмов без урахування регістру, і не може збігатися з `parent`, `all` або `you`.
+
+**Повідомлення** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Повідомлення записується до доставки; нотатка `progress` ніколи не запускає запуск.
 
 ## `.agents/harness.json` (вбудований harness)
 
-Завантажується спершу з робочого каталогу запуску, потім з `agents/<slug>/` (усі ключі необов’язкові; `hooks` у цьому файлі ігнорується):
+Завантажується з робочого каталогу запуску (усі ключі необов’язкові; `hooks` у цьому файлі ігнорується):
 
 | Ключ | Типово | Дія |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## Shell-хуки (лише власник сервера)
 
-Розміщуються вручну в `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (виконувані скрипти з shebang, тайм-аут 30 с, у пісочниці без облікових даних):
+Розміщуються вручну в `<data dir>/_agent_hooks/<workspace id>/hooks.json`; вони застосовуються до кожного запуску робочого простору (виконувані скрипти з shebang, тайм-аут 30 с, у пісочниці без облікових даних):
 
 | Ключ | Коли | Поведінка коду виходу |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **Пріоритет (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Провайдери:** `local` (типово), `linear` (віддалене дзеркало); `jira` і `clickup` позначено як «скоро». Синхронізація GitHub Issues зберігає як `provider: local` + `originKind: externalSync`.
 - **Походження:** `manual` (типово), `externalSync` (витягування від постачальника). Оголошені, але не використовуються: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Виконавець:** людина (`assignedUserId`). **Почати з ШІ** (`tickets.startWithAi` або `start_ticket_with_ai` із запуску) відкриває розмову в просторі тікета на типовій моделі робочого простору і зберігає її як `conversationId`; відмови: `ticket_already_started`, `ticket_closed`, `ticket_space_missing` і `run_settings_missing`.
 - **Зв’язки:** збережені ребра `blocks`, `relates_to`, `duplicate_of` (плюс `parentTicketId`) визначають `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Точка контролю змін:** `TicketWorkflowService` перевіряє належність до робочого простору (`WorkspaceMismatchException`), повторює спроби з оптимістичним `version` і примушує до переходів, якщо не вказано примусового режиму.
-- **Поля дзеркала та накладання:** дзеркало (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) проти накладання (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Поля дзеркала та накладання:** дзеркало (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) проти накладання (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Дивіться також
 
-- [Створити й налаштувати агентів](/uk-UA/керівництво/практичні-посібники/створити-агента/)
+- [Вибір моделі та зусиль](/uk-UA/керівництво/практичні-посібники/вибір-моделі/)
+- [Робота з дочірніми розмовами та паралельними просторами](/uk-UA/керівництво/практичні-посібники/паралельні-агенти/)
 - [Тікети та проєкти](/uk-UA/керівництво/практичні-посібники/керувати-тікетами/)
 - [Кроки конвеєра та доменні події](/uk-UA/керівництво/довідка/кроки-конвеєра/)

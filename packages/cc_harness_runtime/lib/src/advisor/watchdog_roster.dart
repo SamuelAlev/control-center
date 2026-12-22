@@ -68,31 +68,29 @@ class WatchdogRosterLoader {
   /// File names searched, in order.
   static const List<String> fileNames = ['WATCHDOG.yml', 'WATCHDOG.yaml'];
 
-  /// Loads the roster from [cwd] and [agentConfigDir], project first.
-  Future<WatchdogRoster> load(String? cwd, {String? agentConfigDir}) async {
-    for (final base in [cwd, agentConfigDir]) {
-      if (base == null || base.isEmpty) {
-        continue;
-      }
-      for (final dir in [base, p.join(base, '.agents')]) {
-        for (final fileName in fileNames) {
-          final file = File(p.join(dir, fileName));
-          if (!file.existsSync()) {
+  /// Loads the roster from [cwd], then its `.agents` dir.
+  Future<WatchdogRoster> load(String? cwd) async {
+    if (cwd == null || cwd.isEmpty) {
+      return WatchdogRoster.none;
+    }
+    for (final dir in [cwd, p.join(cwd, '.agents')]) {
+      for (final fileName in fileNames) {
+        final file = File(p.join(dir, fileName));
+        if (!file.existsSync()) {
+          continue;
+        }
+        try {
+          if (await file.length() > maxBytes) {
             continue;
           }
-          try {
-            if (await file.length() > maxBytes) {
-              continue;
-            }
-            final roster = parseRoster(await file.readAsString());
-            if (!roster.isEmpty) {
-              return roster;
-            }
-          } on Object {
-            // One unparseable project config must not take the session down;
-            // the run continues with the default single advisor.
-            continue;
+          final roster = parseRoster(await file.readAsString());
+          if (!roster.isEmpty) {
+            return roster;
           }
+        } on Object {
+          // One unparseable project config must not take the session down;
+          // the run continues with the default single advisor.
+          continue;
         }
       }
     }
@@ -222,10 +220,7 @@ class WatchdogRosterLoader {
     }
     flush();
 
-    return WatchdogRoster(
-      shared: shared.toString().trim(),
-      advisors: advisors,
-    );
+    return WatchdogRoster(shared: shared.toString().trim(), advisors: advisors);
   }
 
   static ({String key, String value})? _pair(String line) {

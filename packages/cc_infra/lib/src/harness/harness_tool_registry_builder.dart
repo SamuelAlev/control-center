@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
 import 'package:cc_domain/features/code_mode/domain/services/repl_tool_description.dart';
@@ -49,10 +50,6 @@ import 'package:cc_natives/cc_natives.dart';
 /// either layer, only the servers [mcpServers] names are handed over: the
 /// ones the run may call (`mcp_server#call`), none by default.
 ///
-/// The caller adds the `task` tool afterwards when the run may spawn
-/// subagents — nesting depth is a per-run property, so it is deliberately not
-/// baked in here.
-///
 /// [networkEnabled] is the run's network posture, resolved from the "network
 /// egress" policy rule when the run starts: a deny takes the network away from
 /// the sandbox and the web tools alike.
@@ -85,7 +82,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
   String? environmentScope,
   required Map<String, String> env,
   String? workspaceId,
-  String? agentId,
+  RunRole? runRole,
   String? conversationId,
   SandboxManager? sandboxManager,
   ConfirmationPort? confirmationPort,
@@ -131,7 +128,6 @@ HarnessToolRegistry buildHarnessToolRegistry({
     sandboxSpec: sandboxSpec,
     actionGuard: actionGuard,
     workspaceId: workspaceId,
-    agentId: agentId,
     conversationId: conversationId,
     spaceId: spaceId,
     runId: runLogId,
@@ -149,12 +145,10 @@ HarnessToolRegistry buildHarnessToolRegistry({
   // same `resolve` a future staging tool would use.
   final stagedEdits = stagedEditStore ?? StagedEditStore();
   // The run's background commands: one registry per built surface, so each
-  // run (a subagent's included) owns its commands and its loop kills them
+  // run owns its commands and its loop kills them
   // when it ends. `bash` starts them, `bash_output`/`bash_kill` follow them
   // and `read_output` pages their output while they run.
-  final backgroundCommands = BackgroundCommandRegistry(
-    store: toolOutputStore,
-  );
+  final backgroundCommands = BackgroundCommandRegistry(store: toolOutputStore);
   final registry = HarnessToolRegistry()
     ..registerAll([
       ReadTool(
@@ -204,7 +198,6 @@ HarnessToolRegistry buildHarnessToolRegistry({
         port: agentQuestionPort,
         workspaceId: workspaceId,
         spaceId: spaceId,
-        askedByAgentId: agentId,
         conversationId: conversationId,
         askedByName: agentDisplayName,
         runId: runLogId,
@@ -250,7 +243,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
   // Debugger. Registered only with a supervisor AND a working directory: a
   // debug adapter is chosen by what the checkout contains, so there is nothing
   // to detect without a project root. Exec tier, so read-only surfaces (plan
-  // mode, an explore subagent) never see it.
+  // mode, a read-only run) never see it.
   if (debugSupervisor != null &&
       debugProcesses != null &&
       lspWorkingDirectory != null &&
@@ -291,7 +284,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
         ),
       )
       // Rename is a separate, WRITE-tier tool: the tier decides which
-      // surfaces see a tool, so plan mode and read-only subagents get
+      // surfaces see a tool, so plan mode and read-only runs get
       // navigation without the ability to rewrite the repo.
       ..register(
         LspRenameTool(
@@ -329,17 +322,16 @@ HarnessToolRegistry buildHarnessToolRegistry({
   if (mcpRegistry != null) {
     // Arguments the bridge fills from the run's context are hidden from the
     // model-facing schema — but only the ones this run can actually supply.
-    // `agent_id` is hidden only for tools that FORCE it to the caller: other
-    // tools use it as a target the model must remain able to choose.
+    // The caller's identity ([McpCallScope.callerIdentityKeys]) is hidden
+    // with the conversation: the bridge forces it.
     final hiddenScopeParams = <String>{
       if (workspaceId != null && workspaceId.isNotEmpty) 'workspace_id',
       if (conversationId != null && conversationId.isNotEmpty) ...{
         'conversation_id',
         McpCallScope.callerConversationKey,
+        ...McpCallScope.callerIdentityKeys,
       },
       if (spaceId != null && spaceId.isNotEmpty) 'space_id',
-      if (agentId != null && agentId.isNotEmpty)
-        ...McpCallScope.callerIdentityKeys,
     };
     // The run's own workspace's configured servers, and the own servers of
     // the member who started it.
@@ -352,8 +344,8 @@ HarnessToolRegistry buildHarnessToolRegistry({
     // go up: the same attested scope its call will run under.
     final runScope = McpCallScope(
       workspaceId: workspaceId,
-      agentId: agentId,
       conversationId: conversationId,
+      runRole: runRole,
       spaceId: spaceId,
       attested: true,
       mcpServers: mcpServers,
@@ -369,12 +361,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
         registry.register(
           McpToolBridge(
             mcpTool,
-            hiddenScopeParams:
-                agentId != null &&
-                    agentId.isNotEmpty &&
-                    mcpTool.forcedScopeKeys.contains('agent_id')
-                ? {...hiddenScopeParams, 'agent_id'}
-                : hiddenScopeParams,
+            hiddenScopeParams: hiddenScopeParams,
             runLogId: runLogId,
             mcpServers: mcpServers,
             actingUserId: onBehalfOfUserId,
@@ -485,8 +472,8 @@ List<HarnessTool> withoutReplTool({
 /// call: [resident] and [scriptOnly] ([ReplTool] drops the tools no script
 /// may call). The [resident] tools are the direct tools: the description
 /// gives each one's result note, not its schema, which is in the request. Bind after the last
-/// change to the lists the loop gets (the `/vibe` orchestrator narrows
-/// them), so the script catalog never names a tool the gate refuses. The
+/// change to the lists the loop gets, so the script catalog never names a
+/// tool the gate refuses. The
 /// run's `search_tools`, if it has one, is rebound to the same [scriptOnly]
 /// for the same reason.
 List<HarnessTool> bindReplTool({

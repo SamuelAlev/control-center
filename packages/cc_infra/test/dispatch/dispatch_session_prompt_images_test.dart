@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -28,6 +27,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Images attached to the prompt reach the loop only for a model that takes
@@ -210,14 +210,17 @@ DispatchSession _session({
 }) {
   final agentDir = Directory(p.join(root.path, 'agent'))..createSync();
   return DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: modelId,
+    ),
     freshHistory: false,
-    readOnly: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _NoopSandbox(),
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: _UnusedRunLogRepo(),
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -248,11 +251,7 @@ DispatchSession _session({
     prompt: 'what is in this screenshot?',
     promptImageRefs: imageRefs,
     agentDirHostPath: agentDir.path,
-    modelId: modelId,
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
   );
@@ -290,11 +289,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

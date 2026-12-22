@@ -2,14 +2,14 @@
 title: Évaluations et qualité
 description: Comment les suites d’évaluation à tâche unique et les campagnes de compétences épinglées à une révision mesurent le comportement des agents, et comment lire leurs preuves en toute sécurité.
 slug: fr-CA/manuel/concepts/evaluations-et-qualite
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observabilité → Qualité** suit deux types de contrôles de qualité : les **suites d’évaluation** à tâche unique et les **campagnes d’évaluation de compétences** appariées.
 
 ## Suites d'évaluation
 
-Un test reproductible pour un agent est **une suite d’évaluation** : elle définit l’invite, l’agent et le mode cibles, une fixture facultative à un SHA épinglé, et des évaluateurs (contrôles déterministes d’abord, juge à rubrique LLM pour le reste). Les nouveaux espaces de travail reçoivent cinq suites de départ couvrant les propositions d’orchestration, les revues de détection de bogues, le mode plan en lecture seule, la sortie de plan et les allers-retours de tickets. *(Remarque : le serveur ne peut pas encore exécuter les suites directement — cliquer sur **Exécuter** affiche `"Couldn't run the suite"`.)*
+Une **suite d’évaluation** définit un test reproductible pour un agent : invite, agent et mode cibles, fixture facultative à un SHA épinglé, et évaluateurs (contrôles déterministes d’abord, juge à grille LLM pour le reste). Les nouveaux espaces de travail reçoivent cinq suites de départ couvrant la délégation aux sous-conversations, les revues de détection de bogues, le mode Plan en lecture seule, la sortie de plan et les allers-retours de tickets. *(Remarque : le serveur ne peut pas encore exécuter les suites directement — cliquer sur **Exécuter** affiche `"Couldn't run the suite"`.)*
 
 ## Campagnes de skills
 

@@ -50,7 +50,6 @@ Map<String, dynamic> pendingCredentialBlockToWire(PendingCredentialBlock b) => {
   if (b.request.spaceId != null) 'space_id': b.request.spaceId,
   if (b.request.conversationId != null)
     'conversation_id': b.request.conversationId,
-  if (b.request.agentId != null) 'agent_id': b.request.agentId,
   if (b.request.agentName != null) 'agent_name': b.request.agentName,
 };
 

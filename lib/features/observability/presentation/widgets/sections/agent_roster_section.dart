@@ -1,69 +1,39 @@
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/features/dispatch/domain/registry/agent_ref.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/observability/presentation/obs_format.dart';
 import 'package:control_center/features/observability/presentation/widgets/obs_widgets.dart';
+import 'package:control_center/features/observability/providers/live_agents_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Maps an [AgentStatus] to its roster tone.
-ObsTone obsAgentStatusTone(AgentStatus status) => switch (status) {
-  AgentStatus.running => ObsTone.success,
-  AgentStatus.idle => ObsTone.neutral,
-  AgentStatus.parked => ObsTone.warning,
-  AgentStatus.aborted => ObsTone.danger,
+/// Maps an [ObsAgentState] to its roster tone.
+ObsTone obsAgentStateTone(ObsAgentState state) => switch (state) {
+  ObsAgentState.running => ObsTone.success,
+  ObsAgentState.idle => ObsTone.neutral,
+  ObsAgentState.failed => ObsTone.danger,
 };
 
-int _sortKey(AgentRef a) => switch (a.status) {
-  AgentStatus.running => 0,
-  AgentStatus.idle => 1,
-  AgentStatus.parked => 2,
-  AgentStatus.aborted => 3,
-};
-
-/// Sorts the roster: running, idle, parked, aborted; ties by lastActivity
-/// descending.
-List<AgentRef> sortObsRoster(List<AgentRef> roster) {
-  final sorted = [...roster]
-    ..sort((a, b) {
-      final byStatus = _sortKey(a).compareTo(_sortKey(b));
-      if (byStatus != 0) {
-        return byStatus;
-      }
-      return b.lastActivity.compareTo(a.lastActivity);
-    });
-  return sorted;
-}
-
-/// The agent roster section — one row per agent with status, current
-/// activity, tokens, cost and a kill control. Selection and drawer docking
+/// The agent roster section: one row per conversation's agent (a child
+/// conversation indented under its parent) with status, title, space, model,
+/// current activity, tokens, cost and a stop control. Selection and drawer docking
 /// are owned by the parent tab; this widget never scrolls.
 class AgentRosterSection extends ConsumerWidget {
   /// Creates an [AgentRosterSection].
   const AgentRosterSection({
     super.key,
     required this.roster,
-    required this.latestRunByAgent,
-    required this.activeRunByAgent,
-    required this.selectedAgentId,
+    required this.selectedKey,
     required this.onSelectAgent,
   });
 
-  /// The roster rows, already sorted via [sortObsRoster].
-  final List<AgentRef> roster;
+  /// The roster rows, in order ([obsLiveAgentsProvider]).
+  final List<ObsAgentRow> roster;
 
-  /// Latest run per agent id, for the token/cost stats.
-  final Map<String, AgentRunLog> latestRunByAgent;
-
-  /// Newest uncompleted run per agent id, for the kill pid.
-  final Map<String, AgentRunLog> activeRunByAgent;
-
-  /// The currently selected agent id, if any.
-  final String? selectedAgentId;
+  /// The selected row's [ObsAgentRow.key], if any.
+  final String? selectedKey;
 
   /// Row-tap callback; toggle semantics are handled by the caller.
   final ValueChanged<String?> onSelectAgent;
@@ -83,13 +53,12 @@ class AgentRosterSection extends ConsumerWidget {
           for (final agent in roster)
             _AgentRow(
               agent: agent,
-              latestRun: latestRunByAgent[agent.id],
-              selected: agent.id == selectedAgentId,
-              onTap: () => onSelectAgent(agent.id),
-              onKill: activeRunByAgent[agent.id]?.pid == null
+              selected: agent.key == selectedKey,
+              onTap: () => onSelectAgent(agent.key),
+              onKill: agent.active?.pid == null
                   ? null
-                  : () => _kill(ref, activeRunByAgent[agent.id]!.pid!),
-              tone: obsAgentStatusTone(agent.status),
+                  : () => _kill(ref, agent.active!.pid!),
+              tone: obsAgentStateTone(agent.state),
             ),
         ],
       ),
@@ -97,40 +66,46 @@ class AgentRosterSection extends ConsumerWidget {
   }
 }
 
-class _AgentRow extends StatelessWidget {
+class _AgentRow extends ConsumerWidget {
   const _AgentRow({
     required this.agent,
-    required this.latestRun,
     required this.selected,
     required this.onTap,
     required this.onKill,
     required this.tone,
   });
 
-  final AgentRef agent;
-  final AgentRunLog? latestRun;
+  final ObsAgentRow agent;
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback? onKill;
   final ObsTone tone;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
-    final cost = latestRun?.cost;
-    final running = agent.status == AgentStatus.running;
-    final activity = running && (agent.activity?.isNotEmpty ?? false)
-        ? '${agent.activity} · ${relTime(agent.lastActivity)}'
-        : switch (agent.status) {
-            AgentStatus.idle => l10n.obsAgentStatusIdle,
-            AgentStatus.parked => l10n.obsAgentStatusParked,
-            AgentStatus.aborted => l10n.obsAgentStatusAborted,
-            AgentStatus.running => l10n.obsStatusRunning,
-          };
+    final cost = agent.latest.cost;
+    final title = ref.watch(obsAgentTitleProvider(agent));
+    final summary = agent.latest.summary?.trim() ?? '';
+    final at = agent.latest.lastOutputAt ?? agent.latest.startedAt;
+    final status = switch (agent.state) {
+      ObsAgentState.running => l10n.obsStatusRunning,
+      ObsAgentState.idle => l10n.obsAgentStatusIdle,
+      ObsAgentState.failed => l10n.failed,
+    };
+    final activity = [
+      agent.conversationLabel,
+      if (agent.model.isNotEmpty) agent.model,
+      if (summary.isNotEmpty) summary else status,
+      relTime(at),
+    ].join(' · ');
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: EdgeInsetsDirectional.only(
+        bottom: AppSpacing.xs,
+        start: agent.depth * AppSpacing.lg,
+      ),
       child: CcTappable(
         onPressed: onTap,
         borderRadius: AppRadii.brLg,
@@ -158,7 +133,7 @@ class _AgentRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          agent.displayName,
+                          title ?? l10n.agent,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: CcTypography.body.copyWith(
@@ -167,15 +142,11 @@ class _AgentRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (agent.kind != AgentKind.main) ...[
+                      if (agent.isChild) ...[
                         const SizedBox(width: AppSpacing.xs),
                         CcBadge(
-                          label: agent.kind == AgentKind.advisor
-                              ? l10n.obsRoleAdvisor
-                              : l10n.obsAgentKindSub,
-                          variant: agent.kind == AgentKind.advisor
-                              ? CcBadgeVariant.neutral
-                              : CcBadgeVariant.brand,
+                          label: l10n.obsAgentKindSub,
+                          variant: CcBadgeVariant.brand,
                         ),
                       ],
                     ],
@@ -193,15 +164,11 @@ class _AgentRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 _stat(
                   context,
-                  fmtTokens(cost?.totalTokens ?? 0),
+                  fmtTokens(cost.totalTokens),
                   l10n.obsRosterTokensLabel,
                 ),
                 const SizedBox(width: AppSpacing.lg),
-                _stat(
-                  context,
-                  fmtMicros(cost?.costMicros ?? 0),
-                  l10n.obsStatCost,
-                ),
+                _stat(context, fmtMicros(cost.costMicros), l10n.obsStatCost),
                 const SizedBox(width: AppSpacing.sm),
                 if (onKill != null)
                   CcIconButton(

@@ -2,7 +2,7 @@
 title: Guardrails e políticas de sandbox
 description: Defina regras de permitir, perguntar primeiro ou negar para ações de agentes, aplique modelos de política, teste regras e verifique o sandbox do sistema operacional no seu servidor.
 slug: pt-BR/manual/guias/configurar-guardrails
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 O Control Center aplica duas camadas independentes: **guardrails** (regras de permitir / perguntar primeiro / negar, verificadas no servidor em cada chamada de ferramenta) e o **sandbox do sistema operacional** (Seatbelt no macOS, bubblewrap no Linux/WSL2), configurado na inicialização do servidor.
@@ -11,16 +11,20 @@ O Control Center aplica duas camadas independentes: **guardrails** (regras de pe
 
 Exige o papel `admin`. Abra **Configurações → Espaço de trabalho → Permissões dos agentes**:
 
-1. Escolha um escopo: **Espaço de trabalho**, **Agente** ou **Espaço**. Escopos mais restritos prevalecem (**Espaço > Agente > Espaço de trabalho > Predefinição de modo > Padrão**).
+1. Escolha um escopo: **Espaço de trabalho** ou **Espaço**. Escopos mais restritos prevalecem (**Espaço > Espaço de trabalho > Predefinição de modo > Padrão**).
 2. Defina cada ação como **Permitir**, **Perguntar primeiro** ou **Negar** (clique em **Repor para o valor herdado** para remover uma substituição). Solicitações de **Perguntar primeiro** sem resposta são negadas automaticamente.
    - *Sempre pergunta:* **Eliminar espaços, pipelines e execuções** e **Alterar pipelines, gatilhos e agendamentos** nunca oferecem **Permitir**.
 3. **Modelos:** em **Modelos de política**, aplique **Estrita**, **Equilibrada** ou **Permissiva** (todas negam pushes para `main`, `master`, `release/*` e `production`). Use **Copiar a política** / **Colar a política** para copiar entre espaços de trabalho.
-4. **Sonda hipotética:** teste uma ação + comando opcional (por exemplo, `git push origin main`), agente, espaço e modo para ver a decisão exata e a regra vencedora.
+4. **Sonda hipotética:** teste uma ação + comando opcional (por exemplo, `git push origin main`), espaço e modo para ver a decisão exata e a regra vencedora.
 
 ### Aprovações permanentes e dial de autonomia
 
 - **Aprovações permanentes (`Approve for 8 hours`):** limitadas ao espaço e ao alvo (por exemplo, branches `feature/**`). Revise ou **Revogar** na linha da ação em **Permissões dos agentes → Espaço**. Elas nunca substituem um **Negar**.
-- **Dial de autonomia:** em **Gerenciar participantes** de um espaço, defina cada agente como **Padrão** (= Agir com aprovação), **Somente propor** (recusa ações sujeitas a controle), **Agir com aprovação** ou **Agir livremente** (dispensa as solicitações padrão; regras explícitas de **Perguntar primeiro** continuam perguntando).
+- **Controle de autonomia:** em **Gerenciar participantes** de um espaço, defina os agentes do espaço como **Padrão** (= Agir com aprovação), **Somente propor** (recusa ações sujeitas a controle), **Agir com aprovação** ou **Agir livremente** (dispensa as solicitações padrão; regras explícitas de **Perguntar primeiro** continuam perguntando).
+
+### Conversas filhas
+
+Iniciar uma [conversa filha](/pt-BR/manual/guias/agentes-em-paralelo/) (`spawn_agent`) é a ação **Iniciar execuções noutros espaços e pipelines** (`runStart`), então, por padrão, a pessoa em nome de quem a execução age é consultada antes de cada uma. Uma execução que não age em nome de ninguém (automação de pipeline, revisão automática de pull request por bot) não pode iniciar conversas filhas. Para que os agentes as iniciem sem perguntar, defina essa ação como **Permitir** para o espaço de trabalho ou para um espaço. No modo **Orquestração**, iniciar e acompanhar filhas é o trabalho do próprio modo e não é objeto de consulta.
 
 *Observação:* **Acessar a rede** é verificado no início da execução — **Negar** desativa a rede do sandbox. As leituras de arquivos do Claude Code ignoram os hooks (limitadas apenas pelo sandbox do sistema operacional).
 
@@ -47,7 +51,7 @@ No macOS, executar binários de pastas do diretório home fora de toolchains e w
 
 ## Guias relacionados
 
-- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
+- [Trabalhar com conversas filhas e espaços paralelos](/pt-BR/manual/guias/agentes-em-paralelo/)
 - [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
 - [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
 

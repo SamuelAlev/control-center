@@ -17,6 +17,13 @@ class _FakeAcpModelsService implements AcpModelsService {
     listModelsCallCount++;
     return _models[adapterId] ?? [];
   }
+
+  @override
+  Future<RunLaneModels> runLane(
+    String adapterId, {
+    bool wait = true,
+    bool fresh = false,
+  }) async => (models: await listModels(adapterId), known: true);
 }
 
 void main() {

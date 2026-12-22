@@ -1,8 +1,7 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:drift/drift.dart';
 
-@TableIndex(name: 'idx_activity_log_agent', columns: {#actorId})
+@TableIndex(name: 'idx_activity_log_actor', columns: {#actorId})
 @TableIndex(name: 'idx_activity_log_entity', columns: {#entityType, #entityId})
 // The recent feed walks it newest first; the retention sweep deletes by it.
 @TableIndex(name: 'idx_activity_log_created', columns: {#createdAt})
@@ -20,12 +19,10 @@ class ActivityLogTable extends Table {
   /// from `ActivityLogged` events, which carry it as free text.
   TextColumn get actorType => text()();
 
-  /// Id of the acting agent, if any.
-  TextColumn get actorId => text().nullable().references(
-    AgentsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  /// Id of the actor, if any: for an agent its `AgentPrincipal.id`
+  /// (`<conversationId>/<handle>`). No foreign key: it names a principal,
+  /// not a row.
+  TextColumn get actorId => text().nullable()();
 
   /// The action performed. Open set, as [actorType].
   TextColumn get action => text()();

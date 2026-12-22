@@ -25,6 +25,35 @@ class HarnessSkillInfo {
   final String path;
 }
 
+/// One skill a run is offered: the directory slug it lives under
+/// (`<skills dir>/<slug>/SKILL.md`) and, when it must come from one place, the
+/// search base it is found under (a repository checkout for a repository's
+/// skill). A pick with no [base] matches the slug under every base.
+class HarnessSkillPick {
+  /// Creates a [HarnessSkillPick].
+  const HarnessSkillPick(this.slug, {this.base});
+
+  /// The skill's directory name.
+  final String slug;
+
+  /// The search base the skill must be found under, or null for any.
+  final String? base;
+
+  /// Whether this pick names the skill directory [slug] found under [from].
+  bool matches(String slug, String from) =>
+      slug == this.slug && (base == null || p.equals(base!, from));
+
+  @override
+  bool operator ==(Object other) =>
+      other is HarnessSkillPick && other.slug == slug && other.base == base;
+
+  @override
+  int get hashCode => Object.hash(slug, base);
+
+  @override
+  String toString() => base == null ? slug : '$slug@$base';
+}
+
 /// Scans an agent's config dir and working tree for skills, parsing each
 /// `SKILL.md`'s YAML frontmatter (`name`, `description`).
 ///
@@ -34,10 +63,15 @@ class HarnessSkillInfo {
 /// distinct from the app-layer scanner in `lib/`.
 class HarnessSkillScanner {
   /// Creates a [HarnessSkillScanner].
-  const HarnessSkillScanner({this.maxSkills = 50});
+  const HarnessSkillScanner({this.maxSkills = 50, this.only});
 
   /// Cap on the number of skills returned.
   final int maxSkills;
+
+  /// The skills a run is offered: null indexes every skill found, an empty
+  /// list none, and otherwise only a skill some pick matches
+  /// ([HarnessSkillPick.matches]).
+  final List<HarnessSkillPick>? only;
 
   /// Directories (relative to a search base) that hold `<slug>/SKILL.md`.
   static const List<String> _skillDirs = [
@@ -61,6 +95,9 @@ class HarnessSkillScanner {
     List<String> permittedLinkRoots = const [],
   }) async {
     final byName = <String, HarnessSkillInfo>{};
+    if (only case final picks? when picks.isEmpty) {
+      return const [];
+    }
     for (final base in bases) {
       if (base == null || base.isEmpty) {
         continue;
@@ -84,7 +121,7 @@ class HarnessSkillScanner {
         }
         for (final child in children) {
           final skillDir = _skillDirFor(child, permittedLinkRoots);
-          if (skillDir == null) {
+          if (skillDir == null || !_offered(p.basename(skillDir), base)) {
             continue;
           }
           final skillFile = File(p.join(skillDir, 'SKILL.md'));
@@ -107,6 +144,12 @@ class HarnessSkillScanner {
       }
     }
     return byName.values.toList();
+  }
+
+  /// Whether the skill directory [slug] found under [base] is offered.
+  bool _offered(String slug, String base) {
+    final picks = only;
+    return picks == null || picks.any((pick) => pick.matches(slug, base));
   }
 
   /// The directory to read `SKILL.md` from for one entry of a skills dir, or

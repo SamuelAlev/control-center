@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart' show RpcErrorCodes;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/run_transcript_relay_port.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update_codec.dart';
@@ -14,7 +13,6 @@ import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/code_mode/presentation/code_mode_copy.dart';
 import 'package:control_center/features/code_mode/presentation/screens/code_executions_screen.dart';
 import 'package:control_center/features/code_mode/presentation/widgets/code_execution_call_row.dart';
@@ -86,9 +84,6 @@ void main() {
           codeModeRepositoryProvider.overrideWithValue(repo),
           runTranscriptRelayPortProvider.overrideWithValue(relay),
           codeFontFamilyProvider.overrideWithValue('monospace'),
-          workspaceAgentsProvider(
-            _ws,
-          ).overrideWith((ref) => Stream.value(const <Agent>[])),
         ],
         child: testRouterWrap(router, locale: locale),
       ),
@@ -289,13 +284,11 @@ void main() {
           codeExecutionsRoute(
             _ws,
             conversationId: 'conv/1',
-            agentId: 'a#1',
             statuses: ['failed', 'refused', 'nonsense'],
           ),
         ),
       );
       expect(filter.conversationId, 'conv/1');
-      expect(filter.agentId, 'a#1');
       // A refused script is never recorded, and the server refuses a query
       // for one: an old link naming it still reads the list.
       expect(filter.statuses, {CodeExecutionStatus.failed});

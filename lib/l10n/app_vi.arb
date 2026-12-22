@@ -57,16 +57,13 @@
   "ideAgentActivity": "Hoạt động agent",
   "keybindingPushToTalk": "Nhấn để nói",
   "agentPermissions": "Quyền của agent",
-  "agentPermissionsSettingsDescription": "Chọn việc agent được tự làm, phải hỏi trước, hoặc không bao giờ được làm — theo không gian làm việc, agent hoặc space.",
-  "agentPermissionsMatrixDescription": "Đặt quyết định cho từng loại tác động. Quy tắc xếp tầng: space ghi đè agent, ghi đè không gian làm việc, ghi đè preset chế độ. Quy tắc cụ thể nhất thắng.",
+  "agentPermissionsSettingsDescription": "Chọn việc agent được tự làm, phải hỏi trước, hoặc không bao giờ được làm — theo không gian làm việc hoặc không gian.",
+  "agentPermissionsMatrixDescription": "Đặt quyết định cho từng loại tác động. Quy tắc xếp tầng: không gian ghi đè không gian làm việc, ghi đè preset chế độ. Quy tắc cụ thể nhất thắng.",
   "guardrailLoading": "Đang tải quy tắc…",
   "guardrailRulesLoadFailed": "Không tải được quy tắc quyền.",
   "guardrailScopeWorkspace": "Không gian làm việc",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Space",
-  "guardrailSelectAgent": "Chọn một agent",
   "guardrailSelectSpace": "Chọn một space",
-  "guardrailNoAgents": "Chưa có agent nào trong không gian làm việc này.",
   "guardrailNoSpaces": "Chưa có space nào trong không gian làm việc này.",
   "guardrailClassFileDelete": "Xóa một tệp",
   "guardrailClassFileWriteOutsideWorktree": "Ghi bên ngoài cây làm việc",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Hành động",
   "guardrailProbeCommandLabel": "Lệnh (tùy chọn)",
   "guardrailProbeCommandHint": "vd. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (tùy chọn)",
   "guardrailProbeSpaceLabel": "Không gian (tùy chọn)",
   "guardrailProbeNone": "Không",
   "guardrailProbeModeLabel": "Chế độ",
@@ -326,8 +322,6 @@
   "obsStatTokens": "token",
   "obsStatTools": "công cụ",
   "openAgentActivity": "Mở hoạt động",
-  "orgChart": "Sơ đồ tổ chức",
-  "orgChartEmpty": "Chưa có agent",
   "navCalendar": "Lịch",
   "serverConnection": "Kết nối máy chủ",
   "serverModeLocal": "Chạy trong ứng dụng này",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Mở trong trình soạn thảo nào?",
-  "ideNotInstalled": "Chưa cài đặt",
   "openInIde": "Mở trong {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Sao chép đường dẫn tương đối",
   "nameRequired": "Tên là bắt buộc",
   "import": "Nhập",
-  "noMatchingAgents": "Không có agent nào khớp bộ lọc của bạn",
   "watchVideoOn": "Xem video trên {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Xóa phiếu",
+  "ticketStartNeedsSpace": "Chưa có không gian để làm việc",
+  "ticketStartWithAi": "Bắt đầu với AI",
+  "ticketOpenConversation": "Mở cuộc trò chuyện",
+  "ticketStartNoModelTitle": "Chưa có mô hình mặc định",
+  "ticketStartNoModelBody": "Bắt đầu phiếu bằng AI sẽ dùng mô hình mặc định của không gian làm việc, nhưng chưa có mô hình nào được đặt. Hãy chọn một mô hình trong Cài đặt rồi bắt đầu lại.",
+  "ticketStartOpenModels": "Mở cài đặt mô hình",
   "deleteTicketConfirm": "Xóa \"{title}\"? Thao tác này không thể hoàn tác.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Hết thời gian (ms)",
   "nodeConfigRetryAttempts": "Số lần thử lại",
   "nodeConfigContinueOnFail": "Tiếp tục nếu bước này thất bại",
-  "nodeConfigTeamId": "ID nhóm",
-  "nodeConfigDispatchMode": "Chế độ điều phối",
   "nodeConfigOutputSchema": "Lược đồ đầu ra (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema mà đầu ra bước phải thỏa",
   "diffLineDisplay": "Dòng dài trong diff",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "chính sách bộ nhớ",
   "activityTargetFeed": "bảng tin",
   "activityTargetNote": "ghi chú",
-  "activityTargetOrchestration": "điều phối",
   "activityTargetPipelineRun": "lần chạy quy trình",
   "activityTargetPipelineTrigger": "trình kích hoạt quy trình",
   "activityTargetPlan": "kế hoạch",
-  "activityTargetPlaybook": "kịch bản",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "đánh giá",
   "activityTargetProcess": "tiến trình",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Đã cập nhật kho lưu trữ đã liên kết",
   "activityUnlinkedRepo": "Đã hủy liên kết kho lưu trữ",
   "activityUpdatedActionItem": "Đã cập nhật mục hành động",
+  "activityAdoptedFirstModelPick": "Đã chọn một mô hình và mô hình này trở thành mặc định của không gian làm việc",
   "adRulesCount": "{count} quy tắc quảng cáo",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Bộ điều hợp",
-  "adapterLabel": "Bộ điều hợp",
   "adapters": "Bộ điều hợp",
   "adaptersAutoDetected": "Đã tự động phát hiện các agent runner khả dụng trên máy này. Cài đặt các công cụ CLI còn thiếu để bật thêm runner.",
   "add": "Thêm",
   "addAComment": "Thêm bình luận",
   "addAReaction": "Thêm phản ứng",
   "addASuggestion": "Thêm đề xuất",
-  "addAgents": "Thêm agent",
   "addEmoji": "Thêm emoji",
   "addFeed": "Thêm feed",
   "addressBarHint": "Nhập URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Đang thêm…",
   "agent": "Agent",
   "conversationCount": "{count, plural, =1{1 cuộc trò chuyện} other{{count} cuộc trò chuyện}}",
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Đường dẫn Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 đang hoạt động} other{{count} đang hoạt động}}",
+  "conversationShowChildren": "Hiện hội thoại con",
+  "conversationHideChildren": "Ẩn hội thoại con",
+  "conversationTreeMenu": "Tùy chọn cho {title}",
+  "childConversationOpenParent": "Mở {parent}",
+  "childConversationParent": "Hội thoại cha",
+  "childConversationClose": "Đóng",
+  "childConversationTask": "Tác vụ",
   "agentName": "Tên agent",
-  "agentTitle": "Tiêu đề agent",
-  "agentUpdated": "Đã cập nhật agent.",
   "agents": "Agent",
-  "agentsMentionSection": "Agent",
   "usersMentionSection": "Mọi người",
   "ticketsMentionSection": "Phiếu",
   "pullRequestsMentionSection": "Pull request",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Cuộc họp",
   "aiReview": "Đánh giá AI",
   "all": "Tất cả",
-  "allAgentsAlreadyInSpace": "Tất cả agent đã có trong không gian này.",
   "allCommits": "Tất cả commit",
   "allSources": "Tất cả nguồn",
   "allow": "Cho phép",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Yêu cầu AI đánh giá PR này",
   "assignees": "Người được giao",
   "attachImage": "Đính kèm ảnh",
-  "attachedAgents": "Agent đã gắn",
   "audioInput": "Đầu vào âm thanh",
   "audioOutput": "Đầu ra âm thanh",
   "authenticationToken": "Token xác thực",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Đang kiểm tra…",
   "chooseAppFont": "Chọn phông chữ ứng dụng",
   "chooseCodeFont": "Chọn phông chữ mã",
-  "chooseRunner": "Chọn trình chạy agent của bạn.",
   "clear": "Xóa",
   "clickToRetry": "Nhấp để thử lại",
   "close": "Đóng",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Cấu hình danh tính agent, prompt, kỹ năng và xem các lần chạy.",
   "configuredLabel": "Đã cấu hình.",
   "confirmedBy": "Xác nhận bởi",
   "consensus": "Đồng thuận",
   "contentHint": "Nội dung cần ghi nhớ",
   "contentLabel": "Nội dung",
   "contentMarkdown": "Nội dung (Markdown)",
-  "contextWindowSize": "Kích thước cửa sổ ngữ cảnh",
-  "modelContextChip": "Mô hình · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Tiếp tục",
   "conversationMode": "Chế độ",
   "cookieRulesCount": "{count} quy tắc cookie",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Tạo pull request",
   "createdByMe": "Do tôi tạo",
   "currentParticipants": "Người tham gia hiện tại",
-  "customSystemPrompt": "Lời nhắc hệ thống tùy chỉnh cho agent này...",
   "daysAgo": "{count, plural, =1{1 ngày trước} other{{count} ngày trước}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Vô hiệu hóa",
   "delete": "Xóa",
-  "deleteAgent": "Xóa agent",
-  "deleteAgentConfirm": "Xóa \"{name}\"? Không thể hoàn tác.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Xóa không gian",
   "deleteConfirmName": "Xóa \"{name}\"?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Runner đã phát hiện",
-  "detectingAdapters": "Đang phát hiện adapter…",
   "detectingInputDevices": "Đang phát hiện thiết bị nhập…",
   "detectionFailed": "Phát hiện thất bại: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "vd. control-center",
   "egPlatform": "vd. Platform",
   "egSamuelAlev": "vd. SamuelAlev",
-  "egSoftwareArchitect": "vd. Software Architect",
   "egTheVerge": "vd. The Verge",
-  "egTokenLimit": "vd. 128000",
   "embeddingInstallFailed": "Cài đặt thất bại: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Bật thông báo",
   "enableSandboxing": "Bật sandboxing",
   "enabled": "Đã bật",
-  "errorCreatingAgent": "Lỗi khi tạo agent: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Lỗi khi xóa agent: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Lỗi: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Thất bại",
   "failedToLoad": "Không thể tải",
-  "failedToLoadAgents": "Không thể tải agents: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Không thể tải feed: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Tệp",
-  "filterAgents": "Lọc agents...",
   "filterFilesHint": "Lọc tệp…",
   "filterLists": "Lọc danh sách",
   "filterSkillsPlaceholder": "Lọc kỹ năng…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Mời",
-  "inviteAgent": "Mời agent",
   "isolateAgentExecution": "Cô lập quá trình chạy agent.",
   "justNow": "Vừa xong",
   "keepSandboxing": "Giữ sandbox",
   "keybindingAddRepository": "Thêm kho lưu trữ",
   "keybindingCommandPalette": "Bảng lệnh",
   "keybindingFocusSearch": "Tập trung ô tìm kiếm",
-  "keybindingNewAgent": "Agent mới",
   "keybindingNewWorkspace": "Không gian làm việc mới",
   "keybindingNextArticle": "Bài tiếp theo",
   "keybindingNextSpace": "Không gian tiếp theo",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Ít hơn",
   "letsPluginTools": "Hãy kết nối công cụ của bạn.",
   "level": "Mức",
-  "loadingAgents": "Đang tải agent…",
   "loadingModels": "Đang tải mô hình…",
-  "loadingProviders": "Đang tải nhà cung cấp…",
   "logLevel": "Mức nhật ký",
   "logs": "Nhật ký",
   "low": "Thấp",
@@ -2222,10 +2150,71 @@
   "mcpServer": "Máy chủ MCP",
   "medium": "Trung bình",
   "memoryDataHint": "Thông tin và chính sách sẽ xuất hiện ở đây khi agent làm việc.",
-  "memoryLabel": "Bộ nhớ",
   "merge": "Hợp nhất",
   "merged": "Đã hợp nhất",
   "messagePlaceholder": "Tin nhắn… (@ để nhắc, / cho lệnh)",
+  "runSettingsDialogTitle": "Mô hình và mức suy luận",
+  "runSettingsSearchHint": "Tìm mô hình",
+  "runSettingsUseDefault": "Dùng mặc định của không gian làm việc",
+  "runSettingsNoDefault": "Chưa đặt mặc định cho không gian làm việc",
+  "runSettingsNoModels": "Chưa có mô hình nào. Hãy kết nối một nhà cung cấp trong Cài đặt.",
+  "runSettingsEffort": "Mức suy luận",
+  "runSettingsEffortSemantics": "Mức suy luận cho {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Chọn mô hình",
+  "composerProviderSignInChip": "Đăng nhập vào nhà cung cấp",
+  "composerProviderMissingChip": "Chưa có mô hình khả dụng",
+  "composerProviderNoticeOwner": "Chưa có mô hình nào chạy được trong không gian làm việc này. Hãy đăng nhập vào nhà cung cấp mô hình để trò chuyện với agent.",
+  "composerProviderNoticeMember": "Chưa có mô hình nào chạy được trong không gian làm việc này. Hãy nhờ chủ sở hữu máy chủ đăng nhập vào nhà cung cấp mô hình để bạn có thể trò chuyện với agent.",
+  "composerProviderNoticeAction": "Mở nhà cung cấp",
+  "composerProviderSendBlocked": "Chưa có mô hình nào chạy được trong không gian làm việc này",
+  "composerModelsUnknownNotice": "Không đọc được danh sách mô hình mà không gian làm việc này có thể chạy. Bạn vẫn có thể gửi tin nhắn.",
+  "composerProviderCheckAgain": "Kiểm tra lại",
+  "runSettingsModelsUnreadable": "Lúc này không đọc được danh sách mô hình từ các nhà cung cấp, nên chưa thể liệt kê mô hình nào. Hãy thử lại.",
+  "runSettingsLanesUnread": "Không đọc được mô hình của {lanes}.",
+  "runSettingsChipSemantics": "Mô hình: {model}. Đổi mô hình và mức suy luận",
+  "runSettingsChipSemanticsEffort": "Mô hình: {model}, mức suy luận: {effort}. Đổi mô hình và mức suy luận",
+  "runSettingsDefaultTooltip": "{label} (mặc định của không gian làm việc)",
+  "refusalConversationArchived": "Hội thoại này đã được lưu trữ. Hãy bỏ lưu trữ để khởi động lại agent.",
+  "refusalSpaceArchived": "Không gian này đã được lưu trữ. Hãy bỏ lưu trữ để khởi động lại agent.",
+  "runSettingsBecameWorkspaceDefault": "Mô hình này giờ là mặc định của không gian làm việc. Thay đổi trong Cài đặt → Không gian làm việc → Mô hình.",
+  "childStateHeld": "Đang giữ",
+  "childStateWaiting": "Đang chờ",
+  "runSettingsMissing": "Hãy chọn mô hình cho cuộc trò chuyện này trước",
+  "refusalAgentDepthExceeded": "Hội thoại con ở mức sâu nhất này không thể bắt đầu thêm hội thoại con khác.",
+  "refusalAgentRosterFull": "Hội thoại này đã có đủ số hội thoại con tối đa. Hãy đóng một hội thoại trước.",
+  "refusalAgentMessageTooLong": "Tin nhắn này quá dài để gửi cho agent.",
+  "refusalAgentRateLimited": "Gửi quá nhiều tin nhắn cho agent đó cùng lúc. Hãy đợi một chút rồi thử lại.",
+  "refusalAgentReplyCycle": "Các agent này đang chờ lẫn nhau.",
+  "refusalAgentBadReply": "Câu trả lời này không khớp với câu hỏi đang mở nào.",
+  "refusalAgentQuestionAnswered": "Câu hỏi này đã có câu trả lời.",
+  "refusalAgentTitleTaken": "Đã có hội thoại con khác ở đây mang tiêu đề đó.",
+  "refusalAgentTitleInvalid": "Tiêu đề hội thoại con phải có từ 1 đến 80 ký tự và không được là parent, all hoặc you.",
+  "refusalAgentUnknownTitle": "Không có hội thoại con nào ở đây mang tiêu đề đó.",
+  "refusalAgentChildClosed": "Hội thoại con đó đã đóng và không nhận thêm tin nhắn nào.",
+  "refusalConversationNotChild": "Chỉ có thể dừng hoặc đóng hội thoại con theo cách này.",
+  "refusalConversationChildMode": "Không thể đổi chế độ của hội thoại con.",
+  "refusalConversationChildTarget": "Không thể dùng hội thoại con ở đây. Hãy chọn hội thoại mà nó thuộc về.",
+  "refusalConversationChildArchive": "Hội thoại con được lưu trữ cùng hội thoại mà nó thuộc về. Hãy đóng nó thay vì lưu trữ.",
+  "refusalPlanAlreadyDecided": "Kế hoạch này đã được phê duyệt, từ chối hoặc thay thế.",
+  "refusalPipelineRunNotYours": "Chỉ người mà lần chạy này thay mặt mới có thể thay đổi nó.",
+  "refusalPipelineCapInvalid": "Giới hạn mới phải cao hơn giới hạn hiện tại và số tiền đã chi, và không vượt quá {ceiling}.",
+  "refusalPipelineCapChanged": "Ai đó đã nâng giới hạn trước. Hãy kiểm tra giới hạn mới rồi thử lại.",
+  "refusalWorkspaceSettingReserved": "Máy chủ giữ cài đặt này; không thể thay đổi tại đây.",
+  "refusalAgentTurnCeiling": "Hội thoại này và các hội thoại con của nó đã gửi đủ số tin nhắn mà một lượt cho phép. Hãy thử lại sau khi lượt tiếp theo của hội thoại chính bắt đầu.",
+  "refusalAgentBusBusy": "Hội thoại này và các hội thoại con của nó đang bận. Hãy thử lại sau ít phút.",
+  "refusalRunSettingsUnavailable": "Không gian làm việc này không còn chạy được mô hình đó. Hãy chọn mô hình khác rồi thử lại.",
+  "refusalRunSettingsDefaultUnavailable": "Mô hình mặc định của không gian làm việc không thể chạy trên máy chủ này. Hãy chọn một mô hình cho hội thoại này, hoặc đổi mặc định trong Cài đặt → Không gian làm việc → Mô hình.",
+  "refusalModelOverrideInvalid": "Máy chủ này không nhận ra mô hình đó. Hãy chọn một mô hình trong danh sách.",
+  "refusalWorkspaceBudgetInvalid": "Ngân sách này không hợp lệ. Hãy kiểm tra giới hạn hàng tháng và ngưỡng cảnh báo.",
+  "refusalGoalCheckerUnavailable": "Không gian làm việc này không thể chạy mô hình kiểm tra đó. Hãy chọn bộ kiểm tra khác.",
+  "refusalConversationChildFork": "Không thể nhân bản hội thoại con. Hãy nhân bản hội thoại chính thay thế.",
+  "refusalApprovalAuthorityRequired": "Chỉ người mà agent này làm việc cho, hoặc quản trị viên không gian làm việc, mới có thể trả lời yêu cầu này.",
+  "refusalPersonAnswersEveryTime": "Loại hành động này luôn hỏi. Quy tắc không thể cho phép nó.",
+  "raiseCapAtMaximum": "{cap} là giới hạn cao nhất mà một lần chạy có thể có.",
+  "refusalTicketAlreadyStarted": "Phiếu này đã được bắt đầu bằng AI.",
+  "refusalTicketClosed": "Không thể bắt đầu bằng AI cho phiếu đã đóng.",
+  "refusalTicketSpaceMissing": "Phiếu này không có không gian nào để bắt đầu hội thoại.",
   "navConversations": "Không gian",
   "microphonePermissionDenied": "Quyền microphone bị từ chối.",
   "minutesAgo": "{count, plural, =1{1 phút trước} other{{count} phút trước}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Thêm",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Tên",
-  "nameAndTitleRequired": "Cần có tên và tiêu đề.",
   "nameAndUrlRequired": "Cần có tên và URL",
   "nameLabel": "Tên",
   "nativeSandboxAvailable": "Sandbox gốc khả dụng trên {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Chưa chọn không gian làm việc hoặc repo.",
   "noActiveWorkspaceCreate": "Không có không gian làm việc đang dùng",
   "noActiveWorkspaceGithub": "Không có không gian làm việc với repo GitHub.",
-  "noAgents": "Không có agent",
   "noArticlesYet": "Chưa có bài viết",
   "noArticlesYetBody": "Bài viết từ nguồn của bạn sẽ xuất hiện ở đây.",
   "noExecutionLogsYet": "Chưa có nhật ký thực thi",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Không có Google Fonts khớp.",
   "noMemoryData": "Chưa có dữ liệu bộ nhớ",
   "noMessagesYet": "Chưa có tin nhắn",
-  "noModelsAdvertised": "Adapter này chưa công bố model nào.",
   "noOpenPullRequests": "Không có pull request đang mở",
   "noPolicies": "Chưa có chính sách",
   "noReposInWorkspaceYet": "Chưa có kho lưu trữ trong không gian làm việc này",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Các bài viết bạn lưu sẽ xuất hiện ở đây.",
   "noSystemFonts": "Không phát hiện font hệ thống.",
   "noWorkingMemory": "Chưa có ghi chú bộ nhớ làm việc.",
-  "noneAllRoles": "Không (tất cả vai trò)",
   "notAvailable": "Không khả dụng",
   "notConfiguredLabel": "Chưa cấu hình.",
   "notFoundLabel": "Không tìm thấy",
@@ -2552,7 +2537,6 @@
   "openLabel": "Mở",
   "openOnGithub": "Mở trên GitHub",
   "openStatus": "Mở",
-  "optionalPersonaDescription": "Mô tả persona tùy chọn",
   "otherLabel": "Khác",
   "ownerOrganization": "Chủ sở hữu / Tổ chức",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Đã đạt",
   "pasteValueHere": "Dán giá trị vào đây",
-  "persona": "Persona",
   "policies": "Chính sách",
   "policiesHint": "Chính sách sẽ xuất hiện ở đây khi agent thăng cấp dữ kiện.",
   "policy": "Chính sách",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Không có quyền",
-  "reportsTo": "Báo cáo cho",
   "reposCount": "Kho lưu trữ ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Yêu cầu thay đổi",
   "requested": "Đã yêu cầu",
   "requestedChanges": "Thay đổi được yêu cầu",
-  "requiredRoleOptional": "Vai trò bắt buộc (tùy chọn)",
   "requirements": "Yêu cầu",
   "reset": "Đặt lại",
   "resolved": "Đã giải quyết",
@@ -2687,7 +2668,6 @@
   "running": "Đang chạy",
   "runningLabel": "đang chạy",
   "runs": "Lần chạy",
-  "runsLabel": "Lần chạy",
   "sandboxBackendNativeLabel": "Sandbox gốc",
   "sandboxBackendMicrovmLabel": "VM khép kín",
   "sandboxBackendNoneLabel": "Không cô lập",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Tìm GIF",
   "searchGifsHint": "Tìm trên KLIPY",
   "searchInDiffHint": "Tìm trong diff…",
-  "searchOrTypeModel": "Tìm hoặc nhập tên model…",
   "searchPlaceholder": "Tìm kiếm…",
   "searching": "Đang tìm…",
   "secondsAgo": "{count, plural, =1{1 giây trước} other{{count} giây trước}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Chọn adapter",
-  "selectAdapterFirst": "Hãy chọn adapter trước",
-  "selectAgentToReportTo": "Chọn agent để báo cáo…",
-  "selectAnAgent": "Chọn một agent",
   "selectConversation": "Chọn cuộc hội thoại",
   "selectLabel": "Chọn",
-  "selectRunner": "Chọn runner",
   "semanticSearch": "Tìm kiếm ngữ nghĩa",
   "send": "Gửi",
   "sendFirstMessage": "Gửi tin nhắn đầu tiên",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Nguồn",
+  "skillsGroupWorkspace": "Không gian làm việc",
+  "skillsGroupRepositories": "Kho lưu trữ",
+  "skillsRepoSkillReadOnly": "Kỹ năng này nằm trong {repo}, nên thay đổi ở đó. Mọi lần chạy trong không gian làm việc này đều có thể dùng nó.",
   "skillSourcesDisclaimer": "Skill được cài từ các kho GitHub bạn thêm. Siêu dữ liệu kho không đáng tin — kết quả quét antivirus mới là tín hiệu an toàn thực sự.",
   "skillSourcesEmpty": "Không có kho skill",
   "skillSourcesEmptyHint": "Thêm kho GitHub để duyệt skill.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "Đã cách ly",
   "skillPreviewVerdictWarn": "Cảnh báo",
   "skillQuarantineWarning": "Skill này đã bị bộ quét cách ly. Cài đặt sẽ chạy mã trên máy của bạn. Chỉ tiếp tục nếu bạn tin nguồn và đã xem các phát hiện.",
-  "skillDetachedFromAgents": "Đã cách ly và tách khỏi agent: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Chưa quét",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Thủ công",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Kết nối",
   "onboardingStepWorkspace": "Không gian làm việc",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Giọng nói",
   "stop": "Dừng",
   "stopped": "Đã dừng",
-  "strictIdentityCheck": "Kiểm tra danh tính nghiêm ngặt",
   "success": "Thành công",
   "successLabel": "Thành công",
   "suggestion": "Đề xuất",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Mặc định hệ thống",
   "systemFonts": "Phông chữ hệ thống",
   "systemPrompt": "Prompt hệ thống",
-  "systemPromptLabel": "Prompt hệ thống",
   "talkToControlCenter": "Nói chuyện với Control Center.",
   "taskMentionSection": "Tác vụ",
   "testLabel": "Kiểm thử",
@@ -2994,7 +2960,6 @@
   "unavailable": "Không khả dụng",
   "unifiedDiff": "Diff gộp",
   "unknownAuthor": "Không xác định",
-  "unnamedAgent": "Agent chưa đặt tên",
   "updateLabel": "Cập nhật",
   "updateToken": "Cập nhật token",
   "updatedDaysAgo": "Cập nhật {count} ngày trước",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "vd. Sprint review",
   "meetingTemplateInstructionsLabel": "Hướng dẫn",
   "meetingTemplateInstructionsHint": "AI nên cấu trúc và nhấn mạnh ghi chú này thế nào?",
+  "agentAssistant": "Trợ lý",
   "workingMemory": "Bộ nhớ làm việc",
   "workspaceName": "Tên không gian làm việc",
   "workspaceScopedSkills": "Tệp skill theo không gian làm việc được gắn vào agent.",
   "workspaces": "Không gian làm việc",
-  "writePrivateNotes": "Viết ghi chú riêng, nhận xét, kế hoạch...",
+  "conversationWorkingMemoryHint": "Ghi chú, quan sát và kế hoạch mà các lần chạy của cuộc trò chuyện này giữ lại giữa các lượt…",
   "writeSkillContent": "Viết nội dung skill tại đây (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 năm trước} other{{count} năm trước}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Để trống nếu không giới hạn. Các lần chạy thêm chờ trong hàng đợi và bắt đầu khi có chỗ trống.",
   "pipelineRunSettingsMaxParallelHint": "Không giới hạn",
   "pipelineRunSettingsMaxParallelInvalid": "Nhập số nguyên từ 1 trở lên, hoặc để trống nếu không giới hạn.",
+  "pipelineRunSettingsCostCap": "Giới hạn chi phí mỗi lần chạy",
+  "pipelineRunSettingsCostCapHint": "Không giới hạn",
+  "pipelineRunSettingsCostCapHelp": "Tính bằng đô la. Lần chạy nào đạt đến mức này sẽ bị giữ lại cho đến khi ai đó nâng giới hạn. Để trống nếu không giới hạn.",
+  "pipelineRunSettingsCostCapInvalid": "Nhập số tiền lớn hơn 0, tối đa {ceiling}, hoặc để trống.",
   "pipelineRunSettingsInputsTitle": "Đầu vào",
   "pipelineRunSettingsAddInput": "Thêm đầu vào",
   "pipelineRunSettingsNoInputs": "Chưa có đầu vào.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Nhóm",
-  "teamsAddTeam": "Thêm nhóm",
-  "teamsLoadError": "Không tải được nhóm",
-  "teamsEmptyTitle": "Chưa có nhóm",
-  "teamsEmptyDescription": "Gom các agent thành nhóm để công việc giao cho nhóm đi qua trưởng nhóm rồi được phân công.",
-  "teamCreateTitle": "Nhóm mới",
-  "teamEditTitle": "Sửa nhóm",
-  "teamNameLabel": "Tên nhóm",
-  "teamNameHint": "vd. Frontend",
-  "teamDescriptionLabel": "Mô tả",
-  "teamDescriptionHint": "Nhóm này chịu trách nhiệm việc gì",
-  "teamLeaderLabel": "Trưởng nhóm",
-  "teamLeaderHelp": "Người điều phối nhận công việc giao cho nhóm và phân công cho thành viên phù hợp nhất.",
-  "teamNoLeader": "Không có trưởng nhóm",
-  "teamInstructionsLabel": "Hướng dẫn vận hành",
-  "teamInstructionsHelp": "Được thêm vào briefing của trưởng nhóm — quy ước nhóm, quy tắc leo thang, giọng điệu.",
-  "teamInstructionsHint": "Không bắt buộc",
-  "teamSaved": "Đã lưu nhóm",
-  "teamMembersError": "Không tải được thành viên",
-  "teamMemberCount": "{count, plural, =0{Không có thành viên} =1{1 thành viên} other{{count} thành viên}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Thêm thành viên",
-  "teamAddMemberTitle": "Thêm thành viên",
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Mọi agent đều đã trong nhóm này.",
-  "teamRemoveMember": "Gỡ khỏi nhóm",
-  "teamLeaderBadge": "Trưởng nhóm",
-  "teamUnknownAgent": "Agent không xác định",
-  "teamMembersEmpty": "Chưa có thành viên",
-  "teamMembersEmptyDescription": "Thêm agent để trưởng nhóm có người giao việc.",
-  "teamSelectPrompt": "Chọn nhóm",
-  "teamSelectPromptDescription": "Chọn một nhóm từ danh sách, hoặc tạo nhóm mới.",
-  "teamDeleteTitle": "Xóa nhóm?",
-  "teamDeleteBody": "{name} sẽ bị xóa. Các agent trong nhóm không bị ảnh hưởng.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Có trưởng nhóm",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Trình soạn kéo thả cho các quy trình điều phối agent.",
+  "pipelinesSubtitle": "Trình soạn kéo thả cho các quy trình nối các lần chạy agent, bước kiểm tra và phê duyệt.",
   "pipelinesNew": "Quy trình mới",
   "pipelinesEmpty": "Chưa có quy trình. Tạo một quy trình để bắt đầu.",
   "pipelineBuiltInBadge": "Có sẵn",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Bộ kích hoạt",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Thêm bộ kích hoạt",
-  "pipelineOnEvent": "Khi có sự kiện",
   "nodeConfigTitle": "Cấu hình nút",
   "nodeConfigLabel": "Nhãn",
   "nodeConfigRoomFromNode": "Được mở bởi {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Giá trị khởi đầu được truyền cho pipeline được gọi. Nhập một giá trị, hoặc placeholder trong ngoặc nhọn kép để truyền một giá trị từ lần chạy này. Placeholder đứng riêng sẽ truyền giá trị nguyên vẹn, nên danh sách vẫn là danh sách. Các mục này được ưu tiên hơn khóa đầu vào trùng tên.",
   "nodeConfigCallInputName": "Tên đầu vào",
   "nodeConfigCallInputValue": "Giá trị",
-  "nodeSectionTask": "Agent và prompt",
+  "pipelineNodeSectionPrompt": "Prompt của nút",
+  "pipelineAgentsSection": "Agent",
+  "pipelineAgentsNoneLinked": "Chưa liên kết node Agent nào. Kéo từ cổng của một node Agent tới cạnh dưới của node này để liên kết.",
+  "pipelineAgentsResolved": "Chạy với: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "mô hình mặc định của không gian làm việc",
+  "pipelineAgentModelUnsetDefault": "Mô hình mặc định của không gian làm việc",
+  "pipelineAgentModelUnsetLinked": "Mô hình của các agent được liên kết",
+  "pipelineAgentSkillsAllShort": "mọi kỹ năng",
+  "pipelineAgentSkillsSome": "{count, plural, =0{không có kỹ năng nào} =1{1 kỹ năng} other{{count} kỹ năng}}",
+  "pipelineAgentDefineHere": "Định nghĩa tại đây",
+  "pipelineAgentDefineHereHelp": "Áp dụng thêm lên các node Agent được liên kết: prompt của nó đứng sau prompt của họ, mô hình của nó được ưu tiên, và kỹ năng của nó được cộng thêm vào kỹ năng của họ.",
+  "pipelineAgentsNotAnAgent": "Không phải node Agent của quy trình này",
+  "pipelineAgentsMoveUp": "Chuyển lên",
+  "pipelineAgentsMoveDown": "Chuyển xuống",
+  "pipelineAgentsOpen": "Hiện node",
+  "pipelineAgentsUnlink": "Hủy liên kết",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Kéo tới một node để liên kết agent này",
+  "pipelineAgentTileSemantics": "Node Agent {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Được liên kết với",
+  "pipelineAgentUsedByNone": "Chưa có node nào chạy agent này.",
+  "pipelineAgentName": "Tên",
+  "pipelineAgentNameHint": "Người review",
+  "pipelineAgentPrompt": "Hướng dẫn",
+  "pipelineAgentPromptHelp": "Agent là ai và hoạt động thế nào. Phần này đứng trước prompt của mỗi node chạy nó.",
+  "pipelineAgentPromptHint": "Bạn review pull request về tính đúng đắn và bảo mật.",
+  "pipelineAgentModel": "Mô hình",
+  "pipelineAgentSkills": "Kỹ năng",
+  "pipelineAgentSkillsAll": "Cung cấp mọi kỹ năng",
+  "pipelineAgentSkillsAllHelp": "Bao gồm cả kỹ năng thêm sau.",
+  "pipelineAgentSkillsSearch": "Tìm kỹ năng",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} trên 1 đã chọn} other{{selected} trên {total} đã chọn}}",
+  "pipelineAgentSkillsSelectAll": "Chọn tất cả",
+  "pipelineAgentSkillsSelectNone": "Bỏ chọn tất cả",
+  "pipelineAgentSkillsWorkspaceGroup": "Không gian làm việc",
+  "pipelineAgentSkillsWorkspaceEmpty": "Chưa cài kỹ năng nào của không gian làm việc.",
+  "pipelineAgentSkillsMissingGroup": "Không còn khả dụng",
+  "pipelineIssueAgentMissing": "Nút này chạy một agent nhưng chưa chỉ định tên. Hãy liên kết một nút Agent hoặc tạo một agent ngay tại đây.",
+  "pipelineIssueAgentRefInvalid": "Liên kết “{name}”, không phải node Agent của quy trình này.",
+  "pipelineIssueAgentNodeEmpty": "Node Agent này chưa định nghĩa gì. Hãy đặt hướng dẫn, mô hình hoặc kỹ năng cho nó.",
+  "pipelineIssueAgentNodeUnlinked": "Không có node nào chạy agent này. Hãy liên kết nó với một node chạy agent, hoặc xóa nó.",
+  "pipelineIssueAgentLinkMisplaced": "Node này không chạy agent nên không thể liên kết hay định nghĩa agent.",
+  "pipelineIssueAgentNodeWired": "Nút Agent không bao giờ chạy trong luồng. Hãy liên kết nó với đầu vào agent của một nút thay vì nối dây.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” không phải là tham chiếu kỹ năng hợp lệ.",
+  "pipelineIssueAgentModelIncomplete": "Hãy chọn cả mô hình và nhà cung cấp của nó.",
+  "pipelineIssueError": "Lỗi",
+  "pipelineIssueWarning": "Cảnh báo",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 node cần sửa} other{{count} node cần sửa}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 node cần kiểm tra} other{{count} node cần kiểm tra}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (không khả dụng)",
+  "modelFieldLabel": "Mô hình",
   "nodeSectionGoal": "Ngân sách và hợp đồng",
   "nodeSectionData": "Đầu vào và đầu ra",
   "nodeSectionFlow": "Thời điểm chạy",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Bắt đầu khi",
   "nodeConfigStartWhenAny": "Bất kỳ bước đầu vào nào hoàn thành",
   "nodeConfigStartWhenAll": "Mọi bước đầu vào đã hoàn thành",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Chọn agent…",
   "nodeConfigInputKeys": "Khóa đầu vào (cách nhau bằng dấu phẩy)",
   "nodeConfigInputKeysHelp": "Các khóa trạng thái nút này sử dụng. Dùng để thay thế placeholder trong prompt.",
   "nodeConfigRepos": "Kho cần clone",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Chưa có repository nào trong không gian làm việc này.",
   "ticketingProvider": "Nhà cung cấp phiếu",
-  "connectGitHubAndTicketing": "Kết nối máy chủ mã nguồn để Control Center đọc pull request, issue và đánh giá của bạn. Có thể kết nối thêm nhà cung cấp phiếu. Thông tin xác thực được lưu trên máy chủ của bạn, không phải trên máy này.",
+  "connectGitHubAndTicketing": "Kết nối máy chủ mã nguồn để Control Center đọc pull request, issue và đánh giá của bạn. Thông tin xác thực được lưu trên máy chủ của bạn, không phải trên máy này.",
   "triggerEventTicketAssigned": "Phiếu được gán",
   "triggerEventTicketCreated": "Phiếu được tạo",
   "triggerEventTicketStatusChanged": "Trạng thái phiếu đã đổi",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Một phiếu kết thúc thành công.",
   "triggerTicketFailedHelp": "Một lần chạy tác nhân thất bại và phiếu được đánh dấu thất bại.",
   "triggerTicketCancelledHelp": "Một phiếu bị hủy và sẽ không tiếp tục.",
-  "triggerBudgetCrossedHelp": "Vượt giới hạn chi tiêu của không gian làm việc hoặc tác nhân.",
+  "triggerBudgetCrossedHelp": "Giới hạn chi tiêu của không gian làm việc bị vượt quá.",
   "triggerTicketAssignedHelp": "Một phiếu được gán cho người, tác nhân hoặc nhóm.",
   "triggerMeetingRecordingStoppedHelp": "Bản ghi cuộc họp kết thúc.",
   "triggerSkillUpdatedHelp": "Một kỹ năng được cài hoặc cập nhật.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Gán cho…",
-  "sectionMembers": "Thành viên",
-  "sectionAgents": "Agents",
   "notificationsTitle": "Thông báo",
   "notificationsTooltip": "Thông báo",
   "notificationsEmpty": "Bạn đã xem hết",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Đánh dấu chưa đọc",
   "notificationsEntryActions": "Thao tác thông báo",
   "markAllRead": "Đánh dấu tất cả đã đọc",
-  "teamsNav": "Nhóm",
   "noWorkspace": "Không có không gian làm việc",
   "selectWorkspace": "Chọn không gian làm việc",
   "navMemory": "Bộ nhớ",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Đang tải kiểm tra…",
   "noChecksYet": "Chưa có kiểm tra nào chạy",
   "noChangesToReview": "Không có thay đổi để xem lại",
-  "checksFailingCount": "{count} thất bại",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Hiện thêm",
   "showLess": "Hiện ít hơn",
   "backToPullRequests": "Quay lại pull request",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Đổi tên không gian làm việc và thay đổi biểu tượng — chọn một mục bên trái để chỉnh sửa.",
-  "workspaceCount": "{count, plural, =0{Không có không gian làm việc} =1{1 không gian làm việc} other{{count} không gian làm việc}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Không có repo} =1{1 repo} other{{repos} repo}} · {agents, plural, =0{0 agent} =1{1 agent} other{{agents} agent}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Chưa có kho} =1{1 kho} other{{repos} kho}} · {members, plural, =1{1 thành viên} other{{members} thành viên}}",
+  "workspaceFactMembers": "Thành viên",
   "identity": "Danh tính",
   "uploadImage": "Tải ảnh lên",
   "failedToSaveLogo": "Không lưu được ảnh logo. Hãy đảm bảo ứng dụng có thể đọc tệp đã chọn.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Giữ để dừng ghi",
   "meetingToolbarSemanticLabel": "Thanh công cụ ghi cuộc họp",
   "orchestrate": "Điều phối",
-  "orchestrationUnavailable": "Điều phối không khả dụng",
-  "orchestrationApprove": "Duyệt kế hoạch",
-  "orchestrationReject": "Từ chối",
-  "orchestrationCancel": "Hủy điều phối",
-  "orchestrationRolesSummary": "{count} vai trò — {hires} tuyển mới",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} phiếu con",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Chi phí ước tính: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} phiếu con hoàn tất",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Đề xuất",
-  "orchestrationStatusApproved": "Đã duyệt",
-  "orchestrationStatusExecuting": "Đang thực thi",
-  "orchestrationStatusSynthesizing": "Đang tổng hợp",
-  "orchestrationStatusCompleted": "Hoàn tất",
-  "orchestrationStatusFailed": "Thất bại",
-  "orchestrationStatusCancelled": "Đã hủy",
   "messageFailed": "Chạy thất bại",
   "turnLimitReached": "Đã dừng ở giới hạn lượt — trả lời để tiếp tục",
   "retried": "Đã thử lại",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Hết hạn im lặng (phút)",
-  "silenceTimeoutHint": "vd. 15 — kết thúc lần chạy sau khoảng thời gian này nếu không có đầu ra",
   "transcriptThinking": "Đang suy nghĩ…",
   "transcriptThoughtFor": "Đã suy nghĩ {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Agent",
   "generalSectionTerminals": "Terminal",
   "generalTodosEmpty": "Chưa có việc cần làm",
-  "generalAgentsEmpty": "Không có agent nào đang chạy",
+  "agentsPanelStopChild": "Dừng {title}",
+  "agentMessageKindQuestion": "Câu hỏi",
+  "agentMessageKindAnswer": "Trả lời",
+  "agentMessageKindProgress": "Tiến độ",
+  "agentMessageKindReport": "Báo cáo",
+  "agentMessageRowSemantics": "Tin nhắn từ {from} tới {to}",
+  "agentMessageOpenConversation": "Mở {title}",
   "generalTerminalsEmpty": "Không có terminal nào đang mở",
   "generalSectionBrowsers": "Trình duyệt",
   "generalSectionComputers": "Máy tính",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Điều này hữu ích",
   "feedbackNotHelpful": "Điều này không hữu ích",
-  "modeChat": "Trò chuyện",
+  "modeAgent": "Agent",
   "modePlan": "Kế hoạch",
   "modeReview": "Rà soát",
   "modeOrchestrate": "Điều phối",
+  "modeAgentDescription": "Làm việc trên nhiệm vụ: đọc, chỉnh sửa tệp và chạy lệnh.",
+  "modePlanDescription": "Đọc và đề xuất kế hoạch để bạn phê duyệt. Không thay đổi gì cho đến khi bạn làm vậy.",
+  "modeReviewDescription": "Rà soát công việc và báo cáo các phát hiện. Không thay đổi gì.",
+  "modeOrchestrateDescription": "Giao công việc cho các hội thoại con và giám sát chúng. Tự nó không thể chỉnh sửa tệp hoặc chạy lệnh.",
   "editorTheme": "Chủ đề trình soạn thảo",
   "editorThemeDescription": "Nhập chủ đề màu VS Code để diff và trình soạn thảo nhúng khớp với IDE của bạn.",
   "editorThemePasteHint": "Dán nội dung tệp JSON chủ đề màu VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Đã sao chép liên kết",
   "agentResponding": "Agent đang phản hồi",
   "agentFinished": "Agent đã xong",
-  "harnessConnectProviderForModels": "Kết nối nhà cung cấp để xem mô hình.",
   "providerSignOut": "Đăng xuất",
   "providerWaitingForDeviceCode": "Đang chờ bạn xác nhận mã trên trình duyệt…",
   "providerDeviceCodeHint": "Kiểm tra mã này khớp với mã trên trình duyệt, rồi phê duyệt.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Nhà cung cấp",
-  "selectProviderToLogin": "Chọn nhà cung cấp để đăng nhập",
   "providerLoginFailed": "Đăng nhập thất bại: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Studio kế hoạch",
-  "plansTitle": "Kế hoạch",
-  "plansSubtitle": "Kế hoạch đang hoạt động, tài liệu kế hoạch và playbook",
-  "plansActiveSection": "Kế hoạch đang hoạt động",
-  "plansDocumentsSection": "Tài liệu kế hoạch",
-  "plansPlaybooksSection": "Playbook",
-  "plansNoActive": "Chưa có kế hoạch đang hoạt động.",
-  "plansNoDocuments": "Chưa có tài liệu kế hoạch.",
-  "plansNoPlaybooks": "Chưa có playbook.",
-  "planNotFound": "Không tìm thấy kế hoạch.",
-  "planOpenInStudio": "Mở",
-  "planNodeTitle": "Tiêu đề",
-  "planNodeDescription": "Mô tả",
-  "planNodeDescriptionHint": "Bước này nên làm gì…",
-  "planNodeApplyDescription": "Áp dụng",
-  "planNodeRole": "Vai trò",
-  "planNodeDependencies": "Phụ thuộc vào",
-  "planNodeDependenciesHint": "Thêm phụ thuộc",
-  "planNodeDependencyCount": "{count, plural, =1{1 phụ thuộc} other{{count} phụ thuộc}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Không có phụ thuộc, nên bước này chạy ngay khi kế hoạch bắt đầu",
-  "planNodeOutputSchema": "Lược đồ đầu ra (JSON)",
-  "planNodeEstimate": "Ước tính",
-  "planNodeProvenance": "Xuất xứ",
-  "planNodeAlreadyExecuted": "Đã chạy — chỉnh sửa sẽ rẽ nhánh kế hoạch từ đây.",
-  "planNewNodeTitle": "Bước mới",
-  "planEstimateNoHistory": "Chưa có lịch sử",
-  "planEstimateBlastUnknown": "Phạm vi ảnh hưởng: chưa rõ",
-  "planEstimatePartial": "một phần",
-  "planEstimateAction": "Ước tính",
-  "planEstimateDuration": "Thời lượng {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Phạm vi ảnh hưởng: {files} tệp, {symbols} ký hiệu",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Phê duyệt kế hoạch",
-  "planApproveSelectedNodes": "Phê duyệt mục đã chọn",
   "planReject": "Từ chối",
-  "planCancel": "Hủy lần chạy",
-  "planContinueNode": "Tiếp tục nút",
-  "planTotalNotEstimated": "Chưa ước tính",
-  "planBudgetExceeded": "vượt ngân sách",
-  "planBudgetCeiling": "ngân sách ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Phiên bản",
-  "planNoRevisions": "Chưa có bản sửa đổi.",
-  "planDiffIdentical": "Không có thay đổi.",
-  "planDiffGoalChanged": "Mục tiêu đã đổi",
-  "planDiffBudgetChanged": "Ngân sách đã đổi",
-  "planDiffHeader": "Thay đổi từ v{fromRev} đến v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Đã thêm {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Đã xóa {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Đã sửa {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Đã thêm cạnh: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Đã xóa cạnh: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Đã thêm vai trò: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Đã xóa vai trò: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Đã gán lại vai trò: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Kế hoạch đã lập lại: bạn đã phê duyệt v{approved}, hiện là v{current}. Xem diff trước khi tiếp tục.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Chi phí thực: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Chạy",
-  "planPlaybookDelete": "Xóa playbook",
-  "planPlaybookProposed": "Đã đề xuất kế hoạch — phê duyệt trong Plan Studio.",
-  "planPlaybookAnchorTicket": "Phiếu neo",
-  "planPlaybookPickTicket": "Chọn phiếu…",
-  "planPlaybookProposeRun": "Đề xuất kế hoạch",
-  "planPlaybookRepoHint": "Một id repository",
-  "planPlaybookAgentHint": "Một id agent",
-  "planPlaybookRunTitle": "Chạy {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} tham số",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Gần đây",
   "cheatSheetTitle": "Phím tắt",
   "cheatSheetGlobal": "Toàn cục",
   "cheatSheetThisScreen": "Màn hình này",
   "cheatSheetReservedInBrowser": "Trình duyệt đã dành",
   "keybindingCheatSheet": "Phím tắt",
-  "runPlaybookLabel": "Chạy playbook",
-  "playbooksLabel": "Playbook",
   "keybindingUndo": "Hoàn tác",
   "keybindingRedo": "Làm lại",
   "undone": "Đã hoàn tác",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Phê duyệt và chạy",
-  "planStatusDraft": "Nháp",
   "planStatusProposed": "Kế hoạch",
   "planStatusApproved": "Kế hoạch đã phê duyệt",
   "planStatusRejected": "Kế hoạch bị từ chối",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Mở kế hoạch",
+  "planTabTitle": "Kế hoạch",
+  "planRefineTitle": "Điều chỉnh kế hoạch",
+  "planRefineHint": "Cần thay đổi gì?",
+  "planRejectTitle": "Từ chối kế hoạch",
+  "planRejectReasonHint": "Vì sao? (không bắt buộc)",
+  "planStepsHeading": "Các bước",
+  "planClarificationsHeading": "Thông tin cần làm rõ",
+  "planDependsOn": "Phụ thuộc vào {steps}",
   "modeDegraded": "Suy giảm",
   "modeDegradedTooltip": "Chế độ {mode} trên {adapter} chỉ dựa vào sandbox; các công cụ tệp của chính agent không bị chặn.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Sao chép",
   "artifactCopied": "Đã sao chép tạo tác",
   "artifactsTabLabel": "Tạo tác",
+  "ideTabMemory": "Bộ nhớ",
+  "spaceMemoryEmptyTitle": "Không gian này chưa có bộ nhớ",
+  "spaceMemoryEmptyBody": "Mọi lần chạy trong không gian này đều đọc bộ nhớ trước khi bắt đầu. Hãy ghi lại các quyết định, quy ước và vị trí của mọi thứ, rồi đính kèm các phiếu và tài liệu quan trọng.",
+  "spaceMemoryEmptyReadOnly": "Mỗi lần chạy trong không gian này đều đọc bộ nhớ trước khi bắt đầu. Chưa ai viết nội dung cho nó.",
+  "spaceMemoryWrite": "Viết bộ nhớ",
+  "spaceMemoryEdit": "Sửa",
+  "spaceMemoryEditorHint": "Quyết định, quy ước, vị trí các thứ, câu hỏi còn mở…",
+  "spaceMemoryUpdatedBy": "Cập nhật bởi {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} trên 1 ký tự} other{{count} trên {limit} ký tự}}",
+  "spaceMemoryTooLong": "{over, plural, =1{Vượt quá 1 ký tự so với giới hạn. Hãy giữ bộ nhớ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.} other{Vượt quá {over} ký tự so với giới hạn. Hãy giữ bộ nhớ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.}}",
+  "spaceMemoryReadOnly": "Bạn có thể đọc bộ nhớ này nhưng không thể thay đổi.",
+  "spaceMemoryConflictTitle": "Bộ nhớ đã thay đổi trong lúc bạn đang sửa",
+  "spaceMemoryConflictBody": "So sánh bản đã lưu với bản nháp của bạn, rồi tải bản đã lưu hoặc lưu bản nháp của bạn đè lên nó.",
+  "spaceMemoryConflictLatest": "Bản đã lưu",
+  "spaceMemoryConflictDraft": "Bản nháp của bạn",
+  "spaceMemoryConflictReload": "Tải bản đã lưu",
+  "spaceMemoryConflictOverwrite": "Lưu bản nháp của tôi đè lên",
+  "spaceMemoryAttachmentsTitle": "Đã đính kèm",
+  "spaceMemoryAttachmentsCount": "{count} trên {limit}",
+  "spaceMemoryAttachmentsEmpty": "Đính kèm các phiếu và tài liệu mà mọi lần chạy trong không gian này cần biết.",
+  "spaceMemoryAttach": "Đính kèm",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Bộ nhớ chỉ giữ tối đa 1 tệp đính kèm. Hãy xóa mục đó để đính kèm mục khác.} other{Bộ nhớ chỉ giữ tối đa {limit} tệp đính kèm. Hãy xóa một mục để đính kèm mục khác.}}",
+  "spaceMemoryAttachmentNotReadable": "Bạn không có quyền đọc",
+  "spaceMemoryAttachmentMissing": "Đã xóa hoặc nằm trong thùng rác",
+  "spaceMemoryKindTicket": "Phiếu",
+  "spaceMemoryKindDocument": "Tài liệu",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Đính kèm vào bộ nhớ của không gian",
+  "spaceMemoryPickerSearch": "Tìm phiếu và tài liệu",
+  "spaceMemoryPickerTickets": "Các phiếu",
+  "spaceMemoryPickerDocuments": "Tài liệu",
+  "spaceMemoryPickerNoMatches": "Không có kết quả nào khớp",
+  "spaceMemoryPickerAttached": "Đã đính kèm",
+  "spaceMemoryRefusalConflict": "Bộ nhớ đã thay đổi kể từ khi bạn mở nó. Hãy tải bản đã lưu rồi thử lại.",
+  "spaceMemoryRefusalTooLong": "Bộ nhớ quá dài. Hãy giữ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.",
+  "spaceMemoryRefusalAttachmentsFull": "Bộ nhớ đã giữ tối đa số tệp đính kèm. Hãy xóa một mục trước.",
   "artifactsEmptyTitle": "Chưa có tạo tác",
   "artifactsEmptyBody": "Khi một agent đăng bảng, biểu đồ hoặc sơ đồ tại đây, mục đó sẽ xuất hiện trong danh sách này.",
   "artifactRevisionPickerLabel": "Phiên bản",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "30 ngày qua",
   "obsRangeAll": "Mọi lúc",
   "obsAddFilter": "Thêm bộ lọc",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Mô hình",
   "obsFilterStatus": "Trạng thái",
   "obsFilterRole": "Vai trò",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Lần chạy",
   "obsLegendErrors": "Lỗi",
   "obsAgentsTitle": "Agent",
-  "obsShowAllAgents": "Hiện tất cả {count} agent",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Hiện ít hơn",
+  "obsShowFewerConversations": "Ẩn bớt",
+  "obsConversationsTitle": "Cuộc trò chuyện",
+  "obsShowAllConversations": "{count, plural, =1{Hiện 1 cuộc trò chuyện} other{Hiện tất cả {count} cuộc trò chuyện}}",
+  "obsColConversation": "Cuộc trò chuyện",
+  "obsFilterConversation": "Cuộc trò chuyện",
   "obsRunsTitle": "Lần chạy",
   "obsNoRunsInRange": "Không có lần chạy trong khoảng này",
   "obsColTime": "Thời gian",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Đang chạy",
   "obsStatusCompleted": "Hoàn tất",
   "obsStatusError": "Lỗi",
-  "obsRosterLoadError": "Không tải được danh sách agent.",
   "obsRosterEmpty": "Chưa có agent",
   "obsRosterEmptyDescription": "Gửi một agent và nó sẽ xuất hiện trực tiếp tại đây — trạng thái, công cụ hiện tại, token, chi phí.",
   "obsKillAgent": "Dừng agent",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Nơi không gian làm việc này chi tiêu, theo vai trò agent",
   "obsRoleMain": "Chính",
   "obsRoleSubagents": "Subagent",
-  "obsRoleAdvisor": "Cố vấn",
-  "obsRoleCaption": "Chính: {main} · subagent: {sub} · cố vấn: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Chính: {main} · subagent: {sub}",
   "obsTotal": "Tổng",
   "obsTokenModelTitle": "Mô hình token (5 trục)",
   "obsTokenModelSubtitle": "Mọi token không gian làm việc này đã dùng, theo trục",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Nhàn rỗi",
-  "obsAgentStatusParked": "Đỗ",
-  "obsAgentStatusAborted": "Đã hủy",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "Chưa có kiểm tra nào chạy trên commit này.",
   "checksSummaryRunning": "{count, plural, =1{Đang chạy — 1 job} other{Đang chạy — {count} job}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Review ở mức khác",
   "reviewFindingResolve": "Đã sửa",
   "reviewFindingResolveHint": "Đánh dấu phát hiện này là đã sửa. Nó không còn tính vào review.",
+  "reviewConfirmerLabel": "Người review {number}",
   "reviewFindingDismiss": "Bỏ qua",
   "reviewFindingDismissHint": "Không phải vấn đề thật. Reviewer sẽ không gắn cờ mẫu này trên các PR sau.",
   "reviewFindingReopen": "Mở lại",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt cho AI agent",
   "reviewCopyAiPrompt": "Sao chép prompt",
   "settingsWorkspaceAdminOnly": "Chỉ quản trị viên không gian làm việc mới được thay đổi.",
+  "settingsModelsTitle": "Mô hình",
+  "settingsModelsDescription": "Mô hình và mức suy luận mà một lần chạy dùng khi không có gì chỉ định, và mô hình mà các tác vụ ngắn dùng.",
+  "settingsModelsDefaultTitle": "Mô hình mặc định",
+  "settingsModelsDefaultDescription": "Cuộc trò chuyện, node quy trình và lịch không chỉ định mô hình sẽ chạy với mô hình này. Một cuộc trò chuyện có thể đổi nó bất cứ lúc nào.",
+  "settingsModelsDefaultUnset": "Chưa đặt",
+  "settingsModelsDefaultMissing": "Khi không có mặc định, một lần chạy không chỉ định mô hình sẽ bị từ chối cho đến khi có người chọn một mô hình.",
+  "settingsModelsSmallTaskTitle": "Mô hình cho tác vụ ngắn",
+  "settingsModelsSmallTaskDescription": "Tiêu đề, tóm tắt và các tác vụ ngắn khác dùng mô hình này. Tự động chọn một mô hình nhanh từ nhà cung cấp của mô hình mặc định.",
+  "settingsModelsSmallTaskAutomatic": "Tự động",
+  "workspaceBudgetTitle": "Ngân sách hàng tháng",
+  "workspaceBudgetDescription": "Mức chi tối đa mà các lần chạy của không gian làm việc này được phép tốn trong một tháng dương lịch, tính theo UTC.",
+  "workspaceBudgetSpentOf": "Đã chi {spent} trên {limit} trong tháng này ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "Đã chi {spent} trong tháng này. Chưa đặt giới hạn.",
+  "workspaceBudgetLimitLabel": "Giới hạn hàng tháng",
+  "workspaceBudgetLimitInvalid": "Nhập số tiền lớn hơn 0, tối đa {max}.",
+  "workspaceBudgetSave": "Lưu giới hạn",
+  "workspaceBudgetRemove": "Xóa giới hạn",
+  "workspaceBudgetHardStopTitle": "Giữ các lần chạy không có người theo dõi ở mức giới hạn",
+  "workspaceBudgetHardStopDescription": "Khi chi tiêu trong tháng này đạt giới hạn, các lần chạy bắt đầu mà không cần ai gõ (lịch, mục tiêu, trả lời pull request, báo cáo từ hội thoại con) sẽ chờ tối đa 7 ngày để có giới hạn cao hơn hoặc sang tháng sau, và agent không thể bắt đầu hội thoại con. Các lần chạy đang diễn ra sẽ hoàn tất, và tin nhắn người dùng gửi vẫn khởi động một lần chạy. Khi tắt, đạt giới hạn chỉ ghi lại một cảnh báo.",
+  "workspaceBudgetBlockedTitle": "Đã đạt giới hạn hàng tháng",
+  "workspaceBudgetBlockedBody": "Các lần chạy không do ai gõ đang chờ, và agent không thể bắt đầu hội thoại con. Hãy nâng hoặc bỏ giới hạn để chúng tiếp tục, hoặc chờ đến tháng sau.",
   "chatMyAccountsTitle": "Tài khoản chat đã liên kết",
   "settingsServerSso": "Đăng nhập một lần",
   "settingsServerSsoDescription": "Đăng nhập SAML và OpenID Connect kèm cấp phát người dùng",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Âm thanh",
   "settingsAudioDescription": "Micro, đọc chính tả, phát hiện cuộc họp và đầu ra cảnh âm.",
   "audioDevicesSection": "Thiết bị âm thanh",
+  "inputProfileSection": "Hồ sơ đầu vào",
+  "inputProfileVoiceIsolation": "Cách ly giọng nói",
+  "inputProfileVoiceIsolationHint": "Giọng bạn được ưu tiên. Nhạc, video và âm thanh khác xung quanh bạn sẽ được giảm nhỏ trước khi phần đọc chính tả và cuộc họp được chuyển thành văn bản.",
+  "inputProfileStudio": "Phòng thu",
+  "inputProfileStudioHint": "Micro thu đúng như hiện có, không xử lý gì thêm. Dành cho phòng yên tĩnh hoặc micro đã tự làm sạch âm thanh.",
+  "inputProfileCustom": "Tùy chỉnh",
+  "inputProfileCustomHint": "Tự chọn cách xử lý âm thanh.",
+  "inputProfileEchoCancellation": "Khử tiếng vọng",
+  "inputProfileEchoCancellationHint": "Loại bỏ âm thanh máy tính này đang phát khỏi micro, để video hoặc cuộc gọi không bị ghi thành lời của bạn.",
+  "inputProfileNoiseSuppression": "Khử tiếng ồn",
+  "inputProfileNoiseSuppressionHint": "Giảm các âm thanh không phải giọng nói trước khi được chuyển thành văn bản.",
   "voiceInputBehaviorSection": "Đọc chính tả và cuộc họp",
   "audioOutputDeviceTitle": "Thiết bị đầu ra",
   "audioOutputDefaultHint": "Mọi âm thanh của ứng dụng phát qua đầu ra mặc định của hệ thống.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Chọn agent",
   "newConversation": "Cuộc trò chuyện mới",
   "untitledConversation": "Cuộc trò chuyện chưa có tiêu đề",
   "conversationTitleOptionalHint": "Tùy chọn — để trống thì mô hình tiêu đề sẽ đặt tên tự động",
   "contentSynthesizerUnavailable": "Không có tác tử Content synthesizer hoặc nó không có trình chạy hoạt động",
-  "conversationNeedsAgent": "Nhắc một tác tử bằng @ để bắt đầu cuộc trò chuyện này",
   "conversationTitleGenerate": "Tạo",
   "conversationTitleNoMessages": "Hãy gửi một tin nhắn trước. Tiêu đề được tạo từ tin nhắn đó.",
   "conversationTitleGenerateFailed": "Không thể tạo tiêu đề. Hãy thử lại.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Định nghĩa công cụ",
   "contextSegmentMcpTools": "MCP và công cụ động",
   "contextSegmentDeferredTools": "Công cụ tải khi cần",
-  "contextSegmentSubagents": "Định nghĩa subagent",
+  "contextSegmentSubagents": "Hội thoại con",
   "contextSegmentMemory": "Bộ nhớ",
   "contextSegmentConversation": "Hội thoại",
   "contextSegmentRunner": "Prompt của trình chạy, công cụ và công việc trong lượt",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Chuyển lên",
   "accountPoolMoveDown": "Chuyển xuống",
   "accountPoolUsingAll": "Chưa gắn gì — mọi tài khoản đều được dùng, theo thứ tự này.",
-  "accountPoolInheriting": "Đang kế thừa tài khoản của không gian làm việc.",
-  "accountPoolResetToWorkspace": "Đặt lại theo tài khoản của không gian làm việc",
   "accountPoolCoolingOff": "hết hạn mức đến {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "tài khoản đã đăng nhập",
-  "agentAccountsTab": "Tài khoản",
-  "agentClaudeAccountsNoticeTitle": "Nhiều tài khoản Claude Code",
-  "agentClaudeAccountsNoticeBody": "Runner này đăng nhập bằng một trong {count} tài khoản Claude Code trên máy này. Chọn tài khoản, hoặc luân phiên giữa chúng, trong tab Tài khoản.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Tài khoản mà các lần chạy của agent này dùng. Mỗi khối bắt đầu bằng cách kế thừa lựa chọn của không gian làm việc.",
-  "agentAccountsNothingToRotate": "Không có gì để luân phiên — hãy kết nối thêm một tài khoản hoặc khóa trước.",
   "failedToPostReply": "Không đăng được phản hồi: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Sửa kho lưu trữ",
   "editSpaceReposTitle": "Kho lưu trữ của không gian",
   "editSpaceReposWarning": "Thêm kho lưu trữ sẽ checkout vào không gian này; gỡ một kho sẽ xóa thư mục của nó.",
-  "agentSectionIdentity": "Danh tính",
-  "agentSectionRuntime": "Runtime",
-  "agentSectionGuardrails": "Rào chắn",
-  "orgChartReportCount": "{count, plural, =1{1 cấp dưới} other{{count} cấp dưới}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Lọc nhóm…",
-  "teamsSummaryWithLeader": "Có trưởng nhóm",
-  "teamCountLabel": "{count, plural, =0{Không có nhóm} =1{1 nhóm} other{{count} nhóm}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Xóa {name} sẽ gỡ hồ sơ, liên kết skill và lịch sử chạy. Không thể hoàn tác.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Đặt lại mặc định",
-  "newAgent": "Agent mới",
   "newSkill": "Skill mới",
   "newItemAction": "Mới",
   "zoomIn": "Phóng to",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Không ghi được bản xuất",
-  "contextCommandNoAgent": "Không có agent trong hội thoại này, nên không có cửa sổ ngữ cảnh để mở",
-  "contextCommandNoSuchAgent": "Không có agent tên “{name}” trong hội thoại này. Thử: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Đã sao chép bản ghi vào bảng tạm",
   "messageQueueHint": "Tiếp tục gõ để xếp hàng thay đổi tiếp theo",
   "steerNow": "Điều hướng",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Gắn tài khoản khác trong cài đặt tài khoản của tác tử này hoặc của không gian làm việc, hoặc xóa danh sách để dùng tài khoản mặc định. Lượt chạy sẽ tự tiếp tục.",
   "accountPoolAllRemoved": "Mọi tài khoản trong danh sách này đã bị xóa khỏi máy chủ. Hãy gắn tài khoản khác hoặc xóa danh sách.",
   "accountPoolClear": "Xóa danh sách",
-  "selectModel": "Chọn mô hình",
-  "allModels": "Tất cả mô hình",
   "noModelsMatchSearch": "Không có mô hình nào khớp với tìm kiếm của bạn",
-  "useCustomModelId": "Dùng “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Miễn phí",
-  "modelOutputTokens": "{tokens} đầu ra",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} đầu vào / {output} đầu ra trên 1M token",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Mức suy luận: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Hỗ trợ mức suy luận",
   "profileTeamMembers": "Thành viên: {count}",
   "noPrsByTeamInWorkspace": "Không có pull request nào của {team} trong không gian làm việc này",
   "profilePrStateFilterLabel": "Lọc pull request theo trạng thái",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Hộp thoại này sẽ tự đóng khi quá trình đăng nhập hoàn tất.",
   "claudeSignInClosesItselfAll": "Hộp thoại này sẽ tự đóng khi tất cả tài khoản đã đăng nhập.",
   "transcriptClaudeSignInExpiredTitle": "Phiên đăng nhập Claude Code đã hết hạn",
-  "transcriptClaudeSignInExpiredBody": "Lần chạy đã dừng vì tài khoản của nó không còn xác thực được. Hãy đăng nhập lại rồi thử lại lượt này.",
+  "transcriptClaudeSignInExpiredBody": "Lần chạy đã dừng vì không có tài khoản Claude Code nào đăng nhập, hoặc đăng nhập không còn hoạt động. Hãy đăng nhập trong Cài đặt → Máy chủ → Nhà cung cấp mô hình, rồi thử lại lượt này.",
   "transcriptSignInExpiredTitle": "Phiên đăng nhập nhà cung cấp đã hết hạn",
-  "transcriptSignInExpiredBody": "Lần chạy đã dừng vì thông tin xác thực của nhà cung cấp không còn hoạt động. Hãy kết nối lại trong Cài đặt → Nhà cung cấp rồi thử lại lượt này.",
+  "transcriptSignInExpiredBody": "Lần chạy đã dừng vì thông tin xác thực của nhà cung cấp mô hình không còn hoạt động. Hãy kết nối lại trong Cài đặt → Máy chủ → Nhà cung cấp mô hình, rồi thử lại lượt này.",
   "helpMenuLabel": "Trợ giúp",
   "helpWhatsNew": "Có gì mới",
   "helpReportProblem": "Báo cáo sự cố",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Đã xoay vòng khóa. Mọi người đã đăng nhập qua Connect cần đăng nhập lại.",
   "connectCliLabel": "Từ terminal",
   "onboardingStepSignIn": "Đăng nhập",
+  "onboardingStepTickets": "Phiếu",
+  "onboardingTicketsTitle": "Phiếu của bạn được lưu ở đâu?",
+  "onboardingTicketsSubtitle": "Giữ phiếu trong Control Center, hoặc làm việc với các phiếu mà nhóm bạn đã có trong Linear. Khi dùng Linear, hãy đăng nhập để những việc bạn làm ở đó được thực hiện dưới tên bạn. Bạn có thể thay đổi điều này sau trong Cài đặt → Không gian làm việc → Tích hợp.",
   "onboardingConnectTitle": "Chọn cách mọi người đăng nhập",
   "onboardingConnectSubtitle": "Control Center làm việc với GitHub, Google Calendar, Linear, Slack và tìm kiếm GIF thông qua các ứng dụng đã đăng ký với từng nhà cung cấp. Hãy chọn máy chủ này dùng ứng dụng của ai. Bạn có thể đổi sau trong Cài đặt → Máy chủ → Đăng nhập một lần.",
   "onboardingConnectOwnNext": "Tạo ngay một ứng dụng GitHub cho máy chủ này, hoặc thêm ứng dụng của bạn sau trong Cài đặt → Máy chủ → Đăng nhập một lần.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Bạn",
   "onboardingYouTitle": "Chọn tên người dùng của bạn",
   "onboardingYouSubtitle": "Tên người dùng là cách mọi người nhắc đến bạn và cách công việc của bạn được gắn nhãn. Bạn có thể đổi tên này và tên hiển thị sau trong Cài đặt → Bạn → Hồ sơ.",
+  "onboardingWorkspaceSubtitle": "Đặt tên cho không gian làm việc đầu tiên: một dự án, một nhóm hoặc một sáng kiến. Bạn có thể thêm logo ngay bây giờ và liên kết kho lưu trữ sau trong Cài đặt → Không gian làm việc → Kho lưu trữ.",
+  "onboardingSandboxSubtitle": "Agent chạy trong sandbox nên không thể chạm vào phần còn lại của máy bạn. Bạn có thể bỏ qua bây giờ và bật sau trong Cài đặt → Máy chủ → Sandbox.",
+  "onboardingVoiceSubtitle": "Chọn một mô hình giọng nói và cài đặt để đọc chính tả vào ô soạn tin. Parakeet TDT v3, mô hình được đề xuất, nhanh và đa ngôn ngữ, và chạy trên máy chủ của bạn. Bạn có thể bỏ qua bây giờ và bật sau trong Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp.",
   "signInErrorAccountAlreadyBound": "Tài khoản {provider} này đã được kết nối với người khác trên máy chủ này. Hãy đăng nhập bằng một tài khoản {provider} khác.",
   "forgeTokenExpiresOn": "Token hết hạn {date}",
   "forgeTokenExpiredOn": "Token đã hết hạn {date}. Dán token mới để tiếp tục hoạt động.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Nhập URL http hoặc https, không có tên người dùng, mật khẩu hoặc #fragment.",
   "mcpServerEnvLabel": "Biến môi trường",
   "mcpServerHeadersLabel": "Tiêu đề",
+  "mcpServerOauthClientTitle": "Client OAuth",
+  "mcpServerOauthClientDescription": "Chỉ dành cho máy chủ chỉ cho phép đăng nhập từ client đã được đăng ký trước. Để trống thì Control Center sẽ tự đăng ký.",
+  "mcpServerOauthClientSecretStored": "Đã lưu một bí mật. Nhập bí mật mới để thay thế.",
+  "mcpServerOauthClientInvalid": "Nhập id client không có khoảng trắng. Bí mật client cần có id client.",
+  "mcpServerRegistrationRefused": "Máy chủ này chỉ đăng nhập client đã được đăng ký trước. Hãy sửa máy chủ và nhập id client OAuth.",
   "mcpServerSecretsDescription": "Giá trị được lưu như bí mật và sẽ không hiển thị lại.",
   "mcpServerHeadersExample": "Ví dụ: tiêu đề Authorization với bearer token.",
   "mcpServerEnvAdd": "Thêm biến",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Máy chủ không biết một trong các giới hạn này.",
   "codeModeRefusedLimitOutOfRange": "Một trong các giới hạn này nằm ngoài mức máy chủ cho phép.",
   "codeModeRefusedUnknownSetting": "Máy chủ không nhận ra cài đặt đó.",
+  "runsPageTitle": "Lần chạy",
+  "runsPageSubtitle": "Mọi lần chạy của agent trong không gian làm việc này, mới nhất trước: chạy trên gì, kết thúc thế nào và nhật ký của nó.",
+  "runsFilterSpace": "Không gian",
+  "runsFilterConversation": "Cuộc trò chuyện",
+  "runsFilterRole": "Vai trò",
+  "runsFilterChildrenOf": "Hội thoại con của {title}",
+  "runsFilterModel": "Mô hình",
+  "runsFilterStatus": "Trạng thái",
+  "runsFilterEndReason": "Cách kết thúc",
+  "runsFilterAll": "Tất cả",
+  "runsFilterClear": "Xóa bộ lọc",
+  "runsEmpty": "Không có lần chạy nào khớp",
+  "runsEmptyDescription": "Lần chạy sẽ hiện ở đây ngay khi một agent bắt đầu làm việc.",
+  "runsLoadOlder": "Tải các lần chạy cũ hơn",
+  "runsAllLoaded": "Không còn lần chạy cũ hơn",
+  "runsLoadOlderFailed": "Không tải được các lần chạy cũ hơn: {reason}",
+  "runsRowLabel": "Lần chạy trong {conversation}, {status}, bắt đầu {started}",
+  "runsDurationRunning": "Đang chạy",
+  "runEndCompleted": "Hoàn tất",
+  "runEndError": "Thất bại",
+  "runEndStoppedByUser": "Người dùng đã dừng",
+  "runEndBudget": "Đã chạm giới hạn ngân sách",
+  "runEndSilence": "Im lặng quá lâu",
+  "runEndUsageLimit": "Giới hạn sử dụng",
+  "runEndServerStopped": "Máy chủ đã dừng",
+  "runEndArchived": "Đã dừng: hội thoại đã được lưu trữ",
+  "runDetailBack": "Tất cả lần chạy",
+  "runDetailNotFound": "Lần chạy này không khả dụng",
+  "runDetailStarted": "Bắt đầu",
+  "runDetailEnded": "Đã kết thúc",
+  "runDetailDuration": "Thời lượng",
+  "runDetailModel": "Mô hình",
+  "runDetailEndReason": "Cách kết thúc",
+  "runDetailConversation": "Cuộc trò chuyện",
+  "runDetailOpenConversation": "Mở cuộc trò chuyện",
+  "runDetailError": "Lỗi",
+  "runDetailSummary": "Tóm tắt",
+  "runDetailParent": "Được khởi động bởi",
+  "runDetailChildren": "Các lần chạy nó khởi động",
+  "runDetailTranscript": "Bản ghi",
+  "runDetailRawLog": "Nhật ký gốc",
+  "runDetailLogPath": "Tệp nhật ký",
+  "runDetailCopyLogPath": "Sao chép đường dẫn nhật ký",
+  "runDetailNoLog": "Lần chạy này không ghi nhật ký",
+  "runDetailLogTrimmed": "Máy chủ đã cắt bớt các dòng cũ hơn",
+  "runDetailLogFailed": "Không đọc được nhật ký",
+  "runDetailRecord": "Lần chạy",
+  "agentsPanelViewLogs": "Xem nhật ký",
+  "observabilityRunsButton": "Lần chạy",
+  "paletteRuns": "Các lượt chạy của agent",
   "codeExecutionsTitle": "Thực thi code",
   "codeExecutionsSubtitle": "Các tập lệnh agent đã chạy trong không gian làm việc này, cùng mọi lệnh gọi công cụ chúng đã thực hiện.",
   "codeExecutionsEmpty": "Chưa có tập lệnh nào chạy ở đây.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 kết quả} other{{count} kết quả}}",
   "codeExecutionsScopeRun": "Tập lệnh từ một lần chạy",
   "codeExecutionsScopeConversation": "Tập lệnh từ một cuộc trò chuyện",
-  "codeExecutionsScopeAgent": "Tập lệnh của một agent",
   "codeExecutionsShowAll": "Hiện tất cả",
   "codeExecutionUntitled": "Tập lệnh không có tên",
   "codeExecutionRecord": "Bản ghi",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Bắt đầu",
   "codeExecutionFactDuration": "Thời lượng",
   "codeExecutionFactCalls": "Lệnh gọi công cụ",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Chạy qua",
   "codeExecutionSurfaceHarness": "Agent tích hợp",
   "codeExecutionSurfaceMcp": "Agent bên ngoài",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Bộ nhớ cao nhất",
   "codeExecutionOpenConversation": "Mở cuộc trò chuyện",
   "codeExecutionRunScripts": "Tập lệnh trong lần chạy này",
-  "codeExecutionAgentScripts": "Tập lệnh của agent này",
   "codeExecutionScript": "Tập lệnh",
   "codeExecutionConsole": "Console",
   "codeExecutionOutputTruncated": "Đầu ra đã được cắt để vừa với phần được giữ lại.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Đánh giá mục tiêu",
   "wakeOriginSchedule": "Lịch",
   "wakeOriginWatch": "Theo dõi",
-  "wakeOriginReplyFrom": "Phản hồi từ {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Phản hồi từ hội thoại cha} other{Phản hồi từ {agent}}}",
   "wakeOriginReply": "Phản hồi",
-  "wakeOriginMessageFrom": "Tin nhắn từ {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Tin nhắn từ hội thoại cha} other{Tin nhắn từ {agent}}}",
   "wakeOriginMessage": "Tin nhắn",
-  "wakeOriginWorkFinishedBy": "Công việc đã xong từ {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Công việc đã xong từ hội thoại cha} other{Công việc đã xong từ {agent}}}",
   "wakeOriginWorkFinished": "Công việc đã xong",
   "wakeOriginLimitReset": "Đặt lại giới hạn",
   "wakeOriginRecovery": "Khôi phục",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Đánh giá cải tiến",
   "wakeKindStopped": "Bị giữ vì một người đã dừng lần chạy.",
   "wakeKindAttempts": "Gửi không thành công ba lần.",
-  "wakeKindAgentDeleted": "Agent không còn tồn tại.",
-  "wakeKindAgentNotDispatchable": "Agent đã ngừng hoạt động.",
-  "wakeKindAgentPaused": "Agent đang tạm dừng.",
+  "wakeKindAgentDeleted": "Hội thoại không còn tồn tại.",
+  "wakeKindAgentNotDispatchable": "Hội thoại con đã bị đóng.",
+  "wakeKindConversationArchived": "Hội thoại đã được lưu trữ.",
   "wakeKindPersonRemoved": "Người mà nó hoạt động thay mặt đã rời không gian làm việc.",
   "wakeKindBudgetBlocked": "Ngân sách đang chặn lần chạy.",
   "wakeKindTakeOver": "Một người đã tiếp quản cây làm việc.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "Máy chủ khởi động lại đã dừng lần chạy.",
   "wakeKindServerRestarted": "Máy chủ đã khởi động lại trong lần chạy của một người.",
   "wakeKindGuardFailed": "Một bước kiểm tra trước khi gửi đã thất bại.",
-  "wakeKindLimit": "Đang chờ tại giới hạn sử dụng của nhà cung cấp.",
+  "wakeKindLimit": "Đang chờ giới hạn sử dụng của nhà cung cấp được đặt lại.",
   "wakeKindLimitRunLive": "Đang chờ lần chạy ở giới hạn sử dụng kết thúc.",
   "wakeKindWakeMissed": "Bị bỏ lỡ khi máy chủ đang tắt.",
   "wakeKindPipelineRunEnded": "Lần chạy quy trình của nó đã kết thúc.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Gửi các tin nhắn đang giữ",
   "heldSteeringDelete": "Xóa tin nhắn đang giữ",
   "heldSteeringReleased": "{count, plural, =0{Không có tin nhắn nào được giữ.} =1{Đã gửi 1 tin nhắn đang giữ.} other{Đã gửi {count} tin nhắn đang giữ.}}",
-  "workAgentUnknown": "một agent",
-  "workFeedWoke": "{count, plural, =1{Đã đánh thức {agent}} other{Đã đánh thức {agent} để xử lý {count} mục đang chờ}}",
-  "workFeedWakeSkipped": "Lượt đánh thức cho {agent} chưa được gửi.",
-  "workFeedWakeMissed": "Lượt đánh thức cho {agent} đã bị bỏ lỡ khi máy chủ đang tắt.",
-  "workFeedScheduleCreated": "Đã đặt lịch cho {agent}.",
-  "workFeedScheduleEnded": "Lịch của {agent} đã kết thúc.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Đã đánh thức bộ kiểm tra} unnamed{Đã đánh thức agent của hội thoại này} other{Đã đánh thức {agent}}}} other{{who, select, checker{Đã đánh thức bộ kiểm tra cho {count} mục đang chờ} unnamed{Đã đánh thức agent của hội thoại này cho {count} mục đang chờ} other{Đã đánh thức {agent} cho {count} mục đang chờ}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Lượt đánh thức cho bộ kiểm tra chưa được gửi.} unnamed{Lượt đánh thức cho agent của hội thoại này chưa được gửi.} other{Lượt đánh thức cho {agent} chưa được gửi.}}",
+  "workFeedWakeMissed": "{who, select, checker{Lượt đánh thức cho bộ kiểm tra đã bị bỏ lỡ khi máy chủ đang tắt.} unnamed{Lượt đánh thức cho agent của hội thoại này đã bị bỏ lỡ khi máy chủ đang tắt.} other{Lượt đánh thức cho {agent} đã bị bỏ lỡ khi máy chủ đang tắt.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Đã đặt lịch cho agent của hội thoại này.} other{Đã đặt lịch cho {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Lịch của agent của hội thoại này đã kết thúc.} other{Lịch của {agent} đã kết thúc.}}",
   "workFeedOpenSchedule": "Mở lịch",
-  "workFeedNoteFromAgent": "{agent} đã để lại ghi chú này cho chính mình, bằng lời của nó:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Agent của hội thoại này đã để lại ghi chú này cho chính mình, bằng lời của nó:} other{{agent} đã để lại ghi chú này cho chính mình, bằng lời của nó:}}",
   "workFeedNoteFromPerson": "Lời nhắc do một người đặt:",
   "workFeedLimitParkHeld": "Tạm dừng ở giới hạn sử dụng của {provider}. Giới hạn sẽ được đặt lại lúc {time}.",
   "workFeedLimitParkPending": "Tạm dừng ở giới hạn sử dụng của {provider}. Sẽ tiếp tục lúc {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Không còn chờ ở giới hạn sử dụng của {provider}.",
   "workFeedLimitParkResume": "Tiếp tục",
   "workFeedLimitParkCancel": "Hủy",
-  "workFeedStillInFlight": "Trạng thái được giao cho {agent} sau khi nén",
+  "workFeedStillInFlight": "{who, select, unnamed{Trạng thái được giao cho agent của hội thoại này sau khi nén} other{Trạng thái được giao cho {agent} sau khi nén}}",
   "workFeedShowDetails": "Hiện chi tiết",
   "workFeedHideDetails": "Ẩn chi tiết",
   "workFeedCommandRefused": "Máy chủ đã từ chối lệnh.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Chỉ người đã bắt đầu mục tiêu này mới có thể làm việc đó.",
   "goalRefusalNotPaused": "Hãy tạm dừng mục tiêu trước.",
   "goalRefusalContractInvalid": "Không đọc được hợp đồng của mục tiêu.",
-  "goalRefusalCheckerUnknown": "Không có agent nào có tên đó.",
-  "goalRefusalCheckerAmbiguous": "Có nhiều agent cùng tên đó. Hãy dùng id của agent.",
-  "goalRefusalCheckerIsGoalAgent": "Bộ kiểm tra phải là một agent khác với agent đang thực hiện công việc.",
   "goalRefusalCommandInvalid": "Lệnh /goal này không đọc được.",
   "goalCardWorking": "Đang chạy · phân đoạn {segment}",
   "goalCardWaiting": "Đang chờ lượt đánh thức tiếp theo",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Yêu cầu rằng nó đã xong đang chờ kiểm chứng.",
   "goalHoldDetailLimitParks": "Nó đã chạm giới hạn sử dụng quá thường xuyên. Hãy xem lại, rồi tiếp tục.",
   "goalHoldDetailInput": "Đang chờ câu trả lời trong cuộc trò chuyện.",
-  "peerAsksSection": "Yêu cầu",
-  "peerAskTo": "Gửi tới {agent}",
-  "peerAskKindAsk": "Câu hỏi",
-  "peerAskKindConsult": "Tham vấn",
-  "peerAskKindReview": "Đánh giá",
-  "peerAskStatusPending": "Đang chờ",
-  "peerAskStatusAnswered": "Đã trả lời",
-  "peerAskStatusFailed": "Thất bại",
-  "peerAskStatusExpired": "Đã hết hạn",
-  "peerAskStatusCancelled": "Đã hủy",
-  "peerAskAsked": "Đã hỏi lúc {time}",
-  "peerAskExpires": "Hết hạn lúc {time}",
-  "peerAskPromised": "Đã hứa sẽ trả lời",
-  "peerAskBackground": "Chạy nền",
-  "peerAskCancel": "Hủy yêu cầu",
-  "peerAskAlreadySettled": "Yêu cầu này đã được xử lý xong.",
   "slashHintGoal": "Làm việc hướng tới mục tiêu cho đến khi xong. Cờ: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Lặp lại một tác vụ, theo khoảng thời gian hoặc theo nhịp của agent",
   "slashHintSchedule": "Chạy tác vụ sau: sau 2h, lúc 09:00 hoặc theo cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Chỉ quản trị viên không gian làm việc mới có thể quyết định về đề xuất này.",
   "improvementKindMemoryFact": "Dữ kiện bộ nhớ",
   "improvementKindPolicy": "Chính sách",
-  "improvementKindAgentNote": "Ghi chú agent",
   "improvementKindSkillEdit": "Thay đổi skill",
   "improvementKindSkillNew": "Skill mới",
-  "improvementScopeAgent": "Agent này",
   "improvementScopeRepository": "Kho lưu trữ này",
   "improvementScopeWorkspace": "Toàn bộ không gian làm việc",
   "improvementStatusProposed": "Đã đề xuất",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Dừng và hỏi khi",
   "goalContractStopWhenHint": "Một lần di chuyển dữ liệu sẽ xóa dữ liệu",
   "goalContractEditTitle": "Sửa định nghĩa hoàn thành",
-  "goalCheckerTitle": "Ai kiểm tra mục tiêu này",
   "goalCheckerLabel": "Bộ kiểm tra",
   "goalCheckerNone": "Không có bộ kiểm tra riêng",
   "goalCheckerNoneWeaker": "Khi không có bộ kiểm tra riêng, agent sẽ tự đánh giá công việc của mình, và cách này bắt được ít lỗi hơn.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Người phụ trách: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 lần chạy} other{{runs} lần chạy}}, {skips, plural, =0{không bỏ qua lần nào} =1{1 lần bỏ qua} other{{skips} lần bỏ qua}}",
   "scheduleExpires": "Kết thúc lúc {time}",
+  "scheduleHeldSince": "Bị giữ từ {time}: hội thoại đã bị dừng. Một tin nhắn ở đó, hoặc tiếp tục các lượt đánh thức đang bị giữ, sẽ cho nó chạy lại.",
   "scheduleNextFires": "Tiếp theo: {times}",
   "schedulesTitle": "Lịch",
   "schedulesSubtitle": "Lịch, vòng lặp và theo dõi đánh thức agent.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Chọn một space",
   "scheduleConversationLabel": "Cuộc trò chuyện",
   "scheduleConversationHint": "Chọn một cuộc trò chuyện",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Chọn agent sẽ được đánh thức",
   "scheduleNoteLabel": "Mỗi lần chạy bắt đầu từ",
   "scheduleNoteHint": "Tóm tắt những gì đã thay đổi qua đêm và nêu mọi việc đang bị chặn.",
   "scheduleExpiresInDays": "Kết thúc sau (ngày)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Tiếp tục",
   "scheduleOpenChainRoot": "Mở lịch đầu tiên của chuỗi này",
   "scheduleSectionFacts": "Chi tiết",
-  "scheduleFactAgent": "Đánh thức",
   "scheduleFactConversation": "Trong",
   "scheduleConversationUnknown": "Một cuộc trò chuyện bạn có thể không xem được",
   "scheduleFactOwner": "Người phụ trách",
   "scheduleNoOwner": "Không ai",
   "scheduleFactNextFires": "Các lần kích hoạt tiếp theo",
   "scheduleFactNext": "Kích hoạt tiếp theo",
+  "scheduleFactHeld": "Bị giữ",
   "scheduleFactLast": "Kích hoạt gần nhất",
   "scheduleFactRuns": "Lần chạy",
   "scheduleRunsNoCap": "{count, plural, =1{1 lần chạy, không giới hạn} other{{count} lần chạy, không giới hạn}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Với tư cách quản trị viên, bạn quyết định về đề xuất này: nó thay đổi một skill hoặc chính sách cho toàn bộ không gian làm việc.",
   "improvementNeedsCampaign": "Hãy chạy một đánh giá đạt yêu cầu trước khi chấp nhận thay đổi skill này.",
   "improvementsBackToList": "Tất cả cải tiến",
-  "improvementMeta": "{kind} · {scope} · do {agent} đề xuất",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Chấp nhận",
   "improvementAcceptedDone": "Đã chấp nhận.",
   "improvementReject": "Từ chối",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Giới hạn lịch",
   "dispatchLimitsSubtitle": "Giới hạn số lịch và theo dõi mà agent được giữ, cùng mặc định của chúng.",
   "dispatchLimitRange": "1 đến {max}",
-  "dispatchLimitPerConversation": "Mỗi agent trong một cuộc trò chuyện",
-  "dispatchLimitPerConversationHelp": "Số lịch đang hoạt động hoặc tạm dừng mà một agent được giữ trong một cuộc trò chuyện.",
-  "dispatchLimitPerAgent": "Mỗi agent",
-  "dispatchLimitPerAgentHelp": "Số lịch đang hoạt động hoặc tạm dừng mà một agent được giữ trên toàn không gian làm việc.",
+  "dispatchLimitPerConversation": "Mỗi hội thoại",
+  "dispatchLimitPerConversationHelp": "Số lịch đang hoạt động hoặc tạm dừng mà một hội thoại có thể có.",
   "dispatchLimitPerWorkspace": "Trong không gian làm việc",
   "dispatchLimitPerWorkspaceHelp": "Số lịch đang hoạt động hoặc tạm dừng trong toàn bộ không gian làm việc.",
   "dispatchLimitCostCap": "Giới hạn chi phí mặc định (đô la)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "Theo {zone}, múi giờ ở trên.",
   "dispatchDigestHourRange": "0 đến 23",
   "goalRecordCrumb": "Mục tiêu",
-  "goalNodeNeedsAgent": "Chọn agent sẽ theo đuổi mục tiêu.",
   "goalNodeNeedsObjective": "Hãy viết mục tiêu cần đạt.",
   "goalNodeContractInvalid": "Hợp đồng có một trường vượt giới hạn; nó sẽ không được lưu cho đến khi sửa.",
   "goalNodeBudget": "Ngân sách (đô la)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Mục tiêu cần đạt",
   "pipelineRunGoalStep": "Bước {step} theo đuổi một mục tiêu",
   "pipelineRunOpenGoal": "Mở mục tiêu",
-  "pipelineRunHeldBudget": "Lần chạy này bị giữ: điều phối của nó đã đạt giới hạn chi phí.",
+  "pipelineRunHeldBudget": "Lần chạy này đang bị giữ: nó đã đạt giới hạn chi phí.",
   "pipelineRunHeldOther": "Lần chạy này bị giữ ({reason}).",
   "pipelineRunHeldSpent": "Đã chi {spent} trên {cap}. Tăng giới hạn và lần chạy sẽ tiếp tục.",
   "pipelineRunRaiseCap": "Tăng giới hạn",
-  "pipelineRunRaiseCapTitle": "Tăng giới hạn điều phối",
+  "pipelineRunRaiseCapTitle": "Nâng giới hạn chi phí của lần chạy",
   "pipelineRunCapRaised": "Đã tăng giới hạn. Lần chạy sẽ tiếp tục ngay.",
   "goalLaunchChecks": "Kiểm chứng",
   "goalLaunchChecksHelp": "Các lệnh phải chạy đạt thì mục tiêu mới được hoàn tất. Không bắt buộc.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Không tiếp tục sau giới hạn sử dụng của {provider} ({time}).",
   "workFeedCommandRefusedNamed": "Lệnh /{command} đã bị từ chối.",
   "improvementRefusalQueued": "Một đánh giá cho cuộc trò chuyện này đã đang chờ chạy.",
-  "improvementRefusalAgentNotFound": "Agent đó không thuộc không gian làm việc này.",
   "workRefusalWakeQueueFull": "Đã có quá nhiều lượt đánh thức đang chờ ở đây. Hãy thử lại sau khi một số đã chạy.",
-  "orchestrationRefusalCapInvalid": "Giới hạn mới phải lớn hơn giới hạn hiện tại và số tiền đã chi, và tối đa 1.000 USD.",
-  "orchestrationRefusalCapChanged": "Có người đã tăng giới hạn trước. Hãy kiểm tra giới hạn mới và thử lại.",
   "workFeedCapRaised": "{person} đã tăng giới hạn chi tiêu của lần chạy từ {oldCap} lên {newCap}.",
   "workFeedPersonUnknown": "Một người",
   "workFeedApplyIncomplete": "Thay đổi đã chấp nhận cho skill {skill} không thể hoàn tất, vì skill đã thay đổi trong lúc đó. Đề xuất đã được hoàn tác.",
   "workFeedOpenImprovement": "Mở cải tiến",
-  "peerAskFailNoOutput": "Nó kết thúc mà không có câu trả lời.",
-  "peerAskFailRunFailed": "Lần chạy của nó đã thất bại.",
-  "peerAskFailStoppedByPerson": "Một người đã dừng lần chạy của nó.",
-  "peerAskFailBudget": "Lần chạy của nó đã đạt ngân sách.",
-  "peerAskFailSilence": "Lần chạy của nó im lặng quá lâu và đã bị dừng.",
-  "peerAskFailUsageLimit": "Lần chạy của nó đã dừng ở giới hạn sử dụng của nhà cung cấp.",
-  "peerAskFailNotDelivered": "Câu hỏi chưa bao giờ được gửi đi.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 tin nhắn đang giữ ở giới hạn sử dụng} other{{count} tin nhắn đang giữ ở giới hạn sử dụng}}",
-  "wakeKindRuleFolded": "Một sự kiện sau đó đã thay thế nó.",
+  "wakeKindRuleFolded": "Một sự kiện sau đó của cùng theo dõi đã thay thế nó.",
   "goalCardWaitingNext": "Đang chờ điều nó đã thiết lập · sẽ kiểm tra lại lúc {time}",
   "raiseCapAtMost": "Nhập tối đa {max}.",
   "raiseCapNowAt": "Giới hạn hiện là {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Các ngày trong tuần lúc 09:00",
   "schedulePresetDaily": "Hằng ngày lúc 09:00",
   "schedulePresetHourly": "Mỗi giờ, đúng giờ",
-  "orchestrationRefusalNotYours": "Chỉ người mà lần chạy này thay mặt mới có thể thay đổi.",
   "heldSteeringLimitNote": "Các tin nhắn này sẽ được gửi khi người mà lần chạy phục vụ tiếp tục lần chạy. Nếu không được tiếp tục trong vòng 7 ngày kể từ lúc đặt lại, chúng sẽ được giữ cho người đó.",
   "heldSteeringLimitResetsAt": "Giới hạn sẽ đặt lại lúc {time}. Các tin nhắn này sẽ được gửi khi người mà lần chạy phục vụ tiếp tục lần chạy.",
   "workFeedLimitParkExpires": "Hết hạn lúc {time}",
-  "workFeedSchedulePaused": "{person} đã tạm dừng lịch của {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} đã tạm dừng lịch của agent của hội thoại này.} other{{person} đã tạm dừng lịch của {agent}.}}",
   "goalCardApproveNotYours": "Chỉ người đã khởi chạy quy trình mới có thể phê duyệt việc hoàn tất mục tiêu này.",
   "goalCardObjective": "Mục tiêu cần đạt",
-  "planNeedsWrite": "Phê duyệt hoặc thay đổi kế hoạch này cần quyền ghi trên mọi kho lưu trữ trong space này. Quản trị viên không gian làm việc có thể cấp quyền.",
   "scheduleSpentWithChain": "{spent} trên {cap}, tính tất cả lịch trong chuỗi của nó",
   "mcpServersSettingsSubtitle": "Máy chủ MCP tích hợp sẵn, và các máy chủ MCP mà công cụ của chúng được các lượt chạy tác tử trong không gian làm việc này sử dụng.",
   "mcpPersonalServers": "Máy chủ MCP của bạn",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (chưa xác minh)",
   "prRowSelect": "Chọn {title}",
   "prTableSelectAll": "Chọn tất cả pull request",
-  "planVersionRewind": "Khôi phục về phiên bản {version}",
   "messageAuthorYou": "Bạn",
   "systemMessageLabel": "Hệ thống: {content}",
   "retryUploadNamed": "Thử lại tải lên {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Bắt đầu và kết thúc, theo định dạng 24 giờ.",
   "settingsMembersInviteAdminOnly": "Chỉ quản trị viên không gian làm việc mới có thể mời thành viên.",
   "accountPoolNeedsSecondAccount": "Thêm tài khoản thứ hai để thiết lập luân phiên.",
-  "settingsCountOfTotalOn": "{count} trên {total} đang bật",
   "settingsSandboxBackendNeedsSandboxing": "Bật sandboxing để chọn backend.",
   "settingsPreviewSampleHeading": "Pull request sẵn sàng để xem xét",
   "settingsPreviewSampleBody": "Hai agent đã hoàn tất thay đổi và mọi kiểm tra đều đạt.",

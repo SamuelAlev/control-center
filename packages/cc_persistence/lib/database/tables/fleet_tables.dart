@@ -185,10 +185,6 @@ class JobsTable extends Table {
   /// Failure reason when `failed`.
   TextColumn get error => text().nullable()();
 
-  /// Correlated agent run / conversation this job drives, when applicable.
-  /// No foreign key: agents live in the workspace's own database.
-  TextColumn get agentId => text().nullable()();
-
   /// Correlated conversation (space) id, when applicable. No foreign key:
   /// conversations live in the workspace's own database.
   TextColumn get conversationId => text().nullable()();

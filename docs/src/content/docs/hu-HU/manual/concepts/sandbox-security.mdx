@@ -2,7 +2,7 @@
 title: Homokozók és védelmi korlátok
 description: Hogyan korlátozzák az egymástól független elszigetelési rétegek egy ügynök hatósugarát, hogyan működik az egységes engedélyezés/kérdés/tiltás szabályzatmotor, és hogyan halad át a push a Control Centeren.
 slug: hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Az AI-ügynökök biztonsági kérdése nem az, hogy *„megbízható-e az ügynök?”* – hanem az, hogy *„mekkora a hatósugár, ha hibázik?”* A Control Center ezt **független rétegekkel** válaszolja meg, így ha az egyik nem érhető el, a többi továbbra is tartja a határt.
@@ -15,7 +15,7 @@ Indításkor a `cc_server` egyetlen módot választ az egész szerverhez:
 - **Kikapcsolva (`--sandbox off`):** a szerver tulajdonosa kifejezetten, korlátozás nélkül futtatja minden tag ügynökeit a gazdagépen.
 - **Nem elérhető (`sandbox=unavailable`):** a gazdagépen nincs homokozó-háttérrendszer (Windows, vagy Linux `bwrap`/`socat` nélkül). Csak azok a futtatások indulnak, amelyekért a **szerver tulajdonosa** felel; mindenki másét a hitelesítő adatok kiállítása előtt elutasítja.
 
-A célellenőrzések egyszer használatos homokozóban futnak (ha nincs ilyen, leállnak); a célok átnézése mindig csak olvasási joggal fut, `bash`, webes elérés és al-ügynökök nélkül.
+A célellenőrzések egyszeri homokozóban futnak (ha nincs ilyen, leállnak); a célok átnézése mindig csak olvasási joggal fut, `bash`, webes elérés és gyermekbeszélgetések nélkül.
 
 ## Mindig aktív védelmi rétegek
 
@@ -23,7 +23,7 @@ Operációs rendszerbeli homokozó nélkül is öt határ érvényes minden gazd
 
 1. **Elkülönített repómásolatok:** minden tér a saját munkamásolatában dolgozik (másolás írásakor), Windowson a `git worktree`-ben, soha nem a regisztrált munkapéldányában.
 2. **Fájleszközök útvonal-korlátozása:** a beépített fájleszközök a munkamásolathoz és a mellékletekhez képest oldják fel az útvonalakat (a szimbolikus linkeket is beleértve), és blokkolják a rajtuk kívüli írásokat.
-3. **Módeszközök:** a csak olvasható módok (`plan`, `review`, `orchestrate`) eltávolítják a módosító eszközöket, és a módosító shell-parancsokat azonnal tiltják.
+3. **Módeszközök:** a csak olvasható módok (`plan`, `review`, `orchestrate`) eltávolítják a módosító eszközöket, és a módosító shell-parancsokat azonnal tiltják. Egy Orchestrálás módú beszélgetés maga nem szerkeszt semmit; az általa indított gyermekbeszélgetések szokásos Ügynök-beszélgetések, ugyanazon védelmi korlátok alatt.
 4. **Egységes védőkorlátok:** minden módosító eszközhívás és szkripthívás egyetlen szabályzatmotoron megy át (engedélyezés / előbb kérdezés / tiltás). A megválaszolatlan kérdések automatikusan tiltásnak minősülnek.
 5. **Közvetített hitelesítő adatok és megtisztított környezet:** futásonként csak olvasható GitHub-tokenek, amelyek kilépéskor visszavonódnak, továbbá az eltávolított `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` változók.
 
@@ -33,7 +33,7 @@ Egy ügynök `git`-jében nincs hitelesítő adat, a `gh` tokenje pedig csak olv
 
 ## Védőkorlátok: egy szabályzatmotor, 18 művelettípus
 
-Minden módosító eszköz a 18 zárt művelettípus egyikéhez vagy többikéhez kapcsolódik (a kiértékelés sorrendje: **Tér > Ügynök > Munkaterület > Mód-előbeállítás > Beépített alapértelmezés**; a specifikusabb szabály nyer, döntetlen esetén a szigorúbb):
+Minden módosító eszköz egy vagy több, 18 zárt műveletosztály egyikéhez tartozik (a kiértékelés sorrendje: **Tér > Munkaterület > Mód-előbeállítás > Beépített alapértelmezés**; a specifikusabb szabály nyer, döntetlen esetén a szigorúbb):
 
 | Alapértelmezés | Művelettípusok |
 | --- | --- |

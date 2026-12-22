@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
@@ -760,13 +761,6 @@ void main() {
       // really gets through those two steps.
       final def = builtInPipelineSeeds(
         workspaceId: 'ws',
-        agentIds: const BuiltInAgentIds(
-          qa: 'qa',
-          architect: 'arch',
-          engineer: 'eng',
-          librarian: 'lib',
-          ceo: 'ceo',
-        ),
       ).firstWhere((d) => d.pipelineId == 'pr_review');
       pipelineRepo.seed(def);
 
@@ -775,9 +769,7 @@ void main() {
       Future<StepResult> record(PipelineContext ctx) async {
         ran.add(ctx.stepId);
         final key = def.step(ctx.stepId)?.config.outputKey;
-        return StepResult.ok(
-          mutatedState: {?key: 'out:${ctx.stepId}'},
-        );
+        return StepResult.ok(mutatedState: {?key: 'out:${ctx.stepId}'});
       }
 
       for (final step in def.steps) {
@@ -2547,7 +2539,10 @@ void main() {
                 (jsonDecode(sr.outputJson!)
                     as Map<String, dynamic>)[kStepSkippedReasonKey],
       };
-      expect(why['optional'], 'Runs only when "mode" is "deep". It was not set.');
+      expect(
+        why['optional'],
+        'Runs only when "mode" is "deep". It was not set.',
+      );
       expect(
         why['report'],
         'Skipped because "optional", which it follows, was skipped.',
@@ -2805,7 +2800,6 @@ void main() {
       agentRunLogRepo.seed(
         AgentRunLog(
           id: 'agent-run',
-          agentId: 'agent-1',
           workspaceId: 'ws',
           pipelineRunId: 'stopped',
           pipelineStepId: 'stepA',
@@ -2824,7 +2818,7 @@ void main() {
 
       eventBus.publish(
         AgentRunSettled(
-          agentId: 'agent-1',
+          role: RunRole.agent,
           workspaceId: 'ws',
           spaceId: null,
           conversationId: null,
@@ -3289,7 +3283,6 @@ void main() {
       agentRunLogRepo.seed(
         AgentRunLog(
           id: 'run-empty',
-          agentId: 'agent-1',
           workspaceId: 'ws',
           pipelineRunId: 'r-empty',
           pipelineStepId: 'review',
@@ -3362,7 +3355,6 @@ void main() {
         agentRunLogRepo.seed(
           AgentRunLog(
             id: 'run-failed',
-            agentId: 'agent-1',
             workspaceId: 'ws',
             pipelineRunId: 'r-failed',
             pipelineStepId: 'review',
@@ -3459,7 +3451,6 @@ void main() {
         agentRunLogRepo.seed(
           AgentRunLog(
             id: 'run-race-$i',
-            agentId: 'agent-$i',
             workspaceId: 'ws',
             pipelineRunId: 'r-race',
             pipelineStepId: 'review',

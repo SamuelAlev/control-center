@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
@@ -131,22 +132,19 @@ class DaoWakeRepository implements WakeRepository {
     ({DateTime createdAt, String id})? before,
   }) async => _list(
     workspaceId,
-    await _dao(workspaceId).listForRule(
-      conversationId,
-      ruleId,
-      limit: limit,
-      before: before,
-    ),
+    await _dao(
+      workspaceId,
+    ).listForRule(conversationId, ruleId, limit: limit, before: before),
   );
 
   @override
   Future<List<Wake>> listPendingFor(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
+    RunRole role = RunRole.agent,
   }) async => _list(
     workspaceId,
-    await _dao(workspaceId).listPendingFor(conversationId, agentId),
+    await _dao(workspaceId).listPendingFor(conversationId, role.wire),
   );
 
   @override
@@ -396,7 +394,7 @@ class DaoWakeRepository implements WakeRepository {
     String workspaceId, {
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? requestedByUserId,
     String? conversationId,
     required String reason,
@@ -406,7 +404,7 @@ class DaoWakeRepository implements WakeRepository {
     await _dao(workspaceId).cancelWhere(
       goalId: goalId,
       ruleId: ruleId,
-      askId: askId,
+      agentMessageId: agentMessageId,
       requestedByUserId: requestedByUserId,
       conversationId: conversationId,
       reason: _reason(reason),

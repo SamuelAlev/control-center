@@ -1,11 +1,11 @@
 ---
 title: Pipeline'lar ve tetikleyiciler
-description: Yinelenebilir DAG iş akışları oluşturun, manuel, olay, zamanlama ya da webhook tetikleyicilerini bağlayın, bunları çalıştırın ve başarısız adımları izleyin ya da kurtarın.
+description: Yinelenebilir DAG iş akışları oluşturun, adımlarının çalıştırdığı ajanları tanımlayın, manuel, olay, zamanlama ya da webhook tetikleyicilerini bağlayın ve başarısız adımları izleyin ya da kurtarın.
 slug: tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Bir **pipeline**, ajan çalıştırmaları, kabuk betikleri, yönlendiriciler ve onaylardan oluşan yeniden kullanılabilir, grafik tabanlı bir iş akışıdır. Tanımları **Ayarlar → Çalışma alanı → Pipelines** altında yönetin; kenar çubuğundaki **Pipelines** bölümünde ise bunları çalıştırın ya da izleyin.
+Bir **pipeline**, ajan çalıştırmaları, kabuk betikleri, yönlendiriciler ve onaylardan oluşan, yeniden kullanılabilir ve grafik tabanlı bir iş akışıdır. Ajan çalıştıran her adım, hangi ajanla çalışacağını bir **Ajan** düğümü ya da kendi tanımı aracılığıyla belirtir. Tanımları **Ayarlar → Çalışma alanı → Pipelines** altında yönetin; bunları **Pipelines** bölümünde, kenar çubuğunda çalıştırın ya da izleyin.
 
 Her düğüm türü ve tetikleyici yükü [Pipeline adımları ve alan olayları](/tr-TR/kilavuz/referans/pipeline-adimlari/) sayfasında yer alır.
 
@@ -13,19 +13,34 @@ Her düğüm türü ve tetikleyici yükü [Pipeline adımları ve alan olayları
 
 1. **Ayarlar → Çalışma alanı → Pipelines** bölümünü açın, **Yeni pipeline** düğmesine tıklayın ve adını değiştirin. (Yerleşik pipeline'lar salt okunurdur; birini özelleştirmek için **Çoğalt** düğmesine tıklayın.)
 2. **Düğüm kitaplığı**ndan düğümleri tuvale sürükleyin ve her çıkış bağlantı noktasını bir sonraki düğümün giriş bağlantı noktasına bağlayın (bir kabloya gelin → **Bağlantıyı kaldır**).
-   - **Ajan düğümleri** (istem, ekip gönderimi, her biri için, onay ve hedef) bir oda gerektirir: önlerine (depolar ve dal ile birlikte) bir **Konuşmayı aç** düğümü bağlayın ya da mevcut bir alan seçin.
-3. Bir düğüm seçerek **Ad**, **Ajan / İstem şablonu** (`{{key}}` yer tutucuları için **Değişken ekle** kullanın), **Çıktı anahtarı**, **Başlatma koşulu**, **Yönlendirme anahtarı** (yönlendiricilerden sonra), **Zaman aşımı (ms)**, **Yeniden deneme sayısı**, **Bu adım başarısız olsa da devam et**, **Reducer** ve **Çıktı şeması (JSON)** alanlarını yapılandırın.
-4. **Kaydet** düğmesine tıklayın, ardından listede pipeline'ın **etkin anahtarının** açık olduğundan emin olun (devre dışı pipeline'lar hiçbir zaman çalışmaz).
+   - **Ajan çalıştıran düğümler** (istem, her biri için, onay, hedef) bir alan gerektirir: önlerine (depolar ve dal ile birlikte) bir **Konuşmayı aç** düğümü bağlayın ya da mevcut bir alan seçin.
+3. Her ajan çalıştıran düğüme kendi ajanını verin (bkz. [Adımın çalıştırdığı ajanı tanımlama](#adımın-çalıştıracağı-ajanı-tanımlama)).
+4. Bir düğüm seçerek **Ad**, **Prompt şablonu** (`{{key}}` yer tutucuları için **Değişken ekle** kullanın), **Çıktı anahtarı**, **Başlatma koşulu**, **Yönlendirme anahtarı** (yönlendiricilerden sonra), **Zaman aşımı (ms)**, **Yeniden deneme sayısı**, **Bu adım başarısız olsa da devam et**, **Reducer** ve **Çıktı şeması (JSON)** alanlarını yapılandırın.
+5. **Kaydet** düğmesine tıklayın, ardından listede pipeline'ın **etkin anahtarının** açık olduğundan emin olun (devre dışı pipeline'lar hiçbir zaman çalışmaz).
 
 :::note[Bash betik adımları]
 Yalnızca çalışma alanı yöneticileri bash adımlarını kaydedebilir. Betikler ana makinenin işletim sistemi sandbox'ında çalışır (kullanılamıyorsa kapalı kalarak başarısız olur), bir çalışma boyunca tek bir dizini paylaşır ve bağlı bir GitHub deposunu `gh` / `git clone` ile okuyabilir (yazamaz).
 :::
 
+## Adımın çalıştıracağı ajanı tanımlama
+
+Bir ajan pipeline'ın kendisinde tanımlanır: talimatları, modeli ve eforu ile kendisine sunulan beceriler.
+
+1. Düğüm kitaplığından bir **Ajan** düğümünü tuvale sürükleyin. Denetçisinde şunları ayarlayın:
+   - **Ad** (örn. `Reviewer`);
+   - **Talimatlar**: ajanın ne olduğu ve nasıl çalıştığı; onu çalıştıran her düğümün isteminden önce yerleştirilir;
+   - **Model**: bir model ve efor, ya da çalışma alanı varsayılanı için boş;
+   - **Beceriler**: çalışma alanı ve depo becerilerini işaretleyin ya da **Tüm becerileri sun** seçeneğini seçin (sonradan eklenenler dahil).
+2. Ajan düğümünün bağlantı noktasından, onu çalıştırması gereken her düğümün alt kenarına sürükleyin. Bağlantı kesikli çizilir; bir Ajan düğümü birçok düğüme hizmet edebilir ve bir düğüm birkaç Ajan düğümüne bağlanabilir.
+3. Yalnızca tek bir düğümü ayarlamak için, **Ajanlar** bölümünü açın ve **Burada tanımla** seçeneğini kullanın. Orada ayarladığınız şey, bağlı Ajan düğümlerinin üzerine uygulanır: talimatları onlarınkinden sonra gelir, modeli öncelik kazanır ve becerileri onlarınkine eklenir. Bir düğüm, hiçbir Ajan düğümü olmadan yalnızca **Burada tanımla** seçeneğini de kullanabilir.
+
+Ajan düğümü akışta hiçbir zaman çalışmaz; adımların arasına bağlamayın. Sorunlar rozeti, ajan çalıştıran ama hiçbir ajan adı vermeyen bir düğümü, bir Ajan düğümü olmayan bir şeye bağlantıyı ve hiçbir yerden bağlanmayan bir Ajan düğümünü işaretler. Hazır pipeline'lar kendi Ajan düğümlerini taşır; her biri bir talimat istemi ile çalışma alanı varsayılan modeli üzerinde bir beceri kümesinden oluşur ve ajanın ne yaptığına göre adlandırılmıştır (Engineer, QA, Architect, Security, Performance, Lead, Librarian). Hazır bir pipeline yalnızca adımlarının bağlandığı ajanları ekler. Bir hazır pipeline'ın Ajan düğümlerinin talimatlarını, modelini ya da becerilerini değiştirmek için onu çoğaltın.
+
 ## Tetikleyiciler ve girdiler ekleyin
 
 Düğüm kitaplığının **Tetikleyiciler** bölümünden tetikleyicileri sürükleyin, bunları başlangıç adımınıza bağlayın, tetikleyiciyi seçin ve **Etkin** seçeneğini açıp kapatın (tetikleyici düzenlemeleri otomatik kaydedilir; olay türü başına en fazla bir tetikleyici ve pipeline başına en fazla bir webhook):
 
-- **Manuel çalıştırma:** **Pipeline'lar → Pipeline'ı çalıştır** bölümünden başlatmayı etkinleştirir. Burada tipli **Girdiler** (Metin, Çok satırlı, Sayı, Anahtar, Seçim, Depo) ve isteğe bağlı **Maks. paralel çalıştırma** tanımlayın.
+- **Manuel çalıştırma:** **Pipelines → Pipeline çalıştır** bölümünden başlatmayı etkinleştirir. Burada tipli **Girdiler** (Metin, Çok satırlı, Sayı, Anahtar, Seçim, Depo), isteğe bağlı **Maks. paralel çalıştırma** ve isteğe bağlı **Çalıştırma başına maliyet sınırı** (tam dolar) tanımlayın.
 - **Olay tetikleyicisi:** **PR birleştirildi**, **Bilet atandı** veya **Ortam hazır** gibi alan olaylarında çalışır (**PR durumu değişti** öğesini `merged`, `closed`, `approved`, `opened` veya `reopened` ile filtreleyin).
 - **Zamanlama:** 5 alanlı cron (`0 9 * * 1`) ya da `every:<seconds>` kabul eder; isteğe bağlı bir IANA **Saat dilimi** (varsayılan UTC) ve **Kaçırılan çalıştırmalarda** (**Bir kez çalıştır** veya **Atla**) seçeneği vardır.
 - **Webhook:** gizli bir yol üretir: `POST /webhooks/<token>`. İstekler `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` başlığını taşımalıdır (aksi halde `401 invalid signature`). Yinelenen istekler tekilleştirme anahtarına göre yok sayılır.
@@ -40,17 +55,17 @@ Otomatik olmayan tetikleyicileri açmak için çalışma alanı yöneticisi gere
 
 Grafikteki herhangi bir adıma tıklayarak **Girdi**, **Çıktı** (`submit_output` ya da stdout), **Hata** / **Atlandı** nedeni, **Başlatıldı / Süre / Önceki denemeler**, **Maliyet** ve canlı **Ajan etkinliği** bilgilerini inceleyebilirsiniz.
 
-- **Askıda** durumu, bir ajan ya da onay beklerken normaldir (24 saat zaman aşımı; orkestrasyonlar ve **Pursue a goal** adımları hariç).
+- **Askıda** durumu, bir ajan ya da onay beklerken normaldir (24 saat zaman aşımı; **Pursue a goal** adımları hariç).
+- **Maliyet sınırında bekletilen:** **Çalıştırma başına maliyet sınırı** olan bir pipeline çalıştırması, harcaması sınıra ulaştığında yeni adımları başlatmayı durdurur. Onu başlatan kişi ya da bir çalışma alanı yöneticisi, çalıştırma sayfasında **Sınırı artır** düğmesine tıklar ve daha yüksek bir tutar girer; çalıştırma kaldığı yerden devam eder.
 - **Kurtarma:** nedeni giderin (eksik `{{key}}` değişkeni, milisaniye cinsinden zaman aşımı, bash çıkış kodu, şema uyuşmazlığı ya da eksik oda) ve başarısız ya da iptal edilmiş bir çalıştırmada **Yeniden dene** düğmesine tıklayın. Tamamlanan ve atlanan adımlar çıktılarını korur.
 - **Durdurma:** etkin adımı seçip **Çalışanı sonlandır** düğmesine tıklayın (çalıştırmayı başarısız yapar). Önceki yeniden deneme girişimlerini incelemek için saat simgesini, çalıştırmayı silmek için **Sil** düğmesini kullanın.
 
 ## İlgili kılavuzlar
 
-- [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/)
 - [PR'ları inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
 - [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
 
 ## İlgili kavramlar
 
-- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Biletler, pipeline'lar ve alt sohbetler](/tr-TR/kilavuz/kavramlar/biletler/)
 - [Pipeline adımları ve alan olayları başvurusu](/tr-TR/kilavuz/referans/pipeline-adimlari/)

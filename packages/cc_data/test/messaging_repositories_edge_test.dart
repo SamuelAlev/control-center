@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:test/test.dart';
 
@@ -124,7 +125,7 @@ void main() {
       () async {
         host.callResults['messaging.getParticipants'] = {
           'participants': [
-            {'id': 'p1', 'space_id': 'c1', 'principal_id': 'a1'},
+            {'id': 'p1', 'space_id': 'c1', 'user_id': 'u1'},
           ],
         };
         final list = await RemoteMessagingRepository(
@@ -174,11 +175,11 @@ void main() {
 
     test('addParticipant forwards its args', () async {
       final repo = RemoteMessagingRepository(client);
-      await repo.addParticipant(_ws, 'c1', 'a1');
+      await repo.addParticipant(_ws, 'c1', 'u1');
       final args = host.lastCall('messaging.addParticipant')!.args;
       expect(args['workspace_id'], _ws);
       expect(args['space_id'], 'c1');
-      expect(args['agent_id'], 'a1');
+      expect(args['user_id'], 'u1');
     });
 
     test(
@@ -395,13 +396,14 @@ void main() {
     test('getParticipants maps the list', () async {
       host.callResults['messaging.getParticipants'] = {
         'participants': [
-          {'id': 'p1', 'space_id': 'c1', 'principal_id': 'a1'},
+          {'id': 'p1', 'space_id': 'c1', 'user_id': 'u1'},
         ],
       };
       final list = await RpcMessagingRepository(
         client,
       ).getParticipants(_ws, 'c1');
       expect(list.single.id, 'p1');
+      expect(list.single.userId, 'u1');
     });
 
     test('watchSpaceActivity maps typed activity', () async {
@@ -566,6 +568,9 @@ void main() {
         spaceId: 'c1',
         title: 'Plan',
         mode: Mode.plan,
+        runSettings: null,
+        instructions: null,
+        skills: null,
       );
       expect(created.mode, Mode.plan);
       expect(host.lastCall('conversation.create')!.args['mode'], 'plan');
@@ -617,38 +622,272 @@ void main() {
     });
   });
 
-  group('RpcMessagingRepository mutations + host-only guards', () {
+  group('conversation run settings', () {
+    final opus = RunSettings(
+      adapterId: 'claude-code',
+      modelId: 'opus',
+      effort: 'high',
+    );
+
+    Map<String, dynamic> row(
+      String id, {
+      Map<String, dynamic>? runSettings,
+      Object? instructions,
+      Object? skills,
+    }) => {
+      'id': id,
+      'workspace_id': _ws,
+      'space_id': 'c1',
+      'title': 'Review',
+      'status': 'active',
+      'run_settings': runSettings,
+      'instructions': instructions,
+      'skills': skills,
+    };
+
+    test('a conversation reads its run settings, instructions and skills '
+        'off the wire', () async {
+      host.callResults['conversation.getById'] = {
+        'conversation': row(
+          'k1',
+          runSettings: opus.toJson(),
+          instructions: 'Review only.',
+          skills: ['tdd', 'repo:r1:lint'],
+        ),
+      };
+      final c = await RpcConversationRepository(
+        client,
+      ).getById(workspaceId: _ws, conversationId: 'k1');
+      expect(c!.runSettings, opus);
+      expect(c.instructions, 'Review only.');
+      expect(c.skills, ['tdd', 'repo:r1:lint']);
+    });
+
+    test('absent, half-written or blank values read as null; an empty skill '
+        'list stays empty', () async {
+      host.callResults['conversation.getById'] = {
+        'conversation': row(
+          'k1',
+          runSettings: {'adapter_id': 'claude-code'},
+          instructions: '   ',
+          skills: const <String>[],
+        ),
+      };
+      final c = await RpcConversationRepository(
+        client,
+      ).getById(workspaceId: _ws, conversationId: 'k1');
+      expect(c!.runSettings, isNull);
+      expect(c.instructions, isNull);
+      expect(c.skills, isEmpty);
+    });
+
+    test('create sends the run settings, and null explicitly, and never '
+        'instructions or skills', () async {
+      host.callResults['conversation.create'] = {
+        'conversation': row('k2'),
+        'workspace_default_set': true,
+      };
+      final repo = RpcConversationRepository(client);
+      final created = await repo.createReportingDefault(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'Review',
+        mode: Mode.chat,
+        runSettings: opus,
+      );
+      expect(created.conversation.id, 'k2');
+      expect(created.workspaceDefaultSet, isTrue);
+      final args = host.lastCall('conversation.create')!.args;
+      expect(args['run_settings'], opus.toJson());
+      expect(args.containsKey('instructions'), isFalse);
+      expect(args.containsKey('skills'), isFalse);
+
+      host.callResults['conversation.create'] = {'conversation': row('k2')};
+      await repo.create(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'Review',
+        mode: Mode.chat,
+        runSettings: null,
+        instructions: null,
+        skills: null,
+      );
+      final cleared = host.lastCall('conversation.create')!.args;
+      expect(cleared.containsKey('run_settings'), isTrue);
+      expect(cleared['run_settings'], isNull);
+      expect(cleared.containsKey('instructions'), isFalse);
+      expect(cleared.containsKey('skills'), isFalse);
+    });
+
     test(
-      'sendMessage/updateMessage/addParticipant delegate',
-      () async {
-        host.callResults['messaging.sendMessage'] = {'message_id': 'm1'};
-        final repo = RpcMessagingRepository(client);
-
-        await repo.sendMessage(
-          workspaceId: _ws,
-          spaceId: 'c1',
-          content: 'hi',
-          senderId: 'a1',
-          senderType: 'agent',
-        );
+      'create refuses instructions or skills: only a pipeline sets them',
+      () {
+        final repo = RpcConversationRepository(client);
         expect(
-          host.lastCall('messaging.sendMessage')!.args['workspace_id'],
-          _ws,
-        );
-
-        await repo.updateMessage(_ws, 'm1', content: 'edit');
-        expect(
-          host.lastCall('messaging.updateMessage')!.args['workspace_id'],
-          _ws,
-        );
-
-        await repo.addParticipant(_ws, 'c1', 'a1');
-        expect(
-          host.lastCall('messaging.addParticipant')!.args['workspace_id'],
-          _ws,
+          () => repo.create(
+            workspaceId: _ws,
+            spaceId: 'c1',
+            title: 'Review',
+            mode: Mode.chat,
+            runSettings: null,
+            instructions: 'Review only.',
+            skills: null,
+          ),
+          throwsUnsupportedError,
         );
       },
     );
+
+    test('setRunSettings sends the settings, and null explicitly to fall back '
+        'to the workspace default', () async {
+      final repo = RpcConversationRepository(client);
+      await repo.setRunSettings(
+        workspaceId: _ws,
+        conversationId: 'k1',
+        runSettings: opus,
+      );
+      expect(host.lastCall('conversation.setRunSettings')!.args, {
+        'workspace_id': _ws,
+        'conversation_id': 'k1',
+        'run_settings': opus.toJson(),
+      });
+
+      await repo.setRunSettings(
+        workspaceId: _ws,
+        conversationId: 'k1',
+        runSettings: null,
+      );
+      expect(host.lastCall('conversation.setRunSettings')!.args, {
+        'workspace_id': _ws,
+        'conversation_id': 'k1',
+        'run_settings': null,
+      });
+    });
+
+    test(
+      'a pick reports whether it also became the workspace default',
+      () async {
+        final repo = RpcConversationRepository(client);
+        host.callResults['conversation.setRunSettings'] = {
+          'ok': true,
+          'workspace_default_set': true,
+        };
+        expect(
+          await repo.setRunSettingsReportingDefault(
+            workspaceId: _ws,
+            conversationId: 'k1',
+            runSettings: opus,
+          ),
+          isTrue,
+        );
+        host.callResults['conversation.setRunSettings'] = {
+          'ok': true,
+          'workspace_default_set': false,
+        };
+        expect(
+          await repo.setRunSettingsReportingDefault(
+            workspaceId: _ws,
+            conversationId: 'k1',
+            runSettings: opus,
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test('setAgentDefinition is host-side only', () {
+      expect(
+        () => RpcConversationRepository(client).setAgentDefinition(
+          workspaceId: _ws,
+          conversationId: 'k1',
+          instructions: 'x',
+          skills: null,
+        ),
+        throwsUnsupportedError,
+      );
+    });
+
+    test('a stream reused by title takes the caller\'s run settings, and is '
+        'left alone when it already has them', () async {
+      host.callResults['messaging.spaceExists'] = {'exists': true};
+      host.callResults['conversation.list'] = {
+        'conversations': [row('k1')],
+      };
+      final port = RpcMessagingPort(client);
+
+      final reused = await port.createConversation(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'review',
+        mode: Mode.chat,
+        runSettings: opus,
+        reuseExisting: true,
+      );
+      expect(reused, 'k1');
+      expect(
+        host.lastCall('conversation.setRunSettings')!.args['run_settings'],
+        opus.toJson(),
+      );
+
+      host.calls.clear();
+      await port.createConversation(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'review',
+        mode: Mode.chat,
+        reuseExisting: true,
+      );
+      expect(
+        host.calls.where((c) => c.op == 'conversation.setRunSettings'),
+        isEmpty,
+      );
+    });
+
+    test('a reuse that would change the instructions is refused', () async {
+      host.callResults['messaging.spaceExists'] = {'exists': true};
+      host.callResults['conversation.list'] = {
+        'conversations': [row('k1')],
+      };
+      expect(
+        () => RpcMessagingPort(client).createConversation(
+          workspaceId: _ws,
+          spaceId: 'c1',
+          title: 'review',
+          mode: Mode.chat,
+          instructions: 'Review only.',
+          reuseExisting: true,
+        ),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
+  group('RpcMessagingRepository mutations + host-only guards', () {
+    test('sendMessage/updateMessage/addParticipant delegate', () async {
+      host.callResults['messaging.sendMessage'] = {'message_id': 'm1'};
+      final repo = RpcMessagingRepository(client);
+
+      await repo.sendMessage(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        content: 'hi',
+        senderId: 'a1',
+        senderType: 'agent',
+      );
+      expect(host.lastCall('messaging.sendMessage')!.args['workspace_id'], _ws);
+
+      await repo.updateMessage(_ws, 'm1', content: 'edit');
+      expect(
+        host.lastCall('messaging.updateMessage')!.args['workspace_id'],
+        _ws,
+      );
+
+      await repo.addParticipant(_ws, 'c1', 'a1');
+      expect(
+        host.lastCall('messaging.addParticipant')!.args['workspace_id'],
+        _ws,
+      );
+    });
 
     test('revertConversationTo maps affected; unrevert forwards', () async {
       host.callResults['messaging.revertConversationTo'] = {
@@ -673,10 +912,7 @@ void main() {
 
     test('host-only lifecycle ops throw UnsupportedError', () async {
       final repo = RpcMessagingRepository(client);
-      expect(
-        () => repo.createSpace(_ws, 'n', const []),
-        throwsUnsupportedError,
-      );
+      expect(() => repo.createSpace(_ws, 'n'), throwsUnsupportedError);
       expect(() => repo.deleteSpace(_ws, 'c1'), throwsUnsupportedError);
       expect(
         () => repo.updateSpaceName(_ws, 'c1', 'n'),
@@ -684,7 +920,7 @@ void main() {
       );
       expect(() => repo.clearSpaceMessages(_ws, 'c1'), throwsUnsupportedError);
       expect(
-        () => repo.removeParticipant(_ws, 'c1', 'a1'),
+        () => repo.removeParticipant(_ws, 'c1', 'u1'),
         throwsUnsupportedError,
       );
       expect(

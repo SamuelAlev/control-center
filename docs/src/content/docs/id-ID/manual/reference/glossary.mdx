@@ -2,7 +2,7 @@
 title: Glosarium
 description: Definisi dengan bahasa sederhana untuk istilah-istilah kunci yang dipakai di seluruh Control Center.
 slug: id-ID/panduan-pengguna/referensi/glosarium
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Ruang kerja", "Area proyek terisolasi dengan database sendiri untuk agen, repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan /workspaces/<id>."],
+["Ruang kerja", "Area proyek terisolasi dengan database sendiri untuk repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan /workspaces/<id>."],
 ["Pemilik server", "Orang yang pertama kali menyiapkan server. Hanya mereka yang membuat ruang kerja dan menyetujui atau menjalankan eksekusi host di luar sandbox (berbeda dengan admin ruang kerja)."],
 ["Peran ruang kerja", "Tingkat izin anggota di ruang kerja: owner, admin, member, viewer, atau guest."],
 ["Hak akses repositori", "Akses per repositori di dalam ruang kerja: none, read, review, atau write. Kode tetap memerlukan akses baca pada proses masuk forge milik pengguna sendiri."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Kunci penandatanganan commit", "Kunci penandatanganan SSH yang dibuat dan disimpan di server di bawah Pengaturan → Anda → Commit untuk menandatangani commit Anda di GitHub atau GitLab."],
 ["Space", "Ruang tempat orang dan agen berkolaborasi pada satu topik, berbagi salinan repo terisolasi di seluruh percakapannya."],
 ["Folder sidebar", "Folder ruang kerja yang mengelompokkan space di sidebar. Bersifat privat sampai dibagikan; peran folder berlaku ke space yang disimpan di dalamnya."],
-["Percakapan", "Satu aliran pesan di dalam space dengan riwayat dan mode sendiri."],
+["Percakapan", "Satu aliran pesan di dalam space dengan riwayat, mode, dan satu agen sendiri. Percakapan dapat memiliki percakapan anak."],
 ["Thread", "Percakapan tidak bersarang yang ditambatkan ke satu pesan di percakapan lain, dimulai dengan konteks agen yang baru."],
-["Mode", "Perilaku per percakapan: Agen (dapat ditulis), Rencana (hanya-baca), Orkestrasikan (hanya-baca), atau Tinjau (hanya-baca, diatur sistem)."],
-["Dokumen", "Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang, agen, atau ruang kerja."],
+["Mode", "Perilaku per percakapan: Agen (dapat ditulis), Rencana (hanya-baca, berakhir dengan rencana yang Anda setujui), Orkestrasi (memecah pekerjaan menjadi percakapan anak, tidak mengedit apa pun sendiri), atau Tinjauan (hanya-baca, diatur sistem)."],
+["Dokumen", "Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang atau ruang kerja."],
 ["Kanvas", "Dokumen papan tulis untuk bentuk, panah, gambar, sematan media, dan teks, dibagikan seperti dokumen lainnya."],
 ["Ikuti, arahkan, dan ambil alih", "Ikuti menyalin layar rekan tim. Arahkan mengantrekan panduan untuk agen yang sedang berjalan. Ambil alih menjeda run agar Anda dapat mengedit worktree dengan aman."],
-["Agen", "Pekerja AI di dalam satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model."],
-["Adapter", "Runner yang menjalankan agen: Control Center (built-in) atau Claude Code."],
+["Agen", "Model yang bekerja dalam satu percakapan. Percakapan memiliki satu agen, dan setiap pesan yang ditulis seseorang di percakapan dikirim ke agen tersebut."],
+["Percakapan anak", "Percakapan yang dimulai oleh agen percakapan lain untuk sebagian tugas, dengan judul, tugas, model, dan riwayatnya sendiri. Bersarang di bawah induknya dan melaporkan kembali saat selesai."],
+["Pemeriksa", "Run hanya-baca di percakapan yang diperiksanya, dengan riwayat baru, yang meninjau klaim tujuan atau pekerjaan agen."],
+["Model dan upaya", "Model tempat percakapan berjalan dan seberapa keras ia bernalar. Diatur per percakapan dari kotak penulisan, dengan model default ruang kerja."],
+["Adapter", "Jalur tempat model berjalan: Control Center (built-in) atau Claude Code."],
 ["Kumpulan akun", "Beberapa login untuk satu penyedia atau Claude Code yang dirotasi sebagai dipasangkan, bergiliran (round robin), atau satu per satu."],
-["Skill", "Kumpulan instruksi yang dapat digunakan ulang, dipindai dan disematkan ke sebuah commit saat dipasang dari GitHub (atau dimuat dari folder skill repositori)."],
-["Tim", "Kelompok agen bernama dengan seorang pemimpin. Tiket yang ditugaskan ke tim membangunkan pemimpinnya."],
-["Run", "Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri."],
+["Skill", "Kumpulan instruksi yang dapat digunakan ulang: dipasang untuk ruang kerja dari GitHub (dipindai dan disematkan ke sebuah commit) atau disediakan di folder skill repositori."],
+["Run", "Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri, tercantum di halaman Run."],
 ["Pengingat", "Permintaan tahan lama dalam database untuk memulai atau melanjutkan run agen pada waktu atau peristiwa tertentu; bertahan setelah server restart."],
 ["Jadwal", "Aturan yang membangunkan agen pada interval, cron, waktu, atau jeda yang diatur sendiri, dengan batas run dan biaya."],
 ["Pantauan", "Aturan yang membangunkan agen saat pemeriksaan/tinjauan/merge PR, tugas lingkungan, tiket, atau run pipeline diperbarui."],
 ["Tujuan", "Pekerjaan yang dikejar agen lintas run terbatas sampai pemeriksaan dan tinjauan memverifikasi bahwa sudah selesai, atau seseorang menutupnya."],
-["Pertanyaan", "Pertanyaan agen rekan yang dilacak di bawah Umum → Pertanyaan; membangunkan agen penanya sekali dengan hasilnya."],
-["Usulan perbaikan", "Saran edit memori, kebijakan, catatan agen, atau skill yang dihasilkan setelah tujuan terverifikasi atau /refine. Memerlukan persetujuan manusia."],
-["Memori", "Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan sementara privat milik agen."],
-["Plan Studio", "Editor graf visual untuk memeriksa, memperkirakan, membandingkan, menyunting, dan menyetujui rencana serta playbook."],
-["Orkestrasi", "Tujuan besar yang dipecah menjadi peran, sub-tiket, dan langkah sintesis. Persetujuan mengubahnya secara deterministik menjadi pipeline."],
+["Laporan", "Jawaban akhir percakapan anak atas pekerjaan yang diberikan induknya, dikirim ke induk dan membangunkan agennya."],
+["Usulan perbaikan", "Saran edit memori, kebijakan, atau skill yang dihasilkan setelah tujuan terverifikasi atau /refine. Memerlukan persetujuan manusia."],
+["Memori", "Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan kerja setiap percakapan."],
+["Memori space", "Teks Markdown milik sebuah space beserta tiket dan dokumen yang dilampirkan, dibaca oleh setiap run di space tersebut."],
+["Rencana", "Hasil percakapan dalam mode Rencana: tujuan, langkah, dan klarifikasi yang disetujui, diperbaiki, atau ditolak seseorang di percakapan. Persetujuan memulai agen percakapan atas rencana itu."],
 ["Pipeline", "Alur kerja DAG yang dapat digunakan ulang berisi run agen, skrip, router, dan persetujuan, dipicu secara manual atau otomatis."],
+["Node Agen", "Node pipeline yang berisi instruksi, model, dan skill yang ditautkan oleh langkah yang menjalankan agen. Node ini tidak pernah berjalan sendiri."],
 ["Kelas tindakan", "Salah satu dari 18 kategori efek tertutup (seperti gitPush atau fileDelete) yang oleh pagar pengaman diizinkan, ditanyakan terlebih dahulu, atau ditolak."],
 ["Persetujuan permanen", "Aturan space yang sempit dan sementara, dibuat saat mengeklik Setujui selama 8 jam pada kartu persetujuan. Tidak pernah menimpa Tolak."],
-["Pengatur otonomi", "Pengaturan per pasangan (space, agen): Default, Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas."],
+["Pengatur otonomi", "Pengaturan per space untuk agennya: Default, Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas."],
 ["Sandbox", "Pengurungan OS di sekitar perintah agen (Seatbelt di macOS, bubblewrap di Linux/WSL2). Tanpa sandbox, hanya run pemilik server yang dimulai."],
 ["Gateway run agen", "Endpoint server yang menengahi pengambilan Git agen dan push GitHub, memeriksa pagar pengaman dengan token yang disimpan server."],
 ["Rig", "Mesin sekali pakai yang langsung dikendalikan agen (browser, desktop Linux, Android, iOS Simulator, atau VM terminal)."],
 ["Enclosure", "Batas terisolasi dari rig berbasis VM: kernel sendiri, disk sekali pakai, dan jaringan yang menolak secara default."],
 ["Lingkungan", "Definisi ruang kerja untuk tumpukan yang berjalan per space (compose, CLI, proses, tugas, atau aplikasi desktop), di host atau di rig."],
 ["Mode kode", "Alat repl yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan hanya mengembalikan apa yang dibutuhkan agen."],
-["Alat langsung", "Alat inti yang skemanya lengkap dikirim pada setiap permintaan (alat berkas dan shell, ask_user, task, todo_write, search_memory, send_message, verba mode)."],
+["Alat langsung", "Alat inti yang skema lengkapnya dikirim pada setiap permintaan (alat berkas dan shell, ask_user, spawn_agent, todo_write, search_memory, send_message, verba mode)."],
 ["Alat khusus skrip", "Alat yang hanya dijangkau dari dalam skrip repl saat mode kode tersedia (dimuat saat pertama kali digunakan jika tidak)."],
 ["Panggilan bersarang", "Pemanggilan alat yang dibuat di dalam skrip repl; melewati filter mode, pagar pengaman, dan prompt persetujuan yang sama seperti panggilan langsung."],
 ["Runner mode kode", "cc_codemode, proses bawaan yang mengeksekusi skrip repl di dalam kuncian OS."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Ruang kerja dan orang
 
-**Ruang kerja**: Area proyek terisolasi dengan database sendiri untuk agen, repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan `/workspaces/<id>`. Lihat [Ruang kerja dan kolaborasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
+**Ruang kerja**: Area proyek terisolasi dengan database sendiri untuk repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan `/workspaces/<id>`. Lihat [Ruang kerja dan kolaborasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
 
 **Pemilik server**: Orang yang pertama kali menyiapkan server. Hanya mereka yang membuat ruang kerja dan menyetujui atau menjalankan eksekusi host di luar sandbox (berbeda dengan admin ruang kerja). Lihat [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Folder sidebar**: Folder ruang kerja yang mengelompokkan space di sidebar. Bersifat privat sampai dibagikan; peran folder berlaku ke space yang disimpan di dalamnya.
 
-**Percakapan**: Satu aliran pesan di dalam space dengan riwayat dan mode sendiri.
+**Percakapan**: Satu aliran pesan di dalam space dengan riwayat, mode, dan satu agen sendiri. Percakapan dapat memiliki percakapan anak.
 
 **Thread**: Percakapan tidak bersarang yang ditambatkan ke satu pesan di percakapan lain, dimulai dengan konteks agen yang baru.
 
-**Mode**: Perilaku per percakapan: **Agen** (dapat ditulis), **Rencana** (hanya-baca), **Orkestrasikan** (hanya-baca), atau **Tinjau** (hanya-baca, diatur sistem). Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/#mode-percakapan).
+**Mode**: Perilaku per percakapan: **Agen** (dapat ditulis), **Rencana** (hanya-baca, berakhir dengan rencana yang Anda setujui), **Orkestrasi** (memecah pekerjaan menjadi percakapan anak, tidak mengedit apa pun sendiri), atau **Tinjauan** (hanya-baca, diatur sistem). Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/#mode-percakapan).
 
-**Dokumen**: Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang, agen, atau ruang kerja. Lihat [Dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/).
+**Dokumen**: Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang atau ruang kerja. Lihat [Dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/).
 
 **Kanvas**: Dokumen papan tulis untuk bentuk, panah, gambar, sematan media, dan teks, dibagikan seperti dokumen lainnya.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agen dan run
 
-**Agen**: Pekerja AI di dalam satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model. Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/).
+**Agen**: Model yang bekerja dalam satu percakapan. Percakapan memiliki satu agen, dan setiap pesan yang ditulis seseorang di percakapan dikirim ke agen tersebut. Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/).
 
-**Adapter**: Runner yang menjalankan giliran agen: **Control Center (built-in)** atau **Claude Code**. Lihat [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
+**Percakapan anak**: Percakapan yang dimulai oleh agen percakapan lain untuk sebagian tugas, dengan judul, tugas, model, dan riwayatnya sendiri. Percakapan ini bersarang di bawah induknya dan melaporkan kembali saat selesai. Lihat [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/).
+
+**Pemeriksa**: Run hanya-baca di percakapan yang diperiksanya, dengan riwayat baru, yang meninjau klaim tujuan atau pekerjaan agen.
+
+**Model dan upaya**: Model tempat percakapan berjalan dan seberapa keras ia bernalar. Diatur per percakapan dari kotak penulisan, dengan model default ruang kerja. Lihat [Memilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/).
+
+**Adapter**: Jalur tempat model berjalan: **Control Center (built-in)** atau **Claude Code**. Lihat [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
 
 **Kumpulan akun**: Beberapa login untuk satu penyedia atau Claude Code yang dirotasi sebagai dipasangkan, bergiliran (round robin), atau satu per satu.
 
-**Skill**: Kumpulan instruksi yang dapat digunakan ulang, dipindai dan disematkan ke sebuah commit saat dipasang dari GitHub (atau dimuat dari folder skill repositori). Lihat [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
+**Skill**: Kumpulan instruksi yang dapat digunakan ulang: dipasang untuk ruang kerja dari GitHub (dipindai dan disematkan ke sebuah commit) atau disediakan di folder skill repositori. Lihat [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
 
-**Tim**: Kelompok agen bernama dengan seorang pemimpin. Tiket yang ditugaskan ke tim membangunkan pemimpinnya. Lihat [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/#bangun-tim-agen).
-
-**Run**: Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri.
+**Run**: Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri, tercantum di halaman Run. Lihat [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#temukan-sebuah-run).
 
 **Pengingat**: Permintaan tahan lama dalam database untuk memulai atau melanjutkan run agen pada waktu atau peristiwa tertentu; bertahan setelah server restart. Lihat [Jadwal dan pengingat berbasis peristiwa](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Tujuan**: Pekerjaan yang dikejar agen lintas run terbatas sampai pemeriksaan dan tinjauan memverifikasi bahwa sudah selesai, atau seseorang menutupnya. Lihat [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/).
 
-**Pertanyaan**: Pertanyaan agen rekan yang dilacak di bawah **Umum → Pertanyaan**; membangunkan agen penanya sekali dengan hasilnya.
+**Laporan**: Jawaban akhir percakapan anak atas pekerjaan yang diberikan induknya, dikirim ke induk dan membangunkan agennya.
 
-**Usulan perbaikan**: Saran edit memori, kebijakan, catatan agen, atau skill yang dihasilkan setelah tujuan terverifikasi atau `/refine`. Memerlukan persetujuan manusia.
+**Usulan perbaikan**: Saran edit memori, kebijakan, atau skill yang dihasilkan setelah tujuan terverifikasi atau `/refine`. Memerlukan persetujuan manusia.
 
-**Memori**: Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan sementara privat milik agen. Lihat [Memori dan intelijen kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/).
+**Memori**: Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan kerja setiap percakapan. Lihat [Memori dan intelijen kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/).
 
-**Plan Studio**: Editor graf visual untuk memeriksa, memperkirakan, membandingkan, menyunting, dan menyetujui rencana serta playbook. Lihat [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/).
+**Memori space**: Teks Markdown milik sebuah space beserta tiket dan dokumen yang dilampirkan, dibaca oleh setiap run di space tersebut. Lihat [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/#simpan-memori-space).
 
-**Orkestrasi**: Tujuan besar yang dipecah menjadi peran, sub-tiket, dan langkah sintesis. Persetujuan mengubahnya secara deterministik menjadi pipeline.
+**Rencana**: Hasil percakapan dalam mode Rencana: tujuan, langkah, dan klarifikasi yang disetujui, diperbaiki, atau ditolak seseorang di percakapan. Persetujuan memulai agen percakapan atas rencana itu. Lihat [Rencanakan dulu sebelum membangun](/id-ID/panduan-pengguna/panduan-praktis/space/#rencanakan-sebelum-membangun).
 
-**Pipeline**: Alur kerja DAG yang dapat digunakan ulang berisi run agen, skrip, router, dan persetujuan, dipicu secara manual atau otomatis. Lihat [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/).
+**Pipeline**: Alur kerja DAG yang dapat digunakan ulang berisi run agen, skrip, router, dan persetujuan, dipicu secara manual atau otomatis. Lihat [Tiket, pipeline, dan percakapan anak](/id-ID/panduan-pengguna/konsep/tiket/).
+
+**Node Agen**: Node pipeline yang berisi instruksi, model, dan skill yang ditautkan oleh langkah yang menjalankan agen. Node ini tidak pernah berjalan sendiri. Lihat [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/#tentukan-agen-yang-dijalankan-langkah).
 
 ## Keamanan dan mesin
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Persetujuan permanen**: Aturan space yang sempit dan sementara, dibuat saat mengeklik **Setujui selama 8 jam** pada kartu persetujuan. Tidak pernah menimpa **Tolak**.
 
-**Pengatur otonomi**: Pengaturan per pasangan (space, agen): **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
+**Pengatur otonomi**: Pengaturan per space untuk agennya: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
 
 **Sandbox**: Pengurungan OS di sekitar perintah agen (Seatbelt di macOS, bubblewrap di Linux/WSL2). Tanpa sandbox, hanya run milik pemilik server yang dimulai.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Mode kode**: Alat `repl` yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan hanya mengembalikan apa yang dibutuhkan agen. Lihat [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
 
-**Alat langsung**: Alat inti yang skemanya lengkap dikirim pada setiap permintaan (alat berkas dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verba mode).
+**Alat langsung**: Alat inti yang skema lengkapnya dikirim pada setiap permintaan (alat berkas dan shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, verba mode).
 
 **Alat khusus skrip**: Alat yang hanya dijangkau dari dalam skrip `repl` saat mode kode tersedia (dimuat saat pertama kali digunakan jika tidak).
 

@@ -1,5 +1,5 @@
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/governance/domain/entities/budget_incident.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart';
 
 /// Repository for budget policies and the incidents they raise. Every method is
 /// workspace-scoped — `workspaceId` is required and never optional.
@@ -13,13 +13,8 @@ abstract interface class BudgetPolicyRepository {
   /// Returns a single policy by [id] within [workspaceId], or null.
   Future<BudgetPolicy?> getPolicyById(String workspaceId, String id);
 
-  /// Returns the policy governing [scopeType]/[scopeId] in [workspaceId], or
-  /// null when the scope is uncapped.
-  Future<BudgetPolicy?> getPolicyForScope(
-    String workspaceId,
-    String scopeType,
-    String scopeId,
-  );
+  /// Returns the budget of [workspaceId], or null when it is uncapped.
+  Future<BudgetPolicy?> policyForWorkspace(String workspaceId);
 
   /// Inserts or updates a budget policy.
   Future<void> upsertPolicy(BudgetPolicy policy);
@@ -29,13 +24,6 @@ abstract interface class BudgetPolicyRepository {
 
   /// Watches budget incidents for [workspaceId], newest first.
   Stream<List<BudgetIncident>> watchIncidents(String workspaceId);
-
-  /// Returns budget incidents for a specific scope within [workspaceId].
-  Future<List<BudgetIncident>> incidentsForScope(
-    String workspaceId,
-    String scopeType,
-    String scopeId,
-  );
 
   /// Records a budget incident.
   Future<void> recordIncident(BudgetIncident incident);

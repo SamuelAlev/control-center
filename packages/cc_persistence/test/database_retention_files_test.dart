@@ -6,7 +6,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/windows_safe_delete.dart';
 
 /// [DatabaseRetentionService] against real files: what it hands back to the

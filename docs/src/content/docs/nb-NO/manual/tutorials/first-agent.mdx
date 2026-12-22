@@ -1,45 +1,41 @@
 ---
 title: Send ut din første agent
-description: Opprett en agent, send den en oppgave i et område, og inspiser den fullførte kjøringen.
+description: Velg en modell, send en agent en oppgave i et område, og undersøk den fullførte kjøringen.
 slug: nb-NO/handbok/veiledninger/forste-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Det du bygger:** din egen konfigurerte agent, et område for å snakke med den, og én fullført kjøring på en isolert kopi av repoet ditt.
+**Det du bygger:** et område med en samtale, én fullført kjøring som arbeider på en isolert kopi av repoet ditt, og oppføringen på Kjøringer-siden.
 
 **Forutsetninger:** [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/) fullført, med et repo registrert og minst én modellleverandør tilkoblet.
 
 <Steps>
 
-1. **Opprett en agent**
+1. **Opprett et område**
 
-   Åpne **Innstillinger → Arbeidsområde → Agenter** og klikk **Nye**. Fyll inn på fanen **Innstillinger**:
-   - **Navn:** et kort identifikator som brukes etter `@`, for eksempel `alice`
-   - **Tittel:** f.eks. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Modell:** hvilken som helst modell fra din tilkoblede leverandør
-
-   Klikk **Lagre endringer**. Agenten vises i listen med en tom statusring.
-
-2. **Opprett et område**
-
-   Klikk **+** ved siden av **Områder** i sidefeltet, gi området et navn, velg den nye agenten under **Legg til agenter**, la repoet ditt være avkrysset under **Arkiv som skal tas med**, og klikk **Opprett**.
+   Klikk **+** ved siden av **Områder** i sidefeltet, gi området et navn, la repoet ditt være avkrysset under **Arkiv som skal tas med**, og klikk **Opprett**.
 
    Control Center klargjør en separat kopi av repoet på sin egen gren. Den lokale kildeutsjekkingen din blir aldri redigert.
 
+2. **Velg en modell**
+
+   I skrivefeltets verktøylinje klikker du modellbrikken. Under **Modell og resonneringsinnsats** velger du en modell fra leverandøren du har koblet til, angir **Resonneringsinnsats** hvis modellen har nivåer, og klikker **Bruk**.
+
+   Hvis arbeidsområdet ditt allerede har en standardmodell, viser brikken den, og du kan hoppe over dette steget.
+
 3. **Send en oppgave**
 
-   Skriv en liten, verifiserbar oppgave (som å legge til en test, fikse en lint-feil eller gi et symbol nytt navn) og trykk Enter. Når det bare er én agent i området, trenger du ikke å nevne den med `@`.
+   Skriv en liten, verifiserbar oppgave (som å legge til en test, fikse en lint-feil eller gi et symbol nytt navn) og trykk Enter.
 
    Sendeknappen blir til en stoppknapp mens agenten strømmer tankene, verktøykallene og redigeringene sine.
 
-4. **Sjekk kjøringsloggen**
+4. **Sjekk kjøringen**
 
-   Hvis agenten stiller et spørsmål, svar rett i chatten. Når den er ferdig, åpne **Innstillinger → Arbeidsområde → Agenter**, velg agenten din og åpne **Logger**.
+   Hvis agenten stiller et spørsmål, svarer du rett i chatten. Når den er ferdig, åpner du **Observabilitet** fra bunnen av sidefeltet og klikker **Kjøringer**.
 
-   Du ser én kjøringsrad med status, varighet, tidsstempler og adapter, og ringen i agentlisten blir ensfarget.
+   Du ser én rad med modellen, status, varighet og hvordan den endte. Klikk på den for transkripsjonen og den rå loggen.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Vil du gjøre resultatet om til en pull request? Be agenten i samme chat. Den be
 
 ## Oppsummering
 
-Du opprettet en agent, ga den et område og en ekte oppgave, og bekreftet at den kjørte trygt i sin egen kopi av repoet ditt.
+Du valgte en modell, ga samtalen en ekte oppgave, og bekreftet at kjøringen virket trygt i sin egen kopi av repoet ditt.
 
 **Neste:** [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/) for å inspisere differ, kommentere og slå sammen. For mer bakgrunn, se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/).

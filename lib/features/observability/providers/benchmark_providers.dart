@@ -35,7 +35,7 @@ BenchmarkTrial _trialFromRun(AgentRunLog run) {
   return BenchmarkTrial(
     name: (run.summary?.isNotEmpty ?? false)
         ? run.summary!
-        : '${run.agentId.split('-').first} · ${run.id.substring(0, run.id.length.clamp(0, 8))}',
+        : run.id.substring(0, run.id.length.clamp(0, 8)),
     status: status,
     reward: switch (status) {
       TrialStatus.pass => 1,

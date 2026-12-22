@@ -200,7 +200,6 @@ void main() {
     workspaceId: 'ws',
     runId: 'run-log-1',
     conversationId: 'conv',
-    agentId: 'agent',
     spaceId: 'space',
     storeEnabled: false,
   );

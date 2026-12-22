@@ -12,7 +12,7 @@
 /// * [chat]   — default. No extra constraints; agent dir + `/tmp` are writable, all MCP tools available.
 /// * [review] — read-only PR review. Sandbox denies all writes; MCP guard restricts the agent to a curated allow-list of review/comms tools.
 /// * [plan]   — read-only worktree. The agent must NOT write the worktree; the plan is delivered by `submit_plan` as a typed `PlanDocument`.
-/// * [orchestrate] — autonomous-orchestration planning mode. Read/research + the single `propose_orchestration` verb; the orchestrator researches the ask and emits a structured plan for one upfront user approval. Sandbox is plan-equivalent (read-mostly); hiring/decomposition happen deterministically only after the user approves.
+/// * [orchestrate] — the agent splits the work across child conversations. Read/research plus the five child tools (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`); it follows its children and reports, and never edits the worktree itself (sandbox is plan-equivalent).
 enum Mode {
   /// Default conversation mode (no extra constraints).
   chat,
@@ -23,7 +23,7 @@ enum Mode {
   /// Plan-authoring mode — fully read-only worktree.
   plan,
 
-  /// Autonomous-orchestration planning mode.
+  /// Splits the work across child conversations and follows them.
   orchestrate;
 
   /// Parses the database serialization. Unknown / null → [chat].

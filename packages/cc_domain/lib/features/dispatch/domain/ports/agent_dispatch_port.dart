@@ -5,10 +5,13 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart'
     show AccountPoolOrder, AccountPoolRefusal;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart'
     show AgentPromptParts;
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 
 /// Handle returned by `AgentDispatchPort.start`, allowing per-dispatch
 /// lifecycle control without affecting other concurrent dispatches.
@@ -28,17 +31,17 @@ class DispatchHandle {
 
 /// Port for dispatching agent CLI processes.
 abstract interface class AgentDispatchPort {
-  /// Starts a generic agent process.
+  /// Starts a generic agent process for [actor]: one agent of one
+  /// conversation, on the lane, model and effort of `actor.settings`.
   ///
   /// [environment] scopes credential-broker tokens to this run.
   /// [runLogId] is the [AgentRunLog] id; sandboxed runs write the PID once known.
   /// [ticketId] is stamped on the log and [WakeContext] when set.
   /// [wakeContext] is why the agent was woken, also copied into the CLI env.
-  /// [silenceTimeoutMinutes] overrides the per-mode default; null keeps it.
-  /// [agentConfigDir] is mounted read-only beside writable [workingDirectory]
-  /// so overlay symlinks resolve and the agent cannot edit its own config;
-  /// null mounts [workingDirectory] only.
-  /// [agentName] stamps the git author as `<name> (agent)`; null uses the agent id.
+  /// [skillsDir] (the workspace skills the overlay's links point into) is
+  /// mounted read-only beside writable [workingDirectory] so the links
+  /// resolve and the run cannot edit a skill; null mounts [workingDirectory]
+  /// only.
   /// [requestedByUserId] sets the co-author trailer and credential lane; null
   /// attributes the run to the server owner.
   /// [userText] is the verbatim message for slash detection (`/plan`, `/goal`,
@@ -61,47 +64,35 @@ abstract interface class AgentDispatchPort {
   /// [claudeConfigDir] names the Claude credential directory; other adapters
   /// ignore it. Null lets the CLI find its own account, which on macOS reads
   /// as logged out because the sandbox denies the keychain.
-  /// [contextWindowTokens] is the agent's configured context window in tokens;
-  /// a runner that sizes its own window (the built-in harness) caps it there,
-  /// and every runner reports usage against it. Null leaves the model's window
-  /// in charge.
   /// [freshHistory] starts the run with no transcript or context from before
   /// it: the harness loads and keeps no transcript, Claude Code starts a new
   /// native session and leaves the conversation's stored one in place for
   /// the next ordinary run, and ACP opens a new session (it always does). The
   /// worktree, checklist, notes, memory and repository stay; the turn posts
   /// as usual.
-  /// [readOnly] runs with the review mode's capabilities whatever the space's
-  /// mode: no tool that changes the worktree, the worktree mounted read-only
-  /// and the shell confined. It needs the sandbox: without one the run is
-  /// refused with `sandbox_unavailable`, never started bare.
+  /// `actor.readOnly` runs with the review mode's capabilities whatever the
+  /// space's mode: no tool that changes the worktree, the worktree mounted
+  /// read-only and the shell confined. It needs the sandbox: without one the
+  /// run is refused with `sandbox_unavailable`, never started bare.
   /// Returns a [DispatchHandle] whose `dispatchId` stops only this dispatch.
   DispatchHandle start({
+    required RunActor actor,
     required bool freshHistory,
-    required bool readOnly,
     required String cliName,
     required String prompt,
     required String workingDirectory,
     AgentPromptParts? promptParts,
     DateTime? runStartedAt,
     String? userText,
-    String? modelId,
-    String? agentId,
-    String? agentName,
-    String? workspaceId,
-    String? conversationId,
     String? spaceId,
     String? runLogId,
     String? ticketId,
     String? requestedByUserId,
     required WakeContext wakeContext,
     Mode? mode,
-    int? silenceTimeoutMinutes,
     Map<String, String>? environment,
     List<String>? imagePaths,
-    String? effortLevel,
-    int? contextWindowTokens,
-    String? agentConfigDir,
+    String? skillsDir,
     List<String>? adapterArgsOverride,
     Map<String, String>? adapterEnvOverride,
     String? claudeConfigDir,
@@ -112,8 +103,7 @@ abstract interface class AgentDispatchPort {
     onClaudeAccountAuthFailed,
     AccountPoolRefusal? claudeAccountsSpent,
     Future<AccountPoolOrder> Function({
-      String? workspaceId,
-      String? agentId,
+      required String workspaceId,
       required String providerId,
       required List<String> credentialIds,
     })?
@@ -132,12 +122,19 @@ abstract interface class AgentDispatchPort {
   /// `sandbox_unavailable` and never leaves a failed run behind.
   bool get readOnlyRunsAvailable;
 
-  /// Stops the specific dispatch identified by [dispatchId].
-  /// Other concurrent dispatches are unaffected.
-  Future<void> stopDispatch(String dispatchId);
+  /// Stops the specific dispatch identified by [dispatchId], its run ending
+  /// for [endReason] (a person's stop or its tree's archive). Other
+  /// concurrent dispatches are unaffected.
+  Future<void> stopDispatch(
+    String dispatchId, {
+    required RunEndReason endReason,
+  });
 
-  /// Stops all dispatches for the given [agentId].
-  Future<void> stopAllForAgent(String agentId);
+  /// Stops every [role] dispatch of [conversationId].
+  Future<void> stopAgent({
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  });
 
   /// Delivers a mid-run steering [message] to the dispatch identified by
   /// [dispatchId] (built-in harness only). The message is injected at the next

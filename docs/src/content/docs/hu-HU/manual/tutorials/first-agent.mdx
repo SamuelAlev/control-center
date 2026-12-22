@@ -1,45 +1,41 @@
 ---
 title: Az első ügynök elindítása
-description: Hozzon létre egy ügynököt, adjon neki egy teret és egy feladatot, majd kövesse nyomon a befejezett futtatást.
+description: Válasszon modellt, küldjön egy ügynöknek feladatot egy térben, és vizsgálja meg a befejezett futtatást.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-ugynok
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Amit elkészít:** saját, beállított ügynökét, egy teret, ahol beszélgethet vele, és egy befejezett futtatást, amely a tároló elszigetelt másolatán dolgozik.
+**Amit elkészít:** egy tér egy beszélgetéssel, egy befejezett futtatás, amely a tárolója elkülönített másolatán dolgozik, és ennek bejegyzése a Futtatások oldalon.
 
 **Előfeltételek:** elvégzett [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/), regisztrált tárolóval és legalább egy csatlakoztatott modellszolgáltatóval.
 
 <Steps>
 
-1. **Ügynök létrehozása**
+1. **Tér létrehozása**
 
-   Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, és kattintson az **Új** gombra. A **Beállítások** fülön töltse ki:
-   - **Név:** rövid azonosító, amelyet a `@` jel után használ, például `alice`
-   - **Cím:** pl. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Modell:** bármely modell a csatlakoztatott szolgáltatótól
-
-   Kattintson a **Módosítások mentése** gombra. Az ügynök megjelenik a névsorban, üres állapotjelzőkörrel.
-
-2. **Tér létrehozása**
-
-   Kattintson az oldalsávon a **Terek** melletti **+** gombra, nevezze el a teret, válassza ki az új ügynökét a **Ügynökök hozzáadása** alatt, hagyja bejelölve a tárolóját a **Bevonandó tárolók** alatt, majd kattintson a **Létrehozás** gombra.
+   Kattintson az oldalsávon a **+** gombra a **Terek** mellett, nevezze el a teret, hagyja bejelölve a tárolóját a **Bevonandó tárolók** alatt, majd kattintson a **Létrehozás** gombra.
 
    A Control Center a tárolóról külön másolatot készít a saját ágán. Az Ön helyi checkoutja soha nem módosul.
 
+2. **Modell kiválasztása**
+
+   A beviteli mező eszköztárán kattintson a modell-chipre. A **Modell és erőfeszítés** alatt válasszon egy modellt a csatlakoztatott szolgáltatótól, állítsa be az **Erőfeszítés** értéket, ha a modell kínál szinteket, majd kattintson az **Alkalmazás** gombra.
+
+   Ha a munkaterületnek már van alapértelmezett modellje, a chip azt mutatja, és ezt a lépést kihagyhatja.
+
 3. **Feladat küldése**
 
-   Írjon be egy kis, ellenőrizhető feladatot (például egy teszt hozzáadását, egy lint-hiba javítását vagy egy szimbólum átnevezését), majd nyomja meg az Entert. Ha a térben csak egy ügynök van, nem kell `@`-al megemlítenie.
+   Írjon be egy kis, ellenőrizhető feladatot (például egy teszt hozzáadását, egy lint-hiba javítását vagy egy szimbólum átnevezését), és nyomja meg az Enter billentyűt.
 
    Amíg az ügynök a gondolatait, eszközhívásait és szerkesztéseit streameli, a küldés gomb leállítás gombbá változik.
 
-4. **A futtatási napló ellenőrzése**
+4. **A futtatás ellenőrzése**
 
-   Ha az ügynök kérdést tesz fel, válaszoljon közvetlenül a csevegésben. Ha végzett, nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az ügynökét, és nyissa meg a **Naplók** fület.
+   Ha az ügynök kérdést tesz fel, válaszoljon közvetlenül a csevegésben. Ha végzett, az oldalsáv láblécéből nyissa meg a **Megfigyelhetőség** menüpontot, és kattintson a **Futtatások** elemre.
 
-   Egy futássor jelenik meg az állapotával, időtartamával, az időbélyegekkel és az adapterrel, a névsor gyűrűje pedig tömörré válik.
+   Egy sor jelenik meg a modellel, az állapottal, az időtartammal és a befejezés módjával. Kattintson rá az átiratért és a nyers naplóért.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Ha ezt a munkát pull requestként szeretné, kérje meg az ügynököt ugyanabb
 
 ## Összefoglaló
 
-Létrehozott egy ügynököt, adott neki egy teret és egy valódi feladatot, és megerősítette, hogy az a tároló saját másolatán biztonságosan futott.
+Kiválasztott egy modellt, valódi feladatot adott a beszélgetésnek, és megerősítette, hogy a futtatás biztonságosan lefutott a tároló saját másolatában.
 
 **Következő:** [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/), hogy átnézze a diffeket, kommentelhessen és összefésülhessen. Az alapokhoz lásd: [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).

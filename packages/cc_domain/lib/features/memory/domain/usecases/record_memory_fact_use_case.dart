@@ -1,7 +1,6 @@
 import 'package:cc_domain/core/domain/entities/episodic_edge.dart';
 import 'package:cc_domain/core/domain/entities/memory_conflict.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/episodic_edge_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_conflict_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
@@ -46,8 +45,8 @@ class RecordFactResult {
 
 /// Shared deterministic writer for workspace memory facts. Used by the
 /// `propose_fact` MCP tool, the consolidation `sleep()` pass and the
-/// cross-feature harvest paths (meeting decisions, ticket outcomes, PR verdicts,
-/// orchestration plans), so typing + veracity + dedup + conflict supersession +
+/// cross-feature harvest paths (meeting decisions, ticket outcomes, PR
+/// verdicts), so typing + veracity + dedup + conflict supersession +
 /// episodic linking behave identically everywhere.
 class RecordMemoryFactUseCase {
   /// Creates a [RecordMemoryFactUseCase].
@@ -86,8 +85,6 @@ class RecordMemoryFactUseCase {
     required String topic,
     required String content,
     double confidence = 1.0,
-    String? authoredByAgentId,
-    AgentRole authorRole = AgentRole.general,
     String? domainLabel,
     String? domainDescription,
     String? repoSlug,
@@ -110,7 +107,6 @@ class RecordMemoryFactUseCase {
       domainLabel: domainLabel,
       domainDescription: domainDescription,
       repoSlug: repoSlug,
-      authorRole: authorRole,
     );
     final type = memoryType ?? classifyMemory(content).memoryType;
     final activeForTopic = await _facts.getActiveByTopic(workspaceId, topic);
@@ -142,8 +138,6 @@ class RecordMemoryFactUseCase {
       topic: topic,
       content: content,
       confidence: confidence.clamp(0.0, 1.0),
-      authoredByAgentId: authoredByAgentId,
-      authoredByRole: authorRole,
       memoryType: type,
       veracity: veracity,
       validUntil: validUntil,

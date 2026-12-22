@@ -10,7 +10,6 @@ import 'package:intl/intl.dart';
 class ProgressContextSegment extends ConsumerWidget {
   const ProgressContextSegment({
     required this.scope,
-    required this.agentId,
     required this.segment,
     required this.formatter,
     required this.open,
@@ -19,7 +18,6 @@ class ProgressContextSegment extends ConsumerWidget {
   });
 
   final ProgressScope scope;
-  final String agentId;
   final ContextSegment segment;
   final NumberFormat formatter;
   final bool open;
@@ -42,7 +40,7 @@ class ProgressContextSegment extends ConsumerWidget {
       ContextSegmentKind.memory => l.progressContextMemory,
       ContextSegmentKind.conversation => l.progressContextHistory,
     };
-    final args = (scope: scope, agentId: agentId, includeContent: true);
+    final args = (scope: scope, includeContent: true);
     final details = open ? ref.watch(progressInspectionProvider(args)) : null;
     final expanded = details?.value?.segmentFor(segment.kind);
     return Column(

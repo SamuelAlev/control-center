@@ -1,21 +1,21 @@
 import 'dart:async';
 
 import 'package:cc_data/cc_data.dart' show SkillCampaignView;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/features/skills/domain/entities/listed_skill.dart';
 import 'package:cc_domain/features/skills/domain/entities/skill_lock.dart';
 import 'package:cc_domain/features/skills/domain/scanner/installed_skill_status.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
+import 'package:cc_domain/features/skills/domain/value_objects/skill_ref.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcClient;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/providers.dart'
     show workspaceFilesystemPortProvider;
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_rail.dart';
 import 'package:control_center/features/settings/presentation/widgets/skills_settings.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/settings/providers/skill_security_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -127,11 +127,15 @@ class FakeSkillSecurityControl extends RpcSkillSecurityControl {
 late AppPreferences prefs;
 late FakeSkillSecurityControl securityControl;
 
+/// The repository skills the rail lists; empty unless a test sets them.
+List<ListedSkill> repoSkills = const [];
+
 void main() {
   setUp(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     prefs = AppPreferences.inMemory();
     securityControl = FakeSkillSecurityControl();
+    repoSkills = const [];
   });
 
   List<Override> baseOverrides() {
@@ -141,6 +145,7 @@ void main() {
         (ref) => Stream.value(const <Workspace>[]),
       ),
       skillSecurityControlProvider.overrideWithValue(securityControl),
+      repoSkillsProvider.overrideWith((ref, workspaceId) async => repoSkills),
       // The selected skill's evaluation panel reads its campaign history and
       // revision policy over RPC; no test here has a connected client.
       skillCampaignsProvider.overrideWith(
@@ -357,9 +362,6 @@ void main() {
           overrides: [
             ...baseOverrides(),
             skillListProvider.overrideWith((ref, workspaceId) async => []),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
@@ -470,21 +472,9 @@ void main() {
     });
   });
 
-  group('SkillsSettings with mocked agents', () {
-    testWidgets('renders with agents provider override', (tester) async {
+  group('SkillsSettings empty workspace', () {
+    testWidgets('renders with no skills', (tester) async {
       setView(tester);
-      final agents = [
-        Agent(
-          id: 'a1',
-          name: 'architect',
-          title: 'Architect',
-          agentMdPath: '/tmp/architect.md',
-          workspaceId: 'ws-1',
-          skills: AgentSkills(['code-review']),
-          createdAt: DateTime(2025),
-        ),
-      ];
-
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -493,7 +483,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            agentsProvider.overrideWith((ref) => Stream.value(agents)),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -513,30 +502,14 @@ void main() {
 
     testWidgets('renders editor area when isNew', (tester) async {
       setView(tester);
-      final agents = [
-        Agent(
-          id: 'a1',
-          name: 'architect',
-          title: 'Architect',
-          agentMdPath: '/tmp/architect.md',
-          workspaceId: 'ws-1',
-          skills: AgentSkills([]),
-          createdAt: DateTime(2025),
-        ),
-      ];
-
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             ...baseOverrides(),
             skillListProvider.overrideWith((ref, workspaceId) async => []),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(agents),
-            ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            agentsProvider.overrideWith((ref) => Stream.value(agents)),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -755,6 +728,59 @@ void main() {
       expect(find.text('deploy'), findsOneWidget);
     });
 
+    testWidgets('lists repository skills in their own read-only group', (
+      tester,
+    ) async {
+      setView(tester);
+      repoSkills = [
+        ListedSkill(
+          ref: SkillRef.repo('repo-1', 'lint-rules'),
+          name: 'lint-rules',
+          description: 'House lint rules',
+          scope: RepositorySkillScope(repoId: 'repo-1', repoName: 'shop-ui'),
+        ),
+      ];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...baseOverrides(),
+            skillListProvider.overrideWith(
+              (ref, workspaceId) async => testSkills,
+            ),
+            activeWorkspaceIdProvider.overrideWith(
+              () => _TestActiveWorkspaceNotifier('ws-1'),
+            ),
+          ],
+          child: CcTheme(
+            data: CcThemeData.light(),
+            child: const MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: CcToastScope(child: Scaffold(body: SkillsSettings())),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Workspace'), findsOneWidget);
+      expect(find.text('Repositories'), findsOneWidget);
+      expect(find.text('shop-ui'), findsOneWidget);
+
+      await tester.tap(find.text('lint-rules'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(
+        find.text(
+          'This skill ships in shop-ui, so it changes there. Every run in '
+          'this workspace can use it.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('renders skill descriptions in list tiles', (tester) async {
       setView(tester);
       await tester.pumpWidget(
@@ -798,9 +824,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -837,9 +860,6 @@ void main() {
             ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
             ),
           ],
           child: CcTheme(
@@ -1020,9 +1040,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1067,9 +1084,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1106,9 +1120,6 @@ void main() {
             ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
             ),
           ],
           child: CcTheme(
@@ -1154,9 +1165,6 @@ void main() {
             ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
             ),
           ],
           child: CcTheme(
@@ -1209,9 +1217,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1328,106 +1333,6 @@ void main() {
       expect(find.text('bare-skill'), findsOneWidget);
     });
 
-    testWidgets('no agents shows placeholder message in editor', (
-      tester,
-    ) async {
-      setView(tester);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...baseOverrides(),
-            skillListProvider.overrideWith(
-              (ref, workspaceId) async => testSkills,
-            ),
-            activeWorkspaceIdProvider.overrideWith(
-              () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: CcToastScope(child: Scaffold(body: SkillsSettings())),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      await tester.tap(find.text('code-review'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('No agents in this workspace yet.'), findsOneWidget);
-    });
-
-    testWidgets('attached agents section renders with agents', (tester) async {
-      setView(tester);
-      final agents = [
-        Agent(
-          id: 'a1',
-          name: 'architect',
-          title: 'Architect',
-          agentMdPath: '/tmp/architect.md',
-          workspaceId: 'ws-1',
-          skills: AgentSkills(['code-review']),
-          createdAt: DateTime(2025),
-        ),
-        Agent(
-          id: 'a2',
-          name: 'tester',
-          title: 'Tester',
-          agentMdPath: '/tmp/tester.md',
-          workspaceId: 'ws-1',
-          skills: AgentSkills([]),
-          createdAt: DateTime(2025),
-        ),
-      ];
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...baseOverrides(),
-            skillListProvider.overrideWith(
-              (ref, workspaceId) async => testSkills,
-            ),
-            activeWorkspaceIdProvider.overrideWith(
-              () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(agents),
-            ),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: CcToastScope(child: Scaffold(body: SkillsSettings())),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      // Select code-review which architect has
-      await tester.tap(find.text('code-review'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      // Should show "Attached agents" label
-      expect(find.text('Attached agents'), findsOneWidget);
-      // The closed picker says how many of the workspace's agents carry
-      // the skill, out of all of them.
-      expect(find.text('1 of 2 on'), findsOneWidget);
-    });
-
     testWidgets('save produces success snackbar', (tester) async {
       setView(tester);
       final fs = FakeFilesystemPort();
@@ -1443,9 +1348,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1505,9 +1407,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1554,9 +1453,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1605,9 +1501,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1762,9 +1655,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1787,7 +1677,6 @@ void main() {
       expect(find.text('Name'), findsOneWidget);
       expect(find.text('Description'), findsOneWidget);
       // Section labels
-      expect(find.text('Attached agents'), findsOneWidget);
       expect(find.text('Content (Markdown)'), findsOneWidget);
     });
   });
@@ -1817,9 +1706,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1871,9 +1757,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -1951,9 +1834,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2014,9 +1894,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2081,9 +1958,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2141,9 +2015,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2206,9 +2077,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2267,9 +2135,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2331,9 +2196,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2411,9 +2273,6 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2467,9 +2326,6 @@ void main() {
             ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
             ),
           ],
           child: CcTheme(
@@ -2534,9 +2390,6 @@ void main() {
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             workspaceFilesystemPortProvider.overrideWithValue(fs),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
-            ),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -2584,9 +2437,6 @@ void main() {
             ),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
-            ),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
             ),
           ],
           child: CcTheme(
@@ -2646,9 +2496,6 @@ void main() {
           () => _TestActiveWorkspaceNotifier('ws-1'),
         ),
         workspaceFilesystemPortProvider.overrideWithValue(FakeFilesystemPort()),
-        workspaceAgentsProvider.overrideWith(
-          (ref, workspaceId) => Stream.value(const <Agent>[]),
-        ),
       ];
     }
 

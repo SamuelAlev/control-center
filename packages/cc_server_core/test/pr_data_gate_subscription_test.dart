@@ -149,8 +149,5 @@ class _Unreadable implements SpaceReadGate {
       const [];
 
   @override
-  Future<Set<String>> hiddenFromAgent(
-    String workspaceId,
-    String? agentId,
-  ) async => const {};
+  Future<Set<String>> hiddenFromBot(String workspaceId) async => const {};
 }

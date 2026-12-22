@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/testing/fake_repo_repository.dart';
@@ -296,7 +295,6 @@ void main() {
           createdAt: now,
           updatedAt: now,
           sourceFactIds: ['f-1', 'f-2'],
-          requiredRole: AgentRole.coder,
         ),
       );
 
@@ -306,48 +304,9 @@ void main() {
       expect(text, contains('"id"'));
       expect(text, contains('"domain"'));
       expect(text, contains('"rule"'));
-      expect(text, contains('"required_role"'));
+      expect(text, isNot(contains('"required_role"')));
       expect(text, contains('"source_fact_count"'));
       expect(text, contains('"active"'));
-    });
-
-    test('policy with required_role returns role name in JSON', () async {
-      final now = DateTime(2026, 5, 22);
-      fakeRepo._policies.add(
-        MemoryPolicy(
-          id: 'p-1',
-          workspaceId: 'ws-1',
-          domain: 'tech-stack',
-          rule: 'Use Drift for DB',
-          active: true,
-          createdAt: now,
-          updatedAt: now,
-          requiredRole: AgentRole.reviewer,
-        ),
-      );
-
-      final result = await tool.run({'workspace_id': 'ws-1'});
-      expect(result.isError, isFalse);
-      expect(result.content.first.text, contains('"required_role":"reviewer"'));
-    });
-
-    test('policy with no required_role returns null', () async {
-      final now = DateTime(2026, 5, 22);
-      fakeRepo._policies.add(
-        MemoryPolicy(
-          id: 'p-1',
-          workspaceId: 'ws-1',
-          domain: 'tech-stack',
-          rule: 'Use Drift for DB',
-          active: true,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-
-      final result = await tool.run({'workspace_id': 'ws-1'});
-      expect(result.isError, isFalse);
-      expect(result.content.first.text, contains('"required_role":null'));
     });
 
     test('large number of policies all returned', () async {

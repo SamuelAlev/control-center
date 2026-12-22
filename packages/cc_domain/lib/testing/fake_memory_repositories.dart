@@ -100,16 +100,6 @@ class FakeMemoryFactRepository implements MemoryFactRepository {
   Future<void> markRecalled(String workspaceId, List<String> ids) async {}
 
   @override
-  Future<List<MemoryFact>> getByAuthor(
-    String workspaceId,
-    String agentId,
-  ) async => _facts
-      .where(
-        (f) => f.workspaceId == workspaceId && f.authoredByAgentId == agentId,
-      )
-      .toList();
-
-  @override
   Future<void> delete(String workspaceId, String id) async {
     _facts.removeWhere((f) => f.id == id && f.workspaceId == workspaceId);
   }
@@ -175,21 +165,25 @@ class FakeAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
   void seed(List<AgentWorkingMemory> memories) => _memories.addAll(memories);
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(
+  Future<AgentWorkingMemory?> getByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async {
     return _memories
-        .where((m) => m.workspaceId == workspaceId && m.agentId == agentId)
+        .where(
+          (m) =>
+              m.workspaceId == workspaceId &&
+              m.conversationId == conversationId,
+        )
         .firstOrNull;
   }
 
   @override
-  Stream<AgentWorkingMemory?> watchByAgent(
+  Stream<AgentWorkingMemory?> watchByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async* {
-    yield await getByAgent(workspaceId, agentId);
+    yield await getByConversation(workspaceId, conversationId);
   }
 
   @override

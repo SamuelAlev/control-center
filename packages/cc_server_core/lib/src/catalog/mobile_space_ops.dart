@@ -1,6 +1,5 @@
 import 'package:cc_domain/cc_domain.dart' show NotFoundException, RepoOpKind;
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_host/cc_host.dart' show RepoOp;
 
@@ -33,12 +32,7 @@ List<RepoOp> buildMobileSpaceOps({
       if (await members.getMember(workspaceId, userId) == null) {
         throw const NotFoundException('Workspace member not found');
       }
-      await messaging.addParticipant(
-        workspaceId,
-        spaceId,
-        userId,
-        participantType: PrincipalType.user,
-      );
+      await messaging.addParticipant(workspaceId, spaceId, userId);
       return {'ok': true};
     },
   ),

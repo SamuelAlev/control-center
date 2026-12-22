@@ -2,7 +2,7 @@
 title: Sandboxes y salvaguardas
 description: Cómo las capas de contención independientes limitan el radio de impacto de un agente, cómo funciona el motor unificado de políticas de permitir, preguntar y denegar, y cómo los envíos pasan por Control Center.
 slug: es-ES/manual/conceptos/entorno-aislado-y-seguridad
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 La pregunta de seguridad para los agentes de IA no es *«¿es confiable el agente?»*, sino *«¿cuál es el radio de impacto cuando comete un error?»*. Control Center responde con **capas independientes**, de modo que si una no está disponible, las demás siguen cumpliendo su función.
@@ -15,7 +15,7 @@ Al arrancar, `cc_server` elige un único modo para todo el servidor:
 - **Desactivado (`--sandbox off`):** el propietario del servidor ejecuta explícitamente los agentes de cada miembro sin confinamiento en el host.
 - **No disponible (`sandbox=unavailable`):** el host no tiene backend (Windows, o Linux sin `bwrap` ni `socat`). Solo arrancan las ejecuciones de las que responde el **propietario del servidor**; las de los demás se rechazan antes de emitir credenciales.
 
-Las comprobaciones de objetivos se ejecutan dentro de un sandbox de un solo uso (si no existe ninguno, se detienen); las revisiones de objetivos siempre se ejecutan en modo solo lectura, sin `bash`, web ni subagentes.
+Las comprobaciones de objetivos se ejecutan dentro de un sandbox de un solo uso (si no existe ninguno, se detienen); las revisiones de objetivos siempre se ejecutan en modo solo lectura, sin `bash`, web ni conversaciones hijas.
 
 ## Capas de defensa siempre activas
 
@@ -23,7 +23,7 @@ Incluso sin sandbox del SO, cinco límites se mantienen en todos los hosts:
 
 1. **Copias aisladas del repositorio:** cada espacio trabaja en su propia copia de escritura diferida (copy-on-write), o en `git worktree` en Windows, nunca en tu checkout registrado.
 2. **Confinamiento de rutas de las herramientas de archivos:** las herramientas integradas de archivos resuelven las rutas (incluidos los enlaces simbólicos) contra el worktree y los adjuntos, y bloquean las escrituras fuera de ellos.
-3. **Superficie de herramientas del modo:** los modos de solo lectura (`plan`, `review`, `orchestrate`) eliminan las herramientas mutantes y deniegan directamente los comandos de shell mutantes.
+3. **Superficie de herramientas del modo:** los modos de solo lectura (`plan`, `review`, `orchestrate`) eliminan las herramientas mutantes y deniegan directamente los comandos de shell mutantes. Una conversación en modo Orquestación no edita nada por sí misma; las conversaciones hijas que inicia son conversaciones en modo Agente normales bajo las mismas salvaguardas.
 4. **Salvaguardas unificadas:** cada llamada a una herramienta mutante y cada llamada de script pasa por un único motor de políticas (permitir, preguntar primero o denegar). Las solicitudes sin respuesta se deniegan automáticamente.
 5. **Credenciales intermediadas y entorno saneado:** tokens de GitHub de solo lectura por ejecución, revocados al salir, y además se eliminan `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ El `git` de un agente no tiene credenciales, y su token de `gh` es de solo lectu
 
 ## Salvaguardas: un motor de políticas, 18 clases de acción
 
-Cada herramienta mutante se asigna a una o más de las 18 clases de acción cerradas (evaluadas en **Espacio > Agente > Espacio de trabajo > Preajuste de modo > Valor predeterminado integrado**; gana primero la especificidad, y en caso de empate, la más restrictiva):
+Cada herramienta mutante se asigna a una o más de las 18 clases de acción cerradas (evaluadas en **Espacio > Espacio de trabajo > Preajuste de modo > Valor predeterminado integrado**; gana primero la especificidad, y en caso de empate, la más restrictiva):
 
 | Predeterminado | Clases de acción |
 | --- | --- |

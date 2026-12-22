@@ -487,8 +487,14 @@ void main() {
     late String base;
     late List<String> bearerSeen;
     late Map<String, String> tokenForm;
+    late String? tokenAuthorization;
+    late int registerStatus;
+    late int registerCalls;
 
     setUp(() async {
+      tokenAuthorization = null;
+      registerStatus = HttpStatus.ok;
+      registerCalls = 0;
       provider = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       base = 'http://127.0.0.1:${provider.port}';
       bearerSeen = [];
@@ -512,8 +518,13 @@ void main() {
               'registration_endpoint': '$base/register',
             });
           case '/register':
+            registerCalls++;
+            res.statusCode = registerStatus;
             json({'client_id': 'client-1'});
           case '/token':
+            tokenAuthorization = request.headers.value(
+              HttpHeaders.authorizationHeader,
+            );
             tokenForm = Uri.splitQueryString(
               await utf8.decoder.bind(request).join(),
             );
@@ -526,7 +537,12 @@ void main() {
     });
     tearDown(() => provider.close(force: true));
 
-    Future<String> addServer(McpServerScope scope, String actor) async {
+    Future<String> addServer(
+      McpServerScope scope,
+      String actor, {
+      String? clientId,
+      String? clientSecret,
+    }) async {
       final saved = await servers.save(
         workspaceId: _ws,
         scope: scope,
@@ -534,6 +550,8 @@ void main() {
           name: 'figma',
           transport: McpServerTransport.http,
           url: '$base/mcp',
+          oauthClientId: clientId,
+          oauthClientSecret: clientSecret,
         ),
         actorUserId: actor,
       );
@@ -738,6 +756,112 @@ void main() {
         expect(after.status, McpServerAuthorizationStatus.failed);
       },
     );
+
+    test('a server that registers no client is refused by kind, and is '
+        'signed in to as the client configured for it', () async {
+      registerStatus = HttpStatus.forbidden;
+      final id = await addServer(_mine, _owner);
+      Future<McpServerAuthorization> begin() => servers.beginAuthorization(
+        workspaceId: _ws,
+        scope: _mine,
+        id: id,
+        actorUserId: _owner,
+        origin: 'https://cc.example.com',
+      );
+      await expectLater(
+        begin(),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.code,
+            'code',
+            McpServerAuthorizations.clientRegistrationRefusedKind,
+          ),
+        ),
+      );
+
+      registerCalls = 0;
+      final saved = await servers.save(
+        workspaceId: _ws,
+        scope: _mine,
+        draft: McpServerDraft(
+          id: id,
+          name: 'figma',
+          transport: McpServerTransport.http,
+          url: '$base/mcp',
+          oauthClientId: 'pre-registered',
+          oauthClientSecret: 'client-s3cret',
+        ),
+        actorUserId: _owner,
+      );
+      expect(saved.definition.oauthClientId, 'pre-registered');
+      expect(saved.definition.hasOauthClientSecret, isTrue);
+      expect(
+        '${(await servers.list(_ws, _mine, actorUserId: _owner)).map((e) => e.toJson())}',
+        isNot(contains('client-s3cret')),
+      );
+      expect(secrets.values.values, contains('client-s3cret'));
+
+      final begun = await begin();
+      final sent = Uri.parse(begun.url).queryParameters;
+      expect(sent['client_id'], 'pre-registered');
+      expect(registerCalls, 0);
+      final confirm = servers.authorizations.handleCallback(
+        Uri.parse(
+          sent['redirect_uri']!,
+        ).replace(queryParameters: {'state': sent['state'], 'code': 'pc'}),
+      );
+      final done = await servers.completeAuthorization(
+        workspaceId: _ws,
+        scope: _mine,
+        attemptId: begun.attemptId,
+        code: confirm,
+        actorUserId: _owner,
+      );
+      expect(done.status, McpServerAuthorizationStatus.done);
+      expect(tokenForm['client_id'], 'pre-registered');
+      expect(
+        tokenAuthorization,
+        'Basic ${base64.encode(utf8.encode('pre-registered:client-s3cret'))}',
+      );
+      bool signedIn() =>
+          secrets.values.keys.any((k) => k.startsWith('mcp_oauth:'));
+      expect(signedIn(), isTrue);
+
+      // Turning it off and on changes neither the client nor the sign-in.
+      await servers.save(
+        workspaceId: _ws,
+        scope: _mine,
+        draft: McpServerDraft(
+          id: id,
+          name: 'figma',
+          transport: McpServerTransport.http,
+          url: '$base/mcp',
+          enabled: false,
+          oauthClientId: 'pre-registered',
+        ),
+        actorUserId: _owner,
+      );
+      expect(signedIn(), isTrue);
+      expect(secrets.values.values, contains('client-s3cret'));
+
+      // Another client is another sign-in, and the old secret is not its.
+      final changed = await servers.save(
+        workspaceId: _ws,
+        scope: _mine,
+        draft: McpServerDraft(
+          id: id,
+          name: 'figma',
+          transport: McpServerTransport.http,
+          url: '$base/mcp',
+          enabled: false,
+          oauthClientId: 'another',
+        ),
+        actorUserId: _owner,
+      );
+      expect(changed.definition.hasOauthClientSecret, isFalse);
+      expect(signedIn(), isFalse);
+      expect(secrets.values.values, isNot(contains('client-s3cret')));
+    });
 
     test('a sign-in with no address to come back to is refused', () async {
       final id = await addServer(_shared, _owner);

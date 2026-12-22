@@ -1,40 +1,39 @@
 ---
 title: Tiket dan projek
-description: Cipta dan jejaki tiket, kumpulkannya ke dalam projek, tetapkan pemilik, dan delegasikan kerja kepada ejen.
+description: Cipta dan jejaki tiket, kumpulkannya ke dalam projek, tugaskan orang, dan mulakan kerja pada tiket dengan AI.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-tiket
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tiket menjejaki unit kerja dalam ruang kerja menggunakan pembekal **Setempat** secara lalai (atau Linear; lihat [Linear dan pengesan luaran](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/)). **Projek** mengumpulkan tiket ke arah matlamat bersama secara setempat.
 
 ## Cipta tiket
 
-- **Dalam apl:** buka **Tiket** dalam bar sisi, klik **Tiket baharu**, masukkan **Tajuk** (wajib) serta **Perihalan** markdown secara pilihan, **Status** (`To do` atau `Backlog`), **Keutamaan**, **Penerima tugasan** (orang, ejen atau pasukan), dan **Projek**, kemudian klik **Cipta**. Togol **Cipta lagi** untuk kemasukan pantas.
+- **Dalam apl:** buka **Tiket** dalam bar sisi, klik **Tiket baharu**, masukkan **Tajuk** (wajib) serta **Perihalan** markdown secara pilihan, **Status** (`To do` atau `Backlog`), **Keutamaan**, **Penerima tugasan** (orang), dan **Projek**, kemudian klik **Cipta**. Togol **Cipta lagi** untuk kemasukan pantas.
 - **Daripada ejen:** minta dalam ruang (cth. *"Cipta tiket untuk membetulkan tamat masa log masuk pada sambungan perlahan"*). Ejen memanggil `create_ticket` dan meminta kelulusan.
 
 ## Kemas kini, label, pautkan dan padam tiket
 
-- **Status:** ubah dari bar sifat, menu klik kanan, atau bar terapung pilih berbilang. Buka semula tiket **Selesai** atau **Dibatalkan** pada bila-bila masa. (Hanya ejen menetapkan **Gagal**; lihat [Konfigurasi ejen dan kitaran hayat tiket](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/#kitaran-hayat-tiket).)
+- **Status:** ubah dari bar sifat, menu klik kanan, atau bar terapung pilihan berbilang. Buka semula tiket **Selesai** atau **Dibatalkan** pada bila-bila masa. (Hanya ejen menetapkan **Gagal**; lihat [Tetapan larian, perbualan anak dan kitaran hayat tiket](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/#kitaran-hayat-tiket).)
 - **Label:** pilih satu atau lebih baris melalui kotak semak dalam senarai tiket, buka **Label** dalam bar terapung, dan pilih satu label (atau **Kosongkan label**). Ejen boleh mencipta label baharu.
 - **Hubungan:** pada kad **Hubungan** tiket (atau klik kanan → **Kaitkan dengan**), tambah **Sub-isu bagi…**, **Induk bagi…**, **Disekat oleh…**, **Menyekat…**, **Berkaitan dengan…**, atau **Pendua bagi…**.
 - **Permintaan tarik:** pautkan PR terbuka dari kad **Pull request terpaut**.
-- **Kolaborator:** tambah ejen yang terlibat dari **Tambah rakan kolaborasi** (hanya merekodkan penyertaan; tidak memberikan akses).
+- **Kolaborator:** tambah orang yang terlibat dari **Tambah rakan kolaborasi** (hanya merekodkan penyertaan; tidak memberikan akses).
 - **Padam:** gunakan **Padam tiket** dalam bar sifat, menu klik kanan, atau bar terapung.
 
 :::note[Pengesan luaran]
 Memadam tiket yang telah diselaraskan hanya membuangnya secara setempat; ia boleh muncul semula pada penyegerakan seterusnya melainkan dipadam dalam pengesan luaran.
 :::
 
-## Delegasikan kerja kepada ejen atau pasukan
+## Mulakan tiket dengan AI
 
-Menetapkan tiket kepada ejen individu hanya merekodkan pemilikan. Untuk memulakan kerja:
+Buka tiket dan klik **Mula dengan AI** dalam panel butirannya.
 
-1. Buka atau cipta ruang dan `@`-sebut ejen itu.
-2. Rujuk tiket dengan `#` (komposer melengkapkan tiket secara automatik) dan nyatakan apa yang anda mahu dilakukan.
+Control Center membuka perbualan baharu dalam ruang tiket itu pada model lalai ruang kerja, dan ejen perbualan itu mula mengerjakan tiket. Butang itu kemudian berbunyi **Buka perbualan**; ikuti kerjanya, jawab soalan dan arahkannya di situ seperti mana-mana perbualan lain. Minta ia membahagikan kerja dan ia menyerahkan bahagian kepada [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/).
 
-Menetapkan tiket kepada **pasukan** mencetuskan panggilan bangun kepada ketua pasukan secara automatik, yang mendelegasikan sub-tugas kepada ahli.
+Mula dengan AI ditolak bagi tiket yang selesai, gagal atau dibatalkan, yang tidak tergolong dalam mana-mana ruang, atau yang sudah dimulakan (butang itu kemudian berbunyi **Buka perbualan**). Tanpa model lalai ruang kerja, **Buka tetapan model** membawa anda ke **Tetapan → Ruang kerja → Model** (lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)).
 
-Ejen juga boleh membahagikan kerja sendiri dengan `delegate_task`, mencipta tiket anak yang ditetapkan kepada ejen lain. Apabila tiket anak itu selesai, gagal atau dibatalkan, ejen induk menerima panggilan bangun. Pelayan menguatkuasakan kedalaman maksimum **3**, menyekat kitaran, dan mengehadkan autonomi serta bajet.
+Ejen boleh memulakan tiket dengan cara yang sama menggunakan `start_ticket_with_ai`, di bawah pagar pengaman ruang itu. Untuk memulakan kerja pada tiket secara automatik, gunakan pipeline dengan pencetus **Tiket ditugaskan**.
 
 ## Susun kerja dengan projek
 
@@ -46,17 +45,12 @@ Projek ialah kumpulan khusus Control Center sahaja (ia tidak diselaraskan dengan
 
 Setiap gambaran keseluruhan projek memaparkan bar kemajuan siap daripada jumlah dan tiket dikumpulkan mengikut status. Gunakan menu `…` untuk **Tanda selesai** / **Tanda aktif**, **Arkibkan** / **Pulihkan**, **Sunting projek**, atau **Padam projek** (tiket dikekalkan tanpa fail). Ejen menguruskan tiket, bukan projek.
 
-:::note[Orkestrasi]
-Meluluskan pelan dalam [Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) secara automatik mencipta projek dan memasukkan tiket induknya ke dalamnya.
-:::
-
 ## Panduan berkaitan
 
 - [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Linear dan pengesan luaran](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/)
 
 ## Konsep berkaitan
 
-- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan perbualan anak](/ms-MY/manual-pengguna/konsep/tiket/)

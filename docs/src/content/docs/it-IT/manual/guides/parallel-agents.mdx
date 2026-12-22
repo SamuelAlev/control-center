@@ -1,71 +1,94 @@
 ---
-title: Esegui agenti in parallelo e insieme
-description: Evita collisioni tra file con spazi separati, lascia che gli agenti si chiedano e si deleghino il lavoro, oppure guida i worker in background con /vibe.
+title: Lavorare con le conversazioni figlie e gli spazi paralleli
+description: Suddividi il lavoro tra spazi, lascia che l'agente di una conversazione avvii conversazioni figlie, segui i loro messaggi e report, scrivi in esse e fermale o chiudile.
 slug: it-IT/manuale/guide/agenti-in-parallelo
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Poiché ogni spazio ottiene una copia isolata e un branch dei tuoi repository, **lo spazio è l'unità di isolamento**, non l'agente.
-
-- **Spazi diversi** = checkout e branch separati (sicuri per le modifiche parallele).
-- **Stesso spazio** = checkout e branch condivisi (utile per collaborare, ad esempio quando uno modifica mentre un altro revisiona; le scritture simultanee sullo stesso file si sovrascrivono a vicenda).
+Ogni spazio ottiene la propria copia e il proprio branch dei tuoi repository, quindi **lo spazio è l'unità di isolamento**. All'interno di uno spazio, l'agente di una conversazione può affidare parti di un'attività a **conversazioni figlie** che girano accanto a essa sullo stesso checkout. Una conversazione figlia è una conversazione normale con un proprio agente, attività, modello e cronologia; compare annidata sotto la conversazione che l'ha avviata.
 
 ## Scegli lo schema giusto
 
 | Obiettivo | Usa |
 | --- | --- |
 | Attività di codice indipendenti in contemporanea | **Spazi separati**, uno per attività |
-| Due agenti che discutono o modificano e revisionano una modifica | **Uno spazio**, con `@` a entrambi |
-| Un agente che dirige più sottoattività parallele | **Modalità vibe** (`/vibe`) |
-| Flusso fisso a fan-out (ad esempio revisione PR) | Una [pipeline](/it-IT/manuale/guide/crea-pipeline/) oppure un'[orchestrazione](/it-IT/manuale/guide/plan-studio/) |
+| Un'attività con parti che possono girare in parallelo (ricerca, modifiche per pacchetto, un secondo parere) | **Conversazioni figlie**, avviate dall'agente di una conversazione |
+| Due argomenti sullo stesso checkout | **Due conversazioni** in uno spazio (scritture simultanee sullo stesso file si sovrascrivono) |
+| Un agente che si limita a dividere il lavoro e a seguirlo | Una conversazione in modalità **Orchestrazione** |
+| Una suddivisione fissa che esegui più volte | Una [pipeline](/it-IT/manuale/guide/crea-pipeline/) |
 
-Controlla tutto ciò che è in esecuzione nello spazio di lavoro in **Osservabilità → Live**, dove puoi ispezionare le trascrizioni e fermare le singole esecuzioni.
+Le collisioni tra spazi compaiono come normali conflitti di merge Git quando si unisce la seconda pull request. Prima di suddividere un lavoro, verifica cosa tocca una modifica con il [grafo del codice](/it-IT/manuale/guide/aggiungi-repo/#cerca-nel-codice-con-il-grafo-del-codice).
 
-### Evita i conflitti di merge
+## Chiedere conversazioni figlie
 
-Assegna a ogni agente un ambito di modulo o di file distinto e controlla prima le dipendenze con il [grafo del codice](/it-IT/manuale/guide/aggiungi-repo/#cerca-nel-codice-con-il-grafo-del-codice). Le collisioni tra spazi compaiono come normali conflitti di merge Git quando si unisce la seconda PR.
+Indica come suddividere il lavoro, e l'agente chiama `spawn_agent` una volta per ogni parte:
 
-## Lascia che gli agenti si chiedano e si deleghino il lavoro
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Gli agenti non devono interrogare in continuazione né restare inattivi in attesa dei colleghi. Quando un agente ha bisogno di aiuto, chiama:
+Ogni conversazione figlia riceve:
 
-- **`ask_agent`:** attende una risposta (predefinito 600 s, massimo 1.800 s) oppure viene eseguito **in background**. Al termine (o in caso di errore o scadenza dopo 24 ore), chi ha chiesto si risveglia una sola volta con il risultato.
-- **`consult_agent`:** aggiunge allo spazio lo specialista con le competenze più adatte e invia un brief.
-- **`request_peer_review`:** richiede un secondo parere su un rilievo della revisione.
-- **`send_to_agent`:** invia un messaggio unidirezionale.
-- **`delegate_task`:** crea un ticket figlio tracciato assegnato a un altro agente e risveglia il delegante quando si conclude.
-- **`agent_activity`:** controlla cosa sta facendo un altro agente senza risvegliarlo.
+- un **titolo** (`Scout the callers`, `Migrate billing`), unico tra le figlie della stessa conversazione;
+- la sua **attività**, scritta dall'agente che l'ha avviata, così la figlia non ha bisogno di altro per iniziare;
+- un **modello** e uno **sforzo**, quelli del genitore a meno che l'agente non ne indichi un altro (`list_models` mostra cosa può eseguire lo spazio di lavoro);
+- le skill che l'agente seleziona e, facoltativamente, strumenti in **sola lettura**.
 
-Visualizza e annulla le domande in sospeso nella sezione **Generale → Richieste** della conversazione (**Annulla richiesta** impedisce di risvegliare chi ha chiesto; non interrompe l'esecuzione di chi risponde).
+Una conversazione figlia lavora sullo stesso checkout e branch del suo genitore, agisce per la stessa persona e non ha mai più strumenti del suo genitore. Assegna a ciascuna i propri file, oppure rendila di sola lettura, così non si sovrascrivono a vicenda.
 
-**Limiti imposti dal server:**
+In modalità **Orchestrazione** l'agente non modifica nulla direttamente: divide il lavoro in conversazioni figlie, le segue e ti riporta i risultati. Le figlie modificano come di consueto.
+
+## Seguire il lavoro
+
+- **Nella barra laterale:** le conversazioni figlie stanno sotto il genitore, rientrate, ciascuna con un indicatore di caricamento mentre è in esecuzione e il proprio conteggio di non letti. Una figlia fermata appare attenuata. Comprimi una conversazione per nasconderne le figlie; una conversazione compressa mostra quante di esse sono in esecuzione.
+- **Nel feed del genitore:** i messaggi tra i due compaiono come righe compatte (da, a, e un tipo: **Domanda**, **Risposta**, **Avanzamento** o **Report**), indicate con il titolo della conversazione. Fai clic sul titolo dall'altra parte per aprirla.
+- **Nella sezione Agenti** del pannello **Generale** di una conversazione: l'agente proprio della conversazione, poi le sue figlie dirette con stato (in esecuzione, in coda, in attesa, sospesa, inattiva o fermata), modello, sforzo e attività. L'intestazione della scheda di una figlia mostra lo stesso stato e il motivo dell'attesa. Sul telefono, la vista di avanzamento della conversazione le elenca allo stesso modo. Fai clic su una figlia per aprirla nella sua scheda.
+- **Nella [pagina Esecuzioni](/it-IT/manuale/guide/gestisci-costi/#trovare-unesecuzione):** ogni esecuzione è etichettata con il percorso della sua conversazione, come `Release prep › Scout the callers`. Filtra per le figlie di una conversazione.
+
+Quando l'agente di una conversazione figlia termina il lavoro che il genitore le ha affidato, la sua risposta finale arriva al genitore come **Report** e risveglia l'agente del genitore. Una figlia invia le sue domande al genitore.
+
+Un messaggio a una figlia risulta consegnato solo quando una delle sue esecuzioni lo prende. Fino ad allora la figlia mostra il motivo:
+
+- **In coda:** la sua conversazione genitore esegue già quattro figlie; partirà quando una di esse finisce.
+- **In attesa:** la sua esecuzione aspetta qualcosa che si sblocca da sola o scade, come il budget dello spazio di lavoro, la presa in carico del worktree da parte di una persona o un limite di frequenza. Il motivo appare sotto il suo stato.
+- **Sospesa:** una persona l'ha fermata, e non esegue nulla finché qualcuno non le scrive o non ne riprende il lavoro sospeso.
+
+Se la prima esecuzione di una figlia, o un messaggio a lei, termina senza un'esecuzione (è scaduto o è stato rifiutato), la figlia resta inattiva e il suo genitore riceve un rapporto che dice che non è partita o che non ha letto il messaggio.
+
+## Scrivere in una conversazione figlia
+
+Una conversazione figlia si apre come una normale scheda di chat. La sua intestazione mostra il titolo del genitore (fai clic per aprire il genitore), l'attività della figlia fissata in alto, e **Chiudi**. Puoi scriverle, riprovare un turno non riuscito, cambiarne il modello e rinominarla. È sempre in modalità Agente. Un'esecuzione che avvii in una figlia non invia un report al genitore: stai parlando con la figlia.
+
+## Fermare o chiudere una conversazione figlia
+
+- **Interrompi la sua esecuzione:** fai clic su **Interrompi** sulla sua riga nella sezione **Agenti**, oppure sul pulsante di arresto nella sua scheda. L'esecuzione termina, la figlia resta aperta e attende finché qualcuno non scrive in essa.
+- **Chiuderla:** fai clic su **Chiudi** nell'intestazione della sua scheda. La sua esecuzione si ferma, i risvegli in sospeso vengono annullati e il genitore non può più scriverle. Scriverle più tardi la riapre, purché la radice abbia posto per un'altra figlia.
+- **Tutto ciò che sta sotto una conversazione:** ferma l'esecuzione del genitore. Si fermano anche le esecuzioni di ogni figlia in esecuzione o in coda sotto di essa; le figlie restano, inattive, con ciò che sanno. Nulla le risveglia di nuovo finché non scrivi in esse.
+
+Una conversazione figlia viene archiviata insieme alla conversazione in cima al suo albero, mai da sola. Archiviare l'albero, o il suo spazio, ferma ogni esecuzione al suo interno (l'esecuzione mostra **Fermata: la sua conversazione è stata archiviata** nella pagina Esecuzioni, non come errore).
+
+## Limiti
+
+Il server applica questi limiti:
 
 | Limite | Valore |
 | --- | --- |
-| Profondità massima della catena per richieste e deleghe | 3 |
-| Richieste in sospeso per agente richiedente / agente destinatario | 10 / 20 |
-| Messaggi tra qualsiasi coppia di agenti | 10 al minuto |
-
-La delega blocca anche i cicli e non concede mai più autonomia o budget di quanti ne abbia l'agente delegante.
-
-## Dirigi i worker in background (`/vibe`)
-
-In **modalità vibe** (solo adattatore integrato), l'agente della conversazione diventa un **direttore** con strumenti in sola lettura e cinque verbi per i worker. Scrive i brief e verifica i file modificati, mentre fino a **8 worker in background** si occupano della modifica.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-I worker iniziano senza cronologia della conversazione, quindi i buoni brief indicano file, comandi esatti e cosa significa «fatto». I worker terminano quando termina l'esecuzione e seguono le stesse guardrail e gli stessi prompt di approvazione. Per passaggi sequenziali che dipendono l'uno dall'altro, usa invece una [pipeline](/it-IT/manuale/guide/crea-pipeline/) o [Studio piano](/it-IT/manuale/guide/plan-studio/).
+| Annidamento | Una conversazione avvia figlie; una figlia può avviarne a sua volta, ma non più in profondità |
+| Conversazioni figlie aperte | 8 per albero che non sono chiuse |
+| In esecuzione contemporaneamente | 4 per genitore; le altre si mettono in coda |
+| Lunghezza del messaggio | 16.384 caratteri |
+| Messaggi tra due conversazioni | 10 al minuto |
+| Messaggi in un albero | 100 tra un messaggio di una persona in una qualsiasi delle sue conversazioni e il successivo |
 
 ## Guide correlate
 
+- [Scegliere un modello e lo sforzo](/it-IT/manuale/guide/scegli-modello-e-sforzo/)
 - [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
-- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
 - [Pianificazioni e risvegli su evento](/it-IT/manuale/guide/pianificazioni-risvegli/)
 - [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 
 ## Concetti correlati
 
 - [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
-- [Ticket, pipeline e orchestrazione](/it-IT/manuale/concetti/ticket/)
+- [Ticket, pipeline e conversazioni figlie](/it-IT/manuale/concetti/ticket/)

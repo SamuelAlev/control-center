@@ -2,18 +2,18 @@
 title: เครื่องมือ MCP และเครื่องมือเอเจนต์ในตัว
 description: แค็ตตาล็อกฉบับสมบูรณ์ของเครื่องมือ MCP ที่ cc_server ลงทะเบียนไว้ พร้อมเครื่องมือฮาร์เนสในตัว รายการอนุญาตตามโหมด และข้อจำกัดของโหมดโค้ด
 slug: th-TH/คู่มือ/อ้างอิง/เครื่องมือ-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` ให้บริการรีจิสทรี MCP เดียว (JSON-RPC 2.0, `2024-11-05`) ที่ `POST /mcp` และ `GET /sse` บนพอร์ต `9030` (**184 เครื่องมือ** บนเซิร์ฟเวอร์เต็มรูปแบบที่มีกราฟโค้ดและตัวรันโหมดโค้ด) เซิร์ฟเวอร์ MCP ภายนอกจะปรากฏในเลเยอร์ของตัวเอง (`mcp__<name>__<tool>`) เฉพาะกับการรันของเอเจนต์เท่านั้น (ไม่เคยปรากฏกับโทเคน MCP ภายนอกหรืออุปกรณ์ที่จับคู่)
+`cc_server` ให้บริการรีจิสทรี MCP เดียว (JSON-RPC 2.0, `2024-11-05`) ที่ `POST /mcp` และ `GET /sse` บนพอร์ต `9030` (**179 เครื่องมือ** บนเซิร์ฟเวอร์เต็มรูปแบบที่มีกราฟโค้ดและตัวรันโหมดโค้ด; `repl` ปรากฏเฉพาะกับการรันของเอเจนต์ ดังนั้นไคลเอนต์ MCP ภายนอกจะเห็น 178 รายการ) เซิร์ฟเวอร์ MCP ภายนอกจะปรากฏในเลเยอร์ของตัวเอง (`mcp__<name>__<tool>`) เฉพาะกับการรันของเอเจนต์เท่านั้น (ไม่เคยปรากฏกับโทเคน MCP ภายนอกหรืออุปกรณ์ที่จับคู่)
 
 เครื่องมือที่กำหนดขอบเขตเวิร์กสเปซทั้งหมดต้องใช้ **`workspace_id`** (ข้อยกเว้นระดับโลก: `list_workspaces` และเครื่องมือฟีดข่าว; ไม่บังคับใน `search_tool_bm25` / `list_my_tools`)
 
 ## เครื่องมือแบบตรง แบบเฉพาะสคริปต์ และแบบโหลดเมื่อใช้ครั้งแรก
 
 เมื่อโหมดโค้ด (`repl`) พร้อมใช้งาน:
-- **แบบตรง (ส่งเสมอ):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl` รวมถึง `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` ในตัว และคำกริยาของโหมดที่ใช้งานอยู่ (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`)
-- **เรียกจากสคริปต์ไม่ได้ (โหลดเมื่อใช้ครั้งแรก):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` และ `create_ticket` *พร้อม* `assignee` และเครื่องมือในตัว `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`
+- **แบบตรง (ส่งเสมอ):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl` รวมถึง `spawn_agent` และเครื่องมือในตัว `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` และคำกริยาของโหมดที่ใช้งานอยู่ (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; ในโหมดประสานงานรวมถึง `agent_wait`)
+- **เรียกจากสคริปต์ไม่ได้ (โหลดเมื่อใช้ครั้งแรก):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, รวมถึง `create_ticket` *เมื่อมี* `assignee` และเครื่องมือในตัว `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`
 - **แบบเฉพาะสคริปต์:** เครื่องมืออื่นทั้งหมด (รวมถึงเซิร์ฟเวอร์ MCP ภายนอกที่เชื่อมต่อ) หากสคริปต์รันไม่ได้ เครื่องมือเหล่านี้จะโหลดเมื่อใช้ครั้งแรกแทน
 
 ## แค็ตตาล็อกเครื่องมือ MCP
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | ค้นหาด้วยคีย์เวิร์ดหรือแสดงรายการเครื่องมือที่เรียกได้ในโหมดปัจจุบัน |
 | `repl` | รันจาวาสคริปต์ที่เรียก `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | แสดงรายการเวิร์กสเปซ (ระดับโลก; ไม่มี `workspace_id`) |
-| `list_agents` | แสดงเอเจนต์ที่ลงทะเบียนไว้ในเวิร์กสเปซ |
+| `list_models` | โมเดลที่การรันของเวิร์กสเปซใช้ได้ เป็น `adapter/model` พร้อมระดับความพยายาม |
 | `list_repos` | แสดงรายการรีโปที่ลงทะเบียนไว้ (พาธของเวิร์กทรีสำหรับผู้เรียกที่เป็นเอเจนต์) |
 | `render_media` | เรนเดอร์ภาพ วิดีโอหรือภาพเคลื่อนไหวสูงสุดสี่เฟรม หรือหน้า PDF สูงสุดสี่หน้า |
 
-### การส่งข้อความระหว่างเอเจนต์ การมอบหมาย การปลุก และเป้าหมาย
+### การสนทนาย่อย การปลุก และเป้าหมาย
 
-*(ขีดจำกัดความลึก 3 การตรวจจับวงวน จำกัดอัตรา 10 ครั้งต่อนาทีต่อคู่ และเพดานความเป็นอิสระและงบประมาณ)*
+เครื่องมือของการสนทนาย่อยทำงานเฉพาะกับการสนทนาของผู้เรียก การสนทนาย่อยของมัน และการสนทนาหลักของมัน และไม่รับรหัสการสนทนา การสนทนาย่อยจะถูกระบุด้วยชื่อ *(ความลึก 2, การสนทนาย่อยที่ยังไม่ปิด 8 ต่อต้นไม้, การรันที่กำลังทำงาน 4 ต่อการสนทนาหลัก, ข้อความ 16,384 ตัวอักษร, 10 ข้อความต่อนาทีต่อคู่)*
 
 | เครื่องมือ | วัตถุประสงค์ |
 | --- | --- |
-| `send_to_agent` | ข้อความทางเดียว (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | ถามเอเจนต์เพียร์ (`mode: wait` ค่าเริ่มต้น 600 วินาที สูงสุด 1,800 วินาที หรือ `background`) |
-| `delegate_task` | สร้างตั๋วงานลูกที่ติดตามได้ ซึ่งมอบหมายให้เอเจนต์อื่น |
-| `consult_agent` | เพิ่มผู้เชี่ยวชาญที่ตรงกับสกิลมากที่สุด แล้วสั่งงานด้วยบรีฟ |
-| `agent_activity` | อ่านสถานะ เครื่องมือ และข้อความของเอเจนต์อื่นโดยไม่ปลุกมัน |
+| `spawn_agent` | เริ่มการสนทนาย่อยในเบื้องหลัง (`title`, `task`, `model?` เป็น `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`) คืน `title`, ว่าอยู่ใน `queued` หรือไม่ และ `note` หลังจากนั้นจะระบุการสนทนาย่อยด้วยชื่อ ค่าเริ่มต้นคือโมเดลของผู้เรียก |
+| `agent_send` | ส่งข้อความถึงการสนทนาย่อยด้วยชื่อ ถึง `all` การสนทนาย่อยทั้งหมดของคุณ หรือถึง `parent` ของคุณ (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`) ผู้รับที่ว่างจะถูกปลุก โน้ต `progress` จะไม่ปลุกใคร ผลลัพธ์จะระบุการส่งแต่ละรายการด้วยชื่อ (`injected`, `consumed`, `woken`, `queued` หรือ `held`) |
+| `agent_wait` | รอให้การสนทนาย่อยเข้าสู่สถานะนิ่ง หรือให้ข้อความมาถึง (`titles?`, `timeout_seconds` 1–240 ค่าเริ่มต้น 120) ส่งกลับด้วยข้อความ การสนทนาย่อยที่ `settled` และรายการที่ `held` เพราะบุคคลหยุดไว้ |
+| `agent_list` | การสนทนาย่อยของคุณ: ชื่อ สถานะ โมเดล ความพยายาม งาน ข้อความที่ยังไม่ได้อ่าน และค่าใช้จ่ายจนถึงตอนนี้ |
+| `agent_stop` | หยุดการสนทนาย่อยของคุณถาวรด้วยชื่อ (`title`) การสนทนาย่อยนั้นจะไม่รับข้อความอีก |
+| `agent_activity` | อ่านสถานะ เครื่องมือปัจจุบัน และข้อความล่าสุดของเอเจนต์โดยไม่ปลุกมัน (`agent`: ชื่อของการสนทนาย่อย หรือ `parent` หรือ `run_id`) |
 | `wake_me` | กำหนดเวลาปลุก (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | แสดงรายการหรือยกเลิกตารางเวลา การเฝ้าดู และการปลุกที่รอดำเนินการของเอเจนต์นี้ |
 | `goal_status` / `complete_goal` | อ่านสถานะเป้าหมายที่ใช้งานอยู่ หรือส่งคำอ้างว่าเสร็จเพื่อให้ตรวจสอบ |
+
+### หน่วยความจำของสเปซ
+
+ทำงานได้เฉพาะในสเปซของผู้เรียกเอง การเขียนคือการเปลี่ยนแปลงของเวิร์กสเปซภายใต้แนวป้องกันของสเปซ
+
+| เครื่องมือ | วัตถุประสงค์ |
+| --- | --- |
+| `read_space_memory` | ข้อความหน่วยความจำฉบับเต็มพร้อมรีวิชัน และไฟล์แนบ |
+| `update_space_memory` | เพิ่มต่อท้ายหรือแทนที่ข้อความ (`mode`, `text`, `expected_revision`, จำเป็นสำหรับการแทนที่) |
+| `attach_to_space_memory` / `detach_from_space_memory` | แนบหรือถอดตั๋วงานหรือเอกสาร (ไม่เกิน 20 รายการ) |
 
 ### สกิล แผน อาร์ติแฟกต์ และเอกสาร
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | แสดงรายการสกิลของเวิร์กสเปซ หรือสร้างจาก Markdown |
 | `install_skill` / `update_skill` | ติดตั้ง/อัปเดตสกิลจาก GitHub ที่ปักไว้ที่ ref (ผ่านการสแกน) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | ตรวจสอบการอัปเดต ยืนยันแฮช หรือปักสกิลในเครื่องใน `skills-lock.json` |
-| `submit_plan` | ผลงานส่งมอบของโหมดแผน (`PlanDocument` ใน สตูดิโอแผน) |
-| `create_playbook` / `run_playbook` | บันทึกหรือสร้างอินสแตนซ์ของแม่แบบแผนที่มีพารามิเตอร์ `{{param}}` |
+| `submit_plan` | ผลงานส่งมอบของโหมดแผน: แผนในการสนทนาที่บุคคลอนุมัติ ปรับแก้ หรือปฏิเสธ |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | เผยแพร่ ปรับปรุง หรืออ่านอาร์ติแฟกต์บล็อกที่สมบูรณ์ |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | เข้าถึงเอกสารและแคนวาสของเวิร์กสเปซที่แชร์กับเอเจนต์ (`edit_document` ต้องใช้ `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | เข้าถึงเอกสารและแคนวาสของเวิร์กสเปซที่บุคคลของการรันเปิดได้ (`edit_document` ต้องใช้ `base_revision_id`) |
 
 ### พูลรีเควสต์ สแตก และการส่งข้อความ
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ทำหน้าที่เป็นสมาชิกที่ร้องขอ (ปฏิเสธสำหรับการรันที่ไม่มีเจ้าของ) การลบและการเปลี่ยนแปลงระบบอัตโนมัติจะถามทุกครั้ง (`controlPlaneDelete` / `automationChange`)
 
 - **สเปซและบทสนทนา:** `get_space` *(อ่าน)*, `create_space`, `update_space`, `share_space`, `delete_space` *(ถามเสมอ)*, `create_conversation`, `update_conversation`.
-- **การรัน:** `list_runs` *(อ่าน)*, `stop_run`, `pause_run` *(เฉพาะในตัว)*, `resume_run`, `message_agent_in_space`.
+- **การรัน:** `list_runs` *(อ่าน)*, `stop_run`, `pause_run` *(เฉพาะในตัว)*, `resume_run`.
+- **ตั๋วงาน:** `start_ticket_with_ai` (เปิดการสนทนาในสเปซของตั๋วงานด้วยโมเดลเริ่มต้นของเวิร์กสเปซ).
 - **ไปป์ไลน์:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(อ่าน)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(ถามเสมอ)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(ถามเสมอ)*; `list_pipeline_runs`, `get_pipeline_run` *(อ่าน)*; `start_pipeline`, `retry_pipeline_run`.
 - **ตารางเวลา:** `list_schedules` *(อ่าน)*, `save_schedule` *(ถามเสมอ)*, `pause_schedule`, `delete_schedule` *(ถามเสมอ)*.
 - **การนำทาง:** `show_in_app` (แปลงเอนทิตีหรือหน้าการตั้งค่าเป็นลิงก์ภายในแอป)
 
 ### การรีวิว หน่วยความจำ การกำกับดูแล และกราฟโค้ด
 
-- **การรีวิว:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **การรีวิว:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **หน่วยความจำ:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **การกำกับดูแล:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **การกำกับดูแล:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **กราฟโค้ด (20 ภาษา):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### ตั๋วงาน ไปป์ไลน์ การประสานงาน ฟีดข่าว สภาพแวดล้อม และริก
+### ตั๋วงาน ไปป์ไลน์ ฟีดข่าว สภาพแวดล้อม และริก
 
-- **ตั๋วงาน:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **ทีมและไปป์ไลน์:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **การประสานงาน:** `propose_orchestration`.
+- **ตั๋วงาน:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **ไปป์ไลน์:** `preview_trigger`, `submit_output`.
 - **ฟีดข่าว (ระดับโลก):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **สภาพแวดล้อม (เฉพาะการรันของเอเจนต์):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **ริก (เฉพาะการรันของเอเจนต์):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### การควบคุมโหมดและการอนุมัติ
 
-- **`chat`:** ทุกเครื่องมือ **`plan`:** อ่านอย่างเดียว + หน่วยความจำ อาร์ติแฟกต์ เอกสาร กราฟโค้ด การปลุก `submit_plan`, `exit_plan_mode`, `environment_status`, `environment_logs` **`review`:** การรีวิว + การสื่อสาร + การอ่าน + คำกริยาตั๋วงานฉบับเต็ม + `environment_status`/`environment_logs` **`orchestrate`:** การอ่านและการค้นคว้า + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** ทุกเครื่องมือ **`plan`:** อ่านอย่างเดียว + หน่วยความจำ/อาร์ติแฟกต์/เอกสาร/กราฟโค้ด/การปลุก/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs` **`review`:** รีวิว + การสื่อสาร + การอ่าน + คำกริยาตั๋วงานฉบับเต็ม + `environment_status`/`environment_logs` **`orchestrate`:** การอ่านและการค้นคว้า, หน่วยความจำ, กราฟโค้ด, เครื่องมือของการสนทนาย่อย (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (เข้าไปในการสนทนาของตัวเอง) และเครื่องมือการรันที่ทุกโหมดมี (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`) ไม่มีอะไรที่เขียนไฟล์ รันคำสั่ง หรือเปลี่ยนตั๋วงาน
 - **เครื่องมือที่ต้องมี `requiresApproval` ชัดเจน:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **ไม่มีเครื่องมือสำหรับ:** การจ้าง แก้ไข หรือเลิกจ้างเอเจนต์ การสร้างเวิร์กสเปซ การจัดการโปรเจกต์ การวินิจฉัย (`doctor`) หรือการอ่านปฏิทิน การประชุม และทรานสคริปต์
+- **ไม่มีเครื่องมือสำหรับ:** การสร้างเวิร์กสเปซ การจัดการโปรเจกต์ การวินิจฉัย (`doctor`) หรือการอ่านปฏิทิน การประชุม และทรานสคริปต์
 
 ## เครื่องมือเอเจนต์ในตัว (เฉพาะฮาร์เนส)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (สูงสุด 4 คำสั่งพื้นหลังพร้อมกัน) | เฉพาะสคริปต์ |
 | `read_output` | `read` | `handle`, `offset`, `limit` | โดยตรง |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (ปฏิบัติตามนโยบายเครือข่ายของการรัน) | เฉพาะสคริปต์ |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | โดยตรง |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (ไม่เกิน 1,000 อักขระ) | โหลดเมื่อใช้ครั้งแรก |
 | `search_tools` | `read` | `query`, `limit` (โหลดสคีมาที่ตรงกัน) | โดยตรง (หากมีเครื่องมือที่โหลดภายหลัง) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | เฉพาะสคริปต์ |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | เฉพาะสคริปต์ |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); อะแดปเตอร์: `dart`, `debugpy`, `lldb`, `delve` | เฉพาะสคริปต์ |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (สูงสุด 4 ภาพต่อเซลล์) | โหลดเมื่อใช้ครั้งแรก |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | โดยตรง (โหมด vibe) |
 
 ### ขีดจำกัดของโหมดโค้ด (`repl`)
 

@@ -21,7 +21,7 @@ class AgentShellProcess {
     required this.outputId,
     required this.workspaceId,
     required this.spaceId,
-    required this.agentId,
+    this.conversationId,
     required this.command,
     required this.startedAt,
     required this.origin,
@@ -50,8 +50,8 @@ class AgentShellProcess {
   /// Space (conversation container) the launching run belongs to.
   final String spaceId;
 
-  /// Agent whose run launched the command ('' when unknown).
-  final String agentId;
+  /// Conversation of the launching run, when known.
+  final String? conversationId;
 
   /// The run that launched the command, when known.
   final String? runId;
@@ -73,7 +73,7 @@ class AgentShellProcess {
           outputId == other.outputId &&
           workspaceId == other.workspaceId &&
           spaceId == other.spaceId &&
-          agentId == other.agentId &&
+          conversationId == other.conversationId &&
           runId == other.runId &&
           command == other.command &&
           startedAt == other.startedAt &&
@@ -85,7 +85,7 @@ class AgentShellProcess {
     outputId,
     workspaceId,
     spaceId,
-    agentId,
+    conversationId,
     runId,
     command,
     startedAt,

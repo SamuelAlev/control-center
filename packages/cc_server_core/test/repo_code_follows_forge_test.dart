@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
@@ -17,18 +16,17 @@ import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_inspection.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -36,7 +34,6 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_repository.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
@@ -55,7 +52,6 @@ import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_command_buffer.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_session_port.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/project_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_link_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
@@ -82,6 +78,7 @@ import 'package:test/test.dart';
 
 import 'helpers/rebac_fixture.dart';
 import 'helpers/test_database.dart';
+import 'helpers/unused_workspace_defaults.dart';
 
 Repo _repo(String id, {String owner = 'acme', String? name}) => Repo(
   id: id,
@@ -166,7 +163,6 @@ void main() {
     );
     rebac = await RebacFixture.open(
       members: members,
-      agents: _Agents(),
       workspaceIds: const [],
       global: global,
       dbs: dbs,
@@ -436,7 +432,7 @@ void main() {
         await reads(user, 'context.inspect', {
           'space_id': spaceId,
           'conversation_id': 'c-1',
-          'agent_id': 'a-1',
+          'handle': 'main',
         }),
       ];
       bool watched;
@@ -518,7 +514,7 @@ void main() {
         await reads('gina', 'context.inspect', {
           'space_id': 's-private',
           'conversation_id': 'c-1',
-          'agent_id': 'a-1',
+          'handle': 'main',
         }),
         isFalse,
       );
@@ -577,6 +573,7 @@ void main() {
                   grant: AgentRunGrant(
                     workspaceId: workspaceId,
                     conversationId: conversationId,
+                    runRole: RunRole.agent,
                     mcpEndpoint: true,
                     claudeHook: true,
                     readOnly: false,
@@ -674,12 +671,14 @@ void main() {
       await spaceRead.requireWrite('ws1', 'adam', 's-w');
     });
 
-    test('a space with no repositories passes, as its read gate does',
-        () async {
-      await select('s-none', const [], noRepos: true);
-      await spaceRead.requireWrite('ws1', 'fran', 's-none');
-      await spaceRead.requireWrite('ws1', 'nora', 's-none');
-    });
+    test(
+      'a space with no repositories passes, as its read gate does',
+      () async {
+        await select('s-none', const [], noRepos: true);
+        await spaceRead.requireWrite('ws1', 'fran', 's-none');
+        await spaceRead.requireWrite('ws1', 'nora', 's-none');
+      },
+    );
   });
 
   group("a rig is its space's machine", () {
@@ -1299,6 +1298,8 @@ RemoteRpcCatalog _catalog({
   required WorkspaceDatabaseManager dbs,
   required RebacFixture rebac,
 }) => buildRemoteRpcCatalog(
+  runModelAvailable: (_, _) async => false,
+  workspaceDefaultRunSettings: unusedWorkspaceDefaults(),
   serverOwnerUserId: _owner,
   membershipRepository: members,
   // The identity group, which `members.*` needs whole; only membership is
@@ -1328,13 +1329,11 @@ RemoteRpcCatalog _catalog({
   messagingRepository: DaoMessagingRepository(dbs),
   workspaceRepository: workspaces,
   newsfeedRepository: _Newsfeed(),
-  agentRepository: _Agents(),
   repoRepository: repos,
   spaceRepoAccess: spaceRead,
   rebacEngine: rebac.engine,
   rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
-  memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),
   memoryFactRepository: _MemoryFacts(),
   memoryPolicyRepository: _MemoryPolicies(),
@@ -1347,11 +1346,8 @@ RemoteRpcCatalog _catalog({
   pipelineRunRepository: _PipelineRuns(),
   pipelineRepository: _Pipelines(),
   pipelineTriggerRepository: _PipelineTriggers(),
-  teamRepository: _Teams(),
-  orchestrationRepository: _Orchestrations(),
   goalRepository: _Goals(),
   approvalRepository: _Approvals(),
-  agentPresenceService: _Presence(),
   todoRepository: _Todos(),
   notificationFeedRepository: _NotificationFeed(),
   agentGoalRunRepository: _GoalRuns(),
@@ -1491,11 +1487,7 @@ class _TicketWorkflow with _Unused implements TicketWorkflowService {}
 
 class _Newsfeed with _Unused implements NewsfeedRepository {}
 
-class _Agents with _Unused implements AgentRepository {}
-
 class _MemoryDomains with _Unused implements MemoryDomainRepository {}
-
-class _MemoryGrants with _Unused implements MemoryAccessGrantRepository {}
 
 class _WorkingMemory with _Unused implements AgentWorkingMemoryRepository {}
 
@@ -1519,15 +1511,9 @@ class _Pipelines with _Unused implements PipelineRepository {}
 
 class _PipelineTriggers with _Unused implements PipelineTriggerRepository {}
 
-class _Teams with _Unused implements TeamRepository {}
-
-class _Orchestrations with _Unused implements OrchestrationRepository {}
-
 class _Goals with _Unused implements GoalRepository {}
 
 class _Approvals with _Unused implements ApprovalRepository {}
-
-class _Presence with _Unused implements AgentPresenceService {}
 
 class _Todos with _Unused implements TodoRepository {}
 
@@ -1562,14 +1548,15 @@ class _Inspection with _Unused implements ContextInspectionService {
   Future<ContextInspection> inspect({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
+    required RunRole runRole,
     required String conversationId,
+    required String actingUserId,
     bool includeContent = false,
   }) async => ContextInspection(
     workspaceId: workspaceId,
     spaceId: spaceId,
-    agentId: agentId,
-    agentName: 'Ada',
+    conversationId: conversationId,
+    runRole: runRole,
     mode: 'chat',
     windowTokens: 1,
     segments: const [],

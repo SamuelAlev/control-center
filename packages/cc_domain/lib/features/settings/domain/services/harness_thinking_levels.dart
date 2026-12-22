@@ -36,7 +36,7 @@ final List<ThinkingLevel> harnessEffortLevels = [
   return (
     levels: [for (final e in efforts) ThinkingLevel(id: e.id, label: e.label)],
     // `resolve(null)` falls back to `efforts.first` the same way, so the
-    // pre-filled level matches what a never-touched agent actually runs at.
+    // pre-filled level matches what a run that names no effort runs at.
     defaultLevel: (thinking.defaultLevel ?? efforts.first).id,
   );
 }

@@ -185,7 +185,6 @@ $body''');
     limits: limits ?? CodeModeLimits(wallClockMs: 20000),
     tools: _tools,
     conversationId: 'conv-1',
-    agentId: 'agent-1',
   );
 
   Future<NestedCallOutcome> noCalls(NestedCallRequest r) async =>
@@ -300,7 +299,7 @@ exit 0''');
         reason: '${r.execution.errorKind}: ${r.result.text}',
       );
       expect(store.commits, 1);
-      expect(store.values['conv-1|agent-1']!.keys, ['k']);
+      expect(store.values['conv-1']!.keys, ['k']);
       // 2000 writes of 250 KiB is 500 MiB; held one per key it is 250 KiB.
       expect(peak - before, lessThan(256 * 1024 * 1024));
       await service.dispose();

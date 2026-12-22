@@ -3,6 +3,7 @@ import 'package:cc_domain/cc_domain.dart' show RpcErrorCodes;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_inspection.dart';
 import 'package:cc_domain/features/dispatch/domain/context/conversation_token_estimator.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
 import 'package:cc_harness/context.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
@@ -16,7 +17,7 @@ final contextInspectionRepositoryProvider = Provider<RemoteContextRepository>(
   (ref) => RemoteContextRepository(ref.watch(rpcClientProvider)),
 );
 
-/// The server-side PERSISTENT context breakdown for one conversation and agent:
+/// The server-side PERSISTENT context breakdown for one conversation's agent:
 /// system prompt, rules, skills, tool surface, subagents and memory. For a
 /// built-in-harness agent never the conversation, whose size arrives
 /// separately as an aggregate ([conversationTokenTotalsProvider]) and whose
@@ -29,12 +30,7 @@ final contextInspectionRepositoryProvider = Provider<RemoteContextRepository>(
 final contextInspectionProvider = FutureProvider.autoDispose
     .family<
       ContextInspection,
-      ({
-        String spaceId,
-        String conversationId,
-        String agentId,
-        bool includeContent,
-      })
+      ({String spaceId, String conversationId, bool includeContent})
     >(
       (ref, args) => ref
           .watch(contextInspectionRepositoryProvider)
@@ -42,7 +38,6 @@ final contextInspectionProvider = FutureProvider.autoDispose
             workspaceId: ref.requireWorkspaceId(),
             spaceId: args.spaceId,
             conversationId: args.conversationId,
-            agentId: args.agentId,
             includeContent: args.includeContent,
           ),
     );
@@ -114,10 +109,7 @@ class ContextBreakdown {
 /// values). Parts always carry their content: the messages are already in
 /// memory, so keeping the text costs nothing and lets the explorer show the
 /// conversation without a second code path.
-ContextSegment buildConversationContextSegment(
-  List<Message> messages,
-  String? agentName,
-) {
+ContextSegment buildConversationContextSegment(List<Message> messages) {
   const estimator = TokenEstimator.instance;
   final parts = <ContextPart>[];
   var tokens = 0;
@@ -133,11 +125,8 @@ ContextSegment buildConversationContextSegment(
       ContextPart(
         id: m.id,
         // Honest sender label without l10n (providers see no BuildContext):
-        // the agent's display name when the inspection has landed, else the
-        // raw sender id.
-        title: m.isAgentTurn && agentName != null && agentName.isNotEmpty
-            ? agentName
-            : m.senderId,
+        // an agent turn's model, else the raw sender id.
+        title: m.isAgentTurn ? agentMessageLabel(m) : m.senderId,
         tokens: messageTokens,
         chars: m.content.length,
         content: m.content,
@@ -276,20 +265,19 @@ ContextSegment _resized(ContextSegment segment, int tokens) {
 }
 
 /// The merged breakdown (server summary + client conversation) for one
-/// conversation and agent — what the context flyout renders. The explorer tab
+/// conversation's agent — what the context flyout renders. The explorer tab
 /// needs verbatim part contents, so it composes its own breakdown from
 /// [contextInspectionProvider] with `includeContent: true` through the same
 /// [composeContextBreakdown] helper.
 final contextBreakdownProvider = Provider.autoDispose
-    .family<
-      ContextBreakdown,
-      ({String spaceId, String conversationId, String agentId})
-    >((ref, args) {
+    .family<ContextBreakdown, ({String spaceId, String conversationId})>((
+      ref,
+      args,
+    ) {
       final async = ref.watch(
         contextInspectionProvider((
           spaceId: args.spaceId,
           conversationId: args.conversationId,
-          agentId: args.agentId,
           includeContent: false,
         )),
       );
@@ -322,7 +310,6 @@ final contextBreakdownProvider = Provider.autoDispose
             conversationContextUsageProvider((
               spaceId: args.spaceId,
               conversationId: args.conversationId,
-              agentId: args.agentId,
             )),
           )
           .windowTokens;

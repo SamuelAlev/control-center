@@ -15,6 +15,7 @@
 /// anyway, which is the whole value of asking.
 library;
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/services/conversation_export.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -144,14 +145,13 @@ Future<void> handleConversationToolCommand({
 /// model configured, a failed call) and null only when the person dismissed
 /// the dialog outright — a goal must never be lost to an interviewer.
 ///
-/// [goalAgentId] is the agent the goal will go to, as far as the
-/// conversation surface can tell: the dialog does not offer it as the
-/// checker and suggests one on another provider.
+/// [goalSettings] is what the goal will run on, as far as the conversation
+/// surface can tell: the dialog suggests a checker on another lane.
 Future<String?> sharpenGoalObjective({
   required WidgetRef ref,
   required BuildContext context,
   required String rough,
-  required String? goalAgentId,
+  required RunSettings? goalSettings,
 }) {
   final port = ref.read(messagingServiceProvider);
   final workspaceId = ref.requireWorkspaceId();
@@ -159,7 +159,7 @@ Future<String?> sharpenGoalObjective({
     context: context,
     builder: (context) => GuidedGoalDialog(
       rough: rough,
-      goalAgentId: goalAgentId,
+      goalSettings: goalSettings,
       step: (transcript) => port.guidedGoalStep(
         workspaceId: workspaceId,
         rough: rough,

@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/services/memory_access_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/features/memory/domain/usecases/promote_facts_to_policy_use_case.dart';
@@ -32,8 +30,7 @@ class ProposePolicyTool extends McpTool {
 
   @override
   String get description =>
-      'Stores a policy (a normative rule) in shared workspace memory. '
-      'Requires write permission on the domain.\n\n'
+      'Stores a policy (a normative rule) in shared workspace memory.\n\n'
       'Shape: `domain` (kebab-case category slug), `rule` (the markdown '
       'statement of the policy itself).\n\n'
       'Example call:\n'
@@ -86,12 +83,6 @@ class ProposePolicyTool extends McpTool {
             'IDs of facts (from propose_fact) that support this policy. '
             'Optional but recommended for traceability.',
       },
-      'agent_role': {
-        'type': 'string',
-        'description':
-            'Role of the proposing agent. Determines whether you have '
-            'write permission on the domain.',
-      },
     },
     'required': ['workspace_id', 'domain', 'rule'],
   };
@@ -100,7 +91,6 @@ class ProposePolicyTool extends McpTool {
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
       'source_fact_ids': ArgShape.list,
-      'agent_role': ArgShape.string,
       'domain_label': ArgShape.string,
       'domain_description': ArgShape.string,
       'repo': ArgShape.string,
@@ -129,9 +119,6 @@ class ProposePolicyTool extends McpTool {
             ?.map((e) => e.toString())
             .toList() ??
         [];
-    final agentRole =
-        AgentRole.tryParse(arguments['agent_role'] as String?) ??
-        AgentRole.general;
     final domainLabel = arguments['domain_label'] as String?;
     final domainDescription = arguments['domain_description'] as String?;
 
@@ -145,41 +132,29 @@ class ProposePolicyTool extends McpTool {
       return CallResult.error(e.toString());
     }
 
-    try {
-      final domain = await _resolveDomainUseCase.execute(
-        workspaceId: workspaceId,
-        domainInput: domainInput,
-        domainLabel: domainLabel,
-        domainDescription: domainDescription,
-        repoSlug: repoSlug,
-        authorRole: agentRole,
-      );
+    final domain = await _resolveDomainUseCase.execute(
+      workspaceId: workspaceId,
+      domainInput: domainInput,
+      domainLabel: domainLabel,
+      domainDescription: domainDescription,
+      repoSlug: repoSlug,
+    );
 
-      final policy = await _useCase.execute(
-        workspaceId: workspaceId,
-        domain: domain.name,
-        rule: rule,
-        sourceFactIds: sourceFactIds,
-        authorRole: agentRole,
-      );
+    final policy = await _useCase.execute(
+      workspaceId: workspaceId,
+      domain: domain.name,
+      rule: rule,
+      sourceFactIds: sourceFactIds,
+    );
 
-      if (policy == null) {
-        return CallResult.error('Failed to create policy');
-      }
-
-      return CallResult.success(
-        jsonEncode({
-          'policy_id': policy.id,
-          'domain': domain.name,
-          'domain_name': MemoryDomainScope.bareName(domain.name),
-          'repo': MemoryDomainScope.repoSlugOf(domain.name),
-          'status': 'created',
-        }),
-      );
-    } on InsufficientMemoryPermission catch (e) {
-      return CallResult.error(
-        'InsufficientMemoryPermission: ${e.agentRole.name} cannot write to ${e.domain}',
-      );
-    }
+    return CallResult.success(
+      jsonEncode({
+        'policy_id': policy.id,
+        'domain': domain.name,
+        'domain_name': MemoryDomainScope.bareName(domain.name),
+        'repo': MemoryDomainScope.repoSlugOf(domain.name),
+        'status': 'created',
+      }),
+    );
   }
 }

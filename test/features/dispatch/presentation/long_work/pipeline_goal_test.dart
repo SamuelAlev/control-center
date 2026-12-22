@@ -1,15 +1,17 @@
+import 'package:cc_data/cc_data.dart' show RpcPipelineCap;
+import 'package:cc_domain/cc_domain.dart' show PipelineCapRefusedException;
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
-import 'package:cc_domain/features/orchestration/domain/ports/orchestration_cap_raiser.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
-import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/orchestration/providers/orchestration_providers.dart';
+import 'package:control_center/di/providers.dart' show pipelineCapProvider;
+import 'package:control_center/features/pipelines/presentation/widgets/agent/agent_skill_catalog.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_editor.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_work_notices.dart';
@@ -20,37 +22,39 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'long_work_harness.dart';
 
-class _FakeRaiser implements OrchestrationCapRaiser {
+class _FakeRaiser implements RpcPipelineCap {
   final calls = <String>[];
 
   /// Thrown by the next raise, then cleared.
   Object? refuse;
 
   @override
-  Future<OrchestrationCapRaise> raiseCap(
-    String workspaceId,
-    String orchestrationId,
-    int maxCostMicros,
-  ) async {
-    calls.add('$workspaceId:$orchestrationId:$maxCostMicros');
+  Future<void> raiseCap({
+    required String workspaceId,
+    required String pipelineRunId,
+    required int fromMicros,
+    required int toMicros,
+  }) async {
+    calls.add('$workspaceId:$pipelineRunId:$fromMicros:$toMicros');
     if (refuse case final e?) {
       refuse = null;
       throw e;
     }
-    return (oldMicros: 2000000, newMicros: maxCostMicros);
   }
 }
 
+/// A refusal of the raise as the cc_data client types it.
+PipelineCapRefusedException _capRefusal(String kind, {int? currentMicros}) =>
+    PipelineCapRefusedException(kind, kind: kind, currentMicros: currentMicros);
+
 void main() {
   group('the goal.pursue node type', () {
-    test('ships in the library, an agent node with a target icon', () {
+    test('ships in the library, a node with a target icon', () {
       final type = defaultNodeTypeLibrary().byId('goal.pursue')!;
       expect(type.defaultBodyKey, kGoalPursueBodyKey);
       expect(visualForNodeTypeId('goal.pursue').icon, AppIcons.target);
-      // Dropped as is, only the agent is missing.
-      expect(GoalPursueConfig.errorsOf(type.defaultConfig), [
-        'goal.pursue needs an agentId: the agent that pursues it',
-      ]);
+      // Dropped as is, it is complete.
+      expect(GoalPursueConfig.errorsOf(type.defaultConfig), isEmpty);
     });
 
     test('unknown ids still fall back to the plain node glyph', () {
@@ -75,27 +79,34 @@ void main() {
         NodeConfigEditor(
           step: step,
           nodeType: null,
-          allSteps: [step],
-          inputs: const [],
-          workspaceAgents: testAgents,
+          definition: PipelineDefinition(
+            pipelineId: 'tpl-1',
+            workspaceId: kTestWorkspaceId,
+            name: 'Release notes',
+            steps: [step],
+          ),
+          issues: const [],
           workspaceRepos: const [],
           workspaceSpaces: const [],
           callablePipelines: const [],
           onChange: (s) => latest = s,
+          onOpenStep: (_) {},
           onDelete: () {},
         ),
-        overrides: longWorkOverrides(),
+        overrides: [
+          ...longWorkOverrides(),
+          // The node's agent block lists the workspace's skills.
+          agentSkillCatalogProvider.overrideWith(
+            (ref, ws) async => const <AgentSkillGroup>[],
+          ),
+        ],
       );
       return AppLocalizations.of(tester.element(find.byType(NodeConfigEditor)));
     }
 
-    testWidgets('shows objective, budget, caps, contract and what is missing', (
-      tester,
-    ) async {
+    testWidgets('shows objective, budget, caps and contract', (tester) async {
       final l = await pump(tester);
       expect(find.text(l.nodeConfigObjective), findsOneWidget);
-      expect(find.text(l.nodeConfigAgent), findsOneWidget);
-      expect(find.text(l.goalNodeNeedsAgent), findsOneWidget);
       expect(find.text(l.goalNodeNeedsObjective), findsNothing);
       expect(find.text(l.goalNodeContract), findsOneWidget);
     });
@@ -172,7 +183,9 @@ void main() {
         tester,
         PipelineRunWorkNotices(run: run({goalPursueStateKey('s1'): 'goal-1'})),
         overrides: longWorkOverrides(
-          goalViews: [GoalRunView(goal: goalFixture(), canResume: true, canApprove: true)],
+          goalViews: [
+            GoalRunView(goal: goalFixture(), canResume: true, canApprove: true),
+          ],
         ),
       );
       final l = AppLocalizations.of(
@@ -183,36 +196,40 @@ void main() {
       expect(find.text(l.goalRunStatusActive), findsOneWidget);
     });
 
-    PipelineRun held({bool? canRaiseCap}) => PipelineRun(
-      id: 'run-1',
-      pipelineId: 'tpl-1',
-      workspaceId: kTestWorkspaceId,
-      status: PipelineRunStatus.suspended,
-      state: {
-        kBudgetHoldStateKey: {
-          'reason': kOrchestrationBudgetHoldReason,
-          'orchestration_id': 'orch-1',
-          'cap_micros': 2000000,
-          'spent_micros': 2100000,
-          'held_at': t0.toIso8601String(),
-        },
-      },
-      startedAt: t0,
-      canRaiseCap: canRaiseCap,
-    );
+    PipelineRun held({bool? canRaiseCap, int capMicros = 2000000}) =>
+        PipelineRun(
+          id: 'run-1',
+          pipelineId: 'tpl-1',
+          workspaceId: kTestWorkspaceId,
+          status: PipelineRunStatus.suspended,
+          state: {
+            kBudgetHoldStateKey: {
+              'reason': kBudgetCapHoldReason,
+              'cap_micros': capMicros,
+              'spent_micros': 2100000,
+              'held_at': t0.toIso8601String(),
+            },
+          },
+          startedAt: t0,
+          maxCostMicros: capMicros,
+          canRaiseCap: canRaiseCap,
+        );
 
     Future<AppLocalizations> pumpHold(
       WidgetTester tester,
       _FakeRaiser raiser, {
       bool? canRaiseCap = true,
+      int capMicros = 2000000,
       TextDirection textDirection = TextDirection.ltr,
     }) async {
       await pumpLongWork(
         tester,
-        PipelineRunWorkNotices(run: held(canRaiseCap: canRaiseCap)),
+        PipelineRunWorkNotices(
+          run: held(canRaiseCap: canRaiseCap, capMicros: capMicros),
+        ),
         overrides: [
           ...longWorkOverrides(),
-          orchestrationCapRaiserProvider.overrideWithValue(raiser),
+          pipelineCapProvider.overrideWithValue(raiser),
         ],
         textDirection: textDirection,
       );
@@ -242,11 +259,11 @@ void main() {
       await enter(tester, '2');
       expect(find.text(l.raiseCapMustExceed(r'$2.10')), findsOneWidget);
       await enter(tester, '1001');
-      expect(find.text(l.raiseCapAtMost(r'$1,000.00')), findsOneWidget);
+      expect(find.text(l.raiseCapAtMost(r'$1,000')), findsOneWidget);
       await enter(tester, '10');
       await tester.tap(find.text(l.raiseCapConfirm).last);
       await tester.pumpAndSettle();
-      expect(raiser.calls, ['$kTestWorkspaceId:orch-1:10000000']);
+      expect(raiser.calls, ['$kTestWorkspaceId:run-1:2000000:10000000']);
       expect(find.byType(CcDialog), findsNothing);
     });
 
@@ -264,10 +281,10 @@ void main() {
       tester,
     ) async {
       final raiser = _FakeRaiser()
-        ..refuse = RemoteRpcException(-32009, 'changed', {
-          'kind': 'orchestration_cap_changed',
-          'max_cost_micros': 15000000,
-        });
+        ..refuse = _capRefusal(
+          PipelineCapRefusedException.changedKind,
+          currentMicros: 15000000,
+        );
       final l = await pumpHold(tester, raiser);
       await tester.tap(find.text(l.pipelineRunRaiseCap));
       await tester.pumpAndSettle();
@@ -275,13 +292,13 @@ void main() {
       await tester.tap(find.text(l.raiseCapConfirm).last);
       await tester.pumpAndSettle();
       expect(find.byType(CcDialog), findsOneWidget);
-      expect(find.text(l.orchestrationRefusalCapChanged), findsOneWidget);
-      expect(find.text(l.raiseCapNowAt(r'$15.00')), findsOneWidget);
-      expect(find.text(l.raiseCapMustExceed(r'$15.00')), findsOneWidget);
+      expect(find.text(l.refusalPipelineCapChanged), findsOneWidget);
+      expect(find.text(l.raiseCapNowAt(r'$15')), findsOneWidget);
+      expect(find.text(l.raiseCapMustExceed(r'$15')), findsOneWidget);
       await enter(tester, '20');
       await tester.tap(find.text(l.raiseCapConfirm).last);
       await tester.pumpAndSettle();
-      expect(raiser.calls.last, '$kTestWorkspaceId:orch-1:20000000');
+      expect(raiser.calls.last, '$kTestWorkspaceId:run-1:15000000:20000000');
       expect(find.byType(CcDialog), findsNothing);
     });
 
@@ -293,15 +310,56 @@ void main() {
       await tester.tap(find.text(l.pipelineRunRaiseCap));
       await tester.pumpAndSettle();
       for (final (kind, sentence) in [
-        ('orchestration_not_yours', l.orchestrationRefusalNotYours),
-        ('orchestration_cap_invalid', l.orchestrationRefusalCapInvalid),
-        ('mystery_kind', '${l.workRefusalUnknown} mystery_kind'),
+        (
+          PipelineCapRefusedException.notYoursKind,
+          l.refusalPipelineRunNotYours,
+        ),
+        (
+          PipelineCapRefusedException.invalidKind,
+          l.refusalPipelineCapInvalid(r'$1,000'),
+        ),
       ]) {
-        raiser.refuse = refusal(kind);
+        raiser.refuse = _capRefusal(kind);
         await tester.tap(find.text(l.raiseCapConfirm).last);
         await tester.pumpAndSettle();
         expect(find.text(sentence), findsOneWidget, reason: kind);
       }
+    });
+
+    testWidgets('a cap just under the ceiling can be raised to the ceiling; '
+        'a cap at the ceiling offers no raise', (tester) async {
+      final raiser = _FakeRaiser();
+      var l = await pumpHold(tester, raiser, capMicros: 999500000);
+      await tester.tap(find.text(l.pipelineRunRaiseCap));
+      await tester.pumpAndSettle();
+      // The suggestion is the ceiling itself, and it is confirmable.
+      await enter(tester, '1000');
+      await tester.tap(find.text(l.raiseCapConfirm).last);
+      await tester.pumpAndSettle();
+      expect(raiser.calls, ['$kTestWorkspaceId:run-1:999500000:1000000000']);
+
+      l = await pumpHold(tester, _FakeRaiser(), capMicros: 1000000000);
+      expect(find.text(l.pipelineRunRaiseCap), findsNothing);
+      expect(
+        find.textContaining(l.raiseCapAtMaximum(r'$1,000')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a raise typed with Persian digits is read', (tester) async {
+      final raiser = _FakeRaiser();
+      final l = await pumpHold(tester, raiser);
+      await tester.tap(find.text(l.pipelineRunRaiseCap));
+      await tester.pumpAndSettle();
+      await enter(tester, '۱۲');
+      await tester.tap(find.text(l.raiseCapConfirm).last);
+      await tester.pumpAndSettle();
+      expect(raiser.calls, ['$kTestWorkspaceId:run-1:2000000:12000000']);
+      await tester.tap(find.text(l.pipelineRunRaiseCap));
+      await tester.pumpAndSettle();
+      // Arabic digits and decimal separator: 2.05 is under the $2.10 spent.
+      await enter(tester, '٢٫٠٥');
+      expect(find.text(l.raiseCapMustExceed(r'$2.10')), findsOneWidget);
     });
 
     testWidgets('right to left lays the hold and dialog out', (tester) async {

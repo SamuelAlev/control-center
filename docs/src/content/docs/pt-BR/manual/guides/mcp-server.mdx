@@ -2,7 +2,7 @@
 title: Conectar clientes e servidores MCP
 description: Exponha as ferramentas do Control Center via MCP para editores e CLIs externos, e conecte servidores MCP externos de espaço de trabalho ou pessoais aos seus agentes.
 slug: pt-BR/manual/guias/servidor-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 O Control Center funciona nos **dois lados** do MCP: ele serve o próprio registro de ferramentas a clientes externos (como o Claude Code ou editores) e se conecta a servidores MCP de terceiros para que seus agentes usem as ferramentas deles.
@@ -48,6 +48,7 @@ As ferramentas de servidores conectados aparecem para o harness integrado e para
    - **HTTP / SSE:** URL e cabeçalhos secretos (URLs públicas funcionam imediatamente; `localhost` ou IPs privados exigem aprovação do **proprietário do servidor**). Servidores pessoais de membros aceitam somente URL, a menos que você seja o proprietário do servidor.
 2. Salve e verifique se ele aparece como **Conectado**, com uma contagem de ferramentas. Segredos são somente de gravação e nunca são exibidos novamente.
 3. **Login OAuth:** se um servidor por URL mostrar **Requer autorização**, clique em **Entrar**, aprove no navegador e cole o código retornado. (Administradores entram em servidores do espaço de trabalho para todas as execuções; logins pessoais cobrem apenas as suas execuções.)
+4. **Cliente OAuth (somente se o login for recusado):** alguns servidores só fazem login de clientes registrados neles antecipadamente. Registre um aplicativo OAuth no provedor, permita o **URI de redirecionamento** que o editor mostra, depois edite o servidor e informe o **Id de cliente** (e o **Segredo de cliente**, se o provedor tiver emitido um) em **Avançado**. O segredo é somente de gravação: pode ser informado, mas nunca é exibido novamente; alterar o cliente desconecta o servidor.
 
 ## Guias relacionados
 

@@ -6,7 +6,6 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
@@ -15,6 +14,7 @@ import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
 import 'package:cc_infra/src/dispatch/backends/cli_backends.dart';
 import 'package:cc_infra/src/dispatch/dispatch_session.dart';
@@ -22,6 +22,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:clock/clock.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _WaitingClaude implements SandboxPort {
@@ -86,11 +87,6 @@ class _WaitingClaude implements SandboxPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _Fixture {
   _Fixture(this.temp, this.now, this.bus, this.sandbox);
 
@@ -115,7 +111,6 @@ class _Fixture {
     String id, {
     String workspace = 'ws-1',
     String conversation = 'conv-1',
-    String agent = 'agent-1',
     String? run,
     AgentInputKind kind = AgentInputKind.question,
   }) => AgentAwaitingInput(
@@ -124,7 +119,6 @@ class _Fixture {
     kind: kind,
     summary: 'Need an answer',
     conversationId: conversation,
-    agentId: agent,
     runId: run,
     occurredAt: now,
   );
@@ -133,14 +127,13 @@ class _Fixture {
       AgentInputResolved(workspaceId: workspace, waitId: id, occurredAt: now);
 
   DispatchSession session() => DispatchSession(
+    actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
     freshHistory: false,
-    readOnly: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: null,
       eventBus: bus,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -165,11 +158,7 @@ class _Fixture {
     cliName: 'claude',
     prompt: 'hello',
     agentDirHostPath: temp.path,
-    modelId: null,
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
     resolveBinary: (name) async => '/usr/local/bin/$name',
@@ -302,7 +291,6 @@ void main() {
       await f.sandbox.started.future;
       f.bus.publish(f.question('wrong-workspace', workspace: 'ws-2'));
       f.bus.publish(f.question('wrong-conversation', conversation: 'conv-2'));
-      f.bus.publish(f.question('wrong-agent', agent: 'agent-2'));
       f.bus.publish(f.question('approval', kind: AgentInputKind.approval));
       // Same agent and conversation, but a concurrent run's question.
       f.bus.publish(f.question('other-run', run: 'run-2'));
@@ -398,7 +386,7 @@ void main() {
       final subscription = f.bus.on<TaskLifecycleEvent>().listen(lifecycle.add);
       final run = session.run();
       await f.sandbox.started.future;
-      final stop = session.terminate();
+      final stop = session.terminate(endReason: RunEndReason.stoppedByUser);
       try {
         await f.sandbox.destroying.future;
         // The process exits while sandbox destruction is still draining.
@@ -469,7 +457,7 @@ void main() {
       await f.sandbox.started.future;
       f.bus.publish(f.question('question-1'));
       await _deliver();
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       await run;
       expect(session.silenceTimer, isNull);
       expect(f.sandbox.destroyed, isTrue);

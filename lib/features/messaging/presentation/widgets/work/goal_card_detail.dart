@@ -7,9 +7,9 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verificati
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/goal_tab.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -115,18 +115,13 @@ class GoalCardDetail extends ConsumerWidget {
     if (v.verdict == null) {
       return const SizedBox.shrink();
     }
-    final reviewer = v.reviewerAgentId;
-    if (reviewer == null || reviewer == goal.agentId) {
+    final name = runSettingsLine(
+      v.reviewer,
+      ref.watch(runModelOptionsProvider(goal.workspaceId)).asData?.value,
+    );
+    if (name == null) {
       return Text(l10n.goalCardVerifiedBySelf, style: style);
     }
-    final name =
-        ref.watch(
-          workAgentNameProvider((
-            workspaceId: goal.workspaceId,
-            agentId: reviewer,
-          )),
-        ) ??
-        l10n.workAgentUnknown;
     return Text(l10n.goalCardVerifiedBy(name), style: style);
   }
 

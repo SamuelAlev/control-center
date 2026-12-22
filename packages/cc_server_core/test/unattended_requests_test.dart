@@ -5,6 +5,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -144,7 +145,6 @@ class _World {
     String? person,
   }) => runs[id] = AgentRunLog(
     id: id,
-    agentId: 'agent-1',
     workspaceId: 'ws-1',
     conversationId: 'conv-1',
     spaceId: 'sp-1',
@@ -163,7 +163,6 @@ class _World {
     workspaceId: 'ws-1',
     spaceId: 'sp-1',
     conversationId: 'conv-1',
-    agentId: 'agent-1',
     userText: 'Ship the parser',
     costCapMicros: 50000000,
     activeRunId: runId,
@@ -179,7 +178,6 @@ class _World {
       ConfirmationRequest(
         spaceId: 'sp-1',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         title: 'Push to main',
         detail: 'git push',
         runId: runId,
@@ -192,7 +190,6 @@ class _World {
         kind: AgentInputKind.approval,
         summary: 'Push to main',
         spaceId: 'sp-1',
-        agentId: 'agent-1',
         occurredAt: now(),
       ),
     );
@@ -211,7 +208,6 @@ class _World {
         summary: 'Postgres or SQLite?',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         runId: runId,
         occurredAt: now(),
       ),
@@ -223,10 +219,10 @@ class _World {
     final r = runs[runId]!;
     bus.publish(
       AgentRunSettled(
-        agentId: r.agentId,
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
+        role: RunRole.agent,
         runId: runId,
         status: RunStatus.completed,
         endReason: reason,
@@ -242,7 +238,7 @@ class _World {
   }
 
   String? get marker =>
-      settings['ws-1/${UnattendedRequests.markerKeyOf('agent-1', 'conv-1')}'];
+      settings['ws-1/${UnattendedRequests.markerKeyOf(RunRole.agent, 'conv-1')}'];
 
   void dispose() {
     async.flushMicrotasks();
@@ -277,10 +273,7 @@ void main() {
       expect(w.cancelledWakes, ['goal-1']);
       expect(w.told.single.$1, 'run-1');
       expect(w.told.single.$2, contains('counts as denied'));
-      expect(
-        w.rows.single,
-        contains('within 3 days, so it counts as denied'),
-      );
+      expect(w.rows.single, contains('within 3 days, so it counts as denied'));
       expect(w.marker, isNull);
       w.dispose();
     });
@@ -377,7 +370,6 @@ void main() {
         ..goal('segment-1');
       w.runs['chat-1'] = AgentRunLog(
         id: 'chat-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: 'conv-other',
         spaceId: 'sp-1',
@@ -516,9 +508,7 @@ void main() {
         ..question('q-1', 'run-1');
       expect(w.marker, isNotNull);
       // Another goal's decision leaves it.
-      w.service.forgetGoal(
-        w.goals['goal-1']!.copyWith(id: 'goal-other'),
-      );
+      w.service.forgetGoal(w.goals['goal-1']!.copyWith(id: 'goal-other'));
       async.flushMicrotasks();
       expect(w.marker, isNotNull);
       w.service.forgetGoal(w.goals['goal-1']!);
@@ -627,7 +617,7 @@ void main() {
             workspaceId: 'ws-1',
             candidateRoots: const ['/repo/tools'],
             spaceId: 'sp-1',
-            asker: (runId: runId, agentId: 'agent-1', conversationId: 'conv-1'),
+            asker: (runId: runId, conversationId: 'conv-1'),
           );
       // What the publisher announces for the card: its run, from the card.
       void announce() {
@@ -642,7 +632,6 @@ void main() {
             summary: card.request.title,
             spaceId: 'sp-1',
             conversationId: card.request.conversationId,
-            agentId: card.request.agentId,
             runId: card.request.runId,
             occurredAt: w.now(),
           ),
@@ -697,7 +686,6 @@ void main() {
               ConfirmationRequest(
                 spaceId: 'sp-1',
                 workspaceId: 'ws-1',
-                agentId: 'agent-1',
                 title: 'Deploy',
                 detail: 'deploy',
                 runId: 'run-1',
@@ -711,10 +699,7 @@ void main() {
         expect(unanswered, isTrue, reason: 'audited as nobody answering');
         expect(w.registry.snapshot, isEmpty, reason: 'no card');
         expect(w.told.single.$1, 'run-1');
-        expect(
-          w.told.single.$2,
-          unattendedAfterExpiryApprovalNotice('Deploy'),
-        );
+        expect(w.told.single.$2, unattendedAfterExpiryApprovalNotice('Deploy'));
         expect(w.told.single.$2, contains('nobody is there'));
         w.dispose();
       });
@@ -751,8 +736,7 @@ void main() {
       });
     });
 
-    test("a person's answer in the run clears nothing; the run's end does",
-        () {
+    test("a person's answer in the run clears nothing; the run's end does", () {
       fakeAsync((async) {
         final w = expired(async);
         w.bus.publish(

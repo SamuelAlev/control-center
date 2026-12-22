@@ -2,7 +2,7 @@
 title: Zeitpläne und ereignisbasierte Weckrufe
 description: Wecke Agenten später in einem Intervall, per Cron oder bei einem Repository-Ereignis, statt zu pollen, und verwalte ausstehende Weckrufe und Limits.
 slug: de-DE/handbuch/anleitungen/zeitplaene-weckrufe
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenten schlafen oder pollen beim Warten nie. Stattdessen planst du oder der Agent einen **Weckruf**: einen dauerhaften Datenbankeintrag, der einen Lauf zu einer festgelegten Zeit oder bei einem Ereignis startet oder fortsetzt und Serverneustarts übersteht.
@@ -37,7 +37,7 @@ Agenten nutzen `wake_me` für Zeitpläne (höchstens 30 Tage, Standard 7) und **
 | `on:ticket:<id>` | Ticket wird abgeschlossen |
 | `on:pipeline_run:<id>` | Ein Lauf einer Pipeline endet |
 
-Die eigenen Aktionen eines Agenten lösen seine Überwachungen nie aus. Im integrierten Harness wecken auch Hintergrundbefehle `bash` den Agenten, sobald sie beendet sind.
+Zeitpläne, Überwachungen und `wake_me` gehören zu einer obersten Unterhaltung: Eine [Unterkonversation](/de-DE/handbuch/anleitungen/parallele-agenten/) kann sie nicht haben (abgelehnt mit `conversation_child_target`), und der Zeitplan-Dialog bietet sie nicht als Ziel an. Die eigenen Aktionen eines Agenten lösen seine Überwachungen nie aus. Im integrierten Harness wecken auch Hintergrundbefehle `bash` den Agenten, sobald sie beendet sind.
 
 ## Weckrufe prüfen und steuern
 
@@ -64,7 +64,7 @@ Admins konfigurieren Standardwerte unter **Einstellungen → Arbeitsbereich → 
 ## Verwandte Anleitungen
 
 - [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
-- [Agenten parallel und gemeinsam ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
 
 ## Verwandte Konzepte

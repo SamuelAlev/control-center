@@ -24,28 +24,27 @@ Ask them for an invite or pairing link, click **Paste a pairing link** on first 
    - **You:** pick your username.
    - **Sign-in:** choose **Use Control Center's apps** (fastest), **Use my own apps** (one-step **Create my GitHub App** available), or **Use a custom Connect server**.
    - **Connect:** sign in to GitHub, or paste a GitLab or Bitbucket token.
-   - **Workspace:** name your first workspace. It starts with six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, and `content-synthesizer`) plus built-in pipelines.
+   - **Workspace:** name your first workspace. It starts with the built-in pipelines.
    - **Sandbox:** choose your sandboxing preference.
-   - **Adapter:** choose **Control Center (built-in)** and sign in to a model provider so the model list populates. Your choice applies to all six seeded agents.
    - **Voice (optional):** install an on-device speech model for dictation, or skip for now.
 
 3. **Add a repository**
 
    Open **Settings → Workspace → Repositories** and click **Add repository**. Browse the folders on the server machine, tick a Git checkout whose `origin` points at GitHub, GitLab, or Bitbucket, and register it.
 
-4. **Check your agent's model**
+4. **Connect a model provider**
 
-   Open **Settings → Workspace → Agents**, select `engineer`, and confirm **Adapter** and **Model** are filled in. (Agents in additional workspaces you create later start blank and need both set.)
+   Open **Settings → Server → Model providers** and sign in to a provider. Claude Code counts as one too: once the Claude Code CLI is installed on the server machine, its models are listed, and you sign in to it on the same page (or when its first run asks you to). Until a model can run in the workspace, the composer says so and keeps sending off; clicking its model chip opens this page. The notice clears by itself once a model is listed, or click **Check again**. Only the server owner can connect a provider; anyone else is asked to have the owner do it.
 
 5. **Send a task**
 
-   In the sidebar, click **+** beside **Spaces**, name the space, add `engineer` under **Add agents**, and click **Create**. Type a small task for your repo and press Enter.
+   In the sidebar, click **+** beside **Spaces**, name the space, and click **Create**. Type a small task for your repo and press Enter. If the workspace has no default model yet, **Model and effort** opens instead: pick a model, press **Apply**, then press Enter again (your draft stays in the composer). That first pick becomes the workspace's default model, and a short message says where to change it (**Settings → Workspace → Models**). If a model could already run when you created the workspace (for example, Claude Code was installed), the workspace starts with that model as its default and your task goes straight out. See [Choose a model and effort](/manual/guides/choose-a-model/).
 
    Control Center gives the space its own isolated copy of your repository. Your local checkout is never touched.
 
 6. **Watch it run**
 
-   The send button turns into a stop button while the agent streams its reasoning, tool calls, and edits. When it finishes, open **Settings → Workspace → Agents → `engineer` → Logs** to see the run summary, duration, and status.
+   The send button turns into a stop button while the agent streams its reasoning, tool calls, and edits. When it finishes, open **Observability → Runs** to see the run's model, duration, status and logs.
 
 </Steps>
 
@@ -53,6 +52,6 @@ Ask them for an invite or pairing link, click **Paste a pairing link** on first 
 
 - [Your first workspace](/manual/tutorials/first-workspace/): walk through workspaces slowly and see how isolation works
 - [Review your first pull request](/manual/tutorials/first-pr/): review diffs, comment inline, and merge
-- [Spaces and conversations](/manual/guides/spaces/): threads, @-mentions, modes, and branching
-- [Plan mode and Plan Studio](/manual/guides/plan-studio/): turn big asks into an approved plan
+- [Spaces and conversations](/manual/guides/spaces/): threads, space memory, modes, and branching
+- [Plan before you build](/manual/guides/spaces/#plan-before-you-build): turn big asks into an approved plan
 - [Phone app and device pairing](/manual/guides/pair-a-device/): steer agents and approve actions on the go

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -44,7 +45,8 @@ void main() {
         attestRun: (secret) => secret == 'run-a'
             ? const McpCallScope(
                 workspaceId: 'ws-a',
-                agentId: 'agent-a',
+                conversationId: 'conv-a',
+                runRole: RunRole.agent,
                 attested: true,
               )
             : null,

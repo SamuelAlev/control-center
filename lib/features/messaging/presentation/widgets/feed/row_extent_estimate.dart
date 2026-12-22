@@ -98,9 +98,7 @@ double _systemExtent(Message message) {
     'wake_rule_ended' ||
     'command_refused' ||
     'improvement_apply_incomplete' => 48,
-    'wake_rule_created' ||
-    'wake_rule_paused' ||
-    'orchestration_cap_raised' => 32,
+    'wake_rule_created' || 'wake_rule_paused' || 'pipeline_cap_raised' => 32,
     _ => 28,
   };
 }
@@ -112,12 +110,11 @@ double? _cardExtent(MessageType type) => switch (type) {
   MessageType.compaction => 64,
   MessageType.steering => 56,
   MessageType.ticketCard => 76,
-  MessageType.hireProposal => 140,
+  MessageType.agentMessage => 52,
   MessageType.reviewNode => 150,
   MessageType.reviewSummary => 160,
   MessageType.plan => 180,
   MessageType.userQuestion => 280,
-  MessageType.orchestrationProposal => 170,
   MessageType.artifact => 220,
   MessageType.text || MessageType.agentTurn => null,
 };

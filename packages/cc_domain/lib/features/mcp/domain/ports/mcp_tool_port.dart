@@ -219,7 +219,7 @@ abstract class McpTool {
   /// route through `ConfirmationPort.requestApproval` before running.
   ///
   /// Defaults to `false`. Override `true` on tools that publish, mutate
-  /// org-wide state (agent hire/fire), or change external systems (tickets,
+  /// workspace state, or change external systems (tickets,
   /// GitHub PR state).
   bool get requiresApproval => false;
 
@@ -264,7 +264,7 @@ abstract class McpTool {
   /// Scope arguments this tool takes from the transport even when the model
   /// supplied a value.
   ///
-  /// Empty by default: `agent_id`, `space_id` and `conversation_id` are filled
+  /// Empty by default: `space_id` and `conversation_id` are filled
   /// only when the caller omitted them, because most tools use those names for
   /// a TARGET. A tool whose argument means "the run I am in" lists it here so
   /// the model cannot redirect the call.

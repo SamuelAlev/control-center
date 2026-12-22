@@ -6,7 +6,6 @@ import 'package:cc_domain/features/model_routing/domain/entities/rate_limit.dart
 import 'package:cc_domain/features/model_routing/domain/repositories/provider_policy_repository.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_harness/provider.dart';
-import 'package:cc_harness/tools.dart';
 import 'package:test/test.dart';
 
 /// Covers the small model-routing + harness value types whose `==` / hashCode /
@@ -359,37 +358,6 @@ void main() {
       await hooks.onSessionStart();
       expect(await hooks.preToolUse('bash', {}), isTrue);
       await hooks.postToolUse('bash', 'ok', isError: false);
-    });
-  });
-
-  group('Subagent data classes', () {
-    test('SubagentSpawnRequest preserves fields', () {
-      const req = SubagentSpawnRequest(
-        description: 'do thing',
-        label: 'worker',
-        type: SubagentType.general,
-        context: HarnessToolContext(
-          workspaceId: 'w',
-          conversationId: 'c',
-          workingDirectory: '/',
-          agentId: 'a',
-        ),
-        modelOverride: 'anthropic/opus',
-        effortOverride: 'high',
-      );
-      expect(req.description, 'do thing');
-      expect(req.label, 'worker');
-      expect(req.type, SubagentType.general);
-      expect(req.modelOverride, 'anthropic/opus');
-      expect(req.effortOverride, 'high');
-      expect(req.context.workspaceId, 'w');
-    });
-
-    test('SubagentResult defaults', () {
-      const r = SubagentResult(text: 'done');
-      expect(r.text, 'done');
-      expect(r.isError, isFalse);
-      expect(r.childRunId, isNull);
     });
   });
 }

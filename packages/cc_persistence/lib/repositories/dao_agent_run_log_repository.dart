@@ -5,13 +5,15 @@ import 'package:cc_domain/core/domain/repositories/agent_run_cost_history_port.d
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/wake_run_ledger.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/governance/domain/ports/workspace_spend_reader.dart';
 import 'package:cc_domain/features/model_routing/domain/entities/usage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
-import 'package:cc_persistence/database/daos/agent_dao.dart';
+import 'package:cc_persistence/database/daos/agent_run_log_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:cc_persistence/mappers/agent_run_log_mapper.dart';
@@ -19,10 +21,11 @@ import 'package:cc_persistence/repositories/distinct_rows.dart';
 import 'package:cc_persistence/src/log/cc_persistence_log.dart';
 import 'package:drift/drift.dart' as drift;
 
-/// Drift-backed [AgentRunLogRepository] over the per-workspace [AgentDao]s.
+/// Drift-backed [AgentRunLogRepository] over the per-workspace
+/// [AgentRunLogDao]s.
 ///
 /// Holds the [WorkspaceDatabaseManager] and resolves
-/// `_dbs.of(workspaceId).agentDao` per call: run logs live in their workspace's
+/// `_dbs.of(workspaceId).agentRunLogDao` per call: run logs live in their workspace's
 /// own database file, so the workspace id picks the file before any SQL runs.
 /// [nonTerminal] and [watchRecent] are the two reads that span files.
 ///
@@ -30,7 +33,7 @@ import 'package:drift/drift.dart' as drift;
 /// (`agent_run_payloads`: prompt-context snapshot, output contract, output,
 /// verification detail). Lists and watches read the
 /// run-log row alone, so their runs carry no payload fields. [getById],
-/// [activeRunForAgent], [latestForTicket] and [forPipelineStep] read both and
+/// [activeRunFor], [latestForTicket] and [forPipelineStep] read both and
 /// return the whole run. Every write sends each row only the columns it
 /// changes: a status or counter write never touches the payload row, and
 /// [recordOutput] never touches the run-log row.
@@ -39,7 +42,8 @@ class DaoAgentRunLogRepository
         AgentRunLogRepository,
         AgentRunCostHistoryPort,
         AgentRunOutputPort,
-        WakeRunLedger {
+        WakeRunLedger,
+        WorkspaceSpendReader {
   /// Creates a [DaoAgentRunLogRepository] over the per-workspace databases.
   DaoAgentRunLogRepository(this._dbs) : _cross = CrossWorkspaceQueries(_dbs);
 
@@ -47,7 +51,8 @@ class DaoAgentRunLogRepository
   final CrossWorkspaceQueries _cross;
   final AgentRunLogMapper _mapper = const AgentRunLogMapper();
 
-  AgentDao _dao(String workspaceId) => _dbs.of(workspaceId).agentDao;
+  AgentRunLogDao _dao(String workspaceId) =>
+      _dbs.of(workspaceId).agentRunLogDao;
 
   /// Newest-first, the order every run-log query uses (`started_at`, then
   /// `id`). Applied to the merged list of the cross-workspace reads, which
@@ -56,15 +61,6 @@ class DaoAgentRunLogRepository
     final byStart = b.startedAt.compareTo(a.startedAt);
     return byStart != 0 ? byStart : b.id.compareTo(a.id);
   }
-
-  @override
-  Stream<List<AgentRunLog>> watchByAgent(String workspaceId, String agentId) =>
-      // Deduped: drift re-runs this on ANY run-log write, so a run starting
-      // for agent B re-emitted agent A's 200 rows through mapping, encoding
-      // and a socket push. See `distinct_rows.dart`.
-      distinctRows(
-        _dao(workspaceId).watchLogsByAgent(workspaceId, agentId),
-      ).map(_mapper.toDomainList);
 
   @override
   Future<List<AgentRunLog>> forPipelineRun(
@@ -93,7 +89,7 @@ class DaoAgentRunLogRepository
   @override
   Future<List<AgentRunLog>> nonTerminal() async {
     final perWorkspace = await _cross.fanOut(
-      (db) => db.agentDao.nonTerminalLogs(),
+      (db) => db.agentRunLogDao.nonTerminalLogs(),
       onError: (workspaceId, error) => CcPersistenceLog.warning(
         'DaoAgentRunLogRepository: unfinished-run read failed for workspace '
         '$workspaceId: $error',
@@ -124,7 +120,10 @@ class DaoAgentRunLogRepository
   /// One keyset page of [workspaceId]'s run history, newest first: at most
   /// [limit] runs started strictly before [before] (by `started_at`, then
   /// `id`), or the newest when [before] is null. Narrowed by any of
-  /// [agentId], [spaceId] and [conversationId].
+  /// [spaceId], [conversationId], [runRole], [childOf] (the runs of that
+  /// conversation's children), the lane and model ([adapterId], [modelId]),
+  /// [status], [endReason] and [parentRunId] (a run's children);
+  /// runs in [excludedSpaceIds] are left out (runs without a space stay).
   ///
   /// The watches show a bounded newest window; this is how a history view
   /// reads past it without an `OFFSET` scan. Server-side, like
@@ -132,17 +131,31 @@ class DaoAgentRunLogRepository
   Future<List<AgentRunLog>> page(
     String workspaceId, {
     required int limit,
-    String? agentId,
     String? spaceId,
     String? conversationId,
+    RunRole? runRole,
+    String? childOf,
+    String? adapterId,
+    String? modelId,
+    RunStatus? status,
+    RunEndReason? endReason,
+    String? parentRunId,
+    Set<String> excludedSpaceIds = const {},
     AgentRunLog? before,
   }) async => _mapper.toDomainList(
     await _dao(workspaceId).logsPage(
       workspaceId,
       limit: limit,
-      agentId: agentId,
       spaceId: spaceId,
       conversationId: conversationId,
+      runRole: runRole?.wire,
+      childOf: childOf,
+      adapter: adapterId,
+      modelId: modelId,
+      status: status?.name,
+      endReason: endReason?.wire,
+      parentRunId: parentRunId,
+      excludedSpaceIds: excludedSpaceIds,
       beforeStartedAt: before?.startedAt,
       beforeId: before?.id,
     ),
@@ -174,7 +187,7 @@ class DaoAgentRunLogRepository
   @override
   Stream<List<AgentRunLog>> watchRecent(int limit) => _cross
       .mergeStreams(
-        (db) => db.agentDao.watchRecentLogs(limit),
+        (db) => db.agentRunLogDao.watchRecentLogs(limit),
         sort: _newestFirst,
         limit: limit,
       )
@@ -224,14 +237,40 @@ class DaoAgentRunLogRepository
     return row == null ? null : _mapper.toDomainWithPayload(row);
   }
 
+  /// Boot recovery's read of the child conversations [conversationIds] of
+  /// [workspaceId] ([AgentRunLogDao.runDigests]): per conversation with any
+  /// run, whether an agent run of it is still open and its newest agent run.
+  /// A conversation with no run is absent.
+  Future<Map<String, ({bool openAgentRun, AgentRunLog? newestAgentRun})>>
+  runDigests(String workspaceId, List<String> conversationIds) async => {
+    for (final MapEntry(key: id, value: digest) in (await _dao(
+      workspaceId,
+    ).runDigests(conversationIds)).entries)
+      id: (
+        openAgentRun: digest.openAgentRun,
+        newestAgentRun: switch (digest.newestAgentRun) {
+          final row? => _mapper.toDomain(row),
+          null => null,
+        },
+      ),
+  };
+
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async {
-    final row = await _dao(workspaceId).getActiveLogByAgent(agentId);
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
+    final row = await _dao(
+      workspaceId,
+    ).getActiveLogFor(conversationId, role.wire);
     return row == null ? null : _mapper.toDomainWithPayload(row);
   }
+
+  @override
+  Future<int> spentMicrosSince(String workspaceId, DateTime since) => _dao(
+    workspaceId,
+  ).spentMicrosSince(workspaceId, since.millisecondsSinceEpoch ~/ 1000);
 
   @override
   Future<void> recordOutput(
@@ -473,7 +512,7 @@ class DaoAgentRunLogRepository
     return _dao(workspaceId).upsertLog(
       AgentRunLogsTableCompanion(
         id: drift.Value(log.id),
-        agentId: drift.Value(log.agentId),
+        runRole: drift.Value(log.runRole.wire),
         workspaceId: drift.Value(workspaceId),
         conversationId: drift.Value.absentIfNull(log.conversationId),
         ticketId: drift.Value.absentIfNull(log.ticketId),
@@ -572,6 +611,22 @@ class DaoAgentRunLogRepository
         row.readNullable<String>('end_reason'),
       ),
     );
+  }
+
+  @override
+  Future<DateTime?> lastRunEndedIn(
+    String workspaceId,
+    String conversationId,
+  ) async {
+    final rows = await _dbs
+        .of(workspaceId)
+        .customSelect(
+          'SELECT MAX(completed_at) AS ended FROM agent_run_logs '
+          'WHERE conversation_id = ? AND completed_at IS NOT NULL',
+          variables: [drift.Variable.withString(conversationId)],
+        )
+        .get();
+    return rows.firstOrNull?.readNullable<DateTime>('ended')?.toUtc();
   }
 
   @override

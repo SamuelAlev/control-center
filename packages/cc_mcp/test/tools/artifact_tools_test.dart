@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
 import 'package:cc_domain/features/governance/domain/services/artifact_document_codec.dart';
@@ -105,11 +106,20 @@ class _FakeRunLogs implements AgentRunLogRepository {
       if (run.conversationId == conversationId) run,
   ];
 
+  /// The newest active run of the agent in [conversationId].
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => _run;
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
+    for (final run in [?_run, ...others]) {
+      if (run.conversationId == conversationId && run.runRole == role) {
+        return run;
+      }
+    }
+    return null;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -186,7 +196,6 @@ AgentRunLog _run({
   String? spaceId = 'chan-1',
 }) => AgentRunLog(
   id: 'run-1',
-  agentId: 'a1',
   workspaceId: workspaceId,
   conversationId: conversationId,
   spaceId: spaceId,
@@ -239,37 +248,41 @@ void main() {
       jsonDecode(result.content.first.text) as Map<String, dynamic>;
 
   group('publish_artifact', () {
-    test('lands in the calling run\'s space, not the agent\'s newest run', () async {
-      // One reviewer on two pull requests: the newer run is the one
-      // `activeRunForAgent` returns, the older one is making this call.
-      final tool = PublishArtifactTool(
-        runLogRepository: _FakeRunLogs(
-          _run(conversationId: 'conv-newer', spaceId: 'space-newer'),
-          others: [_run(conversationId: 'conv-older', spaceId: 'space-older')],
-        ),
-        workProducts: service,
-        messaging: messaging,
-      );
+    test(
+      'lands in the calling run\'s space, not the agent\'s newest run',
+      () async {
+        // One reviewer on two pull requests: each conversation has its own
+        // run, and the older one is making this call.
+        final tool = PublishArtifactTool(
+          runLogRepository: _FakeRunLogs(
+            _run(conversationId: 'conv-newer', spaceId: 'space-newer'),
+            others: [
+              _run(conversationId: 'conv-older', spaceId: 'space-older'),
+            ],
+          ),
+          workProducts: service,
+          messaging: messaging,
+        );
 
-      final result = await tool.run({
-        'workspace_id': 'ws1',
-        'agent_id': 'a1',
-        'caller_conversation_id': 'conv-older',
-        'title': 'Review: PR #1',
-        'blocks': [_markdown],
-      });
+        final result = await tool.run({
+          'workspace_id': 'ws1',
+          'caller_conversation_id': 'conv-older',
+          'title': 'Review: PR #1',
+          'blocks': [_markdown],
+        });
 
-      expect(result.isError, isFalse);
-      expect(messaging.sent.single.spaceId, 'space-older');
-      expect(messaging.sent.single.conversationId, 'conv-older');
-    });
+        expect(result.isError, isFalse);
+        expect(messaging.sent.single.spaceId, 'space-older');
+        expect(messaging.sent.single.conversationId, 'conv-older');
+      },
+    );
 
     test(
       'stores a revision, posts an artifact message and fires the event',
       () async {
         final result = await publishTool().run({
           'workspace_id': 'ws1',
-          'agent_id': 'a1',
+          'caller_conversation_id': 'conv-1',
           'title': 'Backend options',
           'artifact_type': 'report',
           'blocks': [_markdown, _table],
@@ -286,9 +299,9 @@ void main() {
         expect(product.workspaceId, 'ws1');
         expect(product.title, 'Backend options');
         expect(product.artifactType.name, 'report');
-        expect(product.agentId, 'a1');
         expect(repository.revisions, hasLength(1));
         final revision = repository.revisions.single;
+        expect(revision.authorId, 'conv-1');
         expect(revision.revisionNumber, 1);
         expect(product.currentRevisionId, revision.id);
         final document = ArtifactDocument.tryParseContent(revision.content);
@@ -318,7 +331,7 @@ void main() {
       () async {
         final result = await publishTool().run({
           'workspace_id': 'ws1',
-          'agent_id': 'a1',
+          'caller_conversation_id': 'conv-1',
           'title': 'Partly broken',
           'blocks': [_markdown, _emptyChart, _table],
         });
@@ -334,7 +347,7 @@ void main() {
     test('a degraded block warns without failing', () async {
       final result = await publishTool().run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'Gantt',
         'blocks': [
           {'type': 'mermaid', 'source': 'gantt\n  title Release'},
@@ -349,7 +362,7 @@ void main() {
     test('publishes nothing when no block is valid', () async {
       final result = await publishTool().run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'All broken',
         'blocks': [_emptyChart],
       });
@@ -362,7 +375,7 @@ void main() {
     test('rejects a run belonging to another workspace', () async {
       final result = await publishTool(run: _run(workspaceId: 'other')).run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'Leak',
         'blocks': [_markdown],
       });
@@ -379,7 +392,7 @@ void main() {
       );
       final result = await tool.run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'Orphan',
         'blocks': [_markdown],
       });
@@ -392,7 +405,7 @@ void main() {
           await publishTool(run: _run(conversationId: null, spaceId: null)).run(
             {
               'workspace_id': 'ws1',
-              'agent_id': 'a1',
+              'caller_conversation_id': 'conv-1',
               'title': 'Nowhere',
               'blocks': [_markdown],
             },
@@ -401,11 +414,11 @@ void main() {
       expect(result.content.first.text, contains('conversation'));
     });
 
-    test('reports each missing argument by name', () async {
+    test('refuses a missing argument or caller', () async {
       final tool = publishTool();
       for (final args in [
         {
-          'agent_id': 'a1',
+          'caller_conversation_id': 'conv-1',
           'title': 't',
           'blocks': [_markdown],
         },
@@ -416,14 +429,18 @@ void main() {
         },
         {
           'workspace_id': 'ws1',
-          'agent_id': 'a1',
+          'caller_conversation_id': 'conv-1',
           'blocks': [_markdown],
         },
       ]) {
         final result = await tool.run(args);
         expect(result.isError, isTrue);
-        expect(result.content.first.text, startsWith('Missing or invalid'));
+        expect(
+          result.content.first.text,
+          anyOf(startsWith('Missing or invalid'), contains('agent run')),
+        );
       }
+      expect(messaging.sent, isEmpty);
     });
   });
 
@@ -431,7 +448,7 @@ void main() {
     Future<String> publish() async {
       final result = await publishTool().run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'Living doc',
         'blocks': [_markdown, _table],
       });
@@ -446,7 +463,7 @@ void main() {
 
         final result = await reviseTool().run({
           'workspace_id': 'ws1',
-          'agent_id': 'a1',
+          'caller_conversation_id': 'conv-1',
           'work_product_id': id,
           'blocks': [_markdown],
           'summary': 'Dropped the table',
@@ -471,7 +488,7 @@ void main() {
       final id = await publish(); // spends b1, b2
       final result = await reviseTool().run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'work_product_id': id,
         'blocks': [_markdown, _table, _markdown],
       });
@@ -487,7 +504,7 @@ void main() {
             repository: repository,
           ).run({
             'workspace_id': 'ws2',
-            'agent_id': 'a1',
+            'caller_conversation_id': 'conv-1',
             'work_product_id': id,
             'blocks': [_markdown],
           });
@@ -500,7 +517,7 @@ void main() {
       final id = await publish();
       final result = await reviseTool().run({
         'workspace_id': 'ws1',
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'work_product_id': id,
         'blocks': [_emptyChart],
       });
@@ -518,7 +535,7 @@ void main() {
       );
       final result = await tool.run({
         'workspace_id': workspaceId,
-        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-1',
         'title': 'Doc for $workspaceId',
         'blocks': [_markdown],
       });

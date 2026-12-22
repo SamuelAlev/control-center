@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart';
 import 'package:cc_domain/features/environments/domain/ports/worktree_task_port.dart';
 import 'package:cc_harness/cancellation.dart';
@@ -66,7 +67,8 @@ void main() {
         SpaceWorkspaceRequest(
           workspaceId: 'ws-1',
           spaceId: 'sp-1',
-          agentSlug: 'alice',
+          conversationId: 'conv-alice',
+          runRole: RunRole.agent,
           repoAllowlist: const {'repo-1'},
         ),
       );
@@ -164,7 +166,8 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: 'alice',
+        conversationId: 'conv-alice',
+        runRole: RunRole.agent,
         repoAllowlist: const {'repo-1'},
         onRepoProvisionTasks: (_) => stepFired = true,
       ),
@@ -182,7 +185,8 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: 'alice',
+        conversationId: 'conv-alice',
+        runRole: RunRole.agent,
         repoAllowlist: const {'repo-1'},
         onRepoProvisionTasks: subjects.add,
       ),
@@ -230,7 +234,8 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentSlug: 'alice',
+        conversationId: 'conv-alice',
+        runRole: RunRole.agent,
         ticketId: 't-1',
         repoAllowlist: const {'repo-1'},
       ),

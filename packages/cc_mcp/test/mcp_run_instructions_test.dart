@@ -35,7 +35,7 @@ void main() {
     ProbeTool('ask_user'),
     ProbeTool('submit_plan', scriptCallable: false),
     ProbeTool('exit_plan_mode', scriptCallable: false),
-    ProbeTool('consult_agent', scriptCallable: false),
+    ProbeTool('agent_stop', scriptCallable: false),
     ProbeTool('search_tool_bm25', scriptCallable: false),
     ProbeTool('list_my_tools', scriptCallable: false),
     if (withRepl)
@@ -115,7 +115,7 @@ void main() {
         }
       }
       // A tool no script can reach stays listed, behind the client's search.
-      expect([for (final t in listed) t['name']], contains('consult_agent'));
+      expect([for (final t in listed) t['name']], contains('agent_stop'));
 
       modes.mode = Mode.plan;
       expect(await marked(runScope()), [
@@ -197,7 +197,7 @@ void main() {
         'search_memory',
         'todo_write',
         'ask_user',
-        'consult_agent',
+        'agent_stop',
         'search_tool_bm25',
         'list_my_tools',
         'search_tools',

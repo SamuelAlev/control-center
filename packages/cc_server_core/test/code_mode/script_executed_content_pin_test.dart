@@ -10,12 +10,12 @@ import 'package:cc_domain/features/environments/domain/ports/environment_port.da
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
+import 'package:cc_domain/features/messaging/domain/ports/sub_agent_port.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_ports_port.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/context.dart' show ToolOutputStore;
 import 'package:cc_harness/tools.dart';
-import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/cc_infra.dart';
 // ignore: implementation_imports
 import 'package:cc_infra/src/evaluation/controlled_file_tools.dart';
@@ -182,6 +182,13 @@ const mcpRunsNothing = <String, String>{
       'a command the tool runs',
   'rig_open': 'opens a machine; names no command',
   'rig_open_device': 'opens a device; names no command',
+  'agent_send':
+      'wakes the agent of a conversation in the caller\'s tree to read a '
+      'message; the text is information for a model, never a command the '
+      'tool runs',
+  'spawn_agent':
+      "starts a child conversation's agent on a task; the task is "
+      'information for a model, never a command the tool runs',
 };
 
 /// Why a tool of an external or workspace MCP server states no content: its
@@ -275,7 +282,6 @@ void main() {
       networkEnabled: true,
       env: const {},
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       spaceId: 'space-1',
       fileSearch: _NoFileSearch(),
@@ -292,14 +298,13 @@ void main() {
       evalKernelFor: (_) => throw StateError('no kernel in this test'),
       toolProcesses: const HostToolProcessLauncher(),
       replSlot: true,
-    )..register(TaskTool(_NeverSpawns()));
+    );
     final controlled = ControlledEvaluationProcess(
       root: scratch.path,
       home: scratch.path,
     );
     return [
       ...registry.tools,
-      ...buildVibeTools(roster: VibeRoster(), runner: _NeverRuns()),
       HarnessToolSearchTool(
         catalog: registry.tools,
         residency: const ToolResidencySpec(),
@@ -307,11 +312,11 @@ void main() {
       ReplTool(
         executor: _NoScripts(),
         run: ReplRunIdentity(
-        workspaceId: 'ws-1',
-        runId: 'run-1',
-        readOnly: false,
-        past: null,
-      ),
+          workspaceId: 'ws-1',
+          runId: 'run-1',
+          readOnly: false,
+          past: null,
+        ),
         callableTools: registry.tools,
         limits: CodeModeLimits.defaults,
       ),
@@ -419,6 +424,8 @@ void main() {
           registry.lookup(name, view: McpToolView.shared)!,
         // The tools that need live services, which the registry above
         // leaves out.
+        AgentSendTool(agents: _NoSubAgents()),
+        SpawnAgentTool(agents: _NoSubAgents()),
         EnvironmentUpTool(environments: environments),
         EnvironmentDownTool(environments: environments),
         EnvironmentResetTool(environments: environments),
@@ -449,9 +456,9 @@ void main() {
           workdirOf:
               ({
                 required workspaceId,
-                required agentId,
                 required spaceId,
                 required conversationId,
+                required runRole,
               }) => null,
         ),
       ];
@@ -572,23 +579,6 @@ class _NoParser implements TreeSitterParser {
       throw StateError('no parser in this test');
 }
 
-class _NeverSpawns implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) =>
-      throw StateError('not spawned in this test');
-}
-
-class _NeverRuns implements VibeWorkerRunner {
-  @override
-  Future<SubagentResult> run({
-    required VibeWorker worker,
-    required String brief,
-    required HarnessToolContext context,
-    required SubagentType type,
-    String? modelOverride,
-  }) => throw StateError('not run in this test');
-}
-
 class _NoScripts implements CodeExecutionPort {
   @override
   CodeRunnerAvailability get availability =>
@@ -606,4 +596,10 @@ class _NoFileSearch implements FileSearchPort {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('no file search in this test');
+}
+
+class _NoSubAgents implements SubAgentPort {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('no sub-agents in this test');
 }

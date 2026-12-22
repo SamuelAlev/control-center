@@ -1,3 +1,5 @@
+import 'package:cc_domain/features/evals/domain/value_objects/agent_config_hash.dart';
+
 // Lightweight domain entities mirroring the PRD 21 eval tables. Kept in one
 // file since they are thin data carriers over the workspace-scoped rows.
 
@@ -10,9 +12,8 @@ class SessionRecording {
     required this.runLogId,
     required this.configHash,
     required this.createdAt,
-    this.agentId,
     this.conversationId,
-    this.hashVersion = 1,
+    this.hashVersion = AgentConfigSnapshot.currentHashVersion,
     this.eventsRef,
     this.cassetteRef,
     this.fixtureRef,
@@ -28,9 +29,6 @@ class SessionRecording {
 
   /// The run log this captures.
   final String runLogId;
-
-  /// The agent whose config produced the run.
-  final String? agentId;
 
   /// The conversation the run belongs to.
   final String? conversationId;
@@ -67,7 +65,6 @@ class SessionRecording {
           id == other.id &&
           workspaceId == other.workspaceId &&
           runLogId == other.runLogId &&
-          agentId == other.agentId &&
           conversationId == other.conversationId &&
           configHash == other.configHash &&
           hashVersion == other.hashVersion &&
@@ -83,7 +80,6 @@ class SessionRecording {
     id,
     workspaceId,
     runLogId,
-    agentId,
     conversationId,
     configHash,
     hashVersion,
@@ -102,7 +98,8 @@ class GoldenSession {
   const GoldenSession({
     required this.id,
     required this.workspaceId,
-    required this.agentId,
+    required this.adapterId,
+    required this.modelId,
     required this.recordingId,
     required this.blessedAt,
     this.mode = 'deterministic',
@@ -119,8 +116,11 @@ class GoldenSession {
   /// Owning workspace.
   final String workspaceId;
 
-  /// The agent this golden protects.
-  final String agentId;
+  /// The adapter (lane) this golden protects.
+  final String adapterId;
+
+  /// The model this golden protects, on [adapterId].
+  final String modelId;
 
   /// The recording that is the golden.
   final String recordingId;
@@ -153,7 +153,8 @@ class GoldenSession {
           runtimeType == other.runtimeType &&
           id == other.id &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
+          adapterId == other.adapterId &&
+          modelId == other.modelId &&
           recordingId == other.recordingId &&
           mode == other.mode &&
           name == other.name &&
@@ -167,7 +168,8 @@ class GoldenSession {
   int get hashCode => Object.hash(
     id,
     workspaceId,
-    agentId,
+    adapterId,
+    modelId,
     recordingId,
     mode,
     name,
@@ -369,16 +371,19 @@ class EvalRun {
   );
 }
 
-/// A versioned agent config with a canary lifecycle (PRD 21 §6).
+/// A versioned run config for one adapter + model, with a canary lifecycle
+/// (PRD 21 §6). Versions are keyed by ([adapterId], [modelId]); the
+/// [configHash] tells versions of that pair apart.
 class AgentConfigVersion {
   /// Creates an [AgentConfigVersion].
   const AgentConfigVersion({
     required this.id,
     required this.workspaceId,
-    required this.agentId,
+    required this.adapterId,
+    required this.modelId,
     required this.configHash,
     required this.createdAt,
-    this.hashVersion = 1,
+    this.hashVersion = AgentConfigSnapshot.currentHashVersion,
     this.configJson = '{}',
     this.status = 'live',
     this.scorecardJson,
@@ -392,8 +397,11 @@ class AgentConfigVersion {
   /// Owning workspace.
   final String workspaceId;
 
-  /// The agent.
-  final String agentId;
+  /// The adapter (lane) the config runs on.
+  final String adapterId;
+
+  /// The model the config runs, on [adapterId].
+  final String modelId;
 
   /// The config hash (version identity).
   final String configHash;
@@ -426,7 +434,8 @@ class AgentConfigVersion {
           runtimeType == other.runtimeType &&
           id == other.id &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
+          adapterId == other.adapterId &&
+          modelId == other.modelId &&
           configHash == other.configHash &&
           hashVersion == other.hashVersion &&
           configJson == other.configJson &&
@@ -440,7 +449,8 @@ class AgentConfigVersion {
   int get hashCode => Object.hash(
     id,
     workspaceId,
-    agentId,
+    adapterId,
+    modelId,
     configHash,
     hashVersion,
     configJson,

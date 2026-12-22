@@ -1,4 +1,3 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:drift/drift.dart';
@@ -42,10 +41,9 @@ class SpaceTakeoversTable extends Table {
   Set<Column> get primaryKey => {spaceId};
 }
 
-/// The checker agent a space names: it reviews every other agent's finished
-/// main run there. A setting, kept until someone changes it; it goes with its
-/// space.
-@TableIndex(name: 'idx_space_checkers_agent', columns: {#agentId})
+/// The model a space's checker runs on: a read-only run with fresh history,
+/// under the handle `checker`, that reviews every finished `main` run there.
+/// A setting, kept until someone changes it; it goes with its space.
 class SpaceCheckersTable extends Table {
   @override
   String get tableName => 'space_checkers';
@@ -54,13 +52,23 @@ class SpaceCheckersTable extends Table {
   TextColumn get spaceId =>
       text().references(SpacesTable, #id, onDelete: KeyAction.cascade)();
 
-  /// The checker agent; the setting goes with it.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
+  /// The lane the checker runs on.
+  TextColumn get adapterId => text()();
+
+  /// The model the checker runs on, as [adapterId] names it.
+  TextColumn get modelId => text()();
+
+  /// The checker model's effort; null for its default.
+  TextColumn get effort => text().nullable()();
 
   /// When it was named.
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {spaceId};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (adapter_id <> '' AND model_id <> '')",
+  ];
 }

@@ -1,25 +1,31 @@
 ---
 title: Competências e memória do espaço de trabalho
-description: Instale, analise e avalie competências reutilizáveis para agentes, e reveja ou corrija os factos, políticas e propostas de melhoria que os agentes guardam em memória.
+description: Instale, analise e avalie competências do espaço de trabalho, use competências de repositórios, e reveja ou corrija os factos, políticas e propostas de melhoria que os agentes guardam.
 slug: pt-PT/manual/guias/gerir-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 As **Habilidades** dão aos agentes instruções reutilizáveis para tarefas especializadas. A **Memória** guarda o que os agentes aprendem sobre o seu espaço de trabalho sob a forma de factos pesquisáveis, políticas ativas e notas de trabalho.
 
 ## Instalar e gerir competências
 
-Abra **Definições → Espaço de trabalho → Habilidades** (**Instalada** inclui **Nova competência**; **Fontes** lista os repositórios GitHub). As competências têm âmbito de espaço de trabalho, e cada instalação ou gravação passa primeiro por uma análise de cadeia de abastecimento (**Passou**, **Aviso** ou **Em quarentena** — as instalações em quarentena exigem marcar uma substituição explícita; uma análise aprovada é uma verificação de admissão, não uma garantia).
+Uma competência é **de todo o espaço de trabalho** (instalada aqui, oferecida a cada execução do espaço de trabalho) ou vem num **repositório** ligado ao espaço de trabalho.
+
+Abra **Definições → Espaço de trabalho → Habilidades** (**Instalada** inclui **Nova competência** e lista ao lado as competências dos repositórios; **Fontes** lista os repositórios GitHub). Cada instalação ou gravação passa primeiro por uma análise de cadeia de abastecimento (**Passou**, **Aviso** ou **Em quarentena**: as instalações em quarentena exigem marcar uma substituição explícita; uma análise aprovada é uma verificação de admissão, não uma garantia).
 
 1. Em **Fontes**, clique em **Adicionar repositório** e cole um URL do GitHub (por exemplo, `https://github.com/anthropics/skills`). As competências são pastas que contêm um `SKILL.md`.
 2. Clique num cartão de competência para rever o README, o **Veredito da análise** e o número de ficheiros, e depois clique em **Instalar** (fixa o commit em `skills-lock.json`).
 3. Clique em **Atualizar** quando aparecer **Atualização disponível** (as atualizações em quarentena são recusadas; a fixação atual mantém-se).
-4. **Invoque** a partir de qualquer compositor com `/skill:<name>` (competência do espaço de trabalho/agente) ou `/skill:<repo>:<name>` (competência com âmbito de repositório).
+4. **Invoque** a partir de qualquer compositor com `/skill:<name>` (competência do espaço de trabalho) ou `/skill:<repo>:<name>` (competência de repositório).
 5. **Desinstalar** remove a competência e a fixação no ficheiro de lock. Remover um repositório de origem mantém as competências já instaladas.
 
-:::note[Competências com âmbito de repositório]
-Os repositórios podem incluir competências em `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Os agentes carregam automaticamente as competências do repositório ativo depois de passarem pela mesma análise (as competências de repositório em quarentena são retidas, sem qualquer exceção).
+:::note[Competências de repositório]
+Os repositórios podem incluir competências em `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Uma execução carrega as competências dos repositórios verificados no seu espaço depois da mesma análise (as competências de repositório em quarentena ficam retidas, sem qualquer substituição). Uma competência de repositório muda no próprio repositório, não aqui. Só vê as competências de um repositório se puder ler esse repositório.
 :::
+
+### Restringir as competências que uma execução recebe
+
+Por predefinição, uma execução recebe todas as competências do espaço de trabalho. Um [nó Agente](/pt-PT/manual/guias/criar-pipeline/#definir-o-agente-que-um-passo-executa) de uma pipeline pode marcar uma lista de competências do espaço de trabalho e de repositórios em vez disso (**Oferecer todas as habilidades** mantém todas, incluindo as adicionadas mais tarde), e um agente pode dar uma lista a uma conversa filha ao iniciá-la. Ambos usam as mesmas referências: `<slug>` para uma competência do espaço de trabalho, `repo:<repoId>:<slug>` para uma competência de repositório.
 
 ## Avaliar uma skill
 
@@ -44,10 +50,10 @@ Abra **Definições → Espaço de trabalho → Memória** (os agentes escrevem 
 
 - **Factos:** pesquise e filtre por tipo, âmbito (espaço de trabalho ou repositório), **Recente** / **Confiança** ou **Substituído**. Clique num facto para **Editar** ou **Eliminar**.
 - **Políticas:** agrupadas por domínio. Use **Desativar** / **Ativar** (só as políticas ativas entram nos prompts), ou abra uma para editar a sua regra/função ou eliminá-la.
-- **Melhorias:** reveja as propostas criadas após um objetivo verificado ou `/refine` (factos, políticas, notas de agentes ou edições de competências). Clique em **Aceitar** ou **Rejeitar** (uma aceitação pode ser **Revertida** se nada tiver mudado desde então). As propostas de competências e de políticas para todo o espaço de trabalho exigem um administrador do espaço de trabalho; as edições de competências exigem primeiro **Executar avaliação**.
+- **Melhorias:** reveja as propostas criadas após um objetivo verificado ou `/refine` (factos, políticas ou edições de competências). Clique em **Aceitar** ou **Rejeitar** (uma aceitação pode ser **Revertida** se nada tiver mudado desde então). As propostas de competências e de políticas para todo o espaço de trabalho exigem um administrador do espaço de trabalho; as edições de competências exigem primeiro **Executar avaliação**.
 - **Grafo de conhecimento:** mapa visual de domínios, tópicos, factos e políticas; alterne as políticas diretamente no painel lateral.
 
-Para editar o bloco de notas de trabalho privado de um agente, abra **Definições → Espaço de trabalho → Agentes → `<agent>` → Memória**.
+O que um espaço deve lembrar fica, em vez disso, na sua [memória do espaço](/pt-PT/manual/guias/espacos/#manter-uma-memória-do-espaço).
 
 :::note[Pesquisa semântica]
 Os agentes chamam `search_memory` para ordenar os factos por significado. Instale o modelo de embeddings em **Definições → Servidor → Manutenção → Pesquisa semântica** *antes* de os agentes escreverem memória (os factos anteriores não recebem embeddings retroativamente).
@@ -55,7 +61,7 @@ Os agentes chamam `search_memory` para ordenar os factos por significado. Instal
 
 ## Guias relacionados
 
-- [Criar e configurar agentes](/pt-PT/manual/guias/criar-agente/)
+- [Criar uma pipeline](/pt-PT/manual/guias/criar-pipeline/)
 - [Objetivos de longa duração](/pt-PT/manual/guias/perseguir-objetivo/)
 - [Espaços e conversas](/pt-PT/manual/guias/espacos/)
 

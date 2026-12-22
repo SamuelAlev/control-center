@@ -2,13 +2,13 @@ import 'package:cc_persistence/database/tables/budget_policy_table.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:drift/drift.dart';
 
-/// Drift table for budget incidents — the durable record written whenever a
-/// scope (agent / team / company) crosses a budget threshold.
+/// Drift table for budget incidents — the durable record written whenever
+/// the workspace crosses a budget threshold.
 ///
 /// A soft incident ([isHardStop] = false) records a warning; a hard incident
-/// ([isHardStop] = true) records the auto-pause that flips the offending
-/// agent's lifecycle status to `paused`. Workspace-scoped: every read filters
-/// by [workspaceId].
+/// ([isHardStop] = true) records that the budget is spent and wakes and
+/// spawns are refused. Workspace-scoped: every read filters by
+/// [workspaceId].
 @TableIndex(
   name: 'idx_budget_incidents_scope',
   columns: {#scopeType, #scopeId, #triggeredAt},
@@ -36,8 +36,8 @@ class BudgetIncidentsTable extends Table {
     scopeType.isIn(AgentsStoredValues.budgetScopeType),
   )();
 
-  /// Identifier within the scope (e.g. the agent id). No foreign key: the
-  /// scope type says which table, and the incident outlives it.
+  /// Identifier within the scope: the workspace id. No foreign key: a
+  /// workspace is not a row of its own file.
   TextColumn get scopeId => text()();
 
   /// Micro-dollars spent in the current window at the moment the incident

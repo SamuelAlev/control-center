@@ -33,6 +33,12 @@ class ModeToolPolicy {
     'record_observation',
     'update_my_notes',
     'get_my_notes',
+    // The memory of the run's own space: what its people and agents keep
+    // across conversations.
+    'read_space_memory',
+    'update_space_memory',
+    'attach_to_space_memory',
+    'detach_from_space_memory',
     'list_memory_domains',
     'list_policies',
     // Artifacts (PRD Part 2 §2.1). Publishing an artifact is a knowledge write,
@@ -102,11 +108,32 @@ class ModeToolPolicy {
     'cancel_wake',
   };
 
+  /// The child-conversation tools: start a child conversation of the
+  /// caller's own conversation, and message, wait for, list and stop the
+  /// caller's children.
+  ///
+  /// Admitted in every mode; plan and review refuse [spawnAgentTool] by its
+  /// classes (`runStart`, `processSpawn`), while orchestrate exempts all five
+  /// from its class preset as its own verbs
+  /// (`ModeCapabilityProfile.ownVerbs`). Only [spawnAgentTool] is direct in
+  /// every mode (orchestrate adds `agent_wait`); the others are reached from
+  /// a script or found through `search_tools`.
+  static const Set<String> subAgentTools = {
+    spawnAgentTool,
+    'agent_send',
+    'agent_wait',
+    'agent_list',
+    'agent_stop',
+  };
+
+  /// The tool that starts a child conversation.
+  static const String spawnAgentTool = 'spawn_agent';
+
   /// Tools available to any participant in a review-mode conversation.
   ///
   /// Curated allow-list — anything not listed here is rejected. Covers the
   /// review-participation verbs, communication, read-only context fetchers,
-  /// the CEO-only orchestration verbs and (critically) the ticket-completion
+  /// the review-finishing verbs and (critically) the ticket-completion
   /// verbs that pipeline agents — which run in review mode — must call to
   /// finish their work.
   static const Set<String> reviewAllowed = {
@@ -119,15 +146,13 @@ class ModeToolPolicy {
     'confirm_review_node',
     'dismiss_review_node',
     'resolve_review_node',
-    'request_peer_review',
     // Communication
     'send_message',
     'get_messages',
     'agent_activity',
-    'consult_agent',
+    ...subAgentTools,
     // Context gathering (read-only)
     'list_repos',
-    'list_agents',
     'list_skills',
     'read',
     'render_media',
@@ -141,14 +166,13 @@ class ModeToolPolicy {
     'comment_on_ticket',
     'close_ticket',
     'fail_ticket',
-    'delegate_ticket',
     'list_tickets',
     'get_ticket',
     'ticket_pr_link',
     'ticket_relation',
     'list_ticket_relations',
     'submit_output',
-    // CEO-only orchestration (still review-scoped)
+    // Finishing the review
     'finalize_review',
     'publish_review_to_github',
     'start_ai_review',
@@ -171,16 +195,15 @@ class ModeToolPolicy {
     'send_message',
     'get_messages',
     'agent_activity',
-    'consult_agent',
+    ...subAgentTools,
     // Read-only context
     'list_repos',
-    'list_agents',
     'list_skills',
     'read',
     'render_media',
     // Ticketing — the typed tools let a plan agent work on the ticket it was
-    // dispatched against (edit / comment / close), but not orchestrate new
-    // work (no create / assign / delegate here).
+    // dispatched against (edit / comment / close), but not start new work
+    // (no create / assign here).
     'update_ticket',
     'comment_on_ticket',
     'close_ticket',
@@ -190,34 +213,29 @@ class ModeToolPolicy {
     'list_ticket_relations',
     'submit_output',
     // The typed plan output contract (PRD 17 §8): the Planner emits a
-    // PlanDocument that opens in Plan Studio instead of a prose plan.
+    // PlanDocument the person approves in the conversation instead of a
+    // prose plan.
     'submit_plan',
     // The sanctioned way OUT of plan mode: opens a `plan_exit` approval a human
     // must approve before execution is unblocked (PRD 09 hard gate).
     'exit_plan_mode',
   };
 
-  /// Tools available to the orchestrator agent in an orchestrate-mode
-  /// conversation. Research + read tools + the single proposal-emitting verb.
-  /// Hiring/decomposition/ticket-completion happen deterministically *after*
-  /// the user approves the proposal — never by the orchestrator mid-run — so
-  /// `delegate_ticket`, `complete_ticket` and `fail_ticket` are
-  /// intentionally excluded.
+  /// Tools available in an orchestrate-mode conversation: research and read
+  /// tools, and the five child-conversation tools the mode exists for. The
+  /// agent splits the work across child conversations and follows them; it
+  /// changes nothing itself, so no ticket mutation and no write tool. Read-tier
+  /// research tools (search, web fetch) need no entry: the allow-list only
+  /// constrains write-tier tools.
   static const Set<String> orchestrateAllowed = {
     ...memoryKnowledgeTools,
     ...codeGraphTools,
     ...runMechanicsTools,
-    'propose_orchestration',
-    // Playbooks (PRD 17 §10): instantiating one only PROPOSES a plan (the
-    // operator still approves) and saving one is a pure pipeline write.
-    'create_playbook',
-    'run_playbook',
+    ...subAgentTools,
     'send_message',
     'get_messages',
     'agent_activity',
-    'consult_agent',
     'list_repos',
-    'list_agents',
     'list_skills',
     'list_tickets',
     'get_ticket',
@@ -267,9 +285,9 @@ class ModeToolPolicy {
     'find',
     'bash',
     'read_output',
-    // People and delegation.
+    // People and child conversations.
     'ask_user',
-    'task',
+    spawnAgentTool,
     // Used by most runs.
     'todo_write',
     'search_memory',
@@ -310,7 +328,7 @@ class ModeToolPolicy {
         'resolve_review_node',
       },
       Mode.plan => const {'submit_plan'},
-      Mode.orchestrate => const {'propose_orchestration'},
+      Mode.orchestrate => const {spawnAgentTool, 'agent_wait'},
     },
   };
 }

@@ -1,8 +1,11 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
+import 'package:cc_persistence/database/tables/conversations.dart';
 import 'package:drift/drift.dart';
 
-@TableIndex(name: 'idx_working_memory_items_agent', columns: {#agentId})
+@TableIndex(
+  name: 'idx_working_memory_items_conversation',
+  columns: {#conversationId},
+)
 /// The hot, session-scoped working-memory tier (TTL + count bounded), which a
 /// consolidation `sleep()` pass rolls into the durable `MemoryFactsTable`.
 class WorkingMemoryItemsTable extends Table {
@@ -12,10 +15,10 @@ class WorkingMemoryItemsTable extends Table {
   /// Owning workspace.
   TextColumn get workspaceId => text()();
 
-  /// Agent this hot item belongs to. `ON DELETE CASCADE`: the hot tier is
-  /// the agent's own scratch state.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
+  /// The conversation this hot item belongs to. `ON DELETE CASCADE`: the hot
+  /// tier is the conversation's own scratch state.
+  TextColumn get conversationId =>
+      text().references(ConversationsTable, #id, onDelete: KeyAction.cascade)();
 
   /// Optional session/run grouping key. No foreign key: a free grouping key
   /// the caller chooses.

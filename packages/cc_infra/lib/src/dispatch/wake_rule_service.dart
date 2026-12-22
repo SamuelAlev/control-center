@@ -2,7 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart'
-    show NotFoundException, ValidationException, WorkspaceMismatchException;
+    show
+        ChildConversationRefusedException,
+        NotFoundException,
+        ValidationException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/environment_events.dart';
@@ -79,11 +83,11 @@ abstract interface class WakeWatchAccess {
     required String headRef,
   });
 
-  /// Whether the ticket [ticketId] is in the workspace and was delegated by
-  /// or is assigned to [agentId].
+  /// Whether the ticket [ticketId] is in the workspace and belongs to the
+  /// conversation [conversationId] (started there, or delegated from it).
   Future<bool> ticketWatchable({
     required String workspaceId,
-    required String agentId,
+    required String conversationId,
     required String ticketId,
   });
 
@@ -96,7 +100,6 @@ abstract interface class WakeWatchAccess {
     required String? userId,
     required String runId,
   });
-
 }
 
 /// What the rule service asks of the rest of the server, as functions so the
@@ -106,9 +109,8 @@ class WakeRulePorts {
   const WakeRulePorts({
     required this.workspaceActive,
     required this.conversationSpace,
-    required this.agentInWorkspace,
+    required this.isChild,
     required this.agentBusy,
-    required this.agentName,
     required this.postRow,
     required this.readSetting,
     required this.writeSetting,
@@ -130,21 +132,14 @@ class WakeRulePorts {
   final Future<String?> Function(String workspaceId, String conversationId)
   conversationSpace;
 
-  /// Whether `agentId` is an agent of the workspace.
-  final Future<bool> Function(String workspaceId, String agentId)
-  agentInWorkspace;
+  /// Whether the conversation is a child conversation: a rule never
+  /// targets one (`conversation_child_target`).
+  final Future<bool> Function(String workspaceId, String conversationId)
+  isChild;
 
-  /// Whether the agent has a live run in the conversation.
-  final Future<bool> Function(
-    String workspaceId,
-    String conversationId,
-    String agentId,
-  )
+  /// Whether the conversation's agent has a live run.
+  final Future<bool> Function(String workspaceId, String conversationId)
   agentBusy;
-
-  /// The agent's display name, or null when it is not in the workspace.
-  final Future<String?> Function(String workspaceId, String agentId)
-  agentName;
 
   /// Posts a system row in a conversation; returns its message id.
   final Future<String?> Function({
@@ -192,15 +187,14 @@ class WakeRulePorts {
 
   /// The run whose tool call started the run `runId` by a direct dispatch
   /// (its run log's `started_by_run_id`: a reviewer `dispatch_reviewers`
-  /// started, a team leader an agent's `assign_ticket` routed to), when
+  /// started), when
   /// that run is in the same workspace; null for any other run.
-  final Future<String?> Function(String workspaceId, String runId)
-  startedByRun;
+  final Future<String?> Function(String workspaceId, String runId) startedByRun;
 }
 
 /// A run a rule's wake started: its status (`RunStatus` name), why it ended
-/// (`RunEndReason` wire), what it cost in micro-dollars (its subagents'
-/// included), when it started and ended (UTC).
+/// (`RunEndReason` wire), what it cost in micro-dollars, when it started and
+/// ended (UTC).
 typedef WakeRuleRunFacts = ({
   String id,
   String status,
@@ -227,7 +221,6 @@ class WakeRuleRequest {
   const WakeRuleRequest({
     required this.workspaceId,
     required this.conversationId,
-    required this.agentId,
     required this.when,
     required this.note,
     required this.origin,
@@ -249,9 +242,6 @@ class WakeRuleRequest {
 
   /// The conversation the rule wakes.
   final String conversationId;
-
-  /// The agent the rule wakes.
-  final String agentId;
 
   /// The `when` grammar (`in:20m`, `every:30m`, `cron:…`, `next`, `on:…`);
   /// null only with [clock].
@@ -441,9 +431,11 @@ class WakeRuleService implements WakeAdmissionGuard {
         'Conversation ${request.conversationId} is not in workspace $ws',
       );
     }
-    if (!await _ports.agentInWorkspace(ws, request.agentId)) {
-      throw WorkspaceMismatchException(
-        'Agent ${request.agentId} is not in workspace $ws',
+    if (await _ports.isChild(ws, request.conversationId)) {
+      throw const ChildConversationRefusedException(
+        'A child conversation takes no schedules or wake rules; set them on '
+        'its root conversation.',
+        kind: ChildConversationRefusedException.childTargetKind,
       );
     }
     final limits = await limitsFor(ws);
@@ -507,7 +499,8 @@ class WakeRuleService implements WakeAdmissionGuard {
     // A rule an agent makes in a run an agent's rule (or a wake of its
     // lineage) started joins that lineage: the root's expiry, the root's
     // caps. A run a person's rule started is a person's run: no lineage.
-    final lineage = agentMade && goalId == null && request.createdByRunId != null
+    final lineage =
+        agentMade && goalId == null && request.createdByRunId != null
         ? await _lineageOfRun(ws, request.createdByRunId!)
         : null;
     if (lineage != null) {
@@ -525,7 +518,7 @@ class WakeRuleService implements WakeAdmissionGuard {
       await _requireWatchable(
         ws,
         spaceId: spaceId,
-        agentId: request.agentId,
+        conversationId: request.conversationId,
         userId: requestedBy,
         trigger: trigger,
       );
@@ -539,7 +532,6 @@ class WakeRuleService implements WakeAdmissionGuard {
       workspaceId: ws,
       spaceId: spaceId,
       conversationId: request.conversationId,
-      agentId: request.agentId,
       trigger: trigger,
       note: note,
       deliver: request.deliver,
@@ -560,7 +552,6 @@ class WakeRuleService implements WakeAdmissionGuard {
     final refused = await _rules.insertWithinLimits(
       rule,
       perConversation: limits.perConversation,
-      perAgent: limits.perAgent,
       perWorkspace: limits.perWorkspace,
       lineage: lineage == null
           ? null
@@ -574,25 +565,14 @@ class WakeRuleService implements WakeAdmissionGuard {
       await _lineageSpent(lineage!);
     }
     if (refused != null) {
-      final (scope, cap) = switch (refused) {
-        WakeRuleLimit.conversation => (
-          'in this conversation',
-          limits.perConversation,
-        ),
-        WakeRuleLimit.agent => ('in this workspace', limits.perAgent),
-        WakeRuleLimit.workspace || WakeRuleLimit.lineage => (
-          'across the workspace',
-          limits.perWorkspace,
-        ),
-      };
-      throw _refuse(
-        WakeRuleRefusals.limitReached,
-        refused == WakeRuleLimit.workspace
-            ? 'The workspace already has $cap wake rules $scope; cancel one '
-                  'first.'
-            : 'This agent already has $cap wake rules $scope; cancel one '
-                  'first.',
-      );
+      throw _refuse(WakeRuleRefusals.limitReached, switch (refused) {
+        WakeRuleLimit.conversation =>
+          'This conversation already has ${limits.perConversation} wake '
+              'rules; cancel one first.',
+        WakeRuleLimit.workspace || WakeRuleLimit.lineage =>
+          'The workspace already has ${limits.perWorkspace} wake rules '
+              'across the workspace; cancel one first.',
+      });
     }
     if (first != null && !watch) {
       await _armSlot(rule, first);
@@ -696,7 +676,7 @@ class WakeRuleService implements WakeAdmissionGuard {
   Future<void> _requireWatchable(
     String ws, {
     required String spaceId,
-    required String agentId,
+    required String conversationId,
     required String? userId,
     required OnEvent trigger,
   }) async {
@@ -716,7 +696,7 @@ class WakeRuleService implements WakeAdmissionGuard {
     final ok = switch (trigger.eventKind) {
       WakeEventKind.ticket => await access.ticketWatchable(
         workspaceId: ws,
-        agentId: agentId,
+        conversationId: conversationId,
         ticketId: trigger.targetId!,
       ),
       WakeEventKind.pipelineRun => await access.pipelineRunWatchable(
@@ -871,7 +851,6 @@ class WakeRuleService implements WakeAdmissionGuard {
             metadata: {
               'kind': wakeRulePausedRowKind,
               'ruleId': rule.id,
-              'agentId': rule.agentId,
               'pausedByUserId': pausedBy,
             },
           );
@@ -931,6 +910,68 @@ class WakeRuleService implements WakeAdmissionGuard {
       }
     }
     return moved;
+  }
+
+  /// A tree was reopened: every active scheduled rule of [conversationIds]
+  /// that its archive left without a wake is armed again from its next slot
+  /// after now, as [resume] arms a paused one (a slot whose wake the archive
+  /// cancelled is taken one second later). A rule that expired meanwhile
+  /// ends.
+  Future<void> rearmReopened(
+    String workspaceId,
+    List<String> conversationIds,
+  ) async {
+    final now = _clock().toUtc();
+    for (final conversationId in conversationIds) {
+      final open = {
+        for (final w in await _wakes.listForConversation(
+          workspaceId,
+          conversationId,
+          states: {WakeState.pending, WakeState.held, WakeState.claimed},
+        ))
+          ?w.detail.ruleId,
+      };
+      for (final rule in await _rules.listForConversation(
+        workspaceId,
+        conversationId,
+        statuses: {WakeRuleStatus.active},
+      )) {
+        if (rule.isWatch || open.contains(rule.id)) {
+          continue;
+        }
+        if (rule.expiredAt(now)) {
+          await end(workspaceId, rule.id, WakeRuleEndReason.expired);
+          continue;
+        }
+        var next = switch (rule.trigger) {
+          OnceAt(:final at) => at.isAfter(now) ? at : wakeSlotOf(now),
+          SelfPaced() => wakeSlotOf(now.add(_delayOf(rule))),
+          _ => _slotAfter(rule, now),
+        };
+        if (next == null) {
+          await end(workspaceId, rule.id, WakeRuleEndReason.expired);
+          continue;
+        }
+        if (await _wakes.getByDedupKey(
+              workspaceId,
+              wakeRuleDedupKey(rule.id, next),
+            ) !=
+            null) {
+          next = wakeSlotOf(next).add(const Duration(seconds: 1));
+        }
+        await _rules.setNext(
+          workspaceId,
+          id: rule.id,
+          nextFireAt: next,
+          nextDelaySeconds: rule.nextDelaySeconds,
+          now: now,
+        );
+        final armed = await _rules.getById(workspaceId, rule.id);
+        if (armed != null) {
+          await _armSlot(armed, next);
+        }
+      }
+    }
   }
 
   /// A person's delete: ends a rule that has not ended (`cancelled`) and
@@ -1014,7 +1055,6 @@ class WakeRuleService implements WakeAdmissionGuard {
           'kind': wakeRuleEndedRowKind,
           'ruleId': rule.id,
           'endReason': reason.wire,
-          'agentId': rule.agentId,
         },
       );
     } on Object catch (e) {
@@ -1026,7 +1066,6 @@ class WakeRuleService implements WakeAdmissionGuard {
         workspaceId: workspaceId,
         spaceId: rule.spaceId,
         conversationId: rule.conversationId,
-        agentId: rule.agentId,
         reason: reason,
         requestedByUserId: rule.requestedByUserId,
         occurredAt: now,
@@ -1048,20 +1087,16 @@ class WakeRuleService implements WakeAdmissionGuard {
     return rule;
   }
 
-  /// The rules that have not ended which [agentId] holds in
-  /// [conversationId] (schedules, loops and watches).
+  /// The rules that have not ended in [conversationId] (schedules, loops
+  /// and watches).
   Future<List<WakeRule>> openRulesOf(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
-  }) async => [
-    for (final r in await _rules.listForConversation(
-      workspaceId,
-      conversationId,
-      statuses: {WakeRuleStatus.active, WakeRuleStatus.paused},
-    ))
-      if (r.agentId == agentId) r,
-  ];
+  }) => _rules.listForConversation(
+    workspaceId,
+    conversationId,
+    statuses: {WakeRuleStatus.active, WakeRuleStatus.paused},
+  );
 
   /// The self-paced rule whose wake started a run (the run's [wakeIds]),
   /// or null.
@@ -1102,6 +1137,27 @@ class WakeRuleService implements WakeAdmissionGuard {
       runsLeft: left < 0 ? 0 : left,
       endsAt: root.expiresAt,
     );
+  }
+
+  /// Since when a person's stop has held [rule]'s fires (its newest fires
+  /// are `held` for `stopped`): the oldest of them, or null when its newest
+  /// fire is not held. A message in the conversation, or resuming its held
+  /// wakes, lets them through; the schedule says so where a person looks.
+  Future<DateTime?> heldSince(WakeRule rule) async {
+    DateTime? since;
+    for (final wake in await _wakes.listForRule(
+      rule.workspaceId,
+      conversationId: rule.conversationId,
+      ruleId: rule.id,
+      limit: historyPageSize,
+    )) {
+      if (wake.state != WakeState.held ||
+          wake.stateReason != WakeStateReasons.stopped) {
+        break;
+      }
+      since = wake.createdAt;
+    }
+    return since;
   }
 
   /// How many fire times [nextFires] and [previewCron] give at most.

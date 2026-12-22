@@ -2,12 +2,12 @@
 title: Your first workspace
 description: Create a workspace, register a repository, and see how workspaces stay isolated.
 slug: en-GB/manual/tutorials/first-workspace
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**What you'll build:** a project workspace with a registered repository, one ready-to-run agent, and a second empty workspace that shows how projects stay separate.
+**What you'll build:** a project workspace with a registered repository, a default model, and a second empty workspace that shows how projects stay separate.
 
 **Prerequisites:** you need to be the server owner (true by default on a desktop running its own server), and have a Git checkout on the server machine whose `origin` points at GitHub, GitLab, or Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Click the workspace chip in the title bar, choose **Add workspace…**, enter a project name (like `api-service` or `frontend-v2`), and click **Add workspace**.
 
-   Control Center switches to the new workspace and seeds six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, and `content-synthesizer`) plus built-in pipelines. Open **Settings → Workspace → Agents** to verify they all appear with hollow status rings.
+   Control Center switches to the new workspace and seeds the built-in pipelines. Open **Settings → Workspace → Pipelines** to see them.
 
 2. **Add a repository**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    You should see it listed with its `owner/repo` name and code host.
 
-3. **Configure one agent**
+3. **Check the default model**
 
-   Agents in a new workspace start without an adapter or model. Open **Settings → Workspace → Agents**, select `engineer`, set **Adapter** to `Control Center (built-in)`, pick a **Model** from a connected provider, and click **Save changes**.
+   Open **Settings → Workspace → Models**. **Default model** shows the first model the workspace can run; pick another model and its effort if you prefer. Conversations, pipeline steps and schedules that name no model run on it.
 
-   (Connect a provider under **Settings → Server → Model providers** if the model list is empty.)
+   (If it shows **Not set**, connect a provider under **Settings → Server → Model providers**, then pick a model.)
 
 4. **Check workspace isolation**
 
-   Create a second workspace from the title-bar chip just like in Step 1. Notice that **Repositories**, **Spaces**, tickets, and memory are empty, and `engineer` has no adapter or model yet.
+   Create a second workspace from the title-bar chip just like in Step 1. Notice that **Repositories**, **Spaces**, tickets, and memory are empty, and the second workspace has its own default model.
 
    Each workspace stores its data in its own database file, so nothing leaks between projects. Switch back with the title-bar chip or **Manage workspaces**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Recap
 
-You created a workspace, registered a repo, configured one agent, and verified that a second workspace starts completely isolated.
+You created a workspace, registered a repo, checked its default model, and verified that a second workspace starts completely isolated.
 
 **Next:** [Dispatch your first agent](/en-GB/manual/tutorials/first-agent/) to put your workspace to work.

@@ -1,25 +1,31 @@
 ---
 title: Skills en werkruimtegeheugen
-description: Installeer, scan en evalueer herbruikbare skills, en bekijk of corrigeer de feiten, beleidsregels en verbeteringsvoorstellen die agents onthouden.
+description: Installeer, scan en evalueer skills van de werkruimte, gebruik skills van repositories, en bekijk of corrigeer de feiten, beleidsregels en verbeteringsvoorstellen die agents onthouden.
 slug: nl-NL/handleiding/gidsen/skills-beheren
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Vaardigheden** geven agents herbruikbare instructies voor gespecialiseerde taken. **Geheugen** slaat op wat agents over je werkruimte leren, als doorzoekbare feiten, actieve beleidsregels en werknotities.
 
 ## Skills installeren en beheren
 
-Open **Instellingen → Werkruimte → Vaardigheden** (**Geïnstalleerd** bevat **Nieuwe skill**; **Bronnen** toont de GitHub-repositories). Skills zijn aan de werkruimte gebonden en elke installatie of opslag doorloopt eerst een supply-chainscan (**Geslaagd**, **Waarschuwing** of **In quarantaine** — installaties in quarantaine vereisen het aanvinken van een expliciete uitzondering; een geslaagde scan is een toelatingscontrole, geen garantie).
+Een skill is ofwel **voor de hele werkruimte** (hier geïnstalleerd, aangeboden aan elke run van de werkruimte), ofwel wordt hij meegeleverd in een **repository** die aan de werkruimte is gekoppeld.
+
+Open **Instellingen → Werkruimte → Vaardigheden** (**Geïnstalleerd** bevat **Nieuwe skill** en toont de skills van de repositories naast die van de werkruimte; **Bronnen** toont GitHub-repositories). Elke installatie of opslag doorloopt eerst een supply-chainscan (**Geslaagd**, **Waarschuwing** of **In quarantaine**; installaties in quarantaine vereisen het aanvinken van een expliciete uitzondering; een geslaagde scan is een toelatingscontrole, geen garantie).
 
 1. Klik bij **Bronnen** op **Repository toevoegen** en plak een GitHub-URL (bijvoorbeeld `https://github.com/anthropics/skills`). Skills zijn mappen met een `SKILL.md`.
 2. Klik op een skillkaart om de README, het **Scanvonnis** en het aantal bestanden te bekijken, en klik daarna op **Installeren** (legt de commit vast in `skills-lock.json`).
 3. Klik op **Bijwerken** wanneer **Update beschikbaar** verschijnt (updates in quarantaine worden geweigerd; je huidige vastlegging blijft staan).
-4. **Aanroepen** vanuit elke composer met `/skill:<name>` (skill van de werkruimte of agent) of `/skill:<repo>:<name>` (skill met repobereik).
+4. **Aanroepen** vanuit elk invoerveld met `/skill:<name>` (skill van de werkruimte) of `/skill:<repo>:<name>` (skill van een repository).
 5. **Verwijderen** haalt de skill en de lock-vastlegging weg. Het verwijderen van een bronrepository laat al geïnstalleerde skills staan.
 
-:::note[Skills met repobereik]
-Repositories kunnen skills meeleveren in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Agents laden de skills van de actieve repo automatisch na dezelfde scan (skills uit een repo in quarantaine worden zonder uitzondering ingehouden).
+:::note[Skills van repositories]
+Repositories leveren skills mee in `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Een run laadt de skills van de repositories die in zijn ruimte zijn uitgecheckt na dezelfde scan (skills uit een repository in quarantaine worden zonder uitzondering ingehouden). Een skill van een repository verandert in die repository, niet hier. Je ziet de skills van een repository alleen als je die repository kunt lezen.
 :::
+
+### Beperk de skills die een run krijgt
+
+Standaard krijgt een run elke skill van de werkruimte aangeboden. Een [Agent-knoop](/nl-NL/handleiding/gidsen/pipeline-maken/#definieer-de-agent-die-een-stap-draait) van een pipeline kan in plaats daarvan een lijst skills van de werkruimte en van repositories aanvinken (**Alle skills aanbieden** behoudt alles, ook de later toegevoegde), en een agent kan een subgesprek bij de start een lijst geven. Beide gebruiken dezelfde verwijzingen: `<slug>` voor een skill van de werkruimte, `repo:<repoId>:<slug>` voor een skill van een repository.
 
 ## Een skill evalueren
 
@@ -44,10 +50,10 @@ Open **Instellingen → Werkruimte → Geheugen** (agents schrijven geheugen; ji
 
 - **Feiten:** zoek en filter op type, bereik (werkruimte of repo), **Recent** / **Vertrouwen** of **Vervangen**. Klik op een feit om het te **Bewerken** of **Verwijderen**.
 - **Beleidsregels:** gegroepeerd per domein. Gebruik **Deactiveren** / **Activeren** (alleen actieve beleidsregels komen in prompts terecht) of open er een om de regel of rol te bewerken of hem te verwijderen.
-- **Verbeteringen:** bekijk voorstellen die zijn gemaakt na een geverifieerd doel of `/refine` (feiten, beleidsregels, agentnotities of skillbewerkingen). Klik op **Accepteren** of **Afwijzen** (na accepteren kan **Teruggedraaid** worden als het sindsdien ongewijzigd is). Voorstellen voor skills en beleid voor de hele werkruimte vereisen een werkruimtebeheerder; skillbewerkingen vereisen eerst **Evaluatie uitvoeren**.
+- **Verbeteringen:** bekijk voorstellen die zijn gemaakt na een geverifieerd doel of `/refine` (feiten, beleidsregels of bewerkingen van skills). Klik op **Accepteren** of **Afwijzen** (na accepteren kan **Teruggedraaid** worden als het sindsdien ongewijzigd is). Voorstellen voor skills en beleid voor de hele werkruimte vereisen een beheerder van de werkruimte; bewerkingen van skills vereisen eerst **Evaluatie uitvoeren**.
 - **Kennisgraaf:** visuele kaart van domeinen, onderwerpen, feiten en beleidsregels; schakel beleidsregels rechtstreeks in het zijpaneel in of uit.
 
-Om het privé-werkkladblok van een agent te bewerken, open je **Instellingen → Werkruimte → Agents → `<agent>` → Geheugen**.
+Wat één ruimte moet onthouden, hoort in plaats daarvan in het [werkgeheugen van de ruimte](/nl-NL/handleiding/gidsen/ruimtes/#een-werkgeheugen-voor-de-ruimte-bijhouden).
 
 :::note[Semantisch zoeken]
 Agents roepen `search_memory` aan om feiten op betekenis te rangschikken. Installeer het embeddingmodel onder **Instellingen → Server → Onderhoud → Semantisch zoeken** *voordat* agents geheugen schrijven (eerdere feiten worden niet achteraf ingebed).
@@ -55,7 +61,7 @@ Agents roepen `search_memory` aan om feiten op betekenis te rangschikken. Instal
 
 ## Gerelateerde gidsen
 
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
 - [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
 - [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
 

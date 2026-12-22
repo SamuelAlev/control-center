@@ -113,10 +113,10 @@ void main() {
     test('childrenOf lists only direct children in the workspace', () async {
       await repo.upsert(goal(id: 'g-1', level: OrgGoalLevel.company));
       await repo.upsert(
-        goal(id: 'g-2', level: OrgGoalLevel.team, parentGoalId: 'g-1'),
+        goal(id: 'g-2', level: OrgGoalLevel.objective, parentGoalId: 'g-1'),
       );
       await repo.upsert(
-        goal(id: 'g-3', level: OrgGoalLevel.team, parentGoalId: 'g-1'),
+        goal(id: 'g-3', level: OrgGoalLevel.objective, parentGoalId: 'g-1'),
       );
       final children = await repo.childrenOf('w-1', 'g-1');
       expect(children.map((g) => g.id).toSet(), {'g-2', 'g-3'});

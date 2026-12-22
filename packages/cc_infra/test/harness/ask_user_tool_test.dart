@@ -32,8 +32,7 @@ AskUserTool _tool(AgentQuestionPort port) => AskUserTool(
   workspaceId: 'ws1',
   spaceId: 'space1',
   conversationId: 'conv-side',
-  askedByAgentId: 'agent1',
-  askedByName: 'Scout',
+    askedByName: 'Scout',
 );
 
 void main() {
@@ -65,7 +64,6 @@ void main() {
         expect(asked.workspaceId, 'ws1');
         expect(asked.spaceId, 'space1');
         expect(asked.conversationId, 'conv-side');
-        expect(asked.askedByAgentId, 'agent1');
         expect(asked.askedByName, 'Scout');
         expect(asked.options.map((o) => o.label), ['Postgres', 'SQLite']);
         expect(asked.options.first.description, isNotNull);

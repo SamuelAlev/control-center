@@ -28,7 +28,6 @@ void main() {
     'workspace_id': 'ws-1',
     'space_id': 'sp-1',
     'conversation_id': 'conv-1',
-    'agent_id': 'agent-1',
     'owner_user_id': 'u-1',
     'created_by_user_id': 'u-1',
     'origin': 'person',
@@ -75,31 +74,46 @@ void main() {
     },
   );
 
-  test('a chained rule carries its chain and whose words its note is', () async {
+  test(
+    'a chained rule carries its chain and whose words its note is',
+    () async {
+      host.snapshotFor('wakeRules.watchForWorkspace', {
+        'rules': [
+          {
+            ...wire(),
+            'origin': 'agent',
+            'note_author': 'person',
+            'note_edited_by_user_id': 'u-2',
+            'root_rule_id': 'r-root',
+            'lineage_runs_left': 7,
+            'lineage_ends_at': '2026-12-01T00:00:00.000Z',
+          },
+          {...wire(id: 'r-2'), 'origin': 'agent'},
+        ],
+      });
+      final rules = await repo.watchForWorkspace('ws-1').first;
+      expect(rules.first.noteAuthor, WakeRuleOrigin.person);
+      expect(rules.first.noteEditedByUserId, 'u-2');
+      expect(rules.first.rootRuleId, 'r-root');
+      expect(rules.first.lineageRunsLeft, 7);
+      expect(rules.first.lineageEndsAt, DateTime.utc(2026, 12));
+      // No `note_author`: the note is its creator's.
+      expect(rules.last.noteAuthor, WakeRuleOrigin.agent);
+      expect(rules.last.rootRuleId, isNull);
+      expect(rules.last.lineageRunsLeft, isNull);
+    },
+  );
+
+  test('a rule a stop holds says since when; one it does not, null', () async {
     host.snapshotFor('wakeRules.watchForWorkspace', {
       'rules': [
-        {
-          ...wire(),
-          'origin': 'agent',
-          'note_author': 'person',
-          'note_edited_by_user_id': 'u-2',
-          'root_rule_id': 'r-root',
-          'lineage_runs_left': 7,
-          'lineage_ends_at': '2026-12-01T00:00:00.000Z',
-        },
-        {...wire(id: 'r-2'), 'origin': 'agent'},
+        {...wire(), 'held_since': '2026-11-20T08:00:00.000Z'},
+        wire(id: 'r-2'),
       ],
     });
     final rules = await repo.watchForWorkspace('ws-1').first;
-    expect(rules.first.noteAuthor, WakeRuleOrigin.person);
-    expect(rules.first.noteEditedByUserId, 'u-2');
-    expect(rules.first.rootRuleId, 'r-root');
-    expect(rules.first.lineageRunsLeft, 7);
-    expect(rules.first.lineageEndsAt, DateTime.utc(2026, 12));
-    // No `note_author`: the note is its creator's.
-    expect(rules.last.noteAuthor, WakeRuleOrigin.agent);
-    expect(rules.last.rootRuleId, isNull);
-    expect(rules.last.lineageRunsLeft, isNull);
+    expect(rules.first.heldSince, DateTime.utc(2026, 11, 20, 8));
+    expect(rules.last.heldSince, isNull);
   });
 
   test('watchForConversation names the conversation', () async {
@@ -126,7 +140,6 @@ void main() {
       'ws-1',
       WakeRuleDraft(
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         note: 'Summarize the night.',
         hour: 9,
         minute: 0,
@@ -138,7 +151,6 @@ void main() {
     expect(host.lastCall('wakeRules.create')!.args, {
       'workspace_id': 'ws-1',
       'conversation_id': 'conv-1',
-      'agent_id': 'agent-1',
       'note': 'Summarize the night.',
       'hour': 9,
       'minute': 0,
@@ -257,24 +269,29 @@ void main() {
     });
   });
 
-  test("a rule's next fires decode as UTC instants; absent reads as none",
-      () async {
-    host.snapshotFor('wakeRules.watchForWorkspace', {
-      'rules': [
-        {
-          ...wire(),
-          'next_fires': ['2026-11-21T08:00:00.000Z', '2026-11-22T08:00:00.000Z'],
-        },
-        wire(id: 'r-2'),
-      ],
-    });
-    final rules = await repo.watchForWorkspace('ws-1').first;
-    expect(rules.first.nextFires, [
-      DateTime.utc(2026, 11, 21, 8),
-      DateTime.utc(2026, 11, 22, 8),
-    ]);
-    expect(rules.last.nextFires, isEmpty);
-  });
+  test(
+    "a rule's next fires decode as UTC instants; absent reads as none",
+    () async {
+      host.snapshotFor('wakeRules.watchForWorkspace', {
+        'rules': [
+          {
+            ...wire(),
+            'next_fires': [
+              '2026-11-21T08:00:00.000Z',
+              '2026-11-22T08:00:00.000Z',
+            ],
+          },
+          wire(id: 'r-2'),
+        ],
+      });
+      final rules = await repo.watchForWorkspace('ws-1').first;
+      expect(rules.first.nextFires, [
+        DateTime.utc(2026, 11, 21, 8),
+        DateTime.utc(2026, 11, 22, 8),
+      ]);
+      expect(rules.last.nextFires, isEmpty);
+    },
+  );
 
   test("previewCron sends the draft and decodes the times and the zone's "
       'verdict', () async {
@@ -309,13 +326,12 @@ void main() {
 
   test('a draft gives either when or a clock', () {
     expect(
-      () => WakeRuleDraft(conversationId: 'c', agentId: 'a', note: 'n'),
+      () => WakeRuleDraft(conversationId: 'c', note: 'n'),
       throwsArgumentError,
     );
     expect(
       () => WakeRuleDraft(
         conversationId: 'c',
-        agentId: 'a',
         note: 'n',
         when: 'in:1h',
         hour: 9,
@@ -324,13 +340,7 @@ void main() {
       throwsArgumentError,
     );
     expect(
-      () => WakeRuleDraft(
-        conversationId: 'c',
-        agentId: 'a',
-        note: 'n',
-        hour: 24,
-        minute: 0,
-      ),
+      () => WakeRuleDraft(conversationId: 'c', note: 'n', hour: 24, minute: 0),
       throwsArgumentError,
     );
   });

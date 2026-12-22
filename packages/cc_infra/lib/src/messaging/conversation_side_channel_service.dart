@@ -1,12 +1,11 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/features/agents/domain/services/content_synthesizer.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/services/side_channel_render.dart';
 import 'package:cc_harness/context.dart';
 import 'package:cc_infra/src/dispatch/adapter_one_shot_runner.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
-import 'package:cc_infra/src/messaging/content_synthesizer_resolver.dart';
+import 'package:cc_infra/src/messaging/workspace_run_settings_reader.dart';
 
 /// Asks the current conversation a question WITHOUT adding to it.
 ///
@@ -28,7 +27,7 @@ class ConversationSideChannelService {
   ConversationSideChannelService({
     required this._repo,
     required this._runner,
-    required this._synthesizer,
+    required this._settingsOf,
     this._sideChannelMessages,
     this._timeout = const Duration(minutes: 2),
     this._maxPromptChars = 60000,
@@ -36,7 +35,7 @@ class ConversationSideChannelService {
 
   final MessagingRepository _repo;
   final AdapterOneShotRunner _runner;
-  final ContentSynthesizerResolver _synthesizer;
+  final SmallTaskSettingsOf _settingsOf;
 
   /// Newest rows of the conversation, already cut to `maxChars` of rendered
   /// side-channel text. Null keeps [MessagingRepository.getMessages], which
@@ -96,11 +95,11 @@ class ConversationSideChannelService {
     required String question,
     required int maxTokens,
   }) async {
-    // The workspace's content synthesizer, the same agent conversation
-    // titling uses. No fallback: running a side question on some other model
-    // than the operator configured would be a surprise on their bill.
-    final synthesizer = await _synthesizer.forWorkspace(workspaceId);
-    if (synthesizer == null) {
+    // The workspace's short-task model, the one conversation titling uses.
+    // No fallback: running a side question on some other model than the
+    // operator configured would be a surprise on their bill.
+    final settings = await _settingsOf(workspaceId);
+    if (settings == null) {
       return const ConversationSideChannelResult(unavailable: true);
     }
 
@@ -129,17 +128,11 @@ class ConversationSideChannelService {
       final answer = await _runner.complete(
         workspaceId: workspaceId,
         requestedByUserId: requestedByUserId,
-        adapterId: synthesizer.adapterId,
-        modelId: synthesizer.modelId,
-        agentId: synthesizer.agentId,
-        agentSlug: kContentSynthesizerSlug,
+        adapterId: settings.adapterId,
+        modelId: settings.modelId,
+        conversationId: conversationId,
         taskFamily: 'side_channel',
-        systemPrompt: synthesizer.systemPromptFor(
-          'You are reviewing a conversation between a person and one or '
-          'more coding agents. Answer only what is asked. Be specific and '
-          'concrete: name files, symbols and commands rather than '
-          'describing them.',
-        ),
+        systemPrompt: sideChannelSystemPrompt,
         prompt: '$transcript\n\n---\n\n$question',
         timeout: _timeout,
         maxTokens: maxTokens,
@@ -154,6 +147,16 @@ class ConversationSideChannelService {
     }
   }
 }
+
+/// The system prompt of a side question or a handoff. Not localized: an API
+/// prompt, not user-facing copy.
+const String sideChannelSystemPrompt =
+    'You are reviewing a conversation between a person and one or more '
+    'coding agents. You read what you are given and write; you do not take '
+    'actions. Answer only what is asked, from the conversation as it '
+    'stands, and say so when it does not hold the answer. Lead with the '
+    'answer, then the detail that supports it. Be specific and concrete: '
+    'name files, symbols and commands rather than describing them.';
 
 /// Renders a conversation for a side-channel prompt.
 ///

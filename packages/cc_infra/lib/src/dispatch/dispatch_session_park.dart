@@ -3,9 +3,9 @@ part of 'dispatch_session.dart';
 /// The harness loops of a run that are parked, and what the silence watchdog
 /// and a compaction need to know about them.
 final class _RunParks {
-  /// The parked loops (the main loop, `main`, and each subagent's, by its
-  /// run id), parked on work they are owed, such as a live background command
-  /// ([LoopPark]). A parked loop makes no model call and prints nothing, by
+  /// The parked loops (the harness loop, `main`, and a Claude Code run's
+  /// background wait), parked on work they are owed, such as a live
+  /// background command ([LoopPark]). A parked loop makes no model call and prints nothing, by
   /// design, so the silence watchdog skips while any loop is parked.
   final Set<String> loops = {};
 
@@ -85,21 +85,16 @@ extension DispatchSessionPark on DispatchSession {
   /// Best effort: a failed write leaves the earlier block in place.
   void _noteClaudeCompacted() {
     final write = deps.stillInFlight.claudeCompacted;
-    final (ws, space, agent, conversation) =
-        (workspaceId, spaceId, agentId, conversationId);
-    if (write == null ||
-        ws == null ||
-        space == null ||
-        agent == null ||
-        conversation == null) {
+    final space = spaceId;
+    // The block is the conversation's agent's: a checker writes none.
+    if (write == null || space == null || runRole != RunRole.agent) {
       return;
     }
     unawaited(
       write(
-        workspaceId: ws,
+        workspaceId: workspaceId,
         spaceId: space,
-        agentId: agent,
-        conversationId: conversation,
+        conversationId: conversationId,
       ).catchError((Object e) {
         CcInfraLog.warning('[claude] still-in-flight block not written: $e');
       }),
@@ -128,8 +123,8 @@ extension DispatchSessionPark on DispatchSession {
   @visibleForTesting
   void startSilenceWatchdog() => _startSilenceWatchdog();
 
-  /// Records a harness loop's [LoopPark]: [loop] names the loop (`main` or a
-  /// subagent's run id).
+  /// Records a loop's [LoopPark]: [loop] names the loop (`main`, or a Claude
+  /// Code run's background wait).
   void _noteLoopPark(String loop, {required bool parked}) =>
       _parks.note(loop, parked: parked);
 

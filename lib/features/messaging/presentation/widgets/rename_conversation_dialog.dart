@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_bus_limits.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -10,16 +11,22 @@ import 'package:flutter/widgets.dart';
 ///
 /// [suggest] asks the workspace's content synthesizer for a title; its result
 /// only fills the field, so the human still edits or discards it before
-/// saving. Returns null for cancellation, an empty title or an unchanged one.
+/// saving. A child conversation's title ([isChild]) is checked the way the
+/// server checks it ([childTitleValid]). Returns null for cancellation, an
+/// empty title or an unchanged one.
 Future<String?> showRenameConversationDialog(
   BuildContext context, {
   required String initialValue,
+  required bool isChild,
   required Future<ConversationTitleSuggestion> Function() suggest,
 }) async {
   final title = await showCcDialog<String>(
     context: context,
-    builder: (_) =>
-        RenameConversationDialog(initialValue: initialValue, suggest: suggest),
+    builder: (_) => RenameConversationDialog(
+      initialValue: initialValue,
+      isChild: isChild,
+      suggest: suggest,
+    ),
   );
   if (title == null || title.isEmpty || title == initialValue) {
     return null;
@@ -27,17 +34,33 @@ Future<String?> showRenameConversationDialog(
   return title;
 }
 
+/// Whether [title] may name a child conversation: 1 to
+/// [AgentBusLimits.maxTitleLength] characters once normalised, and none of
+/// the reserved addresses ([AgentBusLimits.reservedTitleKeys]).
+bool childTitleValid(String title) {
+  final normalised = AgentBusLimits.normaliseTitle(title);
+  return normalised.isNotEmpty &&
+      normalised.length <= AgentBusLimits.maxTitleLength &&
+      !AgentBusLimits.reservedTitleKeys.contains(
+        AgentBusLimits.titleKey(normalised),
+      );
+}
+
 /// A single title field with a "Generate" action beside it.
 class RenameConversationDialog extends StatefulWidget {
   /// Creates a [RenameConversationDialog].
   const RenameConversationDialog({
     required this.initialValue,
+    required this.isChild,
     required this.suggest,
     super.key,
   });
 
   /// The conversation's current title.
   final String initialValue;
+
+  /// Whether the conversation is a child, whose title is checked on save.
+  final bool isChild;
 
   /// Proposes a title on the workspace's content synthesizer.
   final Future<ConversationTitleSuggestion> Function() suggest;
@@ -93,7 +116,18 @@ class _RenameConversationDialogState extends State<RenameConversationDialog> {
     }
   }
 
-  void _save() => Navigator.pop(context, _controller.text.trim());
+  void _save() {
+    final title = widget.isChild
+        ? AgentBusLimits.normaliseTitle(_controller.text)
+        : _controller.text.trim();
+    if (widget.isChild && !childTitleValid(title)) {
+      setState(
+        () => _problem = AppLocalizations.of(context).refusalAgentTitleInvalid,
+      );
+      return;
+    }
+    Navigator.pop(context, title);
+  }
 
   @override
   Widget build(BuildContext context) {

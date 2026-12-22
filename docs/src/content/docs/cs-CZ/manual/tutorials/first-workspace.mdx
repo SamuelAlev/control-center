@@ -2,12 +2,12 @@
 title: Váš první pracovní prostor
 description: Vytvoř pracovní prostor, zaregistruj repozitář a ověř si, jak zůstávají pracovní prostory izolované.
 slug: cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Co vytvoříš:** pracovní prostor projektu se zaregistrovaným repozitářem, jednoho agenta připraveného ke spuštění a druhý prázdný pracovní prostor, který ukazuje, jak zůstávají projekty oddělené.
+**Co vytvoříš:** pracovní prostor projektu se zaregistrovaným repozitářem, výchozím modelem a druhým prázdným pracovním prostorem, který ukazuje, jak zůstávají projekty oddělené.
 
 **Předpoklady:** musíš být vlastníkem serveru (na ploše, která běží na vlastním serveru, je to výchozí stav) a na počítači se serverem musíš mít Git checkout, jehož `origin` směřuje na GitHub, GitLab nebo Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klikni na štítek pracovního prostoru v titulním pruhu, zvol **Přidat pracovní prostor…**, zadej název projektu (například `api-service` nebo `frontend-v2`) a klikni na **Přidat pracovní prostor**.
 
-   Control Center přepne na nový pracovní prostor a vytvoří šest agentů (`ceo`, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`) a vestavěné pipeline. Otevři **Nastavení → Pracovní prostor → Agenti** a ověř, že se všichni zobrazují s prázdnými stavovými kroužky.
+   Control Center přepne na nový pracovní prostor a vytvoří vestavěné pipeline. Otevři **Nastavení → Pracovní prostor → Pipelines**, kde je uvidíš.
 
 2. **Přidej repozitář**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Měl bys ho vidět v seznamu s názvem `owner/repo` a hostitelem kódu.
 
-3. **Nastav jednoho agenta**
+3. **Zkontroluj výchozí model**
 
-   Agenti v novém pracovním prostoru začínají bez adaptéru a modelu. Otevři **Nastavení → Pracovní prostor → Agenti**, vyber `engineer`, nastav **Adaptér** na `Control Center (built-in)`, vyber **Model** od připojeného poskytovatele a klikni na **Uložit změny**.
+   Otevři **Nastavení → Pracovní prostor → Modely**. **Výchozí model** ukazuje první model, který pracovní prostor může spustit; pokud chceš, vyber jiný model a jeho úsilí. Konverzace, kroky pipeline a plány, které žádný model nejmenují, poběží na něm.
 
-   (Pokud je seznam modelů prázdný, připoj poskytovatele v **Nastavení → Server → Poskytovatelé modelů**.)
+   (Pokud ukazuje **Nenastaveno**, připoj poskytovatele v **Nastavení → Server → Poskytovatelé modelů** a pak vyber model.)
 
 4. **Ověř izolaci pracovního prostoru**
 
-   Vytvoř druhý pracovní prostor ze štítku v titulním pruhu stejně jako v kroku 1. Všimni si, že **Repozitáře**, **Prostory**, tickety a paměť jsou prázdné a `engineer` zatím nemá adaptér ani model.
+   Vytvoř druhý pracovní prostor ze štítku v titulním pruhu stejně jako v kroku 1. Všimni si, že **Repozitáře**, **Prostory**, tickety a paměť jsou prázdné a druhý pracovní prostor má vlastní výchozí model.
 
    Každý pracovní prostor ukládá data do vlastního souboru databáze, takže žádná data neprosakují mezi projekty. Přepni zpět pomocí štítku v titulním pruhu nebo **Spravovat pracovní prostory**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Shrnutí
 
-Vytvořil jsi pracovní prostor, zaregistroval repozitář, nastavil jednoho agenta a ověřil, že druhý pracovní prostor začíná úplně izolovaný.
+Vytvořil jsi pracovní prostor, zaregistroval repozitář, zkontroloval jeho výchozí model a ověřil, že druhý pracovní prostor začíná úplně izolovaný.
 
 **Další:** [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), ať tvůj pracovní prostor začne pracovat.

@@ -1,4 +1,4 @@
-/// Port for workspace filesystem operations (agents, skills, directories).
+/// Port for workspace filesystem operations (skills, directories).
 ///
 /// `dart:io`-free: directory accessors return absolute path strings;
 /// [readSkillFile] returns content or null. Web binds `RpcWorkspaceFilesystemPort`
@@ -31,43 +31,8 @@ abstract interface class WorkspaceFilesystemPort {
   /// Skill file path.
   Future<String> skillFilePath(String workspaceId, String skillSlug);
 
-  /// Agents dir path.
-  Future<String> agentsDir(String workspaceId);
-
-  /// Agent dir path.
-  Future<String> agentDir(String workspaceId, String agentSlug);
-
-  /// Agent file path.
-  Future<String> agentFilePath(String workspaceId, String agentSlug);
-
-  /// Agent skills link dir path.
-  Future<String> agentSkillsLinkDir(String workspaceId, String agentSlug);
-
   /// Ensure workspace dirs.
   Future<void> ensureWorkspaceDirs(String workspaceId);
-
-  /// Ensure agent dir.
-  Future<void> ensureAgentDir(String workspaceId, String agentSlug);
-
-  /// Write agent file.
-  Future<void> writeAgentFile(
-    String workspaceId,
-    String agentSlug,
-    String content,
-  );
-
-  /// Delete agent dir.
-  Future<void> deleteAgentDir(String workspaceId, String agentSlug);
-
-  /// Returns the slugs of every agent under the workspace.
-  Future<List<String>> listAgentSlugs(String workspaceId);
-
-  /// Sync agent skill links.
-  Future<void> syncAgentSkillLinks(
-    String workspaceId,
-    String agentSlug,
-    List<String> skillSlugs,
-  );
 
   /// Write skill file.
   Future<void> writeSkillFile(

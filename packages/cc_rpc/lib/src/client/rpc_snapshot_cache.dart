@@ -417,19 +417,19 @@ class RpcSnapshotCache {
 
 const _crossWorkspaceRows = <String, (String, String)>{
   'workspace.watchAll': ('workspaces', 'id'),
-  'agents.watchAll': ('agents', 'workspace_id'),
   'pipeline_run.watchAll': ('runs', 'workspace_id'),
   'agent_run_log.watchRecent': ('logs', 'workspace_id'),
 };
 
 /// The version of the store document. A document of another version is
 /// ignored, so raise it whenever a cached frame changes shape under an op
-/// name that stays: version 2 came with the frames of pipeline runs and
-/// triggers naming their pipeline `pipeline_id` instead of `template_id`.
-const _storeVersion = 2;
+/// name that stays: version 3 came with participants naming their person
+/// `user_id`, run logs naming their agent by `handle` in a conversation and
+/// pipeline steps naming their agents by `agentRefs`.
+const _storeVersion = 3;
 
 /// Slices a store document in exactly the shape [RpcSnapshotCache.flush]
-/// writes — `{"version":2,"entries":[{"key":K,"value":V},…]}`, no whitespace —
+/// writes — `{"version":3,"entries":[{"key":K,"value":V},…]}`, no whitespace —
 /// into `(key literal, value JSON)` pairs WITHOUT decoding the values. Null
 /// for any other shape; the caller then falls back to a full decode.
 ///

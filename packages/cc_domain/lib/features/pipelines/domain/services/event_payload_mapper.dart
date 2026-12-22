@@ -60,11 +60,7 @@ class EventPayloadMapper {
       };
     }
     if (event is PrMerged) {
-      return {
-        'pr_id': event.prId,
-        'workspace_id': event.workspaceId,
-        'agent_id': event.agentId,
-      };
+      return {'pr_id': event.prId, 'workspace_id': event.workspaceId};
     }
     if (event is PullRequestStatusChanged) {
       return {

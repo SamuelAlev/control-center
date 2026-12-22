@@ -528,13 +528,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get reassign => 'Přiřadit znovu';
 
   @override
-  String get noAgents => 'Žádní agenti';
-
-  @override
-  String get noAgentsDescription =>
-      'Přiřaďte agenta z tohoto pracovního prostoru.';
-
-  @override
   String get statusOpen => 'Otevřený';
 
   @override
@@ -968,9 +961,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mobilePermissions => 'Oprávnění a audit';
 
   @override
-  String get mobilePlans => 'Plány';
-
-  @override
   String get mobileGoals => 'Cíle pod dohledem';
 
   @override
@@ -1124,9 +1114,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'Přiřazené';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'Agenty se nepodařilo načíst';
-
-  @override
   String get mobileTicketSearch => 'Hledat tickety';
 
   @override
@@ -1189,16 +1176,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get permissionWorkspaceScope => 'Pracovní prostor';
 
   @override
-  String get permissionAgentScope => 'Agent';
-
-  @override
   String get permissionSpaceScope => 'Prostor';
-
-  @override
-  String get permissionAgentContext => 'Agent působící v tomto prostoru';
-
-  @override
-  String get permissionNoAgentContext => 'Není vybrán žádný agent';
 
   @override
   String get permissionTargetsFailed => 'Cíle rozsahu se nepodařilo načíst';
@@ -1278,10 +1256,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'Platí pro tento rozsah bez argumentů akce. Podmíněná povolení níže platí jen pro odpovídající požadavky; konečné rozhodnutí dělá server.';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'Není vybrán žádný agent. Pravidla pro konkrétního agenta se zobrazí až po jeho výběru výše.';
 
   @override
   String get permissionScopedGrants => 'Pravidla v tomto rozsahu';
@@ -1426,29 +1400,8 @@ class AppLocalizationsCs extends AppLocalizations {
       'Historii autorizací se nepodařilo načíst';
 
   @override
-  String get mobilePlansLoadFailed => 'Plány se nepodařilo načíst';
-
-  @override
-  String get mobilePlansEmpty => 'Zatím žádné plány';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'Plány předložené agenty se zde zobrazí ke kontrole.';
-
-  @override
-  String get mobilePlanTitle => 'Plán';
-
-  @override
   String get mobilePlanMissing =>
       'Tento plán už není v tomto pracovním prostoru dostupný.';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return 'Počet kroků: $count';
-  }
-
-  @override
-  String get mobilePlanDraft => 'Koncept';
 
   @override
   String get mobilePlanProposed => 'Čeká na kontrolu';
@@ -1461,26 +1414,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'Nahrazeno';
-
-  @override
-  String get mobilePlanExecuting => 'Provádění';
-
-  @override
-  String get mobilePlanSynthesizing => 'Syntéza';
-
-  @override
-  String get mobilePlanCompleted => 'Dokončeno';
-
-  @override
-  String get mobilePlanFailed => 'Selhalo';
-
-  @override
-  String get mobilePlanCancelled => 'Zrušeno';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'Revize $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'Kroky';
@@ -1498,72 +1431,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'Odhad až $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => 'Vybrat';
-
-  @override
-  String get mobilePlanSelected => 'Vybráno';
-
-  @override
-  String get mobilePlanEstimate => 'Odhadnout náklady';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'Před schválením provedení nejdřív odhadněte náklady na plán.';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'Odhad nákladů: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'není dostupné';
-
-  @override
-  String get mobilePlanNoHardCap => 'bez pevného stropu';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'Odhad překračuje nastavený rozpočet. Před schválením ho zkontrolujte.';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'Tento odhad platí pro celý plán; vybrané kroky mohou stát méně.';
-
-  @override
-  String get mobilePlanConfirmAll => 'Spustit celý plán?';
-
-  @override
-  String get mobilePlanConfirmSelected => 'Spustit vybrané kroky?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'Schválením se spustí provádění a mohou vzniknout náklady. Horní odhad nákladů: $cost. Rozpočtový strop: $cap.';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'Schválit vše a spustit';
-
-  @override
-  String get mobilePlanApproveSelected => 'Schválit vybrané a spustit';
-
-  @override
-  String get mobilePlanWiden => 'Schválit další kroky';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'Uvolnit k provedení dalších $count kroků? Mohou vzniknout náklady. Stávající strop nákladů na provedení: $cap.';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'Plán se během kontroly změnil. Otevřete nejnovější revizi a znovu odhadněte náklady.';
-
-  @override
   String get mobilePlanReject => 'Zamítnout plán';
 
   @override
@@ -1571,28 +1438,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zamítnout tento plán? Nebude proveden.';
 
   @override
-  String get mobilePlanStop => 'Zastavit provádění';
+  String get mobilePlanApproveAndRun => 'Schválit a spustit';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'Zastavit provádění tohoto plánu? Již dokončená práce se nevrátí zpět.';
+  String get mobilePlanApproveConfirmTitle => 'Schválit tento plán?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'Běh provádění: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'Schválení přijato. Čeká se na záznam o provádění…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return 'Dokončeno $completed z $total kroků provádění';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'Otevřít konverzaci';
+  String get mobilePlanApproveConfirm =>
+      'Agent konverzace jej začne provádět hned. Běh může vyvolat poplatky.';
 
   @override
   String get mobileGoalsTitle => 'Cíle pod dohledem';
@@ -1675,18 +1528,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'Před spuštěním cíle vytvořte prostor.';
-
-  @override
-  String get mobileGoalChooseAgent => 'Spustit s agentem';
-
-  @override
-  String get mobileGoalNoAgents =>
-      'Před spuštěním cíle přidejte aktivního agenta.';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return 'Vybrán agent $name';
-  }
 
   @override
   String get mobileGoalObjectiveHint => 'Jakého výsledku má agent dosáhnout?';
@@ -1873,9 +1714,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mobileSpacesName => 'Název prostoru';
 
   @override
-  String get mobileSpacesAgents => 'Agenti';
-
-  @override
   String get mobileSpacesMembers => 'Lidé';
 
   @override
@@ -1897,16 +1735,32 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mobileSpacesMode => 'Režim';
 
   @override
-  String get mobileSpacesModeChat => 'Chat';
+  String get modeAgent => 'Agent';
 
   @override
-  String get mobileSpacesModeReview => 'Kontrola (jen pro čtení)';
+  String get modeReview => 'Kontrola';
 
   @override
-  String get mobileSpacesModePlan => 'Plán (jen pro čtení)';
+  String get modePlan => 'Plán';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'Orchestrace';
+  String get modeOrchestrate => 'Orchestrace';
+
+  @override
+  String get modeAgentDescription =>
+      'Pracuje na úkolu přímo: čte, upravuje soubory a spouští příkazy.';
+
+  @override
+  String get modePlanDescription =>
+      'Čte a navrhuje plán ke schválení. Dokud ho neschválíte, nic nemění.';
+
+  @override
+  String get modeReviewDescription =>
+      'Prohlíží práci a hlásí nálezy. Nic nemění.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Deleguje práci podřízeným konverzacím a dohlíží na ně. Sám nemůže upravovat soubory ani spouštět příkazy.';
 
   @override
   String get mobileSpacesAutonomy => 'Přepsání autonomie';
@@ -1961,10 +1815,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'Agent běží';
-
-  @override
-  String get mobileSpacesNoAgents =>
-      'V tomto pracovním prostoru nejsou žádní agenti';
 
   @override
   String get mobileSpacesNoMembers => 'Žádní další členové pracovního prostoru';
@@ -2166,9 +2016,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get progressContext => 'Kontext a limity';
 
   @override
-  String get progressNoAgent => 'Žádný agent k prohlédnutí';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window tokenů';
   }
@@ -2188,11 +2035,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '$percent % kontextového okna';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'Nastavený měsíční limit agenta: $amount';
   }
 
   @override
@@ -2224,7 +2066,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get progressContextDeferred => 'Odložené nástroje';
 
   @override
-  String get progressContextSubagents => 'Subagenti';
+  String get progressContextSubagents => 'Podřízené konverzace';
 
   @override
   String get progressContextRunner => 'Externí spouštěč';
@@ -2291,6 +2133,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'Otevřít plán';
+
+  @override
+  String get progressHidePlan => 'Skrýt plán';
 
   @override
   String progressOpenDiff(String label) {
@@ -2556,7 +2401,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Běh se zastavil, protože jeho účet se už neověřuje. Přihlaste se znovu a pak tah zopakujte.';
+      'Běh se zastavil, protože není přihlášen žádný účet Claude Code, nebo jeho přihlášení přestalo fungovat. Přihlaste se v Nastavení → Server → Poskytovatelé modelů a pak tah zopakujte.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2564,7 +2409,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Běh se zastavil, protože přihlašovací údaje poskytovatele už nefungují. Znovu jej připojte v Nastavení → Poskytovatelé a pak tah zopakujte.';
+      'Běh se zastavil, protože přihlašovací údaje poskytovatele modelu přestaly fungovat. Znovu je připojte v Nastavení → Server → Poskytovatelé modelů a pak tah zopakujte.';
 
   @override
   String get permissionHostExecution => 'Spouštět příkazy na hostiteli';
@@ -2956,13 +2801,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wakeKindAttempts => 'Doručení selhalo třikrát.';
 
   @override
-  String get wakeKindAgentDeleted => 'Agent už neexistuje.';
+  String get wakeKindAgentDeleted => 'Konverzace už neexistuje.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Agent je vyřazen.';
+  String get wakeKindAgentNotDispatchable =>
+      'Podřízená konverzace byla uzavřena.';
 
   @override
-  String get wakeKindAgentPaused => 'Agent je pozastaven.';
+  String get wakeKindConversationArchived => 'Konverzace je archivována.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3061,7 +2907,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wakeRefusalSettled => 'Toto probuzení už bylo vyřízeno.';
 
   @override
-  String get goalRefusalAlreadyActive => 'Tento agent už má aktivní cíl.';
+  String get goalRefusalAlreadyActive => 'Tato konverzace už má aktivní cíl.';
 
   @override
   String get goalRefusalNotInReview => 'Tento cíl nečeká na kontrolu.';
@@ -3088,16 +2934,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalRefusalContractInvalid => 'Zadání cíle nelze přečíst.';
 
   @override
-  String get goalRefusalCheckerUnknown => 'Žádný agent nemá toto jméno.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => 'Více agentů má toto jméno.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Ověřovatel musí být jiný agent, než který na cíli pracuje.';
-
-  @override
   String get goalRefusalCommandInvalid => 'Tento cíl nelze přečíst:';
 
   @override
@@ -3122,7 +2958,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'Tato konverzace nebo agent už má maximální povolený počet plánů.';
+      'Tato konverzace už má maximální povolený počet plánů.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'Čas nelze přečíst.';
@@ -3394,9 +3230,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => 'Ověřil sám (bez samostatného ověřovatele)';
-
-  @override
   String get goalClosedByPerson => 'Uzavřela osoba bez úspěšné kontroly';
 
   @override
@@ -3596,11 +3429,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get scheduleStatusEnded => 'Ukončeno';
 
   @override
-  String scheduleWakes(String agent) {
-    return 'Probouzí $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'Další běh $time';
   }
@@ -3768,23 +3596,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wakeOriginImprovementReview => 'Kontrola vylepšení';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Odpověď od $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Odpověď od nadřazené konverzace',
+      'other': 'Odpověď od $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Zpráva od $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Zpráva od nadřazené konverzace',
+      'other': 'Zpráva od $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Dokončená práce od $agent';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return 'Pro $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Dokončená práce z nadřazené konverzace',
+      'other': 'Dokončená práce od $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3982,10 +3817,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Kontrola vylepšení této konverzace už čeká na spuštění.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Tento agent není agentem tohoto pracovního prostoru.';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'Zprávy podržené na limitu využití nelze odeslat ručně. Čekají, až se pozastavený běh obnoví.';
 
@@ -4017,44 +3848,96 @@ class AppLocalizationsCs extends AppLocalizations {
   String get heldSteeringOtherTitle => 'Podrženo serverem. Můžete je odebrat.';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Probudil kontrolu kvůli $countString čekajícím položkám',
+      'unnamed':
+          'Probudil agenta této konverzace kvůli $countString čekajícím položkám',
+      'other': 'Probudil $agent kvůli $countString čekajícím položkám',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Probudil kontrolu kvůli $countString čekajícím položkám',
+      'unnamed':
+          'Probudil agenta této konverzace kvůli $countString čekajícím položkám',
+      'other': 'Probudil $agent kvůli $countString čekajícím položkám',
+    });
+    String _temp2 = intl.Intl.selectLogic(who, {
+      'checker': 'Probudil kontrolu kvůli $countString čekajícím položkám',
+      'unnamed':
+          'Probudil agenta této konverzace kvůli $countString čekajícím položkám',
+      'other': 'Probudil $agent kvůli $countString čekajícím položkám',
+    });
+    String _temp3 = intl.Intl.selectLogic(who, {
+      'checker': 'Probudil kontrolu',
+      'unnamed': 'Probudil agenta této konverzace',
+      'other': 'Probudil $agent',
+    });
+    String _temp4 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Probudil $agent kvůli $countString čekajícím položkám',
-      few: 'Probudil $agent kvůli $countString čekajícím položkám',
-      one: 'Probudil $agent',
+      other: '$_temp0',
+      many: '$_temp1',
+      few: '$_temp2',
+      one: '$_temp3',
     );
+    return '$_temp4';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Probuzení pro kontrolu bylo zmeškáno, když byl server vypnutý.',
+      'unnamed':
+          'Probuzení pro agenta této konverzace bylo zmeškáno, když byl server vypnutý.',
+      'other': 'Probuzení pro $agent bylo zmeškáno, když byl server vypnutý.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return 'Probuzení pro $agent bylo zmeškáno, když byl server vypnutý.';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Probuzení pro kontrolu nebylo doručeno.',
+      'unnamed': 'Probuzení pro agenta této konverzace nebylo doručeno.',
+      'other': 'Probuzení pro $agent nebylo doručeno.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return 'Probuzení pro $agent nebylo doručeno.';
+  String get wakeForChecker => 'Pro kontrolu';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Plán nastaven pro agenta této konverzace.',
+      'other': 'Plán nastaven pro $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return 'Plán nastaven pro $agent.';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Plán pro agenta této konverzace skončil.',
+      'other': 'Plán pro $agent skončil.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return 'Plán agenta $agent skončil.';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return 'Poznámka k plánu od $agent:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Agent této konverzace si tuto poznámku zapsal sám pro sebe, vlastními slovy:',
+      'other': '$agent si tuto poznámku zapsal sám pro sebe, vlastními slovy:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4107,8 +3990,111 @@ class AppLocalizationsCs extends AppLocalizations {
       'Pro řízení běhu, který jedná za jiného člověka, potřebujete přístup k zápisu do repozitářů tohoto prostoru.';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return 'Plán pro $agent pozastavil uživatel $name.';
+  String get refusalPlanAlreadyDecided =>
+      'Tento plán už byl schválen, zamítnut nebo nahrazen.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Takto lze zastavit nebo zavřít pouze podřízenou konverzaci.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Tato podřízená konverzace je zavřená a už nepřijímá zprávy.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Podřízenou konverzaci zde nelze použít. Vyberte konverzaci, do které patří.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Režim podřízené konverzace nelze změnit.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Podřízená konverzace se archivuje spolu s konverzací, do které patří. Místo toho ji zavřete.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Podřízenou konverzaci nelze rozvětvit. Rozvětvte místo toho její hlavní konverzaci.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Tato konverzace a její podřízené konverzace odeslaly tolik zpráv, kolik jedno kolo dovoluje. Zkuste to znovu, až začne další kolo hlavní konverzace.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Tato konverzace a její podřízené konverzace jsou zaneprázdněné. Zkuste to za chvíli.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Tato konverzace už má tolik podřízených konverzací, kolik unese. Nejdřív jednu zavřete.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Některá podřízená konverzace zde už má tento název.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Název podřízené konverzace musí mít 1 až 80 znaků a nesmí být parent, all ani you.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Pracovní prostor už nemůže spustit tento model. Vyberte jiný model a zkuste to znovu.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Výchozí model pracovního prostoru nemůže běžet na tomto serveru. Vyberte model pro tuto konverzaci, nebo změňte výchozí v Nastavení → Pracovní prostor → Modely v desktopové nebo webové aplikaci.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Pracovní prostor nemůže spustit model pro tuto kontrolu. Vyberte jinou kontrolu.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Na tento požadavek může odpovědět jen osoba, pro kterou agent pracuje, nebo správce pracovního prostoru.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Tento druh akce se vždy ptá. Pravidlo ji nemůže povolit.';
+
+  @override
+  String get refusalStorageBusy =>
+      'Databáze serveru je teď zaneprázdněná. Zkuste to za chvíli znovu.';
+
+  @override
+  String get refusalStorageFull =>
+      'Na serveru došlo místo na disku, takže nelze nic uložit. Vlastník serveru musí uvolnit místo.';
+
+  @override
+  String get refusalStorageDamaged =>
+      'Data tohoto pracovního prostoru jsou poškozená. Vlastník serveru ho musí obnovit ze zálohy.';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'Tento pracovní prostor je jen pro čtení, dokud ho vlastník serveru neobnoví ze zálohy, takže změny nelze uložit.';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'Tato data zapsala novější verze serveru. Aktualizujte server a zkuste to znovu.';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'Server našel databázový soubor, který nezapsal. Vlastník serveru musí zkontrolovat datovou složku serveru.';
+
+  @override
+  String get refusalWorkspaceDeleted => 'Tento pracovní prostor byl smazán.';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'Tento požadavek se pořád zpracovává. Počkejte, až skončí, a pak zkontrolujte výsledek.';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name pozastavil plán pro agenta této konverzace.',
+      'other': '$name pozastavil plán pro $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4116,4 +4102,218 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'Čeká na vaši odpověď';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'Lidi pracovního prostoru se nepodařilo načíst';
+
+  @override
+  String get mobileTicketNoAssignees =>
+      'V tomto pracovním prostoru není nikdo, komu by šel ticket přiřadit';
+
+  @override
+  String get mobileTicketUnassign => 'Zrušit přiřazení';
+
+  @override
+  String get ticketStartWithAi => 'Spustit s AI';
+
+  @override
+  String get ticketOpenAiConversation => 'Otevřít konverzaci s AI';
+
+  @override
+  String get ticketStartNoModel =>
+      'Není model, kterým by se dalo začít. Nejdřív nastavte výchozí model pracovního prostoru v desktopové aplikaci.';
+
+  @override
+  String get ticketStartClosed => 'Tento ticket je uzavřen.';
+
+  @override
+  String get ticketStartNoSpace =>
+      'Tento ticket nemá prostor, ve kterém by se dalo pracovat.';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'Tento ticket už zpracovává konverzace.';
+
+  @override
+  String get runSettingsTitle => 'Model';
+
+  @override
+  String get runSettingsModelsFailed => 'Modely se nepodařilo načíst';
+
+  @override
+  String get runSettingsNoModels =>
+      'Nejsou k dispozici žádné modely. Připojte poskytovatele v desktopové aplikaci.';
+
+  @override
+  String get runSettingsEffort => 'Úsilí';
+
+  @override
+  String get runSettingsEffortDefault => 'Výchozí';
+
+  @override
+  String get runSettingsWorkspaceDefault =>
+      'Použít výchozí pro pracovní prostor';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'Výchozí pro pracovní prostor není nastaven';
+
+  @override
+  String get runSettingsPickModel => 'Vyberte model';
+
+  @override
+  String get runSettingsProviderSignIn => 'Přihlásit se k poskytovateli';
+
+  @override
+  String get runSettingsProviderMissing => 'Model není k dispozici';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'V tomto pracovním prostoru zatím nemůže běžet žádný model. Přihlaste se k poskytovateli modelů v Nastavení → Server → Poskytovatelé modelů v desktopové nebo webové aplikaci, abyste mohli chatovat s agentem.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'V tomto pracovním prostoru zatím nemůže běžet žádný model. Požádejte vlastníka serveru, aby se přihlásil k poskytovateli modelů, abyste mohli chatovat s agentem.';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Seznam modelů, které tento pracovní prostor může spustit, se nepodařilo načíst. Zprávu můžete odeslat i tak.';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Modely poskytovatelů se teď nepodařilo načíst, takže nelze zobrazit žádný model. Zkuste to znovu.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Nepodařilo se načíst modely pro $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Model: $model. Změnit model';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'výchozí';
+
+  @override
+  String get agentAssistant => 'Asistent';
+
+  @override
+  String get agentMessageKindQuestion => 'Otázka';
+
+  @override
+  String get agentMessageKindAnswer => 'Odpověď';
+
+  @override
+  String get agentMessageKindProgress => 'Průběh';
+
+  @override
+  String get agentMessageKindReport => 'Report';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Zpráva od $from pro $to';
+  }
+
+  @override
+  String get agentMessageShowMore => 'Zobrazit více';
+
+  @override
+  String get agentMessageShowLess => 'Zobrazit méně';
+
+  @override
+  String get progressSubAgentIdle => 'Nečinný';
+
+  @override
+  String get progressSubAgentStopped => 'Zastaveno';
+
+  @override
+  String get progressSubAgentReadOnly => 'Jen ke čtení';
+
+  @override
+  String get progressStopSubAgent => 'Zastavit';
+
+  @override
+  String get progressChildConversations => 'Podřízené konverzace';
+
+  @override
+  String get progressNoChildConversations =>
+      'Agent této konverzace zatím nespustil žádné podřízené konverzace';
+
+  @override
+  String get progressChildQueued => 'Ve frontě';
+
+  @override
+  String progressOpenChild(String title) {
+    return 'Otevřít $title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return 'Zastavit $title?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'Jeho aktuální běh se zastaví. Podřízená konverzace zůstane otevřená a znovu se spustí, až do ní napíšete.';
+
+  @override
+  String get progressCloseChild => 'Zavřít';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return 'Zavřít $title?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'Jeho běh se zastaví a čekající probuzení se zruší. Nadřazená konverzace do ní už nemůže psát; když do ní napíšete sami, znovu se otevře.';
+
+  @override
+  String get progressRunChecker => 'Kontrola';
+
+  @override
+  String get progressRunSubagent => 'Subagent';
+
+  @override
+  String get goalCheckerDefault => 'Výchozí kontrolor';
+
+  @override
+  String get goalCheckerDefaultDetail =>
+      'Kontrolor prostoru, nebo model konverzace';
+
+  @override
+  String goalCheckerModel(String model) {
+    return 'Kontroluje $model';
+  }
+
+  @override
+  String get workModel => 'Model';
+
+  @override
+  String get workModelConversation => 'Model konverzace';
+
+  @override
+  String get workModelConversationDetail =>
+      'Na čem konverzace běží, nebo výchozí pro pracovní prostor';
+
+  @override
+  String get refusalConversationArchived =>
+      'Tato konverzace je archivována. Zrušte archivaci, aby mohl její agent znovu začít.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Tento prostor je archivován. Obnovte jej, aby jeho agenti mohli znovu začít.';
+
+  @override
+  String get childStateHeld => 'Podrženo';
+
+  @override
+  String get childStateWaiting => 'Čeká';
+
+  @override
+  String get workRunSettingsMissing =>
+      'Nejdřív vyberte model: tato konverzace žádný nemá a pracovní prostor nemá výchozí.';
 }

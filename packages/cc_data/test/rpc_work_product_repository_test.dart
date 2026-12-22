@@ -36,7 +36,6 @@ void main() {
     'workspace_id': 'ws-1',
     'title': 'Backend options',
     'artifact_type': 'report',
-    'agent_id': 'a-1',
     'current_revision_id': 'rev-2',
     'created_at': '2026-07-20T09:00:00.000',
     'updated_at': '2026-07-25T11:30:00.000',
@@ -59,7 +58,6 @@ void main() {
     expect(product.workspaceId, 'ws-1');
     expect(product.title, 'Backend options');
     expect(product.artifactType, WorkProductType.report);
-    expect(product.agentId, 'a-1');
     expect(product.currentRevisionId, 'rev-2');
     expect(product.updatedAt, DateTime(2026, 7, 25, 11, 30));
     expect(
@@ -134,10 +132,7 @@ void main() {
       ],
     };
     final revisions = await RpcWorkProductRepository(client).revisions('wp-1');
-    expect(
-      ArtifactDocument.tryParseContent(revisions.single.content),
-      isNull,
-    );
+    expect(ArtifactDocument.tryParseContent(revisions.single.content), isNull);
   });
 
   test('watchById subscribes with the id and streams the row', () async {

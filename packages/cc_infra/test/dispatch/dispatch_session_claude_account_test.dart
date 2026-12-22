@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
@@ -21,6 +20,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/sandboxing/claude_native_session.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Records what the sandbox was asked to launch and with what environment.
@@ -128,11 +128,6 @@ String _init(String sessionId) => jsonEncode({
   'mcp_servers': const <Object?>[],
 });
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 /// Runs one `claude-code` dispatch and reports what the sandbox saw.
 Future<
   ({
@@ -167,7 +162,6 @@ _dispatchClaude({
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: sandbox,
-    agentRepo: _UnusedAgentRepo(),
     runLogRepo: null,
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -182,8 +176,8 @@ _dispatchClaude({
   );
 
   final session = DispatchSession(
+    actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
     freshHistory: false,
-    readOnly: false,
     deps: deps,
     onResolveHandle:
         ({
@@ -204,11 +198,7 @@ _dispatchClaude({
     prompt: 'hello',
     promptParts: promptParts,
     agentDirHostPath: cwd,
-    modelId: null,
     callerEnv: const {},
-    agentId: null,
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
     claudeConfigDir: claudeConfigDir,
@@ -350,7 +340,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: null,
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -361,8 +350,8 @@ void main() {
       backendRegistry: BackendRegistry({'claude': const ClaudeCliBackend()}),
     );
     final session = DispatchSession(
+      actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
       freshHistory: false,
-      readOnly: false,
       deps: deps,
       onResolveHandle:
           ({
@@ -379,11 +368,7 @@ void main() {
       cliName: 'claude',
       prompt: 'hello',
       agentDirHostPath: temp.path,
-      modelId: null,
       callerEnv: const {'CLAUDE_CODE_OAUTH_TOKEN': 'sk-ant-oat01-x'},
-      agentId: null,
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       runLogId: 'run-1',
       mode: Mode.chat,
       claudeConfigDir: account.path,

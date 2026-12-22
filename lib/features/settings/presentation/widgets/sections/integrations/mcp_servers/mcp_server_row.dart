@@ -60,6 +60,7 @@ class McpServerRow extends ConsumerWidget {
     final control = ref.read(workspaceMcpServerControlProvider);
     final saved = await showMcpServerEditor(
       context,
+      workspaceId: workspaceId,
       scope: scope,
       existing: entry.definition,
       onSave: (draft) => control.save(workspaceId, scope, draft),

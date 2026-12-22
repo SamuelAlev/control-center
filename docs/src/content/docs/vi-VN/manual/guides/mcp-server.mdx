@@ -2,7 +2,7 @@
 title: Kết nối máy khách và máy chủ MCP
 description: Phơi bày công cụ của Control Center qua MCP cho các trình soạn thảo và CLI bên ngoài, và kết nối máy chủ MCP của không gian làm việc hoặc máy chủ cá nhân bên ngoài vào các agent của bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center hoạt động ở **cả hai phía** của MCP: nó cung cấp danh mục công cụ của riêng mình cho các máy khách bên ngoài (như Claude Code hoặc trình soạn thảo), và kết nối với các máy chủ MCP của bên thứ ba để agent của bạn có thể dùng công cụ của chúng.
@@ -48,6 +48,7 @@ Công cụ từ các máy chủ đã kết nối xuất hiện với cả harnes
    - **HTTP / SSE:** URL và các header bí mật (URL công khai hoạt động ngay; `localhost` hoặc địa chỉ IP riêng cần **chủ sở hữu máy chủ** phê duyệt). Máy chủ cá nhân của thành viên chỉ nhận URL, trừ khi bạn là chủ sở hữu máy chủ.
 2. Lưu và xác minh rằng trạng thái hiển thị **Đã kết nối** cùng số lượng công cụ. Thông tin bí mật chỉ được ghi và không bao giờ hiển thị lại.
 3. **Đăng nhập OAuth:** nếu máy chủ URL hiển thị **Cần ủy quyền**, nhấn **Đăng nhập**, phê duyệt trên trình duyệt, và dán mã trả về. (Quản trị viên đăng nhập vào máy chủ của không gian làm việc cho mọi lượt chạy; đăng nhập cá nhân chỉ áp dụng cho các lượt chạy của bạn.)
+4. **Client OAuth (chỉ khi đăng nhập bị từ chối):** một số máy chủ chỉ cho đăng nhập các client đã được đăng ký trước với họ. Đăng ký một ứng dụng OAuth với nhà cung cấp, cho phép **URI chuyển hướng** mà trình chỉnh sửa hiển thị, rồi sửa máy chủ và nhập **Id client** (và **Bí mật client**, nếu nhà cung cấp đã cấp) trong **Nâng cao**. Bí mật chỉ ghi: có thể nhập nhưng không bao giờ hiển thị lại. Đổi client sẽ đăng xuất máy chủ.
 
 ## Hướng dẫn liên quan
 

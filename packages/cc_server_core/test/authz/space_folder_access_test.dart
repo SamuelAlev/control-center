@@ -44,7 +44,6 @@ void main() {
     await seedTestWorkspace(global, dbs, otherWs);
     tuples = DaoRebacRepository(dbs);
     final members = DaoWorkspaceMembershipRepository(dbs);
-    final agents = DaoAgentRepository(dbs);
     messaging = DaoMessagingRepository(dbs);
     final now = DateTime.utc(2026, 12);
     for (final (workspaceId, userId, role) in [
@@ -65,7 +64,7 @@ void main() {
     }
     engine = RebacEngine(
       repository: tuples,
-      membership: ServerRebacMembershipLookup(members: members, agents: agents),
+      membership: ServerRebacMembershipLookup(members: members),
     );
     spaceAccess = SpaceRepoAccess(
       dbs: dbs,
@@ -103,7 +102,7 @@ void main() {
   });
 
   Future<String> openSpace(String name, {String by = ann}) async =>
-      (await messaging.createSpace(ws, name, const [], createdByUserId: by)).id;
+      (await messaging.createSpace(ws, name, createdByUserId: by)).id;
 
   /// A space only [by] holds: the workspace seat every new space gets is
   /// removed, as `messaging.createSpace` does for a private one.
@@ -297,10 +296,10 @@ void main() {
       expect(seen.last, isTrue);
     });
 
-    test('a folder cannot be shared with a team or an agent', () {
+    test('a folder cannot be shared with a space or another folder', () {
       for (final subject in [
-        RebacSubject.teamMembers('t1'),
-        RebacSubject.agent('a1'),
+        RebacSubject.space('s1'),
+        RebacSubject.spaceFolder('f2'),
       ]) {
         expect(
           () => RebacSchema.standard.validateGrantSubject(

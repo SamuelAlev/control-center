@@ -1,7 +1,8 @@
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/utils/avatar_initials.dart';
@@ -40,32 +41,31 @@ class ThreadIndicator extends ConsumerWidget {
 
   /// A participant's display name, for the avatar's initials and its tooltip.
   ///
-  /// Agents first (the common speaker in a thread), then the user directory.
-  /// Falls back to a short id rather than an empty circle while either is
-  /// still loading.
+  /// An agent by its conversation's title, a person from the user
+  /// directory. Falls back to a short id rather than an empty circle while
+  /// the directory is still loading.
   String _displayName(WidgetRef ref, String principalId) {
-    final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    // Name only. The agent roster and the user directory both re-emit the
-    // whole collection; a status tick on one agent used to rebuild every
-    // thread row in the open feed.
-    final agentName = workspaceId == null
-        ? null
-        : ref.watch(
-            workspaceAgentsProvider(workspaceId).select(
-              (async) => async.asData?.value
-                  .where((agent) => agent.id == principalId)
-                  .firstOrNull
-                  ?.name,
-            ),
-          );
+    if (AgentPrincipal.tryFromId(principalId) case final agent?) {
+      final workspaceId = ref.watch(activeWorkspaceIdProvider);
+      final title = workspaceId == null
+          ? null
+          : ref
+                .watch(
+                  conversationByIdProvider((
+                    workspaceId: workspaceId,
+                    conversationId: agent.conversationId,
+                  )),
+                )
+                .value
+                ?.title;
+      return title ?? AppLocalizations.of(ref.context).agent;
+    }
+    // Name only: the user directory re-emits the whole collection.
     final userName = ref.watch(
       usersByIdProvider.select(
         (async) => async.asData?.value[principalId]?.displayName,
       ),
     );
-    if (agentName != null) {
-      return agentName;
-    }
     if (userName != null) {
       return userName;
     }

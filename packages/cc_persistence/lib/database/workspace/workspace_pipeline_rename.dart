@@ -35,7 +35,6 @@ extension _PipelineRename on WorkspaceDatabase {
         'template_snapshot_json',
         'pipeline_snapshot_json',
       ),
-      ('orchestrations', 'pipeline_template_id', 'pipeline_id'),
     ];
     for (final (table, from, to) in renamedColumns) {
       if (await _hasColumn(table, from) && !await _hasColumn(table, to)) {

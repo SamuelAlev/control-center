@@ -2,22 +2,22 @@
 title: Konteks alat dan mode kode
 description: Alasan agen melihat sekumpulan kecil alat langsung di awal, cara prompt caching tetap hangat, dan cara skrip mode kode memanggil alat dengan aman di dalam proses yang terkunci.
 slug: id-ID/panduan-pengguna/konsep/mode-kode
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Mengirim semua ~200 alat Control Center pada setiap giliran membuang token dan menurunkan akurasi model (akurasi pemilihan turun di atas ~30–50 alat karena deskripsi yang tumpang-tindih). Control Center mengatasi keduanya dengan **kumpulan alat langsung yang kecil**, **pemuatan yang ramah prompt-cache**, dan **mode kode (`repl`)**.
 
 ## Alat langsung, khusus skrip, dan tertunda
 
-1. **Kumpulan langsung (~15 alat):** alat file dan shell inti (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, serta kata kerja deliverable dari mode tersebut. Selalu dikirim penuh.
+1. **Kumpulan langsung (~15 alat):** alat file dan shell inti (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, serta kata kerja deliverable dari mode tersebut — selalu dikirim penuh.
 2. **Alat khusus skrip (saat `repl` tersedia):** dijangkau di dalam skrip JavaScript melalui `tools.<name>(args)`. Skemanya tidak pernah sampai ke prompt model, sehingga menghemat token dan menjaga hasil antara tetap di luar konteks.
-3. **Alat tertunda (dimuat saat pertama dipakai):** alat yang tidak boleh dipanggil skrip (persetujuan, delegasi, skill, kebijakan, `eval`, `compact`) muncul hanya dengan nama dan dimuat sesuai permintaan melalui `search_tools` (harness bawaan) atau panggilan langsung pertama. Dengan `--tool-deferral=off`, penundaan dimatikan, sedangkan khusus skrip tetap khusus skrip.
+3. **Alat tertunda (dimuat saat pertama dipakai):** alat yang tidak boleh dipanggil skrip (persetujuan, mulai run, skill, kebijakan, `eval`, `compact`) hanya muncul dengan nama dan dimuat sesuai permintaan melalui `search_tools` (harness bawaan) atau panggilan langsung pertama. Dengan `--tool-deferral=off`, penundaan dimatikan, sedangkan khusus skrip tetap khusus skrip.
 
 Klien MCP eksternal selalu melihat `tools/list` lengkap (hanya run agen yang dimulai Control Center yang menerima permukaan `repl` yang dipangkas).
 
 ## Cache prompt
 
-Prompt cache penyedia mencocokkan awalan byte yang persis (pembacaannya sekitar 10% dari token baru dan menghemat batas laju di Anthropic). Untuk menjaga tingkat hit tetap tinggi, harness **hanya menambahkan**: pesan baru di akhir dan skema alat yang baru dimuat *setelah* blok alat yang di-cache. Alat dan prompt sistem di-cache selama satu jam; subagen dengan bentuk yang sama menunda startup agar saudaranya membaca entri cache milik anak pertama alih-alih membangunnya ulang.
+Cache prompt penyedia mencocokkan awalan byte yang persis (membacanya sekitar 10% dari biaya token baru dan menghemat batas laju di Anthropic). Untuk menjaga tingkat hit tetap tinggi, harness **hanya menambahkan**: pesan baru di akhir dan skema alat yang baru dimuat *setelah* blok alat yang di-cache. Alat dan prompt sistem di-cache selama satu jam; percakapan anak dengan bentuk yang sama menunda startup agar saudaranya membaca entri cache milik anak pertama alih-alih membangunnya ulang.
 
 ## Mode kode (`repl`)
 

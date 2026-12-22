@@ -6,24 +6,20 @@ import 'package:cc_domain/cc_domain.dart'
         GoalNotActiveSegmentException,
         GoalRefusedException,
         ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/worktree_fingerprint_port.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/peer_ask_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
@@ -43,7 +39,10 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dar
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
+import 'package:cc_infra/src/dispatch/agent_bus_wakes.dart';
 import 'package:cc_infra/src/dispatch/goal_activity.dart';
 import 'package:cc_infra/src/dispatch/goal_owed_work.dart';
 import 'package:cc_infra/src/dispatch/goal_progress.dart';
@@ -55,15 +54,20 @@ import 'package:cc_infra/src/dispatch/wake_queue_service.dart';
 import 'package:test/test.dart';
 
 import 'fake_wake_repository.dart';
+import 'wake_test_kit.dart' show KitConversations;
 
 const _ws = 'ws-1';
 const _space = 'sp-1';
 const _conv = 'conv-1';
-const _agent = 'agent-1';
 const _person = 'user-1';
+final _sonnet = RunSettings(
+  adapterId: 'claude-code',
+  modelId: 'claude-sonnet-5',
+);
+final _opus = RunSettings(adapterId: 'claude-code', modelId: 'claude-opus-5');
 
 /// Map-backed goal rows with the store's semantics: workspace-scoped reads,
-/// a whole-row compare-and-set, one active goal per agent.
+/// a whole-row compare-and-set, one active goal per conversation.
 class _Goals implements AgentGoalRunRepository {
   final goals = <String, AgentGoalRun>{};
 
@@ -90,14 +94,14 @@ class _Goals implements AgentGoalRunRepository {
       goals.values.where((g) => !g.status.isTerminal).toList();
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async => goals.values
       .where(
         (g) =>
             g.workspaceId == workspaceId &&
-            g.agentId == agentId &&
+            g.conversationId == conversationId &&
             g.status == AgentGoalStatus.active,
       )
       .firstOrNull;
@@ -193,12 +197,12 @@ class _Goals implements AgentGoalRunRepository {
       (g) =>
           g.id != goal.id &&
           g.workspaceId == goal.workspaceId &&
-          g.agentId == goal.agentId &&
+          g.conversationId == goal.conversationId &&
           g.status == AgentGoalStatus.active,
     )) {
       throw GoalAlreadyActiveException(
         workspaceId: goal.workspaceId,
-        agentId: goal.agentId,
+        conversationId: goal.conversationId,
       );
     }
   }
@@ -216,40 +220,6 @@ class _RunLogs implements AgentRunLogRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
-class _Agents implements AgentRepository {
-  final agents = <String, Agent>{
-    _agent: _agentNamed(_agent, 'Ada'),
-    'agent-2': _agentNamed('agent-2', 'Rita'),
-    'agent-3': _agentNamed('agent-3', 'Bo'),
-  };
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == _ws ? agents[id] : null;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(workspaceId == _ws ? agents.values.toList() : const []);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-Agent _agentNamed(
-  String id,
-  String name, {
-  AgentLifecycleStatus lifecycle = AgentLifecycleStatus.active,
-}) => Agent(
-  id: id,
-  name: name,
-  title: 'Engineer',
-  agentMdPath: '/tmp/$id.md',
-  workspaceId: _ws,
-  skills: AgentSkills(const []),
-  createdAt: DateTime.utc(2026),
-  lifecycleStatus: lifecycle,
-);
 
 class _Fingerprints implements WorktreeFingerprintPort {
   String? value = 'fp-0';
@@ -280,34 +250,11 @@ class _Rules implements WakeRuleRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// The agent's pending asks from the conversation.
-class _Asks implements PeerAskRepository {
-  final asks = <PeerAsk>[];
-
-  @override
-  Future<List<PeerAsk>> listPending(
-    String workspaceId, {
-    String? askerAgentId,
-    String? recipientAgentId,
-    String? askerConversationId,
-  }) async => [
-    for (final a in asks)
-      if (a.workspaceId == workspaceId &&
-          a.askerAgentId == askerAgentId &&
-          a.askerConversationId == askerConversationId)
-        a,
-  ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 WakeRule _rule(String id, WakeTrigger trigger, DateTime at) => WakeRule(
   id: id,
   workspaceId: _ws,
   spaceId: _space,
   conversationId: _conv,
-  agentId: _agent,
   trigger: trigger,
   note: 'check again',
   costCapMicros: 1000000,
@@ -315,18 +262,6 @@ WakeRule _rule(String id, WakeTrigger trigger, DateTime at) => WakeRule(
   origin: WakeRuleOrigin.agent,
   createdAt: at,
   updatedAt: at,
-);
-
-PeerAsk _ask(String id, DateTime at) => PeerAsk(
-  id: id,
-  workspaceId: _ws,
-  askerAgentId: _agent,
-  askerConversationId: _conv,
-  askerSpaceId: _space,
-  recipientAgentId: 'agent-2',
-  questionHash: 'q-$id',
-  createdAt: at,
-  expiresAt: at.add(const Duration(days: 2)),
 );
 
 class _NoTimer implements Timer {
@@ -355,12 +290,13 @@ class _World {
         workspaceActive: (ws) async => ws == _ws,
         conversationSpace: (ws, conv) async =>
             ws == _ws && conv == _conv ? _space : null,
-        agent: agents.getById,
+        isChild: (ws, conv) async => false,
+        targetRefusal: (ws, conv, role) async => refusal,
         isMember: (ws, user) async => true,
         takenOver: (ws, space) async => false,
-        budgetBlocked: (ws, agent) async => budgetBlocked,
+        budgetBlocked: (ws) async => budgetBlocked,
         liveSessions: (_) => const [],
-        hasLiveRun: (ws, conv, agentId) async => liveRun(agentId),
+        hasLiveRun: (ws, conv, role) async => liveRun(conv, role),
         dispatch: (run) => supervisor.dispatchWakeRun(run, _plain),
         postSystemRow:
             ({
@@ -400,17 +336,16 @@ class _World {
             required workspaceId,
             required spaceId,
             required conversationId,
-            required agentId,
             required contract,
           }) async {
             checkRuns++;
-            checkStarts.add(agentId);
+            checkStarts.add(conversationId);
             checksRunning++;
             maxChecksRunning = checksRunning > maxChecksRunning
                 ? checksRunning
                 : maxChecksRunning;
             try {
-              await (checkGates[agentId] ?? checkGate)?.future;
+              await (checkGates[conversationId] ?? checkGate)?.future;
               return checkOutcome();
             } finally {
               checksRunning--;
@@ -418,7 +353,8 @@ class _World {
           },
       fingerprintOf: progress.fingerprintOf,
       spaceCheckerOf: (ws, space) async => spaceChecker,
-      agents: agents,
+      mainSettingsOf: (ws, conv) async => mainSettings,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
     );
     supervisor = GoalSupervisor(
@@ -428,15 +364,13 @@ class _World {
       owedWork: GoalOwedWork(
         wakes: wakes,
         rules: rules,
-        asks: asks,
-        openDelegations:
-            (ws, {required conversationId, required agentId}) async =>
-                delegations,
+        conversations: conversations,
+        openDelegations: (ws, {required conversationId}) async => delegations,
       ),
-      agents: agents,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
       todos: null,
-      hasLiveRun: (ws, conv, agentId) async => liveRun(agentId),
+      hasLiveRun: (ws, conv, role) async => liveRun(conv, role),
       eventBus: bus,
     );
     queue
@@ -449,10 +383,18 @@ class _World {
   final goals = _Goals();
   final wakes = FakeWakeRepository();
   final runLogs = _RunLogs();
-  final agents = _Agents();
   final fingerprints = _Fingerprints();
   final rules = _Rules();
-  final asks = _Asks();
+  late final conversations = KitConversations({
+    _conv: Conversation(
+      id: _conv,
+      workspaceId: _ws,
+      spaceId: _space,
+      title: 'goal',
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    ),
+  });
   final activity = RunToolActivity();
   late final DomainEventBus bus;
   late final WakeQueueService queue;
@@ -468,8 +410,21 @@ class _World {
   final settled = <GoalSettled>[];
   List<String> delegations = const [];
   bool budgetBlocked = false;
+
+  /// Why the queue cannot run the target now (a skip kind), or null.
+  String? refusal;
   GoalStartRefs? startRefs;
-  String? spaceChecker;
+  RunSettings? spaceChecker;
+
+  /// What the conversation's orchestrator runs on.
+  RunSettings? mainSettings = _sonnet;
+
+  /// The model ids the workspace cannot run.
+  final unavailableModels = <String>{};
+
+  /// Whether the workspace can run [settings].
+  Future<bool> modelAvailable(String workspaceId, RunSettings settings) async =>
+      !unavailableModels.contains(settings.modelId);
   int checkRuns = 0;
   int checksRunning = 0;
   int maxChecksRunning = 0;
@@ -477,10 +432,10 @@ class _World {
   /// While set, every check run waits for it.
   Completer<void>? checkGate;
 
-  /// Per agent, in place of [checkGate].
+  /// Per conversation, in place of [checkGate].
   final checkGates = <String, Completer<void>>{};
 
-  /// The agents whose checks started, in order.
+  /// The conversations whose checks started, in order.
   final checkStarts = <String>[];
 
   /// A read-only run is refused the way a backend that cannot hold a run to
@@ -494,8 +449,28 @@ class _World {
   var _runSeq = 0;
 
   /// Live runs: their run log is active.
-  bool liveRun(String agentId) =>
-      runLogs.logs.values.any((l) => l.agentId == agentId && l.isActive);
+  bool liveRun(String conversationId, RunRole role) => runLogs.logs.values.any(
+    (l) =>
+        l.conversationId == conversationId && l.runRole == role && l.isActive,
+  );
+
+  /// Adds a running child conversation [id] the goal's conversation
+  /// started.
+  void working(String id) => conversations.byId[id] = Conversation(
+    id: id,
+    workspaceId: _ws,
+    spaceId: _space,
+    title: id,
+    parentConversationId: _conv,
+    spawnDepth: 1,
+    subAgentState: SubAgentState.running,
+    task: 'look into it',
+    createdAt: now,
+    updatedAt: now,
+  );
+
+  /// Forgets every child conversation.
+  void clearChildren() => conversations.byId.removeWhere((_, c) => c.isChild);
 
   Future<String?> _plain(WakeDispatchRequest run) async {
     if (refuseReadOnly && run.readOnly) {
@@ -506,7 +481,7 @@ class _World {
     runIds.add(id);
     runLogs.logs[id] = AgentRunLog(
       id: id,
-      agentId: run.agentId,
+      runRole: run.runRole,
       workspaceId: run.workspaceId,
       conversationId: run.conversationId,
       spaceId: run.spaceId,
@@ -547,7 +522,6 @@ class _World {
       workspaceId: _ws,
       spaceId: _space,
       conversationId: _conv,
-      agentId: _agent,
       userText: text,
       requestedByUserId: _person,
     );
@@ -581,10 +555,10 @@ class _World {
     }
     bus.publish(
       AgentRunSettled(
-        agentId: log.agentId,
+        role: log.runRole,
         workspaceId: _ws,
         spaceId: _space,
-        conversationId: _conv,
+        conversationId: log.conversationId,
         runId: runId,
         status: ok ? RunStatus.completed : RunStatus.error,
         endReason: reason,
@@ -603,7 +577,6 @@ class _World {
   Future<AgentGoalRun> claim({List<GoalClaimEvidence> evidence = const []}) =>
       supervisor.claimCompletion(
         _ws,
-        _agent,
         conversationId: _conv,
         callingRunId: goal.activeRunId,
         summary: 'done',
@@ -693,7 +666,6 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
           userText: 'two',
           requestedByUserId: _person,
         ),
@@ -709,7 +681,6 @@ void main() {
             workspaceId: _ws,
             spaceId: _space,
             conversationId: _conv,
-            agentId: _agent,
             userText: body,
             requestedByUserId: _person,
           ),
@@ -733,7 +704,6 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
         objective: 'Ship the release notes',
         contract: null,
         costCapMicros: 2000000,
@@ -844,7 +814,6 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
           reason: WakeReason.peerReply,
           payload: 'here is the answer',
           dedupKey: 'reply-1',
@@ -887,19 +856,15 @@ void main() {
       expect(w.goal.hold, GoalHold.waiting);
       // The ticket it delegated from this conversation completed.
       await w.queue.enqueueAndDeliver(
-        childCompletedWake(
+        ticketSettledWake(
           id: 'ticket-T-1-settled',
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          delegatorAgentId: _agent,
-          workerAgentId: 'agent-2',
-          workerName: 'Bo',
+          ticketId: 'T-1',
           status: 'completed',
-          dedupKey: 'ticket:T-1:settled',
           now: w.now,
           payload: 'Done: three unused indexes.',
-          ticketId: 'T-1',
         ),
       );
       await w.pump();
@@ -990,37 +955,45 @@ void main() {
       expect(w.checkRuns, 1);
     });
 
-    for (final (label, block) in [
-      ('a paused agent', 'agent_paused'),
-      ('a budget block', 'budget_blocked'),
-    ]) {
-      test('a segment wake that expires waiting out $label stops the goal for '
-          'a person, naming the kind', () async {
-        await w.start('ship it');
-        w.fingerprints.value = 'fp-1';
-        await w.settle('run-1', calls: const [_bash]);
-        expect(w.openGoalWakes(), hasLength(1));
-        if (block == 'agent_paused') {
-          w.agents.agents[_agent] = _agentNamed(
-            _agent,
-            'Ada',
-            lifecycle: AgentLifecycleStatus.paused,
-          );
-        } else {
-          w.budgetBlocked = true;
-        }
-        await w.advance(WakeQueueService.quietWindow);
-        expect(w.dispatched, hasLength(1));
-        expect(w.goal.status, AgentGoalStatus.active);
-        await w.advance(const Duration(days: 7, minutes: 2));
-        expect(w.dispatched, hasLength(1));
-        expect(w.goal.status, AgentGoalStatus.paused);
-        expect(w.goal.hold, GoalHold.needsReview);
-        expect(w.goal.holdDetail, '${GoalHoldDetails.wakeSkipped}: $block');
-        expect(w.openGoalWakes(), isEmpty);
-        expect(w.settled.last.status, AgentGoalStatus.paused);
-      });
-    }
+    test('a segment wake that expires waiting out a budget block stops the '
+        'goal for a person, naming the kind', () async {
+      await w.start('ship it');
+      w.fingerprints.value = 'fp-1';
+      await w.settle('run-1', calls: const [_bash]);
+      expect(w.openGoalWakes(), hasLength(1));
+      w.budgetBlocked = true;
+      await w.advance(WakeQueueService.quietWindow);
+      expect(w.dispatched, hasLength(1));
+      expect(w.goal.status, AgentGoalStatus.active);
+      await w.advance(const Duration(days: 7, minutes: 2));
+      expect(w.dispatched, hasLength(1));
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.hold, GoalHold.needsReview);
+      expect(
+        w.goal.holdDetail,
+        '${GoalHoldDetails.wakeSkipped}: budget_blocked',
+      );
+      expect(w.openGoalWakes(), isEmpty);
+      expect(w.settled.last.status, AgentGoalStatus.paused);
+    });
+
+    test('a segment wake of a conversation without a model is skipped at '
+        'once: nothing waits for a model, and a person is asked', () async {
+      await w.start('ship it');
+      w.fingerprints.value = 'fp-1';
+      await w.settle('run-1', calls: const [_bash]);
+      expect(w.openGoalWakes(), hasLength(1));
+      w.refusal = 'run_settings_missing';
+      await w.advance(WakeQueueService.quietWindow);
+      expect(w.dispatched, hasLength(1));
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.hold, GoalHold.needsReview);
+      expect(
+        w.goal.holdDetail,
+        '${GoalHoldDetails.wakeSkipped}: run_settings_missing',
+      );
+      expect(w.openGoalWakes(), isEmpty);
+    });
 
     test('a segment that settles before its dispatch returned is counted '
         'once, as its own segment', () async {
@@ -1048,6 +1021,7 @@ void main() {
       expect(w.goal.hold, GoalHold.byPerson);
       expect(w.openGoalWakes(), isEmpty);
       expect(w.settled, isEmpty);
+      expect(w.said.last, contains('its run was stopped'));
     });
 
     test(
@@ -1135,7 +1109,6 @@ void main() {
       workspaceId: workspaceId,
       spaceId: _space,
       conversationId: _conv,
-      agentId: _agent,
       reason: WakeReason.goalContinuation,
       payload: '',
       detail: WakeDetail(goalId: goalId),
@@ -1192,14 +1165,13 @@ void main() {
     const contracted =
         'ship it\n\n## Success criteria\n- the tests pass\n- no API removed';
 
-    test('another agent, or a run that is not the active segment, is '
+    test('another conversation, or a run that is not the active segment, is '
         'refused', () async {
       await w.start('ship it');
       expect(
         () => w.supervisor.claimCompletion(
           _ws,
-          'agent-2',
-          conversationId: _conv,
+          conversationId: 'conv-2',
           callingRunId: 'run-1',
           summary: 'done',
           evidence: const [],
@@ -1209,7 +1181,6 @@ void main() {
       expect(
         () => w.supervisor.claimCompletion(
           _ws,
-          _agent,
           conversationId: _conv,
           callingRunId: 'run-other',
           summary: 'done',
@@ -1220,7 +1191,6 @@ void main() {
       expect(
         () => w.supervisor.claimCompletion(
           'ws-2',
-          _agent,
           conversationId: _conv,
           callingRunId: 'run-1',
           summary: 'done',
@@ -1306,7 +1276,7 @@ void main() {
 
     test('checks pass, the review is a fresh, read-only, capped run of the '
         'checker, and its pass completes the goal with its cost', () async {
-      w.spaceChecker = 'agent-2';
+      w.spaceChecker = _opus;
       await w.start('ship it --check "make test"');
       w.checkOutcome = () => GoalChecksOutcome(
         status: GoalChecksStatus.ran,
@@ -1317,7 +1287,9 @@ void main() {
       expect(w.checkRuns, 1);
       await w.advance(WakeQueueService.quietWindow);
       final review = w.dispatched.last;
-      expect(review.agentId, 'agent-2');
+      expect(review.runRole, RunRole.checker);
+      expect(review.goalId, w.goal.id);
+      expect(w.goal.verification!.reviewer, _opus);
       expect(review.wakeContext.wakeReason, WakeReason.goalReview);
       expect(review.readOnly, isTrue);
       expect(review.freshHistory, isTrue);
@@ -1339,7 +1311,7 @@ void main() {
       expect(w.goal.costMicros, spent + 300);
       expect(w.goal.verification!.verdict!.verdict, GoalVerdictOutcome.pass);
       expect(w.settled.last.status, AgentGoalStatus.completed);
-      expect(w.said.last, contains('verified by Rita'));
+      expect(w.said.last, contains('verified by claude-code/claude-opus-5'));
     });
 
     test('a server stop under a claiming segment starts no check and no wake; '
@@ -1360,6 +1332,48 @@ void main() {
       expect(w.checkRuns, 1);
       await w.advance(WakeQueueService.quietWindow);
       expect(w.dispatched.last.wakeContext.wakeReason, WakeReason.goalReview);
+    });
+
+    test('an archive during verification pauses the goal for a person and '
+        'counts no failed round: the review wake it cancels leaves the claim '
+        'pending, and the review run it stops gives no verdict', () async {
+      await w.start('ship it --check "make test"');
+      await claimAndEnd();
+      expect(w.goal.hold, GoalHold.verifying);
+      final rounds = w.goal.verificationRounds;
+      await w.queue.cancelWhere(
+        _ws,
+        conversationId: _conv,
+        reason: WakeStateReasons.conversationArchived,
+      );
+      await pumpEventQueue();
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.holdDetail, GoalHoldDetails.claimPending);
+      expect(w.goal.verificationRounds, rounds);
+      expect(w.goal.consecutiveFailures, 0);
+      expect(w.openGoalWakes(), isEmpty);
+    });
+
+    test('an archive that stops a live review run pauses the goal for a '
+        'person as a cancelled review wake does: the claim stays pending, the '
+        'run gives no verdict, its cost counts and no round fails', () async {
+      await w.start('ship it --check "make test"');
+      await claimAndEnd();
+      await w.advance(WakeQueueService.quietWindow);
+      final rounds = w.goal.verificationRounds;
+      final spent = w.goal.costMicros;
+      await w.settle(w.runIds.last, cost: 40, reason: RunEndReason.archived);
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.hold, GoalHold.byPerson);
+      expect(w.goal.holdDetail, GoalHoldDetails.claimPending);
+      expect(w.goal.verification!.reviewRunId, isNull);
+      expect(w.goal.verification!.verdict, isNull);
+      expect(w.goal.costMicros, spent + 40);
+      expect(w.goal.verificationRounds, rounds);
+      expect(w.goal.consecutiveFailures, 0);
+      expect(w.openGoalWakes(), isEmpty);
+      expect(w.said.last, contains('its conversation was archived'));
+      expect(w.said.last, isNot(contains('stopped')));
     });
 
     test('a server stop under a review run starts no check and no wake; the '
@@ -1663,6 +1677,39 @@ void main() {
       },
     );
 
+    test("an archive is no failure: its cancel of the next segment's wake "
+        'pauses the goal for a person, and nothing of it stays open', () async {
+      await w.start('ship it');
+      w.fingerprints.value = 'fp-1';
+      await w.settle('run-1');
+      expect(w.openGoalWakes(), hasLength(1));
+      await w.queue.cancelWhere(
+        _ws,
+        conversationId: _conv,
+        reason: WakeStateReasons.conversationArchived,
+      );
+      await pumpEventQueue();
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.hold, GoalHold.needsReview);
+      expect(w.goal.holdDetail, 'wake_skipped: conversation_archived');
+      expect(w.goal.consecutiveFailures, 0);
+      expect(w.openGoalWakes(), isEmpty);
+    });
+
+    test("an archive's stop of a live segment pauses the goal as a person's "
+        'stop does, without counting a failure', () async {
+      await w.start('ship it');
+      await w.claim();
+      await w.settle('run-1', reason: RunEndReason.archived);
+      expect(w.goal.status, AgentGoalStatus.paused);
+      expect(w.goal.hold, GoalHold.byPerson);
+      expect(w.goal.consecutiveFailures, 0);
+      expect(w.openGoalWakes(), isEmpty);
+      // Said as an archive, not as a stop.
+      expect(w.said.last, contains('its conversation was archived'));
+      expect(w.said.last, isNot(contains('stopped')));
+    });
+
     test('a lost write re-reads: a pause that lands first stands', () async {
       await w.start('ship it');
       w.fingerprints.value = 'fp-1';
@@ -1749,22 +1796,25 @@ void main() {
       expect(w.goal.verification!.verdict!.verdict, GoalVerdictOutcome.pass);
     });
 
-    for (final (label, change) in [
-      ('deleted', (_Agents a) => a.agents.remove('agent-2')),
+    for (final (label, setUp) in [
       (
-        'archived',
-        (_Agents a) => a.agents['agent-2'] = _agentNamed(
-          'agent-2',
-          'Rita',
-          lifecycle: AgentLifecycleStatus.archived,
-        ),
+        'a space checker the workspace cannot run',
+        (_World w) {
+          w.spaceChecker = _opus;
+          w.unavailableModels.add(_opus.modelId);
+        },
+      ),
+      (
+        'no model anywhere',
+        (_World w) {
+          w.mainSettings = null;
+        },
       ),
     ]) {
-      test('finding 4: a checker that is $label ends the verification at '
-          'once for a person; no other reviewer is woken', () async {
-        w.spaceChecker = 'agent-2';
+      test('finding 4: $label ends the verification at once for a person; '
+          'no other model reviews it', () async {
         await w.start('ship it');
-        change(w.agents);
+        setUp(w);
         await claimAndEnd();
         expect(w.goal.status, AgentGoalStatus.paused);
         expect(w.goal.hold, GoalHold.needsReview);
@@ -1772,15 +1822,40 @@ void main() {
         expect(w.openGoalWakes(), isEmpty);
         await w.advance(const Duration(minutes: 5));
         expect(w.dispatched, hasLength(1));
-        // Back: the resume verifies the same claim with that checker.
-        w.agents.agents['agent-2'] = _agentNamed('agent-2', 'Rita');
+        // Back: the resume verifies the same claim.
+        w
+          ..unavailableModels.clear()
+          ..mainSettings = _sonnet;
         await w.supervisor.resumeGoal(_ws, w.goal.id);
         await w.supervisor.verificationsDone();
         await w.advance(WakeQueueService.quietWindow);
-        expect(w.dispatched.last.agentId, 'agent-2');
+        expect(w.dispatched.last.runRole, RunRole.checker);
         expect(w.dispatched.last.wakeContext.wakeReason, WakeReason.goalReview);
       });
     }
+
+    test('a --checker model the workspace cannot run is refused at the '
+        'start; one it can is the review\'s model', () async {
+      w.unavailableModels.add('claude-opus-5');
+      await expectLater(
+        w.start('ship it --checker claude-code/claude-opus-5'),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.code,
+            'code',
+            startsWith('goal_'),
+          ),
+        ),
+      );
+      expect(w.goals.goals, isEmpty);
+      w.unavailableModels.clear();
+      await w.start('ship it --checker claude-code/claude-opus-5');
+      expect(w.goal.checker, _opus);
+      await claimAndEnd();
+      await w.advance(WakeQueueService.quietWindow);
+      expect(w.dispatched.last.runRole, RunRole.checker);
+      expect(w.goal.verification!.reviewer, _opus);
+    });
 
     test('findings 4 and 6: a review its backend cannot hold to reading is '
         'refused before a run exists and ends the verification for a '
@@ -1835,7 +1910,6 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
           reason: WakeReason.peerMessage,
           payload: 'later',
           dedupKey: 'peer-1',
@@ -1846,7 +1920,7 @@ void main() {
       await w.queue.hold(
         _ws,
         conversationId: _conv,
-        agentId: _agent,
+        role: RunRole.agent,
         reason: WakeStateReasons.stopped,
       );
       expect((await w.wakes.getById(_ws, 'peer-1'))!.state, WakeState.held);
@@ -1856,11 +1930,12 @@ void main() {
     });
 
     test(
-      'finding 5 (review 4a, 4): a long wait on one unchanged ask doubles '
+      'finding 5 (review 4a, 4): a long wait on one unchanged child conversation '
+      'doubles '
       'the fallback and stops only after 24 hours, not after six waits',
       () async {
         await w.start('ship it');
-        w.asks.asks.add(_ask('ask-1', w.now));
+        w.working('scout-1');
         final start = w.now;
         final fallbacks = <int>[];
         for (var i = 0; i < 20; i++) {
@@ -1915,10 +1990,10 @@ void main() {
         ),
       ),
       (
-        'a new ask each segment',
-        (w, i) => w.asks.asks
-          ..clear()
-          ..add(_ask('ask-$i', w.now)),
+        'a new child conversation each segment',
+        (w, i) => w
+          ..clearChildren()
+          ..working('scout-$i'),
       ),
     ]) {
       test(
@@ -1959,17 +2034,17 @@ void main() {
         'goal; the progress starts the stretch over', () async {
       await w.start('ship it');
       for (var i = 0; i < 5; i++) {
-        w.asks.asks
-          ..clear()
-          ..add(_ask('ask-$i', w.now));
+        w
+          ..clearChildren()
+          ..working('scout-$i');
         await w.settle(w.runIds.last);
         final delay = w.openGoalWakes().single.notBefore.difference(w.now);
         await w.advance(delay + const Duration(seconds: 1));
       }
       expect(w.goal.progressMarks!.waits, 5);
-      w.asks.asks
-        ..clear()
-        ..add(_ask('ask-5', w.now));
+      w
+        ..clearChildren()
+        ..working('scout-5');
       w.fingerprints.value = 'fp-1';
       await w.settle(w.runIds.last, calls: const [_edit]);
       expect(w.goal.status, AgentGoalStatus.active);
@@ -2049,18 +2124,17 @@ void main() {
     test("finding 4: the sweep never waits for a goal's checks, and at most "
         '${GoalVerifier.maxConcurrentChecks} check runs go at once', () async {
       final contract = GoalContract(checks: [GoalCheck(run: 'make test')]);
-      for (final (id, agent) in [
-        ('g-a', 'agent-1'),
-        ('g-b', 'agent-2'),
-        ('g-c', 'agent-3'),
+      for (final (id, conversation) in [
+        ('g-a', 'conv-a'),
+        ('g-b', 'conv-b'),
+        ('g-c', 'conv-c'),
       ]) {
         await w.goals.upsert(
           AgentGoalRun(
             id: id,
             workspaceId: _ws,
             spaceId: _space,
-            conversationId: _conv,
-            agentId: agent,
+            conversationId: conversation,
             userText: 'ship $id',
             costCapMicros: 50000000,
             requestedByUserId: _person,
@@ -2164,13 +2238,12 @@ void main() {
     test('finding 14: while another workspace waits, one workspace runs at '
         'most one check; waiting checks go round-robin by workspace', () async {
       final contract = GoalContract(checks: [GoalCheck(run: 'make test')]);
-      AgentGoalRun verifying(String id, String ws, String agent) =>
+      AgentGoalRun verifying(String id, String ws, String conversation) =>
           AgentGoalRun(
             id: id,
             workspaceId: ws,
             spaceId: _space,
-            conversationId: _conv,
-            agentId: agent,
+            conversationId: conversation,
             userText: 'ship $id',
             costCapMicros: 50000000,
             requestedByUserId: _person,
@@ -2184,11 +2257,15 @@ void main() {
             createdAt: w.now,
             updatedAt: w.now,
           );
-      for (final agent in ['a1', 'a2', 'a3', 'b1']) {
-        w.checkGates[agent] = Completer<void>();
+      for (final conversation in ['a1', 'a2', 'a3', 'b1']) {
+        w.checkGates[conversation] = Completer<void>();
       }
-      for (final (id, agent) in [('g-1', 'a1'), ('g-2', 'a2'), ('g-3', 'a3')]) {
-        await w.goals.upsert(verifying(id, _ws, agent));
+      for (final (id, conversation) in [
+        ('g-1', 'a1'),
+        ('g-2', 'a2'),
+        ('g-3', 'a3'),
+      ]) {
+        await w.goals.upsert(verifying(id, _ws, conversation));
       }
       await w.supervisor.sweep();
       await w.pump();
@@ -2217,19 +2294,15 @@ void main() {
     Future<void> ticketDone(String ticket, List<String> left) async {
       w.delegations = left;
       await w.queue.enqueueAndDeliver(
-        childCompletedWake(
+        ticketSettledWake(
           id: 'ticket-$ticket-settled',
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          delegatorAgentId: _agent,
-          workerAgentId: 'agent-2',
-          workerName: 'Bo',
+          ticketId: ticket,
           status: 'completed',
-          dedupKey: 'ticket:$ticket:settled',
           now: w.now,
           payload: 'Done.',
-          ticketId: ticket,
         ),
       );
       await w.pump();
@@ -2267,44 +2340,52 @@ void main() {
     }
 
     for (final firstProgressed in [true, false]) {
-      test('finding 3: seven asks answered one by one never stop the goal '
-          '(${firstProgressed ? 'with' : 'without'} progress in the first '
-          'segment): an answer is not new work', () async {
-        await w.start('ship it');
-        w.asks.asks.addAll([
-          for (var i = 1; i <= 7; i++) _ask('ask-$i', w.now),
-        ]);
-        if (firstProgressed) {
-          w.fingerprints.value = 'fp-1';
-          await w.settle('run-1', calls: const [_edit]);
-        } else {
-          await w.settle('run-1');
-        }
-        for (var answered = 1; answered < 7; answered++) {
-          final ask = w.asks.asks.removeAt(0);
-          await w.queue.enqueueAndDeliver(
-            Wake(
-              id: 'reply-${ask.id}',
+      test(
+        'finding 3: seven child conversations reporting one by one never stop the '
+        'goal (${firstProgressed ? 'with' : 'without'} progress in the '
+        'first segment): a report is not new work',
+        () async {
+          await w.start('ship it');
+          for (var i = 1; i <= 7; i++) {
+            w.working('scout-$i');
+          }
+          if (firstProgressed) {
+            w.fingerprints.value = 'fp-1';
+            await w.settle('run-1', calls: const [_edit]);
+          } else {
+            await w.settle('run-1');
+          }
+          for (var reported = 1; reported < 7; reported++) {
+            final child = 'scout-$reported';
+            await w.conversations.setSubAgentState(
               workspaceId: _ws,
-              spaceId: _space,
-              conversationId: _conv,
-              agentId: _agent,
-              reason: WakeReason.peerReply,
-              payload: 'the answer',
-              detail: WakeDetail(askId: ask.id, status: 'answered'),
-              dedupKey: 'ask:${ask.id}:reply',
-              notBefore: w.now,
-              createdAt: w.now,
-            ),
-          );
-          await w.pump();
-          await w.settle(w.runIds.last);
-          expect(w.goal.status, AgentGoalStatus.active);
-          expect(w.goal.hold, GoalHold.waiting);
-        }
-        expect(w.goal.progressMarks!.freshWaits, firstProgressed ? 0 : 1);
-        expect(w.goal.progressMarks!.owed, ['ask:ask-7']);
-      });
+              conversationId: child,
+              from: const {SubAgentState.running},
+              to: SubAgentState.idle,
+            );
+            await w.queue.enqueueAndDeliver(
+              childCompletedWake(
+                id: 'report-$child',
+                workspaceId: _ws,
+                spaceId: _space,
+                parentConversationId: _conv,
+                childConversationId: child,
+                childTitle: child,
+                childRunId: 'child-run-$reported',
+                status: 'completed',
+                answer: 'the answer',
+                now: w.now,
+              ),
+            );
+            await w.pump();
+            await w.settle(w.runIds.last);
+            expect(w.goal.status, AgentGoalStatus.active);
+            expect(w.goal.hold, GoalHold.waiting);
+          }
+          expect(w.goal.progressMarks!.freshWaits, firstProgressed ? 0 : 1);
+          expect(w.goal.progressMarks!.owed, ['child:scout-7']);
+        },
+      );
     }
 
     test('finding 3: one ticket finishing and another delegated is one fresh '
@@ -2346,7 +2427,6 @@ void main() {
             summary: 'Run make deploy',
             spaceId: _space,
             conversationId: _conv,
-            agentId: _agent,
             agentName: 'Ada',
             runId: 'run-1',
             occurredAt: w.now,
@@ -2387,7 +2467,6 @@ void main() {
             summary: 'Run make deploy',
             spaceId: _space,
             conversationId: _conv,
-            agentId: _agent,
             agentName: 'Ada',
             runId: 'run-other',
             occurredAt: w.now,
@@ -2410,7 +2489,6 @@ void main() {
             summary: 'Run make deploy',
             spaceId: _space,
             conversationId: _conv,
-            agentId: _agent,
             agentName: 'Ada',
             runId: 'run-1',
             occurredAt: w.now,
@@ -2438,7 +2516,6 @@ void main() {
           summary: 'Run make deploy',
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
           agentName: 'Ada',
           runId: 'run-1',
           occurredAt: w.now,
@@ -2466,7 +2543,6 @@ void main() {
       String waitId, {
       required String runId,
       String conversationId = _conv,
-      String agentId = _agent,
     }) => AgentAwaitingInput(
       workspaceId: _ws,
       waitId: waitId,
@@ -2474,8 +2550,6 @@ void main() {
       summary: 'Run make deploy',
       spaceId: _space,
       conversationId: conversationId,
-      agentId: agentId,
-      agentName: 'Ada',
       runId: runId,
       occurredAt: w.now,
     );
@@ -2483,7 +2557,7 @@ void main() {
     AgentInputResolved resolved(String waitId) =>
         AgentInputResolved(workspaceId: _ws, waitId: waitId, occurredAt: w.now);
 
-    /// Goal G of agent `a2` in `conv-2`, whose next segment's dispatch is
+    /// Goal G of `conv-2`, whose next segment's dispatch is
     /// parked (on credentials, the path lock) until [parked] completes.
     Future<Future<String?>> parkG(Completer<String?> parked) async {
       await w.goals.upsert(
@@ -2492,7 +2566,6 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: 'conv-2',
-          agentId: 'a2',
           userText: 'other work',
           costCapMicros: 50000000,
           requestedByUserId: _person,
@@ -2506,14 +2579,12 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: 'conv-2',
-          agentId: 'a2',
+          runRole: RunRole.agent,
           wakeContext: WakeContext(
             wakeReason: WakeReason.peerReply,
             startedByRunId: null,
           ),
           requestedByUserId: null,
-          mentionChain: [],
-          inReplyToAgentId: null,
           costCapMicros: null,
           expectedOutputSchema: null,
           freshHistory: false,
@@ -2526,22 +2597,17 @@ void main() {
     }
 
     AgentGoalRun goalH() =>
-        w.goals.goals.values.firstWhere((g) => g.agentId == _agent);
+        w.goals.goals.values.firstWhere((g) => g.conversationId == _conv);
 
     test('finding 4: a wait that waits for a parked dispatch delays no other '
         "goal's hold or its clearing", () async {
       await w.start('ship it');
       final parked = Completer<String?>();
       final dispatch = await parkG(parked);
-      // A run of G's agent in G's conversation that is not (yet) a segment:
+      // A run in G's conversation that is not (yet) a segment:
       // its lookup waits for G's attach, rightly.
       w.bus.publish(
-        approval(
-          'other',
-          runId: 'run-x',
-          conversationId: 'conv-2',
-          agentId: 'a2',
-        ),
+        approval('other', runId: 'run-x', conversationId: 'conv-2'),
       );
       await w.pump();
       w.bus.publish(approval('approval-h', runId: 'run-1'));

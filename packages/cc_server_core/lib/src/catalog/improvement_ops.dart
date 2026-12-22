@@ -223,7 +223,6 @@ Map<String, dynamic> improvementProposalToWire(
 }) => {
   'id': p.id,
   'workspace_id': p.workspaceId,
-  'agent_id': p.agentId,
   'space_id': ?p.spaceId,
   'conversation_id': ?p.conversationId,
   'goal_id': ?p.goalId,

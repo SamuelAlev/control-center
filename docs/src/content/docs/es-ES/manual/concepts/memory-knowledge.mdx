@@ -1,28 +1,26 @@
 ---
 title: Memoria y inteligencia de código
-description: Cómo se incorpora la memoria del espacio de trabajo (hechos, políticas y notas de trabajo) a los prompts de los agentes, y cómo el grafo de código, LSP, la búsqueda estructural y el depurador se complementan entre sí.
+description: Cómo llegan la memoria del espacio de trabajo (hechos, políticas, notas de trabajo) y la memoria del espacio a los prompts de los agentes, y cómo el grafo de código, LSP, la búsqueda estructural y el depurador se complementan entre sí.
 slug: es-ES/manual/conceptos/memoria-y-conocimiento
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center da a los agentes dos tipos de conocimiento duradero: **memoria** (lo que tu equipo decidió y aprendió) e **inteligencia de código** (lo que tu código define, llama y compila).
 
-## Memoria del espacio de trabajo: hechos, políticas y notas de trabajo
+## Memoria: hechos, políticas, memoria del espacio y notas de trabajo
 
 | Capa | Propósito | Cómo llega al prompt |
 | --- | --- | --- |
 | **Hechos** | Conocimiento con una puntuación de confianza (convenciones, resultados, decisiones) | Se busca mediante `search_memory` (más una pequeña lista de palabras clave al despachar) |
 | **Políticas** | Reglas que los agentes deben seguir, agrupadas por dominio | **Todas las políticas activas** se inyectan en cada despacho, sin filtrar |
-| **Memoria de trabajo** | Bloc de notas privado de cada agente | Se inyecta en el prompt de ese agente tal cual |
+| **Memoria del espacio** | Un texto Markdown por espacio, más los tickets y documentos adjuntos, escrito por personas y agentes | Cada ejecución del espacio lo recibe como datos: los primeros 12 000 caracteres, y el título, el estado y el extracto de cada adjunto que la persona de la ejecución puede leer |
+| **Notas de trabajo** | El bloc de notas de una conversación (`get_my_notes`, `update_my_notes`), que lee y escribe su agente | Se inyecta tal cual en las ejecuciones de la conversación |
 
 - **Historial en lugar de sobrescritura:** contradecir un hecho reemplaza el anterior en lugar de sobrescribirlo, manteniendo un registro de auditoría.
 - **Ámbito:** los dominios son de todo el espacio de trabajo o de un solo repositorio (los hechos con ámbito de repositorio tienen prioridad dentro de ese repositorio).
-- **Preámbulo de despacho:** incluye todas las políticas activas, la memoria de trabajo del agente y hasta 5 hechos coincidentes por palabras clave (~1.200 caracteres, solo para tareas de ≥20 caracteres). Los agentes llaman a `search_memory` para una recuperación híbrida por palabras clave y semántica (la recuperación semántica requiere que el modelo de embeddings esté instalado *antes* de escribir los hechos).
-- **Quién escribe:** los agentes escriben mediante `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` y `harmonize_memory`. Tras un objetivo verificado o un `/refine`, las **mejoras** propuestas esperan la aprobación humana.
-
-:::note[Permisos de lectura de memoria]
-Las lecturas de memoria son fail-open por defecto: si faltan entradas `memory_access_grant.*`, se asume `read`, mientras que las escrituras de políticas (`propose_policy`) requieren `write` explícito. Escribe una concesión `none` explícita si un rol no debe leer un dominio.
-:::
+- **Preámbulo de despacho:** incluye todas las políticas activas, la memoria del espacio, las notas de trabajo de la conversación y hasta 5 hechos que coinciden por palabras clave (~1.200 caracteres, solo para tareas de ≥20 caracteres). Los agentes llaman a `search_memory` para una recuperación híbrida por palabras clave y semántica (la recuperación semántica requiere que el modelo de embeddings esté instalado *antes* de escribir los hechos).
+- **Quién escribe:** los agentes escriben mediante `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` y `harmonize_memory`. Tras un objetivo verificado o un `/refine`, las **mejoras** propuestas esperan la aprobación humana. La memoria del espacio se escribe con `update_space_memory`, `attach_to_space_memory` y `detach_from_space_memory`.
+- **Memoria del espacio frente a memoria del espacio de trabajo:** los hechos y las políticas valen para todo el espacio de trabajo; la memoria del espacio recoge lo que un tema necesita en todas sus conversaciones. Consulta [Mantener una memoria del espacio](/es-ES/manual/guias/espacios/#mantener-una-memoria-del-espacio).
 
 ## Inteligencia de código: cuatro herramientas complementarias
 

@@ -4,35 +4,14 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
-import 'package:cc_domain/features/messaging/domain/services/peer_delegation_guards.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_provider.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
+import 'package:cc_domain/features/ticketing/domain/services/ticket_ai_start.dart';
 import 'package:uuid/uuid.dart';
-
-/// Resolves an agent's EFFECTIVE autonomy level in a space (the per-(space,
-/// agent) dial with the server default applied). Injected as a port so the
-/// pure ticket domain can enforce the delegation autonomy ceiling without
-/// depending on the space-autonomy store.
-typedef EffectiveAutonomyResolver =
-    Future<AutonomyLevel> Function({
-      required String workspaceId,
-      required String agentId,
-      String? spaceId,
-    });
-
-/// Resolves an agent's remaining budget envelope in micro-dollars. Null = the agent
-/// has no hard-stop budget policy (unlimited). Injected as a port so the pure
-/// ticket domain can enforce the budget-envelope guard without depending on
-/// the budget store.
-typedef RemainingBudgetResolver =
-    Future<int?> Function({
-      required String workspaceId,
-      required String agentId,
-    });
 
 /// Creates and drives **dumb** tickets through their lifecycle — pure
 /// issue-tracking metadata. Assignment records ownership but dispatches
@@ -50,8 +29,6 @@ class TicketWorkflowService {
     required this.repository,
     required this.eventBus,
     this.onWarn,
-    this.resolveEffectiveAutonomy,
-    this.resolveRemainingBudgetMicros,
   });
 
   /// Local persistence (mirror + overlay).
@@ -64,16 +41,6 @@ class TicketWorkflowService {
   /// (the desktop wires it to `AppLog`; the headless server to stdout / no-op).
   final void Function(String message)? onWarn;
 
-  /// Port for the autonomy-ceiling guard, read by `PeerDelegationGate`. Null
-  /// makes every agent hand-off refuse ("not configured"); production wiring
-  /// always supplies it.
-  final EffectiveAutonomyResolver? resolveEffectiveAutonomy;
-
-  /// Port for the budget-envelope guard, read by `PeerDelegationGate`. Null
-  /// makes every agent hand-off refuse ("not configured"); production wiring
-  /// always supplies it.
-  final RemainingBudgetResolver? resolveRemainingBudgetMicros;
-
   static const _uuid = Uuid();
 
   /// How many times a version-checked write is retried before giving up.
@@ -82,8 +49,9 @@ class TicketWorkflowService {
   /// Creates a ticket and publishes [TicketCreated] (+ [TicketAssigned] when
   /// it has an assignee).
   ///
-  /// [TicketAssigned] is now a pure audit signal — nothing dispatches on it.
-  /// Assignment records ownership only; agent work lives in conversations.
+  /// [TicketAssigned] is a pure audit signal — nothing dispatches on it.
+  /// Assignment records a person's ownership only; agent work lives in
+  /// conversations.
   Future<Ticket> createTicket({
     required String workspaceId,
     required String title,
@@ -93,12 +61,9 @@ class TicketWorkflowService {
     TicketPriority priority = TicketPriority.none,
     TicketStatus status = TicketStatus.open,
     List<String> labels = const [],
-    String? assignedAgentId,
-    PrincipalType assigneeType = PrincipalType.agent,
+    String? assignedUserId,
     String? createdByType,
     String? createdById,
-    String? assignedTeamId,
-    String? delegatedByAgentId,
     String? delegatedFromConversationId,
     int delegationDepth = 0,
     String? delegationRootTicketId,
@@ -123,12 +88,9 @@ class TicketWorkflowService {
       status: status,
       parentTicketId: parentTicketId,
       projectId: projectId,
-      assignedAgentId: assignedAgentId,
-      assigneeType: assigneeType,
+      assignedUserId: assignedUserId,
       createdByType: PrincipalType.fromWire(createdByType),
       createdById: createdById,
-      assignedTeamId: assignedTeamId,
-      delegatedByAgentId: delegatedByAgentId,
       delegatedFromConversationId: delegatedFromConversationId,
       delegationDepth: delegationDepth,
       delegationRootTicketId: delegationRootTicketId,
@@ -146,85 +108,11 @@ class TicketWorkflowService {
         occurredAt: now,
       ),
     );
-    if (assignedAgentId != null || assignedTeamId != null) {
+    if (assignedUserId != null) {
       _publishAssigned(ticket, byRunId: null);
     }
     return ticket;
   }
-
-  /// Creates a delegated child ticket (always local — internal sub-work is not
-  /// pushed to a remote tracker).
-  Future<Ticket> delegate({
-    required String workspaceId,
-    required String title,
-    required String parentTicketId,
-    required String delegatedByAgentId,
-    required String assignedAgentId,
-    String? description,
-    String? spaceId,
-  }) {
-    return createTicket(
-      workspaceId: workspaceId,
-      title: title,
-      description: description,
-      parentTicketId: parentTicketId,
-      delegatedByAgentId: delegatedByAgentId,
-      assignedAgentId: assignedAgentId,
-      spaceId: spaceId,
-    );
-  }
-
-  /// Creates the tracked child ticket for a hand-off that has ALREADY passed
-  /// the delegation guards.
-  ///
-  /// The guards (depth, cycle, autonomy ceiling, budget envelope, in-flight
-  /// ask cycle) run in exactly one place, `PeerDelegationGate` in cc_mcp, for
-  /// every agent hand-off (`ask_agent`, `delegate_task`, `delegate_ticket`);
-  /// a caller must get a null refusal from it first. This method only keeps
-  /// the structural invariants a row must satisfy: the parent exists in this
-  /// workspace (it may have vanished since the gate ran), and the child's
-  /// [Ticket.delegationDepth] / [Ticket.delegationRootTicketId] derive from
-  /// it (a root delegation is depth 1). A missing parent throws
-  /// [DelegationRefusedException].
-  Future<Ticket> createDelegatedTicket({
-    required String workspaceId,
-    required String title,
-    required String assignedAgentId,
-    String? parentTicketId,
-    String? delegatedByAgentId,
-    String? delegatedFromConversationId,
-    String? description,
-    String? spaceId,
-    required Map<String, dynamic> metadata,
-  }) async {
-    Ticket? parent;
-    if (parentTicketId != null) {
-      parent = await repository.getById(workspaceId, parentTicketId);
-      if (parent == null) {
-        throw DelegationRefusedException(missingParentRefusal(parentTicketId));
-      }
-      _assertWorkspace(parent.id, parent.workspaceId, workspaceId);
-    }
-    return createTicket(
-      workspaceId: workspaceId,
-      title: title,
-      description: description,
-      assignedAgentId: assignedAgentId,
-      delegatedByAgentId: delegatedByAgentId,
-      delegatedFromConversationId: delegatedFromConversationId,
-      parentTicketId: parentTicketId,
-      spaceId: spaceId,
-      metadata: metadata,
-      delegationDepth: parent == null ? 1 : parent.delegationDepth + 1,
-      delegationRootTicketId: parent?.delegationRootTicketId ?? parent?.id,
-    );
-  }
-
-  /// The refusal for a delegation naming a parent ticket this workspace does
-  /// not hold — one wording for the gate and for [createDelegatedTicket].
-  static String missingParentRefusal(String parentTicketId) =>
-      'Delegation refused: parent ticket $parentTicketId does not exist in '
-      'this workspace.';
 
   /// Transitions an `open`/`backlog` ticket to `in_progress`.
   ///
@@ -463,46 +351,37 @@ class TicketWorkflowService {
     }
   }
 
-  /// Assigns a ticket to an agent and/or team.
+  /// Assigns a ticket to the person [assignedUserId], or unassigns it when
+  /// null.
   Future<void> assign(
     String ticketId, {
     required String workspaceId,
-    String? assigneeId,
-    PrincipalType assigneeType = PrincipalType.agent,
-    String? teamId,
+    String? assignedUserId,
   }) => _assign(
     ticketId,
     workspaceId: workspaceId,
-    assigneeId: assigneeId,
-    assigneeType: assigneeType,
-    teamId: teamId,
+    assignedUserId: assignedUserId,
     byRunId: null,
   );
 
   /// [assign], made by the agent run [runId] (an attested `assign_ticket`
-  /// call): the [TicketAssigned] it publishes names that run, so a run the
-  /// assignment starts (a team leader's) records it as its starter.
+  /// call): the [TicketAssigned] it publishes names that run.
   Future<void> assignFromRun(
     String ticketId, {
     required String workspaceId,
-    required String? assigneeId,
-    required String? teamId,
+    required String? assignedUserId,
     required String runId,
   }) => _assign(
     ticketId,
     workspaceId: workspaceId,
-    assigneeId: assigneeId,
-    assigneeType: PrincipalType.agent,
-    teamId: teamId,
+    assignedUserId: assignedUserId,
     byRunId: runId,
   );
 
   Future<void> _assign(
     String ticketId, {
     required String workspaceId,
-    required String? assigneeId,
-    required PrincipalType assigneeType,
-    required String? teamId,
+    required String? assignedUserId,
     required String? byRunId,
   }) async {
     await _mutate(
@@ -510,45 +389,48 @@ class TicketWorkflowService {
       workspaceId: workspaceId,
       mutate: (ticket) => ticket.copyWith(
         version: ticket.version + 1,
-        assignedAgentId: assigneeId,
-        assigneeType: assigneeType,
-        assignedTeamId: teamId,
-        updatedAt: DateTime.now(),
-      ),
-      onApplied: (before, after) => _publishAssigned(after, byRunId: byRunId),
-    );
-  }
-
-  /// Reassigns a ticket from its current agent to [toAgentId].
-  Future<void> reassign(
-    String ticketId, {
-    required String workspaceId,
-    String? toAgentId,
-  }) async {
-    await _mutate(
-      ticketId,
-      workspaceId: workspaceId,
-      mutate: (ticket) => ticket.copyWith(
-        version: ticket.version + 1,
-        assignedAgentId: toAgentId,
+        assignedUserId: assignedUserId,
+        removeAssignedUserId: assignedUserId == null,
         updatedAt: DateTime.now(),
       ),
       onApplied: (before, after) {
-        eventBus.publish(
-          TicketReassigned(
-            ticketId: ticketId,
-            workspaceId: workspaceId,
-            fromAgentId: before.assignedAgentId,
-            toAgentId: toAgentId,
-            occurredAt: after.updatedAt,
-          ),
-        );
-        if (toAgentId != null) {
-          _publishAssigned(after, byRunId: null);
+        if (before.assignedUserId != null &&
+            before.assignedUserId != after.assignedUserId) {
+          eventBus.publish(
+            TicketReassigned(
+              ticketId: ticketId,
+              workspaceId: workspaceId,
+              fromUserId: before.assignedUserId,
+              toUserId: after.assignedUserId,
+              occurredAt: after.updatedAt,
+            ),
+          );
+        }
+        if (after.assignedUserId != null) {
+          _publishAssigned(after, byRunId: byRunId);
         }
       },
     );
   }
+
+  /// Records the conversation "Start with AI" opened for [ticketId]
+  /// ([TicketAiStart]). Returns false, writing nothing, when the ticket is
+  /// missing or already has a conversation.
+  Future<bool> attachConversation(
+    String ticketId, {
+    required String workspaceId,
+    required String conversationId,
+  }) => _mutate(
+    ticketId,
+    workspaceId: workspaceId,
+    mutate: (ticket) => ticket.conversationId != null
+        ? null
+        : ticket.copyWith(
+            version: ticket.version + 1,
+            conversationId: conversationId,
+            updatedAt: DateTime.now(),
+          ),
+  );
 
   /// Updates a ticket's editable fields (title / description / priority).
   Future<void> updateDetails(
@@ -772,12 +654,11 @@ class TicketWorkflowService {
     );
   }
 
-  /// Adds a collaborator (agent by default, or a human user) to a ticket.
+  /// Adds the person [userId] as a collaborator on a ticket.
   Future<void> addCollaborator(
     String ticketId, {
     required String workspaceId,
-    required String principalId,
-    PrincipalType collaboratorType = PrincipalType.agent,
+    required String userId,
     TicketCollaboratorRole role = TicketCollaboratorRole.collaborator,
   }) async {
     final ticket = await repository.getById(workspaceId, ticketId);
@@ -791,8 +672,7 @@ class TicketWorkflowService {
       TicketCollaborator(
         id: _uuid.v4(),
         ticketId: ticketId,
-        principalId: principalId,
-        collaboratorType: collaboratorType,
+        userId: userId,
         role: role,
         joinedAt: now,
       ),
@@ -866,9 +746,7 @@ class TicketWorkflowService {
         ticketTitle: ticket.title,
         ticketBody: ticket.description,
         ticketUrl: ticket.url,
-        assignedAgentId: ticket.assignedAgentId,
-        assigneeType: ticket.assigneeType.wireName,
-        assignedTeamId: ticket.assignedTeamId,
+        assignedUserId: ticket.assignedUserId,
         assigningRunId: byRunId,
         workspaceId: ticket.workspaceId,
         occurredAt: DateTime.now(),

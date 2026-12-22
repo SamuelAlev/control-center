@@ -24,9 +24,10 @@ extension _PipelineStepExecution on PipelineEngine {
     // body. Bodies are wired once at startup, so a miss is a pipeline authoring
     // error, not a runtime condition — warn (don't fail) so it surfaces in logs
     // instead of silently no-op'ing at execution time. Trigger/terminal steps
-    // are sentinels handled directly by the scheduler.
+    // are sentinels handled directly by the scheduler, and resource steps are
+    // never scheduled.
     for (final step in def.steps) {
-      if (step.kind == StepKind.trigger || step.kind == StepKind.terminal) {
+      if (!step.kind.doesWork) {
         continue;
       }
       if (!bodies.hasBody(step.bodyKey)) {
@@ -48,7 +49,9 @@ extension _PipelineStepExecution on PipelineEngine {
     // Terminal sentinel steps never have a body — they're markers consumed
     // by [_evaluateDownstream] to detect pipeline completion. And nothing
     // starts once the engine is disposed: the next boot resumes it.
-    if (stepDef.kind == StepKind.terminal || _disposed) {
+    if (stepDef.kind == StepKind.terminal ||
+        stepDef.kind == StepKind.resource ||
+        _disposed) {
       return;
     }
 
@@ -161,70 +164,55 @@ extension _PipelineStepExecution on PipelineEngine {
       inputJson: encodePipelineInputSnapshot(stepDef, ctx),
     );
 
-    // ── Attempt loop: retry synchronous failures per the node policy ────
-    final policy = config.retryPolicy;
-    final maxAttempts = policy?.maxAttempts ?? 1;
-    StepResult? result;
-    String lastError = 'unknown error';
-    String? lastStack;
+    // The body's result is its own until it is handled: a settlement of
+    // the run it dispatched waits for it ([PipelineEngine._bodyOpen]).
+    _bodyOpen.add(stepRunId);
+    try {
+      // ── Attempt loop: retry synchronous failures per the node policy ────
+      final policy = config.retryPolicy;
+      final maxAttempts = policy?.maxAttempts ?? 1;
+      StepResult? result;
+      String lastError = 'unknown error';
+      String? lastStack;
 
-    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        final bodyFn = bodies.body(stepDef.bodyKey);
-        final StepResult r;
-        _executingStepRuns.add(stepRunId);
+      for (var attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
-          r = await _invokeBody(
-            bodyFn,
-            ctx,
-            config.timeoutMs,
-            stepRunId,
-            permit,
-          );
-        } finally {
-          _executingStepRuns.remove(stepRunId);
-        }
-
-        // Stopped mid-body? Covers `failed` as well as `cancelled`: a sibling
-        // branch that was stopped (or failed) took the whole run down while
-        // this body was still working and this row has nobody left to finish
-        // it. Falling through would re-write it to `running` (the suspend path
-        // below) and strand it there.
-        final fresh = await repository.getRun(current.id);
-        if (fresh == null ||
-            fresh.status == PipelineRunStatus.cancelled ||
-            fresh.status == PipelineRunStatus.failed) {
-          stepProcessRegistry.unregister(stepRunId);
-          await repository.updateStepRun(
-            current.workspaceId,
-            stepRunId,
-            status: PipelineStepStatus.cancelled,
-            finishedAt: DateTime.now(),
-          );
-          return;
-        }
-
-        if (r.isFailed) {
-          lastError = r.errorMessage ?? 'step failed';
-          if (attempt < maxAttempts) {
-            await _backoff(policy, attempt);
-            continue;
+          final bodyFn = bodies.body(stepDef.bodyKey);
+          final StepResult r;
+          _executingStepRuns.add(stepRunId);
+          try {
+            r = await _invokeBody(
+              bodyFn,
+              ctx,
+              config.timeoutMs,
+              stepRunId,
+              permit,
+            );
+          } finally {
+            _executingStepRuns.remove(stepRunId);
           }
-          await _handleStepFailure(
-            run: fresh,
-            definition: definition,
-            stepDef: stepDef,
-            stepRunId: stepRunId,
-            error: lastError,
-          );
-          return;
-        }
 
-        // Validate immediate (non-suspended) output against the node schema.
-        if (!r.isSuspended) {
-          final violations = _validateOutput(stepDef, r.mutatedState);
-          if (violations.isNotEmpty) {
-            lastError = 'Output schema violation: ${violations.join('; ')}';
+          // Stopped mid-body? Covers `failed` as well as `cancelled`: a sibling
+          // branch that was stopped (or failed) took the whole run down while
+          // this body was still working and this row has nobody left to finish
+          // it. Falling through would re-write it to `running` (the suspend path
+          // below) and strand it there.
+          final fresh = await repository.getRun(current.id);
+          if (fresh == null ||
+              fresh.status == PipelineRunStatus.cancelled ||
+              fresh.status == PipelineRunStatus.failed) {
+            stepProcessRegistry.unregister(stepRunId);
+            await repository.updateStepRun(
+              current.workspaceId,
+              stepRunId,
+              status: PipelineStepStatus.cancelled,
+              finishedAt: DateTime.now(),
+            );
+            return;
+          }
+
+          if (r.isFailed) {
+            lastError = r.errorMessage ?? 'step failed';
             if (attempt < maxAttempts) {
               await _backoff(policy, attempt);
               continue;
@@ -235,87 +223,117 @@ extension _PipelineStepExecution on PipelineEngine {
               stepDef: stepDef,
               stepRunId: stepRunId,
               error: lastError,
-              outputJson: jsonEncode({
-                'error': 'Output schema violation',
-                'violations': violations,
-                'invalidOutput': r.mutatedState,
-              }),
             );
             return;
           }
-        }
 
-        result = r;
-        break;
-      } on Object catch (e, st) {
-        lastError = e.toString();
-        lastStack = st.toString();
-        CcDomainLog.error(
-          'PipelineEngine: Step ${stepDef.id} attempt $attempt/$maxAttempts failed',
-          e,
-          st,
-        );
-        if (attempt < maxAttempts) {
-          await _backoff(policy, attempt);
-          continue;
+          // Validate immediate (non-suspended) output against the node schema.
+          if (!r.isSuspended) {
+            final violations = _validateOutput(stepDef, r.mutatedState);
+            if (violations.isNotEmpty) {
+              lastError = 'Output schema violation: ${violations.join('; ')}';
+              if (attempt < maxAttempts) {
+                await _backoff(policy, attempt);
+                continue;
+              }
+              await _handleStepFailure(
+                run: fresh,
+                definition: definition,
+                stepDef: stepDef,
+                stepRunId: stepRunId,
+                error: lastError,
+                outputJson: jsonEncode({
+                  'error': 'Output schema violation',
+                  'violations': violations,
+                  'invalidOutput': r.mutatedState,
+                }),
+              );
+              return;
+            }
+          }
+
+          result = r;
+          break;
+        } on Object catch (e, st) {
+          lastError = e.toString();
+          lastStack = st.toString();
+          CcDomainLog.error(
+            'PipelineEngine: Step ${stepDef.id} attempt $attempt/$maxAttempts failed',
+            e,
+            st,
+          );
+          if (attempt < maxAttempts) {
+            await _backoff(policy, attempt);
+            continue;
+          }
+          final latest = await repository.getRun(current.id) ?? current;
+          await _handleStepFailure(
+            run: latest,
+            definition: definition,
+            stepDef: stepDef,
+            stepRunId: stepRunId,
+            error: lastError,
+            stackTrace: lastStack,
+          );
+          return;
         }
-        final latest = await repository.getRun(current.id) ?? current;
-        await _handleStepFailure(
-          run: latest,
-          definition: definition,
-          stepDef: stepDef,
-          stepRunId: stepRunId,
-          error: lastError,
-          stackTrace: lastStack,
-        );
+      }
+
+      if (result == null) {
+        return; // failure already handled in the loop
+      }
+      final r = result;
+
+      // Merge state (reducer-aware) plus the router decision, if any.
+      final mutations = <String, dynamic>{...?r.mutatedState};
+      if (stepDef.kind == StepKind.router && r.nextRouterKey != null) {
+        mutations['$kRouteStateKeyPrefix${stepDef.id}'] = r.nextRouterKey;
+      }
+      if (mutations.isNotEmpty) {
+        await _mergeState(current.id, mutations, producer: stepDef);
+      }
+
+      if (r.isSuspended) {
+        // The body dispatched work to a task and is waiting for it to settle.
+        // The row stays `running` so the UI doesn't say "suspended" for a node
+        // that's actively working. TicketResumeListener + [resumeStep] pick it up.
+        await _writeSuspended(current, stepDef.id, stepRunId, mutations);
+        _bodyOpen.remove(stepRunId);
+        // A resume asked while the body was still working (its run settled
+        // first) was left to the body: it is asked again now, and settles
+        // nothing while a run of this attempt still works.
+        if (_resumeDeferred.remove(stepRunId)) {
+          await resumeStep(pipelineRunId: current.id, stepId: stepDef.id);
+        }
         return;
       }
-    }
 
-    if (result == null) {
-      return; // failure already handled in the loop
-    }
-    final r = result;
+      stepProcessRegistry.unregister(stepRunId);
+      await repository.updateStepRun(
+        current.workspaceId,
+        stepRunId,
+        status: PipelineStepStatus.completed,
+        outputJson: mutations.isEmpty ? null : jsonEncode(mutations),
+        finishedAt: DateTime.now(),
+      );
 
-    // Merge state (reducer-aware) plus the router decision, if any.
-    final mutations = <String, dynamic>{...?r.mutatedState};
-    if (stepDef.kind == StepKind.router && r.nextRouterKey != null) {
-      mutations['$kRouteStateKeyPrefix${stepDef.id}'] = r.nextRouterKey;
-    }
-    if (mutations.isNotEmpty) {
-      await _mergeState(current.id, mutations, producer: stepDef);
-    }
+      if (r.isTerminal) {
+        final fresh = await repository.getRun(current.id) ?? current;
+        await _completeRun(fresh);
+        return;
+      }
 
-    if (r.isSuspended) {
-      // The body dispatched work to a task and is waiting for it to settle.
-      // The row stays `running` so the UI doesn't say "suspended" for a node
-      // that's actively working. TicketResumeListener + [resumeStep] pick it up.
-      await _writeSuspended(current, stepDef.id, stepRunId, mutations);
-      return;
+      // Re-read run so downstream evaluation sees the latest state (incl. route).
+      final latest = await repository.getRun(current.id) ?? current;
+      await _evaluateDownstream(
+        run: latest,
+        definition: definition,
+        completedStepIds: {stepDef.id},
+      );
+    } finally {
+      _bodyOpen.remove(stepRunId);
+      _resumeDeferred.remove(stepRunId);
     }
-
-    stepProcessRegistry.unregister(stepRunId);
-    await repository.updateStepRun(
-      current.workspaceId,
-      stepRunId,
-      status: PipelineStepStatus.completed,
-      outputJson: mutations.isEmpty ? null : jsonEncode(mutations),
-      finishedAt: DateTime.now(),
-    );
-
-    if (r.isTerminal) {
-      final fresh = await repository.getRun(current.id) ?? current;
-      await _completeRun(fresh);
-      return;
-    }
-
-    // Re-read run so downstream evaluation sees the latest state (incl. route).
-    final latest = await repository.getRun(current.id) ?? current;
-    await _evaluateDownstream(
-      run: latest,
-      definition: definition,
-      completedStepIds: {stepDef.id},
-    );
   }
 
   /// Runs a body under the concurrency cap, applying an optional timeout. On
@@ -503,8 +521,7 @@ extension _PipelineStepExecution on PipelineEngine {
     // Publish a failure marker under the step's output key. Downstream steps
     // that template `{{<outputKey>}}` are exactly the ones continueOnFail keeps
     // alive; without the key they failed on an unresolved placeholder instead
-    // of seeing — and reporting — the upstream failure. Same `{failed: true}`
-    // shape the orchestration join writes for a node that produced nothing,
+    // of seeing — and reporting — the upstream failure: `{failed: true}`,
     // unless the node declares the sentence it wants read instead.
     final outputKey = stepDef.config.outputKey;
     await _mergeState(run.id, {

@@ -51,7 +51,6 @@ class DaoMemoryPolicyRepository implements MemoryPolicyRepository {
       domain: Value(policy.domain),
       rule: Value(policy.rule),
       sourceFactIds: Value(jsonEncode(policy.sourceFactIds)),
-      requiredRole: Value(policy.requiredRole?.name),
       active: Value(policy.active),
       createdAt: Value(policy.createdAt),
       updatedAt: Value(policy.updatedAt),

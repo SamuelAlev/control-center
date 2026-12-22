@@ -1,10 +1,13 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:cc_server_core/src/demo/demo_script.dart';
+import 'package:cc_server_core/src/demo/demo_sub_agent_seed.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 import 'package:uuid/uuid.dart';
 
@@ -31,7 +34,9 @@ class DemoStoryReplay {
 
   /// Persists Juno's read/edit/test turn only inside the visitor's actual
   /// Helix walkthrough. A marker sent in another room cannot inject messages
-  /// there, nor can a second agent impersonate the reviewer who asked Juno.
+  /// there, nor can a child conversation's run or a checker play it: only
+  /// the walkthrough's own agent hands Juno the work, in Juno's child
+  /// conversation.
   Future<void> playPeer(DemoPeerStep step, HarnessToolContext context) async {
     final workspaceId = context.workspaceId;
     final spaceId = context.spaceId;
@@ -39,7 +44,7 @@ class DemoStoryReplay {
     if (workspaceId == null ||
         spaceId == null ||
         conversationId == null ||
-        context.agentId != 'demo-agent-reviewer' ||
+        context.runRole != RunRole.agent.wire ||
         step.agent != 'Juno') {
       throw StateError('Not a Helix reviewer walkthrough');
     }
@@ -50,8 +55,16 @@ class DemoStoryReplay {
     );
     if (space?.name != kDemoAgentSpaceName ||
         conversation?.spaceId != spaceId ||
+        conversation?.parentConversationId != null ||
         conversation?.title != 'HX-124 · Shared run-group walkthrough') {
       throw StateError('Not the Helix walkthrough conversation');
+    }
+    final juno = await _conversations.getById(
+      workspaceId: workspaceId,
+      conversationId: demoChildId(conversationId, kDemoAgents[1]),
+    );
+    if (juno == null) {
+      throw StateError('Juno is not a child of the walkthrough');
     }
 
     final runId = '$workspaceId:demo-peer-${_uuid.v4()}';
@@ -60,15 +73,13 @@ class DemoStoryReplay {
     final metadata = <String, dynamic>{
       'agentName': 'Juno',
       'streamComplete': false,
-      'inReplyToAgentId': context.agentId,
-      'inReplyToAgentName': 'Ravi',
       'segments': <Map<String, dynamic>>[],
     };
     await _messaging.sendMessage(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      conversationId: conversationId,
-      senderId: 'demo-agent-triage',
+      conversationId: juno.id,
+      senderId: juno.id,
       senderType: 'agent',
       messageType: 'agent_turn',
       id: runId,
@@ -78,10 +89,10 @@ class DemoStoryReplay {
     await _runLogs.upsert(
       AgentRunLog(
         id: runId,
-        agentId: 'demo-agent-triage',
+        role: AgentRunRole.sub,
         workspaceId: workspaceId,
         spaceId: spaceId,
-        conversationId: conversationId,
+        conversationId: juno.id,
         ticketId: '$workspaceId:HX-124',
         startedAt: startedAt,
         status: RunStatus.running,

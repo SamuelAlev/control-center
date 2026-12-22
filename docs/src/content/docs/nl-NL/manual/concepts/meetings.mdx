@@ -2,7 +2,7 @@
 title: Vergaderingen en agenda
 description: Hoe lokale opname van vergaderingen, transcriptie en sprekerlabels werken, waar gegevens de machine verlaten, en hoe Google Calendar synchroon blijft.
 slug: nl-NL/handleiding/concepten/vergaderingen
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Een **vergadering** is een opgenomen, getranscribeerd gesprek met notities, actiepunten en besluiten. Een **agendagebeurtenis** is een ingeplande afspraak die vanuit Google Calendar wordt gesynchroniseerd. Je kunt ze aan elkaar koppelen, al blijven het aparte records binnen één werkruimte.
@@ -16,6 +16,7 @@ Het schrijven van de samenvatting draait als een normale agentbeurt (`meeting_su
 :::
 
 - **Kanaalopname in twee kanalen:** je microfoon (`You`) en systeemaudio (`Others`) worden apart opgenomen via stuurprogrammavrije API's van het besturingssysteem (Core Audio-taps op macOS, WASAPI-loopback op Windows, PipeWire/PulseAudio op Linux). In de browser deel je een tabblad of scherm met audio ingeschakeld.
+- **Invoerprofiel:** **Instellingen → Jij → Audio** bepaalt hoe de microfoon wordt behandeld voordat spraak wordt getranscribeerd, voor vergaderingen en dicteren. **Stemisolatie** (de standaard) annuleert wat deze computer via de microfoon afspeelt en zet muziek, video en ander geluid onder je stem zachter; **Studio** past geen bewerking toe; **Aangepast** stelt echo-annulering en ruisonderdrukking een voor een in. Een stem van een televisie of een andere persoon in de kamer, die je hoort terwijl je stil bent, is nog steeds spraak en kan worden getranscribeerd.
 - **Spraakmodellen:** worden bij de eerste start gedownload en bij het opstarten van de server geladen (herstart na wijzigen in **Instellingen → Server → Spraak- en vergadermodellen**): Parakeet TDT 0.6B v3 (standaard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) of Whisper base.en (~198 MB).
 - **Stemprofielen:** als je een spreker een andere naam geeft, kan de stem van die persoon worden opgeslagen voor automatische herkenning in toekomstige vergaderingen van de werkruimte.
 - **Opslag:** ruwe audio blijft staan onder `<dataDir>/meetings/<meetingId>/` zonder automatisch verwijderen. Agenten hebben geen tool om vergaderingen direct te lezen; beslissingen komen alleen bij hen terecht als ze aan het geheugen zijn toegevoegd.
@@ -37,4 +38,4 @@ Agenda-accounts horen bij één werkruimte en één lid (meerdere Google-account
 ## Gerelateerde concepten
 
 - [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)
-- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/)

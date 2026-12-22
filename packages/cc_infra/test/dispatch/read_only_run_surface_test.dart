@@ -54,8 +54,6 @@ void main() {
       actionClasses: {ActionClass.processSpawn},
     ),
     _Tool('todo_write', approvalTier: ToolApprovalTier.write),
-    _Tool('task'),
-    _Tool('vibe_spawn'),
     _Tool('ask_user'),
     _Tool('send_message'),
     _Tool('wake_me'),
@@ -112,8 +110,6 @@ void main() {
         'write',
         'bash',
         'todo_write',
-        'task',
-        'vibe_spawn',
         'ask_user',
         'send_message',
         'wake_me',
@@ -133,7 +129,7 @@ void main() {
       const worker = ToolOutputScope(
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
+        runRole: 'agent',
       );
       final workerHandle = (await store.put(
         const ToolOutputWrite(scope: worker, toolName: 'bash', content: 'ev'),

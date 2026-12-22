@@ -2,7 +2,7 @@
 title: Guardrail dan polisi sandbox
 description: Tetapkan peraturan benarkan, tanya dahulu dan tolak untuk tindakan ejen, terapkan templat polisi, uji peraturan, dan semak sandbox OS pada pelayan anda.
 slug: ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center menguatkuasakan dua lapisan bebas: **guardrail** (peraturan benarkan / tanya dahulu / tolak yang disemak di sisi pelayan pada setiap panggilan alat) dan **sandbox OS** (Seatbelt pada macOS, bubblewrap pada Linux/WSL2) yang dikonfigurasi semasa pelayan dimulakan.
@@ -11,16 +11,20 @@ Control Center menguatkuasakan dua lapisan bebas: **guardrail** (peraturan benar
 
 Memerlukan peranan `admin`. Buka **Tetapan → Ruang kerja → Kebenaran ejen**:
 
-1. Pilih skop: **Ruang kerja**, **Ejen**, atau **Ruang**. Skop yang lebih sempit diutamakan (**Ruang > Ejen > Ruang kerja > Pratetap mod > Lalai**).
+1. Pilih skop: **Ruang kerja** atau **Ruang**. Skop yang lebih sempit diutamakan (**Ruang > Ruang kerja > Pratetap mod > Lalai**).
 2. Tetapkan setiap tindakan kepada **Benarkan**, **Tanya dahulu**, atau **Tolak** (klik **Kosongkan ke diwarisi** untuk mengalih keluar penggantian). Prompt **Tanya dahulu** yang tidak dijawab ditolak secara automatik.
    - *Sentiasa bertanya:* **Padam ruang, pipeline dan larian** dan **Ubah pipeline, pencetus dan jadual** tidak pernah menawarkan **Benarkan**.
 3. **Templat:** di bawah **Templat polisi**, terapkan **Ketat**, **Seimbang**, atau **Longgar** (semuanya menyekat push ke `main`, `master`, `release/*`, dan `production`). Gunakan **Salin polisi** / **Tampal polisi** untuk menyalin merentas ruang kerja.
-4. **Probe Bagaimana jika?:** uji tindakan + arahan pilihan (contohnya `git push origin main`), ejen, ruang, dan mod untuk melihat keputusan tepat dan peraturan yang menang.
+4. **Probe Bagaimana jika?:** uji tindakan + arahan pilihan (contohnya `git push origin main`), ruang, dan mod untuk melihat keputusan tepat dan peraturan yang menang.
 
 ### Kelulusan berterusan dan dail autonomi
 
 - **Kelulusan berterusan (`Approve for 8 hours`):** dengan skop ruang dan sasaran (contohnya cabang `feature/**`). Semak atau **Tarik balik** di bawah baris tindakan itu di bawah **Kebenaran ejen → Ruang**. Ia tidak sekali-kali mengatasi **Tolak**.
-- **Dail autonomi:** dalam **Urus peserta** sesebuah ruang, tetapkan setiap ejen kepada **Lalai** (= Bertindak dengan kelulusan), **Cadang sahaja** (menolak tindakan yang dikawal), **Bertindak dengan kelulusan**, atau **Bertindak bebas** (melangkau prompt lalai; peraturan **Tanya dahulu** yang jelas masih bertanya).
+- **Dail autonomi:** dalam **Urus peserta** sesebuah ruang, tetapkan ejen-ejen ruang itu kepada **Lalai** (= Bertindak dengan kelulusan), **Cadang sahaja** (menolak tindakan yang dikawal), **Bertindak dengan kelulusan**, atau **Bertindak bebas** (melangkau prompt lalai; peraturan **Tanya dahulu** yang jelas masih bertanya).
+
+### Perbualan anak
+
+Memulakan [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) (`spawn_agent`) ialah tindakan **Mula larian dalam ruang dan pipeline lain** (`runStart`), jadi secara lalai orang yang larian itu bertindak untuk akan ditanya sebelum setiap satu. Larian yang bertindak untuk tiada sesiapa (automasi pipeline, semakan permintaan tarik oleh bot) tidak boleh memulakan perbualan anak. Untuk membenarkan ejen memulakannya tanpa bertanya, tetapkan tindakan itu kepada **Benarkan** bagi ruang kerja atau sesuatu ruang. Dalam mod **Orkestrakan**, memulakan dan mengikuti perbualan anak ialah kerja mod itu sendiri dan tidak ditanya.
 
 *Nota:* **Akses rangkaian** disemak pada permulaan larian — **Tolak** melumpuhkan rangkaian sandbox. Pembacaan fail Claude Code melepasi hook (hanya dibatasi oleh sandbox OS).
 
@@ -47,7 +51,7 @@ Pada macOS, menjalankan binari daripada folder direktori home di luar toolchain 
 
 ## Panduan berkaitan
 
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 - [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
 

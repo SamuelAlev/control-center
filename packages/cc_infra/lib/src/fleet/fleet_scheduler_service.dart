@@ -132,7 +132,6 @@ class FleetSchedulerService {
     Set<String> extraRequiredCaps = const {},
     Set<String> extraPreferredCaps = const {},
     String? submittedBy,
-    String? agentId,
     String? conversationId,
     int maxAttempts = 1,
   }) async {
@@ -148,7 +147,6 @@ class FleetSchedulerService {
       priority: priority,
       pinnedWorkerId: pinnedWorkerId,
       submittedBy: submittedBy,
-      agentId: agentId,
       conversationId: conversationId,
       maxAttempts: maxAttempts,
       createdAt: _now(),

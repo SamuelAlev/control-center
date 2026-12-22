@@ -5,6 +5,7 @@ import 'package:cc_domain/features/environments/domain/entities/environment_run.
 import 'package:cc_domain/features/environments/domain/entities/space_environment.dart';
 import 'package:cc_domain/features/environments/domain/ports/environment_port.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_status.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_harness/tools.dart' show ActionClass;
 import 'package:cc_mcp/src/tools/environment_read_tools.dart';
 import 'package:cc_mcp/src/tools/environment_tools.dart';
@@ -115,13 +116,17 @@ void main() {
   Map<String, dynamic> args([Map<String, dynamic> extra = const {}]) => {
     'workspace_id': 'ws',
     'space_id': 'space',
-    'agent_id': 'agent-7',
+    McpCallScope.callerConversationKey: 'conv-7',
     ...extra,
   };
 
   test('every tool is scoped by the run, never the model', () {
     for (final tool in buildEnvironmentTools(environments)) {
-      expect(tool.forcedScopeKeys, containsAll(['space_id', 'agent_id']));
+      expect(tool.forcedScopeKeys, {'space_id'});
+      expect(
+        tool.requiredScopeKeys,
+        containsAll(['conversation_id', McpCallScope.runRoleKey]),
+      );
       final schema = tool.inputSchema;
       expect(schema['required'], containsAll(['workspace_id', 'space_id']));
     }
@@ -153,14 +158,15 @@ void main() {
         'options': {'seed': true},
       }),
     );
-    expect(environments.lastBy, const AgentPrincipal('agent-7'));
+    expect(environments.lastBy, const AgentPrincipal(conversationId: 'conv-7'));
   });
 
-  test('a call without an agent is recorded as unattributed', () async {
-    await EnvironmentUpTool(
+  test('a call without an agent is refused, touching nothing', () async {
+    final result = await EnvironmentUpTool(
       environments: environments,
     ).run({'workspace_id': 'ws', 'space_id': 'space'});
-    expect(environments.lastBy?.id, EnvironmentTool.unattributedAgentId);
+    expect(result.isError, isTrue);
+    expect(environments.calls, isEmpty);
   });
 
   test('missing scope is an error, not a call', () async {

@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:cc_domain/features/meetings/domain/services/meeting_audio_capture_port.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/voice_input_processing.dart';
 import 'package:web/web.dart' as web;
 
 /// Captures the browser microphone (`getUserMedia`) and the system / screenshare
@@ -16,6 +17,14 @@ import 'package:web/web.dart' as web;
 /// module served as an asset; ScriptProcessor keeps v1 self-contained and is
 /// universally supported. (AudioWorklet is the documented follow-up.)
 class WebAudioCapture implements MeetingAudioCapturePort {
+  /// Creates a capture whose microphone is treated as [_processing] (the input
+  /// profile, You → Audio) asks.
+  WebAudioCapture(this._processing);
+
+  /// The page cannot hear what the machine plays, so the browser's own echo
+  /// cancellation and noise suppression are what the profile switches here.
+  final VoiceInputProcessing _processing;
+
   /// Whisper/transducer input rate the rest of the pipeline expects.
   static const int _targetSampleRate = 16000;
 
@@ -53,16 +62,17 @@ class WebAudioCapture implements MeetingAudioCapturePort {
     }
     final media = web.window.navigator.mediaDevices;
 
-    // Mic ("me"): browser echo-cancellation ON (web has no signal-level AEC3),
-    // AGC OFF to match the desktop capture profile.
+    // Mic ("me"): the browser's echo cancellation and noise suppression follow
+    // the input profile (web has no signal-level AEC3; on by default), AGC OFF
+    // to match the desktop capture profile.
     final web.MediaStream micStream;
     try {
       micStream = await media
           .getUserMedia(
             web.MediaStreamConstraints(
               audio: web.MediaTrackConstraints(
-                echoCancellation: true.toJS,
-                noiseSuppression: true.toJS,
+                echoCancellation: _processing.echoCancellation.toJS,
+                noiseSuppression: _processing.noiseSuppression.toJS,
                 autoGainControl: false.toJS,
               ),
             ),

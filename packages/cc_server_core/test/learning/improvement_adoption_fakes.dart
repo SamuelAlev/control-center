@@ -21,7 +21,6 @@ class _Proposals implements ImprovementProposalRepository {
   }) => ImprovementProposal(
     id: p.id,
     workspaceId: p.workspaceId,
-    agentId: p.agentId,
     spaceId: p.spaceId,
     conversationId: p.conversationId,
     goalId: p.goalId,
@@ -231,17 +230,20 @@ class _Policies implements MemoryPolicyRepository {
 }
 
 class _Notes implements AgentWorkingMemoryRepository {
-  final Map<String, AgentWorkingMemory> byAgent = {};
+  final Map<String, AgentWorkingMemory> byConversation = {};
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(String ws, String agentId) async {
-    final n = byAgent[agentId];
+  Future<AgentWorkingMemory?> getByConversation(
+    String ws,
+    String conversationId,
+  ) async {
+    final n = byConversation[conversationId];
     return n?.workspaceId == ws ? n : null;
   }
 
   @override
   Future<void> upsert(AgentWorkingMemory memory) async =>
-      byAgent[memory.agentId] = memory;
+      byConversation[memory.conversationId] = memory;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -296,7 +298,7 @@ class _Apply implements ImprovementApplyPort {
         ImprovementPolicyWrite(:final expected, :final policy) =>
           policies.byId[expected?.id ?? policy!.id] == expected,
         ImprovementNoteWrite(:final expected, :final note) =>
-          notes.byAgent[note.agentId] == expected,
+          notes.byConversation[note.conversationId] == expected,
       };
       if (!same) {
         proposals.byId[id] = before!;
@@ -312,7 +314,7 @@ class _Apply implements ImprovementApplyPort {
               ? policies.byId.remove(expected!.id)
               : policies.byId[policy.id] = policy;
         case ImprovementNoteWrite(:final note):
-          notes.byAgent[note.agentId] = note;
+          notes.byConversation[note.conversationId] = note;
       }
       return ImprovementApplyOutcome.applied;
     } on Object {
@@ -639,7 +641,6 @@ class _Kit {
       apply: apply,
       facts: facts,
       policies: policies,
-      notes: notes,
       repos: _Repos(),
       filesystem: files,
       scanner: null,
@@ -676,7 +677,6 @@ class _Kit {
     final p = ImprovementProposal(
       id: id,
       workspaceId: workspaceId,
-      agentId: 'agent-1',
       spaceId: spaceId,
       conversationId: 'conv-1',
       kind: kind,

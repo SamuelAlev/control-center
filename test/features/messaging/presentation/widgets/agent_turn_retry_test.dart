@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_turn.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_items.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
@@ -18,34 +17,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/test_wrap.dart';
 
-final _agent = Agent(
-  id: 'agent-1',
-  name: 'Architect',
-  title: 'Software Architect',
-  agentMdPath: '/path',
-  workspaceId: 'ws-1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2024),
-);
-
-/// A finished turn of `agent-1` as the feed lists it: its transcript elided,
+/// A finished turn of `main` as the feed lists it: its transcript elided,
 /// so the bubble also reads the full row ([messageDetailProvider]).
 Message _turn(
   String id, {
   bool failed = true,
   bool retried = false,
-  String senderId = 'agent-1',
+  RunRole role = RunRole.agent,
 }) => Message(
   id: id,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  senderId: senderId,
+  senderId: 'conv-1',
   senderType: SenderType.agent,
   content: 'It did not work out',
   messageType: MessageType.agentTurn,
   metadata: {
     'streamComplete': true,
     'segments_elided': true,
+    runRoleMetadataKey: role.wire,
     if (failed) ...{'error': true, 'errorFamily': 'rate_limit'},
     if (retried) 'retried': true,
   },
@@ -57,7 +47,7 @@ Message _detailBeforeRetry(String id) => Message(
   id: id,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  senderId: 'agent-1',
+  senderId: 'conv-1',
   senderType: SenderType.agent,
   content: 'It did not work out',
   messageType: MessageType.agentTurn,
@@ -90,6 +80,7 @@ class _Port implements MessagingPort {
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
+    String? effortOverride,
     String? requestedByUserId,
   }) async {
     asked.add('$workspaceId/$spaceId/$failedMessageId');
@@ -127,7 +118,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -262,16 +252,17 @@ void main() {
       suppressOldestSeparator: true,
     ).whereType<MessageItem>().toList();
 
-    test("only the agent's newest turn, when it failed", () {
+    test("only the agent's newest turn, when it failed; a checker's turn "
+        'does not replace it', () {
       final items = rows([
         _turn('first-failure'),
         _turn('second-failure'),
-        _turn('other-agent', senderId: 'agent-2', failed: false),
+        _turn('check', role: RunRole.checker, failed: false),
       ]);
 
       expect(
         {for (final item in items) item.message.id: item.canRetry},
-        {'first-failure': false, 'second-failure': true, 'other-agent': false},
+        {'first-failure': false, 'second-failure': true, 'check': false},
       );
     });
 
@@ -279,6 +270,18 @@ void main() {
       final items = rows([_turn('failure'), _turn('newer', failed: false)]);
 
       expect(items.map((item) => item.canRetry), everyElement(isFalse));
+    });
+
+    test("the checker's newest failed turn is its own retry", () {
+      final items = rows([
+        _turn('check-failure', role: RunRole.checker),
+        _turn('agent-ok', failed: false),
+      ]);
+
+      expect(
+        {for (final item in items) item.message.id: item.canRetry},
+        {'check-failure': true, 'agent-ok': false},
+      );
     });
 
     test('none once the failure was retried', () {

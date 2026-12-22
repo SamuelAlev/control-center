@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart'
     as db;
 import 'package:cc_persistence/mappers/memory_fact_mapper.dart';
@@ -19,8 +18,6 @@ void main() {
       String sourceObservationIds = '[]',
       double confidence = 1.0,
       String? supersededBy,
-      String? authoredByAgentId,
-      String? authoredByRole,
       DateTime? createdAt,
       DateTime? updatedAt,
     }) {
@@ -34,8 +31,6 @@ void main() {
         sourceObservationIds: sourceObservationIds,
         confidence: confidence,
         supersededBy: supersededBy,
-        authoredByAgentId: authoredByAgentId,
-        authoredByRole: authoredByRole,
         memoryType: 'fact',
         veracity: 'stated',
         recallCount: 0,
@@ -120,44 +115,5 @@ void main() {
       final rowWithout = createRow(supersededBy: null);
       expect(mapper.toDomain(rowWithout).supersededBy, isNull);
     });
-
-    test(
-      'maps nullable authoredByAgentId',
-      timeout: const Timeout.factor(2),
-      () {
-        final rowWith = createRow(authoredByAgentId: 'agent-1');
-        expect(mapper.toDomain(rowWith).authoredByAgentId, 'agent-1');
-
-        final rowWithout = createRow(authoredByAgentId: null);
-        expect(mapper.toDomain(rowWithout).authoredByAgentId, isNull);
-      },
-    );
-
-    test(
-      'parses authoredByRole to AgentRole',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(authoredByRole: 'coder');
-        expect(mapper.toDomain(row).authoredByRole, AgentRole.coder);
-      },
-    );
-
-    test(
-      'returns null authoredByRole when not set',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(authoredByRole: null);
-        expect(mapper.toDomain(row).authoredByRole, isNull);
-      },
-    );
-
-    test(
-      'handles unknown authoredByRole gracefully',
-      timeout: const Timeout.factor(2),
-      () {
-        final row = createRow(authoredByRole: 'unknown_role');
-        expect(mapper.toDomain(row).authoredByRole, isNull);
-      },
-    );
   });
 }

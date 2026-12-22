@@ -10,6 +10,7 @@ import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/permission_class_row.dart';
 import 'package:cc_remote/widgets/permission_special_row.dart';
+import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,6 @@ class PermissionPolicyMatrix extends ConsumerStatefulWidget {
     required this.workspaceId,
     required this.scopeType,
     required this.scopeId,
-    this.agentContextId,
     required this.mode,
     required this.rules,
     required this.canEdit,
@@ -33,7 +33,6 @@ class PermissionPolicyMatrix extends ConsumerStatefulWidget {
   final String workspaceId;
   final ActionScopeType scopeType;
   final String scopeId;
-  final String? agentContextId;
   final Mode mode;
   final List<ActionPolicyRule> rules;
   final bool canEdit;
@@ -87,7 +86,10 @@ class _PermissionPolicyMatrixState
       await RpcActionPolicyRepository(client).upsertRule(rule);
       if (mounted) setState(() => _drafts.remove(cls));
     } on Object catch (error) {
-      if (mounted) setState(() => _error = '$error');
+      if (mounted) {
+        final text = refusalOrErrorText(AppLocalizations.of(context), error);
+        setState(() => _error = text);
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -117,7 +119,10 @@ class _PermissionPolicyMatrixState
       ).deleteRule(widget.workspaceId, rule.id);
       if (mounted) setState(() => _revokeArmed = null);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = '$error');
+      if (mounted) {
+        final text = refusalOrErrorText(AppLocalizations.of(context), error);
+        setState(() => _error = text);
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -135,9 +140,6 @@ class _PermissionPolicyMatrixState
       spaceId: widget.scopeType == ActionScopeType.space
           ? widget.scopeId
           : null,
-      agentId: widget.scopeType == ActionScopeType.agent
-          ? widget.scopeId
-          : widget.agentContextId,
       mode: widget.mode,
       now: DateTime.now(),
     );
@@ -181,15 +183,6 @@ class _PermissionPolicyMatrixState
           l.permissionEffectiveDescription,
           style: CcTypography.bodySm.copyWith(color: t.textTertiary),
         ),
-        if (widget.scopeType == ActionScopeType.space &&
-            widget.agentContextId == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l.permissionSpaceAgentNote,
-              style: CcTypography.caption.copyWith(color: t.textTertiary),
-            ),
-          ),
         const SizedBox(height: 12),
         for (final cls in ActionClass.values)
           PermissionClassRow(
@@ -198,7 +191,6 @@ class _PermissionPolicyMatrixState
             local: local,
             scopeType: widget.scopeType,
             scopeId: widget.scopeId,
-            agentContextId: widget.agentContextId,
             mode: widget.mode,
             canEdit: widget.canEdit,
             draft: _drafts[cls],

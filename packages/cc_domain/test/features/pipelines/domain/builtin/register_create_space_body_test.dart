@@ -1,10 +1,8 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -34,7 +32,6 @@ class _FakeMessagingPort implements MessagingPort {
   final List<
     ({
       String name,
-      List<String> agentIds,
       Mode mode,
       List<String>? repoIds,
       Map<String, String>? repoBranches,
@@ -43,16 +40,9 @@ class _FakeMessagingPort implements MessagingPort {
     })
   >
   created = [];
-  final List<({String spaceId, String agentId, bool rename})> addedAgents = [];
   final List<String> cancelledProvisioning = [];
   final List<
-    ({
-      String spaceId,
-      String title,
-      Mode mode,
-      String? principalId,
-      bool reuse,
-    })
+    ({String spaceId, String title, Mode mode, String? principalId, bool reuse})
   >
   conversations = [];
 
@@ -67,6 +57,9 @@ class _FakeMessagingPort implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   }) async {
     conversations.add((
@@ -86,8 +79,7 @@ class _FakeMessagingPort implements MessagingPort {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -97,7 +89,6 @@ class _FakeMessagingPort implements MessagingPort {
   }) async {
     created.add((
       name: name,
-      agentIds: agentIds,
       mode: mode,
       repoIds: repoIds,
       repoBranches: repoBranches,
@@ -115,18 +106,6 @@ class _FakeMessagingPort implements MessagingPort {
       updatedAt: DateTime(2026),
     );
   }
-
-  @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async => addedAgents.add((
-    spaceId: spaceId,
-    agentId: agentId,
-    rename: renameForGroup,
-  ));
 
   @override
   Future<void> cancelSpaceProvisioning(
@@ -235,39 +214,12 @@ class _FakeIsolatedRepos implements IsolatedRepoRepository {
       throw UnsupportedError('${invocation.memberName} not stubbed');
 }
 
-class _FakeAgentRepository implements AgentRepository {
-  _FakeAgentRepository(this.known);
-
-  final Set<String> known;
-
-  @override
-  Future<Agent?> getById(String workspaceId, String agentId) async {
-    if (!known.contains(agentId)) {
-      return null;
-    }
-    return Agent(
-      id: agentId,
-      name: agentId,
-      title: 'Specialist',
-      agentMdPath: '/agents/$agentId.md',
-      workspaceId: workspaceId,
-      skills: AgentSkills(const []),
-      createdAt: DateTime(2026),
-    );
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName} not stubbed');
-}
-
 class _FakePipelineRepository implements PipelineRepository {
   _FakePipelineRepository(this.config, {this.extraSteps = const []});
 
   final PipelineNodeConfig config;
 
-  /// Steps beside the space node — the agent steps whose roster the space node
-  /// derives.
+  /// Steps beside the space node.
   final List<PipelineStepDefinition> extraSteps;
 
   @override
@@ -357,7 +309,6 @@ typedef _Harness = ({
 _Harness _harness({
   required PipelineNodeConfig config,
   List<PipelineStepDefinition> extraSteps = const [],
-  Set<String> agents = const {'librarian'},
   Set<String> existingSpaces = const {},
   String? priorSpaceId,
   List<SpaceProvisioningStatus> statuses = const [],
@@ -382,7 +333,6 @@ _Harness _harness({
   registerCreateSpaceBody(
     registry,
     pipelineRepository: _FakePipelineRepository(config, extraSteps: extraSteps),
-    agentRepository: _FakeAgentRepository(agents),
     messagingPort: messaging,
     messagingRepository: _FakeMessagingRepository(statuses: statuses),
     isolatedRepoRepository: _FakeIsolatedRepos(worktrees),
@@ -421,9 +371,6 @@ void main() {
           label: 'Code analysis',
           repoIds: ['repo-1'],
           outputKey: kPipelineSpaceStateKey,
-          extras: {
-            'agentIds': ['librarian'],
-          },
         ),
       );
 
@@ -442,9 +389,6 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Code analysis',
           repoIds: ['{{repo_id}}'],
-          extras: {
-            'agentIds': ['librarian'],
-          },
         ),
       );
 
@@ -462,9 +406,6 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Release audit',
           repoIds: ['{{repo_id}}@{{head_ref}}', 'repo-2@release/1.2'],
-          extras: {
-            'agentIds': ['librarian'],
-          },
         ),
       );
 
@@ -489,9 +430,6 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Code analysis',
           repoIds: ['repo-1@', '@release/1.2'],
-          extras: {
-            'agentIds': ['librarian'],
-          },
         ),
       );
 
@@ -508,9 +446,6 @@ void main() {
           config: const PipelineNodeConfig(
             label: 'Code analysis',
             repoIds: ['{{repo_id}}'],
-            extras: {
-              'agentIds': ['librarian'],
-            },
           ),
         );
 
@@ -526,10 +461,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'Meeting',
-          extras: {
-            'agentIds': ['librarian'],
-            'mode': 'chat',
-          },
+          extras: {'mode': 'chat'},
         ),
       );
 
@@ -544,19 +476,11 @@ void main() {
       final stated = _harness(
         config: const PipelineNodeConfig(
           label: 'Meeting',
-          extras: {
-            'agentIds': ['librarian'],
-            'mode': 'chat',
-          },
+          extras: {'mode': 'chat'},
         ),
       );
       final unstated = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
+        config: const PipelineNodeConfig(label: 'Code analysis'),
       );
 
       final statedResult = await stated.body(_ctx());
@@ -574,7 +498,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'Everything',
-          extras: {'agentIds': <String>[], 'allRepos': true},
+          extras: {'allRepos': true},
         ),
       );
 
@@ -583,33 +507,12 @@ void main() {
       expect(h.messaging.created.single.repoIds, isNull);
     });
 
-    test('opens with only the declared agents, dropping unknown ones', () async {
-      // Deleting one specialist must not fail every run of the pipeline at its
-      // first step; the agents that do run join on dispatch anyway.
-      final h = _harness(
-        agents: {'librarian'},
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian', 'deleted-agent', 'librarian'],
-          },
-        ),
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.created.single.agentIds, ['librarian']);
-    });
-
     test(
       'names the room from state, tidying an unresolved placeholder',
       () async {
         final h = _harness(
           config: const PipelineNodeConfig(
             label: 'Code analysis · {{repo_name}}',
-            extras: {
-              'agentIds': ['librarian'],
-            },
           ),
         );
 
@@ -625,115 +528,6 @@ void main() {
     );
   });
 
-  group('messaging.createSpace — the roster it opens with', () {
-    PipelineStepDefinition agentStep({
-      required String id,
-      required String agentId,
-      String room = '{{$kPipelineSpaceStateKey}}',
-      Map<String, dynamic>? runWhen,
-    }) => PipelineStepDefinition(
-      id: id,
-      kind: StepKind.listen,
-      bodyKey: BuiltInBodyKeys.promptAgent,
-      config: PipelineNodeConfig(
-        agentId: agentId,
-        label: id,
-        extras: {'spaceId': room, 'runWhen': ?runWhen},
-      ),
-    );
-
-    test('takes the agents its own steps dispatch into it', () async {
-      // The node does not have to repeat a roster its agent steps already
-      // state. Adding a reviewer wires it into the sidebar by adding the step.
-      final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Review',
-          outputKey: kPipelineSpaceStateKey,
-          repoIds: ['repo-1'],
-        ),
-        agents: const {'qa', 'architect'},
-        extraSteps: [
-          agentStep(id: 'qa_review', agentId: 'qa'),
-          agentStep(id: 'arch_review', agentId: 'architect'),
-        ],
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.created.single.agentIds, ['qa', 'architect']);
-    });
-
-    test('leaves a gated step\'s agent off until it is dispatched', () async {
-      // A `runWhen` branch may never fire on this run; seeding it fills the
-      // sidebar with an agent that never speaks. It joins on dispatch.
-      final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Review',
-          outputKey: kPipelineSpaceStateKey,
-          repoIds: ['repo-1'],
-        ),
-        agents: const {'qa', 'architect'},
-        extraSteps: [
-          agentStep(id: 'qa_review', agentId: 'qa'),
-          agentStep(
-            id: 'deep_review',
-            agentId: 'architect',
-            runWhen: const {
-              'key': 'level',
-              'in': ['deep'],
-            },
-          ),
-        ],
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.created.single.agentIds, ['qa']);
-    });
-
-    test('ignores steps that work in a different room', () async {
-      final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Review',
-          outputKey: kPipelineSpaceStateKey,
-          repoIds: ['repo-1'],
-        ),
-        agents: const {'qa', 'architect'},
-        extraSteps: [
-          agentStep(id: 'qa_review', agentId: 'qa'),
-          agentStep(
-            id: 'elsewhere',
-            agentId: 'architect',
-            room: '{{someOtherRoom}}',
-          ),
-        ],
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.created.single.agentIds, ['qa']);
-    });
-
-    test('keeps an explicitly declared roster and adds to it', () async {
-      final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Review',
-          outputKey: kPipelineSpaceStateKey,
-          repoIds: ['repo-1'],
-          extras: {
-            'agentIds': ['ceo'],
-          },
-        ),
-        agents: const {'ceo', 'qa'},
-        extraSteps: [agentStep(id: 'qa_review', agentId: 'qa')],
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.created.single.agentIds, ['ceo', 'qa']);
-    });
-  });
-
   group('messaging.createSpace — reuse', () {
     test('a retry reuses the room the first attempt opened', () async {
       // Re-firing the body on the row it owns must not mint a second room and
@@ -741,12 +535,7 @@ void main() {
       final h = _harness(
         priorSpaceId: 'space-from-attempt-1',
         existingSpaces: {'space-from-attempt-1'},
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
+        config: const PipelineNodeConfig(label: 'Code analysis'),
       );
 
       final result = await h.body(_ctx());
@@ -761,36 +550,12 @@ void main() {
     test('a room that was deleted falls back to a fresh one', () async {
       final h = _harness(
         priorSpaceId: 'deleted-space',
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
+        config: const PipelineNodeConfig(label: 'Code analysis'),
       );
 
       final result = await h.body(_ctx());
 
       expect(result.mutatedState![kPipelineSpaceStateKey], 'space-1');
-    });
-
-    test('seeds the roster of a room it did not create', () async {
-      final h = _harness(
-        priorSpaceId: 'existing',
-        existingSpaces: {'existing'},
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
-      );
-
-      await h.body(_ctx());
-
-      expect(h.messaging.addedAgents.single.agentId, 'librarian');
-      // Never renames a room that belongs to someone else.
-      expect(h.messaging.addedAgents.single.rename, isFalse);
     });
   });
 
@@ -802,10 +567,7 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Dependency audit',
           repoIds: ['repo-1'],
-          extras: {
-            'agentIds': ['librarian'],
-            'awaitReady': true,
-          },
+          extras: {'awaitReady': true},
         ),
         worktrees: [_worktree('repo-1', '/data/ws-1/spaces/s1/repos/app')],
       );
@@ -836,10 +598,9 @@ void main() {
           const PipelineNodeConfig(
             label: 'Audit',
             repoIds: ['repo-1'],
-            extras: {'agentIds': <String>[], 'awaitReady': true},
+            extras: {'awaitReady': true},
           ),
         ),
-        agentRepository: _FakeAgentRepository(const {}),
         messagingPort: _FakeMessagingPort(),
         messagingRepository: messagingRepo,
         isolatedRepoRepository: _FakeIsolatedRepos([
@@ -866,10 +627,9 @@ void main() {
           const PipelineNodeConfig(
             label: 'Audit',
             repoIds: ['repo-1'],
-            extras: {'agentIds': <String>[], 'awaitReady': true},
+            extras: {'awaitReady': true},
           ),
         ),
-        agentRepository: _FakeAgentRepository(const {}),
         messagingPort: _FakeMessagingPort(),
         messagingRepository: _FakeMessagingRepository(
           statuses: const [SpaceProvisioningStatus.failed],
@@ -893,7 +653,7 @@ void main() {
         final h = _harness(
           config: const PipelineNodeConfig(
             label: 'Digest',
-            extras: {'agentIds': <String>[], 'awaitReady': true},
+            extras: {'awaitReady': true},
           ),
         );
 
@@ -914,10 +674,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'PR triage #{{pr_number}}',
-          extras: {
-            'agentIds': ['librarian'],
-            'pr': true,
-          },
+          extras: {'pr': true},
         ),
         ensureReviewSpace:
             ({
@@ -950,7 +707,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'PR triage',
-          extras: {'agentIds': <String>[], 'pr': true},
+          extras: {'pr': true},
         ),
       );
 
@@ -966,7 +723,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'PR triage',
-          extras: {'agentIds': <String>[], 'pr': true},
+          extras: {'pr': true},
         ),
         ensureReviewSpace:
             ({
@@ -997,9 +754,6 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Code analysis',
           repoIds: ['repo-1'],
-          extras: {
-            'agentIds': ['librarian'],
-          },
         ),
         onCreateSpace: () => h.stepProcess.kill('steprun-1'),
       );
@@ -1012,12 +766,7 @@ void main() {
 
     test('dry run opens nothing', () async {
       final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
+        config: const PipelineNodeConfig(label: 'Code analysis'),
       );
 
       final result = await h.body(_ctx(dryRun: true));
@@ -1033,12 +782,7 @@ void main() {
       // each open their own named conversation, so a second one opened here
       // would be the empty "Untitled conversation" beside the real one.
       final h = _harness(
-        config: const PipelineNodeConfig(
-          label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-          },
-        ),
+        config: const PipelineNodeConfig(label: 'Code analysis'),
       );
 
       final result = await h.body(_ctx());
@@ -1056,7 +800,6 @@ void main() {
           label: 'Code analysis',
           outputKey: kPipelineSpaceStateKey,
           extras: {
-            'agentIds': ['librarian'],
             'createConversation': true,
             'conversationTitle': 'Architecture analysis',
           },
@@ -1068,9 +811,8 @@ void main() {
       expect(h.messaging.conversations, hasLength(1));
       expect(h.messaging.conversations.single.spaceId, 'space-1');
       expect(h.messaging.conversations.single.title, 'Architecture analysis');
-      // A one-agent room hands the stream to that agent, so a human replying
-      // in it wakes THAT agent rather than the roster's first entry.
-      expect(h.messaging.conversations.single.principalId, 'librarian');
+      // Nobody opened it: the agent step that reuses it sets its agent.
+      expect(h.messaging.conversations.single.principalId, isNull);
       // The agent step downstream opens the SAME title: whichever runs second
       // must find this row rather than open a second one beside it.
       expect(h.messaging.conversations.single.reuse, isTrue);
@@ -1089,7 +831,6 @@ void main() {
         config: const PipelineNodeConfig(
           label: 'Code analysis',
           extras: {
-            'agentIds': ['librarian'],
             'createConversation': true,
             'conversationTitle': 'Analysis · {{repo_name}}',
           },
@@ -1108,10 +849,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-            'createConversation': true,
-          },
+          extras: {'createConversation': true},
         ),
       );
 
@@ -1127,10 +865,7 @@ void main() {
       final h = _harness(
         config: const PipelineNodeConfig(
           label: 'Code analysis',
-          extras: {
-            'agentIds': ['librarian'],
-            'createConversation': true,
-          },
+          extras: {'createConversation': true},
         ),
       );
       h.messaging.conversationId = null;

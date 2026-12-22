@@ -2,7 +2,7 @@
 title: Pornire rapidă
 description: Configurează Control Center și trimite primul task unui agent AI în cinci minute.
 slug: ro-RO/manual/pornire-rapida
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Cere-i o invitație sau un link de asociere, apasă **Lipește un link de asocie
    - **Tu:** alege-ți numele de utilizator.
    - **Autentificare:** alege **Folosește aplicațiile Control Center** (cel mai rapid), **Folosește aplicațiile mele** (cu **Creează aplicația mea GitHub** disponibil într-un singur pas) sau **Folosește un server Connect propriu**.
    - **Conectează:** autentifică-te în GitHub sau lipește un token GitLab ori Bitbucket.
-   - **Spațiu de lucru:** dă un nume primului tău spațiu de lucru. Începe cu șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`) plus pipeline-urile încorporate.
+   - **Spațiu de lucru:** dă un nume primului tău spațiu de lucru. Începe cu pipeline-urile integrate.
    - **Sandbox:** alege preferința ta pentru sandbox.
-   - **Adaptor:** alege **Control Center (built-in)** și autentifică-te la un provider de modele, ca lista de modele să se populeze. Alegerea ta se aplică tuturor celor șase agenți creați implicit.
    - **Voce (opțional):** instalează un model de vorbire pe dispozitiv pentru dictare sau sari peste acest pas deocamdată.
 
 3. **Adaugă un depozit**
 
    Deschide **Setări → Spațiu de lucru → Depozite** și apasă **Adaugă depozit**. Răsfoiește folderele de pe calculatorul serverului, bifează un checkout Git al cărui `origin` indică spre GitHub, GitLab sau Bitbucket și înregistrează-l.
 
-4. **Verifică modelul agentului tău**
+4. **Conectează un furnizor de modele**
 
-   Deschide **Setări → Spațiu de lucru → Agenți**, selectează `engineer` și confirmă că **Adaptor** și **Model** sunt completate. (Agenții din spațiile de lucru suplimentare pe care le creezi mai târziu pornesc goi și trebuie să aibă setate ambele.)
+   Deschide **Setări → Server → Provideri de modele** și conectează un furnizor. Și Claude Code contează ca unul: odată ce CLI-ul Claude Code este instalat pe mașina serverului, modelele sale sunt listate, iar te conectezi la el pe aceeași pagină (sau când prima rulare îți cere asta). Până când un model poate rula în spațiul de lucru, compozitorul spune asta și trimiterea rămâne dezactivată; un clic pe cipul modelului deschide această pagină. Notificarea dispare singură odată ce un model este listat sau când apeși **Verifică din nou**. Doar proprietarul serverului poate conecta un furnizor; oricine altcineva este rugat să-l roage pe proprietar să o facă.
 
 5. **Trimite un task**
 
-   În bara laterală, apasă **+** lângă **Spații**, dă un nume spațiului, adaugă `engineer` la **Adaugă agenți** și apasă **Creează**. Scrie un task mic pentru depozitul tău și apasă Enter.
+   În bara laterală, apasă **+** lângă **Spații**, dă un nume spațiului și apasă **Creează**. Scrie o sarcină mică pentru depozitul tău și apasă Enter. Dacă spațiul de lucru nu are încă un model implicit, se deschide în schimb **Model și efort**: alege un model, apasă **Aplică**, apoi apasă Enter din nou (ciorna ta rămâne în compozitor). Prima alegere devine modelul implicit al spațiului de lucru, iar un mesaj scurt spune unde se schimbă (**Setări → Spațiu de lucru → Modele**). Dacă un model putea deja rula când ai creat spațiul de lucru (de exemplu, Claude Code era instalat), spațiul de lucru pornește cu acel model ca implicit, iar sarcina ta pleacă direct. Vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/).
 
    Control Center îi oferă spațiului propria copie izolată a depozitului tău. Checkout-ul tău local nu este atins niciodată.
 
 6. **Urmărește cum rulează**
 
-   Butonul de trimitere devine buton de oprire cât timp agentul transmite raționamentul, apelurile de unelte și modificările. Când termină, deschide **Setări → Spațiu de lucru → Agenți → `engineer` → Jurnale** pentru a vedea rezumatul rulării, durata și starea.
+   Butonul de trimitere devine buton de oprire cât timp agentul transmite raționamentul, apelurile de unelte și modificările. Când termină, deschide **Observabilitate → Rulări** ca să vezi modelul, durata, starea și jurnalele rulării.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Cere-i o invitație sau un link de asociere, apasă **Lipește un link de asocie
 
 - [Spațiul tău de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/): parcurge încet spațiile de lucru și vezi cum funcționează izolarea
 - [Revizuiește primul tău pull request](/ro-RO/manual/tutoriale/primul-pr/): citește diff-ul, comentează inline și îmbină
-- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/): fire, mențiuni cu @, moduri și ramificare
-- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/): transformă cererile mari într-un plan aprobat
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/): fire, memorie din spațiu, moduri și ramificare
+- [Planifică înainte să construiești](/ro-RO/manual/ghiduri-practice/spatii/#planifică-înainte-de-a-construi): transformă cererile mari într-un plan aprobat
 - [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/): conduce agenții și aprobă acțiuni din mers

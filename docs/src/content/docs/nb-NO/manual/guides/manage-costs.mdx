@@ -1,8 +1,8 @@
 ---
 title: Kostnader, observabilitet og diagnostikk
-description: Følg og sett grenser for agentforbruk, inspiser levende kjøringer og skriptlogger, og feilsøk agenter som ikke starter.
+description: Følg med på og sett grenser for agentforbruk, sett et månedlig budsjett for arbeidsområdet, finn enhver kjøring og dens logger på Kjøringer-siden, og feilsøk agenter som ikke starter.
 slug: nb-NO/handbok/slik-gjor-du/administrer-kostnader
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Åpne **Observabilitet** fra bunnen av sidepanelet for å inspisere bruk, kostnader, levende agenter, kvalitetsevalueringer og kjøringer i kodemodus (leser de 2 000 nyeste kjøringene på serveren). Priser hentes fra models.dev (modeller uten pris og lokale modeller registreres med **$0**).
@@ -14,14 +14,15 @@ sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 | Fane | Hva den viser |
 | --- | --- |
 | **Bruk** | Totalt antall tokens, aktive rekker, aktivitetskalender for ett år (Daglig / Ukentlig / Kumulativ), trender for 7 og 30 dager, og modellfordeling |
-| **Innsikt** | Kostnadsdiagrammer filtrert etter tidsrom/agent/modell/status/rolle, **Kostnad etter rolle** (hoved / underagent / rådgiver), **Tokenmodell (5 akser)**, agenter med høyest forbruk, kjøringsliste og antall frustrasjonssignaler (bare lokalt) |
+| **Innsikt** | Kostnadsdiagrammer filtrert etter tidsrom/samtale/modell/status/rolle, **Kostnad etter rolle** (**Hoved**: samtaler på toppnivå; **Underagenter**: underordnede samtaler og underagentene harnessen starter inne i en kjøring), **Tokenmodell (5 akser)**, samtaler med høyest forbruk, kjøringsliste og antall frustrasjonssignaler (bare lokalt) |
 | **Live** | Kjørende agenter med levende transkripsjon og **Avslutt agent**, flåte med **Workere** og **Jobber**, samt lokale **Konfigurerte grenser** / mål (kun veiledende, de stopper ikke kjøringer) |
 | **Kvalitet** | Evalueringskampanjer for ferdigheter, referansemåling for nylige kjøringer (suksessrate, **Kostnad / oppgave**, forsøk, kopierbar Markdown-rapport) og evalueringssuiter |
+| **Kjøringer** | Knappen øverst til høyre som åpner [Kjøringer-siden](#finn-en-kjøring): hver agentkjøring i arbeidsområdet med loggene sine |
 | **Kodekjøringer** | Knapp øverst til høyre som viser alle [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript, som kan filtreres etter utfall, kjøring eller agent |
 
 ## Sett grenser for autonom bruk og kutt tokenforbruket
 
-Interaktive chatteturer har ingen hard grense. Autonome kjøringer håndhever disse grensene:
+Interaktive chatteturer har ingen egen kostnadsgrense. Autonome kjøringer håndhever disse grensene:
 
 | Kjøringstype | Standard grense |
 | --- | --- |
@@ -29,18 +30,41 @@ Interaktive chatteturer har ingen hard grense. Autonome kjøringer håndhever di
 | Tidsplan- / overvåkingskjøring | $5 per kjøring; $50 tak for tidsplanen (eller `--budget` / arbeidsområdets standard) |
 | Gjennomgang etter mål eller `/refine` | $1 |
 
-Når en kjøring med grense når taket, stopper den (**Budsjett brukt opp** for mål; **Øk grensen** for pipeline-kjøringer som står i en orkestreringsgrense).
+Når en kjøring med grense når taket, stopper den (**Budsjett brukt opp** for mål). En pipeline-kjøring som holdes ved sin **Kostnadsgrense per kjøring**, venter til den som ba om kjøringen, eller en arbeidsområdeadministrator, klikker **Øk grensen** (se [Pipeliner og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/#kjør-og-overvåk)).
 
-**For å redusere tokenbruk:** kjør `/compact` på lange samtaler, senk **Resonneringsinnsats** per agent, bruk billigere modeller for triage- og syntesisagenter, og inspiser avvikende transkripsjoner i **Innsikt**.
+### Sett et månedlig budsjett for arbeidsområdet
+
+Åpne **Innstillinger → Arbeidsområde → Modeller → Månedsbudsjett**. Alle medlemmer ser månedens forbruk (UTC-kalendermåned) mot grensen; bare arbeidsområdeadministratorer kan endre den.
+
+1. Skriv inn en **Månedlig grense** i hele dollar (opptil 1 000 000 USD) og klikk **Lagre grense**. Stolpen bytter til advarselsfarge ved 80 % av grensen.
+2. La **Hold kjøringer uten tilsyn ved grensen** stå på (standard) for at grensen skal være bindende. Slår du den av, registrerer det å nå grensen bare en advarsel.
+3. For å heve den, øk grensen eller klikk **Fjern grense**.
+
+Når månedens forbruk når en bindende grense:
+
+- Kjøringer som starter uten at noen skriver (tidsplaner, mål, svar på pull requests, rapporter fra underordnede samtaler) venter. Serveren sjekker igjen hvert minutt og starter dem når grensen er hevet eller fjernet, eller neste måned begynner. En kjøring som fortsatt venter etter 7 dager, utløper, med en merknad i samtalen sin.
+- Agenter kan ikke starte underordnede samtaler (`spawn_agent` avvises).
+- Kjøringer som allerede går, fullføres, og en melding en person sender, starter fortsatt en kjøring.
+
+**For å redusere tokenbruk:** kjør `/compact` på lange samtaler, senk samtalens **Resonneringsinnsats**, gi **Modell for korte oppgaver** en liten modell, legg skrivebeskyttede underordnede samtaler på billigere modeller, og inspiser avvikende transkripsjoner i **Innsikt**. Se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/).
+
+## Finn en kjøring
+
+Siden **Kjøringer** lister hver agentkjøring i arbeidsområdet, nyeste først: kjøringene i samtaler og deres underordnede samtaler, kontrollører, pipeline-steg og planlagte kjøringer. Hver kjøring merkes med samtalens sti (`Release prep › Scout the callers`), og en kontrollørs kjøring merkes med **Kontrollør**. Åpne den fra knappen **Kjøringer** i **Observabilitet** eller **Agentkjøringer** i kommandopaletten.
+
+- **Filter** etter **Område**, **Samtale** (eller **Underordnede av** én samtale), **Rolle** (agent eller kontrollør), **Modell**, **Status** og **Hvordan den endte** (**Fullført**, **Mislyktes**, **Stoppet av en person**, **Budsjettet er brukt opp**, **Ble stille**, **Bruksgrense**, **Server stoppet**).
+- **Åpne en kjøring** for å se modellen, start, slutt og varighet, feilen, oppsummeringen, kjøringen som startet den og kjøringene den startet, transkriptet og rålogg (**Kopier loggsti** gir filen på serveren).
+
+Listen laster inn 50 kjøringer om gangen; klikk **Last eldre kjøringer** nederst for å gå lenger tilbake.
 
 ## Diagnostiser en agent
 
 Arbeid ovenfra og ned når en agent ikke svarer eller feiler:
 
-1. **Kjørelogger:** åpne **Innstillinger → Arbeidsområde → Agenter → `<agent>` → Logger → Vis** for den rå hendelsesstrømmen (**Stopp** / **Avslutt kjørende** styrer kjøringer som pågår).
-   - *Ingen kjøringer:* meldingen nevnte ikke agenten riktig med `@`; sjekk steg 2.
+1. **Kjøringslogg:** finn kjøringen på [Kjøringer-siden](#finn-en-kjøring) og åpne **Feil** og **Rålogg**.
+   - *Ingen kjøring:* samtalen har ingen modell, og arbeidsområdet har ingen standard; velg en i skriveboksen (se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)), og sjekk deretter steg 2.
    - *Umiddelbar feil:* oppstartsfeil, manglende legitimasjon, eller *«Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her»* (se [Retningslinjer og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)).
-   - *Sitter fast i kjøring:* stopp den og sjekk **Avansert → Tidsavbrudd ved stillhet (minutter)**.
+   - *Gikk stille:* kjøringen ga ingen utdata på 15 minutter (10 i Plan og Gjennomgang) og ble stoppet.
 2. **Backend-sjekk:** **Innstillinger → Server → Modelleverandører → Oppdagede kjørere**. Klikk **Oppdater** for å sjekke `PATH` på serververten på nytt. (Apper startet fra grafisk grensesnitt kan gå glipp av oppføringer i `PATH` som bare finnes i skallet.)
 3. **Serverhelse:** **Innstillinger → Server → Tilkobling og status**, eller `curl http://localhost:9030/healthz`.
 4. **Vertsdiagnostikk:** **Innstillinger → Server → Vedlikehold → Diagnostikk og personvern** viser sandkasse-backendene, status for embedding-modellen og **Loggnivå**.

@@ -12,13 +12,14 @@ import 'package:cc_domain/features/meetings/domain/services/mic_echo_canceller.d
 import 'package:cc_natives/cc_natives.dart' show AecEngine, AecProcessor;
 import 'package:control_center/core/infrastructure/audio/audio_input_settings.dart';
 import 'package:control_center/core/infrastructure/audio/pcm_uplink.dart';
+import 'package:control_center/core/infrastructure/audio/voice_input_profile_settings.dart';
 import 'package:control_center/core/infrastructure/power/background_activity_guard.dart';
+import 'package:control_center/core/providers/audio_capture_providers.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_state.dart';
-import 'package:control_center/features/meetings/providers/meeting_capture_bindings_io.dart';
 import 'package:control_center/features/meetings/providers/meeting_channel_uplink.dart';
 import 'package:control_center/features/meetings/providers/meeting_template_providers.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
@@ -89,7 +90,8 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// Signal-level acoustic echo canceller (remote mode only): subtracts the
   /// system loopback (far-end reference) from the mic before it is streamed, so
   /// the remote's speaker bleed never reaches the host transcriber. A no-op
-  /// passthrough when the native AEC library is unavailable.
+  /// passthrough in-person, and when the input profile (You → Audio) turns
+  /// echo cancellation off.
   MicEchoCanceller? _aec;
 
   /// Live mic/system statistics — drives the input-level meter + dead-mic
@@ -165,11 +167,14 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     }
     final control = ref.read(meetingRecordingControlProvider);
     final meetingRepo = ref.read(meetingRepositoryProvider);
+    // The app's one owner of the system-audio capture: taking it here ends a
+    // dictation's loan of it, so the recording never shares its "them" tap.
     final systemPort = mode == MeetingMode.remote
-        ? ref.read(systemAudioCapturePortProvider)
+        ? ref.read(systemAudioLoopbackProvider)
         : null;
     final activityGuard = ref.read(backgroundActivityGuardProvider);
-    final aecFactory = mode == MeetingMode.remote
+    final processing = ref.read(voiceInputProcessingProvider);
+    final aecFactory = mode == MeetingMode.remote && processing.echoCancellation
         ? ref.read(aecProcessorFactoryProvider)
         : null;
     final inputDevice = ref.read(audioInputDeviceProvider);
@@ -218,6 +223,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         meetingId = await control.startRecording(
           title: (title ?? '').trim(),
           mode: mode.name,
+          noiseSuppression: processing.noiseSuppression,
         );
       } catch (e) {
         await mic.dispose();
@@ -258,10 +264,11 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       _clock = clock;
 
       // Signal-level AEC, remote mode only (needs the loopback as far-end
-      // reference). In-person mode has no far-end, so no engine (identity
-      // passthrough). In remote mode the factory THROWS when the native AEC
-      // library can't load — the recording start fails loudly instead of
-      // silently streaming an echo-polluted mic.
+      // reference). In-person mode has no far-end, and a profile with echo
+      // cancellation off asks for none: no engine (identity passthrough).
+      // Otherwise the factory THROWS when the native AEC library can't load —
+      // the recording start fails loudly instead of silently streaming an
+      // echo-polluted mic.
       final AecEngine? aecEngine = captureSystem && aecFactory != null
           ? aecFactory()
           : null;
@@ -274,6 +281,8 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         'MeetingCapture',
         aecEngine is AecProcessor
             ? 'AEC enabled (AEC3 ${aecEngine.version})'
+            : captureSystem
+            ? 'AEC off (the input profile turns echo cancellation off)'
             : 'AEC inactive (in-person mode — no far-end reference)',
       );
 

@@ -4,6 +4,7 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
@@ -37,6 +38,7 @@ Conversation _conversation(
   String spaceId = _spaceId,
   ConversationStatus status = ConversationStatus.archived,
   DateTime? archivedAt,
+  String? parentId,
 }) => Conversation(
   id: id,
   workspaceId: workspaceId,
@@ -44,6 +46,10 @@ Conversation _conversation(
   title: title,
   status: status,
   archivedAt: archivedAt,
+  parentConversationId: parentId,
+  spawnDepth: parentId == null ? 0 : 1,
+  subAgentState: parentId == null ? null : SubAgentState.stopped,
+  task: parentId == null ? null : 'Read the notes',
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
 );
@@ -130,6 +136,7 @@ Widget _wrap(
   _ConversationRepository repository,
   Stream<List<Conversation>> conversations, {
   _WorkspaceId? workspace,
+  TextDirection textDirection = TextDirection.ltr,
 }) => ProviderScope(
   overrides: [
     activeWorkspaceIdProvider.overrideWith(() => workspace ?? _WorkspaceId()),
@@ -144,6 +151,8 @@ Widget _wrap(
       routerConfig: router,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) =>
+          Directionality(textDirection: textDirection, child: child!),
     ),
   ),
 );
@@ -256,6 +265,41 @@ void main() {
       expect(repository.calls, isEmpty);
     },
   );
+
+  for (final direction in TextDirection.values) {
+    testWidgets('an archived child sits under its root, indented, with no '
+        'restore of its own ($direction)', (tester) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        _wrap(
+          _router(),
+          _ConversationRepository(),
+          Stream.value([
+            _conversation('root', 'Release prep', archivedAt: now),
+            _conversation(
+              'kid',
+              'Scout the API',
+              archivedAt: now,
+              parentId: 'root',
+            ),
+          ]),
+          textDirection: direction,
+        ),
+      );
+      await _openArchive(tester);
+
+      expect(_restoreButton(), findsOneWidget);
+      final root = tester.getRect(find.text('Release prep'));
+      final kid = tester.getRect(find.text('Scout the API'));
+      expect(kid.top, greaterThan(root.top));
+      if (direction == TextDirection.ltr) {
+        expect(kid.left, greaterThan(root.left));
+      } else {
+        expect(kid.right, lessThan(root.right));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('each row says when it was archived, the latest first', (
     tester,

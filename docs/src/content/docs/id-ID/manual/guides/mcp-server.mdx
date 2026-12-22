@@ -2,7 +2,7 @@
 title: Hubungkan klien dan server MCP
 description: Ekspos alat Control Center melalui MCP ke editor atau CLI eksternal, dan hubungkan server MCP ruang kerja atau pribadi eksternal ke agen Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/server-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center bekerja di **kedua sisi** MCP: ia menyajikan registri alatnya sendiri ke klien eksternal (seperti Claude Code atau editor), dan ia terhubung ke server MCP pihak ketiga sehingga agen Anda dapat menggunakan alat mereka.
@@ -48,6 +48,7 @@ Alat dari server yang terhubung muncul bagi harness bawaan maupun Claude Code se
    - **HTTP / SSE:** URL dan header rahasia (URL publik langsung berfungsi; `localhost` atau IP privat memerlukan persetujuan **pemilik server**). Server MCP pribadi anggota hanya berupa URL kecuali Anda adalah pemilik server.
 2. Simpan dan verifikasi bahwa statusnya **Terhubung** dengan jumlah alat. Rahasia bersifat tulis-saja dan tidak pernah ditampilkan lagi.
 3. **Masuk OAuth:** jika server URL menampilkan **Perlu otorisasi**, klik **Masuk**, setujui di browser, dan tempel kode yang dikembalikan. (Admin masuk ke server ruang kerja untuk semua run; masuk pribadi hanya mencakup run Anda.)
+4. **Klien OAuth (hanya jika masuk ditolak):** beberapa server hanya mengizinkan masuk untuk klien yang didaftarkan sebelumnya. Daftarkan aplikasi OAuth di penyedia, izinkan **URI pengalihan** yang ditampilkan editor, lalu edit server dan masukkan **Id klien** (dan **Rahasia klien**, jika penyedia mengeluarkannya) di bawah **Lanjutan**. Rahasia bersifat tulis-saja: bisa dimasukkan tetapi tidak pernah ditampilkan lagi, dan mengganti klien akan mengeluarkan server dari sesi masuk.
 
 ## Panduan terkait
 

@@ -124,10 +124,7 @@ extension _ClaudeCliMethods on DispatchSession {
     final capabilities = await ClaudeCliBackend.detectCapabilities(claudePath);
     _claude.capabilities = capabilities;
     final compactOnly = _claudeCompactOnly;
-    final startedIn = conversationId;
-    if (workspaceId != null && startedIn != null) {
-      deps.claudeIdleCompactor?.runStarted(workspaceId!, startedIn);
-    }
+    deps.claudeIdleCompactor?.runStarted(workspaceId, conversationId);
     if (capabilities.version == null) {
       // Actionable, not cosmetic: without a version the adapter refuses to
       // treat the persisted baseline as restorable, so a resumed turn reports
@@ -148,18 +145,15 @@ extension _ClaudeCliMethods on DispatchSession {
     // writes a pipeline run's structured output so the step resume listener can
     // harvest it). The server's token and this run's secret go over stdin where
     // the CLI can take them that way, so they never land in a file the agent can
-    // read. Otherwise the derived client config (`<cwd>/.mcp.json`, written
-    // per-session from the live `mcp_config.json` posture) is the ONE config
-    // `--strict-mcp-config` loads. No resolver → no MCP at all.
+    // read. Otherwise the derived client config ([agentMcpConfigFile], in a
+    // server-private directory only this run's sandbox is handed) is the ONE
+    // config `--strict-mcp-config` loads. No resolver → no MCP at all.
     final mcpServers = capabilities.supportsMcpSetServers
         ? await _resolveMcpServers()
         : null;
     var mcpConfigPath = mcpServers == null
         ? await _resolveMcpConfigPath()
         : null;
-    if (mcpServers != null) {
-      _removeStaleMcpConfig();
-    }
     // `--strict-mcp-config` makes `claude` treat a missing/unreadable config
     // file as FATAL: it exits 1 before emitting any stream event ("nothing
     // visible, then exited with code 1"). If the resolver handed back a path
@@ -204,8 +198,9 @@ extension _ClaudeCliMethods on DispatchSession {
     );
     // A fresh run starts a new native session and leaves the conversation's
     // stored one untouched (neither cleared nor resumed nor replaced), so the
-    // next ordinary run resumes it as before.
-    if (claudeResumeReset && !freshHistory) {
+    // next ordinary run resumes it as before. A run whose agent last ran on
+    // another lane drops the stored one: it missed everything said since.
+    if ((claudeResumeReset || _laneChanged) && !freshHistory) {
       await _clearClaudeRecord(policy);
     }
     final resumeRecord = freshHistory ? null : await _loadClaudeRecord(policy);
@@ -341,14 +336,14 @@ extension _ClaudeCliMethods on DispatchSession {
           ]
         : claudeAccounts;
 
-    // The window the meter measures against: the agent's own setting, else
-    // the one the CLI reports for this `--model` id. Read off the critical
-    // path — the first usage report lands after the first model response, by
-    // which time the (cached, usually) catalog read is long done; until then
-    // the window is simply unreported rather than guessed.
-    var modelWindow = contextWindowTokens;
+    // The window the meter measures against: the one the CLI reports for
+    // this `--model` id. Read off the critical path — the first usage report
+    // lands after the first model response, by which time the (cached,
+    // usually) catalog read is long done; until then the window is simply
+    // unreported rather than guessed.
+    int? modelWindow;
     final windowOf = deps.claudeContextWindowOf;
-    if (modelWindow == null && windowOf != null) {
+    if (windowOf != null) {
       unawaited(
         windowOf(modelId).then(
           (w) => modelWindow = w,
@@ -547,13 +542,13 @@ extension _ClaudeCliMethods on DispatchSession {
           : prompt;
       final formattedDocs =
           (compactOnly ||
-                  continuing != null ||
-                  (promptParts?.mentionedDocuments.isEmpty ?? true))
-              ? null
-              : formatMentionedDocumentsForPrompt(
-                  promptParts!.mentionedDocuments,
-                  supportsImageInput: false,
-                );
+              continuing != null ||
+              (promptParts?.mentionedDocuments.isEmpty ?? true))
+          ? null
+          : formatMentionedDocumentsForPrompt(
+              promptParts!.mentionedDocuments,
+              supportsImageInput: false,
+            );
       final claudePrompt =
           (formattedDocs != null && formattedDocs.textBlock.isNotEmpty)
           ? '$baseClaudePrompt\n\n${formattedDocs.textBlock}'
@@ -906,16 +901,13 @@ extension _ClaudeCliMethods on DispatchSession {
   ClaudeSubagentRuns? _openClaudeSubagents() {
     final parentRunId = runLogId;
     final ws = workspaceId;
-    if (parentRunId == null ||
-        parentRunId.isEmpty ||
-        ws == null ||
-        ws.isEmpty) {
+    if (parentRunId == null || parentRunId.isEmpty || ws.isEmpty) {
       return null;
     }
     return ClaudeSubagentRuns(
       parentRunId: parentRunId,
       workspaceId: ws,
-      agentId: agentId ?? 'subagent',
+      runRole: runRole,
       spaceId: spaceId,
       conversationId: conversationId,
       modelId: modelId,
@@ -933,8 +925,8 @@ extension _ClaudeCliMethods on DispatchSession {
   /// It is part of the scope key, so a change to any of these FORKS (starts a
   /// fresh native session) instead of resuming under a policy that no longer
   /// applies. The MCP config is hashed by CONTENT, not path: the derived
-  /// `<cwd>/.mcp.json` path is per-session, and a path-keyed fingerprint would
-  /// make every run look like a different policy.
+  /// config path ([agentMcpConfigFile]) is per-run, and a path-keyed
+  /// fingerprint would make every run look like a different policy.
   String _claudePolicyFingerprint({
     required String? permissionMode,
     required String? mcpConfigPath,
@@ -961,7 +953,7 @@ extension _ClaudeCliMethods on DispatchSession {
         mcpServers != null ||
         (mcpConfigPath != null && mcpConfigPath.isNotEmpty);
     final canonical = [
-      'model=${modelId ?? ''}',
+      'model=$modelId',
       'effort=${effortLevel ?? ''}',
       'permission=${permissionMode ?? ''}',
       // The Control Center mode itself, not only the permission mode it maps
@@ -995,14 +987,15 @@ extension _ClaudeCliMethods on DispatchSession {
   /// no workspace to scope it by (nothing can be persisted then).
   ClaudeNativeSessionScope? _claudeScope(String policyFingerprint) {
     final ws = workspaceId;
-    if (ws == null || ws.isEmpty) {
+    if (ws.isEmpty) {
       return null;
     }
     final dir = claudeConfigDir;
     return ClaudeNativeSessionScope(
       workspaceId: ws,
-      conversationId: conversationId ?? '',
-      agentId: agentId ?? '',
+      conversationId: conversationId,
+      // A conversation's agents each keep their own native session.
+      runRole: runRole,
       // The FIRST account's config dir: it is the one the first attempt signs
       // in as, and the one whose directory holds the session transcript.
       accountId: dir ?? (claudeAccounts.firstOrNull?.configDir ?? ''),
@@ -1103,7 +1096,6 @@ extension _ClaudeCliMethods on DispatchSession {
         policy == null ||
         sessionId == null ||
         sessionId.isEmpty ||
-        ws == null ||
         ws.isEmpty) {
       return;
     }
@@ -1224,7 +1216,7 @@ extension _ClaudeCliMethods on DispatchSession {
     addEvent(
       DebugEvent(
         content:
-            '[claude] session init: model=${init.model ?? modelId ?? 'unknown'}'
+            '[claude] session init: model=${init.model ?? modelId}'
             '${init.claudeCodeVersion == null ? '' : ', cli=${init.claudeCodeVersion}'}'
             ', tools=${init.tools.length}'
             ', mcp[$mcp]'
@@ -1425,11 +1417,9 @@ extension _ClaudeCliMethods on DispatchSession {
   /// micro-dollars, or null when the catalog has no price for it.
   int? _claudeCallPriceMicros(ClaudeCallUsage call) {
     final model = call.model ?? _claude.init?.model ?? modelId;
-    final price = model == null
-        ? null
-        : deps.modelResolver
-              ?.call(model.contains('/') ? model : 'anthropic/$model')
-              ?.cost;
+    final price = deps.modelResolver
+        ?.call(model.contains('/') ? model : 'anthropic/$model')
+        ?.cost;
     if (price == null || !price.isKnown) {
       return null;
     }
@@ -1514,7 +1504,7 @@ extension _ClaudeCliMethods on DispatchSession {
     final repo = deps.runLogRepo;
     final id = runLogId;
     final ws = workspaceId;
-    if (repo == null || id == null || ws == null || ws.isEmpty) {
+    if (repo == null || id == null || ws.isEmpty) {
       return;
     }
     if (_claude.costWriteQueued) {

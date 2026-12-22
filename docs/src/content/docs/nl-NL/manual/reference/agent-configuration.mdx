@@ -1,37 +1,58 @@
 ---
-title: Agentconfiguratie en levenscyclus van tickets
-description: Velden van de agententiteit, enums, .agents/harness.json-instellingen, shellhooks, live-statussen en statusovergangen en velden van tickets.
+title: Runinstellingen, subgesprekken en levenscyclus van tickets
+description: Runinstellingen, velden en limieten van subgesprekken, .agents/harness.json-instellingen, shellhooks en statusovergangen en velden van tickets.
 slug: nl-NL/handleiding/referentie/agentconfiguratie
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Velden van de agent-entiteit
+## Runinstellingen
+
+De adapter, het model en de inspanning van een run (`RunSettings`):
 
 | Veld | Type | Opmerkingen |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Unieke ID en eigenaarswerkruimte (verplicht) |
-| `name`, `title` | `String` | Korte `@`-vermeldings-ID en functietitel (verplicht, niet leeg) |
-| `agentMdPath` | `String` | Pad naar het `.md`-definitiebestand van de agent |
-| `reportsTo` | `String?` | Bovenliggende agent-ID |
-| `skills` | `AgentSkills` | Hoofdletterongevoelige, onveranderlijke set skill-ID's |
-| `persona`, `systemPrompt` | `String?` | Gedragspersona en toegevoegde **Agent-instructies** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (standaard als null) of `claude-code`; model-ID |
-| `effort` | `String?` | Redeneerniveau-ID (uit de `thinkingLevels` van het model) |
-| `contextSize` | `int?` | Maximaal aantal contexttokens (begrenst ingebouwd; meet Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (standaard) of `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (standaard), `paused` (budgetstop; wacht ≤7d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Maandelijks plafond in microdollar (`0` = onbeperkt) of gedeeld beleid |
-| `silenceTimeoutMinutes` | `int?` | Overschrijving (`1–240`) |
-| `maxConcurrentTasks` | `int` | Standaard `1` (aanwezigheidscapaciteit) |
-| `strictMode` | `bool` | Opgeslagen als **Strikte identiteitscontrole**; wordt tijdens runs niet gebruikt |
-| `createdAt` | `DateTime` | Tijdstip van aanmaken |
+| `adapterId` | `String` | De adapter: `cc-harness` (Control Center ingebouwd) of `claude-code` |
+| `modelId` | `String` | Een model dat de adapter voor de werkruimte weergeeft (`list_models`, `runModels.list`); geschreven als `adapter/model` |
+| `effort` | `String?` | Een van de inspanningsniveaus van het model; geen voor een model zonder niveaus |
 
-**Afgeleide `AgentLiveState` (sorteervolgorde):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, alleen per run) → `succeeded` (4, alleen per run) → `idle` (5) → `neverRun` (6).
+**Waar ze vandaan komen:**
+
+| Run | Instellingen |
+| --- | --- |
+| De agent van een gesprek | Die van het gesprek zelf, anders die van de werkruimte (`default_run_settings`) |
+| De agent van een subgesprek | Die van het subgesprek zelf: wat `spawn_agent` noemde, anders die van de ouder, vastgelegd op het subgesprek bij de start |
+| Checker (`run_role = checker`) | De checker van het doel, anders die van de ruimte, anders die van het gesprek |
+| Pipelinestap | De ingebouwde agent van de stap, anders de eerste gekoppelde Agent-node die ze instelt, anders de standaard van de werkruimte |
+| Korte taken (titels, `/btw`, `/handoff`, `/goal`-interview) | `small_task_run_settings`, anders een snel model van de aanbieder van de standaard, anders de standaard; uit als er geen is |
+
+Een run zonder instellingen wordt geweigerd met `run_settings_missing`; een onbekende adapter, model of inspanning wordt geweigerd en nooit vervangen. `conversation.setRunSettings` vereist schrijfrechten op de ruimte en geldt vanaf de volgende run. Een adapterwijziging start een nieuwe native sessie.
+
+## Subgesprekken
+
+Een subgesprek is een rij in `conversations` met een ouder. Deze velden worden alleen op een subgesprek ingesteld:
+
+| Veld | Type | Opmerkingen |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Het gesprek waarvan de agent het startte, in dezelfde ruimte |
+| `spawnDepth` | `int` | 1 voor een subgesprek van een hoofdgesprek, 2 voor een subgesprek van een subgesprek |
+| `title` | `String` | Het doel, 1 tot 80 tekens, uniek onder de subgesprekken van dezelfde ouder (een gesloten subgesprek behoudt zijn titel) |
+| `task` | `String` | De opdracht, vastgezet bovenaan het tabblad |
+| `runSettings` | `RunSettings` | De adapter, het model en de inspanning die de runs gebruiken |
+| `skills` | `List<String>?` | Skillverwijzingen (`slug` of `repo:<repoId>:<slug>`); null biedt elke skill die de ouder heeft |
+| `readOnly` | `bool` | Profiel voor alleen-lezen runs; overgenomen van een alleen-lezen ouderrun |
+| `subAgentState` | enum | `running`, `queued` (wacht op een vrije plek), `idle` (kan worden gewekt), `stopped` (gesloten; schrijven erin opent het weer) |
+
+Een subgesprek staat altijd in de Agent-modus (`chat`). De runs ervan handelen namens de persoon namens wie de run van de ouder handelde; een run die een persoon start door in het subgesprek te schrijven, handelt namens die persoon.
+
+**Limieten:** diepte 2 (een hoofdgesprek is 0), 8 subgesprekken die niet gestopt zijn per boom, 4 lopende per ouder (de rest wacht in de rij), berichten tot 16.384 tekens, 10 berichten per paar gesprekken per minuut, 100 berichten in een boom tussen de berichten van een persoon (`agent_turn_ceiling`).
+
+**Weigeringssoorten:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, en `budget_blocked` (een subgesprek starten terwijl het [werkruimtebudget](/nl-NL/handleiding/gidsen/kosten-beheren/#een-maandbudget-voor-de-werkruimte-instellen) runs tegenhoudt). Wat een persoon niet mag doen met een subgesprek: `conversation_child_mode` (de modus wijzigen), `conversation_child_archive` (het op zichzelf archiveren; sluit het of archiveer het hoofdgesprek), `conversation_child_fork` (het forken), `conversation_child_target` (een doel, schema, wekregel, ticketstart, chatbrug of draad erop zetten), en `conversation_not_child` (een subgesprekactie op een hoofdgesprek). `/plan` in een subgesprek wordt geweigerd als modewijziging. De titel van een subgesprek is 1 tot 80 tekens, uniek onder zijn broers en zussen ongeacht hoofdletters, en geen van `parent`, `all` en `you`.
+
+**Berichten** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Een bericht wordt vastgelegd vóór de aflevering; een `progress`-notitie start nooit een run.
 
 ## `.agents/harness.json` (ingebouwde harness)
 
-Wordt eerst geladen uit de werkmap van de run en daarna uit `agents/<slug>/` (alle sleutels zijn optioneel; `hooks` in dit bestand wordt genegeerd):
+Wordt geladen uit de werkmap van de run (alle sleutels zijn optioneel; `hooks` in dit bestand wordt genegeerd):
 
 | Sleutel | Standaard | Effect |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Wordt eerst geladen uit de werkmap van de run en daarna uit `agents/<slug>/` (al
 
 ## Shellhooks (alleen servereigenaar)
 
-Plaats ze handmatig op `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (uitvoerbare scripts met shebang, time-out van 30 s, in een sandbox zonder credentials):
+Plaats ze handmatig op `<data dir>/_agent_hooks/<workspace id>/hooks.json`; ze gelden voor elke run van de werkruimte (uitvoerbare scripts met shebang, time-out van 30 s, in een sandbox zonder credentials):
 
 | Sleutel | Wanneer | Gedrag bij exitcode |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Opgeslagen in camelCase (null wordt gelezen als `open`): `backlog`, `open` (`tod
 - **Prioriteit (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Providers:** `local` (standaard), `linear` (externe spiegel); `jira` en `clickup` worden aangekondigd als binnenkort beschikbaar. GitHub Issues-sync slaat op als `provider: local` + `originKind: externalSync`.
 - **Herkomst:** `manual` (standaard), `externalSync` (ophalen van externe partij). Gedeclareerd/ongebruikt: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Toegewezen aan:** een persoon (`assignedUserId`). **Start met AI** (`tickets.startWithAi`, of `start_ticket_with_ai` vanuit een run) opent een gesprek in de ruimte van het ticket met het standaardmodel van de werkruimte en slaat het op als `conversationId`; weigeringen zijn `ticket_already_started`, `ticket_closed`, `ticket_space_missing` en `run_settings_missing`.
 - **Relaties:** opgeslagen randen `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) leiden `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf` af.
 - **Chokepoint voor mutaties:** `TicketWorkflowService` controleert het werkruimte-eigendom (`WorkspaceMismatchException`), gebruikt optimistische `version`-pogingen en dwingt overgangen af, tenzij geforceerd.
-- **Spiegel- versus overlayvelden:** spiegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) versus overlay (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Spiegel- versus overlayvelden:** spiegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) versus overlay (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Zie ook
 
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 - [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
 - [Pipeline-stappen en domeingebeurtenissen](/nl-NL/handleiding/referentie/pipeline-stappen/)

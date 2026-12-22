@@ -1,8 +1,8 @@
 ---
 title: Spații și conversații
-description: Creează camere pentru oameni și agenți, discută, direcționează agenții aflați în rulare, menționează colegii cu @ și ramifică conversațiile.
+description: Creează spații pentru oameni și agenți, discută, direcționează agenții aflați în rulare, păstrează o memorie din spațiu, menționează colegii și ramifică conversațiile.
 slug: ro-RO/manual/ghiduri-practice/spatii
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Un **spațiu** este o cameră în care tu, colegii tăi și agenții AI lucrați împreună la un subiect. Dacă atașezi depozite, spațiul primește propria copie izolată a fiecărui depozit (extrasă în `repos/<name>/`), ca agenții să nu atingă niciodată fișierele tale locale. Lasă depozitele debifate pentru lucru fără cod, precum specificații, cercetare sau planificare.
@@ -10,7 +10,7 @@ Un **spațiu** este o cameră în care tu, colegii tăi și agenții AI lucrați
 ## Creează un spațiu
 
 1. Dă clic pe **+** lângă **Spații** în bara laterală.
-2. Denumește spațiul și, opțional, adaugă agenți și alege un **Dosar**.
+2. Denumește spațiul și alege, opțional, un **Dosar**.
 3. Sub **Depozite de inclus**, păstrează depozitele de care are nevoie subiectul (toate sunt bifate implicit; debifează-le pe toate pentru o cameră generală).
 4. Dă clic pe **Creează**.
 
@@ -29,9 +29,9 @@ Scrie în compozitor și apasă Enter.
 - **Comenzi slash:** scrie `/` pentru `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` și altele. Vezi [Comenzi slash, scurtături și rute](/ro-RO/manual/referinta/comenzi-slash/).
 - **Editează un mesaj trimis:** treci cu mouse-ul peste un mesaj ca să-l editezi. Alege **Revino acolo** pentru a derula înapoi mesajele și modificările de fișiere (se pot anula) sau **Trimite ca mesaj nou**.
 
-Cât timp un agent rulează deja, textul simplu devine un **card de direcționare** în coadă, injectat la următoarea limită de tură. Dă clic pe **Direcționează** ca să-l trimiți înaintea celorlalte carduri sau pe **Oprește și trimite** (când niciun agent nu poate primi direcționarea) ca să oprești și să trimiți imediat. Mesajele care conțin un `@mention` sau încep cu `/` nu direcționează niciodată; ele sunt întotdeauna trimise normal.
+Fiecare mesaj pe care îl trimiți ajunge la agentul conversației în care scrii, pe modelul conversației (vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)). Cât timp rulează deja, textul simplu devine un **card de direcționare** în coadă, injectat la următoarea limită de tură. Dă clic pe **Direcționează** ca să-l trimiți înaintea celorlalte carduri, sau pe **Oprește și trimite** (când rularea nu poate primi direcționare) ca să oprești și să trimiți imediat. Mesajele care încep cu `/` nu direcționează niciodată.
 
-Ca să oprești toți agenții din conversație, golește compozitorul și dă clic pe butonul **stop**. Ca să oprești doar unul, folosește fila lui de activitate sau **Observabilitate → Live**. Oprirea reține cardurile de direcționare în așteptare (**Trimite mesajele reținute**) și trezirile (dă clic pe cipul de trezire din antet sau pe **Reia toate** din **General → Treziri**).
+Ca să oprești agentul conversației, golește compozitorul și dă clic pe butonul de **oprire**: rularea lui se oprește, la fel și rulările fiecărei [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) care rulează sau așteaptă sub el; fiecare copil rămâne inactiv, cu ce știe. Ca să oprești o singură conversație copil, folosește **Oprește** de pe rândul ei din secțiunea **Agenți** a panoului **General**, sau butonul de oprire din propria filă (vezi [Oprește sau închide o conversație copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/#oprește-sau-închide-o-conversație-copil)). Oprirea ține pe loc cardurile de direcționare în așteptare (**Trimite mesajele reținute**) și trezirile (dă clic pe cipul de treziri din antet sau pe **Reia toate** din **General → Treziri**). Trezirile care sosesc după oprire sunt și ele reținute. Următorul tău mesaj din conversație preia în rularea lui tot ce a reținut oprirea, inclusiv rapoartele copiilor; le poți și relua.
 
 ### Aprobări și întrebări
 
@@ -43,48 +43,74 @@ Ca să oprești toți agenții din conversație, golește compozitorul și dă c
 
 Într-o rulare pe care ai pornit-o, poți cere în limbaj simplu: *„fă un spațiu privat pentru refactorizarea facturării cu api-server”*, sau să redenumești ori arhivezi spații, să oprești sau să reiei rulări ori să gestionezi pipeline-uri și programe. Agentul acționează cu permisiunile tale și cere aprobare (ștergerea sau modificarea automatizărilor nesupravegheate cere mereu confirmare, fără opțiunea de 8 ore).
 
-## Menționează agenți și colegi cu @
+## Păstrează o memorie din spațiu
 
-Scrie `@` ca să completezi automat agenții sau colegii ori scrie direct numele:
+Un spațiu are o **memorie**: un text Markdown scurt plus tichete și documente atașate. Fiecare rulare din spațiu o citește înainte să pornească, în orice conversație, astfel încât ce învață o conversație ajunge la următoarea.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Deschide fila **Memorie** a spațiului (lângă **Notițe** și **Artifacte**) și apasă **Scrie memoria**, sau **Editează** odată ce are text.
+2. Notează decizii, convenții, unde sunt lucrurile și întrebările deschise în același editor Markdown ca documentele (bara de formatare, blocurile `/` și vederile de editare, împărțire și previzualizare), apoi apasă **Salvează**; nimic nu se salvează înainte. Până la 65.536 de caractere, numărate sub editor; o rulare citește primele 12.000.
+3. Apasă **Atașează** și alege până la 20 de tichete sau documente ale spațiului de lucru. O rulare vede titlul, starea și un fragment scurt din fiecare. Dă clic pe un atașament ca să-l deschizi; persoanele care pot edita memoria îl pot și scoate.
 
-- **Agenți:** agenții menționați intră automat în spațiu și rulează în paralel. Fără un `@mention`, Control Center alege ultimul care a răspuns, proprietarul conversației sau primul agent de nivel superior.
-- **Potrivirea numelui:** potrivire exactă sau de prefix, fără diferență între majuscule și minuscule (`@arch` se potrivește cu `architect`). Menționările din compozitor se opresc la cratime, puncte sau spații, deci dă agenților nume dintr-un singur cuvânt sau cu caractere de subliniere. Un `@alice` fără sarcină nu trimite nimic.
-- **Colegi:** orice `@token` care nu se potrivește cu un agent notifică membrul respectiv al spațiului de lucru, fără să pornească o rulare de agent.
-- **Menționări între agenți:** când tura unui agent se termină curat, până la trei `@mentions` exacte (cu cratimele păstrate) trezesc acei agenți, cu limită de adâncime 3 și fără cicluri (`A → B → A`). Pentru predări sigure în afara spațiului, agenții folosesc `send_to_agent`, `ask_agent` sau `delegate_task`.
+- **Cine o poate schimba:** oricine poate scrie în spațiu. Ceilalți o citesc cu nota *Poți citi această memorie, dar nu o poți schimba.* Agenții o țin la zi cu `update_space_memory`, `attach_to_space_memory` și `detach_from_space_memory`, sub garanțiile spațiului. O rulare care nu acționează pentru nicio persoană, cum este una pornită de un program sau de un webhook, poate citi memoria, dar nu o poate schimba.
+- **Atașamente:** tu și o rulare vedeți un atașament doar dacă tu (sau persoana pentru care acționează rularea) poți citi tichetul sau documentul; altfel apare ca **Nu o poți citi** pentru persoanele care pot edita memoria, ca să-l poată scoate, și deloc pentru ceilalți. Unul care a fost șters apare ca **Șters sau în coș**.
+- **Conflicte:** dacă cineva a salvat memoria cât editai tu, salvarea ta este refuzată, iar fila arată **Versiunea salvată** alături de **Ciorna ta**. Dă clic pe **Încarcă versiunea salvată** ca să renunți la ciorna ta, sau pe **Salvează ciorna mea peste ea**.
+
+Ștergerea spațiului șterge și memoria lui. Cunoștințele pentru întregul spațiu de lucru aparțin [memoriei din spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/#revizuiește-și-corectează-memoria-spațiului-de-lucru).
+
+## Menționează colegii
+
+Scrie `@` ca să menționezi un membru al spațiului de lucru. Ei sunt anunțați; o mențiune nu pornește nicio rulare. Agentul conversației răspunde fiecărui mesaj și predă singur munca unor [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/).
 
 ## Conversații, fire și moduri
 
-Un singur spațiu găzduiește mai multe **conversații** care împart aceleași copii ale depozitelor. Folosește meniul `+` al editorului → **Conversație nouă** pentru a rula subiecte în paralel. Închiderea unei file o arhivează (`Cmd/Ctrl+Shift+T` sau **Conversații arhivate** o restaurează).
+Un singur spațiu găzduiește mai multe **conversații** care împart aceleași copii ale depozitelor. Folosește meniul `+` al editorului → **Conversație nouă** pentru a rula subiecte în paralel. Închiderea unei file o arhivează (`Cmd/Ctrl+Shift+T` sau **Conversații arhivate** o restaurează). Arhivarea unei conversații arhivează odată cu ea conversațiile copil și oprește rulările lor; un mesaj sau o reluare într-o conversație arhivată sunt refuzate cu *Această conversație este arhivată. Dezarhivează-o ca să-și pornească din nou agentul.*, iar ciorna ta rămâne. Arhivarea unui spațiu arhivează în același fel fiecare conversație din el, iar nimic nu pornește în el până la restaurare: o conversație nouă, un fir sau un mesaj acolo sunt refuzate cu *Acest spațiu este arhivat. Restaurează-l ca să-și pornească din nou agenții.* Restaurarea spațiului redeschide conversațiile pe care arhiva lui le închisese. Deschiderea unui spațiu arhivat arată cea mai recentă conversație a sa; unul care nu a avut niciodată o conversație spune că este arhivat și oferă **Restaurează** (**Redeschide spațiul** pe telefon).
 
 Treci cu mouse-ul peste orice mesaj și alege **Pornește fir** ca să deschizi o conversație neimbricată, ancorată la acel mesaj, fără să copiezi istoricul părintelui.
 
-Setează **modul** unei conversații din partea stângă a barei de instrumente a compozitorului (`Shift+Tab` comută între Agent și Plan). O insignă avertizează dacă adaptorul agentului nu poate impune modul ales.
+Setează **modul** unei conversații din partea stângă a barei de instrumente a compozitorului (`Shift+Tab` comută între Agent și Plan). O insignă avertizează dacă adaptorul agentului nu poate impune modul ales. O [conversație copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) este mereu în modul Agent: nu afișează niciun control de mod și nu oferă `/plan`.
+
+| Mod | Ce face agentul |
+| --- | --- |
+| **Agent** | Scrie cod, depanează și răspunde la întrebări |
+| **Plan** | Cercetează în regim doar-citire și livrează un plan de aprobat |
+| **Orchestrează** | Împarte munca în conversații copil, le urmărește și raportează înapoi; nu editează nimic singură |
+
+## Planifică înainte de a construi
+
+Când o sarcină este prea mare sau prea riscantă ca să intri direct în modificări, cere mai întâi un plan. Treci conversația în modul **Plan**, apasă `Shift+Tab` sau scrie `/plan <request>` (nu într-o conversație copil, care rămâne în modul Agent).
+
+1. Agentul citește fișiere și pune întrebări de clarificare fără să editeze nimic.
+2. Livrează planul ca un card în conversație: obiectivul, pașii și clarificările de care s-a bazat. O rulare care se încheie fără plan postează un avertisment vizibil; citește-l, nu doar insigna *completed*.
+3. Apasă **Deschide planul** pentru a-l citi în propria filă.
+4. Decide, din card sau din filă:
+   - **Aprobă și rulează:** conversația revine în modul **Agent**, iar agentul ei începe imediat planul, în numele tău.
+   - **Rafinează planul:** spune ce să schimbi; agentul modifică planul și livrează unul nou. Dacă răspunzi în conversație cât timp planul așteaptă o decizie, se întâmplă același lucru.
+   - **Respinge:** opțional, spune de ce. Nimic nu rulează.
+
+Un plan se decide o singură dată. Aprobarea unui plan marchează drept înlocuit orice plan mai vechi al conversației care încă așteaptă. Pe telefon, deschide planul din rezultatele **Progres** ale conversației ca să-l aprobi sau să-l respingi.
 
 ## Ramifică, bifurcă sau exportă o conversație
 
 Rulează `/tree` ca să vezi arborele mesajelor (ramura activă este marcată cu **Pe această ramură**):
 
 - **Continuă de aici:** mută indicatorul, astfel încât următorul mesaj să încerce o nouă direcție fără să pierzi mesajele vechi. Fișierele depozitului rămân neatinse.
-- **Bifurcă într-o conversație nouă:** copiază istoricul până la acel punct într-o conversație nouă din același spațiu.
+- **Bifurcă într-o conversație nouă:** copiază istoricul până la acel punct într-o conversație nouă din același spațiu. O conversație copil nu se bifurcă, deci arborele ei nu oferă această acțiune.
 - **Revino aici:** ascunde mesajele ulterioare și derulează fișierele depozitului înapoi la tura respectivă (se poate anula cu **Anulează revertul**).
 
 Exportă orice transcript cu `/export` (HTML autonom, cu carduri de unelte pliabile) sau cu `/dump` (copiază Markdown în clipboard).
 
 ## Gestionează participanții și dosarele din bara laterală
 
-Dă clic pe pictograma cu persoane din antetul spațiului (**Gestionează participanții**) ca să adaugi sau să elimini agenți ori să setezi **Autonomie** pentru fiecare agent din acest spațiu: **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
+Dă clic pe pictograma cu persoane din antetul spațiului (**Gestionează participanții**) ca să vezi cine este în spațiu și să setezi două lucruri pentru agenții lui:
+
+- **Verificator:** modelul care revizuiește rulările încheiate și afirmațiile de obiectiv din acest spațiu, sau **Niciunul**.
+- **Autonomie:** cât de departe pot acționa singuri agenții din acest spațiu: **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
 
 Grupează spațiile în **Dosare** dând clic dreapta pe lista din bara laterală (**Dosar nou**) sau trăgând un spațiu peste altul. Dă clic dreapta pe un dosar ca să-l fixezi, redenumești, personalizezi (pictogramă, emoji, monogramă și culoare), reordonezi, ștergi sau **Partajează…** (Vizualizator, Editor sau Proprietar; rolurile din dosar se aplică și spațiilor din el, deși accesul la depozite rămâne valabil). Sortează spațiile după **Ultimul mesaj de la o persoană**, **Data creării** sau **Manual**.
 
 ## Ghiduri conexe
 
-- [Rulează agenți în paralel și împreună](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
-- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Documente și canvasuri](/ro-RO/manual/ghiduri-practice/documente/)
 - [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
 

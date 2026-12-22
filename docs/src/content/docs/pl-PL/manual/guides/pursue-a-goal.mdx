@@ -2,7 +2,7 @@
 title: Długotrwałe cele
 description: Daj agentowi cel, który realizuje przez kolejne ograniczone uruchomienia i restarty, aż sprawdzenia i recenzja potwierdzą, że jest zrobiony.
 slug: pl-PL/podrecznik/poradniki/realizuj-cel
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 **Cel** to praca, którą agent realizuje przez ograniczone uruchomienia (**segmenty**) i restarty serwera, aż sprawdzenia weryfikacyjne i recenzja potwierdzą, że jest gotowa, osoba ją zamknie albo zostanie osiągnięty limit. Agent nie może zamknąć celu, po prostu twierdząc, że jest skończony.
@@ -21,18 +21,18 @@ Wpisz `/goal` w polu wiadomości rozmowy (samo `/goal` otwiera prowadzony wywiad
 | `--max <N>` | Maks. segmentów (domyślnie bez limitu) |
 | `--days <N>` | Termin w dniach od teraz |
 | `--check "<cmd>"` | Polecenie, które musi przejść przed zakończeniem (maks. 5; uruchamiane w piaskownicy worktree) |
-| `--checker <agent>` | Osobny agent, który sprawdza twierdzenie o zakończeniu (nazwa lub identyfikator) |
+| `--checker <adapter/model>` | Model, który sprawdza twierdzenie o zakończeniu, tak jak wypisuje go `list_models` |
 | `--fresh` | Każdy segment zaczyna od samych notatek celu, bez historii rozmowy |
 | `--unattended wait` \| `assume` | Czy wstrzymać się przy nieodpowiedzianych pytaniach, czy założyć odpowiedź po 10 minutach |
 
-Jeden aktywny cel na agenta w obszarze roboczym. Możesz dołączyć uporządkowane sekcje (`## Success criteria` do 12, `## Boundaries`, `## Stop conditions` oraz `## Checks` — do 5, domyślnie 300 s, maksymalnie 1800 s, albo `environment task <name>`).
+Jeden aktywny cel na rozmowę. Możesz dołączyć uporządkowane sekcje (`## Success criteria` do 12, `## Boundaries`, `## Stop conditions` oraz `## Checks` — do 5, domyślnie 300 s, maksymalnie 1800 s, albo `environment task <name>`).
 
 ## Jak cel postępuje i kończy się
 
 Po każdym segmencie serwer sprawdza postęp:
 
 - **Zrobił postęp:** uruchamia następny segment.
-- **Czeka na ustawione wybudzenie** (harmonogram, obserwacja, pytanie lub przekazane zgłoszenie): czeka na nie.
+- **Czeka na ustawione wybudzenie** (harmonogram, obserwacja lub rozmowa podrzędna): czeka na nie.
 - **Brak postępu (3 z rzędu):** cel się wstrzymuje (*Brak postępu w ostatnich segmentach*).
 - **Zakończył się błędem (3 z rzędu):** cel kończy się niepowodzeniem.
 - **Pyta osobę:** cel się wstrzymuje (**Potrzebuje osoby**).
@@ -41,7 +41,7 @@ Po każdym segmencie serwer sprawdza postęp:
 Gdy agent wywoła `complete_goal` z dowodami:
 
 1. **Sprawdzenia uruchamiane** w piaskownicy (nigdy bezpośrednio na hoście; gdy piaskownicy brak, cel czeka na osobę).
-2. **Recenzent ocenia** wynik (checker celu, checker przestrzeni albo sam agent — samorecenzja jest oznaczona **Zweryfikowane przez siebie**). Użycie checkera od innego dostawcy pozwala uniknąć ślepych punktów.
+2. **Recenzent ocenia** wynik (kontroler celu, a jeśli go brak, kontroler przestrzeni, a jeśli go brak, własny model rozmowy; samorecenzja jest oznaczona **Zweryfikowane przez siebie**). Użycie kontrolera od innego dostawcy pozwala uniknąć ślepych punktów.
 3. **Werdykt:** *Gotowe* kończy cel. *Nie gotowe* odsyła ustalenia do agenta (po 3 odrzuceniach albo przy niepewnym werdykcie cel czeka na ciebie).
 
 ## Śledzenie, sterowanie i zasady bez nadzoru
@@ -55,7 +55,7 @@ Gdy agent wywoła `complete_goal` z dowodami:
 
 ## Usprawnienia po celu
 
-Po przejściu weryfikacji (albo przy `/refine`) krótka recenzja tylko do odczytu (maks. `$1`) może zaproponować fakty pamięci, polityki, notatki agenta lub zmiany umiejętności w **Ustawienia → Obszar roboczy → Pamięć → Ulepszenia**. Nic się nie zmienia, dopóki nie zostanie zaakceptowane (zmiany umiejętności i polityk obszaru wymagają administratora, a zmiany umiejętności wymagają wcześniejszej oceny).
+Po przejściu weryfikacji (albo przy `/refine`) krótka recenzja tylko do odczytu (maks. `$1`) może zaproponować fakty pamięci, zasady lub zmiany umiejętności w **Ustawienia → Obszar roboczy → Pamięć → Usprawnienia**. Nic się nie zmienia, dopóki nie zostanie zaakceptowane (zmiany umiejętności i zasad obszaru roboczego wymagają administratora, a zmiany umiejętności wymagają najpierw oceny).
 
 Cele mogą też działać w potokach, używając kroku **Pursue a goal** (`goal.pursue`).
 

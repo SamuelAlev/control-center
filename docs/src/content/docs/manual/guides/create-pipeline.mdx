@@ -1,9 +1,9 @@
 ---
 title: Pipelines and triggers
-description: Build repeatable DAG workflows, wire manual, event, schedule, or webhook triggers, run them, and monitor or recover failed steps.
+description: Build repeatable DAG workflows, define the agents their steps run, wire manual, event, schedule, or webhook triggers, and monitor or recover failed steps.
 ---
 
-A **pipeline** is a reusable, graph-based workflow of agent runs, shell scripts, routers, and approvals. Manage definitions under **Settings → Workspace → Pipelines**, and run or monitor them under **Pipelines** in the sidebar.
+A **pipeline** is a reusable, graph-based workflow of agent runs, shell scripts, routers, and approvals. Each agent-running step says which agent it runs through an **Agent** node or its own definition. Manage definitions under **Settings → Workspace → Pipelines**, and run or monitor them under **Pipelines** in the sidebar.
 
 Every node type and trigger payload is in [Pipeline steps and domain events](/manual/reference/pipeline-steps/).
 
@@ -11,19 +11,34 @@ Every node type and trigger payload is in [Pipeline steps and domain events](/ma
 
 1. Open **Settings → Workspace → Pipelines**, click **New pipeline**, and rename it. (Built-in pipelines are read-only — click **Duplicate** to customize one.)
 2. Drag nodes from the **Node library** onto the canvas and wire each output port to the next node's input port (hover a wire → **Remove connection**).
-   - **Agent nodes** (prompt, team dispatch, for-each, approval, goal) require a room: wire an **Open conversation** node before them (with repos + branch) or pick an existing space.
-3. Select a node to configure its **Name**, **Agent / Prompt template** (use **Insert a variable** for `{{key}}` placeholders), **Output key**, **Start when**, **Route key** (after routers), **Timeout (ms)**, **Retry attempts**, **Continue if this step fails**, **Reducer**, and **Output schema (JSON)**.
-4. Click **Save**, then make sure the pipeline's **enabled switch** is on in the list (disabled pipelines never run).
+   - **Agent-running nodes** (prompt, for-each, approval, goal) require a room: wire an **Open conversation** node before them (with repos + branch) or pick an existing space.
+3. Give every agent-running node its agent (see [Define the agent a step runs](#define-the-agent-a-step-runs)).
+4. Select a node to configure its **Name**, **Prompt template** (use **Insert a variable** for `{{key}}` placeholders), **Output key**, **Start when**, **Route key** (after routers), **Timeout (ms)**, **Retry attempts**, **Continue if this step fails**, **Reducer**, and **Output schema (JSON)**.
+5. Click **Save**, then make sure the pipeline's **enabled switch** is on in the list (disabled pipelines never run).
 
 :::note[Bash script steps]
 Only workspace admins can save bash steps. Scripts run in the host's OS sandbox (fail-closed if unavailable), share one directory across the run, and can read (not write) a linked GitHub repo via `gh` / `git clone`.
 :::
 
+## Define the agent a step runs
+
+An agent is defined in the pipeline itself: its instructions, its model and effort, and the skills it is offered.
+
+1. Drag an **Agent** node from the node library onto the canvas. In its inspector, set:
+   - **Name** (e.g. `Reviewer`);
+   - **Instructions**: who the agent is and how it works, placed before the prompt of each node that runs it;
+   - **Model**: a model and effort, or empty for the workspace default;
+   - **Skills**: tick workspace and repository skills, or **Offer every skill** (which includes skills added later).
+2. Drag from the Agent node's port to the bottom edge of each node that should run it. The link is drawn dashed; one Agent node can serve many nodes, and a node can link several.
+3. To adjust one node only, open its **Agents** section and use **Define here**. What you set there applies on top of the linked Agent nodes: its instructions come after theirs, its model wins, and its skills are added to theirs. A node can also use **Define here** alone, with no Agent node.
+
+The Agent node never runs in the flow; do not wire it between steps. The issues chip flags a node that runs an agent but names none, a link to something that is not an Agent node, and an Agent node nobody links. The built-in pipelines carry their own Agent nodes, each an instruction prompt and a set of skills on the workspace default model, labelled by what the agent does (Engineer, QA, Architect, Security, Performance, Lead, Librarian); a built-in pipeline adds only the ones its steps link. Duplicate a built-in pipeline to change its Agent nodes' instructions, model or skills.
+
 ## Add triggers and inputs
 
 Drag triggers from the **Triggers** section of the node library, wire them to your starting step, select the trigger, and toggle **Enabled** (trigger edits auto-save; max one trigger per event type and one webhook per pipeline):
 
-- **Manual run:** enables launching from **Pipelines → Run pipeline**. Declare typed **Inputs** (Text, Multi-line, Number, Toggle, Select, Repository) and optional **Max parallel runs** here.
+- **Manual run:** enables launching from **Pipelines → Run pipeline**. Declare typed **Inputs** (Text, Multi-line, Number, Toggle, Select, Repository), optional **Max parallel runs** and an optional **Cost cap per run** (whole dollars) here.
 - **Event trigger:** fires on domain events like **PR merged**, **Ticket assigned**, or **Environment ready** (filter **PR status changed** by `merged`, `closed`, `approved`, `opened`, or `reopened`).
 - **Schedule:** accepts a 5-field cron (`0 9 * * 1`) or `every:<seconds>`, optional IANA **Timezone** (default UTC), and **On missed runs** (**Run once** or **Skip**).
 - **Webhook:** mints a secret path `POST /webhooks/<token>`. Requests must carry `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (else `401 invalid signature`). Duplicates are ignored by dedupe key.
@@ -38,17 +53,17 @@ Turning on non-manual triggers needs a workspace admin (unless the pipeline only
 
 Click any step on the graph to inspect **Input**, **Output** (`submit_output` or stdout), **Error** / **Skipped** reason, **Started / Duration / Previous attempts**, **Cost**, and live **Agent activity**.
 
-- **Suspended** is normal while waiting on an agent or approval (24h timeout, except orchestrations and **Pursue a goal** steps).
+- **Suspended** is normal while waiting on an agent or approval (24h timeout, except **Pursue a goal** steps).
+- **Held at its cost cap:** a run of a pipeline with a **Cost cap per run** stops starting steps when its spend reaches the cap. The person who started it, or a workspace admin, clicks **Raise cap** on the run page and enters a higher amount; the run continues from where it was held.
 - **Recover:** fix the cause (missing `{{key}}` variable, timeout in ms, bash exit code, schema mismatch, or missing room) and click **Retry** on a failed/cancelled run. Completed and skipped steps keep their outputs.
 - **Stop:** select the active step and click **Kill running** (fails the run). Use the clock icon to inspect prior retry attempts, or **Delete** to remove the run.
 
 ## Related guides
 
-- [Plan mode and Plan Studio](/manual/guides/plan-studio/)
 - [Review and merge pull requests](/manual/guides/review-merge-pr/)
 - [Long-running goals](/manual/guides/pursue-a-goal/)
 
 ## Related concepts
 
-- [Tickets, pipelines, and orchestration](/manual/concepts/tickets/)
+- [Tickets, pipelines, and child conversations](/manual/concepts/tickets/)
 - [Pipeline steps and domain events reference](/manual/reference/pipeline-steps/)

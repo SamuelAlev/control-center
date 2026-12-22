@@ -2,10 +2,10 @@
 title: Slack und Chat-Brücken
 description: Verbinde Slack ohne öffentliche URL, verknüpfe Mitgliedskonten, passe den Bot an und steuere Agenten oder entwirf Tickets aus Threads heraus.
 slug: de-DE/handbuch/anleitungen/slack-integration
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Verbinde einen Arbeitsbereich mit **Slack**, damit Teammitglieder Agenten per `@`-Erwähnung ansprechen, Antworten in Threads verfolgen und Tickets direkt aus Slack entwerfen können. Die Brücke verbindet sich *nach außen* über Socket Mode, daher braucht dein Server **keine öffentliche URL, keinen Tunnel und keinen offenen Port**.
+Verbinde einen Arbeitsbereich mit **Slack**, damit Teammitglieder den Bot erwähnen, um einen Agenten an die Arbeit zu setzen, Antworten in Threads verfolgen und Tickets direkt aus Slack entwerfen können. Die Brücke verbindet sich *nach außen* über Socket Mode, daher braucht dein Server **keine öffentliche URL, keinen Tunnel und keinen offenen Port**.
 
 Erfordert die Rolle `owner` oder `admin` im Arbeitsbereich sowie die Berechtigung, Slack-Apps zu installieren.
 
@@ -69,7 +69,8 @@ Dadurch entsteht ein privater **Entwurf**, der unter **Einstellungen → Du → 
 <summary>Fehlerbehebung</summary>
 
 - **`Connection error`:** prüfe `invalid_auth` / `token_revoked` (Tokens erneut einfügen) oder `missing_scope` (Scope hinzufügen, in Slack neu installieren, neu verbinden).
-- **Bot ignoriert Erwähnungen:** prüfe `/invite @bot`, ob das Konto verknüpft ist, ob die Rolle `member` oder höher ist (nicht `viewer` oder `guest`) und ob der Arbeitsbereich mindestens einen Agenten hat.
+- **Bot ignoriert Erwähnungen:** prüfe `/invite @bot`, ob das Konto verknüpft ist und ob die Rolle `member` oder höher ist (nicht `viewer`/`guest`).
+- **Der Bot antwortet „Der Lauf konnte nicht starten“:** die Unterhaltung hat kein Modell, das sie ausführen kann. Deine Nachricht bleibt im Bereich erhalten; lege unter **Einstellungen → Arbeitsbereich → Modelle** ein Standardmodell fest oder wähle eines für die Unterhaltung und sende erneut.
 - **Ganze Antworten statt Streaming:** Slacks Streaming-API setzt Agents & AI Apps in einem kostenpflichtigen Tarif voraus. Nachrichten über 40.000 Zeichen werden bei 39.000 gekürzt, mit einem Link zum vollständigen Transkript.
 
 </details>

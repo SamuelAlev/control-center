@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_domain/features/settings/domain/entities/claude_sign_in_state.dart';
 import 'package:control_center/features/settings/providers/claude_account_providers.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How often an open sign-in surface asks whether its login finished.
@@ -62,7 +63,9 @@ class ClaudeSignInWatch extends Notifier<Set<String>> {
             reading.accountId,
       };
       if (signedIn.length > state.length) {
+        // Whether Claude Code can run follows its sign-in.
         ref.invalidate(claudeAccountsProvider);
+        refreshActiveRunModelsFrom(ref);
         state = signedIn;
       }
     } on Object {

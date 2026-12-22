@@ -2,7 +2,7 @@
 title: Toplantılar ve takvim
 description: Yerel toplantı yakalamanın, transkripsiyonun ve konuşmacı etiketlerinin nasıl çalıştığı, verilerin makineden nereye çıktığı ve Google Takvim'in nasıl senkronize kaldığı.
 slug: tr-TR/kilavuz/kavramlar/toplantilar
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Bir **toplantı**, notları, eylem maddeleri ve kararları olan kaydedilmiş, transkripte edilmiş bir görüşmedir. Bir **takvim etkinliği**, Google Takvim'den senkronize edilen planlanmış bir randevudur. İkisini birbirine bağlayabilirsiniz; ancak bir çalışma alanı içinde ayrı kayıtlar olarak kalırlar.
@@ -16,6 +16,7 @@ Ses yakalama, yankı giderme (masaüstü), konuşmadan metne dönüştürme, **k
 :::
 
 - **İki kanallı yakalama:** mikrofonunuz (`You`) ve sistem sesi (`Others`) sürücüsüz işletim sistemi API'leri üzerinden ayrı ayrı kaydedilir (macOS'ta Core Audio taps, Windows'ta WASAPI loopback, Linux'ta PipeWire/PulseAudio). Tarayıcıda, sesi açık bir sekmeyi veya ekranı paylaşın.
+- **Giriş profili:** **Ayarlar → Siz → Ses**, mikrofonun konuşma metne dönüştürülmeden önce nasıl işleneceğini belirler; toplantılar ve sesle yazma için aynı şekilde geçerlidir. **Ses yalıtımı** (varsayılan), bu bilgisayarın mikrofona verdiği sesi iptal eder ve sesinizin altındaki müziği, videoyu ve diğer sesleri kısar; **Stüdyo** hiçbir işlem uygulamaz; **Özel** yankı giderme ve gürültü bastırmayı tek tek ayarlar. Siz sessizken duyulan televizyondan veya odadaki başka bir kişiden gelen ses de konuşma sayılır ve metne dökülebilir.
 - **Konuşma modelleri:** ilk açılışta indirilir ve sunucu başlatılırken yüklenir (değiştirdikten sonra **Ayarlar → Sunucu → Ses ve toplantı modelleri** bölümünden yeniden başlatın): Parakeet TDT 0.6B v3 (varsayılan, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) veya Whisper base.en (~198 MB).
 - **Ses profilleri:** bir konuşmacının adını değiştirirken, sesinin ses izini gelecekteki çalışma alanı toplantılarında otomatik tanınması için kaydedebilirsiniz.
 - **Depolama:** ham ses `<dataDir>/meetings/<meetingId>/` altında otomatik silinmeden kalır. Ajanların toplantıları doğrudan okuyacak bir aracı yoktur; kararlar yalnızca belleğe eklenirse onlara ulaşır.
@@ -37,4 +38,4 @@ Takvim hesapları bir çalışma alanına ve tek bir üyeye aittir (birden fazla
 ## İlgili kavramlar
 
 - [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
-- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Biletler, pipeline'lar ve alt sohbetler](/tr-TR/kilavuz/kavramlar/biletler/)

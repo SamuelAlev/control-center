@@ -155,11 +155,11 @@ export const nl: LandingCopy = {
       {
         title: "Wisselen tussen accounts",
         description:
-          "Kies welke accounts elke agent mag gebruiken en wissel ertussen zonder de context van de run te verliezen.",
+          "Voeg meerdere accounts toe voor een provider en wissel daarna tussen die accounts zonder de context van de run te verliezen.",
         link: "Modelaanbieders beheren",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editor voor accountgroepen in Control Center met de beschikbare accounts voor een agent.",
+        alt: "Editor voor accountgroepen in Control Center met de accounts en de rotatie van een provider.",
       },
       {
         title: "Gebruikslimiet",
@@ -189,13 +189,13 @@ export const nl: LandingCopy = {
         alt: "Overzicht in Control Center met actieve agents en inzichten in hun runs.",
       },
       {
-        title: "Editors voor skills en agents",
+        title: "Modellen en skills",
         description:
-          "Bewerk skills in de werkruimte en stel het model, de instructies en de rechten van elke agent in.",
+          "Kies per gesprek een model en inspanning, stel de standaard van de werkruimte in en bewerk de skills van de werkruimte.",
         link: "Skills beheren",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Skilleditor en agentinstellingen in Control Center.",
+        alt: "Skilleditor en modelinstellingen in Control Center.",
       },
     ],
     supporting: [
@@ -292,13 +292,13 @@ export const nl: LandingCopy = {
       {
         question: "Hoeveel controle heb ik over een agentrun?",
         answer:
-          "Elk gesprek kan Alleen voorstellen, Handelen met goedkeuring of Vrij handelen gebruiken. Rechten en een sandbox blijven toegestane acties begrenzen; goedkeuringsverzoeken zonder goedkeurder worden geweigerd. Zachte budgetgrenzen waarschuwen, harde pauzeren, en runs houden een log bij.",
+          "Elke ruimte kan Alleen voorstellen, Handelen met goedkeuring of Vrij handelen gebruiken. Rechten en een sandbox blijven toegestane acties begrenzen; goedkeuringsverzoeken zonder goedkeurder worden geweigerd. Een maandelijks werkruimtebudget kan runs zonder toezicht tegenhouden bij de limiet; doelen en schema's stoppen bij hun kostenlimieten, en elke run houdt een log bij.",
         links: [{ label: "De bediening bekijken", href: "/nl-NL/#boundaries" }],
       },
       {
-        question: "Neemt een Orchestrate-plan automatisch agents aan?",
+        question: "Start een plan het werk automatisch?",
         answer:
-          "Nee. Orchestrate kan rollen, kindtickets en een plan uitzoeken en voorstellen, maar aannemen wacht op goedkeuring. Plan Studio opent vanuit de planregel in het oorspronkelijke gesprek; een ticket toewijzen start op zichzelf geen run.",
+          "Nee. In de Plan-modus onderzoekt de agent en levert hij een plan in het gesprek, en er draait niets totdat jij het daar goedkeurt; je kunt het ook verfijnen of afwijzen. Een toewijzing van een ticket alleen start ook geen run.",
         links: [
           { label: "De voorbeeldwerkstroom volgen", href: "/nl-NL/#workflows" },
         ],

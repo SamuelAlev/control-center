@@ -17,11 +17,9 @@ typedef HarnessToolImageRefs =
 
 // The pieces every host of an `AgentLoopRunner` assembles the same way.
 //
-// The session host, the subagent host and the evaluation backend each used to
-// build their own compactor stack and their own `AgentLoopEvent` →
-// `AgentProcessEvent` translation. The copies drifted (the subagent dropped
-// the turn-discard event and loop error codes), so the shape is declared once
-// here.
+// The session host and the evaluation backend build the same compactor stack
+// and the same `AgentLoopEvent` → `AgentProcessEvent` translation, so the
+// shape is declared once here.
 
 /// The shipped compactor stack: a model-written summary
 /// ([LlmHarnessSummarizer] on [summaryProvider]) under the snapshot

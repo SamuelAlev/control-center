@@ -1,12 +1,14 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/entities/message.dart' show SenderType;
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// MCP tool that confirms a review node finding by another agent.
 ///
-/// Loads the target message's metadata, adds the confirming agent's ID to
-/// `confirmedBy`, updates the message metadata and posts a confirmation
+/// Loads the target message's metadata, adds the confirming agent's principal
+/// id (its conversation id) to `confirmedBy`, updates the message metadata and posts a confirmation
 /// message linked to the review node via `metadata['reviewNodeId']`.
 class ConfirmReviewNodeTool extends McpTool {
   /// Creates a new [ConfirmReviewNodeTool].
@@ -17,10 +19,10 @@ class ConfirmReviewNodeTool extends McpTool {
   @override
   String get name => 'confirm_review_node';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// Acts as the agent calling: its conversation and handle come from the
+  /// run's attested scope, never from an argument.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get resultNote =>
@@ -48,12 +50,9 @@ class ConfirmReviewNodeTool extends McpTool {
         'type': 'string',
         'description': 'The message ID of the review node to confirm.',
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'The ID of the agent confirming the finding.',
-      },
+      ...callerAgentProperties,
     },
-    'required': ['workspace_id', 'space_id', 'node_message_id', 'agent_id'],
+    'required': ['workspace_id', 'space_id', 'node_message_id'],
   };
 
   @override
@@ -74,16 +73,14 @@ class ConfirmReviewNodeTool extends McpTool {
         'Missing or invalid argument: node_message_id (expected string)',
       );
     }
-    final rawAgentId = arguments['agent_id'];
-    if (rawAgentId is! String) {
-      return CallResult.error(
-        'Missing or invalid argument: agent_id (expected string)',
-      );
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final workspaceId = rawWorkspaceId;
     final spaceId = rawSpaceId;
     final nodeMessageId = rawNodeMessageId;
-    final agentId = rawAgentId;
+    final principal = callerPrincipalId(caller.conversationId);
 
     // Space-wide: the node being confirmed was filed by a PEER, in that peer's
     // own stream — looking only in the standing conversation would make every
@@ -96,7 +93,9 @@ class ConfirmReviewNodeTool extends McpTool {
       return CallResult.error('Review node not found: $nodeMessageId');
     }
 
-    if (target.senderId == agentId) {
+    // Each reviewer files in its own conversation: one there is its own.
+    if (target.senderType == SenderType.agent &&
+        target.conversationId == caller.conversationId) {
       return CallResult.error(
         'Authors cannot self-confirm their own review node.',
       );
@@ -106,8 +105,8 @@ class ConfirmReviewNodeTool extends McpTool {
     final confirmedBy = List<String>.from(
       metadata['confirmedBy'] as List? ?? const [],
     );
-    if (!confirmedBy.contains(agentId)) {
-      confirmedBy.add(agentId);
+    if (!confirmedBy.contains(principal)) {
+      confirmedBy.add(principal);
     }
     metadata['confirmedBy'] = confirmedBy;
 
@@ -127,7 +126,7 @@ class ConfirmReviewNodeTool extends McpTool {
       if (agentDismissed) {
         metadata
           ..remove('statusReason')
-          ..['statusUpdatedBy'] = agentId
+          ..['statusUpdatedBy'] = principal
           ..['statusUpdatedAt'] = DateTime.now().toUtc().toIso8601String();
       }
     }
@@ -141,7 +140,7 @@ class ConfirmReviewNodeTool extends McpTool {
     await _repository.sendMessage(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      content: '✅ Agent `$agentId` confirmed this finding.',
+      content: '✅ Another reviewer confirmed this finding.',
       senderId: 'system',
       senderType: 'system',
       messageType: 'system',

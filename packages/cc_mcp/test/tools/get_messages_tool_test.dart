@@ -123,8 +123,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -230,7 +229,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override

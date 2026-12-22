@@ -2,7 +2,7 @@
 title: Jadwal dan pengingat berbasis peristiwa
 description: Bangunkan agen nanti pada interval, cron, atau peristiwa repositori alih-alih melakukan polling, lalu kelola pengingat yang tertunda dan batasnya.
 slug: id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agen tidak pernah tidur atau melakukan polling saat menunggu. Sebagai gantinya, Anda atau agen menjadwalkan **pengingat**: entri basis data yang tahan lama yang memulai atau melanjutkan run pada waktu yang ditentukan atau saat suatu peristiwa terjadi, dan bertahan melewati restart server.
@@ -37,7 +37,7 @@ Agen menggunakan `wake_me` untuk jadwal (maks. 30 hari, bawaan 7) dan **pantauan
 | `on:ticket:<id>` | Tiket tuntas |
 | `on:pipeline_run:<id>` | Run pipeline berakhir |
 
-Tindakan agen sendiri tidak pernah memicu pantauannya. Pada harness bawaan, perintah `bash` latar belakang juga membangunkan agen saat keluar.
+Jadwal, pantauan, dan `wake_me` menjadi milik percakapan tingkat atas: [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) tidak dapat memilikinya (ditolak dengan `conversation_child_target`), dan dialog jadwal tidak menawarkannya sebagai target. Tindakan agen itu sendiri tidak pernah memicu pantauannya. Pada harness bawaan, perintah `bash` latar belakang juga membangunkan agen saat keluar.
 
 ## Lihat dan kendalikan pengingat
 
@@ -64,7 +64,7 @@ Admin mengonfigurasi default di bawah **Pengaturan → Ruang kerja → Jadwal**:
 ## Panduan terkait
 
 - [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
-- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
 
 ## Konsep terkait

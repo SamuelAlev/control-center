@@ -9,6 +9,7 @@ import 'package:cc_domain/core/domain/entities/git_repo_info.dart'
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
 import 'package:cc_domain/features/dispatch/domain/modes/read_only_run_profile.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/commit_signing_port.dart';
@@ -530,8 +531,8 @@ class AgentRunGateway {
         ? null
         : McpCallScope(
             workspaceId: grant.workspaceId,
-            agentId: grant.agentId,
             conversationId: grant.conversationId,
+            runRole: grant.runRole,
             spaceId: grant.spaceId,
             attested: true,
             personalMcpUserId: grant.personalMcpUserId,
@@ -747,7 +748,6 @@ class AgentRunGateway {
         workspaceId: grant.workspaceId,
         classes: const {ActionClass.gitPush},
         spaceId: grant.spaceId,
-        agentId: grant.agentId,
         mode: grant.mode,
       );
       if (resolution.decision == ActionDecision.deny &&
@@ -759,7 +759,6 @@ class AgentRunGateway {
           resolution: resolution,
           applied: ActionDecision.deny,
           classes: const {ActionClass.gitPush},
-          agentId: grant.agentId,
           spaceId: grant.spaceId,
           actionSummary: 'git push to $owner/$name',
           onBehalfOfUserId: grant.actingUserId,
@@ -1088,7 +1087,6 @@ class AgentRunGateway {
       workspaceId: grant.workspaceId,
       classes: const {ActionClass.gitPush},
       spaceId: grant.spaceId,
-      agentId: grant.agentId,
       mode: grant.mode,
       request: request,
     );
@@ -1107,7 +1105,6 @@ class AgentRunGateway {
       resolution: resolution,
       applied: ActionDecision.allow,
       classes: const {ActionClass.gitPush},
-      agentId: grant.agentId,
       spaceId: grant.spaceId,
       actionSummary: '$summary (approved at the shell prompt)',
       prompted: true,

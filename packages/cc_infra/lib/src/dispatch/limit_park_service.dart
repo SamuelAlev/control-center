@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
@@ -82,7 +83,7 @@ class LimitParkRun {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
+    required this.runRole,
     required this.runId,
     required this.requestedByUserId,
     required this.wakeReason,
@@ -103,14 +104,14 @@ class LimitParkRun {
   /// The run's workspace.
   final String workspaceId;
 
-  /// Its space, conversation and agent (null or empty: nothing to park in).
+  /// Its space and conversation (null or empty: nothing to park in).
   final String? spaceId;
 
   /// See [spaceId].
   final String? conversationId;
 
   /// See [spaceId].
-  final String? agentId;
+  final RunRole? runRole;
 
   /// The run log id (the run row may not exist yet).
   final String runId;
@@ -139,7 +140,7 @@ class LimitParkRun {
       wakeIds.isEmpty &&
       (spaceId?.isNotEmpty ?? false) &&
       (conversationId?.isNotEmpty ?? false) &&
-      (agentId?.isNotEmpty ?? false);
+      runRole != null;
 
   @override
   bool operator ==(Object other) =>
@@ -147,7 +148,7 @@ class LimitParkRun {
       other.workspaceId == workspaceId &&
       other.spaceId == spaceId &&
       other.conversationId == conversationId &&
-      other.agentId == agentId &&
+      other.runRole == runRole &&
       other.runId == runId &&
       other.requestedByUserId == requestedByUserId &&
       other.wakeReason == wakeReason &&
@@ -160,7 +161,7 @@ class LimitParkRun {
     workspaceId,
     spaceId,
     conversationId,
-    agentId,
+    runRole,
     runId,
     requestedByUserId,
     wakeReason,
@@ -369,7 +370,7 @@ class LimitParkService implements WakeAdmissionGuard {
       workspaceId: ws,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: event.agentId,
+      runRole: event.role,
       runId: event.runId,
       person: person,
       reset: reset,
@@ -404,7 +405,6 @@ class LimitParkService implements WakeAdmissionGuard {
       workspaceId: ws,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: event.agentId,
       runId: event.runId,
       wakeId: wakeId,
       person: person,
@@ -417,12 +417,7 @@ class LimitParkService implements WakeAdmissionGuard {
     for (final id in event.wakeIds) {
       final wake = await _wakes.getById(event.workspaceId, id);
       if (wake != null &&
-          (wake.detail.goalId != null ||
-              wake.detail.ruleId != null ||
-              // A peer ask's own park resumed this run: the ask parks it
-              // again (or fails), never a person's park.
-              (wake.reason == WakeReason.limitReset &&
-                  wake.detail.askId != null))) {
+          (wake.detail.goalId != null || wake.detail.ruleId != null)) {
         return true;
       }
     }
@@ -433,7 +428,6 @@ class LimitParkService implements WakeAdmissionGuard {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String runId,
     required String wakeId,
     required String person,
@@ -453,7 +447,6 @@ class LimitParkService implements WakeAdmissionGuard {
           'kind': LimitPark.rowKind,
           'wakeId': wakeId,
           'runId': runId,
-          'agentId': agentId,
           'provider': provider,
           'resetsAt': reset.toUtc().toIso8601String(),
           'resumesAt': LimitPark.resumeAt(reset).toIso8601String(),
@@ -614,8 +607,7 @@ class LimitParkService implements WakeAdmissionGuard {
     };
     if (outcome == null ||
         detail.goalId != null ||
-        detail.ruleId != null ||
-        detail.askId != null) {
+        detail.ruleId != null) {
       return;
     }
     try {
@@ -750,7 +742,7 @@ class LimitParkService implements WakeAdmissionGuard {
         workspaceId: ws,
         spaceId: run.spaceId!,
         conversationId: run.conversationId!,
-        agentId: run.agentId!,
+        runRole: run.runRole!,
         runId: run.runId,
         person: run.requestedByUserId!,
         reset: reset,
@@ -841,7 +833,7 @@ class LimitParkService implements WakeAdmissionGuard {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
+    required RunRole runRole,
     required String runId,
     required String person,
     required DateTime reset,
@@ -852,7 +844,7 @@ class LimitParkService implements WakeAdmissionGuard {
     workspaceId: workspaceId,
     spaceId: spaceId,
     conversationId: conversationId,
-    agentId: agentId,
+    runRole: runRole,
     reason: WakeReason.limitReset,
     payload: '',
     detail: WakeDetail(

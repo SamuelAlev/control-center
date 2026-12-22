@@ -1,28 +1,26 @@
 ---
 title: Minne och kodintelligens
-description: Hur arbetsytans minne (fakta, policyer, anteckningsblock) når agenters prompter, och hur kodgrafen, LSP, strukturell sökning och debuggern kompletterar varandra.
+description: Hur arbetsytans minne (fakta, policyer, arbetsanteckningar) och ytans minne når agenters prompter, och hur kodgrafen, LSP, strukturell sökning och debuggern kompletterar varandra.
 slug: sv-SE/handbok/koncept/minne-och-kunskap
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center ger agenter två slags varaktig medvetenhet: **minne** (vad ditt team beslutat och lärt sig) och **kodintelligens** (vad din kod definierar, anropar och kompilerar).
 
-## Arbetsytans minne: fakta, policyer och anteckningsblock
+## Minne: fakta, policyer, ytans minne och arbetsanteckningar
 
 | Lager | Syfte | Hur det når prompten |
 | --- | --- | --- |
 | **Fakta** | Kunskap med en konfidenspoäng (konventioner, utfall, beslut) | Söks med `search_memory` (plus en kort nyckelordslista vid körningsstart) |
 | **Policyer** | Regler som agenter måste följa, grupperade per domän | **Alla aktiva policyer** injiceras i varje körningsstart, ofiltrerade |
-| **Arbetsminne** | Privat anteckningsblock per agent | Injiceras ordagrant i just den agentens prompt |
+| **Ytans minne** | En Markdown-text per yta, plus kopplade ärenden och dokument, skriven av personer och agenter | Varje körning i ytan får den som data: de första 12 000 tecknen, och varje bilagas titel, status och utdrag som körningens person kan läsa |
+| **Arbetsanteckningar** | En konversations anteckningsblock (`get_my_notes`, `update_my_notes`), läst och skrivet av konversationens agent | Injiceras ordagrant i konversationens körningar |
 
 - **Historik i stället för överskrivning:** om ett faktum motsägs ersätts det gamla i stället för att skrivas över, vilket bevarar en granskningslogg.
 - **Omfattning:** domäner är antingen arbetsytevida eller knutna till ett enskilt repositorium (fakta med repo-omfattning rankas högre inom det repositoriet).
-- **Inledning vid körningsstart:** innehåller varje aktiv policy, agentens anteckningsblock och upp till 5 nyckelordsmatchade fakta (~1 200 tecken, endast för uppgifter på minst 20 tecken). Agenter anropar `search_memory` för hybridsökning med nyckelord + semantik (semantisk sökning kräver att inbäddningsmodellen är installerad *innan* fakta skrivs).
-- **Vem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` och `harmonize_memory`. Efter ett verifierat mål eller `/refine` väntar föreslagna **förbättringar** på mänskligt godkännande.
-
-:::note[Behörigheter för att läsa minne]
-Minnesläsningar är fail-open som standard: saknade `memory_access_grant.*`-poster får värdet `read`, medan policyskrivningar (`propose_policy`) kräver uttryckligen `write`. Skriv en uttrycklig `none`-behörighet om en roll inte ska läsa en domän.
-:::
+- **Inledning vid körningsstart:** innehåller varje aktiv policy, ytans minne, konversationens arbetsanteckningar och upp till 5 nyckelordsmatchade fakta (~1 200 tecken, endast för uppgifter på minst 20 tecken). Agenter anropar `search_memory` för hybridsökning med nyckelord + semantik (semantisk sökning kräver att inbäddningsmodellen är installerad *innan* fakta skrivs).
+- **Vem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` och `harmonize_memory`. Efter ett verifierat mål eller `/refine` väntar föreslagna **förbättringar** på mänskligt godkännande. Ytans minne skrivs med `update_space_memory`, `attach_to_space_memory` och `detach_from_space_memory`.
+- **Ytans minne kontra arbetsytans minne:** fakta och policyer gäller för hela arbetsytan; ytans minne innehåller det som ett ämne behöver över dess konversationer. Se [Håll ytans minne](/sv-SE/handbok/how-to-guider/ytor/#behåll-ytans-minne).
 
 ## Kodintelligens: fyra kompletterande verktyg
 

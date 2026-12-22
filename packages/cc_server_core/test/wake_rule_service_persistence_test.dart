@@ -22,26 +22,19 @@ class _DbStores implements WakeRuleStores {
   final DaoWakeRuleRepository rules;
 
   static const _conversations = {
-    'ws-1': ['conv-1', 'conv-2'],
+    'ws-1': ['conv-1', 'conv-2', 'child-1'],
     'ws-2': ['conv-9'],
   };
 
   static Future<_DbStores> open(DateTime Function() clock) async {
     final global = createTestGlobalDatabase();
     final dbs = createTestWorkspaceDatabases(global: global);
-    for (final (ws, agents, convs) in [
-      ('ws-1', ['agent-1', 'agent-2'], {'conv-1': 'sp-1', 'conv-2': 'sp-2'}),
-      ('ws-2', ['agent-1'], {'conv-9': 'sp-9'}),
+    for (final (ws, convs) in [
+      ('ws-1', {'conv-1': 'sp-1', 'conv-2': 'sp-2'}),
+      ('ws-2', {'conv-9': 'sp-9'}),
     ]) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      for (final agent in agents) {
-        await db.customStatement(
-          'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
-          "skills) VALUES (?, ?, 'Agent', '', ?, '')",
-          [agent, agent, ws],
-        );
-      }
       for (final MapEntry(key: conv, value: space) in convs.entries) {
         await db.customStatement(
           'INSERT INTO spaces (id, name, workspace_id) VALUES (?, ?, ?)',
@@ -54,6 +47,23 @@ class _DbStores implements WakeRuleStores {
         );
       }
     }
+    // The scenarios' child conversation of `conv-1`.
+    await dbs.of('ws-1').customStatement(
+      'INSERT INTO conversations (id, space_id, workspace_id, title, '
+      'parent_conversation_id, spawn_depth, sub_agent_state, task, '
+      'title_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        'child-1',
+        'sp-1',
+        'ws-1',
+        'Scout',
+        'conv-1',
+        1,
+        'idle',
+        'Look.',
+        'scout',
+      ],
+    );
     final t0 = DateTime.utc(2026, 5, 1);
     await DaoAgentGoalRunRepository(dbs).upsert(
       AgentGoalRun(
@@ -61,7 +71,6 @@ class _DbStores implements WakeRuleStores {
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         userText: 'ship it',
         costCapMicros: 1000000,
         createdAt: t0,

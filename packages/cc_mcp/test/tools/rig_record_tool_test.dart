@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/browser_action.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_action_result.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
@@ -65,7 +66,12 @@ void main() {
     final stop = Completer<void>();
     final scopeArgs = {'rig_id': 'web', 'frames': 10, 'interval_ms': 250};
     final pending = tool.callScoped(
-      {'workspace_id': 'ws1', 'space_id': 'c1', 'agent_id': 'a1', ...scopeArgs},
+      {
+        'workspace_id': 'ws1',
+        'space_id': 'c1',
+        McpCallScope.callerConversationKey: 'conv-1',
+        ...scopeArgs,
+      },
       const McpCallContext(),
       abandoned: stop.future,
     );

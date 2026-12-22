@@ -45,7 +45,6 @@ Map<String, dynamic> evalRunToWire(EvalRun r) => {
 Map<String, dynamic> recordingToWire(SessionRecording rec) => {
   'id': rec.id,
   'runLogId': rec.runLogId,
-  'agentId': rec.agentId,
   'conversationId': rec.conversationId,
   'configHash': rec.configHash,
   'hashVersion': rec.hashVersion,
@@ -57,7 +56,8 @@ Map<String, dynamic> recordingToWire(SessionRecording rec) => {
 /// Serializes a [GoldenSession] to the wire.
 Map<String, dynamic> goldenToWire(GoldenSession g) => {
   'id': g.id,
-  'agentId': g.agentId,
+  'adapterId': g.adapterId,
+  'modelId': g.modelId,
   'recordingId': g.recordingId,
   'mode': g.mode,
   'name': g.name,
@@ -148,14 +148,15 @@ List<RepoOp> buildEvalsOps({
     RepoOp(
       name: 'evals.blessGolden',
       kind: RepoOpKind.mutate,
-      requiredArgs: const ['agent_id', 'recording_id'],
+      requiredArgs: const ['adapter_id', 'model_id', 'recording_id'],
       handler: (ctx) async {
         final id = uuid.v4();
         await repository.upsertGolden(
           GoldenSession(
             id: id,
             workspaceId: ctx.workspaceId!,
-            agentId: ctx.args['agent_id'] as String,
+            adapterId: ctx.args['adapter_id'] as String,
+            modelId: ctx.args['model_id'] as String,
             recordingId: ctx.args['recording_id'] as String,
             mode: ctx.args['mode'] as String? ?? 'deterministic',
             name: ctx.args['name'] as String? ?? '',
@@ -171,12 +172,13 @@ List<RepoOp> buildEvalsOps({
     RepoOp(
       name: 'evals.reliability',
       kind: RepoOpKind.read,
-      requiredArgs: const ['agent_id'],
+      requiredArgs: const ['adapter_id', 'model_id'],
       handler: (ctx) async {
-        final score = await _reliabilityForAgent(
+        final score = await _reliabilityForModel(
           repository,
           ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
+          adapterId: ctx.args['adapter_id'] as String,
+          modelId: ctx.args['model_id'] as String,
         );
         return {
           'reliability': {
@@ -223,19 +225,24 @@ List<WatchQuery> buildEvalsWatchQueries({required EvalsRepository repository}) {
   ];
 }
 
-/// Assembles reliability evidence from the agent's eval runs (production
+/// Assembles reliability evidence from a model's eval runs (production
 /// signals can be layered in by the runtime; eval runs are the always-present
 /// source). Weighted pass-rate over graded runs.
-Future<ReliabilityScore> _reliabilityForAgent(
+Future<ReliabilityScore> _reliabilityForModel(
   EvalsRepository repo,
-  String workspaceId,
-  String agentId,
-) async {
-  final versions = await repo.configVersionsForAgent(workspaceId, agentId);
+  String workspaceId, {
+  required String adapterId,
+  required String modelId,
+}) async {
+  final versions = await repo.configVersionsForModel(
+    workspaceId,
+    adapterId: adapterId,
+    modelId: modelId,
+  );
   var gradedRuns = 0;
   var weightedPass = 0.0;
   for (final v in versions) {
-    // Reliability is computed from the agent's config versions' scorecards.
+    // Reliability is computed from the model's config versions' scorecards.
     final scJson = v.scorecardJson;
     if (scJson == null || scJson.isEmpty) {
       continue;

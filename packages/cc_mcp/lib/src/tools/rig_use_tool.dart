@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
@@ -20,31 +21,23 @@ import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/window_action.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_mcp/src/log/cc_mcp_log.dart';
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
 
 /// Shared behaviour for the enclosure and host-device tools.
 ///
 /// Each surface differs only in its verb vocabulary and schema; opening,
 /// workspace validation, take-over handling and result shaping are identical.
-/// The agent id recorded when a dispatcher supplied none.
-///
-/// Deliberately NOT a plausible id. The old fallback was the literal string
-/// `agent`, which produces the principal `agent:agent` — indistinguishable
-/// from a real agent named "agent" and silent about the fact that nobody knows
-/// who acted. This one reads as what it is in every audit surface it reaches.
-const String kUnattributedRigAgentId = 'unattributed';
-
 /// What every rig tool reads off a call before it touches a machine.
 class RigRunCall {
   /// Creates a [RigRunCall].
   const RigRunCall({
     required this.workspaceId,
     required this.spaceId,
-    required this.agentId,
+    required this.conversationId,
+    required this.runRole,
     required this.person,
-    this.conversationId,
   });
 
   /// The workspace the call names.
@@ -53,34 +46,38 @@ class RigRunCall {
   /// The run's own space, forced from its grant.
   final String spaceId;
 
-  /// The acting agent, forced from the run's grant; null when a dispatcher
-  /// supplied none.
-  final String? agentId;
+  /// The calling run's conversation, from its attested scope.
+  final String conversationId;
+
+  /// The role of the calling run in [conversationId], from its attested
+  /// scope.
+  final RunRole runRole;
 
   /// The person the run acts for ([McpCallScope.actingUserId]): null when
   /// nobody is accountable for it, and for a caller that is not a run.
   final String? person;
 
-  /// The run's conversation, when its grant names one.
-  final String? conversationId;
-
   /// Who the rig's audit records as acting.
-  AgentPrincipal get actor =>
-      AgentPrincipal(agentId ?? kUnattributedRigAgentId);
+  AgentPrincipal get actor => AgentPrincipal(conversationId: conversationId);
 }
 
-/// The base of every rig tool: a run's own space and agent forced from its
-/// grant, the person it acts for read from its attested scope, and no caller
-/// that is not a run.
+/// The base of every rig tool: a run's own space forced from its grant, the
+/// calling agent's conversation and run role from its attested scope, the
+/// person it acts for read from its attested scope, and no caller that is
+/// not a run.
 abstract class RigRunTool extends McpScopedTool {
-  /// The run's own space and agent, never the model's: a run reaches only
-  /// the rigs of the space its lease names ([rigOfRunSpace]).
+  /// The run's own space, never the model's: a run reaches only the rigs of
+  /// the space its lease names ([rigOfRunSpace]).
   @override
   Set<String> get forcedScopeKeys => kRigRunScopeKeys;
 
   /// Forcing a value is no use if none was supplied: the model's would stand.
+  /// The calling agent's conversation and handle attribute what it does.
   @override
-  Set<String> get requiredScopeKeys => const {'space_id'};
+  Set<String> get requiredScopeKeys => const {
+    'space_id',
+    ...callerAgentScopeKeys,
+  };
 
   /// Headers can name any space; only a run's own secret names its own.
   @override
@@ -110,19 +107,11 @@ abstract class RigRunTool extends McpScopedTool {
     if (spaceId == null) {
       return CallResult.error('$name requires a session space_id.');
     }
-    // `agent_id` is forced from the run's grant. A RAW MCP dispatcher
-    // supplies none, and the old fallback attributed those to the literal
-    // principal `agent:agent`: a plausible-looking id that names nobody. The
-    // sentinel cannot be mistaken for a real id, and the log says which
-    // dispatcher produced it.
-    final agentId = _optString(arguments['agent_id']);
-    if (agentId == null) {
-      CcMcpLog.w(
-        'MCP',
-        '$name: no agent_id was supplied, so this action is recorded against '
-            '"$kUnattributedRigAgentId". A dispatcher that does not inject the '
-            'running agent leaves the rig action log unable to say who acted.',
-      );
+    // Every action is attributed to the agent calling; a caller that is
+    // not an attested agent run has no one to attribute it to.
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final scope = context.scope;
     return runRig(
@@ -130,9 +119,11 @@ abstract class RigRunTool extends McpScopedTool {
       RigRunCall(
         workspaceId: workspaceId,
         spaceId: spaceId,
-        agentId: agentId,
+        conversationId: caller.conversationId,
+        // The role comes only from the attested scope; a call without one
+        // is the conversation's agent.
+        runRole: scope?.runRole ?? RunRole.agent,
         person: scope?.actingUserId,
-        conversationId: scope?.conversationId,
       ),
       abandoned: abandoned,
     );
@@ -146,8 +137,9 @@ abstract class RigRunTool extends McpScopedTool {
   });
 }
 
-/// The schema properties every rig tool declares: the workspace, and the
-/// run's space and agent, both forced from its grant.
+/// The schema properties every rig tool declares: the workspace, the run's
+/// space forced from its grant, and the calling agent from its attested
+/// scope.
 Map<String, dynamic> rigRunProperties({
   String workspaceDescription = 'Workspace the rig belongs to.',
 }) => {
@@ -155,9 +147,9 @@ Map<String, dynamic> rigRunProperties({
   // `space_id`, NOT `conversation_id`: a rig is scoped to the SPACE, whose
   // worktree it syncs, and the human's rig tab is opened with the space id.
   'space_id': kRigRunSpaceProperty,
-  // Declared so `McpToolBridge` injects the running agent's id: it only
-  // fills fields the schema names.
-  'agent_id': kRigRunAgentProperty,
+  // Declared so the scope fills in the calling agent: it only fills fields
+  // the schema names.
+  ...callerAgentProperties,
 };
 
 /// The shared implementation behind `computer_use`, `browser_use`,
@@ -416,7 +408,6 @@ RigSpec agentRigSpec(
   surface: surface,
   browserEngine: engine,
   conversationId: call.spaceId,
-  agentId: call.agentId,
   display: display,
   // The same default the `rig.open` RPC op applies. Without it an
   // agent-opened browser rig booted with egress NOTHING: the home page was a
@@ -478,15 +469,7 @@ String? _optString(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
 
 /// The scope keys every rig tool forces from the run's attested grant.
-const Set<String> kRigRunScopeKeys = {'space_id', 'agent_id'};
-
-/// The `agent_id` property of a rig tool: the running agent, from the run's
-/// grant.
-const Map<String, dynamic> kRigRunAgentProperty = {
-  'type': 'string',
-  'description':
-      'The acting agent. Filled in automatically; you do not need to set it.',
-};
+const Set<String> kRigRunScopeKeys = {'space_id'};
 
 /// The `space_id` property of a rig tool: the run's own space, never a
 /// target the model picks.
@@ -1306,7 +1289,8 @@ class RigListTool extends RigRunTool {
       'JSON {rigs: [{id, surface, engine?, terminal: boolean, backend, '
       'phase, detail?, close_reason?, lifetime_left_seconds?, memory_mb, '
       'display?, opened_by: "agent"|"person", control: "none"|"person"|'
-      '"agent", control_by_your_person?: boolean, controlling_agent_id?, '
+      '"agent", control_by_your_person?: boolean, controlling_agent?: '
+      '{conversation_id, handle, you: boolean}, '
       'ports?: [{guest_port, host_port, domain?, process?, active, origin}], '
       'created_at}]}.';
 
@@ -1384,7 +1368,11 @@ class RigListTool extends RigRunTool {
       if (controller is UserPrincipal)
         'control_by_your_person':
             call.person != null && controller.id == call.person,
-      if (controller is AgentPrincipal) 'controlling_agent_id': controller.id,
+      if (controller is AgentPrincipal)
+        'controlling_agent': {
+          'conversation_id': controller.conversationId,
+          'you': controller.conversationId == call.conversationId,
+        },
       if (forwards is List)
         'ports': [
           for (final f in forwards)

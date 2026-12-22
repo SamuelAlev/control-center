@@ -2,7 +2,7 @@
 title: 流水线步骤与领域事件
 description: 步骤类型、节点库、34 个主体键、运行状态、配置字段、触发事件与载荷变量。
 slug: zh-CN/手册/参考/流水线步骤
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## 步骤类型（`StepKind`）
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | 返回路由键；只触发匹配的出边 `routeKey`，跳过其他出边 |
 | `forEach` | 调度方式与 `listen` 相同；`flow.forEach` 会将所有条目的提示词拼接后一次性派发 |
 | `terminal` | 完成哨兵（由编辑器自动添加） |
+| `resource` | 其他步骤读取的定义（智能体节点）。从不调度，没有触发器，也没有步骤运行行 |
 
 ## 节点库
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | 发布 PR 评论 | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | 审查者 / 自定义 / 汇总 | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | 推进目标 | `listen` | `goal.pursue` |
+| `agent.definition` | 智能体 | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | 向空间发布 / 发送通知 | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | 路由器（switch / fileExists） | `router` | `pipeline.condition` |
-| `team.dispatch` | 团队派发 | `listen` | `team.dispatch` |
 | `human.gate` | 审批闸门 | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | 逐项执行 / 调用子流水线 | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | 清理工作树 | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 关键步骤主体配置
 
 - **`pipeline.bashScript`：** `script`、`outputKey`。在宿主操作系统沙箱中运行（`<cc_root>/pipelines/<runId>/`）；若设置了 `repo_full_name`，则使用只读的 `GH_TOKEN`；写入 `<stepId>_runDir`。
-- **`messaging.createSpace`：** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。发布 `pipeline_space_id`。
-- **`conversation.promptAgent`：** `agentId`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。收取 `submit_output`；遇到未解析的 `{{key}}` 时失败。
-- **`goal.pursue`：** `agentId`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。不受 24 小时暂停超时限制。
+- **`messaging.createSpace`：** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。发布 `pipeline_space_id`。
+- **`agent.define`：** `agent`（`prompt`、`skills`、`adapterId`、`modelId`、`effort`、`label`）。通过其唯一输出端口连接到运行智能体节点的智能体输入；从不接入流程本身。
+- **`conversation.promptAgent`：** `agentRefs`、`agent`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。收取 `submit_output`；遇到未解析的 `{{key}}` 时失败。
+- **`goal.pursue`：** `agentRefs`、`agent`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。不受 24 小时暂停超时限制。
 - **`pipeline.condition`：** `extras.predicate`（`fileExists`、`comparison`：`equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`，`and`/`or`/`not` → `"true"`/`"false"`），或 `extras.switchKey` + `cases[]` + `default`。
 - **`prReview.comment`：** 读取 `repo_full_name`、`pr_number`（仅限触发器载荷）、`consolidated_findings` 或 `extras.message`（`@` 提及已被中和）。
-- **`team.dispatch`：** `teamId`、`prompt`、`dispatchMode`（`allParallel` \| `manager`）、`outputKey`、`extras.spaceId`。
-- **`human.gate`：** `agentId`、`prompt?`、`outputKey`（默认 `approval_decision`）、`outputSchema`（`{decision, reason}`）。
-- **`flow.forEach`：** `agentId`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（单次拼接派发）。
+- **`human.gate`：** `agentRefs`、`agent`、`prompt?`、`outputKey`（默认 `approval_decision`）、`outputSchema`（`{decision, reason}`）。
+- **`flow.forEach`：** `agentRefs`、`agent`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（单次拼接派发）。
 - **`flow.callPipeline`：** `extras.{pipelineId, inputs}`、`inputKeys`、`outputKey`（不允许自我递归）。
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`：** 清理过期的工作树（`ticket_id`、`repo_full_name`+`pr_number`、`space_id` 或全面清扫）、备份与修剪（`extras.retentionDays`，默认 30）、tree-sitter 索引、技能扫描。
-- **内部主体：** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`orchestration.{markPhase, persistDeliverable, awaitApproval}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
+- **内部主体：** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
 
 ## 运行与步骤状态、结果及配置
 
-- **状态：** `Pending`、`Queued`（并发上限）、`Running`、`Suspended`（24 小时上限，编排审批和目标除外）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
+- **状态：** `Pending`、`Queued`（并发上限）、`Running`、`Suspended`（24 小时上限，目标除外）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
 - **`StepResult` 工厂方法：** `ok`、`route(key)`、`suspendUntilEvent(type)`、`suspendUntilTasksComplete(ids)`、`terminal`、`failed(msg)`。
-- **`PipelineNodeConfig`：** `prompt`、`script`、`agentId`、`teamId`、`dispatchMode`、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **`PipelineNodeConfig`：** `prompt`、`script`、`agentRefs`（已关联的智能体节点的 ID，按顺序）、`agent`（内联的 `PipelineAgentSpec`）、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **智能体解析：** 运行智能体的节点至少需要一个已关联的智能体节点或一个内联的 `agent`（`agentMissing`）；引用必须指向智能体节点（`agentRefInvalid`）。指令为已关联的提示词按关联顺序排列，然后是内联的提示词；技能为它们的并集（未设置时提供全部技能）；模型和推理力度取内联的设置，否则取第一个设置了它们的已关联节点，否则为工作区默认值。
 
 ## 触发器领域事件（24 个）
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | 外部 PR 已打开 | `ExternalPrDetected` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`author` |
 | | PR 已发布 | `PullRequestPublished` | `pr_id`、`repo_owner`、`repo_name` |
 | | PR 状态已变更 *（可筛选）* | `PullRequestStatusChanged` | `status`；`pr_id`、`repo_full_name`、`pr_number` |
-| | PR 已合并 | `PrMerged` | `pr_id`、`agent_id` |
+| | PR 已合并 | `PrMerged` | `pr_id` |
 | | PR 头部已更改 | `PrHeadChanged` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`previous_head_sha`、`head_sha` |
 | | 审查已过时 | `ReviewBecameStale` | `space_id`、`repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`reviewed_head_sha`、`head_sha` |
 | **工单** | 工单已创建 | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 另请参阅
 
 - [流水线与触发器](/zh-CN/手册/操作指南/创建流水线/)
-- [工单、流水线与编排](/zh-CN/手册/概念/工单/)
-- [智能体配置与工单生命周期](/zh-CN/手册/参考/智能体配置/)
+- [工单、流水线与子会话](/zh-CN/手册/概念/工单/)
+- [运行设置、子会话与工单生命周期](/zh-CN/手册/参考/智能体配置/)

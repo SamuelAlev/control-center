@@ -9,7 +9,6 @@ class SkillAnalysisSkillResult {
     this.llmReviewed = false,
     this.findings = const [],
     this.capabilities = const [],
-    this.detachedAgents = const [],
     this.error,
   }) {
     if (slug.isEmpty) {
@@ -34,10 +33,6 @@ class SkillAnalysisSkillResult {
           for (final c in (json['capabilities'] as List?) ?? const [])
             if (c is String) c,
         ],
-        detachedAgents: [
-          for (final a in (json['detached_agents'] as List?) ?? const [])
-            if (a is String) a,
-        ],
         error: json['error'] as String?,
       );
 
@@ -56,9 +51,6 @@ class SkillAnalysisSkillResult {
   /// Human-readable capability labels the skill declared.
   final List<String> capabilities;
 
-  /// Agents the skill was detached from (present only on quarantine).
-  final List<String> detachedAgents;
-
   /// Why this skill's scan failed (best-effort pass: one skill's failure
   /// never aborts the analysis).
   final String? error;
@@ -70,7 +62,6 @@ class SkillAnalysisSkillResult {
     'llm_reviewed': llmReviewed,
     'findings': [for (final f in findings) f.toJson()],
     'capabilities': capabilities,
-    'detached_agents': detachedAgents,
     if (error != null) 'error': error,
   };
 }
@@ -108,14 +99,8 @@ class SkillAnalysisOutcome {
   /// How many scanned with warnings.
   final int warnCount;
 
-  /// How many were quarantined (and therefore detached from their agents).
+  /// How many were quarantined (and therefore offered to no run).
   final int quarantineCount;
-
-  /// Agents detached during this pass (aggregate across quarantined skills).
-  List<String> get detachedAgents => [
-    for (final r in results)
-      for (final a in r.detachedAgents) a,
-  ];
 
   /// Serializes to the wire/JSON shape (also used as the step's output and
   /// the run's `skillScanSummary` state).
@@ -124,7 +109,6 @@ class SkillAnalysisOutcome {
     'pass': passCount,
     'warn': warnCount,
     'quarantine': quarantineCount,
-    'detached_agents': detachedAgents,
   };
 }
 
@@ -136,7 +120,7 @@ class SkillAnalysisOutcome {
 /// (the engine records engine runs; the reporter records projections).
 abstract interface class SkillAnalysisPort {
   /// Scans the given [slugs]' current on-disk bytes (empty = every installed
-  /// skill in [workspaceId]), detaching quarantined skills from their agents.
+  /// skill in [workspaceId]); a quarantined skill is offered to no run.
   /// Best-effort per skill: a failure is captured in the outcome's per-skill
   /// `error`, never thrown for the batch.
   Future<SkillAnalysisOutcome> analyze({

@@ -1,5 +1,6 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/unattended_policy.dart';
@@ -121,32 +122,45 @@ void main() {
   });
 
   group('the Still in flight row', () {
-    test('is a marked system row of one agent', () {
+    test('is a marked system row of one run role', () {
       expect(
-        stillInFlightRowAgent(_row('b', metadata: {stillInFlightRowKey: 'a1'})),
-        'a1',
+        stillInFlightRowRole(
+          _row('b', metadata: {stillInFlightRowKey: 'agent'}),
+        ),
+        RunRole.agent,
       );
-      expect(stillInFlightRowAgent(_row('b')), isNull);
+      expect(stillInFlightRowRole(_row('b')), isNull);
       expect(
-        stillInFlightRowAgent(
+        stillInFlightRowRole(
+          _row('b', metadata: {stillInFlightRowKey: 'main'}),
+        ),
+        isNull,
+        reason: 'a role this build cannot read is no block',
+      );
+      expect(
+        stillInFlightRowRole(
           _row(
             'b',
             type: MessageType.text,
-            metadata: {stillInFlightRowKey: 'a1'},
+            metadata: {stillInFlightRowKey: 'agent'},
           ),
         ),
         isNull,
       );
     });
 
-    test('only the newest live block of the agent counts', () {
+    test('only the newest live block of the role counts', () {
       final rows = [
-        _row('old', metadata: {stillInFlightRowKey: 'a1'}, compacted: true),
-        _row('mine', metadata: {stillInFlightRowKey: 'a1'}),
-        _row('theirs', metadata: {stillInFlightRowKey: 'a2'}),
+        _row('old', metadata: {stillInFlightRowKey: 'agent'}, compacted: true),
+        _row('mine', metadata: {stillInFlightRowKey: 'agent'}),
+        _row('checker', metadata: {stillInFlightRowKey: 'checker'}),
       ];
-      expect(newestStillInFlightRow(rows, 'a1')?.id, 'mine');
-      expect(newestStillInFlightRow(rows, 'a3'), isNull);
+      expect(newestStillInFlightRow(rows)?.id, 'mine');
+      expect(
+        newestStillInFlightRow(rows, role: RunRole.checker)?.id,
+        'checker',
+      );
+      expect(newestStillInFlightRow(rows.take(1).toList()), isNull);
     });
 
     test('two turns after one compaction: the block is in the context once, '
@@ -156,7 +170,7 @@ void main() {
             id: id,
             spaceId: 's',
             conversationId: 'c',
-            senderId: type == SenderType.user ? 'u-1' : 'a1',
+            senderId: type == SenderType.user ? 'u-1' : 'c',
             senderType: type,
             content: 'message $id',
             messageType: MessageType.text,
@@ -168,17 +182,17 @@ void main() {
         conversationId: 'c',
         senderId: 'system',
         senderType: SenderType.system,
-        content: '## Still in flight (from the server at 2026-11-19 09:10 '
+        content:
+            '## Still in flight (from the server at 2026-11-19 09:10 '
             'UTC; refresh before relying on it)\n- Goal: segment 2',
         messageType: MessageType.system,
-        metadata: {stillInFlightRowKey: 'a1'},
+        metadata: {stillInFlightRowKey: 'agent'},
         createdAt: DateTime.utc(2026, 11, 19, 9, 10),
       );
       ConversationContextParts turn(List<Message> window) =>
           buildConversationContextParts(
             spaceId: 's',
-            selfAgentId: 'a1',
-            selfAgentName: 'architect',
+            readerConversationId: 'c',
             messages: [...window, block],
             verbatimWindow: window,
             summaries: const [],
@@ -208,18 +222,14 @@ void main() {
         second.text.indexOf('Still in flight'),
         lessThan(second.text.indexOf('message u3')),
       );
-      expect(
-        second.entries[1].provenance,
-        PromptConversationProvenance.system,
-      );
+      expect(second.entries[1].provenance, PromptConversationProvenance.system);
     });
 
     test('with no recent messages the block still has its place', () {
-      final block = _row('blk', metadata: {stillInFlightRowKey: 'a1'});
+      final block = _row('blk', metadata: {stillInFlightRowKey: 'agent'});
       final parts = buildConversationContextParts(
         spaceId: 's',
-        selfAgentId: 'a1',
-        selfAgentName: 'architect',
+        readerConversationId: 'c',
         messages: [block],
         verbatimWindow: const [],
         summaries: const [],

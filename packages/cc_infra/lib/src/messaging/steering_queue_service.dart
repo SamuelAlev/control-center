@@ -523,10 +523,7 @@ class SteeringQueueService {
     final workspaceId = session.workspaceId;
     final conversationId = session.conversationId;
     final spaceId = session.spaceId;
-    if (workspaceId == null ||
-        conversationId == null ||
-        spaceId == null ||
-        !_takesCards(session, workspaceId)) {
+    if (spaceId == null || !_takesCards(session, workspaceId)) {
       return;
     }
     unawaited(() async {
@@ -567,10 +564,7 @@ class SteeringQueueService {
     final workspaceId = session.workspaceId;
     final conversationId = session.conversationId;
     final spaceId = session.spaceId;
-    if (ref == null ||
-        workspaceId == null ||
-        conversationId == null ||
-        spaceId == null) {
+    if (ref == null || spaceId == null) {
       return;
     }
     unawaited(() async {
@@ -638,6 +632,10 @@ class SteeringQueueService {
           await handleRunEnded(workspaceId, conversationId, spaceId);
           return;
         }
+        await _hold(workspaceId, spaceId, conversationId, heldBy: heldByStop);
+      // An archived conversation starts nothing: its queue waits for a
+      // person, as after a stop.
+      case RunEndReason.archived:
         await _hold(workspaceId, spaceId, conversationId, heldBy: heldByStop);
       case RunEndReason.usageLimit:
         // Never sent now: a run started now would meet the same limit. Held

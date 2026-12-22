@@ -6,15 +6,15 @@ import 'package:control_center/features/dispatch/presentation/schedule_text.dart
 import 'package:control_center/features/dispatch/presentation/widgets/work_section.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A schedule's facts: who it wakes and where, its owner, its next fire (a
-/// cron's next three in the viewer's zone), runs, skips, money, end, what a
-/// busy fire does, and, for a rule in a chain, the chain's runs left and end
-/// (a chain's first rule says its spend counts the whole chain).
+/// cron's next three in the viewer's zone), since when a stop holds it,
+/// runs, skips, money, end, what a busy fire does, and, for a rule in a
+/// chain, the chain's runs left and end (a chain's first rule says its
+/// spend counts the whole chain).
 class ScheduleFactsSection extends ConsumerWidget {
   /// Creates the section.
   const ScheduleFactsSection({super.key, required this.rule});
@@ -28,11 +28,6 @@ class ScheduleFactsSection extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final ws = rule.workspaceId;
     String time(DateTime t) => workTimeLabel(context, t);
-    final agent =
-        ref.watch(
-          workAgentNameProvider((workspaceId: ws, agentId: rule.agentId)),
-        ) ??
-        l10n.workAgentUnknown;
     final where = ref.watch(
       workConversationLabelProvider((
         workspaceId: ws,
@@ -55,6 +50,7 @@ class ScheduleFactsSection extends ConsumerWidget {
         : const <DateTime>[];
     final next = rule.nextFireAt;
     final last = rule.lastFiredAt;
+    final held = rule.heldSince;
     final chainEnds = rule.lineageEndsAt;
     // A chain's first schedule counts the runs of every schedule it started
     // in its spend; the page says so when it can see one of them.
@@ -72,7 +68,6 @@ class ScheduleFactsSection extends ConsumerWidget {
       title: l10n.scheduleSectionFacts,
       child: WorkFactGrid(
         facts: [
-          (l10n.scheduleFactAgent, agent),
           (
             l10n.scheduleFactConversation,
             where ?? l10n.scheduleConversationUnknown,
@@ -83,6 +78,8 @@ class ScheduleFactsSection extends ConsumerWidget {
           else if (next != null && open)
             (l10n.scheduleFactNext, time(next)),
           if (last != null) (l10n.scheduleFactLast, time(last)),
+          if (held != null)
+            (l10n.scheduleFactHeld, l10n.scheduleHeldSince(time(held))),
           (
             l10n.scheduleFactRuns,
             rule.maxRuns == null

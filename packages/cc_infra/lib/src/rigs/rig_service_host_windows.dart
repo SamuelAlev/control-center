@@ -63,7 +63,6 @@ extension RigServiceHostWindows on RigService {
     required Principal openedBy,
     String? conversationId,
     String? slotId,
-    String? agentId,
     String? display,
     HostWindowInputMode inputMode = HostWindowInputMode.background,
   }) async {
@@ -79,7 +78,6 @@ extension RigServiceHostWindows on RigService {
       surface: RigSurface.window,
       conversationId: conversationId,
       slotId: slotId,
-      agentId: agentId,
     );
     final reusable = _reusableFor(workspaceId, spec);
     final existing = reusable?.driver;
@@ -99,7 +97,6 @@ extension RigServiceHostWindows on RigService {
         spec: spec,
         createdBy: openedBy,
         conversationId: conversationId,
-        agentId: agentId,
         createdAt: now,
         readyAt: now,
         lastActivityAt: now,

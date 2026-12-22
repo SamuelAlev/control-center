@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+
 import 'package:cc_domain/features/messaging/domain/entities/space_takeover.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_checker_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_takeover_repository.dart';
@@ -110,30 +112,36 @@ class DaoSpaceCheckerRepository implements SpaceCheckerRepository {
   final DateTime Function() _now;
 
   @override
-  Future<String?> checkerOf(String workspaceId, String spaceId) async {
+  Future<RunSettings?> checkerOf(String workspaceId, String spaceId) async {
     final db = _dbs.of(workspaceId);
     final row = await (db.select(
       db.spaceCheckersTable,
     )..where((t) => t.spaceId.equals(spaceId))).getSingleOrNull();
-    return row?.agentId;
+    if (row == null) {
+      return null;
+    }
+    return RunSettings.tryOf(
+      adapterId: row.adapterId,
+      modelId: row.modelId,
+      effort: row.effort,
+    );
   }
 
   @override
   Future<void> setChecker(
     String workspaceId,
     String spaceId,
-    String agentId,
+    RunSettings settings,
   ) async {
-    if (agentId.isEmpty) {
-      throw ArgumentError.value(agentId, 'agentId', 'must not be empty');
-    }
     final db = _dbs.of(workspaceId);
     await db
         .into(db.spaceCheckersTable)
         .insertOnConflictUpdate(
           SpaceCheckersTableCompanion.insert(
             spaceId: spaceId,
-            agentId: agentId,
+            adapterId: settings.adapterId,
+            modelId: settings.modelId,
+            effort: Value(settings.effort),
             updatedAt: _now(),
           ),
         );

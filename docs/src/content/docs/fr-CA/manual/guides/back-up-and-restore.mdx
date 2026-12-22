@@ -2,7 +2,7 @@
 title: Sauvegarder et restaurer
 description: Prenez des instantanés de l’installation en direct, planifiez des sauvegardes d’espaces de travail, déplacez des espaces de travail entre serveurs et synchronisez des copies hors de l’hôte.
 slug: fr-CA/manuel/guides/sauvegarder-et-restaurer
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gérez les instantanés et les transferts sous **Paramètres → Serveur → Maintenance → Sauvegarde et restauration** (application de bureau ou web ; non disponible sur les téléphones). La structure des instantanés, les limites et les règles de validation sont décrites dans la [référence de la CLI cc_server et des sauvegardes](/fr-CA/manuel/reference/cc-server-cli/#sauvegarde-export-et-import).
@@ -12,7 +12,7 @@ Gérez les instantanés et les transferts sous **Paramètres → Serveur → Mai
 - **Restauration d’un espace de travail (quelle que soit la source) :** propriétaire du serveur qui possède aussi cet espace de travail.
 
 :::caution[Bases de données uniquement, non chiffrées]
-Les sauvegardes ne contiennent que des bases SQLite — **pas** `secrets.json` (clés d’appairage, connexions aux fournisseurs, SSO, webhooks), ni les images collées (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ou `meetings/`. Conservez les copies de façon privée et copiez ces dossiers séparément si vous reconstruisez un hôte.
+Les sauvegardes ne contiennent que des bases SQLite — **pas** `secrets.json` (clés d’appairage, connexions aux fournisseurs, SSO, webhooks), ni les images collées (`blobs/`), ni `chat_credentials/`, ni `skills/`, ni `meetings/`. Conservez les copies de façon privée et copiez ces dossiers séparément si vous reconstruisez un hôte.
 :::
 
 ## Prendre des instantanés et planifier des sauvegardes

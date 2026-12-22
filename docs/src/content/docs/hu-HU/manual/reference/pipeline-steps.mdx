@@ -2,7 +2,7 @@
 title: Pipeline-lépésfajták és tartományi események
 description: Lépéstípusok, csomópontkönyvtár, 34 törzskulcs, futtatási állapotok, konfigurációs mezők, indítóesemények és eseményadat-változók.
 slug: hu-HU/kezikonyv/referencia/pipeline-lepesek
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Lépéstípusok (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Útvonalkulcsot ad vissza; csak az egyező kimenő `routeKey` élt aktiválja, a többit kihagyja |
 | `forEach` | A `listen` szerint ütemezve; a `flow.forEach` egyszer küld, az összefűzött elemi promptokkal |
 | `terminal` | Befejezési jelölő (a szerkesztő automatikusan hozzáadja) |
+| `resource` | Egy definíció, amelyet más lépések olvasnak (az Agent-csomópont). Soha nem ütemezik, nincsenek indítói, és nincs lépésfutás-sora |
 
 ## Csomópontkönyvtár
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR-hozzászólás közzététele | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Átvizsgáló / Egyéni / Összevonás | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Cél követése | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Üzenet küldése térbe / Értesítés küldése | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Útválasztók (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Csapat-kiosztás | `listen` | `team.dispatch` |
 | `human.gate` | Jóváhagyási kapu | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Minden elemre / Részpipeline hívása | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Munkafák takarítása | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Fontos lépéstörzs-konfigurációk
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. A gazdagép operációs rendszerének homokozójában fut (`<cc_root>/pipelines/<runId>/`); csak olvasható `GH_TOKEN`, ha a `repo_full_name` be van állítva; a `<stepId>_runDir` értéket írja.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Közzéteszi a `pipeline_space_id` értéket.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Begyűjti a `submit_output` hívásait; sikertelen, ha egy `{{key}}` nincs feloldva.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Mentesül a 24 órás felfüggesztési időkorlát alól.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Közzéteszi a `pipeline_space_id` értéket.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Az egyetlen kimeneti portján keresztül kapcsolódik az ügynököt futtató csomópontok ügynök-bemenetéhez; soha nem kötik be a folyamatba.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Begyűjti a `submit_output` hívásait; sikertelen, ha egy `{{key}}` nincs feloldva.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Mentesül a 24 órás felfüggesztési időkorlát alól.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) vagy `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** olvassa a `repo_full_name`, `pr_number` (csak a triggeradatból), `consolidated_findings` vagy `extras.message` mezőt (a `@`-említések semlegesítve).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (alapértelmezés `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (egyetlen összefűzött küldés).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (alapértelmezés `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (egyetlen összefűzött küldés).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (nincs önrekurzió).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** elavult munkafák törlése (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, vagy átfésülés), mentés és nyesés (`extras.retentionDays`, alapértelmezés 30), tree-sitter indexelés, képességek átvizsgálása.
-- **Belső törzsek:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Belső törzsek:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Futtatás- és lépésállapotok, eredmények és konfiguráció
 
-- **Állapotok:** `Pending`, `Queued` (párhuzamossági korlát), `Running`, `Suspended` (24 órás korlát, kivéve az orchestrációs jóváhagyásokat és a célokat), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Állapotok:** `Pending`, `Queued` (párhuzamossági korlát), `Running`, `Suspended` (24 órás korlát, kivéve a célokat), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult` gyárfüggvényei:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (a hozzá kapcsolt Agent-csomópontok azonosítói, sorrendben), `agent` (beágyazott `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Ügynök-feloldás:** az ügynököt futtató csomópontnak legalább egy hozzá kapcsolt Agent-csomópont vagy egy beágyazott `agent` kell (`agentMissing`); a hivatkozásnak Agent-csomópontra kell mutatnia (`agentRefInvalid`). Az utasítások a hozzá kapcsolt promptok a kapcsolás sorrendjében, majd a beágyazott; a képességek ezek uniója (ha nincs beállítva, minden képességet felkínál); a modell és az erőfeszítés a beágyazott, különben az első hozzá kapcsolt csomópont által beállított, különben a munkaterület alapértelmezése.
 
 ## Indító tartományi események (24)
 
@@ -63,7 +65,7 @@ Minden futtatás megkapja a `workspace_id`, `pipeline_run_id`, `step_id` és (fe
 | **PR-ek** | Külső PR megnyitva | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR közzétéve | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR állapota változott *(szűrhető)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR összefésülve | `PrMerged` | `pr_id`, `agent_id` |
+| | PR összefésülve | `PrMerged` | `pr_id` |
 | | PR fejváltozott | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Az áttekintés elavult | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Jegyek** | Jegy létrehozva | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Minden futtatás megkapja a `workspace_id`, `pipeline_run_id`, `step_id` és (fe
 ## Lásd még
 
 - [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
-- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
-- [Ügynökkonfiguráció és jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/)
+- [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Futtatási beállítások, gyermekbeszélgetések és jegy-életciklus](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/)

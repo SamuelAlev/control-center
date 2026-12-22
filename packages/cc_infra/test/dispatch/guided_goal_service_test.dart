@@ -1,10 +1,9 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_infra/src/dispatch/adapter_one_shot_runner.dart';
 import 'package:cc_infra/src/dispatch/guided_goal_service.dart';
-import 'package:cc_infra/src/messaging/content_synthesizer_resolver.dart';
+import 'package:cc_infra/src/messaging/workspace_run_settings_reader.dart';
 import 'package:test/test.dart';
-
-import '../helpers/fake_agent_roster.dart';
 
 class _ScriptedRunner implements AdapterOneShotRunner {
   _ScriptedRunner(this.replies);
@@ -21,8 +20,7 @@ class _ScriptedRunner implements AdapterOneShotRunner {
     required String? requestedByUserId,
     required String adapterId,
     String? modelId,
-    String? agentId,
-    String? agentSlug,
+    String? conversationId,
     String? taskFamily,
     required String systemPrompt,
     required String prompt,
@@ -58,56 +56,48 @@ Stop and ask me if the fix needs a schema change.
 ''';
 
 void main() {
-  ContentSynthesizerResolver configured({String? persona}) =>
-      ContentSynthesizerResolver(
-        FakeAgentRoster()..put(
-          contentSynthesizerAgent(
-            workspaceId: 'ws',
-            adapterId: 'claude-code',
-            modelId: 'claude-sonnet-5',
-            persona: persona,
-          ),
-        ),
-      );
+  Future<RunSettings?> configured(String workspaceId) async =>
+      workspaceId == 'ws'
+      ? RunSettings(adapterId: 'claude-code', modelId: 'claude-sonnet-5')
+      : null;
 
   GuidedGoalService build(
     _ScriptedRunner runner, {
-    ContentSynthesizerResolver? synthesizer,
-  }) => GuidedGoalService(
-    runner: runner,
-    synthesizer: synthesizer ?? configured(),
-  );
+    SmallTaskSettingsOf? settingsOf,
+  }) => GuidedGoalService(runner: runner, settingsOf: settingsOf ?? configured);
 
-  test('reports unavailable without a content synthesizer', () async {
-    final service = build(
-      _ScriptedRunner([]),
-      synthesizer: ContentSynthesizerResolver(FakeAgentRoster()),
+  test('reports unavailable without a small-task model', () async {
+    final service = build(_ScriptedRunner([]), settingsOf: (_) async => null);
+    final step = await service.step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix the tests',
     );
-    final step = await service.step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix the tests');
     expect(step.unavailable, isTrue);
     expect(step.question, isNull);
   });
 
-  test('runs on the synthesizer agent, persona before the contract', () async {
+  test('runs on the small-task model with its own prompt', () async {
     final runner = _ScriptedRunner([_completeObjective]);
-    await build(
-      runner,
-      synthesizer: configured(persona: 'Keep questions under ten words.'),
-    ).step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix auth');
+    await build(runner).step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix auth',
+    );
     expect(runner.runners.single, (
       adapterId: 'claude-code',
       modelId: 'claude-sonnet-5',
     ));
-    expect(
-      runner.systemPrompts.single,
-      startsWith('Keep questions under ten words.'),
-    );
-    expect(runner.systemPrompts.single, endsWith(guidedGoalSystemPrompt));
+    expect(runner.systemPrompts.single, guidedGoalSystemPrompt);
   });
 
   test('accepts a draft that covers all five requirements', () async {
     final service = build(_ScriptedRunner([_completeObjective]));
-    final step = await service.step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix auth');
+    final step = await service.step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix auth',
+    );
     expect(step.isReady, isTrue);
     expect(step.objective, contains('## Verification'));
     expect(step.missing, isEmpty);
@@ -117,24 +107,27 @@ void main() {
     // The model announcing it is done is not the test. A model that decides
     // the objective "looks complete" is exactly what ends an interview early.
     final service = build(
-      _ScriptedRunner(['''
+      _ScriptedRunner([
+        '''
 ## Objective
 Make it work well.
-'''],
-      ),
+''',
+      ]),
     );
-    final step = await service.step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix auth');
+    final step = await service.step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix auth',
+    );
     expect(step.isReady, isFalse);
     expect(step.question, isNotNull);
-    expect(
-      step.missing,
-      contains(GoalObjectiveRequirement.verification),
-    );
+    expect(step.missing, contains(GoalObjectiveRequirement.verification));
   });
 
   test('surfaces the anti-pattern, not just the missing section', () async {
     final service = build(
-      _ScriptedRunner(['''
+      _ScriptedRunner([
+        '''
 ## Objective
 Keep going until it works.
 
@@ -152,10 +145,14 @@ Only lib/.
 
 ## Stop conditions
 Ask me if stuck.
-'''],
-      ),
+''',
+      ]),
     );
-    final step = await service.step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix auth');
+    final step = await service.step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix auth',
+    );
     expect(step.isReady, isFalse);
     expect(step.weaknesses, isNotEmpty);
     expect(step.weaknesses.join(' '), contains('works well'));
@@ -177,7 +174,11 @@ Ask me if stuck.
     final runner = _ScriptedRunner([
       'Which command proves the auth tests pass?',
     ]);
-    final step = await build(runner).step(workspaceId: 'ws', requestedByUserId: 'olga', roughObjective: 'fix auth');
+    final step = await build(runner).step(
+      workspaceId: 'ws',
+      requestedByUserId: 'olga',
+      roughObjective: 'fix auth',
+    );
     expect(step.question, 'Which command proves the auth tests pass?');
   });
 
@@ -186,7 +187,7 @@ Ask me if stuck.
     // question nobody will answer.
     final service = GuidedGoalService(
       runner: _ScriptedRunner(['## Objective\nMake it work well.\n']),
-      synthesizer: configured(),
+      settingsOf: configured,
       maxTurns: 1,
     );
     final step = await service.step(
@@ -211,7 +212,9 @@ Ask me if stuck.
   });
 
   test('criteria past the contract limit are asked about, never cut', () async {
-    final thirteen = [for (var i = 1; i <= 13; i++) '- criterion $i'].join('\n');
+    final thirteen = [
+      for (var i = 1; i <= 13; i++) '- criterion $i',
+    ].join('\n');
     final draft = _completeObjective.replaceFirst(
       '`fvm flutter test test/auth` exits 0.',
       thirteen,

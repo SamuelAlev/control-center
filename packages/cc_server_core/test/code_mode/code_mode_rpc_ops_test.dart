@@ -71,7 +71,6 @@ void main() {
     sourceHash: 'ab' * 32,
     sourceBytes: 12,
     limits: CodeModeLimits.defaults,
-    agentId: 'agent-$workspaceId',
     spaceId: spaceId,
     description: 'script $toolCallId in $workspaceId',
     errorKind: status == CodeExecutionStatus.completed
@@ -86,15 +85,8 @@ void main() {
   }) async {
     final db = dbs.of(workspaceId);
     await db.customStatement(
-      'INSERT OR IGNORE INTO agents '
-      '(id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES (?, ?, 'Agent', '', ?, '')",
-      [e.agentId, e.agentId, workspaceId],
-    );
-    await db.customStatement(
-      'INSERT OR IGNORE INTO agent_run_logs (id, agent_id, workspace_id) '
-      'VALUES (?, ?, ?)',
-      [e.runId, e.agentId, workspaceId],
+      'INSERT OR IGNORE INTO agent_run_logs (id, workspace_id) VALUES (?, ?)',
+      [e.runId, workspaceId],
     );
     if (e.spaceId case final space?) {
       await seedSpace(db, space);
@@ -113,7 +105,6 @@ void main() {
         sourceHash: e.sourceHash,
         sourceBytes: e.sourceBytes,
         limits: e.limits,
-        agentId: e.agentId,
         spaceId: e.spaceId,
         description: e.description,
       ),
@@ -378,7 +369,6 @@ void main() {
           e.toolCallId,
       ];
       expect(await ids({'run_id': 'run-2'}), ['c3', 'c2']);
-      expect(await ids({'agent_id': 'agent-ws-a'}), ['c3', 'c2', 'c1']);
       expect(
         await ids({
           'statuses': [CodeExecutionStatus.timedOut.wire],
@@ -671,7 +661,6 @@ void main() {
       for (final args in <Map<String, dynamic>>[
         {},
         {'run_id': 'run-b'},
-        {'agent_id': 'agent-ws-b'},
         {'run_id': 'run-shared'},
       ]) {
         final page = CodeExecutionPageDto.fromJson(

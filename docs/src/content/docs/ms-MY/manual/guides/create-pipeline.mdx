@@ -1,11 +1,11 @@
 ---
 title: Pipeline dan pencetus
-description: Bina aliran kerja DAG boleh guna semula, sambungkan pencetus manual, peristiwa, jadual, atau webhook, jalankannya, dan pantau atau pulihkan langkah yang gagal.
+description: Bina aliran kerja DAG yang boleh diulang, takrifkan ejen yang dijalankan oleh langkah mereka, sambungkan pencetus manual, peristiwa, jadual, atau webhook, dan pantau atau pulihkan langkah yang gagal.
 slug: ms-MY/manual-pengguna/panduan-cara/cipta-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-**Pipeline** ialah aliran kerja berasaskan graf yang boleh diguna semula bagi larian ejen, skrip shell, penghala, dan kelulusan. Urus definisi di bawah **Tetapan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** dalam bar sisi.
+**Pipeline** ialah aliran kerja berasaskan graf yang boleh diguna semula bagi larian ejen, skrip shell, penghala, dan kelulusan. Setiap langkah yang menjalankan ejen menyatakan ejen mana yang dijalankannya melalui nod **Ejen** atau takrifannya sendiri. Urus takrifan di bawah **Tetapan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** dalam bar sisi.
 
 Setiap jenis nod dan muatan pencetus terdapat dalam [Langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
 
@@ -13,19 +13,34 @@ Setiap jenis nod dan muatan pencetus terdapat dalam [Langkah pipeline dan perist
 
 1. Buka **Tetapan → Ruang kerja → Pipeline**, klik **Pipeline baharu**, dan namakannya semula. (Pipeline terbina dibaca sahaja — klik **Duplikasi** untuk menyesuaikan satu.)
 2. Seret nod dari **Pustaka nod** ke kanvas dan sambungkan setiap port output ke port input nod seterusnya (letakkan kursor pada wayar → **Buang sambungan**).
-   - **Nod ejen** (prompt, dispatch pasukan, for-each, kelulusan, matlamat) memerlukan bilik: sambungkan nod **Open conversation** sebelum mereka (dengan repo + cabang) atau pilih ruang sedia ada.
-3. Pilih nod untuk mengkonfigurasi **Nama**, **Templat ejen / prompt** (gunakan **Masukkan pembolehubah** untuk placeholder `{{key}}`), **Kunci output**, **Mula apabila**, **Kunci laluan** (selepas penghala), **Tamat masa (ms)**, **Percubaan semula**, **Teruskan jika langkah ini gagal**, **Pengurang**, dan **Skema output (JSON)**.
-4. Klik **Simpan**, kemudian pastikan **suis didayakan** pipeline dihidupkan dalam senarai (pipeline yang dilumpuhkan tidak pernah dijalankan).
+   - **Nod yang menjalankan ejen** (prompt, for-each, kelulusan, matlamat) memerlukan bilik: sambungkan nod **Buka perbualan** sebelum mereka (dengan repo + cabang) atau pilih ruang sedia ada.
+3. Tetapkan ejen bagi setiap nod yang menjalankan ejen (lihat [Tentukan ejen yang dijalankan oleh langkah](#tentukan-ejen-yang-dijalankan-oleh-langkah)).
+4. Pilih nod untuk mengkonfigurasi **Nama**, **Templat prompt** (gunakan **Masukkan pembolehubah** untuk placeholder `{{key}}`), **Kunci output**, **Mula apabila**, **Kunci laluan** (selepas penghala), **Tamat masa (ms)**, **Percubaan semula**, **Teruskan jika langkah ini gagal**, **Pengurang**, dan **Skema output (JSON)**.
+5. Klik **Simpan**, kemudian pastikan **suis didayakan** pipeline dihidupkan dalam senarai (pipeline yang dilumpuhkan tidak pernah dijalankan).
 
 :::note[Langkah skrip Bash]
 Hanya admin ruang kerja boleh menyimpan langkah bash. Skrip berjalan dalam sandbox OS hos (gagal tertutup jika tidak tersedia), berkongsi satu direktori merentas larian, dan boleh membaca (tetapi tidak menulis) repo GitHub yang dipautkan melalui `gh` / `git clone`.
 :::
 
+## Tentukan ejen yang dijalankan oleh langkah
+
+Ejen ditakrifkan dalam pipeline itu sendiri: arahannya, modelnya dan usahanya, serta kemahiran yang ditawarkan kepadanya.
+
+1. Seret nod **Ejen** dari pustaka nod ke kanvas. Dalam panel butirannya, tetapkan:
+   - **Nama** (contohnya `Reviewer`);
+   - **Arahan**: siapa ejen itu dan cara ia berfungsi, diletakkan sebelum prompt setiap nod yang menjalankannya;
+   - **Model**: model dan usaha, atau kosong untuk lalai ruang kerja;
+   - **Kemahiran**: tandakan kemahiran ruang kerja dan repositori, atau **Tawarkan setiap kemahiran** (yang merangkumi kemahiran yang ditambah kemudian).
+2. Seret dari port nod Ejen ke tepi bawah setiap nod yang patut menjalankannya. Pautan itu dilukis putus-putus; satu nod Ejen boleh melayani banyak nod, dan sesuatu nod boleh memautkan beberapa nod Ejen.
+3. Untuk melaraskan satu nod sahaja, buka bahagian **Ejen** nodnya dan gunakan **Tentukan di sini**. Apa yang anda tetapkan di situ terpakai di atas nod Ejen yang dipautkan: arahannya datang selepas arahan mereka, modelnya mengatasi, dan kemahirannya ditambah kepada kemahiran mereka. Sesuatu nod juga boleh menggunakan **Tentukan di sini** sahaja, tanpa nod Ejen.
+
+Nod Ejen tidak pernah dijalankan dalam aliran; jangan sambungkannya antara langkah. Cip isu menandakan nod yang menjalankan ejen tetapi tidak menamakan sebarang ejen, pautan ke sesuatu yang bukan nod Ejen, dan nod Ejen yang tidak dipautkan oleh sesiapa. Pipeline terbina dalam membawa nod Ejen sendiri, setiap satu ialah prompt arahan dan satu set kemahiran pada model lalai ruang kerja, dilabelkan mengikut apa yang dilakukan ejen (Jurutera, QA, Arkitek, Keselamatan, Prestasi, Ketua, Pustakawan); pipeline terbina dalam hanya menambah yang dipautkan oleh langkahnya. Duplikasi pipeline terbina dalam untuk menukar arahan, model atau kemahiran nod Ejennya.
+
 ## Tambah pencetus dan input
 
 Seret pencetus dari bahagian **Pencetus** dalam pustaka nod, sambungkannya ke langkah permulaan anda, pilih pencetus itu, dan togol **Didayakan** (edit pencetus disimpan secara automatik; maksimum satu pencetus bagi setiap jenis peristiwa dan satu webhook bagi setiap pipeline):
 
-- **Larian manual:** membolehkan pelancaran dari **Pipeline → Jalankan pipeline**. Isytiharkan **Input** bertaip (Teks, Berbilang baris, Nombor, Togol, Pilih, Repositori) dan **Maksimum larian selari** pilihan di sini.
+- **Larian manual:** membolehkan pelancaran dari **Pipeline → Jalankan pipeline**. Isytiharkan **Input** bertaip (Teks, Berbilang baris, Nombor, Togol, Pilih, Repositori), **Maksimum larian selari** pilihan dan **Had kos setiap larian** pilihan (dolar penuh) di sini.
 - **Pencetus acara:** dicetuskan oleh acara domain seperti **PR dicantum**, **Tiket ditugaskan**, atau **Persekitaran sedia** (tapis **Status PR berubah** mengikut `merged`, `closed`, `approved`, `opened`, atau `reopened`).
 - **Jadual:** menerima cron 5 medan (`0 9 * * 1`) atau `every:<seconds>`, **Zon masa** IANA pilihan (lalai UTC), dan **Pada larian terlepas** (**Jalankan sekali** atau **Langkau**).
 - **Webhook:** menjana laluan rahsia `POST /webhooks/<token>`. Permintaan mesti membawa `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (jika tidak, `401 invalid signature`). Pendua diabaikan mengikut kunci dedupe.
@@ -40,17 +55,17 @@ Menghidupkan pencetus bukan manual memerlukan pentadbir ruang kerja (melainkan p
 
 Klik mana-mana langkah pada graf untuk memeriksa **Input**, **Output** (`submit_output` atau stdout), sebab **Ralat** / **Dilangkau**, **Dimulakan / Tempoh / Percubaan sebelumnya**, **Kos**, dan **Aktiviti ejen** langsung.
 
-- **Digantung** adalah normal semasa menunggu ejen atau kelulusan (tamat masa 24 jam, kecuali orkestrasi dan langkah **Pursue a goal**).
+- **Digantung** adalah normal semasa menunggu ejen atau kelulusan (tamat masa 24 jam, kecuali langkah **Kejar matlamat**).
+- **Ditahan pada had kos:** larian pipeline dengan **Had kos setiap larian** berhenti memulakan langkah apabila perbelanjaannya mencapai had. Orang yang memulakannya, atau pentadbir ruang kerja, klik **Naikkan had** pada halaman larian dan memasukkan jumlah yang lebih tinggi; larian diteruskan dari tempat ia ditahan.
 - **Pulih:** betulkan punca (pembolehubah `{{key}}` yang hilang, tamat masa dalam ms, kod keluar bash, ketidakpadanan skema, atau bilik yang hilang) dan klik **Cuba semula** pada larian yang gagal atau dibatalkan. Langkah yang selesai dan dilangkau kekal dengan outputnya.
 - **Henti:** pilih langkah yang aktif dan klik **Henti paksa yang berjalan** (ini menggagalkan larian). Gunakan ikon jam untuk memeriksa cubaan semula sebelumnya, atau **Padam** untuk mengeluarkan larian.
 
 ## Panduan berkaitan
 
-- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
 - [Semak dan cantumkan pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
 - [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
 
 ## Konsep berkaitan
 
-- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan perbualan anak](/ms-MY/manual-pengguna/konsep/tiket/)
 - [Rujukan langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)

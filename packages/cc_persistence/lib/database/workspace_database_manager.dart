@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
-    show DeletedWorkspaceException;
+    show DeletedWorkspaceException, WorkspaceFileReplacingException;
 import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/code_index/code_index_database.dart';
 import 'package:cc_persistence/database/global/global_database.dart';
@@ -23,7 +23,7 @@ part 'workspace_database_executors.dart';
 /// Hands out per-workspace DBs at `<dataDir>/<workspaceId>/workspace.db`.
 ///
 /// Repositories hold this manager and resolve DAOs per call
-/// (`_dbs.of(workspaceId).agentDao`) — never cache a DAO (pins the first
+/// (`_dbs.of(workspaceId).agentRunLogDao`) — never cache a DAO (pins the first
 /// workspace). [of] is sync over `LazyDatabase` so Stream repos stay sync.
 /// In-use DBs stay open until [close]/[closeAll]/[dropAndClose]. When
 /// [idleAfter] is set, a file with no live watch and no in-flight statement
@@ -392,6 +392,27 @@ class WorkspaceDatabaseManager {
     }
     if (_deletedIds.contains(workspaceId)) {
       throw DeletedWorkspaceException(workspaceId);
+    }
+    if (_replacing.contains(workspaceId)) {
+      throw WorkspaceFileReplacingException(workspaceId);
+    }
+  }
+
+  /// The workspaces whose file [replaceFile] is replacing.
+  final Set<String> _replacing = {};
+
+  /// Closes [workspaceId]'s files and runs [replace] with no connection open
+  /// on the database file and none able to open until it returns: [of]
+  /// throws [WorkspaceFileReplacingException] meanwhile. Without the hold, a
+  /// request reopening the file during the close kept a connection on the
+  /// replaced file, whose close later deleted the new file's log by name.
+  Future<void> replaceFile(String workspaceId, void Function() replace) async {
+    _replacing.add(workspaceId);
+    try {
+      await close(workspaceId);
+      replace();
+    } finally {
+      _replacing.remove(workspaceId);
     }
   }
 
@@ -1106,6 +1127,12 @@ class WorkspaceDatabaseManager {
   /// Callers that need to put other per-workspace state on disk should hang it
   /// here, so it is deleted with the workspace.
   String dirFor(String workspaceId) => workspaceDirPath(_dataDir, workspaceId);
+
+  /// Where [workspaceId]'s database keeps its pre-upgrade copies and the
+  /// agent prompts an upgrade set aside; null for databases that are not
+  /// files (tests).
+  String? upgradeSnapshotDirFor(String workspaceId) =>
+      _fileBacked ? workspaceUpgradeSnapshotDir(_dataDir, workspaceId) : null;
 
   /// Absolute path of [workspaceId]'s database file (it may not exist yet).
   /// See [dirFor] for the directory that holds it.

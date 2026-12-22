@@ -175,26 +175,38 @@ void main() {
       host.callResults['evals.blessGolden'] = {'id': 'g-1'};
       final c = RpcEvalsClient(client);
       expect(
-        await c.blessGolden(agentId: 'a-1', recordingId: 'r-1', name: 'n'),
+        await c.blessGolden(
+          adapterId: 'claude-code',
+          modelId: 'opus',
+          recordingId: 'r-1',
+          name: 'n',
+        ),
         'g-1',
       );
       final call = host.lastCall('evals.blessGolden')!;
-      expect(call.args['agent_id'], 'a-1');
+      expect(call.args['adapter_id'], 'claude-code');
+      expect(call.args['model_id'], 'opus');
+      expect(call.args.containsKey('agent_id'), isFalse);
       expect(call.args['recording_id'], 'r-1');
       expect(call.args['mode'], 'deterministic');
       expect(call.args['name'], 'n');
     });
 
-    test('reliability forwards agent_id and maps the result', () async {
-      host.callResults['evals.reliability'] = {
-        'reliability': {'score': 0.5, 'recommended': 'actWithApproval'},
-      };
-      final c = RpcEvalsClient(client);
-      final r = await c.reliability('a-1');
-      expect(r.score, 0.5);
-      expect(r.recommended, AutonomyLevel.actWithApproval);
-      expect(host.lastCall('evals.reliability')!.args['agent_id'], 'a-1');
-    });
+    test(
+      'reliability forwards the lane and model and maps the result',
+      () async {
+        host.callResults['evals.reliability'] = {
+          'reliability': {'score': 0.5, 'recommended': 'actWithApproval'},
+        };
+        final c = RpcEvalsClient(client);
+        final r = await c.reliability(adapterId: 'builtin', modelId: 'gpt-5');
+        expect(r.score, 0.5);
+        expect(r.recommended, AutonomyLevel.actWithApproval);
+        final args = host.lastCall('evals.reliability')!.args;
+        expect(args['adapter_id'], 'builtin');
+        expect(args['model_id'], 'gpt-5');
+      },
+    );
 
     test(
       'full campaign snapshots preserve unknown cost and null deletion',

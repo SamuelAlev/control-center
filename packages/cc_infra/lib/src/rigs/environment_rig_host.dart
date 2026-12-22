@@ -58,7 +58,7 @@ class RigEnvironmentHost implements EnvironmentRigHost {
     this._spaceWorktrees,
     this.pollInterval = const Duration(seconds: 1),
     this.forwardTimeout = const Duration(seconds: 20),
-    this.openedBy = const AgentPrincipal('environment-service'),
+    this.openedBy = environmentServicePrincipal,
   });
 
   final RigService _rigs;
@@ -95,6 +95,14 @@ class RigEnvironmentHost implements EnvironmentRigHost {
 
   /// Who rigs are opened as.
   final Principal openedBy;
+
+  /// The principal environment rigs are opened as by default: the environment
+  /// service, which is no person (so the rig is never treated as a person's
+  /// own terminal) and is addressed as the agent of a pseudo conversation
+  /// named after the service.
+  static const Principal environmentServicePrincipal = AgentPrincipal(
+    conversationId: 'environment-service',
+  );
 
   /// The slot of a machine that belongs to no environment.
   static const String _taskSlot = 'tasks';

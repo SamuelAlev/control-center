@@ -1,21 +1,20 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/new_project_dialog.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/project_visuals.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticket_assignee_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_linked_prs_card.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_property_pickers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_relations_card.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -59,10 +58,14 @@ class TicketPropertiesRail extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
     final workflow = ref.read(ticketWorkflowServiceProvider);
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
-    final agentNames = {for (final a in agents) a.id: a.name};
+    final people = ref.watch(ticketAssigneesProvider(workspaceId));
+    // The current person reads as "You", everyone else by name.
+    final me = ref.watch(currentUserIdProvider);
+    final names = {
+      for (final person in people)
+        person.userId: ticketAssigneeOptionLabel(l10n, person, me: me),
+    };
+    final assignee = ticketAssigneeLabel(l10n, ticket, me: me, names: names);
     final collaborators =
         ref.watch(ticketCollaboratorsProvider(ticket.id)).asData?.value ??
         const <TicketCollaborator>[];
@@ -74,17 +77,6 @@ class TicketPropertiesRail extends ConsumerWidget {
     final currentProject = projects
         .where((p) => p.id == ticket.projectId)
         .firstOrNull;
-
-    String? assigneeName() {
-      final id = ticket.assignedAgentId;
-      if (id == null) {
-        return null;
-      }
-      if (ticket.isAssignedToUser) {
-        return 'You';
-      }
-      return agentNames[id] ?? id;
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,15 +178,15 @@ class TicketPropertiesRail extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TicketAssigneeAvatar(name: assigneeName(), size: 20),
+                        TicketAssigneeAvatar(name: assignee, size: 20),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            assigneeName() ?? l10n.unassigned,
+                            assignee ?? l10n.unassigned,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
-                              color: assigneeName() == null
+                              color: assignee == null
                                   ? t.textQuaternary
                                   : t.textSecondary,
                               fontWeight: FontWeight.w500,
@@ -204,87 +196,22 @@ class TicketPropertiesRail extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  menu: (context, toggle) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        CcTile(
-                          selected: ticket.assignedAgentId == null,
-                          leading: const TicketAssigneeAvatar(
-                            name: null,
-                            size: 20,
+                  menu: (context, toggle) => TicketAssigneeMenu(
+                    workspaceId: workspaceId,
+                    selectedUserId: ticket.assignedUserId,
+                    avatarSize: 20,
+                    onPick: (userId) {
+                      unawaited(
+                        runTicketWrite(
+                          () => workflow.assign(
+                            ticket.id,
+                            workspaceId: workspaceId,
+                            assignedUserId: userId,
                           ),
-                          title: l10n.unassigned,
-                          onTap: () {
-                            unawaited(
-                              runTicketWrite(
-                                () => workflow.assign(
-                                  ticket.id,
-                                  workspaceId: workspaceId,
-                                ),
-                              ),
-                            );
-                            toggle();
-                          },
                         ),
-                        const CcDivider(),
-                        _MenuSectionLabel(label: l10n.sectionMembers),
-                        CcTile(
-                          selected: ticket.isAssignedToUser,
-                          leading: const TicketAssigneeAvatar(
-                            name: 'You',
-                            size: 20,
-                          ),
-                          title: 'You',
-                          onTap: () {
-                            final me = ref.read(currentUserIdProvider);
-                            if (me != null) {
-                              unawaited(
-                                runTicketWrite(
-                                  () => workflow.assign(
-                                    ticket.id,
-                                    workspaceId: workspaceId,
-                                    assigneeId: me,
-                                    assigneeType: PrincipalType.user,
-                                  ),
-                                ),
-                              );
-                            }
-                            toggle();
-                          },
-                        ),
-                        if (agents.isNotEmpty) ...[
-                          const CcDivider(),
-                          _MenuSectionLabel(label: l10n.sectionAgents),
-                          for (final a in agents)
-                            CcTile(
-                              selected: ticket.assignedAgentId == a.id,
-                              leading: TicketAssigneeAvatar(
-                                name: a.name,
-                                size: 20,
-                              ),
-                              title: a.name,
-                              trailing: ticket.assignedAgentId == a.id
-                                  ? const Icon(AppIcons.check, size: 16)
-                                  : null,
-                              onTap: () {
-                                unawaited(
-                                  runTicketWrite(
-                                    () => workflow.assign(
-                                      ticket.id,
-                                      workspaceId: workspaceId,
-                                      assigneeId: a.id,
-                                    ),
-                                  ),
-                                );
-                                toggle();
-                              },
-                            ),
-                        ],
-                      ],
-                    ),
+                      );
+                      toggle();
+                    },
                   ),
                 ),
               ),
@@ -417,23 +344,27 @@ class TicketPropertiesRail extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final a in agents)
-                    CcTile(
-                      leading: TicketAssigneeAvatar(name: a.name, size: 20),
-                      title: a.name,
-                      onTap: () {
-                        unawaited(
-                          runTicketWrite(
-                            () => workflow.addCollaborator(
-                              ticket.id,
-                              workspaceId: workspaceId,
-                              principalId: a.id,
+                  for (final person in people)
+                    if (!collaborators.any((c) => c.userId == person.userId))
+                      CcTile(
+                        leading: TicketAssigneeAvatar(
+                          name: names[person.userId],
+                          size: 20,
+                        ),
+                        title: names[person.userId] ?? person.name,
+                        onTap: () {
+                          unawaited(
+                            runTicketWrite(
+                              () => workflow.addCollaborator(
+                                ticket.id,
+                                workspaceId: workspaceId,
+                                userId: person.userId,
+                              ),
                             ),
-                          ),
-                        );
-                        toggle();
-                      },
-                    ),
+                          );
+                          toggle();
+                        },
+                      ),
                 ],
               ),
             ),
@@ -453,19 +384,13 @@ class TicketPropertiesRail extends ConsumerWidget {
                         child: Row(
                           children: [
                             TicketAssigneeAvatar(
-                              name: c.isUser
-                                  ? 'You'
-                                  : (agentNames[c.principalId] ??
-                                        c.principalId),
+                              name: names[c.userId] ?? c.userId,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                c.isUser
-                                    ? 'You'
-                                    : (agentNames[c.principalId] ??
-                                          c.principalId),
+                                names[c.userId] ?? c.userId,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: t.textSecondary,
@@ -619,30 +544,6 @@ class _SidebarCard extends StatelessWidget {
           const SizedBox(height: 12),
           child,
         ],
-      ),
-    );
-  }
-}
-
-/// A small caption-cased header that titles a section of menu rows.
-class _MenuSectionLabel extends StatelessWidget {
-  const _MenuSectionLabel({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.3,
-          color: t.textTertiary,
-        ),
       ),
     );
   }

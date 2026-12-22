@@ -63,6 +63,7 @@ class RpcPipelineRunRepository
     totalCostMicros: d.totalCostMicros,
     totalTokens: d.totalTokens,
     dryRun: d.dryRun,
+    maxCostMicros: d.maxCostMicros,
     canRaiseCap: d.canRaiseCap,
   );
 

@@ -1,8 +1,8 @@
 ---
 title: Terek és beszélgetések
-description: Hozzon létre tereket személyeknek és ügynököknek, csevegjen, irányítsa a futó ügynököket, említse meg a csapattagokat @-említéssel, és ágaztasson el beszélgetéseket.
+description: Hozzon létre tereket személyeknek és ügynököknek, csevegjen, irányítsa a futó ügynököket, tartson fenn tér-memóriát, említse meg a csapattagokat, és ágaztasson el beszélgetéseket.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/terek
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 A **tér** olyan szoba, ahol Ön, a csapattagjai és az ügynökök közösen dolgoznak egy témán. Ha tárolókat csatol, a tér minden tárolóról saját, elszigetelt másolatot kap (a `repos/<name>/` alatt kijelölve), így az ügynökök soha nem érintik a helyi fájljait. Specifikációkhoz, kutatáshoz vagy tervezéshez, vagyis nem kódolási feladatokhoz hagyja kijelöletlenül a tárolókat.
@@ -10,7 +10,7 @@ A **tér** olyan szoba, ahol Ön, a csapattagjai és az ügynökök közösen do
 ## Tér létrehozása
 
 1. Kattintson a **+** gombra a **Terek** mellett az oldalsávon.
-2. Nevezze el a teret, opcionálisan adjon hozzá ügynököket, és a **Mappa** mezőben válasszon mappát.
+2. Nevezze el a teret, és opcionálisan válasszon mappát a **Mappa** mezőben.
 3. A **Bevonandó tárolók** alatt tartsa meg a témához szükséges tárolókat (alapértelmezés szerint mindegyik be van jelölve; általános szobához szüntesse meg mindegyik kijelölését).
 4. Kattintson a **Létrehozás** gombra.
 
@@ -29,9 +29,9 @@ Csak azok a tagok nyithatják meg a teret, akik olvashatnak minden hozzá csatol
 - **Perjelparancsok:** írja be a `/` karaktert, és válasszon többek között ezekből: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`. Lásd: [Perjelparancsok, billentyűparancsok és útvonalak](/hu-HU/kezikonyv/referencia/slash-parancsok/).
 - **Elküldött üzenet szerkesztése:** vigye az egeret az üzenet fölé a szerkesztéshez. Válassza a **Visszaállítás oda** lehetőséget az üzenetek és fájlmódosítások visszaállításához (visszavonható), vagy a **Küldés új üzenetként** lehetőséget.
 
-Amíg egy ügynök már fut, a sima szöveg sorba álló **irányító kártyává** alakul, amely a következő körhatáron kerül be. Kattintson az **Irányítás** gombra, hogy más kártyák elé küldje, vagy a **Leállítás és küldés** gombra (ha egyetlen ügynök sem tud irányítást fogadni), hogy azonnal leállítsa és elküldje. Az `@mention` említést tartalmazó vagy `/`-tel kezdődő üzenetek soha nem irányítanak; ezek mindig a szokásos módon indulnak el.
+Minden üzenet, amelyet elküld, annak a beszélgetésnek az ügynökéhez kerül, amelyben ír, a beszélgetés modelljén (lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)). Amíg fut, a sima szöveg sorba álló **irányító kártyává** alakul, amely a következő körhatáron kerül be. Kattintson az **Irányítás** gombra, hogy más kártyák elé küldje, vagy a **Leállítás és küldés** gombra (ha a futtatás nem tud irányítást fogadni), hogy azonnal leállítsa és elküldje. A `/` karakterrel kezdődő üzenetek soha nem irányítanak.
 
-Ha az egész beszélgetésben minden ügynököt le szeretne állítani, törölje a beviteli mező tartalmát, és kattintson a **leállítás** gombra. Egyetlen ügynök leállításához használja annak aktivitási fülét vagy a **Megfigyelhetőség → Élő** menüpontot. A leállítás visszatartja a függőben lévő irányító kártyákat (**Visszatartott üzenetek küldése**), valamint az ébresztéseket (kattintson a fejléc ébresztés-jelvényére, vagy az **Általános → Ébresztők** alatti **Mind folytatása** gombra).
+A beszélgetés ügynökét úgy állíthatja le, hogy törli a szerkesztőmező tartalmát, és rákattint a **leállítás** gombra: a futtatása leáll, és vele együtt az alatta lévő futó vagy sorban álló [gyermekbeszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) futtatásai is; mindegyik gyermek tétlenül megmarad azzal, amit tud. Egyetlen gyermekbeszélgetés leállításához használja a **Leállítás** gombot a sorában az **Ügynökök** szakaszban, az **Általános** panelén, vagy a saját lapján lévő leállító gombot (lásd: [Gyermekbeszélgetés leállítása vagy bezárása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/#gyermekbeszélgetés-leállítása-vagy-bezárása)). A leállítás visszatartja a függőben lévő irányító kártyákat (**Visszatartott üzenetek küldése**) és az ébresztéseket (kattintson a fejlécben lévő ébresztőcímkére, vagy az **Általános → Ébresztők** menüpontban a **Mind folytatása** gombra). A leállítás után érkező ébresztések szintén visszatartásra kerülnek. A beszélgetésben következő üzenete beviszi a futtatásába mindazt, amit a leállítás visszatartott, a gyermekjelentésekkel együtt; folytatni is tudja őket.
 
 ### Jóváhagyások és kérdések
 
@@ -43,48 +43,74 @@ Ha az egész beszélgetésben minden ügynököt le szeretne állítani, töröl
 
 Az Ön által indított futtatásban egyszerű nyelven is kérhet: *„készíts privát teret a számlázási refaktorálásra az api-server használatával”*, vagy kérheti terek átnevezését és archiválását, futtatások leállítását és folytatását, illetve folyamatok (pipeline-ok) és ütemezések kezelését. Az ügynök az Ön jogosultságaival jár el, és jóváhagyást kér (a felügyelet nélküli automatizmusok törlése vagy módosítása mindig, minden alkalommal kérdez, és nincs 8 órás lehetőség).
 
-## Ügynökök és csapattagok @-említése
+## Tér-memória megtartása
 
-Írja be a `@` karaktert az ügynökök vagy csapattagok automatikus kiegészítéséhez, vagy írja be közvetlenül a nevet:
+Egy térnek egy **memóriája** van: egy rövid Markdown-szöveg, csatolt jegyekkel és dokumentumokkal. A térben minden futtatás beolvassa, mielőtt elindulna, minden beszélgetésben, így az, amit egy beszélgetés megtud, eljut a következőhöz.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Nyissa meg a tér **Memória** fülét (a **Jegyzetek** és az **Artifactok** mellett), és kattintson a **Memória írása** gombra, vagy – ha már van benne szöveg – a **Szerkesztés** gombra.
+2. Jegyezze fel a döntéseket, konvenciókat, azt, hol vannak a dolgok, és a nyitott kérdéseket ugyanabban a Markdown-szerkesztőben, mint a dokumentumoknál (formázóeszköztár, `/` blokkok, valamint szerkesztő, osztott és előnézeti nézet), majd kattintson a **Mentés** gombra; addig semmi sem mentődik. Legfeljebb 65 536 karakter, a szerkesztő számolja; a futtatás az első 12 000 karaktert olvassa.
+3. Kattintson a **Csatolás** gombra, és válasszon ki legfeljebb 20 jegyet vagy dokumentumot a munkaterületről. A futtatás mindegyiknek látja a címét, állapotát és egy rövid kivonatát. Kattintson egy csatolmányra a megnyitásához; a memóriát szerkeszteni tudók el is távolíthatják.
 
-- **Ügynökök:** a megemlített ügynökök automatikusan csatlakoznak a térhez, és párhuzamosan futnak. `@mention` nélkül a Control Center az utolsó válaszadót, a beszélgetés tulajdonosát vagy az első legfelső szintű ügynököt választja.
-- **Névegyeztetés:** kis- és nagybetűtől független pontos vagy előtag-egyezés (a `@arch` megfelel az `architect` ügynöknek). A beviteli mező említései kötőjelnél, pontnál vagy szóköznél megszakadnak, ezért az ügynököket egy szóval vagy aláhúzással nevezze el. A feladat nélküli `@alice` semmit nem indít el.
-- **Csapattagok:** minden olyan `@token`, amely nem egyezik ügynökkel, értesíti az adott munkaterületi tagot, anélkül hogy ügynökfuttatást indítana.
-- **Ügynökök közötti említések:** ha egy ügynök köre tisztán véget ér, legfeljebb három pontos `@mentions` (a kötőjeleket megtartva) felébreszti ezeket az ügynököket, legfeljebb 3-as mélységi korláttal és körök nélkül (`A → B → A`). A téren kívüli megbízható átadáshoz az ügynökök a `send_to_agent`, `ask_agent` vagy `delegate_task` eszközöket használják.
+- **Ki változtathatja:** bárki, aki írhat a térbe. A többiek ezzel a megjegyzéssel olvassák: *Ezt a memóriát olvashatja, de nem módosíthatja.* Az ügynökök az `update_space_memory`, `attach_to_space_memory` és `detach_from_space_memory` eszközökkel tartják naprakészen, a térre vonatkozó védelmi korlátok alatt. Olyan futtatás, amely senki nevében nem dolgozik, például amelyet ütemezés vagy webhook indított, olvashatja a memóriát, de nem módosíthatja.
+- **Csatolmányok:** Ön és a futtatás csak akkor látja a csatolmányt, ha Ön (vagy a személy, akinek nevében a futtatás dolgozik) olvashatja a jegyet vagy a dokumentumot; különben a memóriát szerkeszteni tudó személyeknek **Önnek nem olvasható** megjelöléssel látszik, hogy eltávolíthassák, másoknak pedig egyáltalán nem látszik. A törölt csatolmány **Törölve vagy a kukában** jelöléssel szerepel.
+- **Ütközések:** ha valaki a memóriát mentette, miközben Ön szerkesztette, a mentése elutasításra kerül, és a lap a **Mentett változat** részt mutatja az **Az Ön vázlata** mellett. Kattintson a **Mentett változat betöltése** gombra, hogy elvesse a vázlatát, vagy a **Vázlatom mentése felülírással** gombra.
+
+A tér törlése törli a memóriáját is. A munkaterület egészére vonatkozó tudás a [munkaterület-memóriába](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/#munkaterületi-memória-áttekintése-és-javítása) tartozik.
+
+## Csapattagok megemlítése
+
+Írjon `@` karaktert egy munkaterületi tag megemlítéséhez. Értesítést kapnak; a megemlítés nem indít futtatást. A beszélgetés ügynöke minden üzenetre válaszol, és maga adja át a munkát a [gyermekbeszélgetéseknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/).
 
 ## Beszélgetések, szálak és módok
 
-Egy térben több **beszélgetés** is lehet, amelyek ugyanazokat a tárolómásolatokat használják. Párhuzamos témákhoz a szerkesztő `+` menüjében válassza az **Új beszélgetés** lehetőséget. Egy lap bezárása archiválja (a `Cmd/Ctrl+Shift+T` billentyűkombináció vagy az **Archivált beszélgetések** visszaállítja).
+Egy térben több **beszélgetés** is lehet, amelyek ugyanazokat a tárolómásolatokat használják. Párhuzamos témákhoz a szerkesztő `+` menüjében válassza az **Új beszélgetés** lehetőséget. Egy lap bezárása archiválja (a `Cmd/Ctrl+Shift+T` billentyűkombináció vagy az **Archivált beszélgetések** visszaállítja). Egy beszélgetés archiválása a gyermekbeszélgetéseit is archiválja, és leállítja a futásaikat; archivált beszélgetésbe írt üzenetet vagy újrapróbálkozást a rendszer elutasít ezzel: *Ez a beszélgetés archivált. Az ügynök újraindításához vonja vissza az archiválást.*, a piszkozata pedig megmarad. A tér archiválása ugyanígy archiválja benne az összes beszélgetést, és addig semmi sem indul el benne, amíg vissza nem állítják: új beszélgetést, szálat vagy üzenetet a rendszer ezzel utasít el: *Ez a tér archivált. Az ügynökei újraindításához állítsa vissza.* A tér visszaállítása újranyitja azokat a beszélgetéseket, amelyeket az archiválás lezárt. Archivált tér megnyitásakor a legutóbbi beszélgetése jelenik meg; ahol még sosem volt beszélgetés, ott a rendszer jelzi, hogy a tér archivált, és felkínálja a **Visszaállítás** gombot (telefonon a **Tér újranyitása**).
 
 Vigye az egérmutatót bármelyik üzenet fölé, és válassza a **Szál indítása** lehetőséget. Ezzel egy, az üzenethez horgonyzott, nem egymásba ágyazott beszélgetés indul, a szülő előzményeinek másolása nélkül.
 
-Állítsa be a beszélgetés **módját** a beviteli eszköztár bal oldalán (a `Shift+Tab` az Ügynök/Terv módot váltja). Jelvény figyelmeztet, ha az ügynök adaptere nem tudja érvényesíteni a kiválasztott módot.
+Állítsa be a beszélgetés **módját** a beviteli eszköztár bal oldalán (a `Shift+Tab` az Ügynök/Terv módot váltja). Jelvény figyelmeztet, ha az ügynök adaptere nem tudja érvényesíteni a kiválasztott módot. Egy [gyermekbeszélgetés](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) mindig Ügynök módban van: nincs módvezérlője, és nem kínálja a `/plan` parancsot.
+
+| Mód | Mit csinál az ügynök |
+| --- | --- |
+| **Ügynök** | Kódol, hibakeres és válaszol a kérdésekre |
+| **Terv** | Csak olvasható kutatást végez, és jóváhagyandó tervet ad |
+| **Orchestrálás** | A munkát gyermekbeszélgetésekre bontja, követi azokat és visszajelent; maga nem szerkeszt semmit |
+
+## Tervezés az építés előtt
+
+Ha egy feladat túl nagy vagy kockázatos ahhoz, hogy azonnal szerkesztésbe kezdjen, kérjen először tervet. Váltson a beszélgetést **Terv** módba, nyomja meg a `Shift+Tab` billentyűt, vagy írja be a `/plan <request>` parancsot (gyermekbeszélgetésben nem, mert az Ügynök módban marad).
+
+1. Az ügynök fájlokat olvas, és tisztázó kérdéseket tesz fel, de semmit sem szerkeszt.
+2. A terv kártyaként érkezik a beszélgetésbe: a cél, a lépések és a tisztázások, amelyekre támaszkodott. Ha a futtatás terv nélkül ér véget, látható figyelmeztetést ír; ezt olvassa el, ne csak a *befejezve* jelvényt.
+3. Kattintson a **Terv megnyitása** gombra, hogy a saját lapján olvassa el.
+4. Döntsön a kártyán vagy a lapon:
+   - **Jóváhagyás és futtatás:** a beszélgetés visszatér az **Ügynök** módba, és az ügynöke azonnal az Ön nevében indul a terv alapján.
+   - **Terv finomítása:** írja le, mit változtasson; az ügynök átdolgozza a tervet, és újat készít. Ha a terv döntésre vár, a beszélgetésben küldött válasz ugyanezt teszi.
+   - **Elutasítás:** adhat meg indoklást is. Semmi sem fut le.
+
+Egy tervről egyszer lehet dönteni. Egy terv jóváhagyása a beszélgetés minden korábbi, még várakozó tervét lecserélteként jelöli meg. Telefonon a beszélgetés **Haladás** kimeneteiből nyissa meg a tervet, és hagyja jóvá vagy utasítsa el.
 
 ## Beszélgetés elágaztatása, másolása vagy exportálása
 
 Futtassa a `/tree` parancsot az üzenetfa megtekintéséhez (az aktív ág jelölése: **Ezen az ágon**):
 
 - **Folytatás innen:** a mutatót áthelyezi, így a következő üzenete új irányt próbál anélkül, hogy a régi üzenetek elvesznének. A tárolófájlok érintetlenek maradnak.
-- **Elágaztatás új beszélgetéssé:** az addig a pontig tartó előzményeket egy új beszélgetésbe másolja ugyanabban a térben.
+- **Elágaztatás új beszélgetéssé:** az addig a pontig tartó előzményeket egy új beszélgetésbe másolja ugyanabban a térben. A gyermekbeszélgetés nem ágaztatható el, ezért a fája nem kínálja fel ezt a műveletet.
 - **Visszaállítás ide:** elrejti a későbbi üzeneteket, és a tárolófájlokat visszaállítja arra a körre (a **Visszavonás visszavonása** gombbal visszavonható).
 
 Bármely átiratot exportálhat a `/export` paranccsal (önálló HTML, összecsukható eszközkártyákkal), vagy a `/dump` paranccsal (a Markdownt a vágólapjára másolja).
 
 ## Résztvevők és oldalsávi mappák kezelése
 
-Kattintson a tér fejlécében lévő személyek ikonra (**Résztvevők kezelése**), hogy ügynököket adjon hozzá vagy távolítson el, vagy beállíthassa az egyes ügynökök **Autonómia** szintjét ebben a térben: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
+Kattintson a tér fejlécében lévő személyek ikonra (**Résztvevők kezelése**), hogy lássa, kik vannak a térben, és két dolgot állítson be az ügynökei számára:
+
+- **Ellenőrző:** az a modell, amely ebben a térben átnézi a befejezett futtatásokat és a célokra tett teljesítési állításokat, vagy **Nincs**.
+- **Autonómia:** mennyire léphetnek önállóan az ügynökök ebben a térben: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
 
 Terek csoportosítása a **Mappák** részben: kattintson jobb gombbal az oldalsávi listára (**Új mappa**), vagy húzzon egy teret a másikra. Mappára jobb gombbal kattintva rögzítheti, átnevezheti, testreszabhatja (ikon/emodzsi/monogram és szín), átrendezheti, törölheti, vagy kiválaszthatja a **Megosztás…** lehetőséget (Megtekintő, Szerkesztő vagy Tulajdonos; a mappaszerepkörök a benne lévő terekre is érvényesek, de a tárolóhozzáférés továbbra is számít). A terek rendezése a **Személy utolsó üzenete**, a **Létrehozás dátuma** vagy a **Kézi** szerint történhet.
 
 ## Kapcsolódó útmutatók
 
-- [Ügynökök párhuzamos és együttes futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
-- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Dokumentumok és vásznak](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/)
 - [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 

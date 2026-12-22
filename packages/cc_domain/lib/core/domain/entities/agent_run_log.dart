@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/retry_meta.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
@@ -102,7 +103,7 @@ class AgentRunLog {
   /// Creates a new [AgentRunLog].
   AgentRunLog({
     required this.id,
-    required this.agentId,
+    this.runRole = RunRole.agent,
     this.workspaceId,
     this.conversationId,
     this.ticketId,
@@ -148,9 +149,6 @@ class AgentRunLog {
        retry = retry ?? const RetryMeta(),
        verification = verification ?? RunVerification.none,
        latency = latency ?? RunLatencyProfile.empty {
-    if (agentId.isEmpty) {
-      throw ArgumentError('AgentRunLog agentId must not be empty');
-    }
     if (requestedByUserId != null && requestedByUserId!.isEmpty) {
       throw ArgumentError('AgentRunLog requestedByUserId must not be empty');
     }
@@ -162,8 +160,9 @@ class AgentRunLog {
   /// Unique run log identifier.
   final String id;
 
-  /// Agent that executed the run.
-  final String agentId;
+  /// What the run did in [conversationId]: its agent's work, or a check of
+  /// it (`run_role`).
+  final RunRole runRole;
 
   /// Workspace the run was executed in, if any.
   final String? workspaceId;
@@ -252,9 +251,8 @@ class AgentRunLog {
   /// Retry metadata (parent run and attempt count).
   final RetryMeta retry;
 
-  /// The role this run played in the agent tree (main / sub / advisor), for
-  /// per-role cost attribution. Defaults to [AgentRunRole.main]; the dispatch
-  /// service maps the registry's `AgentKind` into this when it writes the run.
+  /// The role this run played in the agent tree (main / sub), for
+  /// per-role cost attribution. Defaults to [AgentRunRole.main].
   final AgentRunRole role;
 
   /// Exact cost in micro-dollars rolled up from this run's subagent (child) runs,
@@ -262,20 +260,28 @@ class AgentRunLog {
   /// `SubagentCostPropagator`). Zero for leaf runs.
   final int childCostMicros;
 
-  /// Run id of the parent run that spawned this one as an ephemeral subagent
-  /// (via the `task` tool). Null for top-level runs. Distinct from
-  /// [RetryMeta.parentRunId] (the retry relationship) — this is the subagent
-  /// tree the conversation run-tree UI renders.
+  /// Run id of the run that started this one: the run whose `spawn_agent`
+  /// made this run's child conversation (its first run), or the run whose
+  /// lane subagent tool started it. Null for top-level runs. Distinct from
+  /// [RetryMeta.parentRunId] (the retry relationship) — this is the run tree
+  /// the conversation run-tree UI renders.
   final String? parentRunId;
 
-  /// Id of the parent run's `task` tool call that spawned this subagent run.
-  /// Null for top-level runs.
+  /// Id of the parent run's tool call that spawned this lane subagent run
+  /// (an adapter's own subagent, such as Claude Code's `Agent` tool). Null
+  /// for every other run, a child conversation's run included.
   ///
   /// [parentRunId] gives the tree; this pins the child to the exact tool row in
-  /// the parent's transcript, so the `task` cell rendered in the parent's
+  /// the parent's transcript, so the spawn cell rendered in the parent's
   /// timeline can open this run's own activity. Correlating by parent + label +
-  /// time instead would mis-link concurrent `task` calls.
+  /// time instead would mis-link concurrent spawns.
   final String? spawnToolCallId;
+
+  /// Whether this is a lane subagent's run: an adapter's own child run
+  /// inside its parent's conversation ([spawnToolCallId] set). It ends inside
+  /// its parent's run and is never announced on its own.
+  bool get isLaneSubagent =>
+      role == AgentRunRole.sub && spawnToolCallId != null;
 
   /// Reasoning-effort setting the run actually executed at (`low`/`medium`/
   /// `high`, or an adapter-specific level), when recorded.
@@ -338,8 +344,8 @@ class AgentRunLog {
   final WakeReason? wakeReason;
 
   /// The run whose tool call started this run by a direct dispatch
-  /// (`WakeContext.startedByRunId`: a reviewer `dispatch_reviewers` started,
-  /// a team leader an agent's `assign_ticket` routed to), written with the
+  /// (`WakeContext.startedByRunId`: a reviewer `dispatch_reviewers` started),
+  /// written with the
   /// run row and never changed. Null for any other run. Not a parent link:
   /// it nests nothing, changes no cost rollup, and the run settles like any
   /// other. Server-owned: the wake rules read it to keep such a run in the
@@ -373,7 +379,7 @@ class AgentRunLog {
       other is AgentRunLog &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          agentId == other.agentId &&
+          runRole == other.runRole &&
           workspaceId == other.workspaceId &&
           conversationId == other.conversationId &&
           ticketId == other.ticketId &&
@@ -430,7 +436,7 @@ class AgentRunLog {
   @override
   int get hashCode => Object.hashAll([
     id,
-    agentId,
+    runRole,
     workspaceId,
     conversationId,
     ticketId,
@@ -476,7 +482,7 @@ class AgentRunLog {
   /// Copy with.
   AgentRunLog copyWith({
     String? id,
-    String? agentId,
+    RunRole? runRole,
     String? workspaceId,
     String? conversationId,
     String? ticketId,
@@ -536,7 +542,7 @@ class AgentRunLog {
   }) {
     return AgentRunLog(
       id: id ?? this.id,
-      agentId: agentId ?? this.agentId,
+      runRole: runRole ?? this.runRole,
       workspaceId: workspaceId ?? this.workspaceId,
       conversationId: conversationId ?? this.conversationId,
       ticketId: ticketId ?? this.ticketId,

@@ -1,6 +1,6 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/goals/goal_launch_options.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -28,7 +28,7 @@ class GuidedGoalDialog extends ConsumerStatefulWidget {
   const GuidedGoalDialog({
     required this.rough,
     required this.step,
-    this.goalAgentId,
+    this.goalSettings,
     super.key,
   });
 
@@ -38,9 +38,9 @@ class GuidedGoalDialog extends ConsumerStatefulWidget {
   /// Runs one interview step against the transcript so far.
   final Future<GuidedGoalStepResult> Function(List<String> transcript) step;
 
-  /// The agent that will pursue the goal, when known: not offered as its
-  /// checker, and the provider the checker recommendation differs from.
-  final String? goalAgentId;
+  /// What the goal will run on, when known: the lane the checker
+  /// recommendation differs from.
+  final RunSettings? goalSettings;
 
   @override
   ConsumerState<GuidedGoalDialog> createState() => _GuidedGoalDialogState();
@@ -117,9 +117,6 @@ class _GuidedGoalDialogState extends ConsumerState<GuidedGoalDialog> {
     final tokens = context.ds;
     final objective = _objective;
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final agents = workspaceId == null
-        ? const <Never>[]
-        : ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const [];
 
     return CcDialog(
       title: l10n.guidedGoalTitle,
@@ -139,7 +136,7 @@ class _GuidedGoalDialogState extends ConsumerState<GuidedGoalDialog> {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
                 child: CcSpinner(),
               )
-            else if (objective != null) ...[
+            else if (objective != null && workspaceId != null) ...[
               if (_missing.isNotEmpty) ...[
                 Text(
                   l10n.guidedGoalStillMissing(_missing.join(', ')),
@@ -158,8 +155,8 @@ class _GuidedGoalDialogState extends ConsumerState<GuidedGoalDialog> {
                       Text(objective, style: CcTypography.body),
                       const SizedBox(height: AppSpacing.lg),
                       GoalLaunchOptions(
-                        agents: agents,
-                        goalAgentId: widget.goalAgentId,
+                        workspaceId: workspaceId,
+                        goalSettings: widget.goalSettings,
                         choice: _choice,
                         onChanged: (choice, checksValid) => setState(() {
                           _choice = choice;

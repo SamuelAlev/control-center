@@ -1,25 +1,31 @@
 ---
 title: Skills y memoria del espacio de trabajo
-description: Instala, analiza y evalúa skills reutilizables de agentes, y revisa o corrige los hechos, las políticas y las propuestas de mejora que recuerdan los agentes.
+description: Instala, analiza y evalúa las skills del espacio de trabajo, usa las de los repositorios, y revisa o corrige los hechos, las políticas y las propuestas de mejora que recuerdan los agentes.
 slug: es-ES/manual/guias/gestionar-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Habilidades** dan a los agentes instrucciones reutilizables para tareas especializadas. **Memoria** guarda lo que los agentes aprenden sobre tu espacio de trabajo como hechos buscables, políticas activas y notas de trabajo.
 
 ## Instalar y gestionar skills
 
-Abre **Ajustes → Espacio de trabajo → Habilidades** (**Instalada** incluye **Nueva habilidad**; **Fuentes** enumera los repositorios de GitHub). Las skills tienen ámbito de espacio de trabajo, y cada instalación o guardado pasa antes por un análisis de cadena de suministro (**Aprobado**, **Advertencia** o **En cuarentena**; las instalaciones en cuarentena requieren marcar una anulación explícita; un análisis superado es una comprobación de admisión, no una garantía).
+Una skill es, o bien de **todo el espacio de trabajo** (instalada aquí y ofrecida a cada ejecución del espacio de trabajo), o bien viene en un **repositorio** vinculado al espacio de trabajo.
+
+Abre **Ajustes → Espacio de trabajo → Habilidades** (**Instalada** incluye **Nueva habilidad** y enumera junto a las del espacio de trabajo las skills de los repositorios; **Fuentes** enumera los repositorios de GitHub). Cada instalación o guardado pasa antes por un análisis de cadena de suministro (**Aprobado**, **Advertencia** o **En cuarentena**; las instalaciones en cuarentena requieren marcar una anulación explícita; un análisis superado es una comprobación de admisión, no una garantía).
 
 1. En **Fuentes**, haz clic en **Añadir repositorio** y pega una URL de GitHub (p. ej., `https://github.com/anthropics/skills`). Las skills son carpetas que contienen un `SKILL.md`.
 2. Haz clic en una tarjeta de skill para revisar su README, el **Veredicto del análisis** y el número de archivos, y luego haz clic en **Instalar** (fija el commit en `skills-lock.json`).
 3. Haz clic en **Actualizar** cuando aparezca **Actualización disponible** (las actualizaciones en cuarentena se rechazan; tu fijación actual se mantiene).
-4. **Invoca** desde cualquier compositor con `/skill:<name>` (skill del espacio de trabajo o del agente) o `/skill:<repo>:<name>` (skill con ámbito de repositorio).
+4. **Invoca** desde cualquier compositor con `/skill:<name>` (skill del espacio de trabajo) o `/skill:<repo>:<name>` (skill de repositorio).
 5. **Desinstalar** elimina la skill y su fijación en el lock. Quitar un repositorio de origen mantiene las skills ya instaladas.
 
-:::note[Skills por repositorio]
-Los repositorios pueden incluir skills en `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Los agentes cargan automáticamente las skills del repositorio activo después de superar el mismo análisis (las skills de repositorio en cuarentena se retienen, sin ninguna anulación).
+:::note[Skills de repositorios]
+Los repositorios incluyen skills en `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Una ejecución carga las skills de los repositorios descargados en su espacio tras el mismo análisis (las skills de repositorio en cuarentena se retienen, sin ninguna anulación). Una skill de repositorio cambia en su repositorio, no aquí. Solo ves las skills de un repositorio si puedes leer ese repositorio.
 :::
+
+### Reducir las skills que recibe una ejecución
+
+De forma predeterminada, a una ejecución se le ofrece cada skill del espacio de trabajo. El [nodo Agente](/es-ES/manual/guias/crear-pipeline/#definir-el-agente-que-ejecuta-un-paso) de un pipeline puede marcar en cambio una lista de skills del espacio de trabajo y de repositorios (**Ofrecer todas las habilidades** las mantiene todas, incluidas las que se añadan después), y un agente puede dar a una conversación hija una lista al iniciarla. Ambos usan las mismas referencias: `<slug>` para una skill del espacio de trabajo y `repo:<repoId>:<slug>` para una skill de repositorio.
 
 ## Evaluar una skill
 
@@ -44,10 +50,10 @@ Abre **Ajustes → Espacio de trabajo → Memoria** (los agentes escriben en la 
 
 - **Hechos:** busca y filtra por tipo, ámbito (espacio de trabajo o repositorio), **Reciente** / **Confianza** o **Sustituido**. Haz clic en un hecho para **Editar** o **Eliminar**.
 - **Políticas:** agrupadas por dominio. Usa **Desactivar** / **Activar** (solo las políticas activas entran en los prompts) o abre una para editar su regla o su rol, o para eliminarla.
-- **Mejoras:** revisa las propuestas creadas tras un objetivo verificado o un `/refine` (hechos, políticas, notas de agentes o ediciones de skills). Haz clic en **Aceptar** o **Rechazar** (una aceptación puede quedar **Revertida** si no ha cambiado desde entonces). Las propuestas de skills y de políticas para todo el espacio de trabajo requieren un administrador; las ediciones de skills requieren **Ejecutar evaluación** antes.
+- **Mejoras:** revisa las propuestas creadas tras un objetivo verificado o un `/refine` (hechos, políticas o ediciones de skills). Haz clic en **Aceptar** o **Rechazar** (una aceptación puede quedar **Revertida** si no ha cambiado desde entonces). Las propuestas de skills y de políticas para todo el espacio de trabajo requieren un administrador del espacio de trabajo; las ediciones de skills requieren antes **Ejecutar evaluación**.
 - **Grafo de conocimiento:** mapa visual de dominios, temas, hechos y políticas; activa o desactiva políticas directamente desde el panel lateral.
 
-Para editar el bloc de trabajo privado de un agente, abre **Ajustes → Espacio de trabajo → Agentes → `<agent>` → Memoria**.
+Lo que un espacio debe recordar va en su [memoria del espacio](/es-ES/manual/guias/espacios/#mantener-una-memoria-del-espacio) en su lugar.
 
 :::note[Búsqueda semántica]
 Los agentes llaman a `search_memory` para ordenar los hechos por significado. Instala el modelo de embeddings en **Ajustes → Servidor → Mantenimiento → Búsqueda semántica** *antes* de que los agentes escriban en la memoria (los hechos anteriores no reciben embeddings de forma retroactiva).
@@ -55,7 +61,7 @@ Los agentes llaman a `search_memory` para ordenar los hechos por significado. In
 
 ## Guías relacionadas
 
-- [Crear y configurar agentes](/es-ES/manual/guias/crear-agente/)
+- [Crear un pipeline](/es-ES/manual/guias/crear-pipeline/)
 - [Objetivos de larga duración](/es-ES/manual/guias/perseguir-objetivo/)
 - [Espacios y conversaciones](/es-ES/manual/guias/espacios/)
 

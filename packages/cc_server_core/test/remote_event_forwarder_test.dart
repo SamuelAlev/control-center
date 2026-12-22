@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_server_core/src/remote_event_forwarder.dart';
 import 'package:test/test.dart';
@@ -219,9 +220,9 @@ void main() {
       forwarder(isMember: (_) async => true);
       bus.publish(
         AgentRunCompleted(
-          agentId: 'a1',
           workspaceId: 'ws-mine',
           conversationId: 'conv1',
+          role: RunRole.agent,
           occurredAt: DateTime(2026),
         ),
       );

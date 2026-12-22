@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
 
@@ -55,12 +56,12 @@ abstract interface class WakeRepository {
     ({DateTime createdAt, String id})? before,
   });
 
-  /// The `pending` wakes aimed at [agentId] in [conversationId], oldest
-  /// `notBefore` first.
+  /// The `pending` wakes of [conversationId] that start a [role] run,
+  /// oldest `notBefore` first.
   Future<List<Wake>> listPendingFor(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
+    RunRole role = RunRole.agent,
   });
 
   /// Watches the conversation's `pending` and `held` wakes, ordered by
@@ -207,14 +208,14 @@ abstract interface class WakeRepository {
   });
 
   /// Cancels the `pending` and `held` wakes matching every given filter
-  /// (detail `goalId`, `ruleId`, `askId`; `requestedByUserId`;
+  /// (detail `goalId`, `ruleId`, `agentMessageId`; `requestedByUserId`;
   /// `conversationId`) with [reason]. At least one filter is required.
   /// Returns the wakes it moved.
   Future<List<Wake>> cancelWhere(
     String workspaceId, {
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? requestedByUserId,
     String? conversationId,
     required String reason,

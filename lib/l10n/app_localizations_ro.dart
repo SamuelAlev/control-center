@@ -54,7 +54,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String agentActivitySubagentOf(String agent) {
-    return 'Subagent al $agent';
+    return 'Sub-agent al $agent';
   }
 
   @override
@@ -127,11 +127,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Decide ce pot face agenții singuri, ce trebuie să întrebe întâi și ce nu pot face niciodată — pe spațiu de lucru, agent sau spațiu.';
+      'Decide ce pot face agenții singuri, ce trebuie să întrebe mai întâi și ce nu pot face niciodată, pe spațiu de lucru sau pe spațiu.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Setează o decizie pentru fiecare tip de efect. Regulile se suprapun: spațiul prevalează asupra agentului, agentul asupra spațiului de lucru, spațiul de lucru asupra presetării de mod. Cea mai specifică regulă câștigă.';
+      'Setează o decizie pentru fiecare tip de efect. Regulile se suprapun: spațiul prevalează asupra spațiului de lucru, iar spațiul de lucru asupra setărilor implicite ale modului. Regula cea mai precisă câștigă.';
 
   @override
   String get guardrailLoading => 'Se încarcă regulile…';
@@ -144,20 +144,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Spațiu de lucru';
 
   @override
-  String get guardrailScopeAgent => 'Agent';
-
-  @override
   String get guardrailScopeSpace => 'Spațiu';
 
   @override
-  String get guardrailSelectAgent => 'Selectează un agent';
-
-  @override
   String get guardrailSelectSpace => 'Selectează un spațiu';
-
-  @override
-  String get guardrailNoAgents =>
-      'Nu există încă agenți în acest spațiu de lucru.';
 
   @override
   String get guardrailNoSpaces =>
@@ -673,9 +663,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get guardrailProbeCommandHint => 'de ex. git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => 'Agent (opțional)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Spațiu (opțional)';
 
   @override
@@ -715,12 +702,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Deschide activitatea';
-
-  @override
-  String get orgChart => 'Organigramă';
-
-  @override
-  String get orgChartEmpty => 'Niciun agent încă';
 
   @override
   String get navCalendar => 'Calendar';
@@ -1398,9 +1379,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get openInEditorPrompt => 'În care editor deschizi?';
 
   @override
-  String get ideNotInstalled => 'Neinstalat';
-
-  @override
   String openInIde(String editor) {
     return 'Deschide în $editor';
   }
@@ -1797,9 +1775,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get import => 'Importă';
 
   @override
-  String get noMatchingAgents => 'Niciun agent nu se potrivește filtrului tău';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Urmărește videoclipul pe $provider';
   }
@@ -1831,6 +1806,25 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Șterge tichetul';
+
+  @override
+  String get ticketStartNeedsSpace => 'Niciun spațiu pentru lucru';
+
+  @override
+  String get ticketStartWithAi => 'Pornește cu IA';
+
+  @override
+  String get ticketOpenConversation => 'Deschide conversația';
+
+  @override
+  String get ticketStartNoModelTitle => 'Niciun model implicit';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Pornirea unui tichet cu IA folosește modelul implicit al spațiului de lucru, iar acesta nu este setat. Alege unul în Setări, apoi pornește din nou.';
+
+  @override
+  String get ticketStartOpenModels => 'Deschide setările modelelor';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1881,12 +1875,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Continuă dacă acest pas eșuează';
-
-  @override
-  String get nodeConfigTeamId => 'ID echipă';
-
-  @override
-  String get nodeConfigDispatchMode => 'Mod de dispatch';
 
   @override
   String get nodeConfigOutputSchema => 'Schemă de ieșire (JSON)';
@@ -2394,9 +2382,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityTargetNote => 'notă';
 
   @override
-  String get activityTargetOrchestration => 'orchestrare';
-
-  @override
   String get activityTargetPipelineRun => 'rulare pipeline';
 
   @override
@@ -2404,9 +2389,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'plan';
-
-  @override
-  String get activityTargetPlaybook => 'playbook';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2549,15 +2531,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get activityUpdatedActionItem => 'A actualizat un element de acțiune';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'A ales un model, care a devenit implicitul spațiului de lucru';
+
+  @override
   String adRulesCount(int count) {
     return '$count reguli de reclame';
   }
 
   @override
   String get adapter => 'Adaptor';
-
-  @override
-  String get adapterLabel => 'Adaptor';
 
   @override
   String get adapters => 'Adaptori';
@@ -2577,9 +2560,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Adaugă o sugestie';
-
-  @override
-  String get addAgents => 'Adaugă agenți';
 
   @override
   String get addEmoji => 'Adaugă emoji';
@@ -2665,34 +2645,47 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count de agenți',
-      few: '$count agenți',
-      one: '$count agent',
+      other: '$count lucrează',
+      few: '$count lucrează',
+      one: '1 lucrează',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Cale Agent MD';
+  String get conversationShowChildren => 'Afișează conversațiile copil';
+
+  @override
+  String get conversationHideChildren => 'Ascunde conversațiile copil';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'Opțiuni pentru $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'Deschide $parent';
+  }
+
+  @override
+  String get childConversationParent => 'Conversația părinte';
+
+  @override
+  String get childConversationClose => 'Închide';
+
+  @override
+  String get childConversationTask => 'Sarcină';
 
   @override
   String get agentName => 'Nume agent';
 
   @override
-  String get agentTitle => 'Titlu agent';
-
-  @override
-  String get agentUpdated => 'Agent actualizat.';
-
-  @override
   String get agents => 'Agenți';
-
-  @override
-  String get agentsMentionSection => 'Agenți';
 
   @override
   String get usersMentionSection => 'Persoane';
@@ -2720,10 +2713,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get all => 'Toate';
-
-  @override
-  String get allAgentsAlreadyInSpace =>
-      'Toți agenții sunt deja în acest spațiu.';
 
   @override
   String get allCommits => 'Toate commit-urile';
@@ -2834,9 +2823,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get attachImage => 'Atașează imagine';
 
   @override
-  String get attachedAgents => 'Agenți atașați';
-
-  @override
   String get audioInput => 'Intrare audio';
 
   @override
@@ -2912,9 +2898,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Alege fontul de cod';
-
-  @override
-  String get chooseRunner => 'Alege runnerul de agent.';
 
   @override
   String get clear => 'Golește';
@@ -3045,10 +3028,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Configurează identitățile agenților, prompturile, abilitățile și vezi rulările.';
-
-  @override
   String get configuredLabel => 'Configurat.';
 
   @override
@@ -3065,14 +3044,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'Conținut (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Dimensiunea ferestrei de context';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Model · $size';
-  }
 
   @override
   String get continueLabel => 'Continuă';
@@ -3127,10 +3098,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get currentParticipants => 'Participanți curenți';
 
   @override
-  String get customSystemPrompt =>
-      'Prompt de sistem personalizat pentru acest agent...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3147,14 +3114,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get delete => 'Șterge';
-
-  @override
-  String get deleteAgent => 'Șterge agentul';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'Ștergi \"$name\"? Acțiunea nu poate fi anulată.';
-  }
 
   @override
   String get deleteSpace => 'Șterge spațiul';
@@ -3207,9 +3166,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Runnere detectate';
-
-  @override
-  String get detectingAdapters => 'Se detectează adaptorii…';
 
   @override
   String get detectingInputDevices => 'Se detectează dispozitivele de intrare…';
@@ -3314,13 +3270,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get egSamuelAlev => 'de ex. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'de ex. Software Architect';
-
-  @override
   String get egTheVerge => 'de ex. The Verge';
-
-  @override
-  String get egTokenLimit => 'de ex. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3389,16 +3339,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get enabled => 'Activat';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Eroare la crearea agentului: $error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Eroare la ștergerea agentului: $error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Eroare: $error';
   }
@@ -3437,11 +3377,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Nu s-a putut încărca';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Nu s-au putut încărca agenții: $error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3513,9 +3448,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Fișiere';
-
-  @override
-  String get filterAgents => 'Filtrează agenții...';
 
   @override
   String get filterFilesHint => 'Filtrează fișierele…';
@@ -3693,9 +3625,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get invite => 'Invită';
 
   @override
-  String get inviteAgent => 'Invită agent';
-
-  @override
   String get isolateAgentExecution => 'Izolează execuția agenților.';
 
   @override
@@ -3712,9 +3641,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Focalizează căutarea';
-
-  @override
-  String get keybindingNewAgent => 'Agent nou';
 
   @override
   String get keybindingNewWorkspace => 'Spațiu de lucru nou';
@@ -3814,13 +3740,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get level => 'Nivel';
 
   @override
-  String get loadingAgents => 'Se încarcă agenții…';
-
-  @override
   String get loadingModels => 'Se încarcă modelele…';
-
-  @override
-  String get loadingProviders => 'Se încarcă providerii…';
 
   @override
   String get logLevel => 'Nivel jurnal';
@@ -3866,9 +3786,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Faptele și politicile vor apărea aici pe măsură ce agenții lucrează.';
 
   @override
-  String get memoryLabel => 'Memorie';
-
-  @override
   String get merge => 'Fuzionează';
 
   @override
@@ -3877,6 +3794,251 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get messagePlaceholder =>
       'Mesaj… (@ pentru mențiuni, / pentru comenzi)';
+
+  @override
+  String get runSettingsDialogTitle => 'Model și efort';
+
+  @override
+  String get runSettingsSearchHint => 'Caută modele';
+
+  @override
+  String get runSettingsUseDefault => 'Folosește implicitul spațiului de lucru';
+
+  @override
+  String get runSettingsNoDefault =>
+      'Nu este setat niciun implicit al spațiului de lucru';
+
+  @override
+  String get runSettingsNoModels =>
+      'Nu sunt disponibile modele. Conectează un furnizor în Setări.';
+
+  @override
+  String get runSettingsEffort => 'Efort';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'Efort pentru $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Alege un model';
+
+  @override
+  String get composerProviderSignInChip => 'Conectează-te la un furnizor';
+
+  @override
+  String get composerProviderMissingChip => 'Niciun model disponibil';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Niciun model nu poate rula în acest spațiu de lucru încă. Conectează-te la un furnizor de modele ca să discuți cu un agent.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Niciun model nu poate rula în acest spațiu de lucru încă. Cere proprietarului serverului să se conecteze la un furnizor de modele, ca să poți discuta cu un agent.';
+
+  @override
+  String get composerProviderNoticeAction => 'Deschide furnizorii';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'Niciun model nu poate rula în acest spațiu de lucru';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Lista modelelor pe care le poate rula acest spațiu de lucru nu a putut fi citită. Poți trimite totuși un mesaj.';
+
+  @override
+  String get composerProviderCheckAgain => 'Verifică din nou';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Furnizorii de modele nu au putut fi citiți chiar acum, așa că nu se poate lista niciun model. Încearcă din nou.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Nu s-au putut citi modelele pentru $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Model: $model. Schimbă modelul și efortul';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Model: $model, efort: $effort. Schimbă modelul și efortul';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (implicit al spațiului de lucru)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Această conversație este arhivată. Dezarhivează-o ca să pornești din nou agentul.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Acest spațiu este arhivat. Restaurează-l ca să pornești din nou agenții lui.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Acest model este acum implicitul spațiului de lucru. Schimbă-l în Setări → Spațiu de lucru → Modele.';
+
+  @override
+  String get childStateHeld => 'Reținută';
+
+  @override
+  String get childStateWaiting => 'În așteptare';
+
+  @override
+  String get runSettingsMissing =>
+      'Alege mai întâi un model pentru această conversație';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'O conversație copil aflată la acest nivel de adâncime nu poate porni alta.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Această conversație are deja numărul maxim de conversații copil. Închide mai întâi una.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Mesajul este prea lung pentru a fi trimis unui agent.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Prea multe mesaje către acel agent deodată. Așteaptă puțin și încearcă din nou.';
+
+  @override
+  String get refusalAgentReplyCycle =>
+      'Acești agenți așteaptă deja unul după altul.';
+
+  @override
+  String get refusalAgentBadReply =>
+      'Răspunsul nu corespunde unei întrebări deschise.';
+
+  @override
+  String get refusalAgentQuestionAnswered =>
+      'Această întrebare are deja răspuns.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Există deja o altă conversație copil cu acest titlu.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Titlul unei conversații copil trebuie să aibă între 1 și 80 de caractere și nu poate fi parent, all sau you.';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Nicio conversație copil de aici nu are acest titlu.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Această conversație copil este închisă și nu mai primește mesaje.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Doar o conversație copil poate fi oprită sau închisă în acest mod.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Modul unei conversații copil nu poate fi schimbat.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'O conversație copil nu poate fi folosită aici. Alege conversația căreia îi aparține.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'O conversație copil se arhivează împreună cu conversația căreia îi aparține. Închide-o în schimb.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Acest plan a fost deja aprobat, respins sau înlocuit.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Doar persoana pentru care acționează această rulare o poate modifica.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Noul plafon trebuie să depășească plafonul actual și suma deja cheltuită și să fie cel mult $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Cineva a mărit plafonul primul. Verifică noul plafon și încearcă din nou.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Serverul păstrează această setare; ea nu poate fi schimbată aici.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Această conversație și conversațiile ei copil au trimis câte mesaje permite un tur. Încearcă din nou după începerea următorului tur al conversației principale.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Această conversație și conversațiile ei copil sunt ocupate. Încearcă din nou peste puțin.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Spațiul de lucru nu mai poate rula acest model. Alege alt model și încearcă din nou.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Modelul implicit al spațiului de lucru nu poate rula pe acest server. Alege un model pentru această conversație sau schimbă implicitul în Setări → Spațiu de lucru → Modele.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Serverul nu cunoaște acest model. Alege un model din listă.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Bugetul nu este valid. Verifică limita lunară și pragul de avertizare.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Spațiul de lucru nu poate rula acest model verificator. Alege alt verificator.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'O conversație copil nu poate fi bifurcată. Bifurcă în schimb conversația principală.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Doar persoana pentru care lucrează acest agent sau un administrator al spațiului de lucru poate răspunde la această cerere.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Acest tip de acțiune întreabă mereu. O regulă nu o poate permite.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap este cel mai mare plafon pe care o rulare îl poate avea.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'Acest tichet a fost deja pornit cu AI.';
+
+  @override
+  String get refusalTicketClosed =>
+      'Un tichet închis nu poate fi pornit cu AI.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Acest tichet nu are un spațiu în care să pornească o conversație.';
 
   @override
   String get navConversations => 'Spații';
@@ -3923,9 +4085,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get name => 'Nume';
-
-  @override
-  String get nameAndTitleRequired => 'Numele și titlul sunt obligatorii.';
 
   @override
   String get nameAndUrlRequired => 'Numele și URL-ul sunt obligatorii';
@@ -3991,9 +4150,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Niciun spațiu de lucru activ cu un depozit GitHub.';
 
   @override
-  String get noAgents => 'Niciun agent';
-
-  @override
   String get noArticlesYet => 'Niciun articol încă';
 
   @override
@@ -4037,9 +4193,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noMessagesYet => 'Niciun mesaj încă';
 
   @override
-  String get noModelsAdvertised => 'Niciun model anunțat de acest adaptor.';
-
-  @override
   String get noOpenPullRequests => 'Niciun pull request deschis';
 
   @override
@@ -4065,9 +4218,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'Nicio notă de memorie de lucru încă.';
-
-  @override
-  String get noneAllRoles => 'Niciunul (toate rolurile)';
 
   @override
   String get notAvailable => 'Indisponibil';
@@ -4387,9 +4537,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get openStatus => 'Deschis';
 
   @override
-  String get optionalPersonaDescription => 'Descriere opțională a personajului';
-
-  @override
   String get otherLabel => 'Altele';
 
   @override
@@ -4412,9 +4559,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Lipește valoarea aici';
-
-  @override
-  String get persona => 'Personaj';
 
   @override
   String get policies => 'Politici';
@@ -4719,9 +4863,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get repoNoAccessBadge => 'Fără acces';
 
   @override
-  String get reportsTo => 'Raportează către';
-
-  @override
   String reposCount(int count) {
     return 'Depozite ($count)';
   }
@@ -4771,9 +4912,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get requestedChanges => 'Modificări solicitate';
-
-  @override
-  String get requiredRoleOptional => 'Rol obligatoriu (opțional)';
 
   @override
   String get requirements => 'Cerințe';
@@ -4835,9 +4973,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get runs => 'Rulări';
-
-  @override
-  String get runsLabel => 'Rulări';
 
   @override
   String get sandboxBackendNativeLabel => 'Sandbox nativ';
@@ -4924,9 +5059,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get searchInDiffHint => 'Caută în diff…';
 
   @override
-  String get searchOrTypeModel => 'Caută sau tastează un nume de model…';
-
-  @override
   String get searchPlaceholder => 'Caută…';
 
   @override
@@ -4945,26 +5077,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Selectează adaptorul';
-
-  @override
-  String get selectAdapterFirst => 'Selectează mai întâi un adaptor';
-
-  @override
-  String get selectAgentToReportTo =>
-      'Selectează agentul către care raportează…';
-
-  @override
-  String get selectAnAgent => 'Selectează un agent';
-
-  @override
   String get selectConversation => 'Selectează o conversație';
 
   @override
   String get selectLabel => 'Selectează';
-
-  @override
-  String get selectRunner => 'Selectează un runner';
 
   @override
   String get semanticSearch => 'Căutare semantică';
@@ -5017,6 +5133,17 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Surse';
+
+  @override
+  String get skillsGroupWorkspace => 'Spațiu de lucru';
+
+  @override
+  String get skillsGroupRepositories => 'Depozite';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Această abilitate vine în $repo, deci se schimbă acolo. Fiecare rulare din acest spațiu de lucru o poate folosi.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5165,11 +5292,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Această abilitate a fost pusă în carantină de scanner. Instalarea ei rulează cod pe mașina ta. Continuă doar dacă ai încredere în sursă și ai revizuit constatările.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'Pusă în carantină și detașată de agenți: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Nescanat';
 
   @override
@@ -5271,9 +5393,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingStepSandbox => 'Sandbox';
 
   @override
-  String get onboardingStepAdapter => 'Adaptor';
-
-  @override
   String get onboardingStepVoice => 'Voce';
 
   @override
@@ -5281,9 +5400,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get stopped => 'Oprit';
-
-  @override
-  String get strictIdentityCheck => 'Verificare strictă a identității';
 
   @override
   String get success => 'Succes';
@@ -5308,9 +5424,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Prompt de sistem';
-
-  @override
-  String get systemPromptLabel => 'Prompt de sistem';
 
   @override
   String get talkToControlCenter => 'Vorbește cu Control Center.';
@@ -5373,9 +5486,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Autor necunoscut';
-
-  @override
-  String get unnamedAgent => 'Agent fără nume';
 
   @override
   String get updateLabel => 'Actualizează';
@@ -5504,6 +5614,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cum ar trebui AI-ul să structureze și să evidențieze aceste note?';
 
   @override
+  String get agentAssistant => 'Asistent';
+
+  @override
   String get workingMemory => 'Memorie de lucru';
 
   @override
@@ -5517,7 +5630,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workspaces => 'Spații de lucru';
 
   @override
-  String get writePrivateNotes => 'Scrie note private, observații, planuri...';
+  String get conversationWorkingMemoryHint =>
+      'Notițe, observații și planuri pe care rulările acestei conversații le păstrează între ture…';
 
   @override
   String get writeSkillContent =>
@@ -5906,6 +6020,21 @@ class AppLocalizationsRo extends AppLocalizations {
       'Introdu un număr întreg de 1 sau mai mare, sau lasă gol pentru nelimitat.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Plafon de cost per rulare';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Fără plafon';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'În dolari. O rulare care îl atinge este reținută până când cineva îi mărește plafonul. Lasă gol pentru a nu avea plafon.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Introdu o sumă peste zero, de cel mult $ceiling, sau lasă câmpul gol.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Intrări';
 
   @override
@@ -6149,135 +6278,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Echipe';
-
-  @override
-  String get teamsAddTeam => 'Adaugă echipă';
-
-  @override
-  String get teamsLoadError => 'Nu s-au putut încărca echipele';
-
-  @override
-  String get teamsEmptyTitle => 'Nicio echipă încă';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Grupează agenții în echipe, astfel munca asignată unei echipe trece printr-un lider care deleagă.';
-
-  @override
-  String get teamCreateTitle => 'Echipă nouă';
-
-  @override
-  String get teamEditTitle => 'Editează echipa';
-
-  @override
-  String get teamNameLabel => 'Nume echipă';
-
-  @override
-  String get teamNameHint => 'de ex. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Descriere';
-
-  @override
-  String get teamDescriptionHint => 'De ce este responsabilă această echipă';
-
-  @override
-  String get teamLeaderLabel => 'Lider';
-
-  @override
-  String get teamLeaderHelp =>
-      'Coordonatorul care primește munca asignată echipei și o deleagă membrului cel mai potrivit.';
-
-  @override
-  String get teamNoLeader => 'Fără lider';
-
-  @override
-  String get teamInstructionsLabel => 'Instrucțiuni de operare';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Adăugate briefingului liderului — convenții de echipă, reguli de escaladare, ton.';
-
-  @override
-  String get teamInstructionsHint => 'Opțional';
-
-  @override
-  String get teamSaved => 'Echipă salvată';
-
-  @override
-  String get teamMembersError => 'Nu s-au putut încărca membrii';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de membri',
-      few: '# membri',
-      one: '1 membru',
-      zero: 'Niciun membru',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Adaugă membru';
-
-  @override
-  String get teamAddMemberTitle => 'Adaugă membri';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Adaugă #',
-      few: 'Adaugă #',
-      one: 'Adaugă 1',
-      zero: 'Adaugă',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Fiecare agent este deja în această echipă.';
-
-  @override
-  String get teamRemoveMember => 'Elimină din echipă';
-
-  @override
-  String get teamLeaderBadge => 'Lider';
-
-  @override
-  String get teamUnknownAgent => 'Agent necunoscut';
-
-  @override
-  String get teamMembersEmpty => 'Niciun membru încă';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Adaugă agenți ca liderul să aibă cui să delege.';
-
-  @override
-  String get teamSelectPrompt => 'Selectează o echipă';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Alege o echipă din listă sau creează una nouă.';
-
-  @override
-  String get teamDeleteTitle => 'Ștergi echipa?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name va fi ștearsă. Agenții ei nu sunt afectați.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Are un lider';
-
-  @override
   String get pipelinesNav => 'Pipeline-uri';
 
   @override
@@ -6285,7 +6285,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Editor drag-and-drop pentru pipeline-urile care orchestrează agenții.';
+      'Editor drag-and-drop pentru pipeline-urile care înlănțuie rulările agenților, verificările și aprobările.';
 
   @override
   String get pipelinesNew => 'Pipeline nou';
@@ -6376,9 +6376,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pipelineAddTrigger => 'Adaugă un declanșator';
 
   @override
-  String get pipelineOnEvent => 'La eveniment';
-
-  @override
   String get nodeConfigTitle => 'Configurare nod';
 
   @override
@@ -6411,7 +6408,241 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Valoare';
 
   @override
-  String get nodeSectionTask => 'Agent și prompt';
+  String get pipelineNodeSectionPrompt => 'Prompt';
+
+  @override
+  String get pipelineAgentsSection => 'Agenți';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Niciun nod Agent nu este legat. Trage de portul unui nod Agent spre marginea de jos a acestui nod ca să îl legi.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Rulează cu: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'model implicit al spațiului de lucru';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'Modelul implicit al spațiului de lucru';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'Modelul agenților legați';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'toate abilitățile';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de abilități',
+      few: '$count abilități',
+      one: '1 abilitate',
+      zero: 'nicio abilitate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Definește aici';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Se aplică peste nodurile Agent legate: promptul ei vine după al lor, modelul ei are prioritate, iar abilitățile ei se adaugă celor de la ele.';
+
+  @override
+  String get pipelineAgentsNotAnAgent =>
+      'Nu este un nod Agent al acestui pipeline';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Mută în sus';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Mută în jos';
+
+  @override
+  String get pipelineAgentsOpen => 'Arată nodul';
+
+  @override
+  String get pipelineAgentsUnlink => 'Dezleagă';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Agent';
+
+  @override
+  String get pipelineAgentEyebrow => 'Agent';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'Trage spre un nod ca să legi acest agent';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Nodul Agent $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Legat de';
+
+  @override
+  String get pipelineAgentUsedByNone =>
+      'Niciun nod nu rulează încă acest agent.';
+
+  @override
+  String get pipelineAgentName => 'Nume';
+
+  @override
+  String get pipelineAgentNameHint => 'Recenzent';
+
+  @override
+  String get pipelineAgentPrompt => 'Instrucțiuni';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Cine este agentul și cum lucrează. Vine înaintea promptului fiecărui nod care îl rulează.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Revizuiești PR-urile pentru corectitudine și securitate.';
+
+  @override
+  String get pipelineAgentModel => 'Model';
+
+  @override
+  String get pipelineAgentSkills => 'Abilități';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Oferă fiecare abilitate';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'Include abilitățile adăugate mai târziu.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Caută abilități';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString din $totalString selectate',
+      few: '$selectedString din $totalString selectate',
+      one: '$selectedString din $totalString selectată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Selectează tot';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Deselectează tot';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Spațiu de lucru';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Nu este instalată nicio abilitate în spațiul de lucru.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Nu mai este disponibilă';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Acest nod rulează un agent, dar nu numește niciunul. Leagă un nod Agent sau definește unul aici.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'Leagă „$name”, care nu este un nod Agent al acestui pipeline.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Acest nod Agent nu definește nimic. Dă-i instrucțiuni, un model sau abilități.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Niciun nod nu rulează acest agent. Leagă-l de un nod care rulează un agent sau șterge-l.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Acest nod nu rulează niciun agent, deci nu poate lega sau defini unul.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Un nod Agent nu rulează niciodată în flux. Leagă-l de intrarea pentru agent a unui nod, în loc să-l conectezi.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '„$ref” nu este o referință de abilitate.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Alege modelul și furnizorul lui împreună.';
+
+  @override
+  String get pipelineIssueError => 'Eroare';
+
+  @override
+  String get pipelineIssueWarning => 'Avertisment';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de noduri de reparat',
+      few: '$count noduri de reparat',
+      one: '1 nod de reparat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de noduri de verificat',
+      few: '$count noduri de verificat',
+      one: '1 nod de verificat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (indisponibil)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Model';
 
   @override
   String get nodeSectionGoal => 'Buget și contract';
@@ -6498,12 +6729,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Cum se numește fiecare element în prompt, ca placeholder cu acolade duble. Dacă rămâne gol, se folosește item.';
-
-  @override
-  String get nodeConfigAgent => 'Agent';
-
-  @override
-  String get nodeConfigAgentHint => 'Alege un agent…';
 
   @override
   String get nodeConfigInputKeys => 'Chei de intrare (separate prin virgulă)';
@@ -6896,7 +7121,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Conectează un host de cod ca Control Center să-ți poată citi pull request-urile, issue-urile și revizuirile. Opțional, conectează un provider de ticketing. Datele de autentificare sunt deținute de serverul tău, niciodată de această mașină.';
+      'Conectează un host de cod ca Control Center să-ți poată citi pull request-urile, issue-urile și revizuirile. Datele de autentificare sunt deținute de serverul tău, niciodată de această mașină.';
 
   @override
   String get triggerEventTicketAssigned => 'Tichet asignat';
@@ -6990,7 +7215,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Se depășește o limită de cheltuieli a spațiului de lucru sau a agentului.';
+      'Este depășită o limită de cheltuieli a spațiului de lucru.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7186,12 +7411,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get assignTo => 'Asignează către…';
 
   @override
-  String get sectionMembers => 'Membri';
-
-  @override
-  String get sectionAgents => 'Agenți';
-
-  @override
   String get notificationsTitle => 'Notificări';
 
   @override
@@ -7216,9 +7435,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get markAllRead => 'Marchează tot ca citit';
-
-  @override
-  String get teamsNav => 'Echipe';
 
   @override
   String get noWorkspace => 'Niciun spațiu de lucru';
@@ -7888,38 +8104,27 @@ class AppLocalizationsRo extends AppLocalizations {
       'Redenumește un spațiu de lucru și schimbă-i marca — alege unul din stânga ca să-l editezi.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de spații de lucru',
-      few: '# spații de lucru',
-      one: '1 spațiu de lucru',
-      zero: 'Niciun spațiu de lucru',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
-      other: '# de depozite',
-      few: '# depozite',
+      other: '$repos de depozite',
+      few: '$repos depozite',
       one: '1 depozit',
       zero: 'Niciun depozit',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '# de agenți',
-      few: '# agenți',
-      one: '1 agent',
-      zero: '0 agenți',
+      other: '$members de membri',
+      few: '$members membri',
+      one: '1 membru',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Membri';
 
   @override
   String get identity => 'Identitate';
@@ -8704,59 +8909,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get orchestrate => 'Orchestrează';
 
   @override
-  String get orchestrationUnavailable => 'Orchestrarea nu este disponibilă';
-
-  @override
-  String get orchestrationApprove => 'Aprobă planul';
-
-  @override
-  String get orchestrationReject => 'Respinge';
-
-  @override
-  String get orchestrationCancel => 'Anulează orchestrarea';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count roluri — $hires angajări noi';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count sub-tichete';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Cost estimat: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total sub-tichete gata';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Propus';
-
-  @override
-  String get orchestrationStatusApproved => 'Aprobat';
-
-  @override
-  String get orchestrationStatusExecuting => 'Se execută';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Se sintetizează';
-
-  @override
-  String get orchestrationStatusCompleted => 'Finalizat';
-
-  @override
-  String get orchestrationStatusFailed => 'Eșuat';
-
-  @override
-  String get orchestrationStatusCancelled => 'Anulat';
-
-  @override
   String get messageFailed => 'Rularea a eșuat';
 
   @override
@@ -8770,13 +8922,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String replyingTo(String name) {
     return 'răspunde lui $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Timeout de tăcere (minute)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'de ex. 15 — termină o rulare după atât timp fără ieșire';
 
   @override
   String get transcriptThinking => 'Se gândește…';
@@ -9036,7 +9181,31 @@ class AppLocalizationsRo extends AppLocalizations {
   String get generalTodosEmpty => 'Niciun todo încă';
 
   @override
-  String get generalAgentsEmpty => 'Niciun agent în rulare';
+  String agentsPanelStopChild(String title) {
+    return 'Oprește $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Întrebare';
+
+  @override
+  String get agentMessageKindAnswer => 'Răspuns';
+
+  @override
+  String get agentMessageKindProgress => 'Progres';
+
+  @override
+  String get agentMessageKindReport => 'Raport';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Mesaj de la $from către $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'Deschide $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Niciun terminal deschis';
@@ -9462,7 +9631,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get feedbackNotHelpful => 'Nu a fost util';
 
   @override
-  String get modeChat => 'Chat';
+  String get modeAgent => 'Agent';
 
   @override
   String get modePlan => 'Plan';
@@ -9472,6 +9641,22 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Orchestrează';
+
+  @override
+  String get modeAgentDescription =>
+      'Lucrează la sarcină în sine: citește, editează fișiere și rulează comenzi.';
+
+  @override
+  String get modePlanDescription =>
+      'Citește și propune un plan pe care îl aprobi tu. Nu schimbă nimic până nu o faci.';
+
+  @override
+  String get modeReviewDescription =>
+      'Revizuiește lucrarea și raportează constatările. Nu schimbă nimic.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Deleagă lucrul conversațiilor copil și le supraveghează. Nu poate edita fișiere și nici rula comenzi.';
 
   @override
   String get editorTheme => 'Temă editor';
@@ -9794,10 +9979,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get agentFinished => 'Agentul a terminat';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Conectează un provider ca să vezi modelele.';
-
-  @override
   String get providerSignOut => 'Deconectează-te';
 
   @override
@@ -9907,13 +10088,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'Autentifică-te la $provider';
   }
-
-  @override
-  String get providerLabel => 'Provider';
-
-  @override
-  String get selectProviderToLogin =>
-      'Selectează un provider pentru autentificare';
 
   @override
   String providerLoginFailed(String error) {
@@ -10524,243 +10698,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'Planuri';
-
-  @override
-  String get plansSubtitle =>
-      'Planuri active, documente de plan și playbook-uri';
-
-  @override
-  String get plansActiveSection => 'Planuri active';
-
-  @override
-  String get plansDocumentsSection => 'Documente de plan';
-
-  @override
-  String get plansPlaybooksSection => 'Playbook-uri';
-
-  @override
-  String get plansNoActive => 'Niciun plan activ încă.';
-
-  @override
-  String get plansNoDocuments => 'Niciun document de plan încă.';
-
-  @override
-  String get plansNoPlaybooks => 'Niciun playbook încă.';
-
-  @override
-  String get planNotFound => 'Planul nu a fost găsit.';
-
-  @override
-  String get planOpenInStudio => 'Deschide';
-
-  @override
-  String get planNodeTitle => 'Titlu';
-
-  @override
-  String get planNodeDescription => 'Descriere';
-
-  @override
-  String get planNodeDescriptionHint => 'Ce ar trebui să facă acest pas…';
-
-  @override
-  String get planNodeApplyDescription => 'Aplică';
-
-  @override
-  String get planNodeRole => 'Rol';
-
-  @override
-  String get planNodeDependencies => 'Depinde de';
-
-  @override
-  String get planNodeDependenciesHint => 'Adaugă o dependență';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de dependențe',
-      few: '# dependențe',
-      one: '1 dependență',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Fără dependențe, deci rulează imediat ce pornește planul';
-
-  @override
-  String get planNodeOutputSchema => 'Schemă de ieșire (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Estimare';
-
-  @override
-  String get planNodeProvenance => 'Proveniență';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Deja executat — editarea bifurcă planul de aici.';
-
-  @override
-  String get planNewNodeTitle => 'Pas nou';
-
-  @override
-  String get planEstimateNoHistory => 'Niciun istoric încă';
-
-  @override
-  String get planEstimateBlastUnknown => 'Rază de impact: necunoscută';
-
-  @override
-  String get planEstimatePartial => 'parțial';
-
-  @override
-  String get planEstimateAction => 'Estimează';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Durată $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Rază de impact: $files fișiere, $symbols simboluri';
-  }
-
-  @override
-  String get planApprove => 'Aprobă planul';
-
-  @override
-  String get planApproveSelectedNodes => 'Aprobă selecția';
-
-  @override
   String get planReject => 'Respinge';
-
-  @override
-  String get planCancel => 'Anulează rularea';
-
-  @override
-  String get planContinueNode => 'Continuă nodul';
-
-  @override
-  String get planTotalNotEstimated => 'Neestimat încă';
-
-  @override
-  String get planBudgetExceeded => 'peste buget';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'buget ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Versiuni';
-
-  @override
-  String get planNoRevisions => 'Nicio revizie încă.';
-
-  @override
-  String get planDiffIdentical => 'Nicio modificare.';
-
-  @override
-  String get planDiffGoalChanged => 'Obiectivul s-a schimbat';
-
-  @override
-  String get planDiffBudgetChanged => 'Bugetul s-a schimbat';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'Modificări de la v$fromRev la v$toRev';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'Adăugat $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'Eliminat $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'Modificat $node: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Muchie adăugată: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Muchie eliminată: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Rol adăugat: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Rol eliminat: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Rol reasignat: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'Plan replanificat: ai aprobat v$approved, acum este v$current. Revizuiește diff-ul înainte să continue.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Cost real: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Rulează';
-
-  @override
-  String get planPlaybookDelete => 'Șterge playbook-ul';
-
-  @override
-  String get planPlaybookProposed => 'Plan propus — aprobă-l în Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Tichet ancoră';
-
-  @override
-  String get planPlaybookPickTicket => 'Alege un tichet…';
-
-  @override
-  String get planPlaybookProposeRun => 'Propune planul';
-
-  @override
-  String get planPlaybookRepoHint => 'Un ID de depozit';
-
-  @override
-  String get planPlaybookAgentHint => 'Un ID de agent';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'Rulează $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count parametri';
-  }
 
   @override
   String get recentLabel => 'Recente';
@@ -10779,12 +10717,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Scurtături de tastatură';
-
-  @override
-  String get runPlaybookLabel => 'Rulează playbook';
-
-  @override
-  String get playbooksLabel => 'Playbook-uri';
 
   @override
   String get keybindingUndo => 'Anulează';
@@ -11654,9 +11586,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get planApproveAndRun => 'Aprobă și rulează';
 
   @override
-  String get planStatusDraft => 'Ciornă';
-
-  @override
   String get planStatusProposed => 'Plan';
 
   @override
@@ -11671,6 +11600,35 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Revizia $revision';
+  }
+
+  @override
+  String get planOpen => 'Deschide planul';
+
+  @override
+  String get planTabTitle => 'Plan';
+
+  @override
+  String get planRefineTitle => 'Rafinează planul';
+
+  @override
+  String get planRefineHint => 'Ce ar trebui schimbat?';
+
+  @override
+  String get planRejectTitle => 'Respinge planul';
+
+  @override
+  String get planRejectReasonHint => 'De ce? (opțional)';
+
+  @override
+  String get planStepsHeading => 'Pași';
+
+  @override
+  String get planClarificationsHeading => 'Clarificări';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Depinde de $steps';
   }
 
   @override
@@ -11703,6 +11661,186 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Artifacte';
+
+  @override
+  String get ideTabMemory => 'Memorie';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Acest spațiu nu are încă memorie';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Fiecare rulare din acest spațiu își citește memoria înainte să pornească. Notează deciziile, convențiile și unde se află lucrurile, și atașează tichetele și documentele care contează.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Fiecare rulare din acest spațiu își citește memoria înainte să pornească. Încă nu a scris-o nimeni.';
+
+  @override
+  String get spaceMemoryWrite => 'Scrie memoria';
+
+  @override
+  String get spaceMemoryEdit => 'Editează';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Decizii, convenții, unde se află lucrurile, întrebări deschise…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'Actualizată de $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString din $limitString de caractere',
+      few: '$countString din $limitString caractere',
+      one: '$countString din 1 caracter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          '$overString de caractere peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.',
+      few:
+          '$overString caractere peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.',
+      one:
+          '1 caracter peste limită. Păstrează memoria scurtă și atașează un document pentru material mai lung.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Poți citi această memorie, dar nu o poți schimba.';
+
+  @override
+  String get spaceMemoryConflictTitle =>
+      'Memoria s-a schimbat în timp ce editai';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'Compară versiunea salvată cu ciorna ta, apoi încarcă versiunea salvată sau salvează ciorna peste ea.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Versiunea salvată';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Ciorna ta';
+
+  @override
+  String get spaceMemoryConflictReload => 'Încarcă versiunea salvată';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'Salvează ciorna mea peste ea';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Atașate';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString din $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Atașează tichetele și documentele pe care fiecare rulare din acest spațiu ar trebui să le cunoască.';
+
+  @override
+  String get spaceMemoryAttach => 'Atașează';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Memoria poate avea cel mult $limitString de atașamente. Șterge unul ca să îl atașezi pe altul.',
+      few:
+          'Memoria poate avea cel mult $limitString atașamente. Șterge unul ca să îl atașezi pe altul.',
+      one:
+          'Memoria poate avea cel mult un atașament. Șterge-l ca să îl atașezi pe altul.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Nu o poți citi';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Șters sau în coș';
+
+  @override
+  String get spaceMemoryKindTicket => 'Tichet';
+
+  @override
+  String get spaceMemoryKindDocument => 'Document';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Atașează la memoria spațiului';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Caută tichete și documente';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Tichete';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Documente';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Nimic nu se potrivește';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Atașat';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Memoria s-a schimbat de când ai deschis-o. Încarcă versiunea salvată și încearcă din nou.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Memoria este prea lungă. Păstrează-o scurtă și atașează un document pentru material mai lung.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Memoria are deja cele mai multe atașamente posibile. Șterge mai întâi unul.';
 
   @override
   String get artifactsEmptyTitle => 'Niciun artifact încă';
@@ -11986,9 +12124,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get obsAddFilter => 'Adaugă filtru';
 
   @override
-  String get obsFilterAgent => 'Agent';
-
-  @override
   String get obsFilterModel => 'Model';
 
   @override
@@ -12039,12 +12174,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String get obsAgentsTitle => 'Agenți';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Afișează toți cei $count agenți';
+  String get obsShowFewerConversations => 'Afișează mai puține';
+
+  @override
+  String get obsConversationsTitle => 'Conversații';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Arată toate cele $count de conversații',
+      few: 'Arată toate cele $count conversații',
+      one: 'Arată 1 conversație',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Afișează mai puțini';
+  String get obsColConversation => 'Conversație';
+
+  @override
+  String get obsFilterConversation => 'Conversație';
 
   @override
   String get obsRunsTitle => 'Rulări';
@@ -12098,9 +12249,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get obsStatusError => 'Eroare';
 
   @override
-  String get obsRosterLoadError => 'Nu s-a putut încărca lista de agenți.';
-
-  @override
   String get obsRosterEmpty => 'Niciun agent încă';
 
   @override
@@ -12127,11 +12275,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get obsRoleSubagents => 'Subagenți';
 
   @override
-  String get obsRoleAdvisor => 'Consilier';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Principal: $main · subagenți: $sub · consilier: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Principale: $main · subagenți: $sub';
   }
 
   @override
@@ -12467,12 +12612,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Inactiv';
-
-  @override
-  String get obsAgentStatusParked => 'Parcat';
-
-  @override
-  String get obsAgentStatusAborted => 'Întrerupt';
 
   @override
   String get obsAgentKindSub => 'Sub';
@@ -13021,6 +13160,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Marchează această constatare ca rezolvată. Nu se mai numără în revizuire.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'Recenzent $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Respinge';
 
   @override
@@ -13109,6 +13253,83 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Doar administratorii spațiului de lucru pot schimba acestea.';
+
+  @override
+  String get settingsModelsTitle => 'Modele';
+
+  @override
+  String get settingsModelsDescription =>
+      'Modelul și efortul cu care pornește o rulare când nimic nu le numește și modelul folosit pentru sarcinile scurte.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Model implicit';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Conversațiile, nodurile pipeline și programele care nu numesc un model rulează cu acesta. O conversație îl poate schimba oricând.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Nesetat';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Fără implicit, o rulare care nu numește un model este refuzată până când cineva alege unul.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Model pentru sarcini scurte';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Titlurile, rezumatele și alte sarcini scurte folosesc acest model. Automat alege un model rapid de la furnizorul modelului implicit.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Automat';
+
+  @override
+  String get workspaceBudgetTitle => 'Buget lunar';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Cât pot costa cel mult rulările acestui spațiu de lucru într-o lună calendaristică, numărată în UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '$spent cheltuiți din $limit în această lună ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '$spent cheltuiți în această lună. Nu este setată nicio limită.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Limită lunară';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Introdu o sumă peste zero, de cel mult $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Salvează limita';
+
+  @override
+  String get workspaceBudgetRemove => 'Elimină limita';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Ține rulările neasistate la limită';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Când cheltuiala lunii ajunge la limită, rulările pornite fără ca cineva să scrie (programări, obiective, răspunsuri la pull request-uri, rapoarte din conversații copil) așteaptă până la 7 zile o limită mai mare sau luna următoare, iar agenții nu pot porni conversații copil. Rulările deja în desfășurare se termină, iar un mesaj trimis de o persoană tot pornește o rulare. Când este dezactivată, atingerea limitei doar înregistrează un avertisment.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Limita lunară a fost atinsă';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Rulările pornite fără intervenție umană așteaptă, iar agenții nu pot porni conversații copil. Mărește sau elimină limita ca să le lași să plece, sau așteaptă luna următoare.';
 
   @override
   String get chatMyAccountsTitle => 'Conturi de chat legate';
@@ -13335,6 +13556,43 @@ class AppLocalizationsRo extends AppLocalizations {
   String get audioDevicesSection => 'Dispozitive audio';
 
   @override
+  String get inputProfileSection => 'Profil de intrare';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Izolare vocală';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Vocea ta în prim-plan. Muzica, videoclipurile și celelalte sunete din jur sunt reduse înainte ca dictarea și întâlnirile să fie transcrise.';
+
+  @override
+  String get inputProfileStudio => 'Studio';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Microfonul așa cum este, fără procesare. Pentru o cameră liniștită sau pentru un microfon care își curăță singur sunetul.';
+
+  @override
+  String get inputProfileCustom => 'Personalizat';
+
+  @override
+  String get inputProfileCustomHint => 'Alege singur procesarea.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Anulare ecou';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Scoate din microfon ce redă acest computer, astfel încât un videoclip sau un apel să nu fie notat ca fiind tu.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Reducere a zgomotului';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Reduce sunetele care nu sunt vocea ta înainte de transcriere.';
+
+  @override
   String get voiceInputBehaviorSection => 'Dictare și întâlniri';
 
   @override
@@ -13399,9 +13657,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Selectează agenți';
-
-  @override
   String get newConversation => 'Conversație nouă';
 
   @override
@@ -13414,10 +13669,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Agentul Content synthesizer lipsește sau nu are un runner funcțional';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Menționează un agent cu @ ca să începi această conversație';
 
   @override
   String get conversationTitleGenerate => 'Generează';
@@ -13562,7 +13813,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get contextSegmentDeferredTools => 'Instrumente încărcate la cerere';
 
   @override
-  String get contextSegmentSubagents => 'Definiții de subagenți';
+  String get contextSegmentSubagents => 'Conversații copil';
 
   @override
   String get contextSegmentMemory => 'Memorie';
@@ -14319,14 +14570,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nimic atașat încă — se folosesc toate conturile, în această ordine.';
 
   @override
-  String get accountPoolInheriting =>
-      'Moștenește conturile spațiului de lucru.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Resetează la conturile spațiului de lucru';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'fără cotă până la $when';
   }
@@ -14344,25 +14587,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'cont autentificat';
-
-  @override
-  String get agentAccountsTab => 'Conturi';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => 'Mai multe conturi Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Acest runner se autentifică ca unul dintre cele $count conturi Claude Code de pe această gazdă. Alege care, sau rotește între ele, în fila Conturi.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Ce conturi folosesc rulările acestui agent. Fiecare bloc începe moștenind alegerea spațiului de lucru.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Nimic de rotit — conectează mai întâi un al doilea cont sau o a doua cheie.';
 
   @override
   String failedToPostReply(String error) {
@@ -14571,57 +14795,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adăugarea unui depozit îl face checkout în acest spațiu; eliminarea unuia îi șterge folderul.';
 
   @override
-  String get agentSectionIdentity => 'Identitate';
-
-  @override
-  String get agentSectionRuntime => 'Runtime';
-
-  @override
-  String get agentSectionGuardrails => 'Guardrail-uri';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de rapoarte',
-      few: '# rapoarte',
-      one: '1 raport',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Filtrează echipele…';
-
-  @override
-  String get teamsSummaryWithLeader => 'Cu un lider';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de echipe',
-      few: '# echipe',
-      one: '1 echipă',
-      zero: 'Nicio echipă',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'Ștergerea lui $name elimină profilul, legăturile de abilități și istoricul de rulări. Acțiunea nu poate fi anulată.';
-  }
-
-  @override
-  String get resetToDefault => 'Resetează la implicit';
-
-  @override
-  String get newAgent => 'Agent nou';
-
-  @override
   String get newSkill => 'Abilitate nouă';
 
   @override
@@ -14825,15 +14998,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get exportFailed => 'Nu s-a putut scrie exportul';
-
-  @override
-  String get contextCommandNoAgent =>
-      'Niciun agent în această conversație, deci nu există o fereastră de context de deschis';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'Niciun agent numit \"$name\" în această conversație. Încearcă: $names';
-  }
 
   @override
   String get dumpCopied => 'Transcrierea a fost copiată în clipboard';
@@ -15344,39 +15508,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get accountPoolClear => 'Golește lista';
 
   @override
-  String get selectModel => 'Selectează modelul';
-
-  @override
-  String get allModels => 'Toate modelele';
-
-  @override
   String get noModelsMatchSearch => 'Niciun model nu corespunde căutării';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'Folosește „$id”';
-  }
-
-  @override
-  String get modelFree => 'Gratuit';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens ieșire';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input intrare / $output ieșire per 1M tokenuri';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Efort de raționament: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Acceptă efort de raționament';
 
   @override
   String profileTeamMembers(int count) {
@@ -16311,7 +16443,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Rularea s-a oprit deoarece contul ei nu se mai autentifică. Conectează-te din nou, apoi reîncearcă tura.';
+      'Rularea s-a oprit deoarece niciun cont Claude Code nu este conectat sau autentificarea lui nu mai funcționează. Conectează-te în Setări → Server → Provideri de modele, apoi reîncearcă tura.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -16319,7 +16451,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Rularea s-a oprit deoarece datele de acces ale furnizorului nu mai funcționează. Reconectează-l în Setări → Furnizori, apoi reîncearcă tura.';
+      'Rularea s-a oprit deoarece datele de acces ale furnizorului de modele nu mai funcționează. Reconectează-le în Setări → Server → Provideri de modele, apoi reîncearcă tura.';
 
   @override
   String get helpMenuLabel => 'Ajutor';
@@ -17789,6 +17921,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingStepSignIn => 'Autentificare';
 
   @override
+  String get onboardingStepTickets => 'Tichete';
+
+  @override
+  String get onboardingTicketsTitle => 'Unde sunt ținute tichetele tale?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Păstrează tichetele în Control Center sau lucrează la cele pe care echipa ta le are deja în Linear. Cu Linear, autentifică-te ca ce faci acolo să fie făcut în numele tău. Poți schimba asta mai târziu în Setări → Spațiu de lucru → Integrări.';
+
+  @override
   String get onboardingConnectTitle => 'Alege cum se autentifică oamenii';
 
   @override
@@ -18663,6 +18805,18 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Numele tău de utilizator este cum te menționează oamenii și cum este etichetată munca ta. Îl poți schimba mai târziu, la fel ca numele afișat, în Setări → Tu → Profil.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'Dă un nume primului tău spațiu de lucru: un proiect, o echipă sau o inițiativă. Poți adăuga acum un logo și poți lega repository-urile mai târziu în Setări → Spațiu de lucru → Depozite.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Agenții rulează într-un sandbox, deci nu pot atinge restul computerului tău. Poți sări peste acest pas acum și îl poți activa mai târziu în Setări → Server → Sandbox.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Alege un model de recunoaștere a vorbirii și instalează-l ca să dictezi mesaje în câmpul de mesaj. Parakeet TDT v3, modelul recomandat, este rapid și multilingv și rulează pe serverul tău. Poți sări peste acest pas și îl poți activa mai târziu în Setări → Server → Modele vocale și de întâlniri.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19631,6 +19785,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Anteturi';
 
   @override
+  String get mcpServerOauthClientTitle => 'Client OAuth';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Doar pentru un server care permite autentificarea doar unui client înregistrat la el dinainte. Lasă-l gol și Control Center se înregistrează singur.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Un secret este salvat. Introdu unul nou pentru a-l înlocui.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Introdu un client id fără spații. Un client secret necesită un client id.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Acest server autentifică doar clienții înregistrați la el dinainte. Editează serverul și introdu un client id OAuth.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Valorile sunt salvate ca secrete și nu mai sunt afișate.';
 
@@ -20002,6 +20175,165 @@ class AppLocalizationsRo extends AppLocalizations {
       'Serverul nu a recunoscut această setare.';
 
   @override
+  String get runsPageTitle => 'Rulări';
+
+  @override
+  String get runsPageSubtitle =>
+      'Fiecare rulare de agent din acest spațiu de lucru, cea mai nouă întâi: pe ce a rulat, cum s-a încheiat și jurnalele ei.';
+
+  @override
+  String get runsFilterSpace => 'Spațiu';
+
+  @override
+  String get runsFilterConversation => 'Conversație';
+
+  @override
+  String get runsFilterRole => 'Rol';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'Conversații copil ale lui $title';
+  }
+
+  @override
+  String get runsFilterModel => 'Model';
+
+  @override
+  String get runsFilterStatus => 'Stare';
+
+  @override
+  String get runsFilterEndReason => 'Cum s-a încheiat';
+
+  @override
+  String get runsFilterAll => 'Toate';
+
+  @override
+  String get runsFilterClear => 'Șterge filtrele';
+
+  @override
+  String get runsEmpty => 'Nicio rulare nu se potrivește';
+
+  @override
+  String get runsEmptyDescription =>
+      'Rulările apar aici de îndată ce un agent începe să lucreze.';
+
+  @override
+  String get runsLoadOlder => 'Încarcă rulările mai vechi';
+
+  @override
+  String get runsAllLoaded => 'Nu mai sunt rulări mai vechi';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Rulările mai vechi nu au putut fi încărcate: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'Rulare în $conversation, $status, pornită la $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'În curs';
+
+  @override
+  String get runEndCompleted => 'Finalizată';
+
+  @override
+  String get runEndError => 'Eșuată';
+
+  @override
+  String get runEndStoppedByUser => 'Oprită de o persoană';
+
+  @override
+  String get runEndBudget => 'Buget atins';
+
+  @override
+  String get runEndSilence => 'A rămas tăcută';
+
+  @override
+  String get runEndUsageLimit => 'Limita de utilizare';
+
+  @override
+  String get runEndServerStopped => 'Server oprit';
+
+  @override
+  String get runEndArchived => 'Oprită: conversația a fost arhivată';
+
+  @override
+  String get runDetailBack => 'Toate rulările';
+
+  @override
+  String get runDetailNotFound => 'Această rulare nu este disponibilă';
+
+  @override
+  String get runDetailStarted => 'Pornită';
+
+  @override
+  String get runDetailEnded => 'Încheiată';
+
+  @override
+  String get runDetailDuration => 'Durată';
+
+  @override
+  String get runDetailModel => 'Model';
+
+  @override
+  String get runDetailEndReason => 'Cum s-a încheiat';
+
+  @override
+  String get runDetailConversation => 'Conversație';
+
+  @override
+  String get runDetailOpenConversation => 'Deschide conversația';
+
+  @override
+  String get runDetailError => 'Eroare';
+
+  @override
+  String get runDetailSummary => 'Rezumat';
+
+  @override
+  String get runDetailParent => 'Pornită de';
+
+  @override
+  String get runDetailChildren => 'Rulări pornite de ea';
+
+  @override
+  String get runDetailTranscript => 'Transcriere';
+
+  @override
+  String get runDetailRawLog => 'Jurnal brut';
+
+  @override
+  String get runDetailLogPath => 'Fișier jurnal';
+
+  @override
+  String get runDetailCopyLogPath => 'Copiază calea jurnalului';
+
+  @override
+  String get runDetailNoLog => 'Această rulare nu a scris niciun jurnal';
+
+  @override
+  String get runDetailLogTrimmed =>
+      'Liniile mai vechi au fost tăiate de server';
+
+  @override
+  String get runDetailLogFailed => 'Jurnalul nu a putut fi citit';
+
+  @override
+  String get runDetailRecord => 'Rulare';
+
+  @override
+  String get agentsPanelViewLogs => 'Vezi jurnalele';
+
+  @override
+  String get observabilityRunsButton => 'Rulări';
+
+  @override
+  String get paletteRuns => 'Rulările agenților';
+
+  @override
   String get codeExecutionsTitle => 'Execuții de cod';
 
   @override
@@ -20040,9 +20372,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'Scripturi dintr-o conversație';
 
   @override
-  String get codeExecutionsScopeAgent => 'Scripturi de la un agent';
-
-  @override
   String get codeExecutionsShowAll => 'Arată tot';
 
   @override
@@ -20075,9 +20404,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get codeExecutionFactCalls => 'Apeluri de instrumente';
 
   @override
-  String get codeExecutionFactAgent => 'Agent';
-
-  @override
   String get codeExecutionFactSurface => 'Rulat prin';
 
   @override
@@ -20097,9 +20423,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Scripturi din această rulare';
-
-  @override
-  String get codeExecutionAgentScripts => 'Scripturi ale acestui agent';
 
   @override
   String get codeExecutionScript => 'Script';
@@ -20293,24 +20616,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String get wakeOriginWatch => 'Urmărire';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Răspuns de la $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Răspuns de la conversația părinte',
+      'other': 'Răspuns de la $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Răspuns';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Mesaj de la $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Mesaj de la conversația părinte',
+      'other': 'Mesaj de la $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'Mesaj';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Lucru terminat de $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Lucru terminat de conversația părinte',
+      'other': 'Lucru terminat de $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20338,13 +20673,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get wakeKindAttempts => 'Livrarea a eșuat de trei ori.';
 
   @override
-  String get wakeKindAgentDeleted => 'Agentul nu mai există.';
+  String get wakeKindAgentDeleted => 'Conversația nu mai există.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Agentul este retras.';
+  String get wakeKindAgentNotDispatchable =>
+      'Conversația copil a fost închisă.';
 
   @override
-  String get wakeKindAgentPaused => 'Agentul este pus pe pauză.';
+  String get wakeKindConversationArchived => 'Conversația este arhivată.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20400,7 +20736,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get wakeKindLimit =>
-      'Se așteaptă până la limita de utilizare a providerului.';
+      'Se așteaptă ca limita de utilizare a providerului să se reseteze.';
 
   @override
   String get wakeKindLimitRunLive =>
@@ -20566,46 +20902,93 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'un agent';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'A trezit verificatorul pentru $countString de elemente în așteptare',
+      'unnamed':
+          'A trezit agentul acestei conversații pentru $countString de elemente în așteptare',
+      'other': 'A trezit $agent pentru $countString de elemente în așteptare',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker':
+          'A trezit verificatorul pentru $countString elemente în așteptare',
+      'unnamed':
+          'A trezit agentul acestei conversații pentru $countString elemente în așteptare',
+      'other': 'A trezit $agent pentru $countString elemente în așteptare',
+    });
+    String _temp2 = intl.Intl.selectLogic(who, {
+      'checker': 'A trezit verificatorul',
+      'unnamed': 'A trezit agentul acestei conversații',
+      'other': 'A trezit $agent',
+    });
+    String _temp3 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'A trezit $agent pentru $count de elemente în așteptare',
-      few: 'A trezit $agent pentru $count elemente în așteptare',
-      one: 'A trezit $agent',
+      other: '$_temp0',
+      few: '$_temp1',
+      one: '$_temp2',
     );
+    return '$_temp3';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'O trezire pentru verificator nu a fost livrată.',
+      'unnamed':
+          'O trezire pentru agentul acestei conversații nu a fost livrată.',
+      'other': 'O trezire pentru $agent nu a fost livrată.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'O trezire pentru $agent nu a fost livrată.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'O trezire pentru verificator a fost ratată cât timp serverul era oprit.',
+      'unnamed':
+          'O trezire pentru agentul acestei conversații a fost ratată cât timp serverul era oprit.',
+      'other':
+          'O trezire pentru $agent a fost ratată cât timp serverul era oprit.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'O trezire pentru $agent a fost ratată cât timp serverul era oprit.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Program setat pentru agentul acestei conversații.',
+      'other': 'Program setat pentru $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'Program setat pentru $agent.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'Programul pentru $agent s-a încheiat.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Programul agentului acestei conversații s-a încheiat.',
+      'other': 'Programul lui $agent s-a încheiat.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Deschide programul';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent și-a lăsat această notă, în propriile cuvinte:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Agentul acestei conversații și-a lăsat această notă, în propriile cuvinte:',
+      'other': '$agent și-a lăsat această notă, în propriile cuvinte:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20638,8 +21021,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workFeedLimitParkCancel => 'Anulează';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Starea predată $agent după compactare';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Starea predată agentului acestei conversații după compactare',
+      'other': 'Starea predată $agent după compactare',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20758,17 +21145,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalRefusalContractInvalid =>
       'Contractul obiectivului nu poate fi citit.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'Niciun agent nu are acest nume.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Mai mulți agenți au acest nume. Folosește id-ul lui.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Verificatorul trebuie să fie alt agent decât cel care face lucrul.';
 
   @override
   String get goalRefusalCommandInvalid =>
@@ -20957,60 +21333,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalHoldDetailInput => 'Se așteaptă un răspuns în conversație.';
 
   @override
-  String get peerAsksSection => 'Întrebări';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'Către $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Întrebare';
-
-  @override
-  String get peerAskKindConsult => 'Consultare';
-
-  @override
-  String get peerAskKindReview => 'Revizuire';
-
-  @override
-  String get peerAskStatusPending => 'În așteptare';
-
-  @override
-  String get peerAskStatusAnswered => 'Cu răspuns';
-
-  @override
-  String get peerAskStatusFailed => 'Eșuată';
-
-  @override
-  String get peerAskStatusExpired => 'Expirată';
-
-  @override
-  String get peerAskStatusCancelled => 'Anulată';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Întrebată $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Expiră $time';
-  }
-
-  @override
-  String get peerAskPromised => 'A promis un răspuns';
-
-  @override
-  String get peerAskBackground => 'În fundal';
-
-  @override
-  String get peerAskCancel => 'Anulează întrebarea';
-
-  @override
-  String get peerAskAlreadySettled => 'Această întrebare s-a încheiat deja.';
-
-  @override
   String get slashHintGoal =>
       'Lucrează spre un obiectiv până este terminat. Opțiuni: --check, --checker, --fresh, --unattended';
 
@@ -21127,16 +21449,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get improvementKindPolicy => 'Politică';
 
   @override
-  String get improvementKindAgentNote => 'Notă de agent';
-
-  @override
   String get improvementKindSkillEdit => 'Modificare de abilitate';
 
   @override
   String get improvementKindSkillNew => 'Abilitate nouă';
-
-  @override
-  String get improvementScopeAgent => 'Acest agent';
 
   @override
   String get improvementScopeRepository => 'Acest repository';
@@ -21346,9 +21662,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'Editează ce înseamnă terminat';
-
-  @override
-  String get goalCheckerTitle => 'Cine verifică acest obiectiv';
 
   @override
   String get goalCheckerLabel => 'Verificator';
@@ -21600,6 +21913,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'Reținut din $time: conversația a fost oprită. Un mesaj trimis acolo sau reluarea trezirilor reținute îl lasă să ruleze din nou.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Următoarele: $times';
   }
@@ -21701,12 +22019,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Alege o conversație';
-
-  @override
-  String get scheduleAgentLabel => 'Agent';
-
-  @override
-  String get scheduleAgentHint => 'Alege cine se trezește';
 
   @override
   String get scheduleNoteLabel => 'De unde pornește fiecare rulare';
@@ -21831,9 +22143,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get scheduleSectionFacts => 'Detalii';
 
   @override
-  String get scheduleFactAgent => 'Trezește';
-
-  @override
   String get scheduleFactConversation => 'În';
 
   @override
@@ -21851,6 +22160,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Următoarea pornire';
+
+  @override
+  String get scheduleFactHeld => 'Reținut';
 
   @override
   String get scheduleFactLast => 'Ultima pornire';
@@ -22020,8 +22332,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get improvementsBackToList => 'Toate îmbunătățirile';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · propusă de $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -22149,18 +22461,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'Per agent într-o conversație';
+  String get dispatchLimitPerConversation => 'Per conversație';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Programe active sau în pauză pe care le poate avea un agent într-o conversație.';
-
-  @override
-  String get dispatchLimitPerAgent => 'Per agent';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Programe active sau în pauză pe care le poate avea un agent în tot spațiul de lucru.';
+      'Programe active sau în pauză pe care le poate avea o conversație.';
 
   @override
   String get dispatchLimitPerWorkspace => 'În spațiul de lucru';
@@ -22215,9 +22520,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Obiectiv';
-
-  @override
-  String get goalNodeNeedsAgent => 'Alege agentul care urmărește obiectivul.';
 
   @override
   String get goalNodeNeedsObjective => 'Scrie obiectivul.';
@@ -22277,7 +22579,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Această rulare este reținută: orchestrarea ei a atins plafonul de cost.';
+      'Această rulare este reținută: a atins plafonul ei de cost.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22293,7 +22595,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Mărește plafonul';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Mărește plafonul de orchestrare';
+  String get pipelineRunRaiseCapTitle => 'Mărește plafonul de cost al rulării';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22351,24 +22653,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'O revizuire a acestei conversații așteaptă deja să ruleze.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Acest agent nu face parte din acest spațiu de lucru.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Există deja prea multe treziri în așteptare aici. Încearcă din nou după ce unele au rulat.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Doar persoana pentru care acționează această rulare o poate modifica.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Noul plafon trebuie să fie peste plafonul actual și peste ce s-a cheltuit, și cel mult 1.000 \$.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Cineva a mărit plafonul primul. Verifică noul plafon și încearcă din nou.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22387,30 +22673,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workFeedOpenImprovement => 'Deschide îmbunătățirea';
 
   @override
-  String get peerAskFailNoOutput => 'S-a încheiat fără un răspuns.';
-
-  @override
-  String get peerAskFailRunFailed => 'Rularea sa a eșuat.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'O persoană i-a oprit rularea.';
-
-  @override
-  String get peerAskFailBudget => 'Rularea sa a atins bugetul.';
-
-  @override
-  String get peerAskFailSilence =>
-      'Rularea sa a rămas fără activitate și a fost oprită.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Rularea sa s-a oprit la limita de utilizare a providerului.';
-
-  @override
-  String get peerAskFailNotDelivered =>
-      'Întrebarea nu a fost livrată niciodată.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22427,7 +22689,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acestea sunt trimise când persoana pentru care lucrează rularea o reia. Dacă nu este reluată în 7 zile de la resetare, sunt reținute pentru acea persoană.';
 
   @override
-  String get wakeKindRuleFolded => 'A înlocuit-o un eveniment ulterior.';
+  String get wakeKindRuleFolded =>
+      'A luat locul unui eveniment ulterior al aceleiași urmăriri.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22602,8 +22865,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person a pus pe pauză programul pentru $agent.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          '$person a pus pe pauză programul agentului acestei conversații.',
+      'other': '$person a pus pe pauză programul pentru $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22612,10 +22880,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Obiectivul';
-
-  @override
-  String get planNeedsWrite =>
-      'Aprobarea sau modificarea acestui plan necesită acces de scriere la toate depozitele din acest spațiu. Un administrator al spațiului de lucru îi poate acorda accesul.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22649,11 +22913,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Selectează toate pull request-urile';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'Revino la versiunea $version';
-  }
 
   @override
   String get generalSectionWakes => 'Treziri';
@@ -23281,9 +23540,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23587,11 +23843,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Adaugă un al doilea cont ca să configurezi rotația.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$count din $total activate';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

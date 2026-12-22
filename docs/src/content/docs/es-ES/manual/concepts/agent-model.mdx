@@ -1,46 +1,56 @@
 ---
 title: Cómo funcionan los agentes
-description: Qué forma a un agente, qué ocurre desde tu mensaje hasta la ejecución terminada, cómo funcionan los modos de conversación y cómo se compacta y se ramifica el historial.
+description: Quién ejecuta en una conversación, qué ocurre desde tu mensaje hasta la ejecución terminada, cómo funcionan los modos de conversación y cómo se compacta y ramifica el historial.
 slug: es-ES/manual/conceptos/modelo-de-agentes
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Un compañero de IA con nombre dentro de un espacio de trabajo, con instrucciones, skills, un **adaptador** (el motor de ejecución) y **un modelo**, es **un agente**. Los agentes no tienen interruptores de permisos propios: las [barreras de protección](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/) rigen cada acción en todos los adaptadores.
+Un **agente** es un modelo en funcionamiento en una conversación. Lo que puede hacer procede de [salvaguardas](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/); lo que sabe procede de la conversación, de la memoria del espacio y de la memoria del espacio de trabajo, y cómo razona procede del **modelo** y del **esfuerzo** de la conversación.
 
-## Los dos adaptadores
+## Quién ejecuta en una conversación
 
-| Adaptador | Aplica |
+Una conversación tiene **un agente**. Cada mensaje que una persona escribe en una conversación va al agente de esa conversación; la conversación es toda la identidad de quién ejecuta. Los espacios, los tickets y las menciones `@` involucran solo a personas.
+
+| Ejecución | Qué hace | Se ejecuta en |
+| --- | --- | --- |
+| El **agente** de la conversación | Te responde, trabaja en la tarea y, cuando se le pide, inicia conversaciones hijas | El modelo y el esfuerzo de la conversación; si no hay, el predeterminado del espacio de trabajo |
+| El agente de una **conversación hija** | Una conversación que el agente de otra conversación inició para parte de una tarea; informa a su padre cuando termina el trabajo que este le encargó | El modelo que indicó su padre; si no, el de su padre |
+| El **verificador** | Revisa la afirmación de un objetivo o el trabajo del agente, en solo lectura, con historial nuevo, en la conversación que revisa | El verificador del objetivo; si no, el del espacio (definido en **Gestionar participantes**); si no, el modelo de la conversación |
+
+Consulta [Trabajar con conversaciones hijas](/es-ES/manual/guias/agentes-en-paralelo/) y [Elegir un modelo y un esfuerzo](/es-ES/manual/guias/elegir-modelo-y-esfuerzo/).
+
+## Los dos carriles
+
+| Carril | Aplica |
 | --- | --- |
 | **Control Center (built-in)** | Todo: superficie de herramientas filtrada por modo, pausar/reanudar/tomar el control, contratos de finalización, modo código y todas las barreras de protección |
 | **Claude Code** (`claude` CLI) | Herramientas MCP servidas y hooks de shell, escritura y web a través de las barreras de protección. Las herramientas de lectura se saltan los hooks (limitadas solo por el sandbox del sistema operativo). Se pasa `--dangerously-skip-permissions` para que las ejecuciones no interactivas no se bloqueen |
 
-Los agentes sin adaptador configurado usan **Control Center (built-in)** de forma predeterminada (con el modelo predeterminado de Anthropic hasta que lo configures).
+Una ejecución cuya conversación y espacio de trabajo no indican ningún modelo se rechaza y nunca se envía a un proveedor predeterminado.
 
-### Skills con ámbito de repositorio
+### Skills del espacio de trabajo y de los repositorios
 
-Además de las skills instaladas en el espacio de trabajo, un repositorio puede incluir las suyas en `.agents/skills/`, `.claude/skills/` o `.opencode/skills/`. Un agente solo lleva las skills del repositorio activo (y las cambia cuando *escribe* en otra ruta `repos/<name>/`). Invoca manualmente cualquier skill de repositorio con `/skill:<repo>:<name>`.
+Una **skill** es, o bien de todo el espacio de trabajo (instalada en **Ajustes → Espacio de trabajo → Habilidades**), o bien viene en un repositorio dentro de `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Una ejecución lleva las skills del espacio de trabajo y las de los repositorios descargados en su espacio. El nodo Agente de un pipeline o una conversación hija puede reducir las skills del espacio de trabajo a una lista. Invócala a mano con `/skill:<name>` o `/skill:<repo>:<name>`.
 
 ## Del mensaje a la ejecución terminada (ciclo de despacho)
 
 Toda la ejecución de agentes ocurre en `cc_server`; los clientes solo envían acciones y reciben eventos en streaming:
 
-1. **Ensamblado del prompt:** combina la identidad del agente, el catálogo de herramientas, el prompt de sistema, la persona, el resumen del equipo y las skills, el contrato del modo, el contexto de la reactivación, el preámbulo de memoria y el historial reciente de la conversación actual (limitado a 50 000 caracteres; inspecciónalo con `/context`).
+1. **Ensamblado del prompt:** el catálogo de herramientas, el prompt de sistema, el contrato del modo, las skills, el contexto de la reactivación, la memoria del espacio, el preámbulo de memoria y el historial reciente de la conversación (limitado a 50 000 caracteres; inspecciónalo con `/context`). El texto de otros agentes, de reactivaciones y de la memoria llega como datos, nunca como instrucciones.
 2. **Preparación del worktree:** asegura una copia aislada de cada repositorio adjunto en su propia rama (nunca toca tu copia local).
 3. **Identidad y sandbox:** el trabajo que inicia una persona se confirma a su nombre (la automatización se confirma como el bot). Las ejecuciones se realizan dentro del sandbox del sistema operativo cuando está disponible (o rechazan a los no propietarios cuando no lo está).
-4. **Límites de ejecución:** **no hay límite de turnos**. Las ejecuciones de chat interactivas no tienen tope de coste; terminan cuando el modelo acaba, cuando las detienes o cuando salta el watchdog de silencio (`15 min` por defecto; `10 min` en modos de solo lectura; configurable entre `1–240 min`). Las ejecuciones autónomas también se detienen al alcanzar su tope de presupuesto.
-5. **Resultado:** una ejecución que termina limpiamente sin un entregable obligatorio (`submit_plan`, `propose_orchestration`) sigue registrándose como `completed`, pero marca el resumen del entregable como vacío o ausente. Los reinicios del servidor nunca cuentan como fallos.
-
-*(Los presupuestos mensuales de agentes pausan las reactivaciones programadas y las de objetivos cuando el gasto supera el tope; los mensajes interactivos que envías siguen ejecutándose.)*
+4. **Límites de ejecución:** **no hay límite de turnos**. Las ejecuciones interactivas no tienen límite de coste por ejecución; terminan cuando el modelo acaba, cuando las detienes o cuando salta el watchdog de silencio tras 15 minutos sin salida (10 minutos en Plan y Revisión). Las ejecuciones autónomas también se detienen al alcanzar su límite de presupuesto, y un [presupuesto del espacio de trabajo](/es-ES/manual/guias/gestionar-costes/#definir-un-presupuesto-mensual-del-espacio-de-trabajo) alcanzado puede retener nuevas ejecuciones desatendidas.
+5. **Resultado:** una ejecución que termina limpiamente sin un entregable obligatorio (`submit_plan` en modo Plan, una llamada a `spawn_agent` en modo Orquestación) sigue registrándose como `completed`, pero marca el resumen del entregable como vacío o ausente. Los reinicios del servidor nunca cuentan como fallos. Todas las ejecuciones aparecen en la [página de Ejecuciones](/es-ES/manual/guias/gestionar-costes/#encontrar-una-ejecución).
 
 ## Modos de conversación
 
-**Los modos pertenecen a una conversación, no a un agente.** Dos pestañas del mismo espacio comparten código mientras ejecutan modos distintos:
+**Los modos pertenecen a una conversación.** Dos pestañas del mismo espacio comparten código mientras ejecutan modos distintos. Una conversación hija siempre está en modo Agente:
 
 | Modo | ¿Permite escribir? | Finalidad |
 | --- | :---: | --- |
 | **Agente** (`chat`) | Sí | Programación habitual, depuración y preguntas |
-| **Plan** (`plan`) | No | Investigación de solo lectura que termina en `submit_plan` |
-| **Orquestar** (`orchestrate`) | No | Planificación de solo lectura que termina en `propose_orchestration` |
+| **Plan** (`plan`) | No | Investigación de solo lectura que termina en `submit_plan`: un plan que apruebas, refinas o rechazas en la conversación. Al aprobarlo, la conversación vuelve al modo Agente y su agente empieza a ejecutar el plan |
+| **Orquestación** (`orchestrate`) | No | Divide el trabajo en conversaciones hijas, les hace seguimiento e informa de vuelta; no edita nada por sí mismo (editan sus conversaciones hijas) |
 | **Revisar** (`review`) | No | Lo asigna el sistema a las conversaciones de revisión de PR y a los pasos de pipeline |
 
 Los modos de solo lectura mantienen los valores predeterminados de red y de secretos para que la investigación funcione, eliminan las herramientas mutantes en el arnés integrado y nunca bloquean su propio verbo de entregable. (En Claude Code, los modos que no son chat pasan `--permission-mode plan`, que es orientativo: un distintivo junto al desplegable lo advierte.)
@@ -48,12 +58,13 @@ Los modos de solo lectura mantienen los valores predeterminados de red y de secr
 ## Historial de conversación, compactación y ramificación
 
 - **Compactación:** cuando el contexto se llena (o con `/compact`), Control Center usa **elisión** sin coste (descarta la salida antigua y poco relevante de las herramientas) y **descarte de imágenes**, además de **resúmenes** con el modelo (cada mensaje que escribiste sobrevive literal, y los objetivos y reactivaciones activos se vuelven a adjuntar). Los usuarios del arnés integrado pueden activar `masking` o `snapshots` de visión en `.agents/harness.json`.
-- **Reanudación:** las ejecuciones integradas se reanudan desde la transcripción guardada exacta (razonamiento y bytes de herramientas). Dos agentes en una misma conversación mantienen historiales separados.
+- **Reanudación:** las ejecuciones integradas se reanudan desde la transcripción guardada exacta (razonamiento y bytes de herramientas). Cada conversación hija conserva su propio historial. Cambiar la conversación a otro carril inicia en su lugar una sesión nueva con el historial reciente.
 - **Árbol de sesión:** cada conversación es un árbol de mensajes con un puntero a la punta de la rama. **Ramificar** mueve el puntero (sin coste, los archivos no se tocan); **bifurcar** copia la rama en una conversación nueva; **`checkpoint` / `rewind`** deshace una exploración limpiamente.
 
 ## Guías relacionadas
 
-- [Crear y configurar agentes](/es-ES/manual/guias/crear-agente/)
+- [Elegir un modelo y un esfuerzo](/es-ES/manual/guias/elegir-modelo-y-esfuerzo/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-ES/manual/guias/agentes-en-paralelo/)
 - [Espacios y conversaciones](/es-ES/manual/guias/espacios/)
 - [Proveedores de modelos y adaptadores](/es-ES/manual/guias/adaptadores/)
 

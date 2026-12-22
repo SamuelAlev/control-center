@@ -45,7 +45,6 @@ class FakeSkillBundles implements SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) async {
     lastInstalled = _entry(slug);
@@ -59,7 +58,6 @@ class FakeSkillBundles implements SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) async {
     lastUpdated = _entry(slug);

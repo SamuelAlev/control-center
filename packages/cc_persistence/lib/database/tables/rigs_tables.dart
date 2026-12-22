@@ -1,4 +1,3 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_platform.dart';
 import 'package:drift/drift.dart';
@@ -8,12 +7,8 @@ import 'package:drift/drift.dart';
 /// Workspace-scoped. The rig itself is ephemeral — the machine is destroyed
 /// and its disk overlay discarded — but the ROW outlives it, so a run can be
 /// reviewed after the fact and a reaped session can say why it went.
-@TableIndex(
-  name: 'idx_rig_sessions_phase',
-  columns: {#phase, #lastActivityAt},
-)
+@TableIndex(name: 'idx_rig_sessions_phase', columns: {#phase, #lastActivityAt})
 @TableIndex(name: 'idx_rig_sessions_conversation', columns: {#conversationId})
-@TableIndex(name: 'idx_rig_sessions_agent', columns: {#agentId})
 class RigSessionsTable extends Table {
   @override
   String get tableName => 'rig_sessions';
@@ -44,8 +39,8 @@ class RigSessionsTable extends Table {
   TextColumn get statusDetail => text().nullable()();
 
   /// The `RigCloseReason` wire name, once closed.
-  TextColumn get closeReason => text()
-      .nullable()
+  TextColumn get closeReason =>
+      text().nullable()
       // ignore: recursive_getters
       .check(closeReason.isIn(PlatformStoredValues.rigCloseReason))();
 
@@ -74,20 +69,13 @@ class RigSessionsTable extends Table {
   /// `conversations` row.
   TextColumn get conversationId => text().nullable()();
 
-  /// The agent driving it, when an agent opened it. The session row outlives
-  /// a deleted agent, unattributed.
-  TextColumn get agentId => text().nullable().references(
-    AgentsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
   /// The fleet worker hosting it, when it is not local. No foreign key:
   /// workers live in the global database.
   TextColumn get workerId => text().nullable()();
 
-  /// Wire-encoded `Principal` that opened it (`user:<id>` / `agent:<id>`).
-  /// No foreign key: a principal is a user or an agent.
+  /// Wire-encoded `Principal` that opened it (`user:<id>` /
+  /// `agent:<conversationId>/<handle>`). No foreign key: a principal is a
+  /// user or an agent of a conversation.
   TextColumn get createdBy => text()();
 
   /// Wire-encoded `Principal` currently holding exclusive input control, or
@@ -133,11 +121,8 @@ class RigActionLogTable extends Table {
   TextColumn get workspaceId => text()();
 
   /// The rig acted upon; its actions go with its session row.
-  TextColumn get rigId => text().references(
-    RigSessionsTable,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get rigId =>
+      text().references(RigSessionsTable, #id, onDelete: KeyAction.cascade)();
 
   /// Monotonic per-rig sequence.
   IntColumn get seq => integer()();

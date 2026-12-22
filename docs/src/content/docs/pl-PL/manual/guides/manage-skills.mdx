@@ -1,25 +1,31 @@
 ---
 title: Umiejętności i pamięć obszaru roboczego
-description: Instaluj, skanuj i oceniaj wielokrotnego użytku umiejętności agentów oraz przeglądaj i koryguj fakty, zasady i propozycje usprawnień, które zapamiętują agenty.
+description: Instaluj, skanuj i oceniaj umiejętności obszaru roboczego, korzystaj z umiejętności repozytoriów oraz przeglądaj i koryguj fakty, zasady i propozycje usprawnień, które zapamiętują agenty.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-skillami
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Umiejętności** dają agentom wielokrotnego użytku instrukcje do wyspecjalizowanych zadań. **Pamięć** przechowuje to, czego agenty dowiadują się o obszarze roboczym, w postaci wyszukiwalnych faktów, aktywnych zasad i notatek roboczych.
 
 ## Instalowanie i zarządzanie umiejętnościami
 
-Otwórz **Ustawienia → Obszar roboczy → Umiejętności** (karta **Zainstalowany** zawiera **Nowa umiejętność**; **Źródła** wymieniają repozytoria GitHub). Umiejętności są przypisane do obszaru roboczego, a każda instalacja i zapis najpierw przechodzi skan łańcucha dostaw (**Zaliczone**, **Ostrzeżenie** albo **Kwarantanna**; instalacja z kwarantanny wymaga zaznaczenia jawnego wyjątku; zaliczony skan to kontrola dopuszczenia, a nie gwarancja).
+Umiejętność jest albo **ogólnodostępna dla obszaru roboczego** (zainstalowana tutaj i udostępniana każdemu uruchomieniu w obszarze roboczym), albo jest dostarczana w **repozytorium** połączonym z obszarem roboczym.
+
+Otwórz **Ustawienia → Obszar roboczy → Umiejętności** (**Zainstalowane** zawiera **Nowa umiejętność** i wymienia umiejętności repozytoriów obok umiejętności obszaru roboczego; **Źródła** wymienia repozytoria GitHub). Każda instalacja i zapis najpierw przechodzi skan łańcucha dostaw (**Zaliczone**, **Ostrzeżenie** albo **Kwarantanna**; instalacja z kwarantanny wymaga zaznaczenia jawnego wyjątku; zaliczony skan to kontrola dopuszczenia, a nie gwarancja).
 
 1. W sekcji **Źródła** kliknij **Dodaj repozytorium** i wklej adres URL GitHub (np. `https://github.com/anthropics/skills`). Umiejętności to foldery zawierające `SKILL.md`.
 2. Kliknij kartę umiejętności, aby przejrzeć jej README, **Werdykt skanu** i liczbę plików, a następnie kliknij **Zainstaluj** (przypina commit w `skills-lock.json`).
 3. Kliknij **Aktualizuj**, gdy pojawi się **Dostępna aktualizacja** (aktualizacje z kwarantanny są odrzucane; obecne przypięcie pozostaje bez zmian).
-4. **Wywołaj** z dowolnego kompozytora za pomocą `/skill:<name>` (umiejętność obszaru roboczego lub agenta) albo `/skill:<repo>:<name>` (umiejętność zakresu repozytorium).
+4. **Wywołaj** z dowolnego pola wiadomości za pomocą `/skill:<name>` (umiejętność obszaru roboczego) albo `/skill:<repo>:<name>` (umiejętność repozytorium).
 5. **Odinstaluj** usuwa umiejętność i przypięcie z pliku blokady. Usunięcie repozytorium źródłowego zachowuje już zainstalowane umiejętności.
 
-:::note[Umiejętności zakresu repozytorium]
-Repozytoria mogą dostarczać umiejętności w `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` albo `skills/`. Agenty automatycznie wczytują umiejętności aktywnego repozytorium po przejściu tego samego skanu (umiejętności repozytorium w kwarantannie są wstrzymywane, bez możliwości wyjątku).
+:::note[Umiejętności repozytoriów]
+Repozytoria dostarczają umiejętności w `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` albo `skills/`. Uruchomienie wczytuje umiejętności repozytoriów pobranych do jego przestrzeni po tym samym skanie (umiejętności repozytorium w kwarantannie są wstrzymywane, bez możliwości wyjątku). Umiejętność repozytorium zmienia się w swoim repozytorium, a nie tutaj. Umiejętności repozytorium widzisz tylko wtedy, gdy możesz czytać to repozytorium.
 :::
+
+### Zawężanie umiejętności, które otrzymuje uruchomienie
+
+Domyślnie uruchomienie dostaje wszystkie umiejętności obszaru roboczego. [Węzeł Agent](/pl-PL/podrecznik/poradniki/tworzenie-potoku/#zdefiniuj-agenta-którego-uruchamia-krok) potoku może zamiast tego zaznaczyć listę umiejętności obszaru roboczego i repozytoriów (**Udostępnij wszystkie umiejętności** zachowuje wszystkie, także dodane później), a agent może przekazać rozmowie podrzędnej listę, gdy ją rozpoczyna. Oba korzystają z tych samych odwołań: `<slug>` dla umiejętności obszaru roboczego, `repo:<repoId>:<slug>` dla umiejętności repozytorium.
 
 ## Oceń umiejętność
 
@@ -44,10 +50,10 @@ Otwórz **Ustawienia → Obszar roboczy → Pamięć** (agenty zapisują pamię�
 
 - **Fakty:** wyszukuj i filtruj według typu, zakresu (obszar roboczy lub repozytorium), **Najnowsze** / **Pewność** albo **Zastąpiono**. Kliknij fakt, aby go **Edytuj** lub **Usuń**.
 - **Zasady:** pogrupowane według domeny. Użyj **Dezaktywuj** / **Aktywuj** (tylko aktywne zasady trafiają do promptów) albo otwórz zasadę, aby edytować jej regułę lub rolę albo ją usunąć.
-- **Usprawnienia:** przeglądaj propozycje utworzone po zweryfikowanym celu lub `/refine` (fakty, zasady, notatki agentów albo zmiany umiejętności). Kliknij **Zaakceptuj** lub **Odrzuć** (zaakceptowanie, jeśli nic się od tego czasu nie zmieniło, może mieć status **Cofnięto**). Propozycje umiejętności i zasad dla całego obszaru roboczego wymagają administratora obszaru roboczego; edycje umiejętności wymagają najpierw **Uruchom ocenę**.
+- **Usprawnienia:** przeglądaj propozycje utworzone po zweryfikowanym celu albo `/refine` (fakty, zasady lub zmiany umiejętności). Kliknij **Zaakceptuj** albo **Odrzuć** (zaakceptowanie może mieć status **Cofnięto**, jeśli nic się od tego czasu nie zmieniło). Propozycje umiejętności i zasad dla całego obszaru roboczego wymagają administratora obszaru roboczego; zmiany umiejętności wymagają najpierw **Uruchom ocenę**.
 - **Graf wiedzy:** wizualna mapa domen, tematów, faktów i zasad; zasady przełączasz bezpośrednio z panelu bocznego.
 
-Aby edytować prywatny notatnik roboczy agenta, otwórz **Ustawienia → Obszar roboczy → Agenci → `<agent>` → Pamięć**.
+To, co jedna przestrzeń ma pamiętać, zapisuje się zamiast tego w jej [pamięci przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/#zachowaj-pamięć-przestrzeni).
 
 :::note[Wyszukiwanie semantyczne]
 Agenty wywołują `search_memory`, aby układać fakty według znaczenia. Zainstaluj model osadzeń w **Ustawienia → Serwer → Konserwacja → Wyszukiwanie semantyczne** *zanim* agenty zaczną zapisywać pamięć (wcześniejsze fakty nie są osadzane retroaktywnie).
@@ -55,7 +61,7 @@ Agenty wywołują `search_memory`, aby układać fakty według znaczenia. Zainst
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 - [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
 - [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
 

@@ -2,7 +2,7 @@
 title: Slash příkazy, zkratky a trasy
 description: Slash příkazy composeru, magická klíčová slova, klávesové zkratky, poznámky k přístupnosti a každou URL trasu aplikace.
 slug: cs-CZ/prirucka/referencni-prirucka/slash-prikazy
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash příkazy
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Odeslání | Naplánuje opakované probuzení začínající hned (min. 60 s; bez `every` pro samostatně řízené 1–60 min). Příznaky: `--max`, `--days` (výchozí 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Odeslání | Naplánuje pozdější probuzení (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Stejné příznaky jako `/loop` |
 | `/refine` | Odeslání | Stručná revize pouze pro čtení, která navrhuje vylepšení pod **Paměť → Vylepšení** (max. 1 / 20 min na konverzaci) |
-| `/vibe [task]` | Odeslání (vestavěný) | Režim režiséra: nástroje jen pro čtení a 5 pracovních příkazů, které spouštějí paralelní editory |
 | `/compact` | Lokálně → server | Shrne starší historii do zhuštěného kontextu (počkej, až odpověď skončí) |
 | `/shake [tool_output\|images\|all]` | Lokálně → server | Zahodí staré výstupy nástrojů a snímky obrazovky bez volání modelu (výchozí `tool_output`) |
 | `/context [agent]` | Lokálně | Otevře kartu průzkumníka kontextu (`Context · <name>`) zobrazující cenu tokenů po vrstvách |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Odeslání (vestavěný) | Použije nainstalovanou dovednost pracovního prostoru (nebo `/skill:<repo>:<name>` pro dovednosti repozitáře) |
 | `/<custom> [args]` | Odeslání (vestavěný) | Spustí příkaz v Markdownu z `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` nebo `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Magická klíčová slova (vestavěný harness, samostatně malými písmeny mimo bloky kódu):** `ultrathink` (nejvyšší úroveň uvažování pro odpověď), `orchestrate` (paralelní delegování + ověřování).
+**Magická klíčová slova (vestavěný harness, samostatně malými písmeny mimo bloky kódu):** `ultrathink` (nejvyšší úroveň uvažování pro odpověď), `orchestrate` (rozdělí na podřízené konverzace a ověří každý výsledek).
 
 ## Klávesové zkratky
 
@@ -48,7 +47,7 @@ Stiskni `?` v aplikaci pro přehled zkratek. `Cmd` = `⌘` na macOS, `Ctrl` na W
 | | `J` / `K` / `Enter` | Další / předchozí prostor nebo odeslání zprávy (editor zpráv) |
 | **Prohlížeč diffů** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Další / předchozí soubor / označit jako zobrazený / sbalit / seznam souborů / hledat (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Výběr pracovního prostoru** | `Cmd/Ctrl+N` / `Enter` | Nový pracovní prostor / otevřít vybraný |
-| **Nastavení** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Hledání / další / předchozí stránka / nový agent nebo repozitář / znovu prohledat adaptéry |
+| **Nastavení** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Hledání / další / předchozí stránka / nový repozitář / znovu prohledat adaptéry |
 | **Kanál novinek** | `J` / `K` / `Enter` / `S` / `R` | Další / předchozí / otevřít / přidat do záložek / obnovit |
 | **Profily** | `R` / `/` / `Cmd/Ctrl+F` | Obnovit / přejít na hledání |
 
@@ -68,18 +67,18 @@ Stiskni `?` v aplikaci pro přehled zkratek. `Cmd` = `⌘` na macOS, `Ctrl` na W
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickety a projekty |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Seznam PR, editor, pracovní plocha |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Seznam pipeline, spouštěč, detail běhu |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Seznam schůzek, nahrávání, zápis |
 | `/calendar`, `/calendar/:eventId` | — | Zobrazení kalendáře a detail události |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Kanály a čtečka |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Využití, Analýzy, Živě, Kvalita, skripty |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Využití, Analýzy, Živě, Kvalita, skripty |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Stránka Běhy a jeden běh |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profily uživatelů a týmů na GitHubu |
 | `/api-keys` | — | Klíče API (pouze URL) |
 
 **Trasy nastavení** (`/settings` → `/settings/you/profile`):
 
 - **Vy:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Pracovní prostor:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Pracovní prostor:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(vlastník)*, `providers` (`?adapter=`), `mcp` *(vlastník/správci)*, `voice`, `rigs`, `sandbox`, `people` *(vlastník)*, `audit` *(vlastník/správci)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Viz také

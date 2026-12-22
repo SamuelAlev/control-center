@@ -2,7 +2,7 @@
 title: Möten och kalender
 description: Hur lokal inspelning, transkription och talarmärkning av möten fungerar, var data lämnar datorn och hur Google Kalender hålls synkad.
 slug: sv-SE/handbok/koncept/moten
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Ett **möte** är ett inspelat och transkriberat samtal med anteckningar, åtgärdspunkter och beslut. En **kalenderhändelse** är en schemalagd tid som synkas från Google Kalender. Du kan koppla ihop dem, men de förblir separata poster inom en och samma arbetsyta.
@@ -16,6 +16,7 @@ Sammanfattningen skrivs som en vanlig agenttur (`meeting_summary`-pipelinen) och
 :::
 
 - **Inspelning i två kanaler:** din mikrofon (`You`) och systemljudet (`Others`) spelas in var för sig via drivrutinsfria API:er i operativsystemet (Core Audio-taps på macOS, WASAPI-loopback på Windows, PipeWire/PulseAudio på Linux). I webbläsaren delar du en flik eller skärm med ljud påslaget.
+- **Ingångsprofil:** **Inställningar → Du → Ljud** avgör hur mikrofonen behandlas innan talet transkriberas, för möten och diktering på samma sätt. **Röstisolering** (standard) tar bort det som datorn spelar upp i mikrofonen och sänker musik, video och annat ljud under din röst; **Studio** tillämpar ingen bearbetning; **Anpassad** sätter ekoreducering och brusreducering var för sig. En röst från en tv eller en annan person i rummet, som hörs när du är tyst, är fortfarande tal och kan transkriberas.
 - **Talmodeller:** laddas ner vid första start och läses in när servern startar (starta om efter att du bytt i **Inställningar → Server → Röst- och mötesmodeller**): Parakeet TDT 0.6B v3 (standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) eller Whisper base.en (~198 MB).
 - **Röstprofiler:** när du byter namn på en talare kan du spara dennes röstavtryck för automatisk igenkänning i framtida arbetsytemöten.
 - **Lagring:** rå ljuddata ligger under `<dataDir>/meetings/<meetingId>/` utan automatisk radering. Agenter har inget verktyg för att läsa möten direkt; beslut når dem bara om de läggs till i minnet.
@@ -37,4 +38,4 @@ Kalenderkonton tillhör en arbetsyta och en medlem (flera Google-konton slås sa
 ## Relaterade koncept
 
 - [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)
-- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)
+- [Ärenden, pipelines och delsamtal](/sv-SE/handbok/koncept/arenden/)

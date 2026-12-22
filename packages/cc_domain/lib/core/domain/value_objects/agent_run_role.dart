@@ -1,27 +1,18 @@
 /// The role an agent played in a persisted run, for cost/usage attribution.
 ///
-/// Mirrors the runtime `AgentKind` (main / sub / advisor) from the dispatch
-/// registry, but lives in `core/domain` so it can be persisted on an
-/// `AgentRunLog` without `core` importing the `features/dispatch` layer. The
-/// dispatch service maps `AgentKind` → [AgentRunRole] by name when it writes the
-/// run log.
-///
-/// * [main] — a top-level, user-facing driving agent run.
-/// * [sub] — a subagent spawned by another agent (its cost rolls up to the
-///   parent run via `AgentRunLog.childCostMicros`).
-/// * [advisor] — a passive shadow reviewer: tracked for usage/observability but
-///   never a peer.
+/// * [main] — a run of a root conversation's agent (a conversation a person,
+///   a pipeline, a ticket or a bridge started).
+/// * [sub] — a run of a child conversation's agent, or a subagent of a run's
+///   own lane (its cost rolls up to the parent run via
+///   `AgentRunLog.childCostMicros`).
 enum AgentRunRole {
   /// A top-level driving agent run.
   main,
 
   /// A subagent run spawned by another agent.
-  sub,
+  sub;
 
-  /// A passive shadow-reviewer run — observability only.
-  advisor;
-
-  /// Parses [value] (an `AgentKind`/`AgentRunRole` `.name`) into a role,
+  /// Parses [value] (an [AgentRunRole] `.name`) into a role,
   /// defaulting to [main] for null/unknown values so a run log without a
   /// role attributes to the main agent.
   static AgentRunRole tryParse(String? value) {

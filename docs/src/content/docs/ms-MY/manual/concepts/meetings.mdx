@@ -2,7 +2,7 @@
 title: Mesyuarat dan kalendar
 description: Cara rakaman mesyuarat tempatan, transkripsi, dan label penutur berfungsi, di mana data keluar dari mesin, dan cara Google Calendar kekal disegerakkan.
 slug: ms-MY/manual-pengguna/konsep/mesyuarat
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Satu **mesyuarat** ialah panggilan yang dirakam dan ditranskripsi dengan nota, item tindakan, dan keputusan. Satu **acara kalendar** ialah temu janji berjadual yang disegerakkan dari Google Calendar. Anda boleh memautkannya bersama, walaupun ia kekal sebagai rekod berasingan dalam satu ruang kerja.
@@ -16,6 +16,7 @@ Menulis ringkasan berjalan sebagai giliran ejen biasa (pipeline `meeting_summary
 :::
 
 - **Rakaman dua saluran:** mikrofon anda (`You`) dan audio sistem (`Others`) dirakam secara berasingan melalui API OS tanpa pemandu (tap Core Audio pada macOS, gelung balik WASAPI pada Windows, PipeWire/PulseAudio pada Linux). Dalam pelayar, kongsi tab atau skrin dengan audio didayakan.
+- **Profil input:** **Tetapan → Anda → Audio** menentukan cara mikrofon dirawat sebelum pertuturan ditranskrip, untuk mesyuarat dan dikte. **Pengasingan suara** (lalai) membatalkan apa yang dimainkan oleh komputer ini ke dalam mikrofon dan mengurangkan muzik, video dan bunyi lain di bawah suara anda; **Studio** tidak menggunakan sebarang pemprosesan; **Tersuai** menetapkan pembatalan gema dan penindasan bunyi bising satu demi satu. Suara daripada televisyen atau orang lain dalam bilik, yang didengar semasa anda diam, tetap dianggap pertuturan dan boleh ditranskrip.
 - **Model ucapan:** dimuat turun pada boot pertama dan dimuatkan semasa pelayan bermula (mulakan semula selepas menukar dalam **Tetapan → Pelayan → Model suara & mesyuarat**): Parakeet TDT 0.6B v3 (lalai, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), atau Whisper base.en (~198 MB).
 - **Profil suara:** menamakan semula penutur boleh menyimpan cap suara mereka untuk pengecaman automatik dalam mesyuarat ruang kerja akan datang.
 - **Storan:** audio mentah kekal di bawah `<dataDir>/meetings/<meetingId>/` tanpa pemadaman automatik. Ejen tiada alat untuk membaca mesyuarat secara terus; keputusan hanya sampai kepada mereka jika ditambah ke dalam memori.
@@ -37,4 +38,4 @@ Akaun kalendar tergolong dalam satu ruang kerja dan satu ahli (berbilang akaun G
 ## Konsep berkaitan
 
 - [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
-- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan perbualan anak](/ms-MY/manual-pengguna/konsep/tiket/)

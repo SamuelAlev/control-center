@@ -88,7 +88,8 @@ void main() {
   }) => Message(
     id: id,
     spaceId: 'ch1',
-    conversationId: 'ch1',
+    // Each reviewer files in its own conversation.
+    conversationId: senderId,
     senderId: senderId,
     senderType: SenderType.agent,
     content: content,
@@ -255,7 +256,8 @@ void main() {
           payload: payload(confirmedBy: ['peer']),
           senderId: 'a1',
         ),
-        // Only confirmed by the author → dropped under consensus.
+        // Only confirmed by the author (its principal id) → dropped under
+        // consensus.
         nodeMessage(
           'm2',
           payload: payload(confirmedBy: ['a2']),

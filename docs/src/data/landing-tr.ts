@@ -155,11 +155,11 @@ export const tr: LandingCopy = {
       {
         title: "Hesap değiştirme",
         description:
-          "Her ajanın kullanabileceği hesapları seç, ardından çalıştırmanın bağlamını kaybetmeden hesaplar arasında geçiş yap.",
+          "Bir sağlayıcı için birden fazla hesap ekleyin, ardından çalıştırmanın bağlamını kaybetmeden bunlar arasında geçiş yapın.",
         link: "Model sağlayıcılarını yönet",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Control Center hesap havuzu düzenleyicisinde bir ajanın kullanabileceği hesaplar.",
+        alt: "Bir sağlayıcının hesaplarını ve geçişini gösteren Control Center hesap havuzu düzenleyicisi.",
       },
       {
         title: "Kullanım kotası",
@@ -189,13 +189,13 @@ export const tr: LandingCopy = {
         alt: "Control Center gözlemlenebilirlik görünümünde etkin ajanlar ve çalıştırma analizleri.",
       },
       {
-        title: "Beceri ve ajan düzenleyicileri",
+        title: "Modeller ve beceriler",
         description:
-          "Çalışma alanı becerilerini düzenle, her ajanın modelini, talimatlarını ve izinlerini yapılandır.",
+          "Her konuşma için bir model ve efor seçin, çalışma alanı varsayılanını belirleyin ve çalışma alanı becerilerini düzenleyin.",
         link: "Becerileri yönet",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Control Center beceri düzenleyicisi ve ajan ayarları.",
+        alt: "Control Center beceri düzenleyicisi ve model ayarları.",
       },
     ],
     supporting: [
@@ -286,13 +286,13 @@ export const tr: LandingCopy = {
       {
         question: "Bir ajan çalıştırması üzerinde ne kadar denetimim var?",
         answer:
-          "Her konuşma Yalnızca öner, Onayla hareket et ya da Serbest hareket et kullanabilir. İzinler ve bir sandbox izinli eylemleri sınırlamaya devam eder; onaylayacak kimse yoksa onay istekleri reddedilir. Yumuşak bütçe sınırları uyarır, sert olanlar duraklatır ve çalıştırmalar bir günlük tutar.",
+          "Her alan Yalnızca öner, Onayla hareket et ya da Serbest hareket et seçeneklerini kullanabilir. İzinler ve bir sandbox izin verilen eylemleri sınırlamaya devam eder; onaylayıcısı olmayan onay istekleri reddedilir. Aylık bir çalışma alanı bütçesi, denetimsiz çalıştırmaları sınırında bekletebilir; hedefler ve zamanlamalar maliyet sınırlarında durur ve her çalıştırma bir günlük tutar.",
         links: [{ label: "Denetimleri gör", href: "/tr-TR/#boundaries" }],
       },
       {
-        question: "Bir Orchestrate planı ajanları kendiliğinden işe alır mı?",
+        question: "Bir plan işi kendiliğinden başlatır mı?",
         answer:
-          "Hayır. Orchestrate roller, alt biletler ve bir plan araştırıp önerebilir, ama işe alma onay bekler. Plan Studio, kaynak konuşmadaki plan satırından açılır; bir bileti atamak tek başına çalıştırma başlatmaz.",
+          "Hayır. Plan modunda ajan araştırır ve planı konuşmada sunar; siz orada onaylayana kadar hiçbir şey çalışmaz. Planı iyileştirebilir ya da reddedebilirsiniz. Bir bileti atamak tek başına da çalıştırma başlatmaz.",
         links: [{ label: "Örnek akışı izle", href: "/tr-TR/#workflows" }],
       },
       {

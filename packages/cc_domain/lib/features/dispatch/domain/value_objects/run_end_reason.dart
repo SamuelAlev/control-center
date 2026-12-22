@@ -24,6 +24,12 @@ enum RunEndReason {
 
   /// The server stopped or restarted while the run was live.
   serverStopped,
+
+  /// Its conversation's tree was archived (by a person, a tool, a merged
+  /// pull request, or its space's archive or deletion). Not a person's
+  /// stop: nothing is held for anyone afterwards, and a reopened tree takes
+  /// its wakes as before.
+  archived,
 }
 
 /// Wire names for [RunEndReason] (persisted as TEXT).
@@ -37,6 +43,7 @@ extension RunEndReasonWire on RunEndReason {
     RunEndReason.silence => 'silence',
     RunEndReason.usageLimit => 'usage_limit',
     RunEndReason.serverStopped => 'server_stopped',
+    RunEndReason.archived => 'archived',
   };
 
   /// Every wire name, for the stored-value check on the column.

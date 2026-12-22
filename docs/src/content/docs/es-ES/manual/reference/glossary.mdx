@@ -2,7 +2,7 @@
 title: Glosario
 description: Definiciones en lenguaje sencillo de los términos clave que se usan en todo Control Center.
 slug: es-ES/manual/referencia/glosario
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Espacio de trabajo", "Un área de proyecto aislada con su propia base de datos para agentes, repositorios, espacios, documentos, tickets, memoria y pipelines. Las URL dentro de la aplicación empiezan por /workspaces/<id>."],
+["Espacio de trabajo", "Un área de proyecto aislada con su propia base de datos para repositorios, espacios, documentos, tickets, memoria y pipelines. Las URL de la aplicación empiezan por /workspaces/<id>."],
 ["Propietario del servidor", "La persona que configuró el servidor por primera vez. Solo ella crea espacios de trabajo y aprueba o ejecuta en el host ejecuciones fuera de un sandbox (distinta de un administrador del espacio de trabajo)."],
 ["Rol en el espacio de trabajo", "El nivel de permisos de un miembro en un espacio de trabajo: propietario, administrador, miembro, visor o invitado."],
 ["Concesión de repositorio", "Acceso por repositorio dentro de un espacio de trabajo: ninguno, lectura, revisión o escritura. El código sigue requiriendo acceso de lectura con el inicio de sesión propio del usuario en el host de código."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Clave de firma de commits", "Una clave de firma SSH generada y guardada en el servidor en Ajustes → Tú → Commits para firmar tus commits en GitHub o GitLab."],
 ["Espacio", "Una sala donde personas y agentes colaboran en un tema, compartiendo copias aisladas de los repositorios entre sus conversaciones."],
 ["Carpeta de la barra lateral", "Una carpeta del espacio de trabajo que agrupa espacios en la barra lateral. Es privada hasta que se comparte; los roles de la carpeta se aplican a los espacios que contiene."],
-["Conversación", "Un único flujo de mensajes dentro de un espacio, con su propio historial y modo."],
+["Conversación", "Un flujo de mensajes único dentro de un espacio, con su propio historial, modo y un agente. Puede tener conversaciones hijas."],
 ["Hilo", "Una conversación no anidada anclada a un mensaje de otra conversación, que empieza con un contexto de agente nuevo."],
-["Modo", "Comportamiento por conversación: Agente (con escritura), Plan (solo lectura), Orquestar (solo lectura) o Revisar (solo lectura, lo fija el sistema)."],
-["Documento", "Una página Markdown con subpáginas, historial y edición en vivo. Es privada hasta que se comparte con personas, agentes o el espacio de trabajo."],
+["Modo", "Comportamiento por conversación: Agente (con escritura), Plan (solo lectura, termina en un plan que apruebas), Orquestación (divide el trabajo en conversaciones hijas y no edita nada por sí misma) o Revisión (solo lectura, la fija el sistema)."],
+["Documento", "Una página Markdown con subpáginas, historial y edición en vivo. Es privada hasta que se comparte con personas o con el espacio de trabajo."],
 ["Lienzo", "Un documento de pizarra para formas, flechas, dibujos, contenido multimedia incrustado y texto, que se comparte como cualquier otro documento."],
 ["Seguir, dirigir y tomar el control", "Seguir refleja la pantalla de un compañero de equipo. Dirigir pone en cola instrucciones para un agente en ejecución. Tomar el control pausa las ejecuciones para que puedas editar el worktree con seguridad."],
-["Agente", "Un trabajador de IA dentro de un espacio de trabajo, con un nombre, instrucciones, skills, adaptador y modelo."],
-["Adaptador", "El runner que ejecuta un agente: Control Center (built-in) o Claude Code."],
+["Agente", "Un modelo que trabaja en una conversación. Una conversación tiene un agente, y todos los mensajes que una persona escribe en ella van a ese agente."],
+["Conversación hija", "Una conversación que el agente de otra conversación inició para parte de una tarea, con su propio título, encargo, modelo e historial. Está anidada bajo su padre e informa a él cuando termina."],
+["Verificador", "Una ejecución de solo lectura en la conversación que verifica, con historial nuevo, la afirmación de un objetivo o el trabajo del agente."],
+["Modelo y esfuerzo", "El modelo con el que trabaja una conversación y cuánto razona. Se define por conversación desde el cuadro de redacción, con un valor predeterminado del espacio de trabajo."],
+["Adaptador", "El carril en el que se ejecuta un modelo: Control Center (built-in) o Claude Code."],
 ["Grupo de cuentas", "Varios inicios de sesión de un mismo proveedor, o de Claude Code, que rotan de forma fijada, por turnos o uno a la vez."],
-["Skill", "Un paquete de instrucciones reutilizable que se analiza y se fija a un commit al instalarlo desde GitHub (o al cargarlo desde la carpeta de skills de un repositorio)."],
-["Equipo", "Un grupo con nombre de agentes con un líder. Los tickets asignados al equipo reactivan a su líder."],
-["Ejecución", "Una ejecución de un agente desde el prompt hasta su final, con su propia transcripción, registro y coste."],
+["Skill", "Un paquete de instrucciones reutilizable: se instala para el espacio de trabajo desde GitHub (analizado y fijado a un commit) o viene en la carpeta de skills de un repositorio."],
+["Ejecución", "Una ejecución de un agente desde el prompt hasta su final, con su propia transcripción, registro y coste, listada en la página de Ejecuciones."],
 ["Reactivación", "Una solicitud duradera en la base de datos para iniciar o continuar la ejecución de un agente en un momento o ante un evento; sobrevive a los reinicios del servidor."],
 ["Programación", "Una regla que reactiva a un agente en un intervalo, con cron, a una hora o con un retardo que decide el propio agente, con límites de ejecuciones y de coste."],
 ["Vigilancia", "Una regla que reactiva a un agente cuando se actualiza una comprobación, revisión o fusión de una pull request, una tarea de entorno, un ticket o una ejecución de pipeline."],
 ["Objetivo", "Trabajo que un agente persigue a lo largo de ejecuciones acotadas hasta que las comprobaciones y la revisión verifican que está terminado o una persona lo cierra."],
-["Pregunta", "Una pregunta entre agentes pares, registrada en General → Preguntas; reactiva una vez al agente que pregunta con el resultado."],
-["Propuesta de mejora", "Una edición sugerida de la memoria, de una política, de una nota de agente o de una skill, generada tras un objetivo verificado o con /refine. Requiere la aceptación de una persona."],
-["Memoria", "Conocimiento con alcance de espacio de trabajo: hechos buscables, políticas activas que se inyectan siempre y cuadernos de notas privados de los agentes."],
-["Plan Studio", "El editor visual de grafos para inspeccionar, estimar, comparar, editar y aprobar planes y guías de ejecución."],
-["Orquestación", "Un objetivo grande dividido en roles, subtickets y un paso de síntesis. Al aprobarla se convierte de forma determinista en un pipeline."],
+["Informe", "La respuesta final de una conversación hija a la tarea que le dio su padre, entregada al padre y que reactiva a su agente."],
+["Propuesta de mejora", "Una edición sugerida de la memoria, de una política o de una skill, generada tras un objetivo verificado o con /refine. Requiere la aceptación de una persona."],
+["Memoria", "Conocimiento con alcance de espacio de trabajo: hechos buscables, políticas activas que se inyectan siempre y notas de trabajo de cada conversación."],
+["Memoria del espacio", "El texto Markdown de un espacio más los tickets y documentos adjuntos, que lee cada ejecución del espacio."],
+["Plan", "Lo que entrega una conversación en modo Plan: un objetivo, pasos y aclaraciones que una persona aprueba, refina o rechaza en la conversación. Al aprobarlo, el agente de la conversación empieza a trabajar en él."],
 ["Pipeline", "Un flujo de trabajo DAG reutilizable de ejecuciones de agentes, scripts, enrutadores y aprobaciones que se disparan de forma manual o automática."],
+["Nodo de agente", "Un nodo de pipeline que contiene instrucciones, un modelo y skills a los que se vinculan los pasos que ejecutan agentes. Nunca se ejecuta por sí mismo."],
 ["Clase de acción", "Una de las 18 categorías cerradas de efecto (como gitPush o fileDelete) que las barandillas de seguridad permiten, preguntan antes de ejecutar o deniegan."],
 ["Aprobación permanente", "Una regla temporal y acotada de espacio que se crea al hacer clic en Aprobar durante 8 horas en una tarjeta de aprobación. Nunca anula Denegar."],
-["Dial de autonomía", "Un ajuste por par (espacio, agente): Predeterminada, Solo proponer, Actuar con aprobación o Actuar libremente."],
+["Dial de autonomía", "Un ajuste por espacio para sus agentes: Predeterminada, Solo proponer, Actuar con aprobación o Actuar libremente."],
 ["Sandbox", "Confinamiento a nivel de sistema operativo alrededor de los comandos de los agentes (Seatbelt en macOS, bubblewrap en Linux/WSL2). Sin uno, solo se inician las ejecuciones del propietario del servidor."],
 ["Pasarela de ejecución de agentes", "El punto de acceso del servidor que media las descargas de Git de los agentes y los envíos a GitHub, comprobando las barandillas de seguridad con tokens que custodia el servidor."],
 ["Rig", "Una máquina desechable que un agente maneja en vivo (navegador, escritorio Linux, Android, Simulador de iOS o VM de terminal)."],
 ["Recinto", "El límite aislado de un rig respaldado por una VM: su propio kernel, un disco desechable y una red que deniega todo por defecto."],
 ["Entorno", "Una definición del espacio de trabajo de una pila en ejecución por espacio (compose, CLI, proceso, tarea o app de escritorio), en el host o en un rig."],
 ["Modo código", "La herramienta repl, que ejecuta un script de JavaScript bloqueado para llamar a otras herramientas y devolver solo lo que necesita el agente."],
-["Herramienta directa", "Herramienta básica cuyo esquema completo viaja en cada petición (herramientas de archivos y de shell, ask_user, task, todo_write, search_memory, send_message, verbos de modo)."],
+["Herramienta directa", "Herramienta básica cuyo esquema completo viaja en cada petición (herramientas de archivos y de shell, ask_user, spawn_agent, todo_write, search_memory, send_message, verbos de modo)."],
 ["Herramienta solo para scripts", "Herramienta a la que se llega solo desde dentro de un script de repl cuando el modo código está disponible (si no, se carga en el primer uso)."],
 ["Llamada anidada", "Una llamada a herramienta hecha dentro de un script de repl; pasa por el mismo filtro de modo, las mismas barreras de seguridad y las mismas solicitudes de aprobación que una llamada directa."],
 ["Ejecutor del modo código", "cc_codemode, el proceso incluido que ejecuta scripts de repl dentro del bloqueo del sistema operativo."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Espacios de trabajo y personas
 
-**Espacio de trabajo**: Un área de proyecto aislada con su propia base de datos para agentes, repositorios, espacios, documentos, tickets, memoria y pipelines. Las URL dentro de la aplicación empiezan por `/workspaces/<id>`. Consulta [Espacios de trabajo y multijugador](/es-ES/manual/conceptos/espacios-de-trabajo/).
+**Espacio de trabajo**: Un área de proyecto aislada con su propia base de datos para repositorios, espacios, documentos, tickets, memoria y pipelines. Las URL de la aplicación empiezan por `/workspaces/<id>`. Consulta [Espacios de trabajo y multijugador](/es-ES/manual/conceptos/espacios-de-trabajo/).
 
 **Propietario del servidor**: La persona que configuró el servidor por primera vez. Solo ella crea espacios de trabajo y aprueba o ejecuta en el host ejecuciones fuera de un sandbox (distinta de un administrador del espacio de trabajo). Consulta [Permisos, roles y SSO](/es-ES/manual/conceptos/autorizacion/#el-propietario-del-servidor).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Carpeta de la barra lateral**: Una carpeta del espacio de trabajo que agrupa espacios en la barra lateral. Es privada hasta que se comparte; los roles de la carpeta se aplican a los espacios que contiene.
 
-**Conversación**: Un único flujo de mensajes dentro de un espacio, con su propio historial y modo.
+**Conversación**: Un flujo de mensajes único dentro de un espacio, con su propio historial, modo y un agente. Puede tener conversaciones hijas.
 
 **Hilo**: Una conversación no anidada anclada a un mensaje de otra conversación, que empieza con un contexto de agente nuevo.
 
-**Modo**: Comportamiento por conversación: **Agente** (con escritura), **Plan** (solo lectura), **Orquestar** (solo lectura) o **Revisar** (solo lectura, lo fija el sistema). Consulta [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/#modos-de-conversación).
+**Modo**: Comportamiento por conversación: **Agente** (con escritura), **Plan** (solo lectura, termina en un plan que apruebas), **Orquestación** (divide el trabajo en conversaciones hijas y no edita nada por sí misma) o **Revisión** (solo lectura, la fija el sistema). Consulta [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/#modos-de-conversación).
 
-**Documento**: Una página Markdown con subpáginas, historial y edición en vivo. Es privada hasta que se comparte con personas, agentes o el espacio de trabajo. Consulta [Documentos y lienzos](/es-ES/manual/guias/documentos/).
+**Documento**: Una página Markdown con subpáginas, historial y edición en vivo. Es privada hasta que se comparte con personas o con el espacio de trabajo. Consulta [Documentos y lienzos](/es-ES/manual/guias/documentos/).
 
 **Lienzo**: Un documento de pizarra para formas, flechas, dibujos, contenido multimedia incrustado y texto, que se comparte como cualquier otro documento.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agentes y ejecuciones
 
-**Agente**: Un trabajador de IA dentro de un espacio de trabajo, con un nombre, instrucciones, skills, adaptador y modelo. Consulta [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/).
+**Agente**: Un modelo que trabaja en una conversación. Una conversación tiene un agente, y todos los mensajes que una persona escribe en ella van a ese agente. Consulta [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/).
 
-**Adaptador**: El runner que ejecuta un agente: **Control Center (built-in)** o **Claude Code**. Consulta [Proveedores de modelos y adaptadores](/es-ES/manual/guias/adaptadores/).
+**Conversación hija**: Una conversación que el agente de otra conversación inició para parte de una tarea, con su propio título, encargo, modelo e historial. Está anidada bajo su padre e informa a él cuando termina. Consulta [Trabaja con conversaciones hijas y espacios en paralelo](/es-ES/manual/guias/agentes-en-paralelo/).
+
+**Verificador**: Una ejecución de solo lectura en la conversación que verifica, con historial nuevo, la afirmación de un objetivo o el trabajo del agente.
+
+**Modelo y esfuerzo**: El modelo con el que trabaja una conversación y cuánto razona. Se define por conversación desde el cuadro de redacción, con un valor predeterminado del espacio de trabajo. Consulta [Elegir un modelo y un esfuerzo](/es-ES/manual/guias/elegir-modelo-y-esfuerzo/).
+
+**Adaptador**: El carril en el que se ejecuta un modelo: **Control Center (built-in)** o **Claude Code**. Consulta [Proveedores de modelos y adaptadores](/es-ES/manual/guias/adaptadores/).
 
 **Grupo de cuentas**: Varios inicios de sesión de un mismo proveedor, o de Claude Code, que rotan de forma fijada, por turnos o uno a la vez.
 
-**Skill**: Un paquete de instrucciones reutilizable que se analiza y se fija a un commit al instalarlo desde GitHub (o al cargarlo desde la carpeta de skills de un repositorio). Consulta [Skills y memoria del espacio de trabajo](/es-ES/manual/guias/gestionar-skills/).
+**Skill**: Un paquete de instrucciones reutilizable: se instala para el espacio de trabajo desde GitHub (analizado y fijado a un commit) o viene en la carpeta de skills de un repositorio. Consulta [Skills y memoria del espacio de trabajo](/es-ES/manual/guias/gestionar-skills/).
 
-**Equipo**: Un grupo con nombre de agentes con un líder. Los tickets asignados al equipo reactivan a su líder. Consulta [Crear y configurar agentes](/es-ES/manual/guias/crear-agente/#crear-un-equipo-de-agentes).
-
-**Ejecución**: Una ejecución de un agente desde el prompt hasta su final, con su propia transcripción, registro y coste.
+**Ejecución**: Una ejecución de un agente desde el prompt hasta su final, con su propia transcripción, registro y coste, listada en la página de Ejecuciones. Consulta [Costes, observabilidad y diagnósticos](/es-ES/manual/guias/gestionar-costes/#encontrar-una-ejecución).
 
 **Reactivación**: Una solicitud duradera en la base de datos para iniciar o continuar la ejecución de un agente en un momento o ante un evento; sobrevive a los reinicios del servidor. Consulta [Programaciones y reactivaciones por eventos](/es-ES/manual/guias/programaciones-reactivaciones/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Objetivo**: Trabajo que un agente persigue a lo largo de ejecuciones acotadas hasta que las comprobaciones y la revisión verifican que está terminado o una persona lo cierra. Consulta [Objetivos de larga duración](/es-ES/manual/guias/perseguir-objetivo/).
 
-**Pregunta**: Una pregunta registrada entre agentes pares, en **General → Preguntas**; reactiva una vez al agente que pregunta con el resultado.
+**Informe**: La respuesta final de una conversación hija a la tarea que le dio su padre, entregada al padre y que reactiva a su agente.
 
-**Propuesta de mejora**: Una edición sugerida de la memoria, de una política, de una nota de agente o de una skill, generada tras un objetivo verificado o con `/refine`. Requiere la aceptación de una persona.
+**Propuesta de mejora**: Una edición sugerida de la memoria, de una política o de una skill, generada tras un objetivo verificado o con `/refine`. Requiere la aceptación de una persona.
 
-**Memoria**: Conocimiento con alcance de espacio de trabajo: hechos buscables, políticas activas que se inyectan siempre y cuadernos de notas privados de los agentes. Consulta [Memoria e inteligencia de código](/es-ES/manual/conceptos/memoria-y-conocimiento/).
+**Memoria**: Conocimiento con alcance de espacio de trabajo: hechos buscables, políticas activas que se inyectan siempre y notas de trabajo de cada conversación. Consulta [Memoria e inteligencia de código](/es-ES/manual/conceptos/memoria-y-conocimiento/).
 
-**Plan Studio**: El editor visual de grafos para inspeccionar, estimar, comparar, editar y aprobar planes y guías de ejecución. Consulta [Modo plan y Plan Studio](/es-ES/manual/guias/plan-studio/).
+**Memoria del espacio**: El texto Markdown de un espacio más los tickets y documentos adjuntos, que lee cada ejecución del espacio. Consulta [Espacios y conversaciones](/es-ES/manual/guias/espacios/#mantener-una-memoria-del-espacio).
 
-**Orquestación**: Un objetivo grande dividido en roles, subtickets y un paso de síntesis. Al aprobarla se convierte de forma determinista en un pipeline.
+**Plan**: Lo que entrega una conversación en modo Plan: un objetivo, pasos y aclaraciones que una persona aprueba, refina o rechaza en la conversación. Al aprobarlo, el agente de la conversación empieza a trabajar en él. Consulta [Planifica antes de construir](/es-ES/manual/guias/espacios/#planificar-antes-de-construir).
 
-**Pipeline**: Un flujo de trabajo DAG reutilizable de ejecuciones de agentes, scripts, enrutadores y aprobaciones que se disparan de forma manual o automática. Consulta [Tickets, pipelines y orquestación](/es-ES/manual/conceptos/tickets/).
+**Pipeline**: Un flujo de trabajo DAG reutilizable de ejecuciones de agentes, scripts, enrutadores y aprobaciones que se disparan de forma manual o automática. Consulta [Tickets, pipelines y conversaciones hijas](/es-ES/manual/conceptos/tickets/).
+
+**Nodo de agente**: Un nodo de pipeline que contiene instrucciones, un modelo y skills a los que se vinculan los pasos que ejecutan agentes. Nunca se ejecuta por sí mismo. Consulta [Pipelines y disparadores](/es-ES/manual/guias/crear-pipeline/#definir-el-agente-que-ejecuta-un-paso).
 
 ## Seguridad y máquinas
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Aprobación permanente**: Una regla temporal y acotada de espacio que se crea al hacer clic en **Aprobar durante 8 horas** en una tarjeta de aprobación. Nunca anula **Denegar**.
 
-**Dial de autonomía**: Un ajuste por par (espacio, agente): **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**.
+**Dial de autonomía**: Un ajuste por espacio para sus agentes: **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**.
 
 **Sandbox**: Confinamiento a nivel de sistema operativo alrededor de los comandos de los agentes (Seatbelt en macOS, bubblewrap en Linux/WSL2). Sin uno, solo se inician las ejecuciones del propietario del servidor.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Modo código**: La herramienta `repl`, que ejecuta un script de JavaScript bloqueado para llamar a otras herramientas y devolver solo lo que necesita el agente. Consulta [Contexto de herramientas y modo código](/es-ES/manual/conceptos/modo-codigo/).
 
-**Herramienta directa**: Herramienta básica cuyo esquema completo viaja en cada petición (herramientas de archivos y de shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verbos de modo).
+**Herramienta directa**: Herramienta básica cuyo esquema completo viaja en cada petición (herramientas de archivos y de shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, verbos de modo).
 
 **Herramienta solo para scripts**: Herramienta a la que se llega solo desde dentro de un script `repl` cuando el modo código está disponible (si no, se carga en el primer uso).
 

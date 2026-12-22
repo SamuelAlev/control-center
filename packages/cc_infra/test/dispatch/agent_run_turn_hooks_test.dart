@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
@@ -100,7 +101,7 @@ void main() {
       claudeHook: claudeHook,
       readOnly: false,
       claudeTurnHooks: scripts,
-      agentId: 'a1',
+      runRole: RunRole.agent,
     ),
   ))!;
 

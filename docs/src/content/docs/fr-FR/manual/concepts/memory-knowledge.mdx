@@ -1,28 +1,26 @@
 ---
 title: Mémoire et intelligence du code
-description: Comment la mémoire de l’espace de travail (faits, politiques, blocs-notes) atteint les prompts des agents, et comment le graphe de code, le LSP, la recherche structurelle et le débogueur se complètent.
+description: Comment la mémoire de l’espace de travail (faits, politiques, notes de travail) et la mémoire de l’espace atteignent les prompts des agents, et comment le graphe de code, le LSP, la recherche structurelle et le débogueur se complètent.
 slug: fr-FR/manuel/concepts/memoire-et-connaissances
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center offre aux agents deux formes de connaissance durables : la **mémoire** (ce que votre équipe a décidé et appris) et l’**intelligence du code** (ce que votre code définit, appelle et compile).
 
-## Mémoire de l’espace de travail : faits, politiques et blocs-notes
+## Mémoire : faits, politiques, mémoire de l’espace et notes de travail
 
 | Couche | Rôle | Comment elle atteint le prompt |
 | --- | --- | --- |
 | **Faits** | Connaissances avec un score de confiance (conventions, résultats, décisions) | Recherchés via `search_memory` (plus une petite liste de mots-clés au moment de l’envoi) |
 | **Politiques** | Règles que les agents doivent suivre, regroupées par domaine | **Toutes les politiques actives** sont injectées dans chaque envoi, sans filtre |
-| **Mémoire de travail** | Bloc-notes privé de chaque agent | Injecté tel quel dans le prompt de cet agent |
+| **Mémoire de l’espace** | Un texte Markdown par espace, ainsi que les tickets et documents attachés, écrits par des personnes et des agents | Chaque exécution de l’espace le reçoit comme donnée : les 12 000 premiers caractères, ainsi que le titre, l’état et l’extrait de chaque pièce jointe que peut lire la personne à l’origine de l’exécution |
+| **Notes de travail** | Le bloc-notes d’une conversation (`get_my_notes`, `update_my_notes`), lu et écrit par l’agent de la conversation | Injectées telles quelles dans les exécutions de la conversation |
 
 - **Historique plutôt qu’écrasement :** contredire un fait remplace l’ancien au lieu de l’écraser, ce qui conserve une piste d’audit.
 - **Portée :** les domaines sont soit à l’échelle de l’espace de travail, soit limités à un dépôt (les faits propres à un dépôt sont mieux classés dans celui-ci).
-- **Préambule d’envoi :** inclut chaque politique active, le bloc-notes de l’agent et jusqu’à 5 faits correspondant aux mots-clés (~1 200 caractères, uniquement pour les tâches d’au moins 20 caractères). Les agents appellent `search_memory` pour un rappel hybride, par mots-clés et sémantique (le rappel sémantique exige que le modèle d’embedding soit installé *avant* l’écriture des faits).
-- **Qui écrit :** les agents écrivent via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` et `harmonize_memory`. Après un objectif vérifié ou un `/refine`, les **améliorations** proposées attendent l’approbation d’une personne.
-
-:::note[Autorisations de lecture de la mémoire]
-Les lectures de la mémoire sont fail-open par défaut : les entrées `memory_access_grant.*` absentes valent `read`, alors que les écritures de politiques (`propose_policy`) exigent un `write` explicite. Écrivez un droit `none` explicite si un rôle ne doit pas lire un domaine.
-:::
+- **Préambule d’envoi :** inclut chaque politique active, la mémoire de l’espace, les notes de travail de la conversation et jusqu’à 5 faits correspondant aux mots-clés (~1 200 caractères, uniquement pour les tâches d’au moins 20 caractères). Les agents appellent `search_memory` pour un rappel hybride, par mots-clés et sémantique (le rappel sémantique exige que le modèle d’embedding soit installé *avant* l’écriture des faits).
+- **Qui écrit :** les agents écrivent via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` et `harmonize_memory`. Après un objectif vérifié ou un `/refine`, les **améliorations** proposées attendent l’approbation d’une personne. La mémoire de l’espace s’écrit avec `update_space_memory`, `attach_to_space_memory` et `detach_from_space_memory`.
+- **Mémoire de l’espace contre mémoire de l’espace de travail :** les faits et politiques valent pour tout l’espace de travail ; la mémoire de l’espace retient ce dont un sujet a besoin à travers ses conversations. Voir [Conserver une mémoire de l’espace](/fr-FR/manuel/guides/espaces/#garder-une-mémoire-de-lespace).
 
 ## Intelligence du code : quatre outils complémentaires
 

@@ -58,7 +58,7 @@ class ReliabilityScore {
   /// Deterministic and pure. The score blends eval pass-rate and production
   /// success weighted by volume, penalized by sandbox violations, doom-loops,
   /// and negative feedback. The recommendation requires *both* a high score
-  /// AND a minimum evidence volume — an agent with no history is never
+  /// AND a minimum evidence volume — a model with no history is never
   /// recommended for act-freely (spec: the dial cites *why*).
   factory ReliabilityScore.compute(
     ReliabilityEvidence evidence, {
@@ -156,7 +156,8 @@ class ReliabilityScore {
   /// The evidence the score was computed from.
   final ReliabilityEvidence evidence;
 
-  /// Whether an agent may be set to [target] given this score (the dial gate):
+  /// Whether a space's autonomy may be set to [target] given this score (the
+  /// dial gate):
   /// [target] must be within the recommended ceiling.
   bool permits(AutonomyLevel target) => target.atMost(recommended);
 

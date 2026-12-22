@@ -254,20 +254,6 @@ class MemoryFactDao extends DatabaseAccessor<WorkspaceDatabase>
     workspaceId,
   )..where((t) => t.supersededBy.isNull())).watch();
 
-  /// Reads facts authored by a specific agent.
-  Future<List<MemoryFactsTableData>> getByAuthor(
-    String workspaceId,
-    String agentId,
-  ) =>
-      (select(memoryFactsTable)
-            ..where(
-              (t) =>
-                  t.workspaceId.equals(workspaceId) &
-                  t.authoredByAgentId.equals(agentId),
-            )
-            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
-          .get();
-
   /// Deletes a fact by id, scoped to [workspaceId] so one workspace can never
   /// delete another's fact. Its vector goes with it (`ON DELETE CASCADE`).
   Future<void> deleteById(String workspaceId, String id) => (delete(

@@ -3,15 +3,15 @@ title: MCP and built-in agent tools
 description: Complete catalog of MCP tools registered by cc_server plus built-in harness tools, mode allow-lists, and code mode restrictions.
 ---
 
-`cc_server` serves one MCP (JSON-RPC 2.0, `2024-11-05`) registry at `POST /mcp` and `GET /sse` on port `9030` (**184 tools** on a full server with code graph and code mode runner). External MCP servers appear in their own layers (`mcp__<name>__<tool>`) only to agent runs (never to external MCP tokens or paired devices).
+`cc_server` serves one MCP (JSON-RPC 2.0, `2024-11-05`) registry at `POST /mcp` and `GET /sse` on port `9030` (**179 tools** on a full server with code graph and code mode runner; `repl` is listed only to agent runs, so an external MCP client sees 178). External MCP servers appear in their own layers (`mcp__<name>__<tool>`) only to agent runs (never to external MCP tokens or paired devices).
 
 All workspace-scoped tools require **`workspace_id`** (global exceptions: `list_workspaces`, newsfeed tools; optional on `search_tool_bm25` / `list_my_tools`).
 
 ## Direct, script-only, and first-use tools
 
 When code mode (`repl`) is available:
-- **Direct (always sent):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus built-in `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, and active mode verbs (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Not callable from scripts (loaded on first use):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *with* `assignee`, and built-in `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Direct (always sent):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus `spawn_agent`, built-in `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, and active mode verbs (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; in Orchestrate mode also `agent_wait`).
+- **Not callable from scripts (loaded on first use):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *with* `assignee`, and built-in `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Script-only:** every other tool (including connected MCP servers). If scripts cannot run, they load on first use instead.
 
 ## MCP tool catalog
@@ -23,24 +23,35 @@ When code mode (`repl`) is available:
 | `search_tool_bm25` / `list_my_tools` | Keyword-search or list tools callable in the current mode |
 | `repl` | Run JavaScript calling `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | List workspaces (global; no `workspace_id`) |
-| `list_agents` | List registered agents in a workspace |
+| `list_models` | Models the workspace's runs may use, as `adapter/model` with effort levels |
 | `list_repos` | List registered repos (worktree paths for agent callers) |
 | `render_media` | Render an image, up to 4 video/animation frames, or up to 4 PDF pages |
 
-### Peer messaging, delegation, wakes, and goals
+### Child conversations, wakes, and goals
 
-*(Depth limit 3, cycle check, rate limit 10/min per pair, autonomy & budget caps.)*
+The child conversation tools act only on the caller's own conversation, its children and its parent, and take no conversation id. Children are addressed by title. *(Depth 2, 8 children not stopped per tree, 4 running per parent, 16,384-character messages, 10 messages per minute per pair.)*
 
 | Tool | Purpose |
 | --- | --- |
-| `send_to_agent` | One-way message (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Ask peer (`mode: wait` default 600s/max 1,800s, or `background`) |
-| `delegate_task` | Create tracked child ticket assigned to another agent |
-| `consult_agent` | Add best-matching specialist by skills and dispatch brief |
-| `agent_activity` | Read another agent's status/tool/messages without waking it |
+| `spawn_agent` | Start a child conversation in the background (`title`, `task`, `model?` as `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); returns its `title`, whether it is `queued` and a `note`; the child is addressed by title from then on. Defaults to the caller's model |
+| `agent_send` | Message a child by title, `all` your children, or your `parent` (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); an idle recipient is woken, a `progress` note wakes nobody; the result names each delivery by title (`injected`, `consumed`, `woken`, `queued` or `held`) |
+| `agent_wait` | Wait for children to settle or a message to arrive (`titles?`, `timeout_seconds` 1–240, default 120); ends with the messages, the children that `settled`, and those `held` because a person stopped them |
+| `agent_list` | Your child conversations: title, state, model, effort, task, unread messages, cost so far |
+| `agent_stop` | Stop a child of yours for good (`title`); it takes no more messages |
+| `agent_activity` | Read an agent's status, current tool, and last messages without waking it (`agent`: a child's title or `parent`, or `run_id`) |
 | `wake_me` | Schedule wake (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | List or cancel this agent's schedules/watches/pending wakes |
 | `goal_status` / `complete_goal` | Read active goal state, or submit done claim for verification |
+
+### Space memory
+
+Act only on the caller's own space; writes are workspace mutations under the space's guardrails.
+
+| Tool | Purpose |
+| --- | --- |
+| `read_space_memory` | The full memory text with its revision, and its attachments |
+| `update_space_memory` | Append to or replace the text (`mode`, `text`, `expected_revision`, required for a replace) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Attach or detach a ticket or document (at most 20) |
 
 ### Skills, plans, artifacts, and documents
 
@@ -49,10 +60,9 @@ When code mode (`repl`) is available:
 | `list_skills` / `create_skill` | List workspace skills or create from Markdown |
 | `install_skill` / `update_skill` | Install/update GitHub skill at pinned ref (scan-gated) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Check updates, verify hashes, or pin local skill in `skills-lock.json` |
-| `submit_plan` | Plan mode deliverable (`PlanDocument` in Plan Studio) |
-| `create_playbook` / `run_playbook` | Save or instantiate parameterized `{{param}}` plan template |
+| `submit_plan` | Plan mode deliverable: a plan in the conversation that a person approves, refines or rejects |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publish, revise, or read rich block artifacts |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Access workspace docs/canvases shared with the agent (`edit_document` requires `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Access workspace docs/canvases the run's person can open (`edit_document` requires `base_revision_id`) |
 
 ### Pull requests, stacks, and messaging
 
@@ -71,32 +81,32 @@ When code mode (`repl`) is available:
 Act as the requesting member (refused for unowned runs). Deleting/automation changes always ask every time (`controlPlaneDelete` / `automationChange`).
 
 - **Spaces & conversations:** `get_space` *(read)*, `create_space`, `update_space`, `share_space`, `delete_space` *(always asks)*, `create_conversation`, `update_conversation`.
-- **Runs:** `list_runs` *(read)*, `stop_run`, `pause_run` *(built-in only)*, `resume_run`, `message_agent_in_space`.
+- **Runs:** `list_runs` *(read)*, `stop_run`, `pause_run` *(built-in only)*, `resume_run`.
+- **Tickets:** `start_ticket_with_ai` (open a conversation in the ticket's space on the workspace default model).
 - **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(read)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(always ask)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(always ask)*; `list_pipeline_runs`, `get_pipeline_run` *(read)*; `start_pipeline`, `retry_pipeline_run`.
 - **Schedules:** `list_schedules` *(read)*, `save_schedule` *(always asks)*, `pause_schedule`, `delete_schedule` *(always asks)*.
 - **Navigation:** `show_in_app` (resolve an entity/settings page to an in-app link).
 
 ### Review, memory, governance, and code graph
 
-- **Review:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Review:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Memory:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Governance:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Governance:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Code graph (20 languages):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Tickets, pipelines, orchestration, newsfeed, environments, and rigs
+### Tickets, pipelines, newsfeed, environments, and rigs
 
-- **Tickets:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Teams & pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orchestration:** `propose_orchestration`.
+- **Tickets:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipelines:** `preview_trigger`, `submit_output`.
 - **Newsfeed (global):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Environments (agent runs only):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rigs (agent runs only):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Mode gating and approvals
 
-- **`chat`:** all tools. **`plan`:** read-only + memory/artifacts/docs/code-graph/wakes/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** review + comms + reads + full ticket verbs + `environment_status`/`environment_logs`. **`orchestrate`:** read/research + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** all tools. **`plan`:** read-only + memory/artifacts/docs/code-graph/wakes/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** review + comms + reads + full ticket verbs + `environment_status`/`environment_logs`. **`orchestrate`:** read/research, memory, code graph, the child conversation tools (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (into its own conversation) and the run tools every mode has (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); nothing that writes files, runs commands or changes tickets.
 - **Explicit `requiresApproval` tools:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **No tool exists for:** hiring/editing/firing agents, creating workspaces, managing projects, diagnostics (`doctor`), or reading calendar/meetings/transcripts.
+- **No tool exists for:** creating workspaces, managing projects, diagnostics (`doctor`), or reading calendar/meetings/transcripts.
 
 ## Built-in agent tools (harness only)
 
@@ -111,7 +121,6 @@ Not exposed over external MCP.
 | `bash_output` / `bash_kill` | `exec` | `handle` (max 4 concurrent background commands) | Script only |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Direct |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (follows network policy) | Script only |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direct |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 chars) | First use |
 | `search_tools` | `read` | `query`, `limit` (loads matched schemas) | Direct (if deferred exists) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Script only |
@@ -119,7 +128,6 @@ Not exposed over external MCP.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Script only |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapters: `dart`, `debugpy`, `lldb`, `delve` | Script only |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (4 images/cell max) | First use |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direct (vibe mode) |
 
 ### Code mode (`repl`) limits
 

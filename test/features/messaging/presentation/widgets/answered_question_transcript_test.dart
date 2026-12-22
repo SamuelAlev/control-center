@@ -18,12 +18,12 @@ Message _run(
   int at = 0,
   String spaceId = 'space',
   String conversationId = 'conversation',
-  String agentId = 'agent',
+  String senderId = 'agent',
 }) => Message(
   id: id,
   spaceId: spaceId,
   conversationId: conversationId,
-  senderId: agentId,
+  senderId: senderId,
   senderType: SenderType.agent,
   content: '',
   messageType: MessageType.agentTurn,
@@ -65,7 +65,7 @@ void main() {
       _run('first-run'),
       first,
       _run('second-run', at: 3),
-      _run('other-agent', at: 4, agentId: 'another-agent'),
+      _run('other-agent', at: 4, senderId: 'another-agent'),
       second,
     ]);
 
@@ -108,7 +108,7 @@ void main() {
   for (final foreign in [
     _run('foreign-space', spaceId: 'another-space'),
     _run('foreign-conversation', conversationId: 'another-conversation'),
-    _run('foreign-agent', agentId: 'another-agent'),
+    _run('foreign-agent', senderId: 'another-agent'),
   ]) {
     test('${foreign.id} cannot absorb an answered question', () {
       final answer = _question('question');

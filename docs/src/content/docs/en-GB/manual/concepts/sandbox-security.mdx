@@ -2,7 +2,7 @@
 title: Sandboxes and guardrails
 description: How independent containment layers limit an agent's blast radius, how the unified allow/ask/deny policy engine works, and how pushes go through Control Center.
 slug: en-GB/manual/concepts/sandbox-security
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 The security question for AI agents isn't *"is the agent trustworthy?"* — it's *"what is the blast radius when it makes a mistake?"* Control Center answers that with **independent layers**, so if one is unavailable, the others still hold.
@@ -15,7 +15,7 @@ At startup, `cc_server` picks one mode for the whole server:
 - **Off (`--sandbox off`):** server owner explicitly runs every member's agents unconfined on the host.
 - **Unavailable (`sandbox=unavailable`):** host has no backend (Windows, or Linux missing `bwrap`/`socat`). Only runs accountable to the **server owner** start; everyone else is refused before credentials are minted.
 
-Goal checks run inside a one-shot sandbox (stopping if none exists); goal reviews always run read-only with no `bash`, web, or subagents.
+Goal checks run inside a one-shot sandbox (stopping if none exists); goal reviews always run read-only with no `bash`, web, or child conversations.
 
 ## Always-on defense layers
 
@@ -23,7 +23,7 @@ Even without an OS sandbox, five boundaries hold on every host:
 
 1. **Isolated repo copies:** every space works in its own copy-on-write worktree (or `git worktree` on Windows), never your registered checkout.
 2. **File-tool path confinement:** built-in file tools resolve paths (symlinks included) against the worktree and attachments, blocking writes outside them.
-3. **Mode tool surface:** read-only modes (`plan`, `review`, `orchestrate`) strip mutating tools and deny mutating shell commands outright.
+3. **Mode tool surface:** read-only modes (`plan`, `review`, `orchestrate`) strip mutating tools and deny mutating shell commands outright. An Orchestrate conversation edits nothing itself; the child conversations it starts are ordinary Agent conversations under the same guardrails.
 4. **Unified guardrails:** every mutating tool call and script call passes one policy engine (allow / ask first / deny). Unanswered prompts deny automatically.
 5. **Brokered credentials & sanitised env:** per-run read-only GitHub tokens revoked on exit, plus stripped `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ An agent's `git` holds zero credentials, and its `gh` token is read-only. Every 
 
 ## Guardrails: one policy engine, 18 action classes
 
-Every mutating tool maps to one or more of 18 closed action classes (evaluated across **Space > Agent > Workspace > Mode preset > Built-in default**; specificity wins first, most-restrictive breaks ties):
+Every mutating tool maps to one or more of 18 closed action classes (evaluated across **Space > Workspace > Mode preset > Built-in default**; specificity wins first, most-restrictive breaks ties):
 
 | Default | Action classes |
 | --- | --- |

@@ -2,7 +2,7 @@
 title: Connecter des clients et des serveurs MCP
 description: Exposez les outils de Control Center via MCP aux éditeurs et aux CLI externes, et branchez à vos agents des serveurs MCP externes, de l'espace de travail ou personnels.
 slug: fr-FR/manuel/guides/serveur-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center fonctionne des **deux côtés** de MCP : il sert son propre registre d'outils aux clients externes (comme Claude Code ou des éditeurs), et il se connecte à des serveurs MCP tiers afin que vos agents puissent utiliser leurs outils.
@@ -48,6 +48,7 @@ Les outils des serveurs connectés apparaissent au harnais intégré comme à Cl
    - **HTTP / SSE :** URL et en-têtes secrets (les URL publiques fonctionnent immédiatement ; `localhost` et les adresses privées exigent l'approbation du **propriétaire du serveur**). Les serveurs personnels de membre n'acceptent qu'une URL, sauf si vous êtes propriétaire du serveur.
 2. Enregistrez puis vérifiez qu'il affiche **Connecté** avec un nombre d'outils. Les secrets sont en écriture seule et ne sont plus jamais affichés.
 3. **Connexion OAuth :** si un serveur à URL affiche **Autorisation requise**, cliquez sur **Se connecter**, approuvez dans le navigateur et collez le code renvoyé. (Les administrateurs se connectent aux serveurs d'espace de travail pour toutes les exécutions ; les connexions personnelles ne couvrent que vos exécutions.)
+4. **Client OAuth (uniquement si la connexion est refusée) :** certains serveurs n'acceptent que les clients enregistrés auprès d'eux à l'avance. Enregistrez une application OAuth auprès du fournisseur, autorisez l'**URI de redirection** affiché par l'éditeur, puis modifiez le serveur et saisissez l'**Identifiant client** (et le **Secret client**, si le fournisseur en a émis un) sous **Avancé**. Le secret est en écriture seule : il peut être saisi, mais il n'est jamais réaffiché, et changer de client déconnecte le serveur.
 
 ## Guides connexes
 

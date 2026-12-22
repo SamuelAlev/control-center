@@ -20,18 +20,19 @@ class ConsolidateMemoryTool extends McpTool {
   String get description =>
       'Runs a memory consolidation pass ("sleep"): evicts expired/overflowing '
       'hot working-memory items and rolls durable ones into long-term facts '
-      '(with conflict detection). Scope to one agent with "agent_id" or run for '
-      'the whole workspace.';
+      '(with conflict detection) for one conversation: the one named by '
+      '"conversation_id", else the one this run works in, else (outside a '
+      'run) the whole workspace.';
 
   @override
   Map<String, dynamic> get inputSchema => {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'The workspace ID.'},
-      'agent_id': {
+      'conversation_id': {
         'type': 'string',
         'description':
-            'Optional: consolidate only this agent\'s working memory.',
+            "Optional: consolidate only this conversation's working memory.",
       },
     },
     'required': ['workspace_id'],
@@ -40,7 +41,7 @@ class ConsolidateMemoryTool extends McpTool {
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
-      'agent_id': ArgShape.string,
+      'conversation_id': ArgShape.string,
     });
     if (wrongType != null) {
       return CallResult.error(McpTool.missingArgument(wrongType));
@@ -49,13 +50,13 @@ class ConsolidateMemoryTool extends McpTool {
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'] as String?;
     final report = await _service.sleep(
       workspaceId: workspaceId,
-      agentId: agentId,
+      conversationId: arguments['conversation_id'] as String?,
     );
     return CallResult.success(
       jsonEncode({
+        'conversation_id': report.conversationId,
         'items_considered': report.itemsConsidered,
         'facts_created': report.factsCreated,
         'facts_updated': report.factsUpdated,

@@ -2,7 +2,7 @@
 title: Møter og kalender
 description: Hvordan lokal opptak av møter, transkripsjon og talerlabeller fungerer, hvor data forlater maskinen, og hvordan Google Kalender holdes synkronisert.
 slug: nb-NO/handbok/konsepter/moter
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Et **møte** er en innspilt, transkribert samtale med notater, handlingspunkter og beslutninger. En **kalenderhendelse** er en planlagt avtale synkronisert fra Google Kalender. Du kan koble dem sammen, selv om de forblir separate poster i ett arbeidsområde.
@@ -16,6 +16,7 @@ Lydopptak, ekkokansellering (skrivebord), tale-til-tekst, talerseparering (**dia
 :::
 
 - **Tokanalsopptak:** mikrofonen din (`You`) og systemlyden (`Others`) tas opp hver for seg via driverløse OS-API-er (Core Audio-taps på macOS, WASAPI-loopback på Windows, PipeWire/PulseAudio på Linux). I nettleseren deler du en fane eller skjerm med lyd påslått.
+- **Inndataprofil:** **Innstillinger → Deg → Lyd** bestemmer hvordan mikrofonen behandles før tale transkriberes, både for møter og diktering. **Stemmeisolering** (standard) fjerner det denne datamaskinen spiller av inn i mikrofonen og demper musikk, video og annen lyd under stemmen din; **Studio** bruker ingen behandling; **Egendefinert** setter ekkofjerning og støyundertrykking én for én. En stemme fra en TV eller en annen person i rommet, som høres mens du er stille, regnes fortsatt som tale og kan transkriberes.
 - **Talemodeller:** lastes ned ved første oppstart og lastes inn når serveren starter (start på nytt etter bytte i **Innstillinger → Server → Stemme- og møtemodeller**): Parakeet TDT 0.6B v3 (standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) eller Whisper base.en (~198 MB).
 - **Stemmeprofiler:** når du gir en taler nytt navn, kan stemmeavtrykket lagres for automatisk gjenkjenning i fremtidige møter i arbeidsområdet.
 - **Lagring:** rålyd lagres under `<dataDir>/meetings/<meetingId>/` uten automatisk sletting. Agenter har ingen verktøy for å lese møter direkte; beslutninger når dem bare hvis de legges til i minnet.
@@ -37,4 +38,4 @@ Kalenderkontoer tilhører ett arbeidsområde og ett medlem (flere Google-kontoer
 ## Beslektede konsepter
 
 - [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
-- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
+- [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/)

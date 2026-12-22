@@ -24,27 +24,21 @@ class WatchdogContext {
 /// (cache-free) system prompt.
 const int _maxFileBytes = 16 * 1024;
 
-/// Loads the advisor's on-disk context from the working tree and the agent
-/// config dir.
+/// Loads the advisor's on-disk context from the working tree.
 ///
-/// - **attention**: `WATCHDOG.md` found at `<cwd>/WATCHDOG.md`,
-///   `<cwd>/.agents/WATCHDOG.md` and `<agentConfigDir>/WATCHDOG.md`
-///   (concatenated, first-listed first, each path read once).
+/// - **attention**: `WATCHDOG.md` found at `<cwd>/WATCHDOG.md` and
+///   `<cwd>/.agents/WATCHDOG.md` (concatenated, first-listed first, each path
+///   read once).
 /// - **projectContext**: `AGENTS.md` then `CLAUDE.md` at the repo root (`cwd`).
 ///
 /// Missing/oversized/unreadable files are skipped; never throws. Returns
 /// [WatchdogContext.none] when nothing relevant is on disk.
-Future<WatchdogContext> loadWatchdogContext(
-  String? cwd, {
-  String? agentConfigDir,
-}) async {
+Future<WatchdogContext> loadWatchdogContext(String? cwd) async {
   final attentionPaths = <String>[
     if (cwd != null && cwd.isNotEmpty) ...[
       p.join(cwd, 'WATCHDOG.md'),
       p.join(cwd, '.agents', 'WATCHDOG.md'),
     ],
-    if (agentConfigDir != null && agentConfigDir.isNotEmpty)
-      p.join(agentConfigDir, 'WATCHDOG.md'),
   ];
   final conventionPaths = <String>[
     if (cwd != null && cwd.isNotEmpty) ...[

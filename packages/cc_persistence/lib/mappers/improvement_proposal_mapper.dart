@@ -30,7 +30,6 @@ class ImprovementProposalMapper {
       return ImprovementProposal(
         id: row.id,
         workspaceId: row.workspaceId,
-        agentId: row.agentId,
         spaceId: row.spaceId,
         conversationId: row.conversationId,
         goalId: row.goalId,
@@ -72,7 +71,6 @@ class ImprovementProposalMapper {
   ) => ImprovementProposalsTableCompanion(
     id: Value(proposal.id),
     workspaceId: Value(proposal.workspaceId),
-    agentId: Value(proposal.agentId),
     spaceId: Value(proposal.spaceId),
     conversationId: Value(proposal.conversationId),
     goalId: Value(proposal.goalId),

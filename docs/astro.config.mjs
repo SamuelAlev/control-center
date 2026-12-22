@@ -255,7 +255,7 @@ export default defineConfig({
             {
               label: "docs.sidebar.guidesAgentsAndCode",
               items: [
-                { label: "docs.sidebar.guidesCreateAgent", slug: "manual/guides/create-agent" },
+                { label: "docs.sidebar.guidesChooseModel", slug: "manual/guides/choose-a-model" },
                 { label: "docs.sidebar.guidesParallelAgents", slug: "manual/guides/parallel-agents" },
                 { label: "docs.sidebar.guidesReviewMergePr", slug: "manual/guides/review-merge-pr" },
                 { label: "docs.sidebar.guidesAddRepos", slug: "manual/guides/add-repos" },
@@ -270,7 +270,6 @@ export default defineConfig({
             {
               label: "docs.sidebar.guidesAutomation",
               items: [
-                { label: "docs.sidebar.guidesPlanStudio", slug: "manual/guides/plan-studio" },
                 { label: "docs.sidebar.guidesPursueGoal", slug: "manual/guides/pursue-a-goal" },
                 { label: "docs.sidebar.guidesSchedulesWakes", slug: "manual/guides/schedules-and-wakes" },
                 { label: "docs.sidebar.guidesCreatePipeline", slug: "manual/guides/create-pipeline" },

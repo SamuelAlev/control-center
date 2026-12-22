@@ -1,71 +1,94 @@
 ---
-title: Exécuter des agents en parallèle et ensemble
-description: Évitez les collisions de fichiers avec des espaces séparés, laissez les agents se demander du travail et se le déléguer, ou dirigez des travailleurs en arrière-plan avec /vibe.
+title: Travailler avec les sous-conversations et les espaces parallèles
+description: Répartissez le travail entre des espaces, laissez l’agent d’une conversation démarrer des sous-conversations, suivez leurs messages et rapports, écrivez-leur, et arrêtez-les ou fermez-les.
 slug: fr-FR/manuel/guides/agents-en-parallele
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Comme chaque espace reçoit sa propre copie isolée et sa propre branche de vos dépôts, **l'espace est l'unité d'isolation**, et non l'agent.
-
-- **Espaces différents** = copies de travail et branches séparées (sûr pour les modifications parallèles).
-- **Même espace** = copie de travail et branche partagées (bon pour collaborer, par exemple lorsqu'un agent modifie pendant qu'un autre relit ; les écritures simultanées sur un même fichier s'écrasent mutuellement).
+Chaque espace reçoit sa propre copie et sa propre branche de vos dépôts, si bien que **l’espace est l’unité d’isolation**. Dans un même espace, l’agent d’une conversation peut confier des parties d’une tâche à des **sous-conversations** qui s’exécutent à côté d’elle sur la même copie de travail. Une sous-conversation est une conversation ordinaire, avec son propre agent, sa tâche, son modèle et son historique ; elle apparaît imbriquée sous la conversation qui l’a démarrée.
 
 ## Choisir le bon modèle
 
 | Objectif | Utiliser |
 | --- | --- |
 | Tâches de code indépendantes menées en même temps | **Espaces séparés**, un par tâche |
-| Deux agents qui discutent ou modifient et relisent une même modification | **Un seul espace**, en mentionnant les deux avec `@` |
-| Un agent qui dirige plusieurs sous-tâches parallèles | **Mode vibe** (`/vibe`) |
-| Flux à répartition fixe (par exemple revue de PR) | Un [pipeline](/fr-FR/manuel/guides/creer-pipeline/) ou une [orchestration](/fr-FR/manuel/guides/plan-studio/) |
+| Une tâche avec des parties exécutables en parallèle (recherche, modifications par paquet, second avis) | **Sous-conversations**, démarrées par l’agent d’une conversation |
+| Deux sujets sur la même copie de travail | **Deux conversations** dans un même espace (les écritures simultanées dans un même fichier s’écrasent mutuellement) |
+| Un agent qui se contente de découper le travail et de le suivre | Une conversation en mode **Orchestration** |
+| Une répartition fixe que vous relancez encore et encore | Un [pipeline](/fr-FR/manuel/guides/creer-pipeline/) |
 
-Surveillez tout ce qui s'exécute dans l'espace de travail dans **Observabilité → En direct**, où vous pouvez inspecter les transcriptions et arrêter des exécutions individuelles.
+Les collisions entre espaces apparaissent comme des conflits de fusion Git ordinaires lors de la fusion de la seconde pull request. Vérifiez ce qu’un changement touche avec le [graphe de code](/fr-FR/manuel/guides/ajouter-des-depots/#rechercher-du-code-avec-le-graphe-de-code) avant de le découper.
 
-### Éviter les conflits de fusion
+## Demander des sous-conversations
 
-Donnez à chaque agent un module ou un périmètre de fichiers distinct, et vérifiez d'abord les dépendances avec le [graphe de code](/fr-FR/manuel/guides/ajouter-des-depots/#rechercher-du-code-avec-le-graphe-de-code). Les collisions entre espaces apparaissent comme des conflits de fusion Git classiques lors de la fusion de la seconde PR.
+Dites comment découper le travail, et l’agent appelle `spawn_agent` une fois par partie :
 
-## Agents qui se demandent et se délèguent du travail
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Les agents n'ont pas à interroger en boucle ni à attendre sans rien faire leurs coéquipiers. Lorsqu'un agent a besoin d'aide, il appelle :
+Chaque sous-conversation reçoit :
 
-- **`ask_agent` :** attend une réponse (600 s par défaut, 1 800 s au maximum) ou s'exécute **en arrière-plan**. Une fois terminé (ou en échec ou expiré après 24 h), le demandeur est relancé une fois avec le résultat.
-- **`consult_agent` :** ajoute à l'espace le spécialiste le mieux adapté selon ses compétences et lui envoie une consigne.
-- **`request_peer_review` :** demande un second avis sur un constat de revue.
-- **`send_to_agent` :** envoie un message à sens unique.
-- **`delegate_task` :** crée un ticket enfant suivi, assigné à un autre agent, et relance le délégant lorsqu'il atteint un état final.
-- **`agent_activity` :** consulte ce qu'un autre agent fait, sans le relancer.
+- un **titre** (`Scout the callers`, `Migrate billing`), unique parmi les sous-conversations d’une même conversation ;
+- sa **tâche**, rédigée par l’agent qui l’a démarrée pour qu’elle n’ait besoin de rien d’autre pour commencer ;
+- un **modèle** et un **effort**, ceux de son parent sauf si l’agent en désigne un autre (`list_models` indique ce que l’espace de travail peut exécuter) ;
+- les compétences que l’agent sélectionne et, facultativement, des outils en **lecture seule**.
 
-Affichez et annulez les demandes en attente dans la section **Général → Demandes** de la conversation (**Annuler la demande** empêche de relancer le demandeur ; cela n'arrête pas l'exécution du répondant).
+Une sous-conversation travaille sur la même copie de travail et la même branche que son parent, agit pour la même personne, et ne dispose jamais de plus d’outils que son parent. Donnez à chacune ses propres fichiers, ou rendez-la en lecture seule, afin qu’elles ne s’écrasent pas mutuellement.
 
-**Limites imposées par le serveur :**
+En mode **Orchestration**, l’agent ne modifie rien lui-même : il découpe le travail en sous-conversations, les suit et vous rend compte. Ses sous-conversations modifient comme d’habitude.
+
+## Suivre le travail
+
+- **Dans la barre latérale :** les sous-conversations apparaissent sous leur parent, en retrait, chacune avec un indicateur d’activité pendant son exécution et son propre compteur de messages non lus. Une sous-conversation arrêtée est estompée. Repliez une conversation pour masquer ses sous-conversations ; une conversation repliée indique combien d’entre elles sont en cours.
+- **Dans le fil du parent :** les messages échangés entre les deux apparaissent sous forme de lignes compactes (expéditeur, destinataire et type : **Question**, **Réponse**, **Progression** ou **Rapport**), désignées par le titre de la conversation. Cliquez sur le titre de l’autre extrémité pour l’ouvrir.
+- **Dans la section Agents** du panneau **Général** d’une conversation : l’agent propre à la conversation, puis ses sous-conversations directes avec leur état (en cours, en file d’attente, en attente, suspendue, inactive ou arrêtée), leur modèle, leur effort et leur tâche. L’en-tête de l’onglet d’une sous-conversation affiche le même état et la raison de l’attente. Sur le téléphone, la vue de progression de la conversation les liste de la même façon. Cliquez sur une sous-conversation pour l’ouvrir dans son propre onglet.
+- **Sur la [page Exécutions](/fr-FR/manuel/guides/gerer-couts/#trouver-une-exécution) :** chaque exécution porte le chemin de sa conversation, comme `Release prep › Scout the callers`. Filtrez pour n’afficher que les sous-conversations d’une conversation.
+
+Lorsque l’agent d’une sous-conversation a terminé le travail que son parent lui avait confié, sa réponse finale parvient au parent sous forme de **Rapport** et réveille l’agent du parent. Une sous-conversation adresse ses questions à son parent.
+
+Un message adressé à une sous-conversation n’est considéré comme remis que lorsqu’une de ses exécutions le prend en charge. Jusque-là, la sous-conversation indique pourquoi :
+
+- **En file d’attente :** sa conversation parente exécute déjà quatre sous-conversations ; elle démarre quand l’une d’elles se termine.
+- **En attente :** son exécution attend quelque chose qui se libère seul ou expire, comme le budget de l’espace de travail, la reprise en main du worktree par une personne ou un plafond de débit. La raison s’affiche sous son état.
+- **Suspendue :** une personne l’a arrêtée, et rien ne s’exécute tant que quelqu’un n’y écrit pas ou ne reprend son travail suspendu.
+
+Si la première exécution d’une sous-conversation, ou un message qui lui est adressé, se termine sans exécution (il a expiré ou il a été refusé), la sous-conversation reste inactive et sa conversation parente reçoit un rapport indiquant qu’elle n’a pas démarré ou n’a pas lu le message.
+
+## Écrire dans une sous-conversation
+
+Une sous-conversation s’ouvre comme un onglet de discussion ordinaire. Son en-tête affiche le titre du parent (cliquez dessus pour ouvrir le parent), la tâche de la sous-conversation épinglée en haut, et **Fermer**. Vous pouvez y écrire, relancer un tour en échec, changer son modèle et la renommer. Elle est toujours en mode Agent. Une exécution que vous démarrez dans une sous-conversation n’envoie pas de rapport au parent : vous parlez à la sous-conversation.
+
+## Arrêter ou fermer une sous-conversation
+
+- **Arrêter son exécution :** cliquez sur **Arrêter** sur sa ligne dans la section **Agents**, ou sur le bouton d’arrêt de son onglet. L’exécution se termine et la sous-conversation reste ouverte ; elle attend que quelqu’un y écrive.
+- **La fermer :** cliquez sur **Fermer** dans l’en-tête de son onglet. Son exécution s’arrête, ses relances en attente sont annulées et son parent ne peut plus y écrire. Y écrire plus tard la rouvre, tant que la racine a de la place pour une autre sous-conversation.
+- **Tout ce qui se trouve sous une conversation :** arrêtez l’exécution du parent. Les exécutions de chaque sous-conversation en cours ou en file d’attente sous lui s’arrêtent aussi ; les sous-conversations restent, inactives, avec ce qu’elles savent. Rien ne les réveille tant que vous n’y écrivez pas.
+
+Une sous-conversation s’archive avec la conversation au sommet de son arbre, jamais seule. Archiver l’arbre, ou son espace, arrête chacune de ses exécutions (l’exécution affiche **Arrêtée : sa conversation a été archivée** sur la page Exécutions, et non comme un échec).
+
+## Limites
+
+Le serveur applique ces limites :
 
 | Limite | Valeur |
 | --- | --- |
-| Profondeur de chaîne maximale pour les demandes et délégations | 3 |
-| Demandes en attente par agent demandeur / par agent cible | 10 / 20 |
-| Messages entre n'importe quelle paire d'agents | 10 par minute |
-
-La délégation bloque aussi les cycles et n'accorde jamais plus d'autonomie ou de budget que n'en détient l'agent délégant.
-
-## Diriger des travailleurs en arrière-plan (`/vibe`)
-
-En **mode vibe** (adaptateur intégré uniquement), l'agent de la conversation devient un **directeur** doté d'outils en lecture seule et de cinq verbes de travailleur. Il rédige les consignes et vérifie les fichiers modifiés, pendant que jusqu'à **8 travailleurs en arrière-plan** effectuent les modifications.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Les travailleurs démarrent sans historique de conversation : de bonnes consignes nomment donc les fichiers et commandes exacts, ainsi que ce que signifie « terminé ». Les travailleurs se terminent à la fin de l'exécution et suivent les mêmes garde-fous et invites d'approbation. Pour les étapes séquentielles qui dépendent les unes des autres, utilisez plutôt un [pipeline](/fr-FR/manuel/guides/creer-pipeline/) ou [Plan Studio](/fr-FR/manuel/guides/plan-studio/).
+| Imbrication | Une conversation démarre des sous-conversations ; une sous-conversation peut à son tour en démarrer, sans aller plus profond |
+| Sous-conversations ouvertes | 8 par arbre, non fermées |
+| Exécutions simultanées | 4 par parent ; les autres attendent en file |
+| Longueur d’un message | 16 384 caractères |
+| Messages entre deux conversations | 10 par minute |
+| Messages dans un arbre | 100 entre le message d’une personne dans l’une de ses conversations et le suivant |
 
 ## Guides connexes
 
+- [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/)
 - [Espaces et conversations](/fr-FR/manuel/guides/espaces/)
-- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
 - [Planifications et relances sur événement](/fr-FR/manuel/guides/planifications-relances/)
 - [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
 
 ## Concepts connexes
 
 - [Comment fonctionnent les agents](/fr-FR/manuel/concepts/modele-agent/)
-- [Tickets, pipelines et orchestration](/fr-FR/manuel/concepts/tickets/)
+- [Tickets, pipelines et sous-conversations](/fr-FR/manuel/concepts/tickets/)

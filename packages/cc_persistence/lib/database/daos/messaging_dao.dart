@@ -84,7 +84,7 @@ class MessagingDao extends DatabaseAccessor<WorkspaceDatabase>
               (t) =>
                   t.objectType.equals('space') &
                   t.objectId.equals(spaceId) &
-                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectType.equals('user') &
                   t.subjectRelation.equals('') &
                   t.relation.isIn(const [
                     'owner',
@@ -664,25 +664,49 @@ LIMIT 1
             .toList(growable: false),
       );
 
-  /// Id of the newest live, non-compacted agent turn.
+  /// Ids and senders of the newest live, non-compacted agent turns, newest
+  /// first, at most `LIMIT ?`.
   ///
-  /// The run digest reads that one row's transcript. This statement does not.
-  static const latestContextAgentTurnIdSql = '''
-SELECT id
+  /// The run digest reads one of these rows' transcript (the newest its
+  /// reader may read). This statement does not.
+  static const latestContextAgentTurnsSql =
+      '''
+SELECT id, sender_id
 FROM conversation_messages
 WHERE conversation_id = ? AND reverted = 0 AND compacted = 0
   AND message_type = 'agent_turn'
+  AND $notCheckerTurnSql
 ORDER BY created_at DESC, rowid DESC
-LIMIT 1
+LIMIT ?
 ''';
 
-  /// Null when the conversation has no live agent turn.
-  Future<String?> latestContextAgentTurnId(String conversationId) =>
+  /// A turn not written by the conversation's checker run: a checker turn
+  /// carries `run_role: 'checker'` in its metadata.
+  static const notCheckerTurnSql =
+      "coalesce(json_extract(list_metadata, '\$.run_role'), 'agent') "
+      "<> 'checker'";
+
+  /// Empty when the conversation has no live agent turn.
+  Future<List<({String id, String senderId})>> latestContextAgentTurns(
+    String conversationId, {
+    required int limit,
+  }) =>
       customSelect(
-        latestContextAgentTurnIdSql,
-        variables: [Variable.withString(conversationId)],
+        latestContextAgentTurnsSql,
+        variables: [
+          Variable.withString(conversationId),
+          Variable.withInt(limit),
+        ],
         readsFrom: {conversationMessagesTable},
-      ).getSingleOrNull().then((row) => row?.read<String>('id'));
+      ).get().then(
+        (rows) => [
+          for (final row in rows)
+            (
+              id: row.read<String>('id'),
+              senderId: row.read<String>('sender_id'),
+            ),
+        ],
+      );
 
   /// Queued steering cards in one conversation, without other rows' transcripts.
   ///
@@ -741,10 +765,9 @@ LIMIT 1
   /// Every held steering card of this workspace (`steer_state = 'held'`),
   /// across its conversations: the boot sweep of a usage-limit pause's
   /// cards. Held cards are few; the scan runs once per boot.
-  Future<List<ConversationMessagesTableData>> heldSteeringMessages() =>
-      (select(
-        conversationMessagesTable,
-      )..where((t) => t.steerState.equals('held'))).get();
+  Future<List<ConversationMessagesTableData>> heldSteeringMessages() => (select(
+    conversationMessagesTable,
+  )..where((t) => t.steerState.equals('held'))).get();
 
   /// Every queued or held steering card [senderId] wrote in this
   /// workspace, across its conversations: what a person's removal from the
@@ -813,19 +836,21 @@ LIMIT 1
     readsFrom: {conversationMessagesTable},
   ).getSingleOrNull().then((row) => row?.read<String>('content'));
 
-  /// Content of the newest live reply from one agent.
+  /// Content of the newest live reply from the conversation's agent.
   ///
   /// Pipeline harvest uses this when a run ends without `submit_output`.
   /// The row's transcript stays on disk. Only what the agent SAID counts: a
   /// row one of its tools posted in its name (the announcement of a published
   /// artifact, a review finding, a plan card) lands after the turn it was
   /// called from and is not the answer.
-  static const latestAgentContentSql = '''
+  static const latestAgentContentSql =
+      '''
 SELECT id, content
 FROM conversation_messages
 WHERE conversation_id = ? AND reverted = 0
-  AND sender_type = 'agent' AND sender_id = ?
+  AND sender_type = 'agent'
   AND message_type IN ('text', 'agent_turn')
+  AND $notCheckerTurnSql
 ORDER BY created_at DESC, rowid DESC
 LIMIT 1
 ''';
@@ -854,18 +879,13 @@ ORDER BY s.seq
 
   /// The newest live reply's final answer: what it said after its last tool
   /// call, or everything it said when that is nothing (a turn with no tool
-  /// call, or one without a stored transcript). Null when [agentId] has no
-  /// live message in the conversation.
-  Future<String?> latestAgentContent(
-    String conversationId,
-    String agentId,
-  ) async {
+  /// call, or one without a stored transcript). Null when the conversation's
+  /// agent has no live message in it; its checker's turns are not its
+  /// answer.
+  Future<String?> latestAgentContent(String conversationId) async {
     final row = await customSelect(
       latestAgentContentSql,
-      variables: [
-        Variable.withString(conversationId),
-        Variable.withString(agentId),
-      ],
+      variables: [Variable.withString(conversationId)],
       readsFrom: {conversationMessagesTable},
     ).getSingleOrNull();
     if (row == null) {
@@ -1016,42 +1036,36 @@ ORDER BY s.seq
   /// transaction. A principal who may already post there (`owner`, `editor`,
   /// `participant`) is left as they are, so a seat never downgrades anyone;
   /// one who may only read (`viewer`) has that tuple replaced by the seat.
-  Future<void> insertParticipant(RebacTuplesTableCompanion entry) =>
-      transaction(() async {
-        final subjectRelation = entry.subjectRelation.present
-            ? entry.subjectRelation.value
-            : '';
-        Expression<bool> sameSubject($RebacTuplesTableTable t) =>
-            t.workspaceId.equals(entry.workspaceId.value) &
-            t.objectType.equals('space') &
-            t.objectId.equals(entry.objectId.value) &
-            t.subjectType.equals(entry.subjectType.value) &
-            t.subjectId.equals(entry.subjectId.value) &
-            t.subjectRelation.equals(subjectRelation);
-        final posts =
-            await (select(rebacTuplesTable)
-                  ..where(
-                    (t) =>
-                        sameSubject(t) &
-                        t.relation.isIn(const [
-                          'owner',
-                          'participant',
-                          'editor',
-                        ]),
-                  )
-                  ..limit(1))
-                .getSingleOrNull();
-        if (posts != null) {
-          return;
-        }
-        await (delete(
-          rebacTuplesTable,
-        )..where((t) => sameSubject(t) & t.relation.equals('viewer'))).go();
-        await into(rebacTuplesTable).insert(
-          entry,
-          mode: InsertMode.insertOrIgnore,
-        );
-      });
+  Future<void> insertParticipant(
+    RebacTuplesTableCompanion entry,
+  ) => transaction(() async {
+    final subjectRelation = entry.subjectRelation.present
+        ? entry.subjectRelation.value
+        : '';
+    Expression<bool> sameSubject($RebacTuplesTableTable t) =>
+        t.workspaceId.equals(entry.workspaceId.value) &
+        t.objectType.equals('space') &
+        t.objectId.equals(entry.objectId.value) &
+        t.subjectType.equals(entry.subjectType.value) &
+        t.subjectId.equals(entry.subjectId.value) &
+        t.subjectRelation.equals(subjectRelation);
+    final posts =
+        await (select(rebacTuplesTable)
+              ..where(
+                (t) =>
+                    sameSubject(t) &
+                    t.relation.isIn(const ['owner', 'participant', 'editor']),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (posts != null) {
+      return;
+    }
+    await (delete(
+      rebacTuplesTable,
+    )..where((t) => sameSubject(t) & t.relation.equals('viewer'))).go();
+    await into(rebacTuplesTable).insert(entry, mode: InsertMode.insertOrIgnore);
+  });
 
   /// Inserts a message and folds it into its conversation's activity row,
   /// in one transaction.

@@ -1,0 +1,76 @@
+---
+title: Modell und Aufwand wählen
+description: Wähle das Modell und den Aufwand, mit denen eine Unterhaltung läuft, ändere beides während der Unterhaltung und lege den Standard des Arbeitsbereichs sowie das Modell für kurze Aufgaben fest.
+slug: de-DE/handbuch/anleitungen/modell-und-aufwand
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Jede Unterhaltung läuft mit einem **Modell** und einem **Aufwand**. Das Modell stammt von einem verbundenen Anbieter und läuft auf einem Ausführungsweg (**Control Center (integriert)** oder **Claude Code**); der Aufwand ist eine der Stufen, die dieses Modell akzeptiert. Anweisungen kommen aus deinen Nachrichten, dem Bereichs-Gedächtnis und den Skills des Arbeitsbereichs.
+
+## Bevor du anfängst
+
+- Verbinde einen Modellanbieter unter **Einstellungen → Server → Modellanbieter** oder installiere die CLI von Claude Code auf dem Server-Rechner. Siehe [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/).
+- Die Modellliste zeigt nur Modelle von Anbietern, die der Arbeitsbereich erlaubt.
+
+## Wenn noch kein Modell laufen kann
+
+Du kannst eine Unterhaltung öffnen und eine Nachricht schreiben, bevor im Arbeitsbereich ein Modell laufen kann, aber dann kann noch kein Agent sie beantworten. Solange der Server für den Arbeitsbereich kein Modell auflistet (kein Anbieter verbunden, die Claude-Code-CLI auf dem Server nicht installiert oder kein Modell, das der Arbeitsbereich erlaubt):
+
+- Ein Hinweis über dem Eingabefeld sagt das, und das Modellfeld zeigt **Bei einem Anbieter anmelden**.
+- Der Senden-Button ist deaktiviert. Dein Entwurf bleibt erhalten.
+- Der Server-Besitzer kann auf das Modellfeld oder auf **Anbieter öffnen** klicken, um zu **Einstellungen → Server → Modellanbieter** zu gelangen und sich dort anzumelden.
+- Alle anderen sehen **Kein Modell verfügbar** und werden gebeten, den Server-Besitzer sich bei einem Anbieter anmelden zu lassen, denn nur der Server-Besitzer kann Anbieter verbinden.
+- Der Hinweis verschwindet von selbst, ohne Neustart, sobald ein Modell aufgelistet ist: wenn du aus den Einstellungen zurückkommst, wenn du zur App zurückwechselst oder wenn du auf **Erneut prüfen** klickst.
+
+Auf dem Telefon nennt derselbe Hinweis die Desktop- oder Web-Seite, auf der man sich anmelden muss, weil das Telefon keine Seite für Anbieter hat, und bietet **Erneut versuchen** an.
+
+Kann der Server die Modellliste eines Anbieters gerade nicht lesen, sagt der Hinweis stattdessen, dass die Liste nicht gelesen werden konnte. Dann wird nichts blockiert: Du kannst weiterhin senden, und **Erneut prüfen** (oder **Erneut versuchen** unter **Modell und Aufwand**) liest die Liste erneut ein.
+
+Claude Code zeigt die Modelle an, die seine CLI auf dem Server meldet. Kann der Server diese Liste nicht lesen (die CLI antwortet darauf nicht), bietet Claude Code seine Modellfamilien (Opus, Sonnet, Haiku und Fable) ohne Aufwandsstufen an. Ein Claude-Code-Modell, das bereits an einer Unterhaltung oder als Standard eingestellt ist, bleibt in Gebrauch, und der Lauf selbst zeigt, ob Claude Code es ausführen kann. Darunter zeigt **Modell und Aufwand** dann an, dass die Modelle von Claude Code nicht gelesen werden konnten, mit **Erneut versuchen**, um sie erneut zu lesen. Die Liste wird außerdem erneut gelesen, wenn du **Modell und Aufwand** öffnest oder zur App zurückwechselst, sodass sie die echten Modelle zeigt, sobald die CLI antwortet (etwa nachdem du dich bei ihr angemeldet hast).
+
+## Das Modell für eine Unterhaltung wählen
+
+1. Klicke in der Werkzeugleiste des Eingabefelds auf das Modellfeld neben der Modus-Auswahl.
+2. Suche in **Modell und Aufwand** oder blättere durch die Liste. Die Modelle sind nach Ausführungsweg gruppiert.
+3. Bewege den Regler **Aufwand**. Er zeigt die Stufen des markierten Modells und ist bei einem Modell ohne Stufen ausgeblendet.
+4. Drücke `Enter` oder klicke auf **Anwenden**.
+
+Wähle **Standard des Workspace verwenden**, um die eigene Wahl der Unterhaltung zu verwerfen und stattdessen dem Standard des Arbeitsbereichs zu folgen. Die Option wird nicht angeboten, wenn der Server den Standard nicht ausführen kann.
+
+Eine neue Unterhaltung startet mit dem Modell, das du zuletzt in diesem Arbeitsbereich gewählt hast, oder mit dem Standard des Arbeitsbereichs, wenn du noch keines gewählt hast. Gibt es beides nicht, öffnet das Senden zuerst **Modell und Aufwand** und behält deinen Entwurf. Ein früher gewähltes Modell, das der Arbeitsbereich nicht mehr ausführen kann (sein Anbieter wurde getrennt oder der Anbieter listet es nicht mehr auf), wird vergessen, statt gesendet zu werden. Wird eine Nachricht, ein neuer Thread oder die Übergabe eines Pull-Konflikts an **KI fragen** abgelehnt, weil der Arbeitsbereich sein Modell nicht mehr ausführen kann, sagt Control Center das und öffnet **Modell und Aufwand**, damit du ein anderes Modell wählen und weitermachen kannst. Hat die Unterhaltung kein eigenes Modell und ist der Standard des Arbeitsbereichs der, den dieser Server nicht ausführen kann (etwa weil sein Ausführungsweg auf dem Server nicht installiert ist), meldet die Nachricht, dass der Standard nicht ausgeführt werden kann, und **Modell und Aufwand** öffnet sich ohne **Standard des Workspace verwenden**. Wird das Senden nach deiner Auswahl erneut abgelehnt, sagt Control Center, warum. **Erneut versuchen** bei einer fehlgeschlagenen Antwort wird genauso abgelehnt, wenn dieser Server das Modell der Unterhaltung (oder den Standard, auf den sie zurückfällt) nicht ausführen kann, und das wird gesagt; wähle mit dem Modell-Chip ein anderes Modell und versuche es dann erneut.
+
+## Das Modell während der Unterhaltung ändern
+
+Öffne das Modellfeld und wähle jederzeit ein anderes Modell. Die Änderung gilt ab dem nächsten Lauf; ein Lauf, der bereits streamt, behält das Modell, mit dem er gestartet ist.
+
+- **Gleicher Ausführungsweg:** der nächste Lauf setzt die Sitzung der Unterhaltung fort.
+- **Anderer Ausführungsweg** (von Control Center zu Claude Code oder zurück): der nächste Lauf startet eine neue Sitzung und erhält stattdessen den letzten Verlauf der Unterhaltung (bis zu 50.000 Zeichen).
+
+Wer im Bereich schreiben kann, kann das Modell einer Unterhaltung ändern. Unterkonversationen starten mit dem Modell ihrer übergeordneten Unterhaltung, es sei denn, der Agent wählt für sie ein anderes; siehe [Mit Unterkonversationen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/).
+
+:::tip[Prompt-Caches warm halten]
+Jeder Wechsel des Modells oder des Aufwands startet einen kalten Cache. Wechsle, wenn sich die Aufgabe ändert, nicht Turn für Turn.
+:::
+
+## Standard des Arbeitsbereichs und Modell für kurze Aufgaben festlegen
+
+Öffne **Einstellungen → Arbeitsbereich → Modelle**. Nur Arbeitsbereichs-Admins können diese Werte ändern.
+
+- **Standardmodell:** das Modell, auf dem eine Unterhaltung, ein Pipeline-Knoten oder ein Zeitplan läuft, der kein Modell nennt. Ein neuer Arbeitsbereich startet bei seiner Erstellung mit einem Modell, das der Server ausführen kann (zum Beispiel ein Modell von Claude Code, wenn dessen CLI bis dahin installiert ist). Kann noch nichts laufen, hat er keins, bis jemand das erste Modell für eine Unterhaltung auf oberster Ebene wählt. Diese Wahl wird zum Standard, und eine kurze Meldung sagt das und nennt, wo man es ändert. Eine Wahl aus einem Ausführungsweg, dessen Liste nicht gelesen werden konnte (etwa die Modellfamilien von Claude Code), läuft zwar, wird aber nie zum Standard. Eine spätere Wahl ersetzt ihn nie, und eine Wahl für einen Thread oder eine Unterkonversation setzt ihn nie. Das Aktivitätsprotokoll verzeichnet die Wahl des Mitglieds als neuen Standard des Arbeitsbereichs. Ändere ihn hier. Ohne Standard wird ein Lauf, der kein Modell nennt, abgelehnt (eine übersprungene Auslösung eines Zeitplans und eine abgelehnte Sendung melden das beide), bis jemand ein Modell wählt.
+- **Modell für kurze Aufgaben:** Unterhaltungstitel, Antworten auf `/btw` und `/handoff` sowie das Interview zu `/goal`. **Automatisch** wählt ein schnelles Modell des Anbieters des Standardmodells. Ohne Standard und ohne Modell für kurze Aufgaben sind diese Funktionen ausgeschaltet.
+- **Monatliches Budget:** die Obergrenze, die die Läufe des Arbeitsbereichs in einem Monat kosten dürfen; siehe [Ein monatliches Arbeitsbereichs-Budget festlegen](/de-DE/handbuch/anleitungen/kosten-verwalten/#ein-monatliches-arbeitsbereichs-budget-festlegen).
+
+## Prüfen, welches Modell ein Lauf verwendet hat
+
+Öffne **Observability → Läufe** (oder **Agentenläufe** in der Befehlspalette). Jeder Lauf zeigt das Modell, auf dem er lief; filtere nach **Modell**, um zu vergleichen. Siehe [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-lauf-finden).
+
+## Verwandte Anleitungen
+
+- [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/)
+- [Mit Unterkonversationen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+
+## Verwandte Konzepte
+
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)

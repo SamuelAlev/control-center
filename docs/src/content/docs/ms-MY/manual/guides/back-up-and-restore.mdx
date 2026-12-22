@@ -2,7 +2,7 @@
 title: Sandarkan dan pulihkan
 description: Ambil snapshot pemasangan secara langsung, jadualkan sandaran ruang kerja, pindahkan ruang kerja antara pelayan, dan segerakkan salinan ke luar hos.
 slug: ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Urus snapshot dan pemindahan di bawah **Tetapan → Pelayan → Penyelenggaraan → Sandar & pulih** (apl desktop atau apl web; tidak tersedia pada telefon). Susun atur snapshot, had, dan peraturan pengesahan terdapat dalam [Rujukan CLI cc_server dan sandaran](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#sandaran-eksport-dan-import).
@@ -12,7 +12,7 @@ Urus snapshot dan pemindahan di bawah **Tetapan → Pelayan → Penyelenggaraan 
 - **Pemulihan ruang kerja (daripada mana-mana sumber):** pemilik pelayan, yang juga mesti memiliki ruang kerja itu.
 
 :::caution[Pangkalan data sahaja, tidak disulitkan]
-Sandaran hanya mengandungi pangkalan data SQLite — **tidak** `secrets.json` (kunci gandingan, log masuk penyedia, SSO, webhook), imej yang ditampal (`blobs/`), `chat_credentials/`, `skills/`, `agents/`, atau `meetings/`. Simpan salinan secara peribadi dan salin folder-folder ini secara berasingan jika membina semula hos.
+Sandaran hanya mengandungi pangkalan data SQLite — **bukan** `secrets.json` (kunci gandingan, log masuk penyedia, SSO, webhook), imej yang ditampal (`blobs/`), `chat_credentials/`, `skills/`, atau `meetings/`. Simpan salinan secara peribadi dan salin folder-folder ini secara berasingan jika membina semula hos.
 :::
 
 ## Ambil snapshot dan jadualkan sandaran

@@ -1,6 +1,6 @@
 /// The server's lines of the "Still in flight" block (plan section 12, D24;
-/// section 17 "After a compaction"): the goal, the wake rules, the pending
-/// asks and the stored keys, read from rows rather than from the model's
+/// section 17 "After a compaction"): the goal, the wake rules, the
+/// unanswered questions to a person and the stored keys, read from rows rather than from the model's
 /// memory, each ending with the call that refreshes it.
 ///
 /// The harness kernel adds its own lines (background commands, the
@@ -11,12 +11,11 @@
 library;
 
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/goal_block.dart'
     show formatGoalUsd, goalMaxVerificationRounds;
 import 'package:cc_domain/features/dispatch/domain/services/wake_when.dart'
-    show formatWakeDuration, formatWakeWhen;
+    show formatWakeWhen;
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
@@ -32,15 +31,15 @@ class StillInFlightPorts {
   const StillInFlightPorts({
     required this.activeGoal,
     required this.rules,
-    required this.pendingAsks,
-    required this.messageText,
-    required this.agentName,
     required this.personQuestions,
     required this.storedKeys,
   });
 
-  /// The agent's active goal in the workspace, or null.
-  final Future<AgentGoalRun?> Function(String workspaceId, String agentId)
+  /// The conversation's active goal, or null.
+  final Future<AgentGoalRun?> Function(
+    String workspaceId,
+    String conversationId,
+  )
   activeGoal;
 
   /// The conversation's wake rules (any status, newest first).
@@ -50,35 +49,15 @@ class StillInFlightPorts {
   )
   rules;
 
-  /// The asks the agent made from the conversation that are still pending.
-  final Future<List<PeerAsk>> Function(
-    String workspaceId,
-    String agentId,
-    String conversationId,
-  )
-  pendingAsks;
-
-  /// A message's text (an ask's question), or null.
-  final Future<String?> Function(String workspaceId, String messageId)
-  messageText;
-
-  /// An agent's display name, or null.
-  final Future<String?> Function(String workspaceId, String agentId) agentName;
-
   /// The agent's unanswered questions to a person in the conversation.
   final Future<List<PendingPersonQuestion>> Function(
     String workspaceId,
-    String agentId,
     String conversationId,
   )
   personQuestions;
 
-  /// The keys the agent kept with code mode's `store()` in the conversation.
-  final Future<List<String>> Function(
-    String workspaceId,
-    String agentId,
-    String conversationId,
-  )
+  /// The keys the conversation's scripts kept with code mode's `store()`.
+  final Future<List<String>> Function(String workspaceId, String conversationId)
   storedKeys;
 }
 
@@ -89,19 +68,16 @@ class StillInFlightLines {
   StillInFlightLines({
     required this.ports,
     String Function(DateTime at)? localTime,
-    DateTime Function()? now,
-  }) : _time = localTime ?? _hhmm,
-       _now = now ?? DateTime.now;
+  }) : _time = localTime ?? _hhmm;
 
   /// Where the rows come from.
   final StillInFlightPorts ports;
   final String Function(DateTime at) _time;
-  final DateTime Function() _now;
 
   /// The most rules the `Wakes:` line names; the rest are counted.
   static const int maxRules = 6;
 
-  /// The most asks and questions the `Asked:` line names.
+  /// The most questions the `Asked:` line names.
   static const int maxAsks = 5;
 
   /// The most stored keys the `Stored:` line names (plan: 20).
@@ -117,12 +93,11 @@ class StillInFlightLines {
   /// counted, not shown (a script chose it, and the block is the server's).
   static final RegExp printableKey = RegExp(r'^[A-Za-z0-9_.-]+$');
 
-  /// The lines for [agentId] in [conversationId]: `Goal:`, `Wakes:`,
+  /// The lines for the agent of [conversationId]: `Goal:`, `Wakes:`,
   /// `Asked:` and, with [stored], `Stored:`. A kind with nothing open has
   /// no line; a read that fails leaves its line out.
   Future<List<String>> linesFor({
     required String workspaceId,
-    required String agentId,
     required String conversationId,
     required ToolCallForm style,
     required bool stored,
@@ -139,11 +114,11 @@ class StillInFlightLines {
       }
     }
 
-    await add(() => _goal(workspaceId, agentId, conversationId, style));
-    await add(() => _wakes(workspaceId, agentId, conversationId, style));
-    await add(() => _asked(workspaceId, agentId, conversationId, style));
+    await add(() => _goal(workspaceId, conversationId, style));
+    await add(() => _wakes(workspaceId, conversationId, style));
+    await add(() => _asked(workspaceId, conversationId));
     if (stored) {
-      await add(() => _stored(workspaceId, agentId, conversationId, style));
+      await add(() => _stored(workspaceId, conversationId, style));
     }
     return lines;
   }
@@ -157,11 +132,10 @@ class StillInFlightLines {
 
   Future<String?> _goal(
     String workspaceId,
-    String agentId,
     String conversationId,
     ToolCallForm style,
   ) async {
-    final goal = await ports.activeGoal(workspaceId, agentId);
+    final goal = await ports.activeGoal(workspaceId, conversationId);
     if (goal == null ||
         goal.status != AgentGoalStatus.active ||
         goal.conversationId != conversationId ||
@@ -180,14 +154,12 @@ class StillInFlightLines {
 
   Future<String?> _wakes(
     String workspaceId,
-    String agentId,
     String conversationId,
     ToolCallForm style,
   ) async {
     final rules = [
       for (final r in await ports.rules(workspaceId, conversationId))
-        if (r.agentId == agentId &&
-            r.workspaceId == workspaceId &&
+        if (r.workspaceId == workspaceId &&
             r.status != WakeRuleStatus.ended)
           r,
     ];
@@ -236,72 +208,21 @@ class StillInFlightLines {
     return '${words.substring(0, 23)}…';
   }
 
-  Future<String?> _asked(
-    String workspaceId,
-    String agentId,
-    String conversationId,
-    ToolCallForm style,
-  ) async {
-    final asks = [
-      for (final a in await ports.pendingAsks(
-        workspaceId,
-        agentId,
-        conversationId,
-      ))
-        if (a.workspaceId == workspaceId &&
-            a.askerAgentId == agentId &&
-            a.askerConversationId == conversationId)
-          a,
-    ];
+  Future<String?> _asked(String workspaceId, String conversationId) async {
     final questions = await ports.personQuestions(
       workspaceId,
-      agentId,
       conversationId,
     );
-    if (asks.isEmpty && questions.isEmpty) {
+    if (questions.isEmpty) {
       return null;
     }
-    final items = <String>[];
-    for (final ask in asks.take(maxAsks)) {
-      final name =
-          await ports.agentName(workspaceId, ask.recipientAgentId) ??
-          'an agent';
-      final messageId = ask.questionMessageId;
-      final text = messageId == null
-          ? null
-          : await ports.messageText(workspaceId, messageId);
-      final since = _time(ask.createdAt);
-      final left = ask.expiresAt.difference(_now());
-      final expires = left > Duration.zero
-          ? 'expires in ${formatWakeDuration(left)}'
-          : 'expiring now';
-      items.add(
-        [
-          _oneLine(name),
-          if (text != null && text.trim().isNotEmpty) '"${quote(text)}"',
-          '(pending since $since, $expires)',
-        ].join(' '),
-      );
-    }
-    for (final q in questions.take(maxAsks - items.length.clamp(0, maxAsks))) {
-      items.add(
+    final items = [
+      for (final q in questions.take(maxAsks))
         'a person "${quote(q.text)}" (unanswered since ${_time(q.askedAt)})',
-      );
-    }
-    final more = asks.length + questions.length - items.length;
-    final calls = <String>[
-      if (asks.isNotEmpty) ...[
-        'you will be woken',
-        _call(
-          style,
-          'agent_activity',
-          'agent_id: "${asks.first.recipientAgentId}"',
-        ),
-      ],
-      if (asks.isEmpty) 'the answer comes back to you',
     ];
+    final more = questions.length - items.length;
     return 'Asked: ${items.join('; ')}${more > 0 ? '; +$more more' : ''} '
-        '→ ${calls.join('; ')}';
+        '→ the answer comes back to you';
   }
 
   /// [text] on one line, cut to [questionChars] characters.
@@ -314,13 +235,11 @@ class StillInFlightLines {
 
   Future<String?> _stored(
     String workspaceId,
-    String agentId,
     String conversationId,
     ToolCallForm style,
   ) async {
-    final keys = [
-      ...await ports.storedKeys(workspaceId, agentId, conversationId),
-    ]..sort();
+    final keys = [...await ports.storedKeys(workspaceId, conversationId)]
+      ..sort();
     if (keys.isEmpty) {
       return null;
     }
@@ -338,8 +257,7 @@ class StillInFlightLines {
     final more = printable.length - shown.length;
     final call = switch (style) {
       ToolCallForm.script => 'await load(key)',
-      ToolCallForm.direct ||
-      ToolCallForm.plain => 'load(key) in a repl script',
+      ToolCallForm.direct || ToolCallForm.plain => 'load(key) in a repl script',
     };
     final parts = [
       if (shown.isNotEmpty) shown.join(', '),

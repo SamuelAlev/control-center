@@ -1,71 +1,94 @@
 ---
-title: Jalankan agen secara paralel dan bersama-sama
-description: Hindari tabrakan file dengan space terpisah, biarkan agen saling bertanya dan mendelegasikan, atau arahkan worker latar belakang dengan /vibe.
+title: Bekerja dengan percakapan anak dan space paralel
+description: Bagi pekerjaan ke beberapa space, biarkan agen sebuah percakapan memulai percakapan anak, ikuti pesan dan laporannya, tulis di dalamnya, serta hentikan atau tutup mereka.
 slug: id-ID/panduan-pengguna/panduan-praktis/agen-paralel
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Karena setiap space mendapatkan salinan dan cabang terisolasi sendiri dari repositori Anda, **space adalah unit isolasi**, bukan agen.
-
-- **Space berbeda** = checkout dan cabang terpisah (aman untuk suntingan paralel).
-- **Space yang sama** = checkout dan cabang bersama (baik untuk berkolaborasi, mis. satu agen menyunting sementara yang lain meninjau; penulisan simultan ke file yang sama saling menimpa).
+Setiap space mendapat salinan dan cabangnya sendiri dari repositori Anda, sehingga **space adalah unit isolasi**. Di dalam satu space, agen sebuah percakapan dapat menyerahkan bagian dari sebuah tugas kepada **percakapan anak** yang berjalan di sampingnya pada checkout yang sama. Percakapan anak adalah percakapan biasa dengan agen, tugas, model, dan riwayatnya sendiri; ia tampil bersarang di bawah percakapan yang memulainya.
 
 ## Pilih pola yang tepat
 
 | Tujuan | Gunakan |
 | --- | --- |
 | Tugas coding independen pada waktu yang sama | **Space terpisah**, satu per tugas |
-| Dua agen berdiskusi atau menyunting dan meninjau satu perubahan | **Satu space**, dengan `@`-mention keduanya |
-| Satu agen mengarahkan beberapa subtugas paralel | **Mode vibe** (`/vibe`) |
-| Fan-out workflow tetap (mis. tinjauan PR) | [Pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) |
+| Satu tugas dengan bagian yang dapat berjalan berdampingan (riset, suntingan per paket, pendapat kedua) | **Percakapan anak**, dimulai oleh agen satu percakapan |
+| Dua topik pada checkout yang sama | **Dua percakapan** dalam satu space (penulisan serentak ke file yang sama saling menimpa) |
+| Agen yang hanya memecah pekerjaan dan mengikutinya | Percakapan dalam mode **Orkestrasi** |
+| Fan-out tetap yang Anda jalankan berulang kali | Sebuah [pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) |
 
-Pantau semua yang berjalan di seluruh ruang kerja di **Observabilitas → Live**, tempat Anda dapat memeriksa transkrip dan menghentikan run satuan.
+Tabrakan antar-space muncul sebagai konflik merge Git biasa saat pull request kedua digabungkan. Periksa apa yang disentuh suatu perubahan dengan [graf kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/#cari-kode-dengan-graf-kode) sebelum Anda memecahnya.
 
-### Hindari konflik merge
+## Minta percakapan anak
 
-Berikan setiap agen cakupan modul atau file yang berbeda, dan periksa dependensi dengan [graf kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/#cari-kode-dengan-graf-kode) terlebih dahulu. Tabrakan lintas space muncul sebagai konflik merge Git biasa saat menggabungkan PR kedua.
+Katakan bagaimana memecah pekerjaan, dan agen memanggil `spawn_agent` sekali untuk setiap bagian:
 
-## Agen saling bertanya dan mendelegasikan
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agen tidak perlu melakukan polling atau menganggur menunggu rekan. Saat satu agen membutuhkan bantuan, ia memanggil:
+Setiap percakapan anak mendapatkan:
 
-- **`ask_agent`:** menunggu balasan (default 600 detik, maks 1.800 detik) atau berjalan **di latar belakang**. Saat selesai (atau gagal atau kedaluwarsa setelah 24 jam), penanya dibangunkan sekali dengan hasilnya.
-- **`consult_agent`:** menambahkan spesialis yang paling cocok berdasarkan skill ke space dan mengirimkan brief.
-- **`request_peer_review`:** meminta pendapat kedua atas temuan tinjauan.
-- **`send_to_agent`:** mengirim pesan satu arah.
-- **`delegate_task`:** membuat tiket anak yang dilacak dan ditetapkan kepada agen lain, serta membangunkan pendelegasi saat tiket itu selesai.
-- **`agent_activity`:** memeriksa apa yang sedang dikerjakan agen lain tanpa membangunkannya.
+- sebuah **judul** (`Scout the callers`, `Migrate billing`), unik di antara anak-anak dari percakapan yang sama;
+- **tugasnya**, ditulis oleh agen yang memulainya sehingga anak tidak membutuhkan apa pun lagi untuk mulai;
+- sebuah **model** dan **upaya**, milik induknya kecuali agen menyebut yang lain (`list_models` menampilkan apa yang dapat dijalankan ruang kerja);
+- skill yang dipilih agen, dan secara opsional alat **hanya-baca**.
 
-Lihat dan batalkan pertanyaan yang tertunda di bagian **Umum → Pertanyaan** pada percakapan (**Batalkan pertanyaan** mencegah penanya dibangunkan; ini tidak menghentikan run responden).
+Percakapan anak bekerja pada checkout dan cabang yang sama dengan induknya, bertindak atas nama orang yang sama, dan tidak pernah memiliki lebih banyak alat daripada induknya. Berikan setiap anak file sendiri, atau jadikan hanya-baca, agar mereka tidak saling menimpa.
 
-**Batas yang diterapkan server:**
+Dalam mode **Orkestrasi**, agen tidak mengubah apa pun sendiri: ia memecah pekerjaan menjadi percakapan anak, mengikutinya, dan melapor kembali kepada Anda. Anak-anaknya mengubah seperti biasa.
+
+## Ikuti pekerjaannya
+
+- **Di sidebar:** percakapan anak berada di bawah induknya, menjorok, masing-masing dengan indikator putar selagi berjalan dan jumlah belum dibacanya sendiri. Anak yang dihentikan tampak pudar. Lipat sebuah percakapan untuk menyembunyikan anak-anaknya; percakapan yang dilipat menampilkan berapa banyak anaknya yang sedang berjalan.
+- **Di umpan induk:** pesan di antara keduanya tampil sebagai baris ringkas (dari, ke, dan jenis: **Pertanyaan**, **Jawaban**, **Progres**, atau **Laporan**), dinamai menurut judul percakapan. Klik judul ujung lainnya untuk membukanya.
+- **Di bagian Agen** pada panel **Umum** percakapan: agen percakapan itu sendiri, lalu anak-anak langsungnya dengan status (berjalan, dalam antrean, menunggu, ditahan, menganggur, atau dihentikan), model, upaya, dan tugas. Header tab seorang anak menampilkan status yang sama, beserta alasan ia menunggu. Di ponsel, tampilan progres percakapan mencantumkannya dengan cara yang sama. Klik seorang anak untuk membukanya di tab sendirinya.
+- **Di [halaman Run](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#temukan-sebuah-run):** setiap run diberi label dengan jalur percakapannya, misalnya `Release prep › Scout the callers`. Filter ke anak-anak dari satu percakapan.
+
+Saat agen percakapan anak selesai mengerjakan tugas yang diberikan induknya, jawaban akhirnya sampai ke induk sebagai **Laporan** dan membangunkan agen induk. Anak mengirim pertanyaannya ke induknya.
+
+Pesan kepada anak dihitung terkirim hanya ketika salah satu run-nya menerimanya. Sampai saat itu, anak menampilkan alasannya:
+
+- **Dalam antrean:** induknya sudah menjalankan empat percakapan anak; ia mulai ketika salah satunya selesai.
+- **Menunggu:** run-nya menunggu sesuatu yang berhenti dengan sendirinya atau kedaluwarsa, seperti anggaran ruang kerja, pengambilalihan worktree oleh seseorang, atau batas laju. Alasannya ditampilkan di bawah statusnya.
+- **Ditahan:** seseorang menghentikannya, dan tidak ada yang berjalan sampai seseorang menulis di dalamnya atau melanjutkan pekerjaan tertahannya.
+
+Jika run pertama seorang anak, atau pesan kepadanya, berakhir tanpa run (kedaluwarsa, atau ditolak), anak tetap menganggur dan induknya menerima laporan yang menyatakan bahwa ia tidak dimulai atau tidak membaca pesan tersebut.
+
+## Menulis di percakapan anak
+
+Percakapan anak dibuka sebagai tab obrolan biasa. Headernya menampilkan judul induk (klik untuk membuka induk), tugas anak yang disematkan di bagian atas, dan **Tutup**. Anda dapat menulis di dalamnya, mencoba ulang giliran yang gagal, mengubah modelnya, dan mengganti namanya. Percakapan itu selalu dalam mode Agen. Run yang Anda mulai di percakapan anak tidak mengirim laporan ke induk: Anda sedang berbicara dengan anak tersebut.
+
+## Hentikan atau tutup percakapan anak
+
+- **Hentikan run-nya:** klik **Hentikan** pada barisnya di bagian **Agen**, atau tombol henti di tabnya. Run berakhir dan anak tetap terbuka; ia menunggu sampai seseorang menulis di dalamnya.
+- **Tutup:** klik **Tutup** di header tabnya. Run-nya berhenti, pengingat yang menunggu dibatalkan, dan induknya tidak dapat lagi menulis di dalamnya. Menulis di dalamnya kemudian akan membukanya kembali, selama percakapan akar masih memiliki ruang untuk anak lain.
+- **Semua di bawah sebuah percakapan:** hentikan run induknya. Run setiap anak yang sedang berjalan atau dalam antrean di bawahnya ikut berhenti; anak-anak tetap menganggur dengan apa yang mereka ketahui. Tidak ada yang membangunkan mereka lagi sampai Anda menulis di dalamnya.
+
+Percakapan anak diarsipkan bersama percakapan di puncak pohonnya, tidak pernah sendirian. Mengarsipkan pohon itu, atau space-nya, menghentikan setiap run di dalamnya (run tersebut menampilkan **Dihentikan: percakapannya diarsipkan** di halaman Run, bukan sebagai kegagalan).
+
+## Batas
+
+Server menerapkan batas berikut:
 
 | Batas | Nilai |
 | --- | --- |
-| Kedalaman rantai maksimum untuk pertanyaan dan delegasi | 3 |
-| Pertanyaan tertunda per agen penanya / agen target | 10 / 20 |
-| Pesan antara pasangan agen mana pun | 10 per menit |
-
-Pendelegasian juga memblokir siklus dan tidak pernah memberikan otonomi atau anggaran yang lebih besar daripada yang dimiliki agen pendelegasi.
-
-## Mengarahkan worker latar belakang (`/vibe`)
-
-Dalam **mode vibe** (hanya adapter bawaan), agen percakapan menjadi **direktur** dengan alat baca-saja plus lima verba worker. Ia menulis brief dan memverifikasi file yang diubah, sementara hingga **8 worker latar belakang** melakukan penyuntingan.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Worker dimulai tanpa riwayat percakapan, sehingga brief yang baik menyebutkan file dan perintah yang tepat serta apa yang dimaksud dengan "selesai". Worker berakhir saat run berakhir dan mengikuti guardrail serta prompt persetujuan yang sama. Untuk langkah sekuensial yang saling bergantung, gunakan [pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) sebagai gantinya.
+| Penyarangan | Sebuah percakapan memulai anak; seorang anak boleh memulai anak lagi satu tingkat, tidak lebih dalam |
+| Percakapan anak yang terbuka | 8 per pohon yang tidak ditutup |
+| Berjalan sekaligus | 4 per induk; sisanya mengantre |
+| Panjang pesan | 16.384 karakter |
+| Pesan antara dua percakapan | 10 per menit |
+| Pesan dalam sebuah pohon | 100 antara pesan seseorang di salah satu percakapannya dan pesan berikutnya |
 
 ## Panduan terkait
 
+- [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)
 - [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
 - [Jadwal dan pengingat peristiwa](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)
 - [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 
 ## Konsep terkait
 
 - [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
-- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan percakapan anak](/id-ID/panduan-pengguna/konsep/tiket/)

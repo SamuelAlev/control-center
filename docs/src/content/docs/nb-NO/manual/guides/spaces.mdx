@@ -1,8 +1,8 @@
 ---
 title: Områder og samtaler
-description: Opprett rom for personer og agenter, chat, styr kjørende agenter, @-nevn teammedlemmer og forgren samtaler.
+description: Opprett rom for personer og agenter, chat, styr kjørende agenter, ta vare på områdets minne, nevn teammedlemmer og forgren samtaler.
 slug: nb-NO/handbok/slik-gjor-du/omrader
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Et **område** er et rom der du, teammedlemmene dine og AI-agenter jobber med ett tema sammen. Hvis du legger til repoer, får området en egen isolert kopi av hvert repo (sjekket ut under `repos/<name>/`), slik at agenter aldri berører de lokale filene dine. La repoene være uavkrysset for ikke-kodearbeid som spesifikasjoner, undersøkelser eller planlegging.
@@ -10,7 +10,7 @@ Et **område** er et rom der du, teammedlemmene dine og AI-agenter jobber med et
 ## Opprett et område
 
 1. Klikk **+** ved siden av **Områder** i sidepanelet.
-2. Gi området et navn, legg eventuelt til agenter, og velg en **Mappe**.
+2. Gi området et navn og velg eventuelt en **Mappe**.
 3. Under **Arkiv som skal tas med**, behold repoene dette temaet trenger (alle er avkrysset som standard; fjern alle for et generelt rom).
 4. Klikk **Opprett**.
 
@@ -29,9 +29,9 @@ Skriv i skrivefeltet og trykk Enter.
 - **Skråstrekkommandoer:** skriv `/` for `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` og mer. Se [Skråstrekkommandoer, snarveier og ruter](/nb-NO/handbok/referanse/skrastrekkommandoer/).
 - **Rediger en sendt melding:** hold pekeren over en melding for å redigere den. Velg **Tilbakestill dit** for å rulle tilbake meldinger og filendringer (kan angres), eller **Send som ny melding**.
 
-Mens en agent allerede kjører, blir vanlig tekst til et køet **styringskort** som settes inn ved neste grense mellom turer. Klikk **Styr** for å sende det foran andre kort, eller **Stopp og send** (når ingen agent kan ta imot styring) for å stoppe og sende umiddelbart. Meldinger som inneholder en `@mention` eller starter med `/`, styrer aldri; de sendes alltid som vanlig.
+Hver melding du sender, går til agenten i samtalen du skriver i, på samtalens modell (se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)). Mens den allerede kjører, blir vanlig tekst til et køet **styringskort** som settes inn ved neste grense mellom turer. Klikk **Styr** for å sende det foran andre kort, eller **Stopp og send** (når kjøringen ikke kan ta imot styring) for å stoppe og sende umiddelbart. Meldinger som starter med `/`, styrer aldri.
 
-For å stoppe alle agenter i samtalen, tøm skrivefeltet og klikk **stopp**-knappen. For å stoppe bare én, bruk fanen for aktivitet eller **Observerbarhet → Live**. Stopp holder ventende styringskort (**Send holdte meldinger**) og vekkinger (klikk vekkingsbrikken i toppteksten, eller **Fortsett alle** i **Generelt → Vekkinger**).
+For å stoppe samtalens agent tømmer du skriveboksen og klikker på knappen for **stopp**: kjøringen stopper, og det samme gjelder kjøringene til alle kjørende eller køede [underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) under den; hver underordnet forblir inaktiv med det den vet. For å stoppe én underordnet samtale bruker du **Stopp** på raden i seksjonen **Agenter** på panelet **Generelt**, eller stoppknappen i sin egen fane (se [Stopp eller lukk en underordnet samtale](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/#stopp-eller-lukk-en-underordnet-samtale)). Stopp holder ventende styringskort (**Send holdte meldinger**) og vekkinger (klikk på vekkingsbrikken i hodet, eller **Fortsett alle** under **Generelt → Vekkinger**). Vekkinger som kommer etter stoppen, holdes også. Din neste melding i samtalen tar med seg det stoppen holdt, også rapporter fra underordnede, inn i kjøringen; du kan også gjenoppta dem.
 
 ### Godkjenninger og spørsmål
 
@@ -43,48 +43,74 @@ For å stoppe alle agenter i samtalen, tøm skrivefeltet og klikk **stopp**-knap
 
 I en kjøring du startet, kan du spørre med vanlig språk: *«lag et privat område for billing-refaktoreringen med api-server»*, eller be den om å gi nytt navn til eller arkivere områder, stoppe eller gjenoppta kjøringer, eller administrere pipelines og tidsplaner. Agenten handler med dine tillatelser og ber om godkjenning. Å slette eller endre automatiske kjøringer uten tilsyn spør alltid hver gang, uten 8-timersvalget.
 
-## @-nevn agenter og teammedlemmer
+## Hold et områdeminne
 
-Skriv `@` for å få forslag til agenter eller teammedlemmer, eller skriv navnet direkte:
+Et område har ett **minne**: en kort Markdown-tekst pluss vedlagte saker og dokumenter. Hver kjøring i området leser det før den starter, i alle samtaler, slik at det én samtale lærer, når den neste.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Åpne fanen **Minne** i området (ved siden av **Notater** og **Artefakter**) og klikk **Skriv minne**, eller **Rediger** når det har tekst.
+2. Skriv ned avgjørelser, konvensjoner, hvor ting finnes og åpne spørsmål i den samme Markdown-redigeringen som brukes for dokumenter (formateringsverktøylinje, `/`-blokker og visningene rediger, delt og forhåndsvisning), og klikk deretter **Lagre**; ingenting lagres før. Opptil 65 536 tegn, telt under redigeringsverktøyet; en kjøring leser de første 12 000.
+3. Klikk **Legg ved** og velg opptil 20 saker eller dokumenter i arbeidsområdet. En kjøring ser tittel, status og et kort utdrag for hver. Klikk på et vedlegg for å åpne det; personer som kan redigere minnet, kan også fjerne det.
 
-- **Agenter:** agenter som nevnes, blir med i området automatisk og kjører parallelt. Uten en `@mention` velger Control Center den som svarte sist, samtaleeieren eller den første agenten på toppnivå.
-- **Navnematching:** eksakt eller prefiksmatch, uten hensyn til store og små bokstaver (`@arch` matcher `architect`). Omtaler i skrivefeltet stopper ved bindestreker, punktum eller mellomrom, så gi agenter ett ord eller bruk understreker i navnet. En ren `@alice` uten oppgave sender ingenting.
-- **Teammedlemmer:** en `@token` som ikke samsvarer med en agent, varsler det medlemmet av arbeidsområdet uten å starte en agentkjøring.
-- **Agent-til-agent-omtaler:** når en agents tur avsluttes uten feil, vekker opptil tre nøyaktige `@mentions` (med bindestrekene beholdt) disse agentene, med dybdegrense 3 og uten sykluser (`A → B → A`). For pålitelige overleveringer utenfor området bruker agenter `send_to_agent`, `ask_agent` eller `delegate_task`.
+- **Hvem kan endre det:** alle som kan skrive til området. Andre leser det med merknaden *Du kan lese dette minnet, men ikke endre det.* Agenter holder det oppdatert med `update_space_memory`, `attach_to_space_memory` og `detach_from_space_memory`, under områdets sikkerhetsskranker. En kjøring som ikke handler for noen person, for eksempel en som en tidsplan eller webhook startet, kan lese minnet, men ikke endre det.
+- **Vedlegg:** du og en kjøring ser et vedlegg bare hvis du (eller personen kjøringen handler for) kan lese saken eller dokumentet; ellers vises det som **Ikke lesbar for deg** for personer som kan redigere minnet, så de kan fjerne det, og ikke i det hele tatt for andre. Et slettet vedlegg vises som **Slettet eller i papirkurven**.
+- **Konflikter:** hvis noen lagret minnet mens du redigerte, avvises lagringen din, og fanen viser **Lagret versjon** ved siden av **Ditt utkast**. Klikk **Last lagret versjon** for å forkaste utkastet ditt, eller **Lagre utkastet mitt over den**.
+
+Sletting av området sletter minnet. Kunnskap for hele arbeidsområdet hører hjemme i [arbeidsområdets minne](/nb-NO/handbok/slik-gjor-du/administrer-skills/#gjennomgå-og-korriger-arbeidsområdeminne).
+
+## Nevn teammedlemmer
+
+Skriv `@` for å nevne et arbeidsområdemedlem. De varsles; en omtale starter ingen kjøring. Samtalens agent svarer på hver melding og gir arbeid til [underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) selv.
 
 ## Samtaler, tråder og moduser
 
-Ett område kan inneholde flere **samtaler** som deler de samme repokopiene. Bruk `+`-menyen i editoren → **Ny samtale** for å kjøre parallelle temaer. Å lukke en fane arkiverer den (`Cmd/Ctrl+Shift+T` eller **Arkiverte samtaler** gjenoppretter den).
+Et enkelt område kan holde flere **samtaler** som deler de samme repokopiene. Bruk `+`-menyen i editoren → **Ny samtale** for å kjøre parallelle temaer. Å lukke en fane arkiverer den (`Cmd/Ctrl+Shift+T` eller **Arkiverte samtaler** gjenoppretter den). Å arkivere en samtale arkiverer også dens underordnede samtaler og stopper kjøringene deres. En melding eller et nytt forsøk i en arkivert samtale avvises med *Denne samtalen er arkivert. Fjern arkiveringen for å starte agenten igjen.*, og utkastet ditt blir værende. Å arkivere et område arkiverer alle samtalene i det på samme måte, og ingenting starter i det før området gjenopprettes: en ny samtale, tråd eller melding der avvises med *Dette området er arkivert. Gjenopprett det for å starte agentene igjen.* Å gjenopprette området åpner igjen samtalene som arkiveringen lukket. Å åpne et arkivert område viser dets nyeste samtale; et område som aldri hadde en samtale, sier at det er arkivert og tilbyr **Gjenopprett** (**Åpne området på nytt** på telefonen).
 
 Hold pekeren over en melding og velg **Start tråd** for å åpne en ikke-nøstet samtale forankret i den meldingen, uten å kopiere historikken til foreldresamtalen.
 
-Angi en samtales **modus** fra venstre side av verktøylinjen under skrivefeltet (`Shift+Tab` veksler mellom Agent og Plan). Et merke varsler hvis agentens adapter ikke kan håndheve den valgte modusen.
+Velg en samtales **modus** fra venstre side av verktøylinjen under skrivefeltet (`Shift+Tab` veksler mellom Agent og Plan). Et merke varsler hvis agentens adapter ikke kan håndheve den valgte modusen. En [underordnet samtale](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) er alltid i Agent-modus: den viser ingen modusvalg og tilbyr ikke `/plan`.
+
+| Modus | Hva agenten gjør |
+| --- | --- |
+| **Agent** | Skriver kode, feilsøker og svarer på spørsmål |
+| **Plan** | Undersøker skrivebeskyttet og leverer en plan til godkjenning |
+| **Orkestrer** | Deler arbeidet opp i underordnede samtaler, følger dem og rapporterer tilbake; redigerer ikke selv noe |
+
+## Planlegg før du bygger
+
+Når en oppgave er for stor eller risikabel til å gå rett inn i redigeringer, be om en plan først. Bytt samtalen til modusen **Plan**, trykk `Shift+Tab`, eller skriv `/plan <request>` (ikke i en underordnet samtale, som blir i Agent-modus).
+
+1. Agenten leser filer og stiller avklarende spørsmål uten å redigere noe.
+2. Den leverer planen som et kort i samtalen: målet, stegene og avklaringene den bygget på. En kjøring som avsluttes uten en plan, legger igjen en synlig advarsel; les den, ikke bare merket *completed*.
+3. Klikk **Åpne plan** for å lese den i sin egen fane.
+4. Bestem, på kortet eller i fanen:
+   - **Godkjenn og kjør:** samtalen går tilbake til **Agent**-modus, og agenten starter på planen med en gang, på dine vegne.
+   - **Forbedre planen:** si hva som skal endres; agenten reviderer planen og leverer en ny. Å svare i samtalen mens planen venter på en beslutning, gjør det samme.
+   - **Avvis:** si eventuelt hvorfor. Ingenting kjøres.
+
+En plan avgjøres én gang. Når du godkjenner en plan, markeres eventuelle eldre planer i samtalen som fortsatt venter, som erstattet. På telefonen åpner du planen fra utdataene under **Fremdrift** i samtalen for å godkjenne eller avvise den.
 
 ## Forgren, dupliser eller eksporter en samtale
 
 Kjør `/tree` for å se meldingstreet (den aktive grenen er merket **På denne grenen**):
 
 - **Fortsett herfra:** flytter pekeren slik at neste melding prøver en ny retning uten å miste gamle meldinger. Repofilene dine forblir uendret.
-- **Dupliser til ny samtale:** kopierer historikken frem til det punktet over i en ny samtale i samme område.
+- **Dupliser til ny samtale:** kopierer historikken frem til det punktet over i en ny samtale i samme område. En underordnet samtale kopieres ikke, så samtaletreet dens tilbyr ikke dette.
 - **Tilbakestill hit:** skjuler senere meldinger og ruller tilbake repofilene til den runden (kan angres med **Angre tilbakestilling**).
 
 Eksporter en hvilken som helst avskrift med `/export` (selvstendig HTML med sammenleggbare verktøykort) eller `/dump` (kopierer Markdown til utklippstavlen).
 
 ## Administrer deltakere og sidepanelmapper
 
-Klikk på personikonet i områdets topptekst (**Administrer deltakere**) for å legge til eller fjerne agenter, eller for å sette hver agents **Autonomi** i dette området: **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
+Klikk på personikonet i områdets topptekst (**Administrer deltakere**) for å se hvem som er med i området, og angi to ting for dets agenter:
+
+- **Kontrollør:** modellen som gjennomgår fullførte kjøringer og målpåstander i dette området, eller **Ingen**.
+- **Autonomi:** hvor langt agenter i dette området kan handle på egen hånd: **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
 
 Grupper områder i **Mapper** ved å høyreklikke på sidepanelslisten (**Ny mappe**) eller dra ett område over et annet. Høyreklikk på en mappe for å feste, gi nytt navn til, tilpasse (ikon/emoji/monogram og farge), endre rekkefølge, slette eller **Del…** (Leser, Redigerer eller Eier). Mapperoller gjelder for områdene i mappen, men repotilgang gjelder fortsatt. Sorter områder etter **Siste brukermelding**, **Opprettet** eller **Manuell**.
 
 ## Beslektede veiledninger
 
-- [Kjør agenter parallelt og sammen](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
-- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Dokumenter og lerreter](/nb-NO/handbok/slik-gjor-du/dokumenter/)
 - [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 

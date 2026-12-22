@@ -30,7 +30,16 @@ void main() {
     // Lowered 2026-12-09: the five calendar ops (getAccounts,
     // getEventForMeeting, getMeetingIdForEvent, linkMeetingToEvent,
     // unlinkMeeting) moved to catalog/calendar_read_ops.dart.
-    const freeze = 361;
+    // Lowered 2026-12-21: conversations run on models; the agent, team,
+    // agent presence, memory grant and per-agent file ops went with the
+    // agents, and the run log reads moved to
+    // catalog/agent_run_history_ops.dart.
+    // Lowered 2026-12-21: the plan and playbook ops went with Plan Studio;
+    // a plan is decided in its conversation (catalog/plan_decision_ops.dart).
+    // Lowered 2026-12-21: the seven conversation ops (ensure, create,
+    // setMode, rename, archive, getById, list) moved to
+    // catalog/conversation_ops.dart.
+    const freeze = 321;
     final root = _repoRoot();
     final file = File(
       '$root/packages/cc_server_core/lib/src/remote_rpc_catalog.dart',

@@ -450,6 +450,86 @@ void main() {
       );
       expect(await pragma('foreign_keys'), 1);
     });
+
+    test('a table that references itself is rebuilt with its table checks '
+        'and a case-insensitive partial unique index, losing no row', () async {
+      await run(
+        'CREATE TABLE nodes (id TEXT PRIMARY KEY, title TEXT NOT NULL, '
+        "mode TEXT NOT NULL DEFAULT 'chat')",
+      );
+      await run(
+        "INSERT INTO nodes VALUES ('r1', 'Root', 'chat'), "
+        "('r2', 'Other', 'plan')",
+      );
+      await run(
+        'CREATE TABLE notes (id TEXT PRIMARY KEY, node_id TEXT NOT NULL '
+        'REFERENCES nodes (id) ON DELETE CASCADE)',
+      );
+      await run("INSERT INTO notes VALUES ('n1', 'r1')");
+      await run('PRAGMA foreign_keys = ON');
+
+      final declared = [
+        'CREATE TABLE nodes (id TEXT PRIMARY KEY, title TEXT NOT NULL, '
+            "mode TEXT NOT NULL DEFAULT 'chat', "
+            'parent_id TEXT NULL REFERENCES nodes (id) ON DELETE CASCADE, '
+            'depth INTEGER NOT NULL DEFAULT 0 CHECK (depth BETWEEN 0 AND 2), '
+            'state TEXT NULL, task TEXT NULL, '
+            'CHECK ((parent_id IS NULL) = (state IS NULL)), '
+            'CHECK ((parent_id IS NULL) = (depth = 0)), '
+            "CHECK (parent_id IS NULL OR (mode = 'chat' AND trim(task) <> '')))",
+        'CREATE TABLE notes (id TEXT PRIMARY KEY, node_id TEXT NOT NULL '
+            'REFERENCES nodes (id) ON DELETE CASCADE)',
+        'CREATE UNIQUE INDEX uq_nodes_child_title ON nodes '
+            '(parent_id, title COLLATE NOCASE) WHERE parent_id IS NOT NULL',
+      ];
+      final report = await converge(declared);
+
+      expect(report.rebuiltTables, ['nodes']);
+      expect(report.droppedRows, isEmpty);
+      expect(report.clearedReferences, isEmpty);
+      expect(await rows('SELECT id, parent_id, depth FROM nodes ORDER BY id'), [
+        {'id': 'r1', 'parent_id': null, 'depth': 0},
+        {'id': 'r2', 'parent_id': null, 'depth': 0},
+      ]);
+      expect(await rows('SELECT id FROM notes'), [
+        {'id': 'n1'},
+      ]);
+      expect(
+        (await rows('PRAGMA foreign_key_list(nodes)')).single['table'],
+        'nodes',
+      );
+      expect(await rows('PRAGMA foreign_key_check'), isEmpty);
+      expect(await pragma('foreign_keys'), 1);
+
+      // The rebuilt table enforces what it declares.
+      await run(
+        "INSERT INTO nodes VALUES ('c1', 'Scout', 'chat', 'r1', 1, 'idle', "
+        "'look')",
+      );
+      await expectLater(
+        run(
+          "INSERT INTO nodes VALUES ('c2', 'SCOUT', 'chat', 'r1', 1, 'idle', "
+          "'look')",
+        ),
+        throwsA(anything),
+      );
+      await expectLater(
+        run(
+          "INSERT INTO nodes VALUES ('c3', 'Plan', 'plan', 'r1', 1, 'idle', "
+          "'look')",
+        ),
+        throwsA(anything),
+      );
+      await run("DELETE FROM nodes WHERE id = 'r1'");
+      expect(await rows('SELECT id FROM nodes'), [
+        {'id': 'r2'},
+      ]);
+      expect(await rows('SELECT id FROM notes'), isEmpty);
+
+      // A second converge finds nothing to change.
+      final again = await converge(declared);
+      expect(again.changedAnything, isFalse);
+    });
   });
 
   group('the run as a whole', () {

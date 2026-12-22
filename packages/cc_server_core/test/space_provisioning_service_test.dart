@@ -1,36 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart';
 import 'package:cc_domain/core/domain/ports/space_provisioning_log_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
-import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_step.dart';
 import 'package:cc_server_core/src/space_provisioning_service.dart';
 import 'package:test/test.dart';
-
-Agent _agent(String id, {String name = 'Architect'}) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/tmp/$id/AGENTS.md',
-  workspaceId: 'ws',
-  createdAt: DateTime(2025),
-  skills: AgentSkills(const []),
-);
 
 Repo _repo(String id) => Repo(
   id: id,
@@ -54,19 +37,8 @@ IsolatedRepo _worktree(String repoId) => IsolatedRepo(
   createdAt: DateTime(2025),
 );
 
-SpaceParticipant _participant(String agentId) => SpaceParticipant(
-  id: 'p-$agentId',
-  spaceId: 'ch',
-  principalId: agentId,
-  participantType: PrincipalType.agent,
-  role: 'member',
-  joinedAt: DateTime(2025),
-);
-
 void main() {
   late _FakeProvisioner provisioner;
-  late _FakeAgentRepo agentRepo;
-  late _FakeMessagingRepo messagingRepo;
   late _FakeWorkspaceRepo workspaceRepo;
   late _FakeIsolatedRepoRepo isolatedRepoRepo;
   late List<(String, SpaceProvisioningStatus)> statusCalls;
@@ -85,8 +57,6 @@ void main() {
     return SpaceProvisioningService(
       log: log,
       provisioner: provisioner,
-      agentRepository: agentRepo,
-      messagingRepository: messagingRepo,
       workspaceRepository: workspaceRepo,
       isolatedRepoRepository: isolatedRepoRepo,
       setProvisioningStatus: (workspaceId, spaceId, status) async {
@@ -107,8 +77,6 @@ void main() {
     announced = [];
     eventBus.on<SpaceProvisioningChanged>().listen(announced.add);
     provisioner = _FakeProvisioner();
-    agentRepo = _FakeAgentRepo();
-    messagingRepo = _FakeMessagingRepo();
     workspaceRepo = _FakeWorkspaceRepo();
     isolatedRepoRepo = _FakeIsolatedRepoRepo();
   });
@@ -129,27 +97,13 @@ void main() {
     },
   );
 
-  test('short-circuits to ready when the space has no agents', () async {
-    workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = const [];
-    final service = buildSut();
-
-    await service.provision(workspaceId: 'ws', spaceId: 'ch');
-
-    expect(statusCalls.last, ('ch', SpaceProvisioningStatus.ready));
-    expect(provisioner.calls, 0);
-  });
-
   test(
     'checks out nothing when the space explicitly selected no repos',
     () async {
       // A space created with every repo deselected: the selection callback
       // returns an EMPTY list (distinct from null = "no selection, all
-      // repos") and the space is ready without a single provisioner call —
-      // agents or not.
+      // repos") and the space is ready without a single provisioner call.
       workspaceRepo.repos = [_repo('r1'), _repo('r2')];
-      messagingRepo.participants = [_participant('a1')];
-      agentRepo.agents = {'a1': _agent('a1')};
       final service = buildSut(
         spaceRepoIds: (workspaceId, spaceId) async => const <String>[],
       );
@@ -163,8 +117,6 @@ void main() {
 
   test('a null selection provisions every workspace repo', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final service = buildSut(
       spaceRepoIds: (workspaceId, spaceId) async => null,
@@ -178,8 +130,6 @@ void main() {
 
   test('a subset selection provisions only the selected repos', () async {
     workspaceRepo.repos = [_repo('r1'), _repo('r2')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     // One worktree satisfies verification because only r1 was selected.
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final service = buildSut(
@@ -247,8 +197,6 @@ void main() {
 
   test('reports failed when a worktree is missing', () async {
     workspaceRepo.repos = [_repo('r1'), _repo('r2')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     // Only one worktree for two repos → verification fails.
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final service = buildSut();
@@ -260,8 +208,6 @@ void main() {
 
   test('the log says why verification failed and how the run ended', () async {
     workspaceRepo.repos = [_repo('r1'), _repo('r2')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final log = _RecordingLog();
 
@@ -269,7 +215,7 @@ void main() {
 
     expect(log.lines, [
       ('ws', 'ch', 'Preparing workspace'),
-      ('ws', 'ch', 'Setting up Architect'),
+      ('ws', 'ch', 'Checking out repositories'),
       ('ws', 'ch', 'Expected 2 worktree(s), found 1'),
       ('ws', 'ch', 'Workspace preparation failed'),
     ]);
@@ -277,8 +223,6 @@ void main() {
 
   test('the log ends with ready on success', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final log = _RecordingLog();
 
@@ -289,8 +233,6 @@ void main() {
 
   test('the log says stopped, not failed, after a cancel', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     provisioner.hang = true;
     final log = _RecordingLog();
     final service = buildSut(log: log);
@@ -307,26 +249,8 @@ void main() {
     );
   });
 
-  test('a failed overlay fails the space', () async {
+  test('reports ready when all worktrees are provisioned', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
-    isolatedRepoRepo.worktrees = [_worktree('r1')];
-    provisioner.outcome = const SpaceWorkspaceUnavailable(
-      SpaceWorkspaceUnavailableReason.failed,
-      'disk full',
-    );
-    final service = buildSut();
-
-    await service.provision(workspaceId: 'ws', spaceId: 'ch');
-
-    expect(statusCalls.last, ('ch', SpaceProvisioningStatus.failed));
-  });
-
-  test('reports ready when all worktrees + overlays are provisioned', () async {
-    workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final service = buildSut();
 
@@ -338,8 +262,6 @@ void main() {
 
   test('cancel stops the clone and reports stopped, not failed', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     provisioner.hang = true; // a clone in flight, going nowhere
     final service = buildSut();
 
@@ -363,8 +285,6 @@ void main() {
 
   test('retrying after a stop clears the mark and provisions again', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     final service = buildSut();
 
@@ -379,8 +299,6 @@ void main() {
     'a stopped run that unwinds after a Retry does not fail the Retry',
     () async {
       workspaceRepo.repos = [_repo('r1')];
-      messagingRepo.participants = [_participant('a1')];
-      agentRepo.agents = {'a1': _agent('a1')};
       provisioner.gated = true;
       final service = buildSut();
 
@@ -416,8 +334,6 @@ void main() {
     'flips to failed when provisioning exceeds the watchdog timeout',
     () async {
       workspaceRepo.repos = [_repo('r1')];
-      messagingRepo.participants = [_participant('a1')];
-      agentRepo.agents = {'a1': _agent('a1')};
       provisioner.hang = true; // a git fetch that never returns
       final service = buildSut(timeout: const Duration(milliseconds: 50));
 
@@ -428,10 +344,8 @@ void main() {
     },
   );
 
-  test('publishes agent and repo steps while provisioning', () async {
+  test('publishes repo steps while provisioning', () async {
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     provisioner.reportRepoNames = ['repo-r1'];
     final service = buildSut();
@@ -441,13 +355,6 @@ void main() {
     expect(
       stepCalls,
       containsAllInOrder([
-        (
-          'ch',
-          const SpaceProvisioningStep(
-            kind: SpaceProvisioningStepKind.agent,
-            subject: 'Architect',
-          ),
-        ),
         (
           'ch',
           const SpaceProvisioningStep(
@@ -464,8 +371,6 @@ void main() {
     // how a surface that is not watching a row (the chat bridge's task card)
     // learns a fresh space is still cloning.
     workspaceRepo.repos = [_repo('r1')];
-    messagingRepo.participants = [_participant('a1')];
-    agentRepo.agents = {'a1': _agent('a1')};
     isolatedRepoRepo.worktrees = [_worktree('r1')];
     provisioner.reportRepoNames = ['repo-r1'];
     final service = buildSut();
@@ -477,15 +382,6 @@ void main() {
       announced.map((e) => (e.workspaceId, e.spaceId, e.status, e.step)),
       containsAllInOrder([
         ('ws', 'ch', SpaceProvisioningStatus.provisioning, null),
-        (
-          'ws',
-          'ch',
-          SpaceProvisioningStatus.provisioning,
-          const SpaceProvisioningStep(
-            kind: SpaceProvisioningStepKind.agent,
-            subject: 'Architect',
-          ),
-        ),
         (
           'ws',
           'ch',
@@ -595,6 +491,13 @@ class _FakeProvisioner implements RepoWorkspaceProvisionerPort {
   }) async {}
 
   @override
+  Future<void> removeConversationOverlays({
+    required String workspaceId,
+    required String spaceId,
+    required String conversationId,
+  }) async {}
+
+  @override
   Future<void> releaseSpaceReposOutside({
     required String workspaceId,
     required String spaceId,
@@ -615,66 +518,6 @@ class _FakeProvisioner implements RepoWorkspaceProvisionerPort {
 
   @override
   Future<int> sweepStale({required String workspaceId}) async => 0;
-}
-
-class _FakeAgentRepo implements AgentRepository {
-  Map<String, Agent> agents = {};
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async => agents[id];
-
-  @override
-  Future<Agent?> findByWorkspaceAndName(
-    String workspaceId,
-    String name,
-  ) async => null;
-
-  @override
-  Stream<List<Agent>> watchAll() => Stream.value(const []);
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(agents.values.toList());
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeMessagingRepo implements MessagingRepository {
-  List<SpaceParticipant> participants = const [];
-
-  @override
-  Future<List<SpaceParticipant>> getParticipants(
-    String workspaceId,
-    String spaceId,
-  ) async => participants;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-
-  /// The tree is not exercised by this fake — a branch it silently accepted
-  /// would be a pointer move nothing could observe, so it refuses instead.
-  @override
-  Future<ConversationTree> conversationTree({
-    required String workspaceId,
-    required String conversationId,
-  }) async => throw UnimplementedError();
-
-  @override
-  Future<void> branchConversationAt({
-    required String workspaceId,
-    required String conversationId,
-    required String messageId,
-  }) async => throw UnimplementedError();
-
-  @override
-  Future<String> forkConversation({
-    required String workspaceId,
-    required String spaceId,
-    required String conversationId,
-    String? messageId,
-    String? title,
-  }) async => throw UnimplementedError();
 }
 
 class _FakeWorkspaceRepo implements WorkspaceRepository {

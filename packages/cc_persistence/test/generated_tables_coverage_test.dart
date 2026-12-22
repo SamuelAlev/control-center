@@ -1,7 +1,7 @@
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/seed_platform.dart';
 import 'helpers/test_database.dart';
 
@@ -153,15 +153,15 @@ void main() {
       expect(row.configHash, 'deadbeef');
     });
 
-    test('agent config versions round-trip', () async {
-      await seedAgent(db, 'a-1');
+    test('config versions round-trip', () async {
       await db
           .into(db.agentConfigVersionsTable)
           .insert(
             AgentConfigVersionsTableCompanion.insert(
               id: 'acv-1',
               workspaceId: 'ws',
-              agentId: 'a-1',
+              adapterId: 'claude',
+              modelId: 'opus',
               configHash: 'cafebabe',
               configJson: const Value('{}'),
               status: const Value('live'),
@@ -170,7 +170,7 @@ void main() {
       final row = await (db.select(
         db.agentConfigVersionsTable,
       )..where((t) => t.id.equals('acv-1'))).getSingle();
-      expect(row.agentId, 'a-1');
+      expect(row.modelId, 'opus');
       expect(row.status, 'live');
     });
 
@@ -202,7 +202,8 @@ void main() {
             GoldenSessionsTableCompanion.insert(
               id: 'gs-1',
               workspaceId: 'ws',
-              agentId: 'a-1',
+              adapterId: 'claude',
+              modelId: 'opus',
               recordingId: 'sr-1',
               name: const Value('golden'),
             ),
@@ -210,7 +211,7 @@ void main() {
       final row = await (db.select(
         db.goldenSessionsTable,
       )..where((t) => t.id.equals('gs-1'))).getSingle();
-      expect(row.agentId, 'a-1');
+      expect(row.adapterId, 'claude');
       expect(row.recordingId, 'sr-1');
     });
   });

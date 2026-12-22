@@ -9,14 +9,14 @@ void main() {
       final memory = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'Test notes',
         updatedAt: now,
       );
 
       expect(memory.id, 'm-1');
       expect(memory.workspaceId, 'ws-1');
-      expect(memory.agentId, 'a-1');
+      expect(memory.conversationId, 'conv-1');
       expect(memory.content, 'Test notes');
       expect(memory.updatedAt, now);
     });
@@ -25,7 +25,7 @@ void main() {
       final memory = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: '',
         updatedAt: now,
       );
@@ -33,12 +33,12 @@ void main() {
       expect(memory.id, 'm-1');
     });
 
-    test('constructor rejects agentId not empty', () {
+    test('constructor rejects conversationId not empty', () {
       expect(
         () => AgentWorkingMemory(
           id: 'm-1',
           workspaceId: 'ws-1',
-          agentId: '',
+          conversationId: '',
           content: '',
           updatedAt: now,
         ),
@@ -51,7 +51,7 @@ void main() {
         () => AgentWorkingMemory(
           id: 'm-1',
           workspaceId: '',
-          agentId: 'a-1',
+          conversationId: 'conv-1',
           content: '',
           updatedAt: now,
         ),
@@ -63,7 +63,7 @@ void main() {
       final memory = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'old',
         updatedAt: now,
       );
@@ -76,7 +76,7 @@ void main() {
       final memory = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'old',
         updatedAt: now,
       );
@@ -84,13 +84,13 @@ void main() {
       final updated = memory.copyWith(
         id: 'm-2',
         workspaceId: 'ws-2',
-        agentId: 'a-2',
+        conversationId: 'conv-2',
         content: 'new',
         updatedAt: later,
       );
       expect(updated.id, 'm-2');
       expect(updated.workspaceId, 'ws-2');
-      expect(updated.agentId, 'a-2');
+      expect(updated.conversationId, 'conv-2');
       expect(updated.content, 'new');
       expect(updated.updatedAt, later);
     });
@@ -99,13 +99,13 @@ void main() {
       final memory = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'old',
         updatedAt: now,
       );
-      final _ = memory.copyWith(content: 'new', agentId: 'a-2');
+      final _ = memory.copyWith(content: 'new', conversationId: 'conv-2');
       expect(memory.content, 'old');
-      expect(memory.agentId, 'a-1');
+      expect(memory.conversationId, 'conv-1');
       expect(memory.workspaceId, 'ws-1');
     });
 
@@ -113,14 +113,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
@@ -131,14 +131,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
@@ -149,14 +149,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-2',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
@@ -167,14 +167,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'different',
         updatedAt: now,
       );
@@ -185,14 +185,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now.add(const Duration(seconds: 1)),
       );
@@ -203,14 +203,14 @@ void main() {
       final a = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'notes',
         updatedAt: now,
       );
       final b = AgentWorkingMemory(
         id: 'm-1',
         workspaceId: 'ws-1',
-        agentId: 'a-1',
+        conversationId: 'conv-1',
         content: 'different',
         updatedAt: now,
       );

@@ -134,6 +134,7 @@ class McpServersSection extends ConsumerWidget {
     final control = ref.read(workspaceMcpServerControlProvider);
     final saved = await showMcpServerEditor(
       context,
+      workspaceId: key.workspaceId,
       scope: key.scope,
       onSave: (draft) => control.save(key.workspaceId, key.scope, draft),
     );

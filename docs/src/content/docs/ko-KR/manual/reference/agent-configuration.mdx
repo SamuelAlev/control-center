@@ -1,37 +1,58 @@
 ---
-title: 에이전트 구성과 티켓 수명 주기
-description: 에이전트 엔터티 필드, 열거형, .agents/harness.json 설정, 셸 훅, 실시간 상태, 티켓 상태 전이 및 필드.
+title: 실행 설정, 하위 대화, 티켓 수명 주기
+description: 실행 설정, 하위 대화 필드와 한도, .agents/harness.json 설정, 셸 훅, 티켓 상태 전환과 필드.
 slug: ko-KR/매뉴얼/레퍼런스/에이전트-구성
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## 에이전트 엔터티 필드
+## 실행 설정
+
+실행의 레인, 모델, 추론 강도(`RunSettings`):
 
 | 필드 | 타입 | 비고 |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | 고유 ID와 소유 워크스페이스(필수) |
-| `name`, `title` | `String` | 짧은 `@` 멘션 ID와 역할 제목(필수, 비어 있을 수 없음) |
-| `agentMdPath` | `String` | 에이전트 `.md` 정의 파일의 경로 |
-| `reportsTo` | `String?` | 상위 에이전트 ID |
-| `skills` | `AgentSkills` | 대소문자를 구분하지 않는 변경 불가 스킬 ID 집합 |
-| `persona`, `systemPrompt` | `String?` | 행동 페르소나와 추가된 **에이전트 지침** |
-| `adapterId`, `modelId` | `String?` | `cc-harness`(null이면 기본값) 또는 `claude-code`; 모델 ID |
-| `effort` | `String?` | 추론 수준 ID(모델의 `thinkingLevels`에서 가져옴) |
-| `contextSize` | `int?` | 최대 컨텍스트 토큰 수(기본 제공 harness를 제한하고 Claude Code 사용량을 측정) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace`(기본값) 또는 `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active`(기본값), `paused`(예산 중지, 최대 7일 대기), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | 마이크로달러 단위의 월 상한(`0`은 무제한) 또는 공유 정책 |
-| `silenceTimeoutMinutes` | `int?` | 재정의 값(`1–240`) |
-| `maxConcurrentTasks` | `int` | 기본값 `1`(동시 점유 용량) |
-| `strictMode` | `bool` | **엄격한 신원 확인**으로 저장되며, 런타임에는 사용되지 않음 |
-| `createdAt` | `DateTime` | 생성 시각 |
+| `adapterId` | `String` | 레인: `cc-harness`(Control Center 내장) 또는 `claude-code` |
+| `modelId` | `String` | 워크스페이스에 대해 레인이 나열하는 모델(`list_models`, `runModels.list`). `adapter/model` 형식으로 씁니다 |
+| `effort` | `String?` | 모델의 추론 강도 수준 중 하나. 수준이 없는 모델에는 없음 |
 
-**파생 `AgentLiveState`(정렬 순서):** `running`(0) → `blocked`(1) → `failed`(2) → `queued`(3, 실행별로만) → `succeeded`(4, 실행별로만) → `idle`(5) → `neverRun`(6).
+**값이 오는 곳:**
+
+| 실행 | 설정 |
+| --- | --- |
+| 대화의 에이전트 | 대화 자체의 설정, 없으면 워크스페이스의 `default_run_settings` |
+| 하위 대화의 에이전트 | 자체 설정: `spawn_agent`가 지정한 값, 없으면 상위 대화의 값이며, 하위 대화가 시작될 때 그 하위 대화에 기록됨 |
+| 체커(`run_role = checker`) | 목표의 체커, 없으면 스페이스의 체커, 그다음 대화의 체커 |
+| 파이프라인 단계 | 단계에 인라인으로 지정된 에이전트, 없으면 값을 설정한 첫 번째 연결 에이전트 노드, 그다음 워크스페이스 기본값 |
+| 짧은 작업(제목, `/btw`, `/handoff`, `/goal` 인터뷰) | `small_task_run_settings`, 없으면 기본값 공급자의 빠른 모델, 그마저 없으면 기본값. 기본값도 없으면 꺼짐 |
+
+설정이 없는 실행은 `run_settings_missing`으로 거부됩니다. 알 수 없는 레인, 모델 또는 추론 강도도 거부되며 다른 값으로 바뀌지 않습니다. `conversation.setRunSettings`에는 스페이스에 대한 쓰기 권한이 필요하며, 다음 실행부터 적용됩니다. 레인을 바꾸면 새 네이티브 세션이 시작됩니다.
+
+## 하위 대화
+
+하위 대화는 상위 대화를 가진 `conversations`의 행입니다. 다음 필드는 하위 대화에만 설정됩니다:
+
+| 필드 | 타입 | 비고 |
+| --- | --- | --- |
+| `parentConversationId` | `String` | 이 하위 대화를 시작한 에이전트가 속한 대화. 같은 스페이스에 있음 |
+| `spawnDepth` | `int` | 루트의 하위 대화는 1, 하위 대화의 하위 대화는 2 |
+| `title` | `String` | 용도를 나타내는 제목. 1~80자이며 같은 상위 대화의 하위 대화 중에서 고유해야 합니다(닫힌 하위 대화도 제목을 유지함) |
+| `task` | `String` | 작업 설명. 탭 맨 위에 고정됨 |
+| `runSettings` | `RunSettings` | 실행에 쓰이는 레인, 모델, 추론 강도 |
+| `skills` | `List<String>?` | 스킬 참조(`slug` 또는 `repo:<repoId>:<slug>`). null이면 상위 대화가 가진 모든 스킬을 제공 |
+| `readOnly` | `bool` | 읽기 전용 실행 프로필. 읽기 전용 상위 실행에서 상속됨 |
+| `subAgentState` | enum | `running`, `queued`(실행 슬롯을 기다림), `idle`(깨울 수 있음), `stopped`(닫힘. 여기에 쓰면 다시 열림) |
+
+하위 대화는 항상 에이전트(`chat`) 모드입니다. 하위 대화의 실행은 상위 실행이 대신 행동한 사람을 위해 행동합니다. 사람이 하위 대화에 직접 글을 써서 시작한 실행은 그 사람을 위해 행동합니다.
+
+**한도:** 깊이 2(루트는 0), 트리당 중지되지 않은 하위 대화 8개, 상위 대화당 실행 중 4개(나머지는 대기), 메시지는 최대 16,384자, 대화 쌍당 분당 메시지 10개, 사람이 보낸 메시지 사이에 트리 안에서 허용되는 메시지 100개(`agent_turn_ceiling`).
+
+**거부 종류:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, 그리고 `budget_blocked`([워크스페이스 예산](/ko-KR/매뉴얼/사용-가이드/비용-관리/#워크스페이스-월간-예산-설정하기)이 실행을 보류하는 동안의 하위 대화 생성). 사람이 하위 대화에 대해 할 수 없는 작업: `conversation_child_mode`(모드 변경), `conversation_child_archive`(단독으로 보관. 대신 닫거나 루트를 보관), `conversation_child_fork`(포크), `conversation_child_target`(하위 대화에 목표, 일정, 깨우기 규칙, 티켓 시작, 채팅 브리지 또는 스레드를 지정), 그리고 `conversation_not_child`(루트에 대한 하위 대화 동작). 하위 대화에서 `/plan`은 모드 변경으로 거부됩니다. 하위 대화의 제목은 1~80자이며, 같은 형제 사이에서 대소문자를 무시하고 고유해야 하고, `parent`, `all`, `you` 중 어떤 것도 아니어야 합니다.
+
+**메시지** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. 메시지는 전달되기 전에 기록됩니다. `progress` 메모는 실행을 시작하지 않습니다.
 
 ## `.agents/harness.json`(기본 제공 harness)
 
-먼저 실행 작업 디렉터리에서, 그다음 `agents/<slug>/`에서 불러옵니다(모든 키는 선택 사항이며, 이 파일 안의 `hooks`는 무시됩니다):
+실행의 작업 디렉터리에서 불러옵니다(모든 키는 선택 사항이며, 이 파일 안의 `hooks`는 무시됩니다):
 
 | 키 | 기본값 | 효과 |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## 셸 훅(서버 소유자 전용)
 
-`<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json`에 직접 둡니다(shebang이 있는 실행 가능한 스크립트, 30초 제한 시간, 자격 증명이 전혀 없는 샌드박스에서 실행):
+수동으로 `<data dir>/_agent_hooks/<workspace id>/hooks.json`에 둡니다. 워크스페이스의 모든 실행에 적용됩니다(shebang이 있는 실행 가능한 스크립트, 30초 제한 시간, 자격 증명이 전혀 없는 샌드박스에서 실행):
 
 | 키 | 시점 | 종료 코드 동작 |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ camelCase로 저장됩니다(null은 `open`으로 해석): `backlog`, `open`(`to
 - **우선순위 (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **공급자:** `local`(기본값), `linear`(원격 미러); `jira`와 `clickup`은 곧 제공 예정으로 표시됩니다. GitHub Issues 동기화는 `provider: local` + `originKind: externalSync`로 저장됩니다.
 - **출처:** `manual`(기본값), `externalSync`(벤더에서 가져오기). 선언만 되고 사용되지 않음: `pipelineStep`, `agentDelegation`, `recovery`.
+- **담당자:** 사람(`assignedUserId`). **AI로 시작**(`tickets.startWithAi`, 또는 실행에서 호출하는 `start_ticket_with_ai`)은 워크스페이스 기본 모델로 티켓의 스페이스에 대화를 열고 `conversationId`로 저장합니다. 거부 종류는 `ticket_already_started`, `ticket_closed`, `ticket_space_missing`, `run_settings_missing`입니다.
 - **관계:** 저장된 간선 `blocks`, `relates_to`, `duplicate_of`(및 `parentTicketId`)에서 `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`가 파생됩니다.
 - **변경 집중 지점:** `TicketWorkflowService`는 워크스페이스 소유권을 확인하고(`WorkspaceMismatchException`), 낙관적 `version` 재시도를 사용하며, 강제하지 않는 한 전이를 적용합니다.
-- **미러 필드 대 오버레이 필드:** 미러(`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) 대 오버레이(`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **미러 필드 대 오버레이 필드:** 미러(`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) 대 오버레이(`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## 함께 보기
 
-- [에이전트 생성 및 구성](/ko-KR/매뉴얼/사용-가이드/에이전트-생성/)
+- [모델과 추론 강도 선택](/ko-KR/매뉴얼/사용-가이드/모델-고르기/)
+- [하위 대화와 병렬 스페이스 다루기](/ko-KR/매뉴얼/사용-가이드/병렬-에이전트/)
 - [티켓과 프로젝트](/ko-KR/매뉴얼/사용-가이드/티켓-관리/)
 - [파이프라인 단계와 도메인 이벤트](/ko-KR/매뉴얼/레퍼런스/파이프라인-단계/)

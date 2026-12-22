@@ -5,7 +5,7 @@ class ConsolidationPassReport {
   /// Creates a [ConsolidationPassReport].
   const ConsolidationPassReport({
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     this.itemsConsidered = 0,
     this.factsCreated = 0,
     this.factsUpdated = 0,
@@ -18,8 +18,8 @@ class ConsolidationPassReport {
   /// Workspace the pass ran in.
   final String workspaceId;
 
-  /// Agent whose working memory was consolidated, if scoped.
-  final String? agentId;
+  /// Conversation whose working memory was consolidated, if scoped.
+  final String? conversationId;
 
   /// Working items examined.
   final int itemsConsidered;
@@ -48,19 +48,19 @@ abstract class WorkingMemoryItemRepository {
   /// Adds a hot item.
   Future<void> add(WorkingMemoryItem item);
 
-  /// Hot items for an agent, newest first.
-  Future<List<WorkingMemoryItem>> getForAgent(
+  /// Hot items of a conversation, newest first.
+  Future<List<WorkingMemoryItem>> getForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   );
 
   /// All hot items in a workspace, newest first.
   Future<List<WorkingMemoryItem>> getForWorkspace(String workspaceId);
 
-  /// Watches the hot items for an agent.
-  Stream<List<WorkingMemoryItem>> watchForAgent(
+  /// Watches the hot items of a conversation.
+  Stream<List<WorkingMemoryItem>> watchForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   );
 
   /// Deletes hot items by id after they consolidate (scoped).

@@ -138,7 +138,6 @@ class CodeExecution {
     required this.sourceBytes,
     required this.limits,
     this.conversationId,
-    this.agentId,
     this.spaceId,
     this.description = '',
     this.errorKind,
@@ -227,7 +226,6 @@ class CodeExecution {
       (json['limits'] as Map?)?.cast<String, dynamic>() ?? const {},
     ),
     conversationId: json['conversation_id'] as String?,
-    agentId: json['agent_id'] as String?,
     spaceId: json['space_id'] as String?,
     description: json['description'] as String? ?? '',
     errorKind: json['error_kind'] as String?,
@@ -276,9 +274,6 @@ class CodeExecution {
 
   /// The conversation, when the run has one.
   final String? conversationId;
-
-  /// The agent, when the run has one.
-  final String? agentId;
 
   /// The space, when the run has one. What the read gate checks before
   /// showing source or output.
@@ -378,7 +373,6 @@ class CodeExecution {
       sourceBytes: sourceBytes,
       limits: limits,
       conversationId: conversationId,
-      agentId: agentId,
       spaceId: spaceId,
       description: description,
       errorKind: errorKind,
@@ -410,7 +404,6 @@ class CodeExecution {
     'tool_call_id': toolCallId,
     'surface': surface.wire,
     if (conversationId != null) 'conversation_id': conversationId,
-    if (agentId != null) 'agent_id': agentId,
     if (spaceId != null) 'space_id': spaceId,
     'description': description,
     'started_at': startedAt.toIso8601String(),
@@ -441,7 +434,6 @@ class CodeExecution {
           other.toolCallId == toolCallId &&
           other.surface == surface &&
           other.conversationId == conversationId &&
-          other.agentId == agentId &&
           other.spaceId == spaceId &&
           other.description == description &&
           other.startedAt == startedAt &&
@@ -467,7 +459,6 @@ class CodeExecution {
     toolCallId,
     surface,
     conversationId,
-    agentId,
     spaceId,
     description,
     startedAt,

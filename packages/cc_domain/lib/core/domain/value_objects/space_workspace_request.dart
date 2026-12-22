@@ -1,19 +1,21 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_harness/cancellation.dart';
 
 /// What `RepoWorkspaceProvisionerPort.ensureSpaceWorkspace` is asked to
-/// prepare: a space's isolated worktrees plus one agent's overlay in it.
+/// prepare: a space's isolated worktrees plus one run's overlay
+/// in it.
 class SpaceWorkspaceRequest {
   /// Creates a [SpaceWorkspaceRequest].
   ///
-  /// Throws [ArgumentError] when [workspaceId], [spaceId] or [agentSlug] is
-  /// empty: a provision without a space has nowhere to go, and saying so
-  /// beats quietly running somewhere else.
+  /// Throws [ArgumentError] when [workspaceId] or [spaceId] is empty, or
+  /// [conversationId] is given empty or without [runRole]: a provision
+  /// without a space has nowhere to go, and saying so beats quietly running
+  /// somewhere else.
   SpaceWorkspaceRequest({
     required this.workspaceId,
     required this.spaceId,
-    required this.agentSlug,
     this.conversationId,
-    this.agentConfigDir,
+    this.runRole,
     this.ticketId,
     this.ticketKey,
     this.ticketTitle,
@@ -32,8 +34,16 @@ class SpaceWorkspaceRequest {
     if (spaceId.isEmpty) {
       throw ArgumentError.value(spaceId, 'spaceId', 'is empty');
     }
-    if (agentSlug.isEmpty) {
-      throw ArgumentError.value(agentSlug, 'agentSlug', 'is empty');
+    final conversation = conversationId;
+    if (conversation != null && conversation.isEmpty) {
+      throw ArgumentError.value(conversation, 'conversationId', 'is empty');
+    }
+    if ((conversation == null) != (runRole == null)) {
+      throw ArgumentError.value(
+        runRole,
+        'runRole',
+        'is given with a conversation and only then',
+      );
     }
   }
 
@@ -43,14 +53,15 @@ class SpaceWorkspaceRequest {
   /// The space whose worktrees are shared by every conversation in it.
   final String spaceId;
 
-  /// Keys the overlay, with [conversationId].
-  final String agentSlug;
-
-  /// Keys the overlay, so two conversations can run the same agent at once.
+  /// The conversation the run belongs to; with [runRole] it keys the
+  /// overlay (`conversationOverlayDirName`), so no two conversations, and
+  /// no agent and checker of one, share the material a run is handed. Null
+  /// for a provision of the space alone (no run), which gets the space
+  /// overlay.
   final String? conversationId;
 
-  /// The agent's global dir: AGENTS.md and `.agents` link there.
-  final String? agentConfigDir;
+  /// The role of the run in [conversationId]; null exactly when it is.
+  final RunRole? runRole;
 
   /// The ticket whose pre-provisioned worktrees may be reused.
   final String? ticketId;

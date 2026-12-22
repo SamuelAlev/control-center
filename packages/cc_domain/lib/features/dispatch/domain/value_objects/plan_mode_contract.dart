@@ -12,8 +12,9 @@
 /// verb — a prompt, an allow-list, a nudge — names it from here.
 library;
 
-/// The one verb that delivers a plan. Emits a typed `PlanDocument` that opens
-/// in Plan Studio and posts a plan bubble into the conversation.
+/// The one verb that delivers a plan. Emits a typed `PlanDocument` and posts
+/// a plan bubble into the conversation, where the person approves or rejects
+/// it.
 const String planModeOutputVerb = 'submit_plan';
 
 /// The sanctioned way *out* of plan mode: opens a `plan_exit` approval a human
@@ -46,7 +47,6 @@ const Set<String> planModeForbiddenVerbs = {
   'edit',
   'apply_patch',
   'bash',
-  'delegate_ticket',
   'create_ticket',
 };
 
@@ -73,27 +73,38 @@ If this request genuinely needs no plan, say so in one sentence and stop.''';
 const String planModeContractUnmetSummary =
     'Ended without submitting a plan (no `$planModeOutputVerb` call).';
 
-/// The orchestrate-mode sibling of [planModeOutputVerb]. Same contract shape,
-/// same failure mode — an orchestrate run that ends without proposing has
-/// produced nothing.
-const String orchestrateModeOutputVerb = 'propose_orchestration';
+/// The verb an orchestrate-mode run must call at least once: it starts a
+/// child conversation. An orchestrate run that ends without starting one has
+/// split nothing.
+const String orchestrateModeSpawnVerb = 'spawn_agent';
+
+/// The verbs of orchestrate mode: starting, messaging, waiting on, listing
+/// and stopping child conversations. Pinned into the mode's surface and
+/// exempt from its class preset (`ModeCapabilityProfile.ownVerbs`).
+const Set<String> orchestrateModeOwnVerbs = {
+  orchestrateModeSpawnVerb,
+  'agent_send',
+  'agent_wait',
+  'agent_list',
+  'agent_stop',
+};
 
 /// Verbs an orchestrate-mode run MUST be able to call.
-const Set<String> orchestrateModeRequiredVerbs = {orchestrateModeOutputVerb};
+const Set<String> orchestrateModeRequiredVerbs = {orchestrateModeSpawnVerb};
 
-/// The nudge injected when an orchestrate-mode run stops without proposing.
+/// The nudge injected when an orchestrate-mode run stops without starting a
+/// child conversation.
 const String orchestrateModeContractNudge =
     '''
-You have not called `$orchestrateModeOutputVerb`. Your proposal does not exist
-until that call succeeds and the user has nothing to approve.
+You have not started any child conversation. In orchestrate mode the work is
+split across child conversations: call `$orchestrateModeSpawnVerb` once per
+independent part, each with a purpose title and a self-contained task, then
+follow them with `agent_wait` and report what they delivered.
 
-Call `$orchestrateModeOutputVerb` now with the full plan: the goal, the roles,
-the sub-ticket tree, the synthesis step and a budget. If the tool reports
-violations, fix them and call again.
+If this request does not need splitting, say so in one sentence and stop.''';
 
-If this request does not warrant a team, say so in one sentence and stop.''';
-
-/// The run summary recorded when an orchestrate-mode run ends without a proposal.
+/// The run summary recorded when an orchestrate-mode run ends without
+/// starting a child conversation.
 const String orchestrateModeContractUnmetSummary =
-    'Ended without proposing an orchestration '
-    '(no `$orchestrateModeOutputVerb` call).';
+    'Ended without starting a child conversation '
+    '(no `$orchestrateModeSpawnVerb` call).';

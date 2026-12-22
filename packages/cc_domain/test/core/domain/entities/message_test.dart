@@ -144,14 +144,10 @@ void main() {
       expect(make(MessageType.ticketCard).isTicket, isTrue);
       expect(make(MessageType.agentTurn).isAgentTurn, isTrue);
       expect(make(MessageType.reviewNode).isReviewNode, isTrue);
-      expect(make(MessageType.hireProposal).isHireProposal, isTrue);
+      expect(make(MessageType.agentMessage).isAgentMessage, isTrue);
       expect(make(MessageType.reviewSummary).isReviewSummary, isTrue);
       expect(make(MessageType.plan).isPlan, isTrue);
       expect(make(MessageType.userQuestion).isUserQuestion, isTrue);
-      expect(
-        make(MessageType.orchestrationProposal).isOrchestrationProposal,
-        isTrue,
-      );
       expect(make(MessageType.artifact).isArtifact, isTrue);
       expect(make(MessageType.compaction).isCompaction, isTrue);
     });
@@ -162,11 +158,10 @@ void main() {
       expect(message.isTicket, isFalse);
       expect(message.isAgentTurn, isFalse);
       expect(message.isReviewNode, isFalse);
-      expect(message.isHireProposal, isFalse);
+      expect(message.isAgentMessage, isFalse);
       expect(message.isReviewSummary, isFalse);
       expect(message.isPlan, isFalse);
       expect(message.isUserQuestion, isFalse);
-      expect(message.isOrchestrationProposal, isFalse);
       expect(message.isArtifact, isFalse);
       expect(message.isCompaction, isFalse);
     });

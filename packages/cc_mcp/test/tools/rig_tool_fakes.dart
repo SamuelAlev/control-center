@@ -5,6 +5,7 @@
 import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
@@ -32,7 +33,9 @@ Rig testRig({
   RigStatus status = const RigReady(),
   String? conversationId = 'c1',
   RigSpec? spec,
-  Principal createdBy = const AgentPrincipal('a1'),
+  Principal createdBy = const AgentPrincipal(
+    conversationId: 'conv-1',
+  ),
   Principal? controller,
   DateTime? createdAt,
 }) => Rig(
@@ -406,13 +409,13 @@ Future<CallResult> callAsRun(
   Map<String, dynamic> arguments, {
   String workspace = 'ws1',
   String space = 'c1',
-  String agent = 'a1',
+  String handle = 'main',
   String? conversation = 'conv-1',
   String? person,
 }) {
   final scope = McpCallScope(
     workspaceId: workspace,
-    agentId: agent,
+    runRole: RunRole.agent,
     spaceId: space,
     conversationId: conversation,
     attested: true,

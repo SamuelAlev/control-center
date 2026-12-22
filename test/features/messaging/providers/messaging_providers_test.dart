@@ -1,18 +1,17 @@
 import 'dart:async';
 
+import 'package:cc_domain/cc_domain.dart' show SpaceArchivedException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/feed_position.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
-import 'package:control_center/features/agents/providers/conversation_run_tree_provider.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +25,23 @@ import '../../../helpers/fake_conversation_read_repository.dart';
 class _RecordingConversationRepository implements ConversationRepository {
   final List<({String workspaceId, String spaceId})> watched = [];
   int cancellations = 0;
+  int ensures = 0;
+
+  @override
+  Future<Conversation> ensure({
+    required String workspaceId,
+    required String spaceId,
+  }) async {
+    ensures++;
+    return Conversation(
+      id: 'minted',
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      title: spaceId,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+  }
 
   @override
   Stream<List<Conversation>> watchForSpace({
@@ -463,6 +479,7 @@ void main() {
     ProviderContainer containerWith(
       ConversationRepository repo, {
       Stream<List<Conversation>>? conversations,
+      bool archivedSpace = false,
     }) {
       final container = ProviderContainer(
         overrides: [
@@ -475,6 +492,7 @@ void main() {
                 workspaceId: ws,
                 createdAt: DateTime(2024),
                 updatedAt: DateTime(2024),
+                archivedAt: archivedSpace ? DateTime(2026) : null,
               ),
             ]),
           ),
@@ -562,6 +580,144 @@ void main() {
       },
     );
 
+    group('when every root is archived', () {
+      Conversation archived(String id, int year) => Conversation(
+        id: id,
+        workspaceId: ws,
+        spaceId: 'ch-a',
+        title: id,
+        status: ConversationStatus.archived,
+        archivedAt: DateTime(year),
+        createdAt: DateTime(2020),
+        updatedAt: DateTime(2020),
+      );
+
+      Future<(String, _RecordingConversationRepository)> resolve({
+        required bool archivedSpace,
+        bool hadConversations = true,
+      }) async {
+        final repo = _RecordingConversationRepository();
+        final container = containerWith(
+          repo,
+          archivedSpace: archivedSpace,
+          conversations: Stream.value([
+            if (hadConversations) ...[
+              archived('older', 2024),
+              archived('newer', 2025),
+            ],
+          ]),
+        );
+        final subscription = container.listen(
+          standingConversationIdProvider('ch-a'),
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+        final id = await container.read(
+          standingConversationIdProvider('ch-a').future,
+        );
+        return (id, repo);
+      }
+
+      test('an archived space opens its newest archived root, with no '
+          'ensure (a guest may not make one)', () async {
+        final (id, repo) = await resolve(archivedSpace: true);
+        expect(id, 'newer');
+        expect(repo.ensures, 0);
+      });
+
+      test('an archived space that never had a conversation is refused '
+          'space_archived, with no ensure', () async {
+        await expectLater(
+          resolve(archivedSpace: true, hadConversations: false),
+          throwsA(isA<SpaceArchivedException>()),
+        );
+      });
+
+      test('an open space asks the server for a new one', () async {
+        final (id, repo) = await resolve(archivedSpace: false);
+        expect(id, 'minted');
+        // Twice as it stands before this change too: the first resolution
+        // runs again once the lists load, and this fake list never carries
+        // the minted row. The server answers the same root both times.
+        expect(repo.ensures, isPositive);
+      });
+    });
+
+    test('a cold open of an archived space never says "archived" from the '
+        'list read before the space was known', () async {
+      // The space list loads after the sidebar already watches the space's
+      // conversations, which answer an empty list until ownership is known.
+      final spaces = StreamController<List<Space>>();
+      addTearDown(spaces.close);
+      final rows = StreamController<List<Conversation>>.broadcast();
+      addTearDown(rows.close);
+      final container = ProviderContainer(
+        overrides: [
+          activeWorkspaceIdProvider.overrideWith(_MutableActiveWorkspaceId.new),
+          workspaceSpacesProvider(ws).overrideWith((ref) => spaces.stream),
+          conversationRepositoryProvider.overrideWithValue(
+            _ListedConversations(rows.stream),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sidebar = container.listen(
+        spaceConversationsProvider('ch-a'),
+        (_, _) {},
+      );
+      addTearDown(sidebar.close);
+      await settle(container);
+      expect(
+        container.read(spaceConversationsProvider('ch-a')).value,
+        isEmpty,
+        reason: 'the placeholder while the space list loads',
+      );
+      final states = <AsyncValue<String>>[];
+      final standing = container.listen(
+        standingConversationIdProvider('ch-a'),
+        (_, next) => states.add(next),
+        fireImmediately: true,
+      );
+      addTearDown(standing.close);
+      await settle(container);
+
+      spaces.add([
+        Space(
+          id: 'ch-a',
+          name: 'a',
+          workspaceId: ws,
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          archivedAt: DateTime(2026),
+        ),
+      ]);
+      await settle(container);
+      rows.add([
+        Conversation(
+          id: 'root',
+          workspaceId: ws,
+          spaceId: 'ch-a',
+          title: 'root',
+          status: ConversationStatus.archived,
+          archivedAt: DateTime(2026),
+          createdAt: DateTime(2020),
+          updatedAt: DateTime(2020),
+        ),
+      ]);
+      await settle(container);
+      await settle(container);
+
+      expect(
+        states.where((s) => s.error is SpaceArchivedException),
+        isEmpty,
+        reason: 'no "archived, Restore" before the real list is read',
+      );
+      expect(
+        await container.read(standingConversationIdProvider('ch-a').future),
+        'root',
+      );
+    });
+
     test('leaving releases only the last conversation-list listener', () async {
       final repo = _RecordingConversationRepository();
       final container = containerWith(repo);
@@ -623,7 +779,6 @@ void main() {
   group('spaceBusyConversationIdsProvider', () {
     AgentRunLog run(String id, {String? conversationId}) => AgentRunLog(
       id: id,
-      agentId: 'agent-1',
       workspaceId: 'ws-1',
       spaceId: 'ch-1',
       conversationId: conversationId,
@@ -697,284 +852,6 @@ void main() {
       );
 
       expect(ids, {'conv-b'});
-    });
-  });
-
-  group('spaceMeteredAgentIdProvider', () {
-    SpaceParticipant participant(String id, {bool user = false}) =>
-        SpaceParticipant(
-          id: 'p-$id',
-          spaceId: 'ch-1',
-          principalId: id,
-          participantType: user ? PrincipalType.user : PrincipalType.agent,
-          role: 'member',
-          joinedAt: DateTime(2024),
-        );
-
-    /// A finished run by default — the log is mostly history, and history is
-    /// what the meter falls back on between turns.
-    AgentRunLog run(
-      String agentId, {
-      required DateTime startedAt,
-      DateTime? completedAt,
-      DateTime? lastOutputAt,
-      RunStatus status = RunStatus.completed,
-    }) => AgentRunLog(
-      id: 'run-$agentId-${startedAt.millisecondsSinceEpoch}',
-      agentId: agentId,
-      workspaceId: 'ws-1',
-      spaceId: 'ch-1',
-      startedAt: startedAt,
-      completedAt:
-          completedAt ?? (status == RunStatus.completed ? startedAt : null),
-      lastOutputAt: lastOutputAt,
-      status: status,
-    );
-
-    ProviderContainer containerWith({
-      required List<SpaceParticipant> participants,
-      required Stream<List<AgentRunLog>> runs,
-    }) {
-      final container = ProviderContainer(
-        overrides: [
-          activeWorkspaceIdProvider.overrideWith(_StubActiveWorkspaceId.new),
-          // The run stream only opens for a space the active workspace owns —
-          // see `workspaceOwningSpace`.
-          workspaceSpacesProvider('ws-1').overrideWithValue(
-            AsyncData([
-              Space(
-                id: 'ch-1',
-                name: 'ch-1',
-                workspaceId: 'ws-1',
-                createdAt: DateTime(2024),
-                updatedAt: DateTime(2024),
-              ),
-            ]),
-          ),
-          spaceParticipantsProvider(
-            'ch-1',
-          ).overrideWith((ref) => Stream.value(participants)),
-          spaceRunLogsProvider((
-            workspaceId: 'ws-1',
-            spaceId: 'ch-1',
-          )).overrideWith((ref) => runs),
-        ],
-      );
-      addTearDown(container.dispose);
-      return container;
-    }
-
-    /// Subscribes (the provider is autoDispose) and lets both streams land.
-    Future<String? Function()> metered(ProviderContainer container) async {
-      final sub = container.listen(
-        spaceMeteredAgentIdProvider('ch-1'),
-        (_, _) {},
-      );
-      addTearDown(sub.close);
-      await pumpEventQueue();
-      return () => container.read(spaceMeteredAgentIdProvider('ch-1'));
-    }
-
-    test('answers the only agent in a single-agent space', () async {
-      final read = await metered(
-        containerWith(
-          participants: [participant('user-1', user: true), participant('a-1')],
-          runs: const Stream.empty(),
-        ),
-      );
-
-      expect(read(), 'a-1');
-    });
-
-    test('is null for a space with no agent in it', () async {
-      final read = await metered(
-        containerWith(
-          participants: [participant('user-1', user: true)],
-          runs: const Stream.empty(),
-        ),
-      );
-
-      expect(read(), isNull);
-    });
-
-    test('follows the agent that spoke last, run finished or not', () async {
-      // The bug this replaced: with only live runs consulted, an idle space
-      // fell back to the first participant and reported the same agent's
-      // window forever, whoever had actually been talking.
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: Stream.value([
-            run(
-              'a-1',
-              startedAt: DateTime(2024, 5, 1, 9),
-              completedAt: DateTime(2024, 5, 1, 10),
-            ),
-            run(
-              'a-2',
-              startedAt: DateTime(2024, 5, 1, 10, 30),
-              completedAt: DateTime(2024, 5, 1, 11),
-            ),
-          ]),
-        ),
-      );
-
-      expect(read(), 'a-2');
-    });
-
-    test('a streaming run wins on its own output stamp', () async {
-      // Not because it is "active" — because it is what happened last. The
-      // stamp advances with every chunk, so the working agent stays the
-      // subject without needing a special case.
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: Stream.value([
-            run(
-              'a-2',
-              startedAt: DateTime(2024, 5, 1, 11),
-              completedAt: DateTime(2024, 5, 1, 11, 3),
-            ),
-            run(
-              'a-1',
-              startedAt: DateTime(2024, 5, 1, 10),
-              lastOutputAt: DateTime(2024, 5, 1, 11, 30),
-              status: RunStatus.running,
-            ),
-          ]),
-        ),
-      );
-
-      expect(read(), 'a-1');
-    });
-
-    test('a stale in-flight row does not pin the meter', () async {
-      // An orphaned `running` row (killed process, not yet reaped) would
-      // otherwise hold the meter on its agent forever — the exact "always the
-      // same agent" failure this ranking exists to fix.
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: Stream.value([
-            run(
-              'a-1',
-              startedAt: DateTime(2024, 5, 1, 8),
-              status: RunStatus.running,
-            ),
-            run(
-              'a-2',
-              startedAt: DateTime(2024, 5, 1, 11),
-              completedAt: DateTime(2024, 5, 1, 11, 3),
-            ),
-          ]),
-        ),
-      );
-
-      expect(read(), 'a-2');
-    });
-
-    test('the newer of two live runs wins', () async {
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: Stream.value([
-            run(
-              'a-1',
-              startedAt: DateTime(2024, 5, 1, 10),
-              status: RunStatus.running,
-            ),
-            run(
-              'a-2',
-              startedAt: DateTime(2024, 5, 1, 11),
-              status: RunStatus.running,
-            ),
-          ]),
-        ),
-      );
-
-      expect(read(), 'a-2');
-    });
-
-    test('ignores a run whose agent is not a participant', () async {
-      // A spawned subagent logs under a name the roster has no row for; the
-      // window a human can act on is still the parent's.
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: Stream.value([
-            run('subagent', startedAt: DateTime(2024, 5, 1, 12)),
-          ]),
-        ),
-      );
-
-      expect(read(), 'a-1');
-    });
-
-    test('holds its subject when the log stops naming it', () async {
-      final runs = StreamController<List<AgentRunLog>>();
-      addTearDown(runs.close);
-      final read = await metered(
-        containerWith(
-          participants: [participant('a-1'), participant('a-2')],
-          runs: runs.stream,
-        ),
-      );
-
-      runs.add([run('a-2', startedAt: DateTime(2024, 5, 1, 10))]);
-      await pumpEventQueue();
-      expect(read(), 'a-2');
-
-      // Retention pruned the row: the meter must not swap to a different
-      // window on a change that says nothing about who is working.
-      runs.add(const []);
-      await pumpEventQueue();
-      expect(read(), 'a-2');
-    });
-
-    test('drops a held agent that leaves the space', () async {
-      final participants = StreamController<List<SpaceParticipant>>();
-      addTearDown(participants.close);
-      final runs = StreamController<List<AgentRunLog>>();
-      addTearDown(runs.close);
-      final container = ProviderContainer(
-        overrides: [
-          activeWorkspaceIdProvider.overrideWith(_StubActiveWorkspaceId.new),
-          workspaceSpacesProvider('ws-1').overrideWithValue(
-            AsyncData([
-              Space(
-                id: 'ch-1',
-                name: 'ch-1',
-                workspaceId: 'ws-1',
-                createdAt: DateTime(2024),
-                updatedAt: DateTime(2024),
-              ),
-            ]),
-          ),
-          spaceParticipantsProvider(
-            'ch-1',
-          ).overrideWith((ref) => participants.stream),
-          spaceRunLogsProvider((
-            workspaceId: 'ws-1',
-            spaceId: 'ch-1',
-          )).overrideWith((ref) => runs.stream),
-        ],
-      );
-      addTearDown(container.dispose);
-      final sub = container.listen(
-        spaceMeteredAgentIdProvider('ch-1'),
-        (_, _) {},
-      );
-      addTearDown(sub.close);
-
-      participants.add([participant('a-1'), participant('a-2')]);
-      runs.add([run('a-2', startedAt: DateTime(2024, 5, 1, 10))]);
-      await pumpEventQueue();
-      expect(container.read(spaceMeteredAgentIdProvider('ch-1')), 'a-2');
-
-      participants.add([participant('a-1'), participant('a-3')]);
-      runs.add(const []);
-      await pumpEventQueue();
-      expect(container.read(spaceMeteredAgentIdProvider('ch-1')), 'a-1');
     });
   });
 
@@ -1198,7 +1075,6 @@ void main() {
       AgentRunLog run({String id = 'r1', DateTime? lastOutputAt}) =>
           AgentRunLog(
             id: id,
-            agentId: 'agent-1',
             workspaceId: ws,
             spaceId: 'ch-1',
             conversationId: 'conv-a',
@@ -1241,6 +1117,23 @@ class _StubActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
 
 /// Starts at `ws-1` and can be flipped, so a test can reproduce a workspace
 /// switch without the real notifier's preference write.
+/// Answers every space's conversation watch from [rows]; nothing else of the
+/// repository is reached.
+class _ListedConversations implements ConversationRepository {
+  _ListedConversations(this.rows);
+
+  final Stream<List<Conversation>> rows;
+
+  @override
+  Stream<List<Conversation>> watchForSpace({
+    required String workspaceId,
+    required String spaceId,
+  }) => rows;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _MutableActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => 'ws-1';

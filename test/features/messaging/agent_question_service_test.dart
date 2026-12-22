@@ -162,7 +162,6 @@ void main() {
               AgentQuestionOption(label: 'B'),
             ],
             allowFreeText: true,
-            askedByAgentId: 'agent-9',
             askedByName: 'Ada',
           ),
         );
@@ -170,7 +169,7 @@ void main() {
         final msg = await _awaitPosted(repo, service);
         expect(msg.messageType, MessageType.userQuestion);
         expect(msg.spaceId, 'chan-1');
-        expect(msg.senderId, 'agent-9');
+        expect(msg.senderId, 'conv-1');
         expect(msg.conversationId, 'conv-1');
         expect(msg.senderType, SenderType.agent);
         expect(msg.metadata!['question'], 'Pick one');

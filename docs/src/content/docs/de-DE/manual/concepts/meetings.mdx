@@ -2,7 +2,7 @@
 title: Besprechungen und Kalender
 description: Wie lokale Besprechungsaufnahme, Transkription und Sprecherkennzeichnung funktionieren, wo Daten den Rechner verlassen und wie Google Kalender synchron bleibt.
 slug: de-DE/handbuch/konzepte/besprechungen
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Ein **Meeting** ist ein aufgezeichnetes, transkribiertes Gespräch mit Notizen, Aufgaben und Entscheidungen. Ein **Kalendertermin** ist ein geplanter Termin, der aus Google Kalender synchronisiert wird. Du kannst beide miteinander verknüpfen, sie bleiben innerhalb eines Arbeitsbereichs aber getrennte Datensätze.
@@ -16,6 +16,7 @@ Das Erstellen der Zusammenfassung läuft als normaler Agenten-Turn (Pipeline `me
 :::
 
 - **Zwei-Kanal-Aufnahme:** dein Mikrofon (`You`) und der Systemton (`Others`) werden getrennt über treiberlose Schnittstellen des Betriebssystems aufgenommen (Core-Audio-Taps unter macOS, WASAPI-Loopback unter Windows, PipeWire/PulseAudio unter Linux). Im Browser teilst du einen Tab oder Bildschirm mit aktiviertem Ton.
+- **Eingangsprofil:** **Einstellungen → Du → Audio** legt fest, wie das Mikrofon behandelt wird, bevor Sprache transkribiert wird, sowohl für Besprechungen als auch für Diktate. **Sprachisolierung** (Standard) entfernt, was dieser Computer über das Mikrofon wiedergibt, und senkt Musik, Video und andere Geräusche unter deiner Stimme ab; **Studio** wendet keine Verarbeitung an; **Benutzerdefiniert** stellt Echounterdrückung und Rauschunterdrückung einzeln ein. Eine Stimme aus einem Fernseher oder von einer anderen Person im Raum, die du hörst, während du schweigst, ist weiterhin Sprache und kann transkribiert werden.
 - **Sprachmodelle:** werden beim ersten Start heruntergeladen und beim Serverstart geladen (nach einer Umstellung unter **Einstellungen → Server → Sprach- und Meeting-Modelle** neu starten): Parakeet TDT 0.6B v3 (Standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) oder Whisper base.en (~198 MB).
 - **Stimmprofile:** wenn du einen Sprecher umbenennst, kann dessen Stimmabdruck für die automatische Erkennung in künftigen Besprechungen des Arbeitsbereichs gespeichert werden.
 - **Speicherung:** Rohaudio bleibt unter `<dataDir>/meetings/<meetingId>/` und wird nicht automatisch gelöscht. Agenten haben kein Werkzeug, um Besprechungen direkt zu lesen; Entscheidungen erreichen sie nur, wenn sie ins Gedächtnis übernommen werden.
@@ -37,4 +38,4 @@ Kalenderkonten gehören zu einem Arbeitsbereich und einem Mitglied (mehrere Goog
 ## Verwandte Konzepte
 
 - [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/)
-- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Tickets, Pipelines und Unterkonversationen](/de-DE/handbuch/konzepte/tickets/)

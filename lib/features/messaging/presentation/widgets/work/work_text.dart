@@ -36,6 +36,38 @@ String inertText(String raw, {bool singleLine = false}) {
   return out.toString();
 }
 
+/// How a work feed sentence names the conversation's agent: `who` picks the
+/// sentence's form (`checker` for a check of the conversation's work,
+/// `unnamed` while the conversation's title is not loaded, `named`
+/// otherwise) and `agent` is the conversation's title, made inert, used only
+/// when named. Every sentence is whole in the ARB, never a fragment spliced
+/// into another.
+typedef WorkAgentName = ({String who, String agent});
+
+/// The [WorkAgentName] of a run: a checker when [checker], else the
+/// conversation's [title] when it is known.
+WorkAgentName workAgentName({required bool checker, String? title}) {
+  if (checker) {
+    return (who: 'checker', agent: '');
+  }
+  final trimmed = title?.trim() ?? '';
+  return trimmed.isEmpty
+      ? (who: 'unnamed', agent: '')
+      : (who: 'named', agent: inertText(trimmed, singleLine: true));
+}
+
+/// The [WakeSource] of a wake's `sourceAddress`: `parent` as the parent
+/// conversation, a child conversation by its title (made inert), null when
+/// there is none.
+WakeSource? wakeSourceOf(Object? address) => switch (address) {
+  'parent' => (source: 'parent', agent: ''),
+  final String title when title.trim().isNotEmpty => (
+    source: 'named',
+    agent: inertText(title.trim(), singleLine: true),
+  ),
+  _ => null,
+};
+
 /// A local wall-clock label for [at]: the time alone today, the weekday and
 /// date with it otherwise. Times arrive in UTC and show in the viewer's zone.
 String workTimeLabel(BuildContext context, DateTime at) {
@@ -202,4 +234,15 @@ void showWorkNotice(BuildContext context, String message) {
     return;
   }
   CcToastScope.maybeOf(context)?.show(message);
+}
+
+/// The note lines of a schedule's note row: the server quotes each line
+/// with `> `. Falls back to the whole text when nothing is quoted.
+String quotedLines(String content) {
+  final lines = [
+    for (final line in content.split('\n'))
+      if (line.startsWith('> ') || line == '>')
+        line.length > 2 ? line.substring(2) : '',
+  ];
+  return lines.isEmpty ? content.trim() : lines.join('\n');
 }

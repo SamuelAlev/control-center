@@ -13,7 +13,6 @@ AgentRunLog _run({
   int? durationMs,
 }) => AgentRunLog(
   id: id,
-  agentId: 'a',
   startedAt: startedAt,
   status: RunStatus.completed,
   modelId: modelId,
@@ -254,7 +253,10 @@ void main() {
       final columns = grid.monthLabels.map((l) => l.column).toList();
       expect(columns, orderedEquals([...columns]..sort()));
       // A trailing year touches every month exactly once.
-      expect(grid.monthLabels.map((l) => l.monthStart.month).toSet(), hasLength(12));
+      expect(
+        grid.monthLabels.map((l) => l.monthStart.month).toSet(),
+        hasLength(12),
+      );
     });
   });
 

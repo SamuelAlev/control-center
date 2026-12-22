@@ -40,6 +40,8 @@ void main() {
     bool enabled = true,
     McpSecretEdits? env,
     McpSecretEdits? headers,
+    String oauthClientId = '',
+    String oauthClientSecret = '',
   }) => McpServerFormInput(
     name: name,
     transport: transport,
@@ -49,6 +51,8 @@ void main() {
     enabled: enabled,
     env: env ?? McpSecretEdits(const []),
     headers: headers ?? McpSecretEdits(const []),
+    oauthClientId: oauthClientId,
+    oauthClientSecret: oauthClientSecret,
   );
 
   test('a stdio edit replaces, removes and adds values by name', () {
@@ -174,6 +178,56 @@ void main() {
       ).headerName,
       'Host',
     );
+  });
+
+  test('a remote server carries its OAuth client; a command server and an '
+      'empty field carry none', () {
+    McpServerFormInput remote({String id = '', String secret = ''}) => input(
+      transport: McpServerTransport.http,
+      url: 'https://mcp.example.com/mcp',
+      oauthClientId: id,
+      oauthClientSecret: secret,
+    );
+    final draft = buildMcpServerDraft(
+      remote(id: ' abc123 ', secret: 's3cret'),
+      existing: null,
+    );
+    expect(draft.oauthClientId, 'abc123');
+    expect(draft.oauthClientSecret, 's3cret');
+
+    final none = buildMcpServerDraft(remote(), existing: null);
+    expect(none.oauthClientId, isNull);
+    expect(none.oauthClientSecret, isNull);
+
+    final stdio = buildMcpServerDraft(
+      input(oauthClientId: 'abc123', oauthClientSecret: 's3cret'),
+      existing: null,
+    );
+    expect(stdio.oauthClientId, isNull);
+    expect(stdio.oauthClientSecret, isNull);
+
+    expect(validateMcpServerForm(remote(id: 'abc123')).isEmpty, isTrue);
+    expect(validateMcpServerForm(remote(id: 'has space')).oauthClient, isTrue);
+    expect(validateMcpServerForm(remote(secret: 's3cret')).oauthClient, isTrue);
+  });
+
+  test('the enabled draft keeps the OAuth client it does not show', () {
+    final created = DateTime.utc(2026, 12, 20);
+    final server = McpServerDefinition(
+      id: 'srv-3',
+      workspaceId: 'ws-1',
+      name: 'figma',
+      transport: McpServerTransport.http,
+      url: 'https://mcp.example.com/mcp',
+      oauthClientId: 'abc123',
+      hasOauthClientSecret: true,
+      createdAt: created,
+      updatedAt: created,
+    );
+    final draft = mcpServerEnabledDraft(server, enabled: false);
+    expect(draft.oauthClientId, 'abc123');
+    expect(draft.changesLaunch(server), isFalse);
+    expect(draft.changesOAuthClient(server), isFalse);
   });
 
   test('the enabled draft changes nothing stored', () {

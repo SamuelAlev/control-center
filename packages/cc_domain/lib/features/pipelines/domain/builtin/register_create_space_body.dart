@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
@@ -9,7 +8,6 @@ import 'package:cc_domain/features/messaging/domain/value_objects/space_provisio
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/dispatch_conversation_step.dart'
     show pipelineModeNamed, priorStepRunSpaceId, resolveConfiguredSpaceId;
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
@@ -25,13 +23,12 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.d
 ///
 /// Writes space id to `config.outputKey` ([kPipelineSpaceStateKey]); agents use
 /// `extras['spaceId']`. CoW worktree (PR head when set); `awaitReady` publishes
-/// `repoLocalPath`. Exact `repoIds`/`agentIds` (empty repos = none). Default: no
+/// `repoLocalPath`. Exact `repoIds` (empty = none). Default: no
 /// conversation; `createConversation` opens one as
 /// [kPipelineConversationStateKey]. [ensureReviewSpace] backs `extras['pr']`.
 void registerCreateSpaceBody(
   PipelineBodyRegistry registry, {
   required PipelineRepository pipelineRepository,
-  required AgentRepository agentRepository,
   required MessagingPort messagingPort,
   required MessagingRepository messagingRepository,
   required IsolatedRepoRepository isolatedRepoRepository,
@@ -71,13 +68,11 @@ void registerCreateSpaceBody(
     // Registered BEFORE any work: resolving the room starts its checkout, so a
     // stop landing in that window must still find something to cancel.
     var stopped = false;
-    // The room this step OWNS — torn off its checkout when the run is stopped.
-    // A PR's room and an operator's room outlive the run that borrowed them, so
-    // they are never registered here. Distinct from [justCreated]: a room this
-    // step opened on a PREVIOUS attempt is ours to stop but already has its
-    // roster.
+    // The room this step OWNS — torn off its checkout when the run is stopped,
+    // including one it opened on a PREVIOUS attempt. A PR's room and an
+    // operator's room outlive the run that borrowed them, so they are never
+    // registered here.
     String? createdSpaceId;
-    var justCreated = false;
     stepProcessRegistry.register(ctx.stepRunId, () async {
       stopped = true;
       // Only a space this step CREATED is torn off its checkout. A PR's room
@@ -98,16 +93,6 @@ void registerCreateSpaceBody(
 
     try {
       final extraState = <String, dynamic>{};
-      // Resolved ONCE: every branch below needs it (the roster a new room opens
-      // with, the idempotent join into a room this step did not create, and the
-      // owner of the conversation it may open), and each resolution costs one
-      // agent read per declared id.
-      final agentIds = await _resolveAgentIds(
-        config,
-        ctx,
-        agentRepository: agentRepository,
-        definition: def,
-      );
       final String spaceId;
 
       if (config.extras['pr'] == true) {
@@ -152,7 +137,6 @@ void registerCreateSpaceBody(
           final space = await messagingPort.createSpace(
             workspaceId,
             _resolveName(config, ctx),
-            agentIds,
             // A node that opens its own first stream leaves the room without
             // an untitled standing conversation beside it: that stream is
             // opened below, under the node's mode.
@@ -163,7 +147,6 @@ void registerCreateSpaceBody(
           );
           spaceId = space.id;
           createdSpaceId = space.id;
-          justCreated = true;
         }
       }
 
@@ -175,28 +158,6 @@ void registerCreateSpaceBody(
         return StepResult.failed(
           'createSpace: the step was stopped while opening the conversation',
         );
-      }
-
-      // A room this step did not just create (a PR's, an operator's, its own
-      // from a previous attempt) keeps its roster; add the agents the pipeline
-      // declared, idempotently, so the sidebar shows who is working here before
-      // the first turn starts. A freshly created room already has them.
-      if (!justCreated) {
-        for (final agentId in agentIds) {
-          try {
-            await messagingPort.addAgentToSpace(
-              workspaceId,
-              spaceId,
-              agentId,
-              renameForGroup: false,
-            );
-          } on Object catch (e, st) {
-            CcDomainLog.warning(
-              'createSpace: could not add agent $agentId to space $spaceId: '
-              '$e\n$st',
-            );
-          }
-        }
       }
 
       // The room's ONE stream, when the node was asked for one. Opened here
@@ -216,10 +177,6 @@ void registerCreateSpaceBody(
             spaceId: spaceId,
             title: _resolveConversationTitle(config, ctx),
             mode: _resolveMode(config),
-            // Whose stream it is. A single-agent room hands it to that agent,
-            // so a human replying in it wakes THAT agent rather than whichever
-            // one the space's roster lists first.
-            createdByPrincipalId: agentIds.length == 1 ? agentIds.single : null,
             reuseExisting: true,
           );
           if (conversationId != null && conversationId.isNotEmpty) {
@@ -306,8 +263,6 @@ void registerCreateSpaceBody(
     }
   });
 }
-
-const TemplateRenderer _renderer = TemplateRenderer();
 
 /// The review level a PR-lane run is executing at.
 ///
@@ -547,78 +502,6 @@ _RepoScope _resolveRepoScope(PipelineNodeConfig config, PipelineContext ctx) {
   return (repoId: entry.substring(0, at), branch: entry.substring(at + 1));
 }
 
-/// The roster the room opens with: `extras['agentIds']` (rendered, so a node can
-/// name an agent chosen upstream), falling back to the node's own `agentId`.
-///
-/// An id that no longer resolves to an agent is dropped rather than thrown:
-/// deleting one specialist must not make every run of the pipeline fail at its
-/// first step, and the agents that DO run add themselves on dispatch anyway.
-Future<List<String>> _resolveAgentIds(
-  PipelineNodeConfig config,
-  PipelineContext ctx, {
-  required AgentRepository agentRepository,
-  PipelineDefinition? definition,
-}) async {
-  final declared = <String>[];
-  void declare(String? value) {
-    final id = value?.trim() ?? '';
-    if (id.isNotEmpty && !declared.contains(id)) {
-      declared.add(id);
-    }
-  }
-
-  final raw = config.extras['agentIds'];
-  if (raw is List) {
-    for (final entry in raw) {
-      if (entry is! String) {
-        continue;
-      }
-      final result = _renderer.render(
-        entry,
-        state: ctx.renderState,
-        trigger: ctx.triggerPayload,
-      );
-      if (result.isComplete) {
-        declare(result.text);
-      }
-    }
-  }
-  if (declared.isEmpty) {
-    declare(config.agentId);
-  }
-  // Whoever is going to work in this room, read off the pipeline itself. The
-  // node no longer has to repeat a roster that its own agent steps already
-  // state, and the two cannot drift: adding a reviewer wires it into the
-  // sidebar by adding the step, not by remembering a second list.
-  for (final id in _agentsDispatchedInto(
-    definition,
-    roomKey: _outputKeyOf(config),
-    ctx: ctx,
-  )) {
-    declare(id);
-  }
-
-  final resolved = <String>[];
-  for (final agentId in declared) {
-    try {
-      if (await agentRepository.getById(ctx.workspaceId, agentId) != null) {
-        resolved.add(agentId);
-        continue;
-      }
-    } on Object catch (e, st) {
-      CcDomainLog.warning(
-        'createSpace: could not read agent $agentId: $e\n$st',
-      );
-      continue;
-    }
-    CcDomainLog.warning(
-      'createSpace: agent $agentId is not in workspace ${ctx.workspaceId} — '
-      'leaving it off the roster of "${ctx.stepId}"',
-    );
-  }
-  return resolved;
-}
-
 /// The mode the room is opened under (`extras['mode']`, defaulting to
 /// `review`): its standing conversation's, and that of every stream a step of
 /// the run opens in it without stating its own (`stepConversationMode`).
@@ -680,56 +563,3 @@ _RepoScope _resolveScopedRepoIds(List<String> configured, PipelineContext ctx) {
   }
   return (ids: resolved, branches: branches);
 }
-
-/// The agents that steps of [definition] dispatch INTO the room this node
-/// opens — the ones whose `extras['spaceId']` is `{{roomKey}}`.
-///
-/// Gated steps are deliberately excluded. A `runWhen` branch or a level-gated
-/// reviewer may never dispatch on this run, and seeding it would fill the
-/// sidebar with agents that never speak. Those join when they are actually
-/// dispatched, which is the moment they become real participants.
-///
-/// A placeholder `agentId` (`{{someKey}}`) that does not resolve yet is skipped
-/// rather than guessed: it names an agent chosen further upstream, and that
-/// step adds it on dispatch.
-List<String> _agentsDispatchedInto(
-  PipelineDefinition? definition, {
-  required String roomKey,
-  required PipelineContext ctx,
-}) {
-  if (definition == null) {
-    return const [];
-  }
-  final ids = <String>[];
-  for (final step in definition.steps) {
-    if (!_dispatchesAgents(step.bodyKey) || step.config.runWhen != null) {
-      continue;
-    }
-    final room = step.config.spaceId?.trim() ?? '';
-    if (room.isEmpty || !_renderer.placeholders(room).contains(roomKey)) {
-      continue;
-    }
-    final agent = step.config.agentId?.trim() ?? '';
-    if (agent.isEmpty) {
-      continue;
-    }
-    final rendered = _renderer.render(
-      agent,
-      state: ctx.renderState,
-      trigger: ctx.triggerPayload,
-    );
-    final value = rendered.text.trim();
-    if (rendered.isComplete && value.isNotEmpty && !ids.contains(value)) {
-      ids.add(value);
-    }
-  }
-  return ids;
-}
-
-/// Whether [bodyKey] dispatches agents into a conversation.
-bool _dispatchesAgents(String bodyKey) => const {
-  BuiltInBodyKeys.promptAgent,
-  BuiltInBodyKeys.teamDispatch,
-  BuiltInBodyKeys.forEach,
-  BuiltInBodyKeys.humanGate,
-}.contains(bodyKey);

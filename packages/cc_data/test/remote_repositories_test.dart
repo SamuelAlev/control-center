@@ -3,26 +3,19 @@ import 'dart:typed_data';
 
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
-import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/meetings/domain/entities/voice_profile.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
@@ -37,8 +30,6 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_review_submissio
 import 'package:cc_domain/features/pr_review/domain/entities/pr_reviewer.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_timeline_event.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
@@ -58,13 +49,11 @@ class _FakeHost {
 
   final RemoteRpcChannelPort space;
   final List<Map<String, dynamic>> sentMessages = [];
-  final List<Map<String, dynamic>> sentAgents = [];
   final List<Map<String, dynamic>> sentWorkingMemories = [];
   final List<Map<String, dynamic>> sentRepos = [];
   final List<Map<String, dynamic>> sentReadCursors = [];
   final List<Map<String, dynamic>> subscribeArgs = [];
   final List<Map<String, dynamic>> sentMemoryDomains = [];
-  final List<Map<String, dynamic>> sentGrants = [];
   final List<Map<String, dynamic>> sentFacts = [];
   final List<Map<String, dynamic>> sentPolicies = [];
   final List<Map<String, dynamic>> sentReviewSpaces = [];
@@ -78,9 +67,6 @@ class _FakeHost {
   final List<Map<String, dynamic>> sentPipelineRuns = [];
   final List<Map<String, dynamic>> sentPipelines = [];
   final List<Map<String, dynamic>> sentTriggers = [];
-  final List<Map<String, dynamic>> sentTeams = [];
-  final List<Map<String, dynamic>> sentTeamMembers = [];
-  final List<Map<String, dynamic>> sentOrchestrations = [];
   final List<Map<String, dynamic>> sentMessagingMutations = [];
   final List<Map<String, dynamic>> sentWorkspaces = [];
   final List<Map<String, dynamic>> sentWorkspaceRepoLinks = [];
@@ -130,7 +116,7 @@ class _FakeHost {
           'ticket': _ticketJson(
             args['ticket_id'] as String,
             'First',
-            assignee: args['agent_id'] as String?,
+            assignee: args['assigned_user_id'] as String?,
           ),
         });
       case 'tickets.insert':
@@ -153,7 +139,7 @@ class _FakeHost {
       case 'tickets.getCollaborators':
         _replyData(id, op, {
           'collaborators': [
-            _collaboratorJson('tc1', args['ticket_id'] as String, 'a1'),
+            _collaboratorJson('tc1', args['ticket_id'] as String, 'u1'),
           ],
         });
       case 'calendar.linkMeetingToEvent':
@@ -169,21 +155,12 @@ class _FakeHost {
       case 'meeting.stopRecording':
         sentRecordingOps.add({'op': op, ...args});
         _replyData(id, op, {'ok': true});
-      case 'agents.get':
+      case 'agent_working_memory.getByConversation':
         _replyData(id, op, {
-          'agent': _agentJson(args['agent_id'] as String, 'Ada'),
-        });
-      case 'agents.findByName':
-        _replyData(id, op, {'agent': _agentJson('a1', args['name'] as String)});
-      case 'agents.upsert':
-        sentAgents.add(args);
-        _replyData(id, op, {'ok': true});
-      case 'agents.delete':
-        sentAgents.add(args);
-        _replyData(id, op, {'ok': true});
-      case 'agent_working_memory.getByAgent':
-        _replyData(id, op, {
-          'memory': _workingMemoryJson('wm1', args['agent_id'] as String),
+          'memory': _workingMemoryJson(
+            'wm1',
+            args['conversation_id'] as String,
+          ),
         });
       case 'agent_working_memory.upsert':
         sentWorkingMemories.add(args);
@@ -222,7 +199,6 @@ class _FakeHost {
               'p1',
               args['space_id'] as String? ?? 'c1',
               'user-1',
-              participantType: 'user',
             ),
           ],
         });
@@ -304,14 +280,6 @@ class _FakeHost {
       case 'memory_domain.upsert':
         sentMemoryDomains.add(args);
         _replyData(id, op, {'ok': true});
-      case 'memory_access_grant.getByWorkspace':
-        _replyData(id, op, {
-          'grants': [_memoryAccessGrantJson('coder', 'docs', 'read')],
-        });
-      case 'memory_access_grant.upsert':
-      case 'memory_access_grant.upsertAll':
-        sentGrants.add(args);
-        _replyData(id, op, {'ok': true});
       case 'memory_fact.getByWorkspace':
         _replyData(id, op, {
           'facts': [
@@ -326,16 +294,6 @@ class _FakeHost {
       case 'memory_fact.getActiveByTopic':
         _replyData(id, op, {
           'facts': [_factJson('mf1', 'preferences')],
-        });
-      case 'memory_fact.getByAuthor':
-        _replyData(id, op, {
-          'facts': [
-            _factJson(
-              'mf1',
-              'preferences',
-              author: args['agent_id'] as String?,
-            ),
-          ],
         });
       case 'memory_fact.search':
         _replyData(id, op, {
@@ -382,17 +340,17 @@ class _FakeHost {
         sentReviewSpaces.add(args);
         _replyData(id, op, {'ok': true});
       case 'agent_run_log.get':
-        _replyData(id, op, {'log': _runLogJson(args['id'] as String, 'a1')});
-      case 'agent_run_log.activeRunForAgent':
+        _replyData(id, op, {'log': _runLogJson(args['id'] as String, 'agent')});
+      case 'agent_run_log.activeRunFor':
         _replyData(id, op, {
-          'log': _runLogJson('rl-active', args['agent_id'] as String),
+          'log': _runLogJson('rl-active', args['run_role'] as String),
         });
       case 'agent_run_log.forPipelineRun':
         _replyData(id, op, {
           'logs': [
             _runLogJson(
               'rl1',
-              'a1',
+              'agent',
               pipelineRunId: args['pipeline_run_id'] as String?,
             ),
           ],
@@ -402,7 +360,7 @@ class _FakeHost {
           'logs': [
             _runLogJson(
               'rl1',
-              'a1',
+              'agent',
               pipelineRunId: args['pipeline_run_id'] as String?,
               pipelineStepId: args['pipeline_step_id'] as String?,
             ),
@@ -527,16 +485,11 @@ class _FakeHost {
         });
       case 'pipeline.forWorkspace':
         _replyData(id, op, {
-          'pipelines': [
-            _pipelineJson('pt1', 'PR review', isBuiltIn: true),
-          ],
+          'pipelines': [_pipelineJson('pt1', 'PR review', isBuiltIn: true)],
         });
       case 'pipeline.getById':
         _replyData(id, op, {
-          'pipeline': _pipelineJson(
-            args['pipeline_id'] as String,
-            'PR review',
-          ),
+          'pipeline': _pipelineJson(args['pipeline_id'] as String, 'PR review'),
         });
       case 'pipeline.upsert':
         sentPipelines.add(args);
@@ -557,57 +510,6 @@ class _FakeHost {
       case 'pipeline_trigger.deleteById':
         sentTriggers.add(args);
         _replyData(id, op, {'ok': true});
-      case 'team.getTeam':
-        _replyData(id, op, {
-          'team': _teamJson(args['id'] as String, 'Platform'),
-        });
-      case 'team.teamsForWorkspace':
-        _replyData(id, op, {
-          'teams': [_teamJson('tm1', 'Platform')],
-        });
-      case 'team.membersOf':
-        _replyData(id, op, {
-          'members': [
-            _teamMemberJson(args['team_id'] as String, 'a1', role: 'leader'),
-          ],
-        });
-      case 'team.insertTeam':
-      case 'team.updateTeam':
-      case 'team.deleteTeam':
-        sentTeams.add(args);
-        _replyData(id, op, {'ok': true});
-      case 'team.addMember':
-      case 'team.removeMember':
-        sentTeamMembers.add(args);
-        _replyData(id, op, {'ok': true});
-      case 'orchestration.insert':
-      case 'orchestration.update':
-        // No such ops: recorded so a test sees a client that sent one.
-        sentOrchestrations.add(args);
-        _replyData(id, op, {'ok': true});
-      case 'orchestration.getById':
-        _replyData(id, op, {
-          'orchestration': _orchestrationJson(args['id'] as String),
-        });
-      case 'orchestration.forParentTicket':
-        _replyData(id, op, {
-          'orchestration': _orchestrationJson(
-            'orc1',
-            parentTicketId: args['ticket_id'] as String?,
-          ),
-        });
-      case 'orchestration.forPipelineRun':
-      case 'orchestration.forPipelineRunAnyWorkspace':
-        _replyData(id, op, {
-          'orchestration': _orchestrationJson(
-            'orc1',
-            pipelineRunId: args['pipeline_run_id'] as String?,
-          ),
-        });
-      case 'orchestration.approvedNeedingMaterialization':
-        _replyData(id, op, {
-          'orchestrations': [_orchestrationJson('orc1', status: 'approved')],
-        });
       // ---- PR review ----
       case 'pr_review.getDraft':
         sentPrReviewOps.add({'op': op, ...args});
@@ -772,12 +674,9 @@ class _FakeHost {
             params['args'] is Map
                 ? (params['args'] as Map)['ticket_id'] as String? ?? 't1'
                 : 't1',
-            'a1',
+            'u1',
           ),
         ],
-      },
-      'agents.watchForWorkspace' || 'agents.watchAll' => {
-        'agents': [_agentJson('a1', 'Ada')],
       },
       'repos.watchAll' => {
         'repos': [_repoJson('r1', 'cc')],
@@ -814,7 +713,6 @@ class _FakeHost {
                 ? (params['args'] as Map)['space_id'] as String? ?? 'c1'
                 : 'c1',
             'user-1',
-            participantType: 'user',
           ),
         ],
       },
@@ -841,20 +739,23 @@ class _FakeHost {
       'memory_domain.watchForWorkspace' => {
         'domains': [_memoryDomainJson('d1', 'architecture')],
       },
-      'memory_access_grant.watchByWorkspace' => {
-        'grants': [_memoryAccessGrantJson('coder', 'docs', 'write')],
-      },
       'memory_fact.watchForWorkspace' => {
         'facts': [_factJson('mf1', 'preferences')],
       },
       'memory_policy.watchForWorkspace' => {
         'policies': [_policyJson('p1', 'coding')],
       },
-      'agent_working_memory.watchByAgent' => {
-        'memory': _workingMemoryJson('wm1', 'a1'),
+      'agent_working_memory.watchByConversation' => {
+        'memory': _workingMemoryJson(
+          'wm1',
+          params['args'] is Map
+              ? (params['args'] as Map)['conversation_id'] as String? ??
+                    'conv-1'
+              : 'conv-1',
+        ),
       },
       'agent_working_memory.watchByWorkspace' => {
-        'memories': [_workingMemoryJson('wm1', 'a1')],
+        'memories': [_workingMemoryJson('wm1', 'conv-1')],
       },
       'review_space.watchByWorkspace' => {
         'associations': [_reviewSpaceJson('rc1', 'c1')],
@@ -865,10 +766,10 @@ class _FakeHost {
       'review_space.watchBySpace' => {
         'association': _reviewSpaceJson('rc1', 'c1'),
       },
-      'agent_run_log.watchByAgent' ||
+      'agent_run_log.watchByConversation' ||
       'agent_run_log.watchActiveByConversation' ||
       'agent_run_log.watchActiveByWorkspace' => {
-        'logs': [_runLogJson('rl1', 'a1')],
+        'logs': [_runLogJson('rl1', 'agent')],
       },
       'isolated_repo.watchForWorkspace' => {
         'repos': [_isolatedRepoJson('ir1', spaceId: 'c1')],
@@ -893,35 +794,10 @@ class _FakeHost {
         'step_runs': [_pipelineStepRunJson('sr1', 'pr1')],
       },
       'pipeline.watchForWorkspace' => {
-        'pipelines': [
-          _pipelineJson('pt1', 'PR review', isBuiltIn: true),
-        ],
+        'pipelines': [_pipelineJson('pt1', 'PR review', isBuiltIn: true)],
       },
       'pipeline_trigger.watchForWorkspace' => {
         'triggers': [_triggerJson('pt1', 'ExternalPrDetected')],
-      },
-      'team.watchTeamsForWorkspace' => {
-        'teams': [_teamJson('tm1', 'Platform')],
-      },
-      'team.watchMembersOf' => {
-        'members': [
-          _teamMemberJson(
-            params['args'] is Map
-                ? (params['args'] as Map)['team_id'] as String? ?? 'tm1'
-                : 'tm1',
-            'a1',
-          ),
-        ],
-      },
-      'orchestration.watchForWorkspace' => {
-        'orchestrations': [_orchestrationJson('orc1')],
-      },
-      'orchestration.watchById' => {
-        'orchestration': _orchestrationJson(
-          params['args'] is Map
-              ? (params['args'] as Map)['id'] as String? ?? 'orc1'
-              : 'orc1',
-        ),
       },
       // ---- PR review ----
       'pr_review.watchPullRequest' => {'pull_request': _pullRequestJson(7)},
@@ -1014,18 +890,6 @@ class _FakeHost {
     'updated_at': '2026-01-02T00:00:00.000Z',
   };
 
-  Map<String, dynamic> _agentJson(String id, String name) => {
-    'id': id,
-    'name': name,
-    'title': 'Engineer',
-    'agent_md_path': '/ws/agents/$id/AGENTS.md',
-    'workspace_id': 'ws1',
-    'skills': ['dart', 'flutter'],
-    'strict_mode': false,
-    'monthly_budget_micros': 0,
-    'created_at': '2026-01-01T00:00:00.000Z',
-  };
-
   Map<String, dynamic> _isolatedRepoJson(
     String id, {
     String spaceId = 'c1',
@@ -1054,10 +918,10 @@ class _FakeHost {
     'updated_at': '2026-01-02T00:00:00.000Z',
   };
 
-  Map<String, dynamic> _workingMemoryJson(String id, String agentId) => {
+  Map<String, dynamic> _workingMemoryJson(String id, String conversationId) => {
     'id': id,
     'workspace_id': 'ws1',
-    'agent_id': agentId,
+    'conversation_id': conversationId,
     'content': 'remember: ship it',
     'updated_at': '2026-01-03T00:00:00.000Z',
   };
@@ -1101,13 +965,11 @@ class _FakeHost {
   Map<String, dynamic> _participantJson(
     String id,
     String spaceId,
-    String principalId, {
-    String participantType = 'agent',
-  }) => {
+    String userId,
+  ) => {
     'id': id,
     'space_id': spaceId,
-    'principal_id': principalId,
-    'participant_type': participantType,
+    'user_id': userId,
     'role': 'member',
     'joined_at': '2026-01-01T00:00:00.000Z',
     'last_read_at': '2026-01-03T00:00:00.000Z',
@@ -1128,19 +990,7 @@ class _FakeHost {
     'name': name,
     'label': 'Architecture',
     'description': 'Domain $id',
-    'created_by_role': 'ceo',
     'created_at': '2026-01-01T00:00:00.000Z',
-  };
-
-  Map<String, dynamic> _memoryAccessGrantJson(
-    String role,
-    String domain,
-    String permission,
-  ) => {
-    'workspace_id': 'ws1',
-    'agent_role': role,
-    'memory_domain': domain,
-    'permission': permission,
   };
 
   Map<String, dynamic> _policyJson(String id, String domain) => {
@@ -1149,13 +999,12 @@ class _FakeHost {
     'domain': domain,
     'rule': 'always cite sources',
     'source_fact_ids': ['f1', 'f2'],
-    'required_role': 'reviewer',
     'active': true,
     'created_at': '2026-01-01T00:00:00.000Z',
     'updated_at': '2026-01-02T00:00:00.000Z',
   };
 
-  Map<String, dynamic> _factJson(String id, String topic, {String? author}) => {
+  Map<String, dynamic> _factJson(String id, String topic) => {
     'id': id,
     'workspace_id': 'ws1',
     'domain': 'memory',
@@ -1163,8 +1012,6 @@ class _FakeHost {
     'content': 'The fact body for $topic',
     'source_observation_ids': ['obs1', 'obs2'],
     'confidence': 0.9,
-    'authored_by_agent_id': ?author,
-    'authored_by_role': 'coder',
     'created_at': '2026-01-01T00:00:00.000Z',
     'updated_at': '2026-01-02T00:00:00.000Z',
   };
@@ -1190,12 +1037,13 @@ class _FakeHost {
 
   Map<String, dynamic> _runLogJson(
     String id,
-    String agentId, {
+    String runRole, {
     String? pipelineRunId,
     String? pipelineStepId,
   }) => {
     'id': id,
-    'agent_id': agentId,
+    'run_role': runRole,
+    'conversation_id': 'conv-1',
     'workspace_id': 'ws1',
     'started_at': '2026-01-01T00:00:00.000Z',
     'status': 'running',
@@ -1220,6 +1068,7 @@ class _FakeHost {
     'is_built_in': isBuiltIn,
     'is_enabled': true,
     'max_parallel_runs': 2,
+    'max_cost_micros': 25000000,
     'version': 1,
     'steps': [
       {
@@ -1237,7 +1086,10 @@ class _FakeHost {
             'sourceStepIds': ['trigger'],
           },
         ],
-        'config': {'agentId': 'a1', 'outputKey': 'result'},
+        'config': {
+          'agentRefs': ['agent-def'],
+          'outputKey': 'result',
+        },
       },
     ],
     'inputs': [
@@ -1343,40 +1195,6 @@ class _FakeHost {
     'match': match,
     'last_fired_at': ?lastFiredAt,
     'created_at': '2026-01-01T00:00:00.000Z',
-  };
-
-  Map<String, dynamic> _teamJson(String id, String name) => {
-    'id': id,
-    'workspace_id': 'ws1',
-    'name': name,
-    'description': 'A squad',
-    'created_at': '2026-01-01T00:00:00.000Z',
-  };
-
-  Map<String, dynamic> _teamMemberJson(
-    String teamId,
-    String agentId, {
-    String role = 'member',
-  }) => {'team_id': teamId, 'agent_id': agentId, 'role': role};
-
-  Map<String, dynamic> _orchestrationJson(
-    String id, {
-    String? parentTicketId,
-    String? pipelineRunId,
-    String status = 'proposed',
-  }) => {
-    'id': id,
-    'workspace_id': 'ws1',
-    'proposal_json':
-        '{"goal":"ship it","roles":[],"subTickets":[],'
-        '"synthesis":{"roleKey":"lead","prompt":"sum","outputSchema":{}}}',
-    'parent_ticket_id': ?parentTicketId,
-    'pipeline_run_id': ?pipelineRunId,
-    'status': status,
-    'revision': 1,
-    'hired_agent_ids': <String>[],
-    'created_at': '2026-01-01T00:00:00.000Z',
-    'updated_at': '2026-01-02T00:00:00.000Z',
   };
 
   Map<String, dynamic> _pullRequestJson(int number) => {
@@ -1488,12 +1306,11 @@ class _FakeHost {
   Map<String, dynamic> _collaboratorJson(
     String id,
     String ticketId,
-    String principalId,
+    String userId,
   ) => {
     'id': id,
     'ticket_id': ticketId,
-    'principal_id': principalId,
-    'collaborator_type': 'agent',
+    'user_id': userId,
     'role': 'collaborator',
     'joined_at': '2026-01-01T00:00:00.000Z',
   };
@@ -1533,8 +1350,12 @@ void main() {
     final one = await repo.get('ws1', 't1');
     expect(one.id, 't1');
 
-    final assigned = await repo.assign('t1', agentId: 'agent-7');
-    expect(assigned?.assignee, 'agent-7');
+    final assigned = await repo.assign(
+      't1',
+      workspaceId: 'ws1',
+      assignedUserId: 'u7',
+    );
+    expect(assigned?.assignee, 'u7');
   });
 
   test('RemoteTicketRepository.watch emits a snapshot', () async {
@@ -1635,7 +1456,7 @@ void main() {
         labels: const ['bug', 'p1'],
         projectId: 'proj-1',
         parentTicketId: 'parent-1',
-        assignedAgentId: 'a1',
+        assignedUserId: 'u1',
         linkedPrIds: const ['pr-1'],
         version: 3,
         createdAt: DateTime.utc(2026),
@@ -1652,6 +1473,7 @@ void main() {
       expect(wire['labels'], ['bug', 'p1']);
       expect(wire['linked_pr_ids'], ['pr-1']);
       expect(wire['version'], 3);
+      expect(wire['assignee'], 'u1');
       expect(wire['status'], 'inProgress');
       expect(wire['priority'], 'high');
 
@@ -1692,7 +1514,7 @@ void main() {
       TicketCollaborator(
         id: 'tc9',
         ticketId: 't1',
-        principalId: 'a1',
+        userId: 'u1',
         joinedAt: DateTime.utc(2026),
       ),
     );
@@ -1701,16 +1523,16 @@ void main() {
     expect(added['workspace_id'], 'ws1');
     expect(added['id'], 'tc9');
     expect(added['ticket_id'], 't1');
-    expect(added['principal_id'], 'a1');
+    expect(added['user_id'], 'u1');
 
     final fetched = await repo.getCollaborators('ws1', 't1');
     expect(fetched.single.id, 'tc1');
-    expect(fetched.single.principalId, 'a1');
+    expect(fetched.single.userId, 'u1');
 
     final live = await repo.watchCollaborators('ws1', 't1').first;
     expect(live.single.ticketId, 't1');
 
-    await repo.removeCollaborator('ws1', 't1', 'a1');
+    await repo.removeCollaborator('ws1', 't1', 'u1');
     expect(
       host.sentTicketCollaborators.last['op'],
       'tickets.removeCollaborator',
@@ -1761,12 +1583,14 @@ void main() {
       final meetingId = await control.startRecording(
         title: 'Standup',
         mode: 'remote',
+        noiseSuppression: true,
       );
       expect(meetingId, 'm-fake');
       expect(host.sentRecordingOps.last, {
         'op': 'meeting.startRecording',
         'title': 'Standup',
         'mode': 'remote',
+        'noise_suppression': true,
       });
 
       // ingest → PCM travels base64-encoded in the JSON envelope.
@@ -1792,58 +1616,6 @@ void main() {
       });
     },
   );
-
-  test(
-    'RpcAgentRepository maps watch/getById/findByName to entities',
-    () async {
-      final repo = RpcAgentRepository(client);
-
-      final live = await repo.watchByWorkspace('ws1').first;
-      expect(live.single.id, 'a1');
-      expect(live.single.name, 'Ada');
-      expect(live.single.skills.toList(), ['dart', 'flutter']);
-      expect(live.single.workspaceId, 'ws1');
-
-      final all = await repo.watchAll().first;
-      expect(all.single.id, 'a1');
-
-      final one = await repo.getById('ws1', 'a1');
-      expect(one, isNotNull);
-      expect(one!.name, 'Ada');
-      expect(one.title, 'Engineer');
-
-      final byName = await repo.findByWorkspaceAndName('ws1', 'Bob');
-      expect(byName, isNotNull);
-      expect(byName!.name, 'Bob');
-    },
-  );
-
-  test('RpcAgentRepository upsert + delete reach the host', () async {
-    final repo = RpcAgentRepository(client);
-    final agent = Agent(
-      id: 'a9',
-      name: 'Zed',
-      title: 'Engineer',
-      agentMdPath: '/ws/agents/a9/AGENTS.md',
-      workspaceId: 'ws1',
-      skills: AgentSkills(const ['dart']),
-      createdAt: DateTime.utc(2026),
-    );
-    await repo.upsert(agent);
-    expect(host.sentAgents.last['agent'], isA<Map<dynamic, dynamic>>());
-    expect((host.sentAgents.last['agent'] as Map)['id'], 'a9');
-    expect(
-      (host.sentAgents.last['agent'] as Map).containsKey('code_mode'),
-      isFalse,
-    );
-    // The agent reads back from the wire shape the host sends.
-    final sent = (host.sentAgents.last['agent'] as Map).cast<String, dynamic>();
-    expect(RpcAgentRepository.fromDto(AgentDto.fromJson(sent)), agent);
-
-    await repo.delete('ws1', 'a9');
-    expect(host.sentAgents.last['agent_id'], 'a9');
-    expect(host.sentAgents.last['workspace_id'], 'ws1');
-  });
 
   test('RpcRepoRepository maps watch + getById; upsert returns id', () async {
     final repo = RpcRepoRepository(client);
@@ -1908,7 +1680,6 @@ void main() {
       expect(live.single.id, 'd1');
       expect(live.single.name, 'architecture');
       expect(live.single.workspaceId, 'ws1');
-      expect(live.single.createdByRole, 'ceo');
 
       final all = await repo.getByWorkspace('ws1');
       expect(all.single.id, 'd1');
@@ -1925,7 +1696,6 @@ void main() {
         label: 'Testing',
         description: 'how we test',
         createdAt: DateTime.utc(2026),
-        createdByRole: 'ceo',
       );
       await repo.upsert(domain);
       expect(
@@ -1936,76 +1706,47 @@ void main() {
     },
   );
 
-  test(
-    'RpcMemoryAccessGrantRepository maps watch/getByWorkspace + writes reach the host',
-    () async {
-      final repo = RpcMemoryAccessGrantRepository(client);
+  test('RpcAgentWorkingMemoryRepository maps watch/getByConversation + upsert '
+      'round-trip', () async {
+    final repo = RpcAgentWorkingMemoryRepository(client);
 
-      final live = await repo.watchByWorkspace('ws1').first;
-      expect(live.single.workspaceId, 'ws1');
-      expect(live.single.agentRole, AgentRole.coder);
-      expect(live.single.memoryDomain, 'docs');
-      expect(live.single.permission, MemoryPermission.write);
+    final live = await repo.watchByWorkspace('ws1').first;
+    expect(live.single.id, 'wm1');
+    expect(live.single.conversationId, 'conv-1');
+    expect(live.single.content, 'remember: ship it');
+    expect(live.single.workspaceId, 'ws1');
+    expect(host.subscribeArgs.last, {'workspace_id': 'ws1'});
 
-      final all = await repo.getByWorkspace('ws1');
-      expect(all.single.permission, MemoryPermission.read);
+    final forConversation = await repo
+        .watchByConversation('ws1', 'conv-2')
+        .first;
+    expect(forConversation, isNotNull);
+    expect(forConversation!.conversationId, 'conv-2');
+    expect(host.subscribeArgs.last, {
+      'workspace_id': 'ws1',
+      'conversation_id': 'conv-2',
+    });
 
-      final grant = MemoryAccessGrant(
+    final one = await repo.getByConversation('ws1', 'conv-3');
+    expect(one, isNotNull);
+    expect(one!.conversationId, 'conv-3');
+    expect(one.content, 'remember: ship it');
+
+    await repo.upsert(
+      AgentWorkingMemory(
+        id: 'wm9',
         workspaceId: 'ws1',
-        agentRole: AgentRole.reviewer,
-        memoryDomain: 'design',
-        permission: MemoryPermission.write,
-      );
-      await repo.upsert(grant);
-      expect((host.sentGrants.last['grant'] as Map)['agent_role'], 'reviewer');
-      expect((host.sentGrants.last['grant'] as Map)['permission'], 'write');
-
-      await repo.upsertAll([grant]);
-      expect(host.sentGrants.last['grants'], isA<List<dynamic>>());
-      expect(
-        ((host.sentGrants.last['grants'] as List).first
-            as Map)['memory_domain'],
-        'design',
-      );
-    },
-  );
-
-  test(
-    'RpcAgentWorkingMemoryRepository maps watch/getByAgent + upsert round-trip',
-    () async {
-      final repo = RpcAgentWorkingMemoryRepository(client);
-
-      final live = await repo.watchByWorkspace('ws1').first;
-      expect(live.single.id, 'wm1');
-      expect(live.single.agentId, 'a1');
-      expect(live.single.content, 'remember: ship it');
-      expect(live.single.workspaceId, 'ws1');
-
-      final forAgent = await repo.watchByAgent('ws1', 'a1').first;
-      expect(forAgent, isNotNull);
-      expect(forAgent!.id, 'wm1');
-
-      final one = await repo.getByAgent('ws1', 'a1');
-      expect(one, isNotNull);
-      expect(one!.agentId, 'a1');
-      expect(one.content, 'remember: ship it');
-
-      await repo.upsert(
-        AgentWorkingMemory(
-          id: 'wm9',
-          workspaceId: 'ws1',
-          agentId: 'a9',
-          content: 'fresh notes',
-          updatedAt: DateTime.utc(2026),
-        ),
-      );
-      expect(
-        host.sentWorkingMemories.last['memory'],
-        isA<Map<dynamic, dynamic>>(),
-      );
-      expect((host.sentWorkingMemories.last['memory'] as Map)['id'], 'wm9');
-    },
-  );
+        conversationId: 'conv-9',
+        content: 'fresh notes',
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    final sent = host.sentWorkingMemories.last;
+    expect(sent['workspace_id'], 'ws1');
+    expect((sent['memory'] as Map)['id'], 'wm9');
+    expect((sent['memory'] as Map)['conversation_id'], 'conv-9');
+    expect((sent['memory'] as Map).containsKey('agent_id'), isFalse);
+  });
 
   test(
     'RpcReviewSpaceRepository round-trips create/updateStatus/watch',
@@ -2053,7 +1794,6 @@ void main() {
       expect(live.single.domain, 'coding');
       expect(live.single.rule, 'always cite sources');
       expect(live.single.sourceFactIds, ['f1', 'f2']);
-      expect(live.single.requiredRole, AgentRole.reviewer);
       expect(live.single.workspaceId, 'ws1');
 
       final all = await repo.getByWorkspace('ws1');
@@ -2072,7 +1812,6 @@ void main() {
         domain: 'security',
         rule: 'never log secrets',
         sourceFactIds: const ['f3'],
-        requiredRole: AgentRole.security,
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
       );
@@ -2080,8 +1819,8 @@ void main() {
       expect(host.sentPolicies.last['policy'], isA<Map<dynamic, dynamic>>());
       expect((host.sentPolicies.last['policy'] as Map)['id'], 'p9');
       expect(
-        (host.sentPolicies.last['policy'] as Map)['required_role'],
-        'security',
+        (host.sentPolicies.last['policy'] as Map).containsKey('required_role'),
+        isFalse,
       );
 
       await repo.delete('ws1', 'p9');
@@ -2092,9 +1831,10 @@ void main() {
   test('RpcAgentRunLogRepository round-trips reads/watches', () async {
     final repo = RpcAgentRunLogRepository(client);
 
-    final live = await repo.watchByAgent('ws1', 'a1').first;
+    final live = await repo.watchByConversation('ws1', 'conv-1').first;
     expect(live.single.id, 'rl1');
-    expect(live.single.agentId, 'a1');
+    expect(live.single.runRole, RunRole.agent);
+    expect(live.single.conversationId, 'conv-1');
     expect(live.single.status, RunStatus.running);
     expect(live.single.cost.inputTokens, 10);
     expect(live.single.cost.outputTokens, 20);
@@ -2108,11 +1848,15 @@ void main() {
 
     final one = await repo.getById('ws1', 'rl1');
     expect(one, isNotNull);
-    expect(one!.agentId, 'a1');
+    expect(one!.runRole, RunRole.agent);
 
-    final activeRun = await repo.activeRunForAgent('ws1', 'a1');
+    final activeRun = await repo.activeRunFor(
+      workspaceId: 'ws1',
+      conversationId: 'conv-1',
+      role: RunRole.checker,
+    );
     expect(activeRun, isNotNull);
-    expect(activeRun!.agentId, 'a1');
+    expect(activeRun!.runRole, RunRole.checker);
 
     final byRun = await repo.forPipelineRun('ws1', 'pr-1');
     expect(byRun.single.pipelineRunId, 'pr-1');
@@ -2122,74 +1866,77 @@ void main() {
     expect(byStep.single.pipelineStepId, 'step-1');
   });
 
-  test(
-    'RpcPipelineRepository round-trips reads/watch/upsert/delete',
-    () async {
-      final repo = RpcPipelineRepository(client);
+  test('RpcPipelineRepository round-trips reads/watch/upsert/delete', () async {
+    final repo = RpcPipelineRepository(client);
 
-      final live = await repo.watchForWorkspace('ws1').first;
-      expect(live.single.pipelineId, 'pt1');
-      expect(live.single.workspaceId, 'ws1');
-      expect(live.single.name, 'PR review');
-      expect(live.single.isBuiltIn, isTrue);
-      expect(live.single.maxParallelRuns, 2);
-      // Graph + inputs round-trip losslessly.
-      expect(live.single.steps.length, 2);
-      expect(live.single.entryStep.kind, StepKind.trigger);
-      expect(live.single.steps.last.triggers.single.sourceStepIds, ['trigger']);
-      expect(live.single.steps.last.config.agentId, 'a1');
-      expect(live.single.steps.last.config.outputKey, 'result');
-      expect(live.single.inputs.single.key, 'topic');
-      expect(live.single.inputs.single.required, isTrue);
+    final live = await repo.watchForWorkspace('ws1').first;
+    expect(live.single.pipelineId, 'pt1');
+    expect(live.single.workspaceId, 'ws1');
+    expect(live.single.name, 'PR review');
+    expect(live.single.isBuiltIn, isTrue);
+    expect(live.single.maxParallelRuns, 2);
+    expect(live.single.maxCostMicros, 25000000);
+    // Graph + inputs round-trip losslessly.
+    expect(live.single.steps.length, 2);
+    expect(live.single.entryStep.kind, StepKind.trigger);
+    expect(live.single.steps.last.triggers.single.sourceStepIds, ['trigger']);
+    expect(live.single.steps.last.config.agentRefs, ['agent-def']);
+    expect(live.single.steps.last.config.outputKey, 'result');
+    expect(live.single.inputs.single.key, 'topic');
+    expect(live.single.inputs.single.required, isTrue);
 
-      final all = await repo.forWorkspace('ws1');
-      expect(all.single.pipelineId, 'pt1');
+    final all = await repo.forWorkspace('ws1');
+    expect(all.single.pipelineId, 'pt1');
 
-      final one = await repo.getById('ws1', 'pt1');
-      expect(one, isNotNull);
-      expect(one!.name, 'PR review');
+    final one = await repo.getById('ws1', 'pt1');
+    expect(one, isNotNull);
+    expect(one!.name, 'PR review');
 
-      final definition = PipelineDefinition(
-        pipelineId: 'pt9',
-        workspaceId: 'ws1',
-        name: 'Hello',
-        maxParallelRuns: 3,
-        steps: [
-          PipelineStepDefinition(
-            id: 'trigger',
-            kind: StepKind.trigger,
-            bodyKey: 'pipeline.trigger',
+    final definition = PipelineDefinition(
+      pipelineId: 'pt9',
+      workspaceId: 'ws1',
+      name: 'Hello',
+      maxParallelRuns: 3,
+      maxCostMicros: 7000000,
+      steps: [
+        PipelineStepDefinition(
+          id: 'trigger',
+          kind: StepKind.trigger,
+          bodyKey: 'pipeline.trigger',
+        ),
+        PipelineStepDefinition(
+          id: 'work',
+          kind: StepKind.terminal,
+          bodyKey: 'conversation.promptAgent',
+          triggers: const [
+            StepTrigger(sourceStepIds: ['trigger']),
+          ],
+          config: const PipelineNodeConfig(
+            agentRefs: ['agent-def'],
+            outputKey: 'out',
           ),
-          PipelineStepDefinition(
-            id: 'work',
-            kind: StepKind.terminal,
-            bodyKey: 'conversation.promptAgent',
-            triggers: const [
-              StepTrigger(sourceStepIds: ['trigger']),
-            ],
-            config: const PipelineNodeConfig(agentId: 'a1', outputKey: 'out'),
-          ),
-        ],
-      );
-      await repo.upsert(definition);
-      expect(
-        (host.sentPipelines.last['pipeline'] as Map)['pipeline_id'],
-        'pt9',
-      );
-      expect(
-        (host.sentPipelines.last['pipeline'] as Map)['max_parallel_runs'],
-        3,
-      );
-      expect(
-        ((host.sentPipelines.last['pipeline'] as Map)['steps'] as List).length,
-        2,
-      );
+        ),
+      ],
+    );
+    await repo.upsert(definition);
+    expect((host.sentPipelines.last['pipeline'] as Map)['pipeline_id'], 'pt9');
+    expect(
+      (host.sentPipelines.last['pipeline'] as Map)['max_parallel_runs'],
+      3,
+    );
+    expect(
+      (host.sentPipelines.last['pipeline'] as Map)['max_cost_micros'],
+      7000000,
+    );
+    expect(
+      ((host.sentPipelines.last['pipeline'] as Map)['steps'] as List).length,
+      2,
+    );
 
-      final deleted = await repo.deleteById('ws1', 'pt9');
-      expect(deleted, 1);
-      expect(host.sentPipelines.last['pipeline_id'], 'pt9');
-    },
-  );
+    final deleted = await repo.deleteById('ws1', 'pt9');
+    expect(deleted, 1);
+    expect(host.sentPipelines.last['pipeline_id'], 'pt9');
+  });
 
   test(
     'RpcIsolatedRepoRepository maps reads/watch + delete; never writes a row',
@@ -2255,7 +2002,6 @@ void main() {
       expect(live.single.id, 'mf1');
       expect(live.single.topic, 'preferences');
       expect(live.single.workspaceId, 'ws1');
-      expect(live.single.authoredByRole, AgentRole.coder);
 
       final all = await repo.getByWorkspace('ws1');
       expect(all, hasLength(2));
@@ -2267,9 +2013,6 @@ void main() {
 
       final byTopic = await repo.getActiveByTopic('ws1', 'preferences');
       expect(byTopic.single.topic, 'preferences');
-
-      final byAuthor = await repo.getByAuthor('ws1', 'agent-7');
-      expect(byAuthor.single.authoredByAgentId, 'agent-7');
 
       final hits = await repo.search('ws1', 'pref');
       expect(hits.single.id, 'mf1');
@@ -2552,117 +2295,6 @@ void main() {
     },
   );
 
-  test('RpcTeamRepository round-trips teams/members + watches', () async {
-    final repo = RpcTeamRepository(client);
-
-    final liveTeams = await repo.watchTeamsForWorkspace('ws1').first;
-    expect(liveTeams.single.id, 'tm1');
-    expect(liveTeams.single.name, 'Platform');
-    expect(liveTeams.single.workspaceId, 'ws1');
-
-    final teams = await repo.teamsForWorkspace('ws1');
-    expect(teams.single.id, 'tm1');
-    expect(teams.single.description, 'A squad');
-
-    final one = await repo.getTeam('ws1', 'tm1');
-    expect(one, isNotNull);
-    expect(one!.name, 'Platform');
-
-    final liveMembers = await repo.watchMembersOf('ws1', 'tm1').first;
-    expect(liveMembers.single.teamId, 'tm1');
-    expect(liveMembers.single.agentId, 'a1');
-    expect(liveMembers.single.role, TeamMemberRole.member);
-
-    final members = await repo.membersOf('ws1', 'tm1');
-    expect(members.single.agentId, 'a1');
-    expect(members.single.role, TeamMemberRole.leader);
-
-    final team = Team(
-      id: 'tm9',
-      workspaceId: 'ws1',
-      name: 'Infra',
-      createdAt: DateTime.utc(2026),
-    );
-    await repo.insertTeam(team);
-    expect((host.sentTeams.last['team'] as Map)['id'], 'tm9');
-    expect((host.sentTeams.last['team'] as Map)['name'], 'Infra');
-
-    await repo.updateTeam(team.copyWith(name: 'Infra & SRE'));
-    expect((host.sentTeams.last['team'] as Map)['name'], 'Infra & SRE');
-
-    await repo.deleteTeam('ws1', 'tm9');
-    expect(host.sentTeams.last['workspace_id'], 'ws1');
-    expect(host.sentTeams.last['id'], 'tm9');
-
-    await repo.addMember(
-      'ws1',
-      TeamMember(teamId: 'tm1', agentId: 'a2', role: TeamMemberRole.leader),
-    );
-    expect(host.sentTeamMembers.last['workspace_id'], 'ws1');
-    expect((host.sentTeamMembers.last['member'] as Map)['agent_id'], 'a2');
-    expect((host.sentTeamMembers.last['member'] as Map)['role'], 'leader');
-
-    await repo.removeMember('ws1', 'tm1', 'a2');
-    expect(host.sentTeamMembers.last['workspace_id'], 'ws1');
-    expect(host.sentTeamMembers.last['team_id'], 'tm1');
-    expect(host.sentTeamMembers.last['agent_id'], 'a2');
-  });
-
-  test(
-    'RpcOrchestrationRepository round-trips reads and watches, and writes '
-        'nothing',
-    () async {
-      final repo = RpcOrchestrationRepository(client);
-
-      final live = await repo.watchForWorkspace('ws1').first;
-      expect(live.single.id, 'orc1');
-      expect(live.single.workspaceId, 'ws1');
-      expect(live.single.status, OrchestrationStatus.proposed);
-      expect(live.single.proposal.goal, 'ship it');
-
-      final one = await repo.watchById('ws1', 'orc1').first;
-      expect(one, isNotNull);
-      expect(one!.id, 'orc1');
-
-      final byId = await repo.getById('ws1', 'orc1');
-      expect(byId, isNotNull);
-      expect(byId!.id, 'orc1');
-
-      final byTicket = await repo.forParentTicket('ws1', 't1');
-      expect(byTicket!.parentTicketId, 't1');
-
-      final byRun = await repo.forPipelineRun('ws1', 'pr-1');
-      expect(byRun!.pipelineRunId, 'pr-1');
-
-      final byRunAny = await repo.forPipelineRunAnyWorkspace('pr-1');
-      expect(byRunAny!.pipelineRunId, 'pr-1');
-
-      final approved = await repo.approvedNeedingMaterialization();
-      expect(approved.single.status, OrchestrationStatus.approved);
-
-      // Rows are the server's to write: the client sends nothing.
-      final orc = Orchestration(
-        id: 'orc9',
-        workspaceId: 'ws1',
-        proposal: const OrchestrationProposal(
-          goal: 'new ask',
-          roles: [],
-          subTickets: [],
-          synthesis: SynthesisSpec(
-            roleKey: 'lead',
-            prompt: 'sum',
-            outputSchema: {},
-          ),
-        ),
-        createdAt: DateTime.utc(2026),
-        updatedAt: DateTime.utc(2026),
-      );
-      expect(() => repo.insert(orc), throwsUnsupportedError);
-      expect(() => repo.update(orc, read: orc), throwsUnsupportedError);
-      expect(host.sentOrchestrations, isEmpty);
-    },
-  );
-
   test('RpcMessagingRepository maps spaces/messages/participants', () async {
     final repo = RpcMessagingRepository(client);
 
@@ -2688,8 +2320,7 @@ void main() {
 
     final participants = await repo.watchParticipants('ws1', 'c1').first;
     expect(participants.single.id, 'p1');
-    expect(participants.single.principalId, 'user-1');
-    expect(participants.single.isUser, isTrue);
+    expect(participants.single.userId, 'user-1');
 
     // A space id is a uuid, never an access boundary: every space-keyed
     // subscription names the workspace whose database file holds the rows.
@@ -2759,10 +2390,10 @@ void main() {
     expect(host.sentMessagingMutations.last['workspace_id'], 'ws1');
     expect(host.sentMessagingMutations.last['message_id'], 'm1');
 
-    await repo.addParticipant('ws1', 'c1', 'a7');
+    await repo.addParticipant('ws1', 'c1', 'u7');
     expect(host.sentMessagingMutations.last['op'], 'messaging.addParticipant');
     expect(host.sentMessagingMutations.last['workspace_id'], 'ws1');
-    expect(host.sentMessagingMutations.last['agent_id'], 'a7');
+    expect(host.sentMessagingMutations.last['user_id'], 'u7');
   });
 
   test('RpcMessagingRepository revert/unrevert reach the host', () async {
@@ -2803,17 +2434,14 @@ void main() {
     'RpcMessagingRepository host-owned ops throw UnsupportedError',
     () async {
       final repo = RpcMessagingRepository(client);
-      expect(
-        () => repo.createSpace('ws1', 'g', const ['a1']),
-        throwsUnsupportedError,
-      );
+      expect(() => repo.createSpace('ws1', 'g'), throwsUnsupportedError);
       expect(() => repo.deleteSpace('ws1', 'c1'), throwsUnsupportedError);
       expect(
         () => repo.clearSpaceMessages('ws1', 'c1'),
         throwsUnsupportedError,
       );
       expect(
-        () => repo.removeParticipant('ws1', 'c1', 'a1'),
+        () => repo.removeParticipant('ws1', 'c1', 'u1'),
         throwsUnsupportedError,
       );
       expect(
@@ -2835,7 +2463,7 @@ void main() {
       'ops (works on a headless server)', () async {
     final port = RpcMessagingPort(client);
 
-    final group = await port.createSpace('ws1', 'Team', const ['a1', 'a2']);
+    final group = await port.createSpace('ws1', 'Team');
     expect(group.id, 'grp-1');
     expect(group.name, 'Team');
     expect(host.sentMessagingMutations.last['op'], 'messaging.createSpace');
@@ -2848,12 +2476,12 @@ void main() {
       'space_id': 'c1',
     });
 
-    await port.removeParticipant('ws1', 'c1', 'a1');
+    await port.removeParticipant('ws1', 'c1', 'u1');
     expect(host.sentMessagingMutations.last, {
       'op': 'messaging.removeParticipant',
       'workspace_id': 'ws1',
       'space_id': 'c1',
-      'agent_id': 'a1',
+      'user_id': 'u1',
     });
 
     await port.deleteSpace('ws1', 'c1');

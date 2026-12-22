@@ -57,16 +57,13 @@
   "ideAgentActivity": "Δραστηριότητα πράκτορα",
   "keybindingPushToTalk": "Πιέστε για ομιλία",
   "agentPermissions": "Δικαιώματα πρακτόρων",
-  "agentPermissionsSettingsDescription": "Ορίστε τι μπορούν να κάνουν οι πράκτορες μόνοι τους, τι πρέπει να ρωτήσουν πρώτα και τι δεν επιτρέπεται ποτέ — ανά χώρο εργασίας, πράκτορα ή χώρο.",
-  "agentPermissionsMatrixDescription": "Ορίστε απόφαση για κάθε είδος ενέργειας. Οι κανόνες διαδέχονται: ο χώρος υπερκαλύπτει τον πράκτορα, ο πράκτορας τον χώρο εργασίας, ο χώρος εργασίας το προκαθορισμένο της λειτουργίας. Ισχύει ο πιο συγκεκριμένος κανόνας.",
+  "agentPermissionsSettingsDescription": "Αποφασίστε τι μπορούν να κάνουν οι πράκτορες μόνοι τους, τι πρέπει να ρωτήσουν πρώτα και τι δεν επιτρέπεται ποτέ — ανά χώρο εργασίας ή χώρο.",
+  "agentPermissionsMatrixDescription": "Ορίστε απόφαση για κάθε είδος ενέργειας. Οι κανόνες διαδέχονται: ο χώρος υπερκαλύπτει τον χώρο εργασίας, ο χώρος εργασίας το προκαθορισμένο της λειτουργίας. Ισχύει ο πιο συγκεκριμένος κανόνας.",
   "guardrailLoading": "Φόρτωση κανόνων…",
   "guardrailRulesLoadFailed": "Δεν ήταν δυνατή η φόρτωση των κανόνων δικαιωμάτων.",
   "guardrailScopeWorkspace": "Χώρος εργασίας",
-  "guardrailScopeAgent": "Πράκτορας",
   "guardrailScopeSpace": "Χώρος",
-  "guardrailSelectAgent": "Επιλέξτε πράκτορα",
   "guardrailSelectSpace": "Επιλέξτε χώρο",
-  "guardrailNoAgents": "Δεν υπάρχουν ακόμη πράκτορες σε αυτόν τον χώρο εργασίας.",
   "guardrailNoSpaces": "Δεν υπάρχουν ακόμη χώροι σε αυτόν τον χώρο εργασίας.",
   "guardrailClassFileDelete": "Διαγραφή αρχείου",
   "guardrailClassFileWriteOutsideWorktree": "Εγγραφή εκτός του worktree",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Ενέργεια",
   "guardrailProbeCommandLabel": "Εντολή (προαιρετικά)",
   "guardrailProbeCommandHint": "π.χ. ⁨git push origin main⁩",
-  "guardrailProbeAgentLabel": "Πράκτορας (προαιρετικά)",
   "guardrailProbeSpaceLabel": "Χώρος (προαιρετικά)",
   "guardrailProbeNone": "Κανένα",
   "guardrailProbeModeLabel": "Λειτουργία",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokens",
   "obsStatTools": "εργαλεία",
   "openAgentActivity": "Άνοιγμα δραστηριότητας",
-  "orgChart": "Οργανόγραμμα",
-  "orgChartEmpty": "Δεν υπάρχουν ακόμη πράκτορες",
   "navCalendar": "Ημερολόγιο",
   "serverConnection": "Σύνδεση διακομιστή",
   "serverModeLocal": "Εκτέλεση σε αυτή την εφαρμογή",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Άνοιγμα σε ποιον επεξεργαστή;",
-  "ideNotInstalled": "Δεν είναι εγκατεστημένο",
   "openInIde": "Άνοιγμα στο {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Αντιγραφή σχετικής διαδρομής",
   "nameRequired": "Το όνομα είναι υποχρεωτικό",
   "import": "Εισαγωγή",
-  "noMatchingAgents": "Κανένας πράκτορας δεν ταιριάζει με το φίλτρο",
   "watchVideoOn": "Παρακολούθηση βίντεο στο {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Διαγραφή εισιτηρίου",
+  "ticketStartNeedsSpace": "Δεν υπάρχει χώρος για εργασία",
+  "ticketStartWithAi": "Έναρξη με AI",
+  "ticketOpenConversation": "Άνοιγμα συνομιλίας",
+  "ticketStartNoModelTitle": "Δεν υπάρχει προεπιλεγμένο μοντέλο",
+  "ticketStartNoModelBody": "Η έναρξη ενός εισιτηρίου με AI χρησιμοποιεί το προεπιλεγμένο μοντέλο του χώρου εργασίας, και δεν έχει οριστεί κανένα. Επιλέξτε ένα στις Ρυθμίσεις και ξεκινήστε ξανά.",
+  "ticketStartOpenModels": "Άνοιγμα ρυθμίσεων μοντέλων",
   "deleteTicketConfirm": "Διαγραφή του «{title}»; Αυτή η ενέργεια δεν αναιρείται.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Χρονικό όριο (ms)",
   "nodeConfigRetryAttempts": "Προσπάθειες επανάληψης",
   "nodeConfigContinueOnFail": "Συνέχεια αν αποτύχει αυτό το βήμα",
-  "nodeConfigTeamId": "ID ομάδας",
-  "nodeConfigDispatchMode": "Λειτουργία αποστολής",
   "nodeConfigOutputSchema": "Σχήμα εξόδου (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema που πρέπει να ικανοποιεί η έξοδος του βήματος",
   "diffLineDisplay": "Μεγάλες γραμμές στα diffs",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "πολιτική μνήμης",
   "activityTargetFeed": "ροή",
   "activityTargetNote": "σημείωση",
-  "activityTargetOrchestration": "ενορχήστρωση",
   "activityTargetPipelineRun": "εκτέλεση pipeline",
   "activityTargetPipelineTrigger": "έναυσμα pipeline",
   "activityTargetPlan": "σχέδιο",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "ανασκόπηση",
   "activityTargetProcess": "διεργασία",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Ενημέρωσε τα συνδεδεμένα αποθετήρια",
   "activityUnlinkedRepo": "Αποσύνδεσε ένα αποθετήριο",
   "activityUpdatedActionItem": "Ενημέρωσε ένα στοιχείο ενέργειας",
+  "activityAdoptedFirstModelPick": "Επιλέχθηκε ένα μοντέλο, που έγινε η προεπιλογή του χώρου εργασίας",
   "adRulesCount": "{count} κανόνες διαφημίσεων",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Προσαρμογέας",
-  "adapterLabel": "Προσαρμογέας",
   "adapters": "Προσαρμογείς",
   "adaptersAutoDetected": "Αυτόματα ανιχνευμένοι εκτελεστές πρακτόρων σε αυτό το μηχάνημα. Εγκαταστήστε τυχόν ελλείποντα εργαλεία CLI για επιπλέον εκτελεστές.",
   "add": "Προσθήκη",
   "addAComment": "Προσθήκη σχολίου",
   "addAReaction": "Προσθήκη αντίδρασης",
   "addASuggestion": "Προσθήκη πρότασης",
-  "addAgents": "Προσθήκη πρακτόρων",
   "addEmoji": "Προσθήκη emoji",
   "addFeed": "Προσθήκη ροής",
   "addressBarHint": "Εισαγάγετε URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Προσθήκη…",
   "agent": "Πράκτορας",
   "conversationCount": "{count, plural, one{{count} συνομιλία} other{{count} συνομιλίες}}",
-  "agentCount": "{count, plural, one{{count} πράκτορας} other{{count} πράκτορες}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Διαδρομή Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 σε εξέλιξη} other{{count} σε εξέλιξη}}",
+  "conversationShowChildren": "Εμφάνιση θυγατρικών συνομιλιών",
+  "conversationHideChildren": "Απόκρυψη θυγατρικών συνομιλιών",
+  "conversationTreeMenu": "Επιλογές για {title}",
+  "childConversationOpenParent": "Άνοιγμα {parent}",
+  "childConversationParent": "Γονική συνομιλία",
+  "childConversationClose": "Κλείσιμο",
+  "childConversationTask": "Εργασία",
   "agentName": "Όνομα πράκτορα",
-  "agentTitle": "Τίτλος πράκτορα",
-  "agentUpdated": "Ο πράκτορας ενημερώθηκε.",
   "agents": "Πράκτορες",
-  "agentsMentionSection": "Πράκτορες",
   "usersMentionSection": "Άτομα",
   "ticketsMentionSection": "Εισιτήρια",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Σύσκεψη",
   "aiReview": "Ανασκόπηση AI",
   "all": "Όλα",
-  "allAgentsAlreadyInSpace": "Όλοι οι πράκτορες είναι ήδη σε αυτόν τον χώρο.",
   "allCommits": "Όλα τα commits",
   "allSources": "Όλες οι πηγές",
   "allow": "Αποδοχή",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Ζητήστε από την AI να ανασκοπήσει αυτό το PR",
   "assignees": "Ανατεθειμένοι",
   "attachImage": "Επισύναψη εικόνας",
-  "attachedAgents": "Συνδεδεμένοι πράκτορες",
   "audioInput": "Είσοδος ήχου",
   "audioOutput": "Έξοδος ήχου",
   "authenticationToken": "Token ελέγχου ταυτότητας",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Έλεγχος…",
   "chooseAppFont": "Επιλογή γραμματοσειράς εφαρμογής",
   "chooseCodeFont": "Επιλογή γραμματοσειράς κώδικα",
-  "chooseRunner": "Επιλέξτε τον εκτελεστή πρακτόρων.",
   "clear": "Καθαρισμός",
   "clickToRetry": "Κάντε κλικ για επανάληψη",
   "close": "Κλείσιμο",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Ρυθμίστε ταυτότητες πρακτόρων, προτροπές, δεξιότητες και δείτε εκτελέσεις.",
   "configuredLabel": "Ρυθμίστηκε.",
   "confirmedBy": "Επιβεβαιώθηκε από",
   "consensus": "Συναίνεση",
   "contentHint": "Τι πρέπει να θυμάται",
   "contentLabel": "Περιεχόμενο",
   "contentMarkdown": "Περιεχόμενο (Markdown)",
-  "contextWindowSize": "Μέγεθος παραθύρου πλαισίου",
-  "modelContextChip": "Μοντέλο · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Συνέχεια",
   "conversationMode": "Λειτουργία",
   "cookieRulesCount": "{count} κανόνες cookie",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Δημιουργία pull request",
   "createdByMe": "Δημιουργήθηκαν από εμένα",
   "currentParticipants": "Τρέχοντες συμμετέχοντες",
-  "customSystemPrompt": "Προσαρμοσμένη προτροπή συστήματος για αυτόν τον πράκτορα...",
   "daysAgo": "{count, plural, one{πριν από 1 ημέρα} other{πριν από {count} ημέρες}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Απενεργοποίηση",
   "delete": "Διαγραφή",
-  "deleteAgent": "Διαγραφή πράκτορα",
-  "deleteAgentConfirm": "Διαγραφή του «{name}»; Αυτή η ενέργεια δεν αναιρείται.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Διαγραφή χώρου",
   "deleteConfirmName": "Διαγραφή του «{name}»;",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Ανιχνευμένοι εκτελεστές",
-  "detectingAdapters": "Ανίχνευση προσαρμογέων…",
   "detectingInputDevices": "Ανίχνευση συσκευών εισόδου…",
   "detectionFailed": "Η ανίχνευση απέτυχε: ⁨{error}⁩",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "π.χ. ⁨control-center⁩",
   "egPlatform": "π.χ. Platform",
   "egSamuelAlev": "π.χ. SamuelAlev",
-  "egSoftwareArchitect": "π.χ. Software Architect",
   "egTheVerge": "π.χ. The Verge",
-  "egTokenLimit": "π.χ. 128000",
   "embeddingInstallFailed": "Η εγκατάσταση απέτυχε: ⁨{error}⁩",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Ενεργοποίηση ειδοποιήσεων",
   "enableSandboxing": "Ενεργοποίηση sandbox",
   "enabled": "Ενεργοποιημένο",
-  "errorCreatingAgent": "Σφάλμα δημιουργίας πράκτορα: ⁨{error}⁩",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Σφάλμα διαγραφής πράκτορα: ⁨{error}⁩",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Σφάλμα: ⁨{error}⁩",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Αποτυχία",
   "failedToLoad": "Αποτυχία φόρτωσης",
-  "failedToLoadAgents": "Αποτυχία φόρτωσης πρακτόρων: ⁨{error}⁩",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Αποτυχία φόρτωσης ροών: ⁨{error}⁩",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Αρχεία",
-  "filterAgents": "Φιλτράρισμα πρακτόρων...",
   "filterFilesHint": "Φιλτράρισμα αρχείων…",
   "filterLists": "Λίστες φίλτρων",
   "filterSkillsPlaceholder": "Φιλτράρισμα δεξιοτήτων…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Πρόσκληση",
-  "inviteAgent": "Πρόσκληση πράκτορα",
   "isolateAgentExecution": "Απομονώστε την εκτέλεση των πρακτόρων.",
   "justNow": "Μόλις τώρα",
   "keepSandboxing": "Διατήρηση sandbox",
   "keybindingAddRepository": "Προσθήκη αποθετηρίου",
   "keybindingCommandPalette": "Παλέτα εντολών",
   "keybindingFocusSearch": "Εστίαση στην αναζήτηση",
-  "keybindingNewAgent": "Νέος πράκτορας",
   "keybindingNewWorkspace": "Νέος χώρος εργασίας",
   "keybindingNextArticle": "Επόμενο άρθρο",
   "keybindingNextSpace": "Επόμενος χώρος",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Λιγότερα",
   "letsPluginTools": "Ας συνδέσουμε τα εργαλεία σας.",
   "level": "Επίπεδο",
-  "loadingAgents": "Φόρτωση πρακτόρων…",
   "loadingModels": "Φόρτωση μοντέλων…",
-  "loadingProviders": "Φόρτωση παρόχων…",
   "logLevel": "Επίπεδο καταγραφής",
   "logs": "Αρχεία καταγραφής",
   "low": "Χαμηλό",
@@ -2222,10 +2150,71 @@
   "mcpServer": "Διακομιστής MCP",
   "medium": "Μεσαίο",
   "memoryDataHint": "Γεγονότα και πολιτικές θα εμφανιστούν εδώ καθώς εργάζονται οι πράκτορες.",
-  "memoryLabel": "Μνήμη",
   "merge": "Συγχώνευση",
   "merged": "Συγχωνεύθηκε",
   "messagePlaceholder": "Μήνυμα… (@ για αναφορά, / για εντολές)",
+  "runSettingsDialogTitle": "Μοντέλο και προσπάθεια",
+  "runSettingsSearchHint": "Αναζήτηση μοντέλων",
+  "runSettingsUseDefault": "Χρήση προεπιλογής χώρου εργασίας",
+  "runSettingsNoDefault": "Δεν έχει οριστεί προεπιλογή χώρου εργασίας",
+  "runSettingsNoModels": "Δεν υπάρχουν διαθέσιμα μοντέλα. Συνδέστε έναν πάροχο στις Ρυθμίσεις.",
+  "runSettingsEffort": "Προσπάθεια",
+  "runSettingsEffortSemantics": "Προσπάθεια για {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Επιλέξτε μοντέλο",
+  "composerProviderSignInChip": "Σύνδεση σε πάροχο",
+  "composerProviderMissingChip": "Δεν υπάρχει διαθέσιμο μοντέλο",
+  "composerProviderNoticeOwner": "Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας ακόμη. Συνδεθείτε σε έναν πάροχο μοντέλων για να συνομιλήσετε με έναν πράκτορα.",
+  "composerProviderNoticeMember": "Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας ακόμη. Ζητήστε από τον κάτοχο του διακομιστή να συνδεθεί σε έναν πάροχο μοντέλων, ώστε να μπορείτε να συνομιλήσετε με έναν πράκτορα.",
+  "composerProviderNoticeAction": "Άνοιγμα παρόχων",
+  "composerProviderSendBlocked": "Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας",
+  "composerModelsUnknownNotice": "Δεν ήταν δυνατή η ανάγνωση της λίστας των μοντέλων που μπορεί να εκτελέσει αυτός ο χώρος εργασίας. Μπορείτε ακόμη να στείλετε μήνυμα.",
+  "composerProviderCheckAgain": "Έλεγχος ξανά",
+  "runSettingsModelsUnreadable": "Δεν ήταν δυνατή η ανάγνωση των παρόχων μοντέλων αυτή τη στιγμή, οπότε δεν μπορεί να εμφανιστεί κανένα μοντέλο. Δοκιμάστε ξανά.",
+  "runSettingsLanesUnread": "Δεν ήταν δυνατή η ανάγνωση των μοντέλων για {lanes}.",
+  "runSettingsChipSemantics": "Μοντέλο: {model}. Αλλαγή μοντέλου και προσπάθειας",
+  "runSettingsChipSemanticsEffort": "Μοντέλο: {model}, προσπάθεια: {effort}. Αλλαγή μοντέλου και προσπάθειας",
+  "runSettingsDefaultTooltip": "{label} (προεπιλογή χώρου εργασίας)",
+  "refusalConversationArchived": "Αυτή η συνομιλία είναι αρχειοθετημένη. Επαναφέρετέ την για να ξεκινήσει ξανά ο πράκτοράς της.",
+  "refusalSpaceArchived": "Αυτός ο χώρος είναι αρχειοθετημένος. Επαναφέρετέ τον για να ξεκινήσουν ξανά οι πράκτορές του.",
+  "runSettingsBecameWorkspaceDefault": "Αυτό το μοντέλο είναι πλέον η προεπιλογή του χώρου εργασίας. Αλλάξτε το στις Ρυθμίσεις → Χώρος εργασίας → Μοντέλα.",
+  "childStateHeld": "Κρατημένη",
+  "childStateWaiting": "Σε αναμονή",
+  "runSettingsMissing": "Επιλέξτε πρώτα ένα μοντέλο για αυτή τη συνομιλία",
+  "refusalAgentDepthExceeded": "Μια θυγατρική συνομιλία σε αυτό το βάθος δεν μπορεί να ξεκινήσει άλλη.",
+  "refusalAgentRosterFull": "Αυτή η συνομιλία έχει όσες θυγατρικές συνομιλίες μπορεί να κρατήσει. Κλείστε πρώτα μία.",
+  "refusalAgentMessageTooLong": "Αυτό το μήνυμα είναι πολύ μεγάλο για να σταλεί σε πράκτορα.",
+  "refusalAgentRateLimited": "Πάρα πολλά μηνύματα προς αυτόν τον πράκτορα ταυτόχρονα. Περιμένετε λίγο και δοκιμάστε ξανά.",
+  "refusalAgentReplyCycle": "Αυτοί οι πράκτορες ήδη περιμένουν ο ένας τον άλλον.",
+  "refusalAgentBadReply": "Αυτή η απάντηση δεν αντιστοιχεί σε μια ανοιχτή ερώτηση.",
+  "refusalAgentQuestionAnswered": "Αυτή η ερώτηση έχει ήδη απάντηση.",
+  "refusalAgentTitleTaken": "Μια άλλη θυγατρική συνομιλία εδώ έχει ήδη αυτόν τον τίτλο.",
+  "refusalAgentTitleInvalid": "Ο τίτλος μιας θυγατρικής συνομιλίας πρέπει να έχει από 1 έως 80 χαρακτήρες και δεν μπορεί να είναι parent, all ή you.",
+  "refusalAgentUnknownTitle": "Καμία θυγατρική συνομιλία εδώ δεν έχει αυτόν τον τίτλο.",
+  "refusalAgentChildClosed": "Αυτή η θυγατρική συνομιλία είναι κλειστή και δεν δέχεται άλλα μηνύματα.",
+  "refusalConversationNotChild": "Μόνο μια θυγατρική συνομιλία μπορεί να σταματήσει ή να κλείσει με αυτόν τον τρόπο.",
+  "refusalConversationChildMode": "Η λειτουργία μιας θυγατρικής συνομιλίας δεν μπορεί να αλλάξει.",
+  "refusalConversationChildTarget": "Μια θυγατρική συνομιλία δεν μπορεί να χρησιμοποιηθεί εδώ. Επιλέξτε τη συνομιλία στην οποία ανήκει.",
+  "refusalConversationChildArchive": "Μια θυγατρική συνομιλία αρχειοθετείται μαζί με τη συνομιλία στην οποία ανήκει. Κλείστε την αντί γι' αυτό.",
+  "refusalPlanAlreadyDecided": "Αυτό το σχέδιο έχει ήδη εγκριθεί, απορριφθεί ή αντικατασταθεί.",
+  "refusalPipelineRunNotYours": "Μόνο το άτομο για το οποίο ενεργεί αυτή η εκτέλεση μπορεί να την αλλάξει.",
+  "refusalPipelineCapInvalid": "Το νέο όριο πρέπει να είναι μεγαλύτερο από το τρέχον όριο και από όσα έχουν δαπανηθεί, και το πολύ {ceiling}.",
+  "refusalPipelineCapChanged": "Κάποιος αύξησε πρώτα το όριο. Ελέγξτε το νέο όριο και δοκιμάστε ξανά.",
+  "refusalWorkspaceSettingReserved": "Ο διακομιστής κρατά αυτή τη ρύθμιση· δεν μπορεί να αλλάξει εδώ.",
+  "refusalAgentTurnCeiling": "Αυτή η συνομιλία και οι θυγατρικές της έχουν στείλει όσα μηνύματα επιτρέπει μία σειρά. Δοκιμάστε ξανά αφού ξεκινήσει η επόμενη σειρά της κύριας συνομιλίας.",
+  "refusalAgentBusBusy": "Αυτή η συνομιλία και οι θυγατρικές της είναι απασχολημένες. Δοκιμάστε ξανά σε λίγο.",
+  "refusalRunSettingsUnavailable": "Αυτός ο χώρος εργασίας δεν μπορεί πια να χρησιμοποιήσει αυτό το μοντέλο. Επιλέξτε άλλο μοντέλο και δοκιμάστε ξανά.",
+  "refusalRunSettingsDefaultUnavailable": "Το μοντέλο προεπιλογής του χώρου εργασίας δεν μπορεί να εκτελεστεί σε αυτόν τον διακομιστή. Επιλέξτε ένα μοντέλο για αυτή τη συνομιλία ή αλλάξτε την προεπιλογή στις Ρυθμίσεις → Χώρος εργασίας → Μοντέλα.",
+  "refusalModelOverrideInvalid": "Αυτό το μοντέλο δεν είναι γνωστό σε αυτόν τον διακομιστή. Επιλέξτε ένα μοντέλο από τη λίστα.",
+  "refusalWorkspaceBudgetInvalid": "Αυτός ο προϋπολογισμός δεν είναι έγκυρος. Ελέγξτε το μηνιαίο όριο και το όριο προειδοποίησης.",
+  "refusalGoalCheckerUnavailable": "Αυτός ο χώρος εργασίας δεν μπορεί να χρησιμοποιήσει αυτό το μοντέλο ελέγχου. Επιλέξτε άλλον ελεγκτή.",
+  "refusalConversationChildFork": "Μια θυγατρική συνομιλία δεν μπορεί να διακλαδωθεί. Διακλαδώστε αντί γι' αυτήν την κύρια συνομιλία της.",
+  "refusalApprovalAuthorityRequired": "Μόνο το άτομο για το οποίο εργάζεται αυτός ο πράκτορας ή ένας διαχειριστής του χώρου εργασίας μπορεί να απαντήσει σε αυτό το αίτημα.",
+  "refusalPersonAnswersEveryTime": "Αυτό το είδος ενέργειας ζητά πάντα έγκριση. Ένας κανόνας δεν μπορεί να την επιτρέψει.",
+  "raiseCapAtMaximum": "Το {cap} είναι το υψηλότερο όριο που μπορεί να έχει μια εκτέλεση.",
+  "refusalTicketAlreadyStarted": "Αυτό το εισιτήριο έχει ήδη ξεκινήσει με AI.",
+  "refusalTicketClosed": "Ένα κλειστό εισιτήριο δεν μπορεί να ξεκινήσει με AI.",
+  "refusalTicketSpaceMissing": "Αυτό το εισιτήριο δεν έχει χώρο όπου να ξεκινήσει συνομιλία.",
   "navConversations": "Χώροι",
   "microphonePermissionDenied": "Απορρίφθηκε η άδεια μικροφώνου.",
   "minutesAgo": "{count, plural, one{πριν από 1 λεπτό} other{πριν από {count} λεπτά}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Περισσότερα",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Όνομα",
-  "nameAndTitleRequired": "Το όνομα και ο τίτλος είναι υποχρεωτικά.",
   "nameAndUrlRequired": "Απαιτούνται όνομα και URL",
   "nameLabel": "Όνομα",
   "nativeSandboxAvailable": "Το εγγενές sandbox είναι διαθέσιμο στο {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Δεν έχει επιλεγεί ενεργός χώρος εργασίας ή αποθετήριο.",
   "noActiveWorkspaceCreate": "Δεν υπάρχει ενεργός χώρος εργασίας",
   "noActiveWorkspaceGithub": "Δεν υπάρχει ενεργός χώρος εργασίας με αποθετήριο GitHub.",
-  "noAgents": "Κανένας πράκτορας",
   "noArticlesYet": "Δεν υπάρχουν ακόμη άρθρα",
   "noArticlesYetBody": "Τα άρθρα από τις ροές σας θα εμφανιστούν εδώ.",
   "noExecutionLogsYet": "Δεν υπάρχουν ακόμη αρχεία καταγραφής εκτέλεσης",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Καμία αντίστοιχη γραμματοσειρά Google Fonts.",
   "noMemoryData": "Δεν υπάρχουν ακόμη δεδομένα μνήμης",
   "noMessagesYet": "Δεν υπάρχουν ακόμη μηνύματα",
-  "noModelsAdvertised": "Αυτός ο προσαρμογέας δεν διαφημίζει μοντέλα.",
   "noOpenPullRequests": "Δεν υπάρχουν ανοιχτά pull requests",
   "noPolicies": "Δεν υπάρχουν ακόμη πολιτικές",
   "noReposInWorkspaceYet": "Δεν υπάρχουν ακόμη αποθετήρια σε αυτόν τον χώρο εργασίας",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Τα άρθρα που αποθηκεύετε θα εμφανιστούν εδώ.",
   "noSystemFonts": "Δεν ανιχνεύθηκαν γραμματοσειρές συστήματος.",
   "noWorkingMemory": "Δεν υπάρχουν ακόμη σημειώσεις μνήμης εργασίας.",
-  "noneAllRoles": "Κανένας (όλοι οι ρόλοι)",
   "notAvailable": "Μη διαθέσιμο",
   "notConfiguredLabel": "Δεν έχει ρυθμιστεί.",
   "notFoundLabel": "Δεν βρέθηκε",
@@ -2552,7 +2537,6 @@
   "openLabel": "Άνοιγμα",
   "openOnGithub": "Άνοιγμα στο GitHub",
   "openStatus": "Ανοιχτό",
-  "optionalPersonaDescription": "Προαιρετική περιγραφή περσόνας",
   "otherLabel": "Άλλο",
   "ownerOrganization": "Ιδιοκτήτης / οργανισμός",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Πέρασε",
   "pasteValueHere": "Επικολλήστε την τιμή εδώ",
-  "persona": "Περσόνα",
   "policies": "Πολιτικές",
   "policiesHint": "Οι πολιτικές θα εμφανιστούν εδώ όταν οι πράκτορες προάγουν γεγονότα.",
   "policy": "Πολιτική",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Χωρίς πρόσβαση",
-  "reportsTo": "Αναφέρεται σε",
   "reposCount": "Αποθετήρια ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Αίτημα αλλαγών",
   "requested": "Ζητήθηκε",
   "requestedChanges": "Ζητήθηκαν αλλαγές",
-  "requiredRoleOptional": "Απαιτούμενος ρόλος (προαιρετικά)",
   "requirements": "Απαιτήσεις",
   "reset": "Επαναφορά",
   "resolved": "Επιλύθηκε",
@@ -2687,7 +2668,6 @@
   "running": "Σε εκτέλεση",
   "runningLabel": "σε εκτέλεση",
   "runs": "Εκτελέσεις",
-  "runsLabel": "Εκτελέσεις",
   "sandboxBackendNativeLabel": "Εγγενές sandbox",
   "sandboxBackendMicrovmLabel": "Απομονωμένο VM",
   "sandboxBackendNoneLabel": "Χωρίς απομόνωση",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Αναζήτηση GIF",
   "searchGifsHint": "Αναζήτηση στο KLIPY",
   "searchInDiffHint": "Αναζήτηση στο diff…",
-  "searchOrTypeModel": "Αναζήτηση ή πληκτρολόγηση ονόματος μοντέλου…",
   "searchPlaceholder": "Αναζήτηση…",
   "searching": "Αναζήτηση…",
   "secondsAgo": "{count, plural, one{πριν από 1 δευτερόλεπτο} other{πριν από {count} δευτερόλεπτα}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Επιλογή προσαρμογέα",
-  "selectAdapterFirst": "Επιλέξτε πρώτα προσαρμογέα",
-  "selectAgentToReportTo": "Επιλέξτε πράκτορα στον οποίο αναφέρεται…",
-  "selectAnAgent": "Επιλέξτε πράκτορα",
   "selectConversation": "Επιλέξτε συνομιλία",
   "selectLabel": "Επιλογή",
-  "selectRunner": "Επιλέξτε εκτελεστή",
   "semanticSearch": "Σημασιολογική αναζήτηση",
   "send": "Αποστολή",
   "sendFirstMessage": "Αποστολή του πρώτου μηνύματος",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Πηγές",
+  "skillsGroupWorkspace": "Χώρος εργασίας",
+  "skillsGroupRepositories": "Αποθετήρια",
+  "skillsRepoSkillReadOnly": "Αυτή η δεξιότητα περιλαμβάνεται στο {repo}, οπότε αλλάζει εκεί. Κάθε εκτέλεση σε αυτόν τον χώρο εργασίας μπορεί να τη χρησιμοποιήσει.",
   "skillSourcesDisclaimer": "Οι δεξιότητες εγκαθίστανται από αποθετήρια GitHub που προσθέτετε. Τα μεταδεδομένα αποθετηρίου δεν είναι αξιόπιστα — η σάρωση antivirus είναι το πραγματικό σήμα ασφάλειας.",
   "skillSourcesEmpty": "Δεν υπάρχουν αποθετήρια δεξιοτήτων",
   "skillSourcesEmptyHint": "Προσθέστε αποθετήριο GitHub για να περιηγηθείτε στις δεξιότητές του.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "Σε καραντίνα",
   "skillPreviewVerdictWarn": "Προειδοποίηση",
   "skillQuarantineWarning": "Αυτή η δεξιότητα τέθηκε σε καραντίνα από τον σαρωτή. Η εγκατάστασή της εκτελεί κώδικα στο μηχάνημά σας. Συνεχίστε μόνο αν εμπιστεύεστε την πηγή και έχετε εξετάσει τα ευρήματα.",
-  "skillDetachedFromAgents": "Σε καραντίνα και αποσυνδέθηκε από πράκτορες: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Δεν σαρώθηκε",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Χειροκίνητα",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Σύνδεση",
   "onboardingStepWorkspace": "Χώρος εργασίας",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Προσαρμογέας",
   "onboardingStepVoice": "Φωνή",
   "stop": "Διακοπή",
   "stopped": "Διακόπηκε",
-  "strictIdentityCheck": "Αυστηρός έλεγχος ταυτότητας",
   "success": "Επιτυχία",
   "successLabel": "Επιτυχία",
   "suggestion": "Πρόταση",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Προεπιλογή συστήματος",
   "systemFonts": "Γραμματοσειρές συστήματος",
   "systemPrompt": "Προτροπή συστήματος",
-  "systemPromptLabel": "Προτροπή συστήματος",
   "talkToControlCenter": "Μιλήστε στο Control Center.",
   "taskMentionSection": "Εργασία",
   "testLabel": "Δοκιμή",
@@ -2994,7 +2960,6 @@
   "unavailable": "Μη διαθέσιμο",
   "unifiedDiff": "Ενοποιημένο diff",
   "unknownAuthor": "Άγνωστος",
-  "unnamedAgent": "Ανώνυμος πράκτορας",
   "updateLabel": "Ενημέρωση",
   "updateToken": "Ενημέρωση token",
   "updatedDaysAgo": "Ενημερώθηκε πριν από {count}η",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "π.χ. ανασκόπηση sprint",
   "meetingTemplateInstructionsLabel": "Οδηγίες",
   "meetingTemplateInstructionsHint": "Πώς πρέπει η AI να δομεί και να τονίζει αυτές τις σημειώσεις;",
+  "agentAssistant": "Βοηθός",
   "workingMemory": "Μνήμη εργασίας",
   "workspaceName": "Όνομα χώρου εργασίας",
   "workspaceScopedSkills": "Αρχεία δεξιοτήτων με εύρος χώρου εργασίας συνδεδεμένα σε πράκτορες.",
   "workspaces": "Χώροι εργασίας",
-  "writePrivateNotes": "Γράψτε ιδιωτικές σημειώσεις, παρατηρήσεις, σχέδια...",
+  "conversationWorkingMemoryHint": "Σημειώσεις, παρατηρήσεις και σχέδια που κρατούν οι εκτελέσεις αυτής της συνομιλίας μεταξύ των σειρών…",
   "writeSkillContent": "Γράψτε το περιεχόμενο της δεξιότητας εδώ (Markdown)…",
   "yearsAgo": "{count, plural, one{πριν από 1 έτος} other{πριν από {count} έτη}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Αφήστε κενό για απεριόριστο. Επιπλέον εκτελέσεις περιμένουν σε ουρά και ξεκινούν όταν ελευθερωθούν θέσεις.",
   "pipelineRunSettingsMaxParallelHint": "Απεριόριστο",
   "pipelineRunSettingsMaxParallelInvalid": "Εισαγάγετε ακέραιο 1 ή μεγαλύτερο, ή αφήστε κενό για απεριόριστο.",
+  "pipelineRunSettingsCostCap": "Όριο κόστους ανά εκτέλεση",
+  "pipelineRunSettingsCostCapHint": "Χωρίς όριο",
+  "pipelineRunSettingsCostCapHelp": "Σε δολάρια. Μια εκτέλεση που το φτάνει μένει κρατημένη έως ότου κάποιος αυξήσει το όριό της. Αφήστε κενό για χωρίς όριο.",
+  "pipelineRunSettingsCostCapInvalid": "Εισαγάγετε ποσό μεγαλύτερο από μηδέν, έως {ceiling}, ή αφήστε το κενό.",
   "pipelineRunSettingsInputsTitle": "Είσοδοι",
   "pipelineRunSettingsAddInput": "Προσθήκη εισόδου",
   "pipelineRunSettingsNoInputs": "Δεν υπάρχουν ακόμη είσοδοι.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Ομάδες",
-  "teamsAddTeam": "Προσθήκη ομάδας",
-  "teamsLoadError": "Δεν ήταν δυνατή η φόρτωση ομάδων",
-  "teamsEmptyTitle": "Δεν υπάρχουν ακόμη ομάδες",
-  "teamsEmptyDescription": "Ομαδοποιήστε πράκτορες ώστε η εργασία που ανατίθεται σε ομάδα να περνά από έναν ηγέτη που αναθέτει.",
-  "teamCreateTitle": "Νέα ομάδα",
-  "teamEditTitle": "Επεξεργασία ομάδας",
-  "teamNameLabel": "Όνομα ομάδας",
-  "teamNameHint": "π.χ. Frontend",
-  "teamDescriptionLabel": "Περιγραφή",
-  "teamDescriptionHint": "Για τι είναι υπεύθυνη αυτή η ομάδα",
-  "teamLeaderLabel": "Ηγέτης",
-  "teamLeaderHelp": "Ο συντονιστής που λαμβάνει την εργασία της ομάδας και την αναθέτει στο καταλληλότερο μέλος.",
-  "teamNoLeader": "Χωρίς ηγέτη",
-  "teamInstructionsLabel": "Οδηγίες λειτουργίας",
-  "teamInstructionsHelp": "Προστίθενται στην ενημέρωση του ηγέτη — συμβάσεις ομάδας, κανόνες κλιμάκωσης, τόνος.",
-  "teamInstructionsHint": "Προαιρετικά",
-  "teamSaved": "Η ομάδα αποθηκεύτηκε",
-  "teamMembersError": "Δεν ήταν δυνατή η φόρτωση μελών",
-  "teamMemberCount": "{count, plural, =0{Κανένα μέλος} one{1 μέλος} other{{count} μέλη}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Προσθήκη μέλους",
-  "teamAddMemberTitle": "Προσθήκη μελών",
-  "teamAddMembersCount": "{count, plural, =0{Προσθήκη} one{Προσθήκη 1} other{Προσθήκη {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Κάθε πράκτορας είναι ήδη σε αυτή την ομάδα.",
-  "teamRemoveMember": "Αφαίρεση από την ομάδα",
-  "teamLeaderBadge": "Ηγέτης",
-  "teamUnknownAgent": "Άγνωστος πράκτορας",
-  "teamMembersEmpty": "Δεν υπάρχουν ακόμη μέλη",
-  "teamMembersEmptyDescription": "Προσθέστε πράκτορες ώστε ο ηγέτης να έχει άτομα για ανάθεση.",
-  "teamSelectPrompt": "Επιλέξτε ομάδα",
-  "teamSelectPromptDescription": "Επιλέξτε ομάδα από τη λίστα ή δημιουργήστε μια νέα.",
-  "teamDeleteTitle": "Διαγραφή ομάδας;",
-  "teamDeleteBody": "Η {name} θα διαγραφεί. Οι πράκτορές της δεν επηρεάζονται.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Έχει ηγέτη",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Επεξεργαστής μεταφοράς-και-απόθεσης για τα pipelines που ενορχηστρώνουν τους πράκτορές σας.",
+  "pipelinesSubtitle": "Επεξεργαστής μεταφοράς και απόθεσης για pipelines που αλυσιδώνουν εκτελέσεις πρακτόρων, ελέγχους και εγκρίσεις.",
   "pipelinesNew": "Νέο pipeline",
   "pipelinesEmpty": "Δεν υπάρχουν ακόμη pipelines. Δημιουργήστε ένα για να ξεκινήσετε.",
   "pipelineBuiltInBadge": "Ενσωματωμένο",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Εναύσματα",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Προσθήκη εναύσματος",
-  "pipelineOnEvent": "Σε γεγονός",
   "nodeConfigTitle": "Ρύθμιση κόμβου",
   "nodeConfigLabel": "Ετικέτα",
   "nodeConfigRoomFromNode": "Ανοίχτηκε από τον κόμβο {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Με αυτές τις τιμές ξεκινά το pipeline που καλείται. Γράψτε μια τιμή ή ένα υποκατάστατο σε διπλές αγκύλες για να περάσετε μία τιμή από αυτή την εκτέλεση. Ένα υποκατάστατο από μόνο του περνά την τιμή αμετάβλητη, οπότε μια λίστα μένει λίστα. Αυτές υπερισχύουν των κλειδιών εισόδου με το ίδιο όνομα.",
   "nodeConfigCallInputName": "Όνομα εισόδου",
   "nodeConfigCallInputValue": "Τιμή",
-  "nodeSectionTask": "Πράκτορας και προτροπή",
+  "pipelineNodeSectionPrompt": "Προτροπή",
+  "pipelineAgentsSection": "Πράκτορες",
+  "pipelineAgentsNoneLinked": "Δεν είναι συνδεδεμένος κόμβος Πράκτορα. Σύρετε από τη θύρα ενός κόμβου Πράκτορα στο κάτω άκρο αυτού του κόμβου για να τον συνδέσετε.",
+  "pipelineAgentsResolved": "Εκτελείται με: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "προεπιλεγμένο μοντέλο του χώρου εργασίας",
+  "pipelineAgentModelUnsetDefault": "Προεπιλεγμένο μοντέλο χώρου εργασίας",
+  "pipelineAgentModelUnsetLinked": "Μοντέλο των συνδεδεμένων πρακτόρων",
+  "pipelineAgentSkillsAllShort": "όλες οι δεξιότητες",
+  "pipelineAgentSkillsSome": "{count, plural, =0{καμία δεξιότητα} =1{1 δεξιότητα} other{{count} δεξιότητες}}",
+  "pipelineAgentDefineHere": "Ορισμός εδώ",
+  "pipelineAgentDefineHereHelp": "Εφαρμόζεται πάνω από τους συνδεδεμένους κόμβους Πράκτορα: η προτροπή του έρχεται μετά τη δική τους, το μοντέλο του υπερισχύει και οι δεξιότητές του προστίθενται στις δικές τους.",
+  "pipelineAgentsNotAnAgent": "Δεν είναι κόμβος Πράκτορα αυτού του pipeline",
+  "pipelineAgentsMoveUp": "Μετακίνηση πάνω",
+  "pipelineAgentsMoveDown": "Μετακίνηση κάτω",
+  "pipelineAgentsOpen": "Εμφάνιση κόμβου",
+  "pipelineAgentsUnlink": "Αποσύνδεση",
+  "pipelineAgentNodeTitle": "Πράκτορας",
+  "pipelineAgentEyebrow": "Πράκτορας",
+  "pipelineAgentDragToLink": "Σύρετε σε έναν κόμβο για να συνδέσετε αυτόν τον πράκτορα",
+  "pipelineAgentTileSemantics": "Κόμβος πράκτορα {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Συνδέεται με",
+  "pipelineAgentUsedByNone": "Κανένας κόμβος δεν εκτελεί ακόμη αυτόν τον πράκτορα.",
+  "pipelineAgentName": "Όνομα",
+  "pipelineAgentNameHint": "Αναθεωρητής",
+  "pipelineAgentPrompt": "Οδηγίες",
+  "pipelineAgentPromptHelp": "Ποιος είναι ο πράκτορας και πώς δουλεύει. Έρχεται πριν από την προτροπή κάθε κόμβου που τον εκτελεί.",
+  "pipelineAgentPromptHint": "Ελέγχετε τα pull requests για ορθότητα και ασφάλεια.",
+  "pipelineAgentModel": "Μοντέλο",
+  "pipelineAgentSkills": "Δεξιότητες",
+  "pipelineAgentSkillsAll": "Προσφορά όλων των δεξιοτήτων",
+  "pipelineAgentSkillsAllHelp": "Περιλαμβάνει δεξιότητες που προστίθενται αργότερα.",
+  "pipelineAgentSkillsSearch": "Αναζήτηση δεξιοτήτων",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} από 1 επιλεγμένη} other{{selected} από {total} επιλεγμένες}}",
+  "pipelineAgentSkillsSelectAll": "Επιλογή όλων",
+  "pipelineAgentSkillsSelectNone": "Κατάργηση επιλογής όλων",
+  "pipelineAgentSkillsWorkspaceGroup": "Χώρος εργασίας",
+  "pipelineAgentSkillsWorkspaceEmpty": "Δεν έχουν εγκατασταθεί δεξιότητες χώρου εργασίας.",
+  "pipelineAgentSkillsMissingGroup": "Δεν είναι πλέον διαθέσιμες",
+  "pipelineIssueAgentMissing": "Αυτός ο κόμβος εκτελεί πράκτορα, αλλά δεν ονομάζει κανέναν. Συνδέστε έναν κόμβο Πράκτορα ή ορίστε έναν εδώ.",
+  "pipelineIssueAgentRefInvalid": "Συνδέει το “{name}”, που δεν είναι κόμβος Πράκτορα αυτού του pipeline.",
+  "pipelineIssueAgentNodeEmpty": "Αυτός ο κόμβος Πράκτορα δεν ορίζει τίποτα. Δώστε του οδηγίες, μοντέλο ή δεξιότητες.",
+  "pipelineIssueAgentNodeUnlinked": "Κανένας κόμβος δεν εκτελεί αυτόν τον πράκτορα. Συνδέστε τον σε έναν κόμβο που εκτελεί πράκτορα, ή αφαιρέστε τον.",
+  "pipelineIssueAgentLinkMisplaced": "Αυτός ο κόμβος δεν εκτελεί πράκτορα, οπότε δεν μπορεί να συνδέσει ή να ορίσει έναν.",
+  "pipelineIssueAgentNodeWired": "Ένας κόμβος Πράκτορα δεν εκτελείται ποτέ στη ροή. Συνδέστε τον στην είσοδο πράκτορα ενός κόμβου αντί να τον καλωδιώσετε.",
+  "pipelineIssueAgentSkillInvalid": "Το “{ref}” δεν είναι αναφορά δεξιότητας.",
+  "pipelineIssueAgentModelIncomplete": "Επιλέξτε μαζί το μοντέλο και τον πάροχό του.",
+  "pipelineIssueError": "Σφάλμα",
+  "pipelineIssueWarning": "Προειδοποίηση",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 κόμβος για διόρθωση} other{{count} κόμβοι για διόρθωση}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 κόμβος για έλεγχο} other{{count} κόμβοι για έλεγχο}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (μη διαθέσιμο)",
+  "modelFieldLabel": "Μοντέλο",
   "nodeSectionGoal": "Προϋπολογισμός και συμβόλαιο",
   "nodeSectionData": "Είσοδος και έξοδος",
   "nodeSectionFlow": "Πότε εκτελείται",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Έναρξη όταν",
   "nodeConfigStartWhenAny": "Ολοκληρωθεί οποιοδήποτε εισερχόμενο βήμα",
   "nodeConfigStartWhenAll": "Έχουν ολοκληρωθεί όλα τα εισερχόμενα βήματα",
-  "nodeConfigAgent": "Πράκτορας",
-  "nodeConfigAgentHint": "Επιλέξτε πράκτορα…",
   "nodeConfigInputKeys": "Κλειδιά εισόδου (χωρισμένα με κόμμα)",
   "nodeConfigInputKeysHelp": "Κλειδιά κατάστασης που καταναλώνει αυτός ο κόμβος. Χρησιμοποιούνται για αντικατάσταση υποκατάστατων στην προτροπή.",
   "nodeConfigRepos": "Αποθετήρια προς κλωνοποίηση",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Αποθετήριο",
   "pipelineRunNoRepos": "Δεν υπάρχουν ακόμη αποθετήρια σε αυτόν τον χώρο εργασίας.",
   "ticketingProvider": "Πάροχος εισιτηρίων",
-  "connectGitHubAndTicketing": "Συνδέστε έναν κεντρικό κώδικα ώστε το Control Center να διαβάζει τα pull requests, τα issues και τις ανασκοπήσεις σας. Προαιρετικά συνδέστε πάροχο εισιτηρίων. Τα διαπιστευτήρια τα κρατά ο διακομιστής σας, ποτέ αυτό το μηχάνημα.",
+  "connectGitHubAndTicketing": "Συνδέστε έναν κεντρικό κώδικα ώστε το Control Center να διαβάζει τα pull requests, τα issues και τις ανασκοπήσεις σας. Τα διαπιστευτήρια τα κρατά ο διακομιστής σας, ποτέ αυτό το μηχάνημα.",
   "triggerEventTicketAssigned": "Ανατέθηκε εισιτήριο",
   "triggerEventTicketCreated": "Δημιουργήθηκε εισιτήριο",
   "triggerEventTicketStatusChanged": "Άλλαξε η κατάσταση εισιτηρίου",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Ένα εισιτήριο ολοκληρώνεται με επιτυχία.",
   "triggerTicketFailedHelp": "Μια εκτέλεση πράκτορα απέτυχε και το εισιτήριο σημειώνεται ως αποτυχημένο.",
   "triggerTicketCancelledHelp": "Ένα εισιτήριο ακυρώνεται και δεν συνεχίζεται.",
-  "triggerBudgetCrossedHelp": "Υπερβαίνεται ένα όριο δαπανών χώρου εργασίας ή πράκτορα.",
+  "triggerBudgetCrossedHelp": "Υπερβαίνεται ένα όριο δαπανών χώρου εργασίας.",
   "triggerTicketAssignedHelp": "Ένα εισιτήριο ανατίθεται σε άτομο, πράκτορα ή ομάδα.",
   "triggerMeetingRecordingStoppedHelp": "Η εγγραφή μιας σύσκεψης τελειώνει.",
   "triggerSkillUpdatedHelp": "Μια δεξιότητα εγκαθίσταται ή ενημερώνεται.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Ανάθεση σε…",
-  "sectionMembers": "Μέλη",
-  "sectionAgents": "Πράκτορες",
   "notificationsTitle": "Ειδοποιήσεις",
   "notificationsTooltip": "Ειδοποιήσεις",
   "notificationsEmpty": "Είστε ενήμεροι",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Σήμανση ως μη αναγνωσμένο",
   "notificationsEntryActions": "Ενέργειες ειδοποίησης",
   "markAllRead": "Σήμανση όλων ως αναγνωσμένων",
-  "teamsNav": "Ομάδες",
   "noWorkspace": "Χωρίς χώρο εργασίας",
   "selectWorkspace": "Επιλέξτε χώρο εργασίας",
   "navMemory": "Μνήμη",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Φόρτωση ελέγχων…",
   "noChecksYet": "Δεν έχουν εκτελεστεί ακόμη έλεγχοι",
   "noChangesToReview": "Δεν υπάρχουν αλλαγές για έλεγχο",
-  "checksFailingCount": "{count} αποτυγχάνουν",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Εμφάνιση περισσότερων",
   "showLess": "Εμφάνιση λιγότερων",
   "backToPullRequests": "Πίσω στα pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Μετονομάστε έναν χώρο εργασίας και αλλάξτε το σήμα του — επιλέξτε έναν αριστερά για επεξεργασία.",
-  "workspaceCount": "{count, plural, =0{Κανένας χώρος εργασίας} one{1 χώρος εργασίας} other{{count} χώροι εργασίας}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Κανένα αποθετήριο} one{1 αποθετήριο} other{{repos} αποθετήρια}} · {agents, plural, =0{0 πράκτορες} one{1 πράκτορας} other{{agents} πράκτορες}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Κανένα αποθετήριο} =1{1 αποθετήριο} other{{repos} αποθετήρια}} · {members, plural, =1{1 μέλος} other{{members} μέλη}}",
+  "workspaceFactMembers": "Μέλη",
   "identity": "Ταυτότητα",
   "uploadImage": "Μεταφόρτωση εικόνας",
   "failedToSaveLogo": "Αποτυχία αποθήκευσης της εικόνας λογότυπου. Βεβαιωθείτε ότι η εφαρμογή μπορεί να διαβάσει το επιλεγμένο αρχείο.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Κρατήστε για διακοπή εγγραφής",
   "meetingToolbarSemanticLabel": "Γραμμή εργαλείων εγγραφής σύσκεψης",
   "orchestrate": "Ενορχήστρωση",
-  "orchestrationUnavailable": "Η ενορχήστρωση δεν είναι διαθέσιμη",
-  "orchestrationApprove": "Έγκριση σχεδίου",
-  "orchestrationReject": "Απόρριψη",
-  "orchestrationCancel": "Ακύρωση ενορχήστρωσης",
-  "orchestrationRolesSummary": "{count} ρόλοι — {hires} νέες προσλήψεις",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} υποεισιτήρια",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Εκτιμώμενο κόστος: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} υποεισιτήρια ολοκληρώθηκαν",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Προτάθηκε",
-  "orchestrationStatusApproved": "Εγκρίθηκε",
-  "orchestrationStatusExecuting": "Εκτέλεση",
-  "orchestrationStatusSynthesizing": "Σύνθεση",
-  "orchestrationStatusCompleted": "Ολοκληρώθηκε",
-  "orchestrationStatusFailed": "Απέτυχε",
-  "orchestrationStatusCancelled": "Ακυρώθηκε",
   "messageFailed": "Η εκτέλεση απέτυχε",
   "turnLimitReached": "Σταμάτησε στο όριο σειρών — απαντήστε για συνέχεια",
   "retried": "Επαναλήφθηκε",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Χρονικό όριο σιωπής (λεπτά)",
-  "silenceTimeoutHint": "π.χ. 15 — τερματισμός εκτέλεσης μετά από τόσο χρόνο χωρίς έξοδο",
   "transcriptThinking": "Σκέψη…",
   "transcriptThoughtFor": "Σκέφτηκε για {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Πράκτορες",
   "generalSectionTerminals": "Τερματικά",
   "generalTodosEmpty": "Δεν υπάρχουν ακόμη εκκρεμότητες",
-  "generalAgentsEmpty": "Κανένας πράκτορας σε εκτέλεση",
+  "agentsPanelStopChild": "Διακοπή {title}",
+  "agentMessageKindQuestion": "Ερώτηση",
+  "agentMessageKindAnswer": "Απάντηση",
+  "agentMessageKindProgress": "Πρόοδος",
+  "agentMessageKindReport": "Αναφορά",
+  "agentMessageRowSemantics": "Μήνυμα από {from} προς {to}",
+  "agentMessageOpenConversation": "Άνοιγμα {title}",
   "generalTerminalsEmpty": "Κανένα ανοιχτό τερματικό",
   "generalSectionBrowsers": "Περιηγητές",
   "generalSectionComputers": "Υπολογιστές",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Αυτό ήταν χρήσιμο",
   "feedbackNotHelpful": "Αυτό δεν ήταν χρήσιμο",
-  "modeChat": "Συνομιλία",
+  "modeAgent": "Πράκτορας",
   "modePlan": "Σχέδιο",
   "modeReview": "Ανασκόπηση",
   "modeOrchestrate": "Ενορχήστρωση",
+  "modeAgentDescription": "Εργάζεται πάνω στην ίδια την εργασία: διαβάζει, επεξεργάζεται αρχεία και εκτελεί εντολές.",
+  "modePlanDescription": "Διαβάζει και προτείνει ένα σχέδιο για έγκριση. Δεν αλλάζει τίποτα έως ότου εγκρίνετε.",
+  "modeReviewDescription": "Ελέγχει την εργασία και αναφέρει τα ευρήματα. Δεν αλλάζει τίποτα.",
+  "modeOrchestrateDescription": "Αναθέτει την εργασία σε θυγατρικές συνομιλίες και τις επιβλέπει. Δεν μπορεί να επεξεργαστεί αρχεία ούτε να εκτελέσει εντολές το ίδιο.",
   "editorTheme": "Θέμα επεξεργαστή",
   "editorThemeDescription": "Εισαγάγετε θέμα χρωμάτων VS Code ώστε το ενσωματωμένο diff και ο επεξεργαστής να ταιριάζουν με το IDE σας.",
   "editorThemePasteHint": "Επικολλήστε τα περιεχόμενα αρχείου JSON θέματος χρωμάτων VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Ο σύνδεσμος αντιγράφηκε",
   "agentResponding": "Ο πράκτορας απαντά",
   "agentFinished": "Ο πράκτορας ολοκλήρωσε",
-  "harnessConnectProviderForModels": "Συνδέστε έναν πάροχο για να δείτε μοντέλα.",
   "providerSignOut": "Αποσύνδεση",
   "providerWaitingForDeviceCode": "Αναμονή να επιβεβαιώσετε τον κωδικό στο πρόγραμμα περιήγησης…",
   "providerDeviceCodeHint": "Ελέγξτε ότι αυτός ο κωδικός ταιριάζει με αυτόν στο πρόγραμμα περιήγησης και εγκρίνετε.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Πάροχος",
-  "selectProviderToLogin": "Επιλέξτε πάροχο για σύνδεση",
   "providerLoginFailed": "Η σύνδεση απέτυχε: ⁨{error}⁩",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Σχέδια",
-  "plansSubtitle": "Ενεργά σχέδια, έγγραφα σχεδίων και playbooks",
-  "plansActiveSection": "Ενεργά σχέδια",
-  "plansDocumentsSection": "Έγγραφα σχεδίων",
-  "plansPlaybooksSection": "Playbooks",
-  "plansNoActive": "Δεν υπάρχουν ακόμη ενεργά σχέδια.",
-  "plansNoDocuments": "Δεν υπάρχουν ακόμη έγγραφα σχεδίων.",
-  "plansNoPlaybooks": "Δεν υπάρχουν ακόμη playbooks.",
-  "planNotFound": "Το σχέδιο δεν βρέθηκε.",
-  "planOpenInStudio": "Άνοιγμα",
-  "planNodeTitle": "Τίτλος",
-  "planNodeDescription": "Περιγραφή",
-  "planNodeDescriptionHint": "Τι πρέπει να κάνει αυτό το βήμα…",
-  "planNodeApplyDescription": "Εφαρμογή",
-  "planNodeRole": "Ρόλος",
-  "planNodeDependencies": "Εξαρτάται από",
-  "planNodeDependenciesHint": "Προσθήκη εξάρτησης",
-  "planNodeDependencyCount": "{count, plural, one{1 εξάρτηση} other{{count} εξαρτήσεις}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Χωρίς εξαρτήσεις, οπότε εκτελείται μόλις ξεκινήσει το σχέδιο",
-  "planNodeOutputSchema": "Σχήμα εξόδου (JSON)",
-  "planNodeEstimate": "Εκτίμηση",
-  "planNodeProvenance": "Προέλευση",
-  "planNodeAlreadyExecuted": "Έχει ήδη εκτελεστεί — η επεξεργασία διακλαδώνει το σχέδιο από εδώ.",
-  "planNewNodeTitle": "Νέο βήμα",
-  "planEstimateNoHistory": "Δεν υπάρχει ακόμη ιστορικό",
-  "planEstimateBlastUnknown": "Ακτίνα επίδρασης: άγνωστη",
-  "planEstimatePartial": "μερική",
-  "planEstimateAction": "Εκτίμηση",
-  "planEstimateDuration": "Διάρκεια {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Ακτίνα επίδρασης: {files} αρχεία, {symbols} σύμβολα",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Έγκριση σχεδίου",
-  "planApproveSelectedNodes": "Έγκριση επιλεγμένων",
   "planReject": "Απόρριψη",
-  "planCancel": "Ακύρωση εκτέλεσης",
-  "planContinueNode": "Συνέχεια κόμβου",
-  "planTotalNotEstimated": "Δεν έχει εκτιμηθεί ακόμη",
-  "planBudgetExceeded": "υπέρβαση προϋπολογισμού",
-  "planBudgetCeiling": "προϋπολογισμός ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Εκδόσεις",
-  "planNoRevisions": "Δεν υπάρχουν ακόμη αναθεωρήσεις.",
-  "planDiffIdentical": "Καμία αλλαγή.",
-  "planDiffGoalChanged": "Ο στόχος άλλαξε",
-  "planDiffBudgetChanged": "Ο προϋπολογισμός άλλαξε",
-  "planDiffHeader": "Αλλαγές από v{fromRev} σε v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Προστέθηκε {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Αφαιρέθηκε {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Άλλαξε {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Προστέθηκε ακμή: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Αφαιρέθηκε ακμή: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Προστέθηκε ρόλος: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Αφαιρέθηκε ρόλος: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Επανεκχωρήθηκε ρόλος: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Το σχέδιο επανασχεδιάστηκε: εγκρίνατε το v{approved}, τώρα είναι v{current}. Εξετάστε το diff πριν συνεχίσει.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Πραγματικό κόστος: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Εκτέλεση",
-  "planPlaybookDelete": "Διαγραφή playbook",
-  "planPlaybookProposed": "Προτάθηκε σχέδιο — εγκρίνετέ το στο Plan Studio.",
-  "planPlaybookAnchorTicket": "Εισιτήριο άγκυρας",
-  "planPlaybookPickTicket": "Επιλέξτε εισιτήριο…",
-  "planPlaybookProposeRun": "Πρόταση σχεδίου",
-  "planPlaybookRepoHint": "Ένα ID αποθετηρίου",
-  "planPlaybookAgentHint": "Ένα ID πράκτορα",
-  "planPlaybookRunTitle": "Εκτέλεση {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} παράμετροι",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Πρόσφατα",
   "cheatSheetTitle": "Συντομεύσεις πληκτρολογίου",
   "cheatSheetGlobal": "Καθολικές",
   "cheatSheetThisScreen": "Αυτή η οθόνη",
   "cheatSheetReservedInBrowser": "Δεσμευμένες από το πρόγραμμα περιήγησης",
   "keybindingCheatSheet": "Συντομεύσεις πληκτρολογίου",
-  "runPlaybookLabel": "Εκτέλεση playbook",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Αναίρεση",
   "keybindingRedo": "Επανάληψη",
   "undone": "Αναιρέθηκε",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Έγκριση και εκτέλεση",
-  "planStatusDraft": "Πρόχειρο",
   "planStatusProposed": "Σχέδιο",
   "planStatusApproved": "Το σχέδιο εγκρίθηκε",
   "planStatusRejected": "Το σχέδιο απορρίφθηκε",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Άνοιγμα σχεδίου",
+  "planTabTitle": "Σχέδιο",
+  "planRefineTitle": "Βελτίωση του σχεδίου",
+  "planRefineHint": "Τι πρέπει να αλλάξει;",
+  "planRejectTitle": "Απόρριψη του σχεδίου",
+  "planRejectReasonHint": "Γιατί; (προαιρετικό)",
+  "planStepsHeading": "Βήματα",
+  "planClarificationsHeading": "Διευκρινίσεις",
+  "planDependsOn": "Εξαρτάται από {steps}",
   "modeDegraded": "Υποβαθμισμένη",
   "modeDegradedTooltip": "Η λειτουργία {mode} στον {adapter} στηρίζεται μόνο στο sandbox· τα δικά του εργαλεία αρχείων του πράκτορα δεν αναχαιτίζονται.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Αντιγραφή",
   "artifactCopied": "Το τεχνούργημα αντιγράφηκε",
   "artifactsTabLabel": "Τεχνουργήματα",
+  "ideTabMemory": "Μνήμη",
+  "spaceMemoryEmptyTitle": "Αυτός ο χώρος δεν έχει ακόμη μνήμη",
+  "spaceMemoryEmptyBody": "Κάθε εκτέλεση σε αυτόν τον χώρο διαβάζει τη μνήμη του πριν ξεκινήσει. Γράψτε αποφάσεις, συμβάσεις και πού βρίσκονται τα πράγματα, και επισυνάψτε τα εισιτήρια και τα έγγραφα που έχουν σημασία.",
+  "spaceMemoryEmptyReadOnly": "Κάθε εκτέλεση σε αυτόν τον χώρο διαβάζει τη μνήμη του πριν ξεκινήσει. Κανείς δεν την έχει γράψει ακόμη.",
+  "spaceMemoryWrite": "Εγγραφή μνήμης",
+  "spaceMemoryEdit": "Επεξεργασία",
+  "spaceMemoryEditorHint": "Αποφάσεις, συμβάσεις, πού βρίσκονται τα πράγματα, ανοιχτά ερωτήματα…",
+  "spaceMemoryUpdatedBy": "Ενημερώθηκε από {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} από 1 χαρακτήρα} other{{count} από {limit} χαρακτήρες}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 χαρακτήρας πάνω από το όριο. Κρατήστε τη μνήμη σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.} other{{over} χαρακτήρες πάνω από το όριο. Κρατήστε τη μνήμη σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.}}",
+  "spaceMemoryReadOnly": "Μπορείτε να διαβάσετε αυτή τη μνήμη, αλλά όχι να την αλλάξετε.",
+  "spaceMemoryConflictTitle": "Η μνήμη άλλαξε όσο επεξεργαζόσασταν",
+  "spaceMemoryConflictBody": "Συγκρίνετε την αποθηκευμένη έκδοση με το προσχέδιό σας, και μετά φορτώστε την αποθηκευμένη έκδοση ή αποθηκεύστε το προσχέδιό σας από πάνω της.",
+  "spaceMemoryConflictLatest": "Αποθηκευμένη έκδοση",
+  "spaceMemoryConflictDraft": "Το προσχέδιό σας",
+  "spaceMemoryConflictReload": "Φόρτωση αποθηκευμένης έκδοσης",
+  "spaceMemoryConflictOverwrite": "Αποθήκευση του προσχεδίου μου από πάνω",
+  "spaceMemoryAttachmentsTitle": "Επισυναπτόμενα",
+  "spaceMemoryAttachmentsCount": "{count} από {limit}",
+  "spaceMemoryAttachmentsEmpty": "Επισυνάψτε τα εισιτήρια και τα έγγραφα που κάθε εκτέλεση σε αυτόν τον χώρο πρέπει να γνωρίζει.",
+  "spaceMemoryAttach": "Επισύναψη",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Η μνήμη χωρά το πολύ 1 επισύναψη. Αφαιρέστε την για να επισυνάψετε άλλη.} other{Η μνήμη χωρά το πολύ {limit} επισυνάψεις. Αφαιρέστε μία για να επισυνάψετε άλλη.}}",
+  "spaceMemoryAttachmentNotReadable": "Μη αναγνώσιμο για εσάς",
+  "spaceMemoryAttachmentMissing": "Διαγράφηκε ή βρίσκεται στον κάδο",
+  "spaceMemoryKindTicket": "Εισιτήριο",
+  "spaceMemoryKindDocument": "Έγγραφο",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Επισύναψη στη μνήμη του χώρου",
+  "spaceMemoryPickerSearch": "Αναζήτηση εισιτηρίων και εγγράφων",
+  "spaceMemoryPickerTickets": "Εισιτήρια",
+  "spaceMemoryPickerDocuments": "Έγγραφα",
+  "spaceMemoryPickerNoMatches": "Δεν βρέθηκε τίποτα",
+  "spaceMemoryPickerAttached": "Επισυναπτόμενο",
+  "spaceMemoryRefusalConflict": "Η μνήμη άλλαξε από τότε που την ανοίξατε. Φορτώστε την αποθηκευμένη έκδοση και δοκιμάστε ξανά.",
+  "spaceMemoryRefusalTooLong": "Η μνήμη είναι πολύ μεγάλη. Κρατήστε την σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.",
+  "spaceMemoryRefusalAttachmentsFull": "Η μνήμη έχει ήδη όσες επισυνάψεις μπορεί να χωρέσει. Αφαιρέστε πρώτα μία.",
   "artifactsEmptyTitle": "Δεν υπάρχουν ακόμη τεχνουργήματα",
   "artifactsEmptyBody": "Όταν ένας πράκτορας δημοσιεύει πίνακα, γράφημα ή διάγραμμα εδώ, εμφανίζεται σε αυτή τη λίστα.",
   "artifactRevisionPickerLabel": "Αναθεώρηση",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Τελευταίες 30 ημέρες",
   "obsRangeAll": "Όλος ο χρόνος",
   "obsAddFilter": "Προσθήκη φίλτρου",
-  "obsFilterAgent": "Πράκτορας",
   "obsFilterModel": "Μοντέλο",
   "obsFilterStatus": "Κατάσταση",
   "obsFilterRole": "Ρόλος",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Εκτελέσεις",
   "obsLegendErrors": "Σφάλματα",
   "obsAgentsTitle": "Πράκτορες",
-  "obsShowAllAgents": "Εμφάνιση και των {count} πρακτόρων",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Εμφάνιση λιγότερων",
+  "obsShowFewerConversations": "Εμφάνιση λιγότερων",
+  "obsConversationsTitle": "Συνομιλίες",
+  "obsShowAllConversations": "{count, plural, =1{Εμφάνιση 1 συνομιλίας} other{Εμφάνιση και των {count} συνομιλιών}}",
+  "obsColConversation": "Συνομιλία",
+  "obsFilterConversation": "Συνομιλία",
   "obsRunsTitle": "Εκτελέσεις",
   "obsNoRunsInRange": "Δεν υπάρχουν εκτελέσεις σε αυτό το εύρος",
   "obsColTime": "Ώρα",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Σε εκτέλεση",
   "obsStatusCompleted": "Ολοκληρώθηκε",
   "obsStatusError": "Σφάλμα",
-  "obsRosterLoadError": "Δεν ήταν δυνατή η φόρτωση του καταλόγου πρακτόρων.",
   "obsRosterEmpty": "Δεν υπάρχουν ακόμη πράκτορες",
   "obsRosterEmptyDescription": "Αποστείλετε έναν πράκτορα και θα εμφανιστεί εδώ ζωντανά — κατάσταση, τρέχον εργαλείο, token, κόστος.",
   "obsKillAgent": "Τερματισμός πράκτορα",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Πού ξοδεύει αυτός ο χώρος εργασίας, ανά ρόλο πράκτορα",
   "obsRoleMain": "Κύριος",
   "obsRoleSubagents": "Υποπράκτορες",
-  "obsRoleAdvisor": "Σύμβουλος",
-  "obsRoleCaption": "Κύριος: {main} · υποπράκτορες: {sub} · σύμβουλος: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Κύριες: {main} · υποπράκτορες: {sub}",
   "obsTotal": "Σύνολο",
   "obsTokenModelTitle": "Μοντέλο token (5 άξονες)",
   "obsTokenModelSubtitle": "Κάθε token που έχει ξοδέψει αυτός ο χώρος εργασίας, ανά άξονα",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Αδρανής",
-  "obsAgentStatusParked": "Σταθμευμένος",
-  "obsAgentStatusAborted": "Ματαιώθηκε",
   "obsAgentKindSub": "Υπο",
   "noChecksOnCommit": "Δεν έχουν τρέξει έλεγχοι σε αυτό το commit.",
   "checksSummaryRunning": "{count, plural, one{Σε εκτέλεση — 1 εργασία} other{Σε εκτέλεση — {count} εργασίες}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Ανασκόπηση σε διαφορετικό επίπεδο",
   "reviewFindingResolve": "Διορθώθηκε",
   "reviewFindingResolveHint": "Σημειώστε αυτό το εύρημα ως διορθωμένο. Σταματά να μετράει στην ανασκόπηση.",
+  "reviewConfirmerLabel": "Αναθεωρητής {number}",
   "reviewFindingDismiss": "Απόρριψη",
   "reviewFindingDismissHint": "Δεν είναι πραγματικό πρόβλημα. Οι αναθεωρητές σταματούν να επισημαίνουν αυτό το μοτίβο σε μελλοντικά PR.",
   "reviewFindingReopen": "Επανάνοιγμα",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Προτροπή για πράκτορες AI",
   "reviewCopyAiPrompt": "Αντιγραφή προτροπής",
   "settingsWorkspaceAdminOnly": "Μόνο οι διαχειριστές του χώρου εργασίας μπορούν να τα αλλάξουν.",
+  "settingsModelsTitle": "Μοντέλα",
+  "settingsModelsDescription": "Το μοντέλο και η προσπάθεια που παίρνει μια εκτέλεση όταν δεν ορίζεται κάποιο, και το μοντέλο που χρησιμοποιούν οι σύντομες εργασίες.",
+  "settingsModelsDefaultTitle": "Προεπιλεγμένο μοντέλο",
+  "settingsModelsDefaultDescription": "Οι συνομιλίες, οι κόμβοι pipeline και τα χρονοδιαγράμματα που δεν ορίζουν μοντέλο εκτελούνται με αυτό. Μια συνομιλία μπορεί να το αλλάξει ανά πάσα στιγμή.",
+  "settingsModelsDefaultUnset": "Δεν έχει οριστεί",
+  "settingsModelsDefaultMissing": "Χωρίς προεπιλογή, μια εκτέλεση που δεν ορίζει μοντέλο απορρίπτεται μέχρι να επιλεγεί κάποιο.",
+  "settingsModelsSmallTaskTitle": "Μοντέλο για σύντομες εργασίες",
+  "settingsModelsSmallTaskDescription": "Οι τίτλοι, οι περιλήψεις και άλλες σύντομες εργασίες χρησιμοποιούν αυτό το μοντέλο. Το «Αυτόματο» επιλέγει γρήγορο μοντέλο από τον πάροχο του προεπιλεγμένου μοντέλου.",
+  "settingsModelsSmallTaskAutomatic": "Αυτόματο",
+  "workspaceBudgetTitle": "Μηνιαίος προϋπολογισμός",
+  "workspaceBudgetDescription": "Το μέγιστο που επιτρέπεται να κοστίσουν οι εκτελέσεις αυτού του χώρου εργασίας σε έναν ημερολογιακό μήνα, με βάση την UTC.",
+  "workspaceBudgetSpentOf": "{spent} δαπανήθηκαν από {limit} αυτόν τον μήνα ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} δαπανήθηκαν αυτόν τον μήνα. Δεν έχει οριστεί όριο.",
+  "workspaceBudgetLimitLabel": "Μηνιαίο όριο",
+  "workspaceBudgetLimitInvalid": "Εισαγάγετε ποσό μεγαλύτερο από μηδέν, έως {max}.",
+  "workspaceBudgetSave": "Αποθήκευση ορίου",
+  "workspaceBudgetRemove": "Κατάργηση ορίου",
+  "workspaceBudgetHardStopTitle": "Αναστολή εκτελέσεων χωρίς επιτήρηση στο όριο",
+  "workspaceBudgetHardStopDescription": "Όταν η δαπάνη του μήνα φτάσει το όριο, οι εκτελέσεις που ξεκινούν χωρίς να πληκτρολογεί κανείς (χρονοδιαγράμματα, στόχοι, απαντήσεις σε pull requests, αναφορές από θυγατρικές συνομιλίες) περιμένουν έως 7 ημέρες για υψηλότερο όριο ή τον επόμενο μήνα, και οι πράκτορες δεν μπορούν να ξεκινήσουν θυγατρικές συνομιλίες. Οι εκτελέσεις που ήδη τρέχουν ολοκληρώνονται, και ένα μήνυμα που στέλνει άτομο εξακολουθεί να ξεκινά εκτέλεση. Όταν είναι κλειστό, το να φτάσει το όριο καταγράφει μόνο μια προειδοποίηση.",
+  "workspaceBudgetBlockedTitle": "Έχει φτάσει το μηνιαίο όριο",
+  "workspaceBudgetBlockedBody": "Οι εκτελέσεις χωρίς άτομο που τις ξεκινά περιμένουν και οι πράκτορες δεν μπορούν να ξεκινήσουν θυγατρικές συνομιλίες. Αυξήστε ή αφαιρέστε το όριο για να προχωρήσουν, ή περιμένετε τον επόμενο μήνα.",
   "chatMyAccountsTitle": "Συνδεδεμένοι λογαριασμοί συνομιλίας",
   "settingsServerSso": "Ενιαία σύνδεση",
   "settingsServerSsoDescription": "Σύνδεση SAML και OpenID Connect με παροχή χρηστών",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Ήχος",
   "settingsAudioDescription": "Μικρόφωνο, υπαγόρευση, ανίχνευση συσκέψεων και έξοδος ηχοτοπίου.",
   "audioDevicesSection": "Συσκευές ήχου",
+  "inputProfileSection": "Προφίλ εισόδου",
+  "inputProfileVoiceIsolation": "Απομόνωση φωνής",
+  "inputProfileVoiceIsolationHint": "Η φωνή σας στο προσκήνιο. Η μουσική, τα βίντεο και άλλοι ήχοι γύρω σας μειώνονται πριν από την απομαγνητοφώνηση υπαγορεύσεων και συσκέψεων.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Το μικρόφωνο όπως είναι, χωρίς επεξεργασία. Για ήσυχο χώρο ή μικρόφωνο που ήδη καθαρίζει μόνο του τον ήχο του.",
+  "inputProfileCustom": "Προσαρμοσμένο",
+  "inputProfileCustomHint": "Επιλέξτε εσείς την επεξεργασία.",
+  "inputProfileEchoCancellation": "Ακύρωση ηχούς",
+  "inputProfileEchoCancellationHint": "Αφαιρεί από το μικρόφωνο ό,τι παίζει αυτός ο υπολογιστής, ώστε ένα βίντεο ή μια κλήση να μην καταγράφεται ως εσείς.",
+  "inputProfileNoiseSuppression": "Καταστολή θορύβου",
+  "inputProfileNoiseSuppressionHint": "Μειώνει τους ήχους που δεν είναι η φωνή σας πριν από την απομαγνητοφώνηση.",
   "voiceInputBehaviorSection": "Υπαγόρευση και συσκέψεις",
   "audioOutputDeviceTitle": "Συσκευή εξόδου",
   "audioOutputDefaultHint": "Όλος ο ήχος της εφαρμογής παίζει μέσω της προεπιλεγμένης εξόδου συστήματος.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Επιλογή πρακτόρων",
   "newConversation": "Νέα συνομιλία",
   "untitledConversation": "Συνομιλία χωρίς τίτλο",
   "conversationTitleOptionalHint": "Προαιρετικό — αφήστε κενό και το μοντέλο τίτλων το ονομάζει αυτόματα",
   "contentSynthesizerUnavailable": "Ο πράκτορας Content synthesizer λείπει ή δεν έχει runner που λειτουργεί",
-  "conversationNeedsAgent": "Αναφέρετε έναν πράκτορα με @ για να ξεκινήσετε αυτή τη συνομιλία",
   "conversationTitleGenerate": "Δημιουργία",
   "conversationTitleNoMessages": "Στείλτε πρώτα ένα μήνυμα. Ο τίτλος δημιουργείται από αυτό.",
   "conversationTitleGenerateFailed": "Δεν ήταν δυνατή η δημιουργία τίτλου. Δοκιμάστε ξανά.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Ορισμοί εργαλείων",
   "contextSegmentMcpTools": "MCP και δυναμικά εργαλεία",
   "contextSegmentDeferredTools": "Εργαλεία κατ' απαίτηση",
-  "contextSegmentSubagents": "Ορισμοί υποπρακτόρων",
+  "contextSegmentSubagents": "Θυγατρικές συνομιλίες",
   "contextSegmentMemory": "Μνήμη",
   "contextSegmentConversation": "Συνομιλία",
   "contextSegmentRunner": "Οδηγίες εκτελεστή, εργαλεία και εργασία γύρου",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Μετακίνηση πάνω",
   "accountPoolMoveDown": "Μετακίνηση κάτω",
   "accountPoolUsingAll": "Δεν έχει επισυναφθεί τίποτα ακόμη — χρησιμοποιούνται όλοι οι λογαριασμοί, με αυτή τη σειρά.",
-  "accountPoolInheriting": "Κληρονομεί τους λογαριασμούς του χώρου εργασίας.",
-  "accountPoolResetToWorkspace": "Επαναφορά στους λογαριασμούς του χώρου εργασίας",
   "accountPoolCoolingOff": "εκτός ποσόστωσης έως {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "συνδεδεμένος λογαριασμός",
-  "agentAccountsTab": "Λογαριασμοί",
-  "agentClaudeAccountsNoticeTitle": "Πολλαπλοί λογαριασμοί Claude Code",
-  "agentClaudeAccountsNoticeBody": "Αυτός ο εκτελεστής συνδέεται ως ένας από τους {count} λογαριασμούς Claude Code σε αυτόν τον κεντρικό υπολογιστή. Επιλέξτε ποιον, ή εναλλάξτε μεταξύ τους, στην καρτέλα Λογαριασμοί.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Ποιους λογαριασμούς χρησιμοποιούν οι εκτελέσεις αυτού του πράκτορα. Κάθε μπλοκ ξεκινά κληρονομώντας την επιλογή του χώρου εργασίας.",
-  "agentAccountsNothingToRotate": "Τίποτα για εναλλαγή — συνδέστε πρώτα έναν δεύτερο λογαριασμό ή κλειδί.",
   "failedToPostReply": "Δεν ήταν δυνατή η δημοσίευση της απάντησης: ⁨{error}⁩",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Επεξεργασία αποθετηρίων",
   "editSpaceReposTitle": "Αποθετήρια χώρου",
   "editSpaceReposWarning": "Η προσθήκη αποθετηρίου το κάνει checkout σε αυτόν τον χώρο· η αφαίρεση ενός διαγράφει τον φάκελό του.",
-  "agentSectionIdentity": "Ταυτότητα",
-  "agentSectionRuntime": "Χρόνος εκτέλεσης",
-  "agentSectionGuardrails": "Προστατευτικά κιγκλιδώματα",
-  "orgChartReportCount": "{count, plural, one{1 υφιστάμενος} other{{count} υφιστάμενοι}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Φιλτράρισμα ομάδων…",
-  "teamsSummaryWithLeader": "Με επικεφαλής",
-  "teamCountLabel": "{count, plural, =0{Καμία ομάδα} one{1 ομάδα} other{{count} ομάδες}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Η διαγραφή του {name} αφαιρεί το προφίλ του, τους συνδέσμους δεξιοτήτων και το ιστορικό εκτελέσεων. Αυτό δεν μπορεί να αναιρεθεί.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Επαναφορά στην προεπιλογή",
-  "newAgent": "Νέος πράκτορας",
   "newSkill": "Νέα δεξιότητα",
   "newItemAction": "Νέο",
   "zoomIn": "Μεγέθυνση",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Δεν ήταν δυνατή η εγγραφή της εξαγωγής",
-  "contextCommandNoAgent": "Κανένας πράκτορας σε αυτή τη συνομιλία, οπότε δεν υπάρχει παράθυρο συμφραζομένων να ανοίξει",
-  "contextCommandNoSuchAgent": "Κανένας πράκτορας με όνομα «{name}» σε αυτή τη συνομιλία. Δοκιμάστε: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Η απομαγνητοφώνηση αντιγράφηκε στο πρόχειρο",
   "messageQueueHint": "Συνεχίστε να πληκτρολογείτε για ουρά επακόλουθων αλλαγών",
   "steerNow": "Καθοδήγηση",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Συνδέστε άλλον λογαριασμό στις ρυθμίσεις λογαριασμών αυτού του πράκτορα ή του χώρου εργασίας, ή καθαρίστε τη λίστα για να χρησιμοποιηθεί ο προεπιλεγμένος. Η εκτέλεση συνεχίζει μόνη της.",
   "accountPoolAllRemoved": "Όλοι οι λογαριασμοί αυτής της λίστας αφαιρέθηκαν από τον διακομιστή. Συνδέστε άλλον ή καθαρίστε τη λίστα.",
   "accountPoolClear": "Εκκαθάριση λίστας",
-  "selectModel": "Επιλογή μοντέλου",
-  "allModels": "Όλα τα μοντέλα",
   "noModelsMatchSearch": "Κανένα μοντέλο δεν ταιριάζει με την αναζήτησή σας",
-  "useCustomModelId": "Χρήση του “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Δωρεάν",
-  "modelOutputTokens": "{tokens} έξοδος",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} είσοδος / {output} έξοδος ανά 1M tokens",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Προσπάθεια συλλογισμού: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Υποστηρίζει προσπάθεια συλλογισμού",
   "profileTeamMembers": "Μέλη: {count}",
   "noPrsByTeamInWorkspace": "Δεν υπάρχουν pull request από την ομάδα {team} σε αυτόν τον χώρο εργασίας",
   "profilePrStateFilterLabel": "Φιλτράρισμα pull request κατά κατάσταση",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Κλείνει μόνο του μόλις ολοκληρωθεί η σύνδεση.",
   "claudeSignInClosesItselfAll": "Κλείνει μόνο του μόλις συνδεθούν όλοι οι λογαριασμοί.",
   "transcriptClaudeSignInExpiredTitle": "Η σύνδεση στο Claude Code έληξε",
-  "transcriptClaudeSignInExpiredBody": "Η εκτέλεση σταμάτησε επειδή ο λογαριασμός της δεν πιστοποιείται πλέον. Συνδεθείτε ξανά και επαναλάβετε τον γύρο.",
+  "transcriptClaudeSignInExpiredBody": "Η εκτέλεση σταμάτησε επειδή δεν υπάρχει συνδεδεμένος λογαριασμός Claude Code ή η σύνδεσή του δεν λειτουργεί πλέον. Συνδεθείτε στις Ρυθμίσεις → Διακομιστής → Πάροχοι μοντέλων και επαναλάβετε τον γύρο.",
   "transcriptSignInExpiredTitle": "Η σύνδεση στον πάροχο έληξε",
-  "transcriptSignInExpiredBody": "Η εκτέλεση σταμάτησε επειδή τα διαπιστευτήρια του παρόχου δεν λειτουργούν πλέον. Συνδέστε τον ξανά στις Ρυθμίσεις → Πάροχοι και επαναλάβετε τον γύρο.",
+  "transcriptSignInExpiredBody": "Η εκτέλεση σταμάτησε επειδή τα διαπιστευτήρια του παρόχου μοντέλων δεν λειτουργούν πλέον. Συνδέστε τον ξανά στις Ρυθμίσεις → Διακομιστής → Πάροχοι μοντέλων και επαναλάβετε τον γύρο.",
   "helpMenuLabel": "Βοήθεια",
   "helpWhatsNew": "Τι νέο υπάρχει",
   "helpReportProblem": "Αναφορά προβλήματος",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Το κλειδί άλλαξε. Όσοι συνδέθηκαν μέσω Connect πρέπει να συνδεθούν ξανά.",
   "connectCliLabel": "Από τερματικό",
   "onboardingStepSignIn": "Σύνδεση",
+  "onboardingStepTickets": "Εισιτήρια",
+  "onboardingTicketsTitle": "Πού βρίσκονται τα εισιτήριά σας;",
+  "onboardingTicketsSubtitle": "Κρατήστε τα εισιτήρια στο Control Center ή δουλέψτε με όσα έχει ήδη η ομάδα σας στο Linear. Με το Linear, συνδεθείτε ώστε ό,τι κάνετε εκεί να γίνεται στο όνομά σας. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις → Χώρος εργασίας → Ενσωματώσεις.",
   "onboardingConnectTitle": "Επιλέξτε πώς συνδέονται τα άτομα",
   "onboardingConnectSubtitle": "Το Control Center συνεργάζεται με GitHub, Google Calendar, Linear, Slack και την αναζήτηση GIF μέσω εφαρμογών καταχωρισμένων σε κάθε πάροχο. Επιλέξτε ποιανού τις εφαρμογές χρησιμοποιεί αυτός ο διακομιστής. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις → Διακομιστής → Ενιαία σύνδεση.",
   "onboardingConnectOwnNext": "Δημιουργήστε τώρα μια εφαρμογή GitHub για αυτόν τον διακομιστή ή προσθέστε τις εφαρμογές σας αργότερα στις Ρυθμίσεις → Διακομιστής → Ενιαία σύνδεση.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Εσείς",
   "onboardingYouTitle": "Επιλέξτε το όνομα χρήστη σας",
   "onboardingYouSubtitle": "Το όνομα χρήστη σας είναι ο τρόπος που σας αναφέρουν οι άλλοι και πώς επισημαίνεται η δουλειά σας. Μπορείτε να το αλλάξετε αργότερα, μαζί με το όνομα εμφάνισης, στις Ρυθμίσεις → Εσείς → Προφίλ.",
+  "onboardingWorkspaceSubtitle": "Δώστε όνομα στον πρώτο σας χώρο εργασίας: ένα έργο, μια ομάδα ή μια πρωτοβουλία. Μπορείτε να προσθέσετε λογότυπο τώρα και να συνδέσετε αποθετήρια αργότερα στις Ρυθμίσεις → Χώρος εργασίας → Αποθετήρια.",
+  "onboardingSandboxSubtitle": "Οι πράκτορες εκτελούνται μέσα σε sandbox, οπότε δεν μπορούν να αγγίξουν το υπόλοιπο μηχάνημά σας. Μπορείτε να παραλείψετε αυτό το βήμα τώρα και να το ενεργοποιήσετε αργότερα στις Ρυθμίσεις → Διακομιστής → Sandbox.",
+  "onboardingVoiceSubtitle": "Επιλέξτε ένα μοντέλο ομιλίας και εγκαταστήστε το για να υπαγορεύετε μηνύματα στο πεδίο σύνταξης. Το Parakeet TDT v3, το προτεινόμενο μοντέλο, είναι γρήγορο και πολυγλωσσικό, και εκτελείται στον διακομιστή σας. Μπορείτε να παραλείψετε αυτό το βήμα και να το ενεργοποιήσετε αργότερα στις Ρυθμίσεις → Διακομιστής → Μοντέλα φωνής και συσκέψεων.",
   "signInErrorAccountAlreadyBound": "Αυτός ο λογαριασμός {provider} είναι ήδη συνδεδεμένος με άλλο άτομο σε αυτόν τον διακομιστή. Συνδεθείτε με διαφορετικό λογαριασμό {provider}.",
   "forgeTokenExpiresOn": "Το token λήγει στις {date}",
   "forgeTokenExpiredOn": "Το token έληξε στις {date}. Επικολλήστε νέο για να συνεχίσετε να λειτουργεί.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Εισαγάγετε ένα URL http ή https χωρίς όνομα χρήστη, κωδικό πρόσβασης ή #fragment.",
   "mcpServerEnvLabel": "Μεταβλητές περιβάλλοντος",
   "mcpServerHeadersLabel": "Κεφαλίδες",
+  "mcpServerOauthClientTitle": "Πελάτης OAuth",
+  "mcpServerOauthClientDescription": "Μόνο για διακομιστή που συνδέει μόνο πελάτη καταχωρισμένο εκ των προτέρων σε αυτόν. Αφήστε το κενό και το Control Center καταχωρίζεται μόνο του.",
+  "mcpServerOauthClientSecretStored": "Έχει αποθηκευτεί ένα μυστικό. Εισαγάγετε νέο για αντικατάσταση.",
+  "mcpServerOauthClientInvalid": "Εισαγάγετε client id χωρίς κενά. Το μυστικό πελάτη απαιτεί client id.",
+  "mcpServerRegistrationRefused": "Αυτός ο διακομιστής συνδέει μόνο πελάτες καταχωρισμένους εκ των προτέρων. Επεξεργαστείτε τον διακομιστή και εισαγάγετε ένα OAuth client id.",
   "mcpServerSecretsDescription": "Οι τιμές αποθηκεύονται ως μυστικά και δεν εμφανίζονται ξανά.",
   "mcpServerHeadersExample": "Για παράδειγμα, μια κεφαλίδα Authorization με bearer token.",
   "mcpServerEnvAdd": "Προσθήκη μεταβλητής",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Ο διακομιστής δεν γνωρίζει ένα από αυτά τα όρια.",
   "codeModeRefusedLimitOutOfRange": "Ένα από αυτά τα όρια είναι εκτός των τιμών που επιτρέπει ο διακομιστής.",
   "codeModeRefusedUnknownSetting": "Ο διακομιστής δεν αναγνώρισε αυτή τη ρύθμιση.",
+  "runsPageTitle": "Εκτελέσεις",
+  "runsPageSubtitle": "Κάθε εκτέλεση πράκτορα σε αυτόν τον χώρο εργασίας, από την πιο πρόσφατη: σε τι εκτελέστηκε, πώς τελείωσε και τα αρχεία καταγραφής της.",
+  "runsFilterSpace": "Χώρος",
+  "runsFilterConversation": "Συνομιλία",
+  "runsFilterRole": "Ρόλος",
+  "runsFilterChildrenOf": "Θυγατρικές συνομιλίες του {title}",
+  "runsFilterModel": "Μοντέλο",
+  "runsFilterStatus": "Κατάσταση",
+  "runsFilterEndReason": "Πώς τελείωσε",
+  "runsFilterAll": "Όλα",
+  "runsFilterClear": "Καθαρισμός φίλτρων",
+  "runsEmpty": "Δεν ταιριάζει καμία εκτέλεση",
+  "runsEmptyDescription": "Οι εκτελέσεις εμφανίζονται εδώ μόλις ένας πράκτορας αρχίσει να εργάζεται.",
+  "runsLoadOlder": "Φόρτωση παλαιότερων εκτελέσεων",
+  "runsAllLoaded": "Δεν υπάρχουν παλαιότερες εκτελέσεις",
+  "runsLoadOlderFailed": "Δεν ήταν δυνατή η φόρτωση παλαιότερων εκτελέσεων: {reason}",
+  "runsRowLabel": "Εκτέλεση σε {conversation}, {status}, ξεκίνησε {started}",
+  "runsDurationRunning": "Σε εκτέλεση",
+  "runEndCompleted": "Ολοκληρώθηκε",
+  "runEndError": "Απέτυχε",
+  "runEndStoppedByUser": "Διακόπηκε από άτομο",
+  "runEndBudget": "Εξαντλήθηκε ο προϋπολογισμός",
+  "runEndSilence": "Σιώπησε",
+  "runEndUsageLimit": "Όριο χρήσης",
+  "runEndServerStopped": "Ο διακομιστής σταμάτησε",
+  "runEndArchived": "Σταμάτησε: η συνομιλία του αρχειοθετήθηκε",
+  "runDetailBack": "Όλες οι εκτελέσεις",
+  "runDetailNotFound": "Αυτή η εκτέλεση δεν είναι διαθέσιμη",
+  "runDetailStarted": "Ξεκίνησε",
+  "runDetailEnded": "Έληξε",
+  "runDetailDuration": "Διάρκεια",
+  "runDetailModel": "Μοντέλο",
+  "runDetailEndReason": "Πώς τελείωσε",
+  "runDetailConversation": "Συνομιλία",
+  "runDetailOpenConversation": "Άνοιγμα συνομιλίας",
+  "runDetailError": "Σφάλμα",
+  "runDetailSummary": "Σύνοψη",
+  "runDetailParent": "Ξεκίνησε από",
+  "runDetailChildren": "Εκτελέσεις που ξεκίνησε",
+  "runDetailTranscript": "Πρακτικό",
+  "runDetailRawLog": "Ακατέργαστο αρχείο καταγραφής",
+  "runDetailLogPath": "Αρχείο καταγραφής",
+  "runDetailCopyLogPath": "Αντιγραφή διαδρομής αρχείου καταγραφής",
+  "runDetailNoLog": "Αυτή η εκτέλεση δεν έγραψε αρχείο καταγραφής",
+  "runDetailLogTrimmed": "Οι παλαιότερες γραμμές περικόπηκαν από τον διακομιστή",
+  "runDetailLogFailed": "Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής",
+  "runDetailRecord": "Εκτέλεση",
+  "agentsPanelViewLogs": "Προβολή αρχείων καταγραφής",
+  "observabilityRunsButton": "Εκτελέσεις",
+  "paletteRuns": "Εκτελέσεις πρακτόρων",
   "codeExecutionsTitle": "Εκτελέσεις κώδικα",
   "codeExecutionsSubtitle": "Σενάρια που εκτέλεσαν πράκτορες σε αυτόν τον χώρο εργασίας, με κάθε κλήση εργαλείου που έκαναν.",
   "codeExecutionsEmpty": "Δεν έχει εκτελεστεί ακόμη κανένα σενάριο εδώ.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 αποτέλεσμα} other{{count} αποτελέσματα}}",
   "codeExecutionsScopeRun": "Σενάρια από μία εκτέλεση",
   "codeExecutionsScopeConversation": "Σενάρια από μία συνομιλία",
-  "codeExecutionsScopeAgent": "Σενάρια από έναν πράκτορα",
   "codeExecutionsShowAll": "Εμφάνιση όλων",
   "codeExecutionUntitled": "Σενάριο χωρίς τίτλο",
   "codeExecutionRecord": "Εγγραφή",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Ξεκίνησε",
   "codeExecutionFactDuration": "Διάρκεια",
   "codeExecutionFactCalls": "Κλήσεις εργαλείων",
-  "codeExecutionFactAgent": "Πράκτορας",
   "codeExecutionFactSurface": "Εκτελέστηκε μέσω",
   "codeExecutionSurfaceHarness": "Ενσωματωμένος πράκτορας",
   "codeExecutionSurfaceMcp": "Εξωτερικός πράκτορας",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Μέγιστη μνήμη",
   "codeExecutionOpenConversation": "Άνοιγμα συνομιλίας",
   "codeExecutionRunScripts": "Σενάρια σε αυτήν την εκτέλεση",
-  "codeExecutionAgentScripts": "Σενάρια αυτού του πράκτορα",
   "codeExecutionScript": "Σενάριο",
   "codeExecutionConsole": "Κονσόλα",
   "codeExecutionOutputTruncated": "Η έξοδος περικόπηκε ώστε να χωρέσει σε ό,τι διατηρείται.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Ανασκόπηση στόχου",
   "wakeOriginSchedule": "Χρονοδιάγραμμα",
   "wakeOriginWatch": "Παρακολούθηση",
-  "wakeOriginReplyFrom": "Απάντηση από {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Απάντηση από τη γονική συνομιλία} other{Απάντηση από {agent}}}",
   "wakeOriginReply": "Απάντηση",
-  "wakeOriginMessageFrom": "Μήνυμα από {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Μήνυμα από τη γονική συνομιλία} other{Μήνυμα από {agent}}}",
   "wakeOriginMessage": "Μήνυμα",
-  "wakeOriginWorkFinishedBy": "Ολοκληρωμένη εργασία από {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Ολοκληρωμένη εργασία από τη γονική συνομιλία} other{Ολοκληρωμένη εργασία από {agent}}}",
   "wakeOriginWorkFinished": "Ολοκληρωμένη εργασία",
   "wakeOriginLimitReset": "Επαναφορά ορίου",
   "wakeOriginRecovery": "Ανάκτηση",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Ανασκόπηση βελτιώσεων",
   "wakeKindStopped": "Κρατήθηκε επειδή ένα άτομο σταμάτησε την εκτέλεση.",
   "wakeKindAttempts": "Η παράδοση απέτυχε τρεις φορές.",
-  "wakeKindAgentDeleted": "Ο πράκτορας δεν υπάρχει πια.",
-  "wakeKindAgentNotDispatchable": "Ο πράκτορας έχει αποσυρθεί.",
-  "wakeKindAgentPaused": "Ο πράκτορας είναι σε παύση.",
+  "wakeKindAgentDeleted": "Η συνομιλία δεν υπάρχει πια.",
+  "wakeKindAgentNotDispatchable": "Η θυγατρική συνομιλία έκλεισε.",
+  "wakeKindConversationArchived": "Η συνομιλία έχει αρχειοθετηθεί.",
   "wakeKindPersonRemoved": "Το άτομο για το οποίο ενεργεί έφυγε από τον χώρο εργασίας.",
   "wakeKindBudgetBlocked": "Ένας προϋπολογισμός μπλοκάρει μια εκτέλεση.",
   "wakeKindTakeOver": "Ένα άτομο ανέλαβε το worktree.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "Μια επανεκκίνηση του διακομιστή σταμάτησε την εκτέλεση.",
   "wakeKindServerRestarted": "Ο διακομιστής επανεκκινήθηκε κατά τη διάρκεια εκτέλεσης ενός ατόμου.",
   "wakeKindGuardFailed": "Ένας έλεγχος πριν από την παράδοση απέτυχε.",
-  "wakeKindLimit": "Αναμονή στο όριο χρήσης του παρόχου.",
+  "wakeKindLimit": "Αναμονή να επαναφερθεί το όριο χρήσης του παρόχου.",
   "wakeKindLimitRunLive": "Αναμονή να τελειώσει η εκτέλεση στο όριο χρήσης.",
   "wakeKindWakeMissed": "Χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.",
   "wakeKindPipelineRunEnded": "Η εκτέλεση του pipeline της τελείωσε.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Αποστολή κρατημένων μηνυμάτων",
   "heldSteeringDelete": "Διαγραφή κρατημένου μηνύματος",
   "heldSteeringReleased": "{count, plural, =0{Δεν κρατήθηκε τίποτα.} =1{Στάλθηκε 1 κρατημένο μήνυμα.} other{Στάλθηκαν {count} κρατημένα μηνύματα.}}",
-  "workAgentUnknown": "ένας πράκτορας",
-  "workFeedWoke": "{count, plural, =1{Ξύπνησε ο {agent}} other{Ξύπνησε ο {agent} για {count} αναμένοντα στοιχεία}}",
-  "workFeedWakeSkipped": "Μια αφύπνιση για τον {agent} δεν παραδόθηκε.",
-  "workFeedWakeMissed": "Μια αφύπνιση για τον {agent} χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.",
-  "workFeedScheduleCreated": "Ορίστηκε χρονοδιάγραμμα για τον {agent}.",
-  "workFeedScheduleEnded": "Το χρονοδιάγραμμα για τον {agent} τελείωσε.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Ξύπνησε ο ελεγκτής} unnamed{Ξύπνησε ο πράκτορας αυτής της συνομιλίας} other{Ξύπνησε ο {agent}}}} other{{who, select, checker{Ξύπνησε ο ελεγκτής για {count} αναμένοντα στοιχεία} unnamed{Ξύπνησε ο πράκτορας αυτής της συνομιλίας για {count} αναμένοντα στοιχεία} other{Ξύπνησε ο {agent} για {count} αναμένοντα στοιχεία}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Μια αφύπνιση για τον ελεγκτή δεν παραδόθηκε.} unnamed{Μια αφύπνιση για τον πράκτορα αυτής της συνομιλίας δεν παραδόθηκε.} other{Μια αφύπνιση για τον {agent} δεν παραδόθηκε.}}",
+  "workFeedWakeMissed": "{who, select, checker{Μια αφύπνιση για τον ελεγκτή χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.} unnamed{Μια αφύπνιση για τον πράκτορα αυτής της συνομιλίας χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.} other{Μια αφύπνιση για τον {agent} χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Ορίστηκε χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας.} other{Ορίστηκε χρονοδιάγραμμα για τον {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Το χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας τελείωσε.} other{Το χρονοδιάγραμμα για τον {agent} τελείωσε.}}",
   "workFeedOpenSchedule": "Άνοιγμα χρονοδιαγράμματος",
-  "workFeedNoteFromAgent": "Ο {agent} άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Ο πράκτορας αυτής της συνομιλίας άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:} other{Ο {agent} άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:}}",
   "workFeedNoteFromPerson": "Μια υπενθύμιση που όρισε ένα άτομο:",
   "workFeedLimitParkHeld": "Σε παύση στο όριο χρήσης του {provider}. Το όριο επαναφέρεται στις {time}.",
   "workFeedLimitParkPending": "Σε παύση στο όριο χρήσης του {provider}. Συνεχίζει στις {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Δεν αναμένει πια στο όριο χρήσης του {provider}.",
   "workFeedLimitParkResume": "Συνέχεια",
   "workFeedLimitParkCancel": "Ακύρωση",
-  "workFeedStillInFlight": "Κατάσταση που παραδόθηκε στον {agent} μετά τη συμπύκνωση",
+  "workFeedStillInFlight": "{who, select, unnamed{Κατάσταση που παραδόθηκε στον πράκτορα αυτής της συνομιλίας μετά τη συμπύκνωση} other{Κατάσταση που παραδόθηκε στον {agent} μετά τη συμπύκνωση}}",
   "workFeedShowDetails": "Εμφάνιση λεπτομερειών",
   "workFeedHideDetails": "Απόκρυψη λεπτομερειών",
   "workFeedCommandRefused": "Η εντολή απορρίφθηκε.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Μόνο το άτομο που ξεκίνησε αυτόν τον στόχο μπορεί να το κάνει αυτό.",
   "goalRefusalNotPaused": "Βάλτε πρώτα τον στόχο σε παύση.",
   "goalRefusalContractInvalid": "Το συμβόλαιο του στόχου δεν μπορεί να διαβαστεί.",
-  "goalRefusalCheckerUnknown": "Δεν υπάρχει πράκτορας με αυτό το όνομα.",
-  "goalRefusalCheckerAmbiguous": "Περισσότεροι από ένας πράκτορες έχουν αυτό το όνομα. Χρησιμοποιήστε το αναγνωριστικό του.",
-  "goalRefusalCheckerIsGoalAgent": "Ο ελεγκτής πρέπει να είναι άλλος πράκτορας από αυτόν που κάνει τη δουλειά.",
   "goalRefusalCommandInvalid": "Αυτή η εντολή /goal δεν μπορεί να διαβαστεί.",
   "goalCardWorking": "Σε εξέλιξη · τμήμα {segment}",
   "goalCardWaiting": "Αναμονή για την επόμενη αφύπνισή του",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Ο ισχυρισμός ότι ολοκληρώθηκε περιμένει έλεγχο.",
   "goalHoldDetailLimitParks": "Έφτασε τα όρια χρήσης πολύ συχνά. Ελέγξτε τον και μετά συνεχίστε.",
   "goalHoldDetailInput": "Αναμονή για απάντηση στη συνομιλία.",
-  "peerAsksSection": "Ερωτήσεις",
-  "peerAskTo": "Προς {agent}",
-  "peerAskKindAsk": "Ερώτηση",
-  "peerAskKindConsult": "Διαβούλευση",
-  "peerAskKindReview": "Ανασκόπηση",
-  "peerAskStatusPending": "Σε αναμονή",
-  "peerAskStatusAnswered": "Απαντήθηκε",
-  "peerAskStatusFailed": "Απέτυχε",
-  "peerAskStatusExpired": "Έληξε",
-  "peerAskStatusCancelled": "Ακυρώθηκε",
-  "peerAskAsked": "Ρωτήθηκε {time}",
-  "peerAskExpires": "Λήγει {time}",
-  "peerAskPromised": "Υποσχέθηκε απάντηση",
-  "peerAskBackground": "Στο παρασκήνιο",
-  "peerAskCancel": "Ακύρωση ερώτησης",
-  "peerAskAlreadySettled": "Αυτή η ερώτηση έχει ήδη ολοκληρωθεί.",
   "slashHintGoal": "Δουλέψτε προς έναν στόχο μέχρι να ολοκληρωθεί. Επιλογές: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Επανάληψη μιας εργασίας, σε κάθε διάστημα ή με τον ρυθμό του πράκτορα",
   "slashHintSchedule": "Εκτέλεση μιας εργασίας αργότερα: in 2h, at 09:00 ή on a cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Μόνο ένας διαχειριστής του χώρου εργασίας μπορεί να αποφασίσει για αυτήν την πρόταση.",
   "improvementKindMemoryFact": "Γεγονός μνήμης",
   "improvementKindPolicy": "Πολιτική",
-  "improvementKindAgentNote": "Σημείωση πράκτορα",
   "improvementKindSkillEdit": "Αλλαγή δεξιότητας",
   "improvementKindSkillNew": "Νέα δεξιότητα",
-  "improvementScopeAgent": "Αυτός ο πράκτορας",
   "improvementScopeRepository": "Αυτό το αποθετήριο",
   "improvementScopeWorkspace": "Ολόκληρος ο χώρος εργασίας",
   "improvementStatusProposed": "Προτάθηκε",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Σταμάτα και ρώτα όταν",
   "goalContractStopWhenHint": "Μια μετεγκατάσταση θα διέγραφε δεδομένα",
   "goalContractEditTitle": "Επεξεργασία του τι σημαίνει ολοκλήρωση",
-  "goalCheckerTitle": "Ποιος ελέγχει αυτόν τον στόχο",
   "goalCheckerLabel": "Ελεγκτής",
   "goalCheckerNone": "Χωρίς ξεχωριστό ελεγκτή",
   "goalCheckerNoneWeaker": "Χωρίς ξεχωριστό ελεγκτή, ο πράκτορας ελέγχει τη δική του δουλειά, και αυτό εντοπίζει λιγότερα.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Υπεύθυνος: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 εκτέλεση} other{{runs} εκτελέσεις}}, {skips, plural, =0{καμία παράλειψη} =1{1 παράλειψη} other{{skips} παραλείψεις}}",
   "scheduleExpires": "Λήγει {time}",
+  "scheduleHeldSince": "Κρατείται από {time}: η συνομιλία διακόπηκε. Ένα μήνυμα εκεί, ή η συνέχιση των κρατημένων αφυπνίσεών της, την αφήνει να εκτελεστεί.",
   "scheduleNextFires": "Επόμενα: {times}",
   "schedulesTitle": "Χρονοδιαγράμματα",
   "schedulesSubtitle": "Χρονοδιαγράμματα, βρόχοι και παρακολουθήσεις που ξυπνούν πράκτορες.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Επιλέξτε έναν χώρο",
   "scheduleConversationLabel": "Συνομιλία",
   "scheduleConversationHint": "Επιλέξτε μια συνομιλία",
-  "scheduleAgentLabel": "Πράκτορας",
-  "scheduleAgentHint": "Επιλέξτε ποιος ξυπνά",
   "scheduleNoteLabel": "Από τι ξεκινά κάθε εκτέλεση",
   "scheduleNoteHint": "Συνοψίστε τι άλλαξε κατά τη διάρκεια της νύχτας και επισημάνετε ό,τι έχει μπλοκαριστεί.",
   "scheduleExpiresInDays": "Λήγει μετά από (ημέρες)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Συνέχεια",
   "scheduleOpenChainRoot": "Άνοιγμα του πρώτου χρονοδιαγράμματος αυτής της αλυσίδας",
   "scheduleSectionFacts": "Λεπτομέρειες",
-  "scheduleFactAgent": "Ξυπνά",
   "scheduleFactConversation": "Σε",
   "scheduleConversationUnknown": "Μια συνομιλία που ίσως δεν βλέπετε",
   "scheduleFactOwner": "Υπεύθυνος",
   "scheduleNoOwner": "Κανείς",
   "scheduleFactNextFires": "Επόμενες ενεργοποιήσεις",
   "scheduleFactNext": "Επόμενη ενεργοποίηση",
+  "scheduleFactHeld": "Κρατείται",
   "scheduleFactLast": "Τελευταία ενεργοποίηση",
   "scheduleFactRuns": "Εκτελέσεις",
   "scheduleRunsNoCap": "{count, plural, =1{1 εκτέλεση, χωρίς όριο} other{{count} εκτελέσεις, χωρίς όριο}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Ως διαχειριστής, αποφασίζετε για αυτήν την πρόταση: αλλάζει μια δεξιότητα ή μια πολιτική για ολόκληρο τον χώρο εργασίας.",
   "improvementNeedsCampaign": "Εκτελέστε μια επιτυχημένη αξιολόγηση πριν από την αποδοχή αυτής της αλλαγής δεξιότητας.",
   "improvementsBackToList": "Όλες οι βελτιώσεις",
-  "improvementMeta": "{kind} · {scope} · προτάθηκε από τον {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Αποδοχή",
   "improvementAcceptedDone": "Έγινε αποδεκτό.",
   "improvementReject": "Απόρριψη",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Όρια χρονοδιαγραμμάτων",
   "dispatchLimitsSubtitle": "Όρια στο πλήθος χρονοδιαγραμμάτων και παρακολουθήσεων που μπορούν να έχουν οι πράκτορες, και οι προεπιλογές τους.",
   "dispatchLimitRange": "1 έως {max}",
-  "dispatchLimitPerConversation": "Ανά πράκτορα σε μια συνομιλία",
-  "dispatchLimitPerConversationHelp": "Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει ένας πράκτορας σε μια συνομιλία.",
-  "dispatchLimitPerAgent": "Ανά πράκτορα",
-  "dispatchLimitPerAgentHelp": "Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει ένας πράκτορας σε όλο τον χώρο εργασίας.",
+  "dispatchLimitPerConversation": "Ανά συνομιλία",
+  "dispatchLimitPerConversationHelp": "Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει μία συνομιλία.",
   "dispatchLimitPerWorkspace": "Στον χώρο εργασίας",
   "dispatchLimitPerWorkspaceHelp": "Ενεργά ή σε παύση χρονοδιαγράμματα σε ολόκληρο τον χώρο εργασίας.",
   "dispatchLimitCostCap": "Προεπιλεγμένο όριο κόστους (δολάρια)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "Σε {zone}, η ζώνη ώρας παραπάνω.",
   "dispatchDigestHourRange": "0 έως 23",
   "goalRecordCrumb": "Στόχος",
-  "goalNodeNeedsAgent": "Επιλέξτε τον πράκτορα που επιδιώκει τον στόχο.",
   "goalNodeNeedsObjective": "Γράψτε τον αντικειμενικό σκοπό.",
   "goalNodeContractInvalid": "Το συμβόλαιο έχει ένα πεδίο πάνω από το όριό του· δεν αποθηκεύεται μέχρι να διορθωθεί.",
   "goalNodeBudget": "Προϋπολογισμός (δολάρια)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Αντικειμενικός σκοπός",
   "pipelineRunGoalStep": "Το βήμα {step} επιδιώκει έναν στόχο",
   "pipelineRunOpenGoal": "Άνοιγμα στόχου",
-  "pipelineRunHeldBudget": "Αυτή η εκτέλεση είναι σε αναμονή: η ενορχήστρωσή της έφτασε το όριο κόστους.",
+  "pipelineRunHeldBudget": "Αυτή η εκτέλεση κρατείται: έφτασε το όριο κόστους της.",
   "pipelineRunHeldOther": "Αυτή η εκτέλεση είναι σε αναμονή ({reason}).",
   "pipelineRunHeldSpent": "Δαπάνη {spent} από {cap}. Αυξήστε το όριο και η εκτέλεση συνεχίζεται.",
   "pipelineRunRaiseCap": "Αύξηση ορίου",
-  "pipelineRunRaiseCapTitle": "Αύξηση του ορίου ενορχήστρωσης",
+  "pipelineRunRaiseCapTitle": "Αύξηση του ορίου κόστους της εκτέλεσης",
   "pipelineRunCapRaised": "Το όριο αυξήθηκε. Η εκτέλεση συνεχίζεται σύντομα.",
   "goalLaunchChecks": "Έλεγχοι",
   "goalLaunchChecksHelp": "Εντολές που πρέπει να περάσουν πριν μπορέσει να ολοκληρωθεί ο στόχος. Προαιρετικό.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Δεν συνεχίστηκε μετά το όριο χρήσης του {provider} ({time}).",
   "workFeedCommandRefusedNamed": "Η εντολή /{command} απορρίφθηκε.",
   "improvementRefusalQueued": "Μια ανασκόπηση αυτής της συνομιλίας περιμένει ήδη να εκτελεστεί.",
-  "improvementRefusalAgentNotFound": "Αυτός ο πράκτορας δεν ανήκει σε αυτόν τον χώρο εργασίας.",
   "workRefusalWakeQueueFull": "Ήδη περιμένουν πολλές αφυπνίσεις εδώ. Δοκιμάστε ξανά όταν εκτελεστούν μερικές.",
-  "orchestrationRefusalCapInvalid": "Το νέο όριο πρέπει να είναι μεγαλύτερο από το τρέχον όριο και από όσα έχουν δαπανηθεί, και το πολύ $1,000.",
-  "orchestrationRefusalCapChanged": "Κάποιος αύξησε πρώτος το όριο. Ελέγξτε το νέο όριο και δοκιμάστε ξανά.",
   "workFeedCapRaised": "{person} αύξησε το όριο της εκτέλεσης από {oldCap} σε {newCap}.",
   "workFeedPersonUnknown": "Ένα άτομο",
   "workFeedApplyIncomplete": "Μια αποδεκτή αλλαγή στη δεξιότητα {skill} δεν μπόρεσε να ολοκληρωθεί, επειδή η δεξιότητα άλλαξε στο μεταξύ. Η πρόταση επαναφέρθηκε.",
   "workFeedOpenImprovement": "Άνοιγμα βελτίωσης",
-  "peerAskFailNoOutput": "Τελείωσε χωρίς απάντηση.",
-  "peerAskFailRunFailed": "Η εκτέλεσή του απέτυχε.",
-  "peerAskFailStoppedByPerson": "Ένα άτομο σταμάτησε την εκτέλεσή του.",
-  "peerAskFailBudget": "Η εκτέλεσή του έφτασε τον προϋπολογισμό της.",
-  "peerAskFailSilence": "Η εκτέλεσή του σιώπησε και σταμάτησε.",
-  "peerAskFailUsageLimit": "Η εκτέλεσή του σταμάτησε στο όριο χρήσης του παρόχου.",
-  "peerAskFailNotDelivered": "Η ερώτηση δεν παραδόθηκε ποτέ.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 μήνυμα κρατήθηκε στο όριο χρήσης} other{{count} μηνύματα κρατήθηκαν στο όριο χρήσης}}",
-  "wakeKindRuleFolded": "Την αντικατέστησε ένα μεταγενέστερο γεγονός.",
+  "wakeKindRuleFolded": "Την αντικατέστησε ένα μεταγενέστερο γεγονός της ίδιας παρακολούθησης.",
   "goalCardWaitingNext": "Αναμονή για όσα όρισε · ελέγχει ξανά έως {time}",
   "raiseCapAtMost": "Εισαγάγετε το πολύ {max}.",
   "raiseCapNowAt": "Το όριο είναι τώρα {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Καθημερινές στις 09:00",
   "schedulePresetDaily": "Κάθε μέρα στις 09:00",
   "schedulePresetHourly": "Κάθε ώρα, στην ώρα της",
-  "orchestrationRefusalNotYours": "Μόνο το πρόσωπο για το οποίο ενεργεί αυτή η εκτέλεση μπορεί να την αλλάξει.",
   "heldSteeringLimitNote": "Αυτά αποστέλλονται όταν το πρόσωπο για το οποίο εργάζεται η εκτέλεση πατήσει Συνέχεια. Αν δεν γίνει συνέχεια μέσα σε 7 ημέρες από την επαναφορά του ορίου, παραμένουν κρατημένα για αυτό το πρόσωπο.",
   "heldSteeringLimitResetsAt": "Το όριο επαναφέρεται στις {time}. Αυτά αποστέλλονται όταν το πρόσωπο για το οποίο εργάζεται η εκτέλεση πατήσει Συνέχεια.",
   "workFeedLimitParkExpires": "Λήγει {time}",
-  "workFeedSchedulePaused": "Το χρονοδιάγραμμα για το {agent} τέθηκε σε παύση από {person}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} έβαλε σε παύση το χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας.} other{{person} έβαλε σε παύση το χρονοδιάγραμμα για τον {agent}.}}",
   "goalCardApproveNotYours": "Μόνο το πρόσωπο που ξεκίνησε την εκτέλεση pipeline μπορεί να εγκρίνει την ολοκλήρωση αυτού του στόχου.",
   "goalCardObjective": "Ο αντικειμενικός σκοπός",
-  "planNeedsWrite": "Η έγκριση ή η αλλαγή αυτού του σχεδίου απαιτεί πρόσβαση εγγραφής σε κάθε αποθετήριο αυτού του χώρου. Ένας διαχειριστής χώρου εργασίας μπορεί να τη χορηγήσει.",
   "scheduleSpentWithChain": "{spent} από {cap}, υπολογίζοντας κάθε χρονοδιάγραμμα της αλυσίδας του",
   "mcpServersSettingsSubtitle": "Ο ενσωματωμένος διακομιστής MCP και οι διακομιστές MCP των οποίων τα εργαλεία λαμβάνουν οι εκτελέσεις πρακτόρων σε αυτόν τον χώρο εργασίας.",
   "mcpPersonalServers": "Οι διακομιστές MCP σας",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (μη επαληθευμένο)",
   "prRowSelect": "Επιλογή {title}",
   "prTableSelectAll": "Επιλογή όλων των pull requests",
-  "planVersionRewind": "Επαναφορά στην έκδοση {version}",
   "messageAuthorYou": "Εσείς",
   "systemMessageLabel": "Σύστημα: {content}",
   "retryUploadNamed": "Επανάληψη μεταφόρτωσης του {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Αρχή και τέλος, σε 24ωρη μορφή.",
   "settingsMembersInviteAdminOnly": "Μόνο ένας διαχειριστής του χώρου εργασίας μπορεί να προσκαλεί μέλη.",
   "accountPoolNeedsSecondAccount": "Προσθέστε δεύτερο λογαριασμό για να ρυθμίσετε την εναλλαγή.",
-  "settingsCountOfTotalOn": "{count} από {total} ενεργά",
   "settingsSandboxBackendNeedsSandboxing": "Ενεργοποιήστε το sandboxing για να επιλέξετε backend.",
   "settingsPreviewSampleHeading": "Pull request έτοιμο για έλεγχο",
   "settingsPreviewSampleBody": "Δύο πράκτορες ολοκλήρωσαν τις αλλαγές τους και πέρασαν όλοι οι έλεγχοι.",

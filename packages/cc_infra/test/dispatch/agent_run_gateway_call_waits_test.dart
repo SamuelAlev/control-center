@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
 import 'package:cc_domain/features/environments/domain/ports/environment_port.dart';
@@ -50,6 +51,7 @@ void main() {
       const AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -157,6 +159,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c2',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -541,6 +544,7 @@ void main() {
       const AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,

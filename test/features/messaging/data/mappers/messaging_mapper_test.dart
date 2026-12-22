@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/message.dart' show SenderType;
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/mappers/messaging_mapper.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,8 +104,8 @@ void main() {
         objectType: 'space',
         objectId: 'ch-1',
         relation: 'participant',
-        subjectType: 'agent',
-        subjectId: 'agent-1',
+        subjectType: 'user',
+        subjectId: 'user-2',
         subjectRelation: '',
         grantedBy: null,
         createdAt: now,
@@ -114,10 +113,9 @@ void main() {
 
       final participant = mapper.participantFromTuple(row);
 
-      expect(participant.id, 'ch-1:agent:agent-1');
+      expect(participant.id, 'ch-1:user:user-2');
       expect(participant.spaceId, 'ch-1');
-      expect(participant.principalId, 'agent-1');
-      expect(participant.participantType, PrincipalType.agent);
+      expect(participant.userId, 'user-2');
       expect(participant.role, 'member');
       expect(participant.joinedAt, now);
     });
@@ -138,10 +136,8 @@ void main() {
 
       final participant = mapper.participantFromTuple(row);
 
-      expect(participant.principalId, 'user-1');
-      expect(participant.participantType, PrincipalType.user);
+      expect(participant.userId, 'user-1');
       expect(participant.role, 'owner');
-      expect(participant.isUser, isTrue);
     });
   });
 
@@ -165,8 +161,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-1',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-1',
+          subjectType: 'user',
+          subjectId: 'user-2',
           subjectRelation: '',
           grantedBy: null,
           createdAt: now,
@@ -176,8 +172,8 @@ void main() {
       final participants = mapper.participantsFromTuples(rows);
 
       expect(participants.length, 2);
-      expect(participants[0].principalId, 'user-1');
-      expect(participants[1].principalId, 'agent-1');
+      expect(participants[0].userId, 'user-1');
+      expect(participants[1].userId, 'user-2');
     });
 
     test('returns empty list for empty input', () {

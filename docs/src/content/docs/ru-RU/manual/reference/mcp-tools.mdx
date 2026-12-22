@@ -2,18 +2,18 @@
 title: MCP и встроенные инструменты агента
 description: Полный каталог инструментов MCP, которые регистрирует cc_server, а также встроенные инструменты среды выполнения, списки разрешённых инструментов по режимам и ограничения режима кода.
 slug: ru-RU/руководство/справка/инструменты-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` предоставляет один реестр MCP (JSON-RPC 2.0, `2024-11-05`) по адресам `POST /mcp` и `GET /sse` на порту `9030` (**184 инструмента** на полном сервере с графом кода и раннером режима кода). Внешние серверы MCP появляются в собственных слоях (`mcp__<name>__<tool>`) только для запусков агентов (никогда для внешних токенов MCP или сопряжённых устройств).
+`cc_server` предоставляет один реестр MCP (JSON-RPC 2.0, `2024-11-05`) по адресам `POST /mcp` и `GET /sse` на порту `9030` (**179 инструментов** на полном сервере с графом кода и раннером режима кода; `repl` показывается только запускам агентов, поэтому внешний клиент MCP видит 178). Внешние серверы MCP появляются в собственных слоях (`mcp__<name>__<tool>`) только для запусков агентов (никогда для внешних токенов MCP или сопряжённых устройств).
 
 Все инструменты рабочего пространства требуют **`workspace_id`** (глобальные исключения: `list_workspaces`, инструменты ленты новостей; необязателен для `search_tool_bm25` и `list_my_tools`).
 
 ## Прямые, только для скриптов и инструменты первого использования
 
 Когда доступен режим кода (`repl`):
-- **Прямые (всегда отправляются):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, а также встроенные `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` и активные глаголы режима (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Нельзя вызвать из скриптов (загружаются при первом использовании):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, а также `create_ticket` *с* `assignee`, и встроенные `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Прямые (всегда отправляются):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, а также `spawn_agent`, встроенные `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` и активные глаголы режима (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; в режиме Оркестрация также `agent_wait`).
+- **Не вызываются из скриптов (загружаются при первом использовании):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, а также `create_ticket` *с* `assignee`, и встроенные `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Только для скриптов:** все остальные инструменты (включая подключённые серверы MCP). Если скрипты не могут работать, они загружаются при первом использовании.
 
 ## Каталог инструментов MCP
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | Поиск по ключевым словам или список инструментов, доступных в текущем режиме |
 | `repl` | Запуск JavaScript, который вызывает `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Перечисляет рабочие пространства (глобальный; без `workspace_id`) |
-| `list_agents` | Перечисляет зарегистрированных агентов в рабочем пространстве |
+| `list_models` | Модели, которые могут использовать запуски рабочего пространства, в виде `adapter/model` с уровнями усилия |
 | `list_repos` | Перечисляет зарегистрированные репозитории (пути рабочих копий для вызывающих агентов) |
 | `render_media` | Отображает изображение, до 4 кадров видео или анимации либо до 4 страниц PDF |
 
-### Сообщения между агентами, делегирование, пробуждения и цели
+### Дочерние диалоги, пробуждения и цели
 
-*(Глубина не более 3, проверка циклов, лимит 10 в минуту на пару, ограничения автономности и бюджета.)*
+Инструменты дочерних диалогов действуют только над собственным разговором вызывающего, его дочерними диалогами и его родителем и не принимают идентификатора разговора. Дочерние диалоги адресуются по заголовку. *(Глубина 2, 8 незакрытых дочерних диалогов на дерево, 4 одновременно выполняющихся у одного родителя, сообщения до 16 384 символов, 10 сообщений в минуту на пару.)*
 
 | Инструмент | Назначение |
 | --- | --- |
-| `send_to_agent` | Одностороннее сообщение (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Вопрос агенту-партнёру (`mode: wait`, по умолчанию 600 с, максимум 1 800 с, или `background`) |
-| `delegate_task` | Делегирует задачу другому агенту как отслеживаемый дочерний тикет |
-| `consult_agent` | Добавляет наиболее подходящего по навыкам специалиста и отправляет ему бриф |
-| `agent_activity` | Читает статус, инструмент и сообщения другого агента, не пробуждая его |
+| `spawn_agent` | Запускает дочерний диалог в фоновом режиме (`title`, `task`, `model?` в виде `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); возвращает его `title`, то, стоит ли он в очереди (`queued`), и `note`; дальше дочерний диалог адресуется по заголовку. По умолчанию использует модель вызывающего |
+| `agent_send` | Отправляет сообщение дочернему диалогу по заголовку, `all` всем вашим дочерним диалогам или вашему `parent` (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); простаивающий получатель пробуждается, заметка `progress` никого не пробуждает; результат называет каждую доставку по заголовку (`injected`, `consumed`, `woken`, `queued` или `held`) |
+| `agent_wait` | Ждёт, пока дочерние диалоги придут в состояние покоя или придёт сообщение (`titles?`, `timeout_seconds` 1–240, по умолчанию 120); завершается сообщениями, дочерними диалогами, которые `settled`, и теми, что `held`, потому что человек их остановил |
+| `agent_list` | Ваши дочерние диалоги: заголовок, состояние, модель, усилие, задание, непрочитанные сообщения, стоимость на данный момент |
+| `agent_stop` | Окончательно останавливает ваш дочерний диалог (`title`); он больше не принимает сообщений |
+| `agent_activity` | Читает статус агента, текущий инструмент и последние сообщения без пробуждения (`agent`: заголовок дочернего диалога или `parent`, либо `run_id`) |
 | `wake_me` | Планирует пробуждение (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Перечисляет или отменяет расписания, наблюдения и ожидающие пробуждения этого агента |
 | `goal_status` / `complete_goal` | Читает состояние активной цели или отправляет заявление о выполнении на проверку |
+
+### Память пространства
+
+Действует только в пространстве вызывающего; записи считаются изменениями рабочего пространства и подчиняются ограничениям пространства.
+
+| Инструмент | Назначение |
+| --- | --- |
+| `read_space_memory` | Полный текст памяти с её ревизией и вложениями |
+| `update_space_memory` | Дописывает к тексту или заменяет его (`mode`, `text`, `expected_revision`, обязателен при замене) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Прикрепляет или открепляет тикет или документ (не более 20) |
 
 ### Навыки, планы, артефакты и документы
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | Перечисляет навыки рабочего пространства или создаёт навык из Markdown |
 | `install_skill` / `update_skill` | Устанавливает или обновляет навык GitHub по закреплённой ссылке (с проверкой сканированием) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Проверяет обновления, сверяет хеши или закрепляет локальный навык в `skills-lock.json` |
-| `submit_plan` | Результат режима плана (`PlanDocument` в Plan Studio) |
-| `create_playbook` / `run_playbook` | Сохраняет или запускает параметризованный шаблон плана с `{{param}}` |
+| `submit_plan` | Результат режима План: план в разговоре, который человек утверждает, уточняет или отклоняет |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Публикует, редактирует или читает богатые блочные артефакты |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Доступ к документам и холстам рабочего пространства, открытым агенту (`edit_document` требует `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Доступ к документам и холстам рабочего пространства, которые может открыть человек, от имени которого идёт запуск (`edit_document` требует `base_revision_id`) |
 
 ### Pull request, стеки и сообщения
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 Действуют от имени запрашивающего участника (отклоняются для запусков без владельца). Удаление и изменения автоматизации всегда запрашивают подтверждение (`controlPlaneDelete` / `automationChange`).
 
 - **Пространства и разговоры:** `get_space` *(чтение)*, `create_space`, `update_space`, `share_space`, `delete_space` *(всегда запрашивает подтверждение)*, `create_conversation`, `update_conversation`.
-- **Запуски:** `list_runs` *(чтение)*, `stop_run`, `pause_run` *(только встроенные)*, `resume_run`, `message_agent_in_space`.
+- **Запуски:** `list_runs` *(чтение)*, `stop_run`, `pause_run` *(только встроенные)*, `resume_run`.
+- **Тикеты:** `start_ticket_with_ai` (открывает разговор в пространстве тикета на модели рабочего пространства по умолчанию).
 - **Конвейеры:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(чтение)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(всегда запрашивает подтверждение)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(всегда запрашивает подтверждение)*; `list_pipeline_runs`, `get_pipeline_run` *(чтение)*; `start_pipeline`, `retry_pipeline_run`.
 - **Расписания:** `list_schedules` *(чтение)*, `save_schedule` *(всегда запрашивает подтверждение)*, `pause_schedule`, `delete_schedule` *(всегда запрашивает подтверждение)*.
 - **Навигация:** `show_in_app` (получает ссылку в приложении на сущность или страницу настроек).
 
 ### Ревью, память, управление и граф кода
 
-- **Ревью:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Ревью:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Память:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Управление:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Управление:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Граф кода (20 языков):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Тикеты, конвейеры, оркестрация, лента новостей, окружения и rigs
+### Тикеты, конвейеры, лента новостей, окружения и rigs
 
-- **Тикеты:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Команды и конвейеры:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Оркестрация:** `propose_orchestration`.
+- **Тикеты:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Конвейеры:** `preview_trigger`, `submit_output`.
 - **Лента новостей (глобальная):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Окружения (только для запусков агентов):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rigs (только для запусков агентов):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Ограничение режимов и подтверждения
 
-- **`chat`:** все инструменты. **`plan`:** только чтение, а также память, артефакты, документы, граф кода, пробуждения, `submit_plan`, `exit_plan_mode`, `environment_status` и `environment_logs`. **`review`:** ревью, связь, чтение, полный набор глаголов тикетов, `environment_status` и `environment_logs`. **`orchestrate`:** чтение и исследование, `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** все инструменты. **`plan`:** только чтение плюс память, артефакты, документы, граф кода, пробуждения, `submit_plan`, `exit_plan_mode`, `environment_status` и `environment_logs`. **`review`:** ревью, связь, чтение, полный набор глаголов тикетов и `environment_status` и `environment_logs`. **`orchestrate`:** чтение и исследование, память, граф кода, инструменты дочерних диалогов (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (в свой разговор) и инструменты запусков, которые есть в каждом режиме (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); ничего, что пишет файлы, выполняет команды или меняет тикеты.
 - **Инструменты с явным `requiresApproval`:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Инструментов нет для:** найма, редактирования и увольнения агентов, создания рабочих пространств, управления проектами, диагностики (`doctor`), а также чтения календаря, встреч и стенограмм.
+- **Инструментов нет для:** создания рабочих пространств, управления проектами, диагностики (`doctor`), а также чтения календаря, встреч и стенограмм.
 
 ## Встроенные инструменты агента (только для среды выполнения)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (до 4 одновременных фоновых команд) | Только в скрипте |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Напрямую |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (следует сетевой политике) | Только в скрипте |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Напрямую |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 символов) | При первом использовании |
 | `search_tools` | `read` | `query`, `limit` (загружает схемы найденных инструментов) | Напрямую (если есть отложенные) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Только в скрипте |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Только в скрипте |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); адаптеры: `dart`, `debugpy`, `lldb`, `delve` | Только в скрипте |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (максимум 4 изображения на ячейку) | При первом использовании |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Напрямую (режим vibe) |
 
 ### Ограничения режима кода (`repl`)
 

@@ -47,17 +47,13 @@ typedef _CodeModeScripts = ({
 
 extension _DispatchSessionHarness on DispatchSession {
   /// Builds the base harness tool registry (built-in filesystem/command tools
-  /// first, then bridged CC MCP tools) for a given [mode]/[env]. The
-  /// `task` tool is NOT added here — the top-level run adds it explicitly and
-  /// subagents deliberately omit it so nesting is capped at one level.
+  /// first, then bridged CC MCP tools) for a given [mode]/[env].
   ///
   /// [personalMcpUserId] is [_personalMcpUser], asked by the caller right before,
   /// and [mcpServers] is [_mcpServers] for that member.
   ///
-  /// [scriptOrigins] are the origins of the loop the registry is for (the
-  /// session's own for the top-level run, the child's for a subagent): where
-  /// its `ask_user` and its command runner learn which script a nested call
-  /// belongs to.
+  /// [scriptOrigins] are the origins of the run's loop: where its `ask_user`
+  /// and its command runner learn which script a nested call belongs to.
   ///
   /// [replSlot] gives the registry a `repl` slot, which the run binds to its
   /// own `ReplTool` once its surface is known (`bindReplTool`).
@@ -78,14 +74,14 @@ extension _DispatchSessionHarness on DispatchSession {
       env: env,
       toolOutputStore: _outputs,
       workspaceId: workspaceId,
-      agentId: agentId,
+      runRole: runRole,
       conversationId: conversationId,
       sandboxManager: deps.sandboxManager,
       confirmationPort: deps.confirmationPort,
       // The SAME resolution the CLI profile uses, so both adapters get the
       // same scoped exec roots — and the tool's own cwd never enters into it.
-      execGrantRootsResolver: () => _execGrants(workspaceId ?? ''),
-      sandboxSpec: (id) => _sandboxSpec(id, workspaceId ?? '', mode: mode),
+      execGrantRootsResolver: () => _execGrants(workspaceId),
+      sandboxSpec: (id) => _sandboxSpec(id, workspaceId, mode: mode),
       // The operator's own `commandPrefix` rules reach the bash gate through
       // this — before it, they were stored, resolvable, editable in the
       // what-if probe, and never consulted at runtime.
@@ -141,7 +137,7 @@ extension _DispatchSessionHarness on DispatchSession {
     // 1. Resolve provider + model + credential. A modelId may carry a fallback
     //    chain: `primary/model|fallback/model|…`.
     final factory = deps.harnessProviderFactory;
-    final modelSpecs = (modelId ?? '')
+    final modelSpecs = modelId
         .split('|')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
@@ -225,7 +221,7 @@ extension _DispatchSessionHarness on DispatchSession {
     _runEnd.accounting = accounting;
     final provider = accounting.observe(built, providerId: providerId);
 
-    // 1b. Slash commands: /plan and /vibe change how the run behaves;
+    // 1b. Slash commands: /plan changes how the run behaves;
     //     /skill:<name> (or /skill:<repo>:<name>) injects that skill's
     //     instructions; anything else is plain text.
     //
@@ -291,7 +287,7 @@ extension _DispatchSessionHarness on DispatchSession {
               actionSummary: summary,
               command: executed,
               spaceId: spaceId,
-              agentId: agentId,
+              conversationId: conversationId,
               onBehalfOfUserId: requestedByUserId,
               runId: runLogId,
             );
@@ -316,17 +312,11 @@ extension _DispatchSessionHarness on DispatchSession {
       final parent = origin.parentToolUseId;
       String? autonomy;
       final resolveAutonomy = deps.autonomyResolver;
-      final autonomyWorkspaceId = workspaceId;
+      final autonomySpaceId = spaceId;
       if (resolveAutonomy != null &&
-          spaceId != null &&
-          agentId != null &&
-          autonomyWorkspaceId != null &&
-          autonomyWorkspaceId.isNotEmpty) {
-        autonomy = await resolveAutonomy(
-          autonomyWorkspaceId,
-          spaceId!,
-          agentId!,
-        );
+          autonomySpaceId != null &&
+          workspaceId.isNotEmpty) {
+        autonomy = await resolveAutonomy(workspaceId, autonomySpaceId);
       }
 
       // A script's call: what that script may still ask of a person. A direct call has no budget.
@@ -373,7 +363,6 @@ extension _DispatchSessionHarness on DispatchSession {
           workspaceId: wsId,
           classes: tool.actionClasses,
           spaceId: spaceId,
-          agentId: agentId,
           mode: effectiveMode,
           request: actionRequest,
         );
@@ -389,7 +378,7 @@ extension _DispatchSessionHarness on DispatchSession {
                 : scriptApprovalDenial(resolution, budgetRefusal),
             applied: applied,
             classes: tool.actionClasses,
-            agentId: agentId,
+            conversationId: conversationId,
             spaceId: spaceId,
             actionSummary: summary,
             prompted: asked,
@@ -462,7 +451,6 @@ extension _DispatchSessionHarness on DispatchSession {
             spaceId: spaceId,
             conversationId: conversationId,
             workspaceId: workspaceId,
-            agentId: agentId,
             actionSummary: tool.name,
             title: described?.title,
             detail: described?.detail,
@@ -534,7 +522,6 @@ extension _DispatchSessionHarness on DispatchSession {
           spaceId: spaceId,
           conversationId: conversationId,
           workspaceId: workspaceId,
-          agentId: agentId,
           actionSummary: tool.name,
           kind: tool.approvalTier == ToolApprovalTier.exec
               ? ConfirmationKind.command
@@ -557,8 +544,7 @@ extension _DispatchSessionHarness on DispatchSession {
             );
     }
 
-    // The top-level loop's binding; each subagent binds [approvalWith] to
-    // its own origins.
+    // The loop's binding of [approvalWith] to its origins.
     Future<ToolGateDecision> approval(ToolApprovalRequest request) =>
         approvalWith(scriptOrigins, request);
 
@@ -572,7 +558,6 @@ extension _DispatchSessionHarness on DispatchSession {
     final hookFolder = _hookFolder;
     final runConfig = await HarnessRunConfig.load([
       agentDirHostPath,
-      agentConfigDir,
     ], hookBase: hookFolder);
     // The run's cost cap, whatever started it: the loop stops at the cap and
     // is told to wrap up at [kRunCostWrapUpTenths] of it. No cap, no check.
@@ -581,14 +566,12 @@ extension _DispatchSessionHarness on DispatchSession {
         ? null
         : () => accounting.subtreeCostMicros >= sessionCostCapMicros;
 
-    // Built further down; declared here so the subagent spawners (which run
-    // only once the loop is going) hand them to every nested run.
+    // Built further down, before the loop starts.
     Advisor? advisor;
     AgentLoopHooks? hooks;
 
-    // 2. Assemble tools. Whether the run has `repl` is decided once, here,
-    //    for the run and every subagent it spawns: exactly when this server
-    //    runs scripts.
+    // 2. Assemble tools. Whether the run has `repl` is decided once, here:
+    //    exactly when this server runs scripts.
     final scripts = await _codeModeScripts();
     final scriptExecutions = scripts.executions;
     final personalMcpUserId = await _personalMcpUser();
@@ -601,31 +584,6 @@ extension _DispatchSessionHarness on DispatchSession {
       replSlot: scriptExecutions != null,
     );
 
-    final subagentCatalog = await _subagentCatalog();
-    registry.register(
-      TaskTool(
-        catalog: subagentCatalog,
-        _ClosureSubagentSpawner(
-          (req) => _spawnSubagent(
-            req,
-            depth: 1,
-            parentType: null,
-            parentRunId: runLogId,
-            env: harnessToolEnv,
-            parentProvider: provider,
-            parentProviderId: providerId,
-            parentAccounting: accounting,
-            runConfig: runConfig,
-            budgetExceeded: budgetExceeded,
-            baseSystemPrompt: baseSystem,
-            approvalWith: approvalWith,
-            scriptRefusal: scriptRefusal,
-            parentAdvisor: advisor,
-            parentHooks: hooks,
-          ),
-        ),
-      ),
-    );
     // A read-only run calls only what changes nothing, whatever its mode.
     final surface = readOnly
         ? ReadOnlyRunProfile.toolSurfaceOver(registry.tools)
@@ -636,64 +594,11 @@ extension _DispatchSessionHarness on DispatchSession {
       residency: profile.toToolResidencySpec(enabled: deps.toolDeferralEnabled),
     );
     var tools = toolSurface.resident;
-    var deferredTools = toolSurface.deferred;
+    final deferredTools = toolSurface.deferred;
     var scriptTools = toolSurface.scriptOnly;
 
-    final vibeRoster = _vibeRoster;
-    final workerRuns = <Future<SubagentResult>>{};
-    if (vibeRoster != null && !readOnly) {
-      final vibeTools = buildVibeTools(
-        roster: vibeRoster,
-        runner: _ClosureVibeRunner((worker, brief, ctx, type, model) async {
-          final run = _spawnSubagent(
-            SubagentSpawnRequest(
-              description: brief,
-              label: 'vibe:${worker.label}',
-              type: type,
-              context: ctx.withCancel(
-                CancellationToken.any([_cancelSource.token, worker.cancel]),
-              ),
-              modelOverride: model,
-              spawnToolCallId: ctx.toolCallId,
-            ),
-            depth: 1,
-            parentType: null,
-            parentRunId: runLogId,
-            env: harnessToolEnv,
-            parentProvider: provider,
-            parentProviderId: providerId,
-            parentAccounting: accounting,
-            runConfig: runConfig,
-            budgetExceeded: budgetExceeded,
-            baseSystemPrompt: baseSystem,
-            approvalWith: approvalWith,
-            scriptRefusal: scriptRefusal,
-            parentAdvisor: advisor,
-            parentHooks: hooks,
-          );
-          workerRuns.add(run);
-          try {
-            return await run;
-          } finally {
-            workerRuns.remove(run);
-          }
-        }),
-      );
-      tools = [
-        for (final tool in toolSurface.resident)
-          if (tool.approvalTier == ToolApprovalTier.read && tool.name != 'task')
-            tool,
-        ...vibeTools,
-      ];
-      deferredTools = const [];
-      // The orchestrator keeps only read-tier residents, so a script there
-      // can call only those: `repl` is read tier and stays, the script-only
-      // list goes with the deferred one.
-      scriptTools = const [];
-    }
     // The run's own `repl`, built for exactly what the loop will admit for a
-    // nested call. After the vibe narrowing, so a script there is told about
-    // the read-tier tools it can actually reach.
+    // nested call.
     // A script is recorded under its run's row before it starts, so a run
     // without one (its row could not be written) gets no `repl`: its tools
     // are all called directly instead.
@@ -717,7 +622,7 @@ extension _DispatchSessionHarness on DispatchSession {
           executions: scriptExecutions.forLoop(scriptOrigins),
           run: _replRun(wsId, codeModeRunId),
           limits: scripts.limits,
-          fullOutputSink: _replOutputSink(agentId),
+          fullOutputSink: _replOutputSink(),
         ),
       );
     }
@@ -763,14 +668,8 @@ extension _DispatchSessionHarness on DispatchSession {
 
     _reportHookConfig(runConfig, hookFolder);
     if (runConfig.advisorEnabled) {
-      final watchdogContext = await loadWatchdogContext(
-        agentDirHostPath,
-        agentConfigDir: agentConfigDir,
-      );
-      final roster = await const WatchdogRosterLoader().load(
-        agentDirHostPath,
-        agentConfigDir: agentConfigDir,
-      );
+      final watchdogContext = await loadWatchdogContext(agentDirHostPath);
+      final roster = await const WatchdogRosterLoader().load(agentDirHostPath);
       String attentionFor(String extra) {
         final parts = [
           if (watchdogContext.attention case final a? when a.isNotEmpty) a,
@@ -843,19 +742,15 @@ extension _DispatchSessionHarness on DispatchSession {
             stopScript: runConfig.hookStop,
             preCompactScript: runConfig.hookPreCompact,
             denyTools: runConfig.preToolRefused,
-            onWarning: (message) => CcInfraLog.warning('harness hooks: $message'),
+            onWarning: (message) =>
+                CcInfraLog.warning('harness hooks: $message'),
           )
         : null;
 
     final generation =
         credential?.generation ?? const ProviderGenerationDefaults();
-    // The model's window, capped by the agent's own setting: a context size
-    // is an override down, never a promise the model cannot keep.
-    final modelWindow = modelInfo?.limits.context ?? 128000;
-    final override = contextWindowTokens;
-    window = override != null && override > 0 && override < modelWindow
-        ? override
-        : modelWindow;
+    // The model's window.
+    window = modelInfo?.limits.context ?? 128000;
     // The resumed transcript is loaded FIRST: the config seeds its snapshot
     // source from it (so an image from the previous run can still be recovered)
     // and carries the delivered-context cursor whose update the loop persists
@@ -921,8 +816,7 @@ extension _DispatchSessionHarness on DispatchSession {
         advisor: advisor,
         advisorEveryTurns: runConfig.advisorEveryTurns,
         hooks: hooks,
-        // The owner's `stop` and `preCompact` scripts: the main run only (a
-        // subagent's config sets none, so it never inherits them).
+        // The owner's `stop` and `preCompact` scripts.
         // The server's would-stop handlers first, then the owner's.
         turnHooks: ServerTurnHooks.compose(
           deps.wouldStopHandlers,
@@ -944,7 +838,9 @@ extension _DispatchSessionHarness on DispatchSession {
       workingDirectory: agentDirHostPath,
       sharedRoots: _workspaceSharedRoots(),
       readOnlyRoots: _readOnlyRoots,
-      agentId: agentId,
+      // The harness scopes per-run-role state (tool outputs, approvals) by
+      // this: the agent and the checker of a conversation keep their own.
+      runRole: runRole.wire,
       workspaceId: workspaceId,
       conversationId: conversationId,
       spaceId: spaceId,
@@ -1170,20 +1066,6 @@ extension _DispatchSessionHarness on DispatchSession {
         unawaited(kernel.dispose());
       }
       _kernels.clear();
-      final killed = _vibeRoster?.killAll() ?? 0;
-      if (killed > 0) {
-        addEvent(
-          TextEvent(content: '\n[vibe] stopped $killed worker(s) on exit.\n'),
-        );
-      }
-      _vibeRoster = null;
-      while (workerRuns.isNotEmpty) {
-        try {
-          await workerRuns.first;
-        } on Object catch (error) {
-          CcInfraLog.warning('Worker shutdown failed: $error');
-        }
-      }
       // A script still running (the loop ended under it, or threw) is
       // cancelled, and its runner is gone, before the run reports itself
       // finished.
@@ -1198,9 +1080,9 @@ extension _DispatchSessionHarness on DispatchSession {
     }
   }
 
-  /// What this run's `repl` tools run scripts with, set up once and shared by
-  /// its subagents (each binds its own loop's origins with
-  /// [RunCodeExecutions.forLoop]), so one close ends every loop's scripts.
+  /// What this run's `repl` tool runs scripts with, set up once and bound to
+  /// the loop's origins with [RunCodeExecutions.forLoop], so one close ends
+  /// every script of the run.
   /// No script tool when this server runs no scripts (no execution service,
   /// or a runner that failed its self-test) or the run has no workspace;
   /// none either when the workspace's limits cannot be read, because running
@@ -1219,10 +1101,10 @@ extension _DispatchSessionHarness on DispatchSession {
       // The runner's own reason can name a host path; the status page
       // gives the public one.
       unavailable = 'the script runner is unavailable on this server';
-    } else if (ws == null || ws.isEmpty) {
+    } else if (ws.isEmpty) {
       unavailable = 'the run has no workspace';
     }
-    if (service == null || unavailable != null || ws == null) {
+    if (service == null || unavailable != null) {
       return (
         executions: null,
         limits: CodeModeLimits.defaults,
@@ -1263,18 +1145,17 @@ extension _DispatchSessionHarness on DispatchSession {
 
   /// Where a `repl` result's full output goes when it is over its budget: the
   /// run's tool-output store, under the scope `read_output` reads with for a
-  /// tool context whose agent is [contextAgentId]. Null without a store or a
-  /// workspace.
-  ReplFullOutputSink? _replOutputSink(String? contextAgentId) {
+  /// tool context of this run's role. Null without a store or a workspace.
+  ReplFullOutputSink? _replOutputSink() {
     final store = _outputs;
     final ws = workspaceId;
-    if (store == null || ws == null || ws.isEmpty) {
+    if (store == null || ws.isEmpty) {
       return null;
     }
     final scope = ToolOutputScope(
       workspaceId: ws,
       conversationId: conversationId,
-      agentId: contextAgentId,
+      runRole: runRole.wire,
     );
     return (text) => store.put(
       ToolOutputWrite(
@@ -1443,7 +1324,7 @@ extension _DispatchSessionHarness on DispatchSession {
 
   Future<HarnessTranscript?> _loadResumeTranscript() async {
     final store = deps.transcriptStore;
-    final key = _transcriptKey;
+    final key = _resumeTranscriptKey;
     if (store == null || key == null) {
       return null;
     }
@@ -1464,7 +1345,7 @@ extension _DispatchSessionHarness on DispatchSession {
   Future<HarnessImageBlock?> _loadImageBlock(String ref) async {
     final store = deps.blobStore;
     final ws = workspaceId;
-    if (store == null || ws == null || ws.isEmpty) {
+    if (store == null || ws.isEmpty) {
       return null;
     }
     final hash = blobHashOf(ref);
@@ -1577,7 +1458,7 @@ extension _DispatchSessionHarness on DispatchSession {
   ) async {
     final store = deps.blobStore;
     final ws = workspaceId;
-    if (store == null || ws == null || ws.isEmpty || images.isEmpty) {
+    if (store == null || ws.isEmpty || images.isEmpty) {
       return const [];
     }
     Future<ToolImageRef?> storeOne(HarnessImageBlock image) async {
@@ -1586,7 +1467,7 @@ extension _DispatchSessionHarness on DispatchSession {
           ws,
           image.data,
           mediaType: image.mediaType,
-          creatorId: agentId,
+          creatorId: conversationId,
         );
         if (stored == null) {
           return null;

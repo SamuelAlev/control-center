@@ -1,6 +1,5 @@
 import 'package:cc_data/src/repositories/remote_ticket_repository.dart';
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_origin_kind.dart';
@@ -47,9 +46,8 @@ class RpcTicketRepository implements TicketRepository {
       labels: d.labels,
       parentTicketId: d.parentTicketId,
       projectId: d.projectId,
-      assignedAgentId: d.assignee,
-      assignedTeamId: d.assignedTeamId,
-      delegatedByAgentId: d.delegatedByAgentId,
+      assignedUserId: d.assignee,
+      conversationId: d.conversationId,
       delegatedFromConversationId: d.delegatedFromConversationId,
       spaceId: d.spaceId,
       errorMessage: d.errorMessage,
@@ -77,7 +75,7 @@ class RpcTicketRepository implements TicketRepository {
     status: t.status.name,
     priority: t.priority.name,
     provider: t.provider.name,
-    assignee: t.assignedAgentId,
+    assignee: t.assignedUserId,
     url: t.url,
     workspaceId: t.workspaceId,
     description: t.description,
@@ -85,8 +83,7 @@ class RpcTicketRepository implements TicketRepository {
     labels: t.labels,
     parentTicketId: t.parentTicketId,
     projectId: t.projectId,
-    assignedTeamId: t.assignedTeamId,
-    delegatedByAgentId: t.delegatedByAgentId,
+    conversationId: t.conversationId,
     delegatedFromConversationId: t.delegatedFromConversationId,
     spaceId: t.spaceId,
     errorMessage: t.errorMessage,
@@ -129,10 +126,10 @@ class RpcTicketRepository implements TicketRepository {
       ).map((list) => list.where((t) => t.status == status).toList());
 
   @override
-  Stream<List<Ticket>> watchByAssignee(String workspaceId, String agentId) =>
+  Stream<List<Ticket>> watchByAssignee(String workspaceId, String userId) =>
       watchForWorkspace(
         workspaceId,
-      ).map((list) => list.where((t) => t.assignedAgentId == agentId).toList());
+      ).map((list) => list.where((t) => t.assignedUserId == userId).toList());
 
   @override
   Future<Ticket?> getById(String workspaceId, String id) async {
@@ -147,11 +144,20 @@ class RpcTicketRepository implements TicketRepository {
   }
 
   @override
-  Future<List<Ticket>> forAgent(String workspaceId, String agentId) async =>
-      (await _remote.listForAgent(
+  Future<List<Ticket>> forAssignee(String workspaceId, String userId) async =>
+      (await _remote.listForAssignee(
         workspaceId,
-        agentId,
+        userId,
       )).map(_fromDto).toList(growable: false);
+
+  /// "Start with AI" on [ticketId] (`tickets.startWithAi`); returns the new
+  /// conversation's id. Throws [TicketAiStartRefusedException] or
+  /// [RunSettingsMissingException] on a refusal (see
+  /// `RemoteTicketRepository.startWithAi`).
+  Future<String> startWithAi({
+    required String workspaceId,
+    required String ticketId,
+  }) => _remote.startWithAi(workspaceId, ticketId);
 
   @override
   Future<List<Ticket>> childrenOf(
@@ -203,8 +209,7 @@ class RpcTicketRepository implements TicketRepository {
     workspaceId: workspaceId,
     id: collaborator.id,
     ticketId: collaborator.ticketId,
-    principalId: collaborator.principalId,
-    collaboratorType: collaborator.collaboratorType.wireName,
+    userId: collaborator.userId,
     role: collaborator.role.toStorageString(),
     joinedAt: collaborator.joinedAt.toIso8601String(),
   );
@@ -213,8 +218,8 @@ class RpcTicketRepository implements TicketRepository {
   Future<void> removeCollaborator(
     String workspaceId,
     String ticketId,
-    String principalId,
-  ) => _remote.removeCollaborator(workspaceId, ticketId, principalId);
+    String userId,
+  ) => _remote.removeCollaborator(workspaceId, ticketId, userId);
 
   @override
   Stream<List<TicketCollaborator>> watchCollaborators(
@@ -233,16 +238,13 @@ class RpcTicketRepository implements TicketRepository {
     return list.map(_collaboratorFromDto).toList();
   }
 
-  /// Rebuilds a [TicketCollaborator] from its wire map (`role` as its stored
-  /// name; `joined_at` as ISO-8601).
+  /// Rebuilds a [TicketCollaborator] from its wire map (`user_id`, `role` as
+  /// its stored name; `joined_at` as ISO-8601).
   static TicketCollaborator _collaboratorFromDto(Map<String, dynamic> w) =>
       TicketCollaborator(
         id: w['id'] as String,
         ticketId: w['ticket_id'] as String,
-        principalId: w['principal_id'] as String,
-        collaboratorType:
-            PrincipalType.fromWire(w['collaborator_type'] as String?) ??
-            PrincipalType.agent,
+        userId: w['user_id'] as String,
         role: TicketCollaboratorRole.fromStorage(w['role'] as String?),
         joinedAt: w['joined_at'] is String
             ? DateTime.parse(w['joined_at'] as String)

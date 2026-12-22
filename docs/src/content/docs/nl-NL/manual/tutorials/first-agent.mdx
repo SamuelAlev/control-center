@@ -1,45 +1,41 @@
 ---
 title: Je eerste agent starten
-description: Maak een agent aan, stuur hem een taak in een ruimte en inspecteer de voltooide run.
+description: Kies een model, geef een agent een taak in een ruimte en bekijk de voltooide run.
 slug: nl-NL/handleiding/zelfstudies/eerste-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Wat je gaat bouwen:** je eigen ingestelde agent, een ruimte om mee te praten, en één voltooide run die werkt op een geïsoleerde kopie van je repository.
+**Wat je gaat bouwen:** een ruimte met een gesprek, één voltooide run die werkt op een geïsoleerde kopie van je repository, en de vermelding ervan op de pagina Runs.
 
 **Vereisten:** [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/) is afgerond, met een geregistreerde repo en minstens één verbonden modelprovider.
 
 <Steps>
 
-1. **Maak een agent aan**
+1. **Maak een ruimte aan**
 
-   Open **Instellingen → Werkruimte → Agenten** en klik op **Nieuw**. Vul op het tabblad **Instellingen** het volgende in:
-   - **Naam:** een korte identifier die na `@` wordt gebruikt, zoals `alice`
-   - **Titel:** bijv. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Model:** elk model van je verbonden provider
-
-   Klik op **Wijzigingen opslaan**. De agent verschijnt in de lijst met een lege statusring.
-
-2. **Maak een ruimte aan**
-
-   Klik naast **Ruimtes** in de zijbalk op **+**, geef de ruimte een naam, selecteer je nieuwe agent onder **Agenten toevoegen**, laat je repo aangevinkt onder **Repo's om op te nemen** en klik op **Aanmaken**.
+   Klik in de zijbalk op **+** naast **Ruimtes**, geef de ruimte een naam, laat je repo aangevinkt onder **Repo's om op te nemen** en klik op **Aanmaken**.
 
    Control Center maakt een aparte kopie van de repo op een eigen branch aan. Je lokale checkout wordt nooit bewerkt.
 
+2. **Kies een model**
+
+   Klik in de werkbalk van het invoerveld op de modelchip. Kies in **Model en inspanning** een model van je verbonden provider, stel **Inspanning** in als het model niveaus biedt, en klik op **Toepassen**.
+
+   Heeft je werkruimte al een standaardmodel, dan toont de chip dat en kun je deze stap overslaan.
+
 3. **Stuur een taak**
 
-   Typ een kleine, controleerbare taak (zoals een test toevoegen, een lintprobleem oplossen of een symbool hernoemen) en druk op Enter. Met maar één agent in de ruimte hoef je hem niet met `@` te vermelden.
+   Typ een kleine, controleerbare taak (zoals een test toevoegen, een lintprobleem oplossen of een symbool hernoemen) en druk op Enter.
 
    De verzendknop verandert in een stopknop terwijl de agent zijn gedachten, toolaanroepen en wijzigingen streamt.
 
-4. **Controleer het runlogboek**
+4. **Controleer de run**
 
-   Als de agent een vraag stelt, beantwoord die dan direct in de chat. Wanneer hij klaar is, open je **Instellingen → Werkruimte → Agenten**, selecteer je agent en open je **Logboeken**.
+   Als de agent een vraag stelt, beantwoord die dan meteen in de chat. Als hij klaar is, open je **Observeerbaarheid** onderaan de zijbalk en klik je op **Runs**.
 
-   Je ziet één runrij met de status, duur, begin- en eindtijd en de adapter, en de ring in de agentenlijst wordt ingevuld.
+   Je ziet één rij met het model, de status, de duur en hoe de run is geëindigd. Klik erop voor het transcript en het ruwe log.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Wil je het resultaat omzetten naar een pull request? Vraag de agent in dezelfde 
 
 ## Samenvatting
 
-Je hebt een agent aangemaakt, er een ruimte en een echte taak aan gegeven, en bevestigd dat hij veilig draaide in zijn eigen kopie van je repository.
+Je hebt een model gekozen, het gesprek een echte taak gegeven en bevestigd dat de run veilig werkte in zijn eigen kopie van je repository.
 
 **Volgende:** [Je eerste pull request reviewen](/nl-NL/handleiding/zelfstudies/eerste-pr/) om diffs te bekijken, opmerkingen te plaatsen en te mergen. Voor meer achtergrond, zie [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/).

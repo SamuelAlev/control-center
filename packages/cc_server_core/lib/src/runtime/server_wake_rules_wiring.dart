@@ -1,13 +1,12 @@
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/peer_ask_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -35,7 +34,6 @@ import 'package:cc_mcp/cc_mcp.dart'
 import 'package:cc_persistence/cc_persistence.dart'
     show
         DaoIsolatedRepoRepository,
-        DaoPeerAskRepository,
         DaoReviewSpaceRepository,
         DaoWakeRuleRepository,
         WorkspaceDatabaseManager;
@@ -82,7 +80,6 @@ class ServerWakeRules {
     required WorkspaceDatabaseManager workspaceDbs,
     required this._workspaceActive,
     required this._conversations,
-    required this._agents,
     required this._messaging,
     required this._settings,
     required this._goals,
@@ -96,7 +93,6 @@ class ServerWakeRules {
     required this._mcpRegistry,
     required this._cacheTtl,
   }) : rules = DaoWakeRuleRepository(workspaceDbs),
-       _asks = DaoPeerAskRepository(workspaceDbs),
        _access = _ServerWatchAccess(
          repos: repos,
          spaceData: spaceData,
@@ -120,10 +116,8 @@ class ServerWakeRules {
 
   /// The stored rules.
   final WakeRuleRepository rules;
-  final PeerAskRepository _asks;
   final Future<bool> Function(String workspaceId) _workspaceActive;
   final ConversationRepository _conversations;
-  final AgentRepository _agents;
   final MessagingRepository _messaging;
   final WorkspaceSettingsRepository _settings;
   final AgentGoalRunRepository _goals;
@@ -184,16 +178,16 @@ class ServerWakeRules {
       ports: WakeRulePorts(
         workspaceActive: _workspaceActive,
         conversationSpace: _conversationSpace,
-        agentInWorkspace: (workspaceId, agentId) async =>
-            (await _agents.getById(workspaceId, agentId))?.workspaceId ==
-            workspaceId,
-        agentName: (workspaceId, agentId) async {
-          final agent = await _agents.getById(workspaceId, agentId);
-          return agent?.workspaceId == workspaceId ? agent?.name : null;
-        },
+        isChild: (workspaceId, conversationId) async =>
+            (await _conversations.getById(
+              workspaceId: workspaceId,
+              conversationId: conversationId,
+            ))?.isChild ??
+            false,
         // A run live only for its background tasks yields to the wake: it
         // does not make the agent busy.
-        agentBusy: queue.agentBusy,
+        agentBusy: (workspaceId, conversationId) =>
+            queue.agentBusy(workspaceId, conversationId, RunRole.agent),
         postRow: _postRow,
         readSetting: _settings.get,
         writeSetting: _settings.set,
@@ -248,7 +242,6 @@ class ServerWakeRules {
         ListWakesTool(
           service: service,
           wakes: wakes,
-          asks: _asks,
           runs: _runLogs,
         ),
       )
@@ -426,14 +419,14 @@ final class _ServerWatchAccess implements WakeWatchAccess {
   @override
   Future<bool> ticketWatchable({
     required String workspaceId,
-    required String agentId,
+    required String conversationId,
     required String ticketId,
   }) async {
     final ticket = await tickets.getById(workspaceId, ticketId);
     return ticket != null &&
         ticket.workspaceId == workspaceId &&
-        (ticket.assignedAgentId == agentId ||
-            ticket.delegatedByAgentId == agentId);
+        (ticket.conversationId == conversationId ||
+            ticket.delegatedFromConversationId == conversationId);
   }
 
   @override

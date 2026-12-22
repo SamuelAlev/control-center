@@ -2,11 +2,9 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
 import 'helpers/test_database.dart';
 
 /// Embeds every text to the same unit vector and counts the texts, so a test
@@ -43,8 +41,6 @@ void main() {
     List<String> sourceObservationIds = const [],
     double confidence = 1.0,
     String? supersededBy,
-    String? authoredByAgentId,
-    AgentRole? authoredByRole,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => MemoryFact(
@@ -56,8 +52,6 @@ void main() {
     sourceObservationIds: sourceObservationIds,
     confidence: confidence,
     supersededBy: supersededBy,
-    authoredByAgentId: authoredByAgentId,
-    authoredByRole: authoredByRole,
     createdAt: createdAt ?? DateTime(2025, 1, 1),
     updatedAt: updatedAt ?? DateTime(2025, 1, 1),
   );
@@ -67,11 +61,6 @@ void main() {
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, 'ws-1');
     await seedTestWorkspace(global, dbs, 'ws-2');
-    for (final ws in ['ws-1', 'ws-2']) {
-      for (final agent in ['agent-a', 'agent-b', 'agent-42']) {
-        await seedAgent(dbs.of(ws), agent);
-      }
-    }
     repo = DaoMemoryFactRepository(dbs);
   });
 
@@ -349,33 +338,6 @@ void main() {
       final results = await repo.getActiveByTopic('ws-1', 'nonexistent');
       expect(results, isEmpty);
     });
-
-    test('getByAuthor returns facts by agent id', () async {
-      await repo.upsert(makeFact(id: 'f-1', authoredByAgentId: 'agent-a'));
-      await repo.upsert(makeFact(id: 'f-2', authoredByAgentId: 'agent-b'));
-      await repo.upsert(makeFact(id: 'f-3', authoredByAgentId: 'agent-a'));
-
-      final results = await repo.getByAuthor('ws-1', 'agent-a');
-      expect(results.map((f) => f.id), unorderedEquals(['f-1', 'f-3']));
-    });
-
-    test('getByAuthor returns empty when no facts match', () async {
-      await repo.upsert(makeFact(id: 'f-1', authoredByAgentId: 'agent-a'));
-      final results = await repo.getByAuthor('ws-1', 'agent-z');
-      expect(results, isEmpty);
-    });
-
-    test('getByAuthor scopes to workspace', () async {
-      await repo.upsert(
-        makeFact(id: 'f-1', workspaceId: 'ws-1', authoredByAgentId: 'agent-a'),
-      );
-      await repo.upsert(
-        makeFact(id: 'f-2', workspaceId: 'ws-2', authoredByAgentId: 'agent-a'),
-      );
-
-      final ws1 = await repo.getByAuthor('ws-1', 'agent-a');
-      expect(ws1.map((f) => f.id), ['f-1']);
-    });
   });
 
   // ── Upsert semantics ──────────────────────────────────────────────────
@@ -389,8 +351,6 @@ void main() {
         content: 'Dark mode preferred',
         sourceObservationIds: ['obs-1', 'obs-2'],
         confidence: 0.85,
-        authoredByAgentId: 'agent-42',
-        authoredByRole: AgentRole.designer,
       );
       await repo.upsert(fact);
 
@@ -401,8 +361,6 @@ void main() {
       expect(result.content, 'Dark mode preferred');
       expect(result.sourceObservationIds, ['obs-1', 'obs-2']);
       expect(result.confidence, 0.85);
-      expect(result.authoredByAgentId, 'agent-42');
-      expect(result.authoredByRole, AgentRole.designer);
     });
 
     test('upsert updates individual fields without wiping others', () async {
@@ -413,7 +371,6 @@ void main() {
           topic: 'theme',
           content: 'Original',
           confidence: 0.5,
-          authoredByAgentId: 'agent-a',
         ),
       );
 
@@ -431,9 +388,8 @@ void main() {
       final result = await repo.getById('ws-1', 'f-1');
       expect(result!.content, 'Updated');
       expect(result.confidence, 0.9);
-      // authoredByAgentId was absent in the update; with Value.absentIfNull +
-      // insertOnConflictUpdate semantics, the column may be set back to null.
-      // The key invariant is content and confidence were updated.
+      expect(result.domain, 'preferences');
+      expect(result.topic, 'theme');
     });
 
     test('upsert sets supersededBy', () async {
@@ -473,27 +429,6 @@ void main() {
       );
       final result = await repo.getById('ws-1', 'f-obs');
       expect(result!.sourceObservationIds, ['obs-a', 'obs-b']);
-    });
-
-    test('authoredByRole round-trips', () async {
-      for (final role in AgentRole.values) {
-        final id = 'f-role-${role.name}';
-        await repo.upsert(makeFact(id: id, authoredByRole: role));
-        final result = await repo.getById('ws-1', id);
-        expect(result!.authoredByRole, role);
-      }
-    });
-
-    test('null authoredByRole round-trips', () async {
-      await repo.upsert(makeFact(id: 'f-no-role', authoredByRole: null));
-      final result = await repo.getById('ws-1', 'f-no-role');
-      expect(result!.authoredByRole, isNull);
-    });
-
-    test('null authoredByAgentId round-trips', () async {
-      await repo.upsert(makeFact(id: 'f-no-agent', authoredByAgentId: null));
-      final result = await repo.getById('ws-1', 'f-no-agent');
-      expect(result!.authoredByAgentId, isNull);
     });
 
     test('watchByWorkspace emits updates on upsert', () async {

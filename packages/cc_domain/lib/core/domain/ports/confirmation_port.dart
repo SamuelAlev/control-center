@@ -59,7 +59,6 @@ class ConfirmationRequest {
     this.fingerprint,
     this.workspaceId,
     this.actionClasses = const [],
-    this.agentId,
     this.constraintJson,
     this.withdrawn,
     this.origin,
@@ -149,9 +148,6 @@ class ConfirmationRequest {
   /// Carried so answering with "remember this" can materialize a real policy
   /// rule for exactly those effects.
   final List<String> actionClasses;
-
-  /// The agent whose action this is (scopes an `agent`-scoped remember).
-  final String? agentId;
 
   /// The argument constraint the approved action matched, as stored JSON.
   ///

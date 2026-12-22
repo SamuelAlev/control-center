@@ -2,7 +2,7 @@
 title: Barandillas y políticas de sandbox
 description: Define reglas de permitir, preguntar primero o denegar para las acciones de los agentes, aplica plantillas de política, prueba las reglas y comprueba el sandbox del sistema operativo en tu servidor.
 slug: es-MX/manual/guias/configurar-barandillas
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center aplica dos capas independientes: las **barandillas** (reglas de permitir, preguntar primero o denegar, verificadas en el servidor en cada llamada a herramientas) y el **sandbox del sistema operativo** (Seatbelt en macOS, bubblewrap en Linux o WSL2), configurado al arrancar el servidor.
@@ -11,16 +11,20 @@ Control Center aplica dos capas independientes: las **barandillas** (reglas de p
 
 Requiere el rol `admin`. Abre **Ajustes → Espacio de trabajo → Permisos de agentes**:
 
-1. Elige un ámbito: **Espacio de trabajo**, **Agente** o **Espacio**. Los ámbitos más específicos tienen prioridad (**Espacio > Agente > Espacio de trabajo > Preajuste de modo > Predeterminado**).
+1. Elige un ámbito: **Espacio de trabajo** o **Espacio**. Los ámbitos más específicos tienen prioridad (**Espacio > Espacio de trabajo > Preajuste de modo > Predeterminado**).
 2. Asigna a cada acción **Permitir**, **Preguntar primero** o **Denegar** (haz clic en **Restablecer al valor heredado** para quitar una excepción). Las solicitudes de **Preguntar primero** sin respuesta se deniegan automáticamente.
    - *Siempre pregunta:* **Eliminar espacios, pipelines y ejecuciones** y **Cambiar pipelines, disparadores y programaciones** nunca ofrecen **Permitir**.
 3. **Plantillas:** en **Plantillas de política**, aplica **Estricta**, **Equilibrada** o **Permisiva** (todas deniegan los envíos a `main`, `master`, `release/*` y `production`). Usa **Copiar la política** / **Pegar la política** para copiar entre espacios de trabajo.
-4. **Sonda de «¿Qué pasaría si?»:** prueba una acción y un comando opcional (por ejemplo, `git push origin main`), un agente, un espacio y un modo para ver la decisión exacta y la regla que prevalece.
+4. **Sonda de «¿Qué pasaría si?»:** prueba una acción y un comando opcional (por ejemplo, `git push origin main`), un espacio y un modo para ver la decisión exacta y la regla que prevalece.
 
 ### Aprobaciones permanentes y dial de autonomía
 
 - **Aprobaciones permanentes (`Approve for 8 hours`):** limitadas al espacio y al destino (por ejemplo, ramas `feature/**`). Revísalas o **revócalas** en la fila de la acción, en **Permisos de agentes → Espacio**. Nunca anulan una regla **Denegar**.
-- **Dial de autonomía:** en **Gestionar participantes** de un espacio, asigna a cada agente **Predeterminada** (= Actuar con aprobación), **Solo proponer** (rechaza las acciones restringidas), **Actuar con aprobación** o **Actuar libremente** (omite las solicitudes predeterminadas; las reglas explícitas de **Preguntar primero** siguen preguntando).
+- **Dial de autonomía:** en **Gestionar participantes** de un espacio, asigna a los agentes del espacio **Predeterminada** (= Actuar con aprobación), **Solo proponer** (rechaza las acciones restringidas), **Actuar con aprobación** o **Actuar libremente** (omite las solicitudes predeterminadas; las reglas explícitas de **Preguntar primero** siguen preguntando).
+
+### Conversaciones hijas
+
+Iniciar una [conversación hija](/es-MX/manual/guias/agentes-en-paralelo/) (`spawn_agent`) es una acción **Iniciar ejecuciones en otros espacios y pipelines** (`runStart`), así que por defecto se pregunta a la persona en cuyo nombre actúa la ejecución antes de cada una. Una ejecución que no actúa en nombre de nadie (la automatización de un pipeline, una revisión automática de pull request) no puede iniciar conversaciones hijas. Para que los agentes las inicien sin preguntar, pon esa acción en **Permitir** para el espacio de trabajo o para un espacio. En modo **Orquestación**, iniciar y seguir conversaciones hijas es trabajo propio del modo y no se pregunta.
 
 *Nota:* **Acceder a la red** se verifica al iniciar la ejecución — **Denegar** desactiva la red del sandbox. Las lecturas de archivos de Claude Code omiten los hooks (limitadas solo por el sandbox del sistema operativo).
 
@@ -47,7 +51,7 @@ En macOS, ejecutar binarios desde carpetas del directorio personal fuera de las 
 
 ## Guías relacionadas
 
-- [Crear y configurar agentes](/es-MX/manual/guias/crear-agente/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-MX/manual/guias/agentes-en-paralelo/)
 - [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/)
 - [Autoalojar un servidor y trabajadores de flota](/es-MX/manual/guias/ejecutar-servidor-headless/)
 

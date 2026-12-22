@@ -84,7 +84,6 @@ void main() {
     'tickets.insert': 'compensable',
     'messaging.updateMessage': 'reversible',
     'todos.setStatus': 'reversible',
-    'plan.updateStatus': 'reversible',
     // A review finding's status. The op returns `previous_status`, so the
     // inverse restores what was actually there rather than assuming `open` —
     // undoing a reopen must not silently mark the finding fixed. Recorded by

@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart';
@@ -41,7 +42,6 @@ void main() {
 
   AgentRunLog row(RunStatus status) => AgentRunLog(
     id: 'run-1',
-    agentId: 'agent-1',
     workspaceId: 'ws-1',
     startedAt: DateTime.utc(2026, 1, 1),
     completedAt: status == RunStatus.running
@@ -56,9 +56,9 @@ void main() {
     runLogs.rows['run-1'] = row(RunStatus.running);
     bus.publish(
       AgentRunCompleted(
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: null,
+        role: RunRole.agent,
         runId: 'run-1',
         occurredAt: DateTime.utc(2026, 1, 1, 0, 1),
       ),
@@ -67,10 +67,10 @@ void main() {
     runLogs.rows['run-1'] = row(terminal);
     bus.publish(
       AgentRunSettled(
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         spaceId: null,
         conversationId: null,
+        role: RunRole.agent,
         runId: 'run-1',
         status: terminal,
         endReason: endReason,

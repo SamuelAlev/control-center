@@ -7,7 +7,6 @@ final class ScheduleDraft {
   /// Creates a [ScheduleDraft].
   const ScheduleDraft({
     required this.conversationId,
-    required this.agentId,
     required this.note,
     this.when,
     this.clock,
@@ -20,11 +19,8 @@ final class ScheduleDraft {
     this.fireNow = false,
   });
 
-  /// The conversation the rule wakes.
+  /// The root conversation whose agent the rule wakes.
   final String conversationId;
-
-  /// The agent it wakes there.
-  final String agentId;
 
   /// What its runs start from.
   final String note;

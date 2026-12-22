@@ -159,13 +159,13 @@ void main() {
       workspaceId: 'ws-1',
       skillKey: 'workspace:review',
       enabled: true,
-      actor: const AgentPrincipal('agent-1'),
+      actor: const AgentPrincipal(conversationId: 'c1'),
       configuration: {'corpusId': 'utility', 'budgetMicros': 900000},
       updatedAt: _created,
     );
     expect(SkillEvaluationAttemptRecord.fromJson(attempt.toJson()), attempt);
     expect(SkillEvaluationPolicy.fromJson(policy.toJson()), policy);
-    expect(policy.toJson()['actor'], 'agent:agent-1');
+    expect(policy.toJson()['actor'], 'agent:c1');
     expect(
       policy.hashCode,
       SkillEvaluationPolicy.fromJson(policy.toJson()).hashCode,

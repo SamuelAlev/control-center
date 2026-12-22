@@ -71,22 +71,34 @@ void main() {
   });
 }
 
-/// The catalog source, located by walking up from the CWD.
+/// The catalog's source: `remote_rpc_catalog.dart` and the op packs under
+/// `lib/src/catalog/`, located by walking up from the CWD.
 ///
 /// Not `File('lib/src/…')`: `dart test packages/cc_server_core` from the repo
 /// root and `dart test` from the package root have different working
 /// directories, and a ratchet that only passes from one of them is a ratchet
 /// that gets reported as broken and then skipped.
 String _catalogSource() {
-  const relative = 'packages/cc_server_core/lib/src/remote_rpc_catalog.dart';
+  const relative = 'packages/cc_server_core/lib/src';
   var dir = Directory.current;
   while (true) {
     for (final candidate in [
-      File('${dir.path}/lib/src/remote_rpc_catalog.dart'),
-      File('${dir.path}/$relative'),
+      Directory('${dir.path}/lib/src'),
+      Directory('${dir.path}/$relative'),
     ]) {
-      if (candidate.existsSync()) {
-        return candidate.readAsStringSync();
+      final catalog = File('${candidate.path}/remote_rpc_catalog.dart');
+      if (catalog.existsSync()) {
+        final packs =
+            Directory('${candidate.path}/catalog')
+                .listSync()
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.dart'))
+                .toList()
+              ..sort((a, b) => a.path.compareTo(b.path));
+        return [
+          catalog.readAsStringSync(),
+          for (final pack in packs) pack.readAsStringSync(),
+        ].join('\n');
       }
     }
     final parent = dir.parent;

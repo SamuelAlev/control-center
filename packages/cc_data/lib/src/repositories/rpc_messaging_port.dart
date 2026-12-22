@@ -5,6 +5,7 @@ import 'package:cc_data/src/repositories/rpc_messaging_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -50,24 +51,11 @@ class RpcMessagingPort implements MessagingPort {
   );
 
   @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) => _dispatch.addAgentToSpace(
-    workspaceId,
-    spaceId,
-    agentId,
-    renameForGroup: renameForGroup,
-  );
-
-  @override
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
-  ) => _dispatch.removeParticipant(workspaceId, spaceId, agentId);
+    String userId,
+  ) => _dispatch.removeParticipant(workspaceId, spaceId, userId);
 
   @override
   Future<void> deleteSpace(String workspaceId, String spaceId) =>
@@ -114,6 +102,10 @@ class RpcMessagingPort implements MessagingPort {
       // the same one the space's stop button calls.
       _reads.cancelSpaceProvisioning(workspaceId, spaceId);
 
+  /// On reuse, the existing conversation takes [mode] and [runSettings]
+  /// (null included). Instructions and skills are the server's to set, so
+  /// a reuse that would change them, or a new conversation given either, is
+  /// refused with [UnsupportedError].
   @override
   Future<String?> createConversation({
     required String workspaceId,
@@ -121,6 +113,9 @@ class RpcMessagingPort implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   }) async {
     if (!await _reads.spaceExists(workspaceId, spaceId)) {
@@ -136,11 +131,24 @@ class RpcMessagingPort implements MessagingPort {
         if (!c.isArchived &&
             !c.isThread &&
             c.title.trim().toLowerCase() == wanted) {
+          if (c.instructions != instructions ||
+              !_sameSkills(c.skills, skills)) {
+            throw UnsupportedError(
+              'conversation instructions and skills are set host-side only',
+            );
+          }
           if (c.mode != mode) {
             await _conversations.setMode(
               workspaceId: workspaceId,
               conversationId: c.id,
               mode: mode,
+            );
+          }
+          if (c.runSettings != runSettings) {
+            await _conversations.setRunSettings(
+              workspaceId: workspaceId,
+              conversationId: c.id,
+              runSettings: runSettings,
             );
           }
           return c.id;
@@ -152,16 +160,33 @@ class RpcMessagingPort implements MessagingPort {
       spaceId: spaceId,
       title: title,
       mode: mode,
+      runSettings: runSettings,
+      instructions: instructions,
+      skills: skills,
       createdByPrincipalId: createdByPrincipalId,
     );
     return conversation.id;
   }
 
+  static bool _sameSkills(List<String>? a, List<String>? b) {
+    if (a == null || b == null) {
+      return a == b;
+    }
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -172,7 +197,6 @@ class RpcMessagingPort implements MessagingPort {
     final dto = await _dispatch.createSpace(
       workspaceId,
       name,
-      agentIds,
       mode: mode,
       pipelineRunId: pipelineRunId,
       repoIds: repoIds,
@@ -192,7 +216,6 @@ class RpcMessagingPort implements MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   }) => _dispatch.sendAndDispatch(
@@ -200,7 +223,6 @@ class RpcMessagingPort implements MessagingPort {
     spaceId,
     content,
     conversationId: conversationId,
-    structuredMentions: structuredMentions,
     entityRefs: entityRefs,
     // What the composer attached. This used to be accepted and dropped on the
     // floor: the blobs were uploaded, the message metadata was built, and none
@@ -214,34 +236,45 @@ class RpcMessagingPort implements MessagingPort {
   // but never sent over the wire: the server stamps the requesting identity
   // from the session's authenticated user, so a client cannot attribute a
   // run to someone else, and records the run as that person's message.
+  // A pipeline step, instructions and skills are the server's own pipeline
+  // path's to set (`dispatch_arg_reserved` from a client): any of them given
+  // here is refused with [UnsupportedError].
   @override
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
     required WakeContext wakeContext,
-    String? conversationId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
-  }) => _dispatch.dispatchAgent(
-    workspaceId: workspaceId,
-    spaceId: spaceId,
-    agentId: agentId,
-    prompt: prompt,
-    ticketId: ticketId,
-    pipelineRunId: pipelineRunId,
-    pipelineStepId: pipelineStepId,
-    inReplyToAgentId: inReplyToAgentId,
-    conversationId: conversationId,
-    expectedOutputSchema: expectedOutputSchema,
-    outputContractMode: outputContractMode,
-  );
+  }) {
+    if (pipelineRunId != null ||
+        pipelineStepId != null ||
+        instructions != null ||
+        skills != null) {
+      throw UnsupportedError(
+        'a pipeline step, instructions and skills are set host-side only',
+      );
+    }
+    return _dispatch.dispatchAgent(
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      prompt: prompt,
+      conversationId: conversationId,
+      ticketId: ticketId,
+      runSettings: runSettings,
+      expectedOutputSchema: expectedOutputSchema,
+      outputContractMode: outputContractMode,
+    );
+  }
 
   // [senderUserId] here and [requestedByUserId] on the retry below are
   // accepted for interface parity but never sent over the wire: the server
@@ -250,11 +283,13 @@ class RpcMessagingPort implements MessagingPort {
   Future<void> refinePlan({
     required String workspaceId,
     required String spaceId,
+    required String conversationId,
     required String feedback,
     String? senderUserId,
   }) => _dispatch.refinePlan(
     workspaceId: workspaceId,
     spaceId: spaceId,
+    conversationId: conversationId,
     feedback: feedback,
   );
 
@@ -264,12 +299,14 @@ class RpcMessagingPort implements MessagingPort {
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
+    String? effortOverride,
     String? requestedByUserId,
   }) => _dispatch.retryAgentTurn(
     workspaceId: workspaceId,
     spaceId: spaceId,
     failedMessageId: failedMessageId,
     modelOverride: modelOverride,
+    effortOverride: effortOverride,
   );
 
   @override

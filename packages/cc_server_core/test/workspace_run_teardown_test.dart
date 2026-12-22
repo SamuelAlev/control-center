@@ -7,7 +7,6 @@ void main() {
   AgentRunLog run(String id) => AgentRunLog(
     id: id,
     workspaceId: 'ws-1',
-    agentId: 'agent-1',
     status: RunStatus.running,
     startedAt: DateTime.utc(2026, 11, 12),
   );

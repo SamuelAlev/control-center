@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// Previews images, video frames or PDF pages inside the authenticated scope.
 class RenderMediaTool extends McpTool {
@@ -25,32 +26,23 @@ class RenderMediaTool extends McpTool {
       'exported as SVG or PDF.';
 
   @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
-
-  @override
-  Set<String> get forcedScopeKeys => const {
-    'agent_id',
-    'space_id',
-    'conversation_id',
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    ...callerAgentScopeKeys,
   };
 
   @override
-  Map<String, dynamic> get inputSchema => const {
+  Set<String> get forcedScopeKeys => const {'space_id'};
+
+  @override
+  Map<String, dynamic> get inputSchema => {
     'type': 'object',
     'properties': {
       'workspace_id': {
         'type': 'string',
         'description': 'Authenticated caller workspace, filled by transport.',
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'Authenticated caller agent, filled by transport.',
-      },
-      'conversation_id': {
-        'type': 'string',
-        'description':
-            'Current conversation, when present; filled by transport.',
-      },
+      ...callerAgentProperties,
       'space_id': {
         'type': 'string',
         'description': 'Current space, when present; filled by transport.',
@@ -79,7 +71,7 @@ class RenderMediaTool extends McpTool {
         'description': 'Maximum output image edge in pixels.',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'path'],
+    'required': ['workspace_id', 'path'],
     'not': {
       'required': ['timestamps_seconds', 'pages'],
     },
@@ -105,9 +97,9 @@ class RenderMediaTool extends McpTool {
     if (workspaceError != null) {
       return workspaceError;
     }
-    final (agentId, agentError) = McpTool.requireString(arguments, 'agent_id');
-    if (agentError != null) {
-      return agentError;
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final (path, pathError) = McpTool.requireString(arguments, 'path');
     if (pathError != null) {
@@ -117,11 +109,6 @@ class RenderMediaTool extends McpTool {
     final space = arguments['space_id'];
     if (space != null && (space is! String || space.isEmpty)) {
       return CallResult.error(McpTool.missingArgument('space_id'));
-    }
-    final conversation = arguments['conversation_id'];
-    if (conversation != null &&
-        (conversation is! String || conversation.isEmpty)) {
-      return CallResult.error(McpTool.missingArgument('conversation_id'));
     }
     final hasTimestamps = arguments.containsKey('timestamps_seconds');
     final hasPages = arguments.containsKey('pages');
@@ -152,9 +139,8 @@ class RenderMediaTool extends McpTool {
 
     final request = MediaRenderRequest(
       workspaceId: workspaceId!,
-      agentId: agentId!,
+      conversationId: caller.conversationId,
       spaceId: space as String?,
-      conversationId: conversation as String?,
       path: path!,
       timestampsSeconds: timestamps,
       pages: pages,

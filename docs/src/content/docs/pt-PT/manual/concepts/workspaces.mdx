@@ -2,7 +2,7 @@
 title: Espaços de trabalho e colaboração
 description: Porque é que cada projeto vive na sua própria base de dados isolada, como pessoas e agentes colaboram como atores com igual estatuto e em que se distingue a presença dos dados guardados.
 slug: pt-PT/manual/conceitos/espacos-de-trabalho
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 **Um espaço de trabalho** é a fronteira em torno de um projeto ou de uma base de código (por exemplo, `api-service` ou `frontend-v2`). Tudo o que existe dentro dele (agentes, repositórios, espaços, documentos, tickets, memória, pipelines e membros) fica completamente separado de qualquer outro espaço de trabalho.
@@ -17,7 +17,7 @@ Como o isolamento é aplicado por ficheiros separados e não por um filtro de co
 
 ## Criar, exportar e eliminar espaços de trabalho
 
-Só o **proprietário do servidor** cria espaços de trabalho (um administrador de espaço de trabalho não pode). O criador torna-se o **proprietário** do espaço de trabalho. Cada novo espaço de trabalho começa com seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipelines incorporados e conjuntos de avaliação iniciais.
+Só o **proprietário do servidor** cria espaços de trabalho (um administrador de espaço de trabalho não pode). O criador torna-se o **proprietário** do espaço de trabalho. Cada novo espaço de trabalho começa com as pipelines incorporadas e as suítes de avaliação iniciais; o modelo predefinido é definido em **Definições → Espaço de trabalho → Modelos**.
 
 Como um espaço de trabalho é um único ficheiro de base de dados, exportá-lo e movê-lo é uma cópia de ficheiro (apenas as bases de dados; veja [Cópia de segurança e restauro](/pt-PT/manual/guias/copia-de-seguranca-e-restauro/)). Só o **proprietário** do espaço de trabalho pode eliminar um espaço de trabalho.
 

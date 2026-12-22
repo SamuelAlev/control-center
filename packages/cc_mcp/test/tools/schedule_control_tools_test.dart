@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cc_domain/cc_domain.dart'
     show NotFoundException, WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/value_objects/gated_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/schedule_control_port.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
@@ -21,7 +22,6 @@ WakeRule _rule(String id) => WakeRule(
   workspaceId: 'ws1',
   spaceId: 's1',
   conversationId: 'c1',
-  agentId: 'agent-2',
   trigger: Every(const Duration(minutes: 30)),
   note: 'Check the deploy.',
   costCapMicros: 50000000,
@@ -80,7 +80,7 @@ class _Schedules implements ScheduleControlPort {
     String? callerRunLogId,
     GatedRole? gated,
   }) async {
-    if (draft.conversationId != 'c1') {
+    if (draft.conversationId != 'c1' && draft.conversationId != 'c-own') {
       throw const WorkspaceMismatchException('Conversation not found');
     }
     drafts.add(draft);
@@ -118,7 +118,7 @@ class _Schedules implements ScheduleControlPort {
 
 const _alice = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'c-own',
   attested: true,
   actingUserId: 'alice',
@@ -126,7 +126,7 @@ const _alice = McpCallScope(
 );
 const _nobody = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   attested: true,
 );
 
@@ -179,7 +179,7 @@ void main() {
       // is named apart, so the scope never fills it in.
       final properties = tool.inputSchema['properties'] as Map;
       expect(properties.containsKey('conversation_id'), isFalse);
-      expect(properties.containsKey('agent_id'), isFalse);
+      expect(properties.containsKey('target_agent_id'), isFalse);
     }
   });
 
@@ -228,13 +228,23 @@ void main() {
       );
       expect(schedules.calls, ['create agent by alice log=log-1']);
       final draft = schedules.drafts.single;
-      // The agent defaults to the calling one.
-      expect(draft.agentId, 'agent-1');
+      // A schedule wakes the conversation's agent.
+      expect(draft.conversationId, 'c1');
       expect(draft.maxRuns, 5);
       expect(draft.expiresIn, const Duration(days: 7));
       expect(draft.whenBusy, WakeWhenBusy.skip);
       expect(draft.costCapMicros, isNull);
       expect(draft.fireNow, isFalse);
+    });
+
+    test('without a target it wakes the calling conversation', () async {
+      _json(
+        await _call(SaveScheduleTool(schedules: schedules), {
+          'when': 'every:1h',
+          'note': 'Check again.',
+        }),
+      );
+      expect(schedules.drafts.single.conversationId, 'c-own');
     });
 
     test('a conversation the person cannot read reads as missing', () async {
@@ -263,13 +273,12 @@ void main() {
           .describeForApproval({
             'workspace_id': 'ws1',
             'target_conversation_id': 'c1',
-            'target_agent_id': 'agent-2',
             'when': 'cron:0 9 * * 1-5',
             'note': 'Summarize the open reviews.',
             'max_runs': 10,
           }, _alice);
       expect(card!.title, 'Schedule an agent to wake: cron:0 9 * * 1-5?');
-      expect(card.detail, contains('agent-2'));
+      expect(card.detail, contains('main agent of conversation c1'));
       expect(card.detail, contains('as you'));
       expect(card.detail, contains('At most 10 runs.'));
       expect(card.detail, contains('default cost cap'));

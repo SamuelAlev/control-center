@@ -2,7 +2,6 @@ import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/file_search_hit.dart';
@@ -25,7 +24,7 @@ void main() {
     test('tryParse maps known names and falls back to main', () {
       expect(AgentRunRole.tryParse('main'), AgentRunRole.main);
       expect(AgentRunRole.tryParse('sub'), AgentRunRole.sub);
-      expect(AgentRunRole.tryParse('advisor'), AgentRunRole.advisor);
+      expect(AgentRunRole.tryParse('advisor'), AgentRunRole.main);
       expect(AgentRunRole.tryParse(null), AgentRunRole.main);
       expect(AgentRunRole.tryParse('bogus'), AgentRunRole.main);
     });
@@ -56,22 +55,6 @@ void main() {
         () => OutputContractMode.fromStorage('bogus'),
         throwsA(isA<ArgumentError>()),
       );
-    });
-  });
-
-  group('AgentRole', () {
-    test('tryParse is case-insensitive; null/unknown -> null', () {
-      expect(AgentRole.tryParse('CEO'), AgentRole.ceo);
-      expect(AgentRole.tryParse('coder'), AgentRole.coder);
-      expect(AgentRole.tryParse(null), isNull);
-      expect(AgentRole.tryParse('bogus'), isNull);
-    });
-
-    test('every role has a label and description', () {
-      for (final r in AgentRole.values) {
-        expect(r.label, isNotEmpty);
-        expect(r.description, isNotEmpty);
-      }
     });
   });
 
@@ -201,12 +184,16 @@ void main() {
   group('Principal', () {
     test('factory + wire + predicates', () {
       final u = Principal.of(PrincipalType.user, 'u1');
-      final a = Principal.of(PrincipalType.agent, 'a1');
+      final a = Principal.of(PrincipalType.agent, 'conv-1');
       expect(u.isUser, isTrue);
       expect(u.isAgent, isFalse);
       expect(a.isAgent, isTrue);
       expect(u.wire, 'user:u1');
-      expect(a.wire, 'agent:a1');
+      expect(a.wire, 'agent:conv-1');
+      expect(
+        () => Principal.of(PrincipalType.agent, ''),
+        throwsFormatException,
+      );
       expect(u.toString(), 'user:u1');
     });
 
@@ -220,7 +207,12 @@ void main() {
 
     test('tryParse handles all shapes', () {
       expect(Principal.tryParse('user:u1'), const UserPrincipal('u1'));
-      expect(Principal.tryParse('agent:a1'), const AgentPrincipal('a1'));
+      // An agent is the agent of one conversation: its id is that
+      // conversation's id.
+      expect(
+        Principal.tryParse('agent:conv-1'),
+        const AgentPrincipal(conversationId: 'conv-1'),
+      );
       expect(Principal.tryParse(null), isNull);
       // no colon
       expect(Principal.tryParse('user'), isNull);
@@ -234,12 +226,20 @@ void main() {
 
     test('parse throws on malformed, returns on valid', () {
       expect(() => Principal.parse('nope'), throwsA(isA<FormatException>()));
-      expect(Principal.parse('agent:a1'), const AgentPrincipal('a1'));
+      expect(
+        Principal.parse('agent:conv-1'),
+        const AgentPrincipal(conversationId: 'conv-1'),
+      );
+      expect(const AgentPrincipal(conversationId: 'conv-1').id, 'conv-1');
     });
 
     test('equality distinguishes by type + id', () {
       expect(const UserPrincipal('u1'), const UserPrincipal('u1'));
-      expect(const UserPrincipal('u1') == const AgentPrincipal('u1'), isFalse);
+      expect(
+        const UserPrincipal('conv') ==
+            const AgentPrincipal(conversationId: 'conv'),
+        isFalse,
+      );
       expect(
         const UserPrincipal('u1').hashCode,
         const UserPrincipal('u1').hashCode,
@@ -443,7 +443,6 @@ void main() {
         PrMerged(
           prId: 'p2',
           workspaceId: 'w',
-          agentId: 'a',
           occurredAt: DateTime(2025, 1, 2),
         ),
       );

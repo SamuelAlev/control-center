@@ -2,7 +2,7 @@
 title: CLI cc_server та резервні копії
 description: Прапорці CLI, змінні середовища, підкоманди, коди виходу, структура каталогу даних, формат знімка резервної копії, перевірка та маршрути передачі.
 slug: uk-UA/керівництво/довідка/cc-server-cli
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 Прапорці CLI мають вищий пріоритет за змінні середовища, які мають вищий пріоритет за `.env`, який має вищий пріоритет за типові значення. **Невідомі прапорці мовчки ігноруються** (окрім некоректних значень `--code-mode-*`, які завершують роботу з кодом `78`).
@@ -54,11 +54,11 @@ sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 Типові шляхи: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Права доступу `0700` зберігаються.
 
 - **Основні:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **Для кожного робочого простору (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(перебудовується)*, `cache.db` *(перебудовується)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **Для кожного робочого простору (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(перебудовується)*, `cache.db` *(перебудовується)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## Резервні копії, експорт та імпорт
 
-Усі резервні копії використовують живий SQLite `VACUUM INTO` і містять **лише бази даних, без шифрування** (ніколи `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` або `meetings/`).
+Усі резервні копії використовують живий SQLite `VACUUM INTO` і містять **лише бази даних, без шифрування** (ніколи `secrets.json`, `blobs/`, `skills/`, `chat_credentials/` або `meetings/`).
 
 | Артефакт | Шлях | Операції (лише настільний/веб; телефон заблоковано) |
 | --- | --- | --- |

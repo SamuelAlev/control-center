@@ -33,7 +33,6 @@ AgentGoalRun _goal({
   workspaceId: 'ws-1',
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: text,
   costCapMicros: 50000000,
   contract: contract,

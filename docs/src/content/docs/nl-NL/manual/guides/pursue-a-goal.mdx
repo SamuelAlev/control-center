@@ -2,7 +2,7 @@
 title: Langlopende doelen
 description: Geef een agent een doel dat hij over begrensde runs en herstarts heen nastreeft totdat checks en review bevestigen dat het af is.
 slug: nl-NL/handleiding/gidsen/doel-nastreven
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Een **doel** is werk dat een agent blijft nastreven over begrensde runs (**segmenten**) en serverherstarts heen, totdat verificatiechecks en een review bevestigen dat het af is, een persoon het sluit, of een limiet is bereikt. Een agent kan een doel niet sluiten door simpelweg te beweren dat het af is.
@@ -21,18 +21,18 @@ Typ `/goal` in een gesprekscomposer (alleen `/goal` opent een begeleid interview
 | `--max <N>` | Max. segmenten (standaard onbeperkt) |
 | `--days <N>` | Deadline, zoveel dagen vanaf nu |
 | `--check "<cmd>"` | Commando dat moet slagen voordat het werk wordt afgerond (max. 5; wordt uitgevoerd in de worktree-sandbox) |
-| `--checker <agent>` | Een andere agent die de bewering controleert dat het doel klaar is (naam of id) |
+| `--checker <adapter/model>` | Model dat de bewering dat het doel klaar is beoordeelt, zoals `list_models` het weergeeft |
 | `--fresh` | Start elk segment alleen vanuit het doel en de doelnotities, zonder chatgeschiedenis |
 | `--unattended wait` \| `assume` | Of er bij onbeantwoorde vragen wordt gepauzeerd, of na 10 minuten wordt aangenomen |
 
-Eén actief doel per agent per werkruimte. Je kunt gestructureerde secties opnemen (`## Success criteria` tot 12, `## Boundaries`, `## Stop conditions` en `## Checks`, tot 5, standaard 300 s / maximaal 1.800 s, of `environment task <name>`).
+Eén actief doel per gesprek. Je kunt gestructureerde secties opnemen (`## Success criteria` tot 12, `## Boundaries`, `## Stop conditions` en `## Checks`, tot 5, standaard 300 s / maximaal 1.800 s, of `environment task <name>`).
 
 ## Hoe een doel voortgang boekt en eindigt
 
 Na elk segment controleert de server de voortgang:
 
 - **Voortgang geboekt:** het volgende segment start.
-- **Wacht op een ingestelde wekbeurt** (schema, bewaking, vraag of gedelegeerd ticket): het doel wacht erop.
+- **Wacht op een ingestelde wekbeurt** (schema, bewaking of subgesprek): het doel wacht erop.
 - **Geen voortgang (3 achter elkaar):** pauzeert (*Geen voortgang in de laatste segmenten*).
 - **Mislukt (3 achter elkaar):** laat het doel mislukken.
 - **Een persoon gevraagd:** pauzeert (**Heeft een persoon nodig**).
@@ -41,7 +41,7 @@ Na elk segment controleert de server de voortgang:
 Wanneer de agent `complete_goal` aanroept met bewijs:
 
 1. **Checks worden uitgevoerd** in een sandbox (nooit op de kale host; als er geen sandbox bestaat, wacht het doel op een persoon).
-2. **Een reviewer beoordeelt** het resultaat (de checker van het doel, de checker van de ruimte of de agent zelf; zelfreview wordt gemarkeerd als **Door zichzelf geverifieerd**). Een checker bij een andere provider voorkomt blinde vlekken.
+2. **Een reviewer beoordeelt** het resultaat (de checker van het doel, anders die van de ruimte, anders het eigen model van het gesprek; zelfreview wordt gemarkeerd als **Door zichzelf geverifieerd**). Een checker bij een andere provider voorkomt blinde vlekken.
 3. **Oordeel:** *Klaar* voltooit het doel. *Niet klaar* stuurt bevindingen terug naar de agent (na 3 afwijzingen of een onzeker oordeel wacht het doel op jou).
 
 ## Volgen, besturen en regels zonder toezicht
@@ -55,7 +55,7 @@ Volg de voortgang op de kaart **Doelen** in het paneel **Algemeen**, op het voll
 
 ## Verbeteringen na een doel
 
-Na geslaagde verificatie (of bij `/refine`) kan een korte review met alleen-lezen rechten (max `$1`) geheugenfeiten, beleid, agentnotities of skill-wijzigingen voorstellen onder **Instellingen → Werkruimte → Geheugen → Verbeteringen**. Er verandert niets totdat het wordt geaccepteerd (skill-wijzigingen en werkruimtebeleid vereisen een beheerder; skill-wijzigingen vereisen eerst een evaluatie).
+Na geslaagde verificatie (of bij `/refine`) kan een korte review met alleen-lezen rechten (max `$1`) voorstellen doen voor geheugenfeiten, beleid of bewerkingen van skills onder **Instellingen → Werkruimte → Geheugen → Verbeteringen**. Er verandert niets totdat het wordt geaccepteerd (bewerkingen van skills en beleid voor de werkruimte vereisen een beheerder; bewerkingen van skills vereisen eerst een evaluatie).
 
 Doelen kunnen ook binnen pipelines draaien met de stap **Pursue a goal** (`goal.pursue`).
 

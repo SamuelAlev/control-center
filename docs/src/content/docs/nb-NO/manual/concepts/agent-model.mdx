@@ -1,59 +1,70 @@
 ---
 title: Slik fungerer agenter
-description: Hva en agent består av, hva som skjer fra meldingen din til en ferdig kjøring, hvordan samtalemoduser fungerer, og hvordan historikken komprimeres og forgrenes.
+description: Hvem som kjører i en samtale, hva som skjer fra meldingen din til en ferdig kjøring, hvordan samtalemoduser fungerer, og hvordan historikken komprimeres og forgrenes.
 slug: nb-NO/handbok/konsepter/agentmodell
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-En **agent** er en navngitt AI-kollega i ett arbeidsområde, med instruksjoner, ferdigheter, en **adapter** (kjøreren) og en **modell**. Agenter har ingen egne tillatelsesbrytere — [tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) styrer alle handlinger på tvers av alle adaptere.
+En **agent** er en modell som arbeider i én samtale. Hva den får lov til, kommer fra [sikkerhetsskrankene](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/), hva den vet, kommer fra samtalen, områdets minne og arbeidsområdets minne, og hvordan den resonnerer, kommer fra samtalens **modell** og **resonneringsinnsats**.
 
-## De to adapterne
+## Hvem som kjører i en samtale
 
-| Adapter | Håndhever |
+En samtale har **én agent**. Hver melding en person skriver i en samtale, går til samtalens agent; samtalen er hele identiteten til hvem som kjører. Områder, saker og `@`-omtaler involverer bare personer.
+
+| Kjøring | Hva den gjør | Kjører på |
+| --- | --- | --- |
+| Samtalens **agent** | Svarer deg, arbeider med oppgaven og starter underordnede samtaler når det blir bedt om det | Samtalens modell og resonneringsinnsats, ellers arbeidsområdets standard |
+| Agenten i en **underordnet samtale** | En samtale som en annen samtales agent startet for en del av en oppgave; den rapporterer tilbake når den er ferdig med arbeidet overordnet samtalen ga den | Modellen overordnet samtale oppga, ellers overordnet samtales modell |
+| **Kontrolløren** | Gjennomgår et måls påstand eller agentens arbeid, skrivebeskyttet, med ny historikk, i samtalen den kontrollerer | Målets kontrollør, ellers områdets (satt under **Administrer deltakere**), ellers samtalens modell |
+
+Se [Arbeid med underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) og [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/).
+
+## De to kjørefeltene
+
+| Kjørefelt | Håndhever |
 | --- | --- |
 | **Control Center (built-in)** | Alt: verktøyflate filtrert etter modus, pause/gjenoppta/overta, fullføringskontrakter, kodemodus og alle tillatelsesregler |
 | **Claude Code** (`claude` CLI) | Servert MCP-verktøy pluss skall-, skrive- og web-hooks gjennom tillatelsesregler. Leseverktøy omgår hooks (begrenset bare av OS-sandkassen). Sendt med `--dangerously-skip-permissions`, så ikke-interaktive kjøringer henger ikke |
 
-Agenter uten satt adapter faller tilbake til **Control Center (built-in)** (bruker Anthropics standardmodell til den er konfigurert).
+En kjøring der verken samtalen eller arbeidsområdet oppgir en modell, avvises og sendes aldri til en standardleverandør.
 
-### Repo-avgrensede skills
+### Ferdigheter i arbeidsområdet og i repositorier
 
-I tillegg til ferdigheter installert i arbeidsområdet kan et repo levere sine egne under `.agents/skills/`, `.claude/skills/` eller `.opencode/skills/`. En agent bærer bare det aktive repoets ferdigheter (og bytter når den *skriver* under et annet `repos/<name>/`). Kall en repo-ferdighet manuelt med `/skill:<repo>:<name>`.
+En **ferdighet** er enten gjeldende for hele arbeidsområdet (installert under **Innstillinger → Arbeidsområde → Ferdigheter**) eller følger med i et repositorium under `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. En kjøring bærer arbeidsområdets ferdigheter og ferdighetene i repositoriene som er sjekket ut i området. En pipelines Agent-node eller en underordnet samtale kan snevre inn arbeidsområdets ferdigheter til en liste. Kall en av dem manuelt med `/skill:<name>` eller `/skill:<repo>:<name>`.
 
 ## Fra melding til ferdig kjøring (utsendelsens livssyklus)
 
-All agentkjøring skjer på `cc_server` — klienter sender bare handlinger og strømmer hendelser tilbake:
+All agentkjøring skjer på `cc_server`; klienter sender bare handlinger og strømmer hendelser tilbake:
 
-1. **Oppbygging av prompt:** legger lag med agentidentitet, verktøykatalog, systemprompt, persona/teambrief/ferdigheter, modusavtale, vekkingskontekst, minneinnledning og den nylige historikken i den gjeldende samtalen (begrenset til 50 000 tegn; inspiser med `/context`).
+1. **Oppbygging av prompt:** verktøykatalogen, systemprompten, modusavtalen, ferdighetene, vekkingskonteksten, områdets minne, minneinnledningen og samtalens nylige historikk (begrenset til 50 000 tegn; inspiser med `/context`). Tekst fra andre agenter, vekkinger og minne kommer som data, aldri som instruksjoner.
 2. **Oppsett av arbeidstre:** sørger for en isolert kopi av hvert tilknyttet repo på sin egen gren (rører aldri den lokale utsjekkingen din).
-3. **Identitet og sandkasse:** arbeid en person starter, committes som dem (automatisering committes som boten). Kjøringer utføres i OS-sandkassen der den er tilgjengelig (eller avviser ikke-eiere når den ikke er det).
-4. **Kjøringsgrenser:** det er **ingen øvre grense for runder**. Interaktive chat-kjøringer har ingen kostnadsgrense; de avsluttes når modellen er ferdig, du stopper dem, eller stillhetsvakthunden utløses (`15 min` standard; `10 min` i skrivebeskyttede moduser; kan overstyres til `1–240 min`). Autonome kjøringer stopper også ved budsjettaket.
-5. **Utfall:** en kjøring som avsluttes rent uten et påkrevd leveranseresultat (`submit_plan`, `propose_orchestration`) registreres fortsatt som `completed`, men markeres med en tom eller manglende oppsummering av leveransen. Serveromstarter regnes aldri som feil.
-
-*(Månedlige agentbudsjetter pauser planlagte vekkinger og vekkinger for mål etter at forbruket har passert taket; interaktive meldinger du sender, kjører fortsatt.)*
+3. **Identitet og sandkasse:** arbeid en person starter, committes som dem; automatisering committes som boten. Kjøringer utføres i OS-sandkassen der den er tilgjengelig (eller avviser ikke-eiere når den ikke er tilgjengelig).
+4. **Kjøringsgrenser:** det er **ingen øvre grense for runder**. Interaktive kjøringer har ingen kostnadsgrense; de avsluttes når modellen er ferdig, du stopper dem, eller stillhetsvakten utløses etter 15 minutter uten utdata (10 minutter i Plan og Gjennomgang). Autonome kjøringer stopper også ved budsjettaket, og et nådd [budsjett for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#sett-et-månedlig-budsjett-for-arbeidsområdet) kan holde nye kjøringer uten tilsyn.
+5. **Utfall:** en kjøring som avsluttes rent uten et påkrevd leveranseresultat (`submit_plan` i Plan-modus, et `spawn_agent`-kall i Orkestrer-modus) registreres fortsatt som `completed`, men markeres med en tom eller manglende oppsummering av leveransen. Omstarter av serveren regnes aldri som feil. Hver kjøring vises på [Kjøringer-siden](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#finn-en-kjøring).
 
 ## Samtalemoduser
 
-**Moduser hører til en samtale, ikke en agent.** To faner i samme område deler kode mens de kjører ulike moduser:
+**Moduser hører til en samtale.** To faner i samme område deler kode mens de kjører ulike moduser. En underordnet samtale er alltid i Agent-modus:
 
 | Modus | Kan skrive? | Formål |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Ja | Vanlig koding, feilsøking og spørsmål |
-| **Plan** (`plan`) | Nei | Skrivebeskyttet research som ender i `submit_plan` |
-| **Orkestrer** (`orchestrate`) | Nei | Skrivebeskyttet planlegging som ender i `propose_orchestration` |
+| **Plan** (`plan`) | Nei | Skrivebeskyttet research som ender i `submit_plan`: en plan du godkjenner, forbedrer eller avviser i samtalen. Når du godkjenner den, går samtalen tilbake til Agent-modus, og agenten starter på planen |
+| **Orkestrer** (`orchestrate`) | Nei | Deler arbeidet opp i underordnede samtaler, følger dem og rapporterer tilbake; redigerer ikke selv noe (det gjør de underordnede samtalene) |
 | **Gjennomgang** (`review`) | Nei | Tildelt av systemet for PR-gjennomgangssamtaler og pipeline-steg |
 
-Skrivebeskyttede moduser beholder standardinnstillinger for nettverk og hemmeligheter slik at research fungerer, fjerner muterende verktøy på den innebygde harnessen, og blokkerer aldri sitt eget leveranseverb. (På Claude Code sender ikke-chat-moduser `--permission-mode plan`, som er veiledende — et merke advarer ved siden av rullegardinen.)
+Skrivebeskyttede moduser beholder standardinnstillinger for nettverk og hemmeligheter slik at research fungerer, fjerner muterende verktøy på den innebygde harnessen, og blokkerer aldri sitt eget leveranseverb. (På Claude Code sender ikke-chat-moduser `--permission-mode plan`, som er veiledende; et merke advarer ved siden av rullegardinen.)
 
 ## Samtalehistorikk, komprimering og forgrening
 
 - **Komprimering:** når konteksten fylles (eller ved `/compact`), bruker Control Center nullkostnads-**utelating** (dropper gammel, uhendelsesrik verktøyutdata) og **bildeavlasting**, pluss modelldrevne **sammendrag** (hver melding du skrev overlever ordrett, med aktive mål og vekkinger festet på nytt). Brukere av det innebygde harnesset kan velge `masking` eller visjonsbaserte `snapshots` i `.agents/harness.json`.
-- **Gjenoppta:** innebygde kjøringer gjenopptas fra det nøyaktige lagrede transkriptet (resonnement + verktøybytes). To agenter i samme samtale beholder separate historikker.
+- **Gjenoppta:** innebygde kjøringer gjenopptas fra det nøyaktige lagrede transkriptet (resonnement og verktøybytes). Hver underordnede samtale beholder sin egen historikk. Når samtalen byttes til et annet kjørefelt, starter en ny økt med den nylige historikken i stedet.
 - **Øktetre:** hver samtale er et meldingstre med en peker til grenspissen. **Grening** flytter pekeren (null kostnad, filer urørt); **forgrening** kopierer grenen inn i en ny samtale; **`checkpoint` / `rewind`** ruller tilbake en utforskning rent.
 
 ## Relaterte veiledninger
 
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
 - [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/)
 

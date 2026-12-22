@@ -11,6 +11,7 @@ import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/services/slugify.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/environments/domain/ports/worktree_task_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_stack_repository.dart';
 import 'package:cc_domain/features/settings/domain/services/branch_template_resolver.dart';
@@ -62,12 +63,22 @@ class SpaceCheckoutScope {
   final Map<String, String> repoBranches;
 }
 
+/// The directory a space checks [repo] out under (`<spaceRoot>/repos/<name>`):
+/// the slug of its forge name, else of its display name, else its id. The
+/// skill catalogs map these names back to repository ids.
+String repoWorktreeDirName(Repo repo) {
+  final display = repo.remoteName.isNotEmpty ? repo.remoteName : repo.name;
+  final slug = slugify(display);
+  return slug.isEmpty ? repo.id : slug;
+}
+
 /// Concrete [RepoWorkspaceProvisionerPort]: sets up the per-SPACE root
-/// (shared `repos/` + a per-agent overlay cwd) and provisions/destroys isolated
+/// (shared `repos/` + an overlay cwd per conversation and run role) and
+/// provisions/destroys isolated
 /// CoW worktrees via [RepoIsolationPort], persisting them in [IsolatedRepoRepository].
 ///
 /// Idempotent: re-dispatching into the same space reuses existing worktrees and
-/// the per-agent overlay, and every conversation in that space works in the one
+/// the conversation's overlay, and every conversation in that space works in the one
 /// checkout. Best-effort: a failure to provision one repo is logged and does not
 /// block dispatch (the agent still gets a working directory).
 class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
@@ -200,9 +211,8 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
     final SpaceWorkspaceRequest(
       :workspaceId,
       :spaceId,
-      :agentSlug,
       :conversationId,
-      :agentConfigDir,
+      :runRole,
       :ticketId,
       :ticketKey,
       :ticketTitle,
@@ -321,16 +331,16 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
         }
       }
 
-      // Build the per-agent overlay cwd (AGENTS.md + .agents + repos symlinks)
-      // and return it. Two agents in the same space — or one agent in two of
-      // its conversations — get distinct overlays that share `repos/`. The
-      // derived `.mcp.json` is NOT created here — cc_server writes it into the
-      // cwd at dispatch time.
+      // Build the run's overlay cwd (its `repos` symlink) and return it.
+      // Every conversation, and the checker of one, gets its own overlay;
+      // all of them share `repos/`.
       return SpaceWorkspaceReady(
         await _ensureAgentOverlay(
           spaceRoot: spaceRoot,
-          overlayName: agentOverlayDirName(agentSlug, conversationId),
-          agentConfigDir: agentConfigDir,
+          overlayName: conversationOverlayDirName(
+            conversationId,
+            role: runRole ?? RunRole.agent,
+          ),
         ),
       );
     } on CancelledException {
@@ -357,15 +367,19 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
     }
   }
 
-  /// Builds (idempotently, type-aware) the per-agent overlay at
-  /// `<spaceRoot>/agents/<overlayName>/` and returns its path as the cwd. Creates
-  /// three symlinks: `AGENTS.md` + `.agents` → the agent's global config dir
-  /// (when known) and `repos → ../../repos` (the space's shared worktrees,
-  /// resolved via the shared rw sandbox mount).
+  /// Creates (or reuses) the overlay directory
+  /// `<spaceRoot>/agents/<overlayName>/` and returns its path as the cwd, with
+  /// one symlink: `repos → ../../repos` (the space's shared worktrees,
+  /// resolved via the shared rw sandbox mount). The run's skills are linked
+  /// into its `.agents/skills` by the dispatch.
+  ///
+  /// The overlay's `AGENTS.md` is removed (the run's projection writes a
+  /// fresh one), and so is a `.agents` symlink, which would point at a
+  /// folder other spaces share: the run's skill links land in this overlay
+  /// alone.
   Future<String> _ensureAgentOverlay({
     required String spaceRoot,
     required String overlayName,
-    String? agentConfigDir,
   }) async {
     final overlayDir = Directory(
       p.join(spaceRoot, kAgentOverlaysDirName, overlayName),
@@ -383,18 +397,19 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
       p.join('..', '..', 'repos'),
     );
 
-    if (agentConfigDir != null && agentConfigDir.isNotEmpty) {
-      final agentMd = p.join(agentConfigDir, 'AGENTS.md');
-      if (File(agentMd).existsSync()) {
-        await _ensureSymlink(p.join(overlayDir.path, 'AGENTS.md'), agentMd);
-      }
-      final agentSkills = Directory(p.join(agentConfigDir, '.agents'));
-      if (agentSkills.existsSync()) {
-        await _ensureSymlink(
-          p.join(overlayDir.path, '.agents'),
-          agentSkills.path,
-        );
-      }
+    // The overlay's `AGENTS.md` is composed for each run (the repository
+    // skill projector writes it); what an earlier run of this overlay left
+    // must not reach this one, a review least of all. Only runs of this
+    // conversation and role work here, one at a time (the path lock).
+    final agentsMd = p.join(overlayDir.path, 'AGENTS.md');
+    if (FileSystemEntity.isLinkSync(agentsMd)) {
+      await Link(agentsMd).delete();
+    } else if (File(agentsMd).existsSync()) {
+      await File(agentsMd).delete();
+    }
+    final dotAgents = p.join(overlayDir.path, '.agents');
+    if (FileSystemEntity.isLinkSync(dotAgents)) {
+      await Link(dotAgents).delete();
     }
 
     return overlayDir.path;
@@ -506,7 +521,7 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
           ).resolve(type: branchType, ticketKey: ticketKey, title: ticketTitle)
         : spaceScratchBranch(spaceId);
 
-    final name = slugify(repoName).isEmpty ? repo.id : slugify(repoName);
+    final name = repoWorktreeDirName(repo);
 
     final fetchUrl = repo.hasForgeRemote && repo.forge == ForgeHost.github
         ? 'https://${repo.forge.gitHost}/${repo.remoteOwner}/${repo.remoteName}.git'
@@ -659,6 +674,33 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
   }
 
   @override
+  Future<void> removeConversationOverlays({
+    required String workspaceId,
+    required String spaceId,
+    required String conversationId,
+  }) async {
+    if (workspaceId.isEmpty || spaceId.isEmpty) {
+      return;
+    }
+    final agents = p.join(
+      await _filesystem.spaceDir(workspaceId, spaceId),
+      kAgentOverlaysDirName,
+    );
+    for (final role in RunRole.values) {
+      final name = conversationOverlayDirName(conversationId, role: role);
+      if (name == kSpaceOverlayDirName) {
+        return;
+      }
+      final overlay = p.join(agents, name);
+      if (FileSystemEntity.typeSync(overlay, followLinks: false) ==
+          FileSystemEntityType.directory) {
+        // Dart deletes a link inside (the overlay's `repos`) as a link.
+        await Directory(overlay).delete(recursive: true);
+      }
+    }
+  }
+
+  @override
   Future<void> releaseSpaceReposOutside({
     required String workspaceId,
     required String spaceId,
@@ -687,8 +729,7 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
       mode: WorktreeReleaseMode.teardownEnvironment,
     );
     // Destroying the worktree rows leaves the space dir behind — the
-    // per-agent overlays (with their token-bearing `.mcp.json`) and the empty
-    // repos/ tree. Remove the whole space dir for every workspace the
+    // per-conversation overlays and the empty repos/ tree. Remove the whole space dir for every workspace the
     // space touched. The workspaceId isn't a parameter here, so source it
     // from the rows we just tore down.
     for (final workspaceId in rows.map((r) => r.workspaceId).toSet()) {
@@ -696,10 +737,41 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
     }
   }
 
+  /// Deletes the overlays of [workspaceId]'s spaces that predate per-conversation
+  /// overlays (`spaces/*/agents/<slug>--<conversation>`): nothing names them
+  /// any more. Only the overlay directories go (their `repos` link is
+  /// removed, never followed); the shared worktrees stay. Best-effort, run
+  /// once at boot. Returns how many it removed.
+  Future<int> removeLegacyOverlays(String workspaceId) async {
+    var removed = 0;
+    try {
+      final spaces = Directory(await _filesystem.spacesDir(workspaceId));
+      if (!spaces.existsSync()) {
+        return 0;
+      }
+      for (final space in spaces.listSync(followLinks: false)) {
+        final agents = Directory(p.join(space.path, kAgentOverlaysDirName));
+        if (space is! Directory || !agents.existsSync()) {
+          continue;
+        }
+        for (final overlay in agents.listSync(followLinks: false)) {
+          if (overlay is Directory && p.basename(overlay.path).contains('--')) {
+            await overlay.delete(recursive: true);
+            removed++;
+          }
+        }
+      }
+    } on Object catch (e) {
+      CcInfraLog.warning('legacy overlay cleanup failed for $workspaceId: $e');
+    }
+    return removed;
+  }
+
   /// Removes the space working dir (`<ws>/spaces/<spaceId>/`)
-  /// after its worktrees are destroyed, so the per-agent overlays and their
-  /// token-bearing `.mcp.json` files don't linger on disk (secret hygiene +
-  /// unbounded disk growth across deleted spaces). Best-effort.
+  /// after its worktrees are destroyed, so its per-conversation overlays do
+  /// not linger on disk (unbounded growth across deleted spaces). A run's
+  /// MCP secret never rests there (it is under the data directory's
+  /// `run-mcp`, removed when the run ends). Best-effort.
   Future<void> _removeSpaceDir(String workspaceId, String spaceId) async {
     if (workspaceId.isEmpty || spaceId.isEmpty) {
       return;
@@ -746,7 +818,7 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
     final rows = await _registry.watchForWorkspace(workspaceId).first;
     var reaped = 0;
     // Spaces whose worktrees we tore down here — their space dir (the
-    // per-agent overlays and their token-bearing `.mcp.json`) goes with them.
+    // conversations' overlays) goes with them.
     final orphanedSpaces = <String>{};
     for (final row in rows) {
       // Two staleness signals. The directory vanishing is the original one.
@@ -812,8 +884,8 @@ class RepoWorkspaceProvisioner implements RepoWorkspaceProvisionerPort {
   ///
   /// The registry sweep above only sees spaces that still have worktree rows.
   /// A space whose rows were already reaped (or that never provisioned a
-  /// repo) leaves its folder behind — per-agent overlays, `.mcp.json` secrets,
-  /// an empty `repos/` — with nothing pointing at it. Returns the count removed.
+  /// repo) leaves its folder behind — conversation overlays and an empty
+  /// `repos/` — with nothing pointing at it. Returns the count removed.
   Future<int> _sweepOrphanSpaceDirs(String workspaceId) async {
     final exists = _spaceExists;
     if (exists == null) {

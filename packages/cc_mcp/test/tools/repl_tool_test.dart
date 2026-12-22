@@ -80,7 +80,7 @@ void main() {
 
   test('is refused without a run grant', () async {
     final result = await call(
-      const McpCallScope(workspaceId: 'ws-own', agentId: 'agent-1'),
+      const McpCallScope(workspaceId: 'ws-own'),
     );
     expect(result['isError'], isTrue);
     expect(text(result), contains('agent run'));
@@ -110,7 +110,6 @@ void main() {
     expect(request.parentToolCallId, 'toolu_abc');
     expect(request.surface, CodeExecutionSurface.mcp);
     expect(request.conversationId, 'conv-1');
-    expect(request.agentId, 'agent-1');
     expect(request.spaceId, 'sp-1');
     expect(request.code, 'return 1');
     expect(request.description, 'Count things');
@@ -198,10 +197,9 @@ void main() {
   });
 
   test('passes no conversation that is only the dispatch id', () async {
-    await call(runScope(conversationId: 'dispatch-1', agentId: null));
+    await call(runScope(conversationId: 'dispatch-1', handle: null));
     final request = executions.requests.single;
     expect(request.conversationId, isNull);
-    expect(request.agentId, isNull);
   });
 
   test('its scripts\' calls go through the dispatcher, with the origin the '

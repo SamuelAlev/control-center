@@ -3,7 +3,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.da
 import 'package:cc_domain/features/pipelines/domain/services/cron_schedule.dart';
 import 'package:cc_domain/features/pipelines/domain/services/schedule_spec.dart';
 
-/// A rule that produces wakes for one agent in one conversation
+/// A rule that produces wakes for the agent of one root conversation
 /// (`wake_rules`): a schedule (`/loop`, `/schedule`, `wake_me` with a time)
 /// or a watch (`wake_me` with `on:<event>`).
 ///
@@ -16,8 +16,8 @@ import 'package:cc_domain/features/pipelines/domain/services/schedule_spec.dart'
 /// same arithmetic as a pipeline's scheduled trigger.
 class WakeRule implements ScheduleSpec {
   /// Creates a rule. Every time is kept in UTC, and [nextFireAt] as a slot
-  /// (whole seconds, [wakeSlotOf]). Throws [ArgumentError] for an empty id
-  /// or target, a [note] over [maxNoteLength], a non-positive cost cap or
+  /// (whole seconds, [wakeSlotOf]). Throws [ArgumentError] for an empty id,
+  /// a [note] over [maxNoteLength], a non-positive cost cap or
   /// run cap, a negative counter, an [expiresAt] not after [createdAt], a
   /// [nextDelaySeconds] outside the self-paced range or on another trigger,
   /// or a status and end reason that disagree (only an ended rule has one).
@@ -26,7 +26,6 @@ class WakeRule implements ScheduleSpec {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.trigger,
     required this.note,
     this.deliver = WakeDeliver.run,
@@ -61,7 +60,6 @@ class WakeRule implements ScheduleSpec {
       (workspaceId, 'workspaceId'),
       (spaceId, 'spaceId'),
       (conversationId, 'conversationId'),
-      (agentId, 'agentId'),
     ]) {
       if (value.isEmpty) {
         throw ArgumentError.value(value, name, 'must not be empty');
@@ -151,9 +149,6 @@ class WakeRule implements ScheduleSpec {
 
   /// Target conversation.
   final String conversationId;
-
-  /// Target agent.
-  final String agentId;
 
   /// When it fires.
   final WakeTrigger trigger;
@@ -282,7 +277,6 @@ class WakeRule implements ScheduleSpec {
     String? workspaceId,
     String? spaceId,
     String? conversationId,
-    String? agentId,
     WakeTrigger? trigger,
     String? note,
     WakeDeliver? deliver,
@@ -319,7 +313,6 @@ class WakeRule implements ScheduleSpec {
     workspaceId: workspaceId ?? this.workspaceId,
     spaceId: spaceId ?? this.spaceId,
     conversationId: conversationId ?? this.conversationId,
-    agentId: agentId ?? this.agentId,
     trigger: trigger ?? this.trigger,
     note: note ?? this.note,
     deliver: deliver ?? this.deliver,
@@ -358,7 +351,6 @@ class WakeRule implements ScheduleSpec {
           workspaceId == other.workspaceId &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
-          agentId == other.agentId &&
           trigger == other.trigger &&
           note == other.note &&
           deliver == other.deliver &&
@@ -390,7 +382,6 @@ class WakeRule implements ScheduleSpec {
     workspaceId,
     spaceId,
     conversationId,
-    agentId,
     trigger,
     note,
     deliver,
@@ -419,6 +410,6 @@ class WakeRule implements ScheduleSpec {
 
   @override
   String toString() =>
-      'WakeRule($id, ${trigger.kind} for $agentId in $conversationId, '
+      'WakeRule($id, ${trigger.kind} in $conversationId, '
       '${status.wire})';
 }

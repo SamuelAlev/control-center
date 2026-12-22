@@ -1,5 +1,11 @@
-import 'package:cc_domain/cc_domain.dart' show NotFoundException;
+import 'package:cc_domain/cc_domain.dart'
+    show
+        ConversationArchivedException,
+        NotFoundException,
+        SpaceArchivedException;
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_host/cc_host.dart' show RepoOpContext;
 
 /// The conversation (stream) a caller means within [spaceId]: the one it
 /// named ([supplied]), or the space's standing conversation when it named
@@ -45,4 +51,35 @@ Future<String> resolveSpaceConversation(
     spaceId: spaceId,
   );
   return conversation.id;
+}
+
+/// A person's message write that goes straight to the store
+/// (`messaging.sendMessage`) stores nothing in an archived space
+/// ([SpaceArchivedException]: without a conversation it would land in the
+/// space's newest archived root) or in the archived conversation its
+/// `conversation_id` names ([ConversationArchivedException]), as
+/// `MessagingService.sendUserMessage` refuses. Call it after the space and
+/// conversation gates.
+Future<void> refuseArchivedMessageTarget(
+  RepoOpContext ctx,
+  String spaceId, {
+  required MessagingRepository messaging,
+  required ConversationRepository? conversations,
+}) async {
+  final workspaceId = ctx.workspaceId!;
+  if ((await messaging.getSpaceById(workspaceId, spaceId))?.archivedAt !=
+      null) {
+    throw const SpaceArchivedException();
+  }
+  final named = ctx.args['conversation_id'];
+  if (named is! String || named.isEmpty || conversations == null) {
+    return;
+  }
+  final conversation = await conversations.getById(
+    workspaceId: workspaceId,
+    conversationId: named,
+  );
+  if (conversation?.isArchived ?? false) {
+    throw const ConversationArchivedException();
+  }
 }

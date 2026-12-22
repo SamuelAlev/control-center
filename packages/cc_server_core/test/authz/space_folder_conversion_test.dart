@@ -62,10 +62,7 @@ void main() {
       rebac: tuples,
       engine: RebacEngine(
         repository: tuples,
-        membership: ServerRebacMembershipLookup(
-          members: members,
-          agents: DaoAgentRepository(dbs),
-        ),
+        membership: ServerRebacMembershipLookup(members: members),
       ),
       messaging: messaging,
       isMember: (workspaceId, userId) async =>
@@ -97,7 +94,7 @@ void main() {
       );
 
   Future<String> space(String name, {required String by}) async =>
-      (await messaging.createSpace(ws, name, const [], createdByUserId: by)).id;
+      (await messaging.createSpace(ws, name, createdByUserId: by)).id;
 
   test('the order the person kept becomes their arrangement', () async {
     final one = await space('one', by: ann);

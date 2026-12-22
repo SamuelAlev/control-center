@@ -2,7 +2,7 @@
 title: Кроки конвеєра та події домену
 description: Типи кроків, бібліотека вузлів, 34 ключі тіла, статуси запусків, поля конфігурації, події тригерів і змінні корисного навантаження.
 slug: uk-UA/керівництво/довідка/кроки-конвеєра
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Типи кроків (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Повертає ключ маршруту; спрацьовує лише відповідне вихідне ребро `routeKey`, інші пропускає |
 | `forEach` | Плануються як `listen`; `flow.forEach` надсилає один раз з об’єднаними промптами елементів |
 | `terminal` | Сигнальний вузол завершення (додається редактором автоматично) |
+| `resource` | Визначення, яке читають інші кроки (вузол агента). Ніколи не плануються, без тригерів і без рядка запуску кроку |
 
 ## Бібліотека вузлів
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Опублікувати коментар PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Рецензент / Власний / Консолідувати | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Досягати цілі | `listen` | `goal.pursue` |
+| `agent.definition` | Агент | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Опублікувати в просторі / Надіслати сповіщення | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Маршрутизатори (перемикач / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Розподіл команди | `listen` | `team.dispatch` |
 | `human.gate` | Шлюз схвалення | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Для кожного / Виклик підконвеєра | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Очистити робочі дерева | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Конфігурація ключових тіл кроків
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Виконується в пісочниці ОС хоста (`<cc_root>/pipelines/<runId>/`); лише читання `GH_TOKEN`, якщо задано `repo_full_name`; записує `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Публікує `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Збирає `submit_output`; завершується з помилкою на нерозв’язаному `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Звільнений від 24-годинного тайм-ауту призупинення.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Публікує `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Пов’язаний через свій єдиний вихідний порт із вхідним агентом вузлів, що запускають агентів; ніколи не під’єднується до потоку.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Збирає `submit_output`; завершується з помилкою на нерозв’язаному `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Звільнений від 24-годинного тайм-ауту призупинення.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) або `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** читає `repo_full_name`, `pr_number` (лише корисне навантаження тригера), `consolidated_findings` або `extras.message` (згадки `@` нейтралізуються).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (типово `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (один об’єднаний запит).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (типово `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (одне об’єднане надсилання).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (без саморекурсії).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** очищають застарілі робочі дерева (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` або повне очищення), створюють або обрізають резервні копії (`extras.retentionDays`, типово 30), індексують дерево tree-sitter, сканують навички.
-- **Внутрішні тіла:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Внутрішні тіла:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Статуси запусків і кроків, результати та конфігурація
 
-- **Статуси:** `Pending`, `Queued` (обмеження одночасності), `Running`, `Suspended` (ліміт 24 год, крім схвалень оркестрації та цілей), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Статуси:** `Pending`, `Queued` (обмеження одночасності), `Running`, `Suspended` (ліміт 24 год, крім цілей), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Фабрики `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (ідентифікатори пов’язаних вузлів агента, у порядку), `agent` (вбудований `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Визначення агента:** вузлу, що запускає агента, потрібен щонайменше один пов’язаний вузол агента або вбудований `agent` (`agentMissing`); посилання має вказувати на вузол агента (`agentRefInvalid`). Інструкції — це пов’язані промпти в порядку зв’язування, потім вбудований; навички — їхнє об’єднання (якщо не задано жодної, пропонуються всі навички); модель і зусилля — вбудовані, інакше з першого пов’язаного вузла, який їх задає, інакше типові налаштування робочого простору.
 
 ## Події домену тригерів (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | Відкрито зовнішній PR | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR опубліковано | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Змінено статус PR *(фільтрується)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR злито | `PrMerged` | `pr_id`, `agent_id` |
+| | PR злито | `PrMerged` | `pr_id` |
 | | Змінено head PR | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Рев’ю застаріло | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Тікети** | Тікет створено | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Дивіться також
 
 - [Конвеєри та тригери](/uk-UA/керівництво/практичні-посібники/створити-конвеєр/)
-- [Тікети, конвеєри й оркестрація](/uk-UA/керівництво/поняття/тікети/)
-- [Конфігурація агента та життєвий цикл тікета](/uk-UA/керівництво/довідка/конфігурація-агента/)
+- [Тікети, конвеєри та дочірні розмови](/uk-UA/керівництво/поняття/тікети/)
+- [Налаштування запуску, дочірні розмови та життєвий цикл тікета](/uk-UA/керівництво/довідка/конфігурація-агента/)

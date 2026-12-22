@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_harness/context.dart' show ToolCallForms;
 import 'package:cc_harness/loop.dart' show SteeringQueue;
 import 'package:cc_infra/cc_infra.dart' show DispatchSession;
@@ -16,14 +17,15 @@ abstract class SteeringSessionView {
   /// turn writes it to its open stdin.
   bool get acceptsSteering;
 
-  /// The session's workspace, when scoped.
-  String? get workspaceId;
+  /// The session's workspace.
+  String get workspaceId;
 
   /// The conversation the session was dispatched into.
-  String? get conversationId;
+  String get conversationId;
 
-  /// The agent the session runs: a wake reaches only its own agent's run.
-  String? get agentId;
+  /// What the session's run does in [conversationId] (its agent, or a
+  /// checker): a wake reaches only a run of its own role.
+  RunRole get runRole;
 
   /// The space the session was dispatched into.
   String? get spaceId;

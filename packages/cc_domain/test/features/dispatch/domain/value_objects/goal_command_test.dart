@@ -1,6 +1,3 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/goal_checker_choice.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_unattended_policy.dart';
@@ -13,16 +10,6 @@ Matcher _refused(String fragment, {String kind = goalCommandInvalidKind}) =>
           .having((e) => e.code, 'code', kind)
           .having((e) => e.message, 'message', contains(fragment)),
     );
-
-Agent _agent(String id, String name) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/agents/$id.md',
-  workspaceId: 'ws-1',
-  skills: AgentSkills(const []),
-  createdAt: DateTime.utc(2026),
-);
 
 void main() {
   group('flags', () {
@@ -51,14 +38,14 @@ void main() {
     test('every flag before the objective', () {
       final command = GoalCommand.parse(
         '--max 4 --budget \$20 --days 2 --check "fvm flutter test '
-        '--concurrency=2" --check \'make lint\' --checker Mira --fresh '
+        '--concurrency=2" --check \'make lint\' --checker claude-code/opus --fresh '
         '--unattended assume Keep cc_domain green',
       );
       expect(command.objective, 'Keep cc_domain green');
       expect(command.maxRuns, 4);
       expect(command.budgetMicros, 20000000);
       expect(command.days, 2);
-      expect(command.checkerRef, 'Mira');
+      expect(command.checkerRef, 'claude-code/opus');
       expect(command.fresh, isTrue);
       expect(command.unattended, GoalUnattendedPolicy.assume);
       expect(command.contract!.checks, [
@@ -72,14 +59,14 @@ void main() {
       expect(command.contract!.criteria, isEmpty);
     });
 
-    test('--unattended wait; a backticked check and checker name', () {
+    test('--unattended wait; a backticked check and a quoted checker', () {
       final command = GoalCommand.parse(
         'Fix it --unattended wait --check `dart test -r expanded` '
-        '--checker "Code Reviewer"',
+        '--checker "openrouter/anthropic/claude"',
       );
       expect(command.unattended, GoalUnattendedPolicy.wait);
       expect(command.contract!.checks.single.run, 'dart test -r expanded');
-      expect(command.checkerRef, 'Code Reviewer');
+      expect(command.checkerRef, 'openrouter/anthropic/claude');
       expect(command.objective, 'Fix it');
     });
 
@@ -265,13 +252,13 @@ A schema change is needed.''';
         '- `` echo `date` `` (300 s)',
       );
       final command = GoalCommand.parse(
-        'Do it\n\n$section\n\n--checker agent-2 --check "make lint"',
+        'Do it\n\n$section\n\n--checker cc-harness/gpt-5 --check "make lint"',
       );
       expect(command.contract!.checks, [
         ...checks,
         GoalCheck(run: 'make lint'),
       ]);
-      expect(command.checkerRef, 'agent-2');
+      expect(command.checkerRef, 'cc-harness/gpt-5');
       expect(command.objective, 'Do it');
     });
 
@@ -301,54 +288,6 @@ A schema change is needed.''';
         'Write a README with\n```\n## Boundaries\nnone\n```',
       );
       expect(command.contract, isNull);
-    });
-  });
-
-  group('choosing a checker', () {
-    final agents = [
-      _agent('agent-1', 'Ada'),
-      _agent('agent-2', 'Mira'),
-      _agent('agent-3', 'Bo'),
-      _agent('agent-4', 'bo'),
-    ];
-
-    test('by id or by name, ignoring case', () {
-      expect(
-        chooseGoalChecker('agent-2', agents: agents, goalAgentId: 'agent-1').id,
-        'agent-2',
-      );
-      expect(
-        chooseGoalChecker(' mira ', agents: agents, goalAgentId: 'agent-1').id,
-        'agent-2',
-      );
-      expect(
-        chooseGoalChecker('agent-4', agents: agents, goalAgentId: 'agent-1').id,
-        'agent-4',
-      );
-    });
-
-    test('unknown lists the candidates, without the goal agent', () {
-      expect(
-        () => chooseGoalChecker('Zed', agents: agents, goalAgentId: 'agent-1'),
-        _refused(
-          'The checker can be: Bo, bo, Mira.',
-          kind: goalCheckerUnknownKind,
-        ),
-      );
-    });
-
-    test('ambiguous lists the matches with their ids', () {
-      expect(
-        () => chooseGoalChecker('BO', agents: agents, goalAgentId: 'agent-1'),
-        _refused('Bo (agent-3), bo (agent-4)', kind: goalCheckerAmbiguousKind),
-      );
-    });
-
-    test("the goal's own agent is refused", () {
-      expect(
-        () => chooseGoalChecker('Ada', agents: agents, goalAgentId: 'agent-1'),
-        _refused('pursuing this goal', kind: goalCheckerIsGoalAgentKind),
-      );
     });
   });
 }

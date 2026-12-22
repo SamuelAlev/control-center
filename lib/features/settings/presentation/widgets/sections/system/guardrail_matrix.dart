@@ -81,9 +81,7 @@ class _GuardrailMatrixState extends ConsumerState<GuardrailMatrix> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Text(
-          widget.scopeKind == ActionScopeType.agent
-              ? l10n.guardrailNoAgents
-              : l10n.guardrailNoSpaces,
+          l10n.guardrailNoSpaces,
           style: CcTypography.bodySm.copyWith(color: t.textTertiary),
         ),
       );

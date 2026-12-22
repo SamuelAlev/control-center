@@ -98,7 +98,6 @@ class ListPoliciesTool extends McpTool {
                 'domain_name': MemoryDomainScope.bareName(p.domain),
                 'repo': MemoryDomainScope.repoSlugOf(p.domain),
                 'rule': p.rule,
-                'required_role': p.requiredRole?.name,
                 'source_fact_count': p.sourceFactIds.length,
                 'active': p.active,
               },

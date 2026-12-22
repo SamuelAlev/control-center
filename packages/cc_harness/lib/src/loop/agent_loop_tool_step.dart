@@ -609,7 +609,7 @@ Future<HarnessToolResult> _safeExecute(
 ///
 /// Each call gets its OWN cancellation token, linked to the run's: when the
 /// deadline passes, that token is cancelled so a cooperative tool (one that
-/// watches `context.cancel` — bash, web fetch, subagents) actually stops its
+/// watches `context.cancel` — bash, web fetch) actually stops its
 /// work instead of running on after the loop stopped waiting. A tool that
 /// ignores the token still cannot hold the turn: the kernel stops WAITING.
 ///

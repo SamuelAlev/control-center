@@ -1,8 +1,8 @@
 ---
 title: Space dan percakapan
-description: Buat ruang untuk orang dan agen, chat, arahkan agen yang sedang berjalan, sebut rekan tim dengan @, dan cabangkan percakapan.
+description: Buat ruang untuk orang dan agen, chat, arahkan agen yang sedang berjalan, simpan memori space, sebut rekan tim, dan cabangkan percakapan.
 slug: id-ID/panduan-pengguna/panduan-praktis/space
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 **space** adalah ruang tempat Anda, rekan tim, dan agen AI bekerja bersama pada satu topik. Jika Anda melampirkan repositori, space mendapatkan salinan terisolasi sendiri dari setiap repo (di-checkout di bawah `repos/<name>/`) sehingga agen tidak pernah menyentuh file lokal Anda. Biarkan repositori tidak dicentang untuk pekerjaan non-kode seperti spesifikasi, riset, atau perencanaan.
@@ -10,7 +10,7 @@ sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ## Buat space
 
 1. Klik **+** di samping **Ruang** di bilah sisi.
-2. Beri nama space dan secara opsional tambahkan agen serta pilih **Folder**.
+2. Beri nama space dan secara opsional pilih **Folder**.
 3. Di bawah **Repo yang disertakan**, biarkan repo yang dibutuhkan topik ini tetap dicentang (semuanya dicentang secara default; hapus centang semua untuk ruang umum).
 4. Klik **Buat**.
 
@@ -29,9 +29,9 @@ Ketik di kolom pesan lalu tekan Enter.
 - **Perintah slash:** ketik `/` untuk `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`, dan lainnya. Lihat [Perintah slash, pintasan, dan rute](/id-ID/panduan-pengguna/referensi/perintah-slash/).
 - **Edit pesan terkirim:** arahkan kursor ke pesan untuk mengeditnya. Pilih **Kembalikan ke sana** untuk mengembalikan pesan dan perubahan file (dapat dibatalkan), atau **Kirim sebagai pesan baru**.
 
-Saat agen sudah berjalan, teks biasa menjadi **kartu arahan** yang diantrekan dan disisipkan pada batas giliran berikutnya. Klik **Arahkan** untuk mengirimkannya di depan kartu lain, atau **Hentikan dan kirim** (saat tidak ada agen yang dapat menerima arahan) untuk menghentikan dan langsung mengirim. Pesan yang berisi `@mention` atau diawali `/` tidak pernah mengarahkan; pesan tersebut selalu dikirim seperti biasa.
+Setiap pesan yang Anda kirim diteruskan ke agen percakapan tempat Anda menulis, dengan model percakapan (lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)). Saat percakapan sudah berjalan, teks biasa menjadi **kartu arahan** yang diantrekan dan disisipkan pada batas giliran berikutnya. Klik **Arahkan** untuk mengirimnya di depan kartu lain, atau **Hentikan dan kirim** (saat run tidak dapat menerima arahan) untuk menghentikan dan langsung mengirim. Pesan yang diawali `/` tidak pernah mengarahkan.
 
-Untuk menghentikan semua agen dalam percakapan, kosongkan kolom pesan lalu klik tombol **berhenti**. Untuk menghentikan satu agen saja, gunakan tab aktivitasnya atau **Observability → Live**. Penghentian menahan kartu arahan yang tertunda (**Kirim pesan yang ditahan**) dan pengingat (klik chip pengingat di header atau **Lanjutkan semua** di **Umum → Pengingat**).
+Untuk menghentikan agen percakapan, kosongkan kolom pesan dan klik tombol **stop**: run-nya berhenti, begitu pula run setiap [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) yang sedang berjalan atau dalam antrean di bawahnya; setiap anak tetap menganggur dengan apa yang diketahuinya. Untuk menghentikan satu percakapan anak, gunakan **Hentikan** pada barisnya di bagian **Agen** pada panel **Umum**, atau tombol henti di tab miliknya sendiri (lihat [Hentikan atau tutup percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/#hentikan-atau-tutup-percakapan-anak)). Menghentikan menahan kartu arahan yang menunggu (**Kirim pesan yang ditahan**) dan pengingat (klik chip pengingat di header atau **Lanjutkan semua** di **Umum → Pengingat**). Pengingat yang tiba setelah penghentian juga ditahan. Pesan Anda berikutnya di percakapan itu membawa apa yang ditahan penghentian, termasuk laporan anak, ke dalam run-nya; Anda juga dapat melanjutkannya.
 
 ### Persetujuan dan pertanyaan
 
@@ -43,48 +43,74 @@ Untuk menghentikan semua agen dalam percakapan, kosongkan kolom pesan lalu klik 
 
 Dalam run yang Anda mulai, Anda dapat meminta dengan bahasa biasa: *"buat space pribadi untuk refactor penagihan dengan api-server"*, atau meminta untuk mengganti nama/mengarsipkan space, menghentikan/melanjutkan run, atau mengelola pipeline dan jadwal. Agen bertindak dengan izin Anda dan meminta persetujuan (menghapus atau mengubah otomasi tanpa pengawasan selalu meminta setiap kali, tanpa opsi 8 jam).
 
-## Sebut agen dan rekan tim dengan @
+## Simpan memori space
 
-Ketik `@` untuk melengkapi otomatis agen atau rekan tim, atau tulis namanya langsung:
+Sebuah space memiliki satu **memori**: teks Markdown singkat beserta tiket dan dokumen terlampir. Setiap run di dalam space membacanya sebelum dimulai, di setiap percakapan, sehingga apa yang dipelajari satu percakapan sampai ke percakapan berikutnya.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Buka tab **Memori** space (di sebelah **Catatan** dan **Artefak**) dan klik **Tulis memori**, atau **Sunting** setelah ada teks.
+2. Tulis keputusan, konvensi, letak berbagai hal, dan pertanyaan yang masih terbuka di editor Markdown yang sama dengan dokumen (toolbar format, blok `/`, serta tampilan sunting, belah, dan pratinjau), lalu klik **Simpan**; sebelum itu tidak ada yang tersimpan. Hingga 65.536 karakter, dihitung di bawah editor; sebuah run membaca 12.000 karakter pertama.
+3. Klik **Lampirkan** dan pilih hingga 20 tiket atau dokumen ruang kerja. Sebuah run melihat judul, status, dan kutipan singkat dari masing-masing. Klik lampiran untuk membukanya; orang yang dapat menyunting memori juga dapat menghapusnya.
 
-- **Agen:** agen yang disebut otomatis bergabung ke space dan berjalan paralel. Tanpa `@mention`, Control Center memilih responden terakhir, pemilik percakapan, atau agen tingkat atas pertama.
-- **Pencocokan nama:** pencocokan persis atau awalan yang tidak peka huruf besar-kecil (`@arch` cocok dengan `architect`). Sebutan di kolom pesan berhenti pada tanda hubung, titik, atau spasi, jadi beri nama agen dengan satu kata atau garis bawah. `@alice` tanpa tugas tidak memicu apa pun.
-- **Rekan tim:** `@token` apa pun yang tidak cocok dengan agen memberi notifikasi kepada anggota ruang kerja tersebut tanpa memulai run agen.
-- **Sebutan antaragen:** saat giliran agen selesai dengan baik, hingga tiga `@mentions` persis (dengan tanda hubung dipertahankan) membangunkan agen-agen tersebut dengan batas kedalaman 3 dan tanpa siklus (`A → B → A`). Untuk serah terima yang andal di luar space, agen menggunakan `send_to_agent`, `ask_agent`, atau `delegate_task`.
+- **Siapa yang dapat mengubahnya:** siapa pun yang dapat menulis di space. Yang lain membacanya dengan catatan *Anda dapat membaca memori ini tetapi tidak mengubahnya.* Agen menjaganya tetap mutakhir dengan `update_space_memory`, `attach_to_space_memory`, dan `detach_from_space_memory`, di bawah pagar pengaman space. Run yang tidak mewakili siapa pun, seperti run yang dimulai jadwal atau webhook, dapat membaca memori tetapi tidak mengubahnya.
+- **Lampiran:** Anda dan sebuah run hanya melihat lampiran jika Anda (atau orang yang diwakili run) dapat membaca tiket atau dokumennya; jika tidak, lampiran itu tampil sebagai **Tidak dapat dibaca oleh Anda** bagi orang yang dapat menyunting memori, agar mereka dapat menghapusnya, dan sama sekali tidak tampil bagi orang lain. Lampiran yang telah dihapus tampil sebagai **Dihapus atau ada di tempat sampah**.
+- **Konflik:** jika seseorang menyimpan memori saat Anda sedang menyunting, penyimpanan Anda ditolak dan tab menampilkan **Versi tersimpan** di samping **Draf Anda**. Klik **Muat versi tersimpan** untuk membuang draf Anda, atau **Simpan draf saya di atasnya**.
+
+Menghapus space juga menghapus memorinya. Pengetahuan untuk seluruh ruang kerja termasuk dalam [memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/#tinjau-dan-koreksi-memori-ruang-kerja).
+
+## Sebut rekan tim
+
+Ketik `@` untuk menyebut anggota ruang kerja. Mereka diberi tahu; sebutan tidak memulai run. Agen percakapan menjawab setiap pesan dan menyerahkan pekerjaan ke [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) sendiri.
 
 ## Percakapan, thread, dan mode
 
-Satu space menampung beberapa **percakapan** yang berbagi salinan repo yang sama. Gunakan menu `+` editor → **Percakapan baru** untuk menjalankan topik paralel. Menutup tab akan mengarsipkannya (`Cmd/Ctrl+Shift+T` atau **Percakapan terarsip** untuk memulihkannya).
+Satu space menampung beberapa **percakapan** yang berbagi salinan repo yang sama. Gunakan menu `+` editor → **Percakapan baru** untuk menjalankan topik paralel. Menutup tab akan mengarsipkannya (`Cmd/Ctrl+Shift+T` atau **Percakapan terarsip** untuk memulihkannya). Mengarsipkan sebuah percakapan juga mengarsipkan percakapan anaknya dan menghentikan run-nya; pesan atau percobaan ulang di percakapan yang diarsipkan ditolak dengan *Percakapan ini diarsipkan. Batalkan pengarsipannya untuk memulai agennya kembali.*, dan draf Anda tetap tersimpan. Mengarsipkan space mengarsipkan setiap percakapan di dalamnya dengan cara yang sama, dan tidak ada yang dimulai di dalamnya sampai dipulihkan: percakapan baru, utas, atau pesan di sana ditolak dengan *Space ini diarsipkan. Pulihkan untuk memulai agennya kembali.* Memulihkan space membuka kembali percakapan yang ditutup oleh arsipnya. Membuka space yang diarsipkan menampilkan percakapan terbarunya; space yang belum pernah punya percakapan menyatakan bahwa ia diarsipkan dan menawarkan **Pulihkan** (**Buka kembali ruang** di ponsel).
 
 Arahkan kursor ke pesan mana pun dan pilih **Mulai thread** untuk membuat percakapan tak bertingkat yang berjangkar pada pesan itu tanpa menyalin riwayat induk.
 
-Atur **mode** percakapan dari sisi kiri toolbar kolom pesan (`Shift+Tab` mengalihkan Agent/Plan). Lencana akan memperingatkan jika adapter agen tidak dapat menerapkan mode yang dipilih.
+Atur **mode** percakapan dari sisi kiri toolbar kolom pesan (`Shift+Tab` mengalihkan Agen/Rencana). Lencana akan memperingatkan jika adapter agen tidak dapat menerapkan mode yang dipilih. [Percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) selalu dalam mode Agen: ia tidak menampilkan kontrol mode dan tidak menawarkan `/plan`.
+
+| Mode | Yang dilakukan agen |
+| --- | --- |
+| **Agen** | Menulis kode, men-debug, dan menjawab pertanyaan |
+| **Rencana** | Meneliti secara hanya-baca dan menyerahkan rencana untuk disetujui |
+| **Orkestrasi** | Memecah pekerjaan menjadi percakapan anak, mengikutinya dan melapor kembali; tidak mengubah apa pun sendiri |
+
+## Rencanakan sebelum membangun
+
+Saat sebuah tugas terlalu besar atau berisiko untuk langsung diedit, minta rencana terlebih dahulu. Ganti percakapan ke mode **Rencana**, tekan `Shift+Tab`, atau ketik `/plan <request>` (tidak di percakapan anak, yang tetap dalam mode Agen).
+
+1. Agen membaca file dan mengajukan pertanyaan klarifikasi tanpa menyunting apa pun.
+2. Ia menyerahkan rencana sebagai kartu di percakapan: tujuannya, langkah-langkahnya, dan klarifikasi yang diandalkannya. Run yang berakhir tanpa rencana memposting peringatan yang terlihat; baca itu, bukan hanya lencana *completed*.
+3. Klik **Buka rencana** untuk membaca rencana di tab tersendiri.
+4. Putuskan, di kartu atau di tab:
+   - **Setujui dan jalankan:** percakapan kembali ke mode **Agen** dan agennya langsung mulai mengerjakan rencana itu, atas nama Anda.
+   - **Perbaiki rencana:** tulis apa yang ingin diubah; agen merevisi rencana dan menyerahkan yang baru. Membalas di percakapan selagi rencana menunggu keputusan juga melakukan hal yang sama.
+   - **Tolak:** opsional, sebutkan alasannya. Tidak ada yang dijalankan.
+
+Sebuah rencana hanya diputuskan sekali. Menyetujui satu rencana menandai rencana lain di percakapan yang lebih lama dan masih menunggu sebagai digantikan. Di ponsel, buka rencana dari keluaran **Progres** percakapan untuk menyetujui atau menolaknya.
 
 ## Cabangkan, fork, atau ekspor percakapan
 
 Jalankan `/tree` untuk melihat pohon pesan (cabang aktif ditandai **Di cabang ini**):
 
 - **Lanjutkan dari sini:** memindahkan penunjuk sehingga pesan berikutnya Anda mencoba arah baru tanpa kehilangan pesan lama. File repo Anda tetap tidak tersentuh.
-- **Fork ke percakapan baru:** menyalin riwayat sampai titik tersebut ke percakapan baru dalam space yang sama.
+- **Fork ke percakapan baru:** menyalin riwayat sampai titik tersebut ke percakapan baru dalam space yang sama. Percakapan anak tidak dapat di-fork, sehingga pohonnya tidak menampilkan opsi ini.
 - **Kembalikan ke sini:** menyembunyikan pesan setelahnya dan mengembalikan file repo ke giliran tersebut (dapat dibatalkan dengan **Batalkan pengembalian**).
 
 Ekspor transkrip apa pun dengan `/export` (HTML mandiri dengan kartu alat yang dapat diciutkan) atau `/dump` (menyalin Markdown ke clipboard Anda).
 
 ## Kelola peserta dan folder sidebar
 
-Klik ikon orang di header space (**Kelola peserta**) untuk menambah/menghapus agen atau mengatur **Otonomi** setiap agen di space ini: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
+Klik ikon orang di header space (**Kelola peserta**) untuk melihat siapa saja yang ada di space dan mengatur dua hal untuk agennya:
+
+- **Pemeriksa:** model yang meninjau run yang sudah selesai dan klaim tujuan di space ini, atau **Tidak ada**.
+- **Otonomi:** seberapa jauh agen di space ini boleh bertindak sendiri: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
 
 Kelompokkan space dalam **Folder** dengan klik kanan pada daftar sidebar (**Folder baru**) atau menyeret satu space ke space lain. Klik kanan folder untuk menyematkan, mengganti nama, menyesuaikan (ikon/emoji/monogram dan warna), mengurutkan ulang, menghapus, atau **Bagikan…** (Viewer, Editor, atau Owner; peran folder diturunkan ke space di dalamnya, meskipun akses repositori tetap berlaku). Urutkan space berdasarkan **Pesan pengguna terakhir**, **Waktu dibuat**, atau **Manual**.
 
 ## Panduan terkait
 
-- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
-- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/)
 - [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 

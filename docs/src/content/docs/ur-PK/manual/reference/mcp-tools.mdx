@@ -2,18 +2,18 @@
 title: MCP اور بلٹ اِن ایجنٹ ٹولز
 description: cc_server میں رجسٹر MCP ٹولز کے ساتھ بلٹ اِن ہارنس ٹولز، موڈ اجازت فہرستوں اور کوڈ موڈ کی پابندیوں کی مکمل فہرست۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/mcp-ٹولز
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` ایک MCP رجسٹری (JSON-RPC 2.0، `2024-11-05`) فراہم کرتا ہے، جو پورٹ `9030` پر `POST /mcp` اور `GET /sse` پر دستیاب ہے (کوڈ گراف اور کوڈ موڈ رنر کے ساتھ مکمل سرور پر **184 ٹولز**)۔ بیرونی MCP سرورز صرف ایجنٹ رنز کو اپنی الگ تہوں (`mcp__<name>__<tool>`) میں نظر آتے ہیں، بیرونی MCP ٹوکنز یا پیئر کی گئی ڈیوائسز کو کبھی نہیں۔
+`cc_server` ایک MCP رجسٹری (JSON-RPC 2.0، `2024-11-05`) فراہم کرتا ہے، جو پورٹ `9030` پر `POST /mcp` اور `GET /sse` پر دستیاب ہے (کوڈ گراف اور کوڈ موڈ رنر کے ساتھ مکمل سرور پر **179 ٹولز**؛ `repl` صرف ایجنٹ رنز کو دکھائی دیتا ہے، اس لیے بیرونی MCP کلائنٹ 178 دیکھتا ہے)۔ بیرونی MCP سرورز اپنی الگ تہوں (`mcp__<name>__<tool>`) میں صرف ایجنٹ رنز کو نظر آتے ہیں (کبھی بیرونی MCP ٹوکنز یا پیئر کی گئی ڈیوائسز کو نہیں)۔
 
 تمام ورک اسپیس کے دائرے والے ٹولز کو **`workspace_id`** درکار ہے (عالمی استثنا: `list_workspaces`، نیوز فیڈ ٹولز؛ `search_tool_bm25` / `list_my_tools` پر اختیاری)۔
 
 ## براہ راست، صرف اسکرپٹ، اور پہلے استعمال کے ٹولز
 
 جب کوڈ موڈ (`repl`) دستیاب ہو:
-- **براہ راست (ہمیشہ بھیجا جاتا ہے):** `send_message`، `todo_write`، `search_memory`، `ask_user`، `repl`، اور بلٹ اِن `read`، `write`، `edit`، `search`، `find`، `bash`، `read_output`، `task`، اور فعال موڈ کے verbs (`add_review_node`، `confirm_review_node`، `dismiss_review_node`، `resolve_review_node`، `submit_plan`، `exit_plan_mode`، `propose_orchestration`)۔
-- **اسکرپٹ سے کال نہیں ہو سکتے (پہلے استعمال پر لوڈ ہوتے ہیں):** `arm_pipeline_trigger`، `ask_agent`، `assign_ticket`، `comment_approval`، `comment_on_ticket`، `consult_agent`، `create_approval`، `create_skill`، `decide_approval`، `delegate_task`، `delegate_ticket`، `delete_pipeline`، `delete_pipeline_run`، `delete_pipeline_trigger`، `delete_schedule`، `delete_space`، `dispatch_reviewers`، `enable_pipeline`، `exit_plan_mode`، `install_skill`، `list_my_tools`، `message_agent_in_space`، `pin_skill`، `propose_orchestration`، `propose_policy`، `reassign_ticket`، `repl`، `request_peer_review`، `resume_run`، `retry_pipeline_run`، `run_playbook`، `save_pipeline`، `save_pipeline_trigger`، `save_schedule`، `search_tool_bm25`، `send_message`، `send_to_agent`، `share_space`، `start_ai_review`، `start_pipeline`، `submit_output`، `submit_plan`، `supersede_policy`، `update_skill`، نیز `create_ticket` *کے ساتھ* `assignee`، اور بلٹ اِن `eval`، `task`، `checkpoint`، `rewind`، `compact`، `search_tools`، `vibe_*`۔
+- **براہ راست (ہمیشہ بھیجا جاتا ہے):** `send_message`، `todo_write`، `search_memory`، `ask_user`، `repl`، اور `spawn_agent`، بلٹ اِن `read`، `write`، `edit`، `search`، `find`، `bash`، `read_output`، اور فعال موڈ کے verbs (`add_review_node`، `confirm_review_node`، `dismiss_review_node`، `resolve_review_node`، `submit_plan`، `exit_plan_mode`؛ آرکیسٹریٹ موڈ میں `agent_wait` بھی)۔
+- **اسکرپٹ سے کال نہیں ہو سکتے (پہلے استعمال پر لوڈ ہوتے ہیں):** `arm_pipeline_trigger`، `assign_ticket`، `comment_approval`، `create_approval`، `create_skill`، `decide_approval`، `delete_pipeline`، `delete_pipeline_run`، `delete_pipeline_trigger`، `delete_schedule`، `delete_space`، `dispatch_reviewers`، `enable_pipeline`، `exit_plan_mode`، `install_skill`، `list_my_tools`، `pin_skill`، `propose_policy`، `reassign_ticket`، `repl`، `resume_run`، `retry_pipeline_run`، `save_pipeline`، `save_pipeline_trigger`، `save_schedule`، `search_tool_bm25`، `send_message`، `share_space`، `start_ai_review`، `start_pipeline`، `start_ticket_with_ai`، `submit_output`، `submit_plan`، `supersede_policy`، `update_skill`، نیز `create_ticket` *کے ساتھ* `assignee`، اور بلٹ اِن `eval`، `checkpoint`، `rewind`، `compact`، `search_tools`۔
 - **صرف اسکرپٹ:** ہر دوسرا ٹول (بشمول منسلک MCP سرورز)۔ اگر اسکرپٹس نہ چل سکیں تو یہ پہلے استعمال پر لوڈ ہوتے ہیں۔
 
 ## MCP ٹولز کی کیٹلاگ
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | اس موڈ میں کال کیے جا سکنے والے ٹولز کی کی ورڈ سے تلاش یا فہرست |
 | `repl` | JavaScript چلائیں جو `tools.<id>(args)` کو کال کرتا ہے (`code`، `description`، `timeout_ms?`، `max_output_tokens?`) |
 | `list_workspaces` | ورک اسپیسز کی فہرست (عالمی؛ کوئی `workspace_id` نہیں) |
-| `list_agents` | کسی ورک اسپیس میں رجسٹر شدہ ایجنٹس کی فہرست |
+| `list_models` | ماڈلز جو ورک اسپیس کے رنز استعمال کر سکتے ہیں، `adapter/model` کی شکل میں، ریزننگ کے زور کے لیولز کے ساتھ |
 | `list_repos` | رجسٹر شدہ ریپوز کی فہرست (ایجنٹ کالرز کے لیے worktree راستے) |
 | `render_media` | ایک تصویر، چار تک ویڈیو یا اینیمیشن فریمز، یا چار تک PDF صفحات رینڈر کریں |
 
-### پیئر میسجنگ، ڈیلیگیشن، بیداریاں اور اہداف
+### ذیلی گفتگوئیں، بیداریاں اور ہدف
 
-*(گہرائی کی حد 3، سائیکل کی جانچ، ہر جوڑی کے لیے 10/منٹ کی ریٹ حد، خودمختاری اور بجٹ کی حدیں۔)*
+ذیلی گفتگو کے ٹولز صرف کال کرنے والے کی اپنی گفتگو، اس کی ذیلی گفتگوئیں اور اس کے پیرنٹ پر کام کرتے ہیں، اور کوئی گفتگو کا آئی ڈی نہیں لیتے۔ ذیلی گفتگوئیں عنوان سے مخاطب کی جاتی ہیں۔ *(گہرائی 2، ایک درخت میں بند نہ ہونے والی 8 ذیلی گفتگوئیں، ہر پیرنٹ کے لیے 4 چلتی ہوئی، 16,384 حروف کے پیغامات، گفتگوؤں کے ہر جوڑے کے لیے فی منٹ 10 پیغامات۔)*
 
 | ٹول | مقصد |
 | --- | --- |
-| `send_to_agent` | ایک طرفہ پیغام (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | ساتھی سے پوچھیں (`mode: wait` ڈیفالٹ 600s، زیادہ سے زیادہ 1,800s، یا `background`) |
-| `delegate_task` | کسی کام کو دوسرے ایجنٹ کو ٹریک ہونے والے ذیلی ٹکٹ کے طور پر سونپیں |
-| `consult_agent` | مہارتوں کے لحاظ سے بہترین مماثل ماہر کو شامل کریں اور بریف کے ساتھ بھیجیں |
-| `agent_activity` | دوسرے ایجنٹ کی حالت، ٹول اور پیغامات اسے بیدار کیے بغیر پڑھیں |
+| `spawn_agent` | پس منظر میں ایک ذیلی گفتگو شروع کریں (`title`، `task`، `model?` بطور `adapter/model`، `effort?`، `skills?`، `read_only?`، `context?`)؛ اس کا `title` واپس کرتا ہے، اور یہ کہ آیا یہ `queued` ہے اور ایک `note`؛ اس کے بعد ذیلی گفتگو کو عنوان سے مخاطب کیا جاتا ہے۔ ڈیفالٹ کال کرنے والے کا ماڈل ہے |
+| `agent_send` | عنوان سے ایک ذیلی گفتگو کو، `all` (آپ کی تمام ذیلی گفتگوئیں) کو، یا اپنے `parent` کو پیغام بھیجیں (`to`، `text`، `expects_reply?`، `progress?`، `reply_to?`)؛ غیر فعال وصول کنندہ بیدار کیا جاتا ہے، `progress` نوٹ کسی کو بیدار نہیں کرتا؛ نتیجہ ہر ترسیل کا عنوان کے ساتھ نام لیتا ہے (`injected`، `consumed`، `woken`، `queued` یا `held`) |
+| `agent_wait` | ذیلی گفتگوؤں کے مستحکم ہونے یا کوئی پیغام پہنچنے کا انتظار کریں (`titles?`، `timeout_seconds` 1–240، ڈیفالٹ 120)؛ پیغامات کے ساتھ ختم ہوتا ہے، وہ ذیلی گفتگوئیں جو `settled` ہوئیں، اور وہ جو کسی شخص کے روکنے کی وجہ سے `held` ہوئیں |
+| `agent_list` | آپ کی ذیلی گفتگوئیں: عنوان، حالت، ماڈل، ریزننگ کا زور، کام، نہ پڑھے پیغامات، اب تک کی لاگت |
+| `agent_stop` | اپنی کسی ذیلی گفتگو کو ہمیشہ کے لیے روکیں (`title`)؛ اسے مزید پیغام نہیں ملتے |
+| `agent_activity` | کسی ایجنٹ کی حالت، موجودہ ٹول اور آخری پیغامات بیدار کیے بغیر پڑھیں (`agent`: ذیلی گفتگو کا عنوان یا `parent`، یا `run_id`) |
 | `wake_me` | بیداری کا شیڈول کریں (`in:20m`، `at:<ISO>`، `every:30m`، `cron:…`، `next`، `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | اس ایجنٹ کے شیڈولز، واچز یا زیر التوا بیداریوں کی فہرست دیں یا منسوخ کریں |
 | `goal_status` / `complete_goal` | فعال ہدف کی حالت پڑھیں، یا تصدیق کے لیے مکمل ہونے کا دعویٰ بھیجیں |
+
+### اسپیس میموری
+
+صرف کال کرنے والے کی اپنی اسپیس پر عمل کریں؛ لکھنا اسپیس کی حفاظتی حدود کے تحت ورک اسپیس میں تبدیلیاں ہیں۔
+
+| ٹول | مقصد |
+| --- | --- |
+| `read_space_memory` | مکمل میموری متن اس کے ریویژن اور اس کے منسلکات کے ساتھ |
+| `update_space_memory` | متن کے آخر میں شامل کریں یا بدلیں (`mode`، `text`، `expected_revision`، بدلنے کے لیے لازمی) |
+| `attach_to_space_memory` / `detach_from_space_memory` | ٹکٹ یا دستاویز منسلک کریں یا الگ کریں (زیادہ سے زیادہ 20) |
 
 ### اسکلز، پلانز، آرٹیفیکٹس اور دستاویزات
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | ورک اسپیس کی اسکلز کی فہرست دیں یا Markdown سے بنائیں |
 | `install_skill` / `update_skill` | GitHub اسکل کو pinned ref پر انسٹال یا اپ ڈیٹ کریں (اسکین سے مشروط) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | اپ ڈیٹس دیکھیں، hashes کی تصدیق کریں، یا `skills-lock.json` میں مقامی اسکل کو pin کریں |
-| `submit_plan` | پلان موڈ کا نتیجہ: ایک `PlanDocument` جو Plan Studio میں کھلتا ہے |
-| `create_playbook` / `run_playbook` | پیرامیٹرائزڈ `{{param}}` پلان ٹیمپلیٹ محفوظ کریں یا اسے چلائیں |
+| `submit_plan` | پلان موڈ کی پیش کش: گفتگو میں ایک پلان جسے کوئی شخص منظور، بہتر یا مسترد کرتا ہے |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | بھرپور بلاک آرٹیفیکٹس شائع کریں، ان میں ترمیم کریں، یا انہیں پڑھیں |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | ایجنٹ کے ساتھ شیئر کیے گئے ورک اسپیس دستاویزات یا کینوسز تک رسائی (`edit_document` کو `base_revision_id` درکار ہے) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | رن کے شخص کے کھولنے کے قابل ورک اسپیس دستاویزات یا کینوسز تک رسائی (`edit_document` کو `base_revision_id` درکار ہے) |
 
 ### پل ریکوئسٹس، اسٹیکس اور میسجنگ
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 درخواست کرنے والے ممبر کے طور پر عمل کریں (غیر ملکیتی رنز کے لیے مسترد)۔ حذف کرنے اور آٹومیشن کی تبدیلیاں ہمیشہ ہر بار پوچھی جاتی ہیں (`controlPlaneDelete` / `automationChange`)۔
 
 - **اسپیسز اور گفتگو:** `get_space` *(پڑھنا)*، `create_space`، `update_space`، `share_space`، `delete_space` *(ہمیشہ پوچھتا ہے)*، `create_conversation`، `update_conversation`۔
-- **رنز:** `list_runs` *(پڑھنا)*، `stop_run`، `pause_run` *(صرف بلٹ اِن)*، `resume_run`، `message_agent_in_space`۔
+- **رنز:** `list_runs` *(پڑھنا)*، `stop_run`، `pause_run` *(صرف بلٹ اِن)*، `resume_run`۔
+- **ٹکٹس:** `start_ticket_with_ai` (ورک اسپیس کے ڈیفالٹ ماڈل پر ٹکٹ کی اسپیس میں ایک گفتگو کھولتا ہے)۔
 - **پائپ لائنز:** `list_pipelines`، `get_pipeline`، `validate_pipeline` *(پڑھنا)*؛ `save_pipeline`، `enable_pipeline`، `save_pipeline_trigger`، `arm_pipeline_trigger` *(ہمیشہ پوچھتا ہے)*؛ `disable_pipeline`، `disarm_pipeline_trigger`، `cancel_pipeline_run`؛ `delete_pipeline`، `delete_pipeline_trigger`، `delete_pipeline_run` *(ہمیشہ پوچھتا ہے)*؛ `list_pipeline_runs`، `get_pipeline_run` *(پڑھنا)*؛ `start_pipeline`، `retry_pipeline_run`۔
 - **شیڈولز:** `list_schedules` *(پڑھنا)*، `save_schedule` *(ہمیشہ پوچھتا ہے)*، `pause_schedule`، `delete_schedule` *(ہمیشہ پوچھتا ہے)*۔
 - **نیویگیشن:** `show_in_app` (کسی entity یا سیٹنگز صفحے کو ایپ کے اندر کے لنک میں تبدیل کریں)۔
 
 ### ریویو، میموری، گورننس اور کوڈ گراف
 
-- **ریویو:** `start_ai_review`، `add_review_node`، `confirm_review_node`، `resolve_review_node`، `dismiss_review_node`، `request_peer_review`، `dispatch_reviewers`، `submit_reviewer_verdict`، `finalize_review`، `set_cohort_summary`، `add_review_diagram`، `publish_review_to_github`۔
+- **ریویو:** `start_ai_review`، `add_review_node`، `confirm_review_node`، `resolve_review_node`، `dismiss_review_node`، `dispatch_reviewers`، `submit_reviewer_verdict`، `finalize_review`، `set_cohort_summary`، `add_review_diagram`، `publish_review_to_github`۔
 - **میموری:** `search_memory`، `propose_fact`، `supersede_fact`، `propose_policy`، `supersede_policy`، `list_policies`، `list_memory_domains`، `record_observation`، `get_my_notes`، `update_my_notes`، `remember`، `consolidate_memory`، `harmonize_memory`، `list_memory_conflicts`۔
-- **گورننس:** `create_goal`، `list_goals`، `update_goal_progress`، `create_approval`، `list_approvals`، `decide_approval`، `comment_approval`، `exit_plan_mode`، `agent_heartbeat`، `list_runtime_health`، `list_agent_presence`، `get_org_chart`، `create_work_product`، `save_work_product_revision`، `list_work_products`، `get_work_product`۔
+- **گورننس:** `create_goal`، `list_goals`، `update_goal_progress`، `create_approval`، `list_approvals`، `decide_approval`، `comment_approval`، `exit_plan_mode`، `create_work_product`، `save_work_product_revision`، `list_work_products`، `get_work_product`۔
 - **کوڈ گراف (20 زبانیں):** `search_code`، `code_symbol`، `code_callers`، `code_callees`، `code_impact`۔
 
-### ٹکٹس، پائپ لائنز، آرکیسٹریشن، نیوز فیڈ، ماحول اور رِگز
+### ٹکٹس، پائپ لائنز، نیوز فیڈ، ماحول اور رِگز
 
-- **ٹکٹس:** `create_ticket`، `get_ticket`، `list_tickets`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `add_ticket_collaborator`، `comment_on_ticket`، `close_ticket`، `fail_ticket`، `delegate_ticket`، `ticket_pr_link`، `ticket_relation`، `list_ticket_relations`۔
-- **ٹیمیں اور پائپ لائنز:** `record_team_activity`، `preview_trigger`، `submit_output`۔
-- **آرکیسٹریشن:** `propose_orchestration`۔
+- **ٹکٹس:** `create_ticket`، `get_ticket`، `list_tickets`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `add_ticket_collaborator`، `comment_on_ticket`، `close_ticket`، `fail_ticket`، `ticket_pr_link`، `ticket_relation`، `list_ticket_relations`۔
+- **پائپ لائنز:** `preview_trigger`، `submit_output`۔
 - **نیوز فیڈ (عالمی):** `list_feeds`، `list_articles`، `get_article`، `set_article_read`، `set_article_saved`، `refresh_feeds`۔
 - **ماحول (صرف ایجنٹ رنز):** `environment_status`، `environment_logs`، `environment_up`، `environment_down`، `environment_restart`، `environment_reset`، `environment_destroy`، `environment_exec`، `environment_run_task`، `environment_launch_app`، `environment_stop_app`، `app_use`۔
 - **رِگز (صرف ایجنٹ رنز):** `computer_use`، `browser_use`، `mobile_use`، `ios_use`، `rig_list`، `rig_open`، `rig_open_device`، `rig_park`، `rig_resume`، `rig_exec`، `rig_files`، `rig_ports`، `rig_record`، `rig_close`۔
 
 ### موڈ کنٹرول اور منظوریاں
 
-- **`chat`:** تمام ٹولز۔ **`plan`:** صرف پڑھنے والے ٹولز + میموری، آرٹیفیکٹس، دستاویزات، کوڈ گراف، بیداریاں، `submit_plan`، `exit_plan_mode`، `environment_status`، `environment_logs`۔ **`review`:** ریویو + رابطہ + پڑھائی + ٹکٹ کے مکمل ورب + `environment_status`، `environment_logs`۔ **`orchestrate`:** پڑھائی اور ریسرچ + `propose_orchestration`، `create_playbook`، `run_playbook`۔
+- **`chat`:** تمام ٹولز۔ **`plan`:** صرف پڑھنے والا + میموری/آرٹیفیکٹس/دستاویزات/کوڈ گراف/بیداریاں/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`۔ **`review`:** ریویو + رابطہ + پڑھائی + ٹکٹ کے مکمل ورب + `environment_status`/`environment_logs`۔ **`orchestrate`:** پڑھنا اور ریسرچ، میموری، کوڈ گراف، ذیلی گفتگو کے ٹولز (`spawn_agent`، `agent_send`، `agent_wait`، `agent_list`، `agent_stop`، `agent_activity`)، `send_message` (اپنی گفتگو میں) اور ہر موڈ کے رن ٹولز (`ask_user`، `todo_write`، `repl`، `wake_me`، `list_wakes`، `cancel_wake`)؛ کوئی ایسا ٹول نہیں جو فائلیں لکھے، کمانڈز چلائے یا ٹکٹس بدلے۔
 - **صریح `requiresApproval` ٹولز:** `create_ticket`، `update_ticket`، `assign_ticket`، `reassign_ticket`، `close_ticket`، `ticket_relation`، `create_goal`، `update_goal_progress`، `create_approval`، `decide_approval`، `comment_approval`، `create_work_product`، `save_work_product_revision`، `install_skill`، `update_skill`۔
-- **کوئی ٹول موجود نہیں:** ایجنٹس کو بھرتی، ترمیم یا برخاست کرنا، ورک اسپیس بنانا، پروجیکٹس کا انتظام، تشخیص (`doctor`)، یا کیلنڈر، میٹنگز اور ٹرانسکرپٹس پڑھنا۔
+- **کوئی ٹول موجود نہیں:** ورک اسپیس بنانا، پروجیکٹس کا انتظام، تشخیص (`doctor`)، یا کیلنڈر، میٹنگز اور ٹرانسکرپٹس پڑھنا۔
 
 ## بلٹ اِن ایجنٹ ٹولز (صرف ہارنس)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (زیادہ سے زیادہ 4 پس منظر کمانڈز بیک وقت) | صرف اسکرپٹ |
 | `read_output` | `read` | `handle`، `offset`، `limit` | براہ راست |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (نیٹ ورک پالیسی کی پیروی کرتا ہے) | صرف اسکرپٹ |
-| `task` | `read` | `description`، `label`، `subagent_type`، `model`، `effort`: ایک subagent شروع کرتا ہے | براہ راست |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 حروف) | پہلے استعمال پر |
 | `search_tools` | `read` | `query`، `limit` (ملتے جلتے ٹولز کی اسکیمے لوڈ کرتا ہے) | براہ راست (اگر deferred موجود ہو) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`)، `file`، `line`، `symbol`، `query` | صرف اسکرپٹ |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`، `rewrite`، `path`، `language`، `max_results`، `edit_id`، `action` (`accept`\|`discard`) | صرف اسکرپٹ |
 | `debug` | `exec` | `op` (`adapters`، `status`، `breakpoints`، `launch`، `attach`، `continue`، `pause`، `step_over/in/out`، `threads`، `stack`، `scopes`، `variables`، `evaluate`، `output`، `terminate`)؛ اڈاپٹرز: `dart`، `debugpy`، `lldb`، `delve` | صرف اسکرپٹ |
 | `eval` | `exec` | `code`، `description`، `language` (`python`\|`javascript`)، `reset` (فی سیل زیادہ سے زیادہ 4 تصاویر) | پہلے استعمال پر |
-| `vibe_*` | `read` | `vibe_spawn`، `vibe_send`، `vibe_wait`، `vibe_kill`، `vibe_list` (`tier`: `fast`\|`good`) | براہ راست (vibe موڈ) |
 
 ### کوڈ موڈ (`repl`) کی حدیں
 

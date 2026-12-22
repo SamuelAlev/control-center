@@ -6,7 +6,7 @@ enum TicketOriginKind {
   /// Created by a pipeline step.
   pipelineStep,
 
-  /// Delegated by another agent.
+  /// Created by an agent run.
   agentDelegation,
 
   /// Synced from a remote provider.

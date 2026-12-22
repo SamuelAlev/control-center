@@ -10,7 +10,7 @@ class AgentRunGrant {
     required this.claudeHook,
     required this.readOnly,
     this.claudeTurnHooks,
-    this.agentId,
+    required this.runRole,
     this.spaceId,
     this.mode = Mode.chat,
     this.actingUserId,
@@ -34,8 +34,9 @@ class AgentRunGrant {
   /// Conversation the run serves; names minted credentials.
   final String conversationId;
 
-  /// The agent, for agent-scoped rules.
-  final String? agentId;
+  /// What the run does in [conversationId] (its agent's work or a check):
+  /// the MCP scope's caller role.
+  final RunRole runRole;
 
   /// The space, for space-scoped rules and the approval prompt's target.
   final String? spaceId;

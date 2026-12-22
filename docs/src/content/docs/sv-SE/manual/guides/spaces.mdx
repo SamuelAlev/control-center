@@ -1,8 +1,8 @@
 ---
 title: Ytor och konversationer
-description: Skapa rum för personer och agenter, chatta, styr pågående agenter, @-nämn teammedlemmar och förgrena konversationer.
+description: Skapa rum för personer och agenter, chatta, styr pågående agenter, spara ytans minne, nämn teammedlemmar och förgrena konversationer.
 slug: sv-SE/handbok/how-to-guider/ytor
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 En **yta** är ett rum där du, dina teammedlemmar och AI-agenter arbetar tillsammans kring ett ämne. Om du kopplar repositorier får ytan en egen isolerad kopia av varje repo (utcheckad under `repos/<name>/`) så att agenterna aldrig rör dina lokala filer. Lämna repositorierna omarkerade för icke-kodarbete som specifikationer, research eller planering.
@@ -10,7 +10,7 @@ En **yta** är ett rum där du, dina teammedlemmar och AI-agenter arbetar tillsa
 ## Skapa en yta
 
 1. Klicka på **+** bredvid **Ytor** i sidofältet.
-2. Namnge ytan och lägg eventuellt till agenter och välj en **Mapp**.
+2. Namnge ytan och välj eventuellt en **Mapp**.
 3. Under **Arkiv att ta med** behåller du de repositorier som ämnet behöver (alla är markerade som standard; avmarkera alla för ett allmänt rum).
 4. Klicka på **Skapa**.
 
@@ -29,9 +29,9 @@ Skriv i skrivfältet och tryck på Enter.
 - **Snedstreckskommandon:** skriv `/` för `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` och fler. Se [Snedstreckskommandon, genvägar och rutter](/sv-SE/handbok/referens/slash-kommandon/).
 - **Redigera ett skickat meddelande:** håll muspekaren över ett meddelande för att redigera det. Välj **Återställ dit** för att rulla tillbaka meddelanden och filändringar (kan ångras), eller **Skicka som nytt meddelande**.
 
-Medan en agent redan kör blir vanlig text ett köat **styrkort** som injiceras vid nästa turgräns. Klicka på **Styr** för att skicka det före andra kort, eller **Stoppa och skicka** (när ingen agent kan ta emot styrning) för att stoppa och skicka direkt. Meddelanden som innehåller en `@mention` eller börjar med `/` styr aldrig; de skickas alltid som vanligt.
+Varje meddelande du skickar går till agenten i konversationen du skriver i, på konversationens modell (se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)). Medan den redan kör blir vanlig text ett köat **styrkort** som injiceras vid nästa turgräns. Klicka på **Styr** för att skicka det före andra kort, eller **Stoppa och skicka** (när körningen inte kan ta emot styrning) för att stoppa och skicka direkt. Meddelanden som börjar med `/` styr aldrig.
 
-För att stoppa alla agenter i konversationen rensar du skrivfältet och klickar på **stoppknappen**. För att stoppa bara en använder du dess aktivitetsflik eller **Observability → Live**. Att stoppa håller kvar väntande styrkort (**Skicka parkerade meddelanden**) och väckningar (klicka på väckningschipet i rubriken eller **Återuppta alla** under **Allmänt → Väckningar**).
+För att stoppa konversationens agent, töm skrivfältet och klicka på **stoppknappen**: dess körning stoppas, och så även körningarna av varje pågående eller köad [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/) under den; var och en förblir vilande, med det den vet. För att stoppa ett delsamtal, använd **Stoppa** på dess rad i avsnittet **Agenter** i panelen **Allmänt**, eller stoppknappen i dess egen flik (se [Stoppa eller stäng ett delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/#stoppa-eller-stäng-ett-delsamtal)). Vid stopp hålls väntande styrkort (**Skicka parkerade meddelanden**) och väckningar (klicka på väckningschippet i rubriken eller **Återuppta alla** under **Allmänt → Väckningar**). Väckningar som kommer efter stoppet hålls också. Ditt nästa meddelande i konversationen tar med det som stoppet höll, inklusive delsamtalens rapporter, in i sin körning; du kan också återuppta dem.
 
 ### Godkännanden och frågor
 
@@ -43,48 +43,74 @@ För att stoppa alla agenter i konversationen rensar du skrivfältet och klickar
 
 I en körning du startat kan du be på vanlig svenska: *"gör en privat yta för billing-refaktoriseringen med api-server"*, eller be den att byta namn på eller arkivera ytor, stoppa eller återuppta körningar eller hantera pipelines och scheman. Agenten agerar med dina behörigheter och frågar efter godkännande (att ta bort eller ändra automatiska körningar utan tillsyn kräver alltid godkännande varje gång, utan 8-timmarsalternativet).
 
-## @-nämn agenter och teammedlemmar
+## Behåll ytans minne
 
-Skriv `@` för att autokomplettera agenter eller teammedlemmar, eller skriv namnet direkt:
+En yta har ett **minne**: en kort Markdown-text plus bifogade ärenden och dokument. Varje körning i ytan läser det innan den startar, i varje konversation, så att det en konversation lär sig når nästa.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Öppna fliken **Minne** i ytan (bredvid **Anteckningar** och **Artefakter**) och klicka på **Skriv minne**, eller **Redigera** när det har text.
+2. Skriv ned beslut, konventioner, var saker finns och öppna frågor i samma Markdown-redigerare som för dokument (formateringsverktygsrad, `/`-block samt vyerna redigera, dela och förhandsgranska), och klicka sedan på **Spara**; dessförinnan sparas ingenting. Upp till 65 536 tecken, räknade under redigeraren; en körning läser de första 12 000.
+3. Klicka på **Bifoga** och välj upp till 20 ärenden eller dokument i arbetsytan. En körning ser var och ens titel, status och ett kort utdrag. Klicka på en bilaga för att öppna den; personer som kan redigera minnet kan också ta bort den.
 
-- **Agenter:** nämnda agenter går automatiskt med i ytan och kör parallellt. Utan en `@mention` väljer Control Center den senaste svararen, konversationens ägare eller den första agenten på översta nivån.
-- **Namnmatchning:** skiftlägesokänslig exakt eller prefixmatchning (`@arch` matchar `architect`). Nämningar i skrivfältet slutar vid bindestreck, punkter eller mellanslag, så ge agenter ett ord eller understreck i namnet. En ensam `@alice` utan uppgift startar ingenting.
-- **Teammedlemmar:** varje `@token` som inte matchar en agent meddelar den arbetsytemedlemmen utan att starta en agentkörning.
-- **Nämningar mellan agenter:** när en agents tur avslutas utan fel väcker upp till tre exakta `@mentions` (bindestreck behålls) dessa agenter, med djupgräns 3 och inga cykler (`A → B → A`). För tillförlitliga överlämningar utanför ytan använder agenter `send_to_agent`, `ask_agent` eller `delegate_task`.
+- **Vem som kan ändra det:** alla som kan skriva i ytan. Andra läser det med noteringen *Du kan läsa det här minnet men inte ändra det.* Agenter håller det uppdaterat med `update_space_memory`, `attach_to_space_memory` och `detach_from_space_memory`, under ytans skyddsregler. En körning som agerar för ingen person, till exempel en som ett schema eller en webhook startade, kan läsa minnet men inte ändra det.
+- **Bilagor:** du och en körning ser en bilaga bara om du (eller personen som körningen agerar för) kan läsa ärendet eller dokumentet; annars visas den som **Inte läsbar för dig** för personer som kan redigera minnet, så att de kan ta bort den, och inte alls för andra. En som har tagits bort visas som **Borttagen eller i papperskorgen**.
+- **Konflikter:** om någon sparade minnet medan du redigerade, nekas din sparning och fliken visar **Sparad version** bredvid **Ditt utkast**. Klicka på **Läs in sparad version** för att släppa ditt utkast, eller på **Spara mitt utkast över den**.
+
+Att ta bort ytan tar bort dess minne. Kunskap för hela arbetsytan hör hemma i [arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/#granska-och-rätta-arbetsytans-minne).
+
+## Nämn teammedlemmar
+
+Skriv `@` för att nämna en medlem i arbetsytan. Den som nämns får en notis; en nämning startar ingen körning. Konversationens agent svarar på varje meddelande och lämnar arbete till [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/) själv.
 
 ## Konversationer, trådar och lägen
 
-En enda yta innehåller flera **konversationer** som delar samma repo-kopior. Använd redigerarens `+`-meny → **Nytt samtal** för att köra parallella ämnen. Att stänga en flik arkiverar den (`Cmd/Ctrl+Shift+T` eller **Arkiverade samtal** återställer den).
+En enda yta innehåller flera **konversationer** som delar samma repo-kopior. Använd redigerarens `+`-meny → **Nytt samtal** för att köra parallella ämnen. Att stänga en flik arkiverar den (`Cmd/Ctrl+Shift+T` eller **Arkiverade samtal** återställer den). Att arkivera en konversation arkiverar dess delsamtal med den och stoppar deras körningar; ett meddelande eller ett försök igen i en arkiverad konversation avvisas med *Den här konversationen är arkiverad. Avarkivera den för att starta dess agent igen.*, och ditt utkast finns kvar. Att arkivera en yta arkiverar varje konversation i den på samma sätt, och ingenting startar i den förrän den återställs: ett nytt samtal, en ny tråd eller ett nytt meddelande där avvisas med *Den här ytan är arkiverad. Återställ den för att starta dess agenter igen.* Att återställa ytan öppnar på nytt de konversationer som dess arkivering stängde. Att öppna en arkiverad yta visar dess senaste konversation; en yta som aldrig hade någon konversation säger att den är arkiverad och erbjuder **Återställ** (på telefonen **Öppna ytan igen**).
 
 Håll muspekaren över ett valfritt meddelande och välj **Starta tråd** för att starta en icke-kapslad konversation förankrad i det meddelandet utan att kopiera förälderns historik.
 
-Ange en konversations **läge** från den vänstra sidan av skrivfältets verktygsrad (`Shift+Tab` växlar mellan Agent/Plan). En varning visas om agentens adapter inte kan tillämpa det valda läget.
+Ange en konversations **läge** från den vänstra sidan av skrivfältets verktygsrad (`Shift+Tab` växlar mellan Agent/Plan). En varning visas om agentens adapter inte kan tillämpa det valda läget. Ett [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/) är alltid i Agent-läge: det visar ingen lägeskontroll och erbjuder inte `/plan`.
+
+| Läge | Vad agenten gör |
+| --- | --- |
+| **Agent** | Kodar, felsöker och svarar på frågor |
+| **Plan** | Gör research skrivskyddat och levererar en plan att godkänna |
+| **Orkestrera** | Delar upp arbetet i delsamtal, följer dem och rapporterar tillbaka; redigerar inget själv |
+
+## Planera innan du bygger
+
+När en uppgift är för stor eller riskabel för att gå rakt på redigeringar, be om en plan först. Byt konversationen till **Plan**-läge, tryck på `Shift+Tab` eller skriv `/plan <request>` (inte i ett delsamtal, som stannar i Agent-läge).
+
+1. Agenten läser filer och ställer förtydligande frågor utan att redigera något.
+2. Den levererar planen som ett kort i konversationen: målet, stegen och de förtydliganden den stödde sig på. En körning som avslutas utan plan lägger upp en synlig varning; läs den, inte bara märket *completed*.
+3. Klicka på **Öppna plan** för att läsa den i sin egen flik.
+4. Bestäm, på kortet eller i fliken:
+   - **Godkänn och kör:** konversationen går tillbaka till **Agent**-läget och dess agent börjar på planen direkt, som du.
+   - **Förfina plan:** säg vad som ska ändras; agenten reviderar planen och levererar en ny. Om du svarar i konversationen medan planen väntar på ett beslut gör det samma sak.
+   - **Avvisa:** skriv gärna varför. Ingenting körs.
+
+En plan beslutas en gång. Om du godkänner en plan markeras alla äldre planer i konversationen som fortfarande väntar som ersatta. I telefonen öppnar du planen från konversationens **Förlopp**-utdata för att godkänna eller avvisa den.
 
 ## Förgrena, forka eller exportera en konversation
 
 Kör `/tree` för att se meddelandeträdet (den aktiva grenen markeras med **På den här grenen**):
 
 - **Fortsätt härifrån:** flyttar pekaren så att ditt nästa meddelande prövar en ny riktning utan att förlora gamla meddelanden. Dina repo-filer lämnas orörda.
-- **Forka till en ny konversation:** kopierar historiken fram till den punkten till en ny konversation i samma yta.
+- **Forka till en ny konversation:** kopierar historiken fram till den punkten till en ny konversation i samma yta. Ett delsamtal forkas inte, så dess träd erbjuder inte detta.
 - **Återställ hit:** döljer senare meddelanden och rullar tillbaka repo-filerna till den turen (kan ångras med **Ångra återställning**).
 
 Exportera valfritt transkript med `/export` (fristående HTML med hopfällbara verktygskort) eller `/dump` (kopierar Markdown till urklipp).
 
 ## Hantera deltagare och sidofältsmappar
 
-Klicka på personikonen i ytans rubrik (**Hantera deltagare**) för att lägga till eller ta bort agenter, eller ange varje agents **Autonomi** i den här ytan: **Standard**, **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**.
+Klicka på personikonen i ytans rubrik (**Hantera deltagare**) för att se vem som är med i ytan och ange två saker för dess agenter:
+
+- **Granskare:** modellen som granskar avslutade körningar och målpåståenden i den här ytan, eller **Ingen**.
+- **Autonomi:** hur långt agenter i den här ytan får agera på egen hand: **Standard**, **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**.
 
 Gruppera ytor i **Mappar** genom att högerklicka på sidofältslistan (**Ny mapp**) eller dra en yta till en annan. Högerklicka på en mapp för att fästa, byta namn på, anpassa (ikon, emoji eller monogram samt färg), ordna om, ta bort eller **Dela…** (Läsare, Redigerare eller Ägare; mapproller gäller för ytor i mappen, men åtkomst till repositorier gäller fortfarande). Sortera ytor efter **Senaste användarmeddelande**, **Skapad vid** eller **Manuell**.
 
 ## Relaterade guider
 
-- [Kör agenter parallellt och tillsammans](/sv-SE/handbok/how-to-guider/parallella-agenter/)
-- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Dokument och canvasar](/sv-SE/handbok/how-to-guider/dokument/)
 - [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
 

@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/dispatch/sandboxed_agent_dispatch_adapter.dart';
@@ -88,33 +89,18 @@ class _Gate {
   void fail() => _completer.completeError(Exception('done'));
 }
 
-/// Minimal [AgentRepository] stub. Only [getById] is called by
-/// `DispatchSession`; unused methods use [noSuchMethod].
-class _FakeAgentRepo implements AgentRepository {
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 /// Creates a fresh [SandboxedAgentDispatchAdapter] backed by the given
 /// (or default) fakes.
-SandboxedAgentDispatchAdapter _adapter({
-  SandboxPort? sandbox,
-  _Gate? gate,
-  AgentRepository? agentRepo,
-}) {
+SandboxedAgentDispatchAdapter _adapter({SandboxPort? sandbox, _Gate? gate}) {
   return SandboxedAgentDispatchAdapter(
     hostExecution: const HostExecutionGate(
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: sandbox ?? _FakeSandboxPort(),
-    agentRepository: agentRepo ?? _FakeAgentRepo(),
     runLogRepository: null,
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async {
@@ -127,7 +113,13 @@ SandboxedAgentDispatchAdapter _adapter({
   );
 }
 
-/// Parameters for [SandboxedAgentDispatchAdapter.start].
+/// The agent of one conversation, on the Claude Code lane.
+RunActor _actor({String conversationId = 'conv-1'}) => RunActor(
+  workspaceId: 'ws-1',
+  conversationId: conversationId,
+  settings: RunSettings(adapterId: 'claude-code', modelId: 'sonnet'),
+);
+
 void main() {
   group('SandboxedAgentDispatchAdapter', () {
     // -----------------------------------------------------------------------
@@ -154,11 +146,10 @@ void main() {
         final handle = adapter.start(
           wakeContext: const WakeContext.userMessage(),
           freshHistory: false,
-          readOnly: false,
           cliName: 'claude',
           prompt: 'hello',
           workingDirectory: '/tmp/work',
-          agentId: null,
+          actor: _actor(),
         );
 
         expect(handle.dispatchId, isNotEmpty);
@@ -171,37 +162,32 @@ void main() {
       },
     );
 
-    test(
-      'start with different agentIds produces different dispatchIds',
-      () async {
-        final gate = _Gate();
-        final adapter = _adapter(gate: gate);
+    test('two starts produce different dispatchIds', () async {
+      final gate = _Gate();
+      final adapter = _adapter(gate: gate);
 
-        final h1 = adapter.start(
-          wakeContext: const WakeContext.userMessage(),
-          freshHistory: false,
-          readOnly: false,
-          cliName: 'claude',
-          prompt: 'p1',
-          workingDirectory: '/tmp/w1',
-          agentId: 'agent-a',
-        );
-        final h2 = adapter.start(
-          wakeContext: const WakeContext.userMessage(),
-          freshHistory: false,
-          readOnly: false,
-          cliName: 'claude',
-          prompt: 'p2',
-          workingDirectory: '/tmp/w2',
-          agentId: 'agent-b',
-        );
+      final h1 = adapter.start(
+        wakeContext: const WakeContext.userMessage(),
+        freshHistory: false,
+        cliName: 'claude',
+        prompt: 'p1',
+        workingDirectory: '/tmp/w1',
+        actor: _actor(conversationId: 'conv-a'),
+      );
+      final h2 = adapter.start(
+        wakeContext: const WakeContext.userMessage(),
+        freshHistory: false,
+        cliName: 'claude',
+        prompt: 'p2',
+        workingDirectory: '/tmp/w2',
+        actor: _actor(conversationId: 'conv-b'),
+      );
 
-        expect(h1.dispatchId, isNot(h2.dispatchId));
+      expect(h1.dispatchId, isNot(h2.dispatchId));
 
-        gate.fail();
-        await pumpEventQueue();
-      },
-    );
+      gate.fail();
+      await pumpEventQueue();
+    });
 
     // -----------------------------------------------------------------------
     // stopDispatch
@@ -213,18 +199,23 @@ void main() {
       final handle = adapter.start(
         wakeContext: const WakeContext.userMessage(),
         freshHistory: false,
-        readOnly: false,
         cliName: 'claude',
         prompt: 'hello',
         workingDirectory: '/tmp/work',
-        agentId: null,
+        actor: _actor(),
       );
 
       // stopDispatch should succeed even while run() is pending.
-      await adapter.stopDispatch(handle.dispatchId);
+      await adapter.stopDispatch(
+        handle.dispatchId,
+        endReason: RunEndReason.stoppedByUser,
+      );
 
       // Second call on the same id is a no-op (already removed).
-      await adapter.stopDispatch(handle.dispatchId);
+      await adapter.stopDispatch(
+        handle.dispatchId,
+        endReason: RunEndReason.stoppedByUser,
+      );
 
       // Allow run() to complete.
       gate.fail();
@@ -234,47 +225,11 @@ void main() {
     test('stopDispatch with unknown id does not throw', () async {
       final adapter = _adapter();
 
-      await adapter.stopDispatch('nonexistent');
+      await adapter.stopDispatch(
+        'nonexistent',
+        endReason: RunEndReason.stoppedByUser,
+      );
       // No exception = pass.
-    });
-
-    // -----------------------------------------------------------------------
-    // stopAllForAgent
-    // -----------------------------------------------------------------------
-    test('stopAllForAgent terminates only matching agent sessions', () async {
-      final gate = _Gate();
-      final stalledAdapter = _adapter(gate: gate);
-
-      final h1 = stalledAdapter.start(
-        wakeContext: const WakeContext.userMessage(),
-        freshHistory: false,
-        readOnly: false,
-        cliName: 'claude',
-        prompt: 'p1',
-        workingDirectory: '/tmp/w1',
-        agentId: 'agent-a',
-      );
-      final h2 = stalledAdapter.start(
-        wakeContext: const WakeContext.userMessage(),
-        freshHistory: false,
-        readOnly: false,
-        cliName: 'claude',
-        prompt: 'p2',
-        workingDirectory: '/tmp/w2',
-        agentId: 'agent-b',
-      );
-
-      // Stop only agent-a dispatches.
-      await stalledAdapter.stopAllForAgent('agent-a');
-
-      // agent-b's dispatch can still be stopped individually.
-      await stalledAdapter.stopDispatch(h2.dispatchId);
-
-      // agent-a's dispatch already removed — no-op.
-      await stalledAdapter.stopDispatch(h1.dispatchId);
-
-      gate.fail();
-      await pumpEventQueue();
     });
 
     // -----------------------------------------------------------------------
@@ -287,27 +242,28 @@ void main() {
       adapter.start(
         wakeContext: const WakeContext.userMessage(),
         freshHistory: false,
-        readOnly: false,
         cliName: 'claude',
         prompt: 'p1',
         workingDirectory: '/tmp/w1',
-        agentId: null,
+        actor: _actor(),
       );
       adapter.start(
         wakeContext: const WakeContext.userMessage(),
         freshHistory: false,
-        readOnly: false,
         cliName: 'claude',
         prompt: 'p2',
         workingDirectory: '/tmp/w2',
-        agentId: null,
+        actor: _actor(),
       );
 
       await adapter.stop();
 
       // Subsequent stopDispatch calls on arbitrary ids should not throw
       // (sessions already cleaned up).
-      await adapter.stopDispatch('any-id');
+      await adapter.stopDispatch(
+        'any-id',
+        endReason: RunEndReason.stoppedByUser,
+      );
 
       gate.fail();
       await pumpEventQueue();
@@ -330,11 +286,10 @@ void main() {
       adapter.start(
         wakeContext: const WakeContext.userMessage(),
         freshHistory: false,
-        readOnly: false,
         cliName: 'claude',
         prompt: 'p1',
         workingDirectory: '/tmp/w1',
-        agentId: null,
+        actor: _actor(),
       );
       await adapter.stop();
 

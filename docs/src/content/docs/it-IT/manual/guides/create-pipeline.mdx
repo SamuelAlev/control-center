@@ -1,11 +1,11 @@
 ---
 title: Pipeline e trigger
-description: Crea flussi di lavoro DAG ripetibili, collega trigger manuali, di evento, di pianificazione o webhook, eseguili e monitora o recupera i passaggi falliti.
+description: Crea flussi di lavoro DAG ripetibili, definisci gli agenti che eseguono i loro passaggi, collega trigger manuali, di evento, di pianificazione o webhook, e monitora o recupera i passaggi falliti.
 slug: it-IT/manuale/guide/crea-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Una **pipeline** è un flusso di lavoro riutilizzabile basato su grafo, composto da esecuzioni di agenti, script shell, router e approvazioni. Gestisci le definizioni in **Impostazioni → Spazio di lavoro → Pipelines** ed eseguile o monitorale in **Pipelines** nella barra laterale.
+Una **pipeline** è un flusso di lavoro riutilizzabile basato su grafo, composto da esecuzioni di agenti, script shell, router e approvazioni. Ogni passaggio che esegue un agente indica quale agente usa tramite un nodo **Agente** o una propria definizione. Gestisci le definizioni in **Impostazioni → Spazio di lavoro → Pipelines**, ed eseguile o monitorale in **Pipelines** nella barra laterale.
 
 Ogni tipo di nodo e payload dei trigger si trova in [Passaggi della pipeline ed eventi di dominio](/it-IT/manuale/riferimento/passaggi-pipeline/).
 
@@ -13,19 +13,34 @@ Ogni tipo di nodo e payload dei trigger si trova in [Passaggi della pipeline ed 
 
 1. Apri **Impostazioni → Spazio di lavoro → Pipelines**, fai clic su **Nuova pipeline** e rinominala. (Le pipeline integrate sono di sola lettura: fai clic su **Duplica** per personalizzarne una.)
 2. Trascina i nodi dalla **Libreria nodi** sul canvas e collega ogni porta di output alla porta di input del nodo successivo (passa sopra un collegamento → **Rimuovi connessione**).
-   - I **nodi agente** (prompt, invio al team, for-each, approvazione, obiettivo) richiedono una stanza: collega prima di loro un nodo **Open conversation** (con repository e branch) oppure scegli uno spazio esistente.
-3. Seleziona un nodo per configurarne il **Nome**, l'**Agente / Modello di prompt** (usa **Inserisci una variabile** per i segnaposto `{{key}}`), la **Chiave di output**, **Avvia quando**, la **Chiave di instradamento** (dopo i router), il **Timeout (ms)**, i **Tentativi di riprova**, **Continua se questo passaggio fallisce**, il **Riduttore** e lo **Schema di output (JSON)**.
-4. Fai clic su **Salva**, poi verifica che l'**interruttore di attivazione** della pipeline sia acceso nell'elenco (le pipeline disattivate non vengono mai eseguite).
+   - **Nodi che eseguono agenti** (prompt, for-each, approvazione, obiettivo) richiedono uno spazio: collega prima di essi un nodo **Apri conversazione** (con repository e branch) oppure scegli uno spazio esistente.
+3. Assegna a ogni nodo che esegue un agente il suo agente (vedi [Definire l'agente che esegue un passaggio](#definire-lagente-che-esegue-un-passaggio)).
+4. Seleziona un nodo per configurarne il **Nome**, il **Template del prompt** (usa **Inserisci una variabile** per i segnaposto `{{key}}`), la **Chiave di output**, **Avvia quando**, la **Chiave di instradamento** (dopo i router), il **Timeout (ms)**, i **Tentativi di riprova**, **Continua se questo passaggio fallisce**, il **Riduttore** e lo **Schema di output (JSON)**.
+5. Fai clic su **Salva**, poi verifica che l'**interruttore di attivazione** della pipeline sia acceso nell'elenco (le pipeline disattivate non vengono mai eseguite).
 
 :::note[Passaggi script Bash]
 Solo gli amministratori dello spazio di lavoro possono salvare i passaggi bash. Gli script vengono eseguiti nella sandbox del sistema operativo dell'host (si blocca se non è disponibile), condividono una directory per tutta l'esecuzione e possono leggere (non scrivere) un repository GitHub collegato tramite `gh` / `git clone`.
 :::
 
+## Definire l'agente che esegue un passaggio
+
+Un agente è definito nella pipeline stessa: le sue istruzioni, il suo modello e il suo sforzo, e le skill che gli vengono offerte.
+
+1. Trascina un nodo **Agente** dalla libreria dei nodi sul canvas. Nel suo ispettore, imposta:
+   - **Nome** (per esempio `Reviewer`);
+   - **Istruzioni**: chi è l'agente e come lavora, poste prima del prompt di ogni nodo che lo esegue;
+   - **Modello**: un modello e uno sforzo, oppure vuoto per il predefinito dello spazio di lavoro;
+   - **Skill**: seleziona le skill dello spazio di lavoro e dei repository, oppure **Offri tutte le competenze** (che include anche le skill aggiunte in seguito).
+2. Trascina dalla porta del nodo Agente fino al bordo inferiore di ogni nodo che dovrebbe eseguirlo. Il collegamento è disegnato tratteggiato; un nodo Agente può servire molti nodi, e un nodo può collegarne più di uno.
+3. Per regolare un solo nodo, apri la sua sezione **Agenti** e usa **Definisci qui**. Ciò che imposti lì si applica in aggiunta ai nodi Agente collegati: le sue istruzioni vengono dopo le loro, il suo modello prevale e le sue skill si aggiungono a quelle. Un nodo può anche usare **Definisci qui** da solo, senza un nodo Agente.
+
+Il nodo Agente non viene mai eseguito nel flusso; non collegarlo tra i passaggi. L'indicatore dei problemi segnala un nodo che esegue un agente senza indicarne nessuno, un collegamento verso qualcosa che non è un nodo Agente e un nodo Agente che nessuno collega. Le pipeline integrate hanno nodi Agente propri, ciascuno con un prompt di istruzioni e un insieme di skill sul modello predefinito dello spazio di lavoro, etichettati in base a ciò che fa l'agente (Ingegnere, QA, Architetto, Sicurezza, Prestazioni, Responsabile, Bibliotecario); una pipeline integrata aggiunge solo quelli che i suoi passaggi collegano. Duplica una pipeline integrata per modificare le istruzioni, il modello o le skill dei suoi nodi Agente.
+
 ## Aggiungi trigger e input
 
 Trascina i trigger dalla sezione **Trigger** della libreria nodi, collegali al passaggio iniziale, seleziona il trigger e attiva l'opzione **Attivato** (le modifiche ai trigger si salvano automaticamente; al massimo un trigger per tipo di evento e un webhook per pipeline):
 
-- **Esecuzione manuale:** abilita l'avvio da **Pipelines → Esegui pipeline**. Dichiara qui gli **Input** tipizzati (Testo, Multi-riga, Numero, Interruttore, Selezione, Repository) e, facoltativamente, **Esecuzioni parallele max**.
+- **Esecuzione manuale:** abilita l'avvio da **Pipelines → Esegui pipeline**. Dichiara qui gli **Input** tipizzati (Testo, Multi-riga, Numero, Interruttore, Selezione, Repository) e, facoltativamente, **Esecuzioni parallele max** e un **Limite di spesa per esecuzione** in dollari interi.
 - **Trigger su evento:** si attiva su eventi di dominio come **PR unita**, **Ticket assegnato** o **Ambiente pronto** (filtra **Stato della PR cambiato** per `merged`, `closed`, `approved`, `opened` o `reopened`).
 - **Pianificazione:** accetta un cron a 5 campi (`0 9 * * 1`) oppure `every:<seconds>`, un **Fuso orario** IANA facoltativo (predefinito UTC) e **Esecuzioni mancate** (**Esegui una volta** o **Salta**).
 - **Webhook:** genera un percorso segreto `POST /webhooks/<token>`. Le richieste devono includere `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (altrimenti `401 invalid signature`). I duplicati vengono ignorati tramite la chiave di deduplica.
@@ -40,17 +55,17 @@ Attivare trigger non manuali richiede un amministratore dello spazio di lavoro (
 
 Fai clic su un passo del grafico per vedere **Input**, **Output** (`submit_output` o stdout), il motivo di **Errore** / **Skipped**, **Avvio / Durata / Tentativi precedenti**, **Costo** e l'**Attività dell'agente** in tempo reale.
 
-- **Suspended** è normale mentre si attende un agente o un'approvazione (timeout di 24 ore, tranne per le orchestrazioni e i passi **Pursue a goal**).
+- **Suspended** è normale mentre si attende un agente o un'approvazione (timeout di 24 ore, tranne per i passi **Pursue a goal**).
+- **Fermata al limite di spesa:** un'esecuzione di pipeline con un **Limite di spesa per esecuzione** smette di avviare passaggi quando la spesa raggiunge il limite. Chi l'ha avviata, o un amministratore dello spazio di lavoro, fa clic su **Alza limite** nella pagina dell'esecuzione e inserisce un importo più alto; l'esecuzione riprende da dove si era fermata.
 - **Ripristino:** correggi la causa (variabile `{{key}}` mancante, timeout in ms, codice di uscita di bash, mancata corrispondenza dello schema o spazio mancante) e fai clic su **Riprova** per un'esecuzione non riuscita o annullata. I passi completati e saltati mantengono i rispettivi output.
 - **Arresta:** seleziona il passo attivo e fai clic su **Termina in esecuzione** (fa fallire l'esecuzione). Usa l'icona dell'orologio per vedere i tentativi di riprova precedenti, oppure **Elimina** per rimuovere l'esecuzione.
 
 ## Guide correlate
 
-- [Modalità piano e Plan Studio](/it-IT/manuale/guide/plan-studio/)
 - [Revisiona e unisci le pull request](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
 - [Obiettivi di lunga durata](/it-IT/manuale/guide/persegui-obiettivo/)
 
 ## Concetti correlati
 
-- [Ticket, pipeline e orchestrazione](/it-IT/manuale/concetti/ticket/)
+- [Ticket, pipeline e conversazioni figlie](/it-IT/manuale/concetti/ticket/)
 - [Riferimento di passaggi di pipeline ed eventi di dominio](/it-IT/manuale/riferimento/passaggi-pipeline/)

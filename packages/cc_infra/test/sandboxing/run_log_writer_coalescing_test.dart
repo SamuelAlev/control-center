@@ -36,7 +36,7 @@ void main() {
       final w = RunLogWriter();
       await w.open(
         agentDirHostPath: dir.path,
-        agentId: 'a1',
+        label: 'agent',
         workspaceId: 'ws1',
         conversationId: 'c1',
         ticketId: 't1',
@@ -47,23 +47,19 @@ void main() {
       expect(w.logPath, endsWith('.ndjson'));
       final recs = await records(w);
       final start = recs.firstWhere((r) => r['type'] == 'start');
-      expect(start['agentId'], 'a1');
+      expect(start['label'], 'agent');
       expect(start['workspaceId'], 'ws1');
       expect(start['conversationId'], 'c1');
       expect(start['ticketId'], 't1');
       expect(start['cliName'], 'claude');
       expect(start['modelId'], 'm1');
-      expect(start['runId'], contains('a1'));
+      expect(start['runId'], endsWith('-agent'));
       expect(start.containsKey('capabilities'), isFalse);
     });
 
     test('logPath is absolute under <agentDir>/runs', () async {
       final w = RunLogWriter();
-      await w.open(
-        agentDirHostPath: dir.path,
-        agentId: 'agent',
-        cliName: 'test',
-      );
+      await w.open(agentDirHostPath: dir.path, label: 'agent', cliName: 'test');
       await w.close();
       expect(p.isAbsolute(w.logPath!), isTrue);
       expect(w.logPath!, contains('runs'));

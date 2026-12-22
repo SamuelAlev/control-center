@@ -1,10 +1,8 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_inline_thread.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments.dart';
 import 'package:control_center/features/pr_review/providers/pr_inline_comments_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
@@ -55,9 +53,6 @@ Widget _wrap(Widget child) {
       ),
       workspacesProvider.overrideWith(
         (ref) => Stream.value(const <Workspace>[]),
-      ),
-      workspaceAgentsProvider.overrideWith(
-        (ref, workspaceId) => Stream.value(const <Agent>[]),
       ),
     ],
     child: MaterialApp(

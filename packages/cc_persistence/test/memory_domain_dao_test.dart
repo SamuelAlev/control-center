@@ -21,14 +21,12 @@ void main() {
       String name = 'features',
       String label = 'Features',
       String? description,
-      String createdByRole = 'general',
     }) => MemoryDomainsTableCompanion.insert(
       id: id,
       workspaceId: workspaceId,
       name: name,
       label: label,
       description: Value.absentIfNull(description),
-      createdByRole: createdByRole,
     );
 
     test('creates a new domain', () async {

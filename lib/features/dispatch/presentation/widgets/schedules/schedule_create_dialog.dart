@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_schedule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
@@ -7,10 +6,10 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/conversation_work_providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/dispatch/presentation/dispatch_text.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/schedules/schedule_delivery_fields.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/schedules/schedule_when_fields.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -19,8 +18,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Creates a person's schedule (`wakeRules.create`): which conversation and
-/// agent it wakes, when, what its runs start from, and its limits. A
+/// Creates a person's schedule (`wakeRules.create`): which conversation it
+/// wakes (a root conversation; a child is never a target), when, what its
+/// runs start from, and its limits. A
 /// refusal shows its sentence and keeps the dialog open; success opens the
 /// new schedule's page.
 Future<void> showScheduleCreateDialog(
@@ -48,7 +48,7 @@ class _CreateDialogState extends ConsumerState<_CreateDialog> {
   final _days = TextEditingController();
   final _maxRuns = TextEditingController();
   final _dollars = TextEditingController();
-  String? _spaceId, _conversationId, _agentId;
+  String? _spaceId, _conversationId;
   WakeWhenBusy? _whenBusy;
   WakeDeliver _deliver = WakeDeliver.run;
   bool _busy = false;
@@ -73,7 +73,6 @@ class _CreateDialogState extends ConsumerState<_CreateDialog> {
 
   bool get _valid =>
       _conversationId != null &&
-      _agentId != null &&
       _note.text.trim().isNotEmpty &&
       _when.valid &&
       _optionalOk(_days, WakeRuleBounds.personMaxExpiry.inDays) &&
@@ -96,7 +95,6 @@ class _CreateDialogState extends ConsumerState<_CreateDialog> {
             widget.workspaceId,
             WakeRuleDraft(
               conversationId: _conversationId!,
-              agentId: _agentId!,
               note: _note.text.trim(),
               when: clock ? null : _when.when,
               hour: clock ? _when.clockHour : null,
@@ -137,8 +135,6 @@ class _CreateDialogState extends ConsumerState<_CreateDialog> {
         ? const <Conversation>[]
         : ref.watch(spaceConversationsProvider(_spaceId!)).value ??
               const <Conversation>[];
-    final agents =
-        ref.watch(workspaceAgentsProvider(ws)).value ?? const <Agent>[];
     void changed() => setState(() {});
     Widget number(TextEditingController c, String label, String help) =>
         Expanded(
@@ -182,21 +178,12 @@ class _CreateDialogState extends ConsumerState<_CreateDialog> {
                 enabled: _spaceId != null,
                 value: _conversationId,
                 options: [
-                  for (final c in conversations)
+                  // A child conversation is never a schedule's target
+                  // (`conversation_child_target`): roots only.
+                  for (final c in rootsOf(conversations))
                     CcSelectOption(value: c.id, label: c.title),
                 ],
                 onChanged: (v) => setState(() => _conversationId = v),
-              ),
-              gap,
-              CcSelect<String>(
-                label: l10n.scheduleAgentLabel,
-                hintText: l10n.scheduleAgentHint,
-                value: _agentId,
-                options: [
-                  for (final a in agents)
-                    CcSelectOption(value: a.id, label: a.name),
-                ],
-                onChanged: (v) => setState(() => _agentId = v),
               ),
               gap,
               ScheduleWhenFields(

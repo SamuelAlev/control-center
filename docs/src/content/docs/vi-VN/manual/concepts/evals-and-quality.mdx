@@ -2,14 +2,14 @@
 title: Đánh giá và chất lượng
 description: Cách các bộ đánh giá một tác vụ và chiến dịch kỹ năng ghim theo bản sửa đổi đo hành vi agent, và cách đọc bằng chứng của chúng một cách an toàn.
 slug: vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Quan sát → Chất lượng** theo dõi hai loại kiểm tra chất lượng: **bộ đánh giá** một tác vụ và **chiến dịch kỹ năng** ghép cặp.
 
 ## Bộ đánh giá
 
-Một **bộ eval** định nghĩa một kiểm tra có thể lặp lại đối với một agent: prompt, agent và chế độ mục tiêu, fixture tùy chọn tại SHA đã ghim, và các bộ chấm điểm (kiểm tra xác định trước, bộ đánh giá LLM theo rubric cho phần còn lại). Các không gian làm việc mới được gieo sẵn năm bộ khởi đầu, bao gồm: đề xuất điều phối, đánh giá tìm lỗi, chế độ kế hoạch chỉ đọc, đầu ra kế hoạch và vòng khứ hồi phiếu. *(Lưu ý: hiện máy chủ không thể trực tiếp chạy bộ đánh giá — nhấn **Chạy** sẽ báo `"Couldn't run the suite"`.)*
+Một **bộ eval** định nghĩa một kiểm tra lặp lại được với một agent: prompt, agent và chế độ mục tiêu, fixture tùy chọn tại một SHA đã ghim, và các bộ chấm điểm (kiểm tra xác định trước, phần còn lại dùng bộ đánh giá LLM theo rubric). Không gian làm việc mới được gieo sẵn năm bộ khởi đầu, bao gồm ủy thác cho hội thoại con, đánh giá tìm lỗi, chế độ kế hoạch chỉ đọc, đầu ra kế hoạch và vòng khứ hồi phiếu. *(Lưu ý: hiện máy chủ chưa thể trực tiếp chạy bộ eval — nhấn **Chạy** sẽ báo `"Couldn't run the suite"`.)*
 
 ## Chiến dịch kỹ năng
 

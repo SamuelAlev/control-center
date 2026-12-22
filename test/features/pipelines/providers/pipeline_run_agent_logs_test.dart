@@ -45,7 +45,6 @@ AgentRunLog _log(
 }) => AgentRunLog(
   id: id,
   workspaceId: 'ws1',
-  agentId: 'agent-1',
   startedAt: DateTime(2026, 6, 1, 10),
   completedAt: status == RunStatus.completed
       ? DateTime(2026, 6, 1, 10, 1)

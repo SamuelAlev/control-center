@@ -9,11 +9,12 @@ import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/core/domain/ports/process_control_port.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/llm_call_record_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
@@ -25,6 +26,7 @@ import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dar
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart'
     show AgentPromptParts;
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/model_routing/domain/entities/model_info.dart';
@@ -33,8 +35,7 @@ import 'package:cc_domain/features/sandboxing/domain/services/sandbox_exec_grant
 import 'package:cc_domain/features/settings/domain/entities/claude_session_settings.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_scan_port.dart';
 import 'package:cc_domain/features/subscriptions/subscriptions.dart';
-import 'package:cc_harness/context.dart'
-    show InFlightLines, ToolOutputStore;
+import 'package:cc_harness/context.dart' show InFlightLines, ToolOutputStore;
 import 'package:cc_harness/loop.dart';
 import 'package:cc_harness/provider.dart';
 import 'package:cc_harness/tools.dart' show FileSearchPort;
@@ -75,7 +76,6 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
   SandboxedAgentDispatchAdapter({
     required SandboxPort sandbox,
     required HostExecutionGate hostExecution,
-    required AgentRepository agentRepository,
     AgentRunLogRepository? runLogRepository,
     LlmCallRecordRepository? llmCallRecordRepository,
     RunTranscriptRecorder? runTranscriptRecorder,
@@ -83,15 +83,16 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
     Future<String?> Function(
       String, {
       String? workspaceId,
-      String? agentId,
+      RunRole? runRole,
       String? conversationId,
       String? spaceId,
       String? runToken,
+      String? runLogId,
     })?
     mcpConfigPathResolver,
     Future<Map<String, Object?>?> Function({
       String? workspaceId,
-      String? agentId,
+      RunRole? runRole,
       String? conversationId,
       String? spaceId,
       String? runToken,
@@ -166,7 +167,6 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
        _deps = SandboxDispatchDeps(
          sandbox: sandbox,
          hostExecution: hostExecution,
-         agentRepo: agentRepository,
          runLogRepo: runLogRepository,
          llmCallRecordRepo: llmCallRecordRepository,
          runTranscriptRecorder: runTranscriptRecorder,
@@ -247,11 +247,7 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
   /// Resolves the per-space autonomy dial (PRD 16 §12); threaded into each
   /// session's approval gate. Keyed by workspace as well as space, because the
   /// space row lives in that workspace's database.
-  final Future<String?> Function(
-    String workspaceId,
-    String spaceId,
-    String agentId,
-  )?
+  final Future<String?> Function(String workspaceId, String spaceId)?
   autonomyResolver;
 
   static const Duration _idleCooldown = Duration(minutes: 5);
@@ -282,7 +278,6 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
     MediaReadScope? result;
     for (final session in _dispatchSessions.values) {
       if (session.workspaceId != request.workspaceId ||
-          session.agentId != request.agentId ||
           session.spaceId != request.spaceId ||
           session.conversationId != request.conversationId) {
         continue;
@@ -301,31 +296,23 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
 
   @override
   DispatchHandle start({
+    required RunActor actor,
     required bool freshHistory,
-    required bool readOnly,
     required String cliName,
     required String prompt,
     required String workingDirectory,
     AgentPromptParts? promptParts,
     DateTime? runStartedAt,
     String? userText,
-    String? modelId,
-    String? agentId,
-    String? agentName,
-    String? workspaceId,
-    String? conversationId,
     String? spaceId,
     String? runLogId,
     String? ticketId,
     String? requestedByUserId,
     required WakeContext wakeContext,
     Mode? mode,
-    int? silenceTimeoutMinutes,
     Map<String, String>? environment,
     List<String>? imagePaths,
-    String? effortLevel,
-    int? contextWindowTokens,
-    String? agentConfigDir,
+    String? skillsDir,
     List<String>? adapterArgsOverride,
     Map<String, String>? adapterEnvOverride,
     String? claudeConfigDir,
@@ -336,8 +323,7 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
     onClaudeAccountAuthFailed,
     AccountPoolRefusal? claudeAccountsSpent,
     Future<AccountPoolOrder> Function({
-      String? workspaceId,
-      String? agentId,
+      required String workspaceId,
       required String providerId,
       required List<String> credentialIds,
     })?
@@ -352,9 +338,9 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
     if (_shutDown) {
       throw StateError('the agent dispatch adapter has shut down');
     }
-    // Random, not `<millis>-<hash(agentId)>`: two dispatches of one agent in
-    // the same millisecond shared an id, so they shared a `.cc-runs/<id>/bin`
-    // shim directory, and the first to finish removed the OTHER's map entry.
+    // Random: two dispatches in the same millisecond must never share an id,
+    // or they share a `.cc-runs/<id>/bin` shim directory and the first to
+    // finish removes the OTHER's map entry.
     final dispatchId = const Uuid().v4();
     final session = DispatchSession(
       deps: _deps,
@@ -374,13 +360,9 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
       // the session loads the bytes onto the user turn.
       promptImageRefs: imagePaths ?? const [],
       agentDirHostPath: workingDirectory,
-      agentConfigDir: agentConfigDir,
-      modelId: modelId,
+      skillsDir: skillsDir,
       callerEnv: environment ?? const {},
-      agentId: agentId,
-      agentName: agentName,
-      workspaceId: workspaceId,
-      conversationId: conversationId,
+      actor: actor,
       spaceId: spaceId,
       runLogId: runLogId,
       ticketId: ticketId,
@@ -388,12 +370,8 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
       wakeContext: wakeContext,
       // A read-only run gets the review mode's capabilities whatever the
       // space's mode; the prompt keeps the space's.
-      mode: readOnly ? Mode.review : mode ?? Mode.chat,
+      mode: actor.readOnly ? Mode.review : mode ?? Mode.chat,
       freshHistory: freshHistory,
-      readOnly: readOnly,
-      silenceTimeoutMinutes: silenceTimeoutMinutes,
-      effortLevel: effortLevel,
-      contextWindowTokens: contextWindowTokens,
       adapterArgsOverride: adapterArgsOverride ?? const [],
       adapterEnvOverride: adapterEnvOverride ?? const {},
       claudeConfigDir: claudeConfigDir,
@@ -423,7 +401,8 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
       events: session.controller.stream,
       // The handle's stop IS [stopDispatch]: one stop sequence, whichever of
       // the two a caller holds.
-      onStop: () => stopDispatch(dispatchId),
+      onStop: () =>
+          stopDispatch(dispatchId, endReason: RunEndReason.stoppedByUser),
     );
   }
 
@@ -432,19 +411,15 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
   /// conversation to read them for.
   InFlightLines? _inFlightLinesOf(DispatchSession session) {
     final ws = session.workspaceId;
-    final agent = session.agentId;
     final conversation = session.conversationId;
-    if (ws == null || agent == null || conversation == null) {
-      return null;
-    }
     return () async {
       final lines = _deps.stillInFlight.lines;
-      if (lines == null) {
+      // The block is the conversation's agent's: a checker gets none.
+      if (lines == null || session.runRole != RunRole.agent) {
         return const <String>[];
       }
       return lines(
         workspaceId: ws,
-        agentId: agent,
         conversationId: conversation,
         scripts: await session.runsScripts,
       );
@@ -459,21 +434,27 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
       _deps.sandboxManager != null;
 
   @override
-  Future<void> stopDispatch(String dispatchId) async {
+  Future<void> stopDispatch(
+    String dispatchId, {
+    required RunEndReason endReason,
+  }) async {
     final session = _dispatchSessions.remove(dispatchId);
     if (session != null) {
-      await session.terminate();
+      await session.terminate(endReason: endReason);
     }
   }
 
   @override
-  Future<void> stopAllForAgent(String agentId) async {
+  Future<void> stopAgent({
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
     final matches = _dispatchSessions.values
-        .where((s) => s.agentId == agentId)
+        .where((s) => s.conversationId == conversationId && s.runRole == role)
         .toList();
     for (final s in matches) {
       _dispatchSessions.remove(s.dispatchId);
-      await s.terminate();
+      await s.terminate(endReason: RunEndReason.stoppedByUser);
     }
   }
 
@@ -654,7 +635,7 @@ class SandboxedAgentDispatchAdapter implements AgentDispatchPort {
     }
     emit(
       DebugEvent(
-        content: '[sandbox] starting sandbox session for ${spec.agentId}…',
+        content: '[sandbox] starting sandbox session ${spec.sessionId}…',
       ),
     );
     final fresh = await _sandbox.launch(spec);

@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/ports/schema_validator_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_mcp/src/tools/submit_output_tool.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,10 +15,11 @@ class _FakeRunLogRepo implements AgentRunLogRepository {
   String? summary;
 
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => activeRun;
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async => activeRun;
 
   @override
   Future<bool> updateRuntime(
@@ -85,7 +87,6 @@ AgentRunLog _run({
   int rejections = 0,
 }) => AgentRunLog(
   id: 'run-1',
-  agentId: 'agent-1',
   workspaceId: 'ws-1',
   conversationId: 'chan-1',
   pipelineRunId: 'pr-1',
@@ -120,13 +121,20 @@ void main() {
   });
 
   test('missing workspace_id → error', () async {
-    final res = await tool.run({'agent_id': 'agent-1'});
+    final res = await tool.run({
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
+    });
     expect(res.isError, isTrue);
   });
 
   test('no active run → error', () async {
     repo.activeRun = null;
-    final res = await tool.run({'workspace_id': 'ws-1', 'agent_id': 'agent-1'});
+    final res = await tool.run({
+      'workspace_id': 'ws-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
+    });
     expect(res.isError, isTrue);
   });
 
@@ -134,7 +142,8 @@ void main() {
     serve(_run());
     final res = await tool.run({
       'workspace_id': 'other-ws',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
     });
     expect(res.isError, isTrue);
   });
@@ -142,13 +151,16 @@ void main() {
   test('non-pipeline run → rejected', () async {
     repo.activeRun = AgentRunLog(
       id: 'run-1',
-      agentId: 'agent-1',
       workspaceId: 'ws-1',
       conversationId: 'chan-1',
       startedAt: DateTime(2026, 1, 1),
       status: RunStatus.running,
     );
-    final res = await tool.run({'workspace_id': 'ws-1', 'agent_id': 'agent-1'});
+    final res = await tool.run({
+      'workspace_id': 'ws-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
+    });
     expect(res.isError, isTrue);
   });
 
@@ -156,7 +168,8 @@ void main() {
     serve(_run(schema: null));
     final res = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
       'output': {'freeform': true},
     });
     expect(res.isError, isFalse);
@@ -167,7 +180,8 @@ void main() {
     serve(_run(schema: {'type': 'object'}));
     final res = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
       'output': {'result': 'done'},
     });
     expect(res.isError, isFalse);
@@ -181,7 +195,8 @@ void main() {
       serve(_run(schema: {'type': 'object'}));
       final res = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'agent-1',
+        'caller_conversation_id': 'chan-1',
+        'caller_handle': 'main',
         'output': {'wrong': true},
       });
       expect(res.isError, isTrue);
@@ -196,7 +211,8 @@ void main() {
     serve(_run(schema: {'type': 'object'}, rejections: 2));
     final res = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
       'output': {'wrong': true},
     });
     expect(res.isError, isTrue);
@@ -210,7 +226,8 @@ void main() {
     );
     final res = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'chan-1',
+      'caller_handle': 'main',
       'output': {'wrong': true},
     });
     // Permissive accepts (non-error) but the note carries the warnings.

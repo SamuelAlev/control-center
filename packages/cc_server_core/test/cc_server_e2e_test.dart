@@ -214,7 +214,7 @@ void main() {
       ),
     );
     final messaging = DaoMessagingRepository(seed.workspaces);
-    final space = await messaging.createSpace(workspaceId, 'Build', const []);
+    final space = await messaging.createSpace(workspaceId, 'Build');
     for (final id in ['m1', 'm2', 'm3']) {
       await messaging.sendMessage(
         workspaceId: workspaceId,
@@ -310,7 +310,7 @@ void main() {
       ),
     );
     final messaging = DaoMessagingRepository(seed.workspaces);
-    final space = await messaging.createSpace(workspaceId, 'Build', const []);
+    final space = await messaging.createSpace(workspaceId, 'Build');
     await seed.global.pairedDeviceDao.upsert(
       PairedDevicesTableCompanion(
         id: const Value(deviceId),
@@ -386,7 +386,7 @@ void main() {
           );
     }
     final messaging = DaoMessagingRepository(seed.workspaces);
-    final space = await messaging.createSpace(workspaceId, 'Build', const []);
+    final space = await messaging.createSpace(workspaceId, 'Build');
     await seed.global.pairedDeviceDao.upsert(
       PairedDevicesTableCompanion(
         id: const Value(deviceId),
@@ -819,18 +819,6 @@ void main() {
       ]) {
         final wsDb = seed.workspaces.of(ws);
         if (runId != 'run-active') {
-          await wsDb
-              .into(wsDb.agentsTable)
-              .insert(
-                AgentsTableCompanion.insert(
-                  id: 'agent-1',
-                  name: 'scout',
-                  title: 'Scout',
-                  agentMdPath: '/agents/scout.md',
-                  workspaceId: ws,
-                  skills: 'dart',
-                ),
-              );
           // The parent dispatch the subagent runs name: `parent_run_id` is a
           // foreign key into this file's run logs.
           await wsDb
@@ -838,7 +826,6 @@ void main() {
               .insert(
                 AgentRunLogsTableCompanion.insert(
                   id: 'run-parent',
-                  agentId: 'agent-1',
                   workspaceId: ws,
                   startedAt: Value(recordedAt),
                   status: const Value('completed'),
@@ -851,7 +838,6 @@ void main() {
             .insert(
               AgentRunLogsTableCompanion.insert(
                 id: runId,
-                agentId: 'agent-1',
                 workspaceId: ws,
                 startedAt: Value(recordedAt),
                 status: Value(runId == 'run-active' ? 'running' : 'completed'),
@@ -1100,18 +1086,6 @@ void main() {
       // The rows below belong to the session's own workspace; the other one
       // exists purely so the test can prove a foreign id is refused.
       final wsDb = seed.workspaces.of(ownWorkspace);
-      await wsDb
-          .into(wsDb.agentsTable)
-          .insert(
-            AgentsTableCompanion.insert(
-              id: 'agent-1',
-              name: 'scout',
-              title: 'Scout',
-              agentMdPath: '/agents/scout.md',
-              workspaceId: ownWorkspace,
-              skills: 'dart',
-            ),
-          );
 
       // One top-level run per workspace. No transcript row for either — the
       // segments ride the message, exactly as MessagingService writes them.
@@ -1158,7 +1132,6 @@ void main() {
             .insert(
               AgentRunLogsTableCompanion.insert(
                 id: runId,
-                agentId: 'agent-1',
                 workspaceId: ws,
                 spaceId: Value(spaceId),
                 conversationId: Value(spaceId),
@@ -1176,7 +1149,7 @@ void main() {
                 id: runId,
                 spaceId: spaceId,
                 conversationId: spaceId,
-                senderId: 'agent-1',
+                senderId: 'main',
                 senderType: 'agent',
                 content: '',
                 messageType: const Value('agent_turn'),
@@ -1357,7 +1330,7 @@ void main() {
           ),
         );
     final messaging = DaoMessagingRepository(seed.workspaces);
-    final space = await messaging.createSpace(workspaceId, 'Review', const []);
+    final space = await messaging.createSpace(workspaceId, 'Review');
     // A second conversation beside the standing one — the reviewer's stream.
     const reviewerConversationId = 'conv-architect';
     await seed.workspaces
@@ -1460,11 +1433,7 @@ void main() {
         ),
       );
       final messaging = DaoMessagingRepository(seed.workspaces);
-      final space = await messaging.createSpace(
-        workspaceId,
-        'Review',
-        const [],
-      );
+      final space = await messaging.createSpace(workspaceId, 'Review');
       // The finding lives in the reviewer's own stream, not the standing
       // conversation — the same reason commentFindings reads space-wide.
       const reviewerConversationId = 'conv-qa';
@@ -1562,8 +1531,7 @@ void main() {
       expect(
         after.where(
           (m) =>
-              m.conversationId == reviewerConversationId &&
-              m.id != 'finding-1',
+              m.conversationId == reviewerConversationId && m.id != 'finding-1',
         ),
         isEmpty,
       );
@@ -1671,7 +1639,6 @@ void main() {
     // (the consolidator's) and no standing one.
     final spaceData = await client.call('messaging.createSpace', {
       'name': 'Review: PR #1 - Add the thing',
-      'agent_ids': const <String>[],
     });
     final spaceId =
         (spaceData['space'] as Map<String, dynamic>)['id'] as String;

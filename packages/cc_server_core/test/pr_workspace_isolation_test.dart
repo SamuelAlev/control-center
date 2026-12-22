@@ -9,7 +9,6 @@ import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/identity_events.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
@@ -22,11 +21,9 @@ import 'package:cc_domain/features/calendar/domain/repositories/calendar_reposit
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -38,7 +35,6 @@ import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_reposit
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_page.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
@@ -52,7 +48,6 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_provider.dar
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/project_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_link_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
@@ -72,6 +67,7 @@ import 'package:test/test.dart';
 
 import 'helpers/rebac_fixture.dart';
 import 'helpers/test_database.dart';
+import 'helpers/unused_workspace_defaults.dart';
 
 Repo _repo(
   String id,
@@ -191,7 +187,6 @@ void main() {
     unlinked = [];
     final rebac = await RebacFixture.open(
       members: members,
-      agents: _Agents(),
       workspaceIds: const [],
       global: global,
       dbs: dbs,
@@ -202,6 +197,8 @@ void main() {
     }
 
     catalog = buildRemoteRpcCatalog(
+      runModelAvailable: (_, _) async => false,
+      workspaceDefaultRunSettings: unusedWorkspaceDefaults(),
       reviewFindingStatus: _ReviewFindingStatus(),
       membershipRepository: members,
       ticketRepository: _Tickets(),
@@ -211,7 +208,6 @@ void main() {
       conversationRepository: _Conversations(),
       workspaceRepository: workspaces,
       newsfeedRepository: _Newsfeed(),
-      agentRepository: _Agents(),
       repoRepository: _Repos(workspaces),
       // No workspace databases: no space selections, so the gate exposes
       // nothing and only review spaces are hidden here.
@@ -227,7 +223,6 @@ void main() {
       rebacEngine: rebac.engine,
       rebacRepository: rebac.tuples,
       memoryDomainRepository: _MemoryDomains(),
-      memoryAccessGrantRepository: _MemoryGrants(),
       agentWorkingMemoryRepository: _WorkingMemory(),
       memoryFactRepository: _MemoryFacts(),
       memoryPolicyRepository: _MemoryPolicies(),
@@ -241,11 +236,8 @@ void main() {
       pipelineRunHistory: _PipelineRunHistory(),
       pipelineRepository: _Pipelines(),
       pipelineTriggerRepository: _PipelineTriggers(),
-      teamRepository: _Teams(),
-      orchestrationRepository: _Orchestrations(),
       goalRepository: _Goals(),
       approvalRepository: _Approvals(),
-      agentPresenceService: _Presence(),
       todoRepository: _Todos(),
       notificationFeedRepository: _NotificationFeed(),
       agentGoalRunRepository: _GoalRuns(),
@@ -1398,11 +1390,6 @@ class _Newsfeed implements NewsfeedRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Agents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _Repos implements RepoRepository {
   _Repos(this._workspaces);
   final _Workspaces _workspaces;
@@ -1422,11 +1409,6 @@ class _Repos implements RepoRepository {
 }
 
 class _MemoryDomains implements MemoryDomainRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _MemoryGrants implements MemoryAccessGrantRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -1523,7 +1505,6 @@ class _RunLogs implements AgentRunLogRepository {
     for (final space in _Messaging.spaces)
       AgentRunLog(
         id: 'log-${space.id}',
-        agentId: 'reviewer',
         workspaceId: 'ws1',
         spaceId: space.id,
         startedAt: DateTime(2026),
@@ -1658,27 +1639,12 @@ class _PipelineTriggers implements PipelineTriggerRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Teams implements TeamRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Orchestrations implements OrchestrationRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _Goals implements GoalRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Approvals implements ApprovalRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Presence implements AgentPresenceService {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

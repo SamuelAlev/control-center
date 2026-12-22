@@ -67,7 +67,6 @@ void main() {
     cls,
     rules: rules,
     spaceId: 's1',
-    agentId: 'a1',
     mode: mode,
     request: request,
     now: now,
@@ -370,7 +369,11 @@ void main() {
       // It covers the whole class, so the page shows the class as allowed and
       // names the approval as what decided.
       final rules = [
-        rule('ask', decision: ActionDecision.prompt, cls: ActionClass.gitCommit),
+        rule(
+          'ask',
+          decision: ActionDecision.prompt,
+          cls: ActionClass.gitCommit,
+        ),
         rule(
           'standing',
           decision: ActionDecision.allow,
@@ -472,7 +475,6 @@ void main() {
       command: command,
       spaceId: 's1',
       workspaceId: 'ws',
-      agentId: 'a1',
     );
 
     test('a tool call with paths remembers its directory and tool', () {
@@ -765,7 +767,6 @@ void main() {
       classes: {ActionClass.processSpawn},
       command: command,
       spaceId: 's1',
-      agentId: 'a1',
     );
 
     test('is spared the same command after approving for 8 hours, not '
@@ -835,7 +836,6 @@ void main() {
           classes: {ActionClass.gitPush, ActionClass.processSpawn},
           command: command,
           spaceId: 's1',
-          agentId: 'a1',
           request: ActionRequest(command: command, refs: refs),
         );
 

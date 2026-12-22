@@ -60,9 +60,6 @@ abstract class MemoryFactRepository {
   /// Bumps the recall counters for the given fact ids (scoped to [workspaceId]).
   Future<void> markRecalled(String workspaceId, List<String> ids);
 
-  /// Fetches facts authored by a specific agent.
-  Future<List<MemoryFact>> getByAuthor(String workspaceId, String agentId);
-
   /// Deletes a fact by id within [workspaceId] so one workspace can never
   /// delete another's fact.
   Future<void> delete(String workspaceId, String id);

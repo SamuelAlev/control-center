@@ -2,13 +2,10 @@ import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart'
     show NotFoundException, ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/user_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/chat_bridge/domain/entities/chat_user_link.dart';
 import 'package:cc_domain/features/chat_bridge/domain/repositories/chat_link_repositories.dart';
 import 'package:cc_domain/features/chat_bridge/domain/value_objects/chat_app_creation.dart';
@@ -45,7 +42,6 @@ class ChatConnector {
     required this._streamRegistry,
     required this._messaging,
     required this._messages,
-    required this._agents,
     required this._spaceLinks,
     required this._userLinks,
     required this._users,
@@ -65,7 +61,6 @@ class ChatConnector {
   final ActiveStreamRegistry _streamRegistry;
   final MessagingService _messaging;
   final MessagingRepository _messages;
-  final AgentRepository _agents;
   final ChatSpaceLinkRepository _spaceLinks;
   final ChatUserLinkRepository _userLinks;
   final UserRepository _users;
@@ -909,7 +904,6 @@ class ChatConnector {
           }) async => _messaging.createSpace(
             workspaceId,
             name,
-            await _frontDoorAgents(workspaceId),
             kind: connection.provider.spaceKind,
             createdByUserId: createdByUserId,
           ),
@@ -933,28 +927,6 @@ class ChatConnector {
   ) async {
     final runtime = _runtimes.remove(_key(workspaceId, provider));
     await runtime?.dispose();
-  }
-
-  /// The agents a brand-new chat conversation should wake: the workspace's CEO
-  /// agent when it has one (it can delegate onward), else its first agent.
-  ///
-  /// Empty for a workspace with no agents at all — the message is still stored, it
-  /// simply has nobody to answer it yet.
-  Future<List<String>> _frontDoorAgents(String workspaceId) async {
-    final List<Agent> agents;
-    try {
-      agents = await _agents.watchByWorkspace(workspaceId).first;
-    } on Object {
-      return const [];
-    }
-    if (agents.isEmpty) {
-      return const [];
-    }
-    final front = agents.firstWhere(
-      (a) => a.role == AgentRole.ceo,
-      orElse: () => agents.first,
-    );
-    return [front.id];
   }
 }
 

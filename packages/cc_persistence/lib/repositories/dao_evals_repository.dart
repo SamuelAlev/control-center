@@ -49,11 +49,9 @@ class DaoEvalsRepository implements EvalsRepository {
   @override
   Future<List<SessionRecording>> recordings(
     String workspaceId, {
-    String? agentId,
     int limit = 200,
   }) async => (await _dao(workspaceId).recordings(
     workspaceId,
-    agentId: agentId,
     limit: limit,
   )).map(_mapper.recordingFromRow).toList();
 
@@ -80,12 +78,15 @@ class DaoEvalsRepository implements EvalsRepository {
   }
 
   @override
-  Future<List<GoldenSession>> goldensForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => (await _dao(
+  Future<List<GoldenSession>> goldensForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) async => (await _dao(workspaceId).goldensForModel(
     workspaceId,
-  ).goldensForAgent(workspaceId, agentId)).map(_mapper.goldenFromRow).toList();
+    adapterId: adapterId,
+    modelId: modelId,
+  )).map(_mapper.goldenFromRow).toList();
 
   @override
   Future<List<GoldenSession>> goldens(String workspaceId) async => (await _dao(
@@ -203,32 +204,41 @@ class DaoEvalsRepository implements EvalsRepository {
 
   @override
   Future<AgentConfigVersion?> liveConfigVersion(
-    String workspaceId,
-    String agentId,
-  ) async {
-    final row = await _dao(workspaceId).liveConfigVersion(workspaceId, agentId);
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) async {
+    final row = await _dao(
+      workspaceId,
+    ).liveConfigVersion(workspaceId, adapterId: adapterId, modelId: modelId);
     return row == null ? null : _mapper.configVersionFromRow(row);
   }
 
   @override
   Future<AgentConfigVersion?> configVersionByHash(
-    String workspaceId,
-    String agentId,
-    String configHash,
-  ) async {
-    final row = await _dao(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+    required String configHash,
+  }) async {
+    final row = await _dao(workspaceId).configVersionByHash(
       workspaceId,
-    ).configVersionByHash(workspaceId, agentId, configHash);
+      adapterId: adapterId,
+      modelId: modelId,
+      configHash: configHash,
+    );
     return row == null ? null : _mapper.configVersionFromRow(row);
   }
 
   @override
-  Future<List<AgentConfigVersion>> configVersionsForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => (await _dao(workspaceId).configVersionsForAgent(
+  Future<List<AgentConfigVersion>> configVersionsForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) async => (await _dao(workspaceId).configVersionsForModel(
     workspaceId,
-    agentId,
+    adapterId: adapterId,
+    modelId: modelId,
   )).map(_mapper.configVersionFromRow).toList();
 
   @override
@@ -250,14 +260,14 @@ class DaoEvalsRepository implements EvalsRepository {
   // ── Skill evaluation campaigns ──
 
   @override
-  Future<void> upsertSkillCampaign(SkillEvaluationCampaign campaign) =>
-      _dao(campaign.workspaceId).upsertSkillCampaign(
-        _mapper.skillCampaignToCompanion(campaign),
-      );
+  Future<void> upsertSkillCampaign(SkillEvaluationCampaign campaign) => _dao(
+    campaign.workspaceId,
+  ).upsertSkillCampaign(_mapper.skillCampaignToCompanion(campaign));
 
   @override
   Future<SkillEvaluationCampaign?> skillCampaignById(
-    String workspaceId, String id,
+    String workspaceId,
+    String id,
   ) async {
     final row = await _dao(workspaceId).skillCampaignById(workspaceId, id);
     return row == null ? null : _mapper.skillCampaignFromRow(row);
@@ -265,57 +275,66 @@ class DaoEvalsRepository implements EvalsRepository {
 
   @override
   Future<List<SkillEvaluationCampaign>> skillCampaigns(
-    String workspaceId, {String? skillKey, int limit = 100}
-  ) async => (await _dao(workspaceId).skillCampaigns(
-    workspaceId, skillKey: skillKey, limit: limit,
+    String workspaceId, {
+    String? skillKey,
+    int limit = 100,
+  }) async => (await _dao(workspaceId).skillCampaigns(
+    workspaceId,
+    skillKey: skillKey,
+    limit: limit,
   )).map(_mapper.skillCampaignFromRow).toList();
 
   @override
   Stream<List<SkillEvaluationCampaign>> watchSkillCampaigns(
-    String workspaceId, {String? skillKey}
-  ) => _dao(workspaceId)
+    String workspaceId, {
+    String? skillKey,
+  }) => _dao(workspaceId)
       .watchSkillCampaigns(workspaceId, skillKey: skillKey)
       .map((rows) => rows.map(_mapper.skillCampaignFromRow).toList());
 
   @override
   Stream<SkillEvaluationCampaign?> watchSkillCampaign(
-    String workspaceId, String id,
+    String workspaceId,
+    String id,
   ) => _dao(workspaceId)
       .watchSkillCampaign(workspaceId, id)
       .map((row) => row == null ? null : _mapper.skillCampaignFromRow(row));
 
   @override
-  Future<void> upsertSkillAttempt(SkillEvaluationAttemptRecord attempt) =>
-      _dao(attempt.workspaceId).upsertSkillAttempt(
-        _mapper.skillAttemptToCompanion(attempt),
-      );
+  Future<void> upsertSkillAttempt(SkillEvaluationAttemptRecord attempt) => _dao(
+    attempt.workspaceId,
+  ).upsertSkillAttempt(_mapper.skillAttemptToCompanion(attempt));
 
   @override
   Future<List<SkillEvaluationAttemptRecord>> skillAttempts(
-    String workspaceId, String campaignId,
+    String workspaceId,
+    String campaignId,
   ) async => (await _dao(workspaceId).skillAttempts(
-    workspaceId, campaignId,
+    workspaceId,
+    campaignId,
   )).map(_mapper.skillAttemptFromRow).toList();
 
   @override
   Future<SkillEvaluationAttemptRecord?> skillAttemptById(
-    String workspaceId, String campaignId, String id,
+    String workspaceId,
+    String campaignId,
+    String id,
   ) async {
-    final row = await _dao(workspaceId).skillAttemptById(
-      workspaceId, campaignId, id,
-    );
+    final row = await _dao(
+      workspaceId,
+    ).skillAttemptById(workspaceId, campaignId, id);
     return row == null ? null : _mapper.skillAttemptFromRow(row);
   }
 
   @override
-  Future<void> upsertSkillPolicy(SkillEvaluationPolicy policy) =>
-      _dao(policy.workspaceId).upsertSkillPolicy(
-        _mapper.skillPolicyToCompanion(policy),
-      );
+  Future<void> upsertSkillPolicy(SkillEvaluationPolicy policy) => _dao(
+    policy.workspaceId,
+  ).upsertSkillPolicy(_mapper.skillPolicyToCompanion(policy));
 
   @override
   Future<SkillEvaluationPolicy?> skillPolicy(
-    String workspaceId, String skillKey,
+    String workspaceId,
+    String skillKey,
   ) async {
     final row = await _dao(workspaceId).skillPolicy(workspaceId, skillKey);
     return row == null ? null : _mapper.skillPolicyFromRow(row);
@@ -324,7 +343,7 @@ class DaoEvalsRepository implements EvalsRepository {
   @override
   Future<List<SkillEvaluationPolicy>> enabledSkillPolicies(
     String workspaceId,
-  ) async => (await _dao(workspaceId).enabledSkillPolicies(
+  ) async => (await _dao(
     workspaceId,
-  )).map(_mapper.skillPolicyFromRow).toList();
+  ).enabledSkillPolicies(workspaceId)).map(_mapper.skillPolicyFromRow).toList();
 }

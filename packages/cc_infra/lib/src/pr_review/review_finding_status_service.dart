@@ -18,9 +18,8 @@
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/usecases/resolve_or_create_domain_use_case.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -45,7 +44,6 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     this._runSnapshots,
     this._memoryFacts,
     this._resolveDomain,
-    this._agents,
   });
 
   final MessagingRepository _messaging;
@@ -53,7 +51,6 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
   final ReviewRunSnapshotRepository? _runSnapshots;
   final MemoryFactRepository? _memoryFacts;
   final ResolveOrCreateDomainUseCase? _resolveDomain;
-  final AgentRepository? _agents;
 
   /// Memory domain collecting dismissed-finding patterns. Reviewers consult it
   /// through `search_memory`, and the finalizer's suppression matcher reads
@@ -62,8 +59,8 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
 
   /// Sets [nodeMessageId]'s status to [status].
   ///
-  /// [actorLabel] is who did it — a person's display name or an agent id
-  /// (resolved via [_agents] to its display name when available) — stored on
+  /// [actorLabel] is who did it — a person's display name or an agent's
+  /// principal (`agent:<conversation>`, stored as "the agent") — on
   /// the finding alongside [reason]. [reason] is required by convention for a
   /// dismissal (it is what the suppression fact is made of) and optional
   /// otherwise.
@@ -94,7 +91,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     final payload = ReviewNodePayload.fromMetadata(target.metadata);
     final previous = payload?.status ?? ReviewNodeStatus.open;
 
-    final resolvedActor = await _resolveActorLabel(workspaceId, actorLabel);
+    final resolvedActor = _resolveActorLabel(actorLabel);
     final trimmedReason = reason == null || reason.trim().isEmpty
         ? null
         : reason.trim();
@@ -168,27 +165,13 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     );
   }
 
-  /// Resolves an agent ID passed as [actorLabel] (from MCP tools) to that
-  /// agent's display name when available.
-  Future<String> _resolveActorLabel(
-    String workspaceId,
-    String actorLabel,
-  ) async {
-    final agents = _agents;
-    if (agents == null) {
-      return actorLabel;
-    }
-    try {
-      final agent = await agents.getById(workspaceId, actorLabel);
-      final name = agent?.name.trim();
-      if (name != null && name.isNotEmpty) {
-        return name;
-      }
-    } on Object catch (e, st) {
-      CcInfraLog.error('review finding status: agent lookup failed', e, st);
-    }
-    return actorLabel;
-  }
+  /// An agent's principal (`agent:<conversation>`, from MCP tools) passed as
+  /// [actorLabel] reads as "the agent"; anything else is a person's name and
+  /// stays as given.
+  static String _resolveActorLabel(String actorLabel) =>
+      Principal.tryParse(actorLabel) is AgentPrincipal
+      ? 'the agent'
+      : actorLabel;
 
   /// The review this space is attached to, or null when it is not one.
   ///
@@ -287,7 +270,6 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
         domainDescription:
             'Findings the team dismissed during review. Reviewers should '
             'consult these and avoid re-flagging the same patterns.',
-        authorRole: AgentRole.reviewer,
       );
 
       // Light dedup: an identical suppression for this topic teaches nothing
@@ -310,8 +292,6 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
           // Soft: one dismissal is a preference, not a rule. Repetition is
           // what the matcher's minimum-match count reads.
           confidence: 0.7,
-          authoredByAgentId: actorLabel,
-          authoredByRole: AgentRole.reviewer,
           createdAt: now,
           updatedAt: now,
         ),

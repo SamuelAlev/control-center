@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
@@ -17,14 +17,15 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verificati
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
+import 'package:cc_domain/features/settings/domain/entities/run_model_option.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/conversation_work_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/features/messaging/providers/goal_card_providers.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,21 +53,20 @@ AgentGoalRun goalFixture({
   GoalContract? contract,
   GoalVerification? verification,
   int noProgressStreak = 0,
-  String? checkerAgentId,
+  RunSettings? checker,
   String userText = 'Keep the changelog current',
 }) => AgentGoalRun(
   id: id,
   workspaceId: kTestWorkspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: userText,
   status: status,
   hold: hold,
   contract: contract,
   verification: verification,
   noProgressStreak: noProgressStreak,
-  checkerAgentId: checkerAgentId,
+  checker: checker,
   deadlineAt: later,
   costCapMicros: 5000000,
   costMicros: 1250000,
@@ -90,12 +90,12 @@ WakeRuleView ruleFixture({
   String? goalId,
   WakeRuleOrigin noteAuthor = WakeRuleOrigin.person,
   List<DateTime> nextFires = const [],
+  DateTime? heldSince,
 }) => WakeRuleView(
   id: id,
   workspaceId: kTestWorkspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-2',
   ownerUserId: 'user-1',
   origin: noteAuthor,
   trigger: trigger,
@@ -120,6 +120,7 @@ WakeRuleView ruleFixture({
   lineageEndsAt: lineageEndsAt,
   goalId: goalId,
   nextFires: nextFires,
+  heldSince: heldSince,
 );
 
 /// A proposal for the fakes.
@@ -136,10 +137,9 @@ ImprovementProposal proposalFixture({
 }) => ImprovementProposal(
   id: id,
   workspaceId: kTestWorkspaceId,
-  agentId: 'agent-2',
   spaceId: 'sp-1',
   kind: kind,
-  scope: ImprovementScope.agent,
+  scope: ImprovementScope.workspace,
   operation: operation,
   targetRef: 'fact-9',
   change: change,
@@ -212,10 +212,7 @@ class FakeWakeRuleRepository implements WakeRuleScheduleRepository {
     required String timeZone,
   }) async {
     previews.add('$expression@$timeZone');
-    return (
-      nextFires: preview,
-      zoneKnown: !unknownZones.contains(timeZone),
-    );
+    return (nextFires: preview, zoneKnown: !unknownZones.contains(timeZone));
   }
 
   /// What `listRuns` answers, by cursor (null: the first page).
@@ -392,45 +389,47 @@ class FakeGoalWrites extends FakeGoalRepository {
       throw e;
     }
     this.contract = contract;
-    return GoalRunView(goal: goalFixture(id: goalId), canResume: true, canApprove: true);
+    return GoalRunView(
+      goal: goalFixture(id: goalId),
+      canResume: true,
+      canApprove: true,
+    );
   }
 
   @override
   Future<GoalRunView> setChecker(
     String workspaceId,
     String goalId,
-    String? checkerAgentId,
+    RunSettings? checker,
   ) async {
-    calls.add('setChecker:$goalId:$checkerAgentId');
+    calls.add(
+      'setChecker:$goalId:${checker == null ? null : modelRefOf(checker)}',
+    );
     if (error case final e?) {
       throw e;
     }
-    return GoalRunView(goal: goalFixture(id: goalId), canResume: true, canApprove: true);
+    return GoalRunView(
+      goal: goalFixture(id: goalId),
+      canResume: true,
+      canApprove: true,
+    );
   }
 }
 
-/// Two agents: `agent-1` (the goal's, on anthropic) and `agent-2` Ada (on
-/// openai).
-final List<Agent> testAgents = [
-  Agent(
-    id: 'agent-1',
-    name: 'Rex',
-    title: 'Worker',
-    agentMdPath: 'agents/rex.md',
-    workspaceId: kTestWorkspaceId,
-    skills: AgentSkills(const []),
-    modelId: 'anthropic/claude-x',
-    createdAt: t0,
+/// Two models on different lanes: `anthropic/claude-x` (the goal's) and
+/// `openai/gpt-x`.
+final List<RunModelOption> testModels = [
+  RunModelOption(
+    adapterId: 'anthropic',
+    adapterName: 'Anthropic',
+    modelId: 'claude-x',
+    name: 'Claude X',
   ),
-  Agent(
-    id: 'agent-2',
-    name: 'Ada',
-    title: 'Reviewer',
-    agentMdPath: 'agents/ada.md',
-    workspaceId: kTestWorkspaceId,
-    skills: AgentSkills(const []),
-    modelId: 'openai/gpt-x',
-    createdAt: t0,
+  RunModelOption(
+    adapterId: 'openai',
+    adapterName: 'OpenAI',
+    modelId: 'gpt-x',
+    name: 'GPT X',
   ),
 ];
 
@@ -460,11 +459,7 @@ List<Override> longWorkOverrides({
         : Stream.value(goalViews),
   ),
   conversationWakesProvider.overrideWith((ref, key) => Stream.value(wakes)),
-  workspaceAgentsProvider.overrideWith((ref, ws) => Stream.value(testAgents)),
-  agentRunLogsProvider.overrideWith((ref, key) => Stream.value(const [])),
-  workAgentNameProvider.overrideWith(
-    (ref, key) => const {'agent-1': 'Rex', 'agent-2': 'Ada'}[key.agentId],
-  ),
+  runModelOptionsProvider.overrideWith((ref, ws) async => testModels),
   workMemberNameProvider.overrideWith(
     (ref, key) => const {'user-1': 'Sam'}[key.userId],
   ),

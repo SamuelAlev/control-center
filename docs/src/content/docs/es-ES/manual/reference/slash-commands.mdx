@@ -2,7 +2,7 @@
 title: Comandos slash, atajos y rutas
 description: Comandos slash del compositor, palabras clave mágicas, atajos de teclado, notas de accesibilidad y cada ruta de URL de la app.
 slug: es-ES/manual/referencia/comandos-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Comandos slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Despacho | Programa una reactivación recurrente que empieza ahora (mínimo 60 s; omite `every` para un ritmo autónomo de 1–60 min). Indicadores: `--max`, `--days` (30 por defecto), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Despacho | Programa una reactivación posterior (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Mismos indicadores que `/loop` |
 | `/refine` | Despacho | Revisión breve de solo lectura que propone mejoras en **Memoria → Mejoras** (máx. 1 cada 20 min por conversación) |
-| `/vibe [task]` | Despacho (integrado) | Modo director: herramientas de solo lectura + 5 verbos de worker que lanzan editores en paralelo |
 | `/compact` | Local → servidor | Resume el historial anterior en un contexto compactado (espera a que termine el turno) |
 | `/shake [tool_output\|images\|all]` | Local → servidor | Elimina las salidas de herramientas antiguas y las capturas de pantalla sin llamadas al modelo (por defecto `tool_output`) |
 | `/context [agent]` | Local | Abre la pestaña del explorador de contexto (`Context · <name>`) que muestra el coste de tokens por capa |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Despacho (integrado) | Aplica un skill instalado en el espacio de trabajo (o `/skill:<repo>:<name>` para los skills del repositorio) |
 | `/<custom> [args]` | Despacho (integrado) | Ejecuta un comando Markdown de `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` u `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Palabras clave mágicas (del arnés integrado, en minúsculas y sueltas, fuera de bloques de código):** `ultrathink` (máximo esfuerzo de razonamiento para el turno), `orchestrate` (delegación en paralelo + verificación).
+**Palabras clave mágicas (arnés integrado, en minúsculas y sueltas, fuera de bloques de código):** `ultrathink` (máximo esfuerzo de razonamiento para el turno), `orchestrate` (divide en conversaciones hijas y verifica cada resultado).
 
 ## Atajos de teclado
 
@@ -48,7 +47,7 @@ Pulsa `?` en la app para ver la hoja de atajos. `Cmd` = `⌘` en macOS, `Ctrl` e
 | | `J` / `K` / `Enter` | Espacio siguiente / anterior, o enviar mensaje (editor de mensajes) |
 | **Visor de diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Archivo siguiente / anterior / marcar como visto / contraer / lista de archivos / buscar (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Selector de espacio de trabajo** | `Cmd/Ctrl+N` / `Enter` | Nuevo espacio de trabajo / abrir el seleccionado |
-| **Ajustes** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Buscar / página siguiente / anterior / nuevo agente o repositorio / volver a explorar los adaptadores |
+| **Ajustes** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Buscar / página siguiente / anterior / nuevo repositorio / volver a explorar los adaptadores |
 | **Noticias** | `J` / `K` / `Enter` / `S` / `R` | Siguiente / anterior / abrir / marcar / actualizar |
 | **Perfiles** | `R` / `/` / `Cmd/Ctrl+F` | Actualizar / enfocar la búsqueda |
 
@@ -68,18 +67,18 @@ Pulsa `?` en la app para ver la hoja de atajos. `Cmd` = `⌘` en macOS, `Ctrl` e
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets y proyectos |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Lista de PR, redactor, banco de trabajo |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista de pipelines, lanzador de ejecuciones, detalle de ejecución |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Lista de reuniones, grabadora, resumen |
 | `/calendar`, `/calendar/:eventId` | — | Vistas de calendario y detalle del evento |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Fuentes y lector |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Uso, Insights, En vivo, Calidad, scripts |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Uso, Insights, En vivo, Calidad, scripts |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Página de ejecuciones y una ejecución |
 | `/users/:login`, `/teams/:organization/:slug` | — | Perfiles de usuario y de equipo de GitHub |
 | `/api-keys` | — | Claves de API (solo URL) |
 
 **Rutas de ajustes** (`/settings` → `/settings/you/profile`):
 
 - **Tú:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Espacio de trabajo:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Espacio de trabajo:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Servidor:** `connection`, `sso` *(propietario)*, `providers` (`?adapter=`), `mcp` *(propietario/administradores)*, `voice`, `rigs`, `sandbox`, `people` *(propietario)*, `audit` *(propietario/administradores)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Consulta también

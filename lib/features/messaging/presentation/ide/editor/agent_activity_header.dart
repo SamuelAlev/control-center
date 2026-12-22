@@ -1,17 +1,16 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
     show ErrorSegment;
 import 'package:cc_domain/features/agents/domain/value_objects/agent_live_state.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/presentation/widgets/agent_status.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
-import 'package:control_center/features/agents/providers/conversation_run_tree_provider.dart';
-import 'package:control_center/features/agents/providers/run_activity_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_tree_provider.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/paused_runs_provider.dart';
+import 'package:control_center/features/observability/presentation/widgets/agent_status.dart';
 import 'package:control_center/features/observability/presentation/widgets/run_activity_stats.dart';
+import 'package:control_center/features/observability/providers/run_activity_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -27,7 +26,6 @@ class AgentActivityHeader extends ConsumerWidget {
     required this.workspaceId,
     required this.spaceId,
     required this.runId,
-    required this.agentId,
     required this.run,
     this.fallbackLabel,
   });
@@ -40,10 +38,6 @@ class AgentActivityHeader extends ConsumerWidget {
 
   /// The run being shown.
   final String runId;
-
-  /// The agent that executed the run (often the literal `subagent` for an
-  /// ephemeral child — see [_agentLabel]).
-  final String agentId;
 
   /// The run's log row, or null when it is not (or no longer) resolvable.
   final AgentRunLog? run;
@@ -127,53 +121,30 @@ class AgentActivityHeader extends ConsumerWidget {
         : fallback;
   }
 
-  /// The agent's display name.
-  ///
-  /// An ephemeral subagent carries its PARENT's agent id (or the literal
-  /// `subagent`), so the agents lookup usually misses — without the parent
-  /// fallback the header would read "subagent" as if that were a name.
+  /// Who ran it: the title of the conversation whose agent ran it, "Checker"
+  /// for a check of that conversation's work, or "Subagent of <title>" for a
+  /// lane's own subagent run.
   String _agentLabel(WidgetRef ref, AppLocalizations l10n) {
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
-    final byId = {for (final a in agents) a.id: a};
-
-    String? nameOf(String? id) {
-      final agent = id == null ? null : byId[id];
-      if (agent == null) {
-        return null;
-      }
-      final name = agent.name.trim();
-      if (name.isNotEmpty) {
-        return name;
-      }
-      final title = agent.title.trim();
-      return title.isEmpty ? null : title;
+    final run = this.run;
+    if (run == null) {
+      return l10n.ideAgentActivity;
     }
-
-    final own = nameOf(agentId);
-    if (run?.role != AgentRunRole.sub) {
-      return own ?? agentId;
+    if (run.runRole == RunRole.checker) {
+      return l10n.checkerLabel;
     }
-    // A subagent reads as "Subagent of <parent>": resolve the parent through the
-    // space's own run set rather than a second query.
-    final parentId = run?.parentRunId;
-    final parent = parentId == null
+    final conversationId = run.conversationId;
+    final title = conversationId == null
         ? null
         : ref
               .watch(
-                runInSpaceProvider((
-                  workspaceId: workspaceId,
+                spaceConversationProvider((
                   spaceId: spaceId,
-                  runId: parentId,
+                  conversationId: conversationId,
                 )),
               )
-              .asData
-              ?.value;
-    final parentName = nameOf(parent?.agentId) ?? own;
-    return parentName == null
-        ? l10n.ideAgentActivity
-        : l10n.agentActivitySubagentOf(parentName);
+              ?.title;
+    final name = title ?? l10n.ideAgentActivity;
+    return run.parentRunId != null ? l10n.agentActivitySubagentOf(name) : name;
   }
 
   List<Widget> _controls(

@@ -1,4 +1,5 @@
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
@@ -77,7 +78,7 @@ class _DeleteThing extends ControlPlaneTool {
 
 McpCallScope _scope({String? person}) => McpCallScope(
   workspaceId: 'ws-own',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'conv-1',
   spaceId: 'sp-1',
   attested: true,

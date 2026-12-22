@@ -2,7 +2,7 @@
 title: Připojení klientů a serverů MCP
 description: Zpřístupni nástroje Control Center přes MCP externím editorům a CLI a připoj externí servery MCP pracovního prostoru nebo osobní servery ke svým agentům.
 slug: cs-CZ/prirucka/navody/mcp-server
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center funguje na **obou stranách** MCP: vystavuje vlastní registr nástrojů externím klientům (jako Claude Code nebo editory) a připojuje se k serverům MCP třetích stran, aby agenti mohli používat jejich nástroje.
@@ -48,6 +48,7 @@ Nástroje z připojených serverů se objevují vestavěnému harnessu i Claude 
    - **HTTP / SSE:** URL a tajné hlavičky (veřejné URL fungují okamžitě; `localhost` a privátní IP vyžadují, aby schválil **vlastník serveru**). Osobní servery členů jsou jen s URL, pokud nejsi vlastník serveru.
 2. Ulož a ověř, že je u něj **Připojeno** a počet nástrojů. Tajné údaje se zapisují jen jednou a už se nikdy nezobrazují.
 3. **Přihlášení přes OAuth:** pokud server s URL ukazuje **Vyžaduje autorizaci**, klikni na **Přihlásit se**, schval v prohlížeči a vlož vrácený kód. (Správci se přihlašují k serverům pracovního prostoru pro všechny běhy; osobní přihlášení pokrývají jen tvé běhy.)
+4. **Klient OAuth (jen pokud je přihlášení odmítnuto):** některé servery přihlašují jen klienty, kteří jsou u nich předem registrováni. U poskytovatele zaregistruj aplikaci OAuth, povol **Redirect URI**, které ukazuje editor, pak server uprav a v části **Pokročilé** zadej **Client id** (a **Client secret**, pokud ho poskytovatel vydal). Secret je pouze pro zápis: lze ho zadat, ale znovu se nezobrazí; změna klienta server odhlásí.
 
 ## Související návody
 

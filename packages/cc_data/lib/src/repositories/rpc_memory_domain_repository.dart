@@ -30,7 +30,6 @@ class RpcMemoryDomainRepository implements MemoryDomainRepository {
     createdAt: d.createdAt == null
         ? DateTime.fromMillisecondsSinceEpoch(0)
         : DateTime.parse(d.createdAt!),
-    createdByRole: d.createdByRole,
   );
 
   static MemoryDomainDto _toDto(MemoryDomain d) => MemoryDomainDto(
@@ -40,7 +39,6 @@ class RpcMemoryDomainRepository implements MemoryDomainRepository {
     label: d.label,
     description: d.description,
     createdAt: d.createdAt.toIso8601String(),
-    createdByRole: d.createdByRole,
   );
 
   @override

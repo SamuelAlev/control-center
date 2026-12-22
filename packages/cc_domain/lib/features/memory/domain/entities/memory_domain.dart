@@ -10,7 +10,6 @@ class MemoryDomain {
     required this.label,
     this.description,
     required this.createdAt,
-    required this.createdByRole,
   }) {
     if (workspaceId.isEmpty) {
       throw ArgumentError('MemoryDomain workspaceId must not be empty');
@@ -38,9 +37,6 @@ class MemoryDomain {
   /// Timestamp when this domain was created.
   final DateTime createdAt;
 
-  /// Role of the agent who created this domain.
-  final String createdByRole;
-
   @override
   /// Equality based on all fields except [createdAt].
   bool operator ==(Object other) =>
@@ -51,10 +47,8 @@ class MemoryDomain {
           workspaceId == other.workspaceId &&
           name == other.name &&
           label == other.label &&
-          description == other.description &&
-          createdByRole == other.createdByRole;
+          description == other.description;
 
   @override
-  int get hashCode =>
-      Object.hash(id, workspaceId, name, label, description, createdByRole);
+  int get hashCode => Object.hash(id, workspaceId, name, label, description);
 }

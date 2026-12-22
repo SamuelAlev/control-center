@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verdict.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/json_safe.dart';
@@ -179,7 +180,7 @@ class GoalVerification {
     List<GoalClaimEvidence> claimEvidence = const [],
     List<GoalCheckResult> checks = const [],
     this.verdict,
-    this.reviewerAgentId,
+    this.reviewer,
     this.reviewRunId,
     this.reviewWakeId,
     this.reviewAsks = 0,
@@ -228,8 +229,9 @@ class GoalVerification {
   /// when a check failed and no review ran.
   final GoalVerdict? verdict;
 
-  /// The agent that reviewed (the space's checker, or the goal's own agent).
-  final String? reviewerAgentId;
+  /// The run settings the review ran on (the goal's checker, the space's
+  /// checker, or the conversation's own).
+  final RunSettings? reviewer;
 
   /// The reviewer's run.
   final String? reviewRunId;
@@ -270,8 +272,9 @@ class GoalVerification {
   /// Whether any check could not run as written ([GoalCheckResult.broken]).
   bool get checksBroken => checks.any((check) => check.broken);
 
-  /// Whether the reviewer was the goal's own agent ("Verified by itself").
-  bool reviewedBySelf(String goalAgentId) => reviewerAgentId == goalAgentId;
+  /// Whether the review ran on the same run settings as the work it checked
+  /// ([goalSettings]): "Verified by the same model".
+  bool reviewedBySelf(RunSettings goalSettings) => reviewer == goalSettings;
 
   /// The stored JSON object.
   Map<String, Object?> toJson() => {
@@ -280,7 +283,7 @@ class GoalVerification {
     'claimEvidence': [for (final e in claimEvidence) e.toJson()],
     'checks': [for (final c in checks) c.toJson()],
     'verdict': ?verdict?.toJson(),
-    'reviewerAgentId': ?reviewerAgentId,
+    'reviewer': ?reviewer?.toJson(),
     'reviewRunId': ?reviewRunId,
     'reviewWakeId': ?reviewWakeId,
     if (reviewAsks > 0) 'reviewAsks': reviewAsks,
@@ -330,7 +333,7 @@ class GoalVerification {
             for (final c in checks) ?GoalCheckResult.tryFromJson(c),
         ],
         verdict: GoalVerdict.tryFromJson(json['verdict']),
-        reviewerAgentId: JsonSafe.stringOrNull(json['reviewerAgentId']),
+        reviewer: RunSettings.tryFromJson(JsonSafe.mapOrNull(json['reviewer'])),
         reviewRunId: JsonSafe.stringOrNull(json['reviewRunId']),
         reviewWakeId: JsonSafe.stringOrNull(json['reviewWakeId']),
         reviewAsks: JsonSafe.intOrNull(json['reviewAsks']) ?? 0,
@@ -375,8 +378,8 @@ class GoalVerification {
     List<GoalCheckResult>? checks,
     GoalVerdict? verdict,
     bool removeVerdict = false,
-    String? reviewerAgentId,
-    bool removeReviewerAgentId = false,
+    RunSettings? reviewer,
+    bool removeReviewer = false,
     String? reviewRunId,
     bool removeReviewRunId = false,
     String? reviewWakeId,
@@ -393,9 +396,7 @@ class GoalVerification {
     claimEvidence: claimEvidence ?? this.claimEvidence,
     checks: checks ?? this.checks,
     verdict: removeVerdict ? null : (verdict ?? this.verdict),
-    reviewerAgentId: removeReviewerAgentId
-        ? null
-        : (reviewerAgentId ?? this.reviewerAgentId),
+    reviewer: removeReviewer ? null : (reviewer ?? this.reviewer),
     reviewRunId: removeReviewRunId ? null : (reviewRunId ?? this.reviewRunId),
     reviewWakeId: removeReviewWakeId
         ? null
@@ -418,7 +419,7 @@ class GoalVerification {
           JsonSafe.equals(claimEvidence, other.claimEvidence) &&
           JsonSafe.equals(checks, other.checks) &&
           verdict == other.verdict &&
-          reviewerAgentId == other.reviewerAgentId &&
+          reviewer == other.reviewer &&
           reviewRunId == other.reviewRunId &&
           reviewWakeId == other.reviewWakeId &&
           reviewAsks == other.reviewAsks &&
@@ -434,7 +435,7 @@ class GoalVerification {
     Object.hashAll(claimEvidence),
     Object.hashAll(checks),
     verdict,
-    reviewerAgentId,
+    reviewer,
     reviewRunId,
     reviewWakeId,
     reviewAsks,

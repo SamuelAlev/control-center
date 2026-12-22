@@ -14,7 +14,6 @@ AgentRunLog _run({
   RunVerification? verification,
 }) => AgentRunLog(
   id: id,
-  agentId: 'a',
   startedAt: DateTime(2026, 1, 1),
   status: status,
   parentRunId: parentRunId,

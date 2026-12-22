@@ -36,7 +36,9 @@ void main() {
       host.snapshotFor('presence.watch', {
         'participants': [
           {'p': 'user:sam', 'n': 'Sam', 'a': 'online'},
-          {'p': 'agent:bot', 'n': 'Bot', 'a': 'idle'},
+          {'p': 'user:ada', 'n': 'Ada', 'a': 'idle'},
+          // Presence is people only: an agent entry is dropped.
+          {'p': 'agent:conv-1/scout', 'n': 'scout', 'a': 'idle'},
         ],
       });
       final repo = RpcPresenceRepository(client);
@@ -46,7 +48,8 @@ void main() {
       expect(roster.length, 2);
       expect(roster.first.principal.id, 'sam');
       expect(roster.first.principal.isAgent, isFalse);
-      expect(roster.last.principal.isAgent, isTrue);
+      expect(roster.last.principal.id, 'ada');
+      expect(roster.last.principal.isUser, isTrue);
       final sub = host.lastSubscribe!;
       expect(sub.query, 'presence.watch');
       expect(sub.args['workspace_id'], 'ws-1');

@@ -526,9 +526,8 @@ class DefaultHarnessCompactor implements HarnessCompactor {
   /// The model id used to key [calibration].
   final String? modelId;
 
-  /// The purpose the calibration is keyed under — `main` for the primary run,
-  /// `subagent` for a nested one, so a subagent's prompt sizes do not skew the
-  /// parent's correction.
+  /// The purpose the calibration is keyed under (`main` for the primary run),
+  /// so another purpose's prompt sizes do not skew the run's correction.
   final LlmCallPurpose purpose;
 
   /// Experiment hook: called with each prune/fold decision.

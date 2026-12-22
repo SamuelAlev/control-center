@@ -42,10 +42,10 @@ class TicketingConnectionCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final provider = ref.watch(activeTicketProviderProvider);
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    // No workspace yet (onboarding's connect step) is treated as editable:
-    // there is no admin to consult, and the write is a no-op until a
-    // workspace exists. Inside a workspace the server still refuses a
-    // non-admin write even if this flag is wrong.
+    // No workspace yet (the standalone connections screen) is treated as
+    // editable: there is no admin to consult, and the write is a no-op until
+    // a workspace exists, which is why onboarding asks only after creating
+    // one. Inside a workspace the server still refuses a non-admin write.
     final isAdmin =
         workspaceId == null ||
         (ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false);

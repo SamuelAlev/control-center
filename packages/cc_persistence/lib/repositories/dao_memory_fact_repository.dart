@@ -113,8 +113,6 @@ class DaoMemoryFactRepository implements MemoryFactRepository {
         sourceObservationIds: Value(jsonEncode(fact.sourceObservationIds)),
         confidence: Value(fact.confidence),
         supersededBy: Value(fact.supersededBy),
-        authoredByAgentId: Value.absentIfNull(fact.authoredByAgentId),
-        authoredByRole: Value(fact.authoredByRole?.name),
         memoryType: Value(fact.memoryType.wireName),
         veracity: Value(fact.veracity.wireName),
         validUntil: Value(fact.validUntil),
@@ -364,12 +362,6 @@ class DaoMemoryFactRepository implements MemoryFactRepository {
   @override
   Future<void> markRecalled(String workspaceId, List<String> ids) =>
       _dao(workspaceId).markRecalled(workspaceId, ids, DateTime.now());
-
-  @override
-  Future<List<MemoryFact>> getByAuthor(String workspaceId, String agentId) =>
-      _dao(workspaceId)
-          .getByAuthor(workspaceId, agentId)
-          .then((rows) => rows.map(_mapper.toDomain).toList());
 
   @override
   Future<void> delete(String workspaceId, String id) =>

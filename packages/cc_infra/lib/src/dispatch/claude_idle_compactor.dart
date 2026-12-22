@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/settings/domain/entities/claude_session_settings.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 
@@ -10,7 +11,7 @@ class ClaudeSettledTurn {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
+    required this.runRole,
     required this.contextTokens,
     required this.cacheTtl,
     this.requestedByUserId,
@@ -26,7 +27,7 @@ class ClaudeSettledTurn {
   final String conversationId;
 
   /// The agent that ran the turn.
-  final String agentId;
+  final RunRole runRole;
 
   /// How much context the session holds.
   final int contextTokens;

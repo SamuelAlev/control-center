@@ -1,28 +1,26 @@
 ---
 title: Geheugen en codeintelligentie
-description: Hoe het werkgeheugen van de werkruimte (feiten, beleidsregels en scratchpads) in agentprompts terechtkomt, en hoe de codegraaf, LSP, structurele zoektocht en debugger elkaar aanvullen.
+description: Hoe het werkgeheugen van de werkruimte (feiten, beleidsregels, werknotities) en het werkgeheugen van de ruimte in agentprompts terechtkomen, en hoe de codegraaf, LSP, structurele zoektocht en debugger elkaar aanvullen.
 slug: nl-NL/handleiding/concepten/geheugen-en-kennis
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center geeft agenten twee soorten blijvend inzicht: **geheugen** (wat je team heeft besloten en geleerd) en **codeintelligentie** (wat je code definieert, aanroept en compileert).
 
-## Werkgeheugen van de werkruimte: feiten, beleidsregels en scratchpads
+## Geheugen: feiten, beleidsregels, werkgeheugen van de ruimte en werknotities
 
 | Laag | Doel | Hoe het de prompt bereikt |
 | --- | --- | --- |
 | **Feiten** | Kennis met een betrouwbaarheidsscore (conventies, uitkomsten, beslissingen) | Doorzocht via `search_memory` (plus een korte zoeklijst op trefwoord bij dispatch) |
 | **Beleidsregels** | Regels die agenten moeten volgen, gegroepeerd per domein | **Alle actieve beleidsregels** worden ongefilterd in elke dispatch opgenomen |
-| **Werkgeheugen** | Privé scratchpad per agent | Wordt letterlijk in de prompt van die agent opgenomen |
+| **Werkgeheugen van de ruimte** | Eén Markdown-tekst per ruimte, plus gekoppelde tickets en documenten, geschreven door personen en agents | Elke run in de ruimte krijgt het als data: de eerste 12.000 tekens, en de titel, status en uittreksel van elke bijlage die de persoon van de run mag lezen |
+| **Werknotities** | Het scratchpad van een gesprek (`get_my_notes`, `update_my_notes`), gelezen en geschreven door de agent van het gesprek | Wordt letterlijk in de runs van het gesprek opgenomen |
 
 - **Geschiedenis boven overschrijven:** een feit dat tegenspreekt, vervangt het oude feit in plaats van het te overschrijven, zodat er een auditspoor blijft.
 - **Bereik:** domeinen zijn ofwel werkruimtebreed, ofwel gekoppeld aan één repository (feiten met repositorybereik scoren hoger binnen die repository).
-- **Dispatch-preambule:** bevat elk actief beleid, het scratchpad van de agent en tot 5 op trefwoord gevonden feiten (~1.200 tekens, alleen voor taken van ≥20 tekens). Agenten roepen `search_memory` aan voor hybride herinnering op trefwoord en semantiek (semantische herinnering vereist dat het embeddingmodel is geïnstalleerd *voordat* feiten worden geschreven).
-- **Wie schrijft:** agenten schrijven via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` en `harmonize_memory`. Na een geverifieerd doel of `/refine` wachten voorgestelde **verbeteringen** op menselijke goedkeuring.
-
-:::note[Leesrechten voor geheugen]
-Lezen van geheugen is standaard fail-open: ontbrekende `memory_access_grant.*`-items vallen terug op `read`, terwijl het schrijven van beleid (`propose_policy`) expliciete `write` vereist. Schrijf een expliciete `none`-toegang als een rol een domein niet mag lezen.
-:::
+- **Dispatch-preambule:** bevat elk actief beleid, het werkgeheugen van de ruimte, de werknotities van het gesprek en tot 5 op trefwoord gevonden feiten (~1.200 tekens, alleen voor taken van ≥20 tekens). Agents roepen `search_memory` aan voor hybride herinnering op trefwoord + semantiek (semantische herinnering vereist dat het embeddingmodel is geïnstalleerd *voordat* feiten worden geschreven).
+- **Wie schrijft:** agents schrijven via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` en `harmonize_memory`. Na een geverifieerd doel of `/refine` wachten voorgestelde **verbeteringen** op menselijke goedkeuring. Het werkgeheugen van de ruimte wordt geschreven met `update_space_memory`, `attach_to_space_memory` en `detach_from_space_memory`.
+- **Werkgeheugen van de ruimte en van de werkruimte:** feiten en beleidsregels gelden voor de hele werkruimte; het werkgeheugen van de ruimte bevat wat één onderwerp nodig heeft over zijn gesprekken heen. Zie [Een werkgeheugen voor de ruimte bijhouden](/nl-NL/handleiding/gidsen/ruimtes/#een-werkgeheugen-voor-de-ruimte-bijhouden).
 
 ## Codeintelligentie: vier complementaire tools
 

@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
+import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart'
+    show conversationOverlayDirName, kAgentOverlaysDirName;
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
@@ -17,6 +20,7 @@ import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_c
 import 'package:cc_domain/features/dispatch/domain/usecases/build_memory_context_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
+import 'package:cc_domain/features/memory/domain/ports/space_memory_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
@@ -27,8 +31,17 @@ import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:path/path.dart' as p;
 
+/// Resolves the actor a run of `role` in a conversation would be (its run
+/// settings, instructions and skill selection): `RunActorResolver.forRole`.
+typedef InspectionActorOf =
+    Future<RunActor> Function(
+      String workspaceId,
+      String conversationId,
+      RunRole role,
+    );
+
 /// Rebuilds — headlessly, without a run — what the NEXT dispatch for a
-/// (workspace, space, conversation, agent) would put in the model's context
+/// (workspace, space, conversation, run role) would put in the model's context
 /// window, sliced into the [ContextSegmentKind] categories with per-part sizes
 /// and, on request, verbatim content.
 ///
@@ -49,7 +62,7 @@ import 'package:path/path.dart' as p;
 class ContextInspectionService {
   /// Creates a [ContextInspectionService].
   const ContextInspectionService({
-    required this._agentRepository,
+    required this._actors,
     required this._conversationRepository,
     required this._messagingRepository,
     required this._modeResolver,
@@ -59,9 +72,11 @@ class ContextInspectionService {
     required this._fileSearch,
     required this._codeRunnerAvailability,
     required this._codeModeLimits,
+    required this._spaceMemory,
     this._memoryContextUseCase,
     this._sandboxManager,
     this._confirmationPort,
+    this._skillMayLink,
     this._protectedPathsResolver,
     this._toolDeferralEnabled = true,
     this._conversationContextUseCase,
@@ -69,7 +84,7 @@ class ContextInspectionService {
     this._claudeCodeWindowOf,
   });
 
-  final AgentRepository _agentRepository;
+  final InspectionActorOf _actors;
   final ConversationRepository _conversationRepository;
   final MessagingRepository _messagingRepository;
   final ModeResolver _modeResolver;
@@ -90,9 +105,17 @@ class ContextInspectionService {
   /// The limits a workspace's scripts run under (the `repl` description
   /// states some of them).
   final Future<CodeModeLimits> Function(String workspaceId) _codeModeLimits;
+
+  /// The memory of the conversation's space, rendered as a run acting for
+  /// the inspecting person would get it.
+  final SpaceMemoryPromptPort _spaceMemory;
   final BuildMemoryContextUseCase? _memoryContextUseCase;
   final SandboxManager? _sandboxManager;
   final ConfirmationPort? _confirmationPort;
+
+  /// The quarantine gate the dispatch offers skills through, so the
+  /// inspection lists the skills a run would be offered.
+  final SkillLinkGate? _skillMayLink;
   final Future<List<String>> Function(String workspaceId)?
   _protectedPathsResolver;
 
@@ -128,23 +151,22 @@ class ContextInspectionService {
     String spaceId,
   ) => _messagingRepository.spaceRepoSelection(workspaceId, spaceId);
 
-  /// Inspects [conversationId] in [spaceId] for [agentId] in [workspaceId].
+  /// Inspects the [runRole] run of [conversationId] in [spaceId] in
+  /// [workspaceId], as a run acting for [actingUserId] would be built (what
+  /// it may read of the space memory's attachments).
   ///
   /// [includeContent] fills every part's `content` (the explorer); without it
-  /// only sizes travel (the flyout). Rejects agents, spaces and conversations
-  /// outside the requested workspace or conversations outside the space before
-  /// reading or modifying any inspection resources.
+  /// only sizes travel (the flyout). Rejects spaces and conversations outside
+  /// the requested workspace, conversations outside the space and a
+  /// conversation with no model before reading any inspection resources.
   Future<ContextInspection> inspect({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
+    required RunRole runRole,
     required String conversationId,
+    required String actingUserId,
     bool includeContent = false,
   }) async {
-    final agent = await _agentRepository.getById(workspaceId, agentId);
-    if (agent == null) {
-      throw ArgumentError('Agent $agentId not found in workspace $workspaceId');
-    }
     final space = await _messagingRepository.getSpaceById(workspaceId, spaceId);
     if (space == null) {
       throw ArgumentError('Space $spaceId not found in workspace $workspaceId');
@@ -162,53 +184,50 @@ class ContextInspectionService {
       );
     }
 
+    // The actor a run of [runRole] would be: refuses a conversation with no
+    // model.
+    final actor = await _actors(workspaceId, conversationId, runRole);
     final mode = await _modeResolver.resolveForConversation(
       workspaceId,
       conversationId,
     );
-    final slug = agentSlugFor(agent, agentId);
 
-    // The working directory a dispatch would cwd into: the per-agent overlay
-    // under the conversation root when it has been provisioned (dispatch
-    // reuses it), else the agent's global dir — the same fallback
-    // `ensureSpaceWorkspace` returns when nothing is linked.
-    final agentDir = await _filesystem.agentDir(workspaceId, slug);
-    // Dispatch heals the agent's skill links before it builds the prompt
-    // (`AgentDispatchService`). Do the same here, or the explorer reports the
-    // name list from `Agent.skills` while a run would have loaded each
-    // SKILL.md. A failure leaves whatever is already linked.
-    try {
-      await _filesystem.syncAgentSkillLinks(
-        workspaceId,
-        slug,
-        agent.skills.toList(),
-      );
-    } on Object {
-      // Best-effort, matching the dispatch heal.
-    }
+    // The working directory a dispatch would cwd into: the overlay of the
+    // conversation's agent in the space when it has been provisioned
+    // (dispatch reuses it), else the space directory itself.
     final spaceDir = await _filesystem.spaceDir(workspaceId, spaceId);
-    final overlay = p.join(spaceDir, 'agents', slug);
+    final overlay = p.join(
+      spaceDir,
+      kAgentOverlaysDirName,
+      conversationOverlayDirName(conversationId, role: RunRole.agent),
+    );
     final workingDirectory = Directory(overlay).existsSync()
         ? overlay
-        : agentDir;
-    final runner = _runnerFor(agent);
+        : spaceDir;
+    final adapter = DispatchAgentUseCase.adapterFor(actor);
+    final runner = adapter.transport == AdapterTransport.claudeCli
+        ? ContextRunner.claudeCode
+        : ContextRunner.harness;
     final harness = runner == ContextRunner.harness;
+    // The workspace skills the actor's selection offers, as a dispatch
+    // offers them (quarantined skills left out).
+    final runSkills = RunSkills(_filesystem, mayLink: _skillMayLink);
+    final offered = await runSkills.workspaceSkillsFor(actor);
+    final skillsDir = await runSkills.workspaceSkillsDir(workspaceId);
 
     // ── System prompt layer (base + AGENTS.md + skills index) ──
     final systemParts = await const HarnessSystemPromptBuilder().build(
       workspaceId: workspaceId,
       workingDirectory: workingDirectory,
-      agentConfigDir: agentDir,
+      // No repository checkout is resolved at inspection time: the picks
+      // name the workspace skills of the selection.
+      skillPicks: SkillSelection(actor.skills).picks(const <String, String>{}),
       // The same roots a dispatch passes (`DispatchSession._permittedLinkRoots`).
       // Everything the overlay offers is a symlink, so without these the
       // explorer would show an empty AGENTS.md block and no attached skills —
       // drifting from what a run actually receives, which this service exists
       // to prevent.
-      permittedLinkRoots: [
-        agentDir,
-        p.join(p.dirname(p.dirname(agentDir)), 'skills'),
-        p.join(spaceDir, 'repos'),
-      ],
+      permittedLinkRoots: [?skillsDir, p.join(spaceDir, 'repos')],
       // No requesting human at inspection time → no trailer line.
     );
 
@@ -224,7 +243,7 @@ class ContextInspectionService {
       networkEnabled: true,
       env: const {},
       workspaceId: workspaceId,
-      agentId: agentId,
+      runRole: runRole,
       conversationId: conversationId,
       sandboxManager: _sandboxManager,
       confirmationPort: _confirmationPort,
@@ -235,9 +254,6 @@ class ContextInspectionService {
           ? null
           : () => _protectedPathsResolver(workspaceId),
     );
-    // The top-level run always gets `task` (depth 0 is below the cap); the
-    // dummy spawner is never called — only the schema is read.
-    registry.register(TaskTool(_InspectionSubagentSpawner()));
     // The SAME assembly a run gets, deferral and `repl` included — the
     // point of this service is to answer "what would the next dispatch
     // send?", and a second computation of that answer is the drift it exists
@@ -262,7 +278,6 @@ class ContextInspectionService {
                 readOnly: false,
                 past: null,
                 conversationId: conversationId,
-                agentId: agentId,
                 spaceId: spaceId,
               ),
               limits: await _codeModeLimits(workspaceId),
@@ -288,19 +303,35 @@ class ContextInspectionService {
         // preamble (policies + working memory), not the task-matched fact
         // shortlist a concrete dispatch would add.
         memoryContext = await memoryUseCase.execute(
-          workspaceId: agent.workspaceId,
-          agentId: agent.id,
+          workspaceId: workspaceId,
+          conversationId: conversationId,
         );
       } on Object {
         memoryContext = null;
       }
     }
-    final teammates = await _loadTeammates(agent);
+    String? spaceMemory;
+    try {
+      spaceMemory = await _spaceMemory.promptSectionFor(
+        workspaceId: workspaceId,
+        conversationId: conversationId,
+        actingUserId: actingUserId,
+      );
+    } on Object {
+      // A dispatch leaves an unreadable memory out too.
+      spaceMemory = null;
+    }
     final sections = const BuildAgentPromptUseCase().inspectSections(
-      agent: agent,
+      actor: actor,
+      spaceMemory: spaceMemory,
+      // The built-in harness lists the skills in its own system prompt;
+      // every other lane gets the index in the prompt (as a dispatch does).
+      skills: harness
+          ? const []
+          : [for (final skill in offered) skill.promptSkill],
       memoryContext: memoryContext,
       mode: mode,
-      teammates: teammates,
+      transport: adapter.transport,
     );
 
     // ── Slice everything into segments ──
@@ -329,8 +360,8 @@ class ContextInspectionService {
 
     // System prompt: base instructions, then the generated capability
     // preamble (joined into the same system string at dispatch). Claude Code
-    // never receives either — nor our AGENTS.md read, skills index, tool
-    // surface or subagent profiles: its own stand-ins are the runner segment.
+    // never receives either — nor our AGENTS.md read, skills index or tool
+    // surface: its own stand-ins are the runner segment.
     if (harness) {
       add(
         ContextSegmentKind.systemPrompt,
@@ -457,19 +488,6 @@ class ContextInspectionService {
           ),
         );
       }
-
-      // Subagent profiles the `task` tool can spawn.
-      for (final type in SubagentType.values) {
-        final sub = subagentProfileFor(type);
-        final tiers = [for (final tier in sub.allowedTiers) tier.name]..sort();
-        add(
-          ContextSegmentKind.subagents,
-          id: 'subagent:${type.name}',
-          title: type.name,
-          subtitle: '≤ ${sub.maxTurns} turns · ${tiers.join('/')}',
-          text: sub.systemPromptAddendum,
-        );
-      }
     }
 
     if (!harness) {
@@ -479,8 +497,7 @@ class ContextInspectionService {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agent: agent,
-        agentId: agentId,
+        runRole: runRole,
       );
       if (history != null && history.isNotEmpty) {
         add(
@@ -489,7 +506,7 @@ class ContextInspectionService {
           title: 'Conversation history',
           subtitle:
               'Recent messages, capped at '
-              '${conversationCharacterBudget(agent.contextSize)} characters',
+              '$maxConversationContextChars characters',
           text: history,
         );
       }
@@ -529,63 +546,37 @@ class ContextInspectionService {
     return ContextInspection(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
-      agentName: agent.name,
+      conversationId: conversationId,
+      runRole: runRole,
       mode: mode.name,
       runner: runner,
-      modelId: agent.modelId,
+      modelId: actor.settings.modelId,
       workingDirectory: workingDirectory,
-      windowTokens: await _windowFor(agent, runner),
+      windowTokens: await _windowFor(actor.settings, runner),
       hasContent: includeContent,
       segments: segments,
     );
   }
 
-  /// Which runner assembles [agent]'s context.
-  static ContextRunner _runnerFor(Agent agent) {
-    final adapter = predefinedAdapters
-        .where((a) => a.id == agent.adapterId)
-        .firstOrNull;
-    return adapter?.transport == AdapterTransport.claudeCli
-        ? ContextRunner.claudeCode
-        : ContextRunner.harness;
-  }
-
-  /// The window [agent]'s runs actually get, in tokens.
+  /// The window a run on [settings] actually gets, in tokens.
   ///
-  /// Claude Code's is the agent's setting as given, else the one the CLI
-  /// reports for its model id (0, unknown, when it cannot say); the
-  /// harness's is the model's, capped by the setting — both mirror what the
-  /// run reports.
-  Future<int> _windowFor(Agent agent, ContextRunner runner) async {
+  /// Claude Code's is the one the CLI reports for its model id (0, unknown,
+  /// when it cannot say); the harness's is the model's, else the harness's
+  /// own fallback — both mirror what the run reports.
+  Future<int> _windowFor(RunSettings settings, ContextRunner runner) async {
     if (runner == ContextRunner.claudeCode) {
-      final setting = agent.contextSize;
-      if (setting != null) {
-        return setting;
-      }
       try {
-        return await _claudeCodeWindowOf?.call(agent.modelId) ?? 0;
+        return await _claudeCodeWindowOf?.call(settings.modelId) ?? 0;
       } on Object {
         return 0;
       }
     }
-    final spec = (agent.modelId ?? '')
-        .split('|')
-        .map((s) => s.trim())
-        .firstWhere((s) => s.isNotEmpty, orElse: () => '');
-    final parsed = const HarnessProviderFactory().parseModel(
-      spec.isEmpty ? null : spec,
-    );
+    final parsed = const HarnessProviderFactory().parseModel(settings.modelId);
     final model = parsed.model;
-    final modelWindow =
-        (model == null
+    return (model == null
             ? null
             : _modelWindowOf?.call('${parsed.providerId}/$model')) ??
         _harnessDefaultWindow;
-    final override = agent.contextSize;
-    return override != null && override > 0 && override < modelWindow
-        ? override
-        : modelWindow;
   }
 
   /// The history block a Claude Code dispatch would inline right now, or null
@@ -594,8 +585,7 @@ class ContextInspectionService {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required Agent agent,
-    required String agentId,
+    required RunRole runRole,
   }) async {
     final useCase = _conversationContextUseCase;
     if (useCase == null) {
@@ -606,38 +596,14 @@ class ContextInspectionService {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        selfAgentId: agentId,
-        selfAgentName: agent.name,
+        readerRole: runRole,
         // No prompt yet, so no semantic recall: the block's recent window is
         // the part every dispatch carries.
         taskDescription: '',
-        characterBudget: conversationCharacterBudget(agent.contextSize),
+        characterBudget: maxConversationContextChars,
       );
     } on Object {
       return null;
-    }
-  }
-
-  /// The workspace's other agents, mirroring `DispatchAgentUseCase`'s roster
-  /// lookup so the "Your team" section reads as it would at dispatch.
-  Future<List<TeammateBrief>> _loadTeammates(Agent agent) async {
-    try {
-      final agents = await _agentRepository
-          .watchByWorkspace(agent.workspaceId)
-          .first;
-      return [
-        for (final other in agents)
-          if (other.id != agent.id)
-            TeammateBrief(
-              id: other.id,
-              name: other.name,
-              title: other.title,
-              skills: other.skills.toList(),
-              isTopLevel: other.isTopLevel,
-            ),
-      ];
-    } on Object {
-      return const [];
     }
   }
 
@@ -692,14 +658,5 @@ class _InspectionCodeExecutor implements CodeExecutionPort {
     CancellationToken cancel = CancellationToken.none,
   }) {
     throw StateError('inspection does not run scripts');
-  }
-}
-
-/// A spawner that never runs: the inspection only materializes the tool's
-/// SCHEMA, never executes it.
-class _InspectionSubagentSpawner implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) {
-    throw StateError('inspection does not spawn subagents');
   }
 }

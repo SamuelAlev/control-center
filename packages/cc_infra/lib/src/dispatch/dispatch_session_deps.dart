@@ -8,10 +8,10 @@ import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/core/domain/ports/process_control_port.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/llm_call_record_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
@@ -60,7 +60,6 @@ class SandboxDispatchDeps {
   SandboxDispatchDeps({
     required this.sandbox,
     required this.hostExecution,
-    required this.agentRepo,
     required this.runLogRepo,
     this.llmCallRecordRepo,
     required this.eventBus,
@@ -71,6 +70,7 @@ class SandboxDispatchDeps {
     this.protectedPathsResolver,
     this.writableWorktrees,
     this.spaceRepos,
+    this.repoCheckoutOf,
     this.sandboxManager,
     this.confirmationPort,
     this.execGrantService,
@@ -154,17 +154,13 @@ class SandboxDispatchDeps {
   final FileSearchPort fileSearch;
 
   /// OS-level sandbox used to run sandboxed CLI adapters (e.g. Pi).
-  /// Resolves the per-space autonomy dial for (workspaceId, spaceId,
-  /// agentId) (PRD 16 §12): `proposeOnly` | `actWithApproval` | `actFreely`, or
-  /// null for the default (act with approval — the fail-closed gate).
+  /// Resolves the space's autonomy dial (PRD 16 §12): `proposeOnly` |
+  /// `actWithApproval` | `actFreely`, or null for the default (act with
+  /// approval — the fail-closed gate).
   ///
   /// The workspace is part of the key because the space row lives in that
   /// workspace's database; a space id alone names nothing.
-  final Future<String?> Function(
-    String workspaceId,
-    String spaceId,
-    String agentId,
-  )?
+  final Future<String?> Function(String workspaceId, String spaceId)?
   autonomyResolver;
 
   /// The sandbox port isolating this dispatch session.
@@ -181,21 +177,18 @@ class SandboxDispatchDeps {
   /// single pid inside a shared one.
   final ProcessControlPort? processControl;
 
-  /// Agent repository used by dispatch and delegated runs.
-  final AgentRepository agentRepo;
-
   /// Optional run-log repository.
   final AgentRunLogRepository? runLogRepo;
 
   /// Durable physical-request records, including auxiliary and failed calls.
   final LlmCallRecordRepository? llmCallRecordRepo;
 
-  /// Records a subagent run's own activity timeline: folds the child loop's
-  /// events into transcript segments, streams them live under the CHILD run id,
-  /// and throttle-flushes them for replay.
+  /// Records the activity timeline of a Claude Code subagent (the CLI's own
+  /// Task tool): folds its events into transcript segments, streams them live
+  /// under its child run id, and throttle-flushes them for replay.
   ///
-  /// Null on a host with no dispatch stack / no live registry — subagent activity
-  /// then stays unrecorded (the pre-existing behavior) and the child still runs.
+  /// Null on a host with no dispatch stack / no live registry: that activity
+  /// then stays unrecorded and the subagent still runs.
   final RunTranscriptRecorder? runTranscriptRecorder;
 
   /// Optional domain event bus.
@@ -204,11 +197,10 @@ class SandboxDispatchDeps {
   /// Resolves the MCP config file path to point the spawned `claude`/Pi/ACP
   /// adapter at the Control Center MCP server (`--mcp-config`), or null when
   /// unavailable. Takes the per-session cwd plus the dispatch identity scope
-  /// (workspace / agent / conversation) so the derived client config is
-  /// written into `<cwd>/.mcp.json` (server-derived from `mcp_config.json` at
-  /// dispatch time, carrying the live port/token) with `X-CC-*` scope headers
-  /// that the MCP HTTP server enforces (workspace_id forced, agent/
-  /// conversation ids filled when omitted). Injected at the composition root
+  /// (workspace / conversation / run role); the derived client config is
+  /// written as [agentMcpConfigFile] under the server's data directory, never
+  /// in the cwd, and its directory is mounted into this run's sandbox alone.
+  /// The MCP HTTP server derives the run's scope from its secret. Injected at the composition root
   /// because the writer is host-specific (cc_server's `ServerMcpControl`),
   /// keeping this package free of `package:control_center`. When null the
   /// adapter runs without `--mcp-config` (the agent sees no `mcp__*` tools).
@@ -217,10 +209,11 @@ class SandboxDispatchDeps {
   final Future<String?> Function(
     String cwd, {
     String? workspaceId,
-    String? agentId,
+    RunRole? runRole,
     String? conversationId,
     String? spaceId,
     String? runToken,
+    String? runLogId,
   })?
   mcpConfigPathResolver;
 
@@ -229,7 +222,7 @@ class SandboxDispatchDeps {
   /// falls back to [mcpConfigPathResolver].
   final Future<Map<String, Object?>?> Function({
     String? workspaceId,
-    String? agentId,
+    RunRole? runRole,
     String? conversationId,
     String? spaceId,
     String? runToken,
@@ -267,6 +260,17 @@ class SandboxDispatchDeps {
   /// keeps no such record, and a run in a space works on none.
   final Future<List<ForgeRemote>> Function(String workspaceId, String spaceId)?
   spaceRepos;
+
+  /// The checkout directory of the linked repository `repoId` in a space
+  /// (under the space's `repos/`), or null when the space has none. A run's
+  /// skill selection pins a `repo:<id>:<slug>` skill to that checkout. Null:
+  /// a selection's repository skills are offered nowhere.
+  final Future<String?> Function(
+    String workspaceId,
+    String spaceId,
+    String repoId,
+  )?
+  repoCheckoutOf;
 
   /// Maps CLI names to their execution backend. The session resolves a backend
   /// per dispatch and switches on its transport (acp / claudeCli / harness).
@@ -498,3 +502,20 @@ class SandboxDispatchDeps {
   /// enter the sandbox.
   final GitRepoInspectorPort? repoInspector;
 }
+
+/// The MCP client config run [runLogId] is pointed at (`--mcp-config`, ACP
+/// `mcpConfigPath`): `mcp.json` in a directory of its own under [root], a
+/// server-private directory every sandbox hides. Every conversation of a
+/// tree works in the same overlay, so the secret never rests there: the
+/// run's sandbox is handed its own directory alone, read-only, and no other
+/// run can read the token. The run removes the directory when it ends; the
+/// server sweeps [root] at boot. Throws [ArgumentError] for a run id that is
+/// not one plain path segment.
+String agentMcpConfigFile(String root, String runLogId) {
+  if (!_runDirName.hasMatch(runLogId)) {
+    throw ArgumentError.value(runLogId, 'runLogId', 'not a run id');
+  }
+  return '$root/$runLogId/mcp.json';
+}
+
+final RegExp _runDirName = RegExp(r'^[A-Za-z0-9_-]+$');

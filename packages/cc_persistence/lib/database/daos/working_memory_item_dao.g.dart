@@ -4,9 +4,11 @@ part of 'working_memory_item_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$WorkingMemoryItemDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
+  $PipelineRunsTableTable get pipelineRunsTable =>
+      attachedDatabase.pipelineRunsTable;
+  $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
+  $ConversationsTableTable get conversationsTable =>
+      attachedDatabase.conversationsTable;
   $WorkingMemoryItemsTableTable get workingMemoryItemsTable =>
       attachedDatabase.workingMemoryItemsTable;
   WorkingMemoryItemDaoManager get managers => WorkingMemoryItemDaoManager(this);
@@ -15,13 +17,18 @@ mixin _$WorkingMemoryItemDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
 class WorkingMemoryItemDaoManager {
   final _$WorkingMemoryItemDaoMixin _db;
   WorkingMemoryItemDaoManager(this._db);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
+  $$PipelineRunsTableTableTableManager get pipelineRunsTable =>
+      $$PipelineRunsTableTableTableManager(
         _db.attachedDatabase,
-        _db.budgetPolicyTable,
+        _db.pipelineRunsTable,
       );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
+  $$SpacesTableTableTableManager get spacesTable =>
+      $$SpacesTableTableTableManager(_db.attachedDatabase, _db.spacesTable);
+  $$ConversationsTableTableTableManager get conversationsTable =>
+      $$ConversationsTableTableTableManager(
+        _db.attachedDatabase,
+        _db.conversationsTable,
+      );
   $$WorkingMemoryItemsTableTableTableManager get workingMemoryItemsTable =>
       $$WorkingMemoryItemsTableTableTableManager(
         _db.attachedDatabase,

@@ -1,11 +1,9 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
 import 'package:drift/drift.dart';
 
 @TableIndex(name: 'idx_memory_facts_supersededBy', columns: {#supersededBy})
 @TableIndex(name: 'idx_memory_facts_topic', columns: {#topic})
-@TableIndex(name: 'idx_memory_facts_author', columns: {#authoredByAgentId})
 /// Drift table for memory facts (the durable / episodic tier).
 ///
 /// Addressed by its implicit `rowid` as well as by [id]: the full-text index
@@ -45,20 +43,6 @@ class MemoryFactsTable extends Table {
   /// marks a fact superseded with the sentinel `system:harvest`, which names
   /// no fact.
   TextColumn get supersededBy => text().nullable()();
-
-  /// Id of the agent that authored this fact. `ON DELETE SET NULL`: what an
-  /// agent learned outlives the agent.
-  TextColumn get authoredByAgentId => text().nullable().references(
-    AgentsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
-  /// Role that authored this fact (`AgentRole.name`).
-  TextColumn get authoredByRole => text().nullable().check(
-    // ignore: recursive_getters
-    authoredByRole.isIn(SpacesStoredValues.agentRole),
-  )();
 
   /// Typed classification (drives Weibull decay + surfacing). Default `fact`
   /// (`MemoryType.wireName`).

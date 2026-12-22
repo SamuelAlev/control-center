@@ -7,9 +7,6 @@ mixin _$EnvironmentDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $ReposTableTable get reposTable => attachedDatabase.reposTable;
   $EnvironmentDefinitionsTableTable get environmentDefinitionsTable =>
       attachedDatabase.environmentDefinitionsTable;
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $RigSessionsTableTable get rigSessionsTable =>
       attachedDatabase.rigSessionsTable;
   $SpaceEnvironmentsTableTable get spaceEnvironmentsTable =>
@@ -33,13 +30,6 @@ class EnvironmentDaoManager {
         _db.attachedDatabase,
         _db.environmentDefinitionsTable,
       );
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$RigSessionsTableTableTableManager get rigSessionsTable =>
       $$RigSessionsTableTableTableManager(
         _db.attachedDatabase,

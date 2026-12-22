@@ -1,59 +1,70 @@
 ---
 title: Ajanlar nasıl çalışır
-description: Bir ajanın neler içerdiği, mesajınızdan tamamlanan çalıştırmaya kadar neler olduğu, konuşma modlarının nasıl çalıştığı ve geçmişin nasıl sıkıştırılıp dallandırıldığı.
+description: Bir konuşmada kimin çalıştığı, mesajınızdan tamamlanan çalıştırmaya kadar neler olduğu, konuşma modlarının nasıl çalıştığı ve geçmişin nasıl sıkıştırılıp dallandırıldığı.
 slug: tr-TR/kilavuz/kavramlar/ajan-modeli
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Bir **ajan**, bir çalışma alanı içinde adlandırılmış bir yapay zekâ takım arkadaşıdır; talimatlar, beceriler, bir **adaptör** (çalıştırıcı) ve bir **model** içerir. Ajanların ayrı izin anahtarları yoktur — tüm adaptörlerdeki her eylemi [korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) yönetir.
+Bir **ajan**, tek bir konuşmada çalışan modeldir. Neler yapabileceği [koruma önlemlerinden](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) gelir; neyi bildiği konuşmadan, alan belleğinden ve çalışma alanı belleğinden gelir; nasıl düşündüğü ise konuşmanın **modeli** ve **efor** ayarıyla belirlenir.
 
-## İki adaptör
+## Bir konuşmada kim çalışır
 
-| Adaptör | Uygular |
+Bir konuşmanın **tek bir ajanı** vardır. Bir konuşmada yazılan her mesaj o konuşmanın ajanına gider; kimin çalıştığının bütün kimliği konuşmadır. Alanlar, biletler ve `@` anmaları yalnızca insanları ilgilendirir.
+
+| Çalıştırma | Ne yapar | Nerede çalışır |
+| --- | --- | --- |
+| Konuşmanın **ajanı** | Size yanıt verir, göreve üzerinde çalışır ve istendiğinde alt sohbetler başlatır | Konuşmanın modeli ve efor ayarı, yoksa çalışma alanı varsayılanı |
+| Bir **alt sohbetin** ajanı | Bir üst konuşmanın ajanının görevin bir parçası için başlattığı konuşma; üst öğesinin verdiği işi bitirdiğinde ona rapor verir | Üst öğesinin belirttiği model, yoksa üst öğesinin modeli |
+| **Denetleyici** | Bir hedefin iddiasını ya da ajanın işini, salt okunur ve taze bir geçmişle, denetlediği konuşmada inceler | Hedefin denetleyicisi, yoksa alanınki (**Katılımcıları yönet** bölümünde ayarlanır), yoksa konuşmanın modeli |
+
+Bkz. [Alt sohbetlerle çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) ve [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/).
+
+## İki şerit
+
+| Şerit | Uygular |
 | --- | --- |
 | **Control Center (built-in)** | Her şey: moda göre süzülmüş araç yüzeyi, duraklatma/sürdürme/devralma, tamamlanma sözleşmeleri, kod modu ve her korumanın tamamı |
 | **Claude Code** (`claude` CLI) | Sunucu tarafından sunulan MCP araçları ile korumalardan geçen kabuk, yazma ve web kancaları. Okuma araçları kancaları atlar (yalnızca işletim sistemi sandbox'ı ile sınırlanır). Etkileşimsiz çalıştırmaların takılmaması için `--dangerously-skip-permissions` ile geçirilir |
 
-Adaptörü ayarlanmamış ajanlar **Control Center (built-in)** adaptörüne geri döner (yapılandırılana kadar Anthropic'in varsayılan modelini kullanır).
+Modeli adlandırmayan bir konuşma ve çalışma alanıyla yapılan bir çalıştırma reddedilir; asla varsayılan bir sağlayıcıya gönderilmez.
 
-### Depoya özel beceriler
+### Çalışma alanı ve depo becerileri
 
-Çalışma alanına kurulu becerilerin yanı sıra bir depo, kendi becerilerini `.agents/skills/`, `.claude/skills/` veya `.opencode/skills/` altında sunabilir. Bir ajan yalnızca etkin deponun becerilerini taşır (başka bir `repos/<name>/` altına *yazarken* değişir). Herhangi bir depo becerisini elle `/skill:<repo>:<name>` ile çağırın.
+Bir **beceri**, ya çalışma alanı genelindedir (**Ayarlar → Çalışma alanı → Beceriler** altında kurulur) ya da bir depoda `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` veya `skills/` altında gelir. Bir çalıştırma, çalışma alanı becerilerini ve alanında çıkarılmış depoların becerilerini taşır. Bir pipeline'ın Ajan düğümü ya da bir alt sohbet, çalışma alanı becerilerini bir listeyle daraltabilir. Birini elle `/skill:<name>` ya da `/skill:<repo>:<name>` ile çağırın.
 
 ## Mesajdan tamamlanmış çalıştırmaya (gönderim yaşam döngüsü)
 
-Tüm ajan yürütmesi `cc_server` üzerinde gerçekleşir — istemciler yalnızca eylemleri gönderir ve olayları geri akıtır:
+Tüm ajan yürütmesi `cc_server` üzerinde gerçekleşir; istemciler yalnızca eylemleri gönderir ve olayları geri akıtır:
 
-1. **İstem oluşturma:** ajan kimliğini, araç kataloğunu, sistem istemini, persona/takım özetini ve becerileri, mod sözleşmesini, uyandırma bağlamını, bellek önekini ve geçerli konuşmanın son geçmişini (50.000 karakterle sınırlı; `/context` ile incelenebilir) katmanlar halinde birleştirir.
+1. **İstem oluşturma:** araç kataloğu, sistem istemi, mod sözleşmesi, beceriler, uyandırma bağlamı, alan belleği, bellek girişi ve konuşmanın son geçmişi (50.000 karakterle sınırlı; `/context` ile incelenebilir). Diğer ajanlardan, uyandırmalardan ve bellekten gelen metin, asla talimat olarak değil, veri olarak iletilir.
 2. **Çalışma ağacı kurulumu:** eklenmiş her deponun kendi dalında, yalıtılmış bir kopyasını hazırlar (yerel çalışma kopyanıza hiçbir zaman dokunmadan).
-3. **Kimlik ve sandbox:** bir kişinin başlattığı iş onun adına işlenir (otomasyon botun adına işler). Çalıştırmalar mümkün olduğunda işletim sistemi sandbox'ı içinde yürütülür (kullanılamadığında sahibi olmayanları reddeder).
-4. **Yürütme sınırları:** **tur sınırı yoktur**. Etkileşimli sohbet çalıştırmalarının maliyet sınırı yoktur; model işini bitirdiğinde, siz durdurduğunuzda ya da sessizlik bekçisi tetiklendiğinde sona ererler (varsayılan `15 min`; salt okunur modlarda `10 min`; ayarlanabilir aralık `1–240 min`). Otonom çalıştırmalar ayrıca bütçe tavanlarında da durur.
-5. **Sonuç:** gerekli bir teslimat (`submit_plan`, `propose_orchestration`) olmadan temiz çıkan bir çalıştırma yine de `completed` olarak kaydedilir, ancak boş ya da eksik teslimat özetini işaretler. Sunucu yeniden başlatmaları hiçbir zaman hata sayılmaz.
-
-*(Aylık ajan bütçeleri, harcama tavanını aştığında zamanlanmış ve hedef uyandırmalarını duraklatır; gönderdiğiniz etkileşimli mesajlar yine çalışır.)*
+3. **Kimlik ve sandbox:** bir kişinin başlattığı iş onun adına işlenir; otomasyon ise botun adına işler. Çalıştırmalar, mevcut olduğunda işletim sistemi sandbox'ı içinde yürütülür (kullanılamadığında sahibi olmayanları reddeder).
+4. **Yürütme sınırları:** **tur sınırı yoktur**. Etkileşimli çalıştırmaların maliyet sınırı yoktur; model işini bitirdiğinde, siz durdurduğunuzda ya da sessizlik bekçisi 15 dakika çıktı üretmediğinde sona erer (Plan ve İnceleme modunda 10 dakika). Özerk çalıştırmalar ayrıca bütçe tavanlarında da durur; ulaşılan [çalışma alanı bütçesi](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#aylık-çalışma-alanı-bütçesi-belirleme) denetimsiz yeni çalıştırmaları bekletebilir.
+5. **Sonuç:** gerekli bir teslimat (Plan modunda `submit_plan`, Orkestrasyon modunda bir `spawn_agent` çağrısı) olmadan temiz biçimde çıkan bir çalıştırma yine `completed` olarak kaydedilir, ancak boş ya da eksik teslimat özetini işaretler. Sunucu yeniden başlatmaları asla başarısızlık sayılmaz. Her çalıştırma [Çalıştırmalar sayfasında](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#bir-çalıştırmayı-bulma) listelenir.
 
 ## Konuşma modları
 
-**Modlar bir ajana değil, bir konuşmaya aittir.** Aynı alandaki iki sekme kodu paylaşır, ancak farklı modlarda çalışır:
+**Modlar bir konuşmaya aittir.** Aynı alandaki iki sekme kodu paylaşır, ancak farklı modlarda çalışır. Bir alt sohbet her zaman Ajan modundadır:
 
 | Mod | Yazılabilir mi? | Amaç |
 | --- | :---: | --- |
 | **Ajan** (`chat`) | Evet | Normal kodlama, hata ayıklama ve sorular |
-| **Plan** (`plan`) | Hayır | `submit_plan` ile biten salt okunur araştırma |
-| **Orkestre et** (`orchestrate`) | Hayır | `propose_orchestration` ile biten salt okunur planlama |
+| **Plan** (`plan`) | Hayır | Salt okunur araştırma, `submit_plan` ile biter: konuşmada onaylayabileceğiniz, iyileştirebileceğiniz ya da reddedebileceğiniz bir plan. Onaylamak konuşmayı Ajan moduna döndürür ve ajanını plan üzerinde başlatır |
+| **Orkestrasyon** (`orchestrate`) | Hayır | İşi alt sohbetlere böler, bunları takip eder ve rapor verir; kendisi hiçbir şeyi düzenlemez (düzenleme alt sohbetleri yapar) |
 | **İncele** (`review`) | Hayır | PR inceleme konuşmaları ve boru hattı adımları için sistem tarafından atanır |
 
-Salt okunur modlar, araştırmanın çalışması için ağ ve gizli veri varsayılanlarını korur, yerleşik harness üzerinde değiştiren araçları kaldırır ve kendi teslimat fiilini asla engellemez. (Claude Code'da, sohbet dışı modlar `--permission-mode plan` geçirir; bu tavsiye niteliğindedir — açılır listenin yanında bir rozet uyarı verir.)
+Salt okunur modlar, araştırmanın çalışması için ağ ve gizli veri varsayılanlarını korur, yerleşik harness üzerinde değiştirici araçları kaldırır ve kendi teslimat fiilini asla engellemez. (Claude Code'da sohbet dışı modlar `--permission-mode plan` iletir; bu bir tavsiyedir ve açılır listenin yanındaki bir rozet bunu uyarır.)
 
 ## Konuşma geçmişi, sıkıştırma ve dallanma
 
-- **Sıkıştırma:** bağlam dolduğunda (ya da `/compact` komutunda) Control Center sıfır maliyetli **eleme** (eski ve olaysız araç çıktısını bırakma) ve **görsel atma** işlemlerinin yanı sıra model destekli **özetler** kullanır (yazdığınız her mesaj kelimesi kelimesine korunur; etkin hedefler ve uyandırmalar yeniden eklenir). Yerleşik harness kullanıcıları `.agents/harness.json` içinde `masking` ya da görsel `snapshots` seçeneğini açabilir.
-- **Sürdürme:** yerleşik çalıştırmalar, kaydedilmiş tam dökümden (akıl yürütme ve araç baytları dahil) devam eder. Bir konuşmadaki iki ajanın geçmişleri ayrı tutulur.
+- **Sıkıştırma:** bağlam dolduğunda (ya da `/compact` komutunda) Control Center sıfır maliyetli **eleme** (eski ve olaysız araç çıktısını bırakma) ve **görsel atma** işlemlerinin yanı sıra modelin hazırladığı **özetler** kullanır (yazdığınız her mesaj kelimesi kelimesine korunur; etkin hedefler ve uyandırmalar yeniden eklenir). Yerleşik harness kullanıcıları `.agents/harness.json` içinde `masking` ya da görsel `snapshots` seçeneğini açabilir.
+- **Sürdürme:** yerleşik çalıştırmalar, kaydedilmiş tam dökümden (akıl yürütme ve araç baytları dahil) devam eder. Her alt sohbet kendi geçmişini tutar. Konuşmayı başka bir şeride geçirmek, bunun yerine yakın geçmişle yeni bir oturum başlatır.
 - **Oturum ağacı:** her konuşma, bir dal ucu işaretçisi olan bir mesaj ağacıdır. **Dallanma** işaretçiyi taşır (sıfır maliyet, dosyalara dokunulmaz); **çatallama** dalı yeni bir konuşmaya kopyalar; **`checkpoint` / `rewind`** bir keşfi temiz biçimde geri alır.
 
 ## İlgili kılavuzlar
 
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/)
+- [Alt sohbetlerle ve paralel alanlarla çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 - [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
 - [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
 

@@ -80,14 +80,12 @@ class ContextStackedBar extends StatelessWidget {
 /// Never blocks on the summary RPC: the client-known conversation row renders
 /// immediately and the persistent categories slot in when the server answers.
 class ContextUsageFlyout extends ConsumerWidget {
-  /// Creates a [ContextUsageFlyout] for the conversation and agent.
+  /// Creates a [ContextUsageFlyout] for the conversation's agent.
   const ContextUsageFlyout({
     super.key,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.controller,
-    this.agentName,
   });
 
   /// The space whose context to break down.
@@ -95,14 +93,6 @@ class ContextUsageFlyout extends ConsumerWidget {
 
   /// The selected conversation whose context to break down.
   final String conversationId;
-
-  /// The agent whose context window this is.
-  final String agentId;
-
-  /// The agent's display name, when the space holds more than one agent and
-  /// the breakdown therefore has to say whose window it is. Null in the
-  /// single-agent case, where the answer is not in doubt.
-  final String? agentName;
 
   /// The popover's controller — the footer action closes the popover after
   /// opening the explorer.
@@ -116,7 +106,6 @@ class ContextUsageFlyout extends ConsumerWidget {
       contextBreakdownProvider((
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
       )),
     );
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
@@ -141,11 +130,7 @@ class ContextUsageFlyout extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      // Whose window, when several are in play — the same
-                      // "title · agent" shape the explorer pane uses.
-                      agentName == null || agentName!.isEmpty
-                          ? l10n.contextUsage
-                          : '${l10n.contextUsage} · ${agentName!}',
+                      l10n.contextUsage,
                       style: CcTypography.body.copyWith(
                         fontWeight: FontWeight.w600,
                         color: tokens.textPrimary,
@@ -240,8 +225,6 @@ class ContextUsageFlyout extends ConsumerWidget {
                           workspaceId: workspaceId,
                           spaceId: spaceId,
                           conversationId: conversationId,
-                          agentId: agentId,
-                          agentName: agentName,
                         );
                         controller.hide();
                       },

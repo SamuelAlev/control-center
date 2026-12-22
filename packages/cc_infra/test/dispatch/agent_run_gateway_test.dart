@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/commit_signing_port.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
@@ -409,7 +410,7 @@ void main() {
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
-        agentId: 'a1',
+        runRole: RunRole.agent,
         spaceId: 's1',
         repos: const [_widgets],
         identity: _adaIdentity,
@@ -491,6 +492,7 @@ void main() {
           const AgentRunGrant(
             workspaceId: 'ws',
             conversationId: 'c',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,
@@ -512,6 +514,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'ws',
           conversationId: 'c',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -530,6 +533,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'ws',
           conversationId: 'c',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -549,6 +553,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'ws',
           conversationId: 'c',
+          runRole: RunRole.agent,
           mcpEndpoint: false,
           claudeHook: false,
           readOnly: false,
@@ -831,7 +836,6 @@ void main() {
       expect(audit.prompted, isFalse);
       expect(audit.workspaceId, 'w1');
       expect(audit.spaceId, 's1');
-      expect(audit.agentId, 'a1');
       expect(audit.actionClasses, ['gitPush']);
       expect(audit.actionSummary, 'git push to acme/widgets');
     });
@@ -1043,7 +1047,7 @@ void main() {
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
-          agentId: 'a1',
+          runRole: RunRole.agent,
           spaceId: 's1',
           actingUserId: 'bo',
           repos: const [_widgets],
@@ -1284,6 +1288,7 @@ void main() {
           AgentRunGrant(
             workspaceId: 'w1',
             conversationId: 'c1',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,
@@ -1350,6 +1355,7 @@ void main() {
             AgentRunGrant(
               workspaceId: 'w1',
               conversationId: 'c-${identity.hashCode}',
+              runRole: RunRole.agent,
               mcpEndpoint: true,
               claudeHook: true,
               readOnly: false,
@@ -1438,7 +1444,7 @@ void main() {
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
-          agentId: 'a1',
+          runRole: RunRole.agent,
           spaceId: 's1',
           actingUserId: 'ada',
           runId: 'dispatch-1',
@@ -1481,6 +1487,7 @@ void main() {
         AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-mismatch',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -1641,6 +1648,7 @@ void main() {
           AgentRunGrant(
             workspaceId: 'w1',
             conversationId: 'c-plan',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,
@@ -1692,6 +1700,7 @@ void main() {
         AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-bo',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -1754,6 +1763,7 @@ void main() {
         AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-next',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -1876,6 +1886,7 @@ void main() {
         AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-e2e',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -1983,7 +1994,7 @@ void main() {
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
-        agentId: 'a1',
+        runRole: RunRole.agent,
         spaceId: 's1',
         actingUserId: 'u-ada',
         repos: [_widgets, gitlabApi, bitbucketUi],
@@ -2609,6 +2620,7 @@ void main() {
       const AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c-forges',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -2706,6 +2718,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c1',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -2739,6 +2752,7 @@ void main() {
           AgentRunGrant(
             workspaceId: 'w1',
             conversationId: 'c1',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,
@@ -2763,6 +2777,7 @@ void main() {
         AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-person',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -2830,6 +2845,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-space',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -2866,6 +2882,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-none',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -2893,6 +2910,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w2',
           conversationId: 'c-other',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -3066,6 +3084,7 @@ void main() {
       const one = AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -3074,6 +3093,7 @@ void main() {
       const several = AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -3085,6 +3105,7 @@ void main() {
       const mixed = AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -3096,6 +3117,7 @@ void main() {
       const none = AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -3226,6 +3248,7 @@ void main() {
         const AgentRunGrant(
           workspaceId: 'w1',
           conversationId: 'c-space',
+          runRole: RunRole.agent,
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: false,
@@ -3404,7 +3427,7 @@ void main() {
           mcpEndpoint: true,
           claudeHook: true,
           readOnly: readOnly,
-          agentId: 'a1',
+          runRole: RunRole.agent,
           spaceId: 's1',
           mode: mode,
           worktreeRoot: worktree,
@@ -3995,6 +4018,7 @@ void main() {
               const AgentRunGrant(
                 workspaceId: 'w1',
                 conversationId: 'c1',
+                runRole: RunRole.agent,
                 mcpEndpoint: true,
                 claudeHook: true,
                 readOnly: false,
@@ -4043,7 +4067,7 @@ void main() {
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
-        agentId: 'a1',
+        runRole: RunRole.agent,
         spaceId: 's1',
         worktreeRoot: tree.path,
         sharedWorktreeRoots: shared,
@@ -4184,6 +4208,7 @@ void main() {
           AgentRunGrant(
             workspaceId: 'w1',
             conversationId: 'c-person',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,

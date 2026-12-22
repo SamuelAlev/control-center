@@ -54,7 +54,7 @@ void main() {
     ];
   }
 
-  const notDirect = ['open_pull_request', 'stack_cut', 'lsp', 'list_agents'];
+  const notDirect = ['open_pull_request', 'stack_cut', 'lsp', 'agent_list'];
 
   test('every tool the base prompt and the mode prompts name exists', () async {
     final base = toolMentions(await basePrompt(), notTools: notTools);
@@ -117,7 +117,7 @@ void main() {
       containsAll([
         'submit_plan',
         'exit_plan_mode',
-        'propose_orchestration',
+        'spawn_agent',
         'search_tools',
       ]),
     );
@@ -163,7 +163,9 @@ void main() {
 
 /// Words in a prompt that are not tools: the stack tool's `at` argument and
 /// a checklist item's status.
-const _notTools = {'at', 'in_progress'};
+// `title`: the argument orchestrate mode names in its `spawn_agent` call
+// clause ("with a short purpose `title`").
+const _notTools = {'at', 'in_progress', 'title'};
 
 final _backticked = RegExp(r'`([a-z][a-z0-9_]*)`');
 final _snake = RegExp(r'(?<![\w`.])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w`(])');

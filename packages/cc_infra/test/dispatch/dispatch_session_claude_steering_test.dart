@@ -2,15 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -34,6 +32,7 @@ import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 import 'package:cc_infra/src/dispatch/wake_queue_service.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 import 'fake_wake_repository.dart';
 
@@ -141,7 +140,6 @@ String _result({bool isError = false, double? costUsd}) => jsonEncode({
 class _OneRunLog implements AgentRunLogRepository {
   AgentRunLog row = AgentRunLog(
     id: 'run-1',
-    agentId: 'agent-1',
     workspaceId: 'ws-1',
     conversationId: 'conv-1',
     spaceId: 'space-1',
@@ -191,11 +189,6 @@ class _OneRunLog implements AgentRunLogRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 void main() {
   late Directory temp;
 
@@ -212,14 +205,13 @@ void main() {
     AgentRunLogRepository? runLogRepo,
     DomainEventBus? eventBus,
   }) => DispatchSession(
+    actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
     freshHistory: false,
-    readOnly: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: runLogRepo,
       eventBus: eventBus,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -252,11 +244,7 @@ void main() {
     cliName: 'claude',
     prompt: 'hello',
     agentDirHostPath: temp.path,
-    modelId: null,
     callerEnv: const {},
-    agentId: null,
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
     resolveBinary: (name) async => '/usr/local/bin/$name',
@@ -554,7 +542,7 @@ void main() {
 
       final running = session.run();
       await secondTurn.future.timeout(const Duration(seconds: 5));
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       await running.timeout(const Duration(seconds: 5));
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -605,18 +593,11 @@ void main() {
           ports: WakeQueuePorts(
             workspaceActive: (_) async => true,
             conversationSpace: (_, _) async => 'space-1',
-            agent: (_, id) async => Agent(
-              id: id,
-              name: 'Builder',
-              title: 't',
-              agentMdPath: '/tmp/a.md',
-              workspaceId: 'ws-1',
-              skills: AgentSkills(const []),
-              createdAt: now,
-            ),
+            isChild: (_, _) async => false,
+            targetRefusal: (_, _, _) async => null,
             isMember: (_, _) async => true,
             takenOver: (_, _) async => false,
-            budgetBlocked: (_, _) async => false,
+            budgetBlocked: (_) async => false,
             liveSessions: (_) => [view],
             hasLiveRun: (_, _, _) async => true,
             dispatch: (_) async => fail('a live run takes the wake'),
@@ -643,7 +624,6 @@ void main() {
                     workspaceId: 'ws-1',
                     spaceId: 'space-1',
                     conversationId: 'conv-1',
-                    agentId: 'agent-1',
                     reason: WakeReason.peerMessage,
                     lane: lane,
                     payload: 'look at the test',
@@ -690,8 +670,7 @@ void main() {
   });
 }
 
-/// The session as the wake queue sees it, with the agent the test's
-/// session leaves unset (an agent id would make it read the agent store).
+/// The session as the wake queue sees it.
 class _WakeView implements SteeringSessionView {
   _WakeView(this._session);
 
@@ -700,11 +679,11 @@ class _WakeView implements SteeringSessionView {
   @override
   bool get acceptsSteering => _session.acceptsSteering;
   @override
-  String? get workspaceId => _session.workspaceId;
+  String get workspaceId => _session.workspaceId;
   @override
-  String? get conversationId => _session.conversationId;
+  String get conversationId => _session.conversationId;
   @override
-  String? get agentId => 'agent-1';
+  RunRole get runRole => _session.runRole;
   @override
   String? get spaceId => _session.spaceId;
   @override

@@ -1,9 +1,8 @@
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
 import 'package:collection/collection.dart';
 
-/// A fact stored in an agent's long-term (episodic) memory.
+/// A fact stored in the workspace's long-term (episodic) memory.
 class MemoryFact {
   /// Creates a new [MemoryFact].
   MemoryFact({
@@ -15,8 +14,6 @@ class MemoryFact {
     this.sourceObservationIds = const [],
     this.confidence = 1.0,
     this.supersededBy,
-    this.authoredByAgentId,
-    this.authoredByRole,
     this.memoryType = MemoryType.fact,
     this.veracity = MemoryVeracity.stated,
     this.validUntil,
@@ -61,12 +58,6 @@ class MemoryFact {
 
   /// Id of the fact that superseded this one, if any.
   final String? supersededBy;
-
-  /// Id of the agent that authored this fact, if known.
-  final String? authoredByAgentId;
-
-  /// Role of the authoring agent, if known.
-  final AgentRole? authoredByRole;
 
   /// Typed classification, driving Weibull decay and surfacing.
   final MemoryType memoryType;
@@ -124,8 +115,6 @@ class MemoryFact {
           ) &&
           supersededBy == other.supersededBy &&
           confidence == other.confidence &&
-          authoredByAgentId == other.authoredByAgentId &&
-          authoredByRole == other.authoredByRole &&
           memoryType == other.memoryType &&
           veracity == other.veracity &&
           validUntil == other.validUntil &&
@@ -143,8 +132,6 @@ class MemoryFact {
     Object.hashAll(sourceObservationIds),
     supersededBy,
     confidence,
-    authoredByAgentId,
-    authoredByRole,
     memoryType,
     veracity,
     validUntil,
@@ -163,8 +150,6 @@ class MemoryFact {
     double? confidence,
     String? supersededBy,
     bool clearSupersededBy = false,
-    String? authoredByAgentId,
-    AgentRole? authoredByRole,
     MemoryType? memoryType,
     MemoryVeracity? veracity,
     DateTime? validUntil,
@@ -187,8 +172,6 @@ class MemoryFact {
       supersededBy: clearSupersededBy
           ? null
           : (supersededBy ?? this.supersededBy),
-      authoredByAgentId: authoredByAgentId ?? this.authoredByAgentId,
-      authoredByRole: authoredByRole ?? this.authoredByRole,
       memoryType: memoryType ?? this.memoryType,
       veracity: veracity ?? this.veracity,
       validUntil: clearValidUntil ? null : (validUntil ?? this.validUntil),

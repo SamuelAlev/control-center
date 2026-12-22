@@ -40,7 +40,7 @@ List<RepoOp> buildAgentShellOps({
               {
                 'pid': p.pid,
                 'output_id': p.outputId,
-                'agent_id': p.agentId,
+                'conversation_id': ?p.conversationId,
                 'run_id': ?p.runId,
                 'command': p.command,
                 'started_at': p.startedAt.toUtc().toIso8601String(),

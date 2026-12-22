@@ -1,48 +1,48 @@
 ---
-title: Tickety, pipeline a orchestrace
-description: Jak práce plyne od jednotlivých ticketů a hlídaného delegování agentům až k opakovatelným pipeline ve tvaru DAG a schváleným orchestracím celého týmu.
+title: Tickety, pipeline a podřízené konverzace
+description: Jak práce plyne od jednotlivých ticketů spuštěných s AI, přes podřízené konverzace, které dělí úkol, až k opakovatelným pipeline ve tvaru DAG.
 slug: cs-CZ/prirucka/koncepty/tickety
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center nabízí tři způsoby, jak organizovat práci, podle toho, jak jasné jsou jednotlivé kroky:
 
 | Když chceš…                                | Použij                                                    |
 | --- | --- |
-| Sledovat jeden úkol nebo jej předat jednomu agentovi | **Tickety** (a zprávy v prostoru) |
+| Sledovat jeden úkol nebo jej předat agentovi | **Tickety** (a zprávy v prostoru) |
 | Spustit proces, který už znáte, pokaždé stejným způsobem | **Pipelines** |
-| Formulovat velký cíl a nechat tým navrhnout plán | **Orchestrace** |
+| Zadat velký cíl a nechat agenta jej rozdělit a sledovat části | Režim **Orchestrace** a podřízené konverzace |
 
-## Tickety a delegování
+## Tickety a spuštění s AI
 
-Každý **ticket** eviduje práci (název, stav, vlastník, priorita, odkazy, hierarchie), nikoli její provedení. Přiřazení ticketu agentovi eviduje vlastnictví, aniž by spustilo běh. (Přiřazení na **tým** probudí vedoucího a spouštěč **Ticket přiřazen** v pipeline může pipeline spustit automaticky.)
+**ticket** eviduje práci (název, stav, vlastník, priorita, odkazy, hierarchie), nikoli její provedení. Tickety jsou přiřazovány lidem. **Spustit s AI** otevře konverzaci v prostoru ticketu s výchozím modelem pracovního prostoru, jejíž agent na ticketu pracuje; ticket si uchovává odkaz na tuto konverzaci, takže další spuštění ji otevře místo nové. Spouštěč pipeline **Ticket přiřazen** může práci spustit také automaticky.
 
-- **Zrcadlo a překryv:** u synchronizovaných trackerů jako Linear vlastní dodavatel *zrcadlo* (název, popis, priorita, stav, štítky, URL); Control Center vlastní *překryv* (přiřazení, delegování, propojení s prostorem, rodič, projekt, propojené PR). Smazání je jen lokální, takže synchronizované tickety se mohou při další synchronizaci znovu objevit.
+- **Zrcadlo a překryv:** u synchronizovaných trackerů jako Linear vlastní dodavatel *zrcadlo* (název, popis, priorita, stav, štítky, URL); Control Center vlastní *překryv* (přiřazení, odkazy na prostor a konverzaci, rodič, projekt, propojené PR). Smazání je jen lokální, takže synchronizované tickety se mohou při další synchronizaci znovu objevit.
 - **Ochranná pravidla životního cyklu:** agenti musí dodržovat `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Lidé mohou volit libovolný stav bez omezení, včetně znovuotevření dokončených ticketů.
-- **Hlídané delegování:** `delegate_task`, `delegate_ticket` a `ask_agent` spouštějí kontroly na straně serveru: maximální hloubka řetězu **3**, žádné cykly, autonomie delegovaného ≤ autonomie delegujícího a sdílená obálka rozpočtu. Když se podřízený ticket ukončí, delegující agent se probudí.
+- **Dělení práce:** v konverzaci ticketu předá agent části [podřízeným konverzacím](/cs-CZ/prirucka/navody/paralelni-agenti/), které po dokončení hlásí výsledek zpět. Limity serveru omezují hloubku, počet a rychlost zpráv.
 
 ## Pipeline (opakovatelné pracovní postupy)
 
 Každá **pipeline** je uložený graf kroků; **běh** je jedno provedení se sdíleným stavem, náklady a možností obnovit je po restartech serveru.
 
 - **Druh kroku a tělo:** *druh* řídí plánování (po úspěchu všech, po dokončení všech, nebo na větvi směrovače); *tělo* je práce (prompt agenta, bash skript, komentář PR, schvalovací brána, cíl).
+- **Agenti žijí v pipeline:** uzel **Agent** drží pokyny, model a úsilí a seznam dovedností. Kroky, které spouštějí agenty, odkazují na jeden nebo více uzlů Agent, definují vlastní, nebo obojí; nic neukazuje mimo pipeline.
 - **Místnosti a stav:** krok **Open conversation** vytvoří sdílenou pracovní kopii pro navazující kroky agentů (každý krok má vlastní pojmenovanou konverzaci). Kroky předávají data přes sdílený stavový kontejner pomocí zástupných symbolů `{{key}}` a redukcí, nikoli přímým voláním jeden druhého.
 - **Spouštěče:** ručně, podle plánu, webhookem nebo 24 doménovými událostmi. Spouštěče, které nejsou ruční, běží bez člověka (proto jejich zapnutí obvykle vyžaduje správce pracovního prostoru). Osm ze 14 vestavěných pipeline je ve výchozím stavu vypnutých — **zapíná je přepínač pipeline, ne spouštěč**.
 - **Vestavěné:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` a `skill_analysis` jsou vždy zapnuté; `workspace_backup` je ve výchozím stavu zapnutý; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` a `pr_digest` jsou ve výchozím stavu vypnuté.
-- **Pojistky proti selhání:** kroky pozastavené déle než 24h (kromě schválení orchestrace a cílů) a neidempotentní kroky přerušené restartem selžou, místo aby se slepě spouštěly znovu. Opakování používají lineární nebo exponenciální odstup, než se uplatní `continueOnFail`.
+- **Pojistky proti selhání:** kroky pozastavené déle než 24h (kromě cílů) a neidempotentní kroky přerušené restartem selžou, místo aby se slepě spouštěly znovu. Opakování používají lineární nebo exponenciální odstup, než se uplatní `continueOnFail`.
 
-## Orchestrace (naplánovat jednou, provést deterministicky)
+## Režim Orchestrace (rozdělit, sledovat, hlásit)
 
-Když zadáte orchestrátoru (obvykle `ceo`) velký cíl, vrátí strukturovaný návrh: znovu formulovaný **cíl**, **role** (stávající nebo nové), **DAG podřízených ticketů**, volitelný **výzkum/diskuzi**, **syntézu** a **rozpočet**, ukotvený k nadřazenému ticketu a sdílenému prostoru.
+Když konverzaci v režimu **Orchestrace** zadáte velký cíl, její agent sám nic neupravuje: rozdělí práci na [podřízené konverzace](/cs-CZ/prirucka/navody/paralelni-agenti/), každou s názvem a samostatně zadaným úkolem, sleduje je, jak hlásí zpět, kontroluje, co přichází, a hlásí vám výsledek. Jeho podřízené konverzace upravují jako obvykle, ve stejné pracovní kopii. To, co smí spustit, omezují stejné limity jako u každé podřízené konverzace, vaše ochranná pravidla (spuštění běhu může vyžádat schválení) a rozpočet pracovního prostoru.
 
-- **Plánují agenti, schvalují lidé:** agent nemá nástroj, kterým by plán schválil. Jakmile ho schválíte v Plan Studio, deterministická funkce ho převede na skutečnou pipeline (bez volání LLM), najme nové role pro **tým**, zařadí nadřazený ticket pod **projekt** a spustí běh jako vy.
-- **Strop rozpočtu:** před každým novým krokem server kontroluje výdaje vůči rozpočtu. Po dosažení limitu běh pozastaví (probíhající kroky dokončí), dokud žadatel neklikne na **Zvýšit limit**.
+U postupu, který běžíte pokaždé stejně, jej místo toho uložte jako pipeline. Běh pipeline může nést **strop nákladů na běh**: na stropu běh zadrží (probíhající kroky doběhnou), dokud žadatel nebo správce pracovního prostoru neklikne na **Zvýšit limit**.
 
 ## Související návody
 
 - [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
 - [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
-- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 
 ## Související koncepty
 

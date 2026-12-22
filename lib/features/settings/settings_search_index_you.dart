@@ -76,6 +76,32 @@ const List<SettingsSearchEntry> _youEntries = [
   SettingsSearchEntry(pageId: 'you.audio', title: _audioDevices),
   SettingsSearchEntry(pageId: 'you.audio', title: _audioInput),
   SettingsSearchEntry(pageId: 'you.audio', title: _outputDevice),
+  SettingsSearchEntry(pageId: 'you.audio', title: _inputProfile),
+  SettingsSearchEntry(
+    pageId: 'you.audio',
+    title: _voiceIsolation,
+    detail: _voiceIsolationDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'you.audio',
+    title: _studioProfile,
+    detail: _studioProfileDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'you.audio',
+    title: _customProfile,
+    detail: _customProfileDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'you.audio',
+    title: _echoCancellation,
+    detail: _echoCancellationDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'you.audio',
+    title: _noiseSuppression,
+    detail: _noiseSuppressionDetail,
+  ),
   SettingsSearchEntry(pageId: 'you.audio', title: _dictationAndMeetings),
   SettingsSearchEntry(
     pageId: 'you.audio',
@@ -243,6 +269,20 @@ String _audioDevices(AppLocalizations l) => l.audioDevicesSection;
 String _audioInput(AppLocalizations l) => l.audioInput;
 String _outputDevice(AppLocalizations l) => l.audioOutputDeviceTitle;
 String _dictationAndMeetings(AppLocalizations l) => l.voiceInputBehaviorSection;
+String _inputProfile(AppLocalizations l) => l.inputProfileSection;
+String _voiceIsolation(AppLocalizations l) => l.inputProfileVoiceIsolation;
+String _voiceIsolationDetail(AppLocalizations l) =>
+    l.inputProfileVoiceIsolationHint;
+String _studioProfile(AppLocalizations l) => l.inputProfileStudio;
+String _studioProfileDetail(AppLocalizations l) => l.inputProfileStudioHint;
+String _customProfile(AppLocalizations l) => l.inputProfileCustom;
+String _customProfileDetail(AppLocalizations l) => l.inputProfileCustomHint;
+String _echoCancellation(AppLocalizations l) => l.inputProfileEchoCancellation;
+String _echoCancellationDetail(AppLocalizations l) =>
+    l.inputProfileEchoCancellationHint;
+String _noiseSuppression(AppLocalizations l) => l.inputProfileNoiseSuppression;
+String _noiseSuppressionDetail(AppLocalizations l) =>
+    l.inputProfileNoiseSuppressionHint;
 String _holdToTalk(AppLocalizations l) => l.dictationHoldToTalkTitle;
 String _meetingAutoDetect(AppLocalizations l) => l.meetingAutoDetect;
 

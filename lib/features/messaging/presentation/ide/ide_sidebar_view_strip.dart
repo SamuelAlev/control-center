@@ -1,4 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_visuals.dart';
 import 'package:control_center/features/messaging/providers/ide_sidebar_prefs_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/editor/editor_tab_bar.dart';
@@ -215,7 +216,7 @@ class _IdeSidebarViewStripState extends ConsumerState<IdeSidebarViewStrip> {
                           for (final view in split.cells)
                             _ViewCell(
                               view: view,
-                              label: _viewLabel(l10n, view),
+                              label: ideSidebarViewLabel(l10n, view),
                               selected: view == widget.selected,
                               focusNode: _cellNodes[view],
                               tokens: t,
@@ -247,27 +248,6 @@ class _IdeSidebarViewStripState extends ConsumerState<IdeSidebarViewStrip> {
     );
   }
 }
-
-/// The human name of [view] — the cell tooltip, the accessible name and the
-/// menu row label all read from here so they can never drift apart.
-String _viewLabel(AppLocalizations l10n, IdeSidebarView view) => switch (view) {
-  IdeSidebarView.general => l10n.ideTabGeneral,
-  IdeSidebarView.explorer => l10n.ideTabExplorer,
-  IdeSidebarView.sourceControl => l10n.ideTabSourceControl,
-  IdeSidebarView.environment => l10n.environmentSectionTitle,
-  IdeSidebarView.notes => l10n.ideTabNotes,
-  IdeSidebarView.artifacts => l10n.artifactsTabLabel,
-};
-
-/// The glyph of [view], shared by its rail cell and its menu row.
-IconData viewIcon(IdeSidebarView view) => switch (view) {
-  IdeSidebarView.general => AppIcons.layoutDashboard,
-  IdeSidebarView.explorer => AppIcons.folderTree,
-  IdeSidebarView.sourceControl => AppIcons.gitBranch,
-  IdeSidebarView.environment => AppIcons.boxes,
-  IdeSidebarView.notes => AppIcons.notebookText,
-  IdeSidebarView.artifacts => AppIcons.layoutTemplate,
-};
 
 /// One icon-only cell in the rail. Selection is carried by the 2px accent
 /// underline, the ink-strong glyph and the `selected` semantic — never by
@@ -407,7 +387,7 @@ class _OverflowButton extends StatelessWidget {
               for (final view in IdeSidebarView.values)
                 _ViewMenuRow(
                   view: view,
-                  label: _viewLabel(l10n, view),
+                  label: ideSidebarViewLabel(l10n, view),
                   active: view == selected,
                   pinned: pinned.contains(view),
                   tokens: t,

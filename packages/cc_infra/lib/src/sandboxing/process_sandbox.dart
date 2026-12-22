@@ -25,7 +25,6 @@ SandboxSpec processSandboxSpec({
   required List<String> execGrantRoots,
   required List<int> loopbackPorts,
   required String? environmentScope,
-  String? agentId,
   List<SandboxBindMount>? bindMounts,
   List<String> runnerStateDirs = const [],
   List<String> toolDirs = const [],
@@ -33,7 +32,6 @@ SandboxSpec processSandboxSpec({
 }) => SandboxSpec(
   sessionId: sessionId,
   workspaceId: workspaceId,
-  agentId: agentId,
   bindMounts:
       bindMounts ?? [SandboxBindMount(hostPath: workdir, guestPath: workdir)],
   guestWorkdir: workdir,

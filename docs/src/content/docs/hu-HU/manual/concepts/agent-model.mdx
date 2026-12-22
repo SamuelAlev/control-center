@@ -1,59 +1,70 @@
 ---
 title: Hogyan működnek az ügynökök
-description: Mi alkot egy ügynököt, mi történik az üzenetétől a kész futtatásig, hogyan működnek a beszélgetési módok, és hogyan tömörítik és ágaztatják el az előzményeket.
+description: Ki dolgozik egy beszélgetésben, mi történik az Ön üzenetétől a kész futtatásig, hogyan működnek a beszélgetési módok, és hogyan tömörítik és ágaztatják el az előzményeket.
 slug: hu-HU/kezikonyv/fogalmak/ugynokmodell
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Az **ügynök** egy elnevezett MI-csapattárs egy munkaterületen belül, utasításokkal, képességekkel, egy **adapter** (a futtató) és egy **modell** tartozik hozzá. Az ügynököknek nincsenek külön jogosultságkapcsolóik — a [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) szabályozzák minden művelet végrehajtását, minden adapteren keresztül.
+Az **ügynök** egy modell, amely egy beszélgetésben dolgozik. Hogy mit tehet, azt a [védelmi korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) határozzák meg; mit tud, azt a beszélgetés, a Tér-memória és a munkaterület-memória adja; hogyan gondolkodik, azt pedig a beszélgetés **modellje** és **erőfeszítése** határozza meg.
 
-## A két adapter
+## Ki dolgozik a beszélgetésben
 
-| Adapter | Érvényesíti |
+Egy beszélgetésnek **egy ügynöke** van. Minden üzenet, amelyet egy személy egy beszélgetésben ír, az adott beszélgetés ügynökéhez kerül; a beszélgetés határozza meg teljesen, ki dolgozik. A terek, a jegyek és az `@` megemlítések csak embereket érintenek.
+
+| Futtatás | Mit csinál | Hol fut |
+| --- | --- | --- |
+| A beszélgetés **ügynöke** | Válaszol Önnek, dolgozik a feladaton, és kérésre gyermekbeszélgetéseket indít | A beszélgetés modellje és erőfeszítése, különben a munkaterület alapértelmezése |
+| A **gyermekbeszélgetés** ügynöke | Olyan beszélgetés, amelyet egy másik beszélgetés ügynöke indított a feladat egy részére; amikor befejezi a szülője által adott munkát, visszajelent neki | Az a modell, amelyet a szülőbeszélgetése megnevezett, különben a szülőbeszélgetésé |
+| Az **ellenőrző** | Egy cél állítását vagy az ügynök munkáját ellenőrzi, csak olvasási joggal, friss előzményekkel, abban a beszélgetésben, amelyet ellenőriz | A cél ellenőrzője, különben a téré (a **Résztvevők kezelése** menüpontban állítható), különben a beszélgetés modellje |
+
+Lásd: [Munka gyermekbeszélgetésekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) és [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/).
+
+## A két sáv
+
+| Sáv | Érvényesíti |
 | --- | --- |
 | **Control Center (built-in)** | Minden: módra szűrt eszközfelület, szüneteltetés/folytatás/átvétel, befejezési szerződések, kódmód és minden korlát |
 | **Claude Code** (`claude` CLI) | A kiszolgált MCP-eszközök, valamint a shell-, írási és webes hookok a korlátokon keresztül. Az olvasó eszközök megkerülik a hookokat (csak az operációs rendszer homokozója korlátozza őket). A nem interaktív futtatások nem akadnak el, mert `--dangerously-skip-permissions` kapcsolóval indítjuk őket |
 
-Azok az ügynökök, amelyekhez nincs adapter beállítva, a **Control Center (built-in)** adapterre esnek vissza (az Anthropic alapértelmezett modelljét használva, amíg nincs beállítva).
+Azt a futtatást, amelynél sem a beszélgetés, sem a munkaterület nem nevez meg modellt, elutasítják; soha nem küldik alapértelmezett szolgáltatóhoz.
 
-### Repóhoz kötött készségek
+### Munkaterületi és repó-képességek
 
-A munkaterületen telepített képességek mellett egy repó is szállíthat sajátokat a `.agents/skills/`, a `.claude/skills/` vagy az `.opencode/skills/` mappában. Egy ügynök csak az aktív repó képességeit viseli (ez akkor vált, amikor egy másik `repos/<name>/` alatt *ír*). Bármelyik repó-képességet kézzel is meghívhatja a `/skill:<repo>:<name>` paranccsal.
+Egy **képesség** vagy munkaterület-szintű (a **Beállítások → Munkaterület → Készségek** alatt telepítve), vagy egy repóban szállítódik a `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` mappában. Egy futtatás a munkaterületi képességeket és a terében lévő repók képességeit viseli. Egy pipeline Ügynök-csomópontja vagy egy gyermekbeszélgetés a munkaterületi képességeket egy listára szűkítheti. Kézzel is meghívhat egyet a `/skill:<name>` vagy a `/skill:<repo>:<name>` paranccsal.
 
 ## Az üzenettől a kész futtatásig (indítási életciklus)
 
-Minden ügynöki végrehajtás a `cc_server` szerveren történik — a kliensek csak műveleteket küldenek, és eseményeket streamelnek vissza:
+Minden ügynöki végrehajtás a `cc_server` szerveren történik; a kliensek csak műveleteket küldenek, és eseményeket streamelnek vissza:
 
-1. **Promptösszeállítás:** összeállítja az ügynök identitását, az eszközkatalógust, a rendszerpromptot, a persona/csapat-összefoglalót és a képességeket, a mód szerződését, az ébresztési kontextust, a memóriaelőtagot, valamint az aktuális beszélgetés közelmúltbeli előzményeit (legfeljebb 50 000 karakter; a `/context` paranccsal vizsgálhatja).
+1. **Promptösszeállítás:** az eszközkatalógus, a rendszerprompt, a mód szerződése, a képességek, az ébresztési kontextus, a tér memóriája, a memória-bevezető és a beszélgetés közelmúltbeli előzményei (legfeljebb 50 000 karakter; a `/context` paranccsal vizsgálhatja). Más ügynököktől, ébresztésektől és memóriából származó szöveg adatként érkezik, soha nem utasításként.
 2. **Worktree-beállítás:** minden csatolt repóhoz elkülönített másolatot biztosít a saját ágán (a helyi munkapéldányát soha nem érintve).
-3. **Identitás és homokozó:** a személy által indított munka az ő nevén fut (az automatizálás a bot nevében commitol). A futtatások ott futnak az operációs rendszer homokozójában, ahol ez elérhető (vagy ahol nincs elérhető, a nem tulajdonosokat elutasítják).
-4. **Végrehajtási korlátok:** **nincs körfordulószám-korlát**. Az interaktív csevegési futtatásoknak nincs költségkorlátjuk; akkor érnek véget, amikor a modell befejezi, Ön leállítja őket, vagy a csendfigyelő (watchdog) lejár (alapértelmezés `15 min`; írásvédett módokban `10 min`; felülírható: `1–240 min`). Az autonóm futtatások a költségkeretük elérésekor is leállnak.
-5. **Eredmény:** az a futtatás, amely szükséges kimenet (`submit_plan`, `propose_orchestration`) nélkül lép ki tisztán, továbbra is `completed` állapotot kap, de megjelöli az üres vagy hiányzó kimeneti összefoglalót. A szerver újraindítása nem számít hibának.
-
-*(A havi ügynöki keretek a költségkeret átlépése után szüneteltetik az ütemezett és a cél-ébresztéseket; az Ön által küldött interaktív üzenetek továbbra is lefutnak.)*
+3. **Identitás és homokozó:** a személy által indított munka commitjai az ő nevén készülnek; az automatizálás commitjai a botét. A futtatások az operációs rendszer homokozójában futnak, ahol az elérhető (ha nincs elérhető, a nem tulajdonosok futtatásait elutasítja).
+4. **Végrehajtási korlátok:** **nincs körfordulószám-korlát**. Az interaktív futtatásoknak nincs költségkorlátjuk; a futtatás akkor ér véget, ha a modell befejezi, Ön leállítja, vagy a csendfigyelő (watchdog) lejár, ha 15 percig nincs kimenet (Terv és Átnézés módban 10 perc). Az autonóm futtatások a költségkeret elérésekor is leállnak, és az elért [munkaterületi költségkeret](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#havi-munkaterületi-költségkeret-beállítása) új, felügyelet nélküli futtatásokat tarthat vissza.
+5. **Eredmény:** az a futtatás, amely a kötelező kimenet (Terv módban a `submit_plan`, Orchestrálás módban a `spawn_agent` hívás) nélkül lép ki tisztán, továbbra is `completed` állapotot kap, de megjelöli az üres vagy hiányzó kimeneti összefoglalót. A szerver újraindítása soha nem számít hibának. Minden futtatás fel van sorolva a [Futtatások oldalon](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#futtatás-megkeresése).
 
 ## Beszélgetési módok
 
-**A módok a beszélgetéshez tartoznak, nem az ügynökhöz.** Két lap ugyanabban a térben ugyanazt a kódot használja, miközben eltérő módban fut:
+**A módok a beszélgetéshez tartoznak.** Két lap ugyanabban a térben ugyanazon a kódon osztozik, miközben eltérő módban fut. A gyermekbeszélgetés mindig Ügynök módban van:
 
 | Mód | Írható? | Cél |
 | --- | :---: | --- |
 | **Ügynök** (`chat`) | Igen | Normál kódolás, hibakeresés és kérdések |
-| **Terv** (`plan`) | Nem | Csak olvasható kutatás, amely a `submit_plan` hívással zárul |
-| **Orchestrálás** (`orchestrate`) | Nem | Csak olvasható tervezés, amely a `propose_orchestration` hívással zárul |
+| **Terv** (`plan`) | Nem | Csak olvasható kutatás, amely a `submit_plan` hívással zárul: egy terv, amelyet a beszélgetésben jóváhagy, finomít vagy elutasít. A jóváhagyás visszaállítja a beszélgetést Ügynök módba, és elindítja az ügynökét a terven |
+| **Orchestrálás** (`orchestrate`) | Nem | Felosztja a munkát gyermekbeszélgetésekre, követi azokat, és visszajelent; maga nem szerkeszt semmit (a gyermekei szerkesztenek) |
 | **Átnézés** (`review`) | Nem | A rendszer rendeli hozzá a PR-átnézési beszélgetésekhez és a pipeline-lépésekhez |
 
-Az írásvédett módok megtartják az alapértelmezett hálózati és titokkezelési beállításokat, hogy a kutatás működjön, eltávolítják a módosító eszközöket a beépített harnessen, és soha nem blokkolják a saját kimeneti igéjüket. (A Claude Code esetén a nem csevegési módok `--permission-mode plan` kapcsolóval indulnak, ami tanácsadó jellegű — egy jelvény figyelmezteti a legördülő menü mellett.)
+Az írásvédett módok megtartják az alapértelmezett hálózati és titokkezelési beállításokat, hogy a kutatás működjön, eltávolítják a módosító eszközöket a beépített harnessen, és soha nem blokkolják a saját kimeneti igéjüket. (A Claude Code esetén a nem csevegési módok `--permission-mode plan` kapcsolóval indulnak, ami tanácsadó jellegű; egy jelvény figyelmezteti a legördülő menü mellett.)
 
 ## Beszélgetési előzmények, tömörítés és elágazás
 
 - **Tömörítés:** amikor megtelik a kontextus (vagy a `/compact` parancsra), a Control Center nulla költségű **kihagyást** (a régi, eseménytelen eszközkimenetek eldobását) és **képleválasztást** alkalmaz, valamint modell által készített **összefoglalókat** (minden üzenet, amit Ön írt, szó szerint megmarad, az aktív célok és ébresztések pedig újra csatolódnak). A beépített harness felhasználói a `.agents/harness.json` fájlban a `masking` vagy a látáson alapuló `snapshots` módot választhatják.
-- **Folytatás:** a beépített futtatások a pontos mentett átiratból folytatódnak (az érvelés és az eszközbájtok is). Egy beszélgetés két ügynöke külön előzményeket tart fenn.
+- **Folytatás:** a beépített futtatások a pontos mentett átiratból folytatódnak (az érvelés és az eszközbájtok is). Minden gyermekbeszélgetés megtartja a saját előzményeit. Ha a beszélgetést másik sávra váltja, helyette friss munkamenet indul a közelmúltbeli előzményekkel.
 - **Munkamenetfa:** minden beszélgetés üzenetfa, ágvég-mutatóval. Az **elágazás** a mutatót mozgatja (nulla költség, a fájlok érintetlenek); az **elágaztatás** az ágat új beszélgetésbe másolja; a **`checkpoint` / `rewind`** tisztán visszagörgeti a kísérletezést.
 
 ## Kapcsolódó útmutatók
 
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
 - [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
 

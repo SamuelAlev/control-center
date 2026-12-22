@@ -1,14 +1,15 @@
 import 'dart:io';
 
+import 'package:cc_domain/cc_domain.dart' show AgentBusRefusedException;
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/repositories/agent_run_log_reader.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/services/slugify.dart';
-import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/ports/sub_agent_port.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_bus_limits.dart'
+    show AgentBusRefusal;
 import 'package:cc_domain/features/pipelines/domain/ports/dispatch_reviewers_port.dart';
 import 'package:cc_domain/features/pr_review/domain/prompts/review_briefs.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
@@ -16,7 +17,6 @@ import 'package:cc_domain/features/pr_review/domain/services/reviewer_matching_s
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/pr_review/repo_review_instructions.dart';
 import 'package:path/path.dart' as p;
-import 'package:pool/pool.dart';
 
 /// Reads a workspace's standing review guidelines.
 ///
@@ -39,16 +39,37 @@ typedef ReviewChangedFilesLookup =
       required int prNumber,
     });
 
-/// Implementation of [DispatchReviewersPort] extracted from the
-/// `dispatch_reviewers` MCP tool. Both the MCP tool and pipeline step bodies
-/// call this service.
+/// Refusal kind: no agent run asked for the reviewers, so there is no
+/// conversation to start them in.
+const String reviewersNeedRunKind = 'reviewers_need_run';
+
+/// Refusal kind: the calling run's conversation is not in the review space.
+const String reviewersOtherSpaceKind = 'reviewers_other_space';
+
+/// Why no reviewer could start: [kind] is one of the `reviewers*Kind`
+/// constants.
+class _Refused implements Exception {
+  const _Refused(this.kind, this.message);
+
+  final String kind;
+  final String message;
+}
+
+/// Implementation of [DispatchReviewersPort]: starts one read-only child
+/// conversation per requested review role, under the conversation of the
+/// run that asked (`dispatch_reviewers`), titled with the role.
+///
+/// Each role resolves to its brief ([ReviewerMatchingService.briefFor]): the
+/// brief's prompt is the child's instructions, its skills are the child's,
+/// and the task names the pull request, the checkout and what to file. The
+/// children run in the background on the caller's run settings; the
+/// sub-agent service queues those past the parent's running limit.
 class DispatchReviewersService implements DispatchReviewersPort {
   /// Creates a [DispatchReviewersService].
   DispatchReviewersService({
-    required this._agents,
-    required this._messaging,
+    required this._subAgents,
+    required this._runs,
     required this._reviewSpaces,
-    required this._messagingPort,
     required this._workspaces,
     required WorkspaceFilesystemPort filesystemPort,
     ReviewerMatchingService? matching,
@@ -57,10 +78,9 @@ class DispatchReviewersService implements DispatchReviewersPort {
   }) : _fs = filesystemPort,
        _matching = matching ?? const ReviewerMatchingService();
 
-  final AgentRepository _agents;
-  final MessagingRepository _messaging;
+  final SubAgentPort _subAgents;
+  final AgentRunLogReader _runs;
   final ReviewSpaceRepository _reviewSpaces;
-  final MessagingPort _messagingPort;
   final WorkspaceRepository _workspaces;
   final WorkspaceFilesystemPort _fs;
 
@@ -81,12 +101,19 @@ class DispatchReviewersService implements DispatchReviewersPort {
   /// crowd out the diff itself, which is the thing being reviewed.
   static const _maxRepoInstructionBytes = 8 * 1024;
 
-  /// Dispatches reviewers to a review space, matching agents by role.
+  /// Starts a reviewer for each entry of [reviewers] as a child conversation
+  /// of the conversation of the run [startedByRunId], which must be a run of a conversation in
+  /// [spaceId]. Otherwise nothing starts and every role is reported under
+  /// `unmatched` with the refusal's `kind` ([reviewersNeedRunKind],
+  /// [reviewersOtherSpaceKind]); a role the sub-agent service refuses is reported
+  /// there the same way.
   ///
   /// [cohortBrief] is the deterministic review-area map (markdown) computed
   /// from the code graph before the fan-out: reviewers walk areas in impact
   /// order and stamp each finding with its `cohort_key` so the Review Hub
   /// routes findings into areas. Null sends the brief without an area map.
+  /// [concurrency] is reported back; how many reviewers run at once is the
+  /// agent bus's per-parent running limit.
   @override
   Future<Map<String, dynamic>> dispatch({
     required String spaceId,
@@ -99,16 +126,26 @@ class DispatchReviewersService implements DispatchReviewersPort {
     final workspace = await _workspaces.getById(workspaceId);
     final effectiveConcurrency =
         concurrency ?? workspace?.reviewConcurrency ?? 3;
-
-    final candidates = await _agents.watchByWorkspace(workspaceId).first;
-    final existingParticipants = await _messaging.getParticipants(
-      workspaceId,
-      spaceId,
-    );
-    final existingAgentIds = {
-      for (final p in existingParticipants)
-        if (!p.isUser) p.principalId,
-    };
+    final AgentCaller caller;
+    try {
+      caller = await _callerOf(workspaceId, spaceId, startedByRunId);
+    } on _Refused catch (e) {
+      return {
+        'space_id': spaceId,
+        'concurrency': effectiveConcurrency,
+        'dispatched': const <Map<String, dynamic>>[],
+        'unmatched': [
+          for (final raw in reviewers)
+            if (raw['role'] case final String role when role.trim().isNotEmpty)
+              {
+                'role': role.trim(),
+                'scope': ?(raw['scope'] is String ? raw['scope'] : null),
+                'kind': e.kind,
+                'reason': e.message,
+              },
+        ],
+      };
+    }
 
     final assoc = await _reviewSpaces.watchBySpace(workspaceId, spaceId).first;
     final prNumber = assoc?.prNumber;
@@ -121,89 +158,51 @@ class DispatchReviewersService implements DispatchReviewersPort {
       repoPath: repoPath,
     );
 
-    final specs = <_Spec>[];
+    final dispatched = <Map<String, dynamic>>[];
     final unmatched = <Map<String, dynamic>>[];
     for (final raw in reviewers) {
       final role = raw['role'];
-      if (role is! String || role.isEmpty) {
+      if (role is! String || role.trim().isEmpty) {
         continue;
       }
       final scope = raw['scope'] is String ? raw['scope'] as String : null;
       final override = raw['prompt_override'] is String
           ? raw['prompt_override'] as String
           : null;
-      final match = _matching.findBestMatch(candidates, role);
-      if (match == null) {
-        unmatched.add({'role': role, 'scope': ?scope});
-        continue;
+      final brief = _matching.briefFor(role);
+      final task =
+          override ??
+          _buildTask(
+            role: brief.role,
+            scope: scope,
+            prNumber: prNumber,
+            repoFullName: repoFullName,
+            localRepoPath: repoPath,
+            guidelines: guidelines,
+            cohortBrief: cohortBrief,
+          );
+      try {
+        final spawned = await _spawnTitled(
+          caller,
+          title: brief.role.trim(),
+          task: task,
+          instructions: brief.prompt,
+          skills: brief.skills,
+        );
+        dispatched.add({
+          'role': brief.role,
+          'title': spawned.child.title,
+          'conversation_id': spawned.child.id,
+          'queued': spawned.queued,
+        });
+      } on AgentBusRefusedException catch (e) {
+        unmatched.add({
+          'role': brief.role,
+          'scope': ?scope,
+          'kind': e.code,
+          'reason': e.message,
+        });
       }
-      specs.add(
-        _Spec(
-          role: role,
-          scope: scope,
-          promptOverride: override,
-          agentId: match.id,
-          agentName: match.name,
-          agentMdPath: match.agentMdPath,
-        ),
-      );
-    }
-
-    final pool = Pool(effectiveConcurrency);
-    final dispatched = <Map<String, dynamic>>[];
-    try {
-      await Future.wait(
-        specs.map((spec) async {
-          await pool.withResource(() async {
-            if (!existingAgentIds.contains(spec.agentId)) {
-              await _messaging.addParticipant(
-                workspaceId,
-                spaceId,
-                spec.agentId,
-              );
-              existingAgentIds.add(spec.agentId);
-            }
-            await _messaging.sendMessage(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              content:
-                  '@${spec.agentName} you are on review duty as ${spec.role}.',
-              senderId: 'system',
-              senderType: 'system',
-              messageType: 'system',
-            );
-            final brief =
-                spec.promptOverride ??
-                _buildBrief(
-                  agentName: spec.agentName,
-                  role: spec.role,
-                  scope: spec.scope,
-                  prNumber: prNumber,
-                  repoFullName: repoFullName,
-                  localRepoPath: repoPath,
-                  guidelines: guidelines,
-                  cohortBrief: cohortBrief,
-                );
-            await _messagingPort.dispatchAgent(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              agentId: spec.agentId,
-              prompt: brief,
-              wakeContext: WakeContext(
-                wakeReason: WakeReason.assignment,
-                startedByRunId: startedByRunId,
-              ),
-            );
-            dispatched.add({
-              'role': spec.role,
-              'agent_id': spec.agentId,
-              'agent_name': spec.agentName,
-            });
-          });
-        }),
-      );
-    } finally {
-      await pool.close();
     }
 
     if (dispatched.isNotEmpty &&
@@ -222,6 +221,75 @@ class DispatchReviewersService implements DispatchReviewersPort {
       'dispatched': dispatched,
       'unmatched': unmatched,
     };
+  }
+
+  /// Spawns one read-only reviewer child titled [title]. The title is the
+  /// server's choice, not a model's, so a title the caller's tree already
+  /// uses moves on to "[title] 2", "[title] 3" … rather than refusing.
+  Future<SpawnedAgent> _spawnTitled(
+    AgentCaller caller, {
+    required String title,
+    required String task,
+    required String? instructions,
+    required List<String>? skills,
+  }) async {
+    for (var n = 1; ; n++) {
+      try {
+        return await _subAgents.spawn(
+          caller,
+          SpawnAgentRequest(
+            title: n == 1 ? title : '$title $n',
+            task: task,
+            instructions: instructions,
+            skills: skills,
+            readOnly: true,
+          ),
+        );
+      } on AgentBusRefusedException catch (e) {
+        if (e.code != AgentBusRefusal.titleTakenKind || n >= _maxTitleTries) {
+          rethrow;
+        }
+      }
+    }
+  }
+
+  /// How many numbered titles a reviewer tries before the refusal stands.
+  static const int _maxTitleTries = 20;
+
+  /// The run that asks, as the child conversations' caller.
+  Future<AgentCaller> _callerOf(
+    String workspaceId,
+    String spaceId,
+    String? runId,
+  ) async {
+    if (runId == null) {
+      throw const _Refused(
+        reviewersNeedRunKind,
+        'Reviewers start as child conversations of an agent run; no run '
+        'asked.',
+      );
+    }
+    final run = await _runs.getById(workspaceId, runId);
+    final conversationId = run?.conversationId;
+    if (run == null || conversationId == null) {
+      throw const _Refused(
+        reviewersNeedRunKind,
+        'The run that asked for reviewers is not known.',
+      );
+    }
+    if (run.spaceId != spaceId) {
+      throw const _Refused(
+        reviewersOtherSpaceKind,
+        'Reviewers start in the asking run\'s own space; this space is '
+        'another one.',
+      );
+    }
+    return AgentCaller(
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+      runId: run.id,
+      requestedByUserId: run.requestedByUserId,
+    );
   }
 
   /// Resolves the PR's isolated worktree inside the conversation workspace:
@@ -334,8 +402,7 @@ class DispatchReviewersService implements DispatchReviewersPort {
     );
   }
 
-  String _buildBrief({
-    required String agentName,
+  String _buildTask({
     required String role,
     required String? scope,
     required int? prNumber,
@@ -372,21 +439,4 @@ class DispatchReviewersService implements DispatchReviewersPort {
         'review nodes are the review: a finding that exists only in your '
         'reply reaches nobody.';
   }
-}
-
-class _Spec {
-  _Spec({
-    required this.role,
-    required this.scope,
-    required this.promptOverride,
-    required this.agentId,
-    required this.agentName,
-    required this.agentMdPath,
-  });
-  final String role;
-  final String? scope;
-  final String? promptOverride;
-  final String agentId;
-  final String agentName;
-  final String agentMdPath;
 }

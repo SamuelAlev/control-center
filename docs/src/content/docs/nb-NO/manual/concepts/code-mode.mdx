@@ -2,22 +2,22 @@
 title: Verktøykontekst og kodemodus
 description: Hvorfor agenter på forhånd bare ser et lite sett med direkte verktøy, hvordan prompt-cachen holdes varm, og hvordan kodemodus-skript kaller verktøy trygt i en låst prosess.
 slug: nb-NO/handbok/konsepter/kodemodus
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Å sende alle ~200 Control Center-verktøy i hver tur kaster bort tokens og svekker modellens treffsikkerhet (valgtreffsikkerheten synker etter ~30–50 verktøy på grunn av overlappende beskrivelser). Control Center løser begge deler med et **lite sett med direkte verktøy**, **prompt-cache-vennlig lasting** og **kodemodus (`repl`)**.
 
 ## Direkte verktøy, bare-skript-verktøy og utsatte verktøy
 
-1. **Direkte sett (~15 verktøy):** kjerneverktøy for filer og skall (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, og modusens leveranseverb — sendes alltid i sin helhet.
+1. **Direkte sett (~15 verktøy):** kjerneverktøy for filer og skall (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, og modusens leveranseverb — sendes alltid i sin helhet.
 2. **Bare-skript-verktøy (når `repl` er tilgjengelig):** nås inne i JavaScript-skript via `tools.<name>(args)`. Skjemaene deres når aldri modellens prompt, noe som sparer tokens og holder mellomresultater utenfor konteksten.
-3. **Utsatte verktøy (lastes ved første bruk):** verktøy som skript ikke kan kalle (godkjenninger, delegering, ferdigheter, policy, `eval`, `compact`) vises bare med navn og lastes på forespørsel via `search_tools` (innebygd harness) eller første direkte kall. Med `--tool-deferral=off` slås utsettelse av, mens bare-skript forblir bare-skript.
+3. **Utsatte verktøy (lastes ved første bruk):** verktøy som skript ikke kan kalle (godkjenninger, kjøringsstarter, ferdigheter, policy, `eval`, `compact`) vises bare med navn og lastes på forespørsel via `search_tools` (innebygd harness) eller første direkte kall. Med `--tool-deferral=off` slås utsettelse av, mens bare-skript forblir bare-skript.
 
 Eksterne MCP-klienter ser alltid hele `tools/list` (bare agentkjøringer startet av Control Center får den trimmede `repl`-flaten).
 
 ## Promptbufring
 
-Leverandørers prompt-cacher matcher nøyaktige byteprefikser (lesing koster ~10 % av nye tokens og sparer hastighetsgrenser hos Anthropic). For å holde treffraten høy **legger harnessen bare til**: nye meldinger på slutten og nylastede verktøyskjemaer *etter* den cachede verktøyblokken. Verktøy og systemprompt caches i én time; underagenter med samme form forskyver oppstarten, slik at søsken leser den første underagentens cache-oppføring i stedet for å bygge den på nytt.
+Leverandørers prompt-cacher matcher nøyaktige byteprefikser (lesing koster ~10 % av nye tokens og sparer hastighetsgrenser hos Anthropic). For å holde treffraten høy **legger harnessen bare til**: nye meldinger på slutten og nylastede verktøyskjemaer *etter* den cachede verktøyblokken. Verktøy og systemprompt caches i én time; underordnede samtaler med samme form forskyver oppstarten, slik at søskensamtaler leser den første underordnede samtalens cache-oppføring i stedet for å bygge den på nytt.
 
 ## Kodemodus (`repl`)
 

@@ -2,7 +2,7 @@
 title: Conectar clientes y servidores MCP
 description: Expone las herramientas de Control Center por MCP a editores y CLI externos, y conecta servidores MCP externos del espacio de trabajo o personales a tus agentes.
 slug: es-MX/manual/guias/servidor-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center funciona en **ambos lados** de MCP: sirve su propio registro de herramientas a clientes externos (como Claude Code o editores) y se conecta a servidores MCP de terceros para que tus agentes puedan usar sus herramientas.
@@ -48,6 +48,7 @@ Las herramientas de los servidores conectados aparecen tanto al arnés integrado
    - **HTTP / SSE:** URL y encabezados secretos (las URLs públicas funcionan de inmediato; `localhost` o las IP privadas requieren la aprobación del **propietario del servidor**). Los servidores personales de miembros solo admiten URL, salvo que seas el propietario del servidor.
 2. Guarda y verifica que muestre **Conectado** con un número de herramientas. Los secretos son solo de escritura y nunca se vuelven a mostrar.
 3. **Inicio de sesión OAuth:** si un servidor por URL muestra **Requiere autorización**, haz clic en **Iniciar sesión**, aprueba en el navegador y pega el código devuelto. (Los administradores inician sesión en los servidores del espacio de trabajo para todas las ejecuciones; los inicios de sesión personales cubren solo tus ejecuciones.)
+4. **Cliente OAuth (solo si se rechaza el inicio de sesión):** algunos servidores solo inician sesión a clientes registrados previamente en ellos. Registra una aplicación OAuth con el proveedor, autoriza el **URI de redirección** que muestra el editor y, luego, edita el servidor e introduce el **Id de cliente** (y el **Secreto de cliente**, si el proveedor lo emitió) en **Avanzado**. El secreto es de solo escritura: se puede introducir, pero nunca vuelve a mostrarse, y cambiar el cliente cierra la sesión del servidor.
 
 ## Guías relacionadas
 

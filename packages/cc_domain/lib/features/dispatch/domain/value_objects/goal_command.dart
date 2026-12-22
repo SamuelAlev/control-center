@@ -14,7 +14,7 @@ const String goalCommandInvalidKind = 'goal_command_invalid';
 /// Grammar (plan section 8, "Flags"), one line:
 ///
 /// ```text
-/// /goal [--max N] [--budget D] [--days N] [--check "<cmd>"]… [--checker <agent>] [--fresh] [--unattended wait|assume] <objective>
+/// /goal [--max N] [--budget D] [--days N] [--check "<cmd>"]… [--checker <adapter/model>] [--fresh] [--unattended wait|assume] <objective>
 /// ```
 ///
 /// Flags may stand anywhere outside inline code and code blocks (a person
@@ -77,8 +77,8 @@ final class GoalCommand {
   /// the body states none of it.
   final GoalContract? contract;
 
-  /// `--checker <agent>` as typed (a name or an id), resolved in the
-  /// workspace by the caller; null when not given.
+  /// `--checker <adapter/model>` as typed (the model list's form), resolved
+  /// against the workspace's models by the caller; null when not given.
   final String? checkerRef;
 
   /// `--fresh`: every segment starts without the conversation's history.
@@ -147,7 +147,7 @@ final class GoalCommand {
           checks.add(_check(text, GoalCheckLocation.worktree, flag));
         case '--checker':
           if (text.trim().isEmpty) {
-            throw _refuse('--checker needs an agent name or id.');
+            throw _refuse('--checker needs a model, as adapter/model.');
           }
           checkerRef = text.trim();
         case '--unattended':
@@ -226,7 +226,7 @@ final class GoalCommand {
     '--days' => 'a whole number of days',
     '--budget' => 'an amount in dollars',
     '--check' => 'a command, in quotes when it has spaces',
-    '--checker' => 'an agent name or id',
+    '--checker' => 'a model, as adapter/model',
     _ => 'wait or assume',
   };
 

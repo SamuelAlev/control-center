@@ -2,22 +2,22 @@
 title: Kontext nástrojů a režim kódu
 description: Proč agenti vidí nahoře malou přímou sadu nástrojů, jak mezipaměť promptů zůstává teplá a jak skripty v režimu kódu volají nástroje bezpečně v uzamčeném procesu.
 slug: cs-CZ/prirucka/koncepty/rezim-kodu
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Posílat všech ~200 nástrojů Control Center při každém tahu plýtvá tokeny a zhoršuje přesnost modelu (přesnost výběru klesá nad ~30–50 nástrojů kvůli překrývajícím se popisům). Control Center řeší obojí **malou přímou sadou nástrojů**, **načítáním šetrným k mezipaměti** a **režimem kódu (`repl`)**.
 
 ## Přímé nástroje, nástroje jen pro skript a odložené nástroje
 
-1. **Přímá sada (~15 nástrojů):** základní nástroje pro soubory a shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` a výstupní slovesa režimu — vždy se posílají celé.
+1. **Přímá sada (~15 nástrojů):** základní nástroje pro soubory a shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` a výstupní slovesa režimu — vždy se posílají celé.
 2. **Nástroje jen pro skript (když je `repl` k dispozici):** volají se uvnitř skriptů JavaScript přes `tools.<name>(args)`. Jejich schémata se nikdy nedostanou do promptu modelu, což šetří tokeny a mezivýsledky zůstávají mimo kontext.
-3. **Odložené nástroje (načítají se až při prvním použití):** nástroje, které skripty nesmějí volat (schvalování, delegace, dovednosti, politika, `eval`, `compact`), se objeví jen jménem a načtou se na požádání přes `search_tools` (vestavěný harness) nebo prvním přímým voláním. S `--tool-deferral=off` je odložení vypnuto, ale nástroje jen pro skript zůstávají jen pro skript.
+3. **Odložené nástroje (načítají se až při prvním použití):** nástroje, které skripty nesmějí volat (schvalování, spouštění běhů, dovednosti, politika, `eval`, `compact`), se objeví jen jménem a načtou se na požádání přes `search_tools` (vestavěný harness) nebo prvním přímým voláním. S `--tool-deferral=off` je odložení vypnuto, ale nástroje jen pro skript zůstávají jen pro skript.
 
 Externí klienti MCP vždy vidí úplný `tools/list` (jen běhy agentů spuštěné Control Center dostávají zkrácený povrch `repl`).
 
 ## Cache promptů
 
-Mezipaměti promptů poskytovatelů se shodují přesně podle bajtových prefixů (čtení stojí ~10 % čerstvých tokenů a šetří limity rychlosti u Anthropic). Aby zásahy zůstávaly vysoké, harness **pouze připojuje**: nové zprávy na konec a nově načtená schémata nástrojů *až za* cachovaný blok nástrojů. Nástroje a systémový prompt se drží v mezipaměti hodinu; podagenti stejného tvaru rozkládají svůj start, aby sourozenci četli záznam mezipaměti prvního potomka místo jeho opětovného vytváření.
+Mezipaměti promptů poskytovatelů se shodují přesně podle bajtových prefixů (čtení stojí ~10 % čerstvých tokenů a šetří limity rychlosti u Anthropic). Aby zásahy zůstávaly vysoké, harness **pouze připojuje**: nové zprávy na konec a nově načtená schémata nástrojů *až za* cachovaný blok nástrojů. Nástroje a systémový prompt se drží v mezipaměti hodinu; podřízené konverzace stejného tvaru rozkládají svůj start, aby sourozenci četli záznam mezipaměti prvního potomka místo jeho opětovného vytváření.
 
 ## Režim kódu (`repl`)
 

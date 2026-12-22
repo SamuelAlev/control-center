@@ -55,10 +55,7 @@ void main() {
     }
     rebac = RebacEngine(
       repository: tuples,
-      membership: ServerRebacMembershipLookup(
-        members: members,
-        agents: DaoAgentRepository(dbs),
-      ),
+      membership: ServerRebacMembershipLookup(members: members),
     );
     access = McpServerRunAccess(servers: servers, rebac: rebac, tuples: tuples);
 
@@ -250,6 +247,26 @@ void main() {
         authorize('ada', 'workspace', 'restricted'),
         refused(noCall),
       );
+    });
+
+    test('a list names the redirect URL a pre-registered OAuth client has '
+        'to allow, before any server exists too', () async {
+      Future<Object?> list(String userId) => ops['mcpServers.list']!.handler(
+        RepoOpContext(
+          args: const {'workspace_id': ws, 'scope': 'personal'},
+          workspaceId: ws,
+          deviceId: 'dev-$userId',
+          userId: userId,
+          role: userId == 'ada' ? WorkspaceRole.admin : WorkspaceRole.member,
+        ),
+      );
+      const redirect = 'https://cc.example.com/oauth/mcp/callback';
+      final none = await list('ada') as Map;
+      expect(none['servers'], isEmpty);
+      expect(none['oauth_redirect_uri'], redirect);
+      final some = await list('mia') as Map;
+      expect(some['servers'], hasLength(1));
+      expect(some['oauth_redirect_uri'], redirect);
     });
 
     test('a member signs in to their own server only', () async {

@@ -2,7 +2,7 @@
 title: Sandlådor och skyddsmekanismer
 description: Hur oberoende inneslutningslager begränsar en agents skadeområde, hur den enhetliga policymotorn för tillåt, fråga och neka fungerar och hur pushar går via Control Center.
 slug: sv-SE/handbok/koncept/sandlada-och-sakerhet
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Säkerhetsfrågan för AI-agenter är inte *"är agenten pålitlig?"*. Den är *"vad är skadeområdet när den gör ett misstag?"*. Control Center svarar på det med **oberoende lager**, så att om ett av dem är otillgängligt håller de andra ändå.
@@ -15,7 +15,7 @@ Vid start väljer `cc_server` ett läge för hela servern:
 - **Av (`--sandbox off`):** serverägaren kör uttryckligen varje medlems agenter utan inneslutning på värden.
 - **Inte tillgänglig (`sandbox=unavailable`):** värden har ingen sandlådebackend (Windows, eller Linux utan `bwrap`/`socat`). Endast körningar som **serverägaren** svarar för startar; alla andra nekas innan autentiseringsuppgifter utfärdas.
 
-Målkontroller körs i en engångssandlåda (stoppar om ingen finns). Målgranskningar körs alltid skrivskyddat, utan `bash`, webb eller underagenter.
+Målkontroller körs i en engångssandlåda (stoppar om ingen finns). Målgranskningar körs alltid skrivskyddat, utan `bash`, webb eller delsamtal.
 
 ## Försvarslager som alltid är aktiva
 
@@ -23,7 +23,7 @@ Målkontroller körs i en engångssandlåda (stoppar om ingen finns). Målgransk
 
 1. **Isolerade kopior av repon:** varje yta arbetar i en egen copy-on-write-worktree (eller `git worktree` på Windows), aldrig i din registrerade checkout.
 2. **Sökvägsbegränsning för filverktyg:** inbyggda filverktyg löser sökvägar (inklusive symboliska länkar) mot worktreen och bilagorna och blockerar skrivningar utanför dem.
-3. **Lägets verktygsyta:** läsbara lägen (`plan`, `review`, `orchestrate`) tar bort muterande verktyg och nekar muterande skalkommandon direkt.
+3. **Lägets verktygsyta:** skrivskyddade lägen (`plan`, `review`, `orchestrate`) tar bort muterande verktyg och nekar muterande skalkommandon direkt. En konversation i Orkestrera-läge redigerar inget själv; de delsamtal den startar är vanliga Agent-konversationer under samma skyddsregler.
 4. **Enhetliga skyddsmekanismer:** varje muterande verktygsanrop och skriptanrop passerar en enda policymotor (tillåt / fråga först / neka). Obesvarade frågor nekas automatiskt.
 5. **Brokerade autentiseringsuppgifter och rensad miljö:** skrivskyddade GitHub-tokens per körning, återkallade vid avslut, plus rensade `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ En agents `git` har inga autentiseringsuppgifter, och dess `gh`-token är skrivs
 
 ## Skyddsmekanismer: en policymotor, 18 åtgärdsklasser
 
-Varje muterande verktyg mappas till en eller flera av 18 slutna åtgärdsklasser (utvärderas över **Yta > Agent > Arbetsyta > Lägesförinställning > Inbyggt standardvärde**; specificitet vinner först, och den mest restriktiva vinner vid oavgjort):
+Varje muterande verktyg mappas till en eller flera av 18 slutna åtgärdsklasser (utvärderas över **Yta > Arbetsyta > Lägesförinställning > Inbyggt standardvärde**; specificitet vinner först, och den mest restriktiva vinner vid oavgjort):
 
 | Standard | Åtgärdsklasser |
 | --- | --- |

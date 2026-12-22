@@ -11,7 +11,6 @@ class RemoteToolPolicy {
   static const Set<String> readOnly = {
     'list_tickets',
     'get_ticket',
-    'list_agents',
     'list_spaces',
     'get_messages',
   };

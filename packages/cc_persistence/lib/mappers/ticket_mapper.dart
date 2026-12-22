@@ -33,18 +33,16 @@ class TicketMapper {
       rawStatus: Value(t.rawStatus),
       parentTicketId: Value(t.parentTicketId),
       projectId: Value(t.projectId),
-      assignedAgentId: Value(t.assignedAgentId),
-      assigneeType: Value(t.assigneeType.wireName),
+      assignedUserId: Value(t.assignedUserId),
       createdByType: Value(
         t.createdByType?.wireName ?? AgentsStoredValues.systemTicketCreator,
       ),
       createdById: Value(t.createdById),
-      assignedTeamId: Value(t.assignedTeamId),
-      delegatedByAgentId: Value(t.delegatedByAgentId),
       delegatedFromConversationId: Value(t.delegatedFromConversationId),
       delegationDepth: Value(t.delegationDepth),
       delegationRootTicketId: Value(t.delegationRootTicketId),
       spaceId: Value(t.spaceId),
+      conversationId: Value(t.conversationId),
       errorMessage: Value(t.errorMessage),
       linkedPrIds: Value(jsonEncode(t.linkedPrIds)),
       metadata: Value(jsonEncode(t.metadata)),
@@ -97,17 +95,14 @@ class TicketMapper {
       rawStatus: row.rawStatus,
       parentTicketId: row.parentTicketId,
       projectId: row.projectId,
-      assignedAgentId: row.assignedAgentId,
-      assigneeType:
-          PrincipalType.fromWire(row.assigneeType) ?? PrincipalType.agent,
+      assignedUserId: row.assignedUserId,
       createdByType: PrincipalType.fromWire(row.createdByType),
       createdById: row.createdById,
-      assignedTeamId: row.assignedTeamId,
-      delegatedByAgentId: row.delegatedByAgentId,
       delegatedFromConversationId: row.delegatedFromConversationId,
       delegationDepth: row.delegationDepth,
       delegationRootTicketId: row.delegationRootTicketId,
       spaceId: row.spaceId,
+      conversationId: row.conversationId,
       errorMessage: row.errorMessage,
       linkedPrIds: _decodeStringList(row.linkedPrIds),
       metadata: _decodeMap(row.metadata),
@@ -139,21 +134,20 @@ class TicketMapper {
       objectType: const Value('ticket'),
       objectId: Value(c.ticketId),
       relation: Value(c.role.toStorageString()),
-      subjectType: Value(c.collaboratorType.wireName),
-      subjectId: Value(c.principalId),
+      subjectType: const Value('user'),
+      subjectId: Value(c.userId),
       subjectRelation: const Value(''),
       createdAt: Value(c.joinedAt),
     );
   }
 
-  /// Maps a ReBAC `ticket` collaborator tuple row to a domain entity.
+  /// Maps a ReBAC `ticket` collaborator tuple row (a `user` subject) to a
+  /// domain entity.
   TicketCollaborator collaboratorFromTuple(RebacTuplesTableData row) {
     return TicketCollaborator(
-      id: '${row.objectId}:${row.subjectType}:${row.subjectId}',
+      id: '${row.objectId}:user:${row.subjectId}',
       ticketId: row.objectId,
-      principalId: row.subjectId,
-      collaboratorType:
-          PrincipalType.fromWire(row.subjectType) ?? PrincipalType.agent,
+      userId: row.subjectId,
       role: TicketCollaboratorRole.fromStorage(row.relation),
       joinedAt: row.createdAt,
     );

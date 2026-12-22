@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cc_domain/features/skills/domain/ports/skill_scan_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
+import 'package:cc_domain/features/skills/domain/value_objects/skill_ref.dart';
 import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:path/path.dart' as p;
 
@@ -10,14 +11,20 @@ class RepoSkillEntry {
   /// Creates a [RepoSkillEntry].
   const RepoSkillEntry({
     required this.repo,
+    required this.repoId,
     required this.slug,
     required this.name,
     required this.description,
     required this.dir,
   });
 
-  /// The repo directory name under `<spaceRoot>/repos/`.
+  /// The repo directory name under `<spaceRoot>/repos/` (or the repository's
+  /// name, for a skill read from its linked checkout).
   final String repo;
+
+  /// The workspace's id of the repository, or null when the catalog was not
+  /// told which repository the directory holds.
+  final String? repoId;
 
   /// The skill's directory name.
   final String slug;
@@ -41,6 +48,19 @@ class RepoSkillEntry {
   /// (`apps/web:deploy`), so the disambiguation looks familiar rather than
   /// invented here.
   String get qualifiedName => '$repo:$name';
+
+  /// The ref a run's skill selection names this skill by
+  /// (`repo:<repoId>:<slug>`), or null when the repository is unknown or the
+  /// slug cannot be a ref.
+  SkillRef? get ref {
+    final id = repoId;
+    if (id == null ||
+        !SkillRef.isValidPart(id) ||
+        !SkillRef.isValidPart(slug)) {
+      return null;
+    }
+    return SkillRef.repo(id, slug);
+  }
 }
 
 /// What every repo in a space ships, behind the supply-chain scan gate.
@@ -63,12 +83,22 @@ class RepoSkillCatalog {
   /// [_scanner] is the mandatory gate: a repo is cloned content and its skills
   /// reach a prompt, so they pass the same verdict an installed skill does.
   /// Null yields nothing at all rather than ungated content.
+  ///
+  /// [repoIds] names the repository each worktree directory holds (directory
+  /// name to repository id), so an entry carries its [RepoSkillEntry.ref].
+  /// [selection] restricts the catalog to the repository skills it names;
+  /// null offers every one. A skill outside the selection is neither scanned
+  /// nor offered, and a skill whose repository is unknown is outside every
+  /// selection.
   RepoSkillCatalog({
     required this.workspaceId,
     required this.reposDir,
+    Map<String, String> repoIds = const {},
+    Iterable<SkillRef>? selection,
     this._scanner,
     this._onWarning,
-  });
+  }) : _repoIds = Map.unmodifiable(repoIds),
+       _selection = selection?.where((ref) => ref.isRepo).toSet();
 
   /// The workspace the space belongs to; scopes the scanner's result cache.
   final String workspaceId;
@@ -76,12 +106,15 @@ class RepoSkillCatalog {
   /// The space's shared worktree directory (`<spaceRoot>/repos`).
   final String reposDir;
 
+  final Map<String, String> _repoIds;
+  final Set<SkillRef>? _selection;
+
   final SkillScanPort? _scanner;
   final void Function(String message)? _onWarning;
 
-  /// Verdict memo, keyed by `<repo>/<slug>`. Without it a run that moves back
-  /// and forth between two repos re-scans the same unchanged files on every
-  /// switch.
+  /// Verdict memo, keyed by repository id (else directory), directory and
+  /// slug. Without it a run that moves back and forth between two repos
+  /// re-scans the same unchanged files on every switch.
   final Map<String, bool> _admitted = {};
 
   /// The repo directory names checked out in this space.
@@ -109,14 +142,35 @@ class RepoSkillCatalog {
   /// [repo]'s admitted skills, and the slugs the gate withheld.
   Future<({List<RepoSkillEntry> admitted, List<String> withheld})> inspect(
     String repo,
-  ) async {
-    final root = Directory(p.join(reposDir, repo));
-    if (!root.existsSync()) {
+  ) => _inspectAt(
+    repo: repo,
+    root: p.join(reposDir, repo),
+    repoId: _repoIds[repo],
+  );
+
+  /// The admitted skills and the withheld slugs of the checkout at [root],
+  /// which holds the repository [repoId] named [repo]. Reads files only.
+  Future<({List<RepoSkillEntry> admitted, List<String> withheld})>
+  inspectCheckout({
+    required String repo,
+    required String root,
+    required String repoId,
+  }) => _inspectAt(repo: repo, root: root, repoId: repoId);
+
+  Future<({List<RepoSkillEntry> admitted, List<String> withheld})> _inspectAt({
+    required String repo,
+    required String root,
+    required String? repoId,
+  }) async {
+    if (!Directory(root).existsSync()) {
       return (admitted: const <RepoSkillEntry>[], withheld: const <String>[]);
     }
     final admitted = <RepoSkillEntry>[];
     final withheld = <String>[];
-    for (final entry in await _discover(repo, root.path)) {
+    for (final entry in await _discover(repo, repoId, root)) {
+      if (!_selected(entry)) {
+        continue;
+      }
       if (await _admits(entry)) {
         admitted.add(entry);
       } else {
@@ -186,11 +240,23 @@ class RepoSkillCatalog {
   ///
   /// Links are gated to [repoRoot]: a skill entry pointing outside the worktree
   /// is not this repo's to contribute.
-  Future<List<RepoSkillEntry>> _discover(String repo, String repoRoot) async {
-    final infos = await const HarnessSkillScanner().scan(
-      [repoRoot],
-      permittedLinkRoots: [repoRoot],
-    );
+  Future<List<RepoSkillEntry>> _discover(
+    String repo,
+    String? repoId,
+    String repoRoot,
+  ) async {
+    // A selection narrows the scan itself, so the scanner's cap counts only
+    // selected skills.
+    final selection = _selection;
+    final infos = await HarnessSkillScanner(
+      only: selection == null
+          ? null
+          : [
+              for (final ref in selection)
+                if (repoId != null && ref.repoId == repoId)
+                  HarnessSkillPick(ref.slug),
+            ],
+    ).scan([repoRoot], permittedLinkRoots: [repoRoot]);
     final found = <String, RepoSkillEntry>{};
     for (final info in infos) {
       final dir = p.dirname(info.path);
@@ -199,6 +265,7 @@ class RepoSkillCatalog {
         slug,
         () => RepoSkillEntry(
           repo: repo,
+          repoId: repoId,
           slug: slug,
           name: info.name,
           description: info.description,
@@ -209,6 +276,16 @@ class RepoSkillCatalog {
     return found.values.toList();
   }
 
+  /// Whether the selection offers [entry].
+  bool _selected(RepoSkillEntry entry) {
+    final selection = _selection;
+    if (selection == null) {
+      return true;
+    }
+    final ref = entry.ref;
+    return ref != null && selection.contains(ref);
+  }
+
   /// Whether the scan gate admits [entry]. Fail-closed: no scanner, or a
   /// scanner that throws, admits nothing.
   Future<bool> _admits(RepoSkillEntry entry) async {
@@ -216,7 +293,7 @@ class RepoSkillCatalog {
     if (scanner == null) {
       return false;
     }
-    final key = '${entry.repo}/${entry.slug}';
+    final key = '${entry.repoId ?? entry.repo}/${entry.repo}/${entry.slug}';
     final memo = _admitted[key];
     if (memo != null) {
       return memo;

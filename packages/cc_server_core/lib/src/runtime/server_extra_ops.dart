@@ -3,7 +3,6 @@ import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/ports/forge_credential_port.dart';
-import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/server_audit_repository.dart';
 import 'package:cc_domain/core/domain/repositories/server_notice_repository.dart';
 import 'package:cc_domain/core/domain/repositories/user_activity_repository.dart';
@@ -12,20 +11,26 @@ import 'package:cc_domain/features/code_graph/domain/ports/code_graph_repo_gate.
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_tree_port.dart';
 import 'package:cc_domain/features/code_graph/domain/repositories/code_graph_repository.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_repository.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_repository.dart';
+import 'package:cc_domain/features/governance/domain/services/budget_governance_service.dart';
 import 'package:cc_domain/features/mcp/domain/mcp_server_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_client_control.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_folder_directory.dart';
+import 'package:cc_domain/features/messaging/domain/ports/sub_agent_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_read_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/model_routing/domain/ports/models_dev_source.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart'
+    show PipelineRunCapStore;
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_reminder_repository.dart';
+import 'package:cc_domain/features/skills/domain/ports/repo_skills_port.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart'
     show TelemetryConfigRepository;
 import 'package:cc_host/cc_host.dart' show RepoOp, WatchQuery;
@@ -36,22 +41,28 @@ import 'package:cc_infra/cc_infra.dart'
         FilterListService,
         FontsourceCatalogService,
         ModelCatalogService,
-        PeerAskService,
+        PlanDecisionService,
+        RunModelCatalog,
         ServerWeatherService,
         SoundscapeHub,
+        SpaceMemoryService,
         WakeQueueService,
-        WakeRuleService;
+        WakeRuleService,
+        WorkspaceDefaultRunSettings;
+import 'package:cc_mcp/cc_mcp.dart' show TicketAiStartPort;
 import 'package:cc_persistence/cc_persistence.dart'
-    show DaoAgentRepository, DaoUserRepository, DaoWorkspaceRepository;
-import 'package:cc_server_core/src/agents/agent_create_rpc.dart';
+    show DaoAgentRunLogRepository, DaoUserRepository, DaoWorkspaceRepository;
 import 'package:cc_server_core/src/backup/backup_rpc.dart';
 import 'package:cc_server_core/src/catalog/account_pool_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_goal_contract_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_goal_run_ops.dart'
     show GoalApproveControl, buildAgentGoalReviewOps, goalSpaceGate;
+import 'package:cc_server_core/src/catalog/agent_run_history_ops.dart';
 import 'package:cc_server_core/src/catalog/audit_log_ops.dart';
+import 'package:cc_server_core/src/catalog/budget_ops.dart';
 import 'package:cc_server_core/src/catalog/calendar_write_ops.dart';
 import 'package:cc_server_core/src/catalog/changelog_ops.dart';
+import 'package:cc_server_core/src/catalog/child_conversation_ops.dart';
 import 'package:cc_server_core/src/catalog/claude_session_settings_ops.dart';
 import 'package:cc_server_core/src/catalog/claude_sign_in_ops.dart';
 import 'package:cc_server_core/src/catalog/commit_signing_ops.dart';
@@ -64,14 +75,17 @@ import 'package:cc_server_core/src/catalog/gif_ops.dart';
 import 'package:cc_server_core/src/catalog/github_contributions_ops.dart';
 import 'package:cc_server_core/src/catalog/improvement_ops.dart';
 import 'package:cc_server_core/src/catalog/mcp_server_ops.dart';
-import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart';
-import 'package:cc_server_core/src/catalog/peer_ask_ops.dart';
+import 'package:cc_server_core/src/catalog/pipeline_run_cap_ops.dart';
+import 'package:cc_server_core/src/catalog/plan_decision_ops.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_merge_conflict_ops.dart';
 import 'package:cc_server_core/src/catalog/pr_reminder_ops.dart';
+import 'package:cc_server_core/src/catalog/run_choice_ops.dart';
 import 'package:cc_server_core/src/catalog/server_notice_ops.dart';
 import 'package:cc_server_core/src/catalog/sign_in_ops.dart';
 import 'package:cc_server_core/src/catalog/space_folder_ops.dart';
+import 'package:cc_server_core/src/catalog/space_memory_ops.dart';
+import 'package:cc_server_core/src/catalog/ticket_ai_start_ops.dart';
 import 'package:cc_server_core/src/catalog/user_profile_ops.dart';
 import 'package:cc_server_core/src/catalog/wake_ops.dart';
 import 'package:cc_server_core/src/catalog/wake_rule_ops.dart';
@@ -124,8 +138,6 @@ ExtraOpsResult buildServerExtraOps({
   required ClaudeSessionSettingsStore claudeSessionSettings,
   required List<RepoOp> fleetOps,
   required List<WatchQuery> fleetWatchQueries,
-  required DaoAgentRepository agentRepository,
-  required WorkspaceFilesystemPort workspaceFilesystem,
   required DaoWorkspaceRepository workspaceRepository,
   required CachingWorkspaceMembershipRepository membershipRepository,
   required ProviderSignInService? providerSignIn,
@@ -173,6 +185,7 @@ ExtraOpsResult buildServerExtraOps({
   )
   requireConversationSpace,
   required WorkspaceSettingsRepository? workspaceSettings,
+  required WorkspaceDefaultRunSettings workspaceDefaultRunSettings,
   required TelemetryConfigRepository telemetryConfig,
   ServerAuditRepository? serverAudit,
   required UserActivityRepository userActivity,
@@ -201,22 +214,53 @@ ExtraOpsResult buildServerExtraOps({
   // screen's reads.
   required WakeRuleService Function()? wakeRules,
   required WakeRuleRepository? wakeRuleRepository,
-  // The asks an agent waits on in a conversation, and a person's cancel.
-  required PeerAskService? peerAsks,
-  // Improvement proposals and a person's decisions on them, and the raise
-  // of an orchestration's cost cap.
+  // A conversation's run settings, a person's stop and close of a child
+  // conversation, the models and repo skills a run can be given, "Start
+  // with AI" and the run history.
+  required SubAgentPort childConversations,
+  required DaoAgentRunLogRepository agentRunLogs,
+  required RunModelCatalog runModels,
+  required RepoSkillsPort repoSkills,
+  required TicketAiStartPort ticketAiStart,
+  // `post` on a space: changing what a conversation in it runs on.
+  required Future<void> Function(
+    String workspaceId,
+    String userId,
+    String spaceId,
+  )
+  requireSpacePost,
+  // Improvement proposals and a person's decisions on them.
   required ServerLearning learning,
+  // A person's answer to a plan delivered in a conversation.
+  required PlanDocumentRepository planDocuments,
+  required PlanDecisionService planDecisions,
+  // The raise of a pipeline run's cost cap, and the resume of a run held
+  // at it.
+  required PipelineRunCapStore pipelineRunCaps,
+  required Future<bool> Function(String workspaceId, String pipelineRunId)
+  resumeHeldPipelineRun,
+  // The workspace budget a person reads and an admin sets.
+  required BudgetGovernanceService budgetGovernance,
+  // A space's memory as a person reads and changes it, and the write gate
+  // its `can_edit` reports.
+  required SpaceMemoryService spaceMemory,
+  required SpaceMemoryCanEdit spaceMemoryCanEdit,
 }) {
+  final budgetOps = buildBudgetOps(
+    governance: budgetGovernance,
+    eventBus: eventBus,
+  );
   final improvementOps = buildImprovementOps(
     proposals: learning.proposals,
     adoption: learning.adoption,
     requireSpace: prData.requireSpace,
   );
-  final peerAskOps = buildPeerAskOps(
-    service: peerAsks,
-    asks: peerAsks?.repository,
+  final planDecisionOps = buildPlanDecisionOps(
     conversations: conversationRepository,
+    plans: planDocuments,
+    decisions: planDecisions,
     requireSpace: prData.requireSpace,
+    requireSpaceWrite: requireSpacePost,
     guardSpace: prData.guardSpace,
   );
   final wakeOps = buildWakeOps(
@@ -247,24 +291,25 @@ ExtraOpsResult buildServerExtraOps({
     prData: prData,
   );
   final spaceFolderOps = buildSpaceFolderOps(folders: spaceFolders);
+  final spaceMemoryOps = buildSpaceMemoryOps(
+    memory: spaceMemory,
+    canEdit: spaceMemoryCanEdit,
+  );
   final ops = <RepoOp>[
-    ...buildOrchestrationCapOps(
-      orchestrations: learning.orchestrations,
-      caps: learning.orchestrations,
+    ...buildPipelineRunCapOps(
       runs: learning.pipelineRuns,
+      caps: pipelineRunCaps,
       messages: messagingRepository,
+      resumeHeld: resumeHeldPipelineRun,
+      requireRun: prData.requireRun,
       requireSpace: prData.requireSpace,
       reposExposedBy: prData.reposExposedBy,
     ),
     ...conversationOutline.ops,
     ...conversationReadOps.ops,
     ...spaceFolderOps.ops,
+    ...spaceMemoryOps.ops,
     ...fleetOps,
-    ...buildAgentCreateOps(
-      agentRepository: agentRepository,
-      filesystem: workspaceFilesystem,
-      rebacRepository: rebacRepository,
-    ),
     ...buildWorkspaceCreateOps(
       workspaceRepository: workspaceRepository,
       identityMembers: membershipRepository,
@@ -352,7 +397,7 @@ ExtraOpsResult buildServerExtraOps({
     ...buildAccountPoolOps(workspaceSettings),
     ...buildAgentGoalContractOps(
       goals: agentGoalRunRepository,
-      agents: agentRepository,
+      modelAvailable: runModels.isAvailable,
       requireSpace: prData.requireSpace,
       reposExposedBy: prData.reposExposedBy,
       guidedGoals: guidedGoals,
@@ -385,8 +430,24 @@ ExtraOpsResult buildServerExtraOps({
     ),
     ...wakeOps.ops,
     ...wakeRuleOps.ops,
-    ...peerAskOps.ops,
     ...improvementOps.ops,
+    ...buildChildConversationOps(
+      conversations: conversationRepository,
+      defaults: workspaceDefaultRunSettings,
+      children: childConversations,
+      modelAvailable: runModels.isAvailable,
+      requireSpaceWrite: requireSpacePost,
+    ),
+    ...planDecisionOps.ops,
+    ...buildRunChoiceOps(models: runModels, repoSkills: repoSkills),
+    ...buildTicketAiStartOps(tickets: ticketAiStart),
+    ...budgetOps.ops,
+    ...buildAgentRunHistoryOps(
+      runs: agentRunLogs,
+      conversations: conversationRepository,
+      requireSpace: prData.requireSpace,
+      hiddenSpaces: prData.hiddenSpaces,
+    ),
   ];
 
   final watches = <WatchQuery>[
@@ -398,10 +459,12 @@ ExtraOpsResult buildServerExtraOps({
     ...conversationOutline.watches,
     ...conversationReadOps.watches,
     ...spaceFolderOps.watches,
+    ...spaceMemoryOps.watches,
     ...wakeOps.watches,
     ...wakeRuleOps.watches,
-    ...peerAskOps.watches,
     ...improvementOps.watches,
+    ...planDecisionOps.watches,
+    ...budgetOps.watches,
     ...buildAuditLogWatchQueries(
       serverAudit: serverAudit,
       activity: userActivity,

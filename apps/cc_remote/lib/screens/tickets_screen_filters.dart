@@ -4,7 +4,7 @@ extension _TicketsScreenFilters on _TicketsScreenState {
   List<TicketDto> _filteredTickets(
     List<TicketDto>? all,
     String? workspaceId,
-    Map<String, String> agentNames,
+    Map<String, String> assigneeNames,
     String q,
   ) {
     return all?.where((ticket) {
@@ -25,7 +25,7 @@ extension _TicketsScreenFilters on _TicketsScreenState {
                 ticket.title,
                 ticket.description ?? '',
                 ticket.assignee ?? '',
-                agentNames[ticket.assignee] ?? '',
+                assigneeNames[ticket.assignee] ?? '',
                 ...ticket.labels,
               ].any((field) => field.toLowerCase().contains(q));
         }).toList() ??

@@ -1,3 +1,4 @@
+import 'package:cc_domain/cc_domain.dart' show SpaceArchivedException;
 import 'package:cc_persistence/database/tables/conversation_messages.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
 import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
@@ -41,15 +42,21 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
             ]))
           .watch();
 
-  /// Lists the conversations of a space, scoped to [workspaceId].
+  /// Lists the conversations of a space, scoped to [workspaceId]; roots only
+  /// with [rootsOnly].
   Future<List<ConversationsTableData>> listForSpace(
     String workspaceId,
-    String spaceId,
-  ) =>
+    String spaceId, {
+    bool rootsOnly = false,
+  }) =>
       (select(conversationsTable)
             ..where(
               (t) =>
-                  t.workspaceId.equals(workspaceId) & t.spaceId.equals(spaceId),
+                  t.workspaceId.equals(workspaceId) &
+                  t.spaceId.equals(spaceId) &
+                  (rootsOnly
+                      ? t.parentConversationId.isNull()
+                      : const Constant(true)),
             )
             ..orderBy([
               (t) => OrderingTerm(
@@ -61,9 +68,12 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .get();
 
   /// Idempotently returns the space's standing conversation id: oldest active
-  /// unanchored conversation, or a newly minted untitled row in the column's
-  /// default mode, `chat` (no main-id aliasing). Excludes archived rows and
-  /// threads.
+  /// unanchored root, or a newly minted untitled row in the column's default
+  /// mode, `chat` (no main-id aliasing). Excludes archived rows, threads and
+  /// child conversations. An archived space mints nothing: it answers its
+  /// newest archived unanchored root (a read sees the history; anything that
+  /// would start a run there is refused as archived), and with none throws
+  /// [SpaceArchivedException].
   ///
   /// Lookup+insert run in one transaction (no unique index on the standing
   /// predicate; concurrent openers otherwise mint duplicates). Empty title is
@@ -74,7 +84,11 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
     required String spaceId,
   }) async {
     return transaction(() async {
-      final existing = await listForSpace(workspaceId, spaceId);
+      final existing = await listForSpace(
+        workspaceId,
+        spaceId,
+        rootsOnly: true,
+      );
       final standing = existing
           .where((c) => c.status == 'active' && c.anchorMessageId == null)
           .firstOrNull;
@@ -88,13 +102,25 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
       // message naming neither the column nor the id. Callers reach here by
       // passing an id positionally, and a CONVERSATION id in the space slot is
       // the mistake that actually happens, so say so.
-      final spaceName = await _spaceName(spaceId);
-      if (spaceName == null) {
+      final space = await _spaceState(spaceId);
+      if (space == null) {
         throw StateError(
           'Cannot open a conversation in space "$spaceId" of workspace '
           '"$workspaceId": no such space. (A conversation id passed as a space '
           'id looks exactly like this — the two are never the same value.)',
         );
+      }
+      if (space.archived) {
+        final roots =
+            [
+              for (final c in existing)
+                if (c.anchorMessageId == null) c,
+            ]..sort(
+              (a, b) => (b.archivedAt ?? b.createdAt).compareTo(
+                a.archivedAt ?? a.createdAt,
+              ),
+            );
+        return roots.firstOrNull?.id ?? (throw const SpaceArchivedException());
       }
       final id = const Uuid().v4();
       await insertConversation(
@@ -166,15 +192,16 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
   /// Read with a raw statement because this accessor deliberately declares
   /// only [ConversationsTable] — it has no business selecting from `spaces`
   /// through the typed API.
-  Future<String?> _spaceName(String spaceId) async {
+  /// Whether [spaceId] exists and is archived; null when it does not exist.
+  Future<({bool archived})?> _spaceState(String spaceId) async {
     final rows = await customSelect(
-      'SELECT name FROM spaces WHERE id = ?',
+      'SELECT archived_at IS NOT NULL AS archived FROM spaces WHERE id = ?',
       variables: [Variable.withString(spaceId)],
     ).get();
     if (rows.isEmpty) {
       return null;
     }
-    return rows.first.readNullable<String>('name') ?? '';
+    return (archived: rows.first.read<bool>('archived'));
   }
 
   /// One conversation by id, scoped to [workspaceId] (null when not found /
@@ -190,9 +217,14 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .getSingleOrNull();
 
   /// Inserts a conversation (ignoring conflicts on the primary key) and seeds
-  /// its `conversation:<id> --space--> space:<spaceId>` ReBAC tuple.
+  /// its `conversation:<id> --space--> space:<spaceId>` ReBAC tuple. Every
+  /// conversation is minted here, so this is where an archived space takes
+  /// none (a root, a thread, a fork, a child): [SpaceArchivedException].
   Future<void> insertConversation(ConversationsTableCompanion entry) =>
       transaction(() async {
+        if ((await _spaceState(entry.spaceId.value))?.archived ?? false) {
+          throw const SpaceArchivedException();
+        }
         await into(
           conversationsTable,
         ).insert(entry, mode: InsertMode.insertOrIgnore);
@@ -211,11 +243,13 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
       });
 
   /// Updates the title of a conversation, scoped to [workspaceId].
+  /// Sets the title, and a child's [titleKey] with it (null for a root).
   Future<void> updateTitle(
     String workspaceId,
     String conversationId,
-    String title,
-  ) =>
+    String title, {
+    required String? titleKey,
+  }) =>
       (update(conversationsTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) & t.id.equals(conversationId),
@@ -223,6 +257,50 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .write(
             ConversationsTableCompanion(
               title: Value(title),
+              titleKey: Value(titleKey),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+  /// Sets (or clears, with nulls) the run settings of a conversation, scoped
+  /// to [workspaceId]. The adapter and the model are written together, so the
+  /// table's pairing check always holds.
+  Future<void> updateRunSettings(
+    String workspaceId,
+    String conversationId, {
+    required String? adapterId,
+    required String? modelId,
+    required String? effort,
+  }) =>
+      (update(conversationsTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) & t.id.equals(conversationId),
+          ))
+          .write(
+            ConversationsTableCompanion(
+              adapterId: Value(adapterId),
+              modelId: Value(modelId),
+              effort: Value(effort),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+  /// Updates the instructions and skill selection of a conversation, scoped
+  /// to [workspaceId].
+  Future<void> updateAgentDefinition(
+    String workspaceId,
+    String conversationId, {
+    required String? instructions,
+    required String? skillsJson,
+  }) =>
+      (update(conversationsTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) & t.id.equals(conversationId),
+          ))
+          .write(
+            ConversationsTableCompanion(
+              instructions: Value(instructions),
+              skillsJson: Value(skillsJson),
               updatedAt: Value(DateTime.now()),
             ),
           );
@@ -259,9 +337,185 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
             ConversationsTableCompanion(
               status: Value(status),
               archivedAt: Value(status == 'archived' ? DateTime.now() : null),
+              archivedWithSpace: const Value(false),
               updatedAt: Value(DateTime.now()),
             ),
           );
+
+  // ── Child conversations ──
+
+  /// The direct children of [parentConversationId], oldest first.
+  Future<List<ConversationsTableData>> childrenOf(
+    String workspaceId,
+    String parentConversationId,
+  ) =>
+      (select(conversationsTable)
+            ..where(
+              (t) =>
+                  t.workspaceId.equals(workspaceId) &
+                  t.parentConversationId.equals(parentConversationId),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.id),
+            ]))
+          .get();
+
+  /// The tree rooted at [rootConversationId]: the root first, then every
+  /// descendant, oldest first. Empty when it is no root of [workspaceId].
+  Future<List<ConversationsTableData>> treeOf(
+    String workspaceId,
+    String rootConversationId,
+  ) async {
+    final rows = await customSelect(
+      'WITH RECURSIVE tree(id) AS ('
+      'SELECT id FROM conversations WHERE id = ? AND workspace_id = ? '
+      'AND parent_conversation_id IS NULL '
+      'UNION SELECT c.id FROM conversations c '
+      'JOIN tree ON c.parent_conversation_id = tree.id) '
+      'SELECT c.* FROM conversations c JOIN tree ON c.id = tree.id '
+      'ORDER BY c.spawn_depth, c.created_at, c.id',
+      variables: [
+        Variable.withString(rootConversationId),
+        Variable.withString(workspaceId),
+      ],
+      readsFrom: {conversationsTable},
+    ).get();
+    return [for (final row in rows) conversationsTable.map(row.data)];
+  }
+
+  /// How many children of the tree rooted at [rootConversationId] are not
+  /// stopped.
+  Future<int> countActiveChildrenOfTree(String rootConversationId) async {
+    final row = await customSelect(
+      'WITH RECURSIVE tree(id) AS ('
+      'SELECT id FROM conversations WHERE id = ? '
+      'UNION SELECT c.id FROM conversations c '
+      'JOIN tree ON c.parent_conversation_id = tree.id) '
+      'SELECT COUNT(*) AS n FROM conversations '
+      'WHERE id IN (SELECT id FROM tree) '
+      "AND parent_conversation_id IS NOT NULL AND sub_agent_state <> 'stopped'",
+      variables: [Variable.withString(rootConversationId)],
+      readsFrom: {conversationsTable},
+    ).getSingle();
+    return row.read<int>('n');
+  }
+
+  /// Whether a child of [parentConversationId] other than [exceptId] has
+  /// the title whose key is [titleKey] (`AgentBusLimits.titleKey`).
+  Future<bool> siblingHasTitle(
+    String parentConversationId,
+    String titleKey, {
+    String? exceptId,
+  }) async {
+    final row = await customSelect(
+      'SELECT 1 FROM conversations WHERE parent_conversation_id = ? '
+      'AND title_key = ?'
+      '${exceptId == null ? '' : ' AND id <> ?'} LIMIT 1',
+      variables: [
+        Variable.withString(parentConversationId),
+        Variable.withString(titleKey),
+        if (exceptId != null) Variable.withString(exceptId),
+      ],
+      readsFrom: {conversationsTable},
+    ).getSingleOrNull();
+    return row != null;
+  }
+
+  /// Sets the child [conversationId]'s state to [to] only while it is one
+  /// of [from]. Returns whether the row changed.
+  Future<bool> setSubAgentState(
+    String workspaceId,
+    String conversationId, {
+    required Set<String> from,
+    required String to,
+  }) async =>
+      await (update(conversationsTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.id.equals(conversationId) &
+                t.parentConversationId.isNotNull() &
+                t.subAgentState.isIn(from),
+          ))
+          .write(
+            ConversationsTableCompanion(
+              subAgentState: Value(to),
+              updatedAt: Value(DateTime.now()),
+            ),
+          ) ==
+      1;
+
+  /// Every child conversation of [workspaceId], oldest first.
+  Future<List<ConversationsTableData>> listChildren(String workspaceId) =>
+      (select(conversationsTable)
+            ..where(
+              (t) =>
+                  t.workspaceId.equals(workspaceId) &
+                  t.parentConversationId.isNotNull(),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.id),
+            ]))
+          .get();
+
+  /// Marks every `running` child of [workspaceId] `idle`. Returns how many
+  /// changed.
+  Future<int> settleRunningChildren(String workspaceId) =>
+      (update(conversationsTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.subAgentState.equals('running'),
+          ))
+          .write(
+            ConversationsTableCompanion(
+              subAgentState: const Value('idle'),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+  /// Sets the status of every conversation of [ids] and stamps (or clears)
+  /// its archive time and its space mark ([withSpace]: the space's archive
+  /// took it, which is what the space's restore reopens); on reopen a
+  /// `running` or `queued` child becomes `idle` and the mark goes. A
+  /// conversation already archived keeps its time and its mark: an archive
+  /// that is retried or repeated (a space's, a person's) does not move
+  /// either, so a tree a person archived stays theirs.
+  Future<void> setTreeStatus(
+    List<String> ids, {
+    required bool archived,
+    required bool withSpace,
+  }) async {
+    if (ids.isEmpty) {
+      return;
+    }
+    final now = DateTime.now();
+    await (update(conversationsTable)..where(
+          (t) =>
+              t.id.isIn(ids) &
+              (archived
+                  ? t.status.equals('archived').not()
+                  : const Constant(true)),
+        ))
+        .write(
+          ConversationsTableCompanion(
+            status: Value(archived ? 'archived' : 'active'),
+            archivedAt: Value(archived ? now : null),
+            archivedWithSpace: Value(archived && withSpace),
+            updatedAt: Value(now),
+          ),
+        );
+    if (!archived) {
+      await (update(conversationsTable)..where(
+            (t) =>
+                t.id.isIn(ids) &
+                t.subAgentState.isIn(const ['running', 'queued']),
+          ))
+          .write(
+            const ConversationsTableCompanion(subAgentState: Value('idle')),
+          );
+    }
+  }
 }
 
 /// One row of [ConversationDao.watchThreadSummaries] — the storage shape,

@@ -2,7 +2,7 @@
 title: Commandes slash, raccourcis et routes
 description: Commandes du compositeur, mots-clés magiques, raccourcis clavier, notes d’accessibilité et chaque route d’URL de l’application.
 slug: fr-FR/manuel/reference/commandes-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Commandes slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Envoi | Planifie une relance récurrente démarrant maintenant (minimum 60 s ; omettre `every` pour un rythme autonome de 1 à 60 min). Options : `--max`, `--days` (30 par défaut), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Envoi | Planifie une relance ultérieure (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Mêmes options que `/loop` |
 | `/refine` | Lancement | Revue courte en lecture seule proposant des améliorations sous **Mémoire → Améliorations** (max 1 / 20 min par conversation) |
-| `/vibe [task]` | Lancement (intégré) | Mode directeur : outils en lecture seule + 5 verbes de travailleur qui lancent des éditeurs en parallèle |
 | `/compact` | Local → serveur | Résume l’historique ancien dans un contexte compacté (attendre la fin du tour) |
 | `/shake [tool_output\|images\|all]` | Local → serveur | Supprime les anciens résultats d’outils et captures d’écran sans aucun appel de modèle (par défaut `tool_output`) |
 | `/context [agent]` | Local | Ouvre l’onglet explorateur de contexte (`Context · <name>`) affichant le coût en jetons de chaque couche |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Lancement (intégré) | Applique une compétence installée dans l’espace de travail (ou `/skill:<repo>:<name>` pour les compétences de dépôt) |
 | `/<custom> [args]` | Lancement (intégré) | Exécute une commande Markdown située sous `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` ou `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Mots-clés magiques (harnais intégré, en minuscules isolés hors des blocs de code) :** `ultrathink` (effort de raisonnement maximal pour le tour), `orchestrate` (délégation en parallèle + vérification).
+**Mots-clés magiques (harnais intégré, en minuscules isolés hors des blocs de code) :** `ultrathink` (effort de raisonnement maximal pour le tour), `orchestrate` (répartition en sous-conversations + vérification de chaque résultat).
 
 ## Raccourcis clavier
 
@@ -48,7 +47,7 @@ Appuyez sur `?` dans l’application pour afficher l’aide-mémoire. `Cmd` = `�
 | | `J` / `K` / `Enter` | Espace suivant / précédent, ou envoyer le message (compositeur) |
 | **Visionneuse de diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Fichier suivant / précédent / marquer comme consulté / replier / liste des fichiers / rechercher (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Sélecteur d’espace de travail** | `Cmd/Ctrl+N` / `Enter` | Nouvel espace de travail / ouvrir la sélection |
-| **Paramètres** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Rechercher / page suivante / précédente / nouvel agent ou dépôt / réanalyser les adaptateurs |
+| **Paramètres** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Rechercher / page suivante / page précédente / nouveau dépôt / réanalyser les adaptateurs |
 | **Fil d'actualités** | `J` / `K` / `Enter` / `S` / `R` | Suivant / précédent / ouvrir / marquer / actualiser |
 | **Profils** | `R` / `/` / `Cmd/Ctrl+F` | Actualiser / placer le curseur dans la recherche |
 
@@ -68,18 +67,18 @@ Appuyez sur `?` dans l’application pour afficher l’aide-mémoire. `Cmd` = `�
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets et projets |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Liste des PR, compositeur, atelier |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Liste des pipelines, lanceur, détail d’une exécution |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Liste des réunions, enregistreur, compte rendu |
 | `/calendar`, `/calendar/:eventId` | — | Vues du calendrier et détail d’un événement |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Fil d’actualités et lecteur |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilisation, Insights, Live, Qualité, scripts |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Utilisation, Insights, Live, Qualité, scripts |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Page des exécutions et une exécution |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profils d’utilisateur et d’équipe GitHub |
 | `/api-keys` | — | Clés API (URL uniquement) |
 
 **Routes des paramètres** (`/settings` → `/settings/you/profile`) :
 
 - **Vous :** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Espace de travail :** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Espace de travail :** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Serveur :** `connection`, `sso` *(propriétaire)*, `providers` (`?adapter=`), `mcp` *(propriétaire/administrateurs)*, `voice`, `rigs`, `sandbox`, `people` *(propriétaire)*, `audit` *(propriétaire/administrateurs)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Voir aussi

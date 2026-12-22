@@ -38,7 +38,7 @@ abstract final class LimitPark {
   /// The metadata keys of the system row a person's park posts, for the
   /// clients that render "Resumes at 14:30" with Resume and Cancel:
   /// `kind` ([rowKind]), `wakeId` (the held wake), `runId` (the run that
-  /// hit the limit), `agentId`, `provider` (a display label), `resetsAt`
+  /// hit the limit), `provider` (a display label), `resetsAt`
   /// (the provider's reset, ISO 8601 UTC), `resumesAt` (the wake's
   /// `notBefore`, ISO 8601 UTC) and `requestedByUserId` (the only person
   /// who may Resume; anyone with access to the space may Cancel).
@@ -46,7 +46,6 @@ abstract final class LimitPark {
     'kind',
     'wakeId',
     'runId',
-    'agentId',
     'provider',
     'resetsAt',
     'resumesAt',

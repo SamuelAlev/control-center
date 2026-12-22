@@ -2,7 +2,7 @@
 title: Glossary
 description: Plain-English definitions of key terms used throughout Control Center.
 slug: en-GB/manual/reference/glossary
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Workspace", "An isolated project area with its own database for agents, repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with /workspaces/<id>."],
+["Workspace", "An isolated project area with its own database for repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with /workspaces/<id>."],
 ["Server owner", "The person who first set up the server. Only they create workspaces and approve or run host execution outside a sandbox (distinct from a workspace admin)."],
 ["Workspace role", "A member's permission tier in a workspace: owner, admin, member, viewer, or guest."],
 ["Repository grant", "Per-repository access inside a workspace: none, read, review, or write. Code still requires read access on the user's own forge sign-in."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Commit signing key", "An SSH signing key generated and kept on the server under Settings → You → Commits to sign your commits on GitHub or GitLab."],
 ["Space", "A room where people and agents collaborate on one topic, sharing isolated repo copies across its conversations."],
 ["Sidebar folder", "A workspace folder grouping spaces in the sidebar. Private until shared; folder roles carry down to filed spaces."],
-["Conversation", "A single message stream inside a space with its own history and mode."],
+["Conversation", "A single message stream inside a space with its own history, mode and one agent. It may have child conversations."],
 ["Thread", "A non-nested conversation anchored to one message in another conversation, starting with fresh agent context."],
-["Mode", "Per-conversation behaviour: Agent (writable), Plan (read-only), Orchestrate (read-only), or system-set Review (read-only)."],
-["Document", "A Markdown page with sub-pages, history, and live editing. Private until shared with people, agents, or the workspace."],
+["Mode", "Per-conversation behaviour: Agent (writable), Plan (read-only, ends in a plan you approve), Orchestrate (splits work into child conversations, edits nothing itself), or system-set Review (read-only)."],
+["Document", "A Markdown page with sub-pages, history, and live editing. Private until shared with people or the workspace."],
 ["Canvas", "A whiteboard document for shapes, arrows, drawings, media embeds, and text, shared like any other document."],
 ["Follow, steer, and take over", "Follow mirrors a teammate's screen. Steer queues guidance for a running agent. Take over pauses runs so you can edit the worktree safely."],
-["Agent", "An AI worker inside one workspace with a name, instructions, skills, adapter, and model."],
-["Adapter", "The runner that executes an agent: Control Center (built-in) or Claude Code."],
+["Agent", "A model at work in one conversation. A conversation has one agent, and every message a person writes in a conversation goes to it."],
+["Child conversation", "A conversation another conversation's agent started for part of a task, with its own title, task, model and history. It is nested under its parent and reports back when it finishes."],
+["Checker", "A read-only run in the conversation it checks, with fresh history, that reviews a goal's claim or the agent's work."],
+["Model and effort", "The model a conversation runs on and how hard it reasons. Set per conversation from the composer, with a workspace default."],
+["Adapter", "The lane a model runs on: Control Center (built-in) or Claude Code."],
 ["Account pool", "Multiple logins for one provider or Claude Code rotated as pinned, round robin, or one at a time."],
-["Skill", "A reusable instruction bundle scanned and pinned to a commit when installed from GitHub (or loaded from a repo's skills folder)."],
-["Team", "A named group of agents with a leader. Tickets assigned to the team wake its leader."],
-["Run", "One execution of an agent from prompt to end, with its own transcript, log, and cost."],
+["Skill", "A reusable instruction bundle: installed for the workspace from GitHub (scanned and pinned to a commit) or shipped in a repository's skills folder."],
+["Run", "One execution of an agent from prompt to end, with its own transcript, log, and cost, listed on the Runs page."],
 ["Wake", "A durable database request to start or continue an agent run at a time or event; survives server restarts."],
 ["Schedule", "A rule waking an agent on an interval, cron, time, or self-paced delay, with run and cost caps."],
 ["Watch", "A rule waking an agent when a PR check/review/merge, environment task, ticket, or pipeline run updates."],
 ["Goal", "Work an agent pursues across bounded runs until checks and review verify it is done or a person closes it."],
-["Ask", "A tracked peer-agent question under General → Asks; wakes the asking agent once with the result."],
-["Improvement proposal", "A suggested memory, policy, agent-note, or skill edit produced after a verified goal or /refine. Requires human acceptance."],
-["Memory", "Workspace-scoped knowledge: searchable facts, always-injected active policies, and private agent scratchpads."],
-["Plan Studio", "The visual graph editor for inspecting, estimating, diffing, editing, and approving plans and playbooks."],
-["Orchestration", "A large goal broken into roles, sub-tickets, and a synthesis step. Approving converts it deterministically into a pipeline."],
+["Report", "A child conversation's final answer to work its parent gave it, delivered to the parent and waking its agent."],
+["Improvement proposal", "A suggested memory, policy, or skill edit produced after a verified goal or /refine. Requires human acceptance."],
+["Memory", "Workspace-scoped knowledge: searchable facts, always-injected active policies, and each conversation's working notes."],
+["Space memory", "A space's Markdown text plus attached tickets and documents, read by every run in the space."],
+["Plan", "What a conversation in Plan mode delivers: a goal, steps and clarifications that a person approves, refines or rejects in the conversation. Approving starts the conversation's agent on it."],
 ["Pipeline", "A reusable DAG workflow of agent runs, scripts, routers, and approvals triggered manually or automatically."],
+["Agent node", "A pipeline node holding instructions, a model, and skills that agent-running steps link to. It never runs itself."],
 ["Action class", "One of 18 closed effect categories (such as gitPush or fileDelete) that guardrails allow, ask first, or deny."],
 ["Standing approval", "A temporary, narrow space rule created when clicking Approve for 8 hours on an approval card. Never overrides Deny."],
-["Autonomy dial", "A per-(space, agent) setting: Default, Propose only, Act with approval, or Act freely."],
+["Autonomy dial", "A per-space setting for its agents: Default, Propose only, Act with approval, or Act freely."],
 ["Sandbox", "OS confinement around agent commands (Seatbelt on macOS, bubblewrap on Linux/WSL2). Without one, only the server owner's runs start."],
 ["Agent run gateway", "The server endpoint mediating agent Git fetches and GitHub pushes, checking guardrails with server-held tokens."],
 ["Rig", "A disposable machine an agent drives live (browser, Linux desktop, Android, iOS Simulator, or terminal VM)."],
 ["Enclosure", "The isolated boundary of a VM-backed rig: its own kernel, throwaway disk, and deny-by-default network."],
 ["Environment", "A workspace definition of a per-space running stack (compose, CLI, process, task, or desktop app), on the host or in a rig."],
 ["Code mode", "The repl tool that runs a locked-down JavaScript script to call other tools and return only what the agent needs."],
-["Direct tool", "A core tool whose full schema rides on every request (file/shell tools, ask_user, task, todo_write, search_memory, send_message, mode verbs)."],
+["Direct tool", "A core tool whose full schema rides on every request (file/shell tools, ask_user, spawn_agent, todo_write, search_memory, send_message, mode verbs)."],
 ["Script-only tool", "A tool reached only from inside a repl script when code mode is available (loads on first use otherwise)."],
 ["Nested call", "A tool call made inside a repl script; passes the same mode filter, guardrails, and approval prompts as a direct call."],
 ["Code mode runner", "cc_codemode, the bundled process that executes repl scripts inside OS lockdown."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Workspaces and people
 
-**Workspace**: An isolated project area with its own database for agents, repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with `/workspaces/<id>`. See [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/).
+**Workspace**: An isolated project area with its own database for repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with `/workspaces/<id>`. See [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/).
 
 **Server owner**: The person who first set up the server. Only they create workspaces and approve or run host execution outside a sandbox (distinct from a workspace admin). See [Permissions, roles, and SSO](/en-GB/manual/concepts/authorisation/#the-server-owner).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Sidebar folder**: A workspace folder grouping spaces in the sidebar. Private until shared; folder roles carry down to filed spaces.
 
-**Conversation**: A single message stream inside a space with its own history and mode.
+**Conversation**: A single message stream inside a space with its own history, mode and one agent. It may have child conversations.
 
 **Thread**: A non-nested conversation anchored to one message in another conversation, starting with fresh agent context.
 
-**Mode**: Per-conversation behaviour: **Agent** (writable), **Plan** (read-only), **Orchestrate** (read-only), or system-set **Review** (read-only). See [How agents work](/en-GB/manual/concepts/agent-model/#conversation-modes).
+**Mode**: Per-conversation behaviour: **Agent** (writable), **Plan** (read-only, ends in a plan you approve), **Orchestrate** (splits work into child conversations, edits nothing itself), or system-set **Review** (read-only). See [How agents work](/en-GB/manual/concepts/agent-model/#conversation-modes).
 
-**Document**: A Markdown page with sub-pages, history, and live editing. Private until shared with people, agents, or the workspace. See [Documents and canvases](/en-GB/manual/guides/documents/).
+**Document**: A Markdown page with sub-pages, history, and live editing. Private until shared with people or the workspace. See [Documents and canvases](/en-GB/manual/guides/documents/).
 
 **Canvas**: A whiteboard document for shapes, arrows, drawings, media embeds, and text, shared like any other document.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agents and runs
 
-**Agent**: An AI worker inside one workspace with a name, instructions, skills, adapter, and model. See [How agents work](/en-GB/manual/concepts/agent-model/).
+**Agent**: A model at work in one conversation. A conversation has one agent, and every message a person writes in a conversation goes to it. See [How agents work](/en-GB/manual/concepts/agent-model/).
 
-**Adapter**: The runner that executes an agent: **Control Center (built-in)** or **Claude Code**. See [Model providers and adapters](/en-GB/manual/guides/adapters/).
+**Child conversation**: A conversation another conversation's agent started for part of a task, with its own title, task, model and history. It is nested under its parent and reports back when it finishes. See [Work with child conversations and parallel spaces](/en-GB/manual/guides/parallel-agents/).
+
+**Checker**: A read-only run in the conversation it checks, with fresh history, that reviews a goal's claim or the agent's work.
+
+**Model and effort**: The model a conversation runs on and how hard it reasons. Set per conversation from the composer, with a workspace default. See [Choose a model and effort](/en-GB/manual/guides/choose-a-model/).
+
+**Adapter**: The lane a model runs on: **Control Center (built-in)** or **Claude Code**. See [Model providers and adapters](/en-GB/manual/guides/adapters/).
 
 **Account pool**: Multiple logins for one provider or Claude Code rotated as pinned, round robin, or one at a time.
 
-**Skill**: A reusable instruction bundle scanned and pinned to a commit when installed from GitHub (or loaded from a repo's skills folder). See [Skills and workspace memory](/en-GB/manual/guides/manage-skills/).
+**Skill**: A reusable instruction bundle: installed for the workspace from GitHub (scanned and pinned to a commit) or shipped in a repository's skills folder. See [Skills and workspace memory](/en-GB/manual/guides/manage-skills/).
 
-**Team**: A named group of agents with a leader. Tickets assigned to the team wake its leader. See [Create and configure agents](/en-GB/manual/guides/create-agent/#build-an-agent-team).
-
-**Run**: One execution of an agent from prompt to end, with its own transcript, log, and cost.
+**Run**: One execution of an agent from prompt to end, with its own transcript, log, and cost, listed on the Runs page. See [Costs, observability and diagnostics](/en-GB/manual/guides/manage-costs/#find-a-run).
 
 **Wake**: A durable database request to start or continue an agent run at a time or event; survives server restarts. See [Schedules and event wakes](/en-GB/manual/guides/schedules-and-wakes/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Goal**: Work an agent pursues across bounded runs until checks and review verify it is done or a person closes it. See [Long-running goals](/en-GB/manual/guides/pursue-a-goal/).
 
-**Ask**: A tracked peer-agent question under **General → Asks**; wakes the asking agent once with the result.
+**Report**: A child conversation's final answer to work its parent gave it, delivered to the parent and waking its agent.
 
-**Improvement proposal**: A suggested memory, policy, agent-note, or skill edit produced after a verified goal or `/refine`. Requires human acceptance.
+**Improvement proposal**: A suggested memory, policy, or skill edit produced after a verified goal or `/refine`. Requires human acceptance.
 
-**Memory**: Workspace-scoped knowledge: searchable facts, always-injected active policies, and private agent scratchpads. See [Memory and code intelligence](/en-GB/manual/concepts/memory-knowledge/).
+**Memory**: Workspace-scoped knowledge: searchable facts, always-injected active policies, and each conversation's working notes. See [Memory and code intelligence](/en-GB/manual/concepts/memory-knowledge/).
 
-**Plan Studio**: The visual graph editor for inspecting, estimating, diffing, editing, and approving plans and playbooks. See [Plan mode and Plan Studio](/en-GB/manual/guides/plan-studio/).
+**Space memory**: A space's Markdown text plus attached tickets and documents, read by every run in the space. See [Spaces and conversations](/en-GB/manual/guides/spaces/#keep-a-space-memory).
 
-**Orchestration**: A large goal broken into roles, sub-tickets, and a synthesis step. Approving converts it deterministically into a pipeline.
+**Plan**: What a conversation in Plan mode delivers: a goal, steps and clarifications that a person approves, refines or rejects in the conversation. Approving starts the conversation's agent on it. See [Plan before you build](/en-GB/manual/guides/spaces/#plan-before-you-build).
 
-**Pipeline**: A reusable DAG workflow of agent runs, scripts, routers, and approvals triggered manually or automatically. See [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/).
+**Pipeline**: A reusable DAG workflow of agent runs, scripts, routers, and approvals triggered manually or automatically. See [Tickets, pipelines, and child conversations](/en-GB/manual/concepts/tickets/).
+
+**Agent node**: A pipeline node holding instructions, a model, and skills that agent-running steps link to. It never runs itself. See [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/#define-the-agent-a-step-runs).
 
 ## Safety and machines
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Standing approval**: A temporary, narrow space rule created when clicking **Approve for 8 hours** on an approval card. Never overrides **Deny**.
 
-**Autonomy dial**: A per-(space, agent) setting: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
+**Autonomy dial**: A per-space setting for its agents: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
 
 **Sandbox**: OS confinement around agent commands (Seatbelt on macOS, bubblewrap on Linux/WSL2). Without one, only the server owner's runs start.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Code mode**: The `repl` tool that runs a locked-down JavaScript script to call other tools and return only what the agent needs. See [Tool context and code mode](/en-GB/manual/concepts/code-mode/).
 
-**Direct tool**: A core tool whose full schema rides on every request (file/shell tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, mode verbs).
+**Direct tool**: A core tool whose full schema rides on every request (file/shell tools, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, mode verbs).
 
 **Script-only tool**: A tool reached only from inside a `repl` script when code mode is available (loads on first use otherwise).
 

@@ -1,6 +1,8 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/conversation_tree.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -85,59 +87,108 @@ class ConversationDirectoryResults extends StatelessWidget {
       ),
       data: (all) => ListView(
         children: [
-          for (final conversation in all.where((c) => c.isArchived == archived))
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CcButton(
-                    size: CcButtonSize.lg,
-                    variant: CcButtonVariant.secondary,
-                    icon: conversation.isThread
-                        ? AppIcons.messageSquare
-                        : AppIcons.messageCircle,
-                    onPressed: workspaceId == null
-                        ? null
-                        : () => _open(context, conversationId: conversation.id),
-                    child: Text(
-                      conversation.title.isEmpty
-                          ? l.thread
-                          : conversation.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (canWrite)
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        CcButton(
-                          size: CcButtonSize.lg,
-                          variant: CcButtonVariant.secondary,
-                          onPressed: busy ? null : () => onRename(conversation),
-                          child: Text(l.mobileRename),
-                        ),
-                        CcButton(
-                          size: CcButtonSize.lg,
-                          variant: CcButtonVariant.secondary,
-                          onPressed: busy
-                              ? null
-                              : () => onToggleArchive(conversation),
-                          child: Text(
-                            conversation.isArchived
-                                ? l.mobileReopen
-                                : l.mobileArchive,
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
+          for (final (:c, :depth) in nestConversations(
+            all.where((c) => c.isArchived == archived).toList(),
+          ))
+            _ConversationEntry(
+              conversation: c,
+              depth: depth,
+              canWrite: canWrite,
+              busy: busy,
+              onOpen: workspaceId == null
+                  ? null
+                  : () => _open(context, conversationId: c.id),
+              onRename: () => onRename(c),
+              onToggleArchive: () => onToggleArchive(c),
             ),
           if (!all.any((c) => c.isArchived == archived))
             Center(child: Text(l.mobileNoResults)),
         ],
+      ),
+    );
+  }
+}
+
+/// One conversation of the directory, indented one step per level under the
+/// conversation it belongs to. A child is renamed but never archived on its
+/// own (it is archived with its root); a stopped child is dimmed.
+class _ConversationEntry extends StatelessWidget {
+  const _ConversationEntry({
+    required this.conversation,
+    required this.depth,
+    required this.canWrite,
+    required this.busy,
+    required this.onOpen,
+    required this.onRename,
+    required this.onToggleArchive,
+  });
+
+  /// The indent of one level of nesting.
+  static const double indentPerLevel = 16;
+
+  final Conversation conversation;
+  final int depth;
+  final bool canWrite;
+  final bool busy;
+  final VoidCallback? onOpen;
+  final VoidCallback onRename;
+  final VoidCallback onToggleArchive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = conversation;
+    final stopped = c.subAgentState == SubAgentState.stopped;
+    return Opacity(
+      opacity: stopped ? 0.6 : 1,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          12 + depth * indentPerLevel,
+          0,
+          12,
+          12,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CcButton(
+              size: CcButtonSize.lg,
+              variant: CcButtonVariant.secondary,
+              icon: c.isChild
+                  ? AppIcons.bot
+                  : c.isThread
+                  ? AppIcons.messageSquare
+                  : AppIcons.messageCircle,
+              onPressed: onOpen,
+              child: Text(
+                c.title.isEmpty ? l.thread : c.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (canWrite)
+              Wrap(
+                spacing: 8,
+                children: [
+                  CcButton(
+                    size: CcButtonSize.lg,
+                    variant: CcButtonVariant.secondary,
+                    onPressed: busy ? null : onRename,
+                    child: Text(l.mobileRename),
+                  ),
+                  if (!c.isChild)
+                    CcButton(
+                      size: CcButtonSize.lg,
+                      variant: CcButtonVariant.secondary,
+                      onPressed: busy ? null : onToggleArchive,
+                      child: Text(
+                        c.isArchived ? l.mobileReopen : l.mobileArchive,
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

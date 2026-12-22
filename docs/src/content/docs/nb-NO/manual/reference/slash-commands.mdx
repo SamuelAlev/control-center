@@ -2,7 +2,7 @@
 title: Skråstrekkommandoer, snarveier og ruter
 description: Kommandoer med skråstrek i komponisten, magiske nøkkelord, tastatursnarveier, tilgjengelighetsmerknader og hver app-URL-rute.
 slug: nb-NO/handbok/referanse/skrastrekkommandoer
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Skråstrekkommandoer
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Utsending | Planlegg en gjentakende vekking som starter nå (minst 60 s; utelat `every` for selvstyrt 1–60 min). Flagg: `--max`, `--days` (standard 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Utsending | Planlegg en senere vekking (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Samme flagg som `/loop` |
 | `/refine` | Utsending | Kort skrivebeskyttet gjennomgang som foreslår forbedringer under **Minne → Forbedringer** (maks 1 per 20 min per samtale) |
-| `/vibe [task]` | Utsending (innebygd) | Direktørmodus: skrivebeskyttede verktøy + 5 arbeider-verb som starter parallelle redigerere |
 | `/compact` | Lokal → server | Oppsummer eldre historikk til komprimert kontekst (vent til svaret er ferdig) |
 | `/shake [tool_output\|images\|all]` | Lokal → server | Dropp gamle verktøyutdata og skjermbilder uten modellkall (standard `tool_output`) |
 | `/context [agent]` | Lokal | Åpner kontekstutforskeren (`Context · <name>`) som viser tokenkostnad per lag |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Utsending (innebygd) | Bruk en installert ferdighet for arbeidsområdet (eller `/skill:<repo>:<name>` for repo-ferdigheter) |
 | `/<custom> [args]` | Utsending (innebygd) | Kjør en Markdown-kommando under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Magiske nøkkelord (innebygd, små bokstaver utenfor kodeblokker):** `ultrathink` (maks resonneringsinnsats for svaret), `orchestrate` (parallell delegering + verifisering).
+**Magiske nøkkelord (innebygd harness, små bokstaver utenfor kodeblokker):** `ultrathink` (maks resonneringsinnsats for svaret), `orchestrate` (deler opp i underordnede samtaler + verifiserer hvert resultat).
 
 ## Hurtigtaster
 
@@ -68,18 +67,18 @@ Trykk `?` i appen for jukselappen. `Cmd` = `⌘` på macOS, `Ctrl` på Windows/L
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Saker og prosjekter |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-liste, skrivevindu, arbeidsbenk |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline-liste, oppstarter, kjøringsdetalj |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Møteliste, opptaker, sammendrag |
 | `/calendar`, `/calendar/:eventId` | — | Kalendervisninger og detaljer for kalenderhendelse |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeder og artikkelleser |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Forbruk, Innsikt, Live, Kvalitet, skript |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Forbruk, Innsikt, Live, Kvalitet, skript |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Kjøringssiden og én kjøring |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub-brukerprofiler og profil for GitHub-organisasjonsteam |
 | `/api-keys` | — | API-nøkler (kun URL) |
 
 **Innstillingsruter** (`/settings` → `/settings/you/profile`):
 
 - **Du:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Arbeidsområde:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Arbeidsområde:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(eier)*, `providers` (`?adapter=`), `mcp` *(eier/administratorer)*, `voice`, `rigs`, `sandbox`, `people` *(eier)*, `audit` *(eier/administratorer)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Se også

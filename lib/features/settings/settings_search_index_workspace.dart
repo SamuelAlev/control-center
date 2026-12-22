@@ -58,6 +58,27 @@ const List<SettingsSearchEntry> _workspaceEntries = [
   SettingsSearchEntry(pageId: 'workspace.members', title: _roleAdmin),
   SettingsSearchEntry(pageId: 'workspace.members', title: _roleViewer),
   SettingsSearchEntry(pageId: 'workspace.members', title: _roleGuest),
+  // Workspace → Models.
+  SettingsSearchEntry(
+    pageId: 'workspace.models',
+    title: _defaultModel,
+    detail: _defaultModelDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'workspace.models',
+    title: _smallTaskModel,
+    detail: _smallTaskModelDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'workspace.models',
+    title: _monthlyBudget,
+    detail: _monthlyBudgetDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'workspace.models',
+    title: _budgetHardStop,
+    detail: _budgetHardStopDetail,
+  ),
   // Workspace → Skills.
   SettingsSearchEntry(pageId: 'workspace.skills', title: _skillSources),
   SettingsSearchEntry(pageId: 'workspace.skills', title: _addSkillRepository),
@@ -111,6 +132,17 @@ String _roleAdmin(AppLocalizations l) => l.roleAdmin;
 String _roleViewer(AppLocalizations l) => l.roleViewer;
 String _roleGuest(AppLocalizations l) => l.roleGuest;
 
+String _defaultModel(AppLocalizations l) => l.settingsModelsDefaultTitle;
+String _defaultModelDetail(AppLocalizations l) =>
+    l.settingsModelsDefaultDescription;
+String _smallTaskModel(AppLocalizations l) => l.settingsModelsSmallTaskTitle;
+String _smallTaskModelDetail(AppLocalizations l) =>
+    l.settingsModelsSmallTaskDescription;
+String _monthlyBudget(AppLocalizations l) => l.workspaceBudgetTitle;
+String _monthlyBudgetDetail(AppLocalizations l) => l.workspaceBudgetDescription;
+String _budgetHardStop(AppLocalizations l) => l.workspaceBudgetHardStopTitle;
+String _budgetHardStopDetail(AppLocalizations l) =>
+    l.workspaceBudgetHardStopDescription;
 String _skillSources(AppLocalizations l) => l.skillsSourcesTab;
 String _addSkillRepository(AppLocalizations l) => l.skillSourceAddTitle;
 

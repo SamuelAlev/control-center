@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/evals/domain/evaluation/evaluation_attempt.dart';
 import 'package:cc_domain/features/evals/domain/value_objects/agent_config_hash.dart';
 import 'package:cc_harness/cancellation.dart';
@@ -274,7 +275,7 @@ class ControlledClaudeMcpBridge {
       workingDirectory: root,
       workspaceId: 'cc-eval',
       conversationId: 'cc-eval',
-      agentId: 'cc-eval',
+      runRole: RunRole.agent.wire,
       cancel: cancellation,
     );
     final answer = await tool.execute(args, context);

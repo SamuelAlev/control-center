@@ -43,6 +43,7 @@ PipelineRunsTableCompanion pipelineRunToCompanion(PipelineRun run) {
     totalTokens: Value(run.totalTokens),
     dryRun: Value(run.dryRun),
     isProjection: Value(run.isProjection),
+    maxCostMicros: Value(run.maxCostMicros),
   );
 }
 
@@ -65,6 +66,9 @@ String? pipelineRunSnapshotJson(PipelineRun run) {
 /// * `total_cost_micros` / `total_tokens` — accumulated by
 ///   `PipelineRunDao.incrementRunCost` as each dispatched agent finishes, which is
 ///   the same instant the run completes.
+/// * `max_cost_micros` — copied from the pipeline at insert and raised only by
+///   the conditional write of `PipelineRunCapStore.raiseCap`; a snapshot read
+///   before a raise would put the old cap back.
 ///
 /// Writing them from an in-memory [PipelineRun] is a lost update: the value
 /// being written was read before the other writer's, and the row ends up
@@ -76,6 +80,7 @@ PipelineRunsTableCompanion pipelineRunToUpdateCompanion(PipelineRun run) {
     isProjection: const Value.absent(),
     totalCostMicros: const Value.absent(),
     totalTokens: const Value.absent(),
+    maxCostMicros: const Value.absent(),
   );
 }
 
@@ -123,6 +128,7 @@ PipelineRun pipelineRunFromRow(
     totalTokens: row.totalTokens,
     dryRun: row.dryRun,
     isProjection: row.isProjection,
+    maxCostMicros: row.maxCostMicros,
   );
 }
 

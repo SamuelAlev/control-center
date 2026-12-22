@@ -1,0 +1,76 @@
+---
+title: Scegliere un modello e lo sforzo
+description: Scegli il modello e lo sforzo di ragionamento con cui gira una conversazione, cambiarli durante la conversazione e impostare il predefinito dello spazio di lavoro e il modello per le attività brevi.
+slug: it-IT/manuale/guide/scegli-modello-e-sforzo
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Ogni conversazione gira su un **modello** e un livello di **sforzo**. Il modello proviene da un fornitore collegato e gira su una corsia (**Control Center (integrato)** o **Claude Code**); lo sforzo è uno dei livelli che quel modello accetta. Le istruzioni provengono dai tuoi messaggi, dalla memoria dello spazio e dalle skill dello spazio di lavoro.
+
+## Prima di iniziare
+
+- Collega un fornitore di modelli in **Impostazioni → Server → Fornitori di modelli**, oppure installa la CLI di Claude Code sulla macchina del server. Vedi [Fornitori di modelli e adattatori](/it-IT/manuale/guide/adapter/).
+- L'elenco dei modelli mostra solo i modelli dei fornitori che lo spazio di lavoro consente.
+
+## Quando nessun modello può ancora essere eseguito
+
+Puoi aprire una conversazione e scrivere un messaggio prima che un modello possa essere eseguito nello spazio di lavoro, ma nessun agente può ancora rispondere. Finché il server non elenca alcun modello per lo spazio di lavoro (nessun fornitore connesso, la CLI di Claude Code non installata sul server, oppure nessuno consentito dallo spazio di lavoro):
+
+- Un avviso sopra il compositore lo indica, e il pulsante del modello riporta **Accedi a un fornitore**.
+- Il pulsante di invio è disattivato. La bozza resta.
+- Il proprietario del server può fare clic sul pulsante del modello o su **Apri provider** per andare su **Impostazioni → Server → Fornitori di modelli** e accedere lì.
+- Gli altri vedono **Nessun modello disponibile** e vengono invitati a chiedere al proprietario del server di accedere a un fornitore, poiché solo il proprietario del server può connettere i fornitori.
+- L'avviso si annulla da solo, senza riavvio, non appena un modello è elencato: quando torni dalle Impostazioni, quando torni all'app o quando fai clic su **Controlla di nuovo**.
+
+Sul telefono, lo stesso avviso indica la pagina desktop o web su cui accedere, perché il telefono non ha una pagina dei fornitori, e offre **Riprova**.
+
+Se il server non riesce a leggere in questo momento l'elenco dei modelli di un fornitore, l'avviso dice invece che l'elenco non può essere letto. Allora nulla è bloccato: puoi comunque inviare, e **Controlla di nuovo** (oppure **Riprova** in **Modello e sforzo**) legge di nuovo l'elenco.
+
+Claude Code elenca i modelli che la sua CLI sul server segnala. Se il server non riesce a leggere quell'elenco (la CLI non risponde), Claude Code offre le sue famiglie di modelli (Opus, Sonnet, Haiku e Fable) senza livelli di sforzo; un modello di Claude Code già impostato su una conversazione o come predefinito resta in uso, e l'esecuzione stessa mostra se Claude Code può eseguirlo. **Modello e sforzo** indica poi sotto l'elenco che non è stato possibile leggere i modelli di Claude Code, con **Riprova** per leggerli di nuovo. L'elenco viene letto di nuovo anche quando apri **Modello e sforzo** o torni all'app, così mostra i modelli reali non appena la CLI risponde (per esempio dopo che hai effettuato l'accesso).
+
+## Scegli il modello per una conversazione
+
+1. Nella barra degli strumenti del compositore, fai clic sul pulsante del modello accanto al selettore di modalità.
+2. In **Modello e sforzo**, cerca o scorri l'elenco. I modelli sono raggruppati per corsia.
+3. Sposta il cursore **Sforzo**. Mostra i livelli del modello evidenziato ed è nascosto per un modello senza livelli.
+4. Premi `Enter` oppure fai clic su **Applica**.
+
+Scegli **Usa il predefinito dello spazio di lavoro** per eliminare la scelta propria della conversazione e seguire invece il predefinito dello spazio di lavoro. Non viene proposta quando il server non può eseguire il predefinito.
+
+Una nuova conversazione parte con l'ultimo modello che hai scelto in questo spazio di lavoro, oppure con il predefinito dello spazio di lavoro se non ne hai scelto uno. Se nessuno dei due esiste, inviando si apre prima **Modello e sforzo** e la bozza viene conservata; invia di nuovo dopo aver scelto. Un modello scelto in precedenza che lo spazio di lavoro non può più eseguire (il suo fornitore è stato disconnesso, oppure il fornitore ha smesso di elencarlo) viene dimenticato invece di essere inviato. Se un messaggio, un nuovo thread o il passaggio **Chiedi all'IA** di un conflitto della pull request viene rifiutato perché lo spazio di lavoro non può più eseguire il suo modello, Control Center lo dice e apre **Modello e sforzo**, così puoi sceglierne un altro e proseguire. Quando la conversazione non ha un modello proprio e il predefinito dello spazio di lavoro è quello che questo server non può eseguire (per esempio, il suo canale non è installato sul server), il messaggio dice che il predefinito non può essere eseguito e **Modello e sforzo** si apre senza **Usa il predefinito dello spazio di lavoro**. Un invio rifiutato di nuovo dopo la tua scelta spiega il motivo. **Riprova** su un turno non riuscito viene rifiutato allo stesso modo quando questo server non può eseguire il modello della conversazione (o il predefinito a cui ricade), e lo dice; scegli un altro modello con il selettore, poi riprova.
+
+## Cambiare il modello durante la conversazione
+
+Apri il pulsante del modello e scegli un altro modello in qualsiasi momento. La modifica si applica dalla prossima esecuzione; un'esecuzione già in corso mantiene il modello con cui è partita.
+
+- **Stessa corsia:** la prossima esecuzione prosegue la sessione della conversazione.
+- **Altra corsia** (dalla corsia integrata a Claude Code, o viceversa): la prossima esecuzione avvia invece una nuova sessione e riceve la cronologia recente della conversazione (fino a 50.000 caratteri).
+
+Chiunque possa scrivere nello spazio può cambiare il modello di una conversazione. Le conversazioni figlie partono con il modello del genitore, a meno che l'agente non ne scelga un altro per loro; vedi [Lavorare con le conversazioni figlie](/it-IT/manuale/guide/agenti-in-parallelo/).
+
+:::tip[Mantieni calde le cache dei prompt]
+Ogni cambio di modello o sforzo avvia una cache fredda. Cambia quando cambia l'attività, non a ogni turno.
+:::
+
+## Imposta il predefinito dello spazio di lavoro e il modello per le attività brevi
+
+Apri **Impostazioni → Spazio di lavoro → Modelli**. Solo gli amministratori dello spazio di lavoro possono modificarli.
+
+- **Modello predefinito:** quello su cui gira una conversazione, un nodo di pipeline o una pianificazione che non ne indica uno. Un nuovo spazio di lavoro parte con un modello che il server può eseguire al momento della creazione (per esempio un modello di Claude Code, se la sua CLI è installata a quel punto). Se al momento nulla può essere eseguito, non ne ha uno finché qualcuno non sceglie per la prima volta un modello per una conversazione di primo livello; quella scelta diventa il predefinito, e un breve messaggio lo dice e indica dove cambiarlo. Una scelta da un canale di cui non è stato possibile leggere l'elenco (per esempio le famiglie di modelli di Claude Code) viene eseguita ma non diventa mai il predefinito. Una scelta successiva non lo sostituisce mai, e una scelta per un thread o per una conversazione figlia non lo imposta mai. Il registro delle attività registra la scelta del membro diventata predefinito dello spazio di lavoro. Cambialo qui. Senza un predefinito, un'esecuzione che non indica un modello viene rifiutata (una pianificazione saltata e un invio rifiutato lo dicono entrambi) finché qualcuno non ne sceglie uno.
+- **Modello per le attività brevi:** titoli delle conversazioni, risposte di `/btw` e `/handoff` e intervista di `/goal`. **Automatico** sceglie un modello veloce del fornitore del modello predefinito. Senza un predefinito e senza un modello per le attività brevi, queste funzioni sono disattivate.
+- **Budget mensile:** la spesa massima che le esecuzioni dello spazio di lavoro possono costare in un mese; vedi [Imposta un budget mensile dello spazio di lavoro](/it-IT/manuale/guide/gestisci-costi/#imposta-un-budget-mensile-dello-spazio-di-lavoro).
+
+## Verifica quale modello ha usato un'esecuzione
+
+Apri **Osservabilità → Esecuzioni** (oppure **Esecuzioni degli agenti** nella palette dei comandi). Ogni esecuzione elenca il modello con cui è girata; filtra per **Modello** per confrontarle. Vedi [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/#trovare-unesecuzione).
+
+## Guide correlate
+
+- [Provider di modelli e adattatori](/it-IT/manuale/guide/adapter/)
+- [Lavorare con le conversazioni figlie](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
+
+## Concetti correlati
+
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
+- [Contesto degli strumenti e modalità codice](/it-IT/manuale/concetti/modalita-codice/)

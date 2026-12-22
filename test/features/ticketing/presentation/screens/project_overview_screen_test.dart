@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/cc_domain.dart' show WorkspaceMemberDto;
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/project_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/project_service.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/ticketing/presentation/screens/project_overview_screen.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -16,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/test_wrap.dart';
+import '../helpers/ticket_people.dart';
 
 class _FixedWorkspaceId extends ActiveWorkspaceIdNotifier {
   _FixedWorkspaceId(this._id);
@@ -72,14 +71,14 @@ Ticket _ticket({
   String projectId = 'p1',
   required String title,
   required TicketStatus status,
-  String? assignedAgentId,
+  String? assignedUserId,
 }) => Ticket(
   id: id,
   workspaceId: workspaceId,
   projectId: projectId,
   title: title,
   status: status,
-  assignedAgentId: assignedAgentId,
+  assignedUserId: assignedUserId,
   createdAt: DateTime(2026, 1, 1),
   updatedAt: DateTime(2026, 1, 1),
 );
@@ -90,7 +89,7 @@ Widget _wrap(
   required String workspaceId,
   required List<Project> projects,
   required List<Ticket> tickets,
-  List<Agent> agents = const [],
+  List<WorkspaceMemberDto> people = const [],
 }) {
   final projectRepository = _FakeProjectRepository(projects);
   return ProviderScope(
@@ -109,7 +108,7 @@ Widget _wrap(
       workspaceTicketsProvider.overrideWith(
         (ref, wsId) => Stream.value(tickets),
       ),
-      workspaceAgentsProvider.overrideWith((ref, wsId) => Stream.value(agents)),
+      ...ticketPeopleOverrides(others: people),
     ],
     child: testWrap(child),
   );
@@ -402,7 +401,7 @@ void main() {
 
   // ── Assignee display ──────────────────────────────────────────────
 
-  testWidgets('shows assignee avatar when ticket has assigned agent', (
+  testWidgets('shows assignee avatar when ticket has an assignee', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 800);
@@ -416,20 +415,10 @@ void main() {
         id: 't1',
         title: 'Assigned ticket',
         status: TicketStatus.inProgress,
-        assignedAgentId: 'agent-1',
+        assignedUserId: 'u-alice',
       ),
     ];
-    final agents = [
-      Agent(
-        id: 'agent-1',
-        name: 'Alice',
-        title: 'Engineer',
-        agentMdPath: '/agents/alice.md',
-        workspaceId: 'ws1',
-        skills: AgentSkills([]),
-        createdAt: DateTime(2026, 1, 1),
-      ),
-    ];
+    final people = [ticketTestMember('u-alice', 'Alice')];
 
     await tester.pumpWidget(
       _wrap(
@@ -437,7 +426,7 @@ void main() {
         workspaceId: 'ws1',
         projects: [project],
         tickets: tickets,
-        agents: agents,
+        people: people,
       ),
     );
     await tester.pump();

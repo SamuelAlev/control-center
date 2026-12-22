@@ -60,7 +60,6 @@ class ContextExplorerPane extends ConsumerStatefulWidget {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
   });
 
   /// The workspace the inspected agent belongs to (carried so the host can
@@ -72,9 +71,6 @@ class ContextExplorerPane extends ConsumerStatefulWidget {
 
   /// The conversation whose messages and context are inspected.
   final String conversationId;
-
-  /// The agent whose context window this is.
-  final String agentId;
 
   @override
   ConsumerState<ContextExplorerPane> createState() =>
@@ -100,7 +96,6 @@ class _ContextExplorerPaneState extends ConsumerState<ContextExplorerPane> {
       contextInspectionProvider((
         spaceId: widget.spaceId,
         conversationId: widget.conversationId,
-        agentId: widget.agentId,
         includeContent: true,
       )),
     );
@@ -118,7 +113,6 @@ class _ContextExplorerPaneState extends ConsumerState<ContextExplorerPane> {
       contextInspectionProvider((
         spaceId: widget.spaceId,
         conversationId: widget.conversationId,
-        agentId: widget.agentId,
         includeContent: true,
       )),
     );
@@ -133,17 +127,13 @@ class _ContextExplorerPaneState extends ConsumerState<ContextExplorerPane> {
             )
             .value ??
         const <Message>[];
-    final conversation = buildConversationContextSegment(
-      messages,
-      inspection?.agentName,
-    );
+    final conversation = buildConversationContextSegment(messages);
     final fallbackWindow = ref
         .watch(
           conversationContextUsageProvider((
             spaceId: widget.spaceId,
             conversationId: widget.conversationId,
-            agentId: widget.agentId,
-          )),
+              )),
         )
         .windowTokens;
     final totals = ref
@@ -245,7 +235,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final agentName = breakdown.inspection?.agentName ?? '';
     final workingDirectory = breakdown.inspection?.workingDirectory;
 
     return Padding(
@@ -257,9 +246,7 @@ class _Header extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  agentName.isEmpty
-                      ? l10n.contextExplorerTitle
-                      : '${l10n.contextExplorerTitle} · $agentName',
+                  l10n.contextExplorerTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: CcTypography.title.copyWith(color: tokens.textPrimary),

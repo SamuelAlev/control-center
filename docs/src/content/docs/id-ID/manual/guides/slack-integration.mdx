@@ -2,10 +2,10 @@
 title: Slack dan jembatan chat
 description: Hubungkan Slack tanpa URL publik, tautkan akun anggota, sesuaikan bot, dan jalankan agen atau buat draf tiket dari thread.
 slug: id-ID/panduan-pengguna/panduan-praktis/integrasi-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Jembatankan ruang kerja ke **Slack** agar rekan tim dapat menyebut agen dengan `@`, mengikuti balasan di thread, dan membuat draf tiket langsung dari Slack. Jembatan terhubung *ke luar* melalui Socket Mode, sehingga server Anda tidak memerlukan **URL publik, tunnel, atau port terbuka**.
+Jembatankan ruang kerja ke **Slack** agar rekan tim dapat menyebut bot untuk menjalankan agen, mengikuti balasan di thread, dan membuat draf tiket langsung dari Slack. Jembatan terhubung *ke luar* melalui Socket Mode, sehingga server Anda tidak memerlukan **URL publik, tunnel, atau port terbuka**.
 
 Memerlukan peran `owner` atau `admin` pada ruang kerja serta izin untuk memasang app Slack.
 
@@ -69,7 +69,8 @@ Ini membuat **draf** pribadi yang menunggu di bawah **Pengaturan → Anda → Pr
 <summary>Pemecahan masalah</summary>
 
 - **`Connection error`:** periksa `invalid_auth` / `token_revoked` (tempel ulang token) atau `missing_scope` (tambahkan scope, pasang ulang di Slack, hubungkan kembali).
-- **Bot mengabaikan sebutan:** pastikan `/invite @bot` sudah dijalankan, akun sudah tertaut, peran adalah `member` atau lebih tinggi (bukan `viewer`/`guest`), dan ruang kerja memiliki setidaknya satu agen.
+- **Bot mengabaikan sebutan:** pastikan `/invite @bot` sudah dijalankan, akun sudah tertaut, dan peran adalah `member` atau lebih tinggi (bukan `viewer`/`guest`).
+- **Bot membalas "Run tidak dapat dimulai":** percakapan tidak memiliki model yang dapat dijalankannya. Pesan Anda tetap disimpan di space; atur model default di **Pengaturan → Ruang kerja → Model**, atau pilih satu untuk percakapan, lalu kirim lagi.
 - **Balasan utuh alih-alih streaming:** API streaming Slack memerlukan Agents & AI Apps pada paket berbayar. Pesan di atas 40.000 karakter dipotong pada 39.000 dengan tautan ke transkrip lengkap.
 
 </details>

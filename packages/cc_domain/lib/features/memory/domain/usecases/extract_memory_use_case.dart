@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/services/fact_extraction.dart';
 import 'package:cc_domain/features/memory/domain/usecases/record_memory_fact_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
@@ -22,8 +21,6 @@ class ExtractMemoryUseCase {
   Future<int> extractAndRecord({
     required String workspaceId,
     required String text,
-    String? authoredByAgentId,
-    AgentRole authorRole = AgentRole.general,
   }) async {
     ExtractionResult result;
     try {
@@ -43,8 +40,6 @@ class ExtractMemoryUseCase {
           topic: _topicFor(item.type),
           content: item.content,
           confidence: 0.7,
-          authoredByAgentId: authoredByAgentId,
-          authorRole: authorRole,
           memoryType: item.type,
           veracity: MemoryVeracity.inferred,
         );

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart'
@@ -34,8 +33,6 @@ class MemoryFactMapper {
       sourceObservationIds: sourceIds,
       confidence: row.confidence,
       supersededBy: row.supersededBy,
-      authoredByAgentId: row.authoredByAgentId,
-      authoredByRole: AgentRole.tryParse(row.authoredByRole),
       memoryType: MemoryType.parse(row.memoryType),
       veracity: MemoryVeracity.parse(row.veracity),
       validUntil: row.validUntil,

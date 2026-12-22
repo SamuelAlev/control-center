@@ -2,7 +2,7 @@
 title: Hızlı başlangıç
 description: Control Center'ı kurun ve beş dakika içinde bir AI ajanına ilk görevinizi gönderin.
 slug: tr-TR/kilavuz/hizli-baslangic
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Ondan bir davet veya eşleştirme bağlantısı isteyin, ilk açılışta **Eşl
    - **Siz:** kullanıcı adınızı seçin.
    - **Oturum açma:** **Control Center’ın uygulamalarını kullan** (en hızlı), **Kendi uygulamalarımı kullan** (tek adımda **GitHub uygulamamı oluştur** seçeneği kullanılabilir) veya **Özel bir Connect sunucusu kullan** seçeneğini seçin.
    - **Bağlan:** GitHub'da oturum açın veya bir GitLab ya da Bitbucket token'ı yapıştırın.
-   - **Çalışma alanı:** ilk çalışma alanınıza bir ad verin. Altı ajanla başlar (`ceo`, `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer`) ve yerleşik pipeline'lar eklenir.
+   - **Çalışma alanı:** ilk çalışma alanınıza bir ad verin. Yerleşik pipeline'larla başlar.
    - **Sandbox:** sandbox tercihinizi seçin.
-   - **Adaptör:** **Control Center (built-in)** seçeneğini seçin ve model listesinin dolması için bir model sağlayıcısında oturum açın. Seçiminiz, kurulan altı ajanın tamamına uygulanır.
    - **Ses (isteğe bağlı):** dikte için cihaz üzerinde bir konuşma modeli kurun veya şimdilik atlayın.
 
 3. **Bir depo ekleyin**
 
    **Ayarlar → Çalışma alanı → Depolar** bölümünü açın ve **Depo ekle** düğmesine tıklayın. Sunucu makinesindeki klasörlere göz atın, `origin` değeri GitHub, GitLab veya Bitbucket'a işaret eden bir Git checkout'unu işaretleyin ve kaydedin.
 
-4. **Ajanınızın modelini kontrol edin**
+4. **Bir model sağlayıcısı bağlayın**
 
-   **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın, `engineer` ajanını seçin ve **Adaptör** ile **Model** alanlarının dolu olduğunu doğrulayın. (Daha sonra oluşturduğunuz ek çalışma alanlarındaki ajanlar boş başlar ve ikisinin de ayarlanması gerekir.)
+   **Ayarlar → Sunucu → Model sağlayıcıları** bölümünü açın ve bir sağlayıcıda oturum açın. Claude Code da bir sağlayıcı sayılır: Claude Code CLI sunucu makinesine kurulduğunda modelleri listelenir ve oturumu aynı sayfada açarsınız (ya da ilk çalıştırması bunu istediğinde). Çalışma alanında bir model çalışabilene kadar yazma alanı bunu söyler ve göndermeyi kapalı tutar; model çipine tıklamak bu sayfayı açar. Bir model listelendiğinde bildirim kendiliğinden kaybolur ya da **Tekrar kontrol et** düğmesine tıklayabilirsiniz. Bir sağlayıcıyı yalnızca sunucu sahibi bağlayabilir; başkalarından sahibin bunu yapması istenir.
 
 5. **Bir görev gönderin**
 
-   Kenar çubuğunda **Alanlar** yanındaki **+** simgesine tıklayın, alana bir ad verin, **Ajan ekle** altına `engineer` ekleyin ve **Oluştur** düğmesine tıklayın. Depo için küçük bir görev yazın ve Enter tuşuna basın.
+   Kenar çubuğunda, **Alanlar** başlığının yanındaki **+** simgesine tıklayın, alana bir ad verin ve **Oluştur** düğmesine tıklayın. Deponuz için küçük bir görev yazın ve Enter tuşuna basın. Çalışma alanının henüz varsayılan bir modeli yoksa, bunun yerine **Model ve efor** açılır: bir model seçin, **Uygula** düğmesine basın, ardından yeniden Enter tuşuna basın (taslağınız yazma alanında kalır). Bu ilk seçim çalışma alanının varsayılan modeli olur ve kısa bir mesaj bunun nerede değiştirileceğini söyler (**Ayarlar → Çalışma alanı → Modeller**). Çalışma alanını oluşturduğunuzda bir model zaten çalışabiliyorsa (örneğin Claude Code kuruluysa), çalışma alanı bu modeli varsayılan olarak başlatır ve göreviniz doğrudan gönderilir. Bkz. [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/).
 
    Control Center alana, deponuzun kendi yalıtılmış bir kopyasını verir. Yerel checkout'unuza asla dokunulmaz.
 
 6. **Çalışmasını izleyin**
 
-   Ajan akıl yürütmesini, araç çağrılarını ve düzenlemelerini akıttığı sürece gönder düğmesi bir durdur düğmesine dönüşür. İş bittiğinde **Ayarlar → Çalışma alanı → Ajanlar → `engineer` → Günlükler** bölümünü açarak çalıştırma özetini, süresini ve durumunu görün.
+   Ajan akıl yürütmesini, araç çağrılarını ve düzenlemelerini aktardığı sürece gönder düğmesi bir durdur düğmesine dönüşür. İş bittiğinde **Gözlemlenebilirlik → Çalıştırmalar** bölümünü açarak çalıştırmanın modelini, süresini, durumunu ve günlüklerini görün.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Ondan bir davet veya eşleştirme bağlantısı isteyin, ilk açılışta **Eşl
 
 - [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/): çalışma alanlarını ağır ağır gözden geçirin ve yalıtımın nasıl işlediğini görün
 - [İlk pull request'inizi inceleyin](/tr-TR/kilavuz/ogreticiler/ilk-pr/): diff'leri inceleyin, satır içi yorum yapın ve birleştirin
-- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/): thread'ler, @-bahsetmeler, modlar ve dallanma
-- [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/): büyük istekleri onaylanmış bir plana dönüştürün
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/): thread'ler, alan belleği, modlar ve dallanma
+- [Yapmadan önce planlayın](/tr-TR/kilavuz/nasil-yapilir/alanlar/#geliştirmeden-önce-plan-yapın): büyük istekleri onaylanmış bir plana dönüştürün
 - [Telefon uygulaması ve aygıt eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/): yolda ajanları yönlendirin ve eylemleri onaylayın

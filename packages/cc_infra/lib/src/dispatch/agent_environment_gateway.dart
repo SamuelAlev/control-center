@@ -24,7 +24,6 @@ class AgentEnvironmentCaller {
     required this.conversationId,
     required this.runId,
     required this.scriptApprovals,
-    this.agentId,
     this.mode,
     this.actingUserId,
     this.autonomy,
@@ -43,9 +42,6 @@ class AgentEnvironmentCaller {
 
   /// The run's `agent_run_logs` row: what its guard rows name.
   final String? runId;
-
-  /// The agent.
-  final String? agentId;
 
   /// The run's mode.
   final Mode? mode;
@@ -74,8 +70,8 @@ class AgentEnvironmentCaller {
   /// none is raised once one of them refuses. Empty when no script runs.
   final List<ScriptApprovalBudget> scriptApprovals;
 
-  /// The principal changes are attributed to.
-  Principal get principal => AgentPrincipal(agentId ?? runId ?? conversationId);
+  /// The principal changes are attributed to: the agent in its conversation.
+  Principal get principal => AgentPrincipal(conversationId: conversationId);
 }
 
 /// What a shim prints and exits with.
@@ -313,7 +309,6 @@ class AgentEnvironmentGateway {
       actionSummary: summary,
       executed: summary,
       spaceId: caller.spaceId,
-      agentId: caller.agentId,
       mode: caller.mode ?? Mode.chat,
       autonomy: caller.autonomy,
       onBehalfOfUserId: caller.actingUserId,
@@ -325,7 +320,6 @@ class AgentEnvironmentGateway {
         classes: classes,
         spaceId: caller.spaceId,
         conversationId: caller.conversationId,
-        agentId: caller.agentId,
         mode: caller.mode ?? Mode.chat,
         actionSummary: summary,
         onBehalfOfUserId: caller.actingUserId,

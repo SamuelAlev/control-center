@@ -2,6 +2,7 @@ import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/features/settings/domain/repositories/harness_provider_repository.dart';
 import 'package:cc_harness/provider.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Client access to the server-owned built-in-harness provider brain (PRD 13),
@@ -21,6 +22,16 @@ final harnessProvidersProvider = FutureProvider<List<HarnessProviderInfo>>(
 final harnessModelsProvider = FutureProvider<List<HarnessModelInfo>>(
   (ref) => ref.watch(harnessProviderRepositoryProvider).listModels(),
 );
+
+/// Reads the providers, their models and every workspace's runnable models
+/// again after a sign-in finished outside the helpers below (an OAuth flow
+/// the login card polled to completion).
+void refreshProviderLists(WidgetRef ref) {
+  ref
+    ..invalidate(harnessProvidersProvider)
+    ..invalidate(harnessModelsProvider);
+  refreshActiveRunModels(ref);
+}
 
 /// Saves an API key (or a local base-URL) for a provider, then refreshes the
 /// provider + model lists.
@@ -42,6 +53,9 @@ Future<void> saveHarnessApiKey(
   ref
     ..invalidate(harnessProvidersProvider)
     ..invalidate(harnessModelsProvider);
+  // What every workspace's runs can start on changed, so a composer that
+  // said no model can run here follows without a restart.
+  refreshActiveRunModels(ref);
 }
 
 /// Removes a provider's stored credential, then refreshes the lists. For a
@@ -64,6 +78,9 @@ Future<void> removeHarnessCredential(
   ref
     ..invalidate(harnessProvidersProvider)
     ..invalidate(harnessModelsProvider);
+  // What every workspace's runs can start on changed, so a composer that
+  // said no model can run here follows without a restart.
+  refreshActiveRunModels(ref);
 }
 
 /// Saves a provider's sampling recipe and output ceiling, then refreshes the
@@ -111,6 +128,9 @@ Future<String> addCustomHarnessProvider(
   ref
     ..invalidate(harnessProvidersProvider)
     ..invalidate(harnessModelsProvider);
+  // What every workspace's runs can start on changed, so a composer that
+  // said no model can run here follows without a restart.
+  refreshActiveRunModels(ref);
   return id;
 }
 
@@ -157,6 +177,9 @@ Future<void> removeCustomHarnessProvider(
   ref
     ..invalidate(harnessProvidersProvider)
     ..invalidate(harnessModelsProvider);
+  // What every workspace's runs can start on changed, so a composer that
+  // said no model can run here follows without a restart.
+  refreshActiveRunModels(ref);
 }
 
 /// Starts a browser OAuth login for a provider (the caller opens the returned
@@ -180,6 +203,9 @@ Future<void> completeHarnessOAuth(
   ref
     ..invalidate(harnessProvidersProvider)
     ..invalidate(harnessModelsProvider);
+  // What every workspace's runs can start on changed, so a composer that
+  // said no model can run here follows without a restart.
+  refreshActiveRunModels(ref);
 }
 
 /// Cancels an in-progress OAuth login.

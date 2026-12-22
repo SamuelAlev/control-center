@@ -1,8 +1,8 @@
 ---
-title: Jegyek, pipeline-ok és orchestráció
-description: Hogyan halad a munka az egyes jegyektől és a védett ügynöki delegálástól az ismételhető DAG-pipeline-okon át a jóváhagyott, egész csapatra kiterjedő orchestrációkig.
+title: Jegyek, pipeline-ok és gyermekbeszélgetések
+description: Hogyan halad a munka az AI-val indított egyes jegyektől azon gyermekbeszélgetéseken át, amelyek felosztanak egy feladatot, az ismételhető DAG-pipeline-okig.
 slug: hu-HU/kezikonyv/fogalmak/jegyek
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 A Control Center háromféleképpen szervezheti a munkát, attól függően, mennyire egyértelműek a lépések:
@@ -11,38 +11,38 @@ A Control Center háromféleképpen szervezheti a munkát, attól függően, men
 | --- | --- |
 | Egy feladat nyomon követése vagy átadása egy ügynöknek | **Jegyek** (és a téren belüli üzenetek) |
 | Egy már ismert folyamat futtatása mindig ugyanúgy | **Pipeline-ok** |
-| Megmondaná a nagy célt, és a csapat javasolná a tervet | **Orchestráció** |
+| Adjon meg egy nagy célt, és hagyja, hogy egy ügynök feldarabolja és kövesse a részeket | **Orchestrálás** mód és gyermekbeszélgetések |
 
-## Jegyek és delegálás
+## Jegyek és az Indítás AI-val
 
-A **jegy** a munkát rögzíti (cím, állapot, tulajdonos, prioritás, hivatkozások, hierarchia), nem a végrehajtást. Ha egy jegyet ügynöknek rendel, a tulajdonjog rögzül, de futtatás nem indul. (A **csapat** hozzárendelése felébreszti a vezetőt, és a **Jegy hozzárendelve** pipeline-trigger automatikusan elindulhat.)
+Egy **jegy** a munkát rögzíti (cím, állapot, tulajdonos, prioritás, hivatkozások, hierarchia), nem a végrehajtást. A jegyeket személyekhez rendelik. Az **Indítás AI-val** egy beszélgetést nyit a jegy terében, a munkaterület alapértelmezett modelljén, amelynek ügynöke a jegyen dolgozik; a jegy hivatkozást tart a beszélgetésre, így a második indítás azt nyitja meg. Egy **Jegy hozzárendelve** pipeline-trigger is automatikusan elindíthat munkát.
 
-- **Tükör és rárakódás:** a szinkronizált követőrendszereknél, például a Linearnál a szállító birtokolja a *tükröt* (cím, leírás, prioritás, állapot, címkék, URL); a Control Center a *rárakódást* (hozzárendelés, delegálás, térkapcsolat, szülő, projekt, kapcsolt PR-ek). A törlés csak helyi, ezért a szinkronizált jegyek a következő szinkronizáláskor újra megjelenhetnek.
+- **Tükör és rárakódás:** a szinkronizált követőrendszereknél, például a Linearnál a szállító birtokolja a *tükröt* (cím, leírás, prioritás, állapot, címkék, URL); a Control Center a *rárakódást* (felelős, tér- és beszélgetéshivatkozások, szülő, projekt, kapcsolt PR-ek). A törlés csak helyi, ezért a szinkronizált jegyek a következő szinkronizáláskor újra megjelenhetnek.
 - **Életciklus-védőkorlátok:** az ügynököknek a `backlog → open → inProgress → inReview → done` sorrendet kell követniük (valamint a `blocked`, `failed`, `cancelled` állapotokat). Az emberek bármely állapotot szabadon választhatnak, a lezárt jegyek újranyitását is beleértve.
-- **Védett delegálás:** a `delegate_task`, `delegate_ticket` és `ask_agent` szerveroldali ellenőrzéseket futtat: a láncmélység legfeljebb **3** lehet, nincs körkörösség, a delegált autonómia nem haladhatja meg a delegáló autonómiáját, és közös a költségkeret-korlát. Amikor egy gyermekjegy lezárul, a delegáló ügynök felébred.
+- **A munka felosztása:** a jegy beszélgetésében az ügynök részeket ad át a [gyermekbeszélgetéseknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/), amelyek befejezéskor visszajelentenek. A szerver korlátai szabják meg a mélységet, a darabszámot és az üzenetsebességet.
 
 ## Pipeline-ok (ismételhető munkafolyamatok)
 
 A **pipeline** lépések mentett gráfja; egy **futtatás** egy végrehajtás, amely megosztott állapottal és költségekkel rendelkezik, és a szerver újraindításai között is folytatható.
 
 - **Lépéstípus és törzs:** a *típus* vezérli az ütemezést (ha mindegyik sikerült, ha mindegyik befejeződött, vagy egy útválasztó ágon); a *törzs* maga a munka (ügynöki prompt, bash-szkript, PR-komment, jóváhagyási kapu, cél).
+- **Az ügynökök a pipeline-ban élnek:** egy **Ügynök** csomópont utasításokat, modellt és erőfeszítést, valamint képességlistát tartalmaz. Az ügynököt futtató lépések egy vagy több Ügynök-csomópontra hivatkoznak, saját csomópontot határoznak meg, vagy mindkettőt; semmi sem mutat a pipeline-on kívülre.
 - **Szobák és állapot:** egy **Open conversation** lépés közös munkamásolatot hoz létre a későbbi ügynöklépések számára (minden lépés saját, elnevezett beszélgetést kap). A lépések adatot a közös állapotzsákon keresztül adnak át a `{{key}}` helyőrzőkkel és redukálókkal, nem pedig közvetlenül hívják egymást.
 - **Indítók:** kézi, ütemezés, webhook vagy 24 domain-esemény. A nem kézi indítók személy nélkül futnak (ezért engedélyezésükhöz általában munkaterület-adminisztrátor kell). A 14 beépített pipeline közül nyolc alapból kikapcsolva érkezik – **a pipeline-kapcsoló, nem az indító kapcsolja be őket**.
 - **Beépítettek:** a `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` és `skill_analysis` mindig be vannak kapcsolva; a `workspace_backup` alapértelmezetten be van kapcsolva; alapértelmezetten ki vannak kapcsolva: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` és `pr_digest`.
-- **Hibavédelmi korlátok:** a több mint 24 órára felfüggesztett lépések (kivéve az orchestrációs jóváhagyásokat és a célokat), valamint az újraindítás miatt megszakadt, nem idempotens lépések hibával állnak le, ahelyett hogy vakon újrafutnának. Az újrapróbálkozások lineáris vagy exponenciális visszalépést használnak, mielőtt a `continueOnFail` érvényesülne.
+- **Hibavédelmi korlátok:** a több mint 24 órára felfüggesztett lépések (a célok kivételével), valamint az újraindítás miatt megszakadt, nem idempotens lépések hibával állnak le, ahelyett hogy vakon újrafutnának. Az újrapróbálkozások lineáris vagy exponenciális visszalépést használnak, mielőtt a `continueOnFail` érvényesülne.
 
-## Orchestráció (egyszer tervez, determinisztikusan fut)
+## Orchestrálás mód (felosztás, követés, visszajelentés)
 
-Ha egy orchestrátornak (általában `ceo`) nagy célt ad, az strukturált javaslatot ad vissza: az újrafogalmazott **célt**, a **szerepköröket** (meglévő vagy új munkatársak), a **részjegy-DAG-ot**, opcionális **kutatást/vitát**, **szintézist**, és egy **költségkeret**: mindez egy szülőjegyhez és egy megosztott térhez kötődik.
+Ha **Orchestrálás** módban lévő beszélgetésnek nagy célt ad, az ügynöke maga nem szerkeszt semmit: a munkát [gyermekbeszélgetésekre](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) osztja fel, mindegyiknek címet és önálló feladatot adva, követi őket, ahogy visszajelentenek, ellenőrzi, amit visszaküldenek, és beszámol Önnek. A gyermekei a szokásos módon szerkesztenek, ugyanazon a checkouton. Hogy mit indíthat el, azt ugyanazok a korlátok szabják meg, mint bármely gyermekbeszélgetésnél, a védelmi korlátai (futtatás indítása jóváhagyást kérhet) és a munkaterületi költségkeret.
 
-- **Az ügynökök terveznek, az emberek hagyják jóvá:** nincs olyan ügynöki eszköz, amellyel terv jóváhagyható. Miután a Tervstúdióban jóváhagyták, egy determinisztikus függvény valódi pipeline-ná alakítja (nulla LLM-hívás), új szerepköröket vesz fel a **csapat** tagjai közé, a szülőjegyet egy **projekt** alá helyezi, és az Ön nevében indítja el a futtatást.
-- **Költségkeret-plafon:** minden új lépés előtt a szerver ellenőrzi a költést a költségkerethez képest. A plafonnál a futtatás megáll (a folyamatban lévő lépések befejeződnek), amíg a kérelmező nem kattint a **Plafon emelése** gombra.
+Egy folyamatot, amelyet mindig ugyanúgy futtat, ehelyett mentsen pipeline-ként. Egy pipeline-futtatás **költségkorlátot** is hordozhat: a korlátnál a futtatás megáll (a folyamatban lévő lépések befejeződnek), amíg a kérelmező vagy egy munkaterület-adminisztrátor nem kattint a **Plafon emelése** gombra.
 
 ## Kapcsolódó útmutatók
 
 - [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 - [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
-- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 
 ## Kapcsolódó fogalmak
 

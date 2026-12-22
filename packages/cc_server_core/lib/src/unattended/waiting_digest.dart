@@ -16,7 +16,6 @@ typedef HeldWakeView = ({
   String id,
   String spaceId,
   String conversationId,
-  String agentId,
   String? requestedByUserId,
   String summary,
 });
@@ -25,7 +24,6 @@ typedef HeldWakeView = ({
 typedef PendingRequestDigestView = ({
   String id,
   String summary,
-  String agentId,
   String? requestedByUserId,
   String? goalId,
   String? spaceId,
@@ -284,7 +282,6 @@ class WaitingDigestService {
             summary: _short(goal.userText),
             spaceId: goal.spaceId,
             conversationId: goal.conversationId,
-            agentId: goal.agentId,
           ),
         );
       }
@@ -298,7 +295,6 @@ class WaitingDigestService {
           summary: _short(wake.summary),
           spaceId: wake.spaceId,
           conversationId: wake.conversationId,
-          agentId: wake.agentId,
         ),
       );
     }
@@ -315,7 +311,6 @@ class WaitingDigestService {
           summary: _short(request.summary),
           spaceId: request.spaceId,
           conversationId: request.conversationId,
-          agentId: request.agentId,
           expiresAt: request.deadline.toUtc(),
         ),
       );
@@ -343,7 +338,6 @@ class WaitingDigestService {
           summary: _short(proposal.change),
           spaceId: proposal.spaceId,
           conversationId: proposal.conversationId,
-          agentId: proposal.agentId,
         ),
       );
     }

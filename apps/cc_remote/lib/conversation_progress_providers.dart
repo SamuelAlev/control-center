@@ -5,6 +5,7 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
 import 'package:cc_domain/features/todos/domain/entities/conversation_goal.dart';
 import 'package:cc_domain/features/todos/domain/entities/todo_item.dart';
+import 'package:cc_remote/conversation_feed.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,10 +111,10 @@ final progressTokensProvider = StreamProvider.autoDispose
 /// Summary-only inspection never transfers prompt bodies. Request verbatim
 /// content separately and only when the operator opens a segment.
 final progressInspectionProvider = FutureProvider.autoDispose
-    .family<
-      ContextInspection,
-      ({ProgressScope scope, String agentId, bool includeContent})
-    >((ref, args) async {
+    .family<ContextInspection, ({ProgressScope scope, bool includeContent})>((
+      ref,
+      args,
+    ) async {
       final scope = args.scope;
       final conversation = await ref.watch(
         progressConversationProvider(scope).future,
@@ -126,12 +127,10 @@ final progressInspectionProvider = FutureProvider.autoDispose
         workspaceId: scope.workspaceId,
         spaceId: scope.spaceId,
         conversationId: scope.conversationId,
-        agentId: args.agentId,
         includeContent: args.includeContent,
       );
       if (result.workspaceId != scope.workspaceId ||
-          result.spaceId != scope.spaceId ||
-          result.agentId != args.agentId) {
+          result.spaceId != scope.spaceId) {
         throw StateError(
           'Context inspection belongs to another conversation scope',
         );
@@ -169,5 +168,28 @@ final progressRecentMessagesProvider = StreamProvider.autoDispose
                   .toList(),
               hasMore: window.hasMore,
             ),
+          );
+    });
+
+/// The conversation's child conversations (the ones its agent started),
+/// live from the space's conversation watch, oldest first. A child of a
+/// child is listed on its own parent's screen, not here.
+final progressChildrenProvider = Provider.autoDispose
+    .family<AsyncValue<List<Conversation>>, ProgressScope>((ref, scope) {
+      if (ref.watch(activeWorkspaceIdProvider).value != scope.workspaceId) {
+        return const AsyncValue.data([]);
+      }
+      return ref
+          .watch(remoteConversationsProvider(scope.spaceId))
+          .whenData(
+            (all) =>
+                all
+                    .where(
+                      (c) =>
+                          c.parentConversationId == scope.conversationId &&
+                          !c.isArchived,
+                    )
+                    .toList()
+                  ..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
           );
     });

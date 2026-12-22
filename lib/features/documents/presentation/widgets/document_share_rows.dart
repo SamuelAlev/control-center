@@ -1,28 +1,25 @@
 import 'package:cc_domain/cc_domain.dart' show UserDto, WorkspaceMemberDto;
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_permission.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
 /// Translates a Zanzibar [DocumentRelation] storage name into localized UI text.
-String localizedDocumentRole(AppLocalizations l10n, String rel) => switch (rel) {
-  'owner' => l10n.documentRoleOwner,
-  'editor' => l10n.documentRoleEditor,
-  _ => l10n.documentRoleViewer,
-};
+String localizedDocumentRole(AppLocalizations l10n, String rel) =>
+    switch (rel) {
+      'owner' => l10n.documentRoleOwner,
+      'editor' => l10n.documentRoleEditor,
+      _ => l10n.documentRoleViewer,
+    };
 
-/// Formats a [RebacSubject] into a readable person/agent/team/workspace name.
+/// Formats a [RebacSubject] into a readable person or workspace name.
 String formatRebacSubjectLabel(
   AppLocalizations l10n,
   RebacSubject s, {
   required Map<String, UserDto> usersById,
-  required List<Agent> agents,
-  required List<Team> teams,
 }) {
   if (s.type == 'workspace') {
     return l10n.documentShareWithWorkspace;
@@ -30,14 +27,6 @@ String formatRebacSubjectLabel(
   if (s.type == 'user') {
     final u = usersById[s.id];
     return u != null ? '${u.displayName} (@${u.handle})' : s.id;
-  }
-  if (s.type == 'agent') {
-    final a = agents.where((x) => x.id == s.id).firstOrNull;
-    return a != null ? '${a.name} (${l10n.documentShareAgentsGroup})' : s.id;
-  }
-  if (s.type == 'team') {
-    final tm = teams.where((x) => x.id == s.id).firstOrNull;
-    return tm != null ? '${tm.name} (${l10n.documentShareTeamsGroup})' : s.id;
   }
   return s.canonical;
 }
@@ -85,7 +74,9 @@ class DocumentWorkspaceShareRow extends StatelessWidget {
               children: [
                 Text(
                   l10n.documentShareWithWorkspace,
-                  style: CcTypography.bodySm.copyWith(fontWeight: FontWeight.w500),
+                  style: CcTypography.bodySm.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 Text(
                   l10n.documentShareWorkspaceDesc,
@@ -123,8 +114,6 @@ class DocumentAddGrantRow extends StatelessWidget {
     super.key,
     required this.members,
     required this.usersById,
-    required this.agents,
-    required this.teams,
     required this.selectedRelation,
     required this.onRelationChanged,
     required this.onGrant,
@@ -132,16 +121,16 @@ class DocumentAddGrantRow extends StatelessWidget {
 
   /// Workspace members eligible for `user:<id>` grants.
   final List<WorkspaceMemberDto> members;
+
   /// Resolved user profiles indexed by user id.
   final Map<String, UserDto> usersById;
-  /// Workspace agents eligible for `agent:<id>` grants.
-  final List<Agent> agents;
-  /// Workspace teams eligible for `team:<id>#member` grants.
-  final List<Team> teams;
+
   /// Currently chosen relation for new grants.
   final DocumentRelation selectedRelation;
+
   /// Updates the relation dropdown selection.
   final ValueChanged<DocumentRelation> onRelationChanged;
+
   /// Issues a grant RPC for the selected principal and relation.
   final Future<void> Function(RebacSubject subject, DocumentRelation relation)
   onGrant;
@@ -169,28 +158,6 @@ class DocumentAddGrantRow extends StatelessWidget {
                     icon: AppIcons.user,
                     onSelected: () =>
                         onGrant(RebacSubject.user(m.userId), selectedRelation),
-                  ),
-              ],
-              if (agents.isNotEmpty) ...[
-                CcMenuItem.section(l10n.documentShareAgentsGroup),
-                for (final a in agents)
-                  CcMenuItem(
-                    label: a.name,
-                    icon: AppIcons.bot,
-                    onSelected: () =>
-                        onGrant(RebacSubject.agent(a.id), selectedRelation),
-                  ),
-              ],
-              if (teams.isNotEmpty) ...[
-                CcMenuItem.section(l10n.documentShareTeamsGroup),
-                for (final tm in teams)
-                  CcMenuItem(
-                    label: tm.name,
-                    icon: AppIcons.users,
-                    onSelected: () => onGrant(
-                      RebacSubject.teamMembers(tm.id),
-                      selectedRelation,
-                    ),
                   ),
               ],
             ],
@@ -242,10 +209,13 @@ class DocumentGrantListRow extends StatelessWidget {
 
   /// Grant tuple and optional ancestor provenance.
   final DocumentGrantView grant;
+
   /// Localized display label for the granted principal.
   final String subjectLabel;
+
   /// Whether the caller can revoke this grant (false for inherited or sole owner).
   final bool canRevoke;
+
   /// Revokes this direct grant.
   final VoidCallback onRevoke;
 

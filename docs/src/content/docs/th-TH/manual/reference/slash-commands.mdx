@@ -2,7 +2,7 @@
 title: คำสั่งสแลช ทางลัด และเส้นทาง
 description: คำสั่งสแลชของคอมโพเซอร์ คีย์เวิร์ดพิเศษ ทางลัดแป้นพิมพ์ หมายเหตุการเข้าถึง และทุกเส้นทาง URL ของแอป.
 slug: th-TH/คู่มือ/อ้างอิง/คำสั่งสแลช
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## คำสั่งสแลช
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | ดิสแพตช์ | กำหนดเวลาการปลุกที่เกิดซ้ำโดยเริ่มทันที (อย่างน้อย 60s; ไม่ระบุ `every` เพื่อให้ตั้งเองได้ที่ 1–60 นาที) แฟล็ก: `--max`, `--days` (ค่าเริ่มต้น 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | ดิสแพตช์ | กำหนดเวลาการปลุกในภายหลัง (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`) แฟล็กเหมือนกับ `/loop` |
 | `/refine` | ส่งงาน | การตรวจสอบแบบอ่านอย่างเดียวสั้นๆ ที่เสนอการปรับปรุงภายใต้ **ความจำ → การปรับปรุง** (สูงสุด 1 ครั้ง / 20 นาทีต่อบทสนทนา) |
-| `/vibe [task]` | ส่งงาน (ในตัว) | โหมดผู้กำกับ: เครื่องมือแบบอ่านอย่างเดียว + คำสั่งสำหรับผู้ปฏิบัติงาน 5 รายการที่สร้างตัวแก้ไขทำงานคู่ขนาน |
 | `/compact` | ภายในเครื่อง → เซิร์ฟเวอร์ | สรุปประวัติเก่าให้เป็นบริบทที่ย่อแล้ว (รอจนกว่าเทิร์นจะจบ) |
 | `/shake [tool_output\|images\|all]` | ภายในเครื่อง → เซิร์ฟเวอร์ | ลบผลลัพธ์ของเครื่องมือเก่า / ภาพหน้าจอโดยไม่เรียกโมเดล (ค่าเริ่มต้นคือ `tool_output`) |
 | `/context [agent]` | ภายในเครื่อง | เปิดแท็บตัวสำรวจบริบท (`Context · <name>`) ที่แสดงต้นทุนโทเคนของแต่ละชั้น |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | ส่งงาน (ในตัว) | นำสกิลของเวิร์กสเปซที่ติดตั้งไว้มาใช้ (หรือ `/skill:<repo>:<name>` สำหรับสกิลของรีโป) |
 | `/<custom> [args]` | ส่งงาน (ในตัว) | รันคำสั่ง Markdown ภายใต้ `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` หรือ `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**คีย์เวิร์ดวิเศษ (ในตัวของฮาร์เนส เป็นคำเดี่ยวตัวพิมพ์เล็กนอกบล็อกโค้ด):** `ultrathink` (ความพยายามในการให้เหตุผลสูงสุดสำหรับเทิร์น), `orchestrate` (มอบหมายงานคู่ขนานและตรวจสอบ).
+**คีย์เวิร์ดวิเศษ (ในตัวของฮาร์เนส เป็นคำเดี่ยวตัวพิมพ์เล็กนอกบล็อกโค้ด):** `ultrathink` (ความพยายามในการให้เหตุผลสูงสุดสำหรับเทิร์นนั้น), `orchestrate` (แยกงานเป็นการสนทนาย่อยและตรวจสอบผลแต่ละรายการ).
 
 ## ปุ่มลัดบนคีย์บอร์ด
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | สเปซถัดไป / สเปซก่อนหน้า หรือส่งข้อความ (ตัวเขียนข้อความ) |
 | **ตัวดู Diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | ไฟล์ถัดไป / ไฟล์ก่อนหน้า / ทำเครื่องหมายว่าดูแล้ว / ยุบ / รายการไฟล์ / ค้นหา (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **ตัวเลือกเวิร์กสเปซ** | `Cmd/Ctrl+N` / `Enter` | เวิร์กสเปซใหม่ / เปิดรายการที่เลือก |
-| **การตั้งค่า** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | ค้นหา / หน้าถัดไป / หน้าก่อนหน้า / เอเจนต์หรือรีโปใหม่ / สแกนอะแดปเตอร์อีกครั้ง |
+| **การตั้งค่า** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | ค้นหา / หน้าถัดไป / หน้าก่อนหน้า / รีโปใหม่ / สแกนอะแดปเตอร์อีกครั้ง |
 | **ฟีดข่าว** | `J` / `K` / `Enter` / `S` / `R` | ถัดไป / ก่อนหน้า / เปิด / บุ๊กมาร์ก / รีเฟรช |
 | **โปรไฟล์** | `R` / `/` / `Cmd/Ctrl+F` | รีเฟรช / โฟกัสที่การค้นหา |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | ตั๋วงานและโปรเจกต์ |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | รายการ PR, ตัวเขียน, เวิร์กเบนช์ |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | รายการไปป์ไลน์, ตัวเรียกใช้, รายละเอียดการรัน |
-| `/plans`, `/plans/:kind/:id` | — | สตูดิโอแผน (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | รายการการประชุม, ตัวบันทึก, บทสรุปการประชุม |
 | `/calendar`, `/calendar/:eventId` | — | มุมมองปฏิทินและรายละเอียดเหตุการณ์ |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | ฟีดและตัวอ่าน |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | การใช้งาน, ข้อมูลเชิงลึก, สด, คุณภาพ, สคริปต์ |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | การใช้งาน, ข้อมูลเชิงลึก, สด, คุณภาพ, สคริปต์ |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | หน้าการรันและการรันหนึ่งรายการ |
 | `/users/:login`, `/teams/:organization/:slug` | — | โปรไฟล์ผู้ใช้และทีม GitHub |
 | `/api-keys` | — | คีย์ API (เฉพาะ URL) |
 
 **เส้นทางการตั้งค่า** (`/settings` → `/settings/you/profile`):
 
 - **คุณ:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **เวิร์กสเปซ:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **เวิร์กสเปซ:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **เซิร์ฟเวอร์:** `connection`, `sso` *(ผู้ดูแลเซิร์ฟเวอร์)*, `providers` (`?adapter=`), `mcp` *(ผู้ดูแลเซิร์ฟเวอร์/ผู้ดูแลระบบ)*, `voice`, `rigs`, `sandbox`, `people` *(ผู้ดูแลเซิร์ฟเวอร์)*, `audit` *(ผู้ดูแลเซิร์ฟเวอร์/ผู้ดูแลระบบ)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## ดูเพิ่มเติม

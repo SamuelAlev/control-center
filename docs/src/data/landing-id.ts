@@ -155,11 +155,11 @@ export const id: LandingCopy = {
       {
         title: "Beralih akun",
         description:
-          "Pilih akun yang dapat digunakan tiap agen, lalu beralih di antaranya tanpa kehilangan konteks proses.",
+          "Tambahkan beberapa akun untuk satu penyedia, lalu beralih di antaranya tanpa kehilangan konteks run.",
         link: "Kelola penyedia model",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editor kumpulan akun Control Center yang menampilkan akun yang tersedia untuk agen.",
+        alt: "Editor kumpulan akun Control Center yang menampilkan akun dan rotasi sebuah penyedia.",
       },
       {
         title: "Kuota penggunaan",
@@ -189,13 +189,13 @@ export const id: LandingCopy = {
         alt: "Tampilan pemantauan Control Center yang menampilkan agen aktif dan wawasan proses.",
       },
       {
-        title: "Editor keahlian & agen",
+        title: "Model dan skill",
         description:
-          "Edit keahlian ruang kerja dan atur model, instruksi, serta izin setiap agen.",
+          "Pilih model dan upaya per percakapan, atur default ruang kerja, dan sunting skill ruang kerja.",
         link: "Kelola keahlian",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Editor keahlian dan pengaturan agen di Control Center.",
+        alt: "Editor skill Control Center dan pengaturan model.",
       },
     ],
     supporting: [
@@ -287,14 +287,14 @@ export const id: LandingCopy = {
       {
         question: "Seberapa besar kendaliku atas jalannya agen?",
         answer:
-          "Setiap percakapan dapat memakai Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas. Izin dan sandbox tetap membatasi tindakan yang boleh; permintaan persetujuan tanpa orang yang menyetujui ditolak. Batas anggaran lunak memperingatkan, batas keras menjeda, dan setiap jalan menyimpan log.",
+          "Setiap space dapat memakai Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas. Izin dan sandbox tetap membatasi tindakan yang diizinkan; permintaan persetujuan tanpa penyetuju ditolak. Anggaran bulanan ruang kerja dapat menahan run tanpa pengawasan saat mencapai batasnya; tujuan dan jadwal berhenti pada batas biayanya, dan setiap run menyimpan log.",
         links: [{ label: "Lihat kendalinya", href: "/id-ID/#boundaries" }],
       },
       {
         question:
-          "Apakah rencana Orchestrate mempekerjakan agen secara otomatis?",
+          "Apakah rencana memulai pekerjaan secara otomatis?",
         answer:
-          "Tidak. Orchestrate dapat meneliti dan mengusulkan peran, tiket anak, dan sebuah rencana, tetapi perekrutan menunggu persetujuan. Plan Studio terbuka dari baris rencana di percakapan asal; menugaskan tiket saja tidak memulai jalan.",
+          "Tidak. Dalam mode Rencana, agen melakukan riset dan menyerahkan rencana di percakapan, dan tidak ada yang berjalan sampai Anda menyetujuinya di sana; Anda juga dapat memperbaiki atau menolaknya. Penugasan tiket saja juga tidak memulai run.",
         links: [{ label: "Ikuti alur contoh", href: "/id-ID/#workflows" }],
       },
       {

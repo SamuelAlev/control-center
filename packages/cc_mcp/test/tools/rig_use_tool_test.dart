@@ -45,7 +45,10 @@ void main() {
     expect(rigs.budgets.single, RigBudgetPolicy.refuse);
     expect(rigs.opened.single.openedByUserId, isNull);
     expect(rigs.opened.single.forgeTokenScope, ForgeTokenScope.read);
-    expect(rigs.actors.single, const AgentPrincipal('a1'));
+    expect(
+      rigs.actors.single,
+      const AgentPrincipal(conversationId: 'conv-1'),
+    );
   });
 
   test('a full budget names only the idle machines of its own space', () async {
@@ -174,7 +177,11 @@ void main() {
       containsAll(['evaluate', 'tabs', 'network', 'cookies_clear']),
     );
     expect(props.keys, containsAll(['script', 'tab_id', 'limit']));
-    expect(props.keys, isNot(contains('caller_conversation_id')));
+    expect(
+      props.keys,
+      contains('caller_conversation_id'),
+    );
+    expect(props.keys, isNot(contains('agent_id')));
   });
 
   group('rig_list', () {
@@ -273,12 +280,15 @@ void main() {
         testRig(
           id: 'held',
           workspaceId: 'ws1',
-          controller: const AgentPrincipal('other-agent'),
+          controller: const AgentPrincipal(conversationId: 'conv-2'),
         ),
       );
       final live = await listed(RigListTool(rigs: rigs));
       expect(live.single['control'], 'agent');
-      expect(live.single['controlling_agent_id'], 'other-agent');
+      expect(live.single['controlling_agent'], {
+        'conversation_id': 'conv-2',
+        'you': false,
+      });
     });
   });
 }

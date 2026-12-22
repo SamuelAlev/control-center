@@ -9,23 +9,18 @@ import 'package:material_ui/material_ui.dart';
 
 final _t0 = DateTime.utc(2026, 11, 30, 12);
 
-Message _turn(String id, {int sec = 0, String agentId = 'agent-1'}) => Message(
+Message _turn(String id, {int sec = 0, String handle = 'main'}) => Message(
   id: id,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  senderId: agentId,
+  senderId: handle,
   senderType: SenderType.agent,
   content: 'Done.',
   messageType: MessageType.agentTurn,
   createdAt: _t0.add(Duration(seconds: sec)),
 );
 
-Message _wake(
-  String id, {
-  required int sec,
-  String? runId,
-  String agentId = 'agent-1',
-}) => Message(
+Message _wake(String id, {required int sec, String? runId}) => Message(
   id: id,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
@@ -37,18 +32,17 @@ Message _wake(
     'kind': 'wake',
     'wakeIds': ['w1'],
     'wakeReason': 'schedule',
-    'wakeAgentId': agentId,
     'wakeRunId': ?runId,
   },
   createdAt: _t0.add(Duration(seconds: sec)),
 );
 
-Message _finding(String id, {required int sec, String agentId = 'agent-1'}) =>
+Message _finding(String id, {required int sec, String handle = 'main'}) =>
     Message(
       id: id,
       spaceId: 'sp-1',
       conversationId: 'conv-1',
-      senderId: agentId,
+      senderId: handle,
       senderType: SenderType.agent,
       content: 'Bug title',
       messageType: MessageType.reviewNode,
@@ -112,31 +106,27 @@ void main() {
       expect(msgItems[1].collapseHeader, isFalse);
     });
 
-    test(
-      'falls back to wakeAgentId for legacy wake rows and leaves unpaired wakes',
-      () {
-        final items = buildFeedItems([
-          _wake('w-legacy', sec: 1, agentId: 'agent-1'),
-          _turn('t1', sec: 5, agentId: 'agent-1'),
-          _wake('w-orphan', sec: 10, runId: 'missing-run'),
-        ], suppressOldestSeparator: true);
+    test('a wake whose run is not in the feed stays its own row', () {
+      final items = buildFeedItems([
+        _turn('t1', sec: 5),
+        _wake('w-orphan', sec: 10, runId: 'missing-run'),
+      ], suppressOldestSeparator: true);
 
-        final msgItems = items.whereType<MessageItem>().toList();
-        expect(msgItems.map((i) => i.message.id), ['t1', 'w-orphan']);
-        expect(msgItems[0].wakeMessage?.id, 'w-legacy');
-      },
-    );
+      final msgItems = items.whereType<MessageItem>().toList();
+      expect(msgItems.map((i) => i.message.id), ['t1', 'w-orphan']);
+      expect(msgItems[0].wakeMessage, isNull);
+    });
 
     test('pairs reviewNodes to originating turn and folds legacy traces', () {
       final items = buildFeedItems([
-        _turn('t1', sec: 1, agentId: 'agent-1'),
-        _finding('f1', sec: 2, agentId: 'agent-1'),
+        _turn('t1', sec: 1),
+        _finding('f1', sec: 2),
         _legacyTrace(
           'tr1',
           sec: 3,
           text: '✅ 585f2ace marked this finding fixed: Patched it',
         ),
-        _finding('f2', sec: 4, agentId: 'agent-1'),
+        _finding('f2', sec: 4),
       ], suppressOldestSeparator: true);
 
       final msgItems = items.whereType<MessageItem>().toList();

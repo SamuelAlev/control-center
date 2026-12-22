@@ -2,7 +2,7 @@
 title: خطوات خط الأنابيب وأحداث النطاق
 description: أنواع الخطوات، ومكتبة العقد، و34 مفتاح جسم، وحالات التشغيل، وحقول الإعداد، وأحداث المشغّلات، ومتغيرات الحمولة.
 slug: ar-SA/دليل-المستخدم/مرجع/خطوات-خط-الأنابيب
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## أنواع الخطوات (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | تعيد مفتاح مسار؛ ولا تنطلق إلا الحافة الصادرة المطابقة لـ `routeKey`، وتتخطّى البقية |
 | `forEach` | تُجدوَل مثل `listen`؛ و`flow.forEach` يُرسل مرة واحدة بالموجّهات المدموجة للعناصر |
 | `terminal` | حارس الإكمال (يُضيفه المحرّر تلقائيًا) |
+| `resource` | تعريف تقرؤه خطوات أخرى (عقدة الوكيل). لا يُجدوَل أبدًا، ولا مشغّلات له، ولا صف تشغيل خطوة |
 
 ## مكتبة العقد
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | نشر تعليق على طلب السحب | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | المراجِع / مخصَّص / تجميع | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | السعي إلى هدف | `listen` | `goal.pursue` |
+| `agent.definition` | عقدة الوكيل | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | النشر في مساحة / إرسال إشعار | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | الموجّهات (التبديل / وجود الملف) | `router` | `pipeline.condition` |
-| `team.dispatch` | توزيع الفريق | `listen` | `team.dispatch` |
 | `human.gate` | بوابة الموافقة | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | لكل عنصر / استدعاء خط أنابيب فرعي | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | تنظيف أشجار العمل | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## مفاتيح إعداد أجسام الخطوات
 
 - **`pipeline.bashScript`:** `script`، و`outputKey`. تعمل في صندوق حماية نظام التشغيل المضيف (`<cc_root>/pipelines/<runId>/`)؛ و`GH_TOKEN` للقراءة فقط إن ضُبط `repo_full_name`؛ وتكتب `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، و`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. ينشر `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`، و`prompt`، و`outputKey`، و`outputSchema`، و`extras.{spaceId, conversationTitle, mode}`. يحصد `submit_output`، ويفشل عند `{{key}}` غير المحلول.
-- **`goal.pursue`:** `agentId`، و`prompt`، و`outputKey`، و`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. مُستثنى من مهلة التعليق البالغة 24 ساعة.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، و`extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. ينشر `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`، و`skills`، و`adapterId`، و`modelId`، و`effort`، و`label`). يُربط عبر منفذ الإخراج الوحيد له بمدخل الوكيل في العقد التي تشغّل الوكلاء؛ ولا يُوصَل بتدفق العمل أبدًا.
+- **`conversation.promptAgent`:** `agentRefs`، و`agent`، و`prompt`، و`outputKey`، و`outputSchema`، و`extras.{spaceId, conversationTitle, mode}`. يجمع `submit_output`، ويفشل عند `{{key}}` غير المحلول.
+- **`goal.pursue`:** `agentRefs`، و`agent`، و`prompt`، و`outputKey`، و`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. مُستثنى من مهلة التعليق البالغة 24 ساعة.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`، و`comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`، و`and`/`or`/`not` → `"true"`/`"false"`) أو `extras.switchKey` و`cases[]` و`default`.
 - **`prReview.comment`:** يقرأ `repo_full_name`، و`pr_number` (حمولة المشغّل فقط)، و`consolidated_findings` أو `extras.message` (مع تحييد إشارات `@`).
-- **`team.dispatch`:** `teamId`، و`prompt`، و`dispatchMode` (`allParallel` \| `manager`)، و`outputKey`، و`extras.spaceId`.
-- **`human.gate`:** `agentId`، و`prompt?`، و`outputKey` (الافتراضي `approval_decision`)، و`outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`، و`prompt`، و`extras.{iterableKey, itemKey, spaceId}`، و`outputKey` (إرسال واحد مدموج).
+- **`human.gate`:** `agentRefs`، و`agent`، و`prompt?`، و`outputKey` (الافتراضي `approval_decision`)، و`outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`، و`agent`، و`prompt`، و`extras.{iterableKey, itemKey, spaceId}`، و`outputKey` (إرسال واحد مدموج).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`، و`inputKeys`، و`outputKey` (دون استدعاء ذاتي).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** تنظّف أشجار العمل القديمة (`ticket_id`، أو `repo_full_name`+`pr_number`، أو `space_id`، أو مسح شامل)، وتنفّذ النسخ الاحتياطي والتقليم (`extras.retentionDays`، الافتراضي 30)، وتفهرس بـ tree-sitter، وتفحص المهارات.
-- **أجسام داخلية:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، و`orchestration.{markPhase, persistDeliverable, awaitApproval}`، و`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **أجسام داخلية:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، و`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## حالات التشغيل والخطوات والنتائج والإعدادات
 
-- **الحالات:** `Pending`، و`Queued` (حدّ التزامن)، و`Running`، و`Suspended` (حدّ 24 ساعة، باستثناء موافقات التنسيق والأهداف)، و`Completed`، و`Failed`، و`Skipped`، و`Cancelled`.
+- **الحالات:** `Pending`، و`Queued` (حدّ التزامن)، و`Running`، و`Suspended` (حدّ 24 ساعة، باستثناء الأهداف)، و`Completed`، و`Failed`، و`Skipped`، و`Cancelled`.
 - **منشئو `StepResult`:** `ok`، و`route(key)`، و`suspendUntilEvent(type)`، و`suspendUntilTasksComplete(ids)`، و`terminal`، و`failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`، و`script`، و`agentId`، و`teamId`، و`dispatchMode`، و`inputKeys`، و`repoIds`، و`outputKey`، و`label`، و`outputSchema`، و`reducer` (`append`، و`mergeLists`، و`mergeMaps`، و`sum`، و`override`)، و`retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، و`continueOnFail`، و`timeoutMs`، و`extras` (`runWhen`، و`failedOutput`، و`idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`، و`script`، و`agentRefs` (معرّفات عقد الوكيل المرتبطة، بالترتيب)، و`agent` (`PipelineAgentSpec` المضمّن)، و`inputKeys`، و`repoIds`، و`outputKey`، و`label`، و`outputSchema`، و`reducer` (`append`، و`mergeLists`، و`mergeMaps`، و`sum`، و`override`)، و`retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، و`continueOnFail`، و`timeoutMs`، و`extras` (`runWhen`، و`failedOutput`، و`idempotent: false`).
+- **حلّ الوكيل:** تحتاج العقدة التي تشغّل وكيلًا إلى عقدة وكيل مرتبطة واحدة على الأقل أو `agent` مضمّنًا (`agentMissing`)؛ ويجب أن تشير المرجعية إلى عقدة وكيل (`agentRefInvalid`). والتعليمات هي المطالبات المرتبطة بترتيب الربط، ثم المضمّنة؛ والمهارات اتحادها (وإن لم يُضبط شيء تُتاح كل المهارات)؛ والنموذج والجهد هما المضمّنان، وإلا فأول عقدة مرتبطة تضبطهما، وإلا الافتراضي لمساحة العمل.
 
 ## أحداث النطاق للمشغّلات (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **طلبات السحب** | فُتح PR خارجي | `ExternalPrDetected` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `author` |
 | | نُشر PR | `PullRequestPublished` | `pr_id`، `repo_owner`، `repo_name` |
 | | تغيّرت حالة PR *(قابلة للتصفية)* | `PullRequestStatusChanged` | `status`؛ `pr_id`، `repo_full_name`، `pr_number` |
-| | دُمج PR | `PrMerged` | `pr_id`، `agent_id` |
+| | دُمج PR | `PrMerged` | `pr_id` |
 | | تغيّر رأس PR | `PrHeadChanged` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `previous_head_sha`، `head_sha` |
 | | صارت المراجعة قديمة | `ReviewBecameStale` | `space_id`، `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `reviewed_head_sha`، `head_sha` |
 | **التذاكر** | أُنشئت تذكرة | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## انظر أيضًا
 
 - [خطوط الأنابيب والمشغّلات](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إنشاء-خط-أنابيب/)
-- [التذاكر وخطوط الأنابيب والتنسيق](/ar-SA/دليل-المستخدم/مفاهيم/تذاكر/)
-- [تهيئة الوكيل ودورة حياة التذكرة](/ar-SA/دليل-المستخدم/مرجع/تهيئة-الوكيل/)
+- [التذاكر وخطوط الأنابيب والمحادثات الفرعية](/ar-SA/دليل-المستخدم/مفاهيم/تذاكر/)
+- [إعدادات التشغيل والمحادثات الفرعية ودورة حياة التذكرة](/ar-SA/دليل-المستخدم/مرجع/تهيئة-الوكيل/)

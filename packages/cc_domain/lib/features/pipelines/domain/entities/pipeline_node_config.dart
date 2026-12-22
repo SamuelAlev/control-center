@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart'
     show PipelineStepDefinition;
 import 'package:collection/collection.dart';
@@ -17,7 +18,14 @@ class PipelineNodeConfig {
     return PipelineNodeConfig(
       prompt: json['prompt'] as String?,
       script: json['script'] as String?,
-      agentId: json['agentId'] as String?,
+      agentRefs:
+          (json['agentRefs'] as List?)?.whereType<String>().toList() ??
+          const [],
+      agent: json['agent'] is Map
+          ? PipelineAgentSpec.fromJson(
+              (json['agent'] as Map).cast<String, dynamic>(),
+            )
+          : null,
       inputKeys: (json['inputKeys'] as List?)?.cast<String>() ?? const [],
       repoIds: (json['repoIds'] as List?)?.cast<String>() ?? const [],
       outputKey: json['outputKey'] as String?,
@@ -31,8 +39,6 @@ class PipelineNodeConfig {
           : null,
       continueOnFail: json['continueOnFail'] as bool? ?? false,
       timeoutMs: (json['timeoutMs'] as num?)?.toInt(),
-      teamId: json['teamId'] as String?,
-      dispatchMode: json['dispatchMode'] as String?,
       extras: (json['extras'] as Map?)?.cast<String, dynamic>() ?? const {},
     );
   }
@@ -41,7 +47,8 @@ class PipelineNodeConfig {
   const PipelineNodeConfig({
     this.prompt,
     this.script,
-    this.agentId,
+    this.agentRefs = const [],
+    this.agent,
     this.inputKeys = const [],
     this.repoIds = const [],
     this.outputKey,
@@ -51,8 +58,6 @@ class PipelineNodeConfig {
     this.retryPolicy,
     this.continueOnFail = false,
     this.timeoutMs,
-    this.teamId,
-    this.dispatchMode,
     this.extras = const {},
   });
 
@@ -71,10 +76,15 @@ class PipelineNodeConfig {
   /// the PR branch, running a build, kicking off `gh` commands).
   final String? script;
 
-  /// Workspace-scoped agent id (UUID) this node dispatches. The body
-  /// fetches the agent directly via the repository — no role/skill
-  /// matching, no name lookups. Required for prompt-based nodes.
-  final String? agentId;
+  /// The Agent nodes (step ids of `agent.definition` steps) this node runs,
+  /// in link order. Read by the nodes that run an agent; see
+  /// `resolvePipelineStepAgent` for how they combine with [agent].
+  final List<String> agentRefs;
+
+  /// On an Agent node: its definition. On a node that runs an agent: the
+  /// inline "Define here" block, combined with [agentRefs]. Null on every
+  /// other node.
+  final PipelineAgentSpec? agent;
 
   /// State keys this node consumes as input. Used both for `{{key}}`
   /// substitution and to surface dependencies in the editor.
@@ -128,15 +138,6 @@ class PipelineNodeConfig {
   /// retry policy). Null means no timeout.
   final int? timeoutMs;
 
-  /// For `team.dispatch` nodes: the workspace-scoped team id to dispatch.
-  /// Mutually exclusive with [agentId].
-  final String? teamId;
-
-  /// For `team.dispatch` nodes: how the team executes —
-  /// `allParallel` (one task per member, suspend until all complete),
-  /// `sequential`, or `manager` (dispatch the leader with delegation).
-  final String? dispatchMode;
-
   /// Free-form extras for body-specific config (e.g. clone target path
   /// override, comment template). Round-trips through JSON unchanged.
   final Map<String, dynamic> extras;
@@ -144,9 +145,8 @@ class PipelineNodeConfig {
   /// The existing conversation this node's agents must work in, when the node
   /// names one (`extras['spaceId']`).
   ///
-  /// Generated orchestration / plan pipelines set it to the room the plan was
-  /// authored in, so the work streams back where the operator is already
-  /// watching. Null (the default) means the step gets its own hidden
+  /// A pipeline sets it to run the node in a room the operator is already
+  /// watching, so the work streams back there. Null (the default) means the step gets its own hidden
   /// conversation.
   String? get spaceId {
     final raw = extras['spaceId'];
@@ -195,7 +195,7 @@ class PipelineNodeConfig {
   /// `chat` / `review` / `plan`), or null to inherit the body's default.
   ///
   /// Note the KEY: a node that writes any other spelling is silently ignored,
-  /// which is how a generated orchestration step ends up read-only.
+  /// which is how a step ends up read-only.
   ///
   /// Mode belongs to a conversation. On the node that OPENS a room
   /// (`messaging.createSpace`) it is the mode of the room's standing
@@ -244,8 +244,11 @@ class PipelineNodeConfig {
     if (script != null) {
       json['script'] = script;
     }
-    if (agentId != null) {
-      json['agentId'] = agentId;
+    if (agentRefs.isNotEmpty) {
+      json['agentRefs'] = agentRefs;
+    }
+    if (agent != null) {
+      json['agent'] = agent!.toJson();
     }
     if (inputKeys.isNotEmpty) {
       json['inputKeys'] = inputKeys;
@@ -274,23 +277,20 @@ class PipelineNodeConfig {
     if (timeoutMs != null) {
       json['timeoutMs'] = timeoutMs;
     }
-    if (teamId != null) {
-      json['teamId'] = teamId;
-    }
-    if (dispatchMode != null) {
-      json['dispatchMode'] = dispatchMode;
-    }
     if (extras.isNotEmpty) {
       json['extras'] = extras;
     }
     return json;
   }
 
-  /// Returns a new config with the given fields overridden.
+  /// Returns a new config with the given fields overridden; [clearAgent]
+  /// removes [agent].
   PipelineNodeConfig copyWith({
     String? prompt,
     String? script,
-    String? agentId,
+    List<String>? agentRefs,
+    PipelineAgentSpec? agent,
+    bool clearAgent = false,
     List<String>? inputKeys,
     List<String>? repoIds,
     String? outputKey,
@@ -300,14 +300,13 @@ class PipelineNodeConfig {
     StepRetryPolicy? retryPolicy,
     bool? continueOnFail,
     int? timeoutMs,
-    String? teamId,
-    String? dispatchMode,
     Map<String, dynamic>? extras,
   }) {
     return PipelineNodeConfig(
       prompt: prompt ?? this.prompt,
       script: script ?? this.script,
-      agentId: agentId ?? this.agentId,
+      agentRefs: agentRefs ?? this.agentRefs,
+      agent: clearAgent ? null : agent ?? this.agent,
       inputKeys: inputKeys ?? this.inputKeys,
       repoIds: repoIds ?? this.repoIds,
       outputKey: outputKey ?? this.outputKey,
@@ -317,8 +316,6 @@ class PipelineNodeConfig {
       retryPolicy: retryPolicy ?? this.retryPolicy,
       continueOnFail: continueOnFail ?? this.continueOnFail,
       timeoutMs: timeoutMs ?? this.timeoutMs,
-      teamId: teamId ?? this.teamId,
-      dispatchMode: dispatchMode ?? this.dispatchMode,
       extras: extras ?? this.extras,
     );
   }
@@ -329,7 +326,8 @@ class PipelineNodeConfig {
       other is PipelineNodeConfig &&
           prompt == other.prompt &&
           script == other.script &&
-          agentId == other.agentId &&
+          const DeepCollectionEquality().equals(agentRefs, other.agentRefs) &&
+          agent == other.agent &&
           const DeepCollectionEquality().equals(inputKeys, other.inputKeys) &&
           const DeepCollectionEquality().equals(repoIds, other.repoIds) &&
           outputKey == other.outputKey &&
@@ -342,15 +340,14 @@ class PipelineNodeConfig {
           retryPolicy == other.retryPolicy &&
           continueOnFail == other.continueOnFail &&
           timeoutMs == other.timeoutMs &&
-          teamId == other.teamId &&
-          dispatchMode == other.dispatchMode &&
           const DeepCollectionEquality().equals(extras, other.extras);
 
   @override
   int get hashCode => Object.hashAll([
     prompt,
     script,
-    agentId,
+    const DeepCollectionEquality().hash(agentRefs),
+    agent,
     const DeepCollectionEquality().hash(inputKeys),
     const DeepCollectionEquality().hash(repoIds),
     outputKey,
@@ -360,8 +357,6 @@ class PipelineNodeConfig {
     retryPolicy,
     continueOnFail,
     timeoutMs,
-    teamId,
-    dispatchMode,
     const DeepCollectionEquality().hash(extras),
   ]);
 }
@@ -423,7 +418,9 @@ class StepRunCondition {
     if (authored != null && authored.isNotEmpty) {
       return authored;
     }
-    final wanted = allowed.map((v) => v == null ? 'not set' : '"$v"').join(', ');
+    final wanted = allowed
+        .map((v) => v == null ? 'not set' : '"$v"')
+        .join(', ');
     final got = value == null ? 'not set' : '"$value"';
     return 'Runs only when "$key" is $wanted. It was $got.';
   }

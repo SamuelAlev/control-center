@@ -1,6 +1,5 @@
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/memory/presentation/widgets/confidence_meter.dart';
 import 'package:control_center/features/memory/presentation/widgets/knowledge_graph_data.dart'
@@ -17,7 +16,6 @@ MemoryFact _fact({
   String content = 'User likes dark theme.',
   double confidence = 1.0,
   String? supersededBy,
-  AgentRole? authoredByRole,
 }) {
   return MemoryFact(
     id: 'fact-1',
@@ -27,7 +25,6 @@ MemoryFact _fact({
     content: content,
     confidence: confidence,
     supersededBy: supersededBy,
-    authoredByRole: authoredByRole,
     createdAt: DateTime(2026, 6, 1),
     updatedAt: DateTime(2026, 6, 1),
   );
@@ -36,7 +33,6 @@ MemoryFact _fact({
 MemoryPolicy _policy({
   String domain = 'preferences',
   String rule = 'Only allow coder role.',
-  AgentRole? requiredRole,
   bool active = true,
 }) {
   return MemoryPolicy(
@@ -44,7 +40,6 @@ MemoryPolicy _policy({
     workspaceId: 'ws-1',
     domain: domain,
     rule: rule,
-    requiredRole: requiredRole,
     active: active,
     createdAt: DateTime(2026, 6, 1),
     updatedAt: DateTime(2026, 6, 1),
@@ -171,19 +166,10 @@ void main() {
       expect(find.text('Superseded'), findsOneWidget);
     });
 
-    testWidgets('shows confidence and the authoring role', (tester) async {
-      await _pump(
-        tester,
-        _factNode(_fact(confidence: 0.75, authoredByRole: AgentRole.coder)),
-      );
+    testWidgets('shows confidence and no authoring role', (tester) async {
+      await _pump(tester, _factNode(_fact(confidence: 0.75)));
 
       expect(find.byType(ConfidenceMeter), findsOneWidget);
-      expect(find.text('Coder'), findsOneWidget);
-    });
-
-    testWidgets('leaves out the role when nobody is known', (tester) async {
-      await _pump(tester, _factNode(_fact()));
-
       expect(find.text('Role'), findsNothing);
     });
 
@@ -211,20 +197,15 @@ void main() {
   });
 
   group('policy', () {
-    testWidgets('renders its rule, role and bare domain', (tester) async {
+    testWidgets('renders its rule and bare domain', (tester) async {
       await _pump(
         tester,
         _policyNode(
-          _policy(
-            rule: 'Deny access for QA role.',
-            requiredRole: AgentRole.qa,
-            domain: 'security',
-          ),
+          _policy(rule: 'Deny access for QA role.', domain: 'security'),
         ),
       );
 
       expect(_rendered('Deny access for QA role.'), findsWidgets);
-      expect(find.text('QA'), findsOneWidget);
       expect(find.text('security'), findsOneWidget);
     });
 

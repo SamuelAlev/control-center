@@ -1,7 +1,11 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/code_graph/domain/repositories/code_graph_repository.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document_repository.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_graph_mermaid.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
 import 'package:cc_domain/features/governance/domain/services/artifact_document_codec.dart';
@@ -9,12 +13,8 @@ import 'package:cc_domain/features/governance/domain/value_objects/artifact_bloc
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/value_objects/plan_annotations.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
-import 'package:cc_domain/features/plan_studio/domain/services/plan_graph_mermaid.dart';
-import 'package:cc_domain/features/plan_studio/domain/value_objects/plan_graph.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:uuid/uuid.dart';
 
 /// The plan-mode output contract (PRD 17 §8): the Planner emits a typed [PlanDocument]
@@ -40,7 +40,7 @@ class SubmitPlanTool extends McpTool {
   final PlanDocumentRepository _plans;
 
   /// Posts the plan bubble into the authoring conversation. Null skips it (the
-  /// plan still lands in Plan Studio, it is just not announced).
+  /// plan is still stored, it is just not announced).
   final MessagingRepository? _messaging;
 
   /// Snapshots the plan as a versioned work product (PRD 09 §8: "plan artifacts
@@ -58,10 +58,10 @@ class SubmitPlanTool extends McpTool {
   @override
   String get name => 'submit_plan';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The run is the caller's own: its conversation and handle come from the
+  /// run's attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   /// Not for scripts: it leaves plan mode (see [McpTool.scriptCallable]).
   @override
@@ -70,21 +70,19 @@ class SubmitPlanTool extends McpTool {
   @override
   String get description =>
       'Submit your plan as a typed dependency graph (plan mode\'s output '
-      'contract). The plan opens in Plan Studio where the operator reviews, '
-      'edits, estimates and approves it — execution starts only after '
-      'approval. Nodes with no dependencies run in parallel. Cite provenance '
-      'on every node (which file/symbol/fact motivated it). After submitting, '
-      'STOP and wait; to replace the plan, call submit_plan again.';
+      'contract). The plan shows in this conversation, where the person '
+      'approves or rejects it; once approved, you carry it out here, with a '
+      'new run. Nodes with no dependencies can run in parallel. Cite '
+      'provenance on every node (which file/symbol/fact motivated it). After '
+      'submitting, STOP and wait; to replace the plan, call submit_plan '
+      'again.';
 
   @override
   Map<String, dynamic> get inputSchema => {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (resolves the active run).',
-      },
+      ...callerAgentProperties,
       'goal': {
         'type': 'string',
         'description': 'What the plan achieves — the ask, restated.',
@@ -106,7 +104,7 @@ class SubmitPlanTool extends McpTool {
         'items': {'type': 'object'},
       },
     },
-    'required': ['workspace_id', 'agent_id', 'goal', 'nodes'],
+    'required': ['workspace_id', 'goal', 'nodes'],
   };
 
   @override
@@ -122,19 +120,22 @@ class SubmitPlanTool extends McpTool {
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'];
-    if (agentId is! String || agentId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: agent_id');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
     final goal = arguments['goal'];
     if (goal is! String || goal.trim().isEmpty) {
       return CallResult.error('Missing or invalid argument: goal');
     }
 
-    final run = await _runLogs.activeRunForAgent(workspaceId, agentId);
+    final run = await _runLogs.activeRunFor(
+      workspaceId: workspaceId,
+      conversationId: caller.conversationId,
+    );
     if (run == null) {
       return CallResult.error(
-        'No active run found for agent $agentId — submit_plan applies to the '
+        'No active run found for you — submit_plan applies to the '
         'conversation your current run is working in.',
       );
     }
@@ -193,21 +194,18 @@ class SubmitPlanTool extends McpTool {
       workspaceId,
       conversationId,
     );
-    if (previous != null &&
-        (previous.status == PlanDocumentStatus.proposed ||
-            previous.status == PlanDocumentStatus.draft)) {
-      await _plans.upsert(
-        previous.copyWith(
-          status: PlanDocumentStatus.superseded,
-          updatedAt: now,
-        ),
+    if (previous != null && previous.status == PlanDocumentStatus.proposed) {
+      await _plans.setStatus(
+        workspaceId,
+        previous.id,
+        from: {PlanDocumentStatus.proposed},
+        to: PlanDocumentStatus.superseded,
       );
     }
     final doc = PlanDocument(
       id: _uuid.v4(),
       workspaceId: workspaceId,
       conversationId: conversationId,
-      agentId: agentId,
       goal: goal.trim(),
       graph: graph,
       clarifications: clarifications,
@@ -232,17 +230,20 @@ class SubmitPlanTool extends McpTool {
               '${graph.nodes.length == 1 ? 'step' : 'steps'}'
               '${doc.revision > 1 ? ' (revision ${doc.revision})' : ''}. '
               'Review and approve to run it.',
-          senderId: agentId,
+          senderId: caller.conversationId,
           senderType: 'agent',
           messageType: 'plan',
           metadata: {'planId': doc.id, 'revision': doc.revision},
           id: _uuid.v4(),
         );
       } on Object catch (_) {
-        // Swallowed on purpose — the plan exists and Plan Studio shows it.
+        // Swallowed on purpose — the plan exists and its tab shows it.
       }
     }
-    await _snapshotAsWorkProduct(doc, agentId);
+    await _snapshotAsWorkProduct(
+      doc,
+      AgentPrincipal(conversationId: caller.conversationId).id,
+    );
 
     return CallResult.success(
       jsonEncode({
@@ -250,7 +251,7 @@ class SubmitPlanTool extends McpTool {
         'revision': doc.revision,
         'status': 'pending_review',
         'message':
-            'Plan submitted — the operator reviews it in Plan Studio. '
+            'Plan submitted — the person reviews it in this conversation. '
             'Stop here; execution starts only after approval.',
       }),
     );
@@ -261,7 +262,7 @@ class SubmitPlanTool extends McpTool {
   ///
   /// A code-graph symbol id is `hash(workspace | repo | file | qualifiedName)` —
   /// deterministic and unreadable. The schema asks for a `label` and agents
-  /// routinely omit it, which surfaced in Plan Studio as a `symbol:<hash>` chip
+  /// routinely omit it, which surfaced in the plan as a `symbol:<hash>` chip
   /// that told the operator nothing. The server owns the symbol table, so it
   /// resolves the name ONCE here, at write time, rather than every client
   /// re-resolving it per chip forever (a client cannot: the id is opaque and
@@ -338,7 +339,7 @@ class SubmitPlanTool extends McpTool {
   /// The body is a typed block document: the goal as markdown, the graph as a
   /// mermaid diagram and the nodes as a table. Best-effort — a snapshot failure
   /// must never lose an already-persisted plan.
-  Future<void> _snapshotAsWorkProduct(PlanDocument doc, String agentId) async {
+  Future<void> _snapshotAsWorkProduct(PlanDocument doc, String author) async {
     final repo = _workProducts;
     if (repo == null) {
       return;
@@ -387,7 +388,6 @@ class SubmitPlanTool extends McpTool {
             id: productId,
             workspaceId: doc.workspaceId,
             ticketId: doc.conversationId,
-            agentId: agentId,
             title: 'Plan: ${doc.goal}',
             artifactType: WorkProductType.plan,
             currentRevisionId: revisionId,
@@ -410,7 +410,7 @@ class SubmitPlanTool extends McpTool {
               ? null
               : priorRevisions.last.id,
           authorType: 'agent',
-          authorId: agentId,
+          authorId: author,
           summary: 'Plan revision ${doc.revision}',
           createdAt: now,
         ),
@@ -421,7 +421,7 @@ class SubmitPlanTool extends McpTool {
         );
       }
     } on Object catch (_) {
-      // The plan exists and Plan Studio shows it; the snapshot is additive.
+      // The plan exists and its tab shows it; the snapshot is additive.
     }
   }
 }

@@ -96,6 +96,7 @@ for sym in cc_inference_abi_version cc_inference_last_error cc_string_destroy \
            cc_embedder_create cc_embedder_run cc_embedder_destroy \
            cc_asr_create_whisper cc_asr_create_transducer cc_asr_transcribe cc_asr_destroy \
            cc_vad_create cc_vad_accept cc_vad_front cc_vad_destroy \
+           cc_denoise_create cc_denoise_run cc_denoise_flush cc_denoise_destroy \
            cc_diar_create cc_diar_process cc_diar_segments_destroy cc_diar_destroy \
            cc_spk_create cc_spk_dim cc_spk_compute cc_spk_destroy; do
   exported | grep -x "${prefix}${sym}" >/dev/null || die "built $LIB is missing the $sym symbol"

@@ -68,21 +68,25 @@ class HarnessSystemPromptBuilder {
 
   /// Builds the parts for a run rooted at [workingDirectory] in [workspaceId].
   ///
-  /// [agentConfigDir] is the agent's global config dir (a skill-scan base);
+  /// [skillPicks] is the run's skill selection as scanner picks
+  /// (`SkillSelection.picks`): the index lists only the skills they name
+  /// (null lists every skill the working directory holds). [skillBases] are
+  /// the repository checkouts a pick is pinned to, scanned after the working
+  /// directory.
   /// [coAuthorTrailers] are the `Co-Authored-By:` lines a real run's commits
   /// end with, one per line: empty when it credits nobody, and on the
   /// inspection path, where no run is in play.
   ///
   /// [permittedLinkRoots] are the server-managed directories whose symlinks the
   /// loaders may follow. Without them the overlay cwd yields nothing at all:
-  /// its `AGENTS.md` and its attached skills are both symlinks, and a
-  /// `followLinks: false` listing types a symlink as neither `File` nor
-  /// `Directory`. Pass the agent config dir, the workspace `skills/` dir and
-  /// the space's `repos/` dir.
+  /// its offered skills are symlinks, and a `followLinks: false` listing
+  /// types a symlink as neither `File` nor `Directory`. Pass the workspace
+  /// `skills/` dir and the space's `repos/` dir.
   Future<HarnessSystemPromptParts> build({
     required String workspaceId,
     required String workingDirectory,
-    String? agentConfigDir,
+    List<HarnessSkillPick>? skillPicks,
+    List<String> skillBases = const [],
     String coAuthorTrailers = '',
     List<String> permittedLinkRoots = const [],
     void Function(String message)? onWarning,
@@ -95,7 +99,7 @@ class HarnessSystemPromptBuilder {
       'You are a capable coding agent running inside Control Center. '
       'Use the available tools to read, search, edit and run code to '
       'accomplish the task. Prefer the MCP tools (memory, messaging, '
-      'tickets, agents, PRs) for orchestration and the built-in tools '
+      'tickets, sub-agents, PRs) for orchestration and the built-in tools '
       '(`read`, `write`, `edit`, `bash`, `search`, `find`) for the '
       'filesystem. Work in the current directory. Be concise and report '
       'what you did. Questions to the operator go through `ask_user` — '
@@ -148,20 +152,19 @@ class HarnessSystemPromptBuilder {
 
     // Skills: autoload frontmatter; the agent reads the SKILL.md body on
     // demand.
-    var skills = const <HarnessSkillInfo>[];
+    var found = const <HarnessSkillInfo>[];
     try {
-      skills = await const HarnessSkillScanner().scan([
-        agentConfigDir,
+      found = await HarnessSkillScanner(only: skillPicks).scan([
         workingDirectory,
+        ...skillBases,
       ], permittedLinkRoots: permittedLinkRoots);
     } on Object catch (e) {
       onWarning?.call('DispatchSession: skill scan failed: $e');
     }
-
     return HarnessSystemPromptParts(
       baseInstructions: buffer.toString(),
       agentsMdFiles: agentsMdFiles,
-      skills: skills,
+      skills: found,
     );
   }
 }

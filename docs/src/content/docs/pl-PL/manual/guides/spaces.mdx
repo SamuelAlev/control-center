@@ -1,8 +1,8 @@
 ---
 title: Przestrzenie i rozmowy
-description: Twórz pokoje dla ludzi i agentów, rozmawiaj, kieruj działającymi agentami, wspominaj członków zespołu przez @ i rozgałęziaj rozmowy.
+description: Twórz pokoje dla ludzi i agentów, rozmawiaj, kieruj działającymi agentami, prowadź pamięć przestrzeni, wspominaj członków zespołu i rozgałęziaj rozmowy.
 slug: pl-PL/podrecznik/poradniki/przestrzenie
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Pokój, w którym Ty, Twoi współpracownicy i agenci AI pracujecie razem nad jednym tematem, to **przestrzeń**. Jeśli dołączysz repozytoria, przestrzeń dostaje własną, odizolowaną kopię każdego repozytorium (wyciągniętą do `repos/<name>/`), dzięki czemu agenci nigdy nie dotykają Twoich lokalnych plików. Pozostaw repozytoria odznaczone przy pracy niekodowej, na przykład przy specyfikacjach, badaniach lub planowaniu.
@@ -10,7 +10,7 @@ Pokój, w którym Ty, Twoi współpracownicy i agenci AI pracujecie razem nad je
 ## Utwórz przestrzeń
 
 1. Kliknij **+** obok **Przestrzenie** na pasku bocznym.
-2. Nazwij przestrzeń, opcjonalnie dodaj agentów i wybierz **Folder**.
+2. Nazwij przestrzeń i opcjonalnie wybierz **Folder**.
 3. W sekcji **Repozytoria do uwzględnienia** zostaw repozytoria potrzebne temu tematowi (wszystkie są domyślnie zaznaczone; odznacz wszystkie dla ogólnego pokoju).
 4. Kliknij **Utwórz**.
 
@@ -29,9 +29,9 @@ Wpisz w polu wiadomości i naciśnij Enter.
 - **Polecenia z ukośnikiem:** wpisz `/`, aby zobaczyć `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` i inne. Zobacz [Polecenia z ukośnikiem, skróty i trasy](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/).
 - **Edycja wysłanej wiadomości:** najedź na wiadomość, aby ją edytować. Wybierz **Przywróć do tamtego miejsca**, aby cofnąć wiadomości i zmiany w plikach (do cofnięcia), albo **Wyślij jako nową wiadomość**.
 
-Gdy agent już działa, zwykły tekst zamienia się w kolejkową **kartę kierowania**, wstrzykniętą na granicy następnej tury. Kliknij **Kieruj**, aby wysłać ją przed innymi kartami, albo **Zatrzymaj i wyślij** (gdy żaden agent nie może przyjąć kierowania), aby zatrzymać i wysłać od razu. Wiadomości zawierające `@mention` albo zaczynające się od `/` nigdy nie kierują; zawsze są wysyłane normalnie.
+Każda wiadomość, którą wyślesz, trafia do agenta rozmowy, w której piszesz, na modelu tej rozmowy (zobacz [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)). Gdy agent już działa, zwykły tekst zamienia się w kolejkową **kartę kierowania**, wstrzykniętą na granicy następnej tury. Kliknij **Kieruj**, aby wysłać ją przed innymi kartami, albo **Zatrzymaj i wyślij** (gdy uruchomienie nie może przyjąć kierowania), aby zatrzymać je i wysłać od razu. Wiadomości zaczynające się od `/` nigdy nie kierują.
 
-Aby zatrzymać wszystkich agentów w rozmowie, wyczyść pole wiadomości i kliknij przycisk **stop**. Aby zatrzymać jednego, użyj jego karty aktywności albo **Obserwowalność → Na żywo**. Zatrzymanie wstrzymuje oczekujące karty kierowania (**Wyślij wstrzymane wiadomości**) i wybudzenia (kliknij znacznik wybudzeń w nagłówku albo **Wznów wszystkie** w **Ogólne → Wybudzenia**).
+Aby zatrzymać agenta rozmowy, wyczyść pole wiadomości i kliknij przycisk **zatrzymania**: jego uruchomienie się zatrzymuje, podobnie jak uruchomienia każdej działającej albo oczekującej w kolejce [rozmowy podrzędnej](/pl-PL/podrecznik/poradniki/agenci-rownolegle/) pod nią; każda rozmowa podrzędna pozostaje bezczynna, z tym, co wie. Aby zatrzymać jedną rozmowę podrzędną, użyj **Zatrzymaj** w jej wierszu w sekcji **Agenci** panelu **Ogólne** albo przycisku zatrzymania w jej karcie (zobacz [Zatrzymaj lub zamknij rozmowę podrzędną](/pl-PL/podrecznik/poradniki/agenci-rownolegle/#zatrzymaj-lub-zamknij-rozmowę-podrzędną)). Zatrzymanie wstrzymuje oczekujące karty kierowania (**Wyślij wstrzymane wiadomości**) i wybudzenia (kliknij znacznik wybudzeń w nagłówku albo **Wznów wszystkie** w **Ogólne → Wybudzenia**). Wybudzenia, które przyjdą po zatrzymaniu, też są wstrzymywane. Twoja następna wiadomość w rozmowie zabiera to, co zatrzymanie wstrzymało, w tym raporty rozmów podrzędnych, do swojego uruchomienia; możesz też je wznowić.
 
 ### Zatwierdzenia i pytania
 
@@ -43,48 +43,74 @@ Aby zatrzymać wszystkich agentów w rozmowie, wyczyść pole wiadomości i klik
 
 W uruchomieniu, które rozpocząłeś, możesz poprosić zwykłym językiem: *„utwórz prywatną przestrzeń na refaktoryzację rozliczeń z api-server”*, albo poprosić o zmianę nazwy lub archiwizację przestrzeni, zatrzymanie lub wznowienie uruchomień albo zarządzanie potokami i harmonogramami. Agent działa z Twoimi uprawnieniami i prosi o zatwierdzenie (usuwanie lub zmiana nienadzorowanych automatyzacji zawsze pyta za każdym razem, bez opcji 8-godzinnej).
 
-## Wzmianki @ dla agentów i członków zespołu
+## Zachowaj pamięć przestrzeni
 
-Wpisz `@`, aby uzupełnić agentów lub członków zespołu, albo wpisz nazwę bezpośrednio:
+Przestrzeń ma jedną **pamięć**: krótki tekst Markdown oraz dołączone zgłoszenia i dokumenty. Każde uruchomienie w przestrzeni czyta ją przed startem, w każdej rozmowie, więc to, czego nauczy się jedna rozmowa, dociera do następnej.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Otwórz kartę **Pamięć** przestrzeni (obok **Notatki** i **Artefakty**) i kliknij **Napisz pamięć** albo **Edytuj**, gdy ma już tekst.
+2. Zapisz decyzje, konwencje, gdzie co się znajduje i otwarte pytania w tym samym edytorze Markdown co dokumenty (pasek formatowania, bloki `/` oraz widoki edycji, podziału i podglądu), a potem kliknij **Zapisz**; wcześniej nic nie jest zapisywane. Do 65 536 znaków, liczonych w edytorze; uruchomienie czyta pierwsze 12 000.
+3. Kliknij **Załącz** i wybierz do 20 zgłoszeń albo dokumentów obszaru roboczego. Uruchomienie widzi tytuł, stan i krótki fragment każdego z nich. Kliknij załącznik, aby go otworzyć; osoby, które mogą edytować pamięć, mogą go też usunąć.
 
-- **Agenci:** wspomniani agenci automatycznie dołączają do przestrzeni i działają równolegle. Bez `@mention` Control Center wybiera ostatniego odpowiadającego, właściciela rozmowy albo pierwszego agenta najwyższego poziomu.
-- **Dopasowanie nazw:** dokładne lub prefiksowe, bez rozróżniania wielkości liter (`@arch` pasuje do `architect`). Wzmianki w polu wiadomości kończą się na myślnikach, kropkach lub spacjach, więc nazywaj agentów jednym słowem albo z podkreślnikami. Samo `@alice` bez zadania niczego nie uruchamia.
-- **Członkowie zespołu:** każdy `@token`, który nie pasuje do agenta, powiadamia tego członka obszaru roboczego bez uruchamiania agenta.
-- **Wzmianki między agentami:** gdy tura agenta zakończy się bez błędu, do trzech dokładnych wzmianek `@mentions` (z zachowaniem myślników) wybudza tych agentów z limitem głębokości 3 i bez cykli (`A → B → A`). Do niezawodnego przekazywania poza przestrzenią agenci używają `send_to_agent`, `ask_agent` albo `delegate_task`.
+- **Kto może ją zmienić:** każdy, kto może pisać w przestrzeni. Inni czytają ją z adnotacją *Możesz czytać tę pamięć, ale nie zmieniać jej.* Agenci utrzymują ją w aktualności przez `update_space_memory`, `attach_to_space_memory` i `detach_from_space_memory`, w ramach zabezpieczeń przestrzeni. Uruchomienie, które działa w imieniu nikogo, na przykład to, które wystartował harmonogram albo webhook, może czytać pamięć, ale jej nie zmieniać.
+- **Załączniki:** Ty i uruchomienie widzicie załącznik tylko wtedy, gdy Ty (albo osoba, w imieniu której działa uruchomienie) możesz czytać zgłoszenie lub dokument; w przeciwnym razie osobom, które mogą edytować pamięć, pokazuje się jako **Niedostępne dla ciebie**, aby mogły go usunąć, a pozostałym osobom nie pokazuje się wcale. Usunięty pokazuje się jako **Usunięte albo w koszu**.
+- **Konflikty:** jeśli ktoś zapisał pamięć, gdy Ty ją edytowałeś, Twój zapis zostaje odrzucony, a karta pokazuje **Zapisana wersja** obok **Twój szkic**. Kliknij **Wczytaj zapisaną wersję**, aby porzucić swój szkic, albo **Zapisz mój szkic zamiast niej**.
+
+Usunięcie przestrzeni usuwa jej pamięć. Wiedza dla całego obszaru roboczego należy do [pamięci obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/#przegląd-i-korygowanie-pamięci-obszaru-roboczego).
+
+## Wzmiankuj członków zespołu
+
+Wpisz `@`, aby wspomnieć członka obszaru roboczego. Taka osoba dostaje powiadomienie; wzmianka nie uruchamia żadnego uruchomienia. Agent rozmowy odpowiada na każdą wiadomość i sam przekazuje pracę [rozmowom podrzędnym](/pl-PL/podrecznik/poradniki/agenci-rownolegle/).
 
 ## Rozmowy, wątki i tryby
 
-Jedna przestrzeń obejmuje wiele **rozmów** współdzielących te same kopie repozytoriów. Aby prowadzić równoległe tematy, użyj menu `+` edytora → **Nowa rozmowa**. Zamknięcie karty archiwizuje ją (`Cmd/Ctrl+Shift+T` albo lista **Zarchiwizowane rozmowy** przywraca ją).
+Jedna przestrzeń obejmuje wiele **rozmów** współdzielących te same kopie repozytoriów. Aby prowadzić równoległe tematy, użyj menu `+` edytora → **Nowa rozmowa**. Zamknięcie karty archiwizuje ją (`Cmd/Ctrl+Shift+T` albo lista **Zarchiwizowane rozmowy** przywraca ją). Archiwizacja rozmowy archiwizuje razem z nią jej rozmowy podrzędne i zatrzymuje ich uruchomienia; wiadomość albo ponowienie w zarchiwizowanej rozmowie zostaje odrzucone komunikatem *Ta rozmowa jest zarchiwizowana. Odarchiwizuj ją, aby ponownie uruchomić jej agenta.*, a Twój szkic zostaje. Archiwizacja przestrzeni archiwizuje w ten sam sposób każdą rozmowę w niej i nic w niej nie startuje, dopóki nie zostanie przywrócona: nowa rozmowa, wątek albo wiadomość tam zostaje odrzucona komunikatem *Ta przestrzeń jest zarchiwizowana. Przywróć ją, aby ponownie uruchomić jej agentów.* Przywrócenie przestrzeni otwiera ponownie rozmowy, które zamknęła jej archiwizacja. Otwarcie zarchiwizowanej przestrzeni pokazuje jej najnowszą rozmowę; przestrzeń, która nigdy nie miała rozmowy, informuje, że jest zarchiwizowana, i oferuje **Przywróć** (na telefonie **Otwórz przestrzeń ponownie**).
 
 Najedź na dowolną wiadomość i wybierz **Rozpocznij wątek**, aby uruchomić rozmowę niezagnieżdżoną, zakotwiczoną w tej wiadomości, bez kopiowania historii rozmowy nadrzędnej.
 
-Ustaw **tryb** rozmowy z lewej strony paska narzędzi pola wiadomości (`Shift+Tab` przełącza Agent/Plan). Znacznik ostrzega, jeśli adapter agenta nie może wymusić wybranego trybu.
+Ustaw **tryb** rozmowy z lewej strony paska narzędzi pola wiadomości (`Shift+Tab` przełącza Agent/Plan). Znacznik ostrzega, jeśli adapter agenta nie może wymusić wybranego trybu. [Rozmowa podrzędna](/pl-PL/podrecznik/poradniki/agenci-rownolegle/) zawsze działa w trybie Agent: nie pokazuje sterowania trybem i nie oferuje `/plan`.
+
+| Tryb | Co robi agent |
+| --- | --- |
+| **Agent** | Pisze kod, debuguje i odpowiada na pytania |
+| **Plan** | Prowadzi badania tylko do odczytu i dostarcza plan do zatwierdzenia |
+| **Orkiestracja** | Dzieli pracę na rozmowy podrzędne, śledzi je i zgłasza wyniki; sam niczego nie edytuje |
+
+## Planuj przed budowaniem
+
+Gdy zadanie jest zbyt duże albo ryzykowne, by od razu wchodzić w edycje, poproś najpierw o plan. Przełącz rozmowę w tryb **Plan**, naciśnij `Shift+Tab` albo wpisz `/plan <request>` (nie w rozmowie podrzędnej, która zostaje w trybie Agent).
+
+1. Agent czyta pliki i zadaje pytania doprecyzowujące, niczego nie edytując.
+2. Dostarcza plan jako kartę w rozmowie: cel, kroki i wyjaśnienia, na których się opierał. Jeśli uruchomienie kończy się bez planu, wyświetla widoczne ostrzeżenie; przeczytaj je, a nie tylko odznakę *zakończone*.
+3. Kliknij **Otwórz plan**, aby przeczytać go w osobnej karcie.
+4. Zdecyduj na karcie albo w zakładce:
+   - **Zatwierdź i uruchom:** rozmowa wraca do trybu **Agent**, a jej agent zaczyna pracę nad planem od razu, w Twoim imieniu.
+   - **Popraw plan:** napisz, co zmienić; agent przerabia plan i dostarcza nowy. Odpowiedź w rozmowie, gdy plan czeka na decyzję, robi to samo.
+   - **Odrzuć:** opcjonalnie napisz, dlaczego. Nic nie zostanie uruchomione.
+
+Plan można rozstrzygnąć tylko raz. Zatwierdzenie jednego oznacza, że każdy starszy plan rozmowy, który jeszcze czeka, zostaje oznaczony jako zastąpiony. Na telefonie otwórz plan z wyników **Postęp** w rozmowie, aby go zatwierdzić lub odrzucić.
 
 ## Rozgałęź, rozwidl lub wyeksportuj rozmowę
 
 Uruchom `/tree`, aby zobaczyć drzewo wiadomości (aktywna gałąź jest oznaczona jako **Na tej gałęzi**):
 
 - **Kontynuuj stąd:** przesuwa wskaźnik, tak aby Twoja następna wiadomość wybrała nowy kierunek bez utraty starych wiadomości. Pliki repozytorium pozostają nietknięte.
-- **Rozwidl do nowej rozmowy:** kopiuje historię do tego miejsca do nowej rozmowy w tej samej przestrzeni.
+- **Rozwidl do nowej rozmowy:** kopiuje historię do tego miejsca do nowej rozmowy w tej samej przestrzeni. Rozmowa podrzędna nie jest rozwidlana, więc jej drzewo tego nie oferuje.
 - **Przywróć do tego miejsca:** ukrywa późniejsze wiadomości i cofa pliki repozytorium do tej tury (do cofnięcia za pomocą **Cofnij przywrócenie**).
 
 Wyeksportuj dowolny zapis rozmowy poleceniem `/export` (samodzielny HTML ze zwijanymi kartami narzędzi) albo `/dump` (kopiuje Markdown do schowka).
 
 ## Zarządzaj uczestnikami i folderami paska bocznego
 
-Kliknij ikonę osób w nagłówku przestrzeni (**Zarządzaj uczestnikami**), aby dodać lub usunąć agentów albo ustawić dla każdego z nich pole **Autonomia** w tej przestrzeni: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** lub **Działa swobodnie**.
+Kliknij ikonę osób w nagłówku przestrzeni (**Zarządzaj uczestnikami**), aby zobaczyć, kto należy do przestrzeni, i ustawić dwie rzeczy dla jej agentów:
+
+- **Kontroler:** model, który sprawdza ukończone uruchomienia i twierdzenia o celach w tej przestrzeni, albo **Brak**.
+- **Autonomia:** jak daleko agenci w tej przestrzeni mogą działać samodzielnie: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
 
 Grupuj przestrzenie w **Foldery**, klikając prawym przyciskiem listę paska bocznego (**Nowy folder**) albo przeciągając jedną przestrzeń na drugą. Kliknij prawym przyciskiem folder, aby przypiąć, zmienić nazwę, dostosować (ikona/emoji/monogram i kolor), zmienić kolejność, usunąć albo **Udostępnij…** (Widz, Edytor lub Właściciel; role w folderze przechodzą na przestrzenie w nim umieszczone, choć dostęp do repozytoriów nadal obowiązuje). Sortuj przestrzenie według **Ostatnia wiadomość użytkownika**, **Utworzono** albo **Ręczne**.
 
 ## Powiązane poradniki
 
-- [Uruchamiaj agentów równolegle i wspólnie](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
-- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 - [Dokumenty i tablice](/pl-PL/podrecznik/poradniki/dokumenty/)
 - [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 

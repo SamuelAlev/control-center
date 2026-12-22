@@ -15,15 +15,16 @@ class WorkingMemoryItemDao extends DatabaseAccessor<WorkspaceDatabase>
   Future<void> upsert(WorkingMemoryItemsTableCompanion entry) =>
       into(workingMemoryItemsTable).insertOnConflictUpdate(entry);
 
-  /// All hot items for an agent, newest first.
-  Future<List<WorkingMemoryItemsTableData>> getForAgent(
+  /// All hot items of [conversationId], newest first.
+  Future<List<WorkingMemoryItemsTableData>> getForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) =>
       (select(workingMemoryItemsTable)
             ..where(
               (t) =>
-                  t.workspaceId.equals(workspaceId) & t.agentId.equals(agentId),
+                  t.workspaceId.equals(workspaceId) &
+                  t.conversationId.equals(conversationId),
             )
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .get();
@@ -37,15 +38,17 @@ class WorkingMemoryItemDao extends DatabaseAccessor<WorkspaceDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .get();
 
-  /// Watches the hot item count for an agent (drives the working-memory panel).
-  Stream<List<WorkingMemoryItemsTableData>> watchForAgent(
+  /// Watches the hot items of [conversationId] (drives the working-memory
+  /// panel).
+  Stream<List<WorkingMemoryItemsTableData>> watchForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) =>
       (select(workingMemoryItemsTable)
             ..where(
               (t) =>
-                  t.workspaceId.equals(workspaceId) & t.agentId.equals(agentId),
+                  t.workspaceId.equals(workspaceId) &
+                  t.conversationId.equals(conversationId),
             )
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .watch();

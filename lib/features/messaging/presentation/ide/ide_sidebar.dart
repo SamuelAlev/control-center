@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/entities/agent_shell_process.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/environments/presentation/environment_panel.dart';
+import 'package:control_center/features/memory/presentation/space_memory/space_memory_panel.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_strip.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/agent_run_target.dart';
@@ -222,6 +223,10 @@ class _IdeSidebarState extends ConsumerState<IdeSidebar> {
                 widget.spaceId == null
                     ? const SizedBox.shrink()
                     : ArtifactsPanel(spaceId: widget.spaceId!),
+              IdeSidebarView.memory => SpaceMemoryPanel(
+                workspaceId: widget.workspaceId,
+                spaceId: widget.spaceId,
+              ),
             },
           ),
         ],

@@ -1,7 +1,6 @@
 import 'package:cc_data/src/repositories/remote_memory_policy_repository.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
@@ -22,18 +21,14 @@ class RpcMemoryPolicyRepository implements MemoryPolicyRepository {
 
   final RemoteMemoryPolicyRepository _remote;
 
-  /// Rebuilds a [MemoryPolicy] from its wire DTO. The `requiredRole` enum is
-  /// encoded as `.name`; missing timestamps fall back to the epoch so the
-  /// entity stays valid.
+  /// Rebuilds a [MemoryPolicy] from its wire DTO. Missing timestamps fall back
+  /// to the epoch so the entity stays valid.
   static MemoryPolicy _fromDto(MemoryPolicyDto d) => MemoryPolicy(
     id: d.id,
     workspaceId: d.workspaceId,
     domain: d.domain,
     rule: d.rule,
     sourceFactIds: d.sourceFactIds,
-    requiredRole: d.requiredRole == null
-        ? null
-        : _agentRoleByName[d.requiredRole],
     active: d.active,
     createdAt: d.createdAt == null
         ? DateTime.fromMillisecondsSinceEpoch(0)
@@ -49,7 +44,6 @@ class RpcMemoryPolicyRepository implements MemoryPolicyRepository {
     domain: p.domain,
     rule: p.rule,
     sourceFactIds: p.sourceFactIds,
-    requiredRole: p.requiredRole?.name,
     active: p.active,
     createdAt: p.createdAt.toIso8601String(),
     updatedAt: p.updatedAt.toIso8601String(),
@@ -93,11 +87,3 @@ class RpcMemoryPolicyRepository implements MemoryPolicyRepository {
   @override
   Future<void> delete(String workspaceId, String id) => _remote.delete(id);
 }
-
-// Enum name→value lookups, built ONCE.
-//
-// `EnumType.values.asNameMap()` ALLOCATES A NEW MAP on every call, and
-// these run per field per row per emission — the delta path re-maps a whole
-// table on every frame, so a single ticket change built four fresh maps per
-// ticket in the workspace.
-final Map<String, AgentRole> _agentRoleByName = AgentRole.values.asNameMap();

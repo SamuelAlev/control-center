@@ -3,10 +3,13 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_agent_links.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_canvas_layers.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_edge_handle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_ghost_tiles.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_node_tile.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -43,6 +46,7 @@ class PipelineEditorSceneStack extends StatelessWidget {
     this.onConnectDragCancel,
     this.onConnectHandleHover,
     required this.onDisconnect,
+    required this.onUnlinkAgent,
   });
 
   /// Definition → scene translation.
@@ -118,6 +122,9 @@ class PipelineEditorSceneStack extends StatelessWidget {
   /// Midpoint-handle click.
   final void Function(String from, String to) onDisconnect;
 
+  /// Agent link handle click.
+  final void Function(String agentId, String targetId) onUnlinkAgent;
+
   @override
   Widget build(BuildContext context) {
     final bodySteps = [
@@ -157,10 +164,26 @@ class PipelineEditorSceneStack extends StatelessWidget {
             highlightColor: tokens.accent,
           ),
         ),
+        ...pipelineAgentLinkChildren(
+          steps: bodySteps,
+          positions: positions,
+          shift: shift,
+          highlightStepId: highlightId,
+          color: tokens.fgTertiary,
+          highlightColor: tokens.accent,
+          onUnlink: onUnlinkAgent,
+        ),
         ..._triggerColumn(stacked, triggerSteps, positions),
         for (final step in bodySteps)
           _positionedTile(step, positions[step.id] ?? Offset.zero, doThisIds),
-        for (final edge in edges) _positionedHandle(edge, graphSteps),
+        for (final edge in edges)
+          pipelineEditorEdgeHandleSlot(
+            edge: edge,
+            steps: graphSteps,
+            dragPositions: dragPositions,
+            shift: shift,
+            onDisconnect: onDisconnect,
+          ),
       ],
     );
   }
@@ -255,6 +278,10 @@ class PipelineEditorSceneStack extends StatelessWidget {
         selected: step.id == selectedStepId,
         connectSource: step.id == connectFrom,
         dropTarget: step.id == connectHoverId,
+        dropToAgentInput: switch (definition.step(connectFrom ?? '')) {
+          final source? => isPipelineAgentNode(source),
+          null => false,
+        },
         eyebrow: doThisIds.contains(step.id) ? l10n.pipelineDoThis : null,
         onSelect: () => onSelect(step.id),
         onMoveUpdate: (d) => onMoveUpdate(step.id, d),
@@ -264,33 +291,6 @@ class PipelineEditorSceneStack extends StatelessWidget {
         onConnectDragEnd: onConnectDragEnd,
         onConnectDragCancel: onConnectDragCancel,
         onConnectHandleHover: onConnectHandleHover,
-      ),
-    );
-  }
-
-  Widget _positionedHandle(
-    PipelineGraphEdge edge,
-    List<PipelineStepDefinition> steps,
-  ) {
-    final mid = pipelineEditorEdgeMidpoint(
-      fromId: edge.fromId,
-      toId: edge.toId,
-      nodes: steps,
-      overrides: dragPositions,
-      shift: shift,
-    );
-    return PipelineSceneSlot(
-      key: ValueKey(
-        'pipeline-edge-${edge.fromId}-${edge.toId}-${edge.routeKey}',
-      ),
-      left: mid.dx,
-      top: mid.dy,
-      child: FractionalTranslation(
-        translation: const Offset(-0.5, -0.5),
-        child: PipelineEditorEdgeHandle(
-          routeKey: edge.routeKey,
-          onDisconnect: () => onDisconnect(edge.fromId, edge.toId),
-        ),
       ),
     );
   }

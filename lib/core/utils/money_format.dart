@@ -25,3 +25,28 @@ String fmtMicros(int micros, {int? decimals, String? locale}) {
   }
   return format.format(micros / microsPerDollar);
 }
+
+/// [micros] as a US dollar amount in [locale] with every digit it has:
+/// whole dollars show none ($25), any fraction at least two ($2.50) and up
+/// to six ($2.500001). For a cap or a limit, which a rounded label would
+/// misstate.
+String fmtMicrosExact(int micros, {String? locale}) {
+  final fraction = (micros % microsPerDollar).abs();
+  var digits = 0;
+  if (fraction != 0) {
+    digits = 6;
+    var rest = fraction;
+    while (rest % 10 == 0) {
+      rest ~/= 10;
+      digits--;
+    }
+    if (digits < 2) {
+      digits = 2;
+    }
+  }
+  return NumberFormat.simpleCurrency(
+    locale: locale,
+    name: 'USD',
+    decimalDigits: digits,
+  ).format(micros / microsPerDollar);
+}

@@ -35,7 +35,7 @@ void main() {
         }
         final messaging = DaoMessagingRepository(databases);
         Future<String> question(String workspace, String name) async {
-          final space = await messaging.createSpace(workspace, name, const []);
+          final space = await messaging.createSpace(workspace, name);
           final conversation = await databases
               .of(workspace)
               .conversationDao

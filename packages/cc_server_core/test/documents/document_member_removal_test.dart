@@ -49,11 +49,7 @@ void main() {
     tuples = DaoRebacRepository(dbs);
     rebac = RebacEngine(
       repository: tuples,
-      membership: ServerRebacMembershipLookup(
-        members: members,
-        agents: DaoAgentRepository(dbs),
-        teams: TeamRepositoryImpl(dbs),
-      ),
+      membership: ServerRebacMembershipLookup(members: members),
     );
     eventBus = DomainEventBus();
     service = DocumentService(

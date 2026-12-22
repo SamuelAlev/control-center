@@ -88,10 +88,9 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
   GlobalKey _graphKey = GlobalKey();
   String? _selectedStepId;
 
-  /// The sidebar's current width, updated as the seam is dragged. Held here (not
-  /// in the [CcResizable]'s controller) because the resizable is unmounted while
-  /// no step is selected — this is what makes a dragged width survive
-  /// closing and reopening the panel.
+  /// The sidebar's current width, updated as the seam is dragged. Held here,
+  /// not in the [CcResizable]'s controller (unmounted while no step is
+  /// selected), so a dragged width survives closing and reopening the panel.
   double _panelWidth = 360;
 
   @override
@@ -119,8 +118,9 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.designSystem ?? DesignSystemTokens.light();
+    // Agent nodes (resources) never run, so the run view leaves them out.
     final renderable = widget.definition.steps
-        .where((s) => s.kind != StepKind.terminal)
+        .where((s) => s.kind == StepKind.trigger || s.kind.doesWork)
         .toList();
 
     if (renderable.isEmpty) {

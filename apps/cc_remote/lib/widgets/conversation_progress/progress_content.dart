@@ -12,6 +12,7 @@ import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_context.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_goal.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_outputs.dart';
+import 'package:cc_remote/widgets/conversation_progress/progress_roster.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_run.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_shared.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_todos.dart';
@@ -97,7 +98,6 @@ class _ProgressContentState extends ConsumerState<ProgressContent> {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final runs = ref.watch(progressRunsProvider(scope));
     final tokens = ref.watch(progressTokensProvider(scope));
-    final agents = ref.watch(agentsProvider);
     final role = ref.watch(workspaceRoleProvider);
     final canWrite =
         role.value?.atLeast(WorkspaceRole.member) == true && !_acting;
@@ -110,9 +110,6 @@ class _ProgressContentState extends ConsumerState<ProgressContent> {
       _liveClock?.cancel();
       _liveClock = null;
     }
-    final agentList = (agents.value ?? const <AgentDto>[])
-        .where((agent) => agent.workspaceId == scope.workspaceId)
-        .toList();
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 40),
       children: [
@@ -162,6 +159,9 @@ class _ProgressContentState extends ConsumerState<ProgressContent> {
           onError: (message) => setState(() => _actionError = message),
         ),
         const SizedBox(height: 28),
+        progressHeading(t, l.progressChildConversations),
+        ProgressRoster(scope: scope),
+        const SizedBox(height: 28),
         progressHeading(t, l.progressRunTree),
         if (runs.hasError)
           progressError(
@@ -178,20 +178,10 @@ class _ProgressContentState extends ConsumerState<ProgressContent> {
           )
         else
           for (final entry in progressRunTree(runList))
-            ProgressRun(
-              run: entry.$1,
-              depth: entry.$2,
-              scope: scope,
-              agents: agentList,
-            ),
+            ProgressRun(run: entry.$1, depth: entry.$2, scope: scope),
         const SizedBox(height: 28),
         progressHeading(t, l.progressContext),
-        ProgressContext(
-          scope: scope,
-          runs: runList,
-          agents: agents,
-          tokens: tokens,
-        ),
+        ProgressContext(scope: scope, tokens: tokens),
         const SizedBox(height: 28),
         progressHeading(t, l.progressOutputs),
         ProgressOutputs(scope: scope, runs: runList),

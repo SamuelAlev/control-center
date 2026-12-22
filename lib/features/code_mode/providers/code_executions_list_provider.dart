@@ -16,8 +16,8 @@ final List<CodeExecutionStatus> kRecordedCodeExecutionStatuses = [
     if (s != CodeExecutionStatus.refused) s,
 ];
 
-/// What the executions list shows: one workspace, optionally scoped to a run,
-/// a conversation or an agent, and narrowed to some outcomes.
+/// What the executions list shows: one workspace, optionally scoped to a run
+/// or a conversation, and narrowed to some outcomes.
 @immutable
 class CodeExecutionsFilter {
   /// Creates a filter.
@@ -25,7 +25,6 @@ class CodeExecutionsFilter {
     required this.workspaceId,
     this.runId,
     this.conversationId,
-    this.agentId,
     this.statuses = const {},
   });
 
@@ -38,15 +37,11 @@ class CodeExecutionsFilter {
   /// Only this conversation's executions.
   final String? conversationId;
 
-  /// Only this agent's executions.
-  final String? agentId;
-
   /// Only these outcomes; empty shows all.
   final Set<CodeExecutionStatus> statuses;
 
-  /// Whether the list is scoped to a run, a conversation or an agent.
-  bool get isScoped =>
-      runId != null || conversationId != null || agentId != null;
+  /// Whether the list is scoped to a run or a conversation.
+  bool get isScoped => runId != null || conversationId != null;
 
   @override
   bool operator ==(Object other) =>
@@ -54,7 +49,6 @@ class CodeExecutionsFilter {
       other.workspaceId == workspaceId &&
       other.runId == runId &&
       other.conversationId == conversationId &&
-      other.agentId == agentId &&
       setEquals(other.statuses, statuses);
 
   @override
@@ -62,7 +56,6 @@ class CodeExecutionsFilter {
     workspaceId,
     runId,
     conversationId,
-    agentId,
     Object.hashAllUnordered(statuses),
   );
 }
@@ -209,7 +202,6 @@ class CodeExecutionsListNotifier
           limit: pageSize,
           runId: filter.runId,
           conversationId: filter.conversationId,
-          agentId: filter.agentId,
           statuses: filter.statuses,
         ),
       );

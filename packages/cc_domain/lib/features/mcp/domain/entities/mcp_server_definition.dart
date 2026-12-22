@@ -88,6 +88,9 @@ abstract final class McpServerNames {
   /// Whether [name] is a header a configured server may set.
   static bool isAllowedHeader(String name) =>
       header.hasMatch(name) && !reservedHeaders.contains(name.toLowerCase());
+
+  /// An OAuth client id as a provider issues one: visible ASCII, no spaces.
+  static final RegExp oauthClientId = RegExp(r'^[\x21-\x7E]{1,512}$');
 }
 
 /// An MCP server someone configured by hand in a workspace: either for
@@ -96,7 +99,10 @@ abstract final class McpServerNames {
 ///
 /// It holds no secret: environment variable and header values live in the
 /// server's secrets store, and the definition keeps only their names
-/// ([envNames], [headerNames]).
+/// ([envNames], [headerNames]). The same goes for the secret of a
+/// pre-registered OAuth client: the definition keeps the client id
+/// ([oauthClientId]) and whether a secret is stored
+/// ([hasOauthClientSecret]).
 ///
 /// A [McpServerTransport.stdio] server runs on the host, so it is dialled
 /// only once the current server owner approved it ([hostApprovedBy]). A
@@ -114,6 +120,8 @@ class McpServerDefinition {
     this.url,
     List<String> envNames = const [],
     List<String> headerNames = const [],
+    this.oauthClientId,
+    this.hasOauthClientSecret = false,
     this.enabled = true,
     this.createdBy,
     this.hostApprovedBy,
@@ -145,7 +153,10 @@ class McpServerDefinition {
         if (args.any((a) => a.contains('\u0000'))) {
           throw McpServerDefinitionException.invalid('args');
         }
-        if (url != null || headerNames.isNotEmpty) {
+        if (url != null ||
+            headerNames.isNotEmpty ||
+            oauthClientId != null ||
+            hasOauthClientSecret) {
           throw McpServerDefinitionException.invalid('transport');
         }
         if (!this.envNames.every(McpServerNames.env.hasMatch)) {
@@ -166,6 +177,12 @@ class McpServerDefinition {
         if (lowered.length != this.headerNames.length) {
           throw McpServerDefinitionException.invalid('header');
         }
+        final clientId = oauthClientId;
+        if (clientId == null
+            ? hasOauthClientSecret
+            : !McpServerNames.oauthClientId.hasMatch(clientId)) {
+          throw McpServerDefinitionException.invalid('oauth_client');
+        }
     }
   }
 
@@ -182,6 +199,8 @@ class McpServerDefinition {
         url: json['url'] as String?,
         envNames: _strings(json['env_names']),
         headerNames: _strings(json['header_names']),
+        oauthClientId: json['oauth_client_id'] as String?,
+        hasOauthClientSecret: json['oauth_client_secret_set'] as bool? ?? false,
         enabled: json['enabled'] as bool? ?? true,
         createdBy: json['created_by'] as String?,
         hostApprovedBy: json['host_approved_by'] as String?,
@@ -224,6 +243,15 @@ class McpServerDefinition {
   /// The headers sent with every request, by name; values are secrets (http
   /// and sse only).
   final List<String> headerNames;
+
+  /// The OAuth client registered with the server's provider in advance, for
+  /// a server that does not let a client register itself; null to register
+  /// on the fly (http and sse only).
+  final String? oauthClientId;
+
+  /// Whether a secret is stored for [oauthClientId]. The secret itself is
+  /// never on the definition.
+  final bool hasOauthClientSecret;
 
   /// Whether it is dialled at all.
   final bool enabled;
@@ -282,6 +310,8 @@ class McpServerDefinition {
     url: url,
     envNames: envNames,
     headerNames: headerNames,
+    oauthClientId: oauthClientId,
+    hasOauthClientSecret: hasOauthClientSecret,
     enabled: enabled ?? this.enabled,
     createdBy: createdBy,
     hostApprovedBy: clearHostApproval
@@ -303,6 +333,8 @@ class McpServerDefinition {
     if (url != null) 'url': url,
     'env_names': envNames,
     'header_names': headerNames,
+    if (oauthClientId != null) 'oauth_client_id': oauthClientId,
+    'oauth_client_secret_set': hasOauthClientSecret,
     'enabled': enabled,
     if (createdBy != null) 'created_by': createdBy,
     if (hostApprovedBy != null) 'host_approved_by': hostApprovedBy,
@@ -323,6 +355,8 @@ class McpServerDefinition {
       other.url == url &&
       _listEq(other.envNames, envNames) &&
       _listEq(other.headerNames, headerNames) &&
+      other.oauthClientId == oauthClientId &&
+      other.hasOauthClientSecret == hasOauthClientSecret &&
       other.enabled == enabled &&
       other.createdBy == createdBy &&
       other.hostApprovedBy == hostApprovedBy &&
@@ -341,6 +375,8 @@ class McpServerDefinition {
     url,
     Object.hashAll(envNames),
     Object.hashAll(headerNames),
+    oauthClientId,
+    hasOauthClientSecret,
     enabled,
     createdBy,
     hostApprovedBy,

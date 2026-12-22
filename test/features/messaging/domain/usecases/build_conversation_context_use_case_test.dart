@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
@@ -11,6 +11,7 @@ import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_context_history.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_outline_entry.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
@@ -182,10 +183,10 @@ class _FakeMessagingRepository implements MessagingRepository {
       ? _messages
       : const [];
 
-
   @override
   Future<List<({String messageId, Uint8List embedding})>>
-  getConversationEmbeddings(String workspaceId, String conversationId) async => workspaceId == _FakeMessagingRepository.workspaceId
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      workspaceId == _FakeMessagingRepository.workspaceId
       ? [
           for (final e in _embedded)
             if (e.message.conversationId == conversationId &&
@@ -236,8 +237,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -251,9 +251,8 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {}
+    String userId,
+  ) async {}
 
   @override
   Future<bool> spaceExists(String workspaceId, String spaceId) async => true;
@@ -309,7 +308,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   /// The tree is not exercised by this fake — a branch it silently accepted
@@ -415,8 +414,7 @@ void main() {
     test('returns empty string when all lists are empty', () {
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: [],
         verbatimWindow: [],
         summaries: [],
@@ -430,7 +428,7 @@ void main() {
         _msg(id: '1', senderId: 'user', content: 'Hello'),
         _msg(
           id: '2',
-          senderId: 'a1',
+          senderId: 'main',
           content: 'Hi there',
           senderType: SenderType.agent,
         ),
@@ -438,8 +436,7 @@ void main() {
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: msgs,
         verbatimWindow: msgs,
         summaries: [],
@@ -457,7 +454,7 @@ void main() {
       final msgs = [
         _msg(
           id: '1',
-          senderId: 'a1',
+          senderId: 'main',
           content: 'My response',
           senderType: SenderType.agent,
         ),
@@ -465,8 +462,7 @@ void main() {
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: msgs,
         verbatimWindow: msgs,
         summaries: [],
@@ -474,30 +470,30 @@ void main() {
       );
 
       expect(result, contains('[you ·'));
-      expect(result, isNot(contains('[Claude ·')));
+      expect(result, isNot(contains('[main ·')));
     });
 
-    test('uses agent name for other agent messages', () {
+    test("names a checker's turn the checker", () {
       final msgs = [
         _msg(
           id: '1',
-          senderId: 'a2',
-          content: 'Other agent',
+          senderId: 'main',
+          content: 'Looks right',
           senderType: SenderType.agent,
+          metadata: {runRoleMetadataKey: RunRole.checker.wire},
         ),
       ];
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: msgs,
         verbatimWindow: msgs,
         summaries: [],
         semanticHits: [],
       );
 
-      expect(result, contains('[Claude ·'));
+      expect(result, contains('[checker ·'));
     });
 
     test('includes summaries section', () {
@@ -512,8 +508,7 @@ void main() {
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: [summary],
         verbatimWindow: [],
         summaries: [summary],
@@ -533,8 +528,7 @@ void main() {
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: [hit],
         verbatimWindow: [],
         summaries: [],
@@ -559,8 +553,7 @@ void main() {
 
       final result = buildConversationContextPure(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: [summary, hit, recent],
         verbatimWindow: [recent],
         summaries: [summary],
@@ -574,6 +567,81 @@ void main() {
   });
 
   group('BuildConversationContextUseCase', () {
+    group('who reads what', () {
+      final rows = [
+        _msg(
+          id: 's1',
+          senderId: 'system',
+          content: 'EARLIER SUMMARY',
+          type: MessageType.compaction,
+          senderType: SenderType.system,
+        ),
+        _msg(id: 'u1', senderId: 'user', content: 'PERSON ASKS'),
+        _msg(
+          id: 'm1',
+          senderId: 'c-main',
+          content: 'AGENT ANSWERS',
+          type: MessageType.agentTurn,
+          senderType: SenderType.agent,
+        ),
+        _msg(
+          id: 'b1',
+          senderId: 'c-main',
+          content: 'BRIEF FOR A CHILD',
+          type: MessageType.agentMessage,
+          senderType: SenderType.agent,
+        ),
+        _msg(
+          id: 'b2',
+          senderId: 'c-child',
+          content: 'CHILD REPORTS',
+          type: MessageType.agentMessage,
+          senderType: SenderType.agent,
+        ),
+        _msg(
+          id: 'k1',
+          senderId: 'c-main',
+          content: 'CHECKER CHECKS',
+          type: MessageType.agentTurn,
+          senderType: SenderType.agent,
+          metadata: {runRoleMetadataKey: RunRole.checker.wire},
+        ),
+      ];
+
+      Future<String> historyOf(RunRole role) =>
+          BuildConversationContextUseCase(
+            messagingRepository: _FakeMessagingRepository(rows),
+          ).execute(
+            workspaceId: _FakeMessagingRepository.workspaceId,
+            conversationId: 'c-main',
+            spaceId: 'ch1',
+            readerRole: role,
+            taskDescription: 'go',
+            characterBudget: 100000,
+          );
+
+      test('the agent reads its conversation without agent messages', () async {
+        final agent = await historyOf(RunRole.agent);
+        expect(agent, contains('EARLIER SUMMARY'));
+        expect(agent, contains('PERSON ASKS'));
+        expect(agent, contains('] AGENT ANSWERS'));
+        expect(agent, contains('[you ·'));
+        expect(agent, contains('[checker ·'));
+        for (final bus in ['BRIEF FOR A CHILD', 'CHILD REPORTS']) {
+          expect(agent, isNot(contains(bus)));
+        }
+      });
+
+      test("the checker reads its own turns as its own and the agent's as "
+          "the assistant's", () async {
+        final checker = await historyOf(RunRole.checker);
+        expect(checker, contains('CHECKER CHECKS'));
+        expect(checker, contains('[assistant ·'));
+        expect(checker, isNot(contains('[checker ·')));
+        expect(checker, isNot(contains('CHILD REPORTS')));
+      });
+    });
+
     test('returns empty for empty space', () async {
       final repo = _FakeMessagingRepository([]);
       final useCase = BuildConversationContextUseCase(
@@ -583,8 +651,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'hello',
         characterBudget: 100000,
       );
@@ -594,9 +660,10 @@ void main() {
     test('returns all messages verbatim when under budget', () async {
       final msgs = [
         _msg(id: '1', senderId: 'user', content: 'Hello'),
+        // The conversation's agent signs its rows with the conversation id.
         _msg(
           id: '2',
-          senderId: 'a1',
+          senderId: 'c-main',
           content: 'Hi',
           senderType: SenderType.agent,
         ),
@@ -609,8 +676,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'hello',
         characterBudget: 100000,
       );
@@ -633,8 +698,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'test',
         characterBudget: 100,
       );
@@ -662,8 +725,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'test',
         characterBudget: 10,
       );
@@ -676,7 +737,7 @@ void main() {
       final msgs = [
         _msg(
           id: '1',
-          senderId: 'a1',
+          senderId: 'main',
           content: 'My final answer',
           type: MessageType.agentTurn,
           senderType: SenderType.agent,
@@ -691,8 +752,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'test',
         characterBudget: 100000,
       );
@@ -712,8 +771,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'hello',
         characterBudget: 100000,
       );
@@ -742,10 +799,7 @@ void main() {
       oldVec[0] = 0.95;
 
       final embedded = [
-        (
-          message: oldMsg,
-          embedding: Uint8List.view(oldVec.buffer),
-        ),
+        (message: oldMsg, embedding: Uint8List.view(oldVec.buffer)),
       ];
 
       final repo = _FakeMessagingRepository([oldMsg, recentMsg], embedded);
@@ -758,8 +812,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'What is my name?',
         characterBudget: 5,
       );
@@ -781,8 +833,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'test',
         characterBudget: 100000,
       );
@@ -810,8 +860,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'test',
         characterBudget: 100000,
       );
@@ -827,10 +875,9 @@ void main() {
       () async {
         final anchor = _msg(
           id: 'p1',
-          senderId: 'agent-x',
+          senderId: 'scout',
           content: 'do the thing',
           senderType: SenderType.agent,
-          metadata: const {'agentName': 'Scout'},
         );
         final parentConv = Conversation(
           id: 'c-main',
@@ -864,26 +911,23 @@ void main() {
         final result = await useCase.execute(
           workspaceId: 'ws-1',
           spaceId: 'ch1',
-          selfAgentId: 'a1',
-          selfAgentName: 'Claude',
           taskDescription: 'fix',
           characterBudget: 100000,
           conversationId: 't1',
         );
 
-        // Named, not id'd: "Replying to agent-x" tells the model nothing
-        // about who it is answering.
-        expect(result, 'Replying to Scout in "Main chat": do the thing');
+        // The anchor's author is another conversation's agent: the
+        // assistant, never a name the model would not know.
+        expect(result, 'Replying to assistant in "Main chat": do the thing');
       },
     );
 
     test('semantic retrieval never reaches into the parent stream', () async {
       final anchor = _msg(
         id: 'p1',
-        senderId: 'agent-x',
+        senderId: 'scout',
         content: 'do the thing',
         senderType: SenderType.agent,
-        metadata: const {'agentName': 'Scout'},
       );
       // A message in the PARENT conversation, embedded and a near-perfect
       // match for the task description. Embeddings are stored per space, so
@@ -947,15 +991,13 @@ void main() {
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'do the thing',
         characterBudget: 100000,
         conversationId: 't1',
       );
 
       expect(result, isNot(contains('PARENT SECRET')));
-      expect(result, contains('Replying to Scout'));
+      expect(result, contains('Replying to assistant'));
     });
 
     test('semantic hits never come from a sibling conversation', () async {
@@ -990,8 +1032,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         spaceId: 'ch1',
         conversationId: 'c-main',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'What now?',
         characterBudget: 100000,
       );
@@ -1026,8 +1066,6 @@ void main() {
           workspaceId: _FakeMessagingRepository.workspaceId,
           spaceId: 'ch1',
           conversationId: 'c-side',
-          selfAgentId: 'a1',
-          selfAgentName: 'Claude',
           taskDescription: 'go',
           characterBudget: 250,
         );
@@ -1043,8 +1081,7 @@ void main() {
       // session was sent the whole window again.
       List<String> keysOf(Message m) => buildConversationContextParts(
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
+        readerConversationId: 'main',
         messages: [m],
         verbatimWindow: [m],
         summaries: const [],
@@ -1098,7 +1135,7 @@ void main() {
                 ],
                 lastAgentTurn: _msg(
                   id: 'turn',
-                  senderId: 'a1',
+                  senderId: 'main',
                   senderType: SenderType.agent,
                   content: 'did it',
                   type: MessageType.agentTurn,
@@ -1120,8 +1157,6 @@ void main() {
         workspaceId: _FakeMessagingRepository.workspaceId,
         conversationId: 'c-main',
         spaceId: 'ch1',
-        selfAgentId: 'a1',
-        selfAgentName: 'Claude',
         taskDescription: 'go',
         characterBudget: 250,
       );

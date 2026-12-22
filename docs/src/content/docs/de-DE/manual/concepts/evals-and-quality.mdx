@@ -2,14 +2,14 @@
 title: Evals und Qualität
 description: Wie Eval-Suiten für einzelne Aufgaben und an Revisionen gebundene Skill-Kampagnen das Verhalten von Agenten messen und wie du ihre Nachweise sicher liest.
 slug: de-DE/handbuch/konzepte/evals-und-qualitaet
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observability → Qualität** verfolgt zwei Arten von Qualitätsprüfungen: Einzelaufgaben-**Eval-Suiten** und gepaarte **Skill-Evaluierungskampagnen**.
 
 ## Eval-Suites
 
-Eine **Eval-Suite** definiert einen wiederholbaren Test gegen einen Agenten: Prompt, Zielagent und Modus, optionales Fixture an einem festen SHA und Bewerter (deterministische Prüfungen zuerst, ein LLM-Rubrik-Richter für den Rest). Neue Arbeitsbereiche legen fünf Startsuiten an, die Orchestrierungsvorschläge, Bug-Finding-Reviews, den Nur-Lese-Planmodus, Planausgaben und Ticket-Rundläufe abdecken. *(Hinweis: Der Server kann Suiten derzeit nicht direkt ausführen. Ein Klick auf **Ausführen** meldet `"Couldn't run the suite"`.)*
+Eine **Eval-Suite** definiert einen wiederholbaren Test gegen einen Agenten: Prompt, Zielagent und Modus, optionales Fixture an einem festen SHA und Bewerter (deterministische Prüfungen zuerst, ein LLM-Rubrik-Richter für den Rest). Neue Arbeitsbereiche legen fünf Startsuiten an, die Delegation an Unterkonversationen, Bug-Finding-Reviews, den Nur-Lese-Modus Plan, Planausgaben und Ticket-Rundläufe abdecken. *(Hinweis: Der Server kann Suiten derzeit nicht direkt ausführen. Ein Klick auf **Ausführen** meldet `"Couldn't run the suite"`.)*
 
 ## Skill-Kampagnen
 

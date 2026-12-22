@@ -1,0 +1,76 @@
+---
+title: Model en inspanning kiezen
+description: Kies het model en de redeneerinspanning waarop een gesprek draait, wijzig ze midden in het gesprek, en stel het standaardmodel van de werkruimte en het model voor korte taken in.
+slug: nl-NL/handleiding/gidsen/model-en-inspanning-kiezen
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Elk gesprek draait op één **model** en één **inspanning**. Het model komt van een verbonden provider en draait op een lane (**Control Center (ingebouwd)** of **Claude Code**); de inspanning is een van de niveaus die dat model accepteert. Instructies komen uit je berichten, het werkgeheugen van de ruimte en de skills van de werkruimte.
+
+## Voordat je begint
+
+- Koppel een modelprovider onder **Instellingen → Server → Modelaanbieders**, of installeer de Claude Code-CLI op de servermachine. Zie [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/).
+- De modellijst toont alleen modellen van providers die de werkruimte toestaat.
+
+## Wanneer nog geen model kan draaien
+
+U kunt een gesprek openen en een bericht schrijven voordat er in de werkruimte een model kan draaien, maar nog geen agent kan erop antwoorden. Zolang de server voor de werkruimte geen model vermeldt (geen aanbieder verbonden, de Claude Code CLI niet geïnstalleerd op de server, of geen enkele die de werkruimte toestaat):
+
+- Een melding boven het invoerveld zegt dat, en de modelchip toont **Aanmelden bij een aanbieder**.
+- De verzendknop is uitgeschakeld. Je concept blijft staan.
+- De serverbeheerder kan op de modelchip of op **Providers openen** klikken om naar **Instellingen → Server → Modelaanbieders** te gaan en daar aan te melden.
+- Anderen zien **Geen model beschikbaar** en krijgen te horen dat de serverbeheerder moet aanmelden bij een aanbieder, omdat alleen de serverbeheerder aanbieders kan verbinden.
+- De melding verdwijnt vanzelf, zonder herstart, zodra er een model wordt vermeld: wanneer je terugkomt uit Instellingen, wanneer je terug naar de app schakelt, of wanneer je op **Opnieuw controleren** klikt.
+
+Op de telefoon noemt dezelfde melding de desktop- of webpagina waarop je moet aanmelden, omdat de telefoon geen pagina met aanbieders heeft, en biedt **Opnieuw proberen** aan.
+
+Als de server de modellijst van een aanbieder op dit moment niet kan lezen, zegt de melding dat de lijst niet gelezen kon worden. Er wordt dan niets geblokkeerd: je kunt nog steeds verzenden, en **Opnieuw controleren** (of **Opnieuw proberen** onder **Model en inspanning**) leest de lijst opnieuw.
+
+Claude Code toont de modellen die zijn CLI op de server meldt. Als de server die lijst niet kan lezen (de CLI antwoordt niet), biedt Claude Code zijn modelfamilies aan (Opus, Sonnet, Haiku en Fable) zonder inspanningsniveaus; een Claude Code-model dat al op een gesprek of als standaard is ingesteld, blijft in gebruik, en de run zelf laat zien of Claude Code hem kan draaien. **Model en inspanning** zegt daaronder in de lijst dat de modellen van Claude Code niet konden worden gelezen, met **Opnieuw proberen** om ze opnieuw te lezen. De lijst wordt ook opnieuw gelezen wanneer je **Model en inspanning** opent of terugschakelt naar de app, zodat de echte modellen worden getoond zodra de CLI antwoordt (bijvoorbeeld nadat je je erin hebt aangemeld).
+
+## Het model voor een gesprek kiezen
+
+1. Klik in de werkbalk van het invoerveld op de modelchip naast de modusselector.
+2. Zoek in **Model en inspanning** naar een model of scrol door de lijst. Modellen zijn per lane gegroepeerd.
+3. Verschuif de schuifregelaar **Inspanning**. Die toont de niveaus van het gemarkeerde model en is verborgen voor een model zonder niveaus.
+4. Druk op `Enter` of klik op **Toepassen**.
+
+Kies **Standaard van werkruimte gebruiken** om de eigen keuze van het gesprek los te laten en in plaats daarvan de standaard van de werkruimte te volgen. Hij wordt niet aangeboden als de server de standaard niet kan draaien.
+
+Een nieuw gesprek start met het laatste model dat je in deze werkruimte hebt gekozen, of met het standaardmodel van de werkruimte als je er nog geen hebt gekozen. Bestaat geen van beide, dan opent verzenden eerst **Model en inspanning** en blijft je concept bewaard; verzend het opnieuw nadat je hebt gekozen. Een model dat je eerder koos en dat de werkruimte niet meer kan draaien (de aanbieder is losgekoppeld, of de aanbieder vermeldt het niet meer) wordt vergeten in plaats van verzonden. Als een bericht, een nieuwe thread of de overdracht van een pull-conflict naar **Vraag AI** wordt geweigerd omdat de werkruimte het model niet meer kan draaien, zegt Control Center dat en opent **Model en inspanning**, zodat je een ander model kunt kiezen en verder kunt gaan. Heeft het gesprek geen eigen model en is de standaard van de werkruimte er een die deze server niet kan draaien (bijvoorbeeld omdat de lane niet op de server is geïnstalleerd), dan zegt het bericht dat de standaard niet kan draaien, en opent **Model en inspanning** zonder **Standaard van werkruimte gebruiken**. Een verzending die na je keuze opnieuw wordt geweigerd, zegt waarom. **Opnieuw proberen** bij een mislukte beurt wordt op dezelfde manier geweigerd wanneer deze server het model van het gesprek (of de standaard waarop het terugvalt) niet kan draaien, en dat wordt gezegd; kies een ander model met de chip en probeer het daarna opnieuw.
+
+## Het model midden in een gesprek wijzigen
+
+Open de chip en kies op elk moment een ander model. De wijziging geldt vanaf de volgende run; een run die al streamt, houdt het model waarmee hij is gestart.
+
+- **Zelfde lane:** de volgende run zet de sessie van het gesprek voort.
+- **Andere lane** (van ingebouwd naar Claude Code of andersom): de volgende run start in plaats daarvan een nieuwe sessie en krijgt de recente gespreksgeschiedenis (tot 50.000 tekens).
+
+Iedereen die in de ruimte kan schrijven, kan het model van een gesprek wijzigen. Subgesprekken starten op het model van hun bovenliggende gesprek, tenzij de agent er een ander voor kiest; zie [Met subgesprekken werken](/nl-NL/handleiding/gidsen/parallelle-agenten/).
+
+:::tip[Houd promptcaches warm]
+Elke wissel van model of inspanning start een koude cache. Wissel wanneer de taak verandert, niet beurt na beurt.
+:::
+
+## Het standaardmodel van de werkruimte en het model voor korte taken instellen
+
+Open **Instellingen → Werkruimte → Modellen**. Alleen beheerders van de werkruimte kunnen deze instellingen wijzigen.
+
+- **Standaardmodel:** waarop een gesprek, pipeline-knoop of schema draait dat geen model noemt. Een nieuwe werkruimte start op een model dat de server kan draaien op het moment dat de werkruimte wordt aangemaakt (bijvoorbeeld een Claude Code-model, als de CLI dan al is geïnstalleerd). Kan er nog niets draaien, dan heeft hij er geen tot het eerste model dat iemand kiest voor een gesprek op het hoogste niveau; die keuze wordt de standaard, en een kort bericht zegt dat en waar je het wijzigt. Een keuze uit een lane waarvan de lijst niet kon worden gelezen (bijvoorbeeld de modelfamilies van Claude Code) draait, maar wordt nooit de standaard. Een latere keuze vervangt hem nooit, en een keuze voor een thread of een subgesprek stelt hem nooit in. Het activiteitenlogboek noteert dat de keuze van het lid de standaard van de werkruimte is geworden. Wijzig hem hier. Zonder standaard wordt een run die geen model noemt, geweigerd (een overgeslagen afvuring van een schema en een geweigerd verzonden bericht zeggen dat) totdat iemand er een kiest.
+- **Model voor korte taken:** gesprekstitels, antwoorden op `/btw` en `/handoff`, en het `/goal`-interview. **Automatisch** kiest een snel model van de provider van het standaardmodel. Zonder standaardmodel en zonder model voor korte taken zijn deze functies uitgeschakeld.
+- **Maandbudget:** het meeste dat de runs van de werkruimte in een maand mogen kosten; zie [Een maandbudget voor de werkruimte instellen](/nl-NL/handleiding/gidsen/kosten-beheren/#een-maandbudget-voor-de-werkruimte-instellen).
+
+## Controleren welk model een run gebruikte
+
+Open **Observeerbaarheid → Runs** (of **Agentruns** in het opdrachtenpalet). Elke run toont het model waarop hij draaide; filter op **Model** om te vergelijken. Zie [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/#een-run-vinden).
+
+## Gerelateerde gidsen
+
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
+- [Met subgesprekken werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
+
+## Gerelateerde concepten
+
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)

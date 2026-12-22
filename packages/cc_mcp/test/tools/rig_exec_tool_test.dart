@@ -57,7 +57,7 @@ void main() {
     });
     expect(result.isError, isFalse, reason: textOf(result));
     expect(rigs.execs.single, ['npm', 'test', '--', 'a b']);
-    expect(rigs.actors.single, const AgentPrincipal('a1'));
+    expect(rigs.actors.single, const AgentPrincipal(conversationId: 'conv-1'));
     expect(jsonDecode(textOf(result)), {
       'rig_id': 'term',
       'exit_code': 3,

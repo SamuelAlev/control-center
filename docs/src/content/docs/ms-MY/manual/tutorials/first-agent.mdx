@@ -1,45 +1,41 @@
 ---
 title: Hantar ejen pertama anda
-description: Cipta ejen, hantar tugas kepadanya dalam satu ruang, dan semak larian yang selesai.
+description: Pilih model, hantar tugas kepada ejen dalam ruang, dan periksa larian yang selesai.
 slug: ms-MY/manual-pengguna/tutorial/ejen-pertama
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Apa yang akan anda bina:** ejen anda sendiri yang dikonfigurasi, satu ruang untuk berbual dengannya, dan satu larian yang selesai pada salinan terpencil repositori anda.
+**Apa yang akan anda bina:** ruang dengan satu perbualan, satu larian yang selesai yang bekerja pada salinan terasing repositori anda, dan entrinya pada halaman Larian.
 
 **Prasyarat:** [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/) telah selesai, dengan repo didaftarkan dan sekurang-kurangnya satu penyedia model disambungkan.
 
 <Steps>
 
-1. **Cipta ejen**
+1. **Cipta ruang**
 
-   Buka **Tetapan → Ruang kerja → Ejen** dan klik **Baharu**. Pada tab **Tetapan**, isi:
-   - **Nama:** pengecam ringkas yang digunakan selepas `@`, seperti `alice`
-   - **Tajuk:** contohnya `Backend engineer`
-   - **Penyesuai:** `Control Center (built-in)`
-   - **Model:** mana-mana model daripada penyedia yang disambungkan anda
-
-   Klik **Simpan perubahan**. Ejen itu muncul dalam senarai dengan cincin status berongga.
-
-2. **Cipta ruang**
-
-   Klik **+** di sebelah **Ruang** dalam bar sisi, namakan ruang itu, pilih ejen baharu anda di bawah **Tambah ejen**, biarkan repo anda ditanda di bawah **Repo untuk disertakan**, dan klik **Cipta**.
+   Klik **+** di sebelah **Ruang** dalam bar sisi, namakan ruang itu, biarkan repo anda ditanda di bawah **Repo untuk disertakan**, dan klik **Cipta**.
 
    Control Center menyediakan salinan berasingan repo pada cawangannya sendiri. Checkout tempatan anda tidak pernah disunting.
 
+2. **Pilih model**
+
+   Dalam bar alat komposer, klik cip model. Dalam **Model dan usaha**, pilih model daripada penyedia yang anda sambungkan, tetapkan **Usaha** jika model itu menawarkan tahap, dan klik **Terapkan**.
+
+   Jika ruang kerja anda sudah mempunyai model lalai, cip itu menunjukkannya dan anda boleh melangkau langkah ini.
+
 3. **Hantar tugas**
 
-   Taip tugas kecil yang boleh disahkan (seperti menambah ujian, membetulkan isu lint, atau menamakan semula simbol) dan tekan Enter. Dengan hanya satu ejen dalam ruang, anda tidak perlu menyebutnya dengan `@`.
+   Taip tugas kecil yang boleh disahkan (seperti menambah ujian, membetulkan isu lint, atau menamakan semula simbol) dan tekan Enter.
 
    Butang hantar bertukar menjadi butang henti semasa ejen menstrim pemikirannya, panggilan alat dan suntingannya.
 
-4. **Semak log larian**
+4. **Semak larian**
 
-   Jika ejen bertanya soalan, jawab terus dalam sembang. Apabila ia selesai, buka **Tetapan → Ruang kerja → Ejen**, pilih ejen anda, dan buka **Log**.
+   Jika ejen bertanya soalan, jawab terus dalam sembang. Apabila ia selesai, buka **Kebolehcerapan** daripada bar kaki sisi dan klik **Larian**.
 
-   Anda akan melihat satu baris larian dengan statusnya, tempoh, cap masa, dan penyesuai, dan cincin dalam senarai bertukar pepejal.
+   Anda akan melihat satu baris dengan model, status, tempoh dan cara ia tamat. Klik baris itu untuk transkrip dan log mentah.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Mahu menukar hasil menjadi pull request? Minta ejen dalam sembang yang sama. Ia 
 
 ## Rumusan
 
-Anda telah mencipta ejen, memberikannya ruang dan tugas sebenar, dan mengesahkan ia berjalan dengan selamat dalam salinan repo anda sendiri.
+Anda telah memilih model, memberikan perbualan itu tugas sebenar, dan mengesahkan larian itu berjaya dengan selamat dalam salinan repositori anda sendiri.
 
 **Seterusnya:** [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/) untuk memeriksa diff, mengulas, dan mencantumkan. Untuk latar belakang lanjut, lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/).

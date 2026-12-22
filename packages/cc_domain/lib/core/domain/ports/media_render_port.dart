@@ -13,9 +13,8 @@ class MediaRenderRequest {
   /// Creates a request. The transport and renderer each validate selectors.
   const MediaRenderRequest({
     required this.workspaceId,
-    required this.agentId,
+    required this.conversationId,
     this.spaceId,
-    this.conversationId,
     required this.path,
     this.timestampsSeconds = const [],
     this.pages = const [],
@@ -26,14 +25,11 @@ class MediaRenderRequest {
   /// The workspace owning the source and previews.
   final String workspaceId;
 
-  /// The agent making the request.
-  final String agentId;
+  /// The conversation of the agent making the request.
+  final String conversationId;
 
   /// Optional space containing the run.
   final String? spaceId;
-
-  /// Optional conversation identifying the active run within the agent.
-  final String? conversationId;
 
   /// Source path to resolve within the workspace.
   final String path;
@@ -52,7 +48,7 @@ class MediaRenderRequest {
 
   /// Checks the shared bounds before any media IO or process launch.
   void validate() {
-    if (workspaceId.isEmpty || agentId.isEmpty) {
+    if (workspaceId.isEmpty || conversationId.isEmpty) {
       throw const MediaRenderException(
         'Authenticated workspace and agent are required.',
       );

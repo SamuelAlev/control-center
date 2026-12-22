@@ -73,9 +73,7 @@ extension _PipelineHolds on PipelineEngine {
         if (stepDef.bodyKey == kGoalPursueBodyKey) {
           // The goal ended: a retry of the step starts a new one instead of
           // re-attaching to it.
-          await _mergeState(pipelineRunId, {
-            goalPursueStateKey(stepId): null,
-          });
+          await _mergeState(pipelineRunId, {goalPursueStateKey(stepId): null});
         }
         await _handleStepFailure(
           run: run,

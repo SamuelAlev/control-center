@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -39,7 +40,6 @@ AgentGoalRun goal({
   workspaceId: kTestWorkspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: userText,
   status: status,
   hold: hold,
@@ -341,7 +341,7 @@ void main() {
   });
 
   testWidgets('details: done means with verdicts, checks with results, '
-      'verified by another agent', (tester) async {
+      'verified by another model', (tester) async {
     final g = goal(
       hold: GoalHold.needsReview,
       contract: GoalContract(
@@ -357,7 +357,7 @@ void main() {
       verification: GoalVerification(
         round: 1,
         claimSummary: 'done',
-        reviewerAgentId: 'agent-2',
+        reviewer: RunSettings(adapterId: 'openai', modelId: 'gpt-x'),
         verdict: GoalVerdict(
           verdict: GoalVerdictOutcome.fail,
           items: [
@@ -415,7 +415,7 @@ void main() {
     expect(find.text('Not run yet'), findsOneWidget);
     expect(find.text('Last check: not done'), findsOneWidget);
     expect(find.text('the **docs** are stale'), findsOneWidget);
-    expect(find.text('Verified by Ada'), findsOneWidget);
+    expect(find.text('Verified by gpt-x'), findsOneWidget);
   });
 
   testWidgets('details: no machine check offers to add one; a self-check '

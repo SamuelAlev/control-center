@@ -268,7 +268,6 @@ Job _copy(
   costMicros: costMicros ?? job.costMicros,
   attempts: attempts ?? job.attempts,
   maxAttempts: job.maxAttempts,
-  agentId: job.agentId,
   conversationId: job.conversationId,
   createdAt: job.createdAt,
   leasedAt: job.leasedAt,
@@ -401,7 +400,7 @@ Job _job({
   id: id,
   workspaceId: workspaceId,
   kind: kind,
-  spec: spec ?? const AgentRunJobSpec(agentId: 'a'),
+  spec: spec ?? AgentRunJobSpec(conversationId: 'c-a'),
   status: status,
   requiredCaps: requiredCaps,
   preferredCaps: preferredCaps,
@@ -551,8 +550,8 @@ void main() {
       );
       final id = await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(
-          agentId: 'a',
+        spec: AgentRunJobSpec(
+          conversationId: 'c-a',
           extraRequiredCaps: {'sandbox'},
           extraPreferredCaps: {'ml'},
         ),
@@ -560,7 +559,6 @@ void main() {
         extraRequiredCaps: {'macos'},
         extraPreferredCaps: {'parallel'},
         submittedBy: 'u',
-        agentId: 'a',
         conversationId: 'c',
         maxAttempts: 3,
       );
@@ -571,6 +569,7 @@ void main() {
       expect(job.requiredCaps, containsAll(['sandbox', 'macos']));
       expect(job.preferredCaps, containsAll(['ml', 'parallel']));
       expect(job.submittedBy, 'u');
+      expect(job.conversationId, 'c');
       expect(job.maxAttempts, 3);
       expect(job.createdAt, _t(7));
     });
@@ -600,11 +599,11 @@ void main() {
       );
       final id1 = await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       final id2 = await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'b'),
+        spec: AgentRunJobSpec(conversationId: 'c-b'),
       );
       expect(id1, isNot(equals(id2)));
       expect(id1, startsWith('job-'));
@@ -625,7 +624,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       expect(repo.jobs['j']!.status, JobStatus.leased);
@@ -654,7 +653,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       expect(repo.jobs['j2']!.status, JobStatus.failed);
@@ -673,7 +672,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
         maxAttempts: 3,
       );
       await _pump();
@@ -709,7 +708,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
         maxAttempts: 1,
       );
       await _pump();
@@ -735,7 +734,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
         maxAttempts: 2,
       );
       await _pump();
@@ -767,7 +766,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       // Another path finalized the job while the execution was still running.
@@ -793,7 +792,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
         maxAttempts: 3,
       );
       await _pump();
@@ -827,7 +826,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       final ev = TextEvent(content: 'e1');
@@ -851,7 +850,7 @@ void main() {
         await svc.ensureLocalWorker(_caps());
         await svc.submit(
           workspaceId: 'ws',
-          spec: const AgentRunJobSpec(agentId: 'a'),
+          spec: AgentRunJobSpec(conversationId: 'c-a'),
           extraRequiredCaps: {'nonexistent'},
         );
         await _pump();
@@ -873,7 +872,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       expect(repo.jobs['j8']!.status, JobStatus.queued);
@@ -893,7 +892,7 @@ void main() {
         await svc.ensureLocalWorker(_caps());
         await svc.submit(
           workspaceId: 'ws',
-          spec: const AgentRunJobSpec(agentId: 'a'),
+          spec: AgentRunJobSpec(conversationId: 'c-a'),
         );
         await Future.wait([svc.tick(), svc.tick()]);
         await _pump();
@@ -936,7 +935,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       final leased = repo.jobs['r2']!;
@@ -983,7 +982,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
       await svc.cancelJob('ws', 'c2');
@@ -1245,7 +1244,7 @@ void main() {
       // Pin the job to worker w.
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
         pinnedWorkerId: 'w',
       );
       await _pump();
@@ -1281,15 +1280,15 @@ void main() {
       await svc.ensureLocalWorker(_caps(cores: 1));
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'b'),
+        spec: AgentRunJobSpec(conversationId: 'c-b'),
       );
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'c'),
+        spec: AgentRunJobSpec(conversationId: 'c-c'),
       );
       await _pump(30);
       expect(executor.started.length, greaterThanOrEqualTo(3));
@@ -1351,7 +1350,7 @@ void main() {
       await svc.ensureLocalWorker(_caps());
       await svc.submit(
         workspaceId: 'ws',
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'c-a'),
       );
       await _pump();
 

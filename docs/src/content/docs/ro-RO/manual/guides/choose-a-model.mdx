@@ -1,0 +1,76 @@
+---
+title: Alege un model și efort
+description: Alege modelul și efortul de raționament pe care rulează o conversație, schimbă-le în timpul conversației și setează implicitul spațiului de lucru și modelul pentru sarcini scurte.
+slug: ro-RO/manual/ghiduri-practice/alege-model-si-efort
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Fiecare conversație rulează pe un **model** și pe un nivel de **efort**. Modelul vine de la un furnizor conectat și rulează pe un canal (**Control Center (încorporat)** sau **Claude Code**); efortul este unul dintre nivelurile pe care le acceptă modelul. Instrucțiunile vin din mesajele tale, din memorie din spațiu și din abilitățile spațiului de lucru.
+
+## Înainte de a începe
+
+- Conectează un furnizor de modele la **Setări → Server → Provideri de modele** sau instalează CLI-ul Claude Code pe mașina serverului. Vezi [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/).
+- Lista de modele arată doar modelele furnizorilor pe care spațiul de lucru îi permite.
+
+## Când niciun model nu poate rula încă
+
+Poți deschide o conversație și scrie un mesaj înainte ca vreun model să poată rula în spațiul de lucru, dar niciun agent nu îi poate răspunde încă. Cât timp serverul nu listează niciun model pentru spațiul de lucru (niciun furnizor conectat, CLI-ul Claude Code neinstalat pe server sau niciunul permis de spațiul de lucru):
+
+- O notificare deasupra compozitorului spune asta, iar cipul modelului arată **Conectează-te la un furnizor**.
+- Butonul de trimitere este dezactivat. Ciorna ta rămâne.
+- Proprietarul serverului poate apăsa cipul modelului sau **Deschide furnizorii** ca să ajungă la **Setări → Server → Provideri de modele** și să se conecteze acolo.
+- Oricine altcineva vede **Niciun model disponibil** și este rugat să ceară proprietarului serverului să se conecteze la un furnizor, deoarece doar proprietarul serverului poate conecta furnizori.
+- Notificarea dispare singură, fără repornire, imediat ce un model este listat: când revii din Setări, când revii în aplicație sau când apeși **Verifică din nou**.
+
+Pe telefon, aceeași notificare numește pagina de desktop sau web pe care să te conectezi, deoarece telefonul nu are pagină de furnizori, și oferă **Încearcă din nou**.
+
+Dacă serverul nu poate citi acum lista de modele a unui furnizor, notificarea spune că lista nu a putut fi citită. Nimic nu este blocat atunci: poți trimite în continuare, iar **Verifică din nou** (sau **Reîncearcă** din **Model și efort**) citește lista din nou.
+
+Claude Code listează modelele pe care CLI-ul său le raportează pe server. Dacă serverul nu poate citi această listă (CLI-ul nu răspunde la ea), Claude Code oferă familiile sale de modele (Opus, Sonnet, Haiku și Fable) fără niveluri de efort, un model Claude Code deja setat pe o conversație sau ca implicit rămâne folosit, iar rularea în sine arată dacă Claude Code îl poate rula. **Model și efort** spune apoi sub listă că nu a putut citi modelele Claude Code, cu **Reîncearcă** pentru a le citi din nou. Lista este citită din nou și când deschizi **Model și efort** sau revii în aplicație, astfel încât arată modelele reale odată ce CLI-ul răspunde (de exemplu, după ce te autentifici în el).
+
+## Alege modelul pentru o conversație
+
+1. În bara de instrumente a compozitorului, apasă cipul modelului de lângă selectorul de mod.
+2. În **Model și efort**, caută sau derulează lista. Modelele sunt grupate pe canal.
+3. Mută glisorul **Efort**. Arată nivelurile modelului evidențiat și este ascuns pentru un model fără niveluri.
+4. Apasă `Enter` sau dă clic pe **Aplică**.
+
+Alege **Folosește implicitul spațiului de lucru** ca să renunți la alegerea proprie a conversației și să urmezi în schimb implicitul spațiului de lucru. Nu este oferit când serverul nu poate rula implicitul.
+
+O conversație nouă pornește pe ultimul model pe care l-ai ales în acest spațiu de lucru sau pe implicitul spațiului de lucru, dacă nu ai ales niciunul. Dacă nu există niciunul, trimiterea deschide mai întâi **Model și efort** și îți păstrează ciorna; trimite-o din nou după ce alegi. Un model pe care l-ai ales înainte și pe care spațiul de lucru nu mai poate să-l ruleze (furnizorul său a fost deconectat sau furnizorul nu îl mai listează) este uitat în loc să fie trimis. Dacă un mesaj, un fir nou sau **Întreabă AI** din preluarea unui conflict dintr-un pull request este refuzat pentru că spațiul de lucru nu își mai poate rula modelul, Control Center spune asta și deschide **Model și efort**, ca să alegi un altul și să continui. Când conversația nu are model propriu și implicitul spațiului de lucru este cel pe care acest server nu îl poate rula (de exemplu, calea sa de rulare nu este instalată pe server), mesajul spune că implicitul nu poate fi rulat, iar **Model și efort** se deschide fără **Folosește implicitul spațiului de lucru**. O trimitere refuzată din nou după alegerea ta spune de ce. **Reîncearcă** o rundă eșuată este refuzată în același mod când acest server nu poate rula modelul conversației (sau implicitul la care cade), și spune asta; alege alt model cu selectorul de model, apoi reîncearcă.
+
+## Schimbă modelul în timpul conversației
+
+Deschide cipul și alege oricând alt model. Schimbarea se aplică de la următoarea rulare; o rulare deja în curs de streaming păstrează modelul cu care a pornit.
+
+- **Același canal:** următoarea rulare continuă sesiunea conversației.
+- **Alt canal** (încorporat în Claude Code sau invers): următoarea rulare pornește o sesiune nouă și primește în schimb istoricul recent al conversației (până la 50.000 de caractere).
+
+Oricine poate scrie în spațiu poate schimba modelul unei conversații. Conversațiile copil pornesc pe modelul părintelui lor, dacă agentul nu le alege altul; vezi [Lucrul cu conversațiile copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/).
+
+:::tip[Menține cache-urile de prompt calde]
+Fiecare schimbare de model sau de efort pornește un cache rece. Schimbă când se schimbă sarcina, nu la fiecare tură.
+:::
+
+## Setează implicitul spațiului de lucru și modelul pentru sarcini scurte
+
+Deschide **Setări → Spațiu de lucru → Modele**. Doar administratorii spațiului de lucru pot schimba acestea.
+
+- **Model implicit:** modelul pe care rulează o conversație, un nod de pipeline sau un program care nu numește niciun model. Un spațiu de lucru nou pornește pe un model pe care serverul îl poate rula în momentul creării (de exemplu un model Claude Code, dacă CLI-ul său este instalat până atunci). Dacă nu poate rula nimic încă, nu are model implicit până la primul model pe care cineva îl alege pentru o conversație de nivel superior; acea alegere devine implicitul, iar un mesaj scurt spune asta și unde se schimbă. O alegere făcută dintr-o cale de rulare a cărei listă nu a putut fi citită (de exemplu, familiile de modele Claude Code) rulează, dar nu devine niciodată implicitul. O alegere ulterioară nu îl înlocuiește niciodată, iar o alegere pentru un fir sau pentru o conversație copil nu îl setează niciodată. Jurnalul de activitate înregistrează alegerea membrului drept devenirea implicitului spațiului de lucru. Schimbă-l aici. Fără implicit, o rulare care nu numește niciun model este refuzată (o declanșare omisă a unui program și o trimitere refuzată spun asta) până când cineva alege unul.
+- **Model pentru sarcini scurte:** titlurile conversațiilor, răspunsurile `/btw` și `/handoff` și interviul `/goal`. **Automat** alege un model rapid de la furnizorul modelului implicit. Fără implicit și fără model pentru sarcini scurte, aceste funcții sunt dezactivate.
+- **Buget lunar:** cât cel mult pot costa rulările spațiului de lucru într-o lună; vezi [Setează un buget lunar al spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#setează-un-buget-lunar-al-spațiului-de-lucru).
+
+## Verifică ce model a folosit o rulare
+
+Deschide **Observabilitate → Rulări** (sau **Rulările agenților** din paleta de comenzi). Fiecare rulare arată modelul pe care a rulat; filtrează după **Model** ca să compari. Vezi [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#găsește-o-rulare).
+
+## Ghiduri conexe
+
+- [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/)
+- [Lucrul cu conversațiile copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+
+## Concepte conexe
+
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)

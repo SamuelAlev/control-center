@@ -1,35 +1,50 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/cc_domain.dart'
+    show
+        AgentBusRefusedException,
+        RunSettingsMissingException,
+        UserDto,
+        WorkspaceMemberDto;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_bus_limits.dart'
+    show AgentBusRefusal;
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
+import 'package:cc_domain/features/settings/domain/entities/run_model_option.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/presentation/widgets/mode_dropdown.dart';
+import 'package:control_center/features/messaging/presentation/widgets/mode_enforcement_badge.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_input_bar.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/editing_message_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_attachment_upload_provider.dart';
 import 'package:control_center/features/messaging/providers/space_composer_submit.dart';
+import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 class _TestActiveWorkspaceNotifier extends ActiveWorkspaceIdNotifier {
   _TestActiveWorkspaceNotifier(this._id);
@@ -37,27 +52,6 @@ class _TestActiveWorkspaceNotifier extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => _id;
 }
-
-Agent _agent(String id, {String name = 'architect', String? adapterId}) =>
-    Agent(
-      id: id,
-      name: name,
-      title: 'Architect',
-      agentMdPath: '/path',
-      workspaceId: 'ws-1',
-      skills: AgentSkills(const []),
-      adapterId: adapterId,
-      createdAt: DateTime(2024),
-    );
-
-SpaceParticipant _agentParticipant(String agentId) => SpaceParticipant(
-  id: 'p-$agentId',
-  spaceId: 'ch-1',
-  principalId: agentId,
-  participantType: PrincipalType.agent,
-  role: 'member',
-  joinedAt: DateTime(2024),
-);
 
 /// Records what the composer sent, without implementing the other ~30 members
 /// of [MessagingPort]. `noSuchMethod` covers the rest: this test is about ONE
@@ -70,11 +64,17 @@ class _RecordingMessagingPort implements MessagingPort {
   /// Body of the last send, or null if it never sent.
   String? sentContent;
 
+  /// Conversation of the last send, or null if it never sent.
+  String? sentConversationId;
+
   /// Body of the last queued steering card, or null if nothing queued.
   String? steeredContent;
 
   /// Thrown by `enqueueSteering` when set.
   Object? enqueueError;
+
+  /// Thrown by the next `sendAndDispatch`, then cleared.
+  Object? sendError;
 
   /// Runs asked to stop, in the order asked.
   final List<String> stoppedRuns = [];
@@ -113,11 +113,15 @@ class _RecordingMessagingPort implements MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   }) async {
+    if (sendError case final error?) {
+      sendError = null;
+      throw error;
+    }
     sentWorkspaceId = workspaceId;
+    sentConversationId = conversationId;
     sentContent = content;
   }
 
@@ -220,10 +224,53 @@ Message _editableMessage({String content = 'original wording'}) => Message(
 String _fieldText(WidgetTester tester) =>
     tester.widget<EditableText>(find.byType(EditableText)).controller.text;
 
-final _composerOverrides = [
-  workspaceAgentsProvider.overrideWith(
-    (ref, _) => Stream.value(ref.watch(agentsProvider).value ?? const []),
+/// One workspace member the `@` can name.
+final _people = <Override>[
+  workspaceMembersProvider('ws-1').overrideWith(
+    (ref) => Stream.value([
+      WorkspaceMemberDto(
+        id: 'm-1',
+        workspaceId: 'ws-1',
+        userId: 'u-2',
+        role: 'member',
+      ),
+    ]),
   ),
+  usersByIdProvider.overrideWith(
+    (ref) => Stream.value({
+      'u-2': UserDto(id: 'u-2', handle: 'grace', displayName: 'Grace'),
+    }),
+  ),
+];
+
+/// The conversation's model when nothing else is said: the workspace default.
+final _claude = RunSettings(adapterId: 'anthropic', modelId: 'claude-x');
+
+/// What every composer test needs: the model sources the run settings chip
+/// and the send read, and a stub upload service.
+List<Override> _composer({
+  RunSettings? workspaceDefault,
+  List<Conversation> conversations = const [],
+}) => [
+  appPreferencesProvider.overrideWithValue(AppPreferences.inMemory({})),
+  // A model the workspace can run: an empty list means nothing can run here
+  // and keeps sending off (see run_provider_notice_test.dart).
+  runModelOptionsProvider('ws-1').overrideWith(
+    (ref) async => [
+      RunModelOption(
+        adapterId: 'anthropic',
+        adapterName: 'Anthropic',
+        modelId: 'claude-x',
+        name: 'Claude X',
+      ),
+    ],
+  ),
+  workspaceDefaultRunSettingsProvider(
+    'ws-1',
+  ).overrideWith((ref) => Stream.value(workspaceDefault ?? _claude)),
+  spaceConversationsProvider(
+    'ch-1',
+  ).overrideWith((ref) => Stream.value(conversations)),
   spaceAttachmentUploadServiceProvider.overrideWith(
     (ref, workspaceId) => SpaceAttachmentUploadService(
       workspaceId: workspaceId,
@@ -249,8 +296,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(const AsyncData([])),
+            ..._composer(),
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -275,7 +321,7 @@ void main() {
       expect(find.byIcon(AppIcons.arrowUp), findsOneWidget);
     });
 
-    testWidgets('typing @ shows mention suggestions', (tester) async {
+    testWidgets('typing @ suggests the workspace\'s people', (tester) async {
       tester.view.physicalSize = const Size(800, 400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -283,21 +329,11 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final a = Agent(
-        id: 'a1',
-        name: 'Architect',
-        title: 'Software Architect',
-        agentMdPath: '/path',
-        workspaceId: 'ws-1',
-        skills: AgentSkills([]),
-        createdAt: DateTime(2024),
-      );
-
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(AsyncData([a])),
+            ..._composer(),
+            ..._people,
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -318,11 +354,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.enterText(find.byType(CcTextField), '@Arch');
+      await tester.enterText(find.byType(CcTextField), '@gra');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Architect'), findsOneWidget);
+      expect(find.text('grace'), findsOneWidget);
     });
 
     testWidgets('hovering the degraded badge does not throw', (tester) async {
@@ -336,8 +372,12 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(const AsyncData([])),
+            ..._composer(
+              workspaceDefault: RunSettings(
+                adapterId: 'claude-code',
+                modelId: 'sonnet',
+              ),
+            ),
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -346,12 +386,6 @@ void main() {
               spaceId: 'ch-1',
               conversationId: 'conv-1',
             )).overrideWith((ref) => Mode.plan),
-            workspaceAgentsProvider('ws-1').overrideWith(
-              (ref) => Stream.value([_agent('a1', adapterId: 'claude-code')]),
-            ),
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([_agentParticipant('a1')])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -421,8 +455,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(const AsyncData([])),
+            ..._composer(),
             spacesProvider.overrideWithValue(const AsyncData([])),
             // Sending is workspace-scoped: the composer threads the active
             // workspace into the port call, so it has to be seeded.
@@ -459,9 +492,8 @@ void main() {
 
     Future<_RecordingMessagingPort> pumpRoom(
       WidgetTester tester, {
-      required List<SpaceParticipant> participants,
-      List<Agent> roster = const [],
       List<AgentRunLog> activeRuns = const [],
+      List<Override> extra = const [],
     }) async {
       tester.view.physicalSize = const Size(800, 200);
       tester.view.devicePixelRatio = 1.0;
@@ -473,20 +505,17 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(AsyncData(roster)),
+            ..._composer(),
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
             messagingServiceProvider.overrideWithValue(sender),
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value(participants)),
             conversationActiveRunsProvider((
               workspaceId: 'ws-1',
               conversationId: 'conv-1',
             )).overrideWith((ref) => Stream.value(activeRuns)),
+            ...extra,
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -518,56 +547,197 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    testWidgets('a conversation with no agent starts nothing', (tester) async {
-      final sender = await pumpRoom(tester, participants: const []);
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-
-      // The placeholder says what is missing before anything is typed.
-      expect(find.text(l10n.conversationNeedsAgent), findsOneWidget);
+    testWidgets('a plain message goes to the conversation', (tester) async {
+      final sender = await pumpRoom(tester);
 
       await typeAndSend(tester, 'Hello');
 
+      expect(sender.sentContent, 'Hello');
+      expect(sender.steeredContent, isNull);
+    });
+
+    testWidgets('an @ is text, never a routing: it reaches the conversation', (
+      tester,
+    ) async {
+      final sender = await pumpRoom(tester);
+
+      await typeAndSend(tester, '@scout look at this');
+
+      expect(sender.sentContent, '@scout look at this');
+    });
+
+    testWidgets('a send refused for want of a model opens the run settings '
+        'dialog, and dismissing it sends nothing', (tester) async {
+      final sender = await pumpRoom(tester);
+      // Room for the dialog over the composer.
+      tester.view.physicalSize = const Size(900, 800);
+      await tester.pump();
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      sender.sendError = const RunSettingsMissingException();
+      final bar = tester.state<ConsumerState<SpaceInputBar>>(
+        find.byType(SpaceInputBar),
+      );
+
+      // The submit throws on a dismissal so the composer keeps the draft.
+      final submitted = submitSpaceComposer(
+        ref: bar.ref,
+        context: bar.context,
+        spaceId: 'ch-1',
+        conversationId: 'conv-1',
+        submission: const ComposerSubmission(
+          text: 'Hello',
+          mentions: [],
+          attachments: [],
+        ),
+      );
+      Object? failed;
+      final refused = submitted.then<void>(
+        (_) {},
+        onError: (Object e) => failed = e,
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(failed, isNull, reason: 'the dialog is still open');
+      expect(find.text(l10n.runSettingsDialogTitle), findsOneWidget);
+
+      await tester.tap(find.text(l10n.cancel));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await refused;
+      expect(failed, isA<RunSettingsMissingException>());
+      expect(find.text(l10n.runSettingsDialogTitle), findsNothing);
       expect(sender.sentContent, isNull);
-      // Refused, not lost: the draft is still there to add a mention to, and
-      // the toast says why (the placeholder is hidden behind the text now).
-      expect(_fieldText(tester), 'Hello');
-      expect(find.text(l10n.conversationNeedsAgent), findsOneWidget);
-      // Let the toast time out so no timer outlives the test.
+    });
+
+    testWidgets('a send refused in a stopped child whose tree is full says '
+        'so, and the submit throws so the draft stays', (tester) async {
+      final sender = await pumpRoom(tester);
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      sender.sendError = const AgentBusRefusedException(
+        'server words: tree full',
+        kind: AgentBusRefusal.rosterFullKind,
+      );
+      final bar = tester.state<ConsumerState<SpaceInputBar>>(
+        find.byType(SpaceInputBar),
+      );
+      await expectLater(
+        submitSpaceComposer(
+          ref: bar.ref,
+          context: bar.context,
+          spaceId: 'ch-1',
+          conversationId: 'conv-1',
+          submission: const ComposerSubmission(
+            text: 'pick this back up',
+            mentions: [],
+            attachments: [],
+          ),
+        ),
+        throwsA(isA<AgentBusRefusedException>()),
+      );
+      await tester.pump();
+      expect(find.text(l10n.refusalAgentRosterFull), findsOneWidget);
+      expect(find.textContaining('server words'), findsNothing);
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('mentioning an agent starts the conversation', (tester) async {
-      final sender = await pumpRoom(
-        tester,
-        participants: const [],
-        roster: [_agent('a1')],
-      );
-
-      await typeAndSend(tester, '@architect review this');
-
-      expect(sender.sentContent, '@architect review this');
-    });
-
-    testWidgets('an @ naming nobody does not bring an agent in', (
+    testWidgets('a send refused because the tree is archived says to '
+        'unarchive it, and the submit throws so the draft stays', (
       tester,
     ) async {
+      final sender = await pumpRoom(tester);
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      sender.sendError = RemoteRpcException(-32000, 'server words: archived', {
+        'kind': 'conversation_archived',
+      });
+      final bar = tester.state<ConsumerState<SpaceInputBar>>(
+        find.byType(SpaceInputBar),
+      );
+      await expectLater(
+        submitSpaceComposer(
+          ref: bar.ref,
+          context: bar.context,
+          spaceId: 'ch-1',
+          conversationId: 'conv-1',
+          submission: const ComposerSubmission(
+            text: 'pick this back up',
+            mentions: [],
+            attachments: [],
+          ),
+        ),
+        throwsA(isA<RemoteRpcException>()),
+      );
+      await tester.pump();
+      expect(find.text(l10n.refusalConversationArchived), findsOneWidget);
+      expect(find.textContaining('server words'), findsNothing);
+      expect(sender.sentContent, isNull);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('a send refused because the workspace cannot run the model '
+        'says so and opens the picker; a pick sends the draft again', (
+      tester,
+    ) async {
+      RunSettings? written;
       final sender = await pumpRoom(
         tester,
-        participants: const [],
-        roster: [_agent('a1')],
+        extra: [
+          conversationRunSettingsWriteProvider.overrideWithValue(({
+            required workspaceId,
+            required conversationId,
+            runSettings,
+          }) async {
+            written = runSettings;
+            return false;
+          }),
+        ],
       );
-
-      await typeAndSend(tester, 'assign @acme/platform to this');
-
+      tester.view.physicalSize = const Size(900, 800);
+      await tester.pump();
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      sender.sendError = RemoteRpcException(-32000, 'server words', {
+        'kind': 'run_settings_unavailable',
+      });
+      final bar = tester.state<ConsumerState<SpaceInputBar>>(
+        find.byType(SpaceInputBar),
+      );
+      final submitted = submitSpaceComposer(
+        ref: bar.ref,
+        context: bar.context,
+        spaceId: 'ch-1',
+        conversationId: 'conv-1',
+        submission: const ComposerSubmission(
+          text: 'Hello',
+          mentions: [],
+          attachments: [],
+        ),
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(l10n.refusalRunSettingsUnavailable), findsOneWidget);
+      expect(find.text(l10n.runSettingsDialogTitle), findsOneWidget);
       expect(sender.sentContent, isNull);
+
+      // The list row (the chip and the dialog's summary say it too).
+      await tester.tap(find.text('Claude X').last);
+      await tester.pump();
+      await tester.tap(find.text(l10n.apply));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await submitted;
+      expect(written?.modelId, 'claude-x');
+      expect(sender.sentContent, 'Hello');
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));
     });
 
     final liveRun = AgentRunLog(
       id: 'run-1',
-      agentId: 'a1',
       workspaceId: 'ws-1',
       conversationId: 'conv-1',
       startedAt: DateTime(2026, 7, 1),
@@ -579,12 +749,7 @@ void main() {
       'also remove @src/modules/workflow/repository',
     ]) {
       testWidgets('"$text" queues behind the running agent', (tester) async {
-        final sender = await pumpRoom(
-          tester,
-          participants: [_agentParticipant('a1')],
-          roster: [_agent('a1')],
-          activeRuns: [liveRun],
-        );
+        final sender = await pumpRoom(tester, activeRuns: [liveRun]);
 
         await typeAndSend(tester, text);
 
@@ -601,12 +766,7 @@ void main() {
         'worded as the forge refusals are, and nothing is sent', (
       tester,
     ) async {
-      final sender = await pumpRoom(
-        tester,
-        participants: [_agentParticipant('a1')],
-        roster: [_agent('a1')],
-        activeRuns: [liveRun],
-      );
+      final sender = await pumpRoom(tester, activeRuns: [liveRun]);
       sender.enqueueError = RemoteRpcException(
         -33002,
         'server words: write needed',
@@ -649,13 +809,10 @@ void main() {
     ) async {
       final sender = await pumpRoom(
         tester,
-        participants: [_agentParticipant('a1')],
-        roster: [_agent('a1')],
         activeRuns: [
           liveRun,
           AgentRunLog(
             id: 'run-2',
-            agentId: 'a1',
             workspaceId: 'ws-1',
             conversationId: 'conv-1',
             startedAt: DateTime(2026, 7, 1),
@@ -676,36 +833,15 @@ void main() {
       expect(errors, [isA<StateError>()]);
     });
 
-    testWidgets('mentioning a real agent mid-run starts its own turn', (
+    testWidgets('an @ mid-run queues behind the running agent too', (
       tester,
     ) async {
-      final sender = await pumpRoom(
-        tester,
-        participants: [_agentParticipant('a1')],
-        roster: [_agent('a1')],
-        activeRuns: [liveRun],
-      );
+      final sender = await pumpRoom(tester, activeRuns: [liveRun]);
 
-      await typeAndSend(tester, '@architect take a look');
+      await typeAndSend(tester, '@scout take a look');
 
-      expect(sender.sentContent, '@architect take a look');
-      expect(sender.steeredContent, isNull);
-    });
-
-    testWidgets('an agent in the conversation answers a plain message', (
-      tester,
-    ) async {
-      final sender = await pumpRoom(
-        tester,
-        participants: [_agentParticipant('a1')],
-        roster: [_agent('a1')],
-      );
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-
-      expect(find.text(l10n.conversationNeedsAgent), findsNothing);
-      await typeAndSend(tester, 'Hello');
-
-      expect(sender.sentContent, 'Hello');
+      expect(sender.steeredContent, '@scout take a look');
+      expect(sender.sentContent, isNull);
     });
 
     testWidgets('does not show mentions when no @ in text', (tester) async {
@@ -716,21 +852,11 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final a = Agent(
-        id: 'a1',
-        name: 'Architect',
-        title: 'Software Architect',
-        agentMdPath: '/path',
-        workspaceId: 'ws-1',
-        skills: AgentSkills([]),
-        createdAt: DateTime(2024),
-      );
-
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(AsyncData([a])),
+            ..._composer(),
+            ..._people,
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -755,7 +881,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Architect'), findsNothing);
+      expect(find.text('grace'), findsNothing);
     });
 
     testWidgets('mention partial filter works', (tester) async {
@@ -766,21 +892,11 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final a = Agent(
-        id: 'a1',
-        name: 'Builder',
-        title: 'Build Engineer',
-        agentMdPath: '/path',
-        workspaceId: 'ws-1',
-        skills: AgentSkills([]),
-        createdAt: DateTime(2024),
-      );
-
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(AsyncData([a])),
+            ..._composer(),
+            ..._people,
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -801,11 +917,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.enterText(find.byType(CcTextField), '@B');
+      await tester.enterText(find.byType(CcTextField), '@Gr');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Builder'), findsOneWidget);
+      expect(find.text('grace'), findsOneWidget);
     });
   });
 
@@ -827,8 +943,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ..._composerOverrides,
-            agentsProvider.overrideWithValue(const AsyncData([])),
+            ..._composer(),
             spacesProvider.overrideWithValue(const AsyncData([])),
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
@@ -1101,5 +1216,90 @@ void main() {
       expect(find.text('Edit message'), findsOneWidget);
       expect(container.read(editingMessageProvider(key))?.message.id, 'm1');
     });
+  });
+
+  group('a child conversation', () {
+    final created = DateTime.utc(2026, 12, 1);
+    final child = Conversation(
+      id: 'conv-1',
+      workspaceId: 'ws-1',
+      spaceId: 'ch-1',
+      title: 'Scout the API',
+      createdAt: created,
+      updatedAt: created,
+      parentConversationId: 'root-1',
+      spawnDepth: 1,
+      subAgentState: SubAgentState.idle,
+      task: 'Map the endpoints.',
+    );
+
+    Future<_RecordingMessagingPort> pumpChild(
+      WidgetTester tester, {
+      TextDirection textDirection = TextDirection.ltr,
+    }) async {
+      tester.view.physicalSize = const Size(800, 200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final sender = _RecordingMessagingPort();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._composer(conversations: [child]),
+            spacesProvider.overrideWithValue(const AsyncData([])),
+            activeWorkspaceIdProvider.overrideWith(
+              () => _TestActiveWorkspaceNotifier('ws-1'),
+            ),
+            messagingServiceProvider.overrideWithValue(sender),
+            conversationActiveRunsProvider((
+              workspaceId: 'ws-1',
+              conversationId: 'conv-1',
+            )).overrideWith((ref) => Stream.value(const <AgentRunLog>[])),
+          ],
+          child: CcTheme(
+            data: CcThemeData.light(),
+            child: MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Directionality(
+                textDirection: textDirection,
+                child: const Scaffold(
+                  body: CcToastScope(
+                    child: SpaceInputBar(
+                      spaceId: 'ch-1',
+                      conversationId: 'conv-1',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      return sender;
+    }
+
+    for (final direction in TextDirection.values) {
+      testWidgets('offers no mode selector, and its composer sends to the '
+          'child (${direction.name})', (tester) async {
+        final sender = await pumpChild(tester, textDirection: direction);
+
+        expect(find.byType(ModeDropdown), findsNothing);
+        expect(find.byType(ModeEnforcementBadge), findsNothing);
+
+        await tester.enterText(find.byType(CcTextField), 'Also check auth');
+        await tester.pump();
+        await tester.tap(find.byIcon(AppIcons.arrowUp));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(sender.sentContent, 'Also check auth');
+        expect(sender.sentConversationId, 'conv-1');
+      });
+    }
   });
 }

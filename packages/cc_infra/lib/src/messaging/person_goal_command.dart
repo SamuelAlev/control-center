@@ -1,7 +1,10 @@
-import 'package:cc_domain/cc_domain.dart' show AppException;
+import 'package:cc_domain/cc_domain.dart'
+    show AppException, ChildConversationRefusedException;
 import 'package:cc_domain/features/dispatch/domain/services/wake_rule_command.dart'
     show isWakeRuleCommand;
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_harness/cc_harness.dart' show parseSlashCommand;
 
 /// Starts a durable goal from a signed-in person's `/goal …` message (the
 /// goal supervisor's start, injected so the messaging layer never imports
@@ -12,7 +15,6 @@ typedef PersonGoalCommand =
     Future<String?> Function({
       required String workspaceId,
       required String spaceId,
-      required String agentId,
       required String prompt,
       required String requestedByUserId,
       String? conversationId,
@@ -47,7 +49,6 @@ PersonGoalCommand personCommands({
     ({
       required String workspaceId,
       required String spaceId,
-      required String agentId,
       required String prompt,
       required String requestedByUserId,
       String? conversationId,
@@ -60,7 +61,6 @@ PersonGoalCommand personCommands({
       return handler(
         workspaceId: workspaceId,
         spaceId: spaceId,
-        agentId: agentId,
         prompt: prompt,
         requestedByUserId: requestedByUserId,
         conversationId: conversationId,
@@ -121,7 +121,6 @@ Future<void> startGoalFromMessage(
   PersonGoalCommand handler, {
   required String workspaceId,
   required String spaceId,
-  required String agentId,
   required String prompt,
   required String requestedByUserId,
   required String? conversationId,
@@ -132,7 +131,6 @@ Future<void> startGoalFromMessage(
     await handler(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
       prompt: prompt,
       requestedByUserId: requestedByUserId,
       conversationId: conversationId,
@@ -144,6 +142,22 @@ Future<void> startGoalFromMessage(
         command: personCommandWord(prompt),
         refusalKind: e.code,
       ),
+    );
+  }
+}
+
+/// Refuses a person's `/plan` message ([text]) in a child [conversation]
+/// (`conversation_child_mode`): a child always works in Agent mode, so the
+/// command that would run it in Plan mode never reaches its run.
+void refusePlanInChild(Conversation conversation, String? text) {
+  if (!conversation.isChild || text == null) {
+    return;
+  }
+  if (parseSlashCommand(text).command == 'plan') {
+    throw const ChildConversationRefusedException(
+      'A child conversation always works in Agent mode; /plan does not '
+      'apply here.',
+      kind: ChildConversationRefusedException.childModeKind,
     );
   }
 }

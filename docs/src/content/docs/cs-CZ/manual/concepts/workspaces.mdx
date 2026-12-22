@@ -2,7 +2,7 @@
 title: Pracovní prostory a víceuživatelská spolupráce
 description: Proč každý projekt žije ve vlastní izolované databázi, jak lidé a agenti spolupracují jako rovnocenní aktéři a čím se přítomnost liší od uložených dat.
 slug: cs-CZ/prirucka/koncepty/pracovni-prostory
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Každý **pracovní prostor** je hranice kolem jednoho projektu nebo kódové báze (například `api-service` nebo `frontend-v2`). Všechno uvnitř něj — agenti, repozitáře, prostory, dokumenty, tickety, paměť, pipeline a členové — zůstává zcela oddělené od každého jiného pracovního prostoru.
@@ -17,7 +17,7 @@ Protože izolaci zajišťují oddělené soubory místo filtru dotazů, každá 
 
 ## Vytváření, export a mazání pracovních prostorů
 
-Pracovní prostory zakládá pouze **vlastník serveru** (správce pracovního prostoru nemůže). Tvůrce se stane **vlastníkem** pracovního prostoru. Každý nový pracovní prostor začíná se šesti agenty (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), vestavěnými pipeline a výchozími sadami testů.
+Pracovní prostory zakládá pouze **vlastník serveru** (správce pracovního prostoru nemůže). Tvůrce se stane **vlastníkem** pracovního prostoru. Každý nový pracovní prostor začíná vestavěnými pipeline a výchozími sadami testů; jeho výchozí model se nastavuje v **Nastavení → Pracovní prostor → Modely**.
 
 Protože je pracovní prostor jediný soubor databáze, export a přesun znamenají kopii souboru (jen databází — viz [Zálohování a obnova](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/)). Smazat pracovní prostor může jen jeho **vlastník**.
 

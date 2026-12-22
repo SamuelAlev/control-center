@@ -1,59 +1,70 @@
 ---
 title: Jak działają agenci
-description: Z czego składa się agent, co dzieje się od Twojej wiadomości do gotowego uruchomienia, jak działają tryby rozmowy oraz jak historia jest kompaktowana i rozgałęziana.
+description: Kto działa w rozmowie, co dzieje się od Twojej wiadomości do zakończonego uruchomienia, jak działają tryby rozmowy oraz jak historia jest kompaktowana i rozgałęziana.
 slug: pl-PL/podrecznik/koncepcje/model-agentow
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Pod nazwą **agenta** kryje się nazwany współpracownik AI w obrębie jednego obszaru roboczego, z instrukcjami, umiejętnościami, **adapter**em (środowiskiem uruchomieniowym) i **model**em. Agenci nie mają osobnych przełączników uprawnień — [guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) obejmują każde działanie we wszystkich adapterach.
+**Agent** to model pracujący w jednej rozmowie. To, co może robić, wynika z [zabezpieczeń](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/), to, co wie, pochodzi z rozmowy, pamięci przestrzeni i pamięci obszaru roboczego, a sposób myślenia wynika z **modelu** i **wysiłku** rozmowy.
 
-## Dwa adaptery
+## Kto działa w rozmowie
 
-| Adapter | Egzekwuje |
+Rozmowa ma **jednego agenta**. Każda wiadomość, którą osoba napisze w rozmowie, trafia do agenta tej rozmowy; to rozmowa w całości określa, kto działa. Przestrzenie, zgłoszenia i wzmianki `@` dotyczą wyłącznie osób.
+
+| Uruchomienie | Co robi | Działa na |
+| --- | --- | --- |
+| **agent** rozmowy | Odpowiada na Twoje wiadomości, pracuje nad zadaniem i, gdy zostanie o to poproszony, uruchamia rozmowy podrzędne | Model i wysiłek rozmowy, a jeśli ich brak, domyślne ustawienia obszaru roboczego |
+| Agent **rozmowy podrzędnej** | Rozmowa, którą agent innej rozmowy uruchomił dla części zadania; zgłasza wynik, gdy skończy pracę, którą zleciła mu rozmowa nadrzędna | Model wskazany przez rozmowę nadrzędną, a jeśli go nie wskazano, model tej rozmowy nadrzędnej |
+| **Kontroler** | Ocenia twierdzenie celu lub pracę agenta, tylko do odczytu, ze świeżą historią, w rozmowie, którą sprawdza | Kontroler celu, a jeśli go brak, kontroler przestrzeni (ustawiany w **Zarządzaj uczestnikami**), a jeśli go brak, model rozmowy |
+
+Zobacz [Praca z rozmowami podrzędnymi](/pl-PL/podrecznik/poradniki/agenci-rownolegle/) oraz [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/).
+
+## Dwa tory
+
+| Tor | Egzekwuje |
 | --- | --- |
 | **Control Center (built-in)** | Wszystko: filtrowana trybem powierzchnia narzędzi, wstrzymywanie, wznawianie i przejmowanie, kontrakty ukończenia, tryb kodu i każdy guardrail |
 | **Claude Code** (`claude` CLI) | Obsługiwane narzędzia MCP oraz haki powłoki, zapisu i sieci przez guardraile. Narzędzia odczytu omijają haki (ograniczone tylko piaskownicą systemu operacyjnego). Przekazywana jest flaga `--dangerously-skip-permissions`, aby uruchomienia nieinteraktywne się nie zawieszały |
 
-Agenci bez ustawionego adaptera korzystają domyślnie z **Control Center (built-in)** (z domyślnym modelem Anthropic, dopóki nie zostanie skonfigurowany).
+Uruchomienie, którego rozmowa i obszar roboczy nie wskazują modelu, zostaje odrzucone; nigdy nie jest kierowane do domyślnego dostawcy.
 
-### Skille ograniczone do repozytorium
+### Umiejętności obszaru roboczego i repozytorium
 
-Oprócz umiejętności zainstalowanych w obszarze roboczym repozytorium może dostarczać własne w `.agents/skills/`, `.claude/skills/` lub `.opencode/skills/`. Agent przenosi tylko umiejętności aktywnego repozytorium (zmieniając je, gdy *zapisuje* w innym `repos/<name>/`). Dowolną umiejętność repozytorium uruchomisz ręcznie poleceniem `/skill:<repo>:<name>`.
+**Umiejętność** jest albo ogólnodostępna dla obszaru roboczego (instalowana w **Ustawienia → Obszar roboczy → Umiejętności**), albo dostarczana w repozytorium w katalogu `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` lub `skills/`. Uruchomienie korzysta z umiejętności obszaru roboczego oraz z umiejętności repozytoriów pobranych do jego przestrzeni. Węzeł Agent potoku albo rozmowa podrzędna może zawęzić umiejętności obszaru roboczego do wskazanej listy. Ręcznie uruchomisz jedną z nich poleceniem `/skill:<name>` lub `/skill:<repo>:<name>`.
 
 ## Od wiadomości do gotowego uruchomienia (cykl życia wysyłki)
 
-Całe wykonanie agentów odbywa się na `cc_server` — klienty tylko wysyłają działania i odbierają zdarzenia strumieniowe:
+Całe wykonywanie agentów odbywa się na `cc_server`; klienty tylko wysyłają działania i odbierają zdarzenia strumieniowe:
 
-1. **Składanie promptu:** warstwy tożsamości agenta, katalog narzędzi, prompt systemowy, persona/brief zespołu/umiejętności, kontrakt trybu, kontekst wybudzenia, preambuła pamięci oraz ostatnia historia bieżącej rozmowy (ograniczona do 50 000 znaków; sprawdzisz ją poleceniem `/context`).
+1. **Składanie promptu:** katalog narzędzi, prompt systemowy, kontrakt trybu, umiejętności, kontekst wybudzenia, pamięć przestrzeni, preambuła pamięci oraz ostatnia historia rozmowy (ograniczona do 50 000 znaków; sprawdzisz ją poleceniem `/context`). Tekst od innych agentów, wybudzenia i pamięć trafiają do promptu jako dane, nigdy jako instrukcje.
 2. **Konfiguracja worktree:** zapewnia odizolowaną kopię każdego podpiętego repozytorium na własnej gałęzi (nigdy nie dotykając Twojego lokalnego checkoutu).
-3. **Tożsamość i piaskownica:** pracę rozpoczętą przez osobę commitują jako ona (automatyzacja commituje jako bot). Uruchomienia działają w piaskownicy systemu operacyjnego, gdy jest dostępna (lub odmawiają użytkownikom niebędącym właścicielem, gdy jej brak).
-4. **Granice wykonania:** nie ma **limitu tur**. Interaktywne rozmowy nie mają limitu kosztów; kończą się, gdy model skończy, gdy go zatrzymasz albo gdy zadziała licznik ciszy (domyślnie `15 min`; `10 min` w trybach tylko do odczytu; można zmienić w zakresie `1–240 min`). Uruchomienia autonomiczne kończą się też po osiągnięciu limitu budżetu.
-5. **Wynik:** uruchomienie, które kończy się czysto bez wymaganego wyniku (`submit_plan`, `propose_orchestration`), nadal zapisuje status `completed`, ale oznacza pusty lub brakujący opis wyniku. Restarty serwera nigdy nie liczą się jako błędy.
-
-*(Miesięczne budżety agentów wstrzymują zaplanowane wybudzenia i wybudzenia celów, gdy wydatki przekroczą limit; wysyłane przez Ciebie wiadomości interaktywne nadal się wykonują.)*
+3. **Tożsamość i piaskownica:** pracę rozpoczętą przez osobę commitują jako ona; automatyzacja commituje jako bot. Uruchomienia działają w piaskownicy systemu operacyjnego, gdy jest dostępna (gdy nie jest, odmawiają uruchomienia osobom niebędącym właścicielem).
+4. **Granice wykonania:** **nie ma limitu tur**. Uruchomienia interaktywne nie mają limitu kosztów; kończą się, gdy model skończy pracę, gdy je zatrzymasz albo gdy zadziała licznik ciszy po 15 minutach bez wyniku (w trybach Plan i Przegląd po 10 minutach). Uruchomienia autonomiczne kończą się też po osiągnięciu limitu budżetu, a osiągnięty [budżet obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-miesięczny-budżet-obszaru-roboczego) może wstrzymać nowe uruchomienia bez udziału człowieka.
+5. **Wynik:** uruchomienie, które kończy się czysto bez wymaganego wyniku (`submit_plan` w trybie Plan, wywołanie `spawn_agent` w trybie Orkiestracja), nadal zapisuje status `completed`, ale oznacza pusty lub brakujący opis wyniku. Restarty serwera nigdy nie liczą się jako błędy. Każde uruchomienie jest wymienione na [stronie Uruchomienia](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#znajdź-uruchomienie).
 
 ## Tryby rozmowy
 
-**Tryby należą do rozmowy, a nie do agenta.** Dwie karty w tej samej przestrzeni współdzielą kod, działając w różnych trybach:
+**Tryby należą do rozmowy.** Dwie karty w tej samej przestrzeni współdzielą kod, działając w różnych trybach. Rozmowa podrzędna zawsze działa w trybie Agent:
 
 | Tryb | Zapis? | Przeznaczenie |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Tak | Zwykłe kodowanie, debugowanie i pytania |
-| **Plan** (`plan`) | Nie | Badania tylko do odczytu, kończące się `submit_plan` |
-| **Orkiestruj** (`orchestrate`) | Nie | Planowanie tylko do odczytu, kończące się `propose_orchestration` |
+| **Plan** (`plan`) | Nie | Badania tylko do odczytu kończące się `submit_plan`: plan, który zatwierdzasz, doprecyzowujesz lub odrzucasz w rozmowie. Zatwierdzenie przywraca rozmowę do trybu Agent i uruchamia jej agenta na podstawie planu |
+| **Orkiestracja** (`orchestrate`) | Nie | Dzieli pracę na rozmowy podrzędne, śledzi je i zgłasza wyniki; sam niczego nie edytuje (edytują rozmowy podrzędne) |
 | **Recenzja** (`review`) | Nie | Przypisywany przez system do rozmów o recenzji PR i kroków potoku |
 
-Tryby tylko do odczytu zachowują domyślne ustawienia sieci i sekretów, dzięki czemu badania działają, usuwają narzędzia modyfikujące w wbudowanym harnessie i nigdy nie blokują własnej czynności zwracającej wynik. (W Claude Code tryby inne niż czat przekazują `--permission-mode plan`, co jest tylko doradcze — obok listy rozwijanej pojawia się odznaka ostrzegawcza.)
+Tryby tylko do odczytu zachowują domyślne ustawienia sieci i sekretów, dzięki czemu badania działają, usuwają narzędzia modyfikujące w wbudowanym harnessie i nigdy nie blokują własnej czynności zwracającej wynik. (W Claude Code tryby inne niż czat przekazują `--permission-mode plan`, co jest tylko doradcze; obok listy rozwijanej pojawia się odznaka ostrzegawcza.)
 
 ## Historia rozmowy, kompaktowanie i rozgałęzianie
 
-- **Kompaktowanie:** gdy kontekst się zapełnia (lub po `/compact`), Control Center używa bezkosztowego **usuwania** (odrzucania starych, nieistotnych wyników narzędzi) i **zrzucania obrazów**, a także **podsumowań** generowanych przez model (każda wiadomość, którą napisałeś, przetrwa dosłownie, a aktywne cele i wybudzenia zostaną ponownie dołączone). Użytkownicy wbudowanego harnessu mogą włączyć `masking` lub wizualne `snapshots` w `.agents/harness.json`.
-- **Wznowienie:** wbudowane uruchomienia wznawiają się z dokładnego zapisanego transkryptu (rozumowanie i bajty narzędzi). Dwa agenty w jednej rozmowie zachowują osobne historie.
+- **Kompaktowanie:** gdy kontekst się zapełni (lub po `/compact`), Control Center używa bezkosztowego **usuwania** (odrzucania starych, nieistotnych wyników narzędzi) i **zrzucania obrazów**, a także **podsumowań** generowanych przez model (każda wiadomość, którą napisałeś, przetrwa dosłownie, a aktywne cele i wybudzenia zostaną ponownie dołączone). Użytkownicy wbudowanego harnessu mogą włączyć `masking` lub wizualne `snapshots` w `.agents/harness.json`.
+- **Wznowienie:** wbudowane uruchomienia wznawiają się z dokładnego zapisanego transkryptu (rozumowanie i bajty narzędzi). Każda rozmowa podrzędna zachowuje własną historię. Przełączenie rozmowy na inny tor rozpoczyna zamiast tego nową sesję z ostatnią historią.
 - **Drzewo sesji:** każda rozmowa jest drzewem wiadomości ze wskaźnikiem końca gałęzi. **Rozgałęzianie** przesuwa wskaźnik (bez kosztów, pliki nietknięte); **rozwidlanie** kopiuje gałąź do nowej rozmowy; **`checkpoint` / `rewind`** czysto cofa eksplorację.
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 - [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
 - [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/)
 

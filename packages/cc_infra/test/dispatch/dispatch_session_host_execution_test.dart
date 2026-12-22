@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -27,6 +26,7 @@ import 'package:cc_infra/src/dispatch/dispatch_session.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _NoopSandbox implements SandboxPort {
@@ -62,11 +62,6 @@ class _NoopBroker implements CredentialBrokerPort {
   Future<void> revoke(String handle) async {}
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 /// One active row, `run-1`, and the terminal write it gets.
 class _RunLogRepo implements AgentRunLogRepository {
   AgentRunLog? completed;
@@ -76,7 +71,6 @@ class _RunLogRepo implements AgentRunLogRepository {
       completed ??
       AgentRunLog(
         id: id,
-        agentId: 'agent-1',
         workspaceId: workspaceId,
         startedAt: DateTime(2026),
         status: RunStatus.running,
@@ -186,7 +180,6 @@ void main() {
                 (requestedByUserId ?? workspaceOwner) == 'olga',
       ),
       sandbox: _NoopSandbox(),
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: runLogs,
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -200,8 +193,12 @@ void main() {
       agentLoop: _ScriptedLoop(const [LoopDone(LoopDoneReason.completed)]),
     );
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: deps,
       onResolveHandle:
           ({
@@ -218,11 +215,7 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'do the thing',
       agentDirHostPath: tempDir.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent-1',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       spaceId: 'space-1',
       runLogId: 'run-1',
       requestedByUserId: requestedBy,

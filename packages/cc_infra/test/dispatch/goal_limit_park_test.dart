@@ -1,19 +1,18 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart' show GoalAlreadyActiveException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/worktree_fingerprint_port.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
+import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_checks_outcome.dart';
@@ -37,11 +36,14 @@ import 'fake_wake_repository.dart';
 const _ws = 'ws-1';
 const _space = 'sp-1';
 const _conv = 'conv-1';
-const _agent = 'agent-1';
 const _person = 'user-1';
+final _sonnet = RunSettings(
+  adapterId: 'claude-code',
+  modelId: 'claude-sonnet-5',
+);
 
 /// Map-backed goal rows with the store's semantics: workspace-scoped reads,
-/// a whole-row compare-and-set, one active goal per agent.
+/// a whole-row compare-and-set, one active goal per conversation.
 class _Goals implements AgentGoalRunRepository {
   final goals = <String, AgentGoalRun>{};
 
@@ -68,14 +70,14 @@ class _Goals implements AgentGoalRunRepository {
       goals.values.where((g) => !g.status.isTerminal).toList();
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async => goals.values
       .where(
         (g) =>
             g.workspaceId == workspaceId &&
-            g.agentId == agentId &&
+            g.conversationId == conversationId &&
             g.status == AgentGoalStatus.active,
       )
       .firstOrNull;
@@ -171,12 +173,12 @@ class _Goals implements AgentGoalRunRepository {
       (g) =>
           g.id != goal.id &&
           g.workspaceId == goal.workspaceId &&
-          g.agentId == goal.agentId &&
+          g.conversationId == goal.conversationId &&
           g.status == AgentGoalStatus.active,
     )) {
       throw GoalAlreadyActiveException(
         workspaceId: goal.workspaceId,
-        agentId: goal.agentId,
+        conversationId: goal.conversationId,
       );
     }
   }
@@ -194,39 +196,6 @@ class _RunLogs implements AgentRunLogRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
-class _Agents implements AgentRepository {
-  final agents = <String, Agent>{
-    _agent: _agentNamed(_agent, 'Ada'),
-    'agent-2': _agentNamed('agent-2', 'Rita'),
-  };
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == _ws ? agents[id] : null;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(workspaceId == _ws ? agents.values.toList() : const []);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-Agent _agentNamed(
-  String id,
-  String name, {
-  AgentLifecycleStatus lifecycle = AgentLifecycleStatus.active,
-}) => Agent(
-  id: id,
-  name: name,
-  title: 'Engineer',
-  agentMdPath: '/tmp/$id.md',
-  workspaceId: _ws,
-  skills: AgentSkills(const []),
-  createdAt: DateTime.utc(2026),
-  lifecycleStatus: lifecycle,
-);
 
 class _Fingerprints implements WorktreeFingerprintPort {
   String? value = 'fp-0';
@@ -264,12 +233,13 @@ class _World {
         workspaceActive: (ws) async => ws == _ws,
         conversationSpace: (ws, conv) async =>
             ws == _ws && conv == _conv ? _space : null,
-        agent: agents.getById,
+        isChild: (ws, conv) async => false,
+        targetRefusal: (ws, conv, role) async => null,
         isMember: (ws, user) async => true,
         takenOver: (ws, space) async => false,
-        budgetBlocked: (ws, agent) async => budgetBlocked,
+        budgetBlocked: (ws) async => budgetBlocked,
         liveSessions: (_) => const [],
-        hasLiveRun: (ws, conv, agentId) async => liveRun(agentId),
+        hasLiveRun: (ws, conv, role) async => liveRun(conv, role),
         dispatch: (run) => supervisor.dispatchWakeRun(run, _plain),
         postSystemRow:
             ({
@@ -309,7 +279,6 @@ class _World {
             required workspaceId,
             required spaceId,
             required conversationId,
-            required agentId,
             required contract,
           }) async {
             checkRuns++;
@@ -317,7 +286,8 @@ class _World {
           },
       fingerprintOf: progress.fingerprintOf,
       spaceCheckerOf: (ws, space) async => spaceChecker,
-      agents: agents,
+      mainSettingsOf: (ws, conv) async => mainSettings,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
     );
     supervisor = GoalSupervisor(
@@ -327,16 +297,15 @@ class _World {
       owedWork: GoalOwedWork(
         wakes: wakes,
         rules: null,
-        asks: null,
-        openDelegations:
-            (ws, {required conversationId, required agentId}) async => [
-              for (var i = 0; i < openDelegations; i++) 'ticket-$i',
-            ],
+        conversations: null,
+        openDelegations: (ws, {required conversationId}) async => [
+          for (var i = 0; i < openDelegations; i++) 'ticket-$i',
+        ],
       ),
-      agents: agents,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
       todos: null,
-      hasLiveRun: (ws, conv, agentId) async => liveRun(agentId),
+      hasLiveRun: (ws, conv, role) async => liveRun(conv, role),
       eventBus: bus,
     );
     queue
@@ -349,7 +318,6 @@ class _World {
   final goals = _Goals();
   final wakes = FakeWakeRepository();
   final runLogs = _RunLogs();
-  final agents = _Agents();
   final fingerprints = _Fingerprints();
   final activity = RunToolActivity();
   late final DomainEventBus bus;
@@ -367,7 +335,17 @@ class _World {
   int openDelegations = 0;
   bool budgetBlocked = false;
   GoalStartRefs? startRefs;
-  String? spaceChecker;
+  RunSettings? spaceChecker;
+
+  /// What the conversation's orchestrator runs on.
+  RunSettings? mainSettings = _sonnet;
+
+  /// The model ids the workspace cannot run.
+  final unavailableModels = <String>{};
+
+  /// Whether the workspace can run [settings].
+  Future<bool> modelAvailable(String workspaceId, RunSettings settings) async =>
+      !unavailableModels.contains(settings.modelId);
   int checkRuns = 0;
   GoalChecksOutcome Function() checkOutcome = () => GoalChecksOutcome(
     status: GoalChecksStatus.ran,
@@ -377,8 +355,10 @@ class _World {
   var _runSeq = 0;
 
   /// Live runs: their run log is active.
-  bool liveRun(String agentId) =>
-      runLogs.logs.values.any((l) => l.agentId == agentId && l.isActive);
+  bool liveRun(String conversationId, RunRole role) => runLogs.logs.values.any(
+    (l) =>
+        l.conversationId == conversationId && l.runRole == role && l.isActive,
+  );
 
   Future<String?> _plain(WakeDispatchRequest run) async {
     dispatched.add(run);
@@ -386,7 +366,7 @@ class _World {
     runIds.add(id);
     runLogs.logs[id] = AgentRunLog(
       id: id,
-      agentId: run.agentId,
+      runRole: run.runRole,
       workspaceId: run.workspaceId,
       conversationId: run.conversationId,
       spaceId: run.spaceId,
@@ -421,7 +401,6 @@ class _World {
       workspaceId: _ws,
       spaceId: _space,
       conversationId: _conv,
-      agentId: _agent,
       userText: text,
       requestedByUserId: _person,
     );
@@ -454,10 +433,10 @@ class _World {
     }
     bus.publish(
       AgentRunSettled(
-        agentId: log.agentId,
+        role: log.runRole,
         workspaceId: _ws,
         spaceId: _space,
-        conversationId: _conv,
+        conversationId: log.conversationId,
         runId: runId,
         status: ok ? RunStatus.completed : RunStatus.error,
         endReason: reason,
@@ -476,7 +455,6 @@ class _World {
   Future<AgentGoalRun> claim({List<GoalClaimEvidence> evidence = const []}) =>
       supervisor.claimCompletion(
         _ws,
-        _agent,
         conversationId: _conv,
         callingRunId: goal.activeRunId,
         summary: 'done',
@@ -667,8 +645,29 @@ void main() {
     await w.pump();
     expect(w.goal.status, AgentGoalStatus.paused);
     expect(w.goal.hold, GoalHold.byPerson);
+    expect(w.said.last, contains('its run was stopped'));
     await w.advance(const Duration(hours: 2));
     expect(w.dispatched, hasLength(1));
+  });
+
+  test('an archive cancelling the resume pauses the goal and says it was '
+      'archived, not stopped', () async {
+    await w.start('ship it');
+    await w.settle(
+      'run-1',
+      reason: RunEndReason.usageLimit,
+      limitResetsAt: w.now.add(const Duration(hours: 1)),
+    );
+    await w.queue.cancelWhere(
+      _ws,
+      conversationId: limitWake()!.conversationId,
+      reason: WakeStateReasons.conversationArchived,
+    );
+    await w.pump();
+    expect(w.goal.status, AgentGoalStatus.paused);
+    expect(w.goal.hold, GoalHold.byPerson);
+    expect(w.said.last, contains('its conversation was archived'));
+    expect(w.said.last, isNot(contains('stopped')));
   });
 
   test('the sweep resumes a parked goal whose wake is gone once the reset '

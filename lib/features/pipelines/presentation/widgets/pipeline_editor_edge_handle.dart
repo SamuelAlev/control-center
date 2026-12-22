@@ -1,4 +1,7 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_canvas_layers.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -44,8 +47,7 @@ class _PipelineEditorEdgeHandleState extends State<PipelineEditorEdgeHandle> {
           semanticLabel: l10n.pipelineRemoveConnection,
           onPressed: widget.onDisconnect,
           builder: (context, states) {
-            final active =
-                _hovered || states.contains(WidgetState.hovered);
+            final active = _hovered || states.contains(WidgetState.hovered);
             if (active) {
               return Container(
                 width: 20,
@@ -94,4 +96,33 @@ class _PipelineEditorEdgeHandleState extends State<PipelineEditorEdgeHandle> {
       ),
     );
   }
+}
+
+/// The scene slot of [edge]'s midpoint handle.
+Widget pipelineEditorEdgeHandleSlot({
+  required PipelineGraphEdge edge,
+  required List<PipelineStepDefinition> steps,
+  required Map<String, Offset> dragPositions,
+  required Offset shift,
+  required void Function(String from, String to) onDisconnect,
+}) {
+  final mid = pipelineEditorEdgeMidpoint(
+    fromId: edge.fromId,
+    toId: edge.toId,
+    nodes: steps,
+    overrides: dragPositions,
+    shift: shift,
+  );
+  return PipelineSceneSlot(
+    key: ValueKey('pipeline-edge-${edge.fromId}-${edge.toId}-${edge.routeKey}'),
+    left: mid.dx,
+    top: mid.dy,
+    child: FractionalTranslation(
+      translation: const Offset(-0.5, -0.5),
+      child: PipelineEditorEdgeHandle(
+        routeKey: edge.routeKey,
+        onDisconnect: () => onDisconnect(edge.fromId, edge.toId),
+      ),
+    ),
+  );
 }

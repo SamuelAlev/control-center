@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,16 +7,14 @@ void main() {
   SpaceParticipant createParticipant({
     String id = 'cp-1',
     String spaceId = 'ch-1',
-    String principalId = 'agent-1',
-    PrincipalType participantType = PrincipalType.agent,
+    String userId = 'user-1',
     String role = 'member',
     DateTime? joinedAt,
   }) {
     return SpaceParticipant(
       id: id,
       spaceId: spaceId,
-      principalId: principalId,
-      participantType: participantType,
+      userId: userId,
       role: role,
       joinedAt: joinedAt ?? now,
     );
@@ -28,53 +25,22 @@ void main() {
       final p = createParticipant();
       expect(p.id, 'cp-1');
       expect(p.spaceId, 'ch-1');
-      expect(p.principalId, 'agent-1');
-      expect(p.participantType, PrincipalType.agent);
+      expect(p.userId, 'user-1');
       expect(p.role, 'member');
       expect(p.joinedAt, now);
     });
 
-    test('throws ArgumentError for empty principalId', () {
+    test('throws ArgumentError for an empty userId', () {
       expect(
         () => SpaceParticipant(
           id: '1',
           spaceId: 'ch-1',
-          principalId: '',
-          participantType: PrincipalType.agent,
+          userId: '',
           role: 'member',
           joinedAt: now,
         ),
         throwsA(isA<ArgumentError>()),
       );
-    });
-
-    test('stores a human user participant', () {
-      final p = createParticipant(
-        principalId: 'user-1',
-        participantType: PrincipalType.user,
-      );
-      expect(p.principalId, 'user-1');
-      expect(p.participantType, PrincipalType.user);
-    });
-  });
-
-  group('SpaceParticipant computed properties', () {
-    test('isUser returns true when participantType is user', () {
-      final p = createParticipant(
-        principalId: 'user-1',
-        participantType: PrincipalType.user,
-      );
-      expect(p.isUser, isTrue);
-    });
-
-    test('isUser returns false for agent participant', () {
-      final p = createParticipant(principalId: 'agent-1');
-      expect(p.isUser, isFalse);
-    });
-
-    test('isUser is type-driven, not id-driven', () {
-      final p = createParticipant(principalId: 'user');
-      expect(p.isUser, isFalse);
     });
   });
 
@@ -87,65 +53,46 @@ void main() {
     });
 
     test('different id makes unequal', () {
-      final a = createParticipant(id: 'a');
-      final b = createParticipant(id: 'b');
-      expect(a, isNot(equals(b)));
+      expect(createParticipant(id: 'a'), isNot(equals(createParticipant())));
     });
 
     test('different spaceId makes unequal', () {
-      final a = createParticipant(spaceId: 'ch-1');
-      final b = createParticipant(spaceId: 'ch-2');
-      expect(a, isNot(equals(b)));
+      expect(
+        createParticipant(spaceId: 'ch-2'),
+        isNot(equals(createParticipant())),
+      );
     });
 
-    test('different principalId makes unequal', () {
-      final a = createParticipant(principalId: 'agent-1');
-      final b = createParticipant(principalId: 'agent-2');
-      expect(a, isNot(equals(b)));
-    });
-
-    test('different participantType makes unequal', () {
-      final a = createParticipant(
-        principalId: 'p-1',
-        participantType: PrincipalType.agent,
+    test('different userId makes unequal', () {
+      expect(
+        createParticipant(userId: 'user-2'),
+        isNot(equals(createParticipant())),
       );
-      final b = createParticipant(
-        principalId: 'p-1',
-        participantType: PrincipalType.user,
-      );
-      expect(a, isNot(equals(b)));
     });
 
     test('different role makes unequal', () {
-      final a = createParticipant(role: 'member');
-      final b = createParticipant(role: 'admin');
-      expect(a, isNot(equals(b)));
-    });
-
-    test('self equality', () {
-      final a = createParticipant();
-      expect(a, equals(a));
+      expect(
+        createParticipant(role: 'admin'),
+        isNot(equals(createParticipant())),
+      );
     });
   });
 
   group('SpaceParticipant copyWith', () {
     test('returns new instance with updated role', () {
-      final p = createParticipant();
-      final updated = p.copyWith(role: 'admin');
+      final updated = createParticipant().copyWith(role: 'admin');
       expect(updated.role, 'admin');
       expect(updated.id, 'cp-1');
     });
 
-    test('returns new instance with updated principalId', () {
-      final p = createParticipant(principalId: 'agent-1');
-      final updated = p.copyWith(principalId: 'agent-2');
-      expect(updated.principalId, 'agent-2');
+    test('returns new instance with updated userId', () {
+      final updated = createParticipant().copyWith(userId: 'user-2');
+      expect(updated.userId, 'user-2');
     });
 
     test('copyWith without changes returns equal participant', () {
       final p = createParticipant();
-      final updated = p.copyWith();
-      expect(updated, equals(p));
+      expect(p.copyWith(), equals(p));
     });
   });
 }

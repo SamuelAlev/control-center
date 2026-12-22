@@ -19,7 +19,8 @@ String goalPursueStateKey(String stepId) => '$kGoalPursueStateKeyPrefix$stepId';
 
 /// A `goal.pursue` node's configuration, checked. Read from the node:
 ///
-/// - `agentId`: the agent that pursues the goal (required);
+/// - `agentRefs` / `agent`: the agent that pursues the goal, resolved like
+///   every node that runs one (checked by the validator's agent rules);
 /// - `prompt`: the objective, `{{key}}` placeholders allowed (required);
 /// - `outputKey`: where `{summary, verdict}` lands (required);
 /// - `extras.contract`: a `GoalContract` JSON object (optional);
@@ -35,7 +36,6 @@ String goalPursueStateKey(String stepId) => '$kGoalPursueStateKeyPrefix$stepId';
 /// step id).
 class GoalPursueConfig {
   GoalPursueConfig._({
-    required this.agentId,
     required this.objective,
     required this.outputKey,
     required this.contract,
@@ -61,7 +61,6 @@ class GoalPursueConfig {
     }
     final extras = config.extras;
     return GoalPursueConfig._(
-      agentId: config.agentId!.trim(),
       objective: config.prompt!.trim(),
       outputKey: config.outputKey!.trim(),
       contract: extras['contract'] == null
@@ -77,9 +76,6 @@ class GoalPursueConfig {
   /// save-time validation. Empty when it is valid.
   static List<String> errorsOf(PipelineNodeConfig config) {
     final errors = <String>[];
-    if (config.agentId?.trim().isEmpty ?? true) {
-      errors.add('goal.pursue needs an agentId: the agent that pursues it');
-    }
     if (config.prompt?.trim().isEmpty ?? true) {
       errors.add('goal.pursue needs a prompt: the objective');
     }
@@ -131,9 +127,6 @@ class GoalPursueConfig {
       errors.add('goal.pursue extras.$name must be a whole number, 1 to $max');
     }
   }
-
-  /// The agent that pursues the goal.
-  final String agentId;
 
   /// The objective template.
   final String objective;

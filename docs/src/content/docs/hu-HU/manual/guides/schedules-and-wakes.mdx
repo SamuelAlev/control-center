@@ -2,7 +2,7 @@
 title: Ütemezések és eseményalapú ébresztők
 description: Ébresszen ügynököket később, időközönként, cron-ütemezés szerint vagy tárolóesemény alapján a lekérdezés helyett, és kezelje a függőben lévő ébresztőket és a korlátokat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Az ügynökök várakozás közben nem alszanak és nem kérdezik le az állapotot. Ehelyett Ön vagy az ügynök egy **ébresztőt** ütemez: ez egy tartós adatbázis-bejegyzés, amely egy megadott időpontban vagy esemény bekövetkeztekor elindít vagy folytat egy futtatást, és túléli a szerver újraindítását.
@@ -37,7 +37,7 @@ Az ügynökök a `wake_me` eszközzel ütemeznek (legfeljebb 30 nap, alapértelm
 | `on:ticket:<id>` | A jegy lezárul |
 | `on:pipeline_run:<id>` | Egy pipeline-futtatás véget ér |
 
-Egy ügynök saját műveletei soha nem váltanak ki figyelőt. A beépített harnessben a háttérben futó `bash` parancsok kilépéskor szintén felébresztik az ügynököt.
+Az ütemezések, figyelők és a `wake_me` egy legfelső szintű beszélgetéshez tartoznak: a [gyermekbeszélgetés](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) nem rendelkezhet velük (elutasítják a `conversation_child_target` hibával), és az ütemezési párbeszédablak nem kínálja célként. Egy ügynök saját műveletei soha nem váltanak ki figyelőt. A beépített harnessben a háttérben futó `bash` parancsok kilépéskor szintén felébresztik az ügynököt.
 
 ## Ébresztések megtekintése és vezérlése
 
@@ -64,7 +64,7 @@ Az adminisztrátorok az alapértelmezéseket a **Beállítások → Munkaterüle
 ## Kapcsolódó útmutatók
 
 - [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
-- [Ügynökök párhuzamos és együttes futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
 
 ## Kapcsolódó fogalmak

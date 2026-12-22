@@ -29,24 +29,11 @@ extension _ClaudeControlMethods on DispatchSession {
     }
     return resolver(
       workspaceId: workspaceId,
-      agentId: agentId,
+      runRole: runRole,
       conversationId: conversationId,
       spaceId: spaceId,
       runToken: _gatewayLease?.secret,
     );
-  }
-
-  /// Removes a config an earlier run left in this overlay. Its bearer token
-  /// would otherwise stay readable to an agent that no longer needs the file.
-  void _removeStaleMcpConfig() {
-    try {
-      final file = File('$agentDirHostPath/.mcp.json');
-      if (file.existsSync()) {
-        file.deleteSync();
-      }
-    } on Object catch (e) {
-      CcInfraLog.warning('dispatch $dispatchId: stale MCP config kept: $e');
-    }
   }
 
   /// Opens the stdin lane for one `claude -p` attempt: [firstMessage] as the
@@ -260,23 +247,16 @@ extension _ClaudeControlMethods on DispatchSession {
   /// Tells the idle compactor this session is at rest. A failover ran on an
   /// account this scope cannot resume, so there is nothing to compact.
   void _reportClaudeTurnSettled() {
-    final ws = workspaceId;
     final space = spaceId;
-    final conversation = conversationId;
-    final agent = agentId;
-    if (_claude.persistDisabled ||
-        ws == null ||
-        space == null ||
-        conversation == null ||
-        agent == null) {
+    if (_claude.persistDisabled || space == null) {
       return;
     }
     deps.claudeIdleCompactor?.turnSettled(
       ClaudeSettledTurn(
-        workspaceId: ws,
+        workspaceId: workspaceId,
         spaceId: space,
-        conversationId: conversation,
-        agentId: agent,
+        conversationId: conversationId,
+        runRole: runRole,
         contextTokens: _claude.contextTokens,
         cacheTtl: _claude.cacheTtl,
         requestedByUserId: requestedByUserId,

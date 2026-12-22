@@ -1,10 +1,10 @@
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/governance/domain/entities/budget_incident.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/mappers/budget_mapper.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Exercises [DaoBudgetPolicyRepository] and [BudgetMapper] end-to-end against
@@ -33,8 +33,6 @@ void main() {
   BudgetPolicy policy({
     String id = 'bp-1',
     String workspaceId = 'w-1',
-    String scopeType = 'agent',
-    String scopeId = 'a-1',
     int monthlyBudgetMicros = 10_000,
     int softThresholdPercent = 80,
     bool hardStopEnabled = true,
@@ -46,8 +44,6 @@ void main() {
   }) => BudgetPolicy(
     id: id,
     workspaceId: workspaceId,
-    scopeType: scopeType,
-    scopeId: scopeId,
     monthlyBudgetMicros: monthlyBudgetMicros,
     softThresholdPercent: softThresholdPercent,
     hardStopEnabled: hardStopEnabled,
@@ -61,8 +57,6 @@ void main() {
   BudgetIncident incident({
     String id = 'bi-1',
     String workspaceId = 'w-1',
-    String scopeType = 'agent',
-    String scopeId = 'a-1',
     int spentMicros = 12_000,
     int budgetMicros = 10_000,
     bool isHardStop = true,
@@ -72,8 +66,8 @@ void main() {
     id: id,
     workspaceId: workspaceId,
     policyId: policyId,
-    scopeType: scopeType,
-    scopeId: scopeId,
+    scopeType: 'workspace',
+    scopeId: workspaceId,
     spentMicros: spentMicros,
     budgetMicros: budgetMicros,
     isHardStop: isHardStop,
@@ -108,7 +102,8 @@ void main() {
       await repo.upsertPolicy(policy());
       final policies = await repo.listPolicies('w-1');
       expect(policies, hasLength(1));
-      expect(policies.first.scopeId, 'a-1');
+      expect(policies.first.scopeType, 'workspace');
+      expect(policies.first.scopeId, 'w-1');
       expect(policies.first.monthlyBudgetMicros, 10_000);
     });
 
@@ -119,13 +114,12 @@ void main() {
       expect(await repo.getPolicyById('w-1', 'missing'), isNull);
     });
 
-    test('getPolicyForScope finds the governing policy', () async {
-      await repo.upsertPolicy(policy(scopeType: 'agent', scopeId: 'a-1'));
-      final found = await repo.getPolicyForScope('w-1', 'agent', 'a-1');
+    test('policyForWorkspace finds the workspace budget', () async {
+      await repo.upsertPolicy(policy());
+      final found = await repo.policyForWorkspace('w-1');
       expect(found, isNotNull);
-      expect(found!.scopeId, 'a-1');
-      // Wrong scope returns null.
-      expect(await repo.getPolicyForScope('w-1', 'agent', 'a-2'), isNull);
+      expect(found!.id, 'bp-1');
+      expect(await repo.policyForWorkspace('w-2'), isNull);
     });
 
     test('watchPolicies emits only the workspace rows', () async {
@@ -159,21 +153,13 @@ void main() {
       }
     });
 
-    test('recordIncident + incidentsForScope round-trips', () async {
+    test('recordIncident + watchIncidents round-trips', () async {
       await repo.recordIncident(incident());
-      final incidents = await repo.incidentsForScope('w-1', 'agent', 'a-1');
+      final incidents = await repo.watchIncidents('w-1').first;
       expect(incidents, hasLength(1));
+      expect(incidents.first.scopeId, 'w-1');
       expect(incidents.first.isHardStop, isTrue);
       expect(incidents.first.reason, 'budget_exhausted');
-    });
-
-    test('incidentsForScope is workspace-scoped', () async {
-      await repo.recordIncident(incident(workspaceId: 'w-1'));
-      await repo.recordIncident(
-        incident(id: 'bi-2', workspaceId: 'w-2', scopeId: 'a-2'),
-      );
-      expect(await repo.incidentsForScope('w-2', 'agent', 'a-1'), isEmpty);
-      expect(await repo.incidentsForScope('w-2', 'agent', 'a-2'), hasLength(1));
     });
 
     test('watchIncidents emits only the workspace rows', () async {
@@ -186,7 +172,7 @@ void main() {
 
     test('recordIncident without a policy id round-trips', () async {
       await repo.recordIncident(incident(policyId: null));
-      final incidents = await repo.incidentsForScope('w-1', 'agent', 'a-1');
+      final incidents = await repo.watchIncidents('w-1').first;
       expect(incidents, hasLength(1));
       expect(incidents.first.policyId, isNull);
     });

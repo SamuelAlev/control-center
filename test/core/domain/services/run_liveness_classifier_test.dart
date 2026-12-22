@@ -14,7 +14,6 @@ void main() {
     }) {
       return AgentRunLog(
         id: 'run-1',
-        agentId: 'agent-1',
         startedAt: DateTime(2026, 1, 1),
         status: status,
         summary: summary,

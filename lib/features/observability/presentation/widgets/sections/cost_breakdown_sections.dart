@@ -49,12 +49,6 @@ class CostByRoleSection extends ConsumerWidget {
             valueLabel: fmtMicros(role.sub.costMicros),
             tone: ObsTone.neutral,
           ),
-          ObsBar(
-            label: l10n.obsRoleAdvisor,
-            fraction: role.advisor.costMicros / denom,
-            valueLabel: fmtMicros(role.advisor.costMicros),
-            tone: ObsTone.neutral,
-          ),
           const SizedBox(height: AppSpacing.xs),
           const CcDivider(),
           const SizedBox(height: AppSpacing.xs),
@@ -65,10 +59,9 @@ class CostByRoleSection extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.obsRoleCaption(
+            l10n.obsRoleSplitCaption(
               fmtMicros(role.main.costMicros),
               fmtMicros(role.sub.costMicros),
-              fmtMicros(role.advisor.costMicros),
             ),
             style: CcTypography.caption.copyWith(color: t.textTertiary),
           ),

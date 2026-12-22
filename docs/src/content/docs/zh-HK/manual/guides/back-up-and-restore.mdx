@@ -2,7 +2,7 @@
 title: 備份與還原
 description: 為安裝建立即時快照、排程工作區備份、在伺服器之間移動工作區，並將副本同步到主機以外的位置。
 slug: zh-HK/手冊/操作指南/備份與還原
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 請在 **設定 → 伺服器 → 維護 → 備份與還原** 下管理快照與傳輸（桌面或網頁應用程式；手機上無法使用）。快照的版面配置、限制與驗證規則請參閱[cc_server CLI 與備份參考](/zh-HK/手冊/參考/cc-server-cli/#備份匯出與匯入)。
@@ -12,7 +12,7 @@ sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 - **工作區還原（任何來源）：** 伺服器擁有者，且必須同時擁有該工作區。
 
 :::caution[僅限資料庫，未加密]
-備份只包含 SQLite 資料庫 — **不會** 包含 `secrets.json`（配對金鑰、供應商登入、SSO、Webhook）、貼上的圖片（`blobs/`）、`chat_credentials/`、`skills/`、`agents/` 或 `meetings/`。請私下保存副本；若要重建主機，請另外複製這些資料夾。
+備份只包含 SQLite 資料庫——**不包括** `secrets.json`（配對金鑰、供應商登入、SSO、Webhook）、貼上的圖片（`blobs/`）、`chat_credentials/`、`skills/` 或 `meetings/`。請私下保存副本；若要重建主機，請另外複製這些資料夾。
 :::
 
 ## 建立快照與排程備份

@@ -2,7 +2,7 @@
 title: Inicio rápido
 description: Configura Control Center y envía tu primera tarea a un agente de IA en cinco minutos.
 slug: es-ES/manual/inicio-rapido
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Pídele una invitación o un enlace de emparejamiento, haz clic en **Pegar un en
    - **Tú:** elige tu nombre de usuario.
    - **Inicio de sesión:** elige **Usar las apps de Control Center** (lo más rápido), **Usar mis propias apps** (con **Crear mi app de GitHub** en un solo paso disponible) o **Usar un servidor Connect propio**.
    - **Conectar:** inicia sesión en GitHub o pega un token de GitLab o Bitbucket.
-   - **Espacio de trabajo:** pon nombre a tu primer espacio de trabajo. Empieza con seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`) y los pipelines integrados.
+   - **Espacio de trabajo:** pon nombre a tu primer espacio de trabajo. Empieza con los pipelines integrados.
    - **Sandbox:** elige tu preferencia de sandbox.
-   - **Adaptador:** elige **Control Center (built-in)** e inicia sesión en un proveedor de modelos para que se rellene la lista de modelos. Tu elección se aplica a los seis agentes sembrados.
    - **Voz (opcional):** instala un modelo de voz en el dispositivo para el dictado, o sáltalo por ahora.
 
 3. **Añadir un repositorio**
 
    Abre **Ajustes → Espacio de trabajo → Repositorios** y haz clic en **Añadir repositorio**. Explora las carpetas de la máquina del servidor, marca un checkout de Git cuyo `origin` apunte a GitHub, GitLab o Bitbucket, y regístralo.
 
-4. **Comprueba el modelo de tu agente**
+4. **Conecta un proveedor de modelos**
 
-   Abre **Ajustes → Espacio de trabajo → Agentes**, selecciona `engineer` y confirma que **Adaptador** y **Modelo** están rellenos. (Los agentes de espacios de trabajo adicionales que crees más adelante empiezan vacíos y necesitan que definas ambos.)
+   Abre **Ajustes → Servidor → Proveedores de modelos** e inicia sesión en un proveedor. Claude Code también cuenta como proveedor: una vez instalada la CLI de Claude Code en la máquina del servidor, se listan sus modelos, y se inicia sesión en él en la misma página (o cuando su primera ejecución te lo pide). Mientras ningún modelo pueda ejecutarse en el espacio de trabajo, el compositor lo indica y mantiene el envío desactivado; al hacer clic en su chip de modelo se abre esta página. El aviso desaparece por sí solo cuando se lista un modelo, o al hacer clic en **Volver a comprobar**. Solo el propietario del servidor puede conectar un proveedor; a los demás se les pide que lo haga el propietario.
 
 5. **Envía una tarea**
 
-   En la barra lateral, haz clic en **+** junto a **Espacios**, asigna un nombre al espacio, añade `engineer` en **Añadir agentes** y haz clic en **Crear**. Escribe una tarea pequeña para tu repositorio y pulsa Intro.
+   En la barra lateral, haz clic en **+** junto a **Espacios**, dale nombre al espacio y haz clic en **Crear**. Escribe una tarea pequeña para tu repositorio y pulsa Enter. Si el espacio de trabajo todavía no tiene modelo predeterminado, se abre **Modelo y esfuerzo**: elige un modelo, pulsa **Aplicar** y luego pulsa Enter de nuevo (tu borrador se queda en el compositor). Esa primera elección pasa a ser el modelo predeterminado del espacio de trabajo, y un mensaje breve indica dónde cambiarlo (**Ajustes → Espacio de trabajo → Modelos**). Si ya podía ejecutarse un modelo cuando creaste el espacio de trabajo (por ejemplo, si Claude Code estaba instalado), el espacio de trabajo empieza con ese modelo como predeterminado y tu tarea se envía directamente. Consulta [Elegir modelo y esfuerzo](/es-ES/manual/guias/elegir-modelo-y-esfuerzo/).
 
    Control Center da al espacio su propia copia aislada de tu repositorio. Tu checkout local nunca se toca.
 
 6. **Observa cómo se ejecuta**
 
-   El botón de enviar se convierte en un botón de detener mientras el agente transmite su razonamiento, sus llamadas a herramientas y sus ediciones. Cuando termina, abre **Ajustes → Espacio de trabajo → Agentes → `engineer` → Registros** para ver el resumen de la ejecución, la duración y el estado.
+   El botón de enviar se convierte en un botón de detener mientras el agente transmite su razonamiento, sus llamadas a herramientas y sus ediciones. Cuando termina, abre **Observabilidad → Ejecuciones** para ver el modelo, la duración, el estado y los registros de la ejecución.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Pídele una invitación o un enlace de emparejamiento, haz clic en **Pegar un en
 
 - [Tu primer espacio de trabajo](/es-ES/manual/tutoriales/primer-espacio-de-trabajo/): recorre los espacios de trabajo con calma y mira cómo funciona el aislamiento
 - [Revisa tu primera pull request](/es-ES/manual/tutoriales/primera-pr/): revisa los diffs, comenta en línea y fusiona
-- [Espacios y conversaciones](/es-ES/manual/guias/espacios/): hilos, menciones con @, modos y ramificaciones
-- [Modo plan y Plan Studio](/es-ES/manual/guias/plan-studio/): convierte peticiones grandes en un plan aprobado
+- [Espacios y conversaciones](/es-ES/manual/guias/espacios/): hilos, memoria del espacio, modos y ramificaciones
+- [Planifica antes de construir](/es-ES/manual/guias/espacios/#planificar-antes-de-construir): convierte peticiones grandes en un plan aprobado
 - [App de teléfono y emparejamiento de dispositivos](/es-ES/manual/guias/emparejar-dispositivo/): dirige agentes y aprueba acciones sobre la marcha

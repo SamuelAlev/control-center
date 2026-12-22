@@ -2,7 +2,7 @@
 title: Slash-команды, сочетания клавиш и маршруты
 description: Slash-команды композера, магические слова, сочетания клавиш, заметки о доступности и каждый маршрут URL приложения.
 slug: ru-RU/руководство/справка/slash-команды
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash-команды
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Отправка | Планирует повторяющееся пробуждение, начиная сейчас (минимум 60 с; без `every` — самостоятельно выбираемый интервал 1–60 мин). Флаги: `--max`, `--days` (по умолчанию 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Отправка | Планирует отложенное пробуждение (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Те же флаги, что у `/loop` |
 | `/refine` | Dispatch | Краткий обзор только для чтения с предложениями по улучшению в разделе **Память → Улучшения** (не более одного раза за 20 минут на разговор) |
-| `/vibe [task]` | Dispatch (built-in) | Режим директора: инструменты только для чтения и пять команд работников, которые запускают параллельных редакторов |
 | `/compact` | Локально → сервер | Сворачивает более старую историю в сжатый контекст (дождитесь окончания хода) |
 | `/shake [tool_output\|images\|all]` | Локально → сервер | Удаляет старые результаты инструментов и скриншоты без вызовов модели (по умолчанию `tool_output`) |
 | `/context [agent]` | Локально | Открывает вкладку обозревателя контекста (`Context · <name>`), показывающую стоимость токенов по каждому слою |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Dispatch (built-in) | Применяет установленный навык рабочего пространства (или `/skill:<repo>:<name>` для навыков репозитория) |
 | `/<custom> [args]` | Dispatch (built-in) | Запускает Markdown-команду из `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` или `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Магические ключевые слова (встроенный harness, отдельные слова в нижнем регистре вне блоков кода):** `ultrathink` (максимальное усилие рассуждений для хода), `orchestrate` (параллельное делегирование и проверка).
+**Магические ключевые слова (встроенный harness, отдельные слова в нижнем регистре вне блоков кода):** `ultrathink` (максимальное усилие рассуждений для хода), `orchestrate` (разбивает работу на дочерние диалоги и проверяет каждый результат).
 
 ## Сочетания клавиш
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | Следующее / предыдущее пространство или отправка сообщения (в поле ввода) |
 | **Просмотр diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Следующий / предыдущий файл / отметить просмотренным / свернуть / список файлов / поиск (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Выбор рабочего пространства** | `Cmd/Ctrl+N` / `Enter` | Новое рабочее пространство / открыть выбранное |
-| **Настройки** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Поиск / следующая / предыдущая страница / новый агент или репозиторий / пересканировать адаптеры |
+| **Настройки** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Поиск / следующая страница / предыдущая страница / новый репозиторий / пересканировать адаптеры |
 | **Лента новостей** | `J` / `K` / `Enter` / `S` / `R` | Следующая / предыдущая / открыть / закладка / обновить |
 | **Профили** | `R` / `/` / `Cmd/Ctrl+F` | Обновить / фокус на поиске |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Тикеты и проекты |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Список PR, композитор, верстак |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Список конвейеров, запуск, детали запуска |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Список встреч, запись, конспект |
 | `/calendar`, `/calendar/:eventId` | — | Виды календаря и детали события |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Лента и читалка |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Использование, аналитика, Live, качество, скрипты |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Использование, аналитика, Live, качество, скрипты |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Страница запусков и один запуск |
 | `/users/:login`, `/teams/:organization/:slug` | — | Профили пользователей и команд GitHub |
 | `/api-keys` | — | Ключи API (только URL) |
 
 **Маршруты настроек** (`/settings` → `/settings/you/profile`):
 
 - **Вы:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Рабочее пространство:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Рабочее пространство:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Сервер:** `connection`, `sso` *(владелец)*, `providers` (`?adapter=`), `mcp` *(владелец или администраторы)*, `voice`, `rigs`, `sandbox`, `people` *(владелец)*, `audit` *(владелец или администраторы)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## См. также

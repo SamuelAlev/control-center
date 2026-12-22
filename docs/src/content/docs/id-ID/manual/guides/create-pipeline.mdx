@@ -1,11 +1,11 @@
 ---
 title: Pipeline dan pemicu
-description: Bangun alur kerja DAG yang dapat diulang, hubungkan pemicu manual, event, jadwal, atau webhook, jalankan, lalu pantau atau pulihkan langkah yang gagal.
+description: Bangun alur kerja DAG yang dapat diulang, tentukan agen yang dijalankan langkah-langkahnya, hubungkan pemicu manual, event, jadwal, atau webhook, lalu pantau atau pulihkan langkah yang gagal.
 slug: id-ID/panduan-pengguna/panduan-praktis/buat-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Sebuah **pipeline** adalah alur kerja berbasis graf yang dapat digunakan ulang, terdiri dari run agen, skrip shell, router, dan persetujuan. Kelola definisinya di bawah **Pengaturan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** di sidebar.
+Sebuah **pipeline** adalah alur kerja berbasis graf yang dapat digunakan ulang, terdiri dari run agen, skrip shell, router, dan persetujuan. Setiap langkah yang menjalankan agen menyebutkan agen mana yang dijalankannya melalui node **Agen** atau definisinya sendiri. Kelola definisinya di bawah **Pengaturan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** di sidebar.
 
 Setiap jenis node dan payload pemicu ada di [Langkah pipeline dan domain event](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
 
@@ -13,19 +13,34 @@ Setiap jenis node dan payload pemicu ada di [Langkah pipeline dan domain event](
 
 1. Buka **Pengaturan → Ruang kerja → Pipeline**, klik **Pipeline baru**, lalu ganti namanya. (Pipeline bawaan bersifat hanya-baca — klik **Duplikat** untuk menyesuaikannya.)
 2. Seret node dari **Pustaka node** ke kanvas dan hubungkan setiap port output ke port input node berikutnya (arahkan kursor ke kabel, lalu klik **Hapus koneksi**).
-   - **Node agen** (prompt, pengiriman tim, untuk setiap, persetujuan, tujuan) memerlukan space: hubungkan node **Open conversation** sebelumnya (dengan repo dan cabang) atau pilih space yang ada.
-3. Pilih node untuk mengonfigurasi **Nama**, **Templat agen / prompt** (gunakan **Sisipkan variabel** untuk placeholder `{{key}}`), **Kunci output**, **Mulai saat**, **Kunci rute** (setelah router), **Batas waktu (ms)**, **Percobaan ulang**, **Lanjutkan jika langkah ini gagal**, **Reducer**, dan **Skema output (JSON)**.
-4. Klik **Simpan**, lalu pastikan **sakelar aktif** pipeline menyala di daftar (pipeline yang dinonaktifkan tidak pernah dijalankan).
+   - **Node yang menjalankan agen** (prompt, for-each, persetujuan, tujuan) memerlukan space: hubungkan node **Buka percakapan** sebelumnya (dengan repo dan cabang) atau pilih space yang ada.
+3. Berikan setiap node yang menjalankan agen agennya (lihat [Tentukan agen yang dijalankan langkah](#tentukan-agen-yang-dijalankan-langkah)).
+4. Pilih node untuk mengonfigurasi **Nama**, **Template prompt** (gunakan **Sisipkan variabel** untuk placeholder `{{key}}`), **Kunci output**, **Mulai saat**, **Kunci rute** (setelah router), **Batas waktu (ms)**, **Percobaan ulang**, **Lanjutkan jika langkah ini gagal**, **Reducer**, dan **Skema output (JSON)**.
+5. Klik **Simpan**, lalu pastikan **sakelar aktif** pipeline menyala di daftar (pipeline yang dinonaktifkan tidak pernah dijalankan).
 
 :::note[Langkah skrip Bash]
 Hanya admin ruang kerja yang dapat menyimpan langkah bash. Skrip berjalan di sandbox OS host (gagal tertutup jika tidak tersedia), berbagi satu direktori di seluruh run, dan dapat membaca (tidak menulis) repo GitHub yang tertaut melalui `gh` / `git clone`.
 :::
 
+## Tentukan agen yang dijalankan langkah
+
+Agen didefinisikan di dalam pipeline itu sendiri: instruksinya, model dan upayanya, serta skill yang ditawarkan kepadanya.
+
+1. Seret node **Agen** dari pustaka node ke kanvas. Di inspektornya, atur:
+   - **Nama** (misalnya `Reviewer`);
+   - **Instruksi**: siapa agen itu dan cara kerjanya, ditempatkan sebelum prompt setiap node yang menjalankannya;
+   - **Model**: sebuah model dan upaya, atau kosong untuk default ruang kerja;
+   - **Skill**: centang skill ruang kerja dan repositori, atau **Tawarkan semua skill** (yang mencakup skill yang ditambahkan kemudian).
+2. Seret dari port node Agen ke tepi bawah setiap node yang seharusnya menjalankannya. Tautannya digambar putus-putus; satu node Agen dapat melayani banyak node, dan sebuah node dapat menautkan beberapa node Agen.
+3. Untuk menyesuaikan satu node saja, buka bagian **Agen** miliknya dan gunakan **Definisikan di sini**. Apa yang Anda atur di sana berlaku di atas node Agen yang tertaut: instruksinya datang setelah instruksi mereka, modelnya menang, dan skill-nya ditambahkan ke skill mereka. Sebuah node juga dapat memakai **Definisikan di sini** saja, tanpa node Agen.
+
+Node Agen tidak pernah berjalan di alur; jangan menyambungkannya di antara langkah. Chip masalah menandai node yang menjalankan agen tetapi tidak menyebut satu pun, tautan ke sesuatu yang bukan node Agen, dan node Agen yang tidak ditautkan siapa pun. Pipeline bawaan memiliki node Agen sendiri, masing-masing berupa prompt instruksi dan sekumpulan skill pada model default ruang kerja, diberi label sesuai apa yang dikerjakan agen (Engineer, QA, Architect, Security, Performance, Lead, Librarian); pipeline bawaan hanya menambahkan node yang ditautkan langkah-langkahnya. Duplikat pipeline bawaan untuk mengubah instruksi, model, atau skill dari node Agen-nya.
+
 ## Tambahkan pemicu dan input
 
 Seret pemicu dari bagian **Trigger** pada pustaka node, hubungkan ke langkah awal Anda, pilih pemicu, dan aktifkan **Aktif** (edit pemicu disimpan otomatis; maksimal satu pemicu per jenis event dan satu webhook per pipeline):
 
-- **Run manual:** memungkinkan peluncuran dari **Pipeline → Jalankan pipeline**. Deklarasikan **Input** bertipe (Teks, Multi-baris, Angka, Sakelar, Pilihan, Repositori) dan **Maks. eksekusi paralel** opsional di sini.
+- **Run manual:** mengaktifkan peluncuran dari **Pipeline → Jalankan pipeline**. Deklarasikan **Input** bertipe (Teks, Multi-baris, Angka, Sakelar, Pilihan, Repositori), **Maks. eksekusi paralel** opsional, dan **Batas biaya per run** opsional (dalam dolar penuh) di sini.
 - **Pemicu event:** aktif pada event domain seperti **PR digabungkan**, **Tiket ditugaskan**, atau **Lingkungan siap** (filter **Status PR berubah** dengan `merged`, `closed`, `approved`, `opened`, atau `reopened`).
 - **Jadwal:** menerima cron 5 bidang (`0 9 * * 1`) atau `every:<seconds>`, **Zona waktu** IANA opsional (default UTC), dan **Jika run terlewat** (**Jalankan sekali** atau **Lewati**).
 - **Webhook:** membuat path rahasia `POST /webhooks/<token>`. Permintaan harus menyertakan `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (jika tidak, `401 invalid signature`). Duplikat diabaikan berdasarkan kunci deduplikasi.
@@ -40,17 +55,17 @@ Mengaktifkan pemicu non-manual memerlukan admin ruang kerja (kecuali pipeline ha
 
 Klik langkah mana pun pada grafik untuk memeriksa **Input**, **Output** (`submit_output` atau stdout), alasan **Error** / **Dilewati**, **Dimulai / Durasi / Percobaan sebelumnya**, **Biaya**, dan **Aktivitas agen** langsung.
 
-- **Ditangguhkan** adalah normal saat menunggu agen atau persetujuan (batas waktu 24 jam, kecuali orkestrasi dan langkah **Pursue a goal**).
+- **Ditangguhkan** adalah normal saat menunggu agen atau persetujuan (batas waktu 24 jam, kecuali langkah **Pursue a goal**).
+- **Ditahan di batas biayanya:** run pipeline dengan **Batas biaya per run** berhenti memulai langkah ketika pengeluarannya mencapai batas. Orang yang memulainya, atau admin ruang kerja, mengklik **Naikkan batas** di halaman run dan memasukkan jumlah yang lebih tinggi; run dilanjutkan dari tempat ia ditahan.
 - **Pulihkan:** perbaiki penyebabnya (variabel `{{key}}` yang hilang, timeout dalam ms, kode keluar bash, ketidakcocokan skema, atau room yang hilang) lalu klik **Coba lagi** pada run yang gagal atau dibatalkan. Langkah yang selesai dan dilewati tetap menyimpan outputnya.
 - **Hentikan:** pilih langkah yang aktif lalu klik **Hentikan yang berjalan** (ini menggagalkan run). Gunakan ikon jam untuk memeriksa percobaan ulang sebelumnya, atau **Hapus** untuk menghapus run.
 
 ## Panduan terkait
 
-- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
 - [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
 - [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
 
 ## Konsep terkait
 
-- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan percakapan anak](/id-ID/panduan-pengguna/konsep/tiket/)
 - [Referensi langkah pipeline dan peristiwa domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)

@@ -196,7 +196,6 @@ void main() {
       emit: events.add,
       workingDirectory: root.path,
       workspaceId: 'workspace',
-      agentId: 'agent',
       spaceId: 'space',
       conversationId: 'conversation',
       store: store,
@@ -226,7 +225,6 @@ void main() {
     capture.add(DoneEvent());
     final request = await entered.future;
     expect(request.workspaceId, 'workspace');
-    expect(request.agentId, 'agent');
     expect(request.spaceId, 'space');
     expect(request.conversationId, 'conversation');
     expect(request.path, 'drawing.svg');
@@ -261,7 +259,6 @@ void main() {
         emit: events.add,
         workingDirectory: root.path,
         workspaceId: 'workspace',
-        agentId: 'agent',
         store: store,
         renderer: _TestRenderer((_) async {
           throw const MediaRenderException('unsupported');

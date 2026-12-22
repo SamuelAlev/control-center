@@ -2,18 +2,18 @@
 title: MCP 与内置智能体工具
 description: 按功能族完整列出 cc_server 注册的 MCP 工具，以及内置的 harness 工具、模式允许列表和代码模式限制。
 slug: zh-CN/手册/参考/mcp-工具
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` 在端口 `9030` 上提供一个 MCP（JSON-RPC 2.0，`2024-11-05`）注册表，地址为 `POST /mcp` 和 `GET /sse`（在包含代码图谱和代码模式运行器的完整服务器上共 **184 个工具**）。外部 MCP 服务器仅以各自的层（`mcp__<name>__<tool>`）出现在智能体运行中（绝不会出现在外部 MCP 令牌或已配对设备中）。
+`cc_server` 在端口 `9030` 上提供一个 MCP（JSON-RPC 2.0，`2024-11-05`）注册表，地址为 `POST /mcp` 和 `GET /sse`（在包含代码图谱和代码模式运行器的完整服务器上共 **179 个工具**；`repl` 仅列给智能体运行，因此外部 MCP 客户端会看到 178 个）。外部 MCP 服务器仅以各自的层（`mcp__<name>__<tool>`）出现在智能体运行中（绝不会出现在外部 MCP 令牌或已配对设备中）。
 
 所有限定于工作区的工具都要求提供 **`workspace_id`**（全局例外：`list_workspaces` 和资讯流工具；`search_tool_bm25` 与 `list_my_tools` 可选）。
 
 ## 直接调用、仅脚本与首次使用的工具
 
 当代码模式（`repl`）可用时：
-- **直接调用（始终发送）：** `send_message`、`todo_write`、`search_memory`、`ask_user`、`repl`，以及内置的 `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`、`task`，还有当前模式的动词（`add_review_node`、`confirm_review_node`、`dismiss_review_node`、`resolve_review_node`、`submit_plan`、`exit_plan_mode`、`propose_orchestration`）。
-- **不可从脚本调用（首次使用时加载）：** `arm_pipeline_trigger`、`ask_agent`、`assign_ticket`、`comment_approval`、`comment_on_ticket`、`consult_agent`、`create_approval`、`create_skill`、`decide_approval`、`delegate_task`、`delegate_ticket`、`delete_pipeline`、`delete_pipeline_run`、`delete_pipeline_trigger`、`delete_schedule`、`delete_space`、`dispatch_reviewers`、`enable_pipeline`、`exit_plan_mode`、`install_skill`、`list_my_tools`、`message_agent_in_space`、`pin_skill`、`propose_orchestration`、`propose_policy`、`reassign_ticket`、`repl`、`request_peer_review`、`resume_run`、`retry_pipeline_run`、`run_playbook`、`save_pipeline`、`save_pipeline_trigger`、`save_schedule`、`search_tool_bm25`、`send_message`、`send_to_agent`、`share_space`、`start_ai_review`、`start_pipeline`、`submit_output`、`submit_plan`、`supersede_policy`、`update_skill`，以及带有 `assignee` 的 `create_ticket`，还有内置的 `eval`、`task`、`checkpoint`、`rewind`、`compact`、`search_tools` 和 `vibe_*`。
+- **直接调用（始终发送）：** `send_message`、`todo_write`、`search_memory`、`ask_user`、`repl`、`spawn_agent`，以及内置的 `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`，还有当前模式的动词（`add_review_node`、`confirm_review_node`、`dismiss_review_node`、`resolve_review_node`、`submit_plan`、`exit_plan_mode`；在编排模式中还有 `agent_wait`）。
+- **不可从脚本调用（首次使用时加载）：** `arm_pipeline_trigger`、`assign_ticket`、`comment_approval`、`create_approval`、`create_skill`、`decide_approval`、`delete_pipeline`、`delete_pipeline_run`、`delete_pipeline_trigger`、`delete_schedule`、`delete_space`、`dispatch_reviewers`、`enable_pipeline`、`exit_plan_mode`、`install_skill`、`list_my_tools`、`pin_skill`、`propose_policy`、`reassign_ticket`、`repl`、`resume_run`、`retry_pipeline_run`、`save_pipeline`、`save_pipeline_trigger`、`save_schedule`、`search_tool_bm25`、`send_message`、`share_space`、`start_ai_review`、`start_pipeline`、`start_ticket_with_ai`、`submit_output`、`submit_plan`、`supersede_policy`、`update_skill`，以及 `create_ticket` *带有* `assignee`，还有内置的 `eval`、`checkpoint`、`rewind`、`compact`、`search_tools`。
 - **仅脚本：** 其他所有工具（包括已连接的 MCP 服务器）。如果脚本无法运行，这些工具则改为首次使用时加载。
 
 ## MCP 工具目录
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | 按关键词搜索或列出当前模式下可调用的工具 |
 | `repl` | 运行调用 `tools.<id>(args)` 的 JavaScript（`code`、`description`、`timeout_ms?`、`max_output_tokens?`） |
 | `list_workspaces` | 列出工作区（全局；无 `workspace_id`） |
-| `list_agents` | 列出工作区中已注册的智能体 |
+| `list_models` | 工作区运行可使用的模型，以 `adapter/model` 形式列出，并附带推理力度档位 |
 | `list_repos` | 列出已注册的仓库（为智能体调用方返回工作树路径） |
 | `render_media` | 渲染图片、最多 4 帧视频或动画帧，或最多 4 页 PDF |
 
-### 同伴消息、委派、唤醒与目标
+### 子会话、唤醒与目标
 
-*（深度上限为 3、循环检查、每对智能体每分钟 10 次的速率限制，以及自主性与预算上限。）*
+子会话工具只作用于调用者自己的对话、其子会话和其父会话，且不接受对话 ID。子会话通过标题寻址。*（深度为 2，每棵树中未停止的子会话最多 8 个，每个父会话最多 4 个同时运行，消息最多 16,384 个字符，每对对话每分钟最多 10 条消息。）*
 
 | 工具 | 用途 |
 | --- | --- |
-| `send_to_agent` | 单向消息（`woken` / `queued_behind_run` / `refused`） |
-| `ask_agent` | 向同伴提问（`mode: wait` 默认 600 秒，最长 1,800 秒，或 `background`） |
-| `delegate_task` | 创建一张可跟踪的子工单，并分配给另一个智能体 |
-| `consult_agent` | 按技能匹配最合适的专家并派发简报 |
-| `agent_activity` | 读取另一个智能体的状态、工具和消息，且不唤醒它 |
+| `spawn_agent` | 在后台启动一个子会话（`title`、`task`、`model?`（`adapter/model` 形式）、`effort?`、`skills?`、`read_only?`、`context?`）；返回其 `title`、是否为 `queued` 以及 `note`；此后该子会话通过标题寻址。默认使用调用者的模型 |
+| `agent_send` | 按标题向一个子会话、`all`（你的全部子会话）或 `parent`（你的父会话）发送消息（`to`、`text`、`expects_reply?`、`progress?`、`reply_to?`）；空闲的接收方会被唤醒，`progress` 备注不会唤醒任何人；结果按标题列出每次投递（`injected`、`consumed`、`woken`、`queued` 或 `held`） |
+| `agent_wait` | 等待子会话进入稳定状态或消息到达（`titles?`，`timeout_seconds` 为 1–240，默认 120）；返回消息、已进入 `settled` 的子会话，以及因人员停止而 `held` 的子会话 |
+| `agent_list` | 你的子会话：标题、状态、模型、推理力度、任务、未读消息、迄今费用 |
+| `agent_stop` | 永久停止你的一个子会话（`title`）；它不再接收任何消息 |
+| `agent_activity` | 在不唤醒智能体的情况下读取其状态、当前工具和最近消息（`agent`：子会话的标题或 `parent`，或 `run_id`） |
 | `wake_me` | 安排唤醒（`in:20m`、`at:<ISO>`、`every:30m`、`cron:…`、`next`、`on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`） |
 | `list_wakes` / `cancel_wake` | 列出或取消本智能体的定时、监视和待处理唤醒 |
 | `goal_status` / `complete_goal` | 读取当前目标状态，或提交完成声明以供验证 |
+
+### 空间记忆
+
+仅作用于调用者自己的空间；写入是工作区变更，受该空间的防护规则约束。
+
+| 工具 | 用途 |
+| --- | --- |
+| `read_space_memory` | 完整的记忆文本及其修订版本，以及其附件 |
+| `update_space_memory` | 追加或替换文本（`mode`、`text`、`expected_revision`，替换时必填） |
+| `attach_to_space_memory` / `detach_from_space_memory` | 附加或分离一个工单或文档（最多 20 个） |
 
 ### 技能、计划、产物与文档
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | 列出工作区技能，或从 Markdown 创建技能 |
 | `install_skill` / `update_skill` | 以固定的引用安装或更新 GitHub 技能（需通过扫描门禁） |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | 检查更新、校验哈希，或将本地技能固定到 `skills-lock.json` 中 |
-| `submit_plan` | 计划模式的交付物（Plan Studio 中的 `PlanDocument`） |
-| `create_playbook` / `run_playbook` | 保存或实例化带参数的 `{{param}}` 计划模板 |
+| `submit_plan` | 规划模式的交付物：对话中的一份计划，由人员批准、优化或拒绝 |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | 发布、修订或读取富内容块产物 |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 访问与智能体共享的工作区文档和画布（`edit_document` 需要 `base_revision_id`） |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 访问运行所代表的人员可以打开的工作区文档和画布（`edit_document` 需要 `base_revision_id`） |
 
 ### 拉取请求、堆叠与消息
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 以请求成员的身份行事（对无主运行会被拒绝）。删除和自动化变更每次都会询问（`controlPlaneDelete` / `automationChange`）。
 
 - **空间与对话：** `get_space` *（读取）*、`create_space`、`update_space`、`share_space`、`delete_space` *（每次都会询问）*、`create_conversation`、`update_conversation`。
-- **运行：** `list_runs` *（读取）*、`stop_run`、`pause_run` *（仅内置）*、`resume_run`、`message_agent_in_space`。
+- **运行：** `list_runs` *（只读）*、`stop_run`、`pause_run` *（仅内置）*、`resume_run`。
+- **工单：** `start_ticket_with_ai`（在工单所在空间中以工作区默认模型打开一个对话）。
 - **流水线：** `list_pipelines`、`get_pipeline`、`validate_pipeline` *（读取）*；`save_pipeline`、`enable_pipeline`、`save_pipeline_trigger`、`arm_pipeline_trigger` *（每次都会询问）*；`disable_pipeline`、`disarm_pipeline_trigger`、`cancel_pipeline_run`；`delete_pipeline`、`delete_pipeline_trigger`、`delete_pipeline_run` *（每次都会询问）*；`list_pipeline_runs`、`get_pipeline_run` *（读取）*；`start_pipeline`、`retry_pipeline_run`。
 - **定时：** `list_schedules` *（读取）*、`save_schedule` *（每次都会询问）*、`pause_schedule`、`delete_schedule` *（每次都会询问）*。
 - **导航：** `show_in_app`（将实体或设置页面解析为应用内链接）。
 
 ### 审查、记忆、治理与代码图谱
 
-- **审查：** `start_ai_review`、`add_review_node`、`confirm_review_node`、`resolve_review_node`、`dismiss_review_node`、`request_peer_review`、`dispatch_reviewers`、`submit_reviewer_verdict`、`finalize_review`、`set_cohort_summary`、`add_review_diagram`、`publish_review_to_github`。
+- **审查：** `start_ai_review`、`add_review_node`、`confirm_review_node`、`resolve_review_node`、`dismiss_review_node`、`dispatch_reviewers`、`submit_reviewer_verdict`、`finalize_review`、`set_cohort_summary`、`add_review_diagram`、`publish_review_to_github`。
 - **记忆：** `search_memory`、`propose_fact`、`supersede_fact`、`propose_policy`、`supersede_policy`、`list_policies`、`list_memory_domains`、`record_observation`、`get_my_notes`、`update_my_notes`、`remember`、`consolidate_memory`、`harmonize_memory`、`list_memory_conflicts`。
-- **治理：** `create_goal`、`list_goals`、`update_goal_progress`、`create_approval`、`list_approvals`、`decide_approval`、`comment_approval`、`exit_plan_mode`、`agent_heartbeat`、`list_runtime_health`、`list_agent_presence`、`get_org_chart`、`create_work_product`、`save_work_product_revision`、`list_work_products`、`get_work_product`。
+- **治理：** `create_goal`、`list_goals`、`update_goal_progress`、`create_approval`、`list_approvals`、`decide_approval`、`comment_approval`、`exit_plan_mode`、`create_work_product`、`save_work_product_revision`、`list_work_products`、`get_work_product`。
 - **代码图谱（20 种语言）：** `search_code`、`code_symbol`、`code_callers`、`code_callees`、`code_impact`。
 
-### 工单、流水线、编排、资讯流、环境与机台
+### 工单、流水线、资讯流、环境与机台
 
-- **工单：** `create_ticket`、`get_ticket`、`list_tickets`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`add_ticket_collaborator`、`comment_on_ticket`、`close_ticket`、`fail_ticket`、`delegate_ticket`、`ticket_pr_link`、`ticket_relation`、`list_ticket_relations`。
-- **团队与流水线：** `record_team_activity`、`preview_trigger`、`submit_output`。
-- **编排：** `propose_orchestration`。
+- **工单：** `create_ticket`、`get_ticket`、`list_tickets`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`add_ticket_collaborator`、`comment_on_ticket`、`close_ticket`、`fail_ticket`、`ticket_pr_link`、`ticket_relation`、`list_ticket_relations`。
+- **流水线：** `preview_trigger`、`submit_output`。
 - **资讯流（全局）：** `list_feeds`、`list_articles`、`get_article`、`set_article_read`、`set_article_saved`、`refresh_feeds`。
 - **环境（仅智能体运行）：** `environment_status`、`environment_logs`、`environment_up`、`environment_down`、`environment_restart`、`environment_reset`、`environment_destroy`、`environment_exec`、`environment_run_task`、`environment_launch_app`、`environment_stop_app`、`app_use`。
 - **机台（仅智能体运行）：** `computer_use`、`browser_use`、`mobile_use`、`ios_use`、`rig_list`、`rig_open`、`rig_open_device`、`rig_park`、`rig_resume`、`rig_exec`、`rig_files`、`rig_ports`、`rig_record`、`rig_close`。
 
 ### 模式门控与审批
 
-- **`chat`：** 全部工具。**`plan`：** 只读，加上记忆、产物、文档、代码图谱、唤醒、`submit_plan`、`exit_plan_mode`、`environment_status`、`environment_logs`。**`review`：** 审查、通信、读取以及完整的工单动词，加上 `environment_status`、`environment_logs`。**`orchestrate`：** 读取与调研，加上 `propose_orchestration`、`create_playbook`、`run_playbook`。
+- **`chat`：** 全部工具。**`plan`：** 只读，加上记忆、产物、文档、代码图谱、唤醒、`submit_plan`、`exit_plan_mode`、`environment_status`、`environment_logs`。**`review`：** 审查、通信、读取以及完整的工单动词，加上 `environment_status`/`environment_logs`。**`orchestrate`：** 读取与调研、记忆、代码图谱、子会话工具（`spawn_agent`、`agent_send`、`agent_wait`、`agent_list`、`agent_stop`、`agent_activity`）、`send_message`（发送到其自己的对话），以及每种模式都有的运行工具（`ask_user`、`todo_write`、`repl`、`wake_me`、`list_wakes`、`cancel_wake`）；不包括任何写入文件、运行命令或更改工单的工具。
 - **明确需要 `requiresApproval` 的工具：** `create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
-- **没有对应工具的操作：** 雇用、编辑或解雇智能体，创建工作区，管理项目，诊断（`doctor`），以及读取日历、会议和转写稿。
+- **没有对应工具的操作：** 创建工作区、管理项目、诊断（`doctor`），以及读取日历、会议和转写稿。
 
 ## 内置智能体工具（仅限 harness）
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle`（最多 4 个并发后台命令） | 仅脚本 |
 | `read_output` | `read` | `handle`、`offset`、`limit` | 直接 |
 | `web_fetch` / `web_search` | `exec` | `url` / `query`（遵循网络策略） | 仅脚本 |
-| `task` | `read` | `description`、`label`、`subagent_type`、`model`、`effort` | 直接 |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus`（≤1,000 个字符） | 首次使用 |
 | `search_tools` | `read` | `query`、`limit`（加载匹配的架构） | 直接（若存在延迟加载的工具） |
 | `lsp` | `read` | `action`（`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`）、`file`、`line`、`symbol`、`query` | 仅脚本 |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`、`rewrite`、`path`、`language`、`max_results`、`edit_id`、`action`（`accept`\|`discard`） | 仅脚本 |
 | `debug` | `exec` | `op`（`adapters`、`status`、`breakpoints`、`launch`、`attach`、`continue`、`pause`、`step_over/in/out`、`threads`、`stack`、`scopes`、`variables`、`evaluate`、`output`、`terminate`）；适配器：`dart`、`debugpy`、`lldb`、`delve` | 仅脚本 |
 | `eval` | `exec` | `code`、`description`、`language`（`python`\|`javascript`）、`reset`（每个单元格最多 4 张图片） | 首次使用 |
-| `vibe_*` | `read` | `vibe_spawn`、`vibe_send`、`vibe_wait`、`vibe_kill`、`vibe_list`（`tier`：`fast`\|`good`） | 直接（vibe 模式） |
 
 ### 代码模式（`repl`）限制
 

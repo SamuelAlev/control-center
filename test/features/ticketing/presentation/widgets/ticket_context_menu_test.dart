@@ -1,4 +1,4 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/cc_domain.dart' show RunSettingsMissingException;
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
@@ -12,9 +12,9 @@ import 'package:cc_domain/features/ticketing/domain/repositories/ticket_reposito
 import 'package:cc_domain/features/ticketing/domain/services/ticket_link_service.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu_keys.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/gestures.dart';
@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/test_wrap.dart';
+import '../helpers/ticket_people.dart';
 
 // ---------------------------------------------------------------------------
 // Test doubles
@@ -43,7 +44,7 @@ class _FakeTicketRepository implements TicketRepository {
   @override
   Future<Ticket?> getByExternal(TicketProvider p, String ek) async => null;
   @override
-  Future<List<Ticket>> forAgent(String ws, String a) async => [];
+  Future<List<Ticket>> forAssignee(String ws, String userId) async => [];
   @override
   Future<List<Ticket>> childrenOf(String ws, String p) async => [];
   @override
@@ -107,22 +108,27 @@ Ticket _ticket({
   String title = 'Test ticket',
   TicketStatus status = TicketStatus.open,
   TicketPriority priority = TicketPriority.none,
-  String? assignedAgentId,
+  String? assignedUserId,
   String? projectId,
+  String? spaceId,
+  String? conversationId,
 }) => Ticket(
   id: id,
   workspaceId: _ws,
   title: title,
   status: status,
   priority: priority,
-  assignedAgentId: assignedAgentId,
+  assignedUserId: assignedUserId,
   projectId: projectId,
+  spaceId: spaceId,
+  conversationId: conversationId,
   createdAt: DateTime(2026, 1, 1),
   updatedAt: DateTime(2026, 1, 1),
 );
 
-Widget _wrap(Widget child) => ProviderScope(
+Widget _wrap(Widget child, {TicketAiStarter? starter}) => ProviderScope(
   overrides: [
+    if (starter != null) ticketAiStarterProvider.overrideWithValue(starter),
     ticketWorkflowServiceProvider.overrideWithValue(
       TicketWorkflowService(
         repository: _FakeTicketRepository(),
@@ -135,9 +141,7 @@ Widget _wrap(Widget child) => ProviderScope(
         ticketRepository: _FakeTicketRepository(),
       ),
     ),
-    workspaceAgentsProvider.overrideWith(
-      (ref, ws) => Stream.value(const <Agent>[]),
-    ),
+    ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
     workspaceProjectsProvider.overrideWith(
       (ref, ws) => Stream.value(const <Project>[]),
     ),
@@ -149,11 +153,19 @@ Future<void> _openMenu(
   WidgetTester tester,
   Ticket ticket, {
   Offset position = const Offset(400, 300),
+  TicketAiStarter? starter,
 }) async {
+  var opened = false;
   await tester.pumpWidget(
     _wrap(
+      starter: starter,
       Consumer(
         builder: (context, ref, _) {
+          // The ticket screens keep the people list warm; the menu reads it.
+          if (ref.watch(ticketAssigneesProvider(_ws)).isEmpty || opened) {
+            return const SizedBox.expand();
+          }
+          opened = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             showTicketContextMenu(
               context: context,
@@ -471,9 +483,10 @@ void main() {
       // Hover over Assignee.
       await _mouseTo(tester, find.text('Assignee'));
 
-      // Verify assignee items.
+      // Verify assignee items: people only, the current person as "You".
       expect(find.text('Unassigned'), findsOneWidget);
       expect(find.text('You'), findsOneWidget);
+      expect(find.text('Ada'), findsOneWidget);
     });
 
     testWidgets('delete row is present with destructive styling', (
@@ -485,6 +498,59 @@ void main() {
       // Verify delete row exists.
       expect(find.text('Delete'), findsOneWidget);
       expect(find.byIcon(AppIcons.trash2), findsOneWidget);
+    });
+  });
+
+  group('start with AI', () {
+    testWidgets('an open ticket offers Start with AI', (tester) async {
+      _setupView(tester);
+      await _openMenu(tester, _ticket());
+
+      expect(find.text('Start with AI'), findsOneWidget);
+      expect(find.text('Open conversation'), findsNothing);
+    });
+
+    testWidgets('a started ticket offers its conversation instead', (
+      tester,
+    ) async {
+      _setupView(tester);
+      await _openMenu(
+        tester,
+        _ticket(spaceId: 'space-1', conversationId: 'conv-1'),
+      );
+
+      expect(find.text('Open conversation'), findsOneWidget);
+      expect(find.text('Start with AI'), findsNothing);
+    });
+
+    testWidgets('a closed ticket offers neither', (tester) async {
+      _setupView(tester);
+      await _openMenu(tester, _ticket(status: TicketStatus.done));
+
+      expect(find.text('Start with AI'), findsNothing);
+      expect(find.text('Open conversation'), findsNothing);
+    });
+
+    testWidgets('without a default model it offers the Models page', (
+      tester,
+    ) async {
+      _setupView(tester);
+      final calls = <String>[];
+      await _openMenu(
+        tester,
+        _ticket(),
+        starter: ({required workspaceId, required ticketId}) async {
+          calls.add('$workspaceId/$ticketId');
+          throw const RunSettingsMissingException();
+        },
+      );
+
+      await tester.tap(find.text('Start with AI'));
+      await tester.pumpAndSettle();
+
+      expect(calls, ['$_ws/t1']);
+      expect(find.text('No default model'), findsOneWidget);
+      expect(find.text('Open model settings'), findsOneWidget);
     });
   });
 }

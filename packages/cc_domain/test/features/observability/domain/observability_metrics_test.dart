@@ -18,7 +18,6 @@ AgentRunLog _run({
   int? timeToFirstTokenMs,
 }) => AgentRunLog(
   id: id,
-  agentId: 'a',
   startedAt: startedAt,
   status: status,
   cost: RunCost(

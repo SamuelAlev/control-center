@@ -1,13 +1,14 @@
 import 'dart:convert';
 
+import 'package:cc_domain/cc_domain.dart'
+    show ConversationArchivedException, SpaceArchivedException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
     show
         ErrorSegment,
@@ -15,7 +16,10 @@ import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
         ToolSegment,
         TranscriptSegment,
         encodeTranscript;
+import 'package:cc_domain/core/domain/value_objects/wake_context.dart'
+    show WakeReason;
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -30,11 +34,13 @@ import 'package:cc_server_core/src/pr_review/github_pr_conversation_gateway.dart
 import 'package:drift/drift.dart' show Variable;
 import 'package:test/test.dart';
 
+import '../helpers/seed_spaces.dart';
 import '../helpers/test_database.dart';
 
 const _botLogin = 'cc-test[bot]';
 const _workspaceId = 'ws1';
 const _spaceId = 'space-1';
+const _conversationId = 'conv-pr';
 
 /// GitHub account ids of the test people.
 const _octocatId = 101;
@@ -187,13 +193,10 @@ class _FakeMessagingPort implements MessagingPort {
           Map<String, dynamic>? metadata,
         })
       >[];
-  final addedAgents = <({String spaceId, String agentId})>[];
-  final dispatches =
-      <
-        ({String spaceId, String agentId, String prompt, String? requestedBy})
-      >[];
-  String? dispatchRunId = 'run-1';
-  Object? dispatchError;
+
+  /// Thrown by every store while set, as the service refuses an archived
+  /// target.
+  Object? refusal;
 
   @override
   Future<void> sendUserMessage(
@@ -204,50 +207,16 @@ class _FakeMessagingPort implements MessagingPort {
     String? conversationId,
     Map<String, dynamic>? metadata,
   }) async {
+    final refused = refusal;
+    if (refused != null) {
+      throw refused;
+    }
     userMessages.add((
       spaceId: spaceId,
       content: content,
       senderUserId: senderUserId,
       metadata: metadata,
     ));
-  }
-
-  @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async {
-    addedAgents.add((spaceId: spaceId, agentId: agentId));
-  }
-
-  @override
-  Future<String?> dispatchAgent({
-    required String workspaceId,
-    required String spaceId,
-    required String agentId,
-    required String prompt,
-    String? ticketId,
-    String? pipelineRunId,
-    String? pipelineStepId,
-    String? inReplyToAgentId,
-    String? requestedByUserId,
-    dynamic wakeContext,
-    String? conversationId,
-    Map<String, dynamic>? expectedOutputSchema,
-    OutputContractMode outputContractMode = OutputContractMode.strict,
-  }) async {
-    if (dispatchError != null) {
-      throw dispatchError!;
-    }
-    dispatches.add((
-      spaceId: spaceId,
-      agentId: agentId,
-      prompt: prompt,
-      requestedBy: requestedByUserId,
-    ));
-    return dispatchRunId;
   }
 
   @override
@@ -394,16 +363,17 @@ AgentRunSettled _settled(
   RunStatus status = RunStatus.completed,
   RunEndReason endReason = RunEndReason.completed,
 }) => AgentRunSettled(
-  agentId: 'agent-ceo',
   workspaceId: _workspaceId,
   spaceId: _spaceId,
-  conversationId: _spaceId,
+  conversationId: _conversationId,
+  role: RunRole.agent,
   runId: runId,
   status: status,
   endReason: endReason,
   costMicros: 0,
   limitResetsAt: null,
-  wakeIds: const [],
+  // The run delivered the question's wake.
+  wakeIds: const ['wake-1'],
   requestedByUserId: 'u1',
   wakeReason: null,
   occurredAt: DateTime(2026, 8, 26),
@@ -420,13 +390,13 @@ WorkspaceMember _member(String id, String userId, WorkspaceRole role) =>
 
 Future<Map<String, dynamic>?> _readPending(
   WorkspaceDatabaseManager dbs,
-  String runId,
+  String wakeId,
 ) async {
   final rows = await dbs
       .of(_workspaceId)
       .customSelect(
-        'SELECT reply_json FROM pending_pr_replies WHERE run_log_id = ?',
-        variables: [Variable(runId)],
+        'SELECT reply_json FROM pending_pr_replies WHERE wake_id = ?',
+        variables: [Variable(wakeId)],
       )
       .get();
   if (rows.isEmpty) {
@@ -460,19 +430,48 @@ void main() {
   Object? startReviewError;
   String? ensuredSpaceId = _spaceId;
   Object? ensureSpaceError;
+  final wakes = <Wake>[];
+  Object? enqueueError;
+  Object? conversationError;
+  late DaoWakeRepository wakeRows;
+  var wakeSeq = 0;
+
+  // The wake queue's insert: the real row, since the pending reply hangs
+  // off it.
+  Future<bool> enqueueWake(Wake wake) async {
+    if (enqueueError != null) {
+      throw enqueueError!;
+    }
+    final written = await wakeRows.insertIfAbsent(wake);
+    if (written) {
+      wakes.add(wake);
+    }
+    return written;
+  }
+
+  Future<String> conversationOf(String workspaceId, String spaceId) async {
+    if (conversationError != null) {
+      throw conversationError!;
+    }
+    return _conversationId;
+  }
 
   setUp(() async {
     global = createTestGlobalDatabase();
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, _workspaceId);
-    // A pending reply hangs off its run's row.
-    final wsDb = dbs.of(_workspaceId);
-    await wsDb.customStatement('PRAGMA foreign_keys = OFF');
-    await wsDb.customStatement(
-      "INSERT INTO agent_run_logs (id, agent_id, workspace_id) VALUES ('run-1', "
-      "'agent-1', '$_workspaceId')",
+    // The PR space's standing conversation, which the question's wake
+    // targets.
+    await seedConversation(
+      dbs.of(_workspaceId),
+      _conversationId,
+      spaceId: _spaceId,
     );
-    await wsDb.customStatement('PRAGMA foreign_keys = ON');
+    wakeRows = DaoWakeRepository(dbs);
+    wakes.clear();
+    enqueueError = null;
+    conversationError = null;
+    wakeSeq = 0;
     gateway = _FakeGateway();
     messaging = _FakeMessagingPort();
     messagingRepository = _FakeMessagingRepository();
@@ -540,7 +539,9 @@ void main() {
             }
             return ensuredSpaceId;
           },
-      defaultAnswerer: (workspaceId) async => 'agent-ceo',
+      conversationOf: conversationOf,
+      enqueueWake: enqueueWake,
+      newId: () => 'wake-${++wakeSeq}',
       eventBus: eventBus,
       onWarning: warnings.add,
     )..start();
@@ -696,7 +697,7 @@ void main() {
       );
 
       expect(gateway.touchedGitHub, isFalse);
-      expect(messaging.dispatches, isEmpty);
+      expect(wakes, isEmpty);
       expect(startedReviews, isEmpty);
     });
 
@@ -768,7 +769,7 @@ void main() {
 
       expect(gateway.touchedGitHub, isFalse);
       expect(messaging.userMessages, isEmpty);
-      expect(messaging.dispatches, isEmpty);
+      expect(wakes, isEmpty);
     });
 
     test('a read-only member is ignored without a word on GitHub', () async {
@@ -901,7 +902,7 @@ void main() {
         );
 
         expect(startedReviews, isEmpty);
-        expect(messaging.dispatches, isNotEmpty);
+        expect(wakes, isNotEmpty);
       },
     );
   });
@@ -997,76 +998,117 @@ void main() {
   });
 
   group('question path', () {
-    test(
-      'posts the question as the member, dispatches to the last agent, and records the reply lane',
-      () async {
-        messagingRepository.participants = [
-          SpaceParticipant(
-            id: 'p1',
-            spaceId: _spaceId,
-            principalId: 'agent-9',
-            participantType: PrincipalType.agent,
-            role: 'agent',
-            joinedAt: DateTime(2026, 1, 1),
-          ),
-        ];
-        messagingRepository.spaceMessages = [_turnMessage('old', 'prior turn')];
+    test("posts the question as the member, wakes the PR space's orchestrator, "
+        'and records the reply lane on the wake', () async {
+      await bridge.handleInboundComment(
+        workspaceId: _workspaceId,
+        owner: 'acme',
+        repo: 'app',
+        prNumber: 7,
+        prTitle: 'A title',
+        comment: _issueComment(31, '@usectrl why does the flaky test fail?'),
+      );
 
+      final sent = messaging.userMessages.single;
+      expect(sent.spaceId, _spaceId);
+      expect(sent.content, 'why does the flaky test fail?');
+      expect(sent.senderUserId, 'u1');
+      final provenance = sent.metadata?['github'] as Map<String, dynamic>;
+      expect(provenance['author_login'], 'octocat');
+      expect(provenance['author_id'], _octocatId);
+      expect(provenance['pr_number'], 7);
+      // The standing conversation's orchestrator answers, for the asker.
+      final wake = wakes.single;
+      expect(wake.id, 'wake-1');
+      expect(wake.spaceId, _spaceId);
+      expect(wake.conversationId, _conversationId);
+      expect(wake.runRole, RunRole.agent);
+      expect(wake.reason, WakeReason.userMessage);
+      expect(wake.payload, 'why does the flaky test fail?');
+      expect(wake.requestedByUserId, 'u1');
+      expect(wake.dedupKey, 'github_pr_question:acme/app#7:31');
+
+      final pending = await _readPending(dbs, 'wake-1');
+      expect(pending?['v'], 2);
+      expect(pending?['kind'], 'issue');
+      expect(pending?['asker_login'], 'octocat');
+      expect(pending?['asker_user_id'], 'u1');
+      expect(pending?['asker_account_id'], _octocatId);
+      expect(pending?['bot_login'], _botLogin);
+      expect(pending?['app_slug'], 'cc-test');
+      expect(pending?['lane'], 'own_app');
+    });
+
+    test('@usectrl timeline question wakes without the mention', () async {
+      await inbound(_issueComment(32, '@usectrl what does this change?'));
+
+      expect(gateway.claims.single.id, 32);
+      expect(messaging.userMessages.single.content, 'what does this change?');
+      expect(wakes.single.payload, 'what does this change?');
+    });
+
+    test(
+      'the same comment delivered twice queues one wake, keeps one reply row '
+      'and apologizes for nothing',
+      () async {
+        await inbound(_issueComment(33, '@usectrl what does this PR do?'));
+        await inbound(_issueComment(33, '@usectrl what does this PR do?'));
+
+        expect(wakes, hasLength(1));
+        expect(await _readPending(dbs, 'wake-1'), isNotNull);
+        expect(await _readPending(dbs, 'wake-2'), isNull);
+        expect(
+          gateway.conversationComments.where(
+            (c) => c.body.contains('could not'),
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test('a settle naming the wake posts the answer once', () async {
+      await inbound(_issueComment(34, '@usectrl what does this PR do?'));
+
+      await completeRun('It adds the polling lane.');
+      await completeRun('It adds the polling lane.');
+
+      expect(
+        gateway.conversationComments.where(
+          (c) => c.body.contains('It adds the polling lane.'),
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('a question in an archived space or conversation is answered on '
+        'GitHub that it is archived, with nothing stored or woken, and is '
+        'done (never offered again)', () async {
+      messaging.refusal = const SpaceArchivedException();
+      expect(
         await bridge.handleInboundComment(
           workspaceId: _workspaceId,
           owner: 'acme',
           repo: 'app',
           prNumber: 7,
-          prTitle: 'A title',
-          comment: _issueComment(31, '@usectrl why does the flaky test fail?'),
-        );
-
-        final sent = messaging.userMessages.single;
-        expect(sent.spaceId, _spaceId);
-        expect(sent.content, 'why does the flaky test fail?');
-        expect(sent.senderUserId, 'u1');
-        final provenance = sent.metadata?['github'] as Map<String, dynamic>;
-        expect(provenance['author_login'], 'octocat');
-        expect(provenance['author_id'], _octocatId);
-        expect(provenance['pr_number'], 7);
-        // The last agent sender answers; nobody had to be added.
-        expect(messaging.dispatches.single.agentId, 'agent-9');
-        expect(messaging.dispatches.single.requestedBy, 'u1');
-        expect(messaging.addedAgents, isEmpty);
-
-        final pending = await _readPending(dbs, 'run-1');
-        expect(pending?['v'], 2);
-        expect(pending?['kind'], 'issue');
-        expect(pending?['asker_login'], 'octocat');
-        expect(pending?['asker_user_id'], 'u1');
-        expect(pending?['asker_account_id'], _octocatId);
-        expect(pending?['bot_login'], _botLogin);
-        expect(pending?['app_slug'], 'cc-test');
-        expect(pending?['lane'], 'own_app');
-      },
-    );
-
-    test('@usectrl timeline question dispatches without the mention', () async {
-      await inbound(_issueComment(32, '@usectrl what does this change?'));
-
-      expect(gateway.claims.single.id, 32);
-      expect(messaging.userMessages.single.content, 'what does this change?');
-      expect(messaging.dispatches.single.prompt, 'what does this change?');
+          prTitle: 'T',
+          comment: _issueComment(36, '@usectrl what does this PR do?'),
+        ),
+        GitHubInboundOutcome.done,
+      );
+      expect(
+        gateway.conversationComments.single.body,
+        contains('space is archived in Control Center'),
+      );
+      messaging.refusal = const ConversationArchivedException();
+      await inbound(_issueComment(37, '@usectrl and this one?'));
+      expect(
+        gateway.conversationComments.last.body,
+        contains('conversation is archived in Control Center'),
+      );
+      expect(gateway.conversationComments, hasLength(2));
+      expect(messaging.userMessages, isEmpty);
+      expect(wakes, isEmpty);
     });
-
-    test(
-      'a first question on a fresh PR space wakes the coordinator',
-      () async {
-        await inbound(_issueComment(33, '@usectrl what does this PR do?'));
-
-        expect(messaging.addedAgents.single, (
-          spaceId: _spaceId,
-          agentId: 'agent-ceo',
-        ));
-        expect(messaging.dispatches.single.agentId, 'agent-ceo');
-        expect(messaging.dispatches.single.prompt, 'what does this PR do?');
-      },
-    );
 
     test('a provisioning failure apologizes on the timeline', () async {
       ensureSpaceError = StateError('checkout failed');
@@ -1079,8 +1121,9 @@ void main() {
       expect(messaging.userMessages, isEmpty);
     });
 
-    test('a refused dispatch is reported on the timeline', () async {
-      messaging.dispatchError = StateError('agent gone');
+    test('a wake that cannot be queued is reported on the timeline, and no '
+        'reply row is left', () async {
+      enqueueError = StateError('queue gone');
 
       await inbound(_issueComment(35, '@usectrl what does this PR do?'));
 
@@ -1089,8 +1132,24 @@ void main() {
         gateway.conversationComments.single.body,
         contains('could not start an agent'),
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
+
+    test(
+      'a conversation that cannot be opened is reported on the timeline',
+      () async {
+        conversationError = StateError('no conversation');
+
+        await inbound(_issueComment(37, '@usectrl what does this PR do?'));
+
+        expect(
+          gateway.conversationComments.single.body,
+          contains('could not open'),
+        );
+        expect(messaging.userMessages, isEmpty);
+        expect(wakes, isEmpty);
+      },
+    );
 
     test('a thread follow-up records the review reply lane', () async {
       await inbound(
@@ -1098,7 +1157,7 @@ void main() {
         isBotThread: true,
       );
 
-      final pending = await _readPending(dbs, 'run-1');
+      final pending = await _readPending(dbs, 'wake-1');
       expect(pending?['kind'], 'review');
       expect(pending?['parent_comment_id'], 36);
     });
@@ -1119,7 +1178,7 @@ void main() {
         );
         expect(reply.actingUserId, 'u1');
         // The pending row is consumed exactly once.
-        expect(await _readPending(dbs, 'run-1'), isNull);
+        expect(await _readPending(dbs, 'wake-1'), isNull);
       },
     );
 
@@ -1189,7 +1248,7 @@ void main() {
         await completeRun('  ');
 
         expect(gateway.conversationComments.length, commentsBefore);
-        expect(await _readPending(dbs, 'run-1'), isNull);
+        expect(await _readPending(dbs, 'wake-1'), isNull);
       },
     );
 
@@ -1220,9 +1279,9 @@ void main() {
       );
       eventBus.publish(
         AgentRunCompleted(
-          agentId: 'agent-ceo',
           workspaceId: _workspaceId,
-          conversationId: _spaceId,
+          conversationId: _conversationId,
+          role: RunRole.agent,
           runId: 'run-1',
           occurredAt: DateTime(2026, 8, 26),
         ),
@@ -1252,7 +1311,7 @@ void main() {
         gateway.conversationComments.last.body,
         '**Control Center** (for @octocat): It adds the polling lane.',
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a failed run posts nothing, not even its failure', () async {
@@ -1268,7 +1327,7 @@ void main() {
       );
 
       expect(gateway.conversationComments.length, before);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a server-stopped run posts no fragment and no warning', () async {
@@ -1286,7 +1345,7 @@ void main() {
 
       expect(gateway.conversationComments.length, before);
       expect(warnings, isEmpty);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a stopped run posts what it answered so far', () async {
@@ -1304,7 +1363,7 @@ void main() {
         gateway.conversationComments.last.body,
         '**Control Center** (for @octocat): It adds',
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a stop before any answer posts nothing, not its notice', () async {
@@ -1320,7 +1379,7 @@ void main() {
       );
 
       expect(gateway.conversationComments.length, before);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a usage-limit end posts what it answered so far', () async {
@@ -1338,7 +1397,7 @@ void main() {
         gateway.conversationComments.last.body,
         '**Control Center** (for @octocat): It adds',
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a usage limit before any answer posts nothing', () async {
@@ -1354,7 +1413,7 @@ void main() {
       );
 
       expect(gateway.conversationComments.length, before);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a budget end posts what it answered so far', () async {
@@ -1372,7 +1431,7 @@ void main() {
         gateway.conversationComments.last.body,
         '**Control Center** (for @octocat): It adds',
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a budget end before any answer posts nothing', () async {
@@ -1388,7 +1447,7 @@ void main() {
       );
 
       expect(gateway.conversationComments.length, before);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a silence end posts what it answered so far', () async {
@@ -1406,7 +1465,7 @@ void main() {
         gateway.conversationComments.last.body,
         '**Control Center** (for @octocat): It adds',
       );
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a silence end before any answer posts nothing', () async {
@@ -1422,7 +1481,7 @@ void main() {
       );
 
       expect(gateway.conversationComments.length, before);
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a lane change between ask and reply drops the reply', () async {
@@ -1437,7 +1496,7 @@ void main() {
 
       expect(gateway.conversationComments, isEmpty);
       expect(warnings.single, contains('identity changed'));
-      expect(await _readPending(dbs, 'run-1'), isNull);
+      expect(await _readPending(dbs, 'wake-1'), isNull);
     });
 
     test('a different bot between ask and reply drops the reply', () async {
@@ -1465,190 +1524,219 @@ void main() {
       expect(warnings.single, contains('no longer a writing member'));
     });
 
-    test('a pending row from an older build is consumed silently', () async {
-      await DaoPendingPrReplyRepository(dbs).save(_workspaceId, 'run-1', {
-        'v': 1,
-        'owner': 'acme',
-        'repo': 'app',
-        'pr_number': 7,
-        'asker_login': 'octocat',
-        'kind': 'issue',
-      });
+    test(
+      'a pending row this build did not write is consumed silently',
+      () async {
+        final now = DateTime.now().toUtc();
+        await enqueueWake(
+          Wake(
+            id: 'wake-1',
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            conversationId: _conversationId,
+            reason: WakeReason.userMessage,
+            payload: 'what does this PR do?',
+            dedupKey: 'github_pr_question:acme/app#7:1',
+            notBefore: now,
+            createdAt: now,
+          ),
+        );
+        await DaoPendingPrReplyRepository(dbs).save(_workspaceId, 'wake-1', {
+          'v': 1,
+          'owner': 'acme',
+          'repo': 'app',
+          'pr_number': 7,
+          'asker_login': 'octocat',
+          'kind': 'issue',
+        });
 
-      await completeRun('It adds the polling lane.');
+        await completeRun('It adds the polling lane.');
 
-      expect(gateway.conversationComments, isEmpty);
-      expect(await _readPending(dbs, 'run-1'), isNull);
-    });
+        expect(gateway.conversationComments, isEmpty);
+        expect(await _readPending(dbs, 'wake-1'), isNull);
+      },
+    );
   });
 
   group('extended bot commands', () {
-    test('parseCommand recognizes fullReview, remember, ignore, resolve, summary, and fix', () {
-      expect(
-        GitHubPrConversationBridge.parseCommand('full review'),
-        GitHubBotCommand.fullReview,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('review full'),
-        GitHubBotCommand.fullReview,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('re-review full'),
-        GitHubBotCommand.fullReview,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('remember always validate input'),
-        GitHubBotCommand.remember,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('ignore intentional fallback'),
-        GitHubBotCommand.ignore,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('resolve'),
-        GitHubBotCommand.resolve,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('summary'),
-        GitHubBotCommand.summary,
-      );
-      expect(
-        GitHubPrConversationBridge.parseCommand('fix this null check'),
-        GitHubBotCommand.fix,
-      );
-    });
+    test(
+      'parseCommand recognizes fullReview, remember, ignore, resolve, summary, and fix',
+      () {
+        expect(
+          GitHubPrConversationBridge.parseCommand('full review'),
+          GitHubBotCommand.fullReview,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand('review full'),
+          GitHubBotCommand.fullReview,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand('re-review full'),
+          GitHubBotCommand.fullReview,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand(
+            'remember always validate input',
+          ),
+          GitHubBotCommand.remember,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand(
+            'ignore intentional fallback',
+          ),
+          GitHubBotCommand.ignore,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand('resolve'),
+          GitHubBotCommand.resolve,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand('summary'),
+          GitHubBotCommand.summary,
+        );
+        expect(
+          GitHubPrConversationBridge.parseCommand('fix this null check'),
+          GitHubBotCommand.fix,
+        );
+      },
+    );
 
-    test('dispatches fullReview, remember, ignore, resolve, summary, and fix callbacks', () async {
-      final fullReviews = <int>[];
-      final rememberedRules = <String>[];
-      final ignoredFindings = <({int id, String reason})>[];
-      final resolvedThreads = <int>[];
-      final refreshedSummaries = <int>[];
+    test(
+      'dispatches fullReview, remember, ignore, resolve, summary, and fix callbacks',
+      () async {
+        final fullReviews = <int>[];
+        final rememberedRules = <String>[];
+        final ignoredFindings = <({int id, String reason})>[];
+        final resolvedThreads = <int>[];
+        final refreshedSummaries = <int>[];
 
-      final cmdBridge = GitHubPrConversationBridge(
-        gatewayFor: (_) => gateway,
-        loginDirectory: directory,
-        messaging: messaging,
-        messagingRepository: messagingRepository,
-        pendingReplies: DaoPendingPrReplyRepository(dbs),
-        startReview:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required prNumber,
-              required userId,
-            }) async => {'status': 'started', 'space_id': _spaceId},
-        startFullReview:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required prNumber,
-              required userId,
-            }) async {
-              fullReviews.add(prNumber);
-              return {'status': 'started', 'space_id': _spaceId};
-            },
-        onRememberRule:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required rule,
-              required userId,
-            }) async {
-              rememberedRules.add(rule);
-              return 'Saved rule.';
-            },
-        onIgnoreFinding:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required prNumber,
-              required comment,
-              required reason,
-              required userId,
-            }) async {
-              ignoredFindings.add((id: comment.id, reason: reason));
-              return 'Ignored finding.';
-            },
-        onResolveThread:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required prNumber,
-              required comment,
-              required userId,
-            }) async {
-              resolvedThreads.add(comment.id);
-              return 'Resolved thread.';
-            },
-        onRefreshSummary:
-            ({
-              required workspaceId,
-              required owner,
-              required repo,
-              required prNumber,
-              required userId,
-            }) async {
-              refreshedSummaries.add(prNumber);
-              return 'Refreshed summary.';
-            },
-        ensureSpace:
-            ({
-              required workspaceId,
-              required repoFullName,
-              required prNumber,
-              required title,
-            }) async => _spaceId,
-        defaultAnswerer: (workspaceId) async => 'agent-ceo',
-        eventBus: eventBus,
-        onWarning: warnings.add,
-      )..start();
-      addTearDown(cmdBridge.stop);
+        final cmdBridge = GitHubPrConversationBridge(
+          gatewayFor: (_) => gateway,
+          loginDirectory: directory,
+          messaging: messaging,
+          messagingRepository: messagingRepository,
+          pendingReplies: DaoPendingPrReplyRepository(dbs),
+          startReview:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required prNumber,
+                required userId,
+              }) async => {'status': 'started', 'space_id': _spaceId},
+          startFullReview:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required prNumber,
+                required userId,
+              }) async {
+                fullReviews.add(prNumber);
+                return {'status': 'started', 'space_id': _spaceId};
+              },
+          onRememberRule:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required rule,
+                required userId,
+              }) async {
+                rememberedRules.add(rule);
+                return 'Saved rule.';
+              },
+          onIgnoreFinding:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required prNumber,
+                required comment,
+                required reason,
+                required userId,
+              }) async {
+                ignoredFindings.add((id: comment.id, reason: reason));
+                return 'Ignored finding.';
+              },
+          onResolveThread:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required prNumber,
+                required comment,
+                required userId,
+              }) async {
+                resolvedThreads.add(comment.id);
+                return 'Resolved thread.';
+              },
+          onRefreshSummary:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required prNumber,
+                required userId,
+              }) async {
+                refreshedSummaries.add(prNumber);
+                return 'Refreshed summary.';
+              },
+          ensureSpace:
+              ({
+                required workspaceId,
+                required repoFullName,
+                required prNumber,
+                required title,
+              }) async => _spaceId,
+          conversationOf: conversationOf,
+          enqueueWake: enqueueWake,
+          newId: () => 'wake-${++wakeSeq}',
+          eventBus: eventBus,
+          onWarning: warnings.add,
+        )..start();
+        addTearDown(cmdBridge.stop);
 
-      Future<void> send(InboundGitHubPrComment c) =>
-          cmdBridge.handleInboundComment(
-            workspaceId: _workspaceId,
-            owner: 'acme',
-            repo: 'app',
-            prNumber: 7,
-            prTitle: 'T',
-            comment: c,
-          );
+        Future<void> send(InboundGitHubPrComment c) =>
+            cmdBridge.handleInboundComment(
+              workspaceId: _workspaceId,
+              owner: 'acme',
+              repo: 'app',
+              prNumber: 7,
+              prTitle: 'T',
+              comment: c,
+            );
 
-      await send(_issueComment(101, '@usectrl full review'));
-      await send(_issueComment(102, '@usectrl remember check dispose order'));
-      await send(_reviewComment(103, '@usectrl ignore false positive'));
-      await send(_reviewComment(104, '@usectrl resolve'));
-      await send(_issueComment(105, '@usectrl summary'));
-      await send(_reviewComment(106, '@usectrl fix add null guard'));
+        await send(_issueComment(101, '@usectrl full review'));
+        await send(_issueComment(102, '@usectrl remember check dispose order'));
+        await send(_reviewComment(103, '@usectrl ignore false positive'));
+        await send(_reviewComment(104, '@usectrl resolve'));
+        await send(_issueComment(105, '@usectrl summary'));
+        await send(_reviewComment(106, '@usectrl fix add null guard'));
 
-      expect(fullReviews, [7]);
-      expect(rememberedRules, ['check dispose order']);
-      expect(ignoredFindings, [(id: 103, reason: 'false positive')]);
-      expect(resolvedThreads, [104]);
-      expect(refreshedSummaries, [7]);
-      expect(
-        gateway.conversationComments.map((c) => c.body),
-        containsAll([
-          contains('Saved rule.'),
-          contains('Refreshed summary.'),
-        ]),
-      );
-      expect(
-        gateway.reviewReplies.firstWhere((r) => r.parentId == 103).body,
-        contains('Ignored finding.'),
-      );
-      expect(
-        gateway.reviewReplies.firstWhere((r) => r.parentId == 104).body,
-        contains('Resolved thread.'),
-      );
-      // `fix` dispatches a conversational agent run in the PR space.
-      expect(messaging.dispatches.single.prompt, contains('add null guard'));
-    });
+        expect(fullReviews, [7]);
+        expect(rememberedRules, ['check dispose order']);
+        expect(ignoredFindings, [(id: 103, reason: 'false positive')]);
+        expect(resolvedThreads, [104]);
+        expect(refreshedSummaries, [7]);
+        expect(
+          gateway.conversationComments.map((c) => c.body),
+          containsAll([
+            contains('Saved rule.'),
+            contains('Refreshed summary.'),
+          ]),
+        );
+        expect(
+          gateway.reviewReplies.firstWhere((r) => r.parentId == 103).body,
+          contains('Ignored finding.'),
+        );
+        expect(
+          gateway.reviewReplies.firstWhere((r) => r.parentId == 104).body,
+          contains('Resolved thread.'),
+        );
+        // `fix` wakes the PR space's orchestrator with the request.
+        expect(wakes.single.payload, contains('add null guard'));
+      },
+    );
   });
 }

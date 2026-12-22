@@ -51,7 +51,6 @@ void main() {
         workspaceId: 'w',
         spaceId: 's',
         conversationId: 'c',
-        agentId: 'a',
         userText: 'ship it',
         costCapMicros: centsToMicros(1),
         createdAt: DateTime.utc(2026),

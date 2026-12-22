@@ -37,7 +37,12 @@ class DictationPartial {
 abstract interface class DictationControlPort {
   /// Starts a dictation session on the host; returns the server-minted id used
   /// for [ingestAudio] / [stop] / [watchPartials].
-  Future<String> start();
+  ///
+  /// With [noiseSuppression] the host turns down what is not the voice
+  /// (music, a television, room noise) before it transcribes; without, it
+  /// transcribes the audio as sent. It is the input profile's choice
+  /// (`VoiceInputProcessing.noiseSuppression`).
+  Future<String> start({required bool noiseSuppression});
 
   /// Streams one PCM16 (16 kHz mono) [pcm] frame into session [dictationId].
   /// [seq] is the per-session batch number, from 0; resending a batch under

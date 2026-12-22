@@ -12,8 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The workspace's caps on schedules and watches (`wakeRules.getLimits` /
-/// `wakeRules.setLimits`): how many an agent may hold in one conversation,
-/// in the workspace, and the workspace in all; the cost cap a schedule gets
+/// `wakeRules.setLimits`): how many one conversation may hold and the
+/// workspace in all; the cost cap a schedule gets
 /// when it names none; and the zone a cron is read in when it names none
 /// (also the zone of the daily digest). An admin edits them; a member reads.
 class ScheduleLimitsSection extends ConsumerStatefulWidget {
@@ -41,7 +41,6 @@ class ScheduleLimitsSection extends ConsumerStatefulWidget {
 
 class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
   final _perConversation = TextEditingController();
-  final _perAgent = TextEditingController();
   final _perWorkspace = TextEditingController();
   final _costDollars = TextEditingController();
   final _zone = TextEditingController();
@@ -50,7 +49,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
 
   List<TextEditingController> get _all => [
     _perConversation,
-    _perAgent,
     _perWorkspace,
     _costDollars,
     _zone,
@@ -86,7 +84,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
   void _load() {
     final l = widget.limits;
     _perConversation.text = '${l.perConversation}';
-    _perAgent.text = '${l.perAgent}';
     _perWorkspace.text = '${l.perWorkspace}';
     _costDollars.text = '${(l.costCapMicros / 1000000).round()}';
     _zone.text = l.defaultTimeZone;
@@ -99,7 +96,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
 
   int? get _conv =>
       _ranged(_perConversation, WakeRuleLimits.maxPerConversation);
-  int? get _agent => _ranged(_perAgent, WakeRuleLimits.maxPerAgent);
   int? get _ws => _ranged(_perWorkspace, WakeRuleLimits.maxPerWorkspace);
   int? get _cost =>
       _ranged(_costDollars, WakeRuleLimits.maxCostCapMicros ~/ 1000000);
@@ -115,7 +111,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
 
   bool get _valid =>
       _conv != null &&
-      _agent != null &&
       _ws != null &&
       _cost != null &&
       _zoneOk;
@@ -123,7 +118,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
   WakeRuleLimits? get _staged => _valid
       ? WakeRuleLimits(
           perConversation: _conv!,
-          perAgent: _agent!,
           perWorkspace: _ws!,
           costCapMicros: _cost! * 1000000,
           defaultTimeZone: _zone.text.trim(),
@@ -133,7 +127,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
   bool get _dirty {
     final l = widget.limits;
     return _perConversation.text.trim() != '${l.perConversation}' ||
-        _perAgent.text.trim() != '${l.perAgent}' ||
         _perWorkspace.text.trim() != '${l.perWorkspace}' ||
         _costDollars.text.trim() != '${(l.costCapMicros / 1000000).round()}' ||
         _zone.text.trim() != l.defaultTimeZone;
@@ -230,13 +223,6 @@ class _ScheduleLimitsSectionState extends ConsumerState<ScheduleLimitsSection> {
             l10n.dispatchLimitPerConversationHelp,
             WakeRuleLimits.maxPerConversation,
             _conv != null,
-          ),
-          number(
-            _perAgent,
-            l10n.dispatchLimitPerAgent,
-            l10n.dispatchLimitPerAgentHelp,
-            WakeRuleLimits.maxPerAgent,
-            _agent != null,
           ),
           number(
             _perWorkspace,

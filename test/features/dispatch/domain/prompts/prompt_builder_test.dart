@@ -1,32 +1,19 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/app_locale.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_harness/context.dart' show plainToolForm;
 import 'package:test/test.dart';
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
-Agent _agent({
-  String id = 'agent-1',
-  String name = 'test-agent',
-  String workspaceId = 'ws-1',
-}) => Agent(
-  id: id,
-  name: name,
-  title: 'Test Agent',
-  agentMdPath: '/fake/agent.md',
-  workspaceId: workspaceId,
-  skills: AgentSkills(const ['coding']),
-  persona: 'helpful assistant',
-  systemPrompt: 'Always be concise.',
-  role: AgentRole.coder,
-  createdAt: DateTime(2026),
+RunActor _actor() => RunActor(
+  workspaceId: 'ws-1',
+  conversationId: 'conv-1',
+  settings: RunSettings(adapterId: 'cc-harness', modelId: 'model-a'),
 );
 
 void main() {
@@ -37,81 +24,52 @@ void main() {
       expect(builder.buildPersistentBrief(), isEmpty);
     });
 
-    test('identity section includes agent_id, agent_name, workspace_id', () {
-      final result = PromptBuilder().identity(_agent()).buildPersistentBrief();
-
-      expect(result, contains('agent_id: agent-1'));
-      expect(result, contains('agent_name: test-agent'));
-      expect(result, contains('workspace_id: ws-1'));
-    });
-
-    test('systemPrompt with content includes it in output', () {
-      final result = PromptBuilder()
-          .systemPrompt('Always be concise.')
-          .buildPersistentBrief();
-
-      expect(result, contains('Always be concise.'));
-    });
-
-    test('systemPrompt with null returns this (no crash)', () {
-      final result = PromptBuilder().systemPrompt(null).buildPersistentBrief();
-
-      expect(result, isEmpty);
-    });
-
-    test('systemPrompt with empty string returns this (no addition)', () {
-      final result = PromptBuilder().systemPrompt('').buildPersistentBrief();
-
-      expect(result, isEmpty);
-    });
-
-    test('persona section includes persona text', () {
-      final result = PromptBuilder()
-          .persona('helpful assistant')
-          .buildPersistentBrief();
-
-      expect(result, contains('helpful assistant'));
-    });
-
-    test('persona section includes strategic posture and voice for role', () {
-      final result = PromptBuilder()
-          .persona('helpful assistant', role: AgentRole.coder)
-          .buildPersistentBrief();
-
-      // Strategic posture header followed by coder posture text.
-      expect(result, contains('## Strategic posture'));
-      // Voice and tone header.
-      expect(result, contains('## Voice and tone'));
-    });
-
     test(
-      'persona with null persona and role still works (just role sections)',
+      'run scope names the workspace and the conversation, never a handle',
       () {
         final result = PromptBuilder()
-            .persona(null, role: AgentRole.reviewer)
+            .runScope(_actor())
             .buildPersistentBrief();
 
-        // No persona text header because persona was skipped.
-        expect(result, isNot(contains('## Persona')));
-        // But role sections are present.
-        expect(result, contains('## Strategic posture'));
-        expect(result, contains('## Voice and tone'));
+        expect(result, contains('workspace_id: ws-1'));
+        expect(result, contains('conversation_id: conv-1'));
+        expect(result, isNot(contains('handle')));
       },
     );
 
-    test('skills section lists skills', () {
+    test('instructions with content includes them in output', () {
       final result = PromptBuilder()
-          .skills(AgentSkills(const ['coding', 'testing']))
+          .instructions('Always be concise.')
           .buildPersistentBrief();
+
+      expect(result, contains('## Instructions'));
+      expect(result, contains('Always be concise.'));
+    });
+
+    test('instructions with null returns this (no crash)', () {
+      final result = PromptBuilder().instructions(null).buildPersistentBrief();
+
+      expect(result, isEmpty);
+    });
+
+    test('instructions with empty string returns this (no addition)', () {
+      final result = PromptBuilder().instructions('').buildPersistentBrief();
+
+      expect(result, isEmpty);
+    });
+
+    test('skills section lists skills', () {
+      final result = PromptBuilder().skills(const [
+        PromptSkill(ref: 'coding'),
+        PromptSkill(ref: 'repo:r1:testing'),
+      ]).buildPersistentBrief();
 
       expect(result, contains('coding'));
       expect(result, contains('testing'));
     });
 
-    test('skills with empty AgentSkills adds nothing', () {
-      final result = PromptBuilder()
-          .skills(AgentSkills(const []))
-          .buildPersistentBrief();
+    test('skills with an empty selection adds nothing', () {
+      final result = PromptBuilder().skills(const []).buildPersistentBrief();
 
       expect(result, isEmpty);
     });
@@ -151,10 +109,10 @@ void main() {
     );
 
     test('locale with english returns this (no change)', () {
-      final base = PromptBuilder().identity(_agent()).buildPersistentBrief();
+      final base = PromptBuilder().runScope(_actor()).buildPersistentBrief();
 
       final withLocale = PromptBuilder()
-          .identity(_agent())
+          .runScope(_actor())
           .locale(const AppLocale('en'))
           .buildPersistentBrief();
 
@@ -205,7 +163,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'ch-general',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           reason: WakeReason.goalContinuation,
           payload: 'keep going',
           dedupKey: 'goal:wk-1',
@@ -222,7 +179,9 @@ void main() {
       expect(result, contains('- [goal] your goal continues · 07:05'));
       expect(
         result,
-        contains('<wake-data id="abcde123">keep going</wake-data id="abcde123">'),
+        contains(
+          '<wake-data id="abcde123">keep going</wake-data id="abcde123">',
+        ),
       );
     });
 
@@ -253,44 +212,8 @@ void main() {
       expect(result, isEmpty);
     });
 
-    test('mentions includes summonedBy and space roster', () {
-      const mc = MentionContext(
-        summonedBy: 'boss-agent',
-        spaceRoster: [
-          MentionRosterEntry.agent(
-            agentId: 'agent-2',
-            name: 'reviewer',
-            isTopLevel: false,
-          ),
-          MentionRosterEntry.agent(
-            agentId: 'agent-3',
-            name: 'pm',
-            isTopLevel: true,
-          ),
-        ],
-      );
-
-      final result = PromptBuilder()
-          .mentions(mc, 'test-agent', forms: plainToolForm)
-          .buildPersistentBrief();
-
-      expect(result, contains('boss-agent'));
-      expect(result, contains('@reviewer'));
-      expect(result, contains('@pm'));
-      expect(result, contains('top-level'));
-      expect(result, contains('subordinate'));
-    });
-
-    test('mentions with null returns this', () {
-      final result = PromptBuilder()
-          .mentions(null, 'test-agent', forms: plainToolForm)
-          .buildPersistentBrief();
-
-      expect(result, isEmpty);
-    });
-
     test('build() wraps content in <context> tags and appends prompt', () {
-      final result = PromptBuilder().identity(_agent()).build('Do the thing.');
+      final result = PromptBuilder().runScope(_actor()).build('Do the thing.');
 
       expect(result, contains('<context>'));
       expect(result, contains('</context>'));
@@ -313,15 +236,15 @@ void main() {
       'buildPersistentBrief returns accumulated content without wrapping',
       () {
         final builder = PromptBuilder()
-            .identity(_agent())
-            .systemPrompt('Always be concise.');
+            .runScope(_actor())
+            .instructions('Always be concise.');
 
         final brief = builder.buildPersistentBrief();
         final full = builder.build('Do the thing.');
 
         // The brief should NOT have <context> tags.
         expect(brief, isNot(contains('<context>')));
-        expect(brief, contains('agent_id'));
+        expect(brief, contains('conversation_id: conv-1'));
         expect(brief, contains('Always be concise.'));
 
         // The full build SHOULD have <context> tags.
@@ -330,16 +253,16 @@ void main() {
     );
 
     test(
-      'Chained calls accumulate content: identity→persona→skills produces combined output',
+      'Chained calls accumulate content: run scope→instructions→skills produces combined output',
       () {
         final result = PromptBuilder()
-            .identity(_agent())
-            .persona('helpful assistant', role: AgentRole.coder)
-            .skills(AgentSkills(const ['coding']))
+            .runScope(_actor())
+            .instructions('helpful assistant')
+            .skills(const [PromptSkill(ref: 'coding')])
             .buildPersistentBrief();
 
         // All three sections present.
-        expect(result, contains('agent_id: agent-1'));
+        expect(result, contains('conversation_id: conv-1'));
         expect(result, contains('helpful assistant'));
         expect(result, contains('coding'));
       },

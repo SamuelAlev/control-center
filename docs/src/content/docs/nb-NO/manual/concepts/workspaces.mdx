@@ -2,7 +2,7 @@
 title: Arbeidsområder og flerbruker
 description: Hvorfor hvert arbeidsområde har sin egen isolerte database, hvordan mennesker og agenter samarbeider som likeverdige aktører, og hvordan tilstedeværelse skiller seg fra lagrede data.
 slug: nb-NO/handbok/konsepter/arbeidsomrader
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Et **arbeidsområde** er grensen rundt ett prosjekt eller én kodebase (for eksempel `api-service` eller `frontend-v2`). Alt inni det — agenter, repoer, områder, dokumenter, saker, minne, pipelines og medlemmer — holdes helt adskilt fra alle andre arbeidsområder.
@@ -17,7 +17,7 @@ Fordi isolasjonen håndheves av separate filer i stedet for et spørringsfilter,
 
 ## Opprette, eksportere og slette arbeidsområder
 
-Bare **servereieren** oppretter arbeidsområder (en arbeidsområdeadministrator kan ikke). Den som oppretter, blir arbeidsområdets **eier**. Hvert nytt arbeidsområde starter med seks forhåndsopprettede agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), innebygde pipelines og startevalueringssuiter.
+Bare **servereieren** oppretter arbeidsområder (en arbeidsområdeadministrator kan ikke). Den som oppretter, blir arbeidsområdets **eier**. Hvert nytt arbeidsområde starter med de innebygde pipelinene og startsuitene for evaluering; standardmodellen settes under **Innstillinger → Arbeidsområde → Modeller**.
 
 Siden et arbeidsområde er én databasefil, er eksport og flytting en filkopi (bare databaser, se [Sikkerhetskopiering og gjenoppretting](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/)). Bare arbeidsområdets **eier** kan slette et arbeidsområde.
 

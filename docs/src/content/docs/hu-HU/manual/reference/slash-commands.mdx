@@ -2,7 +2,7 @@
 title: Slash-parancsok, billentyűparancsok és útvonalak
 description: A composer perjel-parancsai, varázsszavak, billentyűparancsok, hozzáférhetőségi megjegyzések és az alkalmazás összes URL-útvonala.
 slug: hu-HU/kezikonyv/referencia/slash-parancsok
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash-parancsok
@@ -16,7 +16,6 @@ A **Helyi** a kliensben fut (egyik ügynök sem látja); a **Mellék** egyetlen,
 | `/loop [every <interval>] [flags] <prompt>` | Kiküldés | Ütemezett ébresztőt indít, azonnal kezdve (legalább 60 s; a `every` elhagyásával önütemezett, 1–60 perces). Kapcsolók: `--max`, `--days` (alapértelmezés 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Kiküldés | Későbbi ébresztőt ütemez (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Ugyanazok a kapcsolók, mint a `/loop` esetén |
 | `/refine` | Indítás | Rövid, csak olvasásra szánt átnézés, amely fejlesztési javaslatokat tesz a **Memória → Fejlesztések** alatt (beszélgetésenként legfeljebb 1 / 20 perc) |
-| `/vibe [task]` | Indítás (beépített) | Igazgatómód: csak olvasási eszközök és 5 munkavégző ige, amelyek párhuzamos szerkesztőket indítanak |
 | `/compact` | Helyi → szerver | Régebbi előzmények összefoglalása tömörített kontextusba (várjon, amíg a kör befejeződik) |
 | `/shake [tool_output\|images\|all]` | Helyi → szerver | Régi eszközkimenetek vagy képernyőképek eldobása nulla modellhívással (alapértelmezés: `tool_output`) |
 | `/context [agent]` | Helyi | Kontextuskutató lap megnyitása (`Context · <name>`), amely rétegenként mutatja a tokenköltséget |
@@ -29,7 +28,7 @@ A **Helyi** a kliensben fut (egyik ügynök sem látja); a **Mellék** egyetlen,
 | `/skill:<name> [args]` | Indítás (beépített) | Telepített munkaterület-képesség alkalmazása (vagy `/skill:<repo>:<name>` tárolóképességek esetén) |
 | `/<custom> [args]` | Indítás (beépített) | Markdown-parancs futtatása a `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` vagy `.opencode/commands` mappa alatt (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Varázsszavak (beépített harnesszel, kisbetűvel, kódblokkon kívül önállóan):** `ultrathink` (maximális érvelési erőfeszítés a körre), `orchestrate` (párhuzamos delegálás és ellenőrzés).
+**Varázsszavak (beépített harnesszel, kisbetűvel, kódblokkon kívül önállóan):** `ultrathink` (maximális érvelési erőfeszítés a körre), `orchestrate` (felbontás gyermekbeszélgetésekre, és minden eredmény ellenőrzése).
 
 ## Billentyűparancsok
 
@@ -48,7 +47,7 @@ Nyomja meg a `?` billentyűt az alkalmazásban a gyorsbillentyű-összefoglalóh
 | | `J` / `K` / `Enter` | Következő / előző tér vagy üzenetküldés (szerkesztő) |
 | **Diff-nézegető** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Következő / előző fájl / megtekintettként jelölés / összecsukás / fájllista / keresés (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Munkaterület-választó** | `Cmd/Ctrl+N` / `Enter` | Új munkaterület / a kijelölt megnyitása |
-| **Beállítások** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Keresés / következő / előző oldal / új ügynök vagy tároló / adapterek újraszkennelése |
+| **Beállítások** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Keresés / következő / előző oldal / új tároló / adapterek újraszkennelése |
 | **Hírfolyam** | `J` / `K` / `Enter` / `S` / `R` | Következő / előző / megnyitás / könyvjelző / frissítés |
 | **Profilok** | `R` / `/` / `Cmd/Ctrl+F` | Frissítés / keresés fókuszálása |
 
@@ -68,18 +67,18 @@ Nyomja meg a `?` billentyűt az alkalmazásban a gyorsbillentyű-összefoglalóh
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Jegyek és projektek |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-lista, szerkesztő, munkapad |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline-lista, indító, futtatás részletei |
-| `/plans`, `/plans/:kind/:id` | — | Tervstúdió (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Értekezletlista, felvevő, összefoglaló |
 | `/calendar`, `/calendar/:eventId` | — | Naptárnézetek és naptáresemény részletei |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Hírfolyamok és cikkolvasó |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Használat, Elemzések, Élő, Minőség, szkriptek |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Használat, Elemzések, Élő, Minőség, szkriptek |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Futtatások oldal és egy futtatás |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub-felhasználói és -csapatprofilok |
 | `/api-keys` | — | API-kulcsok (csak URL) |
 
 **Beállítások útvonalai** (`/settings` → `/settings/you/profile`):
 
 - **Ön:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Munkaterület:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Munkaterület:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Szerver:** `connection`, `sso` *(tulajdonos)*, `providers` (`?adapter=`), `mcp` *(tulajdonos/adminok)*, `voice`, `rigs`, `sandbox`, `people` *(tulajdonos)*, `audit` *(tulajdonos/adminok)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Lásd még

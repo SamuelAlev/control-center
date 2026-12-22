@@ -3,17 +3,23 @@ part of 'skills_settings.dart';
 class _SkillRailContent extends StatelessWidget {
   const _SkillRailContent({
     required this.skills,
+    required this.repoSkills,
     required this.selectedSkill,
+    required this.selectedRepoSkill,
     required this.filterController,
     required this.filterAction,
     required this.onSelect,
+    required this.onSelectRepo,
   });
 
   final List<SkillInfo> skills;
+  final List<ListedSkill> repoSkills;
   final String? selectedSkill;
+  final SkillRef? selectedRepoSkill;
   final TextEditingController filterController;
   final Widget filterAction;
   final void Function(String name) onSelect;
+  final ValueChanged<ListedSkill> onSelectRepo;
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +49,14 @@ class _SkillRailContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (skills.isEmpty)
+        if (skills.isEmpty && repoSkills.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: SettingsRailEmptyNote(message: 'No matches.'),
           )
         else
           Expanded(
-            child: ListView.separated(
+            child: ListView(
               // The insets live inside the scroll view: rows keep their gap
               // from the divider while the thumb runs in that gutter.
               padding: const EdgeInsetsDirectional.fromSTEB(
@@ -59,16 +65,29 @@ class _SkillRailContent extends StatelessWidget {
                 AppSpacing.lg,
                 AppSpacing.lg,
               ),
-              itemCount: skills.length,
-              separatorBuilder: (_, _) => const CcDivider(),
-              itemBuilder: (context, index) {
-                final skill = skills[index];
-                return _SkillsListTile(
-                  skill: skill,
-                  selected: skill.name == selectedSkill,
-                  onTap: () => onSelect(skill.name),
-                );
-              },
+              children: [
+                if (repoSkills.isNotEmpty)
+                  _RailHeading(text: l10n.skillsGroupWorkspace),
+                for (final (i, skill) in skills.indexed) ...[
+                  if (i > 0) const CcDivider(),
+                  _SkillsListTile(
+                    skill: skill,
+                    selected: skill.name == selectedSkill,
+                    onTap: () => onSelect(skill.name),
+                  ),
+                ],
+                if (repoSkills.isNotEmpty) ...[
+                  _RailHeading(text: l10n.skillsGroupRepositories),
+                  for (final (i, skill) in repoSkills.indexed) ...[
+                    if (i > 0) const CcDivider(),
+                    _RepoSkillTile(
+                      skill: skill,
+                      selected: skill.ref == selectedRepoSkill,
+                      onTap: () => onSelectRepo(skill),
+                    ),
+                  ],
+                ],
+              ],
             ),
           ),
       ],
@@ -113,8 +132,7 @@ class _SkillsListTile extends StatelessWidget {
     final metaColor = skill.lockState == InstalledSkillLockState.drifted
         ? tokens?.textWarningPrimary
         : tokens?.textTertiary;
-    // Same interaction treatment as the agent roster / provider / adapter
-    // rails: a hover wash, a stronger wash while pressed or selected, and the
+    // Same interaction treatment as the provider / adapter rails: a hover wash, a stronger wash while pressed or selected, and the
     // left accent bar for the selected row.
     return CcTappable(
       onPressed: onTap,

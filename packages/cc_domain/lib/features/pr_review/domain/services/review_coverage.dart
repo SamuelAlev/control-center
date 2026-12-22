@@ -14,7 +14,7 @@ class ReviewerReads {
   /// Creates a [ReviewerReads].
   const ReviewerReads({required this.reviewer, required this.toolInputs});
 
-  /// Who the reviewer is (an agent id).
+  /// Who the reviewer is: its `AgentPrincipal.id` (its conversation id).
   final String reviewer;
 
   /// Every string argument of the reviewer's read and search calls: file

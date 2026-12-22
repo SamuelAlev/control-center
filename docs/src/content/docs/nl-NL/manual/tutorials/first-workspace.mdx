@@ -2,12 +2,12 @@
 title: Je eerste werkruimte
 description: Maak een werkruimte aan, registreer er een repository in en bekijk hoe werkruimtes gescheiden blijven.
 slug: nl-NL/handleiding/zelfstudies/eerste-werkruimte
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Wat je gaat bouwen:** een projectwerkruimte met een geregistreerde repository, één direct bruikbare agent en een tweede lege werkruimte die laat zien hoe projecten gescheiden blijven.
+**Wat je gaat bouwen:** een projectwerkruimte met een geregistreerde repository, een standaardmodel en een tweede lege werkruimte die laat zien hoe projecten gescheiden blijven.
 
 **Vereisten:** je moet de servereigenaar zijn (standaard het geval op een desktop die zijn eigen server draait) en een Git-checkout hebben op de servermachine waarvan `origin` naar GitHub, GitLab of Bitbucket verwijst.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klik op de werkruimtechip in de titelbalk, kies **Werkruimte toevoegen…**, voer een projectnaam in (zoals `api-service` of `frontend-v2`) en klik op **Werkruimte toevoegen**.
 
-   Control Center schakelt over naar de nieuwe werkruimte en voegt zes agents toe (`ceo`, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`) plus de ingebouwde pipelines. Open **Instellingen → Werkruimte → Agenten** om te controleren of ze allemaal met een lege statusring verschijnen.
+   Control Center schakelt over naar de nieuwe werkruimte en zet de ingebouwde pipelines klaar. Open **Instellingen → Werkruimte → Pipelines** om ze te zien.
 
 2. **Voeg een repository toe**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Je zou hem moeten zien staan met zijn naam `owner/repo` en codehost.
 
-3. **Stel één agent in**
+3. **Controleer het standaardmodel**
 
-   Agents in een nieuwe werkruimte starten zonder adapter of model. Open **Instellingen → Werkruimte → Agenten**, selecteer `engineer`, zet **Adapter** op `Control Center (built-in)`, kies een **Model** van een verbonden provider en klik op **Wijzigingen opslaan**.
+   Open **Instellingen → Werkruimte → Modellen**. **Standaardmodel** toont het eerste model dat de werkruimte kan draaien; kies desgewenst een ander model en de bijbehorende inspanning. Gesprekken, pipelinestappen en schema's die geen model noemen, draaien erop.
 
-   (Verbind een provider onder **Instellingen → Server → Modelaanbieders** als de modellijst leeg is.)
+   (Staat er **Niet ingesteld**, verbind dan een provider onder **Instellingen → Server → Modelaanbieders** en kies daarna een model.)
 
 4. **Controleer de isolatie van de werkruimte**
 
-   Maak een tweede werkruimte aan via de werkruimtechip in de titelbalk, net als in stap 1. Let erop dat **Repository's**, **Ruimtes**, tickets en geheugen leeg zijn, en dat `engineer` nog geen adapter of model heeft.
+   Maak een tweede werkruimte aan via de werkruimtechip in de titelbalk, net als in stap 1. Let erop dat **Repository's**, **Ruimtes**, tickets en geheugen leeg zijn, en dat de tweede werkruimte een eigen standaardmodel heeft.
 
    Elke werkruimte slaat zijn gegevens op in een eigen databasebestand, zodat er niets tussen projecten lekt. Schakel terug met de werkruimtechip in de titelbalk of via **Werkruimtes beheren**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Samenvatting
 
-Je hebt een werkruimte aangemaakt, er een repository in geregistreerd, één agent ingesteld en bevestigd dat een tweede werkruimte volledig geïsoleerd begint.
+Je hebt een werkruimte aangemaakt, een repo geregistreerd, het standaardmodel gecontroleerd en bevestigd dat een tweede werkruimte volledig geïsoleerd begint.
 
 **Volgende:** [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) om je werkruimte aan het werk te zetten.

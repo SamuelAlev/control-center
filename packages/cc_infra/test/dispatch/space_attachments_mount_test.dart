@@ -4,7 +4,6 @@ library;
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -23,17 +22,26 @@ import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
+
 /// What a person attaches to a message is written under the space's
 /// `attachments/` and the prompt names it there, so the run's sandbox must
 /// reach it read-only — also when the space checks out no repository and the
-/// run works in the agent's own directory instead of a space overlay.
+/// overlay is a plain directory in the space.
 void main() {
   late Directory root;
   late String workspace;
-  late String configDir;
+  late String overlay;
 
   String attachmentsOf(String spaceId) =>
       p.join(workspace, 'spaces', spaceId, SpacePromptAttachments.dirName);
+
+  /// The overlay of `main` in conv-1, in the space [spaceId].
+  String overlayIn(String spaceId) {
+    final dir = p.join(workspace, 'spaces', spaceId, 'agents', 'main--conv-1');
+    Directory(dir).createSync(recursive: true);
+    return dir;
+  }
 
   setUp(() {
     root = Directory(
@@ -42,20 +50,23 @@ void main() {
           .resolveSymbolicLinksSync(),
     );
     workspace = p.join(root.path, 'data', 'ws-1');
-    configDir = p.join(workspace, 'agents', 'engineer');
-    Directory(configDir).createSync(recursive: true);
+    overlay = overlayIn('space-1');
   });
   tearDown(() => root.deleteSync(recursive: true));
 
   DispatchSession session({required String cwd, String? spaceId}) =>
       DispatchSession(
+        actor: testRunActor(
+          workspaceId: 'ws-1',
+          conversationId: 'conv-1',
+          modelId: 'opus',
+        ),
         freshHistory: false,
         deps: SandboxDispatchDeps(
           hostExecution: const HostExecutionGate(
             posture: HostExecutionPosture.offByOwner,
           ),
           sandbox: _NoopSandbox(),
-          agentRepo: _UnusedAgentRepo(),
           runLogRepo: _UnusedRunLogRepo(),
           eventBus: null,
           backendRegistry: BackendRegistry(const {}),
@@ -75,17 +86,11 @@ void main() {
         cliName: 'claude',
         prompt: 'read the pasted text',
         agentDirHostPath: cwd,
-        agentConfigDir: configDir,
-        modelId: 'opus',
         callerEnv: const {},
-        agentId: 'agent-1',
-        workspaceId: 'ws-1',
-        conversationId: 'conv-1',
         spaceId: spaceId,
         runLogId: 'run-1',
         requestedByUserId: 'olga',
         mode: Mode.chat,
-        readOnly: false,
       );
 
   List<SandboxBindMount> readOnlyAt(SandboxSpec spec, String path) => [
@@ -94,12 +99,12 @@ void main() {
   ];
 
   test('a space with no repository still binds its attachments read-only '
-      'beside the agent directory', () async {
+      'beside the overlay', () async {
     final attachments = attachmentsOf('space-1');
     Directory(attachments).createSync(recursive: true);
 
     final spec = await session(
-      cwd: configDir,
+      cwd: overlay,
       spaceId: 'space-1',
     ).sandboxSpecForTesting();
 
@@ -108,7 +113,7 @@ void main() {
     expect(mounts.single.readOnly, isTrue);
     expect(mounts.single.guestPath, attachments);
     expect(
-      spec.bindMounts.where((m) => m.hostPath == configDir && !m.readOnly),
+      spec.bindMounts.where((m) => m.hostPath == overlay && !m.readOnly),
       hasLength(1),
     );
   });
@@ -116,107 +121,7 @@ void main() {
   test('a space with nothing attached yet still binds its attachments '
       'read-only, so a file attached while the run is live stays '
       'readable', () async {
-    Directory(
-      p.join(workspace, 'spaces', 'space-1'),
-    ).createSync(recursive: true);
     final attachments = attachmentsOf('space-1');
-
-    final spec = await session(
-      cwd: configDir,
-      spaceId: 'space-1',
-    ).sandboxSpecForTesting();
-
-    expect(Directory(attachments).existsSync(), isTrue);
-    final mounts = readOnlyAt(spec, attachments);
-    expect(mounts, hasLength(1));
-    expect(mounts.single.readOnly, isTrue);
-  });
-
-  test('a space whose directory does not exist gets no attachments '
-      'directory and binds nothing extra', () async {
-    final spec = await session(
-      cwd: configDir,
-      spaceId: 'space-1',
-    ).sandboxSpecForTesting();
-
-    expect(spec.bindMounts.map((m) => m.hostPath), [configDir]);
-    expect(
-      Directory(p.join(workspace, 'spaces', 'space-1')).existsSync(),
-      isFalse,
-    );
-  });
-
-  test('another space\'s attachments are never bound', () async {
-    Directory(attachmentsOf('space-2')).createSync(recursive: true);
-
-    final spec = await session(
-      cwd: configDir,
-      spaceId: 'space-1',
-    ).sandboxSpecForTesting();
-
-    expect(spec.bindMounts.map((m) => m.hostPath), [configDir]);
-  });
-
-  test('a space id that is not one path segment binds nothing', () async {
-    Directory(
-      p.join(workspace, SpacePromptAttachments.dirName),
-    ).createSync(recursive: true);
-
-    for (final spaceId in ['..', '.', '../ws-1', 'a/b']) {
-      final spec = await session(
-        cwd: configDir,
-        spaceId: spaceId,
-      ).sandboxSpecForTesting();
-      expect(spec.bindMounts.map((m) => m.hostPath), [
-        configDir,
-      ], reason: spaceId);
-    }
-  });
-
-  test('a run with no space binds only its directory', () async {
-    Directory(attachmentsOf('space-1')).createSync(recursive: true);
-
-    final spec = await session(cwd: configDir).sandboxSpecForTesting();
-
-    expect(spec.bindMounts.map((m) => m.hostPath), [configDir]);
-  });
-
-  test(
-    'an overlay run keeps binding the space attachments it sits in',
-    () async {
-      final attachments = attachmentsOf('space-1');
-      Directory(attachments).createSync(recursive: true);
-      final overlay = p.join(
-        workspace,
-        'spaces',
-        'space-1',
-        'agents',
-        'engineer',
-      );
-      Directory(overlay).createSync(recursive: true);
-
-      final spec = await session(
-        cwd: overlay,
-        spaceId: 'space-1',
-      ).sandboxSpecForTesting();
-
-      final mounts = readOnlyAt(spec, attachments);
-      expect(mounts, hasLength(1));
-      expect(mounts.single.readOnly, isTrue);
-    },
-  );
-
-  test('an overlay run in a space with nothing attached yet binds its '
-      'attachments', () async {
-    final attachments = attachmentsOf('space-1');
-    final overlay = p.join(
-      workspace,
-      'spaces',
-      'space-1',
-      'agents',
-      'engineer',
-    );
-    Directory(overlay).createSync(recursive: true);
 
     final spec = await session(
       cwd: overlay,
@@ -229,13 +134,45 @@ void main() {
     expect(mounts.single.readOnly, isTrue);
   });
 
+  test("another space's attachments are never bound", () async {
+    final other = attachmentsOf('space-2');
+    Directory(other).createSync(recursive: true);
+
+    final spec = await session(
+      cwd: overlay,
+      spaceId: 'space-1',
+    ).sandboxSpecForTesting();
+
+    expect(spec.bindMounts.map((m) => m.hostPath), isNot(contains(other)));
+  });
+
+  test('a space id that is not one path segment creates nothing', () async {
+    for (final spaceId in ['..', '.', '../ws-1', 'a/b']) {
+      final spec = await session(
+        cwd: overlay,
+        spaceId: spaceId,
+      ).sandboxSpecForTesting();
+      expect(spec.bindMounts.map((m) => m.hostPath), [
+        overlay,
+      ], reason: spaceId);
+    }
+    expect(Directory(attachmentsOf('space-1')).existsSync(), isFalse);
+  });
+
+  test('a run with no space binds only its overlay', () async {
+    Directory(attachmentsOf('space-1')).createSync(recursive: true);
+    final own = p.join(workspace, 'runs', 'agents', 'main--conv-1');
+    Directory(own).createSync(recursive: true);
+
+    final spec = await session(cwd: own).sandboxSpecForTesting();
+
+    expect(spec.bindMounts.map((m) => m.hostPath), [own]);
+  });
+
   test('real Seatbelt: a file attached to the space after the run started '
       'is readable from inside it', () async {
-    Directory(
-      p.join(workspace, 'spaces', 'space-1'),
-    ).createSync(recursive: true);
     final spec = await session(
-      cwd: configDir,
+      cwd: overlay,
       spaceId: 'space-1',
     ).sandboxSpecForTesting();
     final manager = SandboxManager(hiddenPaths: [p.join(root.path, 'data')]);
@@ -263,12 +200,12 @@ void main() {
     final wrap = await manager.wrap(
       config: config,
       argv: ['/bin/bash', '-c', 'cat "$attached"'],
-      workingDirectory: configDir,
+      workingDirectory: overlay,
     );
     final read = await Process.run(
       wrap.executable,
       wrap.argv,
-      workingDirectory: configDir,
+      workingDirectory: overlay,
       environment: {...wrap.environment, 'HOME': root.path},
       includeParentEnvironment: false,
     );
@@ -289,7 +226,7 @@ void main() {
       ..writeAsStringSync('other space\n');
 
     final spec = await session(
-      cwd: configDir,
+      cwd: overlay,
       spaceId: 'space-1',
     ).sandboxSpecForTesting();
     // As the server does: the whole data dir is hidden but what a run is
@@ -310,12 +247,12 @@ void main() {
       final wrap = await manager.wrap(
         config: config,
         argv: ['/bin/bash', '-c', script],
-        workingDirectory: configDir,
+        workingDirectory: overlay,
       );
       return Process.run(
         wrap.executable,
         wrap.argv,
-        workingDirectory: configDir,
+        workingDirectory: overlay,
         environment: {...wrap.environment, 'HOME': root.path},
         includeParentEnvironment: false,
       );
@@ -340,11 +277,6 @@ class _NoopSandbox implements SandboxPort {
   @override
   SandboxBackend get backend => SandboxBackend.none;
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

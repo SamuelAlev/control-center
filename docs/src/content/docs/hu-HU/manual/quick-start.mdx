@@ -2,7 +2,7 @@
 title: Gyors kezdés
 description: Állítsa be a Control Centert, és küldjön első feladatát egy AI-ügynöknek öt perc alatt.
 slug: hu-HU/kezikonyv/gyors-kezdes
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Kérjen tőle meghívó- vagy párosítási hivatkozást, az első indításkor 
    - **Ön:** válassza ki a felhasználónevét.
    - **Bejelentkezés:** válassza a **A Control Center alkalmazásainak használata** lehetőséget (ez a leggyorsabb), a **Saját alkalmazások használata** lehetőséget (egy lépésben elérhető a **Saját GitHub-alkalmazás létrehozása**), vagy az **Egyéni Connect-szerver használata** lehetőséget.
    - **Csatlakozás:** jelentkezzen be GitHubra, vagy illesszen be egy GitLab- vagy Bitbucket-tokent.
-   - **Munkaterület:** nevezze el az első munkaterületét. Hat ügynökkel indul (`ceo`, `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-okkal.
+   - **Munkaterület:** nevezze el az első munkaterületét. A beépített pipeline-okkal indul.
    - **Homokozó:** válassza ki a homokozási beállítását.
-   - **Adapter:** válassza a **Control Center (built-in)** lehetőséget, és jelentkezzen be egy modellszolgáltatóhoz, hogy a modelllista feltöltődjön. A választása mind a hat alapértelmezett ügynökre vonatkozik.
    - **Hang (opcionális):** telepítsen egy eszközön futó beszédmodellt a diktáláshoz, vagy hagyja ki most.
 
 3. **Repó hozzáadása**
 
    Nyissa meg a **Beállítások → Munkaterület → Tárolók** menüpontot, és kattintson a **Tároló hozzáadása** gombra. Böngéssze a mappákat a szerver gépén, jelöljön ki egy Git-checkoutot, amelynek `origin` címe a GitHubra, GitLabra vagy Bitbucketre mutat, majd regisztrálja.
 
-4. **Ellenőrizze az ügynöke modelljét**
+4. **Csatlakoztasson egy modellszolgáltatót**
 
-   Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az `engineer` ügynököt, és ellenőrizze, hogy az **Adapter** és a **Modell** ki van-e töltve. (A később létrehozott munkaterületek ügynökei üresen indulnak; mindkettőt be kell állítani.)
+   Nyissa meg a **Beállítások → Szerver → Modellszolgáltatók** részt, és jelentkezzen be egy szolgáltatóba. A Claude Code is ilyen: amint a Claude Code CLI telepítve van a szerver gépén, a modelljei megjelennek a listában, és ugyanezen az oldalon jelentkezhet be hozzá (vagy amikor az első futtatás ezt kéri). Amíg egy modell nem futtatható a munkaterületen, a szerkesztő ezt jelzi, és a küldés kikapcsolva marad; a modellcímkére kattintva ez az oldal nyílik meg. Amint egy modell fel van sorolva, az értesítés magától eltűnik, vagy kattintson az **Újra ellenőrzés** gombra. Csak a szerver tulajdonosa csatlakoztathat szolgáltatót; másoknak a tulajdonost kell megkérniük, hogy tegye meg.
 
 5. **Küldjön egy feladatot**
 
-   Az oldalsávon kattintson a **+** gombra a **Terek** mellett, nevezze el a teret, az **Ügynökök hozzáadása** alatt adja hozzá az `engineer` ügynököt, majd kattintson a **Létrehozás** gombra. Írjon egy rövid feladatot a repójához, és nyomja meg az Entert.
+   Az oldalsávon kattintson a **Terek** melletti **+** gombra, nevezze el a teret, majd kattintson a **Létrehozás** gombra. Írjon egy kis feladatot a tárolójához, és nyomjon Entert. Ha a munkaterületnek még nincs alapértelmezett modellje, helyette a **Modell és erőfeszítés** nyílik meg: válasszon egy modellt, nyomja meg az **Alkalmazás** gombot, majd nyomjon Entert újra (a piszkozata a szerkesztőben marad). Ez az első választás lesz a munkaterület alapértelmezett modellje, és egy rövid üzenet megmondja, hol lehet megváltoztatni (**Beállítások → Munkaterület → Modellek**). Ha a munkaterület létrehozásakor már futtatható volt egy modell (például mert a Claude Code telepítve volt), a munkaterület ezzel a modellel indul alapértelmezettként, és a feladata azonnal elindul. Lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/).
 
    A Control Center a térnek a repó saját, elkülönített másolatát adja. Az Ön helyi checkoutja soha nem változik.
 
 6. **Figyelje a futtatást**
 
-   Az elküldés gomb leállító gombbá változik, miközben az ügynök streameli az érvelését, eszközhívásait és szerkesztéseit. Amikor befejeződött, nyissa meg a **Beállítások → Munkaterület → Ügynökök → `engineer` → Naplók** menüpontot, ahol a futtatás összefoglalóját, időtartamát és állapotát látja.
+   Az elküldés gomb leállító gombbá változik, miközben az ügynök streameli az érvelését, eszközhívásait és szerkesztéseit. Amikor befejeződött, nyissa meg a **Megfigyelhetőség → Futtatások** menüpontot, ahol a futtatás modelljét, időtartamát, állapotát és naplóit látja.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Kérjen tőle meghívó- vagy párosítási hivatkozást, az első indításkor 
 
 - [Az első munkaterület](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/): lassan végigvezet a munkaterületeken, és megmutatja, hogyan működik az elkülönítés
 - [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/): nézze át a diffeket, kommentáljon soronként, és olvassza össze
-- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/): szálak, @-említések, módok és elágazás
-- [Tervmód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/): nagy kéréseket jóváhagyott tervvé alakít
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/): szálak, tér-memória, módok és elágazás
+- [Tervezés építés előtt](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#tervezés-az-építés-előtt): nagy kéréseket jóváhagyott tervvé alakít
 - [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/): irányítsa az ügynököket és hagyjon jóvá műveleteket útközben

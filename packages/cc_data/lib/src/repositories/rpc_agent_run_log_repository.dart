@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/retry_meta.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update_codec.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
@@ -19,8 +20,8 @@ import 'package:cc_rpc/cc_rpc.dart';
 /// path.
 ///
 /// Implements the domain interface over the host's `agent_run_log.*` ops + the
-/// `agent_run_log.watchByAgent` / `agent_run_log.watchActiveByConversation` /
-/// `agent_run_log.watchRecent` subscriptions, mapping the [AgentRunLogDto] wire
+/// `agent_run_log.watchActiveByConversation` / `agent_run_log.watchRecent`
+/// subscriptions, mapping the [AgentRunLogDto] wire
 /// shape back to [AgentRunLog]. The host owns persistence; this client never
 /// touches a database. Reads and watches are served; every write is the
 /// server's own, so this class has none (a person's stop is
@@ -37,7 +38,7 @@ class RpcAgentRunLogRepository
   /// `.name`; timestamps are ISO-8601 strings.
   static AgentRunLog _fromDto(AgentRunLogDto d) => AgentRunLog(
     id: d.id,
-    agentId: d.agentId,
+    runRole: RunRole.fromWire(d.runRole),
     workspaceId: d.workspaceId,
     conversationId: d.conversationId,
     ticketId: d.ticketId,
@@ -94,12 +95,6 @@ class RpcAgentRunLogRepository
         : d.requestedByUserId,
     wakeReason: WakeReasonWire.tryParse(d.wakeReason),
   );
-
-  @override
-  Stream<List<AgentRunLog>> watchByAgent(String workspaceId, String agentId) =>
-      _remote
-          .watchByAgent(workspaceId, agentId)
-          .map((dtos) => dtos.map(_fromDto).toList());
 
   @override
   Stream<List<AgentRunLog>> watchActiveByConversation(
@@ -164,6 +159,43 @@ class RpcAgentRunLogRepository
     return dtos.map(_fromDto).toList();
   }
 
+  /// One page of [workspaceId]'s runs, newest first
+  /// ([RemoteAgentRunLogRepository.page]): at most [limit] runs that started
+  /// before the run [beforeRunId], narrowed by the filters given. [childOf]
+  /// keeps the runs of that conversation's child conversations; [status]
+  /// is a [RunStatus] and [endReason] a [RunEndReason]; [modelId] needs
+  /// [adapterId].
+  Future<List<AgentRunLog>> page({
+    required String workspaceId,
+    int? limit,
+    String? spaceId,
+    String? conversationId,
+    String? childOf,
+    RunRole? runRole,
+    String? adapterId,
+    String? modelId,
+    RunStatus? status,
+    RunEndReason? endReason,
+    String? parentRunId,
+    String? beforeRunId,
+  }) async {
+    final dtos = await _remote.page(
+      workspaceId: workspaceId,
+      limit: limit,
+      spaceId: spaceId,
+      conversationId: conversationId,
+      childOf: childOf,
+      runRole: runRole,
+      adapterId: adapterId,
+      modelId: modelId,
+      status: status?.name,
+      endReason: endReason?.wire,
+      parentRunId: parentRunId,
+      beforeRunId: beforeRunId,
+    );
+    return dtos.map(_fromDto).toList();
+  }
+
   @override
   Future<AgentRunLog?> getById(String workspaceId, String id) async {
     try {
@@ -178,11 +210,16 @@ class RpcAgentRunLogRepository
   }
 
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async {
-    final dto = await _remote.activeRunForAgent(workspaceId, agentId);
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
+    final dto = await _remote.activeRunFor(
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+      role: role,
+    );
     return dto == null ? null : _fromDto(dto);
   }
 

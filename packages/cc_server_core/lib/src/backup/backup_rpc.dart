@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
+import 'package:cc_server_core/src/runtime/server_models_upgrade.dart';
 
 /// The whole-install snapshot lane and the per-workspace export/import pair
 /// (`server.backupNow`, `server.listBackups`, `server.deleteBackup`,
@@ -179,10 +180,14 @@ List<RepoOp> buildBackupOps({required DatabaseBackupPort? databaseBackup}) {
       requiredCapability: SessionCapability.fullClient,
       requiredArgs: ['source_path'],
       handler: (ctx) async {
-        final id = await databaseBackup.importWorkspace(
-          workspaceId: ctx.workspaceId!,
-          sourcePath: ctx.args['source_path'] as String,
-          importedBy: ctx.userId,
+        // Never across the boot conversion of its agents' prompts.
+        final id = await ServerModelsUpgrade.exclusive(
+          ctx.workspaceId!,
+          () => databaseBackup.importWorkspace(
+            workspaceId: ctx.workspaceId!,
+            sourcePath: ctx.args['source_path'] as String,
+            importedBy: ctx.userId,
+          ),
         );
         return {'ok': true, 'workspace_id': id};
       },

@@ -3,8 +3,9 @@ import 'dart:collection';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/goal_block.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/goal_check_broken_notice.dart';
@@ -23,6 +24,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/limit_park.dart
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
 import 'package:cc_infra/src/dispatch/goal_store.dart';
+import 'package:cc_infra/src/dispatch/model_availability.dart';
 
 /// Runs a goal's checks (`GoalCheckRunner.run`).
 typedef GoalChecksRun =
@@ -30,13 +32,17 @@ typedef GoalChecksRun =
       required String workspaceId,
       required String spaceId,
       required String conversationId,
-      required String agentId,
       required GoalContract contract,
     });
 
-/// The checker agent of a space (`SpaceCheckerRepository.checkerOf`).
+/// The checker settings of a space (`SpaceCheckerRepository.checkerOf`).
 typedef SpaceCheckerOf =
-    Future<String?> Function(String workspaceId, String spaceId);
+    Future<RunSettings?> Function(String workspaceId, String spaceId);
+
+/// The settings the conversation's agent runs with now
+/// (`effectiveRunSettings`), or null when none are set.
+typedef ConversationRunSettingsOf =
+    Future<RunSettings?> Function(String workspaceId, String conversationId);
 
 /// The worktree fingerprint of a goal's conversation now.
 typedef GoalFingerprintOf = Future<String?> Function(AgentGoalRun goal);
@@ -121,7 +127,8 @@ class GoalVerifier {
     required this._runChecks,
     required this._fingerprintOf,
     required this._spaceCheckerOf,
-    required this._agents,
+    required this._mainSettingsOf,
+    required this._modelAvailable,
     required this._runLogs,
   });
 
@@ -129,7 +136,8 @@ class GoalVerifier {
   final GoalChecksRun _runChecks;
   final GoalFingerprintOf _fingerprintOf;
   final SpaceCheckerOf _spaceCheckerOf;
-  final AgentRepository _agents;
+  final ConversationRunSettingsOf _mainSettingsOf;
+  final ModelAvailability _modelAvailable;
   final AgentRunLogRepository _runLogs;
 
   /// The most goals' checks that run at once, server-wide. A check is a
@@ -176,7 +184,7 @@ class GoalVerifier {
       checks: const [],
       removeVerdict: true,
       removeReviewRunId: true,
-      removeReviewerAgentId: true,
+      removeReviewer: true,
       removeReviewWakeId: true,
       reviewAsks: 0,
       at: _store.now(),
@@ -205,7 +213,6 @@ class GoalVerifier {
             workspaceId: goal.workspaceId,
             spaceId: goal.spaceId,
             conversationId: goal.conversationId,
-            agentId: goal.agentId,
             contract: contract,
           ),
         );
@@ -472,15 +479,24 @@ class GoalVerifier {
     await _announce(applied, null);
   }
 
-  /// The review: a fresh, read-only, capped run of the goal's checker (the
-  /// space's when it names none, its own agent when there is none) in the
-  /// goal's conversation. A checker that cannot be woken stops the
-  /// verification; no other reviewer stands in for it.
+  /// The review: a fresh, read-only, capped run in the checker role
+  /// (`checker`) of the goal's conversation, with the goal's checker
+  /// settings (the space's when it names none, the conversation's own when
+  /// there is none). A checker that cannot run stops the verification; no other model
+  /// stands in for it.
   Future<void> _review(AgentGoalRun goal, GoalVerification checked) async {
     final reviewer =
-        goal.checkerAgentId ??
+        goal.checker ??
         await _spaceCheckerOf(goal.workspaceId, goal.spaceId) ??
-        goal.agentId;
+        await _mainSettingsOf(goal.workspaceId, goal.conversationId);
+    if (reviewer == null) {
+      await _stopChecker(
+        goal,
+        checked,
+        'the conversation has no model to review with',
+      );
+      return;
+    }
     final wakeId = _store.newWakeId();
     final recorded = await _store.transition(goal, (g) {
       if (!_awaitsClaim(g)) {
@@ -488,7 +504,7 @@ class GoalVerifier {
       }
       return g.copyWith(
         verification: checked.copyWith(
-          reviewerAgentId: reviewer,
+          reviewer: reviewer,
           reviewWakeId: wakeId,
           removeLastFailedFingerprint: true,
         ),
@@ -520,19 +536,15 @@ class GoalVerifier {
       );
       return;
     }
-    final reviewer = v.reviewerAgentId ?? goal.agentId;
-    final why = await _unavailable(goal.workspaceId, reviewer);
+    final why = await _unavailable(goal, v.reviewer);
     if (why != null) {
       await _stopChecker(goal, v, why);
       return;
     }
-    final worker = await _agents.getById(goal.workspaceId, goal.agentId);
     final wake = await _store.insertReviewWake(
       goal,
       wakeId: wakeId,
       round: v.round,
-      reviewerAgentId: reviewer,
-      goalAgentName: worker?.name,
       outputSchema: goalReviewOutputSchema,
     );
     if (wake == null) {
@@ -540,15 +552,14 @@ class GoalVerifier {
     }
   }
 
-  /// Why [agentId] cannot review: gone, or not dispatchable; null when it
-  /// can.
-  Future<String?> _unavailable(String workspaceId, String agentId) async {
-    final agent = await _agents.getById(workspaceId, agentId);
-    if (agent == null) {
-      return 'the reviewer no longer exists';
+  /// Why [reviewer] cannot review [goal]'s claim: none recorded, or a model
+  /// the workspace cannot run; null when it can.
+  Future<String?> _unavailable(AgentGoalRun goal, RunSettings? reviewer) async {
+    if (reviewer == null) {
+      return 'no reviewer model is recorded';
     }
-    if (!agent.isDispatchable) {
-      return 'the reviewer ${agent.name} is ${agent.lifecycleStatus.name}';
+    if (!await _modelAvailable(goal.workspaceId, reviewer)) {
+      return 'the reviewer model ${modelRefOf(reviewer)} is not available';
     }
     return null;
   }
@@ -598,6 +609,8 @@ class GoalVerifier {
           costMicros: costMicros,
           why: 'the review run ended in ${endReason.wire}',
         );
+      case RunEndReason.archived:
+        await _pauseArchivedReview(goal, runId: runId, costMicros: costMicros);
       case RunEndReason.completed ||
           RunEndReason.budget ||
           RunEndReason.stoppedByUser:
@@ -814,21 +827,17 @@ class GoalVerifier {
       return;
     }
     final v = goal.verification!;
-    final reviewer = v.reviewerAgentId ?? goal.agentId;
     final log = await _runLogs.getById(goal.workspaceId, runId);
     final provider = LimitPark.providerLabel(
       adapter: log?.adapter,
       modelId: log?.modelId,
     );
-    final worker = await _agents.getById(goal.workspaceId, goal.agentId);
     final wake = await _store.insertReviewLimitWake(
       goal,
       runId: runId,
       reset: reset,
       provider: provider,
       round: v.round,
-      reviewerAgentId: reviewer,
-      goalAgentName: worker?.name,
       outputSchema: goalReviewOutputSchema,
     );
     if (wake == null) {
@@ -910,6 +919,52 @@ class GoalVerifier {
 
   /// A person cancelled the review's wake: the goal pauses as at a person's
   /// pause, the claim pending.
+  /// Review [runId] was stopped because the goal's conversation was
+  /// archived: no answer, and nothing the reviewer could not verify. Its
+  /// cost counts; a goal still waiting on the claim pauses as a person's
+  /// stop of a claim does ([_pauseCancelled]): resumed, once its
+  /// conversation is reopened, it verifies the claim again.
+  Future<void> _pauseArchivedReview(
+    AgentGoalRun goal, {
+    required String runId,
+    required int costMicros,
+  }) async {
+    _reviews.remove(_runKey(goal.workspaceId, runId));
+    var paused = false;
+    final stored = await _store.transition(goal, (g) {
+      if (!_isReviewOf(g, runId)) {
+        return null;
+      }
+      paused = _awaitsClaim(g);
+      final charged = g.copyWith(
+        costMicros: g.costMicros + costMicros,
+        verification: g.verification!.copyWith(
+          removeReviewRunId: true,
+          at: _store.now(),
+        ),
+        updatedAt: _store.now(),
+      );
+      return paused
+          ? charged.copyWith(
+              status: AgentGoalStatus.paused,
+              hold: GoalHold.byPerson,
+              holdDetail: GoalHoldDetails.claimPending,
+              removeHoldUntil: true,
+            )
+          : charged;
+    });
+    if (stored == null || !paused) {
+      return;
+    }
+    await _store.cancelWakes(stored, 'goal_stopped');
+    await _store.say(
+      stored,
+      'Durable /goal paused: its conversation was archived while its claim '
+      'was reviewed. Reopen it and resume the goal to verify the claim '
+      'again.',
+    );
+  }
+
   Future<void> _pauseCancelled(AgentGoalRun goal) async {
     final paused = await _store.transition(
       goal,
@@ -1066,11 +1121,11 @@ class GoalVerifier {
   Future<void> _announce(AgentGoalRun goal, GoalVerdict? verdict) async {
     final v = goal.verification;
     if (goal.status == AgentGoalStatus.completed) {
-      final reviewer = v?.reviewerAgentId;
-      final who = reviewer == null || reviewer == goal.agentId
+      final reviewer = v?.reviewer;
+      final own = await _mainSettingsOf(goal.workspaceId, goal.conversationId);
+      final who = reviewer == null || (own != null && v!.reviewedBySelf(own))
           ? 'itself'
-          : (await _agents.getById(goal.workspaceId, reviewer))?.name ??
-                'its checker';
+          : modelRefOf(reviewer);
       final summary = v?.claimSummary ?? '';
       await _store.say(
         goal,

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:crypto/crypto.dart';
 
 /// The exact authorization scope a native Claude Code session id belongs to.
@@ -14,7 +15,7 @@ import 'package:crypto/crypto.dart';
 ///
 /// [storageKey] is the ONLY thing a store is ever asked about: two dispatches
 /// can share a record iff every part below is identical, so a record can never
-/// be read across workspaces, conversations, agents, accounts, working
+/// be read across workspaces, conversations, run roles, accounts, working
 /// directories or policies. The isolation is structural, not a check someone
 /// can forget to write.
 class ClaudeNativeSessionScope {
@@ -22,7 +23,7 @@ class ClaudeNativeSessionScope {
   const ClaudeNativeSessionScope({
     required this.workspaceId,
     required this.conversationId,
-    required this.agentId,
+    required this.runRole,
     required this.accountId,
     required this.workdir,
     required this.policyFingerprint,
@@ -35,9 +36,9 @@ class ClaudeNativeSessionScope {
   /// two different histories.
   final String conversationId;
 
-  /// Agent whose run this is; two agents in one conversation saw different
-  /// tool results and system prompts.
-  final String agentId;
+  /// Role of the run (the conversation's agent or its checker); the two saw
+  /// different tool results and system prompts.
+  final RunRole runRole;
 
   /// Claude Code account (its config directory). A session transcript is
   /// written into that account's directory, so a different account is a
@@ -60,7 +61,7 @@ class ClaudeNativeSessionScope {
   String get canonical => [
     'ws=$workspaceId',
     'conv=$conversationId',
-    'agent=$agentId',
+    'role=${runRole.wire}',
     'acct=$accountId',
     'cwd=$workdir',
     'policy=$policyFingerprint',

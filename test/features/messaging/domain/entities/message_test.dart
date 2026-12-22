@@ -89,14 +89,13 @@ void main() {
         MessageType.ticketCard,
         MessageType.agentTurn,
         MessageType.reviewNode,
-        MessageType.hireProposal,
         MessageType.reviewSummary,
         MessageType.plan,
         MessageType.userQuestion,
-        MessageType.orchestrationProposal,
         MessageType.artifact,
         MessageType.compaction,
         MessageType.steering,
+        MessageType.agentMessage,
       ]);
     });
   });

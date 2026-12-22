@@ -163,7 +163,6 @@ String _audit(GuardAudit a) => jsonEncode({
   'decision': a.decision.name,
   'reason': a.reason,
   'source': a.source,
-  'agentId': a.agentId,
   'spaceId': a.spaceId,
   'actionSummary': a.actionSummary,
   'actionClasses': a.actionClasses,
@@ -189,7 +188,6 @@ String _card(ConfirmationRequest c) => jsonEncode({
   'fingerprint': c.fingerprint,
   'workspaceId': c.workspaceId,
   'actionClasses': c.actionClasses,
-  'agentId': c.agentId,
   'constraintJson': c.constraintJson,
   'origin': '${c.origin?.parentToolCallId}|${c.origin?.executionId}',
 });
@@ -273,7 +271,6 @@ void main() {
               classes: tool.actionClasses,
               spaceId: 'space-1',
               runId: 'run-1',
-              agentId: 'agent-1',
               actionSummary: tool.name,
               executed: tool.executedContent(args),
               request: const ActionRequestExtractor().extract(

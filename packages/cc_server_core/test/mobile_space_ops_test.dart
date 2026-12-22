@@ -1,7 +1,6 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_host/cc_host.dart' show RepoOpContext;
@@ -38,7 +37,7 @@ void main() {
 
   test('adds only real members to spaces in the bound workspace', () async {
     expect(await op.handler(ctx('ws-a', 'space-a', 'alice')), {'ok': true});
-    expect(messaging.added, ('ws-a', 'space-a', 'alice', PrincipalType.user));
+    expect(messaging.added, ('ws-a', 'space-a', 'alice'));
     messaging.added = null;
     await expectLater(
       op.handler(ctx('ws-b', 'space-a', 'alice')),
@@ -76,7 +75,7 @@ void main() {
 }
 
 class _Spaces implements MessagingRepository {
-  (String, String, String, PrincipalType)? added;
+  (String, String, String)? added;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -95,10 +94,9 @@ class _Spaces implements MessagingRepository {
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {
-    added = (workspaceId, spaceId, principalId, participantType);
+    String userId,
+  ) async {
+    added = (workspaceId, spaceId, userId);
   }
 }
 

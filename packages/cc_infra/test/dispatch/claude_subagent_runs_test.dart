@@ -5,6 +5,7 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/core/domain/repositories/run_transcript_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_infra/src/dispatch/claude_subagent_runs.dart';
@@ -77,7 +78,7 @@ void main() {
     runs = ClaudeSubagentRuns(
       parentRunId: 'run-1',
       workspaceId: 'ws-1',
-      agentId: 'engineer',
+      runRole: RunRole.agent,
       spaceId: 'space-1',
       conversationId: 'conv-1',
       modelId: 'sonnet',
@@ -106,7 +107,7 @@ void main() {
     expect(row.spawnToolCallId, 'tu_a');
     expect(row.spaceId, 'space-1');
     expect(row.conversationId, 'conv-1');
-    expect(row.agentId, 'engineer');
+    expect(row.runRole, RunRole.agent);
     expect(row.status, RunStatus.running);
     expect(row.summary, 'Survey the API');
     expect(registry.isActive(row.id), isTrue);
@@ -449,7 +450,7 @@ void main() {
       recorded = ClaudeSubagentRuns(
         parentRunId: 'run-2',
         workspaceId: 'ws-1',
-        agentId: 'engineer',
+        runRole: RunRole.agent,
         recorder: RunTranscriptRecorder(registry: registry, repo: transcripts),
       );
     });

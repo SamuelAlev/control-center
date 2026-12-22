@@ -2,7 +2,7 @@
 title: گام‌های پایپ‌لاین و رویدادهای دامنه
 description: انواع گام، کتابخانهٔ گره، 34 کلید بدنه، وضعیت‌های اجرا، فیلدهای پیکربندی، رویدادهای تریگر و متغیرهای بار.
 slug: fa-IR/راهنمای-کاربر/مرجع/گامهای-پایپلاین
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## انواع گام (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | یک کلید مسیر برمی‌گرداند؛ فقط یال خروجی `routeKey` مطابق را فعال می‌کند و بقیه را رد می‌کند |
 | `forEach` | مانند `listen` زمان‌بندی می‌شود؛ `flow.forEach` یک‌بار با پرامپت‌های به‌هم‌پیوستهٔ موارد اعزام می‌کند |
 | `terminal` | نگهبان پایان (توسط ویرایشگر اضافه می‌شود) |
+| `resource` | تعریفی که مراحل دیگر می‌خوانند (گرهٔ عامل). هرگز زمان‌بندی نمی‌شود، محرکی ندارد و ردیف اجرای مرحله ندارد |
 
 ## کتابخانهٔ گره
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | ارسال نظر PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | بازبین / سفارشی / تلفیق | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | دنبال کردن یک هدف | `listen` | `goal.pursue` |
+| `agent.definition` | عامل | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | ارسال به فضا / ارسال اعلان | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | مسیریاب‌ها (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | اعزام تیم | `listen` | `team.dispatch` |
 | `human.gate` | دروازهٔ تأیید | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | برای هر مورد / فراخوانی زیرپایپ‌لاین | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | پاک‌سازی درخت‌های کاری | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## بدنه‌های پیکربندی کلیدی گام
 
 - **`pipeline.bashScript`:** `script`، `outputKey`. در سندباکس سیستم‌عامل میزبان اجرا می‌شود (`<cc_root>/pipelines/<runId>/`)؛ اگر `repo_full_name` تنظیم شده باشد، `GH_TOKEN` فقط‌خواندنی است؛ `<stepId>_runDir` را می‌نویسد.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id` را منتشر می‌کند.
-- **`conversation.promptAgent`:** `agentId`، `prompt`، `outputKey`، `outputSchema`، `extras.{spaceId, conversationTitle, mode}`. خروجی `submit_output` را برداشت می‌کند؛ با `{{key}}` حل‌نشده شکست می‌خورد.
-- **`goal.pursue`:** `agentId`، `prompt`، `outputKey`، `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. از مهلت ۲۴ ساعتهٔ حالت تعلیق مستثنی است.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id` را منتشر می‌کند.
+- **`agent.define`:** `agent` (`prompt`، `skills`، `adapterId`، `modelId`، `effort`، `label`). از طریق تنها پورت خروجی‌اش به ورودی عامل گره‌های اجرای عامل پیوند می‌خورد؛ هرگز در جریان کار سیم‌کشی نمی‌شود.
+- **`conversation.promptAgent`:** `agentRefs`، `agent`، `prompt`، `outputKey`، `outputSchema`، `extras.{spaceId, conversationTitle, mode}`. خروجی `submit_output` را برداشت می‌کند؛ با `{{key}}` حل‌نشده شکست می‌خورد.
+- **`goal.pursue`:** `agentRefs`، `agent`، `prompt`، `outputKey`، `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. از مهلت ۲۴ ساعتهٔ حالت تعلیق مستثنی است.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`، `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`، و `and`/`or`/`not` → `"true"`/`"false"`) یا `extras.switchKey` به‌همراه `cases[]` و `default`.
 - **`prReview.comment`:** `repo_full_name`، `pr_number` (فقط بار تریگر)، `consolidated_findings` یا `extras.message` (اشاره‌های `@` خنثی می‌شوند) را می‌خواند.
-- **`team.dispatch`:** `teamId`، `prompt`، `dispatchMode` (`allParallel` \| `manager`)، `outputKey`، `extras.spaceId`.
-- **`human.gate`:** `agentId`، `prompt?`، `outputKey` (پیش‌فرض `approval_decision`)، `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`، `prompt`، `extras.{iterableKey, itemKey, spaceId}`، `outputKey` (یک اعزام به‌هم‌پیوسته).
+- **`human.gate`:** `agentRefs`، `agent`، `prompt?`، `outputKey` (پیش‌فرض `approval_decision`)، `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`، `agent`، `prompt`، `extras.{iterableKey, itemKey, spaceId}`، `outputKey` (یک اعزام به‌هم‌پیوسته).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`، `inputKeys`، `outputKey` (بدون بازگشت به خود).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** پاک‌سازی درخت‌های کاری قدیمی (`ticket_id`، `repo_full_name`+`pr_number`، `space_id`، یا جاروب)، پشتیبان‌گیری/هرس (`extras.retentionDays`، پیش‌فرض ۳۰)، ایندکس tree-sitter، و اسکن مهارت‌ها.
-- **بدنه‌های داخلی:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، `orchestration.{markPhase, persistDeliverable, awaitApproval}`، `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **بدنه‌های داخلی:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## وضعیت‌های اجرا و گام، نتایج و پیکربندی
 
-- **وضعیت‌ها:** `Pending`، `Queued` (سقف هم‌زمانی)، `Running`، `Suspended` (سقف ۲۴ ساعته به‌جز تأییدهای ارکستراسیون و هدف‌ها)، `Completed`، `Failed`، `Skipped`، `Cancelled`.
+- **وضعیت‌ها:** `Pending`، `Queued` (سقف هم‌زمانی)، `Running`، `Suspended` (سقف ۲۴ ساعته به‌جز هدف‌ها)، `Completed`، `Failed`، `Skipped`، `Cancelled`.
 - **کارخانه‌های `StepResult`:** `ok`، `route(key)`، `suspendUntilEvent(type)`، `suspendUntilTasksComplete(ids)`، `terminal`، `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`، `script`، `agentId`، `teamId`، `dispatchMode`، `inputKeys`، `repoIds`، `outputKey`، `label`، `outputSchema`، `reducer` (`append`، `mergeLists`، `mergeMaps`، `sum`، `override`)، `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، `continueOnFail`، `timeoutMs`، `extras` (`runWhen`، `failedOutput`، `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`، `script`، `agentRefs` (شناسه‌های گره‌های عامل پیوندشده، به ترتیب)، `agent` (`PipelineAgentSpec` درون‌خطی)، `inputKeys`، `repoIds`، `outputKey`، `label`، `outputSchema`، `reducer` (`append`، `mergeLists`، `mergeMaps`، `sum`، `override`)، `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، `continueOnFail`، `timeoutMs`، `extras` (`runWhen`، `failedOutput`، `idempotent: false`).
+- **تعیین عامل:** گرهٔ اجرای عامل به دست‌کم یک گرهٔ عامل پیوندشده یا یک `agent` درون‌خطی نیاز دارد (`agentMissing`)؛ یک ارجاع باید به یک گرهٔ عامل اشاره کند (`agentRefInvalid`). دستورالعمل‌ها، پرامپت‌های پیوندشده به ترتیب پیوند هستند و سپس پرامپت درون‌خطی؛ مهارت‌ها اجتماع آن‌هاست (اگر هیچ‌کدام تنظیم نشده باشد، همهٔ مهارت‌ها ارائه می‌شود)؛ مدل و تلاش همان‌هایی هستند که درون‌خطی‌اند، در غیر این صورت اولین گرهٔ پیوندشده‌ای که آن‌ها را تنظیم می‌کند، در غیر این صورت پیش‌فرض فضای کاری.
 
 ## رویدادهای دامنهٔ تریگر (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PRها** | PR خارجی باز شد | `ExternalPrDetected` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `author` |
 | | PR منتشر شد | `PullRequestPublished` | `pr_id`، `repo_owner`، `repo_name` |
 | | تغییر وضعیت PR *(قابل‌فیلتر)* | `PullRequestStatusChanged` | `status`؛ `pr_id`، `repo_full_name`، `pr_number` |
-| | PR ادغام شد | `PrMerged` | `pr_id`، `agent_id` |
+| | PR ادغام شد | `PrMerged` | `pr_id` |
 | | سر PR تغییر کرد | `PrHeadChanged` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `previous_head_sha`، `head_sha` |
 | | بازبینی کهنه شد | `ReviewBecameStale` | `space_id`، `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `reviewed_head_sha`، `head_sha` |
 | **تیکت‌ها** | تیکت ایجاد شد | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## همچنین ببینید
 
 - [پایپ‌لاین‌ها و تریگرها](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/ایجاد-پایپلاین/)
-- [تیکت‌ها، پایپ‌لاین‌ها و ارکستراسیون](/fa-IR/راهنمای-کاربر/مفهومها/تیکتها/)
-- [پیکربندی عامل و چرخهٔ عمر تیکت](/fa-IR/راهنمای-کاربر/مرجع/پیکربندی-عامل/)
+- [تیکت‌ها، پایپ‌لاین‌ها و گفتگوهای فرعی](/fa-IR/راهنمای-کاربر/مفهومها/تیکتها/)
+- [تنظیمات اجرا، گفتگوهای فرعی و چرخهٔ عمر تیکت](/fa-IR/راهنمای-کاربر/مرجع/پیکربندی-عامل/)

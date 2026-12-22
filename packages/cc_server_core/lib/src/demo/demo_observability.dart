@@ -154,8 +154,8 @@ List<DemoObservabilityRun> buildDemoObservabilityRuns(DateTime now) {
     }
   }
 
-  // Juno is mid-triage when the visitor arrives, so the live roster is not
-  // a wall of idle rows.
+  // A triage is mid-run when the visitor arrives, so the active runs are
+  // not a wall of idle rows.
   final liveStart = now.subtract(const Duration(minutes: 8));
   runs.add(
     DemoObservabilityRun(
@@ -423,7 +423,6 @@ List<DemoFleetJobSeed> buildDemoFleetJobs(String workspaceId, DateTime now) {
         attempts: 1,
         maxAttempts: 2,
         costMicros: 1420000,
-        agentId: 'demo-agent-reviewer',
         createdAt: now.subtract(const Duration(hours: 6, minutes: 10)),
         leasedAt: now.subtract(const Duration(hours: 6, minutes: 8)),
         startedAt: now.subtract(const Duration(hours: 6, minutes: 7)),
@@ -440,15 +439,13 @@ List<DemoFleetJobSeed> buildDemoFleetJobs(String workspaceId, DateTime now) {
         id: id('review'),
         workspaceId: workspaceId,
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(
-          agentId: 'demo-agent-reviewer',
+        spec: AgentRunJobSpec(
           prompt: 'Review the shared run-group change on #412.',
         ),
         status: JobStatus.done,
         workerId: 'demo-worker-eval-b',
         attempts: 1,
         costMicros: 640000,
-        agentId: 'demo-agent-reviewer',
         createdAt: now.subtract(const Duration(hours: 5)),
         startedAt: now.subtract(const Duration(hours: 4, minutes: 50)),
         finishedAt: now.subtract(const Duration(hours: 4, minutes: 40)),

@@ -2,7 +2,7 @@
 title: Không gian làm việc và đa người dùng
 description: Vì sao mỗi dự án sống trong cơ sở dữ liệu cô lập riêng, cách con người và agent cùng cộng tác như những tác nhân ngang hàng, và sự hiện diện khác với dữ liệu đã lưu như thế nào.
 slug: vi-VN/so-tay/khai-niem/khong-gian-lam-viec
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Một **không gian làm việc** là ranh giới bao quanh một dự án hoặc một codebase (ví dụ `api-service` hoặc `frontend-v2`). Mọi thứ bên trong nó, gồm agent, kho mã, space, tài liệu, phiếu, bộ nhớ, pipeline và thành viên, đều hoàn toàn tách biệt khỏi mọi không gian làm việc khác.
@@ -17,7 +17,7 @@ Vì cô lập được thực thi bằng các tệp riêng biệt thay vì bộ 
 
 ## Tạo, xuất và xóa không gian làm việc
 
-Chỉ **chủ sở hữu máy chủ** mới tạo được không gian làm việc (quản trị viên không gian làm việc thì không). Người tạo trở thành **chủ sở hữu** của không gian làm việc. Mỗi không gian làm việc mới bắt đầu với sáu agent được gieo sẵn (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), các pipeline tích hợp sẵn và các bộ đánh giá khởi đầu.
+Chỉ **chủ sở hữu máy chủ** mới tạo được không gian làm việc (quản trị viên không gian làm việc thì không). Người tạo trở thành **chủ sở hữu** của không gian làm việc. Mỗi không gian làm việc mới bắt đầu với các pipeline tích hợp sẵn và bộ eval khởi đầu; mô hình mặc định của nó được đặt trong **Cài đặt → Không gian làm việc → Mô hình**.
 
 Vì không gian làm việc là một tệp cơ sở dữ liệu duy nhất, việc xuất và di chuyển nó chỉ là sao chép tệp (chỉ cơ sở dữ liệu; xem [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/)). Chỉ **chủ sở hữu** không gian làm việc mới có thể xóa không gian làm việc.
 

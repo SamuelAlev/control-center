@@ -5,13 +5,13 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_value
 /// it is, what wakes it, when it fires next, how far it got and where it
 /// stands. The note is the person's or agent's own text.
 class WakeRuleView {
-  /// Creates a view. Throws [ArgumentError] for an empty id or target.
+  /// Creates a view. Throws [ArgumentError] for an empty id, workspace,
+  /// conversation or trigger.
   WakeRuleView({
     required this.id,
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.origin,
     required this.trigger,
     required this.triggerKind,
@@ -38,12 +38,14 @@ class WakeRuleView {
     this.timeZone,
     DateTime? nextFireAt,
     DateTime? lastFiredAt,
+    DateTime? heldSince,
     this.maxRuns,
     this.goalId,
     this.endReason,
   }) : expiresAt = expiresAt.toUtc(),
        createdAt = createdAt.toUtc(),
        nextFireAt = nextFireAt?.toUtc(),
+       heldSince = heldSince?.toUtc(),
        nextFires = List.unmodifiable([for (final f in nextFires) f.toUtc()]),
        lastFiredAt = lastFiredAt?.toUtc(),
        lineageEndsAt = lineageEndsAt?.toUtc() {
@@ -51,7 +53,6 @@ class WakeRuleView {
       ('id', id),
       ('workspaceId', workspaceId),
       ('conversationId', conversationId),
-      ('agentId', agentId),
       ('trigger', trigger),
     ]) {
       if (value.isEmpty) {
@@ -71,9 +72,6 @@ class WakeRuleView {
 
   /// The conversation it wakes.
   final String conversationId;
-
-  /// The agent it wakes.
-  final String agentId;
 
   /// The person it acts for; null for a bot's rule.
   final String? ownerUserId;
@@ -136,6 +134,11 @@ class WakeRuleView {
   /// When it last fired.
   final DateTime? lastFiredAt;
 
+  /// Since when a person's stop of the conversation holds its fires; null
+  /// when its newest fire is not held. A message there, or resuming the
+  /// conversation's held wakes, lets them through.
+  final DateTime? heldSince;
+
   /// Runs so far.
   final int runCount;
 
@@ -178,6 +181,7 @@ class WakeRuleView {
       other.workspaceId == workspaceId &&
       other.status == status &&
       other.nextFireAt == nextFireAt &&
+      other.heldSince == heldSince &&
       _sameInstants(other.nextFires, nextFires) &&
       other.runCount == runCount &&
       other.skipCount == skipCount &&
@@ -201,6 +205,7 @@ class WakeRuleView {
     workspaceId,
     status,
     nextFireAt,
+    heldSince,
     Object.hashAll(nextFires),
     runCount,
     skipCount,
@@ -389,7 +394,6 @@ class WakeRuleDraft {
   /// and the clock are given, or the clock is out of range.
   WakeRuleDraft({
     required this.conversationId,
-    required this.agentId,
     required this.note,
     this.when,
     this.hour,
@@ -417,11 +421,8 @@ class WakeRuleDraft {
     }
   }
 
-  /// The conversation to wake.
+  /// The root conversation whose agent it wakes.
   final String conversationId;
-
-  /// The agent to wake.
-  final String agentId;
 
   /// What its runs start from.
   final String note;

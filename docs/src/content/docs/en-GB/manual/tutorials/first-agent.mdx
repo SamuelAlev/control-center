@@ -1,45 +1,41 @@
 ---
 title: Dispatch your first agent
-description: Create an agent, send it a task in a space, and inspect the completed run.
+description: Pick a model, send an agent a task in a space, and inspect the completed run.
 slug: en-GB/manual/tutorials/first-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**What you'll build:** your own configured agent, a space to talk with it, and one completed run working on an isolated copy of your repository.
+**What you'll build:** a space with a conversation, one completed run working on an isolated copy of your repository, and its entry on the Runs page.
 
 **Prerequisites:** [Your first workspace](/en-GB/manual/tutorials/first-workspace/) completed, with a repo registered and at least one model provider connected.
 
 <Steps>
 
-1. **Create an agent**
+1. **Create a space**
 
-   Open **Settings → Workspace → Agents** and click **New**. On the **Settings** tab, fill in:
-   - **Name:** a short identifier used after `@`, like `alice`
-   - **Title:** e.g. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Model:** any model from your connected provider
-
-   Click **Save changes**. The agent appears in the roster with a hollow status ring.
-
-2. **Create a space**
-
-   Click **+** beside **Spaces** in the sidebar, name the space, select your new agent under **Add agents**, leave your repo checked under **Repos to include**, and click **Create**.
+   Click **+** beside **Spaces** in the sidebar, name the space, leave your repo checked under **Repos to include**, and click **Create**.
 
    Control Center prepares a separate copy of the repo on its own branch. Your local checkout is never edited.
 
+2. **Pick a model**
+
+   In the composer's toolbar, click the model chip. In **Model and effort**, pick a model from your connected provider, set **Effort** if the model offers levels, and click **Apply**.
+
+   If your workspace already has a default model, the chip shows it and you can skip this step.
+
 3. **Send a task**
 
-   Type a small, verifiable task (like adding a test, fixing a lint issue, or renaming a symbol) and press Enter. With only one agent in the space, you don't need to `@`-mention it.
+   Type a small, verifiable task (like adding a test, fixing a lint issue, or renaming a symbol) and press Enter.
 
    The send button turns into a stop button while the agent streams its thoughts, tool calls, and edits.
 
-4. **Check the run log**
+4. **Check the run**
 
-   If the agent asks a question, answer right in the chat. When it finishes, open **Settings → Workspace → Agents**, select your agent, and open **Logs**.
+   If the agent asks a question, answer right in the chat. When it finishes, open **Observability** from the sidebar footer and click **Runs**.
 
-   You'll see one run row with its status, duration, timestamps, and adapter, and the roster ring turns solid.
+   You'll see one row with the model, status, duration and how it ended. Click it for the transcript and the raw log.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Want to turn the result into a pull request? Ask the agent in the same chat. It 
 
 ## Recap
 
-You created an agent, gave it a space and a real task, and confirmed it ran safely in its own copy of your repository.
+You picked a model, gave the conversation a real task, and confirmed the run worked safely in its own copy of your repository.
 
 **Next:** [Review your first pull request](/en-GB/manual/tutorials/first-pr/) to inspect diffs, comment, and merge. For more background, see [How agents work](/en-GB/manual/concepts/agent-model/).

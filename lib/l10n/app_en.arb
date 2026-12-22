@@ -43,8 +43,9 @@
   "agentActivityNotRecorded": "No activity was recorded for this run",
   "agentActivityNotRecordedHint": "Runs that finished before activity capture was enabled have no timeline.",
   "agentActivityRunUnavailable": "This run is no longer available",
-  "agentActivitySubagentOf": "Subagent of {agent}",
+  "agentActivitySubagentOf": "Sub-agent of {agent}",
   "@agentActivitySubagentOf": {
+    "description": "Header of a run in the agent activity editor tab when the run was started inside another run. agent is the name of the run that started it",
     "placeholders": {
       "agent": {
         "type": "String"
@@ -106,16 +107,13 @@
   "ideAgentActivity": "Agent activity",
   "keybindingPushToTalk": "Push to talk",
   "agentPermissions": "Agent permissions",
-  "agentPermissionsSettingsDescription": "Decide what agents can do on their own, must ask about first, or can never do — per workspace, agent, or space.",
-  "agentPermissionsMatrixDescription": "Set a decision for each kind of effect. Rules cascade: space overrides agent overrides workspace overrides mode preset. The most specific rule wins.",
+  "agentPermissionsSettingsDescription": "Decide what agents can do on their own, must ask about first, or can never do — per workspace or space.",
+  "agentPermissionsMatrixDescription": "Set a decision for each kind of effect. Rules cascade: space overrides workspace overrides mode preset. The most specific rule wins.",
   "guardrailLoading": "Loading rules…",
   "guardrailRulesLoadFailed": "Couldn't load the permission rules.",
   "guardrailScopeWorkspace": "Workspace",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Space",
-  "guardrailSelectAgent": "Select an agent",
   "guardrailSelectSpace": "Select a space",
-  "guardrailNoAgents": "No agents in this workspace yet.",
   "guardrailNoSpaces": "No spaces in this workspace yet.",
   "guardrailClassFileDelete": "Delete a file",
   "guardrailClassFileWriteOutsideWorktree": "Write outside the worktree",
@@ -430,7 +428,6 @@
   "guardrailProbeActionLabel": "Action",
   "guardrailProbeCommandLabel": "Command (optional)",
   "guardrailProbeCommandHint": "e.g. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (optional)",
   "guardrailProbeSpaceLabel": "Space (optional)",
   "guardrailProbeNone": "None",
   "guardrailProbeModeLabel": "Mode",
@@ -451,8 +448,6 @@
   "obsStatTokens": "tokens",
   "obsStatTools": "tools",
   "openAgentActivity": "Open activity",
-  "orgChart": "Org chart",
-  "orgChartEmpty": "No agents yet",
   "navCalendar": "Calendar",
   "serverConnection": "Server connection",
   "serverModeLocal": "Run in this app",
@@ -785,7 +780,6 @@
     }
   },
   "openInEditorPrompt": "Open in which editor?",
-  "ideNotInstalled": "Not installed",
   "openInIde": "Open in {editor}",
   "@openInIde": {
     "placeholders": {
@@ -971,7 +965,6 @@
   "copyRelativePath": "Copy relative path",
   "nameRequired": "Name is required",
   "import": "Import",
-  "noMatchingAgents": "No agents match your filter",
   "@runsInLastSixMonths": {
     "description": "Total agent runs in the last six months",
     "placeholders": {
@@ -1034,6 +1027,30 @@
   "@deleteTicket": {
     "description": "Title/label for deleting a ticket"
   },
+  "ticketStartNeedsSpace": "No space to work in",
+  "@ticketStartNeedsSpace": {
+    "description": "Beside the disabled Start with AI button of a ticket that belongs to no space"
+  },
+  "ticketStartWithAi": "Start with AI",
+  "@ticketStartWithAi": {
+    "description": "Button on a ticket: starts a conversation in the ticket's space where an AI works the ticket with the workspace's default model"
+  },
+  "ticketOpenConversation": "Open conversation",
+  "@ticketOpenConversation": {
+    "description": "Button on a ticket already started with AI: opens its conversation"
+  },
+  "ticketStartNoModelTitle": "No default model",
+  "@ticketStartNoModelTitle": {
+    "description": "Dialog title when a ticket cannot be started with AI because the workspace has no default model"
+  },
+  "ticketStartNoModelBody": "Starting a ticket with AI uses the workspace's default model, and none is set. Pick one in Settings, then start again.",
+  "@ticketStartNoModelBody": {
+    "description": "Dialog body for the same refusal"
+  },
+  "ticketStartOpenModels": "Open model settings",
+  "@ticketStartOpenModels": {
+    "description": "Dialog button that opens Settings → Workspace → Models"
+  },
   "deleteTicketConfirm": "Delete \"{title}\"? This cannot be undone.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -1087,8 +1104,6 @@
   "nodeConfigTimeoutMs": "Timeout (ms)",
   "nodeConfigRetryAttempts": "Retry attempts",
   "nodeConfigContinueOnFail": "Continue if this step fails",
-  "nodeConfigTeamId": "Team ID",
-  "nodeConfigDispatchMode": "Dispatch mode",
   "nodeConfigOutputSchema": "Output schema (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema the step output must satisfy",
   "nodeConfigBackupRetentionDays": "Delete backups older than (days)",
@@ -1688,11 +1703,9 @@
   "activityTargetMemoryPolicy": "memory policy",
   "activityTargetFeed": "feed",
   "activityTargetNote": "note",
-  "activityTargetOrchestration": "orchestration",
   "activityTargetPipelineRun": "pipeline run",
   "activityTargetPipelineTrigger": "pipeline trigger",
   "activityTargetPlan": "plan",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "review",
   "activityTargetProcess": "process",
@@ -1738,6 +1751,10 @@
   "activityUpdatedLinkedRepos": "Updated the linked repositories",
   "activityUnlinkedRepo": "Unlinked a repository",
   "activityUpdatedActionItem": "Updated an action item",
+  "activityAdoptedFirstModelPick": "Picked a model that became the workspace default",
+  "@activityAdoptedFirstModelPick": {
+    "description": "Activity log sentence (audit action workspace_settings.adoptFirstPick): a member picked a model in a conversation of a workspace with no default model, so that pick became the workspace default; the details name the op it came through (via)"
+  },
   "adRulesCount": "{count} ad rules",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1751,7 +1768,6 @@
   "@adapter": {
     "description": "Adapter"
   },
-  "adapterLabel": "Adapter",
   "adapters": "Adapters",
   "@adapters": {
     "description": "Adapters"
@@ -1772,10 +1788,6 @@
   "addASuggestion": "Add a suggestion",
   "@addASuggestion": {
     "description": "Add a suggestion"
-  },
-  "addAgents": "Add agents",
-  "@addAgents": {
-    "description": "Add agents"
   },
   "addEmoji": "Add emoji",
   "@addEmoji": {
@@ -1871,30 +1883,56 @@
       }
     }
   },
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
+  "conversationChildrenRunning": "{count, plural, =1{1 working} other{{count} working}}",
+  "@conversationChildrenRunning": {
+    "description": "Sidebar caption of a conversation whose child conversations are folded away: how many of them are running",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "agentMdPath": "Agent MD path",
-  "@agentMdPath": {
-    "description": "Agent MD Path"
+  "conversationShowChildren": "Show child conversations",
+  "@conversationShowChildren": {
+    "description": "Sidebar menu action: unfold the child conversations under this conversation"
+  },
+  "conversationHideChildren": "Hide child conversations",
+  "@conversationHideChildren": {
+    "description": "Sidebar menu action: fold away the child conversations under this conversation"
+  },
+  "conversationTreeMenu": "Options for {title}",
+  "@conversationTreeMenu": {
+    "description": "Screen-reader label of a sidebar conversation row's overflow menu",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "childConversationOpenParent": "Open {parent}",
+  "@childConversationOpenParent": {
+    "description": "Screen-reader label of the breadcrumb that opens a child conversation's parent conversation",
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "childConversationParent": "Parent conversation",
+  "@childConversationParent": {
+    "description": "Breadcrumb text (a noun phrase) in a child conversation's header while the parent conversation's title is not loaded"
+  },
+  "childConversationClose": "Close",
+  "@childConversationClose": {
+    "description": "Button (a verb) in a child conversation's header: closes it for good (its run stops, its pending wakes are cancelled, the parent can no longer write to it)"
+  },
+  "childConversationTask": "Task",
+  "@childConversationTask": {
+    "description": "Heading (a noun) of the task a child conversation was started with, pinned above its messages"
   },
   "agentName": "Agent name",
   "@agentName": {
     "description": "Agent name"
-  },
-  "agentTitle": "Agent title",
-  "@agentTitle": {
-    "description": "Agent title"
-  },
-  "agentUpdated": "Agent updated.",
-  "@agentUpdated": {
-    "description": "Agent updated."
   },
   "agents": "Agents",
   "@agents": {
@@ -1911,7 +1949,6 @@
       }
     }
   },
-  "agentsMentionSection": "Agents",
   "usersMentionSection": "People",
   "ticketsMentionSection": "Tickets",
   "pullRequestsMentionSection": "Pull requests",
@@ -1926,10 +1963,6 @@
   "all": "All",
   "@all": {
     "description": "All"
-  },
-  "allAgentsAlreadyInSpace": "All agents are already in this space.",
-  "@allAgentsAlreadyInSpace": {
-    "description": "All agents are already in this space."
   },
   "allCommits": "All commits",
   "@allCommits": {
@@ -2042,7 +2075,6 @@
   "@attachImage": {
     "description": "Attach image"
   },
-  "attachedAgents": "Attached agents",
   "audioInput": "Audio input",
   "@audioInput": {
     "description": "Audio input"
@@ -2118,10 +2150,6 @@
   "checkingEllipsis": "Checking…",
   "chooseAppFont": "Choose app font",
   "chooseCodeFont": "Choose code font",
-  "chooseRunner": "Choose your agent runner.",
-  "@chooseRunner": {
-    "description": "Choose your agent runner."
-  },
   "clear": "Clear",
   "@clear": {
     "description": "Clear"
@@ -2269,7 +2297,6 @@
       }
     }
   },
-  "configureAgentIdentities": "Configure agent identities, prompts, skills and view runs.",
   "configuredLabel": "Configured.",
   "confirmedBy": "Confirmed by",
   "@confirmedBy": {
@@ -2285,19 +2312,6 @@
     "description": "Label for fact content field"
   },
   "contentMarkdown": "Content (Markdown)",
-  "contextWindowSize": "Context window size",
-  "modelContextChip": "Model · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@contextWindowSize": {
-    "description": "Locale string for contextWindowSize"
-  },
   "continueLabel": "Continue",
   "@continueLabel": {
     "description": "Continue"
@@ -2352,7 +2366,6 @@
   "@currentParticipants": {
     "description": "Current participants"
   },
-  "customSystemPrompt": "Custom system prompt for this agent...",
   "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -2377,19 +2390,6 @@
   "delete": "Delete",
   "@delete": {
     "description": "Delete"
-  },
-  "deleteAgent": "Delete agent",
-  "@deleteAgent": {
-    "description": "Delete agent"
-  },
-  "deleteAgentConfirm": "Delete \"{name}\"? This cannot be undone.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "deleteSpace": "Delete space",
   "@deleteSpace": {
@@ -2461,7 +2461,6 @@
   "@detectedRunners": {
     "description": "Section label for the runner CLIs found on this machine"
   },
-  "detectingAdapters": "Detecting adapters…",
   "detectingInputDevices": "Detecting input devices…",
   "@detectingInputDevices": {
     "description": "Detecting input devices…"
@@ -2596,12 +2595,7 @@
   "@egSamuelAlev": {
     "description": "e.g. SamuelAlev"
   },
-  "egSoftwareArchitect": "e.g. Software Architect",
   "egTheVerge": "e.g. The Verge",
-  "egTokenLimit": "e.g. 128000",
-  "@egTokenLimit": {
-    "description": "Locale string for egTokenLimit"
-  },
   "embeddingInstallFailed": "Install failed: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -2649,24 +2643,6 @@
     "description": "Token dialog title",
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "errorCreatingAgent": "Error creating agent: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Error deleting agent: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -2735,15 +2711,6 @@
   "failedToLoad": "Failed to load",
   "@failedToLoad": {
     "description": "Failed to load"
-  },
-  "failedToLoadAgents": "Failed to load agents: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
   },
   "failedToLoadFeeds": "Failed to load feeds: {error}",
   "@failedToLoadFeeds": {
@@ -2839,7 +2806,6 @@
     }
   },
   "filesMentionSection": "Files",
-  "filterAgents": "Filter agents...",
   "filterFilesHint": "Filter files…",
   "@filterFilesHint": {
     "description": "Placeholder text in the file filter field"
@@ -3047,10 +3013,6 @@
     }
   },
   "invite": "Invite",
-  "inviteAgent": "Invite agent",
-  "@inviteAgent": {
-    "description": "Invite agent"
-  },
   "isolateAgentExecution": "Isolate agent execution.",
   "justNow": "Just now",
   "@justNow": {
@@ -3068,10 +3030,6 @@
   "keybindingFocusSearch": "Focus search",
   "@keybindingFocusSearch": {
     "description": "Locale string for keybindingFocusSearch"
-  },
-  "keybindingNewAgent": "New agent",
-  "@keybindingNewAgent": {
-    "description": "Locale string for keybindingNewAgent"
   },
   "keybindingNewWorkspace": "New workspace",
   "@keybindingNewWorkspace": {
@@ -3189,9 +3147,7 @@
   "lessLabel": "Less",
   "letsPluginTools": "Let's plug in your tools.",
   "level": "Level",
-  "loadingAgents": "Loading agents…",
   "loadingModels": "Loading models…",
-  "loadingProviders": "Loading providers…",
   "logLevel": "Log level",
   "logs": "Logs",
   "low": "Low",
@@ -3241,13 +3197,269 @@
   "@memoryDataHint": {
     "description": "Hint text for empty knowledge graph"
   },
-  "memoryLabel": "Memory",
   "merge": "Merge",
   "@merge": {
     "description": "Short label for the merge pull request action button"
   },
   "merged": "Merged",
   "messagePlaceholder": "Message… (@ to mention, / for commands)",
+  "runSettingsDialogTitle": "Model and effort",
+  "@runSettingsDialogTitle": {
+    "description": "Title of the dialog that picks the model and reasoning effort a conversation runs on"
+  },
+  "runSettingsSearchHint": "Search models",
+  "runSettingsUseDefault": "Use workspace default",
+  "@runSettingsUseDefault": {
+    "description": "First row of the model dialog: the conversation keeps no model of its own and runs on the workspace default"
+  },
+  "runSettingsNoDefault": "No workspace default is set",
+  "runSettingsNoModels": "No models are available. Connect a provider in Settings.",
+  "runSettingsEffort": "Effort",
+  "runSettingsEffortSemantics": "Effort for {model}",
+  "@runSettingsEffortSemantics": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "@runSettingsModelRowSemantics": {
+    "description": "Screen reader label of a model row: the model's name and the lane (adapter) it runs on",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "lane": {
+        "type": "String"
+      }
+    }
+  },
+  "runSettingsChoose": "Choose a model",
+  "@runSettingsChoose": {
+    "description": "Composer chip label when neither the conversation nor the workspace names a model"
+  },
+  "composerProviderSignInChip": "Sign in to a provider",
+  "@composerProviderSignInChip": {
+    "description": "Composer model chip for the server owner while no model can run in the workspace (the server lists none); clicking it opens Settings → Server → Model providers"
+  },
+  "composerProviderMissingChip": "No model available",
+  "@composerProviderMissingChip": {
+    "description": "Composer model chip for someone other than the server owner while no model can run in the workspace (the server lists none); they cannot connect a provider themselves"
+  },
+  "composerProviderNoticeOwner": "No model can run in this workspace yet. Sign in to a model provider to chat with an agent.",
+  "@composerProviderNoticeOwner": {
+    "description": "Notice above the composer, shown to the server owner while the server lists no model for this workspace"
+  },
+  "composerProviderNoticeMember": "No model can run in this workspace yet. Ask the server owner to sign in to a model provider so you can chat with an agent.",
+  "@composerProviderNoticeMember": {
+    "description": "Notice above the composer, shown to anyone other than the server owner while the server lists no model for this workspace; only the server owner may connect a provider"
+  },
+  "composerProviderNoticeAction": "Open providers",
+  "@composerProviderNoticeAction": {
+    "description": "Button (a verb phrase) in the composer's no-provider notice: opens the model providers in Settings"
+  },
+  "composerProviderSendBlocked": "No model can run in this workspace",
+  "@composerProviderSendBlocked": {
+    "description": "Tooltip of the disabled send button while the server lists no model for this workspace; the draft is kept"
+  },
+  "composerModelsUnknownNotice": "The list of models this workspace can run could not be read. You can still send a message.",
+  "@composerModelsUnknownNotice": {
+    "description": "Notice above the composer while the server's model list could not be read (or every provider's list failed), so it is unknown whether a model can run; sending is not blocked. Shown with a button that reads the list again"
+  },
+  "composerProviderCheckAgain": "Check again",
+  "@composerProviderCheckAgain": {
+    "description": "Button (a verb phrase) in the composer's model notice: reads the list of models the workspace can run again, for a provider connected elsewhere since"
+  },
+  "runSettingsModelsUnreadable": "The model providers could not be read just now, so no model can be listed. Try again.",
+  "@runSettingsModelsUnreadable": {
+    "description": "Model picker: shown instead of the list when it is empty only because the server could not read the providers' model lists (not because none is connected); a Retry button follows"
+  },
+  "runSettingsLanesUnread": "Could not read the models of {lanes}.",
+  "@runSettingsLanesUnread": {
+    "description": "Model picker: a quiet line under the list while the model lists of some providers or CLI lanes could not be read just now (for example Claude Code's model check failed), so the list shows only what could be read; a Retry button follows that reads them again",
+    "placeholders": {
+      "lanes": {
+        "type": "String",
+        "example": "Claude Code"
+      }
+    }
+  },
+  "runSettingsChipSemantics": "Model: {model}. Change model and effort",
+  "@runSettingsChipSemantics": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "runSettingsChipSemanticsEffort": "Model: {model}, effort: {effort}. Change model and effort",
+  "@runSettingsChipSemanticsEffort": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
+  "runSettingsDefaultTooltip": "{label} (workspace default)",
+  "@runSettingsDefaultTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "refusalConversationArchived": "This conversation is archived. Unarchive it to start its agent again.",
+  "@refusalConversationArchived": {
+    "description": "Refusal (data.kind conversation_archived) of a message, retry or agent start in an archived conversation or in a conversation whose tree or space was archived; the draft is kept"
+  },
+  "refusalSpaceArchived": "This space is archived. Restore it to start its agents again.",
+  "@refusalSpaceArchived": {
+    "description": "Refusal (data.kind space_archived): a new conversation, thread, fork or reopened conversation, or any message or run, in a space that is archived; restoring the space lifts it"
+  },
+  "runSettingsBecameWorkspaceDefault": "This model is now the workspace default. Change it in Settings → Workspace → Models.",
+  "@runSettingsBecameWorkspaceDefault": {
+    "description": "Toast after the first model picked for a conversation in a workspace with no default model became that workspace's default. 'Settings → Workspace → Models' must match the nav labels settingsScopeWorkspace and settingsModelsTitle"
+  },
+  "childStateHeld": "Held",
+  "@childStateHeld": {
+    "description": "Status of a child conversation whose next run, or a message to it, is held because a person stopped it; nothing runs until a person resumes it"
+  },
+  "childStateWaiting": "Waiting",
+  "@childStateWaiting": {
+    "description": "Status of a child conversation whose next run, or a message to it, waits for something that clears by itself or expires (a budget, a person's take-over of the worktree, a rate cap); the reason shows next to it"
+  },
+  "runSettingsMissing": "No model is set. Choose one for this conversation, or set a workspace default in Settings → Workspace → Models.",
+  "@runSettingsMissing": {
+    "description": "Refusal shown when a run (a message, a schedule, a pipeline, a ticket's AI start) cannot start because neither the conversation nor the workspace names a model. 'Settings → Workspace → Models' must match the nav labels settingsScopeWorkspace and settingsModelsTitle"
+  },
+  "refusalAgentDepthExceeded": "A child conversation this deep cannot start another.",
+  "@refusalAgentDepthExceeded": {
+    "description": "Refusal (data.kind agent_depth_exceeded): a child conversation at the deepest level tried to start another"
+  },
+  "refusalAgentRosterFull": "This conversation has as many child conversations as it can hold. Close one first.",
+  "@refusalAgentRosterFull": {
+    "description": "Refusal (data.kind agent_roster_full): the conversation tree already has as many open child conversations as it may; closing one frees a place"
+  },
+  "refusalAgentMessageTooLong": "That message is too long to send to an agent.",
+  "refusalAgentRateLimited": "Too many messages to that agent at once. Wait a moment and try again.",
+  "refusalAgentReplyCycle": "Those agents are already waiting on each other.",
+  "refusalAgentBadReply": "That answer does not match an open question.",
+  "refusalAgentQuestionAnswered": "That question already has its answer.",
+  "refusalAgentTitleTaken": "Another child conversation here already has that title.",
+  "@refusalAgentTitleTaken": {
+    "description": "Refusal (data.kind agent_title_taken): a child conversation title already used in this conversation tree"
+  },
+  "refusalAgentTitleInvalid": "A child conversation's title must be 1 to 80 characters and cannot be parent, all or you.",
+  "@refusalAgentTitleInvalid": {
+    "description": "Refusal (data.kind agent_title_invalid) and rename dialog validation: a child conversation title that is empty, too long, or one of the reserved addresses parent, all and you (kept in English: they are the words agents address each other by)"
+  },
+  "refusalAgentUnknownTitle": "No child conversation here has that title.",
+  "@refusalAgentUnknownTitle": {
+    "description": "Refusal (agent_unknown_title): a message addressed to a child conversation by a title that names none"
+  },
+  "refusalAgentChildClosed": "That child conversation is closed and takes no more messages.",
+  "@refusalAgentChildClosed": {
+    "description": "Refusal (data.kind agent_child_closed): writing to a child conversation that was closed"
+  },
+  "refusalConversationNotChild": "Only a child conversation can be stopped or closed this way.",
+  "@refusalConversationNotChild": {
+    "description": "Refusal (data.kind conversation_not_child): stopping or closing a conversation that is not a child conversation"
+  },
+  "refusalConversationChildMode": "A child conversation's mode cannot be changed.",
+  "@refusalConversationChildMode": {
+    "description": "Refusal (data.kind conversation_child_mode): changing a child conversation's mode, or typing /plan in it"
+  },
+  "refusalConversationChildTarget": "A child conversation cannot be used here. Pick the conversation it belongs to.",
+  "@refusalConversationChildTarget": {
+    "description": "Refusal (data.kind conversation_child_target): a child conversation picked as a schedule, wake rule, goal, ticket or chat-bridge target"
+  },
+  "refusalConversationChildArchive": "A child conversation is archived with the conversation it belongs to. Close it instead.",
+  "@refusalConversationChildArchive": {
+    "description": "Refusal (data.kind conversation_child_archive): archiving a child conversation on its own"
+  },
+  "refusalPlanAlreadyDecided": "This plan was already approved, rejected or replaced.",
+  "@refusalPlanAlreadyDecided": {
+    "description": "Refusal (data.kind plan_already_decided): approving or rejecting a plan someone already decided"
+  },
+  "refusalPipelineRunNotYours": "Only the person this run acts for can change it.",
+  "@refusalPipelineRunNotYours": {
+    "description": "Refusal (pipeline_run_not_yours): raising a pipeline run's cost cap belongs to the person the run acts for (a workspace admin for a run that acts for no one)"
+  },
+  "refusalPipelineCapInvalid": "The new cap must be above the current cap and what was spent, and at most {ceiling}.",
+  "@refusalPipelineCapInvalid": {
+    "description": "Refusal (data.kind pipeline_cap_invalid) of raising a pipeline run's cost cap: the amount is not allowed. ceiling is the highest cap, formatted as money",
+    "placeholders": {
+      "ceiling": {
+        "type": "String",
+        "example": "$1,000"
+      }
+    }
+  },
+  "refusalPipelineCapChanged": "Someone raised the cap first. Check the new cap and try again.",
+  "@refusalPipelineCapChanged": {
+    "description": "Refusal (pipeline_cap_changed) of raising a pipeline run's cost cap: another raise landed first"
+  },
+  "refusalWorkspaceSettingReserved": "The server keeps this setting; it cannot be changed here.",
+  "@refusalWorkspaceSettingReserved": {
+    "description": "Shown when a workspace setting the server owns is refused (data.kind workspace_setting_reserved)."
+  },
+  "refusalAgentTurnCeiling": "This conversation and its child conversations have sent as many messages as one turn allows. Try again after the main conversation's next turn starts.",
+  "@refusalAgentTurnCeiling": {
+    "description": "Refusal (data.kind agent_turn_ceiling): the conversations of one tree reached the per-turn message ceiling"
+  },
+  "refusalAgentBusBusy": "This conversation and its child conversations are busy. Try again in a moment.",
+  "@refusalAgentBusBusy": {
+    "description": "Refusal (data.kind agent_bus_busy): the tree's message bus stayed busy too long; trying again works"
+  },
+  "refusalRunSettingsUnavailable": "This workspace cannot run that model anymore. Choose another model and try again.",
+  "@refusalRunSettingsUnavailable": {
+    "description": "Refusal (data.kind run_settings_unavailable): the chosen model or lane is not one the workspace can run"
+  },
+  "refusalRunSettingsDefaultUnavailable": "The workspace default model cannot run on this server. Choose a model for this conversation, or change the default in Settings → Workspace → Models.",
+  "@refusalRunSettingsDefaultUnavailable": {
+    "description": "Refusal (data.kind run_settings_unavailable, data.source workspace_default): the conversation has no model of its own and the workspace default names a model or lane this server cannot run (for example Claude Code is not installed on it)"
+  },
+  "refusalModelOverrideInvalid": "That model is not one this server knows. Choose a model from the list.",
+  "@refusalModelOverrideInvalid": {
+    "description": "Refusal (data.kind model_override_invalid): a model override that is not a known lane and model"
+  },
+  "refusalWorkspaceBudgetInvalid": "That budget is not valid. Check the monthly limit and the warning threshold.",
+  "@refusalWorkspaceBudgetInvalid": {
+    "description": "Refusal (data.kind workspace_budget_invalid): a workspace budget value out of range"
+  },
+  "refusalGoalCheckerUnavailable": "This workspace cannot run that checker model. Choose another checker.",
+  "@refusalGoalCheckerUnavailable": {
+    "description": "Refusal (data.kind goal_checker_unavailable): a goal checker the workspace cannot run"
+  },
+  "refusalConversationChildFork": "A child conversation cannot be forked. Fork its main conversation instead.",
+  "@refusalConversationChildFork": {
+    "description": "Refusal (data.kind conversation_child_fork): forking a child conversation"
+  },
+  "refusalApprovalAuthorityRequired": "Only the person this agent works for, or a workspace admin, can answer this request.",
+  "@refusalApprovalAuthorityRequired": {
+    "description": "Refusal (data.kind approval_authority_required): answering an approval someone else must answer"
+  },
+  "refusalPersonAnswersEveryTime": "This kind of action always asks. A rule cannot allow it.",
+  "@refusalPersonAnswersEveryTime": {
+    "description": "Refusal (data.kind person_answers_every_time): storing an allow rule for an action class a person answers every time"
+  },
+  "raiseCapAtMaximum": "{cap} is the highest cap a run can have.",
+  "@raiseCapAtMaximum": {
+    "description": "Shown instead of the Raise cap action when a run's cap is already the highest allowed",
+    "placeholders": {
+      "cap": {
+        "type": "String",
+        "example": "$1,000"
+      }
+    }
+  },
+  "refusalTicketAlreadyStarted": "This ticket was already started with AI.",
+  "refusalTicketClosed": "A closed ticket cannot be started with AI.",
+  "refusalTicketSpaceMissing": "This ticket has no space to start a conversation in.",
   "navConversations": "Spaces",
   "microphonePermissionDenied": "Microphone permission denied.",
   "@microphonePermissionDenied": {
@@ -3276,7 +3488,6 @@
   "moreLabel": "More",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Name",
-  "nameAndTitleRequired": "Name and title are required.",
   "nameAndUrlRequired": "Name and URL required",
   "@nameAndUrlRequired": {
     "description": "Locale string for nameAndUrlRequired"
@@ -3326,7 +3537,6 @@
   "noActiveWorkspace": "No active workspace or repo selected.",
   "noActiveWorkspaceCreate": "No active workspace",
   "noActiveWorkspaceGithub": "No active workspace with a GitHub repo.",
-  "noAgents": "No agents",
   "noArticlesYet": "No articles yet",
   "@noArticlesYet": {
     "description": "Locale string for noArticlesYet"
@@ -3370,7 +3580,6 @@
     "description": "Empty state for knowledge graph"
   },
   "noMessagesYet": "No messages yet",
-  "noModelsAdvertised": "No models advertised by this adapter.",
   "noOpenPullRequests": "No open pull requests",
   "noPolicies": "No policies yet",
   "@noPolicies": {
@@ -3394,7 +3603,6 @@
   "@noWorkingMemory": {
     "description": "Empty state for agent working memory"
   },
-  "noneAllRoles": "None (all roles)",
   "notAvailable": "Not available",
   "@notAvailable": {
     "description": "Not available status label"
@@ -3667,10 +3875,6 @@
   "openLabel": "Open",
   "openOnGithub": "Open on GitHub",
   "openStatus": "Open",
-  "optionalPersonaDescription": "Optional persona description",
-  "@optionalPersonaDescription": {
-    "description": "Optional persona description"
-  },
   "otherLabel": "Other",
   "ownerOrganization": "Owner / Organization",
   "@ownerOrganization": {
@@ -3687,10 +3891,6 @@
   "pasteValueHere": "Paste value here",
   "@pasteValueHere": {
     "description": "Paste value here"
-  },
-  "persona": "Persona",
-  "@persona": {
-    "description": "Locale string for persona"
   },
   "policies": "Policies",
   "@policies": {
@@ -4029,7 +4229,6 @@
   "@repoNoAccessBadge": {
     "description": "Badge on a repo row the server's forge credential cannot access"
   },
-  "reportsTo": "Reports to",
   "reposCount": "Repositories ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -4082,10 +4281,6 @@
   },
   "requested": "Requested",
   "requestedChanges": "Requested changes",
-  "requiredRoleOptional": "Required role (optional)",
-  "@requiredRoleOptional": {
-    "description": "Label for required role dropdown in policy edit"
-  },
   "requirements": "Requirements",
   "@requirements": {
     "description": "Requirements"
@@ -4141,10 +4336,6 @@
   "runs": "Runs",
   "@runs": {
     "description": "Runs"
-  },
-  "runsLabel": "Runs",
-  "@runsLabel": {
-    "description": "Runs label"
   },
   "sandboxBackendNativeLabel": "Native sandbox",
   "sandboxBackendMicrovmLabel": "Enclosed VM",
@@ -4242,7 +4433,6 @@
   "@searchInDiffHint": {
     "description": "Placeholder text in the diff search field"
   },
-  "searchOrTypeModel": "Search or type a model name…",
   "searchPlaceholder": "Search…",
   "@searchPlaceholder": {
     "description": "Locale string for searchPlaceholder"
@@ -4260,16 +4450,6 @@
       }
     }
   },
-  "selectAdapter": "Select adapter",
-  "@selectAdapter": {
-    "description": "Select adapter"
-  },
-  "selectAdapterFirst": "Select an adapter first",
-  "selectAgentToReportTo": "Select agent to report to…",
-  "selectAnAgent": "Select an agent",
-  "@selectAnAgent": {
-    "description": "Select an agent"
-  },
   "selectConversation": "Select a conversation",
   "@selectConversation": {
     "description": "Select a conversation"
@@ -4277,10 +4457,6 @@
   "selectLabel": "Select",
   "@selectLabel": {
     "description": "Select"
-  },
-  "selectRunner": "Select a runner",
-  "@selectRunner": {
-    "description": "Select a runner"
   },
   "semanticSearch": "Semantic search",
   "@semanticSearch": {
@@ -4347,6 +4523,23 @@
   "skillsSourcesTab": "Sources",
   "@skillsSourcesTab": {
     "description": "Label of the Sources tab on the Skills settings page"
+  },
+  "skillsGroupWorkspace": "Workspace",
+  "@skillsGroupWorkspace": {
+    "description": "Skills settings rail heading: skills installed in the workspace"
+  },
+  "skillsGroupRepositories": "Repositories",
+  "@skillsGroupRepositories": {
+    "description": "Skills settings rail heading: skills the workspace's repositories ship"
+  },
+  "skillsRepoSkillReadOnly": "This skill ships in {repo}, so it changes there. Every run in this workspace can use it.",
+  "@skillsRepoSkillReadOnly": {
+    "description": "Note on a repository skill in Skills settings",
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
   },
   "skillSourcesDisclaimer": "Skills install from GitHub repositories you add. Repository metadata is untrusted — the antivirus scan is the real safety signal.",
   "@skillSourcesDisclaimer": {
@@ -4552,14 +4745,6 @@
   "@skillQuarantineWarning": {
     "description": "Warning shown above the override checkbox for a quarantined skill"
   },
-  "skillDetachedFromAgents": "Quarantined and detached from agents: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Not scanned",
   "@skillNotScanned": {},
   "skillOriginGithub": "GitHub",
@@ -4677,10 +4862,6 @@
   "@onboardingStepSandbox": {
     "description": "Onboarding progress-bar label for the sandbox step"
   },
-  "onboardingStepAdapter": "Adapter",
-  "@onboardingStepAdapter": {
-    "description": "Onboarding progress-bar label for the adapter step"
-  },
   "onboardingStepVoice": "Voice",
   "@onboardingStepVoice": {
     "description": "Onboarding progress-bar label for the optional voice step"
@@ -4692,10 +4873,6 @@
   "stopped": "Stopped",
   "@stopped": {
     "description": "Status label for stopped state"
-  },
-  "strictIdentityCheck": "Strict identity check",
-  "@strictIdentityCheck": {
-    "description": "Locale string for strictIdentityCheck"
   },
   "success": "Success",
   "@success": {
@@ -4723,7 +4900,6 @@
   "@systemPrompt": {
     "description": "System prompt"
   },
-  "systemPromptLabel": "System prompt",
   "talkToControlCenter": "Talk to Control Center.",
   "@talkToControlCenter": {
     "description": "Talk to Control Center."
@@ -4805,10 +4981,6 @@
     "description": "Unified diff"
   },
   "unknownAuthor": "Unknown",
-  "unnamedAgent": "Unnamed agent",
-  "@unnamedAgent": {
-    "description": "Unnamed agent"
-  },
   "updateLabel": "Update",
   "@updateLabel": {
     "description": "Generic update button label"
@@ -4921,6 +5093,10 @@
   "@voiceModelInstalled": {
     "description": "Subtitle shown when a voice model is installed."
   },
+  "agentAssistant": "Assistant",
+  "@agentAssistant": {
+    "description": "Author label of an agent turn that records no model (one written before turns carried their model)"
+  },
   "workingMemory": "Working memory",
   "@workingMemory": {
     "description": "Working memory"
@@ -4934,7 +5110,10 @@
   "@workspaces": {
     "description": "Workspaces"
   },
-  "writePrivateNotes": "Write private notes, observations, plans...",
+  "conversationWorkingMemoryHint": "Notes, observations and plans the runs of this conversation keep between turns…",
+  "@conversationWorkingMemoryHint": {
+    "description": "Hint in the editor of a conversation's working memory, in the IDE General sidebar"
+  },
   "writeSkillContent": "Write your skill content here (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
   "@yearsAgo": {
@@ -5446,6 +5625,28 @@
   "@pipelineRunSettingsMaxParallelInvalid": {
     "description": "Validation error when the max parallel runs value is not a positive whole number"
   },
+  "pipelineRunSettingsCostCap": "Cost cap per run",
+  "@pipelineRunSettingsCostCap": {
+    "description": "Label of the pipeline editor field for the most a single run may spend, in whole US dollars"
+  },
+  "pipelineRunSettingsCostCapHint": "No cap",
+  "@pipelineRunSettingsCostCapHint": {
+    "description": "Placeholder of the empty cost cap field"
+  },
+  "pipelineRunSettingsCostCapHelp": "In dollars. A run that reaches it is held until someone raises its cap. Leave empty for no cap.",
+  "@pipelineRunSettingsCostCapHelp": {
+    "description": "Help under the pipeline cost cap field"
+  },
+  "pipelineRunSettingsCostCapInvalid": "Enter an amount above zero, up to {ceiling}, or leave it empty.",
+  "@pipelineRunSettingsCostCapInvalid": {
+    "description": "Error under the pipeline cost cap field",
+    "placeholders": {
+      "ceiling": {
+        "type": "String",
+        "example": "$1,000"
+      }
+    }
+  },
   "pipelineRunSettingsInputsTitle": "Inputs",
   "@pipelineRunSettingsInputsTitle": {
     "description": "Section heading for the input fields list in run settings"
@@ -5789,157 +5990,6 @@
       }
     }
   },
-  "teamsTitle": "Teams",
-  "@teamsTitle": {
-    "description": "Title for the teams settings screen"
-  },
-  "teamsAddTeam": "Add team",
-  "@teamsAddTeam": {
-    "description": "Button to add a new team"
-  },
-  "teamsLoadError": "Couldn't load teams",
-  "@teamsLoadError": {
-    "description": "Error shown when the teams list fails to load"
-  },
-  "teamsEmptyTitle": "No teams yet",
-  "@teamsEmptyTitle": {
-    "description": "Title of the empty state when there are no teams"
-  },
-  "teamsEmptyDescription": "Group agents into teams so work assigned to a team routes through a leader who delegates.",
-  "@teamsEmptyDescription": {
-    "description": "Body of the empty state when there are no teams"
-  },
-  "teamCreateTitle": "New team",
-  "@teamCreateTitle": {
-    "description": "Title of the create-team dialog"
-  },
-  "teamEditTitle": "Edit team",
-  "@teamEditTitle": {
-    "description": "Title of the edit-team dialog"
-  },
-  "teamNameLabel": "Team name",
-  "@teamNameLabel": {
-    "description": "Label for the team name field"
-  },
-  "teamNameHint": "e.g. Frontend",
-  "@teamNameHint": {
-    "description": "Placeholder for the team name field"
-  },
-  "teamDescriptionLabel": "Description",
-  "@teamDescriptionLabel": {
-    "description": "Label for the team description field"
-  },
-  "teamDescriptionHint": "What this team is responsible for",
-  "@teamDescriptionHint": {
-    "description": "Placeholder for the team description field"
-  },
-  "teamLeaderLabel": "Leader",
-  "@teamLeaderLabel": {
-    "description": "Label for the team leader selector"
-  },
-  "teamLeaderHelp": "The coordinator that receives team-assigned work and delegates to the best-suited member.",
-  "@teamLeaderHelp": {
-    "description": "Help text explaining the team leader's role"
-  },
-  "teamNoLeader": "No leader",
-  "@teamNoLeader": {
-    "description": "Option for a team with no designated leader"
-  },
-  "teamInstructionsLabel": "Operating instructions",
-  "@teamInstructionsLabel": {
-    "description": "Label for the team operating instructions field"
-  },
-  "teamInstructionsHelp": "Appended to the leader's briefing — team conventions, escalation rules, tone.",
-  "@teamInstructionsHelp": {
-    "description": "Help text for the team operating instructions field"
-  },
-  "teamInstructionsHint": "Optional",
-  "@teamInstructionsHint": {
-    "description": "Placeholder for the optional team instructions field"
-  },
-  "teamSaved": "Team saved",
-  "@teamSaved": {
-    "description": "Toast shown after saving team changes"
-  },
-  "teamMembersError": "Couldn't load members",
-  "@teamMembersError": {
-    "description": "Error shown when a team's members fail to load"
-  },
-  "teamMemberCount": "{count, plural, =0{No members} =1{1 member} other{{count} members}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Add member",
-  "@teamAddMember": {
-    "description": "Button to add a member to a team"
-  },
-  "teamAddMemberTitle": "Add members",
-  "@teamAddMemberTitle": {
-    "description": "Title of the add-member picker dialog"
-  },
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Every agent is already on this team.",
-  "@teamNoAgentsToAdd": {
-    "description": "Message when there are no more agents to add to a team"
-  },
-  "teamRemoveMember": "Remove from team",
-  "@teamRemoveMember": {
-    "description": "Tooltip for removing a member from a team"
-  },
-  "teamLeaderBadge": "Leader",
-  "@teamLeaderBadge": {
-    "description": "Badge marking the team leader in the member list"
-  },
-  "teamUnknownAgent": "Unknown agent",
-  "@teamUnknownAgent": {
-    "description": "Fallback name for a member whose agent record is missing"
-  },
-  "teamMembersEmpty": "No members yet",
-  "@teamMembersEmpty": {
-    "description": "Title of the empty state when a team has no members"
-  },
-  "teamMembersEmptyDescription": "Add agents so the leader has people to delegate to.",
-  "@teamMembersEmptyDescription": {
-    "description": "Body of the empty state when a team has no members"
-  },
-  "teamSelectPrompt": "Select a team",
-  "@teamSelectPrompt": {
-    "description": "Prompt shown when no team is selected"
-  },
-  "teamSelectPromptDescription": "Choose a team from the list, or create a new one.",
-  "@teamSelectPromptDescription": {
-    "description": "Body of the prompt shown when no team is selected"
-  },
-  "teamDeleteTitle": "Delete team?",
-  "@teamDeleteTitle": {
-    "description": "Title of the delete-team confirmation dialog"
-  },
-  "teamDeleteBody": "{name} will be deleted. Its agents are not affected.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Has a leader",
-  "@teamHasLeaderTooltip": {
-    "description": "Tooltip on the leader indicator in the team roster"
-  },
   "pipelinesNav": "Pipelines",
   "@pipelinesNav": {
     "description": "Sidebar entry for the pipelines settings screen"
@@ -5948,7 +5998,7 @@
   "@pipelinesTitle": {
     "description": "Title of the pipelines settings screen"
   },
-  "pipelinesSubtitle": "Drag-and-drop editor for the pipelines that orchestrate your agents.",
+  "pipelinesSubtitle": "Drag-and-drop editor for pipelines that chain agent runs, checks and approvals.",
   "@pipelinesSubtitle": {
     "description": "Subtitle of the pipelines settings screen"
   },
@@ -6066,10 +6116,6 @@
   "@pipelineAddTrigger": {
     "description": "Placeholder tile shown on the pipeline editor canvas when the pipeline has no triggers yet"
   },
-  "pipelineOnEvent": "On event",
-  "@pipelineOnEvent": {
-    "description": "Node library entry for a pipeline trigger that fires on a domain event"
-  },
   "nodeConfigTitle": "Node config",
   "@nodeConfigTitle": {
     "description": "Header for the node configuration panel"
@@ -6094,9 +6140,290 @@
   "@nodeConfigCallInputName": {},
   "nodeConfigCallInputValue": "Value",
   "@nodeConfigCallInputValue": {},
-  "nodeSectionTask": "Agent and prompt",
-  "@nodeSectionTask": {
-    "description": "Accordion section title in the pipeline node settings panel: the agent that runs the node and the prompt it gets"
+  "pipelineNodeSectionPrompt": "Prompt",
+  "@pipelineNodeSectionPrompt": {
+    "description": "Accordion section title in the pipeline node settings panel: the prompt the node's agent gets"
+  },
+  "pipelineAgentsSection": "Agents",
+  "@pipelineAgentsSection": {
+    "description": "Accordion section title in the settings panel of a pipeline node that runs an agent: the Agent nodes linked to it and the agent defined on the node itself"
+  },
+  "pipelineAgentsNoneLinked": "No Agent node is linked. Drag from an Agent node's port to this node's bottom edge to link one.",
+  "@pipelineAgentsNoneLinked": {
+    "description": "Empty state of the linked Agent nodes list in a pipeline node's settings"
+  },
+  "pipelineAgentsResolved": "Runs with: {model} · {skills}",
+  "@pipelineAgentsResolved": {
+    "description": "Caption under a pipeline step's linked Agent nodes: the model and skills this step will actually run with once its linked Agent nodes and its own definition are combined. 'Runs with:' is a label; the text after the colon is a list (model · skills), not part of a sentence. model is a model name or the workspace default; skills a standalone phrase such as 'every skill' or '3 skills' (the same strings as the canvas tile), never inflected",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "skills": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineAgentModelWorkspaceDefault": "workspace default model",
+  "@pipelineAgentModelWorkspaceDefault": {
+    "description": "Shown in place of a model name when a pipeline agent sets no model: the run uses the workspace default. A standalone noun phrase in the base form, lower case, shown after the label 'Runs with:'"
+  },
+  "pipelineAgentModelUnsetDefault": "Workspace default model",
+  "@pipelineAgentModelUnsetDefault": {
+    "description": "Model picker option of an agent in the pipeline editor that sets no model, so the run uses the workspace's default model."
+  },
+  "pipelineAgentModelUnsetLinked": "Model of the linked agents",
+  "@pipelineAgentModelUnsetLinked": {
+    "description": "Model picker option of an agent a pipeline node defines for itself that sets no model, so the model of the Agent nodes linked to the node applies."
+  },
+  "pipelineAgentSkillsAllShort": "every skill",
+  "@pipelineAgentSkillsAllShort": {
+    "description": "Used when a pipeline agent does not limit its skills. A standalone noun phrase in the base form, lower case, shown after '·' on the canvas tile and in the resolved line; never inside a sentence"
+  },
+  "pipelineAgentSkillsSome": "{count, plural, =0{no skills} =1{1 skill} other{{count} skills}}",
+  "@pipelineAgentSkillsSome": {
+    "description": "How many skills a pipeline agent offers. A standalone noun phrase in the base form, lower case, shown after '·' on the canvas tile and in the resolved line; never inside a sentence",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pipelineAgentDefineHere": "Define here",
+  "@pipelineAgentDefineHere": {
+    "description": "Heading of the inline agent definition in a pipeline node's settings, an alternative or addition to linked Agent nodes"
+  },
+  "pipelineAgentDefineHereHelp": "Applies on top of the linked Agent nodes: its prompt comes after theirs, its model wins, and its skills are added to theirs.",
+  "@pipelineAgentDefineHereHelp": {
+    "description": "Help text under the 'Define here' heading"
+  },
+  "pipelineAgentsNotAnAgent": "Not an Agent node of this pipeline",
+  "@pipelineAgentsNotAnAgent": {
+    "description": "Shown on a linked agent row whose id names no Agent node"
+  },
+  "pipelineAgentsMoveUp": "Move up",
+  "@pipelineAgentsMoveUp": {
+    "description": "Tooltip: move a linked Agent node earlier in the list"
+  },
+  "pipelineAgentsMoveDown": "Move down",
+  "@pipelineAgentsMoveDown": {
+    "description": "Tooltip: move a linked Agent node later in the list"
+  },
+  "pipelineAgentsOpen": "Show node",
+  "@pipelineAgentsOpen": {
+    "description": "Tooltip: select the linked node on the canvas"
+  },
+  "pipelineAgentsUnlink": "Unlink",
+  "@pipelineAgentsUnlink": {
+    "description": "Tooltip: remove the link between an Agent node and a node that runs it"
+  },
+  "pipelineAgentNodeTitle": "Agent",
+  "@pipelineAgentNodeTitle": {
+    "description": "Settings panel title of a pipeline Agent node when its type has no display name"
+  },
+  "pipelineAgentEyebrow": "Agent",
+  "@pipelineAgentEyebrow": {
+    "description": "Small label above an Agent node on the pipeline canvas"
+  },
+  "pipelineAgentDragToLink": "Drag to a node to link this agent",
+  "@pipelineAgentDragToLink": {
+    "description": "Tooltip of an Agent node's output port on the pipeline canvas"
+  },
+  "pipelineAgentTileSemantics": "Agent node {name}",
+  "@pipelineAgentTileSemantics": {
+    "description": "Screen reader label of an Agent node on the pipeline canvas",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "@pipelineAgentTileSubtitle": {
+    "description": "Second line of an Agent node on the pipeline canvas: its model and how many skills it offers",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "skills": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineAgentUsedBy": "Linked to",
+  "@pipelineAgentUsedBy": {
+    "description": "Heading of the list of nodes an Agent node is linked to"
+  },
+  "pipelineAgentUsedByNone": "No node runs this agent yet.",
+  "@pipelineAgentUsedByNone": {
+    "description": "Empty state of that list"
+  },
+  "pipelineAgentName": "Name",
+  "@pipelineAgentName": {
+    "description": "Label of an Agent node's name field"
+  },
+  "pipelineAgentNameHint": "Reviewer",
+  "@pipelineAgentNameHint": {
+    "description": "Placeholder of an Agent node's name field"
+  },
+  "pipelineAgentPrompt": "Instructions",
+  "@pipelineAgentPrompt": {
+    "description": "Label of an Agent node's instructions field"
+  },
+  "pipelineAgentPromptHelp": "Who the agent is and how it works. It comes before the prompt of each node that runs it.",
+  "@pipelineAgentPromptHelp": {
+    "description": "Help under an Agent node's instructions field"
+  },
+  "pipelineAgentPromptHint": "You review pull requests for correctness and security.",
+  "@pipelineAgentPromptHint": {
+    "description": "Placeholder of an Agent node's instructions field"
+  },
+  "pipelineAgentModel": "Model",
+  "@pipelineAgentModel": {
+    "description": "Label of an Agent node's model field"
+  },
+  "pipelineAgentSkills": "Skills",
+  "@pipelineAgentSkills": {
+    "description": "Label of an Agent node's skill checklist"
+  },
+  "pipelineAgentSkillsAll": "Offer every skill",
+  "@pipelineAgentSkillsAll": {
+    "description": "Switch in an Agent node's skill checklist: when on, the agent gets every workspace and repository skill, including ones added later"
+  },
+  "pipelineAgentSkillsAllHelp": "Includes skills added later.",
+  "@pipelineAgentSkillsAllHelp": {
+    "description": "Help next to that switch"
+  },
+  "pipelineAgentSkillsSearch": "Search skills",
+  "@pipelineAgentSkillsSearch": {
+    "description": "Placeholder of the skill search field"
+  },
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} of 1 selected} other{{selected} of {total} selected}}",
+  "@pipelineAgentSkillsCount": {
+    "description": "Count of chosen skills in an Agent node's skill checklist in the pipeline editor. selected is how many are chosen, total how many there are",
+    "placeholders": {
+      "selected": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pipelineAgentSkillsSelectAll": "Select all",
+  "@pipelineAgentSkillsSelectAll": {
+    "description": "Selects every skill shown"
+  },
+  "pipelineAgentSkillsSelectNone": "Select none",
+  "@pipelineAgentSkillsSelectNone": {
+    "description": "Clears every skill shown"
+  },
+  "pipelineAgentSkillsWorkspaceGroup": "Workspace",
+  "@pipelineAgentSkillsWorkspaceGroup": {
+    "description": "Group heading for workspace skills in the skill checklist"
+  },
+  "pipelineAgentSkillsWorkspaceEmpty": "No workspace skills installed.",
+  "@pipelineAgentSkillsWorkspaceEmpty": {
+    "description": "Empty state of the workspace skill group"
+  },
+  "pipelineAgentSkillsMissingGroup": "No longer available",
+  "@pipelineAgentSkillsMissingGroup": {
+    "description": "Group heading for chosen skills that no longer exist"
+  },
+  "pipelineIssueAgentMissing": "This node runs an agent but names none. Link an Agent node or define one here.",
+  "@pipelineIssueAgentMissing": {
+    "description": "Pipeline validation error"
+  },
+  "pipelineIssueAgentRefInvalid": "Links “{name}”, which is not an Agent node of this pipeline.",
+  "@pipelineIssueAgentRefInvalid": {
+    "description": "Pipeline validation error; name is a node name or id",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineIssueAgentNodeEmpty": "This Agent node defines nothing. Give it instructions, a model or skills.",
+  "@pipelineIssueAgentNodeEmpty": {
+    "description": "Pipeline validation error"
+  },
+  "pipelineIssueAgentNodeUnlinked": "No node runs this agent. Link it to a node that runs an agent, or remove it.",
+  "@pipelineIssueAgentNodeUnlinked": {
+    "description": "Pipeline validation warning"
+  },
+  "pipelineIssueAgentLinkMisplaced": "This node runs no agent, so it cannot link or define one.",
+  "@pipelineIssueAgentLinkMisplaced": {
+    "description": "Pipeline validation error"
+  },
+  "pipelineIssueAgentNodeWired": "An Agent node never runs in the flow. Link it to the agent input of a node instead of wiring it.",
+  "@pipelineIssueAgentNodeWired": {
+    "description": "Pipeline validation error"
+  },
+  "pipelineIssueAgentSkillInvalid": "“{ref}” is not a skill reference.",
+  "@pipelineIssueAgentSkillInvalid": {
+    "description": "Pipeline validation error; ref is the stored text",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "pipelineIssueAgentModelIncomplete": "Pick the model and its provider together.",
+  "@pipelineIssueAgentModelIncomplete": {
+    "description": "Pipeline validation error: only one of provider and model is set"
+  },
+  "pipelineIssueError": "Error",
+  "@pipelineIssueError": {
+    "description": "Screen reader prefix of a blocking pipeline issue"
+  },
+  "pipelineIssueWarning": "Warning",
+  "@pipelineIssueWarning": {
+    "description": "Screen reader prefix of a non-blocking pipeline issue"
+  },
+  "pipelineIssuesBlocking": "{count, plural, =1{1 node to fix} other{{count} nodes to fix}}",
+  "@pipelineIssuesBlocking": {
+    "description": "Header button on the pipeline editor when nodes break a rule that blocks saving or running; opens the first",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pipelineIssuesWarnings": "{count, plural, =1{1 node to check} other{{count} nodes to check}}",
+  "@pipelineIssuesWarnings": {
+    "description": "Header button on the pipeline editor when nodes have warnings only",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modelFieldOption": "{name} · {lane}",
+  "@modelFieldOption": {
+    "description": "Option in a model dropdown: the model's name and the provider lane it runs on",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "lane": {
+        "type": "String"
+      }
+    }
+  },
+  "modelFieldUnavailable": "{ref} (unavailable)",
+  "@modelFieldUnavailable": {
+    "description": "Option for a saved model no provider lists any more; ref is provider/model",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "modelFieldLabel": "Model",
+  "@modelFieldLabel": {
+    "description": "Screen reader label of a model dropdown"
   },
   "nodeSectionGoal": "Budget and contract",
   "@nodeSectionGoal": {
@@ -6211,14 +6538,6 @@
   "nodeConfigLoopItemHelp": "What each item is called in the prompt, as a double-brace placeholder. Leave empty to use item.",
   "@nodeConfigLoopItemHelp": {
     "description": "Help under the 'Item name' field of a pipeline loop node. The last word 'item' is a literal identifier and stays in English"
-  },
-  "nodeConfigAgent": "Agent",
-  "@nodeConfigAgent": {
-    "description": "Form label for the agent picker"
-  },
-  "nodeConfigAgentHint": "Pick an agent…",
-  "@nodeConfigAgentHint": {
-    "description": "Hint text in the agent picker"
   },
   "nodeConfigInputKeys": "Input keys (comma-separated)",
   "@nodeConfigInputKeys": {
@@ -6520,7 +6839,7 @@
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "No repositories in this workspace yet.",
   "ticketingProvider": "Ticketing provider",
-  "connectGitHubAndTicketing": "Connect a code host so Control Center can read your pull requests, issues and reviews. Optionally connect a ticketing provider. Credentials are held by your server, never by this machine.",
+  "connectGitHubAndTicketing": "Connect a code host so Control Center can read your pull requests, issues and reviews. Credentials are held by your server, never by this machine.",
   "triggerEventTicketAssigned": "Ticket assigned",
   "triggerEventTicketCreated": "Ticket created",
   "triggerEventTicketStatusChanged": "Ticket status changed",
@@ -6546,7 +6865,7 @@
   "triggerTicketCompletedHelp": "A ticket finishes successfully.",
   "triggerTicketFailedHelp": "An agent run failed and the ticket is marked failed.",
   "triggerTicketCancelledHelp": "A ticket is cancelled and will not continue.",
-  "triggerBudgetCrossedHelp": "A workspace or agent spend limit is crossed.",
+  "triggerBudgetCrossedHelp": "A workspace spend limit is crossed.",
   "triggerTicketAssignedHelp": "A ticket is assigned to a person, agent, or team.",
   "triggerMeetingRecordingStoppedHelp": "A meeting recording finishes.",
   "triggerSkillUpdatedHelp": "A skill is installed or updated.",
@@ -6620,8 +6939,6 @@
     }
   },
   "assignTo": "Assign to…",
-  "sectionMembers": "Members",
-  "sectionAgents": "Agents",
   "notificationsTitle": "Notifications",
   "notificationsTooltip": "Notifications",
   "notificationsEmpty": "You're all caught up",
@@ -6638,7 +6955,6 @@
   "notificationsMarkUnread": "Mark as unread",
   "notificationsEntryActions": "Notification actions",
   "markAllRead": "Mark all as read",
-  "teamsNav": "Teams",
   "noWorkspace": "No workspace",
   "selectWorkspace": "Select a workspace",
   "@selectWorkspace": {
@@ -7232,26 +7548,21 @@
   "@manageWorkspacesSubtitle": {
     "description": "Subtitle under the manage-workspaces title"
   },
-  "workspaceCount": "{count, plural, =0{No workspaces} =1{1 workspace} other{{count} workspaces}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{No repos} =1{1 repo} other{{repos} repos}} · {agents, plural, =0{0 agents} =1{1 agent} other{{agents} agents}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
+  "workspaceReposMembers": "{repos, plural, =0{No repos} =1{1 repo} other{{repos} repos}} · {members, plural, =1{1 member} other{{members} members}}",
+  "@workspaceReposMembers": {
+    "description": "Workspace list row subtitle: repository and member counts",
     "placeholders": {
       "repos": {
         "type": "int"
       },
-      "agents": {
+      "members": {
         "type": "int"
       }
     }
+  },
+  "workspaceFactMembers": "Members",
+  "@workspaceFactMembers": {
+    "description": "Workspace overview fact cell label: how many people are members of the workspace"
   },
   "identity": "Identity",
   "@identity": {
@@ -7935,55 +8246,6 @@
   "meetingToolbarHoldToStop": "Hold to stop recording",
   "meetingToolbarSemanticLabel": "Meeting recording toolbar",
   "orchestrate": "Orchestrate",
-  "orchestrationUnavailable": "Orchestration unavailable",
-  "orchestrationApprove": "Approve plan",
-  "orchestrationReject": "Reject",
-  "orchestrationCancel": "Cancel orchestration",
-  "orchestrationRolesSummary": "{count} roles — {hires} new hires",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} sub-tickets",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Estimated cost: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} sub-tickets done",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Proposed",
-  "orchestrationStatusApproved": "Approved",
-  "orchestrationStatusExecuting": "Executing",
-  "orchestrationStatusSynthesizing": "Synthesizing",
-  "orchestrationStatusCompleted": "Completed",
-  "orchestrationStatusFailed": "Failed",
-  "orchestrationStatusCancelled": "Cancelled",
   "messageFailed": "Run failed",
   "turnLimitReached": "Stopped at the turn limit — reply to continue",
   "@turnLimitReached": {
@@ -7998,8 +8260,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Silence timeout (minutes)",
-  "silenceTimeoutHint": "e.g. 15 — terminate a run after this long with no output",
   "@missingRequiredField": {
     "placeholders": {
       "field": {
@@ -8215,7 +8475,42 @@
   "generalSectionAgents": "Agents",
   "generalSectionTerminals": "Terminals",
   "generalTodosEmpty": "No todos yet",
-  "generalAgentsEmpty": "No agents running",
+  "agentsPanelStopChild": "Stop {title}",
+  "@agentsPanelStopChild": {
+    "description": "Tooltip and screen-reader label of the stop button on a child conversation's row in the Agents panel; stops its live run",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "agentMessageKindQuestion": "Question",
+  "agentMessageKindAnswer": "Answer",
+  "agentMessageKindProgress": "Progress",
+  "agentMessageKindReport": "Report",
+  "agentMessageRowSemantics": "Message from {from} to {to}",
+  "@agentMessageRowSemantics": {
+    "description": "Screen-reader label of a message between two conversations' agents in the work feed. from and to are the conversations' titles",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "Release prep"
+      },
+      "to": {
+        "type": "String",
+        "example": "Check the callers"
+      }
+    }
+  },
+  "agentMessageOpenConversation": "Open {title}",
+  "@agentMessageOpenConversation": {
+    "description": "Screen-reader label of a conversation title on an agent message row; opens that conversation (a child or the parent) in a tab",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "generalTerminalsEmpty": "No terminals open",
   "generalSectionBrowsers": "Browsers",
   "generalSectionComputers": "Computers",
@@ -8542,10 +8837,38 @@
   },
   "feedbackHelpful": "This was helpful",
   "feedbackNotHelpful": "This wasn't helpful",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
+  "@modeAgent": {
+    "description": "Name of the Agent conversation mode (a noun): the agent works on the task itself. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
   "modePlan": "Plan",
+  "@modePlan": {
+    "description": "Name of the Plan conversation mode (a noun): the agent reads and proposes a plan. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
   "modeReview": "Review",
+  "@modeReview": {
+    "description": "Name of the Review conversation mode (a noun): the agent reviews and reports. Shown wherever a conversation's mode is named"
+  },
   "modeOrchestrate": "Orchestrate",
+  "@modeOrchestrate": {
+    "description": "Name of the Orchestrate conversation mode (a noun naming the mode, not a command): the agent splits work into child conversations. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
+  "modeAgentDescription": "Works on the task itself: reads, edits files and runs commands.",
+  "@modeAgentDescription": {
+    "description": "What the Agent mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modePlanDescription": "Reads and proposes a plan for you to approve. Changes nothing until you do.",
+  "@modePlanDescription": {
+    "description": "What the Plan mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modeReviewDescription": "Reviews the work and reports findings. Changes nothing.",
+  "@modeReviewDescription": {
+    "description": "What the Review mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modeOrchestrateDescription": "Delegates the work to child conversations and supervises them. It cannot edit files or run commands itself.",
+  "@modeOrchestrateDescription": {
+    "description": "What the Orchestrate mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
   "editorTheme": "Editor theme",
   "editorThemeDescription": "Import a VS Code color theme so the embedded diff and editor match your IDE.",
   "editorThemePasteHint": "Paste the contents of a VS Code color-theme JSON file",
@@ -8818,7 +9141,6 @@
   },
   "agentResponding": "Agent responding",
   "agentFinished": "Agent finished",
-  "harnessConnectProviderForModels": "Connect a provider to see models.",
   "providerSignOut": "Sign out",
   "providerWaitingForDeviceCode": "Waiting for you to confirm the code in your browser…",
   "providerDeviceCodeHint": "Check this code matches the one shown in your browser, then approve.",
@@ -8906,8 +9228,6 @@
       }
     }
   },
-  "providerLabel": "Provider",
-  "selectProviderToLogin": "Select a provider to log in",
   "providerLoginFailed": "Login failed: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -9336,362 +9656,9 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "@planStudioTitle": {
-    "description": "Plan Studio: planStudioTitle"
-  },
-  "plansTitle": "Plans",
-  "@plansTitle": {
-    "description": "Plan Studio: plansTitle"
-  },
-  "plansSubtitle": "Active plans, plan documents and playbooks",
-  "@plansSubtitle": {
-    "description": "Plan Studio: plansSubtitle"
-  },
-  "plansActiveSection": "Active plans",
-  "@plansActiveSection": {
-    "description": "Plan Studio: plansActiveSection"
-  },
-  "plansDocumentsSection": "Plan documents",
-  "@plansDocumentsSection": {
-    "description": "Plan Studio: plansDocumentsSection"
-  },
-  "plansPlaybooksSection": "Playbooks",
-  "@plansPlaybooksSection": {
-    "description": "Plan Studio: plansPlaybooksSection"
-  },
-  "plansNoActive": "No active plans yet.",
-  "@plansNoActive": {
-    "description": "Plan Studio: plansNoActive"
-  },
-  "plansNoDocuments": "No plan documents yet.",
-  "@plansNoDocuments": {
-    "description": "Plan Studio: plansNoDocuments"
-  },
-  "plansNoPlaybooks": "No playbooks yet.",
-  "@plansNoPlaybooks": {
-    "description": "Plan Studio: plansNoPlaybooks"
-  },
-  "planNotFound": "Plan not found.",
-  "@planNotFound": {
-    "description": "Plan Studio: planNotFound"
-  },
-  "planOpenInStudio": "Open",
-  "@planOpenInStudio": {
-    "description": "Plan Studio: planOpenInStudio"
-  },
-  "planNodeTitle": "Title",
-  "@planNodeTitle": {
-    "description": "Plan Studio: planNodeTitle"
-  },
-  "planNodeDescription": "Description",
-  "@planNodeDescription": {
-    "description": "Plan Studio: planNodeDescription"
-  },
-  "planNodeDescriptionHint": "What this step should do…",
-  "@planNodeDescriptionHint": {
-    "description": "Plan Studio: planNodeDescriptionHint"
-  },
-  "planNodeApplyDescription": "Apply",
-  "@planNodeApplyDescription": {
-    "description": "Plan Studio: planNodeApplyDescription"
-  },
-  "planNodeRole": "Role",
-  "@planNodeRole": {
-    "description": "Plan Studio: planNodeRole"
-  },
-  "planNodeDependencies": "Depends on",
-  "@planNodeDependencies": {
-    "description": "Plan Studio: planNodeDependencies"
-  },
-  "planNodeDependenciesHint": "Add a dependency",
-  "@planNodeDependenciesHint": {
-    "description": "Plan Studio: placeholder on the node dependency picker"
-  },
-  "planNodeDependencyCount": "{count, plural, =1{1 dependency} other{{count} dependencies}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "No dependencies, so this runs as soon as the plan starts",
-  "@planNodeNoDependencies": {
-    "description": "Plan Studio: hint shown when a node has no dependencies"
-  },
-  "planNodeOutputSchema": "Output schema (JSON)",
-  "@planNodeOutputSchema": {
-    "description": "Plan Studio: planNodeOutputSchema"
-  },
-  "planNodeEstimate": "Estimate",
-  "@planNodeEstimate": {
-    "description": "Plan Studio: planNodeEstimate"
-  },
-  "planNodeProvenance": "Provenance",
-  "@planNodeProvenance": {
-    "description": "Plan Studio: planNodeProvenance"
-  },
-  "planNodeAlreadyExecuted": "Already executed — editing forks the plan from here.",
-  "@planNodeAlreadyExecuted": {
-    "description": "Plan Studio: planNodeAlreadyExecuted"
-  },
-  "planNewNodeTitle": "New step",
-  "@planNewNodeTitle": {
-    "description": "Plan Studio: planNewNodeTitle"
-  },
-  "planEstimateNoHistory": "No history yet",
-  "@planEstimateNoHistory": {
-    "description": "Plan Studio: planEstimateNoHistory"
-  },
-  "planEstimateBlastUnknown": "Blast radius: unknown",
-  "@planEstimateBlastUnknown": {
-    "description": "Plan Studio: planEstimateBlastUnknown"
-  },
-  "planEstimatePartial": "partial",
-  "@planEstimatePartial": {
-    "description": "Plan Studio: planEstimatePartial"
-  },
-  "planEstimateAction": "Estimate",
-  "@planEstimateAction": {
-    "description": "Plan Studio: planEstimateAction"
-  },
-  "planEstimateDuration": "Duration {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Blast radius: {files} files, {symbols} symbols",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Approve plan",
-  "@planApprove": {
-    "description": "Plan Studio: planApprove"
-  },
-  "planApproveSelectedNodes": "Approve selected",
-  "@planApproveSelectedNodes": {
-    "description": "Plan Studio: planApproveSelectedNodes"
-  },
   "planReject": "Reject",
   "@planReject": {
-    "description": "Plan Studio: planReject"
-  },
-  "planCancel": "Cancel run",
-  "@planCancel": {
-    "description": "Plan Studio: planCancel"
-  },
-  "planContinueNode": "Continue node",
-  "@planContinueNode": {
-    "description": "Plan Studio: planContinueNode"
-  },
-  "planTotalNotEstimated": "Not estimated yet",
-  "@planTotalNotEstimated": {
-    "description": "Plan Studio: planTotalNotEstimated"
-  },
-  "planBudgetExceeded": "over budget",
-  "@planBudgetExceeded": {
-    "description": "Plan Studio: planBudgetExceeded"
-  },
-  "planBudgetCeiling": "budget ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versions",
-  "@planVersionsTitle": {
-    "description": "Plan Studio: planVersionsTitle"
-  },
-  "planNoRevisions": "No revisions yet.",
-  "@planNoRevisions": {
-    "description": "Plan Studio: planNoRevisions"
-  },
-  "planDiffIdentical": "No changes.",
-  "@planDiffIdentical": {
-    "description": "Plan Studio: planDiffIdentical"
-  },
-  "planDiffGoalChanged": "Goal changed",
-  "@planDiffGoalChanged": {
-    "description": "Plan Studio: planDiffGoalChanged"
-  },
-  "planDiffBudgetChanged": "Budget changed",
-  "@planDiffBudgetChanged": {
-    "description": "Plan Studio: planDiffBudgetChanged"
-  },
-  "planDiffHeader": "Changes from v{fromRev} to v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Added {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Removed {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Changed {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Edge added: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Edge removed: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Role added: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Role removed: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Role reassigned: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plan replanned: you approved v{approved}, it is now v{current}. Review the diff before it continues.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Actual cost: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Run",
-  "@planPlaybookRun": {
-    "description": "Plan Studio: planPlaybookRun"
-  },
-  "planPlaybookDelete": "Delete playbook",
-  "@planPlaybookDelete": {
-    "description": "Plan Studio: planPlaybookDelete"
-  },
-  "planPlaybookProposed": "Plan proposed — approve it in Plan Studio.",
-  "@planPlaybookProposed": {
-    "description": "Plan Studio: planPlaybookProposed"
-  },
-  "planPlaybookAnchorTicket": "Anchor ticket",
-  "@planPlaybookAnchorTicket": {
-    "description": "Plan Studio: planPlaybookAnchorTicket"
-  },
-  "planPlaybookPickTicket": "Pick a ticket…",
-  "@planPlaybookPickTicket": {
-    "description": "Plan Studio: planPlaybookPickTicket"
-  },
-  "planPlaybookProposeRun": "Propose plan",
-  "@planPlaybookProposeRun": {
-    "description": "Plan Studio: planPlaybookProposeRun"
-  },
-  "planPlaybookRepoHint": "A repository id",
-  "@planPlaybookRepoHint": {
-    "description": "Plan Studio: planPlaybookRepoHint"
-  },
-  "planPlaybookAgentHint": "An agent id",
-  "@planPlaybookAgentHint": {
-    "description": "Plan Studio: planPlaybookAgentHint"
-  },
-  "planPlaybookRunTitle": "Run {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} params",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+    "description": "Button (a verb) on a plan card in a conversation and in the plan tab: rejects the plan; no run starts"
   },
   "@reviewStudioFilesCount": {
     "placeholders": {
@@ -9741,8 +9708,6 @@
   "cheatSheetThisScreen": "This screen",
   "cheatSheetReservedInBrowser": "Browser reserved",
   "keybindingCheatSheet": "Keyboard shortcuts",
-  "runPlaybookLabel": "Run playbook",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Undo",
   "keybindingRedo": "Redo",
   "undone": "Undone",
@@ -10374,10 +10339,6 @@
   "@planApproveAndRun": {
     "description": "Button that approves a plan and starts the work"
   },
-  "planStatusDraft": "Draft",
-  "@planStatusDraft": {
-    "description": "Plan status label: being authored"
-  },
   "planStatusProposed": "Plan",
   "@planStatusProposed": {
     "description": "Plan status label: submitted, awaiting review"
@@ -10400,6 +10361,47 @@
     "placeholders": {
       "revision": {
         "type": "int"
+      }
+    }
+  },
+  "planOpen": "Open plan",
+  "@planOpen": {
+    "description": "Action on a plan card in a conversation: opens the whole plan in a tab beside the conversation"
+  },
+  "planTabTitle": "Plan",
+  "@planTabTitle": {
+    "description": "Tab label (a noun) for a plan whose goal is still empty"
+  },
+  "planRefineTitle": "Refine the plan",
+  "@planRefineTitle": {
+    "description": "Title of the dialog where a person tells the agent what to change in its plan"
+  },
+  "planRefineHint": "What should change?",
+  "@planRefineHint": {
+    "description": "Placeholder of the field in the refine-plan dialog"
+  },
+  "planRejectTitle": "Reject the plan",
+  "@planRejectTitle": {
+    "description": "Title of the dialog that rejects a plan; no run starts"
+  },
+  "planRejectReasonHint": "Why? (optional)",
+  "@planRejectReasonHint": {
+    "description": "Placeholder of the optional reason field when rejecting a plan"
+  },
+  "planStepsHeading": "Steps",
+  "@planStepsHeading": {
+    "description": "Heading (a noun) above the numbered steps of a plan in the plan tab"
+  },
+  "planClarificationsHeading": "Clarifications",
+  "@planClarificationsHeading": {
+    "description": "Heading (a noun) above the questions the planner asked and their answers, in the plan tab"
+  },
+  "planDependsOn": "Depends on {steps}",
+  "@planDependsOn": {
+    "description": "Under a plan step: the steps it waits for",
+    "placeholders": {
+      "steps": {
+        "type": "String"
       }
     }
   },
@@ -10451,6 +10453,198 @@
   "artifactsTabLabel": "Artifacts",
   "@artifactsTabLabel": {
     "description": "Side-panel tab listing a conversation's artifacts"
+  },
+  "ideTabMemory": "Memory",
+  "@ideTabMemory": {
+    "description": "Space memory tab of the IDE sidebar. Tab name."
+  },
+  "spaceMemoryEmptyTitle": "This space has no memory yet",
+  "@spaceMemoryEmptyTitle": {
+    "description": "Space memory tab of the IDE sidebar."
+  },
+  "spaceMemoryEmptyBody": "Every run in this space reads its memory before it starts. Write down decisions, conventions and where things are, and attach the tickets and documents that matter.",
+  "@spaceMemoryEmptyBody": {
+    "description": "Space memory tab of the IDE sidebar."
+  },
+  "spaceMemoryEmptyReadOnly": "Every run in this space reads its memory before it starts. Nobody has written it yet.",
+  "@spaceMemoryEmptyReadOnly": {
+    "description": "Space memory tab of the IDE sidebar. Empty state for someone who cannot edit."
+  },
+  "spaceMemoryWrite": "Write memory",
+  "@spaceMemoryWrite": {
+    "description": "Space memory tab of the IDE sidebar. Button that opens the editor on an empty memory."
+  },
+  "spaceMemoryEdit": "Edit",
+  "@spaceMemoryEdit": {
+    "description": "Space memory tab of the IDE sidebar. Button that opens the editor."
+  },
+  "spaceMemoryEditorHint": "Decisions, conventions, where things are, open questions…",
+  "@spaceMemoryEditorHint": {
+    "description": "Space memory tab of the IDE sidebar. Editor placeholder."
+  },
+  "spaceMemoryUpdatedBy": "Updated by {name} {time}",
+  "@spaceMemoryUpdatedBy": {
+    "description": "Space memory tab of the IDE sidebar. Who saved last and when; time is a relative time such as '5 minutes ago'.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} of 1 character} other{{count} of {limit} characters}}",
+  "@spaceMemoryCharacterCount": {
+    "description": "Space memory tab of the IDE sidebar. Length of the draft against the limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "limit": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spaceMemoryTooLong": "{over, plural, =1{1 character over the limit. Keep the memory short and attach a document for longer material.} other{{over} characters over the limit. Keep the memory short and attach a document for longer material.}}",
+  "@spaceMemoryTooLong": {
+    "description": "Space memory tab of the IDE sidebar.",
+    "placeholders": {
+      "over": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spaceMemoryReadOnly": "You can read this memory but not change it.",
+  "@spaceMemoryReadOnly": {
+    "description": "Space memory tab of the IDE sidebar."
+  },
+  "spaceMemoryConflictTitle": "The memory changed while you were editing",
+  "@spaceMemoryConflictTitle": {
+    "description": "Space memory tab of the IDE sidebar. Conflict banner title."
+  },
+  "spaceMemoryConflictBody": "Compare the saved version with your draft, then load the saved version or save your draft over it.",
+  "@spaceMemoryConflictBody": {
+    "description": "Space memory tab of the IDE sidebar. Conflict banner body."
+  },
+  "spaceMemoryConflictLatest": "Saved version",
+  "@spaceMemoryConflictLatest": {
+    "description": "Space memory tab of the IDE sidebar. Heading of the server's current text in the conflict view."
+  },
+  "spaceMemoryConflictDraft": "Your draft",
+  "@spaceMemoryConflictDraft": {
+    "description": "Space memory tab of the IDE sidebar. Heading of the person's unsaved text in the conflict view."
+  },
+  "spaceMemoryConflictReload": "Load saved version",
+  "@spaceMemoryConflictReload": {
+    "description": "Space memory tab of the IDE sidebar. Discards the draft."
+  },
+  "spaceMemoryConflictOverwrite": "Save my draft over it",
+  "@spaceMemoryConflictOverwrite": {
+    "description": "Space memory tab of the IDE sidebar. Saves the draft on top of the newer version."
+  },
+  "spaceMemoryAttachmentsTitle": "Attached",
+  "@spaceMemoryAttachmentsTitle": {
+    "description": "Space memory tab of the IDE sidebar. Heading of the attached tickets and documents."
+  },
+  "spaceMemoryAttachmentsCount": "{count} of {limit}",
+  "@spaceMemoryAttachmentsCount": {
+    "description": "Space memory tab of the IDE sidebar. How many attachments the memory holds against its limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "limit": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spaceMemoryAttachmentsEmpty": "Attach the tickets and documents every run in this space should know about.",
+  "@spaceMemoryAttachmentsEmpty": {
+    "description": "Space memory tab of the IDE sidebar."
+  },
+  "spaceMemoryAttach": "Attach",
+  "@spaceMemoryAttach": {
+    "description": "Space memory tab of the IDE sidebar. Opens the picker of tickets and documents."
+  },
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{The memory holds at most 1 attachment. Remove it to attach another.} other{The memory holds at most {limit} attachments. Remove one to attach another.}}",
+  "@spaceMemoryAttachmentsFull": {
+    "description": "Space memory tab of the IDE sidebar.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spaceMemoryAttachmentNotReadable": "Not readable for you",
+  "@spaceMemoryAttachmentNotReadable": {
+    "description": "Space memory tab of the IDE sidebar. An attachment the person may not open."
+  },
+  "spaceMemoryAttachmentMissing": "Deleted or in the trash",
+  "@spaceMemoryAttachmentMissing": {
+    "description": "Space memory tab of the IDE sidebar. An attachment whose ticket or document is gone."
+  },
+  "spaceMemoryKindTicket": "Ticket",
+  "@spaceMemoryKindTicket": {
+    "description": "Space memory tab of the IDE sidebar. Kind of an attachment."
+  },
+  "spaceMemoryKindDocument": "Document",
+  "@spaceMemoryKindDocument": {
+    "description": "Space memory tab of the IDE sidebar. Kind of an attachment."
+  },
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "@spaceMemoryAttachmentLabel": {
+    "description": "Space memory tab of the IDE sidebar. Chip text: an attachment's title and its state.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceMemoryPickerTitle": "Attach to the space memory",
+  "@spaceMemoryPickerTitle": {
+    "description": "Space memory tab of the IDE sidebar. Picker dialog title."
+  },
+  "spaceMemoryPickerSearch": "Search tickets and documents",
+  "@spaceMemoryPickerSearch": {
+    "description": "Space memory tab of the IDE sidebar. Picker search field."
+  },
+  "spaceMemoryPickerTickets": "Tickets",
+  "@spaceMemoryPickerTickets": {
+    "description": "Space memory tab of the IDE sidebar. Picker section heading."
+  },
+  "spaceMemoryPickerDocuments": "Documents",
+  "@spaceMemoryPickerDocuments": {
+    "description": "Space memory tab of the IDE sidebar. Picker section heading."
+  },
+  "spaceMemoryPickerNoMatches": "Nothing matches",
+  "@spaceMemoryPickerNoMatches": {
+    "description": "Space memory tab of the IDE sidebar. Picker section with no results."
+  },
+  "spaceMemoryPickerAttached": "Attached",
+  "@spaceMemoryPickerAttached": {
+    "description": "Space memory tab of the IDE sidebar. Marks a picker row that is already attached."
+  },
+  "spaceMemoryRefusalConflict": "The memory changed since you opened it. Load the saved version and try again.",
+  "@spaceMemoryRefusalConflict": {
+    "description": "Space memory tab of the IDE sidebar. Refusal: a save over an older version."
+  },
+  "spaceMemoryRefusalTooLong": "The memory is too long. Keep it short and attach a document for longer material.",
+  "@spaceMemoryRefusalTooLong": {
+    "description": "Space memory tab of the IDE sidebar. Refusal: text over the limit."
+  },
+  "spaceMemoryRefusalAttachmentsFull": "The memory already holds as many attachments as it can. Remove one first.",
+  "@spaceMemoryRefusalAttachmentsFull": {
+    "description": "Space memory tab of the IDE sidebar. Refusal: attachment limit reached."
   },
   "artifactsEmptyTitle": "No artifacts yet",
   "@artifactsEmptyTitle": {
@@ -10690,7 +10884,6 @@
   "obsRangeLast30d": "Last 30 days",
   "obsRangeAll": "All time",
   "obsAddFilter": "Add filter",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Model",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Role",
@@ -10714,15 +10907,21 @@
   "obsLegendRuns": "Runs",
   "obsLegendErrors": "Errors",
   "obsAgentsTitle": "Agents",
-  "obsShowAllAgents": "Show all {count} agents",
-  "@obsShowAllAgents": {
+  "obsShowFewerConversations": "Show fewer",
+  "@obsShowFewerConversations": {
+    "description": "Button (a verb phrase) under the conversations list in the Insights tab: collapses it back to the first rows"
+  },
+  "obsConversationsTitle": "Conversations",
+  "obsShowAllConversations": "{count, plural, =1{Show 1 conversation} other{Show all {count} conversations}}",
+  "@obsShowAllConversations": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "obsShowFewerAgents": "Show fewer",
+  "obsColConversation": "Conversation",
+  "obsFilterConversation": "Conversation",
   "obsRunsTitle": "Runs",
   "obsNoRunsInRange": "No runs in this range",
   "obsColTime": "Time",
@@ -10740,7 +10939,6 @@
   "obsStatusRunning": "Running",
   "obsStatusCompleted": "Completed",
   "obsStatusError": "Error",
-  "obsRosterLoadError": "Couldn't load the agent roster.",
   "obsRosterEmpty": "No agents yet",
   "obsRosterEmptyDescription": "Dispatch an agent and it will appear here live — status, current tool, tokens, cost.",
   "obsKillAgent": "Kill agent",
@@ -10748,18 +10946,21 @@
   "obsCostByRoleTitle": "Cost by role",
   "obsCostByRoleSubtitle": "Where this workspace spends, by agent role",
   "obsRoleMain": "Main",
-  "obsRoleSubagents": "Subagents",
-  "obsRoleAdvisor": "Advisor",
-  "obsRoleCaption": "Main: {main} · subagents: {sub} · advisor: {advisor}",
-  "@obsRoleCaption": {
+  "@obsRoleMain": {
+    "description": "Cost-by-role bar label (a noun) in the Insights tab: runs of top-level conversations"
+  },
+  "obsRoleSubagents": "Sub-agents",
+  "@obsRoleSubagents": {
+    "description": "Cost-by-role bar label (a noun) in the Insights tab: runs in child conversations and the sub-agents a harness starts inside a run"
+  },
+  "obsRoleSplitCaption": "Main: {main} · sub-agents: {sub}",
+  "@obsRoleSplitCaption": {
+    "description": "Caption under the cost-by-role bars: what top-level runs and subagent runs (child conversations and a lane's own subagents) cost",
     "placeholders": {
       "main": {
         "type": "String"
       },
       "sub": {
-        "type": "String"
-      },
-      "advisor": {
         "type": "String"
       }
     }
@@ -10934,8 +11135,6 @@
     }
   },
   "obsAgentStatusIdle": "Idle",
-  "obsAgentStatusParked": "Parked",
-  "obsAgentStatusAborted": "Aborted",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "No checks have run on this commit.",
   "@noChecksOnCommit": {
@@ -11687,6 +11886,15 @@
   "@reviewFindingResolveHint": {
     "description": "Locale string for reviewFindingResolveHint"
   },
+  "reviewConfirmerLabel": "Reviewer {number}",
+  "@reviewConfirmerLabel": {
+    "description": "Badge on a PR review finding: one of the reviewers that confirmed it, numbered in confirmation order",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "reviewFindingDismiss": "Dismiss",
   "@reviewFindingDismiss": {
     "description": "Locale string for reviewFindingDismiss"
@@ -11818,6 +12026,111 @@
   "settingsWorkspaceAdminOnly": "Only workspace admins can change these.",
   "@settingsWorkspaceAdminOnly": {
     "description": "Locale string for settingsWorkspaceAdminOnly"
+  },
+  "settingsModelsTitle": "Models",
+  "@settingsModelsTitle": {
+    "description": "Settings page title: the workspace's default model and its model for short tasks"
+  },
+  "settingsModelsDescription": "The model and effort a run gets when nothing names one, and the model short tasks use.",
+  "@settingsModelsDescription": {
+    "description": "Subtitle of the Models settings page"
+  },
+  "settingsModelsDefaultTitle": "Default model",
+  "@settingsModelsDefaultTitle": {
+    "description": "Card title on the Models settings page"
+  },
+  "settingsModelsDefaultDescription": "Conversations, pipeline nodes and schedules that name no model run with this one. A conversation can change it at any time.",
+  "@settingsModelsDefaultDescription": {
+    "description": "Card description on the Models settings page"
+  },
+  "settingsModelsDefaultUnset": "Not set",
+  "@settingsModelsDefaultUnset": {
+    "description": "Unset choice of the default model select"
+  },
+  "settingsModelsDefaultMissing": "With no default, a run that names no model is refused until someone picks one.",
+  "@settingsModelsDefaultMissing": {
+    "description": "Note under an unset default model"
+  },
+  "settingsModelsSmallTaskTitle": "Model for short tasks",
+  "@settingsModelsSmallTaskTitle": {
+    "description": "Card title on the Models settings page: the model used for titles, summaries and other short tasks"
+  },
+  "settingsModelsSmallTaskDescription": "Titles, summaries and other short tasks use this model. Automatic picks a fast model from the default model's provider.",
+  "@settingsModelsSmallTaskDescription": {
+    "description": "Card description on the Models settings page"
+  },
+  "settingsModelsSmallTaskAutomatic": "Automatic",
+  "@settingsModelsSmallTaskAutomatic": {
+    "description": "Unset choice of the short-task model select: the server picks a fast model"
+  },
+  "workspaceBudgetTitle": "Monthly budget",
+  "@workspaceBudgetTitle": {
+    "description": "Card title on Settings → Models: the workspace's monthly spending limit"
+  },
+  "workspaceBudgetDescription": "The most this workspace's runs may cost in one calendar month, counted in UTC.",
+  "@workspaceBudgetDescription": {
+    "description": "Card description of the monthly budget on Settings → Models"
+  },
+  "workspaceBudgetSpentOf": "{spent} spent of {limit} this month ({percent}%)",
+  "@workspaceBudgetSpentOf": {
+    "description": "This month's spend against the workspace limit; spent and limit are formatted amounts",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "workspaceBudgetSpentNoLimit": "{spent} spent this month. No limit is set.",
+  "@workspaceBudgetSpentNoLimit": {
+    "description": "This month's spend of a workspace without a limit; spent is a formatted amount",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "workspaceBudgetLimitLabel": "Monthly limit",
+  "@workspaceBudgetLimitLabel": {
+    "description": "Label of the field holding the monthly limit in whole US dollars"
+  },
+  "workspaceBudgetLimitInvalid": "Enter an amount above zero, up to {max}.",
+  "@workspaceBudgetLimitInvalid": {
+    "description": "Error under the monthly limit field; max is a formatted amount",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "workspaceBudgetSave": "Save limit",
+  "@workspaceBudgetSave": {
+    "description": "Button: store the monthly limit"
+  },
+  "workspaceBudgetRemove": "Remove limit",
+  "@workspaceBudgetRemove": {
+    "description": "Button: remove the monthly limit so the workspace has none"
+  },
+  "workspaceBudgetHardStopTitle": "Hold unattended runs at the limit",
+  "@workspaceBudgetHardStopTitle": {
+    "description": "Switch on the monthly budget card: whether reaching the limit holds runs"
+  },
+  "workspaceBudgetHardStopDescription": "When this month's spend reaches the limit, runs that start without someone typing (schedules, goals, pull request replies, reports from child conversations) wait up to 7 days for a higher limit or the next month, and agents cannot start child conversations. Runs already going finish, and a message a person sends still starts a run. When off, reaching the limit only records a warning.",
+  "@workspaceBudgetHardStopDescription": {
+    "description": "What the hold at the monthly limit stops and what it leaves running"
+  },
+  "workspaceBudgetBlockedTitle": "The monthly limit is reached",
+  "@workspaceBudgetBlockedTitle": {
+    "description": "Alert title on the monthly budget card when the limit blocks runs"
+  },
+  "workspaceBudgetBlockedBody": "Unattended runs are waiting and agents cannot start child conversations. Raise or remove the limit to let them go, or wait for the next month.",
+  "@workspaceBudgetBlockedBody": {
+    "description": "Alert body on the monthly budget card when the limit blocks runs"
   },
   "chatMyAccountsTitle": "Linked chat accounts",
   "@chatMyAccountsTitle": {
@@ -12090,6 +12403,50 @@
   "@audioDevicesSection": {
     "description": "Section card: the microphone and soundscape output device pickers on You → Audio"
   },
+  "inputProfileSection": "Input profile",
+  "@inputProfileSection": {
+    "description": "Section card on You → Audio: how the microphone is processed before speech is transcribed"
+  },
+  "inputProfileVoiceIsolation": "Voice isolation",
+  "@inputProfileVoiceIsolation": {
+    "description": "Input profile option: echo cancellation and noise suppression both on"
+  },
+  "inputProfileVoiceIsolationHint": "Your voice in front. Music, video and other sound around you are turned down before dictation and meetings are transcribed.",
+  "@inputProfileVoiceIsolationHint": {
+    "description": "Explains the Voice isolation input profile"
+  },
+  "inputProfileStudio": "Studio",
+  "@inputProfileStudio": {
+    "description": "Input profile option: the microphone with no processing"
+  },
+  "inputProfileStudioHint": "The microphone as it is, with no processing. For a quiet room, or a microphone that already cleans its own sound.",
+  "@inputProfileStudioHint": {
+    "description": "Explains the Studio input profile"
+  },
+  "inputProfileCustom": "Custom",
+  "@inputProfileCustom": {
+    "description": "Input profile option: the user picks echo cancellation and noise suppression separately"
+  },
+  "inputProfileCustomHint": "Choose the processing yourself.",
+  "@inputProfileCustomHint": {
+    "description": "Explains the Custom input profile; the two switches follow it"
+  },
+  "inputProfileEchoCancellation": "Echo cancellation",
+  "@inputProfileEchoCancellation": {
+    "description": "Switch under the Custom input profile"
+  },
+  "inputProfileEchoCancellationHint": "Takes what this computer is playing out of the microphone, so a video or a call is not written down as you.",
+  "@inputProfileEchoCancellationHint": {
+    "description": "Explains the echo cancellation switch"
+  },
+  "inputProfileNoiseSuppression": "Noise suppression",
+  "@inputProfileNoiseSuppression": {
+    "description": "Switch under the Custom input profile"
+  },
+  "inputProfileNoiseSuppressionHint": "Turns down sound that is not your voice before it is transcribed.",
+  "@inputProfileNoiseSuppressionHint": {
+    "description": "Explains the noise suppression switch"
+  },
   "voiceInputBehaviorSection": "Dictation and meetings",
   "@voiceInputBehaviorSection": {
     "description": "Section card: dictation/meeting toggles on You → Voice input"
@@ -12204,20 +12561,12 @@
       }
     }
   },
-  "selectAgents": "Select agents",
-  "@selectAgents": {
-    "description": "Hint for the multi-select that attaches agents to a skill"
-  },
   "newConversation": "New conversation",
   "untitledConversation": "Untitled conversation",
   "conversationTitleOptionalHint": "Optional — leave empty and the title model names it automatically",
   "contentSynthesizerUnavailable": "The Content synthesizer agent is missing or has no working runner",
   "@contentSynthesizerUnavailable": {
     "description": "Shown when a side question, handoff, goal interview or title suggestion cannot run because the workspace's Content synthesizer agent is missing or its runner cannot run (\"Content synthesizer\" is the agent's literal name and stays untranslated)"
-  },
-  "conversationNeedsAgent": "Mention an agent with @ to start this conversation",
-  "@conversationNeedsAgent": {
-    "description": "Composer placeholder and warning toast in a conversation with no agent in it: nothing runs until an agent is @mentioned"
   },
   "conversationTitleGenerate": "Generate",
   "@conversationTitleGenerate": {
@@ -12390,9 +12739,9 @@
   "@contextSegmentDeferredTools": {
     "description": "Context breakdown category: tools listed by name only, whose schemas load on first use"
   },
-  "contextSegmentSubagents": "Subagent definitions",
+  "contextSegmentSubagents": "Child conversations",
   "@contextSegmentSubagents": {
-    "description": "Context breakdown category: the subagent profiles the task tool can spawn"
+    "description": "Context breakdown category: the rules for starting child conversations and the list of this conversation's children"
   },
   "contextSegmentMemory": "Memory",
   "@contextSegmentMemory": {
@@ -12982,8 +13331,6 @@
   "accountPoolMoveUp": "Move up",
   "accountPoolMoveDown": "Move down",
   "accountPoolUsingAll": "Nothing attached yet — every account is used, in this order.",
-  "accountPoolInheriting": "Inheriting the workspace's accounts.",
-  "accountPoolResetToWorkspace": "Reset to the workspace's accounts",
   "accountPoolCoolingOff": "out of quota until {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -13003,18 +13350,6 @@
     }
   },
   "providerSignedInAccount": "signed-in account",
-  "agentAccountsTab": "Accounts",
-  "agentClaudeAccountsNoticeTitle": "Multiple Claude Code accounts",
-  "agentClaudeAccountsNoticeBody": "This runner signs in as one of the {count} Claude Code accounts on this host. Pick which one, or rotate between them, in the Accounts tab.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Which accounts this agent's runs use. Each block starts out inheriting the workspace's choice.",
-  "agentAccountsNothingToRotate": "Nothing to rotate — connect a second account or key first.",
   "failedToPostReply": "Could not post the reply: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -13301,61 +13636,6 @@
   "@editSpaceReposWarning": {
     "description": "Caption in the repository dialog explaining that an added repository is checked out into the space and a removed one loses its folder"
   },
-  "agentSectionIdentity": "Identity",
-  "@agentSectionIdentity": {
-    "description": "Section heading for the agent form block holding name, title, reporting line and prompt."
-  },
-  "agentSectionRuntime": "Runtime",
-  "@agentSectionRuntime": {
-    "description": "Section heading for the agent form block holding adapter, model and limits."
-  },
-  "agentSectionGuardrails": "Guardrails",
-  "@agentSectionGuardrails": {
-    "description": "Section heading for the agent form block holding the identity check and sandbox permissions."
-  },
-  "orgChartReportCount": "{count, plural, =1{1 report} other{{count} reports}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Filter teams…",
-  "@teamsFilterHint": {
-    "description": "Placeholder in the teams rail search field"
-  },
-  "teamsSummaryWithLeader": "With a leader",
-  "@teamsSummaryWithLeader": {
-    "description": "Summary strip fact: how many teams have a leader assigned"
-  },
-  "teamCountLabel": "{count, plural, =0{No teams} =1{1 team} other{{count} teams}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Deleting {name} removes its profile, its skill links and its run history. This cannot be undone.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Reset to default",
-  "@resetToDefault": {
-    "description": "Button that stages a built-in agent’s seeded title, persona and skills back onto the form"
-  },
-  "newAgent": "New agent",
-  "@newAgent": {
-    "description": "Create an agent: the empty state's button, and the accessible name of the roster's New button"
-  },
   "newSkill": "New skill",
   "@newSkill": {
     "description": "Create a skill: the editor's heading for an unsaved skill, and the accessible name of the rail's New button"
@@ -13635,22 +13915,6 @@
   "exportFailed": "Couldn't write the export",
   "@exportFailed": {
     "description": "Toast when an export could not be written."
-  },
-  "contextCommandNoAgent": "No agent in this conversation, so there is no context window to open",
-  "@contextCommandNoAgent": {
-    "description": "Toast when /context runs in a space with no agent."
-  },
-  "contextCommandNoSuchAgent": "No agent named “{name}” in this conversation. Try: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
   },
   "dumpCopied": "Transcript copied to the clipboard",
   "@dumpCopied": {
@@ -14261,64 +14525,9 @@
   "@accountPoolClear": {
     "description": "Button that clears an account rotation list"
   },
-  "selectModel": "Select model",
-  "@selectModel": {
-    "description": "Title of the model browser dialog and hint of the model picker field"
-  },
-  "allModels": "All models",
-  "@allModels": {
-    "description": "Model browser rail item that clears the provider filter"
-  },
   "noModelsMatchSearch": "No models match your search",
   "@noModelsMatchSearch": {
     "description": "Model browser footer when the search matches nothing"
-  },
-  "useCustomModelId": "Use “{id}”",
-  "@useCustomModelId": {
-    "description": "Model browser row offering the raw search text as a custom model id",
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Free",
-  "@modelFree": {
-    "description": "Price shown for a model with zero cost on both lanes"
-  },
-  "modelOutputTokens": "{tokens} output",
-  "@modelOutputTokens": {
-    "description": "Compact output-token ceiling, e.g. '131k output'",
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} in / {output} out per 1M tokens",
-  "@modelPricePerMTokens": {
-    "description": "Model price breakdown, e.g. '$1.40 in / $4.40 out per 1M tokens'",
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Reasoning effort: {levels}",
-  "@modelEffortLevels": {
-    "description": "The reasoning effort levels a model accepts, e.g. 'Reasoning effort: Low · Medium'",
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Supports reasoning effort",
-  "@modelSupportsReasoning": {
-    "description": "Tooltip on the icon marking a model with a reasoning-effort control"
   },
   "profileTeamMembers": "Members: {count}",
   "@profileTeamMembers": {
@@ -15576,7 +15785,7 @@
   "@transcriptClaudeSignInExpiredTitle": {
     "description": "Title of the notice in a turn that failed because its Claude Code account stopped authenticating"
   },
-  "transcriptClaudeSignInExpiredBody": "The run stopped because its account no longer authenticates. Sign in again, then retry the turn.",
+  "transcriptClaudeSignInExpiredBody": "The run stopped because no Claude Code account is signed in, or its sign-in no longer works. Sign in under Settings → Server → Model providers, then retry the turn.",
   "@transcriptClaudeSignInExpiredBody": {
     "description": "Body of the notice in a turn that failed because its Claude Code account stopped authenticating"
   },
@@ -15584,7 +15793,7 @@
   "@transcriptSignInExpiredTitle": {
     "description": "Title of the notice in a turn that failed because its model provider credential stopped working"
   },
-  "transcriptSignInExpiredBody": "The run stopped because its provider credential no longer works. Reconnect it in Settings → Providers, then retry the turn.",
+  "transcriptSignInExpiredBody": "The run stopped because its provider credential no longer works. Reconnect it in Settings → Server → Model providers, then retry the turn.",
   "@transcriptSignInExpiredBody": {
     "description": "Body of the notice in a turn that failed because its model provider credential stopped working"
   },
@@ -17431,6 +17640,18 @@
   "@onboardingStepSignIn": {
     "description": "Onboarding progress label: choose sign-in apps"
   },
+  "onboardingStepTickets": "Tickets",
+  "@onboardingStepTickets": {
+    "description": "Onboarding progress label: choose where the workspace's tickets live"
+  },
+  "onboardingTicketsTitle": "Where do your tickets live?",
+  "@onboardingTicketsTitle": {
+    "description": "Onboarding step title: choose the workspace's ticketing provider"
+  },
+  "onboardingTicketsSubtitle": "Keep tickets in Control Center, or work on the ones your team already has in Linear. With Linear, sign in so what you do there is done as you. You can change this later in Settings → Workspace → Integrations.",
+  "@onboardingTicketsSubtitle": {
+    "description": "Onboarding step subtitle: choose the workspace's ticketing provider; Linear is a product name, the arrow path names a settings page"
+  },
   "onboardingConnectTitle": "Choose how people sign in",
   "@onboardingConnectTitle": {
     "description": "Onboarding step title: choose sign-in apps"
@@ -18648,6 +18869,18 @@
   "onboardingYouSubtitle": "Your username is how people mention you and how your work is labeled. You can change it and your display name later in Settings → You → Profile.",
   "@onboardingYouSubtitle": {
     "description": "Lead of the onboarding 'You' step. 'Settings → You → Profile' must match the nav labels settingsScopeYou and accountProfileTitle"
+  },
+  "onboardingWorkspaceSubtitle": "Name your first workspace: a project, a team or an initiative. You can add a logo now and link repositories later in Settings → Workspace → Repositories.",
+  "@onboardingWorkspaceSubtitle": {
+    "description": "Lead of the onboarding step that creates the first workspace. 'Settings → Workspace → Repositories' must match the nav labels settingsScopeWorkspace and repositories"
+  },
+  "onboardingSandboxSubtitle": "Agents run inside a sandbox, so they cannot touch the rest of your machine. You can skip this now and turn it on later in Settings → Server → Sandbox.",
+  "@onboardingSandboxSubtitle": {
+    "description": "Lead of the onboarding step that turns on sandboxed agent execution. 'Settings → Server → Sandbox' must match the nav labels settingsScopeServer and settingsSandboxLabel"
+  },
+  "onboardingVoiceSubtitle": "Pick a speech model and install it to dictate messages into the composer. Parakeet TDT v3, the recommended model, is fast and multilingual, and it runs on your server. You can skip this and turn it on later in Settings → Server → Voice & meeting models.",
+  "@onboardingVoiceSubtitle": {
+    "description": "Lead of the last onboarding step, which installs the server's speech-to-text model. 'Parakeet TDT v3' is a product name, never translated. 'Settings → Server → Voice & meeting models' must match the nav labels settingsScopeServer and settingsVoiceModels"
   },
   "signInErrorAccountAlreadyBound": "This {provider} account is already connected to another person on this server. Sign in with a different {provider} account.",
   "@signInErrorAccountAlreadyBound": {
@@ -19935,6 +20168,26 @@
   "@mcpServerHeadersLabel": {
     "description": "Heading of the HTTP headers sent to a remote MCP server"
   },
+  "mcpServerOauthClientTitle": "OAuth client",
+  "@mcpServerOauthClientTitle": {
+    "description": "Heading of the optional group in the MCP server editor where a pre-registered OAuth client id and secret are entered."
+  },
+  "mcpServerOauthClientDescription": "Only for a server that signs in no client but one registered with it in advance. Leave it empty and Control Center registers itself.",
+  "@mcpServerOauthClientDescription": {
+    "description": "Explains when the OAuth client id and secret of an MCP server are needed."
+  },
+  "mcpServerOauthClientSecretStored": "A secret is stored. Enter a new one to replace it.",
+  "@mcpServerOauthClientSecretStored": {
+    "description": "Helper under the client secret field when the MCP server already holds a secret that is never shown."
+  },
+  "mcpServerOauthClientInvalid": "Enter a client id with no spaces. A client secret needs a client id.",
+  "@mcpServerOauthClientInvalid": {
+    "description": "Error under the OAuth client id field of an MCP server."
+  },
+  "mcpServerRegistrationRefused": "This server only signs in clients registered with it in advance. Edit the server and enter an OAuth client id.",
+  "@mcpServerRegistrationRefused": {
+    "description": "Shown when a browser sign-in to an MCP server could not start because the server refused to register Control Center as an OAuth client."
+  },
   "mcpServerSecretsDescription": "Values are stored as secrets and never shown again.",
   "@mcpServerSecretsDescription": {
     "description": "Note under the environment variables / headers heading: values are write-only"
@@ -20417,6 +20670,104 @@
   "@codeModeRefusedUnknownSetting": {
     "description": "Error: the server refused a code mode setting it does not know"
   },
+  "runsPageTitle": "Runs",
+  "@runsPageTitle": {
+    "description": "Page title: every agent run of the workspace, newest first"
+  },
+  "runsPageSubtitle": "Every agent run in this workspace, newest first: what it ran on, how it ended and its logs.",
+  "runsFilterSpace": "Space",
+  "runsFilterConversation": "Conversation",
+  "@runsFilterConversation": {
+    "description": "Label (a noun) of the Runs page filter by conversation"
+  },
+  "runsFilterRole": "Role",
+  "@runsFilterRole": {
+    "description": "Label (a noun) of the Runs page filter by run role (the conversation's agent or a checker)"
+  },
+  "runsFilterChildrenOf": "Children of {title}",
+  "@runsFilterChildrenOf": {
+    "description": "Runs page conversation filter option: the runs of every child conversation of this conversation",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "runsFilterModel": "Model",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "How it ended",
+  "runsFilterAll": "All",
+  "runsFilterClear": "Clear filters",
+  "runsEmpty": "No runs match",
+  "runsEmptyDescription": "Runs appear here as soon as an agent starts working.",
+  "runsLoadOlder": "Load older runs",
+  "@runsLoadOlder": {
+    "description": "Button at the end of the Runs list: fetch the next page of older runs"
+  },
+  "runsAllLoaded": "No older runs",
+  "@runsAllLoaded": {
+    "description": "Caption at the end of the Runs list once every matching run is loaded"
+  },
+  "runsLoadOlderFailed": "Older runs could not be loaded: {reason}",
+  "@runsLoadOlderFailed": {
+    "description": "Error at the end of the Runs list when the next page fails; reason is the failure message",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "runsRowLabel": "Run in {conversation}, {status}, started {started}",
+  "@runsRowLabel": {
+    "description": "Screen-reader label of a row in the Runs list: the conversation that ran it (a child conversation as parent › child), its state and when it started",
+    "placeholders": {
+      "conversation": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "started": {
+        "type": "String"
+      }
+    }
+  },
+  "runsDurationRunning": "Running",
+  "runEndCompleted": "Completed",
+  "runEndError": "Failed",
+  "runEndStoppedByUser": "Stopped by a person",
+  "runEndBudget": "Budget reached",
+  "runEndSilence": "Went silent",
+  "runEndUsageLimit": "Usage limit",
+  "runEndServerStopped": "Server stopped",
+  "runEndArchived": "Stopped: its conversation was archived",
+  "@runEndArchived": {
+    "description": "How a run ended (runs list filter and run detail): the server stopped it because its conversation, or that conversation's tree or space, was archived. A system stop, not a failure"
+  },
+  "runDetailBack": "All runs",
+  "runDetailNotFound": "This run is not available",
+  "runDetailStarted": "Started",
+  "runDetailEnded": "Ended",
+  "runDetailDuration": "Duration",
+  "runDetailModel": "Model",
+  "runDetailEndReason": "How it ended",
+  "runDetailConversation": "Conversation",
+  "runDetailOpenConversation": "Open conversation",
+  "runDetailError": "Error",
+  "runDetailSummary": "Summary",
+  "runDetailParent": "Started by",
+  "runDetailChildren": "Runs it started",
+  "runDetailTranscript": "Transcript",
+  "runDetailRawLog": "Raw log",
+  "runDetailLogPath": "Log file",
+  "runDetailCopyLogPath": "Copy log path",
+  "runDetailNoLog": "This run wrote no log",
+  "runDetailLogTrimmed": "Older lines were trimmed by the server",
+  "runDetailLogFailed": "The log could not be read",
+  "runDetailRecord": "Run",
+  "agentsPanelViewLogs": "View logs",
+  "observabilityRunsButton": "Runs",
+  "paletteRuns": "Agent runs",
   "codeExecutionsTitle": "Code executions",
   "@codeExecutionsTitle": {
     "description": "Page title: the scripts agents ran in this workspace"
@@ -20458,10 +20809,6 @@
   "@codeExecutionsScopeConversation": {
     "description": "Shown when the list is limited to one conversation"
   },
-  "codeExecutionsScopeAgent": "Scripts by one agent",
-  "@codeExecutionsScopeAgent": {
-    "description": "Shown when the list is limited to one agent"
-  },
   "codeExecutionsShowAll": "Show all",
   "@codeExecutionsShowAll": {
     "description": "Button: drops the run, conversation or agent limit from the list"
@@ -20502,10 +20849,6 @@
   "@codeExecutionFactCalls": {
     "description": "Record fact label: how many tool calls the script made"
   },
-  "codeExecutionFactAgent": "Agent",
-  "@codeExecutionFactAgent": {
-    "description": "Record fact label: the agent that ran the script"
-  },
   "codeExecutionFactSurface": "Ran through",
   "@codeExecutionFactSurface": {
     "description": "Record fact label: which part of the system ran the script"
@@ -20533,10 +20876,6 @@
   "codeExecutionRunScripts": "Scripts in this run",
   "@codeExecutionRunScripts": {
     "description": "Button: the list limited to this script's run"
-  },
-  "codeExecutionAgentScripts": "Scripts by this agent",
-  "@codeExecutionAgentScripts": {
-    "description": "Button: the list limited to this script's agent"
   },
   "codeExecutionScript": "Script",
   "@codeExecutionScript": {
@@ -20752,12 +21091,17 @@
   "@wakeOriginWatch": {
     "description": "Origin chip on a waiting wake: a watch on something fired it"
   },
-  "wakeOriginReplyFrom": "Reply from {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Reply from the parent conversation} other{Reply from {agent}}}",
   "@wakeOriginReplyFrom": {
-    "description": "Origin chip on a waiting wake: another agent answered a question; agent is that agent's name",
+    "description": "Origin chip on a waiting wake and a work feed row: an agent answered a question. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -20765,12 +21109,17 @@
   "@wakeOriginReply": {
     "description": "Origin chip on a waiting wake: another agent answered a question (agent unknown)"
   },
-  "wakeOriginMessageFrom": "Message from {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Message from the parent conversation} other{Message from {agent}}}",
   "@wakeOriginMessageFrom": {
-    "description": "Origin chip on a waiting wake: another agent sent a message; agent is its name",
+    "description": "Origin chip on a waiting wake and a work feed row: another conversation's agent sent a message. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -20778,12 +21127,17 @@
   "@wakeOriginMessage": {
     "description": "Origin chip on a waiting wake: a message arrived (sender unknown)"
   },
-  "wakeOriginWorkFinishedBy": "Finished work from {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Finished work from the parent conversation} other{Finished work from {agent}}}",
   "@wakeOriginWorkFinishedBy": {
-    "description": "Origin chip on a waiting wake: work the agent handed to another agent finished; agent is that agent's name",
+    "description": "Origin chip on a waiting wake and a work feed row: a child conversation finished its work. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -20819,17 +21173,17 @@
   "@wakeKindAttempts": {
     "description": "Why a wake was not delivered"
   },
-  "wakeKindAgentDeleted": "The agent no longer exists.",
+  "wakeKindAgentDeleted": "The conversation no longer exists.",
   "@wakeKindAgentDeleted": {
     "description": "Why a wake was not delivered"
   },
-  "wakeKindAgentNotDispatchable": "The agent is retired.",
+  "wakeKindAgentNotDispatchable": "The child conversation was closed.",
   "@wakeKindAgentNotDispatchable": {
     "description": "Why a wake was not delivered"
   },
-  "wakeKindAgentPaused": "The agent is paused.",
-  "@wakeKindAgentPaused": {
-    "description": "Why a wake waits or was not delivered"
+  "wakeKindConversationArchived": "The conversation is archived.",
+  "@wakeKindConversationArchived": {
+    "description": "Why a wake was skipped (state reason conversation_archived), shown under the wake in a conversation's progress view: the conversation, with its whole tree, was archived, so nothing runs in it until a person reopens it"
   },
   "wakeKindPersonRemoved": "The person it acts for left the workspace.",
   "@wakeKindPersonRemoved": {
@@ -20887,7 +21241,7 @@
   "@wakeKindGuardFailed": {
     "description": "Why a wake was not delivered"
   },
-  "wakeKindLimit": "Waiting at the provider's usage limit.",
+  "wakeKindLimit": "Waiting for the provider's usage limit to reset.",
   "@wakeKindLimit": {
     "description": "Why a wake is held"
   },
@@ -21080,55 +21434,77 @@
       }
     }
   },
-  "workAgentUnknown": "an agent",
-  "@workAgentUnknown": {
-    "description": "Stands in for an agent whose name is not known, inside a sentence"
-  },
-  "workFeedWoke": "{count, plural, =1{Woke {agent}} other{Woke {agent} for {count} waiting items}}",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Woke the checker} unnamed{Woke this conversation's agent} other{Woke {agent}}}} other{{who, select, checker{Woke the checker for {count} waiting items} unnamed{Woke this conversation's agent for {count} waiting items} other{Woke {agent} for {count} waiting items}}}}",
   "@workFeedWoke": {
-    "description": "Conversation row: the queue started the agent; agent is its name",
+    "description": "Conversation row in the work feed: the wake queue started a run. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named; count is how many waiting items the run took",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "who": {
+        "type": "String",
+        "example": "named"
       },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workFeedWakeSkipped": "A wake for {agent} was not delivered.",
+  "workFeedWakeSkipped": "{who, select, checker{A wake for the checker was not delivered.} unnamed{A wake for this conversation's agent was not delivered.} other{A wake for {agent} was not delivered.}}",
   "@workFeedWakeSkipped": {
-    "description": "Conversation row: a wake was skipped; the reason follows",
+    "description": "Conversation row in the work feed: a wake was skipped; the reason follows. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workFeedWakeMissed": "A wake for {agent} was missed while the server was down.",
+  "workFeedWakeMissed": "{who, select, checker{A wake for the checker was missed while the server was down.} unnamed{A wake for this conversation's agent was missed while the server was down.} other{A wake for {agent} was missed while the server was down.}}",
   "@workFeedWakeMissed": {
-    "description": "Conversation row: a scheduled wake was missed",
+    "description": "Conversation row in the work feed: a scheduled wake was missed. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workFeedScheduleCreated": "Schedule set for {agent}.",
+  "workFeedScheduleCreated": "{who, select, unnamed{Schedule set for this conversation's agent.} other{Schedule set for {agent}.}}",
   "@workFeedScheduleCreated": {
-    "description": "Conversation row: a schedule, loop or watch was created",
+    "description": "Conversation row in the work feed: a schedule, loop or watch was created. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workFeedScheduleEnded": "The schedule for {agent} ended.",
+  "workFeedScheduleEnded": "{who, select, unnamed{The schedule for this conversation's agent ended.} other{The schedule for {agent} ended.}}",
   "@workFeedScheduleEnded": {
-    "description": "Conversation row: a schedule ended; the reason follows",
+    "description": "Conversation row in the work feed: a schedule ended; the reason follows. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -21136,12 +21512,17 @@
   "@workFeedOpenSchedule": {
     "description": "Action on a schedule row: open the schedule's page"
   },
-  "workFeedNoteFromAgent": "{agent} left this note for itself, in its own words:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{This conversation's agent left this note for itself, in its own words:} other{{agent} left this note for itself, in its own words:}}",
   "@workFeedNoteFromAgent": {
-    "description": "Conversation row: a schedule fired and shows the note its agent wrote; the note follows as a quotation",
+    "description": "Conversation row in the work feed: a schedule fired and shows the note its agent wrote; the note follows as a quotation. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -21199,12 +21580,17 @@
   "@workFeedLimitParkCancel": {
     "description": "Action on the usage-limit card: drop the paused run"
   },
-  "workFeedStillInFlight": "State handed to {agent} after compaction",
+  "workFeedStillInFlight": "{who, select, unnamed{State handed to this conversation's agent after compaction} other{State handed to {agent} after compaction}}",
   "@workFeedStillInFlight": {
-    "description": "Collapsed conversation row: what was still in flight when the conversation was compacted",
+    "description": "Collapsed conversation row in the work feed: what was still in flight when the conversation was compacted. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -21343,18 +21729,6 @@
   "goalRefusalContractInvalid": "The goal's contract can't be read.",
   "@goalRefusalContractInvalid": {
     "description": "Refusal kind goal_contract_invalid"
-  },
-  "goalRefusalCheckerUnknown": "No agent has that name.",
-  "@goalRefusalCheckerUnknown": {
-    "description": "Refusal kind goal_checker_unknown"
-  },
-  "goalRefusalCheckerAmbiguous": "More than one agent has that name. Use its id.",
-  "@goalRefusalCheckerAmbiguous": {
-    "description": "Refusal kind goal_checker_ambiguous"
-  },
-  "goalRefusalCheckerIsGoalAgent": "The checker must be another agent than the one doing the work.",
-  "@goalRefusalCheckerIsGoalAgent": {
-    "description": "Refusal kind goal_checker_is_goal_agent"
   },
   "goalRefusalCommandInvalid": "This /goal command can't be read.",
   "@goalRefusalCommandInvalid": {
@@ -21610,85 +21984,6 @@
   "@goalHoldDetailInput": {
     "description": "Goal hold detail input"
   },
-  "peerAsksSection": "Asks",
-  "@peerAsksSection": {
-    "description": "Sidebar section: questions this conversation's agents asked other agents"
-  },
-  "peerAskTo": "To {agent}",
-  "@peerAskTo": {
-    "description": "Who an ask went to; agent is its name",
-    "placeholders": {
-      "agent": {
-        "type": "String"
-      }
-    }
-  },
-  "peerAskKindAsk": "Question",
-  "@peerAskKindAsk": {
-    "description": "Kind of ask"
-  },
-  "peerAskKindConsult": "Consult",
-  "@peerAskKindConsult": {
-    "description": "Kind of ask"
-  },
-  "peerAskKindReview": "Review",
-  "@peerAskKindReview": {
-    "description": "Kind of ask"
-  },
-  "peerAskStatusPending": "Waiting",
-  "@peerAskStatusPending": {
-    "description": "Ask status"
-  },
-  "peerAskStatusAnswered": "Answered",
-  "@peerAskStatusAnswered": {
-    "description": "Ask status"
-  },
-  "peerAskStatusFailed": "Failed",
-  "@peerAskStatusFailed": {
-    "description": "Ask status"
-  },
-  "peerAskStatusExpired": "Expired",
-  "@peerAskStatusExpired": {
-    "description": "Ask status"
-  },
-  "peerAskStatusCancelled": "Cancelled",
-  "@peerAskStatusCancelled": {
-    "description": "Ask status"
-  },
-  "peerAskAsked": "Asked {time}",
-  "@peerAskAsked": {
-    "description": "When an ask was made; time is a formatted local time",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "peerAskExpires": "Expires {time}",
-  "@peerAskExpires": {
-    "description": "When a pending ask expires; time is a formatted local time",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "peerAskPromised": "Promised an answer",
-  "@peerAskPromised": {
-    "description": "The recipient said it will answer later"
-  },
-  "peerAskBackground": "In the background",
-  "@peerAskBackground": {
-    "description": "The asker did not wait for the answer"
-  },
-  "peerAskCancel": "Cancel ask",
-  "@peerAskCancel": {
-    "description": "Action: cancel a pending ask"
-  },
-  "peerAskAlreadySettled": "That ask has already settled.",
-  "@peerAskAlreadySettled": {
-    "description": "Toast when cancelling an ask that already settled"
-  },
   "slashHintGoal": "Work toward a goal until it is done. Flags: --check, --checker, --fresh, --unattended",
   "@slashHintGoal": {
     "description": "Slash command hint for /goal"
@@ -21819,10 +22114,6 @@
   "@improvementKindPolicy": {
     "description": "Improvement kind label"
   },
-  "improvementKindAgentNote": "Agent note",
-  "@improvementKindAgentNote": {
-    "description": "Improvement kind label"
-  },
   "improvementKindSkillEdit": "Skill change",
   "@improvementKindSkillEdit": {
     "description": "Improvement kind label"
@@ -21830,10 +22121,6 @@
   "improvementKindSkillNew": "New skill",
   "@improvementKindSkillNew": {
     "description": "Improvement kind label"
-  },
-  "improvementScopeAgent": "This agent",
-  "@improvementScopeAgent": {
-    "description": "Improvement scope label: applies to one agent"
   },
   "improvementScopeRepository": "This repository",
   "@improvementScopeRepository": {
@@ -22137,10 +22424,6 @@
   "goalContractEditTitle": "Edit what done means",
   "@goalContractEditTitle": {
     "description": "Title of the dialog editing a goal contract"
-  },
-  "goalCheckerTitle": "Who checks this goal",
-  "@goalCheckerTitle": {
-    "description": "Title of the dialog choosing the goal checker agent"
   },
   "goalCheckerLabel": "Checker",
   "@goalCheckerLabel": {
@@ -22492,6 +22775,15 @@
       }
     }
   },
+  "scheduleHeldSince": "Held since {time}: the conversation was stopped. A message there, or resuming its held wakes, lets it run.",
+  "@scheduleHeldSince": {
+    "description": "A schedule whose fires a person's stop of its conversation holds; time is a localized time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleNextFires": "Next: {times}",
   "@scheduleNextFires": {
     "description": "The next fire times of a cron schedule, in the viewer time zone; times is a comma-separated list",
@@ -22626,14 +22918,6 @@
   "scheduleConversationHint": "Choose a conversation",
   "@scheduleConversationHint": {
     "description": "Hint of the conversation select"
-  },
-  "scheduleAgentLabel": "Agent",
-  "@scheduleAgentLabel": {
-    "description": "Label of the agent select in the new schedule dialog"
-  },
-  "scheduleAgentHint": "Choose who wakes",
-  "@scheduleAgentHint": {
-    "description": "Hint of the agent select"
   },
   "scheduleNoteLabel": "What each run starts from",
   "@scheduleNoteLabel": {
@@ -22808,10 +23092,6 @@
   "@scheduleSectionFacts": {
     "description": "Heading of the schedule facts section"
   },
-  "scheduleFactAgent": "Wakes",
-  "@scheduleFactAgent": {
-    "description": "Label: the agent a schedule wakes"
-  },
   "scheduleFactConversation": "In",
   "@scheduleFactConversation": {
     "description": "Label: the space and conversation a schedule wakes"
@@ -22835,6 +23115,10 @@
   "scheduleFactNext": "Next fire",
   "@scheduleFactNext": {
     "description": "Label: when the schedule fires next"
+  },
+  "scheduleFactHeld": "Held",
+  "@scheduleFactHeld": {
+    "description": "Label: since when a stop of the conversation holds the schedule's fires"
   },
   "scheduleFactLast": "Last fired",
   "@scheduleFactLast": {
@@ -23039,17 +23323,14 @@
   "@improvementsBackToList": {
     "description": "Back button on an improvement page"
   },
-  "improvementMeta": "{kind} · {scope} · proposed by {agent}",
-  "@improvementMeta": {
-    "description": "What kind of change, where it applies, and the agent that proposed it",
+  "improvementMetaKindScope": "{kind} · {scope}",
+  "@improvementMetaKindScope": {
+    "description": "What kind of change an improvement is and where it applies",
     "placeholders": {
       "kind": {
         "type": "String"
       },
       "scope": {
-        "type": "String"
-      },
-      "agent": {
         "type": "String"
       }
     }
@@ -23229,21 +23510,13 @@
       }
     }
   },
-  "dispatchLimitPerConversation": "Per agent in a conversation",
+  "dispatchLimitPerConversation": "Per conversation",
   "@dispatchLimitPerConversation": {
-    "description": "Label: schedules one agent may hold in one conversation"
+    "description": "Label: schedules one conversation may hold"
   },
-  "dispatchLimitPerConversationHelp": "Active or paused schedules one agent may hold in one conversation.",
+  "dispatchLimitPerConversationHelp": "Active or paused schedules one conversation may hold.",
   "@dispatchLimitPerConversationHelp": {
     "description": "Help for the per-conversation limit"
-  },
-  "dispatchLimitPerAgent": "Per agent",
-  "@dispatchLimitPerAgent": {
-    "description": "Label: schedules one agent may hold in the workspace"
-  },
-  "dispatchLimitPerAgentHelp": "Active or paused schedules one agent may hold across the workspace.",
-  "@dispatchLimitPerAgentHelp": {
-    "description": "Help for the per-agent limit"
   },
   "dispatchLimitPerWorkspace": "In the workspace",
   "@dispatchLimitPerWorkspace": {
@@ -23317,10 +23590,6 @@
   "goalRecordCrumb": "Goal",
   "@goalRecordCrumb": {
     "description": "Breadcrumb for one open goal"
-  },
-  "goalNodeNeedsAgent": "Pick the agent that pursues the goal.",
-  "@goalNodeNeedsAgent": {
-    "description": "Validation on a pipeline goal node without an agent"
   },
   "goalNodeNeedsObjective": "Write the objective.",
   "@goalNodeNeedsObjective": {
@@ -23397,9 +23666,9 @@
   "@pipelineRunOpenGoal": {
     "description": "Button opening the goal a pipeline step waits on"
   },
-  "pipelineRunHeldBudget": "This run is held: its orchestration reached its cost cap.",
+  "pipelineRunHeldBudget": "This run is held: it reached its cost cap.",
   "@pipelineRunHeldBudget": {
-    "description": "A pipeline run held on its orchestration budget"
+    "description": "A pipeline run held at its own cost cap"
   },
   "pipelineRunHeldOther": "This run is held ({reason}).",
   "@pipelineRunHeldOther": {
@@ -23424,9 +23693,9 @@
   },
   "pipelineRunRaiseCap": "Raise cap",
   "@pipelineRunRaiseCap": {
-    "description": "Button raising the orchestration cost cap of a held run"
+    "description": "Button raising the cost cap of a held pipeline run"
   },
-  "pipelineRunRaiseCapTitle": "Raise the orchestration cap",
+  "pipelineRunRaiseCapTitle": "Raise the run's cost cap",
   "@pipelineRunRaiseCapTitle": {
     "description": "Title of the dialog raising a held run cap"
   },
@@ -23519,25 +23788,9 @@
   "@improvementRefusalQueued": {
     "description": "Refusal of /refine: a review is already queued"
   },
-  "improvementRefusalAgentNotFound": "That agent is not an agent of this workspace.",
-  "@improvementRefusalAgentNotFound": {
-    "description": "Refusal of /refine: the agent to review is not in the workspace"
-  },
   "workRefusalWakeQueueFull": "Too many wakes already wait here. Try again once some have run.",
   "@workRefusalWakeQueueFull": {
     "description": "Refusal: the wake queue for this conversation is full"
-  },
-  "orchestrationRefusalNotYours": "Only the person this run acts for can change it.",
-  "@orchestrationRefusalNotYours": {
-    "description": "Refusal (orchestration_not_yours): raising a pipeline run's cap, approving more of its nodes or continuing a held node belongs to the person the run acts for (a workspace admin for a run that acts for no one)"
-  },
-  "orchestrationRefusalCapInvalid": "The new cap must be above the current cap and what was spent, and at most $1,000.",
-  "@orchestrationRefusalCapInvalid": {
-    "description": "Refusal of raising a pipeline run cap: the amount is not allowed"
-  },
-  "orchestrationRefusalCapChanged": "Someone raised the cap first. Check the new cap and try again.",
-  "@orchestrationRefusalCapChanged": {
-    "description": "Refusal of raising a pipeline run cap: another raise landed first"
   },
   "workFeedCapRaised": "{person} raised the run's cap from {oldCap} to {newCap}.",
   "@workFeedCapRaised": {
@@ -23571,34 +23824,6 @@
   "@workFeedOpenImprovement": {
     "description": "Tooltip of the button that opens an improvement proposal from a feed row"
   },
-  "peerAskFailNoOutput": "It ended without an answer.",
-  "@peerAskFailNoOutput": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailRunFailed": "Its run failed.",
-  "@peerAskFailRunFailed": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailStoppedByPerson": "A person stopped its run.",
-  "@peerAskFailStoppedByPerson": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailBudget": "Its run reached its budget.",
-  "@peerAskFailBudget": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailSilence": "Its run went silent and was stopped.",
-  "@peerAskFailSilence": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailUsageLimit": "Its run stopped at the provider's usage limit.",
-  "@peerAskFailUsageLimit": {
-    "description": "Why a question to another agent failed"
-  },
-  "peerAskFailNotDelivered": "The question was never delivered.",
-  "@peerAskFailNotDelivered": {
-    "description": "Why a question to another agent failed"
-  },
   "heldSteeringLimitHeader": "{count, plural, =1{1 message held at the usage limit} other{{count} messages held at the usage limit}}",
   "@heldSteeringLimitHeader": {
     "description": "Header of steering messages held while a run waits at a provider usage limit",
@@ -23612,7 +23837,7 @@
   "@heldSteeringLimitNote": {
     "description": "Note under the steering messages a usage-limit pause holds: its resume sends only the run's person's messages"
   },
-  "wakeKindRuleFolded": "A later event replaced it.",
+  "wakeKindRuleFolded": "A later event of the same watch took its place.",
   "@wakeKindRuleFolded": {
     "description": "Why a watch wake was not delivered: a newer event folded into a later wake"
   },
@@ -23836,17 +24061,21 @@
       }
     }
   },
-  "workFeedSchedulePaused": "{person} paused the schedule for {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} paused the schedule for this conversation's agent.} other{{person} paused the schedule for {agent}.}}",
   "@workFeedSchedulePaused": {
-    "description": "Conversation row: someone other than its person paused a schedule; person is who paused it, agent is the schedule's agent",
+    "description": "Conversation row in the work feed: someone other than its person paused a schedule. person is who paused it; who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
       "person": {
         "type": "String",
         "example": "Grace"
       },
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
         "type": "String",
-        "example": "Ada"
+        "example": "Release prep"
       }
     }
   },
@@ -23857,10 +24086,6 @@
   "goalCardObjective": "The objective",
   "@goalCardObjective": {
     "description": "Goal card: the single item a review judges when the goal has no criteria (the goal's objective as a whole)"
-  },
-  "planNeedsWrite": "Approving or changing this plan needs write access to every repository in this space. A workspace admin can grant it.",
-  "@planNeedsWrite": {
-    "description": "Plan Studio: shown, with Approve and editing disabled, once the server refused this person for want of a write grant on the plan's space repositories"
   },
   "scheduleSpentWithChain": "{spent} of {cap}, counting every schedule in its chain",
   "@scheduleSpentWithChain": {
@@ -23915,15 +24140,6 @@
   "prTableSelectAll": "Select all pull requests",
   "@prTableSelectAll": {
     "description": "Accessible name of the checkbox in a pull request table header that selects every row"
-  },
-  "planVersionRewind": "Rewind to version {version}",
-  "@planVersionRewind": {
-    "description": "Accessible name of the button that restores a plan to an earlier revision; version is the revision number",
-    "placeholders": {
-      "version": {
-        "type": "int"
-      }
-    }
   },
   "generalSectionWakes": "Wakes",
   "@generalSectionWakes": {
@@ -24732,10 +24948,6 @@
   "@documentShareAgentsGroup": {
     "description": "Group label for AI agents in Share dialog"
   },
-  "documentShareTeamsGroup": "Teams",
-  "@documentShareTeamsGroup": {
-    "description": "Group label for agent teams in Share dialog"
-  },
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "@documentShareInheritedFrom": {
     "description": "Label indicating a grant came from a parent document",
@@ -25129,18 +25341,6 @@
   "accountPoolNeedsSecondAccount": "Add a second account to set up rotation.",
   "@accountPoolNeedsSecondAccount": {
     "description": "Reason under the disabled account rotation editor while only one account exists"
-  },
-  "settingsCountOfTotalOn": "{count} of {total} on",
-  "@settingsCountOfTotalOn": {
-    "description": "Closed multi-select summary in settings: how many items of the whole set are turned on, e.g. '10 of 14 on'",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
   },
   "settingsSandboxBackendNeedsSandboxing": "Turn on sandboxing to choose a backend.",
   "@settingsSandboxBackendNeedsSandboxing": {

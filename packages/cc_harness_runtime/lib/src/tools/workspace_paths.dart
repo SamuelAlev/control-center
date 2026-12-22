@@ -302,9 +302,9 @@ List<FileSystemEntity> _listDepthFirst(String dir, Set<String> skip) {
 ///
 /// Public because the context loaders hit the same wall: a `followLinks: false`
 /// listing yields a `Link` for the provisioner's overlay links
-/// (`repos → ../../repos`, `AGENTS.md` → the agent's global profile, and each
-/// attached skill → the workspace skills dir), so a plain `entity is Directory`
-/// / `entity is File` test silently skips every one of them.
+/// (`repos → ../../repos` and each attached skill → the workspace skills
+/// dir), so a plain `entity is Directory` / `entity is File` test silently
+/// skips every one of them.
 bool isLinkLike(String path) {
   if (FileSystemEntity.isLinkSync(path)) {
     return true;

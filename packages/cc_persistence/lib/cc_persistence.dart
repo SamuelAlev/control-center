@@ -26,6 +26,7 @@ export 'database/schema/schema_converge.dart';
 export 'database/tables/server_meta_table.dart';
 export 'database/tables/workspace_meta_table.dart';
 export 'database/tables/workspace_routes_table.dart';
+export 'database/workspace/agent_prompt_to_convert.dart';
 export 'database/workspace/workspace_database.dart';
 export 'database/workspace_database_manager.dart';
 export 'database/workspace_route_reconciler.dart';

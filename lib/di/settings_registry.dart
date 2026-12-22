@@ -1,4 +1,3 @@
-import 'package:control_center/features/agents/presentation/settings_contributions.dart';
 import 'package:control_center/features/calendar/presentation/settings_contributions.dart';
 import 'package:control_center/features/chat_bridges/presentation/settings_contributions.dart';
 import 'package:control_center/features/code_mode/presentation/settings_contributions.dart';
@@ -18,7 +17,6 @@ import 'package:control_center/features/settings/presentation/settings_contribut
 import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/features/settings/settings_search_index.dart';
 import 'package:control_center/features/settings/settings_search_sources.dart';
-import 'package:control_center/features/teams/presentation/settings_contributions.dart';
 import 'package:control_center/features/ticketing/presentation/settings_contributions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,8 +25,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `presentation/settings_contributions.dart`; this file only concatenates those lists, so
 /// adding a section never means editing a screen.
 /// A provider rather than a top-level constant so a widget test can override it — pumping
-/// the agent registry with `SettingsRegistry()` gives the bare screen with no contributed
-/// tabs reaching for providers the test never stubbed.
+/// a page with `SettingsRegistry()` gives the bare screen with no contributed
+/// cards reaching for providers the test never stubbed.
 final settingsRegistryProvider = Provider<SettingsRegistry>(
   (ref) => SettingsRegistry(
     sections: const [
@@ -42,7 +40,6 @@ final settingsRegistryProvider = Provider<SettingsRegistry>(
       ...settingsSettingsSections,
     ],
     bodies: const [
-      ...agentsSettingsBodies,
       ...codeModeSettingsBodies,
       ...desktopAppSettingsBodies,
       ...dispatchSettingsBodies,
@@ -53,11 +50,8 @@ final settingsRegistryProvider = Provider<SettingsRegistry>(
       ...rigsSettingsBodies,
       ...sandboxingSettingsBodies,
     ],
-    agentTabs: const [...memoryAgentSettingsTabs, ...settingsAgentSettingsTabs],
-    agentRegistryViews: const [...agentsRegistryViews, ...teamsRegistryViews],
     searchSources: const [
       ...settingsOwnSearchSources,
-      ...agentsSettingsSearchSources,
       ...calendarSettingsSearchSources,
       ...chatBridgesSettingsSearchSources,
       ...dispatchSettingsSearchSources,
@@ -69,12 +63,10 @@ final settingsRegistryProvider = Provider<SettingsRegistry>(
       ...reposSettingsSearchSources,
       ...rigsSettingsSearchSources,
       ...sandboxingSettingsSearchSources,
-      ...teamsSettingsSearchSources,
       ...ticketingSettingsSearchSources,
     ],
     searchEntries: [
       ...settingsOwnSearchEntries,
-      ...agentsSettingsSearchEntries,
       ...calendarSettingsSearchEntries,
       ...chatBridgesSettingsSearchEntries,
       ...codeModeSettingsSearchEntries,
@@ -90,7 +82,6 @@ final settingsRegistryProvider = Provider<SettingsRegistry>(
       ...reposSettingsSearchEntries,
       ...rigsSettingsSearchEntries,
       ...sandboxingSettingsSearchEntries,
-      ...teamsSettingsSearchEntries,
       ...ticketingSettingsSearchEntries,
     ],
   ),

@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_port.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// MCP tool that dismisses a review node finding.
 ///
@@ -23,10 +25,10 @@ class DismissReviewNodeTool extends McpTool {
   @override
   String get name => 'dismiss_review_node';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// Acts as the agent calling: its conversation and handle come from the
+  /// run's attested scope, never from an argument.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get resultNote =>
@@ -53,10 +55,7 @@ class DismissReviewNodeTool extends McpTool {
         'type': 'string',
         'description': 'The message ID of the review node to dismiss.',
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'The ID of the agent dismissing the finding.',
-      },
+      ...callerAgentProperties,
       'reason': {
         'type': 'string',
         'description':
@@ -66,13 +65,7 @@ class DismissReviewNodeTool extends McpTool {
             'problem here".',
       },
     },
-    'required': [
-      'workspace_id',
-      'space_id',
-      'node_message_id',
-      'agent_id',
-      'reason',
-    ],
+    'required': ['workspace_id', 'space_id', 'node_message_id', 'reason'],
   };
 
   @override
@@ -93,12 +86,11 @@ class DismissReviewNodeTool extends McpTool {
         'Missing or invalid argument: node_message_id (expected string)',
       );
     }
-    final rawAgentId = arguments['agent_id'];
-    if (rawAgentId is! String) {
-      return CallResult.error(
-        'Missing or invalid argument: agent_id (expected string)',
-      );
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
+    final rawAgentId = callerPrincipalId(caller.conversationId);
     final rawReason = arguments['reason'];
     if (rawReason is! String) {
       return CallResult.error(
@@ -112,7 +104,7 @@ class DismissReviewNodeTool extends McpTool {
         spaceId: rawSpaceId,
         nodeMessageId: rawNodeMessageId,
         status: ReviewNodeStatus.dismissed,
-        actorLabel: rawAgentId,
+        actorLabel: AgentPrincipal(conversationId: caller.conversationId).wire,
         automated: true,
         reason: rawReason,
       );

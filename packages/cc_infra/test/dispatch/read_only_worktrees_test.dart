@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -32,6 +31,8 @@ import 'package:cc_infra/src/sandboxing/sandbox_config_builder.dart';
 import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+
+import '../helpers/test_run_actor.dart';
 
 /// Changing a repository's checkout takes Control Center's write grant on it.
 /// A run whose person lacks it on one of its space's repositories gets that
@@ -122,15 +123,14 @@ void main() {
     test('a read-only run binds every worktree read-only and asks for no '
         'grant, even for a person who may write both', () async {
       final asked = <(String, String, String?)>[];
-      for (final writable in <List<String> Function(
-        (String, String, String?),
-      )?>[
-        (call) {
-          asked.add(call);
-          return [tree.alpha, tree.beta];
-        },
-        null,
-      ]) {
+      for (final writable
+          in <List<String> Function((String, String, String?))?>[
+            (call) {
+              asked.add(call);
+              return [tree.alpha, tree.beta];
+            },
+            null,
+          ]) {
         final spec = await tree
             .session(writable: writable, readOnly: true)
             .sandboxSpecForTesting();
@@ -373,13 +373,18 @@ final class _Tree {
     AgentLoop? loop,
     bool readOnly = false,
   }) => DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: 'openai/test-model',
+      readOnly: readOnly,
+    ),
     freshHistory: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _NoopSandbox(),
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: _QuietRunLogRepo(),
       eventBus: null,
       writableWorktrees: writable == null
@@ -410,17 +415,11 @@ final class _Tree {
     cliName: 'cc-harness',
     prompt: 'change the readme',
     agentDirHostPath: overlay,
-    agentConfigDir: configDir,
-    modelId: 'openai/test-model',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     spaceId: 'space-1',
     runLogId: 'run-1',
     requestedByUserId: requestedBy,
     mode: Mode.chat,
-    readOnly: readOnly,
   );
 }
 
@@ -432,11 +431,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

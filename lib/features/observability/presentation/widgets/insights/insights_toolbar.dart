@@ -7,7 +7,7 @@ import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The Insights toolbar: faceted filter menu (agent / model / status / role)
+/// The Insights toolbar: faceted filter menu (conversation / model / status / role)
 /// with dismissible selection chips, then the global time-range picker on the
 /// trailing edge.
 class InsightsToolbar extends ConsumerWidget {
@@ -32,11 +32,11 @@ class InsightsToolbar extends ConsumerWidget {
           categories: [
             _category(
               ref,
-              id: 'agent',
-              label: l10n.obsFilterAgent,
-              options: options.agents,
-              selected: filters.agentIds,
-              sync: _syncAgents,
+              id: 'conversation',
+              label: l10n.obsFilterConversation,
+              options: options.conversations,
+              selected: filters.conversationIds,
+              sync: _syncConversations,
             ),
             _category(
               ref,
@@ -64,15 +64,15 @@ class InsightsToolbar extends ConsumerWidget {
             ),
           ],
         ),
-        if (filters.agentIds.isNotEmpty) ...[
+        if (filters.conversationIds.isNotEmpty) ...[
           const SizedBox(width: AppSpacing.sm),
           CcChip(
             label: _selectionSummary(
-              l10n.obsFilterAgent,
-              _agentLabels(filters, options),
+              l10n.obsFilterConversation,
+              _conversationLabels(filters, options.conversations),
             ),
             onDeleted: () =>
-                ref.read(obsRunFiltersProvider.notifier).clearAgents(),
+                ref.read(obsRunFiltersProvider.notifier).clearConversations(),
           ),
         ],
         if (filters.modelKeys.isNotEmpty) ...[
@@ -135,18 +135,12 @@ class InsightsToolbar extends ConsumerWidget {
     );
   }
 
-  static List<String> _agentLabels(
+  static List<String> _conversationLabels(
     ObsRunFilters filters,
-    ({
-      List<ObsFilterOptionValue> agents,
-      List<ObsFilterOptionValue> models,
-      List<ObsFilterOptionValue> statuses,
-      List<ObsFilterOptionValue> roles,
-    })
-    options,
+    List<ObsFilterOptionValue> conversations,
   ) {
-    final names = {for (final a in options.agents) a.value: a.label};
-    return [for (final id in filters.agentIds) names[id] ?? id];
+    final names = {for (final c in conversations) c.value: c.label};
+    return [for (final id in filters.conversationIds) names[id] ?? id];
   }
 
   static String _selectionSummary(String category, List<String> values) {
@@ -167,17 +161,16 @@ class InsightsToolbar extends ConsumerWidget {
       switch (role) {
         AgentRunRole.main => l10n.obsRoleMain,
         AgentRunRole.sub => l10n.obsAgentKindSub,
-        AgentRunRole.advisor => l10n.obsRoleAdvisor,
       };
 
-  static void _syncAgents(WidgetRef ref, Set<String> next) {
+  static void _syncConversations(WidgetRef ref, Set<String> next) {
     final notifier = ref.read(obsRunFiltersProvider.notifier);
-    final current = ref.read(obsRunFiltersProvider).agentIds;
+    final current = ref.read(obsRunFiltersProvider).conversationIds;
     for (final value in current.difference(next)) {
-      notifier.toggleAgent(value);
+      notifier.toggleConversation(value);
     }
     for (final value in next.difference(current)) {
-      notifier.toggleAgent(value);
+      notifier.toggleConversation(value);
     }
   }
 

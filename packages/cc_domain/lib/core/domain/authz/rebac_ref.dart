@@ -29,22 +29,12 @@ class RebacObject {
   /// Builds a `repo:<id>` object reference.
   factory RebacObject.repo(String id) => RebacObject(type: 'repo', id: id);
 
-  /// Builds a `team:<id>` object reference.
-  factory RebacObject.team(String id) => RebacObject(type: 'team', id: id);
-
   /// Builds a `ticket:<id>` object reference.
   factory RebacObject.ticket(String id) => RebacObject(type: 'ticket', id: id);
 
   /// Builds a `project:<id>` object reference.
   factory RebacObject.project(String id) =>
       RebacObject(type: 'project', id: id);
-
-  /// Builds a `memory_domain:<slug>` object reference.
-  factory RebacObject.memoryDomain(String slug) =>
-      RebacObject(type: 'memory_domain', id: slug);
-
-  /// Builds an `agent:<id>` object reference.
-  factory RebacObject.agent(String id) => RebacObject(type: 'agent', id: id);
 
   /// Builds an `mcp_server:<id>` object reference.
   factory RebacObject.mcpServer(String id) =>
@@ -116,8 +106,7 @@ class RebacObject {
 }
 
 /// Identifies a subject (principal or userset) in a Zanzibar ReBAC tuple,
-/// e.g. `user:<id>`, `agent:<id>`, `team:<id>#member`, `workspace:<wsId>#member`,
-/// `agent_role:<role>#member`, or `document:<parentId>`.
+/// e.g. `user:<id>`, `workspace:<wsId>#member` or `document:<parentId>`.
 class RebacSubject {
   /// Creates a [RebacSubject].
   RebacSubject({required this.type, required this.id, String? relation})
@@ -136,18 +125,6 @@ class RebacSubject {
   factory RebacSubject.user(String userId) =>
       RebacSubject(type: 'user', id: userId);
 
-  /// An agent principal (`agent:<agentId>`).
-  factory RebacSubject.agent(String agentId) =>
-      RebacSubject(type: 'agent', id: agentId);
-
-  /// All members of a team (`team:<teamId>#member`).
-  factory RebacSubject.teamMembers(String teamId) =>
-      RebacSubject(type: 'team', id: teamId, relation: 'member');
-
-  /// Leaders of a team (`team:<teamId>#leader`).
-  factory RebacSubject.teamLeaders(String teamId) =>
-      RebacSubject(type: 'team', id: teamId, relation: 'leader');
-
   /// All members of a workspace (`workspace:<workspaceId>#member`).
   factory RebacSubject.workspaceMembers(String workspaceId) =>
       RebacSubject(type: 'workspace', id: workspaceId, relation: 'member');
@@ -159,10 +136,6 @@ class RebacSubject {
   /// Owner of a workspace (`workspace:<workspaceId>#owner`).
   factory RebacSubject.workspaceOwners(String workspaceId) =>
       RebacSubject(type: 'workspace', id: workspaceId, relation: 'owner');
-
-  /// All agents holding a role (`agent_role:<roleName>#member`).
-  factory RebacSubject.agentRoleMembers(String roleName) =>
-      RebacSubject(type: 'agent_role', id: roleName, relation: 'member');
 
   /// A parent document (`document:<documentId>`).
   factory RebacSubject.document(String documentId) =>
@@ -180,8 +153,8 @@ class RebacSubject {
   factory RebacSubject.spaceFolder(String folderId) =>
       RebacSubject(type: 'space_folder', id: folderId);
 
-  /// Subject namespace (`user`, `agent`, `team`, `workspace`, `agent_role`,
-  /// `document`, `space`, `project`).
+  /// Subject namespace (`user`, `workspace`, `document`, `space`,
+  /// `project`).
   final String type;
 
   /// Subject identifier.

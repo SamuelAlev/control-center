@@ -1,8 +1,8 @@
 ---
 title: Koszty, obserwowalność i diagnostyka
-description: Śledź i ograniczaj wydatki agentów, sprawdzaj uruchomienia na żywo i logi skryptów oraz diagnozuj agentów, którzy nie chcą się uruchomić.
+description: Śledź i ograniczaj wydatki agentów, ustaw miesięczny budżet obszaru roboczego, znajdź dowolne uruchomienie i jego logi na stronie Uruchomienia oraz diagnozuj agentów, którzy nie chcą się uruchomić.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-kosztami
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Otwórz **Obserwowalność** w stopce paska bocznego, aby sprawdzić zużycie, koszty, agentów na żywo, oceny jakości i wykonania trybu kodu (odczytuje 2000 najnowszych uruchomień na serwerze). Ceny pochodzą z models.dev (modele bez ceny lub lokalne zapisują **$0**).
@@ -14,14 +14,15 @@ Otwórz **Obserwowalność** w stopce paska bocznego, aby sprawdzić zużycie, k
 | Zakładka | Co pokazuje |
 | --- | --- |
 | **Użycie** | Łączna liczba tokenów, aktywne serie, roczny kalendarz aktywności (Dziennie / Tygodniowo / Narastająco), trendy 7- i 30-dniowe oraz podział na modele |
-| **Analizy** | Wykresy kosztów filtrowane według zakresu, agenta, modelu, statusu i roli, **Koszt według roli** (główny / podagent / doradca), **Model tokenowy (5 osi)**, najlepsi agenci, lista uruchomień oraz lokalne liczniki sygnałów frustracji |
+| **Analizy** | Wykresy kosztów filtrowane według zakresu, rozmowy, modelu, statusu i roli, **Koszt według roli** (**Główny**: rozmowy najwyższego poziomu; **Podagenci**: rozmowy podrzędne i podagenci, których harness uruchamia w ramach uruchomienia), **Model tokenowy (5 osi)**, najważniejsze rozmowy, listę uruchomień oraz liczniki sygnałów frustracji widoczne tylko lokalnie |
 | **Na żywo** | Działający agenci z transkryptem na żywo i **Ubij agenta**, flotowi **Workerzy** i **Zadania** oraz lokalne **Skonfigurowane limity** / cele (wyłącznie doradcze, nie zatrzymują uruchomień) |
 | **Jakość** | Kampanie ocen umiejętności, benchmark ostatnich uruchomień (wskaźnik sukcesu, **Koszt / zadanie**, próby, kopiowalny raport w Markdownie) oraz zestawy testów ewaluacyjnych |
+| **Uruchomienia** | Przycisk w prawym górnym rogu otwierający [stronę Uruchomienia](#znajdź-uruchomienie): każde uruchomienie agenta w obszarze roboczym wraz z logami |
 | **Wykonania kodu** | Przycisk w prawym górnym rogu, który wyświetla listę wszystkich skryptów [trybu kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/), filtrowalną według wyniku, uruchomienia lub agenta |
 
 ## Ogranicz autonomiczne wydatki i zmniejsz zużycie tokenów
 
-Interaktywne tury czatu nie mają twardego limitu. Autonomiczne uruchomienia egzekwują następujące limity:
+Interaktywne tury czatu nie mają własnego limitu kosztów. Autonomiczne uruchomienia egzekwują te limity:
 
 | Typ uruchomienia | Domyślny limit |
 | --- | --- |
@@ -29,18 +30,41 @@ Interaktywne tury czatu nie mają twardego limitu. Autonomiczne uruchomienia egz
 | Harmonogram / uruchomienie obserwacji | $5 na uruchomienie; limit harmonogramu $50 (albo `--budget` / domyślny limit obszaru roboczego) |
 | Przegląd po celu lub `/refine` | $1 |
 
-Gdy uruchomienie z limitem osiągnie pułap, zatrzymuje się (**Budżet wyczerpany** dla celów; **Podnieś limit** w uruchomieniach potoków wstrzymanych na limicie orkiestracji).
+Gdy uruchomienie z limitem osiągnie pułap, zatrzymuje się (w przypadku celów: **Budżet wyczerpany**). Uruchomienie potoku wstrzymane na **Limit kosztów na uruchomienie** czeka, aż zlecający albo administrator obszaru roboczego kliknie **Podnieś limit** (zobacz [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/#uruchamianie-i-monitorowanie)).
 
-**Aby ograniczyć zużycie tokenów:** w długich czatach uruchom `/compact`, obniż **Wysiłek rozumowania** dla każdego agenta, używaj tańszych modeli do agentów triażu i syntezy oraz sprawdzaj nietypowe transkrypcje w **Analizy**.
+### Ustaw miesięczny budżet obszaru roboczego
+
+Otwórz **Ustawienia → Obszar roboczy → Modele → Miesięczny budżet**. Każdy członek widzi wydatki z tego miesiąca (miesiąc kalendarzowy UTC) względem limitu; zmieniać go mogą tylko administratorzy obszaru roboczego.
+
+1. Wpisz **Miesięczny limit** w całych dolarach (do 1 000 000 USD) i kliknij **Zapisz limit**. Pasek przechodzi w kolor ostrzegawczy przy 80% limitu.
+2. Zostaw włączone **Wstrzymaj uruchomienia bez nadzoru po osiągnięciu limitu** (ustawienie domyślne), aby limit był wiążący. Po wyłączeniu osiągnięcie limitu tylko zapisuje ostrzeżenie.
+3. Aby go zdjąć, podnieś limit albo kliknij **Usuń limit**.
+
+Gdy wydatki z tego miesiąca osiągną wiążący limit:
+
+- Uruchomienia, które startują bez udziału człowieka (harmonogramy, cele, odpowiedzi na pull requesty, raporty rozmów podrzędnych), czekają. Serwer sprawdza ponownie co minutę i uruchamia je, gdy limit zostanie podniesiony lub usunięty albo gdy zacznie się kolejny miesiąc. Uruchomienie, które nadal czeka po 7 dniach, wygasa, z notatką w swojej rozmowie.
+- Agenci nie mogą rozpoczynać rozmów podrzędnych (`spawn_agent` jest odrzucane).
+- Uruchomienia już trwające kończą się, a wiadomość, którą wyśle osoba, nadal rozpoczyna uruchomienie.
+
+**Aby ograniczyć zużycie tokenów:** w długich czatach uruchom `/compact`, obniż **Wysiłek** rozmowy, ustaw dla **Model do krótkich zadań** mały model, przenieś rozmowy podrzędne tylko do odczytu na tańsze modele i sprawdzaj nietypowe transkrypcje w **Analizy**. Zobacz [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/).
+
+## Znajdź uruchomienie
+
+Strona **Uruchomienia** wymienia każde uruchomienie agenta w obszarze roboczym, od najnowszego: uruchomienia rozmów i ich rozmów podrzędnych, kontrolerów, kroków potoków i zaplanowane uruchomienia. Każde uruchomienie jest opisane ścieżką swojej rozmowy (`Release prep › Scout the callers`), a uruchomienie kontrolera oznaczone jest **Kontroler**. Otwórz ją przyciskiem **Uruchomienia** w **Obserwowalność** albo **Uruchomienia agentów** w palecie poleceń.
+
+- **Filtruj** według **Przestrzeń**, **Rozmowa** (albo **Rozmowy podrzędne** jednej rozmowy), **Rola** (agent albo kontroler), **Model**, **Status** i **Jak się zakończyło** (**Zakończone**, **Nieudane**, **Zatrzymane przez osobę**, **Osiągnięto budżet**, **Zamilkło**, **Limit użycia**, **Serwer zatrzymany**).
+- **Otwórz uruchomienie**, aby zobaczyć jego model, start, koniec i czas trwania, błąd, podsumowanie, uruchomienie, które je rozpoczęło, i uruchomienia, które ono rozpoczęło, transkrypt oraz surowy log (**Kopiuj ścieżkę logu** podaje plik na serwerze).
+
+Lista ładuje po 50 uruchomień naraz; kliknij **Wczytaj starsze uruchomienia** na końcu, aby cofnąć się dalej.
 
 ## Diagnozowanie agenta
 
 Gdy agent nie odpowiada lub zawodzi, sprawdzaj od góry:
 
-1. **Logi uruchomienia:** otwórz **Ustawienia → Obszar roboczy → Agenci → `<agent>` → Logi → Wyświetl**, aby zobaczyć surowy strumień zdarzeń (**Zatrzymaj** i **Zabij uruchomione** sterują trwającymi uruchomieniami).
-   - *Brak uruchomień:* wiadomość nie wspomniała agenta poprawnie przez `@`; sprawdź krok 2.
+1. **Log uruchomienia:** znajdź uruchomienie na [stronie Uruchomienia](#znajdź-uruchomienie) i otwórz jego **Błąd** oraz **Surowy log**.
+   - *Brak uruchomienia:* rozmowa nie ma modelu, a obszar roboczy nie ma domyślnego; wybierz go w polu wiadomości (zobacz [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)), a następnie sprawdź krok 2.
    - *Natychmiastowy błąd:* błąd uruchomienia, brakujące poświadczenie albo *„Ten serwer nie ma piaskownicy, więc agentów może tutaj uruchamiać tylko jego właściciel”* (zobacz [Zabezpieczenia i zasady piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)).
-   - *Zawieszone w stanie uruchomienia:* zatrzymaj je i sprawdź **Zaawansowane → Limit czasu ciszy (minuty)**.
+   - *Zamilkło:* uruchomienie nie dało wyniku przez 15 minut (w trybach Plan i Przegląd: 10) i zostało zatrzymane.
 2. **Sonda backendu:** **Ustawienia → Serwer → Dostawcy modeli → Wykryte runnery**. Kliknij **Odśwież**, aby ponownie sprawdzić `PATH` hosta serwera. (Aplikacje uruchamiane graficznie mogą nie widzieć wpisów `PATH` dostępnych tylko w powłoce.)
 3. **Stan serwera:** **Ustawienia → Serwer → Połączenie i status** albo `curl http://localhost:9030/healthz`.
 4. **Diagnostyka hosta:** **Ustawienia → Serwer → Konserwacja → Diagnostyka i prywatność** pokazuje backendy sandboxa oferowane przez ten host, stan modelu embeddingów i **Poziom logów**.

@@ -54,28 +54,27 @@ class _FakeEvalsRepository implements EvalsRepository {
   @override
   Future<List<SessionRecording>> recordings(
     String workspaceId, {
-    String? agentId,
     int limit = 50,
-  }) async => recordingsByWsId.values.where((r) {
-    if (r.workspaceId != workspaceId) {
-      return false;
-    }
-    if (agentId != null && r.agentId != agentId) {
-      return false;
-    }
-    return true;
-  }).toList();
+  }) async => recordingsByWsId.values
+      .where((r) => r.workspaceId == workspaceId)
+      .toList();
 
   @override
   Future<List<GoldenSession>> goldens(String workspaceId) async =>
       goldensByWsId.values.where((g) => g.workspaceId == workspaceId).toList();
 
   @override
-  Future<List<GoldenSession>> goldensForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => goldensByWsId.values
-      .where((g) => g.workspaceId == workspaceId && g.agentId == agentId)
+  Future<List<GoldenSession>> goldensForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) async => goldensByWsId.values
+      .where(
+        (g) =>
+            g.workspaceId == workspaceId &&
+            g.adapterId == adapterId &&
+            g.modelId == modelId,
+      )
       .toList();
 
   @override
@@ -90,11 +89,17 @@ class _FakeEvalsRepository implements EvalsRepository {
   }
 
   @override
-  Future<List<AgentConfigVersion>> configVersionsForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => versionsByWsId.values
-      .where((v) => v.workspaceId == workspaceId && v.agentId == agentId)
+  Future<List<AgentConfigVersion>> configVersionsForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) async => versionsByWsId.values
+      .where(
+        (v) =>
+            v.workspaceId == workspaceId &&
+            v.adapterId == adapterId &&
+            v.modelId == modelId,
+      )
       .toList();
 
   @override
@@ -276,7 +281,6 @@ void main() {
             id: 'rec-1',
             workspaceId: 'ws-1',
             runLogId: 'log-1',
-            agentId: 'a-1',
             conversationId: 'c-1',
             configHash: 'hash',
             hashVersion: 2,
@@ -287,7 +291,7 @@ void main() {
         );
         expect(recWire['id'], 'rec-1');
         expect(recWire['runLogId'], 'log-1');
-        expect(recWire['agentId'], 'a-1');
+        expect(recWire.containsKey('agentId'), isFalse);
         expect(recWire['conversationId'], 'c-1');
         expect(recWire['configHash'], 'hash');
         expect(recWire['hashVersion'], 2);
@@ -298,7 +302,8 @@ void main() {
           GoldenSession(
             id: 'g-1',
             workspaceId: 'ws-1',
-            agentId: 'a-1',
+            adapterId: 'cc-harness',
+            modelId: 'openai/gpt-5',
             recordingId: 'rec-1',
             mode: 'live',
             name: 'golden',
@@ -310,7 +315,8 @@ void main() {
           ),
         );
         expect(goldWire['id'], 'g-1');
-        expect(goldWire['agentId'], 'a-1');
+        expect(goldWire['adapterId'], 'cc-harness');
+        expect(goldWire['modelId'], 'openai/gpt-5');
         expect(goldWire['recordingId'], 'rec-1');
         expect(goldWire['mode'], 'live');
         expect(goldWire['name'], 'golden');
@@ -515,7 +521,8 @@ void main() {
             ).handler(
               _ctx({
                 'workspace_id': 'ws-1',
-                'agent_id': 'a-1',
+                'adapter_id': 'cc-harness',
+                'model_id': 'openai/gpt-5',
                 'recording_id': 'rec-1',
                 'mode': 'live',
                 'name': 'my-golden',
@@ -523,7 +530,8 @@ void main() {
             );
         final id = result['id'] as String;
         final saved = repo.goldensByWsId['ws-1:$id']!;
-        expect(saved.agentId, 'a-1');
+        expect(saved.adapterId, 'cc-harness');
+        expect(saved.modelId, 'openai/gpt-5');
         expect(saved.recordingId, 'rec-1');
         expect(saved.mode, 'live');
         expect(saved.name, 'my-golden');
@@ -535,7 +543,8 @@ void main() {
       await op(buildEvalsOps(repository: repo), 'evals.blessGolden').handler(
         _ctx({
           'workspace_id': 'ws-1',
-          'agent_id': 'a-1',
+          'adapter_id': 'cc-harness',
+                'model_id': 'openai/gpt-5',
           'recording_id': 'rec-1',
         }),
       );
@@ -552,7 +561,8 @@ void main() {
           repo.versionsByWsId['ws-1:v-1'] = AgentConfigVersion(
             id: 'v-1',
             workspaceId: 'ws-1',
-            agentId: 'a-1',
+            adapterId: 'cc-harness',
+            modelId: 'openai/gpt-5',
             configHash: 'h1',
             createdAt: DateTime.utc(2026, 1, 1),
             scorecardJson: _greenScorecard.toJsonString(),
@@ -560,14 +570,19 @@ void main() {
           repo.versionsByWsId['ws-1:v-2'] = AgentConfigVersion(
             id: 'v-2',
             workspaceId: 'ws-1',
-            agentId: 'a-1',
+            adapterId: 'cc-harness',
+            modelId: 'openai/gpt-5',
             configHash: 'h2',
             createdAt: DateTime.utc(2026, 1, 1),
           );
           final result = await op(
             buildEvalsOps(repository: repo),
             'evals.reliability',
-          ).handler(_ctx({'workspace_id': 'ws-1', 'agent_id': 'a-1'}));
+          ).handler(_ctx({
+              'workspace_id': 'ws-1',
+              'adapter_id': 'cc-harness',
+              'model_id': 'openai/gpt-5',
+            }));
           final reliability = result['reliability'] as Map;
           // Only the graded version contributes (4 runs, 0.75 pass-rate).
           expect(reliability['score'], 0.75);
@@ -580,7 +595,8 @@ void main() {
         repo.versionsByWsId['ws-1:v-1'] = AgentConfigVersion(
           id: 'v-1',
           workspaceId: 'ws-1',
-          agentId: 'a-1',
+          adapterId: 'cc-harness',
+          modelId: 'openai/gpt-5',
           configHash: 'h1',
           createdAt: DateTime.utc(2026, 1, 1),
           scorecardJson: 'not-json',
@@ -588,7 +604,8 @@ void main() {
         repo.versionsByWsId['ws-1:v-2'] = AgentConfigVersion(
           id: 'v-2',
           workspaceId: 'ws-1',
-          agentId: 'a-1',
+          adapterId: 'cc-harness',
+          modelId: 'openai/gpt-5',
           configHash: 'h2',
           createdAt: DateTime.utc(2026, 1, 1),
           scorecardJson: '',
@@ -596,7 +613,11 @@ void main() {
         final result = await op(
           buildEvalsOps(repository: repo),
           'evals.reliability',
-        ).handler(_ctx({'workspace_id': 'ws-1', 'agent_id': 'a-1'}));
+        ).handler(_ctx({
+              'workspace_id': 'ws-1',
+              'adapter_id': 'cc-harness',
+              'model_id': 'openai/gpt-5',
+            }));
         final reliability = result['reliability'] as Map;
         expect(reliability['score'], 0.0);
       });

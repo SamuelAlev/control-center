@@ -1,7 +1,6 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -195,10 +194,7 @@ class ReviewFindingMetaRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
-    final agentName = reviewerDisplayName(
-      context,
-      ref.watch(agentDetailProvider(msg.senderId)),
-    );
+    final agentName = reviewerDisplayName(msg);
     final path = payload.anchor.filePath;
 
     return Wrap(

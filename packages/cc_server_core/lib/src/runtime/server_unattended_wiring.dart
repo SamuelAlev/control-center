@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
@@ -27,7 +26,6 @@ import 'package:cc_persistence/cc_persistence.dart'
     show
         DaoCodeModeStoreRepository,
         DaoImprovementProposalRepository,
-        DaoPeerAskRepository,
         DaoWakeRuleRepository,
         WorkspaceDatabaseManager;
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
@@ -54,7 +52,8 @@ final class ServerUnattended {
   /// The daily digest.
   final WaitingDigestService digest;
 
-  /// Sets the "Still in flight" hooks on [adapter] and [compaction], and
+  /// Sets the "Still in flight" hooks on [adapter] and [compaction] and what
+  /// a person's next message takes from the wake queue on [dispatch], and
   /// starts the expiry and the digest.
   static ServerUnattended wire({
     required DomainEventBus eventBus,
@@ -63,7 +62,6 @@ final class ServerUnattended {
     required AgentQuestionService questions,
     required PendingConfirmationRegistry confirmations,
     required AgentRunLogRepository runLogs,
-    required AgentRepository agents,
     required ServerGoals goals,
     required WakeRepository wakes,
     required ServerRunQueues runQueues,
@@ -82,8 +80,6 @@ final class ServerUnattended {
         ports: _inFlightPorts(
           workspaceDbs: workspaceDbs,
           goals: goals,
-          agents: agents,
-          messages: messages,
           questions: questions,
         ),
       ),
@@ -94,16 +90,17 @@ final class ServerUnattended {
           ({
             required workspaceId,
             required spaceId,
-            required agentId,
             required conversationId,
           }) => notes.writeAfterCompaction(
             workspaceId: workspaceId,
             spaceId: spaceId,
             conversationId: conversationId,
-            agentId: agentId,
             claude: true,
           );
     compaction.stillInFlight = notes;
+    // What a person's stop held waits for them: their next message's run in
+    // that conversation takes it.
+    dispatch.heldWakes = runQueues.wakeQueue;
 
     final store = GoalStore(
       goals: goals.goals,
@@ -201,7 +198,6 @@ final class ServerUnattended {
               id: row.id,
               spaceId: row.spaceId,
               conversationId: row.conversationId,
-              agentId: row.agentId,
               requestedByUserId: row.requestedByUserId,
               summary: '${row.reason}: ${row.payload}',
             ),
@@ -215,7 +211,6 @@ final class ServerUnattended {
             (
               id: r.waitId,
               summary: r.summary,
-              agentId: r.agentId,
               requestedByUserId: r.requestedByUserId,
               goalId: r.goalId,
               spaceId: r.spaceId,
@@ -247,26 +242,14 @@ final class ServerUnattended {
   static StillInFlightPorts _inFlightPorts({
     required WorkspaceDatabaseManager workspaceDbs,
     required ServerGoals goals,
-    required AgentRepository agents,
-    required MessagingRepository messages,
     required AgentQuestionService questions,
   }) {
     final rules = DaoWakeRuleRepository(workspaceDbs);
-    final asks = DaoPeerAskRepository(workspaceDbs);
     final store = DaoCodeModeStoreRepository(workspaceDbs);
     return StillInFlightPorts(
-      activeGoal: goals.goals.getActiveForAgent,
+      activeGoal: goals.goals.getActiveForConversation,
       rules: rules.listForConversation,
-      pendingAsks: (workspaceId, agentId, conversationId) => asks.listPending(
-        workspaceId,
-        askerAgentId: agentId,
-        askerConversationId: conversationId,
-      ),
-      messageText: (workspaceId, messageId) async =>
-          (await messages.getMessageById(workspaceId, messageId))?.content,
-      agentName: (workspaceId, agentId) async =>
-          (await agents.getById(workspaceId, agentId))?.name,
-      personQuestions: (workspaceId, agentId, conversationId) async => [
+      personQuestions: (workspaceId, conversationId) async => [
         for (final row
             in await workspaceDbs
                 .of(workspaceId)
@@ -274,15 +257,13 @@ final class ServerUnattended {
                 .watchPendingQuestions(workspaceId)
                 .first)
           if (row.conversationId == conversationId &&
-              row.senderId == agentId &&
               questions.isPending(row.id))
             (text: row.content, askedAt: row.createdAt),
       ],
-      storedKeys: (workspaceId, agentId, conversationId) async => [
+      storedKeys: (workspaceId, conversationId) async => [
         ...(await store.readAll(
           workspaceId,
           conversationId: conversationId,
-          agentId: agentId,
         )).keys,
       ],
     );

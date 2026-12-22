@@ -2,10 +2,10 @@
 title: Slack 與聊天橋接
 description: 以無公開 URL 的方式連接 Slack，連結成員帳戶、自訂機器人，並從討論串驅動代理或草擬工單。
 slug: zh-HK/手冊/操作指南/slack-整合
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-將工作區橋接到 **Slack**，讓團隊成員可以 `@` 提及代理、在討論串中追蹤回覆，並直接從 Slack 草擬工單。橋接器透過 Socket Mode *向外*連線，因此你的伺服器**不需要公開 URL、通道或開放連接埠**。
+將工作區橋接到 **Slack**，讓團隊成員可以提及機器人，請代理開始工作、在討論串中跟進回覆，並直接從 Slack 草擬工單。橋接器會以 Socket Mode *向外*連線，因此你的伺服器**不需要公開 URL、通道或開放連接埠**。
 
 需要工作區的 `owner` 或 `admin` 角色，以及安裝 Slack 應用程式的權限。
 
@@ -69,7 +69,8 @@ sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 <summary>疑難排解</summary>
 
 - **`Connection error`：** 檢查 `invalid_auth` / `token_revoked`（重新貼上權杖），或 `missing_scope`（新增權限範圍，在 Slack 中重新安裝，然後重新連接）。
-- **機器人忽略提及：** 確認已執行 `/invite @bot`、帳戶已連結、角色為 `member` 或更高（不是 `viewer`／`guest`），且工作區至少有一個代理。
+- **機器人忽略提及：** 確認已執行 `/invite @bot`、帳戶已連結，並且角色為 `member` 或更高（不是 `viewer`/`guest`）。
+- **機器人回覆「無法開始運行」：** 對話沒有其可以運行的模型。你的訊息會保留在空間中；請在 **設定 → 工作區 → 模型** 中設定預設模型，或為對話選取一個模型，然後再次傳送。
 - **整則回覆而非串流顯示：** Slack 的串流 API 需要付費方案中的 Agents & AI Apps。超過 40,000 個字元的訊息會在 39,000 個字元處截斷，並附上完整紀錄的連結。
 
 </details>

@@ -576,7 +576,6 @@ class RigService implements RigPort, RigPortsPort {
       spec: spec,
       createdBy: openedBy,
       conversationId: spec.conversationId,
-      agentId: spec.agentId,
       createdAt: now,
       lastActivityAt: now,
     );

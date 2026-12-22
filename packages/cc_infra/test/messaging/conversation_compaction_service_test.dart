@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_call_site.dart';
 import 'package:cc_domain/features/dispatch/domain/context/conversation_summarizer.dart';
@@ -215,7 +216,7 @@ void main() {
       workspaceId: ws,
       spaceId: 'c',
       contextWindowTokens: 8000,
-      self: (id: null, name: 'architect'),
+      agentName: 'architect',
     );
 
     expect(outcome.compactionMessageId, isNotNull);
@@ -244,7 +245,7 @@ void main() {
       workspaceId: ws,
       spaceId: 'c',
       contextWindowTokens: 200000,
-      self: (id: null, name: 'a'),
+      agentName: 'a',
     );
     expect(outcome.didSomething, isFalse);
   });
@@ -270,7 +271,7 @@ void main() {
       workspaceId: ws,
       spaceId: 'c',
       contextWindowTokens: 20000,
-      self: (id: null, name: 'a'),
+      agentName: 'a',
     );
     expect(outcome.prunedTokens, greaterThan(0));
   });
@@ -303,7 +304,7 @@ void main() {
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 20000,
-        self: (id: null, name: 'a'),
+        agentName: 'a',
       );
 
       final pruned = (await repo.getMessageById(ws, 'a0'))!;
@@ -352,7 +353,7 @@ void main() {
       workspaceId: ws,
       spaceId: 'c',
       contextWindowTokens: 200000,
-      self: (id: null, name: 'a'),
+      agentName: 'a',
     );
 
     expect(outcome.didSomething, isFalse);
@@ -457,7 +458,7 @@ void main() {
         spaceId: 'c',
         conversationId: 'thread-1',
         contextWindowTokens: 8000,
-        self: (id: null, name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
 
@@ -496,11 +497,8 @@ void main() {
       ports: StillInFlightPorts(
         activeGoal: (_, _) async => null,
         rules: (_, _) async => const [],
-        pendingAsks: (_, _, _) async => const [],
-        messageText: (_, _) async => null,
-        agentName: (_, _) async => null,
-        personQuestions: (_, _, _) async => questions,
-        storedKeys: (_, _, _) async => keys,
+        personQuestions: (_, _) async => questions,
+        storedKeys: (_, _) async => keys,
       ),
     );
 
@@ -523,7 +521,7 @@ void main() {
 
     List<Message> blocks(_FakeRepo repo, {bool live = true}) => [
       for (final m in repo._messages)
-        if (stillInFlightRowAgent(m) == 'agent-1' && (!live || !m.compacted))
+        if (stillInFlightRowRole(m) == RunRole.agent && (!live || !m.compacted))
           m,
     ];
 
@@ -539,7 +537,7 @@ void main() {
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 8000,
-        self: (id: 'agent-1', name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
       expect(first.compactionMessageId, isNotNull);
@@ -568,13 +566,14 @@ void main() {
       expect(repo._messages.last.id, block.id);
 
       repo._messages.addAll([
-        for (var i = 0; i < 8; i++) _user('v$i', 'more $i ${'Z' * 30000}', 100 + i),
+        for (var i = 0; i < 8; i++)
+          _user('v$i', 'more $i ${'Z' * 30000}', 100 + i),
       ]);
       await compactor.maintain(
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 8000,
-        self: (id: 'agent-1', name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
       expect(blocks(repo), hasLength(1), reason: 'only one block is live');
@@ -591,41 +590,30 @@ void main() {
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 8000,
-        self: (id: 'agent-1', name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
       expect(blocks(repo), hasLength(1));
 
       questions = [];
       repo._messages.addAll([
-        for (var i = 0; i < 8; i++) _user('v$i', 'more $i ${'Z' * 30000}', 100 + i),
+        for (var i = 0; i < 8; i++)
+          _user('v$i', 'more $i ${'Z' * 30000}', 100 + i),
       ]);
       await compactor.maintain(
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 8000,
-        self: (id: 'agent-1', name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
       expect(blocks(repo), isEmpty);
     });
 
-    test('an unknown agent gets no block', () async {
-      questions = [(text: 'Q?', askedAt: DateTime(2026))];
-      final repo = _FakeRepo(history());
-      await service(repo).maintain(
-        workspaceId: ws,
-        spaceId: 'c',
-        contextWindowTokens: 8000,
-        self: (id: null, name: 'architect'),
-        force: true,
-      );
-      expect(blocks(repo, live: false), isEmpty);
-    });
-
     test('the block is capped at 1,500 characters', () async {
       questions = [
-        for (var i = 0; i < 5; i++) (text: 'Q$i ${'w' * 200}', askedAt: DateTime(2026)),
+        for (var i = 0; i < 5; i++)
+          (text: 'Q$i ${'w' * 200}', askedAt: DateTime(2026)),
       ];
       keys = [for (var i = 0; i < 40; i++) 'key_number_$i${'k' * 30}'];
       final repo = _FakeRepo(history());
@@ -633,7 +621,7 @@ void main() {
         workspaceId: ws,
         spaceId: 'c',
         contextWindowTokens: 8000,
-        self: (id: 'agent-1', name: 'architect'),
+        agentName: 'architect',
         force: true,
       );
       expect(

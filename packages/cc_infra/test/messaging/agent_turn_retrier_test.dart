@@ -1,8 +1,12 @@
 import 'dart:async';
 
-import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
+import 'package:cc_domain/cc_domain.dart'
+    show WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart'
+    show runRoleMetadataKey;
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
 import 'package:cc_infra/src/messaging/agent_turn_retrier.dart';
 import 'package:test/test.dart';
@@ -70,7 +74,7 @@ class _Repo implements MessagingRepository {
 
 Message _turn(
   String id, {
-  String agentId = 'agent-1',
+  RunRole role = RunRole.agent,
   String spaceId = _space,
   String conversationId = _conv,
   Map<String, dynamic>? metadata = const {'error': true},
@@ -78,11 +82,13 @@ Message _turn(
   id: id,
   spaceId: spaceId,
   conversationId: conversationId,
-  senderId: agentId,
+  senderId: conversationId,
   senderType: SenderType.agent,
   content: '',
   messageType: MessageType.agentTurn,
-  metadata: metadata,
+  metadata: role == RunRole.agent
+      ? metadata
+      : {...?metadata, runRoleMetadataKey: role.wire},
   createdAt: DateTime(2026),
 );
 
@@ -147,11 +153,12 @@ void main() {
       ({
         required workspaceId,
         required spaceId,
-        required agentId,
+        required runRole,
         required prompt,
         requestedByUserId,
-        conversationId,
+        required conversationId,
         modelOverride,
+        effortOverride,
         required wakeContext,
         promptImageRefs = const [],
         mentionedDocuments = const [],
@@ -160,11 +167,12 @@ void main() {
         dispatched.add({
           'workspaceId': workspaceId,
           'spaceId': spaceId,
-          'agentId': agentId,
+          'runRole': runRole,
           'prompt': prompt,
           'requestedByUserId': requestedByUserId,
           'conversationId': conversationId,
           'modelOverride': modelOverride,
+          'effortOverride': effortOverride,
         });
         await beforeDispatch?.call();
         if (refuse) {
@@ -176,9 +184,9 @@ void main() {
         repo.messages.add(
           _turn(
             id,
-            agentId: agentId,
+            role: runRole,
             spaceId: spaceId,
-            conversationId: conversationId!,
+            conversationId: conversationId,
             metadata: const {'streamComplete': false},
           ),
         );
@@ -206,12 +214,14 @@ void main() {
     String spaceId = _space,
     String? by = 'member-7',
     String? model,
+    String? effort,
   }) => retrier.retry(
     workspaceId: _ws,
     spaceId: spaceId,
     failedMessageId: id,
     requestedByUserId: by,
     modelOverride: model,
+    effortOverride: effort,
   );
 
   bool retried(String id) =>
@@ -227,21 +237,50 @@ void main() {
         ),
       );
 
-      await press('failed', model: 'another-model');
+      await press('failed', model: 'openai/another-model', effort: 'high');
 
       expect(dispatched, hasLength(1));
       expect(dispatched.single, {
         'workspaceId': _ws,
         'spaceId': _space,
-        'agentId': 'agent-1',
+        'runRole': RunRole.agent,
         'prompt': contains('failed before finishing: rate limited.'),
         'requestedByUserId': 'member-7',
         'conversationId': _conv,
-        'modelOverride': 'another-model',
+        'modelOverride': 'openai/another-model',
+        'effortOverride': 'high',
       });
       expect(retried('failed'), isTrue);
     },
   );
+
+  test('a retry with no override keeps the model and effort', () async {
+    repo.messages.add(_turn('failed', metadata: _failedAnswer));
+
+    await press('failed');
+
+    expect(dispatched.single['modelOverride'], isNull);
+    expect(dispatched.single['effortOverride'], isNull);
+  });
+
+  test("the checker's failed turn is retried as the checker", () async {
+    repo.messages.add(
+      _turn('failed', role: RunRole.checker, metadata: _failedAnswer),
+    );
+
+    await press('failed');
+
+    expect(dispatched.single['runRole'], RunRole.checker);
+  });
+
+  test('a failed turn that records no run role is retried as the '
+      "conversation's agent", () async {
+    repo.messages.add(_turn('failed', metadata: _failedAnswer));
+
+    await press('failed');
+
+    expect(dispatched.single['runRole'], RunRole.agent);
+  });
 
   group('what the retry is handed', () {
     test('the message the turn answered, with its pictures', () async {
@@ -350,11 +389,11 @@ void main() {
       },
     );
 
-    test("a turn that answered another agent's turn is not handed an older "
+    test("a turn that answered the checker's turn is not handed an older "
         'message', () async {
       repo.messages
         ..add(_said('ask'))
-        ..add(_turn('other', agentId: 'agent-2', metadata: const {}))
+        ..add(_turn('other', role: RunRole.checker, metadata: const {}))
         ..add(_turn('failed', metadata: _failedAnswer));
 
       await press('failed');
@@ -467,14 +506,14 @@ void main() {
     },
   );
 
-  test("another agent's turns do not stand in the way", () async {
+  test("the checker's turns do not stand in the way", () async {
     repo.messages
       ..add(_turn('failed'))
-      ..add(_turn('other', agentId: 'agent-2', metadata: const {}));
+      ..add(_turn('other', role: RunRole.checker, metadata: const {}));
 
     await press('failed');
 
-    expect(dispatched.single['agentId'], 'agent-1');
+    expect(dispatched.single['runRole'], RunRole.agent);
   });
 
   test('a turn that did not fail is not retried', () async {

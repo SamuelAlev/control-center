@@ -46,6 +46,7 @@ Tools from connected servers appear to both the built-in harness and Claude Code
    - **HTTP / SSE:** URL and secret headers (public URLs work immediately; `localhost`/private IPs require **server owner** approval). Personal member servers are URL-only unless you're the server owner.
 2. Save and verify it reads **Connected** with a tool count. Secrets are write-only and never displayed again.
 3. **OAuth sign-in:** if a URL server shows **Needs authorization**, click **Sign in**, approve in the browser, and paste the returned code. (Admins sign in to workspace servers for all runs; personal sign-ins cover only your runs.)
+4. **OAuth client (only if sign-in is refused):** some servers sign in only clients registered with them in advance. Register an OAuth application with the provider, allow the **Redirect URI** the editor shows, then edit the server and enter the **Client id** (and **Client secret**, if the provider issued one) under **Advanced**. The secret is write-only; changing the client signs the server out.
 
 ## Related guides
 

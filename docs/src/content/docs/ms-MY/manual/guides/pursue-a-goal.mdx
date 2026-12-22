@@ -2,7 +2,7 @@
 title: Matlamat jangka panjang
 description: Beri ejen satu objektif yang dikejarnya merentasi larian terhad dan permulaan semula sehingga semakan dan pengesahan memastikan ia selesai.
 slug: ms-MY/manual-pengguna/panduan-cara/kejar-matlamat
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 **Matlamat** ialah kerja yang terus dikejar oleh ejen merentasi larian terhad (**segmen**) dan permulaan semula pelayan sehingga pengesahan dan semakan mengesahkan ia selesai, seseorang menutupnya, atau had dicapai. Ejen tidak boleh menutup matlamat hanya dengan mendakwa ia telah selesai.
@@ -21,18 +21,18 @@ Taip `/goal` dalam komposer perbualan (`/goal` tanpa argumen membuka temu bual b
 | `--max <N>` | Bilangan segmen maksimum (lalai tanpa had) |
 | `--days <N>` | Tarikh akhir, dalam bilangan hari dari sekarang |
 | `--check "<cmd>"` | Arahan yang mesti lulus sebelum selesai (paling banyak 5; dijalankan dalam sandbox worktree) |
-| `--checker <agent>` | Ejen berasingan yang menyemak dakwaan bahawa matlamat selesai (nama atau id) |
+| `--checker <adapter/model>` | Model yang menyemak dakwaan siap, seperti yang dicetak oleh `list_models` |
 | `--fresh` | Mulakan setiap segmen daripada nota matlamat sahaja, tanpa sejarah perbualan |
 | `--unattended wait` \| `assume` | Sama ada untuk berjeda pada soalan yang tidak dijawab atau mengandaikan selepas 10 minit |
 
-Satu matlamat aktif bagi setiap ejen dalam setiap ruang kerja. Anda boleh memasukkan bahagian berstruktur (`## Success criteria` sehingga 12, `## Boundaries`, `## Stop conditions`, dan `## Checks` — sehingga 5, lalai 300s / maks 1,800s, atau `environment task <name>`).
+Satu matlamat aktif bagi setiap perbualan. Anda boleh memasukkan bahagian berstruktur (`## Success criteria` sehingga 12, `## Boundaries`, `## Stop conditions`, dan `## Checks` — sehingga 5, lalai 300s / maks 1,800s, atau `environment task <name>`).
 
 ## Cara matlamat berkembang dan selesai
 
 Selepas setiap segmen, pelayan menyemak kemajuan:
 
 - **Membuat kemajuan:** memulakan segmen seterusnya.
-- **Menunggu panggilan bangun persediaan** (jadual, pantauan, soalan, atau tiket yang diwakilkan): menunggunya.
+- **Menunggu panggilan bangun persediaan** (jadual, pantauan, atau perbualan anak): menunggunya.
 - **Tiada kemajuan (3 berturut-turut):** menjeda (*Tiada kemajuan dalam segmen terakhirnya*).
 - **Gagal (3 berturut-turut):** matlamat gagal.
 - **Bertanya kepada seseorang:** menjeda (**Memerlukan seseorang**).
@@ -41,7 +41,7 @@ Selepas setiap segmen, pelayan menyemak kemajuan:
 Apabila ejen memanggil `complete_goal` dengan bukti:
 
 1. **Semakan dijalankan** dalam sandbox (jangan sekali-kali hos mentah; jika tiada sandbox wujud, matlamat berhenti untuk seseorang).
-2. **Penilai menilai** hasilnya (penyemak matlamat, penyemak ruang, atau ejen itu sendiri; semakan kendiri ditandakan **Disahkan oleh dirinya sendiri**). Menggunakan penyemak daripada pembekal berbeza mengelakkan titik buta.
+2. **Penyemak menilai** hasilnya (penyemak matlamat, jika tidak penyemak ruang, jika tidak model perbualan itu sendiri — semakan kendiri ditandakan **Disahkan oleh dirinya sendiri**). Menggunakan penyemak daripada pembekal yang berbeza mengelakkan titik buta.
 3. **Keputusan:** *Selesai* melengkapkan matlamat. *Tidak selesai* menghantar penemuan kembali kepada ejen (selepas 3 penolakan atau keputusan yang tidak pasti, matlamat menunggu anda).
 
 ## Ikut, kawal dan peraturan tanpa pengawasan
@@ -55,7 +55,7 @@ Ikuti kemajuan pada kad **Matlamat** dalam panel **Umum**, tab **Matlamat** penu
 
 ## Penambahbaikan selepas matlamat
 
-Selepas pengesahan lulus (atau pada `/refine`), semakan ringkas dan baca sahaja (maks `$1`) boleh mencadangkan fakta memori, dasar, nota ejen, atau suntingan kemahiran di bawah **Tetapan → Ruang kerja → Memori → Penambahbaikan**. Tiada apa berubah sehingga diterima (suntingan kemahiran dan dasar ruang kerja memerlukan pentadbir; suntingan kemahiran memerlukan penilaian dahulu).
+Selepas pengesahan lulus (atau pada `/refine`), semakan ringkas baca sahaja (maks `$1`) boleh mencadangkan fakta memori, polisi, atau suntingan kemahiran di bawah **Tetapan → Ruang kerja → Memori → Penambahbaikan**. Tiada apa berubah sehingga diterima (suntingan kemahiran dan polisi ruang kerja memerlukan pentadbir; suntingan kemahiran memerlukan penilaian dahulu).
 
 Matlamat juga boleh dijalankan dalam pipeline menggunakan langkah **Pursue a goal** (`goal.pursue`).
 

@@ -11,8 +11,7 @@ void main() {
   ) => ContextInspection(
     workspaceId: 'workspace',
     spaceId: 'space',
-    agentId: 'agent',
-    agentName: 'Agent',
+    conversationId: 'conversation',
     mode: 'chat',
     runner: runner,
     windowTokens: 16000,
@@ -31,13 +30,13 @@ void main() {
   const tokens = ConversationTokenTotals(tokens: 1000, chars: 4000);
 
   test('missing readings and capacity stay unknown, not zero', () {
-    final result = progressContextReading(null, null, null);
+    final result = progressContextReading(null, null);
     expect(result.usedTokens, isNull);
     expect(result.windowTokens, isNull);
     expect(result.measured, isFalse);
   });
 
-  test('provider-reported context wins over estimates and run window wins', () {
+  test('provider-reported context and window win over the inspection', () {
     final reading = progressContextReading(
       const ConversationTokenTotals(
         tokens: 1000,
@@ -46,7 +45,6 @@ void main() {
         reportedWindowTokens: 8000,
       ),
       inspection(ContextRunner.harness, [system]),
-      32000,
     );
     expect(reading.usedTokens, 7100);
     expect(reading.windowTokens, 8000);
@@ -57,7 +55,6 @@ void main() {
     final reading = progressContextReading(
       tokens,
       inspection(ContextRunner.harness, [system]),
-      null,
     );
     expect(reading.usedTokens, 3000);
     expect(reading.measured, isFalse);
@@ -67,7 +64,6 @@ void main() {
     final reading = progressContextReading(
       tokens,
       inspection(ContextRunner.claudeCode, [system, history]),
-      null,
     );
     expect(reading.usedTokens, 2300);
   });
@@ -76,7 +72,6 @@ void main() {
     final reading = progressContextReading(
       null,
       inspection(ContextRunner.claudeCode, [system, history]),
-      null,
     );
     expect(reading.usedTokens, 2300);
     expect(reading.windowTokens, 16000);
@@ -86,7 +81,6 @@ void main() {
   test('run tree retains subagents, orphans and cycles once each', () {
     AgentRunLogDto run(String id, [String? parent]) => AgentRunLogDto(
       id: id,
-      agentId: 'agent',
       startedAt: '2025-01-01T00:00:00Z',
       status: 'completed',
       parentRunId: parent,

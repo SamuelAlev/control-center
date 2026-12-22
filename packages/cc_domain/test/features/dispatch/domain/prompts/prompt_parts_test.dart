@@ -1,30 +1,44 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:test/test.dart';
 
-Agent _agent() => Agent(
-  id: 'agent-1',
-  name: 'Ada',
-  title: 'Engineer',
-  agentMdPath: '/tmp/ada.md',
+RunActor _actor() => RunActor(
   workspaceId: 'ws-1',
-  skills: AgentSkills(const []),
-  systemPrompt: 'standing-policy-unique',
-  persona: 'standing-persona-unique',
-  createdAt: DateTime(2026),
+  conversationId: 'conv-1',
+  instructions: 'standing-policy-unique',
+  settings: RunSettings(adapterId: 'cc-harness', modelId: 'model-a'),
 );
+
+const _skills = [PromptSkill(ref: 'standing-skill-unique')];
+
+final _children = [
+  Conversation(
+    id: 'conv-2',
+    workspaceId: 'ws-1',
+    spaceId: 'sp-1',
+    title: 'Scout',
+    parentConversationId: 'conv-1',
+    spawnDepth: 1,
+    subAgentState: SubAgentState.running,
+    runSettings: RunSettings(adapterId: 'cc-harness', modelId: 'model-b'),
+    task: 'roster-task-unique',
+    createdAt: DateTime.utc(2026, 12),
+    updatedAt: DateTime.utc(2026, 12),
+  ),
+];
 
 Wake _wakeRow(String payload) => Wake(
   id: 'wk-1',
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: WakeReason.peerMessage,
   payload: payload,
   dedupKey: 'peer:wk-1',
@@ -41,21 +55,27 @@ void main() {
     final parts = const BuildAgentPromptUseCase().buildParts(
       hasRepl: false,
       prompt: 'current-request-unique',
-      agent: _agent(),
+      actor: _actor(),
+      skills: _skills,
+      children: _children,
       memoryContext: 'memory-fact-unique',
       conversationContext: 'conversation-history-unique',
       wakeContext: _wake,
     );
     for (final standing in [
       'standing-policy-unique',
-      'standing-persona-unique',
+      'standing-skill-unique',
     ]) {
       expect(parts.standing, contains(standing));
       expect(parts.turnContext, isNot(contains(standing)));
       expect(parts.resumePrompt, isNot(contains(standing)));
       expect(parts.fullPrompt.split(standing), hasLength(2));
     }
-    for (final current in ['turn-run-unique', 'memory-fact-unique']) {
+    for (final current in [
+      'turn-run-unique',
+      'memory-fact-unique',
+      'roster-task-unique',
+    ]) {
       expect(parts.turnContext, contains(current));
       expect(parts.standing, isNot(contains(current)));
       expect(parts.resumePrompt, contains(current));
@@ -70,8 +90,8 @@ void main() {
 
   test('a resume without new context sends only the current user request', () {
     final parts = PromptBuilder()
-        .identity(_agent())
-        .systemPrompt('standing-only-unique')
+        .runScope(_actor())
+        .instructions('standing-only-unique')
         .parts('new-request-unique');
     expect(parts.resumePrompt, 'new-request-unique');
     expect(parts.fullPrompt, contains('standing-only-unique'));
@@ -82,7 +102,7 @@ void main() {
         const BuildAgentPromptUseCase().buildParts(
           hasRepl: false,
           prompt: wakeTurnInput,
-          agent: _agent(),
+          actor: _actor(),
           memoryContext: 'memory-fact-unique',
           wakeContext: wakeContext,
         );
@@ -91,9 +111,7 @@ void main() {
       final person = parts(const WakeContext.userMessage());
       final woken = parts(_wake);
       final other = parts(
-        WakeContext.fromWakes([
-          _wakeRow('another payload'),
-        ], nonce: 'zzzzz999'),
+        WakeContext.fromWakes([_wakeRow('another payload')], nonce: 'zzzzz999'),
       );
       expect(woken.standing, person.standing);
       expect(other.standing, person.standing);
@@ -106,7 +124,10 @@ void main() {
       // The full prompt is byte-identical up to the end of the standing half.
       final end =
           person.fullPrompt.indexOf(person.standing) + person.standing.length;
-      expect(woken.fullPrompt.substring(0, end), person.fullPrompt.substring(0, end));
+      expect(
+        woken.fullPrompt.substring(0, end),
+        person.fullPrompt.substring(0, end),
+      );
     });
 
     test('the standing paragraph is in every agent prompt, once', () {
@@ -122,21 +143,8 @@ void main() {
           startedByRunId: null,
         ),
       ]) {
-        expect(parts(context).turnContext, isNot(contains('[peer-message]')));
+        expect(parts(context).turnContext, isNot(contains('[agent-message]')));
       }
     });
-  });
-
-  test('agent-free dispatch does not inherit another agent context', () {
-    final parts = const BuildAgentPromptUseCase().buildParts(
-      hasRepl: false,
-      prompt: 'bare request',
-      agent: null,
-      memoryContext: 'another-agent-memory',
-      conversationContext: 'another-agent-conversation',
-    );
-    expect(parts.fullPrompt, 'bare request');
-    expect(parts.resumePrompt, 'bare request');
-    expect(parts.hasContext, isFalse);
   });
 }

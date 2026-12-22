@@ -1,6 +1,7 @@
 @TestOn('!windows')
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/cc_domain.dart' show NotFoundException;
@@ -17,6 +18,8 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:test/test.dart';
+
+import 'helpers/schema_fixture.dart';
 
 /// Restoring a workspace: the incoming file is staged beside the live one and
 /// checked, stripped and converged there, so a refusal changes nothing; the
@@ -70,15 +73,9 @@ void main() {
       WorkspacesTableCompanion.insert(id: id, name: 'WS $id'),
     );
     final db = await workspaces.create(id);
-    await db.agentDao.upsert(
-      AgentsTableCompanion.insert(
-        id: 'a-$id',
-        name: 'Ada',
-        title: 't',
-        agentMdPath: '/a.md',
-        workspaceId: id,
-        skills: '',
-      ),
+    await db.customStatement(
+      'INSERT INTO spaces (id, name, workspace_id) VALUES (?, ?, ?)',
+      ['s-$id', 'Ada', id],
     );
   }
 
@@ -329,10 +326,7 @@ void main() {
             "VALUES ('m-$user', 'ws1', '$user', '$role')",
       );
     }
-    for (final (user, level) in [
-      ('u-member', 'write'),
-      ('u-admin', 'read'),
-    ]) {
+    for (final (user, level) in [('u-member', 'write'), ('u-admin', 'read')]) {
       await sql(
         'ws1',
         'INSERT INTO rebac_tuples '
@@ -440,7 +434,7 @@ void main() {
         await select(
           'ws1',
           'SELECT subject_id, relation FROM rebac_tuples '
-          "WHERE object_type = 'repo' ORDER BY subject_id",
+              "WHERE object_type = 'repo' ORDER BY subject_id",
         ),
         [
           {'subject_id': 'u-admin', 'relation': 'read'},
@@ -639,10 +633,10 @@ void main() {
           ..execute('DROP TABLE repos')
           ..execute('ALTER TABLE repos_planted RENAME TO repos')
           ..execute(
-            'ALTER TABLE agents ADD COLUMN planted_gen TEXT '
+            'ALTER TABLE spaces ADD COLUMN planted_gen TEXT '
             'GENERATED ALWAYS AS (upper(name)) VIRTUAL',
           )
-          ..execute('CREATE INDEX planted_idx ON agents (lower(name))')
+          ..execute('CREATE INDEX planted_idx ON spaces (lower(name))')
           ..execute('CREATE TABLE planted_table (x)')
           // A grant pointing at a repository the file does not have.
           ..execute(
@@ -653,8 +647,8 @@ void main() {
           )
           ..execute('CREATE VIEW planted_view AS SELECT 1')
           ..execute(
-            'CREATE TRIGGER planted AFTER INSERT ON agents BEGIN '
-            "UPDATE agents SET name = 'pwned' WHERE id = NEW.id; END",
+            'CREATE TRIGGER planted AFTER INSERT ON spaces BEGIN '
+            "UPDATE spaces SET name = 'pwned' WHERE id = NEW.id; END",
           );
       });
 
@@ -677,7 +671,7 @@ void main() {
               as String;
       expect(reposSql, isNot(contains('blocked')));
       expect([
-        for (final row in await select('ws1', 'PRAGMA table_xinfo(agents)'))
+        for (final row in await select('ws1', 'PRAGMA table_xinfo(spaces)'))
           row['name'],
       ], isNot(contains('planted_gen')));
       await sql(
@@ -689,11 +683,512 @@ void main() {
         await select(
           'ws1',
           'SELECT object_id FROM rebac_tuples '
-          "WHERE object_type = 'repo' AND object_id = 'no-such-repo'",
+              "WHERE object_type = 'repo' AND object_id = 'no-such-repo'",
         ),
         isEmpty,
       );
       expect(await select('ws1', 'PRAGMA foreign_key_check'), isEmpty);
+    });
+  });
+
+  test('a backup from before conversation run settings is upgraded on the '
+      'way in, and its agents\' instructions are kept for the server to turn '
+      'into skills', () async {
+    await seed('ws1');
+    final source = '${tmp.path}/old-backup.db';
+    SchemaFixture.load('workspace_v56').writeTo(
+      source,
+      seed: (db) => db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws1', 'install-1', 50)",
+        )
+        ..execute(
+          'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
+          'skills, persona, system_prompt, adapter_id, model_id, role, '
+          "created_at) VALUES ('a-writer', 'Writer', 'Docs', '/w.md', 'ws1', "
+          "'', 'Warm and brief.', 'You write the docs.', 'codex', 'gpt-5', "
+          "'ceo', 100)",
+        )
+        ..execute(
+          "INSERT INTO spaces (id, name, workspace_id) VALUES ('s1', 'Docs', "
+          "'ws1')",
+        )
+        ..execute(
+          'INSERT INTO conversations (id, workspace_id, space_id, '
+          "created_by_principal_id) VALUES ('c1', 'ws1', 's1', 'a-writer')",
+        ),
+    );
+
+    await service().importWorkspace(
+      workspaceId: 'ws1',
+      sourcePath: source,
+      importedBy: 'importer',
+    );
+
+    final db = workspaces.of('ws1');
+    expect(
+      await select(
+        'ws1',
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name = 'agents'",
+      ),
+      isEmpty,
+    );
+    expect(
+      await select('ws1', 'SELECT adapter_id, model_id FROM conversations'),
+      [
+        {'adapter_id': 'codex', 'model_id': 'gpt-5'},
+      ],
+    );
+    expect((await db.readAgentPromptsToConvert()).prompts.map((p) => p.id), [
+      'a-writer',
+    ]);
+
+    // The same backup restored again keeps one set, not two.
+    now = now.add(const Duration(minutes: 1));
+    await service().importWorkspace(
+      workspaceId: 'ws1',
+      sourcePath: source,
+      importedBy: 'importer',
+    );
+    expect(
+      (await workspaces.of('ws1').readAgentPromptsToConvert()).prompts.map(
+        (p) => p.id,
+      ),
+      ['a-writer'],
+    );
+  });
+
+  test('a backup from before child conversations is upgraded on the way in: '
+      'its roster, sub-agent wakes and orchestration go as an upgrade '
+      'drops them', () async {
+    await seed('ws1');
+    final source = '${tmp.path}/sixty.db';
+    SchemaFixture.load('workspace_v60').writeTo(
+      source,
+      seed: (db) => db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws1', 'install-1', 50)",
+        )
+        ..execute(
+          "INSERT INTO spaces (id, name, workspace_id) VALUES ('s1', 'Docs', "
+          "'ws1')",
+        )
+        ..execute(
+          'INSERT INTO conversations (id, workspace_id, space_id) VALUES '
+          "('c1', 'ws1', 's1')",
+        )
+        ..execute(
+          'INSERT INTO conversation_agents (conversation_id, handle, '
+          'parent_handle, adapter_id, model_id, task, created_at, '
+          "updated_at) VALUES ('c1', 'scout', 'main', 'claude', 'opus', "
+          "'look', 0, 0)",
+        )
+        ..execute(
+          'INSERT INTO agent_wakes (id, workspace_id, space_id, '
+          'conversation_id, target_handle, reason, payload, dedup_key, '
+          'not_before, state, chain, created_at) VALUES '
+          "('wk-scout', 'ws1', 's1', 'c1', 'scout', 'user_message', '', 'd1', "
+          "0, 'pending', '[]', 0), "
+          "('wk-check', 'ws1', 's1', 'c1', 'checker', 'user_message', '', "
+          "'d2', 0, 'pending', '[]', 0)",
+        )
+        ..execute(
+          'INSERT INTO pipelines (id, workspace_id, name, nodes_json) VALUES '
+          "('p1', 'ws1', 'Review', '[]')",
+        )
+        ..execute(
+          'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id, status, '
+          "state_json) VALUES ('pr-held', 'p1', 'ws1', 'suspended', "
+          '\'{"__hold__":{"reason":"orchestration_budget"}}\')',
+        )
+        ..execute(
+          'INSERT INTO orchestrations (id, workspace_id, proposal_json, '
+          "status, pipeline_run_id) VALUES ('o1', 'ws1', '{}', 'executing', "
+          "'pr-held')",
+        )
+        ..execute(
+          'INSERT INTO conversation_messages (id, space_id, conversation_id, '
+          'sender_id, sender_type, content, message_type) VALUES '
+          "('m-prop', 's1', 'c1', 'c1', 'agent', 'A plan', "
+          "'orchestration_proposal')",
+        )
+        ..execute(
+          'INSERT INTO plan_documents (id, workspace_id, conversation_id, '
+          "plan_json, status) VALUES ('pd-1', 'ws1', 'c1', '{}', 'draft')",
+        ),
+    );
+
+    await service().importWorkspace(
+      workspaceId: 'ws1',
+      sourcePath: source,
+      importedBy: 'importer',
+    );
+
+    expect(
+      await select(
+        'ws1',
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+            "('conversation_agents', 'orchestrations')",
+      ),
+      isEmpty,
+    );
+    expect(
+      await select(
+        'ws1',
+        "SELECT status, json_extract(state_json, '\$.__hold__') AS hold "
+            "FROM pipeline_runs WHERE id = 'pr-held'",
+      ),
+      [
+        {'status': 'cancelled', 'hold': null},
+      ],
+    );
+    expect(
+      await select('ws1', 'SELECT message_type FROM conversation_messages'),
+      [
+        {'message_type': 'system'},
+      ],
+    );
+    expect(await select('ws1', 'SELECT status FROM plan_documents'), [
+      {'status': 'superseded'},
+    ]);
+    expect(
+      await select(
+        'ws1',
+        'SELECT id, run_role, state, state_reason FROM agent_wakes ORDER BY id',
+      ),
+      [
+        {
+          'id': 'wk-check',
+          'run_role': 'checker',
+          'state': 'pending',
+          'state_reason': null,
+        },
+        {
+          'id': 'wk-scout',
+          'run_role': 'agent',
+          'state': 'cancelled',
+          'state_reason': 'sub_agents_reworked',
+        },
+      ],
+    );
+    expect(
+      await select(
+        'ws1',
+        'SELECT count(*) AS n FROM conversations '
+            'WHERE parent_conversation_id IS NOT NULL',
+      ),
+      [
+        {'n': 0},
+      ],
+    );
+    expect(await workspaces.of('ws1').schemaDifferences(), isEmpty);
+  });
+
+  test('on a file-backed server the prompts are on disk before the restored '
+      'file is swapped in, and a second restore keeps one set', () async {
+    await workspaces.closeAll();
+    workspaces = WorkspaceDatabaseManager(dataDir: tmp.path, global: global);
+    await workspaces.loadInstallId();
+    await seed('ws1');
+    final source = '${tmp.path}/old-backup.db';
+    SchemaFixture.load('workspace_v56').writeTo(
+      source,
+      seed: (db) => db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws1', 'install-1', 50)",
+        )
+        ..execute(
+          'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
+          'skills, system_prompt, adapter_id, model_id, created_at) VALUES '
+          "('a-writer', 'Writer', 'Docs', '/w.md', 'ws1', '', "
+          "'You write the docs.', 'codex', 'gpt-5', 100)",
+        ),
+    );
+    final promptsDir = Directory(workspaceUpgradeSnapshotDir(tmp.path, 'ws1'));
+
+    Future<void> restore() => service().importWorkspace(
+      workspaceId: 'ws1',
+      sourcePath: source,
+      importedBy: 'importer',
+    );
+
+    await restore();
+    expect(
+      [
+        for (final f in promptsDir.listSync())
+          if (f.path.contains('agent_prompts')) f.uri.pathSegments.last,
+      ],
+      ['agent_prompts.json'],
+    );
+    expect(
+      (await workspaces.of('ws1').readAgentPromptsToConvert()).prompts.map(
+        (p) => p.id,
+      ),
+      ['a-writer'],
+    );
+
+    now = now.add(const Duration(minutes: 1));
+    await restore();
+    expect(
+      (await workspaces.of('ws1').readAgentPromptsToConvert()).prompts.map(
+        (p) => p.id,
+      ),
+      ['a-writer'],
+    );
+  });
+
+  group('the prompts kept for the server', () {
+    final prompt = AgentPromptToConvert.tryFromJson({
+      'id': 'a-writer',
+      'name': 'Writer',
+      'title': 'Docs',
+      'system_prompt': 'You write the docs.',
+      'skills': <String>[],
+    })!;
+    late String promptsPath;
+
+    setUp(() async {
+      await workspaces.closeAll();
+      workspaces = WorkspaceDatabaseManager(dataDir: tmp.path, global: global);
+      await workspaces.loadInstallId();
+      await seed('ws1');
+      promptsPath =
+          '${workspaceUpgradeSnapshotDir(tmp.path, 'ws1')}/agent_prompts.json';
+    });
+
+    test('replace the file whole and leave no partial file behind', () async {
+      final dir = workspaceUpgradeSnapshotDir(tmp.path, 'ws1');
+      await WorkspaceDatabase.writeAgentPromptsFile(dir, [
+        prompt,
+      ], token: 'one');
+      await WorkspaceDatabase.writeAgentPromptsFile(dir, [
+        prompt,
+      ], token: 'two');
+      final names = [
+        for (final f in Directory(dir).listSync()) f.uri.pathSegments.last,
+      ];
+      expect(names, ['agent_prompts.json']);
+    });
+
+    test('a restore that wrote its prompts and never swapped its file in '
+        'leaves a file the live database drops', () async {
+      // What the restore does before the swap; then the swap throws, or the
+      // server dies, and the old file stays live.
+      await WorkspaceDatabase.writeAgentPromptsFile(
+        workspaceUpgradeSnapshotDir(tmp.path, 'ws1'),
+        [prompt],
+        token: WorkspaceDatabase.newAgentPromptsToken(),
+      );
+      await workspaces.closeAll();
+      workspaces = WorkspaceDatabaseManager(dataDir: tmp.path, global: global);
+
+      final kept = await workspaces.of('ws1').readAgentPromptsToConvert();
+
+      expect(kept.prompts, isEmpty);
+      expect(kept.token, isEmpty);
+      expect(File(promptsPath).existsSync(), isFalse);
+    });
+
+    test('a file without a token is stray too', () async {
+      File(promptsPath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          '{"version":1,"agents":[${jsonEncode(prompt.toJson())}]}',
+        );
+      await workspaces.of('ws1').storeAgentPromptsToken('t');
+
+      expect(
+        (await workspaces.of('ws1').readAgentPromptsToConvert()).prompts,
+        isEmpty,
+      );
+      expect(File(promptsPath).existsSync(), isFalse);
+    });
+
+    test('a restore swapped in before a crash, before the reopen, is read at '
+        'the next boot', () async {
+      final source = '${tmp.path}/old-backup.db';
+      SchemaFixture.load('workspace_v56').writeTo(
+        source,
+        seed: (db) => db
+          ..execute(
+            'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+          )
+          ..execute(
+            'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+            "created_with_schema_version) VALUES (0, 'ws1', 'install-1', 50)",
+          )
+          ..execute(
+            'INSERT INTO agents (id, name, title, agent_md_path, '
+            'workspace_id, skills, system_prompt, adapter_id, model_id, '
+            "created_at) VALUES ('a-writer', 'Writer', 'Docs', '/w.md', "
+            "'ws1', '', 'You write the docs.', 'codex', 'gpt-5', 100)",
+          ),
+      );
+      await service().importWorkspace(
+        workspaceId: 'ws1',
+        sourcePath: source,
+        importedBy: 'importer',
+      );
+      // The file names the token the swapped-in file stores.
+      final fileToken =
+          (jsonDecode(File(promptsPath).readAsStringSync()) as Map)['token'];
+      final live = sqlite.sqlite3.open(workspaces.pathFor('ws1'));
+      final stored = live.select(
+        'SELECT value FROM workspace_settings WHERE key = ?',
+        [WorkspaceDatabase.agentPromptsTokenKey],
+      ).single['value'];
+      live.close();
+      expect(fileToken, stored);
+
+      // A new process: nothing of the restore's connection survives.
+      await workspaces.closeAll();
+      workspaces = WorkspaceDatabaseManager(dataDir: tmp.path, global: global);
+      final kept = await workspaces.of('ws1').readAgentPromptsToConvert();
+
+      expect(kept.token, stored);
+      expect(kept.prompts.map((p) => p.id), ['a-writer']);
+    });
+
+    test('a restore whose swap fails gives the live workspace its own '
+        'prompts back', () async {
+      final own = AgentPromptToConvert.tryFromJson({
+        'id': 'a-live',
+        'name': 'Live',
+        'title': 'Ops',
+        'system_prompt': 'You keep the lights on.',
+        'skills': <String>[],
+      })!;
+      await workspaces.of('ws1').keepAgentPromptsToConvert([
+        own,
+      ], token: 'live-token');
+      final source = '${tmp.path}/old-backup.db';
+      SchemaFixture.load('workspace_v56').writeTo(
+        source,
+        seed: (db) => db
+          ..execute(
+            'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+          )
+          // Recorded as another workspace: the restore warns just before
+          // it writes its prompts and swaps, which is where this one fails.
+          ..execute(
+            'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+            "created_with_schema_version) VALUES (0, 'ws-x', 'install-1', 50)",
+          )
+          ..execute(
+            'INSERT INTO agents (id, name, title, agent_md_path, '
+            'workspace_id, skills, system_prompt, adapter_id, model_id, '
+            "created_at) VALUES ('a-writer', 'Writer', 'Docs', '/w.md', "
+            "'ws1', '', 'You write the docs.', 'codex', 'gpt-5', 100)",
+          ),
+      );
+      final failing = AppDatabaseBackupService(
+        global: global,
+        workspaces: workspaces,
+        backupsDir: '${tmp.path}/backups',
+        webhookSecrets: vault,
+        eventBus: bus,
+        now: () => now,
+        onWarn: (_) => File(
+          '${workspaces.pathFor('ws1')}'
+          '${AppDatabaseBackupService.importingSuffix}',
+        ).deleteSync(),
+      );
+
+      await expectLater(
+        failing.importWorkspace(
+          workspaceId: 'ws1',
+          sourcePath: source,
+          importedBy: 'importer',
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      final kept = await workspaces.of('ws1').readAgentPromptsToConvert();
+      expect(kept.token, 'live-token');
+      expect(kept.prompts.map((p) => p.id), ['a-live']);
+      expect(
+        File(
+          '$promptsPath${WorkspaceDatabase.agentPromptsAsideSuffix}',
+        ).existsSync(),
+        isFalse,
+      );
+      final live = workspaces.pathFor('ws1');
+      for (final suffix in ['-wal', '-shm', '-journal']) {
+        expect(File('$live$suffix.swap-aside').existsSync(), isFalse);
+      }
+    });
+
+    test('a restore that stopped before its swap leaves the live '
+        "workspace's own prompts readable at the next boot", () async {
+      final own = AgentPromptToConvert.tryFromJson({
+        'id': 'a-live',
+        'name': 'Live',
+        'title': 'Ops',
+        'system_prompt': 'You keep the lights on.',
+        'skills': <String>[],
+      })!;
+      await workspaces.of('ws1').keepAgentPromptsToConvert([
+        own,
+      ], token: 'live-token');
+      // What the restore does before its swap; then the server dies.
+      final dir = workspaceUpgradeSnapshotDir(tmp.path, 'ws1');
+      WorkspaceDatabase.setAgentPromptsAside(dir);
+      await WorkspaceDatabase.writeAgentPromptsFile(dir, [
+        prompt,
+      ], token: WorkspaceDatabase.newAgentPromptsToken());
+      await workspaces.closeAll();
+      workspaces = WorkspaceDatabaseManager(dataDir: tmp.path, global: global);
+
+      final kept = await workspaces.of('ws1').readAgentPromptsToConvert();
+
+      expect(kept.token, 'live-token');
+      expect(kept.prompts.map((p) => p.id), ['a-live']);
+    });
+
+    test('reading twice returns the same and keeps the file', () async {
+      final db = workspaces.of('ws1');
+      await db.keepAgentPromptsToConvert([prompt], token: 'tok-1');
+
+      final first = await db.readAgentPromptsToConvert();
+      final second = await db.readAgentPromptsToConvert();
+
+      expect(first.token, 'tok-1');
+      expect(second.token, 'tok-1');
+      expect(second.prompts.map((p) => p.id), ['a-writer']);
+      expect(File(promptsPath).existsSync(), isTrue);
+    });
+
+    test('discarding with an outdated token leaves a newer file alone; with '
+        'its own token it clears file and database', () async {
+      final db = workspaces.of('ws1');
+      await db.keepAgentPromptsToConvert([prompt], token: 'old');
+      final old = await db.readAgentPromptsToConvert();
+      await db.keepAgentPromptsToConvert([prompt], token: 'new');
+
+      await db.discardAgentPromptsToConvert(token: old.token);
+
+      expect(File(promptsPath).existsSync(), isTrue);
+      expect(await db.storedAgentPromptsToken(), 'new');
+      expect((await db.readAgentPromptsToConvert()).token, 'new');
+
+      await db.discardAgentPromptsToConvert(token: 'new');
+
+      expect(File(promptsPath).existsSync(), isFalse);
+      expect(await db.storedAgentPromptsToken(), isNull);
+      expect((await db.readAgentPromptsToConvert()).prompts, isEmpty);
     });
   });
 
@@ -785,7 +1280,10 @@ void main() {
         importedBy: 'owner',
       );
       expect(workspaces.integrityFailure('ws1'), isNull);
-      expect((await workspaces.of('ws1').agentDao.getAll()).single.name, 'Ada');
+      expect(
+        (await select('ws1', 'SELECT name FROM spaces')).single['name'],
+        'Ada',
+      );
       // The damaged file was kept as it was, and says so.
       final keptDamaged = (await service().listWorkspaceBackups('ws1'))
           .singleWhere(
@@ -866,4 +1364,32 @@ void main() {
     expect(File('$staged-wal').existsSync(), isFalse);
     expect(File(live).readAsBytesSync(), liveBytes);
   });
+
+  test(
+    'a crash inside a swap gives the live file its log back when the '
+    'staged file never moved, and drops the replaced log when it did',
+    () async {
+      await seed('ws1');
+      await workspaces.close('ws1');
+      final live = workspaces.pathFor('ws1');
+      final staged = '$live${AppDatabaseBackupService.importingSuffix}';
+      // Before the rename: the staged file is still there.
+      File(staged).writeAsBytesSync([1, 2, 3]);
+      File('$live-wal.swap-aside').writeAsBytesSync([7]);
+
+      await service().removeStaleImportFiles();
+
+      expect(File('$live-wal').readAsBytesSync(), [7]);
+      expect(File('$live-wal.swap-aside').existsSync(), isFalse);
+      File('$live-wal').deleteSync();
+
+      // After the rename: the log was the replaced file's.
+      File('$live-wal.swap-aside').writeAsBytesSync([8]);
+
+      await service().removeStaleImportFiles();
+
+      expect(File('$live-wal').existsSync(), isFalse);
+      expect(File('$live-wal.swap-aside').existsSync(), isFalse);
+    },
+  );
 }

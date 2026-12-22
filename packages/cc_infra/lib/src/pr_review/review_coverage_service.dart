@@ -3,6 +3,8 @@ import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_infra/src/pr_review/review_finalizer.dart'
+    show reviewNodeAuthor;
 
 /// Reads what the reviewers of one pass opened and filed, from the review
 /// space's own messages.
@@ -83,7 +85,7 @@ ReviewCoverage reviewCoverageFromMessages(
       if (_filingTools.contains(tool)) {
         continue;
       }
-      final into = inputsByReviewer.putIfAbsent(m.senderId, () => []);
+      final into = inputsByReviewer.putIfAbsent(reviewNodeAuthor(m), () => []);
       _collectStrings(segment.inputs, into);
     }
   }

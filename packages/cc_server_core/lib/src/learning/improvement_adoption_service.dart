@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart'
     show ImprovementRefusedException, ValidationException;
-import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
@@ -14,7 +13,6 @@ import 'package:cc_domain/features/dispatch/domain/ports/improvement_apply_port.
 import 'package:cc_domain/features/dispatch/domain/repositories/improvement_proposal_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
 import 'package:cc_domain/features/evals/domain/entities/skill_evaluation_campaign.dart';
-import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
@@ -45,7 +43,7 @@ String improvementProvenance(String proposalId) => 'refine:$proposalId';
 /// A person's decisions on improvement proposals (plan section 13,
 /// "Adoption"): nothing changes until a person accepts.
 ///
-/// - A memory fact, a policy or an agent note is written on accept, with the
+/// - A memory fact or a policy is written on accept, with the
 ///   provenance [improvementProvenance], in the claim's transaction and only
 ///   while the target is still the row the plan read
 ///   ([ImprovementApplyPort]); the proposal keeps `before_text`,
@@ -79,7 +77,6 @@ class ImprovementAdoptionService {
     required this._apply,
     required this._facts,
     required this._policies,
-    required this._notes,
     required this._repos,
     required this._filesystem,
     required this._scanner,
@@ -92,7 +89,6 @@ class ImprovementAdoptionService {
   final ImprovementApplyPort _apply;
   final MemoryFactRepository _facts;
   final MemoryPolicyRepository _policies;
-  final AgentWorkingMemoryRepository _notes;
   final RepoRepository _repos;
   final WorkspaceFilesystemPort _filesystem;
   final SkillScanPort? _scanner;
@@ -319,7 +315,6 @@ class ImprovementAdoptionService {
             topic: p.targetRef ?? kLessonsDomain,
             content: p.change,
             sourceObservationIds: [mark],
-            authoredByAgentId: p.agentId,
             createdAt: now,
             updatedAt: now,
           );
@@ -393,36 +388,6 @@ class ImprovementAdoptionService {
               sourceFactIds: [...policy.sourceFactIds, mark],
               updatedAt: now,
             ),
-          ),
-        );
-      case ImprovementKind.agentNote:
-        final current = await _notes.getByAgent(ws, p.agentId);
-        final before = current?.content ?? '';
-        final after = editPassage(
-          before,
-          operation: p.operation,
-          target: p.targetRef,
-          change: '[$mark] ${p.change}',
-        );
-        if (after == null) {
-          throw _missing("The passage it changes is not in the agent's notes");
-        }
-        return _Plan(
-          before: before,
-          after: after,
-          appliedRef: 'agent_note:${p.agentId}',
-          now: now,
-          write: ImprovementNoteWrite(
-            expected: current,
-            note:
-                current?.copyWith(content: after, updatedAt: now) ??
-                AgentWorkingMemory(
-                  id: _factId(p),
-                  workspaceId: ws,
-                  agentId: p.agentId,
-                  content: after,
-                  updatedAt: now,
-                ),
           ),
         );
       case ImprovementKind.skillEdit:
@@ -610,15 +575,6 @@ class ImprovementAdoptionService {
           policy: p.operation == ImprovementOperation.add
               ? null
               : policy.copyWith(rule: p.beforeText, updatedAt: now),
-        );
-      case ImprovementKind.agentNote:
-        final notes = await _notes.getByAgent(ws, p.agentId);
-        if (notes == null || notes.content != p.afterText) {
-          throw _changed();
-        }
-        return ImprovementNoteWrite(
-          expected: notes,
-          note: notes.copyWith(content: p.beforeText ?? '', updatedAt: now),
         );
       case ImprovementKind.skillEdit:
       case ImprovementKind.skillNew:

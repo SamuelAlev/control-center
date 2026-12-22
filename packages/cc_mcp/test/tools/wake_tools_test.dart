@@ -1,18 +1,20 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart'
-    show JsonRpcRequest, NotFoundException, ValidationException;
+    show
+        ChildConversationRefusedException,
+        JsonRpcRequest,
+        NotFoundException,
+        ValidationException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/modes/mode_capability_profile.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/peer_ask_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
@@ -33,7 +35,6 @@ final _now = DateTime.utc(2026, 11, 19, 12);
 WakeRule _rule(
   String id, {
   WakeTrigger? trigger,
-  String agentId = 'agent-1',
   String conversationId = 'conv-1',
   DateTime? nextFireAt,
   WakeRuleStatus status = WakeRuleStatus.active,
@@ -47,7 +48,6 @@ WakeRule _rule(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: conversationId,
-  agentId: agentId,
   trigger: trigger ?? Every(const Duration(minutes: 30)),
   note: 'Check the deploy.\nThen the logs.',
   costCapMicros: 50000000,
@@ -121,11 +121,9 @@ class _Service implements WakeRuleService {
   Future<List<WakeRule>> openRulesOf(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
   }) async => [
     for (final r in rules.values)
       if (r.conversationId == conversationId &&
-          r.agentId == agentId &&
           r.status != WakeRuleStatus.ended)
         r,
   ];
@@ -168,7 +166,6 @@ class _Runs implements AgentRunLogRepository {
 AgentRunLog _run(String id, {String? requester, List<String>? wakeIds}) =>
     AgentRunLog(
       id: id,
-      agentId: 'agent-1',
       workspaceId: 'ws-1',
       conversationId: 'conv-1',
       startedAt: _now,
@@ -207,28 +204,9 @@ class _Wakes implements WakeRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Asks implements PeerAskRepository {
-  final rows = <PeerAsk>[];
-  final calls = <(String?, String?)>[];
-
-  @override
-  Future<List<PeerAsk>> listPending(
-    String workspaceId, {
-    String? askerAgentId,
-    String? recipientAgentId,
-    String? askerConversationId,
-  }) async {
-    calls.add((askerAgentId, askerConversationId));
-    return rows;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 Wake _wake(
   String id, {
-  String agentId = 'agent-1',
+  RunRole role = RunRole.agent,
   String? ruleId,
   WakeReason? reason,
 }) => Wake(
@@ -236,10 +214,9 @@ Wake _wake(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: agentId,
+  runRole: role,
   reason:
-      reason ??
-      (ruleId == null ? WakeReason.peerMessage : WakeReason.schedule),
+      reason ?? (ruleId == null ? WakeReason.peerMessage : WakeReason.schedule),
   payload: 'note',
   detail: WakeDetail(ruleId: ruleId),
   dedupKey: id,
@@ -247,15 +224,11 @@ Wake _wake(
   createdAt: _now,
 );
 
-const _args = {
-  'workspace_id': 'ws-1',
-  'agent_id': 'agent-1',
-  'conversation_id': 'conv-1',
-};
+const _args = {'workspace_id': 'ws-1', 'caller_conversation_id': 'conv-1'};
 
 const _scope = McpCallScope(
   workspaceId: 'ws-1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'conv-1',
   attested: true,
   runLogId: 'run-1',
@@ -282,7 +255,6 @@ void main() {
   late _Service service;
   late _Runs runs;
   late _Wakes wakes;
-  late _Asks asks;
   Duration? ttl;
   // Whether the calling run has `repl`; the scopes it was asked about.
   var repl = false;
@@ -296,7 +268,6 @@ void main() {
       ..runs['run-1'] = _run('run-1', requester: 'u-1')
       ..runs['run-loop'] = _run('run-loop', wakeIds: ['wake-loop']);
     wakes = _Wakes();
-    asks = _Asks();
     ttl = const Duration(hours: 1);
   });
 
@@ -316,8 +287,7 @@ void main() {
       final tool = wakeMe();
       expect(tool.name, 'wake_me');
       expect(tool.scriptCallable, isTrue);
-      expect(tool.forcedScopeKeys, {'agent_id', 'conversation_id'});
-      expect(tool.requiredScopeKeys, {'agent_id', 'conversation_id'});
+      expect(tool.requiredScopeKeys, {'conversation_id', 'run_role'});
       expect(tool.requiresRunGrant, isTrue);
       expect(
         tool.description,
@@ -357,8 +327,8 @@ void main() {
           'days unless a person extends it. The result says when it fires '
           'and whether the prompt cache will still be warm then. A wake '
           'inside the cache window is cheap; one after it re-reads the '
-          'conversation. You are woken without asking when an agent you '
-          'asked or delegated to finishes.',
+          'conversation. You are woken without asking when a child '
+          'conversation you started finishes.',
         ),
       );
       expect(wakeMeReference, contains('Grammar: '));
@@ -492,7 +462,7 @@ void main() {
       service.loop = _rule('loop-1', trigger: const SelfPaced());
       const loopScope = McpCallScope(
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
+        runRole: RunRole.agent,
         conversationId: 'conv-1',
         attested: true,
         runLogId: 'run-loop',
@@ -518,6 +488,36 @@ void main() {
       expect(service.requests, isEmpty);
     });
 
+    test('a child conversation cannot arrange its own wakes: the refusal '
+        'carries its kind', () async {
+      service.createError = const ChildConversationRefusedException(
+        'A child conversation is woken only by its own traffic.',
+        kind: ChildConversationRefusedException.childTargetKind,
+      );
+      final result = await wakeMe().callForRun({
+        ..._args,
+        'when': 'in:20m',
+        'note': 'x',
+      }, _scope);
+      expect(result.isError, isTrue);
+      expect(result.structured, {'kind': 'conversation_child_target'});
+    });
+
+    test('a checker run arranges no wakes', () async {
+      final result = await wakeMe().callForRun(
+        {..._args, 'when': 'in:20m', 'note': 'x'},
+        const McpCallScope(
+          workspaceId: 'ws-1',
+          runRole: RunRole.checker,
+          conversationId: 'conv-1',
+          attested: true,
+          runLogId: 'run-1',
+        ),
+      );
+      expect(result.isError, isTrue);
+      expect(service.requests, isEmpty);
+    });
+
     test('a model-supplied identity is overwritten by the run scope', () async {
       final dispatcher = McpToolDispatcher(
         registry: McpToolRegistry([wakeMe()]),
@@ -529,8 +529,7 @@ void main() {
             'name': 'wake_me',
             'arguments': {
               'workspace_id': 'ws-1',
-              'agent_id': 'agent-other',
-              'conversation_id': 'conv-other',
+              'caller_conversation_id': 'conv-other',
               'when': 'in:20m',
               'note': 'x',
             },
@@ -540,54 +539,32 @@ void main() {
         scope: _scope,
       );
       final request = service.requests.single;
-      expect(request.agentId, 'agent-1');
       expect(request.conversationId, 'conv-1');
       expect(request.createdByRunId, 'run-1');
     });
   });
 
   group('list_wakes', () {
-    test('lists own rules, pending wakes and asks as rows; filters by '
-        'type; names every key its note names', () async {
+    test('lists own rules and pending wakes as rows; filters by type; '
+        'names every key its note names', () async {
       service.rules['r-1'] = _rule('r-1', maxRuns: 4, rootRuleId: 'r-root');
       service.chains['r-1'] = (
         rootRuleId: 'r-root',
         runsLeft: 3,
         endsAt: DateTime.utc(2026, 11, 26, 12),
       );
-      service.rules['r-other'] = _rule('r-other', agentId: 'agent-2');
+      service.rules['r-other'] = _rule('r-other', conversationId: 'conv-2');
       wakes.rows
         ..add(_wake('w-1'))
-        ..add(_wake('w-2', agentId: 'agent-2'));
-      asks.rows.add(
-        PeerAsk(
-          id: 'ask-1',
-          workspaceId: 'ws-1',
-          kind: PeerAskKind.ask,
-          mode: PeerAskMode.background,
-          askerAgentId: 'agent-1',
-          askerConversationId: 'conv-1',
-          askerSpaceId: 'sp-1',
-          recipientAgentId: 'agent-3',
-          questionHash: 'h',
-          status: PeerAskStatus.pending,
-          createdAt: _now,
-          expiresAt: _now.add(const Duration(days: 1)),
-        ),
-      );
-      final tool = ListWakesTool(
-        service: service,
-        wakes: wakes,
-        asks: asks,
-        runs: runs,
-      );
+        ..add(_wake('w-2', role: RunRole.checker));
+      final tool = ListWakesTool(service: service, wakes: wakes, runs: runs);
       expect(tool.name, 'list_wakes');
       expect(tool.scriptCallable, isTrue);
       expect(
         tool.resultNote,
         'JSON {rows: [{type, id, when, fires_at, status, runs, max_runs, '
-        'expires_at, what, can_cancel, chain}]}: type is "rule", "wake" or '
-        '"ask"; can_cancel is true for what you made yourself; chain is '
+        'expires_at, what, can_cancel, chain}]}: type is "rule" or "wake"; '
+        'can_cancel is true for what you made yourself; chain is '
         '{root, runs_left, ends_at} for a rule in a chain of wakes (null for '
         'others); pass type to list one kind.',
       );
@@ -596,18 +573,17 @@ void main() {
       final rows = (body['rows'] as List).cast<Map<String, dynamic>>();
       expect(
         [for (final r in rows) '${r['type']}:${r['id']}'],
-        ['rule:r-1', 'wake:w-1', 'ask:ask-1'],
+        ['rule:r-1', 'wake:w-1'],
       );
       expect(rows.first['what'], 'Check the deploy.');
       expect(rows.first['max_runs'], 4);
       expect(rows.first['expires_at'], '2026-11-26T12:00:00.000Z');
-      expect([for (final r in rows) r['can_cancel']], [true, false, false]);
+      expect([for (final r in rows) r['can_cancel']], [true, false]);
       expect(rows.first['chain'], {
         'root': 'r-root',
         'runs_left': 3,
         'ends_at': '2026-11-26T12:00:00.000Z',
       });
-      expect(asks.calls.single, ('agent-1', 'conv-1'));
       final only = _decode(
         await tool.callForRun({..._args, 'type': 'wake'}, _scope),
       );
@@ -706,7 +682,7 @@ void main() {
           {..._args, 'id': 'r-bot'},
           const McpCallScope(
             workspaceId: 'ws-1',
-            agentId: 'agent-1',
+            runRole: RunRole.agent,
             conversationId: 'conv-1',
             attested: true,
             runLogId: 'run-loop',
@@ -717,18 +693,31 @@ void main() {
       expect(service.ended, ['r-bot']);
     });
 
+    test("a checker run cancels none of its agent's rules", () async {
+      service.rules['r-1'] = _rule('r-1');
+      final tool = CancelWakeTool(service: service, wakes: wakes, runs: runs);
+      final result = await tool.callForRun(
+        {..._args, 'id': 'r-1'},
+        const McpCallScope(
+          workspaceId: 'ws-1',
+          runRole: RunRole.checker,
+          conversationId: 'conv-1',
+          attested: true,
+          runLogId: 'run-1',
+        ),
+      );
+      expect(result.isError, isTrue);
+      expect(service.ended, isEmpty);
+    });
+
     test(
-      "another agent's rule or wake, and an unknown id, are not found",
+      "another conversation's rule, a checker's wake, and an unknown id, are "
+      'not found',
       () async {
-        service.rules['r-other'] = _rule('r-other', agentId: 'agent-2');
         service.rules['r-conv'] = _rule('r-conv', conversationId: 'conv-2');
-        wakes.rows.add(_wake('w-other', agentId: 'agent-2'));
-        final tool = CancelWakeTool(
-          service: service,
-          wakes: wakes,
-          runs: runs,
-        );
-        for (final id in ['r-other', 'r-conv', 'w-other', 'nope']) {
+        wakes.rows.add(_wake('w-other', role: RunRole.checker));
+        final tool = CancelWakeTool(service: service, wakes: wakes, runs: runs);
+        for (final id in ['r-conv', 'w-other', 'nope']) {
           final result = await tool.callForRun({..._args, 'id': id}, _scope);
           expect(result.isError, isTrue, reason: id);
           expect(result.structured, {'kind': 'wake_not_found'}, reason: id);

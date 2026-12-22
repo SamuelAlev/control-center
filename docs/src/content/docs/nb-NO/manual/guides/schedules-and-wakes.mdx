@@ -2,7 +2,7 @@
 title: Tidsplaner og hendelsesvekkinger
 description: Vekk agenter senere med et intervall, cron eller en repohendelse i stedet for å spørre, og administrer ventende vekkinger og grenser.
 slug: nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenter venter aldri eller spør mens de venter. I stedet planlegger du eller agenten en **vekking**: en varig databaseoppføring som starter eller fortsetter en kjøring til et fastsatt tidspunkt eller når en hendelse inntreffer, og som overlever serveromstarter.
@@ -37,7 +37,7 @@ Agenter bruker `wake_me` for tidsplaner (maks 30 dager, standard 7) og **overvå
 | `on:ticket:<id>` | Saken er avgjort |
 | `on:pipeline_run:<id>` | En pipeline-kjøring avsluttes |
 
-Agentens egne handlinger utløser aldri dens overvåkinger. På den innebygde harnessen vekker bakgrunnskommandoer av typen `bash` også agenten når de avsluttes.
+Tidsplaner, overvåkinger og `wake_me` hører til en samtale på toppnivå: en [underordnet samtale](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) kan ikke ha dem (avvises med `conversation_child_target`), og dialogen for tidsplaner tilbyr ikke en som mål. En agents egne handlinger utløser aldri dens overvåkinger. På det innebygde harnesset vekker bakgrunnskommandoer av typen `bash` også agenten når de avsluttes.
 
 ## Inspiser og styr vekkinger
 
@@ -64,7 +64,7 @@ Administratorer konfigurerer standardverdier under **Innstillinger → Arbeidsom
 ## Relaterte veiledninger
 
 - [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
-- [Kjør agenter parallelt og sammen](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 
 ## Beslektede konsepter

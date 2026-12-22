@@ -1,8 +1,8 @@
 ---
 title: Espaces et conversations
-description: Créez des salles pour des personnes et des agents, clavardez, guidez les agents en cours d’exécution, mentionnez vos coéquipiers avec @ et créez des branches de conversation.
+description: Créez des salles pour des personnes et des agents, clavardez, guidez les agents en cours d’exécution, gardez une mémoire de l’espace, mentionnez vos coéquipiers et créez des branches de conversation.
 slug: fr-CA/manuel/guides/espaces
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Un **espace** est une salle où vous, vos coéquipiers et des agents IA travaillez ensemble sur un même sujet. Si vous associez des dépôts, l’espace obtient sa propre copie isolée de chaque dépôt (extraite sous `repos/<name>/`), afin que les agents ne touchent jamais à vos fichiers locaux. Laissez les dépôts décochés pour un travail sans code, comme des spécifications, des recherches ou de la planification.
@@ -10,7 +10,7 @@ Un **espace** est une salle où vous, vos coéquipiers et des agents IA travaill
 ## Créer un espace
 
 1. Cliquez sur **+** à côté de **Espaces** dans la barre latérale.
-2. Nommez l’espace, ajoutez éventuellement des agents et choisissez un **Dossier**.
+2. Nommez l’espace et choisissez éventuellement un **Dossier**.
 3. Sous **Dépôts à inclure**, conservez les dépôts dont ce sujet a besoin (tous sont cochés par défaut; décochez-les tous pour une salle générale).
 4. Cliquez sur **Créer**.
 
@@ -29,9 +29,9 @@ Saisissez votre message dans le compositeur et appuyez sur Entrée.
 - **Commandes slash :** saisissez `/` pour `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` et d’autres. Voir [Commandes slash, raccourcis et routes](/fr-CA/manuel/reference/commandes-slash/).
 - **Modifier un message envoyé :** survolez un message pour le modifier. Choisissez **Revenir là** pour annuler les messages et les modifications de fichiers qui suivent (réversible), ou **Envoyer comme nouveau message**.
 
-Pendant qu’un agent est déjà en cours d’exécution, le texte saisi devient une **carte de guidage** mise en file d’attente, injectée à la prochaine frontière de tour. Cliquez sur **Guider** pour l’envoyer avant les autres cartes, ou sur **Arrêter et envoyer** (lorsqu’aucun agent ne peut accepter de guidage) pour arrêter et envoyer immédiatement. Les messages qui contiennent une `@mention` ou qui commencent par `/` ne guident jamais; ils sont toujours envoyés normalement.
+Chaque message que vous envoyez va à l’agent de la conversation dans laquelle vous écrivez, sur le modèle de la conversation (voir [Choisir un modèle et un effort](/fr-CA/manuel/guides/choisir-modele/)). Pendant qu’un agent tourne déjà, le texte simple devient une **carte de guidage** mise en file d’attente, injectée à la prochaine frontière de tour. Cliquez sur **Guider** pour l’envoyer avant les autres cartes, ou sur **Arrêter et envoyer** (lorsque l’exécution ne peut pas accepter de guidage) pour arrêter et envoyer immédiatement. Les messages qui commencent par `/` ne guident jamais.
 
-Pour arrêter tous les agents de la conversation, videz le compositeur et cliquez sur le bouton **arrêter**. Pour n’en arrêter qu’un, utilisez son onglet d’activité ou **Observabilité → En direct**. L’arrêt retient les cartes de guidage en attente (**Envoyer les messages retenus**) et les relances (cliquez sur la pastille des relances dans l’en-tête ou sur **Tout reprendre** sous **Général → Relances**).
+Pour arrêter l’agent de la conversation, videz la zone de saisie et cliquez sur le bouton **arrêter** : son exécution s’arrête, ainsi que celles de chaque [sous-conversation](/fr-CA/manuel/guides/agents-en-parallele/) en cours ou en attente sous elle ; chaque sous-conversation reste, inactive, avec ce qu’elle sait. Pour arrêter une seule sous-conversation, utilisez **Arrêter** sur sa ligne dans la section **Agents** du panneau **Général**, ou le bouton d’arrêt de son propre onglet (voir [Arrêter ou fermer une sous-conversation](/fr-CA/manuel/guides/agents-en-parallele/#arrêter-ou-fermer-une-sous-conversation)). L’arrêt retient les cartes de guidage en attente (**Envoyer les messages retenus**) et les relances (cliquez sur la puce des relances dans l’en-tête, ou sur **Tout reprendre** dans **Général → Relances**). Les relances qui arrivent après l’arrêt sont retenues aussi. Votre message suivant dans la conversation reprend tout ce que l’arrêt a retenu, rapports de sous-conversations compris, dans son exécution ; vous pouvez aussi les reprendre.
 
 ### Approbations et questions
 
@@ -43,48 +43,74 @@ Pour arrêter tous les agents de la conversation, videz le compositeur et clique
 
 Dans une exécution que vous avez lancée, vous pouvez demander en langage courant : *« crée un espace privé pour la refactorisation de la facturation avec api-server »*, ou lui demander de renommer ou d’archiver des espaces, d’arrêter ou de reprendre des exécutions, ou de gérer des pipelines et des planifications. L’agent agit avec vos autorisations et demande une approbation (supprimer ou modifier des automatisations sans surveillance demande toujours une approbation à chaque fois, sans option de 8 heures).
 
-## Mentionner des agents et des coéquipiers avec @
+## Garder une mémoire de l’Espace
 
-Tapez `@` pour compléter automatiquement le nom d’un agent ou d’un coéquipier, ou écrivez directement le nom :
+Un espace a une seule **mémoire** : un court texte Markdown, plus les tickets et documents joints. Chaque exécution de l’espace la lit avant de démarrer, dans chaque conversation, de sorte que ce qu’une conversation apprend parvient à la suivante.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Ouvrez l’onglet **Mémoire** de l’espace (à côté de **Notes** et **Artéfacts**) et cliquez sur **Rédiger la mémoire**, ou sur **Modifier** une fois qu’il contient du texte.
+2. Notez les décisions, les conventions, où se trouvent les choses et les questions ouvertes dans le même éditeur Markdown que les documents (barre de mise en forme, blocs `/`, et vues édition, scindée et aperçu), puis cliquez sur **Enregistrer** ; rien n’est enregistré avant. Jusqu’à 65 536 caractères, comptés sous l’éditeur ; une exécution en lit les 12 000 premiers.
+3. Cliquez sur **Joindre** et choisissez jusqu’à 20 tickets ou documents de l’espace de travail. Une exécution voit le titre, l’état et un court extrait de chacun. Cliquez sur une pièce jointe pour l’ouvrir ; les personnes qui peuvent modifier la mémoire peuvent aussi la retirer.
 
-- **Agents :** les agents mentionnés rejoignent automatiquement l’espace et s’exécutent en parallèle. Sans `@mention`, Control Center choisit le dernier répondant, le propriétaire de la conversation ou le premier agent de premier niveau.
-- **Correspondance des noms :** correspondance exacte ou par préfixe, sans tenir compte de la casse (`@arch` correspond à `architect`). Les mentions du compositeur s’arrêtent aux traits d’union, aux points ou aux espaces; nommez donc vos agents avec un seul mot ou avec des traits de soulignement. Un `@alice` seul, sans tâche, n’envoie rien.
-- **Coéquipiers :** tout `@token` qui ne correspond à aucun agent avertit ce membre de l’espace de travail, sans lancer d’exécution d’agent.
-- **Mentions d’agent à agent :** lorsque le tour d’un agent se termine sans erreur, jusqu’à trois `@mentions` exactes (en conservant les traits d’union) réveillent ces agents, avec une limite de profondeur de 3 et sans cycles (`A → B → A`). Pour des transferts fiables hors de l’espace, les agents utilisent `send_to_agent`, `ask_agent` ou `delegate_task`.
+- **Qui peut la modifier :** toute personne qui peut écrire dans l’espace. Les autres la lisent avec la mention *Vous pouvez lire cette mémoire, mais pas la modifier.* Les agents la tiennent à jour avec `update_space_memory`, `attach_to_space_memory` et `detach_from_space_memory`, sous les garde-fous de l’espace. Une exécution qui n’agit pour personne, comme celle qu’a démarrée une planification ou un webhook, peut lire la mémoire mais pas la modifier.
+- **Pièces jointes :** vous et une exécution ne voyez une pièce jointe que si vous (ou la personne pour laquelle l’exécution agit) pouvez lire le ticket ou le document ; sinon elle apparaît comme **Illisible pour vous** aux personnes qui peuvent modifier la mémoire, afin qu’elles puissent la retirer, et pas du tout aux autres. Une pièce jointe supprimée apparaît comme **Supprimé ou dans la corbeille**.
+- **Conflits :** si quelqu’un a enregistré la mémoire pendant que vous la modifiez, votre enregistrement est refusé et l’onglet affiche **Version enregistrée** à côté de **Votre brouillon**. Cliquez sur **Charger la version enregistrée** pour abandonner votre brouillon, ou sur **Enregistrer mon brouillon par-dessus**.
+
+Supprimer l’espace supprime sa mémoire. Ce qui concerne tout l’espace de travail va dans la [mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-skills/#revoir-et-corriger-la-mémoire-de-lespace-de-travail).
+
+## Mentionner des coéquipiers
+
+Tapez `@` pour mentionner un membre de l’espace de travail. Il est averti ; une mention ne démarre aucune exécution. L’agent de la conversation répond à chaque message et confie lui-même du travail aux [sous-conversations](/fr-CA/manuel/guides/agents-en-parallele/).
 
 ## Conversations, fils et modes
 
-Un même espace regroupe plusieurs **conversations** qui partagent les mêmes copies de dépôts. Utilisez le menu `+` de l’éditeur → **Nouvelle conversation** pour mener des sujets en parallèle. Fermer un onglet l’archive (`Cmd/Ctrl+Shift+T` ou **Conversations archivées** la restaure).
+Un même espace regroupe plusieurs **conversations** qui partagent les mêmes copies de dépôts. Utilisez le menu `+` de l’éditeur → **Nouvelle conversation** pour mener des sujets en parallèle. Fermer un onglet l’archive (`Cmd/Ctrl+Shift+T` ou **Conversations archivées** la restaure). Archiver une conversation archive aussi ses sous-conversations et arrête leurs exécutions ; un message ou une relance dans une conversation archivée est refusé avec *Cette conversation est archivée. Désarchivez-la pour relancer son agent.*, et votre brouillon est conservé. Archiver un espace archive de la même façon toutes ses conversations, et rien ne démarre dedans tant qu’il n’est pas restauré : une nouvelle conversation, un nouveau fil ou un message y est refusé avec *Cet espace est archivé. Restaurez-le pour relancer ses agents.* Restaurer l’espace rouvre les conversations que son archivage avait fermées. L’ouverture d’un espace archivé affiche sa conversation la plus récente ; un espace qui n’a jamais eu de conversation indique qu’il est archivé et propose **Restaurer** (**Rouvrir l’espace** sur le téléphone).
 
 Survolez n’importe quel message et choisissez **Démarrer un fil** pour lancer une conversation non imbriquée ancrée à ce message, sans copier l’historique parent.
 
-Définissez le **mode** d’une conversation à partir du côté gauche de la barre d’outils du compositeur (`Shift+Tab` bascule entre Agent et Plan). Un badge vous avertit si l’adaptateur de l’agent ne peut pas appliquer le mode choisi.
+Définissez le **mode** d’une conversation depuis le côté gauche de la barre d’outils de la zone de saisie (`Shift+Tab` bascule entre Agent et Plan). Un badge vous avertit si l’adaptateur de l’agent ne peut pas appliquer le mode choisi. Une [sous-conversation](/fr-CA/manuel/guides/agents-en-parallele/) est toujours en mode Agent : elle n’affiche aucune commande de mode et n’offre pas `/plan`.
+
+| Mode | Ce que fait l’agent |
+| --- | --- |
+| **Agent** | Code, débogue et répond aux questions |
+| **Plan** | Recherche en lecture seule et livre un plan à approuver |
+| **Orchestration** | Répartit le travail en sous-conversations, les suit et rend compte ; ne modifie rien lui-même |
+
+## Planifier avant de construire
+
+Lorsqu’une tâche est trop grande ou trop risquée pour se lancer directement dans les modifications, demandez d’abord un plan. Passez la conversation en mode **Plan**, appuyez sur `Shift+Tab`, ou tapez `/plan <request>` (pas dans une sous-conversation, qui reste en mode Agent).
+
+1. L'agent lit les fichiers et pose des questions de précision sans rien modifier.
+2. Il livre le plan sous forme de carte dans la conversation : l’objectif, les étapes et les précisions sur lesquelles il s’est appuyé. Une exécution qui se termine sans plan affiche un avertissement visible ; lisez-le, et pas seulement le badge *terminée*.
+3. Cliquez sur **Ouvrir le plan** pour le lire dans son propre onglet.
+4. Décidez, sur la carte ou dans l’onglet :
+   - **Approuver et exécuter :** la conversation revient en mode **Agent** et son agent commence le plan immédiatement, en votre nom.
+   - **Affiner le plan :** dites ce qu’il faut modifier ; l’agent révise le plan et en livre un nouveau. Répondre dans la conversation pendant que le plan attend une décision fait la même chose.
+   - **Rejeter :** indiquez éventuellement pourquoi. Rien ne s’exécute.
+
+Un plan se décide une seule fois. Approuver un plan marque comme remplacé tout plan plus ancien de la conversation qui attend encore. Sur le téléphone, ouvrez le plan depuis les sorties **Progression** de la conversation pour l’approuver ou le rejeter.
 
 ## Créer une branche, dupliquer ou exporter une conversation
 
 Exécutez `/tree` pour voir l’arborescence des messages (la branche active est marquée **Sur cette branche**) :
 
 - **Poursuivre à partir d’ici :** déplace le pointeur afin que votre prochain message explore une nouvelle direction sans perdre les anciens messages. Les fichiers de vos dépôts restent intacts.
-- **Dupliquer dans une nouvelle conversation :** copie l’historique jusqu’à ce point dans une nouvelle conversation du même espace.
+- **Dupliquer dans une nouvelle conversation :** copie l’historique jusqu’à ce point dans une nouvelle conversation du même espace. Une sous-conversation n’est pas dupliquée, son arbre ne propose donc pas cette option.
 - **Revenir là :** masque les messages suivants et rétablit les fichiers du dépôt à ce tour (réversible avec **Annuler le retour**).
 
 Exportez n’importe quelle transcription avec `/export` (HTML autonome avec des cartes d’outils repliables) ou `/dump` (copie le Markdown dans votre presse-papiers).
 
 ## Gérer les participants et les dossiers de la barre latérale
 
-Cliquez sur l’icône des personnes dans l’en-tête de l’espace (**Gérer les participants**) pour ajouter ou retirer des agents, ou pour régler l’**Autonomie** de chaque agent dans cet espace : **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**.
+Cliquez sur l’icône des personnes dans l’en-tête de l’espace (**Gérer les participants**) pour voir qui fait partie de l’espace et régler deux éléments pour ses agents :
+
+- **Vérificateur :** le modèle qui examine les exécutions terminées et les affirmations d’objectifs dans cet espace, ou **Aucun**.
+- **Autonomie :** la mesure dans laquelle les agents de cet espace peuvent agir seuls : **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**.
 
 Regroupez les espaces dans des **Dossiers** en faisant un clic droit sur la liste de la barre latérale (**Nouveau dossier**) ou en faisant glisser un espace sur un autre. Faites un clic droit sur un dossier pour l’épingler, le renommer, le personnaliser (icône, emoji ou monogramme, et couleur), le réordonner, le supprimer ou **Partager…** (Lecteur, Éditeur ou Propriétaire; les rôles du dossier s’appliquent aux espaces classés, bien que l’accès aux dépôts reste requis). Triez les espaces par **Dernier message d'une personne**, **Date de création** ou **Manuel**.
 
 ## Guides connexes
 
-- [Exécuter des agents en parallèle et ensemble](/fr-CA/manuel/guides/agents-en-parallele/)
-- [Mode Plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-CA/manuel/guides/agents-en-parallele/)
 - [Documents et canevas](/fr-CA/manuel/guides/documents/)
 - [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
 

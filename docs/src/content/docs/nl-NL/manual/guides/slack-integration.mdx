@@ -2,10 +2,10 @@
 title: Slack en chatbruggen
 description: Verbind Slack zonder publieke URL, koppel accounts van leden, pas de bot aan en stuur agenten aan of maak ticketconcepten vanuit threads.
 slug: nl-NL/handleiding/gidsen/slack-integratie
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Koppel een werkruimte aan **Slack**, zodat teamleden `@`-vermeldingen van agenten kunnen gebruiken, antwoorden in threads kunnen volgen en tickets rechtstreeks vanuit Slack als concept kunnen opstellen. De koppeling maakt *uitgaand* verbinding via Socket Mode, dus je server heeft **geen publieke URL, tunnel of open poort** nodig.
+Koppel een werkruimte aan **Slack**, zodat teamleden de bot kunnen vermelden om een agent aan het werk te zetten, antwoorden in threads kunnen volgen en tickets rechtstreeks vanuit Slack als concept kunnen opstellen. De koppeling maakt *uitgaand* verbinding via Socket Mode, dus je server heeft **geen publieke URL, tunnel of open poort** nodig.
 
 Vereist een werkruimte-`owner` of `admin` plus de rechten om Slack-apps te installeren.
 
@@ -69,7 +69,8 @@ Dit maakt een privé **concept** dat klaarstaat onder **Instellingen → Jij →
 <summary>Problemen oplossen</summary>
 
 - **`Connection error`:** controleer `invalid_auth` / `token_revoked` (plak de tokens opnieuw) of `missing_scope` (voeg de scope toe, installeer opnieuw in Slack en verbind opnieuw).
-- **Bot negeert vermeldingen:** controleer of `/invite @bot` is uitgevoerd, of het account is gekoppeld, of de rol `member` of hoger is (niet `viewer` of `guest`) en of de werkruimte minstens één agent heeft.
+- **Bot negeert vermeldingen:** controleer of `/invite @bot` is uitgevoerd, of het account is gekoppeld en of de rol `member` of hoger is (niet `viewer` of `guest`).
+- **De bot antwoordt „De run kon niet starten“:** het gesprek heeft geen model dat het kan draaien. Je bericht blijft in de ruimte bewaard; stel een standaardmodel in onder **Instellingen → Werkruimte → Modellen**, of kies er een voor het gesprek, en verstuur opnieuw.
 - **Volledige antwoorden in plaats van streaming:** de streaming-API van Slack vereist Agents & AI Apps op een betaald abonnement. Berichten van meer dan 40.000 tekens worden afgekapt bij 39.000 met een link naar het volledige transcript.
 
 </details>

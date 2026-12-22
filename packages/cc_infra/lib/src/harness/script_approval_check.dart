@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart'
     show EnforcementLevel;
@@ -108,7 +109,7 @@ Future<GuardVerdict> checkWithinScriptApprovals({
   String? command,
   String? executed,
   String? spaceId,
-  String? agentId,
+  RunRole? runRole,
   Mode mode = Mode.chat,
   AutonomyLevel? autonomy,
   String? onBehalfOfUserId,
@@ -140,7 +141,6 @@ Future<GuardVerdict> checkWithinScriptApprovals({
     classes: classes,
     command: command,
     spaceId: spaceId,
-    agentId: agentId,
     mode: mode,
     request: request,
   );
@@ -153,7 +153,6 @@ Future<GuardVerdict> checkWithinScriptApprovals({
         resolution: scriptApprovalDenial(resolution, refusal),
         applied: ActionDecision.deny,
         classes: classes,
-        agentId: agentId,
         spaceId: spaceId,
         actionSummary: ActionGuardService.toolActionSummary(
           actionSummary,

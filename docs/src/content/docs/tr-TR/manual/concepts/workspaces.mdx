@@ -2,7 +2,7 @@
 title: Çalışma alanları ve çok oyunculu kullanım
 description: Her projenin neden kendi yalıtılmış veritabanında yaşadığı, insanların ve ajanların eş düzeyli aktörler olarak nasıl birlikte çalıştığı ve canlı varlığın kaydedilmiş veriden nasıl farklı olduğu.
 slug: tr-TR/kilavuz/kavramlar/calisma-alanlari
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Bir **çalışma alanı**, bir projenin veya kod tabanının etrafındaki sınırdır (ör. `api-service` veya `frontend-v2`). Ajanlar, depolar, alanlar, belgeler, biletler, bellek, pipeline'lar ve üyeler dahil olmak üzere çalışma alanının içindeki her şey, diğer tüm çalışma alanlarından tamamen ayrı kalır.
@@ -17,7 +17,7 @@ Yalıtım, bir sorgu filtresi yerine ayrı dosyalarla zorunlu kılındığından
 
 ## Çalışma alanlarını oluşturma, dışa aktarma ve silme
 
-Çalışma alanlarını yalnızca **sunucu sahibi** oluşturabilir (bir çalışma alanı yöneticisi oluşturamaz). Oluşturan kişi çalışma alanının **sahibi** olur. Her yeni çalışma alanı altı ajanla (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), yerleşik pipeline'larla ve başlangıç değerlendirme paketleriyle başlatılır.
+Çalışma alanlarını yalnızca **sunucu sahibi** oluşturabilir (bir çalışma alanı yöneticisi oluşturamaz). Oluşturan kişi çalışma alanının **sahibi** olur. Her yeni çalışma alanı yerleşik pipeline'lar ve başlangıç değerlendirme paketleriyle başlar; varsayılan modeli **Ayarlar → Çalışma alanı → Modeller** altında ayarlanır.
 
 Bir çalışma alanı tek bir veritabanı dosyası olduğundan, dışa aktarmak ve taşımak bir dosya kopyalamasıdır (yalnızca veritabanları; bkz. [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/)). Yalnızca çalışma alanının **sahibi** onu silebilir.
 

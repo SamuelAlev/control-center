@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_infra/src/sandboxing/claude_native_session.dart';
 import 'package:cc_infra/src/sandboxing/file_claude_native_session_store.dart';
 import 'package:path/path.dart' as p;
@@ -11,14 +12,14 @@ import '../helpers/windows_safe_delete.dart';
 ClaudeNativeSessionScope scope({
   String workspace = 'ws-1',
   String conversation = 'conv-1',
-  String agent = 'agent-1',
+  RunRole role = RunRole.agent,
   String account = '/accounts/a',
   String workdir = '/work/tree',
   String policy = 'policy-v1',
 }) => ClaudeNativeSessionScope(
   workspaceId: workspace,
   conversationId: conversation,
-  agentId: agent,
+  runRole: role,
   accountId: account,
   workdir: workdir,
   policyFingerprint: policy,
@@ -34,7 +35,7 @@ void main() {
       final base = scope().storageKey;
       expect(scope(workspace: 'ws-2').storageKey, isNot(base));
       expect(scope(conversation: 'conv-2').storageKey, isNot(base));
-      expect(scope(agent: 'agent-2').storageKey, isNot(base));
+      expect(scope(role: RunRole.checker).storageKey, isNot(base));
       expect(scope(account: '/accounts/b').storageKey, isNot(base));
       expect(scope(workdir: '/work/other').storageKey, isNot(base));
       expect(scope(policy: 'policy-v2').storageKey, isNot(base));

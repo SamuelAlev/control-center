@@ -92,15 +92,13 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
     String? pipelineRunId,
     String? createdByUserId,
-    SpaceKind origin = SpaceKind.topic,
     bool isHidden = false,
   }) async {
     throw UnimplementedError();
@@ -215,7 +213,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override

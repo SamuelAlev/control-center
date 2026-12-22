@@ -45,7 +45,6 @@ void main() {
   Future<String?> command({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
     required String requestedByUserId,
     String? conversationId,
@@ -57,7 +56,7 @@ void main() {
   Future<Map<String, dynamic>?> dispatch(Map<String, dynamic> args) =>
       startPersonGoalIfAsked(
         RepoOpContext(
-          args: {'space_id': 'space-1', 'agent_id': 'agent-1', ...args},
+          args: {'space_id': 'space-1', ...args},
           workspaceId: 'ws-1',
           deviceId: 'device-1',
           userId: 'olga',

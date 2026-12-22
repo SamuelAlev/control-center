@@ -7,7 +7,9 @@ import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/infrastructure/audio/audio_input_settings.dart';
 import 'package:control_center/core/infrastructure/audio/pcm_uplink.dart';
+import 'package:control_center/core/infrastructure/audio/voice_input_profile_settings.dart';
 import 'package:control_center/core/infrastructure/audio/voice_spectrum.dart';
+import 'package:control_center/core/infrastructure/speech/mic_front_end.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/core/server/transient_rpc_failure.dart';
@@ -115,9 +117,12 @@ class DictationState {
 /// Drives a host-run dictation session for the composer over RPC (PRD 25 §2).
 ///
 /// The client owns NO ASR model — like the meeting recorder, it captures the
-/// microphone (16 kHz mono PCM16, one channel, no system audio, no AEC) and
-/// streams frames to the host through [DictationControlPort]
-/// (`dictation.start` → `ingestAudio` → `stop`). The host runs the rolling
+/// microphone (16 kHz mono PCM16, one channel) and streams frames to the host
+/// through [DictationControlPort] (`dictation.start` → `ingestAudio` →
+/// `stop`). What the input profile (You → Audio) asks for is applied on the
+/// way: the session's [MicFrontEnd] cancels what this machine is playing out
+/// of the microphone before the audio leaves, and the host is told whether to
+/// turn down the noise under the voice. The host runs the rolling
 /// window transcriber and pushes each window back over
 /// [DictationControlPort.watchPartials], tentatively while it is spoken and
 /// settled once it is cut; this controller keeps the tentative one in
@@ -125,8 +130,10 @@ class DictationState {
 /// [DictationState.transcript]. `package:record` streams PCM on both desktop
 /// (native) and web (AudioWorklet), so a single controller serves both targets.
 class DictationController extends Notifier<DictationState> {
-  /// Raw mic capture: OS audio processing OFF so the host transcriber sees the
-  /// true signal (matching the meeting recorder — VPIO/AGC degrade Whisper).
+  /// Raw mic capture: OS audio processing OFF (matching the meeting recorder —
+  /// VPIO/AGC degrade Whisper). The session's [MicFrontEnd] has the last word
+  /// on these switches: it leaves them off on the desktop, where the cleaning
+  /// is done on the signal instead.
   static const RecordConfig _micConfig = RecordConfig(
     encoder: AudioEncoder.pcm16bits,
     sampleRate: 16000,
@@ -145,6 +152,9 @@ class DictationController extends Notifier<DictationState> {
 
   AudioRecorder? _mic;
   StreamSubscription<Uint8List>? _micSub;
+
+  /// The live session's client-side microphone processing.
+  MicFrontEnd? _frontEnd;
   StreamSubscription<DictationPartial>? _partialsSub;
 
   // Coalesces the mic's ~21 ms chunks into batches sent one at a time in
@@ -215,7 +225,10 @@ class DictationController extends Notifier<DictationState> {
     // renders inside a workspace-scoped route), so no workspace read here.
     final control = ref.read(dictationControlProvider);
     final wantedDeviceId = ref.read(audioInputDeviceProvider);
+    final processing = ref.read(voiceInputProcessingProvider);
+    final buildFrontEnd = ref.read(micFrontEndFactoryProvider);
     AudioRecorder? mic;
+    MicFrontEnd? frontEnd;
     try {
       mic = AudioRecorder();
       if (!await mic.hasPermission()) {
@@ -240,14 +253,27 @@ class DictationController extends Notifier<DictationState> {
       // The microphone opens while the host opens its session, and what it
       // captures meanwhile is kept: the button shows recording from the
       // press, so the first words must not wait on a round trip to the host.
-      final pendingId = control.start();
+      final pendingId = control.start(
+        noiseSuppression: processing.noiseSuppression,
+      );
       // Awaited below; this only keeps a refusal from being reported as
       // unhandled when the microphone fails first.
       unawaited(pendingId.then<void>((_) {}, onError: (Object _) {}));
       final Stream<Uint8List> stream;
       try {
-        final config = await _resolveConfig(mic, wantedDeviceId);
-        stream = await mic.startStream(config);
+        final builtFrontEnd = frontEnd = buildFrontEnd(processing);
+        final config = builtFrontEnd.configure(
+          await _resolveConfig(mic, wantedDeviceId),
+        );
+        // The meter and the capture log read the microphone as it is; what
+        // goes to the host is the cleaned stream.
+        stream = builtFrontEnd.clean(
+          (await mic.startStream(config)).map((pcm) {
+            _spectrum.add(pcm);
+            _noteLevel(pcm);
+            return pcm;
+          }),
+        );
       } catch (_) {
         // No microphone: end the session the host may still be opening.
         unawaited(
@@ -260,8 +286,6 @@ class DictationController extends Notifier<DictationState> {
       final early = <Uint8List>[];
       final micSub = stream.listen(
         (pcm) {
-          _spectrum.add(pcm);
-          _noteLevel(pcm);
           final uplink = _uplink;
           if (uplink == null) {
             early.add(pcm);
@@ -284,6 +308,7 @@ class DictationController extends Notifier<DictationState> {
         // Disposed while the host opened the session: its teardown already
         // ran, so release what this call opened.
         await micSub.cancel();
+        await frontEnd.dispose();
         await mic.dispose();
         unawaited(
           control
@@ -298,6 +323,7 @@ class DictationController extends Notifier<DictationState> {
       _dictationId = id;
       _mic = mic;
       _micSub = micSub;
+      _frontEnd = frontEnd;
       _drained = Completer<void>();
       // Watch the host's windows before any audio reaches it.
       _partialsSub = control
@@ -342,6 +368,13 @@ class DictationController extends Notifier<DictationState> {
           AppLog.w('Dictation', 'mic dispose failed: $disposeError');
         }
       }
+      if (frontEnd != null && !identical(frontEnd, _frontEnd)) {
+        try {
+          await frontEnd.dispose();
+        } catch (disposeError) {
+          AppLog.w('Dictation', 'mic front end dispose failed: $disposeError');
+        }
+      }
       await _teardown();
       if (!ref.mounted) {
         return false;
@@ -381,6 +414,7 @@ class DictationController extends Notifier<DictationState> {
     }
     await _micSub?.cancel();
     _micSub = null;
+    await _disposeFrontEnd();
     try {
       await _mic?.stop();
     } catch (e) {
@@ -539,10 +573,23 @@ class DictationController extends Notifier<DictationState> {
     _chunkLevels.clear();
   }
 
+  /// Releases the session's microphone processing, after the subscription to
+  /// its cleaned stream is cancelled (nothing is in flight in it then).
+  Future<void> _disposeFrontEnd() async {
+    final frontEnd = _frontEnd;
+    _frontEnd = null;
+    try {
+      await frontEnd?.dispose();
+    } catch (e) {
+      AppLog.w('Dictation', 'mic front end dispose failed: $e');
+    }
+  }
+
   Future<void> _teardown() async {
     _logCapture();
     await _micSub?.cancel();
     _micSub = null;
+    await _disposeFrontEnd();
     await _partialsSub?.cancel();
     _partialsSub = null;
     try {

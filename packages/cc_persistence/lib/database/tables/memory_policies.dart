@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
-import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
 import 'package:drift/drift.dart';
 
 /// Drift table for memory policies.
@@ -23,12 +22,6 @@ class MemoryPoliciesTable extends Table {
         isJsonArray(sourceFactIds),
       )
       .withDefault(const Constant('[]'))();
-
-  /// Optional role required by this policy (`AgentRole.name`).
-  TextColumn get requiredRole => text().nullable().check(
-    // ignore: recursive_getters
-    requiredRole.isIn(SpacesStoredValues.agentRole),
-  )();
 
   /// Whether this policy is active.
   BoolColumn get active => boolean().withDefault(const Constant(true))();

@@ -2,7 +2,7 @@
 title: Slash-команди, сполучення клавіш і маршрути
 description: Slash-команди композера, магічні ключові слова, сполучення клавіш, нотатки про доступність і кожен маршрут URL застосунку.
 slug: uk-UA/керівництво/довідка/slash-команди
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash-команди
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Диспетчерська | Розкласти періодичне пробудження, що починається зараз (мінімум 60 с; без `every` для самостійного розкладу 1–60 хв). Прапорці: `--max`, `--days` (типово 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Диспетчерська | Розкласти пізніше пробудження (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Ті самі прапорці, що й у `/loop` |
 | `/refine` | Запуск | Короткий огляд лише для читання з пропозиціями покращень у **Пам’ять → Покращення** (максимум 1 раз на 20 хв для розмови) |
-| `/vibe [task]` | Запуск (вбудована) | Режим директора: інструменти лише для читання та 5 дієслів воркера, що запускають паралельні редактори |
 | `/compact` | Локально → сервер | Підсумувати давнішу історію в стислий контекст (дочекайтеся завершення ходу) |
 | `/shake [tool_output\|images\|all]` | Локально → сервер | Прибрати старі виводи інструментів або знімки екрана без викликів моделі (типово `tool_output`) |
 | `/context [agent]` | Локально | Відкрити вкладку провідника контексту (`Context · <name>`), яка показує вартість токенів для кожного шару |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Запуск (вбудована) | Застосувати встановлену навичку робочого простору (або `/skill:<repo>:<name>` для навичок репозиторію) |
 | `/<custom> [args]` | Запуск (вбудована) | Запустити команду Markdown із `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` або `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Ключові слова (вбудовані в обв’язку, окремі слова нижнім регістром поза блоками коду):** `ultrathink` (максимальне зусилля міркування для ходу), `orchestrate` (паралельне делегування та перевірка).
+**Ключові слова (вбудовані в обв’язку, окремі слова нижнім регістром поза блоками коду):** `ultrathink` (максимальне зусилля міркування для ходу), `orchestrate` (розбиття на дочірні розмови та перевірка кожного результату).
 
 ## Комбінації клавіш
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | Наступний / попередній простір або надсилання повідомлення (поле введення) |
 | **Переглядач різниць** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Наступний / попередній файл / позначити переглянутим / згорнути / список файлів / пошук (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Вибір робочого простору** | `Cmd/Ctrl+N` / `Enter` | Новий робочий простір / відкрити вибраний |
-| **Налаштування** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Пошук / наступна / попередня сторінка / новий агент або репозиторій / повторно просканувати адаптери |
+| **Налаштування** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Пошук / наступна / попередня сторінка / новий репозиторій / повторно просканувати адаптери |
 | **Стрічка новин** | `J` / `K` / `Enter` / `S` / `R` | Наступна / попередня / відкрити / додати в закладки / оновити |
 | **Профілі** | `R` / `/` / `Cmd/Ctrl+F` | Оновити / перейти до пошуку |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Тікети та проєкти |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Список PR, редактор, верстак |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Список конвеєрів, засіб запуску, деталі запуску |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Список зустрічей, запис, конспект |
 | `/calendar`, `/calendar/:eventId` | — | Перегляди календаря та деталі події |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Стрічки та читач |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Використання, аналітика, наживо, якість, скрипти |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Використання, аналітика, наживо, якість, скрипти |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Сторінка запусків і один запуск |
 | `/users/:login`, `/teams/:organization/:slug` | — | Профілі користувачів і команд GitHub |
 | `/api-keys` | — | Ключі API (лише URL) |
 
 **Маршрути налаштувань** (`/settings` → `/settings/you/profile`):
 
 - **Ви:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Робочий простір:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Робочий простір:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Сервер:** `connection`, `sso` *(власник)*, `providers` (`?adapter=`), `mcp` *(власник або адміністратори)*, `voice`, `rigs`, `sandbox`, `people` *(власник)*, `audit` *(власник або адміністратори)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Дивіться також

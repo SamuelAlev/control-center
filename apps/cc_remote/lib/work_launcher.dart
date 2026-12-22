@@ -1,4 +1,5 @@
 import 'package:cc_data/cc_data.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_remote/providers.dart';
@@ -9,6 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// in the workspace.
 class WorkTargetMissing implements Exception {
   const WorkTargetMissing();
+}
+
+/// Thrown when the conversation a goal or schedule was asked for is a child
+/// conversation: work starts only in a conversation a person talks to.
+class WorkTargetIsChild implements Exception {
+  const WorkTargetIsChild();
 }
 
 /// A conversation to start work in.
@@ -22,8 +29,8 @@ class PhoneWorkLauncher {
 
   final RemoteRpcClient _client;
 
-  /// The conversation [conversationId] (checked to be in the workspace) or
-  /// the standing conversation of [spaceId].
+  /// The conversation [conversationId] (checked to be in the workspace and
+  /// not a child conversation) or the standing conversation of [spaceId].
   Future<WorkTarget> target({
     required String workspaceId,
     String? conversationId,
@@ -37,6 +44,7 @@ class PhoneWorkLauncher {
       );
       final space = conversation?.spaceId;
       if (space == null || space.isEmpty) throw const WorkTargetMissing();
+      if (conversation!.isChild) throw const WorkTargetIsChild();
       return (spaceId: space, conversationId: conversationId);
     }
     if (spaceId == null || spaceId.isEmpty) throw const WorkTargetMissing();
@@ -47,17 +55,30 @@ class PhoneWorkLauncher {
     return (spaceId: spaceId, conversationId: ensured.id);
   }
 
-  /// Sends `/goal <body>` for [agentId]. The run id, or null when no run
-  /// started (the server says why in the conversation).
+  /// Sets the model [target] runs on, when the person picked one; null
+  /// leaves the conversation's own.
+  Future<void> useModel({
+    required String workspaceId,
+    required WorkTarget target,
+    required RunSettings? model,
+  }) async {
+    if (model == null) return;
+    await RpcConversationRepository(_client).setRunSettings(
+      workspaceId: workspaceId,
+      conversationId: target.conversationId,
+      runSettings: model,
+    );
+  }
+
+  /// Sends `/goal <body>` to the conversation's agent. The run id, or
+  /// null when no run started (the server says why in the conversation).
   Future<String?> startGoal({
     required String workspaceId,
     required WorkTarget target,
-    required String agentId,
     required String body,
   }) => RemoteMessagingDispatch(_client).dispatchAgent(
     workspaceId: workspaceId,
     spaceId: target.spaceId,
-    agentId: agentId,
     prompt: '/goal $body',
     conversationId: target.conversationId,
   );

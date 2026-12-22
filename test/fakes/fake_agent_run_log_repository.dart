@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 
 /// In-memory fake [AgentRunLogRepository] for testing protocol handlers.
 class FakeAgentRunLogRepository implements AgentRunLogRepository {
@@ -20,16 +21,18 @@ class FakeAgentRunLogRepository implements AgentRunLogRepository {
   }
 
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async {
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
     final active =
         _logs.values
             .where(
               (l) =>
                   l.workspaceId == workspaceId &&
-                  l.agentId == agentId &&
+                  l.conversationId == conversationId &&
+                  l.runRole == role &&
                   l.completedAt == null,
             )
             .toList()
@@ -73,14 +76,6 @@ class FakeAgentRunLogRepository implements AgentRunLogRepository {
             l.pipelineStepId == pipelineStepId,
       )
       .toList();
-
-  @override
-  Stream<List<AgentRunLog>> watchByAgent(
-    String workspaceId,
-    String agentId,
-  ) async* {
-    yield _logs.values.where((l) => l.agentId == agentId).toList();
-  }
 
   List<AgentRunLog> _newestFirst(Iterable<AgentRunLog> logs) =>
       logs.toList()..sort((a, b) {
@@ -163,14 +158,10 @@ class FakeAgentRunLogRepository implements AgentRunLogRepository {
   @override
   Stream<List<AgentRunLog>> watchBySpace(
     String workspaceId,
-    String conversationId,
+    String spaceId,
   ) async* {
     yield _logs.values
-        .where(
-          (l) =>
-              l.workspaceId == workspaceId &&
-              l.conversationId == conversationId,
-        )
+        .where((l) => l.workspaceId == workspaceId && l.spaceId == spaceId)
         .toList();
   }
 

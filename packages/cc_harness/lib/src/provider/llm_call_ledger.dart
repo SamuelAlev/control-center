@@ -329,7 +329,7 @@ abstract interface class ProviderCallObserver {
 /// Allocates the identity of each physical provider call.
 ///
 /// **Must be shared.** A run wraps several providers (each fallback entry, the
-/// summarizer, the advisor, subagents) and they all report into one ledger. If
+/// summarizer, the advisor) and they all report into one ledger. If
 /// each wrapper numbered its own calls, two wrappers would both emit `call-1` /
 /// `turn-7#1` for DIFFERENT physical requests — and the second would be dropped
 /// as a duplicate of the first, silently losing its tokens. One allocator per
@@ -492,7 +492,7 @@ class ProviderCallLedger implements ProviderCallObserver {
 ///
 /// Wrap once per run, at construction, and pass the provider this decorator
 /// returns to every call site that spends tokens — the loop, the compactor's
-/// summarizer, the advisor, side requests, subagents and the handoff writer.
+/// summarizer, the advisor, side requests and the handoff writer.
 /// Attribution then comes from each call's `LlmCompleteConfig.purpose`, which
 /// is why no call site needs to know the ledger exists.
 ///

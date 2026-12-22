@@ -1,10 +1,12 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_item.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
@@ -48,11 +50,44 @@ class _ReviewWorkspaceId extends ActiveWorkspaceIdNotifier {
   String? build() => 'ws';
 }
 
-Widget _buildTestApp(Widget child, {List<Message> spaceMessages = const []}) {
+/// Refuses every send with [kind], as the server answers a reply into an
+/// archived conversation or space.
+class _RefusingRepository implements MessagingRepository {
+  _RefusingRepository(this.kind);
+
+  final String kind;
+  int sends = 0;
+
+  @override
+  Future<String> sendMessage({
+    required String workspaceId,
+    required String spaceId,
+    required String content,
+    required String senderId,
+    required String senderType,
+    String? conversationId,
+    String messageType = 'text',
+    Map<String, dynamic>? metadata,
+    String? id,
+  }) async {
+    sends++;
+    throw RemoteRpcException(-32602, 'refused', {'kind': kind});
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Widget _buildTestApp(
+  Widget child, {
+  List<Message> spaceMessages = const [],
+  MessagingRepository? repository,
+}) {
   return ProviderScope(
     overrides: [
+      if (repository != null)
+        messagingRepositoryProvider.overrideWithValue(repository),
       activeWorkspaceIdProvider.overrideWith(_ReviewWorkspaceId.new),
-      agentDetailProvider.overrideWith((ref, id) async => null),
       workspacesProvider.overrideWith(
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
@@ -67,7 +102,7 @@ Widget _buildTestApp(Widget child, {List<Message> spaceMessages = const []}) {
           CcTheme(data: CcThemeData.light(), child: child!),
       home: CcTheme(
         data: CcThemeData.light(),
-        child: Scaffold(body: child),
+        child: Scaffold(body: CcToastScope(child: child)),
       ),
     ),
   );
@@ -145,15 +180,15 @@ void main() {
     );
   });
 
-  testWidgets('confirmers read as agents, never as ids, and the system note '
-      'that restates them is not discussion', (tester) async {
-    const confirmer = 'e39a5005-0861-4495-8879-3c52058d84fe';
+  testWidgets('confirmers read as numbered reviewers, never as ids, and the '
+      'system note that restates them is not discussion', (tester) async {
+    const confirmer = 'e39a5005-0861-4495-8879-3c52058d84fe/main';
     Message linked(String id, String content, {required bool system}) =>
         Message(
           id: id,
           spaceId: 'ch-1',
           conversationId: 'ch-1',
-          senderId: system ? 'system' : 'agent-2',
+          senderId: system ? 'system' : 'main',
           senderType: system ? SenderType.system : SenderType.agent,
           content: content,
           messageType: system ? MessageType.system : MessageType.text,
@@ -180,12 +215,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Confirmed by'), findsOneWidget);
-    // The confirmer, the finding's author and the reply's author are all
-    // unresolved here, and none of them falls back to its id.
-    expect(find.text('Unknown agent'), findsNWidgets(3));
+    // The confirmer is numbered, the reply's author reads as its model (none
+    // recorded here), and no principal id shows.
+    expect(find.text('Reviewer 1'), findsOneWidget);
+    expect(find.text('Assistant'), findsWidgets);
     expect(find.textContaining(confirmer), findsNothing);
-    expect(find.text('agent-2'), findsNothing);
     expect(find.text('Same failure on the retry path.'), findsOneWidget);
+  });
+
+  testWidgets('a reply the server refuses (archived space) is said, and the '
+      'reply stays in the field', (tester) async {
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+    final repository = _RefusingRepository('space_archived');
+    await tester.pumpWidget(
+      _buildTestApp(_buildWidget(), repository: repository),
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(CcButton, 'Reply'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CcTextField), 'Still failing here');
+    await tester.tap(find.bySemanticsLabel(l10n.send));
+    await tester.pump();
+    await tester.pump();
+    expect(repository.sends, 1);
+    expect(find.text(l10n.refusalSpaceArchived), findsOneWidget);
+    expect(
+      tester.widget<CcTextField>(find.byType(CcTextField)).controller?.text,
+      'Still failing here',
+    );
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('finding reply survives remount and stays with its finding', (

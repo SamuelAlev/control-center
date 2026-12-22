@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
@@ -65,16 +66,16 @@ mixin WakeActionState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 }
 
-/// One pending or held wake: what raised it and for which agent, when it is
-/// due or that it is held and why, its expiry and attempt, and Cancel,
-/// Deliver now (pending) or Resume (held), the last two only when the server
-/// says this viewer may (`canRelease`). A recovery wake after a server stop
+/// One pending or held wake: what raised it and, for a check of the agent's
+/// work, that it wakes the checker; when it is due or that it is held and
+/// why, its expiry and attempt, and Cancel, Deliver now (pending) or Resume
+/// (held), the last two only when the server says this viewer may
+/// (`canRelease`). A recovery wake after a server stop
 /// reads as such, with Resume and Dismiss.
 class WakeCard extends ConsumerStatefulWidget {
-  const WakeCard({super.key, required this.wake, required this.agentName});
+  const WakeCard({super.key, required this.wake});
 
   final WakeView wake;
-  final String? Function(String agentId) agentName;
 
   @override
   ConsumerState<WakeCard> createState() => _WakeCardState();
@@ -94,10 +95,7 @@ class _WakeCardState extends ConsumerState<WakeCard>
     final writable = ref.watch(workspaceRoleProvider).value?.canWrite ?? false;
     final held = w.state == WakeState.held;
     final recovery = isRecoveryWake(w);
-    final source = w.sourceAgentId == null
-        ? null
-        : widget.agentName(w.sourceAgentId!);
-    final agent = widget.agentName(w.agentId);
+    final checker = w.runRole == RunRole.checker;
     final caption = CcTypography.caption.copyWith(color: t.textSecondary);
     final reasonText = wakeKindSentence(l, w.stateReason);
     final due = !w.notBefore.isAfter(DateTime.now().toUtc())
@@ -119,7 +117,11 @@ class _WakeCardState extends ConsumerState<WakeCard>
             children: [
               Expanded(
                 child: Text(
-                  wakeOriginLabel(l, w.reason, agentName: source),
+                  wakeOriginLabel(
+                    l,
+                    w.reason,
+                    source: wakeSourceOf(w.sourceAddress),
+                  ),
                   style: CcTypography.body.copyWith(
                     color: t.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -132,7 +134,7 @@ class _WakeCardState extends ConsumerState<WakeCard>
               ),
             ],
           ),
-          if (agent != null) Text(l.wakeFor(agent), style: caption),
+          if (checker) Text(l.wakeForChecker, style: caption),
           if (recovery) ...[
             const SizedBox(height: 6),
             Text(

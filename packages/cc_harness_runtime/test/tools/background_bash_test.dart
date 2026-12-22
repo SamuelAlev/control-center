@@ -118,7 +118,7 @@ void main() {
       workingDirectory: dir.path,
       workspaceId: 'ws',
       conversationId: 'conv',
-      agentId: 'agent',
+      runRole: 'agent',
     );
   });
 
@@ -158,51 +158,55 @@ void main() {
     expect(registry.live, hasLength(1));
   });
 
-  test('names bash_output and bash_kill in the form the run calls them in',
-      () async {
-    registry.bindCallForms((_) => ToolCallForm.direct);
-    final direct = await start('sleep 5');
-    expect(
-      direct.content,
-      contains(
-        'Status or stop: bash_output({handle: "b1"}) / '
-        'bash_kill({handle: "b1"})\n',
-      ),
-    );
-    registry.bindCallForms(plainToolForm);
-    final plain = await start('sleep 5');
-    expect(
-      plain.content,
-      contains(
-        'Status or stop: bash_output(handle: "b2") / bash_kill(handle: "b2")\n',
-      ),
-    );
-  });
+  test(
+    'names bash_output and bash_kill in the form the run calls them in',
+    () async {
+      registry.bindCallForms((_) => ToolCallForm.direct);
+      final direct = await start('sleep 5');
+      expect(
+        direct.content,
+        contains(
+          'Status or stop: bash_output({handle: "b1"}) / '
+          'bash_kill({handle: "b1"})\n',
+        ),
+      );
+      registry.bindCallForms(plainToolForm);
+      final plain = await start('sleep 5');
+      expect(
+        plain.content,
+        contains(
+          'Status or stop: bash_output(handle: "b2") / bash_kill(handle: "b2")\n',
+        ),
+      );
+    },
+  );
 
-  test('the refusal past the live cap names bash_kill in the run\'s form',
-      () async {
-    for (var i = 0; i < BackgroundCommandRegistry.maxLiveCommands; i++) {
-      await start('sleep 5');
-    }
-    final scripted = await start('sleep 5');
-    expect(
-      scripted.content,
-      contains(
-        'Wait for one to finish, or stop one with '
-        '`await tools.bash_kill({handle})` from a `repl` script, then start '
-        'this one.',
-      ),
-    );
-    registry.bindCallForms((_) => ToolCallForm.direct);
-    final direct = await start('sleep 5');
-    expect(
-      direct.content,
-      contains(
-        'Wait for one to finish, or stop one with `bash_kill({handle})`, '
-        'then start this one.',
-      ),
-    );
-  });
+  test(
+    'the refusal past the live cap names bash_kill in the run\'s form',
+    () async {
+      for (var i = 0; i < BackgroundCommandRegistry.maxLiveCommands; i++) {
+        await start('sleep 5');
+      }
+      final scripted = await start('sleep 5');
+      expect(
+        scripted.content,
+        contains(
+          'Wait for one to finish, or stop one with '
+          '`await tools.bash_kill({handle})` from a `repl` script, then start '
+          'this one.',
+        ),
+      );
+      registry.bindCallForms((_) => ToolCallForm.direct);
+      final direct = await start('sleep 5');
+      expect(
+        direct.content,
+        contains(
+          'Wait for one to finish, or stop one with `bash_kill({handle})`, '
+          'then start this one.',
+        ),
+      );
+    },
+  );
 
   test('exit: notice in the run\'s lane, full output stored', () async {
     await start('echo one; echo two; exit 3');

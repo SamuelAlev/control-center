@@ -87,7 +87,8 @@ class FakeTicketRepository implements TicketRepository {
   ) async => null;
 
   @override
-  Future<List<Ticket>> forAgent(String workspaceId, String agentId) async => [];
+  Future<List<Ticket>> forAssignee(String workspaceId, String userId) async =>
+      [];
 
   @override
   Future<List<Ticket>> childrenOf(
@@ -104,7 +105,7 @@ class FakeTicketRepository implements TicketRepository {
       Stream.value([]);
 
   @override
-  Stream<List<Ticket>> watchByAssignee(String workspaceId, String agentId) =>
+  Stream<List<Ticket>> watchByAssignee(String workspaceId, String userId) =>
       Stream.value([]);
 
   @override
@@ -117,7 +118,7 @@ class FakeTicketRepository implements TicketRepository {
   Future<void> removeCollaborator(
     String workspaceId,
     String ticketId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override

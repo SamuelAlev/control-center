@@ -114,7 +114,6 @@ class SkillScanReport {
     required this.capabilities,
     required this.requiredActionClasses,
     required this.findings,
-    this.detachedAgents = const [],
     this.runId,
   });
 
@@ -136,10 +135,6 @@ class SkillScanReport {
           for (final f in (json['findings'] as List?) ?? const [])
             if (f is Map) SkillScanFinding.fromJson(f.cast<String, dynamic>()),
         ],
-        detachedAgents: [
-          for (final a in (json['detached_agents'] as List?) ?? const [])
-            if (a is String) a,
-        ],
         runId: json['run_id'] as String?,
       );
 
@@ -158,10 +153,6 @@ class SkillScanReport {
   /// Every finding the scanner recorded, in report order.
   final List<SkillScanFinding> findings;
 
-  /// Agents the skill was just detached from (present only when the scan
-  /// returned `quarantine` and enforcement ran).
-  final List<String> detachedAgents;
-
   /// The pipeline run that recorded this scan, when the `skill_analysis`
   /// pipeline is enabled on the server (null otherwise).
   final String? runId;
@@ -176,7 +167,6 @@ class SkillAnalyzeSummary {
     required this.warnCount,
     required this.quarantineCount,
     required this.results,
-    this.detachedAgents = const [],
     this.runId,
   });
 
@@ -191,10 +181,6 @@ class SkillAnalyzeSummary {
             if (r is Map)
               SkillAnalysisSkillResult.fromJson(r.cast<String, dynamic>()),
         ],
-        detachedAgents: [
-          for (final a in (json['detached_agents'] as List?) ?? const [])
-            if (a is String) a,
-        ],
         runId: json['run_id'] as String?,
       );
 
@@ -204,14 +190,11 @@ class SkillAnalyzeSummary {
   /// How many scanned with warnings.
   final int warnCount;
 
-  /// How many were quarantined (and therefore detached from their agents).
+  /// How many were quarantined.
   final int quarantineCount;
 
   /// One entry per skill the pass attempted (errors carry `error`).
   final List<SkillAnalysisSkillResult> results;
-
-  /// Agents detached during the pass.
-  final List<String> detachedAgents;
 
   /// The pipeline run that recorded the pass, when one was written.
   final String? runId;
@@ -285,8 +268,7 @@ class RpcSkillSecurityControl {
   }
 
   /// Re-scans an installed skill's current on-disk bytes and returns the full
-  /// report (a `quarantine` also detaches the skill from its agents
-  /// server-side; the affected agents ride back as `detachedAgents`).
+  /// report (a `quarantine` is enforced server-side).
   Future<SkillScanReport> scanInstalled(
     String workspaceId,
     String slug, {

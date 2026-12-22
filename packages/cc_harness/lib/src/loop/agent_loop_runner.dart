@@ -167,9 +167,8 @@ class _RunState {
        // Hand the run's cancellation token to tools so a cancelled run kills
        // work in flight (bash, web fetch) instead of only being noticed
        // between tools.
-       // A host context may carry a reentry (a subagent's spawning call
-       // hands its own context down): this run's calls get this run's
-       // reentry, never one borrowed from another run.
+       // A host context may carry a reentry of its own: this run's calls get
+       // this run's reentry, never one borrowed from another run.
        ctx = (context ?? const HarnessToolContext(workingDirectory: '.'))
            .withCancel(cancel)
            .withReentry(null),
@@ -694,9 +693,7 @@ class _RunState {
   /// announced: [LoopCompacting] started, then ended when the pass returns.
   /// [done] receives the result, or the error the pass threw.
   Stream<AgentLoopEvent> _announcedPass(
-    Future<HarnessCompactionResult?> Function(
-      Future<String?> Function() focus,
-    )
+    Future<HarnessCompactionResult?> Function(Future<String?> Function() focus)
     pass,
     Future<String?> Function() focus,
     void Function(HarnessCompactionResult? result, Object? error) done,

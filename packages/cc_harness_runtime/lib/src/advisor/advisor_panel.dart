@@ -1,7 +1,6 @@
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_harness/messages.dart';
-import 'package:cc_harness_runtime/src/advisor/watchdog_advisor.dart';
 
 /// Runs several advisors on one turn; only the most severe note reaches the
 /// agent (ties: roster order). Separate advisors keep distinct jobs/models.
@@ -11,18 +10,6 @@ class AdvisorPanel implements Advisor {
 
   /// The advisors, in the order they were declared.
   final List<Advisor> members;
-
-  /// A stateless copy of [advisor] for a nested run (a subagent), or null when
-  /// [advisor] is not a type known to copy safely — a nested run then goes
-  /// unreviewed rather than sharing the parent's per-transcript state.
-  static Advisor? freshFor(Advisor advisor) => switch (advisor) {
-    WatchdogAdvisor() => advisor.fresh(),
-    AdvisorPanel(:final members) => () {
-      final copies = [for (final member in members) ?freshFor(member)];
-      return copies.isEmpty ? null : AdvisorPanel(copies);
-    }(),
-    _ => null,
-  };
 
   @override
   Future<AdvisorNote?> review(

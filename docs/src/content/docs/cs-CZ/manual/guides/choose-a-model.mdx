@@ -1,0 +1,76 @@
+---
+title: Výběr modelu a úsilí
+description: Vyberte model a úroveň uvažování, na kterých konverzace běží, měňte je uprostřed konverzace a nastavte výchozí model pracovního prostoru a model pro krátké úkoly.
+slug: cs-CZ/prirucka/navody/vyber-modelu-a-usili
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Každá konverzace běží na jednom **modelu** a jedné úrovni **úsilí**. Model pochází od připojeného poskytovatele a běží na cestě (**Control Center (vestavěná)** nebo **Claude Code**); úsilí je jedna z úrovní, které model podporuje. Pokyny pocházejí z vašich zpráv, z paměti prostoru a z dovedností pracovního prostoru.
+
+## Než začneš
+
+- Připojte poskytovatele modelů v **Nastavení → Server → Poskytovatelé modelů**, nebo nainstalujte CLI Claude Code na počítač serveru. Viz [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/).
+- Seznam modelů zobrazuje jen modely od poskytovatelů, které pracovní prostor povoluje.
+
+## Když zatím žádný model nemůže běžet
+
+Konverzaci můžete otevřít a napsat do ní zprávu i dřív, než v pracovním prostoru může běžet jakýkoli model, ale žádný agent na ni zatím nemůže odpovědět. Dokud server pro pracovní prostor nevypisuje žádný model (není připojen žádný poskytovatel, není nainstalováno CLI Claude Code na serveru, nebo žádný není pracovním prostorem povolen):
+
+- Nad panelem pro zprávy se o tom objeví upozornění a štítek modelu zobrazuje **Přihlaste se k poskytovateli**.
+- Tlačítko odeslání je vypnuté. Váš koncept zůstane.
+- Vlastník serveru může kliknout na štítek modelu nebo na **Otevřít poskytovatele** a přejít do **Nastavení → Server → Poskytovatelé modelů**, kde se může přihlásit.
+- Ostatní uvidí **Žádný model není k dispozici** a budou požádáni, aby se vlastník serveru přihlásil k poskytovateli, protože poskytovatele může připojovat jen vlastník serveru.
+- Upozornění zmizí samo, bez restartu, jakmile je model vypsán: když se vrátíte z Nastavení,když se vrátíte do aplikace přepnutím zpět, nebo když kliknete na **Zkontrolovat znovu**.
+
+Na telefonu stejné upozornění uvádí, na které stránce na počítači nebo webu se přihlásit, protože telefon žádnou stránku poskytovatelů nemá, a nabízí **Zkusit znovu**.
+
+Pokud server nedokáže seznam modelů poskytovatele právě načíst, upozornění místo toho říká, že seznam nelze načíst. Nic se pak neblokuje: můžete dál odeslat zprávu a **Zkontrolovat znovu** (nebo **Zopakovat** v **Model a úsilí**) načte seznam znovu.
+
+Claude Code vypisuje modely, které jeho CLI nahlásí serveru. Pokud server tento seznam nedokáže přečíst (CLI na něj neodpoví), Claude Code nabízí své modelové rodiny (Opus, Sonnet, Haiku a Fable) bez úrovní úsilí; model Claude Code, který je už nastaven u konverzace nebo jako výchozí, zůstává v použití a samotný běh ukáže, zda ho Claude Code dokáže spustit. Pod seznamem pak **Model a úsilí** uvede, že se nepodařilo přečíst modely Claude Code, s tlačítkem **Zopakovat** pro nové načtení. Seznam se také znovu načte, když otevřete **Model a úsilí** nebo se vrátíte do aplikace, takže ukáže skutečné modely, jakmile CLI odpoví (například po přihlášení).
+
+## Výběr modelu pro konverzaci
+
+1. Na panelu nástrojů pole pro zprávy klikněte na štítek modelu vedle výběru režimu.
+2. V **Model a úsilí** vyhledejte model, nebo v seznamu přejděte níž. Modely jsou seskupeny podle cesty běhu.
+3. Posuňte posuvník **Úsilí**. Zobrazuje úrovně zvýrazněného modelu a u modelu bez úrovní je skrytý.
+4. Stiskněte `Enter` nebo klikněte na **Použít**.
+
+Zvolte **Použít výchozí pro pracovní prostor**, čímž zrušíte vlastní volbu konverzace a místo toho budete následovat výchozí nastavení pracovního prostoru. Nenabízí se, pokud server výchozí nastavení nedokáže spustit.
+
+Nová konverzace se spustí na posledním modelu, který jste v tomto pracovním prostoru zvolili, nebo na výchozím modelu pracovního prostoru, pokud žádný nevyberete. Pokud neexistuje ani jeden, odeslání nejdřív otevře **Model a úsilí** a váš koncept zůstane zachován. Model, který jste dříve zvolili a který pracovní prostor už nemůže spustit (jeho poskytovatel byl odpojen, nebo poskytovatel přestal jej vypisovat), je zapomenut místo toho, aby byl odeslán. Pokud je odmítnuta zpráva, nové vlákno nebo předání **Zeptat se AI** u konfliktu v pull requestu, protože pracovní prostor už nemůže spustit svůj model, Control Center to oznámí a otevře **Model a úsilí**, abyste mohli zvolit jiný a pokračovat. Pokud konverzace nemá vlastní model a výchozí model pracovního prostoru je ten, který tento server spustit nedokáže (například protože jeho cesta běhu není na serveru nainstalována), zpráva oznámí, že výchozí nastavení nelze spustit, a **Model a úsilí** se otevře bez možnosti **Použít výchozí pro pracovní prostor**. Odeslání, které je po vašem výběru znovu odmítnuto, uvede důvod. Také **Zopakovat** u neúspěšného kola je odmítnuto stejným způsobem, pokud tento server nedokáže spustit model konverzace (nebo výchozí model, ke kterému se vrací), a řekne to; vyberte jiný model pomocí štítku modelu a pak zopakujte.
+
+## Změna modelu uprostřed konverzace
+
+Otevřete čip a kdykoli vyberte jiný model. Změna platí od dalšího běhu; běh, který už streamuje, zůstává u modelu, se kterým začal.
+
+- **Stejná cesta:** další běh naváže na sezení konverzace.
+- **Jiná cesta** (vestavěná do Claude Code nebo zpět): další běh místo toho spustí nové sezení a dostane nedávnou historii konverzace (až 50 000 znaků).
+
+Kdokoli, kdo může zapisovat do prostoru, může změnit model konverzace. Podřízené konverzace se spustí na modelu své nadřazené konverzace, pokud pro ně agent nevybere jiný; viz [Práce s podřízenými konverzacemi](/cs-CZ/prirucka/navody/paralelni-agenti/).
+
+:::tip[Udržujte teplou mezipaměť promptů]
+Každé přepnutí modelu nebo úsilí začne se studenou mezipamětí. Přepínejte, až se změní úkol, a ne tah od tahu.
+:::
+
+## Nastavení výchozího modelu pracovního prostoru a modelu pro krátké úkoly
+
+Otevřete **Nastavení → Pracovní prostor → Modely**. Tyto hodnoty mohou měnit pouze správci pracovního prostoru.
+
+- **Výchozí model:** model, na kterém běží konverzace, uzel pipeline nebo plán, který žádný model neurčuje. Nový pracovní prostor začne s modelem, který server dokáže spustit, když je pracovní prostor vytvořen (například model Claude Code, pokud je jeho CLI do té doby nainstalováno). Pokud zatím nic spustit nelze, nemá výchozí model, dokud někdo nevybere první model pro konverzaci nejvyšší úrovně; tento výběr se stane výchozím, krátká zpráva to oznámí a řekne, kde to změnit. Výběr z cesty běhu, jejíž seznam nebylo možné přečíst (například modelové rodiny Claude Code), běží, ale výchozím se nikdy nestane. Pozdější výběr jej nikdy nenahradí a výběr pro vlákno nebo podřízenou konverzaci jej nikdy nenastaví. Záznam aktivity zapíše, že výběr člena se stal výchozím modelem pracovního prostoru. Změňte jej zde. Pokud výchozí model není, je běh, který žádný model neurčuje, odmítnut (přeskočené spuštění plánu i odmítnuté odeslání na to upozorní), dokud ho někdo nevybere.
+- **Model pro krátké úkoly:** názvy konverzací, odpovědi na `/btw` a `/handoff` a rozhovor pro `/goal`. **Automaticky** vybere rychlý model od poskytovatele výchozího modelu. Bez výchozího modelu i bez modelu pro krátké úkoly jsou tyto funkce vypnuté.
+- **Měsíční rozpočet:** nejvíce, co mohou běhy pracovního prostoru stát za měsíc; viz [Nastavení měsíčního rozpočtu pracovního prostoru](/cs-CZ/prirucka/navody/sprava-nakladu/#nastavení-měsíčního-rozpočtu-pracovního-prostoru).
+
+## Ověření, jaký model běh použil
+
+Otevřete **Observabilita → Běhy** (nebo **Běhy agentů** v paletě příkazů). Každý běh uvádí model, na kterém běžel; filtrem **Model** je můžete porovnat. Viz [Náklady, observabilita a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/#najděte-běh).
+
+## Související návody
+
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
+- [Práce s podřízenými konverzacemi](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Náklady, observabilita a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
+
+## Související koncepty
+
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)

@@ -4,7 +4,7 @@ import 'package:collection/collection.dart';
 /// "Briefs"): what "done" means, the constraints the delegate works under and
 /// the references it starts from.
 ///
-/// `delegate_task` renders it into the ticket's description under fixed
+/// The writer renders it into the ticket's description under fixed
 /// headings, after the free text ([render]), and stores it in the ticket's
 /// metadata under [metadataKey] ([toMetadata]), so a completion notice can
 /// echo what "done" meant without parsing prose ([fromMetadata]).

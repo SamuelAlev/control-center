@@ -2,8 +2,8 @@ import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/presence/domain/value_objects/participant_presence.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/space_notes_provider.dart';
 import 'package:control_center/features/presence/providers/presence_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -347,10 +347,9 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
     );
   }
 
-  /// Best-effort display name for the note's last writer: try the human user
-  /// directory, then the agent directory, falling back to a shortened id.
-  /// Doesn't assume a wire format for `updated_by` (the server may send a
-  /// bare user id or an agent id).
+  /// Best-effort display name for the note's last writer: a person from the
+  /// user directory, an agent by its conversation's title
+  /// (`agent:<conversation>`), else a shortened id.
   String _resolveUpdatedByName(String updatedBy) {
     if (updatedBy.isEmpty) {
       return '';
@@ -359,9 +358,17 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
     if (user != null) {
       return user.displayName;
     }
-    final agent = ref.watch(agentDetailProvider(updatedBy)).value;
-    if (agent != null) {
-      return agent.name;
+    if (AgentPrincipal.tryFromId(updatedBy) case final agent?) {
+      return ref
+              .watch(
+                conversationByIdProvider((
+                  workspaceId: widget.workspaceId,
+                  conversationId: agent.conversationId,
+                )),
+              )
+              .value
+              ?.title ??
+          AppLocalizations.of(context).agent;
     }
     return updatedBy.length > 8 ? updatedBy.substring(0, 8) : updatedBy;
   }

@@ -38,16 +38,12 @@ void main() {
       ActivityLogged? captured;
       final sub = eventBus.on<ActivityLogged>().listen((e) => captured = e);
 
-      logger.logAgentRun(
-        agentId: 'agent-42',
-        action: 'start',
-        conversationId: 'conv-1',
-      );
+      logger.logAgentRun(conversationId: 'conv-1', action: 'start');
 
       return Future<void>.delayed(const Duration(milliseconds: 50)).then((_) {
         expect(captured, isNotNull);
         expect(captured!.actorType, 'agent');
-        expect(captured!.actorId, 'agent-42');
+        expect(captured!.actorId, 'conv-1');
         expect(captured!.action, 'start');
         expect(captured!.entityType, 'run');
         expect(captured!.entityId, 'conv-1');
@@ -133,17 +129,16 @@ void main() {
       final sub = eventBus.on<ActivityLogged>().listen((e) => captured = e);
 
       logger.logAgentRun(
-        agentId: 'agent-7',
+        conversationId: 'conv-3',
         action: 'complete',
         workspaceId: 'ws-3',
-        conversationId: 'conv-3',
         details: 'Finished with 0 errors',
       );
 
       return Future<void>.delayed(const Duration(milliseconds: 50)).then((_) {
         expect(captured, isNotNull);
         expect(captured!.actorType, 'agent');
-        expect(captured!.actorId, 'agent-7');
+        expect(captured!.actorId, 'conv-3');
         expect(captured!.action, 'complete');
         expect(captured!.entityType, 'run');
         expect(captured!.entityId, 'conv-3');
@@ -213,7 +208,7 @@ void main() {
 
       logger.logUserAction(action: 'one', entityType: 'et');
       logger.logSystemAction(action: 'two', entityType: 'et');
-      logger.logAgentRun(agentId: 'a', action: 'three');
+      logger.logAgentRun(conversationId: 'c', action: 'three');
 
       return Future<void>.delayed(const Duration(milliseconds: 50)).then((_) {
         expect(captured.length, 3);
@@ -322,7 +317,7 @@ void main() {
     test('log() does nothing when eventBus is null (logAgentRun)', () {
       final logger = ActivityLogger();
       // Should not throw
-      logger.logAgentRun(agentId: 'a', action: 'test');
+      logger.logAgentRun(conversationId: 'c', action: 'test');
     });
 
     test('log() does nothing when eventBus is null (logUserAction)', () {

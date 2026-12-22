@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
@@ -14,13 +13,12 @@ import 'package:drift/drift.dart';
 /// left running.
 ///
 /// A part of its run: `run_id` is `CASCADE`, so executions go with their run
-/// log, whether the retention sweep, an agent delete or an explicit delete
-/// removes it. The space is `CASCADE` too: an execution's source, output and
+/// log, whether the retention sweep or an explicit delete removes it. The space is `CASCADE` too: an execution's source, output and
 /// call arguments are content of the space it was recorded in, so they go
 /// wherever the space goes, by whichever path deletes it, and never outlive
 /// it as a record with no space that every member could read. The
-/// conversation and agent are `SET NULL` for the same reason as on
-/// `agent_run_logs`: the record outlives them while its run is kept.
+/// conversation is `SET NULL` for the same reason as on `agent_run_logs`:
+/// the record outlives it while its run is kept.
 ///
 /// The row holds what lists, filters and counters read. The source, output
 /// and console are in `code_execution_payloads`, which only the detail view
@@ -39,10 +37,6 @@ import 'package:drift/drift.dart';
 @TableIndex(
   name: 'idx_code_executions_conversation_started',
   columns: {#conversationId, #startedAtMs, #id},
-)
-@TableIndex(
-  name: 'idx_code_executions_agent_started',
-  columns: {#agentId, #startedAtMs, #id},
 )
 @TableIndex(
   name: 'idx_code_executions_space_started',
@@ -89,14 +83,6 @@ class CodeExecutionsTable extends Table {
   /// outlives the conversation while its run is kept.
   TextColumn get conversationId => text().nullable().references(
     ConversationsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
-  /// The agent, when the run has one. `SET NULL` for the row's own sake; in
-  /// practice deleting an agent deletes its runs, and these rows with them.
-  TextColumn get agentId => text().nullable().references(
-    AgentsTable,
     #id,
     onDelete: KeyAction.setNull,
   )();
@@ -331,23 +317,17 @@ class CodeExecutionCallsTable extends Table {
   ];
 }
 
-/// What scripts kept with `store(key, value)`, per conversation and agent.
+/// What scripts kept with `store(key, value)`, per conversation.
 ///
 /// Values are JSON text, so the size caps (`CodeModeStoreRules`) count
-/// exactly the bytes stored. Both owners are `CASCADE`: the values are the
-/// agent's working state in that conversation and mean nothing once either
-/// is gone, so they are removed with the conversation (directly, or with its
-/// space) and with the agent. They are not tied to a run, so the run log's
-/// retention leaves them alone.
-@TableIndex(name: 'idx_code_mode_store_agent', columns: {#agentId})
+/// exactly the bytes stored. The conversation is `CASCADE`: the values are
+/// its agents' working state and mean nothing once it is gone, so they are
+/// removed with the conversation (directly, or with its space). They are not
+/// tied to a run, so the run log's retention leaves them alone.
 class CodeModeStoreTable extends Table {
   /// The conversation the values belong to. `CASCADE`.
   TextColumn get conversationId =>
       text().references(ConversationsTable, #id, onDelete: KeyAction.cascade)();
-
-  /// The agent the values belong to. `CASCADE`.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
 
   /// The key the script named.
   TextColumn get key => text()();
@@ -364,5 +344,5 @@ class CodeModeStoreTable extends Table {
   String get tableName => 'code_mode_store';
 
   @override
-  Set<Column> get primaryKey => {conversationId, agentId, key};
+  Set<Column> get primaryKey => {conversationId, key};
 }

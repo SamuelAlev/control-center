@@ -9,6 +9,7 @@ import 'package:control_center/features/settings/presentation/widgets/providers/
 import 'package:control_center/features/settings/providers/harness_providers_providers.dart';
 import 'package:control_center/features/settings/providers/model_catalog_providers.dart';
 import 'package:control_center/features/settings/providers/provider_policy_providers.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/failure_message.dart';
@@ -87,6 +88,7 @@ class _ProvidersModelsSectionState
           ref
             ..invalidate(harnessProvidersProvider)
             ..invalidate(harnessModelsProvider);
+          refreshActiveRunModels(ref);
         },
       ),
       child: providersAsync.when(

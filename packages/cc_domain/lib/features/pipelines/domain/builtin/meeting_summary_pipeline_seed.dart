@@ -26,10 +26,7 @@ const String kMeetingDiarizedStateKey = 'meeting_diarized';
 /// `MeetingSummaryReconciler` does on run terminal (success or failure).
 /// Agent uses `submit_output` only (no meeting MCP tools); engine harvests
 /// `meetingOutcome`.
-PipelineDefinition _meetingSummarySeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _meetingSummarySeed({required String workspaceId}) {
   const inspectId = 'inspect';
   const canDiarizeGateId = 'if_can_diarize';
   const hasAudioGateId = 'if_has_audio';
@@ -55,7 +52,6 @@ PipelineDefinition _meetingSummarySeed({
       // `renderStepLabel` drops a trailing separator but not a leading one — so
       // this degrades to "Meeting summary", never to "· meeting summary".
       spaceName: 'Meeting summary · {{title}}',
-      agentIds: [agentIds.ceo],
       mode: 'chat',
       x: 0,
       y: 120,
@@ -201,7 +197,7 @@ PipelineDefinition _meetingSummarySeed({
       ],
       waitForStepIds: const [identifySpeakersId],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         label: 'Summarize meeting',
         inputKeys: const [
           'meeting_id',

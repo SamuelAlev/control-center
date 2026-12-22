@@ -1,45 +1,41 @@
 ---
 title: Kirim agen pertama Anda
-description: Buat agen, kirim tugas di sebuah space, dan periksa run yang selesai.
+description: Pilih model, kirim tugas ke agen di sebuah space, dan periksa run yang selesai.
 slug: id-ID/panduan-pengguna/tutorial/agen-pertama
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Yang akan Anda bangun:** agen yang sudah Anda konfigurasi, sebuah space untuk berbicara dengannya, dan satu run yang selesai yang bekerja pada salinan terisolasi dari repositori Anda.
+**Yang akan Anda bangun:** sebuah space dengan percakapan, satu run yang selesai bekerja pada salinan terisolasi dari repositori Anda, dan entrinya di halaman Run.
 
 **Prasyarat:** [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/) sudah selesai, dengan repo terdaftar dan setidaknya satu penyedia model yang terhubung.
 
 <Steps>
 
-1. **Buat agen**
+1. **Buat space**
 
-   Buka **Pengaturan → Ruang kerja → Agen** dan klik **Baru**. Pada tab **Pengaturan**, isi:
-   - **Nama:** pengenal singkat yang dipakai setelah `@`, seperti `alice`
-   - **Judul:** mis. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Model:** model apa pun dari penyedia Anda yang terhubung
-
-   Klik **Simpan perubahan**. Agen muncul di roster dengan cincin status berongga.
-
-2. **Buat space**
-
-   Klik **+** di samping **Ruang** di bilah sisi, beri nama space, pilih agen baru Anda di bawah **Tambah agen**, biarkan repo Anda tetap tercentang di bawah **Repo yang disertakan**, lalu klik **Buat**.
+   Klik **+** di samping **Ruang** di bilah sisi, beri nama space, biarkan repo Anda tetap tercentang di bawah **Repo yang disertakan**, lalu klik **Buat**.
 
    Control Center menyiapkan salinan terpisah dari repo, pada cabangnya sendiri. Checkout lokal Anda tidak pernah diubah.
 
+2. **Pilih model**
+
+   Di bilah alat kotak penulisan, klik chip model. Di **Model dan upaya**, pilih model dari penyedia yang tersambung, atur **Upaya** jika model menawarkan tingkat, lalu klik **Terapkan**.
+
+   Jika ruang kerja Anda sudah memiliki model default, chip menampilkannya dan Anda dapat melewati langkah ini.
+
 3. **Kirim tugas**
 
-   Ketik tugas kecil yang dapat diverifikasi (seperti menambahkan tes, memperbaiki masalah lint, atau mengganti nama simbol) lalu tekan Enter. Dengan hanya satu agen di space, Anda tidak perlu menyebutnya dengan `@`.
+   Ketik tugas kecil yang dapat diverifikasi (seperti menambahkan tes, memperbaiki masalah lint, atau mengganti nama simbol) lalu tekan Enter.
 
    Tombol kirim berubah menjadi tombol berhenti selama agen mengalirkan pemikiran, pemanggilan alat, dan suntingannya.
 
-4. **Periksa log run**
+4. **Periksa run**
 
-   Jika agen mengajukan pertanyaan, jawab langsung di chat. Saat selesai, buka **Pengaturan → Ruang kerja → Agen**, pilih agen Anda, dan buka **Log**.
+   Jika agen mengajukan pertanyaan, jawab langsung di chat. Saat selesai, buka **Observabilitas** di footer sidebar lalu klik **Run**.
 
-   Anda akan melihat satu baris run yang menampilkan status, durasi, waktu mulai dan selesai, serta adapter yang dipakainya. Cincin di roster kini berwarna penuh.
+   Anda akan melihat satu baris dengan model, status, durasi, dan cara run berakhir. Klik baris itu untuk melihat transkrip dan log mentah.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Ingin hasil ini menjadi pull request? Minta agen di chat yang sama. Agen akan me
 
 ## Rekap
 
-Anda telah membuat agen, memberinya space dan tugas nyata, dan memastikan ia berjalan dengan aman di salinan repositori Anda sendiri.
+Anda memilih model, memberi percakapan tugas nyata, dan memastikan run berjalan dengan aman di salinan repositori Anda sendiri.
 
 **Berikutnya:** [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/) untuk memeriksa diff, berkomentar, dan menggabungkan. Untuk latar belakang lebih lanjut, lihat [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/).

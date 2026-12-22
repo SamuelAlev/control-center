@@ -2,9 +2,11 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/system_message.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_items.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_system_row.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,11 +34,19 @@ Message _row(
   createdAt: DateTime(2026, 11, 19, 10),
 );
 
+final _conversation = Conversation(
+  id: 'conv-1',
+  workspaceId: 'ws-1',
+  spaceId: 'sp-1',
+  title: 'ada',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
 Map<String, dynamic> _limitPark() => {
   'kind': 'limit_park',
   'wakeId': 'wk-limit',
   'runId': 'run-1',
-  'agentId': 'agent-2',
   'provider': 'Anthropic',
   'resetsAt': '2026-11-20T14:30:00Z',
   'resumesAt': '2026-11-20T14:30:30Z',
@@ -62,6 +72,11 @@ void main() {
         ProviderScope(
           overrides: [
             ...workOverrides(wakes: wakes, wakeList: wakeList),
+            // The row's own conversation; its title names the agent.
+            spaceConversationProvider.overrideWith(
+              (ref, key) =>
+                  key.conversationId == _conversation.id ? _conversation : null,
+            ),
             spaceFeedWindowedProvider.overrideWith(
               (ref, key) => Stream.value((messages: feed, hasMore: false)),
             ),
@@ -77,11 +92,15 @@ void main() {
 
   test('only work kinds and still-in-flight rows are work rows', () {
     expect(isWorkSystemRow(_row({'kind': 'wake'})), isTrue);
-    expect(isWorkSystemRow(_row({'stillInFlightFor': 'agent-2'})), isTrue);
+    expect(isWorkSystemRow(_row({'stillInFlightFor': 'ada'})), isTrue);
     expect(isWorkSystemRow(_row({'kind': 'something_else'})), isFalse);
     // A missed slot is a skipped wake; no row kind `wake_missed` exists.
     expect(isWorkSystemRow(_row({'kind': 'wake_missed'})), isFalse);
-    expect(isWorkSystemRow(_row({'kind': 'orchestration_cap_raised'})), isTrue);
+    expect(isWorkSystemRow(_row({'kind': 'pipeline_cap_raised'})), isTrue);
+    expect(
+      isWorkSystemRow(_row({'kind': 'orchestration_cap_raised'})),
+      isFalse,
+    );
     expect(isWorkSystemRow(_row(const {})), isFalse);
   });
 
@@ -94,13 +113,12 @@ void main() {
         'kind': 'wake',
         'wakeIds': ['a', 'b'],
         'wakeReason': WakeReason.peerReply.wire,
-        'wakeAgentId': 'agent-2',
-        'wakeSourceAgentId': 'agent-3',
+        'wakeSourceAddress': 'ben',
         'wakeHeadline': 'Ben answered your question',
-      }, content: 'Woke Ada: [reply] something else entirely (and 1 more)'),
+      }, content: 'Woke ada: [reply] something else entirely (and 1 more)'),
     );
-    expect(find.text('Woke Ada for 2 waiting items'), findsOneWidget);
-    expect(find.text('Reply from Ben'), findsOneWidget);
+    expect(find.text('Woke ada for 2 waiting items'), findsOneWidget);
+    expect(find.text('Reply from ben'), findsOneWidget);
     // The headline comes from the metadata, never parsed from the text.
     expect(find.text('Ben answered your question'), findsOneWidget);
     expect(find.textContaining('something else'), findsNothing);
@@ -113,10 +131,9 @@ void main() {
         'kind': 'wake',
         'wakeIds': ['a'],
         'wakeReason': 'schedule',
-        'wakeAgentId': 'agent-2',
-      }, content: 'Woke Ada: [schedule] parsed from text'),
+      }, content: 'Woke ada: [schedule] parsed from text'),
     );
-    expect(find.text('Woke Ada'), findsOneWidget);
+    expect(find.text('Woke ada'), findsOneWidget);
     expect(find.textContaining('parsed from text'), findsNothing);
   });
 
@@ -128,12 +145,11 @@ void main() {
       _row({
         'kind': 'wake_skipped',
         'wakeReason': 'schedule',
-        'wakeSkipKind': 'agent_paused',
-        'wakeAgentId': 'agent-2',
+        'wakeSkipKind': 'conversation_archived',
         'wakeHeadline': '**check** the \u001b[2Jdeploy',
       }),
     );
-    expect(find.text('The agent is paused.'), findsOneWidget);
+    expect(find.text('The conversation is archived.'), findsOneWidget);
     expect(find.text('**check** the \uFFFD[2Jdeploy'), findsOneWidget);
   });
 
@@ -147,11 +163,10 @@ void main() {
         'wakeId': 'w',
         'wakeReason': 'schedule',
         'wakeSkipKind': 'agent_deleted',
-        'wakeAgentId': 'agent-2',
       }),
     );
-    expect(find.text('A wake for Ada was not delivered.'), findsOneWidget);
-    expect(find.text('The agent no longer exists.'), findsOneWidget);
+    expect(find.text('A wake for ada was not delivered.'), findsOneWidget);
+    expect(find.text('The conversation no longer exists.'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
 
     await pump(
@@ -160,10 +175,9 @@ void main() {
         'kind': 'wake_skipped',
         'wakeReason': 'schedule',
         'wakeSkipKind': 'novel_kind',
-        'wakeAgentId': 'nobody',
       }),
     );
-    expect(find.text('A wake for an agent was not delivered.'), findsOneWidget);
+    expect(find.text('A wake for ada was not delivered.'), findsOneWidget);
     expect(find.text('novel_kind'), findsOneWidget);
   });
 
@@ -174,11 +188,10 @@ void main() {
         'kind': 'wake_skipped',
         'wakeReason': 'schedule',
         'wakeSkipKind': 'wake_missed',
-        'wakeAgentId': 'agent-2',
       }),
     );
     expect(
-      find.text('A wake for Ada was missed while the server was down.'),
+      find.text('A wake for ada was missed while the server was down.'),
       findsOneWidget,
     );
   });
@@ -186,15 +199,8 @@ void main() {
   testWidgets('schedule created and ended rows link the schedule', (
     tester,
   ) async {
-    await pump(
-      tester,
-      _row({
-        'kind': 'wake_rule_created',
-        'ruleId': 'rule-1',
-        'agentId': 'agent-2',
-      }),
-    );
-    expect(find.text('Schedule set for Ada.'), findsOneWidget);
+    await pump(tester, _row({'kind': 'wake_rule_created', 'ruleId': 'rule-1'}));
+    expect(find.text('Schedule set for ada.'), findsOneWidget);
     expect(tip('Open schedule'), findsOneWidget);
 
     await pump(
@@ -203,10 +209,9 @@ void main() {
         'kind': 'wake_rule_ended',
         'ruleId': 'rule-1',
         'endReason': 'cost_cap',
-        'agentId': 'agent-2',
       }),
     );
-    expect(find.text('The schedule for Ada ended.'), findsOneWidget);
+    expect(find.text('The schedule for ada ended.'), findsOneWidget);
     expect(find.text('It reached its cost cap.'), findsOneWidget);
   });
 
@@ -218,22 +223,17 @@ void main() {
       _row({
         'kind': 'wake_rule_paused',
         'ruleId': 'rule-1',
-        'agentId': 'agent-2',
         'pausedByUserId': 'u-2',
       }),
     );
-    expect(find.text('Grace paused the schedule for Ada.'), findsOneWidget);
+    expect(find.text('Grace paused the schedule for ada.'), findsOneWidget);
     expect(tip('Open schedule'), findsOneWidget);
 
     await pump(
       tester,
-      _row({
-        'kind': 'wake_rule_paused',
-        'agentId': 'agent-2',
-        'pausedByUserId': 'u-unknown',
-      }),
+      _row({'kind': 'wake_rule_paused', 'pausedByUserId': 'u-unknown'}),
     );
-    expect(find.text('A person paused the schedule for Ada.'), findsOneWidget);
+    expect(find.text('A person paused the schedule for ada.'), findsOneWidget);
     expect(tip('Open schedule'), findsNothing);
   });
 
@@ -245,13 +245,12 @@ void main() {
       _row({
         'kind': 'wake_rule_paused',
         'ruleId': 'rule-1',
-        'agentId': 'agent-2',
         'pausedByUserId': 'u-2',
       }),
       textDirection: TextDirection.rtl,
     );
     final text = tester.getCenter(
-      find.text('Grace paused the schedule for Ada.'),
+      find.text('Grace paused the schedule for ada.'),
     );
     final open = tester.getCenter(tip('Open schedule'));
     expect(open.dx, lessThan(text.dx));
@@ -267,16 +266,15 @@ void main() {
           'kind': 'wake_rule_note',
           'ruleId': 'rule-1',
           'wakeId': 'w',
-          'agentId': 'agent-2',
           'noteAuthor': 'agent',
         },
         content:
-            'Ada left a note for every 30m, in its own words:\n\n'
+            'ada left a note for every 30m, in its own words:\n\n'
             '> check [the deploy](https://evil.test)\n> \u001b[2Jthen report',
       ),
     );
     expect(
-      find.text('Ada left this note for itself, in its own words:'),
+      find.text('ada left this note for itself, in its own words:'),
       findsOneWidget,
     );
     expect(
@@ -509,11 +507,11 @@ void main() {
     await pump(
       tester,
       _row({
-        'stillInFlightFor': 'agent-2',
+        'stillInFlightFor': 'ada',
       }, content: '## Still in flight\n- **run** `make test`'),
     );
-    expect(find.text('State handed to Ada after compaction'), findsOneWidget);
-    await tester.tap(find.text('State handed to Ada after compaction'));
+    expect(find.text('State handed to ada after compaction'), findsOneWidget);
+    await tester.tap(find.text('State handed to ada after compaction'));
     await tester.pumpAndSettle();
     expect(
       find.text('## Still in flight\n- **run** `make test`'),
@@ -525,13 +523,11 @@ void main() {
       'refusal kind; the text is only the fallback', (tester) async {
     final cases = {
       ('schedule', 'wake_too_soon'): 'That time is too soon. Pick a later one.',
-      ('goal', 'goal_checker_unknown'): 'No agent has that name.',
+      ('goal', 'goal_command_invalid'): "This /goal command can't be read.",
       ('refine', 'improvement_review_queued'):
           'A review of this conversation is already waiting to run.',
       ('refine', 'improvement_review_cooldown'):
           'This conversation was reviewed recently. Try again later.',
-      ('refine', 'agent_not_found'):
-          'That agent is not an agent of this workspace.',
       ('loop', 'wake_queue_full'):
           'Too many wakes already wait here. Try again once some have run.',
     };
@@ -581,8 +577,8 @@ void main() {
     await pump(
       tester,
       _row({
-        'kind': 'orchestration_cap_raised',
-        'orchestration_id': 'o1',
+        'kind': 'pipeline_cap_raised',
+        'pipeline_run_id': 'pr-1',
         'old_micros': 2000000,
         'new_micros': 5000000,
         'user_id': 'u-unknown',
@@ -617,14 +613,10 @@ void main() {
   ) async {
     await pump(
       tester,
-      _row({
-        'kind': 'wake_rule_created',
-        'ruleId': 'rule-1',
-        'agentId': 'agent-2',
-      }),
+      _row({'kind': 'wake_rule_created', 'ruleId': 'rule-1'}),
       textDirection: TextDirection.rtl,
     );
-    final sentence = tester.getCenter(find.text('Schedule set for Ada.'));
+    final sentence = tester.getCenter(find.text('Schedule set for ada.'));
     final open = tester.getCenter(tip('Open schedule'));
     expect(open.dx, lessThan(sentence.dx));
   });
@@ -643,8 +635,8 @@ void main() {
     );
     final items = buildFeedItems([
       held,
-      _row({'stillInFlightFor': 'agent-2'}, id: 'old', compacted: true),
-      _row({'stillInFlightFor': 'agent-2'}, id: 'new'),
+      _row({'stillInFlightFor': 'ada'}, id: 'old', compacted: true),
+      _row({'stillInFlightFor': 'ada'}, id: 'new'),
     ], suppressOldestSeparator: true);
     final ids = [
       for (final i in items)

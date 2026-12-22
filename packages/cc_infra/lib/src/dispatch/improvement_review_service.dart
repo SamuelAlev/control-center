@@ -5,8 +5,8 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
@@ -40,9 +40,6 @@ enum ImprovementReviewEnqueue {
   /// The review wake was written.
   queued,
 
-  /// The agent is not an agent of the workspace.
-  agentNotFound,
-
   /// The conversation had a review less than the cooldown ago.
   cooldown,
 
@@ -50,8 +47,7 @@ enum ImprovementReviewEnqueue {
   duplicate,
 }
 
-/// The cap of one improvement review run, in micro-dollars (1 USD), charged
-/// to the agent.
+/// The cap of one improvement review run, in micro-dollars (1 USD).
 const int improvementReviewCapMicros = 1000000;
 
 /// The least time between two reviews in one conversation.
@@ -76,11 +72,12 @@ typedef ImprovementSkillExists =
 /// `submit_output` becomes at most three [ImprovementProposal] rows for a
 /// person to accept or reject.
 ///
+/// The review is a run of the conversation's agent.
+///
 /// - [onGoalSettled]: a goal that completed with a passing verdict and was
 ///   not closed by a person gets one review (dedup key
 ///   `improve:goal:<goalId>`), unless its conversation had one within
-///   [improvementReviewCooldown] or its agent is not a workspace agent (an
-///   ephemeral subagent owns no goal).
+///   [improvementReviewCooldown].
 /// - [refine]: a person's `/refine`, with the conversation's latest
 ///   verified goal when there is one.
 /// - [onRunSettled]: the review run's answer, read from its run log once it
@@ -91,7 +88,6 @@ class ImprovementReviewService {
     required this._wakeQueue,
     required this._wakes,
     required this._goals,
-    required this._agents,
     required this._runLogs,
     required this._proposals,
     required this._messages,
@@ -108,7 +104,6 @@ class ImprovementReviewService {
   final WakeQueueService Function() _wakeQueue;
   final WakeRepository _wakes;
   final AgentGoalRunRepository _goals;
-  final AgentRepository _agents;
   final AgentRunLogRepository _runLogs;
   final ImprovementProposalRepository _proposals;
   final MessagingRepository _messages;
@@ -171,7 +166,6 @@ class ImprovementReviewService {
           workspaceId: goal.workspaceId,
           spaceId: goal.spaceId,
           conversationId: goal.conversationId,
-          agentId: goal.agentId,
           goal: goal,
           requestedByUserId: goal.requestedByUserId,
           dedupKey: 'improve:goal:${goal.id}',
@@ -180,29 +174,22 @@ class ImprovementReviewService {
   }
 
   /// A person's `/refine` in [conversationId]: a review of the
-  /// conversation's work for [agentId], following its latest verified goal
-  /// when it has one. Throws [ImprovementRefusedException] with the kind of
-  /// what stopped it: `improvement_review_cooldown` (a review less than
-  /// [improvementReviewCooldown] ago), `improvement_review_queued` (one is
-  /// already waiting) or `improvement_agent_not_found` (not an agent of the
-  /// workspace).
+  /// conversation's work, following its latest verified goal when it has
+  /// one. Throws [ImprovementRefusedException] with the kind of what stopped
+  /// it: `improvement_review_cooldown` (a review less than
+  /// [improvementReviewCooldown] ago) or `improvement_review_queued` (one is
+  /// already waiting).
   Future<void> refine({
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String requestedByUserId,
   }) async {
-    final goal = await _latestVerifiedGoal(
-      workspaceId,
-      conversationId,
-      agentId,
-    );
+    final goal = await _latestVerifiedGoal(workspaceId, conversationId);
     final queued = await _enqueue(
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
       goal: goal,
       requestedByUserId: requestedByUserId,
       dedupKey:
@@ -225,11 +212,6 @@ class ImprovementReviewService {
           'run.',
           kind: ImprovementRefusedException.reviewQueuedKind,
         );
-      case ImprovementReviewEnqueue.agentNotFound:
-        throw const ImprovementRefusedException(
-          'That agent is not an agent of this workspace.',
-          kind: ImprovementRefusedException.agentNotFoundKind,
-        );
     }
   }
 
@@ -246,15 +228,11 @@ class ImprovementReviewService {
   Future<AgentGoalRun?> _latestVerifiedGoal(
     String workspaceId,
     String conversationId,
-    String agentId,
   ) async {
     final verified =
         (await _goals.listByWorkspace(workspaceId))
             .where(
-              (g) =>
-                  g.conversationId == conversationId &&
-                  g.agentId == agentId &&
-                  isVerifiedGoal(g),
+              (g) => g.conversationId == conversationId && isVerifiedGoal(g),
             )
             .toList()
           ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -265,15 +243,10 @@ class ImprovementReviewService {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required AgentGoalRun? goal,
     required String? requestedByUserId,
     required String dedupKey,
   }) async {
-    final agent = await _agents.getById(workspaceId, agentId);
-    if (agent == null || agent.workspaceId != workspaceId) {
-      return ImprovementReviewEnqueue.agentNotFound;
-    }
     final now = _now();
     final key = '$workspaceId\u0000$conversationId';
     final last = await _proposals.latestForConversation(
@@ -290,7 +263,6 @@ class ImprovementReviewService {
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
       reason: WakeReason.improvementReview,
       payload:
           'Finished work in this conversation is ready for an improvement '
@@ -345,7 +317,10 @@ class ImprovementReviewService {
       }
     }
     final log = await _runLogs.getById(ws, event.runId);
-    if (wake == null || log == null || log.agentId != wake.agentId) {
+    if (wake == null ||
+        log == null ||
+        log.runRole != RunRole.agent ||
+        log.conversationId != wake.conversationId) {
       return 0;
     }
     final goalField = wake.detail.fields[kImprovementGoalField];
@@ -384,7 +359,6 @@ class ImprovementReviewService {
           workspaceId: ws,
           spaceId: wake.spaceId,
           conversationId: wake.conversationId,
-          agentId: wake.agentId,
           goalId: goal?.id,
           proposalIds: written,
           requestedByUserId: wake.requestedByUserId,
@@ -468,7 +442,6 @@ class ImprovementReviewService {
       return ImprovementProposal(
         id: _newId(),
         workspaceId: ws,
-        agentId: wake.agentId,
         spaceId: conversation.spaceId,
         conversationId: conversation.id,
         goalId: goal?.id,

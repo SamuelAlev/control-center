@@ -15,7 +15,7 @@ void main() {
       WakeStateReasons.attempts,
       WakeStateReasons.agentDeleted,
       WakeStateReasons.agentNotDispatchable,
-      WakeStateReasons.agentPaused,
+      WakeStateReasons.conversationArchived,
       WakeStateReasons.personRemoved,
       WakeStateReasons.budgetBlocked,
       WakeStateReasons.takeOver,
@@ -42,6 +42,8 @@ void main() {
       'goal_stopped',
       'ask_settled',
       'rule_cost_cap',
+      'run_settings_missing',
+      'run_settings_unavailable',
     ];
     final sentences = {for (final k in kinds) k: wakeKindSentence(l10n, k)};
     expect([
@@ -49,6 +51,11 @@ void main() {
         if (e.value == null) e.key,
     ], isEmpty);
     expect(wakeKindSentence(l10n, 'never_heard_of_it'), isNull);
+    // A schedule fire skipped for want of a model says where to set one.
+    expect(
+      wakeKindSentence(l10n, 'run_settings_missing'),
+      allOf(contains('Settings'), contains('Models')),
+    );
   });
 
   test('every wake reason has an origin label; replies name their agent', () {
@@ -56,26 +63,32 @@ void main() {
       expect(wakeOriginLabel(l10n, r), isNotEmpty, reason: '$r');
     }
     expect(
-      wakeOriginLabel(l10n, WakeReason.peerReply, agentName: 'Ada'),
+      wakeOriginLabel(
+        l10n,
+        WakeReason.peerReply,
+        source: (source: 'named', agent: 'Ada'),
+      ),
       'Reply from Ada',
     );
     expect(
-      wakeOriginLabel(l10n, WakeReason.peerMessage, agentName: 'Ada'),
-      'Message from Ada',
+      wakeOriginLabel(
+        l10n,
+        WakeReason.peerMessage,
+        source: (source: 'parent', agent: ''),
+      ),
+      'Message from the parent conversation',
     );
   });
 
   test('the kinds the server fix rounds added have words', () {
     for (final kind in [
-      'orchestration_not_yours',
-      'orchestration_cap_invalid',
+      'pipeline_run_not_yours',
+      'pipeline_cap_invalid',
+      'pipeline_cap_changed',
       'steering_not_yours',
       'steering_held_by_limit',
-      'orchestration_cap_changed',
       'improvement_review_cooldown',
       'improvement_review_queued',
-      'improvement_agent_not_found',
-      'agent_not_found',
       'improvement_changed_since',
       'wake_queue_full',
     ]) {
@@ -84,7 +97,8 @@ void main() {
     expect(wakeKindSentence(l10n, 'live_run_no_input'), isNotNull);
     expect(wakeKindSentence(l10n, 'rule_folded'), l10n.wakeKindRuleFolded);
     expect(workRefusalSentence(l10n, 'still_unknown'), isNull);
-    // orchestration.update is gone, and with it this kind.
+    // Orchestrations are gone, and with them their kinds.
+    expect(workRefusalSentence(l10n, 'orchestration_not_yours'), isNull);
     expect(workRefusalSentence(l10n, 'orchestration_cap_use_raise'), isNull);
     expect(
       workRefusalMessage(l10n, 'still_unknown'),
@@ -92,33 +106,16 @@ void main() {
     );
   });
 
-  test('every way a question to another agent fails has words; a detail '
-      'after the colon is ignored', () {
-    for (final error in [
-      'no_output',
-      'run_failed',
-      'stopped_by_person',
-      'budget',
-      'silence',
-      'usage_limit',
-      'not_delivered',
-    ]) {
-      expect(peerAskFailureSentence(l10n, error), isNotNull, reason: error);
-    }
-    expect(
-      peerAskFailureSentence(l10n, 'usage_limit: person'),
-      l10n.peerAskFailUsageLimit,
-    );
-    expect(peerAskFailureSentence(l10n, 'novel'), isNull);
-  });
-
   test('hold details: known, valued, unknown', () {
     final stalled = goalHoldDetailSentence(l10n, 'stalled_waiting');
     expect(stalled.sentence, 'Waiting, after segments without progress.');
     final checker = goalHoldDetailSentence(l10n, 'checker_unavailable');
     expect(checker.sentence, startsWith('Its checker agent is unavailable'));
-    final skipped = goalHoldDetailSentence(l10n, 'wake_skipped: agent_paused');
-    expect(skipped.followUp, 'The agent is paused.');
+    final skipped = goalHoldDetailSentence(
+      l10n,
+      'wake_skipped: conversation_archived',
+    );
+    expect(skipped.followUp, 'The conversation is archived.');
     final unknown = goalHoldDetailSentence(l10n, 'odd: thing');
     expect(unknown.sentence, isNull);
     expect(unknown.code, 'odd: thing');
@@ -134,8 +131,8 @@ void main() {
       'This chain of wakes has used its runs or its time.',
     );
     expect(
-      workRefusalMessage(l10n, 'goal_checker_is_goal_agent'),
-      'The checker must be another agent than the one doing the work.',
+      workRefusalMessage(l10n, 'goal_checker_unavailable'),
+      'This workspace cannot run that checker model. Choose another checker.',
     );
     expect(
       workRefusalMessage(l10n, 'wake_settled'),

@@ -2,7 +2,7 @@
 title: Fornecedores de modelos e adaptadores
 description: Ligue fornecedores de LLM, alterne entre o harness incorporado e o Claude Code, rode contas e ajuste o contexto das ferramentas e a cache de prompts.
 slug: pt-PT/manual/guias/adaptadores
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Toda a configuração dos executores e dos fornecedores está em **Definições → Servidor → Fornecedores de modelos**. As credenciais são globais ao servidor (partilhadas entre espaços de trabalho) e a deteção sonda sempre o `PATH` do **anfitrião do servidor**.
@@ -28,7 +28,7 @@ Em **Fornecedores e modelos**, clique numa linha de fornecedor para ligar:
 
 Para restringir um fornecedor a um espaço de trabalho, desligue o respetivo interruptor **permitir**.
 
-Atribua um adaptador e um modelo a cada agente em **Definições → Espaço de trabalho → Agentes**. Os preços e as janelas de contexto vêm de [models.dev](https://models.dev) (os modelos não listados continuam a funcionar com preço desconhecido). Os agentes iniciais de novos espaços de trabalho começam sem valor definido e recorrem ao valor predefinido incorporado da Anthropic até serem configurados.
+Escolha, no compositor, o modelo em que uma conversa executa, e o predefinido do espaço de trabalho em **Definições → Espaço de trabalho → Modelos**; veja [Escolher um modelo e esforço](/pt-PT/manual/guias/escolher-modelo-e-esforco/). Os preços e as janelas de contexto vêm de [models.dev](https://models.dev) (os modelos não listados continuam a funcionar com preço desconhecido).
 
 ## Rodar entre várias contas
 
@@ -38,7 +38,7 @@ Adicione logins extra com **Adicionar conta** (em **Contas do Claude Code**) ou 
 - **Rotação circular:** avança a cada despacho.
 - **Um de cada vez:** esgota uma conta antes de passar para a seguinte.
 
-Contas esgotadas mostram **sem quota até** a reposição e são ignoradas automaticamente. Substitua a rotação por agente no separador **Contas** (**Voltar às contas da área de trabalho** repõe a herança).
+Contas esgotadas mostram **sem quota até** a reposição e são ignoradas automaticamente.
 
 ### Contas do Claude Code e compactação
 
@@ -48,24 +48,24 @@ O Control Center cria diretórios de configuração isolados para cada conta do 
 Os **Argumentos adicionais** e as **Variáveis de ambiente** de cada adaptador ficam no seu dispositivo e não são enviados para as execuções do servidor. Coloque as credenciais em **Fornecedores de modelos**.
 :::
 
-### Sintetizador de conteúdo
+### Tarefas curtas
 
-O agente **Sintetizador de conteúdo** predefinido escreve títulos de conversas, respostas de `/btw`, documentos `/handoff` e entrevistas de `/goal`. Atribua-lhe um modelo pequeno e rápido, edite a respetiva persona para ajustar o tom e o comprimento, ou elimine-o para desativar essas funcionalidades.
+Os títulos das conversas, as respostas de `/btw` e `/handoff` e a entrevista de `/goal` correm com o **Modelo para tarefas curtas** do espaço de trabalho (**Definições → Espaço de trabalho → Modelos**). Dê-lhe um modelo pequeno e rápido; **Automático** escolhe um a partir do fornecedor do modelo predefinido.
 
 ## Ajustar o contexto das ferramentas e a cache de prompts
 
 Para detalhes sobre a razão pela qual os agentes carregam apenas um subconjunto de ferramentas por pedido, veja [Contexto de ferramentas e modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
 
 - **Inspecione o prompt:** clique no indicador de utilização de contexto no cabeçalho de uma conversa → **Ver mais** (ou execute `/context`). Verifique **Definições de ferramentas** / **MCP e ferramentas dinâmicas** (conjunto direto) e **Ferramentas carregadas sob demanda** (índice diferido; vazio quando `--tool-deferral=off`).
-- **Corrija más escolhas de ferramentas:** abra o registo da execução (**Agentes → Registos → Ver**) e pesquise por `[harness] loaded N deferred tool(s)`:
+- **Corrija más escolhas de ferramentas:** abra a execução na [página Execuções](/pt-PT/manual/guias/gerir-custos/#encontrar-uma-execução), depois o seu **Registro bruto**, e pesquise por `[harness] loaded N deferred tool(s)`:
   - *Nada registado e o agente disse que a ferramenta estava em falta:* problema de prompt — diga-lhe que pesquise a ferramenta.
   - *Pesquisa registada, nada carregado:* falha na recuperação — acrescente palavras-chave de sinónimos mais ricas à descrição da ferramenta MCP.
   - *Ferramenta errada escolhida:* as descrições parecem demasiado semelhantes — funda-as ou diferencie-as claramente.
-- **Mantenha as taxas de acerto da cache elevadas:** verifique **Observabilidade → Insights → Taxa de cache**. Evite mudar de modelo ou de esforço de raciocínio a meio de uma conversa, compacte em profundidade em vez de com frequência e mantenha os carimbos temporais fora das instruções estáticas.
+- **Mantenha as taxas de acerto da cache elevadas:** verifique **Observabilidade → Resumo → Taxa de cache**. Evite mudar de modelo ou de esforço de raciocínio a meio de uma conversa, compacte em profundidade em vez de com frequência e mantenha os carimbos temporais fora das instruções estáticas.
 
 ## Guias relacionados
 
-- [Criar e configurar agentes](/pt-PT/manual/guias/criar-agente/)
+- [Escolher um modelo e esforço](/pt-PT/manual/guias/escolher-modelo-e-esforco/)
 - [Custos, observabilidade e diagnósticos](/pt-PT/manual/guias/gerir-custos/)
 - [Ligar clientes e servidores MCP](/pt-PT/manual/guias/servidor-mcp/)
 

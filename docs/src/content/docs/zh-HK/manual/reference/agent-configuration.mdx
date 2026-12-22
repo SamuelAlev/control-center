@@ -1,37 +1,58 @@
 ---
-title: 代理設定與工單生命週期
-description: 代理實體的欄位、列舉、.agents/harness.json 設定、shell hook、即時狀態，以及工單狀態轉換與欄位。
+title: 運行設定、子對話與工單生命週期
+description: 運行設定、子對話欄位與限制、.agents/harness.json 設定、shell hook，以及工單狀態轉換與欄位。
 slug: zh-HK/手冊/參考/代理設定
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## 代理實體欄位
+## 運行設定
+
+運行的配接器、模型與推理力度（`RunSettings`）：
 
 | 欄位 | 類型 | 附註 |
 | --- | --- | --- |
-| `id`、`workspaceId` | `String` | 唯一 ID 與所屬工作區（必填） |
-| `name`、`title` | `String` | 簡短的 `@` 提及 ID 與角色職稱（必填，不得為空） |
-| `agentMdPath` | `String` | 代理 `.md` 定義檔案的路徑 |
-| `reportsTo` | `String?` | 上級代理 ID |
-| `skills` | `AgentSkills` | 不區分大小寫、不可變的技能 ID 集合 |
-| `persona`、`systemPrompt` | `String?` | 行為角色，以及附加的 **代理指示** |
-| `adapterId`、`modelId` | `String?` | `cc-harness`（若為空值則為預設）或 `claude-code`；模型 ID |
-| `effort` | `String?` | 推理等級 ID（來自模型的 `thinkingLevels`） |
-| `contextSize` | `int?` | 最大上下文 token 數（限制內建代理；用於衡量 Claude Code） |
-| `role` | `AgentRole?` | `ceo`、`coder`、`reviewer`、`qa`、`designer`、`security`、`devops`、`pm`、`general` |
-| `visibility` | `AgentVisibility` | `workspace`（預設）或 `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active`（預設）、`paused`（預算停止；等待 ≤7 天）、`archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | 以微美元計的每月上限（`0` 表示不限），或共用政策 |
-| `silenceTimeoutMinutes` | `int?` | 覆寫值（`1–240`） |
-| `maxConcurrentTasks` | `int` | 預設 `1`（在場容量） |
-| `strictMode` | `bool` | 儲存為 **嚴格身分檢查**；執行時未使用 |
-| `createdAt` | `DateTime` | 建立時間戳記 |
+| `adapterId` | `String` | 配接器：`cc-harness`（Control Center (built-in)）或 `claude-code` |
+| `modelId` | `String` | 配接器為工作區列出的模型（`list_models`、`runModels.list`）；寫作 `adapter/model` |
+| `effort` | `String?` | 模型推理力度等級之一；沒有等級的模型則為空 |
 
-**衍生的 `AgentLiveState`（排序順序）：** `running`（0）→ `blocked`（1）→ `failed`（2）→ `queued`（3，僅限每次運行）→ `succeeded`（4，僅限每次運行）→ `idle`（5）→ `neverRun`（6）。
+**來源如下：**
+
+| 運行 | 設定 |
+| --- | --- |
+| 對話的代理 | 對話自己的設定，否則為工作區的 `default_run_settings` |
+| 子對話的代理 | 子對話自己的設定：`spawn_agent` 所指定的設定，否則為父對話的設定，並於啟動時寫入子對話 |
+| 檢查者（`run_role = checker`） | 目標的檢查者設定，否則為空間的設定，再否則為對話的設定 |
+| 管線步驟 | 步驟內嵌的代理，否則為第一個設定了它們的已連結代理節點，再否則為工作區預設值 |
+| 簡短任務（標題、`/btw`、`/handoff`、`/goal` 訪談） | `small_task_run_settings`，否則為預設值所屬供應商的快速模型，再否則為預設值；兩者皆無則停用 |
+
+沒有設定的運行會以 `run_settings_missing` 拒絕；未知的配接器、模型或推理力度同樣會被拒絕，絕不會替換。`conversation.setRunSettings` 需要對空間的寫入權限，並從下一次運行起生效。變更配接器會啟動新的原生工作階段。
+
+## 子對話
+
+子對話是 `conversations` 中具有父對話的一列。以下欄位只會在子對話上設定：
+
+| 欄位 | 類型 | 附註 |
+| --- | --- | --- |
+| `parentConversationId` | `String` | 啟動此子對話的代理所屬的對話，位於同一空間 |
+| `spawnDepth` | `int` | 根對話的子對話為 1，子對話的子對話為 2 |
+| `title` | `String` | 子對話的用途，1 至 80 個字元，在同一父對話的子對話中須唯一（已關閉的子對話會保留其標題） |
+| `task` | `String` | 子對話的任務說明，釘在其分頁頂部 |
+| `runSettings` | `RunSettings` | 其運行所用的配接器、模型與推理力度 |
+| `skills` | `List<String>?` | 技能參照（`slug` 或 `repo:<repoId>:<slug>`）；為 null 時提供其父對話擁有的所有技能 |
+| `readOnly` | `bool` | 唯讀運行設定檔；從唯讀的父運行繼承 |
+| `subAgentState` | enum | `running`、`queued`（等待運行名額）、`idle`（可被喚醒）、`stopped`（已關閉；在其中寫入會重新開啟它） |
+
+子對話一律處於代理（`chat`）模式。其運行代表父運行所代表的人員行事；人員在子對話中寫入而啟動的運行，則代表該人員行事。
+
+**限制：** 深度上限為 2（根對話為 0）、每棵對話樹中未停止的子對話上限為 8 個、每個父對話同時運行的子對話上限為 4 個（其餘排隊等候）、訊息上限為 16,384 個字元、每對對話每分鐘上限為 10 則訊息，以及在人員兩則訊息之間，對話樹中的訊息上限為 100 則（`agent_turn_ceiling`）。
+
+**拒絕類型：** `agent_depth_exceeded`、`agent_turn_ceiling`、`agent_roster_full`、`agent_message_too_long`、`agent_rate_limited`、`agent_reply_cycle`、`agent_bad_reply`、`agent_bus_busy`、`agent_question_answered`、`agent_title_taken`、`agent_title_invalid`、`agent_unknown_title`、`agent_child_closed`、`agent_not_parent`、`agent_unknown_model`、`agent_skills_outside_parent`、`agent_spawn_failed`，以及 `budget_blocked`（在 [工作區預算](/zh-HK/手冊/操作指南/管理成本/#設定每月工作區預算) 限制運行期間啟動子對話）。人員不得對子對話執行的操作：`conversation_child_mode`（變更其模式）、`conversation_child_archive`（單獨封存；應關閉它或封存其根對話）、`conversation_child_fork`（分叉它）、`conversation_child_target`（對其設定目標、排程、喚醒規則、工單啟動、聊天橋接或討論串），以及 `conversation_not_child`（對根對話執行子對話操作）。子對話中的 `/plan` 會被拒絕，視為模式變更。子對話的標題為 1 至 80 個字元，在同層兄弟子對話中不分大小寫須唯一，且不得為 `parent`、`all` 或 `you`。
+
+**訊息**（`agent_messages`）：`from_conversation_id`、`to_conversation_id`、`kind`（`message`、`question`、`answer`、`progress`、`report`）、`body`、`reply_to`、`created_at`、`delivered_at`。訊息會在送達前先記錄；`progress` 附註絕不會啟動運行。
 
 ## `.agents/harness.json`（內建 harness）
 
-先從運行工作目錄載入，然後是 `agents/<slug>/`（所有鍵皆為可選；此檔案中的 `hooks` 會被忽略）：
+從運行的工作目錄載入（所有鍵皆為可選；此檔案中的 `hooks` 會被忽略）：
 
 | 鍵 | 預設值 | 效果 |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## Shell hook（僅限伺服器擁有者）
 
-手動放置於 `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json`（帶有 shebang 的可執行腳本，逾時 30 秒，並在零憑證的沙箱中執行）：
+手動放置於 `<data dir>/_agent_hooks/<workspace id>/hooks.json`，並套用於工作區的每次運行（帶有 shebang 的可執行腳本，逾時 30 秒，並在零憑證的沙箱中執行）：
 
 | 鍵 | 時機 | 結束代碼行為 |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **優先順序（Linear 0–4）：** `0` `none`、`1` `urgent`、`2` `high`、`3` `medium`、`4` `low`。
 - **提供者：** `local`（預設）、`linear`（遠端鏡像）；`jira` 與 `clickup` 顯示為即將推出。GitHub Issues 同步會儲存為 `provider: local` + `originKind: externalSync`。
 - **來源：** `manual`（預設）、`externalSync`（供應商拉取）。已宣告但未使用：`pipelineStep`、`agentDelegation`、`recovery`。
+- **負責人：** 一名人員（`assignedUserId`）。**以 AI 開始**（`tickets.startWithAi`，或運行中的 `start_ticket_with_ai`）會在工單所屬空間中以工作區預設模型開啟一個對話，並將其儲存為 `conversationId`；拒絕類型為 `ticket_already_started`、`ticket_closed`、`ticket_space_missing` 和 `run_settings_missing`。
 - **關聯：** 儲存的邊 `blocks`、`relates_to`、`duplicate_of`（加上 `parentTicketId`）衍生出 `blockedBy`、`blocking`、`relatedTo`、`duplicateOf`、`duplicatedBy`、`subIssueOf`、`parentOf`。
 - **變更關卡：** `TicketWorkflowService` 會檢查工作區擁有權（`WorkspaceMismatchException`），使用樂觀的 `version` 重試，並且除非強制，否則會執行轉換規則。
-- **鏡像與覆蓋欄位：** 鏡像（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）與覆蓋（`parentTicketId`、`projectId`、`assignedAgentId`、`assigneeType`、`assignedTeamId`、`delegatedByAgentId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`linkedPrIds`、`collaborators`）。
+- **鏡像與覆蓋欄位：** 鏡像（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）與覆蓋（`parentTicketId`、`projectId`、`assignedUserId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`conversationId`、`linkedPrIds`、`collaborators`）。
 
 ## 另請參閱
 
-- [建立並設定代理](/zh-HK/手冊/操作指南/建立代理/)
+- [選擇模型與推理力度](/zh-HK/手冊/操作指南/選擇模型/)
+- [與子對話及並行空間合作](/zh-HK/手冊/操作指南/並行代理/)
 - [工單與專案](/zh-HK/手冊/操作指南/管理工單/)
 - [管線步驟與領域事件](/zh-HK/手冊/參考/管線步驟/)

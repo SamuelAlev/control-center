@@ -46,7 +46,6 @@ Map<String, dynamic> pendingConfirmationToWire(PendingConfirmation p) => {
     'remember_scope': p.request.rememberChoice!.name,
   if (p.request.actionClasses.isNotEmpty)
     'action_classes': p.request.actionClasses,
-  if (p.request.agentId != null) 'agent_id': p.request.agentId,
   if (p.request.fingerprint != null) 'fingerprint': p.request.fingerprint,
   // Set when a code mode script made the call: the card says so and links to
   // the script's transcript row.

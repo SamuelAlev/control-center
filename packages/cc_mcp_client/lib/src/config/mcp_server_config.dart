@@ -91,6 +91,8 @@ class McpServerConfig {
     this.timeout = const Duration(seconds: 30),
     this.auth = McpAuthKind.none,
     this.oauthScopes = const [],
+    this.oauthClientId,
+    this.oauthClientSecret,
     this.source,
     this.publicOnly = false,
   });
@@ -126,6 +128,8 @@ class McpServerConfig {
     Duration timeout = const Duration(seconds: 30),
     McpAuthKind auth = McpAuthKind.none,
     List<String> oauthScopes = const [],
+    String? oauthClientId,
+    String? oauthClientSecret,
     String? source,
   }) => McpServerConfig(
     name: name,
@@ -136,6 +140,8 @@ class McpServerConfig {
     timeout: timeout,
     auth: auth,
     oauthScopes: oauthScopes,
+    oauthClientId: oauthClientId,
+    oauthClientSecret: oauthClientSecret,
     source: source,
   );
 
@@ -148,6 +154,8 @@ class McpServerConfig {
     Duration timeout = const Duration(seconds: 30),
     McpAuthKind auth = McpAuthKind.none,
     List<String> oauthScopes = const [],
+    String? oauthClientId,
+    String? oauthClientSecret,
     String? source,
   }) => McpServerConfig(
     name: name,
@@ -158,6 +166,8 @@ class McpServerConfig {
     timeout: timeout,
     auth: auth,
     oauthScopes: oauthScopes,
+    oauthClientId: oauthClientId,
+    oauthClientSecret: oauthClientSecret,
     source: source,
   );
 
@@ -199,6 +209,15 @@ class McpServerConfig {
 
   /// OAuth scopes requested during authorization (oauth only).
   final List<String> oauthScopes;
+
+  /// The OAuth client registered with the server's provider in advance, for
+  /// a server that refuses dynamic registration; null to register on the fly
+  /// (http / sse only).
+  final String? oauthClientId;
+
+  /// The secret of [oauthClientId], when it is a confidential client. Never
+  /// serialised or printed.
+  final String? oauthClientSecret;
 
   /// Whose server this is, as the host labels it (`workspace`, `personal`).
   /// Null when the host says nothing.
@@ -251,6 +270,8 @@ class McpServerConfig {
     Duration? timeout,
     McpAuthKind? auth,
     List<String>? oauthScopes,
+    String? oauthClientId,
+    String? oauthClientSecret,
     String? source,
     bool? publicOnly,
   }) => McpServerConfig(
@@ -266,12 +287,14 @@ class McpServerConfig {
     timeout: timeout ?? this.timeout,
     auth: auth ?? this.auth,
     oauthScopes: oauthScopes ?? this.oauthScopes,
+    oauthClientId: oauthClientId ?? this.oauthClientId,
+    oauthClientSecret: oauthClientSecret ?? this.oauthClientSecret,
     source: source ?? this.source,
     publicOnly: publicOnly ?? this.publicOnly,
   );
 
   /// Serialises to the canonical JSON map (without the [name], which is the
-  /// map key in a `mcpServers` object).
+  /// map key in a `mcpServers` object). The OAuth client secret is left out.
   Map<String, dynamic> toJson() => {
     'type': transport.wire,
     if (command != null) 'command': command,
@@ -284,6 +307,7 @@ class McpServerConfig {
     'timeout': timeout.inMilliseconds,
     if (auth != McpAuthKind.none) 'auth': auth.wire,
     if (oauthScopes.isNotEmpty) 'scopes': oauthScopes,
+    if (oauthClientId != null) 'oauthClientId': oauthClientId,
     if (source != null) 'source': source,
   };
 
@@ -297,6 +321,8 @@ class McpServerConfig {
       other.cwd == cwd &&
       other.enabled == enabled &&
       other.auth == auth &&
+      other.oauthClientId == oauthClientId &&
+      other.oauthClientSecret == oauthClientSecret &&
       other.publicOnly == publicOnly &&
       _listEq(other.args, args) &&
       _mapEq(other.env, env) &&

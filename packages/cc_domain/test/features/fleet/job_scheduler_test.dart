@@ -42,13 +42,14 @@ Job _job({
   String? pin,
   Set<String> requiredCaps = const {},
   Set<String> preferredCaps = const {},
-  JobSpec spec = const AgentRunJobSpec(agentId: 'a'),
+  JobSpec? spec,
 }) {
+  final jobSpec = spec ?? AgentRunJobSpec(conversationId: 'a');
   return Job(
     id: 'job-1',
     workspaceId: 'ws-1',
-    kind: spec.kind,
-    spec: spec,
+    kind: jobSpec.kind,
+    spec: jobSpec,
     status: JobStatus.queued,
     requiredCaps: requiredCaps,
     preferredCaps: preferredCaps,

@@ -157,8 +157,8 @@ void main() {
       'labels': ['x'],
       'parent_ticket_id': 'p',
       'project_id': 'pr',
-      'assigned_team_id': 'tm',
-      'delegated_by_agent_id': 'ag',
+      'conversation_id': 'cv',
+      'delegated_from_conversation_id': 'dcv',
       'space_id': 'c',
       'error_message': 'e',
       'linked_pr_ids': ['1'],
@@ -180,8 +180,11 @@ void main() {
       expect(dto.metadata, {'m': 1});
       expect(dto.version, 7);
       expect(dto.linkedPrIds, ['1']);
+      expect(dto.conversationId, 'cv');
       final out = dto.toJson();
       expect(out['ticket_id'], 't1');
+      expect(out['conversation_id'], 'cv');
+      expect(out['delegated_from_conversation_id'], 'dcv');
       expect(out['metadata'], {'m': 1});
       expect(out['version'], 7);
     });
@@ -193,56 +196,6 @@ void main() {
       expect(dto.linkedPrIds, isEmpty);
       expect(dto.metadata, isEmpty);
       expect(dto.version, 0);
-    });
-  });
-
-  group('AgentDto', () {
-    test('round-trips all fields', () {
-      final dto = AgentDto.fromJson({
-        'id': 'a1',
-        'name': 'A',
-        'title': 'T',
-        'agent_md_path': '/p',
-        'workspace_id': 'w',
-        'skills': ['s1'],
-        'reports_to': 'r',
-        'persona': 'p',
-        'system_prompt': 'sp',
-        'adapter_id': 'ad',
-        'model_id': 'm',
-        'strict_mode': true,
-        'effort': 'high',
-        'context_size': 100,
-        'role': 'leader',
-        'capabilities': {'k': 1},
-        'monthly_budget_micros': 5,
-        'silence_timeout_minutes': 10,
-        'max_concurrent_tasks': 3,
-        'visibility': 'private',
-        'lifecycle_status': 'dormant',
-        'budget_policy_id': 'bp',
-        'code_mode': 'hybrid',
-        'created_at': 'ca',
-      });
-      expect(dto.skills, ['s1']);
-      expect(dto.strictMode, isTrue);
-      expect(dto.maxConcurrentTasks, 3);
-      expect(dto.visibility, 'private');
-      final out = dto.toJson();
-      // A stale client's capability blob and code mode override are
-      // dropped, not carried.
-      expect(out.containsKey('capabilities'), isFalse);
-      expect(out.containsKey('code_mode'), isFalse);
-      expect(out['strict_mode'], isTrue);
-    });
-
-    test('defaults', () {
-      final dto = AgentDto.fromJson({'id': 'a'});
-      expect(dto.skills, isEmpty);
-      expect(dto.strictMode, isFalse);
-      expect(dto.maxConcurrentTasks, 1);
-      expect(dto.visibility, 'workspace');
-      expect(dto.lifecycleStatus, 'active');
     });
   });
 
@@ -376,17 +329,18 @@ void main() {
       final dto = SpaceParticipantDto.fromJson({
         'id': 'i',
         'space_id': 'c',
-        'principal_id': 'p',
-        'participant_type': 'user',
+        'user_id': 'u',
         'role': 'owner',
         'joined_at': '2025-01-01T00:00:00',
       });
-      expect(dto.participantType, 'user');
+      expect(dto.userId, 'u');
       expect(dto.joinedAt, DateTime(2025, 1, 1));
       final out = dto.toJson();
-      expect(out['participant_type'], 'user');
+      expect(out['user_id'], 'u');
+      expect(out.containsKey('participant_type'), isFalse);
       final d2 = SpaceParticipantDto.fromJson({'id': 'i'});
-      expect(d2.participantType, 'agent');
+      expect(d2.userId, '');
+      expect(d2.joinedAt, isNull);
     });
   });
 
@@ -524,27 +478,13 @@ void main() {
         'name': 'n',
         'label': 'l',
         'description': 'd',
-        'created_by_role': 'leader',
         'created_at': 'c',
       });
       expect(dto.label, 'l');
-      expect(dto.toJson()['created_by_role'], 'leader');
+      expect(dto.toJson()['description'], 'd');
       final d2 = MemoryDomainDto.fromJson({'id': 'm'});
-      expect(d2.createdByRole, '');
+      expect(d2.label, '');
       expect(d2.toJson().containsKey('description'), isFalse);
-    });
-  });
-
-  group('MemoryAccessGrantDto', () {
-    test('round-trip', () {
-      final dto = MemoryAccessGrantDto.fromJson({
-        'workspace_id': 'w',
-        'agent_role': 'leader',
-        'memory_domain': 'd',
-        'permission': 'read',
-      });
-      expect(dto.permission, 'read');
-      expect(MemoryAccessGrantDto.fromJson({}).agentRole, '');
     });
   });
 
@@ -553,11 +493,12 @@ void main() {
       final dto = AgentWorkingMemoryDto.fromJson({
         'id': 'i',
         'workspace_id': 'w',
-        'agent_id': 'a',
+        'conversation_id': 'cv',
         'content': 'c',
         'updated_at': 'u',
       });
       expect(dto.content, 'c');
+      expect(dto.toJson()['conversation_id'], 'cv');
       expect(dto.toJson()['updated_at'], 'u');
       expect(AgentWorkingMemoryDto.fromJson({'id': 'i'}).content, '');
     });
@@ -589,7 +530,6 @@ void main() {
         'domain': 'd',
         'rule': 'r',
         'source_fact_ids': ['1'],
-        'required_role': 'leader',
         'active': false,
         'created_at': 'c',
         'updated_at': 'u',
@@ -632,8 +572,8 @@ void main() {
       final json = {
         'id': 'i',
         'workspace_id': 'w',
-        'scope_type': 'agent',
-        'scope_id': 'a',
+        'scope_type': 'space',
+        'scope_id': 'sp',
         'decision': 'allow',
         'action_class': 'gitCommit',
         'command_prefix': null,
@@ -643,14 +583,14 @@ void main() {
         'updated_at': '2025-01-02T00:00:00',
       };
       final dto = ActionPolicyRuleDto.fromJson(json);
-      expect(dto.scopeType, 'agent');
+      expect(dto.scopeType, 'space');
       expect(dto.decision, 'allow');
       final out = dto.toJson();
       expect(out['action_class'], 'gitCommit');
 
       final entity = dto.toEntity(workspaceId: 'w2', now: DateTime(2025, 1, 3));
       expect(entity.workspaceId, 'w2');
-      expect(entity.scopeType, ActionScopeType.agent);
+      expect(entity.scopeType, ActionScopeType.space);
       expect(entity.decision, ActionDecision.allow);
       expect(entity.actionClass, ActionClass.gitCommit);
       expect(entity.createdAt, DateTime(2025, 1, 1));
@@ -684,8 +624,8 @@ void main() {
       final e = ActionPolicyRule(
         id: 'i',
         workspaceId: 'w',
-        scopeType: ActionScopeType.agent,
-        scopeId: 'a',
+        scopeType: ActionScopeType.space,
+        scopeId: 'sp',
         decision: ActionDecision.allow,
         actionClass: ActionClass.gitCommit,
         provenance: 'remembered',
@@ -694,7 +634,7 @@ void main() {
         updatedAt: DateTime(2025, 1, 2),
       );
       final dto = ActionPolicyRuleDto.fromEntity(e);
-      expect(dto.scopeType, 'agent');
+      expect(dto.scopeType, 'space');
       expect(dto.actionClass, 'gitCommit');
       expect(dto.createdAt, DateTime(2025, 1, 1).toIso8601String());
     });
@@ -793,7 +733,7 @@ void main() {
     test('round-trips all fields', () {
       final dto = AgentRunLogDto.fromJson({
         'id': 'r',
-        'agent_id': 'a',
+        'handle': 'scout',
         'workspace_id': 'w',
         'conversation_id': 'cv',
         'ticket_id': 't',
@@ -880,8 +820,6 @@ void main() {
         'source_observation_ids': ['1'],
         'confidence': 0.5,
         'superseded_by': 's',
-        'authored_by_agent_id': 'a',
-        'authored_by_role': 'leader',
         'memory_type': 'decision',
         'veracity': 'inferred',
         'mention_count': 3,
@@ -1081,10 +1019,7 @@ void main() {
         'max_parallel_runs': 2.0,
       });
       expect(capped.maxParallelRuns, 2);
-      final d = PipelineDto.fromJson({
-        'pipeline_id': 't',
-        'workspace_id': 'w',
-      });
+      final d = PipelineDto.fromJson({'pipeline_id': 't', 'workspace_id': 'w'});
       expect(d.steps, isEmpty);
       expect(d.version, 1);
       expect(d.maxParallelRuns, isNull);
@@ -1120,80 +1055,6 @@ void main() {
       });
       expect(d.eventFilters, isEmpty);
       expect(d.catchUpPolicy, 'catchUpLatestOnly');
-    });
-  });
-
-  group('TeamDto', () {
-    test('round-trip', () {
-      final dto = TeamDto.fromJson({
-        'id': 'i',
-        'workspace_id': 'w',
-        'name': 'n',
-        'description': 'd',
-        'leader_id': 'l',
-        'instructions': 'in',
-        'created_at': 'ca',
-      });
-      expect(dto.leaderId, 'l');
-      final d = TeamDto.fromJson({
-        'id': 'i',
-        'workspace_id': 'w',
-        'name': 'n',
-        'created_at': 'c',
-      });
-      final out = d.toJson();
-      expect(out.containsKey('description'), isFalse);
-    });
-  });
-
-  group('TeamMemberDto', () {
-    test('round-trip', () {
-      final dto = TeamMemberDto.fromJson({
-        'team_id': 't',
-        'agent_id': 'a',
-        'role': 'leader',
-      });
-      expect(dto.role, 'leader');
-      expect(TeamMemberDto.fromJson({}).role, 'member');
-    });
-  });
-
-  group('OrchestrationDto', () {
-    test('round-trip + defaults', () {
-      final dto = OrchestrationDto.fromJson({
-        'id': 'i',
-        'workspace_id': 'w',
-        'proposal_json': '{"a":1}',
-        'parent_ticket_id': 'pt',
-        'space_id': 'c',
-        'orchestrator_agent_id': 'oa',
-        'status': 'approved',
-        'revision': 2,
-        'approved_revision': 1,
-        'pipeline_id': 'ptt',
-        'pipeline_run_id': 'pr',
-        'team_id': 't',
-        'project_id': 'p',
-        'estimated_cost_micros': 10,
-        'max_cost_micros': 20,
-        'hired_agent_ids': ['a'],
-        'error_message': 'e',
-        'created_at': 'ca',
-        'updated_at': 'ua',
-        'completed_at': 'cp',
-      });
-      expect(dto.revision, 2);
-      expect(dto.approvedRevision, 1);
-      expect(dto.hiredAgentIds, ['a']);
-      final d = OrchestrationDto.fromJson({
-        'id': 'i',
-        'workspace_id': 'w',
-        'created_at': 'c',
-        'updated_at': 'u',
-      });
-      expect(d.status, 'proposed');
-      expect(d.revision, 1);
-      expect(d.proposalJson, '{}');
     });
   });
 
@@ -1485,8 +1346,10 @@ void main() {
       );
       expect(
         PrReviewSubmissionDto.fromJson(
-          PrReviewSubmissionDto(state: 'commented', bodyHtml: '<p>h</p>')
-              .toJson(),
+          PrReviewSubmissionDto(
+            state: 'commented',
+            bodyHtml: '<p>h</p>',
+          ).toJson(),
         ).bodyHtml,
         '<p>h</p>',
       );
@@ -1928,19 +1791,6 @@ void main() {
       expect(out['is_saved'], true);
     });
 
-    test('MemoryAccessGrantDto round-trips', () {
-      final out = MemoryAccessGrantDto(
-        workspaceId: 'w',
-        agentRole: 'main',
-        memoryDomain: 'd',
-        permission: 'read',
-      ).toJson();
-      expect(out['workspace_id'], 'w');
-      expect(out['agent_role'], 'main');
-      expect(out['memory_domain'], 'd');
-      expect(out['permission'], 'read');
-    });
-
     test('MemoryDomainDto emits description + created_at', () {
       final out = MemoryDomainDto.fromJson(const {
         'id': 'm',
@@ -1948,7 +1798,6 @@ void main() {
         'name': 'n',
         'label': 'l',
         'description': 'desc',
-        'created_by_role': 'main',
         'created_at': '2025-01-01T00:00:00.000',
       }).toJson();
       expect(out['description'], 'desc');
@@ -1959,7 +1808,7 @@ void main() {
       final out = AgentWorkingMemoryDto.fromJson(const {
         'id': 'a',
         'workspace_id': 'w',
-        'agent_id': 'ag',
+        'conversation_id': 'cv',
         'content': 'c',
         'updated_at': '2025-01-01T00:00:00.000',
       }).toJson();
@@ -1989,12 +1838,11 @@ void main() {
         'domain': 'd',
         'rule': 'r',
         'source_fact_ids': ['f1'],
-        'required_role': 'main',
         'active': true,
         'created_at': '2025-01-01T00:00:00.000',
         'updated_at': '2025-01-02T00:00:00.000',
       }).toJson();
-      expect(out['required_role'], 'main');
+      expect(out.containsKey('required_role'), isFalse);
       expect(out['created_at'], '2025-01-01T00:00:00.000');
       expect(out['updated_at'], '2025-01-02T00:00:00.000');
     });
@@ -2051,7 +1899,7 @@ void main() {
     test('AgentRunLogDto emits every nullable field', () {
       final out = AgentRunLogDto.fromJson(const {
         'id': 'r',
-        'agent_id': 'a',
+        'handle': 'scout',
         'workspace_id': 'w',
         'conversation_id': 'c',
         'ticket_id': 't',
@@ -2125,8 +1973,6 @@ void main() {
         'source_observation_ids': ['o'],
         'confidence': 0.5,
         'superseded_by': 's',
-        'authored_by_agent_id': 'a',
-        'authored_by_role': 'main',
         'memory_type': 'fact',
         'veracity': 'stated',
         'mention_count': 2,
@@ -2134,8 +1980,7 @@ void main() {
         'updated_at': '2025-01-02T00:00:00.000',
       }).toJson();
       expect(out['superseded_by'], 's');
-      expect(out['authored_by_agent_id'], 'a');
-      expect(out['authored_by_role'], 'main');
+      expect(out.containsKey('authored_by_agent_id'), isFalse);
       expect(out['created_at'], '2025-01-01T00:00:00.000');
       expect(out['updated_at'], '2025-01-02T00:00:00.000');
     });
@@ -2290,68 +2135,6 @@ void main() {
       expect(out['webhook_token'], 'tok');
       expect(out['last_fired_at'], '2025-01-02T00:00:00.000');
       expect(out['catch_up_policy'], 'skip');
-    });
-
-    test('TeamDto emits nullable fields', () {
-      final out = TeamDto.fromJson(const {
-        'id': 't',
-        'workspace_id': 'w',
-        'name': 'n',
-        'description': 'd',
-        'leader_id': 'l',
-        'instructions': 'i',
-        'created_at': '2025-01-01T00:00:00.000',
-      }).toJson();
-      expect(out['description'], 'd');
-      expect(out['leader_id'], 'l');
-      expect(out['instructions'], 'i');
-    });
-
-    test('TeamMemberDto round-trips', () {
-      final out = TeamMemberDto(
-        teamId: 't',
-        agentId: 'a',
-        role: 'leader',
-      ).toJson();
-      expect(out['team_id'], 't');
-      expect(out['agent_id'], 'a');
-      expect(out['role'], 'leader');
-    });
-
-    test('OrchestrationDto emits nullable fields', () {
-      final out = OrchestrationDto.fromJson(const {
-        'id': 'o',
-        'workspace_id': 'w',
-        'proposal_json': '{}',
-        'parent_ticket_id': 'pt',
-        'space_id': 'c',
-        'orchestrator_agent_id': 'oa',
-        'status': 'approved',
-        'revision': 2,
-        'approved_revision': 1,
-        'pipeline_id': 'pt',
-        'pipeline_run_id': 'pr',
-        'team_id': 't',
-        'project_id': 'p',
-        'estimated_cost_micros': 100,
-        'max_cost_micros': 200,
-        'hired_agent_ids': ['a1'],
-        'error_message': 'e',
-        'created_at': '2025-01-01T00:00:00.000',
-        'updated_at': '2025-01-02T00:00:00.000',
-        'completed_at': '2025-01-03T00:00:00.000',
-      }).toJson();
-      expect(out['parent_ticket_id'], 'pt');
-      expect(out['orchestrator_agent_id'], 'oa');
-      expect(out['approved_revision'], 1);
-      expect(out['pipeline_id'], 'pt');
-      expect(out['pipeline_run_id'], 'pr');
-      expect(out['team_id'], 't');
-      expect(out['project_id'], 'p');
-      expect(out['estimated_cost_micros'], 100);
-      expect(out['max_cost_micros'], 200);
-      expect(out['error_message'], 'e');
-      expect(out['completed_at'], '2025-01-03T00:00:00.000');
     });
 
     test('PrUserDto round-trips', () {
@@ -2546,10 +2329,10 @@ void main() {
       expect(out['avatar_url'], 'https://t/team');
       expect((out['user'] as Map)['login'], 'l');
       final reviews = (out['reviews'] as List).cast<Map<String, dynamic>>();
-      expect([for (final r in reviews) (r['user'] as Map)['login']], [
-        'rb',
-        'rc',
-      ]);
+      expect(
+        [for (final r in reviews) (r['user'] as Map)['login']],
+        ['rb', 'rc'],
+      );
       expect([for (final r in reviews) r['state']], ['approved', 'commented']);
     });
 

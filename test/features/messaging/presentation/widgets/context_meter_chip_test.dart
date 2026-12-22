@@ -1,15 +1,12 @@
 import 'dart:ui' show Tristate;
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_inspection.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_window_usage.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/context_meter_chip.dart';
 import 'package:control_center/features/messaging/providers/context_inspection_provider.dart';
 import 'package:control_center/features/messaging/providers/context_usage_provider.dart';
@@ -17,7 +14,6 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
-import 'package:control_center/shared/widgets/agent_avatar.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +26,6 @@ import 'package:riverpod/misc.dart' show Override;
 const _workspaceId = 'ws-1';
 const _spaceId = 'sp-1';
 const _conversationId = 'cv-1';
-const _agentId = 'ag-1';
 
 class _FakeActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
   @override
@@ -40,10 +35,9 @@ class _FakeActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
 ContextInspection _inspection({required bool withContent}) => ContextInspection(
   workspaceId: _workspaceId,
   spaceId: _spaceId,
-  agentId: _agentId,
-  agentName: 'Aria',
+  conversationId: _conversationId,
   mode: 'chat',
-  workingDirectory: '/tmp/overlay/aria',
+  workingDirectory: '/tmp/overlay/main',
   windowTokens: 256000,
   hasContent: withContent,
   segments: [
@@ -115,20 +109,17 @@ List<Override> _overrides({
   conversationContextUsageProvider((
     spaceId: _spaceId,
     conversationId: _conversationId,
-    agentId: _agentId,
   )).overrideWith(
     (ref) => const ContextWindowUsage(usedTokens: 8000, windowTokens: 256000),
   ),
   contextInspectionProvider((
     spaceId: _spaceId,
     conversationId: _conversationId,
-    agentId: _agentId,
     includeContent: false,
   )).overrideWith((ref) async => _inspection(withContent: false)),
   contextInspectionProvider((
     spaceId: _spaceId,
     conversationId: _conversationId,
-    agentId: _agentId,
     includeContent: true,
   )).overrideWith((ref) async => _inspection(withContent: true)),
 ];
@@ -166,7 +157,6 @@ Future<void> _pumpChip(WidgetTester tester) async {
         const ContextMeterChip(
           spaceId: _spaceId,
           conversationId: _conversationId,
-          agentId: _agentId,
         ),
       ),
     ),
@@ -207,7 +197,6 @@ void main() {
           const ContextMeterChip(
             spaceId: _spaceId,
             conversationId: _conversationId,
-            agentId: _agentId,
           ),
         ),
       ),
@@ -274,7 +263,7 @@ void main() {
 
     // No editor-layout host in this harness → the modal fallback hosts the
     // explorer pane.
-    expect(find.text('Context · Aria'), findsOneWidget);
+    expect(find.text('Context'), findsWidgets);
     expect(find.text('Everything'), findsOneWidget);
     expect(find.text('Base instructions'), findsOneWidget);
     expect(find.text('Select a part to inspect its content'), findsOneWidget);
@@ -375,67 +364,6 @@ void main() {
     },
   );
 
-  testWidgets('names the agent when the space holds more than one', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(900, 700);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ..._overrides(),
-          agentDetailProvider(_agentId).overrideWith(
-            (ref) async => Agent(
-              id: _agentId,
-              name: 'Aria',
-              title: 'Architect',
-              agentMdPath: '/tmp/aria.md',
-              workspaceId: _workspaceId,
-              skills: AgentSkills([]),
-              createdAt: DateTime.utc(2026),
-            ),
-          ),
-        ],
-        child: _wrap(
-          const ContextMeterChip(
-            spaceId: _spaceId,
-            conversationId: _conversationId,
-            agentId: _agentId,
-            showAgent: true,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    // The meter follows whoever is working, so the numbers carry an avatar and
-    // an accessible name — otherwise a swap reads as one window shrinking.
-    expect(find.byType(AgentAvatar), findsOneWidget);
-    expect(find.text('2k / 256k'), findsOneWidget);
-    expect(
-      tester
-          .widget<CcTappable>(
-            find.ancestor(
-              of: find.text('2k / 256k'),
-              matching: find.byType(CcTappable),
-            ),
-          )
-          .semanticLabel,
-      'Context usage · Aria',
-    );
-
-    // …and the flyout it opens says whose breakdown it is.
-    await tester.tap(find.text('2k / 256k'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Context usage · Aria'), findsOneWidget);
-  });
-
   testWidgets('stays hidden when usage is unknown', (tester) async {
     tester.view.physicalSize = const Size(900, 700);
     tester.view.devicePixelRatio = 1.0;
@@ -450,7 +378,6 @@ void main() {
           conversationContextUsageProvider((
             spaceId: _spaceId,
             conversationId: _conversationId,
-            agentId: _agentId,
           )).overrideWith((ref) => ContextWindowUsage.unknown),
           // An empty conversation and an inspection with no known window:
           // nothing to measure, so the chip hides.
@@ -461,14 +388,12 @@ void main() {
           contextInspectionProvider((
             spaceId: _spaceId,
             conversationId: _conversationId,
-            agentId: _agentId,
             includeContent: false,
           )).overrideWith(
             (ref) async => const ContextInspection(
               workspaceId: _workspaceId,
               spaceId: _spaceId,
-              agentId: _agentId,
-              agentName: 'Aria',
+              conversationId: _conversationId,
               mode: 'chat',
               windowTokens: 0,
               hasContent: false,
@@ -480,7 +405,6 @@ void main() {
           const ContextMeterChip(
             spaceId: _spaceId,
             conversationId: _conversationId,
-            agentId: _agentId,
           ),
         ),
       ),

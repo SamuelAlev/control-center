@@ -6,7 +6,7 @@ import 'package:cc_domain/core/domain/ports/database_backup_port.dart'
 import 'package:cc_domain/core/domain/ports/directory_browser_port.dart'
     show DirectoryAccessException;
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
-    show DeletedWorkspaceException;
+    show DeletedWorkspaceException, WorkspaceFileReplacingException;
 import 'package:cc_domain/core/domain/value_objects/server_owner_required.dart'
     show serverOwnerRequiredKind;
 import 'package:cc_domain/core/domain/value_objects/username.dart'
@@ -57,8 +57,14 @@ RpcErrorMapping? mapAppExceptionToRpc(Object error) {
   if (error is NotFoundException) {
     return RpcErrorMapping(RpcErrorCodes.notFound, error.message);
   }
+  // A write that lost a race; a named one (`plan_already_decided`) carries
+  // its kind.
   if (error is ConcurrencyConflictException) {
-    return RpcErrorMapping(RpcErrorCodes.conflict, error.message);
+    return RpcErrorMapping(
+      RpcErrorCodes.conflict,
+      error.message,
+      _kindOf(error),
+    );
   }
   // A second active goal for one agent: the client localizes the kind.
   if (error is GoalAlreadyActiveException) {
@@ -98,9 +104,9 @@ RpcErrorMapping? mapAppExceptionToRpc(Object error) {
       'others_held': error.othersHeld,
     });
   }
-  // An orchestration cap raise refused: the kind localizes, and the stored
+  // A pipeline run cap raise refused: the kind localizes, and the stored
   // cap rides along so a client that lost a race shows the fresh value.
-  if (error is OrchestrationCapRefusedException) {
+  if (error is PipelineCapRefusedException) {
     return RpcErrorMapping(RpcErrorCodes.conflict, error.message, {
       'kind': error.code,
       'max_cost_micros': error.currentMicros,
@@ -183,6 +189,74 @@ RpcErrorMapping? mapAppExceptionToRpc(Object error) {
     });
   }
   if (error is ValidationException) {
+    return RpcErrorMapping(
+      RpcErrorCodes.validation,
+      error.message,
+      _kindOf(error),
+    );
+  }
+  // A run that cannot start, a sub-agent the bus refused and a ticket that
+  // cannot start with AI: the kind is what the client reads
+  // (`run_settings_missing`, the bus kinds, the ticket start kinds, with the
+  // ticket's own conversation when it already has one).
+  if (error is RunSettingsMissingException) {
+    return RpcErrorMapping(
+      RpcErrorCodes.validation,
+      error.message,
+      _kindOf(error),
+    );
+  }
+  // Settings that are set but cannot run here: where they came from (when
+  // known), so the client does not offer the workspace default when it is
+  // the broken one.
+  if (error is RunSettingsUnavailableException) {
+    return RpcErrorMapping(RpcErrorCodes.validation, error.message, {
+      'kind': RunSettingsUnavailableException.kind,
+      'source': ?error.source?.wire,
+      'adapter_id': error.adapterId,
+      'model_id': error.modelId,
+      'effort': ?error.effort,
+    });
+  }
+  // A child conversation rule (`conversation_not_child`, `..._child_mode`,
+  // `..._child_target`, `..._child_archive`): the kind localizes.
+  if (error is ChildConversationRefusedException) {
+    return RpcErrorMapping(
+      RpcErrorCodes.validation,
+      error.message,
+      _kindOf(error),
+    );
+  }
+  // A person's message, retry or run in an archived conversation.
+  if (error is ConversationArchivedException) {
+    return RpcErrorMapping(
+      RpcErrorCodes.validation,
+      error.message,
+      _kindOf(error),
+    );
+  }
+  if (error is AgentBusRefusedException) {
+    return RpcErrorMapping(
+      RpcErrorCodes.validation,
+      error.message,
+      _kindOf(error),
+    );
+  }
+  if (error is TicketAiStartRefusedException) {
+    return RpcErrorMapping(RpcErrorCodes.validation, error.message, {
+      ...?_kindOf(error),
+      'conversation_id': ?error.conversationId,
+    });
+  }
+  // A space memory save over an older revision: the client shows both texts,
+  // so it needs the revision that won.
+  if (error is SpaceMemoryConflictException) {
+    return RpcErrorMapping(RpcErrorCodes.conflict, error.message, {
+      'kind': SpaceMemoryConflictException.kind,
+      'current_revision': error.currentRevision,
+    });
+  }
+  if (error is SpaceMemoryRefusedException) {
     return RpcErrorMapping(
       RpcErrorCodes.validation,
       error.message,
@@ -357,6 +431,12 @@ RpcErrorMapping? _mapDatabaseRefusal(Object error) => switch (error) {
     RpcErrorCodes.notFound,
     'This workspace was deleted',
     {'kind': workspaceDeletedKind},
+  ),
+  // A restore swapping the file: as a busy database, try again.
+  WorkspaceFileReplacingException() => const RpcErrorMapping(
+    RpcErrorCodes.internalError,
+    'The workspace is being restored; try again',
+    {'kind': storageBusyKind},
   ),
   _ => null,
 };

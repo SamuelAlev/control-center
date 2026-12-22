@@ -10,6 +10,7 @@ import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/live_turns.dart';
 import 'package:cc_remote/widgets/agent_transcript.dart';
+import 'package:cc_remote/widgets/messaging/agent_message_row.dart';
 import 'package:cc_remote/widgets/messaging/sent_attachments.dart';
 import 'package:cc_remote/widgets/messaging/space_message_sender.dart';
 import 'package:cc_remote/widgets/messaging/user_question_tile.dart';
@@ -188,6 +189,7 @@ class _SpaceMessageTileState extends State<SpaceMessageTile> {
   @override
   Widget build(BuildContext context) {
     final m = widget.message;
+    if (isAgentMessageRow(m)) return AgentMessageRow(message: m);
     if (isWorkSystemRow(m)) {
       return WorkSystemRow(
         message: m,
@@ -208,7 +210,6 @@ class _SpaceMessageTileState extends State<SpaceMessageTile> {
     final agentName = spaceMessageSenderLabel(
       m,
       users: widget.users,
-      agentName: meta?['agentName'] as String?,
       l10n: l10n,
     );
     final handle = spaceMessageSenderHandle(m, users: widget.users);

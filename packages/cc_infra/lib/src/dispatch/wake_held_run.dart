@@ -1,8 +1,9 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_run_options.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 
-/// The run among [sessions] (the agent [agentId]'s in workspace [ws]) that
+/// The run among [sessions] (of run role [role] in workspace [ws]) that
 /// is live only for its Claude Code turn's background tasks
 /// ([BackgroundHoldView]) and must yield for [wakes]: one of them cannot
 /// join it (a rule's or a goal's wake, run options other than [pushable]
@@ -15,7 +16,7 @@ import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 BackgroundHoldView? heldRunToYield(
   Iterable<SteeringSessionView> sessions, {
   required String ws,
-  required String agentId,
+  required RunRole role,
   required List<Wake> wakes,
   required bool afterRun,
   required bool Function(WakeRunOptions? options) pushable,
@@ -23,7 +24,7 @@ BackgroundHoldView? heldRunToYield(
   for (final s in sessions) {
     if (s is! BackgroundHoldView ||
         s.workspaceId != ws ||
-        s.agentId != agentId ||
+        s.runRole != role ||
         (afterRun && yieldedHeldRun(s))) {
       continue;
     }
@@ -53,17 +54,17 @@ bool yieldedHeldRun(SteeringSessionView s) =>
     (s as BackgroundHoldView).heldForBackgroundOnly &&
     !s.acceptsSteering;
 
-/// Whether [sessions] hold a live run of [agentId] in [ws] that makes it
-/// busy for a wake: any but one live only for its turn's background tasks,
+/// Whether [sessions] hold a live run of [role] in [ws] that makes it busy
+/// for a wake: any but one live only for its turn's background tasks,
 /// which yields instead. True when none is listed (the run log said live).
 bool busyBeyondBackgroundHold(
   Iterable<SteeringSessionView> sessions, {
   required String ws,
-  required String agentId,
+  required RunRole role,
 }) {
   final runs = [
     for (final s in sessions)
-      if (s.workspaceId == ws && s.agentId == agentId && s.runLogId != null) s,
+      if (s.workspaceId == ws && s.runRole == role && s.runLogId != null) s,
   ];
   return runs.isEmpty ||
       runs.any(

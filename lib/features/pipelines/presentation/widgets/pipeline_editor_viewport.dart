@@ -3,6 +3,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.da
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_agent_links.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_connect_overlay.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_controls.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_drop_picker.dart';
@@ -56,6 +57,7 @@ class PipelineEditorViewport extends StatelessWidget {
     required this.onInsertPick,
     required this.onCancelInsert,
     required this.onDisconnect,
+    required this.onUnlinkAgent,
     required this.onFit,
     required this.onTidy,
     required this.viewport,
@@ -165,6 +167,9 @@ class PipelineEditorViewport extends StatelessWidget {
   /// Edge handle.
   final void Function(String from, String to) onDisconnect;
 
+  /// Agent link handle.
+  final void Function(String agentId, String targetId) onUnlinkAgent;
+
   /// Fit-to-content.
   final VoidCallback onFit;
 
@@ -250,6 +255,7 @@ class PipelineEditorViewport extends StatelessWidget {
                       onConnectDragCancel: onConnectDragCancel,
                       onConnectHandleHover: onConnectHandleHover,
                       onDisconnect: onDisconnect,
+                      onUnlinkAgent: onUnlinkAgent,
                     ),
                   ),
                 ),
@@ -288,7 +294,10 @@ class PipelineEditorViewport extends StatelessWidget {
             insertTopLeft: insertTopLeft!,
             shift: scene.shift,
             transform: transform,
-            library: library,
+            library: pipelineInsertLibrary(
+              library,
+              definition.step(connectFrom ?? ''),
+            ),
             onPick: onInsertPick,
             onCancel: onCancelInsert,
           ),
@@ -327,24 +336,15 @@ class PipelineEditorViewport extends StatelessWidget {
     );
   }
 
-  Offset? _ghostEnd(Offset shift) {
-    final hover = connectHoverId;
-    if (hover != null) {
-      for (final step in definition.steps) {
-        if (step.id == hover) {
-          return pipelineEditorInputPortScene(
-            pipelineEditorNodeOffset(step, dragPositions),
-            shift,
-          );
-        }
-      }
-    }
-    final slot = insertTopLeft;
-    if (slot != null) {
-      return pipelineEditorInputPortScene(slot, shift);
-    }
-    return connectPointerScene;
-  }
+  Offset? _ghostEnd(Offset shift) => pipelineEditorConnectGhostEnd(
+    steps: definition.steps,
+    connectFrom: connectFrom,
+    hoverId: connectHoverId,
+    insertTopLeft: insertTopLeft,
+    pointerScene: connectPointerScene,
+    dragPositions: dragPositions,
+    shift: shift,
+  );
 }
 
 /// Viewport-space type picker next to the ghost insert slot.

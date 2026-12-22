@@ -12,17 +12,17 @@ enum OnboardingStepId {
   /// Choose whose provider apps sign people in (server owner only).
   signIn,
 
-  /// Connect a code-hosting forge (and optionally a ticketing vendor).
+  /// Connect a code-hosting forge.
   connect,
 
   /// Name the first workspace.
   workspace,
 
+  /// Choose where the new workspace's tickets live (and sign in to Linear).
+  tickets,
+
   /// Turn on sandboxed agent execution.
   sandbox,
-
-  /// Pick the default adapter + model.
-  adapter,
 
   /// Install the on-device speech model for dictation.
   voice;
@@ -34,8 +34,8 @@ enum OnboardingStepId {
     signIn => l10n.onboardingStepSignIn,
     connect => l10n.onboardingStepConnect,
     workspace => l10n.onboardingStepWorkspace,
+    tickets => l10n.onboardingStepTickets,
     sandbox => l10n.onboardingStepSandbox,
-    adapter => l10n.onboardingStepAdapter,
     voice => l10n.onboardingStepVoice,
   };
 
@@ -55,32 +55,19 @@ enum OnboardingStepId {
     ),
     workspace => OnboardingStepCopy(
       title: l10n.giveYourWorkAHome,
-      subtitle:
-          'Name your first workspace — a project, team, or initiative. '
-          'You can add a logo now or link repositories later from '
-          'Settings → Repositories.',
+      subtitle: l10n.onboardingWorkspaceSubtitle,
+    ),
+    tickets => OnboardingStepCopy(
+      title: l10n.onboardingTicketsTitle,
+      subtitle: l10n.onboardingTicketsSubtitle,
     ),
     sandbox => OnboardingStepCopy(
       title: l10n.isolateAgentExecution,
-      subtitle:
-          'Agents will run inside disposable containers so they can\'t '
-          'touch the rest of your machine. You can fine-tune token '
-          'access per conversation later — or skip this for now and '
-          're-enable it from Settings → Security.',
-    ),
-    adapter => OnboardingStepCopy(
-      title: l10n.chooseRunner,
-      subtitle:
-          'Select the default adapter and model for agent conversations. '
-          'You can change this later in Settings → Adapters.',
+      subtitle: l10n.onboardingSandboxSubtitle,
     ),
     voice => OnboardingStepCopy(
       title: l10n.talkToControlCenter,
-      subtitle:
-          'Pick a speech model and install it to dictate messages '
-          'straight into the composer. Parakeet TDT v3 is the '
-          'recommended default — fast and multilingual. Runs fully '
-          'on-device — or skip and turn it on later in Settings.',
+      subtitle: l10n.onboardingVoiceSubtitle,
     ),
   };
 }

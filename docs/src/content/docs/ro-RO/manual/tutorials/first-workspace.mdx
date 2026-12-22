@@ -2,12 +2,12 @@
 title: Primul tău spațiu de lucru
 description: Creează un spațiu de lucru, înregistrează un depozit și vezi cum rămân spațiile de lucru izolate.
 slug: ro-RO/manual/tutoriale/primul-spatiu-de-lucru
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ce vei construi:** un spațiu de lucru de proiect cu un depozit înregistrat, un agent gata de rulare și un al doilea spațiu de lucru gol, care arată cum rămân proiectele separate.
+**Ce vei construi:** un spațiu de lucru de proiect cu un depozit înregistrat, un model implicit și un al doilea spațiu de lucru gol, care arată cum rămân proiectele separate.
 
 **Cerințe preliminare:** trebuie să fii proprietarul serverului (implicit, pe un desktop care rulează propriul server) și să ai pe mașina serverului un checkout Git al cărui `origin` indică spre GitHub, GitLab sau Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Apasă cipul spațiului de lucru din bara de titlu, alege **Adaugă spațiu de lucru…**, introdu un nume de proiect (cum ar fi `api-service` sau `frontend-v2`) și apasă **Adaugă spațiu de lucru**.
 
-   Control Center trece la noul spațiu de lucru și creează șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`), plus pipeline-urile integrate. Deschide **Setări → Spațiu de lucru → Agenți** ca să verifici că apar toți, cu inele de stare goale.
+   Control Center trece la noul spațiu de lucru și creează pipeline-urile integrate. Deschide **Setări → Spațiu de lucru → Pipeline-uri** ca să le vezi.
 
 2. **Adaugă un depozit**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Ar trebui să îl vezi listat, cu numele `owner/repo` și gazda de cod.
 
-3. **Configurează un agent**
+3. **Verifică modelul implicit**
 
-   Agenții dintr-un spațiu de lucru nou pornesc fără adaptor sau model. Deschide **Setări → Spațiu de lucru → Agenți**, selectează `engineer`, setează **Adaptor** la `Control Center (built-in)`, alege un **Model** de la un furnizor conectat și apasă **Salvează modificările**.
+   Deschide **Setări → Spațiu de lucru → Modele**. **Model implicit** arată primul model pe care îl poate rula spațiul de lucru; alege alt model și efortul lui dacă preferi. Conversațiile, pașii de pipeline și programele care nu numesc niciun model rulează pe el.
 
-   (Conectează un furnizor din **Setări → Server → Provideri de modele** dacă lista de modele este goală.)
+   (Dacă apare **Nesetat**, conectează un furnizor din **Setări → Server → Provideri de modele**, apoi alege un model.)
 
 4. **Verifică izolarea spațiului de lucru**
 
-   Creează un al doilea spațiu de lucru din cipul din bara de titlu, exact ca la pasul 1. Observă că **Depozite**, **Spații**, tichetele și memoria sunt goale, iar `engineer` nu are încă adaptor sau model.
+   Creează un al doilea spațiu de lucru din cipul din bara de titlu, exact ca la pasul 1. Observă că **Depozite**, **Spații**, tichetele și memoria sunt goale, iar al doilea spațiu de lucru are propriul model implicit.
 
    Fiecare spațiu de lucru își stochează datele în propriul fișier de bază de date, deci nimic nu se scurge între proiecte. Revino cu cipul din bara de titlu sau cu **Gestionează spațiile de lucru**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Recapitulare
 
-Ai creat un spațiu de lucru, ai înregistrat un depozit, ai configurat un agent și ai verificat că un al doilea spațiu de lucru pornește complet izolat.
+Ai creat un spațiu de lucru, ai înregistrat un depozit, ai verificat modelul implicit și ai confirmat că un al doilea spațiu de lucru pornește complet izolat.
 
 **În continuare:** [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) ca să pui spațiul de lucru la treabă.

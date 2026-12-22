@@ -1,55 +1,47 @@
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
-import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/dispatch_conversation_step.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
-import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
 
 /// Registers `conversation.promptAgent` for all prompt-style nodes.
 ///
-/// Resolves [PipelineNodeConfig], renders `config.prompt`, fetches
-/// `config.agentId` directly, dispatches via [dispatchConversationStep]
-/// (`extras['spaceId']` or hidden room), suspends until done. Engine harvests
-/// `submit_output` into `config.outputKey`.
+/// Renders `config.prompt`, resolves the agent the step runs from its linked
+/// Agent nodes and inline block ([resolvePipelineStepAgent]), dispatches via
+/// [dispatchConversationStep] (`extras['spaceId']` or the run's room) and
+/// suspends until done. Engine harvests `submit_output` into
+/// `config.outputKey`.
 void registerPromptAgentBody(
   PipelineBodyRegistry registry, {
   required PipelineRepository pipelineRepository,
-  required AgentRepository agentRepository,
   required MessagingPort messagingPort,
-  required AgentDispatchPort agentDispatchPort,
   required StepProcessRegistry stepProcessRegistry,
   required PipelineRunRepository runRepository,
 }) {
   registry.registerBody(BuiltInBodyKeys.promptAgent, (ctx) async {
-    final stepConfig = await ctx.pinnedStepConfig(pipelineRepository);
-    if (stepConfig == null) {
+    final lookup = await pipelineStepAgentOf(ctx, pipelineRepository);
+    if (lookup == null) {
       return StepResult.failed(
         'promptAgent: step "${ctx.stepId}" missing config',
       );
     }
+    final (step, agent) = lookup;
+    final stepConfig = step.config;
     if (stepConfig.prompt == null || stepConfig.prompt!.isEmpty) {
       return StepResult.failed(
         'promptAgent: step "${ctx.stepId}" missing prompt template',
       );
     }
-    final agentId = stepConfig.agentId;
-    if (agentId == null || agentId.isEmpty) {
+    if (!pipelineStepNamesAgent(step)) {
       return StepResult.failed(
-        'promptAgent: step "${ctx.stepId}" missing agentId',
+        'promptAgent: step "${ctx.stepId}" names no agent',
       );
-    }
-
-    final agent = await agentRepository.getById(ctx.workspaceId, agentId);
-    if (agent == null) {
-      return StepResult.failed('promptAgent: agent "$agentId" not found');
     }
 
     final renderResult = _renderer.render(
@@ -77,10 +69,9 @@ void registerPromptAgentBody(
     return dispatchConversationStep(
       ctx: ctx,
       messagingPort: messagingPort,
-      agentDispatchPort: agentDispatchPort,
       stepProcessRegistry: stepProcessRegistry,
       runRepository: runRepository,
-      agentIds: [agent.id],
+      agent: agent,
       prompt: rendered,
       label: stepConfig.label,
       outputSchema: stepConfig.outputSchema,
@@ -91,6 +82,4 @@ void registerPromptAgentBody(
   });
 }
 
-/// Walks the pipeline to find a step's config so the body can read its
-/// prompt/role/I/O even though `PipelineContext` only carries IDs.
 const TemplateRenderer _renderer = TemplateRenderer();

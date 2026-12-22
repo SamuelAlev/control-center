@@ -4,6 +4,9 @@ part of 'dispatch_session.dart';
 /// dispatch session's terminate and the dispatch service's run-row close.
 const kRunStoppedByUserSummary = 'Stopped by user';
 
+/// The run summary for a run its conversation's archive stopped.
+const kRunArchivedSummary = 'Stopped: its conversation was archived';
+
 /// The run-log reason for runs still in flight when the server shut down.
 const kRunStoppedByShutdownSummary = 'Stopped: the server shut down';
 
@@ -52,11 +55,67 @@ class _RunEnd {
   final RunCostTally usage = RunCostTally();
 
   /// The built-in harness run's model-call accounting, once it started:
-  /// `_failRun` waits for its writes (and its subagents') before it settles.
+  /// `_failRun` waits for its writes before it settles.
   HarnessRunAccounting? accounting;
 }
 
 extension _DispatchSessionRunEnd on DispatchSession {
+  /// The one stop sequence for a run ended from outside its process: a user
+  /// [terminate] or the silence watchdog. [failure] is the run's only
+  /// transcript error. [debugLine] stays in the run log; emitting it as an
+  /// error too rendered two error rows for one stop.
+  ///
+  /// Every step is guarded: a throw from the interrupt, the ACP teardown or
+  /// the kill used to skip the terminal event, and the watchdog's
+  /// `unawaited(_abortRun(...))` then left the run hung with nothing to end it.
+  Future<void> _abortRun({
+    required String reason,
+    required RunEndReason endReason,
+    required String failure,
+    required String logError,
+    required String debugLine,
+  }) async {
+    if (_abortStarted) {
+      return;
+    }
+    _abortStarted = true;
+    _markEndReason(endReason);
+    _cancelSilenceWatchdog();
+    // The stop's reason wins the run log over whatever the dying transport
+    // closes it with (a harness that sees the cancel exits 0).
+    _abortLogError ??= logError;
+    // Cancel the built-in harness loop and any in-flight subagent loops (they
+    // share this token) before tearing the session down. The CLI runners also
+    // read it to drop the dying process's `exited with code -15` line.
+    _cancelSource.cancel(reason);
+    // Record the stop before yielding: killing the child can complete `run()`
+    // and close the transcript while process teardown is still in progress.
+    if (!emittedDone) {
+      _failRun(failure);
+    }
+    try {
+      await _bestEffort('turn interrupt', _interruptClaudeTurn);
+      _claude.parser = null;
+      unawaited(_bestEffort('subagent close', _closeClaudeSubagents));
+      await _bestEffort('ACP teardown', _teardownAcp);
+      addEvent(DebugEvent(content: debugLine));
+      // Actually stop the agent. `_failRun` only stamps the DB row; without
+      // this the CLI kept running after the stop, ignored by everything.
+      await _bestEffort('process kill', () => _killActiveProcess(reason));
+    } finally {
+      // A script of this run ends, and its runner is gone, before the run
+      // reports itself finished.
+      await _bestEffort('script teardown', _endScripts);
+      await _bestEffort('credential release', _releaseRunCredentials);
+      // A Claude run's in-flight spend writes land before the terminal one.
+      await _bestEffort('usage write', () => _claude.costWrites);
+      // Closes the run log too: it finalizes the DEBOUNCED `lastOutputAt`
+      // write and writes the NDJSON `end` record.
+      _finish(error: logError);
+      await _finishing;
+    }
+  }
+
   /// Why the run ended, once the session decided it ([_RunEnd.reason]).
   RunEndReason? get _endReason => _runEnd.reason;
 

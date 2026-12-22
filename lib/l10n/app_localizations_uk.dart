@@ -126,11 +126,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Визначте, що агенти можуть робити самостійно, про що мають спершу запитати, а чого не можуть ніколи — для робочого простору, агента чи простору.';
+      'Визначте, що агенти можуть робити самостійно, про що мають спершу запитати, а чого не можуть ніколи — для робочого простору або простору.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Задайте рішення для кожного типу дії. Правила каскадні: простір перевизначає агента, агент — робочий простір, робочий простір — пресет режиму. Перемагає найконкретніше правило.';
+      'Задайте рішення для кожного типу дії. Правила каскадні: простір перевизначає робочий простір, робочий простір — пресет режиму. Перемагає найконкретніше правило.';
 
   @override
   String get guardrailLoading => 'Завантаження правил…';
@@ -143,19 +143,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Робочий простір';
 
   @override
-  String get guardrailScopeAgent => 'Агент';
-
-  @override
   String get guardrailScopeSpace => 'Простір';
 
   @override
-  String get guardrailSelectAgent => 'Виберіть агента';
-
-  @override
   String get guardrailSelectSpace => 'Виберіть простір';
-
-  @override
-  String get guardrailNoAgents => 'У цьому робочому просторі ще немає агентів.';
 
   @override
   String get guardrailNoSpaces =>
@@ -668,9 +659,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get guardrailProbeCommandHint => 'напр. git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => 'Агент (необов’язково)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Простір (необов’язково)';
 
   @override
@@ -710,12 +698,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Відкрити активність';
-
-  @override
-  String get orgChart => 'Оргструктура';
-
-  @override
-  String get orgChartEmpty => 'Ще немає агентів';
 
   @override
   String get navCalendar => 'Календар';
@@ -1393,9 +1375,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get openInEditorPrompt => 'У якому редакторі відкрити?';
 
   @override
-  String get ideNotInstalled => 'Не встановлено';
-
-  @override
   String openInIde(String editor) {
     return 'Відкрити в $editor';
   }
@@ -1795,9 +1774,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get import => 'Імпортувати';
 
   @override
-  String get noMatchingAgents => 'Немає агентів, які відповідають фільтру';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Дивитися відео на $provider';
   }
@@ -1829,6 +1805,25 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Видалити тікет';
+
+  @override
+  String get ticketStartNeedsSpace => 'Немає простору для роботи';
+
+  @override
+  String get ticketStartWithAi => 'Почати з ШІ';
+
+  @override
+  String get ticketOpenConversation => 'Відкрити розмову';
+
+  @override
+  String get ticketStartNoModelTitle => 'Немає типової моделі';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Запуск тікета з ШІ використовує типову модель робочого простору, а її не задано. Виберіть модель у налаштуваннях і спробуйте знову.';
+
+  @override
+  String get ticketStartOpenModels => 'Відкрити налаштування моделей';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1879,12 +1874,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Продовжити, якщо цей крок не вдався';
-
-  @override
-  String get nodeConfigTeamId => 'ID команди';
-
-  @override
-  String get nodeConfigDispatchMode => 'Режим диспетчеризації';
 
   @override
   String get nodeConfigOutputSchema => 'Схема виводу (JSON)';
@@ -2390,9 +2379,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityTargetNote => 'нотатка';
 
   @override
-  String get activityTargetOrchestration => 'оркестрація';
-
-  @override
   String get activityTargetPipelineRun => 'запуск конвеєра';
 
   @override
@@ -2400,9 +2386,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'план';
-
-  @override
-  String get activityTargetPlaybook => 'плейбук';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2547,15 +2530,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get activityUpdatedActionItem => 'Оновлено пункт дії';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'Вибрано модель, яка стала типовою для робочого простору';
+
+  @override
   String adRulesCount(int count) {
     return '$count ad rules';
   }
 
   @override
   String get adapter => 'Адаптер';
-
-  @override
-  String get adapterLabel => 'Адаптер';
 
   @override
   String get adapters => 'Адаптери';
@@ -2575,9 +2559,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Додати пропозицію';
-
-  @override
-  String get addAgents => 'Додати агентів';
 
   @override
   String get addEmoji => 'Додати емодзі';
@@ -2665,33 +2646,48 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agents',
-      one: '1 agent',
+      other: '$count працюють',
+      many: '$count працюють',
+      few: '$count працюють',
+      one: '$count працює',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Шлях до MD агента';
+  String get conversationShowChildren => 'Показати дочірні розмови';
+
+  @override
+  String get conversationHideChildren => 'Сховати дочірні розмови';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'Параметри для $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'Відкрити $parent';
+  }
+
+  @override
+  String get childConversationParent => 'Батьківська розмова';
+
+  @override
+  String get childConversationClose => 'Закрити';
+
+  @override
+  String get childConversationTask => 'Завдання';
 
   @override
   String get agentName => 'Назва агента';
 
   @override
-  String get agentTitle => 'Заголовок агента';
-
-  @override
-  String get agentUpdated => 'Агента оновлено.';
-
-  @override
   String get agents => 'Агенти';
-
-  @override
-  String get agentsMentionSection => 'Агенти';
 
   @override
   String get usersMentionSection => 'Люди';
@@ -2719,9 +2715,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get all => 'Усі';
-
-  @override
-  String get allAgentsAlreadyInSpace => 'Усі агенти вже в цьому просторі.';
 
   @override
   String get allCommits => 'Усі коміти';
@@ -2832,9 +2825,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get attachImage => 'Прикріпити зображення';
 
   @override
-  String get attachedAgents => 'Прикріплені агенти';
-
-  @override
   String get audioInput => 'Аудіовхід';
 
   @override
@@ -2909,9 +2899,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Обрати шрифт коду';
-
-  @override
-  String get chooseRunner => 'Оберіть раннер агента.';
 
   @override
   String get clear => 'Очистити';
@@ -3041,10 +3028,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Налаштуйте ідентичності агентів, промпти, навички та переглядайте запуски.';
-
-  @override
   String get configuredLabel => 'Налаштовано.';
 
   @override
@@ -3061,14 +3044,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'Вміст (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Розмір вікна контексту';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Модель · $size';
-  }
 
   @override
   String get continueLabel => 'Продовжити';
@@ -3123,10 +3098,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get currentParticipants => 'Поточні учасники';
 
   @override
-  String get customSystemPrompt =>
-      'Власний системний промпт для цього агента...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3144,14 +3115,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get delete => 'Видалити';
-
-  @override
-  String get deleteAgent => 'Видалити агента';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'Видалити «$name»? Цю дію не можна скасувати.';
-  }
 
   @override
   String get deleteSpace => 'Видалити простір';
@@ -3204,9 +3167,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Виявлені раннери';
-
-  @override
-  String get detectingAdapters => 'Виявлення адаптерів…';
 
   @override
   String get detectingInputDevices => 'Виявлення пристроїв введення…';
@@ -3311,13 +3271,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get egSamuelAlev => 'напр. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'напр. Software Architect';
-
-  @override
   String get egTheVerge => 'напр. The Verge';
-
-  @override
-  String get egTokenLimit => 'напр. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3387,16 +3341,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get enabled => 'Увімкнено';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Помилка створення агента: $error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Помилка видалення агента: $error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Помилка: $error';
   }
@@ -3435,11 +3379,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Не вдалося завантажити';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Не вдалося завантажити агентів: $error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3510,9 +3449,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Файли';
-
-  @override
-  String get filterAgents => 'Фільтрувати агентів...';
 
   @override
   String get filterFilesHint => 'Фільтрувати файли…';
@@ -3695,9 +3631,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get invite => 'Запросити';
 
   @override
-  String get inviteAgent => 'Запросити агента';
-
-  @override
   String get isolateAgentExecution => 'Ізолювати виконання агента.';
 
   @override
@@ -3714,9 +3647,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Фокус на пошук';
-
-  @override
-  String get keybindingNewAgent => 'Новий агент';
 
   @override
   String get keybindingNewWorkspace => 'Новий робочий простір';
@@ -3816,13 +3746,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get level => 'Рівень';
 
   @override
-  String get loadingAgents => 'Завантаження агентів…';
-
-  @override
   String get loadingModels => 'Завантаження моделей…';
-
-  @override
-  String get loadingProviders => 'Завантаження провайдерів…';
 
   @override
   String get logLevel => 'Рівень журналу';
@@ -3868,9 +3792,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Факти й політики з’являтимуться тут під час роботи агентів.';
 
   @override
-  String get memoryLabel => 'Пам’ять';
-
-  @override
   String get merge => 'Злити';
 
   @override
@@ -3878,6 +3799,246 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'Повідомлення… (@ — згадати, / — команди)';
+
+  @override
+  String get runSettingsDialogTitle => 'Модель і зусилля';
+
+  @override
+  String get runSettingsSearchHint => 'Пошук моделей';
+
+  @override
+  String get runSettingsUseDefault =>
+      'Використовувати типову для робочого простору';
+
+  @override
+  String get runSettingsNoDefault => 'Типову для робочого простору не задано';
+
+  @override
+  String get runSettingsNoModels =>
+      'Моделей немає. Підключіть провайдера в налаштуваннях.';
+
+  @override
+  String get runSettingsEffort => 'Зусилля';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'Зусилля для $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Виберіть модель';
+
+  @override
+  String get composerProviderSignInChip => 'Увійдіть до провайдера';
+
+  @override
+  String get composerProviderMissingChip => 'Немає доступної моделі';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'У цьому робочому просторі ще немає моделі, яка може працювати. Увійдіть до провайдера моделей, щоб спілкуватися з агентом.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'У цьому робочому просторі ще немає моделі, яка може працювати. Попросіть власника сервера увійти до провайдера моделей, щоб ви могли спілкуватися з агентом.';
+
+  @override
+  String get composerProviderNoticeAction => 'Відкрити провайдери';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'У цьому робочому просторі немає моделі, яка може працювати';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Не вдалося прочитати список моделей, які може запускати цей робочий простір. Ви все одно можете надіслати повідомлення.';
+
+  @override
+  String get composerProviderCheckAgain => 'Перевірити ще раз';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Провайдери моделей зараз не вдалося прочитати, тож жодну модель не можна показати. Спробуйте ще раз.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Не вдалося прочитати моделі для $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Модель: $model. Змінити модель і зусилля';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Модель: $model, зусилля: $effort. Змінити модель і зусилля';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (типова для робочого простору)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Цю розмову архівовано. Розархівуйте її, щоб знову запустити агента.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Цей простір архівовано. Розархівуйте його, щоб знову запустити агентів.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Тепер ця модель є типовою для робочого простору. Змінити її можна в Налаштування → Робочий простір → Моделі.';
+
+  @override
+  String get childStateHeld => 'Утримано';
+
+  @override
+  String get childStateWaiting => 'Очікування';
+
+  @override
+  String get runSettingsMissing => 'Спершу виберіть модель для цієї розмови';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'Дочірня розмова такої глибини не може запустити іншу.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'У цій розмові вже стільки дочірніх розмов, скільки вона може утримувати. Спочатку закрийте одну.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Це повідомлення занадто довге, щоб надіслати його агенту.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Забагато повідомлень цьому агенту одночасно. Зачекайте трохи і спробуйте знову.';
+
+  @override
+  String get refusalAgentReplyCycle => 'Ці агенти вже очікують один одного.';
+
+  @override
+  String get refusalAgentBadReply =>
+      'Ця відповідь не відповідає жодному відкритому питанню.';
+
+  @override
+  String get refusalAgentQuestionAnswered => 'На це питання вже є відповідь.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Інша дочірня розмова тут уже має таку назву.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Назва дочірньої розмови має містити від 1 до 80 символів і не може бути «parent», «all» або «you».';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Тут немає дочірньої розмови з такою назвою.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Цю дочірню розмову закрито, і вона більше не приймає повідомлень.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Так можна зупинити або закрити лише дочірню розмову.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Режим дочірньої розмови не можна змінити.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Дочірню розмову тут не можна використати. Виберіть розмову, до якої вона належить.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Дочірня розмова архівується разом із розмовою, до якої належить. Натомість закрийте її.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Цей план уже схвалено, відхилено або замінено.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Змінити це може лише особа, від імені якої працює запуск.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Новий ліміт має бути вищим за поточний і за вже витрачене та не більшим за $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Спершу хтось підняв ліміт. Перевірте новий ліміт і спробуйте ще раз.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Сервер зберігає це налаштування; тут його не можна змінити.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Ця розмова та її дочірні розмови вже надіслали стільки повідомлень, скільки дозволяє один хід. Спробуйте знову після початку наступного ходу основної розмови.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Ця розмова та її дочірні розмови зайняті. Спробуйте ще раз за мить.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Робочий простір більше не може запускати цю модель. Виберіть іншу модель і спробуйте ще раз.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Типова модель робочого простору не може працювати на цьому сервері. Виберіть модель для цієї розмови або змініть типову в Налаштування → Робочий простір → Моделі.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Сервер не знає цієї моделі. Виберіть модель зі списку.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Цей бюджет некоректний. Перевірте місячний ліміт і поріг попередження.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Робочий простір не може запускати цю модель перевіряльника. Виберіть іншого перевіряльника.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Дочірню розмову не можна розгалузити. Натомість розгалузіть її основну розмову.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Відповісти на цей запит може лише особа, для якої працює цей агент, або адміністратор робочого простору.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Цей тип дій завжди запитує підтвердження. Правило не може його дозволити.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap — найвищий ліміт, який може мати запуск.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted => 'Цей тікет уже запущено з ШІ.';
+
+  @override
+  String get refusalTicketClosed => 'Закритий тікет не можна запустити з ШІ.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Для цього тікета немає простору, де можна почати розмову.';
 
   @override
   String get navConversations => 'Простори';
@@ -3925,9 +4086,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get name => 'Назва';
-
-  @override
-  String get nameAndTitleRequired => 'Назва й заголовок обов’язкові.';
 
   @override
   String get nameAndUrlRequired => 'Потрібні назва й URL';
@@ -3993,9 +4151,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Немає активного робочого простору з репозиторієм GitHub.';
 
   @override
-  String get noAgents => 'Немає агентів';
-
-  @override
   String get noArticlesYet => 'Ще немає статей';
 
   @override
@@ -4037,9 +4192,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noMessagesYet => 'Повідомлень ще немає';
 
   @override
-  String get noModelsAdvertised => 'Цей адаптер не оголошує моделі.';
-
-  @override
   String get noOpenPullRequests => 'Немає відкритих pull request';
 
   @override
@@ -4064,9 +4216,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'Нотаток у робочій пам’яті ще немає.';
-
-  @override
-  String get noneAllRoles => 'Немає (усі ролі)';
 
   @override
   String get notAvailable => 'Недоступно';
@@ -4387,9 +4536,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get openStatus => 'Відкритий';
 
   @override
-  String get optionalPersonaDescription => 'Необов’язковий опис персони';
-
-  @override
   String get otherLabel => 'Інше';
 
   @override
@@ -4412,9 +4558,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Вставте значення сюди';
-
-  @override
-  String get persona => 'Персона';
 
   @override
   String get policies => 'Політики';
@@ -4717,9 +4860,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get repoNoAccessBadge => 'Немає доступу';
 
   @override
-  String get reportsTo => 'Керівник';
-
-  @override
   String reposCount(int count) {
     return 'Репозиторії ($count)';
   }
@@ -4771,9 +4911,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get requestedChanges => 'Запитані зміни';
-
-  @override
-  String get requiredRoleOptional => 'Обов\'язкова роль (необов\'язково)';
 
   @override
   String get requirements => 'Вимоги';
@@ -4836,9 +4973,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get runs => 'Запуски';
-
-  @override
-  String get runsLabel => 'Запуски';
 
   @override
   String get sandboxBackendNativeLabel => 'Нативна пісочниця';
@@ -4924,9 +5058,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get searchInDiffHint => 'Шукати в diff…';
 
   @override
-  String get searchOrTypeModel => 'Шукати або ввести назву моделі…';
-
-  @override
   String get searchPlaceholder => 'Пошук…';
 
   @override
@@ -4946,25 +5077,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Вибрати адаптер';
-
-  @override
-  String get selectAdapterFirst => 'Спочатку виберіть адаптер';
-
-  @override
-  String get selectAgentToReportTo => 'Вибрати агента для звіту…';
-
-  @override
-  String get selectAnAgent => 'Вибрати агента';
-
-  @override
   String get selectConversation => 'Вибрати розмову';
 
   @override
   String get selectLabel => 'Вибрати';
-
-  @override
-  String get selectRunner => 'Вибрати runner';
 
   @override
   String get semanticSearch => 'Семантичний пошук';
@@ -5017,6 +5133,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Джерела';
+
+  @override
+  String get skillsGroupWorkspace => 'Робочий простір';
+
+  @override
+  String get skillsGroupRepositories => 'Репозиторії';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Ця навичка постачається в $repo, тож змінюється там. Кожен запуск у цьому робочому просторі може її використовувати.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5165,11 +5292,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сканер помістив цей скіл на карантин. Установлення запускає код на вашому комп’ютері. Продовжуйте лише якщо довіряєте джерелу й переглянули виявлення.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'На карантині й від’єднано від агентів: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Не скановано';
 
   @override
@@ -5271,9 +5393,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onboardingStepSandbox => 'Пісочниця';
 
   @override
-  String get onboardingStepAdapter => 'Адаптер';
-
-  @override
   String get onboardingStepVoice => 'Голос';
 
   @override
@@ -5281,9 +5400,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get stopped => 'Зупинено';
-
-  @override
-  String get strictIdentityCheck => 'Сувора перевірка ідентичності';
 
   @override
   String get success => 'Успіх';
@@ -5308,9 +5424,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Системний промпт';
-
-  @override
-  String get systemPromptLabel => 'Системний промпт';
 
   @override
   String get talkToControlCenter => 'Говоріть із Control Center.';
@@ -5373,9 +5486,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Невідомий';
-
-  @override
-  String get unnamedAgent => 'Безіменний агент';
 
   @override
   String get updateLabel => 'Оновити';
@@ -5504,6 +5614,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Як ШІ має структурувати й акцентувати ці нотатки?';
 
   @override
+  String get agentAssistant => 'Асистент';
+
+  @override
   String get workingMemory => 'Робоча пам’ять';
 
   @override
@@ -5517,8 +5630,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get workspaces => 'Робочі простори';
 
   @override
-  String get writePrivateNotes =>
-      'Пишіть приватні нотатки, спостереження, плани...';
+  String get conversationWorkingMemoryHint =>
+      'Нотатки, спостереження та плани, які запуски цієї розмови зберігають між ходами…';
 
   @override
   String get writeSkillContent => 'Напишіть вміст навички тут (Markdown)…';
@@ -5907,6 +6020,21 @@ class AppLocalizationsUk extends AppLocalizations {
       'Введіть ціле число від 1 або залиште порожнім для необмеженої кількості.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Ліміт витрат на запуск';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Без ліміту';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'У доларах. Запуск, що досягає ліміту, утримується, доки хтось не підніме його ліміт. Залиште порожнім, щоб ліміту не було.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Введіть суму більше нуля, але не більше $ceiling, або залиште поле порожнім.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Входи';
 
   @override
@@ -6152,135 +6280,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Команди';
-
-  @override
-  String get teamsAddTeam => 'Додати команду';
-
-  @override
-  String get teamsLoadError => 'Не вдалося завантажити команди';
-
-  @override
-  String get teamsEmptyTitle => 'Команд ще немає';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Об\'єднуйте агентів у команди, щоб призначена команді робота проходила через лідера, який делегує.';
-
-  @override
-  String get teamCreateTitle => 'Нова команда';
-
-  @override
-  String get teamEditTitle => 'Редагувати команду';
-
-  @override
-  String get teamNameLabel => 'Назва команди';
-
-  @override
-  String get teamNameHint => 'напр. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Опис';
-
-  @override
-  String get teamDescriptionHint => 'За що відповідає ця команда';
-
-  @override
-  String get teamLeaderLabel => 'Лідер';
-
-  @override
-  String get teamLeaderHelp =>
-      'Координатор, який отримує призначену команді роботу й делегує її найвідповіднішому учаснику.';
-
-  @override
-  String get teamNoLeader => 'Без лідера';
-
-  @override
-  String get teamInstructionsLabel => 'Інструкції роботи';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Додається до брифінгу лідера — командні правила, ескалація, тон.';
-
-  @override
-  String get teamInstructionsHint => 'Необов\'язково';
-
-  @override
-  String get teamSaved => 'Команду збережено';
-
-  @override
-  String get teamMembersError => 'Не вдалося завантажити учасників';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count учасників',
-      many: '$count учасників',
-      few: '$count учасники',
-      one: '1 учасник',
-      zero: 'Немає учасників',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Додати учасника';
-
-  @override
-  String get teamAddMemberTitle => 'Додати учасників';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count',
-      one: 'Add 1',
-      zero: 'Add',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Усі агенти вже в цій команді.';
-
-  @override
-  String get teamRemoveMember => 'Вилучити з команди';
-
-  @override
-  String get teamLeaderBadge => 'Лідер';
-
-  @override
-  String get teamUnknownAgent => 'Невідомий агент';
-
-  @override
-  String get teamMembersEmpty => 'Ще немає учасників';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Додайте агентів, щоб лідер мав кому делегувати.';
-
-  @override
-  String get teamSelectPrompt => 'Виберіть команду';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Виберіть команду зі списку або створіть нову.';
-
-  @override
-  String get teamDeleteTitle => 'Видалити команду?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name буде видалено. Агенти команди не зміняться.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Є лідер';
-
-  @override
   String get pipelinesNav => 'Конвеєри';
 
   @override
@@ -6288,7 +6287,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Редактор із перетягуванням для конвеєрів, які оркеструють ваших агентів.';
+      'Редактор із перетягуванням для конвеєрів, що послідовно пов’язують запуски агентів, перевірки та схвалення.';
 
   @override
   String get pipelinesNew => 'Новий конвеєр';
@@ -6380,9 +6379,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pipelineAddTrigger => 'Додати тригер';
 
   @override
-  String get pipelineOnEvent => 'За подією';
-
-  @override
   String get nodeConfigTitle => 'Конфігурація вузла';
 
   @override
@@ -6415,7 +6411,243 @@ class AppLocalizationsUk extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Значення';
 
   @override
-  String get nodeSectionTask => 'Агент і промпт';
+  String get pipelineNodeSectionPrompt => 'Промпт';
+
+  @override
+  String get pipelineAgentsSection => 'Агенти';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Вузол агента не прив’язано. Перетягніть із порту вузла агента на нижній край цього вузла, щоб прив’язати.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Запускається з: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'типова модель робочого простору';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'Типова модель робочого простору';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'Модель прив’язаних агентів';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'усі навички';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count навички',
+      many: '$count навичок',
+      few: '$count навички',
+      one: '$count навичка',
+      zero: 'без навичок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Задати тут';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Застосовується поверх прив’язаних вузлів агентів: його промпт іде після їхніх, його модель має пріоритет, а його навички додаються до їхніх.';
+
+  @override
+  String get pipelineAgentsNotAnAgent => 'Не вузол агента цього конвеєра';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Перемістити вище';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Перемістити нижче';
+
+  @override
+  String get pipelineAgentsOpen => 'Показати вузол';
+
+  @override
+  String get pipelineAgentsUnlink => 'Відв\'язати';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Агент';
+
+  @override
+  String get pipelineAgentEyebrow => 'Агент';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'Перетягніть на вузол, щоб прив’язати цього агента';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Вузол агента $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Прив’язано до';
+
+  @override
+  String get pipelineAgentUsedByNone =>
+      'Жоден вузол ще не запускає цього агента.';
+
+  @override
+  String get pipelineAgentName => 'Назва';
+
+  @override
+  String get pipelineAgentNameHint => 'Рев’юер';
+
+  @override
+  String get pipelineAgentPrompt => 'Інструкції';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Хто такий агент і як він працює. Іде перед промптом кожного вузла, який його запускає.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Ви переглядаєте запити на злиття на коректність і безпеку.';
+
+  @override
+  String get pipelineAgentModel => 'Модель';
+
+  @override
+  String get pipelineAgentSkills => 'Навички';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Надати всі навички';
+
+  @override
+  String get pipelineAgentSkillsAllHelp => 'Включає навички, додані пізніше.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Пошук навичок';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString з $totalString вибрано',
+      many: '$selectedString з $totalString вибрано',
+      few: '$selectedString з $totalString вибрано',
+      one: '$selectedString з $totalString вибрано',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Вибрати всі';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Скасувати вибір';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Робочий простір';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Навичок робочого простору не встановлено.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Більше недоступні';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Цей вузол запускає агента, але не вказує жодного. Прив’яжіть вузол агента або задайте його тут.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'Прив’язано «$name», який не є вузлом агента цього конвеєра.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Цей вузол агента нічого не визначає. Додайте інструкції, модель або навички.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Жоден вузол не запускає цього агента. Прив’яжіть його до вузла, який запускає агента, або видаліть.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Цей вузол не запускає агента, тож не може прив’язати або визначити його.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Вузол агента ніколи не запускається в потоці. Прив’яжіть його до входу агента вузла замість з’єднання.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '«$ref» не є посиланням на навичку.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Виберіть модель і її провайдера разом.';
+
+  @override
+  String get pipelineIssueError => 'Помилка';
+
+  @override
+  String get pipelineIssueWarning => 'Попередження';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вузла для виправлення',
+      many: '$count вузлів для виправлення',
+      few: '$count вузли для виправлення',
+      one: '$count вузол для виправлення',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вузла для перевірки',
+      many: '$count вузлів для перевірки',
+      few: '$count вузли для перевірки',
+      one: '$count вузол для перевірки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (недоступно)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Модель';
 
   @override
   String get nodeSectionGoal => 'Бюджет і контракт';
@@ -6502,12 +6734,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Як називається кожен елемент у промпті, у вигляді плейсхолдера з подвійними фігурними дужками. Залиште порожнім, щоб використати item.';
-
-  @override
-  String get nodeConfigAgent => 'Агент';
-
-  @override
-  String get nodeConfigAgentHint => 'Виберіть агента…';
 
   @override
   String get nodeConfigInputKeys => 'Ключі входу (через кому)';
@@ -6901,7 +7127,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Підключіть хост коду, щоб Control Center міг читати ваші pull requests, issues і reviews. За бажанням підключіть провайдера тікетів. Облікові дані зберігаються на вашому сервері, а не на цій машині.';
+      'Підключіть хост коду, щоб Control Center міг читати ваші pull requests, issues і reviews. Облікові дані зберігаються на вашому сервері, а не на цій машині.';
 
   @override
   String get triggerEventTicketAssigned => 'Тікет призначено';
@@ -6994,7 +7220,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Перевищено ліміт витрат робочого простору або агента.';
+      'Перевищено ліміт витрат робочого простору.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7186,12 +7412,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get assignTo => 'Призначити…';
 
   @override
-  String get sectionMembers => 'Учасники';
-
-  @override
-  String get sectionAgents => 'Агенти';
-
-  @override
   String get notificationsTitle => 'Сповіщення';
 
   @override
@@ -7216,9 +7436,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get markAllRead => 'Позначити все як прочитане';
-
-  @override
-  String get teamsNav => 'Команди';
 
   @override
   String get noWorkspace => 'Немає робочого простору';
@@ -7898,41 +8115,29 @@ class AppLocalizationsUk extends AppLocalizations {
       'Перейменуйте робочий простір і змініть його позначку — виберіть його ліворуч, щоб редагувати.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count робочих просторів',
-      many: '$count робочих просторів',
-      few: '$count робочі простори',
-      one: '1 робочий простір',
-      zero: 'Немає робочих просторів',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
-      other: '$repos репозиторіїв',
+      other: '$repos репозиторію',
       many: '$repos репозиторіїв',
       few: '$repos репозиторії',
-      one: '1 репозиторій',
+      one: '$repos репозиторій',
       zero: 'Немає репозиторіїв',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents агентів',
-      many: '$agents агентів',
-      few: '$agents агенти',
-      one: '1 агент',
-      zero: '0 агентів',
+      other: '$members учасника',
+      many: '$members учасників',
+      few: '$members учасники',
+      one: '$members учасник',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Учасники';
 
   @override
   String get identity => 'Ідентичність';
@@ -8713,59 +8918,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get orchestrate => 'Оркеструвати';
 
   @override
-  String get orchestrationUnavailable => 'Оркестрація недоступна';
-
-  @override
-  String get orchestrationApprove => 'Затвердити план';
-
-  @override
-  String get orchestrationReject => 'Відхилити';
-
-  @override
-  String get orchestrationCancel => 'Скасувати оркестрацію';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count ролей — $hires нових наймів';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count підтікетів';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Орієнтовна вартість: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total підтікетів виконано';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Запропоновано';
-
-  @override
-  String get orchestrationStatusApproved => 'Затверджено';
-
-  @override
-  String get orchestrationStatusExecuting => 'Виконується';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Синтез';
-
-  @override
-  String get orchestrationStatusCompleted => 'Завершено';
-
-  @override
-  String get orchestrationStatusFailed => 'Не вдалося';
-
-  @override
-  String get orchestrationStatusCancelled => 'Скасовано';
-
-  @override
   String get messageFailed => 'Запуск не вдався';
 
   @override
@@ -8779,13 +8931,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String replyingTo(String name) {
     return 'відповідь для $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Тайм-аут тиші (хвилини)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'напр. 15 — зупинити запуск після цього часу без виводу';
 
   @override
   String get transcriptThinking => 'Думаю…';
@@ -9046,7 +9191,31 @@ class AppLocalizationsUk extends AppLocalizations {
   String get generalTodosEmpty => 'Ще немає задач';
 
   @override
-  String get generalAgentsEmpty => 'Немає запущених агентів';
+  String agentsPanelStopChild(String title) {
+    return 'Зупинити $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Питання';
+
+  @override
+  String get agentMessageKindAnswer => 'Відповідь';
+
+  @override
+  String get agentMessageKindProgress => 'Прогрес';
+
+  @override
+  String get agentMessageKindReport => 'Звіт';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Повідомлення від $from до $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'Відкрити $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Немає відкритих терміналів';
@@ -9472,7 +9641,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get feedbackNotHelpful => 'Це не допомогло';
 
   @override
-  String get modeChat => 'Чат';
+  String get modeAgent => 'Агент';
 
   @override
   String get modePlan => 'План';
@@ -9482,6 +9651,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Оркестрація';
+
+  @override
+  String get modeAgentDescription =>
+      'Працює над самим завданням: читає, редагує файли та запускає команди.';
+
+  @override
+  String get modePlanDescription =>
+      'Читає й пропонує план, який ви схвалюєте. Нічого не змінює, доки ви не схвалите.';
+
+  @override
+  String get modeReviewDescription =>
+      'Перевіряє роботу й повідомляє про знахідки. Нічого не змінює.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Делегує роботу дочірнім розмовам і керує ними. Сам редагувати файли чи запускати команди не може.';
 
   @override
   String get editorTheme => 'Тема редактора';
@@ -9802,10 +9987,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get agentFinished => 'Агент завершив';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Підключіть провайдера, щоб побачити моделі.';
-
-  @override
   String get providerSignOut => 'Вийти';
 
   @override
@@ -9915,12 +10096,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'Увійти в $provider';
   }
-
-  @override
-  String get providerLabel => 'Провайдер';
-
-  @override
-  String get selectProviderToLogin => 'Виберіть провайдера для входу';
 
   @override
   String providerLoginFailed(String error) {
@@ -10531,244 +10706,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'Плани';
-
-  @override
-  String get plansSubtitle => 'Активні плани, документи планів і плейбуки';
-
-  @override
-  String get plansActiveSection => 'Активні плани';
-
-  @override
-  String get plansDocumentsSection => 'Документи планів';
-
-  @override
-  String get plansPlaybooksSection => 'Плейбуки';
-
-  @override
-  String get plansNoActive => 'Ще немає активних планів.';
-
-  @override
-  String get plansNoDocuments => 'Ще немає документів планів.';
-
-  @override
-  String get plansNoPlaybooks => 'Ще немає плейбуків.';
-
-  @override
-  String get planNotFound => 'План не знайдено.';
-
-  @override
-  String get planOpenInStudio => 'Відкрити';
-
-  @override
-  String get planNodeTitle => 'Назва';
-
-  @override
-  String get planNodeDescription => 'Опис';
-
-  @override
-  String get planNodeDescriptionHint => 'Що має робити цей крок…';
-
-  @override
-  String get planNodeApplyDescription => 'Застосувати';
-
-  @override
-  String get planNodeRole => 'Роль';
-
-  @override
-  String get planNodeDependencies => 'Залежить від';
-
-  @override
-  String get planNodeDependenciesHint => 'Додати залежність';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count залежності',
-      many: '$count залежностей',
-      few: '$count залежності',
-      one: '$count залежність',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Немає залежностей, тож цей крок запускається одразу після старту плану';
-
-  @override
-  String get planNodeOutputSchema => 'Схема виводу (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Оцінка';
-
-  @override
-  String get planNodeProvenance => 'Походження';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Уже виконано — редагування відгалужує план звідси.';
-
-  @override
-  String get planNewNodeTitle => 'Новий крок';
-
-  @override
-  String get planEstimateNoHistory => 'Історії ще немає';
-
-  @override
-  String get planEstimateBlastUnknown => 'Радіус впливу: невідомо';
-
-  @override
-  String get planEstimatePartial => 'частково';
-
-  @override
-  String get planEstimateAction => 'Оцінити';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Тривалість $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Радіус впливу: $files файлів, $symbols символів';
-  }
-
-  @override
-  String get planApprove => 'Затвердити план';
-
-  @override
-  String get planApproveSelectedNodes => 'Затвердити вибрані';
-
-  @override
   String get planReject => 'Відхилити';
-
-  @override
-  String get planCancel => 'Скасувати запуск';
-
-  @override
-  String get planContinueNode => 'Продовжити вузол';
-
-  @override
-  String get planTotalNotEstimated => 'Ще не оцінено';
-
-  @override
-  String get planBudgetExceeded => 'понад бюджет';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'бюджет ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Версії';
-
-  @override
-  String get planNoRevisions => 'Ревізій ще немає.';
-
-  @override
-  String get planDiffIdentical => 'Змін немає.';
-
-  @override
-  String get planDiffGoalChanged => 'Ціль змінено';
-
-  @override
-  String get planDiffBudgetChanged => 'Бюджет змінено';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'Зміни з v$fromRev до v$toRev';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'Додано $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'Видалено $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'Змінено $node: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Додано ребро: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Видалено ребро: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Додано роль: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Видалено роль: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Роль перепризначено: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'План переплановано: ви затвердили v$approved, зараз це v$current. Перегляньте зміни, перш ніж він продовжиться.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Фактична вартість: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Запустити';
-
-  @override
-  String get planPlaybookDelete => 'Видалити плейбук';
-
-  @override
-  String get planPlaybookProposed =>
-      'Запропоновано план — затвердьте його в Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Опорний тікет';
-
-  @override
-  String get planPlaybookPickTicket => 'Виберіть тікет…';
-
-  @override
-  String get planPlaybookProposeRun => 'Запропонувати план';
-
-  @override
-  String get planPlaybookRepoHint => 'id репозиторію';
-
-  @override
-  String get planPlaybookAgentHint => 'id агента';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'Запуск $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count параметрів';
-  }
 
   @override
   String get recentLabel => 'Останні';
@@ -10787,12 +10725,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Сполучення клавіш';
-
-  @override
-  String get runPlaybookLabel => 'Запустити плейбук';
-
-  @override
-  String get playbooksLabel => 'Плейбуки';
 
   @override
   String get keybindingUndo => 'Відмінити';
@@ -11675,9 +11607,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get planApproveAndRun => 'Схвалити й запустити';
 
   @override
-  String get planStatusDraft => 'Чернетка';
-
-  @override
   String get planStatusProposed => 'План';
 
   @override
@@ -11692,6 +11621,35 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Ревізія $revision';
+  }
+
+  @override
+  String get planOpen => 'Відкрити план';
+
+  @override
+  String get planTabTitle => 'План';
+
+  @override
+  String get planRefineTitle => 'Уточнити план';
+
+  @override
+  String get planRefineHint => 'Що має змінитися?';
+
+  @override
+  String get planRejectTitle => 'Відхилити план';
+
+  @override
+  String get planRejectReasonHint => 'Чому? (необов’язково)';
+
+  @override
+  String get planStepsHeading => 'Кроки';
+
+  @override
+  String get planClarificationsHeading => 'Уточнення';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Залежить від $steps';
   }
 
   @override
@@ -11724,6 +11682,191 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Артефакти';
+
+  @override
+  String get ideTabMemory => 'Пам’ять';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Цей простір ще не має пам’яті';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Кожен запуск у цьому просторі читає свою пам’ять, перш ніж почати. Записуйте рішення, домовленості та де що знаходиться, і прикріпіть тікети й документи, які важливі.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Кожен запуск у цьому просторі читає свою пам’ять, перш ніж почати. Її ще ніхто не написав.';
+
+  @override
+  String get spaceMemoryWrite => 'Написати пам’ять';
+
+  @override
+  String get spaceMemoryEdit => 'Редагувати';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Рішення, домовленості, де що знаходиться, відкриті питання…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'Оновив $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString із $limitString символів',
+      many: '$countString із $limitString символів',
+      few: '$countString із $limitString символів',
+      one: '$countString із $limitString символу',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          '$overString символів понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.',
+      many:
+          '$overString символів понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.',
+      few:
+          '$overString символи понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.',
+      one:
+          '$overString символ понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Ви можете читати цю пам’ять, але не змінювати її.';
+
+  @override
+  String get spaceMemoryConflictTitle =>
+      'Пам’ять змінилася, поки ви її редагували';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'Порівняйте збережену версію з вашою чернеткою, потім завантажте збережену версію або збережіть свою чернетку поверх неї.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Збережена версія';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Ваша чернетка';
+
+  @override
+  String get spaceMemoryConflictReload => 'Завантажити збережену версію';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'Зберегти мою чернетку поверх неї';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Прикріплено';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString з $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Прикріпіть тікети та документи, про які мають знати всі запуски в цьому просторі.';
+
+  @override
+  String get spaceMemoryAttach => 'Прикріпити';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Пам’ять утримує не більше $limitString вкладень. Видаліть одне, щоб прикріпити інше.',
+      many:
+          'Пам’ять утримує не більше $limitString вкладень. Видаліть одне, щоб прикріпити інше.',
+      few:
+          'Пам’ять утримує не більше $limitString вкладення. Видаліть одне, щоб прикріпити інше.',
+      one:
+          'Пам’ять утримує не більше $limitString вкладення. Видаліть його, щоб прикріпити інше.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Недоступно для вас';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Видалено або в кошику';
+
+  @override
+  String get spaceMemoryKindTicket => 'Тікет';
+
+  @override
+  String get spaceMemoryKindDocument => 'Документ';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Прикріпити до пам’яті простору';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Пошук тікетів і документів';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Тікети';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Документи';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Нічого не знайдено';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Прикріплено';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Пам’ять змінилася після того, як ви її відкрили. Завантажте збережену версію і спробуйте знову.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Пам’ять занадто довга. Тримайте її короткою і прикріпіть документ для довшого матеріалу.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Пам’ять уже містить стільки вкладень, скільки може. Спершу видаліть одне.';
 
   @override
   String get artifactsEmptyTitle => 'Артефактів ще немає';
@@ -12005,9 +12148,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get obsAddFilter => 'Додати фільтр';
 
   @override
-  String get obsFilterAgent => 'Агент';
-
-  @override
   String get obsFilterModel => 'Модель';
 
   @override
@@ -12058,12 +12198,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String get obsAgentsTitle => 'Агенти';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Показати всіх $count агентів';
+  String get obsShowFewerConversations => 'Показати менше';
+
+  @override
+  String get obsConversationsTitle => 'Розмови';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показати всі $count розмов',
+      many: 'Показати всі $count розмов',
+      few: 'Показати всі $count розмови',
+      one: 'Показати $count розмову',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Показати менше';
+  String get obsColConversation => 'Розмова';
+
+  @override
+  String get obsFilterConversation => 'Розмова';
 
   @override
   String get obsRunsTitle => 'Запуски';
@@ -12117,9 +12274,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get obsStatusError => 'Помилка';
 
   @override
-  String get obsRosterLoadError => 'Не вдалося завантажити список агентів.';
-
-  @override
   String get obsRosterEmpty => 'Агентів ще немає';
 
   @override
@@ -12146,11 +12300,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get obsRoleSubagents => 'Субагенти';
 
   @override
-  String get obsRoleAdvisor => 'Радник';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Основний: $main · субагенти: $sub · радник: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Основні: $main · субагенти: $sub';
   }
 
   @override
@@ -12487,12 +12638,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Очікує';
-
-  @override
-  String get obsAgentStatusParked => 'Припарковано';
-
-  @override
-  String get obsAgentStatusAborted => 'Перервано';
 
   @override
   String get obsAgentKindSub => 'Суб';
@@ -13044,6 +13189,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Позначити знахідку як виправлену. Вона більше не враховується в рев’ю.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'Рев’юер $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Відхилити';
 
   @override
@@ -13132,6 +13282,83 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Змінювати це можуть лише адміністратори робочого простору.';
+
+  @override
+  String get settingsModelsTitle => 'Моделі';
+
+  @override
+  String get settingsModelsDescription =>
+      'Модель і зусилля, які отримує запуск, якщо ніщо не вказує інше, і модель, яку використовують короткі завдання.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Типова модель';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Розмови, вузли конвеєра та розклади без вказаної моделі працюють з цією. Розмова може змінити її будь-коли.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Не задано';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Без типової моделі запуск, який не вказує модель, відхиляється, доки хтось її не вибере.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Модель для коротких завдань';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Назви, зведення та інші короткі завдання використовують цю модель. «Автоматично» вибирає швидку модель від провайдера типової моделі.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Автоматично';
+
+  @override
+  String get workspaceBudgetTitle => 'Місячний бюджет';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Найбільше, що можуть коштувати запуски цього робочого простору за один календарний місяць, за UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return 'Витрачено $spent з $limit цього місяця ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return 'Витрачено $spent цього місяця. Ліміт не задано.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Місячний ліміт';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Введіть суму більше нуля, але не більше $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Зберегти ліміт';
+
+  @override
+  String get workspaceBudgetRemove => 'Видалити ліміт';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Утримувати запуски без нагляду на межі ліміту';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Коли витрати цього місяця досягають ліміту, запуски, які стартують без введення людиною (розклади, цілі, відповіді на PR, звіти від дочірніх розмов), утримуються до 7 днів, доки не з’явиться вищий ліміт або не настане наступний місяць, а агенти не можуть створювати дочірні розмови. Запуски, що вже виконуються, завершуються, а повідомлення від людини все одно запускає запуск. Коли вимкнено, досягнення ліміту лише фіксує попередження.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Місячний ліміт досягнуто';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Запуски без участі людини очікують, а агенти не можуть створювати дочірні розмови. Підніміть або приберіть ліміт, щоб вони продовжили, або зачекайте наступного місяця.';
 
   @override
   String get chatMyAccountsTitle => 'Прив\'язані облікові записи чату';
@@ -13355,6 +13582,43 @@ class AppLocalizationsUk extends AppLocalizations {
   String get audioDevicesSection => 'Аудіопристрої';
 
   @override
+  String get inputProfileSection => 'Профіль вхідного сигналу';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Ізоляція голосу';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Ваш голос на передньому плані. Музика, відео та інші звуки навколо приглушуються перед тим, як диктування й наради перетворюються на текст.';
+
+  @override
+  String get inputProfileStudio => 'Студія';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Мікрофон без жодної обробки. Для тихої кімнати або мікрофона, який уже сам очищає свій звук.';
+
+  @override
+  String get inputProfileCustom => 'Власні';
+
+  @override
+  String get inputProfileCustomHint => 'Оберіть обробку самостійно.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Придушення відлуння';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Прибирає з мікрофона те, що відтворює цей комп\'ютер, щоб відео чи дзвінок не записувалися як ваш голос.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Придушення шуму';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Приглушує звуки, які не є вашим голосом, перш ніж їх перетворити на текст.';
+
+  @override
   String get voiceInputBehaviorSection => 'Диктування й наради';
 
   @override
@@ -13420,9 +13684,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Вибрати агентів';
-
-  @override
   String get newConversation => 'Нова розмова';
 
   @override
@@ -13435,10 +13696,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Агента Content synthesizer немає, або в нього немає робочого раннера';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Згадайте агента через @, щоб почати цю розмову';
 
   @override
   String get conversationTitleGenerate => 'Згенерувати';
@@ -13585,7 +13842,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Інструменти, що завантажуються за потреби';
 
   @override
-  String get contextSegmentSubagents => 'Визначення субагентів';
+  String get contextSegmentSubagents => 'Дочірні розмови';
 
   @override
   String get contextSegmentMemory => 'Пам\'ять';
@@ -14348,14 +14605,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Нічого ще не приєднано — використовуються всі облікові записи, у цьому порядку.';
 
   @override
-  String get accountPoolInheriting =>
-      'Успадковуються облікові записи робочого простору.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Скинути до облікових записів робочого простору';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'квота вичерпана до $when';
   }
@@ -14373,26 +14622,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'обліковий запис із входом';
-
-  @override
-  String get agentAccountsTab => 'Облікові записи';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle =>
-      'Кілька облікових записів Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Цей раннер входить як один із $count облікових записів Claude Code на цьому хості. Оберіть потрібний або налаштуйте ротацію на вкладці «Облікові записи».';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Які облікові записи використовують запуски цього агента. Кожен блок спочатку успадковує вибір робочого простору.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Немає що ротувати — спочатку підключіть другий обліковий запис або ключ.';
 
   @override
   String failedToPostReply(String error) {
@@ -14602,59 +14831,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Додавання репозиторію вивантажує його в цей простір; вилучення видаляє його теку.';
 
   @override
-  String get agentSectionIdentity => 'Ідентичність';
-
-  @override
-  String get agentSectionRuntime => 'Середовище виконання';
-
-  @override
-  String get agentSectionGuardrails => 'Обмеження';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count підлеглих',
-      many: '$count підлеглих',
-      few: '$count підлеглі',
-      one: '1 підлеглий',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Фільтрувати команди…';
-
-  @override
-  String get teamsSummaryWithLeader => 'З лідером';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count команд',
-      many: '$count команд',
-      few: '$count команди',
-      one: '1 команда',
-      zero: 'Немає команд',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'Видалення $name прибере його профіль, зв’язки з навичками та історію запусків. Цю дію не можна скасувати.';
-  }
-
-  @override
-  String get resetToDefault => 'Скинути до типових';
-
-  @override
-  String get newAgent => 'Новий агент';
-
-  @override
   String get newSkill => 'Нова навичка';
 
   @override
@@ -14858,15 +15034,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get exportFailed => 'Не вдалося записати експорт';
-
-  @override
-  String get contextCommandNoAgent =>
-      'У цій розмові немає агента, тож вікно контексту відкрити не можна';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'У цій розмові немає агента «$name». Спробуйте: $names';
-  }
 
   @override
   String get dumpCopied => 'Транскрипт скопійовано в буфер обміну';
@@ -15377,39 +15544,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accountPoolClear => 'Очистити список';
 
   @override
-  String get selectModel => 'Вибрати модель';
-
-  @override
-  String get allModels => 'Усі моделі';
-
-  @override
   String get noModelsMatchSearch => 'Жодна модель не відповідає пошуку';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'Використати «$id»';
-  }
-
-  @override
-  String get modelFree => 'Безплатно';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens виводу';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input введення / $output виведення за 1 млн токенів';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Зусилля міркування: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Підтримує зусилля міркування';
 
   @override
   String profileTeamMembers(int count) {
@@ -16343,14 +16478,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Запуск зупинено, бо його обліковий запис більше не проходить автентифікацію. Увійдіть знову, а потім повторіть хід.';
+      'Запуск зупинено, бо не ввійдено в обліковий запис Claude Code або вхід більше не працює. Увійдіть у Налаштування → Сервер → Постачальники моделей, а потім повторіть хід.';
 
   @override
   String get transcriptSignInExpiredTitle => 'Термін входу до провайдера минув';
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Запуск зупинено, бо облікові дані провайдера більше не працюють. Перепідключіть його в Налаштування → Провайдери, а потім повторіть хід.';
+      'Запуск зупинено, бо облікові дані провайдера більше не працюють. Перепідключіть їх у Налаштування → Сервер → Постачальники моделей, а потім повторіть хід.';
 
   @override
   String get helpMenuLabel => 'Довідка';
@@ -17828,6 +17963,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onboardingStepSignIn => 'Вхід';
 
   @override
+  String get onboardingStepTickets => 'Тікети';
+
+  @override
+  String get onboardingTicketsTitle => 'Де зберігаються ваші тікети?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Зберігайте тікети в Control Center або працюйте з тими, що вже є у вашій команді в Linear. З Linear увійдіть, щоб те, що ви робите там, виконувалося від вашого імені. Ви можете змінити це пізніше в Налаштування → Робочий простір → Інтеграції.';
+
+  @override
   String get onboardingConnectTitle => 'Виберіть, як люди входитимуть';
 
   @override
@@ -18703,6 +18848,18 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Ім\'я користувача — це те, як люди згадують вас і як позначається ваша робота. Ви можете змінити його й відображуване ім\'я пізніше в Налаштування → Ви → Профіль.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'Назвіть свій перший робочий простір: проєкт, команду або ініціативу. Логотип можна додати зараз, а репозиторії пов’язати пізніше в Налаштування → Робочий простір → Репозиторії.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Агенти працюють у пісочниці, тож не можуть торкатися решти вашого комп’ютера. Можна пропустити цей крок і ввімкнути його пізніше в Налаштування → Сервер → Пісочниця.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Виберіть модель мовлення та встановіть її, щоб диктувати повідомлення в поле введення. Parakeet TDT v3, рекомендована модель, швидка й багатомовна, і працює на вашому сервері. Можна пропустити цей крок і ввімкнути його пізніше в Налаштування → Сервер → Моделі голосу та зустрічей.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19677,6 +19834,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Заголовки';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth-клієнт';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Лише для сервера, який дозволяє входити тільки клієнтам, зареєстрованим у ньому заздалегідь. Залиште поле порожнім, і Control Center зареєструється сам.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Секрет збережено. Введіть новий, щоб замінити його.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Введіть ID клієнта без пробілів. Секрет клієнта потребує ID клієнта.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Цей сервер дозволяє входити лише клієнтам, зареєстрованим у ньому заздалегідь. Відредагуйте сервер і введіть ID клієнта OAuth.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Значення зберігаються як секрети й більше ніколи не показуються.';
 
@@ -20054,6 +20230,164 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сервер не розпізнав це налаштування.';
 
   @override
+  String get runsPageTitle => 'Запуски';
+
+  @override
+  String get runsPageSubtitle =>
+      'Усі запуски агентів у цьому робочому просторі, найновіші спершу: на чому працювали, як завершилися і їхні логи.';
+
+  @override
+  String get runsFilterSpace => 'Простір';
+
+  @override
+  String get runsFilterConversation => 'Розмова';
+
+  @override
+  String get runsFilterRole => 'Роль';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'Дочірні розмови для $title';
+  }
+
+  @override
+  String get runsFilterModel => 'Модель';
+
+  @override
+  String get runsFilterStatus => 'Статус';
+
+  @override
+  String get runsFilterEndReason => 'Як завершився';
+
+  @override
+  String get runsFilterAll => 'Усі';
+
+  @override
+  String get runsFilterClear => 'Очистити фільтри';
+
+  @override
+  String get runsEmpty => 'Немає відповідних запусків';
+
+  @override
+  String get runsEmptyDescription =>
+      'Запуски з’являються тут, щойно агент починає роботу.';
+
+  @override
+  String get runsLoadOlder => 'Завантажити старіші запуски';
+
+  @override
+  String get runsAllLoaded => 'Старіших запусків немає';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Не вдалося завантажити старіші запуски: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'Запуск у $conversation, $status, розпочато $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'Виконується';
+
+  @override
+  String get runEndCompleted => 'Завершено';
+
+  @override
+  String get runEndError => 'Не вдалося';
+
+  @override
+  String get runEndStoppedByUser => 'Зупинено людиною';
+
+  @override
+  String get runEndBudget => 'Ліміт бюджету досягнуто';
+
+  @override
+  String get runEndSilence => 'Замовк';
+
+  @override
+  String get runEndUsageLimit => 'Ліміт використання';
+
+  @override
+  String get runEndServerStopped => 'Сервер зупинено';
+
+  @override
+  String get runEndArchived => 'Зупинено: його розмову архівовано';
+
+  @override
+  String get runDetailBack => 'Усі запуски';
+
+  @override
+  String get runDetailNotFound => 'Цей запуск недоступний';
+
+  @override
+  String get runDetailStarted => 'Почато';
+
+  @override
+  String get runDetailEnded => 'Завершено';
+
+  @override
+  String get runDetailDuration => 'Тривалість';
+
+  @override
+  String get runDetailModel => 'Модель';
+
+  @override
+  String get runDetailEndReason => 'Як завершився';
+
+  @override
+  String get runDetailConversation => 'Розмова';
+
+  @override
+  String get runDetailOpenConversation => 'Відкрити розмову';
+
+  @override
+  String get runDetailError => 'Помилка';
+
+  @override
+  String get runDetailSummary => 'Зведення';
+
+  @override
+  String get runDetailParent => 'Запустив';
+
+  @override
+  String get runDetailChildren => 'Запуски, які він почав';
+
+  @override
+  String get runDetailTranscript => 'Транскрипт';
+
+  @override
+  String get runDetailRawLog => 'Сирий лог';
+
+  @override
+  String get runDetailLogPath => 'Файл логу';
+
+  @override
+  String get runDetailCopyLogPath => 'Копіювати шлях до логу';
+
+  @override
+  String get runDetailNoLog => 'Цей запуск не записав логу';
+
+  @override
+  String get runDetailLogTrimmed => 'Старіші рядки обрізав сервер';
+
+  @override
+  String get runDetailLogFailed => 'Не вдалося прочитати лог';
+
+  @override
+  String get runDetailRecord => 'Запуск';
+
+  @override
+  String get agentsPanelViewLogs => 'Переглянути логи';
+
+  @override
+  String get observabilityRunsButton => 'Запуски';
+
+  @override
+  String get paletteRuns => 'Запуски агентів';
+
+  @override
   String get codeExecutionsTitle => 'Виконання коду';
 
   @override
@@ -20093,9 +20427,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'Скрипти однієї розмови';
 
   @override
-  String get codeExecutionsScopeAgent => 'Скрипти одного агента';
-
-  @override
   String get codeExecutionsShowAll => 'Показати всі';
 
   @override
@@ -20128,9 +20459,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get codeExecutionFactCalls => 'Виклики інструментів';
 
   @override
-  String get codeExecutionFactAgent => 'Агент';
-
-  @override
   String get codeExecutionFactSurface => 'Запущено через';
 
   @override
@@ -20150,9 +20478,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Скрипти в цьому запуску';
-
-  @override
-  String get codeExecutionAgentScripts => 'Скрипти цього агента';
 
   @override
   String get codeExecutionScript => 'Скрипт';
@@ -20350,24 +20675,36 @@ class AppLocalizationsUk extends AppLocalizations {
   String get wakeOriginWatch => 'Спостереження';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Відповідь від $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Відповідь від батьківської розмови',
+      'other': 'Відповідь від $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Відповідь';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Повідомлення від $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Повідомлення від батьківської розмови',
+      'other': 'Повідомлення від $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'Повідомлення';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Завершена робота від $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Завершена робота від батьківської розмови',
+      'other': 'Завершена робота від $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20395,13 +20732,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get wakeKindAttempts => 'Доставити не вдалося тричі.';
 
   @override
-  String get wakeKindAgentDeleted => 'Агента більше не існує.';
+  String get wakeKindAgentDeleted => 'Розмови більше не існує.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Агента виведено з роботи.';
+  String get wakeKindAgentNotDispatchable => 'Дочірню розмову закрито.';
 
   @override
-  String get wakeKindAgentPaused => 'Агента призупинено.';
+  String get wakeKindConversationArchived => 'Розмову архівовано.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20625,47 +20962,92 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'агент';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Розбуджено перевіряльника: у черзі було $countString',
+      'unnamed': 'Розбуджено агента цієї розмови: у черзі було $countString',
+      'other': 'Розбуджено $agent: у черзі було $countString',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Розбуджено перевіряльника: у черзі було $countString',
+      'unnamed': 'Розбуджено агента цієї розмови: у черзі було $countString',
+      'other': 'Розбуджено $agent: у черзі було $countString',
+    });
+    String _temp2 = intl.Intl.selectLogic(who, {
+      'checker': 'Розбуджено перевіряльника: у черзі було $countString',
+      'unnamed': 'Розбуджено агента цієї розмови: у черзі було $countString',
+      'other': 'Розбуджено $agent: у черзі було $countString',
+    });
+    String _temp3 = intl.Intl.selectLogic(who, {
+      'checker': 'Розбуджено перевіряльника: у черзі було $countString',
+      'unnamed': 'Розбуджено агента цієї розмови: у черзі було $countString',
+      'other': 'Розбуджено $agent: у черзі було $countString',
+    });
+    String _temp4 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Розбуджено $agent: у черзі було $count',
-      many: 'Розбуджено $agent: у черзі було $count',
-      few: 'Розбуджено $agent: у черзі було $count',
-      one: 'Розбуджено $agent: у черзі було $count',
+      other: '$_temp0',
+      many: '$_temp1',
+      few: '$_temp2',
+      one: '$_temp3',
     );
+    return '$_temp4';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Пробудження для перевіряльника не доставлено.',
+      'unnamed': 'Пробудження для агента цієї розмови не доставлено.',
+      'other': 'Пробудження для $agent не доставлено.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'Пробудження для $agent не доставлено.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Пробудження для перевіряльника пропущено, поки сервер був вимкнений.',
+      'unnamed':
+          'Пробудження для агента цієї розмови пропущено, поки сервер був вимкнений.',
+      'other': 'Пробудження для $agent пропущено, поки сервер був вимкнений.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'Пробудження для $agent пропущено, поки сервер був вимкнений.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Розклад для агента цієї розмови встановлено.',
+      'other': 'Розклад для $agent встановлено.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'Розклад для $agent встановлено.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'Розклад для $agent завершився.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Розклад для агента цієї розмови завершився.',
+      'other': 'Розклад для $agent завершився.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Відкрити розклад';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent залишив собі цю нотатку своїми словами:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Агент цієї розмови залишив собі цю нотатку своїми словами:',
+      'other': '$agent залишив собі цю нотатку своїми словами:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20698,8 +21080,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get workFeedLimitParkCancel => 'Скасувати';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Стан, передано $agent після стиснення';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Стан, передано агенту цієї розмови після стиснення',
+      'other': 'Стан, передано $agent після стиснення',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20817,17 +21203,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get goalRefusalContractInvalid =>
       'Контракт цілі не вдалося прочитати.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'Немає агента з такою назвою.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Є кілька агентів з такою назвою. Використайте його ідентифікатор.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Перевіряльник має бути іншим агентом, ніж той, що виконує роботу.';
 
   @override
   String get goalRefusalCommandInvalid =>
@@ -21017,60 +21392,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get goalHoldDetailInput => 'Очікування відповіді в розмові.';
 
   @override
-  String get peerAsksSection => 'Запити';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'Для $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Питання';
-
-  @override
-  String get peerAskKindConsult => 'Консультація';
-
-  @override
-  String get peerAskKindReview => 'Рев’ю';
-
-  @override
-  String get peerAskStatusPending => 'Очікування';
-
-  @override
-  String get peerAskStatusAnswered => 'Відповіли';
-
-  @override
-  String get peerAskStatusFailed => 'Помилка';
-
-  @override
-  String get peerAskStatusExpired => 'Минув строк';
-
-  @override
-  String get peerAskStatusCancelled => 'Скасовано';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Запитано $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Спливає $time';
-  }
-
-  @override
-  String get peerAskPromised => 'Обіцяв відповісти';
-
-  @override
-  String get peerAskBackground => 'У фоні';
-
-  @override
-  String get peerAskCancel => 'Скасувати запит';
-
-  @override
-  String get peerAskAlreadySettled => 'Цей запит уже завершився.';
-
-  @override
   String get slashHintGoal =>
       'Працювати до виконання цілі. Прапорці: --check, --checker, --fresh, --unattended';
 
@@ -21188,16 +21509,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get improvementKindPolicy => 'Політика';
 
   @override
-  String get improvementKindAgentNote => 'Нотатка агента';
-
-  @override
   String get improvementKindSkillEdit => 'Зміна навички';
 
   @override
   String get improvementKindSkillNew => 'Нова навичка';
-
-  @override
-  String get improvementScopeAgent => 'Цей агент';
 
   @override
   String get improvementScopeRepository => 'Цей репозиторій';
@@ -21409,9 +21724,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'Змінити, що означає готово';
-
-  @override
-  String get goalCheckerTitle => 'Хто перевіряє цю ціль';
 
   @override
   String get goalCheckerLabel => 'Перевіряльник';
@@ -21666,6 +21978,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'Утримується з $time: розмову зупинено. Повідомлення в ній або відновлення її утриманих пробуджень дозволяє розкладу знову спрацьовувати.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Наступні: $times';
   }
@@ -21767,12 +22084,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Виберіть розмову';
-
-  @override
-  String get scheduleAgentLabel => 'Агент';
-
-  @override
-  String get scheduleAgentHint => 'Виберіть, хто пробуджується';
 
   @override
   String get scheduleNoteLabel => 'З чого починається кожен запуск';
@@ -21898,9 +22209,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get scheduleSectionFacts => 'Подробиці';
 
   @override
-  String get scheduleFactAgent => 'Пробуджує';
-
-  @override
   String get scheduleFactConversation => 'У';
 
   @override
@@ -21917,6 +22225,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Наступне спрацювання';
+
+  @override
+  String get scheduleFactHeld => 'Утримується';
 
   @override
   String get scheduleFactLast => 'Останнє спрацювання';
@@ -22090,8 +22401,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get improvementsBackToList => 'Усі покращення';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · запропонував $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -22219,18 +22530,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'На агента в розмові';
+  String get dispatchLimitPerConversation => 'На розмову';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Активні або призупинені розклади, які один агент може мати в одній розмові.';
-
-  @override
-  String get dispatchLimitPerAgent => 'На агента';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Активні або призупинені розклади, які один агент може мати в усьому робочому просторі.';
+      'Активні або призупинені розклади, які може мати одна розмова.';
 
   @override
   String get dispatchLimitPerWorkspace => 'У робочому просторі';
@@ -22285,9 +22589,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Ціль';
-
-  @override
-  String get goalNodeNeedsAgent => 'Виберіть агента, який виконує ціль.';
 
   @override
   String get goalNodeNeedsObjective => 'Напишіть завдання.';
@@ -22347,7 +22648,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Запуск утримано: його оркестрація досягла ліміту вартості.';
+      'Цей запуск утримується: він досяг свого ліміту витрат.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22363,7 +22664,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Підняти ліміт';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Підняти ліміт оркестрації';
+  String get pipelineRunRaiseCapTitle => 'Підняти ліміт витрат запуску';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22421,24 +22722,8 @@ class AppLocalizationsUk extends AppLocalizations {
       'Перегляд цієї розмови вже чекає на запуск.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Цей агент не належить до цього робочого простору.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Тут уже чекає забагато пробуджень. Спробуйте, коли деякі запустяться.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Змінити це може лише особа, від імені якої працює запуск.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Новий ліміт має бути вищим за поточний і за витрачене, і не більше \$1,000.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Хтось підняв ліміт раніше. Перегляньте новий ліміт і спробуйте знову.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22455,28 +22740,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get workFeedOpenImprovement => 'Відкрити покращення';
-
-  @override
-  String get peerAskFailNoOutput => 'Він завершився без відповіді.';
-
-  @override
-  String get peerAskFailRunFailed => 'Його запуск завершився з помилкою.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'Людина зупинила його запуск.';
-
-  @override
-  String get peerAskFailBudget => 'Його запуск досяг свого бюджету.';
-
-  @override
-  String get peerAskFailSilence => 'Його запуск замовк і його зупинили.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Його запуск зупинився на ліміті використання провайдера.';
-
-  @override
-  String get peerAskFailNotDelivered => 'Питання так і не доставили.';
 
   @override
   String heldSteeringLimitHeader(int count) {
@@ -22496,7 +22759,8 @@ class AppLocalizationsUk extends AppLocalizations {
       'Їх буде надіслано, коли особа, для якої працює запуск, продовжить його. Якщо його не продовжать протягом 7 днів після скидання, їх буде утримано для цієї особи.';
 
   @override
-  String get wakeKindRuleFolded => 'Його замінила пізніша подія.';
+  String get wakeKindRuleFolded =>
+      'Його замінила пізніша подія того самого спостереження.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22676,8 +22940,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person призупинив розклад для $agent.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person призупинив розклад для агента цієї розмови.',
+      'other': '$person призупинив розклад для $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22686,10 +22954,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Завдання цілі';
-
-  @override
-  String get planNeedsWrite =>
-      'Схвалення або зміна цього плану потребує доступу на запис до кожного репозиторію в цьому просторі. Адміністратор робочого простору може його надати.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22723,11 +22987,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Вибрати всі pull requests';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'Повернути до версії $version';
-  }
 
   @override
   String get generalSectionWakes => 'Пробудження';
@@ -23361,9 +23620,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23666,11 +23922,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Щоб налаштувати ротацію, додайте другий обліковий запис.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return 'увімкнено $count з $total';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

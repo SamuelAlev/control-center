@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -33,7 +34,7 @@ GoalVerification _verification() => GoalVerification(
       ),
     ],
   ),
-  reviewerAgentId: 'agent-2',
+  reviewer: RunSettings(adapterId: 'openai', modelId: 'gpt-x'),
   at: t0,
 );
 
@@ -107,7 +108,7 @@ void main() {
     expect(find.textContaining('make changelog-check'), findsWidgets);
     expect(find.textContaining('missing entry for #42'), findsOneWidget);
     expect(find.textContaining('Every merged PR is listed'), findsWidgets);
-    expect(find.textContaining('Ada'), findsWidgets);
+    expect(find.textContaining('GPT X'), findsWidgets);
   });
 
   testWidgets('pause sends agentGoalRuns pause', (tester) async {
@@ -200,15 +201,12 @@ void main() {
     final l = l10n(tester);
     await tester.tap(find.text(l.goalCheckerChange));
     await tester.pumpAndSettle();
-    expect(find.text(l.goalCheckerRecommend('Ada')), findsNothing);
-    await tester.tap(find.text(l.goalCheckerNone).last);
+    // The checker is a model, picked in the run settings dialog.
+    await tester.tap(find.text('GPT X').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ada').last);
+    await tester.tap(find.text(l.apply));
     await tester.pumpAndSettle();
-    expect(find.text(l.goalCheckerRecommend('Ada')), findsOneWidget);
-    await tester.tap(find.text(l.save));
-    await tester.pumpAndSettle();
-    expect(repo.calls, ['setChecker:goal-1:agent-2']);
+    expect(repo.calls, ['setChecker:goal-1:openai/gpt-x']);
   });
 
   testWidgets('right to left lays the page out without errors', (tester) async {
@@ -324,7 +322,7 @@ void main() {
             ),
           ],
         ),
-        reviewerAgentId: 'agent-2',
+        reviewer: RunSettings(adapterId: 'openai', modelId: 'gpt-x'),
         at: t0,
       ),
     ),

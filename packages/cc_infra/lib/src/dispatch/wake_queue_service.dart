@@ -2,11 +2,17 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:cc_domain/cc_domain.dart'
-    show AuthException, WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+    show
+        AuthException,
+        ChildConversationRefusedException,
+        ConversationArchivedException,
+        RunSettingsMissingException,
+        RunSettingsUnavailableException,
+        SpaceArchivedException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/wake_run_ledger.dart';
@@ -22,6 +28,7 @@ import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart
     show ReadOnlyRunUnavailableException;
 import 'package:cc_harness/context.dart' show newWakeDataNonce;
 import 'package:cc_harness/loop.dart' show SteeringMessage, SteeringQueue;
+import 'package:cc_infra/src/dispatch/person_run_held_wakes.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 import 'package:cc_infra/src/dispatch/wake_dispatch.dart';
 import 'package:cc_infra/src/dispatch/wake_held_run.dart';
@@ -30,7 +37,10 @@ import 'package:cc_infra/src/log/cc_infra_log.dart';
 
 export 'package:cc_infra/src/dispatch/wake_dispatch.dart';
 
+part 'wake_queue_delivery.dart';
+part 'wake_queue_person_run.dart';
 part 'wake_queue_run_events.dart';
+part 'wake_queue_skips.dart';
 
 /// The durable wake queue: the one way the server starts an agent run
 /// without a person typing (plan section 6).
@@ -48,7 +58,7 @@ part 'wake_queue_run_events.dart';
 /// runs maintenance first, then starts each due key's delivery without
 /// waiting for it; at most [maxConcurrentDispatches] dispatches run at once.
 /// The clock and the timer factory are injected; [tick] runs one sweep.
-class WakeQueueService {
+class WakeQueueService implements PersonRunHeldWakes {
   /// Creates the queue. It subscribes to [AgentRunSettled] on [eventBus]
   /// at once, so it hears the reaper's settlements at boot; it moves state
   /// for them then, and delivers only after [start].
@@ -123,14 +133,14 @@ class WakeQueueService {
   static const int maxDispatchesPerWorkspace = 4;
 
   /// How long a wake waits on a refusal that clears by itself (a budget
-  /// block, a paused agent) when it has no `expiresAt` of its own.
+  /// block) when it has no `expiresAt` of its own.
   static const Duration maxWaitOnRefusal = Duration(days: 7);
 
   /// The refusals a wake waits out, then expires on (see
   /// [maxWaitOnRefusal]).
   static const Set<String> waitingRefusals = {
     WakeStateReasons.budgetBlocked,
-    WakeStateReasons.agentPaused,
+    WakeStateReasons.spaceArchived,
   };
 
   /// The deferrals that end when the agent's live run in the conversation
@@ -206,6 +216,19 @@ class WakeQueueService {
   Future<String?> Function(String workspaceId, List<String> runIds)?
   lineageRootOfRuns;
 
+  /// Whether a person stopped the newest agent run of the conversation (it
+  /// ended `stoppedByUser`), with no agent run of it since. Wired to the run
+  /// logs and asked for [RunRole.agent] only: a wake for the conversation's
+  /// agent that arrives afterwards is held as the ones pending at the stop
+  /// were ([hold]), until the person releases it or their next message in
+  /// that conversation starts it again.
+  Future<bool> Function(
+    String workspaceId,
+    String conversationId,
+    RunRole role,
+  )?
+  stoppedByPerson;
+
   // ---------------------------------------------------------------- public
 
   /// Adds [guard] to admission, after the guards already registered.
@@ -228,26 +251,52 @@ class WakeQueueService {
     }
   }
 
-  /// Whether [agentId] is busy in [conv] for a wake: a live run not held
-  /// only for background tasks ([busyBeyondBackgroundHold]; `when_busy`).
-  Future<bool> agentBusy(String ws, String conv, String agentId) async =>
-      await _ports.hasLiveRun(ws, conv, agentId) &&
-      busyBeyondBackgroundHold(
-        _ports.liveSessions(conv),
-        ws: ws,
-        agentId: agentId,
-      );
+  /// Whether the run role [role] of [conv] has a wake that may still start
+  /// a run: pending (due or waiting) or being delivered. A held wake is not
+  /// one ([hasHeldFor]).
+  Future<bool> hasOpenFor(String ws, String conv, RunRole role) async =>
+      (await _wakes.listForConversation(
+        ws,
+        conv,
+        states: const {WakeState.pending, WakeState.claimed},
+      )).any((w) => w.runRole == role);
+
+  /// The wake of [ws] whose dedup key is [key], in any state.
+  Future<Wake?> byDedupKey(String ws, String key) =>
+      _wakes.getByDedupKey(ws, key);
+
+  /// Whether the run role [role] of [conv] has a wake a person's stop holds:
+  /// nothing runs for it until a person resumes the conversation.
+  Future<bool> hasHeldFor(String ws, String conv, RunRole role) async =>
+      (await _wakes.listForConversation(
+        ws,
+        conv,
+        states: const {WakeState.held},
+      )).any((w) => w.runRole == role);
+
+  /// Whether a run of [role] is busy in [conv] for a wake: a live run
+  /// not held only for background tasks ([busyBeyondBackgroundHold];
+  /// `when_busy`).
+  Future<bool> agentBusy(String ws, String conv, RunRole role) async =>
+      await _ports.hasLiveRun(ws, conv, role) &&
+      busyBeyondBackgroundHold(_ports.liveSessions(conv), ws: ws, role: role);
 
   /// Inserts [input] unless its dedup key exists. True when it was written.
   /// A wake inserted already due waits [quietWindow] for siblings. Throws
-  /// [WorkspaceMismatchException] when its conversation, space or agent is
-  /// not in its workspace.
-  Future<bool> enqueue(Wake input) async {
+  /// [WorkspaceMismatchException] when its conversation or space is not in
+  /// its workspace.
+  Future<bool> enqueue(Wake input) async => await enqueueWake(input) != null;
+
+  /// [enqueue], returning the wake as written (held after a person's stop,
+  /// [stoppedByPerson]), or null when its dedup key exists.
+  Future<Wake?> enqueueWake(Wake input) async {
     await _requireOwnRecords(input);
-    final wake = await carryWakeLineage(input, lineageRootOfRuns);
+    final wake = await _heldAfterStop(
+      await carryWakeLineage(input, lineageRootOfRuns),
+    );
     final inserted = await _wakes.insertIfAbsent(wake);
     if (!inserted) {
-      return false;
+      return null;
     }
     await _enqueued(wake);
     _workspaces.add(wake.workspaceId);
@@ -256,14 +305,16 @@ class WakeQueueService {
       _quietUntil.putIfAbsent(_key(wake), () => now.add(quietWindow));
     }
     unawaited(_arm());
-    return true;
+    return wake;
   }
 
   /// Inserts [input] and delivers it at once, with no quiet window. Says
   /// what became of it. Throws as [enqueue] does.
   Future<WakeReceipt> enqueueAndDeliver(Wake input) async {
     await _requireOwnRecords(input);
-    final wake = await carryWakeLineage(input, lineageRootOfRuns);
+    final wake = await _heldAfterStop(
+      await carryWakeLineage(input, lineageRootOfRuns),
+    );
     if (!await _wakes.insertIfAbsent(wake)) {
       return const WakeDuplicate();
     }
@@ -323,7 +374,7 @@ class WakeQueueService {
     String workspaceId, {
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? conversationId,
     String? requestedByUserId,
     required String reason,
@@ -332,7 +383,7 @@ class WakeQueueService {
       workspaceId,
       goalId: goalId,
       ruleId: ruleId,
-      askId: askId,
+      agentMessageId: agentMessageId,
       conversationId: conversationId,
       requestedByUserId: requestedByUserId,
       reason: reason,
@@ -344,15 +395,15 @@ class WakeQueueService {
     return cancelled.length;
   }
 
-  /// Holds the pending wakes of [agentId] in [conversationId] with
-  /// [reason] (a person stopped that agent's run there). A goal's wakes are
-  /// never held: the goal governs them (a stopped segment or review pauses
-  /// its goal, whose guard defers them), and another agent's wakes are not
-  /// the stopped run's. Returns how many.
+  /// Holds the pending wakes of [role] in [conversationId] with [reason] (a
+  /// person stopped that conversation's run). A goal's wakes are never held:
+  /// the goal governs them (a stopped segment or review pauses its goal,
+  /// whose guard defers them), and another role's wakes are not the stopped
+  /// run's. Returns how many.
   Future<int> hold(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
+    required RunRole role,
     required String reason,
   }) async {
     final pending = [
@@ -361,7 +412,7 @@ class WakeQueueService {
         conversationId,
         states: const {WakeState.pending},
       ))
-        if (w.agentId == agentId && w.detail.goalId == null) w,
+        if (w.runRole == role && w.detail.goalId == null) w,
     ];
     if (pending.isEmpty) {
       return 0;
@@ -421,7 +472,7 @@ class WakeQueueService {
     _workspaces.add(workspaceId);
     for (final key in {for (final w in held) _key(w)}) {
       final w = held.firstWhere((h) => _key(h) == key);
-      unawaited(_deliverKey(workspaceId, w.conversationId, w.agentId));
+      unawaited(_deliverKey(workspaceId, w.conversationId, w.runRole));
     }
     unawaited(_arm());
     return moved;
@@ -447,6 +498,24 @@ class WakeQueueService {
     _workspaces.add(workspaceId);
     return _deliverAndReport(workspaceId, wakeId);
   }
+
+  @override
+  Future<WakeContext?> takeForPersonRun(
+    String workspaceId,
+    String conversationId, {
+    required String userId,
+  }) => _takeForPersonRun(workspaceId, conversationId, userId);
+
+  @override
+  Future<void> takenBy(
+    String workspaceId,
+    WakeContext taken, {
+    required String runId,
+  }) => _takenBy(workspaceId, taken, runId);
+
+  @override
+  Future<void> notTaken(String workspaceId, WakeContext taken) =>
+      _notTaken(workspaceId, taken);
 
   /// Whether [userId] may release or deliver [wake]: a bot wake is anyone's
   /// with access to its space, a person's wake only that person's.
@@ -518,14 +587,15 @@ class WakeQueueService {
   /// delivers what waited for it. Wired after the steering queue's own
   /// handler, whose drain callback it chains.
   void handleHarnessStarted(SteeringSessionView session) {
-    final ws = session.workspaceId;
-    final conv = session.conversationId;
-    final agent = session.agentId;
     _listen(session.steeringQueue);
-    if (ws == null || conv == null || agent == null) {
-      return;
-    }
-    unawaited(_deliverKey(ws, conv, agent, afterRun: true));
+    unawaited(
+      _deliverKey(
+        session.workspaceId,
+        session.conversationId,
+        session.runRole,
+        afterRun: true,
+      ),
+    );
   }
 
   bool get _halted => _stopping || _stopped;
@@ -591,7 +661,7 @@ class WakeQueueService {
       }
       _quietUntil.remove(entry.key);
       unawaited(
-        _deliverKey(ws, entry.value.conversationId, entry.value.agentId),
+        _deliverKey(ws, entry.value.conversationId, entry.value.runRole),
       );
     }
     if (await _wakes.earliestPendingNotBefore(ws) == null &&
@@ -732,7 +802,7 @@ class WakeQueueService {
 
   Future<WakeReceipt> _deliverAndReport(String ws, String wakeId) async {
     final wake = await _require(ws, wakeId);
-    await _deliverKey(ws, wake.conversationId, wake.agentId, including: wakeId);
+    await _deliverKey(ws, wake.conversationId, wake.runRole, including: wakeId);
     final pushedTo = _pushedTo[wakeId];
     if (pushedTo != null) {
       return WakePushed(pushedTo);
@@ -755,19 +825,19 @@ class WakeQueueService {
     };
   }
 
-  /// Delivers the due wakes of [agentId] in [conversationId], one call per
-  /// key at a time. [afterRun]: a run of the key just ended or started, so
+  /// Delivers the due wakes of [role] in [conversationId], one call per key
+  /// at a time. [afterRun]: a run of the key just ended or started, so
   /// wakes that waited for it count as due. [including]: a wake to treat as
   /// due whatever its time. The settled handlers hear the delivery's
   /// settlements after it left the chain, before the returned future ends.
   Future<void> _deliverKey(
     String ws,
     String conversationId,
-    String agentId, {
+    RunRole role, {
     bool afterRun = false,
     String? including,
   }) {
-    final key = '$ws\u0000$conversationId\u0000$agentId';
+    final key = '$ws\u0000$conversationId\u0000${role.wire}';
     final buffer = _SettlementBuffer();
     final previous = _chains[key] ?? Future<void>.value();
     final step = previous.then(
@@ -776,7 +846,7 @@ class WakeQueueService {
             () => _deliver(
               ws,
               conversationId,
-              agentId,
+              role,
               afterRun: afterRun,
               including: including,
             ),
@@ -798,7 +868,7 @@ class WakeQueueService {
   Future<void> _deliver(
     String ws,
     String conversationId,
-    String agentId, {
+    RunRole role, {
     required bool afterRun,
     String? including,
   }) async {
@@ -810,7 +880,7 @@ class WakeQueueService {
       for (final w in await _wakes.listPendingFor(
         ws,
         conversationId: conversationId,
-        agentId: agentId,
+        role: role,
       ))
         if (w.id == including ||
             w.isDueAt(now) ||
@@ -826,18 +896,16 @@ class WakeQueueService {
       candidates.insert(0, candidates.removeAt(asked));
     }
 
-    // The agent: exists and is not retired; a paused one is waited for.
-    final agent = await _ports.agent(ws, agentId);
-    if (agent == null) {
-      await _skip(ws, candidates, WakeStateReasons.agentDeleted, now);
-      return;
-    }
-    if (agent.lifecycleStatus == AgentLifecycleStatus.paused) {
-      await _waitOut(ws, candidates, WakeStateReasons.agentPaused, now);
-      return;
-    }
-    if (!agent.isDispatchable) {
-      await _skip(ws, candidates, WakeStateReasons.agentNotDispatchable, now);
+    // The role can run: the conversation exists, has run settings, and is
+    // not a closed child. A refusal that clears by itself (its space is
+    // archived) waits here, before any claim: waiting spends no attempt.
+    final refusal = await _ports.targetRefusal(ws, conversationId, role);
+    if (refusal != null) {
+      if (waitingRefusals.contains(refusal)) {
+        await _waitOut(ws, candidates, refusal, now);
+      } else {
+        await _skip(ws, candidates, refusal, now);
+      }
       return;
     }
 
@@ -863,7 +931,7 @@ class WakeQueueService {
     }
 
     // Budget: a block lifts by itself (a new month, a raised limit).
-    if (await _ports.budgetBlocked(ws, agentId)) {
+    if (await _ports.budgetBlocked(ws)) {
       await _waitOut(ws, admitted, WakeStateReasons.budgetBlocked, now);
       return;
     }
@@ -884,117 +952,23 @@ class WakeQueueService {
     if (passed.isEmpty) {
       return;
     }
-
-    // A run live only for its background tasks yields, and the wakes the
-    // guards let through wait for its settlement ([agentBusy]: it is not
-    // busy for a `when_busy: skip` rule).
-    final held = heldRunToYield(
-      _ports.liveSessions(conversationId),
-      ws: ws,
-      agentId: agentId,
-      wakes: passed,
-      afterRun: afterRun,
-      pushable: pushable,
-    );
-    if (held != null) {
-      held.yieldBackgroundHold();
-      final until = now.add(const Duration(minutes: 5));
-      await _defer(ws, passed, WakeStateReasons.liveRunNoInput, now, until);
-      return;
-    }
-
-    // A live run of the agent here: its lane for the wakes that run the way
-    // it runs and act for whom it acts; the rest wait for it to end.
-    final sessions = [
-      for (final s in _ports.liveSessions(conversationId))
-        if (s.workspaceId == ws &&
-            s.agentId == agentId &&
-            s.runLogId != null &&
-            !(afterRun && yieldedHeldRun(s)))
-          s,
-    ];
-    final accepting = sessions.where((s) => s.acceptsSteering).firstOrNull;
-    if (accepting != null) {
-      final push = <Wake>[];
-      final otherOptions = <Wake>[];
-      final otherPerson = <Wake>[];
-      for (final wake in passed) {
-        if (!pushable(wake.runOptions) ||
-            accepting.readOnly ||
-            accepting.freshHistory) {
-          otherOptions.add(wake);
-        } else if (wake.requestedByUserId != accepting.requestedByUserId) {
-          otherPerson.add(wake);
-        } else {
-          push.add(wake);
-        }
-      }
-      final waitUntil = now.add(const Duration(minutes: 5));
-      if (otherOptions.isNotEmpty) {
-        await _defer(
-          ws,
-          otherOptions,
-          WakeStateReasons.liveRunOtherOptions,
-          now,
-          waitUntil,
-        );
-      }
-      if (otherPerson.isNotEmpty) {
-        await _defer(
-          ws,
-          otherPerson,
-          WakeStateReasons.liveRunOtherPerson,
-          now,
-          waitUntil,
-        );
-      }
-      if (push.isNotEmpty) {
-        await _push(ws, conversationId, accepting, push, now);
-      }
-      return;
-    }
-    if (sessions.isNotEmpty ||
-        await _ports.hasLiveRun(ws, conversationId, agentId)) {
-      await _defer(
+    try {
+      await _deliverAdmitted(
         ws,
+        conversationId,
+        role,
         passed,
-        WakeStateReasons.liveRunNoInput,
-        now,
-        now.add(const Duration(minutes: 5)),
+        afterRun: afterRun,
+        now: now,
       );
-      return;
+    } finally {
+      // Whatever this delivery came to, what a guard held for the wakes it
+      // admitted (a parent's running slot) goes: a run that started holds
+      // its own, a wake that waits is admitted again.
+      for (final guard in _guards.whereType<WakeAdmissionRelease>()) {
+        passed.forEach(guard.admittedNotStarted);
+      }
     }
-
-    // Rate caps on wake-started runs.
-    final hourAgo = now.subtract(const Duration(hours: 1));
-    if (await _wakes.countDeliveredRunsSince(
-          ws,
-          since: hourAgo,
-          conversationId: conversationId,
-        ) >=
-        maxRunsPerConversationHour) {
-      await _defer(
-        ws,
-        passed,
-        WakeStateReasons.rateCapConversation,
-        now,
-        now.add(const Duration(minutes: 10)),
-      );
-      return;
-    }
-    if (await _wakes.countDeliveredRunsSince(ws, since: hourAgo) >=
-        maxRunsPerWorkspaceHour) {
-      await _defer(
-        ws,
-        passed,
-        WakeStateReasons.rateCapWorkspace,
-        now,
-        now.add(const Duration(minutes: 10)),
-      );
-      return;
-    }
-
-    await _start(ws, agent, takeBatch(passed));
   }
 
   /// Whether a wake with [options] may join a live run's lane: only one with
@@ -1028,11 +1002,23 @@ class WakeQueueService {
   /// lowest cap any guard set.
   Future<WakeAdmission> _guard(Wake wake, DateTime now) async {
     int? cap;
+    final admitted = <WakeAdmissionRelease>[];
+    // A later guard's refusal gives back what an earlier one held for it.
+    WakeAdmission refused(WakeAdmission answer) {
+      for (final guard in admitted) {
+        guard.admittedNotStarted(wake);
+      }
+      return answer;
+    }
+
     for (final guard in _guards) {
       try {
         final answer = await guard.admit(wake, now: now);
         if (answer is! WakeAdmit) {
-          return answer;
+          return refused(answer);
+        }
+        if (guard is WakeAdmissionRelease) {
+          admitted.add(guard as WakeAdmissionRelease);
         }
         final within = answer.capMicros;
         if (within != null && (cap == null || within < cap)) {
@@ -1040,7 +1026,9 @@ class WakeQueueService {
         }
       } on Object catch (e, st) {
         CcInfraLog.error('WakeQueueService: guard threw', e, st);
-        return const WakeAdmission.defer(reason: WakeStateReasons.guardFailed);
+        return refused(
+          const WakeAdmission.defer(reason: WakeStateReasons.guardFailed),
+        );
       }
     }
     return cap == null
@@ -1157,7 +1145,7 @@ class WakeQueueService {
     }
   }
 
-  Future<void> _start(String ws, Agent agent, List<Wake> wanted) async {
+  Future<void> _start(String ws, RunRole role, List<Wake> wanted) async {
     await _acquireSlot(ws);
     try {
       if (_halted) {
@@ -1173,7 +1161,7 @@ class WakeQueueService {
       final ids = [for (final w in batch) w.id];
       final inFlight = _dispatching.putIfAbsent(ws, () => {})..addAll(ids);
       try {
-        await _claimAndDispatch(ws, agent, batch, ids);
+        await _claimAndDispatch(ws, role, batch, ids);
       } finally {
         inFlight.removeAll(ids);
       }
@@ -1184,7 +1172,7 @@ class WakeQueueService {
 
   Future<void> _claimAndDispatch(
     String ws,
-    Agent agent,
+    RunRole role,
     List<Wake> batch,
     List<String> ids,
   ) async {
@@ -1217,6 +1205,16 @@ class WakeQueueService {
             : WakeStateReasons.sandboxUnavailable,
         _clock(),
       );
+      return;
+    } on SpaceArchivedException {
+      // An open tree of an archived space (its restore is reopening it, or
+      // its archive is converging): the wake waits, bounded.
+      await _waitOut(ws, claimed, WakeStateReasons.spaceArchived, _clock());
+      return;
+    } on ConversationArchivedException {
+      // Claimed before its tree was archived, which cancels only what is not
+      // in flight: it goes as the archive's cancel would have taken it.
+      await _skip(ws, claimed, WakeStateReasons.conversationArchived, _clock());
       return;
     } on Object catch (e, st) {
       CcInfraLog.error('WakeQueueService: dispatch threw', e, st);
@@ -1267,7 +1265,10 @@ class WakeQueueService {
         workspaceId: ws,
         spaceId: first.spaceId,
         conversationId: first.conversationId,
-        content: deliveredRowText(delivered, agentName: agent.name),
+        content: deliveredRowText(
+          delivered,
+          agentName: role == RunRole.checker ? 'the checker' : 'the agent',
+        ),
         metadata: deliveredRowMetadata(delivered, runId: runId),
       );
     }
@@ -1314,103 +1315,6 @@ class WakeQueueService {
     }
   }
 
-  Future<void> _retryOrSkip(String ws, List<Wake> wakes, DateTime now) async {
-    final spent = [
-      for (final w in wakes)
-        if (w.attempt >= maxAttempts) w,
-    ];
-    final retry = [
-      for (final w in wakes)
-        if (w.attempt < maxAttempts) w.id,
-    ];
-    if (retry.isNotEmpty) {
-      await _wakes.defer(
-        ws,
-        ids: retry,
-        until: _minute(now),
-        reason: WakeStateReasons.dispatchRefused,
-      );
-    }
-    await _skip(ws, spent, WakeStateReasons.attempts, now);
-  }
-
-  Future<void> _defer(
-    String ws,
-    List<Wake> wakes,
-    String reason,
-    DateTime now,
-    DateTime until,
-  ) async {
-    await _wakes.defer(
-      ws,
-      ids: [for (final w in wakes) w.id],
-      until: until,
-      reason: reason,
-    );
-    unawaited(_arm());
-  }
-
-  /// Defers [wakes] on a refusal that clears by itself ([waitingRefusals]),
-  /// looked at again in a minute, each bounded by its own `expiresAt` or
-  /// [maxWaitOnRefusal] after its `notBefore`.
-  Future<void> _waitOut(
-    String ws,
-    List<Wake> wakes,
-    String reason,
-    DateTime now,
-  ) async {
-    for (final wake in wakes) {
-      final from = wake.notBefore.isBefore(wake.createdAt)
-          ? wake.createdAt
-          : wake.notBefore;
-      await _wakes.deferWaiting(
-        ws,
-        id: wake.id,
-        until: _minute(now),
-        reason: reason,
-        expiresAt: wake.expiresAt ?? from.add(maxWaitOnRefusal),
-      );
-    }
-    unawaited(_arm());
-  }
-
-  /// Skips [wakes] for [kind]: one system row per wake that moved.
-  Future<void> _skip(
-    String ws,
-    List<Wake> wakes,
-    String kind,
-    DateTime now,
-  ) async {
-    for (final wake in wakes) {
-      final moved = await _wakes.markSkipped(
-        ws,
-        ids: [wake.id],
-        reason: kind,
-        now: now,
-      );
-      if (moved == 0) {
-        continue;
-      }
-      await _postRow(ws, wake, kind);
-      await _settled(wake, WakeState.skipped, reason: kind);
-    }
-  }
-
-  /// The "A wake was not delivered (`kind`)" row.
-  Future<void> _postRow(String ws, Wake wake, String kind) async {
-    try {
-      await _ports.postSystemRow(
-        workspaceId: ws,
-        spaceId: wake.spaceId,
-        conversationId: wake.conversationId,
-        content: skippedRowText(wake, kind),
-        metadata: skippedRowMetadata(wake, kind),
-      );
-    } on Object catch (e) {
-      CcInfraLog.warning('WakeQueueService: skip row failed: $e');
-    }
-  }
-
   // --------------------------------------------------------------- helpers
 
   /// A delivery's settlements wait in its buffer until it left the chain
@@ -1444,8 +1348,9 @@ class WakeQueueService {
     }
   }
 
-  /// The wake's conversation is its workspace's and in its space, and its
-  /// agent exists there: a producer can never aim a wake across workspaces.
+  /// The wake's conversation is its workspace's and in its space: a producer
+  /// can never aim a wake across workspaces. Whether its agent can run is
+  /// asked at delivery ([WakeQueuePorts.targetRefusal]).
   Future<void> _requireOwnRecords(Wake wake) async {
     final ws = wake.workspaceId;
     if (!await _ports.workspaceActive(ws)) {
@@ -1462,9 +1367,16 @@ class WakeQueueService {
         'Conversation ${wake.conversationId} is not in space ${wake.spaceId}',
       );
     }
-    if (await _ports.agent(ws, wake.agentId) == null) {
-      throw WorkspaceMismatchException(
-        'Agent ${wake.agentId} is not in workspace $ws',
+    // A child conversation's agent is woken only by its own traffic: its
+    // parent, its children, a person writing in it, a recovery or a limit
+    // reset. Schedules, goals, pipelines and reviews target roots.
+    if (wake.runRole == RunRole.agent &&
+        !wake.reason.allowedForChild &&
+        await _ports.isChild(ws, wake.conversationId)) {
+      throw ChildConversationRefusedException(
+        'A child conversation cannot be woken by ${wake.reason.wire}: wake '
+        'its root conversation instead.',
+        kind: ChildConversationRefusedException.childTargetKind,
       );
     }
   }
@@ -1487,7 +1399,7 @@ class WakeQueueService {
   }
 
   static String _key(Wake wake) =>
-      '${wake.workspaceId}\u0000${wake.conversationId}\u0000${wake.agentId}';
+      '${wake.workspaceId}\u0000${wake.conversationId}\u0000${wake.runRole.wire}';
 
   static const String _refPrefix = 'wake:';
   static String _ref(String wakeId) => '$_refPrefix$wakeId';

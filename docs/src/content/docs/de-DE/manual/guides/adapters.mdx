@@ -2,7 +2,7 @@
 title: Modellanbieter und Adapter
 description: Verbinde LLM-Anbieter, wechsle zwischen dem eingebauten Harness und Claude Code, rotiere Konten und stimme Werkzeugkontext und Prompt-Caching ab.
 slug: de-DE/handbuch/anleitungen/adapter
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Alle Einrichtung von Runnern und Anbietern liegt unter **Einstellungen → Server → Modellanbieter**. Zugangsdaten gelten serverweit (sie werden über alle Arbeitsbereiche geteilt), und die Erkennung prüft immer den `PATH` des **Server-Hosts**.
@@ -28,7 +28,7 @@ Klicke unter **Anbieter & Modelle** auf eine Anbieterzeile, um zu verbinden:
 
 Um einen Anbieter für einen Arbeitsbereich einzuschränken, schalte dessen **Erlauben**-Schalter aus.
 
-Weise im Bereich **Einstellungen → Arbeitsbereich → Agenten** jedem Agenten einen Adapter und ein Modell zu. Preise und Kontextfenster stammen von [models.dev](https://models.dev) (nicht gelistete Modelle laufen trotzdem mit unbekanntem Preis). Vorbelegte Agenten in neuen Arbeitsbereichen starten ohne Einstellung und greifen bis zur Konfiguration auf den eingebauten Anthropic-Standard zurück.
+Wähle das Modell, auf dem eine Unterhaltung läuft, im Eingabefeld und das Standardmodell des Arbeitsbereichs unter **Einstellungen → Arbeitsbereich → Modelle**; siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/). Preise und Kontextfenster stammen von [models.dev](https://models.dev) (nicht gelistete Modelle laufen trotzdem mit unbekanntem Preis).
 
 ## Über mehrere Konten rotieren
 
@@ -38,7 +38,7 @@ Füge zusätzliche Anmeldungen mit **Konto hinzufügen** (unter **Claude-Code-Ko
 - **Reihum:** wechselt bei jedem Dispatch zum nächsten.
 - **Eins nach dem anderen:** erschöpft ein Konto, bevor zum nächsten gewechselt wird.
 
-Erschöpfte Konten zeigen **Kontingent aufgebraucht bis** den Reset-Zeitpunkt an und werden automatisch übersprungen. Überschreibe die Rotation pro Agent auf dessen Reiter **Konten** (**Auf die Konten des Arbeitsbereichs zurücksetzen** stellt die Vererbung wieder her).
+Erschöpfte Konten zeigen **Kontingent aufgebraucht bis** den Reset-Zeitpunkt an und werden automatisch übersprungen.
 
 ### Claude-Code-Konten und Verdichtung
 
@@ -48,24 +48,24 @@ Control Center legt für jedes Konto von Claude Code eigene Konfigurationsverzei
 Pro Adapter gespeicherte **Zusätzliche Argumente** und **Umgebungsvariablen** bleiben auf deinem Gerät und werden nicht an Server-Läufe gesendet. Lege Zugangsdaten stattdessen unter **Modellanbieter** ab.
 :::
 
-### Content-Synthesizer
+### Kurze Aufgaben
 
-Der vorkonfigurierte Agent **Content-Synthesizer** schreibt Unterhaltungstitel, Antworten auf `/btw`, `/handoff`-Dokumente und `/goal`-Interviews. Gib ihm ein kleines, schnelles Modell, passe seine Persona an, um Tonfall und Länge abzustimmen, oder lösche ihn, um diese Funktionen zu deaktivieren.
+Unterhaltungstitel, Antworten auf `/btw` und `/handoff` sowie das Interview zu `/goal` laufen auf dem **Modell für kurze Aufgaben** des Arbeitsbereichs (**Einstellungen → Arbeitsbereich → Modelle**). Gib ihm ein kleines, schnelles Modell; **Automatisch** wählt eines aus dem Anbieter des Standardmodells.
 
 ## Tool-Kontext und Prompt-Caching optimieren
 
 Details dazu, warum Agenten pro Anfrage nur eine Teilmenge der Tools laden, findest du unter [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
 - **Prompt prüfen:** Klicke im Kopfbereich einer Unterhaltung auf die Anzeige der Kontextauslastung → **Mehr anzeigen** (oder führe `/context` aus). Prüfe **Tool-Definitionen** / **MCP & dynamische Tools** (direkte Menge) und **Bei Bedarf geladene Tools** (Index für verzögertes Laden; leer bei `--tool-deferral=off`).
-- **Falsche Tool-Auswahl beheben:** Öffne das Lauf-Protokoll (**Agenten → Protokolle → Ansehen**) und suche nach `[harness] loaded N deferred tool(s)`:
+- **Falsche Tool-Auswahl beheben:** öffne den Lauf auf der [Seite Läufe](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-lauf-finden), dann sein **Rohprotokoll**, und suche nach `[harness] loaded N deferred tool(s)`:
   - *Nichts protokolliert und der Agent meldet ein fehlendes Tool:* Prompt-Problem — sag ihm, er soll danach suchen.
   - *Suche protokolliert, nichts geladen:* Der Abruf hat nichts gefunden — ergänze in der Beschreibung des MCP-Tools passendere Synonym-Schlüsselwörter.
   - *Falsches Tool gewählt:* Die Beschreibungen wirken zu ähnlich — führe sie zusammen oder unterscheide sie klar.
-- **Cache-Trefferquoten hoch halten:** Prüfe **Observability → Insights → Cache-Rate**. Wechsle während einer Unterhaltung nicht das Modell oder den Reasoning-Aufwand, komprimiere eher tief als häufig und halte Zeitstempel aus statischen Anweisungen heraus.
+- **Cache-Trefferquoten hoch halten:** prüfe **Observability → Übersicht → Cache-Rate**. Wechsle das Modell oder den Aufwand nicht Turn für Turn, komprimiere eher tief als häufig und halte Zeitstempel aus statischen Anweisungen heraus.
 
 ## Verwandte Anleitungen
 
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)
 - [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 - [MCP-Clients und -Server verbinden](/de-DE/handbuch/anleitungen/mcp-server/)
 

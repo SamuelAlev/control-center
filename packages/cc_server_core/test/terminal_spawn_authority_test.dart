@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
@@ -15,18 +14,15 @@ import 'package:cc_domain/features/calendar/domain/repositories/calendar_reposit
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_repository.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
@@ -35,7 +31,6 @@ import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_re
 import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_command_buffer.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_session_port.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/project_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_link_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
@@ -52,6 +47,7 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:test/test.dart';
 
 import 'helpers/rebac_fixture.dart';
+import 'helpers/unused_workspace_defaults.dart';
 
 /// Only the server's owner opens a shell on the host outside a sandbox; for
 /// everyone else `terminal.spawn` is a sandboxed shell in the workspace's own
@@ -87,7 +83,7 @@ void main() {
 
   setUp(() async {
     // No grant is asked about: a host shell is no space's.
-    rebac = await RebacFixture.open(members: _NoMembers(), agents: _Agents());
+    rebac = await RebacFixture.open(members: _NoMembers());
     addTearDown(rebac.close);
     recorded = _Terminals();
     catalog = build(recorded);
@@ -340,6 +336,8 @@ RemoteRpcCatalog _catalog(
   RebacFixture rebac, {
   required String? serverOwnerUserId,
 }) => buildRemoteRpcCatalog(
+  runModelAvailable: (_, _) async => false,
+  workspaceDefaultRunSettings: unusedWorkspaceDefaults(),
   serverOwnerUserId: serverOwnerUserId,
   terminalSessions: terminals,
   reviewFindingStatus: _ReviewFindingStatus(),
@@ -349,7 +347,6 @@ RemoteRpcCatalog _catalog(
   messagingRepository: _Messaging(),
   workspaceRepository: _Workspaces(),
   newsfeedRepository: _Newsfeed(),
-  agentRepository: _Agents(),
   repoRepository: _Repos(),
   // No workspace databases: no space selections, so the gate exposes nothing.
   spaceRepoAccess: SpaceRepoAccess(
@@ -364,7 +361,6 @@ RemoteRpcCatalog _catalog(
   rebacEngine: rebac.engine,
   rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
-  memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),
   memoryFactRepository: _MemoryFacts(),
   memoryPolicyRepository: _MemoryPolicies(),
@@ -377,11 +373,8 @@ RemoteRpcCatalog _catalog(
   pipelineRunRepository: _PipelineRuns(),
   pipelineRepository: _Pipelines(),
   pipelineTriggerRepository: _PipelineTriggers(),
-  teamRepository: _Teams(),
-  orchestrationRepository: _Orchestrations(),
   goalRepository: _Goals(),
   approvalRepository: _Approvals(),
-  agentPresenceService: _Presence(),
   todoRepository: _Todos(),
   notificationFeedRepository: _NotificationFeed(),
   agentGoalRunRepository: _GoalRuns(),
@@ -412,8 +405,6 @@ class _Workspaces with _Unused implements WorkspaceRepository {}
 
 class _Newsfeed with _Unused implements NewsfeedRepository {}
 
-class _Agents with _Unused implements AgentRepository {}
-
 /// Nobody is a member of any workspace here.
 class _NoMembers with _Unused implements WorkspaceMembershipRepository {
   @override
@@ -424,8 +415,6 @@ class _NoMembers with _Unused implements WorkspaceMembershipRepository {
 class _Repos with _Unused implements RepoRepository {}
 
 class _MemoryDomains with _Unused implements MemoryDomainRepository {}
-
-class _MemoryGrants with _Unused implements MemoryAccessGrantRepository {}
 
 class _WorkingMemory with _Unused implements AgentWorkingMemoryRepository {}
 
@@ -451,15 +440,9 @@ class _Pipelines with _Unused implements PipelineRepository {}
 
 class _PipelineTriggers with _Unused implements PipelineTriggerRepository {}
 
-class _Teams with _Unused implements TeamRepository {}
-
-class _Orchestrations with _Unused implements OrchestrationRepository {}
-
 class _Goals with _Unused implements GoalRepository {}
 
 class _Approvals with _Unused implements ApprovalRepository {}
-
-class _Presence with _Unused implements AgentPresenceService {}
 
 class _Todos with _Unused implements TodoRepository {}
 

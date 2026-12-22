@@ -2,18 +2,18 @@
 title: MCP と内蔵エージェントツール
 description: cc_server が登録する MCP ツールと内蔵のハーネスツール、モードの許可リスト、コードモードの制限の完全なカタログです。
 slug: ja-JP/マニュアル/リファレンス/mcp-ツール
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` は、ポート `9030` の `POST /mcp` と `GET /sse` で 1 つの MCP（JSON-RPC 2.0、`2024-11-05`）レジストリを提供します（コードグラフとコードモードランナーを備えたフルサーバーでは **184 ツール**）。外部 MCP サーバーは、エージェントの実行に対してのみ、それぞれのレイヤー（`mcp__<name>__<tool>`）に表示されます（外部 MCP トークンやペアリング済みデバイスには表示されません）。
+`cc_server` は、ポート `9030` の `POST /mcp` と `GET /sse` で 1 つの MCP（JSON-RPC 2.0、`2024-11-05`）レジストリを提供します（コードグラフとコードモードランナーを備えたフルサーバーでは **179 ツール**。`repl` はエージェントの実行にのみ表示されるため、外部の MCP クライアントには 178 件が表示されます）。外部 MCP サーバーは、エージェントの実行に対してのみ、それぞれのレイヤー（`mcp__<name>__<tool>`）に表示されます（外部 MCP トークンやペアリング済みデバイスには表示されません）。
 
 すべてのワークスペース対象のツールには **`workspace_id`** が必要です（例外: `list_workspaces` とニュースフィードのツール。`search_tool_bm25` / `list_my_tools` では任意です）。
 
 ## 直接、スクリプト専用、初回使用のツール
 
 コードモード（`repl`）が利用可能な場合:
-- **直接（常に送信）:** `send_message`、`todo_write`、`search_memory`、`ask_user`、`repl`、および内蔵の `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`、`task`、そしてアクティブなモードの動詞（`add_review_node`、`confirm_review_node`、`dismiss_review_node`、`resolve_review_node`、`submit_plan`、`exit_plan_mode`、`propose_orchestration`）。
-- **スクリプトから呼び出せない（初回使用時に読み込み）:** `arm_pipeline_trigger`、`ask_agent`、`assign_ticket`、`comment_approval`、`comment_on_ticket`、`consult_agent`、`create_approval`、`create_skill`、`decide_approval`、`delegate_task`、`delegate_ticket`、`delete_pipeline`、`delete_pipeline_run`、`delete_pipeline_trigger`、`delete_schedule`、`delete_space`、`dispatch_reviewers`、`enable_pipeline`、`exit_plan_mode`、`install_skill`、`list_my_tools`、`message_agent_in_space`、`pin_skill`、`propose_orchestration`、`propose_policy`、`reassign_ticket`、`repl`、`request_peer_review`、`resume_run`、`retry_pipeline_run`、`run_playbook`、`save_pipeline`、`save_pipeline_trigger`、`save_schedule`、`search_tool_bm25`、`send_message`、`send_to_agent`、`share_space`、`start_ai_review`、`start_pipeline`、`submit_output`、`submit_plan`、`supersede_policy`、`update_skill`、加えて `create_ticket`（*with* `assignee` 付き）、および内蔵の `eval`、`task`、`checkpoint`、`rewind`、`compact`、`search_tools`、`vibe_*`。
+- **直接（常に送信）:** `send_message`、`todo_write`、`search_memory`、`ask_user`、`repl`、加えて `spawn_agent`、内蔵の `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`、そしてアクティブなモードの動詞（`add_review_node`、`confirm_review_node`、`dismiss_review_node`、`resolve_review_node`、`submit_plan`、`exit_plan_mode`。オーケストレートモードでは `agent_wait` も含みます）。
+- **スクリプトから呼び出せない（初回使用時に読み込み）:** `arm_pipeline_trigger`、`assign_ticket`、`comment_approval`、`create_approval`、`create_skill`、`decide_approval`、`delete_pipeline`、`delete_pipeline_run`、`delete_pipeline_trigger`、`delete_schedule`、`delete_space`、`dispatch_reviewers`、`enable_pipeline`、`exit_plan_mode`、`install_skill`、`list_my_tools`、`pin_skill`、`propose_policy`、`reassign_ticket`、`repl`、`resume_run`、`retry_pipeline_run`、`save_pipeline`、`save_pipeline_trigger`、`save_schedule`、`search_tool_bm25`、`send_message`、`share_space`、`start_ai_review`、`start_pipeline`、`start_ticket_with_ai`、`submit_output`、`submit_plan`、`supersede_policy`、`update_skill`、加えて `assignee` を指定した場合の `create_ticket`、および内蔵の `eval`、`checkpoint`、`rewind`、`compact`、`search_tools`。
 - **スクリプト専用:** それ以外のすべてのツール（接続された MCP サーバーを含む）。スクリプトを実行できない場合は、代わりに初回使用時に読み込まれます。
 
 ## MCP ツールのカタログ
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | 現在のモードで呼び出せるツールをキーワード検索するか、一覧表示します |
 | `repl` | `tools.<id>(args)` を呼び出す JavaScript を実行します（`code`、`description`、`timeout_ms?`、`max_output_tokens?`） |
 | `list_workspaces` | ワークスペースを一覧表示します（グローバル。`workspace_id` なし） |
-| `list_agents` | ワークスペースに登録されているエージェントを一覧表示します |
+| `list_models` | ワークスペースの実行が使えるモデルを、推論の程度の段階とともに `adapter/model` の形式で示します |
 | `list_repos` | 登録済みのリポジトリを一覧表示します（エージェントの呼び出し元には worktree のパス） |
 | `render_media` | 画像、最大 4 つの動画またはアニメーションのフレーム、または最大 4 ページの PDF をレンダリングします |
 
-### ピアメッセージング、委任、起動予約、ゴール
+### 子会話、起動予約、ゴール
 
-*（深さの上限 3、循環チェック、ペアごとのレート制限 10/分、自律性と予算の上限。）*
+子会話ツールは、呼び出し元自身の会話、その子会話、親会話にのみ作用し、会話 ID は受け取りません。子会話はタイトルで指定します。*（深さは 2、ツリーごとに停止していない子会話は 8 個、親ごとに同時実行は 4 個、メッセージは 16,384 文字、会話のペアごとに毎分 10 件まで。）*
 
 | ツール | 目的 |
 | --- | --- |
-| `send_to_agent` | 一方向のメッセージ（`woken` / `queued_behind_run` / `refused`） |
-| `ask_agent` | ピアに質問します（`mode: wait` がデフォルトで 600 秒、最大 1,800 秒。または `background`） |
-| `delegate_task` | 追跡対象の子チケットを作成し、別のエージェントに割り当てます |
-| `consult_agent` | スキルに基づいて最適なスペシャリストを追加し、ディスパッチのブリーフを送ります |
-| `agent_activity` | 起動せずに、別のエージェントの状態、ツール、メッセージを読み取ります |
+| `spawn_agent` | バックグラウンドで子会話を開始します（`title`、`task`、`adapter/model` 形式の `model?`、`effort?`、`skills?`、`read_only?`、`context?`）。その `title`、`queued` かどうか、`note` を返します。以後、子会話はタイトルで指定します。既定では呼び出し元のモデルを使います |
+| `agent_send` | 子会話をタイトルで、`all`（すべての子会話）または `parent`（親）を指定してメッセージを送ります（`to`、`text`、`expects_reply?`、`progress?`、`reply_to?`）。待機中の受信者は起動され、`progress` のメモは誰も起動しません。結果には配信ごとのタイトルと結果（`injected`、`consumed`、`woken`、`queued`、`held`）が示されます |
+| `agent_wait` | 子会話が落ち着くか、メッセージが届くまで待機します（`titles?`、`timeout_seconds` は 1〜240、既定は 120）。メッセージ、`settled` になった子会話、人が停止したために `held` になった子会話とともに終了します |
+| `agent_list` | 自分の子会話の一覧: タイトル、状態、モデル、推論の程度、依頼内容、未読メッセージ、これまでのコスト |
+| `agent_stop` | 自分の子会話を完全に停止します（`title`）。以後、その子会話はメッセージを受け取りません |
+| `agent_activity` | 起動せずに、エージェントの状態、現在のツール、最後のメッセージを読み取ります（`agent`: 子会話のタイトルまたは `parent`、もしくは `run_id`） |
 | `wake_me` | 起動予約を設定します（`in:20m`、`at:<ISO>`、`every:30m`、`cron:…`、`next`、`on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`） |
 | `list_wakes` / `cancel_wake` | このエージェントの予定、ウォッチ、保留中の起動を一覧表示またはキャンセルします |
 | `goal_status` / `complete_goal` | 有効なゴールの状態を読み取るか、検証のために完了の主張を送信します |
+
+### スペースのメモリ
+
+自分のスペースに対してのみ動作します。書き込みは、スペースのガードレールの下でのワークスペースの変更になります。
+
+| ツール | 目的 |
+| --- | --- |
+| `read_space_memory` | 改訂番号付きのメモリの全文と、その添付 |
+| `update_space_memory` | テキストに追記するか置き換えます（`mode`、`text`、`expected_revision`。置き換えでは必須） |
+| `attach_to_space_memory` / `detach_from_space_memory` | チケットまたはドキュメントを添付または取り外します（最大 20 件） |
 
 ### スキル、プラン、アーティファクト、ドキュメント
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | ワークスペースのスキルを一覧表示するか、Markdown から作成します |
 | `install_skill` / `update_skill` | GitHub のスキルを固定された ref にインストール / 更新します（スキャンによるゲートあり） |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | 更新を確認し、ハッシュを検証するか、ローカルのスキルを `skills-lock.json` に固定します |
-| `submit_plan` | プランモードの成果物（Plan Studio の `PlanDocument`） |
-| `create_playbook` / `run_playbook` | パラメータ化された `{{param}}` のプランテンプレートを保存またはインスタンス化します |
+| `submit_plan` | プランモードの成果物: 人が承認、修正、または却下する、会話内のプラン |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | リッチなブロックのアーティファクトを公開、改訂、または読み取ります |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | エージェントと共有されたワークスペースのドキュメントやキャンバスにアクセスします（`edit_document` には `base_revision_id` が必要です） |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 実行している人が開けるワークスペースのドキュメントやキャンバスにアクセスします（`edit_document` には `base_revision_id` が必要です） |
 
 ### プルリクエスト、スタック、メッセージング
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 リクエストしたメンバーとして動作します（所有者のいない実行では拒否されます）。削除と自動化の変更には、毎回必ず確認が求められます（`controlPlaneDelete` / `automationChange`）。
 
 - **スペースと会話:** `get_space` *（読み取り）*、`create_space`、`update_space`、`share_space`、`delete_space` *（常に確認）*、`create_conversation`、`update_conversation`。
-- **実行:** `list_runs` *（読み取り）*、`stop_run`、`pause_run` *（内蔵のみ）*、`resume_run`、`message_agent_in_space`。
+- **実行:** `list_runs` *（読み取り）*、`stop_run`、`pause_run` *（内蔵のみ）*、`resume_run`。
+- **チケット:** `start_ticket_with_ai`（ワークスペースの既定のモデルで、チケットのスペースに会話を開きます）。
 - **パイプライン:** `list_pipelines`、`get_pipeline`、`validate_pipeline` *（読み取り）*、`save_pipeline`、`enable_pipeline`、`save_pipeline_trigger`、`arm_pipeline_trigger` *（常に確認）*、`disable_pipeline`、`disarm_pipeline_trigger`、`cancel_pipeline_run`、`delete_pipeline`、`delete_pipeline_trigger`、`delete_pipeline_run` *（常に確認）*、`list_pipeline_runs`、`get_pipeline_run` *（読み取り）*、`start_pipeline`、`retry_pipeline_run`。
 - **スケジュール:** `list_schedules` *（読み取り）*、`save_schedule` *（常に確認）*、`pause_schedule`、`delete_schedule` *（常に確認）*。
 - **ナビゲーション:** `show_in_app`（エンティティまたは設定ページをアプリ内のリンクに解決します）。
 
 ### レビュー、メモリ、ガバナンス、コードグラフ
 
-- **レビュー:** `start_ai_review`、`add_review_node`、`confirm_review_node`、`resolve_review_node`、`dismiss_review_node`、`request_peer_review`、`dispatch_reviewers`、`submit_reviewer_verdict`、`finalize_review`、`set_cohort_summary`、`add_review_diagram`、`publish_review_to_github`。
+- **レビュー:** `start_ai_review`、`add_review_node`、`confirm_review_node`、`resolve_review_node`、`dismiss_review_node`、`dispatch_reviewers`、`submit_reviewer_verdict`、`finalize_review`、`set_cohort_summary`、`add_review_diagram`、`publish_review_to_github`。
 - **メモリ:** `search_memory`、`propose_fact`、`supersede_fact`、`propose_policy`、`supersede_policy`、`list_policies`、`list_memory_domains`、`record_observation`、`get_my_notes`、`update_my_notes`、`remember`、`consolidate_memory`、`harmonize_memory`、`list_memory_conflicts`。
-- **ガバナンス:** `create_goal`、`list_goals`、`update_goal_progress`、`create_approval`、`list_approvals`、`decide_approval`、`comment_approval`、`exit_plan_mode`、`agent_heartbeat`、`list_runtime_health`、`list_agent_presence`、`get_org_chart`、`create_work_product`、`save_work_product_revision`、`list_work_products`、`get_work_product`。
+- **ガバナンス:** `create_goal`、`list_goals`、`update_goal_progress`、`create_approval`、`list_approvals`、`decide_approval`、`comment_approval`、`exit_plan_mode`、`create_work_product`、`save_work_product_revision`、`list_work_products`、`get_work_product`。
 - **コードグラフ（20 言語）:** `search_code`、`code_symbol`、`code_callers`、`code_callees`、`code_impact`。
 
-### チケット、パイプライン、オーケストレーション、ニュースフィード、環境、リグ
+### チケット、パイプライン、ニュースフィード、環境、リグ
 
-- **チケット:** `create_ticket`、`get_ticket`、`list_tickets`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`add_ticket_collaborator`、`comment_on_ticket`、`close_ticket`、`fail_ticket`、`delegate_ticket`、`ticket_pr_link`、`ticket_relation`、`list_ticket_relations`。
-- **チームとパイプライン:** `record_team_activity`、`preview_trigger`、`submit_output`。
-- **オーケストレーション:** `propose_orchestration`。
+- **チケット:** `create_ticket`、`get_ticket`、`list_tickets`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`add_ticket_collaborator`、`comment_on_ticket`、`close_ticket`、`fail_ticket`、`ticket_pr_link`、`ticket_relation`、`list_ticket_relations`。
+- **パイプライン:** `preview_trigger`、`submit_output`。
 - **ニュースフィード（グローバル）:** `list_feeds`、`list_articles`、`get_article`、`set_article_read`、`set_article_saved`、`refresh_feeds`。
 - **環境（エージェントの実行のみ）:** `environment_status`、`environment_logs`、`environment_up`、`environment_down`、`environment_restart`、`environment_reset`、`environment_destroy`、`environment_exec`、`environment_run_task`、`environment_launch_app`、`environment_stop_app`、`app_use`。
 - **リグ（エージェントの実行のみ）:** `computer_use`、`browser_use`、`mobile_use`、`ios_use`、`rig_list`、`rig_open`、`rig_open_device`、`rig_park`、`rig_resume`、`rig_exec`、`rig_files`、`rig_ports`、`rig_record`、`rig_close`。
 
 ### モードのゲートと承認
 
-- **`chat`:** すべてのツール。**`plan`:** 読み取り専用 + メモリ / アーティファクト / ドキュメント / コードグラフ / 起動予約 / `submit_plan` / `exit_plan_mode` / `environment_status` / `environment_logs`。**`review`:** レビュー + 通信 + 読み取り + チケットの動詞すべて + `environment_status` / `environment_logs`。**`orchestrate`:** 読み取りと調査 + `propose_orchestration`、`create_playbook`、`run_playbook`。
+- **`chat`:** すべてのツール。**`plan`:** 読み取り専用 + メモリ / アーティファクト / ドキュメント / コードグラフ / 起動予約 / `submit_plan` / `exit_plan_mode` / `environment_status` / `environment_logs`。**`review`:** レビュー + 通信 + 読み取り + チケットの動詞すべて + `environment_status` / `environment_logs`。**`orchestrate`:** 読み取りと調査、メモリ、コードグラフ、子会話ツール（`spawn_agent`、`agent_send`、`agent_wait`、`agent_list`、`agent_stop`、`agent_activity`）、`send_message`（自分の会話への送信）、そしてすべてのモードが持つ実行ツール（`ask_user`、`todo_write`、`repl`、`wake_me`、`list_wakes`、`cancel_wake`）。ファイルを書き込む、コマンドを実行する、チケットを変更するツールはありません。
 - **明示的な `requiresApproval` ツール:** `create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
-- **対応するツールがないもの:** エージェントの採用・編集・解雇、ワークスペースの作成、プロジェクトの管理、診断（`doctor`）、カレンダー、ミーティング、文字起こしの読み取り。
+- **対応するツールがないもの:** ワークスペースの作成、プロジェクトの管理、診断（`doctor`）、カレンダー、ミーティング、文字起こしの読み取り。
 
 ## 内蔵エージェントツール（ハーネスのみ）
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle`（同時に実行できるバックグラウンドコマンドは最大 4 つ） | スクリプトのみ |
 | `read_output` | `read` | `handle`、`offset`、`limit` | 直接 |
 | `web_fetch` / `web_search` | `exec` | `url` / `query`（ネットワークポリシーに従います） | スクリプトのみ |
-| `task` | `read` | `description`、`label`、`subagent_type`、`model`、`effort` | 直接 |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus`（1,000 文字以内） | 初回使用時 |
 | `search_tools` | `read` | `query`、`limit`（一致したスキーマを読み込みます） | 直接（遅延読み込みのツールがある場合） |
 | `lsp` | `read` | `action`（`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`）、`file`、`line`、`symbol`、`query` | スクリプトのみ |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`、`rewrite`、`path`、`language`、`max_results`、`edit_id`、`action`（`accept`\|`discard`） | スクリプトのみ |
 | `debug` | `exec` | `op`（`adapters`、`status`、`breakpoints`、`launch`、`attach`、`continue`、`pause`、`step_over/in/out`、`threads`、`stack`、`scopes`、`variables`、`evaluate`、`output`、`terminate`）。アダプター: `dart`、`debugpy`、`lldb`、`delve` | スクリプトのみ |
 | `eval` | `exec` | `code`、`description`、`language`（`python`\|`javascript`）、`reset`（セルあたり最大 4 画像） | 初回使用時 |
-| `vibe_*` | `read` | `vibe_spawn`、`vibe_send`、`vibe_wait`、`vibe_kill`、`vibe_list`（`tier`: `fast`\|`good`） | 直接（vibe モード） |
 
 ### コードモード（`repl`）の上限
 

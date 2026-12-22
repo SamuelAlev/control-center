@@ -1,0 +1,76 @@
+---
+title: Velg modell og resonneringsinnsats
+description: Velg modellen og resonneringsinnsatsen en samtale kjører på, endre dem midt i en samtale, og sett arbeidsområdets standard og modellen for korte oppgaver.
+slug: nb-NO/handbok/slik-gjor-du/velg-modell
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Hver samtale kjører på én **modell** og ett nivå av **resonneringsinnsats**. Modellen kommer fra en tilkoblet leverandør og kjører i et kjørefelt (**Control Center (innebygd)** eller **Claude Code**); resonneringsinnsatsen er ett av nivåene modellen godtar. Instruksjoner kommer fra meldingene dine, områdets minne og arbeidsområdets ferdigheter.
+
+## Før du begynner
+
+- Koble til en modellleverandør under **Innstillinger → Server → Modellleverandører**, eller installer Claude Code-CLI-en på serverens maskin. Se [Modellleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/).
+- Modelllisten viser bare modeller fra leverandører som arbeidsområdet tillater.
+
+## Når ingen modell kan kjøre ennå
+
+Du kan åpne en samtale og skrive en melding før noen modell kan kjøre i arbeidsområdet, men ingen agent kan svare på den ennå. Mens serveren ikke lister opp noen modell for arbeidsområdet (ingen leverandør er koblet til, CLI-en for Claude Code er ikke installert på serveren, eller ingen modell er tillatt for arbeidsområdet), gjelder dette:
+
+- Et varsel over skriveboksen sier det, og modellbrikken viser **Logg inn hos en leverandør**.
+- Sendeknappen er av. Utkastet ditt blir værende.
+- Servereieren kan klikke på modellbrikken eller **Åpne leverandører** for å gå til **Innstillinger → Server → Modellleverandører** og logge inn der.
+- Alle andre ser **Ingen modell tilgjengelig** og blir bedt om å få servereieren til å logge inn hos en leverandør, siden bare servereieren kan koble til leverandører.
+- Varselet forsvinner av seg selv, uten omstart, så snart en modell er listet: når du kommer tilbake fra Innstillinger, når du bytter tilbake til appen, eller når du klikker på **Sjekk på nytt**.
+
+På telefonen nevner det samme varselet nettsiden eller skrivebordet der du må logge inn, fordi telefonen ikke har en leverandørside, og tilbyr **Prøv igjen**.
+
+Hvis serveren ikke kan lese en leverandørs modelliste akkurat nå, sier varselet i stedet at listen ikke kunne leses. Ingenting blir blokkert da: du kan fortsatt sende, og **Sjekk på nytt** (eller **Prøv på nytt** i **Modell og resonneringsinnsats**) leser listen på nytt.
+
+Claude Code viser modellene CLI-en på serveren rapporterer. Hvis serveren ikke kan lese den listen (CLI-en svarer ikke på den), tilbyr Claude Code sine modellfamilier (Opus, Sonnet, Haiku og Fable) uten resonneringsinnsats-nivåer. En Claude Code-modell som allerede er satt på en samtale eller som standard, forblir i bruk, og selve kjøringen viser om Claude Code kan kjøre den. **Modell og resonneringsinnsats** sier da under listen at den ikke kunne lese modellene til Claude Code, med **Prøv på nytt** for å lese dem igjen. Listen leses også på nytt når du åpner **Modell og resonneringsinnsats** eller bytter tilbake til appen, slik at den viser de faktiske modellene når CLI-en svarer (for eksempel etter at du har logget inn).
+
+## Velg modellen for en samtale
+
+1. I verktøylinjen i skriveboksen klikker du på modellbrikken ved siden av modusvelgeren.
+2. I **Modell og resonneringsinnsats** søker du i listen eller blar gjennom den. Modellene er gruppert etter kjørefelt.
+3. Flytt skyvebryteren for **Resonneringsinnsats**. Den viser nivåene for den markerte modellen og er skjult for en modell uten nivåer.
+4. Trykk `Enter` eller klikk **Bruk**.
+
+Velg **Bruk arbeidsområdets standard** for å fjerne samtalens eget valg og følge arbeidsområdets standard i stedet. Den tilbys ikke når serveren ikke kan kjøre standarden.
+
+En ny samtale starter på den siste modellen du valgte i dette arbeidsområdet, eller på arbeidsområdets standard hvis du ikke har valgt en. Finnes ingen av dem, åpnes **Modell og resonneringsinnsats** først når du sender, og utkastet ditt beholdes; send meldingen på nytt etter at du har valgt. En modell du valgte tidligere, og som arbeidsområdet ikke lenger kan kjøre (leverandøren er koblet fra, eller leverandøren har sluttet å liste den), blir glemt i stedet for å bli sendt. Hvis en melding, en ny tråd eller overføringen til **Spør KI** fra en pull-konflikt blir avvist fordi arbeidsområdet ikke lenger kan kjøre modellen sin, sier Control Center fra om det og åpner **Modell og resonneringsinnsats**, slik at du kan velge en annen og fortsette. Når samtalen ikke har en egen modell, og arbeidsområdets standard er den denne serveren ikke kan kjøre (for eksempel fordi lanen ikke er installert på serveren), sier meldingen at standarden ikke kan kjøres, og **Modell og resonneringsinnsats** åpnes uten **Bruk arbeidsområdets standard**. En sending som avvises igjen etter at du har valgt, sier hvorfor. **Prøv på nytt** på en mislykket tur avvises på samme måte når denne serveren ikke kan kjøre samtalens modell (eller standarden den faller tilbake til), og det står der; velg en annen modell med brikken, og prøv deretter på nytt.
+
+## Endre modellen midt i en samtale
+
+Åpne brikken og velg en annen modell når som helst. Endringen gjelder fra neste kjøring; en kjøring som allerede strømmer, beholder modellen den startet med.
+
+- **Samme kjørefelt:** neste kjøring fortsetter samtalens økt.
+- **Annet kjørefelt** (innebygd til Claude Code eller tilbake): neste kjøring starter en ny økt og får i stedet den nylige samtalehistorikken (opptil 50 000 tegn).
+
+Alle som kan skrive i området, kan endre en samtales modell. Underordnede samtaler starter på overordnet samtales modell, med mindre agenten velger en annen for dem; se [Arbeid med underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/).
+
+:::tip[Hold prompt-cachene varme]
+Hver bytte av modell eller resonneringsinnsats starter en kald cache. Bytt når oppgaven endrer seg, ikke fra tur til tur.
+:::
+
+## Sett arbeidsområdets standard og modellen for korte oppgaver
+
+Åpne **Innstillinger → Arbeidsområde → Modeller**. Bare arbeidsområdeadministratorer kan endre disse.
+
+- **Standardmodell:** hva en samtale, pipeline-node eller tidsplan som ikke oppgir noen modell, kjører på. Et nytt arbeidsområde starter på en modell serveren kan kjøre når arbeidsområdet opprettes (for eksempel en Claude Code-modell, hvis CLI-en er installert på det tidspunktet). Hvis ingen modell kan kjøre ennå, har arbeidsområdet ingen standard før den første modellen noen velger for en samtale på øverste nivå; det valget blir standarden, og en kort melding sier det og hvor du endrer det. Et valg fra en lane hvis liste ikke kunne leses (for eksempel modellfamiliene til Claude Code) kjører, men blir aldri standarden. Et senere valg erstatter den aldri, og et valg for en tråd eller en underordnet samtale setter den aldri. Aktivitetsloggen registrerer at medlemmets valg ble arbeidsområdets standard. Endre den her. Uten standard blir en kjøring som ikke oppgir noen modell avvist (en planlagt kjøring som hoppes over og en avvist sending sier begge det), helt til noen velger en.
+- **Modell for korte oppgaver:** samtaletitler, svar på `/btw` og `/handoff`, og `/goal`-intervjuet. **Automatisk** velger en rask modell fra standardmodellens leverandør. Uten standard og uten modell for korte oppgaver er disse funksjonene slått av.
+- **Månedlig budsjett:** det mest arbeidsområdets kjøringer kan koste i en måned; se [Sett et månedlig budsjett for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#sett-et-månedlig-budsjett-for-arbeidsområdet).
+
+## Sjekk hvilken modell en kjøring brukte
+
+Åpne **Observabilitet → Kjøringer** (eller **Agentkjøringer** i kommandopaletten). Hver kjøring viser modellen den kjørte på; filtrer etter **Modell** for å sammenligne. Se [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#finn-en-kjøring).
+
+## Relaterte veiledninger
+
+- [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/)
+- [Arbeid med underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+
+## Beslektede konsepter
+
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)

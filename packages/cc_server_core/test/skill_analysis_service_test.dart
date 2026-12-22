@@ -1,7 +1,3 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -16,7 +12,6 @@ import 'package:cc_domain/features/skills/domain/scanner/installed_skill_status.
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
 import 'package:cc_server_core/src/skill_analysis_run_reporter.dart';
 import 'package:cc_server_core/src/skill_analysis_service.dart';
-import 'package:cc_server_core/src/skill_quarantine_guard.dart';
 import 'package:test/test.dart';
 
 /// The skills antivirus as a pipeline run (PRD 23 §2/§6): the service runs
@@ -25,25 +20,16 @@ import 'package:test/test.dart';
 /// switch and a one-active-per-workspace dedup.
 void main() {
   late _FakeBundles bundles;
-  late _FakeAgents agents;
-  late _FakeFs fs;
   late _FakePipelines pipelines;
   late _FakeRunRepo runs;
 
   setUp(() {
     bundles = _FakeBundles();
-    agents = _FakeAgents();
-    fs = _FakeFs();
     pipelines = _FakePipelines();
     runs = _FakeRunRepo();
   });
 
   SkillAnalysisService buildService() {
-    final guard = SkillQuarantineGuard(
-      agents: agents,
-      bundles: bundles,
-      filesystem: fs,
-    );
     final reporter = SkillAnalysisRunReporter(
       runs,
       pipelines,
@@ -52,7 +38,6 @@ void main() {
     );
     return SkillAnalysisService(
       bundles: bundles,
-      quarantineGuard: guard,
       reporter: reporter,
       pipelines: pipelines,
       runs: runs,
@@ -70,19 +55,6 @@ void main() {
       expect(outcome.passCount, 1);
       expect(outcome.warnCount, 1);
       expect(outcome.quarantineCount, 1);
-    });
-
-    test('a quarantined skill is detached from its agents', () async {
-      bundles.installed = ['bad'];
-      bundles.verdicts['bad'] = SkillScanVerdict.quarantine;
-      agents.seed([
-        _agent('1', 'ceo', const ['bad']),
-        _agent('2', 'dev', const ['ok']),
-      ]);
-      final outcome = await buildService().analyze(workspaceId: 'ws');
-      expect(outcome.results.single.detachedAgents, ['ceo']);
-      // Only the affected agent is re-synced, with its FULL attachment list.
-      expect(fs.syncCalls.map((c) => c.$2), ['ceo']);
     });
 
     test('one skill scan failure never aborts the pass', () async {
@@ -247,16 +219,6 @@ void main() {
   });
 }
 
-Agent _agent(String id, String name, List<String> skills) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/agents/$name.md',
-  workspaceId: 'ws',
-  skills: AgentSkills(skills),
-  createdAt: DateTime(2026, 1, 1),
-);
-
 /// Fake bundle port: fixed installed list + per-slug verdicts. Models the
 /// real service's quarantine semantics: a quarantined scan pins the verdict
 /// into the lock (that is what enforcement reads).
@@ -310,35 +272,6 @@ class _FakeBundles implements SkillBundlePort {
   @override
   Future<SkillLock> readLock(String workspaceId) async =>
       SkillLock(skills: Map.of(_lock));
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeAgents implements AgentRepository {
-  final List<Agent> _agents = [];
-
-  void seed(List<Agent> list) => _agents.addAll(list);
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(List.of(_agents));
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeFs implements WorkspaceFilesystemPort {
-  final List<(String, String, List<String>)> syncCalls = [];
-
-  @override
-  Future<void> syncAgentSkillLinks(
-    String workspaceId,
-    String agentSlug,
-    List<String> skillSlugs,
-  ) async {
-    syncCalls.add((workspaceId, agentSlug, List.of(skillSlugs)));
-  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

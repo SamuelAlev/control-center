@@ -2,6 +2,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_strip.dart';
+import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_visuals.dart';
 import 'package:control_center/features/messaging/providers/ide_sidebar_prefs_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -396,10 +397,12 @@ void main() {
         },
       );
 
-      // A list saved before the Environment view existed starts it pinned.
+      // A list saved before the Environment and Memory views existed starts
+      // them pinned.
       expect(container.read(ideSidebarPinsProvider), {
         IdeSidebarView.general,
         IdeSidebarView.environment,
+        IdeSidebarView.memory,
       });
       expect(tester.takeException(), isNull);
     });
@@ -420,7 +423,10 @@ void main() {
           .toggle(IdeSidebarView.environment);
       container.invalidate(ideSidebarPinsProvider);
 
-      expect(container.read(ideSidebarPinsProvider), {IdeSidebarView.general});
+      expect(container.read(ideSidebarPinsProvider), {
+        IdeSidebarView.general,
+        IdeSidebarView.memory,
+      });
     });
   });
 }

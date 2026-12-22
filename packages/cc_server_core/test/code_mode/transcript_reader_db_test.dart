@@ -424,23 +424,10 @@ void main() {
     setUp(() async {
       final db = dbs.of('ws-1');
       await db
-          .into(db.agentsTable)
-          .insert(
-            AgentsTableCompanion.insert(
-              id: 'agent-1',
-              name: 'ceo',
-              title: 'CEO',
-              agentMdPath: '/agents/ceo.md',
-              workspaceId: 'ws-1',
-              skills: 'dart',
-            ),
-          );
-      await db
           .into(db.agentRunLogsTable)
           .insert(
             AgentRunLogsTableCompanion.insert(
               id: 'child-1',
-              agentId: 'agent-1',
               workspaceId: 'ws-1',
               startedAt: Value(t0),
               status: const Value('running'),

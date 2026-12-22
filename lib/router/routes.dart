@@ -386,9 +386,9 @@ String uriWithCursor(Uri current, String? cursor) {
   return current.replace(queryParameters: params).toString();
 }
 
-/// Settings → Workspace → Agents (registered agent identities).
-String settingsAgentsRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/workspace/agents';
+/// Settings → Workspace → Models (the default model and the short-task model).
+String settingsModelsRoute(String workspaceId) =>
+    '/workspaces/$workspaceId/settings/workspace/models';
 
 /// Settings → Workspace → Repositories.
 String settingsReposRoute(String workspaceId) =>
@@ -440,6 +440,11 @@ String settingsSsoRoute(String workspaceId) =>
 
 /// Query on [settingsAdaptersRoute] that opens one runner's detail pane.
 const settingsAdapterQueryParam = 'adapter';
+
+/// Where [settingsAdaptersRoute] opens to list the model providers
+/// (`?section=`, see [settingsSectionRoute]): where a server owner signs in
+/// to one. Not a search subject of its own; the page is one subject.
+const settingsProvidersSection = 'providers';
 
 /// Settings → Server → Model providers & adapters.
 ///
@@ -525,14 +530,13 @@ String observabilityRoute(String workspaceId) =>
 /// Observability → Code executions: the scripts a workspace's runs ran,
 /// newest first.
 ///
-/// [runId], [conversationId] and [agentId] scope the list to one run,
-/// conversation or agent; [statuses] (wire names) narrows it by outcome. They
+/// [runId] and [conversationId] scope the list to one run or
+/// conversation; [statuses] (wire names) narrows it by outcome. They
 /// ride as query parameters so a scoped list is a URL like any other.
 String codeExecutionsRoute(
   String workspaceId, {
   String? runId,
   String? conversationId,
-  String? agentId,
   Iterable<String> statuses = const [],
 }) {
   final base = '/workspaces/$workspaceId/observability/code-executions';
@@ -540,8 +544,6 @@ String codeExecutionsRoute(
     if (runId != null && runId.isNotEmpty) codeExecutionsRunParam: runId,
     if (conversationId != null && conversationId.isNotEmpty)
       codeExecutionsConversationParam: conversationId,
-    if (agentId != null && agentId.isNotEmpty)
-      codeExecutionsAgentParam: agentId,
     if (statuses.isNotEmpty) codeExecutionsStatusParam: statuses.join(','),
   };
   return query.isEmpty
@@ -554,9 +556,6 @@ const String codeExecutionsRunParam = 'run';
 
 /// The query parameter scoping [codeExecutionsRoute] to one conversation.
 const String codeExecutionsConversationParam = 'conversation';
-
-/// The query parameter scoping [codeExecutionsRoute] to one agent.
-const String codeExecutionsAgentParam = 'agent';
 
 /// The query parameter narrowing [codeExecutionsRoute] to some outcomes, as
 /// comma-separated wire names.
@@ -573,6 +572,58 @@ String codeExecutionRoute(String workspaceId, String executionId) =>
 
 /// The go_router parameter of [codeExecutionRoute]'s pattern.
 const String codeExecutionIdParam = ':executionId';
+
+/// Observability → Runs: every agent run of a workspace, newest first.
+///
+/// [spaceId], [conversationId], [childOf] (the runs of that conversation's
+/// child conversations), [role] (`agent` or `checker`), [model]
+/// (`adapter/model`), [status] and [endReason] (wire names) narrow the list.
+/// They ride as query parameters so a filtered list is a URL like any other.
+String runsRoute(
+  String workspaceId, {
+  String? spaceId,
+  String? conversationId,
+  String? childOf,
+  String? role,
+  String? model,
+  String? status,
+  String? endReason,
+}) {
+  final base = '/workspaces/$workspaceId/observability/runs';
+  final query = <String, String>{
+    for (final (key, value) in [
+      (runsSpaceParam, spaceId),
+      (runsConversationParam, conversationId),
+      (runsChildOfParam, childOf),
+      (runsRoleParam, role),
+      (runsModelParam, model),
+      (runsStatusParam, status),
+      (runsEndReasonParam, endReason),
+    ])
+      if (value != null && value.isNotEmpty) key: value,
+  };
+  return query.isEmpty
+      ? base
+      : Uri(path: base, queryParameters: query).toString();
+}
+
+/// The query parameters of [runsRoute].
+const String runsSpaceParam = 'space',
+    runsConversationParam = 'conversation',
+    runsChildOfParam = 'child_of',
+    runsRoleParam = 'role',
+    runsModelParam = 'model',
+    runsStatusParam = 'status',
+    runsEndReasonParam = 'ended';
+
+/// Observability → Runs → one run: its transcript, error, raw log, cost and
+/// the runs it started. The run id is one encoded path segment.
+String runRoute(String workspaceId, String runId) =>
+    '/workspaces/$workspaceId/observability/runs/'
+    '${runId == runIdParam ? runId : Uri.encodeComponent(runId)}';
+
+/// The go_router parameter of [runRoute]'s pattern.
+const String runIdParam = ':runId';
 
 /// GitHub user profile screen.
 String userProfileRoute(String workspaceId, String login) =>
@@ -604,13 +655,6 @@ String settingsPipelinesRoute(String workspaceId) =>
 /// Pipeline editor (drag-and-drop canvas) for a specific pipeline.
 String pipelineEditorRoute(String workspaceId, String pipelineId) =>
     '/workspaces/$workspaceId/settings/pipelines/$pipelineId';
-
-/// Plan Studio hub — active plans, plan documents and playbooks.
-String plansRoute(String workspaceId) => '/workspaces/$workspaceId/plans';
-
-/// Plan Studio for one plan. [kind] is `orchestration` or `document`; [id] is the orchestration or plan-document id.
-String planStudioRoute(String workspaceId, String kind, String id) =>
-    '/workspaces/$workspaceId/plans/$kind/$id';
 
 /// Memory (knowledge) screen: facts, policies and the knowledge graph. Lives
 /// under `/settings` so the settings sub-sidebar stays mounted.

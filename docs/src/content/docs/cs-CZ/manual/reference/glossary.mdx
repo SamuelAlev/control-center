@@ -2,7 +2,7 @@
 title: Slovník
 description: Srozumitelné definice klíčových pojmů, které se v Control Center používají.
 slug: cs-CZ/prirucka/referencni-prirucka/slovnik
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Pracovní prostor", "Izolovaná oblast projektu s vlastní databází pro agenty, repozitáře, prostory, dokumenty, tickety, paměť a pipeline. Adresy v aplikaci začínají /workspaces/<id>."],
+["Pracovní prostor", "Izolovaná oblast projektu s vlastní databází pro repozitáře, prostory, dokumenty, tickety, paměť a pipeline. Adresy v aplikaci začínají /workspaces/<id>."],
 ["Vlastník serveru", "Osoba, která server jako první nastavila. Jen ona vytváří pracovní prostory a jen ona schvaluje nebo spouští provádění na hostiteli mimo sandbox (na rozdíl od správce pracovního prostoru)."],
 ["Role v pracovním prostoru", "Úroveň oprávnění člena v pracovním prostoru: vlastník, správce, člen, divák nebo host."],
 ["Oprávnění k repozitáři", "Přístup ke každému repozitáři v pracovním prostoru: žádný, čtení, revize nebo zápis. Kód dál vyžaduje přístup pro čtení přes vaše vlastní přihlášení k hostiteli kódu."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Podpisový klíč commitů", "SSH podpisový klíč vygenerovaný a uchovávaný na serveru v Nastavení → Vy → Commity, kterým podepisujete své commity na GitHubu nebo GitLabu."],
 ["Prostor", "Místo, kde lidé a agenti spolupracují na jednom tématu a sdílejí izolované kopie repozitářů napříč svými konverzacemi."],
 ["Složka v postranním panelu", "Složka pracovního prostoru, která seskupuje prostory v postranním panelu. Je soukromá, dokud není sdílena; role složky přecházejí na zařazené prostory."],
-["Konverzace", "Jeden proud zpráv uvnitř prostoru s vlastní historií a režimem."],
+["Konverzace", "Jeden proud zpráv uvnitř prostoru s vlastní historií, režimem a jedním agentem. Může mít podřízené konverzace."],
 ["Vlákno", "Nevnořená konverzace ukotvená k jedné zprávě jiné konverzace, která začíná s čerstvým kontextem agenta."],
-["Režim", "Chování pro jednotlivou konverzaci: Agent (zápis), Plán (jen čtení), Orchestrace (jen čtení), nebo Kontrola nastavená systémem (jen čtení)."],
-["Dokument", "Stránka v Markdownu s podstránkami, historií a živými úpravami. Je soukromá, dokud ji nesdílíte s lidmi, agenty nebo pracovním prostorem."],
+["Režim", "Chování pro jednotlivou konverzaci: Agent (zápis), Plán (jen čtení, končí plánem, který schvaluješ), Orchestrace (rozděluje práci na podřízené konverzace, sama nic neupravuje), nebo systémem nastavená Kontrola (jen čtení)."],
+["Dokument", "Stránka v Markdownu s podstránkami, historií a živými úpravami. Je soukromá, dokud ji nesdílíš s lidmi nebo pracovním prostorem."],
 ["Plátno", "Tabulový dokument pro tvary, šipky, kresby, vložená média a text, sdílený stejně jako každý jiný dokument."],
 ["Sledovat, řídit a převzít", "Sledovat zrcadlí obrazovku kolegy. Řídit zařazuje pokyny pro běžícího agenta do fronty. Převzít pozastaví běhy, abyste mohli bezpečně upravit pracovní strom."],
-["Agent", "AI pracovník uvnitř jednoho pracovního prostoru se jménem, pokyny, dovednostmi, adaptérem a modelem."],
-["Adaptér", "Runner, který provádí agenta: Control Center (built-in), nebo Claude Code."],
+["Agent", "Model pracující v jedné konverzaci. Konverzace má jednoho agenta a každou zprávu, kterou v ní osoba napíše, dostane právě on."],
+["Podřízená konverzace", "Konverzace, kterou agent jiné konverzace založil pro část úkolu; má vlastní název, zadání, model a historii. Je vnořená pod svým rodičem a po dokončení se hlásí zpět."],
+["Kontrolor", "Běh jen pro čtení v konverzaci, kterou kontroluje, s novou historií; zkoumá tvrzení cíle nebo práci agenta."],
+["Model a úsilí", "Model, na kterém konverzace běží, a jak usilovně uvažuje. Nastavuje se pro každou konverzaci v poli pro zprávy, s výchozím nastavením pracovního prostoru."],
+["Adaptér", "Adaptér, na kterém model běží: Control Center (built-in), nebo Claude Code."],
 ["Fond účtů", "Více přihlášení k jednomu poskytovateli nebo ke Claude Code, mezi nimiž se střídá: připnuto, kruhově, nebo jeden po druhém."],
-["Dovednost", "Opakovaně použitelný balík instrukcí, který se při instalaci z GitHubu prověří a připne ke commitu (nebo se načte ze složky dovedností v repozitáři)."],
-["Tým", "Pojmenovaná skupina agentů s vedoucím. Tickety přiřazené týmu probouzejí jeho vedoucího."],
-["Běh", "Jedno provedení agenta od zadání až po konec, s vlastním přepisem, logem a cenou."],
+["Dovednost", "Opakovaně použitelný balík instrukcí: nainstalovaný pro pracovní prostor z GitHubu (prověřený a připnutý ke commitu), nebo dodaný ve složce dovedností v repozitáři."],
+["Běh", "Jedno provedení agenta od zadání až po konec, s vlastním přepisem, logem a cenou, uvedené na stránce Běhy."],
 ["Probuzení", "Trvalý požadavek v databázi na spuštění nebo pokračování běhu agenta v určitý čas nebo při události; přežívá restart serveru."],
 ["Plán", "Pravidlo, které probouzí agenta v intervalu, podle cronu, v daný čas nebo s vlastním zpožděním, s limity běhů a nákladů."],
 ["Sledování", "Pravidlo, které probudí agenta, když se aktualizuje kontrola, revize nebo sloučení PR, úloha prostředí, ticket nebo běh pipeline."],
 ["Cíl", "Práce, na které agent pracuje napříč omezenými běhy, dokud kontroly a revize neověří, že je hotová, nebo ji neuzavře osoba."],
-["Dotaz", "Sledovaná otázka mezi peer agenty v Obecné → Dotazy; jednou probudí agenta, který se ptal, s výsledkem."],
+["Report", "Finální odpověď podřízené konverzace na práci, kterou jí zadal její rodič; doručí se rodiči a probudí jeho agenta."],
 ["Návrh vylepšení", "Navržená úprava paměti, politiky, poznámky agenta nebo dovednosti, vytvořená po ověřeném cíli nebo příkazem /refine. Vyžaduje přijetí člověkem."],
-["Paměť", "Znalosti v rozsahu pracovního prostoru: vyhledatelná fakta, aktivní politiky vkládané vždy a soukromé pracovní poznámky agentů."],
-["Plan Studio", "Vizuální editor grafů pro kontrolu, odhad, porovnávání, úpravy a schvalování plánů a playbooků."],
-["Orchestrace", "Velký cíl rozdělený na role, dílčí tickety a krok syntézy. Schválení jej deterministicky převede na pipeline."],
+["Paměť", "Znalosti v rozsahu pracovního prostoru: vyhledatelná fakta, aktivní politiky vkládané vždy a pracovní poznámky každé konverzace."],
+["Paměť prostoru", "Markdown text prostoru spolu s připojenými tickety a dokumenty, který čte každý běh v prostoru."],
+["Plán", "Výsledek konverzace v režimu Plán: cíl, kroky a upřesnění, které osoba v konverzaci schvaluje, upravuje nebo zamítá. Schválení spustí agenta konverzace podle něj."],
 ["Pipeline", "Znovupoužitelný DAG pracovní postup běhů agentů, skriptů, routerů a schválení, spouštěný ručně nebo automaticky."],
+["Uzel Agent", "Uzel pipeline s instrukcemi, modelem a dovednostmi, na které odkazují kroky spouštějící agenty. Sám nikdy neběží."],
 ["Třída akce", "Jedna z 18 uzavřených kategorií účinků (například gitPush nebo fileDelete), které ochrany povolí, nejprve se zeptají, nebo zakážou."],
 ["Trvalé schválení", "Dočasné, úzké pravidlo prostoru vytvořené kliknutím na Schválit na 8 hodin na kartě schválení. Nikdy nepřepíše Zakázat."],
-["Volič autonomie", "Nastavení pro každou dvojici (prostor, agent): Výchozí, Pouze navrhovat, Jednat se schválením, nebo Jednat volně."],
+["Volič autonomie", "Nastavení pro každý prostor a jeho agenty: Výchozí, Jen navrhovat, Jednat se schválením, nebo Jednat volně."],
 ["Sandbox", "Omezení na úrovni OS kolem příkazů agentů (Seatbelt na macOS, bubblewrap na Linuxu/WSL2). Bez něj se spouštějí jen běhy vlastníka serveru."],
 ["Brána běhu agenta", "Koncový bod serveru, který zprostředkovává stahování z Gitu agenty a pushe na GitHub a kontroluje ochrany pomocí tokenů drženými serverem."],
 ["Stanice", "Jednorázový počítač, který agent ovládá živě (prohlížeč, linuxová plocha, Android, iOS Simulator nebo terminálová VM)."],
 ["Izolované prostředí", "Izolovaná hranice stanice podložené VM: vlastní jádro, jednorázový disk a síť, která standardně odmítá spojení."],
 ["Prostředí", "Definice pracovního prostoru pro běžící zásobník na prostor (compose, CLI, proces, úloha nebo desktopová aplikace), na hostiteli nebo ve stanici."],
 ["Režim kódu", "Nástroj repl, který spouští uzamčený JavaScriptový skript volající další nástroje a vrací jen to, co agent potřebuje."],
-["Přímý nástroj", "Základní nástroj, jehož celé schéma se posílá v každém požadavku (nástroje pro soubory a shell, ask_user, task, todo_write, search_memory, send_message, slovesa režimu)."],
+["Přímý nástroj", "Základní nástroj, jehož celé schéma se posílá v každém požadavku (nástroje pro soubory a shell, ask_user, spawn_agent, todo_write, search_memory, send_message, slovesa režimu)."],
 ["Nástroj jen pro skript", "Nástroj, ke kterému se lze dostat jen zevnitř skriptu repl, je-li k dispozici režim kódu (jinak se načte až při prvním použití)."],
 ["Vnořené volání", "Volání nástroje provedené uvnitř skriptu repl; prochází stejným filtrem režimu, ochranami a výzvami ke schválení jako přímé volání."],
 ["Runner režimu kódu", "cc_codemode, přibalený proces, který spouští skripty repl v uzamčení OS."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Pracovní prostory a lidé
 
-**Pracovní prostor**: Izolovaná oblast projektu s vlastní databází pro agenty, repozitáře, prostory, dokumenty, tickety, paměť a pipeline. Adresy v aplikaci začínají `/workspaces/<id>`. Viz [Pracovní prostory a spolupráce](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
+**Pracovní prostor**: Izolovaná oblast projektu s vlastní databází pro repozitáře, prostory, dokumenty, tickety, paměť a pipeline. Adresy v aplikaci začínají `/workspaces/<id>`. Viz [Pracovní prostory a spolupráce](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
 
 **Vlastník serveru**: Osoba, která server jako první nastavila. Jen ona vytváří pracovní prostory a jen ona schvaluje nebo spouští provádění na hostiteli mimo sandbox (na rozdíl od správce pracovního prostoru). Viz [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Složka v postranním panelu**: Složka pracovního prostoru, která seskupuje prostory v postranním panelu. Je soukromá, dokud není sdílena; role složky přecházejí na zařazené prostory.
 
-**Konverzace**: Jeden proud zpráv uvnitř prostoru s vlastní historií a režimem.
+**Konverzace**: Jeden proud zpráv uvnitř prostoru s vlastní historií, režimem a jedním agentem. Může mít podřízené konverzace.
 
 **Vlákno**: Nevnořená konverzace ukotvená k jedné zprávě jiné konverzace, která začíná s čerstvým kontextem agenta.
 
-**Režim**: Chování pro jednotlivou konverzaci: **Agent** (zápis), **Plán** (jen čtení), **Orchestrace** (jen čtení), nebo systémem nastavená **Kontrola** (jen čtení). Viz [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/#režimy-konverzace).
+**Režim**: Chování pro jednotlivou konverzaci: **Agent** (zápis), **Plán** (jen čtení, končí plánem, který schvaluješ), **Orchestrace** (rozděluje práci na podřízené konverzace, sama nic neupravuje), nebo systémem nastavená **Kontrola** (jen čtení). Viz [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/#režimy-konverzace).
 
-**Dokument**: Stránka v Markdownu s podstránkami, historií a živými úpravami. Je soukromá, dokud ji nesdílíte s lidmi, agenty nebo pracovním prostorem. Viz [Dokumenty a plátna](/cs-CZ/prirucka/navody/dokumenty/).
+**Dokument**: Stránka v Markdownu s podstránkami, historií a živými úpravami. Je soukromá, dokud ji nesdílíš s lidmi nebo pracovním prostorem. Viz [Dokumenty a plátna](/cs-CZ/prirucka/navody/dokumenty/).
 
 **Plátno**: Tabulový dokument pro tvary, šipky, kresby, vložená média a text, sdílený stejně jako každý jiný dokument.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenti a běhy
 
-**Agent**: AI pracovník uvnitř jednoho pracovního prostoru se jménem, pokyny, dovednostmi, adaptérem a modelem. Viz [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/).
+**Agent**: Model pracující v jedné konverzaci. Konverzace má jednoho agenta a každou zprávu, kterou v ní osoba napíše, dostane právě on. Viz [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/).
 
-**Adaptér**: Runner, který provádí agenta: **Control Center (built-in)** nebo **Claude Code**. Viz [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/).
+**Podřízená konverzace**: Konverzace, kterou agent jiné konverzace založil pro část úkolu; má vlastní název, zadání, model a historii. Je vnořená pod svým rodičem a po dokončení se hlásí zpět. Viz [Práce s podřízenými konverzacemi a paralelní prostory](/cs-CZ/prirucka/navody/paralelni-agenti/).
+
+**Kontrolor**: Běh jen pro čtení v konverzaci, kterou kontroluje, s novou historií; zkoumá tvrzení cíle nebo práci agenta.
+
+**Model a úsilí**: Model, na kterém konverzace běží, a jak usilovně uvažuje. Nastavuje se pro každou konverzaci v poli pro zprávy, s výchozím nastavením pracovního prostoru. Viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/).
+
+**Adaptér**: Místo, kde model běží: **Control Center (built-in)** nebo **Claude Code**. Viz [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/).
 
 **Fond účtů**: Více přihlášení k jednomu poskytovateli nebo ke Claude Code, mezi nimiž se střídá: připnuto, kruhově, nebo jeden po druhém.
 
-**Dovednost**: Opakovaně použitelný balík instrukcí, který se při instalaci z GitHubu prověří a připne ke commitu (nebo se načte ze složky dovedností v repozitáři). Viz [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/).
+**Dovednost**: Opakovaně použitelný balík instrukcí: nainstalovaný pro pracovní prostor z GitHubu (prověřený a připnutý ke commitu), nebo dodaný ve složce dovedností v repozitáři. Viz [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/).
 
-**Tým**: Pojmenovaná skupina agentů s vedoucím. Tickety přiřazené týmu probouzejí jeho vedoucího. Viz [Vytvoření a konfigurace agentů](/cs-CZ/prirucka/navody/vytvoreni-agenta/#sestavení-týmu-agentů).
-
-**Běh**: Jedno provedení agenta od zadání až po konec, s vlastním přepisem, logem a cenou.
+**Běh**: Jedno provedení agenta od zadání až po konec, s vlastním přepisem, logem a cenou, uvedené na stránce Běhy. Viz [Náklady, observabilita a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/#najděte-běh).
 
 **Probuzení**: Trvalý požadavek v databázi na spuštění nebo pokračování běhu agenta v určitý čas nebo při události; přežívá restart serveru. Viz [Plány a probuzení podle událostí](/cs-CZ/prirucka/navody/plany-a-probuzeni/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Cíl**: Práce, na které agent pracuje napříč omezenými běhy, dokud kontroly a revize neověří, že je hotová, nebo ji neuzavře osoba. Viz [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/).
 
-**Dotaz**: Sledovaná otázka mezi peer agenty v **Obecné → Dotazy**; jednou probudí agenta, který se ptal, s výsledkem.
+**Report**: Finální odpověď podřízené konverzace na práci, kterou jí zadal její rodič; doručí se rodiči a probudí jeho agenta.
 
 **Návrh vylepšení**: Navržená úprava paměti, politiky, poznámky agenta nebo dovednosti, vytvořená po ověřeném cíli nebo příkazem `/refine`. Vyžaduje přijetí člověkem.
 
-**Paměť**: Znalosti v rozsahu pracovního prostoru: vyhledatelná fakta, aktivní politiky vkládané vždy a soukromé pracovní poznámky agentů. Viz [Paměť a inteligence kódu](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/).
+**Paměť**: Znalosti v rozsahu pracovního prostoru: vyhledatelná fakta, aktivní politiky vkládané vždy a pracovní poznámky každé konverzace. Viz [Paměť a inteligence kódu](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/).
 
-**Plan Studio**: Vizuální editor grafů pro kontrolu, odhad, porovnávání, úpravy a schvalování plánů a playbooků. Viz [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/).
+**Paměť prostoru**: Markdown text prostoru spolu s připojenými tickety a dokumenty, který čte každý běh v prostoru. Viz [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/#uchovávání-paměti-prostoru).
 
-**Orchestrace**: Velký cíl rozdělený na role, dílčí tickety a krok syntézy. Schválení jej deterministicky převede na pipeline.
+**Plán**: Výsledek konverzace v režimu Plán: cíl, kroky a upřesnění, které osoba v konverzaci schvaluje, upravuje nebo zamítá. Schválení spustí agenta konverzace podle něj. Viz [Nejprve naplánuj](/cs-CZ/prirucka/navody/prostory/#plánování-před-stavbou).
 
-**Pipeline**: Znovupoužitelný DAG pracovní postup běhů agentů, skriptů, routerů a schválení, spouštěný ručně nebo automaticky. Viz [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/).
+**Pipeline**: Znovupoužitelný DAG pracovní postup běhů agentů, skriptů, routerů a schválení, spouštěný ručně nebo automaticky. Viz [Tickety, pipeline a podřízené konverzace](/cs-CZ/prirucka/koncepty/tickety/).
+
+**Uzel Agent**: Uzel pipeline s instrukcemi, modelem a dovednostmi, na které odkazují kroky spouštějící agenty. Nikdy sám neběží. Viz [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/#určení-agenta-kterého-krok-spouští).
 
 ## Bezpečnost a stroje
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Trvalé schválení**: Dočasné, úzké pravidlo prostoru vytvořené kliknutím na **Schválit na 8 hodin** na kartě schválení. Nikdy nepřepíše **Zakázat**.
 
-**Volič autonomie**: Nastavení pro každou dvojici (prostor, agent): **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
+**Volič autonomie**: Nastavení pro každý prostor a jeho agenty: **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
 
 **Sandbox**: Omezení na úrovni OS kolem příkazů agentů (Seatbelt na macOS, bubblewrap na Linuxu/WSL2). Bez něj se spouštějí jen běhy vlastníka serveru.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Režim kódu**: Nástroj `repl`, který spouští uzamčený JavaScriptový skript volající další nástroje a vrací jen to, co agent potřebuje. Viz [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/).
 
-**Přímý nástroj**: Základní nástroj, jehož celé schéma se posílá v každém požadavku (nástroje pro soubory a shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, slovesa režimu).
+**Přímý nástroj**: Základní nástroj, jehož celé schéma se posílá v každém požadavku (nástroje pro soubory a shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, slovesa režimu).
 
 **Nástroj jen pro skript**: Nástroj, ke kterému se lze dostat jen zevnitř skriptu `repl`, je-li k dispozici režim kódu (jinak se načte až při prvním použití).
 

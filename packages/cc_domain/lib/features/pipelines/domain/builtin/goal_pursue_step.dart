@@ -1,10 +1,13 @@
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show kPipelineSpaceStateKey;
 import 'package:cc_domain/features/pipelines/domain/builtin/dispatch_conversation_step.dart'
-    show priorStepRunSpaceId, resolveConfiguredSpaceId, stepConversationMode;
+    show
+        pipelineStepAgentOf,
+        priorStepRunSpaceId,
+        resolveConfiguredSpaceId,
+        stepConversationMode;
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/goal_pursuit_port.dart';
@@ -13,16 +16,17 @@ import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.d
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
-import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart'
-    show PinnedPipelineGraph;
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart'
+    show pipelineStepNamesAgent;
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
 import 'package:cc_domain/src/errors/app_exceptions.dart'
     show GoalAlreadyActiveException;
 
 /// Registers the `goal.pursue` body ([kGoalPursueBodyKey]).
 ///
-/// It starts a durable goal for the node's agent in the step's own
-/// conversation, with the pipeline run's requester, and suspends the step
+/// It opens the step's own conversation with the agent the node runs (its
+/// linked Agent nodes and inline block) and starts a durable goal there, with
+/// the pipeline run's requester, and suspends the step
 /// until the goal settles; the server's `GoalSettled` listener completes or
 /// fails the step through the engine. The goal's id is recorded in the
 /// run's state under [goalPursueStateKey], so a re-fire after a restart
@@ -42,7 +46,6 @@ const Set<AgentGoalStatus> _endedBadly = {
 void registerGoalPursueBody(
   PipelineBodyRegistry registry, {
   required PipelineRepository pipelineRepository,
-  required AgentRepository agentRepository,
   required MessagingPort messagingPort,
   required PipelineRunRepository runRepository,
   required GoalPursuitPort goals,
@@ -51,11 +54,17 @@ void registerGoalPursueBody(
 
   registry.registerBody(kGoalPursueBodyKey, (ctx) async {
     final workspaceId = ctx.workspaceId;
-    final def = await ctx.pinnedDefinition(pipelineRepository);
-    final node = def?.step(ctx.stepId)?.config;
-    if (node == null) {
+    final lookup = await pipelineStepAgentOf(ctx, pipelineRepository);
+    if (lookup == null) {
       return StepResult.failed(
         'goal.pursue: step "${ctx.stepId}" missing config',
+      );
+    }
+    final (step, agent) = lookup;
+    final node = step.config;
+    if (!pipelineStepNamesAgent(step)) {
+      return StepResult.failed(
+        'goal.pursue: step "${ctx.stepId}" names no agent',
       );
     }
     final GoalPursueConfig config;
@@ -74,7 +83,7 @@ void registerGoalPursueBody(
         pipelineRunId: ctx.pipelineRunId,
         stepId: ctx.stepId,
       );
-      if (goal == null || goal.agentId != config.agentId) {
+      if (goal == null) {
         return StepResult.failed(
           'goal.pursue: the goal this step started is gone',
         );
@@ -89,13 +98,6 @@ void registerGoalPursueBody(
     }
     if (ctx.dryRun) {
       return StepResult.ok();
-    }
-
-    final agent = await agentRepository.getById(workspaceId, config.agentId);
-    if (agent == null) {
-      return StepResult.failed(
-        'goal.pursue: agent "${config.agentId}" not found',
-      );
     }
 
     // The room, in the conversation steps' order: the prior attempt's room,
@@ -119,12 +121,6 @@ void registerGoalPursueBody(
         "at an existing room with extras['spaceId'].",
       );
     }
-    await messagingPort.addAgentToSpace(
-      workspaceId,
-      spaceId,
-      agent.id,
-      renameForGroup: false,
-    );
     final title = (node.conversationTitle?.trim().isNotEmpty ?? false)
         ? node.conversationTitle!.trim()
         : (node.label ?? ctx.stepId);
@@ -137,7 +133,11 @@ void registerGoalPursueBody(
         ctx: ctx,
         spaceId: spaceId,
       ),
-      createdByPrincipalId: agent.id,
+      // The goal's runs start from the conversation's own values, so the
+      // conversation is opened, or reused by title, as the step's agent.
+      runSettings: agent.settings,
+      instructions: agent.instructions,
+      skills: agent.skills,
       reuseExisting: true,
     );
     if (conversationId == null) {
@@ -169,7 +169,6 @@ void registerGoalPursueBody(
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agent.id,
         objective: objective,
         contract: config.contract,
         costCapMicros: config.budgetMicros,
@@ -190,7 +189,7 @@ void registerGoalPursueBody(
       );
     } on GoalAlreadyActiveException {
       return StepResult.failed(
-        'goal.pursue: agent "${agent.id}" already pursues a goal',
+        'goal.pursue: the conversation "$title" already pursues a goal',
       );
     }
   });

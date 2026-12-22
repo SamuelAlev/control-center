@@ -2,7 +2,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.da
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:collection/collection.dart';
 
-/// Overall ship/hold/block verdict produced by the CEO at finalize time.
+/// Overall ship/hold/block verdict produced by the lead at finalize time.
 enum ReviewVerdictOverall {
   /// Ship — no blocking findings; safe to merge.
   ship,

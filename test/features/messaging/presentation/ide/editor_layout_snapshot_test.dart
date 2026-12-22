@@ -80,9 +80,10 @@ void main() {
     test('a plan tab survives with its plan identity intact', () {
       final ctl = _single([
         _chat('c'),
-        planStudioTab(
-          kind: PlanTabKind.document,
-          id: 'plan-9',
+        planTab(
+          planId: 'plan-9',
+          conversationId: 'c',
+          spaceId: 'sp-1',
           label: 'Ship the importer',
         ),
       ]);
@@ -94,9 +95,9 @@ void main() {
         MessagingTabKinds.chat,
         MessagingTabKinds.plan,
       ]);
-      expect(tabs.last.args['planKind'], 'document');
       expect(tabs.last.args['planId'], 'plan-9');
-      expect(tabs.last.dedupKey, 'plan:document:plan-9');
+      expect(tabs.last.args['conversationId'], 'c');
+      expect(tabs.last.dedupKey, 'plan:plan-9');
       expect(tabs.last.label, 'Ship the importer');
     });
 
@@ -295,7 +296,6 @@ void main() {
           outputId: id,
           workspaceId: workspaceId,
           spaceId: spaceId,
-          agentId: 'agent',
           command: 'echo ready\nsleep 10',
           startedAt: DateTime.utc(2026),
           origin: AgentShellOrigin.cli,
@@ -385,7 +385,6 @@ void main() {
       workspaceId: workspaceId,
       spaceId: spaceId,
       runId: runId,
-      agentId: 'agent-1',
       label: 'scout',
       fallbackLabel: 'Agent activity',
     );
@@ -403,7 +402,6 @@ void main() {
       expect(tab.args['workspaceId'], 'ws-1');
       expect(tab.args['spaceId'], 'c-1');
       expect(tab.args['runId'], 'run-1');
-      expect(tab.args['agentId'], 'agent-1');
       expect(tab.args['label'], 'scout');
     });
 
@@ -499,14 +497,12 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'cv-1',
-        agentId: 'ag-1',
         label: 'Context',
       );
       final second = contextExplorerTab(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'cv-2',
-        agentId: 'ag-1',
         label: 'Context',
       );
       final ctl = _single([first]);
@@ -520,30 +516,20 @@ void main() {
       final tabs = _tabsOf(restored.root);
       expect(tabs, hasLength(2));
       expect(tabs.map((tab) => tab.dedupKey), [
-        'contextExplorer:sp-1:cv-1:ag-1',
-        'contextExplorer:sp-1:cv-2:ag-1',
+        'contextExplorer:sp-1:cv-1',
+        'contextExplorer:sp-1:cv-2',
       ]);
       expect(tabs.map((tab) => tab.args['conversationId']), ['cv-1', 'cv-2']);
       expect(tabs.map((tab) => tab.args['workspaceId']), ['ws-1', 'ws-1']);
       expect(tabs.map((tab) => tab.args['spaceId']), ['sp-1', 'sp-1']);
-      expect(tabs.map((tab) => tab.args['agentId']), ['ag-1', 'ag-1']);
+      expect(tabs.map((tab) => tab.args.containsKey('handle')), [false, false]);
     });
 
     test('a tab missing its conversationId is dropped', () {
       const json =
           '{"v":2,"root":{"t":"leaf","tabs":['
           '{"kind":"contextExplorer","label":"Context","args":'
-          '{"workspaceId":"ws-1","spaceId":"sp-1","agentId":"ag-1"}}]}}';
-
-      expect(messagingLayoutCodec.decode(json), isNull);
-    });
-
-    test('a tab missing its agentId is dropped', () {
-      const json =
-          '{"v":2,"root":{"t":"leaf","tabs":['
-          '{"kind":"contextExplorer","label":"Context","args":'
-          '{"workspaceId":"ws-1","spaceId":"sp-1",'
-          '"conversationId":"cv-1"}}]}}';
+          '{"workspaceId":"ws-1","spaceId":"sp-1"}}]}}';
 
       expect(messagingLayoutCodec.decode(json), isNull);
     });
@@ -554,35 +540,37 @@ void main() {
       const json =
           '{"v":2,"root":{"t":"leaf","tabs":['
           '{"kind":"contextExplorer","label":"Context","args":'
-          '{"spaceId":"sp-1","conversationId":"cv-1",'
-          '"agentId":"ag-1"}}]}}';
+          '{"spaceId":"sp-1","conversationId":"cv-1"}}]}}';
 
       expect(messagingLayoutCodec.decode(json), isNull);
     });
   });
 
   group('goal restoration', () {
-    test('round-trips workspaceId and goalId while stripping openContractEditor', () {
-      final ctl = _single([
-        goalTab(
-          workspaceId: 'ws-1',
-          goalId: 'goal-9',
-          label: 'Ship release',
-          openContractEditor: true,
-        ),
-      ]);
+    test(
+      'round-trips workspaceId and goalId while stripping openContractEditor',
+      () {
+        final ctl = _single([
+          goalTab(
+            workspaceId: 'ws-1',
+            goalId: 'goal-9',
+            label: 'Ship release',
+            openContractEditor: true,
+          ),
+        ]);
 
-      final restored = messagingLayoutCodec.decode(
-        messagingLayoutCodec.encode(ctl),
-      )!;
-      final tab = _tabsOf(restored.root).single;
+        final restored = messagingLayoutCodec.decode(
+          messagingLayoutCodec.encode(ctl),
+        )!;
+        final tab = _tabsOf(restored.root).single;
 
-      expect(tab.kind, MessagingTabKinds.goal);
-      expect(tab.dedupKey, 'goal:goal-9');
-      expect(tab.args['workspaceId'], 'ws-1');
-      expect(tab.args['goalId'], 'goal-9');
-      expect(tab.args.containsKey('openContractEditor'), isFalse);
-    });
+        expect(tab.kind, MessagingTabKinds.goal);
+        expect(tab.dedupKey, 'goal:goal-9');
+        expect(tab.args['workspaceId'], 'ws-1');
+        expect(tab.args['goalId'], 'goal-9');
+        expect(tab.args.containsKey('openContractEditor'), isFalse);
+      },
+    );
 
     test('a goal tab missing required args is dropped', () {
       const missingGoal =

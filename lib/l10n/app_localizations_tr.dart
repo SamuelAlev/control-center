@@ -127,11 +127,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Ajanların kendi başına neler yapabileceğini, önce sorması gerekenleri veya hiç yapamayacaklarını çalışma alanı, ajan veya space bazında belirleyin.';
+      'Ajanların kendi başına neler yapabileceğini, önce neyi sormaları gerektiğini ya da hiç yapamayacaklarını çalışma alanı veya alan bazında belirleyin.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Her etki türü için bir karar belirleyin. Kurallar basamaklanır: space ajanı, ajan çalışma alanını, çalışma alanı kip ön ayarını geçersiz kılar. En özgül kural geçerli olur.';
+      'Her etki türü için bir karar belirleyin. Kurallar basamaklanır: alan kuralı çalışma alanınınkini, çalışma alanı kuralı da kip ön ayarını geçersiz kılar. En özgül kural geçerli olur.';
 
   @override
   String get guardrailLoading => 'Kurallar yükleniyor…';
@@ -143,19 +143,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Çalışma alanı';
 
   @override
-  String get guardrailScopeAgent => 'Ajan';
-
-  @override
   String get guardrailScopeSpace => 'Space';
 
   @override
-  String get guardrailSelectAgent => 'Bir ajan seçin';
-
-  @override
   String get guardrailSelectSpace => 'Bir space seçin';
-
-  @override
-  String get guardrailNoAgents => 'Bu çalışma alanında henüz ajan yok.';
 
   @override
   String get guardrailNoSpaces => 'Bu çalışma alanında henüz space yok.';
@@ -663,9 +654,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guardrailProbeCommandHint => 'ör. git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => 'Ajan (isteğe bağlı)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Alan (isteğe bağlı)';
 
   @override
@@ -705,12 +693,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Etkinliği aç';
-
-  @override
-  String get orgChart => 'Organizasyon şeması';
-
-  @override
-  String get orgChartEmpty => 'Henüz ajan yok';
 
   @override
   String get navCalendar => 'Takvim';
@@ -1378,9 +1360,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openInEditorPrompt => 'Hangi düzenleyicide açılsın?';
 
   @override
-  String get ideNotInstalled => 'Yüklü değil';
-
-  @override
   String openInIde(String editor) {
     return '$editor ile aç';
   }
@@ -1773,9 +1752,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get import => 'İçe aktar';
 
   @override
-  String get noMatchingAgents => 'Filtrenizle eşleşen ajan yok';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Videoyu $provider üzerinde izle';
   }
@@ -1807,6 +1783,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Bileti sil';
+
+  @override
+  String get ticketStartNeedsSpace => 'Çalışılacak alan yok';
+
+  @override
+  String get ticketStartWithAi => 'YZ ile başlat';
+
+  @override
+  String get ticketOpenConversation => 'Sohbeti aç';
+
+  @override
+  String get ticketStartNoModelTitle => 'Varsayılan model yok';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Bir bileti YZ ile başlatmak çalışma alanının varsayılan modelini kullanır, ama hiçbiri ayarlanmamış. Ayarlar\'dan birini seçip yeniden başlatın.';
+
+  @override
+  String get ticketStartOpenModels => 'Model ayarlarını aç';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1857,12 +1852,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Bu adım başarısız olsa da devam et';
-
-  @override
-  String get nodeConfigTeamId => 'Takım kimliği';
-
-  @override
-  String get nodeConfigDispatchMode => 'Gönderim kipi';
 
   @override
   String get nodeConfigOutputSchema => 'Çıktı şeması (JSON)';
@@ -2367,9 +2356,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityTargetNote => 'not';
 
   @override
-  String get activityTargetOrchestration => 'orkestrasyon';
-
-  @override
   String get activityTargetPipelineRun => 'pipeline çalıştırması';
 
   @override
@@ -2377,9 +2363,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'plan';
-
-  @override
-  String get activityTargetPlaybook => 'playbook';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2522,15 +2505,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get activityUpdatedActionItem => 'Bir eylem öğesini güncelledi';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'Çalışma alanının varsayılanı olan bir modeli seçti';
+
+  @override
   String adRulesCount(int count) {
     return '$count reklam kuralı';
   }
 
   @override
   String get adapter => 'Adaptör';
-
-  @override
-  String get adapterLabel => 'Adaptör';
 
   @override
   String get adapters => 'Adaptörler';
@@ -2550,9 +2534,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Öneri ekle';
-
-  @override
-  String get addAgents => 'Ajan ekle';
 
   @override
   String get addEmoji => 'Emoji ekle';
@@ -2636,33 +2617,46 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agents',
-      one: '1 agent',
+      other: '$count çalışıyor',
+      one: '1 çalışıyor',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Ajan MD yolu';
+  String get conversationShowChildren => 'Alt sohbetleri göster';
+
+  @override
+  String get conversationHideChildren => 'Alt sohbetleri gizle';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return '$title için seçenekler';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return '$parent sohbetini aç';
+  }
+
+  @override
+  String get childConversationParent => 'Üst sohbet';
+
+  @override
+  String get childConversationClose => 'Kapat';
+
+  @override
+  String get childConversationTask => 'Görev';
 
   @override
   String get agentName => 'Ajan adı';
 
   @override
-  String get agentTitle => 'Ajan başlığı';
-
-  @override
-  String get agentUpdated => 'Ajan güncellendi.';
-
-  @override
   String get agents => 'Ajanlar';
-
-  @override
-  String get agentsMentionSection => 'Ajanlar';
 
   @override
   String get usersMentionSection => 'Kişiler';
@@ -2690,9 +2684,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get all => 'Tümü';
-
-  @override
-  String get allAgentsAlreadyInSpace => 'Tüm ajanlar zaten bu alanda.';
 
   @override
   String get allCommits => 'Tüm commit\'ler';
@@ -2801,9 +2792,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get attachImage => 'Görüntü ekle';
 
   @override
-  String get attachedAgents => 'Ekli ajanlar';
-
-  @override
   String get audioInput => 'Ses girişi';
 
   @override
@@ -2879,9 +2867,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Kod yazı tipini seç';
-
-  @override
-  String get chooseRunner => 'Ajan çalıştırıcınızı seçin.';
 
   @override
   String get clear => 'Temizle';
@@ -3012,10 +2997,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Ajan kimliklerini, istemleri, becerileri yapılandırın ve çalıştırmaları görüntüleyin.';
-
-  @override
   String get configuredLabel => 'Yapılandırıldı.';
 
   @override
@@ -3032,14 +3013,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'İçerik (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Bağlam penceresi boyutu';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Model · $size';
-  }
 
   @override
   String get continueLabel => 'Devam et';
@@ -3094,9 +3067,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get currentParticipants => 'Mevcut katılımcılar';
 
   @override
-  String get customSystemPrompt => 'Bu ajan için özel sistem promptu...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3112,14 +3082,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get delete => 'Sil';
-
-  @override
-  String get deleteAgent => 'Ajanı sil';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return '\"$name\" silinsin mi? Bu işlem geri alınamaz.';
-  }
 
   @override
   String get deleteSpace => 'Space\'i sil';
@@ -3172,9 +3134,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Algılanan runner\'lar';
-
-  @override
-  String get detectingAdapters => 'Adaptörler algılanıyor…';
 
   @override
   String get detectingInputDevices => 'Giriş cihazları algılanıyor…';
@@ -3279,13 +3238,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get egSamuelAlev => 'ör. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'ör. Yazılım Mimarı';
-
-  @override
   String get egTheVerge => 'ör. The Verge';
-
-  @override
-  String get egTokenLimit => 'ör. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3354,16 +3307,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enabled => 'Etkin';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Ajan oluşturulurken hata: $error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Ajan silinirken hata: $error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Hata: $error';
   }
@@ -3402,11 +3345,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Yüklenemedi';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Ajanlar yüklenemedi: $error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3477,9 +3415,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Dosyalar';
-
-  @override
-  String get filterAgents => 'Ajanları filtrele...';
 
   @override
   String get filterFilesHint => 'Dosyaları filtrele…';
@@ -3656,9 +3591,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get invite => 'Davet et';
 
   @override
-  String get inviteAgent => 'Ajan davet et';
-
-  @override
   String get isolateAgentExecution => 'Ajan yürütmesini yalıt.';
 
   @override
@@ -3675,9 +3607,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Aramaya odaklan';
-
-  @override
-  String get keybindingNewAgent => 'Yeni ajan';
 
   @override
   String get keybindingNewWorkspace => 'Yeni çalışma alanı';
@@ -3777,13 +3706,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get level => 'Düzey';
 
   @override
-  String get loadingAgents => 'Ajanlar yükleniyor…';
-
-  @override
   String get loadingModels => 'Modeller yükleniyor…';
-
-  @override
-  String get loadingProviders => 'Sağlayıcılar yükleniyor…';
 
   @override
   String get logLevel => 'Log düzeyi';
@@ -3829,9 +3752,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ajanlar çalıştıkça olgular ve politikalar burada görünür.';
 
   @override
-  String get memoryLabel => 'Bellek';
-
-  @override
   String get merge => 'Birleştir';
 
   @override
@@ -3839,6 +3759,247 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'Mesaj… (@ ile bahset, / ile komut)';
+
+  @override
+  String get runSettingsDialogTitle => 'Model ve efor';
+
+  @override
+  String get runSettingsSearchHint => 'Modellerde ara';
+
+  @override
+  String get runSettingsUseDefault => 'Çalışma alanı varsayılanını kullan';
+
+  @override
+  String get runSettingsNoDefault =>
+      'Çalışma alanı için varsayılan ayarlanmamış';
+
+  @override
+  String get runSettingsNoModels =>
+      'Kullanılabilir model yok. Ayarlar\'dan bir sağlayıcı bağlayın.';
+
+  @override
+  String get runSettingsEffort => 'Efor';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return '$model için efor';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Model seçin';
+
+  @override
+  String get composerProviderSignInChip => 'Sağlayıcıya oturum aç';
+
+  @override
+  String get composerProviderMissingChip => 'Kullanılabilir model yok';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Bu çalışma alanında henüz hiçbir model çalışamaz. Bir ajanla sohbet etmek için bir model sağlayıcısında oturum açın.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Bu çalışma alanında henüz hiçbir model çalışamaz. Bir ajanla sohbet edebilmeniz için sunucu sahibinden bir model sağlayıcısında oturum açmasını isteyin.';
+
+  @override
+  String get composerProviderNoticeAction => 'Sağlayıcıları aç';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'Bu çalışma alanında hiçbir model çalışamaz';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Bu çalışma alanının çalıştırabileceği modellerin listesi okunamadı. Yine de mesaj gönderebilirsiniz.';
+
+  @override
+  String get composerProviderCheckAgain => 'Yeniden kontrol et';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Model sağlayıcıları şu an okunamadı, bu yüzden hiçbir model listelenemiyor. Yeniden deneyin.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '$lanes için modeller okunamadı.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Model: $model. Modeli ve eforu değiştir';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Model: $model, efor: $effort. Modeli ve eforu değiştir';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (çalışma alanı varsayılanı)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Bu sohbet arşivlendi. Ajanı yeniden başlatmak için arşivden çıkarın.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Bu alan arşivlendi. Ajanlarını yeniden başlatmak için alanı arşivden çıkarın.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Bu model artık çalışma alanının varsayılanı. Bunu Ayarlar → Çalışma alanı → Modeller bölümünden değiştirebilirsiniz.';
+
+  @override
+  String get childStateHeld => 'Tutuldu';
+
+  @override
+  String get childStateWaiting => 'Bekliyor';
+
+  @override
+  String get runSettingsMissing => 'Önce bu sohbet için bir model seçin';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'Bu derinlikteki bir alt sohbet yeni bir alt sohbet başlatamaz.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Bu sohbetin tutabileceği kadar alt sohbeti var. Önce birini kapatın.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Bu mesaj bir ajana göndermek için çok uzun.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Bu ajana aynı anda çok fazla ileti gönderildi. Biraz bekleyip yeniden deneyin.';
+
+  @override
+  String get refusalAgentReplyCycle => 'Bu ajanlar zaten birbirini bekliyor.';
+
+  @override
+  String get refusalAgentBadReply => 'Bu yanıt açık bir soruyla eşleşmiyor.';
+
+  @override
+  String get refusalAgentQuestionAnswered => 'Bu sorunun zaten yanıtı var.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Bu sohbette bu başlığa sahip başka bir alt sohbet var.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Alt sohbetin başlığı 1 ile 80 karakter arasında olmalı ve parent, all ya da you olamaz.';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Bu sohbette bu başlığa sahip bir alt sohbet yok.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Bu alt sohbet kapalı ve başka mesaj kabul etmiyor.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Bu yolla yalnızca bir alt sohbet durdurulabilir veya kapatılabilir.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Bir alt sohbetin modu değiştirilemez.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Bir alt sohbet burada kullanılamaz. Ait olduğu sohbeti seçin.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Bir alt sohbet, ait olduğu sohbetle birlikte arşivlenir. Bunun yerine kapatın.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Bu plan zaten onaylandı, reddedildi veya değiştirildi.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Yalnızca bu çalıştırmanın adına hareket ettiği kişi bunu değiştirebilir.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Yeni sınır, mevcut sınırın ve şimdiye dek harcananın üzerinde olmalı ve en fazla $ceiling olabilir.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Biri sınırı önce yükseltti. Yeni sınıra bakıp yeniden deneyin.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Bu ayarı sunucu yönetiyor; burada değiştirilemez.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Bu sohbet ve alt sohbetleri, bir tur için izin verilen mesaj sayısına ulaştı. Ana sohbetin bir sonraki turu başladıktan sonra yeniden deneyin.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Bu sohbet ve alt sohbetleri meşgul. Biraz sonra yeniden deneyin.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Bu çalışma alanı artık o modeli çalıştıramıyor. Başka bir model seçip yeniden deneyin.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Çalışma alanının varsayılan modeli bu sunucuda çalıştırılamaz. Bu sohbet için bir model seçin ya da Ayarlar → Çalışma alanı → Modeller bölümünden varsayılanı değiştirin.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Bu model sunucu tarafından tanınmıyor. Listeden bir model seçin.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Bu bütçe geçerli değil. Aylık sınırı ve uyarı eşiğini kontrol edin.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Bu çalışma alanı o denetleyici modelini çalıştıramıyor. Başka bir denetleyici seçin.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Bir alt sohbet çatallanamaz. Bunun yerine ana sohbeti çatallayın.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Yalnızca ajanın adına çalıştığı kişi veya bir çalışma alanı yöneticisi bu isteği yanıtlayabilir.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Bu tür işlem her zaman sorulur. Bir kural buna izin veremez.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap, bir çalıştırmanın sahip olabileceği en yüksek sınır.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'Bu bilet zaten yapay zekâyla başlatıldı.';
+
+  @override
+  String get refusalTicketClosed =>
+      'Kapalı bir bilet yapay zekâyla başlatılamaz.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Bu biletin, sohbet başlatılacak bir alanı yok.';
 
   @override
   String get navConversations => 'Alanlar';
@@ -3882,9 +4043,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get name => 'Ad';
-
-  @override
-  String get nameAndTitleRequired => 'Ad ve başlık gerekli.';
 
   @override
   String get nameAndUrlRequired => 'Ad ve URL gerekli';
@@ -3948,9 +4106,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'GitHub deposu olan etkin çalışma alanı yok.';
 
   @override
-  String get noAgents => 'Ajan yok';
-
-  @override
   String get noArticlesYet => 'Henüz makale yok';
 
   @override
@@ -3992,9 +4147,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noMessagesYet => 'Henüz mesaj yok';
 
   @override
-  String get noModelsAdvertised => 'Bu bağdaştırıcının duyurduğu model yok.';
-
-  @override
   String get noOpenPullRequests => 'Açık pull request yok';
 
   @override
@@ -4018,9 +4170,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'Henüz çalışma belleği notu yok.';
-
-  @override
-  String get noneAllRoles => 'Yok (tüm roller)';
 
   @override
   String get notAvailable => 'Kullanılamıyor';
@@ -4337,9 +4486,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openStatus => 'Açık';
 
   @override
-  String get optionalPersonaDescription => 'İsteğe bağlı persona açıklaması';
-
-  @override
   String get otherLabel => 'Diğer';
 
   @override
@@ -4362,9 +4508,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Değeri buraya yapıştır';
-
-  @override
-  String get persona => 'Persona';
 
   @override
   String get policies => 'Politikalar';
@@ -4667,9 +4810,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get repoNoAccessBadge => 'Erişim yok';
 
   @override
-  String get reportsTo => 'Bağlı olduğu kişi';
-
-  @override
   String reposCount(int count) {
     return 'Depolar ($count)';
   }
@@ -4717,9 +4857,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get requestedChanges => 'İstenen değişiklikler';
-
-  @override
-  String get requiredRoleOptional => 'Gerekli rol (isteğe bağlı)';
 
   @override
   String get requirements => 'Gereksinimler';
@@ -4782,9 +4919,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get runs => 'Çalıştırmalar';
-
-  @override
-  String get runsLabel => 'Çalıştırmalar';
 
   @override
   String get sandboxBackendNativeLabel => 'Yerel sandbox';
@@ -4870,9 +5004,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchInDiffHint => 'Diff içinde ara…';
 
   @override
-  String get searchOrTypeModel => 'Model adı ara veya yaz…';
-
-  @override
   String get searchPlaceholder => 'Ara…';
 
   @override
@@ -4890,25 +5021,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Bağdaştırıcı seç';
-
-  @override
-  String get selectAdapterFirst => 'Önce bir bağdaştırıcı seç';
-
-  @override
-  String get selectAgentToReportTo => 'Raporlanacak ajanı seç…';
-
-  @override
-  String get selectAnAgent => 'Bir ajan seç';
-
-  @override
   String get selectConversation => 'Bir konuşma seç';
 
   @override
   String get selectLabel => 'Seç';
-
-  @override
-  String get selectRunner => 'Bir runner seç';
 
   @override
   String get semanticSearch => 'Anlamsal arama';
@@ -4961,6 +5077,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Kaynaklar';
+
+  @override
+  String get skillsGroupWorkspace => 'Çalışma alanı';
+
+  @override
+  String get skillsGroupRepositories => 'Depolar';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Bu beceri $repo içinde gelir, bu yüzden değişiklikleri orada yapılır. Bu çalışma alanındaki her çalıştırma onu kullanabilir.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5108,11 +5235,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu beceri tarayıcı tarafından karantinaya alındı. Yüklemek makinenizde kod çalıştırır. Yalnızca kaynağa güveniyorsanız ve bulguları incelediyseniz devam edin.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'Karantinada ve ajanlardan ayrıldı: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Taranmadı';
 
   @override
@@ -5215,9 +5337,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingStepSandbox => 'Sandbox';
 
   @override
-  String get onboardingStepAdapter => 'Adaptör';
-
-  @override
   String get onboardingStepVoice => 'Ses';
 
   @override
@@ -5225,9 +5344,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stopped => 'Durduruldu';
-
-  @override
-  String get strictIdentityCheck => 'Katı kimlik denetimi';
 
   @override
   String get success => 'Başarılı';
@@ -5252,9 +5368,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Sistem promptu';
-
-  @override
-  String get systemPromptLabel => 'Sistem promptu';
 
   @override
   String get talkToControlCenter => 'Control Center ile konuş.';
@@ -5317,9 +5430,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Bilinmiyor';
-
-  @override
-  String get unnamedAgent => 'Adsız ajan';
 
   @override
   String get updateLabel => 'Güncelle';
@@ -5448,6 +5558,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yapay zeka bu notları nasıl yapılandırmalı ve neyi öne çıkarmalı?';
 
   @override
+  String get agentAssistant => 'Asistan';
+
+  @override
   String get workingMemory => 'Çalışma belleği';
 
   @override
@@ -5461,7 +5574,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workspaces => 'Çalışma alanları';
 
   @override
-  String get writePrivateNotes => 'Özel notlar, gözlemler, planlar yazın...';
+  String get conversationWorkingMemoryHint =>
+      'Bu sohbetin çalıştırmalarının tur aralarında tuttuğu notlar, gözlemler ve planlar…';
 
   @override
   String get writeSkillContent => 'Skill içeriğini buraya yazın (Markdown)…';
@@ -5845,6 +5959,21 @@ class AppLocalizationsTr extends AppLocalizations {
       '1 veya daha büyük bir tam sayı girin ya da sınırsız için boş bırakın.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Çalıştırma başına maliyet sınırı';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Sınır yok';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'Dolar cinsinden. Bu sınıra ulaşan bir çalıştırma, biri sınırını yükseltene kadar tutulur. Sınır olmasın diye boş bırakın.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Sıfırdan büyük, en fazla $ceiling bir tutar girin ya da boş bırakın.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Girdiler';
 
   @override
@@ -6084,133 +6213,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Ekipler';
-
-  @override
-  String get teamsAddTeam => 'Ekip ekle';
-
-  @override
-  String get teamsLoadError => 'Ekipler yüklenemedi';
-
-  @override
-  String get teamsEmptyTitle => 'Henüz ekip yok';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Ajanları ekiplerde gruplayın; ekibe atanan iş, yetki devreden bir lider üzerinden yönlendirilir.';
-
-  @override
-  String get teamCreateTitle => 'Yeni ekip';
-
-  @override
-  String get teamEditTitle => 'Ekibi düzenle';
-
-  @override
-  String get teamNameLabel => 'Ekip adı';
-
-  @override
-  String get teamNameHint => 'ör. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Açıklama';
-
-  @override
-  String get teamDescriptionHint => 'Bu ekibin sorumluluk alanı';
-
-  @override
-  String get teamLeaderLabel => 'Lider';
-
-  @override
-  String get teamLeaderHelp =>
-      'Ekibe atanan işi alan ve en uygun üyeye devreden koordinatör.';
-
-  @override
-  String get teamNoLeader => 'Lider yok';
-
-  @override
-  String get teamInstructionsLabel => 'Çalışma yönergeleri';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Liderin brifingine eklenir — ekip alışkanlıkları, yükseltme kuralları, üslup.';
-
-  @override
-  String get teamInstructionsHint => 'İsteğe bağlı';
-
-  @override
-  String get teamSaved => 'Ekip kaydedildi';
-
-  @override
-  String get teamMembersError => 'Üyeler yüklenemedi';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count üye',
-      one: '1 üye',
-      zero: 'Üye yok',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Üye ekle';
-
-  @override
-  String get teamAddMemberTitle => 'Üye ekle';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count',
-      one: 'Add 1',
-      zero: 'Add',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Tüm ajanlar zaten bu ekipte.';
-
-  @override
-  String get teamRemoveMember => 'Ekipten çıkar';
-
-  @override
-  String get teamLeaderBadge => 'Lider';
-
-  @override
-  String get teamUnknownAgent => 'Bilinmeyen ajan';
-
-  @override
-  String get teamMembersEmpty => 'Henüz üye yok';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Liderin iş devredebileceği ajanlar ekleyin.';
-
-  @override
-  String get teamSelectPrompt => 'Bir takım seçin';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Listeden bir takım seçin veya yeni bir tane oluşturun.';
-
-  @override
-  String get teamDeleteTitle => 'Takım silinsin mi?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name silinecek. Ajanları etkilenmez.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Lideri var';
-
-  @override
   String get pipelinesNav => 'Pipelines';
 
   @override
@@ -6218,7 +6220,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Ajanlarınızı orkestre eden pipeline\'lar için sürükle-bırak düzenleyici.';
+      'Ajan çalıştırmalarını, denetimleri ve onayları zincirleyen pipeline\'lar için sürükle-bırak düzenleyici.';
 
   @override
   String get pipelinesNew => 'Yeni pipeline';
@@ -6310,9 +6312,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pipelineAddTrigger => 'Tetikleyici ekle';
 
   @override
-  String get pipelineOnEvent => 'Olayda';
-
-  @override
   String get nodeConfigTitle => 'Düğüm yapılandırması';
 
   @override
@@ -6345,7 +6344,237 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Değer';
 
   @override
-  String get nodeSectionTask => 'Ajan ve prompt';
+  String get pipelineNodeSectionPrompt => 'İstem';
+
+  @override
+  String get pipelineAgentsSection => 'Ajanlar';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Hiçbir Ajan düğümü bağlı değil. Bir tane bağlamak için bir Ajan düğümünün bağlantı noktasından bu düğümün alt kenarına sürükleyin.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Şununla çalışır: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'çalışma alanı varsayılan modeli';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'Çalışma alanı varsayılan modeli';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'Bağlı ajanların modeli';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'tüm beceriler';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beceri',
+      one: '1 beceri',
+      zero: 'beceri yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Burada tanımla';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Bağlı Ajan düğümlerinin üzerine uygulanır: istemi onların isteminden sonra gelir, modeli onunki geçerli olur ve becerileri onların becerilerine eklenir.';
+
+  @override
+  String get pipelineAgentsNotAnAgent =>
+      'Bu pipeline\'ın bir Ajan düğümü değil';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Yukarı taşı';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Aşağı taşı';
+
+  @override
+  String get pipelineAgentsOpen => 'Düğümü göster';
+
+  @override
+  String get pipelineAgentsUnlink => 'Bağlantıyı kaldır';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Ajan';
+
+  @override
+  String get pipelineAgentEyebrow => 'Ajan';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'Bu ajanı bağlamak için bir düğüme sürükleyin';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Ajan düğümü $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Bağlı olduğu düğümler';
+
+  @override
+  String get pipelineAgentUsedByNone =>
+      'Henüz bu ajanı çalıştıran bir düğüm yok.';
+
+  @override
+  String get pipelineAgentName => 'Ad';
+
+  @override
+  String get pipelineAgentNameHint => 'Gözden geçiren';
+
+  @override
+  String get pipelineAgentPrompt => 'Talimatlar';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Ajanın kim olduğu ve nasıl çalıştığı. Onu çalıştıran her düğümün isteminden önce gelir.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Pull request\'leri doğruluk ve güvenlik açısından incelersin.';
+
+  @override
+  String get pipelineAgentModel => 'Model';
+
+  @override
+  String get pipelineAgentSkills => 'Beceriler';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Tüm becerileri sun';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'Sonradan eklenen becerileri de içerir.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Becerilerde ara';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString / $totalString seçili',
+      one: '$selectedString / 1 seçili',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Tümünü seç';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Hiçbirini seçme';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Çalışma alanı';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Çalışma alanında yüklü beceri yok.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Artık kullanılamıyor';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Bu düğüm bir ajan çalıştırıyor ama hiçbirini adlandırmıyor. Bir Ajan düğümü bağlayın ya da burada bir tane tanımlayın.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return '“$name” bağlı, ama bu pipeline\'ın bir Ajan düğümü değil.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Bu Ajan düğümü hiçbir şey tanımlamıyor. Ona talimat, model veya beceri verin.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Hiçbir düğüm bu ajanı çalıştırmıyor. Onu bir ajan çalıştıran bir düğüme bağlayın ya da kaldırın.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Bu düğüm ajan çalıştırmadığı için ajan bağlayamaz ya da tanımlayamaz.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Bir Ajan düğümü akışta hiçbir zaman çalışmaz. Doğrudan bağlamak yerine bir düğümün ajan girişine bağlayın.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref” geçerli bir beceri referansı değil.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Modeli ve sağlayıcısını birlikte seçin.';
+
+  @override
+  String get pipelineIssueError => 'Hata';
+
+  @override
+  String get pipelineIssueWarning => 'Uyarı';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Düzeltilecek $count düğüm',
+      one: 'Düzeltilecek 1 düğüm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kontrol edilecek $count düğüm',
+      one: 'Kontrol edilecek 1 düğüm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (kullanılamıyor)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Model';
 
   @override
   String get nodeSectionGoal => 'Bütçe ve sözleşme';
@@ -6433,12 +6662,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Her öğenin prompt içinde nasıl adlandırılacağı, çift süslü parantezli yer tutucu olarak. Boş bırakırsanız item kullanılır.';
-
-  @override
-  String get nodeConfigAgent => 'Ajan';
-
-  @override
-  String get nodeConfigAgentHint => 'Bir ajan seçin…';
 
   @override
   String get nodeConfigInputKeys => 'Girdi anahtarları (virgülle ayrılmış)';
@@ -6829,7 +7052,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Control Center\'ın pull request\'lerinizi, issue\'larınızı ve incelemelerinizi okuyabilmesi için bir kod barındırıcısı bağlayın. İsteğe bağlı olarak bir bilet sağlayıcısı da bağlayabilirsiniz. Kimlik bilgileri bu makinede değil, sunucunuzda tutulur.';
+      'Control Center\'ın pull request\'lerinizi, issue\'larınızı ve incelemelerinizi okuyabilmesi için bir kod barındırıcısı bağlayın. Kimlik bilgileri bu makinede değil, sunucunuzda tutulur.';
 
   @override
   String get triggerEventTicketAssigned => 'Bilet atandı';
@@ -6917,7 +7140,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Bir çalışma alanı veya aracı harcama sınırı aşılır.';
+      'Bir çalışma alanının harcama sınırı aşılır.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7107,12 +7330,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignTo => 'Ata…';
 
   @override
-  String get sectionMembers => 'Üyeler';
-
-  @override
-  String get sectionAgents => 'Ajanlar';
-
-  @override
   String get notificationsTitle => 'Bildirimler';
 
   @override
@@ -7137,9 +7354,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get markAllRead => 'Tümünü okundu olarak işaretle';
-
-  @override
-  String get teamsNav => 'Ekipler';
 
   @override
   String get noWorkspace => 'Çalışma alanı yok';
@@ -7792,19 +8006,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çalışma alanını yeniden adlandırın ve işaretini değiştirin — düzenlemek için soldan birini seçin.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count çalışma alanı',
-      one: '1 çalışma alanı',
-      zero: 'Çalışma alanı yok',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
@@ -7813,14 +8015,16 @@ class AppLocalizationsTr extends AppLocalizations {
       zero: 'Depo yok',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents ajan',
-      one: '1 ajan',
-      zero: '0 ajan',
+      other: '$members üye',
+      one: '1 üye',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Üyeler';
 
   @override
   String get identity => 'Kimlik';
@@ -8598,59 +8802,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get orchestrate => 'Orkestre et';
 
   @override
-  String get orchestrationUnavailable => 'Orkestrasyon kullanılamıyor';
-
-  @override
-  String get orchestrationApprove => 'Planı onayla';
-
-  @override
-  String get orchestrationReject => 'Reddet';
-
-  @override
-  String get orchestrationCancel => 'Orkestrasyonu iptal et';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count rol — $hires yeni işe alım';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count alt bilet';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Tahmini maliyet: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total alt bilet tamamlandı';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Önerildi';
-
-  @override
-  String get orchestrationStatusApproved => 'Onaylandı';
-
-  @override
-  String get orchestrationStatusExecuting => 'Yürütülüyor';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Sentezleniyor';
-
-  @override
-  String get orchestrationStatusCompleted => 'Tamamlandı';
-
-  @override
-  String get orchestrationStatusFailed => 'Başarısız';
-
-  @override
-  String get orchestrationStatusCancelled => 'İptal edildi';
-
-  @override
   String get messageFailed => 'Çalıştırma başarısız';
 
   @override
@@ -8664,13 +8815,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String replyingTo(String name) {
     return '$name yanıtlanıyor';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Sessizlik zaman aşımı (dakika)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'ör. 15 — bu süre boyunca çıktı yoksa çalıştırmayı sonlandır';
 
   @override
   String get transcriptThinking => 'Düşünüyor…';
@@ -8924,7 +9068,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get generalTodosEmpty => 'Henüz yapılacak yok';
 
   @override
-  String get generalAgentsEmpty => 'Çalışan ajan yok';
+  String agentsPanelStopChild(String title) {
+    return '$title alt sohbetini durdur';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Soru';
+
+  @override
+  String get agentMessageKindAnswer => 'Yanıt';
+
+  @override
+  String get agentMessageKindProgress => 'İlerleme';
+
+  @override
+  String get agentMessageKindReport => 'Rapor';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '$from sohbetinden $to sohbetine mesaj';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return '$title sohbetini aç';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Açık terminal yok';
@@ -9348,7 +9516,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackNotHelpful => 'Bu yardımcı olmadı';
 
   @override
-  String get modeChat => 'Sohbet';
+  String get modeAgent => 'Ajan';
 
   @override
   String get modePlan => 'Plan';
@@ -9358,6 +9526,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Orkestrasyon';
+
+  @override
+  String get modeAgentDescription =>
+      'Görevin kendisi üzerinde çalışır: dosyaları okur, düzenler ve komutları çalıştırır.';
+
+  @override
+  String get modePlanDescription =>
+      'Okur ve onayınız için bir plan önerir. Siz onaylayana kadar hiçbir şeyi değiştirmez.';
+
+  @override
+  String get modeReviewDescription =>
+      'İşi gözden geçirir ve bulguları bildirir. Hiçbir şeyi değiştirmez.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'İşi alt sohbetlere devreder ve onları gözetler. Kendisi dosya düzenleyemez veya komut çalıştıramaz.';
 
   @override
   String get editorTheme => 'Düzenleyici teması';
@@ -9679,10 +9863,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get agentFinished => 'Ajan tamamlandı';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Modelleri görmek için bir sağlayıcı bağla.';
-
-  @override
   String get providerSignOut => 'Oturumu kapat';
 
   @override
@@ -9791,12 +9971,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return '$provider oturumu aç';
   }
-
-  @override
-  String get providerLabel => 'Sağlayıcı';
-
-  @override
-  String get selectProviderToLogin => 'Oturum açmak için bir sağlayıcı seç';
 
   @override
   String providerLoginFailed(String error) {
@@ -10402,242 +10576,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'Planlar';
-
-  @override
-  String get plansSubtitle => 'Aktif planlar, plan belgeleri ve playbook\'lar';
-
-  @override
-  String get plansActiveSection => 'Aktif planlar';
-
-  @override
-  String get plansDocumentsSection => 'Plan belgeleri';
-
-  @override
-  String get plansPlaybooksSection => 'Playbook\'lar';
-
-  @override
-  String get plansNoActive => 'Henüz aktif plan yok.';
-
-  @override
-  String get plansNoDocuments => 'Henüz plan belgesi yok.';
-
-  @override
-  String get plansNoPlaybooks => 'Henüz playbook yok.';
-
-  @override
-  String get planNotFound => 'Plan bulunamadı.';
-
-  @override
-  String get planOpenInStudio => 'Aç';
-
-  @override
-  String get planNodeTitle => 'Başlık';
-
-  @override
-  String get planNodeDescription => 'Açıklama';
-
-  @override
-  String get planNodeDescriptionHint => 'Bu adımın yapması gerekenler…';
-
-  @override
-  String get planNodeApplyDescription => 'Uygula';
-
-  @override
-  String get planNodeRole => 'Rol';
-
-  @override
-  String get planNodeDependencies => 'Bağımlılıklar';
-
-  @override
-  String get planNodeDependenciesHint => 'Bağımlılık ekle';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bağımlılık',
-      one: '1 bağımlılık',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Bağımlılık yok, plan başlar başlamaz çalışır';
-
-  @override
-  String get planNodeOutputSchema => 'Çıktı şeması (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Tahmin';
-
-  @override
-  String get planNodeProvenance => 'Kaynak';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Zaten çalıştırıldı — düzenleme planı buradan çatallar.';
-
-  @override
-  String get planNewNodeTitle => 'Yeni adım';
-
-  @override
-  String get planEstimateNoHistory => 'Henüz geçmiş yok';
-
-  @override
-  String get planEstimateBlastUnknown => 'Etki alanı: bilinmiyor';
-
-  @override
-  String get planEstimatePartial => 'kısmi';
-
-  @override
-  String get planEstimateAction => 'Tahmin et';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Süre $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Etki alanı: $files dosya, $symbols sembol';
-  }
-
-  @override
-  String get planApprove => 'Planı onayla';
-
-  @override
-  String get planApproveSelectedNodes => 'Seçilenleri onayla';
-
-  @override
   String get planReject => 'Reddet';
-
-  @override
-  String get planCancel => 'Çalıştırmayı iptal et';
-
-  @override
-  String get planContinueNode => 'Düğümü sürdür';
-
-  @override
-  String get planTotalNotEstimated => 'Henüz tahmin edilmedi';
-
-  @override
-  String get planBudgetExceeded => 'bütçe aşıldı';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'bütçe ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Sürümler';
-
-  @override
-  String get planNoRevisions => 'Henüz revizyon yok.';
-
-  @override
-  String get planDiffIdentical => 'Değişiklik yok.';
-
-  @override
-  String get planDiffGoalChanged => 'Hedef değişti';
-
-  @override
-  String get planDiffBudgetChanged => 'Bütçe değişti';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'v$fromRev ile v$toRev arasındaki değişiklikler';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return '$node eklendi';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return '$node kaldırıldı';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return '$node değişti: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Kenar eklendi: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Kenar kaldırıldı: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Rol eklendi: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Rol kaldırıldı: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Rol yeniden atandı: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'Plan yeniden planlandı: v$approved onayladınız, şu an v$current. Devam etmeden önce farkı inceleyin.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Gerçek maliyet: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Çalıştır';
-
-  @override
-  String get planPlaybookDelete => 'Playbook\'u sil';
-
-  @override
-  String get planPlaybookProposed =>
-      'Plan önerildi — Plan Studio\'da onaylayın.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Çapa bilet';
-
-  @override
-  String get planPlaybookPickTicket => 'Bir bilet seçin…';
-
-  @override
-  String get planPlaybookProposeRun => 'Plan öner';
-
-  @override
-  String get planPlaybookRepoHint => 'Bir depo kimliği';
-
-  @override
-  String get planPlaybookAgentHint => 'Bir ajan kimliği';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return '$name çalıştır';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count parametre';
-  }
 
   @override
   String get recentLabel => 'Son';
@@ -10656,12 +10595,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Klavye kısayolları';
-
-  @override
-  String get runPlaybookLabel => 'Playbook çalıştır';
-
-  @override
-  String get playbooksLabel => 'Playbooks';
 
   @override
   String get keybindingUndo => 'Geri al';
@@ -11513,9 +11446,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planApproveAndRun => 'Onayla ve çalıştır';
 
   @override
-  String get planStatusDraft => 'Taslak';
-
-  @override
   String get planStatusProposed => 'Plan';
 
   @override
@@ -11530,6 +11460,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Revizyon $revision';
+  }
+
+  @override
+  String get planOpen => 'Planı aç';
+
+  @override
+  String get planTabTitle => 'Plan';
+
+  @override
+  String get planRefineTitle => 'Planda ince ayar yap';
+
+  @override
+  String get planRefineHint => 'Neyin değişmesi gerekiyor?';
+
+  @override
+  String get planRejectTitle => 'Planı reddet';
+
+  @override
+  String get planRejectReasonHint => 'Neden? (isteğe bağlı)';
+
+  @override
+  String get planStepsHeading => 'Adımlar';
+
+  @override
+  String get planClarificationsHeading => 'Açıklığa kavuşturulacak konular';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Bağlı olduğu adımlar: $steps';
   }
 
   @override
@@ -11562,6 +11521,180 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Artifaktlar';
+
+  @override
+  String get ideTabMemory => 'Bellek';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Bu alanın henüz belleği yok';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Bu alandaki her çalıştırma başlamadan önce belleğini okur. Kararları, kuralları ve şeylerin nerede olduğunu yazın; önemli bilet ve belgeleri ekleyin.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Bu alandaki her çalıştırma başlamadan önce belleğini okur. Henüz kimse yazmadı.';
+
+  @override
+  String get spaceMemoryWrite => 'Bellek yaz';
+
+  @override
+  String get spaceMemoryEdit => 'Düzenle';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Kararlar, kurallar, şeylerin yeri, açık sorular…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return '$name tarafından güncellendi $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString / $limitString karakter',
+      one: '$countString / 1 karakter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          'Sınırın $overString karakter üzerinde. Belleği kısa tutun; daha uzun içerik için bir belge ekleyin.',
+      one:
+          'Sınırın 1 karakter üzerinde. Belleği kısa tutun; daha uzun içerik için bir belge ekleyin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Bu belleği okuyabilirsiniz ama değiştiremezsiniz.';
+
+  @override
+  String get spaceMemoryConflictTitle => 'Bellek siz düzenlerken değişti';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'Kaydedilmiş sürümü taslağınızla karşılaştırın, sonra kaydedilmiş sürümü yükleyin ya da taslağınızı onun üzerine kaydedin.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Kaydedilmiş sürüm';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Taslağınız';
+
+  @override
+  String get spaceMemoryConflictReload => 'Kaydedilmiş sürümü yükle';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'Taslağımı onun üzerine kaydet';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Eklenenler';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$limitString içinden $countString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Bu alandaki her çalıştırmanın bilmesi gereken bilet ve belgeleri ekleyin.';
+
+  @override
+  String get spaceMemoryAttach => 'Ekle';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Bellek en fazla $limitString ek tutabilir. Yenisini eklemek için birini kaldırın.',
+      one:
+          'Bellek en fazla 1 ek tutabilir. Yenisini eklemek için onu kaldırın.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Sizin için okunamıyor';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Silinmiş ya da çöp kutusunda';
+
+  @override
+  String get spaceMemoryKindTicket => 'Bilet';
+
+  @override
+  String get spaceMemoryKindDocument => 'Belge';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Alan belleğine ekle';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Bilet ve belgelerde ara';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Biletler';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Belgeler';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Eşleşen yok';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Eklendi';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Bellek, açtığınızdan beri değişti. Kaydedilmiş sürümü yükleyip yeniden deneyin.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Bellek çok uzun. Kısa tutun; daha uzun içerik için bir belge ekleyin.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Bellek zaten tutabileceği kadar ek içeriyor. Önce birini kaldırın.';
 
   @override
   String get artifactsEmptyTitle => 'Henüz artifakt yok';
@@ -11842,9 +11975,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get obsAddFilter => 'Filtre ekle';
 
   @override
-  String get obsFilterAgent => 'Ajan';
-
-  @override
   String get obsFilterModel => 'Model';
 
   @override
@@ -11895,12 +12025,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get obsAgentsTitle => 'Ajanlar';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Tüm $count ajanı göster';
+  String get obsShowFewerConversations => 'Daha az göster';
+
+  @override
+  String get obsConversationsTitle => 'Sohbetler';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tüm $count sohbeti göster',
+      one: '1 sohbeti göster',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Daha az göster';
+  String get obsColConversation => 'Sohbet';
+
+  @override
+  String get obsFilterConversation => 'Sohbet';
 
   @override
   String get obsRunsTitle => 'Çalıştırmalar';
@@ -11954,9 +12099,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get obsStatusError => 'Hata';
 
   @override
-  String get obsRosterLoadError => 'Ajan listesi yüklenemedi.';
-
-  @override
   String get obsRosterEmpty => 'Henüz ajan yok';
 
   @override
@@ -11983,11 +12125,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get obsRoleSubagents => 'Alt ajanlar';
 
   @override
-  String get obsRoleAdvisor => 'Advisor';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Ana: $main · alt ajanlar: $sub · advisor: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Ana: $main · alt ajanlar: $sub';
   }
 
   @override
@@ -12320,12 +12459,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Boşta';
-
-  @override
-  String get obsAgentStatusParked => 'Park edildi';
-
-  @override
-  String get obsAgentStatusAborted => 'İptal edildi';
 
   @override
   String get obsAgentKindSub => 'Alt';
@@ -12864,6 +12997,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu bulguyu düzeltilmiş olarak işaretle. İnceleme sayacına dahil edilmez.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'İnceleyici $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Yoksay';
 
   @override
@@ -12952,6 +13090,83 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Bunları yalnızca çalışma alanı yöneticileri değiştirebilir.';
+
+  @override
+  String get settingsModelsTitle => 'Modeller';
+
+  @override
+  String get settingsModelsDescription =>
+      'Hiçbiri belirtilmediğinde bir çalıştırmanın aldığı model ve efor ile kısa işlerde kullanılan model.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Varsayılan model';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Model belirtmeyen sohbetler, pipeline düğümleri ve zamanlamalar bununla çalışır. Bir sohbet bunu istediği zaman değiştirebilir.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Ayarlanmamış';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Varsayılan yoksa, model belirtmeyen bir çalıştırma biri seçene kadar reddedilir.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Kısa işler için model';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Başlıklar, özetler ve diğer kısa işler bu modeli kullanır. Otomatik, varsayılan modelin sağlayıcısından hızlı bir model seçer.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Otomatik';
+
+  @override
+  String get workspaceBudgetTitle => 'Aylık bütçe';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Bu çalışma alanının çalıştırmalarının bir takvim ayında en fazla harcayabileceği tutar; UTC ile sayılır.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return 'Bu ay $limit üzerinden $spent harcandı ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return 'Bu ay $spent harcandı. Sınır ayarlanmadı.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Aylık sınır';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Sıfırdan büyük, en fazla $max bir tutar girin.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Sınırı kaydet';
+
+  @override
+  String get workspaceBudgetRemove => 'Sınırı kaldır';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Sınırda sahipsiz çalıştırmaları beklet';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Bu ayın harcaması sınıra ulaştığında, kimse yazmadan başlayan çalıştırmalar (zamanlamalar, hedefler, PR yanıtları, alt sohbetlerden gelen raporlar) en fazla 7 gün daha yüksek bir sınır veya gelecek ay için bekler ve ajanlar alt sohbet başlatamaz. Zaten çalışan çalıştırmalar tamamlanır ve bir kişinin gönderdiği mesaj yine bir çalıştırma başlatır. Kapalıyken sınıra ulaşmak yalnızca bir uyarı kaydeder.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Aylık sınıra ulaşıldı';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Kimsenin başlatmadığı çalıştırmalar bekliyor ve ajanlar alt sohbet başlatamıyor. Onları serbest bırakmak için sınırı yükseltin veya kaldırın ya da gelecek aya kadar bekleyin.';
 
   @override
   String get chatMyAccountsTitle => 'Bağlı sohbet hesapları';
@@ -13175,6 +13390,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get audioDevicesSection => 'Ses aygıtları';
 
   @override
+  String get inputProfileSection => 'Giriş profili';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Ses yalıtımı';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Sesiniz ön planda. Dikte ve toplantılar yazıya dökülmeden önce çevrenizdeki müzik, video ve diğer sesler kısılır.';
+
+  @override
+  String get inputProfileStudio => 'Stüdyo';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Mikrofon olduğu gibi, hiçbir işlem uygulanmadan. Sessiz bir oda ya da kendi sesini zaten temizleyen bir mikrofon için.';
+
+  @override
+  String get inputProfileCustom => 'Özel';
+
+  @override
+  String get inputProfileCustomHint => 'İşlemi kendiniz seçin.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Yankı önleme';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Bu bilgisayarın çaldığı sesi mikrofondan ayıklar; böylece bir video ya da görüşme sizin sesinizmiş gibi yazıya geçirilmez.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Gürültü bastırma';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Metne dönüştürülmeden önce konuşmanız olmayan sesleri kısar.';
+
+  @override
   String get voiceInputBehaviorSection => 'Dikte ve toplantılar';
 
   @override
@@ -13239,9 +13491,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Ajanları seç';
-
-  @override
   String get newConversation => 'Yeni sohbet';
 
   @override
@@ -13254,10 +13503,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Content synthesizer ajanı yok ya da çalışan bir çalıştırıcısı yok';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Bu konuşmayı başlatmak için @ ile bir ajandan bahsedin';
 
   @override
   String get conversationTitleGenerate => 'Oluştur';
@@ -13401,7 +13646,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get contextSegmentDeferredTools => 'İstek üzerine yüklenen araçlar';
 
   @override
-  String get contextSegmentSubagents => 'Alt ajan tanımları';
+  String get contextSegmentSubagents => 'Alt sohbetler';
 
   @override
   String get contextSegmentMemory => 'Bellek';
@@ -14145,14 +14390,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Henüz hiçbir şey bağlı değil — tüm hesaplar bu sırayla kullanılır.';
 
   @override
-  String get accountPoolInheriting =>
-      'Çalışma alanının hesapları devralınıyor.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Çalışma alanının hesaplarına sıfırla';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return '$when tarihine kadar kota yok';
   }
@@ -14170,26 +14407,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'oturum açılmış hesap';
-
-  @override
-  String get agentAccountsTab => 'Hesaplar';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle =>
-      'Birden fazla Claude Code hesabı';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Bu çalıştırıcı, bu makinedeki $count Claude Code hesabından biri olarak oturum açar. Hangisini kullanacağınızı veya aralarında döndürmeyi Hesaplar sekmesinden seçin.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Bu ajanın çalıştırmalarının kullanacağı hesaplar. Her blok çalışma alanının seçimini devralarak başlar.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Döndürülecek bir şey yok — önce ikinci bir hesap veya anahtar bağlayın.';
 
   @override
   String failedToPostReply(String error) {
@@ -14397,55 +14614,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Depo eklemek onu bu çalışma alanına çıkarır; kaldırmak klasörünü siler.';
 
   @override
-  String get agentSectionIdentity => 'Kimlik';
-
-  @override
-  String get agentSectionRuntime => 'Çalışma zamanı';
-
-  @override
-  String get agentSectionGuardrails => 'Korumalar';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bağlı kişi',
-      one: '1 bağlı kişi',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Ekipleri filtrele…';
-
-  @override
-  String get teamsSummaryWithLeader => 'Lideri olan';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ekip',
-      one: '1 ekip',
-      zero: 'Ekip yok',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return '$name silindiğinde profili, beceri bağlantıları ve çalıştırma geçmişi kaldırılır. Bu işlem geri alınamaz.';
-  }
-
-  @override
-  String get resetToDefault => 'Varsayılana sıfırla';
-
-  @override
-  String get newAgent => 'Yeni ajan';
-
-  @override
   String get newSkill => 'Yeni beceri';
 
   @override
@@ -14645,15 +14813,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportFailed => 'Dışa aktarma yazılamadı';
-
-  @override
-  String get contextCommandNoAgent =>
-      'Bu konuşmada ajan yok, açılacak bir bağlam penceresi de yok';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'Bu konuşmada “$name” adlı bir ajan yok. Dene: $names';
-  }
 
   @override
   String get dumpCopied => 'Döküm panoya kopyalandı';
@@ -15158,39 +15317,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountPoolClear => 'Listeyi temizle';
 
   @override
-  String get selectModel => 'Model seç';
-
-  @override
-  String get allModels => 'Tüm modeller';
-
-  @override
   String get noModelsMatchSearch => 'Aramanızla eşleşen model yok';
-
-  @override
-  String useCustomModelId(String id) {
-    return '“$id” kullan';
-  }
-
-  @override
-  String get modelFree => 'Ücretsiz';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens çıktı';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '1M token başına $input girdi / $output çıktı';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Akıl yürütme eforu: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Akıl yürütme eforunu destekler';
 
   @override
   String profileTeamMembers(int count) {
@@ -16113,7 +16240,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Hesabı artık kimlik doğrulayamadığı için çalışma durdu. Yeniden oturum açın, ardından turu yeniden deneyin.';
+      'Çalışma durdu, çünkü hiçbir Claude Code hesabında oturum açık değil ya da oturum artık çalışmıyor. Ayarlar → Sunucu → Model sağlayıcıları bölümünden oturum açın, ardından turu yeniden deneyin.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -16121,7 +16248,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Sağlayıcının kimlik bilgisi artık çalışmadığı için çalışma durdu. Ayarlar → Sağlayıcılar bölümünden yeniden bağlayın, ardından turu yeniden deneyin.';
+      'Sağlayıcının kimlik bilgisi artık çalışmadığı için çalışma durdu. Ayarlar → Sunucu → Model sağlayıcıları bölümünden yeniden bağlayın, ardından turu yeniden deneyin.';
 
   @override
   String get helpMenuLabel => 'Yardım';
@@ -17579,6 +17706,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingStepSignIn => 'Oturum açma';
 
   @override
+  String get onboardingStepTickets => 'Biletler';
+
+  @override
+  String get onboardingTicketsTitle => 'Biletleriniz nerede tutuluyor?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Biletleri Control Center\'da tutun veya ekibinizin Linear\'da zaten sahip olduğu biletler üzerinde çalışın. Linear ile çalışırken, orada yaptıklarınızın sizin adınıza yapılması için oturum açın. Bunu daha sonra Ayarlar → Çalışma alanı → Entegrasyonlar bölümünden değiştirebilirsiniz.';
+
+  @override
   String get onboardingConnectTitle => 'Kişilerin nasıl oturum açacağını seç';
 
   @override
@@ -18450,6 +18587,18 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Kullanıcı adınız, insanların sizi nasıl andığı ve işinizin nasıl etiketlendiğidir. Bunu ve görünen adınızı daha sonra Ayarlar → Siz → Profil bölümünden değiştirebilirsiniz.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'İlk çalışma alanınıza bir ad verin: bir proje, bir ekip ya da bir girişim. Şimdi bir logo ekleyebilir, depoları daha sonra Ayarlar → Çalışma alanı → Depolar bölümünden bağlayabilirsiniz.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Ajanlar bir sandbox içinde çalışır, bu yüzden makinenizin geri kalanına dokunamazlar. Bunu şimdi atlayabilir, daha sonra Ayarlar → Sunucu → Sandbox bölümünden açabilirsiniz.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Mesajları yazı alanına diktelemek için bir konuşma modeli seçip yükleyin. Önerilen model Parakeet TDT v3; hızlıdır, çok dilleridir ve sunucunuzda çalışır. Bunu atlayabilir, daha sonra Ayarlar → Sunucu → Ses ve toplantı modelleri bölümünden açabilirsiniz.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19410,6 +19559,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Üstbilgiler';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth istemcisi';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Yalnızca önceden kaydedilmiş bir istemciyle oturum açmaya izin veren sunucular için. Boş bırakırsanız Control Center kendini kaydeder.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Bir gizli anahtar kayıtlı. Değiştirmek için yenisini girin.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Boşluk içermeyen bir istemci id girin. İstemci gizli anahtarı için istemci id gerekir.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Bu sunucu yalnızca önceden kaydedilmiş istemcilerle oturum açar. Sunucuyu düzenleyin ve bir OAuth istemci id girin.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Değerler gizli olarak saklanır ve bir daha gösterilmez.';
 
@@ -19774,6 +19942,164 @@ class AppLocalizationsTr extends AppLocalizations {
   String get codeModeRefusedUnknownSetting => 'Sunucu bu ayarı tanımadı.';
 
   @override
+  String get runsPageTitle => 'Çalıştırmalar';
+
+  @override
+  String get runsPageSubtitle =>
+      'Bu çalışma alanındaki her ajan çalıştırması, en yenisi önce: neyle çalıştığı, nasıl bittiği ve günlükleri.';
+
+  @override
+  String get runsFilterSpace => 'Alan';
+
+  @override
+  String get runsFilterConversation => 'Sohbet';
+
+  @override
+  String get runsFilterRole => 'Rol';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return '$title alt sohbetleri';
+  }
+
+  @override
+  String get runsFilterModel => 'Model';
+
+  @override
+  String get runsFilterStatus => 'Durum';
+
+  @override
+  String get runsFilterEndReason => 'Nasıl bitti';
+
+  @override
+  String get runsFilterAll => 'Tümü';
+
+  @override
+  String get runsFilterClear => 'Filtreleri temizle';
+
+  @override
+  String get runsEmpty => 'Eşleşen çalıştırma yok';
+
+  @override
+  String get runsEmptyDescription =>
+      'Bir ajan çalışmaya başladığında çalıştırmalar burada görünür.';
+
+  @override
+  String get runsLoadOlder => 'Eski çalıştırmaları yükle';
+
+  @override
+  String get runsAllLoaded => 'Daha eski çalıştırma yok';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Eski çalıştırmalar yüklenemedi: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return '$conversation sohbetinde çalıştırma, $status, $started başladı';
+  }
+
+  @override
+  String get runsDurationRunning => 'Çalışıyor';
+
+  @override
+  String get runEndCompleted => 'Tamamlandı';
+
+  @override
+  String get runEndError => 'Başarısız';
+
+  @override
+  String get runEndStoppedByUser => 'Bir kişi durdurdu';
+
+  @override
+  String get runEndBudget => 'Bütçe sınırına ulaşıldı';
+
+  @override
+  String get runEndSilence => 'Sessizliğe girdi';
+
+  @override
+  String get runEndUsageLimit => 'Kullanım sınırı';
+
+  @override
+  String get runEndServerStopped => 'Sunucu durdu';
+
+  @override
+  String get runEndArchived => 'Durduruldu: sohbeti arşivlendi';
+
+  @override
+  String get runDetailBack => 'Tüm çalıştırmalar';
+
+  @override
+  String get runDetailNotFound => 'Bu çalıştırma kullanılamıyor';
+
+  @override
+  String get runDetailStarted => 'Başladı';
+
+  @override
+  String get runDetailEnded => 'Bitti';
+
+  @override
+  String get runDetailDuration => 'Süre';
+
+  @override
+  String get runDetailModel => 'Model';
+
+  @override
+  String get runDetailEndReason => 'Nasıl bitti';
+
+  @override
+  String get runDetailConversation => 'Sohbet';
+
+  @override
+  String get runDetailOpenConversation => 'Sohbeti aç';
+
+  @override
+  String get runDetailError => 'Hata';
+
+  @override
+  String get runDetailSummary => 'Özet';
+
+  @override
+  String get runDetailParent => 'Başlatan';
+
+  @override
+  String get runDetailChildren => 'Başlattığı çalıştırmalar';
+
+  @override
+  String get runDetailTranscript => 'Transkript';
+
+  @override
+  String get runDetailRawLog => 'Ham günlük';
+
+  @override
+  String get runDetailLogPath => 'Günlük dosyası';
+
+  @override
+  String get runDetailCopyLogPath => 'Günlük yolunu kopyala';
+
+  @override
+  String get runDetailNoLog => 'Bu çalıştırma günlük yazmadı';
+
+  @override
+  String get runDetailLogTrimmed => 'Eski satırlar sunucu tarafından kırpıldı';
+
+  @override
+  String get runDetailLogFailed => 'Günlük okunamadı';
+
+  @override
+  String get runDetailRecord => 'Çalıştırma';
+
+  @override
+  String get agentsPanelViewLogs => 'Günlükleri görüntüle';
+
+  @override
+  String get observabilityRunsButton => 'Çalıştırmalar';
+
+  @override
+  String get paletteRuns => 'Ajan çalışmaları';
+
+  @override
   String get codeExecutionsTitle => 'Kod çalıştırmaları';
 
   @override
@@ -19810,9 +20136,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'Tek bir konuşmadan betikler';
 
   @override
-  String get codeExecutionsScopeAgent => 'Tek bir ajanın betikleri';
-
-  @override
   String get codeExecutionsShowAll => 'Tümünü göster';
 
   @override
@@ -19845,9 +20168,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get codeExecutionFactCalls => 'Araç çağrıları';
 
   @override
-  String get codeExecutionFactAgent => 'Ajan';
-
-  @override
   String get codeExecutionFactSurface => 'Şuradan çalıştırıldı';
 
   @override
@@ -19867,9 +20187,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Bu çalıştırmadaki betikler';
-
-  @override
-  String get codeExecutionAgentScripts => 'Bu ajanın betikleri';
 
   @override
   String get codeExecutionScript => 'Betik';
@@ -20055,24 +20372,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wakeOriginWatch => 'İzleme';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '$agent yanıtı';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Üst sohbetten yanıt',
+      'other': '$agent yanıtı',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Yanıt';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '$agent iletisi';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Üst sohbetten mesaj',
+      'other': '$agent mesajı',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'İleti';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent tarafından tamamlanan iş';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Üst sohbetten tamamlanan iş',
+      'other': '$agent tarafından tamamlanan iş',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20101,13 +20430,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wakeKindAttempts => 'Teslimat üç kez başarısız oldu.';
 
   @override
-  String get wakeKindAgentDeleted => 'Bu ajan artık yok.';
+  String get wakeKindAgentDeleted => 'Bu sohbet artık yok.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Ajan kullanımdan kaldırıldı.';
+  String get wakeKindAgentNotDispatchable => 'Alt sohbet kapatıldı.';
 
   @override
-  String get wakeKindAgentPaused => 'Ajan duraklatıldı.';
+  String get wakeKindConversationArchived => 'Sohbet arşivlendi.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20164,7 +20493,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wakeKindLimit =>
-      'Sağlayıcının kullanım sınırının sıfırlanması bekleniyor.';
+      'Sağlayıcının kullanım sınırının sıfırlanmasını bekliyor.';
 
   @override
   String get wakeKindLimitRunLive =>
@@ -20323,45 +20652,81 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'bir ajan';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Denetleyici, $countString bekleyen öğe için uyandırıldı',
+      'unnamed':
+          'Bu sohbetin ajanı, $countString bekleyen öğe için uyandırıldı',
+      'other': '$agent, $countString bekleyen öğe için uyandırıldı',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Denetleyici uyandırıldı',
+      'unnamed': 'Bu sohbetin ajanı uyandırıldı',
+      'other': '$agent uyandırıldı',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bekleyen öğe için $agent uyandırıldı',
-      one: '$agent uyandırıldı',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Denetleyici için bir uyandırma teslim edilmedi.',
+      'unnamed': 'Bu sohbetin ajanı için bir uyandırma teslim edilmedi.',
+      'other': '$agent için bir uyandırma teslim edilmedi.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return '$agent için bir uyandırma teslim edilmedi.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Sunucu kapalıyken denetleyici için bir uyandırma kaçırıldı.',
+      'unnamed':
+          'Sunucu kapalıyken bu sohbetin ajanı için bir uyandırma kaçırıldı.',
+      'other': 'Sunucu kapalıyken $agent için bir uyandırma kaçırıldı.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return '$agent için bir uyandırma sunucu kapalıyken kaçırıldı.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Bu sohbetin ajanı için zamanlama ayarlandı.',
+      'other': '$agent için zamanlama ayarlandı.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return '$agent için zamanlama ayarlandı.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return '$agent için zamanlama sona erdi.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Bu sohbetin ajanı için zamanlama sona erdi.',
+      'other': '$agent için zamanlama sona erdi.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Zamanlamayı aç';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent, kendi sözleriyle kendisi için bu notu bıraktı:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Bu sohbetin ajanı kendi sözleriyle kendisi için bu notu bıraktı:',
+      'other': '$agent, kendi sözleriyle kendisi için bu notu bıraktı:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20394,8 +20759,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workFeedLimitParkCancel => 'İptal';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Konuşma sıkıştırıldıktan sonra $agent ajanına aktarılan durum';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Sohbet sıkıştırıldıktan sonra bu sohbetin ajanına aktarılan durum',
+      'other': 'Sohbet sıkıştırıldıktan sonra $agent ajanına aktarılan durum',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20454,7 +20824,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'Bu konuşmada zaten izin verilen kadar zamanlama var.';
+      'Bu sohbette zaten izin verilen kadar zamanlama var.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'Zaman okunamıyor.';
@@ -20487,7 +20857,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'Bu konuşmanın zaten etkin bir hedefi var.';
+      'Bu sohbetin zaten etkin bir hedefi var.';
 
   @override
   String get goalRefusalNotInReview => 'Bu hedef inceleme beklemiyor.';
@@ -20511,17 +20881,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalRefusalContractInvalid => 'Hedefin sözleşmesi okunamıyor.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'Bu ada sahip bir ajan yok.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Bu ada sahip birden fazla ajan var. Kimliğini kullanın.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Denetleyici, işi yapan ajandan farklı bir ajan olmalı.';
 
   @override
   String get goalRefusalCommandInvalid => 'Bu /goal komutu okunamıyor.';
@@ -20710,60 +21069,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goalHoldDetailInput => 'Konuşmada bir yanıt bekleniyor.';
 
   @override
-  String get peerAsksSection => 'Sorular';
-
-  @override
-  String peerAskTo(String agent) {
-    return '$agent ajanına';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Soru';
-
-  @override
-  String get peerAskKindConsult => 'Danışma';
-
-  @override
-  String get peerAskKindReview => 'İnceleme';
-
-  @override
-  String get peerAskStatusPending => 'Bekliyor';
-
-  @override
-  String get peerAskStatusAnswered => 'Yanıtlandı';
-
-  @override
-  String get peerAskStatusFailed => 'Başarısız';
-
-  @override
-  String get peerAskStatusExpired => 'Süresi doldu';
-
-  @override
-  String get peerAskStatusCancelled => 'İptal edildi';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Soruldu $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Sona erer: $time';
-  }
-
-  @override
-  String get peerAskPromised => 'Yanıt vereceğini söyledi';
-
-  @override
-  String get peerAskBackground => 'Arka planda';
-
-  @override
-  String get peerAskCancel => 'Soruyu iptal et';
-
-  @override
-  String get peerAskAlreadySettled => 'Bu soru zaten sonuçlandı.';
-
-  @override
   String get slashHintGoal =>
       'Bitene kadar bir hedefe doğru çalışın. Bayraklar: --check, --checker, --fresh, --unattended';
 
@@ -20878,16 +21183,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get improvementKindPolicy => 'Politika';
 
   @override
-  String get improvementKindAgentNote => 'Ajan notu';
-
-  @override
   String get improvementKindSkillEdit => 'Beceri değişikliği';
 
   @override
   String get improvementKindSkillNew => 'Yeni beceri';
-
-  @override
-  String get improvementScopeAgent => 'Bu ajan';
 
   @override
   String get improvementScopeRepository => 'Bu depo';
@@ -21097,9 +21396,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get goalContractEditTitle =>
       'Tamamlanmanın ne anlama geldiğini düzenle';
-
-  @override
-  String get goalCheckerTitle => 'Bu hedefi kim denetler';
 
   @override
   String get goalCheckerLabel => 'Denetleyici';
@@ -21346,6 +21642,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return '$time tarihinden beri tutuluyor: sohbet durduruldu. Oraya bir mesaj yazmak ya da tutulan uyandırmaları sürdürmek onu yeniden çalıştırır.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Sonraki: $times';
   }
@@ -21446,12 +21747,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Bir konuşma seçin';
-
-  @override
-  String get scheduleAgentLabel => 'Ajan';
-
-  @override
-  String get scheduleAgentHint => 'Kimin uyanacağını seçin';
 
   @override
   String get scheduleNoteLabel => 'Her çalıştırma neyle başlar';
@@ -21575,9 +21870,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleSectionFacts => 'Ayrıntılar';
 
   @override
-  String get scheduleFactAgent => 'Uyandırdığı';
-
-  @override
   String get scheduleFactConversation => 'Konum';
 
   @override
@@ -21594,6 +21886,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Sonraki tetikleme';
+
+  @override
+  String get scheduleFactHeld => 'Tutuldu';
 
   @override
   String get scheduleFactLast => 'Son tetikleme';
@@ -21759,8 +22054,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get improvementsBackToList => 'Tüm iyileştirmeler';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · öneren: $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21888,18 +22183,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'Konuşmada ajan başına';
+  String get dispatchLimitPerConversation => 'Sohbet başına';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Bir konuşmada bir ajanın tutabileceği etkin veya duraklatılmış zamanlamalar.';
-
-  @override
-  String get dispatchLimitPerAgent => 'Ajan başına';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Bir ajanın çalışma alanı genelinde tutabileceği etkin veya duraklatılmış zamanlamalar.';
+      'Bir sohbetin tutabileceği etkin veya duraklatılmış zamanlamalar.';
 
   @override
   String get dispatchLimitPerWorkspace => 'Çalışma alanında';
@@ -21954,9 +22242,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Hedef';
-
-  @override
-  String get goalNodeNeedsAgent => 'Hedefi yürütecek ajanı seçin.';
 
   @override
   String get goalNodeNeedsObjective => 'Amacı yazın.';
@@ -22016,7 +22301,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Bu çalıştırma tutuluyor: yürütmesi maliyet sınırına ulaştı.';
+      'Bu çalıştırma tutuldu: maliyet sınırına ulaştı.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22032,7 +22317,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Sınırı artır';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Yürütme sınırını artırın';
+  String get pipelineRunRaiseCapTitle => 'Çalıştırmanın maliyet sınırını artır';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22090,24 +22375,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu konuşmanın bir incelemesi zaten çalışmayı bekliyor.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Bu ajan bu çalışma alanının bir ajanı değil.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Burada zaten çok fazla uyandırma bekliyor. Birkaçı çalıştıktan sonra yeniden deneyin.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Bunu yalnızca çalışmanın adına hareket ettiği kişi değiştirebilir.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Yeni sınır, mevcut sınırdan ve harcananın üstünde olmalı ve en fazla 1.000 \$ olabilir.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Sınırı bir başkası önce artırdı. Yeni sınırı kontrol edip yeniden deneyin.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22126,28 +22395,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workFeedOpenImprovement => 'İyileştirmeyi aç';
 
   @override
-  String get peerAskFailNoOutput => 'Bir yanıt olmadan bitti.';
-
-  @override
-  String get peerAskFailRunFailed => 'Çalıştırması başarısız oldu.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'Bir kişi çalıştırmasını durdurdu.';
-
-  @override
-  String get peerAskFailBudget => 'Çalıştırması bütçesine ulaştı.';
-
-  @override
-  String get peerAskFailSilence => 'Çalıştırması sessizleşti ve durduruldu.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Çalıştırması sağlayıcının kullanım sınırında durdu.';
-
-  @override
-  String get peerAskFailNotDelivered => 'Soru hiç teslim edilmedi.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22163,7 +22410,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bunlar, çalışmanın adına hareket ettiği kişi çalışmayı sürdürdüğünde gönderilir. Sıfırlanmadan sonraki 7 gün içinde sürdürülmezse, bu kişi için tutulmaya devam eder.';
 
   @override
-  String get wakeKindRuleFolded => 'Daha sonraki bir olay onun yerini aldı.';
+  String get wakeKindRuleFolded =>
+      'Aynı izlemenin daha sonraki bir olayı onun yerini aldı.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22335,8 +22583,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person, $agent için zamanlamayı duraklattı.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person, bu sohbetin ajanının zamanlamasını duraklattı.',
+      'other': '$person, $agent için zamanlamayı duraklattı.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22345,10 +22597,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Amaç';
-
-  @override
-  String get planNeedsWrite =>
-      'Bu planı onaylamak veya değiştirmek, bu Space\'teki her depoya yazma erişimi gerektirir. Bir çalışma alanı yöneticisi bu erişimi verebilir.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22382,11 +22630,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Tüm pull request\'leri seç';
-
-  @override
-  String planVersionRewind(int version) {
-    return '$version sürümüne geri dön';
-  }
 
   @override
   String get generalSectionWakes => 'Uyandırmalar';
@@ -23007,9 +23250,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23314,11 +23554,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Sıralamayı ayarlamak için ikinci bir hesap ekleyin.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$total seçenekten $count tanesi açık';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

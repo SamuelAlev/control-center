@@ -1,17 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:cc_data/cc_data.dart';
-import 'package:cc_domain/cc_domain.dart' show AgentDto;
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
+import 'package:cc_remote/run_settings_providers.dart';
 import 'package:cc_remote/widgets/plan_goal/confirm_operation.dart';
-import 'package:cc_remote/widgets/plan_goal/goal_contract_view.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_hold_line.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
+import 'package:cc_remote/widgets/run_settings/run_settings_sheet.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_remote/work_providers.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -171,12 +171,12 @@ class _GoalActionsState extends ConsumerState<GoalActions> {
             ),
           if (raisable && mayResume)
             button(
-              l.mobileGoalRaiseTo(planMoney(context, nextCap)),
+              l.mobileGoalRaiseTo(formatMoney(context, nextCap)),
               () => _confirmThen(
                 l.mobileGoalRaiseBudget,
                 l.mobileGoalRaiseConfirm(
-                  planMoney(context, g.costCapMicros),
-                  planMoney(context, nextCap),
+                  formatMoney(context, g.costCapMicros),
+                  formatMoney(context, nextCap),
                 ),
                 l.mobileGoalRaiseBudget,
                 (r) => r.resumeGoal(ws, g.id, raiseCostCapMicros: nextCap),
@@ -214,40 +214,45 @@ class _GoalActionsState extends ConsumerState<GoalActions> {
   Widget _checkerPicker(BuildContext context, AppLocalizations l) {
     // Changing the checker is the requester's, as resuming is.
     if (!widget.view.canResume) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: CcButton(
+        fullWidth: true,
+        size: CcButtonSize.lg,
+        variant: CcButtonVariant.secondary,
+        onPressed: _busy ? null : () => _pickChecker(l),
+        child: Text(l.goalChooseChecker),
+      ),
+    );
+  }
+
+  /// Picks the model that checks the goal's claim: one of the workspace's
+  /// models, or the default (`null`: the space's checker, else the
+  /// conversation's model).
+  Future<void> _pickChecker(AppLocalizations l) async {
     final g = widget.view.goal;
-    final agents = (ref.watch(agentsProvider).value ?? const <AgentDto>[])
-        .where(
-          (a) =>
-              a.workspaceId == widget.workspaceId &&
-              a.lifecycleStatus == 'active' &&
-              a.id != g.agentId &&
-              a.id != g.checkerAgentId,
-        )
-        .toList();
-    if (agents.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        goalSectionHeading(context, l.goalChooseChecker),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final agent in agents)
-              CcButton(
-                size: CcButtonSize.lg,
-                variant: CcButtonVariant.secondary,
-                onPressed: _busy
-                    ? null
-                    : () => _act(
-                        (r) => r.setChecker(widget.workspaceId, g.id, agent.id),
-                        notice: l.goalCheckerSet(agent.name),
-                      ),
-                child: Text(agent.name),
-              ),
-          ],
-        ),
-      ],
+    final pick = await showRunSettingsSheet(
+      context,
+      workspaceId: widget.workspaceId,
+      current: g.checker,
+      title: l.goalChooseChecker,
+      fallbackLabel: l.goalCheckerDefault,
+      fallbackDetail: l.goalCheckerDefaultDetail,
+      offerFallback: true,
+    );
+    if (pick == null || !mounted) return;
+    final checker = switch (pick) {
+      RunSettingsPicked(:final settings) => settings,
+      RunSettingsFallback() => null,
+    };
+    final options = ref.read(phoneRunModelsProvider(widget.workspaceId)).value;
+    await _act(
+      (r) => r.setChecker(widget.workspaceId, g.id, checker),
+      notice: l.goalCheckerSet(
+        checker == null
+            ? l.goalCheckerDefault
+            : runSettingsLabel(checker, options),
+      ),
     );
   }
 }

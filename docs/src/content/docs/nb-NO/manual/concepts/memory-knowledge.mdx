@@ -1,28 +1,26 @@
 ---
 title: Minne og kodeinnsikt
-description: Hvordan arbeidsområdets minne (fakta, policyer, arbeidsnotater) når agentenes prompter, og hvordan kodegrafen, LSP, strukturelt søk og debuggeren utfyller hverandre.
+description: Hvordan arbeidsområdets minne (fakta, policyer, arbeidsnotater) og områdets minne når agentenes prompter, og hvordan kodegrafen, LSP, strukturelt søk og debuggeren utfyller hverandre.
 slug: nb-NO/handbok/konsepter/minne-og-kunnskap
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center gir agenter to slags varig innsikt: **minne** (det teamet ditt har bestemt og lært) og **kodeinnsikt** (det koden din definerer, kaller og kompilerer).
 
-## Arbeidsområdets minne: fakta, policyer og arbeidsnotater
+## Minne: fakta, policyer, områdets minne og arbeidsnotater
 
 | Lag | Formål | Hvordan det når prompten |
 | --- | --- | --- |
 | **Fakta** | Kunnskap med en konfidenspoengsum (konvensjoner, utfall, beslutninger) | Søkes via `search_memory` (pluss en kort nøkkelordliste ved utsending) |
 | **Policyer** | Regler agenter må følge, gruppert etter domene | **Alle aktive policyer** injiseres i hver utsending, ufiltrert |
-| **Arbeidsminne** | Privat arbeidsnotat per agent | Injiseres i den agentens prompt ordrett |
+| **Områdets minne** | Én Markdown-tekst per område, pluss vedlagte saker og dokumenter, skrevet av personer og agenter | Hver kjøring i området får det som data: de første 12 000 tegnene, og tittel, status og utdrag for hvert vedlegg som personen kjøringen gjelder kan lese |
+| **Arbeidsnotater** | Samtalens notatblokk (`get_my_notes`, `update_my_notes`), lest og skrevet av samtalens agent | Injiseres i samtalens kjøringer ordrett |
 
 - **Historikk fremfor overskriving:** når et faktum motsies, erstatter det nye det gamle i stedet for å overskrive det, slik at det finnes et revisjonsspor.
 - **Omfang:** domener er enten for hele arbeidsområdet eller avgrenset til ett repo (fakta med repo-omfang rangeres høyere i det repoet).
-- **Innledning ved utsending:** inkluderer alle aktive policyer, agentens arbeidsnotat og opptil 5 fakta som matcher nøkkelord (~1 200 tegn, bare for oppgaver på ≥20 tegn). Agenter kaller `search_memory` for hybrid henting med nøkkelord og semantikk (semantisk henting krever at embedding-modellen er installert *før* fakta skrives).
-- **Hvem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` og `harmonize_memory`. Etter et verifisert mål eller `/refine` venter foreslåtte **forbedringer** på menneskelig godkjenning.
-
-:::note[Lesetillatelser for minne]
-Lesing av minne er som standard fail-open: manglende `memory_access_grant.*`-oppføringer får `read`, mens skriving av policyer (`propose_policy`) krever eksplisitt `write`. Skriv en eksplisitt `none`-tillatelse hvis en rolle ikke skal lese et domene.
-:::
+- **Innledning ved utsending:** inkluderer alle aktive policyer, områdets minne, samtalens arbeidsnotater og opptil 5 fakta som matcher nøkkelord (~1 200 tegn, bare for oppgaver på ≥20 tegn). Agenter kaller `search_memory` for hybrid henting med nøkkelord og semantikk (semantisk henting krever at embedding-modellen er installert *før* fakta skrives).
+- **Hvem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` og `harmonize_memory`. Etter et verifisert mål eller `/refine` venter foreslåtte **forbedringer** på menneskelig godkjenning. Områdets minne skrives med `update_space_memory`, `attach_to_space_memory` og `detach_from_space_memory`.
+- **Områdets minne mot arbeidsområdets minne:** fakta og policyer gjelder for hele arbeidsområdet; områdets minne holder det ett emne trenger på tvers av samtalene. Se [Oppbevar områdets minne](/nb-NO/handbok/slik-gjor-du/omrader/#hold-et-områdeminne).
 
 ## Kodeinnsikt: fire utfyllende verktøy
 

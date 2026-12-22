@@ -2,7 +2,7 @@
 title: Programaciones y reactivaciones por eventos
 description: Reactiva agentes más tarde por intervalo, cron o evento de repositorio en lugar de sondear, y gestiona las reactivaciones pendientes y los límites.
 slug: es-ES/manual/guias/programaciones-reactivaciones
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Los agentes nunca duermen ni sondean mientras esperan. En su lugar, tú o el agente programan una **reactivación**: una entrada duradera en la base de datos que inicia o continúa una ejecución a una hora fijada o cuando ocurre un evento, y que sobrevive a los reinicios del servidor.
@@ -37,7 +37,7 @@ Los agentes usan `wake_me` para las programaciones (máximo 30 días, 7 por defe
 | `on:ticket:<id>` | El ticket se resuelve |
 | `on:pipeline_run:<id>` | Termina una ejecución de pipeline |
 
-Las acciones propias de un agente nunca disparan sus vigilancias. En el arnés integrado, los comandos `bash` en segundo plano también reactivan al agente cuando terminan.
+Las programaciones, las vigilancias y `wake_me` pertenecen a una conversación de primer nivel: una [conversación hija](/es-ES/manual/guias/agentes-en-paralelo/) no puede tenerlas (se rechaza con `conversation_child_target`), y el diálogo de programación no ofrece ninguna como destino. Las acciones propias de un agente nunca disparan sus vigilancias. En el arnés integrado, los comandos `bash` en segundo plano también reactivan al agente cuando terminan.
 
 ## Inspeccionar y controlar las reactivaciones
 
@@ -64,7 +64,7 @@ Los administradores configuran los valores predeterminados en **Ajustes → Espa
 ## Guías relacionadas
 
 - [Objetivos de larga duración](/es-ES/manual/guias/perseguir-objetivo/)
-- [Ejecutar agentes en paralelo y en conjunto](/es-ES/manual/guias/agentes-en-paralelo/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-ES/manual/guias/agentes-en-paralelo/)
 - [Pipelines y disparadores](/es-ES/manual/guias/crear-pipeline/)
 
 ## Conceptos relacionados

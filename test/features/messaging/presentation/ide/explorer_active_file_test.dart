@@ -5,7 +5,7 @@ import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_sidebar.dart';
-import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_strip.dart';
+import 'package:control_center/features/messaging/presentation/ide/ide_sidebar_view_visuals.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/explorer_panel.dart';
 import 'package:control_center/features/messaging/providers/explorer_view_state_provider.dart';
 import 'package:control_center/features/messaging/providers/ide_sidebar_prefs_provider.dart';

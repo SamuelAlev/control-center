@@ -23,6 +23,8 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_sna
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
+import 'package:cc_infra/src/pr_review/review_finalizer.dart'
+    show reviewNodeAuthor;
 import 'package:pool/pool.dart';
 
 /// Resolves the bot/automation forge client a review on [repoFullName] is
@@ -528,9 +530,8 @@ class ReviewPublisherService implements ReviewPublisherPort {
       }
       if (selection == ReviewPublishSelection.consensus) {
         // Author cannot self-confirm — mirror finalize_review's rule.
-        final peers = payload.confirmedBy
-            .where((id) => id != m.senderId)
-            .toList();
+        final author = reviewNodeAuthor(m);
+        final peers = payload.confirmedBy.where((id) => id != author).toList();
         if (peers.isEmpty) {
           continue;
         }
@@ -631,7 +632,6 @@ class ReviewPublisherService implements ReviewPublisherPort {
     }
     return built.withEvent(wanted);
   }
-
 
   /// Sends [plan] as the bot and answers the forge's review id. On GitHub
   /// the workspace's lane is asked first ([ReviewLaneSubmitter]); when it

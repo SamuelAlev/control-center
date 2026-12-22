@@ -2,7 +2,7 @@
 title: Programações e despertares por eventos
 description: Desperte agentes mais tarde por intervalo, por cron ou por evento de repositório, em vez de fazerem polling, e faça a gestão dos despertares pendentes e dos limites.
 slug: pt-PT/manual/guias/programacoes-despertares
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Os agentes nunca dormem nem consultam enquanto esperam. Em vez disso, você ou o agente agenda um **despertar** — uma entrada duradoura na base de dados que inicia ou continua uma execução a uma hora definida ou quando ocorre um evento, sobrevivendo a reinícios do servidor.
@@ -37,7 +37,7 @@ Os agentes usam `wake_me` para programações (máximo 30 dias, predefinição 7
 | `on:ticket:<id>` | O ticket fica resolvido |
 | `on:pipeline_run:<id>` | Uma execução de pipeline termina |
 
-As ações do próprio agente nunca acionam os seus monitores. No harness integrado, os comandos `bash` em segundo plano também acordam o agente quando terminam.
+Programações, vigilâncias e `wake_me` pertencem a uma conversa de topo: uma [conversa filha](/pt-PT/manual/guias/agentes-em-paralelo/) não pode tê-los (é recusado com `conversation_child_target`), e o diálogo de programação não a oferece como alvo. As ações do próprio agente nunca acionam as suas vigilâncias. No harness integrado, os comandos `bash` em segundo plano também acordam o agente quando terminam.
 
 ## Inspecionar e controlar os despertares
 
@@ -64,7 +64,7 @@ Os administradores configuram os valores predefinidos em **Definições → Espa
 ## Guias relacionados
 
 - [Objetivos de longa duração](/pt-PT/manual/guias/perseguir-objetivo/)
-- [Execute agentes em paralelo e em conjunto](/pt-PT/manual/guias/agentes-em-paralelo/)
+- [Trabalhar com conversas filhas e espaços paralelos](/pt-PT/manual/guias/agentes-em-paralelo/)
 - [Pipelines e disparadores](/pt-PT/manual/guias/criar-pipeline/)
 
 ## Conceitos relacionados

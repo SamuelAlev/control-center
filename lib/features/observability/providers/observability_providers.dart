@@ -1,10 +1,8 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/features/observability/domain/observability_metrics.dart';
 import 'package:cc_domain/features/observability/domain/token_axis_aggregator.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,35 +41,18 @@ final allRunLogsProvider = StreamProvider.autoDispose<List<AgentRunLog>>(
       .watchRecent(kObservabilityRunWindow),
 );
 
-/// Run logs for the active workspace, with each run's role RESOLVED for cost
-/// attribution: a run persisted as [AgentRunRole.main] whose agent reports to a
-/// parent is re-attributed to [AgentRunRole.sub], so "main vs subagents" splits
-/// meaningfully even before the live dispatch path stamps explicit roles.
-/// Advisor runs keep their persisted role.
+/// Run logs for the active workspace. Each run's cost role
+/// ([AgentRunRole]) is the server's: a child conversation's run and a lane's
+/// own subagent run are [AgentRunRole.sub], every other run
+/// [AgentRunRole.main].
 final workspaceRunLogsProvider = Provider.autoDispose<List<AgentRunLog>>((ref) {
   final workspaceId = ref.watch(activeWorkspaceIdProvider);
   if (workspaceId == null) {
     return const [];
   }
   final all = ref.watch(allRunLogsProvider).asData?.value ?? const [];
-  final agents =
-      ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-      const <Agent>[];
-  final parented = <String, bool>{
-    for (final a in agents) a.id: a.reportsTo != null,
-  };
-  final scoped = <AgentRunLog>[];
-  for (final run in all) {
-    if (run.workspaceId != workspaceId) {
-      continue;
-    }
-    // Resolve effective role: keep an explicit sub/advisor; promote a
-    // main-by-default run to sub when its agent reports to a parent.
-    if (run.role == AgentRunRole.main && (parented[run.agentId] ?? false)) {
-      scoped.add(run.copyWith(role: AgentRunRole.sub));
-    } else {
-      scoped.add(run);
-    }
-  }
-  return scoped;
+  return [
+    for (final run in all)
+      if (run.workspaceId == workspaceId) run,
+  ];
 });

@@ -3,8 +3,6 @@ import 'package:cc_domain/core/domain/entities/episodic_edge.dart'
 import 'package:cc_domain/core/domain/entities/memory_conflict.dart';
 import 'package:cc_domain/core/domain/entities/message.dart'
     show MessageType, SenderType;
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart'
     show PrincipalType;
@@ -16,6 +14,8 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting.dart'
     show MeetingMode, MeetingStatus;
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart'
     show MeetingSpeaker;
+import 'package:cc_domain/features/memory/domain/entities/space_memory.dart'
+    show SpaceMemoryAttachmentKind;
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
@@ -24,6 +24,7 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_s
 import 'package:cc_domain/features/messaging/domain/value_objects/message_lifecycle_states.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_domain/features/todos/domain/value_objects/todo_status.dart';
 
 /// The closed sets of values stored in text columns of these tables:
@@ -68,6 +69,11 @@ abstract final class SpacesStoredValues {
     for (final v in SpaceProvisioningStatus.values) v.toDbValue(),
   ];
 
+  /// `conversations.sub_agent_state`: `SubAgentState.name`.
+  static final List<String> subAgentState = [
+    for (final v in SubAgentState.values) v.name,
+  ];
+
   /// `conversations.status`: `ConversationStatus.wire`.
   static final List<String> conversationStatus = [
     for (final v in ConversationStatus.values) v.wire,
@@ -93,7 +99,6 @@ abstract final class SpacesStoredValues {
     for (final v in SteeringState.values) v.wire,
   ];
 
-  /// `space_participants.participant_type` and
   /// `message_reactions.principal_type`: `PrincipalType.wireName`.
   static final List<String> principalType = [
     for (final v in PrincipalType.values) v.wireName,
@@ -141,16 +146,6 @@ abstract final class SpacesStoredValues {
     for (final v in MeetingSpeaker.values) v.toStorage(),
   ];
 
-  /// Agent roles as the memory tables store them: `AgentRole.name`.
-  static final List<String> agentRole = [
-    for (final v in AgentRole.values) v.name,
-  ];
-
-  /// `memory_access_grants.permission`: `MemoryPermission.name`.
-  static final List<String> memoryPermission = [
-    for (final v in MemoryPermission.values) v.name,
-  ];
-
   /// `memory_facts.memory_type` and `working_memory_items.memory_type`:
   /// `MemoryType.wireName`.
   static final List<String> memoryType = [
@@ -173,4 +168,9 @@ abstract final class SpacesStoredValues {
 
   /// `episodic_edges.edge_type`: `EpisodicEdgeTypes.all`.
   static final List<String> edgeType = [...EpisodicEdgeTypes.all];
+
+  /// `space_memory_attachments.kind`: `SpaceMemoryAttachmentKind.wire`.
+  static final List<String> spaceMemoryAttachmentKind = [
+    for (final v in SpaceMemoryAttachmentKind.values) v.wire,
+  ];
 }

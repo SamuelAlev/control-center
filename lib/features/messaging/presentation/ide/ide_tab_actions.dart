@@ -14,6 +14,7 @@ import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/editor/editor_layout_controller.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -116,6 +117,7 @@ class IdeTabActions {
     final title = await showRenameConversationDialog(
       _host.context,
       initialValue: conv.title,
+      isChild: conv.isChild,
       suggest: () => ref
           .read(conversationTitlePortProvider)
           .suggestTitle(workspaceId: workspaceId, conversationId: conv.id),
@@ -123,13 +125,28 @@ class IdeTabActions {
     if (title == null || !_host.mounted) {
       return;
     }
-    await ref
-        .read(conversationRepositoryProvider)
-        .rename(
-          workspaceId: workspaceId,
-          conversationId: conv.id,
-          title: title,
+    try {
+      await ref
+          .read(conversationRepositoryProvider)
+          .rename(
+            workspaceId: workspaceId,
+            conversationId: conv.id,
+            title: title,
+          );
+    } on Object catch (error) {
+      // A child's title can be refused (`agent_title_taken`,
+      // `agent_title_invalid`).
+      if (!_host.mounted) {
+        return;
+      }
+      final context = _host.context;
+      if (context.mounted) {
+        CcToastScope.maybeOf(context)?.show(
+          failureMessage(AppLocalizations.of(context), error),
+          variant: CcToastVariant.danger,
         );
+      }
+    }
   }
 
   /// Archives the conversation a chat [tab] showed, now that the user closed
@@ -139,7 +156,8 @@ class IdeTabActions {
   ///
   /// The last active conversation stays: a space always keeps one live stream
   /// (archiving it would just mint a fresh standing one), so its tab simply
-  /// closes. So does a conversation an agent is still working in, unless
+  /// closes. A child conversation's tab simply closes too: a child goes with
+  /// its root and is ended with Close, never archived. So does a conversation an agent is still working in, unless
   /// [agentsStopped]: the close prompt reads that conversation's runs, which
   /// can still be loading for a background tab, while the busy mark is always
   /// watched. The tab closes without waiting for the write.
@@ -153,6 +171,7 @@ class IdeTabActions {
     if (workspaceId == null ||
         conv == null ||
         conv.isArchived ||
+        conv.isChild ||
         _archiving.contains(conv.id) ||
         (!agentsStopped && view.busyIds.contains(conv.id))) {
       return;
@@ -249,6 +268,7 @@ class IdeTabActions {
             .where(
               (c) =>
                   c.isArchived &&
+                  !c.isChild &&
                   c.workspaceId == workspaceId &&
                   c.spaceId == spaceId,
             )
@@ -317,11 +337,21 @@ class IdeTabActions {
         spaceConversationsProvider(spaceId),
         (_, next) => accept(next),
       );
+      // A child goes with its root: restoring the root restores its tree,
+      // and a child of its own is refused (`conversation_child_archive`).
+      var rootId = convId;
+      for (
+        var c = _host.conversations.byId[convId];
+        c != null && c.isChild;
+        c = _host.conversations.byId[c.parentConversationId]
+      ) {
+        rootId = c.parentConversationId!;
+      }
       await _host.ref
           .read(conversationRepositoryProvider)
           .setStatus(
             workspaceId: workspaceId,
-            conversationId: convId,
+            conversationId: rootId,
             status: ConversationStatus.active,
           );
       if (!_host.mounted ||

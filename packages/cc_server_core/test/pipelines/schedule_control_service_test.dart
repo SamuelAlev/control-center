@@ -27,7 +27,6 @@ WakeRule _rule(String id, {String space = 'sp-open', String ws = 'ws-1'}) =>
       workspaceId: ws,
       spaceId: space,
       conversationId: 'conv-$space',
-      agentId: 'agent-1',
       trigger: Every(const Duration(minutes: 30)),
       note: 'Check the deploy.',
       costCapMicros: 50000000,
@@ -45,7 +44,6 @@ ScheduleDraft _draft({
   bool fireNow = false,
 }) => ScheduleDraft(
   conversationId: conversation,
-  agentId: 'agent-1',
   note: 'Look at the nightly build.',
   when: 'every:1h',
   maxRuns: 5,
@@ -171,7 +169,6 @@ void main() {
       () async {
         runLogs.rows['log-1'] = AgentRunLog(
           id: 'log-1',
-          agentId: 'agent-1',
           workspaceId: 'ws-1',
           startedAt: _t0,
           status: RunStatus.running,

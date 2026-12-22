@@ -10,10 +10,8 @@ void main() {
       expect(toolCategoryFor('search_memory'), ToolCategory.memory);
       expect(toolCategoryFor('add_review_node'), ToolCategory.review);
       expect(toolCategoryFor('code_callers'), ToolCategory.codeGraph);
-      expect(
-        toolCategoryFor('propose_orchestration'),
-        ToolCategory.orchestration,
-      );
+      expect(toolCategoryFor('spawn_agent'), ToolCategory.subAgents);
+      expect(toolCategoryFor('agent_wait'), ToolCategory.subAgents);
       expect(toolCategoryFor('send_message'), ToolCategory.collaboration);
       expect(toolCategoryFor('publish_artifact'), ToolCategory.artifacts);
       expect(toolCategoryFor('install_skill'), ToolCategory.skills);
@@ -36,11 +34,8 @@ void main() {
       expect(toolCategoryFor('list_prs'), ToolCategory.forge);
       expect(toolCategoryFor('pr_status'), ToolCategory.forge);
       expect(toolCategoryFor('mcp__acme__get_pr'), ToolCategory.forge);
-      // Presence, profile and product are not pull requests.
-      expect(
-        toolCategoryFor('list_agent_presence'),
-        ToolCategory.collaboration,
-      );
+      // Progress, profile and product are not pull requests.
+      expect(toolCategoryFor('agent_progress'), ToolCategory.collaboration);
       expect(toolCategoryFor('create_work_product'), ToolCategory.artifacts);
       expect(
         toolCategoryFor('save_work_product_revision'),

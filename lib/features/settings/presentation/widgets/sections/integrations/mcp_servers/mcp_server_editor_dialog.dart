@@ -7,6 +7,7 @@ import 'package:control_center/features/settings/presentation/widgets/sections/i
 import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_editor_fields.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_editor_note.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_form.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_remote_fields.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_words.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// it; the editor then shows why. Resolves true once saved.
 Future<bool> showMcpServerEditor(
   BuildContext context, {
+  required String workspaceId,
   required McpServerScope scope,
   required Future<void> Function(McpServerDraft draft) onSave,
   McpServerDefinition? existing,
@@ -24,6 +26,7 @@ Future<bool> showMcpServerEditor(
     await showCcDialog<bool>(
       context: context,
       builder: (_) => McpServerEditorDialog(
+        workspaceId: workspaceId,
         scope: scope,
         existing: existing,
         onSave: onSave,
@@ -32,8 +35,9 @@ Future<bool> showMcpServerEditor(
     false;
 
 /// One editor for workspace and personal MCP servers: name, transport, the
-/// command or URL, write-only environment variables or headers, and whether
-/// it is dialled. Checked with the server's own rules before anything is sent.
+/// command or URL (with its OAuth client, when it needs one registered in
+/// advance), write-only environment variables or headers, and whether it is
+/// dialled. Checked with the server's own rules before anything is sent.
 ///
 /// A personal server that runs a command is the server owner's alone to add,
 /// so nobody else is offered that transport.
@@ -41,10 +45,14 @@ class McpServerEditorDialog extends ConsumerStatefulWidget {
   /// Creates the editor.
   const McpServerEditorDialog({
     super.key,
+    required this.workspaceId,
     required this.scope,
     required this.onSave,
     this.existing,
   });
+
+  /// The workspace it is configured in.
+  final String workspaceId;
 
   /// Whose server it is.
   final McpServerScope scope;
@@ -67,7 +75,10 @@ class _McpServerEditorDialogState extends ConsumerState<McpServerEditorDialog> {
   late final _args = TextEditingController(
     text: formatMcpServerArgs(_existing?.args ?? const []),
   );
-  late final _url = TextEditingController(text: _existing?.url);
+  late final _remote = McpRemoteEdits(
+    url: _existing?.url,
+    oauthClientId: _existing?.oauthClientId,
+  );
   late final _env = McpSecretEdits(_existing?.envNames ?? const []);
   late final _headers = McpSecretEdits(_existing?.headerNames ?? const []);
   late McpServerTransport _transport =
@@ -83,9 +94,10 @@ class _McpServerEditorDialogState extends ConsumerState<McpServerEditorDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _command, _args, _url]) {
+    for (final c in [_name, _command, _args]) {
       c.dispose();
     }
+    _remote.dispose();
     _env.dispose();
     _headers.dispose();
     super.dispose();
@@ -96,20 +108,20 @@ class _McpServerEditorDialogState extends ConsumerState<McpServerEditorDialog> {
     transport: _transport,
     command: _command.text,
     argsText: _args.text,
-    url: _url.text,
+    url: _remote.url.text,
     enabled: _enabled,
     env: _env,
     headers: _headers,
+    oauthClientId: _remote.oauthClientId.text,
+    oauthClientSecret: _remote.oauthClientSecret.text,
   );
 
   /// Whether [owner] may pick a server that runs a command here.
   bool _mayAddStdio(bool owner) =>
       widget.scope == McpServerScope.workspace || owner;
 
-  bool get _storedCarriesOver {
-    final existing = _existing;
-    return existing == null || existing.transport == _transport;
-  }
+  bool get _storedCarriesOver =>
+      (_existing?.transport ?? _transport) == _transport;
 
   Future<void> _save() async {
     final errors = validateMcpServerForm(_input);
@@ -200,35 +212,26 @@ class _McpServerEditorDialogState extends ConsumerState<McpServerEditorDialog> {
                 owner: owner,
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (stdio) ...[
-                CcTextField(
-                  controller: _command,
-                  label: l10n.mcpServerCommandLabel,
-                  hintText: 'npx',
-                  errorText: _errors.command
+              if (stdio)
+                McpServerCommandFields(
+                  command: _command,
+                  args: _args,
+                  commandError: _errors.command
                       ? l10n.mcpServerCommandRequired
                       : _refusedAt(McpServerRefusalField.command),
                   enabled: !_busy,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                CcTextArea(
-                  controller: _args,
-                  label: l10n.mcpServerArgsLabel,
-                  hintText: '-y\n@modelcontextprotocol/server-github',
-                  helperText: l10n.mcpServerArgsHelper,
-                  minLines: 2,
-                  maxLines: 6,
-                  enabled: !_busy,
-                ),
-              ] else
-                CcTextField(
-                  controller: _url,
-                  label: l10n.mcpServerUrlLabel,
-                  hintText: 'https://mcp.example.com/mcp',
-                  keyboardType: TextInputType.url,
-                  errorText: _errors.url
+                )
+              else
+                McpServerRemoteFields(
+                  workspaceId: widget.workspaceId,
+                  edits: _remote,
+                  hasStoredSecret: existing?.hasOauthClientSecret ?? false,
+                  urlError: _errors.url
                       ? l10n.mcpServerUrlInvalid
                       : _refusedAt(McpServerRefusalField.url),
+                  oauthClientError: _errors.oauthClient
+                      ? l10n.mcpServerOauthClientInvalid
+                      : _refusedAt(McpServerRefusalField.oauthClient),
                   enabled: !_busy,
                 ),
               const SizedBox(height: AppSpacing.lg),

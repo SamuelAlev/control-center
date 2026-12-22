@@ -2,7 +2,7 @@
 title: Modellszolgáltatók és adapterek
 description: Csatlakoztassa az LLM-szolgáltatókat, váltson a beépített keretrendszer és a Claude Code között, forgassa a fiókokat, és hangolja az eszköz-kontextust és a prompt-gyorsítótárazást.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Minden futtató- és szolgáltatásbeállítás itt található: **Beállítások → Szerver → Modellszolgáltatók**. A hitelesítő adatok szerverszintűek (a munkaterületek között közösek), az észlelés pedig mindig a **szerver gazdagépének** `PATH`-ját vizsgálja.
@@ -28,7 +28,7 @@ A **Szolgáltatók és modellek** alatt kattintson egy szolgáltatósorra a csat
 
 Egy szolgáltató egyetlen munkaterületre való korlátozásához kapcsolja ki a szolgáltató **engedélyezés** kapcsolóját.
 
-Adaptert és modellt ügynökönként a **Beállítások → Munkaterület → Ügynökök** menüpontban rendelhet hozzá. Az árakat és a kontextusablakokat a [models.dev](https://models.dev) szolgáltatja (a fel nem sorolt modellek ismeretlen árral is futnak). Az új munkaterületek kezdő ügynökei beállítatlanul indulnak, és a konfigurálásig a beépített Anthropic-alapértelmezésre esnek vissza.
+A beszélgetés modelljét a szerkesztőmezőből választhatja ki, a munkaterület alapértelmezettjét pedig a **Beállítások → Munkaterület → Modellek** alatt; lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/). Az árakat és a kontextusablakokat a [models.dev](https://models.dev) adja (a fel nem sorolt modellek ismeretlen árral is futnak).
 
 ## Forgatás több fiók között
 
@@ -38,7 +38,7 @@ További bejelentkezéseket a **Fiók hozzáadása** gombbal adhat hozzá (a **C
 - **Körforgás:** minden kiküldésnél továbblép.
 - **Egyesével:** kimeríti az egyik fiókot, mielőtt továbblépne.
 
-A kimerült fiókoknál a visszaállításig a **kvótából kifogyott eddig** jelzés látszik, és automatikusan kimaradnak. A forgatást ügynökönként felülírhatja az ügynök **Fiókok** fülén (a **Visszaállítás a munkaterület fiókjaira** visszaállítja az öröklést).
+A kimerült fiókoknál a **kvótából kifogyott eddig** jelzés látszik a visszaállításig, és automatikusan kimaradnak.
 
 ### Claude Code fiókok és tömörítés
 
@@ -48,24 +48,24 @@ A Control Center külön konfigurációs könyvtárakat hoz létre minden Claude
 Adapterenként az **Extra argumentumok** és a **Környezeti változók** az eszközén maradnak, és nem kerülnek át a szerveres futtatásokba. A hitelesítő adatokat ehelyett a **Modellszolgáltatók** alatt adja meg.
 :::
 
-### Tartalomszintetizátor
+### Rövid feladatok
 
-A beállított **Tartalomszintetizátor** ügynök írja a beszélgetések címeit, a `/btw` válaszokat, a `/handoff` dokumentumokat és a `/goal` interjúkat. Adjon neki egy kicsi, gyors modellt, szerkessze a személyiségét a hangnem és a hossz hangolásához, vagy törölje, ha ki akarja kapcsolni ezeket a funkciókat.
+A beszélgetések címei, a `/btw` és `/handoff` válaszai, valamint a `/goal` interjú a munkaterület **Modell a rövid feladatokhoz** beállításán futnak (**Beállítások → Munkaterület → Modellek**). Adjon meg hozzá egy kicsi, gyors modellt; az **Automatikus** a munkaterület alapértelmezett modelljének szolgáltatójától választ egyet.
 
 ## Eszközkontextus és promptgyorsítótárazás hangolása
 
 Arról, hogy az ügynökök miért csak eszközök egy részhalmazát töltik be kérésenként, a [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) oldalon olvashat.
 
 - **A prompt vizsgálata:** kattintson a beszélgetésfejléc kontextushasználat-jelzőjére → **Több megjelenítése** (vagy futtassa a `/context` parancsot). Ellenőrizze az **Eszközdefiníciók** / **MCP- és dinamikus eszközök** (közvetlen készlet) és az **Igény szerint betöltött eszközök** (halasztott index; üres, ha `--tool-deferral=off`) részeket.
-- **Rossz eszközválasztások javítása:** nyissa meg a futtatási naplót (**Ügynökök → Naplók → Megtekintés**), és keressen rá erre: `[harness] loaded N deferred tool(s)`:
+- **Rossz eszközválasztások javítása:** nyissa meg a futtatást a [Futtatások oldalon](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#futtatás-megkeresése), majd a **Nyers napló** nézetét, és keressen rá erre: `[harness] loaded N deferred tool(s)`:
   - *Semmi sincs naplózva, és az ügynök azt állította, hogy hiányzik az eszköz:* promptprobléma — mondja meg neki, hogy keressen rá.
   - *Keresés naplózva, de nem töltődött be semmi:* visszakeresési hiba — adjon gazdagabb szinonimakulcsszavakat az MCP-eszköz leírásához.
   - *Rossz eszköz lett kiválasztva:* a leírások túl hasonlónak tűnnek — vonja őket össze, vagy tegye egyértelműen megkülönböztethetővé.
-- **A gyorsítótár-találati arány magas tartása:** nézze meg a **Megfigyelhetőség → Elemzések → Gyorsítótár-arány** oldalt. Kerülje a modell vagy az érvelési erőfeszítés váltását egy beszélgetés közben, inkább ritkábban, de mélyebben tömörítsen, és az időbélyegeket tartsa ki a statikus utasításokból.
+- **A gyorsítótár-találati arány magas tartása:** nézze meg a **Megfigyelhetőség → Betekintések → Gyorsítótár-arány** oldalt. Kerülje a modell vagy az erőfeszítés váltását körről körre, inkább ritkábban, de mélyebben tömörítsen, és az időbélyegeket tartsa ki a statikus utasításokból.
 
 ## Kapcsolódó útmutatók
 
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)
 - [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 - [MCP-kliensek és -szerverek csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
 

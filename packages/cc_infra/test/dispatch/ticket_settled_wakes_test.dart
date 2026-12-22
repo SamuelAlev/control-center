@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
@@ -11,7 +12,7 @@ import 'package:cc_domain/features/ticketing/domain/value_objects/delegation_bri
 import 'package:cc_infra/src/dispatch/ticket_settled_wakes.dart';
 import 'package:test/test.dart';
 
-import 'peer_test_kit.dart';
+import 'wake_test_kit.dart';
 
 class _Tickets implements TicketRepository {
   final Map<String, Ticket> byId = {};
@@ -30,13 +31,13 @@ class _Tickets implements TicketRepository {
 /// delegator once, in the conversation it was delegated from, for whoever
 /// the delegating run acted for (plan section 10, defect 18).
 void main() {
-  late PeerKit kit;
+  late WakeKit kit;
   late _Tickets tickets;
   late TicketSettledWakes wakes;
 
   Ticket ticket({
     String id = 'T-42',
-    String workspaceId = PeerKit.ws,
+    String workspaceId = WakeKit.ws,
     String? from = 'c-a',
     String delegatingRun = 'run-a',
     String? error,
@@ -45,8 +46,6 @@ void main() {
     workspaceId: workspaceId,
     title: 'Index audit',
     status: TicketStatus.inProgress,
-    assignedAgentId: 'agent-b',
-    delegatedByAgentId: 'agent-a',
     delegatedFromConversationId: from,
     errorMessage: error,
     linkedPrIds: const ['pr-7'],
@@ -61,21 +60,14 @@ void main() {
   );
 
   setUp(() async {
-    kit = PeerKit()
-      ..agent('agent-a', 'Ada')
-      ..agent('agent-b', 'Bo')
+    kit = WakeKit()
       ..conversation('c-a', spaceId: 'sp-a')
       ..conversation('c-b', spaceId: 'sp-b')
-      ..run(
-        'run-a',
-        agentId: 'agent-a',
-        conversationId: 'c-a',
-        requester: 'user-1',
-      );
+      ..run('run-a', conversationId: 'c-a', requester: 'user-1');
     kit.runs['run-b'] = AgentRunLog(
       id: 'run-b',
-      agentId: 'agent-b',
-      workspaceId: PeerKit.ws,
+      runRole: RunRole.agent,
+      workspaceId: WakeKit.ws,
       spaceId: 'sp-b',
       conversationId: 'c-b',
       startedAt: kit.now,
@@ -88,7 +80,7 @@ void main() {
       id: 'run-b',
       spaceId: 'sp-b',
       conversationId: 'c-b',
-      senderId: 'agent-b',
+      senderId: 'main',
       senderType: SenderType.agent,
       content: 'Three unused indexes: a, b, c.',
       messageType: MessageType.text,
@@ -97,7 +89,6 @@ void main() {
     tickets = _Tickets();
     wakes = TicketSettledWakes(
       tickets: tickets,
-      agents: kit.agentRepository,
       conversations: kit.conversationRepository,
       facts: CompletionFacts(
         messages: kit.messageRepository,
@@ -112,7 +103,7 @@ void main() {
   tearDown(() => wakes.stop());
 
   List<Wake> childWakes() => [
-    for (final w in kit.wakes.all(PeerKit.ws))
+    for (final w in kit.wakes.all(WakeKit.ws))
       if (w.reason == WakeReason.childCompleted) w,
   ];
 
@@ -121,7 +112,7 @@ void main() {
       'completed',
       (DateTime at) => TicketCompleted(
         ticketId: 'T-42',
-        workspaceId: PeerKit.ws,
+        workspaceId: WakeKit.ws,
         occurredAt: at,
       ),
     ),
@@ -129,7 +120,7 @@ void main() {
       'failed',
       (DateTime at) => TicketFailed(
         ticketId: 'T-42',
-        workspaceId: PeerKit.ws,
+        workspaceId: WakeKit.ws,
         errorMessage: 'the database was locked',
         occurredAt: at,
       ),
@@ -138,7 +129,7 @@ void main() {
       'cancelled',
       (DateTime at) => TicketCancelled(
         ticketId: 'T-42',
-        workspaceId: PeerKit.ws,
+        workspaceId: WakeKit.ws,
         occurredAt: at,
       ),
     ),
@@ -152,16 +143,16 @@ void main() {
       await kit.pump();
       await kit.deliver();
       final wake = childWakes().single;
-      expect(wake.agentId, 'agent-a');
+      expect(wake.runRole, RunRole.agent);
       expect(wake.conversationId, 'c-a');
       expect(wake.spaceId, 'sp-a');
       expect(wake.dedupKey, 'ticket:T-42:settled');
       expect(wake.requestedByUserId, 'user-1');
       expect(wake.detail.status, status);
       expect(wake.detail.ticketId, 'T-42');
-      expect(wake.detail.sourceAgentId, 'agent-b');
       expect(wake.detail.sourceRunId, 'run-b');
-      expect(wake.detail.fields[WakeFields.sourceAgentName], 'Bo');
+      expect(wake.detail.sourceConversationId, 'c-b');
+      expect(wake.detail.fields[WakeFields.continuesRunId], 'run-a');
       expect(wake.detail.fields[WakeFields.artifacts], {
         'pullRequests': ['pr-7'],
       });
@@ -175,7 +166,7 @@ void main() {
             : 'Three unused indexes: a, b, c.',
       );
       final run = kit.dispatched.single;
-      expect(run.agentId, 'agent-a');
+      expect(run.runRole, RunRole.agent);
       expect(run.conversationId, 'c-a');
       expect(run.requestedByUserId, 'user-1');
       expect(run.wakeContext.wakeReason, WakeReason.childCompleted);
@@ -185,37 +176,32 @@ void main() {
   test('a ticket nobody delegated from a conversation wakes nobody', () async {
     ticket(from: null);
     expect(
-      await wakes.onTicketSettled(PeerKit.ws, 'T-42', 'completed'),
+      await wakes.onTicketSettled(WakeKit.ws, 'T-42', 'completed'),
       isFalse,
     );
     expect(childWakes(), isEmpty);
   });
 
   test("another workspace's ticket of the same id wakes nobody", () async {
-    ticket(workspaceId: PeerKit.other);
+    ticket(workspaceId: WakeKit.other);
     kit.bus.publish(
       TicketCompleted(
         ticketId: 'T-42',
-        workspaceId: PeerKit.ws,
+        workspaceId: WakeKit.ws,
         occurredAt: kit.now,
       ),
     );
     await kit.pump();
     expect(childWakes(), isEmpty);
-    expect(kit.wakes.all(PeerKit.other), isEmpty);
+    expect(kit.wakes.all(WakeKit.other), isEmpty);
   });
 
   test(
-    'a delegating run of another agent lends no person: a bot wake',
+    'a delegating run in another conversation lends no person: a bot wake',
     () async {
-      kit.run(
-        'run-c',
-        agentId: 'agent-b',
-        conversationId: 'c-b',
-        requester: 'user-2',
-      );
+      kit.run('run-c', conversationId: 'c-b', requester: 'user-2');
       ticket(delegatingRun: 'run-c');
-      await wakes.onTicketSettled(PeerKit.ws, 'T-42', 'completed');
+      await wakes.onTicketSettled(WakeKit.ws, 'T-42', 'completed');
       expect(childWakes().single.requestedByUserId, isNull);
     },
   );

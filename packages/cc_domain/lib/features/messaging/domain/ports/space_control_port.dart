@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 
@@ -18,7 +19,7 @@ class SpaceDeletionImpact {
   /// How many conversations the space holds.
   final int conversations;
 
-  /// How many agents and people sit in it.
+  /// How many people sit in it.
   final int participants;
 }
 
@@ -27,7 +28,7 @@ class SpaceDeletionImpact {
 /// The one implementation behind the client ops (`messaging.*`,
 /// `conversation.*`) and the agent tools: every method takes the person it
 /// acts for (`userId`) and runs that person's own checks (workspace, the
-/// space gate, the space's own permissions, `run` on an agent). An agent
+/// space gate, the space's own permissions). An agent
 /// tool passes the person its run acts for, so an agent never does what that
 /// person could not.
 ///
@@ -35,14 +36,13 @@ class SpaceDeletionImpact {
 /// (`WorkspaceMismatchException`, `AuthException`, `NotFoundException`).
 abstract interface class SpaceControlPort {
   /// Creates a space and announces it (`SpaceCreated`), seated with
-  /// [agentIds] and [userId]. [repoIds] null checks out every workspace
+  /// [userId]. [repoIds] null checks out every workspace
   /// repository, an empty list none. A private space is the person's alone
   /// until shared.
   Future<Space> createSpace({
     required String workspaceId,
     required String userId,
     required String name,
-    required List<String> agentIds,
     Mode mode = Mode.chat,
     bool isPrivate = false,
     List<String>? repoIds,
@@ -107,25 +107,17 @@ abstract interface class SpaceControlPort {
     required List<String>? repoIds,
   });
 
-  /// Seats an agent in a space (`post`, and `run` on the agent).
-  Future<void> addAgent({
-    required String workspaceId,
-    required String userId,
-    required String spaceId,
-    required String agentId,
-  });
-
-  /// Removes a participant (`post`; a person's seat other than the
-  /// caller's own also takes `share`).
+  /// Removes the person [participantUserId] from a space (`post`; a seat
+  /// other than the caller's own also takes `share`).
   Future<void> removeParticipant({
     required String workspaceId,
     required String userId,
     required String spaceId,
-    required String principalId,
+    required String participantUserId,
   });
 
   /// Grants ([revoke] false) or takes away a relation on a space for a
-  /// person, an agent or a team (`share`).
+  /// person or a workspace's members (`share`).
   Future<void> shareSpace({
     required String workspaceId,
     required String userId,
@@ -136,21 +128,25 @@ abstract interface class SpaceControlPort {
     bool revoke = false,
   });
 
-  /// The conversations of a space, after the read gate.
+  /// The conversations of a space, after the read gate; with [rootsOnly]
+  /// none of its child conversations.
   Future<List<Conversation>> listConversations({
     required String workspaceId,
     required String userId,
     required String spaceId,
+    required bool rootsOnly,
   });
 
   /// Creates a conversation in a space. With [anchorMessageId] it is a
   /// thread on that message; [mode] null takes the anchored conversation's
-  /// mode, or chat.
+  /// mode, or chat. [runSettings] (checked runnable by the caller) are the
+  /// conversation's own; null runs it on the workspace default.
   Future<Conversation> createConversation({
     required String workspaceId,
     required String userId,
     required String spaceId,
     required String title,
+    required RunSettings? runSettings,
     Mode? mode,
     String? anchorMessageId,
   });

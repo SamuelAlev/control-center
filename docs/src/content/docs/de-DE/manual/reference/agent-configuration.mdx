@@ -1,37 +1,58 @@
 ---
-title: Agentenkonfiguration und Ticket-Lebenszyklus
-description: Felder der Agenten-Entität, Enums, `.agents/harness.json`-Einstellungen, Shell-Hooks, Live-Zustände sowie Statusübergänge und Felder von Tickets.
+title: Lauf-Einstellungen, Unterkonversationen und Ticket-Lebenszyklus
+description: Lauf-Einstellungen, Felder und Grenzen von Unterkonversationen, .agents/harness.json-Einstellungen, Shell-Hooks sowie Statusübergänge und Felder von Tickets.
 slug: de-DE/handbuch/referenz/agentenkonfiguration
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Felder der Agenten-Entität
+## Lauf-Einstellungen
+
+Adapter, Modell und Aufwand eines Laufs (`RunSettings`):
 
 | Feld | Typ | Hinweise |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Eindeutige ID und zugehöriger Arbeitsbereich (Pflicht) |
-| `name`, `title` | `String` | Kurze `@`-Erwähnungs-ID und Rollenbezeichnung (Pflicht, nicht leer) |
-| `agentMdPath` | `String` | Pfad zur `.md`-Definitionsdatei des Agenten |
-| `reportsTo` | `String?` | ID des übergeordneten Agenten |
-| `skills` | `AgentSkills` | Unveränderliche Menge von Skill-Kennungen (ohne Beachtung der Groß-/Kleinschreibung) |
-| `persona`, `systemPrompt` | `String?` | Verhaltens-Persona und angehängte **Agenten-Anweisungen** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (Standard, wenn null) oder `claude-code`; Modell-ID |
-| `effort` | `String?` | ID der Denkstufe (aus den `thinkingLevels` des Modells) |
-| `contextSize` | `int?` | Maximale Kontext-Tokens (begrenzt den integrierten Wert; misst Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (Standard) oder `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (Standard), `paused` (Budget-Stopp; wartet ≤7 Tage), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Monatliche Obergrenze in Mikrodollar (`0` = unbegrenzt) oder gemeinsame Richtlinie |
-| `silenceTimeoutMinutes` | `int?` | Überschreibung (`1–240`) |
-| `maxConcurrentTasks` | `int` | Standard `1` (Präsenzkapazität) |
-| `strictMode` | `bool` | Gespeichert als **Strenge Identitätsprüfung**; zur Laufzeit ungenutzt |
-| `createdAt` | `DateTime` | Zeitpunkt der Erstellung |
+| `adapterId` | `String` | Der Adapter: `cc-harness` (Control Center built-in) oder `claude-code` |
+| `modelId` | `String` | Ein Modell, das der Adapter für den Arbeitsbereich auflistet (`list_models`, `runModels.list`); geschrieben als `adapter/model` |
+| `effort` | `String?` | Eine der Aufwandsstufen des Modells; keine bei einem Modell ohne Stufen |
 
-**Abgeleiteter `AgentLiveState` (Sortierreihenfolge):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, nur pro Lauf) → `succeeded` (4, nur pro Lauf) → `idle` (5) → `neverRun` (6).
+**Woher sie kommen:**
+
+| Lauf | Einstellungen |
+| --- | --- |
+| Der Agent einer Unterhaltung | Die der Unterhaltung, sonst die `default_run_settings` des Arbeitsbereichs |
+| Der Agent einer Unterkonversation | Eigene: was `spawn_agent` angibt, sonst die ihrer übergeordneten Unterhaltung, beim Start auf der Unterkonversation festgehalten |
+| Checker (`run_role = checker`) | Der Checker des Ziels, sonst der des Bereichs, sonst der der Unterhaltung |
+| Pipeline-Schritt | Der Inline-Agent des Schritts, sonst der erste verknüpfte Agent-Knoten, der sie setzt, sonst der Standard des Arbeitsbereichs |
+| Kurze Aufgaben (Titel, `/btw`, `/handoff`, `/goal`-Befragung) | `small_task_run_settings`, sonst ein schnelles Modell des Anbieters des Standards, sonst der Standard; ohne eines von beiden aus |
+
+Ein Lauf ohne Einstellungen wird mit `run_settings_missing` abgelehnt; ein unbekannter Adapter, Modell oder Aufwand wird abgelehnt und nie ersetzt. `conversation.setRunSettings` braucht Schreibrecht auf den Bereich und gilt ab dem nächsten Lauf. Ein Adapterwechsel startet eine neue native Sitzung.
+
+## Unterkonversationen
+
+Eine Unterkonversation ist eine Zeile in `conversations` mit einer übergeordneten Unterhaltung. Diese Felder werden nur bei einer Unterkonversation gesetzt:
+
+| Feld | Typ | Hinweise |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Die Unterhaltung, deren Agent sie gestartet hat, im selben Bereich |
+| `spawnDepth` | `int` | 1 für eine Unterkonversation einer Wurzel-Unterhaltung, 2 für eine Unterkonversation einer Unterkonversation |
+| `title` | `String` | Ihr Zweck, 1 bis 80 Zeichen, eindeutig unter den Unterkonversationen derselben übergeordneten Unterhaltung (eine geschlossene Unterkonversation behält ihren Titel) |
+| `task` | `String` | Ihr Auftrag, oben im Tab angeheftet |
+| `runSettings` | `RunSettings` | Adapter, Modell und Aufwand, die ihre Läufe verwenden |
+| `skills` | `List<String>?` | Skill-Verweise (`slug` oder `repo:<repoId>:<slug>`); null bietet jeden Skill, den ihre übergeordnete Unterhaltung hat |
+| `readOnly` | `bool` | Nur-Lese-Laufprofil; wird von einem übergeordneten Lauf mit Nur-Lese-Profil übernommen |
+| `subAgentState` | enum | `running`, `queued` (wartet auf einen freien Laufplatz), `idle` (kann geweckt werden), `stopped` (geschlossen; ein Schreiben darin öffnet sie wieder) |
+
+Eine Unterkonversation ist immer im Modus Agent (`chat`). Ihre Läufe handeln für dieselbe Person, für die der Lauf ihrer übergeordneten Unterhaltung gehandelt hat; ein Lauf, den eine Person durch Schreiben in der Unterkonversation startet, handelt für diese Person.
+
+**Grenzen:** Tiefe 2 (eine Wurzel-Unterhaltung ist 0), 8 nicht gestoppte Unterkonversationen pro Baum, 4 laufende pro übergeordneter Unterhaltung (die übrigen warten in der Warteschlange), Nachrichten bis 16.384 Zeichen, 10 Nachrichten pro Unterhaltungspaar und Minute, 100 Nachrichten in einem Baum zwischen zwei Nachrichten einer Person (`agent_turn_ceiling`).
+
+**Ablehnungsarten:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, und `budget_blocked` (ein Start, während das [Monatsbudget des Arbeitsbereichs](/de-DE/handbuch/anleitungen/kosten-verwalten/#ein-monatliches-arbeitsbereichs-budget-festlegen) Läufe zurückhält). Was eine Person mit einer Unterkonversation nicht tun darf: `conversation_child_mode` (ihren Modus ändern), `conversation_child_archive` (sie allein archivieren; schließe sie oder archiviere ihre Wurzel-Unterhaltung), `conversation_child_fork` (sie forken), `conversation_child_target` (ein Ziel, ein Zeitplan, eine Weckregel, ein Ticketstart, eine Chat-Brücke oder ein Thread darauf) und `conversation_not_child` (eine Unterkonversations-Aktion auf einer Wurzel-Unterhaltung). `/plan` in einer Unterkonversation wird als Moduswechsel abgelehnt. Der Titel einer Unterkonversation hat 1 bis 80 Zeichen, ist unter ihren Geschwistern ohne Beachtung der Groß- und Kleinschreibung eindeutig, und keiner der Werte `parent`, `all` und `you` darf verwendet werden.
+
+**Nachrichten** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Eine Nachricht wird vor der Zustellung aufgezeichnet; eine `progress`-Notiz startet nie einen Lauf.
 
 ## `.agents/harness.json` (integriertes Harness)
 
-Wird zuerst aus dem Arbeitsverzeichnis des Laufs geladen, dann aus `agents/<slug>/` (alle Schlüssel sind optional; `hooks` in dieser Datei wird ignoriert):
+Wird aus dem Arbeitsverzeichnis des Laufs geladen (alle Schlüssel sind optional; `hooks` in dieser Datei wird ignoriert):
 
 | Schlüssel | Standard | Wirkung |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Wird zuerst aus dem Arbeitsverzeichnis des Laufs geladen, dann aus `agents/<slug
 
 ## Shell-Hooks (nur Server-Eigentümer)
 
-Manuell abgelegt unter `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (ausführbare Skripte mit Shebang, 30 s Timeout, in einer Sandbox ohne Zugangsdaten):
+Manuell abgelegt unter `<data dir>/_agent_hooks/<workspace id>/hooks.json`; sie gelten für jeden Lauf des Arbeitsbereichs (ausführbare Skripte mit Shebang, 30 s Timeout, in einer Sandbox ohne Zugangsdaten):
 
 | Schlüssel | Wann | Verhalten beim Exit-Code |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Gespeichert in camelCase (null wird als `open` gelesen): `backlog`, `open` (`tod
 - **Priorität (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Provider:** `local` (Standard), `linear` (entferntes Spiegelbild); `jira` und `clickup` als „demnächst verfügbar“ angezeigt. GitHub-Issues-Sync speichert als `provider: local` + `originKind: externalSync`.
 - **Ursprung:** `manual` (Standard), `externalSync` (Abruf vom Anbieter). Deklariert, aber ungenutzt: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Zugewiesene Person:** eine Person (`assignedUserId`). **Mit KI starten** (`tickets.startWithAi` oder `start_ticket_with_ai` aus einem Lauf) öffnet eine Unterhaltung im Bereich des Tickets mit dem Standardmodell des Arbeitsbereichs und speichert sie als `conversationId`; Ablehnungen sind `ticket_already_started`, `ticket_closed`, `ticket_space_missing` und `run_settings_missing`.
 - **Beziehungen:** gespeicherte Kanten `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) leiten `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf` ab.
 - **Mutations-Chokepoint:** `TicketWorkflowService` prüft die Zugehörigkeit zum Arbeitsbereich (`WorkspaceMismatchException`), nutzt optimistische `version`-Wiederholungen und erzwingt Übergänge, sofern nicht erzwungen.
-- **Spiegel- vs. Overlay-Felder:** Spiegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs. Overlay (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Spiegel- und Overlay-Felder:** Spiegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) gegenüber Overlay (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Siehe auch
 
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 - [Pipeline-Schritte und Domain-Events](/de-DE/handbuch/referenz/pipeline-schritte/)

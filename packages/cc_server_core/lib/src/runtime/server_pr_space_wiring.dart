@@ -106,7 +106,6 @@ _prSpaceEnsurer({
           ).create(
             workspaceId,
             name,
-            const <String>[],
             mode: Mode.review,
             createdByUserId: createdByUserId,
             // Workbench / review spaces stay hidden from regular chat

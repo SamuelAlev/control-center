@@ -2,7 +2,7 @@
 title: Werkruimtes en multiplayer
 description: Waarom elk project in een eigen geïsoleerde database leeft, hoe mensen en agenten als gelijkwaardige actoren samenwerken, en hoe aanwezigheid verschilt van opgeslagen gegevens.
 slug: nl-NL/handleiding/concepten/werkruimtes
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Een **werkruimte** is de grens rond één project of codebase (bijvoorbeeld `api-service` of `frontend-v2`). Alles binnen haar (agenten, repositories, ruimtes, documenten, tickets, geheugen, pipelines en leden) blijft volledig gescheiden van elke andere werkruimte.
@@ -17,7 +17,7 @@ Omdat isolatie wordt afgedwongen door afzonderlijke bestanden in plaats van een 
 
 ## Werkruimtes aanmaken, exporteren en verwijderen
 
-Alleen de **servereigenaar** maakt werkruimtes aan (een werkruimtebeheerder kan dat niet). De maker wordt de **eigenaar** van de werkruimte. Elke nieuwe werkruimte begint met zes agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), ingebouwde pipelines en startevaluatiesuites.
+Alleen de **servereigenaar** maakt werkruimtes aan (een werkruimtebeheerder kan dat niet). De maker wordt de **eigenaar** van de werkruimte. Elke nieuwe werkruimte begint met de ingebouwde pipelines en startevaluatiesuites; het standaardmodel ervan stel je in onder **Instellingen → Werkruimte → Modellen**.
 
 Omdat een werkruimte één databasebestand is, is exporteren en verplaatsen een bestandskopie (alleen databases, zie [Back-up maken en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/)). Alleen de **eigenaar** van de werkruimte kan een werkruimte verwijderen.
 

@@ -54,7 +54,7 @@ void main() {
           _FakeTool('edit', ToolApprovalTier.write),
           _FakeTool('bash', ToolApprovalTier.exec),
           _FakeTool('create_ticket', ToolApprovalTier.write),
-          _FakeTool('hire_agent', ToolApprovalTier.exec),
+          _FakeTool('spawn_agent', ToolApprovalTier.exec),
         ]);
         final names = registry
             .toolsFor(const ToolSurfaceSpec.readOnly())
@@ -71,20 +71,20 @@ void main() {
       final registry = HarnessToolRegistry.of([
         _FakeTool('read', ToolApprovalTier.read),
         _FakeTool('write', ToolApprovalTier.write),
-        _FakeTool('propose_orchestration', ToolApprovalTier.write),
+        _FakeTool('submit_plan', ToolApprovalTier.write),
         _FakeTool('bash', ToolApprovalTier.exec),
       ]);
       final names = registry
           .toolsFor(
             const ToolSurfaceSpec(
               maxTier: ToolApprovalTier.read,
-              denyNames: {'write', 'propose_orchestration'},
-              pinnedNames: {'propose_orchestration'},
+              denyNames: {'write', 'submit_plan'},
+              pinnedNames: {'submit_plan'},
             ),
           )
           .map((t) => t.name)
           .toSet();
-      expect(names, {'read', 'propose_orchestration'});
+      expect(names, {'read', 'submit_plan'});
     });
 
     test('an allow-list constrains only tiers above freeTier', () {
@@ -115,9 +115,7 @@ void main() {
         _FakeTool('write', ToolApprovalTier.write),
         _FakeTool('bash', ToolApprovalTier.exec),
       ]);
-      final report = registry.describeFor(
-        const ToolSurfaceSpec.readOnly(),
-      );
+      final report = registry.describeFor(const ToolSurfaceSpec.readOnly());
       expect(report.included, ['read']);
       expect(report.excluded['write'], 'denied by name');
       expect(report.excluded['bash'], contains('tier ceiling'));

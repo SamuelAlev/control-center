@@ -2,7 +2,7 @@
 title: Modellleverantörer och adapters
 description: Anslut LLM-leverantörer, byt mellan den inbyggda harnessen och Claude Code, rotera konton och finjustera verktygskontext och prompt-caching.
 slug: sv-SE/handbok/how-to-guider/adapters
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 All konfiguration för körare och leverantörer finns under **Inställningar → Server → Modellleverantörer**. Autentiseringsuppgifter är globala för hela servern (delade mellan arbetsytor), och identifieringen undersöker alltid **servervärdens** `PATH`.
@@ -28,7 +28,7 @@ Under **Leverantörer och modeller** klickar du på en leverantörsrad för att 
 
 För att begränsa en leverantör för en arbetsyta stänger du av dess **tillåt**-växel.
 
-Tilldela en adapter och modell per agent under **Inställningar → Arbetsyta → Agenter**. Priser och kontextfönster kommer från [models.dev](https://models.dev) (modeller som inte finns listade körs fortfarande med okänt pris). Agenter som skapas i nya arbetsytor startar utan inställning och faller tillbaka på den inbyggda Anthropic-standarden tills de konfigureras.
+Välj vilken modell en konversation körs på i skrivfältet, och arbetsytans standard under **Inställningar → Arbetsyta → Modeller**; se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/). Priser och kontextfönster kommer från [models.dev](https://models.dev) (modeller som inte finns listade körs ändå, med okänt pris).
 
 ## Rotera mellan flera konton
 
@@ -38,7 +38,7 @@ Lägg till extra inloggningar med **Lägg till konto** (under **Claude Code-kont
 - **Rundgång:** går vidare till nästa vid varje körningsstart.
 - **Ett i taget:** använd upp ett konto innan du går vidare till nästa.
 
-Uttömda konton visar **slut på kvot till** återställning och hoppas över automatiskt. Åsidosätt rotationen per agent på fliken **Konton** (**Återställ till arbetsytans konton** återställer arvet).
+Uttömda konton visar **slut på kvot till** återställning och hoppas över automatiskt.
 
 ### Claude Code-konton och komprimering
 
@@ -48,24 +48,24 @@ Control Center skapar isolerade konfigurationskataloger för varje Claude Code-k
 Adapterspecifika **Extra argument** och **Miljövariabler** stannar på din enhet och skickas inte till serverkörningar. Lägg i stället autentiseringsuppgifter under **Modellleverantörer**.
 :::
 
-### Innehållssyntetiserare
+### Korta uppgifter
 
-Den förinstallerade agenten **Innehållssyntetiserare** skriver konversationstitlar, `/btw`-svar, `/handoff`-dokument och `/goal`-intervjuer. Ge den en liten, snabb modell, redigera dess persona för att justera ton och längd, eller ta bort den för att inaktivera dessa funktioner.
+Konversationstitlar, svar på `/btw` och `/handoff` samt `/goal`-intervjun körs med arbetsytans **Modell för korta uppgifter** (**Inställningar → Arbetsyta → Modeller**). Ge den en liten, snabb modell; **Automatisk** väljer en från standardmodellens leverantör.
 
 ## Finjustera verktygskontext och promptcaching
 
 Information om varför agenter bara läser in en delmängd av verktygen per förfrågan finns i [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/).
 
 - **Granska prompten:** klicka på indikatorn för kontextanvändning i en konversationsrubrik → **Visa mer** (eller kör `/context`). Kontrollera **Verktygsdefinitioner** / **MCP och dynamiska verktyg** (direkt uppsättning) och **Verktyg som läses in vid behov** (index för fördröjd inläsning; tomt när `--tool-deferral=off`).
-- **Åtgärda felaktiga verktygsval:** öppna körloggen (**Agenter → Loggar → Visa**) och sök efter `[harness] loaded N deferred tool(s)`:
+- **Åtgärda felaktiga verktygsval:** öppna körningen på [Körningssidan](/sv-SE/handbok/how-to-guider/hantera-kostnader/#hitta-en-körning), sedan dess **Rå logg**, och sök efter `[harness] loaded N deferred tool(s)`:
   - *Inget loggat och agenten påstod att verktyget saknades:* promptproblem — be den söka.
   - *Sökning loggad, inget inläst:* hämtningsmiss — lägg till rikare synonymnyckelord i MCP-verktygets beskrivning.
   - *Fel verktyg valdes:* beskrivningarna liknar varandra för mycket — slå ihop dem eller skilj dem tydligt åt.
-- **Håll cacheträffarna höga:** kontrollera **Observability → Insikter → Cacheträffar**. Undvik att byta modell eller resonemangsnivå mitt i en konversation, komprimera djupt snarare än ofta och håll tidsstämplar utanför statiska instruktioner.
+- **Håll cacheträffarna höga:** kontrollera **Observability → Insikter → Cachefrekvens**. Undvik att byta modell eller insats mitt i en konversation, komprimera djupt snarare än ofta och håll tidsstämplar utanför statiska instruktioner.
 
 ## Relaterade guider
 
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)
 - [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 - [Anslut MCP-klienter och -servrar](/sv-SE/handbok/how-to-guider/mcp-server/)
 

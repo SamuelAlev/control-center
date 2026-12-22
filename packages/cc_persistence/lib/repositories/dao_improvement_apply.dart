@@ -99,7 +99,7 @@ class DaoImprovementApply implements ImprovementApplyPort {
         final current = await _policies.getById(ws, id);
         return _samePolicy(current, expected);
       case ImprovementNoteWrite(:final expected, :final note):
-        final current = await _notes.getByAgent(ws, note.agentId);
+        final current = await _notes.getByConversation(ws, note.conversationId);
         return _sameNote(current, expected);
     }
   }

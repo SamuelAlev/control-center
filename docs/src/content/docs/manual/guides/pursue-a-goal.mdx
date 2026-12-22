@@ -19,18 +19,18 @@ Type `/goal` in a conversation composer (bare `/goal` opens a guided interview):
 | `--max <N>` | Max segments (default unlimited) |
 | `--days <N>` | Deadline in days from now |
 | `--check "<cmd>"` | Command that must pass before finishing (max 5; runs in worktree sandbox) |
-| `--checker <agent>` | Separate agent that reviews the done claim (name or id) |
+| `--checker <adapter/model>` | Model that reviews the done claim, as `list_models` prints it |
 | `--fresh` | Start each segment from goal notes only, without chat history |
 | `--unattended wait` \| `assume` | Whether to pause on unanswered questions or assume after 10 min |
 
-One active goal per agent per workspace. You can include structured sections (`## Success criteria` up to 12, `## Boundaries`, `## Stop conditions`, and `## Checks` — up to 5, 300s default / 1,800s max, or `environment task <name>`).
+One active goal per conversation. You can include structured sections (`## Success criteria` up to 12, `## Boundaries`, `## Stop conditions`, and `## Checks` — up to 5, 300s default / 1,800s max, or `environment task <name>`).
 
 ## How a goal progresses and finishes
 
 After each segment, the server checks progress:
 
 - **Made progress:** starts the next segment.
-- **Waiting on a setup wake** (schedule, watch, ask, or delegated ticket): waits for it.
+- **Waiting on a setup wake** (schedule, watch, or child conversation): waits for it.
 - **No progress (3 in a row):** pauses (*No progress in its last segments*).
 - **Failed (3 in a row):** fails the goal.
 - **Asked a person:** pauses (**Needs a person**).
@@ -39,7 +39,7 @@ After each segment, the server checks progress:
 When the agent calls `complete_goal` with evidence:
 
 1. **Checks run** inside a sandbox (never bare host; if no sandbox exists, the goal stops for a person).
-2. **A reviewer evaluates** the result (the goal's checker, space's checker, or the agent itself — self-review is flagged **Verified by itself**). Using a checker on a different provider avoids blind spots.
+2. **A reviewer evaluates** the result (the goal's checker, else the space's checker, else the conversation's own model — self-review is flagged **Verified by itself**). Using a checker on a different provider avoids blind spots.
 3. **Verdict:** *Done* completes the goal. *Not done* sends findings back to the agent (after 3 rejections or an uncertain verdict, the goal waits for you).
 
 ## Follow, control, and unattended rules
@@ -53,7 +53,7 @@ Follow progress on the **Goals** card in the **General** panel, the full **Goal*
 
 ## Improvements after a goal
 
-After verification passes (or on `/refine`), a short read-only review (max `$1`) may propose memory facts, policies, agent notes, or skill edits under **Settings → Workspace → Memory → Improvements**. Nothing changes until accepted (skill edits and workspace policies require an admin; skill edits require an evaluation first).
+After verification passes (or on `/refine`), a short read-only review (max `$1`) may propose memory facts, policies, or skill edits under **Settings → Workspace → Memory → Improvements**. Nothing changes until accepted (skill edits and workspace policies require an admin; skill edits require an evaluation first).
 
 Goals can also run inside pipelines using the **Pursue a goal** step (`goal.pursue`).
 

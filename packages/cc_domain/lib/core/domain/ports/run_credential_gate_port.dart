@@ -127,7 +127,6 @@ class RunCredentialBlockRequest {
     this.workspaceId,
     this.spaceId,
     this.conversationId,
-    this.agentId,
     this.agentName,
   });
 
@@ -173,10 +172,8 @@ class RunCredentialBlockRequest {
   /// The conversation the run belongs to.
   final String? conversationId;
 
-  /// The agent whose turn is parked.
-  final String? agentId;
-
-  /// That agent's display name, so the dialog can say who is waiting.
+  /// That agent's display label (its model's name), so the dialog can say
+  /// who is waiting.
   final String? agentName;
 }
 
@@ -197,7 +194,6 @@ class RunCredentialBlockDto {
     this.workspaceId,
     this.spaceId,
     this.conversationId,
-    this.agentId,
     this.agentName,
   });
 
@@ -222,7 +218,6 @@ class RunCredentialBlockDto {
         workspaceId: json['workspace_id'] as String?,
         spaceId: json['space_id'] as String?,
         conversationId: json['conversation_id'] as String?,
-        agentId: json['agent_id'] as String?,
         agentName: json['agent_name'] as String?,
       );
 
@@ -266,10 +261,7 @@ class RunCredentialBlockDto {
   /// The conversation the run belongs to.
   final String? conversationId;
 
-  /// The agent whose turn is parked.
-  final String? agentId;
-
-  /// That agent's display name.
+  /// That agent's display label.
   final String? agentName;
 
   @override

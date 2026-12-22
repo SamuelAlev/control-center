@@ -1,8 +1,8 @@
 ---
 title: Bereiche und Unterhaltungen
-description: Lege Räume für Menschen und Agenten an, chatte, steuere laufende Agenten, erwähne Teammitglieder mit @ und verzweige Unterhaltungen.
+description: Lege Räume für Menschen und Agenten an, chatte, steuere laufende Agenten, pflege ein Bereichs-Gedächtnis, erwähne Teammitglieder und verzweige Unterhaltungen.
 slug: de-DE/handbuch/anleitungen/bereiche
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Ein **Bereich** ist ein Raum, in dem du, deine Teammitglieder und KI-Agenten gemeinsam an einem Thema arbeiten. Wenn du Repositories anhängst, erhält der Bereich eine eigene, isolierte Kopie jedes Repos (ausgecheckt unter `repos/<name>/`), sodass Agenten deine lokalen Dateien niemals berühren. Lass Repositories abgewählt für nicht codebezogene Arbeit wie Spezifikationen, Recherche oder Planung.
@@ -10,7 +10,7 @@ Ein **Bereich** ist ein Raum, in dem du, deine Teammitglieder und KI-Agenten gem
 ## Einen Bereich anlegen
 
 1. Klicke in der Seitenleiste neben **Bereichen** auf **+**.
-2. Benenne den Bereich, füge optional Agenten hinzu und wähle einen **Ordner**.
+2. Benenne den Bereich und wähle optional einen **Ordner**.
 3. Behalte unter **Einzubeziehende Repos** die Repositories bei, die dieses Thema braucht (standardmäßig sind alle ausgewählt; wähle alle ab für einen allgemeinen Raum).
 4. Klicke auf **Erstellen**.
 
@@ -29,9 +29,9 @@ Tippe im Eingabefeld und drücke Enter.
 - **Slash-Befehle:** tippe `/` für `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` und mehr. Siehe [Slash-Befehle, Tastenkürzel und Routen](/de-DE/handbuch/referenz/slash-befehle/).
 - **Gesendete Nachricht bearbeiten:** fahre mit der Maus über eine Nachricht, um sie zu bearbeiten. Wähle **Dorthin zurücksetzen**, um Nachrichten und Dateiänderungen zurückzurollen (rückgängig machbar), oder **Als neue Nachricht senden**.
 
-Während ein Agent bereits läuft, wird normaler Text zu einer eingereihten **Steuerkarte**, die an der nächsten Turn-Grenze eingefügt wird. Klicke auf **Steuern**, um sie vor die übrigen Karten zu setzen, oder auf **Stoppen und senden** (wenn kein Agent Steuerung annehmen kann), um sofort zu stoppen und zu senden. Nachrichten mit einem `@mention` oder mit einem `/` am Anfang steuern nie; sie werden immer normal ausgeführt.
+Jede Nachricht, die du sendest, geht an den Agenten der Unterhaltung, in die du schreibst, mit dem Modell der Unterhaltung (siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)). Während er bereits läuft, wird normaler Text zu einer eingereihten **Steuerkarte**, die an der nächsten Turn-Grenze eingefügt wird. Klicke auf **Steuern**, um sie vor die übrigen Karten zu setzen, oder auf **Stoppen und senden** (wenn der Lauf keine Steuerung annehmen kann), um sofort zu stoppen und zu senden. Nachrichten, die mit `/` beginnen, steuern nie.
 
-Um jeden Agenten in der Unterhaltung zu stoppen, leere das Eingabefeld und klicke auf die **Stopp**-Schaltfläche. Um nur einen einzelnen Agenten zu stoppen, nutze seinen Aktivitäts-Tab oder **Observability → Live**. Beim Stoppen werden ausstehende Steuerkarten (**Zurückgehaltene Nachrichten senden**) und Weckrufe zurückgehalten (klicke auf den Weckruf-Chip im Kopfbereich oder auf **Alle fortsetzen** unter **Allgemein → Weckrufe**).
+Um den Agenten der Unterhaltung zu stoppen, leere das Eingabefeld und klicke auf die **Stopp**-Schaltfläche: Sein Lauf stoppt, ebenso die Läufe jeder laufenden oder wartenden [Unterkonversation](/de-DE/handbuch/anleitungen/parallele-agenten/) darunter; jede Unterkonversation bleibt untätig mit dem, was sie weiß. Um eine einzelne Unterkonversation zu stoppen, nutze **Stoppen** auf ihrer Zeile im Abschnitt **Agenten** des Panels **Allgemein** oder die Stopp-Schaltfläche in ihrem eigenen Tab (siehe [Eine Unterkonversation stoppen oder schließen](/de-DE/handbuch/anleitungen/parallele-agenten/#eine-unterkonversation-stoppen-oder-schließen)). Ein Stopp hält ausstehende Steuerkarten (**Zurückgehaltene Nachrichten senden**) und Weckrufe zurück (klicke auf den Weckruf-Chip in der Kopfzeile oder auf **Alle fortsetzen** unter **Allgemein → Weckrufe**). Weckrufe, die nach dem Stopp eintreffen, werden ebenfalls zurückgehalten. Deine nächste Nachricht in der Unterhaltung nimmt alles, was der Stopp zurückgehalten hat, einschließlich der Berichte von Unterkonversationen, in ihren Lauf auf; du kannst es auch fortsetzen.
 
 ### Genehmigungen und Fragen
 
@@ -43,48 +43,74 @@ Um jeden Agenten in der Unterhaltung zu stoppen, leere das Eingabefeld und klick
 
 In einem Lauf, den du gestartet hast, kannst du in einfacher Sprache fragen: *„Erstelle einen privaten Bereich für das Billing-Refactoring mit api-server“*, oder bitten, Bereiche umzubenennen oder zu archivieren, Läufe anzuhalten oder fortzusetzen oder Pipelines und Zeitpläne zu verwalten. Der Agent handelt mit deinen Berechtigungen und fragt um Genehmigung (das Löschen oder Ändern unbeaufsichtigter Automatisierungen fragt jedes Mal, ohne 8-Stunden-Option).
 
-## Agenten und Teammitglieder mit @ erwähnen
+## Ein Bereichs-Gedächtnis pflegen
 
-Tippe `@`, um Agenten oder Teammitglieder automatisch zu vervollständigen, oder schreibe den Namen direkt:
+Ein Bereich hat ein **Gedächtnis**: einen kurzen Markdown-Text plus angehängte Tickets und Dokumente. Jeder Lauf im Bereich liest es, bevor er startet, in jeder Unterhaltung, sodass das, was eine Unterhaltung lernt, die nächste erreicht.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Öffne den Tab **Gedächtnis** des Bereichs (neben **Notizen** und **Artefakte**) und klicke auf **Speicher schreiben** oder auf **Bearbeiten**, sobald er Text enthält.
+2. Schreibe Entscheidungen, Konventionen, wo Dinge liegen, und offene Fragen in denselben Markdown-Editor wie bei Dokumenten (Formatierungsleiste, `/`-Blöcke sowie die Ansichten Bearbeiten, Geteilt und Vorschau) und klicke dann auf **Speichern**; davor wird nichts gespeichert. Bis zu 65.536 Zeichen, gezählt unter dem Editor; ein Lauf liest die ersten 12.000.
+3. Klicke auf **Anhängen** und wähle bis zu 20 Tickets oder Dokumente des Arbeitsbereichs aus. Ein Lauf sieht den Titel, den Status und einen kurzen Auszug jedes einzelnen. Klicke auf einen Anhang, um ihn zu öffnen; Personen, die das Gedächtnis bearbeiten können, können ihn auch entfernen.
 
-- **Agenten:** erwähnte Agenten treten dem Bereich automatisch bei und laufen parallel. Ohne `@mention` wählt Control Center den letzten Antwortenden, den Unterhaltungsbesitzer oder den ersten Agenten der obersten Ebene.
-- **Namensabgleich:** Groß- und Kleinschreibung wird ignoriert; es gilt eine exakte Übereinstimmung oder ein Präfix (`@arch` trifft `architect`). Erwähnungen im Eingabefeld enden bei Bindestrichen, Punkten oder Leerzeichen, benenne Agenten also mit einem Wort oder mit Unterstrichen. Ein nacktes `@alice` ohne Aufgabe startet nichts.
-- **Teammitglieder:** jedes `@token`, das zu keinem Agenten passt, benachrichtigt dieses Arbeitsbereichsmitglied, ohne einen Agentenlauf zu starten.
-- **Erwähnungen von Agent zu Agent:** Wenn der Turn eines Agenten sauber endet, wecken bis zu drei exakte `@mentions` (mit Bindestrichen) diese Agenten, mit einer Tiefengrenze von 3 und ohne Zyklen (`A → B → A`). Für verlässliche Übergaben außerhalb des Bereichs nutzen Agenten `send_to_agent`, `ask_agent` oder `delegate_task`.
+- **Wer es ändern kann:** jeder, der in den Bereich schreiben kann. Andere lesen es mit dem Hinweis *Du kannst dieses Gedächtnis lesen, aber nicht ändern.* Agenten halten es mit `update_space_memory`, `attach_to_space_memory` und `detach_from_space_memory` aktuell, unter den Leitplanken des Bereichs. Ein Lauf, der für niemanden handelt, etwa einer, den ein Zeitplan oder Webhook gestartet hat, kann das Gedächtnis lesen, aber nicht ändern.
+- **Anhänge:** du und ein Lauf sehen einen Anhang nur, wenn du (oder die Person, für die der Lauf handelt) das Ticket oder Dokument lesen kannst; andernfalls erscheint er für Personen, die das Gedächtnis bearbeiten können, als **Für Sie nicht lesbar**, damit sie ihn entfernen können, und für alle anderen gar nicht. Ein gelöschter Anhang erscheint als **Gelöscht oder im Papierkorb**.
+- **Konflikte:** hat jemand das Gedächtnis gespeichert, während du es bearbeitest, wird dein Speichern abgelehnt, und der Tab zeigt **Gespeicherte Version** neben **Ihr Entwurf**. Klicke auf **Gespeicherte Version laden**, um deinen Entwurf zu verwerfen, oder auf **Meinen Entwurf darüber speichern**.
+
+Das Löschen des Bereichs löscht sein Gedächtnis. Wissen für den ganzen Arbeitsbereich gehört ins [Arbeitsbereichs-Gedächtnis](/de-DE/handbuch/anleitungen/skills-verwalten/#arbeitsbereichs-gedächtnis-prüfen-und-korrigieren).
+
+## Teammitglieder erwähnen
+
+Tippe `@`, um ein Mitglied des Arbeitsbereichs zu erwähnen. Es wird benachrichtigt; eine Erwähnung startet keinen Lauf. Der Agent der Unterhaltung antwortet auf jede Nachricht und gibt die Arbeit selbst an [Unterkonversationen](/de-DE/handbuch/anleitungen/parallele-agenten/) weiter.
 
 ## Unterhaltungen, Threads und Modi
 
-Ein einzelner Bereich enthält mehrere **Unterhaltungen**, die dieselben Repo-Kopien nutzen. Nutze im `+`-Menü des Editors → **Neue Unterhaltung**, um parallele Themen zu führen. Ein geschlossener Tab wird archiviert (`Cmd/Ctrl+Shift+T` oder **Archivierte Unterhaltungen** stellt ihn wieder her).
+Ein einzelner Bereich enthält mehrere **Unterhaltungen**, die dieselben Repo-Kopien nutzen. Nutze im `+`-Menü des Editors → **Neue Konversation**, um parallele Themen zu führen. Ein geschlossener Tab wird archiviert (`Cmd/Ctrl+Shift+T` oder **Archivierte Konversationen** stellt ihn wieder her). Wird eine Unterhaltung archiviert, werden ihre Unterkonversationen mit ihr archiviert und ihre Läufe gestoppt. Eine Nachricht oder ein Wiederholen in einer archivierten Unterhaltung wird mit *Diese Unterhaltung ist archiviert. Hebe die Archivierung auf, um ihren Agenten erneut zu starten.* abgelehnt, und dein Entwurf bleibt erhalten. Wird ein Bereich archiviert, werden ebenso alle Unterhaltungen darin archiviert, und bis der Bereich wiederhergestellt ist, startet darin nichts: Eine neue Unterhaltung, ein Thread oder eine Nachricht dort wird mit *Dieser Bereich ist archiviert. Stelle ihn wieder her, um seine Agenten erneut zu starten.* abgelehnt. Wird der Bereich wiederhergestellt, öffnen sich die Unterhaltungen wieder, die sein Archivieren geschlossen hatte. Wird ein archivierter Bereich geöffnet, zeigt er seine neueste Unterhaltung; einer, die nie eine hatte, meldet, dass er archiviert ist, und bietet **Wiederherstellen** an (auf dem Telefon **Bereich erneut öffnen**).
 
 Fahre mit der Maus über eine Nachricht und wähle **Thread starten**, um eine nicht verschachtelte Unterhaltung zu öffnen, die an dieser Nachricht verankert ist, ohne den übergeordneten Verlauf zu kopieren.
 
-Lege den **Modus** einer Unterhaltung links in der Werkzeugleiste des Eingabefelds fest (`Shift+Tab` schaltet zwischen Agent und Plan um). Ein Hinweis warnt, wenn der Adapter des Agenten den gewählten Modus nicht durchsetzen kann.
+Lege den **Modus** einer Unterhaltung links in der Werkzeugleiste des Eingabefelds fest (`Shift+Tab` schaltet zwischen Agent und Plan um). Ein Hinweis warnt, wenn der Adapter des Agenten den gewählten Modus nicht durchsetzen kann. Eine [Unterkonversation](/de-DE/handbuch/anleitungen/parallele-agenten/) ist immer im Modus Agent: Sie zeigt keine Modus-Steuerung und bietet `/plan` nicht an.
+
+| Modus | Was der Agent tut |
+| --- | --- |
+| **Agent** | Bearbeitet Code, debuggt und beantwortet Fragen |
+| **Plan** | Recherchiert nur lesend und liefert einen Plan zur Genehmigung |
+| **Orchestrierung** | Teilt die Arbeit in Unterkonversationen auf, verfolgt sie und meldet sich zurück; bearbeitet selbst nichts |
+
+## Vor dem Bauen planen
+
+Wenn eine Aufgabe zu groß oder riskant ist, um sich direkt in Änderungen zu stürzen, bitte zuerst um einen Plan. Schalte die Unterhaltung in den Modus **Plan**, drücke `Shift+Tab` oder tippe `/plan <request>` (nicht in einer Unterkonversation, die im Modus Agent bleibt).
+
+1. Der Agent liest Dateien und stellt Rückfragen, ohne etwas zu ändern.
+2. Er liefert den Plan als Karte in der Unterhaltung: das Ziel, die Schritte und die Klärungen, auf die er sich gestützt hat. Ein Lauf, der ohne Plan endet, zeigt eine sichtbare Warnung; lies die, nicht nur das Abzeichen *abgeschlossen*.
+3. Klicke auf **Plan öffnen**, um ihn in einem eigenen Tab zu lesen.
+4. Entscheide auf der Karte oder im Tab:
+   - **Genehmigen und ausführen:** die Unterhaltung wechselt zurück in den Modus **Agent**, und ihr Agent beginnt sofort mit dem Plan, in deinem Namen.
+   - **Plan verfeinern:** schreibe, was geändert werden soll; der Agent überarbeitet den Plan und liefert einen neuen. Eine Antwort in der Unterhaltung, während der Plan auf eine Entscheidung wartet, bewirkt dasselbe.
+   - **Ablehnen:** nenne optional den Grund. Es wird nichts ausgeführt.
+
+Ein Plan wird nur einmal entschieden. Wenn du einen Plan genehmigst, werden alle älteren Pläne der Unterhaltung, die noch warten, als ersetzt markiert. Auf dem Telefon öffnest du den Plan über die Ausgaben **Fortschritt** der Unterhaltung, um ihn zu genehmigen oder abzulehnen.
 
 ## Eine Unterhaltung verzweigen, forken oder exportieren
 
 Führe `/tree` aus, um den Nachrichtenbaum zu sehen (der aktive Zweig ist mit **Auf diesem Zweig** markiert):
 
 - **Von hier fortsetzen:** verschiebt den Zeiger, sodass deine nächste Nachricht eine neue Richtung einschlägt, ohne alte Nachrichten zu verlieren. Deine Repo-Dateien bleiben unberührt.
-- **In eine neue Unterhaltung forken:** kopiert den Verlauf bis zu diesem Punkt in eine neue Unterhaltung im selben Bereich.
+- **In eine neue Unterhaltung forken:** kopiert den Verlauf bis zu diesem Punkt in eine neue Unterhaltung im selben Bereich. Eine Unterkonversation wird nicht geforkt, deshalb bietet ihr Baum diese Option nicht.
 - **Hierher zurücksetzen:** blendet spätere Nachrichten aus und setzt die Repo-Dateien auf diesen Turn zurück (rückgängig machbar mit **Zurücksetzen rückgängig machen**).
 
 Exportiere jedes Transkript mit `/export` (eigenständiges HTML mit einklappbaren Werkzeugkarten) oder `/dump` (kopiert Markdown in deine Zwischenablage).
 
 ## Teilnehmer und Seitenleisten-Ordner verwalten
 
-Klicke auf das Personen-Symbol in der Bereichskopfzeile (**Teilnehmer verwalten**), um Agenten hinzuzufügen oder zu entfernen oder die **Autonomie** jedes Agenten in diesem Bereich festzulegen: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
+Klicke in der Bereichskopfzeile auf das Personen-Symbol (**Teilnehmer verwalten**), um zu sehen, wer im Bereich ist, und zwei Dinge für dessen Agenten festzulegen:
+
+- **Checker:** das Modell, das abgeschlossene Läufe und Zielbehauptungen in diesem Bereich prüft, oder **Keiner**.
+- **Autonomie:** wie weit Agenten in diesem Bereich selbstständig handeln dürfen: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
 
 Gruppiere Bereiche in **Ordnern**, indem du mit der rechten Maustaste auf die Seitenleistenliste klickst (**Neuer Ordner**) oder einen Bereich auf einen anderen ziehst. Mit der rechten Maustaste auf einen Ordner kannst du ihn anheften, umbenennen, anpassen (Symbol, Emoji oder Monogramm sowie Farbe), umsortieren, löschen oder **Teilen…** (als Betrachter, Bearbeiter oder Eigentümer). Ordnerrollen gelten für abgelegte Bereiche weiter, der Repository-Zugriff gilt dennoch. Sortiere Bereiche nach **Letzte Nutzernachricht**, **Erstellt am** oder **Manuell**.
 
 ## Verwandte Anleitungen
 
-- [Agenten parallel und gemeinsam ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
-- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Dokumente und Canvases](/de-DE/handbuch/anleitungen/dokumente/)
 - [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 

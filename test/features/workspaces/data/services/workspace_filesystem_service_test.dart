@@ -92,141 +92,21 @@ void main() {
     });
   });
 
-  group('agentsDir', () {
-    test('returns agents subdirectory', () async {
-      expect(
-        await service.agentsDir('ws-1'),
-        p.join(tempDir.path, 'ws-1', 'agents'),
-      );
-    });
-  });
-
-  group('agentDir', () {
-    test('returns agent subdirectory', () async {
-      expect(
-        await service.agentDir('ws-1', 'ceo'),
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo'),
-      );
-    });
-  });
-
-  group('agentFilePath', () {
-    test('returns AGENTS.md path in agent directory', () async {
-      final path = await service.agentFilePath('ws-1', 'ceo');
-      expect(path, p.join(tempDir.path, 'ws-1', 'agents', 'ceo', 'AGENTS.md'));
-    });
-  });
-
-  group('agentSkillsLinkDir', () {
-    test('returns .agents/skills link directory', () async {
-      expect(
-        await service.agentSkillsLinkDir('ws-1', 'ceo'),
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', '.agents', 'skills'),
-      );
-    });
-  });
-
   group('ensureWorkspaceDirs', () {
-    test('creates workspace, skills and agents directories', () async {
+    test('creates the workspace and skills directories', () async {
       await service.ensureWorkspaceDirs('ws-new');
 
       final wsDir = Directory(p.join(tempDir.path, 'ws-new'));
       final skillsDir = Directory(p.join(tempDir.path, 'ws-new', 'skills'));
-      final agentsDir = Directory(p.join(tempDir.path, 'ws-new', 'agents'));
 
       expect(wsDir.existsSync(), isTrue);
       expect(skillsDir.existsSync(), isTrue);
-      expect(agentsDir.existsSync(), isTrue);
+      expect(Directory(p.join(wsDir.path, 'agents')).existsSync(), isFalse);
     });
 
     test('does not throw when directories already exist', () async {
       await service.ensureWorkspaceDirs('ws-dup');
       await service.ensureWorkspaceDirs('ws-dup');
-    });
-  });
-
-  group('ensureAgentDir', () {
-    test('creates agent directory', () async {
-      await service.ensureAgentDir('ws-1', 'developer');
-
-      final dir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'developer'),
-      );
-      expect(dir.existsSync(), isTrue);
-    });
-
-    test(
-      'does not create an .mcp.json symlink (MCP config is cwd-derived)',
-      () async {
-        await service.ensureAgentDir('ws-1', 'developer');
-
-        final linkPath = p.join(
-          tempDir.path,
-          'ws-1',
-          'agents',
-          'developer',
-          '.mcp.json',
-        );
-        expect(Link(linkPath).existsSync(), isFalse);
-        // No root mcp.json default is materialized either.
-        expect(File(p.join(tempDir.path, 'mcp.json')).existsSync(), isFalse);
-      },
-    );
-
-    test('does not throw when agent directory already exists', () async {
-      await service.ensureAgentDir('ws-1', 'existing');
-      await service.ensureAgentDir('ws-1', 'existing');
-    });
-  });
-
-  group('writeAgentFile', () {
-    test('creates agent dir and writes AGENTS.md', () async {
-      await service.writeAgentFile(
-        'ws-1',
-        'ceo',
-        '# CEO Agent\nInstructions here.',
-      );
-
-      final file = File(
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', 'AGENTS.md'),
-      );
-      expect(file.existsSync(), isTrue);
-      expect(file.readAsStringSync(), '# CEO Agent\nInstructions here.');
-    });
-  });
-
-  group('deleteAgentDir', () {
-    test('deletes agent directory recursively', () async {
-      await service.writeAgentFile('ws-1', 'temp-agent', 'content');
-      final dir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'temp-agent'),
-      );
-      expect(dir.existsSync(), isTrue);
-
-      await service.deleteAgentDir('ws-1', 'temp-agent');
-
-      expect(dir.existsSync(), isFalse);
-    });
-
-    test('does not throw when directory does not exist', () async {
-      await service.deleteAgentDir('ws-1', 'nonexistent');
-    });
-  });
-
-  group('listAgentSlugs', () {
-    test('returns empty list when agents dir does not exist', () async {
-      final slugs = await service.listAgentSlugs('ws-empty');
-      expect(slugs, isEmpty);
-    });
-
-    test('returns list of agent directory names', () async {
-      await service.writeAgentFile('ws-1', 'ceo', 'content');
-      await service.writeAgentFile('ws-1', 'developer', 'content');
-
-      final slugs = await service.listAgentSlugs('ws-1');
-
-      expect(slugs, containsAll(['ceo', 'developer']));
-      expect(slugs.length, 2);
     });
   });
 
@@ -303,39 +183,6 @@ void main() {
 
       expect(slugs, contains('dart'));
       expect(slugs, isNot(contains('empty')));
-    });
-  });
-
-  group('syncAgentSkillLinks', () {
-    test('creates symlinks for requested skills', () async {
-      await service.writeSkillFile('ws-1', 'dart', 'content');
-      await service.writeSkillFile('ws-1', 'flutter', 'content');
-
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart', 'flutter']);
-
-      final linksDir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', '.agents', 'skills'),
-      );
-      expect(linksDir.existsSync(), isTrue);
-
-      final entries = linksDir.listSync();
-      expect(entries.length, greaterThanOrEqualTo(2));
-    });
-
-    test('removes orphaned symlinks', () async {
-      await service.writeSkillFile('ws-1', 'dart', 'content');
-      await service.writeSkillFile('ws-1', 'flutter', 'content');
-
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart', 'flutter']);
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart']);
-
-      final linksDir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', '.agents', 'skills'),
-      );
-      expect(linksDir.existsSync(), isTrue);
-
-      final dartLink = Link(p.join(linksDir.path, 'dart'));
-      expect(dartLink.existsSync(), isTrue);
     });
   });
 
@@ -555,77 +402,6 @@ void main() {
       await service.writeString(filePath, 'content');
 
       expect(File(filePath).readAsStringSync(), 'content');
-    });
-  });
-
-  group('syncAgentSkillLinks - extended', () {
-    test('preserves existing symlink when target is unchanged', () async {
-      await service.writeSkillFile('ws-1', 'dart', 'content');
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart']);
-
-      final linksDir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', '.agents', 'skills'),
-      );
-      final dartLink = Link(p.join(linksDir.path, 'dart'));
-      expect(dartLink.existsSync(), isTrue);
-
-      // Second sync with same slug should not break anything
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart']);
-      expect(dartLink.existsSync(), isTrue);
-    });
-
-    test(
-      'creates symlinks that point to the correct skill directories',
-      () async {
-        await service.writeSkillFile('ws-1', 'python', 'content');
-        await service.syncAgentSkillLinks('ws-1', 'dev', ['python']);
-
-        final link = Link(
-          p.join(
-            tempDir.path,
-            'ws-1',
-            'agents',
-            'dev',
-            '.agents',
-            'skills',
-            'python',
-          ),
-        );
-        expect(link.existsSync(), isTrue);
-        final target = await link.target();
-        expect(target, p.join(tempDir.path, 'ws-1', 'skills', 'python'));
-      },
-    );
-
-    test('empty skill list removes all existing links', () async {
-      await service.writeSkillFile('ws-1', 'dart', 'content');
-      await service.writeSkillFile('ws-1', 'rust', 'content');
-      await service.syncAgentSkillLinks('ws-1', 'ceo', ['dart', 'rust']);
-
-      await service.syncAgentSkillLinks('ws-1', 'ceo', []);
-
-      final linksDir = Directory(
-        p.join(tempDir.path, 'ws-1', 'agents', 'ceo', '.agents', 'skills'),
-      );
-      final remaining = linksDir.listSync().whereType<Link>();
-      expect(remaining, isEmpty);
-    });
-  });
-
-  group('listAgentSlugs - extended', () {
-    test('ignores non-directory entries in agents dir', () async {
-      // Ensure agents dir exists
-      await service.ensureAgentDir('ws-1', 'real-agent');
-      // Place a stray file directly inside agents dir
-      final strayFile = File(
-        p.join(tempDir.path, 'ws-1', 'agents', 'README.txt'),
-      );
-      await strayFile.writeAsString('ignore me');
-
-      final slugs = await service.listAgentSlugs('ws-1');
-
-      expect(slugs, contains('real-agent'));
-      expect(slugs, isNot(contains('README.txt')));
     });
   });
 

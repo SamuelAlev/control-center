@@ -2,9 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -30,6 +28,7 @@ import 'package:test/test.dart';
 
 import '../code_mode/code_mode_test_support.dart'
     show MemoryExecutions, MemoryStore;
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// The built runner, from `CC_CODEMODE_RUNNER` or the repository's release
@@ -72,11 +71,6 @@ class _Sandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Unused implements CredentialBrokerPort, AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -219,7 +213,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _Sandbox(),
-      agentRepository: _Unused(),
       harnessCredentialStore: _KeylessStore(),
       agentLoop: _Loop(provider),
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -232,14 +225,15 @@ void main() {
     );
     addTearDown(adapter.shutdown);
     final handle = adapter.start(
+      actor: testRunActor(
+        workspaceId: workspaceId,
+        modelId: 'openai/test-model',
+      ),
       wakeContext: const WakeContext.userMessage(),
       freshHistory: false,
-      readOnly: false,
       cliName: 'cc-harness',
       prompt: 'go',
       workingDirectory: dir.path,
-      modelId: 'openai/test-model',
-      workspaceId: workspaceId,
       runLogId: runLogId,
     );
     return handle.events.toList().timeout(const Duration(seconds: 60));

@@ -17,8 +17,8 @@ class CreateWorkspaceCommand {
   final String? logoPath;
 }
 
-/// Creates a workspace. CEO agent seeding is handled reactively by an
-/// event handler listening for [WorkspaceCreated].
+/// Creates a workspace. Seeding (skills, built-in pipelines, run settings) is
+/// handled reactively by an event handler listening for [WorkspaceCreated].
 ///
 /// Id minting lives here so every principal (UI, extraOp, test) shares one
 /// chokepoint. Owner membership is recorded by the `workspace.create` RPC

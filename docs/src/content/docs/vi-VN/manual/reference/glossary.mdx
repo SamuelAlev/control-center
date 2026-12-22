@@ -2,7 +2,7 @@
 title: Thuật ngữ
 description: Định nghĩa dễ hiểu của các thuật ngữ chính dùng trong Control Center.
 slug: vi-VN/so-tay/tham-chieu/thuat-ngu
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Không gian làm việc", "Một khu vực dự án cô lập có cơ sở dữ liệu riêng cho agent, kho mã, space, tài liệu, phiếu, bộ nhớ và quy trình. Các URL trong ứng dụng bắt đầu bằng /workspaces/<id>."],
+["Không gian làm việc", "Một khu vực dự án cô lập có cơ sở dữ liệu riêng cho kho mã, space, tài liệu, phiếu, bộ nhớ và pipeline. Các URL trong ứng dụng bắt đầu bằng /workspaces/<id>."],
 ["Chủ máy chủ", "Người thiết lập máy chủ lần đầu. Chỉ họ mới tạo không gian làm việc và phê duyệt hoặc chạy thực thi trên máy chủ bên ngoài sandbox (khác với quản trị viên không gian làm việc)."],
 ["Vai trò trong không gian làm việc", "Mức quyền của một thành viên trong không gian làm việc: owner, admin, member, viewer hoặc guest."],
 ["Quyền truy cập kho mã", "Quyền truy cập theo từng kho mã trong không gian làm việc: none, read, review hoặc write. Mã vẫn cần quyền đọc trên đăng nhập forge của chính người dùng."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Khóa ký commit", "Khóa ký SSH được tạo và giữ trên máy chủ trong Cài đặt → Bạn → Commit để ký commit của bạn trên GitHub hoặc GitLab."],
 ["Space", "Nơi mọi người và agent cùng cộng tác trên một chủ đề, chia sẻ các bản sao kho mã cô lập giữa các cuộc hội thoại của nó."],
 ["Thư mục thanh bên", "Thư mục không gian làm việc nhóm các space trong thanh bên. Riêng tư cho đến khi được chia sẻ; vai trò của thư mục áp dụng xuống các space được xếp vào trong."],
-["Cuộc hội thoại", "Một luồng tin nhắn đơn lẻ trong một space, có lịch sử và chế độ riêng."],
+["Cuộc hội thoại", "Một luồng tin nhắn đơn lẻ trong một space, với lịch sử, chế độ riêng và đúng một agent. Cuộc hội thoại có thể có các hội thoại con."],
 ["Luồng", "Một cuộc hội thoại không lồng nhau, neo vào một tin nhắn trong cuộc hội thoại khác, bắt đầu với ngữ cảnh agent mới."],
-["Chế độ", "Hành vi theo từng cuộc hội thoại: Agent (ghi được), Kế hoạch (chỉ đọc), Điều phối (chỉ đọc), hoặc Đánh giá (chỉ đọc, do hệ thống đặt)."],
-["Tài liệu", "Một trang Markdown có trang con, lịch sử và chỉnh sửa trực tiếp. Riêng tư cho đến khi được chia sẻ với người, agent hoặc không gian làm việc."],
+["Chế độ", "Hành vi theo từng cuộc hội thoại: Agent (ghi được), Kế hoạch (chỉ đọc, kết thúc bằng một kế hoạch bạn phê duyệt), Điều phối (chia công việc thành các hội thoại con, tự không chỉnh sửa gì), hoặc Rà soát (chỉ đọc, do hệ thống đặt)."],
+["Tài liệu", "Một trang Markdown có trang con, lịch sử và chỉnh sửa trực tiếp. Riêng tư cho đến khi được chia sẻ với người hoặc không gian làm việc."],
 ["Canvas", "Tài liệu bảng trắng để vẽ hình khối, mũi tên, nét vẽ, nhúng đa phương tiện và văn bản, được chia sẻ như mọi tài liệu khác."],
 ["Theo dõi, điều hướng và tiếp quản", "Theo dõi hiển thị màn hình của đồng đội. Điều hướng xếp hàng hướng dẫn cho một agent đang chạy. Tiếp quản tạm dừng các lần chạy để bạn chỉnh sửa worktree một cách an toàn."],
-["Agent", "Một worker AI trong một không gian làm việc, với tên, chỉ dẫn, kỹ năng, bộ điều hợp và mô hình."],
-["Bộ điều hợp", "Bộ chạy thực thi một agent: Control Center (tích hợp sẵn) hoặc Claude Code."],
+["Agent", "Một mô hình đang làm việc trong một cuộc hội thoại. Mỗi cuộc hội thoại có một agent, và mọi tin nhắn người dùng viết trong cuộc hội thoại đều được gửi đến agent đó."],
+["Hội thoại con", "Một cuộc hội thoại mà agent của một cuộc hội thoại khác khởi động cho một phần của nhiệm vụ, với tiêu đề, nhiệm vụ, mô hình và lịch sử riêng. Nó được lồng dưới hội thoại cha và báo cáo lại khi hoàn tất."],
+["Checker", "Một lần chạy chỉ đọc trong cuộc hội thoại mà nó kiểm tra, với lịch sử mới, để rà soát khẳng định của mục tiêu hoặc công việc của agent."],
+["Mô hình và mức suy luận", "Mô hình mà một cuộc hội thoại chạy và mức độ gắng sức suy luận của nó. Được đặt cho từng cuộc hội thoại từ ô soạn tin, với mặc định của không gian làm việc."],
+["Bộ điều hợp", "Làn mà một mô hình chạy trên đó: Control Center (built-in) hoặc Claude Code."],
 ["Nhóm tài khoản", "Nhiều tài khoản đăng nhập cho một nhà cung cấp hoặc cho Claude Code, luân phiên theo chế độ được ghim, xoay vòng hoặc lần lượt từng cái."],
-["Kỹ năng", "Một gói chỉ dẫn có thể tái sử dụng, được quét và ghim vào một commit khi cài từ GitHub (hoặc được nạp từ thư mục kỹ năng của kho mã)."],
-["Nhóm", "Một nhóm agent có tên, có trưởng nhóm. Phiếu được giao cho nhóm sẽ đánh thức trưởng nhóm."],
-["Lần chạy", "Một lần thực thi của agent từ lời nhắc đến khi kết thúc, với bản ghi hội thoại, nhật ký và chi phí riêng."],
+["Kỹ năng", "Một gói chỉ dẫn có thể tái sử dụng: được cài cho không gian làm việc từ GitHub (được quét và ghim vào một commit) hoặc được cung cấp trong thư mục kỹ năng của một kho mã."],
+["Lần chạy", "Một lần thực thi của agent từ lời nhắc đến khi kết thúc, với bản ghi hội thoại, nhật ký và chi phí riêng, được liệt kê trên trang Lần chạy."],
 ["Lượt đánh thức", "Yêu cầu bền vững trong cơ sở dữ liệu để khởi động hoặc tiếp tục một lần chạy agent vào một thời điểm hoặc khi có sự kiện; tồn tại qua các lần khởi động lại máy chủ."],
 ["Lịch", "Quy tắc đánh thức agent theo khoảng thời gian, cron, mốc giờ hoặc độ trễ tự điều chỉnh, kèm giới hạn số lần chạy và chi phí."],
 ["Theo dõi", "Quy tắc đánh thức agent khi kiểm tra, đánh giá hoặc merge của PR, một tác vụ môi trường, phiếu hoặc lần chạy pipeline được cập nhật."],
 ["Mục tiêu", "Công việc mà agent theo đuổi qua các lần chạy có giới hạn, cho đến khi kiểm tra và đánh giá chỉ đọc xác nhận đã xong hoặc một người đóng nó lại."],
-["Yêu cầu", "Câu hỏi giữa các agent được theo dõi trong Chung → Yêu cầu; đánh thức agent đã hỏi một lần với kết quả."],
-["Đề xuất cải tiến", "Một đề xuất chỉnh sửa bộ nhớ, chính sách, ghi chú của agent hoặc kỹ năng, được tạo sau một mục tiêu đã được xác minh hoặc khi dùng /refine. Cần người chấp nhận."],
-["Bộ nhớ", "Kiến thức theo phạm vi không gian làm việc: các dữ kiện có thể tìm kiếm, chính sách đang hoạt động luôn được chèn vào, và bộ nhớ nháp riêng của agent."],
-["Plan Studio", "Trình chỉnh sửa đồ thị trực quan để kiểm tra, ước tính, so sánh, chỉnh sửa và phê duyệt kế hoạch và playbook."],
-["Điều phối", "Một mục tiêu lớn được chia thành các vai trò, phiếu con và bước tổng hợp. Khi được phê duyệt, nó được chuyển đổi xác định thành một Pipeline."],
+["Báo cáo", "Câu trả lời cuối cùng của một hội thoại con cho công việc mà cha của nó giao, được gửi đến cha và đánh thức agent của cha."],
+["Đề xuất cải tiến", "Một đề xuất chỉnh sửa bộ nhớ, chính sách hoặc kỹ năng, được tạo sau một mục tiêu đã được xác minh hoặc sau /refine. Cần người chấp nhận."],
+["Bộ nhớ", "Kiến thức theo phạm vi không gian làm việc: các sự kiện có thể tìm kiếm, chính sách đang hoạt động luôn được chèn vào, và ghi chú làm việc của từng cuộc hội thoại."],
+["Bộ nhớ Space", "Văn bản Markdown của một space cùng các phiếu và tài liệu đính kèm, được mọi lần chạy trong space đọc."],
+["Kế hoạch", "Thứ mà một cuộc hội thoại ở chế độ Plan tạo ra: mục tiêu, các bước và phần làm rõ mà người dùng phê duyệt, tinh chỉnh hoặc từ chối trong cuộc hội thoại. Khi được phê duyệt, agent của cuộc hội thoại bắt đầu thực hiện nó."],
 ["Pipeline", "Một quy trình DAG có thể tái sử dụng gồm các lần chạy agent, script, bộ định tuyến và phê duyệt, được kích hoạt thủ công hoặc tự động."],
+["Node Agent", "Một node pipeline giữ chỉ dẫn, mô hình và kỹ năng mà các bước chạy agent liên kết đến. Nó không bao giờ tự chạy."],
 ["Loại hành động", "Một trong 18 nhóm tác động khép kín (chẳng hạn gitPush hoặc fileDelete) mà rào chắn cho phép, hỏi trước hoặc từ chối."],
 ["Phê duyệt thường trực", "Một quy tắc không gian ngắn hạn, hẹp, được tạo khi nhấn Phê duyệt trong 8 giờ trên thẻ phê duyệt. Không bao giờ ghi đè Từ chối."],
-["Núm tự chủ", "Một cài đặt theo từng cặp (space, agent): Mặc định, Chỉ đề xuất, Hành động khi được duyệt hoặc Hành động tự do."],
+["Núm tự chủ", "Một cài đặt theo space cho các agent của nó: Mặc định, Chỉ đề xuất, Hành động khi được duyệt hoặc Hành động tự do."],
 ["Sandbox", "Lớp cách ly ở mức hệ điều hành quanh các lệnh của agent (Seatbelt trên macOS, bubblewrap trên Linux/WSL2). Không có sandbox, chỉ các lần chạy của chủ máy chủ mới khởi động."],
 ["Cổng chạy agent", "Endpoint của máy chủ làm trung gian các lần fetch Git của agent và push lên GitHub, kiểm tra rào chắn bằng token do máy chủ giữ."],
 ["Rig", "Một máy dùng một lần mà agent điều khiển trực tiếp (trình duyệt, desktop Linux, Android, iOS Simulator hoặc máy ảo terminal)."],
 ["Khu cách ly", "Ranh giới của một rig chạy trên VM: kernel riêng, đĩa dùng một lần và mạng mặc định từ chối."],
 ["Môi trường", "Định nghĩa của không gian làm việc về một stack đang chạy theo từng space (compose, CLI, process, task hoặc ứng dụng desktop), trên máy chủ hoặc trong một rig."],
 ["Chế độ code", "Công cụ repl, chạy một script JavaScript bị khóa để gọi các công cụ khác và chỉ trả về những gì agent cần."],
-["Công cụ trực tiếp", "Công cụ lõi có đầy đủ lược đồ đi kèm mọi yêu cầu (công cụ tệp và shell, ask_user, task, todo_write, search_memory, send_message, các động từ của chế độ)."],
+["Công cụ trực tiếp", "Công cụ lõi mà toàn bộ lược đồ đi kèm mọi yêu cầu (công cụ tệp và shell, ask_user, spawn_agent, todo_write, search_memory, send_message, các động từ chế độ)."],
 ["Công cụ chỉ qua script", "Công cụ chỉ được gọi từ bên trong một script repl khi chế độ code khả dụng (nếu không thì được nạp khi dùng lần đầu)."],
 ["Lệnh gọi lồng", "Một lệnh gọi công cụ thực hiện bên trong một script repl; đi qua cùng bộ lọc chế độ, rào chắn và hộp thoại phê duyệt như lệnh gọi trực tiếp."],
 ["Trình chạy chế độ code", "cc_codemode, tiến trình đi kèm, thực thi các script repl bên trong khóa hệ điều hành."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Không gian làm việc và con người
 
-**Không gian làm việc**: Một khu vực dự án cô lập có cơ sở dữ liệu riêng cho agent, kho mã, space, tài liệu, phiếu, bộ nhớ và quy trình. Các URL trong ứng dụng bắt đầu bằng `/workspaces/<id>`. Xem [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
+**Không gian làm việc**: Một khu vực dự án cô lập có cơ sở dữ liệu riêng cho kho mã, space, tài liệu, phiếu, bộ nhớ và pipeline. Các URL trong ứng dụng bắt đầu bằng `/workspaces/<id>`. Xem [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
 
 **Chủ máy chủ**: Người đầu tiên thiết lập máy chủ. Chỉ họ mới tạo không gian làm việc và phê duyệt hoặc chạy thực thi trên máy chủ bên ngoài sandbox (khác với quản trị viên không gian làm việc). Xem [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Thư mục thanh bên**: Thư mục không gian làm việc nhóm các space trong thanh bên. Riêng tư cho đến khi được chia sẻ; vai trò của thư mục áp dụng xuống các space được xếp vào trong.
 
-**Cuộc hội thoại**: Một luồng tin nhắn đơn lẻ trong một space, có lịch sử và chế độ riêng.
+**Cuộc hội thoại**: Một luồng tin nhắn đơn lẻ trong một space, với lịch sử, chế độ riêng và đúng một agent. Cuộc hội thoại có thể có các hội thoại con.
 
 **Luồng**: Một cuộc hội thoại không lồng nhau, neo vào một tin nhắn trong cuộc hội thoại khác, bắt đầu với ngữ cảnh agent mới.
 
-**Chế độ**: Hành vi theo từng cuộc hội thoại: **Agent** (ghi được), **Kế hoạch** (chỉ đọc), **Điều phối** (chỉ đọc), hoặc **Đánh giá** (chỉ đọc, do hệ thống đặt). Xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#chế-độ-hội-thoại).
+**Chế độ**: Hành vi theo từng cuộc hội thoại: **Agent** (ghi được), **Kế hoạch** (chỉ đọc, kết thúc bằng một kế hoạch bạn phê duyệt), **Điều phối** (chia công việc thành các hội thoại con, tự không chỉnh sửa gì), hoặc **Rà soát** (chỉ đọc, do hệ thống đặt). Xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#chế-độ-hội-thoại).
 
-**Tài liệu**: Một trang Markdown có trang con, lịch sử và chỉnh sửa trực tiếp. Riêng tư cho đến khi được chia sẻ với người, agent hoặc không gian làm việc. Xem [Tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/).
+**Tài liệu**: Một trang Markdown có trang con, lịch sử và chỉnh sửa trực tiếp. Riêng tư cho đến khi được chia sẻ với người hoặc không gian làm việc. Xem [Tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/).
 
 **Canvas**: Tài liệu bảng trắng để vẽ hình khối, mũi tên, nét vẽ, nhúng đa phương tiện và văn bản, được chia sẻ như mọi tài liệu khác.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agent và lượt chạy
 
-**Agent**: Một worker AI trong một không gian làm việc, có tên, chỉ dẫn, kỹ năng, bộ điều hợp và mô hình. Xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
+**Agent**: Một mô hình đang làm việc trong một cuộc hội thoại. Mỗi cuộc hội thoại có một agent, và mọi tin nhắn người dùng viết trong cuộc hội thoại đều được gửi đến agent đó. Xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
 
-**Bộ điều hợp**: Bộ chạy thực thi một agent: **Control Center (built-in)** hoặc **Claude Code**. Xem [Mô hình nhà cung cấp và bộ điều hợp](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
+**Hội thoại con**: Một cuộc hội thoại mà agent của một cuộc hội thoại khác khởi động cho một phần của nhiệm vụ, với tiêu đề, nhiệm vụ, mô hình và lịch sử riêng. Nó được lồng dưới hội thoại cha và báo cáo lại khi hoàn tất. Xem [Làm việc với hội thoại con và các space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/).
+
+**Checker**: Một lần chạy chỉ đọc trong cuộc hội thoại mà nó kiểm tra, với lịch sử mới, để rà soát khẳng định của mục tiêu hoặc công việc của agent.
+
+**Mô hình và mức suy luận**: Mô hình mà một cuộc hội thoại chạy và mức độ gắng sức suy luận của nó. Được đặt cho từng cuộc hội thoại từ ô soạn tin, với mặc định của không gian làm việc. Xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/).
+
+**Bộ điều hợp**: Làn mà một mô hình chạy trên đó: **Control Center (built-in)** hoặc **Claude Code**. Xem [Nhà cung cấp mô hình và bộ điều hợp](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
 
 **Nhóm tài khoản**: Nhiều tài khoản đăng nhập cho một nhà cung cấp hoặc cho Claude Code, luân phiên theo chế độ được ghim, xoay vòng hoặc lần lượt từng cái.
 
-**Kỹ năng**: Một gói chỉ dẫn có thể tái sử dụng, được quét và ghim vào một commit khi cài từ GitHub (hoặc được nạp từ thư mục kỹ năng của một kho mã). Xem [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
+**Kỹ năng**: Một gói chỉ dẫn có thể tái sử dụng: được cài cho không gian làm việc từ GitHub (được quét và ghim vào một commit) hoặc được cung cấp trong thư mục kỹ năng của một kho mã. Xem [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
 
-**Nhóm**: Một nhóm agent có tên, có trưởng nhóm. Phiếu được giao cho nhóm sẽ đánh thức trưởng nhóm. Xem [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/#xây-dựng-một-nhóm-agent).
-
-**Lần chạy**: Một lần thực thi của agent từ lời nhắc đến khi kết thúc, với bản ghi hội thoại, nhật ký và chi phí riêng.
+**Lần chạy**: Một lần thực thi của agent từ lời nhắc đến khi kết thúc, với bản ghi hội thoại, nhật ký và chi phí riêng, được liệt kê trên trang Lần chạy. Xem [Chi phí, quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#tìm-một-lần-chạy).
 
 **Lượt đánh thức**: Yêu cầu bền vững trong cơ sở dữ liệu để khởi động hoặc tiếp tục lượt chạy của một agent vào một thời điểm hoặc khi có sự kiện; tồn tại qua các lần khởi động lại máy chủ. Xem [Lịch và lượt đánh thức theo sự kiện](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Mục tiêu**: Công việc mà agent theo đuổi qua các lần chạy có giới hạn, cho đến khi kiểm tra và đánh giá chỉ đọc xác nhận đã xong hoặc một người đóng nó lại. Xem [Mục tiêu chạy dài](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/).
 
-**Yêu cầu**: Một câu hỏi giữa các agent được theo dõi trong **Chung → Yêu cầu**; đánh thức agent đã hỏi một lần với kết quả.
+**Báo cáo**: Câu trả lời cuối cùng của một hội thoại con cho công việc mà cha của nó giao, được gửi đến cha và đánh thức agent của cha.
 
-**Đề xuất cải tiến**: Một đề xuất chỉnh sửa bộ nhớ, chính sách, ghi chú của agent hoặc kỹ năng, được tạo sau một mục tiêu đã được xác minh hoặc khi dùng `/refine`. Cần người chấp nhận.
+**Đề xuất cải tiến**: Một đề xuất chỉnh sửa bộ nhớ, chính sách hoặc kỹ năng, được tạo sau một mục tiêu đã được xác minh hoặc sau `/refine`. Cần người chấp nhận.
 
-**Bộ nhớ**: Kiến thức theo phạm vi không gian làm việc: các dữ kiện có thể tìm kiếm, chính sách đang hoạt động luôn được chèn vào, và bộ nhớ nháp riêng của agent. Xem [Bộ nhớ và trí tuệ mã](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/).
+**Bộ nhớ**: Kiến thức theo phạm vi không gian làm việc: các sự kiện có thể tìm kiếm, chính sách đang hoạt động luôn được chèn vào, và ghi chú làm việc của từng cuộc hội thoại. Xem [Bộ nhớ và trí tuệ mã](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/).
 
-**Plan Studio**: Trình chỉnh sửa đồ thị trực quan để kiểm tra, ước tính, so sánh, chỉnh sửa và phê duyệt kế hoạch và playbook. Xem [Chế độ kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/).
+**Bộ nhớ Space**: Văn bản Markdown của một space cùng các phiếu và tài liệu đính kèm, được mọi lần chạy trong space đọc. Xem [Space và cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#giữ-bộ-nhớ-space).
 
-**Điều phối**: Một mục tiêu lớn được chia thành các vai trò, phiếu con và bước tổng hợp. Khi được phê duyệt, nó được chuyển đổi xác định thành một pipeline.
+**Kế hoạch**: Thứ mà một cuộc hội thoại ở chế độ Plan tạo ra: mục tiêu, các bước và phần làm rõ mà người dùng phê duyệt, tinh chỉnh hoặc từ chối trong cuộc hội thoại. Khi được phê duyệt, agent của cuộc hội thoại bắt đầu thực hiện nó. Xem [Lên kế hoạch trước khi xây dựng](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#lập-kế-hoạch-trước-khi-xây-dựng).
 
-**Pipeline**: Một quy trình DAG có thể tái sử dụng gồm các lần chạy agent, script, bộ định tuyến và phê duyệt, được kích hoạt thủ công hoặc tự động. Xem [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/).
+**Quy trình**: Một quy trình DAG có thể tái sử dụng gồm các lần chạy agent, script, bộ định tuyến và phê duyệt, được kích hoạt thủ công hoặc tự động. Xem [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/).
+
+**Node Agent**: Một node pipeline giữ chỉ dẫn, mô hình và kỹ năng mà các bước chạy agent liên kết đến. Nó không bao giờ tự chạy. Xem [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/#xác-định-agent-mà-một-bước-chạy).
 
 ## An toàn và máy
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Phê duyệt thường trực**: Một quy tắc không gian ngắn hạn, hẹp, được tạo khi nhấn **Phê duyệt trong 8 giờ** trên thẻ phê duyệt. Không bao giờ ghi đè **Từ chối**.
 
-**Núm tự chủ**: Một cài đặt theo từng cặp (space, agent): **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt**, hoặc **Hành động tự do**.
+**Núm tự chủ**: Một cài đặt theo space cho các agent của nó: **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**.
 
 **Sandbox**: Lớp cách ly ở mức hệ điều hành quanh các lệnh của agent (Seatbelt trên macOS, bubblewrap trên Linux/WSL2). Không có sandbox, chỉ các lần chạy của chủ máy chủ mới khởi động.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Chế độ code**: Công cụ `repl` chạy một script JavaScript bị khóa để gọi các công cụ khác và chỉ trả về những gì agent cần. Xem [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-**Công cụ trực tiếp**: Công cụ lõi có đầy đủ lược đồ đi kèm mọi yêu cầu (công cụ tệp và shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, các động từ của chế độ).
+**Công cụ trực tiếp**: Công cụ lõi mà toàn bộ lược đồ đi kèm mọi yêu cầu (công cụ tệp và shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, các động từ chế độ).
 
 **Công cụ chỉ qua script**: Công cụ chỉ được gọi từ bên trong một script `repl` khi chế độ code khả dụng (nếu không thì được nạp khi dùng lần đầu).
 

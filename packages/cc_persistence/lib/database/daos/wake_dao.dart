@@ -134,17 +134,17 @@ class WakeDao extends DatabaseAccessor<WorkspaceDatabase> with _$WakeDaoMixin {
             ]))
           .get();
 
-  /// The pending wakes aimed at [agentId] in [conversationId], oldest
+  /// The pending wakes for [runRole] in [conversationId], oldest
   /// `not_before` first.
   Future<List<AgentWakesTableData>> listPendingFor(
     String conversationId,
-    String agentId,
+    String runRole,
   ) =>
       (select(agentWakesTable)
             ..where(
               (t) =>
                   t.conversationId.equals(conversationId) &
-                  t.agentId.equals(agentId) &
+                  t.runRole.equals(runRole) &
                   t.state.equals(pending),
             )
             ..orderBy(_oldestDueFirst))
@@ -290,7 +290,7 @@ class WakeDao extends DatabaseAccessor<WorkspaceDatabase> with _$WakeDaoMixin {
   Future<List<AgentWakesTableData>> cancelWhere({
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? requestedByUserId,
     String? conversationId,
     required String reason,
@@ -298,7 +298,7 @@ class WakeDao extends DatabaseAccessor<WorkspaceDatabase> with _$WakeDaoMixin {
   }) {
     if (goalId == null &&
         ruleId == null &&
-        askId == null &&
+        agentMessageId == null &&
         requestedByUserId == null &&
         conversationId == null) {
       throw ArgumentError('cancelWhere needs at least one filter');
@@ -311,8 +311,8 @@ class WakeDao extends DatabaseAccessor<WorkspaceDatabase> with _$WakeDaoMixin {
           if (ruleId != null) {
             where &= detailField(t, 'ruleId').equals(ruleId);
           }
-          if (askId != null) {
-            where &= detailField(t, 'askId').equals(askId);
+          if (agentMessageId != null) {
+            where &= detailField(t, 'agentMessageId').equals(agentMessageId);
           }
           if (requestedByUserId != null) {
             where &= t.requestedByUserId.equals(requestedByUserId);
@@ -335,10 +335,10 @@ class WakeDao extends DatabaseAccessor<WorkspaceDatabase> with _$WakeDaoMixin {
   /// an expiry ([hasExpiringHeld]).
   Future<bool> hasOpenWakes() async =>
       await (selectOnly(agentWakesTable)
-            ..addColumns([agentWakesTable.id])
-            ..where(agentWakesTable.state.isIn(const [pending, claimed]))
-            ..limit(1))
-          .getSingleOrNull() !=
+                ..addColumns([agentWakesTable.id])
+                ..where(agentWakesTable.state.isIn(const [pending, claimed]))
+                ..limit(1))
+              .getSingleOrNull() !=
           null ||
       await hasExpiringHeld();
 

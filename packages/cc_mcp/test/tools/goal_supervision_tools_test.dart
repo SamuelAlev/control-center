@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -25,27 +26,28 @@ class _Port implements GoalSupervisionPort {
 
   int claims = 0;
   String? workspaceId;
-  String? agentId;
   String? conversationId;
   String? callingRunId;
   String? summary;
   List<GoalClaimEvidence>? evidence;
 
   @override
-  Future<AgentGoalRun?> activeGoalForAgent(
+  Future<AgentGoalRun?> activeGoalForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async {
-    lookups.add(agentId);
-    return workspaceId == 'ws-1' && agentId == 'agent-1' ? active : null;
+    lookups.add(conversationId);
+    final goal = active;
+    return workspaceId == 'ws-1' && goal?.conversationId == conversationId
+        ? goal
+        : null;
   }
 
   final lookups = <String>[];
 
   @override
   Future<AgentGoalRun> claimCompletion(
-    String workspaceId,
-    String agentId, {
+    String workspaceId, {
     required String conversationId,
     required String? callingRunId,
     required String summary,
@@ -57,7 +59,6 @@ class _Port implements GoalSupervisionPort {
       throw error;
     }
     this.workspaceId = workspaceId;
-    this.agentId = agentId;
     this.conversationId = conversationId;
     this.callingRunId = callingRunId;
     this.summary = summary;
@@ -98,7 +99,6 @@ AgentGoalRun _goal() => AgentGoalRun(
   workspaceId: 'ws-1',
   spaceId: 'ch-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Ship the thing',
   deadlineAt: DateTime.utc(2026, 11, 20),
   costCapMicros: 20000000,
@@ -117,7 +117,6 @@ Wake _wake(String id, {String goalId = 'goal-1', WakeState? state}) => Wake(
   workspaceId: 'ws-1',
   spaceId: 'ch-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: WakeReason.goalVerification,
   payload: '',
   detail: WakeDetail(goalId: goalId),
@@ -129,8 +128,7 @@ Wake _wake(String id, {String goalId = 'goal-1', WakeState? state}) => Wake(
 
 const _args = {
   'workspace_id': 'ws-1',
-  'agent_id': 'agent-1',
-  'conversation_id': 'conv-1',
+  'caller_conversation_id': 'conv-1',
 };
 
 Map<String, dynamic> _decode(CallResult result) =>
@@ -160,8 +158,7 @@ void main() {
       final tool = CompleteGoalTool(supervisionPort: port);
       expect(tool.name, 'complete_goal');
       expect(tool.scriptCallable, isTrue);
-      expect(tool.forcedScopeKeys, {'agent_id', 'conversation_id'});
-      expect(tool.requiredScopeKeys, {'agent_id', 'conversation_id'});
+      expect(tool.requiredScopeKeys, {'conversation_id', 'run_role'});
       expect(tool.requiresRunGrant, isTrue);
       expect(
         tool.inputSchema['required'],
@@ -229,8 +226,7 @@ void main() {
         expect(result.isError, isTrue, reason: '$evidence');
       }
       final missing = await tool.run({
-        'agent_id': 'agent-1',
-        'conversation_id': 'conv-1',
+        'caller_conversation_id': 'conv-1',
         'summary': 'done',
         'evidence': const <Object?>[],
       });
@@ -254,8 +250,7 @@ void main() {
             'name': 'complete_goal',
             'arguments': {
               'workspace_id': 'ws-1',
-              'agent_id': 'agent-other',
-              'conversation_id': 'conv-other',
+              'caller_conversation_id': 'conv-other',
               'summary': 'Done.',
               'evidence': const <Object?>[],
             },
@@ -264,14 +259,13 @@ void main() {
         ),
         scope: const McpCallScope(
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
+          runRole: RunRole.agent,
           conversationId: 'conv-1',
           attested: true,
           runLogId: 'run-7',
         ),
       );
       expect(port.claims, 1);
-      expect(port.agentId, 'agent-1');
       expect(port.conversationId, 'conv-1');
       expect(port.callingRunId, 'run-7');
     });
@@ -284,7 +278,7 @@ void main() {
           {..._args, 'summary': 'Done.', 'evidence': const <Object?>[]},
           const McpCallScope(
             workspaceId: 'ws-1',
-            agentId: 'agent-1',
+            runRole: RunRole.agent,
             conversationId: 'conv-1',
             attested: true,
             runLogId: 'run-9',
@@ -315,7 +309,7 @@ void main() {
         ),
         scope: const McpCallScope(
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
+          runRole: RunRole.agent,
           conversationId: 'conv-1',
         ),
       );
@@ -372,7 +366,7 @@ void main() {
     test('a read the model finds by search, callable from a script', () {
       expect(tool.name, 'goal_status');
       expect(tool.scriptCallable, isTrue);
-      expect(tool.forcedScopeKeys, {'agent_id', 'conversation_id'});
+      expect(tool.requiredScopeKeys, {'conversation_id', 'run_role'});
       expect(
         tool.description,
         'Read your active goal: its contract, segment, spend and budget left, '
@@ -387,17 +381,14 @@ void main() {
         port.active = null;
         expect(_decode(await tool.run(_args)), {
           'goal': null,
-          'notice': 'You have no active goal.',
+          'notice': 'This conversation has no active goal.',
         });
         expect(
           _noteKeys(tool.resultNote),
           containsAll(_decode(await tool.run(_args)).keys),
         );
         port.active = _goal().copyWith(conversationId: 'conv-2');
-        expect(
-          _decode(await tool.run(_args))['notice'],
-          'Your active goal runs in another conversation.',
-        );
+        expect(_decode(await tool.run(_args))['goal'], isNull);
         // Another workspace's caller never sees it.
         port.active = _goal();
         expect(
@@ -528,17 +519,18 @@ void main() {
           method: 'tools/call',
           params: {
             'name': 'goal_status',
-            'arguments': {..._args, 'agent_id': 'agent-other'},
+            'arguments': {..._args, 'caller_conversation_id': 'conv-other'},
           },
           id: 1,
         ),
         scope: const McpCallScope(
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
+          runRole: RunRole.agent,
           conversationId: 'conv-1',
+          attested: true,
         ),
       );
-      expect(port.lookups, ['agent-1']);
+      expect(port.lookups, ['conv-1']);
     });
   });
 }

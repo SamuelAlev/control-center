@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/cc_domain.dart' show RunSettingsMissingException;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/user.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
@@ -28,6 +29,8 @@ import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dar
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_step.dart';
 import 'package:cc_infra/cc_infra.dart';
+import 'package:cc_infra/src/messaging/dispatch_or_say.dart'
+    show runNotStartedText;
 import 'package:test/test.dart';
 
 /// [ChatBridgeService]: who may drive an agent from a chat app, what crosses the
@@ -62,6 +65,22 @@ void main() {
       final stamp = sent.metadata?['chat'] as Map?;
       expect(stamp?['provider'], 'slack');
       expect(stamp?['userId'], 'U1');
+    });
+
+    test('a message nothing can run on is answered with the reason', () async {
+      h.link('U1', 'user-1');
+      await h.bridge.start();
+      h.messaging.whileDispatching = (_) async =>
+          throw const RunSettingsMissingException();
+
+      await h.mention('U1', text: 'fix the flaky test');
+
+      expect(h.messaging.dispatched, hasLength(1));
+      expect(
+        h.adapter.posted.last.markdown,
+        runNotStartedText(const RunSettingsMissingException()),
+      );
+      expect(h.adapter.posted.last.threadId, '1.1');
     });
 
     test('an unlinked chat account is refused with instructions', () async {
@@ -191,26 +210,29 @@ void main() {
       expect(h.messaging.dispatched, isEmpty);
     });
 
-    test('an address the person typed about themselves links nothing', () async {
-      h.adapter.profiles['U3'] = _fullMember('U3', 'dana@example.com');
-      h.users.add(
-        User(
-          id: 'user-3',
-          handle: 'dana',
-          displayName: 'dana',
-          email: 'dana@example.com',
-          createdAt: DateTime(2026),
-        ),
-      );
-      h.verifiedUsers.add('user-3');
-      h.member('user-3', WorkspaceRole.member);
-      await h.bridge.start();
+    test(
+      'an address the person typed about themselves links nothing',
+      () async {
+        h.adapter.profiles['U3'] = _fullMember('U3', 'dana@example.com');
+        h.users.add(
+          User(
+            id: 'user-3',
+            handle: 'dana',
+            displayName: 'dana',
+            email: 'dana@example.com',
+            createdAt: DateTime(2026),
+          ),
+        );
+        h.verifiedUsers.add('user-3');
+        h.member('user-3', WorkspaceRole.member);
+        await h.bridge.start();
 
-      await h.mention('U3', text: 'hello');
+        await h.mention('U3', text: 'hello');
 
-      expect(h.userLinks.rows, isEmpty);
-      expect(h.messaging.dispatched, isEmpty);
-    });
+        expect(h.userLinks.rows, isEmpty);
+        expect(h.messaging.dispatched, isEmpty);
+      },
+    );
 
     test('without an email verifier nobody is linked by email', () async {
       h = _Harness(verifiesEmail: false);
@@ -2127,7 +2149,6 @@ class _FakeMessagingPort implements MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   }) async {

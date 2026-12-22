@@ -32,28 +32,27 @@ const String improvementReviewIntro =
 const String improvementReviewInstructions =
     'Look for something that would make the next similar task go better: a '
     'fact about this workspace or a repository that was hard to find, a rule '
-    'the work should have followed, a note for this agent, or a change to a '
-    'skill. What the person corrected, refused or redirected (a steer, a '
-    'denied approval, "no, do X") is the strongest evidence and outranks the '
-    "agent's own account of what went well; a proposal built on it quotes "
-    "the person's message id. Every proposal needs evidence from this work: "
-    'run ids, message ids, or the commands of the checks above. A shortcut '
-    'that happened to work once is not a lesson. At most three proposals are '
-    'accepted, and none is a fine answer.';
+    'the work should have followed, or a change to a skill. What the person '
+    'corrected, refused or redirected (a steer, a denied approval, "no, do '
+    'X") is the strongest evidence and outranks the agent\'s own account of '
+    'what went well; a proposal built on it quotes the person\'s message id. '
+    'Every proposal needs evidence from this work: run ids, message ids, or '
+    'the commands of the checks above. A shortcut that happened to work once '
+    'is not a lesson. At most three proposals are accepted, and none is a '
+    'fine answer.';
 
 /// The answer's shape and what each field means.
 const String improvementReviewAnswerShape =
     'Answer with output: {proposals: [{kind: memory_fact | policy | '
-    'agent_note | skill_edit | skill_new, scope: agent | repository | '
-    'workspace, operation: add | replace | remove, target, repository, skill, '
-    'change, evidence: {runIds, messageIds, checks}, expected}]}. memory_fact '
-    'and policy are workspace or repository (name the repository), '
-    'agent_note is agent, skill_edit and skill_new are workspace (name the '
-    'skill; skill_new only adds). target: for add, the topic of a '
-    'memory_fact or the domain of a policy; for replace or remove, the id of '
-    'the fact or policy, or the exact passage of the note or the skill. '
-    'change and expected are at most 600 characters each; checks are the '
-    'commands of the checks listed above.';
+    'skill_edit | skill_new, scope: repository | workspace, operation: add | '
+    'replace | remove, target, repository, skill, change, evidence: {runIds, '
+    'messageIds, checks}, expected}]}. memory_fact and policy are workspace '
+    'or repository (name the repository), skill_edit and skill_new are '
+    'workspace (name the skill; skill_new only adds). target: for add, the '
+    'topic of a memory_fact or the domain of a policy; for replace or remove, '
+    'the id of the fact or policy, or the exact passage of the skill. change '
+    'and expected are at most 600 characters each; checks are the commands '
+    'of the checks listed above.';
 
 /// The most proposals one review returns.
 const int maxImprovementProposals = 3;
@@ -71,17 +70,11 @@ const Map<String, Object?> improvementReviewOutputSchema = {
         'properties': {
           'kind': {
             'type': 'string',
-            'enum': [
-              'memory_fact',
-              'policy',
-              'agent_note',
-              'skill_edit',
-              'skill_new',
-            ],
+            'enum': ['memory_fact', 'policy', 'skill_edit', 'skill_new'],
           },
           'scope': {
             'type': 'string',
-            'enum': ['agent', 'repository', 'workspace'],
+            'enum': ['repository', 'workspace'],
           },
           'operation': {
             'type': 'string',
@@ -324,7 +317,6 @@ ImprovementDraft? _draft(Object? raw) {
     ImprovementKind.memoryFact || ImprovementKind.policy =>
       scope == ImprovementScope.workspace ||
           scope == ImprovementScope.repository,
-    ImprovementKind.agentNote => scope == ImprovementScope.agent,
     ImprovementKind.skillEdit => scope == ImprovementScope.workspace,
     ImprovementKind.skillNew =>
       scope == ImprovementScope.workspace &&

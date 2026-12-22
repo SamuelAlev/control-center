@@ -1,4 +1,5 @@
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
 /// Reads/mutates agent run logs over the RPC client instead of a local
@@ -6,8 +7,8 @@ import 'package:cc_rpc/cc_rpc.dart';
 ///
 /// Backs the web build and the desktop in REMOTE mode. A workspace id selects
 /// the database file server-side, so every workspace-scoped call names its
-/// `workspace_id` in the args — an agent, conversation or run id resolves only
-/// inside its own workspace. [watchRecent] is the documented cross-workspace
+/// `workspace_id` in the args — a conversation or run id resolves only inside
+/// its own workspace. [watchRecent] is the documented cross-workspace
 /// exception (the dashboard's global view). Mirrors the `agent_run_log.*` ops
 /// + the `agent_run_log.watch*` subscriptions in the host catalog.
 class RemoteAgentRunLogRepository {
@@ -29,20 +30,63 @@ class RemoteAgentRunLogRepository {
         : null;
   }
 
-  /// The agent's most-recently-started run in [workspaceId] that has not
-  /// reached a terminal state, or null when the agent has no active run.
-  Future<AgentRunLogDto?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async {
-    final data = await _client.call('agent_run_log.activeRunForAgent', {
+  /// The most-recently-started run of [conversationId] in [workspaceId] in
+  /// [role] (the conversation's agent, or its checker) that has not reached
+  /// a terminal state, or null when there is none.
+  Future<AgentRunLogDto?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async {
+    final data = await _client.call('agent_run_log.activeRunFor', {
       'workspace_id': workspaceId,
-      'agent_id': agentId,
+      'conversation_id': conversationId,
+      'run_role': role.wire,
     });
     final log = data['log'];
     return log is Map
         ? AgentRunLogDto.fromJson(log.cast<String, dynamic>())
         : null;
+  }
+
+  /// One page of [workspaceId]'s runs, newest first, for the Runs page: at
+  /// most [limit] runs that started before the run [beforeRunId] (the last
+  /// run of the previous page), or the newest when it is null. Narrowed by
+  /// any of [spaceId], [conversationId], [childOf] (the runs of that
+  /// conversation's child conversations), [runRole] (the conversation's
+  /// agent or its checker), the lane and model ([adapterId] with
+  /// [modelId]), [status] (a `RunStatus` name), [endReason] (a
+  /// `RunEndReason` wire name) and [parentRunId] (the runs a run started).
+  /// Runs in spaces the caller cannot read are left out.
+  Future<List<AgentRunLogDto>> page({
+    required String workspaceId,
+    int? limit,
+    String? spaceId,
+    String? conversationId,
+    String? childOf,
+    RunRole? runRole,
+    String? adapterId,
+    String? modelId,
+    String? status,
+    String? endReason,
+    String? parentRunId,
+    String? beforeRunId,
+  }) async {
+    final data = await _client.call('agent_run_log.page', {
+      'workspace_id': workspaceId,
+      'limit': ?limit,
+      'space_id': ?spaceId,
+      'conversation_id': ?conversationId,
+      'child_of': ?childOf,
+      'run_role': ?runRole?.wire,
+      'adapter_id': ?adapterId,
+      'model_id': ?modelId,
+      'status': ?status,
+      'end_reason': ?endReason,
+      'parent_run_id': ?parentRunId,
+      'before': ?beforeRunId,
+    });
+    return _logs(data);
   }
 
   /// The raw NDJSON events of run [runId]'s log file, read on the HOST.
@@ -101,18 +145,6 @@ class RemoteAgentRunLogRepository {
     'agent_run_log.stop',
     {'workspace_id': workspaceId, 'run_id': runId},
   );
-
-  /// Live run logs for [agentId] in [workspaceId] — a fresh snapshot on every
-  /// change, newest first.
-  Stream<List<AgentRunLogDto>> watchByAgent(
-    String workspaceId,
-    String agentId,
-  ) => _client
-      .subscribe('agent_run_log.watchByAgent', {
-        'workspace_id': workspaceId,
-        'agent_id': agentId,
-      })
-      .map(_logs);
 
   /// Live active (not-yet-completed) run logs for [conversationId] in
   /// [workspaceId].

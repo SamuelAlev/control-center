@@ -1,28 +1,26 @@
 ---
 title: Paměť a inteligence kódu
-description: Jak se paměť pracovního prostoru (fakta, politiky, pracovní poznámky) dostává do promptů agentů a jak se graf kódu, LSP, strukturální vyhledávání a ladicí nástroj vzájemně doplňují.
+description: Jak se paměť pracovního prostoru (fakta, politiky, pracovní poznámky) a paměť prostoru dostávají do promptů agentů a jak se graf kódu, LSP, strukturální vyhledávání a ladicí nástroj vzájemně doplňují.
 slug: cs-CZ/prirucka/koncepty/pamet-a-znalosti
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center dává agentům dva druhy trvalého přehledu: **paměť** (co váš tým rozhodl a naučil) a **inteligenci kódu** (co váš kód definuje, volá a kompiluje).
 
-## Paměť pracovního prostoru: fakta, politiky a pracovní poznámky
+## Paměť: fakta, politiky, paměť prostoru a pracovní poznámky
 
 | Vrstva | Účel | Jak se dostane do promptu |
 | --- | --- | --- |
 | **Fakta** | Znalosti s hodnocením spolehlivosti (konvence, výsledky, rozhodnutí) | Vyhledávají se přes `search_memory` (plus krátký seznam klíčových slov při odeslání) |
 | **Politiky** | Pravidla, která agenti musí dodržovat, seskupená podle domény | **Všechny aktivní politiky** se vkládají do každého odeslání bez filtrování |
-| **Pracovní paměť** | Soukromé pracovní poznámky jednotlivého agenta | Vkládá se doslovně do promptu tohoto agenta |
+| **Paměť prostoru** | Jeden Markdown text na prostor a k němu připojené tickety a dokumenty, zapisované osobami a agenty | Každý běh v prostoru ji dostane jako data: prvních 12 000 znaků a název, stav a výňatek každé přílohy, kterou může číst osoba, za kterou běh jede |
+| **Pracovní poznámky** | Poznámkový blok konverzace (`get_my_notes`, `update_my_notes`), čte jej a zapisuje agent konverzace | Vkládá se doslovně do běhů konverzace |
 
 - **Historie místo přepisování:** rozpor s faktem nahradí původní záznam, místo aby ho přepsal, a zachová auditní stopu.
 - **Rozsah:** domény jsou buď platné pro celý pracovní prostor, nebo omezené na jeden repozitář (fakta omezená na repozitář mají v rámci něj vyšší pořadí).
-- **Úvod odeslání:** obsahuje každou aktivní politiku, pracovní poznámky agenta a až 5 faktů nalezených podle klíčových slov (~1 200 znaků, jen u úloh s alespoň 20 znaky). Agenti volají `search_memory` pro hybridní vyhledávání podle klíčových slov a významu (vyhledávání podle významu vyžaduje, aby byl model pro vektorové vkládání nainstalován *dříve*, než se fakta zapisují).
-- **Kdo zapisuje:** agenti zapisují pomocí `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` a `harmonize_memory`. Po ověřeném cíli nebo `/refine` čekají navržená **vylepšení** na schválení člověkem.
-
-:::note[Oprávnění ke čtení paměti]
-Čtení paměti je ve výchozím stavu povoleno: chybějící položky `memory_access_grant.*` se považují za `read`, zatímco zápis politik (`propose_policy`) vyžaduje výslovné `write`. Pokud role nesmí číst danou doménu, zapište výslovné oprávnění `none`.
-:::
+- **Úvod odeslání:** obsahuje každou aktivní politiku, paměť prostoru, pracovní poznámky konverzace a až 5 faktů nalezených podle klíčových slov (~1 200 znaků, jen u úloh s alespoň 20 znaky). Agenti volají `search_memory` pro hybridní vyhledávání podle klíčových slov a významu (vyhledávání podle významu vyžaduje, aby byl model pro vektorové vkládání nainstalován *dříve*, než se fakta zapisují).
+- **Kdo zapisuje:** agenti zapisují pomocí `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` a `harmonize_memory`. Po ověřeném cíli nebo `/refine` čekají navržená **vylepšení** na schválení člověkem. Paměť prostoru se zapisuje pomocí `update_space_memory`, `attach_to_space_memory` a `detach_from_space_memory`.
+- **Paměť prostoru a paměť pracovního prostoru:** fakta a politiky platí pro celý pracovní prostor; paměť prostoru obsahuje to, co jedno téma potřebuje napříč svými konverzacemi. Viz [Vedení paměti prostoru](/cs-CZ/prirucka/navody/prostory/#uchovávání-paměti-prostoru).
 
 ## Inteligence kódu: čtyři vzájemně se doplňující nástroje
 

@@ -1,59 +1,70 @@
 ---
 title: Come funzionano gli agenti
-description: Di cosa è composto un agente, cosa succede dal tuo messaggio fino all'esecuzione completata, come funzionano le modalità di conversazione e come la cronologia viene compattata e ramificata.
+description: Chi esegue in una conversazione, cosa succede dal tuo messaggio fino all'esecuzione completata, come funzionano le modalità di conversazione e come la cronologia viene compattata e ramificata.
 slug: it-IT/manuale/concetti/modello-agenti
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-In uno spazio di lavoro, **un agente** è un compagno di lavoro IA con un nome, istruzioni, skill, un **adattatore** (il motore di esecuzione) e **un modello**. Gli agenti non hanno interruttori di permessi separati: i [guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/) governano ogni azione di tutti gli adattatori.
+Un **agente** è un modello al lavoro in una conversazione. Ciò che può fare deriva dalle [protezioni](/it-IT/manuale/concetti/sandbox-e-sicurezza/), ciò che sa deriva dalla conversazione, dalla memoria dello spazio e dalla memoria dello spazio di lavoro, e il modo in cui ragiona deriva dal **modello** e dallo **sforzo** della conversazione.
 
-## I due adattatori
+## Chi esegue in una conversazione
 
-| Adattatore | Impone |
+Una conversazione ha **un solo agente**. Ogni messaggio che una persona scrive in una conversazione va all'agente di quella conversazione; la conversazione è l'intera identità di chi esegue. Spazi, ticket e menzioni `@` coinvolgono solo persone.
+
+| Esecuzione | Cosa fa | Viene eseguita su |
+| --- | --- | --- |
+| L'**agente** della conversazione | Risponde a te, lavora sull'attività e, quando richiesto, avvia conversazioni figlie | Il modello e lo sforzo della conversazione, altrimenti il predefinito dello spazio di lavoro |
+| L'agente di una **conversazione figlia** | Una conversazione avviata dall'agente di un'altra conversazione per una parte di un'attività; riferisce al genitore quando termina il lavoro che il genitore le ha affidato | Il modello indicato dal genitore, altrimenti quello del genitore |
+| Il **verificatore** | Rivede la dichiarazione di un obiettivo o il lavoro dell'agente, in sola lettura, con una cronologia nuova, nella conversazione che verifica | Il verificatore dell'obiettivo, altrimenti quello dello spazio (impostato in **Gestisci partecipanti**), altrimenti il modello della conversazione |
+
+Vedi [Lavorare con le conversazioni figlie](/it-IT/manuale/guide/agenti-in-parallelo/) e [Scegliere un modello e lo sforzo](/it-IT/manuale/guide/scegli-modello-e-sforzo/).
+
+## Le due corsie
+
+| Corsia | Impone |
 | --- | --- |
 | **Control Center (built-in)** | Tutto: superficie degli strumenti filtrata per modalità, pausa, ripresa e presa di controllo, contratti di completamento, modalità codice e ogni guardrail |
 | **Claude Code** (`claude` CLI) | Strumenti MCP serviti e hook di shell, scrittura e web attraverso i guardrail. Gli strumenti di lettura aggirano gli hook (limitati solo dalla sandbox del sistema operativo). Viene passato `--dangerously-skip-permissions` perché le esecuzioni non interattive non si blocchino |
 
-Gli agenti senza un adattatore impostato ricadono su **Control Center (built-in)** (che usa il modello predefinito di Anthropic finché non lo configuri).
+Un'esecuzione la cui conversazione e il cui spazio di lavoro non indicano alcun modello viene rifiutata, e non viene mai inviata a un fornitore predefinito.
 
-### Skill con ambito di repository
+### Skill dello spazio di lavoro e dei repository
 
-Oltre alle skill installate nello spazio di lavoro, un repository può fornirne di proprie in `.agents/skills/`, `.claude/skills/` o `.opencode/skills/`. Un agente porta con sé solo le skill del repository attivo (cambiandole quando *scrive* in un altro `repos/<name>/`). Puoi invocare manualmente una skill di repository con `/skill:<repo>:<name>`.
+Una **skill** può essere valida per l'intero spazio di lavoro (installata in **Impostazioni → Spazio di lavoro → Competenze**) oppure essere fornita da un repository in `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Un'esecuzione porta con sé le skill dello spazio di lavoro e quelle dei repository estratti nel suo spazio. Il nodo Agente di una pipeline o una conversazione figlia possono limitare le skill dello spazio di lavoro a un elenco. Invocane una a mano con `/skill:<name>` oppure `/skill:<repo>:<name>`.
 
 ## Dal messaggio all'esecuzione completata (ciclo di vita del dispatch)
 
-Tutta l'esecuzione degli agenti avviene su `cc_server`: i client inviano solo azioni e ricevono eventi in streaming:
+Tutta l'esecuzione degli agenti avviene su `cc_server`; i client inviano solo azioni e ricevono eventi in streaming:
 
-1. **Assemblaggio del prompt:** compone l'identità dell'agente, il catalogo degli strumenti, il prompt di sistema, persona/brief del team/skill, il contratto della modalità, il contesto del risveglio, il preambolo della memoria e la cronologia recente della conversazione corrente (limitata a 50.000 caratteri; ispezionala con `/context`).
+1. **Assemblaggio del prompt:** il catalogo degli strumenti, il prompt di sistema, il contratto della modalità, le skill, il contesto del risveglio, la memoria dello spazio, il preambolo della memoria e la cronologia recente della conversazione (limitata a 50.000 caratteri; ispezionala con `/context`). Il testo proveniente da altri agenti, dai risvegli e dalla memoria arriva come dato, mai come istruzione.
 2. **Preparazione del worktree:** garantisce una copia isolata di ogni repository collegato sul proprio branch (senza mai toccare il tuo checkout locale).
-3. **Identità e sandbox:** i commit del lavoro avviato da una persona sono a nome di quella persona (l'automazione committa come bot). Le esecuzioni avvengono nella sandbox del sistema operativo quando disponibile (altrimenti rifiutano chi non è proprietario).
-4. **Limiti di esecuzione:** non c'è **alcun limite di turni**. Le chat interattive non hanno un tetto di costo: terminano quando il modello finisce, quando le interrompi o quando scatta il watchdog di silenzio (valore predefinito `15 min`; `10 min` nelle modalità di sola lettura; personalizzabile tra `1–240 min`). Le esecuzioni autonome si fermano anche al raggiungimento del tetto di budget.
-5. **Esito:** un'esecuzione che termina correttamente senza un risultato richiesto (`submit_plan`, `propose_orchestration`) viene comunque registrata come `completed`, ma segnala un riepilogo del risultato vuoto o mancante. I riavvii del server non vengono mai contati come errori.
-
-*(I budget mensili degli agenti mettono in pausa i risvegli pianificati e quelli degli obiettivi quando la spesa supera il tetto; i messaggi interattivi che invii continuano a essere eseguiti.)*
+3. **Identità e sandbox:** il lavoro avviato da una persona viene committato a suo nome; l'automazione committa come bot. Le esecuzioni avvengono nella sandbox del sistema operativo, quando disponibile (altrimenti rifiutano i non proprietari).
+4. **Limiti di esecuzione:** non c'è **nessun limite di turni**. Le esecuzioni interattive non hanno un limite di spesa per esecuzione: terminano quando il modello finisce, quando le interrompi o quando scatta il watchdog di silenzio dopo 15 minuti senza output (10 minuti in Piano e Revisione). Le esecuzioni autonome si fermano anche al raggiungimento del loro limite di spesa, e un [budget dello spazio di lavoro](/it-IT/manuale/guide/gestisci-costi/#imposta-un-budget-mensile-dello-spazio-di-lavoro) raggiunto può bloccare nuove esecuzioni non presidiate.
+5. **Esito:** un'esecuzione che termina correttamente senza un risultato richiesto (`submit_plan` in modalità Piano, una chiamata a `spawn_agent` in modalità Orchestrazione) viene comunque registrata come `completed`, ma segnala un riepilogo del risultato vuoto o mancante. I riavvii del server non vengono mai contati come errori. Ogni esecuzione è elencata nella [pagina Esecuzioni](/it-IT/manuale/guide/gestisci-costi/#trovare-unesecuzione).
 
 ## Modalità di conversazione
 
-**Le modalità appartengono a una conversazione, non a un agente.** Due schede nello stesso spazio condividono il codice pur eseguendo modalità diverse:
+**Le modalità appartengono a una conversazione.** Due schede nello stesso spazio condividono il codice pur eseguendo modalità diverse. Una conversazione figlia è sempre in modalità Agente:
 
 | Modalità | Scrivibile? | Scopo |
 | --- | :---: | --- |
 | **Agente** (`chat`) | Sì | Programmazione normale, debug e domande |
-| **Piano** (`plan`) | No | Ricerca in sola lettura che termina con `submit_plan` |
-| **Orchestra** (`orchestrate`) | No | Pianificazione in sola lettura che termina con `propose_orchestration` |
+| **Piano** (`plan`) | No | Ricerca in sola lettura che termina con `submit_plan`: un piano che approvi, affini o rifiuti nella conversazione. Approvandolo, la conversazione torna in modalità Agente e il suo agente parte con il piano |
+| **Orchestrazione** (`orchestrate`) | No | Divide il lavoro in conversazioni figlie, le segue e riporta i risultati; non modifica nulla direttamente (lo fanno le figlie) |
 | **Revisione** (`review`) | No | Assegnata dal sistema per le conversazioni di revisione delle PR e per i passaggi della pipeline |
 
-Le modalità di sola lettura mantengono le impostazioni predefinite per rete e segreti, così la ricerca funziona; eliminano gli strumenti che modificano lo stato sull'harness integrato e non bloccano mai il proprio verbo di risultato. (Su Claude Code, le modalità diverse da chat passano `--permission-mode plan`, che è solo indicativo: un badge lo segnala accanto al menu a tendina.)
+Le modalità in sola lettura mantengono le impostazioni predefinite per rete e segreti, così la ricerca funziona; eliminano gli strumenti che modificano lo stato sull'harness integrato e non bloccano mai il proprio verbo di risultato. (Su Claude Code, le modalità diverse dalla chat passano `--permission-mode plan`, che è solo indicativo; un badge lo segnala accanto al menu a tendina.)
 
 ## Cronologia della conversazione, compattazione e ramificazione
 
 - **Compattazione:** quando il contesto si riempie (o con `/compact`), Control Center usa **elisione** a costo zero (scarta il vecchio output degli strumenti senza eventi rilevanti), **eliminazione delle immagini** e **riepiloghi** generati dal modello (ogni messaggio che hai scritto sopravvive alla lettera, con obiettivi e risvegli attivi ricollegati). Gli utenti dell'harness integrato possono attivare `masking` o gli `snapshots` visivi in `.agents/harness.json`.
-- **Ripresa:** le esecuzioni integrate riprendono dalla trascrizione salvata esatta (ragionamento e byte degli strumenti). Due agenti nella stessa conversazione mantengono cronologie separate.
+- **Ripresa:** le esecuzioni integrate riprendono dalla trascrizione salvata esatta (ragionamento e byte degli strumenti). Ogni conversazione figlia mantiene una propria cronologia. Passare la conversazione a un'altra corsia avvia invece una nuova sessione con la cronologia recente.
 - **Albero della sessione:** ogni conversazione è un albero di messaggi con un puntatore alla punta del ramo. La **ramificazione** sposta il puntatore (a costo zero, i file restano intatti); la **biforcazione** copia il ramo in una nuova conversazione; **`checkpoint` / `rewind`** annulla un'esplorazione in modo pulito.
 
 ## Guide correlate
 
-- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
+- [Scegliere un modello e lo sforzo](/it-IT/manuale/guide/scegli-modello-e-sforzo/)
+- [Lavorare con le conversazioni figlie e gli spazi paralleli](/it-IT/manuale/guide/agenti-in-parallelo/)
 - [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
 - [Provider di modelli e adattatori](/it-IT/manuale/guide/adapter/)
 

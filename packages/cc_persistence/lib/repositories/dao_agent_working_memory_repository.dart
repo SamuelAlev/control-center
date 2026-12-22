@@ -7,7 +7,7 @@ import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:cc_persistence/mappers/agent_working_memory_mapper.dart';
 import 'package:drift/drift.dart';
 
-/// DAO-based repository for agent working memory.
+/// DAO-based repository for each conversation's working memory.
 ///
 /// Holds the [WorkspaceDatabaseManager] and resolves
 /// `_dbs.of(workspaceId).agentWorkingMemoryDao` per call: working memory lives
@@ -25,18 +25,20 @@ class DaoAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
       _dbs.of(workspaceId).agentWorkingMemoryDao;
 
   @override
-  Stream<AgentWorkingMemory?> watchByAgent(
+  Stream<AgentWorkingMemory?> watchByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) => _dao(workspaceId)
-      .watchByAgent(workspaceId, agentId)
+      .watchByConversation(workspaceId, conversationId)
       .map((row) => row != null ? _mapper.toDomain(row) : null);
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(String workspaceId, String agentId) =>
-      _dao(workspaceId)
-          .getByAgent(workspaceId, agentId)
-          .then((row) => row != null ? _mapper.toDomain(row) : null);
+  Future<AgentWorkingMemory?> getByConversation(
+    String workspaceId,
+    String conversationId,
+  ) => _dao(workspaceId)
+      .getByConversation(workspaceId, conversationId)
+      .then((row) => row != null ? _mapper.toDomain(row) : null);
 
   @override
   Stream<List<AgentWorkingMemory>> watchByWorkspace(String workspaceId) =>
@@ -52,7 +54,7 @@ class DaoAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
         db.AgentWorkingMemoryTableCompanion(
           id: Value(memory.id),
           workspaceId: Value(memory.workspaceId),
-          agentId: Value(memory.agentId),
+          conversationId: Value(memory.conversationId),
           content: Value(memory.content),
           updatedAt: Value(memory.updatedAt),
         ),

@@ -104,9 +104,8 @@ bool notificationTargetsUser(
     return p['is_agent_message'] == true &&
         (requestedBy == null || requestedBy == userId);
   }
-  if (method == 'notifications/ticket_assigned' &&
-      p['assignee_type'] == 'user') {
-    return p['assigned_agent_id'] == userId;
+  if (method == 'notifications/ticket_assigned') {
+    return p['assigned_user_id'] == userId;
   }
   if (method == 'notifications/rig_control_changed' && p['held'] == true) {
     return p['controller'] != 'user:$userId';
@@ -114,8 +113,8 @@ bool notificationTargetsUser(
   return true;
 }
 
-/// Ticket assigned. PRD 16 §7(b): `assignee_type` lets the client tell a human
-/// assignment (only ping that person) from an agent assignment (unfiltered).
+/// Ticket assigned. Only the person it was assigned to is told
+/// ([notificationTargetsUser]); an unassignment tells nobody.
 NotificationFrame ticketAssignedFrame(TicketAssigned event) => (
   method: 'notifications/ticket_assigned',
   params: {
@@ -123,9 +122,7 @@ NotificationFrame ticketAssignedFrame(TicketAssigned event) => (
     notificationQuietKey: false,
     'ticket_id': event.ticketId,
     'ticket_title': event.ticketTitle,
-    if (event.assignedAgentId != null)
-      'assigned_agent_id': event.assignedAgentId,
-    'assignee_type': event.assigneeType,
+    'assigned_user_id': ?event.assignedUserId,
     if (event.ticketUrl != null) 'ticket_url': event.ticketUrl,
     'workspace_id': event.workspaceId,
   },
@@ -146,20 +143,16 @@ NotificationFrame ticketStatusChangedFrame(TicketStatusChanged event) => (
   },
 );
 
-/// Ticket reassigned. The event carries no workspace id; the caller resolves
-/// [workspaceId] (or passes null and the client falls back accordingly).
-NotificationFrame ticketReassignedFrame(
-  TicketReassigned event,
-  String? workspaceId,
-) => (
+/// Ticket reassigned from one person to another.
+NotificationFrame ticketReassignedFrame(TicketReassigned event) => (
   method: 'notifications/ticket_reassigned',
   params: {
     notificationKindKey: NotificationKind.notify.wire,
     notificationQuietKey: false,
     'ticket_id': event.ticketId,
-    if (event.fromAgentId != null) 'from_agent_id': event.fromAgentId,
-    if (event.toAgentId != null) 'to_agent_id': event.toAgentId,
-    'workspace_id': ?workspaceId,
+    'from_user_id': ?event.fromUserId,
+    'to_user_id': ?event.toUserId,
+    'workspace_id': event.workspaceId,
   },
 );
 
@@ -183,7 +176,6 @@ NotificationFrame prMergedFrame(PrMerged event) => (
     notificationKindKey: NotificationKind.notify.wire,
     notificationQuietKey: false,
     'pr_id': event.prId,
-    'agent_id': event.agentId,
     'workspace_id': event.workspaceId,
   },
 );
@@ -475,7 +467,7 @@ NotificationFrame rigReapedFrame(RigReaped event) => (
     'rig_id': event.rigId,
     'workspace_id': event.workspaceId,
     'reason': event.reason.wire,
-    if (event.agentId != null) 'agent_id': event.agentId,
+    'conversation_id': ?event.conversationId,
   },
 );
 
@@ -520,8 +512,8 @@ NotificationFrame? rigClosedFrame(RigClosedEvent event) {
 ///   "summary": "Push to main",
 ///   "space_id": "space-1",
 ///   "conversation_id": "conv-1",
-///   "agent_id": "agent-1",
-///   "agent_name": "Ada",
+///   "handle": "scout",
+///   "agent_name": "scout",
 ///   "notification_kind": "question"
 /// }
 /// ```
@@ -538,7 +530,6 @@ NotificationFrame agentAwaitingInputFrame(AgentAwaitingInput event) => (
     'summary': event.summary,
     if (event.spaceId != null) 'space_id': event.spaceId,
     if (event.conversationId != null) 'conversation_id': event.conversationId,
-    if (event.agentId != null) 'agent_id': event.agentId,
     if (event.agentName != null) 'agent_name': event.agentName,
     notificationKindKey: NotificationKind.question.wire,
     notificationQuietKey: false,
@@ -560,7 +551,6 @@ NotificationFrame agentAwaitingInputFrame(AgentAwaitingInput event) => (
 ///   "goal_id": "goal-1",
 ///   "space_id": "space-1",
 ///   "conversation_id": "conv-1",
-///   "agent_id": "agent-1",
 ///   "status": "completed",
 ///   "hold": "needs_review",
 ///   "summary": "Durable /goal completed: the changelog is current.",
@@ -581,7 +571,6 @@ NotificationFrame goalSettledFrame(GoalSettled event) => (
     'goal_id': event.goalId,
     'space_id': event.spaceId,
     'conversation_id': event.conversationId,
-    'agent_id': event.agentId,
     'status': event.status.wire,
     if (event.hold != null) 'hold': event.hold!.wire,
     if (event.summary != null) 'summary': event.summary,
@@ -607,7 +596,7 @@ NotificationFrame agentActionBlockedFrame(AgentActionBlocked event) => (
     'reason': event.reason,
     'summary': event.actionSummary,
     if (event.spaceId != null) 'space_id': event.spaceId,
-    if (event.agentId != null) 'agent_id': event.agentId,
+    'conversation_id': ?event.conversationId,
     if (event.agentName != null) 'agent_name': event.agentName,
     if (event.source != null) 'source': event.source,
   },
@@ -625,7 +614,6 @@ NotificationFrame agentActionBlockedFrame(AgentActionBlocked event) => (
 ///   "workspace_id": "ws-1",
 ///   "space_id": "space-1",
 ///   "conversation_id": "conv-1",
-///   "agent_id": "agent-1",
 ///   "goal_id": "goal-1",
 ///   "proposal_ids": ["p-1", "p-2"],
 ///   "count": 2,
@@ -639,7 +627,6 @@ NotificationFrame improvementProposedFrame(ImprovementProposed event) => (
     'workspace_id': event.workspaceId,
     'space_id': event.spaceId,
     'conversation_id': event.conversationId,
-    'agent_id': event.agentId,
     'goal_id': ?event.goalId,
     'proposal_ids': event.proposalIds,
     'count': event.proposalIds.length,
@@ -649,8 +636,8 @@ NotificationFrame improvementProposedFrame(ImprovementProposed event) => (
   },
 );
 
-/// A pipeline run's remaining steps are held at its orchestration's cost cap
-/// (`notification_kind: review`): raising the cap (`orchestration.raiseCap`)
+/// A pipeline run's remaining steps are held at its cost cap
+/// (`notification_kind: review`): raising the cap (`pipeline_run.raiseCap`)
 /// resumes it. Directed at the run's requester when it
 /// has one. Params:
 ///
@@ -658,9 +645,8 @@ NotificationFrame improvementProposedFrame(ImprovementProposed event) => (
 /// {
 ///   "workspace_id": "ws-1",
 ///   "pipeline_run_id": "run-1",
-///   "orchestration_id": "orch-1",
 ///   "space_id": "space-1",
-///   "reason": "orchestration_budget",
+///   "reason": "budget_cap",
 ///   "cap_micros": 5000000,
 ///   "spent_micros": 5120000,
 ///   "for_user_id": "user-1",
@@ -671,7 +657,7 @@ NotificationFrame improvementProposedFrame(ImprovementProposed event) => (
 ///
 /// `space_id` and `for_user_id` are omitted when absent. A person's run is
 /// told only to that person, the one viewer who may raise its cap
-/// (`orchestration.raiseCap`), so it carries `can_raise_cap: true`; a bot's
+/// (`pipeline_run.raiseCap`), so it carries `can_raise_cap: true`; a bot's
 /// run reaches every member who may see it and carries no `can_raise_cap`
 /// (only an admin may raise it): a client reads the per-viewer
 /// `can_raise_cap` of the held run (`pipeline_run.*`) instead.
@@ -680,7 +666,6 @@ NotificationFrame pipelineRunHeldFrame(PipelineRunHeld event) => (
   params: {
     'workspace_id': event.workspaceId,
     'pipeline_run_id': event.pipelineRunId,
-    'orchestration_id': event.orchestrationId,
     'space_id': ?event.spaceId,
     'reason': event.reason,
     'cap_micros': event.capMicros,
@@ -737,7 +722,6 @@ const Set<WakeRuleEndReason> notifiedWakeRuleEnds = {
 ///   "rule_id": "rule-1",
 ///   "space_id": "space-1",
 ///   "conversation_id": "conv-1",
-///   "agent_id": "agent-1",
 ///   "reason": "run_cap",
 ///   "for_user_id": "user-1",
 ///   "notification_kind": "notify",
@@ -760,7 +744,6 @@ NotificationFrame? wakeRuleEndedFrame(WakeRuleEnded event) {
       'rule_id': event.ruleId,
       'space_id': event.spaceId,
       'conversation_id': event.conversationId,
-      'agent_id': event.agentId,
       'reason': event.reason.wire,
       'for_user_id': person,
       notificationKindKey: NotificationKind.notify.wire,
@@ -786,8 +769,7 @@ NotificationFrame? wakeRuleEndedFrame(WakeRuleEnded event) {
 ///       "id": "goal-1",
 ///       "summary": "Keep the changelog current",
 ///       "space_id": "space-1",
-///       "conversation_id": "conv-1",
-///       "agent_id": "agent-1"
+///       "conversation_id": "conv-1"
 ///     },
 ///     {"type": "held_wake", "id": "wake-1", "summary": "…"}
 ///   ],
@@ -798,8 +780,8 @@ NotificationFrame? wakeRuleEndedFrame(WakeRuleEnded event) {
 /// `type` is `goal_review`, `goal_person`, `held_wake`, `improvement` or
 /// `request` (an approval or question of a run the server started; its `id`
 /// is the request's, and `expires_at`, ISO-8601 UTC, is when it stops
-/// waiting); an item's `space_id`, `conversation_id`, `agent_id` and
-/// `expires_at` are omitted when absent. `day` is the local day in the workspace's time zone.
+/// waiting); an item's `space_id`, `conversation_id` and `expires_at` are
+/// omitted when absent. `day` is the local day in the workspace's time zone.
 NotificationFrame waitingDigestFrame(WaitingDigest event) => (
   method: 'notifications/waiting_digest',
   params: {
@@ -815,7 +797,6 @@ NotificationFrame waitingDigestFrame(WaitingDigest event) => (
           'summary': item.summary,
           'space_id': ?item.spaceId,
           'conversation_id': ?item.conversationId,
-          'agent_id': ?item.agentId,
           'expires_at': ?item.expiresAt?.toUtc().toIso8601String(),
         },
     ],

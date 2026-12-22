@@ -1,15 +1,15 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/new_project_dialog.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/new_ticket_dialog.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/project_visuals.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu_keys.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -53,10 +53,12 @@ class ProjectOverviewScreen extends ConsumerWidget {
                 const <Ticket>[])
             .where((t) => t.projectId == projectId)
             .toList();
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
-    final agentNames = {for (final a in agents) a.id: a.name};
+    // The current person reads as "You", everyone else by name.
+    final me = ref.watch(currentUserIdProvider);
+    final assigneeNames = {
+      ...ref.watch(ticketAssigneeNamesProvider(workspaceId)),
+      ?me: l10n.messageAuthorYou,
+    };
 
     final board = <TicketStatus, List<Ticket>>{
       for (final c in ticketBoardColumns) c: <Ticket>[],
@@ -89,7 +91,7 @@ class ProjectOverviewScreen extends ConsumerWidget {
                           _StatusGroup(
                             status: column,
                             tickets: board[column]!,
-                            agentNames: agentNames,
+                            assigneeNames: assigneeNames,
                             workspaceId: workspaceId,
                           ),
                     ],
@@ -414,13 +416,13 @@ class _StatusGroup extends StatelessWidget {
   const _StatusGroup({
     required this.status,
     required this.tickets,
-    required this.agentNames,
+    required this.assigneeNames,
     required this.workspaceId,
   });
 
   final TicketStatus status;
   final List<Ticket> tickets;
-  final Map<String, String> agentNames;
+  final Map<String, String> assigneeNames;
   final String workspaceId;
 
   @override
@@ -463,16 +465,10 @@ class _StatusGroup extends StatelessWidget {
     );
   }
 
-  String? _assigneeName(Ticket ticket) {
-    final id = ticket.assignedAgentId;
-    if (id == null) {
-      return null;
-    }
-    if (ticket.isAssignedToUser) {
-      return 'You';
-    }
-    return agentNames[id] ?? id;
-  }
+  String? _assigneeName(Ticket ticket) => switch (ticket.assignedUserId) {
+    final id? => assigneeNames[id] ?? id,
+    null => null,
+  };
 }
 
 class _ProjectTicketRow extends ConsumerWidget {

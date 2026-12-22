@@ -2,7 +2,7 @@
 title: Démarrage express
 description: Configurez Control Center et envoyez votre première tâche à un agent IA en cinq minutes.
 slug: fr-CA/manuel/demarrage-express
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Demandez-lui un lien d’invitation ou d’appairage, cliquez sur **Coller un li
    - **Vous :** choisissez votre nom d’utilisateur.
    - **Connexion :** choisissez **Utiliser les applications de Control Center** (le plus rapide), **Utiliser mes propres applications** (**Créer mon application GitHub** disponible en une étape) ou **Utiliser un serveur Connect personnalisé**.
    - **Se connecter :** connectez-vous à GitHub, ou collez un jeton GitLab ou Bitbucket.
-   - **Espace de travail :** nommez votre premier espace de travail. Il démarre avec six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) ainsi que les pipelines intégrés.
+   - **Espace de travail :** nommez votre premier espace de travail. Il démarre avec les pipelines intégrés.
    - **Bac à sable :** choisissez votre préférence en matière de bac à sable.
-   - **Adaptateur :** choisissez **Control Center (built-in)** et connectez-vous à un fournisseur de modèles pour que la liste des modèles se remplisse. Votre choix s’applique aux six agents amorcés.
    - **Voix (facultatif) :** installez un modèle de reconnaissance vocale sur l’appareil pour la dictée, ou passez cette étape.
 
 3. **Ajouter un dépôt**
 
    Ouvrez **Paramètres → Espace de travail → Dépôts** et cliquez sur **Ajouter un dépôt**. Parcourez les dossiers de la machine serveur, sélectionnez une copie Git dont `origin` pointe vers GitHub, GitLab ou Bitbucket, puis enregistrez-la.
 
-4. **Vérifiez le modèle de votre agent**
+4. **Connectez un fournisseur de modèles**
 
-   Ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez `engineer` et vérifiez que **Adaptateur** et **Modèle** sont renseignés. (Les agents des espaces de travail que vous créerez plus tard démarrent vides et exigent que les deux soient définis.)
+   Ouvrez **Paramètres → Serveur → Fournisseurs de modèles** et connectez-vous à un fournisseur. Claude Code compte aussi : une fois la CLI installée sur la machine du serveur, ses modèles sont listés, et vous vous y connectez sur la même page (ou quand sa première exécution vous le demande). Tant qu’aucun modèle ne peut s’exécuter dans l’espace de travail, la zone de saisie l’indique et garde l’envoi désactivé ; cliquer sur la puce du modèle ouvre cette page. L’avis disparaît tout seul dès qu’un modèle est listé, ou lorsque vous cliquez sur **Vérifier à nouveau**. Seul le propriétaire du serveur peut connecter un fournisseur ; les autres sont invités à lui demander de le faire.
 
 5. **Envoyez une tâche**
 
-   Dans la barre latérale, cliquez sur **+** à côté de **Espaces**, nommez l’espace, ajoutez `engineer` sous **Ajouter des agents**, puis cliquez sur **Créer**. Tapez une petite tâche pour votre dépôt et appuyez sur Entrée.
+   Dans la barre latérale, cliquez sur **+** à côté de **Espaces**, nommez l’espace et cliquez sur **Créer**. Saisissez une petite tâche pour votre dépôt et appuyez sur Entrée. Si l’espace de travail n’a pas encore de modèle par défaut, **Modèle et effort** s’ouvre à la place : choisissez un modèle, appuyez sur **Appliquer**, puis appuyez de nouveau sur Entrée (votre brouillon reste dans la zone de saisie). Ce premier choix devient le modèle par défaut de l’espace de travail, et un court message indique où le modifier (**Paramètres → Espace de travail → Modèles**). Si un modèle pouvait déjà s’exécuter lorsque vous avez créé l’espace de travail (par exemple si Claude Code était installé), l’espace de travail démarre avec ce modèle par défaut et votre tâche part directement. Voir [Choisir un modèle et un effort](/fr-CA/manuel/guides/choisir-modele/).
 
    Control Center accorde à l’espace sa propre copie isolée de votre dépôt. Votre copie locale n’est jamais touchée.
 
 6. **Regardez l’exécution**
 
-   Le bouton d’envoi devient un bouton d’arrêt pendant que l’agent diffuse son raisonnement, ses appels d’outils et ses modifications. Une fois l’exécution terminée, ouvrez **Paramètres → Espace de travail → Agents → `engineer` → Journaux** pour voir le résumé de l’exécution, sa durée et son statut.
+   Le bouton d’envoi devient un bouton d’arrêt pendant que l’agent diffuse son raisonnement, ses appels d’outils et ses modifications. Une fois l’exécution terminée, ouvrez **Observabilité → Exécutions** pour voir le modèle, la durée, le statut et les journaux de l’exécution.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Demandez-lui un lien d’invitation ou d’appairage, cliquez sur **Coller un li
 
 - [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/) : parcourez les espaces de travail lentement et voyez comment fonctionne l’isolation
 - [Examinez votre première demande de tirage](/fr-CA/manuel/tutoriels/premiere-pr/) : examinez les diffs, commentez en ligne et fusionnez
-- [Espaces et conversations](/fr-CA/manuel/guides/espaces/) : fils, mentions @, modes et branchements
-- [Mode plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/) : transformez les grandes demandes en plan approuvé
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/) : fils, mémoire de l’espace, modes et branchements
+- [Planifier avant de construire](/fr-CA/manuel/guides/espaces/#planifier-avant-de-construire) : transformez les grandes demandes en plan approuvé
 - [Application téléphone et appairage d’appareil](/fr-CA/manuel/guides/associer-appareil/) : pilotez les agents et approuvez les actions en déplacement

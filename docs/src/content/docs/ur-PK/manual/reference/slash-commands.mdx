@@ -2,7 +2,7 @@
 title: سلیش کمانڈز، شارٹ کٹس اور روٹس
 description: کمپوزر کی سلیش کمانڈز، میجک کی ورڈز، کی بورڈ شارٹ کٹس، رسائی کے نوٹس، اور ایپ کا ہر URL روٹ۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/سلیش-کمانڈز
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## سلیش کمانڈز
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | ڈسپیچ | ابھی سے شروع ہونے والی متکرر بیداری شیڈول کریں (کم از کم 60s؛ خود طے شدہ 1–60m کے لیے `every` چھوڑ دیں)۔ فلیگز: `--max`، `--days` (ڈیفالٹ 30)، `--budget` |
 | `/schedule <when> [flags] <prompt>` | ڈسپیچ | بعد کی بیداری شیڈول کریں (`in 2h`، `at 09:00`، `at <ISO>`، `cron "0 9 * * 1-5"`)۔ وہی فلیگز جو `/loop` کے ہیں |
 | `/refine` | بھیجیں | مختصر صرف-پڑھنے والا جائزہ جو **میموری → بہتریاں** کے تحت بہتری کی تجاویز دیتا ہے (فی گفتگو زیادہ سے زیادہ 1 / 20 منٹ) |
-| `/vibe [task]` | بھیجیں (بلٹ اِن) | ڈائریکٹر موڈ: صرف-پڑھنے والے ٹولز + 5 ورکر فعل جو متوازی ایڈیٹرز شروع کرتے ہیں |
 | `/compact` | مقامی → سرور | پرانی تاریخ کو مختصر سیاق میں خلاصہ کریں (موڑ ختم ہونے تک انتظار کریں) |
 | `/shake [tool_output\|images\|all]` | مقامی → سرور | پرانے ٹول آؤٹ پٹ یا اسکرین شاٹس کو بغیر ماڈل کال کے حذف کریں (ڈیفالٹ `tool_output`) |
 | `/context [agent]` | مقامی | سیاق کا ایکسپلورر ٹیب کھولیں (`Context · <name>`) جو ہر پرت کی ٹوکن لاگت دکھاتا ہے |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | بھیجیں (بلٹ اِن) | انسٹال شدہ ورک اسپیس اسکل لاگو کریں (یا ریپو اسکلز کے لیے `/skill:<repo>:<name>`) |
 | `/<custom> [args]` | بھیجیں (بلٹ اِن) | `.agents/commands`، `.agent/commands`، `.claude/commands`، `.codex/commands` یا `.opencode/commands` کے تحت Markdown کمانڈ چلائیں (`$1`، `$@`، `$ARGUMENTS`) |
 
-**جادوئی کلیدی الفاظ (بلٹ اِن ہارنس، کوڈ بلاکس سے باہر الگ چھوٹے حروف میں):** `ultrathink` (موڑ کے لیے زیادہ سے زیادہ استدلال کی کوشش)، `orchestrate` (متوازی تفویض اور تصدیق)۔
+**جادوئی کلیدی الفاظ (بلٹ اِن ہارنس، کوڈ بلاکس سے باہر الگ چھوٹے حروف میں):** `ultrathink` (موڑ کے لیے زیادہ سے زیادہ ریزننگ کا زور)، `orchestrate` (ذیلی گفتگوئیں میں تقسیم + ہر نتیجے کی تصدیق)۔
 
 ## کی بورڈ شارٹ کٹس
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | ٹکٹس اور پروجیکٹس |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR فہرست، کمپوزر، ورک بینچ |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | پائپ لائنز کی فہرست، لانچر، رن کی تفصیل |
-| `/plans`, `/plans/:kind/:id` | — | پلان اسٹوڈیو (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | میٹنگز کی فہرست، ریکارڈر، تحریری خلاصہ |
 | `/calendar`, `/calendar/:eventId` | — | کیلنڈر ویوز اور ایونٹ کی تفصیل |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | فیڈز اور ریڈر |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | استعمال، انسائٹس، لائیو، معیار، اسکرپٹس |
+| `/observability`، `/code-executions`، `/:executionId` | `?tab=`، `?run=`، `?conversation=`، `?status=` | استعمال، انسائٹس، لائیو، معیار، اسکرپٹس |
+| `/observability/runs`، `/observability/runs/:runId` | `?space=`، `?conversation=`، `?child_of=`، `?role=`، `?model=`، `?status=`، `?ended=` | رنز کا صفحہ اور ایک رن |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub صارف/ٹیم پروفائلز |
 | `/api-keys` | — | API کیز (صرف URL) |
 
 **ترتیبات کے راستے** (`/settings` → `/settings/you/profile`):
 
 - **آپ:** `profile` (`?section=accounts`)، `appearance`، `audio`، `notifications`، `commits`، `desktop`، `devices`، `newsfeed`، `labs`۔
-- **ورک اسپیس:** `profile`، `general`، `integrations`، `meetings`، `members`، `repositories`، `environments` (`/:definitionId`)، `agents`، `skills`، `/settings/memory` (`facts/:id`، `policies/:id`، `improvements/:id`)، `permissions`، `code-mode`، `schedules` (`/:recordId`)، `/settings/pipelines` (`/:pipelineId`)۔
+- **ورک اسپیس:** `profile`، `general`، `integrations`، `meetings`، `members`، `repositories`، `environments` (`/:definitionId`)، `models`، `skills`، `/settings/memory` (`facts/:id`، `policies/:id`، `improvements/:id`)، `permissions`، `code-mode`، `schedules` (`/:recordId`)، `/settings/pipelines` (`/:pipelineId`)۔
 - **سرور:** `connection`، `sso` *(مالک)*، `providers` (`?adapter=`)، `mcp` *(مالک/ایڈمنز)*، `voice`، `rigs`، `sandbox`، `people` *(مالک)*، `audit` *(مالک/ایڈمنز)*، `maintenance` (`?section=diagnostics\|backup\|about`)۔
 
 ## مزید دیکھیں

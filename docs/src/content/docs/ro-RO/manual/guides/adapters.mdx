@@ -2,7 +2,7 @@
 title: Furnizori de modele și adaptoare
 description: Conectează furnizori de LLM, comută între mediul încorporat și Claude Code, rotește conturi și reglează contextul uneltelor și cache-ul de prompturi.
 slug: ro-RO/manual/ghiduri-practice/adaptoare
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Toată configurarea runnerelor și a furnizorilor se află la **Setări → Server → Provideri de modele**. Credențialele sunt globale pe server (partajate între spațiile de lucru), iar detectarea verifică mereu `PATH`-ul **gazdei serverului**.
@@ -28,7 +28,7 @@ Sub **Provideri și modele**, dă clic pe un rând de furnizor ca să te conecte
 
 Pentru a restricționa un furnizor într-un singur spațiu de lucru, oprește comutatorul **Permite**.
 
-Atribuie un adaptor și un model pe agent sub **Setări → Spațiu de lucru → Agenți**. Prețurile și ferestrele de context vin de la [models.dev](https://models.dev) (modelele nelistate rulează în continuare, cu preț necunoscut). Agenții inițiali din spațiile de lucru noi pornesc nesetați și folosesc implicit modelul Anthropic încorporat până când sunt configurați.
+Alege din compozitor modelul pe care rulează o conversație, iar implicitul spațiului de lucru îl setezi la **Setări → Spațiu de lucru → Modele**; vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/). Prețurile și ferestrele de context vin de la [models.dev](https://models.dev) (modelele nelistate rulează în continuare, cu preț necunoscut).
 
 ## Rotație între mai multe conturi
 
@@ -38,7 +38,7 @@ Adaugă conturi suplimentare cu **Adaugă cont** (sub **Conturi Claude Code**) s
 - **Pe rând:** avansează la fiecare trimitere.
 - **Unul câte unul:** epuizează un cont înainte de a trece la următorul.
 
-Conturile epuizate afișează **fără cotă până la** resetare și sunt sărite automat. Suprascrie rotația pe agent din fila lor **Conturi** (**Resetează la conturile spațiului de lucru** restabilește moștenirea).
+Conturile epuizate afișează **fără cotă până la** resetare și sunt sărite automat.
 
 ### Conturi Claude Code și compactare
 
@@ -48,24 +48,24 @@ Control Center creează directoare de configurare izolate pentru fiecare cont Cl
 Pentru fiecare adaptor, **Argumente extra** și **Variabile de mediu** rămân pe dispozitivul tău și nu sunt trimise rulărilor de pe server. Pune în schimb credențialele în **Provideri de modele**.
 :::
 
-### Content synthesizer
+### Sarcini scurte
 
-Agentul **Content synthesizer** inclus implicit scrie titluri de conversații, răspunsuri `/btw`, documente `/handoff` și interviuri `/goal`. Oferă-i un model mic și rapid, editează-i persona pentru a regla tonul și lungimea sau șterge-l pentru a dezactiva aceste funcții.
+Titlurile conversațiilor, răspunsurile `/btw` și `/handoff` și interviul `/goal` rulează pe **Model pentru sarcini scurte** al spațiului de lucru (**Setări → Spațiu de lucru → Modele**). Dă-i un model mic și rapid; **Automat** alege unul de la furnizorul modelului implicit.
 
 ## Reglează contextul instrumentelor și cache-ul de prompt
 
 Pentru detalii despre motivul pentru care agenții încarcă doar un subset de instrumente pentru fiecare cerere, vezi [Contextul instrumentelor și modul cod](/ro-RO/manual/concepte/mod-cod/).
 
 - **Inspectează promptul:** apasă pe indicatorul de utilizare a contextului din antetul unei conversații → **Vezi mai mult** (sau rulează `/context`). Verifică **Definiții de instrumente** / **Instrumente MCP și dinamice** (setul direct) și **Instrumente încărcate la cerere** (indexul amânat; gol când `--tool-deferral=off`).
-- **Corectează alegerile greșite de instrumente:** deschide jurnalul rulării (**Agenți → Jurnale → Vezi**) și caută `[harness] loaded N deferred tool(s)`:
+- **Corectează alegerile proaste de instrumente:** deschide rularea pe [pagina Rulări](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#găsește-o-rulare), apoi **Jurnal brut** al ei, și caută `[harness] loaded N deferred tool(s)`:
   - *Nimic consemnat, iar agentul a afirmat că lipsește instrumentul:* problemă de prompt — spune-i să caute instrumentul.
   - *Căutarea a fost consemnată, dar nu s-a încărcat nimic:* eșec de recuperare — adaugă în descrierea instrumentului MCP cuvinte-cheie sinonime, mai bogate.
   - *Instrument greșit ales:* descrierile par prea asemănătoare — unește-le sau diferențiază-le clar.
-- **Menține ratele mari de hit în cache:** verifică **Observabilitate → Perspective → Rata din cache**. Evită schimbarea modelelor sau a efortului de raționament în mijlocul conversației, compactează în profunzime mai degrabă decât frecvent și nu ține marcajele de timp în instrucțiunile statice.
+- **Menține ratele mari de hit în cache:** verifică **Observabilitate → Insights → Rată cache**. Evită schimbarea modelelor sau a efortului de raționament în mijlocul conversației, compactează în profunzime mai degrabă decât des și nu ține marcajele de timp în instrucțiunile statice.
 
 ## Ghiduri conexe
 
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)
 - [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 - [Conectează clienții și serverele MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
 

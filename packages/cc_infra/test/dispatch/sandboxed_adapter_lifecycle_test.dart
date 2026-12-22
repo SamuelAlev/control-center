@@ -1,6 +1,4 @@
-import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
@@ -9,6 +7,8 @@ import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/dispatch/sandboxed_agent_dispatch_adapter.dart';
 import 'package:test/test.dart';
+
+import '../helpers/test_run_actor.dart';
 
 /// A warm sandbox keeps the posture it launched with, so it is reused only
 /// for the same spec; and a shut-down adapter keeps nothing alive.
@@ -42,11 +42,6 @@ class _Sandbox implements SandboxPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused implements CredentialBrokerPort, AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 void main() {
   late _Sandbox sandbox;
   late SandboxedAgentDispatchAdapter adapter;
@@ -58,14 +53,12 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepository: _Unused(),
     );
   });
 
   SandboxSpec spec({bool network = true}) => SandboxSpec(
     sessionId: 'agent-1::c1::chat',
     workspaceId: 'ws',
-    agentId: 'agent-1',
     bindMounts: const [],
     networkEnabled: network,
   );
@@ -98,9 +91,9 @@ void main() {
     await expectLater(resolve(spec()), throwsStateError);
     expect(
       () => adapter.start(
+        actor: testRunActor(),
         wakeContext: const WakeContext.userMessage(),
         freshHistory: false,
-        readOnly: false,
         cliName: 'cc-harness',
         prompt: 'p',
         workingDirectory: '/tmp',

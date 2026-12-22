@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/goal_turn_text_port.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/improvement_proposal_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -29,7 +27,6 @@ import 'package:cc_persistence/cc_persistence.dart'
         DaoImprovementApply,
         DaoImprovementProposalRepository,
         DaoMemoryFactRepository,
-        DaoOrchestrationRepository,
         DaoWakeRepository,
         WorkspaceDatabaseManager;
 import 'package:cc_server_core/src/evals/skill_evaluation_rpc_ops.dart';
@@ -51,8 +48,8 @@ const String kImprovementApplyIncompleteRow = 'improvement_apply_incomplete';
 /// pursue (section 14), wired beside the durable goals in three steps:
 ///
 /// 1. [ServerLearning.new], right after [ServerGoals]: the proposals, the
-///    orchestrations' cap raise, the per-turn text of a review run
-///    ([turnTexts], which wraps the goals' own), the person commands
+///    pipeline runs (a cap raise reads them), the per-turn text of a review
+///    run ([turnTexts], which wraps the goals' own), the person commands
 ///    ([personCommand]: `/goal`, `/refine`, `/loop`, `/schedule`), the
 ///    adoption service and the pipeline goal pursuits.
 /// 2. [attachSkillEvaluation], once the skill evaluation service is built.
@@ -69,11 +66,9 @@ class ServerLearning {
     required WorkspaceDatabaseManager workspaceDbs,
     required this._conversations,
     required this._messages,
-    required this._agents,
     required this._runLogs,
     required DaoMemoryFactRepository facts,
     required MemoryPolicyRepository policies,
-    required AgentWorkingMemoryRepository notes,
     required RepoRepository repos,
     required this._reposExposedBy,
     required this.pipelineRuns,
@@ -88,7 +83,6 @@ class ServerLearning {
        _filesystem = filesystem,
        _eventBus = eventBus,
        proposals = DaoImprovementProposalRepository(workspaceDbs),
-       orchestrations = DaoOrchestrationRepository(workspaceDbs),
        turnTexts = ImprovementReviewTurnTexts(
          goals: goals.turnTexts,
          goalRows: goals.goals,
@@ -104,7 +98,6 @@ class ServerLearning {
       apply: DaoImprovementApply(workspaceDbs, facts: facts),
       facts: facts,
       policies: policies,
-      notes: notes,
       repos: repos,
       filesystem: filesystem,
       scanner: scanner,
@@ -117,7 +110,6 @@ class ServerLearning {
   final ServerGoals _goals;
   final ConversationRepository _conversations;
   final MessagingRepository _messages;
-  final AgentRepository _agents;
   final AgentRunLogRepository _runLogs;
   final DaoMemoryFactRepository _facts;
   final MemoryPolicyRepository _policies;
@@ -130,10 +122,6 @@ class ServerLearning {
 
   /// The improvement proposals.
   final ImprovementProposalRepository proposals;
-
-  /// The orchestrations, and the raise of their cost cap
-  /// (`orchestration.raiseCap`).
-  final DaoOrchestrationRepository orchestrations;
 
   /// The pipeline runs (a run's requester and spend, for a cap raise).
   final PipelineRunRepository pipelineRuns;
@@ -195,7 +183,6 @@ class ServerLearning {
           ({
             required workspaceId,
             required spaceId,
-            required agentId,
             required prompt,
             required requestedByUserId,
             conversationId,
@@ -210,7 +197,6 @@ class ServerLearning {
                 spaceId,
                 conversationId,
               ),
-              agentId: agentId,
               userText: split < 0 ? '' : trimmed.substring(split + 1).trim(),
               requestedByUserId: requestedByUserId,
             );
@@ -221,7 +207,6 @@ class ServerLearning {
           ({
             required workspaceId,
             required spaceId,
-            required agentId,
             required prompt,
             required requestedByUserId,
             conversationId,
@@ -234,7 +219,6 @@ class ServerLearning {
                 spaceId,
                 conversationId,
               ),
-              agentId: agentId,
               requestedByUserId: requestedByUserId,
             );
             // The review run is a wake: it starts when the queue delivers it.
@@ -246,7 +230,7 @@ class ServerLearning {
   /// Step 3: builds the review service over [queue], sends a review run
   /// straight to the plain dispatch (a review is never a goal's segment,
   /// even when its agent pursues one), and holds a pursued goal's wakes at
-  /// its orchestration's cap.
+  /// its pipeline run's cap.
   void attachWakeQueue(
     ServerRunQueues runQueues,
     WakeQueueService queue, {
@@ -256,7 +240,6 @@ class ServerLearning {
       wakeQueue: () => queue,
       wakes: wakes,
       goals: _goals.goals,
-      agents: _agents,
       runLogs: _runLogs,
       proposals: proposals,
       messages: _messages,

@@ -10,7 +10,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_val
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Embeds every text to the same unit vector and counts the texts.
@@ -49,7 +49,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
     }
     proposals = DaoImprovementProposalRepository(dbs);
@@ -62,10 +62,9 @@ void main() {
       ImprovementProposal(
         id: 'p-1',
         workspaceId: 'w-1',
-        agentId: 'agent-1',
         conversationId: 'conv-1',
-        kind: ImprovementKind.agentNote,
-        scope: ImprovementScope.agent,
+        kind: ImprovementKind.policy,
+        scope: ImprovementScope.workspace,
         operation: ImprovementOperation.add,
         change: 'Rebase daily.',
         expected: 'Fewer conflicts.',
@@ -80,11 +79,11 @@ void main() {
     await global.close();
   });
 
-  AgentWorkingMemory note(String content, {String agentId = 'agent-1'}) =>
+  AgentWorkingMemory note(String content, {String conversationId = 'conv-1'}) =>
       AgentWorkingMemory(
-        id: 'n-$agentId',
+        id: 'n-$conversationId',
         workspaceId: 'w-1',
-        agentId: agentId,
+        conversationId: conversationId,
         content: content,
         updatedAt: t0,
       );
@@ -98,7 +97,7 @@ void main() {
         decidedByUserId: 'user-1',
         beforeText: 'Prefer small commits.',
         afterText: 'Prefer small commits. Rebase daily.',
-        appliedRef: 'agent_note:agent-1',
+        appliedRef: 'policy:p-1',
         now: t0.add(const Duration(minutes: 5)),
         write: write,
       );
@@ -108,7 +107,7 @@ void main() {
 
   test('claims and writes together', () async {
     await notes.upsert(note('Prefer small commits.'));
-    final read = await notes.getByAgent('w-1', 'agent-1');
+    final read = await notes.getByConversation('w-1', 'conv-1');
     expect(
       await accept(
         ImprovementNoteWrite(
@@ -123,15 +122,15 @@ void main() {
     );
     expect(await status(), ImprovementStatus.accepted);
     expect(
-      (await notes.getByAgent('w-1', 'agent-1'))!.content,
+      (await notes.getByConversation('w-1', 'conv-1'))!.content,
       'Prefer small commits. Rebase daily.',
     );
   });
 
-  test("the agent's own edit after the read is kept and the proposal does "
-      'not move', () async {
+  test('an edit made after the read is kept and the proposal does not '
+      'move', () async {
     await notes.upsert(note('Prefer small commits.'));
-    final read = await notes.getByAgent('w-1', 'agent-1');
+    final read = await notes.getByConversation('w-1', 'conv-1');
     await notes.upsert(
       read!.copyWith(
         content: 'Prefer small commits. Squash before merge.',
@@ -149,25 +148,25 @@ void main() {
     );
     expect(await status(), ImprovementStatus.proposed);
     expect(
-      (await notes.getByAgent('w-1', 'agent-1'))!.content,
+      (await notes.getByConversation('w-1', 'conv-1'))!.content,
       'Prefer small commits. Squash before merge.',
     );
   });
 
   test('a write that fails leaves the claim undone', () async {
-    // The notes of an agent that does not exist: the foreign key refuses
-    // the write after the claim was made, inside the transaction.
+    // The notes of a conversation that does not exist: the foreign key
+    // refuses the write after the claim was made, inside the transaction.
     await expectLater(
       accept(
         ImprovementNoteWrite(
           expected: null,
-          note: note('Rebase daily.', agentId: 'agent-gone'),
+          note: note('Rebase daily.', conversationId: 'conv-gone'),
         ),
       ),
       throwsA(anything),
     );
     expect(await status(), ImprovementStatus.proposed);
-    expect(await notes.getByAgent('w-1', 'agent-gone'), isNull);
+    expect(await notes.getByConversation('w-1', 'conv-gone'), isNull);
   });
 
   test('a lost claim writes nothing', () async {
@@ -218,10 +217,9 @@ void main() {
       ImprovementProposal(
         id: 'p-fact',
         workspaceId: 'w-1',
-        agentId: 'agent-1',
         conversationId: 'conv-1',
         kind: ImprovementKind.memoryFact,
-        scope: ImprovementScope.agent,
+        scope: ImprovementScope.workspace,
         operation: ImprovementOperation.add,
         change: 'Run make gen first.',
         expected: 'Green builds.',

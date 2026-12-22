@@ -1,11 +1,11 @@
 ---
 title: Potoki i wyzwalacze
-description: Buduj powtarzalne przepływy DAG, podłączaj wyzwalacze ręczne, zdarzeniowe, harmonogramu lub webhook, uruchamiaj je i monitoruj albo odzyskuj nieudane kroki.
+description: Buduj powtarzalne przepływy DAG, definiuj agentów, których uruchamiają ich kroki, podłączaj wyzwalacze ręczne, zdarzeniowe, harmonogramu lub webhook oraz monitoruj nieudane kroki albo je odzyskuj.
 slug: pl-PL/podrecznik/poradniki/tworzenie-potoku
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Wielokrotnego użytku przepływ oparty na grafie, złożony z uruchomień agentów, skryptów powłoki, routerów i zatwierdzeń, to **potok**. Definicje zarządzasz w **Ustawienia → Obszar roboczy → Potoki**, a uruchamiasz lub monitorujesz je w sekcji **Potoki** na pasku bocznym.
+**Potok** to wielokrotnego użytku przepływ oparty na grafie, złożony z uruchomień agentów, skryptów powłoki, routerów i zatwierdzeń. Każdy krok uruchamiający agenta wskazuje, przez węzeł **Agent** albo własną definicję, którego agenta używa. Definicje zarządzasz w **Ustawienia → Obszar roboczy → Potoki**, a uruchamiasz lub monitorujesz je w sekcji **Potoki** na pasku bocznym.
 
 Wszystkie typy węzłów i ładunki wyzwalaczy opisano w [Kroki potoku i zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
 
@@ -13,19 +13,34 @@ Wszystkie typy węzłów i ładunki wyzwalaczy opisano w [Kroki potoku i zdarzen
 
 1. Otwórz **Ustawienia → Obszar roboczy → Potoki**, kliknij **Nowy potok** i zmień jego nazwę. (Wbudowane potoki są tylko do odczytu — kliknij **Duplikuj**, aby dostosować jeden z nich.)
 2. Przeciągnij węzły z sekcji o nazwie **Biblioteka węzłów** na tablicę i połącz port wyjściowy każdego węzła z portem wejściowym następnego (najedź na przewód → **Usuń połączenie**).
-   - **Węzły agentów** (prompt, przydział zespołu, for-each, zatwierdzenie, cel) wymagają przestrzeni: przed nimi podłącz węzeł **Open conversation** (z repozytoriami i gałęzią) albo wybierz istniejącą przestrzeń.
-3. Zaznacz węzeł, aby skonfigurować: **Nazwa**, **Agent / szablon promptu** (użyj **Wstaw zmienną** dla symboli zastępczych `{{key}}`), **Klucz wyjściowy**, **Uruchom, gdy**, **Klucz trasy** (po routerach), **Limit czasu (ms)**, **Liczba ponownych prób**, **Kontynuuj, jeśli ten krok się nie powiedzie**, **Reducer** oraz **Schemat wyjściowy (JSON)**.
-4. Kliknij **Zapisz**, a następnie upewnij się, że **przełącznik włączenia** potoku na liście jest włączony (wyłączone potoki nigdy się nie uruchamiają).
+   - **Węzły uruchamiające agentów** (prompt, for-each, zatwierdzenie, cel) wymagają przestrzeni: przed nimi podłącz węzeł **Otwórz rozmowę** (z repozytoriami i gałęzią) albo wybierz istniejącą przestrzeń.
+3. Przypisz każdemu węzłowi uruchamiającemu agenta jego agenta (zobacz [Zdefiniuj agenta, którego uruchamia krok](#zdefiniuj-agenta-którego-uruchamia-krok)).
+4. Zaznacz węzeł, aby skonfigurować: **Nazwa**, **Szablon promptu** (użyj **Wstaw zmienną** dla symboli zastępczych `{{key}}`), **Klucz wyjściowy**, **Uruchom, gdy**, **Klucz trasy** (po routerach), **Limit czasu (ms)**, **Liczba ponownych prób**, **Kontynuuj, jeśli ten krok się nie powiedzie**, **Reducer** i **Schemat wyjściowy (JSON)**.
+5. Kliknij **Zapisz**, a potem upewnij się, że **przełącznik włączenia** potoku na liście jest włączony (wyłączone potoki nigdy się nie uruchamiają).
 
 :::note[Kroki skryptów Bash]
 Tylko administratorzy obszaru roboczego mogą zapisywać kroki bash. Skrypty działają w piaskownicy systemu operacyjnego hosta (w razie niedostępności kończą się odmową), współdzielą jeden katalog w trakcie uruchomienia i mogą czytać (nie zapisywać) podłączone repozytorium GitHub przez `gh` / `git clone`.
 :::
 
+## Zdefiniuj agenta, którego uruchamia krok
+
+Agent jest definiowany w samym potoku: jego instrukcje, model i wysiłek oraz umiejętności, które mu udostępniono.
+
+1. Przeciągnij węzeł **Agent** z biblioteki węzłów na kanwę. W jego inspektorze ustaw:
+   - **Nazwa** (np. `Reviewer`);
+   - **Instrukcje**: kim jest agent i jak działa; umieszczane przed promptem każdego węzła, który go uruchamia;
+   - **Model**: model i wysiłek albo pusty, dla domyślnego modelu obszaru roboczego;
+   - **Umiejętności**: zaznacz umiejętności obszaru roboczego i repozytoriów albo **Udostępnij wszystkie umiejętności** (obejmuje także umiejętności dodane później).
+2. Przeciągnij od portu węzła Agent do dolnej krawędzi każdego węzła, który ma go uruchamiać. Połączenie rysowane jest przerywaną linią; jeden węzeł Agent może obsługiwać wiele węzłów, a węzeł może mieć kilka połączeń.
+3. Aby dostosować tylko jeden węzeł, otwórz jego sekcję **Agenci** i użyj **Zdefiniuj tutaj**. To, co tam ustawisz, nakłada się na połączone węzły Agent: jego instrukcje idą po ich instrukcjach, jego model ma pierwszeństwo, a jego umiejętności dodają się do ich umiejętności. Węzeł może też użyć samego **Zdefiniuj tutaj**, bez węzła Agent.
+
+Węzeł Agent nigdy nie działa w przepływie; nie łącz go między krokami. Znacznik problemów oznacza węzeł, który uruchamia agenta, ale nie wskazuje żadnego, połączenie prowadzące do czegoś, co nie jest węzłem Agent, oraz węzeł Agent, którego nikt nie łączy. Wbudowane potoki mają własne węzły Agent, każdy z promptem instrukcji i zestawem umiejętności na domyślnym modelu obszaru roboczego, oznaczone tym, co agent robi (Inżynier, QA, Architekt, Bezpieczeństwo, Wydajność, Lider, Bibliotekarz); wbudowany potok dodaje tylko te, do których łączą się jego kroki. Zduplikuj wbudowany potok, aby zmienić instrukcje, model lub umiejętności jego węzłów Agent.
+
 ## Dodaj wyzwalacze i dane wejściowe
 
 Przeciągnij wyzwalacze z sekcji **Wyzwalacze** biblioteki węzłów, podłącz je do kroku początkowego, zaznacz wyzwalacz i przełącz **Włączone** (edycje wyzwalaczy zapisują się automatycznie; maksymalnie jeden wyzwalacz na typ zdarzenia i jeden webhook na potok):
 
-- **Ręczne uruchomienie:** włącza uruchamianie z **Potoki → Uruchom potok**. Zadeklaruj typowane **Dane wejściowe** (Tekst, Wielowierszowy, Liczba, Przełącznik, Wybór, Repozytorium) oraz opcjonalnie **Maks. równoległych uruchomień** tutaj.
+- **Ręczne uruchomienie:** włącza uruchamianie z **Potoki → Uruchom potok**. Zadeklaruj typowane **Dane wejściowe** (Tekst, Wielowierszowy, Liczba, Przełącznik, Wybór, Repozytorium), opcjonalnie **Maks. równoległych uruchomień** i opcjonalnie **Limit kosztów na uruchomienie** (w całych dolarach) tutaj.
 - **Wyzwalacz zdarzenia:** uruchamia się przy zdarzeniach domenowych, takich jak **Scalono PR**, **Przypisano zgłoszenie** lub **Środowisko gotowe** (filtruj **Zmieniono status PR** według `merged`, `closed`, `approved`, `opened` lub `reopened`).
 - **Harmonogram:** przyjmuje 5-polowe wyrażenie cron (`0 9 * * 1`) lub `every:<seconds>`, opcjonalną **Strefę czasową** IANA (domyślnie UTC) oraz **Przy pominiętych uruchomieniach** (**Uruchom raz** lub **Pomiń**).
 - **Webhook:** tworzy tajną ścieżkę `POST /webhooks/<token>`. Żądania muszą zawierać `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (w przeciwnym razie `401 invalid signature`). Duplikaty są ignorowane według klucza deduplikacji.
@@ -40,17 +55,17 @@ Włączenie wyzwalaczy innych niż ręczne wymaga administratora obszaru robocze
 
 Kliknij dowolny krok na wykresie, aby sprawdzić **Wejście**, **Wyjście** (`submit_output` lub stdout), **Błąd** / **Pominięte** z przyczyną, **Rozpoczęto / Czas trwania / Poprzednie próby**, **Koszt** oraz na żywo **Aktywność agenta**.
 
-- **Wstrzymane** oznacza normalny stan podczas oczekiwania na agenta lub zatwierdzenie (limit czasu 24 h, z wyjątkiem orkiestracji i kroków **Pursue a goal**).
+- **Wstrzymane** to normalny stan podczas oczekiwania na agenta lub zatwierdzenie (limit czasu 24 h, z wyjątkiem kroków **Pursue a goal**).
+- **Wstrzymany na limicie kosztów:** uruchomienie potoku z **Limit kosztów na uruchomienie** przestaje uruchamiać kroki, gdy wydatki osiągną limit. Osoba, która je uruchomiła, albo administrator obszaru roboczego klika na stronie uruchomienia **Podnieś limit** i wpisuje wyższą kwotę; uruchomienie kontynuuje od miejsca, w którym się wstrzymało.
 - **Odzyskiwanie:** usuń przyczynę (brakująca zmienna `{{key}}`, limit czasu w ms, kod wyjścia bash, niezgodność schematu lub brakujący pokój) i kliknij **Ponów** przy nieudanym lub anulowanym uruchomieniu. Ukończone i pominięte kroki zachowują swoje wyjścia.
 - **Zatrzymanie:** zaznacz aktywny krok i kliknij **Zabij uruchomione** (uruchomienie kończy się niepowodzeniem). Użyj ikony zegara, aby sprawdzić poprzednie próby ponowienia, lub **Usuń**, aby usunąć uruchomienie.
 
 ## Powiązane poradniki
 
-- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
 - [Zrecenzuj i scal pull requesty](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/)
 - [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
 
 ## Powiązane koncepcje
 
-- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Zgłoszenia, potoki i rozmowy podrzędne](/pl-PL/podrecznik/koncepcje/zgloszenia/)
 - [Kroki potoku i zdarzenia domenowe – dokumentacja](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/)

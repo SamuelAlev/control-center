@@ -2,11 +2,10 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_source.dart';
-import 'package:control_center/shared/widgets/composer/mention/sources/agent_mention_source.dart';
 import 'package:flutter/widgets.dart';
 
 /// A workspace member the composer can suggest for a human `@mention` (PRD
-/// 16 §15 — mentions resolve to principals, humans as well as agents).
+/// 16 §15).
 class UserMentionItem {
   /// Creates a new [UserMentionItem].
   const UserMentionItem({
@@ -26,12 +25,11 @@ class UserMentionItem {
   final String displayName;
 }
 
-/// User (human) mention source — the human-mention counterpart to
-/// [AgentMentionSource]. Suggests the active workspace's members by handle;
+/// User (human) mention source. Suggests the active workspace's members by handle;
 /// selecting one inserts `@handle`, which the server's `UserMentionParser`
 /// resolves against the same workspace's members.
 ///
-/// A human mention never dispatches anything (unlike an agent mention) — it
+/// A mention never dispatches anything — it
 /// exists purely so the notification router (PRD 16 §7) can ping the
 /// mentioned person.
 class UserMentionSource extends SyncMentionSource {

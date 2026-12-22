@@ -140,10 +140,10 @@ void main() {
             in (spaces['spaces'] as List).cast<Map<Object?, Object?>>())
           s['name']: s['id'],
       };
-      expect(folders[0]['space_ids'], unorderedEquals([
-        idsByName['eval-review'],
-        idsByName['eval-progress'],
-      ]));
+      expect(
+        folders[0]['space_ids'],
+        unorderedEquals([idsByName['eval-review'], idsByName['eval-progress']]),
+      );
       expect(folders[1]['space_ids'], [idsByName['eval-reports']]);
       expect(folders.map((f) => f['can_delete']), everyElement(isTrue));
       expect(
@@ -154,7 +154,6 @@ void main() {
 
       final newSpace = await client.call('messaging.createSpace', {
         'name': 'Visitor notes',
-        'agent_ids': <String>[],
       });
       final newSpaceId = (newSpace['space'] as Map)['id'] as String;
       expect(
@@ -182,7 +181,6 @@ void main() {
       await expectLater(
         client.call('messaging.createSpace', {
           'name': 'Cannot check out a repo',
-          'agent_ids': <String>[],
           'repo_ids': ['demo-repo-evalkit'],
         }),
         throwsA(isA<RemoteRpcException>()),
@@ -218,15 +216,21 @@ void main() {
       final releaseGate = conversations.firstWhere(
         (c) => c['title'] == 'Release gate · Shared run groups',
       );
+      // Ravi, a child conversation of the release gate, asked.
+      final ravi = conversations.firstWhere(
+        (c) =>
+            c['title'] == 'Ravi' &&
+            c['parent_conversation_id'] == releaseGate['id'],
+      );
       final approvalRunId = '$workspaceId:demo-run-push-approval';
       final gateMessages = await client.call('messaging.getMessages', {
         'space_id': reviewSpace['id'],
-        'conversation_id': releaseGate['id'],
+        'conversation_id': ravi['id'],
       });
       final waitingTurn = (gateMessages['messages'] as List)
           .cast<Map<Object?, Object?>>()
           .singleWhere((message) => message['id'] == approvalRunId);
-      expect(waitingTurn['sender_id'], 'demo-agent-reviewer');
+      expect(waitingTurn['sender_id'], ravi['id']);
       final waitingSegments =
           ((waitingTurn['metadata'] as Map)['segments'] as List)
               .cast<Map<Object?, Object?>>();
@@ -246,9 +250,9 @@ void main() {
       final waitingRun =
           (await client.call('agent_run_log.get', {'id': approvalRunId}))['log']
               as Map;
-      expect(waitingRun['agent_id'], waitingTurn['sender_id']);
+      expect(waitingRun['run_role'], 'agent');
       expect(waitingRun['space_id'], reviewSpace['id']);
-      expect(waitingRun['conversation_id'], releaseGate['id']);
+      expect(waitingRun['conversation_id'], ravi['id']);
       expect(waitingRun['workspace_id'], workspaceId);
       expect(waitingRun['status'], 'running');
       expect(waitingRun['liveness'], 'blocked');
@@ -554,10 +558,7 @@ void main() {
       // pipeline by the awaited seeder, so the first read polls briefly.
       List<Map<String, dynamic>> pipelineList = const [];
       for (var attempt = 0; attempt < 40; attempt++) {
-        final pipelines = await client.call(
-          'pipeline.forWorkspace',
-          const {},
-        );
+        final pipelines = await client.call('pipeline.forWorkspace', const {});
         pipelineList = ((pipelines['pipelines'] as List?) ?? const [])
             .cast<Map<String, dynamic>>();
         final ids = pipelineList
@@ -614,7 +615,7 @@ void main() {
               'config': {
                 // A step that asks an agent names the agent and what it
                 // asks, or the save is refused.
-                'agentId': 'demo-agent-triage',
+                'agent': {'label': 'Triage', 'prompt': 'You triage changes.'},
                 'prompt': 'Summarize what changed.',
                 'extras': {'spaceId': reviewSpace['id']},
               },
@@ -871,15 +872,7 @@ void main() {
         'pipeline.killStep',
         'messaging.retrySpaceProvisioning',
         'messaging.cancelSpaceProvisioning',
-        'playbook.run',
-        'orchestration.approve',
-        'orchestration.approveNodes',
-        'orchestration.continueNode',
-        'plan.approve',
         'review_hub.start',
-        // Cross-workspace lookups: rows of every visitor's workspace.
-        'orchestration.approvedNeedingMaterialization',
-        'orchestration.forPipelineRunAnyWorkspace',
       ]) {
         await expectLater(
           client.call(op, const {}),
@@ -939,40 +932,55 @@ void main() {
         'content': '@Ravi shared run-group walkthrough',
       });
 
-      List<Map<Object?, Object?>> messages = const [];
-      for (var attempt = 0; attempt < 120; attempt++) {
+      // Juno works in a child conversation of the walkthrough.
+      final junoConversation = conversations
+          .cast<Map<Object?, Object?>>()
+          .singleWhere(
+            (conversation) =>
+                conversation['title'] == 'Juno' &&
+                conversation['parent_conversation_id'] == walkthrough['id'],
+          );
+      Future<List<Map<Object?, Object?>>> messagesOf(
+        Map<Object?, Object?> conversation,
+      ) async {
         final response = await client.call('messaging.getMessages', {
           'space_id': reviewSpace['id'],
-          'conversation_id': walkthrough['id'],
+          'conversation_id': conversation['id'],
         });
-        messages = (response['messages'] as List).cast<Map<Object?, Object?>>();
-        if (messages.any(
-              (message) =>
-                  message['sender_id'] == 'demo-agent-triage' &&
-                  (message['content'] as String).contains(
-                    'Nothing was written',
-                  ),
+        return (response['messages'] as List).cast<Map<Object?, Object?>>();
+      }
+
+      List<Map<Object?, Object?>> parent = const [];
+      List<Map<Object?, Object?>> child = const [];
+      for (var attempt = 0; attempt < 120; attempt++) {
+        parent = await messagesOf(walkthrough);
+        child = await messagesOf(junoConversation);
+        if (child.any(
+              (message) => (message['content'] as String).contains(
+                'Nothing was written',
+              ),
             ) &&
-            messages.any(
+            parent.any(
               (message) =>
-                  message['sender_id'] == 'demo-agent-reviewer' &&
+                  message['sender_id'] == walkthrough['id'] &&
                   (message['content'] as String).contains('Thanks, Juno'),
             )) {
           break;
         }
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
-      final juno = messages.singleWhere(
+      // An agent's message names its conversation.
+      final juno = child.singleWhere(
         (message) =>
-            message['sender_id'] == 'demo-agent-triage' &&
+            message['sender_id'] == junoConversation['id'] &&
             message['message_type'] == 'agentTurn',
       );
-      final ravi = messages.singleWhere(
+      final ravi = parent.singleWhere(
         (message) =>
-            message['sender_id'] == 'demo-agent-reviewer' &&
+            message['sender_id'] == walkthrough['id'] &&
             (message['content'] as String).contains('Thanks, Juno'),
       );
-      expect(juno['conversation_id'], walkthrough['id']);
+      expect(juno['conversation_id'], junoConversation['id']);
       expect(ravi['conversation_id'], walkthrough['id']);
       final segments = ((juno['metadata'] as Map)['segments'] as List)
           .cast<Map<Object?, Object?>>();
@@ -991,7 +999,8 @@ void main() {
       final run =
           (await client.call('agent_run_log.get', {'id': juno['id']}))['log']
               as Map;
-      expect(run['agent_id'], 'demo-agent-triage');
+      expect(run['run_role'], 'agent');
+      expect(run['conversation_id'], junoConversation['id']);
       expect(run['status'], 'completed');
       final transcript = await client.call('agent_run_log.getTranscript', {
         'run_id': juno['id'],

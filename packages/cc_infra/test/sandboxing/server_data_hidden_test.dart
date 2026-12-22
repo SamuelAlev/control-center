@@ -5,9 +5,10 @@ library;
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
@@ -158,12 +159,9 @@ void main() {
         ),
         'token',
       );
-      // The agent profile and the skills its links point to, read-only.
-      expect(
-        await expectAllowed('cat AGENTS.md .agents/skills/lint/SKILL.md'),
-        'instructions\nskill',
-      );
-      await expectDenied('echo x >> "${tree.configDir}/AGENTS.md"');
+      // The skills the run's links point to, read-only.
+      expect(await expectAllowed('cat .agents/skills/lint/SKILL.md'), 'skill');
+      await expectDenied('echo x >> "${tree.skills}/lint/SKILL.md"');
       // A granted tree still executes.
       expect(await expectAllowed('"$repo/tool.sh"'), 'tool ran');
     });
@@ -325,7 +323,7 @@ void main() {
             : mount('--bind', writable);
         expect(at, greaterThan(mask), reason: writable);
       }
-      for (final readOnly in [tree.configDir, tree.skills]) {
+      for (final readOnly in [tree.skills]) {
         expect(
           mount('--ro-bind-try', readOnly),
           greaterThan(mask),
@@ -389,7 +387,6 @@ final class _Tree {
     write(t.env, 'GITHUB_CLIENT_SECRET=x');
     write(t.credentials, 'token');
     write(t.otherAccount, 'other token');
-    write(p.join(t.configDir, 'AGENTS.md'), 'instructions');
     write(p.join(t.skills, 'lint', 'SKILL.md'), 'skill');
     write(t.siblingMcp, '{"headers":{"X-CC-Agent-Run":"tok-other"}}');
     write(t.siblingRepoFile, 'other');
@@ -406,9 +403,6 @@ final class _Tree {
     );
     Directory(t.overlay).createSync(recursive: true);
     Link(p.join(t.overlay, 'repos')).createSync('../../repos');
-    Link(
-      p.join(t.overlay, 'AGENTS.md'),
-    ).createSync(p.join(t.configDir, 'AGENTS.md'));
     Link(
       p.join(t.overlay, '.agents', 'skills', 'lint'),
     ).createSync(p.join(t.skills, 'lint'), recursive: true);
@@ -427,7 +421,6 @@ final class _Tree {
       p.join(data, 'claude-accounts', 'account-2', '.credentials.json');
   String get workspace => p.join(data, 'ws-1');
   String get workspaceDb => p.join(workspace, 'workspace.db');
-  String get configDir => p.join(workspace, 'agents', 'agent-1');
   String get skills => p.join(workspace, 'skills');
   String get overlay =>
       p.join(workspace, 'spaces', 'space-1', 'agents', 'agent-1');
@@ -437,17 +430,15 @@ final class _Tree {
   String get siblingRepoFile =>
       p.join(workspace, 'spaces', 'space-2', 'repos', 'other', 'file');
 
-  /// A dispatch of agent-1 in space-1, with its Claude Code account and the
+  /// A dispatch of conversation conv-1's `main` in space-1, with its Claude Code account and the
   /// space's worktrees granted for exec (they are server-made copies).
   DispatchSession session() => DispatchSession(
     freshHistory: false,
-    readOnly: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _UnusedSandbox(),
-      agentRepo: _UnusedAgents(),
       runLogRepo: _UnusedRunLogs(),
       eventBus: null,
       backendRegistry: BackendRegistry(const {}),
@@ -467,13 +458,17 @@ final class _Tree {
     cliName: 'claude',
     prompt: 'hello',
     agentDirHostPath: overlay,
-    agentConfigDir: configDir,
+    skillsDir: skills,
     claudeConfigDir: p.dirname(credentials),
-    modelId: 'anthropic/test',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
+    actor: RunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      settings: RunSettings(
+        adapterId: 'claude-code',
+        modelId: 'anthropic/test',
+      ),
+    ),
     spaceId: 'space-1',
     runLogId: 'run-1',
     mode: Mode.chat,
@@ -488,8 +483,6 @@ mixin _Unused {
 }
 
 class _UnusedSandbox with _Unused implements SandboxPort {}
-
-class _UnusedAgents with _Unused implements AgentRepository {}
 
 class _UnusedRunLogs with _Unused implements AgentRunLogRepository {}
 

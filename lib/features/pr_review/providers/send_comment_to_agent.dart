@@ -154,6 +154,9 @@ Future<String> _emptyOrNewConversation(
         spaceId: spaceId,
         title: '',
         mode: Mode.chat,
+        runSettings: null,
+        instructions: null,
+        skills: null,
       );
   return created.id;
 }

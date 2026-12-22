@@ -195,7 +195,7 @@ class HarnessToolContext {
     required this.workingDirectory,
     this.sharedRoots = const [],
     this.readOnlyRoots = const [],
-    this.agentId,
+    this.runRole,
     this.workspaceId,
     this.conversationId,
     this.spaceId,
@@ -221,8 +221,9 @@ class HarnessToolContext {
   /// change. Reading them is unaffected.
   final List<ReadOnlyRoot> readOnlyRoots;
 
-  /// The agent running the loop, when known.
-  final String? agentId;
+  /// What the run does in its conversation (`agent` or `checker`, the
+  /// run role's wire value), when known.
+  final String? runRole;
 
   /// The workspace the run belongs to, when known.
   final String? workspaceId;
@@ -245,9 +246,8 @@ class HarnessToolContext {
 
   /// Id of the tool call currently executing, when known.
   ///
-  /// Set by the loop per invocation. The `task` tool passes it down so a spawned
-  /// subagent run can record which tool row spawned it, letting that row in the
-  /// parent's transcript open the child's own activity.
+  /// Set by the loop per invocation, so a tool can name the transcript row
+  /// that made the call.
   final String? toolCallId;
 
   /// Id of the call that made this one through its [ToolReentry], or null for
@@ -284,7 +284,7 @@ class HarnessToolContext {
         workingDirectory: workingDirectory,
         sharedRoots: sharedRoots,
         readOnlyRoots: readOnlyRoots,
-        agentId: agentId,
+        runRole: runRole,
         workspaceId: workspaceId,
         conversationId: conversationId,
         spaceId: spaceId,
@@ -300,7 +300,7 @@ class HarnessToolContext {
     workingDirectory: workingDirectory,
     sharedRoots: sharedRoots,
     readOnlyRoots: readOnlyRoots,
-    agentId: agentId,
+    runRole: runRole,
     workspaceId: workspaceId,
     conversationId: conversationId,
     spaceId: spaceId,
@@ -317,7 +317,7 @@ class HarnessToolContext {
     workingDirectory: workingDirectory,
     sharedRoots: sharedRoots,
     readOnlyRoots: readOnlyRoots,
-    agentId: agentId,
+    runRole: runRole,
     workspaceId: workspaceId,
     conversationId: conversationId,
     spaceId: spaceId,
@@ -335,7 +335,7 @@ class HarnessToolContext {
         workingDirectory: workingDirectory,
         sharedRoots: sharedRoots,
         readOnlyRoots: readOnlyRoots,
-        agentId: agentId,
+        runRole: runRole,
         workspaceId: workspaceId,
         conversationId: conversationId,
         spaceId: spaceId,
@@ -353,7 +353,7 @@ class HarnessToolContext {
         workingDirectory: workingDirectory,
         sharedRoots: sharedRoots,
         readOnlyRoots: readOnlyRoots,
-        agentId: agentId,
+        runRole: runRole,
         workspaceId: workspaceId,
         conversationId: conversationId,
         spaceId: spaceId,
@@ -393,11 +393,8 @@ abstract class HarnessTool {
   ///
   /// Defaults to read-tier tools that do not guard themselves: those have no
   /// side effects and never prompt, so ordering among them is irrelevant. A
-  /// self-guarding read tool overrides this to opt back in — the `task` tool
-  /// does, because its gating happens on the *child's* tools, leaving the loop
-  /// with nothing to serialize. Without the override a model that emits N
-  /// `task` calls in one turn gets them run strictly one at a time, which
-  /// defeats the point of asking for parallel subagents.
+  /// self-guarding read tool overrides this to opt back in when its gating
+  /// leaves the loop nothing to serialize.
   bool get parallelSafe => approvalTier == ToolApprovalTier.read && !selfGuards;
 
   /// Explicit opt-in for execution after a complete tool-use block arrives,
@@ -406,7 +403,7 @@ abstract class HarnessTool {
   /// Only bounded, read-only operations with no external side effects may
   /// opt in. The loop still requires read tier, no effect classes, no
   /// self-guard, parallel safety and an uninterrupted prefix of safe calls.
-  /// Merely being parallel-safe (for example a subagent) is not sufficient.
+  /// Merely being parallel-safe is not sufficient.
   bool get speculativeReadSafe => false;
 
   /// Whether a script may call this tool through a [ToolReentry].

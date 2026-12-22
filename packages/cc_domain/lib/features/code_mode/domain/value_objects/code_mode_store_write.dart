@@ -36,7 +36,7 @@ class CodeModeStoreWrite {
 /// (which commits the batch) cannot disagree.
 ///
 /// Sizes are UTF-8 bytes. The total counts keys and values of one
-/// conversation and agent.
+/// conversation.
 // ignore: avoid_classes_with_only_static_members
 abstract final class CodeModeStoreRules {
   /// Why one write is refused, or null when it is acceptable on its own.
@@ -95,7 +95,7 @@ abstract final class CodeModeStoreRules {
     if (total > CodeModeLimits.maxStoreTotalBytes) {
       throw ValidationException(
         'Stored values would take $total bytes; the limit is '
-        '${CodeModeLimits.maxStoreTotalBytes} per conversation and agent.',
+        '${CodeModeLimits.maxStoreTotalBytes} per conversation.',
         code: 'code_mode_store_limit',
       );
     }

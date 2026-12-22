@@ -1,14 +1,12 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_turn.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/turn_findings_chip.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -21,24 +19,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _agent = Agent(
-  id: 'agent-1',
-  name: 'Architect',
-  title: 'Software Architect',
-  agentMdPath: '/path',
-  workspaceId: 'ws-1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2024),
-);
-
 Message _msg({String content = 'Answer here'}) => Message(
   id: 't1',
   spaceId: 'c1',
   conversationId: 'c1',
-  senderId: 'agent-1',
+  senderId: 'main',
   senderType: SenderType.agent,
   content: content,
   messageType: MessageType.agentTurn,
+  metadata: const {'modelLabel': 'Architect'},
   createdAt: DateTime(2024),
 );
 
@@ -67,7 +56,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -115,7 +103,6 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
             activeStreamRegistryProvider.overrideWithValue(
               ActiveStreamRegistry(),
             ),
@@ -169,6 +156,51 @@ void main() {
     );
   });
 
+  testWidgets('a turn that records no model reads as plain "Assistant"', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    // A row from before turns carried their model: the sender is an old id
+    // that happens to read as a handle, and still names nobody.
+    final old = Message(
+      id: 't-old',
+      spaceId: 'c1',
+      conversationId: 'c1',
+      senderId: 'reviewer',
+      senderType: SenderType.agent,
+      content: 'Answer here',
+      messageType: MessageType.agentTurn,
+      createdAt: DateTime(2024),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeStreamRegistryProvider.overrideWithValue(
+            ActiveStreamRegistry(),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: _wrap(AgentTurn(message: old, codeFont: 'monospace')),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Assistant'), findsOneWidget);
+    expect(find.textContaining('reviewer'), findsNothing);
+  });
+
   testWidgets('collapseHeader omits the name header but keeps the answer', (
     tester,
   ) async {
@@ -182,7 +214,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -217,17 +248,16 @@ void main() {
       id: 'run-1',
       spaceId: 'c1',
       conversationId: 'c1',
-      senderId: 'agent-1',
+      senderId: 'main',
       senderType: SenderType.agent,
       content: '',
       messageType: MessageType.agentTurn,
-      metadata: const {'agentName': 'Architect', 'streamComplete': false},
+      metadata: const {'modelLabel': 'Architect', 'streamComplete': false},
       createdAt: DateTime(2024),
     );
 
     AgentRunLog run(String id) => AgentRunLog(
       id: id,
-      agentId: 'agent-1',
       workspaceId: 'ws-1',
       conversationId: 'c1',
       startedAt: DateTime(2024),
@@ -238,7 +268,6 @@ void main() {
       WidgetTester tester,
       List<AgentRunLog> activeRuns, {
       Message? persisted,
-      bool agentUnavailable = false,
     }) async {
       tester.view.physicalSize = const Size(800, 400);
       tester.view.devicePixelRatio = 1.0;
@@ -250,9 +279,6 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            agentDetailProvider(
-              'agent-1',
-            ).overrideWith((ref) async => agentUnavailable ? null : _agent),
             messageDetailProvider(
               'run-1',
             ).overrideWith((ref) => Stream.value(persisted)),
@@ -315,18 +341,17 @@ void main() {
       await pumpWithRuns(
         tester,
         const [],
-        agentUnavailable: true,
         persisted: Message(
           id: 'run-1',
           spaceId: 'c1',
           conversationId: 'c1',
-          senderId: 'agent-1',
+          senderId: 'main',
           senderType: SenderType.agent,
           content: 'I need your answer before changing the older tests.',
           messageType: MessageType.agentTurn,
           createdAt: DateTime(2024),
           metadata: {
-            'agentName': 'Architect',
+            'modelLabel': 'Architect',
             'streamComplete': true,
             'outcome': 'interrupted',
             'segments': encodeTranscript([
@@ -363,7 +388,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -442,7 +466,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(registry),
         ],
         child: MaterialApp(
@@ -479,7 +502,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -527,7 +549,7 @@ void main() {
         'wakeReason': 'schedule',
         'wakeHeadline': 'Nightly check',
         'wakeRunId': 't1',
-        'wakeAgentId': 'agent-1',
+        'wakeHandle': 'main',
       },
       createdAt: DateTime(2024),
     );
@@ -535,7 +557,7 @@ void main() {
       id: 'rn-1',
       spaceId: 'c1',
       conversationId: 'c1',
-      senderId: 'agent-1',
+      senderId: 'main',
       senderType: SenderType.agent,
       content: 'Guard null input',
       messageType: MessageType.reviewNode,
@@ -554,7 +576,6 @@ void main() {
           activeWorkspaceIdProvider.overrideWith(
             () => _TestActiveWorkspaceNotifier('ws-1'),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
           activeStreamRegistryProvider.overrideWithValue(
             ActiveStreamRegistry(),
           ),
@@ -618,11 +639,11 @@ class _LiveFlushHostState extends State<_LiveFlushHost> {
         id: 't1',
         spaceId: 'c1',
         conversationId: 'c1',
-        senderId: 'agent-1',
+        senderId: 'main',
         senderType: SenderType.agent,
         content: content,
         messageType: MessageType.agentTurn,
-        metadata: const {'agentName': 'Architect', 'streamComplete': false},
+        metadata: const {'modelLabel': 'Architect', 'streamComplete': false},
         createdAt: DateTime(2024),
       ),
       codeFont: font,

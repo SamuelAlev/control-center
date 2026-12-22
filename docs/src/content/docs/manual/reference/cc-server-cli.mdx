@@ -52,11 +52,11 @@ Secrets marked **`.env` only** cause exit `78` if exported in the process enviro
 Defaults: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Kept `0700`.
 
 - **Core:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **Per workspace (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(rebuilt)*, `cache.db` *(rebuilt)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **Per workspace (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(rebuilt)*, `cache.db` *(rebuilt)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## Backup, export, and import
 
-All backups use live SQLite `VACUUM INTO` and contain **databases only, unencrypted** (never `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, or `meetings/`).
+All backups use live SQLite `VACUUM INTO` and contain **databases only, unencrypted** (never `secrets.json`, `blobs/`, `skills/`, `chat_credentials/`, or `meetings/`).
 
 | Artifact | Path | Ops (desktop/web only; phone blocked) |
 | --- | --- | --- |

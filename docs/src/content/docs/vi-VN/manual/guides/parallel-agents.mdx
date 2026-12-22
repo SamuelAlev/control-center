@@ -1,71 +1,94 @@
 ---
-title: Chạy agent song song và cùng nhau
-description: Tránh xung đột tệp bằng các space riêng biệt, để agent hỏi và giao việc cho nhau, hoặc điều khiển các worker nền bằng /vibe.
+title: Làm việc với hội thoại con và các Space song song
+description: Chia công việc qua các Space, để agent của một hội thoại khởi tạo các hội thoại con, theo dõi tin nhắn và báo cáo của chúng, viết vào chúng, và dừng hoặc đóng chúng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Vì mỗi space có một bản sao và nhánh riêng của các kho mã của bạn, **space là đơn vị cô lập**, không phải agent.
-
-- **Các space khác nhau** = các bản checkout và nhánh riêng (an toàn cho các chỉnh sửa song song).
-- **Cùng một space** = dùng chung checkout và nhánh (tốt để cộng tác, ví dụ một agent chỉnh sửa trong khi agent khác xem xét; các lần ghi đồng thời vào cùng một tệp sẽ ghi đè lên nhau).
+Mỗi Space có bản sao và nhánh riêng của các kho mã của bạn, nên **Space là đơn vị cô lập**. Trong một Space, agent của một hội thoại có thể giao các phần của tác vụ cho các **hội thoại con** chạy song song bên cạnh nó trên cùng một bản checkout. Hội thoại con là một hội thoại thông thường với agent, tác vụ, mô hình và lịch sử riêng; nó hiển thị lồng bên dưới hội thoại đã khởi tạo nó.
 
 ## Chọn mẫu phù hợp
 
 | Mục tiêu | Dùng |
 | --- | --- |
 | Các tác vụ lập trình độc lập chạy cùng lúc | **Các space riêng biệt**, mỗi tác vụ một space |
-| Hai agent cùng thảo luận, hoặc chỉnh sửa và xem xét một thay đổi | **Một space**, `@`-mention cả hai |
-| Một agent điều phối nhiều tác vụ con song song | **Chế độ vibe** (`/vibe`) |
-| Quy trình phân nhánh cố định (ví dụ xem xét PR) | Một [pipeline](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/) hoặc [điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/) |
+| Một tác vụ có các phần có thể chạy song song (nghiên cứu, chỉnh sửa theo từng gói, ý kiến thứ hai) | **Hội thoại con**, do agent của một hội thoại khởi tạo |
+| Hai chủ đề trên cùng một bản checkout | **Hai hội thoại** trong một Space (ghi đồng thời vào cùng một tệp sẽ ghi đè lên nhau) |
+| Một agent chỉ chia việc và theo dõi nó | Một hội thoại ở chế độ **Điều phối** |
+| Một phân nhánh cố định mà bạn chạy lặp đi lặp lại | Một [pipeline](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/) |
 
-Theo dõi mọi thứ đang chạy trong không gian làm việc tại **Quan sát → Trực tiếp**, nơi bạn có thể kiểm tra bản ghi hội thoại và dừng từng lần chạy riêng lẻ.
+Xung đột giữa các space xuất hiện như xung đột hợp nhất Git thông thường khi PR thứ hai được hợp nhất. Hãy kiểm tra một thay đổi chạm tới những gì bằng [đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/#tìm-kiếm-mã-bằng-đồ-thị-mã) trước khi chia nó.
 
-### Tránh xung đột khi hợp nhất
+## Yêu cầu hội thoại con
 
-Giao cho mỗi agent một phạm vi mô-đun hoặc tệp riêng biệt, và kiểm tra các phụ thuộc với [đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/#tìm-kiếm-mã-bằng-đồ-thị-mã) trước. Các xung đột giữa các space sẽ hiện ra như xung đột hợp nhất Git thông thường khi hợp nhất PR thứ hai.
+Nói cách chia công việc, và agent sẽ gọi `spawn_agent` một lần cho mỗi phần:
 
-## Để các agent hỏi và giao việc cho nhau
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agent không cần liên tục hỏi lại hay ngồi chờ đồng đội. Khi một agent cần trợ giúp, nó gọi:
+Mỗi hội thoại con nhận được:
 
-- **`ask_agent`:** chờ phản hồi (mặc định 600 giây, tối đa 1.800 giây) hoặc chạy **ở nền**. Khi xong (hoặc thất bại, hết hạn sau 24 giờ), agent hỏi sẽ được đánh thức một lần với kết quả.
-- **`consult_agent`:** thêm chuyên gia phù hợp nhất theo kỹ năng vào space và gửi một bản tóm tắt yêu cầu.
-- **`request_peer_review`:** yêu cầu ý kiến thứ hai về một phát hiện khi xem xét.
-- **`send_to_agent`:** gửi một tin nhắn một chiều.
-- **`delegate_task`:** tạo một phiếu con được theo dõi, gán cho agent khác, và đánh thức bên giao việc khi phiếu này hoàn tất.
-- **`agent_activity`:** xem agent khác đang làm gì mà không đánh thức nó.
+- một **tiêu đề** (`Scout the callers`, `Migrate billing`), duy nhất trong số các hội thoại con của cùng một hội thoại;
+- **tác vụ** của nó, do agent đã khởi tạo viết để hội thoại con không cần gì khác để bắt đầu;
+- một **mô hình** và **mức suy luận**, mặc định là của hội thoại cha trừ khi agent chỉ định một mô hình khác (`list_models` cho biết không gian làm việc có thể chạy những gì);
+- các kỹ năng mà agent chọn, và tùy chọn các công cụ **chỉ đọc**.
 
-Xem và hủy các câu hỏi đang chờ trong mục **Chung → Yêu cầu** của cuộc hội thoại (**Hủy yêu cầu** ngăn việc đánh thức bên hỏi; nó không dừng lần chạy của bên trả lời).
+Một hội thoại con làm việc trên cùng bản checkout và nhánh với hội thoại cha, hành động cho cùng một người, và không bao giờ có nhiều công cụ hơn cha của nó. Hãy cho mỗi hội thoại con các tệp riêng, hoặc đặt nó chỉ đọc, để chúng không ghi đè lên nhau.
 
-**Giới hạn do máy chủ thực thi:**
+Ở chế độ **Điều phối**, agent tự nó không chỉnh sửa gì: nó chia công việc thành các hội thoại con, theo dõi chúng và báo cáo lại cho bạn. Các hội thoại con của nó chỉnh sửa như bình thường.
+
+## Theo dõi công việc
+
+- **Trong thanh bên:** hội thoại con nằm dưới hội thoại cha, thụt lề, mỗi cái có một vòng quay khi đang chạy và số chưa đọc riêng. Hội thoại con đã dừng sẽ mờ đi. Thu gọn một hội thoại để ẩn các hội thoại con của nó; một hội thoại đã thu gọn sẽ cho biết có bao nhiêu hội thoại con đang chạy.
+- **Trong luồng của cha:** các tin nhắn giữa hai bên hiển thị dưới dạng các hàng gọn (từ ai, đến ai, và loại: **Câu hỏi**, **Trả lời**, **Tiến độ** hoặc **Báo cáo**), được gọi tên theo tiêu đề hội thoại. Nhấn vào tiêu đề của đầu bên kia để mở nó.
+- **Trong mục Agent** của bảng **Chung** của một hội thoại: agent riêng của hội thoại, rồi đến các hội thoại con trực tiếp của nó với trạng thái (đang chạy, đang xếp hàng, đang chờ, bị giữ, nhàn rỗi hoặc đã dừng), mô hình, mức suy luận và tác vụ. Tiêu đề tab của một hội thoại con hiển thị cùng trạng thái đó và lý do nó phải chờ. Trên điện thoại, màn hình tiến độ của hội thoại liệt kê chúng theo cách tương tự. Nhấn vào một hội thoại con để mở nó trong tab riêng.
+- **Trên [trang Lần chạy](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#tìm-một-lần-chạy):** mỗi lần chạy được gắn nhãn bằng đường dẫn hội thoại của nó, chẳng hạn `Release prep › Scout the callers`. Lọc để xem các hội thoại con của một hội thoại.
+
+Khi agent của một hội thoại con hoàn tất công việc mà cha đã giao, câu trả lời cuối của nó đến cha dưới dạng một **Báo cáo** và đánh thức agent của cha. Hội thoại con gửi các câu hỏi của nó cho cha.
+
+Một tin nhắn gửi đến hội thoại con chỉ được tính là đã chuyển đến khi một trong các lần chạy của nó nhận lấy. Cho đến lúc đó, hội thoại con hiển thị lý do:
+
+- **Đang xếp hàng:** hội thoại cha của nó đã chạy bốn hội thoại con; nó sẽ bắt đầu khi một trong số đó kết thúc.
+- **Đang chờ:** lần chạy của nó đang chờ một thứ sẽ tự được gỡ hoặc hết hạn, chẳng hạn ngân sách không gian làm việc, việc một người tiếp quản worktree hoặc giới hạn tốc độ. Lý do hiển thị bên dưới trạng thái của nó.
+- **Bị giữ:** một người đã dừng nó, và không có gì chạy cho đến khi ai đó viết tin nhắn vào đó hoặc tiếp tục công việc đang bị giữ của nó.
+
+Nếu lần chạy đầu tiên của một hội thoại con, hoặc một tin nhắn gửi đến nó, kết thúc mà không có lần chạy nào (đã hết hạn hoặc bị từ chối), hội thoại con vẫn ở trạng thái nhàn rỗi và hội thoại cha của nó nhận được một báo cáo nói rằng nó chưa bắt đầu hoặc chưa đọc tin nhắn.
+
+## Viết trong một hội thoại con
+
+Hội thoại con mở ra như một tab trò chuyện thông thường. Tiêu đề của nó hiển thị tiêu đề của cha (nhấn vào để mở cha), tác vụ của hội thoại con được ghim ở trên cùng, và **Đóng**. Bạn có thể viết trong đó, thử lại một lượt thất bại, đổi mô hình và đổi tên nó. Nó luôn ở chế độ Agent. Một lần chạy bạn bắt đầu trong hội thoại con sẽ không gửi báo cáo về cha: bạn đang trò chuyện với hội thoại con.
+
+## Dừng hoặc đóng một hội thoại con
+
+- **Dừng lần chạy của nó:** nhấn **Dừng** ở hàng của nó trong mục **Agent**, hoặc nút dừng trong tab của nó. Lần chạy kết thúc và hội thoại con vẫn mở; nó chờ cho đến khi ai đó viết trong đó.
+- **Đóng nó:** nhấn **Đóng** trong tiêu đề tab của nó. Lần chạy của nó dừng, các lượt đánh thức đang chờ bị hủy và cha không còn có thể viết vào nó. Viết vào nó sau đó sẽ mở lại nó, miễn là gốc còn chỗ cho một hội thoại con khác.
+- **Mọi thứ bên dưới một hội thoại:** dừng lần chạy của cha. Các lần chạy của mọi hội thoại con đang chạy hoặc đang xếp hàng bên dưới cũng dừng; các hội thoại con vẫn còn, nhàn rỗi, với những gì chúng biết. Không gì đánh thức chúng lại cho đến khi bạn viết vào chúng.
+
+Một hội thoại con được lưu trữ cùng với hội thoại ở đầu cây của nó, không bao giờ riêng lẻ. Lưu trữ cả cây, hoặc không gian của nó, sẽ dừng mọi lần chạy trong đó (trang Lần chạy hiển thị **Đã dừng: hội thoại của nó đã được lưu trữ**, không phải một lỗi).
+
+## Giới hạn
+
+Máy chủ thực thi các giới hạn sau:
 
 | Giới hạn | Giá trị |
 | --- | --- |
-| Độ sâu chuỗi tối đa cho các yêu cầu/giao việc | 3 |
-| Số câu hỏi đang chờ trên mỗi agent hỏi / agent đích | 10 / 20 |
-| Tin nhắn giữa một cặp agent bất kỳ | 10 tin mỗi phút |
-
-Việc giao việc cũng chặn các vòng lặp và không bao giờ cấp nhiều mức tự chủ hoặc ngân sách hơn mức mà agent giao việc đang có.
-
-## Điều khiển worker nền (`/vibe`)
-
-Trong **chế độ vibe** (chỉ với bộ điều hợp tích hợp), agent của cuộc hội thoại trở thành một **đạo diễn** với các công cụ chỉ đọc cùng năm động từ điều khiển worker. Đạo diễn viết các bản tóm tắt yêu cầu và kiểm tra các tệp đã thay đổi, trong khi tối đa **8 worker nền** thực hiện việc chỉnh sửa.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Worker bắt đầu không có lịch sử cuộc hội thoại, vì vậy bản tóm tắt yêu cầu tốt phải nêu rõ tệp, lệnh cụ thể và thế nào là "xong". Worker kết thúc khi lần chạy kết thúc và tuân theo cùng guardrail cũng như các lời nhắc phê duyệt. Với các bước tuần tự phụ thuộc lẫn nhau, hãy dùng [pipeline](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/) hoặc [Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/) thay thế.
+| Độ lồng nhau | Một hội thoại khởi tạo các hội thoại con; một hội thoại con có thể khởi tạo thêm các hội thoại con nữa, nhưng không sâu hơn |
+| Hội thoại con đang mở | 8 cho mỗi cây chưa được đóng |
+| Chạy cùng lúc | 4 cho mỗi cha; phần còn lại xếp hàng |
+| Độ dài tin nhắn | 16.384 ký tự |
+| Tin nhắn giữa hai hội thoại | 10 mỗi phút |
+| Tin nhắn trong một cây | 100 giữa một tin nhắn của người trong bất kỳ hội thoại nào của cây và tin nhắn kế tiếp |
 
 ## Hướng dẫn liên quan
 
+- [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)
 - [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
 - [Lịch và lượt đánh thức theo sự kiện](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)
-- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Chi phí, quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 
 ## Khái niệm liên quan
 
 - [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
-- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/)

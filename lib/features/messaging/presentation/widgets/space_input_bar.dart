@@ -1,6 +1,6 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/conversation_run_settings_chip.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/messaging_mention_sources.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/messaging_slash_commands.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/space_message_composer.dart';
@@ -8,8 +8,9 @@ import 'package:control_center/features/messaging/presentation/widgets/composer/
 import 'package:control_center/features/messaging/presentation/widgets/mode_dropdown.dart';
 import 'package:control_center/features/messaging/presentation/widgets/mode_enforcement_badge.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/composer_command_refusal.dart';
-import 'package:control_center/features/messaging/providers/conversation_agent_gate.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/features/messaging/providers/space_composer_draft_provider.dart';
@@ -20,7 +21,6 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/composer/composer_draft.dart';
-import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -111,12 +111,23 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
       _draft = draft;
       draft.controller.addListener(_onDraftChanged);
     }
+    final isChild =
+        ref
+            .watch(
+              spaceConversationProvider((
+                spaceId: spaceId,
+                conversationId: conversationId,
+              )),
+            )
+            ?.isChild ??
+        false;
     final sources = [
       ...buildMessagingMentionSources(
         ref,
         workspaceId,
         spaceId: spaceId,
         commandHints: workCommandHints(l10n),
+        omitCommands: isChild ? childOmittedCommands : const {},
       ),
       // /loop and /schedule go on, in the same list, to when they fire and
       // their limits.
@@ -191,15 +202,11 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
     );
     final steeringAttached = steeringQueued || sendsParked;
 
-    // Only an agent answers a message, so a conversation with none in it
-    // starts nothing until one is mentioned (which adds it). Unknown while the
-    // participants load: the composer must not claim an empty room it has not
-    // seen yet.
-    final needsAgent =
-        ref
-            .watch(spaceParticipantsProvider(spaceId))
-            .whenOrNull(data: (participants) => !spaceHasAgent(participants)) ??
-        false;
+    final settingsKey = (
+      workspaceId: ref.requireWorkspaceId(),
+      spaceId: spaceId,
+      conversationId: conversationId,
+    );
 
     return SpaceMessageComposer(
       key: ObjectKey(draft),
@@ -213,12 +220,11 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
       // turn — the hint says what Enter will do.
       hint: activeRunIds.isNotEmpty
           ? l10n.messageQueueHint
-          : needsAgent
-          ? l10n.conversationNeedsAgent
           : l10n.messagePlaceholder,
       // A /goal, /loop or /schedule the server could not read either stays
       // in the draft; the composer's command strip says what it needs.
       submitGuard: (submission) =>
+          childCommandAllowed(context, isChild, submission.text) &&
           ref
               .read(
                 composerCommandRefusalProvider((
@@ -227,7 +233,12 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
                 )).notifier,
               )
               .check(submission.text) &&
-          (!needsAgent || _reachesAnAgent(submission, workspaceId)),
+          runSettingsReadyForSend(
+            context: context,
+            ref: ref,
+            key: settingsKey,
+            text: submission.text,
+          ),
       minLines: 2,
       maxInputHeight: widget.maxInputHeight,
       history: historyAsync.value,
@@ -235,26 +246,33 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
       // Shift+Tab toggles plan mode (PRD 17 §8). It flips this conversation's
       // mode — the authority every enforcement layer reads — rather than
       // typing a `/plan ` prefix, which the server never saw.
-      onPlanToggle: () =>
-          setMode(currentMode == Mode.plan ? Mode.chat : Mode.plan),
+      onPlanToggle: isChild
+          ? null
+          : () => setMode(currentMode == Mode.plan ? Mode.chat : Mode.plan),
       isBusy: activeRunIds.isNotEmpty,
       onStop: activeRunIds.isEmpty
           ? null
           : () => _handleStop(ref, activeRunIds),
-      // The mode selector states a guarantee; the badge beside it discloses when
-      // the space's adapter cannot keep it (PRD 24 §3). It renders nothing on
-      // the common path, so the toolbar is unchanged for chat mode and for a
-      // fully-enforcing adapter.
+      // The mode selector states a guarantee; the badge beside it discloses
+      // when an adapter of the conversation cannot keep it (PRD 24 §3). The
+      // chip says which model the next run starts on.
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: ModeDropdown(
-              currentMode: currentMode,
-              onChanged: setMode,
+          // A child conversation keeps the mode its parent started it in.
+          if (!isChild) ...[
+            Flexible(
+              child: ModeDropdown(currentMode: currentMode, onChanged: setMode),
             ),
+            ModeEnforcementBadge(
+              settingsKey: settingsKey,
+              currentMode: currentMode,
+            ),
+          ],
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: ConversationRunSettingsChip(settingsKey: settingsKey),
           ),
-          ModeEnforcementBadge(spaceId: spaceId, currentMode: currentMode),
         ],
       ),
       onSubmit: (submission) => submitSpaceComposer(
@@ -265,22 +283,6 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
         submission: submission,
       ),
     );
-  }
-
-  /// Whether [submission] brings an agent into this agent-less conversation;
-  /// says why not, keeping the draft, when it does not.
-  bool _reachesAnAgent(ComposerSubmission submission, String? workspaceId) {
-    final roster = workspaceId == null
-        ? null
-        : ref.read(workspaceAgentsProvider(workspaceId)).value;
-    if (submissionReachesAnAgent(submission, roster: roster ?? const [])) {
-      return true;
-    }
-    CcToastScope.maybeOf(context)?.show(
-      AppLocalizations.of(context).conversationNeedsAgent,
-      variant: CcToastVariant.warning,
-    );
-    return false;
   }
 
   /// Stops every agent currently working in this space. Multi-agent rooms can

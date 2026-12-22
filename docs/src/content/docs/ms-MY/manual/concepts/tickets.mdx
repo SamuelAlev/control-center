@@ -1,48 +1,48 @@
 ---
-title: Tiket, pipeline, dan orkestrasi
-description: Cara kerja mengalir daripada tiket tunggal dan perwakilan ejen yang dikawal, kepada pipeline DAG yang boleh diulang dan orkestrasi seluruh pasukan yang diluluskan.
+title: Tiket, pipeline, dan perbualan anak
+description: Cara kerja mengalir daripada tiket tunggal yang dimulakan dengan AI, melalui perbualan anak yang membahagikan satu tugasan, kepada pipeline DAG yang boleh diulang.
 slug: ms-MY/manual-pengguna/konsep/tiket
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center menawarkan tiga cara untuk menyusun kerja, bergantung pada kejelasan langkah:
 
 | Apabila anda mahu…                                         | Gunakan                                                       |
 | --- | --- |
-| Jejak satu tugasan atau serahkan kepada satu ejen | **Tiket** (dan mesej dalam ruang) |
+| Jejak satu tugasan atau serahkan kepada ejen | **Tiket** (dan mesej dalam ruang) |
 | Jalankan proses yang anda sudah tahu, sama setiap kali | **Pipeline** |
-| Nyatakan matlamat besar dan biarkan pasukan mencadangkan rancangan | **Orkestrasi** |
+| Nyatakan matlamat besar dan biarkan ejen membahagikannya dan mengikuti bahagian-bahagiannya | Mod **Orkestrakan** dan perbualan anak |
 
-## Tiket dan perwakilan
+## Tiket dan Mula dengan AI
 
-**Tiket** merekodkan kerja (tajuk, status, pemilik, keutamaan, pautan, hierarki), bukan pelaksanaan. Menugaskan tiket kepada ejen merekodkan pemilikan tanpa memulakan larian. (Menugaskan kepada **pasukan** mencetuskan panggilan bangun untuk ketuanya, dan pencetus pipeline **Tiket ditugaskan** boleh bermula secara automatik.)
+**Tiket** merekodkan kerja (tajuk, status, pemilik, keutamaan, pautan, hierarki), bukan pelaksanaan. Tiket ditugaskan kepada orang. **Mula dengan AI** membuka perbualan dalam ruang tiket itu, pada model lalai ruang kerja, yang ejennya mengerjakan tiket itu; tiket itu menyimpan pautan ke perbualan tersebut, jadi permulaan kedua akan membukanya sebaliknya. Pencetus pipeline **Tiket ditugaskan** juga boleh memulakan kerja secara automatik.
 
-- **Cermin + tindihan:** bagi pengesan yang disegerakkan seperti Linear, vendor memiliki *cermin* (tajuk, penerangan, keutamaan, status, label, URL); Control Center memiliki *tindihan* (tugasan, perwakilan, pautan ruang, induk, projek, PR yang dipautkan). Pemadaman hanya tempatan, jadi tiket yang disegerakkan boleh muncul semula pada penyegerakan berikutnya.
+- **Cermin + tindihan:** bagi pengesan yang disegerakkan seperti Linear, vendor memiliki *cermin* (tajuk, penerangan, keutamaan, status, label, URL); Control Center memiliki *tindihan* (penerima tugasan, pautan ruang dan perbualan, induk, projek, PR yang dipautkan). Pemadaman hanya tempatan, jadi tiket yang disegerakkan boleh muncul semula pada penyegerakan berikutnya.
 - **Garis panduan kitaran hayat:** ejen mesti mengikut `backlog → open → inProgress → inReview → done` (serta `blocked`, `failed`, `cancelled`). Manusia boleh memilih mana-mana status secara bebas, termasuk membuka semula tiket yang telah selesai.
-- **Perwakilan terkawal:** `delegate_task`, `delegate_ticket`, dan `ask_agent` menjalankan semakan di sebelah pelayan: kedalaman rantai maksimum **3**, tiada kitaran, autonomi wakil ≤ autonomi pewakil, dan sampul belanjawan dikongsi. Apabila tiket anak selesai, ejen yang mewakilkan menerima panggilan bangun.
+- **Membahagikan kerja:** dalam perbualan tiket, ejen menyerahkan bahagian kepada [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/), yang melaporkan kembali apabila siap. Had pelayan mengehadkan kedalaman, bilangan dan kadar mesej.
 
 ## Pipeline (aliran kerja boleh diulang)
 
 **Pipeline** ialah graf langkah yang disimpan; **larian** ialah satu pelaksanaan dengan keadaan kongsi, kos, dan kebolehsambungan semula merentasi permulaan semula pelayan.
 
 - **Jenis langkah berbanding badan:** *jenis* mengawal penjadualan (selepas semua berjaya, selepas semua selesai, atau pada cawangan penghala); *badan* ialah kerja itu (arahan ejen, skrip bash, ulasan PR, get kelulusan, matlamat).
+- **Ejen berada dalam pipeline:** nod **Ejen** memegang arahan, model dan usaha, dan senarai kemahiran. Langkah yang menjalankan ejen memautkan satu atau lebih nod Ejen, mentakrifkan nodnya sendiri, atau kedua-duanya; tiada apa yang menunjuk ke luar pipeline.
 - **Bilik & keadaan:** langkah **Open conversation** mencipta satu checkout kongsi untuk langkah ejen hiliran (setiap langkah mendapat perbualan bernama sendiri). Langkah berkongsi data melalui satu beg keadaan kongsi menggunakan placeholder `{{key}}` dan pengurang, bukan memanggil satu sama lain secara langsung.
 - **Pencetus:** manual, jadual, webhook, atau 24 peristiwa domain. Pencetus bukan manual berjalan tanpa orang, jadi mengaktifkannya biasanya memerlukan pentadbir ruang kerja. Lapan daripada 14 pipeline terbina dalam dihantar dalam keadaan dimatikan — **suis pipeline, bukan pencetus, yang menghidupkannya**.
 - **Terbina dalam:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup`, dan `skill_analysis` sentiasa dihidupkan; `workspace_backup` dihidupkan secara lalai; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest` dihantar dalam keadaan dimatikan.
-- **Pelindung kegagalan:** langkah yang digantung lebih 24 jam (kecuali kelulusan orkestrasi dan matlamat) serta langkah bukan idempoten yang terganggu oleh permulaan semula akan gagal dan bukannya dijalankan semula secara membuta tuli. Percubaan semula menggunakan backoff linear atau eksponen sebelum `continueOnFail` digunakan.
+- **Pelindung kegagalan:** langkah yang digantung lebih 24 jam (kecuali matlamat) dan langkah bukan idempoten yang terganggu oleh permulaan semula gagal dan bukannya dijalankan semula secara membuta tuli. Percubaan semula menggunakan backoff linear atau eksponen sebelum `continueOnFail` digunakan.
 
-## Orkestrasi (rancang sekali, jalankan secara deterministik)
+## Mod Orkestrakan (bahagi, ikut, laporkan)
 
-Apabila anda memberi orkestrator (biasanya `ceo`) matlamat besar, ia mengembalikan cadangan berstruktur: **matlamat** yang dinyatakan semula, **peranan** (sedia ada atau pengambilan baharu), **DAG sub-tiket**, **penyelidikan/perbincangan** secara pilihan, **sintesis**, dan **bajet**, dilabuhkan pada tiket induk dan ruang kongsi.
+Apabila anda memberi perbualan dalam mod **Orkestrakan** satu matlamat besar, ejennya tidak menyunting apa-apa sendiri: ia membahagikan kerja kepada [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/), setiap satu dengan tajuk dan tugasan yang berdiri sendiri, mengikutinya apabila ia melaporkan kembali, menyemak apa yang diterima dan melaporkan kepada anda. Anak-anaknya menyunting seperti biasa, pada checkout yang sama. Apa yang boleh dimulakannya terikat oleh had yang sama seperti mana-mana perbualan anak, oleh pagar pengaman anda (memulakan larian boleh meminta kelulusan) dan oleh bajet ruang kerja.
 
-- **Ejen merancang, manusia meluluskan:** tiada alat ejen untuk meluluskan rancangan. Setelah diluluskan dalam Studio Pelan, fungsi deterministik menukarnya kepada pipeline sebenar (sifar panggilan LLM), mengambil peranan baharu ke dalam **pasukan**, memfailkan tiket induk di bawah **projek**, dan memulakan larian yang bertindak sebagai anda.
-- **Had belanjawan:** sebelum setiap langkah baharu, pelayan menyemak perbelanjaan terhadap bajet. Pada had, larian ditahan (langkah yang sedang berjalan selesai) sehingga pemohon mengklik **Naikkan had**.
+Bagi proses yang anda jalankan dengan cara yang sama setiap kali, simpan sebagai pipeline. Larian pipeline boleh membawa **had kos setiap larian**: pada had itu larian ditahan (langkah yang sedang berjalan selesai) sehingga pemohon atau pentadbir ruang kerja mengklik **Naikkan had**.
 
 ## Panduan berkaitan
 
 - [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 - [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
-- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 
 ## Konsep berkaitan
 

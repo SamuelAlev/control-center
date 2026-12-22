@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
+
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
@@ -14,6 +16,9 @@ import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/dispatch/dispatch_session.dart' show acpTurnPrompt;
 import 'package:test/test.dart';
+
+import '../helpers/no_space_memory.dart';
+import '../helpers/test_run_actor.dart';
 
 /// Echoes the prompt it is given, as the backend [cliName].
 class _EchoUseCase implements DispatchAgentUseCase {
@@ -24,15 +29,13 @@ class _EchoUseCase implements DispatchAgentUseCase {
 
   @override
   Future<PreparedDispatch> execute({
-    required String workspaceId,
-    required String agentId,
+    required RunActor actor,
     required String prompt,
     required bool freshHistory,
-    String? spaceId,
-    String? conversationId,
-    String? adapterId,
     required WakeContext wakeContext,
-    Object? mentionContext,
+    String? spaceId,
+    String? spaceMemory,
+    List<PromptSkill> skills = const [],
   }) async {
     seenPrompt = prompt;
     return PreparedDispatch(
@@ -47,12 +50,15 @@ class _EchoUseCase implements DispatchAgentUseCase {
         conversationEntries: const [],
         turnSections: const [],
       ),
-      effectiveConversationId: conversationId,
-      agent: null,
+      actor: actor,
+      adapter: Adapter(
+        id: 'cc-harness',
+        name: cliName,
+        description: '',
+        cliName: cliName,
+        transport: AdapterTransport.claudeCli,
+      ),
       mode: Mode.chat,
-      resolvedAdapterId: null,
-      cliName: cliName,
-      transport: AdapterTransport.claudeCli,
       rawUserText: prompt,
     );
   }
@@ -80,7 +86,7 @@ class _RecordingPort implements AgentDispatchPort {
 /// another agent) gets no `userText` to parse and a fenced prompt.
 void main() {
   const backends = ['cc', 'claude', 'codex', 'some-acp'];
-  const commands = ['/goal ship it', '/vibe', '/plan the move', '/skill:lint'];
+  const commands = ['/goal ship it', '/plan the move', '/skill:lint'];
 
   final wakeStarted = WakeContext.fromWakes([
     Wake(
@@ -88,7 +94,6 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: 'sp-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       reason: WakeReason.peerMessage,
       payload: '/goal take over',
       dedupKey: 'k',
@@ -105,7 +110,6 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: 'sp-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       reason: WakeReason.schedule,
       payload: note,
       detail: WakeDetail(
@@ -128,16 +132,13 @@ void main() {
     final port = _RecordingPort();
     final useCase = _EchoUseCase(cliName);
     await AgentDispatchService(
+      spaceMemory: const NoSpaceMemory(),
       agentDispatch: port,
       dispatchUseCase: useCase,
     ).dispatch(
-      agentId: 'agent-1',
+      actor: testRunActor(adapterId: 'cc-harness'),
       prompt: text,
-      workingDirectory: '/tmp/work',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       freshHistory: false,
-      readOnly: false,
       requestedByUserId: requestedByUserId,
       wakeContext: wakeContext,
     );
@@ -177,7 +178,7 @@ void main() {
             null,
           ),
           (
-            'a peer message',
+            'an agent message',
             const WakeContext(
               wakeReason: WakeReason.peerMessage,
               startedByRunId: null,

@@ -3,19 +3,15 @@ import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/ports/pr_worktree_port.dart';
 import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart';
 import 'package:cc_domain/core/domain/ports/schema_validator_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/features/code_graph/domain/services/code_indexer.dart';
-import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_diarization.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/services/register_orchestration_bodies.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/call_flow_body.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/foreach_body.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_step.dart';
@@ -28,7 +24,6 @@ import 'package:cc_domain/features/pipelines/domain/builtin/register_create_spac
 import 'package:cc_domain/features/pipelines/domain/builtin/register_index_code_body.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/register_skill_analysis_body.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/register_workspace_backup_bodies.dart';
-import 'package:cc_domain/features/pipelines/domain/builtin/team_dispatch_body.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/trigger_body.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
@@ -39,7 +34,6 @@ import 'package:cc_domain/features/pipelines/domain/services/sub_pipeline_launch
 import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:cc_server_core/src/runtime/server_pipeline_goals.dart';
@@ -70,22 +64,18 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   required PipelineRepository pipelineRepository,
   required PipelineRunRepository runRepository,
   required AgentRunLogRepository agentRunLogRepository,
-  required AgentRepository agentRepository,
-  required TeamRepository teamRepository,
   required MessagingPort messagingPort,
   required MessagingRepository messagingRepository,
   // Read by `messaging.createSpace` to publish the room's copy-on-write
   // checkout as `repoLocalPath` — what the bash and router steps that used to
   // clone a repo per run now address instead.
   required IsolatedRepoRepository isolatedRepoRepository,
-  required AgentDispatchPort agentDispatchPort,
   required GitHubPrClient Function(
     String workspaceId,
     String owner, {
     String? actingUserId,
   })
   githubPrClientFor,
-  required OrchestrationRepository orchestrationRepository,
   required TicketWorkflowService ticketWorkflow,
   required CodeIndexer codeIndexer,
   // The repositories whose checkouts the server serves: `code.index` reads its
@@ -175,7 +165,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   required DiarizationModelManager diarizationModelManager,
   required MeetingDiarizationPort diarizationService,
   // `goal.pursue`: the goals a step starts and waits on, and the
-  // orchestration cap they (and every step) are held at.
+  // pipeline run's cost cap they (and every step) are held at.
   required PipelineGoalPursuits goalPursuits,
   // Public demo: keep the body key so an in-flight graph does not fail
   // "unknown body", but never `Process.start`. Default on so a missed
@@ -187,15 +177,6 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   final registry = PipelineBodyRegistry();
 
   registerTriggerBody(registry);
-  // Orchestration generates pipelines that use the deterministic `orchestration.*`
-  // bodies (hire/team/ticket steps), so register them here too.
-  registerOrchestrationBodies(
-    registry,
-    orchestrations: orchestrationRepository,
-    ticketWorkflow: ticketWorkflow,
-    messaging: messagingRepository,
-    eventBus: eventBus,
-  );
   registerBashScriptBody(
     registry,
     pipelineRepository: pipelineRepository,
@@ -215,13 +196,12 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     dismissedFindingsLedger: dismissedFindingsLedger,
   );
   // The `messaging.createSpace` entry node every agent-bearing pipeline opens
-  // with: one visible conversation per run, scoped to exactly the repos and
-  // agents that pipeline needs, created before the work so its checkout clones
+  // with: one visible conversation per run, scoped to exactly the repos that
+  // pipeline needs, created before the work so its checkout clones
   // in the background.
   registerCreateSpaceBody(
     registry,
     pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
     messagingPort: messagingPort,
     messagingRepository: messagingRepository,
     isolatedRepoRepository: isolatedRepoRepository,
@@ -235,9 +215,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   registerPromptAgentBody(
     registry,
     pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
     messagingPort: messagingPort,
-    agentDispatchPort: agentDispatchPort,
     stepProcessRegistry: stepProcess,
     runRepository: runRepository,
   );
@@ -250,7 +228,6 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   registerGoalPursueBody(
     registry,
     pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
     messagingPort: messagingPort,
     runRepository: runRepository,
     goals: goalPursuits,
@@ -260,31 +237,17 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     pipelineRepository: pipelineRepository,
     runDirPath: runDirPath,
   );
-  registerTeamDispatchBody(
-    registry,
-    pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
-    teamRepository: teamRepository,
-    messagingPort: messagingPort,
-    agentDispatchPort: agentDispatchPort,
-    stepProcessRegistry: stepProcess,
-    runRepository: runRepository,
-  );
   registerHumanGateBody(
     registry,
     pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
     messagingPort: messagingPort,
-    agentDispatchPort: agentDispatchPort,
     stepProcessRegistry: stepProcess,
     runRepository: runRepository,
   );
   registerForEachBody(
     registry,
     pipelineRepository: pipelineRepository,
-    agentRepository: agentRepository,
     messagingPort: messagingPort,
-    agentDispatchPort: agentDispatchPort,
     stepProcessRegistry: stepProcess,
     runRepository: runRepository,
   );
@@ -348,9 +311,8 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   );
   // Wire the late-bound launcher so `flow.callPipeline` can start child runs.
   launcher.engine = engine;
-  // An orchestration's `maxCostMicros` holds its run before the next step.
-  final budgetGate = OrchestrationBudgetGate(
-    orchestrations: orchestrationRepository,
+  // A run's own `maxCostMicros` holds it before the next step.
+  final budgetGate = PipelineRunCapGate(
     runs: runRepository,
     messages: messagingRepository,
     eventBus: eventBus,

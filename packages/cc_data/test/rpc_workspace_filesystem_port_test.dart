@@ -29,12 +29,10 @@ void main() {
         host.callResults['fs.workspaceDir'] = {'path': '/srv/ws'};
         host.callResults['fs.spacesDir'] = {'path': '/srv/ws/convos'};
         host.callResults['fs.skillsDir'] = {'path': '/srv/ws/skills'};
-        host.callResults['fs.agentsDir'] = {'path': '/srv/ws/agents'};
 
         expect(await port.workspaceDir('ws'), '/srv/ws');
         expect(await port.spacesDir('ws'), '/srv/ws/convos');
         expect(await port.skillsDir('ws'), '/srv/ws/skills');
-        expect(await port.agentsDir('ws'), '/srv/ws/agents');
       },
     );
 
@@ -42,10 +40,7 @@ void main() {
       host.callResults['fs.spaceDir'] = {'path': '/srv/ws/convos/c-1'};
       final port = RpcWorkspaceFilesystemPort(client);
       expect(await port.spaceDir('ws', 'c-1'), '/srv/ws/convos/c-1');
-      expect(
-        host.lastCall('fs.spaceDir')!.args['conversation_id'],
-        'c-1',
-      );
+      expect(host.lastCall('fs.spaceDir')!.args['conversation_id'], 'c-1');
     });
 
     test('skillDir passes the slug', () async {
@@ -53,15 +48,6 @@ void main() {
       final port = RpcWorkspaceFilesystemPort(client);
       expect(await port.skillDir('ws', 'my-skill'), '/srv/ws/skills/my-skill');
       expect(host.lastCall('fs.skillDir')!.args['skill_slug'], 'my-skill');
-    });
-
-    test('agentDir passes the slug', () async {
-      host.callResults['fs.agentDir'] = {'path': '/srv/ws/agents/architect'};
-      final port = RpcWorkspaceFilesystemPort(client);
-      expect(
-        await port.agentDir('ws', 'architect'),
-        '/srv/ws/agents/architect',
-      );
     });
 
     test('prCloneDir passes owner + repo', () async {
@@ -87,14 +73,6 @@ void main() {
       expect(await port.readSkillFile('ws', 'my-skill'), isNull);
     });
 
-    test('listAgentSlugs decodes the slugs list', () async {
-      host.callResults['fs.listAgentSlugs'] = {
-        'slugs': ['architect', 'coder'],
-      };
-      final port = RpcWorkspaceFilesystemPort(client);
-      expect(await port.listAgentSlugs('ws'), ['architect', 'coder']);
-    });
-
     test('listSkillSlugs decodes the slugs list', () async {
       host.callResults['fs.listSkillSlugs'] = {
         'slugs': ['lint', 'test'],
@@ -106,14 +84,9 @@ void main() {
 
   group('RpcWorkspaceFilesystemPort mutations', () {
     test('ensureSpaceDir returns the ensured path', () async {
-      host.callResults['fs.ensureSpaceDir'] = {
-        'path': '/srv/ws/convos/c-1',
-      };
+      host.callResults['fs.ensureSpaceDir'] = {'path': '/srv/ws/convos/c-1'};
       final port = RpcWorkspaceFilesystemPort(client);
-      expect(
-        await port.ensureSpaceDir('ws', 'c-1'),
-        '/srv/ws/convos/c-1',
-      );
+      expect(await port.ensureSpaceDir('ws', 'c-1'), '/srv/ws/convos/c-1');
     });
 
     test('writeString sends content + path', () async {
@@ -146,58 +119,9 @@ void main() {
       expect(await port.skillFilePath('ws', 's'), '/srv/ws/skills/s/SKILL.md');
       expect(host.lastCall('fs.skillFilePath')!.args['skill_slug'], 's');
     });
-
-    test('agentFilePath passes the slug', () async {
-      host.callResults['fs.agentFilePath'] = {
-        'path': '/srv/ws/agents/a/AGENT.md',
-      };
-      final port = RpcWorkspaceFilesystemPort(client);
-      expect(await port.agentFilePath('ws', 'a'), '/srv/ws/agents/a/AGENT.md');
-      expect(host.lastCall('fs.agentFilePath')!.args['agent_slug'], 'a');
-    });
-
-    test('agentSkillsLinkDir passes the slug', () async {
-      host.callResults['fs.agentSkillsLinkDir'] = {
-        'path': '/srv/ws/agents/a/skills',
-      };
-      final port = RpcWorkspaceFilesystemPort(client);
-      expect(
-        await port.agentSkillsLinkDir('ws', 'a'),
-        '/srv/ws/agents/a/skills',
-      );
-      expect(host.lastCall('fs.agentSkillsLinkDir')!.args['agent_slug'], 'a');
-    });
   });
 
-  group('RpcWorkspaceFilesystemPort agent/skill mutations', () {
-    test('ensureAgentDir forwards the slug', () async {
-      final port = RpcWorkspaceFilesystemPort(client);
-      await port.ensureAgentDir('ws', 'a');
-      expect(host.lastCall('fs.ensureAgentDir')!.args['agent_slug'], 'a');
-    });
-
-    test('writeAgentFile forwards slug + content', () async {
-      final port = RpcWorkspaceFilesystemPort(client);
-      await port.writeAgentFile('ws', 'a', 'body');
-      final call = host.lastCall('fs.writeAgentFile')!;
-      expect(call.args['agent_slug'], 'a');
-      expect(call.args['content'], 'body');
-    });
-
-    test('deleteAgentDir forwards the slug', () async {
-      final port = RpcWorkspaceFilesystemPort(client);
-      await port.deleteAgentDir('ws', 'a');
-      expect(host.lastCall('fs.deleteAgentDir')!.args['agent_slug'], 'a');
-    });
-
-    test('syncAgentSkillLinks forwards slug + skill_slugs', () async {
-      final port = RpcWorkspaceFilesystemPort(client);
-      await port.syncAgentSkillLinks('ws', 'a', ['lint', 'test']);
-      final call = host.lastCall('fs.syncAgentSkillLinks')!;
-      expect(call.args['agent_slug'], 'a');
-      expect(call.args['skill_slugs'], ['lint', 'test']);
-    });
-
+  group('RpcWorkspaceFilesystemPort skill mutations', () {
     test('writeSkillFile forwards slug + content', () async {
       final port = RpcWorkspaceFilesystemPort(client);
       await port.writeSkillFile('ws', 's', 'content');
@@ -277,10 +201,6 @@ void main() {
         'fs.skillsDir',
         'fs.skillDir',
         'fs.skillFilePath',
-        'fs.agentsDir',
-        'fs.agentDir',
-        'fs.agentFilePath',
-        'fs.agentSkillsLinkDir',
         'fs.prCloneDir',
       ]) {
         host.callResults[op] = {'path': '/srv/p'};
@@ -293,19 +213,10 @@ void main() {
       await port.skillsDir(target);
       await port.skillDir(target, 's');
       await port.skillFilePath(target, 's');
-      await port.agentsDir(target);
-      await port.agentDir(target, 'a');
-      await port.agentFilePath(target, 'a');
-      await port.agentSkillsLinkDir(target, 'a');
       await port.prCloneDir(target, 'o', 'r');
       await port.readSkillFile(target, 's');
-      await port.listAgentSlugs(target);
       await port.listSkillSlugs(target);
       await port.ensureWorkspaceDirs(target);
-      await port.ensureAgentDir(target, 'a');
-      await port.writeAgentFile(target, 'a', 'body');
-      await port.deleteAgentDir(target, 'a');
-      await port.syncAgentSkillLinks(target, 'a', const ['lint']);
       await port.writeSkillFile(target, 's', 'body');
       await port.deleteSkillDir(target, 's');
       await port.persistLogo(target, '/tmp/up.png');
@@ -387,7 +298,7 @@ void main() {
       // otherwise silently match nothing and pass.
       expect(
         seen,
-        greaterThanOrEqualTo(23),
+        greaterThanOrEqualTo(15),
         reason: 'the call-site regex stopped matching the adapter',
       );
       expect(

@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
@@ -7,8 +8,8 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_start_refs
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_unattended_policy.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verification.dart';
 
-/// A durable, supervised objective (`/goal`) that one agent pursues in one
-/// conversation across as many runs (segments) as it takes, inside a budget,
+/// A durable, supervised objective (`/goal`) that a root conversation's agent
+/// pursues across as many runs (segments) as it takes, inside a budget,
 /// until verification passes or a person stops it.
 ///
 /// Unlike the in-session chain (which bridges a single run's turn ceiling),
@@ -16,7 +17,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verificati
 /// the startup reconciler re-dispatches any goal still [AgentGoalStatus.active].
 ///
 /// Every goal belongs to exactly one workspace and one conversation, and at
-/// most one goal per agent is active at a time (enforced by a partial unique
+/// most one goal per conversation is active at a time (enforced by a partial unique
 /// index; a second one is refused with `GoalAlreadyActiveException`), which
 /// lets the `complete_goal` tool resolve "my goal" without an id.
 ///
@@ -29,7 +30,6 @@ class AgentGoalRun {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.userText,
     required this.costCapMicros,
     DateTime? deadlineAt,
@@ -53,7 +53,7 @@ class AgentGoalRun {
     this.parkCount = 0,
     this.fresh = false,
     this.unattended = GoalUnattendedPolicy.wait,
-    this.checkerAgentId,
+    this.checker,
     this.verification,
     this.pipeline,
     this.progressMarks,
@@ -103,8 +103,8 @@ class AgentGoalRun {
         'holdDetail must be at most $maxHoldDetailLength characters',
       );
     }
-    if (checkerAgentId != null && checkerAgentId!.isEmpty) {
-      throw ArgumentError('checkerAgentId must not be empty');
+    if (conversationId.isEmpty) {
+      throw ArgumentError('conversationId must not be empty');
     }
     final digest = lastActivityDigest;
     if (digest != null &&
@@ -143,9 +143,6 @@ class AgentGoalRun {
 
   /// Conversation (stream) the runs see and post into.
   final String conversationId;
-
-  /// Agent pursuing the goal.
-  final String agentId;
 
   /// The objective, verbatim (the `/goal` body).
   final String userText;
@@ -233,9 +230,10 @@ class AgentGoalRun {
   /// What happens when a segment asks a question and nobody answers.
   final GoalUnattendedPolicy unattended;
 
-  /// The agent that reviews completion claims; null for the space's checker
-  /// or, without one, the goal's own agent.
-  final String? checkerAgentId;
+  /// The run settings of the read-only review of completion claims (a
+  /// checker run, `RunRole.checker`); null for the space's checker or, without one, the
+  /// conversation's own run settings.
+  final RunSettings? checker;
 
   /// The pipeline step that started the goal (`goal.pursue`); null for a
   /// goal a person or an agent started. Never changes.
@@ -275,7 +273,6 @@ class AgentGoalRun {
     String? workspaceId,
     String? spaceId,
     String? conversationId,
-    String? agentId,
     String? userText,
     AgentGoalStatus? status,
     DateTime? deadlineAt,
@@ -310,8 +307,8 @@ class AgentGoalRun {
     int? parkCount,
     bool? fresh,
     GoalUnattendedPolicy? unattended,
-    String? checkerAgentId,
-    bool removeCheckerAgentId = false,
+    RunSettings? checker,
+    bool removeChecker = false,
     GoalVerification? verification,
     bool removeVerification = false,
     GoalPipelineLink? pipeline,
@@ -324,7 +321,6 @@ class AgentGoalRun {
       workspaceId: workspaceId ?? this.workspaceId,
       spaceId: spaceId ?? this.spaceId,
       conversationId: conversationId ?? this.conversationId,
-      agentId: agentId ?? this.agentId,
       userText: userText ?? this.userText,
       status: status ?? this.status,
       deadlineAt: removeDeadlineAt ? null : (deadlineAt ?? this.deadlineAt),
@@ -354,9 +350,7 @@ class AgentGoalRun {
       parkCount: parkCount ?? this.parkCount,
       fresh: fresh ?? this.fresh,
       unattended: unattended ?? this.unattended,
-      checkerAgentId: removeCheckerAgentId
-          ? null
-          : (checkerAgentId ?? this.checkerAgentId),
+      checker: removeChecker ? null : (checker ?? this.checker),
       verification: removeVerification
           ? null
           : (verification ?? this.verification),
@@ -376,7 +370,6 @@ class AgentGoalRun {
           workspaceId == other.workspaceId &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
-          agentId == other.agentId &&
           userText == other.userText &&
           status == other.status &&
           deadlineAt == other.deadlineAt &&
@@ -400,7 +393,7 @@ class AgentGoalRun {
           parkCount == other.parkCount &&
           fresh == other.fresh &&
           unattended == other.unattended &&
-          checkerAgentId == other.checkerAgentId &&
+          checker == other.checker &&
           verification == other.verification &&
           pipeline == other.pipeline &&
           progressMarks == other.progressMarks &&
@@ -413,7 +406,6 @@ class AgentGoalRun {
     workspaceId,
     spaceId,
     conversationId,
-    agentId,
     userText,
     status,
     deadlineAt,
@@ -437,7 +429,7 @@ class AgentGoalRun {
     parkCount,
     fresh,
     unattended,
-    checkerAgentId,
+    checker,
     verification,
     pipeline,
     progressMarks,

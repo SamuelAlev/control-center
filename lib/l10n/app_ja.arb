@@ -57,16 +57,13 @@
   "ideAgentActivity": "エージェントのアクティビティ",
   "keybindingPushToTalk": "プッシュトゥトーク",
   "agentPermissions": "エージェントの権限",
-  "agentPermissionsSettingsDescription": "エージェントが単独で実行できること、事前に確認が必要なこと、実行できないことを、ワークスペース、エージェント、またはスペースごとに決めます。",
-  "agentPermissionsMatrixDescription": "効果の種類ごとに判定を設定します。ルールはカスケードします。スペースがエージェントより優先し、エージェントがワークスペースより優先し、ワークスペースがモードのプリセットより優先します。最も具体的なルールが適用されます。",
+  "agentPermissionsSettingsDescription": "エージェントが自分の判断で行えること、事前に確認が必要なこと、決して行えないことを、ワークスペースまたはスペースごとに決めます。",
+  "agentPermissionsMatrixDescription": "効果の種類ごとに判定を設定します。ルールは上位へ継承されます。スペースはワークスペースより、ワークスペースはモードのプリセットより優先されます。最も具体的なルールが適用されます。",
   "guardrailLoading": "ルールを読み込み中…",
   "guardrailRulesLoadFailed": "権限ルールを読み込めませんでした。",
   "guardrailScopeWorkspace": "ワークスペース",
-  "guardrailScopeAgent": "エージェント",
   "guardrailScopeSpace": "スペース",
-  "guardrailSelectAgent": "エージェントを選択",
   "guardrailSelectSpace": "スペースを選択",
-  "guardrailNoAgents": "このワークスペースにはまだエージェントがありません。",
   "guardrailNoSpaces": "このワークスペースにはまだスペースがありません。",
   "guardrailClassFileDelete": "ファイルを削除",
   "guardrailClassFileWriteOutsideWorktree": "ワークツリー外への書き込み",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "アクション",
   "guardrailProbeCommandLabel": "コマンド（任意）",
   "guardrailProbeCommandHint": "例: git push origin main",
-  "guardrailProbeAgentLabel": "エージェント（任意）",
   "guardrailProbeSpaceLabel": "スペース（任意）",
   "guardrailProbeNone": "なし",
   "guardrailProbeModeLabel": "モード",
@@ -326,8 +322,6 @@
   "obsStatTokens": "トークン",
   "obsStatTools": "ツール",
   "openAgentActivity": "アクティビティを開く",
-  "orgChart": "組織図",
-  "orgChartEmpty": "エージェントはまだありません",
   "navCalendar": "カレンダー",
   "serverConnection": "サーバー接続",
   "serverModeLocal": "このアプリで実行",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "どのエディターで開きますか？",
-  "ideNotInstalled": "未インストール",
   "openInIde": "{editor} で開く",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "相対パスをコピー",
   "nameRequired": "名前は必須です",
   "import": "インポート",
-  "noMatchingAgents": "フィルターに一致するエージェントはありません",
   "watchVideoOn": "{provider}で動画を見る",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "チケットを削除",
+  "ticketStartNeedsSpace": "作業するスペースがありません",
+  "ticketStartWithAi": "AIで開始",
+  "ticketOpenConversation": "会話を開く",
+  "ticketStartNoModelTitle": "既定のモデルがありません",
+  "ticketStartNoModelBody": "AIでチケットを開始すると、ワークスペースの既定のモデルが使われますが、まだ設定されていません。設定でモデルを選んでから、もう一度開始してください。",
+  "ticketStartOpenModels": "モデル設定を開く",
   "deleteTicketConfirm": "「{title}」を削除しますか？この操作は取り消せません。",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "タイムアウト (ms)",
   "nodeConfigRetryAttempts": "再試行回数",
   "nodeConfigContinueOnFail": "このステップが失敗しても続行",
-  "nodeConfigTeamId": "チームID",
-  "nodeConfigDispatchMode": "ディスパッチモード",
   "nodeConfigOutputSchema": "出力スキーマ (JSON)",
   "nodeConfigOutputSchemaHelp": "ステップ出力が満たす必要があるJSON Schemaです",
   "diffLineDisplay": "diffの長い行",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "メモリポリシー",
   "activityTargetFeed": "フィード",
   "activityTargetNote": "ノート",
-  "activityTargetOrchestration": "オーケストレーション",
   "activityTargetPipelineRun": "パイプライン実行",
   "activityTargetPipelineTrigger": "パイプライントリガー",
   "activityTargetPlan": "プラン",
-  "activityTargetPlaybook": "プレイブック",
   "activityTargetPullRequest": "プルリクエスト",
   "activityTargetReview": "レビュー",
   "activityTargetProcess": "プロセス",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "リンク済みリポジトリを更新しました",
   "activityUnlinkedRepo": "リポジトリのリンクを解除しました",
   "activityUpdatedActionItem": "アクションアイテムを更新しました",
+  "activityAdoptedFirstModelPick": "モデルを選択し、ワークスペースの既定になった",
   "adRulesCount": "{count}件の広告ルール",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "アダプター",
-  "adapterLabel": "アダプター",
   "adapters": "アダプター",
   "adaptersAutoDetected": "このマシンで利用可能なエージェントランナーを自動検出しています。足りないCLIツールをインストールすると、追加のランナーを有効にできます。",
   "add": "追加",
   "addAComment": "コメントを追加",
   "addAReaction": "リアクションを追加",
   "addASuggestion": "提案を追加",
-  "addAgents": "エージェントを追加",
   "addEmoji": "絵文字を追加",
   "addFeed": "フィードを追加",
   "addressBarHint": "URLを入力",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "追加中…",
   "agent": "エージェント",
   "conversationCount": "{count, plural, =1{1 件の会話} other{{count} 件の会話}}",
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "エージェント MD のパス",
+  "conversationChildrenRunning": "{count, plural, =1{作業中 1 件} other{作業中 {count} 件}}",
+  "conversationShowChildren": "子会話を表示",
+  "conversationHideChildren": "子会話を非表示",
+  "conversationTreeMenu": "{title} のオプション",
+  "childConversationOpenParent": "{parent} を開く",
+  "childConversationParent": "親の会話",
+  "childConversationClose": "閉じる",
+  "childConversationTask": "タスク",
   "agentName": "エージェント名",
-  "agentTitle": "エージェントのタイトル",
-  "agentUpdated": "エージェントを更新しました。",
   "agents": "エージェント",
-  "agentsMentionSection": "エージェント",
   "usersMentionSection": "ユーザー",
   "ticketsMentionSection": "チケット",
   "pullRequestsMentionSection": "プルリクエスト",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "ミーティング",
   "aiReview": "AI レビュー",
   "all": "すべて",
-  "allAgentsAlreadyInSpace": "すべてのエージェントはすでにこのスペースに含まれています。",
   "allCommits": "すべてのコミット",
   "allSources": "すべてのソース",
   "allow": "許可",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "このPRのレビューをAIに依頼",
   "assignees": "担当者",
   "attachImage": "画像を添付",
-  "attachedAgents": "添付エージェント",
   "audioInput": "音声入力",
   "audioOutput": "音声出力",
   "authenticationToken": "認証トークン",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "確認中…",
   "chooseAppFont": "アプリのフォントを選択",
   "chooseCodeFont": "コードフォントを選択",
-  "chooseRunner": "エージェントのランナーを選択してください。",
   "clear": "クリア",
   "clickToRetry": "クリックして再試行",
   "close": "閉じる",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "エージェントのアイデンティティ、プロンプト、スキルを設定し、実行を表示します。",
   "configuredLabel": "設定済みです。",
   "confirmedBy": "確認者",
   "consensus": "コンセンサス",
   "contentHint": "記憶する内容",
   "contentLabel": "コンテンツ",
   "contentMarkdown": "コンテンツ（Markdown）",
-  "contextWindowSize": "コンテキストウィンドウサイズ",
-  "modelContextChip": "モデル · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "続行",
   "conversationMode": "モード",
   "cookieRulesCount": "{count} 件のCookieルール",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "プルリクエストを作成",
   "createdByMe": "自分が作成",
   "currentParticipants": "現在の参加者",
-  "customSystemPrompt": "このエージェントのカスタムシステムプロンプト...",
   "daysAgo": "{count, plural, =1{1日前} other{{count}日前}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "無効化",
   "delete": "削除",
-  "deleteAgent": "エージェントを削除",
-  "deleteAgentConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "スペースを削除",
   "deleteConfirmName": "「{name}」を削除しますか？",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "検出されたランナー",
-  "detectingAdapters": "アダプターを検出しています…",
   "detectingInputDevices": "入力デバイスを検出しています…",
   "detectionFailed": "検出に失敗しました: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "例: control-center",
   "egPlatform": "例: Platform",
   "egSamuelAlev": "例: SamuelAlev",
-  "egSoftwareArchitect": "例: Software Architect",
   "egTheVerge": "例: The Verge",
-  "egTokenLimit": "例: 128000",
   "embeddingInstallFailed": "インストールに失敗しました: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "通知を有効にする",
   "enableSandboxing": "サンドボックスを有効にする",
   "enabled": "有効",
-  "errorCreatingAgent": "エージェントの作成エラー: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "エージェントの削除エラー: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "エラー: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "失敗",
   "failedToLoad": "読み込みに失敗しました",
-  "failedToLoadAgents": "エージェントの読み込みに失敗しました: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "フィードの読み込みに失敗しました: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "ファイル",
-  "filterAgents": "エージェントを絞り込む...",
   "filterFilesHint": "ファイルを絞り込む…",
   "filterLists": "リストを絞り込む",
   "filterSkillsPlaceholder": "スキルを絞り込む…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "招待",
-  "inviteAgent": "エージェントを招待",
   "isolateAgentExecution": "エージェントの実行を分離します。",
   "justNow": "たった今",
   "keepSandboxing": "サンドボックスを維持",
   "keybindingAddRepository": "リポジトリを追加",
   "keybindingCommandPalette": "コマンドパレット",
   "keybindingFocusSearch": "検索にフォーカス",
-  "keybindingNewAgent": "新しいエージェント",
   "keybindingNewWorkspace": "新しいワークスペース",
   "keybindingNextArticle": "次の記事",
   "keybindingNextSpace": "次のスペース",
@@ -2206,9 +2136,7 @@
   "lessLabel": "少なく",
   "letsPluginTools": "ツールを接続しましょう。",
   "level": "レベル",
-  "loadingAgents": "エージェントを読み込み中…",
   "loadingModels": "モデルを読み込み中…",
-  "loadingProviders": "プロバイダーを読み込み中…",
   "logLevel": "ログレベル",
   "logs": "ログ",
   "low": "低",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCPサーバー",
   "medium": "中",
   "memoryDataHint": "エージェントの作業に応じて、事実とポリシーがここに表示されます。",
-  "memoryLabel": "メモリ",
   "merge": "マージ",
   "merged": "マージ済み",
   "messagePlaceholder": "メッセージ…（@でメンション、/でコマンド）",
+  "runSettingsDialogTitle": "モデルと推論の程度",
+  "runSettingsSearchHint": "モデルを検索",
+  "runSettingsUseDefault": "ワークスペースの既定を使う",
+  "runSettingsNoDefault": "ワークスペースの既定は設定されていません",
+  "runSettingsNoModels": "使えるモデルがありません。設定でプロバイダーを接続してください。",
+  "runSettingsEffort": "推論の程度",
+  "runSettingsEffortSemantics": "{model} の推論の程度",
+  "runSettingsModelRowSemantics": "{model}、{lane}",
+  "runSettingsChoose": "モデルを選択",
+  "composerProviderSignInChip": "プロバイダーにサインイン",
+  "composerProviderMissingChip": "利用できるモデルがありません",
+  "composerProviderNoticeOwner": "このワークスペースではまだ実行できるモデルがありません。モデルプロバイダーにサインインすると、エージェントとチャットできます。",
+  "composerProviderNoticeMember": "このワークスペースではまだ実行できるモデルがありません。サーバーオーナーにモデルプロバイダーへのサインインを依頼すると、エージェントとチャットできます。",
+  "composerProviderNoticeAction": "プロバイダーを開く",
+  "composerProviderSendBlocked": "このワークスペースでは実行できるモデルがありません",
+  "composerModelsUnknownNotice": "このワークスペースで実行できるモデルの一覧を読み込めませんでした。それでもメッセージは送信できます。",
+  "composerProviderCheckAgain": "再確認",
+  "runSettingsModelsUnreadable": "モデルプロバイダーを今は読み込めなかったため、モデルを一覧表示できません。もう一度お試しください。",
+  "runSettingsLanesUnread": "{lanes} のモデルを読み込めませんでした。",
+  "runSettingsChipSemantics": "モデル: {model}。モデルと推論の程度を変更",
+  "runSettingsChipSemanticsEffort": "モデル: {model}、推論の程度: {effort}。モデルと推論の程度を変更",
+  "runSettingsDefaultTooltip": "{label}（ワークスペースの既定）",
+  "refusalConversationArchived": "この会話はアーカイブされています。エージェントを再び起動するには、アーカイブを解除してください。",
+  "refusalSpaceArchived": "このスペースはアーカイブされています。エージェントを再び起動するには、復元してください。",
+  "runSettingsBecameWorkspaceDefault": "このモデルがワークスペースの既定になりました。設定 → ワークスペース → モデルで変更できます。",
+  "childStateHeld": "保留中",
+  "childStateWaiting": "待機中",
+  "runSettingsMissing": "先に、この会話のモデルを選んでください",
+  "refusalAgentDepthExceeded": "この階層の子会話は、さらに子会話を開始できません。",
+  "refusalAgentRosterFull": "この会話が保持できる子会話の数の上限に達しています。先に 1 つ閉じてください。",
+  "refusalAgentMessageTooLong": "そのメッセージは長すぎて、エージェントに送れません。",
+  "refusalAgentRateLimited": "そのエージェントへのメッセージが一度に多すぎます。少し待ってから、もう一度お試しください。",
+  "refusalAgentReplyCycle": "そのエージェント同士は、すでに互いの返信を待っています。",
+  "refusalAgentBadReply": "その回答は、未解決の質問と一致しません。",
+  "refusalAgentQuestionAnswered": "その質問にはすでに回答があります。",
+  "refusalAgentTitleTaken": "ここには同じタイトルの子会話がすでにあります。",
+  "refusalAgentTitleInvalid": "子会話のタイトルは 1 文字以上 80 文字以内で、「parent」「all」「you」は使えません。",
+  "refusalAgentUnknownTitle": "ここには、そのタイトルの子会話はありません。",
+  "refusalAgentChildClosed": "その子会話は閉じられており、これ以上メッセージを受け付けません。",
+  "refusalConversationNotChild": "この方法で停止または閉じられるのは子会話だけです。",
+  "refusalConversationChildMode": "子会話のモードは変更できません。",
+  "refusalConversationChildTarget": "子会話はここでは使えません。それが属する会話を選んでください。",
+  "refusalConversationChildArchive": "子会話は、所属する会話と一緒にアーカイブされます。代わりに閉じてください。",
+  "refusalPlanAlreadyDecided": "このプランは、すでに承認、却下、または置き換えられています。",
+  "refusalPipelineRunNotYours": "このパイプライン実行を変更できるのは、その実行が代わりに動く相手だけです。",
+  "refusalPipelineCapInvalid": "新しい上限は現在の上限と使用済みの金額より大きく、{ceiling} 以下にしてください。",
+  "refusalPipelineCapChanged": "先に別の人が上限を引き上げました。新しい上限を確認して、もう一度試してください。",
+  "refusalWorkspaceSettingReserved": "この設定はサーバーが管理しており、ここでは変更できません。",
+  "refusalAgentTurnCeiling": "この会話とその子会話は、1 ターンで送れるメッセージ数の上限に達しました。メインの会話の次のターンが始まってから、もう一度試してください。",
+  "refusalAgentBusBusy": "この会話とその子会話は混雑しています。少し待ってから、もう一度試してください。",
+  "refusalRunSettingsUnavailable": "このワークスペースでは、そのモデルはもう実行できません。別のモデルを選んで、もう一度試してください。",
+  "refusalRunSettingsDefaultUnavailable": "このワークスペースの既定のモデルは、このサーバーでは実行できません。この会話のモデルを選ぶか、設定 → ワークスペース → モデルで既定を変更してください。",
+  "refusalModelOverrideInvalid": "このサーバーでは、そのモデルは認識されません。一覧からモデルを選んでください。",
+  "refusalWorkspaceBudgetInvalid": "その予算は有効ではありません。月間上限と警告のしきい値を確認してください。",
+  "refusalGoalCheckerUnavailable": "このワークスペースでは、そのチェッカーモデルを実行できません。別のチェッカーを選んでください。",
+  "refusalConversationChildFork": "子会話は分岐できません。代わりにそのメインの会話を分岐してください。",
+  "refusalApprovalAuthorityRequired": "この依頼に答えられるのは、このエージェントの代わりに動いている人か、ワークスペースの管理者だけです。",
+  "refusalPersonAnswersEveryTime": "この種類の操作は毎回確認が必要です。ルールで許可することはできません。",
+  "raiseCapAtMaximum": "{cap} は、実行に設定できる上限の最大値です。",
+  "refusalTicketAlreadyStarted": "このチケットは、すでに AI で開始されています。",
+  "refusalTicketClosed": "閉じたチケットは AI で開始できません。",
+  "refusalTicketSpaceMissing": "このチケットには、会話を開始するスペースがありません。",
   "navConversations": "スペース",
   "microphonePermissionDenied": "マイクの使用が許可されていません。",
   "minutesAgo": "{count, plural, =1{1分前} other{{count}分前}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "その他",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "名前",
-  "nameAndTitleRequired": "名前とタイトルは必須です。",
   "nameAndUrlRequired": "名前とURLは必須です",
   "nameLabel": "名前",
   "nativeSandboxAvailable": "ネイティブサンドボックスは{platform}で利用できます。",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "アクティブなワークスペースまたはリポジトリが選択されていません。",
   "noActiveWorkspaceCreate": "アクティブなワークスペースがありません",
   "noActiveWorkspaceGithub": "GitHubリポジトリのあるアクティブなワークスペースがありません。",
-  "noAgents": "エージェントがありません",
   "noArticlesYet": "記事はまだありません",
   "noArticlesYetBody": "フィードの記事がここに表示されます。",
   "noExecutionLogsYet": "実行ログはまだありません",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "一致するGoogle Fontsはありません。",
   "noMemoryData": "メモリデータはまだありません",
   "noMessagesYet": "メッセージはまだありません",
-  "noModelsAdvertised": "このアダプターが公開しているモデルはありません。",
   "noOpenPullRequests": "オープンなプルリクエストはありません",
   "noPolicies": "ポリシーはまだありません",
   "noReposInWorkspaceYet": "このワークスペースにはまだリポジトリがありません",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "保存した記事がここに表示されます。",
   "noSystemFonts": "システムフォントは検出されませんでした。",
   "noWorkingMemory": "作業メモリのメモはまだありません。",
-  "noneAllRoles": "なし（すべてのロール）",
   "notAvailable": "利用不可",
   "notConfiguredLabel": "未設定です。",
   "notFoundLabel": "見つかりません",
@@ -2552,7 +2537,6 @@
   "openLabel": "開く",
   "openOnGithub": "GitHub で開く",
   "openStatus": "オープン",
-  "optionalPersonaDescription": "任意のペルソナの説明",
   "otherLabel": "その他",
   "ownerOrganization": "オーナー / 組織",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "成功",
   "pasteValueHere": "ここに値を貼り付け",
-  "persona": "ペルソナ",
   "policies": "ポリシー",
   "policiesHint": "エージェントがファクトを昇格すると、ここにポリシーが表示されます。",
   "policy": "ポリシー",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "アクセスなし",
-  "reportsTo": "報告先",
   "reposCount": "リポジトリ ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "変更をリクエスト",
   "requested": "リクエスト済み",
   "requestedChanges": "変更リクエスト",
-  "requiredRoleOptional": "必須ロール（任意）",
   "requirements": "要件",
   "reset": "リセット",
   "resolved": "解決済み",
@@ -2687,7 +2668,6 @@
   "running": "実行中",
   "runningLabel": "実行中",
   "runs": "実行",
-  "runsLabel": "実行",
   "sandboxBackendNativeLabel": "ネイティブサンドボックス",
   "sandboxBackendMicrovmLabel": "囲い込みVM",
   "sandboxBackendNoneLabel": "分離なし",
@@ -2721,7 +2701,6 @@
   "searchGifs": "GIFを検索",
   "searchGifsHint": "KLIPYを検索",
   "searchInDiffHint": "diffを検索…",
-  "searchOrTypeModel": "モデル名を検索または入力…",
   "searchPlaceholder": "検索…",
   "searching": "検索中…",
   "secondsAgo": "{count, plural, =1{1秒前} other{{count}秒前}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "アダプターを選択",
-  "selectAdapterFirst": "先にアダプターを選択してください",
-  "selectAgentToReportTo": "報告先のエージェントを選択…",
-  "selectAnAgent": "エージェントを選択",
   "selectConversation": "会話を選択",
   "selectLabel": "選択",
-  "selectRunner": "ランナーを選択",
   "semanticSearch": "セマンティック検索",
   "send": "送信",
   "sendFirstMessage": "最初のメッセージを送信",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "ソース",
+  "skillsGroupWorkspace": "ワークスペース",
+  "skillsGroupRepositories": "リポジトリ",
+  "skillsRepoSkillReadOnly": "このスキルは {repo} に含まれるため、変更はそちらで行います。このワークスペースのすべての実行で使えます。",
   "skillSourcesDisclaimer": "スキルは追加したGitHubリポジトリからインストールされます。リポジトリのメタデータは信頼できません。実際の安全性の判断はウイルス対策スキャンに基づきます。",
   "skillSourcesEmpty": "スキルリポジトリはありません",
   "skillSourcesEmptyHint": "GitHubリポジトリを追加してスキルを閲覧します。",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "隔離",
   "skillPreviewVerdictWarn": "警告",
   "skillQuarantineWarning": "このスキルはスキャナーによって隔離されました。インストールすると、お使いのマシンでコードが実行されます。ソースを信頼し、検出結果を確認した場合のみ続行してください。",
-  "skillDetachedFromAgents": "隔離され、エージェントから切り離されました: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "未スキャン",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "手動",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "接続",
   "onboardingStepWorkspace": "ワークスペース",
   "onboardingStepSandbox": "サンドボックス",
-  "onboardingStepAdapter": "アダプター",
   "onboardingStepVoice": "音声",
   "stop": "停止",
   "stopped": "停止済み",
-  "strictIdentityCheck": "厳格なアイデンティティチェック",
   "success": "成功",
   "successLabel": "成功",
   "suggestion": "提案",
@@ -2965,7 +2932,6 @@
   "systemDefault": "システムのデフォルト",
   "systemFonts": "システムフォント",
   "systemPrompt": "システムプロンプト",
-  "systemPromptLabel": "システムプロンプト",
   "talkToControlCenter": "Control Centerに話しかけます。",
   "taskMentionSection": "タスク",
   "testLabel": "テスト",
@@ -2994,7 +2960,6 @@
   "unavailable": "利用不可",
   "unifiedDiff": "ユニファイドdiff",
   "unknownAuthor": "不明",
-  "unnamedAgent": "名前なしエージェント",
   "updateLabel": "更新",
   "updateToken": "トークンを更新",
   "updatedDaysAgo": "{count}日前に更新",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "例: スプリントレビュー",
   "meetingTemplateInstructionsLabel": "指示",
   "meetingTemplateInstructionsHint": "AIはこれらのメモをどのように構成し、何を強調すべきですか？",
+  "agentAssistant": "アシスタント",
   "workingMemory": "ワーキングメモリ",
   "workspaceName": "ワークスペース名",
   "workspaceScopedSkills": "エージェントに添付される、ワークスペーススコープのスキルファイルです。",
   "workspaces": "ワークスペース",
-  "writePrivateNotes": "非公開のメモ、所感、計画などを書く...",
+  "conversationWorkingMemoryHint": "この会話の実行が、ターンをまたいで保つメモ、気づき、計画…",
   "writeSkillContent": "スキルの内容をここに書く（Markdown）…",
   "yearsAgo": "{count, plural, =1{1年前} other{{count}年前}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "空欄にすると無制限です。枠が空くまで、追加の実行はキューで待機します。",
   "pipelineRunSettingsMaxParallelHint": "無制限",
   "pipelineRunSettingsMaxParallelInvalid": "1以上の整数を入力するか、無制限にする場合は空欄にしてください。",
+  "pipelineRunSettingsCostCap": "実行ごとのコスト上限",
+  "pipelineRunSettingsCostCapHint": "上限なし",
+  "pipelineRunSettingsCostCapHelp": "単位はドルです。上限に達した実行は、誰かが上限を引き上げるまで保留されます。空欄にすると上限なしになります。",
+  "pipelineRunSettingsCostCapInvalid": "0 より大きく {ceiling} 以下の金額を入力するか、空欄にしてください。",
   "pipelineRunSettingsInputsTitle": "入力",
   "pipelineRunSettingsAddInput": "入力を追加",
   "pipelineRunSettingsNoInputs": "入力はまだありません。",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "チーム",
-  "teamsAddTeam": "チームを追加",
-  "teamsLoadError": "チームを読み込めませんでした",
-  "teamsEmptyTitle": "チームはまだありません",
-  "teamsEmptyDescription": "エージェントをチームにまとめます。チームに割り当てられた作業は、委任するリーダー経由で流れます。",
-  "teamCreateTitle": "新しいチーム",
-  "teamEditTitle": "チームを編集",
-  "teamNameLabel": "チーム名",
-  "teamNameHint": "例: Frontend",
-  "teamDescriptionLabel": "説明",
-  "teamDescriptionHint": "このチームの担当範囲",
-  "teamLeaderLabel": "リーダー",
-  "teamLeaderHelp": "チームに割り当てられた作業を受け取り、最適なメンバーに委任するコーディネーターです。",
-  "teamNoLeader": "リーダーなし",
-  "teamInstructionsLabel": "運用指示",
-  "teamInstructionsHelp": "リーダーのブリーフィングに追記されます。チームの慣例、エスカレーションルール、トーンなどです。",
-  "teamInstructionsHint": "任意",
-  "teamSaved": "チームを保存しました",
-  "teamMembersError": "メンバーを読み込めませんでした",
-  "teamMemberCount": "{count, plural, =0{メンバーなし} =1{1人} other{{count}人}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "メンバーを追加",
-  "teamAddMemberTitle": "メンバーを追加",
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "すべてのエージェントがすでにこのチームに入っています。",
-  "teamRemoveMember": "チームから削除",
-  "teamLeaderBadge": "リーダー",
-  "teamUnknownAgent": "不明なエージェント",
-  "teamMembersEmpty": "メンバーはまだいません",
-  "teamMembersEmptyDescription": "リーダーが委任できるよう、エージェントを追加してください。",
-  "teamSelectPrompt": "チームを選択",
-  "teamSelectPromptDescription": "リストからチームを選ぶか、新しく作成してください。",
-  "teamDeleteTitle": "チームを削除しますか？",
-  "teamDeleteBody": "{name} を削除します。所属エージェントには影響しません。",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "リーダーあり",
   "pipelinesNav": "パイプライン",
   "pipelinesTitle": "パイプライン",
-  "pipelinesSubtitle": "エージェントを編成するパイプライン用のドラッグ＆ドロップエディターです。",
+  "pipelinesSubtitle": "エージェントの実行、チェック、承認をつなぐパイプラインを、ドラッグ＆ドロップで編集します。",
   "pipelinesNew": "新しいパイプライン",
   "pipelinesEmpty": "パイプラインはまだありません。作成して始めましょう。",
   "pipelineBuiltInBadge": "組み込み",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "トリガー",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "トリガーを追加",
-  "pipelineOnEvent": "イベント時",
   "nodeConfigTitle": "ノード設定",
   "nodeConfigLabel": "ラベル",
   "nodeConfigRoomFromNode": "{node}で開く",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "呼び出されたパイプラインの開始時の値です。値を入力するか、二重波括弧のプレースホルダーで実行元の値を渡せます。プレースホルダーだけの場合は値をそのまま渡すため、リストはリストのままになります。同名の入力キーより優先されます。",
   "nodeConfigCallInputName": "入力名",
   "nodeConfigCallInputValue": "値",
-  "nodeSectionTask": "エージェントとプロンプト",
+  "pipelineNodeSectionPrompt": "プロンプト",
+  "pipelineAgentsSection": "エージェント",
+  "pipelineAgentsNoneLinked": "連携されたエージェントノードはありません。エージェントノードのポートからこのノードの下端へドラッグすると連携できます。",
+  "pipelineAgentsResolved": "次で実行: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "ワークスペースの既定のモデル",
+  "pipelineAgentModelUnsetDefault": "ワークスペースの既定のモデル",
+  "pipelineAgentModelUnsetLinked": "連携されたエージェントのモデル",
+  "pipelineAgentSkillsAllShort": "すべてのスキル",
+  "pipelineAgentSkillsSome": "{count, plural, =0{スキルなし} other{スキル{count}件}}",
+  "pipelineAgentDefineHere": "ここで定義",
+  "pipelineAgentDefineHereHelp": "連携したエージェントノードに重ねて適用されます。そのプロンプトは連携先の後に続き、モデルは優先され、スキルは連携先のものに追加されます。",
+  "pipelineAgentsNotAnAgent": "このパイプラインのエージェントノードではありません",
+  "pipelineAgentsMoveUp": "上へ移動",
+  "pipelineAgentsMoveDown": "下へ移動",
+  "pipelineAgentsOpen": "ノードを表示",
+  "pipelineAgentsUnlink": "連携解除",
+  "pipelineAgentNodeTitle": "エージェント",
+  "pipelineAgentEyebrow": "エージェント",
+  "pipelineAgentDragToLink": "このエージェントを連携するには、ノードにドラッグ",
+  "pipelineAgentTileSemantics": "エージェントノード {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "連携先",
+  "pipelineAgentUsedByNone": "このエージェントを実行するノードはまだありません。",
+  "pipelineAgentName": "名前",
+  "pipelineAgentNameHint": "レビュアー",
+  "pipelineAgentPrompt": "指示",
+  "pipelineAgentPromptHelp": "このエージェントの役割と動作方法です。これを実行する各ノードのプロンプトより前に置かれます。",
+  "pipelineAgentPromptHint": "あなたは、プルリクエストを正確性とセキュリティの観点でレビューします。",
+  "pipelineAgentModel": "モデル",
+  "pipelineAgentSkills": "スキル",
+  "pipelineAgentSkillsAll": "すべてのスキルを提供",
+  "pipelineAgentSkillsAllHelp": "後から追加されたスキルも含みます。",
+  "pipelineAgentSkillsSearch": "スキルを検索",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected}/1 選択中} other{{selected}/{total} 選択中}}",
+  "pipelineAgentSkillsSelectAll": "すべて選択",
+  "pipelineAgentSkillsSelectNone": "すべて解除",
+  "pipelineAgentSkillsWorkspaceGroup": "ワークスペース",
+  "pipelineAgentSkillsWorkspaceEmpty": "ワークスペースにスキルはインストールされていません。",
+  "pipelineAgentSkillsMissingGroup": "利用できなくなりました",
+  "pipelineIssueAgentMissing": "このノードはエージェントを実行しますが、名前がありません。エージェントノードを連携するか、ここで定義してください。",
+  "pipelineIssueAgentRefInvalid": "「{name}」を連携していますが、このパイプラインのエージェントノードではありません。",
+  "pipelineIssueAgentNodeEmpty": "このエージェントノードには何も定義されていません。指示、モデル、スキルのいずれかを設定してください。",
+  "pipelineIssueAgentNodeUnlinked": "このエージェントを実行するノードがありません。エージェントを実行するノードに連携するか、削除してください。",
+  "pipelineIssueAgentLinkMisplaced": "このノードはエージェントを実行しないため、連携も定義もできません。",
+  "pipelineIssueAgentNodeWired": "エージェントノードはフローの中で実行されません。配線する代わりに、ノードのエージェント入力に連携してください。",
+  "pipelineIssueAgentSkillInvalid": "「{ref}」はスキルの参照ではありません。",
+  "pipelineIssueAgentModelIncomplete": "モデルとそのプロバイダーは、一緒に選んでください。",
+  "pipelineIssueError": "エラー",
+  "pipelineIssueWarning": "警告",
+  "pipelineIssuesBlocking": "{count, plural, =1{修正が必要なノード 1 件} other{修正が必要なノード {count} 件}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{確認が必要なノード 1 件} other{確認が必要なノード {count} 件}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref}（利用不可）",
+  "modelFieldLabel": "モデル",
   "nodeSectionGoal": "予算と契約",
   "nodeSectionData": "入力と出力",
   "nodeSectionFlow": "実行タイミング",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "開始条件",
   "nodeConfigStartWhenAny": "接続元のいずれかのステップが完了したとき",
   "nodeConfigStartWhenAll": "接続元のすべてのステップが完了したとき",
-  "nodeConfigAgent": "エージェント",
-  "nodeConfigAgentHint": "エージェントを選択…",
   "nodeConfigInputKeys": "入力キー（カンマ区切り）",
   "nodeConfigInputKeysHelp": "このノードが参照する状態キーです。プロンプトのプレースホルダー置換に使います。",
   "nodeConfigRepos": "クローンするリポジトリ",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "リポジトリ",
   "pipelineRunNoRepos": "このワークスペースにはまだリポジトリがありません。",
   "ticketingProvider": "チケットプロバイダー",
-  "connectGitHubAndTicketing": "コードホストを接続すると、Control Center がプルリクエスト、Issue、レビューを読み取れます。チケットプロバイダーの接続は任意です。認証情報はこのマシンではなく、サーバー側で保持されます。",
+  "connectGitHubAndTicketing": "コードホストを接続すると、Control Center がプルリクエスト、Issue、レビューを読み取れます。認証情報はこのマシンではなく、サーバー側で保持されます。",
   "triggerEventTicketAssigned": "チケット割り当て",
   "triggerEventTicketCreated": "チケットが作成",
   "triggerEventTicketStatusChanged": "チケットの状態が変更",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "チケットが正常に完了します。",
   "triggerTicketFailedHelp": "エージェントの実行が失敗し、チケットが失敗として記録されます。",
   "triggerTicketCancelledHelp": "チケットがキャンセルされ、続きません。",
-  "triggerBudgetCrossedHelp": "ワークスペースまたはエージェントの支出上限を超えます。",
+  "triggerBudgetCrossedHelp": "ワークスペースの支出上限を超えると発動します。",
   "triggerTicketAssignedHelp": "チケットが人、エージェント、またはチームに割り当てられます。",
   "triggerMeetingRecordingStoppedHelp": "会議の録音が終わります。",
   "triggerSkillUpdatedHelp": "スキルがインストールまたは更新されます。",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "割り当て先…",
-  "sectionMembers": "メンバー",
-  "sectionAgents": "エージェント",
   "notificationsTitle": "通知",
   "notificationsTooltip": "通知",
   "notificationsEmpty": "すべて確認済みです",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "未読にする",
   "notificationsEntryActions": "通知の操作",
   "markAllRead": "すべて既読にする",
-  "teamsNav": "チーム",
   "noWorkspace": "ワークスペースなし",
   "selectWorkspace": "ワークスペースを選択",
   "navMemory": "メモリ",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "チェックを読み込み中…",
   "noChecksYet": "まだチェックは実行されていません",
   "noChangesToReview": "レビューする変更はありません",
-  "checksFailingCount": "{count} 件失敗",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "さらに表示",
   "showLess": "表示を減らす",
   "backToPullRequests": "プルリクエストに戻る",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "ワークスペースの名前とマークを変更できます。左の一覧から編集するワークスペースを選んでください。",
-  "workspaceCount": "{count, plural, =0{ワークスペースなし} =1{1件のワークスペース} other{{count}件のワークスペース}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{リポジトリなし} =1{1件のリポジトリ} other{{repos}件のリポジトリ}} · {agents, plural, =0{0件のエージェント} =1{1件のエージェント} other{{agents}件のエージェント}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{リポジトリなし} =1{リポジトリ 1 件} other{リポジトリ {repos} 件}} · {members, plural, =1{メンバー 1 人} other{メンバー {members} 人}}",
+  "workspaceFactMembers": "メンバー",
   "identity": "アイデンティティ",
   "uploadImage": "画像をアップロード",
   "failedToSaveLogo": "ロゴ画像の保存に失敗しました。アプリが選択したファイルを読み取れることを確認してください。",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "長押しで録音を停止",
   "meetingToolbarSemanticLabel": "ミーティング録音ツールバー",
   "orchestrate": "オーケストレーション",
-  "orchestrationUnavailable": "オーケストレーションは利用できません",
-  "orchestrationApprove": "プランを承認",
-  "orchestrationReject": "却下",
-  "orchestrationCancel": "オーケストレーションをキャンセル",
-  "orchestrationRolesSummary": "{count} 件のロール — 新規採用 {hires} 名",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} 件のサブチケット",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "推定コスト: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "サブチケット {done}/{total} 完了",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "提案中",
-  "orchestrationStatusApproved": "承認済み",
-  "orchestrationStatusExecuting": "実行中",
-  "orchestrationStatusSynthesizing": "統合中",
-  "orchestrationStatusCompleted": "完了",
-  "orchestrationStatusFailed": "失敗",
-  "orchestrationStatusCancelled": "キャンセル済み",
   "messageFailed": "実行に失敗しました",
   "turnLimitReached": "ターン上限で停止しました。返信すると続行します",
   "retried": "再試行済み",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "無応答タイムアウト（分）",
-  "silenceTimeoutHint": "例: 15 — この時間出力がないと実行を終了します",
   "transcriptThinking": "考え中…",
   "transcriptThoughtFor": "{duration} 考えました",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "エージェント",
   "generalSectionTerminals": "ターミナル",
   "generalTodosEmpty": "やることはまだありません",
-  "generalAgentsEmpty": "実行中のエージェントはありません",
+  "agentsPanelStopChild": "{title} を停止",
+  "agentMessageKindQuestion": "質問",
+  "agentMessageKindAnswer": "回答",
+  "agentMessageKindProgress": "進捗",
+  "agentMessageKindReport": "レポート",
+  "agentMessageRowSemantics": "{from} から {to} へのメッセージ",
+  "agentMessageOpenConversation": "{title} を開く",
   "generalTerminalsEmpty": "開いているターミナルはありません",
   "generalSectionBrowsers": "ブラウザ",
   "generalSectionComputers": "コンピューター",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "役に立ちました",
   "feedbackNotHelpful": "役に立ちませんでした",
-  "modeChat": "チャット",
+  "modeAgent": "エージェント",
   "modePlan": "プラン",
   "modeReview": "レビュー",
   "modeOrchestrate": "オーケストレート",
+  "modeAgentDescription": "タスクそのものに取り組みます。ファイルの読み取りと編集、コマンドの実行を行います。",
+  "modePlanDescription": "プランを読み取って提案し、承認を求めます。承認されるまで何も変更しません。",
+  "modeReviewDescription": "作業をレビューし、指摘事項を報告します。何も変更しません。",
+  "modeOrchestrateDescription": "作業を子会話に委譲し、その進行を監督します。ファイルの編集やコマンドの実行は自分では行えません。",
   "editorTheme": "エディターのテーマ",
   "editorThemeDescription": "VS Code のカラーテーマをインポートして、埋め込みの差分表示とエディターを IDE に合わせます。",
   "editorThemePasteHint": "VS Code のカラーテーマ JSON ファイルの内容を貼り付けてください",
@@ -5105,7 +4995,6 @@
   "linkCopied": "リンクをコピーしました",
   "agentResponding": "エージェントが応答中",
   "agentFinished": "エージェントが完了しました",
-  "harnessConnectProviderForModels": "モデルを表示するにはプロバイダーを接続してください。",
   "providerSignOut": "サインアウト",
   "providerWaitingForDeviceCode": "ブラウザーでコードを確認するのを待っています…",
   "providerDeviceCodeHint": "このコードがブラウザーに表示されているものと一致することを確認してから承認してください。",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "プロバイダー",
-  "selectProviderToLogin": "ログインするプロバイダーを選択",
   "providerLoginFailed": "ログインに失敗しました: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "プラン",
-  "plansSubtitle": "アクティブなプラン、プランドキュメント、プレイブック",
-  "plansActiveSection": "アクティブなプラン",
-  "plansDocumentsSection": "プランドキュメント",
-  "plansPlaybooksSection": "プレイブック",
-  "plansNoActive": "アクティブなプランはまだありません。",
-  "plansNoDocuments": "プランドキュメントはまだありません。",
-  "plansNoPlaybooks": "プレイブックはまだありません。",
-  "planNotFound": "プランが見つかりません。",
-  "planOpenInStudio": "開く",
-  "planNodeTitle": "タイトル",
-  "planNodeDescription": "説明",
-  "planNodeDescriptionHint": "このステップの内容…",
-  "planNodeApplyDescription": "適用",
-  "planNodeRole": "ロール",
-  "planNodeDependencies": "依存先",
-  "planNodeDependenciesHint": "依存関係を追加",
-  "planNodeDependencyCount": "{count, plural, =1{1件の依存関係} other{{count}件の依存関係}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "依存関係がないため、プランの開始と同時に実行されます",
-  "planNodeOutputSchema": "出力スキーマ（JSON）",
-  "planNodeEstimate": "見積もり",
-  "planNodeProvenance": "由来",
-  "planNodeAlreadyExecuted": "実行済み — ここを編集するとプランがここからフォークされます。",
-  "planNewNodeTitle": "新しいステップ",
-  "planEstimateNoHistory": "履歴はまだありません",
-  "planEstimateBlastUnknown": "影響範囲: 不明",
-  "planEstimatePartial": "部分的",
-  "planEstimateAction": "見積もり",
-  "planEstimateDuration": "所要時間 {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "影響範囲: {files}ファイル、{symbols}シンボル",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "プランを承認",
-  "planApproveSelectedNodes": "選択を承認",
   "planReject": "却下",
-  "planCancel": "実行をキャンセル",
-  "planContinueNode": "ノードを継続",
-  "planTotalNotEstimated": "未見積もり",
-  "planBudgetExceeded": "予算超過",
-  "planBudgetCeiling": "予算 ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "バージョン",
-  "planNoRevisions": "リビジョンはまだありません。",
-  "planDiffIdentical": "変更はありません。",
-  "planDiffGoalChanged": "目標が変更されました",
-  "planDiffBudgetChanged": "予算が変更されました",
-  "planDiffHeader": "v{fromRev}からv{toRev}への変更",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "{node}を追加",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "{node}を削除",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "{node}を変更: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "エッジ追加: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "エッジ削除: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "ロール追加: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "ロール削除: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "ロール再割り当て: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "プランが再計画されました: 承認したのはv{approved}、現在はv{current}です。続行する前に差分を確認してください。",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "実際のコスト: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "実行",
-  "planPlaybookDelete": "プレイブックを削除",
-  "planPlaybookProposed": "プランが提案されました — Plan Studioで承認してください。",
-  "planPlaybookAnchorTicket": "アンカーチケット",
-  "planPlaybookPickTicket": "チケットを選択…",
-  "planPlaybookProposeRun": "プランを提案",
-  "planPlaybookRepoHint": "リポジトリID",
-  "planPlaybookAgentHint": "エージェントID",
-  "planPlaybookRunTitle": "{name}を実行",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "パラメータ{count}件",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "最近",
   "cheatSheetTitle": "キーボードショートカット",
   "cheatSheetGlobal": "グローバル",
   "cheatSheetThisScreen": "この画面",
   "cheatSheetReservedInBrowser": "ブラウザ予約済み",
   "keybindingCheatSheet": "キーボードショートカット",
-  "runPlaybookLabel": "プレイブックを実行",
-  "playbooksLabel": "プレイブック",
   "keybindingUndo": "元に戻す",
   "keybindingRedo": "やり直す",
   "undone": "元に戻しました",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "承認して実行",
-  "planStatusDraft": "ドラフト",
   "planStatusProposed": "プラン提案",
   "planStatusApproved": "プラン承認済み",
   "planStatusRejected": "プラン却下",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "プランを開く",
+  "planTabTitle": "プラン",
+  "planRefineTitle": "プランを修正",
+  "planRefineHint": "何を変更しますか？",
+  "planRejectTitle": "プランを却下",
+  "planRejectReasonHint": "理由（任意）",
+  "planStepsHeading": "ステップ",
+  "planClarificationsHeading": "確認事項",
+  "planDependsOn": "{steps} に依存",
   "modeDegraded": "機能制限",
   "modeDegradedTooltip": "{adapter}の{mode}モードはサンドボックスのみに依存します。エージェント独自のファイルツールは傍受されません。",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "コピー",
   "artifactCopied": "アーティファクトをコピーしました",
   "artifactsTabLabel": "アーティファクト",
+  "ideTabMemory": "メモリ",
+  "spaceMemoryEmptyTitle": "このスペースにはまだメモリがありません",
+  "spaceMemoryEmptyBody": "このスペースのすべての実行は、開始前にメモリを読みます。決定事項、規約、物の場所を書き留め、重要なチケットやドキュメントを添付してください。",
+  "spaceMemoryEmptyReadOnly": "このスペースのすべての実行は、開始前にメモリを読みます。まだ誰も書いていません。",
+  "spaceMemoryWrite": "メモリを書く",
+  "spaceMemoryEdit": "編集",
+  "spaceMemoryEditorHint": "決定事項、規約、物の場所、未解決の課題…",
+  "spaceMemoryUpdatedBy": "{name} が {time} に更新",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} / 1 文字} other{{count} / {limit} 文字}}",
+  "spaceMemoryTooLong": "{over, plural, =1{上限を 1 文字超えています。メモリは短くし、長い資料はドキュメントとして添付してください。} other{上限を {over} 文字超えています。メモリは短くし、長い資料はドキュメントとして添付してください。}}",
+  "spaceMemoryReadOnly": "このメモリは読めますが、変更はできません。",
+  "spaceMemoryConflictTitle": "編集中にメモリが変更されました",
+  "spaceMemoryConflictBody": "保存済みの版と下書きを比べてから、保存済みの版を読み込むか、下書きを上書き保存してください。",
+  "spaceMemoryConflictLatest": "保存済みの版",
+  "spaceMemoryConflictDraft": "あなたの下書き",
+  "spaceMemoryConflictReload": "保存済みの版を読み込む",
+  "spaceMemoryConflictOverwrite": "下書きを上書き保存",
+  "spaceMemoryAttachmentsTitle": "添付",
+  "spaceMemoryAttachmentsCount": "{count} / {limit}",
+  "spaceMemoryAttachmentsEmpty": "このスペースのすべての実行が知っておくべきチケットやドキュメントを添付してください。",
+  "spaceMemoryAttach": "添付",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{メモリに添付できるのは最大 1 件です。別のものを添付するには、削除してください。} other{メモリに添付できるのは最大 {limit} 件です。別のものを添付するには、1 件削除してください。}}",
+  "spaceMemoryAttachmentNotReadable": "あなたは閲覧できません",
+  "spaceMemoryAttachmentMissing": "削除済み、またはゴミ箱内",
+  "spaceMemoryKindTicket": "チケット",
+  "spaceMemoryKindDocument": "ドキュメント",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "スペースのメモリに添付",
+  "spaceMemoryPickerSearch": "チケットとドキュメントを検索",
+  "spaceMemoryPickerTickets": "チケット",
+  "spaceMemoryPickerDocuments": "ドキュメント",
+  "spaceMemoryPickerNoMatches": "一致するものはありません",
+  "spaceMemoryPickerAttached": "添付済み",
+  "spaceMemoryRefusalConflict": "開いてから、メモリが変更されました。保存済みの版を読み込んでから、もう一度お試しください。",
+  "spaceMemoryRefusalTooLong": "メモリが長すぎます。短くし、長い資料はドキュメントとして添付してください。",
+  "spaceMemoryRefusalAttachmentsFull": "メモリには、これ以上添付できません。先に 1 件削除してください。",
   "artifactsEmptyTitle": "アーティファクトはまだありません",
   "artifactsEmptyBody": "エージェントがここでテーブル、チャート、ダイアグラムを公開すると、このリストに表示されます。",
   "artifactRevisionPickerLabel": "リビジョン",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "過去30日間",
   "obsRangeAll": "全期間",
   "obsAddFilter": "フィルターを追加",
-  "obsFilterAgent": "エージェント",
   "obsFilterModel": "モデル",
   "obsFilterStatus": "ステータス",
   "obsFilterRole": "ロール",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "実行",
   "obsLegendErrors": "エラー",
   "obsAgentsTitle": "エージェント",
-  "obsShowAllAgents": "全{count}エージェントを表示",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "表示を減らす",
+  "obsShowFewerConversations": "表示を減らす",
+  "obsConversationsTitle": "会話",
+  "obsShowAllConversations": "{count, plural, =1{会話を 1 件表示} other{{count} 件の会話をすべて表示}}",
+  "obsColConversation": "会話",
+  "obsFilterConversation": "会話",
   "obsRunsTitle": "実行",
   "obsNoRunsInRange": "この期間に実行はありません",
   "obsColTime": "時刻",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "実行中",
   "obsStatusCompleted": "完了",
   "obsStatusError": "エラー",
-  "obsRosterLoadError": "エージェント一覧を読み込めませんでした。",
   "obsRosterEmpty": "エージェントはまだいません",
   "obsRosterEmptyDescription": "エージェントを派遣すると、ステータス、現在のツール、トークン、コストがライブでここに表示されます。",
   "obsKillAgent": "エージェントを強制終了",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "このワークスペースの支出をロール別に表示",
   "obsRoleMain": "メイン",
   "obsRoleSubagents": "サブエージェント",
-  "obsRoleAdvisor": "アドバイザー",
-  "obsRoleCaption": "メイン: {main} · サブエージェント: {sub} · アドバイザー: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "メイン: {main} · サブエージェント: {sub}",
   "obsTotal": "合計",
   "obsTokenModelTitle": "トークンモデル（5軸）",
   "obsTokenModelSubtitle": "このワークスペースが消費した全トークンを軸別に表示",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "アイドル",
-  "obsAgentStatusParked": "休止中",
-  "obsAgentStatusAborted": "中止",
   "obsAgentKindSub": "サブ",
   "noChecksOnCommit": "このコミットにはチェックが実行されていません。",
   "checksSummaryRunning": "{count, plural, =1{実行中 — 1ジョブ} other{実行中 — {count}ジョブ}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "別のレベルでレビュー",
   "reviewFindingResolve": "修正済み",
   "reviewFindingResolveHint": "この指摘を修正済みにします。レビューのカウントから外れます。",
+  "reviewConfirmerLabel": "レビュー担当 {number}",
   "reviewFindingDismiss": "却下",
   "reviewFindingDismissHint": "実際の問題ではありません。今後のPRでこのパターンは指摘されなくなります。",
   "reviewFindingReopen": "再オープン",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "AIエージェント用プロンプト",
   "reviewCopyAiPrompt": "プロンプトをコピー",
   "settingsWorkspaceAdminOnly": "これらを変更できるのはワークスペース管理者だけです。",
+  "settingsModelsTitle": "モデル",
+  "settingsModelsDescription": "実行に何も指定がないときに使うモデルと推論の程度、および短いタスクに使うモデルです。",
+  "settingsModelsDefaultTitle": "既定のモデル",
+  "settingsModelsDefaultDescription": "モデルを指定していない会話、パイプラインのノード、スケジュールは、このモデルで実行されます。会話からいつでも変更できます。",
+  "settingsModelsDefaultUnset": "未設定",
+  "settingsModelsDefaultMissing": "既定がないと、モデルを指定していない実行は、誰かがモデルを選ぶまで拒否されます。",
+  "settingsModelsSmallTaskTitle": "短いタスク用のモデル",
+  "settingsModelsSmallTaskDescription": "タイトル、要約、その他の短いタスクはこのモデルを使います。「自動」を選ぶと、既定のモデルのプロバイダーから高速なモデルが選ばれます。",
+  "settingsModelsSmallTaskAutomatic": "自動",
+  "workspaceBudgetTitle": "月間予算",
+  "workspaceBudgetDescription": "このワークスペースの実行が、暦月（UTC）で使える上限額です。",
+  "workspaceBudgetSpentOf": "今月 {spent} を使用、上限 {limit}（{percent}%）",
+  "workspaceBudgetSpentNoLimit": "今月の使用額は {spent} です。上限は設定されていません。",
+  "workspaceBudgetLimitLabel": "月間上限",
+  "workspaceBudgetLimitInvalid": "0 より大きく {max} 以下の金額を入力してください。",
+  "workspaceBudgetSave": "上限を保存",
+  "workspaceBudgetRemove": "上限を削除",
+  "workspaceBudgetHardStopTitle": "上限到達時、無人の実行を保留",
+  "workspaceBudgetHardStopDescription": "今月の支出が上限に達すると、人が入力せずに始まる実行（スケジュール、目標、プルリクエストへの返信、子会話からの報告）は、より高い上限または翌月まで最大 7 日間待機し、エージェントは子会話を開始できなくなります。実行中の処理は完了し、人が送ったメッセージは引き続き実行を開始します。オフの場合、上限に達しても警告が記録されるだけです。",
+  "workspaceBudgetBlockedTitle": "月間上限に達しました",
+  "workspaceBudgetBlockedBody": "人が入力せずに始まった実行は待機中で、エージェントは子会話を開始できません。上限を引き上げるか削除すると再開します。翌月まで待つこともできます。",
   "chatMyAccountsTitle": "連携済みチャットアカウント",
   "settingsServerSso": "シングルサインオン",
   "settingsServerSsoDescription": "ユーザープロビジョニング付きのSAML/OpenID Connectログイン",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "オーディオ",
   "settingsAudioDescription": "マイク、ディクテーション、会議検出、サウンドスケープ出力です。",
   "audioDevicesSection": "オーディオデバイス",
+  "inputProfileSection": "入力プロファイル",
+  "inputProfileVoiceIsolation": "音声分離",
+  "inputProfileVoiceIsolationHint": "お使いの声を優先します。ディクテーションや会議を文字起こしする前に、周囲の音楽、動画、その他の音を小さくします。",
+  "inputProfileStudio": "スタジオ",
+  "inputProfileStudioHint": "マイクの音を加工せずそのまま使用します。静かな部屋や、それ自体で音を整えるマイクに向いています。",
+  "inputProfileCustom": "カスタム",
+  "inputProfileCustomHint": "処理方法を自分で選択します。",
+  "inputProfileEchoCancellation": "エコーキャンセル",
+  "inputProfileEchoCancellationHint": "このコンピューターで再生している音をマイクから取り除きます。動画や通話の音が、あなたの発言として書き起こされることはありません。",
+  "inputProfileNoiseSuppression": "ノイズ抑制",
+  "inputProfileNoiseSuppressionHint": "音声を文字起こしする前に、お使いの声以外の音を小さくします。",
   "voiceInputBehaviorSection": "ディクテーションと会議",
   "audioOutputDeviceTitle": "出力デバイス",
   "audioOutputDefaultHint": "アプリのすべての音は、システムのデフォルト出力から再生されます。",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "エージェントを選択",
   "newConversation": "新しい会話",
   "untitledConversation": "無題の会話",
   "conversationTitleOptionalHint": "任意 — 空欄のままにするとタイトルモデルが自動的に名前を付けます",
   "contentSynthesizerUnavailable": "Content synthesizer エージェントがないか、動作するランナーがありません",
-  "conversationNeedsAgent": "この会話を始めるには @ でエージェントをメンションしてください",
   "conversationTitleGenerate": "生成",
   "conversationTitleNoMessages": "まずメッセージを送信してください。タイトルはそこから生成されます。",
   "conversationTitleGenerateFailed": "タイトルを生成できませんでした。もう一度お試しください。",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "ツール定義",
   "contextSegmentMcpTools": "MCPと動的ツール",
   "contextSegmentDeferredTools": "オンデマンドで読み込まれるツール",
-  "contextSegmentSubagents": "サブエージェント定義",
+  "contextSegmentSubagents": "子会話",
   "contextSegmentMemory": "メモリー",
   "contextSegmentConversation": "会話",
   "contextSegmentRunner": "ランナーのプロンプト・ツール・ターン内の作業",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "上へ",
   "accountPoolMoveDown": "下へ",
   "accountPoolUsingAll": "まだ紐付けなし — すべてのアカウントをこの順序で使用します。",
-  "accountPoolInheriting": "ワークスペースのアカウントを継承中です。",
-  "accountPoolResetToWorkspace": "ワークスペースのアカウントにリセット",
   "accountPoolCoolingOff": "{when}までクォータ不足",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "サインイン済みアカウント",
-  "agentAccountsTab": "アカウント",
-  "agentClaudeAccountsNoticeTitle": "複数のClaude Codeアカウント",
-  "agentClaudeAccountsNoticeBody": "このランナーは、このホストにある{count}個のClaude Codeアカウントのいずれかとしてサインインします。どれを使うか、またはそれらの間でローテーションするかは、アカウントタブで選べます。",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "このエージェントの実行が使用するアカウント。各ブロックは最初、ワークスペースの選択を継承します。",
-  "agentAccountsNothingToRotate": "ローテーションするものがありません — 先に2つ目のアカウントかキーを接続してください。",
   "failedToPostReply": "返信を投稿できませんでした: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "リポジトリを編集",
   "editSpaceReposTitle": "スペースのリポジトリ",
   "editSpaceReposWarning": "リポジトリを追加するとこのスペースへチェックアウトされ、削除するとそのフォルダーは削除されます。",
-  "agentSectionIdentity": "識別情報",
-  "agentSectionRuntime": "ランタイム",
-  "agentSectionGuardrails": "ガードレール",
-  "orgChartReportCount": "{count, plural, =1{部下1人} other{部下{count}人}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "チームを絞り込み…",
-  "teamsSummaryWithLeader": "リーダーあり",
-  "teamCountLabel": "{count, plural, =0{チームなし} =1{1チーム} other{{count}チーム}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "{name}を削除すると、そのプロファイル、スキルの紐付け、実行履歴が削除されます。この操作は取り消せません。",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "デフォルトに戻す",
-  "newAgent": "新しいエージェント",
   "newSkill": "新しいスキル",
   "newItemAction": "新規",
   "zoomIn": "拡大",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "エクスポートを書き込めませんでした",
-  "contextCommandNoAgent": "この会話にエージェントがいないため、開くコンテキストウィンドウがありません",
-  "contextCommandNoSuchAgent": "この会話に「{name}」という名前のエージェントはいません。候補: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "トランスクリプトをクリップボードにコピーしました",
   "messageQueueHint": "入力を続けると、フォローアップの変更がキューに追加されます",
   "steerNow": "軌道修正",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "このエージェントまたはワークスペースのアカウント設定で別のアカウントを割り当てるか、リストをクリアして既定のアカウントを使ってください。実行は自動的に再開します。",
   "accountPoolAllRemoved": "このリストのアカウントはすべてサーバーから削除されています。別のアカウントを割り当てるか、リストをクリアしてください。",
   "accountPoolClear": "リストをクリア",
-  "selectModel": "モデルを選択",
-  "allModels": "すべてのモデル",
   "noModelsMatchSearch": "検索に一致するモデルがありません",
-  "useCustomModelId": "「{id}」を使用",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "無料",
-  "modelOutputTokens": "出力 {tokens}",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "100万トークンあたり入力 {input} / 出力 {output}",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "推論の程度: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "推論の程度に対応",
   "profileTeamMembers": "メンバー：{count}",
   "noPrsByTeamInWorkspace": "このワークスペースには{team}によるプルリクエストがありません",
   "profilePrStateFilterLabel": "プルリクエストを状態で絞り込む",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "サインインが完了すると、このダイアログは自動的に閉じます。",
   "claudeSignInClosesItselfAll": "すべてのアカウントのサインインが完了すると、このダイアログは自動的に閉じます。",
   "transcriptClaudeSignInExpiredTitle": "Claude Code のサインインの有効期限が切れました",
-  "transcriptClaudeSignInExpiredBody": "アカウントが認証できなくなったため、実行が停止しました。再度サインインしてから、このターンを再試行してください。",
+  "transcriptClaudeSignInExpiredBody": "Claude Code アカウントにサインインしていないか、サインインが使えなくなったため、実行が停止しました。設定 → サーバー → モデルプロバイダーでサインインしてから、このターンを再試行してください。",
   "transcriptSignInExpiredTitle": "プロバイダーのサインインの有効期限が切れました",
-  "transcriptSignInExpiredBody": "プロバイダーの認証情報が使えなくなったため、実行が停止しました。設定 → プロバイダーで再接続してから、このターンを再試行してください。",
+  "transcriptSignInExpiredBody": "プロバイダーの認証情報が使えなくなったため、実行が停止しました。設定 → サーバー → モデルプロバイダーで再接続してから、このターンを再試行してください。",
   "helpMenuLabel": "ヘルプ",
   "helpWhatsNew": "新機能",
   "helpReportProblem": "問題を報告",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "鍵を更新しました。Connect経由でサインインしていた人は、もう一度サインインする必要があります。",
   "connectCliLabel": "ターミナルから",
   "onboardingStepSignIn": "サインイン",
+  "onboardingStepTickets": "チケット",
+  "onboardingTicketsTitle": "チケットはどこで管理しますか？",
+  "onboardingTicketsSubtitle": "チケットは Control Center で管理するか、チームが既に Linear で使っているチケットに取り組めます。Linear を使う場合は、そこでの操作があなた本人として行われるようにサインインしてください。この設定は後から 設定 → ワークスペース → 連携 で変更できます。",
   "onboardingConnectTitle": "サインイン方法を選ぶ",
   "onboardingConnectSubtitle": "Control Centerは、各プロバイダーに登録されたアプリを通じてGitHub、Googleカレンダー、Linear、Slack、GIF検索と連携します。このサーバーが誰のアプリを使うかを選んでください。後から「設定 → サーバー → シングルサインオン」で変更できます。",
   "onboardingConnectOwnNext": "今すぐこのサーバー用のGitHubアプリを作成するか、後で「設定 → サーバー → シングルサインオン」でアプリを追加してください。",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "あなた",
   "onboardingYouTitle": "ユーザー名を選ぶ",
   "onboardingYouSubtitle": "ユーザー名は、他の人があなたにメンションする名前であり、あなたの作業のラベルにもなります。ユーザー名と表示名は、後で 設定 → 自分 → プロフィール で変更できます。",
+  "onboardingWorkspaceSubtitle": "最初のワークスペースに名前を付けてください。プロジェクト、チーム、イニシアチブのどれでも構いません。今ロゴを追加でき、リポジトリは後で設定 → ワークスペース → リポジトリからリンクできます。",
+  "onboardingSandboxSubtitle": "エージェントはサンドボックス内で実行されるため、マシンの他の部分には触れられません。今はスキップして、後で設定 → サーバー → サンドボックスから有効にできます。",
+  "onboardingVoiceSubtitle": "音声認識モデルを選んでインストールすると、コンポーザーにメッセージを音声で入力できます。推奨モデルの Parakeet TDT v3 は高速で多言語に対応し、サーバー上で動作します。今はスキップして、後で設定 → サーバー → 音声と会議のモデルから有効にできます。",
   "signInErrorAccountAlreadyBound": "この {provider} アカウントは、このサーバー上の別のユーザーにすでに連携されています。別の {provider} アカウントでサインインしてください。",
   "forgeTokenExpiresOn": "トークンの有効期限: {date}",
   "forgeTokenExpiredOn": "トークンは {date} に期限切れになりました。引き続き使うには、新しいトークンを貼り付けてください。",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "ユーザー名、パスワード、#fragment を含まない http または https の URL を入力してください。",
   "mcpServerEnvLabel": "環境変数",
   "mcpServerHeadersLabel": "ヘッダー",
+  "mcpServerOauthClientTitle": "OAuth クライアント",
+  "mcpServerOauthClientDescription": "事前に登録されたクライアントのみサインインを許可するサーバーの場合に限ります。空のままにすると Control Center が自動で登録します。",
+  "mcpServerOauthClientSecretStored": "シークレットは保存済みです。置き換えるには新しい値を入力してください。",
+  "mcpServerOauthClientInvalid": "スペースを含まないクライアントIDを入力してください。クライアントシークレットにはクライアントIDが必要です。",
+  "mcpServerRegistrationRefused": "このサーバーは、事前に登録されたクライアントのみサインインを許可します。サーバーを編集して OAuth のクライアントIDを入力してください。",
   "mcpServerSecretsDescription": "値はシークレットとして保存され、再表示されません。",
   "mcpServerHeadersExample": "例：ベアラートークンを含む Authorization ヘッダー。",
   "mcpServerEnvAdd": "変数を追加",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "サーバーが、これらの制限のうち1つを認識できません。",
   "codeModeRefusedLimitOutOfRange": "これらの制限のうち1つが、サーバーで許可された範囲外です。",
   "codeModeRefusedUnknownSetting": "サーバーがその設定を認識できませんでした。",
+  "runsPageTitle": "実行",
+  "runsPageSubtitle": "このワークスペースのすべてのエージェント実行を新しい順に表示します。実行環境、終了理由、ログを確認できます。",
+  "runsFilterSpace": "スペース",
+  "runsFilterConversation": "会話",
+  "runsFilterRole": "ロール",
+  "runsFilterChildrenOf": "{title} の子会話",
+  "runsFilterModel": "モデル",
+  "runsFilterStatus": "ステータス",
+  "runsFilterEndReason": "終了理由",
+  "runsFilterAll": "すべて",
+  "runsFilterClear": "フィルターをクリア",
+  "runsEmpty": "一致する実行はありません",
+  "runsEmptyDescription": "エージェントが作業を始めると、ここに実行が表示されます。",
+  "runsLoadOlder": "古い実行を読み込む",
+  "runsAllLoaded": "これ以上古い実行はありません",
+  "runsLoadOlderFailed": "古い実行を読み込めませんでした: {reason}",
+  "runsRowLabel": "{conversation} での実行、{status}、開始 {started}",
+  "runsDurationRunning": "実行中",
+  "runEndCompleted": "完了",
+  "runEndError": "失敗",
+  "runEndStoppedByUser": "人が停止",
+  "runEndBudget": "予算上限に到達",
+  "runEndSilence": "応答が途絶えた",
+  "runEndUsageLimit": "使用量の上限",
+  "runEndServerStopped": "サーバーが停止",
+  "runEndArchived": "停止: 会話がアーカイブされました",
+  "runDetailBack": "すべての実行",
+  "runDetailNotFound": "この実行は利用できません",
+  "runDetailStarted": "開始",
+  "runDetailEnded": "終了",
+  "runDetailDuration": "所要時間",
+  "runDetailModel": "モデル",
+  "runDetailEndReason": "終了理由",
+  "runDetailConversation": "会話",
+  "runDetailOpenConversation": "会話を開く",
+  "runDetailError": "エラー",
+  "runDetailSummary": "概要",
+  "runDetailParent": "開始元",
+  "runDetailChildren": "開始した実行",
+  "runDetailTranscript": "文字起こし",
+  "runDetailRawLog": "生のログ",
+  "runDetailLogPath": "ログファイル",
+  "runDetailCopyLogPath": "ログのパスをコピー",
+  "runDetailNoLog": "この実行はログを書き出しませんでした",
+  "runDetailLogTrimmed": "古い行はサーバーによって削除されました",
+  "runDetailLogFailed": "ログを読み込めませんでした",
+  "runDetailRecord": "実行",
+  "agentsPanelViewLogs": "ログを表示",
+  "observabilityRunsButton": "実行",
+  "paletteRuns": "エージェントの実行",
   "codeExecutionsTitle": "コード実行",
   "codeExecutionsSubtitle": "このワークスペースでエージェントが実行したスクリプトと、それぞれが行ったすべてのツール呼び出しです。",
   "codeExecutionsEmpty": "ここではまだスクリプトが実行されていません。",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 件の結果} other{{count} 件の結果}}",
   "codeExecutionsScopeRun": "1 回の実行のスクリプト",
   "codeExecutionsScopeConversation": "1 件の会話のスクリプト",
-  "codeExecutionsScopeAgent": "1 つのエージェントのスクリプト",
   "codeExecutionsShowAll": "すべて表示",
   "codeExecutionUntitled": "無題のスクリプト",
   "codeExecutionRecord": "記録",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "開始",
   "codeExecutionFactDuration": "所要時間",
   "codeExecutionFactCalls": "ツール呼び出し",
-  "codeExecutionFactAgent": "エージェント",
   "codeExecutionFactSurface": "実行方法",
   "codeExecutionSurfaceHarness": "組み込みエージェント",
   "codeExecutionSurfaceMcp": "外部エージェント",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "ピークメモリ",
   "codeExecutionOpenConversation": "会話を開く",
   "codeExecutionRunScripts": "この実行のスクリプト",
-  "codeExecutionAgentScripts": "このエージェントのスクリプト",
   "codeExecutionScript": "スクリプト",
   "codeExecutionConsole": "コンソール",
   "codeExecutionOutputTruncated": "保存できる範囲に合わせて出力を切り詰めました。",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "ゴールのレビュー",
   "wakeOriginSchedule": "スケジュール",
   "wakeOriginWatch": "監視",
-  "wakeOriginReplyFrom": "{agent}からの返信",
+  "wakeOriginReplyFrom": "{source, select, parent{親の会話からの返信} other{{agent}からの返信}}",
   "wakeOriginReply": "返信",
-  "wakeOriginMessageFrom": "{agent}からのメッセージ",
+  "wakeOriginMessageFrom": "{source, select, parent{親の会話からのメッセージ} other{{agent}からのメッセージ}}",
   "wakeOriginMessage": "メッセージ",
-  "wakeOriginWorkFinishedBy": "{agent}が完了した作業",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{親の会話からの完了した作業} other{{agent}が完了した作業}}",
   "wakeOriginWorkFinished": "完了した作業",
   "wakeOriginLimitReset": "上限のリセット",
   "wakeOriginRecovery": "復旧",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "改善のレビュー",
   "wakeKindStopped": "担当者が実行を停止したため、保留中です。",
   "wakeKindAttempts": "配信が3回失敗しました。",
-  "wakeKindAgentDeleted": "エージェントはもう存在しません。",
-  "wakeKindAgentNotDispatchable": "エージェントは退役済みです。",
-  "wakeKindAgentPaused": "エージェントは一時停止中です。",
+  "wakeKindAgentDeleted": "会話はもう存在しません。",
+  "wakeKindAgentNotDispatchable": "子会話は閉じられました。",
+  "wakeKindConversationArchived": "会話はアーカイブされています。",
   "wakeKindPersonRemoved": "代わりに動く担当者がワークスペースを離れました。",
   "wakeKindBudgetBlocked": "予算により実行がブロックされています。",
   "wakeKindTakeOver": "担当者がワークツリーを引き継ぎました。",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "サーバーの再起動により実行が停止しました。",
   "wakeKindServerRestarted": "担当者の実行中にサーバーが再起動しました。",
   "wakeKindGuardFailed": "配信前のチェックに失敗しました。",
-  "wakeKindLimit": "プロバイダーの利用上限がリセットされるのを待っています。",
+  "wakeKindLimit": "プロバイダーの利用上限がリセットされるまで待っています。",
   "wakeKindLimitRunLive": "利用上限に達した実行が終わるのを待っています。",
   "wakeKindWakeMissed": "サーバーの停止中に逃しました。",
   "wakeKindPipelineRunEnded": "パイプラインの実行が終了しました。",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "保留中のメッセージを送信",
   "heldSteeringDelete": "保留中のメッセージを削除",
   "heldSteeringReleased": "{count, plural, =0{保留中のものはありませんでした。} =1{保留中のメッセージ 1件を送信しました。} other{保留中のメッセージ {count}件を送信しました。}}",
-  "workAgentUnknown": "あるエージェント",
-  "workFeedWoke": "{count, plural, =1{{agent}を起動しました} other{待機中の {count}件のため{agent}を起動しました}}",
-  "workFeedWakeSkipped": "{agent}への起動予約は配信されませんでした。",
-  "workFeedWakeMissed": "{agent}への起動予約は、サーバーの停止中に逃されました。",
-  "workFeedScheduleCreated": "{agent}のスケジュールを設定しました。",
-  "workFeedScheduleEnded": "{agent}のスケジュールが終了しました。",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{チェッカーを起動しました} unnamed{この会話のエージェントを起動しました} other{{agent}を起動しました}}} other{{who, select, checker{待機中の {count} 件のためチェッカーを起動しました} unnamed{待機中の {count} 件のためこの会話のエージェントを起動しました} other{待機中の {count} 件のため{agent}を起動しました}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{チェッカーへの起動予約は配信されませんでした。} unnamed{この会話のエージェントへの起動予約は配信されませんでした。} other{{agent}への起動予約は配信されませんでした。}}",
+  "workFeedWakeMissed": "{who, select, checker{チェッカーへの起動予約は、サーバーの停止中に逃されました。} unnamed{この会話のエージェントへの起動予約は、サーバーの停止中に逃されました。} other{{agent}への起動予約は、サーバーの停止中に逃されました。}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{この会話のエージェントのスケジュールを設定しました。} other{{agent}のスケジュールを設定しました。}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{この会話のエージェントのスケジュールが終了しました。} other{{agent}のスケジュールが終了しました。}}",
   "workFeedOpenSchedule": "スケジュールを開く",
-  "workFeedNoteFromAgent": "{agent}が自分自身に残したノートです（本人の言葉）:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{この会話のエージェントが、自分自身に残したノートです（本人の言葉）:} other{{agent}が自分自身に残したノートです（本人の言葉）:}}",
   "workFeedNoteFromPerson": "担当者が設定したリマインダー:",
   "workFeedLimitParkHeld": "{provider}の利用上限のため一時停止中です。上限は{time}にリセットされます。",
   "workFeedLimitParkPending": "{provider}の利用上限のため一時停止中です。{time}に再開します。",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "{provider}の利用上限での待機は終了しました。",
   "workFeedLimitParkResume": "再開",
   "workFeedLimitParkCancel": "キャンセル",
-  "workFeedStillInFlight": "圧縮後に{agent}へ引き継いだ状態",
+  "workFeedStillInFlight": "{who, select, unnamed{圧縮後にこの会話のエージェントへ引き継いだ状態} other{圧縮後に{agent}へ引き継いだ状態}}",
   "workFeedShowDetails": "詳細を表示",
   "workFeedHideDetails": "詳細を隠す",
   "workFeedCommandRefused": "サーバーがこのコマンドを拒否しました。",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "このゴールを開始した担当者だけが実行できます。",
   "goalRefusalNotPaused": "先にゴールを一時停止してください。",
   "goalRefusalContractInvalid": "ゴールの契約を読み取れません。",
-  "goalRefusalCheckerUnknown": "その名前のエージェントはありません。",
-  "goalRefusalCheckerAmbiguous": "その名前のエージェントが複数あります。IDを使ってください。",
-  "goalRefusalCheckerIsGoalAgent": "チェッカーは、作業を行うエージェントとは別のエージェントである必要があります。",
   "goalRefusalCommandInvalid": "この /goal コマンドを読み取れません。",
   "goalCardWorking": "実行中 · セグメント {segment}",
   "goalCardWaiting": "次の起動予約を待機中",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "完了したという主張は、チェックの結果を待っています。",
   "goalHoldDetailLimitParks": "利用上限での一時停止が多すぎました。内容を確認してから再開してください。",
   "goalHoldDetailInput": "会話内の回答を待っています。",
-  "peerAsksSection": "依頼",
-  "peerAskTo": "{agent}へ",
-  "peerAskKindAsk": "質問",
-  "peerAskKindConsult": "相談",
-  "peerAskKindReview": "レビュー",
-  "peerAskStatusPending": "待機中",
-  "peerAskStatusAnswered": "回答済み",
-  "peerAskStatusFailed": "失敗",
-  "peerAskStatusExpired": "期限切れ",
-  "peerAskStatusCancelled": "キャンセル済み",
-  "peerAskAsked": "{time}に依頼",
-  "peerAskExpires": "{time}に期限切れ",
-  "peerAskPromised": "後で回答すると約束しました",
-  "peerAskBackground": "依頼元は回答を待っていません",
-  "peerAskCancel": "依頼をキャンセル",
-  "peerAskAlreadySettled": "この依頼はすでに決着しています。",
   "slashHintGoal": "チェックが完了するまでゴールに向けて作業します。フラグ: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "タスクを間隔ごと、またはエージェントのペースで繰り返します",
   "slashHintSchedule": "タスクを後で実行します。例: in 2h, at 09:00, cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "この提案を判断できるのは、ワークスペースの管理者だけです。",
   "improvementKindMemoryFact": "メモリの事実",
   "improvementKindPolicy": "ポリシー",
-  "improvementKindAgentNote": "エージェントのノート",
   "improvementKindSkillEdit": "スキルの変更",
   "improvementKindSkillNew": "新しいスキル",
-  "improvementScopeAgent": "このエージェント",
   "improvementScopeRepository": "このリポジトリ",
   "improvementScopeWorkspace": "ワークスペース全体",
   "improvementStatusProposed": "提案中",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "停止して確認する条件",
   "goalContractStopWhenHint": "マイグレーションでデータが失われる場合",
   "goalContractEditTitle": "完了の条件を編集",
-  "goalCheckerTitle": "このゴールを誰がチェックするか",
   "goalCheckerLabel": "チェッカー",
   "goalCheckerNone": "別のチェッカーなし",
   "goalCheckerNoneWeaker": "別のチェッカーを選ばない場合、エージェントは自身の作業をレビューします。見落としを見つけにくくなります。",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "担当者: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{実行 1回} other{実行 {runs}回}}、{skips, plural, =0{スキップなし} =1{スキップ 1回} other{スキップ {skips}回}}",
   "scheduleExpires": "{time}に終了",
+  "scheduleHeldSince": "{time} から保留中です。会話が停止されました。そこにメッセージを送るか、保留中の起動予約を再開すると実行されます。",
   "scheduleNextFires": "次回: {times}",
   "schedulesTitle": "スケジュール",
   "schedulesSubtitle": "エージェントを起動するスケジュール、ループ、監視。",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "スペースを選択",
   "scheduleConversationLabel": "会話",
   "scheduleConversationHint": "会話を選択",
-  "scheduleAgentLabel": "エージェント",
-  "scheduleAgentHint": "起動するエージェントを選択",
   "scheduleNoteLabel": "各実行の開始内容",
   "scheduleNoteHint": "夜間の変更を要約し、ブロックされているものを知らせてください。",
   "scheduleExpiresInDays": "終了までの日数",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "再開",
   "scheduleOpenChainRoot": "このチェーンの最初のスケジュールを開く",
   "scheduleSectionFacts": "詳細",
-  "scheduleFactAgent": "起動するエージェント",
   "scheduleFactConversation": "場所",
   "scheduleConversationUnknown": "閲覧できない可能性のある会話",
   "scheduleFactOwner": "担当者",
   "scheduleNoOwner": "担当者なし",
   "scheduleFactNextFires": "次回の実行時刻",
   "scheduleFactNext": "次回の実行",
+  "scheduleFactHeld": "保留中",
   "scheduleFactLast": "前回の実行",
   "scheduleFactRuns": "実行回数",
   "scheduleRunsNoCap": "{count, plural, =1{実行 1回、上限なし} other{実行 {count}回、上限なし}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "管理者として、この変更を判断できます。スキルやポリシーをワークスペース全体で変更するためです。",
   "improvementNeedsCampaign": "このスキル変更を承認する前に、合格する評価を実行してください。",
   "improvementsBackToList": "すべての改善案",
-  "improvementMeta": "{kind} · {scope} · 提案者 {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "承認",
   "improvementAcceptedDone": "承認しました。",
   "improvementReject": "却下",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "スケジュールの上限",
   "dispatchLimitsSubtitle": "エージェントが保持できるスケジュールと監視の数の上限、およびその既定値。",
   "dispatchLimitRange": "1〜{max}",
-  "dispatchLimitPerConversation": "会話ごとのエージェント",
-  "dispatchLimitPerConversationHelp": "1つの会話で1つのエージェントが保持できる、有効または一時停止中のスケジュールの数。",
-  "dispatchLimitPerAgent": "エージェントごと",
-  "dispatchLimitPerAgentHelp": "1つのエージェントがワークスペース全体で保持できる、有効または一時停止中のスケジュールの数。",
+  "dispatchLimitPerConversation": "会話ごと",
+  "dispatchLimitPerConversationHelp": "1 つの会話が保持できる、有効または一時停止中のスケジュールの数。",
   "dispatchLimitPerWorkspace": "ワークスペース内",
   "dispatchLimitPerWorkspaceHelp": "ワークスペース全体で保持できる、有効または一時停止中のスケジュールの数。",
   "dispatchLimitCostCap": "既定のコスト上限（ドル）",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "上のタイムゾーン {zone} での時刻。",
   "dispatchDigestHourRange": "0〜23",
   "goalRecordCrumb": "ゴール",
-  "goalNodeNeedsAgent": "ゴールを進めるエージェントを選んでください。",
   "goalNodeNeedsObjective": "目的を入力してください。",
   "goalNodeContractInvalid": "契約のフィールドが上限を超えています。修正するまで保存されません。",
   "goalNodeBudget": "予算（ドル）",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "目的",
   "pipelineRunGoalStep": "ステップ {step} はゴールを進めています",
   "pipelineRunOpenGoal": "ゴールを開く",
-  "pipelineRunHeldBudget": "この実行は保留中です: オーケストレーションが費用上限に達しました。",
+  "pipelineRunHeldBudget": "このパイプライン実行は保留中です: 費用上限に達しました。",
   "pipelineRunHeldOther": "この実行は保留中です（{reason}）。",
   "pipelineRunHeldSpent": "{spent} / {cap} 使用。上限を引き上げると実行が続行します。",
   "pipelineRunRaiseCap": "上限を引き上げ",
-  "pipelineRunRaiseCapTitle": "オーケストレーションの上限を引き上げ",
+  "pipelineRunRaiseCapTitle": "実行の費用上限を引き上げ",
   "pipelineRunCapRaised": "上限を引き上げました。まもなく実行が続行します。",
   "goalLaunchChecks": "チェック",
   "goalLaunchChecksHelp": "ゴールが完了する前に合格しなければならないコマンド。任意。",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "{provider}の利用上限の後、再開しませんでした（{time}）。",
   "workFeedCommandRefusedNamed": "/{command}コマンドは拒否されました。",
   "improvementRefusalQueued": "この会話の見直しは、すでに実行待ちです。",
-  "improvementRefusalAgentNotFound": "そのエージェントは、このワークスペースのエージェントではありません。",
   "workRefusalWakeQueueFull": "ここで待機中の起動予約が多すぎます。いくつか実行された後、もう一度お試しください。",
-  "orchestrationRefusalCapInvalid": "新しい上限は、現在の上限と使用済み額より大きく、最大 $1,000 までです。",
-  "orchestrationRefusalCapChanged": "先に別の担当者が上限を引き上げました。新しい上限を確認して、もう一度お試しください。",
   "workFeedCapRaised": "{person}が、保留中のパイプライン実行の支出上限を {oldCap} から {newCap} に引き上げました。",
   "workFeedPersonUnknown": "担当者",
   "workFeedApplyIncomplete": "承認された {skill} への変更は、その間にスキルが変わったため完了できませんでした。提案はロールバックされました。",
   "workFeedOpenImprovement": "改善案を開く",
-  "peerAskFailNoOutput": "回答なしで終了しました。",
-  "peerAskFailRunFailed": "実行が失敗しました。",
-  "peerAskFailStoppedByPerson": "担当者が実行を停止しました。",
-  "peerAskFailBudget": "実行が予算の上限に達しました。",
-  "peerAskFailSilence": "実行が応答しなくなり、停止されました。",
-  "peerAskFailUsageLimit": "実行がプロバイダーの利用上限で停止しました。",
-  "peerAskFailNotDelivered": "質問は一度も配信されませんでした。",
   "heldSteeringLimitHeader": "{count, plural, =1{利用上限で保留されたメッセージ 1件} other{利用上限で保留されたメッセージ {count}件}}",
-  "wakeKindRuleFolded": "後のイベントに置き換えられました。",
+  "wakeKindRuleFolded": "同じ監視の後のイベントに置き換わりました。",
   "goalCardWaitingNext": "自分で設定したものを待機中 · {time}までに再確認します",
   "raiseCapAtMost": "{max}以下で入力してください。",
   "raiseCapNowAt": "上限は現在 {cap} です。",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "平日の09:00",
   "schedulePresetDaily": "毎日09:00",
   "schedulePresetHourly": "毎時ちょうど",
-  "orchestrationRefusalNotYours": "この実行が代わって動いている人だけが変更できます。",
   "heldSteeringLimitNote": "これらは、実行の担当者が再開すると送信されます。リセットから7日以内に再開されない場合は、その担当者向けに保留されたままになります。",
   "heldSteeringLimitResetsAt": "使用上限は{time}にリセットされます。これらは、実行の担当者が再開すると送信されます。",
   "workFeedLimitParkExpires": "{time}に期限切れ",
-  "workFeedSchedulePaused": "{person}が{agent}のスケジュールを一時停止しました。",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person}がこの会話のエージェントのスケジュールを一時停止しました。} other{{person}が{agent}のスケジュールを一時停止しました。}}",
   "goalCardApproveNotYours": "このゴールの完了を承認できるのは、パイプライン実行を開始した人だけです。",
   "goalCardObjective": "目的",
-  "planNeedsWrite": "このプランを承認または変更するには、このスペースのすべてのリポジトリへの書き込み権限が必要です。ワークスペース管理者が付与できます。",
   "scheduleSpentWithChain": "{spent} / {cap}、チェーン内のすべてのスケジュールを含めて集計しています。",
   "mcpServersSettingsSubtitle": "Control Center 組み込みの MCP サーバーと、このワークスペースのエージェント実行がツールを受け取る MCP サーバーです。",
   "mcpPersonalServers": "あなたのMCPサーバー",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label}（未検証）",
   "prRowSelect": "{title} を選択",
   "prTableSelectAll": "すべてのプルリクエストを選択",
-  "planVersionRewind": "バージョン {version} に戻す",
   "messageAuthorYou": "自分",
   "systemMessageLabel": "システム: {content}",
   "retryUploadNamed": "{name} のアップロードを再試行",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "開始と終了を24時間表記で入力します。",
   "settingsMembersInviteAdminOnly": "メンバーを招待できるのはワークスペースの管理者だけです。",
   "accountPoolNeedsSecondAccount": "ローテーションを設定するには、2つ目のアカウントを追加してください。",
-  "settingsCountOfTotalOn": "{total} 件中 {count} 件がオン",
   "settingsSandboxBackendNeedsSandboxing": "方式を選ぶには、サンドボックスをオンにしてください。",
   "settingsPreviewSampleHeading": "レビュー可能なプルリクエスト",
   "settingsPreviewSampleBody": "2つのエージェントが変更を終え、すべてのチェックが通過しました。",

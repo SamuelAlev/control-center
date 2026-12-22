@@ -1,40 +1,39 @@
 ---
 title: Tickets e projetos
-description: Crie e acompanhe tickets, agrupe-os em projetos, atribua responsáveis e delegue trabalho a agentes.
+description: Crie e acompanhe tickets, agrupe-os em projetos, atribua pessoas e inicie o trabalho em um ticket com IA.
 slug: pt-BR/manual/guias/gerenciar-tickets
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tickets acompanham unidades de trabalho dentro de um espaço de trabalho, usando por padrão o provedor **Local** (ou o Linear; veja [Linear e rastreadores externos](/pt-BR/manual/guias/integracao-linear/)). **Projetos** agrupam tickets em torno de um objetivo compartilhado, localmente.
 
 ## Criar um ticket
 
-- **No app:** abra **Tickets** na barra lateral, clique em **Novo ticket**, informe um **Título** (obrigatório) e, opcionalmente, uma **Descrição** em markdown, **Status** (`To do` ou `Backlog`), **Prioridade**, **Responsável** (pessoa, agente ou equipe) e **Projeto**, depois clique em **Criar**. Ative **Criar mais** para entrada rápida.
+- **No app:** abra **Tickets** na barra lateral, clique em **Novo ticket**, informe um **Título** (obrigatório) e, opcionalmente, uma **Descrição** em markdown, **Status** (`To do` ou `Backlog`), **Prioridade**, **Responsável** (uma pessoa) e **Projeto**, depois clique em **Criar**. Ative **Criar mais** para entrada rápida.
 - **A partir de um agente:** peça em um espaço (por exemplo, *“Crie um ticket para corrigir o timeout de login em conexões lentas”*). O agente chama `create_ticket` e pede aprovação.
 
 ## Atualizar, rotular, vincular e excluir tickets
 
-- **Status:** altere-o pelo painel de propriedades, pelo menu do botão direito ou pela barra flutuante de seleção múltipla. Reabra tickets **Concluído** ou **Cancelled** a qualquer momento. (Somente agentes definem **Falhou**; veja [Configuração de agentes e ciclo de vida de tickets](/pt-BR/manual/referencia/configuracao-de-agentes/#ciclo-de-vida-de-tickets).)
+- **Status:** altere-o pelo painel de propriedades, pelo menu do botão direito ou pela barra flutuante de seleção múltipla. Reabra tickets **Concluído** ou **Cancelado** a qualquer momento. (Somente agentes definem **Falhou**; veja [Configurações de execução, conversas filhas e ciclo de vida de tickets](/pt-BR/manual/referencia/configuracao-de-agentes/#ciclo-de-vida-de-tickets).)
 - **Etiquetas:** selecione uma ou mais linhas pelas caixas de seleção na lista de tickets, abra **Etiquetas** na barra flutuante e escolha uma etiqueta (ou **Limpar etiquetas**). Agentes podem criar novas etiquetas.
 - **Relações:** no card **Relações** de um ticket (ou clique com o botão direito → **Relacionar com**), adicione **Subtarefa de…**, **Pai de…**, **Bloqueado por…**, **Bloqueando…**, **Relacionado a…** ou **Duplicado de…**.
 - **Pull requests:** vincule PRs abertos pelo card **Pull requests vinculados**.
-- **Colaboradores:** adicione agentes envolvidos em **Adicionar colaborador** (registra apenas a participação; não concede acesso).
+- **Colaboradores:** adicione pessoas envolvidas em **Adicionar colaborador** (registra apenas a participação; não concede acesso).
 - **Excluir:** use **Excluir ticket** no painel de propriedades, no menu do botão direito ou na barra flutuante.
 
 :::note[Rastreadores externos]
 Excluir um ticket sincronizado o remove apenas localmente; ele pode reaparecer na próxima sincronização, a menos que seja excluído no rastreador externo.
 :::
 
-## Delegar trabalho a um agente ou equipe
+## Começar um ticket com IA
 
-Atribuir um ticket a um agente individual apenas registra a responsabilidade. Para iniciar o trabalho:
+Abra o ticket e clique em **Começar com IA** no painel de detalhes dele.
 
-1. Abra (ou crie) um espaço e mencione o agente com `@`.
-2. Referencie o ticket com `#` (o composer autocompleta os tickets) e descreva o que você quer que seja feito.
+O Control Center abre uma nova conversa no espaço do ticket, no modelo padrão do espaço de trabalho, e o agente dela começa a trabalhar no ticket. O botão passa a mostrar **Abrir conversa**; acompanhe o trabalho, responda perguntas e direcione-o ali como em qualquer conversa. Peça que divida o trabalho e ele o repassará em partes para [conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/).
 
-Atribuir um ticket a uma **equipe** aciona automaticamente o líder da equipe, que delega subtarefas aos membros.
+Começar com IA é recusado para um ticket concluído, falho ou cancelado, para um ticket que não pertence a nenhum espaço, ou que já foi iniciado (o botão então diz **Abrir conversa**). Sem modelo padrão do espaço de trabalho, **Abrir configurações de modelo** leva você a **Configurações → Espaço de trabalho → Modelos** (veja [Escolher um modelo e esforço](/pt-BR/manual/guias/escolher-modelo-e-esforco/)).
 
-Agentes também podem dividir o trabalho sozinhos com `delegate_task`, criando um ticket filho atribuído a outro agente. Quando esse ticket filho termina, falha ou é cancelado, o agente pai é despertado. O servidor impõe uma profundidade máxima de **3**, bloqueia ciclos e limita a autonomia e o orçamento.
+Um agente pode iniciar um ticket do mesmo modo com `start_ticket_with_ai`, sob as barreiras de proteção do espaço. Para começar o trabalho em tickets automaticamente, use um pipeline com um gatilho **Ticket atribuído**.
 
 ## Organizar o trabalho com projetos
 
@@ -46,17 +45,12 @@ Projetos são agrupamentos exclusivos do Control Center (não são sincronizados
 
 Cada visão geral do projeto mostra uma barra de progresso de concluídos sobre o total e os tickets agrupados por status. Use o menu `…` para **Marcar como concluído** / **Marcar como ativo**, **Arquivar** / **Restaurar**, **Editar projeto** ou **Excluir projeto** (os tickets são mantidos sem projeto). Agentes gerenciam tickets, não projetos.
 
-:::note[Orquestrações]
-Aprovar um plano no [Plan Studio](/pt-BR/manual/guias/plan-studio/) cria automaticamente um projeto e registra nele o ticket pai.
-:::
-
 ## Guias relacionados
 
 - [Espaços e conversas](/pt-BR/manual/guias/espacos/)
-- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
-- [Modo plano e Plan Studio](/pt-BR/manual/guias/plan-studio/)
+- [Trabalhar com conversas filhas e espaços paralelos](/pt-BR/manual/guias/agentes-em-paralelo/)
 - [Linear e rastreadores externos](/pt-BR/manual/guias/integracao-linear/)
 
 ## Conceitos relacionados
 
-- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)
+- [Tickets, pipelines e conversas filhas](/pt-BR/manual/conceitos/tickets/)

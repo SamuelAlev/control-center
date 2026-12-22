@@ -2,7 +2,7 @@
 title: Langlaufende Ziele
 description: Gib einem Agenten ein Ziel, das er über begrenzte Läufe und Neustarts hinweg verfolgt, bis Prüfungen und ein Review bestätigen, dass es erledigt ist.
 slug: de-DE/handbuch/anleitungen/ziel-verfolgen
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Ein **Ziel** ist Arbeit, die ein Agent über begrenzte Läufe (**Abschnitte**) und Serverneustarts hinweg weiter verfolgt, bis Verifizierungsprüfungen und ein Review bestätigen, dass sie erledigt ist, eine Person es abschließt oder ein Limit erreicht wird. Ein Agent kann ein Ziel nicht allein dadurch abschließen, dass er behauptet, es sei fertig.
@@ -21,18 +21,18 @@ Gib `/goal` in das Eingabefeld einer Unterhaltung ein (das nackte `/goal` öffne
 | `--max <N>` | Maximale Abschnitte (Standard unbegrenzt) |
 | `--days <N>` | Frist in Tagen ab jetzt |
 | `--check "<cmd>"` | Befehl, der vor dem Abschluss bestehen muss (höchstens 5; läuft in der Worktree-Sandbox) |
-| `--checker <agent>` | Separater Agent, der die Fertigmeldung prüft (Name oder ID) |
+| `--checker <adapter/model>` | Modell, das die Fertigmeldung prüft, in der Form, wie `list_models` sie ausgibt |
 | `--fresh` | Jeden Abschnitt nur aus dem Ziel und seinen Notizen starten, ohne Chatverlauf |
 | `--unattended wait` \| `assume` | Ob bei unbeantworteten Fragen pausiert oder nach 10 Minuten eine Annahme getroffen wird |
 
-Pro Agent und Arbeitsbereich ist nur ein aktives Ziel erlaubt. Du kannst strukturierte Abschnitte aufnehmen: `## Success criteria` (bis zu 12), `## Boundaries`, `## Stop conditions` und `## Checks` (bis zu 5; 300 s Standard, 1.800 s maximal, oder `environment task <name>`).
+Pro Unterhaltung ist nur ein aktives Ziel erlaubt. Du kannst strukturierte Abschnitte aufnehmen: `## Success criteria` (bis zu 12), `## Boundaries`, `## Stop conditions` und `## Checks` (bis zu 5; 300 s Standard, 1.800 s maximal, oder `environment task <name>`).
 
 ## Wie ein Ziel vorankommt und endet
 
 Nach jedem Abschnitt prüft der Server den Fortschritt:
 
 - **Fortschritt gemacht:** startet den nächsten Abschnitt.
-- **Wartet auf einen eingerichteten Weckruf** (Zeitplan, Überwachung, Anfrage oder delegiertes Ticket): wartet darauf.
+- **Wartet auf einen eingerichteten Weckruf** (Zeitplan, Überwachung oder Unterkonversation): wartet darauf.
 - **Keine Fortschritte (3 hintereinander):** pausiert (*Keine Fortschritte in den letzten Abschnitten*).
 - **Fehlgeschlagen (3 hintereinander):** schlägt das Ziel fehl.
 - **Fragt eine Person:** pausiert (**Braucht eine Person**).
@@ -41,7 +41,7 @@ Nach jedem Abschnitt prüft der Server den Fortschritt:
 Wenn der Agent `complete_goal` mit Nachweisen aufruft:
 
 1. **Prüfungen laufen** in einer Sandbox (nie auf dem bloßen Host; gibt es keine Sandbox, wartet das Ziel auf eine Person).
-2. **Ein Reviewer bewertet** das Ergebnis (der Checker des Ziels, der Checker des Bereichs oder der Agent selbst; Selbstreview wird als **Durch sich selbst verifiziert** markiert). Ein Checker bei einem anderen Anbieter vermeidet blinde Flecken.
+2. **Ein Reviewer bewertet** das Ergebnis (der Checker des Ziels, sonst der Checker des Bereichs, sonst das eigene Modell der Unterhaltung; Selbstreview wird als **Durch sich selbst verifiziert** markiert). Ein Checker bei einem anderen Anbieter vermeidet blinde Flecken.
 3. **Urteil:** *Erledigt* schließt das Ziel ab. *Nicht erledigt* schickt Befunde an den Agenten zurück (nach 3 Ablehnungen oder einem unsicheren Urteil wartet das Ziel auf dich).
 
 ## Verfolgung, Steuerung und Regeln für unbeaufsichtigte Läufe
@@ -55,7 +55,7 @@ Verfolge den Fortschritt auf der Karte **Ziele** im Bereich **Allgemein**, im vo
 
 ## Verbesserungen nach einem Ziel
 
-Nach bestandener Verifizierung (oder bei `/refine`) kann ein kurzes, nur lesendes Review (maximal `$1`) Gedächtnisfakten, Richtlinien, Agentennotizen oder Skill-Änderungen unter **Einstellungen → Arbeitsbereich → Gedächtnis → Verbesserungen** vorschlagen. Nichts ändert sich, bis es angenommen wird (Skill-Änderungen und Arbeitsbereichsrichtlinien erfordern einen Admin; Skill-Änderungen brauchen zuerst eine Auswertung).
+Nach bestandener Verifizierung (oder bei `/refine`) kann ein kurzes, nur lesendes Review (maximal `$1`) Gedächtnisfakten, Richtlinien oder Skill-Änderungen unter **Einstellungen → Arbeitsbereich → Gedächtnis → Verbesserungen** vorschlagen. Nichts ändert sich, bis es angenommen wird (Skill-Änderungen und Arbeitsbereichsrichtlinien erfordern einen Admin; Skill-Änderungen brauchen zuerst eine Auswertung).
 
 Ziele können auch innerhalb von Pipelines laufen, über den Schritt **Pursue a goal** (`goal.pursue`).
 

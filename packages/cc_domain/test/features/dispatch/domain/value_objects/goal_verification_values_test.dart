@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verdict.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verification.dart';
@@ -201,7 +202,7 @@ void main() {
         ),
       ],
       verdict: GoalVerdict(verdict: GoalVerdictOutcome.pass),
-      reviewerAgentId: 'checker',
+      reviewer: RunSettings(adapterId: 'claude-code', modelId: 'opus'),
       reviewRunId: 'run-2',
       fingerprint: 'fp',
       at: DateTime(2026, 5, 1, 12),
@@ -214,8 +215,18 @@ void main() {
 
     test('derived answers', () {
       expect(verification.checksPassed, isTrue);
-      expect(verification.reviewedBySelf('checker'), isTrue);
-      expect(verification.reviewedBySelf('builder'), isFalse);
+      expect(
+        verification.reviewedBySelf(
+          RunSettings(adapterId: 'claude-code', modelId: 'opus'),
+        ),
+        isTrue,
+      );
+      expect(
+        verification.reviewedBySelf(
+          RunSettings(adapterId: 'claude-code', modelId: 'sonnet'),
+        ),
+        isFalse,
+      );
       expect(
         GoalCheckResult(
           run: 'x',

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 AgentRunLog _run({
   required String id,
-  required String agentId,
+  String conversationId = 'c',
   required DateTime startedAt,
   RunStatus status = RunStatus.completed,
   String? modelId,
@@ -17,7 +17,7 @@ AgentRunLog _run({
 }) {
   return AgentRunLog(
     id: id,
-    agentId: agentId,
+    conversationId: conversationId,
     startedAt: startedAt,
     status: status,
     modelId: modelId,
@@ -51,15 +51,13 @@ void main() {
   group('filterRunLogs', () {
     test('a run exactly at the range boundary is included', () {
       final start = now.subtract(const Duration(hours: 24));
-      final boundary = _run(id: 'r1', agentId: 'a', startedAt: start);
+      final boundary = _run(id: 'r1', conversationId: 'a', startedAt: start);
       final inside = _run(
         id: 'r2',
-        agentId: 'a',
         startedAt: start.add(const Duration(seconds: 1)),
       );
       final outside = _run(
         id: 'r3',
-        agentId: 'a',
         startedAt: start.subtract(const Duration(seconds: 1)),
       );
       final result = filterRunLogs(
@@ -72,8 +70,8 @@ void main() {
 
     test('null start and empty filters pass every run', () {
       final runs = [
-        _run(id: 'r1', agentId: 'a', startedAt: DateTime(2020)),
-        _run(id: 'r2', agentId: 'b', startedAt: now),
+        _run(id: 'r1', conversationId: 'a', startedAt: DateTime(2020)),
+        _run(id: 'r2', conversationId: 'b', startedAt: now),
       ];
       final result = filterRunLogs(
         runs,
@@ -83,29 +81,29 @@ void main() {
       expect(result, hasLength(2));
     });
 
-    test('two selected agents OR together', () {
+    test('two selected conversations OR together', () {
       final runs = [
-        _run(id: 'r1', agentId: 'a', startedAt: now),
-        _run(id: 'r2', agentId: 'b', startedAt: now),
-        _run(id: 'r3', agentId: 'c', startedAt: now),
+        _run(id: 'r1', conversationId: 'a', startedAt: now),
+        _run(id: 'r2', conversationId: 'b', startedAt: now),
+        _run(id: 'r3', conversationId: 'c', startedAt: now),
       ];
       final result = filterRunLogs(
         runs,
-        filters: const ObsRunFilters(agentIds: {'a', 'b'}),
+        filters: const ObsRunFilters(conversationIds: {'a', 'b'}),
       );
       expect(result.map((r) => r.id), ['r1', 'r2']);
     });
 
-    test('agent AND status across categories', () {
+    test('conversation AND status across categories', () {
       final runs = [
-        _run(id: 'r1', agentId: 'a', startedAt: now),
-        _run(id: 'r2', agentId: 'a', startedAt: now, status: RunStatus.error),
-        _run(id: 'r3', agentId: 'b', startedAt: now, status: RunStatus.error),
+        _run(id: 'r1', conversationId: 'a', startedAt: now),
+        _run(id: 'r2', conversationId: 'a', startedAt: now, status: RunStatus.error),
+        _run(id: 'r3', conversationId: 'b', startedAt: now, status: RunStatus.error),
       ];
       final result = filterRunLogs(
         runs,
         filters: const ObsRunFilters(
-          agentIds: {'a'},
+          conversationIds: {'a'},
           statuses: {RunStatus.error},
         ),
       );
@@ -114,9 +112,9 @@ void main() {
 
     test('model key falls back to adapter then empty string', () {
       final runs = [
-        _run(id: 'r1', agentId: 'a', startedAt: now, modelId: 'opus'),
-        _run(id: 'r2', agentId: 'a', startedAt: now, adapter: 'claude'),
-        _run(id: 'r3', agentId: 'a', startedAt: now),
+        _run(id: 'r1', conversationId: 'a', startedAt: now, modelId: 'opus'),
+        _run(id: 'r2', conversationId: 'a', startedAt: now, adapter: 'claude'),
+        _run(id: 'r3', conversationId: 'a', startedAt: now),
       ];
       expect(
         filterRunLogs(
@@ -143,17 +141,16 @@ void main() {
 
     test('role facet narrows runs', () {
       final runs = [
-        _run(id: 'r1', agentId: 'a', startedAt: now),
+        _run(id: 'r1', conversationId: 'a', startedAt: now),
         _run(
           id: 'r2',
-          agentId: 'a',
           startedAt: now,
-          role: AgentRunRole.advisor,
+          role: AgentRunRole.sub,
         ),
       ];
       final result = filterRunLogs(
         runs,
-        filters: const ObsRunFilters(roles: {AgentRunRole.advisor}),
+        filters: const ObsRunFilters(roles: {AgentRunRole.sub}),
       );
       expect(result.map((r) => r.id), ['r2']);
     });
@@ -204,7 +201,7 @@ void main() {
 
     test('last 24h buckets hourly, padded to 24 slots', () {
       final result = bucketizeSeries(
-        [_run(id: 'r1', agentId: 'a', startedAt: now)],
+        [_run(id: 'r1', conversationId: 'a', startedAt: now)],
         ObsTimeRange.last24h,
         calc,
         now: now,
@@ -220,7 +217,7 @@ void main() {
 
     test('last 7d buckets daily, padded to 7 slots', () {
       final result = bucketizeSeries(
-        [_run(id: 'r1', agentId: 'a', startedAt: now)],
+        [_run(id: 'r1', conversationId: 'a', startedAt: now)],
         ObsTimeRange.last7d,
         calc,
         now: now,
@@ -234,7 +231,7 @@ void main() {
 
     test('last 30d buckets daily, padded to 30 slots', () {
       final result = bucketizeSeries(
-        [_run(id: 'r1', agentId: 'a', startedAt: now)],
+        [_run(id: 'r1', conversationId: 'a', startedAt: now)],
         ObsTimeRange.last30d,
         calc,
         now: now,
@@ -251,7 +248,6 @@ void main() {
         [
           _run(
             id: 'r1',
-            agentId: 'a',
             startedAt: now.subtract(const Duration(days: 7)),
           ),
         ],
@@ -269,11 +265,10 @@ void main() {
         [
           _run(
             id: 'r1',
-            agentId: 'a',
             startedAt: now.subtract(const Duration(days: 3)),
             cost: const RunCost(costMicros: 1000000),
           ),
-          _run(id: 'r2', agentId: 'a', startedAt: now),
+          _run(id: 'r2', conversationId: 'a', startedAt: now),
         ],
         ObsTimeRange.last7d,
         calc,
@@ -299,7 +294,6 @@ void main() {
         for (var i = 0; i < 90; i++)
           _run(
             id: 'r$i',
-            agentId: 'a',
             startedAt: start.add(Duration(days: i, hours: 12)),
             cost: const RunCost(costMicros: 100000, outputTokens: 100),
           ),
@@ -319,7 +313,6 @@ void main() {
         for (var i = 0; i < 10; i++)
           _run(
             id: 'r$i',
-            agentId: 'a',
             startedAt: now.subtract(Duration(days: i)),
           ),
       ];
@@ -329,19 +322,40 @@ void main() {
     });
   });
 
+  group('obsModelKey and obsConversationLabels', () {
+    test('a model key is lane and model', () {
+      expect(
+        obsModelKey(
+          _run(id: 'r', startedAt: now, adapter: 'claude', modelId: 'opus'),
+        ),
+        'claude/opus',
+      );
+    });
+
+    test('a repeated space name gains a short conversation id', () {
+      final runs = [
+        _run(id: 'r1', startedAt: now, conversationId: 'conv-aaaaaaaa'),
+        _run(id: 'r2', startedAt: now, conversationId: 'conv-bbbbbbbb'),
+      ];
+      final labels = obsConversationLabels(runs, const {});
+      expect(labels['conv-aaaaaaaa'], '— · conv-a');
+      expect(labels['conv-bbbbbbbb'], '— · conv-b');
+    });
+  });
+
   group('ObsRunFilters', () {
     test('equality is set-based, not order-based', () {
-      const a = ObsRunFilters(agentIds: {'x', 'y'});
+      const a = ObsRunFilters(conversationIds: {'x', 'y'});
       final b = const ObsRunFilters(
-        agentIds: {'x'},
-      ).copyWith(agentIds: {'y', 'x'});
+        conversationIds: {'x'},
+      ).copyWith(conversationIds: {'y', 'x'});
       expect(a, b);
       expect(a.hashCode, b.hashCode);
     });
 
     test('isEmpty only when every facet is empty', () {
       expect(const ObsRunFilters().isEmpty, isTrue);
-      expect(const ObsRunFilters(agentIds: {'a'}).isEmpty, isFalse);
+      expect(const ObsRunFilters(conversationIds: {'a'}).isEmpty, isFalse);
       expect(const ObsRunFilters(statuses: {RunStatus.error}).isEmpty, isFalse);
     });
   });

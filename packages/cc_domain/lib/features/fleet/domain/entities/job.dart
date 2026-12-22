@@ -26,7 +26,6 @@ class Job {
     this.lastAckedSeq = 0,
     this.resultJson,
     this.error,
-    this.agentId,
     this.conversationId,
     required this.createdAt,
     this.leasedAt,
@@ -88,9 +87,6 @@ class Job {
 
   /// Failure reason when failed.
   final String? error;
-
-  /// Correlated agent id, when applicable.
-  final String? agentId;
 
   /// Correlated conversation id, when applicable.
   final String? conversationId;

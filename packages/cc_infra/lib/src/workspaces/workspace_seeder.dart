@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_ids.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_trigger_seeds.dart';
@@ -11,79 +11,70 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
+import 'package:cc_domain/features/workspaces/domain/constants/workspace_skill_seeds.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
-import 'package:cc_infra/src/workspaces/create_ceo_agent.dart';
-import 'package:cc_infra/src/workspaces/create_specialist_agents.dart';
+import 'package:cc_infra/src/messaging/workspace_default_run_settings.dart';
 import 'package:uuid/uuid.dart';
 
-/// Seeds a workspace's default bootstrap: the CEO + specialist agents and the
-/// built-in pipelines (wiring per-node `agentId` config to the seeded
-/// specialists) and their triggers.
+/// The run settings a new workspace starts on: the first model the server
+/// can run for [workspaceId], or null when it can run none yet.
+typedef FirstUsableRunSettings =
+    Future<RunSettings?> Function(String workspaceId);
+
+/// Seeds a workspace's default bootstrap: the default workspace skills, the
+/// default run settings and the built-in pipelines with their triggers.
 ///
-/// This is the SERVER's workspace bootstrap — it owns the database and the
-/// on-disk agent/skill files directly, so it runs where `cc_server` creates a
+/// This is the SERVER's workspace bootstrap: it owns the database and the
+/// on-disk skill files directly, so it runs where `cc_server` creates a
 /// workspace (reacting to `WorkspaceCreated`), not on the thin client. Every
-/// step is idempotent (agents return existing rows by slug; pipelines upsert,
-/// preserving the user's enabled choice), so a re-seed never duplicates.
+/// step is idempotent (a skill or a default that exists is left alone;
+/// pipelines upsert, preserving the user's enabled choice), so a re-seed
+/// never duplicates.
 class WorkspaceSeeder {
   /// Creates a [WorkspaceSeeder] over the workspace-scoped write surfaces.
   ///
-  /// [settingsRepository] holds the ledger of built-in triggers already seeded
-  /// (see [seededTriggersSettingKey]); without one, a deleted built-in trigger
-  /// is re-created on the next reconcile.
+  /// [settingsRepository] holds the workspace's default run settings and the
+  /// ledger of built-in triggers already seeded (see
+  /// [seededTriggersSettingKey]). `firstUsableRunSettings` answers the model
+  /// a new workspace defaults to.
   const WorkspaceSeeder({
-    required this._agentRepository,
     required this._filesystem,
     required this._pipelineRepository,
     required this._triggerRepository,
-    WorkspaceSettingsRepository? settingsRepository,
+    required WorkspaceSettingsRepository settingsRepository,
+    required this._firstUsableRunSettings,
+    required this._defaults,
   }) : _settings = settingsRepository;
 
-  final AgentRepository _agentRepository;
   final WorkspaceFilesystemPort _filesystem;
   final PipelineRepository _pipelineRepository;
   final PipelineTriggerRepository _triggerRepository;
-  final WorkspaceSettingsRepository? _settings;
+  final WorkspaceSettingsRepository _settings;
+  final FirstUsableRunSettings _firstUsableRunSettings;
+  final WorkspaceDefaultRunSettings _defaults;
 
   /// Workspace setting holding the `pipelineId|eventType` keys of every
   /// built-in trigger this workspace has had, as a JSON list.
   ///
-  /// It is the tombstone that makes deleting a built-in trigger stick: a
-  /// key in the ledger with no row is one the user removed, so the reconcile
-  /// that runs on every boot leaves it removed instead of re-creating it.
+  /// It is the tombstone that keeps a deleted built-in trigger quiet: a key
+  /// in the ledger with no row is one the user removed, so the reconcile
+  /// that runs on every boot re-creates it switched off.
   static const String seededTriggersSettingKey =
       'pipelines.seeded_builtin_triggers';
 
-  /// Seeds the CEO + specialist agents and the built-in pipelines for a
-  /// freshly created [workspaceId]. [adapterId]/[modelId] are stamped on the
-  /// created agents when supplied (the inference backend); null leaves them
-  /// unset for the user to configure. Failures are logged, never thrown — a new
-  /// workspace must not be left half-seeded with an unhandled error.
-  Future<void> seed(
-    String workspaceId, {
-    String? adapterId,
-    String? modelId,
-    Set<String>? onlyPipelineIds,
-  }) async {
+  /// Seeds a freshly created [workspaceId]: its directories, the default
+  /// workspace skills ([kDefaultWorkspaceSkills], each only when no skill of
+  /// that slug exists), the workspace's default run settings (only when
+  /// unset, from the first usable model; none leaves it unset) and the
+  /// built-in pipelines. Failures are logged, never thrown: a new workspace must not
+  /// be left half-seeded with an unhandled error.
+  Future<void> seed(String workspaceId, {Set<String>? onlyPipelineIds}) async {
     try {
-      final ceo = await CreateCeoAgentUseCase(
-        agentRepository: _agentRepository,
-        filesystemService: _filesystem,
-      ).execute(workspaceId, adapterId: adapterId, modelId: modelId);
-      final specialists =
-          await CreateSpecialistAgentsUseCase(
-            agentRepository: _agentRepository,
-            filesystemService: _filesystem,
-          ).execute(
-            workspaceId,
-            ceoAgentId: ceo.id,
-            adapterId: adapterId,
-            modelId: modelId,
-          );
+      await _filesystem.ensureWorkspaceDirs(workspaceId);
+      await _seedSkills(workspaceId);
+      await _seedDefaultRunSettings(workspaceId);
       await seedBuiltInPipelines(
         workspaceId: workspaceId,
-        ceo: ceo,
-        specialists: specialists,
         onlyPipelineIds: onlyPipelineIds,
       );
     } on Object catch (e, st) {
@@ -95,30 +86,22 @@ class WorkspaceSeeder {
     }
   }
 
-  /// Reconciles the built-in pipelines into an EXISTING [workspaceId]
-  /// — the launch path, so a seed that CHANGED in a newer version reaches
+  /// Reconciles the built-in pipelines into an EXISTING [workspaceId]: the
+  /// launch path, so a seed that CHANGED in a newer version reaches
   /// workspaces created before it (a pipeline added in a newer version has no
-  /// other delivery path either). Looks up the workspace's existing
-  /// CEO/specialists to wire the agent-bearing pipelines.
+  /// other delivery path either). Skills and the default run settings are
+  /// creation-time seeds and are not touched here, so a skill the workspace
+  /// deleted stays deleted.
   ///
-  /// Safe to run on every boot: [_upsertBuiltIn] skips a pipeline the user took
-  /// over and writes nothing when the installed row already matches the seed.
+  /// Safe to run on every boot: [_upsertBuiltIn] writes nothing when the
+  /// installed row already matches the seed.
   Future<void> reseedPipelines(
     String workspaceId, {
     Set<String>? onlyPipelineIds,
   }) async {
     try {
-      final ceo = await _agentRepository.findByWorkspaceAndName(
-        workspaceId,
-        'ceo',
-      );
-      final specialists = await _agentRepository
-          .watchByWorkspace(workspaceId)
-          .first;
       await seedBuiltInPipelines(
         workspaceId: workspaceId,
-        ceo: ceo,
-        specialists: specialists,
         onlyPipelineIds: onlyPipelineIds,
       );
     } on Object catch (e, st) {
@@ -131,86 +114,28 @@ class WorkspaceSeeder {
     }
   }
 
-  /// Seeds the built-in pipelines for a workspace, wiring per-node
-  /// `agentId` config to the supplied specialist agents. The agentless
-  /// `skill_analysis` and `index_code` pipelines are always ensured; the
-  /// agent-bearing pipelines are skipped when the specialists aren't all
-  /// available.
+  /// Seeds the built-in pipelines for a workspace with their triggers: the
+  /// `skill_analysis` and `workspace_backup` pipelines and every pipeline of
+  /// [builtInPipelineSeeds], each carrying its own Agent nodes.
+  /// [onlyPipelineIds] narrows the set (the public demo keeps a few).
   Future<void> seedBuiltInPipelines({
     required String workspaceId,
-    Agent? ceo,
-    List<Agent> specialists = const [],
     Set<String>? onlyPipelineIds,
   }) async {
     bool wanted(String id) =>
         onlyPipelineIds == null || onlyPipelineIds.contains(id);
 
-    // The skills-antivirus pipeline is agentless — always ensure it, even for
-    // workspaces whose specialist agents aren't available.
-    if (wanted('skill_analysis')) {
-      await ensureSkillAnalysisPipeline(workspaceId);
-    }
-
-    if (wanted('workspace_backup')) {
-      await _upsertBuiltIn(workspaceBackupPipeline(workspaceId));
-      final existingKeys = (await _triggerRepository.forWorkspace(
-        workspaceId,
-      )).map((t) => '${t.pipelineId}|${t.eventType}').toSet();
-      await _seedBuiltInTriggers(
-        workspaceId: workspaceId,
-        pipelineId: 'workspace_backup',
-        existingKeys: existingKeys,
-      );
-    }
-
-    Agent? bySlug(String slug) {
-      for (final a in specialists) {
-        if (a.name == slug) {
-          return a;
-        }
-      }
-      return null;
-    }
-
-    final qa = bySlug('qa');
-    final architect = bySlug('architect');
-    final engineer = bySlug('engineer');
-    final librarian = bySlug('librarian');
-    if (ceo == null ||
-        qa == null ||
-        architect == null ||
-        engineer == null ||
-        librarian == null) {
-      // Specialists weren't fully created — skip the agent-based pipelines, but
-      // still seed the code indexer: it is agentless in this form.
-      //
-      // With the specialists present the indexer is seeded by the loop below
-      // instead, in its richer librarian-bearing form. Seeding both forms in
-      // one pass would rewrite the pipeline on every boot and briefly strip
-      // its `analyze` node, so exactly one of the two paths runs.
-      if (wanted('index_code')) {
-        await _ensureIndexCodePipeline(workspaceId);
-      }
-      return;
-    }
-
-    final ids = BuiltInAgentIds(
-      qa: qa.id,
-      architect: architect.id,
-      engineer: engineer.id,
-      librarian: librarian.id,
-      ceo: ceo.id,
-    );
     // Reconcile each pipeline's built-in trigger rows. Existing rows are left
     // untouched so the user's enable/filter choices survive a re-seed.
     final existingTriggerKeys = (await _triggerRepository.forWorkspace(
       workspaceId,
     )).map((t) => '${t.pipelineId}|${t.eventType}').toSet();
 
-    for (final seed in builtInPipelineSeeds(
-      workspaceId: workspaceId,
-      agentIds: ids,
-    )) {
+    for (final seed in [
+      skillAnalysisPipeline(workspaceId),
+      workspaceBackupPipeline(workspaceId),
+      ...builtInPipelineSeeds(workspaceId: workspaceId),
+    ]) {
       // A narrowed reconcile (the public demo keeps exactly two pipelines)
       // must not re-add everything it skipped at seed time.
       if (!wanted(seed.pipelineId)) {
@@ -223,6 +148,37 @@ class WorkspaceSeeder {
         existingKeys: existingTriggerKeys,
       );
     }
+  }
+
+  /// Writes each default workspace skill whose slug the workspace does not
+  /// have yet.
+  Future<void> _seedSkills(String workspaceId) async {
+    final existing = (await _filesystem.listSkillSlugs(workspaceId)).toSet();
+    for (final MapEntry(key: slug, value: content)
+        in kDefaultWorkspaceSkills.entries) {
+      if (!existing.contains(slug)) {
+        await _filesystem.writeSkillFile(workspaceId, slug, content);
+      }
+    }
+  }
+
+  /// Sets [defaultRunSettingsSettingKey] from the first usable model, unless
+  /// the workspace already has a default: the first write wins
+  /// ([WorkspaceDefaultRunSettings.seed]), so a member's pick made meanwhile
+  /// stands.
+  Future<void> _seedDefaultRunSettings(String workspaceId) async {
+    final current = await _settings.get(
+      workspaceId,
+      defaultRunSettingsSettingKey,
+    );
+    if (decodeRunSettingsSetting(current) != null) {
+      return;
+    }
+    final first = await _firstUsableRunSettings(workspaceId);
+    if (first == null) {
+      return;
+    }
+    await _defaults.seed(workspaceId, first);
   }
 
   /// Installs a built-in [seed] over whatever row holds its id.
@@ -328,12 +284,8 @@ class WorkspaceSeeder {
   }
 
   Future<Set<String>> _readSeededLedger(String workspaceId) async {
-    final settings = _settings;
-    if (settings == null) {
-      return <String>{};
-    }
     try {
-      final raw = await settings.get(workspaceId, seededTriggersSettingKey);
+      final raw = await _settings.get(workspaceId, seededTriggersSettingKey);
       if (raw == null || raw.isEmpty) {
         return <String>{};
       }
@@ -349,49 +301,10 @@ class WorkspaceSeeder {
   }
 
   Future<void> _writeSeededLedger(String workspaceId, Set<String> keys) async {
-    final settings = _settings;
-    if (settings == null) {
-      return;
-    }
-    await settings.set(
+    await _settings.set(
       workspaceId,
       seededTriggersSettingKey,
       jsonEncode(keys.toList()..sort()),
-    );
-  }
-
-  /// Ensures the agentless `index_code` pipeline + its `RepoAdded` trigger exist
-  /// for [workspaceId] (idempotent; preserves the user's enabled choice).
-  Future<void> _ensureIndexCodePipeline(String workspaceId) async {
-    await _upsertBuiltIn(indexCodePipeline(workspaceId));
-
-    final existingKeys = (await _triggerRepository.forWorkspace(
-      workspaceId,
-    )).map((t) => '${t.pipelineId}|${t.eventType}').toSet();
-    await _seedBuiltInTriggers(
-      workspaceId: workspaceId,
-      pipelineId: 'index_code',
-      existingKeys: existingKeys,
-    );
-  }
-
-  /// Ensures the agentless `skill_analysis` pipeline (the skills antivirus as
-  /// a pipeline) + its manual/`SkillUpdated` triggers exist for [workspaceId].
-  ///
-  /// PUBLIC (unlike [_ensureIndexCodePipeline]) so a caller holding no agents
-  /// can install it on its own. Read-only in steady state and never clobbers a
-  /// user-owned copy — see [_upsertBuiltIn].
-  Future<void> ensureSkillAnalysisPipeline(String workspaceId) async {
-    final seed = skillAnalysisPipeline(workspaceId);
-    await _upsertBuiltIn(seed);
-
-    final existingKeys = (await _triggerRepository.forWorkspace(
-      workspaceId,
-    )).map((t) => '${t.pipelineId}|${t.eventType}').toSet();
-    await _seedBuiltInTriggers(
-      workspaceId: workspaceId,
-      pipelineId: seed.pipelineId,
-      existingKeys: existingKeys,
     );
   }
 }

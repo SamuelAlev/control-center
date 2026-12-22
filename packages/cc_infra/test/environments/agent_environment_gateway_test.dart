@@ -124,7 +124,7 @@ class _Guard implements ActionGuardService {
     String? command,
     String? spaceId,
     String? conversationId,
-    String? agentId,
+    String? handle,
     Mode mode = Mode.chat,
     String actionSummary = '',
     String? approvalRationale,
@@ -157,7 +157,6 @@ class _Guard implements ActionGuardService {
     required Set<ActionClass> classes,
     String? command,
     String? spaceId,
-    String? agentId,
     Mode mode = Mode.chat,
     ActionRequest request = ActionRequest.empty,
   }) async => const ActionResolution(

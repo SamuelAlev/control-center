@@ -44,7 +44,8 @@ class PipelineNameScope extends InheritedWidget {
 /// The line under an editor node's title: what the node does, in its own
 /// words. A sub-pipeline node names the pipeline it runs, and says so when
 /// none is picked, since it cannot run without one. Any other node shows the
-/// first line of its prompt or script, else its agent or team, else its type.
+/// first line of its prompt or script, else the name of the agent it defines,
+/// else its type.
 String pipelineNodeSubtitle(
   BuildContext context,
   PipelineStepDefinition step,
@@ -64,10 +65,9 @@ String pipelineNodeSubtitle(
       }
     }
   }
-  for (final id in [config.agentId, config.teamId]) {
-    if (id != null && id.trim().isNotEmpty) {
-      return id.trim();
-    }
+  final agentName = config.agent?.label?.trim();
+  if (agentName != null && agentName.isNotEmpty) {
+    return agentName;
   }
   return type?.displayName ?? step.bodyKey;
 }

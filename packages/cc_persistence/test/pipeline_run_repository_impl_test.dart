@@ -10,7 +10,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 PipelineRun _makeRun({
@@ -199,7 +199,9 @@ void main() {
       await expectLater(caller.incrementCost('run-1', 4, 10), throwsStateError);
       await expectLater(caller.insertStepRun(_makeStepRun()), throwsStateError);
       expect(
-        (await dbs.of('ws-1').pipelineRunDao.getRun('run-1'))!.run.totalCostMicros,
+        (await dbs.of('ws-1').pipelineRunDao.getRun('run-1'))!
+            .run
+            .totalCostMicros,
         0,
       );
       expect(

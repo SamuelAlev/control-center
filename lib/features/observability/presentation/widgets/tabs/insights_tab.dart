@@ -1,7 +1,6 @@
-import 'package:cc_domain/features/dispatch/domain/registry/agent_ref.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/observability/presentation/widgets/agent_transcript_drawer.dart';
-import 'package:control_center/features/observability/presentation/widgets/insights/agents_insight_section.dart';
+import 'package:control_center/features/observability/presentation/widgets/insights/conversations_insight_section.dart';
 import 'package:control_center/features/observability/presentation/widgets/insights/insights_toolbar.dart';
 import 'package:control_center/features/observability/presentation/widgets/insights/kpi_strip.dart';
 import 'package:control_center/features/observability/presentation/widgets/insights/run_log_section.dart';
@@ -10,6 +9,7 @@ import 'package:control_center/features/observability/presentation/widgets/obs_w
 import 'package:control_center/features/observability/presentation/widgets/sections/behavior_section.dart';
 import 'package:control_center/features/observability/presentation/widgets/sections/cost_breakdown_sections.dart';
 import 'package:control_center/features/observability/providers/insights_providers.dart';
+import 'package:control_center/features/observability/providers/live_agents_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -17,8 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Insights tab (default): a global time-range picker + faceted filters
 /// over the workspace run log, a KPI strip with vs-previous deltas, activity /
-/// cost charts, cost breakdowns, the per-agent table and the granular run
-/// log that docks the transcript drawer.
+/// cost charts, cost breakdowns (by model among them), the per-conversation
+/// table and the granular run log that docks the transcript drawer.
 class InsightsTab extends ConsumerStatefulWidget {
   /// Creates an [InsightsTab].
   const InsightsTab({super.key});
@@ -30,7 +30,7 @@ class InsightsTab extends ConsumerStatefulWidget {
 class _InsightsTabState extends ConsumerState<InsightsTab> {
   final CcOverlayController _rangeController = CcOverlayController();
   String? _selectedRunId;
-  bool _showAllAgents = false;
+  bool _showAllConversations = false;
 
   @override
   void dispose() {
@@ -43,7 +43,7 @@ class _InsightsTabState extends ConsumerState<InsightsTab> {
     final l10n = AppLocalizations.of(context);
     final series = ref.watch(insightsSeriesProvider);
     final runs = ref.watch(filteredRunLogsProvider);
-    final perAgent = ref.watch(insightsPerAgentProvider);
+    final perConversation = ref.watch(insightsPerConversationProvider);
 
     final selectedRun = _selectedRunId == null
         ? null
@@ -94,10 +94,11 @@ class _InsightsTabState extends ConsumerState<InsightsTab> {
               const SizedBox(height: AppSpacing.lg),
               const _BreakdownGrid(),
               const SizedBox(height: AppSpacing.lg),
-              AgentsInsightSection(
-                showAll: _showAllAgents,
-                onToggleShowAll: () =>
-                    setState(() => _showAllAgents = !_showAllAgents),
+              ConversationsInsightSection(
+                showAll: _showAllConversations,
+                onToggleShowAll: () => setState(
+                  () => _showAllConversations = !_showAllConversations,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               RunLogSection(
@@ -122,24 +123,23 @@ class _InsightsTabState extends ConsumerState<InsightsTab> {
     if (selectedRun == null) {
       return main;
     }
-    final agentName = perAgent
-        .where((row) => row.agentId == selectedRun.agentId)
+    final conversationLabel = perConversation
+        .where(
+          (row) => row.conversationId == (selectedRun.conversationId ?? ''),
+        )
         .firstOrNull
         ?.displayName;
     return Row(
       children: [
         Expanded(child: main),
         AgentTranscriptDrawer(
-          agent: AgentRef(
-            id: selectedRun.agentId,
-            displayName: agentName ?? selectedRun.agentId,
-            kind: AgentKind.values.byName(selectedRun.role.name),
-            workspaceId: selectedRun.workspaceId!,
-            status: AgentStatus.idle,
-            createdAt: selectedRun.startedAt,
-            lastActivity: selectedRun.lastOutputAt ?? selectedRun.startedAt,
+          agent: ObsAgentRow(
+            conversationId: selectedRun.conversationId ?? '',
+            conversationLabel: conversationLabel ?? '—',
+            model: obsModelKey(selectedRun),
+            latest: selectedRun,
+            active: selectedRun.completedAt == null ? selectedRun : null,
           ),
-          latestRun: selectedRun,
           onClose: () => setState(() => _selectedRunId = null),
         ),
       ],

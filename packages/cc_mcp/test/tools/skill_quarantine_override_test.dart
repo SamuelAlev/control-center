@@ -86,7 +86,6 @@ class _RecordingBundles extends FakeSkillBundles {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) {
     overrides.add(allowQuarantineOverride);
@@ -107,7 +106,6 @@ class _RecordingBundles extends FakeSkillBundles {
     String? ref,
     bool allowQuarantineOverride = false,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   }) {
     overrides.add(allowQuarantineOverride);

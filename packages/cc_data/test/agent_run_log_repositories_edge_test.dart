@@ -1,10 +1,13 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_reader.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event_codec.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:test/test.dart';
 
@@ -27,7 +30,7 @@ void main() {
 
   const logWire = {
     'id': 'rl1',
-    'agent_id': 'a1',
+    'run_role': 'checker',
     'workspace_id': 'ws1',
     'started_at': '2026-01-01T00:00:00.000',
     'status': 'running',
@@ -62,14 +65,28 @@ void main() {
       expect(args['id'], 'rl1');
     });
 
-    test('activeRunForAgent returns null when log is not a Map', () async {
-      host.callResults['agent_run_log.activeRunForAgent'] = {'log': 5};
+    test('activeRunFor returns null when log is not a Map', () async {
+      host.callResults['agent_run_log.activeRunFor'] = {'log': 5};
       expect(
         await RemoteAgentRunLogRepository(
           client,
-        ).activeRunForAgent('ws1', 'a1'),
+        ).activeRunFor(workspaceId: 'ws1', conversationId: 'conv-1'),
         isNull,
       );
+    });
+
+    test('activeRunFor names the conversation and the run role', () async {
+      host.callResults['agent_run_log.activeRunFor'] = {'log': logWire};
+      final dto = await RemoteAgentRunLogRepository(client).activeRunFor(
+        workspaceId: 'ws1',
+        conversationId: 'conv-1',
+        role: RunRole.checker,
+      );
+      expect(dto!.id, 'rl1');
+      final args = host.lastCall('agent_run_log.activeRunFor')!.args;
+      expect(args['workspace_id'], 'ws1');
+      expect(args['conversation_id'], 'conv-1');
+      expect(args['run_role'], 'checker');
     });
 
     test('forPipelineRun maps the logs list + skips non-Map rows', () async {
@@ -209,12 +226,57 @@ void main() {
       expect(host.lastCall('agent_run_log.get')!.args['workspace_id'], 'ws1');
     });
 
-    test('activeRunForAgent returns null when no active run exists', () async {
+    test('activeRunFor returns null when no active run exists', () async {
       expect(
-        await RpcAgentRunLogRepository(client).activeRunForAgent('ws1', 'a1'),
+        await RpcAgentRunLogRepository(
+          client,
+        ).activeRunFor(workspaceId: 'ws1', conversationId: 'conv-1'),
         isNull,
       );
     });
+
+    test(
+      'page sends the filters by their wire names and maps the runs',
+      () async {
+        host.callResults['agent_run_log.page'] = {
+          'logs': [logWire],
+        };
+        final page = await RpcAgentRunLogRepository(client).page(
+          workspaceId: 'ws1',
+          limit: 50,
+          spaceId: 'sp-1',
+          conversationId: 'conv-1',
+          childOf: 'conv-0',
+          runRole: RunRole.checker,
+          adapterId: 'claude-code',
+          modelId: 'opus',
+          status: RunStatus.error,
+          endReason: RunEndReason.budget,
+          parentRunId: 'rl0',
+          beforeRunId: 'rl9',
+        );
+        expect(page.single.id, 'rl1');
+        expect(host.lastCall('agent_run_log.page')!.args, {
+          'workspace_id': 'ws1',
+          'limit': 50,
+          'space_id': 'sp-1',
+          'conversation_id': 'conv-1',
+          'child_of': 'conv-0',
+          'run_role': 'checker',
+          'adapter_id': 'claude-code',
+          'model_id': 'opus',
+          'status': 'error',
+          'end_reason': RunEndReason.budget.wire,
+          'parent_run_id': 'rl0',
+          'before': 'rl9',
+        });
+
+        await RpcAgentRunLogRepository(client).page(workspaceId: 'ws1');
+        expect(host.lastCall('agent_run_log.page')!.args, {
+          'workspace_id': 'ws1',
+        });
+      },
+    );
 
     test('watchByConversation maps the live stream', () async {
       host.snapshotFor('agent_run_log.watchByConversation', {
@@ -224,6 +286,7 @@ void main() {
         client,
       ).watchByConversation('ws1', 'conv-1').first;
       expect(list.single.id, 'rl1');
+      expect(list.single.runRole, RunRole.checker);
     });
   });
 }

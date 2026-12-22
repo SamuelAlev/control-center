@@ -2,10 +2,10 @@
 title: Slack og chatbroer
 description: Koble til Slack uten offentlig URL, koble medlemskontoer, tilpass boten, og styr agenter eller lag saksutkast fra tråder.
 slug: nb-NO/handbok/slik-gjor-du/slack-integrasjon
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Koble et arbeidsområde til **Slack**, slik at teammedlemmer kan `@`-nevne agenter, følge svar i tråder og lage saksutkast direkte fra Slack. Broen kobler *ut* over Socket Mode, så serveren din trenger **ingen offentlig URL, tunnel eller åpen port**.
+Koble et arbeidsområde til **Slack**, slik at teammedlemmer kan nevne boten for å sette en agent i arbeid, følge svar i tråder og lage saksutkast direkte fra Slack. Broen kobler *ut* over Socket Mode, så serveren din trenger **ingen offentlig URL, tunnel eller åpen port**.
 
 Krever rollen `owner` eller `admin` i arbeidsområdet, pluss tillatelse til å installere Slack-apper.
 
@@ -69,7 +69,8 @@ Dette oppretter et privat **utkast** som venter under **Innstillinger → Deg �
 <summary>Feilsøking</summary>
 
 - **`Connection error`:** sjekk `invalid_auth` / `token_revoked` (lim inn tokenene på nytt) eller `missing_scope` (legg til omfanget, installer på nytt i Slack, og koble til igjen).
-- **Boten ignorerer omtaler:** bekreft `/invite @bot`, at kontoen er koblet, at rollen er `member` eller høyere (ikke `viewer`/`guest`), og at arbeidsområdet har minst én agent.
+- **Boten ignorerer omtaler:** bekreft `/invite @bot`, at kontoen er koblet, og at rollen er `member` eller høyere (ikke `viewer`/`guest`).
+- **Boten svarer «Kjøringen kunne ikke starte»:** samtalen har ingen modell den kan kjøre. Meldingen din beholdes i området; angi en standardmodell under **Innstillinger → Arbeidsområde → Modeller**, eller velg en for samtalen, og send på nytt.
 - **Hele svar i stedet for strømming:** Slacks strømme-API krever Agents & AI Apps på en betalt plan. Meldinger over 40 000 tegn kortes ned til 39 000, med en lenke til hele avskriften.
 
 </details>

@@ -2,7 +2,7 @@
 title: Dostawcy modeli i adaptery
 description: Łącz dostawców LLM, przełączaj się między wbudowanym harnessem a Claude Code, rotuj konta oraz dostrajaj kontekst narzędzi i buforowanie promptów.
 slug: pl-PL/podrecznik/poradniki/adaptery
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Cała konfiguracja runnerów i dostawców znajduje się w **Ustawienia → Serwer → Dostawcy modeli**. Dane uwierzytelniające są globalne dla serwera (współdzielone między obszarami roboczymi), a wykrywanie zawsze sprawdza `PATH` **hosta serwera**.
@@ -28,7 +28,7 @@ W sekcji **Dostawcy i modele** kliknij wiersz dostawcy, aby go połączyć:
 
 Aby ograniczyć dostawcę dla jednego obszaru roboczego, wyłącz jego przełącznik **Zezwól**.
 
-Przypisz adapter i model dla każdego agenta w **Ustawienia → Obszar roboczy → Agenci**. Ceny i okna kontekstu pochodzą z [models.dev](https://models.dev) (niewymienione modele nadal działają, ale z nieznaną ceną). Agenci zasiani w nowych obszarach roboczych startują bez ustawień i do momentu konfiguracji korzystają z wbudowanego domyślnego modelu Anthropic.
+Wybierz model, na którym działa rozmowa, w polu wiadomości, a domyślny model obszaru roboczego ustawisz w **Ustawienia → Obszar roboczy → Modele**; zobacz [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/). Ceny i okna kontekstu pochodzą z [models.dev](https://models.dev) (modele spoza listy nadal działają, ale z nieznaną ceną).
 
 ## Rotacja między wieloma kontami
 
@@ -38,7 +38,7 @@ Dodaj dodatkowe loginy przyciskiem **Dodaj konto** (w sekcji **Konta Claude Code
 - **Kolejno (round robin):** przesuwa się przy każdym wysłaniu.
 - **Jedno naraz:** wyczerpuje jedno konto, zanim przejdzie do następnego.
 
-Wyczerpane konta pokazują **brak limitu do** resetu i są pomijane automatycznie. Rotację możesz nadpisać dla każdego agenta na jego karcie **Konta** (**Przywróć konta obszaru roboczego** przywraca dziedziczenie).
+Wyczerpane konta pokazują **brak limitu do** resetu i są pomijane automatycznie.
 
 ### Konta Claude Code i kompaktowanie
 
@@ -48,24 +48,24 @@ Control Center tworzy izolowane katalogi konfiguracyjne dla każdego konta Claud
 **Dodatkowe argumenty** i **Zmienne środowiskowe** dla poszczególnych adapterów pozostają na Twoim urządzeniu i nie są wysyłane do uruchomień na serwerze. Dane uwierzytelniające wpisuj zamiast tego w **Dostawcy modeli**.
 :::
 
-### Syntezator treści
+### Krótkie zadania
 
-Domyślny agent **Syntezator treści** pisze tytuły rozmów, odpowiedzi `/btw`, dokumenty `/handoff` oraz wywiady `/goal`. Przydziel mu mały, szybki model, edytuj jego personę, aby dostroić ton i długość, albo usuń go, aby wyłączyć te funkcje.
+Tytuły rozmów, odpowiedzi na `/btw` i `/handoff` oraz wywiad `/goal` działają na **Model do krótkich zadań** obszaru roboczego (**Ustawienia → Obszar roboczy → Modele**). Ustaw dla niego mały, szybki model; **Automatyczny** wybiera jeden z modeli dostawcy domyślnego modelu.
 
 ## Dostrajanie kontekstu narzędzi i buforowania promptów
 
 Szczegóły dotyczące tego, dlaczego agenci ładują na każde żądanie tylko podzbiór narzędzi, znajdziesz w [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
 - **Sprawdź prompt:** kliknij wskaźnik zużycia kontekstu w nagłówku rozmowy → **Zobacz więcej** (lub uruchom `/context`). Sprawdź **Definicje narzędzi** / **Narzędzia MCP i dynamiczne** (zestaw bezpośredni) oraz **Narzędzia ładowane na żądanie** (indeks odroczony; pusty, gdy `--tool-deferral=off`).
-- **Napraw złe wybory narzędzi:** otwórz dziennik uruchomienia (**Agenci → Logi → Widok**) i wyszukaj `[harness] loaded N deferred tool(s)`:
+- **Popraw złe wybory narzędzi:** otwórz uruchomienie na [stronie Uruchomienia](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#znajdź-uruchomienie), następnie jego **Surowy log** i wyszukaj `[harness] loaded N deferred tool(s)`:
   - *Nic nie zapisano w dzienniku, a agent zgłosił brak narzędzia:* problem z promptem — poleć mu wyszukanie narzędzia.
   - *Wyszukiwanie zapisane w dzienniku, nic nie załadowano:* chybienie wyszukiwania — dodaj do opisu narzędzia MCP bogatsze słowa kluczowe będące synonimami.
   - *Wybrano złe narzędzie:* opisy są zbyt podobne — połącz je albo wyraźnie je rozróżnij.
-- **Utrzymuj wysoki współczynnik trafień cache:** sprawdź **Obserwowalność → Analizy → Współczynnik trafień cache**. Unikaj przełączania modeli lub poziomu rozumowania w trakcie rozmowy, kompaktuj raczej głęboko niż często i trzymaj znaczniki czasu poza statycznymi instrukcjami.
+- **Utrzymuj wysoki współczynnik trafień cache:** sprawdź **Obserwowalność → Analizy → Trafność cache**. Unikaj zmiany modelu lub wysiłku z tury na turę, kompaktuj raczej głęboko niż często i trzymaj znaczniki czasu poza stałymi instrukcjami.
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)
 - [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 - [Połącz klientów i serwery MCP](/pl-PL/podrecznik/poradniki/serwer-mcp/)
 

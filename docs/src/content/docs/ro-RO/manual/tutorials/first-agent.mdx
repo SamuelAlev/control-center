@@ -1,45 +1,41 @@
 ---
 title: Trimite primul agent
-description: Creează un agent, trimite-i o sarcină într-un spațiu și inspectează rularea încheiată.
+description: Alege un model, trimite unui agent o sarcină într-un spațiu și inspectează rularea încheiată.
 slug: ro-RO/manual/tutoriale/primul-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ce vei construi:** propriul tău agent configurat, un spațiu în care să vorbești cu el și o rulare încheiată, care lucrează pe o copie izolată a depozitului tău.
+**Ce vei construi:** un spațiu cu o conversație, o rulare încheiată care lucrează pe o copie izolată a depozitului tău și intrarea ei în pagina Rulări.
 
 **Cerințe preliminare:** [Primul tău spațiu de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/) finalizat, cu un depozit înregistrat și cel puțin un furnizor de modele conectat.
 
 <Steps>
 
-1. **Creează un agent**
+1. **Creează un spațiu**
 
-   Deschide **Setări → Spațiu de lucru → Agenți** și apasă **Noi**. Pe fila **Setări**, completează:
-   - **Nume:** un identificator scurt folosit după `@`, de exemplu `alice`
-   - **Titlu:** de exemplu `Backend engineer`
-   - **Adaptor:** `Control Center (built-in)`
-   - **Model:** orice model de la furnizorul tău conectat
-
-   Apasă **Salvează modificările**. Agentul apare în listă cu un inel de stare gol.
-
-2. **Creează un spațiu**
-
-   Apasă **+** lângă **Spații** din bara laterală, dă un nume spațiului, selectează noul agent sub **Adaugă agenți**, lasă bifat depozitul sub **Depozite de inclus** și apasă **Creează**.
+   Apasă **+** lângă **Spații** din bara laterală, dă un nume spațiului, lasă bifat depozitul tău sub **Depozite de inclus** și apasă **Creează**.
 
    Control Center pregătește o copie separată a depozitului, pe propria ramură. Checkout-ul tău local nu este editat niciodată.
 
+2. **Alege un model**
+
+   În bara de instrumente a câmpului de mesaje, apasă cipul modelului. În **Model și efort**, alege un model de la furnizorul tău conectat, setează **Efort** dacă modelul oferă niveluri și apasă **Aplică**.
+
+   Dacă spațiul tău de lucru are deja un model implicit, cipul îl arată și poți sări peste acest pas.
+
 3. **Trimite o sarcină**
 
-   Scrie o sarcină mică, ușor de verificat (cum ar fi adăugarea unui test, repararea unei probleme de lint sau redenumirea unui simbol) și apasă Enter. Dacă există un singur agent în spațiu, nu trebuie să îl menționezi cu `@`.
+   Scrie o sarcină mică, ușor de verificat (cum ar fi adăugarea unui test, repararea unei probleme de lint sau redenumirea unui simbol) și apasă Enter.
 
    Butonul de trimitere devine buton de oprire cât timp agentul transmite gândurile, apelurile de instrumente și modificările.
 
-4. **Verifică jurnalul rulării**
+4. **Verifică rularea**
 
-   Dacă agentul pune o întrebare, răspunde direct în chat. Când se termină, deschide **Setări → Spațiu de lucru → Agenți**, selectează agentul și deschide **Jurnale**.
+   Dacă agentul pune o întrebare, răspunde direct în chat. Când se termină, deschide **Observabilitate** din subsolul barei laterale și apasă **Rulări**.
 
-   Vei vedea un rând de rulare cu starea, durata, marcajele de timp și adaptorul, iar inelul din listă devine plin.
+   Vei vedea un rând pentru rulare cu modelul, starea, durata și cum s-a încheiat. Apasă pe el pentru transcriere și jurnalul brut.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Vrei să transformi rezultatul într-un pull request? Cere agentului în acelaș
 
 ## Recapitulare
 
-Ai creat un agent, i-ai dat un spațiu și o sarcină reală și ai confirmat că a rulat în siguranță pe propria copie a depozitului tău.
+Ai ales un model, ai dat conversației o sarcină reală și ai confirmat că rularea a funcționat în siguranță, în propria copie a depozitului tău.
 
 **În continuare:** [Revizuiește primul pull request](/ro-RO/manual/tutoriale/primul-pr/) ca să inspectezi diff-urile, să comentezi și să îmbini. Pentru mai multe informații, vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/).

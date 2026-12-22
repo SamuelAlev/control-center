@@ -9,8 +9,6 @@ library;
 
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart'
-    show AgentRole;
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart'
     show CodeExecution, CodeExecutionPayload;
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution_call.dart'
@@ -39,7 +37,6 @@ import 'package:cc_domain/features/weather/domain/entities/weather_snapshot.dart
     show WeatherCondition, WeatherSnapshot;
 import 'package:cc_harness/tools.dart' show ActionClass;
 
-part 'agent_dtos.dart';
 part 'agent_run_log_dtos.dart';
 part 'calendar_dtos.dart';
 part 'code_mode_dtos.dart';
@@ -229,7 +226,6 @@ class TicketDto {
     required this.priority,
     required this.provider,
     this.assignee,
-    this.assigneeType,
     this.createdByType,
     this.createdById,
     this.url,
@@ -239,8 +235,7 @@ class TicketDto {
     this.labels = const [],
     this.parentTicketId,
     this.projectId,
-    this.assignedTeamId,
-    this.delegatedByAgentId,
+    this.conversationId,
     this.delegatedFromConversationId,
     this.spaceId,
     this.errorMessage,
@@ -265,7 +260,6 @@ class TicketDto {
     priority: json['priority'] as String? ?? '',
     provider: json['provider'] as String? ?? '',
     assignee: json['assignee'] as String?,
-    assigneeType: json['assignee_type'] as String?,
     createdByType: json['created_by_type'] as String?,
     createdById: json['created_by_id'] as String?,
     url: json['url'] as String?,
@@ -275,8 +269,7 @@ class TicketDto {
     labels: (json['labels'] as List?)?.whereType<String>().toList() ?? const [],
     parentTicketId: json['parent_ticket_id'] as String?,
     projectId: json['project_id'] as String?,
-    assignedTeamId: json['assigned_team_id'] as String?,
-    delegatedByAgentId: json['delegated_by_agent_id'] as String?,
+    conversationId: json['conversation_id'] as String?,
     delegatedFromConversationId:
         json['delegated_from_conversation_id'] as String?,
     spaceId: json['space_id'] as String?,
@@ -302,10 +295,9 @@ class TicketDto {
   final String status;
   final String priority;
   final String provider;
-  final String? assignee;
 
-  /// `agent` or `user` — which kind of principal [assignee] names.
-  final String? assigneeType;
+  /// The person the ticket is assigned to, when any.
+  final String? assignee;
 
   /// `agent` / `user` / `system` — the creating principal's kind.
   final String? createdByType;
@@ -326,8 +318,9 @@ class TicketDto {
   // ---- Control-Center overlay (never touched by a remote refresh) ----
   final String? parentTicketId;
   final String? projectId;
-  final String? assignedTeamId;
-  final String? delegatedByAgentId;
+
+  /// The conversation "Start with AI" opened for the ticket, when any.
+  final String? conversationId;
 
   /// The conversation the delegation's completion wake goes to.
   final String? delegatedFromConversationId;
@@ -361,7 +354,6 @@ class TicketDto {
     'priority': priority,
     'provider': provider,
     'assignee': ?assignee,
-    'assignee_type': ?assigneeType,
     'created_by_type': ?createdByType,
     'created_by_id': ?createdById,
     'url': ?url,
@@ -371,8 +363,7 @@ class TicketDto {
     'labels': labels,
     'parent_ticket_id': ?parentTicketId,
     'project_id': ?projectId,
-    'assigned_team_id': ?assignedTeamId,
-    'delegated_by_agent_id': ?delegatedByAgentId,
+    'conversation_id': ?conversationId,
     'delegated_from_conversation_id': ?delegatedFromConversationId,
     'space_id': ?spaceId,
     'error_message': ?errorMessage,
@@ -589,13 +580,12 @@ class MessageDto {
   };
 }
 
-/// Space participant wire DTO: `{id, space_id, agent_id, role, joined_at}`.
+/// Space participant wire DTO: `{id, space_id, user_id, role, joined_at}`.
 class SpaceParticipantDto {
   SpaceParticipantDto({
     required this.id,
     required this.spaceId,
-    required this.principalId,
-    required this.participantType,
+    required this.userId,
     required this.role,
     this.joinedAt,
   });
@@ -604,8 +594,7 @@ class SpaceParticipantDto {
       SpaceParticipantDto(
         id: json['id'] as String,
         spaceId: json['space_id'] as String? ?? '',
-        principalId: json['principal_id'] as String? ?? '',
-        participantType: json['participant_type'] as String? ?? 'agent',
+        userId: json['user_id'] as String? ?? '',
         role: json['role'] as String? ?? '',
         joinedAt: json['joined_at'] is String
             ? DateTime.tryParse(json['joined_at'] as String)
@@ -615,19 +604,15 @@ class SpaceParticipantDto {
   final String id;
   final String spaceId;
 
-  /// Agent id or user id, per [participantType].
-  final String principalId;
-
-  /// `agent` or `user`.
-  final String participantType;
+  /// The participating person.
+  final String userId;
   final String role;
   final DateTime? joinedAt;
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'space_id': spaceId,
-    'principal_id': principalId,
-    'participant_type': participantType,
+    'user_id': userId,
     'role': role,
     if (joinedAt != null) 'joined_at': joinedAt!.toIso8601String(),
   };
@@ -1046,7 +1031,6 @@ class MemoryDomainDto {
     required this.name,
     required this.label,
     this.description,
-    required this.createdByRole,
     this.createdAt,
   });
 
@@ -1057,7 +1041,6 @@ class MemoryDomainDto {
         name: json['name'] as String? ?? '',
         label: json['label'] as String? ?? '',
         description: json['description'] as String?,
-        createdByRole: json['created_by_role'] as String? ?? '',
         createdAt: json['created_at'] as String?,
       );
 
@@ -1066,7 +1049,6 @@ class MemoryDomainDto {
   final String name;
   final String label;
   final String? description;
-  final String createdByRole;
 
   /// ISO-8601 creation timestamp, when the host includes it.
   final String? createdAt;
@@ -1077,51 +1059,18 @@ class MemoryDomainDto {
     'name': name,
     'label': label,
     if (description != null) 'description': description,
-    'created_by_role': createdByRole,
     if (createdAt != null) 'created_at': createdAt,
   };
 }
 
-/// MemoryAccessGrant wire DTO — an access-grant entry controlling which
-/// [AgentRole] may read/write a memory domain (workspace-scoped; enum fields
-/// encoded as `.name`).
-class MemoryAccessGrantDto {
-  MemoryAccessGrantDto({
-    required this.workspaceId,
-    required this.agentRole,
-    required this.memoryDomain,
-    required this.permission,
-  });
-
-  factory MemoryAccessGrantDto.fromJson(Map<String, dynamic> json) =>
-      MemoryAccessGrantDto(
-        workspaceId: json['workspace_id'] as String? ?? '',
-        agentRole: json['agent_role'] as String? ?? '',
-        memoryDomain: json['memory_domain'] as String? ?? '',
-        permission: json['permission'] as String? ?? '',
-      );
-
-  final String workspaceId;
-  final String agentRole;
-  final String memoryDomain;
-  final String permission;
-
-  Map<String, dynamic> toJson() => {
-    'workspace_id': workspaceId,
-    'agent_role': agentRole,
-    'memory_domain': memoryDomain,
-    'permission': permission,
-  };
-}
-
-/// Agent working-memory wire DTO — the full shape needed to reconstruct an
+/// Working-memory wire DTO — the full shape needed to reconstruct an
 /// `AgentWorkingMemory` entity on a thin client (a serialized memory blob
-/// scoped to one agent within a workspace).
+/// scoped to one conversation within a workspace).
 class AgentWorkingMemoryDto {
   AgentWorkingMemoryDto({
     required this.id,
     required this.workspaceId,
-    required this.agentId,
+    required this.conversationId,
     required this.content,
     this.updatedAt,
   });
@@ -1130,14 +1079,14 @@ class AgentWorkingMemoryDto {
       AgentWorkingMemoryDto(
         id: json['id'] as String,
         workspaceId: json['workspace_id'] as String? ?? '',
-        agentId: json['agent_id'] as String? ?? '',
+        conversationId: json['conversation_id'] as String? ?? '',
         content: json['content'] as String? ?? '',
         updatedAt: json['updated_at'] as String?,
       );
 
   final String id;
   final String workspaceId;
-  final String agentId;
+  final String conversationId;
   final String content;
 
   /// ISO-8601 last-updated timestamp, when the host includes it.
@@ -1146,7 +1095,7 @@ class AgentWorkingMemoryDto {
   Map<String, dynamic> toJson() => {
     'id': id,
     'workspace_id': workspaceId,
-    'agent_id': agentId,
+    'conversation_id': conversationId,
     'content': content,
     'updated_at': ?updatedAt,
   };
@@ -1210,9 +1159,9 @@ class ReviewSpaceAssociationDto {
   };
 }
 
-/// Memory-policy wire DTO — a workspace-scoped rule governing agent access or
-/// behavior within a memory domain. `required_role` is encoded as the
-/// [AgentRole] `.name`; `source_fact_ids` is a JSON array of fact ids.
+/// Memory-policy wire DTO — a workspace-scoped rule governing every run's
+/// behavior within a memory domain. `source_fact_ids` is a JSON array of
+/// fact ids.
 class MemoryPolicyDto {
   MemoryPolicyDto({
     required this.id,
@@ -1220,7 +1169,6 @@ class MemoryPolicyDto {
     required this.domain,
     required this.rule,
     this.sourceFactIds = const [],
-    this.requiredRole,
     this.active = true,
     this.createdAt,
     this.updatedAt,
@@ -1235,7 +1183,6 @@ class MemoryPolicyDto {
         sourceFactIds: ((json['source_fact_ids'] as List?) ?? const [])
             .map((s) => s.toString())
             .toList(),
-        requiredRole: json['required_role'] as String?,
         active: json['active'] as bool? ?? true,
         createdAt: json['created_at'] as String?,
         updatedAt: json['updated_at'] as String?,
@@ -1246,7 +1193,6 @@ class MemoryPolicyDto {
   final String domain;
   final String rule;
   final List<String> sourceFactIds;
-  final String? requiredRole;
   final bool active;
 
   /// ISO-8601 creation timestamp, when the host includes it.
@@ -1261,7 +1207,6 @@ class MemoryPolicyDto {
     'domain': domain,
     'rule': rule,
     'source_fact_ids': sourceFactIds,
-    'required_role': ?requiredRole,
     'active': active,
     'created_at': ?createdAt,
     'updated_at': ?updatedAt,
@@ -1538,9 +1483,8 @@ class IsolatedRepoDto {
   };
 }
 
-/// MemoryFact wire DTO: a long-term memory fact (workspace-scoped). Enum field
-/// `authored_by_role` travels as `.name`; `source_observation_ids` as a JSON
-/// list of strings. The host owns embedding computation, so no embedding bytes
+/// MemoryFact wire DTO: a long-term memory fact (workspace-scoped).
+/// `source_observation_ids` travels as a JSON list of strings. The host owns embedding computation, so no embedding bytes
 /// cross the wire.
 class MemoryFactDto {
   MemoryFactDto({
@@ -1552,8 +1496,6 @@ class MemoryFactDto {
     this.sourceObservationIds = const [],
     this.confidence = 1.0,
     this.supersededBy,
-    this.authoredByAgentId,
-    this.authoredByRole,
     this.memoryType = 'fact',
     this.veracity = 'stated',
     this.mentionCount = 1,
@@ -1573,8 +1515,6 @@ class MemoryFactDto {
             .toList(),
     confidence: (json['confidence'] as num?)?.toDouble() ?? 1.0,
     supersededBy: json['superseded_by'] as String?,
-    authoredByAgentId: json['authored_by_agent_id'] as String?,
-    authoredByRole: json['authored_by_role'] as String?,
     memoryType: json['memory_type'] as String? ?? 'fact',
     veracity: json['veracity'] as String? ?? 'stated',
     mentionCount: (json['mention_count'] as num?)?.toInt() ?? 1,
@@ -1590,8 +1530,6 @@ class MemoryFactDto {
   final List<String> sourceObservationIds;
   final double confidence;
   final String? supersededBy;
-  final String? authoredByAgentId;
-  final String? authoredByRole;
 
   /// Typed classification slug (e.g. `fact`, `decision`, `preference`).
   final String memoryType;
@@ -1617,8 +1555,6 @@ class MemoryFactDto {
     'source_observation_ids': sourceObservationIds,
     'confidence': confidence,
     'superseded_by': ?supersededBy,
-    'authored_by_agent_id': ?authoredByAgentId,
-    'authored_by_role': ?authoredByRole,
     'memory_type': memoryType,
     'veracity': veracity,
     'mention_count': mentionCount,
@@ -1769,184 +1705,6 @@ class TicketLinkDto {
     'target_ticket_id': targetTicketId,
     'type': type,
     'created_at': createdAt,
-  };
-}
-
-/// Team wire DTO — a workspace-scoped named group of agents. Full shape needed
-/// to reconstruct a `Team` entity on a thin client. The timestamp is encoded
-/// as an ISO-8601 string.
-class TeamDto {
-  TeamDto({
-    required this.id,
-    required this.workspaceId,
-    required this.name,
-    this.description,
-    this.leaderId,
-    this.instructions,
-    required this.createdAt,
-  });
-
-  factory TeamDto.fromJson(Map<String, dynamic> json) => TeamDto(
-    id: json['id'] as String,
-    workspaceId: json['workspace_id'] as String? ?? '',
-    name: json['name'] as String? ?? '',
-    description: json['description'] as String?,
-    leaderId: json['leader_id'] as String?,
-    instructions: json['instructions'] as String?,
-    createdAt: json['created_at'] as String? ?? '',
-  );
-
-  final String id;
-  final String workspaceId;
-  final String name;
-  final String? description;
-  final String? leaderId;
-  final String? instructions;
-  final String createdAt;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'workspace_id': workspaceId,
-    'name': name,
-    if (description != null) 'description': description,
-    if (leaderId != null) 'leader_id': leaderId,
-    if (instructions != null) 'instructions': instructions,
-    'created_at': createdAt,
-  };
-}
-
-/// TeamMember wire DTO — links an agent to a team with a role. Keyed by
-/// `(team_id, agent_id)`; the `role` enum is encoded as `.name`.
-class TeamMemberDto {
-  TeamMemberDto({
-    required this.teamId,
-    required this.agentId,
-    this.role = 'member',
-  });
-
-  factory TeamMemberDto.fromJson(Map<String, dynamic> json) => TeamMemberDto(
-    teamId: json['team_id'] as String? ?? '',
-    agentId: json['agent_id'] as String? ?? '',
-    role: json['role'] as String? ?? 'member',
-  );
-
-  final String teamId;
-  final String agentId;
-  final String role;
-
-  Map<String, dynamic> toJson() => {
-    'team_id': teamId,
-    'agent_id': agentId,
-    'role': role,
-  };
-}
-
-/// Wire DTO for an `Orchestration` (snake_case JSON). The structured proposal
-/// travels as its canonical JSON string (`proposal_json`) so it reconstructs
-/// losslessly; status is an enum `.name`; timestamps are ISO-8601 strings;
-/// `hired_agent_ids` is a plain string list.
-class OrchestrationDto {
-  OrchestrationDto({
-    required this.id,
-    required this.workspaceId,
-    required this.proposalJson,
-    this.parentTicketId,
-    this.spaceId,
-    this.orchestratorAgentId,
-    this.status = 'proposed',
-    this.revision = 1,
-    this.approvedRevision,
-    this.pipelineId,
-    this.pipelineRunId,
-    this.teamId,
-    this.projectId,
-    this.estimatedCostMicros,
-    this.maxCostMicros,
-    this.hiredAgentIds = const [],
-    this.approvedNodeKeys,
-    this.errorMessage,
-    required this.createdAt,
-    required this.updatedAt,
-    this.completedAt,
-  });
-
-  factory OrchestrationDto.fromJson(Map<String, dynamic> json) =>
-      OrchestrationDto(
-        id: json['id'] as String,
-        workspaceId: json['workspace_id'] as String? ?? '',
-        proposalJson: json['proposal_json'] as String? ?? '{}',
-        parentTicketId: json['parent_ticket_id'] as String?,
-        spaceId: json['space_id'] as String?,
-        orchestratorAgentId: json['orchestrator_agent_id'] as String?,
-        status: json['status'] as String? ?? 'proposed',
-        revision: (json['revision'] as num?)?.toInt() ?? 1,
-        approvedRevision: (json['approved_revision'] as num?)?.toInt(),
-        pipelineId: json['pipeline_id'] as String?,
-        pipelineRunId: json['pipeline_run_id'] as String?,
-        teamId: json['team_id'] as String?,
-        projectId: json['project_id'] as String?,
-        estimatedCostMicros: (json['estimated_cost_micros'] as num?)?.toInt(),
-        maxCostMicros: (json['max_cost_micros'] as num?)?.toInt(),
-        hiredAgentIds:
-            (json['hired_agent_ids'] as List?)?.whereType<String>().toList() ??
-            const [],
-        approvedNodeKeys: (json['approved_node_keys'] as List?)
-            ?.whereType<String>()
-            .toList(),
-        errorMessage: json['error_message'] as String?,
-        createdAt: json['created_at'] as String? ?? '',
-        updatedAt: json['updated_at'] as String? ?? '',
-        completedAt: json['completed_at'] as String?,
-      );
-
-  final String id;
-  final String workspaceId;
-  final String proposalJson;
-  final String? parentTicketId;
-  final String? spaceId;
-  final String? orchestratorAgentId;
-  final String status;
-  final int revision;
-  final int? approvedRevision;
-  final String? pipelineId;
-  final String? pipelineRunId;
-  final String? teamId;
-  final String? projectId;
-  final int? estimatedCostMicros;
-  final int? maxCostMicros;
-  final List<String> hiredAgentIds;
-
-  /// Null approves the whole plan; a non-null list tracks partial approval.
-  final List<String>? approvedNodeKeys;
-  final String? errorMessage;
-  final String createdAt;
-  final String updatedAt;
-  final String? completedAt;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'workspace_id': workspaceId,
-    'proposal_json': proposalJson,
-    if (parentTicketId != null) 'parent_ticket_id': parentTicketId,
-    if (spaceId != null) 'space_id': spaceId,
-    if (orchestratorAgentId != null)
-      'orchestrator_agent_id': orchestratorAgentId,
-    'status': status,
-    'revision': revision,
-    if (approvedRevision != null) 'approved_revision': approvedRevision,
-    if (pipelineId != null) 'pipeline_id': pipelineId,
-    if (pipelineRunId != null) 'pipeline_run_id': pipelineRunId,
-    if (teamId != null) 'team_id': teamId,
-    if (projectId != null) 'project_id': projectId,
-    if (estimatedCostMicros != null)
-      'estimated_cost_micros': estimatedCostMicros,
-    if (maxCostMicros != null) 'max_cost_micros': maxCostMicros,
-    'hired_agent_ids': hiredAgentIds,
-    if (approvedNodeKeys != null) 'approved_node_keys': approvedNodeKeys,
-    if (errorMessage != null) 'error_message': errorMessage,
-    'created_at': createdAt,
-    'updated_at': updatedAt,
-    if (completedAt != null) 'completed_at': completedAt,
   };
 }
 

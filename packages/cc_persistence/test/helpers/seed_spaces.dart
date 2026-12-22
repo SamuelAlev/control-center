@@ -1,6 +1,6 @@
 import 'package:cc_persistence/cc_persistence.dart';
 
-import 'seed_agents.dart';
+import 'seed_parents.dart';
 
 // Parent rows for tests of the space, conversation, notification, calendar,
 // meeting and memory tables, whose foreign keys are enforced.

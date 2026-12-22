@@ -10,8 +10,11 @@
 /// their own `skill:` namespace, because they come from providers.
 library;
 
+import 'package:cc_harness/cc_harness.dart' show parseSlashCommand;
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/slash_command_source.dart';
+import 'package:flutter/widgets.dart';
 
 /// The built-in commands, in the order the composer offers them.
 const List<SlashCommand> kMessagingSlashCommands = <SlashCommand>[
@@ -37,10 +40,6 @@ const List<SlashCommand> kMessagingSlashCommands = <SlashCommand>[
   SlashCommand(
     name: 'dump',
     description: 'Copy the transcript to the clipboard as markdown',
-  ),
-  SlashCommand(
-    name: 'vibe',
-    description: 'Direct background workers instead of doing the work',
   ),
   SlashCommand(
     name: 'compact',
@@ -103,3 +102,27 @@ Map<String, String> workCommandHints(AppLocalizations l10n) => {
   'schedule': l10n.slashHintSchedule,
   'refine': l10n.slashHintRefine,
 };
+
+/// The commands a child conversation's composer does not offer: a child
+/// keeps the mode its parent started it in, so `/plan` (which changes the
+/// mode) does not apply there.
+const Set<String> childOmittedCommands = {'plan'};
+
+/// Whether [text] may be submitted from a conversation's composer. In a
+/// child conversation ([isChild]) a command of [childOmittedCommands] is
+/// refused with the child-mode sentence and stays in the draft; nothing is
+/// sent and the mode is not touched.
+bool childCommandAllowed(BuildContext context, bool isChild, String text) {
+  if (!isChild) {
+    return true;
+  }
+  final parsed = parseSlashCommand(text.trim());
+  if (!parsed.isCommand || !childOmittedCommands.contains(parsed.command)) {
+    return true;
+  }
+  CcToastScope.maybeOf(context)?.show(
+    AppLocalizations.of(context).refusalConversationChildMode,
+    variant: CcToastVariant.danger,
+  );
+  return false;
+}

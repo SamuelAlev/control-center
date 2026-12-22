@@ -114,8 +114,7 @@ class _FakeMessaging implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -163,7 +162,7 @@ class _FakeMessaging implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
   @override
   Future<void> updateMessageEmbedding(
@@ -435,7 +434,11 @@ void main() {
         reviewSpaces: reviews,
       );
 
-      final result = await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws', spaceId: 'ch-1');
+      final result = await service.publish(
+        selection: ReviewPublishSelection.consensus,
+        workspaceId: 'ws',
+        spaceId: 'ch-1',
+      );
 
       expect(github.calls, hasLength(1));
       expect(github.calls.single.comments, hasLength(1));
@@ -456,7 +459,11 @@ void main() {
       );
 
       expect(
-        () => service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws-B', spaceId: 'ch-1'),
+        () => service.publish(
+          selection: ReviewPublishSelection.consensus,
+          workspaceId: 'ws-B',
+          spaceId: 'ch-1',
+        ),
         throwsA(isA<WorkspaceMismatchException>()),
       );
     });
@@ -538,7 +545,11 @@ void main() {
       );
 
       expect(
-        () => service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws', spaceId: 'ch-1'),
+        () => service.publish(
+          selection: ReviewPublishSelection.consensus,
+          workspaceId: 'ws',
+          spaceId: 'ch-1',
+        ),
         throwsA(isA<ArgumentError>()),
       );
     });

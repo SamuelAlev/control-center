@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 const ToolOutputScope _scope = ToolOutputScope(
   workspaceId: 'ws',
   conversationId: 'conv',
-  agentId: 'agent',
+  runRole: 'agent',
 );
 
 /// One fake command: started at once, finished when the test says so, and
@@ -467,7 +467,7 @@ void main() {
           workingDirectory: '/w',
           workspaceId: 'ws',
           conversationId: 'conv',
-          agentId: 'agent',
+          runRole: 'agent',
         ),
       );
       expect(result.content, isNot(contains('private')));

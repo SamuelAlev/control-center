@@ -1,48 +1,48 @@
 ---
-title: Tickets, pipelines y orquestación
-description: Cómo fluye el trabajo desde tickets individuales y la delegación protegida de agentes hasta pipelines DAG repetibles y orquestaciones aprobadas de todo el equipo.
+title: Tickets, pipelines y conversaciones hijas
+description: Cómo fluye el trabajo desde tickets individuales iniciados con IA, pasando por conversaciones hijas que dividen una tarea, hasta pipelines DAG repetibles.
 slug: es-ES/manual/conceptos/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center ofrece tres formas de organizar el trabajo, según lo claros que estén los pasos:
 
 | Cuando quieres…                                    | Usa                                                       |
 | --- | --- |
-| Seguir una tarea o asignarla a un agente | **Tickets** (y mensajes en un espacio) |
+| Seguir una tarea o asignársela a un agente | **Tickets** (y mensajes en un espacio) |
 | Ejecutar un proceso que ya conoces, siempre de la misma forma | **Pipelines** |
-| Indicar un gran objetivo y dejar que un equipo proponga el plan | **Orquestación** |
+| Indicar un gran objetivo y dejar que un agente lo divida y siga sus partes | El modo **Orquestación** y las conversaciones hijas |
 
-## Tickets y delegación
+## Tickets y Empezar con IA
 
-Lo que registra el trabajo es **un ticket** (título, estado, responsable, prioridad, enlaces, jerarquía), no la ejecución. Asignar un ticket a un agente registra la titularidad sin iniciar una ejecución. (Asignar a un **equipo** despierta al líder, y un disparador de pipeline **Ticket asignado** puede iniciarse automáticamente.)
+Un **ticket** registra trabajo (título, estado, responsable, prioridad, enlaces, jerarquía), no ejecución. Los tickets se asignan a personas. **Empezar con IA** abre una conversación en el espacio del ticket, con el modelo predeterminado del espacio de trabajo, y su agente trabaja el ticket; el ticket guarda un enlace a esa conversación, así que un segundo inicio la abre en lugar de crear otra. Un disparador de pipeline **Ticket asignado** también puede iniciar trabajo automáticamente.
 
-- **Espejo + capa superpuesta:** en rastreadores sincronizados como Linear, el proveedor es dueño del *espejo* (título, descripción, prioridad, estado, etiquetas, URL); Control Center es dueño de la *capa superpuesta* (asignación, delegación, enlace de espacio, padre, proyecto, PR vinculados). La eliminación es solo local, así que los tickets sincronizados pueden reaparecer en la siguiente sincronización.
+- **Espejo + capa superpuesta:** en rastreadores sincronizados como Linear, el proveedor es dueño del *espejo* (título, descripción, prioridad, estado, etiquetas, URL); Control Center es dueño de la *capa superpuesta* (responsable, enlaces de espacio y de conversación, padre, proyecto, PR vinculados). La eliminación es solo local, así que los tickets sincronizados pueden reaparecer en la siguiente sincronización.
 - **Salvaguardas del ciclo de vida:** los agentes deben seguir `backlog → open → inProgress → inReview → done` (además de `blocked`, `failed`, `cancelled`). Las personas pueden elegir libremente cualquier estado, incluido reabrir tickets terminados.
-- **Delegación protegida:** `delegate_task`, `delegate_ticket` y `ask_agent` ejecutan comprobaciones del lado del servidor: profundidad máxima de cadena **3**, sin ciclos, delegado con autonomía ≤ la del delegante y un sobre de presupuesto compartido. Cuando un ticket hijo se resuelve, el agente delegante se reactiva.
+- **Dividir el trabajo:** dentro de la conversación del ticket, el agente entrega partes a [conversaciones hijas](/es-ES/manual/guias/agentes-en-paralelo/), que informan al terminar. Los límites del servidor acotan la profundidad, el número y la frecuencia de mensajes.
 
 ## Pipelines (flujos de trabajo repetibles)
 
 Lo que se guarda como grafo de pasos es **un pipeline**; una **ejecución** es una sola ejecución con estado compartido, costes y capacidad de reanudación tras los reinicios del servidor.
 
 - **Tipo de paso frente a cuerpo:** el *tipo* controla la programación (tras el éxito de todos, tras terminar todos o en una rama de enrutador); el *cuerpo* es el trabajo (prompt del agente, script de bash, comentario de PR, puerta de aprobación u objetivo).
+- **Los agentes viven en el pipeline:** un nodo **Agente** contiene instrucciones, un modelo, un esfuerzo y una lista de skills. Los pasos que ejecutan agentes enlazan uno o más nodos Agente, definen los suyos o ambas cosas; nada apunta fuera del pipeline.
 - **Salas y estado:** un paso **Open conversation** crea un checkout compartido para los pasos de agente posteriores (cada paso obtiene su propia conversación con nombre). Los pasos pasan datos mediante un almacén de estado compartido con marcadores `{{key}}` y reductores, en lugar de llamarse directamente entre ellos.
 - **Disparadores:** manual, programado, webhook o 24 eventos de dominio. Los disparadores no manuales se ejecutan sin una persona (por eso activarlos normalmente requiere un administrador del espacio de trabajo). Ocho de los 14 pipelines integrados se entregan desactivados: **el interruptor del pipeline, no el disparador, los activa**.
 - **Integrados:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` y `skill_analysis` están siempre activos; `workspace_backup` está activado por defecto; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` y `pr_digest` se entregan desactivados.
-- **Salvaguardas ante fallos:** los pasos suspendidos más de 24 h (excepto las aprobaciones de orquestación y los objetivos) y los pasos no idempotentes interrumpidos por un reinicio fallan en lugar de volver a ejecutarse a ciegas. Los reintentos usan retroceso lineal o exponencial antes de que se aplique `continueOnFail`.
+- **Salvaguardas ante fallos:** los pasos suspendidos más de 24 h (excepto los objetivos) y los pasos no idempotentes interrumpidos por un reinicio fallan en lugar de volver a ejecutarse a ciegas. Los reintentos usan retroceso lineal o exponencial antes de que se aplique `continueOnFail`.
 
-## Orquestación (planificar una vez, ejecutar de forma determinista)
+## Modo Orquestación (dividir, seguir e informar)
 
-Cuando le das a un orquestador (normalmente `ceo`) un objetivo grande, devuelve una propuesta estructurada: el **objetivo** reformulado, los **roles** (existentes o nuevas contrataciones), el **DAG de subtickets**, una **investigación o discusión** opcional, la **síntesis** y **un presupuesto**, anclada en un ticket padre y en un espacio compartido.
+Cuando das a una conversación en modo **Orquestación** un objetivo grande, su agente no edita nada por sí mismo: divide el trabajo en [conversaciones hijas](/es-ES/manual/guias/agentes-en-paralelo/), cada una con un título y una tarea autocontenida, les hace seguimiento a medida que informan, revisa lo que llega e informa de ello. Sus hijas editan como de costumbre, en el mismo checkout. Lo que puede iniciar está acotado por los mismos límites que cualquier conversación hija, por tus salvaguardas (iniciar una ejecución puede pedir aprobación) y por el presupuesto del espacio de trabajo.
 
-- **Los agentes planifican, las personas aprueban:** ningún agente tiene una herramienta para aprobar un plan. Una vez aprobado en Plan Studio, una función determinista lo convierte en un pipeline real (cero llamadas a LLM), contrata nuevos roles en un **equipo**, coloca el ticket padre dentro de **un proyecto** e inicia la ejecución actuando como tú.
-- **Límite de presupuesto:** antes de cada paso nuevo, el servidor comprueba el gasto frente al presupuesto. Al alcanzar el límite, la ejecución se detiene (los pasos en curso terminan) hasta que quien la solicitó haga clic en **Subir límite**.
+Para un proceso que ejecutas siempre igual, guárdalo como pipeline. Una ejecución de pipeline puede llevar un **límite de coste por ejecución**: al alcanzarlo, la ejecución se retiene (los pasos en curso terminan) hasta que quien la solicitó o un administrador del espacio de trabajo haga clic en **Subir límite**.
 
 ## Guías relacionadas
 
 - [Tickets y proyectos](/es-ES/manual/guias/gestionar-tickets/)
 - [Pipelines y disparadores](/es-ES/manual/guias/crear-pipeline/)
-- [Modo plan y Plan Studio](/es-ES/manual/guias/plan-studio/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-ES/manual/guias/agentes-en-paralelo/)
 
 ## Conceptos relacionados
 

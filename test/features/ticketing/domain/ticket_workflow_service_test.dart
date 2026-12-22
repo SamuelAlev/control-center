@@ -38,8 +38,9 @@ class _FakeRepo implements TicketRepository {
       .where((t) => t.provider == p && t.externalKey == key)
       .firstOrNull;
   @override
-  Future<List<Ticket>> forAgent(String w, String agentId) async => store.values
-      .where((t) => t.workspaceId == w && t.assignedAgentId == agentId)
+  Future<List<Ticket>> forAssignee(String w, String userId) async => store
+      .values
+      .where((t) => t.workspaceId == w && t.assignedUserId == userId)
       .toList();
   @override
   Future<List<Ticket>> childrenOf(String w, String parentId) async => store
@@ -56,7 +57,7 @@ class _FakeRepo implements TicketRepository {
   @override
   Stream<List<Ticket>> watchByAssignee(String w, String a) => Stream.value(
     store.values
-        .where((t) => t.workspaceId == w && t.assignedAgentId == a)
+        .where((t) => t.workspaceId == w && t.assignedUserId == a)
         .toList(),
   );
   @override
@@ -69,7 +70,7 @@ class _FakeRepo implements TicketRepository {
     String workspaceId,
     String t,
     String a,
-  ) async => collabs[t]?.removeWhere((c) => c.principalId == a);
+  ) async => collabs[t]?.removeWhere((c) => c.userId == a);
   @override
   Stream<List<TicketCollaborator>> watchCollaborators(
     String workspaceId,
@@ -111,7 +112,7 @@ void main() {
     });
 
     test(
-      'publishes TicketAssigned when an agent is assigned on create',
+      'publishes TicketAssigned when a person is assigned on create',
       () async {
         final events = <TicketAssigned>[];
         bus.on<TicketAssigned>().listen(events.add);
@@ -119,29 +120,33 @@ void main() {
         final ticket = await service.createTicket(
           workspaceId: 'ws',
           title: 'Do the thing',
-          assignedAgentId: 'agent-1',
+          assignedUserId: 'user-1',
         );
-        expect(ticket.assignedAgentId, 'agent-1');
+        expect(ticket.assignedUserId, 'user-1');
         // Bus delivery is async + filtered; pump until the TicketAssigned lands.
         for (var i = 0; i < 5 && events.isEmpty; i++) {
           await Future.microtask(() {});
         }
         expect(events, hasLength(1));
-        expect(events.single.assignedAgentId, 'agent-1');
+        expect(events.single.assignedUserId, 'user-1');
       },
     );
   });
 
   group('assign (dumb — metadata only)', () {
-    test('updates assignedAgentId and publishes TicketAssigned', () async {
+    test('updates assignedUserId and publishes TicketAssigned', () async {
       final events = <TicketAssigned>[];
       bus.on<TicketAssigned>().listen(events.add);
       final ticket = await service.createTicket(workspaceId: 'ws', title: 't');
 
-      await service.assign(ticket.id, workspaceId: 'ws', assigneeId: 'agent-1');
+      await service.assign(
+        ticket.id,
+        workspaceId: 'ws',
+        assignedUserId: 'user-1',
+      );
 
       final updated = await repo.getById('ws', ticket.id);
-      expect(updated!.assignedAgentId, 'agent-1');
+      expect(updated!.assignedUserId, 'user-1');
       await Future.microtask(() {});
       expect(events, hasLength(1));
     });
@@ -161,7 +166,7 @@ void main() {
         await service.assign(
           ticket.id,
           workspaceId: 'ws',
-          assigneeId: 'agent-1',
+          assignedUserId: 'user-1',
         );
 
         final updated = await repo.getById('ws', ticket.id);
@@ -243,12 +248,16 @@ void main() {
         await service.completeTicket(ticket.id, workspaceId: 'ws-a');
         await service.failTicket(ticket.id, 'boom', workspaceId: 'ws-a');
         await service.cancelTicket(ticket.id, workspaceId: 'ws-a');
-        await service.assign(ticket.id, workspaceId: 'ws-a', assigneeId: 'a-1');
+        await service.assign(
+          ticket.id,
+          workspaceId: 'ws-a',
+          assignedUserId: 'a-1',
+        );
 
         final untouched = (await repo.getById('ws-b', ticket.id))!;
         expect(untouched.status, TicketStatus.open);
         expect(untouched.errorMessage, isNull);
-        expect(untouched.assignedAgentId, isNull);
+        expect(untouched.assignedUserId, isNull);
       },
     );
   });

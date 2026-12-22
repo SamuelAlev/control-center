@@ -89,7 +89,6 @@ String improvementKindLabel(AppLocalizations l10n, ImprovementKind kind) =>
     switch (kind) {
       ImprovementKind.memoryFact => l10n.improvementKindMemoryFact,
       ImprovementKind.policy => l10n.improvementKindPolicy,
-      ImprovementKind.agentNote => l10n.improvementKindAgentNote,
       ImprovementKind.skillEdit => l10n.improvementKindSkillEdit,
       ImprovementKind.skillNew => l10n.improvementKindSkillNew,
     };
@@ -97,7 +96,6 @@ String improvementKindLabel(AppLocalizations l10n, ImprovementKind kind) =>
 /// Where an improvement applies, as a label.
 String improvementScopeLabel(AppLocalizations l10n, ImprovementScope scope) =>
     switch (scope) {
-      ImprovementScope.agent => l10n.improvementScopeAgent,
       ImprovementScope.repository => l10n.improvementScopeRepository,
       ImprovementScope.workspace => l10n.improvementScopeWorkspace,
     };

@@ -15,7 +15,6 @@ import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart'
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/cc_infra.dart';
 // ignore: implementation_imports
 import 'package:cc_infra/src/evaluation/goal_verification_session.dart';
@@ -38,12 +37,11 @@ import '../helpers/test_database.dart';
 /// the harness registry and the test server's MCP registry build says the
 /// same at run time.
 ///
-/// Reasons for `false`. Harness: `repl` would nest interpreters; `task` and
-/// the vibe verbs start model loops of their own, outside the script's
-/// deadline and the run's view of what it is doing; `checkpoint`, `rewind`
-/// and `compact` rewrite the conversation the script is part of; `search_tools` answers a
-/// question the script catalog already answers. MCP: `repl` and the catalogue
-/// searches likewise; the rest start, message or assign another agent run,
+/// Reasons for `false`. Harness: `repl` would nest interpreters;
+/// `checkpoint`, `rewind` and `compact` rewrite the conversation the script
+/// is part of; `search_tools` answers a question the script catalog already
+/// answers. MCP: `repl` and the catalogue searches likewise; the rest start
+/// a run of their own (a ticket's AI start, a pipeline) or assign a ticket,
 /// create, decide or comment on an approval (what a comment says is read by
 /// the person deciding it), propose or change policy, install or change
 /// skills, create a runtime profile, leave plan mode, or end the run
@@ -91,12 +89,6 @@ const harnessScriptCallable = <String, bool>{
   'search_files': true,
   'search_tools': false,
   'submit_output': false,
-  'task': false,
-  'vibe_kill': false,
-  'vibe_list': false,
-  'vibe_send': false,
-  'vibe_spawn': false,
-  'vibe_wait': false,
   'web_fetch': true,
   'web_search': true,
   'write': true,
@@ -108,12 +100,15 @@ const mcpScriptCallable = <String, bool>{
   'add_review_node': true,
   'add_ticket_collaborator': true,
   'agent_activity': true,
-  'agent_heartbeat': true,
+  'agent_list': true,
+  'agent_send': true,
+  'agent_stop': true,
+  'agent_wait': true,
   'app_use': true,
   'arm_pipeline_trigger': false,
-  'ask_agent': false,
   'ask_user': true,
   'assign_ticket': false,
+  'attach_to_space_memory': true,
   'browser_use': true,
   'cancel_pipeline_run': true,
   'cancel_wake': true,
@@ -124,30 +119,27 @@ const mcpScriptCallable = <String, bool>{
   'code_symbol': true,
   'comment_approval': false,
   'comment_on_pull_request': true,
-  'comment_on_ticket': false,
+  'comment_on_ticket': true,
   'complete_goal': true,
   'computer_use': true,
   'confirm_review_node': true,
   'consolidate_memory': true,
-  'consult_agent': false,
   'create_approval': false,
   'create_conversation': true,
   'create_document': true,
   'create_goal': true,
-  'create_playbook': true,
   'create_skill': false,
   'create_space': true,
   'create_ticket': true,
   'create_work_product': true,
   'decide_approval': false,
-  'delegate_task': false,
-  'delegate_ticket': false,
   'delete_document': true,
   'delete_pipeline': false,
   'delete_pipeline_run': false,
   'delete_pipeline_trigger': false,
   'delete_schedule': false,
   'delete_space': false,
+  'detach_from_space_memory': true,
   'disable_pipeline': true,
   'disarm_pipeline_trigger': true,
   'dismiss_review_node': true,
@@ -172,7 +164,6 @@ const mcpScriptCallable = <String, bool>{
   'get_artifact': true,
   'get_messages': true,
   'get_my_notes': true,
-  'get_org_chart': true,
   'get_pipeline': true,
   'get_pipeline_run': true,
   'get_space': true,
@@ -183,8 +174,6 @@ const mcpScriptCallable = <String, bool>{
   'harmonize_memory': true,
   'install_skill': false,
   'ios_use': true,
-  'list_agent_presence': true,
-  'list_agents': true,
   'list_approvals': true,
   'list_articles': true,
   'list_artifacts': true,
@@ -193,13 +182,13 @@ const mcpScriptCallable = <String, bool>{
   'list_goals': true,
   'list_memory_conflicts': true,
   'list_memory_domains': true,
+  'list_models': true,
   'list_my_tools': false,
   'list_pipeline_runs': true,
   'list_pipelines': true,
   'list_policies': true,
   'list_repos': true,
   'list_runs': true,
-  'list_runtime_health': true,
   'list_schedules': true,
   'list_skill_updates': true,
   'list_skills': true,
@@ -210,7 +199,6 @@ const mcpScriptCallable = <String, bool>{
   'list_wakes': true,
   'list_work_products': true,
   'list_workspaces': true,
-  'message_agent_in_space': false,
   'mobile_use': true,
   'open_pull_request': true,
   'organize_space_folders': true,
@@ -219,19 +207,17 @@ const mcpScriptCallable = <String, bool>{
   'pin_skill': false,
   'preview_trigger': true,
   'propose_fact': true,
-  'propose_orchestration': false,
   'propose_policy': false,
   'publish_artifact': true,
   'publish_review_to_github': true,
   'read_document': true,
+  'read_space_memory': true,
   'reassign_ticket': false,
   'record_observation': true,
-  'record_team_activity': true,
   'refresh_feeds': true,
   'remember': true,
   'render_media': true,
   'repl': false,
-  'request_peer_review': false,
   'resolve_review_node': true,
   'resume_run': false,
   'retry_pipeline_run': false,
@@ -246,7 +232,6 @@ const mcpScriptCallable = <String, bool>{
   'rig_ports': true,
   'rig_record': true,
   'rig_resume': true,
-  'run_playbook': false,
   'save_pipeline': false,
   'save_pipeline_trigger': false,
   'save_schedule': false,
@@ -255,18 +240,19 @@ const mcpScriptCallable = <String, bool>{
   'search_memory': true,
   'search_tool_bm25': false,
   'send_message': false,
-  'send_to_agent': false,
   'set_article_read': true,
   'set_article_saved': true,
   'set_cohort_summary': true,
   'share_space': false,
   'show_in_app': true,
+  'spawn_agent': true,
   'stack_checkout': true,
   'stack_cut': true,
   'stack_publish': true,
   'stack_status': true,
   'start_ai_review': false,
   'start_pipeline': false,
+  'start_ticket_with_ai': false,
   'stop_run': true,
   'submit_output': false,
   'submit_plan': false,
@@ -283,6 +269,7 @@ const mcpScriptCallable = <String, bool>{
   'update_pull_request': true,
   'update_skill': false,
   'update_space': true,
+  'update_space_memory': true,
   'update_space_notes': true,
   'update_ticket': true,
   'validate_pipeline': true,
@@ -318,7 +305,6 @@ void main() {
       networkEnabled: true,
       env: const {},
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       fileSearch: _NoFileSearch(),
       mcpRegistry: McpToolRegistry(const []),
@@ -327,10 +313,9 @@ void main() {
       // runs here, the pin only reads what the tool says.
       evalKernelFor: (_) => throw StateError('no kernel in this test'),
       toolProcesses: const HostToolProcessLauncher(),
-    )..register(TaskTool(_NeverSpawns()));
+    );
     return [
       ...registry.tools,
-      ...buildVibeTools(roster: VibeRoster(), runner: _NeverRuns()),
       HarnessToolSearchTool(
         catalog: registry.tools,
         residency: const ToolResidencySpec(),
@@ -604,7 +589,6 @@ class Bare implements Base {
 
       const scope = McpCallScope(
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
         conversationId: 'conv-1',
         spaceId: 'space-1',
         attested: true,
@@ -617,7 +601,7 @@ class Bare implements Base {
       expect(scriptable, isNotEmpty);
       expect(scriptable.intersection(mcpNeverScripted), isEmpty);
       // Non-vacuity: the borderline tools that stay callable.
-      expect(scriptable, containsAll(['todo_write', 'list_agents']));
+      expect(scriptable, containsAll(['todo_write', 'update_goal_progress']));
 
       final listed = await dispatcher.handleScopedRequest(
         JsonRpcRequest(method: 'tools/list', params: const {}, id: 1),
@@ -889,23 +873,6 @@ class _Named extends McpTool {
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async =>
       CallResult.success('ok');
-}
-
-class _NeverSpawns implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) =>
-      throw StateError('not spawned in this test');
-}
-
-class _NeverRuns implements VibeWorkerRunner {
-  @override
-  Future<SubagentResult> run({
-    required VibeWorker worker,
-    required String brief,
-    required HarnessToolContext context,
-    required SubagentType type,
-    String? modelOverride,
-  }) => throw StateError('not run in this test');
 }
 
 /// Reports a runner that passed, so the surfaces offer `repl`; it never runs

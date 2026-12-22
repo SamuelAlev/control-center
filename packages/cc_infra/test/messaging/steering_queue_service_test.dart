@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/events/identity_events.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
@@ -166,11 +167,11 @@ class _FakeSession implements SteeringSessionView {
   });
 
   @override
-  final String? workspaceId;
+  final String workspaceId;
   @override
-  final String? conversationId = 'conv';
+  final String conversationId = 'conv';
   @override
-  final String? agentId = 'agent-1';
+  final RunRole runRole = RunRole.agent;
   @override
   final String? spaceId = 'space';
   @override
@@ -196,7 +197,6 @@ AgentRunLog _activeRun({
   String spaceId = 'space',
 }) => AgentRunLog(
   id: 'run-${_runSeq++}',
-  agentId: 'agent-1',
   workspaceId: 'ws',
   conversationId: conversationId,
   spaceId: spaceId,
@@ -216,7 +216,7 @@ AgentRunSettled _settled(
   String runId = 'run-ended',
   WakeReason? wakeReason,
 }) => AgentRunSettled(
-  agentId: 'agent-1',
+  role: RunRole.agent,
   workspaceId: 'ws',
   spaceId: 'space',
   conversationId: 'conv',

@@ -3,6 +3,7 @@ library;
 
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/observability_events.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:uuid/uuid.dart';
 
 /// Publishes domain activity events to the event bus for observability.
@@ -45,18 +46,18 @@ class ActivityLogger {
     _eventBus?.publish(event);
   }
 
-  /// Logs an agent run activity event.
+  /// Logs an agent run activity event; the actor is the agent of
+  /// [conversationId] (`AgentPrincipal.id`).
   void logAgentRun({
-    required String agentId,
+    required String conversationId,
     required String action,
     String? workspaceId,
-    String? conversationId,
     String? details,
     String? runId,
   }) {
     log(
       actorType: 'agent',
-      actorId: agentId,
+      actorId: AgentPrincipal(conversationId: conversationId).id,
       action: action,
       entityType: 'run',
       entityId: conversationId,

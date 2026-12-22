@@ -71,6 +71,7 @@ import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
     canChange: canChange,
     lineage: await service().lineageStatus(rule),
     nextFires: await service().nextFires(rule),
+    heldSince: await service().heldSince(rule),
   );
 
   // The gates and the writes the agent tools share: the space read gate on
@@ -143,7 +144,7 @@ import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
       RepoOp(
         name: 'wakeRules.create',
         kind: RepoOpKind.mutate,
-        requiredArgs: ['conversation_id', 'agent_id', 'note'],
+        requiredArgs: ['conversation_id', 'note'],
         minRole: WorkspaceRole.member,
         handler: (ctx) async {
           await requireConversation(
@@ -178,7 +179,6 @@ import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
             gated: GatedRole(ctx.role),
             draft: ScheduleDraft(
               conversationId: ctx.args['conversation_id'] as String,
-              agentId: ctx.args['agent_id'] as String,
               when: clock == null ? stringArg(ctx, 'when') : null,
               clock: clock,
               timeZone: stringArg(ctx, 'tz'),
@@ -533,24 +533,26 @@ bool wakeRuleChangeableBy(WakeRule rule, String userId, WorkspaceRole? role) {
   return person == null ? (role?.isAdmin ?? false) : person == userId;
 }
 
-/// A rule as the Schedules screen reads it: whose (owner, agent,
+/// A rule as the Schedules screen reads it: whose (owner, target agent,
 /// conversation), what (trigger, note, and whose words the note is), when
 /// it fires next, how far it got (runs, skips, cost), where it stands
 /// (status, end reason), the lineage it belongs to ([lineage]: its root, the
 /// runs it has left, when it ends), whether the viewer may change it
-/// ([canChange]), and a cron rule's next fire times ([nextFires], from
-/// `WakeRuleService.nextFires`; sent only when there are any).
+/// ([canChange]), a cron rule's next fire times ([nextFires], from
+/// `WakeRuleService.nextFires`; sent only when there are any), and since
+/// when a person's stop holds its fires ([heldSince], from
+/// `WakeRuleService.heldSince`; sent only when it does).
 Map<String, dynamic> wakeRuleToWire(
   WakeRule rule, {
   required bool canChange,
   required WakeLineageStatus? lineage,
   required List<DateTime> nextFires,
+  required DateTime? heldSince,
 }) => {
   'id': rule.id,
   'workspace_id': rule.workspaceId,
   'space_id': rule.spaceId,
   'conversation_id': rule.conversationId,
-  'agent_id': rule.agentId,
   'owner_user_id': ?rule.requestedByUserId,
   'created_by_user_id': ?rule.createdByUserId,
   'created_by_run_id': ?rule.createdByRunId,
@@ -574,6 +576,7 @@ Map<String, dynamic> wakeRuleToWire(
   if (nextFires.isNotEmpty)
     'next_fires': [for (final f in nextFires) f.toUtc().toIso8601String()],
   'last_fired_at': ?rule.lastFiredAt?.toUtc().toIso8601String(),
+  'held_since': ?heldSince?.toUtc().toIso8601String(),
   'run_count': rule.runCount,
   'max_runs': ?rule.maxRuns,
   'skip_count': rule.skipCount,

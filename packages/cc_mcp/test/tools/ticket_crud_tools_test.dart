@@ -30,13 +30,18 @@ void main() {
     expect(result.content.first.text, contains('different workspace'));
   });
 
-  test('returns a ticket in the caller workspace', () async {
-    tickets.stored = _ticket(workspaceId: 'ws-1');
+  test('returns a ticket in the caller workspace, without its '
+      'conversation id', () async {
+    tickets.stored = _ticket(
+      workspaceId: 'ws-1',
+    ).copyWith(conversationId: 'conv-1');
     final result = await tool.run({'workspace_id': 'ws-1', 'ticket_id': 't1'});
     expect(result.isError, isFalse);
     final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
     expect(body['ticket_id'], 't1');
     expect(body['title'], 'Fix login');
+    expect(body, isNot(contains('conversation_id')));
+    expect(result.content.first.text, isNot(contains('conv-1')));
   });
   test(
     'update refuses missing and foreign tickets even when replacing labels',

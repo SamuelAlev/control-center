@@ -12,12 +12,14 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_transcript_formatter.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_transcription_port.dart';
+import 'package:cc_domain/features/meetings/domain/services/speech_activity_detector.dart';
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_domain/features/meetings/domain/services/transcribed_window.dart';
 import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/meetings/meeting_echo_filter.dart';
 import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
+import 'package:cc_infra/src/speech/speech_front_end.dart';
 import 'package:cc_infra/src/util/cc_paths.dart';
 import 'package:cc_infra/src/util/wav_io.dart';
 import 'package:path/path.dart' as p;
@@ -70,6 +72,7 @@ class MeetingRecordingService {
   MeetingRecordingService({
     required this._repository,
     required this._transcriber,
+    required this._frontEnd,
     required this._eventBus,
     required this._paths,
     this._onIdle,
@@ -78,6 +81,9 @@ class MeetingRecordingService {
 
   final MeetingRepository _repository;
   final SpeechTranscriber _transcriber;
+
+  /// Gates both channels and cleans the microphone (see [SpeechFrontEnd]).
+  final SpeechFrontEnd _frontEnd;
   final DomainEventBus _eventBus;
 
   /// Invoked after the LAST live session drains and closes. The host uses it
@@ -109,10 +115,15 @@ class MeetingRecordingService {
   /// can never collide with — and clobber, via `upsert`'s insert-or-replace — a
   /// meeting in another workspace; the new id is unique and owned by
   /// [workspaceId] from creation.
+  ///
+  /// With [noiseSuppression] the microphone is cleaned before it is
+  /// transcribed. The other side is never touched, and the retained
+  /// `me.wav` keeps the microphone as it arrived.
   Future<String> start({
     required String workspaceId,
     required String title,
     required String mode,
+    required bool noiseSuppression,
   }) async {
     final meetingId = _uuid.v4();
     final trimmed = title.trim();
@@ -167,7 +178,11 @@ class MeetingRecordingService {
       transcription: MeetingTranscriptionService(
         _transcriber,
         interimEveryMs: 500,
+        detectorFactory: () =>
+            _frontEnd.gate(const RmsSpeechActivityDetector()),
       ),
+      cleanMicrophone: (pcm) =>
+          _frontEnd.microphone(pcm, noiseSuppression: noiseSuppression),
       meWav: meWav,
       themWav: themWav,
     )..start();
@@ -312,6 +327,7 @@ class _RecordingSession {
     required this.meetingId,
     required this._repository,
     required this._transcription,
+    required this._cleanMicrophone,
     this._meWav,
     this._themWav,
   });
@@ -328,12 +344,16 @@ class _RecordingSession {
   final MeetingRepository _repository;
   final MeetingTranscriptionPort _transcription;
 
+  /// What the microphone goes through on its way to the recognizer.
+  final Stream<Uint8List> Function(Stream<Uint8List> pcm) _cleanMicrophone;
+
   /// Per-channel WAV sinks the streamed PCM is mirrored into for retention
   /// (null when retention is disabled — see [MeetingRecordingService.start]).
   /// `me.wav` holds the (echo-cancelled) microphone; `them.wav` the system /
-  /// meeting audio. The transcription stream and these files receive the exact
-  /// same frames in the same order, so the WAV timeline aligns with the segment
-  /// offsets the diarization step maps speakers onto.
+  /// meeting audio. The transcription streams and these files receive the
+  /// same frames in the same order (the microphone's cleaned copy keeps its
+  /// length), so the WAV timeline aligns with the segment offsets the
+  /// diarization step maps speakers onto.
   final WavStreamWriter? _meWav;
   final WavStreamWriter? _themWav;
 
@@ -439,7 +459,7 @@ class _RecordingSession {
     );
     _meTx = _transcription
         .transcribe(
-          _me.stream,
+          _cleanMicrophone(_me.stream),
           onInterim: (w) => _setInterim(MeetingSpeaker.me, w?.text ?? ''),
         )
         .listen(

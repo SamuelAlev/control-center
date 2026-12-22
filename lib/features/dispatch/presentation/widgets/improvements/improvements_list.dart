@@ -6,7 +6,6 @@ import 'package:control_center/features/dispatch/presentation/widgets/work_list_
 import 'package:control_center/features/dispatch/presentation/widgets/work_record_states.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -71,14 +70,6 @@ class ImprovementRow extends ConsumerWidget {
     final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     final p = view.proposal;
-    final agent =
-        ref.watch(
-          workAgentNameProvider((
-            workspaceId: p.workspaceId,
-            agentId: p.agentId,
-          )),
-        ) ??
-        l10n.workAgentUnknown;
     return WorkListRow(
       first: first,
       tag: CcStatusTag(
@@ -87,10 +78,9 @@ class ImprovementRow extends ConsumerWidget {
       ),
       title: inertText(p.change, singleLine: true),
       meta: [
-        l10n.improvementMeta(
+        l10n.improvementMetaKindScope(
           improvementKindLabel(l10n, p.kind),
           improvementScopeLabel(l10n, p.scope),
-          agent,
         ),
         if (view.needsAdmin && p.status == ImprovementStatus.proposed)
           l10n.improvementRowNeedsAdmin,

@@ -22,8 +22,10 @@ class RpcDictationControl implements DictationControlPort {
   final RemoteRpcClient _client;
 
   @override
-  Future<String> start() async {
-    final res = await _client.call('dictation.start', const {});
+  Future<String> start({required bool noiseSuppression}) async {
+    final res = await _client.call('dictation.start', {
+      'noise_suppression': noiseSuppression,
+    });
     return res['dictation_id'] as String;
   }
 

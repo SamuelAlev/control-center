@@ -2,7 +2,7 @@
 title: Pagar pengaman dan kebijakan sandbox
 description: Atur aturan izinkan, tanyakan dulu, dan tolak untuk tindakan agen, terapkan templat kebijakan, uji aturan, dan periksa sandboxing OS di server Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center menerapkan dua lapisan independen: **pagar pengaman** (aturan izinkan / tanyakan dulu / tolak yang diperiksa di sisi server pada setiap panggilan alat) dan **sandbox OS** (Seatbelt di macOS, bubblewrap di Linux/WSL2) yang dikonfigurasi saat server dijalankan.
@@ -11,16 +11,20 @@ Control Center menerapkan dua lapisan independen: **pagar pengaman** (aturan izi
 
 Memerlukan peran `admin`. Buka **Pengaturan → Ruang kerja → Izin agen**:
 
-1. Pilih cakupan: **Ruang kerja**, **Agen**, atau **Space**. Cakupan yang lebih sempit menang (**Space > Agen > Ruang kerja > Preset mode > Default**).
+1. Pilih cakupan: **Ruang kerja** atau **Space**. Cakupan yang lebih sempit menang (**Space > Ruang kerja > Preset mode > Default**).
 2. Atur setiap tindakan ke **Izinkan**, **Tanyakan dulu**, atau **Tolak** (klik **Kembalikan ke diwariskan** untuk menghapus penggantian). Prompt **Tanyakan dulu** yang tidak dijawab otomatis ditolak.
    - *Selalu bertanya:* **Hapus ruang, pipeline, dan run** serta **Ubah pipeline, pemicu, dan jadwal** tidak pernah menawarkan **Izinkan**.
 3. **Templat:** di bawah **Templat kebijakan**, terapkan **Ketat**, **Seimbang**, atau **Permisif** (semuanya menolak push ke `main`, `master`, `release/*`, dan `production`). Gunakan **Salin kebijakan** atau **Tempel kebijakan** untuk menyalin di antara ruang kerja.
-4. **Probe “Bagaimana jika?”:** uji sebuah tindakan dengan perintah opsional (misalnya `git push origin main`), agen, space, dan mode untuk melihat keputusan persis serta aturan yang menang.
+4. **Probe “Bagaimana jika?”:** uji sebuah tindakan dengan perintah opsional (misalnya `git push origin main`), space, dan mode untuk melihat keputusan persis serta aturan yang menang.
 
 ### Persetujuan permanen dan pengatur otonomi
 
 - **Persetujuan permanen (`Approve for 8 hours`):** berlaku untuk space dan target tertentu (misalnya cabang `feature/**`). Tinjau atau **Cabut** di bawah baris tindakan pada **Izin agen → Space**. Persetujuan ini tidak pernah menimpa **Tolak**.
-- **Pengatur otonomi:** di **Kelola peserta** pada space, atur setiap agen ke **Default** (= Bertindak dengan persetujuan), **Hanya usulkan** (menolak tindakan yang memerlukan persetujuan), **Bertindak dengan persetujuan**, atau **Bertindak bebas** (melewati prompt default; aturan **Tanyakan dulu** yang eksplisit tetap bertanya).
+- **Pengatur otonomi:** di **Kelola peserta** pada space, atur agen-agen space ke **Default** (= Bertindak dengan persetujuan), **Hanya usulkan** (menolak tindakan yang memerlukan persetujuan), **Bertindak dengan persetujuan**, atau **Bertindak bebas** (melewati prompt default; aturan **Tanyakan dulu** yang eksplisit tetap bertanya).
+
+### Percakapan anak
+
+Memulai [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) (`spawn_agent`) adalah tindakan **Mulai run di ruang dan pipeline lain** (`runStart`), sehingga secara default orang yang diwakili run ditanya sebelum setiap percakapan. Run yang tidak mewakili siapa pun (otomatisasi pipeline, tinjauan pull request bot) tidak dapat memulai percakapan anak. Agar agen dapat memulainya tanpa bertanya, atur tindakan itu ke **Izinkan** untuk ruang kerja atau sebuah space. Dalam mode **Orkestrasi**, memulai dan mengikuti percakapan anak adalah pekerjaan mode itu sendiri dan tidak ditanyakan.
 
 *Catatan:* **Akses jaringan** diperiksa saat run dimulai — **Tolak** menonaktifkan jaringan sandbox. Pembacaan file Claude Code melewati hook (hanya dibatasi oleh sandbox OS).
 
@@ -47,7 +51,7 @@ Di macOS, menjalankan biner dari folder di direktori home di luar toolchain atau
 
 ## Panduan terkait
 
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 - [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
 

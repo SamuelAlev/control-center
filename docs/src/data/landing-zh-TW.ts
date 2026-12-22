@@ -150,11 +150,11 @@ export const zhTw: LandingCopy = {
       },
       {
         title: "切換帳戶",
-        description: "選好每個代理可用的帳戶，再依需求切換，執行時的脈絡也不會中斷。",
+        description: "為一個供應商新增多個帳戶，然後在它們之間輪替，且不會遺失執行的脈絡。",
         link: "管理模型供應商",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Control Center 帳戶集區編輯器，顯示代理可使用的帳戶。",
+        alt: "Control Center 帳戶集區編輯器，顯示某供應商的帳戶與輪替。",
       },
       {
         title: "使用配額",
@@ -181,12 +181,12 @@ export const zhTw: LandingCopy = {
         alt: "Control Center 執行監測檢視，顯示即時運作的代理與執行分析。",
       },
       {
-        title: "技能與代理編輯器",
-        description: "編輯工作空間技能，設定每個代理的模型、指令與權限。",
+        title: "模型與技能",
+        description: "為每個對話選擇模型與推理力度、設定工作區預設值，並編輯工作區技能。",
         link: "管理技能",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Control Center 技能編輯器與代理設定介面。",
+        alt: "Control Center 技能編輯器與模型設定。",
       },
     ],
     supporting: [
@@ -274,13 +274,13 @@ export const zhTw: LandingCopy = {
       {
         question: "我對一次代理執行有多少控制？",
         answer:
-          "每個對話都可以使用僅提出建議、經核准後行動或自由行動。權限和沙箱仍然限制允許的操作；沒有核准人時，核准請求會被拒絕。軟預算上限會警告，硬上限會暫停，執行會留下記錄。",
+          "每個空間都可以使用僅提出建議、經核准後行動或自由行動。權限與沙箱仍會限制允許的操作；沒有核准人時，核准請求會被拒絕。每月工作區預算可在達到上限時暫停無人值守的執行；目標與排程會在其費用上限停止，且每次執行都會保留日誌。",
         links: [{ label: "查看這些控制", href: "/zh-TW/#boundaries" }],
       },
       {
-        question: "Orchestrate 計畫會自動聘用代理嗎？",
+        question: "計畫會自動開始工作嗎？",
         answer:
-          "不會。Orchestrate 可以調查並提議角色、子工單和一份計畫，但聘用要等核准。Plan Studio 從發起對話裡的計畫列打開；只指派工單並不會開始一次執行。",
+          "不會。在規劃模式中，代理會在對話中研究並交付計畫，在你於該處核准之前不會執行任何內容；你也可以優化或拒絕它。單獨指派工單同樣不會開始執行。",
         links: [{ label: "順著範例工作流程", href: "/zh-TW/#workflows" }],
       },
       {

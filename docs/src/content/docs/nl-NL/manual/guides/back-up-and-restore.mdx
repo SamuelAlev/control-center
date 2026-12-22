@@ -2,7 +2,7 @@
 title: Back-uppen en herstellen
 description: Maak live momentopnamen van de installatie, plan back-ups van werkruimten, verplaats werkruimten tussen servers en synchroniseer kopieën buiten de host.
 slug: nl-NL/handleiding/gidsen/back-uppen-en-herstellen
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Beheer momentopnamen en overdrachten onder **Instellingen → Server → Onderhoud → Back-up en herstel** (desktopapp of webapp; niet beschikbaar op telefoons). Indeling, limieten en validatieregels van momentopnamen staan in de [cc_server-CLI en back-upreferentie](/nl-NL/handleiding/referentie/cc-server-cli/#back-up-export-en-import).
@@ -12,7 +12,7 @@ Beheer momentopnamen en overdrachten onder **Instellingen → Server → Onderho
 - **Een werkruimte terugzetten (uit elke bron):** de servereigenaar, die ook eigenaar van die werkruimte moet zijn.
 
 :::caution[Alleen databases, niet versleuteld]
-Back-ups bevatten alleen SQLite-databases — **niet** `secrets.json` (koppelsleutels, aanmeldingen bij providers, SSO, webhooks), geplakte afbeeldingen (`blobs/`), `chat_credentials/`, `skills/`, `agents/` of `meetings/`. Bewaar kopieën privé en kopieer die mappen apart als je een host opnieuw opbouwt.
+Back-ups bevatten alleen SQLite-databases — **niet** `secrets.json` (koppelsleutels, aanmeldingen bij providers, SSO, webhooks), geplakte afbeeldingen (`blobs/`), `chat_credentials/`, `skills/` of `meetings/`. Bewaar kopieën privé en kopieer die mappen apart als je een host opnieuw opbouwt.
 :::
 
 ## Momentopnamen maken en back-ups plannen

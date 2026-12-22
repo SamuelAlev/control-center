@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:cc_data/src/repositories/remote_memory_fact_repository.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
@@ -37,10 +36,6 @@ class RpcMemoryFactRepository implements MemoryFactRepository {
     sourceObservationIds: d.sourceObservationIds,
     confidence: d.confidence,
     supersededBy: d.supersededBy,
-    authoredByAgentId: d.authoredByAgentId,
-    authoredByRole: d.authoredByRole == null
-        ? null
-        : _agentRoleByName[d.authoredByRole],
     memoryType: MemoryType.parse(d.memoryType),
     veracity: MemoryVeracity.parse(d.veracity),
     mentionCount: d.mentionCount,
@@ -61,8 +56,6 @@ class RpcMemoryFactRepository implements MemoryFactRepository {
     sourceObservationIds: f.sourceObservationIds,
     confidence: f.confidence,
     supersededBy: f.supersededBy,
-    authoredByAgentId: f.authoredByAgentId,
-    authoredByRole: f.authoredByRole?.name,
     memoryType: f.memoryType.wireName,
     veracity: f.veracity.wireName,
     mentionCount: f.mentionCount,
@@ -160,25 +153,8 @@ class RpcMemoryFactRepository implements MemoryFactRepository {
   }
 
   @override
-  Future<List<MemoryFact>> getByAuthor(
-    String workspaceId,
-    String agentId,
-  ) async {
-    final dtos = await _remote.getByAuthor(agentId);
-    return dtos.map(_fromDto).toList();
-  }
-
-  @override
   Future<void> upsert(MemoryFact fact) => _remote.upsert(_toDto(fact));
 
   @override
   Future<void> delete(String workspaceId, String id) => _remote.delete(id);
 }
-
-// Enum name→value lookups, built ONCE.
-//
-// `EnumType.values.asNameMap()` ALLOCATES A NEW MAP on every call, and
-// these run per field per row per emission — the delta path re-maps a whole
-// table on every frame, so a single ticket change built four fresh maps per
-// ticket in the workspace.
-final Map<String, AgentRole> _agentRoleByName = AgentRole.values.asNameMap();

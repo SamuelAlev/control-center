@@ -27,7 +27,6 @@ class WorkspacePermissions extends ConsumerStatefulWidget {
 class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
   ActionScopeType _scope = ActionScopeType.workspace;
   String? _target;
-  String? _agentContext;
   late final Timer _expiryTick;
 
   @override
@@ -56,21 +55,6 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
       List<CcSelectOption<String>>? choices,
       Object? targetError,
     ) = switch (_scope) {
-      ActionScopeType.agent =>
-        ref
-            .watch(agentsProvider)
-            .when(
-              data: (agents) => (
-                <CcSelectOption<String>>[
-                  for (final a in agents)
-                    if (a.workspaceId == widget.workspaceId)
-                      CcSelectOption(value: a.id, label: a.name),
-                ],
-                null,
-              ),
-              loading: () => (null, null),
-              error: (e, _) => (null, e),
-            ),
       ActionScopeType.space =>
         ref
             .watch(spacesProvider)
@@ -90,20 +74,6 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
             ),
       ActionScopeType.workspace => (null, null),
     };
-    final agentData = _scope == ActionScopeType.space
-        ? ref.watch(agentsProvider)
-        : null;
-    final agents = agentData?.asData?.value;
-    final agentOptions = <CcSelectOption<String>>[
-      if (agents != null)
-        for (final agent in agents)
-          if (agent.workspaceId == widget.workspaceId)
-            CcSelectOption(value: agent.id, label: agent.name),
-    ];
-    final agentContextId =
-        agentOptions.any((option) => option.value == _agentContext)
-        ? _agentContext
-        : null;
     final target = choices == null || choices.isEmpty
         ? null
         : choices.any((c) => c.value == _target)
@@ -128,17 +98,11 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
           choices: choices,
           targetError: targetError,
           target: target,
-          agentData: agentData,
-          agentOptions: agentOptions,
-          agentContextId: agentContextId,
           onScopeChanged: (choice) => setState(() {
             _scope = choice;
             _target = null;
-            _agentContext = null;
           }),
           onTargetChanged: (value) => setState(() => _target = value),
-          onAgentContextChanged: (value) =>
-              setState(() => _agentContext = value),
         ),
         switch (role) {
           AsyncError(error: final error) => CcAlert(
@@ -160,18 +124,15 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
           AsyncData(value: final WorkspaceRole value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (scopeId != null &&
-                  (_scope != ActionScopeType.space ||
-                      agentData?.asData != null))
+              if (scopeId != null)
                 switch (policies) {
                   AsyncData(value: final rules) => PermissionPolicyMatrix(
                     key: ValueKey(
-                      '${widget.workspaceId}:${_scope.wire}:$scopeId:$agentContextId',
+                      '${widget.workspaceId}:${_scope.wire}:$scopeId',
                     ),
                     workspaceId: widget.workspaceId,
                     scopeType: _scope,
                     scopeId: scopeId,
-                    agentContextId: agentContextId,
                     mode:
                         (space == null
                             ? null

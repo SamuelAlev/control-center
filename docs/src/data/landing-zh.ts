@@ -150,11 +150,11 @@ export const zh: LandingCopy = {
       },
       {
         title: "切换账户",
-        description: "选好每个智能体可用的账户，再按需切换，运行上下文始终保留。",
+        description: "为一个提供商添加多个账户，然后在它们之间轮换，同时保留运行的上下文。",
         link: "管理模型服务商",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Control Center 账户池编辑器，显示智能体可用的账户。",
+        alt: "Control Center 账户池编辑器，显示提供商的账户及轮换情况。",
       },
       {
         title: "使用配额",
@@ -181,12 +181,12 @@ export const zh: LandingCopy = {
         alt: "Control Center 运行监测视图，显示实时运行的智能体和运行分析。",
       },
       {
-        title: "技能与智能体编辑器",
-        description: "编辑工作区技能，配置每个智能体的模型、指令和权限。",
+        title: "模型与技能",
+        description: "为每个对话选择模型和推理力度，设置工作区默认值，并编辑工作区技能。",
         link: "管理技能",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Control Center 技能编辑器和智能体设置界面。",
+        alt: "Control Center 技能编辑器和模型设置。",
       },
     ],
     supporting: [
@@ -274,13 +274,13 @@ export const zh: LandingCopy = {
       {
         question: "我对一次智能体运行有多少控制？",
         answer:
-          "每个对话都可以使用仅提议、批准后行动或自由行动。权限和沙箱仍然限制允许的操作；没有批准人时，批准请求会被拒绝。软预算上限会警告，硬上限会暂停，运行会留下记录。",
+          "每个空间都可以使用仅提议、批准后行动或自由行动。权限和沙箱仍然限制允许的操作；没有批准人时，批准请求会被拒绝。月度工作区预算可以在达到上限时暂停无人值守的运行；目标和定时任务会在其费用上限处停止，每次运行都会留下日志。",
         links: [{ label: "查看这些控制", href: "/zh-CN/#boundaries" }],
       },
       {
-        question: "Orchestrate 计划会自动聘用智能体吗？",
+        question: "计划会自动开始工作吗？",
         answer:
-          "不会。Orchestrate 可以调研并提议角色、子工单和一份计划，但聘用要等批准。Plan Studio 从发起对话里的计划行打开；只分配工单并不会开始一次运行。",
+          "不会。在规划模式中，智能体会在对话中调研并交付计划，在你批准之前不会运行任何内容；你也可以优化或拒绝该计划。仅分配工单也不会开始运行。",
         links: [{ label: "顺着示例工作流", href: "/zh-CN/#workflows" }],
       },
       {

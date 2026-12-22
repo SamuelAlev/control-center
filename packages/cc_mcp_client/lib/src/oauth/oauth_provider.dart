@@ -77,6 +77,14 @@ class OAuthException implements Exception {
   String toString() => 'OAuthException: $message';
 }
 
+/// The authorization server takes no client it does not already know: it
+/// offers no dynamic registration, or refused this one. Signing in then
+/// needs a client registered with it in advance.
+class OAuthClientRegistrationException extends OAuthException {
+  /// Creates an [OAuthClientRegistrationException].
+  const OAuthClientRegistrationException(super.message);
+}
+
 /// A browser sign-in that has been started and not yet finished: what
 /// [McpOAuthProvider.complete] needs once the provider hands back a code.
 /// Held in memory by whoever began it; never sent to a client.
@@ -104,6 +112,11 @@ class McpOAuthPending {
 /// servers use to gate their endpoints (RFC 8414 metadata discovery, RFC 7591
 /// dynamic registration, RFC 7636 PKCE, RFC 8707 resource indicators).
 ///
+/// A server that refuses to register unknown clients is signed in to as a
+/// client registered with it in advance ([clientId], [clientSecret]): no
+/// registration is attempted then, and the client an earlier sign-in used is
+/// not reused.
+///
 /// One provider serves one server origin. It opens no browser and listens on
 /// no port: [begin] returns the URL to send a browser to, the host receives
 /// the redirect wherever it told the provider it would ([McpOAuthPending
@@ -118,6 +131,8 @@ class McpOAuthProvider {
     required this.serverUrl,
     required this._tokenStore,
     this.scopes = const [],
+    this.clientId,
+    this.clientSecret,
     HttpClient? httpClient,
   }) : _http = httpClient ?? HttpClient();
 
@@ -132,6 +147,13 @@ class McpOAuthProvider {
 
   /// Requested scopes (may be overridden by discovery).
   final List<String> scopes;
+
+  /// The client registered with the authorization server in advance, or
+  /// null to register one dynamically.
+  final String? clientId;
+
+  /// The secret of [clientId], when it is a confidential client.
+  final String? clientSecret;
 
   final McpOAuthTokenStore _tokenStore;
   final HttpClient _http;
@@ -297,6 +319,22 @@ class McpOAuthProvider {
     OAuthServerMetadata metadata,
     String redirectUri,
   ) async {
+    final configured = this.clientId;
+    if (configured != null) {
+      // RFC 6749 section 2.3.1: every server takes a secret as HTTP Basic,
+      // so the form is used only where Basic is not on the server's list.
+      final methods = metadata.tokenAuthMethods;
+      final secret = this.clientSecret;
+      return _ClientCredentials(
+        clientId: configured,
+        clientSecret: secret,
+        basicAuth:
+            secret != null &&
+            (methods.isEmpty ||
+                methods.contains('client_secret_basic') ||
+                !methods.contains('client_secret_post')),
+      );
+    }
     // Reuse a previously-registered client, but only for the redirect URI it
     // was registered with: a server that moved needs a new registration.
     final stored = await _tokenStore.read(_serverKey);
@@ -308,7 +346,7 @@ class McpOAuthProvider {
     }
     final registration = metadata.registrationEndpoint;
     if (registration == null || registration.isEmpty) {
-      throw const OAuthException(
+      throw const OAuthClientRegistrationException(
         'server requires a client_id but offers no dynamic registration',
       );
     }
@@ -339,11 +377,12 @@ class McpOAuthProvider {
       onRefused: (status, text) => refusal = _refusalDetail(status, text),
     );
     if (response == null) {
-      throw OAuthException(
-        refusal == null
-            ? 'dynamic client registration failed'
-            : 'the server refused to register this client: $refusal',
-      );
+      final said = refusal;
+      throw said == null
+          ? const OAuthException('dynamic client registration failed')
+          : OAuthClientRegistrationException(
+              'the server refused to register this client: $said',
+            );
     }
     final clientId = response['client_id'];
     final clientSecret = response['client_secret'];

@@ -58,14 +58,14 @@ void main() {
     expect(res.decision, ActionDecision.allow);
   });
 
-  test('an agent rule still beats a workspace rule', () {
+  test('a space rule still beats a workspace rule', () {
     final res = resolver.resolveClass(
       ActionClass.gitPush,
       rules: [
         rule(
-          id: 'agent',
-          scope: ActionScopeType.agent,
-          scopeId: 'a1',
+          id: 'space',
+          scope: ActionScopeType.space,
+          scopeId: 's1',
           decision: ActionDecision.allow,
         ),
         rule(
@@ -74,10 +74,10 @@ void main() {
           decision: ActionDecision.deny,
         ),
       ],
-      agentId: 'a1',
+      spaceId: 's1',
       request: const ActionRequest(refs: ['feature/x']),
     );
-    expect(res.rule?.id, 'agent');
+    expect(res.rule?.id, 'space');
   });
 
   test('within one scope, the constrained rule wins when it applies', () {

@@ -121,9 +121,7 @@ String? _verbLemma(String verbPart) {
   var end = verbPart.length;
   for (var i = 1; i < verbPart.length; i++) {
     final code = verbPart.codeUnitAt(i);
-    final isUpper = code >= 0x41 && code <= 0x5A;
-    final isDigit = code >= 0x30 && code <= 0x39;
-    if (isUpper || isDigit) {
+    if ((code >= 0x41 && code <= 0x5A) || (code >= 0x30 && code <= 0x39)) {
       end = i;
       break;
     }
@@ -193,6 +191,7 @@ String? _special(AppLocalizations l10n, String action) => switch (action) {
   'workspace.setReposForWorkspace' => l10n.activityUpdatedLinkedRepos,
   'workspace.unlinkRepoFromWorkspace' => l10n.activityUnlinkedRepo,
   'meeting.setActionItemDone' => l10n.activityUpdatedActionItem,
+  'workspace_settings.adoptFirstPick' => l10n.activityAdoptedFirstModelPick,
   _ => null,
 };
 
@@ -306,12 +305,10 @@ String _targetNoun(AppLocalizations l10n, String domain) => switch (domain) {
   'model' || 'models' => l10n.activityTargetModel,
   'newsfeed' => l10n.activityTargetFeed,
   'notes' => l10n.activityTargetNote,
-  'orchestration' => l10n.activityTargetOrchestration,
   'pipeline' => l10n.activityTargetPipeline,
   'pipeline_run' => l10n.activityTargetPipelineRun,
   'pipeline_trigger' => l10n.activityTargetPipelineTrigger,
   'plan' => l10n.activityTargetPlan,
-  'playbook' => l10n.activityTargetPlaybook,
   'pr' || 'pr_lifecycle' => l10n.activityTargetPullRequest,
   'pr_review' => l10n.activityTargetReview,
   'prefs' || 'preference' || 'preferences' => l10n.activityTargetPreference,

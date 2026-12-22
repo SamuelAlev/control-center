@@ -1,8 +1,8 @@
 ---
 title: Maliyetler, gözlemlenebilirlik ve tanılama
-description: Ajan harcamalarını izleyin ve sınırlayın, canlı çalıştırmaları ve betik günlüklerini inceleyin ve başlatılamayan ajanlarda sorun giderin.
+description: Ajan harcamalarını izleyin ve sınırlayın, aylık çalışma alanı bütçesi belirleyin, herhangi bir çalıştırmayı ve günlüklerini Çalıştırmalar sayfasında bulun ve başlatılamayan ajanlarda sorun giderin.
 slug: tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 **Gözlemlenebilirlik** öğesini kenar çubuğunun altından açarak kullanımı, maliyetleri, canlı ajanları, kalite değerlendirmelerini ve kod modu çalıştırmalarını inceleyebilirsiniz (sunucudaki en yeni 2.000 çalıştırmayı okur). Fiyatlar models.dev'den gelir (fiyatı olmayan ve yerel modeller **$0** olarak kaydedilir).
@@ -14,14 +14,15 @@ Başlık çubuğundaki **kullanım çipi** de bağlı hesaplar genelinde canlı 
 | Sekme | Gösterdikleri |
 | --- | --- |
 | **Kullanım** | Toplam token, etkin seriler, 1 yıllık etkinlik takvimi (Günlük / Haftalık / Kümülatif), 7/30 günlük eğilimler ve model dağılımı |
-| **İçgörüler** | Aralığa, ajana, modele, duruma veya role göre süzülen maliyet grafikleri, **Role göre maliyet** (ana / alt ajan / danışman), **Token modeli (5 eksen)**, en iyi ajanlar, çalıştırma listesi ve yalnızca yerelde tutulan hayal kırıklığı sinyali sayıları |
+| **İçgörüler** | Aralığa, konuşmaya, modele, duruma ve role göre süzülen maliyet grafikleri, **Role göre maliyet** (**Ana**: üst düzey konuşmalar; **Alt ajanlar**: alt sohbetler ve bir harness'in bir çalıştırma içinde başlattığı alt ajanlar), **Token modeli (5 eksen)**, en çok kullanan konuşmalar, çalıştırma listesi ve yalnızca yerelde tutulan hayal kırıklığı sinyali sayıları |
 | **Canlı** | Canlı transkriptli çalışan ajanlar ve **Ajanı durdur**, filo **İşçiler** ve **İşler** ve yalnızca yerel kullanım **Yapılandırılmış limitler** / hedefleri (yalnızca bilgi amaçlı, çalıştırmaları durdurmazlar) |
 | **Kalite** | Beceri değerlendirme kampanyaları, son çalıştırmalardan oluşan kıyaslama (başarı oranı, **Maliyet / görev**, denemeler, kopyalanabilir Markdown raporu) ve değerlendirme paketleri |
+| **Çalıştırmalar** | Üst sağdaki düğme, [Çalıştırmalar sayfasını](#bir-çalıştırmayı-bulma) açar: çalışma alanının her ajan çalıştırması, günlükleriyle birlikte |
 | **Kod çalıştırmaları** | Sağ üstteki düğme; her [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiğini sonuç, çalıştırma ya da ajana göre süzülebilir biçimde listeler |
 
 ## Özerk harcamayı sınırlayın ve token kullanımını azaltın
 
-Etkileşimli sohbet turlarında sert bir üst sınır yoktur. Otonom çalıştırmalar şu sınırları uygular:
+Etkileşimli sohbet turlarının kendi maliyet sınırı yoktur. Otonom çalıştırmalar şu sınırları uygular:
 
 | Çalıştırma türü | Varsayılan sınır |
 | --- | --- |
@@ -29,18 +30,41 @@ Etkileşimli sohbet turlarında sert bir üst sınır yoktur. Otonom çalıştı
 | Zamanlama / izleme çalıştırması | Çalıştırma başına $5; $50 zamanlama sınırı (veya `--budget` / çalışma alanı varsayılanı) |
 | Hedef sonrası inceleme veya `/refine` | $1 |
 
-Sınırlı bir çalıştırma tavanına ulaştığında durur (hedefler için **Bütçe tükendi**; bir orkestrasyon sınırında bekletilen pipeline çalıştırmalarında **Sınırı artır**).
+Sınırlı bir çalıştırma tavanına ulaştığında durur (hedefler için **Bütçe tükendi**). **Çalıştırma başına maliyet sınırı** taşıyan bir pipeline çalıştırması bu sınırda beklediğinde, talep eden kişi ya da bir çalışma alanı yöneticisi **Sınırı artır** düğmesine tıklayana kadar bekler (bkz. [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/#çalıştırma-ve-izleme)).
 
-**Token kullanımını azaltmak için:** uzun sohbetlerde `/compact` çalıştırın, ajan başına **Akıl yürütme eforu** değerini düşürün, triyaj ve sentezleyici ajanlarda daha ucuz modeller kullanın ve aykırı transkriptleri **İçgörüler** bölümünde inceleyin.
+### Aylık çalışma alanı bütçesi belirleme
+
+**Ayarlar → Çalışma alanı → Modeller → Aylık bütçe** bölümünü açın. Her üye, bu ayın harcamasını (UTC takvim ayı) sınırla karşılaştırarak görür; bunu yalnızca çalışma alanı yöneticileri değiştirebilir.
+
+1. Tam dolar cinsinden bir **Aylık sınır** girin (en fazla 1.000.000 $) ve **Sınırı kaydet** düğmesine tıklayın. Çubuk, sınırın %80'ine ulaştığında uyarı rengine geçer.
+2. Sınırı bağlayıcı kılmak için **Sınırda sahipsiz çalıştırmaları beklet** seçeneğini açık bırakın (varsayılan). Kapatılırsa, sınıra ulaşmak yalnızca bir uyarı kaydeder.
+3. Kaldırmak için sınırı yükseltin ya da **Sınırı kaldır** düğmesine tıklayın.
+
+Bu ayın harcaması bağlayıcı bir sınıra ulaştığında:
+
+- Birinin yazmadan başlattığı çalıştırmalar (zamanlamalar, hedefler, çekme isteği yanıtları, alt sohbet raporları) beklemeye alınır. Sunucu her dakika yeniden kontrol eder ve sınır artırıldığında ya da kaldırıldığında ya da yeni ay başladığında bunları başlatır. 7 gün sonra hâlâ bekleyen bir çalıştırma sona erer ve sohbetinde bir not bırakılır.
+- Ajanlar alt sohbet başlatamaz (`spawn_agent` reddedilir).
+- Halen süren çalıştırmalar tamamlanır; bir kişinin gönderdiği mesaj ise yine de bir çalıştırma başlatır.
+
+**Token kullanımını azaltmak için:** uzun sohbetlerde `/compact` çalıştırın, konuşmanın **Efor** değerini düşürün, **Kısa işler için model** olarak küçük bir model verin, salt okunur alt sohbetleri daha ucuz modellere alın ve aykırı transkriptleri **İçgörüler** bölümünde inceleyin. Bkz. [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/).
+
+## Bir çalıştırmayı bulma
+
+**Çalıştırmalar** sayfası çalışma alanındaki her ajan çalıştırmasını, en yenisi önde olacak şekilde listeler: konuşmaların ve alt sohbetlerinin, denetleyicilerin, pipeline adımlarının ve zamanlanmış çalıştırmaların çalıştırmaları. Her çalıştırma, konuşmasının yolu ile etiketlenir (`Release prep › Scout the callers`); denetleyicininki ise **Denetleyici** ile etiketlenir. **Gözlemlenebilirlik** içindeki **Çalıştırmalar** düğmesinden ya da komut paletindeki **Ajan çalışmaları** bölümünden açın.
+
+- **Filtre** ile **Alan**, **Konuşma** (ya da bir konuşmanın **Alt öğeleri**), **Rol** (ajan ya da denetleyici), **Model**, **Durum** ve **Nasıl bitti** (**Tamamlandı**, **Başarısız**, **Bir kişi durdurdu**, **Bütçe sınırına ulaşıldı**, **Sessizliğe girdi**, **Kullanım sınırı**, **Sunucu durdu**) alanlarına göre süzün.
+- **Bir çalıştırmayı açın**: modeli, başlangıcı, bitişi ve süresi, hatayı, özeti, onu başlatan çalıştırmayı ve onun başlattığı çalıştırmaları, dökümü ve ham günlüğü görün (**Günlük yolunu kopyala** sunucudaki dosyayı verir).
+
+Liste her seferinde 50 çalıştırma yükler; daha eskilere gitmek için sonundaki **Eski çalıştırmaları yükle** düğmesine tıklayın.
 
 ## Bir ajanı teşhis etme
 
 Bir ajan yanıt vermediğinde veya başarısız olduğunda şu sırayla ilerleyin:
 
-1. **Çalıştırma günlükleri:** ham olay akışını görmek için **Ayarlar → Çalışma alanı → Ajanlar → `<agent>` → Günlükler → Görüntüle** yolunu açın (canlı çalıştırmaları **Durdur** ve **Çalışanı sonlandır** denetimleri yönetir).
-   - *Çalıştırma yok:* ileti ajanı doğru `@` ile anmadı; 2. adımı kontrol edin.
+1. **Çalıştırma günlüğü:** çalıştırmayı [Çalıştırmalar sayfasında](#bir-çalıştırmayı-bulma) bulun ve **Hata** ile **Ham günlük** bölümlerini açın.
+   - *Çalıştırma yok:* konuşmanın modeli yok ve çalışma alanının varsayılanı yok; yazma alanından bir tane seçin (bkz. [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/)), ardından 2. adımı kontrol edin.
    - *Hemen hata:* başlatma hatası, eksik kimlik bilgisi veya *“Bu sunucuda sandbox yok, bu yüzden ajanları yalnızca sunucu sahibi çalıştırabilir”* uyarısı (bkz. [Koruma kuralları ve sandbox ilkeleri](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)).
-   - *Sürekli çalışıyor görünüyor:* durdurun ve **Gelişmiş → Sessizlik zaman aşımı (dakika)** ayarını kontrol edin.
+   - *Sessizliğe girdi:* çalıştırma 15 dakika boyunca çıktı üretmedi (Plan ve İnceleme modunda 10 dakika) ve durduruldu.
 2. **Arka uç sondası:** **Ayarlar → Sunucu → Model sağlayıcıları → Algılanan çalıştırıcılar** bölümüne gidin. Sunucu ana makinesinin `PATH` değerini yeniden taramak için **Yenile**'ye tıklayın. (GUI ile başlatılan uygulamalar yalnızca kabukta tanımlı `PATH` girdilerini görmeyebilir.)
 3. **Sunucu sağlığı:** **Ayarlar → Sunucu → Bağlantı ve durum** ekranına bakın veya `curl http://localhost:9030/healthz` komutunu çalıştırın.
 4. **Ana makine tanılamaları:** **Ayarlar → Sunucu → Bakım → Tanılama ve gizlilik** bölümü bu ana makinenin sunduğu sandbox arka uçlarını, gömme modelinin durumunu ve **Log düzeyi**ni gösterir.

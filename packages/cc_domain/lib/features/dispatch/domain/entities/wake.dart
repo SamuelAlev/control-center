@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
@@ -9,8 +10,9 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dar
 ///
 /// Everything that starts work without a person typing produces a wake: a
 /// goal continuing, a rule firing, a reply arriving, a child finishing, a
-/// provider limit resetting. A wake always names one agent in one
-/// conversation. Producers insert with a [dedupKey]; a duplicate is a no-op,
+/// provider limit resetting. A wake always names one conversation and the
+/// role of the run it starts there ([runRole]: the conversation's agent, or a
+/// checker). Producers insert with a [dedupKey]; a duplicate is a no-op,
 /// so a producer may retry freely. Delivery is at-least-once.
 ///
 /// [payload] is data, never instructions: the server renders it inside a
@@ -18,7 +20,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dar
 /// slash command or start a goal.
 class Wake {
   /// Creates a wake; every time is kept in UTC. Throws [ArgumentError] for
-  /// an empty id or target, a [payload] over [maxPayloadLength], an empty or
+  /// an empty id, a [payload] over [maxPayloadLength], an empty or
   /// over-long [dedupKey], a negative [attempt], an over-long [stateReason],
   /// an over-long [chain], or an [expiresAt] before [createdAt].
   Wake({
@@ -26,7 +28,7 @@ class Wake {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
+    this.runRole = RunRole.agent,
     required this.reason,
     this.lane = WakeLane.aside,
     required this.payload,
@@ -56,7 +58,6 @@ class Wake {
     _requireId(workspaceId, 'workspaceId');
     _requireId(spaceId, 'spaceId');
     _requireId(conversationId, 'conversationId');
-    _requireId(agentId, 'agentId');
     if (payload.length > maxPayloadLength) {
       throw ArgumentError.value(
         payload.length,
@@ -86,7 +87,7 @@ class Wake {
       throw ArgumentError.value(
         chain,
         'chain',
-        'at most $maxChainLength non-empty agent ids',
+        'at most $maxChainLength non-empty conversation ids',
       );
     }
     final expiry = expiresAt;
@@ -108,8 +109,9 @@ class Wake {
   /// The longest [stateReason], in characters.
   static const int maxStateReasonLength = 100;
 
-  /// The most agent ids a [chain] holds. Depth itself (3) is the peer
-  /// service's rule; this only bounds the column.
+  /// The most conversations a [chain] holds. Depth itself is the agent
+  /// bus's rule;
+  /// this only bounds the column.
   static const int maxChainLength = 16;
 
   /// Unique wake id.
@@ -124,8 +126,9 @@ class Wake {
   /// Target conversation.
   final String conversationId;
 
-  /// Target agent.
-  final String agentId;
+  /// The run it starts in [conversationId]: the conversation's agent, or a
+  /// checker.
+  final RunRole runRole;
 
   /// Why the agent is woken.
   final WakeReason reason;
@@ -144,7 +147,8 @@ class Wake {
   final WakeRunOptions? runOptions;
 
   /// Unique idempotency key: `goal:<id>:<runCount>`, `rule:<id>:<slot>`,
-  /// `ask:<id>:reply`, `ticket:<id>:settled`.
+  /// `msg:<id>` (an agent message), `run:<id>` (a child's report),
+  /// `ticket:<id>:settled`.
   final String dedupKey;
 
   /// When it may be delivered.
@@ -156,7 +160,8 @@ class Wake {
   /// The accountable person, or null for the bot.
   final String? requestedByUserId;
 
-  /// The agents that led here, oldest first (depth and cycle checks).
+  /// The conversations whose agents led here, oldest first (depth and cycle
+  /// checks).
   final List<String> chain;
 
   /// Whether the source is told when the work this wake starts settles.
@@ -208,7 +213,7 @@ class Wake {
     String? workspaceId,
     String? spaceId,
     String? conversationId,
-    String? agentId,
+    RunRole? runRole,
     WakeReason? reason,
     WakeLane? lane,
     String? payload,
@@ -239,7 +244,7 @@ class Wake {
     workspaceId: workspaceId ?? this.workspaceId,
     spaceId: spaceId ?? this.spaceId,
     conversationId: conversationId ?? this.conversationId,
-    agentId: agentId ?? this.agentId,
+    runRole: runRole ?? this.runRole,
     reason: reason ?? this.reason,
     lane: lane ?? this.lane,
     payload: payload ?? this.payload,
@@ -272,7 +277,7 @@ class Wake {
           workspaceId == other.workspaceId &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
-          agentId == other.agentId &&
+          runRole == other.runRole &&
           reason == other.reason &&
           lane == other.lane &&
           payload == other.payload &&
@@ -298,7 +303,7 @@ class Wake {
     workspaceId,
     spaceId,
     conversationId,
-    agentId,
+    runRole,
     reason,
     lane,
     payload,
@@ -321,7 +326,7 @@ class Wake {
 
   @override
   String toString() =>
-      'Wake($id, ${reason.wire} -> $agentId in $conversationId, '
+      'Wake($id, ${reason.wire} -> ${runRole.wire} in $conversationId, '
       '${state.wire}, key $dedupKey)';
 }
 

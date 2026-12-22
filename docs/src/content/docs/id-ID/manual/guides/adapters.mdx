@@ -2,7 +2,7 @@
 title: Penyedia model dan adapter
 description: Hubungkan penyedia LLM, beralih antara harness bawaan dan Claude Code, rotasi akun, serta sesuaikan konteks alat dan caching prompt.
 slug: id-ID/panduan-pengguna/panduan-praktis/adapter
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Semua pengaturan runner dan penyedia berada di **Pengaturan → Server → Penyedia model**. Kredensial bersifat global server (dibagi di seluruh ruang kerja) dan deteksi selalu memeriksa `PATH` milik **host server**.
@@ -28,7 +28,7 @@ Di bawah **Penyedia & model**, klik baris penyedia untuk menghubungkan:
 
 Untuk membatasi penyedia untuk satu ruang kerja, matikan sakelar **Izinkan**-nya.
 
-Tetapkan adapter dan model per agen di bawah **Pengaturan → Ruang kerja → Agen**. Harga dan jendela konteks berasal dari [models.dev](https://models.dev) (model yang tidak terdaftar tetap berjalan dengan harga tidak diketahui). Agen yang dibuat awal di ruang kerja baru dimulai tanpa pengaturan dan menggunakan default Anthropic bawaan hingga dikonfigurasi.
+Pilih model yang dijalankan percakapan dari kolom pesan, dan default ruang kerja di bawah **Pengaturan → Ruang kerja → Model**; lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/). Harga dan jendela konteks berasal dari [models.dev](https://models.dev) (model yang tidak terdaftar tetap berjalan dengan harga tidak diketahui).
 
 ## Rotasi di antara beberapa akun
 
@@ -38,7 +38,7 @@ Tambahkan login tambahan dengan **Tambah akun** (di bawah **Akun Claude Code**) 
 - **Bergilir:** maju setiap dispatch.
 - **Satu per satu:** habiskan satu akun sebelum berpindah ke yang berikutnya.
 
-Akun yang habis kuotanya menampilkan **kuota habis hingga** reset dan dilewati secara otomatis. Timpa rotasi per agen pada tab **Akun**-nya (**Reset ke akun ruang kerja** memulihkan pewarisan).
+Akun yang habis kuotanya menampilkan **kuota habis hingga** reset dan dilewati secara otomatis.
 
 ### Akun Claude Code dan pemadatan
 
@@ -48,24 +48,24 @@ Control Center membuat direktori konfigurasi terisolasi untuk setiap akun Claude
 **Argumen tambahan** dan **Variabel lingkungan** per adapter tetap berada di perangkat Anda dan tidak dikirim ke run server. Simpan kredensial di **Penyedia model** sebagai gantinya.
 :::
 
-### Sintesis konten
+### Tugas singkat
 
-Agen **Sintesis konten** bawaan menulis judul percakapan, balasan `/btw`, dokumen `/handoff`, dan wawancara `/goal`. Berikan model yang kecil dan cepat, edit persona-nya untuk menyesuaikan nada dan panjang, atau hapus agen ini untuk menonaktifkan fitur-fitur tersebut.
+Judul percakapan, balasan `/btw` dan `/handoff`, serta wawancara `/goal` berjalan pada **Model untuk tugas singkat** ruang kerja (**Pengaturan → Ruang kerja → Model**). Berikan model yang kecil dan cepat; **Otomatis** memilih satu dari penyedia model default.
 
 ## Sesuaikan konteks alat dan caching prompt
 
 Untuk detail tentang alasan agen hanya memuat sebagian alat per permintaan, lihat [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
 
 - **Periksa prompt:** klik indikator penggunaan konteks di header percakapan → **Lihat selengkapnya** (atau jalankan `/context`). Periksa **Definisi alat** / **MCP & alat dinamis** (kumpulan langsung) dan **Alat yang dimuat sesuai permintaan** (indeks tertunda; kosong saat `--tool-deferral=off`).
-- **Perbaiki pilihan alat yang buruk:** buka log run (**Agen → Log → Lihat**) dan cari `[harness] loaded N deferred tool(s)`:
+- **Perbaiki pilihan alat yang buruk:** buka run di [halaman Run](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#temukan-sebuah-run), lalu klik **Log mentah**, dan cari `[harness] loaded N deferred tool(s)`:
   - *Tidak ada yang tercatat, dan agen menyatakan alatnya tidak ada:* masalah prompt — suruh agen mencarinya.
   - *Pencarian tercatat, tetapi tidak ada yang dimuat:* pengambilan meleset — tambahkan kata kunci sinonim yang lebih kaya ke deskripsi alat MCP.
   - *Alat yang salah dipilih:* deskripsinya terlalu mirip — gabungkan atau bedakan dengan jelas.
-- **Jaga tingkat hit cache tetap tinggi:** periksa **Observabilitas → Insight → Tingkat cache**. Hindari mengganti model atau upaya penalaran di tengah percakapan, padatkan secara mendalam alih-alih sering, dan jauhkan timestamp dari instruksi statis.
+- **Jaga tingkat hit cache tetap tinggi:** periksa **Observabilitas → Wawasan → Tingkat cache**. Hindari mengganti model atau upaya dari giliran ke giliran, padatkan secara mendalam alih-alih sering, dan jauhkan timestamp dari instruksi statis.
 
 ## Panduan terkait
 
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)
 - [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 - [Hubungkan klien dan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
 

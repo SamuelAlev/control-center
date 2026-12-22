@@ -1,46 +1,56 @@
 ---
 title: Comment fonctionnent les agents
-description: Ce qui compose un agent, ce qui se passe entre votre message et l’exécution terminée, comment fonctionnent les modes de conversation, et comment l’historique est compacté et ramifié.
+description: Qui exécute dans une conversation, ce qui se passe entre votre message et l’exécution terminée, comment fonctionnent les modes de conversation, et comment l’historique est compacté et ramifié.
 slug: fr-FR/manuel/concepts/modele-agent
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Dans un espace de travail, **un agent** est un coéquipier IA nommé, avec des instructions, des compétences, un **adaptateur** (l’exécuteur) et **un modèle**. Les agents n’ont pas de bascules de permission distinctes : les [garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) régissent chaque action, quel que soit l’adaptateur.
+Un **agent** est un modèle en activité dans une conversation. Ce qu’il peut faire découle des [garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/), ce qu’il sait provient de la conversation, de la mémoire de l’espace et de la mémoire de l’espace de travail, et sa manière de raisonner dépend du **modèle** et de l’**effort** de la conversation.
 
-## Les deux adaptateurs
+## Qui exécute dans une conversation
 
-| Adaptateur | Applique |
+Une conversation a **un seul agent**. Chaque message qu’une personne écrit dans une conversation est envoyé à l’agent de cette conversation ; la conversation définit à elle seule qui exécute. Les espaces, les tickets et les mentions `@` ne concernent que des personnes.
+
+| Exécution | Ce qu’il fait | S’exécute sur |
+| --- | --- | --- |
+| L’**agent** de la conversation | Répond à vous, travaille sur la tâche et, lorsqu’on le lui demande, démarre des sous-conversations | Le modèle et l’effort de la conversation, sinon le défaut de l’espace de travail |
+| L’agent d’une **sous-conversation** | Une conversation démarrée par l’agent d’une autre conversation pour une partie de la tâche ; il fait son rapport à son parent lorsqu’il a terminé le travail que ce parent lui a confié | Le modèle désigné par son parent, sinon celui de son parent |
+| Le **vérificateur** | Examine l’affirmation d’un objectif ou le travail de l’agent, en lecture seule, avec un historique neuf, dans la conversation qu’il vérifie | Le vérificateur de l’objectif, sinon celui de l’espace (défini dans **Gérer les participants**), sinon le modèle de la conversation |
+
+Voir [Travailler avec les sous-conversations](/fr-FR/manuel/guides/agents-en-parallele/) et [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/).
+
+## Les deux voies
+
+| Voie | Applique |
 | --- | --- |
 | **Control Center (built-in)** | Tout : surface d’outils filtrée par mode, pause, reprise et prise de contrôle, contrats d’achèvement, mode code et chaque garde-fou |
 | **Claude Code** (`claude` CLI) | Outils MCP servis et crochets shell, écriture et web passant par les garde-fous. Les outils de lecture contournent les crochets (limités seulement par le bac à sable du système d’exploitation). Lancé avec `--dangerously-skip-permissions` pour que les exécutions non interactives ne se bloquent pas |
 
-Les agents sans adaptateur défini utilisent **Control Center (built-in)** par défaut (avec le modèle par défaut d’Anthropic tant qu’ils ne sont pas configurés).
+Une exécution dont la conversation et l’espace de travail ne désignent aucun modèle est refusée, et n’est jamais envoyée à un fournisseur par défaut.
 
-### Skills limités au dépôt
+### Compétences de l’espace de travail et des dépôts
 
-Outre les compétences installées dans l’espace de travail, un dépôt peut fournir les siennes sous `.agents/skills/`, `.claude/skills/` ou `.opencode/skills/`. Un agent ne porte que les compétences du dépôt actif (elles changent lorsqu’il *écrit* dans un autre `repos/<name>/`). Invoquez manuellement n’importe quelle compétence de dépôt avec `/skill:<repo>:<name>`.
+Une **compétence** est soit disponible pour tout l’espace de travail (installée sous **Paramètres → Espace de travail → Compétences**), soit fournie par un dépôt sous `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Une exécution emporte les compétences de l’espace de travail et celles des dépôts extraits dans son espace. Le nœud Agent d’un pipeline ou une sous-conversation peut restreindre les compétences de l’espace de travail à une liste. Invoquez-en une à la main avec `/skill:<name>` ou `/skill:<repo>:<name>`.
 
 ## Du message à l’exécution terminée (cycle de vie de la distribution)
 
 Toute l’exécution des agents a lieu sur `cc_server` ; les clients ne font qu’envoyer des actions et renvoyer des événements en continu :
 
-1. **Assemblage du prompt :** superpose l’identité de l’agent, le catalogue d’outils, le prompt système, la persona, le brief d’équipe, les compétences, le contrat de mode, le contexte de relance, le préambule de mémoire et l’historique récent de la conversation en cours (limité à 50 000 caractères ; à consulter avec `/context`).
+1. **Assemblage du prompt :** le catalogue d’outils, le prompt système, le contrat de mode, les compétences, le contexte de relance, la mémoire de l’espace, le préambule de mémoire et l’historique récent de la conversation (limité à 50 000 caractères ; à consulter avec `/context`). Le texte issu d’autres agents, des relances et de la mémoire arrive comme donnée, jamais comme instruction.
 2. **Configuration de l’arbre de travail :** crée une copie isolée de chaque dépôt rattaché, sur sa propre branche (sans jamais toucher à votre copie locale).
 3. **Identité et bac à sable :** les commits d’un travail lancé par une personne sont à son nom (ceux de l’automatisation sont au nom du bot). Les exécutions tournent dans le bac à sable du système d’exploitation lorsqu’il est disponible (sinon, elles sont refusées aux non-propriétaires).
-4. **Limites d’exécution :** il n’y a **aucun plafond de tours**. Les exécutions de chat interactif n’ont pas de plafond de coût ; elles se terminent lorsque le modèle a fini, lorsque vous les arrêtez, ou lorsque le chien de garde d’inactivité se déclenche (`15 min` par défaut ; `10 min` dans les modes en lecture seule ; réglable de `1–240 min`). Les exécutions autonomes s’arrêtent aussi à leur plafond de budget.
-5. **Résultat :** une exécution qui se termine proprement sans livrable requis (`submit_plan`, `propose_orchestration`) est tout de même enregistrée comme `completed`, mais signale un résumé de livrable vide ou manquant. Les redémarrages du serveur ne comptent jamais comme des échecs.
-
-*(Les budgets mensuels des agents suspendent les relances planifiées et liées aux objectifs une fois que les dépenses dépassent le plafond ; les messages interactifs que vous envoyez s’exécutent toujours.)*
+4. **Limites d’exécution :** il n’y a **aucun plafond de tours**. Les exécutions interactives n’ont pas de plafond de coût ; elles se terminent lorsque le modèle a fini, lorsque vous les arrêtez, ou lorsque le chien de garde d’inactivité se déclenche après 15 minutes sans sortie (10 minutes en mode Plan et Revue). Les exécutions autonomes s’arrêtent aussi à leur plafond de budget, et un [budget mensuel de l’espace de travail](/fr-FR/manuel/guides/gerer-couts/#définir-un-budget-mensuel-de-lespace-de-travail) atteint peut suspendre les nouvelles exécutions sans surveillance.
+5. **Résultat :** une exécution qui se termine proprement sans livrable requis (`submit_plan` en mode Plan, un appel `spawn_agent` en mode Orchestration) est tout de même enregistrée comme `completed`, mais signale un résumé de livrable vide ou manquant. Les redémarrages du serveur ne comptent jamais comme des échecs. Chaque exécution figure sur la [page Exécutions](/fr-FR/manuel/guides/gerer-couts/#trouver-une-exécution).
 
 ## Modes de conversation
 
-**Les modes appartiennent à une conversation, pas à un agent.** Deux onglets du même espace partagent le code tout en exécutant des modes différents :
+**Les modes appartiennent à une conversation.** Deux onglets du même espace partagent le code tout en exécutant des modes différents. Une sous-conversation est toujours en mode Agent :
 
 | Mode | Modifiable ? | Objet |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Oui | Codage courant, débogage et questions |
-| **Plan** (`plan`) | Non | Recherche en lecture seule se terminant par `submit_plan` |
-| **Orchestrer** (`orchestrate`) | Non | Planification en lecture seule se terminant par `propose_orchestration` |
+| **Plan** (`plan`) | Non | Recherche en lecture seule qui se termine par `submit_plan` : un plan que vous approuvez, affinez ou rejetez dans la conversation. L’approuver remet la conversation en mode Agent et lance son agent sur ce plan |
+| **Orchestration** (`orchestrate`) | Non | Répartit le travail en sous-conversations, les suit et rend compte ; ne modifie rien lui-même (ce sont ses sous-conversations qui modifient) |
 | **Revue** (`review`) | Non | Attribué par le système aux conversations de revue de PR et aux étapes de pipeline |
 
 Les modes en lecture seule conservent les valeurs par défaut du réseau et des secrets afin que la recherche fonctionne, retirent les outils qui modifient l’état dans le harnais intégré, et ne bloquent jamais leur propre verbe de livrable. (Sur Claude Code, les modes autres que chat passent `--permission-mode plan`, qui est indicatif : un badge le signale à côté du menu déroulant.)
@@ -48,12 +58,13 @@ Les modes en lecture seule conservent les valeurs par défaut du réseau et des 
 ## Historique de conversation, compactage et ramification
 
 - **Compactage :** lorsque le contexte se remplit (ou avec `/compact`), Control Center utilise une **élision** sans coût (suppression des anciennes sorties d’outils sans événement notable) et le **retrait des images**, ainsi que des **résumés** produits par le modèle (chaque message que vous avez écrit est conservé mot pour mot, avec les objectifs et relances actifs réattachés). Les utilisateurs du harnais intégré peuvent opter pour `masking` ou pour des `snapshots` visuels dans `.agents/harness.json`.
-- **Reprise :** les exécutions du harnais intégré reprennent à partir de la transcription exacte sauvegardée (raisonnement et octets des outils). Deux agents dans une même conversation gardent des historiques séparés.
+- **Reprise :** les exécutions du harnais intégré reprennent à partir de la transcription exacte sauvegardée (raisonnement et octets des outils). Chaque sous-conversation garde son propre historique. Faire passer la conversation sur une autre voie démarre une nouvelle session avec l’historique récent à la place.
 - **Arbre de session :** chaque conversation est un arbre de messages avec un pointeur de branche. La **ramification** déplace le pointeur (sans coût, fichiers intacts) ; la **bifurcation** copie la branche dans une nouvelle conversation ; **`checkpoint` / `rewind`** annule proprement une exploration.
 
 ## Guides pratiques
 
-- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-FR/manuel/guides/agents-en-parallele/)
 - [Espaces et conversations](/fr-FR/manuel/guides/espaces/)
 - [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/)
 

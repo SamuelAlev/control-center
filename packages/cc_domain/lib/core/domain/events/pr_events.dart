@@ -74,7 +74,6 @@ class PrMerged implements DomainEvent {
   const PrMerged({
     required this.prId,
     required this.workspaceId,
-    required this.agentId,
     required this.occurredAt,
   });
 
@@ -83,9 +82,6 @@ class PrMerged implements DomainEvent {
 
   /// Workspace that produced the PR.
   final String workspaceId;
-
-  /// Agent that authored or managed the PR.
-  final String agentId;
 
   @override
   final DateTime occurredAt;

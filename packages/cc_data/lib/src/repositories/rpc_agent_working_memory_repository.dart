@@ -8,7 +8,7 @@ import 'package:cc_rpc/cc_rpc.dart';
 /// data path.
 ///
 /// Implements the domain interface over the host's `agent_working_memory.*` ops
-/// + the `agent_working_memory.watchByAgent` /
+/// + the `agent_working_memory.watchByConversation` /
 /// `agent_working_memory.watchByWorkspace` subscriptions, mapping the
 /// [AgentWorkingMemoryDto] wire shape back to [AgentWorkingMemory]. The host
 /// owns persistence; this client never touches a database. Reads, watches and
@@ -26,7 +26,7 @@ class RpcAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
       AgentWorkingMemory(
         id: d.id,
         workspaceId: d.workspaceId,
-        agentId: d.agentId,
+        conversationId: d.conversationId,
         content: d.content,
         updatedAt: d.updatedAt == null
             ? DateTime.fromMillisecondsSinceEpoch(0)
@@ -37,31 +37,33 @@ class RpcAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
       AgentWorkingMemoryDto(
         id: m.id,
         workspaceId: m.workspaceId,
-        agentId: m.agentId,
+        conversationId: m.conversationId,
         content: m.content,
         updatedAt: m.updatedAt.toIso8601String(),
       );
 
   @override
-  Stream<AgentWorkingMemory?> watchByAgent(
+  Stream<AgentWorkingMemory?> watchByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) => _remote
-      .watchByAgent(agentId)
+      .watchByConversation(workspaceId, conversationId)
       .map((dto) => dto == null ? null : _fromDto(dto));
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(
+  Future<AgentWorkingMemory?> getByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async {
-    final dto = await _remote.getByAgent(agentId);
+    final dto = await _remote.getByConversation(workspaceId, conversationId);
     return dto == null ? null : _fromDto(dto);
   }
 
   @override
   Stream<List<AgentWorkingMemory>> watchByWorkspace(String workspaceId) =>
-      _remote.watchByWorkspace().map((dtos) => dtos.map(_fromDto).toList());
+      _remote
+          .watchByWorkspace(workspaceId)
+          .map((dtos) => dtos.map(_fromDto).toList());
 
   @override
   Future<void> upsert(AgentWorkingMemory memory) =>

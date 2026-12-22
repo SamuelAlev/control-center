@@ -2,7 +2,7 @@
 title: دستورات اسلش، میان‌برها و مسیرها
 description: دستورهای اسلش composer، کلیدواژه‌های ویژه، میان‌برهای صفحه‌کلید، یادداشت‌های دسترس‌پذیری و هر مسیر URL برنامه.
 slug: fa-IR/راهنمای-کاربر/مرجع/دستورات-اسلش
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## دستورات اسلش
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | اعزام | زمان‌بندی بیدارباش تکرارشونده که از همین حالا شروع می‌شود (حداقل 60s؛ بدون `every` برای بازهٔ خودتنظیم 1–60m). پرچم‌ها: `--max`، `--days` (پیش‌فرض 30)، `--budget` |
 | `/schedule <when> [flags] <prompt>` | اعزام | زمان‌بندی بیدارباش بعدی (`in 2h`، `at 09:00`، `at <ISO>`، `cron "0 9 * * 1-5"`). همان پرچم‌های `/loop` |
 | `/refine` | اعزام | بازبینی کوتاه و فقط‌خواندنی که بهبودها را زیر **حافظه → بهبودها** پیشنهاد می‌کند (حداکثر ۱ بار در هر ۲۰ دقیقه برای هر گفتگو) |
-| `/vibe [task]` | اعزام (داخلی) | حالت کارگردان: ابزارهای فقط‌خواندنی به‌علاوهٔ ۵ فعل کارگر که ویراستاران موازی را راه می‌اندازند |
 | `/compact` | محلی → سرور | تاریخچهٔ قدیمی‌تر را در بافتار فشرده‌شده خلاصه می‌کند (تا پایان نوبت صبر کنید) |
 | `/shake [tool_output\|images\|all]` | محلی → سرور | حذف خروجی‌های قدیمی ابزار و تصویرهای صفحه بدون هیچ فراخوانی مدل (پیش‌فرض `tool_output`) |
 | `/context [agent]` | محلی | باز کردن زبانهٔ کاوشگر بافتار (`Context · <name>`) که هزینهٔ توکن هر لایه را نشان می‌دهد |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | اعزام (داخلی) | اعمال یک مهارت نصب‌شدهٔ فضای کاری (یا `/skill:<repo>:<name>` برای مهارت‌های مخزن) |
 | `/<custom> [args]` | اعزام (داخلی) | اجرای فرمان Markdown در `.agents/commands`، `.agent/commands`، `.claude/commands`، `.codex/commands` یا `.opencode/commands` (`$1`، `$@`، `$ARGUMENTS`) |
 
-**کلیدواژه‌های جادویی (داخلی، به‌صورت مستقل و با حروف کوچک بیرون از بلوک‌های کد):** `ultrathink` (بیشترین تلاش استدلال برای نوبت)، `orchestrate` (واگذاری موازی به‌همراه تأیید).
+**کلیدواژه‌های جادویی (داخلی، به‌صورت مستقل و با حروف کوچک بیرون از بلوک‌های کد):** `ultrathink` (بیشترین تلاش استدلال برای نوبت)، `orchestrate` (تقسیم به گفتگوهای فرعی به‌همراه تأیید هر نتیجه).
 
 ## میان‌برهای صفحه‌کلید
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | بعدی / قبلی فضا یا ارسال پیام (ویرایشگر) |
 | **نمایشگر دیف** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | فایل بعدی / قبلی / علامت‌گذاری به‌عنوان مشاهده‌شده / جمع‌کردن / فهرست فایل‌ها / جستجو (`Enter`/`Shift+Enter`، `Esc`، `Cmd/Ctrl+C`) |
 | **گزینشگر فضای کاری** | `Cmd/Ctrl+N` / `Enter` | فضای کاری جدید / باز کردن مورد انتخاب‌شده |
-| **تنظیمات** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | جستجو / صفحهٔ بعدی / قبلی / عامل یا مخزن جدید / اسکن دوبارهٔ آداپتورها |
+| **تنظیمات** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | جستجو / صفحهٔ بعدی / قبلی / مخزن جدید / اسکن دوبارهٔ آداپتورها |
 | **خوراک خبری** | `J` / `K` / `Enter` / `S` / `R` | بعدی / قبلی / باز کردن / نشان‌کردن / تازه‌سازی |
 | **نمایه‌ها** | `R` / `/` / `Cmd/Ctrl+F` | تازه‌سازی / تمرکز روی جستجو |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`، `/tickets/:ticketId`، `/projects/:projectId` | — | تیکت‌ها و پروژه‌ها |
 | `/pull-requests`، `/compose`، `/:owner/:repo/:prNumber` | `?repo=`، `?space=`، `?tab=`، `?comment=`، `?commits=`، `?forge=` | فهرست PR، ویرایشگر، میزکار |
 | `/pipelines`، `/run`، `/:runId` | `?pipelineId=`، `?attempt=` | فهرست پایپ‌لاین‌ها، راه‌انداز، جزئیات اجرا |
-| `/plans`، `/plans/:kind/:id` | — | استودیوی طرح (`orchestration` \| `document`) |
 | `/meetings`، `/record`، `/:meetingId` | — | فهرست جلسات، ضبط‌کننده، شرح جلسه |
 | `/calendar`، `/calendar/:eventId` | — | نماهای تقویم و جزئیات رویداد |
 | `/newsfeed`، `/newsfeed/article/:articleId` | — | خوراک‌ها و خواننده |
-| `/observability`، `/code-executions`، `/:executionId` | `?tab=`، `?run=`، `?conversation=`، `?agent=`، `?status=` | مصرف، بینش‌ها، زنده، کیفیت، اسکریپت‌ها |
+| `/observability`، `/code-executions`، `/:executionId` | `?tab=`، `?run=`، `?conversation=`، `?status=` | مصرف، بینش‌ها، زنده، کیفیت، اسکریپت‌ها |
+| `/observability/runs`، `/observability/runs/:runId` | `?space=`، `?conversation=`، `?child_of=`، `?role=`، `?model=`، `?status=`، `?ended=` | صفحهٔ اجراها و یک اجرا |
 | `/users/:login`، `/teams/:organization/:slug` | — | نمایه‌های کاربر و تیم GitHub |
 | `/api-keys` | — | کلیدهای API (فقط نشانی) |
 
 **مسیرهای تنظیمات** (`/settings` → `/settings/you/profile`):
 
 - **شما:** `profile` (`?section=accounts`)، `appearance`، `audio`، `notifications`، `commits`، `desktop`، `devices`، `newsfeed`، `labs`.
-- **فضای کاری:** `profile`، `general`، `integrations`، `meetings`، `members`، `repositories`، `environments` (`/:definitionId`)، `agents`، `skills`، `/settings/memory` (`facts/:id`، `policies/:id`، `improvements/:id`)، `permissions`، `code-mode`، `schedules` (`/:recordId`)، `/settings/pipelines` (`/:pipelineId`).
+- **فضای کاری:** `profile`، `general`، `integrations`، `meetings`، `members`، `repositories`، `environments` (`/:definitionId`)، `models`، `skills`، `/settings/memory` (`facts/:id`، `policies/:id`، `improvements/:id`)، `permissions`، `code-mode`، `schedules` (`/:recordId`)، `/settings/pipelines` (`/:pipelineId`).
 - **سرور:** `connection`، `sso` *(مالک)*، `providers` (`?adapter=`)، `mcp` *(مالک/مدیران)*، `voice`، `rigs`، `sandbox`، `people` *(مالک)*، `audit` *(مالک/مدیران)*، `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## همچنین ببینید

@@ -113,7 +113,6 @@ void main() {
           MessageType.ticketCard,
           MessageType.agentTurn,
           MessageType.reviewNode,
-          MessageType.hireProposal,
           MessageType.reviewSummary,
           MessageType.plan,
           MessageType.userQuestion,
@@ -204,11 +203,6 @@ void main() {
       test('isReviewNode', () {
         final msg = createMessage(messageType: MessageType.reviewNode);
         expect(msg.isReviewNode, isTrue);
-      });
-
-      test('isHireProposal', () {
-        final msg = createMessage(messageType: MessageType.hireProposal);
-        expect(msg.isHireProposal, isTrue);
       });
 
       test('isReviewSummary', () {

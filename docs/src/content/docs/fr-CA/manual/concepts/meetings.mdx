@@ -2,7 +2,7 @@
 title: Réunions et calendrier
 description: Comment fonctionnent la capture locale des réunions, la transcription et les étiquettes des intervenants, où les données quittent la machine, et comment Google Agenda reste synchronisé.
 slug: fr-CA/manuel/concepts/reunions
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Un appel enregistré et transcrit, accompagné de notes, d’actions à suivre et de décisions, est **une réunion**. Un rendez-vous planifié synchronisé depuis Google Agenda est un **événement de calendrier**. Vous pouvez les lier entre eux, mais ils restent des enregistrements distincts au sein d’un même espace de travail.
@@ -16,6 +16,7 @@ L’écriture du résumé s’exécute comme un tour d’agent normal (pipeline 
 :::
 
 - **Capture à deux canaux :** votre micro (`You`) et l’audio du système (`Others`) s’enregistrent séparément grâce aux API du système sans pilote (Core Audio taps sous macOS, WASAPI loopback sous Windows, PipeWire/PulseAudio sous Linux). Dans le navigateur, partagez un onglet ou un écran avec l’audio activé.
+- **Profil d’entrée :** **Paramètres → Vous → Audio** détermine comment le micro est traité avant la transcription de la parole, pour les réunions comme pour la dictée. **Isolation vocale** (par défaut) annule ce que cet ordinateur diffuse dans le micro et atténue la musique, la vidéo et les autres sons sous votre voix; **Studio** n’applique aucun traitement; **Personnalisé** règle l’annulation d’écho et la suppression du bruit une à une. Une voix provenant d’un téléviseur ou d’une autre personne dans la pièce, captée pendant que vous êtes silencieux, reste de la parole et peut être transcrite.
 - **Modèles de reconnaissance vocale :** téléchargés au premier démarrage et chargés au démarrage du serveur (redémarrez après un changement dans **Paramètres → Serveur → Modèles vocaux et de réunion**) : Parakeet TDT 0.6B v3 (par défaut, ~600 Mo), Parakeet TDT 0.6B v2 (~480 Mo), Whisper large-v3-turbo (~626 Mo) ou Whisper base.en (~198 Mo).
 - **Profils vocaux :** renommer un locuteur peut enregistrer son empreinte vocale pour une reconnaissance automatique lors des prochaines réunions de l'espace de travail.
 - **Stockage :** l'audio brut reste dans `<dataDir>/meetings/<meetingId>/` sans suppression automatique. Les agents n'ont aucun outil pour lire directement les réunions ; les décisions ne leur parviennent que si elles sont ajoutées à la mémoire.
@@ -37,4 +38,4 @@ Les comptes d'agenda appartiennent à un seul espace de travail et à un seul me
 ## Concepts connexes
 
 - [Espaces de travail et multijoueur](/fr-CA/manuel/concepts/espaces-de-travail/)
-- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/)
+- [Tickets, pipelines et sous-conversations](/fr-CA/manuel/concepts/tickets/)

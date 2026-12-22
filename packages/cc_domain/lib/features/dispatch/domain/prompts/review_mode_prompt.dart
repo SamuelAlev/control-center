@@ -31,7 +31,6 @@ tools:
   - resolve_review_node     — mark a finding fixed: after making the change
                                it asked for, or after verifying the code at
                                the PR head no longer has the defect
-  - request_peer_review     — escalate to another reviewer agent
   - finalize_review         — close out a review a person asked YOU to run
                                end to end. Never inside a pipeline step: the
                                pipeline finalizes once every reviewer is done,

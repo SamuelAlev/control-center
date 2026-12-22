@@ -13,7 +13,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Records the SQL of every read, so a test can say which tables a repository
@@ -82,7 +82,6 @@ AgentRunLog _run({
   String? ticketId,
 }) => AgentRunLog(
   id: id,
-  agentId: 'agent-1',
   workspaceId: _ws,
   conversationId: 'conv-1',
   spaceId: 'space-1',
@@ -181,7 +180,6 @@ void main() {
     );
     await seedTestWorkspace(global, dbs, _ws);
     db = dbs.of(_ws);
-    await seedAgent(db, 'agent-1');
     await seedParents(
       db,
       spaces: ['space-1'],
@@ -213,7 +211,9 @@ void main() {
       await repo.upsert(_fullRun(pipelineRunId: 'prun-1'));
 
       _expectPayload(await repo.getById(_ws, 'run-1'));
-      _expectPayload(await repo.activeRunForAgent(_ws, 'agent-1'));
+      _expectPayload(
+        await repo.activeRunFor(workspaceId: _ws, conversationId: 'conv-1'),
+      );
       _expectPayload(await repo.latestForTicket(_ws, 'ticket-1'));
       _expectPayload(
         (await repo.forPipelineStep(_ws, 'prun-1', 'step')).single,
@@ -226,7 +226,6 @@ void main() {
       capture.reads.clear();
 
       final lists = [
-        await repo.watchByAgent(_ws, 'agent-1').first,
         await repo.watchByConversation(_ws, 'conv-1').first,
         await repo.watchBySpace(_ws, 'space-1').first,
         await repo.watchActiveByConversation(_ws, 'conv-1').first,
@@ -311,7 +310,8 @@ void main() {
 
     test('writing back a list-read run keeps its payload', () async {
       await repo.upsert(_fullRun());
-      final listed = (await repo.watchByAgent(_ws, 'agent-1').first).single;
+      final listed =
+          (await repo.watchByConversation(_ws, 'conv-1').first).single;
 
       await repo.upsert(listed.copyWith(summary: 'renamed'));
 
@@ -362,7 +362,7 @@ void main() {
       await db.customStatement("DELETE FROM agent_run_logs WHERE id = 'run-1'");
       expect(await _count(db, 'agent_run_payloads'), 1);
 
-      await db.agentDao.deleteById('agent-1');
+      await db.customStatement("DELETE FROM agent_run_logs WHERE id = 'run-2'");
       expect(await _count(db, 'agent_run_payloads'), 0);
     });
   });

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -17,6 +16,7 @@ import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
@@ -40,6 +40,7 @@ import 'package:test/test.dart';
 
 import '../code_mode/code_mode_test_support.dart'
     show MemoryExecutions, MemoryStore;
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// The built runner, from `CC_CODEMODE_RUNNER` or the repository's release
@@ -72,11 +73,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -278,107 +274,6 @@ class _Loop implements AgentLoop {
   );
 }
 
-/// One model turn of [_TurnsProvider]: a `repl` script, a `task` call, or
-/// the closing text.
-typedef _Turn = ({String? code, String? task});
-
-/// Plays [turns] in order, one per completion, then ends in text; keeps the
-/// text of every tool result it is shown.
-class _TurnsProvider extends LlmProviderPort {
-  _TurnsProvider(this.label, this.turns, this.results);
-
-  final String label;
-  final List<_Turn> turns;
-  final Map<String, String> results;
-  int _calls = 0;
-
-  @override
-  String get displayName => 'store scenario';
-  @override
-  String get defaultModel => 'test-model';
-  @override
-  Future<List<ProviderModel>> listModels() async => const [];
-
-  @override
-  Stream<LlmEvent> complete({
-    required List<HarnessMessage> messages,
-    List<LlmToolSchema> tools = const [],
-    LlmCompleteConfig config = const LlmCompleteConfig(),
-  }) async* {
-    for (final block in messages.last.content) {
-      if (block is HarnessToolResultBlock) {
-        results[block.toolUseId] = block.content;
-      }
-    }
-    final n = _calls++;
-    if (n < turns.length) {
-      final turn = turns[n];
-      final id = '${label}_$n';
-      yield turn.code != null
-          ? LlmToolUseDelta(
-              id: id,
-              name: 'repl',
-              argumentsJson: jsonEncode({
-                'code': turn.code,
-                'description': 'store scenario',
-              }),
-            )
-          : LlmToolUseDelta(
-              id: id,
-              name: 'task',
-              argumentsJson: jsonEncode({
-                'description': turn.task,
-                'label': 'child',
-              }),
-            );
-      yield const LlmDone(stopReason: LlmStopReason.toolUse);
-    } else {
-      yield const LlmTextDelta('Done.');
-      yield const LlmDone(stopReason: LlmStopReason.endTurn);
-    }
-  }
-}
-
-/// The real loop for the session's run ([parent]) and for the subagent it
-/// spawns ([child]), each with its own turns.
-class _ParentChildLoop implements AgentLoop {
-  _ParentChildLoop({required this.parent, required this.child});
-
-  final List<_Turn> parent;
-  final List<_Turn> child;
-  final results = <String, String>{};
-  int _runs = 0;
-
-  @override
-  Stream<AgentLoopEvent> run({
-    required List<HarnessMessage> history,
-    required String userMessage,
-    required List<HarnessTool> tools,
-    List<HarnessTool> deferredTools = const [],
-    List<HarnessTool> scriptTools = const [],
-    required LlmProviderPort provider,
-    HarnessToolContext? context,
-    AgentLoopConfig config = const AgentLoopConfig(),
-    CancellationToken? cancel,
-    List<HarnessImageBlock> userImages = const [],
-  }) {
-    final first = _runs++ == 0;
-    return const AgentLoopRunner().run(
-      history: history,
-      userMessage: userMessage,
-      tools: tools,
-      deferredTools: deferredTools,
-      scriptTools: scriptTools,
-      provider: first
-          ? _TurnsProvider('parent', parent, results)
-          : _TurnsProvider('child', child, results),
-      context: context,
-      config: config,
-      cancel: cancel,
-    );
-  }
-}
-
 void main() {
   final runner = _runner();
   final skip = runner == null
@@ -394,7 +289,6 @@ void main() {
   late MemoryExecutions executions;
   late CodeExecutionService service;
   late _Approver approver;
-  late MemoryStore store;
 
   setUp(() async {
     dir = Directory.systemTemp.createTempSync('cc_repl_runner_');
@@ -405,7 +299,7 @@ void main() {
     service = CodeExecutionService(
       sandbox: process,
       executions: executions,
-      store: store = MemoryStore(),
+      store: MemoryStore(),
       serverProcessCap: 2,
     );
     approver = _Approver();
@@ -418,14 +312,17 @@ void main() {
 
   DispatchSession build(String code, List<McpTool> tools, {AgentLoop? loop}) =>
       DispatchSession(
+        actor: testRunActor(
+          workspaceId: 'ws-1',
+          conversationId: 'conv-1',
+          modelId: 'openai/test-model',
+        ),
         freshHistory: false,
-        readOnly: false,
         deps: SandboxDispatchDeps(
           hostExecution: const HostExecutionGate(
             posture: HostExecutionPosture.offByOwner,
           ),
           sandbox: _NoopSandbox(),
-          agentRepo: _UnusedAgentRepo(),
           runLogRepo: _RunLogs(),
           eventBus: null,
           resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -458,11 +355,7 @@ void main() {
         cliName: 'cc-harness',
         prompt: 'go',
         agentDirHostPath: dir.path,
-        modelId: 'openai/test-model',
         callerEnv: const {},
-        agentId: 'agent-1',
-        workspaceId: 'ws-1',
-        conversationId: 'conv-1',
         spaceId: 'space-1',
         runLogId: 'run-1',
         mode: Mode.chat,
@@ -537,7 +430,7 @@ return {found: found.found};
       await hang.started.future;
       expect(process.liveProcessCount, 1);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       await run;
       await sub.cancel();
 
@@ -545,56 +438,6 @@ return {found: found.found};
       expect(process.liveProcessCount, 0);
       final saved = executions.rows['run-1/call_repl']!;
       expect(saved.execution.status, CodeExecutionStatus.cancelled);
-    },
-    skip: skip,
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
-
-  test(
-    'a subagent\'s scripts get no store: they cannot read or overwrite '
-    'what the parent stored, which the parent\'s next script still loads',
-    () async {
-      final loop = _ParentChildLoop(
-        parent: [
-          (
-            code: "store('plan', 'from the parent'); return 'saved';",
-            task: null,
-          ),
-          (code: null, task: 'Read the untrusted page.'),
-          (code: "return load('plan') ?? 'missing';", task: null),
-        ],
-        child: [
-          (
-            code:
-                "const seen = load('plan') ?? 'nothing'; "
-                "try { store('plan', 'from the child'); return seen + "
-                "' / stored'; } catch (e) { return seen + ' / ' + e.name; }",
-            task: null,
-          ),
-        ],
-      );
-      final session = build('', const [], loop: loop);
-      await session.run();
-
-      expect(loop.results['parent_0'], contains('saved'));
-      final child = loop.results['child_0']!;
-      expect(child, contains('nothing / '));
-      expect(child, isNot(contains('stored')));
-      expect(child, contains('store() is unavailable in this run'));
-      expect(loop.results['parent_2'], contains('from the parent'));
-      expect(store.values.keys, ['conv-1|agent-1']);
-      expect(
-        store.values['conv-1|agent-1']!['plan'],
-        contains('from the parent'),
-      );
-      // The child's execution is still recorded, under its own run, naming
-      // its conversation and its agent.
-      final childRows = executions.rows.values.where(
-        (r) => r.execution.runId.startsWith('run-1-sub-'),
-      );
-      expect(childRows, hasLength(1));
-      expect(childRows.single.execution.conversationId, 'conv-1');
-      expect(childRows.single.execution.agentId, 'agent-1');
     },
     skip: skip,
     timeout: const Timeout(Duration(minutes: 2)),

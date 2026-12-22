@@ -1,4 +1,3 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/tickets_table.dart';
 import 'package:cc_persistence/database/tables/work_product_revisions_table.dart';
@@ -10,11 +9,10 @@ import 'package:drift/drift.dart';
 /// [currentRevisionId] pointing at the head. Workspace-scoped: every read
 /// filters by [workspaceId].
 ///
-/// A deliverable outlives the ticket and the agent it came from: both
-/// references are `SET NULL`.
+/// A deliverable outlives the ticket it came from: the reference is
+/// `SET NULL`.
 @TableIndex(name: 'idx_work_products_updated', columns: {#updatedAt})
 @TableIndex(name: 'idx_work_products_ticket', columns: {#ticketId, #updatedAt})
-@TableIndex(name: 'idx_work_products_agent', columns: {#agentId})
 @TableIndex(
   name: 'idx_work_products_current_revision',
   columns: {#currentRevisionId},
@@ -29,13 +27,6 @@ class WorkProductsTable extends Table {
   /// Ticket this artifact is a deliverable of, if any.
   TextColumn get ticketId => text().nullable().references(
     TicketsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
-  /// Agent that authored / owns the artifact, if any.
-  TextColumn get agentId => text().nullable().references(
-    AgentsTable,
     #id,
     onDelete: KeyAction.setNull,
   )();

@@ -2,7 +2,7 @@
 title: Säkerhetskopiera och återställ
 description: Ta ögonblicksbilder av installationen medan den körs, schemalägg säkerhetskopior av arbetsytor, flytta arbetsytor mellan servrar och synka kopior utanför värden.
 slug: sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Hantera ögonblicksbilder och överföringar under **Inställningar → Server → Underhåll → Säkerhetskopiering och återställning** (skrivbordsappen eller webbappen; inte tillgängligt på telefoner). Ögonblicksbildernas layout, gränser och valideringsregler finns i [cc_server CLI och referens för säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/#säkerhetskopiering-export-och-import).
@@ -12,7 +12,7 @@ Hantera ögonblicksbilder och överföringar under **Inställningar → Server �
 - **Återställning av arbetsyta (från vilken källa som helst):** serverägaren, som också äger arbetsytan.
 
 :::caution[Endast databaser, okrypterade]
-Säkerhetskopiorna innehåller bara SQLite-databaser – **inte** `secrets.json` (parningsnycklar, leverantörsinloggningar, SSO, webhooks), inklistrade bilder (`blobs/`), `chat_credentials/`, `skills/`, `agents/` eller `meetings/`. Förvara kopiorna privat och kopiera de mapparna separat om du återskapar en värd.
+Säkerhetskopiorna innehåller bara SQLite-databaser – **inte** `secrets.json` (parningsnycklar, leverantörsinloggningar, SSO, webhooks), inklistrade bilder (`blobs/`), `chat_credentials/`, `skills/` eller `meetings/`. Förvara kopiorna privat och kopiera de mapparna separat om du återskapar en värd.
 :::
 
 ## Ta ögonblicksbilder och schemalägg säkerhetskopior

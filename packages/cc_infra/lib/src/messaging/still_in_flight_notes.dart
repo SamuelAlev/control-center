@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/still_in_flight_row.dart';
 import 'package:cc_harness/context.dart'
@@ -11,7 +12,7 @@ import 'package:cc_infra/src/dispatch/still_in_flight_lines.dart';
 /// appended as a system row marked [stillInFlightRowKey], which the prompt
 /// builder hands to the agent's next turn.
 ///
-/// Only one block of an agent is live in a conversation: writing a new one
+/// Only one block of the conversation's agent is live: writing a new one
 /// marks every earlier one compacted, and so does a compaction that leaves
 /// nothing in flight (the old block would claim what is no longer true).
 class StillInFlightNotes {
@@ -31,18 +32,16 @@ class StillInFlightNotes {
   /// has `repl`.
   Future<List<String>> harnessLines({
     required String workspaceId,
-    required String agentId,
     required String conversationId,
     required bool scripts,
   }) => _lines.linesFor(
     workspaceId: workspaceId,
-    agentId: agentId,
     conversationId: conversationId,
     style: scripts ? ToolCallForm.script : ToolCallForm.plain,
     stored: scripts,
   );
 
-  /// Writes the block of [agentId] in [conversationId] (in [spaceId]) after
+  /// Writes the block of the agent of [conversationId] (in [spaceId]) after
   /// a compaction. [claude] marks a Claude Code session: only its `Goal:`,
   /// `Wakes:` and `Asked:` lines are written, as tool calls. [existing] is
   /// the conversation's rows when the caller already holds them. Returns the
@@ -51,7 +50,6 @@ class StillInFlightNotes {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required bool claude,
     List<Message>? existing,
   }) async {
@@ -66,12 +64,11 @@ class StillInFlightNotes {
       for (final m in rows)
         if (!m.compacted &&
             m.conversationId == conversationId &&
-            stillInFlightRowAgent(m) == agentId)
+            stillInFlightRowRole(m) == RunRole.agent)
           m.id,
     ];
     final lines = await _lines.linesFor(
       workspaceId: workspaceId,
-      agentId: agentId,
       conversationId: conversationId,
       style: ToolCallForm.plain,
       stored: !claude,
@@ -91,7 +88,7 @@ class StillInFlightNotes {
       senderId: 'system',
       senderType: 'system',
       messageType: 'system',
-      metadata: {stillInFlightRowKey: agentId},
+      metadata: {stillInFlightRowKey: RunRole.agent.wire},
     );
   }
 }

@@ -6,9 +6,6 @@ enum ImprovementKind {
   /// A memory policy.
   policy,
 
-  /// One of the agent's notes.
-  agentNote,
-
   /// An existing skill (a candidate revision).
   skillEdit,
 
@@ -22,7 +19,6 @@ extension ImprovementKindWire on ImprovementKind {
   String get wire => switch (this) {
     ImprovementKind.memoryFact => 'memory_fact',
     ImprovementKind.policy => 'policy',
-    ImprovementKind.agentNote => 'agent_note',
     ImprovementKind.skillEdit => 'skill_edit',
     ImprovementKind.skillNew => 'skill_new',
   };
@@ -45,9 +41,6 @@ extension ImprovementKindWire on ImprovementKind {
 
 /// Where an accepted improvement applies.
 enum ImprovementScope {
-  /// The agent that did the work.
-  agent,
-
   /// One repository (the proposal's `scopeRefId`).
   repository,
 
@@ -59,7 +52,6 @@ enum ImprovementScope {
 extension ImprovementScopeWire on ImprovementScope {
   /// Persisted wire name.
   String get wire => switch (this) {
-    ImprovementScope.agent => 'agent',
     ImprovementScope.repository => 'repository',
     ImprovementScope.workspace => 'workspace',
   };

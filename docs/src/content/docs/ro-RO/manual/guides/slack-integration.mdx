@@ -2,10 +2,10 @@
 title: Slack și punțile de chat
 description: Conectează Slack fără URL public, leagă conturile membrilor, personalizează botul și dirijează agenți sau creează ciorne de tichete din fire.
 slug: ro-RO/manual/ghiduri-practice/integrare-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Leagă un spațiu de lucru de **Slack** ca membrii echipei să poată menționa agenți cu `@`, să urmărească răspunsurile din fire și să creeze ciorne de tichete direct din Slack. Punțea se conectează *spre exterior* prin Socket Mode, deci serverul tău nu are nevoie de **URL public, tunel sau port deschis**.
+Leagă un spațiu de lucru de **Slack** ca membrii echipei să poată pune un agent la lucru menționând botul, să urmărească răspunsurile din fire și să creeze ciorne de tichete direct din Slack. Puntea se conectează *spre exterior* prin Socket Mode, deci serverul tău nu are nevoie de **URL public, tunel sau port deschis**.
 
 Necesită rolul `owner` sau `admin` în spațiul de lucru, plus permisiunea de a instala aplicații Slack.
 
@@ -69,7 +69,8 @@ Aceasta creează o **ciornă** privată care așteaptă sub **Setări → Tu →
 <summary>Depanare</summary>
 
 - **`Connection error`:** verifică `invalid_auth` / `token_revoked` (lipește din nou token-urile) sau `missing_scope` (adaugă scope-ul, reinstalează în Slack, reconectează).
-- **Botul ignoră menționările:** confirmă `/invite @bot`, că respectivul cont este legat, că rolul este `member` sau superior (nu `viewer` sau `guest`) și că spațiul de lucru are cel puțin un agent.
+- **Botul ignoră menționările:** confirmă `/invite @bot`, că respectivul cont este legat, că rolul este `member` sau superior (nu `viewer` sau `guest`).
+- **Botul răspunde „Rularea nu a putut porni”:** conversația nu are un model pe care îl poate rula. Mesajul tău rămâne în spațiu; setează un model implicit la **Setări → Spațiu de lucru → Modele** sau alege unul pentru conversație și trimite din nou.
 - **Răspunsuri întregi în loc de streaming:** API-ul de streaming al Slack necesită Agents & AI Apps pe un plan plătit. Mesajele de peste 40.000 de caractere se trunchiază la 39.000, cu un link către transcriptul complet.
 
 </details>

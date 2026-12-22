@@ -296,10 +296,12 @@ abstract:
 - \`list_my_tools\` - the tools callable right now in this conversation,
   filtered by its mode.
 
-110 typed tools are registered, grouped into families: agents and peer
-messaging (\`send_to_agent\`, \`ask_agent\`, \`delegate_task\`, \`consult_agent\`),
-tickets, spaces and messaging, memory, review, governance, skills, plans and
-artifacts, teams and pipelines, and the code graph. The authoritative catalogue
+179 typed tools are registered (\`repl\` is listed only to agent runs, so an
+external client sees 178), grouped into families: child conversations
+(\`spawn_agent\`, \`agent_send\`, \`agent_wait\`, \`agent_list\`, \`agent_stop\`),
+wakes and goals, tickets, spaces and messaging, memory, review, governance,
+skills, plans, artifacts and documents, pipelines and schedules, environments
+and rigs, and the code graph. The authoritative catalogue
 is the MCP tools reference on usectrl.dev; treat any count you remember as
 approximate and call \`tools/list\` for the truth.
 

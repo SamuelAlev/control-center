@@ -17,7 +17,6 @@ AgentGoalRun _goal() =>
       workspaceId: 'ws-1',
       spaceId: 'space-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       userText: 'Make the build green',
       costCapMicros: 5000000,
       contract: GoalContract(criteria: const ['the tests pass']),
@@ -38,7 +37,6 @@ AgentGoalRun _goal() =>
           verdict: GoalVerdictOutcome.pass,
           concerns: const ['slow suite'],
         ),
-        reviewerAgentId: 'checker',
         reviewRunId: 'run-2',
         fingerprint: 'fp',
         at: DateTime.utc(2026, 11, 19, 12),
@@ -85,8 +83,7 @@ void main() {
         improvementReviewInstructions,
         'Look for something that would make the next similar task go better: '
         'a fact about this workspace or a repository that was hard to find, a '
-        'rule the work should have followed, a note for this agent, or a '
-        'change to a skill. What the person corrected, refused or redirected '
+        'rule the work should have followed, or a change to a skill. What the person corrected, refused or redirected '
         '(a steer, a denied approval, "no, do X") is the strongest evidence '
         "and outranks the agent's own account of what went well; a proposal "
         "built on it quotes the person's message id. Every proposal needs "
@@ -203,12 +200,13 @@ void main() {
           _proposal(kind: 'wisdom'),
           _proposal(change: null),
           _proposal(change: 'x' * 601),
-          // An agent note is agent-scoped.
+          // An unknown kind or scope is dropped.
           _proposal(kind: 'agent_note'),
+          _proposal(scope: 'agent'),
         ],
       });
       expect(parsed.drafts, isEmpty);
-      expect(parsed.dropped, 4);
+      expect(parsed.dropped, 5);
     });
 
     test('drops a proposal without evidence', () {
@@ -253,14 +251,12 @@ void main() {
         'proposals': [
           _proposal(scope: 'repository', repository: 'acme/shop-ui'),
           _proposal(kind: 'skill_new', skill: 'lint-fix', target: null),
-          _proposal(kind: 'agent_note', scope: 'agent', target: null),
         ],
       });
       expect(kept.dropped, 0);
       expect(kept.drafts.map((d) => d.kind), [
         ImprovementKind.memoryFact,
         ImprovementKind.skillNew,
-        ImprovementKind.agentNote,
       ]);
       expect(kept.drafts[1].skill, 'lint-fix');
     });

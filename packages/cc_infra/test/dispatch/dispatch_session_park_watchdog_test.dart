@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -26,6 +25,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:clock/clock.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// The silence watchdog and a parked harness loop: a loop waiting on its own
@@ -42,11 +42,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -127,14 +122,17 @@ DispatchSession _session(_Loop loop) {
   final tempDir = Directory.systemTemp.createTempSync('cc_park_watchdog_');
   addTearDown(() => deleteDirBestEffort(tempDir));
   return DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: 'openai/test-model',
+    ),
     freshHistory: false,
-    readOnly: false,
     deps: SandboxDispatchDeps(
       hostExecution: const HostExecutionGate(
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _NoopSandbox(),
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: _UnusedRunLogRepo(),
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -162,15 +160,9 @@ DispatchSession _session(_Loop loop) {
     cliName: 'cc-harness',
     prompt: 'run the tests in the background',
     agentDirHostPath: tempDir.path,
-    modelId: 'openai/test-model',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
-    // A one-minute threshold: the park below lasts an hour.
-    silenceTimeoutMinutes: 1,
   )..silenceCheckEvery = const Duration(milliseconds: 5);
 }
 
@@ -200,13 +192,14 @@ void main() {
         }
         heldThroughPark = !cancel.isCancelled;
         yield const LoopPark(parked: false, reason: 'background command b1');
-        // 40 s after the park ended: inside the one-minute window, which
-        // counts from the park's end, not from the run's start.
-        now = now.add(const Duration(seconds: 40));
+        // 14 minutes after the park ended: inside the 15-minute window of a
+        // chat run, which counts from the park's end, not from the run's
+        // start.
+        now = now.add(const Duration(minutes: 14));
         await _ticks();
         heldJustAfter = !cancel.isCancelled;
-        // 70 s after: the window is up and the watchdog stops the run.
-        now = now.add(const Duration(seconds: 30));
+        // 16 minutes after: the window is up and the watchdog stops the run.
+        now = now.add(const Duration(minutes: 2));
         for (var i = 0; i < 100 && !cancel.isCancelled; i++) {
           await _ticks();
         }

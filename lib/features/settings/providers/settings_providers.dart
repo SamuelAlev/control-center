@@ -9,6 +9,7 @@ import 'package:cc_harness/provider.dart' show HarnessModelInfo;
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/settings/providers/harness_providers_providers.dart';
 import 'package:control_center/features/settings/providers/model_catalog_providers.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Provider that resolves the list of models for a given `adapterId`.
@@ -132,5 +133,7 @@ class AdapterDetectionNotifier extends Notifier<List<DetectedAdapter>> {
       return DetectedAdapter(adapter: a, status: DetectionStatus.checking);
     }).toList();
     await _startDetection();
+    // A runner installed since may list models a workspace can now run on.
+    refreshActiveRunModelsFrom(ref);
   }
 }

@@ -43,7 +43,7 @@ abstract final class MessagingTabKinds {
   /// A multi-file branch review surface (Zed-style).
   static const String review = 'review';
 
-  /// Plan Studio for one plan (a plan document or an orchestration proposal).
+  /// One plan a Plan-mode conversation delivered (`submit_plan`).
   static const String plan = 'plan';
 
   /// One durable supervised goal of a conversation.

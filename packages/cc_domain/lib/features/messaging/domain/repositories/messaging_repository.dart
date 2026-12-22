@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -115,7 +114,7 @@ abstract class MessagingRepository {
   /// adapters may not support it.
   Future<Space?> getSpaceById(String workspaceId, String spaceId);
 
-  /// Creates a space in [workspaceId] with zero or more agents. [mode] is
+  /// Creates a space in [workspaceId]. [mode] is
   /// the mode of the space's standing conversation: any mode but [Mode.chat]
   /// opens that conversation with the space, so the first message already
   /// runs under it. In [Mode.chat] none is opened; the standing conversation
@@ -133,8 +132,7 @@ abstract class MessagingRepository {
   /// its own branch cut from here, so nothing an agent commits lands on it.
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -147,13 +145,12 @@ abstract class MessagingRepository {
   /// Whether [spaceId] exists in [workspaceId].
   Future<bool> spaceExists(String workspaceId, String spaceId);
 
-  /// Adds a participant (agent by default, or a human user) to a space.
+  /// Seats the person [userId] in a space.
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  });
+    String userId,
+  );
 
   /// Gets current participants for [spaceId] within [workspaceId].
   Future<List<SpaceParticipant>> getParticipants(
@@ -342,11 +339,11 @@ abstract class MessagingRepository {
   /// Clears all messages from a space.
   Future<void> clearSpaceMessages(String workspaceId, String spaceId);
 
-  /// Removes a participant (agent or user) from a space.
+  /// Removes the person [userId] from a space.
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String principalId,
+    String userId,
   );
 
   /// Updates the embedding vector for a message.

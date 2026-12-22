@@ -2,18 +2,18 @@
 title: MCP och inbyggda agentverktyg
 description: Komplett katalog över MCP-verktyg som registreras av cc_server, plus inbyggda verktyg i agentramverket, tillåtna verktyg per läge och begränsningar för kodläge.
 slug: sv-SE/handbok/referens/mcp-verktyg
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` tillhandahåller ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` och `GET /sse` på port `9030` (**184 verktyg** på en fullständig server med kodgraf och kodlägeskörare). Externa MCP-servrar visas i sina egna lager (`mcp__<name>__<tool>`) endast för agentkörningar (aldrig för externa MCP-token eller parkopplade enheter).
+`cc_server` tillhandahåller ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` och `GET /sse` på port `9030` (**179 verktyg** på en fullständig server med kodgraf och kodlägeskörare; `repl` visas bara för agentkörningar, så en extern MCP-klient ser 178). Externa MCP-servrar visas i sina egna lager (`mcp__<name>__<tool>`) endast för agentkörningar (aldrig för externa MCP-token eller parkopplade enheter).
 
 Alla verktyg med arbetsyteomfattning kräver **`workspace_id`** (globala undantag: `list_workspaces`, nyhetsflödesverktyg; valfritt för `search_tool_bm25` / `list_my_tools`).
 
 ## Direkta verktyg, verktyg endast för skript och verktyg vid första användning
 
 När kodläge (`repl`) är tillgängligt:
-- **Direkta (alltid skickade):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, samt inbyggda `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` och aktiva lägesverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Kan inte anropas från skript (laddas vid första användning):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, samt `create_ticket` *med* `assignee`, och inbyggda `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Direkta (alltid skickade):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, samt `spawn_agent`, inbyggda `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` och aktiva lägesverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; i Orkestrera-läget även `agent_wait`).
+- **Kan inte anropas från skript (laddas vid första användning):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, samt `create_ticket` *med* `assignee` och inbyggda `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Endast skript:** alla andra verktyg (inklusive anslutna MCP-servrar). Om skript inte kan köras laddas de vid första användning i stället.
 
 ## MCP-verktygskatalog
@@ -25,24 +25,35 @@ När kodläge (`repl`) är tillgängligt:
 | `search_tool_bm25` / `list_my_tools` | Sök med nyckelord eller lista verktyg som kan anropas i det aktuella läget |
 | `repl` | Kör JavaScript som anropar `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Lista arbetsytor (globalt; ingen `workspace_id`) |
-| `list_agents` | Lista registrerade agenter i en arbetsyta |
+| `list_models` | Modeller som arbetsytans körningar får använda, som `adapter/model` med insatsnivåer |
 | `list_repos` | Lista registrerade repositorier (worktree-sökvägar för agentanropare) |
 | `render_media` | Renderar en bild, upp till 4 video- eller animationsbildrutor eller upp till 4 PDF-sidor |
 
-### Meddelanden mellan agenter, delegering, väckningar och mål
+### Delsamtal, väckningar och mål
 
-*(Djupgräns 3, cykelkontroll, hastighetsgräns 10/min per par, autonomi- och budgettak.)*
+Verktygen för delsamtal agerar bara på anroparens eget samtal, dess delsamtal och dess förälder, och tar inget konversations-id. Delsamtal adresseras med titel. *(Djup 2, 8 delsamtal som inte är stoppade per träd, 4 körande per förälder, meddelanden på 16 384 tecken, 10 meddelanden per minut per par.)*
 
 | Verktyg | Syfte |
 | --- | --- |
-| `send_to_agent` | Envägsmeddelande (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Fråga en annan agent (`mode: wait` standard 600 s/max 1 800 s, eller `background`) |
-| `delegate_task` | Skapa ett spårat underordnat ärende tilldelat en annan agent |
-| `consult_agent` | Lägg till den specialist som matchar bäst på skills och skicka ut uppdragsbeskrivningen |
-| `agent_activity` | Läs en annan agents status, verktyg och meddelanden utan att väcka den |
+| `spawn_agent` | Startar ett delsamtal i bakgrunden (`title`, `task`, `model?` som `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); returnerar dess `title`, om det är `queued` och en `note`; delsamtalet adresseras med titel från och med då. Standard är anroparens modell |
+| `agent_send` | Skickar ett meddelande till ett delsamtal med titel, till `all` (alla dina delsamtal) eller till din `parent` (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); en inaktiv mottagare väcks, en `progress`-notering väcker ingen; resultatet anger varje leverans med titel (`injected`, `consumed`, `woken`, `queued` eller `held`) |
+| `agent_wait` | Väntar på att delsamtal ska bli klara eller att ett meddelande ska komma (`titles?`, `timeout_seconds` 1–240, standard 120); avslutas med meddelandena, de delsamtal som `settled` och de som `held` eftersom en person stoppade dem |
+| `agent_list` | Dina delsamtal: titel, tillstånd, modell, insats, uppdrag, olästa meddelanden, kostnad hittills |
+| `agent_stop` | Stoppar ett av dina delsamtal för gott (`title`); det tar inte emot fler meddelanden |
+| `agent_activity` | Läser en agents status, aktuella verktyg och senaste meddelanden utan att väcka den (`agent`: ett delsamtals titel eller `parent`, eller `run_id`) |
 | `wake_me` | Schemalägg en väckning (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Lista eller avbryt agentens scheman, bevakningar och väntande väckningar |
 | `goal_status` / `complete_goal` | Läs aktiv målstatus, eller skicka in ett påstående om att målet är klart för verifiering |
+
+### Ytans minne
+
+Agerar bara i anroparens egen yta; skrivningar är arbetsytemutationer under ytans skyddsregler.
+
+| Verktyg | Syfte |
+| --- | --- |
+| `read_space_memory` | Hela minnestexten med dess revision och dess bilagor |
+| `update_space_memory` | Lägger till i eller ersätter texten (`mode`, `text`, `expected_revision`, krävs vid ersättning) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Kopplar eller tar bort ett ärende eller dokument (högst 20) |
 
 ### Skills, planer, artefakter och dokument
 
@@ -51,10 +62,9 @@ När kodläge (`repl`) är tillgängligt:
 | `list_skills` / `create_skill` | Lista arbetsytans skills eller skapa en från Markdown |
 | `install_skill` / `update_skill` | Installera eller uppdatera GitHub-skill på fastlåst ref (kräver godkänd skanning) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Kontrollera uppdateringar, verifiera hashar eller fäst en lokal skill i `skills-lock.json` |
-| `submit_plan` | Leverabel i planläget (`PlanDocument` i Plan Studio) |
-| `create_playbook` / `run_playbook` | Spara eller instansiera en parametriserad planmall med `{{param}}` |
+| `submit_plan` | Leverabel i Plan-läget: en plan i konversationen som en person godkänner, förfinar eller avvisar |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publicera, revidera eller läsa rika blockartefakter |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Åtkomst till arbetsytans dokument och canvasar som delas med agenten (`edit_document` kräver `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Åtkomst till arbetsytans dokument och canvasar som körningens person kan öppna (`edit_document` kräver `base_revision_id`) |
 
 ### Pull requests, staplar och meddelanden
 
@@ -73,32 +83,32 @@ När kodläge (`repl`) är tillgängligt:
 Agera som den begärande medlemmen (nekas för körningar utan ägare). Borttagningar och automationsändringar frågar alltid varje gång (`controlPlaneDelete` / `automationChange`).
 
 - **Ytor och samtal:** `get_space` *(läs)*, `create_space`, `update_space`, `share_space`, `delete_space` *(frågar alltid)*, `create_conversation`, `update_conversation`.
-- **Körningar:** `list_runs` *(läs)*, `stop_run`, `pause_run` *(endast inbyggda)*, `resume_run`, `message_agent_in_space`.
+- **Körningar:** `list_runs` *(läs)*, `stop_run`, `pause_run` *(endast inbyggda)*, `resume_run`.
+- **Ärenden:** `start_ticket_with_ai` (öppnar en konversation i ärendets yta på arbetsytans standardmodell).
 - **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(läs)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(frågar alltid)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(frågar alltid)*; `list_pipeline_runs`, `get_pipeline_run` *(läs)*; `start_pipeline`, `retry_pipeline_run`.
 - **Scheman:** `list_schedules` *(läs)*, `save_schedule` *(frågar alltid)*, `pause_schedule`, `delete_schedule` *(frågar alltid)*.
 - **Navigering:** `show_in_app` (omvandlar en entitet eller inställningssida till en länk i appen).
 
 ### Granskning, minne, styrning och kodgraf
 
-- **Granskning:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Granskning:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Minne:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Styrning:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Styrning:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Kodgraf (20 språk):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Ärenden, pipelines, orkestrering, nyhetsflöde, miljöer och stationer
+### Ärenden, pipelines, nyhetsflöde, miljöer och stationer
 
-- **Ärenden:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Team och pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orkestrering:** `propose_orchestration`.
+- **Ärenden:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipelines:** `preview_trigger`, `submit_output`.
 - **Nyhetsflöde (globalt):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Miljöer (endast agentkörningar):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Stationer (endast agentkörningar):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Lägesgrindar och godkännanden
 
-- **`chat`:** alla verktyg. **`plan`:** skrivskyddade verktyg samt minne, artefakter, dokument, kodgraf, väckningar, `submit_plan`, `exit_plan_mode`, `environment_status` och `environment_logs`. **`review`:** granskning, kommunikation, läsningar, fullständiga ärendeverb samt `environment_status` och `environment_logs`. **`orchestrate`:** läsning och undersökning + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** alla verktyg. **`plan`:** skrivskyddade verktyg samt minne, artefakter, dokument, kodgraf, väckningar, `submit_plan`, `exit_plan_mode`, `environment_status` och `environment_logs`. **`review`:** granskning, kommunikation, läsningar, fullständiga ärendeverb samt `environment_status` och `environment_logs`. **`orchestrate`:** läsning och undersökning, minne, kodgraf, delsamtalsverktygen (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (in i den egna konversationen) och körningsverktygen som alla lägen har (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); inget som skriver filer, kör kommandon eller ändrar ärenden.
 - **Verktyg med uttryckligt `requiresApproval`:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Inget verktyg finns för:** att anställa, redigera eller avskeda agenter, skapa arbetsytor, hantera projekt, diagnostik (`doctor`) eller läsa kalender, möten och transkript.
+- **Inget verktyg finns för:** att skapa arbetsytor, hantera projekt, diagnostik (`doctor`) eller läsa kalender, möten och transkript.
 
 ## Inbyggda agentverktyg (endast i ramverket)
 
@@ -113,7 +123,6 @@ Exponeras inte över externt MCP.
 | `bash_output` / `bash_kill` | `exec` | `handle` (högst 4 samtidiga bakgrundskommandon) | Endast skript |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Direkt |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (följer nätverkspolicyn) | Endast skript |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direkt |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 tecken) | Första användning |
 | `search_tools` | `read` | `query`, `limit` (laddar matchande scheman) | Direkt (om uppskjutna verktyg finns) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Endast skript |
@@ -121,7 +130,6 @@ Exponeras inte över externt MCP.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Endast skript |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptrar: `dart`, `debugpy`, `lldb`, `delve` | Endast skript |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (högst 4 bilder per cell) | Första användning |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direkt (vibe-läge) |
 
 ### Begränsningar för kodläge (`repl`)
 

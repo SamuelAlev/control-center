@@ -1,11 +1,6 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/git_snapshot_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_infra/src/messaging/conversation_checkpoint_coordinator.dart';
 import 'package:test/test.dart';
@@ -28,34 +23,10 @@ Message _msg(
   createdAt: DateTime.utc(2026),
 );
 
-SpaceParticipant _part(
-  String id,
-  String principalId, {
-  PrincipalType participantType = PrincipalType.agent,
-}) => SpaceParticipant(
-  id: id,
-  spaceId: 'c1',
-  principalId: principalId,
-  participantType: participantType,
-  role: 'member',
-  joinedAt: DateTime.utc(2026),
-);
-
-Agent _agent(String id, String agentMdPath) => Agent(
-  id: id,
-  name: 'Architect',
-  title: 'Architect',
-  agentMdPath: agentMdPath,
-  workspaceId: 'ws1',
-  skills: AgentSkills(const []),
-  createdAt: DateTime.utc(2026),
-);
-
 class _FakeMessaging implements MessagingRepository {
-  _FakeMessaging(this.messages, this.participants);
+  _FakeMessaging(this.messages);
 
   final List<Message> messages;
-  final List<SpaceParticipant> participants;
   final List<
     ({String workspaceId, String spaceId, String messageId, bool inclusive})
   >
@@ -71,12 +42,6 @@ class _FakeMessaging implements MessagingRepository {
     String spaceId, {
     String? conversationId,
   }) async => List.of(messages);
-
-  @override
-  Future<List<SpaceParticipant>> getParticipants(
-    String workspaceId,
-    String spaceId,
-  ) async => participants;
 
   @override
   Future<List<String>> revertConversationTo(
@@ -133,22 +98,6 @@ class _FakeMessaging implements MessagingRepository {
   }) async => throw UnimplementedError();
 }
 
-class _FakeAgents implements AgentRepository {
-  _FakeAgents(this._byId);
-
-  final Map<String, Agent> _byId;
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async {
-    final agent = _byId[id];
-    return agent != null && agent.workspaceId == workspaceId ? agent : null;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
 class _FakeGit implements GitSnapshotPort {
   final List<({String path, String ref})> restored = [];
 
@@ -179,12 +128,11 @@ void main() {
             ),
             _msg('c'),
           ],
-          [_part('p1', 'user'), _part('p2', 'a1')],
         );
         final git = _FakeGit();
         final coordinator = ConversationCheckpointCoordinator(
           messaging: messaging,
-          agents: _FakeAgents({'a1': _agent('a1', '/repos/conv-1/agent.md')}),
+          worktreeOf: (_, _, _) async => '/repos/conv-1',
           git: git,
         );
 
@@ -198,13 +146,13 @@ void main() {
         expect(outcome.filesystemRestored, isTrue);
         expect(messaging.reverts.single.workspaceId, ws);
         expect(messaging.reverts.single.messageId, 'b');
-        // Worktree resolved from the agent's .md dir; kept turn → restore to "end".
+        // The space's worktree; a kept turn restores to "end".
         expect(git.restored.single.path, '/repos/conv-1');
         expect(git.restored.single.ref, 'after-b');
       },
     );
 
-    test('skips the user participant when resolving the worktree', () async {
+    test("restores the space's own worktree", () async {
       final messaging = _FakeMessaging(
         [
           _msg(
@@ -215,13 +163,15 @@ void main() {
             },
           ),
         ],
-        // User listed first — must be skipped in favour of the agent.
-        [_part('p1', 'user'), _part('p2', 'a1')],
       );
       final git = _FakeGit();
+      final asked = <(String, String, String)>[];
       final coordinator = ConversationCheckpointCoordinator(
         messaging: messaging,
-        agents: _FakeAgents({'a1': _agent('a1', '/repos/conv-2/agent.md')}),
+        worktreeOf: (ws, space, message) async {
+          asked.add((ws, space, message));
+          return '/repos/conv-2';
+        },
         git: git,
       );
 
@@ -231,7 +181,9 @@ void main() {
         messageId: 'b',
         inclusive: true,
       );
-      // inclusive → restore to the pre-state ("start") in the agent's worktree.
+      // inclusive → restore to the pre-state ("start") in the reverted
+      // turn's worktree.
+      expect(asked, [(ws, 'c1', 'b')]);
       expect(git.restored.single.path, '/repos/conv-2');
       expect(git.restored.single.ref, 'before-b');
     });
@@ -241,12 +193,11 @@ void main() {
       () async {
         final messaging = _FakeMessaging(
           [_msg('a'), _msg('b', who: SenderType.agent)],
-          [_part('p1', 'user')], // no agent participant
         );
         final git = _FakeGit();
         final coordinator = ConversationCheckpointCoordinator(
           messaging: messaging,
-          agents: _FakeAgents(const {}),
+          worktreeOf: (_, _, _) async => null,
           git: git,
         );
 
@@ -266,11 +217,11 @@ void main() {
     test(
       'unrevert restores the transcript only (no filesystem re-apply)',
       () async {
-        final messaging = _FakeMessaging(const [], const []);
+        final messaging = _FakeMessaging(const []);
         final git = _FakeGit();
         final coordinator = ConversationCheckpointCoordinator(
           messaging: messaging,
-          agents: _FakeAgents(const {}),
+          worktreeOf: (_, _, _) async => null,
           git: git,
         );
 

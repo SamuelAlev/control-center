@@ -2,6 +2,7 @@ import 'package:cc_domain/cc_domain.dart'
     show AuthException, NotFoundException, ValidationException;
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/agent_pull_request_comment_port.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
@@ -53,6 +54,7 @@ void main() {
     grant: AgentRunGrant(
       workspaceId: 'w1',
       conversationId: 'c1',
+      runRole: RunRole.agent,
       mcpEndpoint: true,
       claudeHook: true,
       readOnly: false,

@@ -2,7 +2,7 @@
 title: Perintah slash, pintasan dan laluan
 description: Arahan slash komposer, kata kunci ajaib, pintasan papan kekunci, nota kebolehaksesan dan setiap laluan URL aplikasi.
 slug: ms-MY/manual-pengguna/rujukan/perintah-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Perintah slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Hantar | Jadualkan kebangkitan berulang yang bermula sekarang (minimum 60s; tinggalkan `every` untuk selang 1–60m yang ditentukan sendiri). Bendera: `--max`, `--days` (lalai 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Hantar | Jadualkan kebangkitan kemudian (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Bendera sama seperti `/loop` |
 | `/refine` | Dispatch | Semakan ringkas hanya baca yang mencadangkan penambahbaikan di bawah **Memori → Penambahbaikan** (maks 1 / 20 minit setiap perbualan) |
-| `/vibe [task]` | Dispatch (terbina dalam) | Mod pengarah: alat hanya baca + 5 kata kerja pekerja yang menjana penyunting selari |
 | `/compact` | Tempatan → pelayan | Ringkaskan sejarah lama menjadi konteks termampat (tunggu sehingga giliran tamat) |
 | `/shake [tool_output\|images\|all]` | Tempatan → pelayan | Buang output alat lama dan tangkapan skrin tanpa sebarang panggilan model (lalai `tool_output`) |
 | `/context [agent]` | Tempatan | Buka tab penjelajah konteks (`Context · <name>`) yang menunjukkan kos token bagi setiap lapisan |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Dispatch (terbina dalam) | Guna kemahiran ruang kerja yang dipasang (atau `/skill:<repo>:<name>` untuk kemahiran repo) |
 | `/<custom> [args]` | Dispatch (terbina dalam) | Jalankan arahan Markdown di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, atau `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Kata kunci ajaib (harness terbina dalam, huruf kecil berdiri sendiri di luar blok kod):** `ultrathink` (usaha penaakulan maksimum untuk giliran), `orchestrate` (delegasi selari + pengesahan).
+**Kata kunci ajaib (harness terbina dalam, huruf kecil berdiri sendiri di luar blok kod):** `ultrathink` (usaha penaakulan maksimum untuk giliran), `orchestrate` (pecahkan kepada perbualan anak + sahkan setiap hasil).
 
 ## Pintasan papan kekunci
 
@@ -48,7 +47,7 @@ Tekan `?` dalam apl untuk helaian rujukan pantas. `Cmd` = `⌘` pada macOS, `Ctr
 | | `J` / `K` / `Enter` | Seterusnya / sebelumnya, atau hantar mesej (penulis) |
 | **Pemapar diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Fail seterusnya / sebelumnya / tandakan dilihat / runtuhkan / senarai fail / cari (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Pemilih ruang kerja** | `Cmd/Ctrl+N` / `Enter` | Ruang kerja baharu / buka yang dipilih |
-| **Tetapan** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cari / halaman seterusnya / sebelumnya / ejen atau repo baharu / imbas semula penyesuai |
+| **Tetapan** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cari / halaman seterusnya / halaman sebelumnya / ejen atau repo baharu / imbas semula penyesuai |
 | **Suapan berita** | `J` / `K` / `Enter` / `S` / `R` | Seterusnya / sebelumnya / buka / tanda buku / muat semula |
 | **Profil** | `R` / `/` / `Cmd/Ctrl+F` | Muat semula / fokus carian |
 
@@ -68,18 +67,18 @@ Tekan `?` dalam apl untuk helaian rujukan pantas. `Cmd` = `⌘` pada macOS, `Ctr
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tiket & projek |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Senarai PR, penulis, meja kerja |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Senarai pipeline, pelancar, perincian larian |
-| `/plans`, `/plans/:kind/:id` | — | Studio Pelan (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Senarai mesyuarat, perakam, laporan bertulis |
 | `/calendar`, `/calendar/:eventId` | — | Paparan kalendar dan butiran acara |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Suapan & pembaca |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Penggunaan, Pandangan, Langsung, Kualiti, skrip |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Penggunaan, Pandangan, Langsung, Kualiti, skrip |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Halaman Larian dan satu larian |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profil pengguna dan pasukan GitHub |
 | `/api-keys` | — | Kunci API (URL sahaja) |
 
 **Laluan tetapan** (`/settings` → `/settings/you/profile`):
 
 - **Anda:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Ruang kerja:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Ruang kerja:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Pelayan:** `connection`, `sso` *(pemilik)*, `providers` (`?adapter=`), `mcp` *(pemilik/pentadbir)*, `voice`, `rigs`, `sandbox`, `people` *(pemilik)*, `audit` *(pemilik/pentadbir)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Lihat juga

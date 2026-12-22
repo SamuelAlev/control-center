@@ -2,7 +2,7 @@
 title: Snelstart
 description: Installeer Control Center en stuur je eerste taak naar een AI-agent binnen vijf minuten.
 slug: nl-NL/handleiding/snelstart
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Vraag die om een uitnodigings- of koppelingslink, klik bij de eerste start op **
    - **Jij:** kies je gebruikersnaam.
    - **Aanmelden:** kies **De apps van Control Center gebruiken** (het snelst), **Mijn eigen apps gebruiken** (met één stap is **Mijn GitHub-app maken** beschikbaar) of **Een eigen Connect-server gebruiken**.
    - **Verbinden:** meld je aan bij GitHub, of plak een GitLab- of Bitbucket-token.
-   - **Werkruimte:** geef je eerste werkruimte een naam. Die start met zes agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`) plus ingebouwde pipelines.
+   - **Werkruimte:** geef je eerste werkruimte een naam. Die start met de ingebouwde pipelines.
    - **Sandbox:** kies je voorkeur voor sandboxing.
-   - **Adapter:** kies **Control Center (built-in)** en meld je aan bij een modelaanbieder, zodat de modellenlijst wordt gevuld. Je keuze geldt voor alle zes meegeleverde agents.
    - **Stem (optioneel):** installeer een spraakmodel op het apparaat voor dicteren, of sla deze stap voorlopig over.
 
 3. **Een repository toevoegen**
 
    Open **Instellingen → Werkruimte → Repository's** en klik op **Repository toevoegen**. Blader door de mappen op de servermachine, vink een Git-checkout aan waarvan `origin` naar GitHub, GitLab of Bitbucket wijst, en registreer die.
 
-4. **Controleer het model van je agent**
+4. **Verbind een modelaanbieder**
 
-   Open **Instellingen → Werkruimte → Agenten**, selecteer `engineer` en controleer of **Adapter** en **Model** zijn ingevuld. (Agenten in extra werkruimten die je later maakt, starten leeg en hebben beide nodig.)
+   Open **Instellingen → Server → Modelaanbieders** en meld je aan bij een aanbieder. Claude Code telt ook als aanbieder: zodra de Claude Code CLI op de servermachine is geïnstalleerd, worden de modellen vermeld, en je meldt je aan op dezelfde pagina (of wanneer de eerste run daarom vraagt). Zolang er in de werkruimte geen model kan draaien, zegt het invoerveld dat en blijft verzenden uitgeschakeld; klikken op de modelchip opent deze pagina. De melding verdwijnt vanzelf zodra er een model wordt vermeld, of klik op **Opnieuw controleren**. Alleen de serverbeheerder kan een aanbieder verbinden; anderen krijgen te horen dat de beheerder dat moet doen.
 
 5. **Stuur een taak**
 
-   Klik in de zijbalk op **+** naast **Ruimtes**, geef de ruimte een naam, voeg `engineer` toe onder **Agenten toevoegen** en klik op **Aanmaken**. Typ een kleine taak voor je repo en druk op Enter.
+   Klik in de zijbalk op **+** naast **Ruimtes**, geef de ruimte een naam en klik op **Aanmaken**. Typ een kleine taak voor je repo en druk op Enter. Heeft de werkruimte nog geen standaardmodel, dan opent **Model en inspanning**: kies een model, druk op **Toepassen** en druk daarna opnieuw op Enter (je concept blijft in het invoerveld staan). Die eerste keuze wordt het standaardmodel van de werkruimte, en een kort bericht zegt waar je het wijzigt (**Instellingen → Werkruimte → Modellen**). Kon er al een model draaien toen je de werkruimte aanmaakte (bijvoorbeeld omdat Claude Code was geïnstalleerd), dan start de werkruimte met dat model als standaard en gaat je taak meteen uit. Zie [Kies een model en inspanning](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/).
 
    Control Center geeft de ruimte een eigen geïsoleerde kopie van je repository. Je lokale checkout wordt nooit aangeraakt.
 
 6. **Kijk hoe het draait**
 
-   De verzendknop verandert in een stopknop terwijl de agent zijn redenering, toolaanroepen en wijzigingen streamt. Als hij klaar is, open je **Instellingen → Werkruimte → Agenten → `engineer` → Logs** om de samenvatting, duur en status van de run te zien.
+   De verzendknop verandert in een stopknop terwijl de agent zijn redenering, toolaanroepen en wijzigingen streamt. Als hij klaar is, open je **Observeerbaarheid → Runs** om het model, de duur, de status en de logs van de run te zien.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Vraag die om een uitnodigings- of koppelingslink, klik bij de eerste start op **
 
 - [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/): loop rustig door werkruimten en zie hoe isolatie werkt
 - [Je eerste pull request beoordelen](/nl-NL/handleiding/zelfstudies/eerste-pr/): bekijk diffs, reageer inline en voeg samen
-- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/): threads, @-vermeldingen, modi en vertakken
-- [Plan-modus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/): maak van grote verzoeken een goedgekeurd plan
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/): threads, ruimtegeheugen, modi en vertakken
+- [Eerst plannen, dan bouwen](/nl-NL/handleiding/gidsen/ruimtes/#plannen-voordat-je-bouwt): maak van grote verzoeken een goedgekeurd plan
 - [Telefoonapp en apparaatkoppeling](/nl-NL/handleiding/gidsen/apparaat-koppelen/): stuur agents aan en keur acties goed onderweg

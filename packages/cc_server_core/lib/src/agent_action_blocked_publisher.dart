@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/features/code_mode/domain/services/utf8_bounds.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
@@ -30,16 +27,13 @@ const int kMaxShownActionSummaryBytes = 2 * 1024;
 /// no approver) that the agent hit and replanned around. One event, one bell
 /// row, nobody asked.
 class AgentActionBlockedPublisher {
-  /// Creates a publisher onto the event bus. The agent repository names the
-  /// blocked agent, which the audit itself does not carry.
+  /// Creates a publisher onto the event bus.
   AgentActionBlockedPublisher({
     required this._eventBus,
-    required this._agents,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final DomainEventBus _eventBus;
-  final AgentRepository _agents;
   final DateTime Function() _clock;
 
   /// Reports one guard audit. Publishes only when the audit records a refusal
@@ -49,20 +43,17 @@ class AgentActionBlockedPublisher {
     if (audit.decision != ActionDecision.deny || audit.prompted) {
       return;
     }
-    unawaited(_announce(audit));
-  }
-
-  Future<void> _announce(GuardAudit audit) async {
-    final name = await _nameOf(audit.workspaceId, audit.agentId);
     final spaceId = audit.spaceId;
+    final conversationId = audit.conversationId;
     try {
       _eventBus.publish(
         AgentActionBlocked(
           workspaceId: audit.workspaceId,
           reason: audit.reason,
           spaceId: (spaceId == null || spaceId.isEmpty) ? null : spaceId,
-          agentId: audit.agentId,
-          agentName: name,
+          conversationId: (conversationId == null || conversationId.isEmpty)
+              ? null
+              : conversationId,
           actionSummary: boundUtf8(
             audit.actionSummary,
             kMaxShownActionSummaryBytes,
@@ -72,19 +63,7 @@ class AgentActionBlockedPublisher {
         ),
       );
     } on StateError {
-      // The bus closed while the name was resolving (server shutdown).
-    }
-  }
-
-  Future<String?> _nameOf(String workspaceId, String? agentId) async {
-    if (agentId == null || agentId.isEmpty) {
-      return null;
-    }
-    try {
-      return (await _agents.getById(workspaceId, agentId))?.name;
-    } catch (_) {
-      // A name is a nicety; the notification goes out without it.
-      return null;
+      // The bus closed (server shutdown).
     }
   }
 }

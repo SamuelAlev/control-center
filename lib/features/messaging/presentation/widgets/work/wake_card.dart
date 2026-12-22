@@ -18,7 +18,6 @@ class WakeCard extends StatelessWidget {
   const WakeCard({
     super.key,
     required this.wake,
-    required this.sourceAgentName,
     required this.onCancel,
     required this.onDeliverNow,
     required this.onResume,
@@ -26,9 +25,6 @@ class WakeCard extends StatelessWidget {
 
   /// The wake.
   final WakeView wake;
-
-  /// The name of the agent a reply, message or finished work came from.
-  final String? sourceAgentName;
 
   /// Cancels (or, for a recovery wake, dismisses) the wake.
   final VoidCallback onCancel;
@@ -51,7 +47,7 @@ class WakeCard extends StatelessWidget {
     final originLabel = wakeOriginLabel(
       l10n,
       wake.reason,
-      agentName: sourceAgentName,
+      source: wakeSourceOf(wake.sourceAddress),
     );
     final captionStyle = CcTypography.caption.copyWith(color: ds.textTertiary);
     final numericCaptionStyle = captionStyle.copyWith(

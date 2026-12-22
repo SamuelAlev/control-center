@@ -1,6 +1,5 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_origin_kind.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
@@ -60,21 +59,95 @@ void main() {
     test('assign returns null when ticket is not a Map', () async {
       final dto = await RemoteTicketRepository(
         client,
-      ).assign('t1', agentId: 'a1');
+      ).assign('t1', workspaceId: 'ws1', assignedUserId: 'u1');
       expect(dto, isNull);
     });
 
     test('assign returns the updated ticket DTO', () async {
       host.callResults['tickets.assign'] = {
-        'ticket': {'ticket_id': 't1', 'title': 'T', 'assignee': 'a1'},
+        'ticket': {'ticket_id': 't1', 'title': 'T', 'assignee': 'u1'},
       };
       final dto = await RemoteTicketRepository(
         client,
-      ).assign('t1', agentId: 'a1', teamId: 'tm1');
-      expect(dto?.assignee, 'a1');
+      ).assign('t1', workspaceId: 'ws1', assignedUserId: 'u1');
+      expect(dto?.assignee, 'u1');
+      expect(host.lastCall('tickets.assign')!.args, {
+        'workspace_id': 'ws1',
+        'ticket_id': 't1',
+        'assigned_user_id': 'u1',
+      });
+    });
+
+    test('assign to nobody sends the null explicitly', () async {
+      await RemoteTicketRepository(
+        client,
+      ).assign('t1', workspaceId: 'ws1', assignedUserId: null);
       final args = host.lastCall('tickets.assign')!.args;
-      expect(args['agent_id'], 'a1');
-      expect(args['team_id'], 'tm1');
+      expect(args.containsKey('assigned_user_id'), isTrue);
+      expect(args['assigned_user_id'], isNull);
+    });
+
+    test('startWithAi returns the new conversation', () async {
+      host.callResults['tickets.startWithAi'] = {'conversation_id': 'conv-1'};
+      expect(
+        await RpcTicketRepository(
+          client,
+        ).startWithAi(workspaceId: 'ws1', ticketId: 't1'),
+        'conv-1',
+      );
+      expect(host.lastCall('tickets.startWithAi')!.args, {
+        'workspace_id': 'ws1',
+        'ticket_id': 't1',
+      });
+    });
+
+    test('startWithAi without a conversation in the answer is a format '
+        'error', () async {
+      await expectLater(
+        RemoteTicketRepository(client).startWithAi('ws1', 't1'),
+        throwsFormatException,
+      );
+    });
+
+    test('a ticket already started refuses with its conversation', () async {
+      host.errorCodes['tickets.startWithAi'] = RpcErrorCodes.conflict;
+      host.errorData['tickets.startWithAi'] = {
+        'kind': 'ticket_already_started',
+        'conversation_id': 'conv-0',
+      };
+      await expectLater(
+        RemoteTicketRepository(client).startWithAi('ws1', 't1'),
+        throwsA(
+          isA<TicketAiStartRefusedException>()
+              .having((e) => e.code, 'code', 'ticket_already_started')
+              .having((e) => e.conversationId, 'conversationId', 'conv-0'),
+        ),
+      );
+    });
+
+    test('closed and space-less tickets refuse with their kind', () async {
+      for (final kind in ['ticket_closed', 'ticket_space_missing']) {
+        host.errorCodes['tickets.startWithAi'] = RpcErrorCodes.validation;
+        host.errorData['tickets.startWithAi'] = {'kind': kind};
+        await expectLater(
+          RemoteTicketRepository(client).startWithAi('ws1', 't1'),
+          throwsA(
+            isA<TicketAiStartRefusedException>()
+                .having((e) => e.code, 'code', kind)
+                .having((e) => e.conversationId, 'conversationId', isNull),
+          ),
+        );
+      }
+    });
+
+    test('a workspace without a default model refuses with '
+        'RunSettingsMissingException', () async {
+      host.errorCodes['tickets.startWithAi'] = RpcErrorCodes.validation;
+      host.errorData['tickets.startWithAi'] = {'kind': 'run_settings_missing'};
+      await expectLater(
+        RemoteTicketRepository(client).startWithAi('ws1', 't1'),
+        throwsA(isA<RunSettingsMissingException>()),
+      );
     });
 
     test('patchFields returns null when ticket is not a Map', () async {
@@ -100,27 +173,27 @@ void main() {
         workspaceId: 'ws1',
         id: 'tc1',
         ticketId: 't1',
-        principalId: 'a1',
-        collaboratorType: 'agent',
+        userId: 'u1',
         role: 'reviewer',
         joinedAt: '2026-01-01T00:00:00.000',
       );
       var args = host.lastCall('tickets.addCollaborator')!.args;
       expect(args['workspace_id'], 'ws1');
       expect(args['id'], 'tc1');
-      expect(args['collaborator_type'], 'agent');
+      expect(args['user_id'], 'u1');
+      expect(args.containsKey('collaborator_type'), isFalse);
 
-      await repo.removeCollaborator('ws1', 't1', 'a1');
+      await repo.removeCollaborator('ws1', 't1', 'u1');
       args = host.lastCall('tickets.removeCollaborator')!.args;
       expect(args['workspace_id'], 'ws1');
       expect(args['ticket_id'], 't1');
-      expect(args['principal_id'], 'a1');
+      expect(args['user_id'], 'u1');
     });
 
     test('getCollaborators decodes the rows + skips non-Map', () async {
       host.callResults['tickets.getCollaborators'] = {
         'collaborators': [
-          {'id': 'tc1', 'ticket_id': 't1', 'principal_id': 'a1'},
+          {'id': 'tc1', 'ticket_id': 't1', 'user_id': 'u1'},
           'bad',
         ],
       };
@@ -187,7 +260,7 @@ void main() {
               'title': 'A',
               'status': 'inProgress',
               'priority': 'high',
-              'assignee': 'a1',
+              'assignee': 'u1',
             },
             {
               'ticket_id': 't2',
@@ -204,48 +277,53 @@ void main() {
             .first;
         expect(byStatus.single.id, 't2');
 
-        final byAssignee = await repo.watchByAssignee('ws1', 'a1').first;
+        final byAssignee = await repo.watchByAssignee('ws1', 'u1').first;
         expect(byAssignee.single.id, 't1');
       },
     );
 
-    test('forAgent / childrenOf ask the server, not the whole workspace', () async {
-      // These used to pull EVERY ticket in the workspace and `where` them in
-      // Dart, so a 2,000-ticket workspace shipped 2,000 wire rows to answer
-      // "what is this agent working on?". They are scoped server ops now, and
-      // what matters is that the scope reaches the host — a client-side filter
-      // over a full pull would pass an assertion on the RESULT just as well.
-      host.callResults['tickets.listForAgent'] = {
-        'tickets': [
-          {'ticket_id': 't1', 'title': 'A', 'assignee': 'a1'},
-        ],
-      };
-      host.callResults['tickets.listChildren'] = {
-        'tickets': [
-          {'ticket_id': 't1', 'title': 'A', 'parent_ticket_id': 'p1'},
-          {'ticket_id': 't2', 'title': 'B', 'parent_ticket_id': 'p1'},
-        ],
-      };
-      final repo = RpcTicketRepository(client);
+    test(
+      'forAssignee / childrenOf ask the server, not the whole workspace',
+      () async {
+        // These used to pull EVERY ticket in the workspace and `where` them in
+        // Dart, so a 2,000-ticket workspace shipped 2,000 wire rows to answer
+        // "what is this person working on?". They are scoped server ops now, and
+        // what matters is that the scope reaches the host — a client-side filter
+        // over a full pull would pass an assertion on the RESULT just as well.
+        host.callResults['tickets.listForAssignee'] = {
+          'tickets': [
+            {'ticket_id': 't1', 'title': 'A', 'assignee': 'u1'},
+          ],
+        };
+        host.callResults['tickets.listChildren'] = {
+          'tickets': [
+            {'ticket_id': 't1', 'title': 'A', 'parent_ticket_id': 'p1'},
+            {'ticket_id': 't2', 'title': 'B', 'parent_ticket_id': 'p1'},
+          ],
+        };
+        final repo = RpcTicketRepository(client);
 
-      expect((await repo.forAgent('ws1', 'a1')).single.id, 't1');
-      expect(host.lastCall('tickets.listForAgent')?.args, {
-        'workspace_id': 'ws1',
-        'agent_id': 'a1',
-      });
+        final mine = await repo.forAssignee('ws1', 'u1');
+        expect(mine.single.id, 't1');
+        expect(mine.single.assignedUserId, 'u1');
+        expect(host.lastCall('tickets.listForAssignee')?.args, {
+          'workspace_id': 'ws1',
+          'user_id': 'u1',
+        });
 
-      expect((await repo.childrenOf('ws1', 'p1')).length, 2);
-      expect(host.lastCall('tickets.listChildren')?.args, {
-        'workspace_id': 'ws1',
-        'parent_ticket_id': 'p1',
-      });
+        expect((await repo.childrenOf('ws1', 'p1')).length, 2);
+        expect(host.lastCall('tickets.listChildren')?.args, {
+          'workspace_id': 'ws1',
+          'parent_ticket_id': 'p1',
+        });
 
-      expect(
-        host.subs.where((s) => s.query == 'tickets.watchForWorkspace'),
-        isEmpty,
-        reason: 'a scoped read must not open a whole-workspace subscription',
-      );
-    });
+        expect(
+          host.subs.where((s) => s.query == 'tickets.watchForWorkspace'),
+          isEmpty,
+          reason: 'a scoped read must not open a whole-workspace subscription',
+        );
+      },
+    );
 
     test(
       'update maps a host conflict to ConcurrencyConflictException',
@@ -311,8 +389,7 @@ void main() {
           {
             'id': 'tc1',
             'ticket_id': 't1',
-            'principal_id': 'a1',
-            'collaborator_type': 'agent',
+            'user_id': 'u1',
             'role': 'reviewer',
             'joined_at': '2026-01-01T00:00:00.000',
           },
@@ -321,7 +398,7 @@ void main() {
       final repo = RpcTicketRepository(client);
       final list = await repo.getCollaborators('ws1', 't1');
       expect(list.single.id, 'tc1');
-      expect(list.single.collaboratorType, PrincipalType.agent);
+      expect(list.single.userId, 'u1');
       expect(
         host.lastCall('tickets.getCollaborators')!.args['workspace_id'],
         'ws1',
@@ -330,13 +407,7 @@ void main() {
       // watchCollaborators maps the same way.
       host.snapshotFor('tickets.watchCollaborators', {
         'collaborators': [
-          {
-            'id': 'tc1',
-            'ticket_id': 't1',
-            'principal_id': 'a1',
-            'collaborator_type': 'agent',
-            'role': 'reviewer',
-          },
+          {'id': 'tc1', 'ticket_id': 't1', 'user_id': 'u1', 'role': 'reviewer'},
         ],
       });
       final watched = await repo.watchCollaborators('ws1', 't1').first;
@@ -400,6 +471,9 @@ class _Host {
   final List<_Sub> subs = [];
   final Map<String, Map<String, dynamic>> callResults = {};
   final Map<String, int> errorCodes = {};
+
+  /// `data` sent with an error from [errorCodes].
+  final Map<String, Map<String, dynamic>> errorData = {};
   final Map<String, Map<String, dynamic>> snapshots = {};
 
   _Call? lastCall(String op) => calls.lastWhere(
@@ -447,7 +521,11 @@ class _Host {
           space.send({
             'jsonrpc': '2.0',
             'id': id,
-            'error': {'code': err, 'message': 'scripted'},
+            'error': {
+              'code': err,
+              'message': 'scripted',
+              'data': ?errorData[op],
+            },
           });
         } else {
           _reply(id, {

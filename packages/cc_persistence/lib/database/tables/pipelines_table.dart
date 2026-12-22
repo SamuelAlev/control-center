@@ -58,6 +58,13 @@ class PipelinesTable extends Table {
   /// `queued` run and admitted when a slot frees — never dropped.
   IntColumn get maxParallelRuns => integer().nullable()();
 
+  /// The spend cap each run of this pipeline starts with, in micro-dollars;
+  /// null for none. Copied into the run at start.
+  IntColumn get maxCostMicros =>
+      integer().nullable()
+      // ignore: recursive_getters
+      .check(maxCostMicros.isBiggerThanValue(0))();
+
   /// Monotonic version, bumped on each edit. Runs pin to the version they
   /// started against so an in-flight run isn't silently rewired by an edit.
   IntColumn get version => integer().withDefault(const Constant(1))();

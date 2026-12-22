@@ -79,7 +79,7 @@ void main() {
     id: id,
     workspaceId: ws,
     kind: kind,
-    spec: const AgentRunJobSpec(agentId: 'a-1'),
+    spec: AgentRunJobSpec(conversationId: 'conv-1'),
     status: status,
     priority: priority,
     attempts: attempts,

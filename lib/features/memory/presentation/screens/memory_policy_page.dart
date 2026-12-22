@@ -1,6 +1,5 @@
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/improvement_proposal_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -42,7 +41,6 @@ class _MemoryPolicyPageState extends ConsumerState<MemoryPolicyPage> {
   final _rule = TextEditingController();
   final _domain = TextEditingController();
   final _ruleFocus = FocusNode();
-  AgentRole? _role;
   bool _editing = false;
   bool _saving = false;
   bool _left = false;
@@ -66,10 +64,7 @@ class _MemoryPolicyPageState extends ConsumerState<MemoryPolicyPage> {
   void _onEdited() => setState(() {});
 
   bool _dirty(MemoryPolicy policy) =>
-      _editing &&
-      (_rule.text != policy.rule ||
-          _domain.text != policy.domain ||
-          _role != policy.requiredRole);
+      _editing && (_rule.text != policy.rule || _domain.text != policy.domain);
 
   bool get _complete =>
       _rule.text.trim().isNotEmpty && _domain.text.trim().isNotEmpty;
@@ -77,7 +72,6 @@ class _MemoryPolicyPageState extends ConsumerState<MemoryPolicyPage> {
   void _startEditing(MemoryPolicy policy) => setState(() {
     _rule.text = policy.rule;
     _domain.text = policy.domain;
-    _role = policy.requiredRole;
     _error = null;
     _editing = true;
   });
@@ -130,9 +124,6 @@ class _MemoryPolicyPageState extends ConsumerState<MemoryPolicyPage> {
             policy.copyWith(
               rule: _rule.text.trim(),
               domain: _domain.text.trim(),
-              requiredRole: _role,
-              // `null` means "keep" to copyWith, so "all roles" has to say so.
-              clearRequiredRole: _role == null,
               updatedAt: DateTime.now(),
             ),
           ),
@@ -236,23 +227,6 @@ class _MemoryPolicyPageState extends ConsumerState<MemoryPolicyPage> {
           MemoryDomainField(
             controller: _domain,
             domains: policies.map((policy) => policy.domain),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          SettingsField(
-            label: l10n.requiredRoleOptional,
-            child: CcSelect<AgentRole?>(
-              value: _role,
-              semanticLabel: l10n.requiredRoleOptional,
-              options: [
-                CcSelectOption<AgentRole?>(
-                  value: null,
-                  label: l10n.noneAllRoles,
-                ),
-                for (final role in AgentRole.values)
-                  CcSelectOption<AgentRole?>(value: role, label: role.label),
-              ],
-              onChanged: (role) => setState(() => _role = role),
-            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           SettingsField(

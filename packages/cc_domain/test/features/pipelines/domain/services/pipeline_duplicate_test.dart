@@ -13,16 +13,7 @@ import 'package:test/test.dart';
 const _ws = 'ws-1';
 
 List<PipelineDefinition> _allSeeds() => [
-  ...builtInPipelineSeeds(
-    workspaceId: _ws,
-    agentIds: const BuiltInAgentIds(
-      qa: 'qa-id',
-      architect: 'arch-id',
-      engineer: 'eng-id',
-      librarian: 'lib-id',
-      ceo: 'ceo-id',
-    ),
-  ),
+  ...builtInPipelineSeeds(workspaceId: _ws),
   workspaceBackupPipeline(_ws),
   skillAnalysisPipeline(_ws),
 ];
@@ -34,9 +25,7 @@ String Function() _ids() {
 
 void main() {
   test('the reserved ids are exactly the seeded pipelines', () {
-    expect({
-      for (final s in _allSeeds()) s.pipelineId,
-    }, kBuiltInPipelineIds);
+    expect({for (final s in _allSeeds()) s.pipelineId}, kBuiltInPipelineIds);
     expect(builtInTriggerSeeds().keys.toSet(), kBuiltInPipelineIds);
   });
 

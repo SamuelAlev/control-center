@@ -9,7 +9,7 @@ import 'package:drift/drift.dart' show Value, Variable;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart' as seed;
+import 'helpers/seed_parents.dart' as seed;
 import 'helpers/seed_platform.dart';
 import 'helpers/test_database.dart';
 
@@ -377,17 +377,15 @@ void main() {
       String? pipelineRunId,
     }) async {
       final db = dbs.of('ws-1');
-      await seed.seedAgent(db, 'a-1');
       if (ticketId != null) {
         await seed.seedTicket(db, ticketId);
       }
       await db.customInsert(
-        'INSERT INTO agent_run_logs (id, agent_id, workspace_id, status, '
+        'INSERT INTO agent_run_logs (id, workspace_id, status, '
         'started_at, completed_at, ticket_id, parent_run_id, '
-        'pipeline_run_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'pipeline_run_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         variables: [
           Variable(id),
-          const Variable('a-1'),
           const Variable('ws-1'),
           Variable(status),
           Variable<DateTime>(at(daysAgo)),
@@ -697,7 +695,7 @@ void main() {
     test('session_recordings prunes old non-golden recordings and spares '
         'golden_sessions recordings', () async {
       final db = dbs.of('ws-1');
-      await seed.seedParents(db, agents: ['a-1'], runLogs: ['r-1']);
+      await seed.seedParents(db, runLogs: ['r-1']);
       await db.customInsert(
         'INSERT INTO session_recordings (id, workspace_id, run_log_id, '
         "config_hash, created_at) VALUES ('rec-old', 'ws-1', 'r-1', 'h', ?)",
@@ -714,18 +712,18 @@ void main() {
         variables: [Variable<DateTime>(at(5))],
       );
       await db.customStatement(
-        'INSERT INTO golden_sessions (id, workspace_id, agent_id, recording_id) '
-        "VALUES ('g-1', 'ws-1', 'a-1', 'rec-golden')",
+        'INSERT INTO golden_sessions (id, workspace_id, adapter_id, model_id, '
+        "recording_id) VALUES ('g-1', 'ws-1', 'claude', 'opus', 'rec-golden')",
       );
 
       expect(await service().runOnce(), 1);
       final remaining = await db
           .customSelect('SELECT id FROM session_recordings ORDER BY id')
           .get();
-      expect(
-        remaining.map((r) => r.read<String>('id')).toList(),
-        ['rec-golden', 'rec-new'],
-      );
+      expect(remaining.map((r) => r.read<String>('id')).toList(), [
+        'rec-golden',
+        'rec-new',
+      ]);
     });
 
     test('calendar_events are kept however long ago they ended', () async {
@@ -738,10 +736,7 @@ void main() {
         'INSERT INTO calendar_events (id, workspace_id, account_id, '
         'external_event_id, calendar_id, title, start_time, end_time) VALUES '
         "('ev-old', 'ws-1', 'cal-acc', 'ext-1', 'primary', 'Old Meeting', ?, ?)",
-        variables: [
-          Variable<DateTime>(at(400)),
-          Variable<DateTime>(at(400)),
-        ],
+        variables: [Variable<DateTime>(at(400)), Variable<DateTime>(at(400))],
       );
 
       await service().runOnce();
@@ -750,23 +745,23 @@ void main() {
       expect(events.map((e) => e.id), ['ev-old']);
     });
 
-    test('prunes terminal wakes, wake_rules, peer_asks, orphan '
+    test('prunes terminal wakes, wake_rules, agent_messages, orphan '
         'run_call_usages, environment_runs, ticket_sync_log, and '
         'rig_sessions while sparing live rows and the script records of a '
         'run that is still kept', () async {
       final db = dbs.of('ws-1');
       await seed.seedParents(
         db,
-        agents: ['a-1', 'a-2'],
-        conversations: ['c-1'],
+        conversations: ['c-1', 'c-2'],
         runLogs: ['r-live'],
       );
 
       // agent_wakes: old settled pruned, pending & recent spared.
       await db.customInsert(
         'INSERT INTO agent_wakes (id, workspace_id, space_id, conversation_id, '
-        'agent_id, reason, payload, dedup_key, not_before, state, created_at, '
-        "settled_at) VALUES ('wk-old', 'ws-1', 'c-1', 'c-1', 'a-1', 'watch', "
+        'reason, payload, dedup_key, not_before, state, '
+        "created_at, settled_at) VALUES ('wk-old', 'ws-1', 'c-1', 'c-1', "
+        "'watch', "
         "'hi', 'dk-1', ?, 'delivered', ?, ?)",
         variables: [
           Variable<DateTime>(at(200)),
@@ -776,8 +771,9 @@ void main() {
       );
       await db.customInsert(
         'INSERT INTO agent_wakes (id, workspace_id, space_id, conversation_id, '
-        'agent_id, reason, payload, dedup_key, not_before, state, created_at) '
-        "VALUES ('wk-pending', 'ws-1', 'c-1', 'c-1', 'a-1', 'watch', 'hi', "
+        'reason, payload, dedup_key, not_before, state, '
+        "created_at) VALUES ('wk-pending', 'ws-1', 'c-1', 'c-1', "
+        "'watch', 'hi', "
         "'dk-2', ?, 'pending', ?)",
         variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(200))],
       );
@@ -785,9 +781,10 @@ void main() {
       // wake_rules: old ended pruned, active spared.
       await db.customInsert(
         'INSERT INTO wake_rules (id, workspace_id, space_id, conversation_id, '
-        'agent_id, trigger_kind, trigger_at, note, origin, cost_cap_micros, '
+        'trigger_kind, trigger_at, note, origin, '
+        'cost_cap_micros, '
         'expires_at, status, end_reason, created_at, updated_at) VALUES '
-        "('wr-old', 'ws-1', 'c-1', 'c-1', 'a-1', 'at', ?, 'note', 'agent', "
+        "('wr-old', 'ws-1', 'c-1', 'c-1', 'at', ?, 'note', 'agent', "
         "1000, ?, 'ended', 'fired', ?, ?)",
         variables: [
           Variable<DateTime>(at(220)),
@@ -798,9 +795,10 @@ void main() {
       );
       await db.customInsert(
         'INSERT INTO wake_rules (id, workspace_id, space_id, conversation_id, '
-        'agent_id, trigger_kind, trigger_at, note, origin, cost_cap_micros, '
+        'trigger_kind, trigger_at, note, origin, '
+        'cost_cap_micros, '
         'expires_at, status, created_at, updated_at) VALUES '
-        "('wr-active', 'ws-1', 'c-1', 'c-1', 'a-1', 'at', ?, 'note', 'agent', "
+        "('wr-active', 'ws-1', 'c-1', 'c-1', 'at', ?, 'note', 'agent', "
         "1000, ?, 'active', ?, ?)",
         variables: [
           Variable<DateTime>(at(220)),
@@ -810,27 +808,25 @@ void main() {
         ],
       );
 
-      // peer_asks: old settled pruned, pending spared.
-      await db.customInsert(
-        'INSERT INTO peer_asks (id, workspace_id, asker_agent_id, '
-        'asker_conversation_id, asker_space_id, recipient_agent_id, '
-        'question_hash, status, created_at, expires_at, settled_at) VALUES '
-        "('pa-old', 'ws-1', 'a-1', 'c-1', 'c-1', 'a-2', 'qh1', 'answered', "
-        '?, ?, ?)',
-        variables: [
-          Variable<DateTime>(at(200)),
-          Variable<DateTime>(at(199)),
-          Variable<DateTime>(at(200)),
-        ],
-      );
-      await db.customInsert(
-        'INSERT INTO peer_asks (id, workspace_id, asker_agent_id, '
-        'asker_conversation_id, asker_space_id, recipient_agent_id, '
-        'question_hash, status, created_at, expires_at) VALUES '
-        "('pa-pending', 'ws-1', 'a-1', 'c-1', 'c-1', 'a-2', 'qh2', 'pending', "
-        '?, ?)',
-        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(1))],
-      );
+      // agent_messages: delivered long ago pruned; undelivered and recently
+      // delivered spared.
+      for (final (id, delivered) in [
+        ('am-old', at(200)),
+        ('am-new', at(1)),
+        ('am-pending', null),
+      ]) {
+        await db.customInsert(
+          'INSERT INTO agent_messages (id, workspace_id, '
+          'from_conversation_id, to_conversation_id, kind, body, '
+          'created_at_ms, delivered_at_ms) VALUES '
+          "(?, 'ws-1', 'c-1', 'c-2', 'message', 'hi', ?, ?)",
+          variables: [
+            Variable(id),
+            Variable(at(200).millisecondsSinceEpoch),
+            Variable<int>(delivered?.millisecondsSinceEpoch),
+          ],
+        );
+      }
 
       // code_executions: a script record is part of its run's record and is
       // kept exactly as long as the run is, whatever its own age.
@@ -904,38 +900,33 @@ void main() {
 
       await service().runOnce();
 
+      expect((await db.select(db.agentWakesTable).get()).map((r) => r.id), [
+        'wk-pending',
+      ]);
+      expect((await db.select(db.wakeRulesTable).get()).map((r) => r.id), [
+        'wr-active',
+      ]);
       expect(
-        (await db.select(db.agentWakesTable).get()).map((r) => r.id),
-        ['wk-pending'],
-      );
-      expect(
-        (await db.select(db.wakeRulesTable).get()).map((r) => r.id),
-        ['wr-active'],
-      );
-      expect(
-        (await db.select(db.peerAsksTable).get()).map((r) => r.id),
-        ['pa-pending'],
+        (await db.select(db.agentMessagesTable).get()).map((r) => r.id),
+        unorderedEquals(['am-new', 'am-pending']),
       );
       expect(
         (await db.select(db.codeExecutionsTable).get()).map((r) => r.id),
         unorderedEquals(['ce-old', 'ce-running']),
       );
-      expect(
-        (await db.select(db.runCallUsagesTable).get()).map((r) => r.id),
-        ['rcu-run'],
-      );
+      expect((await db.select(db.runCallUsagesTable).get()).map((r) => r.id), [
+        'rcu-run',
+      ]);
       expect(
         (await db.select(db.environmentRunsTable).get()).map((r) => r.id),
         ['er-live'],
       );
-      expect(
-        (await db.select(db.ticketSyncLogTable).get()).map((r) => r.id),
-        ['tsl-new'],
-      );
-      expect(
-        (await db.select(db.rigSessionsTable).get()).map((r) => r.id),
-        ['rig-ready'],
-      );
+      expect((await db.select(db.ticketSyncLogTable).get()).map((r) => r.id), [
+        'tsl-new',
+      ]);
+      expect((await db.select(db.rigSessionsTable).get()).map((r) => r.id), [
+        'rig-ready',
+      ]);
     });
 
     test('code_index maintenance prunes orphaned repos and worktree checkouts '
@@ -975,7 +966,10 @@ void main() {
       await service().runOnce();
 
       expect(await codeDao.hasFiles('repo-live'), isTrue);
-      expect(await codeDao.hasFiles('repo-live', checkoutId: 'wt-live'), isTrue);
+      expect(
+        await codeDao.hasFiles('repo-live', checkoutId: 'wt-live'),
+        isTrue,
+      );
       expect(
         await codeDao.hasFiles('repo-live', checkoutId: 'wt-gone'),
         isFalse,

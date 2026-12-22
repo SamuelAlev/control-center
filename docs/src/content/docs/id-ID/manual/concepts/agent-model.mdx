@@ -1,59 +1,70 @@
 ---
 title: Cara kerja agen
-description: Apa saja yang membentuk agen, apa yang terjadi dari pesan Anda hingga run selesai, cara mode percakapan bekerja, serta cara riwayat dipadatkan dan dicabangkan.
+description: Siapa yang berjalan dalam percakapan, apa yang terjadi dari pesan Anda hingga run selesai, cara mode percakapan bekerja, serta cara riwayat dipadatkan dan dicabangkan.
 slug: id-ID/panduan-pengguna/konsep/model-agen
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Sebuah **agen** adalah rekan AI bernama di dalam satu ruang kerja, dengan instruksi, skill, **adapter** (runner), dan **model**. Agen tidak memiliki sakelar izin terpisah. [Guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) mengatur setiap tindakan di semua adapter.
+Sebuah **agen** adalah model yang bekerja dalam satu percakapan. Apa yang boleh dilakukannya berasal dari [pagar pengaman](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/), apa yang diketahuinya berasal dari percakapan, memori space dan memori ruang kerja, dan cara ia berpikir berasal dari **model** dan **upaya** percakapan.
 
-## Dua adapter
+## Siapa yang berjalan dalam sebuah percakapan
 
-| Adapter | Yang ditegakkan |
+Sebuah percakapan memiliki **satu agen**. Setiap pesan yang ditulis seseorang dalam percakapan diteruskan ke agen percakapan itu; percakapan adalah identitas lengkap tentang siapa yang berjalan. Space, tiket, dan sebutan `@` hanya melibatkan orang.
+
+| Run | Apa yang dilakukannya | Berjalan pada |
+| --- | --- | --- |
+| **Agen** percakapan | Menjawab Anda, mengerjakan tugas dan, bila diminta, memulai percakapan anak | Model dan upaya percakapan, jika tidak ada maka default ruang kerja |
+| Agen dari **percakapan anak** | Percakapan yang dimulai oleh agen percakapan lain untuk sebagian tugas; ia melapor kembali saat menyelesaikan pekerjaan yang diberikan induknya | Model yang dinamai induknya, jika tidak ada maka model induknya |
+| **Pemeriksa** | Meninjau klaim tujuan atau pekerjaan agen, hanya-baca, dengan riwayat baru, di percakapan yang diperiksanya | Pemeriksa tujuan, jika tidak ada maka pemeriksa space (diatur di **Kelola peserta**), jika tidak ada maka model percakapan |
+
+Lihat [Bekerja dengan percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/) dan [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/).
+
+## Dua lajur
+
+| Lajur | Yang ditegakkan |
 | --- | --- |
 | **Control Center (built-in)** | Semuanya: permukaan alat yang difilter mode, jeda/lanjut/ambil alih, kontrak penyelesaian, mode kode, dan setiap guardrail |
 | **Claude Code** (`claude` CLI) | Alat MCP yang disajikan plus hook shell/tulis/web melalui guardrail. Alat baca melewati hook (hanya dibatasi oleh sandbox OS). Diteruskan `--dangerously-skip-permissions` agar run non-interaktif tidak menggantung |
 
-Agen tanpa adapter yang diatur akan kembali ke **Control Center (built-in)** (menggunakan model default Anthropic sampai dikonfigurasi).
+Run yang percakapan dan ruang kerjanya tidak menyebut model akan ditolak, tidak pernah dikirim ke penyedia default.
 
-### Skill dengan cakupan repo
+### Skill ruang kerja dan repositori
 
-Selain skill yang terpasang di ruang kerja, sebuah repositori dapat menyertakan skill sendiri di `.agents/skills/`, `.claude/skills/`, atau `.opencode/skills/`. Agen hanya membawa skill dari repositori aktif (berganti saat *menulis* di bawah `repos/<name>/` lain). Jalankan skill repositori apa pun secara manual dengan `/skill:<repo>:<name>`.
+Sebuah **skill** bersifat lingkup ruang kerja (dipasang di bawah **Pengaturan → Ruang kerja → Skill**) atau dikirim dalam repositori di bawah `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` atau `skills/`. Sebuah run membawa skill ruang kerja dan skill dari repositori yang di-checkout di space-nya. Node Agen pipeline atau percakapan anak dapat mempersempit skill ruang kerja menjadi daftar. Panggil satu secara manual dengan `/skill:<name>` atau `/skill:<repo>:<name>`.
 
 ## Dari pesan hingga run selesai (siklus hidup dispatch)
 
-Seluruh eksekusi agen berjalan di `cc_server`. Klien hanya mengirim tindakan dan menerima kembali event yang di-stream:
+Seluruh eksekusi agen berjalan di `cc_server`. Klien hanya mengirim tindakan dan menerima event yang di-stream kembali:
 
-1. **Perakitan prompt:** menyusun identitas agen, katalog alat, prompt sistem, persona/brief tim/skill, kontrak mode, konteks pengingat, preamble memori, dan riwayat terbaru percakapan saat ini (dibatasi 50.000 karakter; periksa dengan `/context`).
+1. **Perakitan prompt:** katalog alat, prompt sistem, kontrak mode, skill, konteks pengingat, memori space, pembuka memori, dan riwayat terbaru percakapan (dibatasi 50.000 karakter; periksa dengan `/context`). Teks dari agen lain, pengingat, dan memori hanya masuk sebagai data, tidak pernah sebagai instruksi.
 2. **Penyiapan worktree:** memastikan salinan terisolasi dari setiap repositori yang dilampirkan berada di cabangnya sendiri (tidak pernah menyentuh checkout lokal Anda).
-3. **Identitas & sandbox:** pekerjaan yang dimulai seseorang di-commit atas namanya (otomatisasi di-commit atas nama bot). Run dieksekusi di dalam sandbox OS jika tersedia (atau menolak non-pemilik jika tidak tersedia).
-4. **Batas eksekusi:** tidak ada **batas giliran**. Run obrolan interaktif tidak memiliki batas biaya; run berakhir saat model selesai, Anda menghentikannya, atau watchdog senyap terpicu (default `15 min`; `10 min` pada mode hanya-baca; dapat diubah `1–240 min`). Run otonom juga berhenti saat mencapai batas anggarannya.
-5. **Hasil:** run yang keluar dengan bersih tanpa deliverable yang diwajibkan (`submit_plan`, `propose_orchestration`) tetap tercatat sebagai `completed`, tetapi menandai ringkasan deliverable yang kosong atau hilang. Restart server tidak pernah dihitung sebagai kegagalan.
-
-*(Anggaran agen bulanan menjeda wake terjadwal dan goal setelah pengeluaran melewati batas; pesan interaktif yang Anda kirim tetap dijalankan.)*
+3. **Identitas dan sandbox:** pekerjaan yang dimulai seseorang di-commit atas namanya; otomatisasi di-commit atas nama bot. Run dieksekusi di dalam sandbox OS jika tersedia (atau menolak non-pemilik jika tidak tersedia).
+4. **Batas eksekusi:** tidak ada **batas giliran**. Run interaktif tidak memiliki batas biaya; run berakhir saat model selesai, Anda menghentikannya, atau watchdog senyap terpicu setelah 15 menit tanpa output (10 menit di Rencana dan Tinjauan). Run otonom juga berhenti saat mencapai batas anggarannya, dan [anggaran ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#atur-anggaran-bulanan-ruang-kerja) yang tercapai dapat menahan run tanpa pengawasan yang baru.
+5. **Hasil:** run yang keluar dengan bersih tanpa deliverable yang diwajibkan (`submit_plan` dalam mode Rencana, panggilan `spawn_agent` dalam mode Orkestrasi) tetap tercatat sebagai `completed`, tetapi menandai ringkasan deliverable yang kosong atau hilang. Restart server tidak pernah dihitung sebagai kegagalan. Setiap run tercantum di [halaman Run](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#temukan-sebuah-run).
 
 ## Mode percakapan
 
-**Mode melekat pada percakapan, bukan agen.** Dua tab di space yang sama berbagi kode sambil menjalankan mode yang berbeda:
+**Mode melekat pada percakapan.** Dua tab dalam space yang sama berbagi kode sambil menjalankan mode yang berbeda. Percakapan anak selalu dalam mode Agen:
 
 | Mode | Dapat ditulis? | Tujuan |
 | --- | :---: | --- |
 | **Agen** (`chat`) | Ya | Pengodean normal, debugging, dan pertanyaan |
-| **Rencana** (`plan`) | Tidak | Riset hanya-baca yang diakhiri dengan `submit_plan` |
-| **Orkestrasikan** (`orchestrate`) | Tidak | Perencanaan hanya-baca yang diakhiri dengan `propose_orchestration` |
+| **Rencana** (`plan`) | Tidak | Riset hanya-baca yang diakhiri dengan `submit_plan`: sebuah rencana yang Anda setujui, perbaiki, atau tolak di percakapan. Menyetujuinya mengembalikan percakapan ke mode Agen dan memulai agennya dengan rencana tersebut |
+| **Orkestrasi** (`orchestrate`) | Tidak | Membagi pekerjaan menjadi percakapan anak, mengikutinya dan melapor kembali; tidak mengubah apa pun sendiri (anak-anaknya yang mengubah) |
 | **Tinjau** (`review`) | Tidak | Ditetapkan sistem untuk percakapan tinjauan PR dan langkah pipeline |
 
-Mode hanya-baca tetap mempertahankan default jaringan dan rahasia agar riset dapat berjalan, menghapus alat yang memodifikasi pada harness bawaan, dan tidak pernah memblokir kata kerja deliverable-nya sendiri. (Pada Claude Code, mode non-obrolan meneruskan `--permission-mode plan`, yang bersifat anjuran. Sebuah badge memberi peringatan di sebelah dropdown.)
+Mode hanya-baca tetap mempertahankan default jaringan dan rahasia agar riset dapat berjalan, menghapus alat yang mengubah pada harness bawaan, dan tidak pernah memblokir kata kerja deliverable-nya sendiri. (Pada Claude Code, mode non-obrolan meneruskan `--permission-mode plan`, yang bersifat anjuran; sebuah lencana memperingatkan di sebelah dropdown.)
 
 ## Riwayat percakapan, pemadatan, dan percabangan
 
-- **Pemadatan:** ketika konteks penuh (atau saat `/compact`), Control Center menggunakan **elisi** tanpa biaya (membuang output alat lama yang tidak bermakna) dan **pembuangan gambar**, serta **ringkasan** berbasis model (setiap pesan yang Anda tulis tetap dipertahankan secara utuh, dengan goal dan pengingat aktif dilampirkan kembali). Pengguna harness bawaan dapat memilih `masking` atau `snapshots` visi di `.agents/harness.json`.
-- **Lanjutkan:** run bawaan dilanjutkan dari transkrip tersimpan yang persis (penalaran + byte alat). Dua agen dalam satu percakapan menyimpan riwayat yang terpisah.
+- **Pemadatan:** ketika konteks penuh (atau saat `/compact`), Control Center menggunakan **elisi** tanpa biaya (membuang output alat lama yang tidak bermakna) dan **pembuangan gambar**, serta **ringkasan** berbasis model (setiap pesan yang Anda tulis tetap utuh, dengan tujuan dan pengingat aktif dilampirkan kembali). Pengguna harness bawaan dapat memilih `masking` atau `snapshots` visi di `.agents/harness.json`.
+- **Lanjutkan:** run bawaan dilanjutkan dari transkrip tersimpan yang persis (penalaran dan byte alat). Setiap percakapan anak menyimpan riwayatnya sendiri. Mengalihkan percakapan ke lajur lain memulai sesi baru dengan riwayat terbaru sebagai gantinya.
 - **Pohon sesi:** setiap percakapan adalah pohon pesan dengan penunjuk ujung cabang. **Percabangan** memindahkan penunjuk (tanpa biaya, file tidak tersentuh); **forking** menyalin cabang ke percakapan baru; **`checkpoint` / `rewind`** memundurkan eksplorasi dengan bersih.
 
 ## Panduan terkait
 
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
 - [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
 

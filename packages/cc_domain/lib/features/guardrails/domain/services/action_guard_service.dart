@@ -73,7 +73,7 @@ class GuardVerdict {
   /// The informative, terminal reason when denied (so the agent can replan).
   final String? reason;
 
-  /// The provenance of the decision (space/agent/workspace/preset/default).
+  /// The provenance of the decision (space/workspace/preset/default).
   final String? source;
 
   /// Whether this verdict surfaced a confirmation prompt to the operator. Lets
@@ -113,7 +113,7 @@ class GuardAudit {
     required this.decision,
     required this.reason,
     required this.source,
-    this.agentId,
+    this.conversationId,
     this.spaceId,
     this.actionSummary = '',
     this.actionClasses = const [],
@@ -137,8 +137,8 @@ class GuardAudit {
   /// Provenance.
   final String source;
 
-  /// Agent that attempted the action.
-  final String? agentId;
+  /// The conversation of the agent that attempted the action.
+  final String? conversationId;
 
   /// Space context.
   final String? spaceId;
@@ -244,7 +244,7 @@ class ActionGuardService {
     required String actionSummary,
     String? command,
     String? spaceId,
-    String? agentId,
+    String? conversationId,
     String? onBehalfOfUserId,
     String? runId,
   }) {
@@ -256,7 +256,7 @@ class ActionGuardService {
           decision: ActionDecision.deny,
           reason: refusal,
           source: kScriptActionSizeSource,
-          agentId: agentId,
+          conversationId: conversationId,
           spaceId: spaceId,
           actionSummary: actionSummary,
           actionClasses: [for (final c in classes) c.wire],
@@ -304,7 +304,6 @@ class ActionGuardService {
     required Set<ActionClass> classes,
     String? command,
     String? spaceId,
-    String? agentId,
     Mode mode = Mode.chat,
     ActionRequest request = ActionRequest.empty,
   }) async {
@@ -325,7 +324,6 @@ class ActionGuardService {
       rules: rules,
       command: command,
       spaceId: spaceId,
-      agentId: agentId,
       mode: mode,
       request: request,
       managedRules: await _managedRules(),
@@ -346,7 +344,7 @@ class ActionGuardService {
     required ActionResolution resolution,
     required ActionDecision applied,
     required Set<ActionClass> classes,
-    String? agentId,
+    String? conversationId,
     String? spaceId,
     String actionSummary = '',
     bool prompted = false,
@@ -361,7 +359,7 @@ class ActionGuardService {
         decision: applied,
         reason: resolution.driving.reason,
         source: resolution.driving.source,
-        agentId: agentId,
+        conversationId: conversationId,
         spaceId: spaceId,
         actionSummary: actionSummary,
         actionClasses: [for (final c in classes) c.wire],
@@ -393,7 +391,6 @@ class ActionGuardService {
     String? command,
     String? spaceId,
     String? conversationId,
-    String? agentId,
     Mode mode = Mode.chat,
     String actionSummary = '',
     String? approvalRationale,
@@ -445,7 +442,7 @@ class ActionGuardService {
             actionSummary: audited,
             command: executed ?? command,
             spaceId: spaceId,
-            agentId: agentId,
+            conversationId: conversationId,
             onBehalfOfUserId: onBehalfOfUserId,
             runId: runId,
           )
@@ -465,7 +462,6 @@ class ActionGuardService {
       rules: rules,
       command: command,
       spaceId: spaceId,
-      agentId: agentId,
       mode: mode,
       request: request,
       // The install-wide clamp and the clock: an expired standing approval
@@ -487,7 +483,7 @@ class ActionGuardService {
           decision: decision,
           reason: reason ?? res.driving.reason,
           source: res.driving.source,
-          agentId: agentId,
+          conversationId: conversationId,
           spaceId: spaceId,
           actionSummary: audited,
           actionClasses: [for (final c in classes) c.wire],
@@ -587,7 +583,6 @@ class ActionGuardService {
           conversationId: conversationId,
           actionSummary: actionSummary,
           workspaceId: workspaceId,
-          agentId: agentId,
           request: request,
           classes: classes,
           command: command,
@@ -664,7 +659,6 @@ class ActionGuardService {
     required String command,
     String? spaceId,
     String? conversationId,
-    String? agentId,
     Mode mode = Mode.chat,
     String actionSummary = '',
     String? onBehalfOfUserId,
@@ -684,7 +678,6 @@ class ActionGuardService {
             classes: classes,
             command: command,
             spaceId: spaceId,
-            agentId: agentId,
             mode: mode,
             request: request,
           );
@@ -695,7 +688,7 @@ class ActionGuardService {
         resolution: resolution,
         applied: ActionDecision.allow,
         classes: classes,
-        agentId: agentId,
+        conversationId: conversationId,
         spaceId: spaceId,
         actionSummary: actionSummary,
         onBehalfOfUserId: onBehalfOfUserId,
@@ -713,7 +706,6 @@ class ActionGuardService {
         spaceId: spaceId,
         conversationId: conversationId,
         workspaceId: workspaceId,
-        agentId: agentId,
         actionSummary: actionSummary,
         detail: detail,
         severity: severity,
@@ -764,7 +756,6 @@ class ActionGuardService {
     String? conversationId,
     String actionSummary = '',
     String? workspaceId,
-    String? agentId,
     String? title,
     String? detail,
     ConfirmationSeverity? severity,
@@ -858,7 +849,6 @@ class ActionGuardService {
         request.micros,
       ]),
       actionClasses: wires,
-      agentId: agentId,
       constraintJson: constraint?.encode(),
       withdrawn: withdrawn,
       origin: origin,

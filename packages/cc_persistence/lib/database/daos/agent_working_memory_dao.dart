@@ -5,31 +5,33 @@ import 'package:drift/drift.dart';
 part 'agent_working_memory_dao.g.dart';
 
 @DriftAccessor(tables: [AgentWorkingMemoryTable])
-/// Data access for agent working memory.
+/// Data access for each conversation's working memory.
 class AgentWorkingMemoryDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$AgentWorkingMemoryDaoMixin {
   /// Creates an [AgentWorkingMemoryDao].
   AgentWorkingMemoryDao(super.attachedDatabase);
 
-  /// Watches working memory for a specific agent.
-  Stream<AgentWorkingMemoryTableData?> watchByAgent(
+  /// Watches the working memory of [conversationId].
+  Stream<AgentWorkingMemoryTableData?> watchByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) =>
       (select(agentWorkingMemoryTable)..where(
             (t) =>
-                t.workspaceId.equals(workspaceId) & t.agentId.equals(agentId),
+                t.workspaceId.equals(workspaceId) &
+                t.conversationId.equals(conversationId),
           ))
           .watchSingleOrNull();
 
-  /// Reads working memory for a specific agent.
-  Future<AgentWorkingMemoryTableData?> getByAgent(
+  /// Reads the working memory of [conversationId].
+  Future<AgentWorkingMemoryTableData?> getByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) =>
       (select(agentWorkingMemoryTable)..where(
             (t) =>
-                t.workspaceId.equals(workspaceId) & t.agentId.equals(agentId),
+                t.workspaceId.equals(workspaceId) &
+                t.conversationId.equals(conversationId),
           ))
           .getSingleOrNull();
 
@@ -40,14 +42,14 @@ class AgentWorkingMemoryDao extends DatabaseAccessor<WorkspaceDatabase>
     agentWorkingMemoryTable,
   )..where((t) => t.workspaceId.equals(workspaceId))).watch();
 
-  /// Inserts or updates the agent's working memory entry; an agent that
-  /// already has one keeps its row id.
+  /// Inserts or updates the conversation's working memory entry; a
+  /// conversation that already has one keeps its row id.
   Future<void> upsert(AgentWorkingMemoryTableCompanion entry) =>
       into(agentWorkingMemoryTable).insert(
         entry,
         onConflict: DoUpdate(
           (_) => entry.copyWith(id: const Value.absent()),
-          target: [agentWorkingMemoryTable.agentId],
+          target: [agentWorkingMemoryTable.conversationId],
         ),
       );
 }

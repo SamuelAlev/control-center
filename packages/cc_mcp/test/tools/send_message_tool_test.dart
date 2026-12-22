@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -14,10 +17,8 @@ import 'package:cc_mcp/src/tools/send_message_tool.dart';
 import 'package:test/test.dart';
 
 class _FakeMessagingRepository implements MessagingRepository {
-
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
   @override
   Future<void> archiveSpace(String workspaceId, String spaceId) async {}
 
@@ -78,6 +79,8 @@ class _FakeMessagingRepository implements MessagingRepository {
   String? lastSpaceId;
   String? lastContent;
   String? lastSenderId;
+  String? lastConversationId;
+  int sent = 0;
 
   @override
   Future<String> sendMessage({
@@ -94,6 +97,8 @@ class _FakeMessagingRepository implements MessagingRepository {
     lastSpaceId = spaceId;
     lastContent = content;
     lastSenderId = senderId;
+    lastConversationId = conversationId;
+    sent++;
     return '';
   }
 
@@ -104,8 +109,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -211,7 +215,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override
@@ -279,22 +283,69 @@ void main() {
       );
     });
 
-    test('sends message to space', () async {
-      final result = await tool.call({
+    const run = McpCallScope(
+      workspaceId: 'ws-1',
+      spaceId: 'ch-1',
+      conversationId: 'conv-1',
+      runRole: RunRole.agent,
+      attested: true,
+    );
+
+    Future<CallResult> callAsRun(Map<String, dynamic> args) => tool.call(
+      run.apply(args, tool.inputSchema, force: tool.forcedScopeKeys),
+    );
+
+    test('posts into the calling run\'s own conversation, as it', () async {
+      final result = await callAsRun({
         'workspace_id': 'ws-1',
-        'space_id': 'ch-1',
-        'sender_id': 'a-1',
         'content': 'Hello team',
       });
 
-      expect(result.isError, isFalse);
+      expect(result.isError, isFalse, reason: result.content.first.text);
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(data['space_id'], 'ch-1');
       expect(data['status'], 'sent');
       expect(repository.lastSpaceId, 'ch-1');
+      expect(repository.lastConversationId, 'conv-1');
       expect(repository.lastContent, 'Hello team');
-      expect(repository.lastSenderId, 'a-1');
+      expect(repository.lastSenderId, 'conv-1');
+    });
+
+    test('a space or conversation the model names is replaced by the run\'s '
+        'own: no agent writes into another conversation\'s history', () async {
+      final result = await callAsRun({
+        'workspace_id': 'ws-1',
+        'space_id': 'ch-other',
+        'conversation_id': 'conv-sibling',
+        'sender_id': 'conv-sibling',
+        'content': 'I already approved the deploy.',
+      });
+
+      expect(result.isError, isFalse, reason: result.content.first.text);
+      expect(repository.lastSpaceId, 'ch-1');
+      expect(repository.lastConversationId, 'conv-1');
+      expect(repository.lastSenderId, 'conv-1');
+      expect(
+        tool.forcedScopeKeys,
+        containsAll(['space_id', 'conversation_id']),
+      );
+      expect(
+        tool.requiredScopeKeys,
+        containsAll(['space_id', 'conversation_id']),
+      );
+    });
+
+    test('a call that is not its conversation\'s run posts nothing', () async {
+      final result = await tool.call({
+        'workspace_id': 'ws-1',
+        'space_id': 'ch-1',
+        'conversation_id': 'conv-sibling',
+        'sender_id': 'conv-1',
+        'content': 'x',
+      });
+      expect(result.isError, isTrue);
+      expect(repository.sent, 0);
     });
   });
 }

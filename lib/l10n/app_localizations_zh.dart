@@ -119,11 +119,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      '决定智能体哪些事可自主完成、哪些须先询问、哪些绝不可做——可按工作区、智能体或空间设置。';
+      '决定智能体可以自主完成哪些事、必须先询问哪些事、绝不可做哪些事，可按工作区或空间设置。';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      '为每类效果设置决定。规则逐级覆盖：空间覆盖智能体，智能体覆盖工作区，工作区覆盖模式预设。最具体的规则优先。';
+      '为每类效果设置决定。规则逐级覆盖：空间覆盖工作区，工作区覆盖模式预设。最具体的规则优先。';
 
   @override
   String get guardrailLoading => '正在加载规则…';
@@ -135,19 +135,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guardrailScopeWorkspace => '工作区';
 
   @override
-  String get guardrailScopeAgent => '智能体';
-
-  @override
   String get guardrailScopeSpace => '空间';
 
   @override
-  String get guardrailSelectAgent => '选择智能体';
-
-  @override
   String get guardrailSelectSpace => '选择空间';
-
-  @override
-  String get guardrailNoAgents => '此工作区还没有智能体。';
 
   @override
   String get guardrailNoSpaces => '此工作区还没有空间。';
@@ -639,9 +630,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guardrailProbeCommandHint => '例如 git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => '智能体（可选）';
-
-  @override
   String get guardrailProbeSpaceLabel => '空间（可选）';
 
   @override
@@ -681,12 +669,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openAgentActivity => '打开活动';
-
-  @override
-  String get orgChart => '组织架构图';
-
-  @override
-  String get orgChartEmpty => '还没有智能体';
 
   @override
   String get navCalendar => '日历';
@@ -1320,9 +1302,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openInEditorPrompt => '用哪个编辑器打开？';
 
   @override
-  String get ideNotInstalled => '未安装';
-
-  @override
   String openInIde(String editor) {
     return '在 $editor 中打开';
   }
@@ -1704,9 +1683,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import => '导入';
 
   @override
-  String get noMatchingAgents => '没有符合筛选条件的智能体';
-
-  @override
   String watchVideoOn(String provider) {
     return '在 $provider 上观看视频';
   }
@@ -1737,6 +1713,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteTicket => '删除工单';
+
+  @override
+  String get ticketStartNeedsSpace => '没有可工作的空间';
+
+  @override
+  String get ticketStartWithAi => '用 AI 开始';
+
+  @override
+  String get ticketOpenConversation => '打开对话';
+
+  @override
+  String get ticketStartNoModelTitle => '没有默认模型';
+
+  @override
+  String get ticketStartNoModelBody =>
+      '用 AI 开始工单会使用工作区的默认模型，但尚未设置。请先在设置中选择一个模型，然后再开始。';
+
+  @override
+  String get ticketStartOpenModels => '打开模型设置';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1786,12 +1781,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => '此步骤失败时继续';
-
-  @override
-  String get nodeConfigTeamId => '团队 ID';
-
-  @override
-  String get nodeConfigDispatchMode => '调度模式';
 
   @override
   String get nodeConfigOutputSchema => '输出 schema（JSON）';
@@ -2293,9 +2282,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityTargetNote => '笔记';
 
   @override
-  String get activityTargetOrchestration => '编排';
-
-  @override
   String get activityTargetPipelineRun => '流水线运行';
 
   @override
@@ -2303,9 +2289,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityTargetPlan => '计划';
-
-  @override
-  String get activityTargetPlaybook => '剧本';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2443,15 +2426,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityUpdatedActionItem => '更新了一项行动项';
 
   @override
+  String get activityAdoptedFirstModelPick => '选择了一个模型，并将其设为工作区默认模型';
+
+  @override
   String adRulesCount(int count) {
     return '$count 条广告规则';
   }
 
   @override
   String get adapter => '适配器';
-
-  @override
-  String get adapterLabel => '适配器';
 
   @override
   String get adapters => '适配器';
@@ -2470,9 +2453,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get addASuggestion => '添加建议';
-
-  @override
-  String get addAgents => '添加智能体';
 
   @override
   String get addEmoji => '添加表情';
@@ -2554,33 +2534,46 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个智能体',
-      one: '1 个智能体',
+      other: '$count 个运行中',
+      one: '1 个运行中',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Agent MD 路径';
+  String get conversationShowChildren => '显示子会话';
+
+  @override
+  String get conversationHideChildren => '隐藏子会话';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return '$title 的选项';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return '打开$parent';
+  }
+
+  @override
+  String get childConversationParent => '父会话';
+
+  @override
+  String get childConversationClose => '关闭';
+
+  @override
+  String get childConversationTask => '任务';
 
   @override
   String get agentName => '智能体名称';
 
   @override
-  String get agentTitle => '智能体标题';
-
-  @override
-  String get agentUpdated => '智能体已更新。';
-
-  @override
   String get agents => '智能体';
-
-  @override
-  String get agentsMentionSection => '智能体';
 
   @override
   String get usersMentionSection => '人员';
@@ -2608,9 +2601,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get all => '全部';
-
-  @override
-  String get allAgentsAlreadyInSpace => '所有智能体都已在此空间中。';
 
   @override
   String get allCommits => '所有提交';
@@ -2714,9 +2704,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attachImage => '附加图片';
 
   @override
-  String get attachedAgents => '附加的智能体';
-
-  @override
   String get audioInput => '音频输入';
 
   @override
@@ -2790,9 +2777,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chooseCodeFont => '选择代码字体';
-
-  @override
-  String get chooseRunner => '选择你的智能体运行器。';
 
   @override
   String get clear => '清除';
@@ -2916,9 +2900,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities => '配置智能体身份、提示词与技能，并查看运行。';
-
-  @override
   String get configuredLabel => '已配置。';
 
   @override
@@ -2935,14 +2916,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contentMarkdown => '内容（Markdown）';
-
-  @override
-  String get contextWindowSize => '上下文窗口大小';
-
-  @override
-  String modelContextChip(String size) {
-    return '模型 · $size';
-  }
 
   @override
   String get continueLabel => '继续';
@@ -2996,9 +2969,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currentParticipants => '当前参与者';
 
   @override
-  String get customSystemPrompt => '此智能体的自定义系统提示词……';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3014,14 +2984,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get delete => '删除';
-
-  @override
-  String get deleteAgent => '删除智能体';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return '删除“$name”？此操作无法撤销。';
-  }
 
   @override
   String get deleteSpace => '删除空间';
@@ -3072,9 +3034,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get detectedRunners => '检测到的运行器';
-
-  @override
-  String get detectingAdapters => '正在检测适配器…';
 
   @override
   String get detectingInputDevices => '正在检测输入设备…';
@@ -3178,13 +3137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get egSamuelAlev => '例如 SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => '例如 Software Architect';
-
-  @override
   String get egTheVerge => '例如 The Verge';
-
-  @override
-  String get egTokenLimit => '例如 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3245,16 +3198,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enabled => '已启用';
 
   @override
-  String errorCreatingAgent(String error) {
-    return '创建智能体时出错：$error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return '删除智能体时出错：$error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return '错误：$error';
   }
@@ -3293,11 +3236,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failedToLoad => '加载失败';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return '加载智能体失败：$error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3368,9 +3306,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filesMentionSection => '文件';
-
-  @override
-  String get filterAgents => '筛选智能体…';
 
   @override
   String get filterFilesHint => '筛选文件…';
@@ -3547,9 +3482,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invite => '邀请';
 
   @override
-  String get inviteAgent => '邀请智能体';
-
-  @override
   String get isolateAgentExecution => '隔离智能体执行。';
 
   @override
@@ -3566,9 +3498,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => '聚焦搜索';
-
-  @override
-  String get keybindingNewAgent => '新建智能体';
 
   @override
   String get keybindingNewWorkspace => '新建工作区';
@@ -3667,13 +3596,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get level => '级别';
 
   @override
-  String get loadingAgents => '正在加载智能体…';
-
-  @override
   String get loadingModels => '正在加载模型…';
-
-  @override
-  String get loadingProviders => '正在加载提供商…';
 
   @override
   String get logLevel => '日志级别';
@@ -3715,9 +3638,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryDataHint => '智能体工作时，事实与策略会出现在这里。';
 
   @override
-  String get memoryLabel => '记忆';
-
-  @override
   String get merge => '合并';
 
   @override
@@ -3725,6 +3645,213 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messagePlaceholder => '消息…（@ 提及，/ 命令）';
+
+  @override
+  String get runSettingsDialogTitle => '模型与推理力度';
+
+  @override
+  String get runSettingsSearchHint => '搜索模型';
+
+  @override
+  String get runSettingsUseDefault => '使用工作区默认值';
+
+  @override
+  String get runSettingsNoDefault => '未设置工作区默认值';
+
+  @override
+  String get runSettingsNoModels => '没有可用的模型。请在设置中连接提供方。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return '$model 的推理力度';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model，$lane';
+  }
+
+  @override
+  String get runSettingsChoose => '选择模型';
+
+  @override
+  String get composerProviderSignInChip => '登录提供商';
+
+  @override
+  String get composerProviderMissingChip => '没有可用模型';
+
+  @override
+  String get composerProviderNoticeOwner => '此工作区暂时无法运行任何模型。请登录模型提供商，以便与智能体聊天。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作区暂时无法运行任何模型。请让服务器所有者登录模型提供商，以便你与智能体聊天。';
+
+  @override
+  String get composerProviderNoticeAction => '打开提供商';
+
+  @override
+  String get composerProviderSendBlocked => '此工作区无法运行任何模型';
+
+  @override
+  String get composerModelsUnknownNotice => '无法读取此工作区可运行的模型列表。你仍然可以发送消息。';
+
+  @override
+  String get composerProviderCheckAgain => '重新检查';
+
+  @override
+  String get runSettingsModelsUnreadable => '模型提供商暂时无法读取，因此无法列出任何模型。请重试。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '无法读取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。更改模型和推理力度';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return '模型：$model，推理力度：$effort。更改模型和推理力度';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label（工作区默认）';
+  }
+
+  @override
+  String get refusalConversationArchived => '此会话已归档。请取消归档后再重新启动其智能体。';
+
+  @override
+  String get refusalSpaceArchived => '此空间已归档。请恢复它，以重新启动其智能体。';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      '此模型现已成为工作区默认模型。可在 设置 → 工作区 → 模型 中更改。';
+
+  @override
+  String get childStateHeld => '已挂起';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get runSettingsMissing => '请先为此对话选择模型';
+
+  @override
+  String get refusalAgentDepthExceeded => '已达最深层级的子会话不能再启动新的子会话。';
+
+  @override
+  String get refusalAgentRosterFull => '此会话的子会话数量已达上限，请先关闭一个。';
+
+  @override
+  String get refusalAgentMessageTooLong => '这条消息太长，无法发送给智能体。';
+
+  @override
+  String get refusalAgentRateLimited => '同时发给该智能体的消息太多。请稍等片刻再试。';
+
+  @override
+  String get refusalAgentReplyCycle => '这些智能体已在互相等待。';
+
+  @override
+  String get refusalAgentBadReply => '该回答与任何待答问题都不匹配。';
+
+  @override
+  String get refusalAgentQuestionAnswered => '该问题已经有答案了。';
+
+  @override
+  String get refusalAgentTitleTaken => '此处的其他子会话已使用该标题。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子会话的标题必须为 1 到 80 个字符，且不能是 parent、all 或 you。';
+
+  @override
+  String get refusalAgentUnknownTitle => '此处没有使用该标题的子会话。';
+
+  @override
+  String get refusalAgentChildClosed => '该子会话已关闭，不再接收消息。';
+
+  @override
+  String get refusalConversationNotChild => '只有子会话可以通过这种方式停止或关闭。';
+
+  @override
+  String get refusalConversationChildMode => '子会话的模式无法更改。';
+
+  @override
+  String get refusalConversationChildTarget => '子会话不能在此使用。请选择它所属的会话。';
+
+  @override
+  String get refusalConversationChildArchive => '子会话会随其所属会话一起归档。请改为关闭它。';
+
+  @override
+  String get refusalPlanAlreadyDecided => '该计划已被批准、拒绝或替换。';
+
+  @override
+  String get refusalPipelineRunNotYours => '只有该运行所代表的成员可以更改它。';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return '新的上限必须高于当前上限和已花费的金额，且不超过$ceiling。';
+  }
+
+  @override
+  String get refusalPipelineCapChanged => '有人先提高了上限。请查看新上限后重试。';
+
+  @override
+  String get refusalWorkspaceSettingReserved => '服务器保留此设置，无法在此更改。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此会话及其子会话发送的消息数已达到单轮允许的上限。请等主会话的下一轮开始后再试。';
+
+  @override
+  String get refusalAgentBusBusy => '此会话及其子会话正忙。请稍后再试。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作区已无法运行该模型。请选择其他模型后重试。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作区默认模型无法在此服务器上运行。请为此会话选择一个模型，或在 设置 → 工作区 → 模型 中更改默认模型。';
+
+  @override
+  String get refusalModelOverrideInvalid => '服务器无法识别该模型。请从列表中选择一个模型。';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid => '预算无效。请检查每月上限和警告阈值。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作区无法运行该检查器模型。请选择其他检查器。';
+
+  @override
+  String get refusalConversationChildFork => '子会话不能分叉。请改为分叉其主会话。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有该智能体所代表的成员或工作区管理员可以回答此请求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '这类操作总是需要确认，规则无法允许它。';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap 已是运行可设置的最高上限。';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted => '此工单已通过 AI 启动。';
+
+  @override
+  String get refusalTicketClosed => '已关闭的工单无法通过 AI 启动。';
+
+  @override
+  String get refusalTicketSpaceMissing => '此工单没有可用于开始会话的空间。';
 
   @override
   String get navConversations => '空间';
@@ -3768,9 +3895,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get name => '名称';
-
-  @override
-  String get nameAndTitleRequired => '必须填写名称和标题。';
 
   @override
   String get nameAndUrlRequired => '必须填写名称和 URL';
@@ -3831,9 +3955,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noActiveWorkspaceGithub => '没有包含 GitHub 仓库的活动工作区。';
 
   @override
-  String get noAgents => '暂无智能体';
-
-  @override
   String get noArticlesYet => '暂无文章';
 
   @override
@@ -3873,9 +3994,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noMessagesYet => '暂无消息';
 
   @override
-  String get noModelsAdvertised => '此适配器未提供任何模型。';
-
-  @override
   String get noOpenPullRequests => '没有打开的 pull request';
 
   @override
@@ -3898,9 +4016,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noWorkingMemory => '暂无工作记忆笔记。';
-
-  @override
-  String get noneAllRoles => '无（所有角色）';
 
   @override
   String get notAvailable => '不可用';
@@ -4206,9 +4321,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openStatus => '打开';
 
   @override
-  String get optionalPersonaDescription => '可选的角色设定描述';
-
-  @override
   String get otherLabel => '其他';
 
   @override
@@ -4231,9 +4343,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pasteValueHere => '在此粘贴值';
-
-  @override
-  String get persona => '角色设定';
 
   @override
   String get policies => '策略';
@@ -4528,9 +4637,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repoNoAccessBadge => '无访问权限';
 
   @override
-  String get reportsTo => '汇报对象';
-
-  @override
   String reposCount(int count) {
     return '仓库（$count）';
   }
@@ -4577,9 +4683,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get requestedChanges => '已请求变更';
-
-  @override
-  String get requiredRoleOptional => '所需角色（可选）';
 
   @override
   String get requirements => '需求';
@@ -4641,9 +4744,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get runs => '运行';
-
-  @override
-  String get runsLabel => '运行';
 
   @override
   String get sandboxBackendNativeLabel => '原生沙盒';
@@ -4726,9 +4826,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchInDiffHint => '在 diff 中搜索…';
 
   @override
-  String get searchOrTypeModel => '搜索或输入模型名称…';
-
-  @override
   String get searchPlaceholder => '搜索…';
 
   @override
@@ -4746,25 +4843,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => '选择适配器';
-
-  @override
-  String get selectAdapterFirst => '请先选择适配器';
-
-  @override
-  String get selectAgentToReportTo => '选择要汇报的智能体…';
-
-  @override
-  String get selectAnAgent => '选择智能体';
-
-  @override
   String get selectConversation => '选择对话';
 
   @override
   String get selectLabel => '选择';
-
-  @override
-  String get selectRunner => '选择运行器';
 
   @override
   String get semanticSearch => '语义搜索';
@@ -4816,6 +4898,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => '来源';
+
+  @override
+  String get skillsGroupWorkspace => '工作区';
+
+  @override
+  String get skillsGroupRepositories => '仓库';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return '此技能随 $repo 提供，因此只能在那里修改。此工作区中的每次运行都可以使用它。';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -4960,11 +5053,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '此技能已被扫描器隔离。安装后会在本机运行代码。仅在信任来源并已审阅扫描结果时继续。';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return '已隔离并从智能体分离：$agents';
-  }
-
-  @override
   String get skillNotScanned => '未扫描';
 
   @override
@@ -5064,9 +5152,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingStepSandbox => '沙箱';
 
   @override
-  String get onboardingStepAdapter => '适配器';
-
-  @override
   String get onboardingStepVoice => '语音';
 
   @override
@@ -5074,9 +5159,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stopped => '已停止';
-
-  @override
-  String get strictIdentityCheck => '严格身份校验';
 
   @override
   String get success => '成功';
@@ -5101,9 +5183,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get systemPrompt => '系统提示词';
-
-  @override
-  String get systemPromptLabel => '系统提示词';
 
   @override
   String get talkToControlCenter => '与 Control Center 对话。';
@@ -5166,9 +5245,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unknownAuthor => '未知';
-
-  @override
-  String get unnamedAgent => '未命名智能体';
 
   @override
   String get updateLabel => '更新';
@@ -5287,6 +5363,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get meetingTemplateInstructionsHint => 'AI 应如何组织并突出这些笔记？';
 
   @override
+  String get agentAssistant => '助手';
+
+  @override
   String get workingMemory => '工作记忆';
 
   @override
@@ -5299,7 +5378,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workspaces => '工作区';
 
   @override
-  String get writePrivateNotes => '写下私人笔记、观察、计划……';
+  String get conversationWorkingMemoryHint => '此对话的各次运行在轮次之间保存的笔记、观察和计划…';
 
   @override
   String get writeSkillContent => '在此编写技能内容（Markdown）…';
@@ -5669,6 +5748,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunSettingsMaxParallelInvalid => '请输入大于等于 1 的整数，或留空表示不限制。';
 
   @override
+  String get pipelineRunSettingsCostCap => '每次运行的费用上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => '无上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      '以美元计。运行达到上限后会被挂起，直到有人提高上限。留空表示无上限。';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return '请输入大于零且不超过$ceiling的金额，或留空。';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => '输入';
 
   @override
@@ -5905,135 +5999,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => '团队';
-
-  @override
-  String get teamsAddTeam => '添加团队';
-
-  @override
-  String get teamsLoadError => '无法加载团队';
-
-  @override
-  String get teamsEmptyTitle => '暂无团队';
-
-  @override
-  String get teamsEmptyDescription => '将智能体编入团队，分配给团队的工作会先交给负责人，再由其分派。';
-
-  @override
-  String get teamCreateTitle => '新建团队';
-
-  @override
-  String get teamEditTitle => '编辑团队';
-
-  @override
-  String get teamNameLabel => '团队名称';
-
-  @override
-  String get teamNameHint => '例如 Frontend';
-
-  @override
-  String get teamDescriptionLabel => '描述';
-
-  @override
-  String get teamDescriptionHint => '该团队负责的事项';
-
-  @override
-  String get teamLeaderLabel => '负责人';
-
-  @override
-  String get teamLeaderHelp => '接收分配给团队的工作，并分派给最合适成员的协调者。';
-
-  @override
-  String get teamNoLeader => '无负责人';
-
-  @override
-  String get teamInstructionsLabel => '运作说明';
-
-  @override
-  String get teamInstructionsHelp => '会追加到负责人简报中 — 团队约定、升级规则、语气。';
-
-  @override
-  String get teamInstructionsHint => '可选';
-
-  @override
-  String get teamSaved => '团队已保存';
-
-  @override
-  String get teamMembersError => '无法加载成员';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 名成员',
-      one: '1 名成员',
-      zero: '暂无成员',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => '添加成员';
-
-  @override
-  String get teamAddMemberTitle => '添加成员';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count',
-      one: 'Add 1',
-      zero: 'Add',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => '所有智能体都已在此团队中。';
-
-  @override
-  String get teamRemoveMember => '从团队中移除';
-
-  @override
-  String get teamLeaderBadge => '负责人';
-
-  @override
-  String get teamUnknownAgent => '未知智能体';
-
-  @override
-  String get teamMembersEmpty => '暂无成员';
-
-  @override
-  String get teamMembersEmptyDescription => '添加智能体，以便负责人可以委派任务。';
-
-  @override
-  String get teamSelectPrompt => '选择团队';
-
-  @override
-  String get teamSelectPromptDescription => '从列表中选择团队，或新建一个。';
-
-  @override
-  String get teamDeleteTitle => '删除团队？';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name 将被删除。其中的智能体不受影响。';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => '已有负责人';
-
-  @override
   String get pipelinesNav => '流水线';
 
   @override
   String get pipelinesTitle => '流水线';
 
   @override
-  String get pipelinesSubtitle => '用于编排智能体流水线的拖放编辑器。';
+  String get pipelinesSubtitle => '用于串联智能体运行、检查与审批的流水线拖放编辑器。';
 
   @override
   String get pipelinesNew => '新建流水线';
@@ -6118,9 +6090,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineAddTrigger => '添加触发器';
 
   @override
-  String get pipelineOnEvent => '按事件';
-
-  @override
   String get nodeConfigTitle => '节点配置';
 
   @override
@@ -6152,7 +6121,223 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nodeConfigCallInputValue => '值';
 
   @override
-  String get nodeSectionTask => '智能体与提示';
+  String get pipelineNodeSectionPrompt => '提示词';
+
+  @override
+  String get pipelineAgentsSection => '智能体';
+
+  @override
+  String get pipelineAgentsNoneLinked => '尚未关联智能体节点。从智能体节点的端口拖到此节点的底边即可关联。';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return '运行配置：$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault => '工作区默认模型';
+
+  @override
+  String get pipelineAgentModelUnsetDefault => '工作区默认模型';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => '关联智能体的模型';
+
+  @override
+  String get pipelineAgentSkillsAllShort => '所有技能';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项技能',
+      one: '1 项技能',
+      zero: '无技能',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => '在此定义';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      '叠加在关联的智能体节点之上：其提示词排在它们之后，其模型优先，其技能会追加到它们的技能中。';
+
+  @override
+  String get pipelineAgentsNotAnAgent => '不是此流水线的智能体节点';
+
+  @override
+  String get pipelineAgentsMoveUp => '上移';
+
+  @override
+  String get pipelineAgentsMoveDown => '下移';
+
+  @override
+  String get pipelineAgentsOpen => '显示节点';
+
+  @override
+  String get pipelineAgentsUnlink => '取消关联';
+
+  @override
+  String get pipelineAgentNodeTitle => '智能体';
+
+  @override
+  String get pipelineAgentEyebrow => '智能体';
+
+  @override
+  String get pipelineAgentDragToLink => '拖到节点上以关联此智能体';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return '智能体节点 $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => '关联到';
+
+  @override
+  String get pipelineAgentUsedByNone => '尚无节点运行此智能体。';
+
+  @override
+  String get pipelineAgentName => '名称';
+
+  @override
+  String get pipelineAgentNameHint => '审阅者';
+
+  @override
+  String get pipelineAgentPrompt => '说明';
+
+  @override
+  String get pipelineAgentPromptHelp => '此智能体是谁，以及它如何工作。它会排在运行它的每个节点的提示词之前。';
+
+  @override
+  String get pipelineAgentPromptHint => '你负责审查拉取请求的正确性和安全性。';
+
+  @override
+  String get pipelineAgentModel => '模型';
+
+  @override
+  String get pipelineAgentSkills => '技能';
+
+  @override
+  String get pipelineAgentSkillsAll => '提供所有技能';
+
+  @override
+  String get pipelineAgentSkillsAllHelp => '包括之后添加的技能。';
+
+  @override
+  String get pipelineAgentSkillsSearch => '搜索技能';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已选 $selectedString 个（共 $totalString 个）',
+      one: '已选 $selectedString 个（共 1 个）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => '全选';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => '全不选';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => '工作区';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty => '尚未安装工作区技能。';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => '不再可用';
+
+  @override
+  String get pipelineIssueAgentMissing => '此节点运行智能体，但未指定。请关联一个智能体节点，或在此定义。';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return '关联的是“$name”，它不是此流水线的智能体节点。';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty => '此智能体节点未定义任何内容。请为它填写说明、模型或技能。';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      '没有节点运行此智能体。请将其关联到运行智能体的节点，或将其删除。';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced => '此节点不运行智能体，因此无法关联或定义智能体。';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      '智能体节点从不在流程中运行。请将其关联到节点的智能体输入，而不是直接连线。';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref”不是有效的技能引用。';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete => '请同时选择模型及其提供方。';
+
+  @override
+  String get pipelineIssueError => '错误';
+
+  @override
+  String get pipelineIssueWarning => '警告';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个节点需要修复',
+      one: '1 个节点需要修复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个节点需要检查',
+      one: '1 个节点需要检查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref（不可用）';
+  }
+
+  @override
+  String get modelFieldLabel => '模型';
 
   @override
   String get nodeSectionGoal => '预算与约定';
@@ -6237,12 +6422,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nodeConfigLoopItemHelp => '每个条目在提示词中的名称，以双花括号占位符的形式使用。留空则使用 item。';
-
-  @override
-  String get nodeConfigAgent => '智能体';
-
-  @override
-  String get nodeConfigAgentHint => '选择智能体…';
 
   @override
   String get nodeConfigInputKeys => '输入键（逗号分隔）';
@@ -6622,7 +6801,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      '连接代码托管平台，以便 Control Center 读取你的 pull request、议题和审查。也可选连接工单服务商。凭据保存在你的服务器上，不会保存在本机。';
+      '连接代码托管平台，以便 Control Center 读取你的 pull request、议题和审查。凭据保存在你的服务器上，不会保存在本机。';
 
   @override
   String get triggerEventTicketAssigned => '工单已分配';
@@ -6700,7 +6879,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get triggerTicketCancelledHelp => '工单被取消，不会继续。';
 
   @override
-  String get triggerBudgetCrossedHelp => '工作区或智能体的支出上限被突破。';
+  String get triggerBudgetCrossedHelp => '工作区的支出上限被突破。';
 
   @override
   String get triggerTicketAssignedHelp => '工单被分配给人员、智能体或团队。';
@@ -6884,12 +7063,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assignTo => '分配给…';
 
   @override
-  String get sectionMembers => '成员';
-
-  @override
-  String get sectionAgents => '智能体';
-
-  @override
   String get notificationsTitle => '通知';
 
   @override
@@ -6914,9 +7087,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get markAllRead => '全部标为已读';
-
-  @override
-  String get teamsNav => '团队';
 
   @override
   String get noWorkspace => '无工作区';
@@ -7557,35 +7727,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get manageWorkspacesSubtitle => '重命名工作区并更改其标识 — 在左侧选择一项进行编辑。';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个工作区',
-      one: '1 个工作区',
-      zero: '暂无工作区',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
       other: '$repos 个仓库',
       one: '1 个仓库',
-      zero: '暂无仓库',
+      zero: '无仓库',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents 个智能体',
-      one: '1 个智能体',
-      zero: '0 个智能体',
+      other: '$members 名成员',
+      one: '1 名成员',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => '成员';
 
   @override
   String get identity => '身份';
@@ -8335,59 +8495,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get orchestrate => '编排';
 
   @override
-  String get orchestrationUnavailable => '编排不可用';
-
-  @override
-  String get orchestrationApprove => '批准计划';
-
-  @override
-  String get orchestrationReject => '拒绝';
-
-  @override
-  String get orchestrationCancel => '取消编排';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count 个角色 — $hires 名新聘';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count 个子工单';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return '预估费用：\$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total 个子工单已完成';
-  }
-
-  @override
-  String get orchestrationStatusProposed => '已提议';
-
-  @override
-  String get orchestrationStatusApproved => '已批准';
-
-  @override
-  String get orchestrationStatusExecuting => '执行中';
-
-  @override
-  String get orchestrationStatusSynthesizing => '汇总中';
-
-  @override
-  String get orchestrationStatusCompleted => '已完成';
-
-  @override
-  String get orchestrationStatusFailed => '失败';
-
-  @override
-  String get orchestrationStatusCancelled => '已取消';
-
-  @override
   String get messageFailed => '运行失败';
 
   @override
@@ -8400,12 +8507,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String replyingTo(String name) {
     return '正在回复 $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => '静默超时（分钟）';
-
-  @override
-  String get silenceTimeoutHint => '例如 15 — 超过此时长无输出则终止运行';
 
   @override
   String get transcriptThinking => '思考中…';
@@ -8654,7 +8755,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get generalTodosEmpty => '暂无待办';
 
   @override
-  String get generalAgentsEmpty => '没有正在运行的智能体';
+  String agentsPanelStopChild(String title) {
+    return '停止$title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => '问题';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '进度';
+
+  @override
+  String get agentMessageKindReport => '报告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '从 $from 发送给 $to 的消息';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return '打开$title';
+  }
 
   @override
   String get generalTerminalsEmpty => '没有打开的终端';
@@ -9068,7 +9193,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedbackNotHelpful => '这没有帮助';
 
   @override
-  String get modeChat => '聊天';
+  String get modeAgent => '智能体';
 
   @override
   String get modePlan => '规划';
@@ -9078,6 +9203,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modeOrchestrate => '编排';
+
+  @override
+  String get modeAgentDescription => '直接处理任务本身：读取文件、编辑文件并运行命令。';
+
+  @override
+  String get modePlanDescription => '阅读并提出计划供你批准。在你批准之前不做任何更改。';
+
+  @override
+  String get modeReviewDescription => '审查工作并报告发现的问题。不做任何更改。';
+
+  @override
+  String get modeOrchestrateDescription => '将工作委派给子会话并监督它们。它自己不能编辑文件或运行命令。';
 
   @override
   String get editorTheme => '编辑器主题';
@@ -9386,9 +9523,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentFinished => '智能体已完成';
 
   @override
-  String get harnessConnectProviderForModels => '连接提供商以查看模型。';
-
-  @override
   String get providerSignOut => '退出登录';
 
   @override
@@ -9492,12 +9626,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return '登录 $provider';
   }
-
-  @override
-  String get providerLabel => '提供商';
-
-  @override
-  String get selectProviderToLogin => '选择要登录的提供商';
 
   @override
   String providerLoginFailed(String error) {
@@ -10086,239 +10214,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => '计划';
-
-  @override
-  String get plansSubtitle => '进行中的计划、计划文档与剧本';
-
-  @override
-  String get plansActiveSection => '进行中的计划';
-
-  @override
-  String get plansDocumentsSection => '计划文档';
-
-  @override
-  String get plansPlaybooksSection => '剧本';
-
-  @override
-  String get plansNoActive => '暂无进行中的计划。';
-
-  @override
-  String get plansNoDocuments => '暂无计划文档。';
-
-  @override
-  String get plansNoPlaybooks => '暂无剧本。';
-
-  @override
-  String get planNotFound => '未找到计划。';
-
-  @override
-  String get planOpenInStudio => '打开';
-
-  @override
-  String get planNodeTitle => '标题';
-
-  @override
-  String get planNodeDescription => '描述';
-
-  @override
-  String get planNodeDescriptionHint => '此步骤应做什么…';
-
-  @override
-  String get planNodeApplyDescription => '应用';
-
-  @override
-  String get planNodeRole => '角色';
-
-  @override
-  String get planNodeDependencies => '依赖于';
-
-  @override
-  String get planNodeDependenciesHint => '添加依赖';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个依赖',
-      one: '1 个依赖',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies => '无依赖，计划一开始即会运行';
-
-  @override
-  String get planNodeOutputSchema => '输出结构（JSON）';
-
-  @override
-  String get planNodeEstimate => '预估';
-
-  @override
-  String get planNodeProvenance => '来源';
-
-  @override
-  String get planNodeAlreadyExecuted => '已执行——在此编辑会使计划从此处分叉。';
-
-  @override
-  String get planNewNodeTitle => '新建步骤';
-
-  @override
-  String get planEstimateNoHistory => '暂无历史记录';
-
-  @override
-  String get planEstimateBlastUnknown => '影响范围：未知';
-
-  @override
-  String get planEstimatePartial => '部分';
-
-  @override
-  String get planEstimateAction => '预估';
-
-  @override
-  String planEstimateDuration(String range) {
-    return '时长 $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return '影响范围：$files 个文件、$symbols 个符号';
-  }
-
-  @override
-  String get planApprove => '批准计划';
-
-  @override
-  String get planApproveSelectedNodes => '批准所选';
-
-  @override
   String get planReject => '拒绝';
-
-  @override
-  String get planCancel => '取消运行';
-
-  @override
-  String get planContinueNode => '继续节点';
-
-  @override
-  String get planTotalNotEstimated => '尚未预估';
-
-  @override
-  String get planBudgetExceeded => '已超预算';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return '预算 ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => '版本';
-
-  @override
-  String get planNoRevisions => '暂无修订。';
-
-  @override
-  String get planDiffIdentical => '无变化。';
-
-  @override
-  String get planDiffGoalChanged => '目标已变更';
-
-  @override
-  String get planDiffBudgetChanged => '预算已变更';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return '从 v$fromRev 到 v$toRev 的变化';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return '已添加 $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return '已移除 $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return '已更改 $node：$fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return '已添加边：$edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return '已移除边：$edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return '已添加角色：$role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return '已移除角色：$role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return '已重新分配角色：$role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return '计划已重新规划：你批准的是 v$approved，现在是 v$current。请先查看差异再让它继续。';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return '实际费用：\$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => '运行';
-
-  @override
-  String get planPlaybookDelete => '删除剧本';
-
-  @override
-  String get planPlaybookProposed => '已提出计划——请在 Plan Studio 中批准。';
-
-  @override
-  String get planPlaybookAnchorTicket => '锚定工单';
-
-  @override
-  String get planPlaybookPickTicket => '选择一个工单…';
-
-  @override
-  String get planPlaybookProposeRun => '提出计划';
-
-  @override
-  String get planPlaybookRepoHint => '仓库 id';
-
-  @override
-  String get planPlaybookAgentHint => '智能体 id';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return '运行 $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count 个参数';
-  }
 
   @override
   String get recentLabel => '最近';
@@ -10337,12 +10233,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => '键盘快捷键';
-
-  @override
-  String get runPlaybookLabel => '运行剧本';
-
-  @override
-  String get playbooksLabel => '剧本';
 
   @override
   String get keybindingUndo => '撤销';
@@ -11186,9 +11076,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planApproveAndRun => '批准并运行';
 
   @override
-  String get planStatusDraft => '草稿';
-
-  @override
   String get planStatusProposed => '已提出';
 
   @override
@@ -11203,6 +11090,35 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return '修订 $revision';
+  }
+
+  @override
+  String get planOpen => '打开计划';
+
+  @override
+  String get planTabTitle => '计划';
+
+  @override
+  String get planRefineTitle => '优化计划';
+
+  @override
+  String get planRefineHint => '需要改什么？';
+
+  @override
+  String get planRejectTitle => '拒绝计划';
+
+  @override
+  String get planRejectReasonHint => '为什么？（可选）';
+
+  @override
+  String get planStepsHeading => '步骤';
+
+  @override
+  String get planClarificationsHeading => '待澄清事项';
+
+  @override
+  String planDependsOn(String steps) {
+    return '依赖$steps';
   }
 
   @override
@@ -11235,6 +11151,168 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => '制品';
+
+  @override
+  String get ideTabMemory => '记忆';
+
+  @override
+  String get spaceMemoryEmptyTitle => '此空间还没有记忆';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      '此空间中的每次运行在开始前都会读取其记忆。请记下决定、约定和各类内容的位置，并附上重要的工单和文档。';
+
+  @override
+  String get spaceMemoryEmptyReadOnly => '此空间中的每次运行在开始前都会读取其记忆。目前还没有人写入。';
+
+  @override
+  String get spaceMemoryWrite => '编写记忆';
+
+  @override
+  String get spaceMemoryEdit => '编辑';
+
+  @override
+  String get spaceMemoryEditorHint => '决定、约定、各类内容的位置、未决问题…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return '由 $name 更新于 $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString / $limitString 个字符',
+      one: '$countString / 1 个字符',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other: '超出上限 $overString 个字符。请保持记忆简短，较长的内容请附加文档。',
+      one: '超出上限 1 个字符。请保持记忆简短，较长的内容请附加文档。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly => '你可以阅读此记忆，但无法修改。';
+
+  @override
+  String get spaceMemoryConflictTitle => '你编辑时记忆已被更改';
+
+  @override
+  String get spaceMemoryConflictBody => '请比较已保存的版本与你的草稿，然后载入已保存的版本，或用你的草稿覆盖它。';
+
+  @override
+  String get spaceMemoryConflictLatest => '已保存的版本';
+
+  @override
+  String get spaceMemoryConflictDraft => '你的草稿';
+
+  @override
+  String get spaceMemoryConflictReload => '载入已保存的版本';
+
+  @override
+  String get spaceMemoryConflictOverwrite => '用我的草稿覆盖';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => '已附加';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString / $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty => '附加每次运行在此空间中都应了解的工单和文档。';
+
+  @override
+  String get spaceMemoryAttach => '附加';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '记忆最多只能附加 $limitString 项。请先移除一项，再附加其他内容。',
+      one: '记忆最多只能附加 1 项。请先移除该项，再附加其他内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => '你无权查看';
+
+  @override
+  String get spaceMemoryAttachmentMissing => '已删除或在回收站中';
+
+  @override
+  String get spaceMemoryKindTicket => '工单';
+
+  @override
+  String get spaceMemoryKindDocument => '文档';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => '附加到空间记忆';
+
+  @override
+  String get spaceMemoryPickerSearch => '搜索工单和文档';
+
+  @override
+  String get spaceMemoryPickerTickets => '工单';
+
+  @override
+  String get spaceMemoryPickerDocuments => '文档';
+
+  @override
+  String get spaceMemoryPickerNoMatches => '没有匹配项';
+
+  @override
+  String get spaceMemoryPickerAttached => '已附加';
+
+  @override
+  String get spaceMemoryRefusalConflict => '记忆在你打开后已被更改。请载入已保存的版本后再试。';
+
+  @override
+  String get spaceMemoryRefusalTooLong => '记忆太长。请保持简短，较长的内容请附加文档。';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull => '记忆已达到附加数量上限。请先移除一项。';
 
   @override
   String get artifactsEmptyTitle => '暂无制品';
@@ -11507,9 +11585,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get obsAddFilter => '添加筛选';
 
   @override
-  String get obsFilterAgent => '智能体';
-
-  @override
   String get obsFilterModel => '模型';
 
   @override
@@ -11560,12 +11635,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get obsAgentsTitle => '智能体';
 
   @override
-  String obsShowAllAgents(int count) {
-    return '显示全部 $count 个智能体';
+  String get obsShowFewerConversations => '显示更少';
+
+  @override
+  String get obsConversationsTitle => '对话';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '显示全部 $count 个对话',
+      one: '显示 1 个对话',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => '显示较少';
+  String get obsColConversation => '对话';
+
+  @override
+  String get obsFilterConversation => '对话';
 
   @override
   String get obsRunsTitle => '运行';
@@ -11619,9 +11709,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get obsStatusError => '错误';
 
   @override
-  String get obsRosterLoadError => '无法加载智能体名册。';
-
-  @override
   String get obsRosterEmpty => '暂无智能体';
 
   @override
@@ -11647,11 +11734,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get obsRoleSubagents => '子智能体';
 
   @override
-  String get obsRoleAdvisor => '顾问';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return '主智能体：$main · 子智能体：$sub · 顾问：$advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return '主运行：$main · 子智能体：$sub';
   }
 
   @override
@@ -11976,12 +12060,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => '空闲';
-
-  @override
-  String get obsAgentStatusParked => '已停驻';
-
-  @override
-  String get obsAgentStatusAborted => '已中止';
 
   @override
   String get obsAgentKindSub => '子';
@@ -12503,6 +12581,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewFindingResolveHint => '将此发现项标记为已修复。它将不再计入审查。';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return '审阅者 $number';
+  }
+
+  @override
   String get reviewFindingDismiss => '驳回';
 
   @override
@@ -12587,6 +12670,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsWorkspaceAdminOnly => '只有工作区管理员才能更改这些设置。';
+
+  @override
+  String get settingsModelsTitle => '模型';
+
+  @override
+  String get settingsModelsDescription => '未指定模型时运行所用的模型和推理力度，以及短任务所用的模型。';
+
+  @override
+  String get settingsModelsDefaultTitle => '默认模型';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      '未指定模型的对话、流水线节点和定时任务都会使用此模型。对话可随时更改。';
+
+  @override
+  String get settingsModelsDefaultUnset => '未设置';
+
+  @override
+  String get settingsModelsDefaultMissing => '未设置默认值时，未指定模型的运行会被拒绝，直到有人选择一个模型。';
+
+  @override
+  String get settingsModelsSmallTaskTitle => '短任务模型';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      '标题、摘要和其他短任务使用此模型。“自动”会从默认模型的提供方中选择一个快速模型。';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => '自动';
+
+  @override
+  String get workspaceBudgetTitle => '每月预算';
+
+  @override
+  String get workspaceBudgetDescription => '此工作区的运行在一个自然月内最多可花费的金额，按 UTC 计算。';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '本月已花费 $spent，上限 $limit（$percent%）';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '本月已花费 $spent。未设置上限。';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => '每月上限';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return '请输入大于零且不超过$max的金额。';
+  }
+
+  @override
+  String get workspaceBudgetSave => '保存上限';
+
+  @override
+  String get workspaceBudgetRemove => '移除上限';
+
+  @override
+  String get workspaceBudgetHardStopTitle => '达到上限时暂停无人值守的运行';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      '当本月花费达到上限时，无需有人输入即会启动的运行（定时任务、目标、拉取请求回复、子会话的报告）将最多等待 7 天，等待更高上限或下个月；智能体也无法启动子会话。已在进行的运行会继续完成，而有人发送的消息仍会启动运行。关闭时，达到上限只会记录警告。';
+
+  @override
+  String get workspaceBudgetBlockedTitle => '已达到每月上限';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      '无人触发的运行正在等待，智能体也无法启动子会话。提高或取消上限即可让它们继续，或等待下个月。';
 
   @override
   String get chatMyAccountsTitle => '已关联的聊天账户';
@@ -12790,6 +12946,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioDevicesSection => '音频设备';
 
   @override
+  String get inputProfileSection => '输入配置';
+
+  @override
+  String get inputProfileVoiceIsolation => '语音隔离';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      '突出你的声音。在听写和会议转写前，会降低你周围的音乐、视频和其他声音。';
+
+  @override
+  String get inputProfileStudio => '录音棚';
+
+  @override
+  String get inputProfileStudioHint =>
+      '麦克风原始收音，不做任何处理。适用于安静的房间，或麦克风本身已能清理声音的情况。';
+
+  @override
+  String get inputProfileCustom => '自定义';
+
+  @override
+  String get inputProfileCustomHint => '自行选择处理方式。';
+
+  @override
+  String get inputProfileEchoCancellation => '回声消除';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      '从麦克风中去除本电脑正在播放的声音，避免视频或通话内容被记录为你的话。';
+
+  @override
+  String get inputProfileNoiseSuppression => '噪声抑制';
+
+  @override
+  String get inputProfileNoiseSuppressionHint => '在转写前降低非语音的声音。';
+
+  @override
   String get voiceInputBehaviorSection => '听写与会议';
 
   @override
@@ -12849,9 +13041,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => '选择智能体';
-
-  @override
   String get newConversation => '新对话';
 
   @override
@@ -12863,9 +13052,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Content synthesizer 智能体不存在，或没有可用的运行器';
-
-  @override
-  String get conversationNeedsAgent => '使用 @ 提及一个智能体以开始此对话';
 
   @override
   String get conversationTitleGenerate => '生成';
@@ -13000,7 +13186,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contextSegmentDeferredTools => '按需加载的工具';
 
   @override
-  String get contextSegmentSubagents => '子智能体定义';
+  String get contextSegmentSubagents => '子会话';
 
   @override
   String get contextSegmentMemory => '记忆';
@@ -13704,12 +13890,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountPoolUsingAll => '尚未单独附加——将按此顺序使用所有账户。';
 
   @override
-  String get accountPoolInheriting => '继承工作区的账户。';
-
-  @override
-  String get accountPoolResetToWorkspace => '重置为工作区的账户';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return '配额耗尽，直到 $when';
   }
@@ -13727,23 +13907,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => '已登录账户';
-
-  @override
-  String get agentAccountsTab => '账户';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => '多个 Claude Code 账户';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return '此运行器会以此主机上 $count 个 Claude Code 账户之一登录。请在“账户”标签页中选择其一，或在它们之间轮换。';
-  }
-
-  @override
-  String get agentAccountsDescription => '此智能体的运行使用哪些账户。每个区块初始继承工作区的选择。';
-
-  @override
-  String get agentAccountsNothingToRotate => '没有可轮换的内容——请先连接第二个账户或密钥。';
 
   @override
   String failedToPostReply(String error) {
@@ -13945,55 +14108,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editSpaceReposWarning => '添加仓库会将其检出到此空间；移除仓库会删除其文件夹。';
 
   @override
-  String get agentSectionIdentity => '身份';
-
-  @override
-  String get agentSectionRuntime => '运行时';
-
-  @override
-  String get agentSectionGuardrails => '护栏';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 名下属',
-      one: '1 名下属',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => '筛选团队…';
-
-  @override
-  String get teamsSummaryWithLeader => '有负责人';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个团队',
-      one: '1 个团队',
-      zero: '没有团队',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return '删除 $name 会移除其档案、技能关联和运行历史。此操作无法撤销。';
-  }
-
-  @override
-  String get resetToDefault => '重置为默认';
-
-  @override
-  String get newAgent => '新建智能体';
-
-  @override
   String get newSkill => '新建技能';
 
   @override
@@ -14189,14 +14303,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exportFailed => '无法写入导出文件';
-
-  @override
-  String get contextCommandNoAgent => '此对话中没有智能体，因此没有可打开的上下文窗口';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return '此对话中没有名为“$name”的智能体。可尝试：$names';
-  }
 
   @override
   String get dumpCopied => '对话记录已复制到剪贴板';
@@ -14673,39 +14779,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountPoolClear => '清空列表';
 
   @override
-  String get selectModel => '选择模型';
-
-  @override
-  String get allModels => '所有模型';
-
-  @override
   String get noModelsMatchSearch => '没有与搜索匹配的模型';
-
-  @override
-  String useCustomModelId(String id) {
-    return '使用“$id”';
-  }
-
-  @override
-  String get modelFree => '免费';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '输出 $tokens';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '每 100 万 token 输入 $input / 输出 $output';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return '推理力度：$levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => '支持推理力度';
 
   @override
   String profileTeamMembers(int count) {
@@ -15589,14 +15663,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '运行已停止，因为其账户无法再通过身份验证。请重新登录，然后重试此轮。';
+      '运行已停止，因为未登录 Claude Code 账户，或其登录已失效。请在 设置 → 服务器 → 模型提供商 中登录，然后重试此轮。';
 
   @override
   String get transcriptSignInExpiredTitle => '提供方登录已过期';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '运行已停止，因为其提供方凭据已失效。请在 设置 → 提供方 中重新连接，然后重试此轮。';
+      '运行已停止，因为其提供商凭据已失效。请在 设置 → 服务器 → 模型提供商 中重新连接，然后重试此轮。';
 
   @override
   String get helpMenuLabel => '帮助';
@@ -16975,6 +17049,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingStepSignIn => '登录';
 
   @override
+  String get onboardingStepTickets => '工单';
+
+  @override
+  String get onboardingTicketsTitle => '你的工单存放在哪里？';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      '将工单保存在 Control Center 中，或处理团队已在 Linear 中的工单。使用 Linear 时请登录，以便你在其中的操作以你本人身份完成。你可以稍后在 设置 → 工作区 → 集成 中更改此项。';
+
+  @override
   String get onboardingConnectTitle => '选择人们的登录方式';
 
   @override
@@ -17797,6 +17881,18 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       '用户名是他人提及你的方式，也是你工作的标签。之后你可以在 设置 → 你 → 个人资料 中更改它和你的显示名称。';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      '为你的第一个工作区取个名字：可以是一个项目、一个团队或一项举措。你现在可以添加徽标，之后再在 设置 → 工作区 → 仓库 中关联仓库。';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      '智能体在沙箱中运行，因此无法触及你电脑的其余部分。你可以现在跳过，之后在 设置 → 服务器 → 沙箱 中开启。';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      '选择一个语音模型并安装，即可将消息听写到输入框中。推荐的模型 Parakeet TDT v3 速度快且支持多种语言，并运行在你的服务器上。你可以现在跳过，之后在 设置 → 服务器 → 语音与会议模型 中开启。';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -18686,6 +18782,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpServerHeadersLabel => '请求头';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth 客户端';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      '仅适用于只允许预先注册的客户端登录的服务器。留空时，Control Center 会自行注册。';
+
+  @override
+  String get mcpServerOauthClientSecretStored => '已存储密钥。输入新密钥即可替换。';
+
+  @override
+  String get mcpServerOauthClientInvalid => '请输入不含空格的客户端 ID。客户端密钥需要同时提供客户端 ID。';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      '此服务器只允许预先注册的客户端登录。请编辑服务器并输入 OAuth 客户端 ID。';
+
+  @override
   String get mcpServerSecretsDescription => '值会作为密钥存储，且不会再次显示。';
 
   @override
@@ -19030,6 +19143,162 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codeModeRefusedUnknownSetting => '服务器无法识别该设置。';
 
   @override
+  String get runsPageTitle => '运行';
+
+  @override
+  String get runsPageSubtitle => '此工作区中的每次智能体运行，按最新排序：运行所用的模型、结束方式和日志。';
+
+  @override
+  String get runsFilterSpace => '空间';
+
+  @override
+  String get runsFilterConversation => '对话';
+
+  @override
+  String get runsFilterRole => '角色';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return '$title 的子会话';
+  }
+
+  @override
+  String get runsFilterModel => '模型';
+
+  @override
+  String get runsFilterStatus => '状态';
+
+  @override
+  String get runsFilterEndReason => '结束方式';
+
+  @override
+  String get runsFilterAll => '全部';
+
+  @override
+  String get runsFilterClear => '清除筛选';
+
+  @override
+  String get runsEmpty => '没有匹配的运行';
+
+  @override
+  String get runsEmptyDescription => '智能体开始工作后，运行记录会显示在这里。';
+
+  @override
+  String get runsLoadOlder => '加载更早的运行';
+
+  @override
+  String get runsAllLoaded => '没有更早的运行';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return '无法加载更早的运行：$reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return '$conversation中的运行，$status，开始于$started';
+  }
+
+  @override
+  String get runsDurationRunning => '运行中';
+
+  @override
+  String get runEndCompleted => '已完成';
+
+  @override
+  String get runEndError => '失败';
+
+  @override
+  String get runEndStoppedByUser => '被用户停止';
+
+  @override
+  String get runEndBudget => '已达预算上限';
+
+  @override
+  String get runEndSilence => '长时间无响应';
+
+  @override
+  String get runEndUsageLimit => '用量限制';
+
+  @override
+  String get runEndServerStopped => '服务器已停止';
+
+  @override
+  String get runEndArchived => '已停止：其会话已归档';
+
+  @override
+  String get runDetailBack => '全部运行';
+
+  @override
+  String get runDetailNotFound => '此运行不可用';
+
+  @override
+  String get runDetailStarted => '开始时间';
+
+  @override
+  String get runDetailEnded => '结束时间';
+
+  @override
+  String get runDetailDuration => '时长';
+
+  @override
+  String get runDetailModel => '模型';
+
+  @override
+  String get runDetailEndReason => '结束方式';
+
+  @override
+  String get runDetailConversation => '对话';
+
+  @override
+  String get runDetailOpenConversation => '打开对话';
+
+  @override
+  String get runDetailError => '错误';
+
+  @override
+  String get runDetailSummary => '摘要';
+
+  @override
+  String get runDetailParent => '发起者';
+
+  @override
+  String get runDetailChildren => '它发起的运行';
+
+  @override
+  String get runDetailTranscript => '转写';
+
+  @override
+  String get runDetailRawLog => '原始日志';
+
+  @override
+  String get runDetailLogPath => '日志文件';
+
+  @override
+  String get runDetailCopyLogPath => '复制日志路径';
+
+  @override
+  String get runDetailNoLog => '此运行未写入日志';
+
+  @override
+  String get runDetailLogTrimmed => '较早的行已被服务器裁剪';
+
+  @override
+  String get runDetailLogFailed => '无法读取日志';
+
+  @override
+  String get runDetailRecord => '运行';
+
+  @override
+  String get agentsPanelViewLogs => '查看日志';
+
+  @override
+  String get observabilityRunsButton => '运行';
+
+  @override
+  String get paletteRuns => '智能体运行记录';
+
+  @override
   String get codeExecutionsTitle => '代码执行记录';
 
   @override
@@ -19065,9 +19334,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codeExecutionsScopeConversation => '仅显示一个会话中的脚本';
 
   @override
-  String get codeExecutionsScopeAgent => '仅显示一个智能体的脚本';
-
-  @override
   String get codeExecutionsShowAll => '显示全部';
 
   @override
@@ -19098,9 +19364,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get codeExecutionFactCalls => '工具调用';
 
   @override
-  String get codeExecutionFactAgent => '智能体';
-
-  @override
   String get codeExecutionFactSurface => '运行方式';
 
   @override
@@ -19120,9 +19383,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => '本次运行中的脚本';
-
-  @override
-  String get codeExecutionAgentScripts => '此智能体的脚本';
 
   @override
   String get codeExecutionScript => '脚本';
@@ -19294,24 +19554,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeOriginWatch => '监视';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '来自 $agent 的回复';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的回复',
+      'other': '来自 $agent 的回复',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => '回复';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '来自 $agent 的消息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的消息',
+      'other': '来自 $agent 的消息',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => '消息';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的已完成工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -19339,13 +19611,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeKindAttempts => '投递失败三次。';
 
   @override
-  String get wakeKindAgentDeleted => '该智能体已不存在。';
+  String get wakeKindAgentDeleted => '该会话已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '该智能体已退役。';
+  String get wakeKindAgentNotDispatchable => '子会话已关闭。';
 
   @override
-  String get wakeKindAgentPaused => '该智能体已暂停。';
+  String get wakeKindConversationArchived => '该会话已归档。';
 
   @override
   String get wakeKindPersonRemoved => '其所代表的人员已离开工作区。';
@@ -19390,7 +19662,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeKindGuardFailed => '投递前的检查失败。';
 
   @override
-  String get wakeKindLimit => '正在等待提供商的用量限额。';
+  String get wakeKindLimit => '正在等待提供商的用量限额重置。';
 
   @override
   String get wakeKindLimitRunLive => '正在等待达到用量限额的运行结束。';
@@ -19545,45 +19817,78 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => '某个智能体';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '已为 $countString 个等待项唤醒检查器',
+      'unnamed': '已为 $countString 个等待项唤醒此会话的智能体',
+      'other': '已为 $countString 个等待项唤醒 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '已唤醒检查器',
+      'unnamed': '已唤醒此会话的智能体',
+      'other': '已唤醒 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已为 $count 个等待项唤醒 $agent',
-      one: '已唤醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未投递给检查器的唤醒。',
+      'unnamed': '未投递给此会话智能体的唤醒。',
+      'other': '未投递给 $agent 的唤醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return '未投递给 $agent 的唤醒。';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '服务器关闭期间错过了给检查器的唤醒。',
+      'unnamed': '服务器关闭期间错过了给此会话智能体的唤醒。',
+      'other': '服务器关闭期间错过了给 $agent 的唤醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return '服务器关闭期间错过了给 $agent 的唤醒。';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已为此会话的智能体设置定时。',
+      'other': '已为 $agent 设置定时。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return '已为 $agent 设置定时。';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return '$agent 的定时已结束。';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此会话智能体的定时已结束。',
+      'other': '$agent 的定时已结束。',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => '打开定时';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent 以其自己的话留下了这条便签：';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此会话的智能体以自己的话留下了这条便签：',
+      'other': '$agent 以其自己的话留下了这条便签：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -19616,8 +19921,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workFeedLimitParkCancel => '取消';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return '压缩后交给 $agent 的状态';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '压缩后交给此会话智能体的状态',
+      'other': '压缩后交给 $agent 的状态',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -19721,15 +20030,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goalRefusalContractInvalid => '无法读取目标的约定。';
-
-  @override
-  String get goalRefusalCheckerUnknown => '没有名为此的智能体。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多个智能体使用此名称。请改用其 ID。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '检查器必须是执行工作的智能体以外的另一个智能体。';
 
   @override
   String get goalRefusalCommandInvalid => '无法读取此 /goal 命令。';
@@ -19904,60 +20204,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goalHoldDetailInput => '正在等待此会话中的回答。';
 
   @override
-  String get peerAsksSection => '提问';
-
-  @override
-  String peerAskTo(String agent) {
-    return '发给 $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => '问题';
-
-  @override
-  String get peerAskKindConsult => '咨询';
-
-  @override
-  String get peerAskKindReview => '评审';
-
-  @override
-  String get peerAskStatusPending => '等待中';
-
-  @override
-  String get peerAskStatusAnswered => '已回答';
-
-  @override
-  String get peerAskStatusFailed => '失败';
-
-  @override
-  String get peerAskStatusExpired => '已过期';
-
-  @override
-  String get peerAskStatusCancelled => '已取消';
-
-  @override
-  String peerAskAsked(String time) {
-    return '提问于 $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return '$time 过期';
-  }
-
-  @override
-  String get peerAskPromised => '已承诺稍后回答';
-
-  @override
-  String get peerAskBackground => '在后台';
-
-  @override
-  String get peerAskCancel => '取消提问';
-
-  @override
-  String get peerAskAlreadySettled => '该提问已经有了结论。';
-
-  @override
   String get slashHintGoal =>
       '持续推进目标直至完成。参数：--check、--checker、--fresh、--unattended';
 
@@ -20063,16 +20309,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get improvementKindPolicy => '策略';
 
   @override
-  String get improvementKindAgentNote => '智能体便签';
-
-  @override
   String get improvementKindSkillEdit => '技能变更';
 
   @override
   String get improvementKindSkillNew => '新技能';
-
-  @override
-  String get improvementScopeAgent => '此智能体';
 
   @override
   String get improvementScopeRepository => '此仓库';
@@ -20269,9 +20509,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => '编辑完成标准';
-
-  @override
-  String get goalCheckerTitle => '由谁检查此目标';
 
   @override
   String get goalCheckerLabel => '检查器';
@@ -20510,6 +20747,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return '自$time起已挂起：会话已被停止。在会话中发送消息或恢复其已挂起的唤醒，即可让它重新运行。';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return '下次：$times';
   }
@@ -20605,12 +20847,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => '选择一个会话';
-
-  @override
-  String get scheduleAgentLabel => '智能体';
-
-  @override
-  String get scheduleAgentHint => '选择由谁被唤醒';
 
   @override
   String get scheduleNoteLabel => '每次运行的起点';
@@ -20730,9 +20966,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleSectionFacts => '详情';
 
   @override
-  String get scheduleFactAgent => '唤醒对象';
-
-  @override
   String get scheduleFactConversation => '位于';
 
   @override
@@ -20749,6 +20982,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduleFactNext => '下次触发';
+
+  @override
+  String get scheduleFactHeld => '已挂起';
 
   @override
   String get scheduleFactLast => '上次触发';
@@ -20908,8 +21144,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get improvementsBackToList => '全部改进';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · 由 $agent 提议';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21032,16 +21268,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => '每个会话中每个智能体';
+  String get dispatchLimitPerConversation => '每个会话';
 
   @override
-  String get dispatchLimitPerConversationHelp => '一个智能体在一个会话中可持有的进行中或已暂停定时数量。';
-
-  @override
-  String get dispatchLimitPerAgent => '每个智能体';
-
-  @override
-  String get dispatchLimitPerAgentHelp => '一个智能体在整个工作区中可持有的进行中或已暂停定时数量。';
+  String get dispatchLimitPerConversationHelp => '一个会话可持有的进行中或已暂停定时数量。';
 
   @override
   String get dispatchLimitPerWorkspace => '工作区内';
@@ -21095,9 +21325,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goalRecordCrumb => '目标';
 
   @override
-  String get goalNodeNeedsAgent => '请选择负责推进该目标的智能体。';
-
-  @override
   String get goalNodeNeedsObjective => '请填写目标描述。';
 
   @override
@@ -21149,7 +21376,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunOpenGoal => '打开目标';
 
   @override
-  String get pipelineRunHeldBudget => '此运行已暂停：其编排达到了费用上限。';
+  String get pipelineRunHeldBudget => '此运行已挂起：已达到费用上限。';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -21165,7 +21392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunRaiseCap => '提高上限';
 
   @override
-  String get pipelineRunRaiseCapTitle => '提高编排上限';
+  String get pipelineRunRaiseCapTitle => '提高此运行的费用上限';
 
   @override
   String get pipelineRunCapRaised => '上限已提高。运行将很快继续。';
@@ -21217,20 +21444,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get improvementRefusalQueued => '此会话的评审已在排队等待运行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '该智能体不属于此工作区。';
-
-  @override
   String get workRefusalWakeQueueFull => '此处等待中的唤醒已经太多。请在部分唤醒运行后再试。';
-
-  @override
-  String get orchestrationRefusalNotYours => '只有此运行所代表的人可以更改它。';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      '新上限必须高于当前上限和已花费金额，且最多为 \$1,000。';
-
-  @override
-  String get orchestrationRefusalCapChanged => '已有人先提高了上限。请检查新的上限后重试。';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -21247,27 +21461,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workFeedOpenImprovement => '打开改进';
-
-  @override
-  String get peerAskFailNoOutput => '它在没有给出回答的情况下结束了。';
-
-  @override
-  String get peerAskFailRunFailed => '其运行失败。';
-
-  @override
-  String get peerAskFailStoppedByPerson => '有人停止了其运行。';
-
-  @override
-  String get peerAskFailBudget => '其运行达到了预算上限。';
-
-  @override
-  String get peerAskFailSilence => '其运行长时间无响应，已被停止。';
-
-  @override
-  String get peerAskFailUsageLimit => '其运行在提供商的用量限额处停止。';
-
-  @override
-  String get peerAskFailNotDelivered => '该问题从未送达。';
 
   @override
   String heldSteeringLimitHeader(int count) {
@@ -21452,8 +21645,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person 暂停了 $agent 的定时。';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person 暂停了此会话智能体的定时。',
+      'other': '$person 暂停了 $agent 的定时。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -21461,9 +21658,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goalCardObjective => '目标描述';
-
-  @override
-  String get planNeedsWrite => '批准或修改此计划需要此空间中每个仓库的写入权限。工作区管理员可以授予该权限。';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -21497,11 +21691,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prTableSelectAll => '选择所有 Pull requests';
-
-  @override
-  String planVersionRewind(int version) {
-    return '回滚到版本 $version';
-  }
 
   @override
   String get generalSectionWakes => '唤醒';
@@ -22111,9 +22300,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentShareAgentsGroup => '智能体';
 
   @override
-  String get documentShareTeamsGroup => '团队';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return '继承自 $parentTitle';
   }
@@ -22397,11 +22583,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accountPoolNeedsSecondAccount => '添加第二个账号后才能设置轮换。';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '已开启 $total 项中的 $count 项';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing => '请先开启沙箱，才能选择后端。';
@@ -22840,11 +23021,11 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      '決定代理可自行執行、須先詢問，或一律禁止的操作 — 可依工作區、代理或空間設定。';
+      '決定代理可自行執行、須先詢問，或一律禁止的操作，可依工作區或空間設定。';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      '為每種效果設定決策。規則會層層覆寫：空間覆寫代理、代理覆寫工作區、工作區覆寫模式預設。最具體的規則優先。';
+      '為每種效果設定決策。規則會層層覆寫：空間覆寫工作區，工作區覆寫模式預設。最具體的規則優先。';
 
   @override
   String get guardrailLoading => '正在載入規則…';
@@ -22856,19 +23037,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get guardrailScopeWorkspace => '工作區';
 
   @override
-  String get guardrailScopeAgent => '代理';
-
-  @override
   String get guardrailScopeSpace => '空間';
 
   @override
-  String get guardrailSelectAgent => '選取代理';
-
-  @override
   String get guardrailSelectSpace => '選取空間';
-
-  @override
-  String get guardrailNoAgents => '此工作區尚無代理。';
 
   @override
   String get guardrailNoSpaces => '此工作區尚無空間。';
@@ -23357,9 +23529,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get guardrailProbeCommandHint => '例如 git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => '代理（選填）';
-
-  @override
   String get guardrailProbeSpaceLabel => '空間（選填）';
 
   @override
@@ -23399,12 +23568,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get openAgentActivity => '開啟活動';
-
-  @override
-  String get orgChart => '組織圖';
-
-  @override
-  String get orgChartEmpty => '尚無代理';
 
   @override
   String get navCalendar => '行事曆';
@@ -24041,9 +24204,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get openInEditorPrompt => '要在哪個編輯器中開啟？';
 
   @override
-  String get ideNotInstalled => '尚未安裝';
-
-  @override
   String openInIde(String editor) {
     return '在 $editor 中開啟';
   }
@@ -24425,9 +24585,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get import => '匯入';
 
   @override
-  String get noMatchingAgents => '沒有符合篩選條件的代理';
-
-  @override
   String watchVideoOn(String provider) {
     return '在 $provider 觀看影片';
   }
@@ -24458,6 +24615,25 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get deleteTicket => '刪除工單';
+
+  @override
+  String get ticketStartNeedsSpace => '無可工作的空間';
+
+  @override
+  String get ticketStartWithAi => '以 AI 開始';
+
+  @override
+  String get ticketOpenConversation => '開啟對話';
+
+  @override
+  String get ticketStartNoModelTitle => '未設定預設模型';
+
+  @override
+  String get ticketStartNoModelBody =>
+      '以 AI 開始工單會使用工作區的預設模型，但目前未設定。請先在設定中選擇一個模型，然後再試一次。';
+
+  @override
+  String get ticketStartOpenModels => '開啟模型設定';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -24507,12 +24683,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get nodeConfigContinueOnFail => '此步驟失敗時仍繼續';
-
-  @override
-  String get nodeConfigTeamId => '團隊 ID';
-
-  @override
-  String get nodeConfigDispatchMode => '分派模式';
 
   @override
   String get nodeConfigOutputSchema => '輸出結構描述（JSON）';
@@ -25014,9 +25184,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get activityTargetNote => '筆記';
 
   @override
-  String get activityTargetOrchestration => '編排';
-
-  @override
   String get activityTargetPipelineRun => '管線執行';
 
   @override
@@ -25024,9 +25191,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get activityTargetPlan => '計畫';
-
-  @override
-  String get activityTargetPlaybook => '劇本';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -25164,15 +25328,15 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get activityUpdatedActionItem => '已更新待辦項目';
 
   @override
+  String get activityAdoptedFirstModelPick => '選取了一個模型，該模型成為工作區預設';
+
+  @override
   String adRulesCount(int count) {
     return '$count 則廣告規則';
   }
 
   @override
   String get adapter => '配接器';
-
-  @override
-  String get adapterLabel => '配接器';
 
   @override
   String get adapters => '配接器';
@@ -25191,9 +25355,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get addASuggestion => '新增建議';
-
-  @override
-  String get addAgents => '新增代理';
 
   @override
   String get addEmoji => '新增表情符號';
@@ -25275,33 +25436,46 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agents',
-      one: '1 agent',
+      other: '$count 個執行中',
+      one: '1 個執行中',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => '代理 MD 路徑';
+  String get conversationShowChildren => '顯示子對話';
+
+  @override
+  String get conversationHideChildren => '隱藏子對話';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return '$title 的選項';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return '開啟$parent';
+  }
+
+  @override
+  String get childConversationParent => '父對話';
+
+  @override
+  String get childConversationClose => '關閉';
+
+  @override
+  String get childConversationTask => '任務';
 
   @override
   String get agentName => '代理名稱';
 
   @override
-  String get agentTitle => '代理標題';
-
-  @override
-  String get agentUpdated => '代理已更新。';
-
-  @override
   String get agents => '代理';
-
-  @override
-  String get agentsMentionSection => '代理';
 
   @override
   String get usersMentionSection => '人員';
@@ -25329,9 +25503,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get all => '全部';
-
-  @override
-  String get allAgentsAlreadyInSpace => '所有代理都已在此空間中。';
 
   @override
   String get allCommits => '所有提交';
@@ -25435,9 +25606,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get attachImage => '附加圖片';
 
   @override
-  String get attachedAgents => '已附加的代理';
-
-  @override
   String get audioInput => '音訊輸入';
 
   @override
@@ -25511,9 +25679,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get chooseCodeFont => '選擇程式碼字型';
-
-  @override
-  String get chooseRunner => '選擇你的代理執行器。';
 
   @override
   String get clear => '清除';
@@ -25637,9 +25802,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get configureAgentIdentities => '設定代理身分、提示詞、技能並檢視執行紀錄。';
-
-  @override
   String get configuredLabel => '已設定。';
 
   @override
@@ -25656,14 +25818,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get contentMarkdown => '內容（Markdown）';
-
-  @override
-  String get contextWindowSize => '上下文視窗大小';
-
-  @override
-  String modelContextChip(String size) {
-    return '模型 · $size';
-  }
 
   @override
   String get continueLabel => '繼續';
@@ -25717,9 +25871,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get currentParticipants => '目前參與者';
 
   @override
-  String get customSystemPrompt => '此代理的自訂系統提示…';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -25735,14 +25886,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get delete => '刪除';
-
-  @override
-  String get deleteAgent => '刪除代理';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return '要刪除「$name」嗎？此操作無法復原。';
-  }
 
   @override
   String get deleteSpace => '刪除空間';
@@ -25793,9 +25936,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get detectedRunners => '已偵測的執行器';
-
-  @override
-  String get detectingAdapters => '正在偵測轉接器…';
 
   @override
   String get detectingInputDevices => '正在偵測輸入裝置…';
@@ -25899,13 +26039,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get egSamuelAlev => '例如 SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => '例如 Software Architect';
-
-  @override
   String get egTheVerge => '例如 The Verge';
-
-  @override
-  String get egTokenLimit => '例如 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -25966,16 +26100,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get enabled => '已啟用';
 
   @override
-  String errorCreatingAgent(String error) {
-    return '建立代理時發生錯誤：$error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return '刪除代理時發生錯誤：$error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return '錯誤：$error';
   }
@@ -26014,11 +26138,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get failedToLoad => '載入失敗';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return '載入代理失敗：$error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -26089,9 +26208,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get filesMentionSection => '檔案';
-
-  @override
-  String get filterAgents => '篩選代理...';
 
   @override
   String get filterFilesHint => '篩選檔案…';
@@ -26268,9 +26384,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get invite => '邀請';
 
   @override
-  String get inviteAgent => '邀請代理';
-
-  @override
   String get isolateAgentExecution => '隔離代理執行。';
 
   @override
@@ -26287,9 +26400,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get keybindingFocusSearch => '聚焦搜尋';
-
-  @override
-  String get keybindingNewAgent => '新增代理';
 
   @override
   String get keybindingNewWorkspace => '新增工作區';
@@ -26388,13 +26498,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get level => '等級';
 
   @override
-  String get loadingAgents => '正在載入代理…';
-
-  @override
   String get loadingModels => '正在載入模型…';
-
-  @override
-  String get loadingProviders => '正在載入提供者…';
 
   @override
   String get logLevel => '日誌層級';
@@ -26436,9 +26540,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get memoryDataHint => '代理運作時，事實與政策會顯示於此。';
 
   @override
-  String get memoryLabel => '記憶';
-
-  @override
   String get merge => '合併';
 
   @override
@@ -26446,6 +26547,213 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get messagePlaceholder => '訊息…（@ 提及，/ 指令）';
+
+  @override
+  String get runSettingsDialogTitle => '模型與推理力度';
+
+  @override
+  String get runSettingsSearchHint => '搜尋模型';
+
+  @override
+  String get runSettingsUseDefault => '使用工作區預設';
+
+  @override
+  String get runSettingsNoDefault => '工作區未設定預設';
+
+  @override
+  String get runSettingsNoModels => '沒有可用的模型。請在設定中連接供應商。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return '$model 的推理力度';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model，$lane';
+  }
+
+  @override
+  String get runSettingsChoose => '選擇模型';
+
+  @override
+  String get composerProviderSignInChip => '登入供應商';
+
+  @override
+  String get composerProviderMissingChip => '沒有可用的模型';
+
+  @override
+  String get composerProviderNoticeOwner => '此工作區暫時無法執行任何模型。請登入模型供應商，以便與代理對話。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作區暫時無法執行任何模型。請伺服器擁有者登入模型供應商，以便你與代理對話。';
+
+  @override
+  String get composerProviderNoticeAction => '開啟模型供應商';
+
+  @override
+  String get composerProviderSendBlocked => '此工作區無法執行任何模型';
+
+  @override
+  String get composerModelsUnknownNotice => '無法讀取此工作區可執行的模型清單。你仍可傳送訊息。';
+
+  @override
+  String get composerProviderCheckAgain => '再次檢查';
+
+  @override
+  String get runSettingsModelsUnreadable => '剛才無法讀取模型供應商，因此無法列出任何模型。請再試一次。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '無法讀取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。更改模型與推理力度';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return '模型：$model，推理力度：$effort。更改模型與推理力度';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label（工作區預設）';
+  }
+
+  @override
+  String get refusalConversationArchived => '此對話已封存。請取消封存，以再次啟動其代理。';
+
+  @override
+  String get refusalSpaceArchived => '此空間已封存。請取消封存，以再次啟動其代理。';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      '此模型現已成為工作區預設。請前往 設定 → 工作區 → 模型 變更。';
+
+  @override
+  String get childStateHeld => '已保留';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get runSettingsMissing => '請先為此對話選擇模型';
+
+  @override
+  String get refusalAgentDepthExceeded => '已達最深層級的子對話不能再開始另一個。';
+
+  @override
+  String get refusalAgentRosterFull => '此對話已達可容納的子對話數量上限。請先關閉一個。';
+
+  @override
+  String get refusalAgentMessageTooLong => '該訊息太長，無法傳送給代理。';
+
+  @override
+  String get refusalAgentRateLimited => '短時間內發送給該代理的訊息過多。請稍候再試。';
+
+  @override
+  String get refusalAgentReplyCycle => '這些代理已在互相等待。';
+
+  @override
+  String get refusalAgentBadReply => '此回覆與任何未回答的問題都不符。';
+
+  @override
+  String get refusalAgentQuestionAnswered => '此問題已有答案。';
+
+  @override
+  String get refusalAgentTitleTaken => '此處的另一個子對話已使用該標題。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子對話的標題須為 1 至 80 個字元，且不能是 parent、all 或 you。';
+
+  @override
+  String get refusalAgentUnknownTitle => '此處沒有子對話使用該標題。';
+
+  @override
+  String get refusalAgentChildClosed => '該子對話已關閉，不再接收訊息。';
+
+  @override
+  String get refusalConversationNotChild => '只有子對話可以用這種方式停止或關閉。';
+
+  @override
+  String get refusalConversationChildMode => '無法變更子對話的模式。';
+
+  @override
+  String get refusalConversationChildTarget => '無法在此使用子對話。請選擇它所屬的對話。';
+
+  @override
+  String get refusalConversationChildArchive => '子對話會隨所屬對話一併封存。請改為關閉它。';
+
+  @override
+  String get refusalPlanAlreadyDecided => '此計畫已獲批准、被拒絕或已被取代。';
+
+  @override
+  String get refusalPipelineRunNotYours => '只有此執行所代表的人可以變更。';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return '新上限必須高於目前上限及已花費金額，且最多為 $ceiling。';
+  }
+
+  @override
+  String get refusalPipelineCapChanged => '已有其他人先調高上限。請查看新上限後再試一次。';
+
+  @override
+  String get refusalWorkspaceSettingReserved => '伺服器保留此設定，無法在此變更。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此對話及其子對話已發送一輪所允許的訊息數量上限。請待主對話的下一輪開始後再試。';
+
+  @override
+  String get refusalAgentBusBusy => '此對話及其子對話目前忙碌中。請稍後再試。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作區已無法執行該模型。請選擇其他模型後再試。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作區預設模型無法在此伺服器上執行。請為此對話選擇一個模型，或在 設定 → 工作區 → 模型 中變更預設值。';
+
+  @override
+  String get refusalModelOverrideInvalid => '伺服器無法識別此模型。請從清單中選擇模型。';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid => '此預算無效。請檢查每月上限和警告門檻。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作區無法執行該檢查器模型。請選擇其他檢查器。';
+
+  @override
+  String get refusalConversationChildFork => '無法分支子對話。請改為分支其主對話。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有此代理所代表的人或工作區管理員可以回覆此請求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '此類動作每次都會詢問，規則無法允許。';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap 是執行可設定的最高上限。';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted => '此工單已透過 AI 開始處理。';
+
+  @override
+  String get refusalTicketClosed => '已關閉的工單無法透過 AI 開始處理。';
+
+  @override
+  String get refusalTicketSpaceMissing => '此工單沒有可開始對話的空間。';
 
   @override
   String get navConversations => '空間';
@@ -26489,9 +26797,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get name => '名稱';
-
-  @override
-  String get nameAndTitleRequired => '名稱與職稱為必填。';
 
   @override
   String get nameAndUrlRequired => '名稱與 URL 為必填';
@@ -26552,9 +26857,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get noActiveWorkspaceGithub => '沒有含 GitHub repo 的作用中工作區。';
 
   @override
-  String get noAgents => '沒有代理';
-
-  @override
   String get noArticlesYet => '尚無文章';
 
   @override
@@ -26594,9 +26896,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get noMessagesYet => '尚無訊息';
 
   @override
-  String get noModelsAdvertised => '此外掛未公開任何模型。';
-
-  @override
   String get noOpenPullRequests => '沒有未結案的 pull request';
 
   @override
@@ -26619,9 +26918,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get noWorkingMemory => '尚無工作記憶備註。';
-
-  @override
-  String get noneAllRoles => '無（所有角色）';
 
   @override
   String get notAvailable => '無法使用';
@@ -26926,9 +27222,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get openStatus => '開啟';
 
   @override
-  String get optionalPersonaDescription => '選填人設說明';
-
-  @override
   String get otherLabel => '其他';
 
   @override
@@ -26951,9 +27244,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get pasteValueHere => '在此貼上值';
-
-  @override
-  String get persona => '人設';
 
   @override
   String get policies => '政策';
@@ -27248,9 +27538,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get repoNoAccessBadge => '無權限';
 
   @override
-  String get reportsTo => '直屬主管';
-
-  @override
   String reposCount(int count) {
     return '存放庫 ($count)';
   }
@@ -27297,9 +27584,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get requestedChanges => '請求的變更';
-
-  @override
-  String get requiredRoleOptional => '必要角色（選填）';
 
   @override
   String get requirements => '需求';
@@ -27361,9 +27645,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get runs => '執行';
-
-  @override
-  String get runsLabel => '執行';
 
   @override
   String get sandboxBackendNativeLabel => '原生沙盒';
@@ -27446,9 +27727,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get searchInDiffHint => '在 diff 中搜尋…';
 
   @override
-  String get searchOrTypeModel => '搜尋或輸入模型名稱…';
-
-  @override
   String get searchPlaceholder => '搜尋…';
 
   @override
@@ -27466,25 +27744,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get selectAdapter => '選擇介面卡';
-
-  @override
-  String get selectAdapterFirst => '請先選擇介面卡';
-
-  @override
-  String get selectAgentToReportTo => '選擇要回報的代理…';
-
-  @override
-  String get selectAnAgent => '選擇代理';
-
-  @override
   String get selectConversation => '選擇對話';
 
   @override
   String get selectLabel => '選擇';
-
-  @override
-  String get selectRunner => '選擇執行器';
 
   @override
   String get semanticSearch => '語意搜尋';
@@ -27536,6 +27799,17 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get skillsSourcesTab => '來源';
+
+  @override
+  String get skillsGroupWorkspace => '工作區';
+
+  @override
+  String get skillsGroupRepositories => '存放庫';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return '此技能隨 $repo 提供，因此只能在該處更改。此工作區的每個執行都可使用它。';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -27680,11 +27954,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
       '此技能已被掃描器隔離。安裝它會在你的機器上執行程式碼。只有在信任來源且已檢視發現項目時才繼續。';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return '已隔離並自代理分離：$agents';
-  }
-
-  @override
   String get skillNotScanned => '尚未掃描';
 
   @override
@@ -27784,9 +28053,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get onboardingStepSandbox => '沙箱';
 
   @override
-  String get onboardingStepAdapter => '介面卡';
-
-  @override
   String get onboardingStepVoice => '語音';
 
   @override
@@ -27794,9 +28060,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get stopped => '已停止';
-
-  @override
-  String get strictIdentityCheck => '嚴格身分檢查';
 
   @override
   String get success => '成功';
@@ -27821,9 +28084,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get systemPrompt => '系統提示';
-
-  @override
-  String get systemPromptLabel => '系統提示';
 
   @override
   String get talkToControlCenter => '與 Control Center 對話。';
@@ -27886,9 +28146,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get unknownAuthor => '未知';
-
-  @override
-  String get unnamedAgent => '未命名代理';
 
   @override
   String get updateLabel => '更新';
@@ -28007,6 +28264,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get meetingTemplateInstructionsHint => 'AI 應如何組織並強調這些筆記？';
 
   @override
+  String get agentAssistant => '助理';
+
+  @override
   String get workingMemory => '工作記憶';
 
   @override
@@ -28019,7 +28279,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get workspaces => '工作區';
 
   @override
-  String get writePrivateNotes => '寫下私人筆記、觀察、計畫…';
+  String get conversationWorkingMemoryHint => '此對話的執行在回合之間保留的筆記、觀察與計劃…';
 
   @override
   String get writeSkillContent => '在此撰寫你的技能內容（Markdown）…';
@@ -28390,6 +28650,21 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunSettingsMaxParallelInvalid => '請輸入大於等於 1 的整數，或留空表示不限。';
 
   @override
+  String get pipelineRunSettingsCostCap => '每次執行的費用上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => '無上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      '以美元計。執行達到上限後會處於已保留狀態，直至有人調高上限。留空表示無上限。';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return '請輸入大於零且不超過 $ceiling 的金額，或留空。';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => '輸入';
 
   @override
@@ -28626,135 +28901,13 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get teamsTitle => '團隊';
-
-  @override
-  String get teamsAddTeam => '新增團隊';
-
-  @override
-  String get teamsLoadError => '無法載入團隊';
-
-  @override
-  String get teamsEmptyTitle => '尚無團隊';
-
-  @override
-  String get teamsEmptyDescription => '將代理分組為團隊，指派給團隊的工作會經由負責分派的隊長處理。';
-
-  @override
-  String get teamCreateTitle => '新團隊';
-
-  @override
-  String get teamEditTitle => '編輯團隊';
-
-  @override
-  String get teamNameLabel => '團隊名稱';
-
-  @override
-  String get teamNameHint => '例如前端';
-
-  @override
-  String get teamDescriptionLabel => '描述';
-
-  @override
-  String get teamDescriptionHint => '此團隊負責什麼';
-
-  @override
-  String get teamLeaderLabel => '隊長';
-
-  @override
-  String get teamLeaderHelp => '接收團隊指派工作並分派給最適合成員的協調者。';
-
-  @override
-  String get teamNoLeader => '沒有隊長';
-
-  @override
-  String get teamInstructionsLabel => '運作指示';
-
-  @override
-  String get teamInstructionsHelp => '附加於隊長的簡報之後—團隊慣例、升級規則、語氣。';
-
-  @override
-  String get teamInstructionsHint => '選填';
-
-  @override
-  String get teamSaved => '團隊已儲存';
-
-  @override
-  String get teamMembersError => '無法載入成員';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 位成員',
-      one: '1 位成員',
-      zero: '沒有成員',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => '新增成員';
-
-  @override
-  String get teamAddMemberTitle => '新增成員';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '新增 $count 位',
-      one: '新增 1 位',
-      zero: '新增',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => '所有代理都已在這個團隊中。';
-
-  @override
-  String get teamRemoveMember => '從團隊中移除';
-
-  @override
-  String get teamLeaderBadge => '隊長';
-
-  @override
-  String get teamUnknownAgent => '未知代理';
-
-  @override
-  String get teamMembersEmpty => '尚無成員';
-
-  @override
-  String get teamMembersEmptyDescription => '新增代理，讓隊長有對象可以分派工作。';
-
-  @override
-  String get teamSelectPrompt => '選擇團隊';
-
-  @override
-  String get teamSelectPromptDescription => '從清單中選擇團隊，或建立新的。';
-
-  @override
-  String get teamDeleteTitle => '刪除團隊？';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name 將被刪除。其代理不受影響。';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => '已有隊長';
-
-  @override
   String get pipelinesNav => '管線';
 
   @override
   String get pipelinesTitle => '管線';
 
   @override
-  String get pipelinesSubtitle => '以拖放方式編輯用來編排代理的管線。';
+  String get pipelinesSubtitle => '以拖放方式編輯可串連代理執行、檢查與批准的管線。';
 
   @override
   String get pipelinesNew => '新增管線';
@@ -28839,9 +28992,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineAddTrigger => '新增觸發器';
 
   @override
-  String get pipelineOnEvent => '於事件發生時';
-
-  @override
   String get nodeConfigTitle => '節點設定';
 
   @override
@@ -28873,7 +29023,222 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get nodeConfigCallInputValue => '值';
 
   @override
-  String get nodeSectionTask => '代理與提示';
+  String get pipelineNodeSectionPrompt => '提示';
+
+  @override
+  String get pipelineAgentsSection => '代理';
+
+  @override
+  String get pipelineAgentsNoneLinked => '未連結任何代理節點。從代理節點的連接埠拖曳至此節點的底部邊緣即可連結。';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return '執行時使用：$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault => '工作區預設模型';
+
+  @override
+  String get pipelineAgentModelUnsetDefault => '工作區預設模型';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => '連結代理的模型';
+
+  @override
+  String get pipelineAgentSkillsAllShort => '所有技能';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項技能',
+      one: '1 項技能',
+      zero: '無技能',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => '在此定義';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      '疊加在連結的代理節點之上：其提示排在他們之後，其模型優先，其技能會加入他們的技能中。';
+
+  @override
+  String get pipelineAgentsNotAnAgent => '不是此管線的代理節點';
+
+  @override
+  String get pipelineAgentsMoveUp => '上移';
+
+  @override
+  String get pipelineAgentsMoveDown => '下移';
+
+  @override
+  String get pipelineAgentsOpen => '顯示節點';
+
+  @override
+  String get pipelineAgentsUnlink => '取消連結';
+
+  @override
+  String get pipelineAgentNodeTitle => '代理';
+
+  @override
+  String get pipelineAgentEyebrow => '代理';
+
+  @override
+  String get pipelineAgentDragToLink => '拖曳至節點以連結此代理';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return '代理節點 $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => '已連結至';
+
+  @override
+  String get pipelineAgentUsedByNone => '尚無節點執行此代理。';
+
+  @override
+  String get pipelineAgentName => '名稱';
+
+  @override
+  String get pipelineAgentNameHint => '審查員';
+
+  @override
+  String get pipelineAgentPrompt => '指示';
+
+  @override
+  String get pipelineAgentPromptHelp => '此代理是誰，以及它如何運作。它會排在每個執行它的節點提示之前。';
+
+  @override
+  String get pipelineAgentPromptHint => '你負責審查拉取請求的正確性與安全性。';
+
+  @override
+  String get pipelineAgentModel => '模型';
+
+  @override
+  String get pipelineAgentSkills => '技能';
+
+  @override
+  String get pipelineAgentSkillsAll => '提供所有技能';
+
+  @override
+  String get pipelineAgentSkillsAllHelp => '包括日後新增的技能。';
+
+  @override
+  String get pipelineAgentSkillsSearch => '搜尋技能';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已選 $selectedString／$totalString 項',
+      one: '已選 $selectedString／1 項',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => '全選';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => '取消全選';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => '工作區';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty => '此工作區尚未安裝任何技能。';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => '已不再提供';
+
+  @override
+  String get pipelineIssueAgentMissing => '此節點會執行代理，但未指定任何代理。請連結一個代理節點，或在此定義。';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return '連結的「$name」不是此管線的代理節點。';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty => '此代理節點未定義任何內容。請為其加入指示、模型或技能。';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked => '沒有節點執行此代理。請將其連結至執行代理的節點，或將其移除。';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced => '此節點不執行代理，因此無法連結或定義代理。';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      '代理節點永遠不會在流程中執行。請將其連接至節點的代理輸入，而非直接接線。';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '「$ref」不是有效的技能參照。';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete => '請同時選取模型及其供應商。';
+
+  @override
+  String get pipelineIssueError => '錯誤';
+
+  @override
+  String get pipelineIssueWarning => '警告';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個節點需要修正',
+      one: '1 個節點需要修正',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個節點需要檢查',
+      one: '1 個節點需要檢查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref（不可用）';
+  }
+
+  @override
+  String get modelFieldLabel => '模型';
 
   @override
   String get nodeSectionGoal => '預算與約定';
@@ -28958,12 +29323,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get nodeConfigLoopItemHelp => '每個項目在提示範本中的名稱，以雙大括號預留位置表示。留空則使用 item。';
-
-  @override
-  String get nodeConfigAgent => '代理';
-
-  @override
-  String get nodeConfigAgentHint => '選擇代理…';
 
   @override
   String get nodeConfigInputKeys => '輸入鍵（以逗號分隔）';
@@ -29341,7 +29700,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get connectGitHubAndTicketing =>
-      '連接程式碼託管平台，讓 Control Center 能讀取你的 pull request、issue 與審查。也可以選擇連接工單供應商。憑證由你的伺服器保管，絕不會存放在這台機器上。';
+      '連接程式碼託管平台，讓 Control Center 能讀取你的 pull request、issue 與審查。憑證由你的伺服器保管，絕不會存放在這台機器上。';
 
   @override
   String get triggerEventTicketAssigned => '工單已指派';
@@ -29420,7 +29779,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get triggerTicketCancelledHelp => '工單被取消，不會繼續。';
 
   @override
-  String get triggerBudgetCrossedHelp => '工作區或智慧體的支出上限被突破。';
+  String get triggerBudgetCrossedHelp => '工作區的支出上限被突破。';
 
   @override
   String get triggerTicketAssignedHelp => '工單被指派給人員、智慧體或團隊。';
@@ -29604,12 +29963,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get assignTo => '指派給…';
 
   @override
-  String get sectionMembers => '成員';
-
-  @override
-  String get sectionAgents => '代理';
-
-  @override
   String get notificationsTitle => '通知';
 
   @override
@@ -29634,9 +29987,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get markAllRead => '全部標示為已讀';
-
-  @override
-  String get teamsNav => '團隊';
 
   @override
   String get noWorkspace => '沒有工作區';
@@ -30277,35 +30627,25 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get manageWorkspacesSubtitle => '重新命名工作區並變更其標記—從左側選擇一個來編輯。';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個工作區',
-      one: '1 個工作區',
-      zero: '沒有工作區',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
-      other: '$repos 個儲存庫',
-      one: '1 個儲存庫',
-      zero: '沒有儲存庫',
+      other: '$repos 個存放庫',
+      one: '1 個存放庫',
+      zero: '沒有存放庫',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents 個代理',
-      one: '1 個代理',
-      zero: '0 個代理',
+      other: '$members 位成員',
+      one: '1 位成員',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => '成員';
 
   @override
   String get identity => '身分';
@@ -31055,59 +31395,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get orchestrate => '編排';
 
   @override
-  String get orchestrationUnavailable => '編排功能無法使用';
-
-  @override
-  String get orchestrationApprove => '核准計畫';
-
-  @override
-  String get orchestrationReject => '拒絕';
-
-  @override
-  String get orchestrationCancel => '取消編排';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count 個角色—$hires 個新進';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count 個子工單';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return '預估成本：\$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total 個子工單完成';
-  }
-
-  @override
-  String get orchestrationStatusProposed => '已提出';
-
-  @override
-  String get orchestrationStatusApproved => '已核准';
-
-  @override
-  String get orchestrationStatusExecuting => '執行中';
-
-  @override
-  String get orchestrationStatusSynthesizing => '彙整中';
-
-  @override
-  String get orchestrationStatusCompleted => '已完成';
-
-  @override
-  String get orchestrationStatusFailed => '已失敗';
-
-  @override
-  String get orchestrationStatusCancelled => '已取消';
-
-  @override
   String get messageFailed => '執行失敗';
 
   @override
@@ -31120,12 +31407,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String replyingTo(String name) {
     return '回覆 $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => '靜音逾時（分鐘）';
-
-  @override
-  String get silenceTimeoutHint => '例如 15—超過這段時間沒有輸出即終止執行';
 
   @override
   String get transcriptThinking => '思考中…';
@@ -31374,7 +31655,31 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get generalTodosEmpty => '尚無待辦事項';
 
   @override
-  String get generalAgentsEmpty => '沒有執行中的代理';
+  String agentsPanelStopChild(String title) {
+    return '停止$title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => '問題';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '進度';
+
+  @override
+  String get agentMessageKindReport => '報告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '由 $from 發送給 $to 的訊息';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return '開啟$title';
+  }
 
   @override
   String get generalTerminalsEmpty => '沒有開啟的終端機';
@@ -31788,7 +32093,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get feedbackNotHelpful => '這沒有幫助';
 
   @override
-  String get modeChat => '聊天';
+  String get modeAgent => '代理';
 
   @override
   String get modePlan => '規劃';
@@ -31798,6 +32103,18 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get modeOrchestrate => '編排';
+
+  @override
+  String get modeAgentDescription => '親自處理任務：閱讀、編輯檔案並執行指令。';
+
+  @override
+  String get modePlanDescription => '閱讀並提出計畫供你批准。在你批准前不作任何變更。';
+
+  @override
+  String get modeReviewDescription => '檢閱工作並回報發現的問題。不作任何變更。';
+
+  @override
+  String get modeOrchestrateDescription => '將工作委派給子對話並加以監督。本身不能編輯檔案或執行指令。';
 
   @override
   String get editorTheme => '編輯器主題';
@@ -32107,9 +32424,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get agentFinished => '代理已完成';
 
   @override
-  String get harnessConnectProviderForModels => '連接供應商以查看模型。';
-
-  @override
   String get providerSignOut => '登出';
 
   @override
@@ -32213,12 +32527,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String providerLoginDialogTitle(String provider) {
     return '登入 $provider';
   }
-
-  @override
-  String get providerLabel => '供應商';
-
-  @override
-  String get selectProviderToLogin => '選擇要登入的供應商';
 
   @override
   String providerLoginFailed(String error) {
@@ -32809,239 +33117,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => '計畫';
-
-  @override
-  String get plansSubtitle => '進行中的計畫、計畫文件與 playbook';
-
-  @override
-  String get plansActiveSection => '進行中的計畫';
-
-  @override
-  String get plansDocumentsSection => '計畫文件';
-
-  @override
-  String get plansPlaybooksSection => 'Playbook';
-
-  @override
-  String get plansNoActive => '尚無進行中的計畫。';
-
-  @override
-  String get plansNoDocuments => '尚無計畫文件。';
-
-  @override
-  String get plansNoPlaybooks => '尚無 playbook。';
-
-  @override
-  String get planNotFound => '找不到計畫。';
-
-  @override
-  String get planOpenInStudio => '開啟';
-
-  @override
-  String get planNodeTitle => '標題';
-
-  @override
-  String get planNodeDescription => '描述';
-
-  @override
-  String get planNodeDescriptionHint => '此步驟應該做什麼…';
-
-  @override
-  String get planNodeApplyDescription => '套用';
-
-  @override
-  String get planNodeRole => '角色';
-
-  @override
-  String get planNodeDependencies => '相依於';
-
-  @override
-  String get planNodeDependenciesHint => '新增相依項';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個相依項',
-      one: '1 個相依項',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies => '沒有相依項，因此計畫一開始就會執行';
-
-  @override
-  String get planNodeOutputSchema => '輸出結構描述 (JSON)';
-
-  @override
-  String get planNodeEstimate => '預估';
-
-  @override
-  String get planNodeProvenance => '出處';
-
-  @override
-  String get planNodeAlreadyExecuted => '已執行——編輯會從此處分叉出計畫的新版本。';
-
-  @override
-  String get planNewNodeTitle => '新步驟';
-
-  @override
-  String get planEstimateNoHistory => '尚無歷史紀錄';
-
-  @override
-  String get planEstimateBlastUnknown => '影響範圍：未知';
-
-  @override
-  String get planEstimatePartial => '部分';
-
-  @override
-  String get planEstimateAction => '預估';
-
-  @override
-  String planEstimateDuration(String range) {
-    return '所需時間 $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return '影響範圍：$files 個檔案、$symbols 個符號';
-  }
-
-  @override
-  String get planApprove => '核准計畫';
-
-  @override
-  String get planApproveSelectedNodes => '核准所選';
-
-  @override
   String get planReject => '拒絕';
-
-  @override
-  String get planCancel => '取消執行';
-
-  @override
-  String get planContinueNode => '繼續節點';
-
-  @override
-  String get planTotalNotEstimated => '尚未預估';
-
-  @override
-  String get planBudgetExceeded => '已超出預算';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return '預算 ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => '版本';
-
-  @override
-  String get planNoRevisions => '尚無修訂版本。';
-
-  @override
-  String get planDiffIdentical => '沒有變更。';
-
-  @override
-  String get planDiffGoalChanged => '目標已變更';
-
-  @override
-  String get planDiffBudgetChanged => '預算已變更';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'v$fromRev 到 v$toRev 之間的變更';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return '已新增 $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return '已移除 $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return '已變更 $node：$fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return '已新增邊：$edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return '已移除邊：$edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return '已新增角色：$role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return '已移除角色：$role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return '角色已重新指派：$role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return '計畫已重新規劃：你核准的是 v$approved，現在是 v$current。請在它繼續之前檢閱差異。';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return '實際成本：\$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => '執行';
-
-  @override
-  String get planPlaybookDelete => '刪除 playbook';
-
-  @override
-  String get planPlaybookProposed => '已提出計畫——請在 Plan Studio 核准。';
-
-  @override
-  String get planPlaybookAnchorTicket => '錨定工單';
-
-  @override
-  String get planPlaybookPickTicket => '選擇一張工單…';
-
-  @override
-  String get planPlaybookProposeRun => '提出計畫';
-
-  @override
-  String get planPlaybookRepoHint => '儲存庫 id';
-
-  @override
-  String get planPlaybookAgentHint => '代理 id';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return '執行 $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count 個參數';
-  }
 
   @override
   String get recentLabel => '最近';
@@ -33060,12 +33136,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get keybindingCheatSheet => '鍵盤快速鍵';
-
-  @override
-  String get runPlaybookLabel => '執行 playbook';
-
-  @override
-  String get playbooksLabel => 'Playbook';
 
   @override
   String get keybindingUndo => '復原';
@@ -33909,9 +33979,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get planApproveAndRun => '核准並執行';
 
   @override
-  String get planStatusDraft => '草稿';
-
-  @override
   String get planStatusProposed => '計畫';
 
   @override
@@ -33926,6 +33993,35 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String planRevisionLabel(int revision) {
     return '修訂版 $revision';
+  }
+
+  @override
+  String get planOpen => '開啟計畫';
+
+  @override
+  String get planTabTitle => '計畫';
+
+  @override
+  String get planRefineTitle => '調整計畫';
+
+  @override
+  String get planRefineHint => '應該改動什麼？';
+
+  @override
+  String get planRejectTitle => '拒絕計畫';
+
+  @override
+  String get planRejectReasonHint => '原因為何？（選填）';
+
+  @override
+  String get planStepsHeading => '步驟';
+
+  @override
+  String get planClarificationsHeading => '釐清事項';
+
+  @override
+  String planDependsOn(String steps) {
+    return '依賴$steps';
   }
 
   @override
@@ -33958,6 +34054,168 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get artifactsTabLabel => '成品';
+
+  @override
+  String get ideTabMemory => '記憶';
+
+  @override
+  String get spaceMemoryEmptyTitle => '此空間尚無記憶';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      '此空間中的每個執行在開始前都會讀取其記憶。請寫下決定、慣例及事物所在位置，並附加重要的工單與文件。';
+
+  @override
+  String get spaceMemoryEmptyReadOnly => '此空間中的每個執行在開始前都會讀取其記憶。目前尚無人撰寫。';
+
+  @override
+  String get spaceMemoryWrite => '撰寫記憶';
+
+  @override
+  String get spaceMemoryEdit => '編輯';
+
+  @override
+  String get spaceMemoryEditorHint => '決定、慣例、事物所在位置、未解問題…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return '$name 於 $time 更新';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString / $limitString 個字元',
+      one: '$countString / 1 個字元',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other: '超出上限 $overString 個字元。請保持記憶精簡，較長的內容請附加文件。',
+      one: '超出上限 1 個字元。請保持記憶精簡，較長的內容請附加文件。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly => '你可以閱讀此記憶，但無法更改。';
+
+  @override
+  String get spaceMemoryConflictTitle => '記憶在你編輯時已被更改';
+
+  @override
+  String get spaceMemoryConflictBody => '請比較已儲存版本與你的草稿，然後載入已儲存版本，或將你的草稿儲存覆蓋其上。';
+
+  @override
+  String get spaceMemoryConflictLatest => '已儲存版本';
+
+  @override
+  String get spaceMemoryConflictDraft => '你的草稿';
+
+  @override
+  String get spaceMemoryConflictReload => '載入已儲存版本';
+
+  @override
+  String get spaceMemoryConflictOverwrite => '將我的草稿儲存覆蓋';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => '已附加';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString / $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty => '附加每個此空間的執行都應了解的工單與文件。';
+
+  @override
+  String get spaceMemoryAttach => '附加';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '此記憶最多可附加 $limitString 項。請先移除一項才能附加另一項。',
+      one: '此記憶最多可附加 1 項。請先移除該項才能附加另一項。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => '你無權閱讀';
+
+  @override
+  String get spaceMemoryAttachmentMissing => '已刪除或在垃圾桶中';
+
+  @override
+  String get spaceMemoryKindTicket => '工單';
+
+  @override
+  String get spaceMemoryKindDocument => '文件';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => '附加至空間記憶';
+
+  @override
+  String get spaceMemoryPickerSearch => '搜尋工單與文件';
+
+  @override
+  String get spaceMemoryPickerTickets => '工單';
+
+  @override
+  String get spaceMemoryPickerDocuments => '文件';
+
+  @override
+  String get spaceMemoryPickerNoMatches => '找不到符合項目';
+
+  @override
+  String get spaceMemoryPickerAttached => '已附加';
+
+  @override
+  String get spaceMemoryRefusalConflict => '記憶在你開啟後已被更改。請載入已儲存版本後再試一次。';
+
+  @override
+  String get spaceMemoryRefusalTooLong => '記憶過長。請保持精簡，較長的內容請附加文件。';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull => '此記憶已達附加數量上限。請先移除一項。';
 
   @override
   String get artifactsEmptyTitle => '尚無成品';
@@ -34230,9 +34488,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get obsAddFilter => '新增篩選器';
 
   @override
-  String get obsFilterAgent => '代理';
-
-  @override
   String get obsFilterModel => '模型';
 
   @override
@@ -34283,12 +34538,27 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get obsAgentsTitle => '代理';
 
   @override
-  String obsShowAllAgents(int count) {
-    return '顯示全部 $count 個代理';
+  String get obsShowFewerConversations => '顯示較少';
+
+  @override
+  String get obsConversationsTitle => '對話';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '顯示全部 $count 個對話',
+      one: '顯示 1 個對話',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => '顯示較少';
+  String get obsColConversation => '對話';
+
+  @override
+  String get obsFilterConversation => '對話';
 
   @override
   String get obsRunsTitle => '執行';
@@ -34342,9 +34612,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get obsStatusError => '錯誤';
 
   @override
-  String get obsRosterLoadError => '無法載入代理名冊。';
-
-  @override
   String get obsRosterEmpty => '尚無代理';
 
   @override
@@ -34370,11 +34637,8 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get obsRoleSubagents => '子代理';
 
   @override
-  String get obsRoleAdvisor => '顧問';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return '主代理：$main · 子代理：$sub · 顧問：$advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return '主要：$main · 子代理：$sub';
   }
 
   @override
@@ -34699,12 +34963,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get obsAgentStatusIdle => '閒置';
-
-  @override
-  String get obsAgentStatusParked => '已停駐';
-
-  @override
-  String get obsAgentStatusAborted => '已中止';
 
   @override
   String get obsAgentKindSub => '子';
@@ -35226,6 +35484,11 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get reviewFindingResolveHint => '將此發現項標記為已修正。它將不再計入此檢閱。';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return '審查員 $number';
+  }
+
+  @override
   String get reviewFindingDismiss => '忽略';
 
   @override
@@ -35310,6 +35573,79 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get settingsWorkspaceAdminOnly => '只有工作區管理員能變更這些設定。';
+
+  @override
+  String get settingsModelsTitle => '模型';
+
+  @override
+  String get settingsModelsDescription => '執行未指定模型時所採用的模型與推理力度，以及短任務所用的模型。';
+
+  @override
+  String get settingsModelsDefaultTitle => '預設模型';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      '未指定模型的對話、管線節點與排程都會以此模型執行。對話可隨時更改。';
+
+  @override
+  String get settingsModelsDefaultUnset => '未設定';
+
+  @override
+  String get settingsModelsDefaultMissing => '若未設定預設，未指定模型的執行會被拒絕，直至有人選定模型為止。';
+
+  @override
+  String get settingsModelsSmallTaskTitle => '短任務模型';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      '標題、摘要及其他短任務會使用此模型。「自動」會從預設模型的供應商中挑選一個快速模型。';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => '自動';
+
+  @override
+  String get workspaceBudgetTitle => '每月預算';
+
+  @override
+  String get workspaceBudgetDescription => '此工作區的執行在一個曆月內最多可花費的金額，以 UTC 計算。';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '本月已花費 $spent，上限為 $limit（$percent%）';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '本月已花費 $spent。未設定上限。';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => '每月上限';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return '請輸入大於零且不超過 $max 的金額。';
+  }
+
+  @override
+  String get workspaceBudgetSave => '儲存上限';
+
+  @override
+  String get workspaceBudgetRemove => '移除上限';
+
+  @override
+  String get workspaceBudgetHardStopTitle => '達到上限時暫停無人值守的執行';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      '當本月花費達到上限時，無人輸入即會啟動的執行（排程、目標、拉取請求回覆、子對話的報告）會等待最多 7 天，直至上限調高或進入下個月；代理也不能開始子對話。已在進行的執行會完成，而人員發送的訊息仍會啟動執行。關閉時，達到上限只會記錄警告。';
+
+  @override
+  String get workspaceBudgetBlockedTitle => '已達每月上限';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      '無人啟動的執行正在等待，代理也不能開始子對話。提高或移除上限即可放行，或等到下個月。';
 
   @override
   String get chatMyAccountsTitle => '已連結的聊天帳戶';
@@ -35513,6 +35849,42 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get audioDevicesSection => '音訊裝置';
 
   @override
+  String get inputProfileSection => '輸入設定';
+
+  @override
+  String get inputProfileVoiceIsolation => '人聲隔離';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      '突出你的聲音。在聽寫和會議轉寫前，會調低你身邊的音樂、影片和其他聲音。';
+
+  @override
+  String get inputProfileStudio => '錄音室';
+
+  @override
+  String get inputProfileStudioHint =>
+      '麥克風收到的原始聲音，不作任何處理。適合安靜環境，或麥克風本身已能自行消除雜音的情況。';
+
+  @override
+  String get inputProfileCustom => '自訂';
+
+  @override
+  String get inputProfileCustomHint => '自行選擇處理方式。';
+
+  @override
+  String get inputProfileEchoCancellation => '回音消除';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      '從麥克風中濾除這部電腦正在播放的聲音，避免影片或通話內容被記錄成你的說話。';
+
+  @override
+  String get inputProfileNoiseSuppression => '噪音抑制';
+
+  @override
+  String get inputProfileNoiseSuppressionHint => '在轉寫前減低非人聲的聲音。';
+
+  @override
   String get voiceInputBehaviorSection => '聽寫與會議';
 
   @override
@@ -35572,9 +35944,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get selectAgents => '選擇代理';
-
-  @override
   String get newConversation => '新對話';
 
   @override
@@ -35586,9 +35955,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String get contentSynthesizerUnavailable =>
       'Content synthesizer 代理不存在，或沒有可用的執行器';
-
-  @override
-  String get conversationNeedsAgent => '使用 @ 提及一個代理以開始這段對話';
 
   @override
   String get conversationTitleGenerate => '產生';
@@ -35723,7 +36089,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get contextSegmentDeferredTools => '隨需載入的工具';
 
   @override
-  String get contextSegmentSubagents => '子代理定義';
+  String get contextSegmentSubagents => '子對話';
 
   @override
   String get contextSegmentMemory => '記憶';
@@ -36429,12 +36795,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get accountPoolUsingAll => '尚未附加任何項目——所有帳戶都會依此順序使用。';
 
   @override
-  String get accountPoolInheriting => '繼承工作區的帳戶。';
-
-  @override
-  String get accountPoolResetToWorkspace => '重設為工作區的帳戶';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return '配額耗盡，直到 $when';
   }
@@ -36452,23 +36812,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get providerSignedInAccount => '已登入的帳戶';
-
-  @override
-  String get agentAccountsTab => '帳戶';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => '多個 Claude Code 帳戶';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return '此執行器會以此主機上 $count 個 Claude Code 帳戶之一的身分登入。請在「帳戶」分頁中選擇其一，或在其間輪替。';
-  }
-
-  @override
-  String get agentAccountsDescription => '此代理的執行使用哪些帳戶。每個區塊一開始都繼承工作區的選擇。';
-
-  @override
-  String get agentAccountsNothingToRotate => '沒有可輪替的項目——請先連接第二個帳戶或金鑰。';
 
   @override
   String failedToPostReply(String error) {
@@ -36670,55 +37013,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get editSpaceReposWarning => '新增儲存庫會將它檢出至此空間；移除則會刪除其資料夾。';
 
   @override
-  String get agentSectionIdentity => '身分';
-
-  @override
-  String get agentSectionRuntime => '執行環境';
-
-  @override
-  String get agentSectionGuardrails => '護欄';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 位部屬',
-      one: '1 位部屬',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => '篩選團隊…';
-
-  @override
-  String get teamsSummaryWithLeader => '有領導者';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個團隊',
-      one: '1 個團隊',
-      zero: '沒有團隊',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return '刪除 $name 會移除其設定檔、技能連結與執行歷史。此動作無法復原。';
-  }
-
-  @override
-  String get resetToDefault => '重設為預設值';
-
-  @override
-  String get newAgent => '新增代理';
-
-  @override
   String get newSkill => '新增技能';
 
   @override
@@ -36914,14 +37208,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get exportFailed => '無法寫入匯出';
-
-  @override
-  String get contextCommandNoAgent => '此對話中沒有代理，因此沒有可開啟的上下文視窗';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return '此對話中沒有名為「$name」的代理。試試：$names';
-  }
 
   @override
   String get dumpCopied => '對話紀錄已複製到剪貼簿';
@@ -37399,39 +37685,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get accountPoolClear => '清空清單';
 
   @override
-  String get selectModel => '選擇模型';
-
-  @override
-  String get allModels => '所有模型';
-
-  @override
   String get noModelsMatchSearch => '沒有符合搜尋的模型';
-
-  @override
-  String useCustomModelId(String id) {
-    return '使用「$id」';
-  }
-
-  @override
-  String get modelFree => '免費';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '輸出 $tokens';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '每 100 萬 token 輸入 $input / 輸出 $output';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return '推理力度：$levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => '支援推理力度';
 
   @override
   String profileTeamMembers(int count) {
@@ -38314,14 +38568,14 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '執行已停止，因為其帳號無法再通過驗證。請重新登入，然後重試此回合。';
+      '執行已停止，因為沒有登入任何 Claude Code 帳號，或其登入已失效。請在 設定 → 伺服器 → 模型供應商 中登入，然後重試此回合。';
 
   @override
   String get transcriptSignInExpiredTitle => '提供者登入已過期';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '執行已停止，因為其提供者憑證已失效。請在 設定 → 提供者 中重新連接，然後重試此回合。';
+      '執行已停止，因為其供應商憑證已失效。請在 設定 → 伺服器 → 模型供應商 中重新連接，然後重試此回合。';
 
   @override
   String get helpMenuLabel => '說明';
@@ -39702,6 +39956,16 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get onboardingStepSignIn => '登入';
 
   @override
+  String get onboardingStepTickets => '工單';
+
+  @override
+  String get onboardingTicketsTitle => '你的工單存放在哪裡？';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      '工單可以保留在 Control Center 內，也可以處理你的團隊已在 Linear 中建立的工單。使用 Linear 時，請登入，這樣你在那裡的操作會以你的身分完成。你之後可以在 設定 → 工作區 → 整合 中更改。';
+
+  @override
   String get onboardingConnectTitle => '選擇人們的登入方式';
 
   @override
@@ -40523,6 +40787,18 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String get onboardingYouSubtitle =>
       '你的用戶名稱是他人提及你的方式，也是標示你工作的方式。之後你可以在「設定 → 你 → 個人資料」中更改它與你的顯示名稱。';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      '為你的第一個工作區命名：可以是一個專案、一個團隊或一項計畫。你現在可以加入標誌，之後再到 設定 → 工作區 → 存放庫 連結存放庫。';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      '代理在沙盒內執行，因此無法存取你電腦的其他部分。你現在可以略過，稍後在 設定 → 伺服器 → 沙盒 中開啟。';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      '選擇語音模型並安裝，即可以語音將訊息聽寫到撰寫框。推薦的模型 Parakeet TDT v3 速度快且支援多種語言，並在你的伺服器上執行。你可以略過此步驟，稍後在 設定 → 伺服器 → 語音與會議模型 中開啟。';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -41414,6 +41690,23 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get mcpServerHeadersLabel => '標頭';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth 用戶端';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      '只適用於只容許預先註冊嘅用戶端登入嘅伺服器。留空嘅話，Control Center 會自行註冊。';
+
+  @override
+  String get mcpServerOauthClientSecretStored => '已儲存密鑰。輸入新密鑰就可以取代。';
+
+  @override
+  String get mcpServerOauthClientInvalid => '請輸入唔含空格嘅用戶端 id。用戶端密鑰需要配搭用戶端 id。';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      '呢個伺服器只容許預先註冊嘅用戶端登入。請編輯伺服器並輸入 OAuth 用戶端 id。';
+
+  @override
   String get mcpServerSecretsDescription => '數值會以密鑰形式儲存，而且唔會再次顯示。';
 
   @override
@@ -41758,6 +42051,162 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get codeModeRefusedUnknownSetting => '伺服器無法辨識該設定。';
 
   @override
+  String get runsPageTitle => '執行';
+
+  @override
+  String get runsPageSubtitle => '此工作區中的所有代理執行，由新至舊：執行所用的模型、結束方式及其記錄。';
+
+  @override
+  String get runsFilterSpace => '空間';
+
+  @override
+  String get runsFilterConversation => '對話';
+
+  @override
+  String get runsFilterRole => '角色';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return '$title 的子對話';
+  }
+
+  @override
+  String get runsFilterModel => '模型';
+
+  @override
+  String get runsFilterStatus => '狀態';
+
+  @override
+  String get runsFilterEndReason => '結束方式';
+
+  @override
+  String get runsFilterAll => '全部';
+
+  @override
+  String get runsFilterClear => '清除篩選';
+
+  @override
+  String get runsEmpty => '沒有符合的執行';
+
+  @override
+  String get runsEmptyDescription => '代理一開始工作，執行便會顯示於此。';
+
+  @override
+  String get runsLoadOlder => '載入較舊的執行';
+
+  @override
+  String get runsAllLoaded => '沒有較舊的執行';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return '無法載入較舊的執行：$reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return '$conversation 中的執行，$status，開始於 $started';
+  }
+
+  @override
+  String get runsDurationRunning => '執行中';
+
+  @override
+  String get runEndCompleted => '已完成';
+
+  @override
+  String get runEndError => '失敗';
+
+  @override
+  String get runEndStoppedByUser => '由人員停止';
+
+  @override
+  String get runEndBudget => '已達預算';
+
+  @override
+  String get runEndSilence => '無回應';
+
+  @override
+  String get runEndUsageLimit => '用量上限';
+
+  @override
+  String get runEndServerStopped => '伺服器已停止';
+
+  @override
+  String get runEndArchived => '已停止：其對話已封存';
+
+  @override
+  String get runDetailBack => '所有執行';
+
+  @override
+  String get runDetailNotFound => '此執行無法使用';
+
+  @override
+  String get runDetailStarted => '已開始';
+
+  @override
+  String get runDetailEnded => '已結束';
+
+  @override
+  String get runDetailDuration => '持續時間';
+
+  @override
+  String get runDetailModel => '模型';
+
+  @override
+  String get runDetailEndReason => '結束方式';
+
+  @override
+  String get runDetailConversation => '對話';
+
+  @override
+  String get runDetailOpenConversation => '開啟對話';
+
+  @override
+  String get runDetailError => '錯誤';
+
+  @override
+  String get runDetailSummary => '摘要';
+
+  @override
+  String get runDetailParent => '啟動者';
+
+  @override
+  String get runDetailChildren => '其啟動的執行';
+
+  @override
+  String get runDetailTranscript => '逐字稿';
+
+  @override
+  String get runDetailRawLog => '原始記錄';
+
+  @override
+  String get runDetailLogPath => '記錄檔';
+
+  @override
+  String get runDetailCopyLogPath => '複製記錄檔路徑';
+
+  @override
+  String get runDetailNoLog => '此執行未寫入任何記錄';
+
+  @override
+  String get runDetailLogTrimmed => '伺服器已修剪較舊的行';
+
+  @override
+  String get runDetailLogFailed => '無法讀取記錄';
+
+  @override
+  String get runDetailRecord => '執行';
+
+  @override
+  String get agentsPanelViewLogs => '檢視記錄檔';
+
+  @override
+  String get observabilityRunsButton => '執行';
+
+  @override
+  String get paletteRuns => '代理執行';
+
+  @override
   String get codeExecutionsTitle => '程式碼執行記錄';
 
   @override
@@ -41793,9 +42242,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get codeExecutionsScopeConversation => '僅顯示一個對話中的指令碼';
 
   @override
-  String get codeExecutionsScopeAgent => '僅顯示一個代理的指令碼';
-
-  @override
   String get codeExecutionsShowAll => '顯示全部';
 
   @override
@@ -41826,9 +42272,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get codeExecutionFactCalls => '工具呼叫';
 
   @override
-  String get codeExecutionFactAgent => '代理';
-
-  @override
   String get codeExecutionFactSurface => '執行方式';
 
   @override
@@ -41848,9 +42291,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get codeExecutionRunScripts => '本次執行的指令碼';
-
-  @override
-  String get codeExecutionAgentScripts => '此代理的指令碼';
 
   @override
   String get codeExecutionScript => '指令碼';
@@ -42023,24 +42463,36 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeOriginWatch => '監看';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '來自 $agent 的回覆';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的回覆',
+      'other': '來自 $agent 的回覆',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => '回覆';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '來自 $agent 的訊息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的訊息',
+      'other': '來自 $agent 的訊息',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => '訊息';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話已完成的工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -42068,13 +42520,13 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeKindAttempts => '傳遞已失敗三次。';
 
   @override
-  String get wakeKindAgentDeleted => '代理已不存在。';
+  String get wakeKindAgentDeleted => '對話已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '此代理已退役。';
+  String get wakeKindAgentNotDispatchable => '該子對話已關閉。';
 
   @override
-  String get wakeKindAgentPaused => '代理已暫停。';
+  String get wakeKindConversationArchived => '對話已封存。';
 
   @override
   String get wakeKindPersonRemoved => '其代表的人已離開工作區。';
@@ -42120,7 +42572,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeKindGuardFailed => '傳遞前的檢查失敗。';
 
   @override
-  String get wakeKindLimit => '正在等待供應商的用量上限。';
+  String get wakeKindLimit => '正在等待供應商的用量上限重設。';
 
   @override
   String get wakeKindLimitRunLive => '正在等待已達用量上限的執行結束。';
@@ -42275,45 +42727,78 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get workAgentUnknown => '某個代理';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '已為 $countString 個等待中項目喚醒檢查器',
+      'unnamed': '已為 $countString 個等待中項目喚醒此對話的代理',
+      'other': '已為 $countString 個等待中項目喚醒 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '已喚醒檢查器',
+      'unnamed': '已喚醒此對話的代理',
+      'other': '已喚醒 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已為 $count 個等待中項目喚醒 $agent',
-      one: '已喚醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未能傳遞檢查器的喚醒。',
+      'unnamed': '未能傳遞此對話代理的喚醒。',
+      'other': '未能傳遞 $agent 的喚醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return '未能傳遞 $agent 的喚醒。';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '伺服器關閉期間錯過了檢查器的喚醒。',
+      'unnamed': '伺服器關閉期間錯過了此對話代理的喚醒。',
+      'other': '伺服器關閉期間錯過了 $agent 的喚醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return '伺服器關閉期間錯過了 $agent 的喚醒。';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已為此對話的代理設定排程。',
+      'other': '已為 $agent 設定排程。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return '已為 $agent 設定排程。';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return '$agent 的排程已結束。';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話代理的排程已結束。',
+      'other': '$agent 的排程已結束。',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => '開啟排程';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent 為自己留下此備註，原文如下：';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話的代理為自己留下此備註，原文如下：',
+      'other': '$agent 為自己留下此備註，原文如下：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -42346,8 +42831,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get workFeedLimitParkCancel => '取消';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return '對話精簡後交給 $agent 的狀態';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '對話精簡後交給此對話代理的狀態',
+      'other': '對話精簡後交給 $agent 的狀態',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -42451,15 +42940,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get goalRefusalContractInvalid => '無法讀取目標的約定內容。';
-
-  @override
-  String get goalRefusalCheckerUnknown => '沒有代理使用此名稱。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多於一個代理使用此名稱。請使用其 ID。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '審核代理必須是執行工作的代理以外的另一個代理。';
 
   @override
   String get goalRefusalCommandInvalid => '無法讀取此 /goal 指令。';
@@ -42635,60 +43115,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get goalHoldDetailInput => '正在等待對話中的回答。';
 
   @override
-  String get peerAsksSection => '提問';
-
-  @override
-  String peerAskTo(String agent) {
-    return '發給 $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => '問題';
-
-  @override
-  String get peerAskKindConsult => '諮詢';
-
-  @override
-  String get peerAskKindReview => '審核';
-
-  @override
-  String get peerAskStatusPending => '等待中';
-
-  @override
-  String get peerAskStatusAnswered => '已回答';
-
-  @override
-  String get peerAskStatusFailed => '失敗';
-
-  @override
-  String get peerAskStatusExpired => '已過期';
-
-  @override
-  String get peerAskStatusCancelled => '已取消';
-
-  @override
-  String peerAskAsked(String time) {
-    return '提問於 $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return '$time 過期';
-  }
-
-  @override
-  String get peerAskPromised => '已承諾稍後回答';
-
-  @override
-  String get peerAskBackground => '在背景進行';
-
-  @override
-  String get peerAskCancel => '取消提問';
-
-  @override
-  String get peerAskAlreadySettled => '此提問已經完結。';
-
-  @override
   String get slashHintGoal =>
       '朝一個目標努力，直至完成。旗標：--check、--checker、--fresh、--unattended';
 
@@ -42794,16 +43220,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get improvementKindPolicy => '政策';
 
   @override
-  String get improvementKindAgentNote => '代理備註';
-
-  @override
   String get improvementKindSkillEdit => '技能變更';
 
   @override
   String get improvementKindSkillNew => '新技能';
-
-  @override
-  String get improvementScopeAgent => '此代理';
 
   @override
   String get improvementScopeRepository => '此儲存庫';
@@ -43000,9 +43420,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get goalContractEditTitle => '編輯完成的標準';
-
-  @override
-  String get goalCheckerTitle => '由誰檢查此目標';
 
   @override
   String get goalCheckerLabel => '審核代理';
@@ -43241,6 +43658,11 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return '自 $time 起已保留：對話已停止。在該對話發送訊息，或恢復其已保留的喚醒，即可讓排程再次執行。';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return '下次：$times';
   }
@@ -43336,12 +43758,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get scheduleConversationHint => '選擇對話';
-
-  @override
-  String get scheduleAgentLabel => '代理';
-
-  @override
-  String get scheduleAgentHint => '選擇由誰被喚醒';
 
   @override
   String get scheduleNoteLabel => '每次執行的起點';
@@ -43461,9 +43877,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get scheduleSectionFacts => '詳細資料';
 
   @override
-  String get scheduleFactAgent => '喚醒';
-
-  @override
   String get scheduleFactConversation => '位於';
 
   @override
@@ -43480,6 +43893,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get scheduleFactNext => '下次觸發';
+
+  @override
+  String get scheduleFactHeld => '已保留';
 
   @override
   String get scheduleFactLast => '上次觸發';
@@ -43638,8 +44054,8 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get improvementsBackToList => '所有改進';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · 由 $agent 提出';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -43762,16 +44178,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get dispatchLimitPerConversation => '每個對話中每位代理';
+  String get dispatchLimitPerConversation => '每個對話';
 
   @override
-  String get dispatchLimitPerConversationHelp => '一位代理在一個對話中可持有的進行中或已暫停排程數量。';
-
-  @override
-  String get dispatchLimitPerAgent => '每位代理';
-
-  @override
-  String get dispatchLimitPerAgentHelp => '一位代理在整個工作區中可持有的進行中或已暫停排程數量。';
+  String get dispatchLimitPerConversationHelp => '一個對話可持有的進行中或已暫停排程數量。';
 
   @override
   String get dispatchLimitPerWorkspace => '工作區內';
@@ -43825,9 +44235,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get goalRecordCrumb => '目標';
 
   @override
-  String get goalNodeNeedsAgent => '請選擇負責推進此目標的代理。';
-
-  @override
   String get goalNodeNeedsObjective => '請填寫目標內容。';
 
   @override
@@ -43879,7 +44286,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunOpenGoal => '開啟目標';
 
   @override
-  String get pipelineRunHeldBudget => '此執行已保留：其編排已達到費用上限。';
+  String get pipelineRunHeldBudget => '此執行已保留：已達到其費用上限。';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -43895,7 +44302,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunRaiseCap => '提高上限';
 
   @override
-  String get pipelineRunRaiseCapTitle => '提高編排上限';
+  String get pipelineRunRaiseCapTitle => '提高執行的費用上限';
 
   @override
   String get pipelineRunCapRaised => '已提高上限。執行即將繼續。';
@@ -43947,20 +44354,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get improvementRefusalQueued => '此對話的審核已在等待執行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '該代理不屬於此工作區。';
-
-  @override
   String get workRefusalWakeQueueFull => '此處已有太多等待中的喚醒。請待部分執行完成後再試。';
-
-  @override
-  String get orchestrationRefusalNotYours => '只有此執行所代表嘅人可以更改。';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      '新上限必須高於目前的上限及已花費的金額，且最多為 \$1,000。';
-
-  @override
-  String get orchestrationRefusalCapChanged => '已有人先行提高了上限。請查看新上限後再試。';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -43979,27 +44373,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get workFeedOpenImprovement => '開啟改進';
 
   @override
-  String get peerAskFailNoOutput => '它在沒有回答的情況下結束。';
-
-  @override
-  String get peerAskFailRunFailed => '其執行失敗。';
-
-  @override
-  String get peerAskFailStoppedByPerson => '有人停止了其執行。';
-
-  @override
-  String get peerAskFailBudget => '其執行已達到預算上限。';
-
-  @override
-  String get peerAskFailSilence => '其執行長時間沒有反應，已被停止。';
-
-  @override
-  String get peerAskFailUsageLimit => '其執行已在供應商的用量上限處停止。';
-
-  @override
-  String get peerAskFailNotDelivered => '此問題從未送達。';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -44015,7 +44388,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
       '呢啲會喺執行所服務嗰位人士繼續執行時送出。如果喺重設後 7 天內仍未繼續，就會為該人士保留。';
 
   @override
-  String get wakeKindRuleFolded => '之後的事件已取代了它。';
+  String get wakeKindRuleFolded => '同一監看的較後事件已取代了它。';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -44182,8 +44555,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person 已暫停 $agent 嘅排程。';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person 已暫停此對話代理嘅排程。',
+      'other': '$person 已暫停 $agent 嘅排程。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -44191,9 +44568,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get goalCardObjective => '目標內容';
-
-  @override
-  String get planNeedsWrite => '核准或更改此計劃，需要此空間內所有儲存庫嘅寫入權限。工作區管理員可以授予此權限。';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -44227,11 +44601,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get prTableSelectAll => '選擇所有 Pull requests';
-
-  @override
-  String planVersionRewind(int version) {
-    return '還原到版本 $version';
-  }
 
   @override
   String get generalSectionWakes => '喚醒';
@@ -44841,9 +45210,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentShareAgentsGroup => '代理程式';
 
   @override
-  String get documentShareTeamsGroup => '團隊';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return '繼承自 $parentTitle';
   }
@@ -45127,11 +45493,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get accountPoolNeedsSecondAccount => '請新增第二個帳戶，方可設定輪替。';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$total 項之中已開啟 $count 項';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing => '請先開啟沙箱功能，方可選擇後端。';
@@ -45570,11 +45931,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      '決定代理可自行執行、須先詢問，或一律禁止的操作 — 可依工作區、代理或空間設定。';
+      '決定代理可自行執行、必須先詢問，或一律禁止的操作 — 可依工作區或空間設定。';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      '為每種效果設定決策。規則會層層覆寫：空間覆寫代理、代理覆寫工作區、工作區覆寫模式預設。最具體的規則優先。';
+      '為每種效果設定決策。規則會層層覆寫：空間覆寫工作區，工作區覆寫模式預設。最具體的規則優先。';
 
   @override
   String get guardrailLoading => '正在載入規則…';
@@ -45586,19 +45947,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get guardrailScopeWorkspace => '工作區';
 
   @override
-  String get guardrailScopeAgent => '代理';
-
-  @override
   String get guardrailScopeSpace => '空間';
 
   @override
-  String get guardrailSelectAgent => '選取代理';
-
-  @override
   String get guardrailSelectSpace => '選取空間';
-
-  @override
-  String get guardrailNoAgents => '此工作區尚無代理。';
 
   @override
   String get guardrailNoSpaces => '此工作區尚無空間。';
@@ -46087,9 +46439,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get guardrailProbeCommandHint => '例如 git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => '代理（選填）';
-
-  @override
   String get guardrailProbeSpaceLabel => '空間（選填）';
 
   @override
@@ -46129,12 +46478,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get openAgentActivity => '開啟活動';
-
-  @override
-  String get orgChart => '組織圖';
-
-  @override
-  String get orgChartEmpty => '尚無代理';
 
   @override
   String get navCalendar => '行事曆';
@@ -46771,9 +47114,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get openInEditorPrompt => '要在哪個編輯器中開啟？';
 
   @override
-  String get ideNotInstalled => '尚未安裝';
-
-  @override
   String openInIde(String editor) {
     return '在 $editor 中開啟';
   }
@@ -47155,9 +47495,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get import => '匯入';
 
   @override
-  String get noMatchingAgents => '沒有符合篩選條件的代理';
-
-  @override
   String watchVideoOn(String provider) {
     return '在 $provider 觀看影片';
   }
@@ -47188,6 +47525,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get deleteTicket => '刪除工單';
+
+  @override
+  String get ticketStartNeedsSpace => '沒有可工作的空間';
+
+  @override
+  String get ticketStartWithAi => '以 AI 開始';
+
+  @override
+  String get ticketOpenConversation => '開啟對話';
+
+  @override
+  String get ticketStartNoModelTitle => '沒有預設模型';
+
+  @override
+  String get ticketStartNoModelBody =>
+      '以 AI 開始工單會使用工作區的預設模型，但目前尚未設定。請先在設定中選一個，再重新開始。';
+
+  @override
+  String get ticketStartOpenModels => '開啟模型設定';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -47237,12 +47593,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get nodeConfigContinueOnFail => '此步驟失敗時仍繼續';
-
-  @override
-  String get nodeConfigTeamId => '團隊 ID';
-
-  @override
-  String get nodeConfigDispatchMode => '分派模式';
 
   @override
   String get nodeConfigOutputSchema => '輸出結構描述（JSON）';
@@ -47744,9 +48094,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get activityTargetNote => '筆記';
 
   @override
-  String get activityTargetOrchestration => '編排';
-
-  @override
   String get activityTargetPipelineRun => '管線執行';
 
   @override
@@ -47754,9 +48101,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get activityTargetPlan => '計畫';
-
-  @override
-  String get activityTargetPlaybook => '劇本';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -47894,15 +48238,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get activityUpdatedActionItem => '已更新待辦項目';
 
   @override
+  String get activityAdoptedFirstModelPick => '已選擇一個模型，並成為工作區的預設值';
+
+  @override
   String adRulesCount(int count) {
     return '$count 則廣告規則';
   }
 
   @override
   String get adapter => '配接器';
-
-  @override
-  String get adapterLabel => '配接器';
 
   @override
   String get adapters => '配接器';
@@ -47921,9 +48265,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get addASuggestion => '新增建議';
-
-  @override
-  String get addAgents => '新增代理';
 
   @override
   String get addEmoji => '新增表情符號';
@@ -48005,33 +48346,46 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agents',
-      one: '1 agent',
+      other: '$count 個執行中',
+      one: '1 個執行中',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => '代理 MD 路徑';
+  String get conversationShowChildren => '顯示子對話';
+
+  @override
+  String get conversationHideChildren => '隱藏子對話';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return '$title 的選項';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return '開啟 $parent';
+  }
+
+  @override
+  String get childConversationParent => '父對話';
+
+  @override
+  String get childConversationClose => '關閉';
+
+  @override
+  String get childConversationTask => '任務';
 
   @override
   String get agentName => '代理名稱';
 
   @override
-  String get agentTitle => '代理標題';
-
-  @override
-  String get agentUpdated => '代理已更新。';
-
-  @override
   String get agents => '代理';
-
-  @override
-  String get agentsMentionSection => '代理';
 
   @override
   String get usersMentionSection => '人員';
@@ -48059,9 +48413,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get all => '全部';
-
-  @override
-  String get allAgentsAlreadyInSpace => '所有代理都已在此空間中。';
 
   @override
   String get allCommits => '所有提交';
@@ -48165,9 +48516,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get attachImage => '附加圖片';
 
   @override
-  String get attachedAgents => '已附加的代理';
-
-  @override
   String get audioInput => '音訊輸入';
 
   @override
@@ -48241,9 +48589,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get chooseCodeFont => '選擇程式碼字型';
-
-  @override
-  String get chooseRunner => '選擇你的代理執行器。';
 
   @override
   String get clear => '清除';
@@ -48367,9 +48712,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get configureAgentIdentities => '設定代理身分、提示詞、技能並檢視執行紀錄。';
-
-  @override
   String get configuredLabel => '已設定。';
 
   @override
@@ -48386,14 +48728,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get contentMarkdown => '內容（Markdown）';
-
-  @override
-  String get contextWindowSize => '上下文視窗大小';
-
-  @override
-  String modelContextChip(String size) {
-    return '模型 · $size';
-  }
 
   @override
   String get continueLabel => '繼續';
@@ -48447,9 +48781,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currentParticipants => '目前參與者';
 
   @override
-  String get customSystemPrompt => '此代理的自訂系統提示…';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48465,14 +48796,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get delete => '刪除';
-
-  @override
-  String get deleteAgent => '刪除代理';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return '要刪除「$name」嗎？此操作無法復原。';
-  }
 
   @override
   String get deleteSpace => '刪除空間';
@@ -48523,9 +48846,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get detectedRunners => '已偵測的執行器';
-
-  @override
-  String get detectingAdapters => '正在偵測轉接器…';
 
   @override
   String get detectingInputDevices => '正在偵測輸入裝置…';
@@ -48629,13 +48949,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get egSamuelAlev => '例如 SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => '例如 Software Architect';
-
-  @override
   String get egTheVerge => '例如 The Verge';
-
-  @override
-  String get egTokenLimit => '例如 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -48696,16 +49010,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get enabled => '已啟用';
 
   @override
-  String errorCreatingAgent(String error) {
-    return '建立代理時發生錯誤：$error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return '刪除代理時發生錯誤：$error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return '錯誤：$error';
   }
@@ -48744,11 +49048,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get failedToLoad => '載入失敗';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return '載入代理失敗：$error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -48819,9 +49118,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get filesMentionSection => '檔案';
-
-  @override
-  String get filterAgents => '篩選代理...';
 
   @override
   String get filterFilesHint => '篩選檔案…';
@@ -48998,9 +49294,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get invite => '邀請';
 
   @override
-  String get inviteAgent => '邀請代理';
-
-  @override
   String get isolateAgentExecution => '隔離代理執行。';
 
   @override
@@ -49017,9 +49310,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get keybindingFocusSearch => '聚焦搜尋';
-
-  @override
-  String get keybindingNewAgent => '新增代理';
 
   @override
   String get keybindingNewWorkspace => '新增工作區';
@@ -49118,13 +49408,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get level => '等級';
 
   @override
-  String get loadingAgents => '正在載入代理…';
-
-  @override
   String get loadingModels => '正在載入模型…';
-
-  @override
-  String get loadingProviders => '正在載入提供者…';
 
   @override
   String get logLevel => '日誌層級';
@@ -49166,9 +49450,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get memoryDataHint => '代理運作時，事實與政策會顯示於此。';
 
   @override
-  String get memoryLabel => '記憶';
-
-  @override
   String get merge => '合併';
 
   @override
@@ -49176,6 +49457,213 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get messagePlaceholder => '訊息…（@ 提及，/ 指令）';
+
+  @override
+  String get runSettingsDialogTitle => '模型與推理力度';
+
+  @override
+  String get runSettingsSearchHint => '搜尋模型';
+
+  @override
+  String get runSettingsUseDefault => '使用工作區預設值';
+
+  @override
+  String get runSettingsNoDefault => '尚未設定工作區預設值';
+
+  @override
+  String get runSettingsNoModels => '沒有可用的模型。請先在設定中連接供應商。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return '$model 的推理力度';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model，$lane';
+  }
+
+  @override
+  String get runSettingsChoose => '選擇模型';
+
+  @override
+  String get composerProviderSignInChip => '登入供應商';
+
+  @override
+  String get composerProviderMissingChip => '沒有可用的模型';
+
+  @override
+  String get composerProviderNoticeOwner => '此工作區目前還沒有可執行的模型。登入模型供應商後，即可與代理對話。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作區目前還沒有可執行的模型。請伺服器擁有者登入模型供應商，之後你就能與代理對話。';
+
+  @override
+  String get composerProviderNoticeAction => '開啟供應商';
+
+  @override
+  String get composerProviderSendBlocked => '此工作區目前沒有可執行的模型';
+
+  @override
+  String get composerModelsUnknownNotice => '無法讀取此工作區可執行的模型清單。你仍可傳送訊息。';
+
+  @override
+  String get composerProviderCheckAgain => '重新檢查';
+
+  @override
+  String get runSettingsModelsUnreadable => '剛才無法讀取模型供應商，因此無法列出任何模型。請再試一次。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '無法讀取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。變更模型與推理力度';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return '模型：$model，推理力度：$effort。變更模型與推理力度';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label（工作區預設）';
+  }
+
+  @override
+  String get refusalConversationArchived => '此對話已封存。取消封存後才能再次啟動其代理。';
+
+  @override
+  String get refusalSpaceArchived => '此空間已封存。取消封存後才能再次啟動其代理。';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      '此模型現已成為工作區預設值。可在 設定 → 工作區 → 模型 中變更。';
+
+  @override
+  String get childStateHeld => '已保留';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get runSettingsMissing => '請先為此對話選擇模型';
+
+  @override
+  String get refusalAgentDepthExceeded => '已達最深層級的子對話無法再開始另一個。';
+
+  @override
+  String get refusalAgentRosterFull => '此對話的子對話數已達上限。請先關閉一個。';
+
+  @override
+  String get refusalAgentMessageTooLong => '該訊息太長，無法傳送給代理。';
+
+  @override
+  String get refusalAgentRateLimited => '同時傳給該代理的訊息太多。請稍候再試。';
+
+  @override
+  String get refusalAgentReplyCycle => '這些代理已在互相等待。';
+
+  @override
+  String get refusalAgentBadReply => '該回覆與待回答的問題不符。';
+
+  @override
+  String get refusalAgentQuestionAnswered => '此問題已有答案。';
+
+  @override
+  String get refusalAgentTitleTaken => '此處的其他子對話已使用該標題。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子對話的標題必須為 1 到 80 個字元，且不可為 parent、all 或 you。';
+
+  @override
+  String get refusalAgentUnknownTitle => '此處沒有子對話使用該標題。';
+
+  @override
+  String get refusalAgentChildClosed => '該子對話已關閉，不再接受訊息。';
+
+  @override
+  String get refusalConversationNotChild => '只有子對話可以這樣停止或關閉。';
+
+  @override
+  String get refusalConversationChildMode => '無法變更子對話的模式。';
+
+  @override
+  String get refusalConversationChildTarget => '子對話無法在此使用。請選擇它所屬的對話。';
+
+  @override
+  String get refusalConversationChildArchive => '子對話會隨所屬的對話一併封存。請改為關閉它。';
+
+  @override
+  String get refusalPlanAlreadyDecided => '此計畫已核准、拒絕或取代。';
+
+  @override
+  String get refusalPipelineRunNotYours => '只有此執行所代表的人可以變更它。';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return '新上限必須高於目前上限與已花費金額，且不超過 $ceiling。';
+  }
+
+  @override
+  String get refusalPipelineCapChanged => '有人先提高了上限。請確認新的上限後再試一次。';
+
+  @override
+  String get refusalWorkspaceSettingReserved => '伺服器保留此設定，無法在此變更。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此對話及其子對話已達單一回合允許的訊息上限。請在主對話的下一個回合開始後再試。';
+
+  @override
+  String get refusalAgentBusBusy => '此對話及其子對話目前忙碌中。請稍後再試。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作區已無法執行該模型。請選擇其他模型後再試一次。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作區預設模型無法在此伺服器上執行。請為此對話選擇一個模型，或在 設定 → 工作區 → 模型 中變更預設值。';
+
+  @override
+  String get refusalModelOverrideInvalid => '伺服器不認得此模型。請從清單中選擇模型。';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid => '預算設定無效。請檢查每月上限與警示門檻。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作區無法執行該檢查器模型。請選擇其他檢查器。';
+
+  @override
+  String get refusalConversationChildFork => '子對話無法分叉。請改為分叉其主對話。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有此代理所服務的人或工作區管理員可以回覆此請求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '此類動作一律需要詢問，規則無法允許。';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap 已是執行可設定的最高上限。';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted => '此工單已透過 AI 開始處理。';
+
+  @override
+  String get refusalTicketClosed => '已關閉的工單無法透過 AI 開始處理。';
+
+  @override
+  String get refusalTicketSpaceMissing => '此工單沒有可開始對話的空間。';
 
   @override
   String get navConversations => '空間';
@@ -49219,9 +49707,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get name => '名稱';
-
-  @override
-  String get nameAndTitleRequired => '名稱與職稱為必填。';
 
   @override
   String get nameAndUrlRequired => '名稱與 URL 為必填';
@@ -49282,9 +49767,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noActiveWorkspaceGithub => '沒有含 GitHub repo 的作用中工作區。';
 
   @override
-  String get noAgents => '沒有代理';
-
-  @override
   String get noArticlesYet => '尚無文章';
 
   @override
@@ -49324,9 +49806,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noMessagesYet => '尚無訊息';
 
   @override
-  String get noModelsAdvertised => '此外掛未公開任何模型。';
-
-  @override
   String get noOpenPullRequests => '沒有未結案的 pull request';
 
   @override
@@ -49349,9 +49828,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noWorkingMemory => '尚無工作記憶備註。';
-
-  @override
-  String get noneAllRoles => '無（所有角色）';
 
   @override
   String get notAvailable => '無法使用';
@@ -49656,9 +50132,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get openStatus => '開啟';
 
   @override
-  String get optionalPersonaDescription => '選填人設說明';
-
-  @override
   String get otherLabel => '其他';
 
   @override
@@ -49681,9 +50154,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get pasteValueHere => '在此貼上值';
-
-  @override
-  String get persona => '人設';
 
   @override
   String get policies => '政策';
@@ -49978,9 +50448,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repoNoAccessBadge => '無權限';
 
   @override
-  String get reportsTo => '直屬主管';
-
-  @override
   String reposCount(int count) {
     return '存放庫 ($count)';
   }
@@ -50027,9 +50494,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get requestedChanges => '請求的變更';
-
-  @override
-  String get requiredRoleOptional => '必要角色（選填）';
 
   @override
   String get requirements => '需求';
@@ -50091,9 +50555,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get runs => '執行';
-
-  @override
-  String get runsLabel => '執行';
 
   @override
   String get sandboxBackendNativeLabel => '原生沙盒';
@@ -50176,9 +50637,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get searchInDiffHint => '在 diff 中搜尋…';
 
   @override
-  String get searchOrTypeModel => '搜尋或輸入模型名稱…';
-
-  @override
   String get searchPlaceholder => '搜尋…';
 
   @override
@@ -50196,25 +50654,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get selectAdapter => '選擇介面卡';
-
-  @override
-  String get selectAdapterFirst => '請先選擇介面卡';
-
-  @override
-  String get selectAgentToReportTo => '選擇要回報的代理…';
-
-  @override
-  String get selectAnAgent => '選擇代理';
-
-  @override
   String get selectConversation => '選擇對話';
 
   @override
   String get selectLabel => '選擇';
-
-  @override
-  String get selectRunner => '選擇執行器';
 
   @override
   String get semanticSearch => '語意搜尋';
@@ -50266,6 +50709,17 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get skillsSourcesTab => '來源';
+
+  @override
+  String get skillsGroupWorkspace => '工作區';
+
+  @override
+  String get skillsGroupRepositories => '存放庫';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return '此技能隨 $repo 提供，因此需在該處變更。此工作區的每次執行都能使用它。';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -50410,11 +50864,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '此技能已被掃描器隔離。安裝它會在你的機器上執行程式碼。只有在信任來源且已檢視發現項目時才繼續。';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return '已隔離並自代理分離：$agents';
-  }
-
-  @override
   String get skillNotScanned => '尚未掃描';
 
   @override
@@ -50514,9 +50963,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get onboardingStepSandbox => '沙箱';
 
   @override
-  String get onboardingStepAdapter => '介面卡';
-
-  @override
   String get onboardingStepVoice => '語音';
 
   @override
@@ -50524,9 +50970,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get stopped => '已停止';
-
-  @override
-  String get strictIdentityCheck => '嚴格身分檢查';
 
   @override
   String get success => '成功';
@@ -50551,9 +50994,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get systemPrompt => '系統提示';
-
-  @override
-  String get systemPromptLabel => '系統提示';
 
   @override
   String get talkToControlCenter => '與 Control Center 對話。';
@@ -50616,9 +51056,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get unknownAuthor => '未知';
-
-  @override
-  String get unnamedAgent => '未命名代理';
 
   @override
   String get updateLabel => '更新';
@@ -50737,6 +51174,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get meetingTemplateInstructionsHint => 'AI 應如何組織並強調這些筆記？';
 
   @override
+  String get agentAssistant => '助理';
+
+  @override
   String get workingMemory => '工作記憶';
 
   @override
@@ -50749,7 +51189,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get workspaces => '工作區';
 
   @override
-  String get writePrivateNotes => '寫下私人筆記、觀察、計畫…';
+  String get conversationWorkingMemoryHint => '此對話的各次執行在回合之間保留的筆記、觀察與計畫…';
 
   @override
   String get writeSkillContent => '在此撰寫你的技能內容（Markdown）…';
@@ -51120,6 +51560,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunSettingsMaxParallelInvalid => '請輸入大於等於 1 的整數，或留空表示不限。';
 
   @override
+  String get pipelineRunSettingsCostCap => '每次執行的費用上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => '無上限';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      '以美元計。達到上限的執行會被保留，直到有人提高其上限。留空表示無上限。';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return '請輸入大於零且不超過 $ceiling 的金額，或留空。';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => '輸入';
 
   @override
@@ -51356,135 +51811,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get teamsTitle => '團隊';
-
-  @override
-  String get teamsAddTeam => '新增團隊';
-
-  @override
-  String get teamsLoadError => '無法載入團隊';
-
-  @override
-  String get teamsEmptyTitle => '尚無團隊';
-
-  @override
-  String get teamsEmptyDescription => '將代理分組為團隊，指派給團隊的工作會經由負責分派的隊長處理。';
-
-  @override
-  String get teamCreateTitle => '新團隊';
-
-  @override
-  String get teamEditTitle => '編輯團隊';
-
-  @override
-  String get teamNameLabel => '團隊名稱';
-
-  @override
-  String get teamNameHint => '例如前端';
-
-  @override
-  String get teamDescriptionLabel => '描述';
-
-  @override
-  String get teamDescriptionHint => '此團隊負責什麼';
-
-  @override
-  String get teamLeaderLabel => '隊長';
-
-  @override
-  String get teamLeaderHelp => '接收團隊指派工作並分派給最適合成員的協調者。';
-
-  @override
-  String get teamNoLeader => '沒有隊長';
-
-  @override
-  String get teamInstructionsLabel => '運作指示';
-
-  @override
-  String get teamInstructionsHelp => '附加於隊長的簡報之後—團隊慣例、升級規則、語氣。';
-
-  @override
-  String get teamInstructionsHint => '選填';
-
-  @override
-  String get teamSaved => '團隊已儲存';
-
-  @override
-  String get teamMembersError => '無法載入成員';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 位成員',
-      one: '1 位成員',
-      zero: '沒有成員',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => '新增成員';
-
-  @override
-  String get teamAddMemberTitle => '新增成員';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '新增 $count 位',
-      one: '新增 1 位',
-      zero: '新增',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => '所有代理都已在這個團隊中。';
-
-  @override
-  String get teamRemoveMember => '從團隊中移除';
-
-  @override
-  String get teamLeaderBadge => '隊長';
-
-  @override
-  String get teamUnknownAgent => '未知代理';
-
-  @override
-  String get teamMembersEmpty => '尚無成員';
-
-  @override
-  String get teamMembersEmptyDescription => '新增代理，讓隊長有對象可以分派工作。';
-
-  @override
-  String get teamSelectPrompt => '選擇團隊';
-
-  @override
-  String get teamSelectPromptDescription => '從清單中選擇團隊，或建立新的。';
-
-  @override
-  String get teamDeleteTitle => '刪除團隊？';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name 將被刪除。其代理不受影響。';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => '已有隊長';
-
-  @override
   String get pipelinesNav => '管線';
 
   @override
   String get pipelinesTitle => '管線';
 
   @override
-  String get pipelinesSubtitle => '以拖放方式編輯用來編排代理的管線。';
+  String get pipelinesSubtitle => '以拖放方式編輯可串接代理執行、檢查與核准的管線。';
 
   @override
   String get pipelinesNew => '新增管線';
@@ -51569,9 +51902,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineAddTrigger => '新增觸發器';
 
   @override
-  String get pipelineOnEvent => '於事件發生時';
-
-  @override
   String get nodeConfigTitle => '節點設定';
 
   @override
@@ -51603,7 +51933,222 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get nodeConfigCallInputValue => '值';
 
   @override
-  String get nodeSectionTask => '代理與提示';
+  String get pipelineNodeSectionPrompt => '提示詞';
+
+  @override
+  String get pipelineAgentsSection => '代理';
+
+  @override
+  String get pipelineAgentsNoneLinked => '尚未連結任何代理節點。從代理節點的連接埠拖曳到此節點的底邊即可連結。';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return '執行時使用：$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault => '工作區預設模型';
+
+  @override
+  String get pipelineAgentModelUnsetDefault => '工作區預設模型';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => '連結代理的模型';
+
+  @override
+  String get pipelineAgentSkillsAllShort => '所有技能';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項技能',
+      one: '1 項技能',
+      zero: '沒有技能',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => '在此定義';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      '疊加在連結的代理節點之上：其提示詞接在它們之後，其模型優先，其技能會加入它們的技能。';
+
+  @override
+  String get pipelineAgentsNotAnAgent => '不是此管線的代理節點';
+
+  @override
+  String get pipelineAgentsMoveUp => '上移';
+
+  @override
+  String get pipelineAgentsMoveDown => '下移';
+
+  @override
+  String get pipelineAgentsOpen => '顯示節點';
+
+  @override
+  String get pipelineAgentsUnlink => '取消連結';
+
+  @override
+  String get pipelineAgentNodeTitle => '代理';
+
+  @override
+  String get pipelineAgentEyebrow => '代理';
+
+  @override
+  String get pipelineAgentDragToLink => '拖曳到節點即可連結此代理';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return '代理節點 $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => '已連結到';
+
+  @override
+  String get pipelineAgentUsedByNone => '尚無節點執行此代理。';
+
+  @override
+  String get pipelineAgentName => '名稱';
+
+  @override
+  String get pipelineAgentNameHint => '審查者';
+
+  @override
+  String get pipelineAgentPrompt => '指示';
+
+  @override
+  String get pipelineAgentPromptHelp => '這個代理是誰、如何運作。它會放在每個執行它的節點提示詞之前。';
+
+  @override
+  String get pipelineAgentPromptHint => '你會審查 PR 的正確性與安全性。';
+
+  @override
+  String get pipelineAgentModel => '模型';
+
+  @override
+  String get pipelineAgentSkills => '技能';
+
+  @override
+  String get pipelineAgentSkillsAll => '提供所有技能';
+
+  @override
+  String get pipelineAgentSkillsAllHelp => '包含之後新增的技能。';
+
+  @override
+  String get pipelineAgentSkillsSearch => '搜尋技能';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已選 $selectedString/$totalString',
+      one: '已選 $selectedString/1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => '全選';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => '全部取消';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => '工作區';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty => '尚未安裝工作區技能。';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => '已不再可用';
+
+  @override
+  String get pipelineIssueAgentMissing => '此節點會執行代理，但未指定。請連結一個代理節點，或在此定義。';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return '連結了“$name”，但它不是此管線的代理節點。';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty => '此代理節點未定義任何內容。請給它指示、模型或技能。';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked => '沒有節點執行此代理。請將它連結到執行代理的節點，或將它移除。';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced => '此節點不執行代理，因此無法連結或定義代理。';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      '代理節點不會在流程中執行。請將它連結到節點的代理輸入，而非直接接線。';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref”不是有效的技能參照。';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete => '請同時選擇模型與其供應商。';
+
+  @override
+  String get pipelineIssueError => '錯誤';
+
+  @override
+  String get pipelineIssueWarning => '警告';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個節點需要修正',
+      one: '1 個節點需要修正',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個節點需要檢查',
+      one: '1 個節點需要檢查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref（無法使用）';
+  }
+
+  @override
+  String get modelFieldLabel => '模型';
 
   @override
   String get nodeSectionGoal => '預算與合約';
@@ -51688,12 +52233,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get nodeConfigLoopItemHelp => '每個項目在提示範本中的名稱，以雙大括號預留位置表示。留空則使用 item。';
-
-  @override
-  String get nodeConfigAgent => '代理';
-
-  @override
-  String get nodeConfigAgentHint => '選擇代理…';
 
   @override
   String get nodeConfigInputKeys => '輸入鍵（以逗號分隔）';
@@ -52071,7 +52610,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get connectGitHubAndTicketing =>
-      '連接程式碼託管平台，讓 Control Center 能讀取你的 pull request、issue 與審查。也可以選擇連接工單供應商。憑證由你的伺服器保管，絕不會存放在這台機器上。';
+      '連接程式碼託管平台，讓 Control Center 能讀取你的 pull request、issue 與審查。憑證由你的伺服器保管，絕不會存放在這台機器上。';
 
   @override
   String get triggerEventTicketAssigned => '工單已指派';
@@ -52150,7 +52689,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get triggerTicketCancelledHelp => '工單被取消，不會繼續。';
 
   @override
-  String get triggerBudgetCrossedHelp => '工作區或智慧體的支出上限被突破。';
+  String get triggerBudgetCrossedHelp => '工作區的支出上限被超過。';
 
   @override
   String get triggerTicketAssignedHelp => '工單被指派給人員、智慧體或團隊。';
@@ -52334,12 +52873,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get assignTo => '指派給…';
 
   @override
-  String get sectionMembers => '成員';
-
-  @override
-  String get sectionAgents => '代理';
-
-  @override
   String get notificationsTitle => '通知';
 
   @override
@@ -52364,9 +52897,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get markAllRead => '全部標示為已讀';
-
-  @override
-  String get teamsNav => '團隊';
 
   @override
   String get noWorkspace => '沒有工作區';
@@ -53007,35 +53537,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get manageWorkspacesSubtitle => '重新命名工作區並變更其標記—從左側選擇一個來編輯。';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個工作區',
-      one: '1 個工作區',
-      zero: '沒有工作區',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
-      other: '$repos 個儲存庫',
-      one: '1 個儲存庫',
-      zero: '沒有儲存庫',
+      other: '$repos 個存放庫',
+      one: '1 個存放庫',
+      zero: '沒有存放庫',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents 個代理',
-      one: '1 個代理',
-      zero: '0 個代理',
+      other: '$members 位成員',
+      one: '1 位成員',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => '成員';
 
   @override
   String get identity => '身分';
@@ -53785,59 +54305,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get orchestrate => '編排';
 
   @override
-  String get orchestrationUnavailable => '編排功能無法使用';
-
-  @override
-  String get orchestrationApprove => '核准計畫';
-
-  @override
-  String get orchestrationReject => '拒絕';
-
-  @override
-  String get orchestrationCancel => '取消編排';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count 個角色—$hires 個新進';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count 個子工單';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return '預估成本：\$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total 個子工單完成';
-  }
-
-  @override
-  String get orchestrationStatusProposed => '已提出';
-
-  @override
-  String get orchestrationStatusApproved => '已核准';
-
-  @override
-  String get orchestrationStatusExecuting => '執行中';
-
-  @override
-  String get orchestrationStatusSynthesizing => '彙整中';
-
-  @override
-  String get orchestrationStatusCompleted => '已完成';
-
-  @override
-  String get orchestrationStatusFailed => '已失敗';
-
-  @override
-  String get orchestrationStatusCancelled => '已取消';
-
-  @override
   String get messageFailed => '執行失敗';
 
   @override
@@ -53850,12 +54317,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String replyingTo(String name) {
     return '回覆 $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => '靜音逾時（分鐘）';
-
-  @override
-  String get silenceTimeoutHint => '例如 15—超過這段時間沒有輸出即終止執行';
 
   @override
   String get transcriptThinking => '思考中…';
@@ -54104,7 +54565,31 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get generalTodosEmpty => '尚無待辦事項';
 
   @override
-  String get generalAgentsEmpty => '沒有執行中的代理';
+  String agentsPanelStopChild(String title) {
+    return '停止 $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => '問題';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '進度';
+
+  @override
+  String get agentMessageKindReport => '報告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '從 $from 傳給 $to 的訊息';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return '開啟 $title';
+  }
 
   @override
   String get generalTerminalsEmpty => '沒有開啟的終端機';
@@ -54518,7 +55003,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get feedbackNotHelpful => '這沒有幫助';
 
   @override
-  String get modeChat => '聊天';
+  String get modeAgent => '代理';
 
   @override
   String get modePlan => '規劃';
@@ -54528,6 +55013,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get modeOrchestrate => '編排';
+
+  @override
+  String get modeAgentDescription => '直接處理任務本身：讀取、編輯檔案並執行指令。';
+
+  @override
+  String get modePlanDescription => '讀取並提出計畫供你核准。在你核准前不會變更任何內容。';
+
+  @override
+  String get modeReviewDescription => '檢閱工作並回報發現的問題。不會變更任何內容。';
+
+  @override
+  String get modeOrchestrateDescription => '把工作交給子對話並監督它們。本身不能編輯檔案或執行指令。';
 
   @override
   String get editorTheme => '編輯器主題';
@@ -54837,9 +55334,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get agentFinished => '代理已完成';
 
   @override
-  String get harnessConnectProviderForModels => '連接供應商以查看模型。';
-
-  @override
   String get providerSignOut => '登出';
 
   @override
@@ -54943,12 +55437,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String providerLoginDialogTitle(String provider) {
     return '登入 $provider';
   }
-
-  @override
-  String get providerLabel => '供應商';
-
-  @override
-  String get selectProviderToLogin => '選擇要登入的供應商';
 
   @override
   String providerLoginFailed(String error) {
@@ -55539,239 +56027,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => '計畫';
-
-  @override
-  String get plansSubtitle => '進行中的計畫、計畫文件與 playbook';
-
-  @override
-  String get plansActiveSection => '進行中的計畫';
-
-  @override
-  String get plansDocumentsSection => '計畫文件';
-
-  @override
-  String get plansPlaybooksSection => 'Playbook';
-
-  @override
-  String get plansNoActive => '尚無進行中的計畫。';
-
-  @override
-  String get plansNoDocuments => '尚無計畫文件。';
-
-  @override
-  String get plansNoPlaybooks => '尚無 playbook。';
-
-  @override
-  String get planNotFound => '找不到計畫。';
-
-  @override
-  String get planOpenInStudio => '開啟';
-
-  @override
-  String get planNodeTitle => '標題';
-
-  @override
-  String get planNodeDescription => '描述';
-
-  @override
-  String get planNodeDescriptionHint => '此步驟應該做什麼…';
-
-  @override
-  String get planNodeApplyDescription => '套用';
-
-  @override
-  String get planNodeRole => '角色';
-
-  @override
-  String get planNodeDependencies => '相依於';
-
-  @override
-  String get planNodeDependenciesHint => '新增相依項';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個相依項',
-      one: '1 個相依項',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies => '沒有相依項，因此計畫一開始就會執行';
-
-  @override
-  String get planNodeOutputSchema => '輸出結構描述 (JSON)';
-
-  @override
-  String get planNodeEstimate => '預估';
-
-  @override
-  String get planNodeProvenance => '出處';
-
-  @override
-  String get planNodeAlreadyExecuted => '已執行——編輯會從此處分叉出計畫的新版本。';
-
-  @override
-  String get planNewNodeTitle => '新步驟';
-
-  @override
-  String get planEstimateNoHistory => '尚無歷史紀錄';
-
-  @override
-  String get planEstimateBlastUnknown => '影響範圍：未知';
-
-  @override
-  String get planEstimatePartial => '部分';
-
-  @override
-  String get planEstimateAction => '預估';
-
-  @override
-  String planEstimateDuration(String range) {
-    return '所需時間 $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return '影響範圍：$files 個檔案、$symbols 個符號';
-  }
-
-  @override
-  String get planApprove => '核准計畫';
-
-  @override
-  String get planApproveSelectedNodes => '核准所選';
-
-  @override
   String get planReject => '拒絕';
-
-  @override
-  String get planCancel => '取消執行';
-
-  @override
-  String get planContinueNode => '繼續節點';
-
-  @override
-  String get planTotalNotEstimated => '尚未預估';
-
-  @override
-  String get planBudgetExceeded => '已超出預算';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return '預算 ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => '版本';
-
-  @override
-  String get planNoRevisions => '尚無修訂版本。';
-
-  @override
-  String get planDiffIdentical => '沒有變更。';
-
-  @override
-  String get planDiffGoalChanged => '目標已變更';
-
-  @override
-  String get planDiffBudgetChanged => '預算已變更';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'v$fromRev 到 v$toRev 之間的變更';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return '已新增 $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return '已移除 $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return '已變更 $node：$fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return '已新增邊：$edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return '已移除邊：$edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return '已新增角色：$role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return '已移除角色：$role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return '角色已重新指派：$role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return '計畫已重新規劃：你核准的是 v$approved，現在是 v$current。請在它繼續之前檢閱差異。';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return '實際成本：\$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => '執行';
-
-  @override
-  String get planPlaybookDelete => '刪除 playbook';
-
-  @override
-  String get planPlaybookProposed => '已提出計畫——請在 Plan Studio 核准。';
-
-  @override
-  String get planPlaybookAnchorTicket => '錨定工單';
-
-  @override
-  String get planPlaybookPickTicket => '選擇一張工單…';
-
-  @override
-  String get planPlaybookProposeRun => '提出計畫';
-
-  @override
-  String get planPlaybookRepoHint => '儲存庫 id';
-
-  @override
-  String get planPlaybookAgentHint => '代理 id';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return '執行 $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count 個參數';
-  }
 
   @override
   String get recentLabel => '最近';
@@ -55790,12 +56046,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get keybindingCheatSheet => '鍵盤快速鍵';
-
-  @override
-  String get runPlaybookLabel => '執行 playbook';
-
-  @override
-  String get playbooksLabel => 'Playbook';
 
   @override
   String get keybindingUndo => '復原';
@@ -56639,9 +56889,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get planApproveAndRun => '核准並執行';
 
   @override
-  String get planStatusDraft => '草稿';
-
-  @override
   String get planStatusProposed => '計畫';
 
   @override
@@ -56656,6 +56903,35 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String planRevisionLabel(int revision) {
     return '修訂版 $revision';
+  }
+
+  @override
+  String get planOpen => '開啟計畫';
+
+  @override
+  String get planTabTitle => '計畫';
+
+  @override
+  String get planRefineTitle => '調整計畫';
+
+  @override
+  String get planRefineHint => '需要變更什麼？';
+
+  @override
+  String get planRejectTitle => '拒絕計畫';
+
+  @override
+  String get planRejectReasonHint => '原因為何？（選填）';
+
+  @override
+  String get planStepsHeading => '步驟';
+
+  @override
+  String get planClarificationsHeading => '待澄清事項';
+
+  @override
+  String planDependsOn(String steps) {
+    return '需待 $steps 完成';
   }
 
   @override
@@ -56688,6 +56964,169 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get artifactsTabLabel => '成品';
+
+  @override
+  String get ideTabMemory => '記憶';
+
+  @override
+  String get spaceMemoryEmptyTitle => '此空間還沒有記憶';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      '此空間中的每次執行在開始前都會讀取記憶。寫下決策、慣例與各項事物所在，並附上重要的工單與文件。';
+
+  @override
+  String get spaceMemoryEmptyReadOnly => '此空間中的每次執行在開始前都會讀取記憶。尚未有人寫過。';
+
+  @override
+  String get spaceMemoryWrite => '撰寫記憶';
+
+  @override
+  String get spaceMemoryEdit => '編輯';
+
+  @override
+  String get spaceMemoryEditorHint => '決策、慣例、各項事物所在、未解問題…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return '由 $name 更新於 $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString / $limitString 字元',
+      one: '$countString / 1 字元',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other: '超過上限 $overString 字元。請保持記憶簡短，較長的內容請附加文件。',
+      one: '超過上限 1 字元。請保持記憶簡短，較長的內容請附加文件。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly => '你可以閱讀此記憶，但無法變更。';
+
+  @override
+  String get spaceMemoryConflictTitle => '記憶在你編輯時已變更';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      '請比較已儲存的版本與你的草稿，然後載入已儲存的版本，或將你的草稿儲存覆蓋它。';
+
+  @override
+  String get spaceMemoryConflictLatest => '已儲存的版本';
+
+  @override
+  String get spaceMemoryConflictDraft => '你的草稿';
+
+  @override
+  String get spaceMemoryConflictReload => '載入已儲存的版本';
+
+  @override
+  String get spaceMemoryConflictOverwrite => '以我的草稿覆蓋';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => '已附加';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString / $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty => '附加每次在此空間執行時都應知道的工單與文件。';
+
+  @override
+  String get spaceMemoryAttach => '附加';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '記憶最多只能附加 $limitString 項。請先移除一項再附加其他項目。',
+      one: '記憶最多只能附加 1 項。請先移除該項再附加其他項目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => '你無法讀取';
+
+  @override
+  String get spaceMemoryAttachmentMissing => '已刪除或在垃圾桶中';
+
+  @override
+  String get spaceMemoryKindTicket => '工單';
+
+  @override
+  String get spaceMemoryKindDocument => '文件';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => '附加到空間記憶';
+
+  @override
+  String get spaceMemoryPickerSearch => '搜尋工單與文件';
+
+  @override
+  String get spaceMemoryPickerTickets => '工單';
+
+  @override
+  String get spaceMemoryPickerDocuments => '文件';
+
+  @override
+  String get spaceMemoryPickerNoMatches => '沒有符合的項目';
+
+  @override
+  String get spaceMemoryPickerAttached => '已附加';
+
+  @override
+  String get spaceMemoryRefusalConflict => '記憶在你開啟後已變更。請載入已儲存的版本後再試一次。';
+
+  @override
+  String get spaceMemoryRefusalTooLong => '記憶太長了。請保持簡短，較長的內容請附加文件。';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull => '記憶已達可附加的上限。請先移除一項。';
 
   @override
   String get artifactsEmptyTitle => '尚無成品';
@@ -56960,9 +57399,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get obsAddFilter => '新增篩選器';
 
   @override
-  String get obsFilterAgent => '代理';
-
-  @override
   String get obsFilterModel => '模型';
 
   @override
@@ -57013,12 +57449,27 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get obsAgentsTitle => '代理';
 
   @override
-  String obsShowAllAgents(int count) {
-    return '顯示全部 $count 個代理';
+  String get obsShowFewerConversations => '顯示較少';
+
+  @override
+  String get obsConversationsTitle => '對話';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '顯示全部 $count 個對話',
+      one: '顯示 1 個對話',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => '顯示較少';
+  String get obsColConversation => '對話';
+
+  @override
+  String get obsFilterConversation => '對話';
 
   @override
   String get obsRunsTitle => '執行';
@@ -57072,9 +57523,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get obsStatusError => '錯誤';
 
   @override
-  String get obsRosterLoadError => '無法載入代理名冊。';
-
-  @override
   String get obsRosterEmpty => '尚無代理';
 
   @override
@@ -57100,11 +57548,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get obsRoleSubagents => '子代理';
 
   @override
-  String get obsRoleAdvisor => '顧問';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return '主代理：$main · 子代理：$sub · 顧問：$advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return '主要：$main · 子代理：$sub';
   }
 
   @override
@@ -57429,12 +57874,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get obsAgentStatusIdle => '閒置';
-
-  @override
-  String get obsAgentStatusParked => '已停駐';
-
-  @override
-  String get obsAgentStatusAborted => '已中止';
 
   @override
   String get obsAgentKindSub => '子';
@@ -57956,6 +58395,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get reviewFindingResolveHint => '將此發現項標記為已修正。它將不再計入此檢閱。';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return '審查者 $number';
+  }
+
+  @override
   String get reviewFindingDismiss => '忽略';
 
   @override
@@ -58040,6 +58484,79 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get settingsWorkspaceAdminOnly => '只有工作區管理員能變更這些設定。';
+
+  @override
+  String get settingsModelsTitle => '模型';
+
+  @override
+  String get settingsModelsDescription => '未指定模型時，執行所使用的模型與推理力度，以及短任務所使用的模型。';
+
+  @override
+  String get settingsModelsDefaultTitle => '預設模型';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      '未指定模型的對話、管線節點與排程都會使用此模型。對話可隨時變更。';
+
+  @override
+  String get settingsModelsDefaultUnset => '未設定';
+
+  @override
+  String get settingsModelsDefaultMissing => '沒有預設值時，未指定模型的執行會被拒絕，直到有人選擇一個為止。';
+
+  @override
+  String get settingsModelsSmallTaskTitle => '短任務使用的模型';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      '標題、摘要與其他短任務會使用此模型。「自動」會從預設模型的供應商中選出一個快速模型。';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => '自動';
+
+  @override
+  String get workspaceBudgetTitle => '每月預算';
+
+  @override
+  String get workspaceBudgetDescription => '此工作區的執行在一個曆月內最多可花費的金額，以 UTC 計算。';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '本月已花費 $spent，上限 $limit（$percent%）';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '本月已花費 $spent。未設定上限。';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => '每月上限';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return '請輸入大於零且不超過 $max 的金額。';
+  }
+
+  @override
+  String get workspaceBudgetSave => '儲存上限';
+
+  @override
+  String get workspaceBudgetRemove => '移除上限';
+
+  @override
+  String get workspaceBudgetHardStopTitle => '達到上限時暫停無人值守的執行';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      '當本月花費達到上限時，非由人輸入而啟動的執行（排程、目標、拉取請求回覆、子對話的報告）會等待最多 7 天，直到提高上限或進入下個月；代理也無法開始子對話。已在進行中的執行會完成，而人傳送的訊息仍會啟動執行。關閉時，達到上限只會記錄警告。';
+
+  @override
+  String get workspaceBudgetBlockedTitle => '已達每月上限';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      '無人輸入而啟動的執行正在等待，代理也無法開始子對話。請提高或移除上限讓它們繼續，或等待下個月。';
 
   @override
   String get chatMyAccountsTitle => '已連結的聊天帳戶';
@@ -58243,6 +58760,42 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get audioDevicesSection => '音訊裝置';
 
   @override
+  String get inputProfileSection => '輸入設定';
+
+  @override
+  String get inputProfileVoiceIsolation => '人聲隔離';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      '突顯你的聲音。在聽寫和會議轉寫前，會調低你周圍的音樂、影片和其他聲音。';
+
+  @override
+  String get inputProfileStudio => '錄音室';
+
+  @override
+  String get inputProfileStudioHint =>
+      '麥克風的原始收音，不做任何處理。適合安靜的房間，或麥克風本身已能自行淨化聲音的情況。';
+
+  @override
+  String get inputProfileCustom => '自訂';
+
+  @override
+  String get inputProfileCustomHint => '自行選擇處理方式。';
+
+  @override
+  String get inputProfileEchoCancellation => '回音消除';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      '從麥克風中濾除這台電腦正在播放的聲音，避免影片或通話內容被記錄成你說的話。';
+
+  @override
+  String get inputProfileNoiseSuppression => '雜音抑制';
+
+  @override
+  String get inputProfileNoiseSuppressionHint => '在轉寫前降低非人聲的聲音。';
+
+  @override
   String get voiceInputBehaviorSection => '聽寫與會議';
 
   @override
@@ -58302,9 +58855,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get selectAgents => '選擇代理';
-
-  @override
   String get newConversation => '新對話';
 
   @override
@@ -58316,9 +58866,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get contentSynthesizerUnavailable =>
       'Content synthesizer 代理不存在，或沒有可用的執行器';
-
-  @override
-  String get conversationNeedsAgent => '使用 @ 提及一個代理以開始這段對話';
 
   @override
   String get conversationTitleGenerate => '產生';
@@ -58453,7 +59000,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get contextSegmentDeferredTools => '隨需載入的工具';
 
   @override
-  String get contextSegmentSubagents => '子代理定義';
+  String get contextSegmentSubagents => '子對話';
 
   @override
   String get contextSegmentMemory => '記憶';
@@ -59159,12 +59706,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get accountPoolUsingAll => '尚未附加任何項目——所有帳戶都會依此順序使用。';
 
   @override
-  String get accountPoolInheriting => '繼承工作區的帳戶。';
-
-  @override
-  String get accountPoolResetToWorkspace => '重設為工作區的帳戶';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return '配額耗盡，直到 $when';
   }
@@ -59182,23 +59723,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get providerSignedInAccount => '已登入的帳戶';
-
-  @override
-  String get agentAccountsTab => '帳戶';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => '多個 Claude Code 帳戶';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return '此執行器會以此主機上 $count 個 Claude Code 帳戶之一的身分登入。請在「帳戶」分頁中選擇其一，或在其間輪替。';
-  }
-
-  @override
-  String get agentAccountsDescription => '此代理的執行使用哪些帳戶。每個區塊一開始都繼承工作區的選擇。';
-
-  @override
-  String get agentAccountsNothingToRotate => '沒有可輪替的項目——請先連接第二個帳戶或金鑰。';
 
   @override
   String failedToPostReply(String error) {
@@ -59400,55 +59924,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get editSpaceReposWarning => '新增儲存庫會將它檢出至此空間；移除則會刪除其資料夾。';
 
   @override
-  String get agentSectionIdentity => '身分';
-
-  @override
-  String get agentSectionRuntime => '執行環境';
-
-  @override
-  String get agentSectionGuardrails => '護欄';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 位部屬',
-      one: '1 位部屬',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => '篩選團隊…';
-
-  @override
-  String get teamsSummaryWithLeader => '有領導者';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個團隊',
-      one: '1 個團隊',
-      zero: '沒有團隊',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return '刪除 $name 會移除其設定檔、技能連結與執行歷史。此動作無法復原。';
-  }
-
-  @override
-  String get resetToDefault => '重設為預設值';
-
-  @override
-  String get newAgent => '新增代理';
-
-  @override
   String get newSkill => '新增技能';
 
   @override
@@ -59644,14 +60119,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get exportFailed => '無法寫入匯出';
-
-  @override
-  String get contextCommandNoAgent => '此對話中沒有代理，因此沒有可開啟的上下文視窗';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return '此對話中沒有名為「$name」的代理。試試：$names';
-  }
 
   @override
   String get dumpCopied => '對話紀錄已複製到剪貼簿';
@@ -60129,39 +60596,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get accountPoolClear => '清空清單';
 
   @override
-  String get selectModel => '選擇模型';
-
-  @override
-  String get allModels => '所有模型';
-
-  @override
   String get noModelsMatchSearch => '沒有符合搜尋的模型';
-
-  @override
-  String useCustomModelId(String id) {
-    return '使用「$id」';
-  }
-
-  @override
-  String get modelFree => '免費';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '輸出 $tokens';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '每 100 萬 token 輸入 $input / 輸出 $output';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return '推理力度：$levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => '支援推理力度';
 
   @override
   String profileTeamMembers(int count) {
@@ -61045,14 +61480,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '執行已停止，因為其帳號無法再通過驗證。請重新登入，然後重試此回合。';
+      '執行已停止，因為未登入任何 Claude Code 帳號，或其登入已無法使用。請在 設定 → 伺服器 → 模型供應商 中登入，然後重試此回合。';
 
   @override
   String get transcriptSignInExpiredTitle => '提供者登入已過期';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '執行已停止，因為其提供者憑證已失效。請在 設定 → 提供者 中重新連線，然後重試此回合。';
+      '執行已停止，因為其提供者憑證已無法使用。請在 設定 → 伺服器 → 模型供應商 中重新連線，然後重試此回合。';
 
   @override
   String get helpMenuLabel => '說明';
@@ -62433,6 +62868,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get onboardingStepSignIn => '登入';
 
   @override
+  String get onboardingStepTickets => '工單';
+
+  @override
+  String get onboardingTicketsTitle => '工單都存放在哪裡？';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      '把工單留在 Control Center，或處理你團隊已在 Linear 上的工單。使用 Linear 時請登入，讓你在那裡的操作以你本人的身分完成。之後可以在 設定 → 工作區 → 整合 中變更。';
+
+  @override
   String get onboardingConnectTitle => '選擇人們的登入方式';
 
   @override
@@ -63254,6 +63699,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get onboardingYouSubtitle =>
       '你的使用者名稱是他人提及你的方式，也是標示你工作的方式。之後你可以在「設定 → 你 → 個人資料」中變更它與你的顯示名稱。';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      '為你的第一個工作區命名：可以是專案、團隊或倡議。你現在可以新增標誌，之後再到 設定 → 工作區 → 存放庫 連結存放庫。';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      '代理在沙盒中執行，因此無法存取你電腦的其他部分。你可以先略過，之後再到 設定 → 伺服器 → 沙盒 開啟。';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      '選擇語音模型並安裝，即可將訊息聽寫到輸入框。推薦的 Parakeet TDT v3 速度快且支援多種語言，並在你的伺服器上執行。你可以先略過，之後再到 設定 → 伺服器 → 語音與會議模型 開啟。';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -64146,6 +64603,23 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mcpServerHeadersLabel => '標頭';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth 用戶端';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      '僅適用於只允許預先註冊之用戶端登入的伺服器。留空時，Control Center 會自行註冊。';
+
+  @override
+  String get mcpServerOauthClientSecretStored => '已儲存密鑰。輸入新密鑰即可取代。';
+
+  @override
+  String get mcpServerOauthClientInvalid => '請輸入不含空格的用戶端 id。用戶端密鑰需要搭配用戶端 id。';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      '此伺服器只允許預先註冊的用戶端登入。請編輯伺服器並輸入 OAuth 用戶端 id。';
+
+  @override
   String get mcpServerSecretsDescription => '值會以密鑰形式儲存，且不會再次顯示。';
 
   @override
@@ -64490,6 +64964,162 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get codeModeRefusedUnknownSetting => '伺服器無法辨識該設定。';
 
   @override
+  String get runsPageTitle => '執行';
+
+  @override
+  String get runsPageSubtitle => '此工作區的所有代理執行，最新的在前：在哪個模型上執行、如何結束，以及其記錄。';
+
+  @override
+  String get runsFilterSpace => '空間';
+
+  @override
+  String get runsFilterConversation => '對話';
+
+  @override
+  String get runsFilterRole => '角色';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return '$title 的子對話';
+  }
+
+  @override
+  String get runsFilterModel => '模型';
+
+  @override
+  String get runsFilterStatus => '狀態';
+
+  @override
+  String get runsFilterEndReason => '結束方式';
+
+  @override
+  String get runsFilterAll => '全部';
+
+  @override
+  String get runsFilterClear => '清除篩選';
+
+  @override
+  String get runsEmpty => '沒有符合的執行';
+
+  @override
+  String get runsEmptyDescription => '代理一開始工作，執行就會出現在這裡。';
+
+  @override
+  String get runsLoadOlder => '載入較早的執行';
+
+  @override
+  String get runsAllLoaded => '沒有更早的執行';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return '無法載入較早的執行：$reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return '$conversation 中的執行，$status，開始於 $started';
+  }
+
+  @override
+  String get runsDurationRunning => '執行中';
+
+  @override
+  String get runEndCompleted => '已完成';
+
+  @override
+  String get runEndError => '失敗';
+
+  @override
+  String get runEndStoppedByUser => '已由人員停止';
+
+  @override
+  String get runEndBudget => '已達預算';
+
+  @override
+  String get runEndSilence => '失去回應';
+
+  @override
+  String get runEndUsageLimit => '用量上限';
+
+  @override
+  String get runEndServerStopped => '伺服器已停止';
+
+  @override
+  String get runEndArchived => '已停止：其對話已封存';
+
+  @override
+  String get runDetailBack => '所有執行';
+
+  @override
+  String get runDetailNotFound => '此執行無法使用';
+
+  @override
+  String get runDetailStarted => '開始時間';
+
+  @override
+  String get runDetailEnded => '已結束';
+
+  @override
+  String get runDetailDuration => '時長';
+
+  @override
+  String get runDetailModel => '模型';
+
+  @override
+  String get runDetailEndReason => '結束方式';
+
+  @override
+  String get runDetailConversation => '對話';
+
+  @override
+  String get runDetailOpenConversation => '開啟對話';
+
+  @override
+  String get runDetailError => '錯誤';
+
+  @override
+  String get runDetailSummary => '摘要';
+
+  @override
+  String get runDetailParent => '啟動者';
+
+  @override
+  String get runDetailChildren => '其啟動的執行';
+
+  @override
+  String get runDetailTranscript => '逐字稿';
+
+  @override
+  String get runDetailRawLog => '原始記錄';
+
+  @override
+  String get runDetailLogPath => '記錄檔';
+
+  @override
+  String get runDetailCopyLogPath => '複製記錄檔路徑';
+
+  @override
+  String get runDetailNoLog => '此執行未寫入記錄';
+
+  @override
+  String get runDetailLogTrimmed => '伺服器已修剪較早的行';
+
+  @override
+  String get runDetailLogFailed => '無法讀取記錄';
+
+  @override
+  String get runDetailRecord => '執行';
+
+  @override
+  String get agentsPanelViewLogs => '檢視記錄檔';
+
+  @override
+  String get observabilityRunsButton => '執行';
+
+  @override
+  String get paletteRuns => '代理執行紀錄';
+
+  @override
   String get codeExecutionsTitle => '程式碼執行紀錄';
 
   @override
@@ -64525,9 +65155,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get codeExecutionsScopeConversation => '僅顯示一個對話中的指令碼';
 
   @override
-  String get codeExecutionsScopeAgent => '僅顯示一個代理的指令碼';
-
-  @override
   String get codeExecutionsShowAll => '顯示全部';
 
   @override
@@ -64558,9 +65185,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get codeExecutionFactCalls => '工具呼叫';
 
   @override
-  String get codeExecutionFactAgent => '代理';
-
-  @override
   String get codeExecutionFactSurface => '執行方式';
 
   @override
@@ -64580,9 +65204,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get codeExecutionRunScripts => '本次執行的指令碼';
-
-  @override
-  String get codeExecutionAgentScripts => '此代理的指令碼';
 
   @override
   String get codeExecutionScript => '指令碼';
@@ -64755,24 +65376,36 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeOriginWatch => '監看';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '來自 $agent 的回覆';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的回覆',
+      'other': '來自 $agent 的回覆',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => '回覆';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '來自 $agent 的訊息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的訊息',
+      'other': '來自 $agent 的訊息',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => '訊息';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的已完成工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -64800,13 +65433,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeKindAttempts => '傳送失敗三次。';
 
   @override
-  String get wakeKindAgentDeleted => '此代理已不存在。';
+  String get wakeKindAgentDeleted => '此對話已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '此代理已退役。';
+  String get wakeKindAgentNotDispatchable => '子對話已關閉。';
 
   @override
-  String get wakeKindAgentPaused => '此代理已暫停。';
+  String get wakeKindConversationArchived => '此對話已封存。';
 
   @override
   String get wakeKindPersonRemoved => '此喚醒所代表的人員已離開工作區。';
@@ -64852,7 +65485,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeKindGuardFailed => '傳送前的檢查失敗。';
 
   @override
-  String get wakeKindLimit => '正在等待供應商的用量上限。';
+  String get wakeKindLimit => '正在等待供應商的用量上限重設。';
 
   @override
   String get wakeKindLimitRunLive => '正在等待用量上限下的執行結束。';
@@ -65007,45 +65640,78 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get workAgentUnknown => '某個代理';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '為 $countString 個等待項目喚醒了檢查器',
+      'unnamed': '為 $countString 個等待項目喚醒了此對話的代理',
+      'other': '為 $countString 個等待項目喚醒了 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '喚醒了檢查器',
+      'unnamed': '喚醒了此對話的代理',
+      'other': '喚醒了 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '為 $count 個等待項目喚醒了 $agent',
-      one: '已喚醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未傳送給檢查器的喚醒。',
+      'unnamed': '未傳送給此對話代理的喚醒。',
+      'other': '未傳送給 $agent 的喚醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return '未傳送給 $agent 的喚醒。';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '伺服器關閉期間，錯過了給檢查器的喚醒。',
+      'unnamed': '伺服器關閉期間，錯過了給此對話代理的喚醒。',
+      'other': '伺服器關閉期間，錯過了給 $agent 的喚醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return '伺服器關閉期間，錯過了給 $agent 的喚醒。';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已為此對話的代理設定排程。',
+      'other': '已為 $agent 設定排程。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return '已為 $agent 設定排程。';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return '$agent 的排程已結束。';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話代理的排程已結束。',
+      'other': '$agent 的排程已結束。',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => '開啟排程';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent 為自己留下這則備註，以其自己的話說：';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話的代理以其自己的話，為自己留下這則備註：',
+      'other': '$agent 以其自己的話，為自己留下這則備註：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -65078,8 +65744,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get workFeedLimitParkCancel => '取消';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return '精簡後交給 $agent 的狀態';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '精簡後交給此對話代理的狀態',
+      'other': '精簡後交給 $agent 的狀態',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -65183,15 +65853,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get goalRefusalContractInvalid => '無法讀取目標的合約。';
-
-  @override
-  String get goalRefusalCheckerUnknown => '沒有名為此名稱的代理。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多個代理使用此名稱。請使用其 ID。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '檢查器必須是執行工作的代理以外的另一個代理。';
 
   @override
   String get goalRefusalCommandInvalid => '無法讀取此 /goal 指令。';
@@ -65367,60 +66028,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get goalHoldDetailInput => '正等待對話中的回覆。';
 
   @override
-  String get peerAsksSection => '提問';
-
-  @override
-  String peerAskTo(String agent) {
-    return '給 $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => '問題';
-
-  @override
-  String get peerAskKindConsult => '諮詢';
-
-  @override
-  String get peerAskKindReview => '檢閱';
-
-  @override
-  String get peerAskStatusPending => '等待中';
-
-  @override
-  String get peerAskStatusAnswered => '已回覆';
-
-  @override
-  String get peerAskStatusFailed => '失敗';
-
-  @override
-  String get peerAskStatusExpired => '已過期';
-
-  @override
-  String get peerAskStatusCancelled => '已取消';
-
-  @override
-  String peerAskAsked(String time) {
-    return '提問於 $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return '$time 過期';
-  }
-
-  @override
-  String get peerAskPromised => '已承諾稍後回覆';
-
-  @override
-  String get peerAskBackground => '在背景進行';
-
-  @override
-  String get peerAskCancel => '取消提問';
-
-  @override
-  String get peerAskAlreadySettled => '此提問已經處理完畢。';
-
-  @override
   String get slashHintGoal =>
       '朝目標努力，直到完成為止。旗標：--check、--checker、--fresh、--unattended';
 
@@ -65525,16 +66132,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get improvementKindPolicy => '政策';
 
   @override
-  String get improvementKindAgentNote => '代理備註';
-
-  @override
   String get improvementKindSkillEdit => '技能變更';
 
   @override
   String get improvementKindSkillNew => '新技能';
-
-  @override
-  String get improvementScopeAgent => '此代理';
 
   @override
   String get improvementScopeRepository => '此儲存庫';
@@ -65731,9 +66332,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get goalContractEditTitle => '編輯完成的標準';
-
-  @override
-  String get goalCheckerTitle => '由誰檢查此目標';
 
   @override
   String get goalCheckerLabel => '檢查器';
@@ -65972,6 +66570,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return '自 $time 起保留：對話已停止。在其中傳送訊息，或恢復其被保留的喚醒，即可讓它再次執行。';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return '下次：$times';
   }
@@ -66067,12 +66670,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get scheduleConversationHint => '選擇對話';
-
-  @override
-  String get scheduleAgentLabel => '代理';
-
-  @override
-  String get scheduleAgentHint => '選擇要喚醒的對象';
 
   @override
   String get scheduleNoteLabel => '每次執行的起始備註';
@@ -66192,9 +66789,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get scheduleSectionFacts => '詳細資料';
 
   @override
-  String get scheduleFactAgent => '喚醒';
-
-  @override
   String get scheduleFactConversation => '位於';
 
   @override
@@ -66211,6 +66805,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get scheduleFactNext => '下次觸發';
+
+  @override
+  String get scheduleFactHeld => '已保留';
 
   @override
   String get scheduleFactLast => '上次觸發';
@@ -66370,8 +66967,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get improvementsBackToList => '所有改進';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · 由 $agent 提出';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -66494,16 +67091,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get dispatchLimitPerConversation => '每個對話中的每位代理';
+  String get dispatchLimitPerConversation => '每個對話';
 
   @override
-  String get dispatchLimitPerConversationHelp => '一位代理在一個對話中可持有的進行中或已暫停排程數量。';
-
-  @override
-  String get dispatchLimitPerAgent => '每位代理';
-
-  @override
-  String get dispatchLimitPerAgentHelp => '一位代理在整個工作區中可持有的進行中或已暫停排程數量。';
+  String get dispatchLimitPerConversationHelp => '一個對話可保留的進行中或已暫停排程數量。';
 
   @override
   String get dispatchLimitPerWorkspace => '工作區內';
@@ -66557,9 +67148,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get goalRecordCrumb => '目標';
 
   @override
-  String get goalNodeNeedsAgent => '請選擇負責執行此目標的代理。';
-
-  @override
   String get goalNodeNeedsObjective => '請寫下目標。';
 
   @override
@@ -66611,7 +67199,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunOpenGoal => '開啟目標';
 
   @override
-  String get pipelineRunHeldBudget => '此執行已保留：其編排已達到成本上限。';
+  String get pipelineRunHeldBudget => '此執行已保留：已達到其成本上限。';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -66627,7 +67215,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunRaiseCap => '提高上限';
 
   @override
-  String get pipelineRunRaiseCapTitle => '提高編排上限';
+  String get pipelineRunRaiseCapTitle => '提高執行的成本上限';
 
   @override
   String get pipelineRunCapRaised => '已提高上限。執行即將繼續。';
@@ -66679,20 +67267,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get improvementRefusalQueued => '此對話的檢閱已在等待執行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '該代理不是此工作區的代理。';
-
-  @override
   String get workRefusalWakeQueueFull => '此處已有太多等待中的喚醒。請在部分喚醒執行後再試一次。';
-
-  @override
-  String get orchestrationRefusalNotYours => '只有此執行所代表的人可以變更。';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      '新上限必須高於目前的上限與已花費的金額，且最多為 \$1,000。';
-
-  @override
-  String get orchestrationRefusalCapChanged => '已有人先提高了上限。請確認新的上限後再試一次。';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -66711,27 +67286,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get workFeedOpenImprovement => '開啟改進';
 
   @override
-  String get peerAskFailNoOutput => '它在未給出回覆的情況下結束。';
-
-  @override
-  String get peerAskFailRunFailed => '其執行失敗。';
-
-  @override
-  String get peerAskFailStoppedByPerson => '有人停止了其執行。';
-
-  @override
-  String get peerAskFailBudget => '其執行已達到預算上限。';
-
-  @override
-  String get peerAskFailSilence => '其執行長時間沒有回應，因此已被停止。';
-
-  @override
-  String get peerAskFailUsageLimit => '其執行在供應商的用量上限處停止。';
-
-  @override
-  String get peerAskFailNotDelivered => '此問題從未送達。';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -66747,7 +67301,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '這些訊息會在此執行所代表的人繼續執行時送出。若重設後 7 天內仍未繼續，這些訊息將保留給該人。';
 
   @override
-  String get wakeKindRuleFolded => '較後的事件取代了它。';
+  String get wakeKindRuleFolded => '同一監看的較後事件取代了它。';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -66914,8 +67468,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person 已暫停 $agent 的排程。';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person 已暫停此對話代理的排程。',
+      'other': '$person 已暫停 $agent 的排程。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -66923,9 +67481,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get goalCardObjective => '目標本身';
-
-  @override
-  String get planNeedsWrite => '核准或變更此計畫需要此空間所有儲存庫的寫入權限。工作區管理員可以授予此權限。';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -66959,11 +67514,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get prTableSelectAll => '選擇所有 Pull requests';
-
-  @override
-  String planVersionRewind(int version) {
-    return '回復到版本 $version';
-  }
 
   @override
   String get generalSectionWakes => '喚醒';
@@ -67573,9 +68123,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentShareAgentsGroup => '代理程式';
 
   @override
-  String get documentShareTeamsGroup => '團隊';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return '繼承自 $parentTitle';
   }
@@ -67859,11 +68406,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get accountPoolNeedsSecondAccount => '請新增第二個帳號，才能設定輪替。';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$total 項中已開啟 $count 項';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing => '請先開啟沙箱功能，才能選擇後端。';

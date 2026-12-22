@@ -1,25 +1,31 @@
 ---
 title: Kemahiran dan memori ruang kerja
-description: Pasang, imbas dan nilai kemahiran ejen boleh guna semula, serta semak atau betulkan fakta, dasar dan cadangan penambahbaikan yang diingati ejen.
+description: Pasang, imbas dan nilai kemahiran ruang kerja, gunakan kemahiran repositori, serta semak atau betulkan fakta, polisi dan cadangan penambahbaikan yang diingati ejen.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-kemahiran
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Kemahiran** memberi ejen arahan boleh guna semula untuk tugas khusus. **Memori** menyimpan apa yang dipelajari ejen tentang ruang kerja anda sebagai fakta boleh dicari, dasar aktif dan nota kerja.
 
 ## Pasang dan urus kemahiran
 
-Buka **Tetapan → Ruang kerja → Kemahiran** (**Dipasang** termasuk **Kemahiran baharu**; **Sumber** menyenaraikan repositori GitHub). Kemahiran diskop kepada ruang kerja dan setiap pemasangan atau simpanan melalui imbasan rantaian bekalan dahulu (**Lulus**, **Amaran** atau **Dikuarantin** — pemasangan yang dikuarantin memerlukan tanda pengatasan yang eksplisit; imbasan yang lulus ialah semakan kemasukan, bukan jaminan).
+Satu kemahiran ialah sama ada **berskop ruang kerja** (dipasang di sini, ditawarkan kepada setiap larian ruang kerja) atau disertakan dalam **repositori** yang dipautkan kepada ruang kerja.
+
+Buka **Tetapan → Ruang kerja → Kemahiran** (**Dipasang** termasuk **Kemahiran baharu** dan menyenaraikan kemahiran repositori di sebelah kemahiran ruang kerja; **Sumber** menyenaraikan repositori GitHub). Setiap pemasangan atau simpanan melalui imbasan rantaian bekalan dahulu (**Lulus**, **Amaran**, atau **Dikuarantin** — pemasangan yang dikuarantin memerlukan tanda pengatasan yang eksplisit; imbasan yang lulus ialah semakan kemasukan, bukan jaminan).
 
 1. Pada **Sumber**, klik **Tambah repositori** dan tampal URL GitHub (cth. `https://github.com/anthropics/skills`). Kemahiran ialah folder yang mengandungi `SKILL.md`.
 2. Klik kad kemahiran untuk menyemak README, **Keputusan imbasan** dan bilangan fail, kemudian klik **Pasang** (menyemat commit dalam `skills-lock.json`).
 3. Klik **Kemas kini** apabila **Kemas kini tersedia** muncul (kemas kini yang dikuarantin ditolak; sematan semasa anda kekal).
-4. **Panggil** dari mana-mana komposer dengan `/skill:<name>` (kemahiran ruang kerja atau ejen) atau `/skill:<repo>:<name>` (kemahiran diskop repo).
+4. **Panggil** dari mana-mana komposer dengan `/skill:<name>` (kemahiran ruang kerja) atau `/skill:<repo>:<name>` (kemahiran repositori).
 5. **Nyahpasang** membuang kemahiran dan sematan kunci. Membuang repo sumber mengekalkan kemahiran yang telah dipasang.
 
-:::note[Kemahiran diskop repo]
-Repo boleh menyertakan kemahiran dalam `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Ejen secara automatik memuatkan kemahiran repo aktif selepas melepasi imbasan yang sama (kemahiran repo yang dikuarantin ditahan tanpa pengatasan).
+:::note[Kemahiran repositori]
+Repositori menyertakan kemahiran dalam `.agents/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Sesuatu larian memuatkan kemahiran repositori yang di-checkout dalam ruangnya selepas imbasan yang sama (kemahiran repositori yang dikuarantin ditahan tanpa pengatasan). Kemahiran repositori berubah dalam repositorinya, bukan di sini. Anda hanya melihat kemahiran sesuatu repositori jika anda boleh membaca repositori itu.
 :::
+
+### Sempitkan kemahiran yang diterima larian
+
+Secara lalai, sesuatu larian ditawarkan setiap kemahiran ruang kerja. Nod [Ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/#tentukan-ejen-yang-dijalankan-oleh-langkah) bagi pipeline boleh menandakan senarai kemahiran ruang kerja dan repositori sebaliknya (**Tawarkan setiap kemahiran** mengekalkan semua, termasuk yang ditambah kemudian), dan ejen boleh memberi perbualan anak senarai apabila memulakannya. Kedua-duanya menggunakan rujukan yang sama: `<slug>` bagi kemahiran ruang kerja, `repo:<repoId>:<slug>` bagi kemahiran repositori.
 
 ## Nilai kemahiran
 
@@ -44,10 +50,10 @@ Buka **Tetapan → Ruang kerja → Memori** (ejen menulis memori; anda yang meng
 
 - **Fakta:** cari dan tapis mengikut jenis, skop (ruang kerja atau repo), **Terkini** / **Keyakinan**, atau **Diganti**. Klik fakta untuk **Sunting** atau **Padam**.
 - **Dasar:** dikumpulkan mengikut domain. Gunakan **Nyahaktifkan** / **Aktifkan** (hanya dasar aktif memasuki prompt), atau buka satu untuk menyunting peraturan atau peranannya atau memadamkannya.
-- **Penambahbaikan:** semak cadangan yang dicipta selepas matlamat yang disahkan atau `/refine` (fakta, dasar, nota ejen, atau suntingan kemahiran). Klik **Terima** atau **Tolak** (penerimaan boleh **Dikembalikan** jika tidak berubah sejak itu). Cadangan kemahiran dan dasar seluruh ruang kerja memerlukan pentadbir ruang kerja; suntingan kemahiran memerlukan **Jalankan penilaian** dahulu.
+- **Penambahbaikan:** semak cadangan yang dicipta selepas matlamat yang disahkan atau `/refine` (fakta, polisi, atau suntingan kemahiran). Klik **Terima** atau **Tolak** (penerimaan boleh **Dikembalikan** jika tidak berubah sejak itu). Cadangan kemahiran dan polisi seluruh ruang kerja memerlukan pentadbir ruang kerja; suntingan kemahiran memerlukan **Jalankan penilaian** dahulu.
 - **Graf pengetahuan:** peta visual domain, topik, fakta dan dasar; togol dasar terus dari panel sisi.
 
-Untuk menyunting papan conteng kerja peribadi ejen, buka **Tetapan → Ruang kerja → Ejen → `<agent>` → Memori**.
+Apa yang perlu diingati oleh satu ruang diletakkan dalam [memori ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/#simpan-memori-ruang) sebaliknya.
 
 :::note[Carian semantik]
 Ejen memanggil `search_memory` untuk menyusun fakta mengikut maksud. Pasang model pembenaman di bawah **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** *sebelum* ejen menulis memori (fakta yang ditulis lebih awal tidak dibenamkan secara retroaktif).
@@ -55,7 +61,7 @@ Ejen memanggil `search_memory` untuk menyusun fakta mengikut maksud. Pasang mode
 
 ## Panduan berkaitan
 
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
 - [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
 - [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
 

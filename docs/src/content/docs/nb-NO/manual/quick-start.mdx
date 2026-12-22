@@ -2,7 +2,7 @@
 title: Hurtigstart
 description: Installer Control Center og send din første oppgave til en AI-agent på fem minutter.
 slug: nb-NO/handbok/hurtigstart
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Spør dem om en invitasjons- eller paringslenke, klikk **Lim inn en paringslenke
    - **Du:** velg brukernavnet ditt.
    - **Pålogging:** velg **Bruk appene til Control Center** (raskest), **Bruk mine egne apper** (ett-trinns **Opprett min GitHub-app** er tilgjengelig), eller **Bruk en egen Connect-server**.
    - **Koble til:** logg inn på GitHub, eller lim inn et GitLab- eller Bitbucket-token.
-   - **Arbeidsområde:** gi det første arbeidsområdet ditt et navn. Det starter med seks agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`) pluss innebygde pipelines.
+   - **Arbeidsområde:** gi det første arbeidsområdet ditt et navn. Det starter med de innebygde pipelinene.
    - **Sandkasse:** velg din foretrukne sandkasseinnstilling.
-   - **Adapter:** velg **Control Center (built-in)** og logg inn hos en modellleverandør slik at modelllisten fylles. Valget ditt gjelder for alle de seks innebygde agentene.
    - **Stemme (valgfritt):** installer en talemodell på enheten for diktering, eller hopp over det nå.
 
 3. **Legg til et repo**
 
    Åpne **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**. Bla gjennom mappene på serveren, kryss av for en Git-kopi der `origin` peker til GitHub, GitLab eller Bitbucket, og registrer den.
 
-4. **Sjekk modellen til agenten din**
+4. **Koble til en modellleverandør**
 
-   Åpne **Innstillinger → Arbeidsområde → Agenter**, velg `engineer`, og bekreft at **Adapter** og **Modell** er fylt ut. (Agenter i arbeidsområder du oppretter senere starter tomme og må få begge satt.)
+   Åpne **Innstillinger → Server → Modellleverandører** og logg inn hos en leverandør. Claude Code regnes også som en: når CLI-en for Claude Code er installert på servermaskinen, listes modellene dens, og du logger inn i den på samme side (eller når den første kjøringen ber om det). Helt til en modell kan kjøre i arbeidsområdet, sier skriveboksen det, og sending er av; klikker du på modellbrikken, åpnes denne siden. Varselet forsvinner av seg selv så snart en modell er listet, eller du kan klikke på **Sjekk på nytt**. Bare servereieren kan koble til en leverandør; alle andre blir bedt om å få eieren til å gjøre det.
 
 5. **Send en oppgave**
 
-   I sidepanelet klikker du **+** ved siden av **Områder**, gir området et navn, legger til `engineer` under **Legg til agenter**, og klikker **Opprett**. Skriv en liten oppgave for repoet ditt og trykk Enter.
+   I sidepanelet klikker du på **+** ved siden av **Områder**, gir området et navn og klikker **Opprett**. Skriv en liten oppgave for repoet ditt og trykk Enter. Hvis arbeidsområdet ikke har noen standardmodell ennå, åpnes **Modell og resonneringsinnsats** i stedet: velg en modell, trykk **Bruk**, og trykk deretter Enter igjen (utkastet ditt blir værende i skriveboksen). Det første valget blir arbeidsområdets standardmodell, og en kort melding sier hvor du endrer det (**Innstillinger → Arbeidsområde → Modeller**). Hvis en modell allerede kunne kjøre da du opprettet arbeidsområdet (for eksempel fordi Claude Code var installert), starter arbeidsområdet med den modellen som standard, og oppgaven din sendes rett av sted. Se [Velg en modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/).
 
    Control Center gir området sin egen isolerte kopi av repoet ditt. Kildeutsjekkingen din blir aldri rørt.
 
 6. **Se den kjøre**
 
-   Sendeknappen blir til en stoppknapp mens agenten strømmer resonnering, verktøykall og endringer. Når den er ferdig, åpner du **Innstillinger → Arbeidsområde → Agenter → `engineer` → Logger** for å se kjøringssammendraget, varigheten og statusen.
+   Sendeknappen blir til en stoppknapp mens agenten strømmer resonnering, verktøykall og endringer. Når den er ferdig, åpner du **Observabilitet → Kjøringer** for å se kjøringens modell, varighet, status og logger.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Spør dem om en invitasjons- eller paringslenke, klikk **Lim inn en paringslenke
 
 - [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/): gå gjennom arbeidsområder i ro og se hvordan isolasjonen fungerer
 - [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/): gjennomgå differ, kommenter direkte i koden, og slå sammen
-- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/): tråder, @-omtaler, moduser og grener
-- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/): gjør store forespørsler om til en godkjent plan
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/): tråder, områdeminne, moduser og grener
+- [Planlegg før du bygger](/nb-NO/handbok/slik-gjor-du/omrader/#planlegg-før-du-bygger): gjør store forespørsler om til en godkjent plan
 - [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): styr agenter og godkjenn handlinger på farten

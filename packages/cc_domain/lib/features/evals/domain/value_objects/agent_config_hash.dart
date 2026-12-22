@@ -34,22 +34,26 @@ class ToolFingerprint {
   int get hashCode => Object.hash(name, schemaHash);
 }
 
-/// The effective agent configuration and its content hash (PRD 21 §1, §6).
+/// The effective configuration of a run and its content hash (PRD 21 §1, §6).
 ///
 /// The hash is **normative** (spec Clarifications): SHA-256 over a canonical
-/// JSON document with sorted keys and a fixed field list — the post-assembly
-/// system prompt, sorted mode prompts, sorted tool `(name, schemaHash)` pairs,
-/// the model id, sorted memory-policy `id@version` refs and the routing-table
-/// hash. The field list itself carries a [hashVersion] so *adding a field later
-/// re-keys deliberately*, never silently — old hashes stay comparable within
-/// their version.
+/// JSON document with sorted keys and a fixed field list — the adapter id,
+/// the model id, the effort, the post-assembly system prompt, sorted mode
+/// prompts, sorted tool `(name, schemaHash)` pairs, sorted memory-policy
+/// `id@version` refs and the routing-table hash. Config versions and goldens
+/// are kept per adapter + model; the hash tells the versions of one pair
+/// apart. The field list itself carries a [hashVersion] so *adding a field
+/// later re-keys deliberately*, never silently — old hashes stay comparable
+/// within their version.
 class AgentConfigSnapshot {
   /// Creates an [AgentConfigSnapshot].
   const AgentConfigSnapshot({
     required this.systemPrompt,
     required this.modePrompts,
     required this.tools,
+    required this.adapterId,
     required this.modelId,
+    this.effort,
     required this.memoryPolicies,
     required this.routingHash,
     this.hashVersion = currentHashVersion,
@@ -57,7 +61,7 @@ class AgentConfigSnapshot {
 
   /// The current config-hash field-list version. Bump ONLY when the hashed
   /// field set changes (which deliberately re-keys every config).
-  static const int currentHashVersion = 1;
+  static const int currentHashVersion = 2;
 
   /// The fully-assembled system prompt text.
   final String systemPrompt;
@@ -68,8 +72,14 @@ class AgentConfigSnapshot {
   /// The tool fingerprints (sorted by name before hashing).
   final List<ToolFingerprint> tools;
 
+  /// The adapter (lane) the run used.
+  final String adapterId;
+
   /// The resolved model id (e.g. `anthropic/claude-opus-4-8`).
   final String modelId;
+
+  /// The reasoning level the run used, or null for the model's default.
+  final String? effort;
 
   /// Memory-policy refs as `id@version` strings (sorted before hashing).
   final List<String> memoryPolicies;
@@ -88,6 +98,8 @@ class AgentConfigSnapshot {
     final sortedPolicies = [...memoryPolicies]..sort();
     // Keys listed alphabetically so the encoded document is canonical.
     return {
+      'adapterId': adapterId,
+      'effort': effort,
       'hashVersion': hashVersion,
       'memoryPolicies': sortedPolicies,
       'modelId': modelId,
@@ -109,7 +121,9 @@ class AgentConfigSnapshot {
       identical(this, other) ||
       other is AgentConfigSnapshot &&
           systemPrompt == other.systemPrompt &&
+          adapterId == other.adapterId &&
           modelId == other.modelId &&
+          effort == other.effort &&
           routingHash == other.routingHash &&
           hashVersion == other.hashVersion &&
           _stringListEq(modePrompts, other.modePrompts) &&
@@ -119,7 +133,9 @@ class AgentConfigSnapshot {
   @override
   int get hashCode => Object.hash(
     systemPrompt,
+    adapterId,
     modelId,
+    effort,
     routingHash,
     hashVersion,
     Object.hashAll(modePrompts),

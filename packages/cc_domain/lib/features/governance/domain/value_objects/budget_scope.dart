@@ -1,16 +1,7 @@
 /// What a budget policy or incident is about (`budget_policy.scope_type`,
 /// `budget_incidents.scope_type`).
 enum BudgetScopeType {
-  /// One agent.
-  agent,
-
-  /// A team of agents.
-  team,
-
-  /// The whole company (every agent of the workspace).
-  company,
-
-  /// The workspace.
+  /// The workspace: every run of it.
   workspace;
 
   /// Stable storage string.

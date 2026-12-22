@@ -42,7 +42,7 @@ class _Tool extends HarnessTool {
 /// the discovery browser, a few bridged tools, the plan verbs and, when
 /// [withRepl], a fake `repl`. When [withUnscriptable], also the tools a
 /// script may not call that are not direct (`checkpoint`, `rewind`,
-/// `submit_plan`, `ask_agent`, `assign_ticket`), as the server's registry
+/// `submit_plan`, `start_ticket_with_ai`, `assign_ticket`), as the server's registry
 /// has them.
 HarnessToolRegistry _registry({
   bool withRepl = true,
@@ -57,7 +57,6 @@ HarnessToolRegistry _registry({
     _Tool('checkpoint', scriptCallable: false),
     _Tool('rewind', scriptCallable: false),
   ],
-  _Tool('task', scriptCallable: false),
   _Tool('ask_user'),
   _Tool('lsp'),
   if (withRepl) _Tool('repl', scriptCallable: false),
@@ -77,7 +76,7 @@ HarnessToolRegistry _registry({
       approvalTier: ToolApprovalTier.write,
       scriptCallable: false,
     ),
-    _Tool('ask_agent', scriptCallable: false),
+    _Tool('start_ticket_with_ai', scriptCallable: false),
     _Tool(
       'assign_ticket',
       approvalTier: ToolApprovalTier.write,
@@ -111,11 +110,11 @@ class _NoScripts implements CodeExecutionPort {
 final _binding = ReplBinding(
   executions: _NoScripts(),
   run: ReplRunIdentity(
-        workspaceId: 'ws-1',
-        runId: 'run-1',
-        readOnly: false,
-        past: null,
-      ),
+    workspaceId: 'ws-1',
+    runId: 'run-1',
+    readOnly: false,
+    past: null,
+  ),
   limits: CodeModeLimits.defaults,
 );
 
@@ -172,7 +171,6 @@ void main() {
         'edit',
         'bash',
         'search',
-        'task',
         'ask_user',
         'todo_write',
         'list_my_tools',
@@ -187,7 +185,7 @@ void main() {
         'get_ticket',
         'list_tickets',
         'submit_plan',
-        'ask_agent',
+        'start_ticket_with_ai',
         'assign_ticket',
       ]);
     });
@@ -221,7 +219,6 @@ void main() {
         'edit',
         'bash',
         'search',
-        'task',
         'ask_user',
         'todo_write',
         'search_memory',
@@ -237,7 +234,7 @@ void main() {
         'checkpoint',
         'rewind',
         'submit_plan',
-        'ask_agent',
+        'start_ticket_with_ai',
         'assign_ticket',
       ]);
     });
@@ -279,7 +276,6 @@ void main() {
         'edit',
         'bash',
         'search',
-        'task',
         'ask_user',
         'todo_write',
         'search_memory',
@@ -302,7 +298,7 @@ void main() {
         _names(surface.scriptOnly),
         containsAll(['lsp', 'get_ticket', 'list_tickets']),
       );
-      expect(_names(surface.deferred), contains('ask_agent'));
+      expect(_names(surface.deferred), contains('start_ticket_with_ai'));
     });
 
     test('with deferral off the script-only list is the same and what a '
@@ -320,13 +316,12 @@ void main() {
         'search',
         'checkpoint',
         'rewind',
-        'task',
         'ask_user',
         'todo_write',
         'search_memory',
         'send_message',
         'submit_plan',
-        'ask_agent',
+        'start_ticket_with_ai',
         'assign_ticket',
       ]);
     });
@@ -359,7 +354,7 @@ void main() {
       },
     );
 
-    test('a repl bound with no script-only tools (the vibe orchestrator) '
+    test('a repl bound with no script-only tools '
         'points no search at a script', () async {
       final surface = _surface(Mode.chat);
       final bound = bindReplTool(resident: surface.resident, binding: _binding);

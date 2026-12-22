@@ -9,12 +9,10 @@ class _SkillEditorContent extends ConsumerWidget {
     required this.availableSkills,
     required this.descCtl,
     required this.bodyCtl,
-    required this.attachedAgentIds,
     required this.dirty,
     required this.saving,
     required this.scanning,
     required this.onEdited,
-    required this.onAttachedChange,
     required this.onSave,
     required this.onScan,
     required this.onDelete,
@@ -27,12 +25,10 @@ class _SkillEditorContent extends ConsumerWidget {
   final List<String> availableSkills;
   final TextEditingController descCtl;
   final TextEditingController bodyCtl;
-  final Set<String> attachedAgentIds;
   final bool dirty;
   final bool saving;
   final bool scanning;
   final VoidCallback onEdited;
-  final ValueChanged<Set<String>> onAttachedChange;
   final VoidCallback onSave;
   final VoidCallback onScan;
   final VoidCallback onDelete;
@@ -43,10 +39,6 @@ class _SkillEditorContent extends ConsumerWidget {
     final tokens = context.designSystem;
     final readOnly = ref.watch(isDemoServerProvider);
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final agents = workspaceId != null
-        ? ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const []
-        : ref.watch(agentsProvider).value ?? const [];
-    final agentItems = <String, String>{for (final a in agents) a.name: a.id};
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -148,28 +140,6 @@ class _SkillEditorContent extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _SectionLabel(text: l10n.attachedAgents),
-          const SizedBox(height: 6),
-          if (agentItems.isEmpty)
-            Text(
-              l10n.guardrailNoAgents,
-              style: TextStyle(fontSize: 12, color: tokens?.textTertiary),
-            )
-          else
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: CcMultiSelect<String>(
-                options: [
-                  for (final entry in agentItems.entries)
-                    CcSelectOption(value: entry.value, label: entry.key),
-                ],
-                values: attachedAgentIds,
-                onChanged: onAttachedChange,
-                hintText: l10n.selectAgents,
-                countLabel: l10n.settingsCountOfTotalOn,
-              ),
-            ),
-          const SizedBox(height: 16),
           _SectionLabel(text: l10n.contentMarkdown),
           const SizedBox(height: 6),
           CcTextArea(
@@ -203,6 +173,46 @@ class _SkillEditorContent extends ConsumerWidget {
               availableSkills: availableSkills,
               dirty: dirty,
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A skill a linked repository ships, shown read-only: it lives in the
+/// repository, so it changes there.
+class _RepoSkillContent extends StatelessWidget {
+  const _RepoSkillContent({required this.skill});
+
+  final ListedSkill skill;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.designSystem ?? DesignSystemTokens.light();
+    final repoName = switch (skill.scope) {
+      RepositorySkillScope(:final repoName) => repoName,
+      WorkspaceSkillScope() => '',
+    };
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Text(
+            skill.name,
+            style: CcTypography.title.copyWith(color: tokens.textPrimary),
+          ),
+          if (skill.description.isNotEmpty)
+            Text(
+              skill.description,
+              style: CcTypography.bodySm.copyWith(color: tokens.textSecondary),
+            ),
+          Text(
+            l10n.skillsRepoSkillReadOnly(repoName),
+            style: CcTypography.caption.copyWith(color: tokens.textTertiary),
+          ),
         ],
       ),
     );

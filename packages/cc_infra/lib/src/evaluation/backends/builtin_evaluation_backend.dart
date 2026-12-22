@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/modes/read_only_run_profile.dart';
@@ -331,7 +332,6 @@ class BuiltinEvaluationBackend implements EvaluationBackendPort {
             readOnly: false,
             past: null,
             conversationId: request.attemptId,
-            agentId: 'cc-eval',
           ),
           limits: CodeModeLimits.defaults,
         ),
@@ -470,7 +470,7 @@ class BuiltinEvaluationBackend implements EvaluationBackendPort {
         workingDirectory: request.workspaceRoot,
         workspaceId: 'cc-eval',
         conversationId: request.attemptId,
-        agentId: 'cc-eval',
+        runRole: RunRole.agent.wire,
       );
       if (goalMode != null) {
         goal = await EvaluationGoalSession.open(

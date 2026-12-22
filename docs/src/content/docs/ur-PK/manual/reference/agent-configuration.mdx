@@ -1,37 +1,58 @@
 ---
-title: ایجنٹ کنفیگریشن اور ٹکٹ لائف سائیکل
-description: ایجنٹ ہستی کی فیلڈز، enums، `.agents/harness.json` ترتیبات، شیل ہُکس، لائیو اسٹیٹس، اور ٹکٹ اسٹیٹس کی منتقلیاں اور فیلڈز۔
+title: رن کی ترتیبات، ذیلی گفتگوئیں اور ٹکٹ کا لائف سائیکل
+description: رن کی ترتیبات، ذیلی گفتگو کی فیلڈز اور حدود، .agents/harness.json کی ترتیبات، شیل ہُکس، اور ٹکٹ کی اسٹیٹس منتقلیاں اور فیلڈز۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/ایجنٹ-کنفیگریشن
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## ایجنٹ ہستی کی فیلڈز
+## رن کی ترتیبات
+
+رن کی لین، ماڈل اور ریزننگ کا زور (`RunSettings`):
 
 | فیلڈ | ٹائپ | نوٹس |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | منفرد ID اور مالک ورک اسپیس (لازمی) |
-| `name`, `title` | `String` | مختصر `@`-mention ID اور کردار کا عنوان (لازمی، خالی نہیں) |
-| `agentMdPath` | `String` | ایجنٹ کی `.md` تعریفی فائل کا راستہ |
-| `reportsTo` | `String?` | والد ایجنٹ کی ID |
-| `skills` | `AgentSkills` | کیس سے قطع نظر مہارت IDs کا غیر تبدیل پذیر سیٹ |
-| `persona`, `systemPrompt` | `String?` | رویے کی پرسونا اور شامل کی گئی **ایجنٹ ہدایات** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (اگر null ہو تو ڈیفالٹ) یا `claude-code`؛ ماڈل ID |
-| `effort` | `String?` | ریزننگ لیول ID (ماڈل کے `thinkingLevels` سے) |
-| `contextSize` | `int?` | زیادہ سے زیادہ کانٹیکسٹ ٹوکنز (built-in کو محدود کرتا ہے؛ Claude Code کو میٹر کرتا ہے) |
-| `role` | `AgentRole?` | `ceo`، `coder`، `reviewer`، `qa`، `designer`، `security`، `devops`، `pm`، `general` |
-| `visibility` | `AgentVisibility` | `workspace` (ڈیفالٹ) یا `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (ڈیفالٹ)، `paused` (بجٹ کا اسٹاپ؛ 7 دن تک انتظار)، `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | ماہانہ حد مائیکرو-ڈالرز میں (`0` = غیر محدود) یا مشترکہ پالیسی |
-| `silenceTimeoutMinutes` | `int?` | اوور رائیڈ (`1–240`) |
-| `maxConcurrentTasks` | `int` | ڈیفالٹ `1` (موجودگی کی گنجائش) |
-| `strictMode` | `bool` | **سخت شناخت چیک** کے طور پر محفوظ؛ رن ٹائم پر استعمال نہیں ہوتا |
-| `createdAt` | `DateTime` | بننے کا وقت |
+| `adapterId` | `String` | لین: `cc-harness` (Control Center built-in) یا `claude-code` |
+| `modelId` | `String` | ایک ماڈل جو لین ورک اسپیس کے لیے فہرست میں دیتی ہے (`list_models`، `runModels.list`)؛ `adapter/model` کی شکل میں لکھا جاتا ہے |
+| `effort` | `String?` | ماڈل کے ریزننگ کے زور کے لیولز میں سے ایک؛ جس ماڈل میں لیول نہ ہوں اس کے لیے کچھ نہیں |
 
-**مشتق `AgentLiveState` (ترتیب):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3، صرف فی رن) → `succeeded` (4، صرف فی رن) → `idle` (5) → `neverRun` (6)۔
+**یہ کہاں سے آتی ہیں:**
+
+| رن | ترتیبات |
+| --- | --- |
+| گفتگو کا ایجنٹ | گفتگو کی اپنی، ورنہ ورک اسپیس کی `default_run_settings` |
+| ذیلی گفتگو کا ایجنٹ | اس کا اپنا: جو `spawn_agent` نے نامزد کیا، ورنہ اس کے پیرنٹ کا، جو ذیلی گفتگو شروع ہونے پر اس پر لکھا جاتا ہے |
+| چیکر (`run_role = checker`) | ہدف کا چیکر، ورنہ اسپیس کا، ورنہ گفتگو کا |
+| پائپ لائن کا مرحلہ | مرحلے کا ان لائن ایجنٹ، ورنہ پہلا منسلک ایجنٹ نوڈ جو انہیں سیٹ کرتا ہو، ورنہ ورک اسپیس کا ڈیفالٹ |
+| مختصر کام (عنوانات، `/btw`، `/handoff`، `/goal` انٹرویو) | `small_task_run_settings`، ورنہ ڈیفالٹ کے فراہم کنندہ کا ایک تیز ماڈل، ورنہ ڈیفالٹ؛ کچھ بھی نہ ہو تو بند |
+
+جس رن کی ترتیبات نہ ہوں اسے `run_settings_missing` کے ساتھ رد کیا جاتا ہے؛ نامعلوم لین، ماڈل یا ریزننگ کا زور رد ہوتا ہے، اس کی جگہ کوئی اور نہیں لیا جاتا۔ `conversation.setRunSettings` کے لیے اسپیس پر لکھنے کی اجازت درکار ہے اور یہ اگلے رن سے لاگو ہوتا ہے۔ لین بدلنے سے ایک نیا مقامی سیشن شروع ہوتا ہے۔
+
+## ذیلی گفتگوئیں
+
+ذیلی گفتگو `conversations` میں ایک قطار ہوتی ہے جس کا پیرنٹ ہوتا ہے۔ یہ فیلڈز صرف ذیلی گفتگو پر سیٹ ہوتی ہیں:
+
+| فیلڈ | ٹائپ | نوٹس |
+| --- | --- | --- |
+| `parentConversationId` | `String` | وہ گفتگو جس کے ایجنٹ نے اسے شروع کیا، اسی اسپیس میں |
+| `spawnDepth` | `int` | روٹ کی ذیلی گفتگو کے لیے 1، ذیلی گفتگو کی ذیلی گفتگو کے لیے 2 |
+| `title` | `String` | اس کا مقصد، 1 سے 80 حروف، اسی پیرنٹ کی ذیلی گفتگوئیں میں منفرد (بند ذیلی گفتگو اپنا عنوان برقرار رکھتی ہے) |
+| `task` | `String` | اس کی بریف، ٹیب کے اوپر پن شدہ |
+| `runSettings` | `RunSettings` | لین، ماڈل اور ریزننگ کا زور جو اس کے رن استعمال کرتے ہیں |
+| `skills` | `List<String>?` | اسکل حوالے (`slug` یا `repo:<repoId>:<slug>`)؛ null ہو تو پیرنٹ کے ہر اسکل کی پیشکش ہوتی ہے |
+| `readOnly` | `bool` | صرف پڑھنے والا رن پروفائل؛ صرف پڑھنے والے پیرنٹ رن سے وراثت میں ملتا ہے |
+| `subAgentState` | enum | `running`، `queued` (چلتے ہوئے سلاٹ کا منتظر)، `idle` (بیدار کیا جا سکتا ہے)، `stopped` (بند؛ اس میں لکھنے سے یہ دوبارہ کھل جاتی ہے) |
+
+ذیلی گفتگو ہمیشہ ایجنٹ (`chat`) موڈ میں ہوتی ہے۔ اس کے رن اسی شخص کی جانب سے عمل کرتے ہیں جس کی جانب سے اس کے پیرنٹ کا رن عمل کرتا تھا؛ جو رن کوئی شخص ذیلی گفتگو میں لکھ کر شروع کرتا ہے، وہ اسی شخص کی جانب سے عمل کرتا ہے۔
+
+**حدود:** گہرائی 2 (روٹ 0 ہے)، ایک درخت میں بند نہ ہونے والی 8 ذیلی گفتگوئیں، ہر پیرنٹ کے لیے 4 چلتی ہوئی (باقی قطار میں)، پیغامات 16,384 حروف تک، گفتگوؤں کے ہر جوڑے کے لیے فی منٹ 10 پیغامات، کسی شخص کے پیغامات کے درمیان ایک درخت میں 100 پیغامات (`agent_turn_ceiling`)۔
+
+**رد کی اقسام:** `agent_depth_exceeded`، `agent_turn_ceiling`، `agent_roster_full`، `agent_message_too_long`، `agent_rate_limited`، `agent_reply_cycle`، `agent_bad_reply`، `agent_bus_busy`، `agent_question_answered`، `agent_title_taken`، `agent_title_invalid`، `agent_unknown_title`، `agent_child_closed`، `agent_not_parent`، `agent_unknown_model`، `agent_skills_outside_parent`، `agent_spawn_failed`، اور `budget_blocked` (جب [ورک اسپیس بجٹ](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/اخراجات-منظم-کریں/#ورک-اسپیس-کا-ماہانہ-بجٹ-مقرر-کریں) رنز کو روک رہا ہو تو ذیلی گفتگو شروع کرنا)۔ کسی شخص کے لیے ذیلی گفتگو پر جو کام ممنوع ہیں: `conversation_child_mode` (اس کا موڈ بدلنا)، `conversation_child_archive` (خود سے آرکائیو کرنا؛ اسے بند کریں یا اس کا روٹ آرکائیو کریں)، `conversation_child_fork` (اسے فورک کرنا)، `conversation_child_target` (اس پر ہدف، شیڈول، بیداری کا اصول، ٹکٹ کی شروعات، چیٹ برج یا تھریڈ قائم کرنا)، اور `conversation_not_child` (روٹ پر ذیلی گفتگو کی کارروائی)۔ ذیلی گفتگو میں `/plan` موڈ کی تبدیلی کے طور پر رد ہوتا ہے۔ ذیلی گفتگو کا عنوان 1 سے 80 حروف ہو، اپنی بہن ذیلی گفتگوئیں میں حروف کے فرق کے بغیر منفرد ہو، اور `parent`، `all` اور `you` میں سے کوئی نہ ہو۔
+
+**پیغامات** (`agent_messages`): `from_conversation_id`، `to_conversation_id`، `kind` (`message`، `question`، `answer`، `progress`، `report`)، `body`، `reply_to`، `created_at`، `delivered_at`۔ پیغام ترسیل سے پہلے ریکارڈ ہوتا ہے؛ `progress` نوٹ کبھی رن شروع نہیں کرتا۔
 
 ## `.agents/harness.json` (بلٹ اِن ہارنیس)
 
-پہلے رن کی ورکنگ ڈائریکٹری سے لوڈ ہوتا ہے، پھر `agents/<slug>/` سے (تمام کلیدیں اختیاری ہیں؛ اس فائل کے اندر `hooks` نظرانداز ہوتا ہے):
+رن کی ورکنگ ڈائریکٹری سے لوڈ ہوتا ہے (تمام کلیدیں اختیاری ہیں؛ اس فائل کے اندر `hooks` نظرانداز ہوتا ہے):
 
 | کلید | ڈیفالٹ | اثر |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## شیل ہُکس (صرف سرور کا مالک)
 
-یہ دستی طور پر `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` پر رکھے جاتے ہیں (shebang والی executable اسکرپٹس، 30 سیکنڈ ٹائم آؤٹ، صفر کریڈینشلز کے ساتھ سینڈ باکس شدہ):
+دستی طور پر `<data dir>/_agent_hooks/<workspace id>/hooks.json` پر رکھے جاتے ہیں؛ یہ ورک اسپیس کے ہر رن پر لاگو ہوتے ہیں (shebang والی قابلِ عمل اسکرپٹس، 30 سیکنڈ ٹائم آؤٹ، صفر کریڈینشلز کے ساتھ سینڈ باکس شدہ):
 
 | کلید | کب | ایگزٹ کوڈ کا رویہ |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ camelCase میں محفوظ (null `open` کے طور پر پارس ہوتا ہے
 - **ترجیح (Linear 0–4):** `0` `none`، `1` `urgent`، `2` `high`، `3` `medium`، `4` `low`۔
 - **فراہم کنندگان:** `local` (ڈیفالٹ)، `linear` (ریموٹ میرر)؛ `jira` اور `clickup` "جلد آ رہا ہے" کے طور پر دکھائے جاتے ہیں۔ GitHub Issues کی ہم آہنگی `provider: local` + `originKind: externalSync` کے طور پر محفوظ ہوتی ہے۔
 - **ماخذ:** `manual` (ڈیفالٹ)، `externalSync` (بیرونی پل)۔ اعلان شدہ اور غیر استعمال شدہ: `pipelineStep`، `agentDelegation`، `recovery`۔
+- **ذمہ دار:** ایک شخص (`assignedUserId`)۔ **AI کے ساتھ شروع کریں** (`tickets.startWithAi`، یا رن سے `start_ticket_with_ai`) ٹکٹ کی اسپیس میں ورک اسپیس کے ڈیفالٹ ماڈل پر ایک گفتگو کھولتا ہے اور اسے `conversationId` کے طور پر محفوظ کرتا ہے؛ رد ہونے کی وجوہات `ticket_already_started`، `ticket_closed`، `ticket_space_missing` اور `run_settings_missing` ہیں۔
 - **تعلقات:** محفوظ شدہ ایجز `blocks`، `relates_to`، `duplicate_of` (اور `parentTicketId`) سے `blockedBy`، `blocking`، `relatedTo`، `duplicateOf`، `duplicatedBy`، `subIssueOf`، `parentOf` اخذ ہوتے ہیں۔
 - **تبدیلی کا چوک:** `TicketWorkflowService` ورک اسپیس کی ملکیت چیک کرتا ہے (`WorkspaceMismatchException`)، optimistic `version` کی دوبارہ کوششیں استعمال کرتا ہے، اور جب تک مجبور نہ کیا جائے منتقلیاں نافذ کرتا ہے۔
-- **Mirror بمقابلہ overlay فیلڈز:** mirror (`provider`، `externalKey`، `url`، `title`، `description`، `priority`، `labels`، `status`، `rawStatus`) بمقابلہ overlay (`parentTicketId`، `projectId`، `assignedAgentId`، `assigneeType`، `assignedTeamId`، `delegatedByAgentId`، `delegatedFromConversationId`، `delegationDepth`، `delegationRootTicketId`، `spaceId`، `linkedPrIds`، `collaborators`)۔
+- **عکس بمقابلہ اوورلے فیلڈز:** عکس (`provider`، `externalKey`، `url`، `title`، `description`، `priority`، `labels`، `status`، `rawStatus`) بمقابلہ اوورلے (`parentTicketId`، `projectId`، `assignedUserId`، `delegatedFromConversationId`، `delegationDepth`، `delegationRootTicketId`، `spaceId`، `conversationId`، `linkedPrIds`، `collaborators`)۔
 
 ## مزید دیکھیں
 
-- [ایجنٹ بنائیں اور کنفیگر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ایجنٹ-بنائیں/)
+- [ماڈل اور ریزننگ کا زور منتخب کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ماڈل-اور-ریزننگ-زور/)
+- [ذیلی گفتگوئیں اور متوازی اسپیسز کے ساتھ کام کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/متوازی-ایجنٹس/)
 - [ٹکٹس اور پروجیکٹس](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ٹکٹس-منظم-کریں/)
 - [پائپ لائن مراحل اور ڈومین ایونٹس](/ur-PK/ہدایت-نامہ/حوالہ/پائپ-لائن-قدم/)

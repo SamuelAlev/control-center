@@ -48,7 +48,6 @@ void main() {
       networkEnabled: true,
       env: const {},
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       spaceId: 'space-1',
       fileSearch: _NoFileSearch(),

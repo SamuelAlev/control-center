@@ -1,48 +1,48 @@
 ---
-title: Tickets, pipelines, and orchestration
-description: How work flows from single tickets and guarded agent delegation to repeatable DAG pipelines and approved whole-team orchestrations.
+title: Tickets, pipelines, and child conversations
+description: How work flows from single tickets started with AI, through child conversations that split a task, to repeatable DAG pipelines.
 slug: en-GB/manual/concepts/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center offers three ways to organise work, depending on how clear the steps are:
 
 | When you want to…                                 | Use                                                       |
 | --- | --- |
-| Track one task or hand it to one agent | **Tickets** (and messages in a space) |
+| Track one task or hand it to an agent | **Tickets** (and messages in a space) |
 | Run a process you already know, the same way every time | **Pipelines** |
-| State a big goal and let a team propose the plan | **Orchestration** |
+| State a big goal and let an agent split it and follow the parts | **Orchestrate** mode and child conversations |
 
-## Tickets and delegation
+## Tickets and Start with AI
 
-A **ticket** records work (title, status, owner, priority, links, hierarchy), not execution. Assigning a ticket to an agent records ownership without starting a run. (Assigning to a **team** wakes the leader, and a **Ticket assigned** pipeline trigger can start automatically.)
+A **ticket** records work (title, status, owner, priority, links, hierarchy), not execution. Tickets are assigned to people. **Start with AI** opens a conversation in the ticket's space, on the workspace default model, whose agent works the ticket; the ticket keeps a link to that conversation, so a second start opens it instead. A **Ticket assigned** pipeline trigger can also start work automatically.
 
-- **Mirror + overlay:** for synced trackers like Linear, the vendor owns the *mirror* (title, description, priority, status, labels, URL); Control Center owns the *overlay* (assignment, delegation, space link, parent, project, linked PRs). Deletion is local-only, so synced tickets can reappear on the next sync.
+- **Mirror + overlay:** for synced trackers like Linear, the vendor owns the *mirror* (title, description, priority, status, labels, URL); Control Center owns the *overlay* (assignee, space and conversation links, parent, project, linked PRs). Deletion is local-only, so synced tickets can reappear on the next sync.
 - **Lifecycle guardrails:** agents must follow `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Humans can pick any status freely, including reopening finished tickets.
-- **Guarded delegation:** `delegate_task`, `delegate_ticket`, and `ask_agent` run server-side checks: max chain depth **3**, no cycles, delegate autonomy ≤ delegator autonomy, and shared budget envelope. When a child ticket settles, the delegating agent wakes up.
+- **Splitting the work:** inside the ticket's conversation, the agent hands parts to [child conversations](/en-GB/manual/guides/parallel-agents/), which report back when they finish. Server limits bound depth, count and message rate.
 
 ## Pipelines (repeatable workflows)
 
 A **pipeline** is a saved graph of steps; a **run** is one execution with shared state, costs, and resumability across server restarts.
 
 - **Step kind vs body:** the *kind* controls scheduling (after all succeed, after all finish, or on a router branch); the *body* is the work (agent prompt, bash script, PR comment, approval gate, goal).
+- **Agents live in the pipeline:** an **Agent** node holds instructions, a model and effort, and a skill list. Agent-running steps link one or more Agent nodes, define their own, or both; nothing points outside the pipeline.
 - **Rooms & state:** an **Open conversation** step creates a shared checkout for downstream agent steps (each step gets its own named conversation). Steps pass data through a shared state bag via `{{key}}` placeholders and reducers rather than calling each other directly.
 - **Triggers:** manual, schedule, webhook, or 24 domain events. Non-manual triggers run without a person (so enabling them usually requires a workspace admin). Eight of the 14 built-in pipelines ship disabled — **the pipeline switch, not the trigger, turns them on**.
 - **Built-ins:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup`, and `skill_analysis` are always on; `workspace_backup` defaults on; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, and `pr_digest` ship off.
-- **Failure backstops:** steps suspended >24h (except orchestration approvals and goals) and non-idempotent steps interrupted by restart fail instead of re-running blindly. Retries use linear or exponential backoff before `continueOnFail` applies.
+- **Failure backstops:** steps suspended >24h (except goals) and non-idempotent steps interrupted by restart fail instead of re-running blindly. Retries use linear or exponential backoff before `continueOnFail` applies.
 
-## Orchestration (plan once, run deterministically)
+## Orchestrate mode (split, follow, report)
 
-When you give an orchestrator (usually `ceo`) a large goal, it returns a structured proposal: restated **goal**, **roles** (existing or new hires), **sub-ticket DAG**, optional **research/discussion**, **synthesis**, and a **budget**, anchored on a parent ticket and shared space.
+When you give a conversation in **Orchestrate** mode a large goal, its agent edits nothing itself: it splits the work into [child conversations](/en-GB/manual/guides/parallel-agents/), each with a title and a self-contained task, follows them as they report back, checks what comes back and reports to you. Its children edit as usual, on the same checkout. What it may start is bounded by the same limits as any child conversation, by your guardrails (starting a run can ask for approval) and by the workspace budget.
 
-- **Agents plan, humans approve:** there is no agent tool to approve a plan. Once approved in Plan Studio, a deterministic function converts it into a real pipeline (zero LLM calls), hires new roles into a **team**, files the parent ticket under a **project**, and starts the run acting as you.
-- **Budget ceiling:** before each new step, the server checks spend against the budget. At the cap, the run holds (in-flight steps finish) until the requester clicks **Raise cap**.
+For a process you run the same way every time, save it as a pipeline instead. A pipeline run can carry a **cost cap**: at the cap the run holds (in-flight steps finish) until the requester or a workspace admin clicks **Raise cap**.
 
 ## Related guides
 
 - [Tickets and projects](/en-GB/manual/guides/manage-tickets/)
 - [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/)
-- [Plan mode and Plan Studio](/en-GB/manual/guides/plan-studio/)
+- [Work with child conversations and parallel spaces](/en-GB/manual/guides/parallel-agents/)
 
 ## Related concepts
 

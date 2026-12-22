@@ -83,10 +83,10 @@ enum ReviewNodeStatus {
   /// At least one peer (not the author) has confirmed.
   consensusReady,
 
-  /// Author or CEO marked the finding resolved.
+  /// The author or the lead marked the finding resolved.
   resolved,
 
-  /// CEO or author dismissed the finding.
+  /// The lead or the author dismissed the finding.
   dismissed;
 
   /// The stable wire/storage name. `consensusReady` stores as
@@ -382,7 +382,8 @@ class ReviewNodePayload {
   /// Lifecycle status.
   final ReviewNodeStatus status;
 
-  /// Agent ids that have confirmed this finding (must exclude the author).
+  /// The agents that have confirmed this finding, by `AgentPrincipal.id`
+  /// (the reviewer's conversation id). Must exclude the author.
   final List<String> confirmedBy;
 
   /// Ticket ids spawned from this finding.

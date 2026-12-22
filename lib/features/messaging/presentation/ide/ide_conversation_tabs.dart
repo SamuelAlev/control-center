@@ -40,8 +40,10 @@ class IdeConversationView {
   /// Conversations with unseen agent messages (the unread dot).
   final Set<String> unreadIds;
 
-  /// How many of the space's conversations are not archived.
-  int get activeCount => byId.values.where((c) => !c.isArchived).length;
+  /// How many of the space's root conversations are not archived. Child
+  /// conversations go with their root and are never archived on their own.
+  int get activeCount =>
+      byId.values.where((c) => !c.isArchived && !c.isChild).length;
 
   /// The conversation a chat [tab] renders, or null while it is still
   /// resolving. A tab with no `conversationId` arg shows the standing
@@ -102,8 +104,10 @@ class IdeConversationView {
   ];
 }
 
-/// Mirrors [spaceId]'s ACTIVE [conversations] into chat tabs of [layout]:
-/// opening a space opens its conversations in the top tab strip.
+/// Mirrors [spaceId]'s ACTIVE root [conversations] into chat tabs of
+/// [layout]: opening a space opens its conversations in the top tab strip. A
+/// child conversation opens only when asked for (the sidebar, the General
+/// panel, a link in its parent's feed).
 ///
 /// A persisted layout can still carry a conversation archived elsewhere; its
 /// tab closes rather than resurrecting an archived stream. A conversation
@@ -118,7 +122,7 @@ void mirrorConversationTabs(
   required IdeConversationView view,
 }) {
   final active = conversations
-      .where((c) => !c.isArchived)
+      .where((c) => !c.isArchived && !c.isChild)
       .toList(growable: false);
   final open = layout
       .allTabs()

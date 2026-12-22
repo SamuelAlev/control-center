@@ -1,8 +1,8 @@
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/value_objects/notification_kind.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_remote/work_kind_text.dart';
 import 'package:flutter/widgets.dart';
@@ -108,8 +108,8 @@ String? workActivityBody(BuildContext context, NotificationFeedItem item) {
       final cap = p['cap_micros'];
       if (spent is! num || cap is! num) return '';
       return l.notifPipelineRunHeldBody(
-        planMoney(context, spent.toInt()),
-        planMoney(context, cap.toInt()),
+        formatMoney(context, spent.toInt()),
+        formatMoney(context, cap.toInt()),
       );
     case _digest:
     case _improvement:

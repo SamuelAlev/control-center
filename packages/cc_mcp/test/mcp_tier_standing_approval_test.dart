@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_dynamic_calls
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
@@ -49,7 +50,7 @@ void main() {
       ),
       scope: const McpCallScope(
         workspaceId: 'ws-own',
-        agentId: 'agent-1',
+        runRole: RunRole.agent,
         conversationId: 'conv-1',
         spaceId: 'sp-1',
       ),
@@ -75,7 +76,6 @@ void main() {
     expect(card.rememberChoice, isNotNull);
     expect(card.spaceId, 'sp-1');
     expect(card.workspaceId, 'ws-own');
-    expect(card.agentId, 'agent-1');
     expect(card.actionClasses, ['workspaceMutation']);
     expect(
       ActionConstraint.decode(card.constraintJson),

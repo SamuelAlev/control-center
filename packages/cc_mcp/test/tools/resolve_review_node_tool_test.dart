@@ -60,7 +60,7 @@ Future<Map<String, dynamic>> _call(
     'workspace_id': 'ws',
     'space_id': 'ch-1',
     'node_message_id': 'msg-1',
-    'agent_id': 'engineer',
+    'caller_conversation_id': 'conv-1',
     ...overrides,
   });
   return {'isError': result.isError, 'text': result.content.first.text};
@@ -90,7 +90,7 @@ void main() {
       expect(status.spaceId, 'ch-1');
       expect(status.nodeMessageId, 'msg-1');
       expect(status.status, ReviewNodeStatus.resolved);
-      expect(status.actorLabel, 'engineer');
+      expect(status.actorLabel, 'agent:conv-1');
     });
 
     test('reports the move it made', () async {
@@ -98,7 +98,7 @@ void main() {
       final json = jsonDecode(out['text'] as String) as Map<String, dynamic>;
       expect(json['status'], 'resolved');
       expect(json['previous_status'], 'open');
-      expect(json['resolved_by'], 'engineer');
+      expect(json['resolved_by'], 'conv-1');
     });
 
     test(
@@ -108,7 +108,7 @@ void main() {
           'workspace_id': 'ws',
           'space_id': 'ch-1',
           'node_message_id': 'msg-1',
-          'agent_id': 'engineer',
+          'caller_conversation_id': 'conv-1',
         });
         final value =
             asScriptSees(nestedResultValue(result))! as Map<String, Object?>;
@@ -155,7 +155,7 @@ void main() {
       final result = await tool.call(const {
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'engineer',
+        'caller_conversation_id': 'conv-1',
       });
       expect(result.isError, isTrue);
       expect(result.content.first.text, contains('workspace_id'));
@@ -166,7 +166,7 @@ void main() {
       final result = await tool.call(const {
         'workspace_id': 'ws',
         'space_id': 'ch-1',
-        'agent_id': 'engineer',
+        'caller_conversation_id': 'conv-1',
       });
       expect(result.isError, isTrue);
       expect(result.content.first.text, contains('node_message_id'));
@@ -182,7 +182,7 @@ void main() {
         'node_message_id': 'msg-1',
       });
       expect(result.isError, isTrue);
-      expect(result.content.first.text, contains('agent_id'));
+      expect(result.content.first.text, contains('agent run'));
       expect(status.status, isNull);
     });
 

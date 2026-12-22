@@ -55,7 +55,7 @@ void main() {
       ),
     );
     messaging = DaoMessagingRepository(dbs);
-    spaceId = (await messaging.createSpace('ws', 'General', const [])).id;
+    spaceId = (await messaging.createSpace('ws', 'General')).id;
   });
 
   tearDown(() async {

@@ -123,8 +123,7 @@ class _FakeMessaging implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -172,7 +171,7 @@ class _FakeMessaging implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
   @override
   Future<void> updateMessageEmbedding(
@@ -354,7 +353,8 @@ Message _node({
   return Message(
     id: id,
     spaceId: spaceId,
-    conversationId: spaceId,
+    // Each reviewer files in its own conversation.
+    conversationId: authorId,
     senderId: authorId,
     senderType: SenderType.agent,
     content: content,
@@ -448,7 +448,8 @@ void main() {
             spaceId: 'ch-1',
             authorId: 'security',
             kind: 'bug',
-            confirmedBy: ['security'], // self-confirmation, should be stripped
+            // Self-confirmation (the author's principal id), stripped.
+            confirmedBy: ['security'],
           ),
         ]);
         final tool = FinalizeReviewTool(

@@ -5,19 +5,19 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.d
 /// waits on. The server binds it to the goal supervisor's structured start,
 /// which stores the step with the goal (`AgentGoalRun.pipeline`): from that
 /// row the goal's settlement resumes the step, its runs are charged to the
-/// pipeline run, and its segments stop at an orchestration's cap.
+/// pipeline run, and its segments stop at the run's cost cap.
 abstract interface class GoalPursuitPort {
-  /// Starts a goal for [agentId] in [conversationId] for step [stepId] of
-  /// pipeline run [pipelineRunId] and returns it as stored. Never parses
+  /// Starts a goal in [conversationId] for step [stepId] of pipeline run
+  /// [pipelineRunId] and returns it as stored; its runs are the
+  /// conversation's agent. Never parses
   /// slash text: [objective], [contract] and the limits come from the
   /// step's checked configuration. [requestedByUserId] is the pipeline run's
   /// requester (null: nobody asked). Throws `GoalAlreadyActiveException`
-  /// when the agent already pursues a goal.
+  /// when the conversation already pursues a goal.
   Future<AgentGoalRun> startPursuit({
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String objective,
     required GoalContract? contract,
     required int costCapMicros,

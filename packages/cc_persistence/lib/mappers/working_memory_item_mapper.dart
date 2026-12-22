@@ -14,7 +14,7 @@ class WorkingMemoryItemMapper {
       WorkingMemoryItem(
         id: row.id,
         workspaceId: row.workspaceId,
-        agentId: row.agentId,
+        conversationId: row.conversationId,
         content: row.content,
         sessionId: row.sessionId,
         memoryType: MemoryType.parse(row.memoryType),

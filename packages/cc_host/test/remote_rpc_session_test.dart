@@ -407,7 +407,7 @@ void main() {
       final dispatcher = _RecordingDispatcher(
         toolsList: const [
           {'name': 'list_tickets', 'description': 'ok'},
-          {'name': 'hire_agent', 'description': 'denied'},
+          {'name': 'spawn_agent', 'description': 'denied'},
           {'name': 'update_ticket', 'description': 'ok'},
           {'name': 'secret_only', 'description': 'denied'},
         ],
@@ -471,7 +471,7 @@ void main() {
           'jsonrpc': '2.0',
           'method': 'tools/call',
           'id': 1,
-          'params': {'name': 'hire_agent'},
+          'params': {'name': 'spawn_agent'},
         });
         await pumpEventQueue(times: 5);
         final err = space.sent.single['error'] as Map<String, dynamic>;
@@ -770,10 +770,9 @@ void main() {
           'jsonrpc': '2.0',
           'method': 'tools/call',
           'id': 1,
-          // `list_agents` is the global (workspace-less) read the phone is
-          // allowed; the newsfeed tools that used to sit here were removed
-          // from the allow-list — they are bound to the SERVER OWNER's user.
-          'params': {'name': 'list_agents'},
+          // A call that names no workspace: the membership gate has nothing
+          // to check.
+          'params': {'name': 'list_spaces'},
         });
         await pumpEventQueue(times: 5);
         expect(roleChecks, 0);

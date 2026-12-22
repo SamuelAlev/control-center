@@ -2,7 +2,7 @@
 title: Sandboxy a ochranné mechanismy
 description: Jak nezávislé vrstvy izolace omezují dosah škod, které může agent způsobit, jak funguje jednotný engine politik (povolit, zeptat se, zakázat) a jak pushe procházejí přes Control Center.
 slug: cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Bezpečnostní otázka u agentů AI nezní *„je agent důvěryhodný?“*, ale *„jaký je dosah škod, když udělá chybu?“* Control Center na ni odpovídá **nezávislými vrstvami**, takže když jedna není dostupná, ostatní stále drží.
@@ -15,7 +15,7 @@ Při startu vybere `cc_server` jeden režim pro celý server:
 - **Vypnuto (`--sandbox off`):** vlastník serveru výslovně spouští agenty všech členů na hostiteli bez omezení.
 - **Nedostupné (`sandbox=unavailable`):** hostitel nemá žádný backend (Windows nebo Linux bez `bwrap`/`socat`). Spustit se dají jen běhy, za které odpovídá **vlastník serveru**; všichni ostatní jsou odmítnuti dříve, než se vystaví přihlašovací údaje.
 
-Kontroly cíle běží uvnitř jednorázového sandboxu (pokud žádný neexistuje, zastaví se); revize cíle vždy běží jen pro čtení bez `bash`, webu nebo podagentů.
+Kontroly cíle běží uvnitř jednorázového sandboxu (pokud žádný neexistuje, zastaví se); revize cíle vždy běží jen pro čtení bez `bash`, webu nebo podřízených konverzací.
 
 ## Obranné vrstvy, které jsou vždy aktivní
 
@@ -23,7 +23,7 @@ I bez sandboxu operačního systému drží na každém hostiteli pět hranic:
 
 1. **Izolované kopie repozitářů:** každý prostor pracuje ve vlastním pracovním stromu typu copy-on-write (nebo `git worktree` ve Windows), nikdy v zaregistrované kopii.
 2. **Omezení cest u nástrojů pro soubory:** vestavěné nástroje pro soubory překládají cesty (včetně symbolických odkazů) vůči pracovnímu stromu a přílohám a blokují zápisy mimo ně.
-3. **Nástroje režimu:** režimy jen pro čtení (`plan`, `review`, `orchestrate`) odeberou měnicí nástroje a měnicí příkazy shellu zakážou úplně.
+3. **Nástroje režimu:** režimy jen pro čtení (`plan`, `review`, `orchestrate`) odeberou měnicí nástroje a měnicí příkazy shellu zakážou úplně. Konverzace v režimu Orchestrace nic neupravuje sama; podřízené konverzace, které spustí, jsou běžné konverzace v režimu Agent pod stejnými pravidly.
 4. **Jednotná ochranná pravidla:** každé volání měnicího nástroje a každé volání skriptu prochází jedním enginem politik (povolit / nejdřív se zeptat / zakázat). Nezodpovězené výzvy se automaticky zamítnou.
 5. **Zprostředkované přihlašovací údaje a vyčištěné proměnné prostředí:** tokeny GitHub jen pro čtení pro každé spuštění, které se při ukončení odvolávají, a odstraněné `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Agentův `git` nemá žádné přihlašovací údaje a jeho token `gh` je jen pr
 
 ## Ochranná pravidla: jeden engine politik, 18 tříd akcí
 
-Každý měnicí nástroj se mapuje na jednu nebo více z 18 uzavřených tříd akcí (vyhodnocuje se napříč **Prostor > Agent > Pracovní prostor > Předvolba režimu > Vestavěný výchozí**; přednost má nejužší shoda, při shodě rozhoduje nejpřísnější):
+Každý měnicí nástroj se mapuje na jednu nebo více z 18 uzavřených tříd akcí (vyhodnocuje se napříč **Prostor > Pracovní prostor > Předvolba režimu > Vestavěný výchozí**; přednost má nejužší shoda, při shodě rozhoduje nejpřísnější):
 
 | Výchozí | Třídy akcí |
 | --- | --- |

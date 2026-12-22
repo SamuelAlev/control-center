@@ -2,7 +2,7 @@
 title: Backup și restaurare
 description: Fă snapshot-uri live ale instalării, programează backup-uri ale spațiilor de lucru, mută spații de lucru între servere și sincronizează copii în afara gazdei.
 slug: ro-RO/manual/ghiduri-practice/backup-si-restaurare
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gestionează snapshot-urile și transferurile sub **Setări → Server → Mentenanță → Backup și restaurare** (aplicația desktop sau web; nu este disponibilă pe telefoane). Structura snapshot-urilor, limitele și regulile de validare se găsesc în [Referința CLI-ului cc_server și a backup-urilor](/ro-RO/manual/referinta/cc-server-cli/#copii-de-rezervă-export-și-import).
@@ -12,7 +12,7 @@ Gestionează snapshot-urile și transferurile sub **Setări → Server → Mente
 - **Restaurarea unui spațiu de lucru (din orice sursă):** proprietarul serverului, care este și proprietarul acelui spațiu de lucru.
 
 :::caution[Doar baze de date, necriptate]
-Backup-urile conțin doar baze de date SQLite — **nu** `secrets.json` (chei de asociere, autentificări la provideri, SSO, webhook-uri), imagini lipite (`blobs/`), `chat_credentials/`, `skills/`, `agents/` sau `meetings/`. Păstrează copiile în mod privat și copiază separat aceste foldere dacă reconstruiești o gazdă.
+Backup-urile conțin doar baze de date SQLite — **nu** `secrets.json` (chei de asociere, autentificări la provideri, SSO, webhook-uri), imagini lipite (`blobs/`), `chat_credentials/`, `skills/` sau `meetings/`. Păstrează copiile în mod privat și copiază separat aceste foldere dacă reconstruiești o gazdă.
 :::
 
 ## Fă snapshot-uri și programează backup-uri

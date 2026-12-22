@@ -61,6 +61,8 @@ class DefaultMcpTransportFactory {
       serverUrl: url,
       tokenStore: store,
       scopes: config.oauthScopes,
+      clientId: config.oauthClientId,
+      clientSecret: config.oauthClientSecret,
       httpClient: confinedMcpHttpClient(config, publicOnlyConnection),
     );
   }

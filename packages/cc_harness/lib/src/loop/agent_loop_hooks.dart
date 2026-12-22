@@ -108,9 +108,7 @@ class WouldStopContext {
 /// (`LoopSteeringConfig.turnHooks`).
 ///
 /// A separate interface rather than two more [AgentLoopHooks] members: every
-/// existing hooks implementation would otherwise have to grow both. A nested
-/// run (a subagent) is given none, so it never inherits the owner's `stop`
-/// hook (see [NestedRunHooks]).
+/// existing hooks implementation would otherwise have to grow both.
 abstract interface class AgentLoopTurnHooks {
   /// Called when the model would end its turn: after the follow-up lane was
   /// drained and found empty, after the completion contract let the turn
@@ -145,38 +143,4 @@ class NoopAgentLoopHooks implements AgentLoopHooks {
     String result, {
     required bool isError,
   }) async {}
-}
-
-/// The hooks a NESTED run (a subagent) inherits from its parent's [parent].
-///
-/// Tool gating and observation forward unchanged: a user's pre-tool veto is a
-/// policy over every tool call made on their behalf, and a subagent's call is
-/// one — a hook that vetoed only the parent was trivially bypassed by asking a
-/// subagent to make the same call. The session-start hook does NOT re-fire: it
-/// announces the user's session, which a subagent does not start. Nor do the
-/// owner's `stop` and `preCompact` hooks ([AgentLoopTurnHooks]): a nested run
-/// is given no turn hooks, so its turn ends when its model is done.
-class NestedRunHooks implements AgentLoopHooks {
-  /// Wraps [parent] for a nested run.
-  const NestedRunHooks(this.parent);
-
-  /// The parent run's hooks.
-  final AgentLoopHooks parent;
-
-  @override
-  bool get interceptsTools => parent.interceptsTools;
-
-  @override
-  Future<void> onSessionStart() async {}
-
-  @override
-  Future<bool> preToolUse(String toolName, Map<String, dynamic> args) =>
-      parent.preToolUse(toolName, args);
-
-  @override
-  Future<void> postToolUse(
-    String toolName,
-    String result, {
-    required bool isError,
-  }) => parent.postToolUse(toolName, result, isError: isError);
 }

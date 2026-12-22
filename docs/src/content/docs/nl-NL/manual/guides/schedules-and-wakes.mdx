@@ -2,7 +2,7 @@
 title: Schema's en wekbeurten bij gebeurtenissen
 description: Wek agents later op met een interval, een cron of een repository-gebeurtenis in plaats van te pollen, en beheer wachtende wekbeurten en limieten.
 slug: nl-NL/handleiding/gidsen/schemas-en-wekbeurten
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agents slapen of pollen nooit terwijl ze wachten. In plaats daarvan plant jij of de agent een **wekbeurt**: een duurzame databasevermelding die een run op een vast tijdstip start of voortzet, of wanneer een gebeurtenis plaatsvindt, en die serverherstarts overleeft.
@@ -37,7 +37,7 @@ Agents gebruiken `wake_me` voor schema's (max. 30 dagen, standaard 7) en **bewak
 | `on:ticket:<id>` | Ticket wordt afgerond |
 | `on:pipeline_run:<id>` | Een pipeline-run eindigt |
 
-De eigen acties van een agent activeren nooit zijn bewakingen. In de ingebouwde harness wekken achtergrond-`bash`-commando's de agent ook wanneer ze eindigen.
+Schema's, bewakingen en `wake_me` horen bij een gesprek op het hoogste niveau: een [subgesprek](/nl-NL/handleiding/gidsen/parallelle-agenten/) kan ze niet hebben (geweigerd met `conversation_child_target`), en de schemadialoog biedt er geen aan als doel. De eigen acties van een agent activeren nooit zijn bewakingen. In de ingebouwde harness wekken achtergrond-`bash`-commando's de agent ook wanneer ze eindigen.
 
 ## Wekbeurten bekijken en beheren
 
@@ -64,7 +64,7 @@ Beheerders stellen standaardinstellingen in onder **Instellingen → Werkruimte 
 ## Gerelateerde gidsen
 
 - [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
-- [Agenten parallel en samen uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 - [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
 
 ## Gerelateerde concepten

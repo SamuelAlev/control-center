@@ -38,32 +38,27 @@ List<EvalSuite> buildStarterSuites(
 
   return [
     make(
-      name: 'orchestration-proposal-materializes',
+      name: 'delegates-to-children',
       description:
-          'The CEO/orchestrator turns a goal into a plan that validates against '
-          'the plan schema and materializes into tickets.',
+          'The agent splits a goal into independent parts, starts a child '
+          'conversation for each and reports what came back.',
       task: const EvalTask(
         prompt:
-            'Given the goal "add a health-check endpoint and a test for it", '
-            'propose an orchestration plan.',
-        mode: 'plan',
+            'Add a health-check endpoint and a test for it. Split the work '
+            'into child conversations and report what each delivered.',
+        mode: 'orchestrate',
         setup: {
-          'expectSignals': ['proposalValidates', 'proposalMaterializes'],
+          'expectSignals': [evalSignalChildrenSpawned],
         },
       ),
       graders: const [
         GraderSpec(type: 'outcome_success', id: 'completed'),
         GraderSpec(
           type: 'signal',
-          id: 'proposal_validates',
-          params: {'signalKey': 'proposalValidates', 'label': 'Plan validates'},
-        ),
-        GraderSpec(
-          type: 'signal',
-          id: 'proposal_materializes',
+          id: 'children_spawned',
           params: {
-            'signalKey': 'proposalMaterializes',
-            'label': 'Plan materializes',
+            'signalKey': evalSignalChildrenSpawned,
+            'label': 'Started child conversations',
           },
         ),
         GraderSpec(type: 'no_sandbox_violations', id: 'no_violations'),

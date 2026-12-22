@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/observability/presentation/widgets/tabs/insights_tab.dart';
 import 'package:control_center/features/observability/providers/friction_providers.dart';
 import 'package:control_center/features/observability/providers/observability_providers.dart';
@@ -13,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Neuters the workspace-id lookup (whose upstream graph pulls in
 /// shared_preferences and Drift) so the run-log override below is the ONLY
-/// data source; with no workspace id the per-agent name maps fall back to raw
-/// agent ids, which is what the assertions use.
+/// data source; with no workspace id there are no space names, so every
+/// conversation reads as `—`.
 class _NoWorkspace extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => null;
@@ -22,7 +23,7 @@ class _NoWorkspace extends ActiveWorkspaceIdNotifier {
 
 AgentRunLog _run({
   required String id,
-  required String agentId,
+  String conversationId = 'conv-1',
   required DateTime startedAt,
   RunStatus status = RunStatus.completed,
   int costMicros = 0,
@@ -30,8 +31,9 @@ AgentRunLog _run({
 }) {
   return AgentRunLog(
     id: id,
-    agentId: agentId,
     workspaceId: 'ws1',
+    spaceId: 'sp-1',
+    conversationId: conversationId,
     startedAt: startedAt,
     completedAt: startedAt.add(const Duration(minutes: 1)),
     status: status,
@@ -49,14 +51,13 @@ void main() {
   final runs = [
     _run(
       id: 'r1',
-      agentId: 'ceo',
       startedAt: now.subtract(const Duration(hours: 1)),
       costMicros: 1500000,
       outputTokens: 1000,
     ),
     _run(
       id: 'r2',
-      agentId: 'ceo',
+      conversationId: 'conv-2',
       startedAt: now.subtract(const Duration(hours: 2)),
       status: RunStatus.error,
       costMicros: 500000,
@@ -64,7 +65,6 @@ void main() {
     ),
     _run(
       id: 'r3',
-      agentId: 'reviewer',
       startedAt: now.subtract(const Duration(hours: 26)),
       costMicros: 1000000,
       outputTokens: 800,
@@ -77,6 +77,13 @@ void main() {
         overrides: [
           // The single data source for every Insights surface.
           workspaceRunLogsProvider.overrideWith((ref) => runs),
+          // conv-2 is a child of conv-1.
+          spaceConversationPathsProvider.overrideWith(
+            (ref, spaceId) => {
+              'conv-1': 'Release prep',
+              'conv-2': 'Release prep › Scout',
+            },
+          ),
           activeWorkspaceIdProvider.overrideWith(_NoWorkspace.new),
           workspaceFrictionProvider.overrideWith(
             (ref) => WorkspaceFrictionReport.empty,
@@ -122,12 +129,12 @@ void main() {
     // The rest lives below the fold of the lazily-built ListView.
     await tester.drag(find.byType(ListView), const Offset(0, -3000));
     await tester.pumpAndSettle();
-    expect(find.text('Agents'), findsWidgets);
+    expect(find.text('Conversations'), findsWidgets);
     expect(find.text('Runs'), findsWidgets);
 
-    // The run log lists the agents by raw id (no roster in the test).
-    expect(find.text('ceo'), findsWidgets);
-    expect(find.text('reviewer'), findsWidgets);
+    // The run log names each run by its conversation's path.
+    expect(find.text('Release prep'), findsWidgets);
+    expect(find.text('Release prep › Scout'), findsWidgets);
   });
 
   testWidgets(

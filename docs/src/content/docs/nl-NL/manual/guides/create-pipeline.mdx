@@ -1,11 +1,11 @@
 ---
 title: Pipelines en triggers
-description: Bouw herhaalbare DAG-workflows, koppel handmatige, gebeurtenis-, schema- of webhooktriggers, voer ze uit en volg of herstel mislukte stappen.
+description: Bouw herhaalbare DAG-workflows, definieer de agents die hun stappen draaien, koppel handmatige, gebeurtenis-, schema- of webhooktriggers, en volg of herstel mislukte stappen.
 slug: nl-NL/handleiding/gidsen/pipeline-maken
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Een **pipeline** is een herbruikbare, op een graaf gebaseerde workflow van agentruns, shellscripts, routers en goedkeuringen. Beheer definities onder **Instellingen → Werkruimte → Pipelines**, en voer ze uit of bekijk ze onder **Pipelines** in de zijbalk.
+Een **pipeline** is een herbruikbare, op een graaf gebaseerde workflow van agentruns, shellscripts, routers en goedkeuringen. Elke stap die een agent draait, geeft via een **Agent**-knoop of zijn eigen definitie aan welke agent hij draait. Beheer definities onder **Instellingen → Werkruimte → Pipelines**, en voer ze uit of bekijk ze onder **Pipelines** in de zijbalk.
 
 Elk knooptype en elke triggerpayload staat in [Pipelinestappen en domeingebeurtenissen](/nl-NL/handleiding/referentie/pipeline-stappen/).
 
@@ -13,19 +13,34 @@ Elk knooptype en elke triggerpayload staat in [Pipelinestappen en domeingebeurte
 
 1. Open **Instellingen → Werkruimte → Pipelines**, klik op **Nieuwe pipeline** en hernoem hem. (Ingebouwde pipelines zijn alleen-lezen — klik op **Dupliceren** om er een aan te passen.)
 2. Sleep knooppunten uit de **Node-bibliotheek** naar het canvas en verbind elke uitvoerpoort met de invoerpoort van de volgende knoop (wijs een verbinding aan → **Verbinding verwijderen**).
-   - **Agentknooppunten** (prompt, teamdispatch, voor elk, goedkeuring, doel) vereisen een ruimte: verbind er vóór een **Open conversation**-knoop (met repo's + branch) of kies een bestaande ruimte.
-3. Selecteer een knoop om de **Naam**, de **Agent / prompttemplate** (gebruik **Variabele invoegen** voor `{{key}}`-plaatshouders), de **Uitvoersleutel**, **Start wanneer**, de **Routesleutel** (na routers), de **Time-out (ms)**, de **Nieuwe pogingen**, **Doorgaan als deze stap mislukt**, de **Reducer** en het **Uitvoerschema (JSON)** in te stellen.
-4. Klik op **Opslaan** en controleer of de **inschakelschakelaar** van de pipeline in de lijst aan staat (uitgeschakelde pipelines draaien nooit).
+   - **Knopen die een agent draaien** (prompt, for-each, goedkeuring, doel) hebben een ruimte nodig: plaats er vóór een **Gesprek openen**-knoop (met repo's + branch) of kies een bestaande ruimte.
+3. Geef elke knoop die een agent draait zijn agent (zie [Definieer de agent die een stap draait](#definieer-de-agent-die-een-stap-draait)).
+4. Selecteer een knoop om de **Naam**, de **Prompt-template** (gebruik **Variabele invoegen** voor `{{key}}`-plaatshouders), de **Uitvoersleutel**, **Start wanneer**, de **Routesleutel** (na routers), de **Time-out (ms)**, de **Nieuwe pogingen**, **Doorgaan als deze stap mislukt**, de **Reducer** en het **Uitvoerschema (JSON)** in te stellen.
+5. Klik op **Opslaan** en controleer of de **inschakelschakelaar** van de pipeline in de lijst aan staat (uitgeschakelde pipelines draaien nooit).
 
 :::note[Stappen met bashscript]
 Alleen werkruimte-admins kunnen bashstappen opslaan. Scripts draaien in de OS-sandbox van de host (geweigerd als die niet beschikbaar is), delen één map over de hele run en kunnen een gekoppelde GitHub-repo lezen (niet schrijven) via `gh` / `git clone`.
 :::
 
+## Definieer de agent die een stap draait
+
+Een agent wordt in de pipeline zelf gedefinieerd: zijn instructies, zijn model en inspanning, en de skills die hem worden aangeboden.
+
+1. Sleep een **Agent**-knoop vanuit de knoopbibliotheek naar het canvas. Stel in het inspectiepaneel het volgende in:
+   - **Naam** (bijv. `Reviewer`);
+   - **Instructies**: wie de agent is en hoe hij werkt, geplaatst vóór de prompt van elke knoop die hem draait;
+   - **Model**: een model en inspanning, of leeg voor het standaardmodel van de werkruimte;
+   - **Skills**: vink skills van de werkruimte en repositories aan, of **Alle skills aanbieden** (dat ook later toegevoegde skills omvat).
+2. Sleep vanaf de poort van de Agent-knoop naar de onderrand van elke knoop die hem moet draaien. De koppeling wordt gestippeld getekend; één Agent-knoop kan veel knopen van dienst zijn, en een knoop kan er meerdere koppelen.
+3. Om één knoop alleen aan te passen, open je de sectie **Agents** en gebruik je **Hier definiëren**. Wat je daar instelt, geldt bovenop de gekoppelde Agent-knopen: de instructies komen na die van hen, het model wint, en de skills worden aan die van hen toegevoegd. Een knoop kan **Hier definiëren** ook alleen gebruiken, zonder Agent-knoop.
+
+De Agent-knoop draait nooit in de stroom; koppel hem niet tussen stappen. De problemen-chip markeert een knoop die een agent draait maar geen noemt, een koppeling naar iets dat geen Agent-knoop is, en een Agent-knoop die niemand koppelt. De ingebouwde pipelines hebben hun eigen Agent-knopen, elk met een instructieprompt en een set skills op het standaardmodel van de werkruimte, benoemd naar wat de agent doet (Ontwikkelaar, QA, Architect, Beveiliging, Performance, Teamlead, Bibliothecaris); een ingebouwde pipeline voegt alleen de knopen toe die zijn stappen koppelen. Dupliceer een ingebouwde pipeline om de instructies, het model of de skills van zijn Agent-knopen te wijzigen.
+
 ## Triggers en invoer toevoegen
 
 Sleep triggers uit de sectie **Triggers** van de Node-bibliotheek, verbind ze met je startstap, selecteer de trigger en zet **Ingeschakeld** aan (wijzigingen aan triggers worden automatisch opgeslagen; maximaal één trigger per gebeurtenistype en één webhook per pipeline):
 
-- **Handmatige run:** maakt starten vanuit **Pipelines → Pipeline uitvoeren** mogelijk. Declareer hier getypte **Invoer** (Tekst, Meerdere regels, Getal, Schakelaar, Selectie, Repository) en optioneel **Max. parallelle runs**.
+- **Handmatige run:** maakt starten vanuit **Pipelines → Pipeline uitvoeren** mogelijk. Declareer hier getypte **Invoer** (Tekst, Meerdere regels, Getal, Schakelaar, Selectie, Repository), optioneel **Max. parallelle runs** en een optionele **Kostenlimiet per run** (hele dollars).
 - **Gebeurtenistrigger:** wordt geactiveerd door domeingebeurtenissen zoals **PR samengevoegd**, **Ticket toegewezen** of **Omgeving gereed** (filter **PR-status gewijzigd** op `merged`, `closed`, `approved`, `opened` of `reopened`).
 - **Schema:** accepteert een cron van 5 velden (`0 9 * * 1`) of `every:<seconds>`, optioneel een IANA-**tijdzone** (standaard UTC), en **Bij gemiste uitvoeringen** (**Eén keer uitvoeren** of **Overslaan**).
 - **Webhook:** maakt een geheim pad `POST /webhooks/<token>`. Verzoeken moeten `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` bevatten (anders `401 invalid signature`). Duplicaten worden genegeerd op basis van de deduplicatiesleutel.
@@ -40,17 +55,17 @@ Het inschakelen van niet-handmatige triggers vereist een werkruimtebeheerder (te
 
 Klik op een stap in de grafiek om de **Invoer**, **Uitvoer** (`submit_output` of stdout), de **Fout** / **Skipped**-reden, **Gestart / Duur / Eerdere pogingen**, de **Kosten** en de live **Agentactiviteit** te bekijken.
 
-- **Suspended** is normaal terwijl er op een agent of goedkeuring gewacht wordt (time-out van 24 uur, behalve bij orkestraties en stappen **Pursue a goal**).
+- **Suspended** is normaal terwijl er op een agent of goedkeuring gewacht wordt (time-out van 24 uur, behalve stappen **Pursue a goal**).
+- **Vastgehouden bij zijn kostenlimiet:** een run van een pipeline met een **Kostenlimiet per run** stopt met het starten van stappen wanneer zijn uitgaven de limiet bereiken. De persoon die hem startte, of een beheerder van de werkruimte, klikt op de runpagina op **Limiet verhogen** en voert een hoger bedrag in; de run gaat verder vanaf het punt waar hij werd vastgehouden.
 - **Herstellen:** los de oorzaak op (ontbrekende `{{key}}`-variabele, time-out in ms, bash-exitcode, schema-mismatch of ontbrekende room) en klik op **Opnieuw proberen** bij een mislukte of geannuleerde run. Voltooide en overgeslagen stappen behouden hun uitvoer.
 - **Stoppen:** selecteer de actieve stap en klik op **Actieve stoppen** (dit laat de run mislukken). Gebruik het klokpictogram om eerdere pogingen te bekijken, of **Verwijderen** om de run te verwijderen.
 
 ## Gerelateerde gidsen
 
-- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
 - [Pull-requests reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
 - [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
 
 ## Gerelateerde concepten
 
-- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/)
 - [Referentie voor pipelinestappen en domeingebeurtenissen](/nl-NL/handleiding/referentie/pipeline-stappen/)

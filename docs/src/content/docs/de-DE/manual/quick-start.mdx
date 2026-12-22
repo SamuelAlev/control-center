@@ -2,7 +2,7 @@
 title: Schnellstart
 description: Richte Control Center ein und sende deine erste Aufgabe in fünf Minuten an einen KI-Agenten.
 slug: de-DE/handbuch/schnellstart
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Bitte die Person um einen Einladungs- oder Kopplungslink, klicke beim ersten Sta
    - **Du:** wähle deinen Benutzernamen.
    - **Anmeldung:** wähle **Apps von Control Center verwenden** (am schnellsten), **Eigene Apps verwenden** (mit dem Einzelschritt **Meine GitHub-App erstellen**) oder **Eigenen Connect-Server verwenden**.
    - **Verbinden:** melde dich bei GitHub an oder füge ein GitLab- oder Bitbucket-Token ein.
-   - **Arbeitsbereich:** benenne deinen ersten Arbeitsbereich. Er startet mit sechs Agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) sowie den eingebauten Pipelines.
+   - **Arbeitsbereich:** benenne deinen ersten Arbeitsbereich. Er startet mit den eingebauten Pipelines.
    - **Sandbox:** wähle deine Sandbox-Einstellung.
-   - **Adapter:** wähle **Control Center (built-in)** und melde dich bei einem Modellanbieter an, damit die Modellliste gefüllt wird. Deine Wahl gilt für alle sechs angelegten Agenten.
    - **Stimme (optional):** installiere ein lokales Sprachmodell für das Diktat oder überspringe es vorerst.
 
 3. **Ein Repository hinzufügen**
 
    Öffne **Einstellungen → Arbeitsbereich → Repositorys** und klicke auf **Repository hinzufügen**. Durchsuche die Ordner auf dem Server-Rechner, markiere einen Git-Checkout, dessen `origin` auf GitHub, GitLab oder Bitbucket zeigt, und registriere ihn.
 
-4. **Prüfe das Modell deines Agenten**
+4. **Einen Modellanbieter verbinden**
 
-   Öffne **Einstellungen → Arbeitsbereich → Agenten**, wähle `engineer` und prüfe, dass **Adapter** und **Modell** ausgefüllt sind. (Agenten in zusätzlichen Arbeitsbereichen, die du später anlegst, starten leer und brauchen beide Einstellungen.)
+   Öffne **Einstellungen → Server → Modellanbieter** und melde dich bei einem Anbieter an. Claude Code zählt ebenfalls dazu: Sobald die Claude Code CLI auf dem Server-Rechner installiert ist, werden ihre Modelle aufgelistet, und du meldest dich auf derselben Seite bei ihr an (oder wenn ihr erster Lauf dazu auffordert). Solange im Arbeitsbereich kein Modell laufen kann, sagt das Eingabefeld das und lässt das Senden ausgeschaltet. Ein Klick auf sein Modellfeld öffnet diese Seite. Der Hinweis verschwindet von selbst, sobald ein Modell aufgelistet ist, oder du klickst auf **Erneut prüfen**. Nur der Server-Besitzer kann einen Anbieter verbinden; alle anderen werden gebeten, den Besitzer darum zu bitten.
 
 5. **Eine Aufgabe senden**
 
-   Klicke in der Seitenleiste auf **+** neben **Bereiche**, benenne den Bereich, füge unter **Agenten hinzufügen** `engineer` hinzu und klicke auf **Erstellen**. Tippe eine kleine Aufgabe für dein Repo ein und drücke Enter.
+   Klicke in der Seitenleiste neben **Bereiche** auf **+**, benenne den Bereich und klicke auf **Erstellen**. Tippe eine kleine Aufgabe für dein Repo und drücke Enter. Hat der Arbeitsbereich noch kein Standardmodell, öffnet sich stattdessen **Modell und Aufwand**: Wähle ein Modell, drücke **Anwenden** und dann noch einmal Enter (dein Entwurf bleibt im Eingabefeld erhalten). Diese erste Wahl wird zum Standardmodell des Arbeitsbereichs, und eine kurze Meldung sagt, wo du es ändern kannst (**Einstellungen → Arbeitsbereich → Modelle**). War beim Erstellen des Arbeitsbereichs bereits ein Modell lauffähig (etwa weil Claude Code installiert war), startet der Arbeitsbereich mit diesem Modell als Standard, und deine Aufgabe wird direkt gesendet. Siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/).
 
    Control Center gibt dem Bereich eine eigene, isolierte Kopie deines Repositorys. Dein lokaler Checkout wird nie verändert.
 
 6. **Den Lauf beobachten**
 
-   Die Senden-Schaltfläche wird zu einer Stopp-Schaltfläche, während der Agent seine Überlegungen, Tool-Aufrufe und Änderungen streamt. Wenn er fertig ist, öffne **Einstellungen → Arbeitsbereich → Agenten → `engineer` → Logs**, um Laufzusammenfassung, Dauer und Status zu sehen.
+   Die Senden-Schaltfläche wird zu einer Stopp-Schaltfläche, während der Agent seine Überlegungen, Tool-Aufrufe und Änderungen streamt. Wenn er fertig ist, öffne **Observability → Läufe**, um Modell, Dauer, Status und Protokolle des Laufs zu sehen.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Bitte die Person um einen Einladungs- oder Kopplungslink, klicke beim ersten Sta
 
 - [Dein erster Arbeitsbereich](/de-DE/handbuch/tutorials/erster-arbeitsbereich/): geh Arbeitsbereiche in Ruhe durch und sieh, wie Isolation funktioniert
 - [Deinen ersten Pull Request prüfen](/de-DE/handbuch/tutorials/erster-pr/): prüfe Diffs, kommentiere inline und merge
-- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/): Threads, @-Erwähnungen, Modi und Branching
-- [Planmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/): verwandle große Anfragen in einen freigegebenen Plan
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/): Threads, Bereichs-Gedächtnis, Modi und Verzweigungen
+- [Vor dem Bauen planen](/de-DE/handbuch/anleitungen/bereiche/#vor-dem-bauen-planen): verwandle große Anfragen in einen freigegebenen Plan
 - [Telefon-App und Gerätekopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/): steuere Agenten und genehmige Aktionen unterwegs

@@ -1,8 +1,8 @@
 ---
 title: Ruang dan perbualan
-description: Cipta bilik untuk orang dan ejen, berbual, kemudi ejen yang sedang berjalan, @-sebut rakan sepasukan, dan cabangkan perbualan.
+description: Cipta bilik untuk orang dan ejen, berbual, kemudi ejen yang sedang berjalan, simpan memori ruang, @-sebut rakan sepasukan, dan cabangkan perbualan.
 slug: ms-MY/manual-pengguna/panduan-cara/ruang
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Satu **ruang** ialah bilik tempat anda, rakan sepasukan, dan ejen AI bekerja bersama mengenai satu topik. Jika anda melampirkan repositori, ruang itu mendapat salinan terasing bagi setiap repo (disemak keluar di bawah `repos/<name>/`) supaya ejen tidak sekali-kali menyentuh fail tempatan anda. Biarkan repositori tidak ditanda untuk kerja bukan kod seperti spesifikasi, penyelidikan, atau perancangan.
@@ -10,7 +10,7 @@ Satu **ruang** ialah bilik tempat anda, rakan sepasukan, dan ejen AI bekerja ber
 ## Cipta ruang
 
 1. Klik **+** di sebelah **Ruang** dalam bar sisi.
-2. Namakan ruang itu dan, jika mahu, tambah ejen serta pilih **Folder**.
+2. Namakan ruang itu dan, jika mahu, pilih **Folder**.
 3. Di bawah **Repo untuk disertakan**, kekalkan repositori yang diperlukan topik ini (semua ditanda secara lalai; nyahtanda semua untuk bilik umum).
 4. Klik **Cipta**.
 
@@ -29,9 +29,9 @@ Taip dalam komposer dan tekan Enter.
 - **Arahan slash:** taip `/` untuk `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`, dan lain-lain. Lihat [Arahan slash, pintasan, dan laluan](/ms-MY/manual-pengguna/rujukan/perintah-slash/).
 - **Sunting mesej yang dihantar:** halakan penuding ke atas mana-mana mesej untuk menyuntingnya. Pilih **Kembalikan ke sana** untuk mengundur mesej dan perubahan fail ke situ (boleh dibatalkan), atau **Hantar sebagai mesej baharu**.
 
-Semasa ejen sudah berjalan, teks biasa menjadi **kad kemudi** beratur yang disuntik pada sempadan giliran seterusnya. Klik **Kemudi** untuk menghantarnya sebelum kad lain, atau **Henti dan hantar** (apabila tiada ejen boleh menerima kemudi) untuk menghentikan dan menghantar serta-merta. Mesej yang mengandungi `@mention` atau bermula dengan `/` tidak sekali-kali mengemudi; ia sentiasa dihantar seperti biasa.
+Setiap mesej yang anda hantar pergi kepada ejen perbualan tempat anda menulis, pada model perbualan itu (lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)). Semasa ia sudah berjalan, teks biasa menjadi **kad kemudi** yang beratur dan disuntik pada sempadan giliran seterusnya. Klik **Kemudi** untuk menghantarnya di hadapan kad lain, atau **Henti dan hantar** (apabila larian tidak boleh menerima kemudi) untuk berhenti dan menghantar serta-merta. Mesej yang bermula dengan `/` tidak sekali-kali mengemudi.
 
-Untuk menghentikan setiap ejen dalam perbualan, kosongkan komposer dan klik butang **henti**. Untuk menghentikan seorang sahaja, gunakan tab aktivitinya atau **Pemerhatian → Langsung**. Penghentian menahan kad kemudi yang tertunggak (**Hantar mesej yang ditahan**) dan panggilan bangun (klik cip panggilan bangun dalam pengepala atau **Sambung semua** dalam **Umum → Panggilan bangun**).
+Untuk menghentikan ejen perbualan, kosongkan komposer dan klik butang **henti**: larian itu berhenti, begitu juga larian setiap [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) yang sedang berjalan atau beratur di bawahnya; setiap anak kekal, melahu, dengan apa yang diketahuinya. Untuk menghentikan satu perbualan anak, gunakan **Henti** pada barisnya dalam bahagian **Ejen** panel **Umum**, atau butang henti dalam tabnya sendiri (lihat [Hentikan atau tutup perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/#hentikan-atau-tutup-perbualan-anak)). Menghentikan menahan kad kemudi yang tertangguh (**Hantar mesej yang ditahan**) dan panggilan bangun (klik cip panggilan bangun di pengepala atau **Sambung semua** dalam **Umum → Panggilan bangun**). Panggilan bangun yang tiba selepas penghentian turut ditahan. Mesej seterusnya anda dalam perbualan itu membawa apa yang ditahan oleh penghentian, termasuk laporan anak, ke dalam larian; anda juga boleh menyambungkannya semula.
 
 ### Kelulusan dan soalan
 
@@ -43,48 +43,74 @@ Untuk menghentikan setiap ejen dalam perbualan, kosongkan komposer dan klik buta
 
 Dalam larian yang anda mulakan, anda boleh bertanya dalam bahasa biasa: *"buat ruang persendirian untuk pemfaktoran semula pengebilan dengan api-server"*, atau minta ia menamakan semula/mengarkibkan ruang, menghentikan/menyambung semula larian, atau mengurus pipeline dan jadual. Ejen bertindak dengan kebenaran anda dan meminta kelulusan (memadam atau menukar automasi tanpa pengawasan sentiasa meminta setiap kali, tanpa pilihan 8 jam).
 
-## @-sebut ejen dan rakan sepasukan
+## Simpan memori ruang
 
-Taip `@` untuk melengkapkan secara automatik ejen atau rakan sepasukan, atau tulis namanya secara terus:
+Sesuatu ruang mempunyai satu **memori**: satu teks Markdown ringkas serta tiket dan dokumen yang dilampirkan. Setiap larian dalam ruang itu membacanya sebelum ia bermula, dalam setiap perbualan, jadi apa yang dipelajari oleh satu perbualan sampai kepada yang seterusnya.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Buka tab **Memori** ruang itu (di sebelah **Nota** dan **Artifak**) dan klik **Tulis memori**, atau **Sunting** apabila ia sudah mempunyai teks.
+2. Tulis keputusan, konvensyen, di mana sesuatu terletak dan soalan terbuka dalam penyunting Markdown yang sama seperti dokumen (bar alat pemformatan, blok `/`, dan paparan sunting, belah serta pratonton), kemudian klik **Simpan**; tiada apa disimpan sebelum itu. Sehingga 65,536 aksara, dikira di bawah penyunting; larian membaca 12,000 pertama.
+3. Klik **Lampirkan** dan pilih sehingga 20 tiket atau dokumen ruang kerja. Larian melihat tajuk, keadaan dan petikan ringkas setiap satu. Klik lampiran untuk membukanya; orang yang boleh menyunting memori itu juga boleh mengeluarkannya.
 
-- **Ejen:** ejen yang disebut menyertai ruang secara automatik dan berjalan selari. Tanpa `@mention`, Control Center memilih penjawab terakhir, pemilik perbualan, atau ejen peringkat atas pertama.
-- **Padanan nama:** padanan tepat atau awalan yang tidak peka huruf besar-kecil (`@arch` sepadan dengan `architect`). Sebutan komposer berhenti pada sempang, titik, atau ruang, jadi namakan ejen dengan satu perkataan atau garis bawah. `@alice` tanpa tugasan tidak menghantar apa-apa.
-- **Rakan sepasukan:** mana-mana `@token` yang tidak sepadan dengan ejen akan memberitahu ahli ruang kerja itu tanpa memulakan larian ejen.
-- **Sebutan ejen-ke-ejen:** apabila giliran ejen selesai dengan bersih, sehingga tiga `@mentions` tepat (mengekalkan sempang) membangunkan ejen tersebut dengan had kedalaman 3 dan tanpa kitaran (`A → B → A`). Untuk serahan yang boleh dipercayai di luar ruang, ejen menggunakan `send_to_agent`, `ask_agent`, atau `delegate_task`.
+- **Siapa yang boleh mengubahnya:** sesiapa yang boleh menulis ke ruang itu. Yang lain membacanya dengan nota *Anda boleh membaca memori ini tetapi tidak mengubahnya.* Ejen mengemas kininya dengan `update_space_memory`, `attach_to_space_memory` dan `detach_from_space_memory`, di bawah pagar pengaman ruang itu. Larian yang bertindak untuk tiada orang, seperti yang dimulakan oleh jadual atau webhook, boleh membaca memori tetapi tidak mengubahnya.
+- **Lampiran:** anda dan larian hanya melihat sesuatu lampiran jika anda (atau orang yang dibuat larian itu bertindak untuk) boleh membaca tiket atau dokumen itu; jika tidak, ia kelihatan sebagai **Tidak boleh dibaca oleh anda** kepada orang yang boleh menyunting memori, supaya mereka boleh mengeluarkannya, dan tidak kelihatan langsung kepada orang lain. Yang telah dipadam kelihatan sebagai **Dipadam atau dalam tong sampah**.
+- **Konflik:** jika seseorang menyimpan memori semasa anda menyunting, simpanan anda ditolak dan tab menunjukkan **Versi yang disimpan** di sebelah **Draf anda**. Klik **Muat versi yang disimpan** untuk membuang draf anda, atau **Simpan draf saya di atasnya**.
+
+Memadam ruang akan memadam memorinya. Pengetahuan untuk seluruh ruang kerja tergolong dalam [memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/#semak-dan-betulkan-memori-ruang-kerja).
+
+## Sebut rakan sepasukan
+
+Taip `@` untuk menyebut ahli ruang kerja. Mereka dimaklumkan; sebutan tidak memulakan larian. Ejen perbualan menjawab setiap mesej dan menyerahkan kerja kepada [perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) sendiri.
 
 ## Perbualan, benang, dan mod
 
-Satu ruang memegang beberapa **perbualan** yang berkongsi salinan repo yang sama. Gunakan menu `+` penyunting → **Perbualan baharu** untuk menjalankan topik selari. Menutup tab mengarkibkannya (`Cmd/Ctrl+Shift+T` atau **Perbualan diarkibkan** memulihkannya).
+Satu ruang memegang beberapa **perbualan** yang berkongsi salinan repo yang sama. Gunakan menu `+` penyunting → **Perbualan baharu** untuk menjalankan topik selari. Menutup tab mengarkibkannya (`Cmd/Ctrl+Shift+T` atau **Perbualan diarkibkan** memulihkannya). Mengarkibkan sesuatu perbualan turut mengarkibkan perbualan anaknya dan menghentikan larian mereka; mesej atau percubaan semula dalam perbualan yang diarkibkan ditolak dengan *Perbualan ini telah diarkibkan. Nyahkan arkib untuk memulakan semula ejennya.*, dan draf anda kekal. Mengarkibkan ruang mengarkibkan setiap perbualan di dalamnya dengan cara yang sama, dan tiada apa dimulakan di dalamnya sehingga ia dipulihkan: perbualan baharu, utas atau mesej di sana ditolak dengan *Ruang ini telah diarkibkan. Pulihkan ruang untuk memulakan semula ejennya.* Memulihkan ruang membuka semula perbualan yang ditutup oleh arkibnya. Membuka ruang yang diarkibkan menunjukkan perbualan terbaharunya; ruang yang tidak pernah mempunyai perbualan memberitahu ia diarkibkan dan menawarkan **Pulihkan** (**Buka semula ruang** pada telefon).
 
 Halakan penuding ke atas mana-mana mesej dan pilih **Mula benang** untuk membuka perbualan tidak bersarang yang dijangkarkan pada mesej itu tanpa menyalin sejarah induk.
 
-Tetapkan **mod** perbualan dari sebelah kiri bar alat komposer (`Shift+Tab` menukar Ejen/Rancang). Lencana memberi amaran jika penyesuai ejen tidak dapat menguatkuasakan mod yang dipilih.
+Tetapkan **mod** perbualan dari sebelah kiri bar alat komposer (`Shift+Tab` menukar antara Ejen/Rancang). Lencana memberi amaran jika penyesuai ejen tidak dapat menguatkuasakan mod yang dipilih. [Perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/) sentiasa dalam mod Ejen: ia tidak menunjukkan kawalan mod dan tidak menawarkan `/plan`.
+
+| Mod | Apa yang dilakukan ejen |
+| --- | --- |
+| **Ejen** | Mengekod, menyahpepijat dan menjawab soalan |
+| **Rancang** | Menyelidik secara baca sahaja dan menyerahkan pelan untuk diluluskan |
+| **Orkestrakan** | Membahagikan kerja kepada perbualan anak, mengikutinya dan melaporkan kembali; tidak menyunting apa-apa sendiri |
+
+## Rancang sebelum membina
+
+Apabila sesuatu tugas terlalu besar atau berisiko untuk terus menyuntingnya, minta pelan dahulu. Tukar perbualan kepada mod **Rancang**, tekan `Shift+Tab`, atau taip `/plan <request>` (bukan dalam perbualan anak, yang kekal dalam mod Ejen).
+
+1. Ejen membaca fail dan bertanya soalan penjelasan tanpa menyunting apa-apa.
+2. Ia menyerahkan pelan sebagai kad dalam perbualan: matlamat, langkah dan penjelasan yang digunakannya. Larian yang tamat tanpa pelan menghantar amaran yang kelihatan; baca amaran itu, bukan sekadar lencana *Selesai*.
+3. Klik **Buka rancangan** untuk membacanya dalam tabnya sendiri.
+4. Tentukan, pada kad atau dalam tab:
+   - **Luluskan dan jalankan:** perbualan kembali ke mod **Ejen** dan ejennya mula melaksanakan rancangan itu serta-merta, sebagai anda.
+   - **Perhalusi rancangan:** nyatakan apa yang hendak diubah; ejen menyemak semula rancangan dan menyerahkan yang baharu. Membalas dalam perbualan semasa rancangan menunggu keputusan melakukan perkara yang sama.
+   - **Tolak:** secara pilihan, nyatakan sebabnya. Tiada apa yang dijalankan.
+
+Satu rancangan hanya diputuskan sekali. Meluluskan satu rancangan menandakan mana-mana rancangan lebih lama dalam perbualan yang masih menunggu sebagai digantikan. Pada telefon, buka rancangan daripada output **Kemajuan** perbualan untuk meluluskan atau menolaknya.
 
 ## Cabangkan, garpukan, atau eksport perbualan
 
 Jalankan `/tree` untuk melihat pokok mesej (cawangan aktif ditanda **Pada cawangan ini**):
 
 - **Teruskan dari sini:** mengalihkan penuding supaya mesej seterusnya anda mencuba arah baharu tanpa kehilangan mesej lama. Fail repo anda kekal tidak berubah.
-- **Garpukan ke perbualan baharu:** menyalin sejarah sehingga titik itu ke dalam perbualan baharu dalam ruang yang sama.
+- **Garpukan ke perbualan baharu:** menyalin sejarah sehingga titik itu ke dalam perbualan baharu dalam ruang yang sama. Perbualan anak tidak digarpukan, jadi pokoknya tidak menawarkan ini.
 - **Kembalikan ke sini:** menyembunyikan mesej kemudian dan mengundurkan fail repo ke giliran itu (boleh dibatalkan dengan **Buat asal pengembalian**).
 
 Eksport sebarang transkrip dengan `/export` (HTML terkandung dengan kad alat yang boleh dilipat) atau `/dump` (menyalin Markdown ke papan klip anda).
 
 ## Urus peserta dan folder bar sisi
 
-Klik ikon orang dalam pengepala ruang (**Urus peserta**) untuk menambah atau membuang ejen, atau menetapkan **Autonomi** setiap ejen dalam ruang ini: **Lalai**, **Cadang sahaja**, **Bertindak dengan kelulusan**, atau **Bertindak bebas**.
+Klik ikon orang dalam pengepala ruang (**Urus peserta**) untuk melihat siapa yang berada dalam ruang dan menetapkan dua perkara untuk ejennya:
+
+- **Penyemak:** model yang menyemak larian dan tuntutan matlamat yang selesai dalam ruang ini, atau **Tiada**.
+- **Autonomi:** sejauh mana ejen dalam ruang ini boleh bertindak sendiri: **Lalai**, **Cadang sahaja**, **Bertindak dengan kelulusan**, atau **Bertindak bebas**.
 
 Kumpulkan ruang dalam **Folder** dengan klik kanan senarai bar sisi (**Folder baharu**) atau seret satu ruang ke atas ruang yang lain. Klik kanan folder untuk sematkan, namakan semula, sesuaikan (ikon/emoji/monogram dan warna), susun semula, padam, atau **Kongsi…** (Pemerhati, Penyunting, atau Pemilik; peranan folder turun kepada ruang yang difailkan, walaupun akses repositori tetap berkuat kuasa). Susun ruang mengikut **Mesej pengguna terakhir**, **Dicipta pada**, atau **Manual**.
 
 ## Panduan berkaitan
 
-- [Jalankan ejen secara selari dan bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
-- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Dokumen dan kanvas](/ms-MY/manual-pengguna/panduan-cara/dokumen/)
 - [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 

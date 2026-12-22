@@ -6,6 +6,7 @@ import 'package:cc_domain/cc_domain.dart'
         ValidationException;
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -111,6 +112,7 @@ void main() {
     grant: AgentRunGrant(
       workspaceId: workspaceId,
       conversationId: 'c1',
+      runRole: RunRole.agent,
       mcpEndpoint: true,
       claudeHook: true,
       readOnly: false,
@@ -405,6 +407,7 @@ void main() {
       grant: AgentRunGrant(
         workspaceId: 'w1',
         conversationId: 'c1',
+        runRole: RunRole.agent,
         mcpEndpoint: true,
         claudeHook: true,
         readOnly: false,
@@ -780,6 +783,7 @@ void main() {
           grant: const AgentRunGrant(
             workspaceId: 'w1',
             conversationId: 'c1',
+            runRole: RunRole.agent,
             mcpEndpoint: true,
             claudeHook: true,
             readOnly: false,

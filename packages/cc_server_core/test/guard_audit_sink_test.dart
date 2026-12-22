@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/features/environments/domain/ports/environment_port.dart';
 import 'package:cc_domain/features/evals/domain/value_objects/agent_config_hash.dart'
     show canonicalHash;
@@ -58,7 +57,7 @@ void main() {
         logged.add(message);
     sink = GuardAuditSink(
       decisions: repo,
-      blocked: AgentActionBlockedPublisher(eventBus: bus, agents: _Agents()),
+      blocked: AgentActionBlockedPublisher(eventBus: bus),
       siem: siem.add,
     );
   });
@@ -82,7 +81,6 @@ void main() {
     decision: decision,
     reason: 'by rule',
     source: 'workspace',
-    agentId: 'agent-1',
     actionSummary: summary,
     command: command,
   );
@@ -132,7 +130,6 @@ void main() {
           decision: ActionDecision.deny,
           reason: 'by rule',
           source: 'workspace',
-          agentId: 'agent-1',
           actionSummary: 'git push',
           prompted: true,
           unanswered: unanswered,
@@ -316,11 +313,6 @@ void main() {
       },
     );
   });
-}
-
-class _Agents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 class _NoRules implements ActionPolicyRepository {

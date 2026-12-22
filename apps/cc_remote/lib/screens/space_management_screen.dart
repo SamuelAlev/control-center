@@ -1,5 +1,6 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
@@ -25,7 +26,6 @@ class SpaceManagementScreen extends ConsumerWidget {
     final client = ref.watch(rpcClientProvider).value;
     final roleAsync = ref.watch(workspaceRoleProvider);
     final spaces = ref.watch(spacesProvider);
-    final agents = ref.watch(agentsProvider);
     final linkedRepos = ref.watch(workspaceReposProvider);
     final members = workspaceId == null || client == null
         ? const AsyncValue<List<WorkspaceMemberDto>>.loading()
@@ -52,7 +52,7 @@ class SpaceManagementScreen extends ConsumerWidget {
         ? const AsyncValue<Map<String, String>>.data({})
         : ref.watch(remoteSpaceBranchesProvider(key));
     final autonomy = key == null
-        ? const AsyncValue<Map<String, String>>.data({})
+        ? const AsyncValue<AutonomyLevel?>.data(null)
         : ref.watch(remoteSpaceAutonomyProvider(key));
     final standing = key == null
         ? const AsyncValue<Conversation?>.data(null)
@@ -61,7 +61,6 @@ class SpaceManagementScreen extends ConsumerWidget {
         workspaceId == null ||
         client == null ||
         (editing && spaces.isLoading) ||
-        agents.isLoading ||
         linkedRepos.isLoading ||
         members.isLoading ||
         participants.isLoading ||
@@ -72,7 +71,6 @@ class SpaceManagementScreen extends ConsumerWidget {
         roleAsync.isLoading;
     final loadError =
         spaces.error ??
-        agents.error ??
         linkedRepos.error ??
         members.error ??
         participants.error ??
@@ -113,7 +111,6 @@ class SpaceManagementScreen extends ConsumerWidget {
                           size: CcButtonSize.lg,
                           onPressed: () {
                             ref.invalidate(spacesProvider);
-                            ref.invalidate(agentsProvider);
                             ref.invalidate(workspaceReposProvider);
                             ref.invalidate(workspaceRoleProvider);
                             ref.invalidate(
@@ -145,13 +142,12 @@ class SpaceManagementScreen extends ConsumerWidget {
                   space: space,
                   role: roleAsync.value!,
                   selfId: ref.watch(remoteIdentityProvider).value?.userId,
-                  agents: agents.value!,
                   members: members.value!,
                   repos: linkedRepos.value!,
                   participants: participants.value!,
                   selectedRepos: selection.value,
                   baseBranches: baseBranches.value!,
-                  autonomy: autonomy.value!,
+                  autonomy: autonomy.value,
                   standingConversation: standing.value,
                 ),
               ),

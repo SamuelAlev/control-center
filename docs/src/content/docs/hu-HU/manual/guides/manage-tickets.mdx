@@ -1,40 +1,39 @@
 ---
 title: Jegyek és projektek
-description: Jegyek létrehozása és nyomon követése, projektekbe csoportosítása, felelősök kijelölése, valamint a munka delegálása ügynököknek.
+description: Jegyek létrehozása és nyomon követése, projektekbe csoportosítása, személyek hozzárendelése, valamint a munka indítása egy jegyen AI-val.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 A jegyek a munkaterület jegykezelő szolgáltatásában jönnek létre, alapértelmezés szerint a **Helyi** szolgáltatóban, vagy a Linearban (lásd: [Linear és külső követők](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)). A **Projektek** helyben csoportosítják a jegyeket egy közös cél köré.
 
 ## Jegy létrehozása
 
-- **Az alkalmazásban:** nyissa meg a **Jegyek** menüpontot az oldalsávon, kattintson az **Új jegy** gombra, adja meg a **Cím** mezőt (kötelező), majd opcionálisan a markdown formátumú **Leírás**, az **Állapot** (`To do` vagy `Backlog`), a **Prioritás**, a **Hozzárendelt** (személy, ügynök vagy csapat) és a **Projekt** mezőt, végül kattintson a **Létrehozás** gombra. A gyors rögzítéshez kapcsolja be a **Továbbiak létrehozása** opciót.
+- **Az alkalmazásban:** nyissa meg a **Jegyek** menüpontot az oldalsávon, kattintson az **Új jegy** gombra, adja meg a **Cím** mezőt (kötelező), majd opcionálisan a markdown formátumú **Leírás**, az **Állapot** (`To do` vagy `Backlog`), a **Prioritás**, a **Hozzárendelt** (személy) és a **Projekt** mezőt, végül kattintson a **Létrehozás** gombra. A gyors rögzítéshez kapcsolja be a **Továbbiak létrehozása** opciót.
 - **Ügynöktől:** kérje egy térben (például: *„Hozz létre jegyet a lassú kapcsolatokon fellépő bejelentkezési időtúllépés javítására”*). Az ügynök meghívja a `create_ticket` eszközt, és jóváhagyást kér.
 
 ## Jegyek frissítése, címkézése, összekapcsolása és törlése
 
-- **Állapot:** módosítsa a tulajdonságsávban, a jobb kattintás menüben vagy a több elemet kijelölő lebegő sávban. A **Kész** vagy **Megszakítva** jegyek bármikor újranyithatók. (A **Sikertelen** állapotot csak az ügynökök állítják be; lásd: [Ügynökkonfiguráció és a jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#jegy-életciklus).)
+- **Állapot:** módosítsa a tulajdonságsávban, a jobb kattintás menüben vagy a több elemet kijelölő lebegő sávban. A **Kész** vagy **Megszakítva** jegyek bármikor újranyithatók. (Csak az ügynökök állíthatják be a **Sikertelen** állapotot; lásd: [Futtatási beállítások, gyermekbeszélgetések és a jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#jegy-életciklus).)
 - **Címkék:** jelöljön ki egy vagy több sort a jegylistában lévő jelölőnégyzetekkel, nyissa meg a lebegő sávban a **Címkék** elemet, és válasszon egy címkét (vagy a **Címkék törlése** lehetőséget). Az ügynökök új címkéket is létrehozhatnak.
 - **Kapcsolatok:** a jegy **Kapcsolatok** kártyáján (vagy a jobb kattintás menü **Kapcsolás** pontjában) adhatja hozzá: **Alissue-ja…**, **Szülője…**, **Blokkolja…**, **Blokkol…**, **Kapcsolódik…** vagy **Duplikátuma…**.
 - **Pull requestek:** a nyitott PR-okat az **Összekapcsolt pull requestek** kártyáról kapcsolhatja hozzá.
-- **Közreműködők:** az érintett ügynököket a **Közreműködő hozzáadása** menüpontból adhatja hozzá (ez csak a részvételt rögzíti, hozzáférést nem ad).
+- **Közreműködők:** adja hozzá az érintett személyeket a **Közreműködő hozzáadása** menüpontból (ez csak a részvételt rögzíti, hozzáférést nem ad).
 - **Törlés:** használja a **Jegy törlése** műveletet a tulajdonságsávban, a jobb kattintás menüben vagy a lebegő sávban.
 
 :::note[Külső követők]
 A szinkronizált jegy törlése csak helyben távolítja el a jegyet; a következő szinkronizálás során újra megjelenhet, hacsak nincs törölve a külső követőben is.
 :::
 
-## Munka delegálása ügynöknek vagy csapatnak
+## Jegy indítása AI-val
 
-Ha egy jegyet egyedi ügynöknek rendel, az csak a tulajdonjogot rögzíti. A munka elindításához:
+Nyissa meg a jegyet, és kattintson a részletpanelen az **Indítás AI-val** gombra.
 
-1. Nyisson meg vagy hozzon létre egy teret, és `@`-említse meg az ügynököt.
-2. Hivatkozzon a jegyre a `#` karakterrel (az üzenetszerkesztő kiegészíti a jegyeket), és írja le, mit szeretne elvégeztetni.
+A Control Center új beszélgetést nyit a jegy terében, a munkaterület alapértelmezett modelljén, és a beszélgetés ügynöke dolgozni kezd a jegyen. A gomb ezután **Beszélgetés megnyitása** feliratú lesz; kövesse a munkát, válaszoljon a kérdésekre, és irányítsa ott, mint bármely beszélgetést. Ha megkéri, hogy ossza fel a munkát, részeket ad át a [gyermekbeszélgetéseknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/).
 
-Ha egy jegyet egy **csapat**nak rendel, a csapat vezetője automatikusan felébred, és a részfeladatokat a tagoknak osztja ki.
+Az Indítás AI-val elutasításra kerül olyan jegynél, amely kész, sikertelen vagy megszakított, amely nem tartozik egyetlen térhez sem, vagy amelyet már elindítottak (ekkor a gomb **Beszélgetés megnyitása** feliratú). Ha nincs munkaterületi alapértelmezett modell, a **Modellbeállítások megnyitása** gomb a **Beállítások → Munkaterület → Modellek** menüpontba visz (lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)).
 
-Az ügynökök a `delegate_task` eszközzel is megoszthatják a munkát: ilyenkor egy másik ügynöknek kiosztott gyermekjegyet hoznak létre. Amikor a gyermekjegy befejeződik, sikertelen lesz vagy megszakad, a szülő ügynök felébred. A szerver legfeljebb **3** mélységet enged meg, megakadályozza a körkörös hivatkozásokat, és korlátozza az autonómiát és a keretet.
+Egy ügynök ugyanígy indíthat jegyet a `start_ticket_with_ai` eszközzel, a térre vonatkozó védelmi korlátok alatt. Ha a jegyeken végzett munkát automatikusan szeretné elindítani, használjon olyan pipeline-t, amelynek **Jegy hozzárendelve** triggere van.
 
 ## Munka rendezése projektekkel
 
@@ -46,17 +45,12 @@ A projektek kizárólag a Control Centeren belüli csoportosítások (nem szinkr
 
 Minden projekt áttekintése a kész és az összes jegy arányát mutató folyamatjelzőt, valamint az állapot szerint csoportosított jegyeket mutatja. A `…` menüvel **Befejezettnek jelölés** / **Aktívnak jelölés**, **Archiválás** / **Visszaállítás**, **Projekt szerkesztése** vagy **Projekt törlése** műveletet végezhet (a jegyek projekt nélkül maradnak). Az ügynökök jegyeket kezelnek, projekteket nem.
 
-:::note[Orchestrációk]
-A terv jóváhagyása a [Tervstúdióban](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/) automatikusan létrehoz egy projektet, és oda helyezi a szülőjegyet.
-:::
-
 ## Kapcsolódó útmutatók
 
 - [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Linear és külső követők](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)
 
 ## Kapcsolódó fogalmak
 
-- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/)

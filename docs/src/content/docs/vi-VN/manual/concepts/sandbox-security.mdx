@@ -2,7 +2,7 @@
 title: Sandbox và rào chắn
 description: Cách các lớp ngăn chặn độc lập giới hạn phạm vi ảnh hưởng của agent, cách công cụ chính sách cho phép, hỏi hoặc từ chối hoạt động, và cách các lần push đi qua Control Center.
 slug: vi-VN/so-tay/khai-niem/sandbox-va-bao-mat
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Câu hỏi bảo mật với các agent AI không phải là *“agent có đáng tin cậy không?”*, mà là *“phạm vi ảnh hưởng khi nó mắc lỗi là bao nhiêu?”*. Control Center trả lời bằng **các lớp độc lập**, nên nếu một lớp không khả dụng thì các lớp khác vẫn giữ vững.
@@ -15,7 +15,7 @@ Khi khởi động, `cc_server` chọn một chế độ cho toàn bộ máy ch�
 - **Tắt (`--sandbox off`):** chủ máy chủ chủ động chạy agent của mọi thành viên không bị giới hạn trên máy chủ.
 - **Không khả dụng (`sandbox=unavailable`):** máy không có backend sandbox (Windows, hoặc Linux thiếu `bwrap` và `socat`). Chỉ các lượt chạy mà **chủ sở hữu máy chủ** chịu trách nhiệm mới được khởi động; những người khác bị từ chối trước khi thông tin xác thực được tạo.
 
-Kiểm tra mục tiêu chạy trong một sandbox dùng một lần (sẽ dừng nếu không có sandbox); đánh giá mục tiêu luôn chạy ở chế độ chỉ đọc, không có `bash`, web hay subagent.
+Kiểm tra mục tiêu chạy trong một sandbox dùng một lần (sẽ dừng nếu không có sandbox); đánh giá mục tiêu luôn chạy ở chế độ chỉ đọc, không có `bash`, web hay hội thoại con.
 
 ## Các lớp phòng thủ luôn bật
 
@@ -23,7 +23,7 @@ Ngay cả khi không có sandbox hệ điều hành, năm ranh giới vẫn gi�
 
 1. **Bản sao kho mã cô lập:** mọi space làm việc trong một bản sao copy-on-write riêng (hoặc `git worktree` trên Windows), không bao giờ trong bản checkout đã đăng ký của bạn.
 2. **Giới hạn đường dẫn của công cụ tệp:** các công cụ tệp tích hợp sẵn phân giải đường dẫn (kể cả symlink) dựa trên worktree và tệp đính kèm, chặn việc ghi ra ngoài chúng.
-3. **Bề mặt công cụ của chế độ:** các chế độ chỉ đọc (`plan`, `review`, `orchestrate`) loại bỏ công cụ thay đổi và từ chối hẳn các lệnh shell thay đổi.
+3. **Bề mặt công cụ của chế độ:** các chế độ chỉ đọc (`plan`, `review`, `orchestrate`) gỡ bỏ công cụ có thay đổi và từ chối hẳn các lệnh shell có thay đổi. Một hội thoại Điều phối không tự chỉnh sửa gì; các hội thoại con mà nó khởi tạo là hội thoại Agent thông thường dưới cùng các rào chắn.
 4. **Rào chắn thống nhất:** mọi lệnh gọi công cụ thay đổi và mọi lệnh gọi script đều đi qua một công cụ chính sách (cho phép / hỏi trước / từ chối). Các prompt không được trả lời sẽ tự động bị từ chối.
 5. **Thông tin xác thực được môi giới và môi trường đã làm sạch:** token GitHub chỉ đọc theo từng lần chạy, bị thu hồi khi thoát, cùng với việc loại bỏ `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ Ngay cả khi không có sandbox hệ điều hành, năm ranh giới vẫn gi�
 
 ## Rào chắn: một công cụ chính sách, 18 loại hành động
 
-Mỗi công cụ thay đổi ánh xạ tới một hoặc nhiều trong số 18 loại hành động đóng (được đánh giá qua **Space > Agent > Không gian làm việc > Preset chế độ > Mặc định tích hợp**; độ cụ thể thắng trước, mức hạn chế nhất phá thế hòa).
+Mỗi công cụ có thay đổi được ánh xạ tới một hoặc nhiều trong số 18 lớp hành động đóng (được đánh giá qua **Space > Không gian làm việc > Preset chế độ > Mặc định tích hợp**; độ cụ thể thắng trước, mức hạn chế nhất phá thế hòa):
 
 | Mặc định | Loại hành động |
 | --- | --- |

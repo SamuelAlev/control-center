@@ -21,11 +21,7 @@ abstract interface class EvalsRepository {
   );
 
   /// Recordings in [workspaceId], newest first.
-  Future<List<SessionRecording>> recordings(
-    String workspaceId, {
-    String? agentId,
-    int limit,
-  });
+  Future<List<SessionRecording>> recordings(String workspaceId, {int limit});
 
   /// Live recordings in [workspaceId].
   Stream<List<SessionRecording>> watchRecordings(String workspaceId);
@@ -41,11 +37,12 @@ abstract interface class EvalsRepository {
   /// One golden by id within [workspaceId], or null.
   Future<GoldenSession?> goldenById(String workspaceId, String id);
 
-  /// Enabled goldens for [agentId] within [workspaceId].
-  Future<List<GoldenSession>> goldensForAgent(
-    String workspaceId,
-    String agentId,
-  );
+  /// Enabled goldens for [adapterId] + [modelId] within [workspaceId].
+  Future<List<GoldenSession>> goldensForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  });
 
   /// All goldens in [workspaceId].
   Future<List<GoldenSession>> goldens(String workspaceId);
@@ -114,29 +111,34 @@ abstract interface class EvalsRepository {
     DateTime? finishedAt,
   });
 
-  // ── Agent config versions ──
+  // ── Run config versions (per adapter + model) ──
 
   /// Inserts or replaces a config version.
   Future<void> upsertConfigVersion(AgentConfigVersion version);
 
-  /// The live config version for [agentId] within [workspaceId], or null.
+  /// The live config version for [adapterId] + [modelId] within
+  /// [workspaceId], or null.
   Future<AgentConfigVersion?> liveConfigVersion(
-    String workspaceId,
-    String agentId,
-  );
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  });
 
-  /// A config version by (agent, hash) within [workspaceId], or null.
+  /// A config version by (adapter, model, hash) within [workspaceId], or null.
   Future<AgentConfigVersion?> configVersionByHash(
-    String workspaceId,
-    String agentId,
-    String configHash,
-  );
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+    required String configHash,
+  });
 
-  /// All config versions for [agentId] within [workspaceId], newest first.
-  Future<List<AgentConfigVersion>> configVersionsForAgent(
-    String workspaceId,
-    String agentId,
-  );
+  /// All config versions for [adapterId] + [modelId] within [workspaceId],
+  /// newest first.
+  Future<List<AgentConfigVersion>> configVersionsForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  });
 
   /// Sets a config version's status within [workspaceId] (promote/retire).
   Future<void> setConfigVersionStatus(

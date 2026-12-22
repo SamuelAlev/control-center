@@ -1,9 +1,7 @@
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -19,7 +17,7 @@ import 'package:path/path.dart' as p;
 
 // The smallest honest adapters a goal attempt gives the product's
 // `GoalStore`, `GoalVerifier`, `GoalCheckRunner`, `GoalChanges` and
-// `GoalTurnTexts`: one goal, one agent, one conversation, in memory. Each
+// `GoalTurnTexts`: one goal, one conversation, in memory. Each
 // answers what the product classes ask on the verification path and refuses
 // anything else by name, so a product change that starts asking for more
 // fails loudly instead of reading an empty answer.
@@ -27,8 +25,8 @@ import 'package:path/path.dart' as p;
 /// Refuses [invocation] of a member the [adapter] does not answer.
 Never _refuse(String adapter, Invocation invocation) => throw UnsupportedError(
   'the evaluation goal $adapter does not answer '
-  '${invocation.memberName}: a goal attempt holds one goal, one agent '
-  'and one conversation in memory',
+  '${invocation.memberName}: a goal attempt holds one goal and one '
+  'conversation in memory',
 );
 
 /// The one goal of an attempt.
@@ -57,13 +55,13 @@ class EvaluationGoalRows implements AgentGoalRunRepository {
   ];
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async =>
       _goal != null &&
           _goal!.workspaceId == workspaceId &&
-          _goal!.agentId == agentId &&
+          _goal!.conversationId == conversationId &&
           _goal!.status == AgentGoalStatus.active
       ? _goal
       : null;
@@ -129,7 +127,7 @@ class EvaluationWakeCapture implements WakeQueueService {
     String workspaceId, {
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? conversationId,
     String? requestedByUserId,
     required String reason,
@@ -155,23 +153,6 @@ class EvaluationNoWakeRows implements WakeRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       _refuse('wake rows', invocation);
-}
-
-/// The attempt's one agent: the worker, who is also its own reviewer (a
-/// goal with no checker reviews with a fresh run of its own agent).
-class EvaluationGoalAgents implements AgentRepository {
-  /// Creates the repository holding [agent].
-  EvaluationGoalAgents(this.agent);
-
-  /// The agent.
-  final Agent agent;
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      agent.workspaceId == workspaceId && agent.id == id ? agent : null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => _refuse('agents', invocation);
 }
 
 /// The review runs of an attempt, as the verifier reads them back.

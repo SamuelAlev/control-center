@@ -1,8 +1,8 @@
 ---
 title: Spaces and conversations
-description: Create rooms for people and agents, chat, steer running agents, @-mention teammates, and branch conversations.
+description: Create rooms for people and agents, chat, steer running agents, keep a space memory, mention teammates, and branch conversations.
 slug: en-GB/manual/guides/spaces
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 A **space** is a room where you, your teammates, and AI agents work on one topic together. If you attach repositories, the space gets its own isolated copy of each repo (checked out under `repos/<name>/`) so agents never touch your local files. Leave repositories unchecked for non-code work like specs, research, or planning.
@@ -10,7 +10,7 @@ A **space** is a room where you, your teammates, and AI agents work on one topic
 ## Create a space
 
 1. Click **+** beside **Spaces** in the sidebar.
-2. Name the space and optionally add agents and pick a **Folder**.
+2. Name the space and optionally pick a **Folder**.
 3. Under **Repos to include**, keep the repos this topic needs (all are checked by default; uncheck all for a general room).
 4. Click **Create**.
 
@@ -29,9 +29,9 @@ Type in the composer and press Enter.
 - **Slash commands:** type `/` for `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`, and more. See [Slash commands, shortcuts, and routes](/en-GB/manual/reference/slash-commands/).
 - **Edit a sent message:** hover a message to edit it. Pick **Revert to there** to roll back messages and file changes (undoable), or **Send as a new message**.
 
-While an agent is already running, plain text turns into a queued **steering card** injected at the next turn boundary. Click **Steer** to send it ahead of other cards, or **Stop and send** (when no agent can accept steering) to stop and send immediately. Messages containing an `@mention` or starting with `/` never steer; they always dispatch normally.
+Every message you send goes to the agent of the conversation you write in, on the conversation's model (see [Choose a model and effort](/en-GB/manual/guides/choose-a-model/)). While it is already running, plain text turns into a queued **steering card** injected at the next turn boundary. Click **Steer** to send it ahead of other cards, or **Stop and send** (when the run cannot accept steering) to stop and send immediately. Messages starting with `/` never steer.
 
-To stop every agent in the conversation, clear the composer and click the **stop** button. To stop just one, use its activity tab or **Observability → Live**. Stopping holds pending steering cards (**Send held messages**) and wakes (click the wakes chip in the header or **Resume all** in **General → Wakes**).
+To stop the conversation's agent, clear the composer and click the **stop** button: its run stops, and so do the runs of every running or queued [child conversation](/en-GB/manual/guides/parallel-agents/) under it; each child stays, idle, with what it knows. To stop one child conversation, use **Stop** on its row in the **Agents** section of the **General** panel, or the stop button in its own tab (see [Stop or close a child conversation](/en-GB/manual/guides/parallel-agents/#stop-or-close-a-child-conversation)). Stopping holds pending steering cards (**Send held messages**) and wakes (click the wakes chip in the header or **Resume all** in **General → Wakes**). Wakes that arrive after the stop are held too. Your next message in the conversation takes what the stop held, child reports included, into its run; you can also resume them.
 
 ### Approvals and questions
 
@@ -43,48 +43,74 @@ To stop every agent in the conversation, clear the composer and click the **stop
 
 In a run you started, you can ask in plain English: *"make a private space for the billing refactor with api-server"*, or ask it to rename/archive spaces, stop/resume runs, or manage pipelines and schedules. The agent acts with your permissions and asks for approval (deleting or changing unattended automations always asks every time, with no 8-hour option).
 
-## @-mention agents and teammates
+## Keep a space memory
 
-Type `@` to autocomplete agents or teammates, or write the name directly:
+A space has one **memory**: a short Markdown text plus attached tickets and documents. Every run in the space reads it before it starts, in every conversation, so what one conversation learns reaches the next.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Open the **Memory** tab of the space (next to **Notes** and **Artifacts**) and click **Write memory**, or **Edit** once it has text.
+2. Write down decisions, conventions, where things are and open questions in the same Markdown editor as documents (formatting toolbar, `/` blocks, and edit, split and preview views), then click **Save**; nothing is saved before. Up to 65,536 characters, counted under the editor; a run reads the first 12,000.
+3. Click **Attach** and pick up to 20 tickets or documents of the workspace. A run sees each one's title, state and a short excerpt. Click an attachment to open it; people who can edit the memory can also remove it.
 
-- **Agents:** mentioned agents join the space automatically and run in parallel. Without an `@mention`, Control Center picks the last responder, the conversation owner, or the first top-level agent.
-- **Name matching:** case-insensitive exact or prefix match (`@arch` matches `architect`). Composer mentions stop at hyphens, dots, or spaces, so name agents with one word or underscores. A bare `@alice` with no task dispatches nothing.
-- **Teammates:** any `@token` that doesn't match an agent notifies that workspace member without starting an agent run.
-- **Agent-to-agent mentions:** when an agent's turn finishes cleanly, up to three exact `@mentions` (keeping hyphens) wake those agents with depth limit 3 and no cycles (`A → B → A`). For reliable handoffs outside the space, agents use `send_to_agent`, `ask_agent`, or `delegate_task`.
+- **Who can change it:** anyone who can write to the space. Others read it with the note *You can read this memory but not change it.* Agents keep it up to date with `update_space_memory`, `attach_to_space_memory` and `detach_from_space_memory`, under the space's guardrails. A run that acts for no person, such as one a schedule or webhook started, can read the memory but not change it.
+- **Attachments:** you and a run see an attachment only if you (or the person the run acts for) can read the ticket or document; otherwise it shows as **Not readable for you** to people who can edit the memory, so they can remove it, and not at all to anyone else. One that was deleted shows as **Deleted or in the trash**.
+- **Conflicts:** if someone saved the memory while you were editing, your save is refused and the tab shows **Saved version** beside **Your draft**. Click **Load saved version** to drop your draft, or **Save my draft over it**.
+
+Deleting the space deletes its memory. Knowledge for the whole workspace belongs in [workspace memory](/en-GB/manual/guides/manage-skills/#review-and-correct-workspace-memory).
+
+## Mention teammates
+
+Type `@` to mention a workspace member. They are notified; a mention starts no run. The conversation's agent answers every message and hands work to [child conversations](/en-GB/manual/guides/parallel-agents/) itself.
 
 ## Conversations, threads, and modes
 
-A single space holds multiple **conversations** sharing the same repo copies. Use the editor's `+` menu → **New conversation** to run parallel topics. Closing a tab archives it (`Cmd/Ctrl+Shift+T` or **Archived conversations** restores it).
+A single space holds multiple **conversations** sharing the same repo copies. Use the editor's `+` menu → **New conversation** to run parallel topics. Closing a tab archives it (`Cmd/Ctrl+Shift+T` or **Archived conversations** restores it). Archiving a conversation archives its child conversations with it and stops their runs; a message or retry in an archived conversation is refused with *This conversation is archived. Unarchive it to start its agent again.*, and your draft stays. Archiving a space archives every conversation in it the same way, and nothing starts in it until it is restored: a new conversation, thread or message there is refused with *This space is archived. Restore it to start its agents again.* Restoring the space reopens the conversations its archive closed. Opening an archived space shows its most recent conversation; one that never had a conversation says it is archived and offers **Restore** (**Reopen space** on the phone).
 
 Hover any message and choose **Start thread** to spin up a non-nested conversation anchored to that message without copying parent history.
 
-Set a conversation's **mode** from the left side of the composer toolbar (`Shift+Tab` toggles Agent/Plan). A badge warns if the agent's adapter cannot enforce the chosen mode.
+Set a conversation's **mode** from the left side of the composer toolbar (`Shift+Tab` toggles Agent/Plan). A badge warns if the agent's adapter cannot enforce the chosen mode. A [child conversation](/en-GB/manual/guides/parallel-agents/) is always in Agent mode: it shows no mode control and does not offer `/plan`.
+
+| Mode | What the agent does |
+| --- | --- |
+| **Agent** | Codes, debugs and answers questions |
+| **Plan** | Researches read-only and delivers a plan to approve |
+| **Orchestrate** | Splits the work into child conversations, follows them and reports back; edits nothing itself |
+
+## Plan before you build
+
+When a task is too big or risky to dive straight into edits, ask for a plan first. Switch the conversation to **Plan** mode, press `Shift+Tab`, or type `/plan <request>` (not in a child conversation, which stays in Agent mode).
+
+1. The agent reads files and asks clarifying questions without editing anything.
+2. It delivers the plan as a card in the conversation: the goal, the steps and the clarifications it relied on. A run that ends without a plan posts a visible warning; read that, not just the *completed* badge.
+3. Click **Open plan** to read it in its own tab.
+4. Decide, on the card or in the tab:
+   - **Approve and run:** the conversation returns to **Agent** mode and its agent starts on the plan right away, as you.
+   - **Refine plan:** say what to change; the agent revises the plan and delivers a new one. Replying in the conversation while the plan awaits a decision does the same.
+   - **Reject:** optionally say why. Nothing runs.
+
+A plan is decided once. Approving one marks any older plan of the conversation that still waits as replaced. On the phone, open the plan from the conversation's **Progress** outputs to approve or reject it.
 
 ## Branch, fork, or export a conversation
 
 Run `/tree` to see the message tree (the active branch is marked **On this branch**):
 
 - **Continue from here:** moves the pointer so your next message tries a new direction without losing old messages. Your repo files stay untouched.
-- **Fork into a new conversation:** copies the history up to that point into a new conversation in the same space.
+- **Fork into a new conversation:** copies the history up to that point into a new conversation in the same space. A child conversation is not forked, so its tree does not offer this.
 - **Revert to here:** hides later messages and rolls repo files back to that turn (undoable with **Undo revert**).
 
 Export any transcript with `/export` (self-contained HTML with collapsible tool cards) or `/dump` (copies Markdown to your clipboard).
 
 ## Manage participants and sidebar folders
 
-Click the people icon in the space header (**Manage participants**) to add/remove agents or set each agent's **Autonomy** in this space: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
+Click the people icon in the space header (**Manage participants**) to see who is in the space and set two things for its agents:
+
+- **Checker:** the model that reviews completed runs and goal claims in this space, or **None**.
+- **Autonomy:** how far agents in this space may act on their own: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
 
 Group spaces in **Folders** by right-clicking the sidebar list (**New folder**) or dragging one space onto another. Right-click a folder to pin, rename, customise (icon/emoji/monogram and colour), reorder, delete, or **Share…** (Viewer, Editor, or Owner; folder roles carry down to filed spaces, though repository access still applies). Sort spaces by **Last user message**, **Created at**, or **Manual**.
 
 ## Related guides
 
-- [Run agents in parallel and together](/en-GB/manual/guides/parallel-agents/)
-- [Plan mode and Plan Studio](/en-GB/manual/guides/plan-studio/)
+- [Work with child conversations and parallel spaces](/en-GB/manual/guides/parallel-agents/)
 - [Documents and canvases](/en-GB/manual/guides/documents/)
 - [Tickets and projects](/en-GB/manual/guides/manage-tickets/)
 

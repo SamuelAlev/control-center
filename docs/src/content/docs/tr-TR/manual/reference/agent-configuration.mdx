@@ -1,37 +1,58 @@
 ---
-title: Ajan yapılandırması ve bilet yaşam döngüsü
-description: Ajan varlığı alanları, enum'lar, .agents/harness.json ayarları, kabuk hook'ları, canlı durumlar ile bilet durum geçişleri ve alanları.
+title: Çalıştırma ayarları, alt sohbetler ve bilet yaşam döngüsü
+description: Çalıştırma ayarları, alt sohbet alanları ve sınırları, .agents/harness.json ayarları, kabuk hook'ları ile bilet durum geçişleri ve alanları.
 slug: tr-TR/kilavuz/referans/ajan-yapilandirmasi
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Ajan varlığı alanları
+## Çalıştırma ayarları
+
+Bir çalıştırmanın adaptörü, modeli ve eforu (`RunSettings`):
 
 | Alan | Tür | Notlar |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Benzersiz kimlik ve sahip olan çalışma alanı (zorunlu) |
-| `name`, `title` | `String` | Kısa `@` bahsetme kimliği ve rol unvanı (zorunlu, boş olamaz) |
-| `agentMdPath` | `String` | Ajan `.md` tanım dosyasının yolu |
-| `reportsTo` | `String?` | Üst ajanın kimliği |
-| `skills` | `AgentSkills` | Büyük/küçük harfe duyarsız, değiştirilemez beceri kimlikleri kümesi |
-| `persona`, `systemPrompt` | `String?` | Davranış kişiliği ve eklenen **Ajan talimatları** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (null ise varsayılan) veya `claude-code`; model kimliği |
-| `effort` | `String?` | Akıl yürütme düzeyi kimliği (modelin `thinkingLevels` değerinden) |
-| `contextSize` | `int?` | En fazla bağlam token'ı (yerleşikleri sınırlar; Claude Code'u ölçer) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (varsayılan) veya `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (varsayılan), `paused` (bütçe durdurması; ≤7 gün bekler), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Mikro dolar cinsinden aylık sınır (`0` = sınırsız) veya paylaşılan politika |
-| `silenceTimeoutMinutes` | `int?` | Geçersiz kılma (`1–240`) |
-| `maxConcurrentTasks` | `int` | Varsayılan `1` (varlık kapasitesi) |
-| `strictMode` | `bool` | **Katı kimlik denetimi** olarak saklanır; çalışma zamanında kullanılmaz |
-| `createdAt` | `DateTime` | Oluşturulma zamanı |
+| `adapterId` | `String` | Adaptör: `cc-harness` (Control Center built-in) ya da `claude-code` |
+| `modelId` | `String` | Adaptörün çalışma alanı için listelediği bir model (`list_models`, `runModels.list`); `adapter/model` biçiminde yazılır |
+| `effort` | `String?` | Modelin efor düzeylerinden biri; düzeyi olmayan bir model için yok |
 
-**Türetilmiş `AgentLiveState` (sıralama):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, yalnızca çalıştırma başına) → `succeeded` (4, yalnızca çalıştırma başına) → `idle` (5) → `neverRun` (6).
+**Nereden geldikleri:**
+
+| Çalıştırma | Ayarlar |
+| --- | --- |
+| Bir konuşmanın ajanı | Konuşmanın kendi ayarları, yoksa çalışma alanının `default_run_settings` değeri |
+| Bir alt sohbetin ajanı | Kendi ayarları: `spawn_agent` ile belirtilenler, yoksa üst konuşmanınki; alt sohbet başlatıldığında alt sohbete yazılır |
+| Denetleyici (`run_role = checker`) | Hedefin denetleyicisi, yoksa alanın, yoksa konuşmanın |
+| Pipeline adımı | Adımın satır içi ajanı; yoksa bunu ayarlayan ilk bağlı Ajan düğümü; yoksa çalışma alanının varsayılanı |
+| Kısa görevler (başlıklar, `/btw`, `/handoff`, `/goal` görüşmesi) | `small_task_run_settings`; yoksa varsayılanın sağlayıcısında hızlı bir model; o da yoksa varsayılan; hiçbiri yoksa kapalı |
+
+Ayarı olmayan bir çalıştırma `run_settings_missing` ile reddedilir; bilinmeyen bir adaptör, model ya da efor reddedilir, başka bir değerle değiştirilmez. `conversation.setRunSettings` alan üzerinde yazma yetkisi gerektirir ve bir sonraki çalıştırmadan itibaren uygulanır. Adaptör değişikliği yeni bir yerel oturum başlatır.
+
+## Alt sohbetler
+
+Alt sohbet, üst kaydı olan `conversations` tablosunda bir satırdır. Bu alanlar yalnızca alt sohbette ayarlanır:
+
+| Alan | Tür | Notlar |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Onu başlatan ajanın konuşması; aynı alanda |
+| `spawnDepth` | `int` | Bir kökün alt sohbeti için 1, bir alt sohbetin alt sohbeti için 2 |
+| `title` | `String` | Amacı; 1 ila 80 karakter, aynı üst öğenin alt sohbetleri arasında benzersiz (kapatılmış bir alt sohbet başlığını korur) |
+| `task` | `String` | Görevi; sekmesinin en üstünde sabitlenir |
+| `runSettings` | `RunSettings` | Çalıştırmalarının adaptörü, modeli ve eforu |
+| `skills` | `List<String>?` | Beceri referansları (`slug` ya da `repo:<repoId>:<slug>`); null ise üst öğenin sahip olduğu her beceri sunulur |
+| `readOnly` | `bool` | Salt okunur çalıştırma profili; salt okunur bir üst çalıştırmadan devralınır |
+| `subAgentState` | enum | `running`, `queued` (bir çalışma yuvası bekler), `idle` (uyandırılabilir), `stopped` (kapalı; içine yazmak onu yeniden açar) |
+
+Alt sohbet her zaman Ajan (`chat`) modundadır. Çalıştırmaları, üst çalıştırmanın adına hareket ettiği kişi adına hareket eder; alt sohbete yazarak bir kişinin başlattığı çalıştırma ise o kişi adına hareket eder.
+
+**Sınırlar:** derinlik 2 (kök 0'dır), ağaç başına durdurulmamış en fazla 8 alt sohbet, üst öğe başına 4 çalışan (fazlası sırada bekler), en fazla 16.384 karakterlik iletiler, iki konuşma arasında dakikada 10 ileti, bir kişinin iletileri arasında bir ağaçta 100 ileti (`agent_turn_ceiling`).
+
+**Reddetme türleri:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` ve `budget_blocked` (çalıştırmaları beklettiği sırada bir alt sohbet başlatma; bkz. [çalışma alanı bütçesi](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#aylık-çalışma-alanı-bütçesi-belirleme)). Bir kişinin bir alt sohbete yapamayacağı işler: `conversation_child_mode` (modunu değiştirmek), `conversation_child_archive` (tek başına arşivlemek; onu kapatın ya da kökünü arşivleyin), `conversation_child_fork` (çatallamak), `conversation_child_target` (üzerinde bir hedef, zamanlama, uyandırma kuralı, bilet başlatma, sohbet köprüsü ya da başlık olmak) ve `conversation_not_child` (bir kökte alt sohbet işlemi). Bir alt sohbette `/plan`, mod değişikliği olarak reddedilir. Bir alt sohbetin başlığı 1 ila 80 karakter olmalı, kardeşleri arasında büyük küçük harf farkı gözetmeksizin benzersiz olmalı ve `parent`, `all` ve `you` olmamalıdır.
+
+**Mesajlar** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Bir ileti teslim edilmeden önce kaydedilir; bir `progress` notu asla çalıştırma başlatmaz.
 
 ## `.agents/harness.json` (yerleşik harness)
 
-Önce çalışma dizininden, ardından `agents/<slug>/` dizininden yüklenir (tüm anahtarlar isteğe bağlıdır; bu dosyadaki `hooks` yok sayılır):
+Çalıştırmanın çalışma dizininden yüklenir (tüm anahtarlar isteğe bağlıdır; bu dosyanın içindeki `hooks` yok sayılır):
 
 | Anahtar | Varsayılan | Etki |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## Kabuk hook'ları (yalnızca sunucu sahibi)
 
-Elle `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` konumuna yerleştirilir (shebang içeren çalıştırılabilir betikler; 30 saniye zaman aşımı; sıfır kimlik bilgisiyle sandbox içinde çalışır):
+Elle `<data dir>/_agent_hooks/<workspace id>/hooks.json` konumuna yerleştirilir; çalışma alanındaki her çalıştırma için geçerlidir (shebang içeren çalıştırılabilir betikler, 30 saniye zaman aşımı, sıfır kimlik bilgisiyle sandbox içinde çalışır):
 
 | Anahtar | Ne zaman | Çıkış kodu davranışı |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ camelCase olarak saklanır (null, `open` olarak ayrıştırılır): `backlog`, `
 - **Öncelik (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Sağlayıcılar:** `local` (varsayılan), `linear` (uzak ayna); `jira` ve `clickup` yakında gelecek olarak gösterilir. GitHub Issues senkronizasyonu `provider: local` + `originKind: externalSync` olarak saklar.
 - **Köken:** `manual` (varsayılan), `externalSync` (satıcıdan çekme). Bildirilmiş ama kullanılmayanlar: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Atanan:** bir kişi (`assignedUserId`). **YZ ile başlat** (`tickets.startWithAi` ya da bir çalıştırmadan `start_ticket_with_ai`) biletin alanında çalışma alanının varsayılan modeliyle bir konuşma açar ve bunu `conversationId` olarak saklar; reddetmeler `ticket_already_started`, `ticket_closed`, `ticket_space_missing` ve `run_settings_missing` nedenleriyle yapılır.
 - **İlişkiler:** saklanan kenarlar `blocks`, `relates_to`, `duplicate_of` (artı `parentTicketId`) şu ilişkileri türetir: `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Değişiklik geçidi:** `TicketWorkflowService` çalışma alanı sahipliğini denetler (`WorkspaceMismatchException`), iyimser `version` yeniden denemeleri kullanır ve zorlanmadıkça geçişleri uygular.
-- **Ayna ve kaplama alanları:** ayna (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) ile kaplama (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Ayna ve kaplama alanları:** ayna (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) ile kaplama (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Ayrıca bakınız
 
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/)
+- [Alt sohbetlerle ve paralel alanlarla çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 - [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
 - [Pipeline adımları ve alan olayları](/tr-TR/kilavuz/referans/pipeline-adimlari/)

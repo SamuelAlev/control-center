@@ -1,7 +1,7 @@
 /// A markdown document split into its flat `key: value` frontmatter and body.
 ///
 /// The one parser behind every file-defined harness extension (skills,
-/// commands, subagent definitions) — each used to carry its own copy, and the
+/// commands) — each used to carry its own copy, and the
 /// copies disagreed on leading whitespace, key case and quote stripping (one
 /// stripped an unmatched trailing quote off `say "hi"`).
 ///

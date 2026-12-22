@@ -1,7 +1,6 @@
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/code_mode/presentation/code_mode_copy.dart';
 import 'package:control_center/features/code_mode/presentation/widgets/code_execution_end_reason.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -16,8 +15,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 /// The top of an execution record: how it ended and what it was for, then
-/// when, how long, who ran it and where, with the ways to the conversation,
-/// the run's other scripts and the agent's other scripts.
+/// when, how long and where, with the ways to the conversation
+/// and the run's other scripts.
 ///
 /// A run has no page of its own, so "the run" link is the list scoped to it.
 class CodeExecutionHeader extends ConsumerWidget {
@@ -53,12 +52,6 @@ class CodeExecutionHeader extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final e = execution;
     final state = scriptRunStateOf(e.status);
-    final agentName = e.agentId == null
-        ? null
-        : (ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const [])
-              .where((a) => a.id == e.agentId)
-              .firstOrNull
-              ?.name;
     final title = e.description.trim().isEmpty
         ? l10n.codeExecutionUntitled
         : e.description.trim();
@@ -154,8 +147,6 @@ class CodeExecutionHeader extends ConsumerWidget {
                 ),
               ),
             ),
-            if (agentName != null)
-              _Fact(label: l10n.codeExecutionFactAgent, child: Text(agentName)),
             _Fact(
               label: l10n.codeExecutionFactSurface,
               child: Text(switch (e.surface) {
@@ -196,12 +187,6 @@ class CodeExecutionHeader extends ConsumerWidget {
               label: l10n.codeExecutionRunScripts,
               location: codeExecutionsRoute(workspaceId, runId: e.runId),
             ),
-            if (e.agentId case final agentId?)
-              _Link(
-                icon: AppIcons.bot,
-                label: l10n.codeExecutionAgentScripts,
-                location: codeExecutionsRoute(workspaceId, agentId: agentId),
-              ),
           ],
         ),
       ],

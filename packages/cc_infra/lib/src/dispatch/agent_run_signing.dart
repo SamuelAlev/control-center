@@ -246,7 +246,6 @@ extension _CommitSigning on AgentRunGateway {
         workspaceId: grant.workspaceId,
         classes: classes,
         spaceId: grant.spaceId,
-        agentId: grant.agentId,
         mode: grant.mode,
       );
       // Only an ask is answered by the shell prompt: a deny still denies.
@@ -256,7 +255,6 @@ extension _CommitSigning on AgentRunGateway {
           resolution: resolution,
           applied: ActionDecision.allow,
           classes: classes,
-          agentId: grant.agentId,
           spaceId: grant.spaceId,
           actionSummary: '$summary (approved at the shell prompt)',
           prompted: true,
@@ -280,7 +278,6 @@ extension _CommitSigning on AgentRunGateway {
         classes: classes,
         spaceId: grant.spaceId,
         conversationId: grant.conversationId,
-        agentId: grant.agentId,
         mode: grant.mode,
         actionSummary: summary,
         onBehalfOfUserId: grant.actingUserId,

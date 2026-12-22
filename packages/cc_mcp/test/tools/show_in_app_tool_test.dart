@@ -17,7 +17,7 @@ void main() {
     expect(byId['space']!['parameters'], ['space_id']);
     expect(byId['space']!['optional'], contains('conversation_id'));
     expect(byId['settings.members']!['only_a_person'], isA<String>());
-    expect(byId['settings.agents']!.containsKey('only_a_person'), isFalse);
+    expect(byId['settings.models']!.containsKey('only_a_person'), isFalse);
   });
 
   test('resolves a page to a link in the forced workspace', () async {

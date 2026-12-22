@@ -1,12 +1,9 @@
 import 'dart:collection';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/conversation_peer_asks_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:collection/collection.dart' show ListEquality;
 import 'package:control_center/di/conversation_work_providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,15 +16,6 @@ final conversationWakesProvider = StreamProvider.autoDispose
     .family<List<WakeView>, WorkConversationKey>(
       (ref, key) => ref
           .watch(conversationWakesRepositoryProvider)
-          .watchForConversation(key.workspaceId, key.conversationId),
-    );
-
-/// The conversation's questions to other agents, newest first
-/// (`peerAsks.watchForConversation`).
-final conversationPeerAsksProvider = StreamProvider.autoDispose
-    .family<List<PeerAskView>, WorkConversationKey>(
-      (ref, key) => ref
-          .watch(conversationPeerAsksRepositoryProvider)
           .watchForConversation(key.workspaceId, key.conversationId),
     );
 
@@ -45,22 +33,6 @@ final heldSteeringProvider = Provider.autoDispose
       }
       held.sort((a, b) => a.steerOrder.compareTo(b.steerOrder));
       return _MessageList(held);
-    });
-
-/// An agent's display name in a workspace, or null while the roster loads
-/// or when the agent is gone. Names are data: render them as plain text.
-final workAgentNameProvider = Provider.autoDispose
-    .family<String?, ({String workspaceId, String agentId})>((ref, key) {
-      final agents = ref
-          .watch(workspaceAgentsProvider(key.workspaceId))
-          .asData
-          ?.value;
-      for (final a in agents ?? const <Agent>[]) {
-        if (a.id == key.agentId) {
-          return a.name;
-        }
-      }
-      return null;
     });
 
 final class _MessageList extends UnmodifiableListView<Message> {

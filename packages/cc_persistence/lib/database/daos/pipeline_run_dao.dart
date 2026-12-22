@@ -432,7 +432,7 @@ class PipelineRunDao extends DatabaseAccessor<WorkspaceDatabase>
   /// statement.
   ///
   /// Read-modify-write is wrong here, and a fan-out is exactly where it shows:
-  /// every agent of a `forEach` / team dispatch publishes `AgentRunCompleted`
+  /// every run of a `forEach` fan-out publishes `AgentRunCompleted`
   /// at roughly the same moment, so two rollups can both read the pre-increment
   /// total before either writes and the second silently erases the first. `SET
   /// col = col + ?` is evaluated by SQLite against the row as it stands, so the

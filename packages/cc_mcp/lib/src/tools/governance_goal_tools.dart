@@ -14,13 +14,11 @@ Map<String, dynamic> _goalJson(OrgGoal g) => {
   'status': g.status.name,
   'progress': g.progress,
   'parent_goal_id': g.parentGoalId,
-  'owner_agent_id': g.ownerAgentId,
-  'team_id': g.teamId,
   'target_ticket_id': g.targetTicketId,
   'description': g.description,
 };
 
-/// Creates a goal in the company → team → agent → task hierarchy.
+/// Creates a goal in the company → objective → task hierarchy.
 class CreateGoalTool extends McpTool {
   /// Creates a [CreateGoalTool].
   CreateGoalTool({required this._service});
@@ -32,8 +30,8 @@ class CreateGoalTool extends McpTool {
 
   @override
   String get description =>
-      'Creates an organizational goal (company, team, agent, or task level) '
-      'so agents can see how their work serves the bigger picture. Link a goal '
+      'Creates an organizational goal (company, objective or task level) so '
+      'agents can see how their work serves the bigger picture. Link a goal '
       'to its parent via parent_goal_id; progress aggregates upward.';
 
   @override
@@ -56,7 +54,7 @@ class CreateGoalTool extends McpTool {
       'title': {'type': 'string', 'description': 'Goal title.'},
       'level': {
         'type': 'string',
-        'enum': ['company', 'team', 'agent', 'task'],
+        'enum': [for (final level in OrgGoalLevel.values) level.name],
         'description': 'Level in the hierarchy.',
       },
       'parent_goal_id': {
@@ -64,8 +62,6 @@ class CreateGoalTool extends McpTool {
         'description': 'Parent goal id (omit for the company mission).',
       },
       'description': {'type': 'string', 'description': 'Optional details.'},
-      'owner_agent_id': {'type': 'string', 'description': 'Owning agent.'},
-      'team_id': {'type': 'string', 'description': 'Owning team.'},
       'target_ticket_id': {
         'type': 'string',
         'description': 'Ticket that realizes a task-level goal.',
@@ -83,8 +79,6 @@ class CreateGoalTool extends McpTool {
     final wrongType = wrongArgumentType(arguments, const {
       'parent_goal_id': ArgShape.string,
       'description': ArgShape.string,
-      'owner_agent_id': ArgShape.string,
-      'team_id': ArgShape.string,
       'target_ticket_id': ArgShape.string,
     });
     if (wrongType != null) {
@@ -109,8 +103,6 @@ class CreateGoalTool extends McpTool {
       level: OrgGoalLevel.fromStorage(rawLevel),
       parentGoalId: arguments['parent_goal_id'] as String?,
       description: arguments['description'] as String?,
-      ownerAgentId: arguments['owner_agent_id'] as String?,
-      teamId: arguments['team_id'] as String?,
       targetTicketId: arguments['target_ticket_id'] as String?,
       progress: rawProgress is int ? rawProgress : 0,
     );

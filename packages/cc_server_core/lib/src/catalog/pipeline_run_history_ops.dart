@@ -3,7 +3,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_host/cc_host.dart' show RepoOp, WatchQuery;
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
-import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart'
+import 'package:cc_server_core/src/catalog/pipeline_run_cap_ops.dart'
     show pipelineRunToWireFor;
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 

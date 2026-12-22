@@ -2,7 +2,7 @@
 title: Záloha a obnovení
 description: Pořizujte živé snímky instalace, plánujte zálohy pracovních prostorů, přesouvejte pracovní prostory mezi servery a synchronizujte kopie mimo hostitele.
 slug: cs-CZ/prirucka/navody/zaloha-a-obnoveni
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Snímky a přenosy spravujte v **Nastavení → Server → Údržba → Zálohování a obnova** (desktopová nebo webová aplikace; v telefonech nejsou dostupné). Rozložení snímků, limity a pravidla ověřování jsou v [referenci cc_server CLI a záloh](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#zálohy-export-a-import).
@@ -12,7 +12,7 @@ Snímky a přenosy spravujte v **Nastavení → Server → Údržba → Zálohov
 - **Obnovení pracovního prostoru z libovolného zdroje:** vlastník serveru, který je zároveň vlastníkem daného pracovního prostoru.
 
 :::caution[Pouze databáze, nešifrované]
-Zálohy obsahují pouze databáze SQLite — **ne** `secrets.json` (párovací klíče, přihlášení k poskytovatelům, SSO, webhooky), vložené obrázky (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ani `meetings/`. Kopie uchovávejte soukromě a pokud obnovujete hostitele, zkopírujte tyto složky zvlášť.
+Zálohy obsahují pouze databáze SQLite — **ne** `secrets.json` (párovací klíče, přihlášení k poskytovatelům, SSO, webhooky), vložené obrázky (`blobs/`), `chat_credentials/`, `skills/` ani `meetings/`. Kopie uchovávejte soukromě a pokud obnovujete hostitele, zkopírujte tyto složky zvlášť.
 :::
 
 ## Pořizování snímků a plánování záloh

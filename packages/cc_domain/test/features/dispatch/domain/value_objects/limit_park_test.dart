@@ -11,7 +11,6 @@ Wake _limitWake(Map<String, Object?> fields) => Wake(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: WakeReason.limitReset,
   payload: '',
   detail: WakeDetail(sourceRunId: 'run-1', fields: fields),

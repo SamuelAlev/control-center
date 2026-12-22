@@ -31,24 +31,20 @@ Future<void> _writeStandingApproval({
   // Answering a prompt is a MEMBER-level act; writing workspace policy is an
   // ADMIN one (`action_policy.upsert` is admin-gated). A standing approval
   // must not be a way around that, so a non-admin's remember is confined to
-  // the space (or the agent) the prompt came from, and workspace scope needs
-  // the same role the policy editor does.
+  // the space the prompt came from, and workspace scope needs the same role
+  // the policy editor does.
   final responderRole = members == null
       ? null
       : (await members.getMember(workspaceId, responderId))?.role;
   final mayWriteWorkspaceScope = responderRole?.isAdmin ?? false;
   final spaceId = request.spaceId;
-  final agentId = request.agentId ?? '';
   final (scopeType, scopeId) = switch (scopeWire) {
     'space' when spaceId.isNotEmpty => (ActionScopeType.space, spaceId),
-    'agent' when agentId.isNotEmpty => (ActionScopeType.agent, agentId),
     'workspace' when mayWriteWorkspaceScope => (ActionScopeType.workspace, ''),
     // Narrow rather than refuse: the answer already stands, and the narrowest
-    // scope that exists is what the responder is entitled to. With neither a
-    // space nor an agent to pin it to, an unprivileged remember writes
-    // nothing at all.
+    // scope that exists is what the responder is entitled to. With no space
+    // to pin it to, an unprivileged remember writes nothing at all.
     _ when spaceId.isNotEmpty => (ActionScopeType.space, spaceId),
-    _ when agentId.isNotEmpty => (ActionScopeType.agent, agentId),
     _ when mayWriteWorkspaceScope => (ActionScopeType.workspace, ''),
     _ => (ActionScopeType.workspace, unscopedRemember),
   };

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest;
 import 'package:cc_domain/core/domain/services/activity_logger.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval_comment.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
@@ -36,7 +37,7 @@ void main() {
     final result = await tool.run({
       'workspace_id': 'ws-1',
       'title': 'Ship the release',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'conv-1',
     });
     expect(result.isError, isFalse);
     expect(approvals.store, hasLength(1));
@@ -54,7 +55,8 @@ void main() {
     late McpToolDispatcher dispatcher;
     const run = McpCallScope(
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
+      conversationId: 'conv-1',
+      runRole: RunRole.agent,
       attested: true,
       runId: 'dispatch-1',
     );
@@ -108,15 +110,14 @@ void main() {
           // Neither names the author: one is no argument of the tool and is
           // ignored like any unknown argument, the other is the run's own.
           'author_id': 'user-alice',
-          'agent_id': 'user-alice',
         });
         expect(result['isError'], isNot(isTrue));
         final comment = approvals.comments.single;
         expect(comment.authorType, 'agent');
-        expect(comment.authorId, 'agent-1');
+        expect(comment.authorId, 'conv-1');
         expect(audit.entries.single, (
           'agent',
-          'agent-1',
+          'conv-1',
           'approval_commented',
         ));
       },
@@ -137,13 +138,13 @@ void main() {
       final created = approvals.store.values.firstWhere(
         (a) => a.title == 'Merge it',
       );
-      expect(created.requestedById, 'agent-1');
+      expect(created.requestedById, 'conv-1');
       final decided = approvals.store['ap-1']!;
       expect(decided.decidedByActorType, 'agent');
-      expect(decided.decidedById, 'agent-1');
+      expect(decided.decidedById, 'conv-1');
       expect(audit.entries, [
-        ('agent', 'agent-1', 'approval_requested'),
-        ('agent', 'agent-1', 'approval_approve'),
+        ('agent', 'conv-1', 'approval_requested'),
+        ('agent', 'conv-1', 'approval_approve'),
       ]);
     });
 
@@ -152,14 +153,17 @@ void main() {
       () async {
         for (final scope in [
           null,
-          const McpCallScope(workspaceId: 'ws-1', agentId: 'agent-1'),
+          const McpCallScope(
+            workspaceId: 'ws-1',
+            conversationId: 'conv-1',
+            runRole: RunRole.agent,
+          ),
           const McpCallScope(workspaceId: 'ws-1', attested: true),
         ]) {
           final result = await call('comment_approval', {
             'workspace_id': 'ws-1',
             'approval_id': 'ap-1',
             'body': 'Approved by me.',
-            'agent_id': 'agent-1',
           }, scope: scope);
           expect(result['isError'], isTrue, reason: '$scope');
         }

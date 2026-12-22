@@ -1,12 +1,11 @@
 import 'package:cc_domain/cc_domain.dart' show PrCodeReviewCommentDto, RepoDto;
 import 'package:cc_domain/core/domain/entities/active_process_info.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -81,7 +80,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'ch-1',
           conversationId: 'c-1',
-          agentId: 'a-1',
           userText: 'keep polishing until done',
           status: AgentGoalStatus.budgetExhausted,
           deadlineAt: DateTime.utc(2026, 8, 1, 12),
@@ -103,7 +101,7 @@ void main() {
           parkCount: 3,
           fresh: true,
           unattended: GoalUnattendedPolicy.assume,
-          checkerAgentId: 'a-2',
+          checker: RunSettings(adapterId: 'claude-code', modelId: 'opus'),
           verification: GoalVerification(
             round: 2,
             claimSummary: 'done',
@@ -119,7 +117,7 @@ void main() {
       expect(w['workspace_id'], 'ws-1');
       expect(w['space_id'], 'ch-1');
       expect(w['conversation_id'], 'c-1');
-      expect(w['agent_id'], 'a-1');
+      expect(w.containsKey('agent_id'), isFalse);
       expect(w['user_text'], 'keep polishing until done');
       expect(w.containsKey('kind'), isFalse);
       expect(w['status'], 'budget_exhausted');
@@ -145,7 +143,7 @@ void main() {
       expect(w['park_count'], 3);
       expect(w['fresh'], isTrue);
       expect(w['unattended'], 'assume');
-      expect(w['checker_agent_id'], 'a-2');
+      expect(w['checker'], {'adapter_id': 'claude-code', 'model_id': 'opus'});
       expect((w['verification'] as Map)['round'], 2);
       expect(w['can_resume'], isTrue);
       expect(w['can_approve'], isFalse);
@@ -162,7 +160,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'ch-1',
           conversationId: 'c-1',
-          agentId: 'a-1',
           userText: 'x',
           deadlineAt: local,
           costCapMicros: 1,
@@ -198,7 +195,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'ch-1',
           conversationId: 'c-1',
-          agentId: 'a-1',
           userText: 'finish the migration',
           deadlineAt: DateTime.utc(2026, 8, 1),
           costCapMicros: 50000000,
@@ -317,7 +313,6 @@ void main() {
       final w = agentRunLogToWire(
         AgentRunLog(
           id: 'run-1',
-          agentId: 'a-1',
           workspaceId: 'ws-1',
           conversationId: 'c-1',
           startedAt: DateTime(2026, 7, 1, 9),
@@ -333,7 +328,9 @@ void main() {
         ),
       );
       expect(w['id'], 'run-1');
-      expect(w['agent_id'], 'a-1');
+      expect(w['run_role'], 'agent');
+      expect(w.containsKey('handle'), isFalse);
+      expect(w.containsKey('agent_id'), isFalse);
       expect(w['status'], 'completed');
       expect(w['input_tokens'], 100);
       expect(w['output_tokens'], 50);
@@ -520,30 +517,6 @@ void main() {
       expect(wire.containsKey('created_at'), isFalse);
       expect(wire['complete'], isFalse);
       expect(wire['workspaces'], isEmpty);
-    });
-
-    test('agentToWire maps every field and omits null optionals', () {
-      final w = agentToWire(
-        Agent(
-          id: 'a-1',
-          name: 'Architect',
-          title: 'Arch',
-          agentMdPath: '/a.md',
-          workspaceId: 'ws-1',
-          skills: AgentSkills(['architecture']),
-          createdAt: DateTime(2026, 1, 1),
-        ),
-      );
-      expect(w['id'], 'a-1');
-      expect(w['name'], 'Architect');
-      expect(w['skills'], ['architecture']);
-      expect(w['strict_mode'], isFalse);
-      expect(w['visibility'], isNotNull);
-      expect(w['lifecycle_status'], isNotNull);
-      expect(w['created_at'], '2026-01-01T00:00:00.000');
-      // Optional fields absent.
-      expect(w.containsKey('model_id'), isFalse);
-      expect(w.containsKey('reports_to'), isFalse);
     });
 
     CalendarEvent calendarEvent({

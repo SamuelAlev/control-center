@@ -1,0 +1,76 @@
+---
+title: Choose a model and effort
+description: Pick the model and reasoning effort a conversation runs on, change them mid-conversation, and set the workspace default and the model for short tasks.
+slug: en-GB/manual/guides/choose-a-model
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Every conversation runs on one **model** and one **effort** level. The model comes from a connected provider and runs on a lane (**Control Center (built-in)** or **Claude Code**); the effort is one of the levels that model accepts. Instructions come from your messages, the space memory and the workspace's skills.
+
+## Before you start
+
+- Connect a model provider under **Settings → Server → Model providers**, or install the Claude Code CLI on the server machine. See [Model providers and adapters](/en-GB/manual/guides/adapters/).
+- The model list shows only models of providers the workspace allows.
+
+## When no model can run yet
+
+You can open a conversation and write a message before any model can run in the workspace, but no agent can answer it yet. While the server lists no model for the workspace (no provider connected, the Claude Code CLI not installed on the server, or none the workspace allows):
+
+- A notice above the composer says so, and the model chip reads **Sign in to a provider**.
+- The send button is off. Your draft stays.
+- The server owner can click the model chip or **Open providers** to go to **Settings → Server → Model providers** and sign in there.
+- Anyone else sees **No model available** and is asked to have the server owner sign in to a provider, since only the server owner can connect providers.
+- The notice clears by itself, with no restart, as soon as a model is listed: when you come back from Settings, when you switch back to the app, or when you click **Check again**.
+
+On the phone, the same notice names the desktop or web page to sign in on, because the phone has no providers page, and offers **Try again**.
+
+If the server cannot read a provider's model list right now, the notice says the list could not be read instead. Nothing is blocked then: you can still send, and **Check again** (or **Retry** in **Model and effort**) reads the list again.
+
+Claude Code lists the models its CLI on the server reports. If the server cannot read that list (the CLI does not answer it), Claude Code offers its model families (Opus, Sonnet, Haiku and Fable) without effort levels, a Claude Code model already set on a conversation or as the default stays in use, and the run itself shows whether Claude Code can run it. **Model and effort** then says under the list that it could not read the models of Claude Code, with **Retry** to read them again. The list is also read again when you open **Model and effort** or switch back to the app, so it shows the real models once the CLI answers (after you sign it in, for example).
+
+## Pick the model for a conversation
+
+1. In the composer's toolbar, click the model chip next to the mode selector.
+2. In **Model and effort**, search or scroll the list. Models are grouped by lane.
+3. Move the **Effort** slider. It shows the levels of the highlighted model and is hidden for a model without levels.
+4. Press `Enter` or click **Apply**.
+
+Pick **Use workspace default** to drop the conversation's own choice and follow the workspace default instead. It is not offered when the server cannot run the default.
+
+A new conversation starts on the last model you picked in this workspace, or on the workspace default if you have not picked one. If neither exists, sending opens **Model and effort** first and keeps your draft; send it again after you pick. A model you picked earlier that the workspace can no longer run (its provider was disconnected, or the provider stopped listing it) is forgotten instead of sent. If a message, a new thread or the **Ask AI** hand-off of a pull conflict is refused because the workspace cannot run its model anymore, Control Center says so and opens **Model and effort**, so you can pick another one and go on. When the conversation has no model of its own and the workspace default is the one this server cannot run (for example, its lane is not installed on the server), the message says the default cannot run, and **Model and effort** opens without **Use workspace default**. A send refused again after your pick says why. **Retry** on a failed turn is refused the same way when this server cannot run the conversation's model (or the default it falls back to), and says so; pick another model with the chip, then retry.
+
+## Change the model mid-conversation
+
+Open the chip and pick another model at any time. The change applies from the next run; a run already streaming keeps the model it started on.
+
+- **Same lane:** the next run continues the conversation's session.
+- **Other lane** (built-in to Claude Code or back): the next run starts a fresh session and gets the recent conversation history (up to 50,000 characters) instead.
+
+Anyone who can write to the space can change a conversation's model. Child conversations start on their parent's model unless the agent picks another one for them; see [Work with child conversations](/en-GB/manual/guides/parallel-agents/).
+
+:::tip[Keep prompt caches warm]
+Every switch of model or effort starts a cold cache. Switch when the task changes, not turn by turn.
+:::
+
+## Set the workspace default and the model for short tasks
+
+Open **Settings → Workspace → Models**. Only workspace admins can change these.
+
+- **Default model:** what a conversation, pipeline node or schedule that names no model runs on. A new workspace starts on a model the server can run when the workspace is created (a Claude Code model, for example, if its CLI is installed by then). If nothing can run yet, it has none until the first model someone picks for a top-level conversation; that pick becomes the default, and a short message says so and where to change it. A pick from a lane whose list could not be read (Claude Code's model families, for example) runs but never becomes the default. A later pick never replaces it, and a pick for a thread or a child conversation never sets it. The activity log records it as the member's pick becoming the workspace default. Change it here. With no default, a run that names no model is refused (a schedule's skipped fire and a refused send both say so) until someone picks one.
+- **Model for short tasks:** conversation titles, `/btw` and `/handoff` replies, and the `/goal` interview. **Automatic** picks a fast model of the default model's provider. With no default and no short-task model, these features are off.
+- **Monthly budget:** the most the workspace's runs may cost in a month; see [Set a monthly workspace budget](/en-GB/manual/guides/manage-costs/#set-a-monthly-workspace-budget).
+
+## Check which model a run used
+
+Open **Observability → Runs** (or **Agent runs** in the command palette). Every run lists the model it ran on; filter by **Model** to compare. See [Costs, observability and diagnostics](/en-GB/manual/guides/manage-costs/#find-a-run).
+
+## Related guides
+
+- [Model providers and adapters](/en-GB/manual/guides/adapters/)
+- [Work with child conversations](/en-GB/manual/guides/parallel-agents/)
+- [Costs, observability and diagnostics](/en-GB/manual/guides/manage-costs/)
+
+## Related concepts
+
+- [How agents work](/en-GB/manual/concepts/agent-model/)
+- [Tool context and code mode](/en-GB/manual/concepts/code-mode/)

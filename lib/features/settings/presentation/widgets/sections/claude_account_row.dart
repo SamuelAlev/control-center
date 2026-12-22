@@ -3,6 +3,7 @@ import 'package:cc_domain/features/subscriptions/subscriptions.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_account_sign_in_dialogs.dart';
 import 'package:control_center/features/settings/providers/claude_account_providers.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -213,6 +214,8 @@ class ClaudeAccountRow extends ConsumerWidget {
     if (!context.mounted) {
       return;
     }
+    // Whether Claude Code can run follows its sign-in.
     ref.invalidate(claudeAccountsProvider);
+    refreshActiveRunModels(ref);
   }
 }

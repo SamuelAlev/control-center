@@ -6,12 +6,9 @@ import 'package:cc_domain/cc_domain.dart'
 import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_visibility.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
@@ -19,10 +16,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_action_item.
 import 'package:cc_domain/features/meetings/domain/entities/meeting_decision.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_host/cc_host.dart';
-import 'package:cc_infra/cc_infra.dart'
-    show CcPaths, WorkspaceFilesystemService;
 import 'package:cc_persistence/cc_persistence.dart';
-import 'package:cc_server_core/src/agents/agent_create_rpc.dart';
 import 'package:cc_server_core/src/authz/server_rebac_membership.dart';
 import 'package:cc_server_core/src/catalog/meeting_ops.dart';
 import 'package:cc_server_core/src/catalog/meeting_wire.dart';
@@ -39,7 +33,6 @@ void main() {
   late DomainEventBus eventBus;
   late DaoRebacRepository rebacRepo;
   late DaoWorkspaceMembershipRepository members;
-  late DaoAgentRepository agents;
   late DaoMessagingRepository messaging;
   late DaoMeetingRepository meetings;
   late DaoCalendarRepository calendar;
@@ -60,7 +53,6 @@ void main() {
     eventBus = DomainEventBus();
     rebacRepo = DaoRebacRepository(dbs);
     members = DaoWorkspaceMembershipRepository(dbs);
-    agents = DaoAgentRepository(dbs);
     messaging = DaoMessagingRepository(dbs);
     meetings = DaoMeetingRepository(dbs);
     calendar = DaoCalendarRepository(dbs);
@@ -88,8 +80,6 @@ void main() {
       repository: rebacRepo,
       membership: ServerRebacMembershipLookup(
         members: members,
-        agents: agents,
-        teams: TeamRepositoryImpl(dbs),
       ),
     );
     spaceAccess = SpaceRepoAccess(
@@ -113,12 +103,6 @@ void main() {
       for (final op in buildMeetingOps(
         meetingRepository: meetings,
         rebac: rebac,
-        rebacRepository: rebacRepo,
-      ))
-        op.name: op,
-      for (final op in buildAgentCreateOps(
-        agentRepository: agents,
-        filesystem: WorkspaceFilesystemService(CcPaths(tempDir.path)),
         rebacRepository: rebacRepo,
       ))
         op.name: op,
@@ -161,7 +145,6 @@ void main() {
     final space = await messaging.createSpace(
       wsId,
       'Secret Room',
-      const [],
       createdByUserId: 'member-a',
     );
     // Simulate `is_private: true` dropping workspace#member default editor.
@@ -235,89 +218,6 @@ void main() {
     expect(grants.length, greaterThanOrEqualTo(2));
     expect(grantSnapshots.length, greaterThanOrEqualTo(2));
     await sub.cancel();
-  });
-
-  test('private agent restricts view & manage until granted via rebac.grant', () async {
-    final created = await callOp('agents.create', 'member-a', {
-      'name': 'PrivBot',
-      'title': 'Private Engineer',
-      'visibility': 'private',
-    });
-    final agentId = (created['agent'] as Map)['id'] as String;
-
-    // Creator can view and manage; member-b cannot view; owner-u (admin) can.
-    expect(
-      (await callOp('rebac.check', 'member-a', {
-        'object_type': 'agent',
-        'object_id': agentId,
-        'permission': 'manage',
-      }))['allowed'],
-      isTrue,
-    );
-    expect(
-      (await callOp('rebac.check', 'member-b', {
-        'object_type': 'agent',
-        'object_id': agentId,
-        'permission': 'view',
-      }))['allowed'],
-      isFalse,
-    );
-    expect(
-      (await callOp('rebac.check', 'owner-u', {
-        'object_type': 'agent',
-        'object_id': agentId,
-        'permission': 'view',
-      }))['allowed'],
-      isTrue,
-    );
-
-    // Grant viewer to member-b -> can view, still cannot manage.
-    await callOp('rebac.grant', 'member-a', {
-      'object_type': 'agent',
-      'object_id': agentId,
-      'relation': 'viewer',
-      'subject': 'user:member-b',
-    });
-    expect(
-      (await callOp('rebac.check', 'member-b', {
-        'object_type': 'agent',
-        'object_id': agentId,
-        'permission': 'view',
-      }))['allowed'],
-      isTrue,
-    );
-    expect(
-      (await callOp('rebac.check', 'member-b', {
-        'object_type': 'agent',
-        'object_id': agentId,
-        'permission': 'manage',
-      }))['allowed'],
-      isFalse,
-    );
-
-    // Direct private agent via repository honors visibility tuples too.
-    final now = DateTime.now().toUtc();
-    await agents.upsert(
-      Agent(
-        id: 'agent-direct',
-        name: 'DirectBot',
-        title: 'Bot',
-        agentMdPath: '${tempDir.path}/direct/AGENTS.md',
-        workspaceId: wsId,
-        skills: AgentSkills(const []),
-        visibility: AgentVisibility.private,
-        createdAt: now,
-      ),
-    );
-    expect(
-      await rebac.check(
-        wsId,
-        RebacSubject.user('member-b'),
-        RebacObject.agent('agent-direct'),
-        'view',
-      ),
-      isFalse,
-    );
   });
 
   test('repository grants are refused on the generic path', () async {

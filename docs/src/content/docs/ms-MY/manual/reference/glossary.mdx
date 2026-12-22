@@ -2,7 +2,7 @@
 title: Glosari
 description: Takrif mudah bagi istilah utama yang digunakan di seluruh Control Center.
 slug: ms-MY/manual-pengguna/rujukan/glosari
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Ruang kerja", "Kawasan projek terasing dengan pangkalan datanya sendiri untuk ejen, repositori, ruang, dokumen, tiket, memori dan pipeline. URL dalam apl bermula dengan /workspaces/<id>."],
+["Ruang kerja", "Kawasan projek terasing dengan pangkalan datanya sendiri untuk repositori, ruang, dokumen, tiket, memori dan pipeline. URL dalam apl bermula dengan /workspaces/<id>."],
 ["Pemilik pelayan", "Orang yang mula-mula menyediakan pelayan. Hanya mereka yang mencipta ruang kerja serta meluluskan atau menjalankan pelaksanaan hos di luar kotak pasir (berbeza daripada pentadbir ruang kerja)."],
 ["Peranan ruang kerja", "Tahap kebenaran seorang ahli dalam ruang kerja: pemilik, pentadbir, ahli, pemerhati, atau tetamu."],
 ["Geran repositori", "Akses setiap repositori dalam ruang kerja: tiada, baca, semak, atau tulis. Kod masih memerlukan akses baca pada log masuk forge pengguna sendiri."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Kunci tandatangan commit", "Kunci tandatangan SSH yang dijana dan disimpan pada pelayan di bawah Tetapan → Anda → Commit untuk menandatangani commit anda di GitHub atau GitLab."],
 ["Ruang", "Tempat orang dan ejen bekerjasama mengenai satu topik, berkongsi salinan repositori terasing merentas perbualannya."],
 ["Folder bar sisi", "Folder ruang kerja yang mengumpulkan ruang dalam bar sisi. Persendirian sehingga dikongsi; peranan folder turun kepada ruang yang difailkan di dalamnya."],
-["Perbualan", "Satu aliran mesej dalam ruang dengan sejarah dan modnya sendiri."],
+["Perbualan", "Satu aliran mesej dalam ruang dengan sejarah, mod dan satu ejen sendiri. Ia mungkin mempunyai perbualan anak."],
 ["Benang", "Perbualan tidak bersarang yang bersauh pada satu mesej dalam perbualan lain, bermula dengan konteks ejen yang baharu."],
-["Mod", "Tingkah laku setiap perbualan: Ejen (boleh tulis), Rancang (baca sahaja), Orkestrakan (baca sahaja), atau Semakan (baca sahaja, ditetapkan oleh sistem)."],
-["Dokumen", "Halaman Markdown dengan sub-halaman, sejarah, dan penyuntingan langsung. Persendirian sehingga dikongsi dengan orang, ejen, atau ruang kerja."],
+["Mod", "Tingkah laku setiap perbualan: Ejen (boleh tulis), Rancang (baca sahaja, berakhir dengan rancangan yang anda luluskan), Orkestrakan (memecahkan kerja kepada perbualan anak, tidak mengedit apa-apa sendiri), atau Semak (baca sahaja, ditetapkan oleh sistem)."],
+["Dokumen", "Halaman Markdown dengan sub-halaman, sejarah dan penyuntingan langsung. Persendirian sehingga dikongsi dengan orang atau ruang kerja."],
 ["Kanvas", "Dokumen papan putih untuk bentuk, anak panah, lukisan, benam media, dan teks, dikongsi seperti mana-mana dokumen lain."],
 ["Ikut, arah dan ambil alih", "Ikut mencerminkan skrin rakan sepasukan. Arah beratur panduan untuk ejen yang sedang berjalan. Ambil alih menjeda larian supaya anda boleh menyunting pepohon kerja dengan selamat."],
-["Ejen", "Pekerja AI dalam satu ruang kerja dengan nama, arahan, kemahiran, penyesuai dan model."],
-["Penyesuai", "Pelari yang melaksanakan ejen: Control Center (built-in) atau Claude Code."],
+["Ejen", "Model yang bekerja dalam satu perbualan. Sesuatu perbualan mempunyai satu ejen, dan setiap mesej yang ditulis seseorang dalam perbualan itu pergi kepadanya."],
+["Perbualan anak", "Perbualan yang dimulakan oleh ejen perbualan lain untuk sebahagian tugas, dengan tajuk, tugas, model dan sejarahnya sendiri. Ia bersarang di bawah induknya dan melapor semula apabila selesai."],
+["Penyemak", "Larian baca sahaja dalam perbualan yang disemaknya, dengan sejarah baharu, yang menyemak tuntutan matlamat atau kerja ejen."],
+["Model dan usaha", "Model yang dijalankan oleh sesuatu perbualan dan sejauh mana ia bernalar. Ditetapkan bagi setiap perbualan daripada komposer, dengan lalai ruang kerja."],
+["Penyesuai", "Tempat model dijalankan: Control Center (built-in) atau Claude Code."],
 ["Kumpulan akaun", "Berbilang log masuk untuk satu pembekal atau Claude Code yang dirotasi sebagai disemat, round robin, atau satu pada satu masa."],
-["Kemahiran", "Bundle arahan boleh guna semula yang diimbas dan disemat pada satu commit apabila dipasang daripada GitHub (atau dimuatkan daripada folder kemahiran repositori)."],
-["Pasukan", "Kumpulan ejen yang dinamakan dengan seorang ketua. Tiket yang ditugaskan kepada pasukan mengejutkan ketuanya."],
-["Larian", "Satu pelaksanaan ejen daripada gesaan hingga tamat, dengan transkrip, log dan kosnya sendiri."],
+["Kemahiran", "Bundle arahan boleh guna semula: dipasang untuk ruang kerja daripada GitHub (diimbas dan disemat pada satu commit) atau dibekalkan dalam folder kemahiran repositori."],
+["Larian", "Satu pelaksanaan ejen daripada gesaan hingga tamat, dengan transkrip, log dan kosnya sendiri, disenaraikan pada halaman Larian."],
 ["Panggilan bangun", "Permintaan tahan lama dalam pangkalan data untuk memulakan atau meneruskan larian ejen pada masa atau peristiwa tertentu; kekal selepas pelayan dimulakan semula."],
 ["Jadual", "Peraturan yang membangunkan ejen mengikut selang, cron, masa, atau kelewatan kendiri, dengan had larian dan kos."],
 ["Pantauan", "Peraturan yang membangunkan ejen apabila semakan, kajian, gabungan PR, tugas persekitaran, tiket atau larian pipeline dikemas kini."],
 ["Matlamat", "Kerja yang ejen teruskan merentas larian terhad sehingga semakan dan kajian baca sahaja mengesahkan ia selesai atau seseorang menutupnya."],
-["Soalan", "Soalan ejen rakan yang dijejak di bawah Umum → Soalan; membangunkan ejen yang bertanya sekali dengan hasilnya."],
-["Cadangan penambahbaikan", "Cadangan perubahan kepada memori, dasar, nota ejen atau kemahiran yang dihasilkan selepas matlamat disahkan atau /refine. Memerlukan penerimaan manusia."],
-["Memori", "Pengetahuan berskop ruang kerja: fakta yang boleh dicari, dasar aktif yang sentiasa disuntik, dan buku skrap peribadi ejen."],
-["Plan Studio", "Editor graf visual untuk memeriksa, menganggar, membandingkan, menyunting dan meluluskan pelan serta buku panduan."],
-["Orkestrasi", "Matlamat besar yang dipecahkan kepada peranan, sub-tiket, dan langkah sintesis. Kelulusan menukarnya secara deterministik kepada pipeline."],
+["Laporan", "Jawapan akhir perbualan anak kepada kerja yang diberikan induknya, dihantar kepada induk dan membangunkan ejennya."],
+["Cadangan penambahbaikan", "Cadangan perubahan kepada memori, dasar atau kemahiran yang dihasilkan selepas matlamat disahkan atau /refine. Memerlukan penerimaan manusia."],
+["Memori", "Pengetahuan berskop ruang kerja: fakta yang boleh dicari, dasar aktif yang sentiasa disuntik, dan nota kerja setiap perbualan."],
+["Memori ruang", "Teks Markdown ruang beserta tiket dan dokumen yang dilampirkan, dibaca oleh setiap larian dalam ruang itu."],
+["Rancangan", "Apa yang dihasilkan oleh perbualan dalam mod Rancang: matlamat, langkah dan penjelasan yang diluluskan, diperhalus atau ditolak oleh seseorang dalam perbualan. Meluluskannya memulakan ejen perbualan ke atasnya."],
 ["Pipeline", "Aliran kerja DAG boleh guna semula bagi larian ejen, skrip, penghala dan kelulusan, dicetuskan secara manual atau automatik."],
+["Nod Ejen", "Nod pipeline yang memegang arahan, model dan kemahiran yang dipautkan oleh langkah yang menjalankan ejen. Ia tidak pernah berjalan sendiri."],
 ["Kelas tindakan", "Salah satu daripada 18 kategori kesan tertutup (seperti gitPush atau fileDelete) yang dibenarkan, ditanya dahulu, atau ditolak oleh pengawal keselamatan."],
 ["Kelulusan sementara", "Peraturan ruang sementara yang sempit, dicipta apabila mengklik Luluskan selama 8 jam pada kad kelulusan. Tidak sekali-kali mengatasi Tolak."],
-["Dail autonomi", "Tetapan bagi setiap (ruang, ejen): Lalai, Cadang sahaja, Bertindak dengan kelulusan, atau Bertindak bebas."],
+["Dail autonomi", "Tetapan bagi ejen dalam satu ruang: Lalai, Cadang sahaja, Bertindak dengan kelulusan, atau Bertindak bebas."],
 ["Kotak pasir", "Pengurungan peringkat OS di sekeliling arahan ejen (Seatbelt pada macOS, bubblewrap pada Linux/WSL2). Tanpa satu, hanya larian pemilik pelayan dimulakan."],
 ["Get larian ejen", "Titik akhir pelayan yang mengantara pengambilan Git ejen dan push GitHub, memeriksa pengawal keselamatan dengan token yang dipegang oleh pelayan."],
 ["Stesen", "Mesin buangan yang dipandu ejen secara langsung (pelayar, desktop Linux, emulator Android, iOS Simulator, atau terminal VM)."],
 ["Persekitaran terasing", "Sempadan stesen berasaskan VM: kernelnya sendiri, cakera buangan, dan rangkaian yang menolak secara lalai."],
 ["Persekitaran", "Definisi ruang kerja bagi tindanan yang berjalan untuk setiap ruang (compose, CLI, proses, tugas, atau apl desktop), pada hos atau dalam stesen."],
 ["Mod kod", "Alat repl yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan hanya memulangkan apa yang diperlukan ejen."],
-["Alat langsung", "Alat teras yang skema penuhnya dibawa pada setiap permintaan (alat fail dan shell, ask_user, task, todo_write, search_memory, send_message, kata kerja mod)."],
+["Alat langsung", "Alat teras yang skema penuhnya dibawa pada setiap permintaan (alat fail dan shell, ask_user, spawn_agent, todo_write, search_memory, send_message, kata kerja mod)."],
 ["Alat skrip sahaja", "Alat yang dicapai hanya dari dalam skrip repl apabila mod kod tersedia (dimuatkan pada penggunaan pertama jika tidak)."],
 ["Panggilan bersarang", "Panggilan alat yang dibuat dalam skrip repl; melalui penapis mod, pengawal keselamatan dan gesaan kelulusan yang sama seperti panggilan langsung."],
 ["Pelari mod kod", "cc_codemode, proses yang dibundel yang menjalankan skrip repl di dalam kunci OS."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Ruang kerja dan orang
 
-**Ruang kerja**: Kawasan projek terasing dengan pangkalan datanya sendiri untuk ejen, repositori, ruang, dokumen, tiket, memori dan pipeline. URL dalam apl bermula dengan `/workspaces/<id>`. Lihat [Ruang kerja dan berbilang pengguna](/ms-MY/manual-pengguna/konsep/ruang-kerja/).
+**Ruang kerja**: Kawasan projek terasing dengan pangkalan datanya sendiri untuk repositori, ruang, dokumen, tiket, memori dan pipeline. URL dalam apl bermula dengan `/workspaces/<id>`. Lihat [Ruang kerja dan berbilang pengguna](/ms-MY/manual-pengguna/konsep/ruang-kerja/).
 
 **Pemilik pelayan**: Orang yang mula-mula menyediakan pelayan. Hanya mereka yang mencipta ruang kerja serta meluluskan atau menjalankan pelaksanaan hos di luar kotak pasir (berbeza daripada pentadbir ruang kerja). Lihat [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Folder bar sisi**: Folder ruang kerja yang mengumpulkan ruang dalam bar sisi. Persendirian sehingga dikongsi; peranan folder turun kepada ruang yang difailkan.
 
-**Perbualan**: Satu aliran mesej dalam ruang dengan sejarah dan modnya sendiri.
+**Perbualan**: Satu aliran mesej dalam ruang dengan sejarah, mod dan satu ejen sendiri. Ia mungkin mempunyai perbualan anak.
 
 **Benang**: Perbualan tidak bersarang yang bersauh pada satu mesej dalam perbualan lain, bermula dengan konteks ejen yang baharu.
 
-**Mod**: Tingkah laku setiap perbualan: **Ejen** (boleh tulis), **Rancang** (baca sahaja), **Orkestrakan** (baca sahaja), atau **Semakan** (baca sahaja, ditetapkan oleh sistem). Lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/#mod-perbualan).
+**Modus**: Tingkah laku setiap perbualan: **Ejen** (boleh tulis), **Rancang** (baca sahaja, berakhir dengan rancangan yang anda luluskan), **Orkestrakan** (memecahkan kerja kepada perbualan anak, tidak mengedit apa-apa sendiri), atau **Semak** (baca sahaja, ditetapkan oleh sistem). Lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/#mod-perbualan).
 
-**Dokumen**: Halaman Markdown dengan sub-halaman, sejarah, dan penyuntingan langsung. Persendirian sehingga dikongsi dengan orang, ejen, atau ruang kerja. Lihat [Dokumen dan kanvas](/ms-MY/manual-pengguna/panduan-cara/dokumen/).
+**Dokumen**: Halaman Markdown dengan sub-halaman, sejarah dan penyuntingan langsung. Persendirian sehingga dikongsi dengan orang atau ruang kerja. Lihat [Dokumen dan kanvas](/ms-MY/manual-pengguna/panduan-cara/dokumen/).
 
 **Kanvas**: Dokumen papan putih untuk bentuk, anak panah, lukisan, benam media, dan teks, dikongsi seperti mana-mana dokumen lain.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Ejen dan larian
 
-**Ejen**: Pekerja AI dalam satu ruang kerja dengan nama, arahan, kemahiran, penyesuai, dan model. Lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/).
+**Ejen**: Model yang bekerja dalam satu perbualan. Sesuatu perbualan mempunyai satu ejen, dan setiap mesej yang ditulis seseorang dalam perbualan itu pergi kepadanya. Lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/).
 
-**Penyesuai**: Pelari yang melaksanakan ejen: **Control Center (built-in)** atau **Claude Code**. Lihat [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
+**Perbualan anak**: Perbualan yang dimulakan oleh ejen perbualan lain untuk sebahagian tugas, dengan tajuk, tugas, model dan sejarahnya sendiri. Ia bersarang di bawah induknya dan melapor semula apabila selesai. Lihat [Kerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/).
+
+**Penyemak**: Larian baca sahaja dalam perbualan yang disemaknya, dengan sejarah baharu, yang menyemak tuntutan matlamat atau kerja ejen.
+
+**Model dan usaha**: Model yang dijalankan oleh sesuatu perbualan dan sejauh mana ia bernalar. Ditetapkan bagi setiap perbualan daripada komposer, dengan lalai ruang kerja. Lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/).
+
+**Penyesuai**: Tempat model dijalankan: **Control Center (built-in)** atau **Claude Code**. Lihat [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
 
 **Kumpulan akaun**: Berbilang log masuk untuk satu pembekal atau Claude Code yang dirotasi sebagai disemat, round robin, atau satu pada satu masa.
 
-**Kemahiran**: Bundle arahan boleh guna semula yang diimbas dan disemat pada satu commit apabila dipasang daripada GitHub (atau dimuatkan daripada folder kemahiran repositori). Lihat [Kemahiran dan memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/).
+**Kemahiran**: Bundle arahan boleh guna semula: dipasang untuk ruang kerja daripada GitHub (diimbas dan disemat pada satu commit) atau dibekalkan dalam folder kemahiran repositori. Lihat [Kemahiran dan memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/).
 
-**Pasukan**: Kumpulan ejen yang dinamakan dengan seorang ketua. Tiket yang ditugaskan kepada pasukan mengejutkan ketuanya. Lihat [Cipta dan konfigurasi ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/#bina-pasukan-ejen).
-
-**Larian**: Satu pelaksanaan ejen daripada gesaan hingga tamat, dengan transkrip, log dan kosnya sendiri.
+**Larian**: Satu pelaksanaan ejen daripada gesaan hingga tamat, dengan transkrip, log dan kosnya sendiri, disenaraikan pada halaman Larian. Lihat [Kos, kebolehcerapan dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#cari-larian).
 
 **Panggilan bangun**: Permintaan tahan lama dalam pangkalan data untuk memulakan atau meneruskan larian ejen pada masa atau peristiwa tertentu; kekal selepas pelayan dimulakan semula. Lihat [Jadual dan panggilan bangun](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Matlamat**: Kerja yang ejen teruskan merentas larian terhad sehingga semakan dan kajian baca sahaja mengesahkan ia selesai atau seseorang menutupnya. Lihat [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/).
 
-**Soalan**: Soalan ejen rakan yang dijejak di bawah **Umum → Soalan**; membangunkan ejen yang bertanya sekali dengan hasilnya.
+**Laporan**: Jawapan akhir perbualan anak kepada kerja yang diberikan induknya, dihantar kepada induk dan membangunkan ejennya.
 
-**Cadangan penambahbaikan**: Cadangan perubahan kepada memori, dasar, nota ejen, atau kemahiran yang dihasilkan selepas matlamat disahkan atau `/refine`. Memerlukan penerimaan manusia.
+**Cadangan penambahbaikan**: Cadangan perubahan kepada memori, dasar atau kemahiran yang dihasilkan selepas matlamat disahkan atau `/refine`. Memerlukan penerimaan manusia.
 
-**Memori**: Pengetahuan berskop ruang kerja: fakta boleh dicari, dasar aktif yang sentiasa disuntik, dan buku skrap ejen persendirian. Lihat [Memori dan kecerdasan kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/).
+**Memori**: Pengetahuan berskop ruang kerja: fakta yang boleh dicari, dasar aktif yang sentiasa disuntik, dan nota kerja setiap perbualan. Lihat [Memori dan kecerdasan kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/).
 
-**Plan Studio**: Editor graf visual untuk memeriksa, menganggar, membandingkan, menyunting dan meluluskan pelan serta buku panduan. Lihat [Mod pelan dan Plan Studio](/ms-MY/manual-pengguna/panduan-cara/plan-studio/).
+**Memori ruang**: Teks Markdown ruang beserta tiket dan dokumen yang dilampirkan, dibaca oleh setiap larian dalam ruang itu. Lihat [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/#simpan-memori-ruang).
 
-**Orkestrasi**: Matlamat besar yang dipecahkan kepada peranan, sub-tiket, dan langkah sintesis. Kelulusan menukarnya secara deterministik kepada pipeline.
+**Rancangan**: Apa yang dihasilkan oleh perbualan dalam mod Rancang: matlamat, langkah dan penjelasan yang diluluskan, diperhalus atau ditolak oleh seseorang dalam perbualan. Meluluskannya memulakan ejen perbualan ke atasnya. Lihat [Rancang sebelum membina](/ms-MY/manual-pengguna/panduan-cara/ruang/#rancang-sebelum-membina).
 
-**Pipeline**: Aliran kerja DAG boleh guna semula bagi larian ejen, skrip, penghala dan kelulusan, dicetuskan secara manual atau automatik. Lihat [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/).
+**Pipeline**: Aliran kerja DAG boleh guna semula bagi larian ejen, skrip, penghala dan kelulusan, dicetuskan secara manual atau automatik. Lihat [Tiket, pipeline dan perbualan anak](/ms-MY/manual-pengguna/konsep/tiket/).
+
+**Nod Ejen**: Nod pipeline yang memegang arahan, model dan kemahiran yang dipautkan oleh langkah yang menjalankan ejen. Ia tidak pernah berjalan sendiri. Lihat [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/#tentukan-ejen-yang-dijalankan-oleh-langkah).
 
 ## Keselamatan dan mesin
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Kelulusan sementara**: Peraturan ruang yang sempit dan sementara, dicipta apabila mengklik **Luluskan selama 8 jam** pada kad kelulusan. Tidak sekali-kali mengatasi **Tolak**.
 
-**Dail autonomi**: Tetapan bagi setiap (ruang, ejen): **Lalai**, **Cadang sahaja**, **Bertindak dengan kelulusan**, atau **Bertindak bebas**.
+**Dail autonomi**: Tetapan bagi ejen dalam satu ruang: **Lalai**, **Cadang sahaja**, **Bertindak dengan kelulusan**, atau **Bertindak bebas**.
 
 **Kotak pasir**: Pengurungan peringkat OS di sekeliling arahan ejen (Seatbelt pada macOS, bubblewrap pada Linux/WSL2). Tanpa satu, hanya larian pemilik pelayan dimulakan.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Mod kod**: Alat `repl` yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan memulangkan hanya apa yang diperlukan ejen. Lihat [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-**Alat langsung**: Alat teras yang skema penuhnya dibawa pada setiap permintaan (alat fail dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, kata kerja mod).
+**Alat langsung**: Alat teras yang skema penuhnya dibawa pada setiap permintaan (alat fail dan shell, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, kata kerja mod).
 
 **Alat skrip sahaja**: Alat yang dicapai hanya dari dalam skrip `repl` apabila mod kod tersedia (dimuatkan pada penggunaan pertama jika tidak).
 

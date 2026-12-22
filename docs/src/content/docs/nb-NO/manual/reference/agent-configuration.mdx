@@ -1,37 +1,58 @@
 ---
-title: Agentkonfigurasjon og livssyklus for saker
-description: Felt på agententiteten, enumer, innstillinger i .agents/harness.json, skall-hooks, live-tilstander, og statusovergangene og feltene for saker.
+title: Kjøringsinnstillinger, underordnede samtaler og livssyklus for saker
+description: Kjøringsinnstillinger, felt og grenser for underordnede samtaler, innstillinger i .agents/harness.json, skall-hooks, og statusovergangene og feltene for saker.
 slug: nb-NO/handbok/referanse/agentkonfigurasjon
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Felter på agententiteten
+## Kjøringsinnstillinger
+
+Adapter, modell og resonneringsinnsats for en kjøring (`RunSettings`):
 
 | Felt | Type | Merknader |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Unik ID og eierarbeidsområde (påkrevd) |
-| `name`, `title` | `String` | Kort `@`-omtale-ID og rolletittel (påkrevd, ikke tom) |
-| `agentMdPath` | `String` | Sti til agentens `.md`-definisjonsfil |
-| `reportsTo` | `String?` | ID til overordnet agent |
-| `skills` | `AgentSkills` | Uforanderlig sett med ferdighets-ID-er, uavhengig av store og små bokstaver |
-| `persona`, `systemPrompt` | `String?` | Atferdspersona og tillagte **Agentinstruksjoner** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (standard hvis null) eller `claude-code`; modell-ID |
-| `effort` | `String?` | Resonneringsnivå-ID (fra modellens `thinkingLevels`) |
-| `contextSize` | `int?` | Maks kontekst-tokens (begrenser innebygde; måler Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (standard) eller `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (standard), `paused` (budsjettstopp; venter ≤7 d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Månedlig tak i mikrodollar (`0` = ubegrenset) eller delt policy |
-| `silenceTimeoutMinutes` | `int?` | Overstyring (`1–240`) |
-| `maxConcurrentTasks` | `int` | Standard `1` (tilstedekapasitet) |
-| `strictMode` | `bool` | Lagret som **Streng identitetssjekk**; ubrukt ved kjøretid |
-| `createdAt` | `DateTime` | Opprettelsestidspunkt |
+| `adapterId` | `String` | Adapteren: `cc-harness` for Control Center (built-in), eller `claude-code` |
+| `modelId` | `String` | En modell adapteren lister for arbeidsområdet (`list_models`, `runModels.list`); skrevet som `adapter/model` |
+| `effort` | `String?` | Ett av modellens resonneringsinnsatsnivåer; ingen for en modell uten nivåer |
 
-**Avledet `AgentLiveState` (sorteringsrekkefølge):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, kun per kjøring) → `succeeded` (4, kun per kjøring) → `idle` (5) → `neverRun` (6).
+**Hvor de kommer fra:**
+
+| Kjøring | Innstillinger |
+| --- | --- |
+| En samtales agent | Samtalens egne, ellers arbeidsområdets `default_run_settings` |
+| En underordnet samtales agent | Dens egne: det `spawn_agent` ga, ellers den overordnedes, skrevet på den underordnede når den startes |
+| Kontrollør (`run_role = checker`) | Målets kontrollør, ellers områdets, ellers samtalens |
+| Pipeline-steg | Stegets innebygde agent, ellers den første koblede Agent-noden som angir dem, ellers arbeidsområdets standard |
+| Korte oppgaver (titler, `/btw`, `/handoff`, `/goal`-intervju) | `small_task_run_settings`, ellers en rask modell fra standardens leverandør, ellers standarden; av hvis ingen finnes |
+
+En kjøring uten innstillinger avvises med `run_settings_missing`; en ukjent adapter, modell eller innsats avvises og erstattes aldri. `conversation.setRunSettings` krever skrivetilgang til området og gjelder fra neste kjøring. Et adapterskifte starter en ny økt hos adapteren.
+
+## Underordnede samtaler
+
+En underordnet samtale er en rad i `conversations` med en overordnet. Disse feltene settes bare på en underordnet:
+
+| Felt | Type | Merknader |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Samtalen hvis agent startet den, i samme område |
+| `spawnDepth` | `int` | 1 for en underordnet til en rotsamtale, 2 for en underordnet til en underordnet |
+| `title` | `String` | Formålet, 1 til 80 tegn, unik blant de underordnede til samme overordnede (en lukket underordnet beholder tittelen) |
+| `task` | `String` | Oppgavebeskrivelsen, festet øverst i fanen |
+| `runSettings` | `RunSettings` | Adapteren, modellen og innsatsen dens kjøringer bruker |
+| `skills` | `List<String>?` | Ferdighetsreferanser (`slug` eller `repo:<repoId>:<slug>`); null tilbyr hver ferdighet den overordnede har |
+| `readOnly` | `bool` | Profil for skrivebeskyttede kjøringer; arves fra en skrivebeskyttet overordnet kjøring |
+| `subAgentState` | enum | `running`, `queued` (venter på en ledig kjøringsplass), `idle` (kan vekkes), `stopped` (lukket; å skrive i den åpner den igjen) |
+
+En underordnet samtale er alltid i Agent-modus (`chat`). Kjøringene dens handler på vegne av personen den overordnedes kjøring handlet for; en kjøring som en person starter ved å skrive i den underordnede, handler på vegne av den personen.
+
+**Grenser:** dybde 2 (en rot er 0), 8 underordnede som ikke er stoppet per tre, 4 kjørende per overordnet (resten venter i kø), meldinger på inntil 16 384 tegn, 10 meldinger per par av samtaler per minutt, 100 meldinger i et tre mellom en persons meldinger (`agent_turn_ceiling`).
+
+**Avvisningstyper:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, og `budget_blocked` (oppretting av en underordnet mens [arbeidsområdets budsjett](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#sett-et-månedlig-budsjett-for-arbeidsområdet) holder kjøringer tilbake). Hva en person ikke kan gjøre mot en underordnet: `conversation_child_mode` (endre modusen), `conversation_child_archive` (arkivere den alene; lukk den eller arkiver roten), `conversation_child_fork` (duplisere den), `conversation_child_target` (et mål, en tidsplan, en vekkeregel, en saksstart, en chat-bro eller en tråd på den), og `conversation_not_child` (en underordnet-handling på en rot). `/plan` i en underordnet avvises som en modusendring. En underordnets tittel er 1 til 80 tegn, unik blant søsknene uten hensyn til store og små bokstaver, og ingen av `parent`, `all` og `you`.
+
+**Meldinger** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. En melding registreres før levering; en `progress`-notis starter aldri en kjøring.
 
 ## `.agents/harness.json` (innebygd harness)
 
-Lastes fra kjøringens arbeidsmappe først, deretter `agents/<slug>/` (alle nøkler er valgfrie; `hooks` i denne filen ignoreres):
+Lastes fra kjøringens arbeidsmappe (alle nøkler er valgfrie; `hooks` i denne filen ignoreres):
 
 | Nøkkel | Standard | Effekt |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Lastes fra kjøringens arbeidsmappe først, deretter `agents/<slug>/` (alle nøk
 
 ## Skall-hooks (kun serverens eier)
 
-Plasseres manuelt i `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (kjørbare skript med shebang, 30 s tidsavbrudd, i sandkasse uten legitimasjon):
+Plasseres manuelt i `<data dir>/_agent_hooks/<workspace id>/hooks.json`; de gjelder for hver kjøring i arbeidsområdet (kjørbare skript med shebang, 30 s tidsavbrudd, i sandkasse uten legitimasjon):
 
 | Nøkkel | Når | Oppførsel ved avslutningskode |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Lagres i camelCase (null tolkes som `open`): `backlog`, `open` (`todo`, `ready`,
 - **Prioritet (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Leverandører:** `local` (standard), `linear` (ekstern speiling); `jira` og `clickup` vises som kommer snart. GitHub Issues-synkronisering lagres som `provider: local` + `originKind: externalSync`.
 - **Opprinnelse:** `manual` (standard), `externalSync` (henting fra leverandør). Erklært men ubrukt: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Ansvarlig:** en person (`assignedUserId`). **Start med KI** (`tickets.startWithAi`, eller `start_ticket_with_ai` fra en kjøring) åpner en samtale i sakens område på arbeidsområdets standardmodell og lagrer den som `conversationId`; avvisningene er `ticket_already_started`, `ticket_closed`, `ticket_space_missing` og `run_settings_missing`.
 - **Relasjoner:** lagrede kanter `blocks`, `relates_to`, `duplicate_of` (pluss `parentTicketId`) utleder `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Endringspunkt:** `TicketWorkflowService` sjekker arbeidsområdets eierskap (`WorkspaceMismatchException`), bruker optimistiske `version`-forsøk på nytt, og håndhever overganger med mindre de tvinges.
-- **Speilfelt mot overleggsfelt:** speil (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) mot overlegg (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Speilfelt mot overleggsfelt:** speil (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) mot overlegg (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Se også
 
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 - [Pipelinesteg og domenehendelser](/nb-NO/handbok/referanse/pipeline-steg/)

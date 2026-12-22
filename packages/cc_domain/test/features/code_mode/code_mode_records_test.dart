@@ -321,7 +321,6 @@ void main() {
       sourceBytes: 120,
       limits: CodeModeLimits(wallClockMs: 60000),
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       spaceId: 'space-1',
       description: 'Find the failing tests',
       errorKind: CodeExecutionErrorKind.scriptError,

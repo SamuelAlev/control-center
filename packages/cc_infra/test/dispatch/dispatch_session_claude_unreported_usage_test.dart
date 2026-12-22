@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
@@ -22,6 +21,7 @@ import 'package:cc_infra/src/dispatch/dispatch_session.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Replays scripted NDJSON per attempt, as `claude -p` would print it.
@@ -97,11 +97,6 @@ class _CostRecordingRunLogs implements AgentRunLogRepository {
     }
     return super.noSuchMethod(invocation);
   }
-}
-
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const _model = 'claude-opus-5-5';
@@ -229,7 +224,6 @@ Future<_Run> _dispatch(
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: _ScriptedSandbox(stdoutPerAttempt),
-    agentRepo: _UnusedAgentRepo(),
     runLogRepo: runLogs,
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -248,8 +242,8 @@ Future<_Run> _dispatch(
         : null,
   );
   final session = DispatchSession(
+    actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
     freshHistory: false,
-    readOnly: false,
     deps: deps,
     onResolveHandle:
         ({
@@ -266,11 +260,7 @@ Future<_Run> _dispatch(
     cliName: 'claude',
     prompt: 'hello',
     agentDirHostPath: Directory.systemTemp.path,
-    modelId: null,
     callerEnv: const {},
-    agentId: null,
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     runLogId: 'run-1',
     mode: Mode.chat,
     claudeConfigDir: claudeConfigDir,

@@ -28,12 +28,8 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-1');
     final db = dbs.of('ws-1');
     await db.customStatement(
-      'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES ('agent-1', 'agent-1', 'Agent', '', 'ws-1', '')",
-    );
-    await db.customStatement(
-      'INSERT INTO agent_run_logs (id, agent_id, workspace_id) '
-      "VALUES ('run-1', 'agent-1', 'ws-1')",
+      'INSERT INTO agent_run_logs (id, workspace_id) '
+      "VALUES ('run-1', 'ws-1')",
     );
   });
 
@@ -57,7 +53,6 @@ void main() {
         sourceHash: 'ab' * 32,
         sourceBytes: 8,
         limits: CodeModeLimits.defaults,
-        agentId: 'agent-1',
         description: 'x',
       ),
       source: 'return 1',
@@ -139,7 +134,6 @@ void main() {
         description: 'after boot',
         limits: CodeModeLimits(wallClockMs: wallClockMs),
         tools: const [],
-        agentId: 'agent-1',
       ),
       callNested: (r) => throw StateError('no calls'),
     );

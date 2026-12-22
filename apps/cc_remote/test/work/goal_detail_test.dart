@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/goal_review_prompt.dart'
@@ -36,7 +37,6 @@ AgentGoalRun _goal({
   workspaceId: ws,
   spaceId: 's1',
   conversationId: 'c1',
-  agentId: 'a1',
   userText: 'Make the shop-ui checkout tests pass',
   costCapMicros: costCapMicros,
   costMicros: costMicros,
@@ -153,6 +153,12 @@ void main() {
     );
     await pump(tester, gone);
     expect(find.text(l.goalChooseChecker), findsOneWidget);
+    // Picking keeps the conversation's model: the checker is cleared.
+    await tapLabel(tester, l.goalChooseChecker);
+    await tapLabel(tester, l.goalCheckerDefault);
+    await tapLabel(tester, l.save);
+    expect(rpc().ops, ['agentGoalRuns.setChecker']);
+    expect(rpc().sent.single.args['checker'], isNull);
     await pump(tester, gone, canResume: false);
     expect(find.text(l.goalChooseChecker), findsNothing);
   });
@@ -270,7 +276,7 @@ void main() {
         ],
         concerns: ['Flaky network mock'],
       ),
-      reviewerAgentId: 'a2',
+      reviewer: RunSettings(adapterId: 'claude_code', modelId: 'opus'),
       at: _at,
     );
     await pump(
@@ -292,7 +298,8 @@ void main() {
     expect(find.text(l.goalVerdictFail), findsOneWidget);
     expect(find.text(l.goalCriterionUnmet), findsOneWidget);
     expect(find.text('Flaky network mock'), findsOneWidget);
-    expect(find.text(l.goalVerifiedBy('Reviewer')), findsOneWidget);
+    // The model list is empty here, so the model reads as its id.
+    expect(find.text(l.goalVerifiedBy('opus')), findsOneWidget);
 
     await pump(
       tester,
@@ -300,12 +307,12 @@ void main() {
         verification: GoalVerification(
           round: 1,
           claimSummary: 'Done.',
-          reviewerAgentId: 'a1',
           at: _at,
         ),
       ),
     );
-    expect(find.text(l.goalVerifiedBySelf), findsOneWidget);
+    // No review has run yet: nobody is named.
+    expect(find.text(l.goalVerifiedBy('opus')), findsNothing);
   });
 
   testWidgets('a goal with no criteria shows its verdict as one row about the '
@@ -326,7 +333,7 @@ void main() {
               ),
             ],
           ),
-          reviewerAgentId: 'a2',
+          reviewer: RunSettings(adapterId: 'claude_code', modelId: 'opus'),
           at: _at,
         ),
       ),

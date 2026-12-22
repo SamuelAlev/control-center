@@ -209,7 +209,6 @@ class ScheduleControlService implements ScheduleControlPort {
       WakeRuleRequest(
         workspaceId: workspaceId,
         conversationId: draft.conversationId,
-        agentId: draft.agentId,
         when: draft.clock == null ? draft.when : null,
         clock: draft.clock,
         timeZone: draft.timeZone,

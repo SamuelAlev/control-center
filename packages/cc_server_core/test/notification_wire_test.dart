@@ -10,8 +10,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart'
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/notifications/domain/value_objects/notification_kind.dart';
 import 'package:cc_server_core/src/notification_wire.dart';
-import 'package:cc_server_core/src/push/web_push_service.dart'
-    show isQuietPush;
+import 'package:cc_server_core/src/push/web_push_service.dart' show isQuietPush;
 import 'package:test/test.dart';
 
 void main() {
@@ -75,7 +74,6 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: 'space-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       status: status,
       hold: hold,
       summary: summary,
@@ -83,24 +81,26 @@ void main() {
       occurredAt: DateTime(2026),
     );
 
-    test('an outcome is a notify frame for the person who started the goal', () {
-      final frame = goalSettledFrame(
-        settled(AgentGoalStatus.completed, summary: 'Shipped.'),
-      );
-      expect(frame.method, 'notifications/goal_settled');
-      expect(frame.params, {
-        'workspace_id': 'ws-1',
-        'goal_id': 'goal-1',
-        'space_id': 'space-1',
-        'conversation_id': 'conv-1',
-        'agent_id': 'agent-1',
-        'status': 'completed',
-        'summary': 'Shipped.',
-        'for_user_id': 'user-1',
-        'notification_kind': 'notify',
-        'quiet': true,
-      });
-    });
+    test(
+      'an outcome is a notify frame for the person who started the goal',
+      () {
+        final frame = goalSettledFrame(
+          settled(AgentGoalStatus.completed, summary: 'Shipped.'),
+        );
+        expect(frame.method, 'notifications/goal_settled');
+        expect(frame.params, {
+          'workspace_id': 'ws-1',
+          'goal_id': 'goal-1',
+          'space_id': 'space-1',
+          'conversation_id': 'conv-1',
+          'status': 'completed',
+          'summary': 'Shipped.',
+          'for_user_id': 'user-1',
+          'notification_kind': 'notify',
+          'quiet': true,
+        });
+      },
+    );
 
     for (final status in [
       AgentGoalStatus.completed,
@@ -141,7 +141,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'sp-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           reason: reason,
           requestedByUserId: person,
           occurredAt: DateTime.utc(2026),
@@ -155,7 +154,6 @@ void main() {
         'rule_id': 'rule-1',
         'space_id': 'sp-1',
         'conversation_id': 'conv-1',
-        'agent_id': 'agent-1',
         'reason': WakeRuleEndReason.runCap.wire,
         'for_user_id': 'u-1',
         'notification_kind': 'notify',
@@ -175,10 +173,7 @@ void main() {
         wakeRuleEndedFrame(ended(WakeRuleEndReason.expired, person: null)),
         isNull,
       );
-      expect(
-        wakeRuleEndedFrame(ended(WakeRuleEndReason.cancelled)),
-        isNull,
-      );
+      expect(wakeRuleEndedFrame(ended(WakeRuleEndReason.cancelled)), isNull);
     });
   });
 
@@ -196,7 +191,6 @@ void main() {
               summary: 'Keep the changelog current',
               spaceId: 'sp-1',
               conversationId: 'conv-1',
-              agentId: 'agent-1',
             ),
             WaitingDigestItem(
               type: WaitingDigestItemType.heldWake,
@@ -227,7 +221,6 @@ void main() {
             'summary': 'Keep the changelog current',
             'space_id': 'sp-1',
             'conversation_id': 'conv-1',
-            'agent_id': 'agent-1',
           },
           {'type': 'held_wake', 'id': 'wake-1', 'summary': 'nightly'},
           {
@@ -251,7 +244,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'space-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           goalId: 'goal-1',
           proposalIds: const ['p-1', 'p-2'],
           requestedByUserId: 'user-1',
@@ -263,7 +255,6 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'space-1',
         'conversation_id': 'conv-1',
-        'agent_id': 'agent-1',
         'goal_id': 'goal-1',
         'proposal_ids': ['p-1', 'p-2'],
         'count': 2,
@@ -276,7 +267,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'space-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           goalId: null,
           proposalIds: const ['p-1'],
           requestedByUserId: null,
@@ -292,9 +282,8 @@ void main() {
         PipelineRunHeld(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          orchestrationId: 'orch-1',
           spaceId: 'space-1',
-          reason: 'orchestration_budget',
+          reason: 'budget_cap',
           capMicros: 5000000,
           spentMicros: 5120000,
           requestedByUserId: 'user-1',
@@ -305,9 +294,8 @@ void main() {
       expect(frame.params, {
         'workspace_id': 'ws-1',
         'pipeline_run_id': 'run-1',
-        'orchestration_id': 'orch-1',
         'space_id': 'space-1',
-        'reason': 'orchestration_budget',
+        'reason': 'budget_cap',
         'cap_micros': 5000000,
         'spent_micros': 5120000,
         'for_user_id': 'user-1',
@@ -319,9 +307,8 @@ void main() {
         PipelineRunHeld(
           workspaceId: 'ws-1',
           pipelineRunId: 'run-1',
-          orchestrationId: 'orch-1',
           spaceId: null,
-          reason: 'orchestration_budget',
+          reason: 'budget_cap',
           capMicros: 5000000,
           spentMicros: 5120000,
           requestedByUserId: null,
@@ -336,34 +323,43 @@ void main() {
       );
     });
 
-    test('pipelineNotificationFrame carries PR target and requester routing', () {
-      final frame = pipelineNotificationFrame(
-        PipelineNotificationRequested(
-          workspaceId: 'ws-1',
-          pipelineRunId: 'run-1',
-          pipelineId: 'pr_review',
-          stepId: 'notify',
-          title: 'Review ready for PR #42',
-          body: 'Fix bug',
-          requestedByUserId: 'user-1',
-          repoOwner: 'acme',
-          repoName: 'app',
-          prNumber: 42,
-          prTab: 'pr.reviewArtifact',
-          occurredAt: DateTime.utc(2026, 12, 1),
-        ),
-      );
-      expect(frame.method, 'notifications/pipeline_notification');
-      expect(frame.params['for_user_id'], 'user-1');
-      expect(frame.params['repo_owner'], 'acme');
-      expect(frame.params['repo_name'], 'app');
-      expect(frame.params['pr_number'], 42);
-      expect(frame.params['pr_tab'], 'pr.reviewArtifact');
-      expect(frame.params['notification_kind'], 'notify');
-      expect(frame.params['quiet'], isFalse);
-      expect(notificationTargetsUser(frame.method, frame.params, 'user-1'), isTrue);
-      expect(notificationTargetsUser(frame.method, frame.params, 'user-2'), isFalse);
-    });
+    test(
+      'pipelineNotificationFrame carries PR target and requester routing',
+      () {
+        final frame = pipelineNotificationFrame(
+          PipelineNotificationRequested(
+            workspaceId: 'ws-1',
+            pipelineRunId: 'run-1',
+            pipelineId: 'pr_review',
+            stepId: 'notify',
+            title: 'Review ready for PR #42',
+            body: 'Fix bug',
+            requestedByUserId: 'user-1',
+            repoOwner: 'acme',
+            repoName: 'app',
+            prNumber: 42,
+            prTab: 'pr.reviewArtifact',
+            occurredAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+        expect(frame.method, 'notifications/pipeline_notification');
+        expect(frame.params['for_user_id'], 'user-1');
+        expect(frame.params['repo_owner'], 'acme');
+        expect(frame.params['repo_name'], 'app');
+        expect(frame.params['pr_number'], 42);
+        expect(frame.params['pr_tab'], 'pr.reviewArtifact');
+        expect(frame.params['notification_kind'], 'notify');
+        expect(frame.params['quiet'], isFalse);
+        expect(
+          notificationTargetsUser(frame.method, frame.params, 'user-1'),
+          isTrue,
+        );
+        expect(
+          notificationTargetsUser(frame.method, frame.params, 'user-2'),
+          isFalse,
+        );
+      },
+    );
   });
 
   test('every frame builder gives its frame a notification_kind', () {
@@ -497,7 +493,6 @@ void main() {
             workspaceId: 'ws-1',
             spaceId: 'space-1',
             conversationId: 'conv-1',
-            agentId: 'agent-1',
             status: status,
             hold: hold,
             summary: null,
@@ -505,7 +500,9 @@ void main() {
             occurredAt: DateTime(2026),
           );
       expect(
-        isQuietPush(goalSettledFrame(settled(AgentGoalStatus.completed)).params),
+        isQuietPush(
+          goalSettledFrame(settled(AgentGoalStatus.completed)).params,
+        ),
         isTrue,
       );
       expect(

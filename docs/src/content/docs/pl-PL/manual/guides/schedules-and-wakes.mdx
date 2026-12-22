@@ -2,7 +2,7 @@
 title: Harmonogramy i wybudzenia zdarzeniowe
 description: Wybudzaj agentów później według interwału, cronu albo zdarzenia w repozytorium zamiast odpytywać, i zarządzaj oczekującymi wybudzeniami oraz limitami.
 slug: pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenty nie śpią ani nie odpytują w trakcie czekania. Zamiast tego ustawia się **wybudzenie** — trwały wpis w bazie danych, który uruchamia lub wznawia przebieg o ustalonej porze albo gdy zajdzie zdarzenie; przetrwa restarty serwera. Ustawia je ty albo agent.
@@ -37,7 +37,7 @@ Agenty używają `wake_me` do harmonogramów (maks. 30 dni, domyślnie 7) i **ob
 | `on:ticket:<id>` | Zgłoszenie zostaje zakończone |
 | `on:pipeline_run:<id>` | Uruchomienie potoku się kończy |
 
-Własne działania agenta nigdy nie uruchamiają jego obserwacji. W wbudowanym środowisku agenta polecenia `bash` działające w tle też wybudzają agenta po zakończeniu.
+Harmonogramy, obserwacje i `wake_me` należą do rozmowy najwyższego poziomu: [rozmowa podrzędna](/pl-PL/podrecznik/poradniki/agenci-rownolegle/) nie może ich mieć (odrzucane z `conversation_child_target`), a okno harmonogramu nie oferuje jej jako celu. Własne działania agenta nigdy nie uruchamiają jego obserwacji. W wbudowanym harnessie polecenia `bash` działające w tle też wybudzają agenta po zakończeniu.
 
 ## Sprawdzaj i kontroluj wybudzenia
 
@@ -64,7 +64,7 @@ Administratorzy konfigurują domyślne ustawienia w **Ustawienia → Obszar robo
 ## Powiązane poradniki
 
 - [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
-- [Uruchamiaj agentów równolegle i wspólnie](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 - [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
 
 ## Powiązane koncepcje

@@ -2,7 +2,7 @@
 title: Pipeline adımları ve alan olayları
 description: Adım türleri, düğüm kitaplığı, 34 gövde anahtarı, çalıştırma durumları, yapılandırma alanları, tetikleyici olayları ve yük değişkenleri.
 slug: tr-TR/kilavuz/referans/pipeline-adimlari
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Adım türleri (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Bir yönlendirme anahtarı döndürür; yalnızca eşleşen giden `routeKey` kenarını tetikler, diğerlerini atlar |
 | `forEach` | `listen` gibi zamanlanır; `flow.forEach` birleştirilmiş öğe istemleriyle tek seferde gönderir |
 | `terminal` | Tamamlanma bekçisi (düzenleyici tarafından otomatik eklenir) |
+| `resource` | Diğer adımların okuduğu bir tanım (Ajan düğümü). Hiçbir zaman zamanlanmaz, tetikleyicisi yoktur ve adım çalıştırma satırı yoktur |
 
 ## Düğüm kitaplığı
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR yorumu gönder | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | İnceleyici / Özel / Birleştir | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Bir hedef için çalış | `listen` | `goal.pursue` |
+| `agent.definition` | Ajan | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Alana gönder / Bildirim gönder | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Yönlendiriciler (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Ekip dağıtımı | `listen` | `team.dispatch` |
 | `human.gate` | Onay kapısı | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Her biri için / Alt pipeline çağır | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Çalışma ağaçlarını temizle | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Temel adım gövde yapılandırmaları
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Host işletim sistemi sandbox'ında çalışır (`<cc_root>/pipelines/<runId>/`); `repo_full_name` ayarlıysa salt okunur `GH_TOKEN`; `<stepId>_runDir` yazar.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id` yayımlar.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. `submit_output` çıktısını toplar; çözümlenmemiş `{{key}}` olduğunda başarısız olur.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. 24 saatlik askıya alma zaman aşımından muaftır.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id` yayımlar.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Tek çıkış portu üzerinden, ajan çalıştıran düğümlerin ajan girdisine bağlanır; akışa hiçbir zaman bağlanmaz.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. `submit_output` çıktısını toplar; çözümlenmemiş `{{key}}` olduğunda başarısız olur.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. 24 saatlik askıya alma zaman aşımından muaftır.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) ya da `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** `repo_full_name`, `pr_number` (yalnızca tetikleyici yükü), `consolidated_findings` veya `extras.message` okur (`@`-anmaları etkisizleştirilir).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (varsayılan `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (tek birleştirilmiş gönderim).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (varsayılan `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (tek birleştirilmiş gönderim).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (kendini özyinelemeli çağırma yok).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** bayat çalışma ağaçlarını temizler (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` veya tarama), yedekleri alır ve eski yedekleri budar (`extras.retentionDays`, varsayılan 30), tree-sitter dizinini oluşturur, beceri taraması yapar.
-- **İç gövdeler:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **İç gövdeler:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Çalıştırma ve adım durumları, sonuçlar ve yapılandırma
 
-- **Durumlar:** `Pending`, `Queued` (eşzamanlılık sınırı), `Running`, `Suspended` (orkestrasyon onayları ve hedefler hariç 24 saat sınırı), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Durumlar:** `Pending`, `Queued` (eşzamanlılık sınırı), `Running`, `Suspended` (hedefler hariç 24 saat sınırı), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult` fabrikaları:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (sırayla, bağlı Ajan düğümlerinin kimlikleri), `agent` (satır içi `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Ajan çözümlemesi:** ajan çalıştıran bir düğüm en az bir bağlı Ajan düğümüne ya da satır içi bir `agent` değerine ihtiyaç duyar (`agentMissing`); bir referans bir Ajan düğümünü adlandırmalıdır (`agentRefInvalid`). Talimatlar, bağlantı sırasına göre bağlı istemler ve ardından satır içi olan istemdir; beceriler bunların birleşimidir (hiçbiri ayarlanmazsa her beceri sunulur); model ve efor satır içi olanlardır, yoksa bunları ayarlayan ilk bağlı düğümünkiler, yoksa çalışma alanının varsayılanı.
 
 ## Tetikleyici alan olayları (24)
 
@@ -63,7 +65,7 @@ Tüm çalıştırmalar `workspace_id`, `pipeline_run_id`, `step_id` ve `requeste
 | **PR'lar** | Harici PR açıldı | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR yayımlandı | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR durumu değişti *(filtrelenebilir)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR birleştirildi | `PrMerged` | `pr_id`, `agent_id` |
+| | PR birleştirildi | `PrMerged` | `pr_id` |
 | | PR ucu değişti | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | İnceleme eskidi | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Biletler** | Bilet oluşturuldu | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Tüm çalıştırmalar `workspace_id`, `pipeline_run_id`, `step_id` ve `requeste
 ## Ayrıca bkz.
 
 - [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
-- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)
-- [Ajan yapılandırması ve bilet yaşam döngüsü](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/)
+- [Biletler, pipeline'lar ve alt sohbetler](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Çalıştırma ayarları, alt sohbetler ve bilet yaşam döngüsü](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/)

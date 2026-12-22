@@ -1,71 +1,94 @@
 ---
-title: Kjør agenter parallelt og sammen
-description: Unngå filkollisjoner med egne områder, la agenter spørre og delegere til hverandre, eller styr bakgrunnsarbeidere med /vibe.
+title: Arbeid med underordnede samtaler og parallelle områder
+description: Del opp arbeid på tvers av områder, la en samtales agent starte underordnede samtaler, følg meldingene og rapportene deres, skriv i dem, og stopp eller lukk dem.
 slug: nb-NO/handbok/slik-gjor-du/parallelle-agenter
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Fordi hvert område får sin egen isolerte kopi og grein av repoene dine, er **området isolasjonsenheten**, ikke agenten.
-
-- **Ulike områder** = separate utsjekkinger og grener (trygt for parallelle endringer).
-- **Samme område** = delt utsjekking og gren (godt for samarbeid, f.eks. at én redigerer mens en annen gjennomgår; samtidige skrivinger til samme fil overskriver hverandre).
+Hvert område får sin egen kopi og gren av repositoriene dine, så **området er isolasjonsenheten**. Innenfor ett område kan en samtales agent gi deler av en oppgave til **underordnede samtaler** som kjører ved siden av den, på samme utsjekking. En underordnet samtale er en vanlig samtale med sin egen agent, oppgave, modell og historikk; den vises nestet under samtalen som startet den.
 
 ## Velg riktig mønster
 
 | Mål | Bruk |
 | --- | --- |
 | Uavhengige kodeoppgaver samtidig | **Egne områder**, ett per oppgave |
-| To agenter som diskuterer eller redigerer, pluss én som gjennomgår én endring | **Ett område**, med `@`-nevning av begge |
-| Én agent som styrer flere parallelle deloppgaver | **Vibe-modus** (`/vibe`) |
-| Fast fan-out-arbeidsflyt (f.eks. PR-gjennomgang) | En [pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) eller [orkestrering](/nb-NO/handbok/slik-gjor-du/plan-studio/) |
+| Én oppgave med deler som kan kjøre side om side (research, redigeringer per pakke, en annen vurdering) | **Underordnede samtaler**, startet av én samtales agent |
+| To emner på samme utsjekking | **To samtaler** i ett område (samtidige skrivinger til samme fil overskriver hverandre) |
+| En agent som bare deler opp arbeid og følger det | En samtale i modusen **Orkestrer** |
+| En fast fan-out du kjører om og om igjen | En [pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) |
 
-Følg alt som kjører i arbeidsområdet under **Observabilitet → Live**, der du kan inspisere transkripsjoner og stoppe enkeltkjøringer.
+Kollisjoner på tvers av områder viser seg som vanlige Git-sammenslåingskonflikter når den andre pull requesten slås sammen. Sjekk hva en endring berører med [kodegrafen](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/#søk-i-kode-med-kodegrafen) før du deler den opp.
 
-### Unngå sammenslåingskonflikter
+## Be om underordnede samtaler
 
-Gi hver agent et eget modul- eller filomfang, og sjekk avhengigheter i [kodegrafen](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/#søk-i-kode-med-kodegrafen) først. Kollisjoner på tvers av områder vises som vanlige Git-sammenslåingskonflikter når du slår sammen den andre PR-en.
+Si hvordan arbeidet skal deles opp, og agenten kaller `spawn_agent` én gang per del:
 
-## La agenter spørre og delegere til hverandre
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenter trenger ikke å spørre gjentatte ganger eller sitte inaktive og vente på kolleger. Når en agent trenger hjelp, kaller den:
+Hver underordnede samtale får:
 
-- **`ask_agent`:** venter på svar (standard 600 s, maks 1 800 s) eller kjører **i bakgrunnen**. Når den er ferdig (eller har mislyktes eller utløpt etter 24 timer), vekkes spørreren én gang med resultatet.
-- **`consult_agent`:** legger den best matchende spesialisten etter ferdigheter til området og sender et kort oppdrag.
-- **`request_peer_review`:** ber om en ekstra vurdering av et funn fra gjennomgangen.
-- **`send_to_agent`:** sender en melding i én retning.
-- **`delegate_task`:** oppretter en sporet barnesak tildelt en annen agent og vekker delegeringsagenten når den er avgjort.
-- **`agent_activity`:** undersøker hva en annen agent gjør uten å vekke den.
+- en **tittel** (`Scout the callers`, `Migrate billing`), unik blant de underordnede av samme samtale;
+- sin **oppgave**, skrevet av agenten som startet den, slik at den underordnede samtalen ikke trenger noe annet for å begynne;
+- en **modell** og **resonneringsinnsats**, lik overordnet samtales, med mindre agenten oppgir en annen (`list_models` viser hva arbeidsområdet kan kjøre);
+- ferdighetene agenten velger, og eventuelt **skrivebeskyttede** verktøy.
 
-Se og avbryt ventende spørsmål i samtalens seksjon **Generelt → Spørsmål** (**Avbryt spørsmål** hindrer at spørreren vekkes; det stopper ikke responderens kjøring).
+En underordnet samtale arbeider på samme utsjekking og gren som sin overordnede, handler for samme person og har aldri flere verktøy enn sin overordnede. Gi hver sine egne filer, eller gjør den skrivebeskyttet, slik at de ikke overskriver hverandre.
 
-**Grenser håndhevet av serveren:**
+I modusen **Orkestrer** redigerer agenten ikke noe selv: den deler arbeidet opp i underordnede samtaler, følger dem og rapporterer tilbake til deg. De underordnede samtalene redigerer som vanlig.
+
+## Følg arbeidet
+
+- **I sidepanelet:** underordnede samtaler vises under sin overordnede, innrykket, hver med en spinner mens den kjører og sin egen teller for uleste meldinger. En stoppet underordnet samtale er dimmet. Brett sammen en samtale for å skjule dens underordnede; en sammenbrettet samtale viser hvor mange av dem som kjører.
+- **I den overordnede samtalens feed:** meldinger mellom de to vises som kompakte rader (fra, til, og en type: **Spørsmål**, **Svar**, **Fremdrift** eller **Rapport**), navngitt etter samtalens tittel. Klikk på tittelen i den andre enden for å åpne den.
+- **I seksjonen Agenter** på panelet **Generelt** for en samtale: samtalens egen agent, deretter dens direkte underordnede med tilstand (kjører, i kø, venter, holdt, inaktiv eller stoppet), modell, resonneringsinnsats og oppgave. Fanehodet til en underordnet viser samme tilstand og hvorfor den venter. På telefonen lister fremdriftsvisningen for samtalen dem på samme måte. Klikk på en underordnet for å åpne den i sin egen fane.
+- **På [Kjøringer-siden](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#finn-en-kjøring):** hver kjøring merkes med samtalens sti, for eksempel `Release prep › Scout the callers`. Filtrer for å se de underordnede av én samtale.
+
+Når en underordnet samtales agent er ferdig med arbeidet overordnet samtalen ga den, sendes det endelige svaret til overordnet samtale som en **Rapport**, og vekker overordnet samtales agent. En underordnet samtale sender sine spørsmål til sin overordnede.
+
+En melding til en underordnet regnes som levert først når en av dens kjøringer tar den imot. Inntil da viser den hvorfor:
+
+- **I kø:** dens overordnede kjører allerede fire underordnede; den starter når en av dem er ferdig.
+- **Venter:** dens kjøring venter på noe som fjernes av seg selv eller utløper, for eksempel arbeidsområdets budsjett, at en person tar over arbeidstreet, eller en hastighetsgrense. Årsaken vises under tilstanden.
+- **Holdt:** en person stoppet den, og ingenting kjører før noen skriver i den eller fortsetter arbeidet den har holdt.
+
+Hvis en underordnets første kjøring, eller en melding til den, ender uten kjøring (den utløp, eller den ble avvist), forblir den underordnede inaktiv, og den overordnede får en rapport som sier at den ikke startet eller ikke leste meldingen.
+
+## Skriv i en underordnet samtale
+
+En underordnet samtale åpnes som en vanlig chatfane. Hodet viser den overordnede samtalens tittel (klikk på den for å åpne overordnet), den underordnedes oppgave festet øverst, og **Lukk**. Du kan skrive i den, prøve en mislykket tur på nytt, endre modellen og gi den nytt navn. Den er alltid i Agent-modus. En kjøring du starter i en underordnet samtale, sender ingen rapport til overordnet samtale: du snakker med den underordnede.
+
+## Stopp eller lukk en underordnet samtale
+
+- **Stopp kjøringen:** klikk **Stopp** på raden i seksjonen **Agenter**, eller stoppknappen i fanen. Kjøringen avsluttes, og den underordnede samtalen forblir åpen; den venter til noen skriver i den.
+- **Lukk den:** klikk **Lukk** i fanens hode. Kjøringen stoppes, dens ventende vekkinger avbrytes, og den overordnede samtalen kan ikke lenger skrive til den. Skriver du i den senere, åpnes den igjen, så lenge rotsamtalen har plass til en til underordnet.
+- **Alt under en samtale:** stopp den overordnede samtalens kjøring. Kjøringene til alle underordnede som kjører eller står i kø under den, stopper også; de underordnede forblir, inaktive, med det de vet. Ingenting vekker dem igjen før du skriver i dem.
+
+En underordnet samtale arkiveres sammen med samtalen øverst i sitt tre, aldri alene. Å arkivere treet, eller dets område, stopper alle kjøringer i det (kjøringen viser **Stoppet: samtalen ble arkivert** på Kjøringer-siden, ikke som en feil).
+
+## Grenser
+
+Serveren håndhever disse:
 
 | Grense | Verdi |
 | --- | --- |
-| Maks kjededybde for spørsmål og delegeringer | 3 |
-| Ventende spørsmål per spørrende agent / målagent | 10 / 20 |
-| Meldinger mellom et hvilket som helst par agenter | 10 per minutt |
-
-Delegering blokkerer også sykluser og gir aldri mer autonomi eller budsjett enn den delegerende agenten har.
-
-## Styr bakgrunnsarbeidere (`/vibe`)
-
-I **vibe-modus** (bare innebygd adapter) blir samtalens agent en **direktør** med skrivebeskyttede verktøy pluss fem arbeiderverb. Den skriver oppdrag og verifiserer endrede filer, mens opptil **8 bakgrunnsarbeidere** gjør redigeringen.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Arbeidere starter uten samtalehistorikk, så gode oppdrag navngir eksakte filer, kommandoer og hva «ferdig» betyr. Arbeidere avsluttes når kjøringen avsluttes, og de følger de samme retningslinjene og godkjenningsforespørslene. For sekvensielle steg som avhenger av hverandre, bruk en [pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) eller [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/) i stedet.
+| Nøsting | En samtale starter underordnede; et underordnet kan starte underordnede én gang til, ikke dypere |
+| Åpne underordnede samtaler | 8 per tre som ikke er lukket |
+| Kjører samtidig | 4 per overordnet; resten står i kø |
+| Meldingslengde | 16 384 tegn |
+| Meldinger mellom to samtaler | 10 per minutt |
+| Meldinger i et tre | 100 mellom en persons melding i en av samtalene og den neste |
 
 ## Relaterte guider
 
+- [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)
 - [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
 - [Tidsplaner og hendelsesbaserte vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)
 - [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 
 ## Relaterte konsepter
 
 - [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
-- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
+- [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/)

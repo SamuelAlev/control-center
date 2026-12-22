@@ -5,7 +5,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/seed_spaces.dart';
 import 'helpers/test_database.dart';
 
@@ -310,15 +310,13 @@ void main() {
       expect(second.contentMarkdown, 'two');
     });
 
-    test('an autonomy dial is one row per agent and space', () async {
+    test('an autonomy dial is one row per space', () async {
       await seedSpace(db, 's');
-      await seedAgent(db, 'a');
       for (final (id, level) in [('d1', 'proposeOnly'), ('d2', 'actFreely')]) {
         await db.spaceExtrasDao.setAutonomy(
           id: id,
           workspaceId: db.workspaceId,
           spaceId: 's',
-          agentId: 'a',
           autonomyLevel: level,
         );
       }
@@ -398,21 +396,21 @@ void main() {
       expect(edges.map((e) => (e.id, e.weight)), [('e1', 0.9)]);
     });
 
-    test("an agent's working memory is one row", () async {
-      await seedAgent(db, 'a');
+    test("a conversation's working memory is one row", () async {
+      await seedConversation(db, 'c');
       for (final (id, text) in [('w1', 'first'), ('w2', 'second')]) {
         await db.agentWorkingMemoryDao.upsert(
           AgentWorkingMemoryTableCompanion.insert(
             id: id,
             workspaceId: db.workspaceId,
-            agentId: 'a',
+            conversationId: 'c',
             content: Value(text),
           ),
         );
       }
-      final row = await db.agentWorkingMemoryDao.getByAgent(
+      final row = await db.agentWorkingMemoryDao.getByConversation(
         db.workspaceId,
-        'a',
+        'c',
       );
       expect((row!.id, row.content), ('w1', 'second'));
     });

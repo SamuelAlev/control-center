@@ -2,7 +2,7 @@
 title: Tillatelsesregler og sandkassepolicyer
 description: Sett tillat-, spør først- eller nekt-regler for agenthandlinger, bruk policymaler, test reglene og sjekk OS-sandkassen på serveren din.
 slug: nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center håndhever to uavhengige lag: **tillatelsesregler** (tillat-, spør først- og nekt-regler som sjekkes på serversiden ved hvert verktøykall) og **OS-sandkassen** (Seatbelt på macOS, bubblewrap på Linux/WSL2) som konfigureres ved serveroppstart.
@@ -11,16 +11,20 @@ Control Center håndhever to uavhengige lag: **tillatelsesregler** (tillat-, sp�
 
 Krever `admin`-rollen. Åpne **Innstillinger → Arbeidsområde → Agenttillatelser**:
 
-1. Velg et omfang: **Arbeidsområde**, **Agent** eller **Område**. Smalere omfang vinner (**Område > Agent > Arbeidsområde > Modusforvalg > Standard**).
+1. Velg et omfang: **Arbeidsområde** eller **Område**. Smalere omfang vinner (**Område > Arbeidsområde > Modusforvalg > Standard**).
 2. Sett hver handling til **Tillat**, **Spør først** eller **Nekt** (klikk **Tilbakestill til arvet** for å fjerne en overstyring). Ubesvarte **Spør først**-forespørsler avslås automatisk.
    - *Spør alltid:* **Slette områder, pipelines og kjøringer** og **Endre pipelines, utløsere og tidsplaner** tilbyr aldri **Tillat**.
 3. **Maler:** under **Policymal** bruker du **Streng**, **Balansert** eller **Tillatende** (alle nekter pushing til `main`, `master`, `release/*` og `production`). Bruk **Kopier policy** / **Lim inn policy** for å kopiere mellom arbeidsområder.
-4. **«Hva om?»-proben:** test en handling med eventuell kommando (f.eks. `git push origin main`), agent, område og modus for å se den nøyaktige avgjørelsen og regelen som vant.
+4. **«Hva om?»-proben:** test en handling med eventuell kommando (f.eks. `git push origin main`), område og modus for å se den nøyaktige avgjørelsen og regelen som vant.
 
 ### Stående godkjenninger og autonomivriden
 
 - **Stående godkjenninger (`Approve for 8 hours`):** gjelder for området og målet (f.eks. `feature/**`-grener). Se dem gjennom eller **Tilbakekall** dem under handlingens rad under **Agenttillatelser → Område**. De overstyrer aldri en **Nekt**.
-- **Autonomivriden:** i områdets **Administrer deltakere** setter du hver agent til **Standard** (= Handle med godkjenning), **Bare foreslå** (avslår handlinger som krever godkjenning), **Handle med godkjenning** eller **Handle fritt** (hopper over standardforespørsler; eksplisitte **Spør først**-regler spør fortsatt).
+- **Autonomivriden:** i områdets **Administrer deltakere** setter du områdets agenter til **Standard** (= Handle med godkjenning), **Bare foreslå** (avslår handlinger som krever godkjenning), **Handle med godkjenning** eller **Handle fritt** (hopper over standardforespørsler; eksplisitte regler med **Spør først** spør fortsatt).
+
+### Underordnede samtaler
+
+Å starte en [underordnet samtale](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/) (`spawn_agent`) er en handling for **Starte kjøringer i andre områder og pipelines** (`runStart`), så som standard blir personen kjøringen handler for spurt før hver enkelt. En kjøring som ikke handler for noen (pipeline-automatisering, en bot-gjennomgang av en pull request), kan ikke starte underordnede samtaler. For å la agenter starte dem uten å spørre, setter du handlingen til **Tillat** for arbeidsområdet eller et område. I modusen **Orkestrer** er det modusens eget arbeid å starte og følge underordnede samtaler, og det spørres ikke om.
 
 *Merk:* **Bruk nettverket** sjekkes ved kjøringsstart — **Nekt** slår av sandkassens nettverk. Claude Codes filavlesninger omgår hooks (begrenset bare av OS-sandkassen).
 
@@ -47,7 +51,7 @@ På macOS spør kjøring av binærfiler fra hjemmemapper utenfor verktøykjeder 
 
 ## Relaterte guider
 
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 - [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 - [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
 

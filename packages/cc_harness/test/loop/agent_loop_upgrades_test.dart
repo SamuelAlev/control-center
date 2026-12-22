@@ -94,9 +94,8 @@ class _Meter {
   int peak = 0;
 }
 
-/// Mimics the `task` tool: read-tier, self-guarding, explicitly parallel-safe.
-/// Self-guarding alone used to exclude it from the loop's parallel batch, which
-/// serialized a subagent fan-out the model had asked to run at once.
+/// A read-tier, self-guarding tool that opts back into parallel runs: the
+/// loop must batch its sibling calls instead of serializing them.
 class _SpawnTool extends HarnessTool {
   _SpawnTool(this._name, this._meter);
   final String _name;
@@ -106,7 +105,7 @@ class _SpawnTool extends HarnessTool {
   @override
   String get name => _name;
   @override
-  String get description => 'spawns a subagent';
+  String get description => 'starts parallel work';
   @override
   Map<String, dynamic> get inputSchema => {'type': 'object'};
   @override

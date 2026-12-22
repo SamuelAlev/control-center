@@ -25,7 +25,7 @@ void main() {
   /// Caller is responsible for calling [writer.close()].
   Future<RunLogWriter> openWriter({
     String cliName = 'test-cli',
-    String? agentId,
+    String? label,
     Set<String>? coalesceableLogTypes,
     Duration logCoalesceWindow = const Duration(milliseconds: 50),
     int logCoalesceMaxChars = 4000,
@@ -37,7 +37,7 @@ void main() {
     );
     await writer.open(
       agentDirHostPath: agentDir,
-      agentId: agentId,
+      label: label,
       cliName: cliName,
     );
     return writer;
@@ -68,7 +68,7 @@ void main() {
       test('creates runs directory and log file', () async {
         expect(Directory(agentDir).existsSync(), isFalse);
 
-        final writer = await openWriter(agentId: 'a1');
+        final writer = await openWriter(label: 'a1');
         final lines = await closeAndRead(writer);
 
         expect(Directory('$agentDir/runs').existsSync(), isTrue);
@@ -76,12 +76,12 @@ void main() {
       }, timeout: const Timeout.factor(2));
 
       test('start event contains metadata', () async {
-        final writer = await openWriter(agentId: 'a1', cliName: 'test-cli');
+        final writer = await openWriter(label: 'a1', cliName: 'test-cli');
         final lines = await closeAndRead(writer);
         final start = lines.first;
 
         expect(start['type'], 'start');
-        expect(start['agentId'], 'a1');
+        expect(start['label'], 'a1');
         expect(start['cliName'], 'test-cli');
         expect(start['runId'], contains('a1'));
         expect(start['ts'], isNotNull);
@@ -90,14 +90,14 @@ void main() {
         expect(start.containsKey('capabilities'), isFalse);
       }, timeout: const Timeout.factor(2));
 
-      test('runId includes agentId when provided', () async {
-        final writer = await openWriter(agentId: 'myAgent');
+      test('runId includes the label when provided', () async {
+        final writer = await openWriter(label: 'scout');
         final lines = await closeAndRead(writer);
         final runId = lines.first['runId'] as String;
-        expect(runId, endsWith('-myAgent'));
+        expect(runId, endsWith('-scout'));
       }, timeout: const Timeout.factor(2));
 
-      test('runId defaults to "agent" when no agentId', () async {
+      test('runId defaults to "agent" when no label', () async {
         final writer = await openWriter();
         final lines = await closeAndRead(writer);
         final runId = lines.first['runId'] as String;
@@ -296,7 +296,7 @@ void main() {
     group('full lifecycle', () {
       test('writes complete log from open to close', () async {
         final writer = await openWriter(
-          agentId: 'lifecycle-test',
+          label: 'lifecycle-test',
           cliName: 'claude',
           logCoalesceWindow: const Duration(seconds: 10),
         );
@@ -315,7 +315,7 @@ void main() {
         expect(lines.length, 6);
 
         expect(lines[0]['type'], 'start');
-        expect(lines[0]['agentId'], 'lifecycle-test');
+        expect(lines[0]['label'], 'lifecycle-test');
         expect(lines[0]['cliName'], 'claude');
 
         expect(lines[1]['eventType'], 'thinking');
@@ -365,7 +365,7 @@ void main() {
       });
 
       test('is set after open', () async {
-        final writer = await openWriter(agentId: 'a1');
+        final writer = await openWriter(label: 'a1');
         expect(writer.logPath, isNotNull);
         expect(writer.logPath, contains('.ndjson'));
         await writer.close();
@@ -453,7 +453,7 @@ void main() {
 
     group('extended start event metadata', () {
       test('workspaceId, conversationId, ticketId in start event', () async {
-        final writer = await openWriter(agentId: 'a1', cliName: 'test-cli');
+        final writer = await openWriter(label: 'a1', cliName: 'test-cli');
         // Re-open with extended metadata.
         await writer.close();
 
@@ -461,7 +461,6 @@ void main() {
         await writer2.open(
           agentDirHostPath: agentDir,
           cliName: 'test-cli',
-          agentId: 'a1',
           workspaceId: 'ws-42',
           conversationId: 'conv-7',
           ticketId: 'tkt-99',
@@ -478,7 +477,6 @@ void main() {
         await writer.open(
           agentDirHostPath: agentDir,
           cliName: 'test-cli',
-          agentId: 'a1',
           modelId: 'gpt-5',
         );
         final lines = await closeAndRead(writer);

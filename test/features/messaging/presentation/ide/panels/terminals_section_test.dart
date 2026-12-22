@@ -63,7 +63,6 @@ AgentShellProcess _command(int pid, String command) => AgentShellProcess(
   outputId: 'output-$pid',
   workspaceId: 'ws-1',
   spaceId: 's-1',
-  agentId: 'engineer',
   command: command,
   startedAt: DateTime.now().subtract(const Duration(minutes: 4)),
   origin: AgentShellOrigin.cli,

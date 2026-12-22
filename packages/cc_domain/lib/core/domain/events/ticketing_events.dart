@@ -122,9 +122,7 @@ class TicketAssigned implements DomainEvent {
     required this.ticketTitle,
     this.ticketBody,
     this.ticketUrl,
-    this.assignedAgentId,
-    this.assigneeType = 'agent',
-    this.assignedTeamId,
+    this.assignedUserId,
     required this.assigningRunId,
     required this.workspaceId,
     required this.occurredAt,
@@ -142,20 +140,11 @@ class TicketAssigned implements DomainEvent {
   /// Web URL of the ticket, if remote.
   final String? ticketUrl;
 
-  /// Principal the ticket was assigned to, if any (agent id or user id, per
-  /// [assigneeType]).
-  final String? assignedAgentId;
-
-  /// Which kind of principal [assignedAgentId] names: `agent` or `user`.
-  final String assigneeType;
-
-  /// Team the ticket was assigned to, if any.
-  final String? assignedTeamId;
+  /// The person the ticket was assigned to, if any.
+  final String? assignedUserId;
 
   /// The agent run whose tool call made this assignment (an attested
-  /// `assign_ticket` call); null for a person's and for any other. A run the
-  /// assignment starts directly (the team leader's) records it as its
-  /// `startedByRunId`.
+  /// `assign_ticket` call); null for a person's and for any other.
   final String? assigningRunId;
 
   /// Workspace owning the ticket — the scope every listener reads it back in.
@@ -164,14 +153,14 @@ class TicketAssigned implements DomainEvent {
   final DateTime occurredAt;
 }
 
-/// Fired when a ticket is reassigned from one agent to another.
+/// Fired when a ticket is reassigned from one person to another.
 class TicketReassigned implements DomainEvent {
   /// Creates a [TicketReassigned].
   const TicketReassigned({
     required this.ticketId,
     required this.workspaceId,
-    this.fromAgentId,
-    this.toAgentId,
+    this.fromUserId,
+    this.toUserId,
     required this.occurredAt,
   });
 
@@ -182,10 +171,10 @@ class TicketReassigned implements DomainEvent {
   final String workspaceId;
 
   /// Previous assignee, if any.
-  final String? fromAgentId;
+  final String? fromUserId;
 
   /// New assignee, if any.
-  final String? toAgentId;
+  final String? toUserId;
   @override
   final DateTime occurredAt;
 }

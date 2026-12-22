@@ -13,12 +13,13 @@ import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_commit_attribution.dart'
     show agentCommitAttributionInstruction;
-import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/llm_call_purpose.dart'
     as domain_purpose;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
@@ -51,9 +52,6 @@ import 'package:cc_domain/features/guardrails/domain/value_objects/action_decisi
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_request.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
     show McpServerGrant;
-import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
-import 'package:cc_domain/features/mcp/domain/value_objects/tool_taxonomy.dart'
-    show groupToolsByCategory;
 import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_domain/features/model_routing/domain/entities/model_info.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
@@ -72,7 +70,6 @@ import 'package:cc_harness/tools.dart';
 import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/src/blobs/blob_store.dart';
 import 'package:cc_infra/src/code_mode/run_script_origins.dart';
-import 'package:cc_infra/src/code_mode/run_script_past.dart';
 import 'package:cc_infra/src/dispatch/acp/acp_client.dart';
 import 'package:cc_infra/src/dispatch/agent_environment_gateway.dart';
 import 'package:cc_infra/src/dispatch/agent_hook_folder.dart';
@@ -94,8 +91,8 @@ import 'package:cc_infra/src/dispatch/run_cost_tally.dart';
 import 'package:cc_infra/src/dispatch/run_private_output_store.dart';
 import 'package:cc_infra/src/dispatch/server_turn_hooks.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
-import 'package:cc_infra/src/dispatch/subagent_pilot_gate.dart';
 import 'package:cc_infra/src/eval/eval_kernel.dart';
+import 'package:cc_infra/src/harness/file_transcript_store.dart';
 import 'package:cc_infra/src/harness/harness_run_accounting.dart';
 import 'package:cc_infra/src/harness/harness_run_factory.dart';
 import 'package:cc_infra/src/harness/harness_system_prompt.dart';
@@ -104,6 +101,7 @@ import 'package:cc_infra/src/harness/harness_tool_surface.dart';
 import 'package:cc_infra/src/harness/repl_tool.dart';
 import 'package:cc_infra/src/harness/script_approval_check.dart'
     show scriptApprovalDenial;
+import 'package:cc_infra/src/harness/skill_selection.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/lsp/diagnostics_ledger.dart';
 import 'package:cc_infra/src/media/media_read_scope.dart';
@@ -135,9 +133,11 @@ part 'dispatch_session_acp.dart';
 part 'dispatch_session_claude_cli.dart';
 part 'dispatch_session_claude_control.dart';
 part 'dispatch_session_claude_credentials.dart';
+part 'dispatch_session_commands.dart';
 part 'dispatch_session_environment.dart';
 part 'dispatch_session_gateway.dart';
 part 'dispatch_session_harness.dart';
+part 'dispatch_session_history.dart';
 part 'dispatch_session_overlay_layout.dart';
 part 'dispatch_session_park.dart';
 part 'dispatch_session_repo_grants.dart';
@@ -146,7 +146,6 @@ part 'dispatch_session_run_end.dart';
 part 'dispatch_session_run_log.dart';
 part 'dispatch_session_sandbox.dart';
 part 'dispatch_session_scripts.dart';
-part 'dispatch_session_subagent.dart';
 
 /// The most one goal segment may spend, in micro-dollars (5 USD): the goal
 /// supervisor caps every segment's [DispatchSession.costCapMicros] at it.
@@ -167,26 +166,18 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     this.promptParts,
     this.claudeResumeReset = false,
     required this.freshHistory,
-    required this.readOnly,
     DateTime? runStartedAt,
     this.promptImageRefs = const [],
     required this.agentDirHostPath,
-    required this.modelId,
     required this.callerEnv,
-    required this.agentId,
-    required this.workspaceId,
-    required this.conversationId,
+    required this.actor,
     this.spaceId,
     required this.runLogId,
     required this.mode,
-    this.agentName,
     this.requestedByUserId,
     this.ticketId,
     this.wakeContext,
-    this.silenceTimeoutMinutes,
-    this.effortLevel,
-    this.contextWindowTokens,
-    this.agentConfigDir,
+    this.skillsDir,
     this.adapterArgsOverride = const [],
     this.adapterEnvOverride = const {},
     this.claudeConfigDir,
@@ -214,19 +205,34 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// backend is held to it ([_RunEnd]), and the run then ends `budget`.
   final int? costCapMicros;
 
-  /// Per-agent silence-timeout override in minutes. When null the per-mode
-  /// default applies.
-  final int? silenceTimeoutMinutes;
-
   /// Shared sandbox and credential dependencies.
   final SandboxDispatchDeps deps;
 
-  /// The agent's GLOBAL config dir (AGENTS.md + `.agents` source), mounted
-  /// read-only alongside the writable [agentDirHostPath] cwd so the per-agent
-  /// overlay's symlinks resolve and the agent cannot tamper with its own
-  /// config/skills at runtime. Null (e.g. oneshot / fallback) mounts only the
-  /// cwd.
-  final String? agentConfigDir;
+  /// The workspace's skills directory, which the overlay's `.agents/skills`
+  /// links point into. Mounted read-only beside the writable
+  /// [agentDirHostPath] so the links resolve and the agent cannot change a
+  /// skill at runtime. Null mounts only the cwd.
+  final String? skillsDir;
+
+  /// Who runs: one agent of one conversation, on its lane, model and effort.
+  final RunActor actor;
+
+  /// What the run does in its conversation.
+  @override
+  RunRole get runRole => actor.role;
+
+  /// The model the run uses, as its lane names it.
+  String get modelId => actor.settings.modelId;
+
+  /// The reasoning-effort level id (e.g. 'low', 'xhigh'), or null for the
+  /// model's default. Passed to the backend's buildArgs.
+  String? get effortLevel => actor.settings.effort;
+
+  /// How lifecycle events and operator prompts name the agent: the model,
+  /// marked for a checker.
+  String get agentLabel => actor.isChecker
+      ? '${actor.settings.modelId} · checker'
+      : actor.settings.modelId;
 
   /// Resolves a sandbox handle for the session.
   final Future<SandboxHandle> Function({
@@ -299,18 +305,8 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// Host-side path to the agent's working directory.
   final String agentDirHostPath;
 
-  /// Optional model identifier to pass to the CLI.
-  final String? modelId;
-
   /// Environment variables from the calling context.
   final Map<String, String> callerEnv;
-
-  /// Optional agent identifier for capability lookup.
-  @override
-  final String? agentId;
-
-  /// The agent's display name for lifecycle events and operator prompts.
-  final String? agentName;
 
   /// The human on whose behalf this run executes. Resolves the Git author and
   /// committer, attribution preference and forge credential scope; null uses
@@ -318,13 +314,13 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   @override
   final String? requestedByUserId;
 
-  /// Optional workspace identifier.
+  /// The workspace the conversation belongs to.
   @override
-  final String? workspaceId;
+  String get workspaceId => actor.workspaceId;
 
-  /// Optional conversation identifier for scoped credential minting.
+  /// The conversation the run belongs to.
   @override
-  final String? conversationId;
+  String get conversationId => actor.conversationId;
 
   /// The space that conversation lives in. Threaded separately because a
   /// conversation owns its own uuid: it is what the MCP call scope fills
@@ -375,23 +371,13 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
 
   /// Review-mode capabilities, sandbox only; see `AgentDispatchPort.start`.
   @override
-  final bool readOnly;
+  bool get readOnly => actor.readOnly;
 
   /// Optional ticketing system ticket identifier.
   final String? ticketId;
 
   /// Optional wake context for agent resumption.
   final WakeContext? wakeContext;
-
-  /// Resolved reasoning-effort level id (e.g. 'low', 'xhigh'), from the
-  /// agent's model-driven effort. Passed to the backend's buildArgs.
-  final String? effortLevel;
-
-  /// The agent's configured context window in tokens, or null to use the
-  /// model's. The built-in harness caps its own window here; for Claude Code,
-  /// whose window comes from the `--model` id, it is only what readings are
-  /// measured against.
-  final int? contextWindowTokens;
 
   /// Per-adapter argv appended after the backend's own args (e.g. YOLO /
   /// skip-permissions flags).
@@ -440,13 +426,11 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// account pools.
   ///
   /// Given every credential the store holds for the provider, it returns them
-  /// in the order this dispatch should spend them: the workspace's (or the
-  /// agent's) attached set, in its configured order, with the round-robin
+  /// in the order this dispatch should spend them: the workspace's attached set, in its configured order, with the round-robin
   /// position and any cooling-off keys already applied. Null leaves the chain
   /// exactly as it was before pools existed.
   final Future<AccountPoolOrder> Function({
-    String? workspaceId,
-    String? agentId,
+    required String workspaceId,
     required String providerId,
     required List<String> credentialIds,
   })?
@@ -581,15 +565,10 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     Mode.orchestrate: 15,
   };
 
-  /// The effective silence threshold: per-agent override → per-mode default
-  /// → 15 minutes.
-  Duration get silenceThreshold {
-    final override = silenceTimeoutMinutes;
-    if (override != null && override >= 1) {
-      return Duration(minutes: override);
-    }
-    return Duration(minutes: _perModeSilenceMinutes[mode] ?? 15);
-  }
+  /// The effective silence threshold: the per-mode default, else 15
+  /// minutes.
+  Duration get silenceThreshold =>
+      Duration(minutes: _perModeSilenceMinutes[mode] ?? 15);
 
   final RunLogWriter _logWriter = RunLogWriter();
 
@@ -659,27 +638,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   @override
   void yieldBackgroundHold() => _yieldClaudeBackgroundHold();
 
-  /// Lets sibling subagents of one prompt shape read the cache entry the
-  /// first of them writes; see [SubagentPilotGate].
-  final SubagentPilotGate _subagentPilots = SubagentPilotGate();
-
-  /// The resident set every subagent gets, whatever its profile.
-  ///
-  /// Deliberately profile-INDEPENDENT. A child's resident block is the head of
-  /// its cache prefix, and prefixes are shared per workspace, so every child
-  /// that emits the same one reads an entry some earlier child already wrote.
-  /// Varying it per profile would fragment that into one cold prefix per
-  /// profile for no gain — the profile already decided what the child may call
-  /// before this ever runs.
-  static ToolResidencySpec _childResidency({required bool enabled}) =>
-      ToolResidencySpec(
-        enabled: enabled,
-        residentNames: {
-          ...ModeToolPolicy.directTools,
-          ...ModeToolPolicy.residentDiscovery,
-        },
-      );
-
   /// Requests a turn-boundary pause. Returns false when no pausable
   /// (built-in harness) run is live — external CLI transports have no safe
   /// boundary; callers fall back to stopping the run.
@@ -718,9 +676,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     );
     return true;
   }
-
-  /// Monotonic counter used to disambiguate concurrent subagent run ids.
-  int _subagentSeq = 0;
 
   /// Prefix used when constructing sandbox session identifiers.
   static const String agentSessionPrefix = 'agent-';
@@ -806,7 +761,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// scope lookup), it is derived then, once.
   _OverlayLayout get _layout => _layoutCache ??= _OverlayLayout.resolve(
     cwd: agentDirHostPath,
-    configDir: agentConfigDir,
     spaceId: spaceId,
   );
 
@@ -828,7 +782,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     }
     final resolver = deps.protectedPathsResolver;
     final wsId = workspaceId;
-    if (resolver == null || wsId == null || wsId.isEmpty) {
+    if (resolver == null || wsId.isEmpty) {
       return _protectedPathsCache = const [];
     }
     try {
@@ -842,36 +796,31 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// The server-managed directories whose symlinks the context loaders may
   /// follow.
   ///
-  /// Everything the overlay offers is a symlink — its `AGENTS.md` points at the
-  /// agent's global profile and its attached skills point into the workspace
-  /// skills dir — and a `followLinks: false` listing types a symlink as neither
-  /// a `File` nor a `Directory`. Without these roots the loaders find nothing
-  /// at all, which is why the instructions block has been empty on every
-  /// space-scoped run.
+  /// Everything the overlay offers is a symlink — its offered workspace
+  /// skills point into the workspace skills dir, its repo skills into the
+  /// worktrees — and a `followLinks: false` listing types a symlink as
+  /// neither a `File` nor a `Directory`. Without these roots the loaders find
+  /// nothing at all.
   List<String> _permittedLinkRoots() {
-    final configDir = agentConfigDir;
+    final skills = skillsDir;
     final reposDir = _reposDir;
-    return [
-      if (configDir != null && configDir.isNotEmpty) ...[
-        configDir,
-        // `syncAgentSkillLinks` links an agent's skills to `<wsRoot>/skills`,
-        // one level above the agent dir.
-        p.join(p.dirname(p.dirname(configDir)), 'skills'),
-      ],
-      ?reposDir,
-    ];
+    return [if (skills != null && skills.isNotEmpty) skills, ?reposDir];
   }
 
   /// Tracks which repo the agent is working in, and swaps the projected skills
   /// when that changes. Null when the session has no worktrees to scope to.
   ActiveRepoTracker? _repoTracker;
+
+  /// [_skillCheckouts], once resolved.
+  Map<String, String>? _skillCheckoutDirs;
   RepoSkillProjector? _repoProjector;
 
   /// Prepares repo-scoped skills for this run and projects them.
   ///
-  /// Every checked-out repo's skills are linked into the overlay, because
-  /// Claude Code's Skill tool only sees `.claude/skills` in the working
-  /// directory and will not follow `repos/` out of it. A space with one repo
+  /// The repository skills the run's selection offers (every one without a
+  /// selection) are linked into the overlay from every checked-out repo,
+  /// because Claude Code's Skill tool only sees `.claude/skills` in the
+  /// working directory and will not follow `repos/` out of it. A space with one repo
   /// is seeded as active before the first turn; with several, the first file
   /// the agent touches decides whose instructions are inlined. The links
   /// themselves do not wait for that.
@@ -915,10 +864,18 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
       reposDir: reposDir,
       knownRepos: repos.toSet(),
     );
+    // Only the repository skills the run's selection names are linked; a
+    // repository whose checkout is unknown offers none of them.
+    final checkouts = await _skillCheckouts();
     final projector = RepoSkillProjector(
       workspaceId: wsId,
       overlayDir: agentDirHostPath,
       reposDir: reposDir,
+      repoIds: {
+        for (final MapEntry(key: repoId, value: dir) in checkouts.entries)
+          p.basename(dir): repoId,
+      },
+      selection: SkillSelection(actor.skills).refs,
       scanner: scanner,
       onWarning: CcInfraLog.warning,
     );
@@ -963,26 +920,10 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     }());
   }
 
-  /// Resolves the derived MCP client config path for THIS session's cwd
-  /// (`<cwd>/.mcp.json`), or null when no resolver is wired. The resolver
-  /// (cc_server's `ServerMcpControl`) writes a fresh token-bearing config from
-  /// the live `mcp_config.json` posture on every dispatch, stamped with this
-  /// session's identity scope so the MCP server pins every tool call to this
-  /// workspace/agent/conversation.
-  Future<String?> _resolveMcpConfigPath() async {
-    final resolver = deps.mcpConfigPathResolver;
-    if (resolver == null) {
-      return null;
-    }
-    return resolver(
-      agentDirHostPath,
-      workspaceId: workspaceId,
-      agentId: agentId,
-      conversationId: conversationId,
-      spaceId: spaceId,
-      runToken: _gatewayLease?.secret,
-    );
-  }
+  /// The server-private directory holding this run's MCP client config
+  /// (its secret), once written: mounted read-only into this run's sandbox
+  /// and no other.
+  String? _mcpConfigDir;
 
   /// Starts the agent process and manages its lifecycle.
   ///
@@ -1001,9 +942,9 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
       }
       _layoutCache = _OverlayLayout.resolve(
         cwd: agentDirHostPath,
-        configDir: agentConfigDir,
         spaceId: spaceId,
       );
+      _laneChanged = await _laneChangedSinceLastRun();
       final networkEnabled = await _resolveNetworkEnabled();
 
       // The repositories the run works on. Their forge is whose address its
@@ -1028,7 +969,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
         environment: environment,
       );
 
-      final wsId = workspaceId ?? '';
+      final wsId = workspaceId;
       final sandboxSessionId = _sandboxSessionId;
 
       final backend = deps.backendRegistry.backendFor(cliName);
@@ -1097,32 +1038,12 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// This run's tool process launchers, released when it ends.
   final Map<String, ToolProcessLauncher> _toolLaunchers = {};
 
-  /// The director's background workers, when `/vibe` turned the mode on.
-  ///
-  /// Per session, and torn down with it: a background worker still editing
-  /// files after the conversation that started it has moved on is the failure
-  /// this feature must not have.
-  VibeRoster? _vibeRoster;
-
-  /// Where this run's history is persisted, or null when it is not.
-  ///
-  /// Keyed by AGENT as well as conversation: two agents in one conversation
-  /// hold two different histories — they saw different tool results and were
-  /// given different system prompts, so merging them would hand each the
-  /// other's reasoning as its own. Null for a [freshHistory] run.
-  String? get _transcriptKey {
-    final workspace = workspaceId;
-    final conversation = conversationId;
-    if (freshHistory ||
-        deps.transcriptStore == null ||
-        workspace == null ||
-        workspace.isEmpty ||
-        conversation == null ||
-        conversation.isEmpty) {
-      return null;
-    }
-    return '$workspace/$conversation#$agentId';
-  }
+  /// Whether this agent's previous run in the conversation ran on another
+  /// adapter: set once at [run]'s start. A native session (a Claude Code
+  /// session, a harness transcript) belongs to its lane, so the new lane
+  /// starts a fresh one and the run's prompt carries the conversation's
+  /// history, as on a first run.
+  bool _laneChanged = false;
 
   /// The member whose own MCP servers this run is handed: the person who
   /// started it, while still a member of its workspace
@@ -1166,8 +1087,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
       return McpServerGrant.none;
     }
   }
-
-  SubagentCatalog? _catalogMemo;
 
   /// Whether [model] on [providerId] takes image input: the catalog's answer,
   /// else what the provider's wire did with a user turn's images before the
@@ -1429,8 +1348,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
-        agentName: agentName,
+        agentName: agentLabel,
       ),
       recheck: () async =>
           _harnessAuthSatisfied(await _resolveHarnessCredential(providerId)),
@@ -1495,15 +1413,18 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   }
 
   /// Assembles the harness system prompt: base operating instructions + the
-  /// repo's AGENTS.md hierarchy (root + nested) + available skills. The agent's
-  /// persona, workspace context and task are carried in [prompt] (assembled by
-  /// the dispatch pipeline) and delivered as the user message; this is the
-  /// stable operating brief that belongs in the system prompt.
+  /// repo's AGENTS.md hierarchy (root + nested) + the skills the run's
+  /// selection offers. The conversation's instructions, the workspace
+  /// context and the task are carried in [prompt] (assembled by the dispatch
+  /// pipeline) and delivered as the user message; this is the stable
+  /// operating brief that belongs in the system prompt.
   Future<String> _harnessSystemPrompt(String wsId) async {
+    final checkouts = await _skillCheckouts();
     final parts = await const HarnessSystemPromptBuilder().build(
       workspaceId: wsId,
       workingDirectory: agentDirHostPath,
-      agentConfigDir: agentConfigDir,
+      skillPicks: SkillSelection(actor.skills).picks(checkouts),
+      skillBases: checkouts.values.toList(),
       coAuthorTrailers: _run.identity.coAuthorTrailers,
       permittedLinkRoots: _permittedLinkRoots(),
       onWarning: CcInfraLog.warning,
@@ -1588,7 +1509,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
           command: command,
           spaceId: spaceId,
           conversationId: conversationId,
-          agentId: agentId,
           mode: mode,
           actionSummary: 'spawn: $command',
           onBehalfOfUserId: requestedByUserId,
@@ -1632,71 +1552,21 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     }
   }
 
-  /// Forcefully terminates the session at a user's request: the run is
-  /// recorded as stopped, its child killed, its credentials revoked and its
-  /// stream finished.
-  Future<void> terminate() => _abortRun(
-    reason: 'terminate',
-    endReason: RunEndReason.stoppedByUser,
-    failure: kRunStoppedByUserSummary,
-    logError: kRunStoppedByUserSummary,
-    debugLine: '[sandbox] dispatch $dispatchId stopped by request',
-  );
-
-  /// The one stop sequence for a run ended from outside its process: a user
-  /// [terminate] or the silence watchdog. [failure] is the run's only
-  /// transcript error. [debugLine] stays in the run log; emitting it as an
-  /// error too rendered two error rows for one stop.
-  ///
-  /// Every step is guarded: a throw from the interrupt, the ACP teardown or
-  /// the kill used to skip the terminal event, and the watchdog's
-  /// `unawaited(_abortRun(...))` then left the run hung with nothing to end it.
-  Future<void> _abortRun({
-    required String reason,
-    required RunEndReason endReason,
-    required String failure,
-    required String logError,
-    required String debugLine,
-  }) async {
-    if (_abortStarted) {
-      return;
-    }
-    _abortStarted = true;
-    _markEndReason(endReason);
-    _cancelSilenceWatchdog();
-    // The stop's reason wins the run log over whatever the dying transport
-    // closes it with (a harness that sees the cancel exits 0).
-    _abortLogError ??= logError;
-    // Cancel the built-in harness loop and any in-flight subagent loops (they
-    // share this token) before tearing the session down. The CLI runners also
-    // read it to drop the dying process's `exited with code -15` line.
-    _cancelSource.cancel(reason);
-    // Record the stop before yielding: killing the child can complete `run()`
-    // and close the transcript while process teardown is still in progress.
-    if (!emittedDone) {
-      _failRun(failure);
-    }
-    try {
-      await _bestEffort('turn interrupt', _interruptClaudeTurn);
-      _claude.parser = null;
-      unawaited(_bestEffort('subagent close', _closeClaudeSubagents));
-      await _bestEffort('ACP teardown', _teardownAcp);
-      addEvent(DebugEvent(content: debugLine));
-      // Actually stop the agent. `_failRun` only stamps the DB row; without
-      // this the CLI kept running after the stop, ignored by everything.
-      await _bestEffort('process kill', () => _killActiveProcess(reason));
-    } finally {
-      // A script of this run ends, and its runner is gone, before the run
-      // reports itself finished.
-      await _bestEffort('script teardown', _endScripts);
-      await _bestEffort('credential release', _releaseRunCredentials);
-      // A Claude run's in-flight spend writes land before the terminal one.
-      await _bestEffort('usage write', () => _claude.costWrites);
-      // Closes the run log too: it finalizes the DEBOUNCED `lastOutputAt`
-      // write and writes the NDJSON `end` record.
-      _finish(error: logError);
-      await _finishing;
-    }
+  /// Forcefully terminates the session: the run is recorded as ended for
+  /// [endReason] (a person's stop, [RunEndReason.stoppedByUser], or its
+  /// tree's archive, [RunEndReason.archived]), its child killed, its
+  /// credentials revoked and its stream finished.
+  Future<void> terminate({required RunEndReason endReason}) {
+    final summary = endReason == RunEndReason.archived
+        ? kRunArchivedSummary
+        : kRunStoppedByUserSummary;
+    return _abortRun(
+      reason: 'terminate',
+      endReason: endReason,
+      failure: summary,
+      logError: summary,
+      debugLine: '[sandbox] dispatch $dispatchId stopped (${endReason.wire})',
+    );
   }
 
   /// Set once [_abortRun] has begun; a second stop is a no-op.
@@ -1803,20 +1673,16 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   void _startSilenceWatchdog() {
     _cancelSilenceWatchdog();
     final bus = deps.eventBus;
-    if (bus != null &&
-        workspaceId?.isNotEmpty == true &&
-        conversationId?.isNotEmpty == true &&
-        agentId?.isNotEmpty == true) {
+    if (bus != null && workspaceId.isNotEmpty && conversationId.isNotEmpty) {
       _humanWaitStartSub = bus.on<AgentAwaitingInput>().listen((event) {
         // A question that names its run pauses only that run: a concurrent
-        // run by the same agent in the same conversation keeps its watchdog.
-        // Questions from the external MCP lane carry no run id, so those
-        // fall back to the agent + conversation match.
+        // run in the same conversation keeps its watchdog. Questions from
+        // the external MCP lane carry no run id, so those fall back to the
+        // conversation match.
         final eventRun = event.runId;
         if (event.kind != AgentInputKind.question ||
             event.workspaceId != workspaceId ||
             event.conversationId != conversationId ||
-            event.agentId != agentId ||
             (eventRun != null && runLogId != null && eventRun != runLogId)) {
           return;
         }
@@ -1971,10 +1837,10 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     }
     emittedDone = true;
     _cancelSilenceWatchdog();
-    if (agentId != null) {
+    {
       deps.eventBus?.publish(
         AgentRunCompleted(
-          agentId: agentId!,
+          role: runRole,
           workspaceId: workspaceId,
           conversationId: conversationId,
           occurredAt: DateTime.now(),
@@ -1992,14 +1858,12 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
                 seq: _taskSeq++,
                 errorMessage: error,
                 workspaceId: workspaceId,
-                agentId: agentId,
                 occurredAt: DateTime.now(),
               )
             : TaskCompleted(
                 taskId: taskId,
                 seq: _taskSeq++,
                 workspaceId: workspaceId,
-                agentId: agentId,
                 occurredAt: DateTime.now(),
               ),
       );
@@ -2021,7 +1885,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
           taskId: id,
           seq: _taskSeq++,
           workspaceId: workspaceId,
-          agentId: agentId,
           occurredAt: DateTime.now(),
         ),
       );
@@ -2036,7 +1899,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     workspaceId: workspaceId,
     store: deps.blobStore,
     renderer: deps.mediaRenderer,
-    agentId: agentId,
     spaceId: spaceId,
     conversationId: conversationId,
   );
@@ -2082,7 +1944,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
           taskId: id,
           seq: _taskSeq++,
           workspaceId: workspaceId,
-          agentId: agentId,
           occurredAt: DateTime.now(),
         ),
       );
@@ -2095,7 +1956,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
             seq: _taskSeq++,
             note: 'tool: ${event.toolName}',
             workspaceId: workspaceId,
-            agentId: agentId,
             occurredAt: DateTime.now(),
           ),
         )
@@ -2119,7 +1979,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
         messageType: type,
         content: content,
         workspaceId: workspaceId,
-        agentId: agentId,
         occurredAt: DateTime.now(),
       );
 
@@ -2157,10 +2016,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     // The run log lives in this session's workspace; without one there is no
     // row (the repository refuses a workspace-less run log) to write.
     final ws = workspaceId;
-    return runLogId != null &&
-        deps.runLogRepo != null &&
-        ws != null &&
-        ws.isNotEmpty;
+    return runLogId != null && deps.runLogRepo != null && ws.isNotEmpty;
   }
 
   /// Writes the buffered `lastOutputAt`, if any, and clears the pending mark.
@@ -2172,7 +2028,6 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     if (stamp == null ||
         id == null ||
         repo == null ||
-        ws == null ||
         ws.isEmpty ||
         _lastOutputFlush != null) {
       return;
@@ -2208,7 +2063,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   Future<void> _openRunLog() async {
     await _logWriter.open(
       agentDirHostPath: agentDirHostPath,
-      agentId: agentId,
+      label: runRole.wire,
       workspaceId: workspaceId,
       conversationId: conversationId,
       ticketId: ticketId,
@@ -2247,7 +2102,7 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
     final repo = deps.runLogRepo;
     final id = runLogId;
     final ws = workspaceId;
-    if (repo == null || id == null || ws == null || ws.isEmpty) {
+    if (repo == null || id == null || ws.isEmpty) {
       return;
     }
     try {

@@ -95,7 +95,7 @@ class PipelineEngine implements PipelineEnginePort {
   /// dispatched agent that neither completes its ticket nor ends its run.
   final Duration suspendedStepTimeout;
 
-  /// Bounds concurrent body execution so wide fan-outs (forEach / teamDispatch)
+  /// Bounds concurrent body execution so wide fan-outs (forEach, parallel branches)
   /// don't dispatch unbounded work at once.
   final _Semaphore _slots;
 
@@ -162,8 +162,8 @@ class PipelineEngine implements PipelineEnginePort {
   /// [resumeChildFlow].
   ///
   /// A fan-out step dispatches N agent runs and every one of them publishes
-  /// `AgentRunSettled`; the listener asks whether they are ALL terminal, and
-  /// the last two to finish can both answer yes. Unserialized, both reach the
+  /// `AgentRunSettled` and asks for a resume; the last two to finish can
+  /// both find every run of the attempt settled. Unserialized, both reach the
   /// resume path and — with a dozen awaits between reading the step's open row
   /// and writing it completed — both harvest. An `override` node hides that;
   /// an `append` / `mergeLists` reducer does not, because the second harvest
@@ -214,6 +214,19 @@ class PipelineEngine implements PipelineEnginePort {
   /// here is doing work, not waiting on a ticket or a child run, so the
   /// liveness sweep leaves it alone.
   final Set<String> _executingStepRuns = {};
+
+  /// Step-run ids whose body has not finished with its result yet: from the
+  /// body's start until its suspension is written. A run the body
+  /// dispatched can settle in that window (stopped as archived, failed at
+  /// once); [resumeStep] then leaves the row to the body ([_resumeDeferred]),
+  /// which merges its state, writes the suspension and asks for the resume
+  /// again, so the step's outcome is the run's.
+  final Set<String> _bodyOpen = {};
+
+  /// Step-run ids of [_bodyOpen] a resume was asked for while their body
+  /// worked; the body asks for it again once its suspension is written, and
+  /// drops it when it did not suspend.
+  final Set<String> _resumeDeferred = {};
 
   /// Drives [sweepStalledSteps]; see [startLivenessSweep].
   Timer? _sweepTimer;
@@ -316,8 +329,8 @@ class PipelineEngine implements PipelineEnginePort {
 
   PipelineBudgetGate? _budgetGate;
 
-  /// Registers the gate checked before each step is dispatched (the
-  /// orchestration cap). Once; a second registration throws [StateError].
+  /// Registers the gate checked before each step is dispatched (the run's
+  /// cost cap). Once; a second registration throws [StateError].
   void registerBudgetGate(PipelineBudgetGate gate) {
     if (_budgetGate != null) {
       throw StateError('A budget gate is already registered');
@@ -384,12 +397,14 @@ class PipelineEngine implements PipelineEnginePort {
   }
 
   /// Resumes a suspended step by marking it completed and evaluating
-  /// downstream listeners. Called by `TaskResumeListener` once all tasks
-  /// associated with the step have reached terminal state.
+  /// downstream listeners. Asked by `PipelineStepResumeListener` whenever one
+  /// of the step's agent runs settles, and by the step's body for a resume
+  /// it held ([_resumeDeferred]).
   ///
-  /// Before marking the step complete, harvests the sibling tasks' output
-  /// payloads and merges them into pipeline state under the step's
-  /// configured `outputKey` so downstream nodes can read the result.
+  /// Does nothing while a run of the step's current attempt is still
+  /// working: that run's own settlement asks again. Otherwise harvests the
+  /// attempt's output payloads and merges them into pipeline state under the
+  /// step's configured `outputKey` so downstream nodes can read the result.
   Future<void> resumeStep({
     required String pipelineRunId,
     required String stepId,
@@ -535,7 +550,6 @@ class PipelineEngine implements PipelineEnginePort {
         }
         final stepDef = definition.step(sr.stepId);
         if (stepDef == null ||
-            stepDef.config.extras['awaitApproval'] == true ||
             stepDef.bodyKey == BuiltInBodyKeys.humanGate ||
             stepDef.bodyKey == BuiltInBodyKeys.callFlow ||
             stepDef.bodyKey == kGoalPursueBodyKey) {

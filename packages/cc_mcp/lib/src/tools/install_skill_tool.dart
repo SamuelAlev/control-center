@@ -93,9 +93,8 @@ class InstallSkillTool extends McpTool {
         // person's decision (`skills.sourceInstall`), never a tool argument.
         allowQuarantineOverride: false,
         // Thread the caller's scope so the install-time capability→policy check
-        // resolves space/agent rules (falls back to workspace scope).
+        // resolves space rules (falls back to workspace scope).
         spaceId: str('space_id'),
-        agentId: str('agent_id'),
       );
       return CallResult.success(
         jsonEncode({

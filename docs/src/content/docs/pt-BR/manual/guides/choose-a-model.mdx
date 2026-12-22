@@ -1,0 +1,76 @@
+---
+title: Escolher um modelo e esforço
+description: Escolha o modelo e o esforço de raciocínio em que uma conversa roda, troque-os no meio da conversa e defina o padrão do espaço de trabalho e o modelo para tarefas curtas.
+slug: pt-BR/manual/guias/escolher-modelo-e-esforco
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Cada conversa roda em um **modelo** e um nível de **esforço**. O modelo vem de um provedor conectado e roda em uma pista (**Control Center (integrado)** ou **Claude Code**); o esforço é um dos níveis que esse modelo aceita. As instruções vêm das suas mensagens, da memória do espaço e das skills do espaço de trabalho.
+
+## Antes de começar
+
+- Conecte um provedor de modelos em **Configurações → Servidor → Provedores de modelos**, ou instale a CLI do Claude Code na máquina do servidor. Veja [Provedores de modelos e adaptadores](/pt-BR/manual/guias/adaptadores/).
+- A lista de modelos mostra apenas os modelos dos provedores que o espaço de trabalho permite.
+
+## Quando nenhum modelo pode rodar ainda
+
+Você pode abrir uma conversa e escrever uma mensagem antes de qualquer modelo poder rodar no espaço de trabalho, mas nenhum agente ainda pode respondê-la. Enquanto o servidor não listar nenhum modelo para o espaço de trabalho (nenhum provedor conectado, a CLI do Claude Code não instalada no servidor, ou nenhum que o espaço de trabalho permita):
+
+- Um aviso acima do compositor informa isso, e o chip do modelo mostra **Entrar em um provedor**.
+- O botão de envio fica desativado. Seu rascunho permanece.
+- O dono do servidor pode clicar no chip do modelo ou em **Abrir fornecedores** para ir a **Configurações → Servidor → Provedores de modelos** e entrar lá.
+- Qualquer outra pessoa vê **Nenhum modelo disponível** e é orientada a pedir ao dono do servidor que entre em um provedor, já que somente o dono do servidor pode conectar provedores.
+- O aviso desaparece sozinho, sem reiniciar, assim que um modelo estiver listado: quando você volta das Configurações, quando você volta ao app ou quando clica em **Verificar novamente**.
+
+No celular, o mesmo aviso indica a página do desktop ou da web em que é preciso entrar, porque o celular não tem uma página de provedores, e oferece **Tentar novamente**.
+
+Se o servidor não conseguir ler agora a lista de modelos de um provedor, o aviso informa que a lista não pôde ser lida. Nada fica bloqueado nesse caso: você ainda pode enviar, e **Verificar novamente** (ou **Tentar novamente** em **Modelo e esforço**) lê a lista de novo.
+
+O Claude Code lista os modelos que a CLI dele informa no servidor. Se o servidor não conseguir ler essa lista (a CLI não responde a ela), o Claude Code oferece as famílias de modelos (Opus, Sonnet, Haiku e Fable) sem níveis de esforço; um modelo do Claude Code já definido em uma conversa ou como padrão continua em uso, e a própria execução mostra se o Claude Code consegue executá-lo. **Modelo e esforço** diz então, abaixo da lista, que não foi possível ler os modelos do Claude Code, com **Tentar novamente** para lê-los de novo. A lista também é lida de novo quando você abre **Modelo e esforço** ou volta para o app, então mostra os modelos reais assim que a CLI responder (por exemplo, depois que você fizer login nela).
+
+## Escolher o modelo de uma conversa
+
+1. Na barra de ferramentas do compositor, clique no chip do modelo ao lado do seletor de modo.
+2. Em **Modelo e esforço**, pesquise ou role a lista. Os modelos são agrupados por pista.
+3. Mova o controle deslizante **Esforço**. Ele mostra os níveis do modelo destacado e fica oculto para um modelo sem níveis.
+4. Pressione `Enter` ou clique em **Aplicar**.
+
+Escolha **Usar padrão do espaço de trabalho** para descartar a escolha própria da conversa e seguir o padrão do espaço de trabalho. Ela não é oferecida quando o servidor não consegue executar o padrão.
+
+Uma nova conversa começa no último modelo que você escolheu neste espaço de trabalho, ou no padrão do espaço de trabalho se você não tiver escolhido nenhum. Se nenhum dos dois existir, enviar uma mensagem abre primeiro **Modelo e esforço** e mantém o seu rascunho; envie-a de novo depois de escolher. Um modelo que você escolheu antes e que o espaço de trabalho não consegue mais executar (o provedor foi desconectado ou deixou de listá-lo) é esquecido, em vez de ser usado para enviar. Se uma mensagem, uma nova thread ou o encaminhamento para **Perguntar à IA** de um conflito de pull request for recusada porque o espaço de trabalho não consegue mais executar o modelo, o Control Center informa isso e abre **Modelo e esforço**, para que você escolha outro e continue. Quando a conversa não tem modelo próprio e o padrão do espaço de trabalho é um que este servidor não consegue executar (por exemplo, a trilha de execução não está instalada no servidor), a mensagem informa que o padrão não pode ser executado, e **Modelo e esforço** abre sem **Usar padrão do espaço de trabalho**. Um envio recusado novamente depois da sua escolha informa o motivo. **Tentar novamente** em uma resposta com falha é recusado da mesma forma quando este servidor não consegue executar o modelo da conversa (ou o padrão para o qual ela recorre), e isso é informado; escolha outro modelo no chip e depois tente novamente.
+
+## Trocar o modelo no meio da conversa
+
+Abra o chip e escolha outro modelo a qualquer momento. A troca vale a partir da próxima execução; uma execução já em andamento mantém o modelo com que começou.
+
+- **Mesma pista:** a próxima execução continua a sessão da conversa.
+- **Outra pista** (da integrada para o Claude Code, ou o contrário): a próxima execução inicia uma sessão nova e recebe o histórico recente da conversa (até 50.000 caracteres).
+
+Qualquer pessoa que pode escrever no espaço pode trocar o modelo de uma conversa. Conversas filhas começam com o modelo do pai, a menos que o agente escolha outro para elas; veja [Trabalhar com conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/).
+
+:::tip[Mantenha os caches de prompt aquecidos]
+Cada troca de modelo ou de esforço inicia um cache frio. Troque quando a tarefa mudar, não a cada turno.
+:::
+
+## Definir o padrão do espaço de trabalho e o modelo para tarefas curtas
+
+Abra **Configurações → Espaço de trabalho → Modelos**. Somente administradores do espaço de trabalho podem alterar isso.
+
+- **Modelo padrão:** o que roda uma conversa, um nó de pipeline ou uma programação que não indica modelo. Um espaço de trabalho novo começa com um modelo que o servidor consegue executar quando o espaço é criado (um modelo do Claude Code, por exemplo, se a CLI dele já estiver instalada nesse momento). Se nada puder rodar ainda, ele não tem um até que alguém escolha o primeiro modelo para uma conversa de nível superior; essa escolha vira o padrão, e uma mensagem curta informa isso e onde alterá-lo. Uma escolha de uma trilha de execução cuja lista não pôde ser lida (por exemplo, as famílias de modelos do Claude Code) executa, mas nunca vira o padrão. Uma escolha posterior nunca o substitui, e uma escolha para uma thread ou para uma conversa filha nunca o define. O registro de atividade registra isso como a escolha do membro tornando-se o padrão do espaço de trabalho. Altere-o aqui. Sem padrão, uma execução que não indica modelo é recusada (o disparo ignorado de uma programação e um envio recusado informam isso) até alguém escolher um.
+- **Modelo para tarefas curtas:** títulos de conversa, respostas de `/btw` e `/handoff` e a entrevista de `/goal`. **Automático** escolhe um modelo rápido do provedor do modelo padrão. Sem padrão e sem modelo para tarefas curtas, esses recursos ficam desligados.
+- **Orçamento mensal:** o máximo que as execuções do espaço de trabalho podem custar em um mês; veja [Definir um orçamento mensal do espaço de trabalho](/pt-BR/manual/guias/gerenciar-custos/#definir-um-orçamento-mensal-do-espaço-de-trabalho).
+
+## Verificar qual modelo uma execução usou
+
+Abra **Observabilidade → Execuções** (ou **Execuções dos agentes** na paleta de comandos). Cada execução lista o modelo em que rodou; filtre por **Modelo** para comparar. Veja [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/#encontrar-uma-execução).
+
+## Guias relacionados
+
+- [Provedores de modelo e adaptadores](/pt-BR/manual/guias/adaptadores/)
+- [Trabalhar com conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/)
+- [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
+
+## Conceitos relacionados
+
+- [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/)
+- [Ferramentas de contexto e modo de código](/pt-BR/manual/conceitos/modo-de-codigo/)

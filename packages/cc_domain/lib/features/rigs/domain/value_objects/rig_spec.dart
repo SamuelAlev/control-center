@@ -53,7 +53,6 @@ class RigSpec {
     this.imageId,
     this.conversationId,
     this.slotId,
-    this.agentId,
     this.openedByUserId,
     this.forgeTokenScope = ForgeTokenScope.read,
     this.repoOwner,
@@ -324,9 +323,6 @@ class RigSpec {
   /// arrives from a client and outlives the call in the persisted spec.
   final String? slotId;
 
-  /// The agent that asked for it, when an agent did.
-  final String? agentId;
-
   /// The member this rig was opened FOR, when a human opened it.
   ///
   /// A rig's credential grant is minted against this person's forge access, so
@@ -381,7 +377,6 @@ class RigSpec {
     String? imageId,
     String? conversationId,
     String? slotId,
-    String? agentId,
     String? openedByUserId,
     ForgeTokenScope? forgeTokenScope,
     String? repoOwner,
@@ -405,7 +400,6 @@ class RigSpec {
     imageId: imageId ?? this.imageId,
     conversationId: conversationId ?? this.conversationId,
     slotId: slotId ?? this.slotId,
-    agentId: agentId ?? this.agentId,
     openedByUserId: openedByUserId ?? this.openedByUserId,
     forgeTokenScope: forgeTokenScope ?? this.forgeTokenScope,
     repoOwner: repoOwner ?? this.repoOwner,
@@ -432,7 +426,6 @@ class RigSpec {
     if (imageId != null) 'imageId': imageId,
     if (conversationId != null) 'conversationId': conversationId,
     if (slotId != null) 'slotId': slotId,
-    if (agentId != null) 'agentId': agentId,
     if (openedByUserId != null) 'openedByUserId': openedByUserId,
     'forgeTokenScope': forgeTokenScope.name,
     if (repoOwner != null) 'repoOwner': repoOwner,
@@ -479,7 +472,6 @@ class RigSpec {
       imageId: json['imageId'] as String?,
       conversationId: json['conversationId'] as String?,
       slotId: json['slotId'] as String?,
-      agentId: json['agentId'] as String?,
       openedByUserId: json['openedByUserId'] as String?,
       forgeTokenScope: _forgeTokenScopeFromJson(json),
       repoOwner: json['repoOwner'] as String?,
@@ -572,7 +564,6 @@ class RigSpec {
         imageId == other.imageId &&
         conversationId == other.conversationId &&
         slotId == other.slotId &&
-        agentId == other.agentId &&
         forgeTokenScope == other.forgeTokenScope &&
         repoOwner == other.repoOwner &&
         repoName == other.repoName &&
@@ -601,7 +592,6 @@ class RigSpec {
     imageId,
     conversationId,
     slotId,
-    agentId,
     forgeTokenScope,
     repoOwner,
     repoName,

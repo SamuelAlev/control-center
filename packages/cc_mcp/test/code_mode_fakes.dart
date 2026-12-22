@@ -1,6 +1,7 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/script_call_origin.dart';
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
@@ -21,11 +22,11 @@ import 'package:cc_harness/tools.dart' show ActionClass;
 McpCallScope runScope({
   String? runLogId = 'log-1',
   String? conversationId = 'conv-1',
-  String? agentId = 'agent-1',
+  String? handle = 'main',
   McpServerGrant mcpServers = testMcpServers,
 }) => McpCallScope(
   workspaceId: 'ws-own',
-  agentId: agentId,
+  runRole: RunRole.agent,
   conversationId: conversationId,
   spaceId: 'sp-1',
   attested: true,

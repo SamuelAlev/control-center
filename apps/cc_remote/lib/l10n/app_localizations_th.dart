@@ -524,12 +524,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reassign => 'มอบหมายใหม่';
 
   @override
-  String get noAgents => 'ไม่มีเอเจนต์';
-
-  @override
-  String get noAgentsDescription => 'มอบหมายเอเจนต์จากเวิร์กสเปซนี้';
-
-  @override
   String get statusOpen => 'เปิด';
 
   @override
@@ -956,9 +950,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mobilePermissions => 'สิทธิ์และบันทึกการตรวจสอบ';
 
   @override
-  String get mobilePlans => 'แผน';
-
-  @override
   String get mobileGoals => 'เป้าหมายภายใต้การดูแล';
 
   @override
@@ -1110,9 +1101,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'มอบหมายแล้ว';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'โหลดเอเจนต์ไม่ได้';
-
-  @override
   String get mobileTicketSearch => 'ค้นหาตั๋วงาน';
 
   @override
@@ -1173,16 +1161,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get permissionWorkspaceScope => 'เวิร์กสเปซ';
 
   @override
-  String get permissionAgentScope => 'เอเจนต์';
-
-  @override
   String get permissionSpaceScope => 'สเปซ';
-
-  @override
-  String get permissionAgentContext => 'เอเจนต์ที่ทำงานในสเปซนี้';
-
-  @override
-  String get permissionNoAgentContext => 'ยังไม่ได้เลือกเอเจนต์';
 
   @override
   String get permissionTargetsFailed => 'โหลดเป้าหมายของขอบเขตไม่ได้';
@@ -1258,10 +1237,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'มีผลกับขอบเขตนี้เมื่อไม่มีอาร์กิวเมนต์ของการกระทำ การอนุญาตแบบมีเงื่อนไขด้านล่างใช้เฉพาะกับคำขอที่ตรงเงื่อนไข โดยเซิร์ฟเวอร์เป็นผู้ตัดสินขั้นสุดท้าย';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'ยังไม่ได้เลือกเอเจนต์ กฎเฉพาะเอเจนต์จะไม่แสดงจนกว่าคุณจะเลือกเอเจนต์ด้านบน';
 
   @override
   String get permissionScopedGrants => 'กฎในขอบเขตนี้';
@@ -1403,28 +1378,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get permissionAuditFailed => 'โหลดประวัติการอนุญาตไม่ได้';
 
   @override
-  String get mobilePlansLoadFailed => 'โหลดแผนไม่ได้';
-
-  @override
-  String get mobilePlansEmpty => 'ยังไม่มีแผน';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'แผนที่เอเจนต์ส่งมาจะปรากฏที่นี่เพื่อให้รีวิว';
-
-  @override
-  String get mobilePlanTitle => 'แผน';
-
-  @override
   String get mobilePlanMissing => 'แผนนี้ไม่อยู่ในเวิร์กสเปซนี้แล้ว';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count ขั้นตอน';
-  }
-
-  @override
-  String get mobilePlanDraft => 'ฉบับร่าง';
 
   @override
   String get mobilePlanProposed => 'รอรีวิว';
@@ -1437,26 +1391,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'ถูกแทนที่';
-
-  @override
-  String get mobilePlanExecuting => 'กำลังดำเนินการ';
-
-  @override
-  String get mobilePlanSynthesizing => 'กำลังสังเคราะห์';
-
-  @override
-  String get mobilePlanCompleted => 'เสร็จแล้ว';
-
-  @override
-  String get mobilePlanFailed => 'ล้มเหลว';
-
-  @override
-  String get mobilePlanCancelled => 'ยกเลิกแล้ว';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'ฉบับแก้ไข $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'ขั้นตอน';
@@ -1473,72 +1407,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'ประมาณการไม่เกิน $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => 'เลือก';
-
-  @override
-  String get mobilePlanSelected => 'เลือกแล้ว';
-
-  @override
-  String get mobilePlanEstimate => 'ประมาณการค่าใช้จ่าย';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'ประมาณการค่าใช้จ่ายของแผนก่อนอนุมัติให้ดำเนินการ';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'ค่าใช้จ่ายโดยประมาณ: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'ไม่มีข้อมูล';
-
-  @override
-  String get mobilePlanNoHardCap => 'ไม่มีเพดานตายตัว';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'ค่าใช้จ่ายโดยประมาณเกินงบที่ตั้งไว้ โปรดตรวจสอบก่อนอนุมัติ';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'ประมาณการนี้ครอบคลุมทั้งแผน ขั้นตอนที่เลือกอาจมีค่าใช้จ่ายน้อยกว่า';
-
-  @override
-  String get mobilePlanConfirmAll => 'เริ่มดำเนินการทั้งแผนหรือไม่?';
-
-  @override
-  String get mobilePlanConfirmSelected => 'เริ่มขั้นตอนที่เลือกหรือไม่?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'การอนุมัติจะเริ่มดำเนินการและอาจมีค่าใช้จ่าย ค่าใช้จ่ายประมาณการสูงสุด: $cost เพดานงบประมาณ: $cap';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'อนุมัติทั้งหมดและรัน';
-
-  @override
-  String get mobilePlanApproveSelected => 'อนุมัติที่เลือกและรัน';
-
-  @override
-  String get mobilePlanWiden => 'อนุมัติขั้นตอนเพิ่มเติม';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'อนุญาตให้ดำเนินการอีก $count ขั้นตอนหรือไม่? ขั้นตอนเหล่านี้อาจมีค่าใช้จ่าย เพดานค่าใช้จ่ายในการดำเนินการปัจจุบัน: $cap';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'แผนเปลี่ยนไประหว่างรีวิว โปรดเปิดฉบับแก้ไขล่าสุดอีกครั้งและประมาณการค่าใช้จ่ายใหม่';
-
-  @override
   String get mobilePlanReject => 'ปฏิเสธแผน';
 
   @override
@@ -1546,28 +1414,14 @@ class AppLocalizationsTh extends AppLocalizations {
       'ปฏิเสธแผนนี้หรือไม่? แผนนี้จะไม่ถูกดำเนินการ';
 
   @override
-  String get mobilePlanStop => 'หยุดดำเนินการ';
+  String get mobilePlanApproveAndRun => 'อนุมัติและรัน';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'หยุดดำเนินการแผนนี้หรือไม่? งานที่เสร็จแล้วจะไม่ถูกย้อนกลับ';
+  String get mobilePlanApproveConfirmTitle => 'อนุมัติแผนนี้ใช่ไหม?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'รอบการดำเนินการ: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'รับการอนุมัติแล้ว กำลังรอบันทึกการดำเนินการ…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return 'ดำเนินการเสร็จแล้ว $completed จาก $total ขั้นตอน';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'เปิดการสนทนา';
+  String get mobilePlanApproveConfirm =>
+      'เอเจนต์ของการสนทนาจะเริ่มลงมือทำตามแผนทันที การรันนี้อาจมีค่าใช้จ่ายเกิดขึ้น';
 
   @override
   String get mobileGoalsTitle => 'เป้าหมายภายใต้การดูแล';
@@ -1649,17 +1503,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'สร้างสเปซก่อนเริ่มเป้าหมาย';
-
-  @override
-  String get mobileGoalChooseAgent => 'รันด้วยเอเจนต์';
-
-  @override
-  String get mobileGoalNoAgents => 'เพิ่มเอเจนต์ที่ใช้งานอยู่ก่อนเริ่มเป้าหมาย';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return 'เลือก $name แล้ว';
-  }
 
   @override
   String get mobileGoalObjectiveHint =>
@@ -1847,9 +1690,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mobileSpacesName => 'ชื่อสเปซ';
 
   @override
-  String get mobileSpacesAgents => 'เอเจนต์';
-
-  @override
   String get mobileSpacesMembers => 'บุคคล';
 
   @override
@@ -1871,16 +1711,32 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mobileSpacesMode => 'โหมด';
 
   @override
-  String get mobileSpacesModeChat => 'แชท';
+  String get modeAgent => 'เอเจนต์';
 
   @override
-  String get mobileSpacesModeReview => 'รีวิว (อ่านอย่างเดียว)';
+  String get modeReview => 'รีวิว';
 
   @override
-  String get mobileSpacesModePlan => 'แผน (อ่านอย่างเดียว)';
+  String get modePlan => 'แผน';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'ประสานงาน';
+  String get modeOrchestrate => 'ประสานงาน';
+
+  @override
+  String get modeAgentDescription =>
+      'ลงมือทำงานนั้นเอง: อ่าน แก้ไขไฟล์ และรันคำสั่ง';
+
+  @override
+  String get modePlanDescription =>
+      'อ่านและเสนอแผนให้คุณอนุมัติ ยังไม่เปลี่ยนแปลงอะไรจนกว่าคุณจะอนุมัติ';
+
+  @override
+  String get modeReviewDescription =>
+      'ตรวจงานและรายงานข้อสังเกต ไม่เปลี่ยนแปลงอะไร';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'มอบหมายงานให้การสนทนาย่อยและกำกับดูแลการสนทนาเหล่านั้น ตัวเองแก้ไขไฟล์หรือรันคำสั่งไม่ได้';
 
   @override
   String get mobileSpacesAutonomy => 'กำหนดระดับอิสระเฉพาะสเปซ';
@@ -1933,9 +1789,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'เอเจนต์กำลังรัน';
-
-  @override
-  String get mobileSpacesNoAgents => 'ไม่มีเอเจนต์ในเวิร์กสเปซนี้';
 
   @override
   String get mobileSpacesNoMembers => 'ไม่มีสมาชิกคนอื่นในเวิร์กสเปซ';
@@ -2137,9 +1990,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get progressContext => 'บริบทและขีดจำกัด';
 
   @override
-  String get progressNoAgent => 'ไม่มีเอเจนต์ให้ตรวจสอบ';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window โทเคน';
   }
@@ -2157,11 +2007,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '$percent% ของความจุบริบท';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'ขีดจำกัดเอเจนต์รายเดือนที่ตั้งไว้: $amount';
   }
 
   @override
@@ -2193,7 +2038,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get progressContextDeferred => 'เครื่องมือที่เลื่อนการโหลดไว้';
 
   @override
-  String get progressContextSubagents => 'ซับเอเจนต์';
+  String get progressContextSubagents => 'การสนทนาย่อย';
 
   @override
   String get progressContextRunner => 'ตัวรันภายนอก';
@@ -2260,6 +2105,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'เปิดแผน';
+
+  @override
+  String get progressHidePlan => 'ซ่อนแผน';
 
   @override
   String progressOpenDiff(String label) {
@@ -2524,7 +2372,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'การทำงานหยุดลงเพราะบัญชีของมันยืนยันตัวตนไม่ได้อีกต่อไป ลงชื่อเข้าใช้อีกครั้ง แล้วลองรอบนี้ใหม่';
+      'การทำงานหยุดลงเพราะไม่ได้ลงชื่อเข้าใช้บัญชี Claude Code หรือการลงชื่อเข้าใช้ใช้ไม่ได้อีกต่อไป ลงชื่อเข้าใช้ในการตั้งค่า → เซิร์ฟเวอร์ → ผู้ให้บริการโมเดล แล้วลองรอบนี้ใหม่';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2532,7 +2380,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'การทำงานหยุดลงเพราะข้อมูลรับรองของผู้ให้บริการใช้ไม่ได้อีกต่อไป เชื่อมต่อใหม่ในการตั้งค่า → ผู้ให้บริการ แล้วลองรอบนี้ใหม่';
+      'การทำงานหยุดลงเพราะข้อมูลรับรองของผู้ให้บริการใช้ไม่ได้อีกต่อไป เชื่อมต่อใหม่ในการตั้งค่า → เซิร์ฟเวอร์ → ผู้ให้บริการโมเดล แล้วลองรอบนี้ใหม่';
 
   @override
   String get permissionHostExecution => 'รันคำสั่งบนโฮสต์';
@@ -2913,13 +2761,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get wakeKindAttempts => 'ส่งไม่สำเร็จสามครั้ง';
 
   @override
-  String get wakeKindAgentDeleted => 'เอเจนต์นี้ไม่มีอยู่แล้ว';
+  String get wakeKindAgentDeleted => 'การสนทนานี้ไม่มีอยู่แล้ว';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'เอเจนต์นี้ถูกเลิกใช้แล้ว';
+  String get wakeKindAgentNotDispatchable => 'การสนทนาย่อยนี้ถูกปิดแล้ว';
 
   @override
-  String get wakeKindAgentPaused => 'เอเจนต์หยุดชั่วคราวอยู่';
+  String get wakeKindConversationArchived => 'การสนทนานี้ถูกเก็บถาวรแล้ว';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3018,7 +2866,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'เอเจนต์นี้มีเป้าหมายที่ใช้งานอยู่แล้ว';
+      'การสนทนานี้มีเป้าหมายที่ใช้งานอยู่แล้ว';
 
   @override
   String get goalRefusalNotInReview => 'เป้าหมายนี้ไม่ได้รอการรีวิว';
@@ -3045,17 +2893,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get goalRefusalContractInvalid => 'อ่านข้อกำหนดของเป้าหมายไม่ได้';
 
   @override
-  String get goalRefusalCheckerUnknown => 'ไม่มีเอเจนต์ที่ชื่อนั้น';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'มีเอเจนต์มากกว่าหนึ่งตัวที่ชื่อนั้น';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'ตัวตรวจต้องเป็นเอเจนต์อื่นที่ไม่ใช่ตัวที่ทำงานนี้';
-
-  @override
   String get goalRefusalCommandInvalid => 'อ่านเป้าหมายนี้ไม่ได้:';
 
   @override
@@ -3079,7 +2916,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'การสนทนาหรือเอเจนต์นี้มีตารางเวลาครบตามจำนวนที่กำหนดแล้ว';
+      'การสนทนานี้มีตารางเวลาครบตามจำนวนที่กำหนดแล้ว';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'อ่านเวลานั้นไม่ได้';
@@ -3347,9 +3184,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => 'ตรวจสอบโดยตัวเอง (ไม่มีตัวตรวจแยก)';
-
-  @override
   String get goalClosedByPerson => 'บุคคลปิดโดยไม่มีการตรวจที่ผ่าน';
 
   @override
@@ -3545,11 +3379,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get scheduleStatusEnded => 'สิ้นสุดแล้ว';
 
   @override
-  String scheduleWakes(String agent) {
-    return 'ปลุก $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'การรันครั้งถัดไป $time';
   }
@@ -3714,23 +3543,30 @@ class AppLocalizationsTh extends AppLocalizations {
   String get wakeOriginImprovementReview => 'การรีวิวเพื่อปรับปรุง';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'ตอบกลับจาก $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'ตอบกลับจากการสนทนาแม่',
+      'other': 'ตอบกลับจาก $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'ข้อความจาก $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'ข้อความจากการสนทนาแม่',
+      'other': 'ข้อความจาก $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'งานที่เสร็จจาก $agent';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return 'สำหรับ $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'งานที่เสร็จจากการสนทนาแม่',
+      'other': 'งานที่เสร็จจาก $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3926,10 +3762,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'การรีวิวการปรับปรุงของการสนทนานี้กำลังรอให้รันอยู่แล้ว';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'เอเจนต์นั้นไม่ใช่เอเจนต์ของเวิร์กสเปซนี้';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'ข้อความที่พักไว้ที่ขีดจำกัดการใช้งานส่งเองไม่ได้ จะรอให้การรันที่หยุดชั่วคราวทำต่อ';
 
@@ -3961,43 +3793,80 @@ class AppLocalizationsTh extends AppLocalizations {
   String get heldSteeringOtherTitle => 'เซิร์ฟเวอร์พักไว้ คุณลบออกได้';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'ปลุกตัวตรวจ สำหรับ $countString รายการที่รออยู่',
+      'unnamed':
+          'ปลุกเอเจนต์ของการสนทนานี้ สำหรับ $countString รายการที่รออยู่',
+      'other': 'ปลุก $agent สำหรับ $countString รายการที่รออยู่',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'ปลุกตัวตรวจแล้ว',
+      'unnamed': 'ปลุกเอเจนต์ของการสนทนานี้แล้ว',
+      'other': 'ปลุก $agent แล้ว',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ปลุก $agent สำหรับ $countString รายการที่รออยู่',
-      one: 'ปลุก $agent แล้ว',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'พลาดการปลุกสำหรับตัวตรวจขณะเซิร์ฟเวอร์ปิดอยู่',
+      'unnamed': 'พลาดการปลุกสำหรับเอเจนต์ของการสนทนานี้ขณะเซิร์ฟเวอร์ปิดอยู่',
+      'other': 'พลาดการปลุกสำหรับ $agent ขณะเซิร์ฟเวอร์ปิดอยู่',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return 'พลาดการปลุกสำหรับ $agent ขณะเซิร์ฟเวอร์ปิดอยู่';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'การปลุกสำหรับตัวตรวจยังไม่ได้ส่ง',
+      'unnamed': 'การปลุกสำหรับเอเจนต์ของการสนทนานี้ยังไม่ได้ส่ง',
+      'other': 'การปลุกสำหรับ $agent ยังไม่ได้ส่ง',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return 'การปลุกสำหรับ $agent ยังไม่ได้ส่ง';
+  String get wakeForChecker => 'สำหรับตัวตรวจ';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'ตั้งตารางเวลาสำหรับเอเจนต์ของการสนทนานี้แล้ว',
+      'other': 'ตั้งตารางเวลาสำหรับ $agent แล้ว',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return 'ตั้งตารางเวลาสำหรับ $agent แล้ว';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'ตารางเวลาของเอเจนต์ในการสนทนานี้สิ้นสุดแล้ว',
+      'other': 'ตารางเวลาของ $agent สิ้นสุดแล้ว',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return 'ตารางเวลาของ $agent สิ้นสุดแล้ว';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return 'โน้ตตารางเวลาจาก $agent:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'เอเจนต์ของการสนทนานี้ทิ้งโน้ตนี้ไว้ให้ตัวเอง ด้วยคำพูดของตัวเอง:',
+      'other': '$agent ทิ้งโน้ตนี้ไว้ให้ตัวเอง ด้วยคำพูดของตัวเอง:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4050,8 +3919,110 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณต้องมีสิทธิ์เขียนในรีโพสิทอรีของสเปซนี้ จึงจะปรับทิศทางรันที่ทำงานให้บุคคลอื่นได้';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name หยุดชั่วคราวตารางเวลาของ $agent.';
+  String get refusalPlanAlreadyDecided =>
+      'แผนนี้ได้รับการอนุมัติ ปฏิเสธ หรือแทนที่ไปแล้ว';
+
+  @override
+  String get refusalConversationNotChild =>
+      'หยุดหรือปิดได้ด้วยวิธีนี้เฉพาะการสนทนาย่อยเท่านั้น';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'การสนทนาย่อยนั้นปิดแล้วและไม่รับข้อความเพิ่มอีก';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'ใช้การสนทนาย่อยที่นี่ไม่ได้ เลือกการสนทนาแม่ที่การสนทนาย่อยนั้นสังกัดอยู่';
+
+  @override
+  String get refusalConversationChildMode => 'เปลี่ยนโหมดของการสนทนาย่อยไม่ได้';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'การสนทนาย่อยจะถูกเก็บถาวรพร้อมการสนทนาที่สังกัดอยู่ ให้ปิดแทน';
+
+  @override
+  String get refusalConversationChildFork =>
+      'แยกสาขาการสนทนาย่อยไม่ได้ ให้แยกสาขาการสนทนาหลักแทน';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'การสนทนานี้และการสนทนาย่อยส่งข้อความครบจำนวนที่หนึ่งรอบอนุญาตแล้ว ลองอีกครั้งหลังรอบถัดไปของการสนทนาหลักเริ่ม';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'การสนทนานี้และการสนทนาย่อยกำลังยุ่งอยู่ ลองอีกครั้งในอีกสักครู่';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'การสนทนานี้มีการสนทนาย่อยเต็มจำนวนที่รองรับได้แล้ว ปิดหนึ่งรายการก่อน';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'การสนทนาย่อยอื่นที่นี่มีชื่อนั้นอยู่แล้ว';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'ชื่อของการสนทนาย่อยต้องมี 1 ถึง 80 อักขระ และห้ามเป็น parent, all หรือ you';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'เวิร์กสเปซนี้รันโมเดลนั้นไม่ได้อีกแล้ว เลือกโมเดลอื่นแล้วลองอีกครั้ง';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'โมเดลเริ่มต้นของเวิร์กสเปซใช้บนเซิร์ฟเวอร์นี้ไม่ได้ เลือกโมเดลสำหรับการสนทนานี้ หรือเปลี่ยนค่าเริ่มต้นในการตั้งค่า → เวิร์กสเปซ → โมเดล บนแอปเดสก์ท็อปหรือเว็บ';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'เวิร์กสเปซนี้รันโมเดลตัวตรวจนั้นไม่ได้ เลือกตัวตรวจอื่น';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'มีเพียงบุคคลที่เอเจนต์นี้ทำงานให้ หรือผู้ดูแลเวิร์กสเปซ เท่านั้นที่ตอบคำขอนี้ได้';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'การกระทำชนิดนี้ต้องถามทุกครั้ง กฎจะอนุญาตไม่ได้';
+
+  @override
+  String get refusalStorageBusy =>
+      'ฐานข้อมูลของเซิร์ฟเวอร์กำลังไม่ว่างในขณะนี้ ลองใหม่อีกครั้งในอีกสักครู่';
+
+  @override
+  String get refusalStorageFull =>
+      'พื้นที่ดิสก์ของเซิร์ฟเวอร์เต็ม จึงบันทึกอะไรไม่ได้ เจ้าของเซิร์ฟเวอร์ต้องเพิ่มพื้นที่ว่างก่อน';
+
+  @override
+  String get refusalStorageDamaged =>
+      'ข้อมูลของเวิร์กสเปซนี้เสียหาย เจ้าของเซิร์ฟเวอร์ต้องกู้คืนจากการสำรองข้อมูล';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'เวิร์กสเปซนี้เป็นแบบอ่านอย่างเดียวจนกว่าเจ้าของเซิร์ฟเวอร์จะกู้คืนจากการสำรองข้อมูล จึงบันทึกการเปลี่ยนแปลงไม่ได้';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'ข้อมูลนี้ถูกเขียนโดยเซิร์ฟเวอร์เวอร์ชันที่ใหม่กว่า อัปเดตเซิร์ฟเวอร์แล้วลองอีกครั้ง';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'เซิร์ฟเวอร์พบไฟล์ฐานข้อมูลที่ไม่ได้เป็นผู้เขียน เจ้าของเซิร์ฟเวอร์ต้องตรวจสอบโฟลเดอร์ข้อมูลของเซิร์ฟเวอร์';
+
+  @override
+  String get refusalWorkspaceDeleted => 'เวิร์กสเปซนี้ถูกลบแล้ว';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'คำขอนี้ยังดำเนินการอยู่ รอให้เสร็จก่อน แล้วค่อยตรวจสอบผลลัพธ์';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name หยุดชั่วคราวตารางเวลาของเอเจนต์ในการสนทนานี้.',
+      'other': '$name หยุดชั่วคราวตารางเวลาของ $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4059,4 +4030,214 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'รอคำตอบจากคุณ';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'โหลดรายชื่อคนของเวิร์กสเปซไม่ได้';
+
+  @override
+  String get mobileTicketNoAssignees => 'ไม่มีใครในเวิร์กสเปซให้มอบหมาย';
+
+  @override
+  String get mobileTicketUnassign => 'ยกเลิกการมอบหมาย';
+
+  @override
+  String get ticketStartWithAi => 'เริ่มด้วย AI';
+
+  @override
+  String get ticketOpenAiConversation => 'เปิดการสนทนา AI';
+
+  @override
+  String get ticketStartNoModel =>
+      'ยังไม่มีโมเดลให้เริ่ม ตั้งค่าโมเดลเริ่มต้นของเวิร์กสเปซในแอปเดสก์ท็อปก่อน';
+
+  @override
+  String get ticketStartClosed => 'ตั๋วงานนี้ปิดแล้ว';
+
+  @override
+  String get ticketStartNoSpace => 'ตั๋วงานนี้ไม่มีสเปซให้ทำงาน';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'มีการสนทนากำลังทำงานกับตั๋วงานนี้อยู่แล้ว';
+
+  @override
+  String get runSettingsTitle => 'โมเดล';
+
+  @override
+  String get runSettingsModelsFailed => 'โหลดโมเดลไม่ได้';
+
+  @override
+  String get runSettingsNoModels =>
+      'ไม่มีโมเดลให้ใช้ เชื่อมต่อผู้ให้บริการในแอปเดสก์ท็อป';
+
+  @override
+  String get runSettingsEffort => 'ความพยายาม';
+
+  @override
+  String get runSettingsEffortDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get runSettingsWorkspaceDefault => 'ใช้ค่าเริ่มต้นของเวิร์กสเปซ';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'ยังไม่ได้ตั้งค่าเริ่มต้นของเวิร์กสเปซ';
+
+  @override
+  String get runSettingsPickModel => 'เลือกโมเดล';
+
+  @override
+  String get runSettingsProviderSignIn => 'ลงชื่อเข้าใช้ผู้ให้บริการ';
+
+  @override
+  String get runSettingsProviderMissing => 'ไม่มีโมเดลที่ใช้ได้';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'ยังไม่มีโมเดลที่รันได้ในเวิร์กสเปซนี้ ลงชื่อเข้าใช้ผู้ให้บริการโมเดลในการตั้งค่า → เซิร์ฟเวอร์ → ผู้ให้บริการโมเดลบนแอปเดสก์ท็อปหรือเว็บ เพื่อแชตกับเอเจนต์';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'ยังไม่มีโมเดลที่รันได้ในเวิร์กสเปซนี้ ขอให้เจ้าของเซิร์ฟเวอร์ลงชื่อเข้าใช้ผู้ให้บริการโมเดลเพื่อให้คุณแชตกับเอเจนต์ได้';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'ไม่สามารถอ่านรายการโมเดลที่เวิร์กสเปซนี้รันได้ คุณยังส่งข้อความได้';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'ตอนนี้อ่านรายการโมเดลจากผู้ให้บริการไม่ได้ จึงแสดงรายการโมเดลไม่ได้ ลองใหม่';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'ไม่สามารถอ่านโมเดลของ $lanes ได้';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'โมเดล: $model เปลี่ยนโมเดล';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'ค่าเริ่มต้น';
+
+  @override
+  String get agentAssistant => 'ผู้ช่วย';
+
+  @override
+  String get agentMessageKindQuestion => 'คำถาม';
+
+  @override
+  String get agentMessageKindAnswer => 'คำตอบ';
+
+  @override
+  String get agentMessageKindProgress => 'ความคืบหน้า';
+
+  @override
+  String get agentMessageKindReport => 'รายงาน';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'ข้อความจาก $from ถึง $to';
+  }
+
+  @override
+  String get agentMessageShowMore => 'แสดงเพิ่ม';
+
+  @override
+  String get agentMessageShowLess => 'แสดงน้อยลง';
+
+  @override
+  String get progressSubAgentIdle => 'ว่าง';
+
+  @override
+  String get progressSubAgentStopped => 'หยุดแล้ว';
+
+  @override
+  String get progressSubAgentReadOnly => 'อ่านอย่างเดียว';
+
+  @override
+  String get progressStopSubAgent => 'หยุด';
+
+  @override
+  String get progressChildConversations => 'การสนทนาย่อย';
+
+  @override
+  String get progressNoChildConversations =>
+      'เอเจนต์ของการสนทนานี้ยังไม่ได้เริ่มการสนทนาย่อยใด ๆ';
+
+  @override
+  String get progressChildQueued => 'อยู่ในคิว';
+
+  @override
+  String progressOpenChild(String title) {
+    return 'เปิด $title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return 'หยุด $title ใช่ไหม?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'การรันที่กำลังทำงานอยู่จะหยุด การสนทนาย่อยยังเปิดอยู่ และจะกลับมาทำงานอีกเมื่อคุณเขียนข้อความในนั้น';
+
+  @override
+  String get progressCloseChild => 'ปิด';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return 'ปิด $title ใช่หรือไม่?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'การรันจะหยุดและการปลุกที่รอดำเนินการอยู่จะถูกยกเลิก การสนทนาแม่จะเขียนลงในการสนทนานี้ไม่ได้อีก การเขียนข้อความในการสนทนานี้ด้วยตัวคุณเองจะเปิดมันอีกครั้ง';
+
+  @override
+  String get progressRunChecker => 'ตัวตรวจ';
+
+  @override
+  String get progressRunSubagent => 'ซับเอเจนต์';
+
+  @override
+  String get goalCheckerDefault => 'ตัวตรวจเริ่มต้น';
+
+  @override
+  String get goalCheckerDefaultDetail => 'ตัวตรวจของสเปซ หรือโมเดลของการสนทนา';
+
+  @override
+  String goalCheckerModel(String model) {
+    return 'ตรวจโดย $model';
+  }
+
+  @override
+  String get workModel => 'โมเดล';
+
+  @override
+  String get workModelConversation => 'โมเดลของการสนทนา';
+
+  @override
+  String get workModelConversationDetail =>
+      'สิ่งที่การสนทนาใช้รัน หรือค่าเริ่มต้นของเวิร์กสเปซ';
+
+  @override
+  String get refusalConversationArchived =>
+      'การสนทนานี้ถูกเก็บถาวรแล้ว เลิกเก็บถาวรเพื่อเริ่มเอเจนต์อีกครั้ง';
+
+  @override
+  String get refusalSpaceArchived =>
+      'สเปซนี้ถูกเก็บถาวร เลิกเก็บถาวรเพื่อเริ่มเอเจนต์อีกครั้ง';
+
+  @override
+  String get childStateHeld => 'พักไว้';
+
+  @override
+  String get childStateWaiting => 'รออยู่';
+
+  @override
+  String get workRunSettingsMissing =>
+      'เลือกโมเดลก่อน การสนทนานี้ไม่มีโมเดล และเวิร์กสเปซก็ไม่มีค่าเริ่มต้น';
 }

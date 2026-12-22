@@ -6,10 +6,10 @@ import 'package:cc_domain/features/pipelines/domain/ports/dispatch_reviewers_por
 import 'package:cc_harness/tools.dart';
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
 
-/// Fans out a list of reviewer specs to matching agents in parallel.
+/// Fans out a list of review roles to reviewer runs in parallel.
 ///
 /// Thin adapter over [DispatchReviewersPort], which owns the dispatch logic
-/// (skill matching, concurrency, space participant management). An attested
+/// (each role's brief, its skills and model, concurrency). An attested
 /// run's call passes that run as the reviewers' starter
 /// (`DispatchReviewersPort.dispatch`'s `startedByRunId`), so their runs stay
 /// in the calling run's chain of wakes; a caller that proved no run passes
@@ -41,11 +41,11 @@ class DispatchReviewersTool extends McpScopedTool {
 
   @override
   String get description =>
-      'Spawn reviewer subagents in parallel for a review space. Each spec '
-      '`{role, scope?, prompt_override?}` is matched to an agent and '
-      'dispatched concurrently (up to `concurrency`, default from workspace). '
-      'Returns dispatched + unmatched lists immediately; reviewer output '
-      'lands as `review_node` messages.';
+      'Start reviewer runs in parallel for a review space. Each spec '
+      '`{role, scope?, prompt_override?}` names a review role; the role gets '
+      'its brief and runs on its own (up to `concurrency` at once, default '
+      'from the workspace). Returns dispatched + unmatched lists immediately; '
+      'reviewer output lands as `review_node` messages.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -54,7 +54,7 @@ class DispatchReviewersTool extends McpScopedTool {
       'space_id': {'type': 'string', 'description': 'The review space ID.'},
       'workspace_id': {
         'type': 'string',
-        'description': 'The workspace whose agents are eligible.',
+        'description': 'The workspace the review space belongs to.',
       },
       'reviewers': {
         'type': 'array',
@@ -65,8 +65,9 @@ class DispatchReviewersTool extends McpScopedTool {
             'role': {
               'type': 'string',
               'description':
-                  'Role label (e.g. "security", "frontend"). Matched against '
-                  'agent skills, title and name.',
+                  'Review role (e.g. "security", "frontend"). A role with a '
+                  'built-in brief uses it; any other gets a general review '
+                  'brief focused on the role.',
             },
             'scope': {
               'type': 'string',
@@ -127,9 +128,7 @@ class DispatchReviewersTool extends McpScopedTool {
     final result = await _service.dispatch(
       spaceId: spaceId,
       workspaceId: workspaceId,
-      startedByRunId: scope != null && scope.attested
-          ? scope.runLogId
-          : null,
+      startedByRunId: scope != null && scope.attested ? scope.runLogId : null,
       reviewers: reviewers
           .whereType<Map<Object?, Object?>>()
           .map((m) => m.cast<String, dynamic>())
@@ -143,7 +142,8 @@ class DispatchReviewersTool extends McpScopedTool {
         ...result,
         'next_step': unmatched.isEmpty
             ? 'reviewers_ready'
-            : 'report each unmatched role so the user can decide on hires',
+            : 'report each unmatched role so the user can decide how to '
+                  'cover it',
       }),
     );
   }

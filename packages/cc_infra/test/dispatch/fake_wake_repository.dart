@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/wake_run_ledger.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
@@ -135,13 +136,13 @@ class FakeWakeRepository implements WakeRepository {
   Future<List<Wake>> listPendingFor(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
+    RunRole role = RunRole.agent,
   }) async =>
       _ws(workspaceId).values
           .where(
             (w) =>
                 w.conversationId == conversationId &&
-                w.agentId == agentId &&
+                w.runRole == role &&
                 w.state == WakeState.pending,
           )
           .toList()
@@ -445,7 +446,7 @@ class FakeWakeRepository implements WakeRepository {
     String workspaceId, {
     String? goalId,
     String? ruleId,
-    String? askId,
+    String? agentMessageId,
     String? requestedByUserId,
     String? conversationId,
     required String reason,
@@ -456,7 +457,8 @@ class FakeWakeRepository implements WakeRepository {
         if ((w.state == WakeState.pending || w.state == WakeState.held) &&
             (goalId == null || w.detail.goalId == goalId) &&
             (ruleId == null || w.detail.ruleId == ruleId) &&
-            (askId == null || w.detail.askId == askId) &&
+            (agentMessageId == null ||
+                w.detail.agentMessageId == agentMessageId) &&
             (requestedByUserId == null ||
                 w.requestedByUserId == requestedByUserId) &&
             (conversationId == null || w.conversationId == conversationId))
@@ -489,6 +491,15 @@ class FakeWakeRunLedger implements WakeRunLedger {
 
   /// How each run ended (absent: live).
   final Map<String, RunEndReason> ended = {};
+
+  /// When the newest run of each conversation (`ws/conv`) ended.
+  final Map<String, DateTime> lastEnded = {};
+
+  @override
+  Future<DateTime?> lastRunEndedIn(
+    String workspaceId,
+    String conversationId,
+  ) async => lastEnded['$workspaceId/$conversationId'];
 
   @override
   Future<WakeLedgerRun?> runForWake(String workspaceId, String wakeId) async {

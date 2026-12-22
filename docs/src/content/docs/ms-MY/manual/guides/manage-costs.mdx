@@ -1,8 +1,8 @@
 ---
 title: Kos, kebolehcerapan dan diagnostik
-description: Jejak dan hadkan perbelanjaan ejen, periksa larian langsung dan log skrip, serta selesaikan masalah ejen yang gagal dimulakan.
+description: Jejak dan hadkan perbelanjaan ejen, tetapkan bajet ruang kerja bulanan, cari mana-mana larian dan lognya pada halaman Larian, dan selesaikan masalah ejen yang gagal dimulakan.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-kos
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Buka **Kebolehcerapan** dari bahagian bawah bar sisi untuk memeriksa penggunaan, kos, ejen langsung, penilaian kualiti dan pelaksanaan Mod kod (membaca 2,000 larian terbaru pada pelayan). Harga datang daripada models.dev (model tanpa harga atau tempatan mencatatkan **$0**).
@@ -14,14 +14,15 @@ Buka **Kebolehcerapan** dari bahagian bawah bar sisi untuk memeriksa penggunaan,
 | Tab | Apa yang dipaparkan |
 | --- | --- |
 | **Penggunaan** | Jumlah token, rentetan aktif, kalendar aktiviti 1 tahun (Harian / Mingguan / Terkumpul), trend 7/30 hari dan pecahan model |
-| **Wawasan** | Carta kos ditapis mengikut julat/ejen/model/status/peranan, **Kos mengikut peranan** (utama / subejen / penasihat), **Model token (5 paksi)**, ejen teratas, senarai larian dan kiraan isyarat kekecewaan setempat sahaja |
+| **Wawasan** | Carta kos ditapis mengikut julat/perbualan/model/status/peranan, **Kos mengikut peranan** (**Utama**: perbualan peringkat atas; **Subejen**: perbualan anak dan subejen yang dimulakan oleh harness dalam sesuatu larian), **Model token (5 paksi)**, perbualan teratas, senarai larian, dan kiraan isyarat kekecewaan setempat sahaja |
 | **Langsung** | Ejen yang sedang berjalan dengan transkrip langsung + **Henti paksa ejen**, **Pekerja** & **Tugas** armada, dan penggunaan setempat sahaja **Had dikonfigurasikan** / matlamat (nasihat sahaja, ia tidak menghentikan larian) |
 | **Kualiti** | Kempen penilaian kemahiran, penanda aras larian terkini (kadar kejayaan, **Kos / tugasan**, percubaan, laporan Markdown yang boleh disalin) dan suite eval |
+| **Larian** | Butang di penjuru kanan atas yang membuka [halaman Larian](#cari-larian): setiap larian ejen dalam ruang kerja dengan lognya |
 | **Pelaksanaan kod** | Butang di sudut kanan atas yang menyenaraikan setiap skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/), boleh ditapis mengikut hasil, larian atau ejen |
 
 ## Hadkan perbelanjaan autonomi dan kurangkan penggunaan token
 
-Giliran sembang interaktif tidak mempunyai had keras. Larian autonomi menguatkuasakan had-had ini:
+Giliran sembang interaktif tiada had kos sendiri. Larian autonomi menguatkuasakan had-had ini:
 
 | Jenis larian | Had lalai |
 | --- | --- |
@@ -29,18 +30,41 @@ Giliran sembang interaktif tidak mempunyai had keras. Larian autonomi menguatkua
 | Larian jadual / pantauan | $5/larian; had jadual $50 (atau `--budget` / lalai ruang kerja) |
 | Semakan selepas matlamat atau `/refine` | $1 |
 
-Apabila larian yang berhad mencapai had maksimumnya, ia berhenti (**Bajet habis** untuk matlamat; **Naikkan had** pada larian pipeline yang ditahan pada had orkestrasi).
+Apabila larian yang berhad mencapai had maksimumnya, ia berhenti (**Bajet habis** bagi matlamat). Larian pipeline yang ditahan pada **Had kos setiap larian** menunggu sehingga pemohonnya atau pentadbir ruang kerja mengklik **Naikkan had** (lihat [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/#jalankan-dan-pantau)).
 
-**Untuk mengurangkan penggunaan token:** jalankan `/compact` pada sembang panjang, turunkan **Usaha penaakulan** bagi setiap ejen, gunakan model yang lebih murah untuk ejen triaj dan sintesis, dan periksa transkrip terpencil dalam **Wawasan**.
+### Tetapkan bajet ruang kerja bulanan
+
+Buka **Tetapan → Ruang kerja → Model → Bajet bulanan**. Setiap ahli melihat perbelanjaan bulan ini (bulan kalendar UTC) berbanding had; hanya pentadbir ruang kerja boleh menukarnya.
+
+1. Masukkan **Had bulanan** dalam dolar penuh (sehingga $1,000,000) dan klik **Simpan had**. Bar bertukar kepada warna amarannya pada 80% daripada had.
+2. Biarkan **Tahan larian tanpa pengawasan pada had** dihidupkan (lalai) untuk menjadikan had itu mengikat. Jika dimatikan, mencapai had hanya merekodkan amaran.
+3. Untuk menghapuskannya, naikkan had atau klik **Buang had**.
+
+Apabila perbelanjaan bulan ini mencapai had yang mengikat:
+
+- Larian yang bermula tanpa seseorang menaip (jadual, matlamat, balasan permintaan tarik, laporan perbualan anak) menunggu. Pelayan menyemak semula setiap minit dan memulakannya sebaik had dinaikkan atau dibuang, atau apabila bulan berikutnya bermula. Larian yang masih menunggu selepas 7 hari akan tamat tempoh, dengan nota dalam perbualannya.
+- Ejen tidak boleh memulakan perbualan anak (`spawn_agent` ditolak).
+- Larian yang sudah berjalan akan selesai, dan mesej yang dihantar oleh seseorang masih memulakan larian.
+
+**Untuk mengurangkan penggunaan token:** jalankan `/compact` pada sembang panjang, turunkan **Usaha** perbualan, beri **Model untuk tugas pendek** model yang kecil, letakkan perbualan anak yang baca sahaja pada model yang lebih murah, dan periksa transkrip terpencil dalam **Wawasan**. Lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/).
+
+## Cari larian
+
+Halaman **Larian** menyenaraikan setiap larian ejen dalam ruang kerja, terbaharu dahulu: larian perbualan dan perbualan anaknya, penyemak, langkah pipeline dan larian berjadual. Setiap larian dilabelkan dengan laluan perbualannya (`Release prep › Scout the callers`), dan larian penyemak dengan **Penyemak**. Buka dari butang **Larian** dalam **Kebolehcerapan** atau **Larian ejen** dalam palet arahan.
+
+- **Tapis** mengikut **Ruang**, **Perbualan** (atau **Anak bagi** satu perbualan), **Peranan** (ejen atau penyemak), **Model**, **Status** dan **Cara ia tamat** (**Selesai**, **Gagal**, **Dihentikan oleh seseorang**, **Bajet dicapai**, **Senyap**, **Had penggunaan**, **Pelayan dihentikan**).
+- **Buka larian** untuk modelnya, permulaan, penamatan dan tempohnya, ralatnya, ringkasannya, larian yang memulakannya dan larian yang dimulakannya, transkripnya dan log mentah (**Salin laluan log** memberi fail pada pelayan).
+
+Senarai memuatkan 50 larian pada satu masa; klik **Muat larian lama** di hujung untuk pergi lebih jauh ke belakang.
 
 ## Diagnosis ejen
 
 Kerjakan dari atas ke bawah apabila ejen tidak bertindak balas atau gagal:
 
-1. **Log larian:** buka **Tetapan → Ruang kerja → Ejen → `<agent>` → Log → Lihat** untuk aliran peristiwa mentah (kawalan **Henti** dan **Henti paksa yang berjalan** mengawal larian aktif).
-   - *Tiada larian:* mesej tidak menyebut ejen dengan betul melalui `@`; semak langkah 2.
+1. **Log larian:** cari larian pada [halaman Larian](#cari-larian) dan buka **Ralat** serta **Log mentah** larian itu.
+   - *Tiada larian:* perbualan tiada model dan ruang kerja tiada lalai; pilih satu dalam komposer (lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)), kemudian semak langkah 2.
    - *Ralat serta-merta:* kegagalan pelancaran, bukti kelayakan yang hilang, atau *"Pelayan ini tiada sandbox, jadi hanya pemiliknya boleh menjalankan ejen di sini"* (lihat [Pagar pengaman dan dasar sandbox](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)).
-   - *Tersekat dalam keadaan berjalan:* henti larian dan semak **Lanjutan → Tamat masa senyap (minit)**.
+   - *Senyap:* larian tidak menghasilkan output selama 15 minit (10 dalam Rancang dan Semak) dan dihentikan.
 2. **Penyiasatan bahagian belakang:** **Tetapan → Pelayan → Pembekal model → Pelari yang dikesan**. Klik **Muat semula** untuk menyiasat semula `PATH` hos pelayan. (Apl yang dilancarkan melalui GUI mungkin terlepas entri `PATH` yang hanya terdapat dalam shell.)
 3. **Kesihatan pelayan:** **Tetapan → Pelayan → Sambungan & status**, atau `curl http://localhost:9030/healthz`.
 4. **Diagnostik hos:** **Tetapan → Pelayan → Penyelenggaraan → Diagnostik & privasi** memaparkan bahagian belakang sandbox, status model pembenaman, dan **Tahap log**.

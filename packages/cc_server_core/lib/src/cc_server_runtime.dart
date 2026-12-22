@@ -16,7 +16,6 @@ import 'package:cc_connect_core/cc_connect_core.dart'
         connectMaxReviewRequestBytes;
 import 'package:cc_domain/cc_domain.dart'
     show
-        AppException,
         AuthException,
         DocumentPermissionDeniedException,
         NeedsSignInException,
@@ -41,13 +40,14 @@ import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/media_render_port.dart'
     show MediaRenderRequest;
+import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart'
+    show conversationOverlayDirName, kAgentOverlaysDirName;
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart'
     show AccountPoolOrder, RunCredentialReason;
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/services/activity_logger.dart';
-import 'package:cc_domain/core/domain/services/memory_access_policy.dart';
 import 'package:cc_domain/core/domain/services/user_mention_parser.dart';
 import 'package:cc_domain/core/domain/services/webhook_secret_vault.dart';
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
@@ -58,9 +58,11 @@ import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/agents/domain/services/orphan_run_reaper.dart';
 import 'package:cc_domain/features/chat_bridge/domain/value_objects/chat_provider.dart';
 import 'package:cc_domain/features/dispatch/domain/context/conversation_summarizer.dart';
@@ -72,11 +74,9 @@ import 'package:cc_domain/features/documents/domain/services/document_service.da
 import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/evals/domain/services/starter_suites.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_capabilities.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/governance/domain/services/approval_workflow_service.dart';
 import 'package:cc_domain/features/governance/domain/services/budget_evaluation_listener.dart';
 import 'package:cc_domain/features/governance/domain/services/budget_governance_service.dart';
-import 'package:cc_domain/features/governance/domain/services/runtime_state_gc_sweeper.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
@@ -96,15 +96,11 @@ import 'package:cc_domain/features/memory/domain/usecases/supersede_policy_use_c
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/system_memory_domains.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:cc_domain/features/messaging/domain/services/peer_delegation_guards.dart';
 import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
+import 'package:cc_domain/features/model_routing/domain/services/small_model_router.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
-import 'package:cc_domain/features/orchestration/domain/services/orchestration_proposal_validator.dart';
-import 'package:cc_domain/features/orchestration/domain/services/orchestration_run_listener.dart';
-import 'package:cc_domain/features/orchestration/domain/usecases/cancel_orchestration_use_case.dart';
-import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show BuiltInBodyKeys;
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
@@ -141,6 +137,8 @@ import 'package:cc_domain/features/rigs/domain/value_objects/rig_image_settings.
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_spec.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
 import 'package:cc_domain/features/sandboxing/domain/services/sandbox_exec_grant_service.dart';
+import 'package:cc_domain/features/settings/domain/entities/adapter.dart'
+    show builtInAdapter;
 import 'package:cc_domain/features/settings/domain/entities/claude_account.dart';
 import 'package:cc_domain/features/settings/domain/services/branch_template_resolver.dart';
 import 'package:cc_domain/features/skills/domain/entities/skill_lock.dart'
@@ -148,10 +146,7 @@ import 'package:cc_domain/features/skills/domain/entities/skill_lock.dart'
 import 'package:cc_domain/features/skills/domain/ports/skill_source_port.dart';
 import 'package:cc_domain/features/skills/domain/scanner/skill_scanner.dart';
 import 'package:cc_domain/features/subscriptions/subscriptions.dart';
-import 'package:cc_domain/features/teams/domain/services/team_routing_service.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_provider.dart';
-import 'package:cc_domain/features/ticketing/domain/services/project_service.dart';
-import 'package:cc_domain/features/ticketing/domain/services/stranded_ticket_reconciler.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_link_service.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_domain/features/ticketing/domain/sync/multi_vendor_ticket_sync_coordinator.dart';
@@ -182,7 +177,6 @@ import 'package:cc_natives/cc_natives.dart'
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/repositories/cron_execution_ledger_impl.dart';
 import 'package:cc_persistence/repositories/db_mode_resolver.dart';
-import 'package:cc_persistence/repositories/team_activity_repository_impl.dart';
 import 'package:cc_persistence/repositories/webhook_delivery_repository_impl.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteControlCrypto;
 import 'package:cc_server_core/src/activity_log_persister.dart';
@@ -195,6 +189,7 @@ import 'package:cc_server_core/src/backup_archive.dart';
 import 'package:cc_server_core/src/catalog/connect_ops.dart';
 import 'package:cc_server_core/src/catalog/github_app_ops.dart';
 import 'package:cc_server_core/src/catalog/github_profile_cache.dart';
+import 'package:cc_server_core/src/catalog/harness_model_list.dart';
 import 'package:cc_server_core/src/catalog/notification_feed_visibility.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_repo_visibility.dart';
@@ -202,8 +197,12 @@ import 'package:cc_server_core/src/catalog/repo_forge_read.dart';
 import 'package:cc_server_core/src/catalog/repo_link_ops.dart'
     show VerifyRepoLink;
 import 'package:cc_server_core/src/catalog/rig_access.dart';
+import 'package:cc_server_core/src/catalog/run_choice_ops.dart'
+    show RunModelCatalogListPort;
 import 'package:cc_server_core/src/catalog/space_folder_wiring.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
+import 'package:cc_server_core/src/catalog/ticket_ai_start_ops.dart'
+    show TicketAiStartGate, ticketViewGateOf;
 import 'package:cc_server_core/src/catalog/workspace_connect_ops.dart';
 import 'package:cc_server_core/src/cc_server_config.dart';
 import 'package:cc_server_core/src/chat/chat_connector.dart';
@@ -241,8 +240,7 @@ import 'package:cc_server_core/src/demo/demo_hooks.dart';
 import 'package:cc_server_core/src/demo/demo_limits.dart';
 import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 import 'package:cc_server_core/src/demo/demo_review_service.dart';
-import 'package:cc_server_core/src/demo/demo_world.dart'
-    show kDemoPipelineIds;
+import 'package:cc_server_core/src/demo/demo_world.dart' show kDemoPipelineIds;
 import 'package:cc_server_core/src/documents/document_file_reaper.dart';
 import 'package:cc_server_core/src/documents/document_owner_handover.dart';
 import 'package:cc_server_core/src/dotenv.dart';
@@ -308,9 +306,6 @@ import 'package:cc_server_core/src/pipelines/control_plane_caller.dart';
 import 'package:cc_server_core/src/pipelines/pipeline_authoring_service.dart';
 import 'package:cc_server_core/src/pipelines/pipeline_run_control_service.dart';
 import 'package:cc_server_core/src/pipelines/schedule_control_service.dart';
-import 'package:cc_server_core/src/plan_studio/plan_document_approval_service.dart';
-import 'package:cc_server_core/src/plan_studio/plan_drift_service.dart';
-import 'package:cc_server_core/src/plan_studio/plan_estimate_service.dart';
 import 'package:cc_server_core/src/pr_review/agent_pr_marker.dart';
 import 'package:cc_server_core/src/pr_review/agent_pr_requesters.dart';
 import 'package:cc_server_core/src/pr_review/agent_pull_request_comment_service.dart';
@@ -346,15 +341,18 @@ import 'package:cc_server_core/src/run_log_reader.dart';
 import 'package:cc_server_core/src/runtime/boot_run_recovery.dart';
 import 'package:cc_server_core/src/runtime/claude_session_runtime.dart';
 import 'package:cc_server_core/src/runtime/host_execution.dart';
+import 'package:cc_server_core/src/runtime/pipeline_run_cap_store.dart';
 import 'package:cc_server_core/src/runtime/review_impact_payloads.dart';
 import 'package:cc_server_core/src/runtime/server_exposure.dart';
 import 'package:cc_server_core/src/runtime/server_extra_ops.dart';
 import 'package:cc_server_core/src/runtime/server_fleet_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_goal_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_learning_wiring.dart';
+import 'package:cc_server_core/src/runtime/server_models_upgrade.dart';
 import 'package:cc_server_core/src/runtime/server_native_preflight.dart';
-import 'package:cc_server_core/src/runtime/server_peer_tools_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_skill_evaluation_wiring.dart';
+import 'package:cc_server_core/src/runtime/server_space_memory_wiring.dart';
+import 'package:cc_server_core/src/runtime/server_sub_agent_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_unattended_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_wake_queue_wiring.dart';
 import 'package:cc_server_core/src/runtime/server_wake_rules_wiring.dart';
@@ -398,6 +396,7 @@ part 'runtime/server_review_studio_wiring.dart';
 part 'runtime/server_review_wiring.dart';
 part 'runtime/server_rig_wiring.dart';
 part 'runtime/server_space_stack_wiring.dart';
+part 'runtime/server_speech_wiring.dart';
 part 'runtime/server_viewer_activity_wiring.dart';
 part 'runtime/server_warm_up_wiring.dart';
 part 'runtime/server_workspace_connect_wiring.dart';
@@ -868,35 +867,6 @@ Future<CcServer> runCcServer({
     repository: ticketRepository,
     eventBus: eventBus,
     onWarn: (m) => CcHostLog.warning('TicketWorkflowService: $m'),
-    // The two guards that used to be declared-but-unwired (TODO(prd22)):
-    // the delegate's effective autonomy must not exceed the delegator's and
-    // an exhausted delegator budget refuses new delegation.
-    resolveEffectiveAutonomy:
-        ({
-          required String workspaceId,
-          required String agentId,
-          String? spaceId,
-        }) async {
-          if (spaceId == null || spaceId.isEmpty) {
-            return AutonomyLevel.actWithApproval;
-          }
-          final stored = await workspaceDbs
-              .of(workspaceId)
-              .spaceExtrasDao
-              .autonomyFor(workspaceId, spaceId, agentId);
-          return AutonomyLevel.tryFromWire(stored?.autonomyLevel) ??
-              AutonomyLevel.actWithApproval;
-        },
-    resolveRemainingBudgetMicros:
-        ({required String workspaceId, required String agentId}) async {
-          final policy = await DaoBudgetPolicyRepository(
-            workspaceDbs,
-          ).getPolicyForScope(workspaceId, 'agent', agentId);
-          if (policy == null || policy.isUnlimited || !policy.hardStopEnabled) {
-            return null;
-          }
-          return policy.monthlyBudgetMicros - policy.spentMicros;
-        },
   );
   final messagingRepository = DaoMessagingRepository(workspaceDbs);
   final conversationRepository = DaoConversationRepository(workspaceDbs);
@@ -1010,10 +980,7 @@ Future<CcServer> runCcServer({
   final newsfeedAddressPolicy = NewsfeedAddressPolicy.system();
   final newsfeedRepository = DaoNewsfeedRepository(
     globalDb.rssDao,
-    RssFetcherService(
-      createHttpClient(),
-      addressPolicy: newsfeedAddressPolicy,
-    ),
+    RssFetcherService(createHttpClient(), addressPolicy: newsfeedAddressPolicy),
     // Feeds without a space image fall back to the site HTML's
     // <link rel="icon"> (e.g. lea.verou.me).
     siteIcons: SiteIconResolver(
@@ -1022,12 +989,10 @@ Future<CcServer> runCcServer({
     ),
   );
 
-  final agentRepository = DaoAgentRepository(workspaceDbs);
-  agentAwaitingInput = AgentAwaitingInputPublisher(
-    eventBus: eventBus,
-    agents: agentRepository,
-  );
+  agentAwaitingInput = AgentAwaitingInputPublisher(eventBus: eventBus);
   final agentRunLogRepository = DaoAgentRunLogRepository(workspaceDbs);
+  // The messages between the agents of a conversation tree.
+  final agentMessageRepository = DaoAgentMessageRepository(workspaceDbs);
   final llmCallRecordRepository = DaoLlmCallRecordRepository(workspaceDbs);
   // Per-run activity timelines (subagent runs above all). Kept in its own table
   // so the run-log list watches never ship the fat segment payload.
@@ -1037,9 +1002,6 @@ Future<CcServer> runCcServer({
     workspaceDbs,
   );
   final memoryDomainRepository = DaoMemoryDomainRepository(workspaceDbs);
-  final memoryAccessGrantRepository = DaoMemoryAccessGrantRepository(
-    workspaceDbs,
-  );
   final agentWorkingMemoryRepository = DaoAgentWorkingMemoryRepository(
     workspaceDbs,
   );
@@ -1061,7 +1023,6 @@ Future<CcServer> runCcServer({
 
   final resolveDomainUseCase = ResolveOrCreateDomainUseCase(
     domainRepository: memoryDomainRepository,
-    grantRepository: memoryAccessGrantRepository,
   );
   // Shared deterministic writer (propose_fact + harvest + consolidation), wired
   // with conflict detection + episodic linking + memory-stream events.
@@ -1088,8 +1049,6 @@ Future<CcServer> runCcServer({
   );
   final promoteFactsUseCase = PromoteFactsToPolicyUseCase(
     policyRepository: memoryPolicyRepository,
-    grantRepository: memoryAccessGrantRepository,
-    accessPolicy: const MemoryAccessPolicy(),
   );
   final supersedeFactUseCase = SupersedeFactUseCase(
     factRepository: memoryFactRepository,
@@ -1128,8 +1087,6 @@ Future<CcServer> runCcServer({
     globalDb.workspaceRouteDao,
     webhookSecrets,
   );
-  final teamRepository = TeamRepositoryImpl(workspaceDbs);
-  final orchestrationRepository = DaoOrchestrationRepository(workspaceDbs);
   final workspaceRepository = DaoWorkspaceRepository(
     globalDb.workspaceRegistryDao,
     workspaceDbs,
@@ -1550,12 +1507,8 @@ Future<CcServer> runCcServer({
   // Per-conversation mode guard, built ONCE and shared: the dispatcher enforces
   // it and the discovery tools (`search_tool_bm25`, `list_my_tools`) read it to
   // report which tools are callable in the caller's conversation mode. The
-  // conversation is resolved server-side (the call's own, or the agent's
-  // active run), so it cannot be spoofed by omitting `conversation_id`.
-  final mcpModeGuard = ModeToolGuard(
-    DbModeResolver(workspaceDbs),
-    runLogs: agentRunLogRepository,
-  );
+  // conversation is the call's own, from its run scope.
+  final mcpModeGuard = ModeToolGuard(DbModeResolver(workspaceDbs));
 
   // Per-conversation todo store — shared by the MCP `todo_write` tool (below)
   // and the `todos.*` RPC ops (further down). Constructed once.
@@ -1618,11 +1571,7 @@ Future<CcServer> runCcServer({
   final rebacRepository = DaoRebacRepository(workspaceDbs);
   final rebacEngine = RebacEngine(
     repository: rebacRepository,
-    membership: ServerRebacMembershipLookup(
-      members: membershipRepository,
-      agents: agentRepository,
-      teams: teamRepository,
-    ),
+    membership: ServerRebacMembershipLookup(members: membershipRepository),
   );
   // The one space read gate (a read grant and forge read on every repository
   // a space exposes): the catalog, the agent MCP lane and every notification
@@ -1687,6 +1636,18 @@ Future<CcServer> runCcServer({
   );
   final codeModeSettings = codeMode.settings;
   final documentRepository = DaoDocumentRepository(workspaceDbs);
+  final spaceMemory = ServerSpaceMemory.build(
+    dbs: workspaceDbs,
+    tickets: ticketRepository,
+    documents: documentRepository,
+    rebac: rebacEngine,
+    tuples: rebacRepository,
+    spaces: messagingRepository,
+    conversations: conversationRepository,
+    requireSpaceRead: spaceData.requireSpace,
+    requireSpacePost: (workspaceId, userId, spaceId) =>
+        spaceRepoAccess.requirePermission(workspaceId, userId, spaceId, 'post'),
+  );
   // Spaces and conversations as one person: the catalog's ops and the agent
   // tools call this one instance, so their gates cannot differ.
   // A member's role, read at each call an agent makes for them.
@@ -1720,7 +1681,12 @@ Future<CcServer> runCcServer({
     events: eventBus,
   );
   // A file no document shows any more is deleted a while after it was let go.
-  DocumentFileReaper.start(eventBus, documentRepository, fileCatalog, blobStore);
+  DocumentFileReaper.start(
+    eventBus,
+    documentRepository,
+    fileCatalog,
+    blobStore,
+  );
   // A member removed with nobody to ask leaves no document ownerless.
   scimService.beforeMemberRemoved = (workspaceId, userId) =>
       handDocumentsToWorkspaceOwner(
@@ -1748,20 +1714,6 @@ Future<CcServer> runCcServer({
     },
     pipelineTriggerRepository: pipelineTriggerRepository,
     hiddenSpacesForCaller: agentSpaces.hiddenFor,
-    mayPostInSpace:
-        ({required workspaceId, required spaceId, required userId}) async {
-          try {
-            await spaceControl.requirePermission(
-              workspaceId,
-              spaceId,
-              userId,
-              'post',
-            );
-            return true;
-          } on AppException {
-            return false;
-          }
-        },
     globalDb: globalDb,
     workspaceDbs: workspaceDbs,
     servedRepos: servedRepos,
@@ -1783,7 +1735,6 @@ Future<CcServer> runCcServer({
     memoryFactRepository: memoryFactRepository,
     memoryPolicyRepository: memoryPolicyRepository,
     memoryDomainRepository: memoryDomainRepository,
-    memoryAccessGrantRepository: memoryAccessGrantRepository,
     agentWorkingMemoryRepository: agentWorkingMemoryRepository,
     resolveDomainUseCase: resolveDomainUseCase,
     promoteFactsUseCase: promoteFactsUseCase,
@@ -1920,10 +1871,7 @@ Future<CcServer> runCcServer({
   // refusals no human was asked about. See the publisher — an answered
   // approval already announced and ended its own wait, and must not surface
   // again as a block.
-  final agentActionBlocked = AgentActionBlockedPublisher(
-    eventBus: eventBus,
-    agents: agentRepository,
-  );
+  final agentActionBlocked = AgentActionBlockedPublisher(eventBus: eventBus);
   final actionGuard = ActionGuardService(
     repository: actionPolicyRepository,
     confirmationPort: confirmationPort,
@@ -2133,20 +2081,11 @@ Future<CcServer> runCcServer({
           e.source.toLowerCase() == wanted,
     );
   };
-  // PRD 23 §6 enforcement: quarantined skills are refused agent links. The
-  // filter is attached here (not in the constructor) because its verdict source
-  // is `skillBundles` itself, which is built over `workspaceFilesystem`.
-  //
-  // The filter answers "may this skill be linked?" ([SkillQuarantineGuard.mayLink]).
-  // [SkillQuarantineGuard.isQuarantined] answers the opposite question; wiring
-  // that one strips every healthy attachment and leaves the prompt with the
-  // skill names alone.
-  final skillQuarantineGuard = SkillQuarantineGuard(
-    agents: agentRepository,
-    bundles: skillBundles,
-    filesystem: workspaceFilesystem,
-  );
-  workspaceFilesystem.linkFilter = skillQuarantineGuard.mayLink;
+  // PRD 23 §6 enforcement: a quarantined skill is never linked into a run.
+  // The dispatch asks "may this skill be linked?"
+  // ([SkillQuarantineGuard.mayLink]) when it links a run's skills;
+  // [SkillQuarantineGuard.isQuarantined] answers the opposite question.
+  final skillQuarantineGuard = SkillQuarantineGuard(bundles: skillBundles);
   // The skills antivirus as a pipeline (PRD 23 §2/§6): the analysis service is
   // the workhorse both the pipeline body (engine runs) and the settings UI's
   // synchronous scan ops (projection runs recorded by the reporter) drive.
@@ -2159,7 +2098,6 @@ Future<CcServer> runCcServer({
   );
   final skillAnalysis = SkillAnalysisService(
     bundles: skillBundles,
-    quarantineGuard: skillQuarantineGuard,
     reporter: skillAnalysisReporter,
     pipelines: pipelineRepository,
     runs: pipelineRunRepository,
@@ -2583,21 +2521,21 @@ Future<CcServer> runCcServer({
   // and OAuth tokens persist to a 0600 JSON file under the data dir, with the
   // process environment as a read-only fallback. The SAME instance backs both
   // the harness dispatch and the `providers.*` RPC ops so a key saved over RPC
-  // is immediately usable by a dispatched agent.
-  final harnessCreds =
-      // The demo's connected providers carry obviously-fake keys so Settings
-      // and the model picker have accounts to show. Any other provider id
-      // answers `method: none` with no secret, and the inert provider throws
-      // if a run ever tries to spend one.
-      demo?.credentials ??
-      harnessCredentialStore ??
-      CompositeProviderCredentialStore([
-        FileProviderCredentialStore(
-          dataDir: config.dataDir,
-          onWarning: (message) => CcHostLog.warning('credentials: $message'),
-        ),
-        EnvProviderCredentialStore(),
-      ]);
+  // is immediately usable by a dispatched agent; a change drops the runs'
+  // model list. The demo's providers carry obviously-fake keys so Settings
+  // and the picker have accounts to show; the inert provider throws if a run
+  // ever tries to spend one.
+  final harnessCreds = ObservedProviderCredentialStore(
+    demo?.credentials ??
+        harnessCredentialStore ??
+        CompositeProviderCredentialStore([
+          FileProviderCredentialStore(
+            dataDir: config.dataDir,
+            onWarning: (message) => CcHostLog.warning('credentials: $message'),
+          ),
+          EnvProviderCredentialStore(),
+        ]),
+  );
   // Server-owned OAuth broker: runs the browser-login flows (PKCE + loopback),
   // persists tokens into the same credential store and refreshes them before
   // expiry for dispatched harness runs.
@@ -2667,6 +2605,10 @@ Future<CcServer> runCcServer({
 
   final claudeSessions = ClaudeSessionRuntime(dataDir: config.dataDir);
   final claudeUsageCache = claudeSessions.usageCache;
+
+  // Each run's MCP client config: a directory per run, gone when it ends.
+  final runMcpRoot = '${config.dataDir}/run-mcp';
+  await ServerMcpControl.sweepRunConfigs(runMcpRoot);
 
   agentDispatch = SandboxedAgentDispatchAdapter(
     // Injecting the LOOP (not a fake dispatch port, and not just a scripted
@@ -2798,7 +2740,6 @@ Future<CcServer> runCcServer({
     // pass a verdict before they are projected into an agent's overlay: they
     // are cloned content whose frontmatter is autoloaded into a prompt.
     skillScanner: skillScanner,
-    agentRepository: agentRepository,
     runLogRepository: agentRunLogRepository,
     // `/goal` records the invocation as the conversation's working goal so the
     // General pane shows it as the accordion the todos nest beneath.
@@ -2856,21 +2797,13 @@ Future<CcServer> runCcServer({
     // resolver is per-session: it force-starts the loopback MCP server
     // (idempotent, independent of the user-facing enable toggle) and hands the
     // agent the run's own secret and nothing else. The server derives the
-    // run's workspace, agent, conversation and space from that secret, so the
-    // identity arguments here are not sent. A run with no gateway lease gets
-    // no MCP config.
+    // run's workspace, conversation, role and space from that secret, so
+    // the identity arguments here are not sent. A run with no gateway lease
+    // gets no MCP config.
     mcpServersResolver:
-        ({workspaceId, agentId, conversationId, spaceId, runToken}) =>
+        ({workspaceId, runRole, conversationId, spaceId, runToken}) =>
             mcpControl.agentMcpServersForDispatch(runToken: runToken),
-    mcpConfigPathResolver:
-        (cwd, {workspaceId, agentId, conversationId, spaceId, runToken}) =>
-            // `.absolute` guards against a relative cwd reaching the spawned
-            // agent: `claude` resolves `--mcp-config` against ITS cwd, so a
-            // relative path would double (`<cwd>/<relative>/.mcp.json`).
-            mcpControl.writeAgentMcpConfig(
-              File('$cwd/.mcp.json').absolute,
-              runToken: runToken,
-            ),
+    mcpConfigPathResolver: mcpControl.runConfigResolver(runMcpRoot),
   );
   // A script an external adapter's run makes through the MCP endpoint: its
   // nested calls reach that run's own transcript through the adapter.
@@ -3065,11 +2998,9 @@ Future<CcServer> runCcServer({
     workspaceDbs: workspaceDbs,
     conversations: conversationRepository,
     messages: messagingRepository,
-    agents: agentRepository,
     runLogs: agentRunLogRepository,
     facts: memoryFactRepository,
     policies: memoryPolicyRepository,
-    notes: agentWorkingMemoryRepository,
     repos: repoRepository,
     reposExposedBy: spaceRepoAccess.exposedBy,
     pipelineRuns: pipelineRunRepository,
@@ -3081,15 +3012,13 @@ Future<CcServer> runCcServer({
     ],
   );
   Future<AccountPoolOrder> resolveHarnessRotation({
-    String? workspaceId,
-    String? agentId,
+    required String workspaceId,
     required String providerId,
     required List<String> credentialIds,
   }) => resolveHarnessRotationOrder(
     settings: workspaceSettingsRepository,
     cooldowns: credentialCooldowns,
     workspaceId: workspaceId,
-    agentId: agentId,
     providerId: providerId,
     credentialIds: credentialIds,
   );
@@ -3100,18 +3029,14 @@ Future<CcServer> runCcServer({
   Future<ClaudeAccountPlan?> resolveClaudeConfigDir({
     String? workspaceId,
     String? conversationId,
-    String? agentId,
     String? accountId,
     String? workingDirectory,
   }) async {
-    // Most-specific scope wins, the same order guardrails resolve in:
-    // the agent's own pool, then the workspace's. An explicit
-    // `accountId` is more specific than either and short-circuits both.
-    // The same reader the harness lane uses — one place pools resolve.
+    // The workspace's pool; an explicit `accountId` short-circuits it. The
+    // same reader the harness lane uses — one place pools resolve.
     final read = await readAccountPool(
       workspaceSettingsRepository,
       workspaceId: workspaceId,
-      agentId: agentId,
       lane: AccountPoolLanes.claudeCode,
     );
     final pool = read.pool;
@@ -3123,10 +3048,7 @@ Future<CcServer> runCcServer({
       cursor: cursor,
     );
     if (plan.allSpent != null) {
-      return ClaudeAccountPlan(
-        accounts: const [],
-        refusal: plan.allSpent,
-      );
+      return ClaudeAccountPlan(accounts: const [], refusal: plan.allSpent);
     }
     // Persist the round-robin position BEFORE the run, so two dispatches
     // racing still land on different accounts — writing it after would
@@ -3136,11 +3058,7 @@ Future<CcServer> runCcServer({
         workspaceId != null &&
         cursorKey != null &&
         next != cursor) {
-      await workspaceSettingsRepository.set(
-        workspaceId,
-        cursorKey,
-        '$next',
-      );
+      await workspaceSettingsRepository.set(workspaceId, cursorKey, '$next');
     }
     // Answer Claude Code's interactive gates before the run needs them.
     // Every candidate, not just the first: the fallback chain switches
@@ -3160,10 +3078,12 @@ Future<CcServer> runCcServer({
           claudeAccountStore.markAuthFailed(accountId, reason: reason),
     );
   }
+
+  final childRuns = LateChildConversationRuns();
   final agentDispatchService = AgentDispatchService(
     agentDispatch: agentDispatch,
     dispatchUseCase: DispatchAgentUseCase(
-      agentRepo: agentRepository,
+      conversations: conversationRepository,
       memoryContextUseCase: memoryContextUseCase,
       conversationContextUseCase: conversationContextUseCase,
       modeResolver: conversationModeResolver,
@@ -3171,20 +3091,16 @@ Future<CcServer> runCcServer({
       codeExecutions: codeMode.service,
     ),
     runLogRepo: agentRunLogRepository,
-    // Builds the per-agent overlay cwd (AGENTS.md + .agents + repos symlinks)
-    // under `spaces/<spaceId>/agents/<slug>/`; degrades to the agent
-    // dir when no workspace/space is in play.
+    // Builds the run's overlay cwd (.agents + repos links) under
+    // `spaces/<spaceId>/agents/<conversation>[_<role>]/`, the run's own.
     repoProvisioner: conversationProvisioner,
-    // Process-global agent registry — tracks live subagents on the headless
-    // server so the work-aware roster is populated there too.
-    registry: AgentRegistryImpl.global(),
-    // Heal the dispatched agent's global skill links at dispatch time so the
-    // per-agent overlay's `.agents` symlink resolves the current skill set.
+    // The workspace skills a run's selection links into its overlay.
     filesystemPort: workspaceFilesystem,
+    // A quarantined skill is never linked.
+    skillMayLink: skillQuarantineGuard.mayLink,
     // Serialize same-working-directory dispatches (path-lock queue →
-    // `waiting_local_directory`). The overlay cwd is per agent and
-    // conversation, so only a second run of one agent in one conversation
-    // waits; conversations in a space run in parallel.
+    // `waiting_local_directory`), keyed by overlay and conversation: only a
+    // second run in one conversation waits.
     pathLock: PathLockManager(),
     eventBus: eventBus,
     // Per-adapter launch argv + env from the install-wide settings store.
@@ -3206,8 +3122,8 @@ Future<CcServer> runCcServer({
     // a chat turn, a ticket, a pipeline step, the goal supervisor. None of
     // them has to know the feature exists.
     // The harness half of account pools. Same vocabulary as the Claude Code
-    // lane — an ordered set plus a strategy, resolved agent-then-workspace —
-    // but a different mechanism underneath: the harness owns the LLM call, so
+    // lane — an ordered set plus a strategy, the workspace's — but a
+    // different mechanism underneath: the harness owns the LLM call, so
     // `FallbackProvider` swaps credential mid-stream and all this decides is
     // which one LEADS the chain.
     resolveHarnessRotation: resolveHarnessRotation,
@@ -3218,6 +3134,7 @@ Future<CcServer> runCcServer({
     credentialGate: credentialGate,
     limitParks: () => runQueues.limitParksOrNull,
     resolveClaudeConfigDir: resolveClaudeConfigDir,
+    spaceMemory: spaceMemory.service,
   );
   stopDemoRuns = (workspaceId) => stopRunsOfWorkspace(
     workspaceId,
@@ -3254,16 +3171,74 @@ Future<CcServer> runCcServer({
   // the supervisor, which needs the messaging service and the run queues.
   final agentGoalRunRepository = serverGoals.goals;
   late final GoalSupervisor goalSupervisor;
+  // The models a workspace's runs may use (`list_models`, the picker, spawns,
+  // a new workspace's default). A demo lists only the built-in harness (its
+  // provider factory answers from static data): no host CLI is probed.
+  final harnessProviderFactory =
+      demo?.harnessProviderFactory ?? const HarnessProviderFactory();
+  // Asked on every spawn, goal check and short task: remembered briefly.
+  final harnessModelLister = CachedHarnessModels(
+    credentials: harnessCreds,
+    factory: harnessProviderFactory,
+    refresher: harnessOAuthBroker,
+  );
+  final acpModels = AcpModelsService(claudeCode: claudeCodeModels);
+  final acpModelRepository = AcpModelRepositoryImpl(acpModels);
+  final runModelCatalog = RunModelCatalog(
+    harnessModels: (_, {fresh = false}) =>
+        harnessModelLister.listing(fresh: fresh),
+    laneModels: acpModels.runLane,
+    catalog: modelCatalogService.catalog,
+    settings: workspaceSettingsRepository,
+    resolveBinary: resolveBinaryPath,
+    adapters: demo == null ? null : const [builtInAdapter],
+  );
+  // A workspace's first default: the first write wins, from a listed pick.
+  final workspaceDefaults = WorkspaceDefaultRunSettings(
+    store: workspaceSettingsRepository,
+    activity: userActivityRepository,
+    listed: runModelCatalog.isListed,
+  );
+  // What short tasks (titles, side answers, the goal interview) run on: the
+  // workspace's setting, else the small model the catalog picks among the
+  // built-in harness's connected models, else the workspace default.
+  final runSettingsReader = WorkspaceRunSettingsReader(
+    settings: workspaceSettingsRepository,
+    smallModelOf: (_) async {
+      if (demo != null) {
+        return null;
+      }
+      final connected = {for (final m in await harnessModelLister()) m.id};
+      final small = SmallModelRouter.pick([
+        for (final m in (await modelCatalogService.catalog()).modelAll())
+          if (connected.contains('${m.providerId}/${m.id}')) m,
+      ]);
+      return small == null
+          ? null
+          : RunSettings(
+              adapterId: builtInAdapter.id,
+              modelId: '${small.providerId}/${small.id}',
+            );
+    },
+  );
+  // Who runs in a conversation: its agent, or its checker (the goal's or
+  // space's reviewer).
+  final runActors = RunActorResolver(
+    conversations: conversationRepository,
+    workspaceDefault: runSettingsReader.workspaceDefault,
+    spaceCheckers: DaoSpaceCheckerRepository(workspaceDbs),
+    goals: agentGoalRunRepository,
+    mayRun: runModelCatalog.mayRun,
+  );
   // One tool-less prompt on any adapter, with none of a dispatch's machinery
   // but its sandbox for an ACP CLI (the dispatch's own confinement).
   //
   // A demo knows no adapter, resolves no binary and builds only the inert
-  // provider, so every completion is a quiet "unavailable". The runner follows
-  // the workspace's `content-synthesizer` agent, which a visitor can create
-  // with `agents.create`. Without this, their first chat message
-  // (auto-titling), `/btw` or `/goal` spawned `claude -p` / an ACP CLI on the
-  // public host when one was on PATH, or sent the transcript to a real
-  // provider endpoint under the fictional demo credential.
+  // provider, so every completion is a quiet "unavailable". Without this, a
+  // visitor's first chat message (auto-titling), `/btw` or `/goal` spawned
+  // `claude -p` / an ACP CLI on the public host when one was on PATH, or sent
+  // the transcript to a real provider endpoint under the fictional demo
+  // credential.
   final adapterOneShotRunner = demo == null
       ? AdapterOneShotRunner(
           credentials: harnessCreds,
@@ -3273,7 +3248,8 @@ Future<CcServer> runCcServer({
           resolveHarnessRotation: resolveHarnessRotation,
           onHarnessCredentialExhausted: onHarnessCredentialExhausted,
           runLogRepo: agentRunLogRepository,
-          agentDir: workspaceFilesystem.agentDir,
+          // The log writer keeps its transcripts in `runs/` under it.
+          runsDir: workspaceFilesystem.workspaceDir,
         )
       : AdapterOneShotRunner(
           credentials: harnessCreds,
@@ -3282,15 +3258,14 @@ Future<CcServer> runCcServer({
           resolveBinary: (_) async => null,
           adapters: const [],
         );
-  // The workspace's content synthesizer agent (its runner, model, persona and
-  // system prompt, read per call) writes titles, side answers and goal
-  // objectives. A workspace without one has those features off — no fallback.
-  final contentSynthesizer = ContentSynthesizerResolver(agentRepository);
+  // Titles, side answers and goal objectives run on the workspace's
+  // short-task settings, read per call. A workspace without any has those
+  // features off — no fallback.
   // Automatic conversation titling: names a conversation once its first human
   // message lands.
   final conversationTitleService = ConversationTitleService(
     runner: adapterOneShotRunner,
-    synthesizer: contentSynthesizer,
+    settingsOf: runSettingsReader.smallTask,
     conversationRepo: conversationRepository,
     messagingRepo: messagingRepository,
     // The opening and a bounded tail of the newest turns. Neither loads the
@@ -3299,23 +3274,23 @@ Future<CcServer> runCcServer({
     recentMessages: messagingRepository.sideChannelMessages,
   );
   // `/handoff`, `/btw`, `/omfg`: one question ABOUT the conversation that is
-  // never added to it. Runs on the SAME content synthesizer as conversation
+  // never added to it. Runs on the SAME short-task settings as conversation
   // titling — a side question that silently used a different model would be a
   // surprise on the bill.
   final conversationSideChannelService = ConversationSideChannelService(
     repo: messagingRepository,
     runner: adapterOneShotRunner,
-    synthesizer: contentSynthesizer,
+    settingsOf: runSettingsReader.smallTask,
     // The prompt keeps the newest 60k characters. Do not load every
     // transcript to build that window.
     sideChannelMessages: messagingRepository.sideChannelMessages,
   );
   // Turns a rough request into an objective an agent can pursue for hours
-  // without supervision. On the same content synthesizer: anything wanting a
+  // without supervision. On the same short-task settings: anything wanting a
   // single short completion on the workspace's chosen model belongs here.
   final guidedGoalService = GuidedGoalService(
     runner: adapterOneShotRunner,
-    synthesizer: contentSynthesizer,
+    settingsOf: runSettingsReader.smallTask,
   );
   // Declared ahead of MessagingService because the two point at each other: the
   // provisioning service reads the messaging repositories, and messaging routes
@@ -3328,7 +3303,6 @@ Future<CcServer> runCcServer({
     workspaceActive: (id) async =>
         await globalDb.workspaceRegistryDao.getById(id) != null,
     conversations: conversationRepository,
-    agents: agentRepository,
     messaging: messagingRepository,
     settings: workspaceSettingsRepository,
     goals: agentGoalRunRepository,
@@ -3353,11 +3327,17 @@ Future<CcServer> runCcServer({
     // needs them.
     dispatchReplyHints: messagingRepository.dispatchReplyHints,
     latestPlanMessage: messagingRepository.latestPlanMessage,
-    agentRepo: agentRepository,
     // Resolves the space's standing conversation for dispatches that name none
     // (a ticket, a pipeline step, the chat bridge): conversations own their
     // uuid, so there is no space-id aliasing left to guess with.
     conversationRepo: conversationRepository,
+    // Who runs in a conversation, and a child conversation's own rules.
+    actors: runActors,
+    childRuns: childRuns,
+    // The model's display name on each agent turn, from the models.dev
+    // catalog (no provider is asked per turn); else the model id.
+    modelLabelOf: (_, settings) async =>
+        modelCatalogService.catalogSync().resolve(settings.modelId)?.name,
     agentDispatchService: agentDispatchService,
     streamRegistry: streamRegistry,
     streamProcessor: agentStreamProcessor,
@@ -3380,32 +3360,35 @@ Future<CcServer> runCcServer({
       blobStore: blobStore,
       spaceDir: workspaceFilesystem.spaceDir,
     ).resolve,
-    resolveDocumentContexts: ({
-      required workspaceId,
-      required senderUserId,
-      required entityRefs,
-    }) async {
-      final seen = <String>{};
-      final resolved = <MentionedDocumentContext>[];
-      for (final ref in entityRefs) {
-        if (ref.type != EntityRefType.document || !seen.add(ref.id)) {
-          continue;
-        }
-        try {
-          final detail = await documentService.getDetail(
-            workspaceId: workspaceId,
-            actor: RebacSubject.user(senderUserId),
-            documentId: ref.id,
-          );
-          resolved.add(MentionedDocumentContext.fromDocument(detail.document));
-        } on NotFoundException {
-          // Omitted: document does not exist, was deleted, or is hidden from sender.
-        } on DocumentPermissionDeniedException {
-          // Fail-closed: never inject documents the sender cannot view.
-        }
-      }
-      return resolved;
-    },
+    resolveDocumentContexts:
+        ({
+          required workspaceId,
+          required senderUserId,
+          required entityRefs,
+        }) async {
+          final seen = <String>{};
+          final resolved = <MentionedDocumentContext>[];
+          for (final ref in entityRefs) {
+            if (ref.type != EntityRefType.document || !seen.add(ref.id)) {
+              continue;
+            }
+            try {
+              final detail = await documentService.getDetail(
+                workspaceId: workspaceId,
+                actor: RebacSubject.user(senderUserId),
+                documentId: ref.id,
+              );
+              resolved.add(
+                MentionedDocumentContext.fromDocument(detail.document),
+              );
+            } on NotFoundException {
+              // Omitted: document does not exist, was deleted, or is hidden from sender.
+            } on DocumentPermissionDeniedException {
+              // Fail-closed: never inject documents the sender cannot view.
+            }
+          }
+          return resolved;
+        },
     // Stopping a space's preparation (the pipeline step that owned it was
     // cancelled, or a human pressed stop in the space) kills the running clone
     // rather than only stopping whoever was waiting for it.
@@ -3414,15 +3397,14 @@ Future<CcServer> runCcServer({
           workspaceId: workspaceId,
           spaceId: spaceId,
         ),
-    // Programmatic "user" messages (pipeline steps, team dispatch) with no
-    // acting human are attributed to the server owner — never a sentinel.
+    // Programmatic "user" messages (pipeline steps) with no acting human are attributed to the server owner — never a sentinel.
     resolveDefaultUserId: () async => ownerUserId,
     // While a human holds a take-over on a conversation, new dispatches into
     // it are refused (PRD 16 §8 — no auto-resume into a half-finished edit).
     dispatchBlocked: (workspaceId, spaceId) async =>
         await takeoverHolder.value?.isActive(workspaceId, spaceId) ?? false,
     // Human `@handle` mention resolution (PRD 16 §15): membership rows joined
-    // to user records, so any `@token` that isn't an agent matches a teammate.
+    // to user records; a mention names a person, never an agent.
     listMembers: (workspaceId) async {
       final members = <MentionableMember>[];
       for (final m in await membershipRepository.getForWorkspace(workspaceId)) {
@@ -3438,7 +3420,7 @@ Future<CcServer> runCcServer({
       return members;
     },
     // Durable goals: only a signed-in person's `/goal …` message starts one
-    // (the composer's send path; peer, pipeline and webhook prompts are
+    // (the composer's send path; agent, pipeline and webhook prompts are
     // ordinary text).
     goalCommandHandler: personCommand,
   );
@@ -3452,12 +3434,25 @@ Future<CcServer> runCcServer({
     writerName: (_, u) async => (await userRepository.getById(u))?.displayName,
   );
   claudeSessions.compactThrough(messagingService.dispatchAgentRun);
+  // Budget governance (PRD 09): the workspace's monthly budget. Every wake
+  // and spawn asks [BudgetGovernanceService.blockFor] first; a settled run is
+  // evaluated against the soft threshold and the hard stop.
+  final budgetGovernance = BudgetGovernanceService(
+    budgetRepository: DaoBudgetPolicyRepository(workspaceDbs),
+    spendReader: agentRunLogRepository,
+    eventBus: eventBus,
+    activityLogger: ActivityLogger(eventBus: eventBus),
+  );
+  Future<bool> budgetBlocked(String workspaceId) async =>
+      await budgetGovernance.blockFor(workspaceId) != null;
   goalSupervisor = serverGoals.buildSupervisor(
     workspaceDbs: workspaceDbs,
     wakes: wakeRepository,
     runQueues: runQueues,
     messagingService: messagingService,
-    agents: agentRepository,
+    actors: runActors,
+    conversations: conversationRepository,
+    modelAvailable: runModelCatalog.isAvailable,
     runLogs: agentRunLogRepository,
     tickets: ticketRepository,
     mcpRegistry: mcpRegistry,
@@ -3473,10 +3468,6 @@ Future<CcServer> runCcServer({
     actionGuard: actionGuard,
     environments: lateEnvironments,
   );
-
-  // One shared per-pair rate limiter across every peer hand-off (see
-  // `registerPeerTools`), so alternating tools trip the same window.
-  final peerRateLimiter = PairRateLimiter();
 
   // These replace the retired `ticket_cli` (CLI-args-in-JSON) surface with a
   // discoverable, schema-typed tool per verb. Registered post-construction
@@ -3513,38 +3504,73 @@ Future<CcServer> runCcServer({
       ),
     )
     ..register(
-      CommentOnTicketTool(
-        repository: ticketRepository,
-        messagingPort: messagingService,
-      ),
-    )
-    ..register(
       TodoReadTool(
         todoRepository: todoRepository,
         conversationRepository: conversationRepository,
       ),
     );
-  final peers = registerPeerTools(
+  // A conversation's sub-agents (`spawn_agent`, `agent_send`, `agent_wait`,
+  // `agent_list`, `agent_stop`), ticket completion wakes and
+  // `agent_activity`.
+  final subAgents = registerSubAgentTools(
     mcpRegistry,
     workspaceDbs: workspaceDbs,
-    agents: agentRepository,
+    childRuns: childRuns,
+    agentMessages: agentMessageRepository,
     messaging: messagingRepository,
-    messagingService: messagingService,
     conversations: conversationRepository,
-    ticketWorkflow: ticketWorkflow,
     tickets: ticketRepository,
-    rateLimiter: peerRateLimiter,
     eventBus: eventBus,
     runLogs: agentRunLogRepository,
     wakes: wakeRepository,
-    wakeRules: wakeRules.rules,
     todos: todoRepository,
     streams: streamRegistry,
     hiddenSpaces: agentSpaces.hiddenFor,
     agentDispatch: agentDispatch,
     personWaits: agentAwaitingInput,
-    wakeQueue: () => runQueues.wakeQueueOrNull,
+    actors: runActors,
+    modelAvailable: runModelCatalog.isAvailable,
+    budgetBlocked: budgetBlocked,
+    stopRun: agentDispatchService.stopRun,
+    stopRunArchived: agentDispatchService.stopRunArchived,
+    // A reopened tree's schedules arm again.
+    treeReopened: (workspaceId, ids) =>
+        wakeRules.service.rearmReopened(workspaceId, ids),
+    wakeQueue: () => runQueues.wakeQueue,
   );
+  // Archive and reopen of a conversation take its tree and stop its runs.
+  spaceControl.trees = subAgents.subAgents;
+  // "Start with AI" on a ticket: a conversation in its space and an
+  // `assignment` wake for its agent (dedup `ticket-start:<id>`), for a
+  // person (`tickets.startWithAi`) and a run (`start_ticket_with_ai`).
+  final ticketAiStart = TicketAiStartGate(
+    tickets: ticketRepository,
+    service: TicketAiStartService(
+      tickets: ticketRepository,
+      workflow: ticketWorkflow,
+      messaging: messagingService,
+      conversations: conversationRepository,
+      settings: workspaceSettingsRepository,
+      enqueueWake: (wake) => runQueues.wakeQueue.enqueue(wake),
+    ),
+    requireSpacePost: (workspaceId, userId, spaceId) =>
+        spaceRepoAccess.requirePermission(workspaceId, userId, spaceId, 'post'),
+    mayViewTicket: ticketViewGateOf(rebacEngine),
+  );
+  mcpRegistry
+    ..register(ListModelsTool(models: RunModelCatalogListPort(runModelCatalog)))
+    ..register(StartTicketWithAiTool(tickets: ticketAiStart))
+    // Gated as the person the run acts for, like the start.
+    ..register(
+      CommentOnTicketTool(
+        repository: ticketRepository,
+        tickets: ticketAiStart,
+        requireSpacePost: (workspaceId, userId, spaceId) => spaceRepoAccess
+            .requirePermission(workspaceId, userId, spaceId, 'post'),
+        messaging: messagingRepository,
+      ),
+    );
+  spaceMemory.registerTools(mcpRegistry);
   // Pipelines and schedules as one person, shared by the catalog's ops and
   // the agent tools. The engine is built further down; it is read per call.
   PipelineEnginePort? pipelineEngineRef;
@@ -3623,27 +3649,14 @@ Future<CcServer> runCcServer({
     ..register(ListRunsTool(runs: runControl))
     ..register(StopRunTool(runs: runControl))
     ..register(PauseRunTool(runs: runControl))
-    ..register(ResumeRunTool(runs: runControl))
-    ..register(
-      MessageAgentInSpaceTool(
-        spaces: spaceControl,
-        agents: agentRepository,
-        messaging: messagingRepository,
-        rateLimiter: peerRateLimiter,
-        service: ticketWorkflow,
-        peerAsks: peers.asks,
-      ),
-    );
-  // Background-provision a space's conversation workspace (repo worktrees +
-  // per-agent overlay) at creation, so the first agent turn
-  // doesn't pay the setup cost and the UI can show a "preparing" state. Runs
+    ..register(ResumeRunTool(runs: runControl));
+  // Background-provision a space's repo worktrees at creation, so the first
+  // agent turn doesn't pay the setup cost and the UI can show a "preparing" state. Runs
   // unawaited off the SpaceCreated event; message dispatch is gated on
   // the space's provisioningStatus until this flips it to ready/failed.
   spaceProvisioningService = SpaceProvisioningService(
     log: spaceProvisioningLog,
     provisioner: conversationProvisioner,
-    agentRepository: agentRepository,
-    messagingRepository: messagingRepository,
     workspaceRepository: workspaceRepository,
     isolatedRepoRepository: isolatedRepoRepository,
     setProvisioningStatus: spaceProvisioningStatusWriter(workspaceDbs),
@@ -3684,7 +3697,6 @@ Future<CcServer> runCcServer({
     eventBus: eventBus,
     // One watchdog budget per repo with provision tasks: a task still inside
     // its own (5-minute) bound must not trip the space-level watchdog.
-    environmentRepos: lateWorktreeTasks.reposWithEnvironments,
     provisionTaskRepoCount: (workspaceId) async {
       final repos = await workspaceRepository
           .watchReposForWorkspace(workspaceId)
@@ -3969,16 +3981,15 @@ Future<CcServer> runCcServer({
   // apart; the tools then refuse.
   String? rigRunWorkdir({
     required String workspaceId,
-    required String agentId,
     required String spaceId,
-    required String? conversationId,
+    required String conversationId,
+    required RunRole runRole,
   }) => agentDispatch
       .mediaReadScopeFor(
         MediaRenderRequest(
           workspaceId: workspaceId,
-          agentId: agentId,
-          spaceId: spaceId,
           conversationId: conversationId,
+          spaceId: spaceId,
           path: '',
         ),
       )
@@ -4062,6 +4073,10 @@ Future<CcServer> runCcServer({
   // model first, then fall back to whichever one is installed under the data
   // dir.
   final diarizationModelManager = DiarizationModelManager(paths: paths);
+  final speechFrontEnd = ModelSpeechFrontEnd(
+    models: SpeechFrontEndModelManager(paths: paths),
+    libPath: inferenceLibPath,
+  );
   MeetingRecordingService? meetingRecording;
   VoiceModelPaths? voicePaths;
   final selectedVoiceModel = VoiceModelInfo.byId(persistedVoiceModelId);
@@ -4090,58 +4105,18 @@ Future<CcServer> runCcServer({
   SherpaOnnxTranscriber? meetingTranscriber;
   DictationService? dictationService;
   if (voicePaths != null) {
-    // The web meeting recorder streams mic + system PCM16 to this service over
-    // `meeting.ingestAudio`; it transcribes + appends segments the client
-    // watches and on stop fires the summary pipeline. Lazy worker-isolate init.
-    final transcriber = meetingTranscriber = SherpaOnnxTranscriber(
-      paths: voicePaths,
-      libPath: inferenceLibPath,
-    );
-    // Meetings and dictation share the loaded ASR model (hundreds of MB of
-    // weights). Either one going idle schedules the release; it happens once
-    // NEITHER has a live session a minute later, so back-to-back dictations
-    // keep the model warm. Only meetings used to release it at all — one
-    // dictation kept it resident for the rest of the server's life.
-    Timer? speechIdleTimer;
-    late final MeetingRecordingService recording;
-    late final DictationService dictation;
-    void scheduleSpeechRelease() {
-      speechIdleTimer?.cancel();
-      speechIdleTimer = Timer(const Duration(minutes: 1), () {
-        if (!recording.hasActiveSessions && !dictation.hasActiveSessions) {
-          unawaited(transcriber.unload());
-        }
-      });
-    }
-
-    recording = meetingRecording = MeetingRecordingService(
-      repository: meetingRepository,
-      transcriber: meetingTranscriber,
+    final speech = _wireSpeechServices(
+      voicePaths: voicePaths,
+      inferenceLibPath: inferenceLibPath,
+      frontEnd: speechFrontEnd,
+      meetingRepository: meetingRepository,
       eventBus: eventBus,
       paths: paths,
-      onAudioPersisted: (workspaceId, path) async {
-        await fileCatalog.recordArtifact(
-          workspaceId: workspaceId,
-          name: p.basename(path),
-          path: path,
-          mediaType: 'audio/wav',
-          bytes: await File(path).length(),
-        );
-      },
-      // The next recording reloads the model lazily while its first audio
-      // window buffers.
-      onIdle: scheduleSpeechRelease,
+      fileCatalog: fileCatalog,
     );
-    // Composer voice dictation (PRD 25 §2) rides the SAME transcriber instance
-    // as the meeting recorder — one set of loaded ASR weights for both and
-    // dictation reuses the identical rolling-window tuning. Sharing is safe in
-    // both directions: `unload()` no-ops while decodes are pending and leaves
-    // the transcriber reusable, so a meeting going idle mid-dictation cannot
-    // strand a window (the next chunk re-initializes lazily).
-    dictation = dictationService = DictationService(
-      transcriber: transcriber,
-      onIdle: scheduleSpeechRelease,
-    );
+    meetingTranscriber = speech.transcriber;
+    meetingRecording = speech.recording;
+    dictationService = speech.dictation;
   } else if (demo != null) {
     CcHostLog.info(
       'cc_server: demo: audio recording and dictation are disabled; '
@@ -4413,16 +4388,12 @@ Future<CcServer> runCcServer({
     pipelineRepository: pipelineRepository,
     runRepository: pipelineRunRepository,
     agentRunLogRepository: agentRunLogRepository,
-    agentRepository: agentRepository,
-    teamRepository: teamRepository,
     messagingPort: messagingService,
     messagingRepository: messagingRepository,
     isolatedRepoRepository: isolatedRepoRepository,
-    agentDispatchPort: agentDispatch,
     githubPrClientFor: (workspaceId, owner, {actingUserId}) => githubClients
         .forOwner(workspaceId, owner, actingUserId: actingUserId)
         .pr,
-    orchestrationRepository: orchestrationRepository,
     ticketWorkflow: ticketWorkflow,
     codeIndexer: codeIndexer,
     servedRepos: servedRepos,
@@ -4543,155 +4514,52 @@ Future<CcServer> runCcServer({
   pipelineBodyKeys.addAll(pipeline.engine.bodies.bodyKeys);
   pipelineEngineRef = demo != null ? null : pipeline.engine;
 
-  // Approving hires agents, builds teams and starts the generated pipeline on
-  // the engine above; cancelling tears it down. Both use-cases are pure-Dart
-  // (ApproveOrchestrationUseCase was relocated to cc_infra).
-  final hireAgent = HireAgentUseCase(
-    repository: agentRepository,
-    filesystem: workspaceFilesystem,
-  );
-  final projectService = ProjectService(repository: projectRepository);
-  final approveOrchestration = ApproveOrchestrationUseCase(
-    orchestrations: orchestrationRepository,
-    hireAgent: hireAgent,
-    teams: teamRepository,
-    projects: projectService,
-    ticketWorkflow: ticketWorkflow,
-    pipelines: pipelineRepository,
-    engine: pipeline.engine,
-  );
-  final cancelOrchestration = CancelOrchestrationUseCase(
-    orchestrations: orchestrationRepository,
-    engine: pipeline.engine,
-    ticketWorkflow: ticketWorkflow,
-  );
-
-  // Revision history + operator edits, plan-mode documents, playbooks,
-  // honest per-node estimates and plan-drift detection — all served over
-  // `orchestration.*` / `plan.*` / `playbook.*` ops below.
-  final orchestrationRevisionRepository = DaoOrchestrationRevisionRepository(
-    workspaceDbs,
-  );
+  // A plan the agent submits (`submit_plan`) waits in its conversation;
+  // approving it hands the plan to that conversation's agent as a run.
   final planDocumentRepository = DaoPlanDocumentRepository(workspaceDbs);
-  final playbookRepository = DaoPlaybookRepository(workspaceDbs);
-  const proposalValidator = OrchestrationProposalValidator(
-    schemaValidator: JsonSchemaValidator(),
-  );
-  final saveOrchestrationRevision = SaveOrchestrationRevisionUseCase(
-    orchestrations: orchestrationRepository,
-    revisions: orchestrationRevisionRepository,
-    validator: proposalValidator,
-  );
-  final planEstimateService = PlanEstimateService(
-    orchestrations: orchestrationRepository,
-    planDocuments: planDocumentRepository,
-    runLogs: agentRunLogRepository,
-    codeGraph: DaoCodeGraphRepository(
-      workspaceDbs,
-      embeddingService: embeddingService,
-    ),
-  );
   // One instance shared by the plan snapshot below and the workProduct.* ops.
   final workProductRepo = DaoWorkProductRepository(workspaceDbs);
-
-  final planDocumentApproval = PlanDocumentApprovalService(
+  final planDecisions = PlanDecisionService(
     plans: planDocumentRepository,
     conversations: conversationRepository,
-    orchestrations: orchestrationRepository,
-    revisions: orchestrationRevisionRepository,
-    validator: proposalValidator,
-    approveOrchestration: approveOrchestration.approve,
-    // Approving a plan is the operator saying "go", so the plan's own
-    // conversation leaves plan mode — parity with `exit_plan_mode`, which flips
-    // the mode after its `plan_exit` approval. Previously the two exits were
-    // unlinked and an approved plan's room stayed read-only.
-    onApproved: (plan, spaceId, orchestrationId) async {
-      // Mode is the conversation's own: only the one the plan was authored
-      // in leaves plan mode.
-      await conversationRepository.setMode(
-        workspaceId: plan.workspaceId,
-        conversationId: plan.conversationId,
-        mode: Mode.chat,
-      );
-      // An approved plan IS the conversation's goal — the objective its todos
-      // work toward. Reusing the goal (rather than inventing a plan surface)
-      // means the room already has a home for it: the goal row in the General
-      // pane, with the agent's live todo list nested beneath. The goal is
-      // deliberately not a todo, so the agent's `todo_write` cannot clobber it.
-      await todoRepository.setGoal(
-        plan.workspaceId,
-        plan.conversationId,
-        plan.goal,
-      );
-      // Say so IN the room. Approval used to be silent here: the operator
-      // pressed "approve and run" and the conversation showed nothing until the
-      // deliverable landed, with no way to tell "working" from "broken". Each
-      // step works in its own conversation of this same space (every
-      // generated node carries the space id and a stream title), so this line
-      // is the seam between the plan and its execution.
-      final steps = plan.graph.workNodes.length;
-      await messagingRepository.sendMessage(
-        workspaceId: plan.workspaceId,
-        spaceId: spaceId,
-        conversationId: plan.conversationId,
-        content:
-            'Plan approved — executing $steps '
-            '${steps == 1 ? 'step' : 'steps'}, each in its own conversation '
-            'in this space.',
-        senderId: 'system',
-        senderType: 'system',
-        messageType: 'system',
-      );
-    },
-  );
-
-  // The orchestrator's proposal verb + the plan-mode output contract + the
-  // playbook verbs, registered post-construction like the ticket tools above.
-  // (propose_orchestration previously existed but was never registered — the
-  // orchestrate-mode allow-list pointed at a dead tool.)
-  final proposeOrchestrationTool = ProposeOrchestrationTool(
-    orchestrations: orchestrationRepository,
-    validator: proposalValidator,
-    tickets: ticketRepository,
-    ticketWorkflow: ticketWorkflow,
-    messaging: messagingRepository,
-    revisions: orchestrationRevisionRepository,
-  );
-  mcpRegistry
-    ..register(proposeOrchestrationTool)
-    ..register(
-      SubmitPlanTool(
-        runLogRepository: agentRunLogRepository,
-        planDocuments: planDocumentRepository,
-        // A submitted plan announces itself in the conversation it was authored
-        // in (typed `plan` bubble), so it is discoverable without navigating to
-        // Plan Studio and noticing a new card.
-        messaging: messagingRepository,
-        // Snapshot each submitted plan as a versioned work product so a
-        // superseded plan's body survives (the PlanDocument row keeps only the
-        // latest) and shows up in the conversation's artifacts panel.
-        workProducts: workProductRepo,
-        // Resolves unlabelled `symbol` provenance to the real qualified name at
-        // write time — the id is an opaque content hash, so without this Plan
-        // Studio can only show `symbol:<hash>`.
-        codeGraph: DaoCodeGraphRepository(
-          workspaceDbs,
-          embeddingService: embeddingService,
+    messages: messagingRepository,
+    todos: todoRepository,
+    dispatch:
+        ({
+          required workspaceId,
+          required spaceId,
+          required conversationId,
+          required prompt,
+          required userId,
+        }) => messagingService.dispatchAgentRun(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          prompt: prompt,
+          requestedByUserId: userId,
+          wakeContext: const WakeContext.userMessage(),
+          freshHistory: false,
         ),
+  );
+  mcpRegistry.register(
+    SubmitPlanTool(
+      runLogRepository: agentRunLogRepository,
+      planDocuments: planDocumentRepository,
+      // A submitted plan announces itself in its conversation (typed `plan`
+      // bubble), where the person approves or rejects it.
+      messaging: messagingRepository,
+      // Snapshot each submitted plan as a versioned work product so a
+      // superseded plan's body survives (the PlanDocument row keeps only the
+      // latest) and shows up in the conversation's artifacts panel.
+      workProducts: workProductRepo,
+      // Resolves unlabelled `symbol` provenance to the real qualified name at
+      // write time: the id is an opaque content hash.
+      codeGraph: DaoCodeGraphRepository(
+        workspaceDbs,
+        embeddingService: embeddingService,
       ),
-    )
-    ..register(
-      CreatePlaybookTool(
-        playbooks: playbookRepository,
-        orchestrations: orchestrationRepository,
-      ),
-    )
-    ..register(
-      RunPlaybookTool(
-        playbooks: playbookRepository,
-        propose: proposeOrchestrationTool,
-      ),
-    );
+    ),
+  );
 
   _bootMark('wiring review studio + collaboration');
   // Semantic cohorts (from the code graph), API-contract diffs, UI visual
@@ -4831,11 +4699,11 @@ Future<CcServer> runCcServer({
   // The reviewer fan-out + GitHub publish services back the AI-review MCP
   // surface (dispatch_reviewers / publish_review_to_github) and the client
   // publish RPC op.
+  // Each reviewer is a sub-agent of the calling run's conversation.
   final dispatchReviewersService = DispatchReviewersService(
-    agents: agentRepository,
-    messaging: messagingRepository,
+    subAgents: subAgents.subAgents,
+    runs: agentRunLogRepository,
     reviewSpaces: reviewSpaceRepository,
-    messagingPort: messagingService,
     workspaces: workspaceRepository,
     filesystemPort: workspaceFilesystem,
     // Standing review instructions: the fact's topic doubles as its path
@@ -4867,7 +4735,7 @@ Future<CcServer> runCcServer({
     // lives on. Always the workspace's automation identity (on GitHub,
     // one-repository tokens): the review is the AI's, so the "publish" button
     // posts it as the bot bounded by the person who pressed it, and the
-    // opt-in auto-publish at the end of an agent orchestration passes no user
+    // opt-in auto-publish at the end of an agent's pipeline run passes no user
     // and is bounded by the accountable human. A ship approves and a block on
     // a finding requests changes (`verdicts`).
     forgeClientFor:
@@ -4935,9 +4803,7 @@ Future<CcServer> runCcServer({
     deduplicator: FindingDeduplicator(embedder: embeddingService),
     // What each finalized pass did, kept so a review can be scored against
     // what is later learned about the change (`cc_eval review-score`).
-    traces: FileReviewTraceSink(
-      root: p.join(config.dataDir, 'review-traces'),
-    ),
+    traces: FileReviewTraceSink(root: p.join(config.dataDir, 'review-traces')),
   );
 
   // Turns the poller's raw "the head moved" into "your review is out of date",
@@ -4964,7 +4830,6 @@ Future<CcServer> runCcServer({
     runSnapshots: reviewRunSnapshotRepository,
     memoryFacts: memoryFactRepository,
     resolveDomain: resolveDomainUseCase,
-    agents: agentRepository,
   );
 
   // Close the loop for the `prReview.finalize` body wired into the pipeline
@@ -5033,9 +4898,7 @@ Future<CcServer> runCcServer({
             );
           }
         } on Object catch (e) {
-          CcHostLog.warning(
-            'autoPublishReview failed for space $spaceId: $e',
-          );
+          CcHostLog.warning('autoPublishReview failed for space $spaceId: $e');
         }
         return {
           'verdict': result.verdict.overall.name,
@@ -5077,15 +4940,12 @@ Future<CcServer> runCcServer({
         resolvePrExternalId: resolvePrExternalId,
       ),
     )
-    // `runLogs` is what files a finding into the reviewer's own stream instead
-    // of the lead's consolidate stream (where the report and summary live).
     ..register(
       AddReviewNodeTool(
         repository: messagingRepository,
         anchors: WorktreeReviewAnchorResolver(
           isolatedRepos: isolatedRepoRepository,
         ),
-        runLogs: agentRunLogRepository,
       ),
     )
     ..register(ConfirmReviewNodeTool(repository: messagingRepository))
@@ -5183,19 +5043,20 @@ Future<CcServer> runCcServer({
     cohortsRepo: reviewCohortRepository,
     axisResultsRepo: reviewAxisResultRepository,
     messaging: messagingRepository,
-    staticScanHook: ({
-      required workspaceId,
-      required spaceId,
-      required headSha,
-      required files,
-    }) => prStaticScanner.scanAndRecord(
-      workspaceId: workspaceId,
-      spaceId: spaceId,
-      patchByFile: {
-        for (final f in files)
-          if (f.patch.isNotEmpty) f.filename: f.patch,
-      },
-    ),
+    staticScanHook:
+        ({
+          required workspaceId,
+          required spaceId,
+          required headSha,
+          required files,
+        }) => prStaticScanner.scanAndRecord(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          patchByFile: {
+            for (final f in files)
+              if (f.patch.isNotEmpty) f.filename: f.patch,
+          },
+        ),
   );
   prepareReviewContextFn = prReviewContextPreparer.prepare;
   openFindingsLedgerFn = OpenFindingsLedger(
@@ -5227,23 +5088,36 @@ Future<CcServer> runCcServer({
   // Conversation revert/unrevert (undo/redo): this host owns the DB AND runs the
   // dispatch that created the conversation's worktrees + captured the per-turn
   // git snapshots, so it can roll back BOTH the transcript and the worktree
-  // filesystem. The coordinator resolves the worktree from the space's agent.
+  // filesystem. A turn is snapshotted in the working directory its run had:
+  // the overlay of its conversation's agent (`<space>/agents/<conversation>`).
   final conversationCheckpoint = ConversationCheckpointCoordinator(
     messaging: messagingRepository,
-    agents: agentRepository,
+    worktreeOf: (workspaceId, spaceId, messageId) async {
+      final message = await messagingRepository.getMessageById(
+        workspaceId,
+        messageId,
+      );
+      if (message == null || message.spaceId != spaceId) {
+        return null;
+      }
+      final dir = Directory(
+        p.join(
+          await workspaceFilesystem.spaceDir(workspaceId, spaceId),
+          kAgentOverlaysDirName,
+          conversationOverlayDirName(
+            message.conversationId,
+            role: RunRole.agent,
+          ),
+        ),
+      );
+      return dir.existsSync() ? dir.path : null;
+    },
   );
 
-  // Governance (PRD 09) read surface served over RPC: the goal hierarchy, board
-  // approvals and computed agent presence — built from the same DAOs the MCP
-  // tools use. Presence composes runtime health + lifecycle + run/queue counts.
+  // Governance (PRD 09) read surface served over RPC: the goal hierarchy and
+  // board approvals, built from the same DAOs the MCP tools use.
   final goalRepository = DaoGoalRepository(workspaceDbs);
   final approvalRepository = DaoApprovalRepository(workspaceDbs);
-  final agentPresenceService = AgentPresenceService(
-    agentRepository: agentRepository,
-    runtimeStateRepository: DaoAgentRuntimeStateRepository(workspaceDbs),
-    runLogRepository: agentRunLogRepository,
-    ticketRepository: ticketRepository,
-  );
 
   _bootMark('wiring the IDE + skill evaluations');
   // Messaging IDE repo views (Explorer file tree, Source Control diffs, file
@@ -5341,20 +5215,9 @@ Future<CcServer> runCcServer({
   );
   takeoverHolder.value = takeoverService;
 
-  // Compares each finished plan node against its declared scope (estimate
-  // band + file provenance). Markers land in Caches for the Studio canvas;
-  // under `stopAndAsk` the resume listener's drift gate HOLDS the step until
-  // `orchestration.continueNode`.
-  final planDriftService = PlanDriftService(
-    orchestrations: orchestrationRepository,
-    runLogs: agentRunLogRepository,
-    divergences: DaoPlanDivergenceRepository(workspaceDbs),
-    messaging: messagingRepository,
-    conversationChanges: repoIdeData.conversationChanges,
-  );
-
-  // A space's named checker agent reviews every other agent's settled main
-  // run, in-thread (not a stopped run, not a goal segment).
+  // A space's checker settings review every settled run of a root
+  // conversation's agent, in-thread, as the conversation's checker (not a
+  // stopped run, not a goal segment).
   final checkerListener = CheckerDispatchListener(
     eventBus: eventBus,
     checkers: DaoSpaceCheckerRepository(workspaceDbs),
@@ -5380,9 +5243,9 @@ Future<CcServer> runCcServer({
   final worktreeGcListener = WorktreeGcListener(
     eventBus: eventBus,
     provisioner: conversationProvisioner,
-    reviewSpaces: reviewSpaceRepository,
     prWorktrees: prWorktree,
     conversations: conversationRepository,
+    runLogs: agentRunLogRepository,
   )..start();
 
   // `ticketSyncNow` resolves this at request time, after bootstrap has built
@@ -5487,7 +5350,7 @@ Future<CcServer> runCcServer({
   ///
   /// There used to be a second one — `ReviewHubService` — reached by the "Ask
   /// AI" button and the `start_ai_review` tool while the PR page's overflow
-  /// action started the pipeline. Two orchestrators meant different rooms,
+  /// action started the pipeline. Two entry points meant different rooms,
   /// different repo scoping and different output depending on which affordance
   /// you happened to press. Every entry point now lands here.
   ///
@@ -5606,14 +5469,12 @@ Future<CcServer> runCcServer({
     enabled: demo == null,
     resolvePrExternalId: resolvePrExternalId,
     ensureReviewSpace: ensureReviewSpaceFn,
-    agents: agentRepository,
     githubFor: githubClientForOwner,
     resolveLinkedRepo: resolveLinkedReviewRepo,
     credentials: forgeCredentials,
     diffSource: localGitPrDiffSource,
     conversations: conversationRepository,
     messaging: messagingService,
-    messagingRepository: messagingRepository,
   );
 
   // Comment authors and labellers map to members by numeric GitHub id, read
@@ -5693,9 +5554,10 @@ Future<CcServer> runCcServer({
     // mention-started question and a UI-opened workbench can never disagree
     // about which room a PR lives in.
     ensureSpace: prSpace.ensureSpace,
-    // A question on a PR with no review running lands in an empty space; the
-    // seeded coordinator is who wakes up for it.
-    defaultAnswerer: prSpace.defaultAgent,
+    // A question lands in the space's standing conversation and wakes its
+    // agent (one wake per comment), on that conversation's run settings.
+    conversationOf: prSpace.conversationOf,
+    enqueueWake: (wake) => runQueues.wakeQueue.enqueue(wake),
     eventBus: eventBus,
     onWarning: CcHostLog.warning,
   )..start();
@@ -5991,7 +5853,6 @@ Future<CcServer> runCcServer({
     streamRegistry: streamRegistry,
     messaging: messagingService,
     messages: messagingRepository,
-    agents: agentRepository,
     spaceLinks: DaoChatSpaceLinkRepository(workspaceDbs),
     userLinks: DaoChatUserLinkRepository(workspaceDbs),
     users: userRepository,
@@ -6073,10 +5934,28 @@ Future<CcServer> runCcServer({
     wakes: wakeRepository,
     wakeRules: () => wakeRules.service,
     wakeRuleRepository: wakeRules.rules,
-    peerAsks: peers.asks,
     learning: learning,
-    agentRepository: agentRepository,
-    workspaceFilesystem: workspaceFilesystem,
+    budgetGovernance: budgetGovernance,
+    spaceMemory: spaceMemory.service,
+    spaceMemoryCanEdit: spaceMemory.canEdit,
+    childConversations: subAgents.subAgents,
+    planDocuments: planDocumentRepository,
+    planDecisions: planDecisions,
+    pipelineRunCaps: WorkspacePipelineRunCapStore(workspaceDbs),
+    resumeHeldPipelineRun: pipeline.engine.resumeHeld,
+    agentRunLogs: agentRunLogRepository,
+    runModels: runModelCatalog,
+    // The skills a repository's own checkout carries, for the person's
+    // picker: only repositories they can read the code of.
+    repoSkills: RepoSkillsService(
+      workspaces: servedWorkspaces,
+      canRead: spaceRepoAccess.requireRepoRead,
+      scanner: skillScanner,
+      onWarning: CcHostLog.warning,
+    ),
+    ticketAiStart: ticketAiStart,
+    requireSpacePost: (workspaceId, userId, spaceId) =>
+        spaceRepoAccess.requirePermission(workspaceId, userId, spaceId, 'post'),
     workspaceRepository: workspaceRepository,
     membershipRepository: membershipRepository,
     // demo: no sign-in to any provider.
@@ -6118,7 +5997,8 @@ Future<CcServer> runCcServer({
     pairingServerUrl: config.publicUrl,
     eventBus: eventBus,
     contextInspection: ContextInspectionService(
-      agentRepository: agentRepository,
+      actors: runActors.forRole,
+      skillMayLink: skillQuarantineGuard.mayLink,
       conversationRepository: conversationRepository,
       messagingRepository: messagingRepository,
       modeResolver: conversationModeResolver,
@@ -6132,6 +6012,7 @@ Future<CcServer> runCcServer({
       fileSearch: CcNativesFileSearchPort(fileSearch: ideFileSearch),
       codeRunnerAvailability: () => codeMode.publicAvailability,
       codeModeLimits: codeModeSettings.limitsFor,
+      spaceMemory: spaceMemory.service,
       memoryContextUseCase: memoryContextUseCase,
       sandboxManager: useNativeSandbox ? sandboxManager : null,
       confirmationPort: confirmationPort,
@@ -6197,6 +6078,7 @@ Future<CcServer> runCcServer({
       await spaceData.requireSpace(workspaceId, userId, conversation.spaceId);
     },
     workspaceSettings: workspaceSettingsRepository,
+    workspaceDefaultRunSettings: workspaceDefaults,
   );
 
   demoReview = demo == null
@@ -6215,6 +6097,8 @@ Future<CcServer> runCcServer({
   final linkPreviews = _linkPreviewFetchers(forActor: githubClientForActor);
   final catalog = buildRemoteRpcCatalog(
     manualPairingEnabled: ssoSettings.isPairingEnabled,
+    runModelAvailable: runModelCatalog.isAvailable,
+    workspaceDefaultRunSettings: workspaceDefaults,
     // The demo's one outbound marketing read: the project's own star count,
     // cached server-side inside the wiring. Null on a production server, which
     // is what keeps `demo.repoStars` structurally absent there.
@@ -6323,7 +6207,6 @@ Future<CcServer> runCcServer({
         .watchForSpace(workspaceId: workspaceId, spaceId: spaceId),
     workspaceRepository: workspaceRepository,
     newsfeedRepository: newsfeedRepository,
-    agentRepository: agentRepository,
     agentRunLogRepository: agentRunLogRepository,
     repoRepository: repoRepository,
     spaceRepoAccess: spaceRepoAccess,
@@ -6336,7 +6219,6 @@ Future<CcServer> runCcServer({
     // demo: no host processes.
     environments: environmentService,
     memoryDomainRepository: memoryDomainRepository,
-    memoryAccessGrantRepository: memoryAccessGrantRepository,
     agentWorkingMemoryRepository: agentWorkingMemoryRepository,
     memoryFactRepository: memoryFactRepository,
     memoryPolicyRepository: memoryPolicyRepository,
@@ -6369,8 +6251,7 @@ Future<CcServer> runCcServer({
     // The demo factory answers model catalogs from static data and throws on
     // completion. The default factory would dial each provider's /models
     // endpoint with the fictional keys.
-    harnessProviderFactory:
-        demo?.harnessProviderFactory ?? const HarnessProviderFactory(),
+    harnessProviderFactory: harnessProviderFactory,
     harnessModelOverrides: harnessModelOverrides,
     reviewSpaceRepository: reviewSpaceRepository,
     isolatedRepoRepository: isolatedRepoRepository,
@@ -6509,8 +6390,6 @@ Future<CcServer> runCcServer({
     pipelineRunHistory: pipelineRunRepository,
     pipelineRepository: pipelineRepository,
     pipelineTriggerRepository: pipelineTriggerRepository,
-    teamRepository: teamRepository,
-    orchestrationRepository: orchestrationRepository,
     // Governance (PRD 09) read-only surface.
     goalRepository: goalRepository,
     todoRepository: todoRepository,
@@ -6520,7 +6399,6 @@ Future<CcServer> runCcServer({
     agentGoalRunRepository: agentGoalRunRepository,
     goalSupervisor: goalSupervisor,
     approvalRepository: approvalRepository,
-    agentPresenceService: agentPresenceService,
     // Pairing management: a connected first-party (web) client can mint a
     // pairing for a phone that then dials THIS headless server directly. The
     // advertised URL is the server's configured public URL.
@@ -6566,9 +6444,7 @@ Future<CcServer> runCcServer({
     adapterDetection:
         demo?.adapterDetection ??
         const AdapterDetectionRepository(AdapterDetectionService()),
-    acpModels: AcpModelRepositoryImpl(
-      AcpModelsService(claudeCode: claudeCodeModels),
-    ),
+    acpModels: acpModelRepository,
     // demo: no app identity to configure.
     providerApps: demo != null ? null : providerApps,
     workspaceGitHubApps: demo != null ? null : workspaceGitHub,
@@ -6613,7 +6489,6 @@ Future<CcServer> runCcServer({
         ? null
         : ProcessDetectionService(
             runLogRepo: agentRunLogRepository,
-            agentRepo: agentRepository,
             workspaceRepo: workspaceRepository,
           ),
     // The TERMINALS section's agent commands: walks each running run's process
@@ -6801,58 +6676,51 @@ Future<CcServer> runCcServer({
                 ).graphql.getUserProfile(login: login))?.toWire(),
               );
             },
-            teamProfile: (
-              organization,
-              slug,
-              actingUserId, {
-              force = false,
-            }) async {
-              if (!await hasGitHubForActor(actingUserId)) {
-                return null;
-              }
-              return githubProfileCache.getTeamProfile(
-                actingUserId: actingUserId,
-                organization: organization,
-                slug: slug,
-                force: force,
-                load: () => githubClientForActor(
-                  actingUserId,
-                ).graphql.getTeamProfile(
-                  organization: organization,
-                  slug: slug,
-                ),
-              );
-            },
+            teamProfile:
+                (organization, slug, actingUserId, {force = false}) async {
+                  if (!await hasGitHubForActor(actingUserId)) {
+                    return null;
+                  }
+                  return githubProfileCache.getTeamProfile(
+                    actingUserId: actingUserId,
+                    organization: organization,
+                    slug: slug,
+                    force: force,
+                    load: () => githubClientForActor(actingUserId).graphql
+                        .getTeamProfile(organization: organization, slug: slug),
+                  );
+                },
             // The caller's own sign-in for the bound workspace (its own App's
             // grant when it has one).
-            profileActivity: (
-              repos,
-              logins,
-              actingUserId, {
-              required workspaceId,
-              required targetKey,
-              force = false,
-            }) async {
-              if (!await hasGitHubForActor(
-                actingUserId,
-                workspaceId: workspaceId,
-              )) {
-                return GitHubProfileActivity.empty;
-              }
-              return githubProfileCache.getProfileActivity(
-                workspaceId: workspaceId,
-                actingUserId: actingUserId,
-                targetKey: targetKey,
-                visibleRepos: repos,
-                force: force,
-                load: () => GitHubProfileActivityAdapter(
-                  githubClientForActor(
+            profileActivity:
+                (
+                  repos,
+                  logins,
+                  actingUserId, {
+                  required workspaceId,
+                  required targetKey,
+                  force = false,
+                }) async {
+                  if (!await hasGitHubForActor(
                     actingUserId,
                     workspaceId: workspaceId,
-                  ),
-                ).fetch(repos: repos, logins: logins),
-              );
-            },
+                  )) {
+                    return GitHubProfileActivity.empty;
+                  }
+                  return githubProfileCache.getProfileActivity(
+                    workspaceId: workspaceId,
+                    actingUserId: actingUserId,
+                    targetKey: targetKey,
+                    visibleRepos: repos,
+                    force: force,
+                    load: () => GitHubProfileActivityAdapter(
+                      githubClientForActor(
+                        actingUserId,
+                        workspaceId: workspaceId,
+                      ),
+                    ).fetch(repos: repos, logins: logins),
+                  );
+                },
             openPrPage: (owner, repo, page, {required workspaceId}) async {
               if (!await hasGitHubForOwner(workspaceId, owner)) {
                 return (prs: const <PullRequest>[], hasMore: false);
@@ -7022,31 +6890,12 @@ Future<CcServer> runCcServer({
     // bound workspace; reached through the `/proxy/vscode/<sid>/` reverse proxy.
     // demo: no editor proxy.
     codeServer: demo != null ? null : codeServerSessions,
-    // Pipelines + orchestration run headless on a real host: the engine
-    // drives the relocated dispatch stack, so `pipeline.*` +
-    // `orchestration.approve/cancel` are LIVE.
+    // Pipelines run headless on a real host: the engine drives the relocated
+    // dispatch stack, so `pipeline.*` is LIVE.
     // demo: the engine is never exposed, so a saved pipeline cannot be
-    // started — by hand, via an event trigger, or through plan/orchestration
-    // approve. Pipeline upsert stays (bash steps are refused separately).
-    // `orchestration.cancel` stays as a stop valve.
+    // started, by hand or via an event trigger. Pipeline upsert stays (bash
+    // steps are refused separately).
     pipelineEngine: demo != null ? null : pipeline.engine,
-    approveOrchestration: demo != null
-        ? null
-        : (workspaceId, orchestrationId, {approvedByUserId}) =>
-              approveOrchestration.approve(
-                workspaceId: workspaceId,
-                orchestrationId: orchestrationId,
-                approvedByUserId: approvedByUserId,
-              ),
-    cancelOrchestration: (workspaceId, orchestrationId) => cancelOrchestration
-        .cancel(workspaceId: workspaceId, orchestrationId: orchestrationId),
-    // Plan Studio (PRD 17): revisions, partial approval, plan documents,
-    // playbooks, estimates, drift markers — all live on this host (it owns
-    // the engine + DB).
-    orchestrationRevisionRepository: orchestrationRevisionRepository,
-    planDocumentRepository: planDocumentRepository,
-    playbookRepository: playbookRepository,
-    saveOrchestrationRevision: saveOrchestrationRevision,
     // Work products / artifacts: the client's ONLY path to them (the subsystem
     // was complete server-side and unreachable, so a published artifact could
     // not be rendered). Read-only ops — artifacts are written by the MCP tools.
@@ -7055,80 +6904,6 @@ Future<CcServer> runCcServer({
     documentRepository: documentRepository,
     rebacRepository: rebacRepository,
     rebacEngine: rebacEngine,
-    approveOrchestrationScoped: demo != null
-        ? null
-        : (workspaceId, orchestrationId, nodeKeys, {approvedByUserId}) =>
-              approveOrchestration.approve(
-                workspaceId: workspaceId,
-                orchestrationId: orchestrationId,
-                approvedNodeKeys: nodeKeys,
-                approvedByUserId: approvedByUserId,
-              ),
-    approveOrchestrationNodes: demo != null
-        ? null
-        : (workspaceId, orchestrationId, nodeKeys) =>
-              approveOrchestration.approveNodes(
-                workspaceId: workspaceId,
-                orchestrationId: orchestrationId,
-                nodeKeys: nodeKeys,
-              ),
-    planDivergenceMarkers: planDriftService.markers,
-    continuePlanNode: demo != null
-        ? null
-        : (workspaceId, orchestrationId, nodeKey) async {
-            final o = await orchestrationRepository.getById(
-              workspaceId,
-              orchestrationId,
-            );
-            final runId = o?.pipelineRunId;
-            if (o == null || runId == null) {
-              throw const NotFoundException(
-                'Orchestration not found or not executing',
-              );
-            }
-            await planDriftService.markResumed(
-              workspaceId,
-              orchestrationId,
-              nodeKey,
-            );
-            await pipeline.engine.resumeStep(
-              pipelineRunId: runId,
-              stepId: 'sub_$nodeKey',
-            );
-          },
-    estimateOrchestration: planEstimateService.estimateOrchestration,
-    estimatePlanDocument: planEstimateService.estimatePlanDocument,
-    approvePlanDocument: demo != null ? null : planDocumentApproval.approve,
-    runPlaybook: demo != null
-        ? null
-        : ({
-            required String workspaceId,
-            required String ticketId,
-            required String playbookId,
-            required Map<String, String> args,
-            String? userId,
-          }) async {
-            // Reuse the MCP tool's single code path (instantiate → validate →
-            // propose). The op adapts its CallResult back to a repo-op payload.
-            final result =
-                await RunPlaybookTool(
-                  playbooks: playbookRepository,
-                  propose: proposeOrchestrationTool,
-                ).run({
-                  'workspace_id': workspaceId,
-                  'ticket_id': ticketId,
-                  'playbook_id': playbookId,
-                  'args': args,
-                });
-            final text = result.content.isEmpty
-                ? ''
-                : result.content.first.text;
-            if (result.isError) {
-              throw ValidationException(text);
-            }
-            final decoded = jsonDecode(text);
-            return decoded is Map<String, dynamic> ? decoded : {'result': text};
-          },
     // Review Studio (PRD 18): live cohorts / contract / visual / axis reads +
     // decision gates and the compute + blast-radius closures (host owns the
     // code graph + git + PR fetch).
@@ -7915,10 +7690,14 @@ Future<CcServer> runCcServer({
             required sourcePath,
             required importedBy,
           }) async {
-            await databaseBackupService.importWorkspace(
-              workspaceId: workspaceId,
-              sourcePath: sourcePath,
-              importedBy: importedBy,
+            // Never across the boot conversion of its agents' prompts.
+            await ServerModelsUpgrade.exclusive(
+              workspaceId,
+              () => databaseBackupService.importWorkspace(
+                workspaceId: workspaceId,
+                sourcePath: sourcePath,
+                importedBy: importedBy,
+              ),
             );
           },
     backupUploadDir: demo != null ? null : backupTransferStagingDir,
@@ -8035,6 +7814,7 @@ Future<CcServer> runCcServer({
     embeddingModelControl: embeddingModelControl,
     diarizationModelControl: diarizationModelControl,
     voiceModelControl: voiceModelControl,
+    speechFrontEnd: speechFrontEnd,
   );
 
   // cc_server OWNS one N-way signaling room: it joins the broker as the room
@@ -8118,19 +7898,19 @@ Future<CcServer> runCcServer({
   // second, synthesized agent lane had no reader.
   _bootMark('starting background listeners');
 
-  // The pipeline/orchestration lifecycle listeners that the desktop used to run
+  // The pipeline lifecycle listeners that the desktop used to run
   // in-process now run here, so a thin client connected to this server keeps
-  // pipelines resuming, scheduled triggers firing and orchestration runs mapping
+  // pipelines resuming, scheduled triggers firing and pipeline runs mapping
   // to terminal states. (CEO seeding, memory harvest, calendar sync, newsfeed
   // seed and embedding backfill are not yet relocated — documented follow-ups.)
   // Workspace bootstrap: when a workspace is created (`workspace.create`
-  // publishes `WorkspaceCreated` for the id it minted), seed its CEO +
-  // specialist agents and the built-in pipelines/triggers. The
-  // desktop used to do this in-process; on a thin client the server owns the
-  // DB + agent files, so it runs here. Idempotent + self-logging (never throws
+  // publishes `WorkspaceCreated` for the id it minted), seed its default
+  // skills, its default run settings (the first model it can run) and the
+  // built-in pipelines/triggers. Idempotent + self-logging (never throws
   // into the bus).
   final workspaceSeeder = WorkspaceSeeder(
-    agentRepository: agentRepository,
+    firstUsableRunSettings: runModelCatalog.firstUsable,
+    defaults: workspaceDefaults,
     filesystem: workspaceFilesystem,
     pipelineRepository: pipelineRepository,
     triggerRepository: pipelineTriggerRepository,
@@ -8192,6 +7972,24 @@ Future<CcServer> runCcServer({
     }
   }();
   bootWork.track(pipelineReconcile);
+  // The wake queue starts after it (bounded). A demo has nothing to upgrade.
+  final modelsUpgrade = demo != null
+      ? Future<void>.value()
+      : _upgradeModelsAtBoot(
+          ServerModelsUpgrade.over(
+            workspaceDbs,
+            conversion: AgentPromptSkillConversion(
+              filesystem: workspaceFilesystem,
+              bundles: skillBundles,
+            ),
+            settings: workspaceSettingsRepository,
+            defaults: workspaceDefaults,
+            firstUsable: runModelCatalog.firstUsable,
+          )..followRestores(eventBus),
+          workspaceIds: globalDb.workspaceRegistryDao.liveIds,
+          stopping: () => bootWork.stopping,
+        );
+  bootWork.track(modelsUpgrade);
   // Skills antivirus on-disk trigger: watch every workspace's skills dir and
   // publish SkillUpdated(origin: watch) for out-of-band edits, which the
   // seeded skill_analysis trigger turns into an analysis run. Arming is O(1)
@@ -8239,18 +8037,6 @@ Future<CcServer> runCcServer({
     }()),
   );
 
-  // Team leader-routing: a ticket assigned to a team dispatches the leader in
-  // its routed space; a member run the leader woke wakes it again (no_action).
-  final teamRoutingService = TeamRoutingService(
-    eventBus: eventBus,
-    teamRepository: teamRepository,
-    agentRepository: agentRepository,
-    ticketRepository: ticketRepository,
-    runLogRepository: agentRunLogRepository,
-    wakeRepository: wakeRepository,
-    activityRepository: TeamActivityRepositoryImpl(workspaceDbs),
-    leaderDispatch: peers.teamLeader,
-  )..start();
   final pipelineTriggerDispatcher = PipelineTriggerDispatcher(
     eventBus: eventBus,
     engine: pipeline.engine,
@@ -8310,9 +8096,7 @@ Future<CcServer> runCcServer({
   final transcriptRetention = Timer.periodic(const Duration(hours: 24), (_) {
     bootWork.track(() async {
       try {
-        final removed = await transcriptStore.pruneAll(
-          dataDir: config.dataDir,
-        );
+        final removed = await transcriptStore.pruneAll(dataDir: config.dataDir);
         if (removed > 0) {
           CcHostLog.info('retention: pruned $removed harness transcript(s)');
         }
@@ -8330,7 +8114,6 @@ Future<CcServer> runCcServer({
   SkillReVerifyService(
     workspaces: workspaceRepository,
     bundles: skillBundles,
-    quarantineGuard: skillQuarantineGuard,
     onError: (message) => CcHostLog.warning('skill re-verify: $message'),
   ).start();
   final pipelineCostRollupListener = PipelineCostRollupListener(
@@ -8338,32 +8121,17 @@ Future<CcServer> runCcServer({
     runLogRepository: agentRunLogRepository,
     runRepository: pipelineRunRepository,
   )..start();
-  // Budget governance (PRD 09): evaluate an agent's spend the moment and run
-  // completes — a soft-threshold crossing records a warning incident, and an
-  // exhausted budget records a hard incident AND auto-pauses the agent (its
-  // lifecycle flips to `paused`, so it stops being dispatchable).
+  // Budget governance (PRD 09): evaluate the workspace's spend the moment a
+  // run settles — a soft-threshold crossing records a warning, an exhausted
+  // budget a hard stop that holds every later wake and spawn.
   final budgetEvaluationListener = BudgetEvaluationListener(
     eventBus: eventBus,
-    governance: BudgetGovernanceService(
-      agentRepository: agentRepository,
-      enforcement: BudgetEnforcementService(
-        agentRunLogRepository: agentRunLogRepository,
-        agentRepository: agentRepository,
-        eventBus: eventBus,
-      ),
-      budgetRepository: DaoBudgetPolicyRepository(workspaceDbs),
-      eventBus: eventBus,
-      activityLogger: ActivityLogger(eventBus: eventBus),
-    ),
+    governance: budgetGovernance,
   )..start();
   final pipelineStepResumeListener = PipelineStepResumeListener(
     eventBus: eventBus,
     runLogRepository: agentRunLogRepository,
     engine: pipeline.engine,
-    // Plan drift (PRD 17 §6): a finished node that diverged from its
-    // declared scope under `stopAndAsk` HOLDS here until the operator
-    // resumes it via `orchestration.continueNode`.
-    driftGate: planDriftService.evaluate,
   );
   if (demo == null) {
     pipelineStepResumeListener.start();
@@ -8375,11 +8143,6 @@ Future<CcServer> runCcServer({
     messagingRepository: messagingRepository,
     // Harvest only needs that agent's newest message text.
     latestAgentContent: messagingRepository.latestAgentContent,
-  )..start();
-  final orchestrationRunListener = OrchestrationRunListener(
-    eventBus: eventBus,
-    orchestrations: orchestrationRepository,
-    ticketWorkflow: ticketWorkflow,
   )..start();
   // Meeting-summary finalizer: drives a meeting `processing → done` on its
   // summary run's terminal event (and sweeps meetings stranded `recording` /
@@ -8401,9 +8164,7 @@ Future<CcServer> runCcServer({
     // deferring the watcher until after the ready banner exists to prevent.
     final closed = await codeIndexRunReporter.reapInterrupted();
     if (closed > 0) {
-      CcHostLog.info(
-        'cc_server: closed $closed interrupted code-index run(s)',
-      );
+      CcHostLog.info('cc_server: closed $closed interrupted code-index run(s)');
     }
     // Same rule for the skill-analysis projection runs: they are the scan
     // ops' rows, not resumable pipelines — close them before resumeAll.
@@ -8436,20 +8197,15 @@ Future<CcServer> runCcServer({
     }
   }
 
-  // Crash recovery for agent RUNS and the tickets behind them, once at boot
-  // after the ready banner: the reaper FINISHES first (it never ends a row
-  // this process started), then the pipeline resume, the goal reconcile
-  // (`/goal` survives restarts) and the stranded-ticket sweep.
-  final budgetEnforcement = BudgetEnforcementService(
-    agentRunLogRepository: agentRunLogRepository,
-    agentRepository: agentRepository,
-    eventBus: eventBus,
-  );
+  // Crash recovery for agent RUNS, once at boot after the ready banner: the
+  // reaper FINISHES first (it never ends a row this process started), then
+  // the pipeline resume and the goal reconcile (`/goal` survives restarts).
   final wakeQueue = runQueues.buildWakeQueue(
     wakes: wakeRepository,
     conversations: conversationRepository,
     eventBus: eventBus,
-    agents: agentRepository,
+    targetRefusal: (workspaceId, conversationId, role) =>
+        runActors.refusalFor(workspaceId, conversationId, role: role),
     runLogs: agentRunLogRepository,
     messagingRepository: messagingRepository,
     messagingService: messagingService,
@@ -8459,17 +8215,12 @@ Future<CcServer> runCcServer({
         await membershipRepository.getMember(workspaceId, userId) != null,
     takenOver: (workspaceId, spaceId) async =>
         await takeoverHolder.value?.isActive(workspaceId, spaceId) ?? false,
-    budgetBlocked: (workspaceId, agentId) async =>
-        await budgetEnforcement.checkInvocationBlock(
-          agentId: agentId,
-          workspaceId: workspaceId,
-        ) !=
-        null,
+    budgetBlocked: budgetBlocked,
   );
   serverGoals.attachWakeQueue(runQueues, wakeQueue);
   learning.attachWakeQueue(runQueues, wakeQueue, wakes: wakeRepository);
   wakeRules.attach(wakes: wakeRepository, queue: wakeQueue);
-  peers.attach(wakeQueue);
+  subAgents.attach(wakeQueue);
   ServerUnattended.wire(
     eventBus: eventBus,
     workspaceDbs: workspaceDbs,
@@ -8477,7 +8228,6 @@ Future<CcServer> runCcServer({
     questions: agentQuestions,
     confirmations: pendingConfirmationRegistry,
     runLogs: agentRunLogRepository,
-    agents: agentRepository,
     goals: serverGoals,
     wakes: wakeRepository,
     runQueues: runQueues,
@@ -8494,34 +8244,47 @@ Future<CcServer> runCcServer({
     recoverRunsAtBoot(
       reapOrphans: (
         name: 'orphan-run reap',
-        run: () => OrphanRunReaper(
-          runLogRepo: agentRunLogRepository,
-          ticketRepo: ticketRepository,
-          ticketWorkflow: ticketWorkflow,
-          processControl: const ProcessControlService(),
-          eventBus: eventBus,
-          budgetEnforcement: budgetEnforcement,
-          startedBefore: bootStartedAt,
-        ).reap(),
+        run: () async {
+          try {
+            await OrphanRunReaper(
+              runLogRepo: agentRunLogRepository,
+              ticketRepo: ticketRepository,
+              ticketWorkflow: ticketWorkflow,
+              processControl: const ProcessControlService(),
+              eventBus: eventBus,
+              budgetBlocked: budgetGovernance.blockFor,
+              startedBefore: bootStartedAt,
+            ).reap();
+          } finally {
+            // No run is live at boot: the sub-agents the server stopped are
+            // idle before the queue starts any of them again.
+            await subAgents.settleAtBoot(
+              await globalDb.workspaceRegistryDao.liveIds(),
+              removeLegacyOverlays:
+                  conversationProvisioner.removeLegacyOverlays,
+            );
+          }
+        },
       ),
       afterReap: [
         // The rules' guard is registered before the queue delivers anything.
         (name: 'wake rules start', run: wakeRules.start),
-        (name: 'wake queue start', run: runQueues.startWakeQueue),
-        (name: 'peer ask sweep', run: peers.start),
+        (
+          name: 'wake queue start',
+          run: () async {
+            await modelsUpgrade.timeout(
+              const Duration(seconds: 30),
+              onTimeout: () => CcHostLog.warning(
+                'cc_server: models upgrade still running after 30s; '
+                'starting the wake queue',
+              ),
+            );
+            await runQueues.startWakeQueue();
+          },
+        ),
         (name: 'pipeline resumeAll', run: resumePipelines),
         (name: 'goal sweep', run: () async => goalSupervisor.start()),
         (name: 'improvement sweep', run: learning.start),
-        (
-          name: 'stranded-ticket reconciliation',
-          run: () => StrandedTicketReconciler(
-            ticketRepo: ticketRepository,
-            agentRepo: agentRepository,
-            runLogRepo: agentRunLogRepository,
-            ticketWorkflow: ticketWorkflow,
-            budgetEnforcement: budgetEnforcement,
-          ).reconcile(),
-        ),
       ],
     ),
   );
@@ -8606,12 +8369,11 @@ Future<CcServer> runCcServer({
     .._eventListenerStops.add(agentRunTaskCompleter.dispose)
     .._eventListenerStops.add(budgetEvaluationListener.dispose)
     .._eventListenerStops.add(multiVendorTicketSyncCoordinator.dispose)
-    .._eventListenerStops.add(orchestrationRunListener.dispose)
     .._eventListenerStops.add(pipelineCostRollupListener.dispose)
     .._eventListenerStops.add(pipelineStepResumeListener.dispose)
     .._eventListenerStops.add(pipelineTriggerDispatcher.dispose)
     .._eventListenerStops.add(subPipelineResumeListener.dispose)
-    .._eventListenerStops.add(teamRoutingService.dispose)
+    .._eventListenerStops.add(subAgents.dispose)
     // Its reach rechecks and retries are timers; none outlives the server.
     .._eventListenerStops.add(prRepoVisibility.dispose)
     .._eventListenerStops.add(() => unawaited(profileCacheCredSub.cancel()))
@@ -8745,9 +8507,7 @@ Future<CcServer> runCcServer({
                 }
               }
             } on Object catch (e) {
-              CcHostLog.warning(
-                'cc_server: ticket sync pull sweep failed: $e',
-              );
+              CcHostLog.warning('cc_server: ticket sync pull sweep failed: $e');
             } finally {
               ticketSweepRunning = false;
             }
@@ -8849,32 +8609,6 @@ Future<CcServer> runCcServer({
         }
       }());
     });
-
-  // Runtime-state GC (PRD 09): reap agent runtime-state rows stale past the
-  // 7-day threshold. Mirrors the orphan-run reaper — one best-effort sweep at
-  // boot (clearing rows a prior session left behind) plus a periodic sweep.
-  final runtimeStateGcSweeper = RuntimeStateGcSweeper(
-    repository: DaoAgentRuntimeStateRepository(workspaceDbs),
-  );
-  bootWork.track(() async {
-    try {
-      await runtimeStateGcSweeper.sweep();
-    } on Object catch (e) {
-      CcHostLog.warning('cc_server: initial runtime-state GC sweep failed: $e');
-    }
-  }());
-  ccServer._runtimeStateGcSweepTimer = Timer.periodic(
-    const Duration(hours: 6),
-    (_) {
-      bootWork.track(() async {
-        try {
-          await runtimeStateGcSweeper.sweep();
-        } on Object catch (e) {
-          CcHostLog.warning('cc_server: runtime-state GC sweep failed: $e');
-        }
-      }());
-    },
-  );
 
   // How far this server can be reached and who operates it, always printed so
   // an operator sees it next to the ready banner.

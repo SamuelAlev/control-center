@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
@@ -16,7 +15,6 @@ class SpaceMessageSendNotifier extends Notifier<void> {
     required String spaceId,
     required String workspaceId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     List<ComposerAttachment> attachments = const [],
   }) async {
@@ -34,7 +32,6 @@ class SpaceMessageSendNotifier extends Notifier<void> {
           spaceId,
           content,
           conversationId: conversationId,
-          structuredMentions: structuredMentions,
           entityRefs: entityRefs,
           metadata: attachmentRefs.isEmpty
               ? null

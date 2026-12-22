@@ -1,71 +1,94 @@
 ---
-title: Ügynökök párhuzamos és közös futtatása
-description: Kerülje a fájlütközéseket külön terekkel, engedje, hogy az ügynökök kérdezzenek és delegáljanak egymásnak, vagy irányítson háttérmunkásokat a `/vibe` paranccsal.
+title: Munka gyermekbeszélgetésekkel és párhuzamos terekkel
+description: Munka felosztása terek között, a beszélgetés ügynökének gyermekbeszélgetések indítása, azok üzeneteinek és jelentéseinek követése, írás beléjük, valamint leállításuk vagy bezárásuk.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Mivel minden tér a tárolóinak saját, elkülönített másolatát és ágát kapja, **a tér az elkülönítés egysége**, nem pedig az ügynök.
-
-- **Különböző terek** = külön munkapéldányok és ágak (párhuzamos szerkesztésre biztonságos).
-- **Ugyanaz a tér** = közös munkapéldány és ág (együttműködésre jó, például az egyik szerkeszt, a másik átnéz; egyidejű írás esetén ugyanazt a fájlt a két művelet felülírja egymást).
+Minden tér a saját másolatát és ágát kapja a repóiból, így **a tér az elkülönítés egysége**. Egy téren belül egy beszélgetés ügynöke a feladat részeit **gyermekbeszélgetéseknek** adhatja át, amelyek ugyanazon a checkouton mellette futnak. A gyermekbeszélgetés egy szokásos beszélgetés a saját ügynökével, feladatával, modelljével és előzményeivel; abban a beszélgetésben jelenik meg beágyazva, amely elindította.
 
 ## A megfelelő minta kiválasztása
 
 | Cél | Használja |
 | --- | --- |
 | Független kódolási feladatok egyidejűleg | **Külön terek**, feladatonként egy |
-| Két ügynök megbeszél vagy szerkeszt, illetve átnéz egy módosítást | **Egy tér**, mindkettőt `@`-említve |
-| Egy ügynök több párhuzamos részfeladatot irányít | **Vibe mód** (`/vibe`) |
-| Rögzített szétágazó munkafolyamat (például PR-átnézés) | Egy [pipeline](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) vagy [orchestráció](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/) |
+| Egy feladat részei, amelyek egymás mellett futhatnak (kutatás, csomagonkénti szerkesztések, második vélemény) | **Gyermekbeszélgetések**, amelyeket egy beszélgetés ügynöke indít |
+| Két téma ugyanazon a checkouton | **Két beszélgetés** egy térben (ugyanazon fájlba egyidejűleg írva felülírják egymást) |
+| Egy ügynök, amely csak felosztja a munkát és követi azt | Egy beszélgetés **Orchestrálás** módban |
+| Egy rögzített szétágazás, amelyet újra és újra futtat | A [pipeline](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) |
 
-Az egész munkaterületen futó feladatokat a **Megfigyelhetőség → Élő** nézetben követheti nyomon, ahol megvizsgálhatja az átiratokat, és leállíthatja az egyes futtatásokat.
+A terek közötti ütközések normál Git-összeolvasztási ütközésként jelennek meg, amikor a második PR-t összefésülik. Mielőtt felosztja a változást, nézze meg, mihez nyúl, a [kódgráf](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/#keresés-a-kódban-a-kódgráffal) segítségével.
 
-### Összeolvasztási ütközések elkerülése
+## Gyermekbeszélgetések kérése
 
-Adjon minden ügynöknek külön modult vagy fájlhatókört, és a függőségeket előbb ellenőrizze a [kódgráfban](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/#keresés-a-kódban-a-kódgráffal). A terek közötti ütközések normál Git-összeolvasztási ütközésként jelennek meg, amikor a második PR-t összefésülik.
+Mondja meg, hogyan ossza fel a munkát, és az ügynök részenként egyszer hívja a `spawn_agent` eszközt:
 
-## Ügynökök kérdezése és egymásnak delegálása
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Az ügynököknek nem kell lekérdezniük vagy tétlenül várniuk a csapattársaikra. Ha egy ügynöknek segítségre van szüksége, a következőt hívja meg:
+Minden gyermekbeszélgetés a következőket kapja:
 
-- **`ask_agent`:** választ vár (alapértelmezés 600 másodperc, legfeljebb 1800 másodperc), vagy **a háttérben** fut. Ha befejeződött (vagy 24 óra után sikertelen vagy lejárt), a kérdező egyszer felébred az eredménnyel.
-- **`consult_agent`:** a képességek alapján legjobban illeszkedő szakértőt hozzáadja a térhez, és egy rövid megbízást küld neki.
-- **`request_peer_review`:** második véleményt kér egy átnézési megállapításról.
-- **`send_to_agent`:** egyirányú üzenetet küld.
-- **`delegate_task`:** nyomon követhető gyermekjegyet hoz létre, amelyet egy másik ügynöknek rendel, és felébreszti a delegálót, amikor az lezárul.
-- **`agent_activity`:** megvizsgálja, mit csinál egy másik ügynök, anélkül hogy felébresztené.
+- egy **cím** (`Scout the callers`, `Migrate billing`), amely egyedi ugyanazon beszélgetés gyermekei között;
+- a **feladata**, amelyet az, aki elindította, írt meg, hogy a gyermeknek ne kelljen más a kezdéshez;
+- egy **modell** és **erőfeszítés**, a szülőjéé, hacsak az ügynök másikat nem nevez meg (a `list_models` mutatja, mit tud futtatni a munkaterület);
+- az ügynök által kiválasztott képességek, és opcionálisan **csak olvasható** eszközök.
 
-A függőben lévő kérdéseket a beszélgetés **Általános → Kérdések** szakaszában tekintheti meg és törölheti (a **Kérdés törlése** megakadályozza, hogy a kérdező felébredjen; a válaszoló futtatását nem állítja le).
+A gyermekbeszélgetés ugyanazon a checkouton és ágon dolgozik, mint a szülője, ugyanazon személy nevében jár el, és soha nincs több eszköze, mint a szülőjének. Adjon mindegyiknek saját fájlokat, vagy tegye csak olvashatóvá, hogy ne írják felül egymást.
 
-**A szerver által kényszerített korlátok:**
+Az **Orchestrálás** módban az ügynök maga nem szerkeszt semmit: a munkát gyermekbeszélgetésekre osztja, követi azokat, és visszajelent Önnek. A gyermekei a szokásos módon szerkesztenek.
+
+## A munka követése
+
+- **Az oldalsávon:** a gyermekbeszélgetések a szülőjük alatt, behúzva ülnek, mindegyik futás közben forgó jelzéssel és saját olvasatlan-számlálóval. A leállt gyermek halványan látszik. Egy beszélgetés összecsukásával elrejtheti a gyermekeit; az összecsukott beszélgetés megmutatja, hány fut közülük.
+- **A szülő hírfolyamában:** a két fél közötti üzenetek tömör sorokként jelennek meg (feladó, címzett és típus: **Kérdés**, **Válasz**, **Haladás** vagy **Jelentés**), a beszélgetések címével megnevezve. Kattintson a másik fél címére a megnyitásához.
+- **Az Ügynökök szakaszban** a beszélgetés **Általános** panelén: a beszélgetés saját ügynöke, majd a közvetlen gyermekei állapottal (fut, sorban áll, vár, felfüggesztve, tétlen vagy leállt), modellel, erőfeszítéssel és feladattal. A gyermek lapfejléce ugyanezt az állapotot mutatja, és azt is, hogy miért vár. Telefonon a beszélgetés haladásnézete ugyanúgy listázza őket. Kattintson egy gyermekre, hogy a saját lapján nyissa meg.
+- **A [Futtatások oldalon](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#futtatás-megkeresése):** minden futtatást a beszélgetése elérési útja jelöl, például `Release prep › Scout the callers`. Szűrjön egy beszélgetés gyermekeire.
+
+Amikor egy gyermekbeszélgetés ügynöke befejezi a szülője által adott munkát, a végső válasza **Jelentés** formájában jut el a szülőhöz, és felébreszti a szülő ügynökét. A gyermek a kérdéseit a szülőjének küldi.
+
+Egy gyermeknek küldött üzenet csak akkor számít kézbesítettnek, ha az egyik futása átveszi. Addig a gyermek megmutatja, miért vár:
+
+- **Sorban áll:** a szülőjének már négy gyermeke fut; akkor indul, amikor az egyik befejeződik.
+- **Vár:** a futása olyasmire vár, ami magától megszűnik vagy lejár, például a munkaterület költségkeretére, egy személy által a munkafa átvételére vagy egy sebességkorlátra. Az ok az állapota alatt látszik.
+- **Felfüggesztve:** egy személy leállította, és semmi sem fut addig, amíg valaki bele nem ír, vagy vissza nem folytatja a felfüggesztett munkát.
+
+Ha egy gyermek első futása, vagy neki küldött üzenet futás nélkül ér véget (lejárt, vagy elutasították), a gyermek tétlen marad, a szülője pedig olyan jelentést kap, amely szerint nem indult el, illetve nem olvasta el az üzenetet.
+
+## Írás egy gyermekbeszélgetésben
+
+A gyermekbeszélgetés egy szokásos csevegési lapként nyílik meg. Fejlécében a szülő címe látszik (kattintson rá a szülő megnyitásához), a gyermek feladata felül rögzítve, valamint a **Bezárás** gomb. Írhat bele, újrapróbálhat egy sikertelen kört, módosíthatja a modelljét, és átnevezheti. Mindig Ügynök módban van. A gyermekben indított futtatás nem küld jelentést a szülőnek: Ön a gyermekkel beszél.
+
+## Gyermekbeszélgetés leállítása vagy bezárása
+
+- **A futtatás leállítása:** kattintson a **Leállítás** gombra a sorában az **Ügynökök** szakaszban, vagy a lapján lévő leállító gombra. A futtatás véget ér, a gyermek nyitva marad; addig vár, amíg valaki nem ír bele.
+- **Bezárás:** kattintson a **Bezárás** gombra a lapja fejlécében. A futtatása leáll, a függőben lévő ébresztései törlődnek, és a szülője többé nem írhat bele. Később egy belé írva újranyílik, ha a gyökérbeszélgetésnek van hely egy újabb gyermeknek.
+- **Egy beszélgetés alatt lévő minden:** állítsa le a szülő futtatását. Az alatta lévő összes futó vagy sorban álló gyermek futtatása is leáll; a gyermekek tétlenül megmaradnak a tudásukkal. Nem ébrednek fel újra, amíg bele nem írnak.
+
+A gyermekbeszélgetést mindig a fájának tetején lévő beszélgetéssel együtt archiválják, sosem önmagában. A fa archiválása vagy a tér archiválása minden benne futó futtatást leállít (a Futtatások oldalon ez a **Leállítva: a beszélgetését archiválták** felirattal jelenik meg, nem hibaként).
+
+## Korlátok
+
+A szerver ezeket kényszeríti ki:
 
 | Korlát | Érték |
 | --- | --- |
-| Maximális láncmélység kérdésekhez és delegálásokhoz | 3 |
-| Függőben lévő kérdések kérdezőnként / célügynökönként | 10 / 20 |
-| Üzenetek bármely ügynökpár között | percenként 10 |
-
-A delegálás ciklusokat is blokkol, és soha nem ad a delegáló ügynöknél nagyobb autonómiát vagy keretet.
-
-## Háttérmunkások irányítása (`/vibe`)
-
-A **vibe mód**ban (csak a beépített adapterrel) a beszélgetés ügynöke **irányító**vá válik, csak olvasható eszközökkel és öt munkásművelettel. Megírja a megbízásokat, és ellenőrzi a módosított fájlokat, miközben legfeljebb **8 háttérmunkás** végzi a szerkesztést.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-A munkások a beszélgetés előzményei nélkül indulnak, ezért a jó megbízások pontos fájlneveket, parancsokat és azt nevezik meg, mit jelent a „kész”. A munkások a futtatás végével lezárulnak, és ugyanazokat a védelmi szabályzatokat és jóváhagyási kéréseket követik. Egymásra épülő, sorrendi lépésekhez inkább használjon [pipeline-t](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) vagy a [Tervstúdiót](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
+| Egymásba ágyazás | Egy beszélgetés gyermekeket indít; egy gyermek még egyszer indíthat gyermekeket, mélyebben nem |
+| Nyitott gyermekbeszélgetések | fánként 8, amelyek nincsenek bezárva |
+| Egyszerre futva | szülőnként 4; a többi sorba áll |
+| Üzenethossz | 16 384 karakter |
+| Két beszélgetés közötti üzenetek | percenként 10 |
+| Üzenetek egy fában | 100, a személy bármelyik beszélgetésében írt üzenete és a következő között |
 
 ## Kapcsolódó útmutatók
 
+- [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)
 - [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
 - [Ütemezések és eseményvezérelt ébresztések](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)
 - [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
 - [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
-- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/)

@@ -1,8 +1,8 @@
 ---
-title: Tickets, pipelines e orquestração
-description: Como o trabalho flui de tickets individuais e de delegação guiada por agentes até pipelines DAG repetíveis e orquestrações aprovadas de equipe inteira.
+title: Tickets, pipelines e conversas filhas
+description: Como o trabalho flui de tickets iniciados com IA, passando por conversas filhas que dividem uma tarefa, até pipelines DAG repetíveis.
 slug: pt-BR/manual/conceitos/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 O Control Center oferece três formas de organizar o trabalho, dependendo de quão claros estão os passos:
@@ -11,38 +11,38 @@ O Control Center oferece três formas de organizar o trabalho, dependendo de qu�
 | --- | --- |
 | Acompanhar uma tarefa ou entregá-la a um agente | **Tickets** (e mensagens em um espaço) |
 | Executar um processo que você já conhece, sempre do mesmo jeito | **Pipelines** |
-| Declarar um objetivo amplo e deixar uma equipe propor o plano | **Orquestração** |
+| Declarar um objetivo amplo e deixar um agente dividi-lo e acompanhar as partes | Modo **Orquestração** e conversas filhas |
 
-## Tickets e delegação
+## Tickets e Começar com IA
 
-Você registra trabalho com **um ticket** (título, status, responsável, prioridade, links, hierarquia), não execução. Atribuir um ticket a um agente registra a responsabilidade sem iniciar uma execução. (Atribuir a uma **equipe** acorda o líder, e um gatilho de pipeline **Ticket atribuído** pode iniciar automaticamente.)
+Um **ticket** registra trabalho (título, status, responsável, prioridade, links, hierarquia), não execução. Tickets são atribuídos a pessoas. **Começar com IA** abre uma conversa no espaço do ticket, no modelo padrão do espaço de trabalho, cujo agente trabalha no ticket; o ticket guarda um link para essa conversa, então um segundo início a abre em vez de criar outra. Um gatilho de pipeline **Ticket atribuído** também pode iniciar o trabalho automaticamente.
 
 - **Espelho + sobreposição:** para rastreadores sincronizados, como o Linear, o fornecedor é dono do *espelho* (título, descrição, prioridade, status, rótulos, URL); o Control Center é dono da *sobreposição* (atribuição, delegação, vínculo com espaço, pai, projeto, PRs vinculados). A exclusão é apenas local, então tickets sincronizados podem reaparecer na próxima sincronização.
 - **Salvaguardas do ciclo de vida:** agentes devem seguir `backlog → open → inProgress → inReview → done` (além de `blocked`, `failed`, `cancelled`). Humanos podem escolher qualquer status livremente, inclusive reabrir tickets concluídos.
-- **Delegação com controle:** `delegate_task`, `delegate_ticket` e `ask_agent` executam verificações no servidor: profundidade máxima de cadeia **3**, sem ciclos, autonomia do delegado ≤ autonomia do delegador e envelope de orçamento compartilhado. Quando um ticket filho é concluído, o agente delegador é acordado.
+- **Divisão do trabalho:** dentro da conversa do ticket, o agente passa partes para [conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/), que reportam de volta ao terminar. Limites do servidor controlam a profundidade, a quantidade e a taxa de mensagens.
 
 ## Pipelines (fluxos de trabalho repetíveis)
 
 Você salva um grafo de etapas como **um pipeline**; uma **execução** é uma única execução com estado compartilhado, custos e retomada entre reinicializações do servidor.
 
 - **Tipo da etapa x corpo:** o *tipo* controla o agendamento (após todas terem sucesso, após todas terminarem ou em um ramo de roteador); o *corpo* é o trabalho (prompt de agente, script bash, comentário de PR, portão de aprovação, objetivo).
+- **Agentes ficam no pipeline:** um nó **Agente** guarda instruções, um modelo e esforço, e uma lista de skills. Etapas que executam agentes ligam um ou mais nós Agente, definem os seus próprios, ou ambos; nada aponta para fora do pipeline.
 - **Salas e estado:** uma etapa **Open conversation** cria um checkout compartilhado para as etapas de agente seguintes (cada etapa ganha sua própria conversa nomeada). As etapas passam dados por um saco de estado compartilhado, usando placeholders `{{key}}` e redutores, em vez de chamar umas às outras diretamente.
 - **Gatilhos:** manual, agendamento, webhook ou 24 eventos de domínio. Gatilhos não manuais rodam sem uma pessoa (por isso, ativá-los normalmente exige um administrador do espaço de trabalho). Oito dos 14 pipelines integrados vêm desativados — **o interruptor do pipeline, não o gatilho, os liga**.
 - **Integrados:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` e `skill_analysis` estão sempre ativos; `workspace_backup` vem ativado por padrão; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` e `pr_digest` vêm desativados.
-- **Salvaguardas contra falhas:** etapas suspensas por mais de 24 h (exceto aprovações de orquestração e objetivos) e etapas não idempotentes interrompidas por reinicialização falham, em vez de rodar de novo às cegas. Novas tentativas usam backoff linear ou exponencial antes que `continueOnFail` seja aplicado.
+- **Salvaguardas contra falhas:** etapas suspensas por mais de 24 h (exceto objetivos) e etapas não idempotentes interrompidas por reinicialização falham, em vez de rodar de novo às cegas. Novas tentativas usam backoff linear ou exponencial antes que `continueOnFail` seja aplicado.
 
-## Orquestração (planejar uma vez, executar de forma determinística)
+## Modo Orquestração (dividir, acompanhar e reportar)
 
-Quando você dá a um orquestrador (geralmente `ceo`) um objetivo amplo, ele retorna uma proposta estruturada: **objetivo** reformulado, **funções** (existentes ou novas contratações), **DAG de sub-tickets**, **pesquisa/discussão** opcional, **síntese** e **um orçamento**, ancorada em um ticket pai e em um espaço compartilhado.
+Quando você dá a uma conversa no modo **Orquestração** um objetivo grande, o agente dela não edita nada por conta própria: ele divide o trabalho em [conversas filhas](/pt-BR/manual/guias/agentes-em-paralelo/), cada uma com um título e uma tarefa autocontida, acompanha-as conforme reportam de volta, confere o que chega e informa você. As filhas editam normalmente, no mesmo checkout. O que ele pode iniciar é limitado pelos mesmos limites de qualquer conversa filha, pelas suas barreiras de proteção (iniciar uma execução pode pedir aprovação) e pelo orçamento do espaço de trabalho.
 
-- **Agentes planejam, pessoas aprovam:** não existe ferramenta de agente para aprovar um plano. Depois de aprovado no Plan Studio, uma função determinística o converte em um pipeline real (zero chamadas de LLM), contrata novas funções para uma **equipe**, arquiva o ticket pai sob **um projeto** e inicia a execução agindo como você.
-- **Teto de orçamento:** antes de cada nova etapa, o servidor verifica o gasto contra o orçamento. Ao atingir o limite, a execução é retida (as etapas em andamento terminam) até que quem a solicitou clique em **Aumentar limite**.
+Para um processo que você executa sempre do mesmo jeito, salve-o como pipeline. Uma execução de pipeline pode ter um **Limite de custo por execução**: ao atingi-lo, a execução fica retida (as etapas em andamento terminam) até que quem a solicitou ou um administrador do espaço de trabalho clique em **Aumentar limite**.
 
 ## Guias relacionados
 
 - [Tickets e projetos](/pt-BR/manual/guias/gerenciar-tickets/)
 - [Pipelines e gatilhos](/pt-BR/manual/guias/criar-pipeline/)
-- [Modo plano e Plan Studio](/pt-BR/manual/guias/plan-studio/)
+- [Trabalhar com conversas filhas e espaços paralelos](/pt-BR/manual/guias/agentes-em-paralelo/)
 
 ## Conceitos relacionados
 

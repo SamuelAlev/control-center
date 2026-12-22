@@ -105,10 +105,7 @@ const Map<String, List<PipelineVariableSpec>> kPipelineTriggerVariables = {
     ),
   ],
   'PullRequestPublished': [_prId, _repoOwner, _repoName],
-  'PrMerged': [
-    _prId,
-    PipelineVariableSpec('agent_id', _text, 'The agent that merged it.'),
-  ],
+  'PrMerged': [_prId],
   'PullRequestStatusChanged': [
     PipelineVariableSpec('status', _text, 'The status it changed to.'),
     PipelineVariableSpec(

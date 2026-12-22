@@ -82,22 +82,6 @@ class BudgetDao extends DatabaseAccessor<WorkspaceDatabase>
             ..limit(limit))
           .watch();
 
-  /// Returns budget incidents for a specific scope within [workspaceId].
-  Future<List<BudgetIncidentsTableData>> incidentsForScope(
-    String workspaceId,
-    String scopeType,
-    String scopeId,
-  ) =>
-      (select(budgetIncidentsTable)
-            ..where(
-              (t) =>
-                  t.workspaceId.equals(workspaceId) &
-                  t.scopeType.equals(scopeType) &
-                  t.scopeId.equals(scopeId),
-            )
-            ..orderBy([(t) => OrderingTerm.desc(t.triggeredAt)]))
-          .get();
-
   /// Inserts a new budget incident.
   Future<void> insertIncident(BudgetIncidentsTableCompanion entry) =>
       into(budgetIncidentsTable).insert(entry);

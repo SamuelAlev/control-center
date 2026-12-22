@@ -1,8 +1,8 @@
 ---
 title: Kosten, Observability und Diagnose
-description: Verfolge und begrenze die Ausgaben von Agenten, prüfe laufende Läufe und Skript-Logs und behebe Fehler bei Agenten, die nicht starten.
+description: Verfolge und begrenze die Ausgaben von Agenten, lege ein monatliches Arbeitsbereichs-Budget fest, finde jeden Lauf und seine Protokolle auf der Seite Läufe und behebe Fehler bei Agenten, die nicht starten.
 slug: de-DE/handbuch/anleitungen/kosten-verwalten
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Öffne **Observability** in der Fußzeile der Seitenleiste, um Nutzung, Kosten, laufende Agenten, Qualitäts-Evals und Ausführungen im Code-Modus einzusehen (liest die neuesten 2.000 Läufe auf dem Server). Preise stammen von models.dev (nicht bepreiste und lokale Modelle verzeichnen **$0**).
@@ -14,14 +14,15 @@ Der **Nutzungs-Chip** in der Titelleiste zeigt außerdem aktuelle Kontingentfens
 | Tab | Was er zeigt |
 | --- | --- |
 | **Nutzung** | Gesamttokens, aktive Serien, 1-Jahres-Aktivitätskalender (Täglich / Wöchentlich / Kumulativ), Trends über 7 und 30 Tage und die Modellaufteilung |
-| **Übersicht** | Kostendiagramme, gefiltert nach Zeitraum/Agent/Modell/Status/Rolle, **Kosten nach Rolle** (Haupt- / Subagent / Berater), **Token-Modell (5 Achsen)**, Top-Agenten, Laufliste und nur lokal erfasste Anzahl an Frustrationssignalen |
+| **Übersicht** | Kostendiagramme, gefiltert nach Zeitraum/Unterhaltung/Modell/Status/Rolle, **Kosten nach Rolle** (**Hauptagent**: oberste Unterhaltungen; **Subagenten**: Unterkonversationen und die Subagenten, die ein Harness innerhalb eines Laufs startet), **Token-Modell (5 Achsen)**, Top-Unterhaltungen, Laufliste und nur lokal erfasste Anzahl an Frustrationssignalen |
 | **Live** | Laufende Agenten mit Live-Transkript und **Agent beenden**, Flotten-**Worker** und **Jobs** sowie nur lokal erfasste **Konfigurierte Limits** / Ziele (nur beratend — sie stoppen keine Läufe) |
 | **Qualität** | Evaluationskampagnen für Skills, Benchmark der letzten Läufe (Erfolgsquote, **Kosten / Aufgabe**, Versuche, kopierbarer Markdown-Bericht) und Eval-Suiten |
+| **Läufe** | Schaltfläche oben rechts, die die [Seite Läufe](#einen-lauf-finden) öffnet: jeder Agentenlauf des Arbeitsbereichs mit seinen Protokollen |
 | **Code-Ausführungen** | Schaltfläche oben rechts mit allen [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)-Skripten, filterbar nach Ergebnis, Lauf oder Agent |
 
 ## Autonome Ausgaben begrenzen und Tokenverbrauch senken
 
-Interaktive Chat-Runden haben keine harte Obergrenze. Autonome Läufe setzen diese Grenzen durch:
+Interaktive Chat-Runden haben keine eigene Kostenobergrenze. Autonome Läufe setzen diese Grenzen durch:
 
 | Laufart | Standardgrenze |
 | --- | --- |
@@ -29,18 +30,41 @@ Interaktive Chat-Runden haben keine harte Obergrenze. Autonome Läufe setzen die
 | Zeitplan- / Überwachungslauf | 5 $ pro Lauf; Obergrenze des Zeitplans 50 $ (oder `--budget` / Standard des Arbeitsbereichs) |
 | Review nach dem Ziel oder `/refine` | 1 $ |
 
-Wenn ein begrenzter Lauf seine Obergrenze erreicht, hält er an (**Budget erschöpft** bei Zielen; **Grenze erhöhen** bei Pipeline-Läufen, die an einer Orchestrierungsgrenze angehalten wurden).
+Wenn ein begrenzter Lauf seine Obergrenze erreicht, hält er an (**Budget erschöpft** bei Zielen). Ein Pipeline-Lauf, der bei seiner **Kostenobergrenze pro Lauf** angehalten wurde, wartet, bis der Anfragende oder ein Arbeitsbereichs-Admin auf **Grenze erhöhen** klickt (siehe [Pipelines und Trigger](/de-DE/handbuch/anleitungen/pipeline-erstellen/#ausführen-und-überwachen)).
 
-**Um den Token-Verbrauch zu senken:** führe `/compact` bei langen Chats aus, senke den **Reasoning-Aufwand** je Agent, nutze günstigere Modelle für Triage- und Synthese-Agenten und prüfe auffällige Transkripte in der **Übersicht**.
+### Ein monatliches Arbeitsbereichs-Budget festlegen
+
+Öffne **Einstellungen → Arbeitsbereich → Modelle → Monatliches Budget**. Jedes Mitglied sieht die Ausgaben dieses Monats (Kalendermonat in UTC) im Verhältnis zum Limit; nur Arbeitsbereichs-Admins können es ändern.
+
+1. Gib ein **Monatliches Limit** in ganzen Dollar ein (bis zu 1.000.000 $) und klicke auf **Limit speichern**. Die Leiste wechselt bei 80 % des Limits in ihre Warnfarbe.
+2. Lass **Unbeaufsichtigte Läufe am Limit anhalten** eingeschaltet (Standard), damit das Limit verbindlich ist. Ausgeschaltet bewirkt das Erreichen des Limits nur eine Warnung.
+3. Um es aufzuheben, erhöhe das Limit oder klicke auf **Limit entfernen**.
+
+Wenn die Ausgaben dieses Monats ein verbindliches Limit erreichen:
+
+- Läufe, die ohne Eingabe einer Person starten (Zeitpläne, Ziele, Antworten auf Pull Requests, Berichte von Unterkonversationen), warten. Der Server prüft jede Minute erneut und startet sie, sobald das Limit erhöht oder entfernt wird oder der nächste Monat beginnt. Ein Lauf, der nach 7 Tagen noch wartet, läuft ab, mit einem Hinweis in seiner Unterhaltung.
+- Agenten können keine Unterkonversationen starten (`spawn_agent` wird abgelehnt).
+- Laufende Läufe werden fertiggestellt, und eine Nachricht, die eine Person sendet, startet weiterhin einen Lauf.
+
+**Um den Token-Verbrauch zu senken:** führe `/compact` bei langen Chats aus, senke den **Aufwand** der Unterhaltung, gib dem **Modell für kurze Aufgaben** ein kleines Modell, stelle Unterkonversationen, die nur lesen, auf günstigere Modelle um und prüfe auffällige Transkripte in der **Übersicht**. Siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/).
+
+## Einen Lauf finden
+
+Die Seite **Läufe** listet jeden Agentenlauf im Arbeitsbereich auf, den neuesten zuerst: die Läufe von Unterhaltungen und ihren Unterkonversationen, Checker, Pipeline-Schritte und geplante Läufe. Jeder Lauf wird mit dem Pfad seiner Unterhaltung beschriftet (`Release prep › Scout the callers`), und der Lauf eines Checkers mit **Checker**. Öffne die Seite über die Schaltfläche **Läufe** unter **Observability** oder über **Agentenläufe** in der Befehlspalette.
+
+- **Filtern** nach **Bereich**, **Konversation** (oder **Unterkonversationen von** einer Unterhaltung), **Rolle** (Agent oder Checker), **Modell**, **Status** und **Wie beendet** (**Abgeschlossen**, **Fehlgeschlagen**, **Von einer Person gestoppt**, **Budget erreicht**, **Verstummt**, **Nutzungslimit**, **Server gestoppt**).
+- **Einen Lauf öffnen**, um sein Modell, Start, Ende und Dauer, den Fehler, die Zusammenfassung, den Lauf, der ihn gestartet hat, und die Läufe, die er selbst gestartet hat, das Transkript und das Rohprotokoll zu sehen (**Protokollpfad kopieren** liefert die Datei auf dem Server).
+
+Die Liste lädt jeweils 50 Läufe; klicke am Ende auf **Ältere Läufe laden**, um weiter zurückzugehen.
 
 ## Einen Agenten diagnostizieren
 
 Gehe bei einem Agenten, der nicht antwortet oder fehlschlägt, der Reihe nach vor:
 
-1. **Lauf-Protokolle:** Öffne **Einstellungen → Arbeitsbereich → Agenten → `<agent>` → Protokolle → Anzeigen** für den rohen Ereignisstrom (**Stoppen** und **Laufenden beenden** steuern laufende Läufe).
-   - *Keine Läufe:* Die Nachricht hat den Agenten nicht korrekt per `@` erwähnt; prüfe Schritt 2.
+1. **Lauf-Protokoll:** finde den Lauf auf der [Seite Läufe](#einen-lauf-finden) und öffne seinen **Fehler** und das **Rohprotokoll**.
+   - *Kein Lauf:* die Unterhaltung hat kein Modell und der Arbeitsbereich keinen Standard; wähle eines im Eingabefeld (siehe [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)) und prüfe dann Schritt 2.
    - *Sofortiger Fehler:* Startfehler, fehlende Anmeldedaten oder *„Dieser Server hat keine Sandbox, daher kann nur sein Eigentümer hier Agenten ausführen“* (siehe [Leitplanken und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)).
-   - *Hängt im Lauf:* Beende ihn und prüfe **Erweitert → Stillstands-Timeout (Minuten)**.
+   - *Verstummt:* der Lauf gab 15 Minuten lang keine Ausgabe (10 Minuten im Modus Plan und Überprüfung) und wurde gestoppt.
 2. **Backend-Prüfung:** **Einstellungen → Server → Modellanbieter → Erkannte Runner**. Klicke auf **Aktualisieren**, um die `PATH` des Server-Hosts erneut zu prüfen. (Über die Oberfläche gestartete Apps sehen nur-Shell-`PATH`-Einträge womöglich nicht.)
 3. **Serverzustand:** **Einstellungen → Server → Verbindung und Status** oder `curl http://localhost:9030/healthz`.
 4. **Host-Diagnose:** **Einstellungen → Server → Wartung → Diagnose und Datenschutz** zeigt die Sandbox-Backends, den Zustand des Embedding-Modells und das **Log-Level**.

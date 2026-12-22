@@ -27,8 +27,9 @@ void main() {
     final result = await tool.run({
       'workspace_id': 'ws-1',
       'title': 'Launch plan',
+      'caller_conversation_id': 'conv-1',
     });
-    expect(result.isError, isFalse);
+    expect(result.isError, isFalse, reason: result.content.first.text);
     expect(products.store, hasLength(1));
     final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
     expect(body['title'], 'Launch plan');

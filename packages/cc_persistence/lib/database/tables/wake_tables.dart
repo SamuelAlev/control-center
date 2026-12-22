@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_goal_runs_table.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
@@ -8,15 +7,16 @@ import 'package:drift/drift.dart';
 /// The wake queue's durable outbox (`Wake`): one reason for the server to run
 /// an agent in a conversation, or to tell a running agent something.
 ///
-/// A wake goes with its conversation and its agent (`CASCADE`): it can never
-/// be delivered without them. Its space is not a key: the conversation
+/// A wake goes with its conversation (`CASCADE`): it can never be delivered
+/// without it. It is for the conversation's agent, or its checker
+/// ([runRole]). Its space is not a key: the conversation
 /// already goes with the space. The run it was delivered to is a value, not
 /// a key: a settled wake and the run's log age out on their own clocks.
 ///
 /// [dedupKey] is unique: a producer inserts with `ON CONFLICT DO NOTHING`, so
 /// a retry never writes a second wake. The due scan walks `(state,
-/// not_before)`; the per-conversation and per-agent reads walk their own
-/// index.
+/// not_before)`; the per-conversation and per-agent reads walk
+/// `(conversation_id, run_role, state)`.
 @TableIndex(
   name: 'uq_agent_wakes_dedup_key',
   columns: {#dedupKey},
@@ -27,10 +27,9 @@ import 'package:drift/drift.dart';
   columns: {#state, #notBefore},
 )
 @TableIndex(
-  name: 'idx_agent_wakes_conversation_agent_state',
-  columns: {#conversationId, #agentId, #state},
+  name: 'idx_agent_wakes_conversation_role_state',
+  columns: {#conversationId, #runRole, #state},
 )
-@TableIndex(name: 'idx_agent_wakes_agent_state', columns: {#agentId, #state})
 @TableIndex(
   name: 'idx_agent_wakes_state_settled',
   columns: {#state, #settledAt},
@@ -50,9 +49,12 @@ class AgentWakesTable extends Table {
   TextColumn get conversationId =>
       text().references(ConversationsTable, #id, onDelete: KeyAction.cascade)();
 
-  /// Target agent. `CASCADE`: a wake means nothing without it.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
+  /// Who in [conversationId] it is for: a `RunRole` name (`agent` or
+  /// `checker`).
+  TextColumn get runRole => text()
+      // ignore: recursive_getters
+      .check(runRole.isIn(AgentsStoredValues.runRole))
+      .withDefault(const Constant('agent'))();
 
   /// Why the agent is woken: a `WakeReason` wire name.
   TextColumn get reason => text().check(
@@ -72,8 +74,9 @@ class AgentWakesTable extends Table {
   /// entity).
   TextColumn get payload => text()();
 
-  /// `WakeDetail` as a JSON object: goal, rule and slot, ask, ticket, source,
-  /// event. Producers cancel by its `goalId`, `ruleId` and `askId` keys.
+  /// `WakeDetail` as a JSON object: goal, rule and slot, agent message,
+  /// ticket, source, event. Producers cancel by its `goalId`, `ruleId` and
+  /// `agentMessageId` keys.
   TextColumn get detail => text()
       // ignore: recursive_getters
       .check(isJsonObject(detail))
@@ -98,7 +101,7 @@ class AgentWakesTable extends Table {
   /// `global.db`.
   TextColumn get requestedByUserId => text().nullable()();
 
-  /// JSON array of the agent ids that led here, oldest first.
+  /// JSON array of the conversation ids that led here, oldest first.
   TextColumn get chain => text()
       // ignore: recursive_getters
       .check(isJsonArray(chain))
@@ -151,18 +154,17 @@ class AgentWakesTable extends Table {
   ];
 }
 
-/// Wake rules (`WakeRule`): schedules and watches that produce wakes for one
-/// agent in one conversation.
+/// Wake rules (`WakeRule`): schedules and watches that produce wakes for the
+/// agent of one conversation.
 ///
 /// The trigger is stored flat in the `trigger_*` columns and a table check
 /// keeps each kind's columns present, so every row maps to a `WakeTrigger`.
-/// A rule goes with its conversation, its agent and the goal it is bound to
+/// A rule goes with its conversation and the goal it is bound to
 /// (`CASCADE`): a rule bound to a goal ends with it.
 @TableIndex(
-  name: 'idx_wake_rules_conversation_agent_status',
-  columns: {#conversationId, #agentId, #status},
+  name: 'idx_wake_rules_conversation_status',
+  columns: {#conversationId, #status},
 )
-@TableIndex(name: 'idx_wake_rules_agent_status', columns: {#agentId, #status})
 @TableIndex(
   name: 'idx_wake_rules_status_event_kind',
   columns: {#status, #eventKind},
@@ -186,10 +188,6 @@ class WakeRulesTable extends Table {
   /// Target conversation. `CASCADE`.
   TextColumn get conversationId =>
       text().references(ConversationsTable, #id, onDelete: KeyAction.cascade)();
-
-  /// Target agent. `CASCADE`.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
 
   /// The trigger's kind: `at`, `every`, `cron`, `self_paced` or `event`.
   TextColumn get triggerKind => text().check(

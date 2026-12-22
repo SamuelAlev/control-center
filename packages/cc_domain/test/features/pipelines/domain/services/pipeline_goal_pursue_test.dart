@@ -1,15 +1,22 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'dart:async';
+
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
+import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
+    show BuiltInBodyKeys;
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_step.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -26,6 +33,7 @@ import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_reposi
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resume_listener.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:test/test.dart';
@@ -162,25 +170,20 @@ class _Pipelines implements PipelineRepository {
 }
 
 class _RunLogs implements AgentRunLogRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName} not stubbed');
-}
+  /// The agent runs of each pipeline step, by `runId/stepId`.
+  final Map<String, List<AgentRunLog>> byStep = {};
 
-class _Agents implements AgentRepository {
   @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == 'ws' && id == 'agent-1'
-      ? Agent(
-          id: 'agent-1',
-          name: 'builder',
-          title: 'Builder',
-          agentMdPath: 'agents/builder.md',
-          workspaceId: 'ws',
-          skills: AgentSkills(const []),
-          createdAt: DateTime.utc(2026),
-        )
-      : null;
+  Future<List<AgentRunLog>> forPipelineStep(
+    String workspaceId,
+    String pipelineRunId,
+    String pipelineStepId,
+  ) async => [...?byStep['$pipelineRunId/$pipelineStepId']];
+
+  @override
+  Future<AgentRunLog?> getById(String workspaceId, String id) async => [
+    for (final runs in byStep.values) ...runs,
+  ].where((r) => r.id == id).firstOrNull;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -189,18 +192,14 @@ class _Agents implements AgentRepository {
 
 class _Messaging implements MessagingPort {
   final List<String> conversations = [];
+  final List<
+    ({RunSettings? settings, String? instructions, List<String>? skills})
+  >
+  opened = [];
 
   @override
   Future<bool> spaceExists(String workspaceId, String spaceId) async =>
       spaceId == 'space-1';
-
-  @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async {}
 
   @override
   Future<String?> createConversation({
@@ -209,9 +208,17 @@ class _Messaging implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   }) async {
     conversations.add(title);
+    opened.add((
+      settings: runSettings,
+      instructions: instructions,
+      skills: skills,
+    ));
     return 'conv-1';
   }
 
@@ -229,7 +236,6 @@ AgentGoalRun _goal(
   workspaceId: 'ws',
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Ship it',
   costCapMicros: 2000000,
   createdAt: DateTime.utc(2026, 11, 19),
@@ -246,7 +252,6 @@ class _Pursuits implements GoalPursuitPort {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String objective,
     required GoalContract? contract,
     required int costCapMicros,
@@ -289,8 +294,7 @@ class _Gate implements PipelineBudgetGate {
   @override
   Future<PipelineBudgetHold?> check(PipelineRun run) async => atCap
       ? PipelineBudgetHold(
-          reason: kOrchestrationBudgetHoldReason,
-          orchestrationId: 'orch-1',
+          reason: kBudgetCapHoldReason,
           capMicros: 100,
           spentMicros: 120,
           heldAt: DateTime.utc(2026, 11, 19),
@@ -302,9 +306,19 @@ class _Gate implements PipelineBudgetGate {
       told.add(hold);
 }
 
+/// The Agent node the `pursue` step links.
+const _builder = PipelineAgentSpec(
+  label: 'Builder',
+  prompt: 'You build features.',
+  skills: ['implementation'],
+  adapterId: 'cc-harness',
+  modelId: 'm1',
+  effort: 'high',
+);
+
 PipelineNodeConfig _pursueConfig({Map<String, Object?>? extras}) =>
     PipelineNodeConfig(
-      agentId: 'agent-1',
+      agentRefs: const ['agent_builder'],
       prompt: 'Ship {{feature}}',
       outputKey: 'shipped',
       label: 'Ship',
@@ -312,7 +326,7 @@ PipelineNodeConfig _pursueConfig({Map<String, Object?>? extras}) =>
     );
 
 /// trigger → first → after → end, `first` being a `goal.pursue` step
-/// unless [firstBody] names another body.
+/// unless [firstBody] names another body, and the Agent node it links.
 PipelineDefinition _definition({String firstBody = kGoalPursueBodyKey}) =>
     PipelineDefinition(
       pipelineId: 'tpl',
@@ -349,6 +363,12 @@ PipelineDefinition _definition({String firstBody = kGoalPursueBodyKey}) =>
             const StepTrigger(sourceStepIds: ['after']),
           ],
         ),
+        PipelineStepDefinition(
+          id: 'agent_builder',
+          kind: StepKind.resource,
+          bodyKey: BuiltInBodyKeys.agentDefine,
+          config: const PipelineNodeConfig(label: 'Builder', agent: _builder),
+        ),
       ],
     );
 
@@ -370,14 +390,20 @@ void main() {
   late _Pursuits pursuits;
   late _Gate gate;
   late int afterRuns;
+  late _Messaging messaging;
+  late _RunLogs runLogs;
+  late DomainEventBus bus;
 
   setUp(() {
+    bus = DomainEventBus();
+    runLogs = _RunLogs();
     runs = _Runs();
     pipelines = _Pipelines();
     bodies = PipelineBodyRegistry();
     pursuits = _Pursuits();
     gate = _Gate();
     afterRuns = 0;
+    messaging = _Messaging();
     bodies
       ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
       ..registerBody('after', (_) async {
@@ -391,8 +417,7 @@ void main() {
     registerGoalPursueBody(
       bodies,
       pipelineRepository: pipelines,
-      agentRepository: _Agents(),
-      messagingPort: _Messaging(),
+      messagingPort: messaging,
       runRepository: runs,
       goals: pursuits,
     );
@@ -400,9 +425,9 @@ void main() {
       bodies: bodies,
       pipelines: pipelines,
       repository: runs,
-      eventBus: DomainEventBus(),
+      eventBus: bus,
       stepProcessRegistry: StepProcessRegistry(),
-      agentRunLogRepository: _RunLogs(),
+      agentRunLogRepository: runLogs,
     )..registerBudgetGate(gate);
   });
 
@@ -425,6 +450,383 @@ void main() {
     return run;
   }
 
+  group('a resume asked while the step body still works', () {
+    late Map<String, dynamic>? stateAfter;
+
+    /// trigger → work (body [workBody], [outputKey]) → next → end.
+    Future<PipelineRun> race({String? outputKey}) async {
+      stateAfter = null;
+      bodies.registerBody('read', (ctx) async {
+        stateAfter = {...ctx.state};
+        return StepResult.ok();
+      });
+      pipelines.byId['ws/race'] = PipelineDefinition(
+        pipelineId: 'race',
+        workspaceId: 'ws',
+        name: 'Race',
+        steps: [
+          PipelineStepDefinition(
+            id: 'trigger',
+            kind: StepKind.trigger,
+            bodyKey: 'pipeline.trigger',
+          ),
+          PipelineStepDefinition(
+            id: 'work',
+            kind: StepKind.listen,
+            bodyKey: 'dispatch',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['trigger']),
+            ],
+            config: PipelineNodeConfig(outputKey: outputKey),
+          ),
+          PipelineStepDefinition(
+            id: 'next',
+            kind: StepKind.listen,
+            bodyKey: 'read',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['work']),
+            ],
+          ),
+          PipelineStepDefinition(
+            id: 'end',
+            kind: StepKind.terminal,
+            bodyKey: '_terminal',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['next']),
+            ],
+          ),
+        ],
+      );
+      final run = (await engine.start('race', workspaceId: 'ws'))!;
+      await _until(() => runs.runs[run.id]!.isTerminal, reason: 'run ends');
+      return run;
+    }
+
+    test('a run that settled first: the step resumes after the body, its '
+        'state merged first, with the outcome the run gave it', () async {
+      bodies.registerBody('dispatch', (ctx) async {
+        runLogs.byStep['${ctx.pipelineRunId}/work'] = [
+          AgentRunLog(
+            id: 'run-1',
+            workspaceId: 'ws',
+            startedAt: DateTime.now().add(const Duration(milliseconds: 1)),
+            completedAt: DateTime.now(),
+            status: RunStatus.completed,
+            outputJson: const {'answer': 42},
+          ),
+        ];
+        // Its settlement lands while the body is still working.
+        await engine.resumeStep(
+          pipelineRunId: ctx.pipelineRunId,
+          stepId: 'work',
+        );
+        return StepResult.suspendUntilTasksComplete(
+          const ['run-1'],
+          mutatedState: {'dispatched': true},
+        );
+      });
+      final run = await race(outputKey: 'result');
+      expect(runs.runs[run.id]!.status, PipelineRunStatus.completed);
+      expect(row(run.id, 'work')!.status, PipelineStepStatus.completed);
+      expect(stateAfter?['dispatched'], isTrue);
+      expect(stateAfter?['result'], {'answer': 42});
+    });
+
+    test('a resume with no agent run behind it (a ticket, an event) is not '
+        'lost either', () async {
+      bodies.registerBody('dispatch', (ctx) async {
+        await engine.resumeStep(
+          pipelineRunId: ctx.pipelineRunId,
+          stepId: 'work',
+        );
+        return StepResult.suspendUntilTasksComplete(
+          const ['ticket-1'],
+          mutatedState: {'dispatched': true},
+        );
+      });
+      final run = await race();
+      expect(runs.runs[run.id]!.status, PipelineRunStatus.completed);
+      expect(row(run.id, 'work')!.status, PipelineStepStatus.completed);
+      expect(stateAfter?['dispatched'], isTrue);
+    });
+  });
+
+  group('a step settles only once no run of its attempt works', () {
+    late PipelineStepResumeListener listener;
+    late Map<String, dynamic>? stateAfter;
+
+    setUp(() {
+      stateAfter = null;
+      listener = PipelineStepResumeListener(
+        eventBus: bus,
+        runLogRepository: runLogs,
+        engine: engine,
+      )..start();
+      bodies.registerBody('read', (ctx) async {
+        stateAfter = {...ctx.state};
+        return StepResult.ok();
+      });
+    });
+    tearDown(() => listener.dispose());
+
+    /// trigger → work (body `work`) → next → end, plus trigger → boom (body
+    /// `boom`) when [withBoom].
+    Future<PipelineRun> start({
+      String? outputKey,
+      int? timeoutMs,
+      StepRetryPolicy? retryPolicy,
+      bool withBoom = false,
+    }) async {
+      pipelines.byId['ws/gate'] = PipelineDefinition(
+        pipelineId: 'gate',
+        workspaceId: 'ws',
+        name: 'Gate',
+        steps: [
+          PipelineStepDefinition(
+            id: 'trigger',
+            kind: StepKind.trigger,
+            bodyKey: 'pipeline.trigger',
+          ),
+          PipelineStepDefinition(
+            id: 'work',
+            kind: StepKind.listen,
+            bodyKey: 'work',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['trigger']),
+            ],
+            config: PipelineNodeConfig(
+              outputKey: outputKey,
+              timeoutMs: timeoutMs,
+              retryPolicy: retryPolicy,
+            ),
+          ),
+          if (withBoom)
+            PipelineStepDefinition(
+              id: 'boom',
+              kind: StepKind.listen,
+              bodyKey: 'boom',
+              triggers: [
+                const StepTrigger(sourceStepIds: ['trigger']),
+              ],
+            ),
+          PipelineStepDefinition(
+            id: 'next',
+            kind: StepKind.listen,
+            bodyKey: 'read',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['work']),
+            ],
+          ),
+          PipelineStepDefinition(
+            id: 'end',
+            kind: StepKind.terminal,
+            bodyKey: '_terminal',
+            triggers: [
+              const StepTrigger(sourceStepIds: ['next']),
+            ],
+          ),
+        ],
+      );
+      return (await engine.start('gate', workspaceId: 'ws'))!;
+    }
+
+    List<AgentRunLog> runsOf(String pipelineRunId) =>
+        runLogs.byStep['$pipelineRunId/work'] ??= [];
+
+    /// Records a working agent run [id] of the step, started now.
+    void dispatch(String pipelineRunId, String id) => runsOf(pipelineRunId).add(
+      AgentRunLog(
+        id: id,
+        workspaceId: 'ws',
+        pipelineRunId: pipelineRunId,
+        pipelineStepId: 'work',
+        startedAt: DateTime.now(),
+        status: RunStatus.running,
+      ),
+    );
+
+    /// Writes run [id]'s terminal row and then announces it, as
+    /// `RunSettlement` does, and gives the listener time to act.
+    Future<void> settle(
+      String pipelineRunId,
+      String id, {
+      required RunStatus status,
+      Map<String, dynamic>? output,
+    }) async {
+      final list = runsOf(pipelineRunId);
+      final i = list.indexWhere((r) => r.id == id);
+      list[i] = list[i].copyWith(
+        status: status,
+        completedAt: DateTime.now(),
+        outputJson: output,
+      );
+      bus.publish(
+        AgentRunSettled(
+          role: RunRole.agent,
+          workspaceId: 'ws',
+          spaceId: null,
+          conversationId: null,
+          runId: id,
+          status: status,
+          endReason: status == RunStatus.completed
+              ? RunEndReason.completed
+              : RunEndReason.stoppedByUser,
+          costMicros: 0,
+          limitResetsAt: null,
+          wakeIds: const [],
+          requestedByUserId: null,
+          wakeReason: null,
+          occurredAt: DateTime.now(),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+
+    /// The step is still open on its live run: nothing was harvested and
+    /// nothing downstream started.
+    void expectHeld(PipelineRun run) {
+      expect(row(run.id, 'work')!.status, PipelineStepStatus.running);
+      expect(runs.runs[run.id]!.status, PipelineRunStatus.running);
+      expect(stateAfter, isNull);
+    }
+
+    /// Settles the live run with a payload and expects the step to harvest
+    /// it and the run to complete.
+    Future<void> expectSettlesOn(
+      PipelineRun run,
+      String liveRunId, {
+      String? outputKey,
+    }) async {
+      await settle(
+        run.id,
+        liveRunId,
+        status: RunStatus.completed,
+        output: const {'answer': 42},
+      );
+      await _until(
+        () => runs.runs[run.id]!.status == PipelineRunStatus.completed,
+        reason: 'the live run settles the step',
+      );
+      expect(row(run.id, 'work')!.status, PipelineStepStatus.completed);
+      if (outputKey != null) {
+        expect(stateAfter?[outputKey], {'answer': 42});
+      }
+    }
+
+    for (final outputKey in [null, 'result']) {
+      final shape = outputKey == null ? 'no output key' : 'an output key';
+
+      test(
+        'a node timeout with a retry policy, $shape: the abandoned '
+        "attempt's late settlement does not settle the next attempt",
+        () async {
+          var attempt = 0;
+          bodies.registerBody('work', (ctx) async {
+            attempt++;
+            if (attempt == 1) {
+              dispatch(ctx.pipelineRunId, 'run-1');
+              // Never returns: the node times out and the loop tries again on
+              // the same row.
+              return Completer<StepResult>().future;
+            }
+            // The abandoned body stops its run late, before this attempt has
+            // dispatched its own: the resume is held for this body.
+            await settle(ctx.pipelineRunId, 'run-1', status: RunStatus.error);
+            dispatch(ctx.pipelineRunId, 'run-2');
+            return StepResult.suspendUntilTasksComplete(const ['run-2']);
+          });
+          final run = await start(
+            outputKey: outputKey,
+            // Bounds only the first attempt, which never returns; the
+            // second returns well inside it.
+            timeoutMs: 300,
+            retryPolicy: const StepRetryPolicy(
+              maxAttempts: 2,
+              initialDelayMs: 0,
+            ),
+          );
+          await _until(
+            () => runsOf(run.id).any((r) => r.id == 'run-2'),
+            reason: 'the second attempt dispatches its run',
+          );
+          // The body has written its suspension and re-asked the held resume.
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          expectHeld(run);
+          await expectSettlesOn(run, 'run-2', outputKey: outputKey);
+        },
+      );
+
+      test("a retried run, $shape: a cancelled step's stop that settles "
+          'after the retry does not settle its new attempt', () async {
+        var workAttempt = 0;
+        var boomAttempt = 0;
+        bodies
+          ..registerBody('work', (ctx) async {
+            workAttempt++;
+            if (workAttempt == 1) {
+              dispatch(ctx.pipelineRunId, 'run-1');
+              return StepResult.suspendUntilTasksComplete(const ['run-1']);
+            }
+            // The first attempt's run, stopped when the run failed, settles
+            // only now, before this attempt has dispatched its own.
+            await settle(ctx.pipelineRunId, 'run-1', status: RunStatus.error);
+            dispatch(ctx.pipelineRunId, 'run-2');
+            return StepResult.suspendUntilTasksComplete(const ['run-2']);
+          })
+          ..registerBody('boom', (ctx) async {
+            boomAttempt++;
+            if (boomAttempt > 1) {
+              return StepResult.ok();
+            }
+            await _until(() => runsOf(ctx.pipelineRunId).isNotEmpty);
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            return StepResult.failed('boom');
+          });
+        final run = await start(outputKey: outputKey, withBoom: true);
+        await _until(
+          () => runs.runs[run.id]!.status == PipelineRunStatus.failed,
+          reason: 'the sibling fails the run',
+        );
+        expect(row(run.id, 'work')!.status, PipelineStepStatus.cancelled);
+        // The retry restamps the row after the first run started.
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await engine.retry('ws', run.id);
+        await _until(
+          () => runsOf(run.id).any((r) => r.id == 'run-2'),
+          reason: 'the retried step dispatches its run',
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expectHeld(run);
+        await expectSettlesOn(run, 'run-2', outputKey: outputKey);
+      });
+    }
+
+    test('a fan-out settles once every run of the attempt has', () async {
+      bodies.registerBody('work', (ctx) async {
+        dispatch(ctx.pipelineRunId, 'run-a');
+        dispatch(ctx.pipelineRunId, 'run-b');
+        return StepResult.suspendUntilTasksComplete(const ['run-a', 'run-b']);
+      });
+      final run = await start(outputKey: 'result');
+      await _until(
+        () => row(run.id, 'work')?.status == PipelineStepStatus.running,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await settle(
+        run.id,
+        'run-a',
+        status: RunStatus.completed,
+        output: const {'answer': 1},
+      );
+      expectHeld(run);
+      await expectSettlesOn(run, 'run-b');
+      expect(stateAfter?['result'], [
+        {'answer': 42},
+        {'answer': 1},
+      ]);
+    });
+  });
+
   group('goal.pursue', () {
     test('starts a goal with the step config and suspends', () async {
       final run = await startSuspended();
@@ -434,6 +836,14 @@ void main() {
       expect(start['spaceId'], 'space-1');
       expect(start['conversationId'], 'conv-1');
       expect(start['requestedByUserId'], 'user-1');
+      // The goal's conversation is opened as the linked Agent node.
+      final opened = messaging.opened.single;
+      expect(opened.instructions, 'You build features.');
+      expect(opened.skills, ['implementation']);
+      expect(
+        opened.settings,
+        RunSettings(adapterId: 'cc-harness', modelId: 'm1', effort: 'high'),
+      );
       expect(runs.runs[run.id]!.state[goalPursueStateKey('pursue')], 'goal-1');
       expect(row(run.id, 'pursue')!.status, PipelineStepStatus.running);
       expect(row(run.id, 'after'), isNull);
@@ -629,8 +1039,7 @@ void main() {
           extras: {'maxRuns': 0, 'deadlineHours': 'soon', 'contract': 7},
         ),
       );
-      expect(errors, hasLength(7));
-      expect(errors.join('\n'), contains('agentId'));
+      expect(errors, hasLength(6));
       expect(errors.join('\n'), contains('prompt'));
       expect(errors.join('\n'), contains('outputKey'));
       expect(errors.join('\n'), contains('extras.budgetMicros'));
@@ -658,7 +1067,7 @@ void main() {
                     bodyKey: s.bodyKey,
                     triggers: s.triggers,
                     config: const PipelineNodeConfig(
-                      agentId: 'agent-1',
+                      agentRefs: ['agent_builder'],
                       prompt: 'Ship',
                       outputKey: 'shipped',
                       extras: {'spaceId': 'space-1'},
@@ -689,7 +1098,7 @@ void main() {
     });
   });
 
-  group('the orchestration cap', () {
+  group('the run\'s cost cap', () {
     test(
       'holds the remaining steps, tells once, and resumes when raised',
       () async {
@@ -703,7 +1112,7 @@ void main() {
         );
         expect(
           runs.runs[held.id]!.state[kBudgetHoldStateKey],
-          containsPair('reason', kOrchestrationBudgetHoldReason),
+          containsPair('reason', kBudgetCapHoldReason),
         );
         expect(row(held.id, 'pursue'), isNull, reason: 'nothing dispatched');
         // Asked again (a pursued goal's next segment): still held, told once.
@@ -725,6 +1134,16 @@ void main() {
         expect(gate.told, hasLength(1));
       },
     );
+
+    test('an Agent node is never run and the run still completes', () async {
+      pipelines.byId['ws/tpl'] = _definition(firstBody: 'spend');
+      final run = (await engine.start('tpl', workspaceId: 'ws'))!;
+      await _until(() => runs.runs[run.id]!.isTerminal);
+      expect(runs.runs[run.id]!.status, PipelineRunStatus.completed);
+      expect(row(run.id, 'pursue')!.status, PipelineStepStatus.completed);
+      expect(afterRuns, 1);
+      expect(row(run.id, 'agent_builder'), isNull);
+    });
 
     test('a hold between steps stops the next one', () async {
       bodies.registerBody('spend-then-cap', (_) async {

@@ -2,7 +2,7 @@
 title: Guardrail-uri și politici de sandbox
 description: Setează reguli de tip permite, întreabă întâi sau refuză pentru acțiunile agenților, aplică șabloane de politică, testează regulile și verifică sandboxing-ul sistemului de operare de pe server.
 slug: ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center aplică două straturi independente: **guardrail-urile** (reguli de tip permite, întreabă întâi sau refuză, verificate pe server la fiecare apel de instrument) și **sandbox-ul sistemului de operare** (Seatbelt pe macOS, bubblewrap pe Linux/WSL2), configurat la pornirea serverului.
@@ -11,16 +11,20 @@ Control Center aplică două straturi independente: **guardrail-urile** (reguli 
 
 Necesită rolul `admin`. Deschide **Setări → Spațiu de lucru → Permisiuni agent**:
 
-1. Alege un domeniu: **Spațiu de lucru**, **Agent** sau **Spațiu**. Domeniile mai înguste câștigă (**Spațiu > Agent > Spațiu de lucru > Preset de mod > Implicit**).
+1. Alege un domeniu: **Spațiu de lucru** sau **Spațiu**. Domeniile mai înguste câștigă (**Spațiu > Spațiu de lucru > Preset de mod > Implicit**).
 2. Setează fiecare acțiune pe **Permite**, **Întreabă întâi** sau **Refuză** (apasă **Revino la moștenit** pentru a elimina o excepție). Solicitările **Întreabă întâi** fără răspuns sunt refuzate automat.
    - *Întreabă întotdeauna:* **Șterge spații, pipeline-uri și rulări** și **Modifică pipeline-uri, declanșatoare și programări** nu oferă niciodată **Permite**.
 3. **Șabloane:** sub **Șabloane de politică**, aplică **Strict**, **Echilibrat** sau **Permisiv** (toate refuză push-urile către `main`, `master`, `release/*` și `production`). Folosește **Copiază politica** / **Lipește politica** pentru a copia între spații de lucru.
-4. **Sonda „ce-ar fi dacă”:** testează o acțiune și, opțional, o comandă (de exemplu `git push origin main`), agentul, spațiul și modul pentru a vedea decizia exactă și regula câștigătoare.
+4. **Sonda „ce-ar fi dacă”:** testează o acțiune și, opțional, o comandă (de exemplu `git push origin main`), spațiul și modul pentru a vedea decizia exactă și regula câștigătoare.
 
 ### Aprobări permanente și cadranul de autonomie
 
 - **Aprobări permanente (`Approve for 8 hours`):** limitate la spațiu și la ținta lor (de exemplu, ramurile `feature/**`). Verifică-le sau **Revocă**-le sub rândul acțiunii din **Permisiuni agent → Spațiu**. Nu înlocuiesc niciodată o **Refuză**.
-- **Cadranul de autonomie:** în **Gestionează participanții** din spațiu, setează fiecare agent la **Implicit** (= Acționează cu aprobare), **Doar propune** (refuză acțiunile supuse controlului), **Acționează cu aprobare** sau **Acționează liber** (sare peste solicitările implicite; regulile explicite **Întreabă întâi** tot întreabă).
+- **Cadranul de autonomie:** în **Gestionează participanții** din spațiu, setează agenții spațiului la **Implicit** (= Acționează cu aprobare), **Doar propune** (refuză acțiunile supuse controlului), **Acționează cu aprobare** sau **Acționează liber** (sare peste solicitările implicite; regulile explicite **Întreabă întâi** tot întreabă).
+
+### Conversații copil
+
+Pornirea unei [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) (`spawn_agent`) este o acțiune **Pornește rulări în alte spații și pipeline-uri** (`runStart`), așa că în mod implicit persoana pentru care acționează rularea este întrebată înainte de fiecare. O rulare care nu acționează pentru nimeni (automatizarea unui pipeline, revizuirea unui pull request de către un bot) nu poate porni conversații copil. Ca agenții să le pornească fără să întrebe, setează acțiunea pe **Permite** pentru spațiul de lucru sau pentru un spațiu. În modul **Orchestrează**, pornirea și urmărirea copiilor fac parte din lucrul propriu al modului și nu se cere aprobare pentru ele.
 
 *Notă:* **Accesează rețeaua** este verificată la pornirea rulării — **Refuză** dezactivează rețeaua sandbox-ului. Citirile de fișiere ale Claude Code ocolesc hook-urile (limitate doar de sandbox-ul sistemului de operare).
 
@@ -47,7 +51,7 @@ Pe macOS, rularea binarelor din folderele din directorul home aflate în afara t
 
 ## Ghiduri conexe
 
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 - [Autogazduiește un server și workerii de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
 

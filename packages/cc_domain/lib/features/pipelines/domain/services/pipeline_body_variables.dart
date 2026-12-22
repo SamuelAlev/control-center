@@ -27,12 +27,6 @@ const _any = PipelineVariableType.any;
       type: hasObjectSchema ? _object : _any,
       description: 'What the agent submitted as its result.',
     ),
-    BuiltInBodyKeys.teamDispatch => (
-      type: step.config.dispatchMode == 'manager' ? _any : _list,
-      description: step.config.dispatchMode == 'manager'
-          ? 'What the team lead submitted as the result.'
-          : 'What each member of the team submitted, as a list.',
-    ),
     BuiltInBodyKeys.humanGate => (
       type: _object,
       description:

@@ -2,7 +2,7 @@
 title: Hosszú futású célok
 description: Adjon egy ügynöknek olyan célt, amelyen korlátos futtatásokon és újraindításokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 A **cél** olyan munka, amelyen az ügynök korlátos futtatásokon (**szakaszokon**) és szerverújraindításokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja, vagy el nem éri a korlátot. Egy ügynök nem zárhatja le a célt pusztán azzal, hogy késznek állítja.
@@ -21,18 +21,18 @@ A **cél** olyan munka, amelyen az ügynök korlátos futtatásokon (**szakaszok
 | `--max <N>` | Legfeljebb ennyi szakasz (alapértelmezés: korlátlan) |
 | `--days <N>` | Határidő, ennyi nap múlva |
 | `--check "<cmd>"` | Parancs, amelynek a befejezés előtt sikeresen le kell futnia (legfeljebb 5; a worktree homokozóban fut) |
-| `--checker <agent>` | Külön ügynök, amely ellenőrzi a kész állítást (név vagy azonosító szerint) |
+| `--checker <adapter/model>` | Az a modell, amely ellenőrzi a kész állítást, ahogy a `list_models` kiírja |
 | `--fresh` | Minden szakasz csak a cél és a jegyzetei alapján indul, beszélgetési előzmények nélkül |
 | `--unattended wait` \| `assume` | Válasz nélküli kérdéseknél szüneteljen, vagy 10 perc után feltételezzen |
 
-Egy ügynöknek munkaterületenként egyszerre egy aktív célja lehet. Strukturált szakaszokat is megadhat (`## Success criteria` legfeljebb 12, `## Boundaries`, `## Stop conditions` és `## Checks` — legfeljebb 5, alapértelmezés 300 s, maximum 1800 s, vagy `environment task <name>`).
+Egy beszélgetésben egyszerre egy aktív cél lehet. Strukturált szakaszokat is megadhat (`## Success criteria` legfeljebb 12, `## Boundaries`, `## Stop conditions` és `## Checks` — legfeljebb 5, alapértelmezés 300 s, maximum 1800 s, vagy `environment task <name>`).
 
 ## Így halad és fejeződik be a cél
 
 Minden szakasz után a szerver ellenőrzi a haladást:
 
 - **Előrehaladt:** elindítja a következő szakaszt.
-- **Beállított ébresztőre vár** (ütemezés, figyelő, kérdés vagy kiadott jegy): megvárja azt.
+- **Várakozás beállított ébresztőre** (ütemezés, figyelő vagy gyermekbeszélgetés): megvárja azt.
 - **Nincs haladás (3 egymás után):** szünetelteti a célt (*Nincs haladás az utolsó szakaszokban*).
 - **Hibázott (3 egymás után):** a célt sikertelennek minősíti.
 - **Kérdést tett fel egy személynek:** szünetel (**Személyre vár**).
@@ -41,7 +41,7 @@ Minden szakasz után a szerver ellenőrzi a haladást:
 Ha az ügynök bizonyítékokkal hívja meg a `complete_goal` parancsot:
 
 1. **Az ellenőrzések** homokozóban futnak (sosem nyers hoszton; ha nincs homokozó, a cél egy személyre vár).
-2. **Egy átnéző értékeli** az eredményt (a cél ellenőrzője, a tér ellenőrzője vagy maga az ügynök; az önátnézést **Saját magával ellenőrizve** jelzi). Másik szolgáltatón lévő ellenőrző használata csökkenti a vakfoltokat.
+2. **Egy átnéző értékeli** az eredményt (a cél ellenőrzője, különben a téré, különben a beszélgetés saját modellje; az önátnézést **Saját magával ellenőrizve** jelzi). Másik szolgáltatón lévő ellenőrző használata csökkenti a vakfoltokat.
 3. **Ítélet:** a *Kész* lezárja a célt. A *Nincs kész* visszaküldi a megállapításokat az ügynöknek (3 elutasítás vagy bizonytalan ítélet után a cél az Ön döntésére vár).
 
 ## Követés, vezérlés és felügyelet nélküli szabályok
@@ -55,7 +55,7 @@ Kövesse a haladást a **Célok** kártyán az **Általános** panelen, a teljes
 
 ## Fejlesztések egy cél után
 
-Miután az ellenőrzés sikeres (vagy a `/refine` parancsnál), egy rövid, csak olvasható átnézés (legfeljebb `$1`) memória-tényeket, szabályzatokat, ügynökjegyzeteket vagy képesség-szerkesztéseket javasolhat a **Beállítások → Munkaterület → Memória → Fejlesztések** alatt. Semmi sem változik, amíg el nem fogadja (a képesség-szerkesztésekhez és a munkaterületi szabályzatokhoz adminisztrátor kell, a képesség-szerkesztésekhez pedig előzetes értékelés is szükséges).
+Az ellenőrzés sikeres lezárása után (vagy a `/refine` parancsnál) egy rövid, csak olvasható átnézés (legfeljebb `$1`) memória-tényeket, szabályzatokat vagy képességszerkesztéseket javasolhat a **Beállítások → Munkaterület → Memória → Fejlesztések** alatt. Semmi sem változik, amíg el nem fogadják (a képességszerkesztésekhez és a munkaterületi szabályzatokhoz adminisztrátor kell, a képességszerkesztésekhez pedig előzetes értékelés is szükséges).
 
 A célok a `goal.pursue` azonosítójú **Pursue a goal** lépéssel pipeline-okon belül is futhatnak.
 

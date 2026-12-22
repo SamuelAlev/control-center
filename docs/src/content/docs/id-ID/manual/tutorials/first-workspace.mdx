@@ -2,12 +2,12 @@
 title: Ruang kerja pertama Anda
 description: Buat ruang kerja, daftarkan repositori, dan lihat bagaimana ruang kerja tetap terisolasi.
 slug: id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Yang akan Anda bangun:** ruang kerja proyek dengan repositori terdaftar, satu agen siap pakai, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana proyek tetap terpisah.
+**Yang akan Anda bangun:** ruang kerja proyek dengan repositori terdaftar, model default, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana proyek tetap terpisah.
 
 **Prasyarat:** Anda harus menjadi pemilik server (aktif secara default pada desktop yang menjalankan servernya sendiri), dan memiliki checkout Git di mesin server yang `origin`-nya mengarah ke GitHub, GitLab, atau Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klik chip ruang kerja di title bar, pilih **Tambah ruang kerja…**, masukkan nama proyek (seperti `api-service` atau `frontend-v2`), lalu klik **Tambah ruang kerja**.
 
-   Control Center beralih ke ruang kerja baru dan menyemai enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline bawaan. Buka **Pengaturan → Ruang kerja → Agen** untuk memastikan semuanya muncul dengan cincin status berongga.
+   Control Center beralih ke ruang kerja baru dan menyemai pipeline bawaan. Buka **Pengaturan → Ruang kerja → Pipeline** untuk melihatnya.
 
 2. **Tambahkan repositori**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Anda akan melihatnya terdaftar dengan nama `owner/repo` dan host kodenya.
 
-3. **Konfigurasi satu agen**
+3. **Periksa model default**
 
-   Agen di ruang kerja baru dimulai tanpa adapter atau model. Buka **Pengaturan → Ruang kerja → Agen**, pilih `engineer`, atur **Adapter** ke `Control Center (built-in)`, pilih **Model** dari penyedia yang terhubung, lalu klik **Simpan perubahan**.
+   Buka **Pengaturan → Ruang kerja → Model**. **Model default** menampilkan model pertama yang dapat dijalankan ruang kerja; pilih model lain beserta upayanya jika Anda lebih suka. Percakapan, langkah pipeline, dan jadwal yang tidak menyebut model akan menjalankannya.
 
-   (Hubungkan penyedia di bawah **Pengaturan → Server → Penyedia model** jika daftar model kosong.)
+   (Jika tertulis **Belum diatur**, hubungkan penyedia di bawah **Pengaturan → Server → Penyedia model**, lalu pilih model.)
 
 4. **Periksa isolasi ruang kerja**
 
-   Buat ruang kerja kedua dari chip di title bar seperti pada Langkah 1. Perhatikan bahwa **Repositori** dan **Ruang** serta tiket dan memori kosong, dan `engineer` belum memiliki adapter atau model.
+   Buat ruang kerja kedua dari chip di title bar seperti pada Langkah 1. Perhatikan bahwa **Repositori** dan **Ruang**, serta tiket dan memori, kosong, dan ruang kerja kedua memiliki model default sendiri.
 
    Setiap ruang kerja menyimpan datanya di file databasenya sendiri, sehingga tidak ada yang bocor antarproyek. Kembali dengan chip di title bar atau **Kelola ruang kerja**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Rekap
 
-Anda membuat ruang kerja, mendaftarkan repo, mengonfigurasi satu agen, dan memastikan bahwa ruang kerja kedua dimulai sepenuhnya terisolasi.
+Anda membuat ruang kerja, mendaftarkan repo, memeriksa model default, dan memastikan bahwa ruang kerja kedua dimulai sepenuhnya terisolasi.
 
 **Berikutnya:** [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) untuk membuat ruang kerja Anda bekerja.

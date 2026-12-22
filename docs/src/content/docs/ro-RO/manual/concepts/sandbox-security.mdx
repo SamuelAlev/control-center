@@ -2,7 +2,7 @@
 title: Sandboxuri și limite de siguranță
 description: Cum limitează straturile independente de izolare raza de impact a unui agent, cum funcționează motorul unificat de politici permite, întreabă sau refuză și cum trec push-urile prin Control Center.
 slug: ro-RO/manual/concepte/sandbox-si-securitate
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Întrebarea de securitate pentru agenții IA nu este *„este agentul de încredere?”*, ci *„care este raza de impact când greșește?”*. Control Center răspunde la aceasta cu **straturi independente**, astfel încât, dacă unul nu este disponibil, celelalte rămân valabile.
@@ -15,7 +15,7 @@ La pornire, `cc_server` alege un singur mod pentru întreg serverul:
 - **Dezactivat (`--sandbox off`):** proprietarul serverului rulează explicit agenții fiecărui membru neizolat, direct pe gazdă.
 - **Indisponibil (`sandbox=unavailable`):** gazda nu are niciun backend de sandbox (Windows sau Linux fără `bwrap`/`socat`). Pornesc doar rulările pentru care răspunde **proprietarul serverului**; ceilalți sunt refuzați înainte ca credențialele să fie emise.
 
-Verificările obiectivelor rulează într-un sandbox de unică folosință (se oprește dacă nu există unul); recenziile obiectivelor rulează întotdeauna doar în citire, fără `bash`, web sau subagenți.
+Verificările obiectivelor rulează într-un sandbox de unică folosință (se oprește dacă nu există unul); recenziile obiectivelor rulează mereu doar-citire, fără `bash`, web sau conversații copil.
 
 ## Straturi de apărare mereu active
 
@@ -23,7 +23,7 @@ Chiar și fără un sandbox de sistem de operare, cinci granițe se mențin pe f
 
 1. **Copii izolate ale depozitului:** fiecare spațiu lucrează în propriul worktree copy-on-write (sau `git worktree` pe Windows), niciodată în copia ta înregistrată.
 2. **Limitarea căilor pentru instrumentele de fișiere:** instrumentele integrate de fișiere rezolvă căile (inclusiv legăturile simbolice) față de worktree și atașamente, blocând scrierile în afara acestora.
-3. **Suprafața instrumentelor modului:** modurile doar în citire (`plan`, `review`, `orchestrate`) elimină instrumentele de modificare și refuză direct comenzile shell care modifică date.
+3. **Suprafața instrumentelor modului:** modurile doar-citire (`plan`, `review`, `orchestrate`) elimină instrumentele care modifică date și refuză direct comenzile shell care modifică date. O conversație Orchestrează nu editează nimic singură; conversațiile copil pe care le pornește sunt conversații Agent obișnuite, sub aceleași garanții.
 4. **Limite de siguranță unificate:** fiecare apel de instrument care modifică date și fiecare apel de script trece printr-un singur motor de politici (permite / întreabă mai întâi / refuză). Solicitările fără răspuns se refuză automat.
 5. **Credențiale brokerate și mediu curățat:** tokenuri GitHub doar în citire, pe rulare, revocate la ieșire, plus `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` eliminate.
 
@@ -33,7 +33,7 @@ Chiar și fără un sandbox de sistem de operare, cinci granițe se mențin pe f
 
 ## Limite de siguranță: un singur motor de politici, 18 clase de acțiune
 
-Fiecare instrument care modifică date se mapează la una sau mai multe dintre cele 18 clase închise de acțiune (evaluate pe **Spațiu > Agent > Spațiu de lucru > Preset de mod > Implicit încorporat**; specificitatea câștigă primul, cea mai restrictivă rupe egalitatea):
+Fiecare instrument care modifică date se mapează la una sau mai multe dintre cele 18 clase închise de acțiune (evaluate pe **Spațiu > Spațiu de lucru > Preset de mod > Implicit încorporat**; specificitatea câștigă primul, cea mai restrictivă rupe egalitatea):
 
 | Implicit | Clase de acțiune |
 | --- | --- |

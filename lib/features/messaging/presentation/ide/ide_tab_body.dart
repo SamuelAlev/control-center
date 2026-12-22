@@ -15,8 +15,8 @@ import 'package:control_center/features/messaging/presentation/ide/editor/file_v
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/review_code_pane.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/space_provisioning_logs_pane.dart';
+import 'package:control_center/features/messaging/presentation/widgets/plan/plan_tab_view.dart';
 import 'package:control_center/features/observability/presentation/tool_render/run_activity_opener_scope.dart';
-import 'package:control_center/features/plan_studio/presentation/screens/plan_studio_screen.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view.dart';
 import 'package:control_center/features/rigs/presentation/rig_tab_pane.dart';
 import 'package:control_center/features/rigs/presentation/rig_tab_surfaces.dart';
@@ -173,16 +173,19 @@ class MessagingIdeTabBody extends StatelessWidget {
         );
       case MessagingTabKinds.plan:
         final planId = tab.args['planId'] as String?;
-        if (workspaceId == null || planId == null) {
+        final conversationId = tab.args['conversationId'] as String?;
+        final spaceId = tab.args['spaceId'] as String?;
+        if (workspaceId == null ||
+            planId == null ||
+            conversationId == null ||
+            spaceId == null) {
           return const SizedBox.shrink();
         }
-        // Plan Studio hosted as a tab: the tab strip already names it, so the
-        // page header is suppressed.
-        return PlanStudioScreen(
+        return PlanTabView(
           workspaceId: workspaceId,
-          kind: tab.args['planKind'] as String? ?? 'document',
-          id: planId,
-          showPageHeader: false,
+          conversationId: conversationId,
+          spaceId: spaceId,
+          planId: planId,
         );
       case MessagingTabKinds.goal:
         return _goal(workspaceId);
@@ -214,12 +217,12 @@ class MessagingIdeTabBody extends StatelessWidget {
     if (workspaceId == null) {
       return pane;
     }
-    // Lets the `task` cell in an agent turn open the subagent it spawned —
-    // the transcript renderers take no callbacks, so the opener rides an
-    // InheritedWidget instead.
+    // Lets a cell in an agent turn open what it spawned: the transcript
+    // renderers take no callbacks, so the opener rides an InheritedWidget.
     return RunActivityOpenerScope(
       workspaceId: workspaceId,
       spaceId: spaceId,
+      conversationId: tab.args['conversationId'] as String?,
       openRun: openSubagentRun,
       child: pane,
     );
@@ -251,11 +254,9 @@ class MessagingIdeTabBody extends StatelessWidget {
     final explorerWorkspaceId = tab.args['workspaceId'] as String?;
     final explorerSpaceId = tab.args['spaceId'] as String?;
     final explorerConversationId = tab.args['conversationId'] as String?;
-    final explorerAgentId = tab.args['agentId'] as String?;
     if (explorerWorkspaceId == null ||
         explorerSpaceId == null ||
         explorerConversationId == null ||
-        explorerAgentId == null ||
         workspaceId == null ||
         workspaceId != explorerWorkspaceId) {
       return const SizedBox.shrink();
@@ -264,7 +265,6 @@ class MessagingIdeTabBody extends StatelessWidget {
       workspaceId: explorerWorkspaceId,
       spaceId: explorerSpaceId,
       conversationId: explorerConversationId,
-      agentId: explorerAgentId,
     );
   }
 
@@ -283,7 +283,6 @@ class MessagingIdeTabBody extends StatelessWidget {
       workspaceId: tabWorkspaceId,
       spaceId: tabSpaceId,
       runId: runId,
-      agentId: tab.args['agentId'] as String? ?? '',
       fallbackLabel: tab.args['label'] as String?,
     );
   }

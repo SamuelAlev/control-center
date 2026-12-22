@@ -1,48 +1,48 @@
 ---
-title: Phiếu, pipeline và điều phối
-description: Công việc chảy từ các phiếu đơn lẻ và ủy thác agent có kiểm soát, đến các pipeline DAG lặp lại và các điều phối toàn đội đã được phê duyệt.
+title: Phiếu, pipeline và hội thoại con
+description: Công việc đi từ các phiếu đơn lẻ được bắt đầu với AI, qua các hội thoại con chia nhỏ một tác vụ, tới các pipeline DAG có thể lặp lại.
 slug: vi-VN/so-tay/khai-niem/phieu
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center cung cấp ba cách tổ chức công việc, tùy vào mức độ rõ ràng của các bước:
 
 | Khi bạn muốn…                                      | Hãy dùng                                                   |
 | --- | --- |
-| Theo dõi một tác vụ hoặc giao cho một agent | **Phiếu** (và tin nhắn trong một space) |
+| Theo dõi một tác vụ hoặc giao nó cho một agent | **Phiếu** (và tin nhắn trong một Space) |
 | Chạy một quy trình bạn đã biết, luôn theo cùng một cách | **Pipelines** |
-| Nêu mục tiêu lớn và để một nhóm đề xuất kế hoạch | **Điều phối** |
+| Nêu một mục tiêu lớn và để agent chia nhỏ rồi theo dõi các phần | Chế độ **Điều phối** và các hội thoại con |
 
-## Phiếu và ủy thác
+## Phiếu và Bắt đầu với AI
 
-Một **phiếu** ghi lại công việc (tiêu đề, trạng thái, người sở hữu, mức ưu tiên, liên kết, cấu trúc phân cấp), không ghi lại việc thực thi. Gán một phiếu cho agent chỉ ghi nhận quyền sở hữu mà không khởi chạy lượt chạy nào. (Gán cho một **nhóm** sẽ đánh thức trưởng nhóm, và trình kích hoạt pipeline **Phiếu được gán** có thể tự động khởi chạy.)
+Một **phiếu** ghi lại công việc (tiêu đề, trạng thái, người sở hữu, mức ưu tiên, liên kết, cấu trúc phân cấp), không ghi lại việc thực thi. Phiếu được giao cho người. **Bắt đầu với AI** mở một hội thoại trong Space của phiếu, dùng mô hình mặc định của không gian làm việc, và agent của hội thoại đó sẽ xử lý phiếu; phiếu giữ liên kết tới hội thoại đó, nên lần bắt đầu thứ hai sẽ mở chính hội thoại ấy. Trình kích hoạt pipeline **Phiếu được gán** cũng có thể tự động khởi chạy công việc.
 
-- **Bản gương và lớp phủ:** với các trình theo dõi được đồng bộ như Linear, nhà cung cấp sở hữu *bản gương* (tiêu đề, mô tả, mức ưu tiên, trạng thái, nhãn, URL); Control Center sở hữu *lớp phủ* (phân công, ủy thác, liên kết space, phiếu cha, dự án, PR được liên kết). Việc xóa chỉ diễn ra cục bộ, nên các phiếu được đồng bộ có thể xuất hiện lại ở lần đồng bộ tiếp theo.
+- **Bản gương và lớp phủ:** với các trình theo dõi được đồng bộ như Linear, nhà cung cấp sở hữu *bản gương* (tiêu đề, mô tả, mức ưu tiên, trạng thái, nhãn, URL); Control Center sở hữu *lớp phủ* (việc phân công, ủy thác, liên kết Space, phiếu cha, dự án, PR liên kết). Việc xóa chỉ diễn ra cục bộ, nên các phiếu được đồng bộ có thể xuất hiện lại ở lần đồng bộ tiếp theo.
 - **Rào chắn vòng đời:** agent phải tuân theo `backlog → open → inProgress → inReview → done` (cùng `blocked`, `failed`, `cancelled`). Con người có thể chọn bất kỳ trạng thái nào một cách tự do, kể cả mở lại các phiếu đã xong.
-- **Ủy thác có kiểm soát:** `delegate_task`, `delegate_ticket` và `ask_agent` chạy các kiểm tra phía máy chủ: độ sâu chuỗi tối đa **3**, không có chu trình, quyền tự chủ của bên được ủy thác không vượt quá quyền tự chủ của bên ủy thác, và giới hạn ngân sách dùng chung. Khi một phiếu con kết thúc, agent ủy thác sẽ được đánh thức.
+- **Chia công việc:** trong hội thoại của phiếu, agent giao các phần cho [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/), và chúng báo cáo lại khi hoàn tất. Giới hạn của máy chủ kiểm soát độ sâu, số lượng và tốc độ tin nhắn.
 
 ## Pipeline (quy trình lặp lại)
 
 Một **quy trình** là một đồ thị các bước đã lưu; một **lần chạy** là một lần thực thi với trạng thái dùng chung, chi phí và khả năng tiếp tục sau khi máy chủ khởi động lại.
 
 - **Loại bước so với nội dung:** *loại* quyết định lịch chạy (sau khi tất cả thành công, sau khi tất cả kết thúc, hoặc theo một nhánh router); *nội dung* là công việc (prompt agent, script bash, bình luận PR, cổng phê duyệt, mục tiêu).
+- **Agent nằm trong pipeline:** một node **Agent** chứa chỉ dẫn, mô hình, mức suy luận và danh sách kỹ năng. Các bước chạy agent liên kết tới một hoặc nhiều node Agent, tự định nghĩa node của riêng chúng, hoặc cả hai; không có gì trỏ ra ngoài pipeline.
 - **Phòng và trạng thái:** một bước **Mở cuộc trò chuyện** tạo một checkout dùng chung cho các bước agent phía sau (mỗi bước có một cuộc trò chuyện được đặt tên riêng). Các bước truyền dữ liệu qua một túi trạng thái dùng chung bằng các placeholder `{{key}}` và reducer, thay vì gọi trực tiếp lẫn nhau.
 - **Trình kích hoạt:** thủ công, theo lịch, webhook, hoặc 24 sự kiện miền. Các trình kích hoạt không thủ công chạy mà không có người nào (vì vậy việc bật chúng thường yêu cầu quản trị viên không gian làm việc). Tám trong số 14 pipeline tích hợp sẵn được tắt sẵn — **công tắc pipeline, không phải trình kích hoạt, là thứ bật chúng lên**.
 - **Tích hợp sẵn:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` và `skill_analysis` luôn bật; `workspace_backup` mặc định bật; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` và `pr_digest` mặc định tắt.
-- **Chốt chặn khi lỗi:** các bước bị tạm dừng quá 24 giờ (trừ phê duyệt điều phối và mục tiêu) và các bước không idempotent bị gián đoạn khi khởi động lại sẽ thất bại thay vì chạy lại một cách mù quáng. Các lần thử lại dùng backoff tuyến tính hoặc hàm mũ trước khi `continueOnFail` được áp dụng.
+- **Chốt chặn khi lỗi:** các bước bị tạm dừng quá 24 giờ (trừ mục tiêu) và các bước không idempotent bị gián đoạn khi khởi động lại sẽ thất bại thay vì chạy lại một cách mù quáng. Lần thử lại dùng backoff tuyến tính hoặc hàm mũ trước khi áp dụng `continueOnFail`.
 
-## Điều phối (lập kế hoạch một lần, chạy có tính xác định)
+## Chế độ Điều phối (tách việc, theo dõi, báo cáo)
 
-Khi bạn đưa cho một bộ điều phối (thường là `ceo`) một mục tiêu lớn, nó trả về một đề xuất có cấu trúc: **mục tiêu** được diễn đạt lại, **vai trò** (có sẵn hoặc tuyển mới), **DAG phiếu con**, **nghiên cứu hoặc thảo luận** tùy chọn, **tổng hợp** và **ngân sách**, neo vào một phiếu cha và một space dùng chung.
+Khi bạn giao cho một hội thoại ở chế độ **Điều phối** một mục tiêu lớn, agent của nó không tự chỉnh sửa gì: nó chia công việc thành các [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/), mỗi hội thoại có tiêu đề và một tác vụ tự đủ nghĩa, theo dõi chúng khi chúng báo cáo lại, kiểm tra kết quả trả về và báo cáo cho bạn. Các hội thoại con của nó chỉnh sửa như thường lệ, trên cùng một bản checkout. Những gì nó được phép khởi tạo bị giới hạn bởi cùng các giới hạn áp dụng cho mọi hội thoại con, bởi các rào chắn của bạn (khởi chạy một lần chạy có thể yêu cầu phê duyệt) và bởi ngân sách không gian làm việc.
 
-- **Agent lập kế hoạch, con người phê duyệt:** không có công cụ nào để agent phê duyệt kế hoạch. Sau khi được phê duyệt trong Plan Studio, một hàm xác định sẽ chuyển nó thành một pipeline thật (không có lệnh gọi LLM nào), tuyển các vai trò mới vào một **nhóm**, đặt phiếu cha dưới một **dự án**, và khởi chạy lượt chạy thay mặt bạn.
-- **Trần ngân sách:** trước mỗi bước mới, máy chủ kiểm tra chi tiêu so với ngân sách. Khi chạm trần, lượt chạy được tạm giữ (các bước đang chạy hoàn tất) cho đến khi người yêu cầu nhấn **Tăng giới hạn**.
+Với một quy trình bạn chạy giống nhau mỗi lần, hãy lưu nó thành pipeline. Một lần chạy pipeline có thể mang một **giới hạn chi phí**: khi chạm giới hạn, lần chạy được giữ lại (các bước đang chạy hoàn tất) cho đến khi người yêu cầu hoặc quản trị viên không gian làm việc nhấn **Tăng giới hạn**.
 
 ## Hướng dẫn liên quan
 
 - [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 - [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
-- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 
 ## Khái niệm liên quan
 

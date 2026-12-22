@@ -62,7 +62,6 @@ Future<DemoWiring> buildDemoWiring(DemoRuntimeContext context) async {
     userRepository: context.userRepository,
     membershipRepository: context.membershipRepository,
     workspaceRepository: context.workspaceRepository,
-    agentRepository: DaoAgentRepository(context.workspaceDbs),
     repoRepository: DaoRepoRepository(context.workspaceDbs),
     messagingRepository: messaging,
     ticketRepository: DaoTicketRepository(
@@ -76,17 +75,13 @@ Future<DemoWiring> buildDemoWiring(DemoRuntimeContext context) async {
       context.workspaceDbs,
       context.globalDb.workspaceRouteDao,
     ),
-    pipelineRepository: PipelineRepositoryImpl(
-      context.workspaceDbs,
-    ),
+    pipelineRepository: PipelineRepositoryImpl(context.workspaceDbs),
     workProductRepository: DaoWorkProductRepository(context.workspaceDbs),
     reviewCohortRepository: DaoReviewCohortRepository(context.workspaceDbs),
     reviewSpaceRepository: DaoReviewSpaceRepository(context.workspaceDbs),
     reviewAxisResultRepository: DaoReviewAxisResultRepository(
       context.workspaceDbs,
     ),
-    teamRepository: TeamRepositoryImpl(context.workspaceDbs),
-    orchestrationRepository: DaoOrchestrationRepository(context.workspaceDbs),
     planDocumentRepository: DaoPlanDocumentRepository(context.workspaceDbs),
     isolatedRepoRepository: DaoIsolatedRepoRepository(context.workspaceDbs),
     baseSeed: context.baseSeed,

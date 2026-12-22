@@ -12,9 +12,7 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   PipelineDao(super.db);
 
   /// Watches every pipeline in [workspaceId], built-ins first then alpha.
-  Stream<List<PipelinesTableData>> watchForWorkspace(
-    String workspaceId,
-  ) {
+  Stream<List<PipelinesTableData>> watchForWorkspace(String workspaceId) {
     return (select(pipelinesTable)
           ..where((t) => t.workspaceId.equals(workspaceId))
           ..orderBy([
@@ -36,10 +34,7 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   }
 
   /// Gets a pipeline by its (workspaceId, pipelineId) tuple.
-  Future<PipelinesTableData?> getById(
-    String workspaceId,
-    String pipelineId,
-  ) {
+  Future<PipelinesTableData?> getById(String workspaceId, String pipelineId) {
     return (select(pipelinesTable)..where(
           (t) => t.workspaceId.equals(workspaceId) & t.id.equals(pipelineId),
         ))
@@ -50,8 +45,8 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   /// place.
   ///
   /// Never `INSERT OR REPLACE`: a replace deletes the row first, which would
-  /// fire the `ON DELETE` actions of every trigger and orchestration pointing
-  /// at the pipeline on each built-in re-seed.
+  /// fire the `ON DELETE` actions of every trigger pointing at the pipeline
+  /// on each built-in re-seed.
   Future<void> upsert(PipelinesTableCompanion row) =>
       into(pipelinesTable).insertOnConflictUpdate(row);
 

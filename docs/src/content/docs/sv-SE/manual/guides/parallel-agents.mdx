@@ -1,71 +1,94 @@
 ---
-title: Kör agenter parallellt och tillsammans
-description: Undvik filkollisioner med separata ytor, låt agenter fråga och delegera till varandra, eller styr bakgrundsarbetare med `/vibe`.
+title: Arbeta med delsamtal och parallella ytor
+description: Dela upp arbetet över ytor, låt en konversations agent starta delsamtal, följ deras meddelanden och rapporter, skriv i dem och stoppa eller stäng dem.
 slug: sv-SE/handbok/how-to-guider/parallella-agenter
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Eftersom varje yta får en egen isolerad kopia och gren av dina repositorier är **ytan den isolerade enheten**, inte agenten.
-
-- **Olika ytor** = separata checkouts och grenar (säkert för parallella ändringar).
-- **Samma yta** = delad checkout och gren (bra för samarbete, t.ex. när en agent redigerar medan en annan granskar; samtidiga skrivningar till samma fil skriver över varandra).
+Varje yta får sin egen kopia och gren av dina repositorier, så **ytan är isoleringsenheten**. Inom en yta kan en konversations agent lämna delar av en uppgift till **delsamtal** som körs bredvid den på samma utcheckning. Ett delsamtal är en vanlig konversation med egen agent, uppgift, modell och historik; det visas nästlat under konversationen som startade det.
 
 ## Välj rätt mönster
 
 | Mål | Använd |
 | --- | --- |
 | Oberoende kodningsuppgifter samtidigt | **Separata ytor**, en per uppgift |
-| Två agenter som diskuterar eller redigerar och granskar en ändring | **En yta**, där båda `@`-nämns |
-| En agent som styr flera parallella deluppgifter | **Vibe-läge** (`/vibe`) |
-| Fast fan-out-arbetsflöde (t.ex. PR-granskning) | En [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) eller [orkestrering](/sv-SE/handbok/how-to-guider/plan-studio/) |
+| Ett arbete med delar som kan köras sida vid sida (research, redigeringar per paket, en andra åsikt) | **Delsamtal**, startade av en konversations agent |
+| Två ämnen på samma utcheckning | **Två konversationer** i en yta (samtidiga skrivningar till samma fil skriver över varandra) |
+| En agent som bara delar upp arbete och följer det | En konversation i **Orkestrera**-läge |
+| En fast fördelning som du kör om och om igen | En [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) |
 
-Se allt som körs i arbetsytan under **Observability → Live**, där du kan inspektera transkript och stoppa enskilda körningar.
+Kollisioner mellan ytor visar sig som vanliga Git-sammanslagningskonflikter när den andra pull requesten slås ihop. Kontrollera vad en ändring berör med [kodgrafen](/sv-SE/handbok/how-to-guider/lagg-till-repos/#sök-i-kod-med-kodgrafen) innan du delar upp den.
 
-### Undvik sammanslagningskonflikter
+## Be om delsamtal
 
-Ge varje agent en egen modul- eller filomfattning, och kontrollera beroenden i [kodgrafen](/sv-SE/handbok/how-to-guider/lagg-till-repos/#sök-i-kod-med-kodgrafen) först. Kollisioner mellan ytor visar sig som vanliga Git-sammanslagningskonflikter när den andra PR:en slås ihop.
+Säg hur arbetet ska delas upp, så anropar agenten `spawn_agent` en gång per del:
 
-## Agenter som frågar och delegerar till varandra
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenter behöver inte pollera eller sitta sysslolösa och vänta på teammedlemmar. När en agent behöver hjälp anropar den:
+Varje delsamtal får:
 
-- **`ask_agent`:** väntar på ett svar (standard 600 s, högst 1 800 s) eller körs **i bakgrunden**. När den är klar (eller har misslyckats eller löpt ut efter 24 timmar) väcks den som frågade en gång med resultatet.
-- **`consult_agent`:** lägger till den bäst matchande specialisten efter skills till ytan och skickar en kort uppgift.
-- **`request_peer_review`:** begär en andra åsikt om ett granskningsfynd.
-- **`send_to_agent`:** skickar ett envägsmeddelande.
-- **`delegate_task`:** skapar ett spårat underärende tilldelat en annan agent och väcker delegeraren när det avslutas.
-- **`agent_activity`:** inspekterar vad en annan agent gör utan att väcka den.
+- en **titel** (`Scout the callers`, `Migrate billing`), unik bland de delsamtal som hör till samma konversation;
+- sin **uppgift**, skriven av agenten som startade den så att delsamtalet inte behöver något mer för att börja;
+- en **modell** och **insats**, samma som förälderns om inte agenten anger en annan (`list_models` visar vad arbetsytan kan köra);
+- de skills som agenten väljer och valfritt **skrivskyddade** verktyg.
 
-Visa och avbryt väntande frågor i konversationens avsnitt **Allmänt → Frågor** (**Avbryt fråga** förhindrar att frågeställaren väcks; det stoppar inte svararens körning).
+Ett delsamtal arbetar på samma utcheckning och gren som sin förälder, agerar för samma person och har aldrig fler verktyg än sin förälder. Ge varje delsamtal egna filer, eller gör det skrivskyddat, så att de inte skriver över varandra.
 
-**Gränser som servern tillämpar:**
+I **Orkestrera**-läge redigerar agenten inget själv: den delar upp arbetet i delsamtal, följer dem och rapporterar tillbaka till dig. Dess delsamtal redigerar som vanligt.
+
+## Följ arbetet
+
+- **I sidofältet:** delsamtal ligger under sin förälder, indragna, var och en med en snurra medan den körs och sin egen olästa räkning. Ett stoppat delsamtal är nedtonat. Fäll ihop en konversation för att dölja dess delsamtal; en ihopfälld konversation visar hur många av dem som körs.
+- **I förälderns flöde:** meddelanden mellan de två visas som kompakta rader (från, till och en typ: **Fråga**, **Svar**, **Förlopp** eller **Rapport**), namngivna efter konversationens titel. Klicka på den andra konversationens titel för att öppna den.
+- **I avsnittet Agenter** i en konversations panel **Allmänt**: konversationens egen agent, därefter dess direkta delsamtal med tillstånd (körs, köad, väntar, pausad, inaktiv eller stoppad), modell, insats och uppgift. Flikrubriken för ett delsamtal visar samma tillstånd och varför det väntar. På telefonen listar konversationens förloppsvy dem på samma sätt. Klicka på ett delsamtal för att öppna det i sin egen flik.
+- **På [Körningssidan](/sv-SE/handbok/how-to-guider/hantera-kostnader/#hitta-en-körning):** varje körning märks med sin konversations sökväg, till exempel `Release prep › Scout the callers`. Filtrera för att visa delsamtalen till en konversation.
+
+När ett delsamtals agent slutför arbetet som dess förälder gav den, når dess slutliga svar föräldern som en **Rapport** och väcker förälderns agent. Ett delsamtal skickar sina frågor till sin förälder.
+
+Ett meddelande till ett delsamtal räknas som levererat först när en av dess körningar tar emot det. Tills dess visar delsamtalet varför:
+
+- **Köad:** dess förälder kör redan fyra delsamtal; det startar när ett av dem är klart.
+- **Väntar:** dess körning väntar på något som rensas av sig självt eller löper ut, till exempel arbetsytans budget, att en person tar över arbetskopian eller en hastighetsgräns. Anledningen visas under dess tillstånd.
+- **Pausad:** en person stoppade den, och ingenting körs förrän någon skriver i den eller återupptar dess pausade arbete.
+
+Om ett delsamtals första körning, eller ett meddelande till det, slutar utan att någon körning startar (den löpte ut, eller så avvisades den), förblir delsamtalet inaktivt och dess förälder får en rapport som säger att det inte startade eller inte läste meddelandet.
+
+## Skriv i ett delsamtal
+
+Ett delsamtal öppnas som en vanlig chattflik. Dess rubrik visar förälderns titel (klicka på den för att öppna föräldern), delsamtalets uppgift fäst överst och **Stäng**. Du kan skriva i det, försöka igen en misslyckad tur, ändra dess modell och byta namn på det. Det är alltid i Agent-läge. En körning som du startar i ett delsamtal skickar ingen rapport till föräldern: du pratar med delsamtalet.
+
+## Stoppa eller stäng ett delsamtal
+
+- **Stoppa dess körning:** klicka på **Stoppa** på dess rad i avsnittet **Agenter**, eller på stoppknappen i dess flik. Körningen avslutas och delsamtalet förblir öppet; det väntar tills någon skriver i det.
+- **Stäng det:** klicka på **Stäng** i dess flikrubrik. Dess körning stoppas, dess väntande väckningar avbryts och dess förälder kan inte längre skriva till det. Att skriva i det senare öppnar det igen, så länge roten har plats för ett till delsamtal.
+- **Allt under en konversation:** stoppa förälderns körning. Körningarna av varje pågående eller köad delsamtal under den stoppas också; delsamtalen förblir vilande, med det de vet. Ingenting väcker dem igen förrän du skriver i dem.
+
+Ett delsamtal arkiveras tillsammans med konversationen högst upp i sitt träd, aldrig för sig självt. Att arkivera trädet eller dess yta stoppar varje körning i det (körningen visar **Stoppad: dess konversation arkiverades** på sidan Körningar, inte som ett fel).
+
+## Gränser
+
+Servern tillämpar dessa:
 
 | Gräns | Värde |
 | --- | --- |
-| Högsta kedjedjup för frågor och delegeringar | 3 |
-| Väntande frågor per frågande agent / per mottagande agent | 10 / 20 |
-| Meddelanden mellan valfritt par av agenter | 10 per minut |
-
-Delegering blockerar också cykler och ger aldrig mer autonomi eller budget än den delegerande agenten har.
-
-## Styr bakgrundsarbetare (`/vibe`)
-
-I **vibe-läge** (endast inbyggd adapter) blir konversationens agent en **regissör** med skrivskyddade verktyg plus fem arbetarverb. Den skriver instruktioner och verifierar ändrade filer medan upp till **8 bakgrundsarbetare** sköter redigeringen.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Arbetare startar utan konversationshistorik, så bra instruktioner anger exakta filer, kommandon och vad som menas med „klart”. Arbetare avslutas när körningen avslutas och följer samma skyddsregler och godkännandefrågor. För sekventiella steg som beror på varandra, använd en [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) eller [Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) i stället.
+| Nästling | En konversation startar delsamtal; ett delsamtal får starta delsamtal en gång till, inte djupare |
+| Öppna delsamtal | 8 per träd som inte är stängda |
+| Körs samtidigt | 4 per förälder; resten köas |
+| Meddelandelängd | 16 384 tecken |
+| Meddelanden mellan två konversationer | 10 per minut |
+| Meddelanden i ett träd | 100 mellan ett personmeddelande i någon av dess konversationer och nästa |
 
 ## Relaterade guider
 
+- [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)
 - [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
 - [Scheman och händelseväckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)
 - [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
 ## Relaterade koncept
 
 - [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
-- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)
+- [Ärenden, pipelines och delsamtal](/sv-SE/handbok/koncept/arenden/)

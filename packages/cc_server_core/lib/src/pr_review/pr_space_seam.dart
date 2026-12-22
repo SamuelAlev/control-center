@@ -1,10 +1,7 @@
 import 'package:cc_domain/core/domain/entities/repo.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
 import 'package:cc_domain/features/pr_review/domain/sources/pr_diff_source.dart'
     show PrSourceRequest;
@@ -13,23 +10,26 @@ import 'package:cc_infra/cc_infra.dart'
     show GitHubApiClient, LocalGitPrDiffSource, pullRequestFromGitHub;
 import 'package:cc_server_core/src/forge/forge_credentials.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart'
-    show DefaultAnswererResolver, EnsurePrReviewSpace;
+    show EnsurePrReviewSpace, PrSpaceConversation;
 import 'package:cc_server_core/src/pr_review/pr_merge_conflict_service.dart';
 
-/// The PR room resolver, its default worker, and the merge-conflict service.
+/// The PR room resolver, the conversation its questions go to, and the
+/// merge-conflict service.
 class PrSpaceSeam {
   /// Creates a [PrSpaceSeam].
   const PrSpaceSeam({
     required this.ensureSpace,
-    required this.defaultAgent,
+    required this.conversationOf,
     required this.mergeConflicts,
   });
 
   /// Resolves the review space for a PR number.
   final EnsurePrReviewSpace ensureSpace;
 
-  /// The seeded coordinator, for a space nobody has spoken in yet.
-  final DefaultAnswererResolver defaultAgent;
+  /// The space's standing conversation: a question asked on the PR goes to
+  /// its agent, on the conversation's effective run
+  /// settings.
+  final PrSpaceConversation conversationOf;
 
   /// Null on a demo, which does not clone PRs or dispatch agents.
   final PrMergeConflictService? mergeConflicts;
@@ -58,7 +58,6 @@ PrSpaceSeam buildPrSpaceSeam({
     String title,
   })
   ensureReviewSpace,
-  required AgentRepository agents,
   required GitHubApiClient Function(String workspaceId, String owner) githubFor,
   required Future<Repo> Function(String workspaceId, String owner, String repo)
   resolveLinkedRepo,
@@ -66,7 +65,6 @@ PrSpaceSeam buildPrSpaceSeam({
   required LocalGitPrDiffSource diffSource,
   required ConversationRepository conversations,
   required MessagingPort messaging,
-  required MessagingRepository messagingRepository,
 }) {
   Future<String?> ensureSpace({
     required String workspaceId,
@@ -94,15 +92,11 @@ PrSpaceSeam buildPrSpaceSeam({
     );
   }
 
-  Future<String?> defaultAgent(String workspaceId) async {
-    final roster = await agents.watchByWorkspace(workspaceId).first;
-    for (final agent in roster) {
-      if (agent.role == AgentRole.ceo) {
-        return agent.id;
-      }
-    }
-    return null;
-  }
+  Future<String> conversationOf(String workspaceId, String spaceId) async =>
+      (await conversations.ensure(
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+      )).id;
 
   final mergeConflicts = !enabled
       ? null
@@ -168,16 +162,14 @@ PrSpaceSeam buildPrSpaceSeam({
                 );
               },
           ensureSpace: ensureSpace,
-          defaultAgent: defaultAgent,
           conversations: conversations,
           messaging: messaging,
-          messagingRepository: messagingRepository,
           onWarning: CcHostLog.warning,
         );
 
   return PrSpaceSeam(
     ensureSpace: ensureSpace,
-    defaultAgent: defaultAgent,
+    conversationOf: conversationOf,
     mergeConflicts: mergeConflicts,
   );
 }

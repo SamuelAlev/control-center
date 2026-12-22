@@ -89,14 +89,6 @@ class ConversationWakeStrip extends ConsumerWidget {
             WakeCard(
               key: ValueKey(wakes[i].id),
               wake: wakes[i],
-              sourceAgentName: wakes[i].sourceAgentId == null
-                  ? null
-                  : ref.watch(
-                      workAgentNameProvider((
-                        workspaceId: workspaceId,
-                        agentId: wakes[i].sourceAgentId!,
-                      )),
-                    ),
               onCancel: () => _cancel(context, ref, wakes[i]),
               onDeliverNow: () => _deliverNow(context, ref, wakes[i]),
               onResume: () => _release(context, ref, wakes[i]),

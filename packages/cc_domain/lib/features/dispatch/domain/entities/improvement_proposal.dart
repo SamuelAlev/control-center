@@ -103,14 +103,13 @@ class ImprovementEvidence {
 /// (`improvement_proposals`). Nothing changes until a person accepts it; a
 /// skill change must first pass an evaluation campaign.
 class ImprovementProposal {
-  /// Creates a proposal. Throws [ArgumentError] for an empty id, workspace or
-  /// agent, an empty or over-long [change] or [expected], a repository scope
+  /// Creates a proposal. Throws [ArgumentError] for an empty id or
+  /// workspace, an empty or over-long [change] or [expected], a repository scope
   /// without [scopeRefId], a replace or remove without [targetRef], or an
   /// [expiresAt] not after [createdAt].
   ImprovementProposal({
     required this.id,
     required this.workspaceId,
-    required this.agentId,
     this.spaceId,
     this.conversationId,
     this.goalId,
@@ -138,11 +137,7 @@ class ImprovementProposal {
        createdAt = createdAt.toUtc(),
        expiresAt = expiresAt.toUtc(),
        evidence = evidence ?? ImprovementEvidence.empty {
-    for (final (value, name) in [
-      (id, 'id'),
-      (workspaceId, 'workspaceId'),
-      (agentId, 'agentId'),
-    ]) {
+    for (final (value, name) in [(id, 'id'), (workspaceId, 'workspaceId')]) {
       if (value.isEmpty) {
         throw ArgumentError.value(value, name, 'must not be empty');
       }
@@ -201,9 +196,6 @@ class ImprovementProposal {
 
   /// Owning workspace.
   final String workspaceId;
-
-  /// The agent whose work was reviewed.
-  final String agentId;
 
   /// The space the work happened in.
   final String? spaceId;
@@ -289,7 +281,6 @@ class ImprovementProposal {
   ImprovementProposal copyWith({
     String? id,
     String? workspaceId,
-    String? agentId,
     String? spaceId,
     String? conversationId,
     String? goalId,
@@ -317,7 +308,6 @@ class ImprovementProposal {
   }) => ImprovementProposal(
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
-    agentId: agentId ?? this.agentId,
     spaceId: spaceId ?? this.spaceId,
     conversationId: conversationId ?? this.conversationId,
     goalId: goalId ?? this.goalId,
@@ -349,7 +339,6 @@ class ImprovementProposal {
       other is ImprovementProposal &&
           id == other.id &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
           goalId == other.goalId &&
@@ -378,7 +367,6 @@ class ImprovementProposal {
   int get hashCode => Object.hashAll([
     id,
     workspaceId,
-    agentId,
     spaceId,
     conversationId,
     goalId,

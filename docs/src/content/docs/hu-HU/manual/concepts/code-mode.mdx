@@ -2,22 +2,22 @@
 title: Eszközkontextus és kódmód
 description: Miért lát az ügynök előre egy kis közvetlen eszközkészletet, hogyan marad meleg a promptgyorsítótár, és hogyan hívják a kódmód-szkriptek biztonságosan az eszközöket egy zárolt folyamatban.
 slug: hu-HU/kezikonyv/fogalmak/kodmod
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Minden ~200 Control Center-eszköz elküldése minden körben pazarolja a tokeneket, és rontja a modell pontosságát (a kiválasztás pontossága ~30–50 eszköz felett csökken az átfedő leírások miatt). A Control Center mindkettőt megoldja: **kis közvetlen eszközkészlettel**, **promptgyorsítótár-barát betöltéssel** és **kódmóddal (`repl`)**.
 
 ## Közvetlen, csak szkriptből hívható és halasztott eszközök
 
-1. **Közvetlen készlet (~15 eszköz):** a fő fájl- és shell-eszközök (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), az `ask_user`, a `task`, a `todo_write`, a `search_memory`, a `send_message`, valamint a mód döntési igéi — mindig teljes egészükben küldve.
+1. **Közvetlen készlet (~15 eszköz):** a fő fájl- és shell-eszközök (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), az `ask_user`, a `spawn_agent`, a `todo_write`, a `search_memory`, a `send_message`, valamint a mód döntési igéi — mindig teljes egészükben küldve.
 2. **Csak szkriptből hívható eszközök (ha a `repl` elérhető):** a JavaScript-szkriptekben a `tools.<name>(args)` hívással érhetők el. Sémáik soha nem jutnak el a modell promptjába, így kevesebb tokent használnak, és a köztes eredmények nem kerülnek a kontextusba.
-3. **Halasztott eszközök (első használatkor töltődnek be):** azok az eszközök, amelyeket a szkriptek nem hívhatnak (jóváhagyások, delegálás, képességek, szabályzat, `eval`, `compact`), csak névvel jelennek meg, és igény szerint a `search_tools` (beépített harness) vagy az első közvetlen hívás tölti be őket. A `--tool-deferral=off` kapcsolóval kikapcsol a halasztás, de a csak szkriptből hívható eszközök továbbra is csak szkriptből hívhatók.
+3. **Halasztott eszközök (első használatkor töltődnek be):** azok az eszközök, amelyeket a szkriptek nem hívhatnak (jóváhagyások, futtatás-indítások, képességek, szabályzat, `eval`, `compact`), csak névvel jelennek meg, és igény szerint a `search_tools` (beépített harness) vagy az első közvetlen hívás tölti be őket. A `--tool-deferral=off` kapcsolóval kikapcsol a halasztás, de a csak szkriptből hívható eszközök továbbra is csak szkriptből hívhatók.
 
 A külső MCP-kliensek mindig a teljes `tools/list` listát látják (csak a Control Center által indított ügynöki futtatások kapják meg a megcsonkított `repl` felületet).
 
 ## Promptgyorsítótár
 
-A szolgáltatói promptgyorsítótárak pontos bájt-előtagokat egyeztetnek (az olvasások a friss tokenek ~10%-ába kerülnek, és Anthropicnál megkímélik a sebességkorlátokat). A találati arány magas tartásához a harness **csak hozzáfűz**: az új üzenetek a végére, az újonnan betöltött eszközsémák pedig a gyorsítótárazott eszközblokk *után* kerülnek. Az eszközök és a rendszerprompt egy órán át gyorsítótárazódnak; az azonos alakú al-ügynökök indítása szétszóródik, hogy a testvérek az első gyermek gyorsítótár-bejegyzését olvassák, ne építsék újra.
+A szolgáltatói promptgyorsítótárak pontos bájt-előtagokat egyeztetnek (az olvasások a friss tokenek ~10%-ába kerülnek, és Anthropicnál megkímélik a sebességkorlátokat). A találati arány magas tartásához a harness **csak hozzáfűz**: az új üzenetek a végére, az újonnan betöltött eszközsémák pedig a gyorsítótárazott eszközblokk *után* kerülnek. Az eszközök és a rendszerprompt egy órán át gyorsítótárazódnak; az azonos alakú gyermekbeszélgetések indítása szétszóródik, hogy a testvérek az első gyermek gyorsítótár-bejegyzését olvassák, ne építsék újra.
 
 ## Kódmód (`repl`)
 

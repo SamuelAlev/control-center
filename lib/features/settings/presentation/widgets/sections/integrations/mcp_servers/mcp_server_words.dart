@@ -48,6 +48,9 @@ enum McpServerRefusalField {
 
   /// `mcp_server.invalid_header`.
   header,
+
+  /// `mcp_server.invalid_oauth_client`.
+  oauthClient,
 }
 
 /// The field [error] refuses, or null when it names none.
@@ -60,6 +63,7 @@ McpServerRefusalField? mcpServerRefusalField(Object error) =>
       'mcp_server.invalid_url' => McpServerRefusalField.url,
       'mcp_server.invalid_env' => McpServerRefusalField.env,
       'mcp_server.invalid_header' => McpServerRefusalField.header,
+      'mcp_server.invalid_oauth_client' => McpServerRefusalField.oauthClient,
       _ => null,
     };
 
@@ -73,6 +77,9 @@ String mcpServerRefusalMessage(AppLocalizations l10n, Object error) {
     'mcp_server.invalid_name' => l10n.mcpServerNameInvalid,
     'mcp_server.invalid_command' => l10n.mcpServerCommandRequired,
     'mcp_server.invalid_url' => l10n.mcpServerUrlInvalid,
+    'mcp_server.invalid_oauth_client' => l10n.mcpServerOauthClientInvalid,
+    'mcp_server.client_registration_refused' =>
+      l10n.mcpServerRegistrationRefused,
     'mcp_server.not_found' => l10n.mcpServerNotFound,
     serverOwnerRequiredKind => l10n.serverOwnerOnly,
     final String k when k.startsWith('mcp_server.') =>

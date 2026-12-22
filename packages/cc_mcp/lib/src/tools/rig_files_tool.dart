@@ -96,15 +96,12 @@ class RigFilesTool extends RigRunTool {
     if (rig == null) {
       return refusal!;
     }
-    final agentId = call.agentId;
-    final workdir = agentId == null
-        ? null
-        : _workdirOf(
-            workspaceId: call.workspaceId,
-            agentId: agentId,
-            spaceId: call.spaceId,
-            conversationId: call.conversationId,
-          );
+    final workdir = _workdirOf(
+      workspaceId: call.workspaceId,
+      spaceId: call.spaceId,
+      conversationId: call.conversationId,
+      runRole: call.runRole,
+    );
     if (workdir == null) {
       return CallResult.error(
         'The server knows no working directory for this run, so no file can '

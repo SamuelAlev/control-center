@@ -3,7 +3,7 @@ import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 
-/// `dispatch.reviewFeedbackAgent`: send selected review findings to an agent as a turn.
+/// `dispatch.reviewFeedbackAgent`: send selected review findings to the conversation's agent as a turn.
 ///
 /// Builds a scoped prompt from the chosen comments/threads; does not publish to the forge itself.
 ReviewDispatchFn buildReviewFixDispatch({
@@ -12,7 +12,6 @@ ReviewDispatchFn buildReviewFixDispatch({
 }) {
   return ({
     required String workspaceId,
-    required String agentId,
     required String prompt,
     required String spaceId,
     String? conversationId,
@@ -39,10 +38,9 @@ ReviewDispatchFn buildReviewFixDispatch({
     await messaging.dispatchAgent(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
       prompt: prompt,
       conversationId: convId,
-      // The human who sent the findings to the fix agent: co-authors the
+      // The human who sent the findings to the agent: co-authors the
       // agent's commits and selects their own GitHub token when stored.
       requestedByUserId: requestedByUserId,
       wakeContext: const WakeContext.userMessage(),

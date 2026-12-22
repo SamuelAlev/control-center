@@ -34,10 +34,13 @@ enum ToolCategory {
   /// The code graph: symbols, callers, impact.
   codeGraph('Code graph'),
 
-  /// Plans, orchestrations, pipelines, playbooks, goals.
-  orchestration('Plans and orchestration'),
+  /// Plans, pipelines, goals.
+  planning('Plans, pipelines and goals'),
 
-  /// Spaces, messages, other agents, delegation.
+  /// Child conversations: starting, messaging, waiting on and stopping them.
+  subAgents('Child conversations'),
+
+  /// Spaces, messages, the person, delegation.
   collaboration('Messaging and agents'),
 
   /// Artifacts an agent publishes back to a human.
@@ -124,11 +127,19 @@ final List<(ToolCategory, bool Function(String))> _rules = [
   ),
   (ToolCategory.codeGraph, (n) => n.startsWith('code_') || n == 'search_code'),
   (
-    ToolCategory.orchestration,
+    ToolCategory.subAgents,
+    const {
+      'spawn_agent',
+      'agent_send',
+      'agent_wait',
+      'agent_list',
+      'agent_stop',
+    }.contains,
+  ),
+  (
+    ToolCategory.planning,
     (n) =>
-        n.contains('orchestration') ||
         n.contains('plan') ||
-        n.contains('playbook') ||
         n.contains('pipeline') ||
         n.contains('goal') ||
         n.contains('project'),
@@ -150,12 +161,7 @@ final List<(ToolCategory, bool Function(String))> _rules = [
         n.contains('message') ||
         n.contains('space') ||
         n.contains('agent') ||
-        n.contains('delegate') ||
-        n.contains('consult') ||
-        n.contains('team') ||
-        n.contains('ask_user') ||
-        // Spawning a subagent is delegation, whatever the verb is called.
-        n == 'task',
+        n.contains('ask_user'),
   ),
   (ToolCategory.skills, (n) => n.contains('skill')),
   (

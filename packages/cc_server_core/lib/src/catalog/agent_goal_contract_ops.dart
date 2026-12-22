@@ -1,19 +1,19 @@
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, NotFoundException, RepoOpKind, ValidationException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_authority.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/goal_checker_choice.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_host/cc_host.dart' show RepoOp, RepoOpContext;
 import 'package:cc_server_core/src/catalog/agent_goal_run_ops.dart'
     show agentGoalRunToWireFor;
+import 'package:cc_server_core/src/catalog/run_settings_wire.dart';
 
 /// The refusal kind of a contract or checker change to a goal that is not
 /// paused: a person edits what done means only while no segment runs.
@@ -22,6 +22,10 @@ const String goalNotPausedKind = 'goal_not_paused';
 /// The refusal kind of a contract that is not one (wrong shape, past its
 /// limits).
 const String goalContractInvalidKind = 'goal_contract_invalid';
+
+/// The refusal kind of a checker that is not run settings the workspace can
+/// run (malformed, or a model no installed lane lists).
+const String goalCheckerUnavailableKind = 'goal_checker_unavailable';
 
 /// What done means for a durable goal, as data (plan section 8): reading a
 /// goal, changing its contract and its checker while it is paused, and the
@@ -46,21 +50,22 @@ const String goalContractInvalidKind = 'goal_contract_invalid';
 ///   `environment`; `boundaries`; `stopWhen`), or null to clear it.
 ///   → `{goal}`. Refused unless the goal is paused (`goal_not_paused`) and
 ///   the contract is valid (`goal_contract_invalid`).
-/// - `agentGoalRuns.setChecker {goal_id, checker_agent_id}`: an agent id of
-///   the workspace other than the goal's own, or null to clear (the goal's
-///   own agent reviews then). → `{goal}`. Refused unless the goal is paused,
-///   with `goal_checker_unknown` or `goal_checker_is_goal_agent`.
-/// - `dispatch.guidedGoalStep {rough, transcript?, checks?,
-///   checker_agent_id?, agent_id?}`: `checks` as in the contract,
-///   `agent_id` the agent that will pursue the goal (refused as its own
-///   checker). → `{question?, objective?, missing, weaknesses, unavailable,
-///   contract?, checker_agent_id?}`. When ready, `objective` is the text the
-///   client sends as `/goal <objective>`: the interview's sections, a
-///   `## Checks` section for the checks and a `--checker <id>` flag, which
-///   `/goal` turns into the contract; `contract` is that contract's JSON.
+/// - `agentGoalRuns.setChecker {goal_id, checker}`: `checker` is run settings
+///   (`{adapter_id, model_id, effort?}`) the workspace can run, or null to
+///   clear (the conversation's own settings review then). → `{goal}`.
+///   Refused unless the goal is paused, with `goal_checker_unavailable` for
+///   settings that are malformed or name a model no lane offers.
+/// - `dispatch.guidedGoalStep {rough, transcript?, checks?, checker?}`:
+///   `checks` as in the contract, `checker` run settings as above. →
+///   `{question?, objective?, missing, weaknesses, unavailable, contract?,
+///   checker?}`. When ready, `objective` is the text the client sends as
+///   `/goal <objective>`: the interview's sections, a `## Checks` section for
+///   the checks and a `--checker <adapter/model>` flag, which `/goal` turns
+///   into the contract; `contract` is that contract's JSON.
 List<RepoOp> buildAgentGoalContractOps({
   required AgentGoalRunRepository goals,
-  required AgentRepository agents,
+  required Future<bool> Function(String workspaceId, RunSettings settings)
+  modelAvailable,
   required Future<void> Function(
     String workspaceId,
     String userId,
@@ -124,8 +129,18 @@ List<RepoOp> buildAgentGoalContractOps({
     return {'goal': agentGoalRunToWireFor(ctx, changed)};
   }
 
-  Future<List<Agent>> agentsOf(String workspaceId) =>
-      agents.watchByWorkspace(workspaceId).first;
+  // Run settings from the wire that the workspace can run, or the refusal.
+  Future<RunSettings> checkerOf(String workspaceId, Object? raw) async {
+    final settings = runSettingsArg(raw, code: goalCheckerUnavailableKind)!;
+    if (!await modelAvailable(workspaceId, settings)) {
+      throw ValidationException(
+        'The checker ${modelRefOf(settings)} is not a model this workspace '
+        'can run.',
+        code: goalCheckerUnavailableKind,
+      );
+    }
+    return settings;
+  }
 
   return [
     RepoOp(
@@ -183,38 +198,24 @@ List<RepoOp> buildAgentGoalContractOps({
       repoAccess: RepoGrantLevel.write,
       repoAccessVia: goalRepos,
       handler: (ctx) async {
-        if (!ctx.args.containsKey('checker_agent_id')) {
+        if (!ctx.args.containsKey('checker')) {
           throw const ValidationException(
-            'checker_agent_id is required: an agent id, or null to clear it.',
-            code: goalCheckerUnknownKind,
+            'checker is required: run settings, or null to clear it.',
+            code: goalCheckerUnavailableKind,
           );
         }
         final goal = await pausedGoalOf(ctx);
-        final raw = ctx.args['checker_agent_id'];
+        final raw = ctx.args['checker'];
         final now = DateTime.now().toUtc();
         if (raw == null) {
           return save(
             ctx,
             goal,
-            goal.copyWith(removeCheckerAgentId: true, updatedAt: now),
+            goal.copyWith(removeChecker: true, updatedAt: now),
           );
         }
-        if (raw is! String || raw.trim().isEmpty) {
-          throw const ValidationException(
-            'checker_agent_id must be an agent id, or null to clear it.',
-            code: goalCheckerUnknownKind,
-          );
-        }
-        final checker = _checkerById(
-          raw.trim(),
-          agents: await agentsOf(ctx.workspaceId!),
-          goalAgentId: goal.agentId,
-        );
-        return save(
-          ctx,
-          goal,
-          goal.copyWith(checkerAgentId: checker.id, updatedAt: now),
-        );
+        final checker = await checkerOf(ctx.workspaceId!, raw);
+        return save(ctx, goal, goal.copyWith(checker: checker, updatedAt: now));
       },
     ),
     if (guidedGoals != null)
@@ -228,22 +229,10 @@ List<RepoOp> buildAgentGoalContractOps({
         handler: (ctx) async {
           final workspaceId = ctx.workspaceId!;
           final checks = _checksArg(ctx.args['checks']);
-          final checkerArg = ctx.args['checker_agent_id'];
-          Agent? checker;
-          if (checkerArg != null) {
-            if (checkerArg is! String || checkerArg.trim().isEmpty) {
-              throw const ValidationException(
-                'checker_agent_id must be an agent id.',
-                code: goalCheckerUnknownKind,
-              );
-            }
-            final goalAgent = ctx.args['agent_id'];
-            checker = _checkerById(
-              checkerArg.trim(),
-              agents: await agentsOf(workspaceId),
-              goalAgentId: goalAgent is String ? goalAgent : '',
-            );
-          }
+          final checkerArg = ctx.args['checker'];
+          final checker = checkerArg == null
+              ? null
+              : await checkerOf(workspaceId, checkerArg);
           final step = await guidedGoals.guidedGoalStep(
             workspaceId: workspaceId,
             requestedByUserId: ctx.userId,
@@ -265,7 +254,7 @@ List<RepoOp> buildAgentGoalContractOps({
           final objective = [
             drafted.trim(),
             if (checks.isNotEmpty) GoalCommand.checksSection(checks),
-            if (checker != null) '--checker ${checker.id}',
+            if (checker != null) '--checker ${modelRefOf(checker)}',
           ].join('\n\n');
           final GoalCommand command;
           try {
@@ -279,39 +268,11 @@ List<RepoOp> buildAgentGoalContractOps({
             'objective': objective,
             ...base,
             'contract': ?command.contract?.toJson(),
-            'checker_agent_id': ?checker?.id,
+            'checker': ?checker?.toJson(),
           };
         },
       ),
   ];
-}
-
-/// The agent whose id is [id] among [agents]. Refused like a `--checker`
-/// that names no agent (listing the candidates) or the goal's own agent.
-/// Only ids match here: a client picked the agent, and a name could pick a
-/// different one after a rename.
-Agent _checkerById(
-  String id, {
-  required List<Agent> agents,
-  required String goalAgentId,
-}) {
-  final byId = [
-    for (final agent in agents)
-      if (agent.id == id) agent,
-  ];
-  // With no agent of that id, the agents left match neither the id nor (by
-  // construction) the name, so this throws the unknown-checker refusal with
-  // the candidates.
-  return chooseGoalChecker(
-    id,
-    agents: byId.isNotEmpty
-        ? byId
-        : [
-            for (final agent in agents)
-              if (agent.name.trim().toLowerCase() != id.toLowerCase()) agent,
-          ],
-    goalAgentId: goalAgentId,
-  );
 }
 
 /// The guided step's `checks` arg: a list of `{run, in, timeoutSeconds}`.

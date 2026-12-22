@@ -1,7 +1,6 @@
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/code_mode/presentation/code_mode_copy.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -44,19 +43,12 @@ class CodeExecutionRow extends ConsumerWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final e = execution;
-    final agentName = e.agentId == null
-        ? null
-        : (ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const [])
-              .where((a) => a.id == e.agentId)
-              .firstOrNull
-              ?.name;
     final counts = e.callCounts;
     final failed = counts.failed + counts.unknownTool + counts.invalidArgs;
     // A running script's counts and duration are set when it ends: its row
     // says only who runs it, beside its tag and start.
     final running = e.status == CodeExecutionStatus.running;
     final meta = [
-      ?agentName,
       if (!running) ...[
         l10n.scriptCallCount(counts.total),
         if (failed > 0) l10n.scriptCallsFailed(failed),

@@ -2,7 +2,7 @@
 title: Polecenia slash, skróty klawiszowe i trasy
 description: Polecenia slash kompozytora, magiczne słowa kluczowe, skróty klawiszowe, uwagi o dostępności i każda trasa URL aplikacji.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Polecenia slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Wysyłka | Planuje cykliczne wybudzenie, startujące od razu (min. 60 s; pominięcie `every` oznacza samodzielne tempo 1–60 min). Flagi: `--max`, `--days` (domyślnie 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Wysyłka | Planuje późniejsze wybudzenie (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Te same flagi co w `/loop` |
 | `/refine` | Wysłanie | Krótki, tylko do odczytu przegląd proponujący ulepszenia w **Pamięć → Ulepszenia** (maks. 1 / 20 min na rozmowę) |
-| `/vibe [task]` | Wysłanie (wbudowane) | Tryb dyrektora: narzędzia tylko do odczytu i 5 czasowników pracownika, które uruchamiają równoległe edytory |
 | `/compact` | Lokalnie → serwer | Podsumowuje starszą historię do skompaktowanego kontekstu (poczekaj, aż tura się zakończy) |
 | `/shake [tool_output\|images\|all]` | Lokalnie → serwer | Usuwa stare wyniki narzędzi i zrzuty ekranu bez żadnych wywołań modelu (domyślnie `tool_output`) |
 | `/context [agent]` | Lokalnie | Otwiera kartę eksploratora kontekstu (`Context · <name>`) pokazującą koszt tokenów w każdej warstwie |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Wysłanie (wbudowane) | Stosuje zainstalowaną umiejętność obszaru roboczego (lub `/skill:<repo>:<name>` dla umiejętności repozytorium) |
 | `/<custom> [args]` | Wysłanie (wbudowane) | Uruchamia polecenie Markdown z `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` lub `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Słowa magiczne (wbudowane w aplikację, samodzielne, pisane małymi literami poza blokami kodu):** `ultrathink` (maksymalny wysiłek rozumowania w turze), `orchestrate` (równoległe delegowanie i weryfikacja).
+**Słowa magiczne (wbudowane w aplikację, samodzielne, pisane małymi literami poza blokami kodu):** `ultrathink` (maksymalny wysiłek rozumowania w turze), `orchestrate` (rozbicie na rozmowy podrzędne i weryfikacja każdego wyniku).
 
 ## Skróty klawiszowe
 
@@ -68,18 +67,18 @@ Naciśnij `?` w aplikacji, aby otworzyć ściągawkę. `Cmd` = `⌘` na macOS, `
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Zgłoszenia i projekty |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Lista PR-ów, kompozytor, warsztat |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista potoków, ekran uruchamiania, szczegóły uruchomienia |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Lista spotkań, nagrywanie, opracowanie |
 | `/calendar`, `/calendar/:eventId` | — | Widoki kalendarza i szczegóły wydarzenia |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Kanały i czytnik |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Zużycie, Analizy, Na żywo, Jakość, skrypty |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Zużycie, Analizy, Na żywo, Jakość, skrypty |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Strona Uruchomienia i jedno uruchomienie |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profile użytkowników i zespołów GitHub |
 | `/api-keys` | — | Klucze API (tylko adres URL) |
 
 **Trasy ustawień** (`/settings` → `/settings/you/profile`):
 
 - **Ty:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Obszar roboczy:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Obszar roboczy:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Serwer:** `connection`, `sso` *(właściciel)*, `providers` (`?adapter=`), `mcp` *(właściciel/administratorzy)*, `voice`, `rigs`, `sandbox`, `people` *(właściciel)*, `audit` *(właściciel/administratorzy)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Zobacz też

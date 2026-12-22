@@ -5,11 +5,12 @@ import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/retry_meta.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
-import 'package:cc_persistence/database/daos/agent_dao.dart';
+import 'package:cc_persistence/database/daos/agent_run_log_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 
 /// Maps database agent run log rows to domain [AgentRunLog] entities.
@@ -29,7 +30,7 @@ class AgentRunLogMapper {
   ]) {
     return AgentRunLog(
       id: row.id,
-      agentId: row.agentId,
+      runRole: RunRole.fromWire(row.runRole),
       workspaceId: row.workspaceId,
       conversationId: row.conversationId,
       ticketId: row.ticketId,

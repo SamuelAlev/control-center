@@ -7,9 +7,9 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/work_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:control_center/shared/widgets/transcript/tool_body.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,19 +123,13 @@ class GoalVerificationSection extends ConsumerWidget {
     if (v.approvedByUserId != null) {
       return l10n.goalCardClosedByPerson;
     }
-    final reviewer = v.reviewerAgentId;
-    if (reviewer == null || reviewer == goal.agentId) {
-      return l10n.goalCardVerifiedBySelf;
-    }
-    final name =
-        ref.watch(
-          workAgentNameProvider((
-            workspaceId: goal.workspaceId,
-            agentId: reviewer,
-          )),
-        ) ??
-        l10n.workAgentUnknown;
-    return l10n.goalCardVerifiedBy(name);
+    final name = runSettingsLine(
+      v.reviewer,
+      ref.watch(runModelOptionsProvider(goal.workspaceId)).asData?.value,
+    );
+    return name == null
+        ? l10n.goalCardVerifiedBySelf
+        : l10n.goalCardVerifiedBy(name);
   }
 }
 

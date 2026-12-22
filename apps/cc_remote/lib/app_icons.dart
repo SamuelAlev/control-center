@@ -21,6 +21,11 @@ abstract final class AppIcons {
   static const String _family = 'PhosphorRegular';
   static const String _package = 'cc_ui';
 
+  static const IconData archive = IconData(
+    0xe00c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData arrowDown = IconData(
     0xe03e,
     fontFamily: _family,

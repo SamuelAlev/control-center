@@ -126,11 +126,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Tentukan apa yang ejen boleh lakukan sendiri, mesti tanya dahulu, atau tidak boleh langsung — mengikut ruang kerja, ejen atau ruang.';
+      'Tentukan apa yang ejen boleh lakukan sendiri, apa yang mesti ditanya dahulu, atau apa yang tidak boleh sekali-kali dilakukan — mengikut ruang kerja atau ruang.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Tetapkan keputusan untuk setiap jenis kesan. Peraturan berlapis: ruang mengatasi ejen, ejen mengatasi ruang kerja, ruang kerja mengatasi praset modus. Peraturan paling khusus menang.';
+      'Tetapkan keputusan untuk setiap jenis kesan. Peraturan berlapis: ruang mengatasi ruang kerja, ruang kerja mengatasi praset modus. Peraturan paling khusus menang.';
 
   @override
   String get guardrailLoading => 'Memuatkan peraturan…';
@@ -143,19 +143,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Ruang kerja';
 
   @override
-  String get guardrailScopeAgent => 'Ejen';
-
-  @override
   String get guardrailScopeSpace => 'Ruang';
 
   @override
-  String get guardrailSelectAgent => 'Pilih ejen';
-
-  @override
   String get guardrailSelectSpace => 'Pilih ruang';
-
-  @override
-  String get guardrailNoAgents => 'Belum ada ejen dalam ruang kerja ini.';
 
   @override
   String get guardrailNoSpaces => 'Belum ada ruang dalam ruang kerja ini.';
@@ -663,9 +654,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get guardrailProbeCommandHint => 'cth. git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => 'Ejen (pilihan)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Ruang (pilihan)';
 
   @override
@@ -705,12 +693,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Buka aktiviti';
-
-  @override
-  String get orgChart => 'Carta organisasi';
-
-  @override
-  String get orgChartEmpty => 'Belum ada ejen';
 
   @override
   String get navCalendar => 'Kalendar';
@@ -1387,9 +1369,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get openInEditorPrompt => 'Buka dalam editor yang mana?';
 
   @override
-  String get ideNotInstalled => 'Tidak dipasang';
-
-  @override
   String openInIde(String editor) {
     return 'Buka dalam $editor';
   }
@@ -1780,9 +1759,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get import => 'Import';
 
   @override
-  String get noMatchingAgents => 'Tiada ejen sepadan dengan penapis anda';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Tonton video di $provider';
   }
@@ -1814,6 +1790,25 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Padam tiket';
+
+  @override
+  String get ticketStartNeedsSpace => 'Tiada ruang untuk bekerja';
+
+  @override
+  String get ticketStartWithAi => 'Mula dengan AI';
+
+  @override
+  String get ticketOpenConversation => 'Buka perbualan';
+
+  @override
+  String get ticketStartNoModelTitle => 'Tiada model lalai';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Memulakan tiket dengan AI menggunakan model lalai ruang kerja, dan tiada model ditetapkan. Pilih satu dalam Tetapan, kemudian mulakan semula.';
+
+  @override
+  String get ticketStartOpenModels => 'Buka tetapan model';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1864,12 +1859,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Teruskan jika langkah ini gagal';
-
-  @override
-  String get nodeConfigTeamId => 'ID pasukan';
-
-  @override
-  String get nodeConfigDispatchMode => 'Modus penghantaran';
 
   @override
   String get nodeConfigOutputSchema => 'Skema output (JSON)';
@@ -2375,9 +2364,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get activityTargetNote => 'nota';
 
   @override
-  String get activityTargetOrchestration => 'orkestrasi';
-
-  @override
   String get activityTargetPipelineRun => 'larian pipeline';
 
   @override
@@ -2385,9 +2371,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'rancangan';
-
-  @override
-  String get activityTargetPlaybook => 'buku panduan';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2527,15 +2510,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get activityUpdatedActionItem => 'Mengemas kini item tindakan';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'Memilih model yang kini menjadi lalai ruang kerja';
+
+  @override
   String adRulesCount(int count) {
     return '$count peraturan iklan';
   }
 
   @override
   String get adapter => 'Penyesuai';
-
-  @override
-  String get adapterLabel => 'Penyesuai';
 
   @override
   String get adapters => 'Penyesuai';
@@ -2555,9 +2539,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Tambah cadangan';
-
-  @override
-  String get addAgents => 'Tambah ejen';
 
   @override
   String get addEmoji => 'Tambah emoji';
@@ -2641,33 +2622,46 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ejen',
-      one: '1 ejen',
+      other: '$count sedang bekerja',
+      one: '1 sedang bekerja',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Laluan Agent MD';
+  String get conversationShowChildren => 'Tunjukkan perbualan anak';
+
+  @override
+  String get conversationHideChildren => 'Sembunyikan perbualan anak';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'Pilihan untuk $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'Buka $parent';
+  }
+
+  @override
+  String get childConversationParent => 'Perbualan induk';
+
+  @override
+  String get childConversationClose => 'Tutup';
+
+  @override
+  String get childConversationTask => 'Tugasan';
 
   @override
   String get agentName => 'Nama ejen';
 
   @override
-  String get agentTitle => 'Tajuk ejen';
-
-  @override
-  String get agentUpdated => 'Ejen dikemas kini.';
-
-  @override
   String get agents => 'Ejen';
-
-  @override
-  String get agentsMentionSection => 'Ejen';
 
   @override
   String get usersMentionSection => 'Orang';
@@ -2695,9 +2689,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get all => 'Semua';
-
-  @override
-  String get allAgentsAlreadyInSpace => 'Semua ejen sudah ada dalam ruang ini.';
 
   @override
   String get allCommits => 'Semua commit';
@@ -2806,9 +2797,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get attachImage => 'Lampirkan imej';
 
   @override
-  String get attachedAgents => 'Ejen dilampirkan';
-
-  @override
   String get audioInput => 'Input audio';
 
   @override
@@ -2883,9 +2871,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Pilih fon kod';
-
-  @override
-  String get chooseRunner => 'Pilih pelari ejen anda.';
 
   @override
   String get clear => 'Kosongkan';
@@ -3017,10 +3002,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Konfigurasikan identiti ejen, prompt, kemahiran dan lihat larian.';
-
-  @override
   String get configuredLabel => 'Dikonfigurasikan.';
 
   @override
@@ -3037,14 +3018,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'Kandungan (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Saiz tetingkap konteks';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Model · $size';
-  }
 
   @override
   String get continueLabel => 'Teruskan';
@@ -3099,9 +3072,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get currentParticipants => 'Peserta semasa';
 
   @override
-  String get customSystemPrompt => 'Prompt sistem tersuai untuk ejen ini...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3117,14 +3087,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get delete => 'Padam';
-
-  @override
-  String get deleteAgent => 'Padam ejen';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'Padam \"$name\"? Ini tidak boleh dibuat asal.';
-  }
 
   @override
   String get deleteSpace => 'Padam ruang';
@@ -3177,9 +3139,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Pelari dikesan';
-
-  @override
-  String get detectingAdapters => 'Mengesan penyesuai…';
 
   @override
   String get detectingInputDevices => 'Mengesan peranti input…';
@@ -3284,13 +3243,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get egSamuelAlev => 'e.g. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'e.g. Software Architect';
-
-  @override
   String get egTheVerge => 'e.g. The Verge';
-
-  @override
-  String get egTokenLimit => 'e.g. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3359,16 +3312,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get enabled => 'Didayakan';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Ralat mencipta ejen: $error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Ralat memadam ejen: $error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Ralat: $error';
   }
@@ -3407,11 +3350,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Gagal memuatkan';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Gagal memuatkan ejen: $error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3482,9 +3420,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Fail';
-
-  @override
-  String get filterAgents => 'Tapis ejen...';
 
   @override
   String get filterFilesHint => 'Tapis fail…';
@@ -3663,9 +3598,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get invite => 'Jemput';
 
   @override
-  String get inviteAgent => 'Jemput ejen';
-
-  @override
   String get isolateAgentExecution => 'asingkan pelaksanaan ejen.';
 
   @override
@@ -3682,9 +3614,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Fokus carian';
-
-  @override
-  String get keybindingNewAgent => 'Ejen baharu';
 
   @override
   String get keybindingNewWorkspace => 'Ruang kerja baharu';
@@ -3783,13 +3712,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get level => 'Tahap';
 
   @override
-  String get loadingAgents => 'Memuatkan ejen…';
-
-  @override
   String get loadingModels => 'Memuatkan model…';
-
-  @override
-  String get loadingProviders => 'Memuatkan penyedia…';
 
   @override
   String get logLevel => 'Tahap log';
@@ -3835,9 +3758,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Fakta dan polisi akan muncul di sini semasa ejen bekerja.';
 
   @override
-  String get memoryLabel => 'Memori';
-
-  @override
   String get merge => 'Cantum';
 
   @override
@@ -3845,6 +3765,249 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'Mesej… (@ untuk sebut, / untuk perintah)';
+
+  @override
+  String get runSettingsDialogTitle => 'Model dan usaha';
+
+  @override
+  String get runSettingsSearchHint => 'Cari model';
+
+  @override
+  String get runSettingsUseDefault => 'Guna lalai ruang kerja';
+
+  @override
+  String get runSettingsNoDefault => 'Tiada lalai ruang kerja ditetapkan';
+
+  @override
+  String get runSettingsNoModels =>
+      'Tiada model tersedia. Sambungkan pembekal dalam Tetapan.';
+
+  @override
+  String get runSettingsEffort => 'Usaha';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'Usaha untuk $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Pilih model';
+
+  @override
+  String get composerProviderSignInChip => 'Log masuk ke penyedia';
+
+  @override
+  String get composerProviderMissingChip => 'Tiada model tersedia';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Tiada model boleh dijalankan dalam ruang kerja ini lagi. Log masuk ke penyedia model untuk berbual dengan ejen.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Tiada model boleh dijalankan dalam ruang kerja ini lagi. Minta pemilik pelayan log masuk ke penyedia model supaya anda boleh berbual dengan ejen.';
+
+  @override
+  String get composerProviderNoticeAction => 'Buka penyedia';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'Tiada model boleh dijalankan dalam ruang kerja ini';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Senarai model yang boleh dijalankan ruang kerja ini tidak dapat dibaca. Anda masih boleh menghantar mesej.';
+
+  @override
+  String get composerProviderCheckAgain => 'Semak semula';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Penyedia model tidak dapat dibaca sebentar tadi, jadi tiada model boleh disenaraikan. Cuba lagi.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Tidak dapat membaca model bagi $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Model: $model. Tukar model dan usaha';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Model: $model, usaha: $effort. Tukar model dan usaha';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (lalai ruang kerja)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Perbualan ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Ruang ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Model ini kini lalai ruang kerja. Tukarkannya dalam Tetapan → Ruang kerja → Model.';
+
+  @override
+  String get childStateHeld => 'Ditahan';
+
+  @override
+  String get childStateWaiting => 'Menunggu';
+
+  @override
+  String get runSettingsMissing => 'Pilih model untuk perbualan ini dahulu';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'Perbualan anak pada tahap paling dalam tidak boleh memulakan perbualan anak yang lain.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Perbualan ini sudah mempunyai seberapa banyak perbualan anak yang boleh ditampungnya. Tutup satu dahulu.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Mesej itu terlalu panjang untuk dihantar kepada ejen.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Terlalu banyak mesej kepada ejen itu sekaligus. Tunggu sebentar dan cuba lagi.';
+
+  @override
+  String get refusalAgentReplyCycle =>
+      'Ejen-ejen itu sudah menunggu antara satu sama lain.';
+
+  @override
+  String get refusalAgentBadReply =>
+      'Jawapan itu tidak sepadan dengan soalan yang terbuka.';
+
+  @override
+  String get refusalAgentQuestionAnswered =>
+      'Soalan itu sudah mempunyai jawapan.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Perbualan anak lain di sini sudah mempunyai tajuk itu.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Tajuk perbualan anak mesti 1 hingga 80 aksara dan tidak boleh menjadi parent, all atau you.';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Tiada perbualan anak di sini yang mempunyai tajuk itu.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Perbualan anak itu sudah ditutup dan tidak menerima mesej lagi.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Hanya perbualan anak boleh dihentikan atau ditutup dengan cara ini.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Mod perbualan anak tidak boleh diubah.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Perbualan anak tidak boleh digunakan di sini. Pilih perbualan induknya.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Perbualan anak diarkibkan bersama perbualan induknya. Tutupnya sebaliknya.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Rancangan ini sudah diluluskan, ditolak atau digantikan.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Hanya orang yang diwakili larian ini boleh mengubahnya.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Had baharu mesti lebih tinggi daripada had semasa dan jumlah yang telah dibelanjakan, serta tidak melebihi $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Seseorang telah menaikkan had dahulu. Semak had baharu dan cuba lagi.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Pelayan menyimpan tetapan ini; ia tidak boleh diubah di sini.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Perbualan ini dan perbualan anaknya telah menghantar seberapa banyak mesej yang dibenarkan dalam satu giliran. Cuba lagi selepas giliran seterusnya perbualan utama bermula.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Perbualan ini dan perbualan anaknya sedang sibuk. Cuba lagi sebentar.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Ruang kerja ini tidak lagi boleh menjalankan model itu. Pilih model lain dan cuba lagi.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Model lalai ruang kerja tidak boleh dijalankan pada pelayan ini. Pilih model untuk perbualan ini, atau tukar lalai dalam Tetapan → Ruang kerja → Model.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Model itu tidak dikenali oleh pelayan ini. Pilih model daripada senarai.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Bajet itu tidak sah. Semak had bulanan dan ambang amaran.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Ruang kerja ini tidak boleh menjalankan model penyemak itu. Pilih penyemak lain.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Perbualan anak tidak boleh dicabangkan. Cabangkan perbualan utamanya sebaliknya.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Hanya orang yang diwakili ejen ini, atau pentadbir ruang kerja, boleh menjawab permintaan ini.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Jenis tindakan ini sentiasa bertanya. Peraturan tidak boleh membenarkannya.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap ialah had tertinggi yang boleh ada pada larian.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'Tiket ini sudah dimulakan dengan AI.';
+
+  @override
+  String get refusalTicketClosed =>
+      'Tiket yang ditutup tidak boleh dimulakan dengan AI.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Tiket ini tidak mempunyai ruang untuk memulakan perbualan.';
 
   @override
   String get navConversations => 'Ruang';
@@ -3888,9 +4051,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get name => 'Nama';
-
-  @override
-  String get nameAndTitleRequired => 'Nama dan tajuk diperlukan.';
 
   @override
   String get nameAndUrlRequired => 'Nama dan URL diperlukan';
@@ -3955,9 +4115,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tiada ruang kerja aktif dengan repo GitHub.';
 
   @override
-  String get noAgents => 'Tiada ejen';
-
-  @override
   String get noArticlesYet => 'Belum ada artikel';
 
   @override
@@ -4000,9 +4157,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get noMessagesYet => 'Belum ada mesej';
 
   @override
-  String get noModelsAdvertised => 'Tiada model diiklankan oleh penyesuai ini.';
-
-  @override
   String get noOpenPullRequests => 'Tiada pull request terbuka';
 
   @override
@@ -4028,9 +4182,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'Belum ada nota memori kerja.';
-
-  @override
-  String get noneAllRoles => 'Tiada (semua peranan)';
 
   @override
   String get notAvailable => 'Tidak tersedia';
@@ -4347,9 +4498,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get openStatus => 'Terbuka';
 
   @override
-  String get optionalPersonaDescription => 'Perihalan persona pilihan';
-
-  @override
   String get otherLabel => 'Lain';
 
   @override
@@ -4372,9 +4520,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Tampal nilai di sini';
-
-  @override
-  String get persona => 'Persona';
 
   @override
   String get policies => 'Polisi';
@@ -4672,9 +4817,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get repoNoAccessBadge => 'Tiada akses';
 
   @override
-  String get reportsTo => 'Melapor kepada';
-
-  @override
   String reposCount(int count) {
     return 'Repositori ($count)';
   }
@@ -4722,9 +4864,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get requestedChanges => 'Perubahan diminta';
-
-  @override
-  String get requiredRoleOptional => 'Peranan diperlukan (pilihan)';
 
   @override
   String get requirements => 'Keperluan';
@@ -4787,9 +4926,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get runs => 'Larian';
-
-  @override
-  String get runsLabel => 'Larian';
 
   @override
   String get sandboxBackendNativeLabel => 'Kotak pasir natif';
@@ -4875,9 +5011,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get searchInDiffHint => 'Cari dalam diff…';
 
   @override
-  String get searchOrTypeModel => 'Cari atau taip nama model…';
-
-  @override
   String get searchPlaceholder => 'Cari…';
 
   @override
@@ -4895,25 +5028,10 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Pilih penyesuai';
-
-  @override
-  String get selectAdapterFirst => 'Pilih penyesuai dahulu';
-
-  @override
-  String get selectAgentToReportTo => 'Pilih ejen untuk dilaporkan…';
-
-  @override
-  String get selectAnAgent => 'Pilih ejen';
-
-  @override
   String get selectConversation => 'Pilih perbualan';
 
   @override
   String get selectLabel => 'Pilih';
-
-  @override
-  String get selectRunner => 'Pilih pelari';
 
   @override
   String get semanticSearch => 'Carian semantik';
@@ -4966,6 +5084,17 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Sumber';
+
+  @override
+  String get skillsGroupWorkspace => 'Ruang kerja';
+
+  @override
+  String get skillsGroupRepositories => 'Repositori';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Kemahiran ini datang dalam $repo, jadi ia berubah di sana. Setiap larian dalam ruang kerja ini boleh menggunakannya.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5114,11 +5243,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kemahiran ini dikuarantin oleh pengimbas. Memasangnya menjalankan kod pada mesin anda. Teruskan hanya jika anda mempercayai sumber dan telah menyemak penemuan.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'Dikuarantin dan dilepaskan daripada ejen: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Tidak diimbas';
 
   @override
@@ -5220,9 +5344,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get onboardingStepSandbox => 'Kotak pasir';
 
   @override
-  String get onboardingStepAdapter => 'Penyesuai';
-
-  @override
   String get onboardingStepVoice => 'Suara';
 
   @override
@@ -5230,9 +5351,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get stopped => 'Dihentikan';
-
-  @override
-  String get strictIdentityCheck => 'Semakan identiti ketat';
 
   @override
   String get success => 'Berjaya';
@@ -5257,9 +5375,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Prompt sistem';
-
-  @override
-  String get systemPromptLabel => 'Prompt sistem';
 
   @override
   String get talkToControlCenter => 'Bercakap dengan Control Center.';
@@ -5322,9 +5437,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Tidak diketahui';
-
-  @override
-  String get unnamedAgent => 'Ejen tanpa nama';
 
   @override
   String get updateLabel => 'Kemas kini';
@@ -5453,6 +5565,9 @@ class AppLocalizationsMs extends AppLocalizations {
       'Bagaimana AI patut menyusun dan menekankan nota ini?';
 
   @override
+  String get agentAssistant => 'Pembantu';
+
+  @override
   String get workingMemory => 'Memori kerja';
 
   @override
@@ -5466,8 +5581,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get workspaces => 'Ruang kerja';
 
   @override
-  String get writePrivateNotes =>
-      'Tulis nota peribadi, pemerhatian, rancangan...';
+  String get conversationWorkingMemoryHint =>
+      'Nota, pemerhatian dan rancangan yang dikekalkan oleh larian perbualan ini antara giliran…';
 
   @override
   String get writeSkillContent =>
@@ -5853,6 +5968,21 @@ class AppLocalizationsMs extends AppLocalizations {
       'Masukkan nombor bulat 1 atau lebih, atau biarkan kosong untuk tanpa had.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Had kos setiap larian';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Tiada had';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'Dalam dolar. Larian yang mencapainya ditahan sehingga seseorang menaikkan hadnya. Kosongkan untuk tiada had.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Masukkan jumlah melebihi sifar, sehingga $ceiling, atau kosongkan ruang ini.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Input';
 
   @override
@@ -6093,133 +6223,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Pasukan';
-
-  @override
-  String get teamsAddTeam => 'Tambah pasukan';
-
-  @override
-  String get teamsLoadError => 'Tidak dapat memuatkan pasukan';
-
-  @override
-  String get teamsEmptyTitle => 'Belum ada pasukan';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Kumpulkan ejen ke dalam pasukan supaya kerja yang ditugaskan kepada pasukan dihalakan melalui ketua yang melimpahkan.';
-
-  @override
-  String get teamCreateTitle => 'Pasukan baharu';
-
-  @override
-  String get teamEditTitle => 'Sunting pasukan';
-
-  @override
-  String get teamNameLabel => 'Nama pasukan';
-
-  @override
-  String get teamNameHint => 'e.g. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Perihalan';
-
-  @override
-  String get teamDescriptionHint => 'Apa yang pasukan ini bertanggungjawab';
-
-  @override
-  String get teamLeaderLabel => 'Ketua';
-
-  @override
-  String get teamLeaderHelp =>
-      'Penyelaras yang menerima kerja yang ditugaskan kepada pasukan dan melimpahkan kepada ahli yang paling sesuai.';
-
-  @override
-  String get teamNoLeader => 'Tiada ketua';
-
-  @override
-  String get teamInstructionsLabel => 'Arahan operasi';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Ditambah pada taklimat ketua — konvensyen pasukan, peraturan eskalasi, nada.';
-
-  @override
-  String get teamInstructionsHint => 'Pilihan';
-
-  @override
-  String get teamSaved => 'Pasukan disimpan';
-
-  @override
-  String get teamMembersError => 'Tidak dapat memuatkan ahli';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ahli',
-      one: '1 ahli',
-      zero: 'Tiada ahli',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Tambah ahli';
-
-  @override
-  String get teamAddMemberTitle => 'Tambah ahli';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Tambah $count',
-      one: 'Tambah 1',
-      zero: 'Tambah',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Setiap ejen sudah ada dalam pasukan ini.';
-
-  @override
-  String get teamRemoveMember => 'Buang dari pasukan';
-
-  @override
-  String get teamLeaderBadge => 'Ketua';
-
-  @override
-  String get teamUnknownAgent => 'Ejen tidak diketahui';
-
-  @override
-  String get teamMembersEmpty => 'Belum ada ahli';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Tambah ejen supaya ketua mempunyai orang untuk dilimpahkan.';
-
-  @override
-  String get teamSelectPrompt => 'Pilih pasukan';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Pilih pasukan dari senarai, atau cipta yang baharu.';
-
-  @override
-  String get teamDeleteTitle => 'Padam pasukan?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name akan dipadam. Ejennya tidak terjejas.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Ada ketua';
-
-  @override
   String get pipelinesNav => 'Pipeline';
 
   @override
@@ -6227,7 +6230,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Editor seret-dan-lepas untuk pipeline yang mengorkestra ejen anda.';
+      'Editor seret-dan-lepas untuk pipeline yang menghubungkan larian ejen, pemeriksaan dan kelulusan.';
 
   @override
   String get pipelinesNew => 'Pipeline baharu';
@@ -6317,9 +6320,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get pipelineAddTrigger => 'Tambah pencetus';
 
   @override
-  String get pipelineOnEvent => 'Pada peristiwa';
-
-  @override
   String get nodeConfigTitle => 'Konfigurasi nod';
 
   @override
@@ -6352,7 +6352,233 @@ class AppLocalizationsMs extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Nilai';
 
   @override
-  String get nodeSectionTask => 'Ejen dan prompt';
+  String get pipelineNodeSectionPrompt => 'Gesaan';
+
+  @override
+  String get pipelineAgentsSection => 'Ejen';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Tiada nod Ejen dipautkan. Seret dari port nod Ejen ke tepi bawah nod ini untuk memautkannya.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Dijalankan dengan: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault => 'model lalai ruang kerja';
+
+  @override
+  String get pipelineAgentModelUnsetDefault => 'Model lalai ruang kerja';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'Model ejen yang dipautkan';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'semua kemahiran';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kemahiran',
+      one: '1 kemahiran',
+      zero: 'tiada kemahiran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Tentukan di sini';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Digunakan di atas nod Ejen yang dipautkan: arahannya datang selepas arahan mereka, modelnya mengatasi, dan kemahirannya ditambah kepada kemahiran mereka.';
+
+  @override
+  String get pipelineAgentsNotAnAgent => 'Bukan nod Ejen bagi pipeline ini';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Alih ke atas';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Alih ke bawah';
+
+  @override
+  String get pipelineAgentsOpen => 'Tunjuk nod';
+
+  @override
+  String get pipelineAgentsUnlink => 'Nyahpaut';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Ejen';
+
+  @override
+  String get pipelineAgentEyebrow => 'Ejen';
+
+  @override
+  String get pipelineAgentDragToLink => 'Seret ke nod untuk memautkan ejen ini';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Nod ejen $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Dipautkan kepada';
+
+  @override
+  String get pipelineAgentUsedByNone =>
+      'Belum ada nod yang menjalankan ejen ini.';
+
+  @override
+  String get pipelineAgentName => 'Nama';
+
+  @override
+  String get pipelineAgentNameHint => 'Pengulas';
+
+  @override
+  String get pipelineAgentPrompt => 'Arahan';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Siapa ejen ini dan cara ia bekerja. Ia datang sebelum gesaan setiap nod yang menjalankannya.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Anda mengkaji permintaan tarik untuk ketepatan dan keselamatan.';
+
+  @override
+  String get pipelineAgentModel => 'Model';
+
+  @override
+  String get pipelineAgentSkills => 'Kemahiran';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Tawarkan setiap kemahiran';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'Termasuk kemahiran yang ditambah kemudian.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Cari kemahiran';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString daripada $totalString dipilih',
+      one: '$selectedString daripada 1 dipilih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Pilih semua';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Nyahpilih semua';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Ruang kerja';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Tiada kemahiran ruang kerja dipasang.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Tidak lagi tersedia';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Nod ini menjalankan ejen tetapi tidak menamakannya. Pautkan nod Ejen atau tentukan satu di sini.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'Memautkan “$name”, yang bukan nod Ejen bagi pipeline ini.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Nod Ejen ini tidak menentukan apa-apa. Berikan arahan, model atau kemahiran.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Tiada nod menjalankan ejen ini. Pautkannya kepada nod yang menjalankan ejen, atau buangnya.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Nod ini tidak menjalankan ejen, jadi ia tidak boleh memautkan atau menentukan satu.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Nod Ejen tidak pernah dijalankan dalam aliran. Pautkannya kepada input ejen bagi satu nod dan bukannya dawaikan.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref” bukan rujukan kemahiran.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Pilih model dan pembekalnya sekali.';
+
+  @override
+  String get pipelineIssueError => 'Ralat';
+
+  @override
+  String get pipelineIssueWarning => 'Amaran';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nod perlu dibetulkan',
+      one: '1 nod perlu dibetulkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nod perlu disemak',
+      one: '1 nod perlu disemak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (tidak tersedia)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Model';
 
   @override
   String get nodeSectionGoal => 'Bajet dan kontrak';
@@ -6439,12 +6665,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Nama bagi setiap item dalam prompt, sebagai pemegang tempat kurungan berganda. Biarkan kosong untuk guna item.';
-
-  @override
-  String get nodeConfigAgent => 'Ejen';
-
-  @override
-  String get nodeConfigAgentHint => 'Pilih ejen…';
 
   @override
   String get nodeConfigInputKeys => 'Kunci input (dipisahkan koma)';
@@ -6836,7 +7056,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Sambungkan hos kod supaya Control Center boleh membaca pull request, isu dan semakan anda. Secara pilihan sambungkan penyedia tiket. Kelayakan dipegang oleh pelayan anda, bukan oleh mesin ini.';
+      'Sambungkan hos kod supaya Control Center boleh membaca pull request, isu dan semakan anda. Kelayakan dipegang oleh pelayan anda, bukan oleh mesin ini.';
 
   @override
   String get triggerEventTicketAssigned => 'Tiket ditugaskan';
@@ -6925,7 +7145,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Had perbelanjaan ruang kerja atau ejen dilampaui.';
+      'Had perbelanjaan ruang kerja dilampaui.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7116,12 +7336,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get assignTo => 'Tugaskan kepada…';
 
   @override
-  String get sectionMembers => 'Ahli';
-
-  @override
-  String get sectionAgents => 'Ejen';
-
-  @override
   String get notificationsTitle => 'Pemberitahuan';
 
   @override
@@ -7146,9 +7360,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get markAllRead => 'Tanda semua sebagai dibaca';
-
-  @override
-  String get teamsNav => 'Pasukan';
 
   @override
   String get noWorkspace => 'Tiada ruang kerja';
@@ -7805,19 +8016,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Namakan semula ruang kerja dan ubah tandanya — pilih satu di kiri untuk menyuntingnya.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ruang kerja',
-      one: '1 ruang kerja',
-      zero: 'Tiada ruang kerja',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
@@ -7826,14 +8025,16 @@ class AppLocalizationsMs extends AppLocalizations {
       zero: 'Tiada repo',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents ejen',
-      one: '1 ejen',
-      zero: '0 ejen',
+      other: '$members ahli',
+      one: '1 ahli',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Ahli';
 
   @override
   String get identity => 'Identiti';
@@ -8615,59 +8816,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get orchestrate => 'Orkestrakan';
 
   @override
-  String get orchestrationUnavailable => 'Orkestrasi tidak tersedia';
-
-  @override
-  String get orchestrationApprove => 'Luluskan rancangan';
-
-  @override
-  String get orchestrationReject => 'Tolak';
-
-  @override
-  String get orchestrationCancel => 'Batal orkestrasi';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count peranan — $hires pengambilan baharu';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count sub-tiket';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Anggaran kos: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total sub-tiket selesai';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Dicadangkan';
-
-  @override
-  String get orchestrationStatusApproved => 'Diluluskan';
-
-  @override
-  String get orchestrationStatusExecuting => 'Melaksanakan';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Mensintesis';
-
-  @override
-  String get orchestrationStatusCompleted => 'Selesai';
-
-  @override
-  String get orchestrationStatusFailed => 'Gagal';
-
-  @override
-  String get orchestrationStatusCancelled => 'Dibatalkan';
-
-  @override
   String get messageFailed => 'Larian gagal';
 
   @override
@@ -8681,13 +8829,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String replyingTo(String name) {
     return 'membalas $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Tamat masa senyap (minit)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'e.g. 15 — tamatkan larian selepas tempoh ini tanpa output';
 
   @override
   String get transcriptThinking => 'Berfikir…';
@@ -8944,7 +9085,31 @@ class AppLocalizationsMs extends AppLocalizations {
   String get generalTodosEmpty => 'Belum ada tugasan';
 
   @override
-  String get generalAgentsEmpty => 'Tiada ejen berjalan';
+  String agentsPanelStopChild(String title) {
+    return 'Henti $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Soalan';
+
+  @override
+  String get agentMessageKindAnswer => 'Jawapan';
+
+  @override
+  String get agentMessageKindProgress => 'Kemajuan';
+
+  @override
+  String get agentMessageKindReport => 'Laporan';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Mesej daripada $from kepada $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'Buka $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Tiada terminal terbuka';
@@ -9369,7 +9534,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get feedbackNotHelpful => 'Ini tidak membantu';
 
   @override
-  String get modeChat => 'Sembang';
+  String get modeAgent => 'Ejen';
 
   @override
   String get modePlan => 'Rancang';
@@ -9379,6 +9544,22 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Orkestrakan';
+
+  @override
+  String get modeAgentDescription =>
+      'Mengerjakan tugas itu sendiri: membaca, menyunting fail dan menjalankan arahan.';
+
+  @override
+  String get modePlanDescription =>
+      'Membaca dan mencadangkan rancangan untuk anda luluskan. Tidak mengubah apa-apa sehingga anda berbuat demikian.';
+
+  @override
+  String get modeReviewDescription =>
+      'Menyemak kerja dan melaporkan penemuan. Tidak mengubah apa-apa.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Menyerahkan kerja kepada perbualan anak dan menyeliakannya. Ia tidak boleh menyunting fail atau menjalankan arahan sendiri.';
 
   @override
   String get editorTheme => 'Tema editor';
@@ -9701,10 +9882,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get agentFinished => 'Ejen selesai';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Sambungkan penyedia untuk melihat model.';
-
-  @override
   String get providerSignOut => 'Log keluar';
 
   @override
@@ -9813,12 +9990,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'Log masuk ke $provider';
   }
-
-  @override
-  String get providerLabel => 'Penyedia';
-
-  @override
-  String get selectProviderToLogin => 'Pilih penyedia untuk log masuk';
 
   @override
   String providerLoginFailed(String error) {
@@ -10427,243 +10598,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'Rancangan';
-
-  @override
-  String get plansSubtitle =>
-      'Rancangan aktif, dokumen rancangan dan buku panduan';
-
-  @override
-  String get plansActiveSection => 'Rancangan aktif';
-
-  @override
-  String get plansDocumentsSection => 'Dokumen rancangan';
-
-  @override
-  String get plansPlaybooksSection => 'Buku panduan';
-
-  @override
-  String get plansNoActive => 'Belum ada rancangan aktif.';
-
-  @override
-  String get plansNoDocuments => 'Belum ada dokumen rancangan.';
-
-  @override
-  String get plansNoPlaybooks => 'Belum ada buku panduan.';
-
-  @override
-  String get planNotFound => 'Rancangan tidak dijumpai.';
-
-  @override
-  String get planOpenInStudio => 'Buka';
-
-  @override
-  String get planNodeTitle => 'Tajuk';
-
-  @override
-  String get planNodeDescription => 'Perihalan';
-
-  @override
-  String get planNodeDescriptionHint => 'Apa yang langkah ini patut lakukan…';
-
-  @override
-  String get planNodeApplyDescription => 'Terapkan';
-
-  @override
-  String get planNodeRole => 'Peranan';
-
-  @override
-  String get planNodeDependencies => 'Bergantung pada';
-
-  @override
-  String get planNodeDependenciesHint => 'Tambah kebergantungan';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kebergantungan',
-      one: '1 kebergantungan',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Tiada kebergantungan, jadi ini berjalan sebaik rancangan bermula';
-
-  @override
-  String get planNodeOutputSchema => 'Skema output (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Anggaran';
-
-  @override
-  String get planNodeProvenance => 'Asal usul';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Sudah dilaksanakan — menyunting mencabangkan rancangan dari sini.';
-
-  @override
-  String get planNewNodeTitle => 'Langkah baharu';
-
-  @override
-  String get planEstimateNoHistory => 'Belum ada sejarah';
-
-  @override
-  String get planEstimateBlastUnknown => 'Jejari letupan: tidak diketahui';
-
-  @override
-  String get planEstimatePartial => 'sebahagian';
-
-  @override
-  String get planEstimateAction => 'Anggar';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Tempoh $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Jejari letupan: $files fail, $symbols simbol';
-  }
-
-  @override
-  String get planApprove => 'Luluskan rancangan';
-
-  @override
-  String get planApproveSelectedNodes => 'Luluskan yang dipilih';
-
-  @override
   String get planReject => 'Tolak';
-
-  @override
-  String get planCancel => 'Batal larian';
-
-  @override
-  String get planContinueNode => 'Teruskan nod';
-
-  @override
-  String get planTotalNotEstimated => 'Belum dianggarkan';
-
-  @override
-  String get planBudgetExceeded => 'melebihi bajet';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'bajet ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Versi';
-
-  @override
-  String get planNoRevisions => 'Belum ada semakan.';
-
-  @override
-  String get planDiffIdentical => 'Tiada perubahan.';
-
-  @override
-  String get planDiffGoalChanged => 'Matlamat berubah';
-
-  @override
-  String get planDiffBudgetChanged => 'Bajet berubah';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'Perubahan dari v$fromRev ke v$toRev';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'Ditambah $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'Dibuang $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'Diubah $node: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Tepi ditambah: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Tepi dibuang: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Peranan ditambah: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Peranan dibuang: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Peranan ditugaskan semula: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'Rancangan dirancang semula: anda meluluskan v$approved, kini ia v$current. Semak diff sebelum ia diteruskan.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Kos sebenar: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Jalankan';
-
-  @override
-  String get planPlaybookDelete => 'Padam buku panduan';
-
-  @override
-  String get planPlaybookProposed =>
-      'Rancangan dicadangkan — luluskannya dalam Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Tiket sauh';
-
-  @override
-  String get planPlaybookPickTicket => 'Pilih tiket…';
-
-  @override
-  String get planPlaybookProposeRun => 'Cadangkan rancangan';
-
-  @override
-  String get planPlaybookRepoHint => 'ID repositori';
-
-  @override
-  String get planPlaybookAgentHint => 'ID ejen';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'Jalankan $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count param';
-  }
 
   @override
   String get recentLabel => 'Terkini';
@@ -10682,12 +10617,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Pintasan papan kekunci';
-
-  @override
-  String get runPlaybookLabel => 'Jalankan buku panduan';
-
-  @override
-  String get playbooksLabel => 'Buku panduan';
 
   @override
   String get keybindingUndo => 'Buat asal';
@@ -11538,9 +11467,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get planApproveAndRun => 'Luluskan dan jalankan';
 
   @override
-  String get planStatusDraft => 'Draf';
-
-  @override
   String get planStatusProposed => 'Rancangan';
 
   @override
@@ -11555,6 +11481,35 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Semakan $revision';
+  }
+
+  @override
+  String get planOpen => 'Buka rancangan';
+
+  @override
+  String get planTabTitle => 'Rancangan';
+
+  @override
+  String get planRefineTitle => 'Halusi rancangan';
+
+  @override
+  String get planRefineHint => 'Apa yang perlu berubah?';
+
+  @override
+  String get planRejectTitle => 'Tolak rancangan';
+
+  @override
+  String get planRejectReasonHint => 'Kenapa? (pilihan)';
+
+  @override
+  String get planStepsHeading => 'Langkah';
+
+  @override
+  String get planClarificationsHeading => 'Penjelasan';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Bergantung pada $steps';
   }
 
   @override
@@ -11587,6 +11542,181 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Artifak';
+
+  @override
+  String get ideTabMemory => 'Memori';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Ruang ini belum mempunyai memori';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Setiap larian dalam ruang ini membaca memorinya sebelum bermula. Tulis keputusan, konvensyen dan lokasi perkara, dan lampirkan tiket serta dokumen yang penting.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Setiap larian dalam ruang ini membaca memorinya sebelum bermula. Belum ada sesiapa yang menulisnya.';
+
+  @override
+  String get spaceMemoryWrite => 'Tulis memori';
+
+  @override
+  String get spaceMemoryEdit => 'Edit';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Keputusan, konvensyen, lokasi perkara, soalan terbuka…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'Dikemas kini oleh $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString daripada $limitString aksara',
+      one: '$countString daripada 1 aksara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          '$overString aksara melebihi had. Pastikan memori ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.',
+      one:
+          '1 aksara melebihi had. Pastikan memori ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Anda boleh membaca memori ini tetapi tidak boleh mengubahnya.';
+
+  @override
+  String get spaceMemoryConflictTitle =>
+      'Memori berubah semasa anda sedang menyunting';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'Bandingkan versi yang disimpan dengan draf anda, kemudian muatkan versi yang disimpan atau simpan draf anda di atasnya.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Versi yang disimpan';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Draf anda';
+
+  @override
+  String get spaceMemoryConflictReload => 'Muat versi yang disimpan';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'Simpan draf saya di atasnya';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Dilampirkan';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString daripada $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Lampirkan tiket dan dokumen yang setiap larian dalam ruang ini perlu tahu.';
+
+  @override
+  String get spaceMemoryAttach => 'Lampirkan';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Memori menyimpan paling banyak $limitString lampiran. Buang satu untuk melampirkan yang lain.',
+      one:
+          'Memori menyimpan paling banyak 1 lampiran. Buang lampiran itu untuk melampirkan yang lain.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Tidak boleh dibaca oleh anda';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Dipadam atau dalam tong sampah';
+
+  @override
+  String get spaceMemoryKindTicket => 'Tiket';
+
+  @override
+  String get spaceMemoryKindDocument => 'Dokumen';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Lampirkan kepada memori ruang';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Cari tiket dan dokumen';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Tiket';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Dokumen';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Tiada yang sepadan';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Dilampirkan';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Memori berubah sejak anda membukanya. Muatkan versi yang disimpan dan cuba lagi.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Memori terlalu panjang. Pastikan ia ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Memori sudah menyimpan seberapa banyak lampiran yang boleh. Buang satu dahulu.';
 
   @override
   String get artifactsEmptyTitle => 'Belum ada artifak';
@@ -11867,9 +11997,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get obsAddFilter => 'Tambah penapis';
 
   @override
-  String get obsFilterAgent => 'Ejen';
-
-  @override
   String get obsFilterModel => 'Model';
 
   @override
@@ -11920,12 +12047,27 @@ class AppLocalizationsMs extends AppLocalizations {
   String get obsAgentsTitle => 'Ejen';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Tunjuk semua $count ejen';
+  String get obsShowFewerConversations => 'Tunjuk lebih sedikit';
+
+  @override
+  String get obsConversationsTitle => 'Perbualan';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tunjuk semua $count perbualan',
+      one: 'Tunjuk 1 perbualan',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Tunjuk lebih sedikit';
+  String get obsColConversation => 'Perbualan';
+
+  @override
+  String get obsFilterConversation => 'Perbualan';
 
   @override
   String get obsRunsTitle => 'Larian';
@@ -11979,9 +12121,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get obsStatusError => 'Ralat';
 
   @override
-  String get obsRosterLoadError => 'Tidak dapat memuatkan senarai ejen.';
-
-  @override
   String get obsRosterEmpty => 'Belum ada ejen';
 
   @override
@@ -12008,11 +12147,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get obsRoleSubagents => 'Subejen';
 
   @override
-  String get obsRoleAdvisor => 'Penasihat';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Utama: $main · subejen: $sub · penasihat: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Utama: $main · subejen: $sub';
   }
 
   @override
@@ -12344,12 +12480,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Terlengah';
-
-  @override
-  String get obsAgentStatusParked => 'Diparkir';
-
-  @override
-  String get obsAgentStatusAborted => 'Digugurkan';
 
   @override
   String get obsAgentKindSub => 'Sub';
@@ -12889,6 +13019,11 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tandakan penemuan ini sebagai diperbaiki. Ia berhenti dikira terhadap semakan.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'Pengulas $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Tolak';
 
   @override
@@ -12977,6 +13112,83 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Hanya pentadbir ruang kerja boleh mengubah ini.';
+
+  @override
+  String get settingsModelsTitle => 'Model';
+
+  @override
+  String get settingsModelsDescription =>
+      'Model dan usaha yang diterima oleh larian apabila tiada yang menamakannya, dan model yang digunakan oleh tugas pendek.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Model lalai';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Perbualan, nod pipeline dan jadual yang tidak menamakan model berjalan dengan model ini. Perbualan boleh menukarnya pada bila-bila masa.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Tidak ditetapkan';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Tanpa lalai, larian yang tidak menamakan model ditolak sehingga seseorang memilih satu.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Model untuk tugas pendek';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Tajuk, ringkasan dan tugas pendek lain menggunakan model ini. Automatik memilih model pantas daripada pembekal model lalai.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Automatik';
+
+  @override
+  String get workspaceBudgetTitle => 'Bajet bulanan';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Jumlah maksimum yang boleh dibelanjakan oleh larian ruang kerja ini dalam satu bulan kalendar, dikira dalam UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '$spent dibelanjakan daripada $limit bulan ini ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '$spent dibelanjakan bulan ini. Tiada had ditetapkan.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Had bulanan';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Masukkan jumlah melebihi sifar, sehingga $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Simpan had';
+
+  @override
+  String get workspaceBudgetRemove => 'Buang had';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Tahan larian tanpa pengawasan pada had';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Apabila perbelanjaan bulan ini mencapai had, larian yang bermula tanpa ada orang menaipnya (jadual, matlamat, balasan permintaan tarik, laporan daripada perbualan anak) menunggu sehingga 7 hari untuk had yang lebih tinggi atau bulan seterusnya, dan ejen tidak boleh memulakan perbualan anak. Larian yang sedang berjalan akan selesai, dan mesej yang dihantar oleh orang tetap memulakan larian. Apabila dimatikan, mencapai had hanya merekodkan amaran.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Had bulanan telah dicapai';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Larian yang tidak dimulakan oleh orang sedang menunggu dan ejen tidak boleh memulakan perbualan anak. Naikkan atau alih keluar had untuk membebaskannya, atau tunggu bulan seterusnya.';
 
   @override
   String get chatMyAccountsTitle => 'Akaun sembang dipautkan';
@@ -13201,6 +13413,43 @@ class AppLocalizationsMs extends AppLocalizations {
   String get audioDevicesSection => 'Peranti audio';
 
   @override
+  String get inputProfileSection => 'Profil input';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Pengasingan suara';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Suara anda di hadapan. Muzik, video dan bunyi lain di sekeliling anda dikurangkan sebelum dikte dan mesyuarat ditranskripsikan.';
+
+  @override
+  String get inputProfileStudio => 'Studio';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Mikrofon seperti sedia ada, tanpa sebarang pemprosesan. Sesuai untuk bilik yang senyap, atau mikrofon yang sudah sedia membersihkan bunyinya sendiri.';
+
+  @override
+  String get inputProfileCustom => 'Tersuai';
+
+  @override
+  String get inputProfileCustomHint => 'Pilih sendiri pemprosesannya.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Pembatalan gema';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Menyingkirkan bunyi yang dimainkan oleh komputer ini daripada mikrofon, supaya video atau panggilan tidak ditulis seolah-olah anda yang bercakap.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Penindasan bunyi bising';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Mengurangkan bunyi yang bukan suara anda sebelum ia ditranskripsikan.';
+
+  @override
   String get voiceInputBehaviorSection => 'Dikte dan mesyuarat';
 
   @override
@@ -13265,9 +13514,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Pilih ejen';
-
-  @override
   String get newConversation => 'Perbualan baharu';
 
   @override
@@ -13280,10 +13526,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Ejen Content synthesizer tiada atau tiada runner yang berfungsi';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Sebut ejen dengan @ untuk memulakan perbualan ini';
 
   @override
   String get conversationTitleGenerate => 'Jana';
@@ -13426,7 +13668,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get contextSegmentDeferredTools => 'Alat dimuatkan atas permintaan';
 
   @override
-  String get contextSegmentSubagents => 'Takrifan subejen';
+  String get contextSegmentSubagents => 'Perbualan anak';
 
   @override
   String get contextSegmentMemory => 'Memori';
@@ -14171,13 +14413,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Belum ada yang dilampirkan — setiap akaun digunakan, mengikut urutan ini.';
 
   @override
-  String get accountPoolInheriting => 'Mewarisi akaun ruang kerja.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Tetapkan semula ke akaun ruang kerja';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'kehabisan kuota sehingga $when';
   }
@@ -14195,25 +14430,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'akaun yang log masuk';
-
-  @override
-  String get agentAccountsTab => 'Akaun';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => 'Berbilang akaun Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Pelari ini log masuk sebagai salah satu daripada $count akaun Claude Code pada hos ini. Pilih yang mana, atau putar antara mereka, dalam tab Akaun.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Akaun mana yang larian ejen ini gunakan. Setiap blok bermula dengan mewarisi pilihan ruang kerja.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Tiada apa untuk diputar — sambungkan akaun atau kunci kedua dahulu.';
 
   @override
   String failedToPostReply(String error) {
@@ -14421,55 +14637,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Menambah repositori menyemak keluarnya ke dalam ruang ini; membuang satu memadam foldernya.';
 
   @override
-  String get agentSectionIdentity => 'Identiti';
-
-  @override
-  String get agentSectionRuntime => 'Masa larian';
-
-  @override
-  String get agentSectionGuardrails => 'Pagar pengawal';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count laporan',
-      one: '1 laporan',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Tapis pasukan…';
-
-  @override
-  String get teamsSummaryWithLeader => 'Dengan ketua';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pasukan',
-      one: '1 pasukan',
-      zero: 'Tiada pasukan',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'Memadam $name membuang profilnya, pautan kemahirannya dan sejarah larian. Ini tidak boleh dibuat asal.';
-  }
-
-  @override
-  String get resetToDefault => 'Tetapkan semula ke lalai';
-
-  @override
-  String get newAgent => 'Ejen baharu';
-
-  @override
   String get newSkill => 'Kemahiran baharu';
 
   @override
@@ -14671,15 +14838,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get exportFailed => 'Tidak dapat menulis eksport';
-
-  @override
-  String get contextCommandNoAgent =>
-      'Tiada ejen dalam perbualan ini, jadi tiada tetingkap konteks untuk dibuka';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'Tiada ejen bernama “$name” dalam perbualan ini. Cuba: $names';
-  }
 
   @override
   String get dumpCopied => 'Transkrip disalin ke papan keratan';
@@ -15185,39 +15343,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountPoolClear => 'Kosongkan senarai';
 
   @override
-  String get selectModel => 'Pilih model';
-
-  @override
-  String get allModels => 'Semua model';
-
-  @override
   String get noModelsMatchSearch => 'Tiada model sepadan dengan carian anda';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'Guna “$id”';
-  }
-
-  @override
-  String get modelFree => 'Percuma';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens output';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input input / $output output setiap 1M token';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Usaha penaakulan: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Menyokong usaha penaakulan';
 
   @override
   String profileTeamMembers(int count) {
@@ -16140,7 +16266,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Larian berhenti kerana akaunnya tidak lagi disahkan. Log masuk semula, kemudian cuba semula giliran ini.';
+      'Larian berhenti kerana tiada akaun Claude Code yang log masuk, atau log masuknya tidak lagi berfungsi. Log masuk di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -16148,7 +16274,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Larian berhenti kerana kelayakan penyedianya tidak lagi berfungsi. Sambung semula dalam Tetapan → Penyedia, kemudian cuba semula giliran ini.';
+      'Larian berhenti kerana kredensial penyedia modelnya tidak lagi berfungsi. Sambung semula di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.';
 
   @override
   String get helpMenuLabel => 'Bantuan';
@@ -17609,6 +17735,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get onboardingStepSignIn => 'Log masuk';
 
   @override
+  String get onboardingStepTickets => 'Tiket';
+
+  @override
+  String get onboardingTicketsTitle => 'Di manakah tiket anda disimpan?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Simpan tiket dalam Control Center, atau kerjakan tiket yang sudah dimiliki pasukan anda dalam Linear. Dengan Linear, log masuk supaya apa yang anda lakukan di sana dilakukan sebagai anda. Anda boleh menukar ini kemudian dalam Tetapan → Ruang kerja → Integrasi.';
+
+  @override
   String get onboardingConnectTitle => 'Pilih cara orang log masuk';
 
   @override
@@ -18474,6 +18610,18 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Nama pengguna anda ialah cara orang menyebut anda dan cara kerja anda dilabelkan. Anda boleh menukarnya dan nama paparan anda kemudian di Tetapan → Anda → Profil.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'Namakan ruang kerja pertama anda: projek, pasukan atau inisiatif. Anda boleh menambah logo sekarang dan memautkan repositori kemudian dalam Tetapan → Ruang kerja → Repositori.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Ejen berjalan di dalam kotak pasir, jadi ia tidak boleh menyentuh bahagian lain mesin anda. Anda boleh melangkau langkah ini sekarang dan menghidupkannya kemudian dalam Tetapan → Pelayan → Kotak pasir.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Pilih model pertuturan dan pasangnya untuk mendikte mesej ke dalam komposer. Parakeet TDT v3, model yang disyorkan, pantas dan pelbagai bahasa, dan ia berjalan pada pelayan anda. Anda boleh melangkau langkah ini dan menghidupkannya kemudian dalam Tetapan → Pelayan → Model suara & mesyuarat.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19436,6 +19584,25 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Pengepala';
 
   @override
+  String get mcpServerOauthClientTitle => 'Klien OAuth';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Hanya untuk pelayan yang hanya membenarkan log masuk daripada klien yang didaftarkan terlebih dahulu. Biarkan kosong dan Control Center mendaftar sendiri.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Rahsia telah disimpan. Masukkan rahsia baharu untuk menggantikannya.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Masukkan ID klien tanpa ruang. Rahsia klien memerlukan ID klien.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Pelayan ini hanya membenarkan log masuk klien yang didaftarkan terlebih dahulu. Sunting pelayan dan masukkan ID klien OAuth.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Nilai disimpan sebagai rahsia dan tidak akan ditunjukkan semula.';
 
@@ -19803,6 +19970,164 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pelayan tidak mengenali tetapan itu.';
 
   @override
+  String get runsPageTitle => 'Larian';
+
+  @override
+  String get runsPageSubtitle =>
+      'Setiap larian ejen dalam ruang kerja ini, yang terbaru dahulu: apa yang dijalankannya, bagaimana ia tamat dan lognya.';
+
+  @override
+  String get runsFilterSpace => 'Ruang';
+
+  @override
+  String get runsFilterConversation => 'Perbualan';
+
+  @override
+  String get runsFilterRole => 'Peranan';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'Perbualan anak bagi $title';
+  }
+
+  @override
+  String get runsFilterModel => 'Model';
+
+  @override
+  String get runsFilterStatus => 'Status';
+
+  @override
+  String get runsFilterEndReason => 'Cara ia tamat';
+
+  @override
+  String get runsFilterAll => 'Semua';
+
+  @override
+  String get runsFilterClear => 'Kosongkan penapis';
+
+  @override
+  String get runsEmpty => 'Tiada larian yang sepadan';
+
+  @override
+  String get runsEmptyDescription =>
+      'Larian muncul di sini sebaik sahaja ejen mula bekerja.';
+
+  @override
+  String get runsLoadOlder => 'Muat larian lama';
+
+  @override
+  String get runsAllLoaded => 'Tiada larian lama';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Larian lama tidak dapat dimuatkan: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'Larian dalam $conversation, $status, dimulakan $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'Sedang berjalan';
+
+  @override
+  String get runEndCompleted => 'Selesai';
+
+  @override
+  String get runEndError => 'Gagal';
+
+  @override
+  String get runEndStoppedByUser => 'Dihentikan oleh seseorang';
+
+  @override
+  String get runEndBudget => 'Bajet dicapai';
+
+  @override
+  String get runEndSilence => 'Senyap';
+
+  @override
+  String get runEndUsageLimit => 'Had penggunaan';
+
+  @override
+  String get runEndServerStopped => 'Pelayan dihentikan';
+
+  @override
+  String get runEndArchived => 'Dihentikan: perbualannya diarkibkan';
+
+  @override
+  String get runDetailBack => 'Semua larian';
+
+  @override
+  String get runDetailNotFound => 'Larian ini tidak tersedia';
+
+  @override
+  String get runDetailStarted => 'Dimulakan';
+
+  @override
+  String get runDetailEnded => 'Tamat';
+
+  @override
+  String get runDetailDuration => 'Tempoh';
+
+  @override
+  String get runDetailModel => 'Model';
+
+  @override
+  String get runDetailEndReason => 'Cara ia tamat';
+
+  @override
+  String get runDetailConversation => 'Perbualan';
+
+  @override
+  String get runDetailOpenConversation => 'Buka perbualan';
+
+  @override
+  String get runDetailError => 'Ralat';
+
+  @override
+  String get runDetailSummary => 'Ringkasan';
+
+  @override
+  String get runDetailParent => 'Dimulakan oleh';
+
+  @override
+  String get runDetailChildren => 'Larian yang dimulakannya';
+
+  @override
+  String get runDetailTranscript => 'Transkrip';
+
+  @override
+  String get runDetailRawLog => 'Log mentah';
+
+  @override
+  String get runDetailLogPath => 'Fail log';
+
+  @override
+  String get runDetailCopyLogPath => 'Salin laluan log';
+
+  @override
+  String get runDetailNoLog => 'Larian ini tidak menulis log';
+
+  @override
+  String get runDetailLogTrimmed => 'Baris lama telah dipangkas oleh pelayan';
+
+  @override
+  String get runDetailLogFailed => 'Log tidak dapat dibaca';
+
+  @override
+  String get runDetailRecord => 'Larian';
+
+  @override
+  String get agentsPanelViewLogs => 'Lihat log';
+
+  @override
+  String get observabilityRunsButton => 'Larian';
+
+  @override
+  String get paletteRuns => 'Larian ejen';
+
+  @override
   String get codeExecutionsTitle => 'Pelaksanaan kod';
 
   @override
@@ -19840,9 +20165,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'Skrip daripada satu perbualan';
 
   @override
-  String get codeExecutionsScopeAgent => 'Skrip oleh satu ejen';
-
-  @override
   String get codeExecutionsShowAll => 'Tunjuk semua';
 
   @override
@@ -19875,9 +20197,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get codeExecutionFactCalls => 'Panggilan alat';
 
   @override
-  String get codeExecutionFactAgent => 'Ejen';
-
-  @override
   String get codeExecutionFactSurface => 'Dijalankan melalui';
 
   @override
@@ -19897,9 +20216,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Skrip dalam larian ini';
-
-  @override
-  String get codeExecutionAgentScripts => 'Skrip oleh ejen ini';
 
   @override
   String get codeExecutionScript => 'Skrip';
@@ -20088,24 +20404,36 @@ class AppLocalizationsMs extends AppLocalizations {
   String get wakeOriginWatch => 'Pantauan';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Balasan daripada $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Balasan daripada perbualan induk',
+      'other': 'Balasan daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Balasan';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Mesej daripada $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Mesej daripada perbualan induk',
+      'other': 'Mesej daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'Mesej';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Kerja selesai daripada $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Kerja selesai daripada perbualan induk',
+      'other': 'Kerja selesai daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20133,13 +20461,14 @@ class AppLocalizationsMs extends AppLocalizations {
   String get wakeKindAttempts => 'Penghantaran gagal tiga kali.';
 
   @override
-  String get wakeKindAgentDeleted => 'Ejen itu tidak wujud lagi.';
+  String get wakeKindAgentDeleted => 'Perbualan itu tidak wujud lagi.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Ejen itu telah bersara.';
+  String get wakeKindAgentNotDispatchable =>
+      'Perbualan anak itu telah ditutup.';
 
   @override
-  String get wakeKindAgentPaused => 'Ejen itu dijeda.';
+  String get wakeKindConversationArchived => 'Perbualan ini telah diarkibkan.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20194,7 +20523,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get wakeKindGuardFailed => 'Satu semakan sebelum penghantaran gagal.';
 
   @override
-  String get wakeKindLimit => 'Menunggu di had penggunaan penyedia.';
+  String get wakeKindLimit =>
+      'Menunggu had penggunaan penyedia ditetapkan semula.';
 
   @override
   String get wakeKindLimitRunLive => 'Menunggu larian di had penggunaan tamat.';
@@ -20353,45 +20683,84 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'satu ejen';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Membangunkan penyemak untuk $countString item menunggu',
+      'unnamed':
+          'Membangunkan ejen perbualan ini untuk $countString item menunggu',
+      'other': 'Membangunkan $agent untuk $countString item menunggu',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Membangunkan penyemak',
+      'unnamed': 'Membangunkan ejen perbualan ini',
+      'other': 'Membangunkan $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Membangunkan $agent untuk $count item menunggu',
-      one: 'Membangunkan $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Panggilan bangun untuk penyemak tidak dihantar.',
+      'unnamed': 'Panggilan bangun untuk ejen perbualan ini tidak dihantar.',
+      'other': 'Panggilan bangun untuk $agent tidak dihantar.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'Panggilan bangun untuk $agent tidak dihantar.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Panggilan bangun untuk penyemak terlepas semasa pelayan tidak aktif.',
+      'unnamed':
+          'Panggilan bangun untuk ejen perbualan ini terlepas semasa pelayan tidak aktif.',
+      'other':
+          'Panggilan bangun untuk $agent terlepas semasa pelayan tidak aktif.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'Panggilan bangun untuk $agent terlepas semasa pelayan tidak aktif.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Jadual ditetapkan untuk ejen perbualan ini.',
+      'other': 'Jadual ditetapkan untuk $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'Jadual ditetapkan untuk $agent.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'Jadual untuk $agent telah tamat.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Jadual untuk ejen perbualan ini telah tamat.',
+      'other': 'Jadual untuk $agent telah tamat.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Buka jadual';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Ejen perbualan ini meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:',
+      'other':
+          '$agent meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20425,8 +20794,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get workFeedLimitParkCancel => 'Batal';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Keadaan yang diserahkan kepada $agent selepas pemadatan';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Keadaan yang diserahkan kepada ejen perbualan ini selepas pemadatan',
+      'other': 'Keadaan yang diserahkan kepada $agent selepas pemadatan',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20548,17 +20922,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get goalRefusalContractInvalid =>
       'Kontrak matlamat tidak dapat dibaca.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'Tiada ejen dengan nama itu.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Lebih daripada satu ejen mempunyai nama itu. Gunakan idnya.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Penyemak mesti ejen yang lain daripada ejen yang membuat kerja.';
 
   @override
   String get goalRefusalCommandInvalid =>
@@ -20748,60 +21111,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get goalHoldDetailInput => 'Menunggu jawapan dalam perbualan.';
 
   @override
-  String get peerAsksSection => 'Soalan';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'Kepada $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Soalan';
-
-  @override
-  String get peerAskKindConsult => 'Rundingan';
-
-  @override
-  String get peerAskKindReview => 'Kajian';
-
-  @override
-  String get peerAskStatusPending => 'Menunggu';
-
-  @override
-  String get peerAskStatusAnswered => 'Dijawab';
-
-  @override
-  String get peerAskStatusFailed => 'Gagal';
-
-  @override
-  String get peerAskStatusExpired => 'Luput';
-
-  @override
-  String get peerAskStatusCancelled => 'Dibatalkan';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Ditanya $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Tamat pada $time';
-  }
-
-  @override
-  String get peerAskPromised => 'Berjanji akan menjawab';
-
-  @override
-  String get peerAskBackground => 'Di latar belakang';
-
-  @override
-  String get peerAskCancel => 'Batalkan soalan';
-
-  @override
-  String get peerAskAlreadySettled => 'Soalan itu telah selesai.';
-
-  @override
   String get slashHintGoal =>
       'Usaha ke arah matlamat sehingga ia selesai. Bendera: --check, --checker, --fresh, --unattended';
 
@@ -20916,16 +21225,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get improvementKindPolicy => 'Polisi';
 
   @override
-  String get improvementKindAgentNote => 'Nota ejen';
-
-  @override
   String get improvementKindSkillEdit => 'Perubahan kemahiran';
 
   @override
   String get improvementKindSkillNew => 'Kemahiran baharu';
-
-  @override
-  String get improvementScopeAgent => 'Ejen ini';
 
   @override
   String get improvementScopeRepository => 'Repositori ini';
@@ -21136,9 +21439,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'Sunting maksud siap';
-
-  @override
-  String get goalCheckerTitle => 'Siapa yang menyemak matlamat ini';
 
   @override
   String get goalCheckerLabel => 'Penyemak';
@@ -21387,6 +21687,11 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'Ditahan sejak $time: perbualan telah dihentikan. Mesej di sana, atau menyambung semula panggilan bangun yang ditahan, membolehkannya berjalan.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Seterusnya: $times';
   }
@@ -21487,12 +21792,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Pilih perbualan';
-
-  @override
-  String get scheduleAgentLabel => 'Ejen';
-
-  @override
-  String get scheduleAgentHint => 'Pilih siapa yang dibangunkan';
 
   @override
   String get scheduleNoteLabel => 'Setiap larian bermula daripada';
@@ -21616,9 +21915,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get scheduleSectionFacts => 'Butiran';
 
   @override
-  String get scheduleFactAgent => 'Membangunkan';
-
-  @override
   String get scheduleFactConversation => 'Dalam';
 
   @override
@@ -21636,6 +21932,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Cetusan seterusnya';
+
+  @override
+  String get scheduleFactHeld => 'Ditahan';
 
   @override
   String get scheduleFactLast => 'Terakhir dicetus';
@@ -21801,8 +22100,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get improvementsBackToList => 'Semua penambahbaikan';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · dicadangkan oleh $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21930,18 +22229,11 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'Setiap ejen dalam satu perbualan';
+  String get dispatchLimitPerConversation => 'Setiap perbualan';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Jadual aktif atau dijeda yang boleh dimiliki seorang ejen dalam satu perbualan.';
-
-  @override
-  String get dispatchLimitPerAgent => 'Setiap ejen';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Jadual aktif atau dijeda yang boleh dimiliki seorang ejen merentas ruang kerja.';
+      'Jadual aktif atau dijeda yang boleh dimiliki satu perbualan.';
 
   @override
   String get dispatchLimitPerWorkspace => 'Dalam ruang kerja';
@@ -21996,9 +22288,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Matlamat';
-
-  @override
-  String get goalNodeNeedsAgent => 'Pilih ejen yang mengusahakan matlamat ini.';
 
   @override
   String get goalNodeNeedsObjective => 'Tulis objektif.';
@@ -22058,7 +22347,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Larian ini ditahan: orkestrasinya telah mencapai had kosnya.';
+      'Larian ini ditahan: ia telah mencapai had kosnya.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22074,7 +22363,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Naikkan had';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Naikkan had orkestrasi';
+  String get pipelineRunRaiseCapTitle => 'Naikkan had kos larian';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22132,24 +22421,8 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kajian perbualan ini sudah menunggu untuk dijalankan.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Ejen itu bukan ejen dalam ruang kerja ini.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Terlalu banyak panggilan bangun sudah menunggu di sini. Cuba lagi selepas sebahagiannya dijalankan.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Hanya orang yang larian ini bertindak untuk boleh menukarnya.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Had baharu mesti lebih tinggi daripada had semasa dan jumlah yang telah dibelanjakan, dan paling banyak \$1,000.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Seseorang telah menaikkan had dahulu. Semak had baharu dan cuba lagi.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22168,28 +22441,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get workFeedOpenImprovement => 'Buka penambahbaikan';
 
   @override
-  String get peerAskFailNoOutput => 'Ia tamat tanpa jawapan.';
-
-  @override
-  String get peerAskFailRunFailed => 'Lariannya gagal.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'Seseorang menghentikan larian itu.';
-
-  @override
-  String get peerAskFailBudget => 'Lariannya mencapai bajetnya.';
-
-  @override
-  String get peerAskFailSilence => 'Lariannya senyap dan telah dihentikan.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Lariannya berhenti di had penggunaan penyedia.';
-
-  @override
-  String get peerAskFailNotDelivered => 'Soalan itu tidak pernah dihantar.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22205,7 +22456,8 @@ class AppLocalizationsMs extends AppLocalizations {
       'Ini dihantar apabila orang yang larian ini bekerja untuk menyambungkannya. Jika tidak disambung dalam masa 7 hari selepas tetapan semula, ia ditahan untuk orang itu.';
 
   @override
-  String get wakeKindRuleFolded => 'Peristiwa kemudian menggantikannya.';
+  String get wakeKindRuleFolded =>
+      'Peristiwa kemudian bagi pantauan yang sama mengambil tempatnya.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22376,8 +22628,12 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person menjeda jadual untuk $agent.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person menjeda jadual untuk ejen perbualan ini.',
+      'other': '$person menjeda jadual untuk $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22386,10 +22642,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Objektif';
-
-  @override
-  String get planNeedsWrite =>
-      'Meluluskan atau menukar pelan ini memerlukan akses tulis kepada setiap repositori dalam ruang ini. Pentadbir ruang kerja boleh memberikannya.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22423,11 +22675,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Pilih semua pull request';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'Kembali ke versi $version';
-  }
 
   @override
   String get generalSectionWakes => 'Panggilan bangun';
@@ -23046,9 +23293,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23349,11 +23593,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Tambah akaun kedua untuk menyediakan giliran.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$count daripada $total dihidupkan';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

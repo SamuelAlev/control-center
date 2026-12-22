@@ -1,16 +1,13 @@
 /// Level of a goal in the organizational hierarchy
-/// (company → team → agent → task).
+/// (company → objective → task).
 enum OrgGoalLevel {
   /// The company mission — the root of the goal tree.
   company('Company'),
 
-  /// A team objective beneath the company mission.
-  team('Team'),
+  /// An objective beneath the company mission.
+  objective('Objective'),
 
-  /// An individual agent's goal beneath a team objective.
-  agent('Agent'),
-
-  /// A concrete task beneath an agent goal, usually realized by a ticket.
+  /// A concrete task beneath an objective, usually realized by a ticket.
   task('Task');
 
   /// Creates an [OrgGoalLevel] with a display [label].

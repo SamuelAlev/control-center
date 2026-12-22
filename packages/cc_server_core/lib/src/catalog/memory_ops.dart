@@ -1,6 +1,5 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -8,15 +7,22 @@ import 'package:cc_host/cc_host.dart';
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 
 /// Builds the workspace memory ops the catalog spreads: `memory_domain.*`,
-/// `memory_access_grant.*`, `agent_working_memory.*`, `memory_fact.*` and
-/// `memory_policy.*`.
+/// `agent_working_memory.*`, `memory_fact.*` and `memory_policy.*`.
 ///
 /// Every read is scoped to the bound workspace at the repository, and every
-/// write refuses a row whose own workspace is not the session's.
+/// write refuses a row whose own workspace is not the session's. A
+/// conversation's working notes follow its space
+/// ([requireConversationSpace]: read, or write for a change).
 List<RepoOp> buildMemoryOps({
   required MemoryDomainRepository memoryDomainRepository,
-  required MemoryAccessGrantRepository memoryAccessGrantRepository,
   required AgentWorkingMemoryRepository agentWorkingMemoryRepository,
+  required Future<void> Function(
+    String workspaceId,
+    String userId,
+    String conversationId, {
+    bool write,
+  })
+  requireConversationSpace,
   required MemoryFactRepository memoryFactRepository,
   required MemoryPolicyRepository memoryPolicyRepository,
 }) => [
@@ -63,64 +69,19 @@ List<RepoOp> buildMemoryOps({
   ),
 
   RepoOp(
-    name: 'memory_access_grant.getByWorkspace',
+    name: 'agent_working_memory.getByConversation',
     kind: RepoOpKind.read,
+    requiredArgs: ['conversation_id'],
     handler: (ctx) async {
-      final grants = await memoryAccessGrantRepository.getByWorkspace(
+      final conversationId = ctx.args['conversation_id'] as String;
+      await requireConversationSpace(
         ctx.workspaceId!,
+        ctx.userId,
+        conversationId,
       );
-      return {'grants': grants.map(memoryAccessGrantToWire).toList()};
-    },
-  ),
-  RepoOp(
-    name: 'memory_access_grant.upsert',
-    kind: RepoOpKind.mutate,
-    requiredArgs: ['grant'],
-    handler: (ctx) async {
-      final grant = memoryAccessGrantFromWire(
-        (ctx.args['grant'] as Map).cast<String, dynamic>(),
-      );
-      // The grant's own workspace must match the bound session — a client
-      // can't write a grant into a foreign workspace (isolation invariant).
-      if (grant.workspaceId != ctx.workspaceId) {
-        throw const WorkspaceMismatchException(
-          'Memory access grant belongs to a different workspace',
-        );
-      }
-      await memoryAccessGrantRepository.upsert(grant);
-      return {'ok': true};
-    },
-  ),
-  RepoOp(
-    name: 'memory_access_grant.upsertAll',
-    kind: RepoOpKind.mutate,
-    requiredArgs: ['grants'],
-    handler: (ctx) async {
-      final grants = ((ctx.args['grants'] as List?) ?? const [])
-          .whereType<Map<Object?, Object?>>()
-          .map((g) => memoryAccessGrantFromWire(g.cast<String, dynamic>()))
-          .toList();
-      // Every grant must belong to the bound session's workspace — reject the
-      // whole batch on any foreign row (isolation invariant).
-      for (final grant in grants) {
-        if (grant.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Memory access grant belongs to a different workspace',
-          );
-        }
-      }
-      await memoryAccessGrantRepository.upsertAll(grants);
-      return {'ok': true};
-    },
-  ),
-  RepoOp(
-    name: 'agent_working_memory.getByAgent',
-    kind: RepoOpKind.read,
-    requiredArgs: ['agent_id'],
-    handler: (ctx) async {
-      final memory = await agentWorkingMemoryRepository.getByAgent(
+      final memory = await agentWorkingMemoryRepository.getByConversation(
         ctx.workspaceId!,
-        ctx.args['agent_id'] as String,
+        conversationId,
       );
       return {
         'memory': memory == null ? null : agentWorkingMemoryToWire(memory),
@@ -142,6 +103,13 @@ List<RepoOp> buildMemoryOps({
           'Agent working memory belongs to a different workspace',
         );
       }
+      // The notes are their conversation's: its space's write gate.
+      await requireConversationSpace(
+        ctx.workspaceId!,
+        ctx.userId,
+        memory.conversationId,
+        write: true,
+      );
       await agentWorkingMemoryRepository.upsert(memory);
       return {'ok': true};
     },
@@ -180,18 +148,6 @@ List<RepoOp> buildMemoryOps({
       final facts = await memoryFactRepository.getActiveByTopic(
         ctx.workspaceId!,
         ctx.args['topic'] as String,
-      );
-      return {'facts': facts.map(memoryFactToWire).toList()};
-    },
-  ),
-  RepoOp(
-    name: 'memory_fact.getByAuthor',
-    kind: RepoOpKind.read,
-    requiredArgs: ['agent_id'],
-    handler: (ctx) async {
-      final facts = await memoryFactRepository.getByAuthor(
-        ctx.workspaceId!,
-        ctx.args['agent_id'] as String,
       );
       return {'facts': facts.map(memoryFactToWire).toList()};
     },

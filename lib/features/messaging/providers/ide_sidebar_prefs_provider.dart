@@ -26,6 +26,10 @@ enum IdeSidebarView {
 
   /// Conversation-scoped artifacts (tables, charts, views).
   artifacts,
+
+  /// The space's memory: what every run in the space reads before it starts,
+  /// with its attached tickets and documents.
+  memory,
 }
 
 /// Which sidebar views own a cell in the icon strip.

@@ -2,7 +2,7 @@
 title: CLI de cc_server y copias de seguridad
 description: Flags de la CLI, variables de entorno, subcomandos, códigos de salida, estructura del directorio de datos, formato de las instantáneas de copia de seguridad, validación y rutas de transferencia.
 slug: es-ES/manual/referencia/cc-server-cli
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 Los flags de la CLI tienen prioridad sobre las variables de entorno, que a su vez tienen prioridad sobre `.env`, que tiene prioridad sobre los valores predeterminados. **Los flags desconocidos se ignoran en silencio** (salvo los valores `--code-mode-*` no válidos, que terminan con código `78`).
@@ -54,11 +54,11 @@ Los secretos marcados como **solo `.env`** provocan la salida con código `78` s
 Valores predeterminados: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Se mantiene con permisos `0700`.
 
 - **Núcleo:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **Por espacio de trabajo (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(se reconstruye)*, `cache.db` *(se reconstruye)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **Por espacio de trabajo (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(se reconstruye)*, `cache.db` *(se reconstruye)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## Copia de seguridad, exportación e importación
 
-Todas las copias de seguridad usan `VACUUM INTO` de SQLite en vivo y contienen **solo bases de datos, sin cifrar** (nunca `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` ni `meetings/`).
+Todas las copias de seguridad usan `VACUUM INTO` de SQLite en vivo y contienen **solo bases de datos, sin cifrar** (nunca `secrets.json`, `blobs/`, `skills/`, `chat_credentials/` ni `meetings/`).
 
 | Artefacto | Ruta | Operaciones (solo escritorio y web; el teléfono está bloqueado) |
 | --- | --- | --- |

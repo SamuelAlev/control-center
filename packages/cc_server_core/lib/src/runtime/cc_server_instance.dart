@@ -131,11 +131,6 @@ class CcServer {
   /// server can run without a public URL). Cancelled on [shutdown].
   Timer? _ticketSyncPullTimer;
 
-  /// Periodic runtime-state GC sweep (PRD 09): reaps agent runtime-state rows
-  /// stale past the 7-day threshold across all workspaces. Cancelled on
-  /// [shutdown].
-  Timer? _runtimeStateGcSweepTimer;
-
   /// Picks up `paired_devices` rows written by another process (`cc_server
   /// pair` against a live data dir), which drift's in-process update
   /// notifications cannot see. Disposed on [shutdown].
@@ -386,7 +381,6 @@ class CcServer {
       _afterReady?.cancel();
       unawaited(_embeddingBackfill?.cancel());
       _newsfeedRefreshTimer?.cancel();
-      _runtimeStateGcSweepTimer?.cancel();
       _fleetReapTimer?.cancel();
       _ticketSyncPullTimer?.cancel();
       _openPrPoller?.dispose();

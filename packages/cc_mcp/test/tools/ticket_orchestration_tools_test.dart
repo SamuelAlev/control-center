@@ -31,7 +31,7 @@ void main() {
   });
 
   test('missing workspace_id is refused', () async {
-    final result = await tool.run({'ticket_id': 't1', 'agent_id': 'agent-a'});
+    final result = await tool.run({'ticket_id': 't1', 'user_id': 'alice'});
     expect(result.isError, isTrue);
     expect(result.content.first.text, contains('workspace_id'));
   });
@@ -48,10 +48,10 @@ void main() {
     final result = await tool.run({
       'workspace_id': 'ws-1',
       'ticket_id': 't1',
-      'agent_id': 'agent-a',
+      'user_id': 'alice',
     });
     expect(result.isError, isFalse);
-    expect(tickets.store['t1']!.assignedAgentId, 'agent-a');
+    expect(tickets.store['t1']!.assignedUserId, 'alice');
     final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
     expect(body['status'], 'assigned');
   });
@@ -68,11 +68,7 @@ void main() {
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
     );
-    final args = {
-      'workspace_id': 'ws-1',
-      'ticket_id': 't1',
-      'team_id': 'team-1',
-    };
+    final args = {'workspace_id': 'ws-1', 'ticket_id': 't1', 'user_id': 'bob'};
     final fromRun = await tool.callScoped(
       args,
       const McpCallContext(
@@ -85,7 +81,7 @@ void main() {
       ),
     );
     expect(fromRun.isError, isFalse);
-    expect(tickets.store['t1']!.assignedTeamId, 'team-1');
+    expect(tickets.store['t1']!.assignedUserId, 'bob');
     // Headers the caller wrote prove no run.
     await tool.callScoped(
       args,
@@ -112,11 +108,11 @@ void main() {
       eventBus: DomainEventBus(),
     );
     final cases = <(McpTool, Map<String, dynamic>)>[
-      (AssignTicketTool(service: service), {'agent_id': 'agent-a'}),
-      (ReassignTicketTool(service: service), {'agent_id': 'agent-b'}),
+      (AssignTicketTool(service: service), {'user_id': 'alice'}),
+      (ReassignTicketTool(service: service), {'user_id': 'bob'}),
       (
         AddTicketCollaboratorTool(service: service, rebac: _rebac()),
-        {'agent_id': 'agent-c'},
+        {'user_id': 'carol'},
       ),
       (TicketPrLinkTool(service: service), {'pr_external_id': 'pr-1'}),
       (
@@ -158,27 +154,27 @@ void main() {
       );
     });
 
-    test('seats an agent of the workspace', () async {
+    test('invites a member of the workspace', () async {
       final result = await add.run({
         'workspace_id': 'ws-1',
         'ticket_id': 't1',
-        'agent_id': 'agent-c',
+        'user_id': 'carol',
         'role': 'reviewer',
       });
       expect(result.isError, isFalse);
-      expect(tickets.collaborators.map((c) => (c.principalId, c.role)), [
-        ('agent-c', TicketCollaboratorRole.reviewer),
+      expect(tickets.collaborators.map((c) => (c.userId, c.role)), [
+        ('carol', TicketCollaboratorRole.reviewer),
       ]);
     });
 
-    test('refuses an agent that is not in the workspace', () async {
+    test('refuses a person who is not in the workspace', () async {
       final result = await add.run({
         'workspace_id': 'ws-1',
         'ticket_id': 't1',
-        'agent_id': 'agent-elsewhere',
+        'user_id': 'mallory',
       });
       expect(result.isError, isTrue);
-      expect(result.content.first.text, contains('not an agent'));
+      expect(result.content.first.text, contains('not a member'));
       expect(tickets.collaborators, isEmpty);
     });
 
@@ -186,7 +182,7 @@ void main() {
       final result = await add.run({
         'workspace_id': 'ws-1',
         'ticket_id': 't1',
-        'agent_id': 'agent-c',
+        'user_id': 'carol',
         'role': 'owner',
       });
       expect(result.isError, isTrue);
@@ -195,8 +191,8 @@ void main() {
   });
 }
 
-/// A real engine over no tuples, whose workspace `ws-1` has the one agent
-/// `agent-c`.
+/// A real engine over no tuples, whose workspace `ws-1` has the one member
+/// `carol`.
 RebacEngine _rebac() =>
     RebacEngine(repository: _NoTuples(), membership: _Members());
 
@@ -207,13 +203,10 @@ class _Members implements RebacMembershipLookup {
     RebacSubject principal,
   ) async =>
       workspaceId == 'ws-1' &&
-          principal.type == 'agent' &&
-          principal.id == 'agent-c'
+          principal.type == 'user' &&
+          principal.id == 'carol'
       ? WorkspaceRole.member
       : null;
-
-  @override
-  Future<String?> agentRole(String workspaceId, String agentId) async => null;
 }
 
 class _NoTuples implements RebacRepository {

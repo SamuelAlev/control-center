@@ -145,7 +145,6 @@ class _ActiveRuns implements AgentRunLogRepository {
     for (final id in ids)
       AgentRunLog(
         id: id,
-        agentId: 'agent-1',
         workspaceId: workspaceId,
         conversationId: conversationId,
         startedAt: DateTime.utc(2026, 8, 29),

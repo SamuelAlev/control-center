@@ -94,8 +94,8 @@ sealed class TaskLifecycleEvent implements DomainEvent {
   /// `null` rather than omit the argument, which is what let sites drift.
   String? get workspaceId;
 
-  /// The dispatched agent, if known.
-  String? get agentId;
+  /// The conversation of the dispatched agent, if known.
+  String? get conversationId;
 
   /// Monotonic sequence within the task.
   int get seq;
@@ -107,7 +107,7 @@ sealed class TaskLifecycleEvent implements DomainEvent {
   Map<String, dynamic> toWire() => {
     'task_id': taskId,
     if (workspaceId != null) 'workspace_id': workspaceId,
-    if (agentId != null) 'agent_id': agentId,
+    if (conversationId != null) 'conversation_id': conversationId,
     'seq': seq,
     'phase': phase.wire,
     'occurred_at': occurredAt.toIso8601String(),
@@ -121,7 +121,7 @@ class TaskDispatched extends TaskLifecycleEvent {
     required this.taskId,
     required this.seq,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
   @override
@@ -131,7 +131,7 @@ class TaskDispatched extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -145,7 +145,7 @@ class TaskRunning extends TaskLifecycleEvent {
     required this.taskId,
     required this.seq,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
   @override
@@ -155,7 +155,7 @@ class TaskRunning extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -171,7 +171,7 @@ class TaskWaitingLocalDirectory extends TaskLifecycleEvent {
     required this.lockedPath,
     this.holderTaskId,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
 
@@ -188,7 +188,7 @@ class TaskWaitingLocalDirectory extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -210,7 +210,7 @@ class TaskProgress extends TaskLifecycleEvent {
     required this.seq,
     this.note,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
 
@@ -224,7 +224,7 @@ class TaskProgress extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -245,7 +245,7 @@ class TaskCompleted extends TaskLifecycleEvent {
     required this.seq,
     this.summary,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
 
@@ -259,7 +259,7 @@ class TaskCompleted extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -280,7 +280,7 @@ class TaskFailed extends TaskLifecycleEvent {
     required this.seq,
     required this.errorMessage,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
 
@@ -294,7 +294,7 @@ class TaskFailed extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -314,7 +314,7 @@ class TaskCancelled extends TaskLifecycleEvent {
     required this.taskId,
     required this.seq,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
   @override
@@ -324,7 +324,7 @@ class TaskCancelled extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
   @override
@@ -341,7 +341,7 @@ class TaskMessage extends TaskLifecycleEvent {
     required this.messageType,
     required this.content,
     required this.workspaceId,
-    this.agentId,
+    this.conversationId,
     required this.occurredAt,
   });
 
@@ -358,7 +358,7 @@ class TaskMessage extends TaskLifecycleEvent {
   @override
   final String? workspaceId;
   @override
-  final String? agentId;
+  final String? conversationId;
   @override
   final DateTime occurredAt;
 

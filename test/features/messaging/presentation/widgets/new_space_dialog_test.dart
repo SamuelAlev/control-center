@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
@@ -7,7 +6,6 @@ import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/spaces_list_area_menu.dart';
@@ -35,8 +33,7 @@ class _Messaging implements MessagingPort {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -144,9 +141,6 @@ Future<List<List<Object>>> _pumpSidebar(
         workspaceVisibleSpacesProvider('ws-1').overrideWithValue(const []),
         appPreferencesProvider.overrideWithValue(AppPreferences.inMemory()),
         workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-        workspaceAgentsProvider(
-          'ws-1',
-        ).overrideWith((ref) => Stream.value(const <Agent>[])),
         reposForWorkspaceProvider(
           'ws-1',
         ).overrideWith((ref) => Stream.value(const <Repo>[])),
@@ -280,7 +274,7 @@ void main() {
 
   // Regression: the handler awaited `ref.read(...future)` on providers nothing
   // else watched; Riverpod paused them, so the dialog never opened.
-  testWidgets('sidebar + opens the dialog when nothing else watches agents', (
+  testWidgets('sidebar + opens the dialog when nothing else watches its providers', (
     tester,
   ) async {
     final router = GoRouter(
@@ -315,9 +309,6 @@ void main() {
           workspaceVisibleSpacesProvider('ws-1').overrideWithValue(const []),
           appPreferencesProvider.overrideWithValue(AppPreferences.inMemory()),
           workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          workspaceAgentsProvider(
-            'ws-1',
-          ).overrideWith((ref) => Stream.value(const <Agent>[])),
           reposForWorkspaceProvider(
             'ws-1',
           ).overrideWith((ref) => Stream.value(const <Repo>[])),

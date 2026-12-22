@@ -2,7 +2,7 @@
 title: Sikkerhetskopier og gjenopprett
 description: Ta live-øyeblikksbilder av installasjonen, planlegg sikkerhetskopier av arbeidsområder, flytt arbeidsområder mellom servere og synkroniser kopier utenfor verten.
 slug: nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Administrer øyeblikksbilder og overføringer under **Innstillinger → Server → Vedlikehold → Sikkerhetskopi og gjenoppretting** (skrivebords- eller webappen; ikke tilgjengelig på telefoner). Oppsett, grenser og valideringsregler for øyeblikksbilder finner du i [cc_server CLI og sikkerhetskopireferansen](/nb-NO/handbok/referanse/cc-server-cli/#sikkerhetskopi-eksport-og-import).
@@ -12,7 +12,7 @@ Administrer øyeblikksbilder og overføringer under **Innstillinger → Server �
 - **Gjenoppretting av arbeidsområde, fra hvilken som helst kilde:** serverens eier, som også må eie det arbeidsområdet.
 
 :::caution[Bare databaser, ukryptert]
-Sikkerhetskopier inneholder bare SQLite-databaser — **ikke** `secrets.json` (paringsnøkler, leverandørinnlogginger, SSO, webhooks), innlimte bilder (`blobs/`), `chat_credentials/`, `skills/`, `agents/` eller `meetings/`. Oppbevar kopier privat, og kopier disse mappene separat hvis du gjenoppbygger en vert.
+Sikkerhetskopier inneholder bare SQLite-databaser — **ikke** `secrets.json` (paringsnøkler, leverandørinnlogginger, SSO, webhooks), innlimte bilder (`blobs/`), `chat_credentials/`, `skills/` eller `meetings/`. Oppbevar kopier privat, og kopier disse mappene separat hvis du gjenoppbygger en vert.
 :::
 
 ## Ta øyeblikksbilder og planlegg sikkerhetskopier

@@ -31,8 +31,7 @@ extension _ClaudeAccountCredentials on DispatchSession {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
-        agentName: agentName,
+        agentName: agentLabel,
       ),
       // The credential lands as a FILE in the account directory — written
       // directly by the CLI off macOS or by an in-sandbox refresh, and mirrored
@@ -109,8 +108,7 @@ extension _ClaudeAccountCredentials on DispatchSession {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
-        agentName: agentName,
+        agentName: agentLabel,
       ),
       // Re-mirror first. On macOS the login lands in the Keychain and the
       // file the sandbox can read is only a copy; without the sync the probe

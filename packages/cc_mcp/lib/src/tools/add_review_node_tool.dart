@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -18,22 +17,12 @@ import 'package:uuid/uuid.dart';
 class AddReviewNodeTool extends McpTool {
   /// Creates a new [AddReviewNodeTool].
   ///
-  /// [_runLogs] resolves which conversation the finding is filed into — see
-  /// [run]. Null keeps the pre-thread behavior (the space's standing
-  /// conversation), which is what the tool did before reviewers had streams of
-  /// their own.
-  ///
   /// [_anchors] checks `file_path` and the lines against the space's
   /// checkout before the finding is stored.
-  AddReviewNodeTool({
-    required this._repository,
-    required this._anchors,
-    this._runLogs,
-  });
+  AddReviewNodeTool({required this._repository, required this._anchors});
 
   final MessagingRepository _repository;
   final ReviewAnchorPort _anchors;
-  final AgentRunLogRepository? _runLogs;
 
   @override
   String get name => 'add_review_node';
@@ -68,7 +57,9 @@ class AddReviewNodeTool extends McpTool {
       'space_id': {'type': 'string', 'description': 'The review space ID.'},
       'sender_id': {
         'type': 'string',
-        'description': 'The agent ID adding this finding.',
+        'description':
+            'Set by Control Center to your handle; any value you pass is '
+            'replaced.',
       },
       McpCallScope.callerConversationKey: callerConversationProperty,
       'node_type': {
@@ -450,15 +441,9 @@ class AddReviewNodeTool extends McpTool {
     // left each reviewer's own thread showing its narration with none of the findings it was
     // narrating — the operator watching the "Architect review" tab saw the architect say
     // "filed 14 findings" and no findings.
-    // The calling run's own conversation when it proved one. The lookup by
-    // agent is only a guess at it: a reviewer on two pull requests at once
-    // has two active runs, and the most recent is not necessarily this one.
-    final conversationId =
-        callerConversationOf(arguments) ??
-        await _reviewerConversation(
-          workspaceId: rawWorkspaceId,
-          agentId: senderId,
-        );
+    // The calling run's own conversation, from its attested scope; without
+    // one the repository files it in the space's standing conversation.
+    final conversationId = callerConversationOf(arguments);
     await _repository.sendMessage(
       workspaceId: rawWorkspaceId,
       spaceId: spaceId,
@@ -519,37 +504,5 @@ class AddReviewNodeTool extends McpTool {
     }
     final trimmed = raw.trim();
     return trimmed.isEmpty ? null : trimmed;
-  }
-
-  /// The conversation the calling agent's active run is working in, or null to
-  /// let the repository fall back to the space's standing conversation.
-  ///
-  /// Never throws: a finding is the expensive part of a review pass, and losing
-  /// one because a bookkeeping lookup failed would be a far worse trade than
-  /// filing it in the room's main stream.
-  Future<String?> _reviewerConversation({
-    required String workspaceId,
-    required String agentId,
-  }) async {
-    final runLogs = _runLogs;
-    if (runLogs == null) {
-      return null;
-    }
-    try {
-      final run = await runLogs.activeRunForAgent(workspaceId, agentId);
-      // The workspace check is the same one the artifact path makes: the run
-      // decides the destination, so a run from another workspace must not.
-      if (run == null || run.workspaceId != workspaceId) {
-        return null;
-      }
-      // No aliasing — a conversation id is always its own uuid, so a run that
-      // recorded only a space names no conversation to write into.
-      final conversationId = run.conversationId;
-      return (conversationId == null || conversationId.isEmpty)
-          ? null
-          : conversationId;
-    } on Object catch (_) {
-      return null;
-    }
   }
 }

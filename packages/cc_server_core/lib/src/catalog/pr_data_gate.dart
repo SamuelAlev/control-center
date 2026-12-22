@@ -44,9 +44,8 @@ abstract interface class SpaceReadGate {
   Future<List<String>> exposedBy(String workspaceId, String? spaceId);
 
   /// The spaces of [workspaceId] a caller with no person behind it may not
-  /// read: those agent [agentId] holds no grant on, or, when the agent is
-  /// unknown too, every space that is not open to all members.
-  Future<Set<String>> hiddenFromAgent(String workspaceId, String? agentId);
+  /// read: every space that is not open to all members.
+  Future<Set<String>> hiddenFromBot(String workspaceId);
 }
 
 /// What of a workspace's PR-derived data one person may see.
@@ -240,10 +239,9 @@ class PrDataGate {
   }
 
   /// The spaces of [workspaceId] withheld from a run nobody is accountable
-  /// for ([SpaceReadGate.hiddenFromAgent]).
-  Future<Set<String>> hiddenFromAgent(String workspaceId, String? agentId) =>
-      _spaceRead?.hiddenFromAgent(workspaceId, agentId) ??
-      Future.value(const <String>{});
+  /// for ([SpaceReadGate.hiddenFromBot]).
+  Future<Set<String>> hiddenFromBot(String workspaceId) =>
+      _spaceRead?.hiddenFromBot(workspaceId) ?? Future.value(const <String>{});
 
   /// Every review space of [workspaceId] (what an unidentified caller is
   /// refused).
@@ -707,7 +705,7 @@ class AgentSpaceVisibility {
     if (runs.isEmpty) {
       return {
         ...await _gate.reviewSpaceIds(workspaceId),
-        ...await _gate.hiddenFromAgent(workspaceId, null),
+        ...await _gate.hiddenFromBot(workspaceId),
       };
     }
     final hidden = <String>{};
@@ -716,17 +714,14 @@ class AgentSpaceVisibility {
         hidden.addAll(await _gate.hiddenSpaces(workspaceId, person));
       }
     }
-    // A run nobody is accountable for (a schedule, a wake) reads as its
-    // agent: the space it runs in, and what that agent was seated in or every
-    // member may open. Never someone's private space it has no grant on.
+    // A run nobody is accountable for (a schedule, a wake) reads the space
+    // it runs in and what every member may open. Never someone's private
+    // space.
     for (final run in runs) {
       if (run.grant.actingUserId != null) {
         continue;
       }
-      final withheld = await _gate.hiddenFromAgent(
-        workspaceId,
-        run.grant.agentId,
-      );
+      final withheld = await _gate.hiddenFromBot(workspaceId);
       hidden.addAll(withheld.where((id) => id != run.grant.spaceId));
     }
     return hidden;

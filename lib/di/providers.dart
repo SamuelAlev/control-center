@@ -21,7 +21,6 @@ import 'package:cc_domain/core/domain/ports/run_transcript_relay_port.dart';
 import 'package:cc_domain/core/domain/ports/schema_validator_port.dart';
 import 'package:cc_domain/core/domain/ports/server_notice_feed.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_reader.dart';
 import 'package:cc_domain/core/domain/repositories/commit_signing_key_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
@@ -29,7 +28,9 @@ import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/services/json_schema_validator.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_path_issue.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_lookup_port.dart';
 import 'package:cc_domain/features/connect/domain/repositories/workspace_connect_repository.dart';
@@ -40,16 +41,20 @@ import 'package:cc_domain/features/meetings/domain/repositories/meeting_reposito
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_audio_capture_port.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_recording_control_port.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/voice_input_processing.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
+import 'package:cc_domain/features/memory/domain/repositories/space_memory_client_repository.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_summaries_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_turn_relay_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_read_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/space_checker_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_folder_client_repository.dart';
 import 'package:cc_domain/features/model_routing/domain/services/model_catalog_service.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
@@ -89,16 +94,18 @@ final schemaValidatorProvider = Provider<SchemaValidatorPort>((ref) {
 // identically on desktop and web. `cc_server` owns the database and all
 // execution; the client never reaches a DAO/repository implementation directly.
 
-/// Provides the [AgentRepository] the UI reads through.
-final agentRepositoryProvider = Provider<AgentRepository>((ref) {
-  return RpcAgentRepository(ref.watch(rpcClientProvider));
-});
-
 /// Provides the run-log reads the UI renders ([AgentRunLogReader]); every
 /// run-log write is the server's own.
 final agentRunLogRepositoryProvider = Provider<AgentRunLogReader>((ref) {
   return RpcAgentRunLogRepository(ref.watch(rpcClientProvider));
 });
+
+/// Host-side run-log operations beyond the [AgentRunLogReader] contract:
+/// reading a run's raw NDJSON log (it lives in the SERVER's data directory)
+/// and stopping a run.
+final remoteAgentRunLogOpsProvider = Provider<RemoteAgentRunLogRepository>(
+  (ref) => RemoteAgentRunLogRepository(ref.watch(rpcClientProvider)),
+);
 
 /// Provides the [RunTranscriptRelayPort] — one run's activity relay
 /// (`agent_run_log.watchRunTranscript`), which a subagent's activity tab
@@ -109,19 +116,12 @@ final runTranscriptRelayPortProvider = Provider<RunTranscriptRelayPort>((ref) {
 });
 
 /// Provides the durable-goal (`AgentGoalRun`, `/goal` + `/loop`) read/control
-/// surface — the `agentGoalRuns.*` ops. Standalone like
-/// [agentPresenceReaderProvider]: the domain port is the host supervisor's,
-/// so the concrete adapter type is what consumers bind to.
+/// surface — the `agentGoalRuns.*` ops. The domain port is the host
+/// supervisor's, so the concrete adapter type is what consumers bind to.
 final agentGoalRunRepositoryProvider = Provider<RpcAgentGoalRunRepository>((
   ref,
 ) {
   return RpcAgentGoalRunRepository(ref.watch(rpcClientProvider));
-});
-
-/// Reads computed agent presence (availability × workload) over RPC, keyed by
-/// agent id — the `agent_presence.forWorkspace` op (PRD 09).
-final agentPresenceReaderProvider = Provider<RpcAgentPresenceReader>((ref) {
-  return RpcAgentPresenceReader(ref.watch(rpcClientProvider));
 });
 
 /// Provides the per-conversation [TodoRepository] the UI reads and mutates
@@ -243,6 +243,95 @@ final conversationRepositoryProvider = Provider<ConversationRepository>((ref) {
   return RpcConversationRepository(ref.watch(rpcClientProvider));
 });
 
+/// A person's actions on a child conversation: stop its run
+/// (`conversation.stopChildRun`) and close it (`conversation.closeChild`).
+final childConversationActionsProvider = Provider<RpcChildConversationActions>(
+  (ref) => RpcChildConversationActions(ref.watch(rpcClientProvider)),
+);
+
+/// A Plan-mode conversation's plans: the live plan and the person's
+/// decision on it (`messaging.planById`, `messaging.approvePlan`,
+/// `messaging.rejectPlan`).
+final planRepositoryProvider = Provider<RpcPlanRepository>(
+  (ref) => RpcPlanRepository(ref.watch(rpcClientProvider)),
+);
+
+/// Raises a held pipeline run's cost cap (`pipeline_run.raiseCap`).
+final pipelineCapProvider = Provider<RpcPipelineCap>(
+  (ref) => RpcPipelineCap(ref.watch(rpcClientProvider)),
+);
+
+/// The model and effort a space's checker runs on (`checker.get` /
+/// `checker.setForSpace`).
+final spaceCheckerRepositoryProvider = Provider<SpaceCheckerRepository>((ref) {
+  return RpcSpaceCheckerRepository(ref.watch(rpcClientProvider));
+});
+
+/// A space's autonomy level (`autonomy.watchForSpace` /
+/// `autonomy.setForSpace`).
+final spaceAutonomyRepositoryProvider = Provider<RpcSpaceAutonomyRepository>((
+  ref,
+) {
+  return RpcSpaceAutonomyRepository(ref.watch(rpcClientProvider));
+});
+
+/// The workspace budget: its monthly limit and this month's spend
+/// (`budget.*`).
+final workspaceBudgetRepositoryProvider =
+    Provider<RpcWorkspaceBudgetRepository>((ref) {
+      return RpcWorkspaceBudgetRepository(ref.watch(rpcClientProvider));
+    });
+
+/// The run history a page at a time (`agent_run_log.page`), as run logs.
+final agentRunLogPagerProvider = Provider<RpcAgentRunLogRepository>((ref) {
+  return RpcAgentRunLogRepository(ref.watch(rpcClientProvider));
+});
+
+/// A space's memory: its text and attachments (`spaceMemory.*`).
+final spaceMemoryRepositoryProvider = Provider<SpaceMemoryClientRepository>((
+  ref,
+) {
+  return RpcSpaceMemoryRepository(ref.watch(rpcClientProvider));
+});
+
+/// Writes a conversation's run settings (`conversation.setRunSettings`),
+/// answering whether the pick also became the workspace's default.
+typedef ConversationRunSettingsWrite =
+    Future<bool> Function({
+      required String workspaceId,
+      required String conversationId,
+      required RunSettings? runSettings,
+    });
+
+/// The person's model choice for a conversation, written to the server
+/// ([ConversationRunSettingsWrite]).
+final conversationRunSettingsWriteProvider =
+    Provider<ConversationRunSettingsWrite>(
+      (ref) => RpcConversationRepository(
+        ref.watch(rpcClientProvider),
+      ).setRunSettingsReportingDefault,
+    );
+
+/// Creates a root conversation (`conversation.create`), answering whether
+/// its run settings also became the workspace's default.
+typedef ConversationCreate =
+    Future<({Conversation conversation, bool workspaceDefaultSet})> Function({
+      required String workspaceId,
+      required String spaceId,
+      required String title,
+      required Mode mode,
+      required RunSettings? runSettings,
+      String? anchorMessageId,
+    });
+
+/// A person's new conversation, created on the server
+/// ([ConversationCreate]).
+final conversationCreateProvider = Provider<ConversationCreate>(
+  (ref) => RpcConversationRepository(
+    ref.watch(rpcClientProvider),
+  ).createReportingDefault,
+);
+
 /// Provides the [ConversationTitlePort] — title suggestions on the
 /// workspace's content synthesizer (`conversation.suggestTitle`) and the live
 /// "title being generated" flags (`conversation.watchTitleGenerating`).
@@ -299,7 +388,7 @@ final voiceProfileRepositoryProvider = Provider<VoiceProfileRepository>((ref) {
 // one that has the filesystem, processes, adapters and sandbox, never this
 // client's.
 
-/// The workspace on-disk layout (agents/skills/conversation dirs) on the
+/// The workspace on-disk layout (skills and conversation dirs) on the
 /// SERVER's machine: server-side paths are opaque tokens handed back to other
 /// `fs.*` ops.
 final workspaceFilesystemPortProvider = Provider<WorkspaceFilesystemPort>(
@@ -321,6 +410,19 @@ final adapterRepositoryProvider = Provider<AdapterRepository>(
 /// (`acp.listModels`).
 final acpModelRepositoryProvider = Provider<AcpModelRepository>(
   (ref) => RpcAcpModelRepository(ref.watch(rpcClientProvider)),
+);
+
+/// The models a workspace's runs can be started on, lane by lane, with their
+/// effort levels (`runModels.list`): the composer's model dialog, the Agent
+/// node and Settings → Models pick from it.
+final runModelsRepositoryProvider = Provider<RpcRunModelsRepository>(
+  (ref) => RpcRunModelsRepository(ref.watch(rpcClientProvider)),
+);
+
+/// The skills the repositories linked to a workspace ship
+/// (`skills.repoSkillsForWorkspace`).
+final repoSkillsRepositoryProvider = Provider<RpcRepoSkillsRepository>(
+  (ref) => RpcRepoSkillsRepository(ref.watch(rpcClientProvider)),
 );
 
 /// The [ModelCatalogService] (PRD 05). The host fetches models.dev and caches
@@ -379,11 +481,12 @@ final dictationControlProvider = Provider<DictationControlPort>(
   (ref) => RpcDictationControl(ref.watch(rpcClientProvider)),
 );
 
-/// A factory for a fresh [MeetingAudioCapturePort] per recording. On web this
-/// builds a browser `WebAudioCapture`; on desktop it throws (the native
-/// recorder captures itself and never reads this).
+/// A factory for a fresh [MeetingAudioCapturePort] per recording, treating
+/// the microphone as the given input profile asks. On web this builds a
+/// browser `WebAudioCapture`; on desktop it throws (the native recorder
+/// captures itself and never reads this).
 final meetingAudioCaptureFactoryProvider =
-    Provider<MeetingAudioCapturePort Function()>(
+    Provider<MeetingAudioCapturePort Function(VoiceInputProcessing processing)>(
       buildMeetingAudioCaptureFactory,
     );
 

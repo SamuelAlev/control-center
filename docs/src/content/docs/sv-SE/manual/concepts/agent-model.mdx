@@ -1,59 +1,70 @@
 ---
 title: Hur agenter fungerar
-description: Vad som ingår i en agent, vad som händer från ditt meddelande till en färdig körning, hur konversationslägen fungerar och hur historiken komprimeras och grenas.
+description: Vem som kör i en konversation, vad som händer från ditt meddelande till den färdiga körningen, hur konversationslägen fungerar och hur historiken komprimeras och grenas.
 slug: sv-SE/handbok/koncept/agentmodell
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-En **agent** är en namngiven AI-medarbetare inom en arbetsyta, med instruktioner, skills, en **adapter** (körmotorn) och en **modell**. Agenter har inga separata behörighetsväxlar — [räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) styr varje åtgärd i alla adaptrar.
+En **agent** är en modell i arbete i en konversation. Vad den får göra kommer från [skyddsregler](/sv-SE/handbok/koncept/sandlada-och-sakerhet/), vad den vet kommer från konversationen, ytans minne och arbetsytans minne, och hur den tänker kommer från konversationens **modell** och **insats**.
 
-## De två adaptrarna
+## Vem kör i en konversation
 
-| Adapter | Tillämpar |
+En konversation har **en agent**. Varje meddelande som en person skriver i en konversation går till den konversationens agent; konversationen är hela identiteten för vem som kör. Ytor, ärenden och `@`-omnämnanden berör bara personer.
+
+| Körning | Vad den gör | Körs på |
+| --- | --- | --- |
+| Konversationens **agent** | Svarar dig, arbetar med uppgiften och startar delsamtal när den blir ombedd | Konversationens modell och insats, annars arbetsytans standard |
+| Agenten i ett **delsamtal** | Ett samtal som en annan konversations agent startade för en del av en uppgift; den rapporterar tillbaka när den är klar med arbete som dess förälder gav den | Modellen som föräldern angav, annars förälderns |
+| **Granskaren** | Granskar ett måls påstående eller agentens arbete, skrivskyddat, med ny historik, i den konversation den granskar | Målets granskare, annars ytans (satt under **Hantera deltagare**), annars konversationens modell |
+
+Se [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/) och [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/).
+
+## De två körbanorna
+
+| Körbana | Tillämpar |
 | --- | --- |
 | **Control Center (built-in)** | Allt: verktygsytan filtrerad efter läge, pausa/återuppta/ta över, slutförandekontrakt, kodläge och varje räcke |
 | **Claude Code** (`claude` CLI) | Tillhandahållna MCP-verktyg samt skal-, skriv- och webbkrokar genom räcken. Läsverktyg kringgår krokar (begränsas enbart av operativsystemets sandlåda). Skickas med `--dangerously-skip-permissions` så att icke-interaktiva körningar inte hänger sig |
 
-Agenter utan angiven adapter faller tillbaka till **Control Center (built-in)** (som använder Anthropics standardmodell tills den konfigureras).
+En körning vars konversation och arbetsyta inte anger någon modell vägras, och skickas aldrig till en standardleverantör.
 
-### Reposcopade skills
+### Skills för arbetsyta och repositorium
 
-Förutom skills som installerats i arbetsytan kan ett repositorium ha egna under `.agents/skills/`, `.claude/skills/` eller `.opencode/skills/`. En agent bär bara det aktiva repositoriets skills (och byter när den *skriver* under en annan `repos/<name>/`). Anropa valfri repo-skill manuellt med `/skill:<repo>:<name>`.
+En **skill** är antingen gemensam för hela arbetsytan (installerad under **Inställningar → Arbetsyta → Färdigheter**) eller ligger i ett repositorium under `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. En körning bär arbetsytans skills och skills från de repositorier som är utcheckade i dess yta. En pipelines Agent-nod eller ett delsamtal kan begränsa arbetsytans skills till en lista. Anropa en manuellt med `/skill:<name>` eller `/skill:<repo>:<name>`.
 
 ## Från meddelande till färdig körning (livscykel för dispatch)
 
-All agentkörning sker på `cc_server` — klienterna skickar bara åtgärder och tar emot händelser i retur:
+All agentkörning sker på `cc_server`; klienterna skickar bara åtgärder och tar emot händelser i retur:
 
-1. **Prompt-sammansättning:** lager för agentens identitet, verktygskatalogen, systemprompten, persona/teambrief/skills, lägeskontraktet, väckningskontexten, minnesinledningen och den aktuella konversationens senaste historik (begränsad till 50 000 tecken; granska med `/context`).
+1. **Promptsammansättning:** verktygskatalogen, systemprompten, lägeskontraktet, skills, väckningskontexten, ytans minne, minnesinledningen och den aktuella konversationens senaste historik (begränsad till 50 000 tecken; granska med `/context`). Text från andra agenter, väckningar och minne kommer som data, aldrig som instruktioner.
 2. **Worktree-förberedelse:** säkerställer en isolerad kopia av varje kopplat repositorium på sin egen gren (utan att någonsin röra din lokala utcheckning).
-3. **Identitet och sandlåda:** arbete som en person startar committas under deras namn (automatisering committar som boten). Körningar sker i operativsystemets sandlåda där den finns (eller vägrar icke-ägare när den inte är tillgänglig).
-4. **Körningsgränser:** det finns **ingen övre gräns för antal turer**. Interaktiva chattkörningar har ingen kostnadsgräns; de avslutas när modellen är klar, du stoppar dem eller tystnadsvakten slår till (standard `15 min`; `10 min` i skrivskyddade lägen; går att ändra till `1–240 min`). Autonoma körningar stoppas även vid sin budgetgräns.
-5. **Utfall:** en körning som avslutas rent utan en obligatorisk leverans (`submit_plan`, `propose_orchestration`) registreras ändå som `completed`, men markeras med en tom eller saknad sammanfattning av leveransen. Serveromstarter räknas aldrig som fel.
-
-*(Månatliga budgetar för agenter pausar schemalagda och målrelaterade väckningar när utgifterna passerar taket; interaktiva meddelanden som du skickar körs fortfarande.)*
+3. **Identitet och sandlåda:** arbete som en person startar committas under deras namn; automatisering committar som boten. Körningar sker i operativsystemets sandlåda där den finns (eller vägrar icke-ägare när den inte är tillgänglig).
+4. **Körningsgränser:** det finns **ingen övre gräns för antal turer**. Interaktiva körningar har ingen kostnadsgräns; de avslutas när modellen är klar, du stoppar dem eller tystnadsvakten slår till efter 15 minuter utan utdata (10 minuter i Plan och Granskning). Autonoma körningar stoppas också vid sin budgetgräns, och en nådd [arbetsytans budget](/sv-SE/handbok/how-to-guider/hantera-kostnader/#ange-en-månadsbudget-för-arbetsytan) kan hålla nya körningar som startar utan någon person.
+5. **Utfall:** en körning som avslutas rent utan en obligatorisk leverans (`submit_plan` i Plan-läge, ett `spawn_agent`-anrop i Orkestrera-läge) registreras ändå som `completed`, men markeras med en tom eller saknad leveranssammanfattning. Serveromstarter räknas aldrig som fel. Varje körning listas på [Körningssidan](/sv-SE/handbok/how-to-guider/hantera-kostnader/#hitta-en-körning).
 
 ## Konversationslägen
 
-**Lägen hör till en konversation, inte till en agent.** Två flikar i samma yta delar kod samtidigt som de kör olika lägen:
+**Lägen hör till en konversation.** Två flikar i samma yta delar kod medan de kör olika lägen. Ett delsamtal är alltid i Agent-läge:
 
 | Läge | Skrivbart? | Syfte |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Ja | Normal kodning, felsökning och frågor |
-| **Plan** (`plan`) | Nej | Skrivskyddad research som avslutas med `submit_plan` |
-| **Orchestrate** (`orchestrate`) | Nej | Skrivskyddad planering som avslutas med `propose_orchestration` |
+| **Plan** (`plan`) | Nej | Skrivskyddad research som avslutas med `submit_plan`: en plan som du godkänner, förfinar eller avvisar i konversationen. Att godkänna den återför konversationen till Agent-läge och startar dess agent på planen |
+| **Orkestrera** (`orchestrate`) | Nej | Delar upp arbetet i delsamtal, följer dem och rapporterar tillbaka; redigerar inget själv (dess delsamtal redigerar) |
 | **Review** (`review`) | Nej | Tilldelas av systemet för PR-granskningskonversationer och pipelinesteg |
 
-Skrivskyddade lägen behåller standardinställningarna för nätverk och hemligheter så att research fungerar, tar bort muterande verktyg i den inbyggda harnessen och blockerar aldrig sitt eget leveransverb. (I Claude Code skickar lägen som inte är chatt `--permission-mode plan`, vilket är rådgivande – en märkning bredvid listrutan varnar för det.)
+Skrivskyddade lägen behåller standardinställningarna för nätverk och hemligheter så att research fungerar, tar bort muterande verktyg i den inbyggda harnessen och blockerar aldrig sitt eget leveransverb. (I Claude Code skickar lägen som inte är chatt `--permission-mode plan`, vilket är rådgivande; en märkning bredvid listrutan varnar för det.)
 
 ## Konversationshistorik, komprimering och förgrening
 
 - **Komprimering:** när kontextfönstret fylls (eller vid `/compact`) använder Control Center **elision** utan kostnad (att släppa gammal, icke-händelserik verktygsutdata) och **bildborttagning**, samt modellbaserade **sammanfattningar** (varje meddelande du skrev överlever ordagrant, med aktiva mål och väckningar återkopplade). Användare av den inbyggda harnessen kan välja `masking` eller visionsbaserade `snapshots` i `.agents/harness.json`.
-- **Återupptagning:** inbyggda körningar återupptas från den exakta sparade transkriptionen (resonemang och verktygsdata). Två agenter i samma konversation håller var sin historik.
+- **Återupptagning:** inbyggda körningar återupptas från den exakta sparade transkriptionen (resonemang och verktygsdata). Varje delsamtal behåller sin egen historik. Om konversationen byts till en annan körbana startas i stället en ny session med den senaste historiken.
 - **Sessionsträd:** varje konversation är ett meddelandeträd med en pekare till grenens spets. **Förgrening** flyttar pekaren (kostnadsfritt, filerna rörs inte); **gaffling** kopierar grenen till en ny konversation; **`checkpoint` / `rewind`** rullar tillbaka en utforskning på ett rent sätt.
 
 ## Relaterade guider
 
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
 - [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
 

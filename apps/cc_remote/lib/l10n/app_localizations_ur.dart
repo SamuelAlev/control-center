@@ -529,12 +529,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reassign => 'دوبارہ تفویض کریں';
 
   @override
-  String get noAgents => 'کوئی ایجنٹ نہیں';
-
-  @override
-  String get noAgentsDescription => 'اس ورک اسپیس سے ایک ایجنٹ تفویض کریں۔';
-
-  @override
   String get statusOpen => 'کرنا ہے';
 
   @override
@@ -963,9 +957,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobilePermissions => 'اجازتیں اور آڈٹ';
 
   @override
-  String get mobilePlans => 'پلانز';
-
-  @override
   String get mobileGoals => 'زیرِ نگرانی اہداف';
 
   @override
@@ -1117,9 +1108,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'تفویض شدہ';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'ایجنٹس لوڈ نہیں ہو سکے';
-
-  @override
   String get mobileTicketSearch => 'ٹکٹس تلاش کریں';
 
   @override
@@ -1180,16 +1168,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get permissionWorkspaceScope => 'ورک اسپیس';
 
   @override
-  String get permissionAgentScope => 'ایجنٹ';
-
-  @override
   String get permissionSpaceScope => 'اسپیس';
-
-  @override
-  String get permissionAgentContext => 'اس اسپیس میں کام کرنے والا ایجنٹ';
-
-  @override
-  String get permissionNoAgentContext => 'کوئی ایجنٹ منتخب نہیں';
 
   @override
   String get permissionTargetsFailed => 'دائرے کے اہداف لوڈ نہیں ہو سکے';
@@ -1266,10 +1245,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'بغیر عمل کی تفصیلات کے اس دائرے میں نافذ۔ نیچے دی گئی مشروط اجازتیں صرف مماثل درخواستوں پر لاگو ہوتی ہیں؛ حتمی فیصلہ سرور کرتا ہے۔';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'کوئی ایجنٹ منتخب نہیں۔ اوپر ایجنٹ منتخب کرنے تک ایجنٹ کے مخصوص قواعد نہیں دکھائے جائیں گے۔';
 
   @override
   String get permissionScopedGrants => 'اس دائرے کے قواعد';
@@ -1411,28 +1386,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get permissionAuditFailed => 'اجازتوں کی تاریخ لوڈ نہیں ہو سکی';
 
   @override
-  String get mobilePlansLoadFailed => 'پلانز لوڈ نہیں ہو سکے';
-
-  @override
-  String get mobilePlansEmpty => 'ابھی کوئی پلان نہیں';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'ایجنٹس کے جمع کرائے گئے پلانز یہاں جائزے کے لیے ظاہر ہوں گے۔';
-
-  @override
-  String get mobilePlanTitle => 'پلان';
-
-  @override
   String get mobilePlanMissing => 'یہ پلان اب اس ورک اسپیس میں دستیاب نہیں۔';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count مراحل';
-  }
-
-  @override
-  String get mobilePlanDraft => 'ڈرافٹ';
 
   @override
   String get mobilePlanProposed => 'جائزے کا منتظر';
@@ -1445,26 +1399,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'منسوخ شدہ';
-
-  @override
-  String get mobilePlanExecuting => 'عمل درآمد';
-
-  @override
-  String get mobilePlanSynthesizing => 'ترکیب';
-
-  @override
-  String get mobilePlanCompleted => 'مکمل';
-
-  @override
-  String get mobilePlanFailed => 'ناکام';
-
-  @override
-  String get mobilePlanCancelled => 'منسوخ';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'ریویژن $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'مراحل';
@@ -1482,72 +1416,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'تخمینی لاگت $cost تک';
-  }
-
-  @override
-  String get mobilePlanSelect => 'منتخب کریں';
-
-  @override
-  String get mobilePlanSelected => 'منتخب شدہ';
-
-  @override
-  String get mobilePlanEstimate => 'لاگت کا تخمینہ لگائیں';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'عمل درآمد منظور کرنے سے پہلے پلان کی لاگت کا تخمینہ لگائیں۔';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'تخمینی لاگت: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'دستیاب نہیں';
-
-  @override
-  String get mobilePlanNoHardCap => 'کوئی قطعی حد نہیں';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'تخمینہ مقررہ بجٹ سے زیادہ ہے۔ منظوری سے پہلے جائزہ لیں۔';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'یہ تخمینہ پورے پلان کا ہے؛ منتخب مراحل کی لاگت کم ہو سکتی ہے۔';
-
-  @override
-  String get mobilePlanConfirmAll => 'کیا پورا پلان شروع کریں؟';
-
-  @override
-  String get mobilePlanConfirmSelected => 'کیا منتخب مراحل شروع کریں؟';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'منظوری سے عمل درآمد شروع ہوتا ہے اور اخراجات ہو سکتے ہیں۔ تخمینی زیادہ سے زیادہ لاگت: $cost۔ بجٹ کی حد: $cap۔';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'سب منظور کر کے چلائیں';
-
-  @override
-  String get mobilePlanApproveSelected => 'منتخب مراحل منظور کر کے چلائیں';
-
-  @override
-  String get mobilePlanWiden => 'مزید مراحل منظور کریں';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'کیا مزید $count مراحل عمل درآمد کے لیے جاری کریں؟ ان پر اخراجات ہو سکتے ہیں۔ موجودہ لاگت کی حد: $cap۔';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'جائزے کے دوران پلان بدل گیا۔ تازہ ترین نظرثانی کھولیں اور دوبارہ تخمینہ لگائیں۔';
-
-  @override
   String get mobilePlanReject => 'پلان مسترد کریں';
 
   @override
@@ -1555,28 +1423,14 @@ class AppLocalizationsUr extends AppLocalizations {
       'کیا یہ پلان مسترد کریں؟ اس پر عمل درآمد نہیں ہوگا۔';
 
   @override
-  String get mobilePlanStop => 'عمل درآمد روکیں';
+  String get mobilePlanApproveAndRun => 'منظور کریں اور چلائیں';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'کیا اس پلان کا عمل درآمد روکیں؟ مکمل شدہ کام واپس نہیں ہوگا۔';
+  String get mobilePlanApproveConfirmTitle => 'یہ پلان منظور کریں؟';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'عمل درآمد کا رن: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'منظوری قبول ہو گئی۔ عمل درآمد کے ریکارڈ کا انتظار ہے…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return 'عمل درآمد کے $total میں سے $completed مراحل مکمل';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'گفتگو کھولیں';
+  String get mobilePlanApproveConfirm =>
+      'گفتگو کا ایجنٹ اب اسے مکمل کرنا شروع کرتا ہے۔ رن کے اخراجات آ سکتے ہیں۔';
 
   @override
   String get mobileGoalsTitle => 'زیرِ نگرانی اہداف';
@@ -1658,18 +1512,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'ہدف شروع کرنے سے پہلے اسپیس بنائیں۔';
-
-  @override
-  String get mobileGoalChooseAgent => 'ایجنٹ کے ساتھ چلائیں';
-
-  @override
-  String get mobileGoalNoAgents =>
-      'ہدف شروع کرنے سے پہلے فعال ایجنٹ شامل کریں۔';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '$name منتخب';
-  }
 
   @override
   String get mobileGoalObjectiveHint => 'ایجنٹ سے آپ کیا نتیجہ چاہتے ہیں؟';
@@ -1856,9 +1698,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileSpacesName => 'اسپیس کا نام';
 
   @override
-  String get mobileSpacesAgents => 'ایجنٹس';
-
-  @override
   String get mobileSpacesMembers => 'لوگ';
 
   @override
@@ -1880,16 +1719,32 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileSpacesMode => 'موڈ';
 
   @override
-  String get mobileSpacesModeChat => 'چیٹ';
+  String get modeAgent => 'ایجنٹ';
 
   @override
-  String get mobileSpacesModeReview => 'ریویو (صرف پڑھنے کے لیے)';
+  String get modeReview => 'ریویو';
 
   @override
-  String get mobileSpacesModePlan => 'پلان (صرف پڑھنے کے لیے)';
+  String get modePlan => 'پلان';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'آرکیسٹریٹ';
+  String get modeOrchestrate => 'آرکیسٹریٹ';
+
+  @override
+  String get modeAgentDescription =>
+      'کام خود کرتا ہے: پڑھتا ہے، فائلیں بدلتا ہے اور کمانڈز چلاتا ہے۔';
+
+  @override
+  String get modePlanDescription =>
+      'پلان پڑھ کر تجویز کرتا ہے تاکہ آپ منظور کریں۔ آپ کے منظور کرنے تک کچھ نہیں بدلتا۔';
+
+  @override
+  String get modeReviewDescription =>
+      'ریویو کرتا ہے اور نتائج بتاتا ہے۔ کچھ نہیں بدلتا۔';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'کام ذیلی گفتگوؤں کو سونپتا ہے اور ان کی نگرانی کرتا ہے۔ یہ خود فائلیں نہیں بدل سکتا اور نہ کمانڈز چلا سکتا ہے۔';
 
   @override
   String get mobileSpacesAutonomy => 'خودمختاری میں استثنا';
@@ -1942,9 +1797,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'ایجنٹ چل رہا ہے';
-
-  @override
-  String get mobileSpacesNoAgents => 'اس ورک اسپیس میں کوئی ایجنٹ نہیں';
 
   @override
   String get mobileSpacesNoMembers => 'ورک اسپیس میں کوئی اور ممبر نہیں';
@@ -2145,9 +1997,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get progressContext => 'سیاق و سباق اور حدود';
 
   @override
-  String get progressNoAgent => 'دیکھنے کے لیے کوئی ایجنٹ نہیں';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window ٹوکنز';
   }
@@ -2167,11 +2016,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return 'سیاق و سباق کی حد کا $percent%';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'ایجنٹ کی مقررہ ماہانہ حد: $amount';
   }
 
   @override
@@ -2203,7 +2047,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get progressContextDeferred => 'مؤخر کردہ ٹولز';
 
   @override
-  String get progressContextSubagents => 'ذیلی ایجنٹس';
+  String get progressContextSubagents => 'ذیلی گفتگوئیں';
 
   @override
   String get progressContextRunner => 'بیرونی رنر';
@@ -2270,6 +2114,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'پلان کھولیں';
+
+  @override
+  String get progressHidePlan => 'پلان چھپائیں';
 
   @override
   String progressOpenDiff(String label) {
@@ -2535,7 +2382,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'رن رک گیا کیونکہ اس کا اکاؤنٹ اب تصدیق نہیں ہوتا۔ دوبارہ سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔';
+      'رن رک گیا کیونکہ کوئی Claude Code اکاؤنٹ سائن ان نہیں ہے، یا اس کا سائن ان اب کام نہیں کرتا۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2543,7 +2390,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'رن رک گیا کیونکہ فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ اسے ترتیبات ← فراہم کنندگان میں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔';
+      'رن رک گیا کیونکہ اس کے فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں انہیں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔';
 
   @override
   String get permissionHostExecution => 'میزبان پر کمانڈز چلائیں';
@@ -2933,13 +2780,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeKindAttempts => 'ڈیلیوری تین بار ناکام ہوئی۔';
 
   @override
-  String get wakeKindAgentDeleted => 'ایجنٹ اب موجود نہیں۔';
+  String get wakeKindAgentDeleted => 'گفتگو اب موجود نہیں۔';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'ایجنٹ ریٹائر ہو چکا ہے۔';
+  String get wakeKindAgentNotDispatchable => 'ذیلی گفتگو بند ہو چکی ہے۔';
 
   @override
-  String get wakeKindAgentPaused => 'ایجنٹ توقف پر ہے۔';
+  String get wakeKindConversationArchived => 'گفتگو آرکائیو ہو چکی ہے۔';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3040,7 +2887,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'اس ایجنٹ کے پاس پہلے سے ایک فعال ہدف ہے۔';
+      'اس گفتگو میں پہلے سے ایک فعال ہدف ہے۔';
 
   @override
   String get goalRefusalNotInReview => 'یہ ہدف ریویو کے انتظار میں نہیں ہے۔';
@@ -3064,16 +2911,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalRefusalContractInvalid => 'ہدف کا معاہدہ پڑھا نہیں جا سکتا۔';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'اس نام کا کوئی ایجنٹ نہیں ہے۔';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => 'اس نام کے ایک سے زیادہ ایجنٹ ہیں۔';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'چیکر کام کرنے والے ایجنٹ کے علاوہ کوئی اور ایجنٹ ہونا چاہیے۔';
 
   @override
   String get goalRefusalCommandInvalid => 'یہ ہدف پڑھا نہیں جا سکتا:';
@@ -3100,7 +2937,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'اس گفتگو یا ایجنٹ کے پاس پہلے ہی اتنے شیڈول ہیں جتنے اجازت ہے۔';
+      'اس گفتگو کے پاس پہلے ہی اتنے شیڈول ہیں جتنے اجازت ہے۔';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'وقت پڑھا نہیں جا سکتا۔';
@@ -3373,9 +3210,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => 'خود تصدیق کی (کوئی علیحدہ چیکر نہیں)';
-
-  @override
   String get goalClosedByPerson =>
       'ایک شخص نے بغیر کامیاب جانچ کے مکمل منظور کیا';
 
@@ -3572,11 +3406,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get scheduleStatusEnded => 'ختم';
 
   @override
-  String scheduleWakes(String agent) {
-    return '$agent کو جگاتا ہے';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'اگلا رن $time';
   }
@@ -3742,23 +3571,30 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeOriginImprovementReview => 'بہتری کا ریویو';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '$agent کا جواب';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا جواب',
+      'other': '$agent کا جواب',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '$agent کا پیغام';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا پیغام',
+      'other': '$agent کا پیغام',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent کا مکمل کیا ہوا کام';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '$agent کے لیے';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا مکمل کیا ہوا کام',
+      'other': '$agent کا مکمل کیا ہوا کام',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3954,10 +3790,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس گفتگو کا ایک ریویو پہلے ہی چلنے کے انتظار میں ہے۔';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'یہ ایجنٹ اس ورک اسپیس میں نہیں ہے۔';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'استعمال کی حد پر روکے گئے پیغامات دستی طور پر نہیں بھیجے جا سکتے۔ یہ روکے ہوئے رن کے جاری ہونے کا انتظار کرتے ہیں۔';
 
@@ -3990,43 +3822,80 @@ class AppLocalizationsUr extends AppLocalizations {
       'سرور نے روکا ہے۔ آپ انہیں ہٹا سکتے ہیں۔';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '$countString انتظار کرنے والی چیزوں کے لیے چیکر کو جگایا',
+      'unnamed':
+          '$countString انتظار کرنے والی چیزوں کے لیے اس گفتگو کے ایجنٹ کو جگایا',
+      'other': '$countString انتظار کرنے والی چیزوں کے لیے $agent کو جگایا',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'چیکر کو جگایا',
+      'unnamed': 'اس گفتگو کے ایجنٹ کو جگایا',
+      'other': '$agent کو جگایا',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$agent کو $countString انتظار کرنے والی چیزوں کے لیے جگایا گیا',
-      one: '$agent کو جگایا گیا',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'سرور بند ہونے کے دوران چیکر کے لیے ایک بیداری چھوٹ گئی۔',
+      'unnamed':
+          'سرور بند ہونے کے دوران اس گفتگو کے ایجنٹ کے لیے ایک بیداری چھوٹ گئی۔',
+      'other': 'سرور بند ہونے کے دوران $agent کے لیے ایک بیداری چھوٹ گئی۔',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return 'سرور بند ہونے کے دوران $agent کے لیے ایک بیداری چھوٹ گئی۔';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'چیکر کے لیے ایک بیداری نہیں بھیجی گئی۔',
+      'unnamed': 'اس گفتگو کے ایجنٹ کے لیے ایک بیداری نہیں بھیجی گئی۔',
+      'other': '$agent کے لیے ایک بیداری نہیں بھیجی گئی۔',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '$agent کے لیے ایک بیداری نہیں بھیجی گئی۔';
+  String get wakeForChecker => 'چیکر کے لیے';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ کے لیے شیڈول مقرر کیا گیا۔',
+      'other': '$agent کے لیے شیڈول مقرر کیا گیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '$agent کے لیے شیڈول مقرر کیا گیا۔';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ کا شیڈول ختم ہو گیا۔',
+      'other': '$agent کا شیڈول ختم ہو گیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent کا شیڈول ختم ہو گیا۔';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '$agent کی طرف سے شیڈول کا نوٹ:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:',
+      'other': '$agent نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4079,8 +3948,111 @@ class AppLocalizationsUr extends AppLocalizations {
       'کسی اور کی طرف سے چلنے والے رن کو ہدایت دینے کے لیے اس اسپیس کی ریپوزٹریز میں لکھنے کی رسائی درکار ہے۔';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name نے $agent کا شیڈول موقوف کیا۔';
+  String get refusalPlanAlreadyDecided =>
+      'یہ پلان پہلے ہی منظور، مسترد یا تبدیل ہو چکا ہے۔';
+
+  @override
+  String get refusalConversationNotChild =>
+      'صرف ذیلی گفتگو کو اس طرح روکا یا بند کیا جا سکتا ہے۔';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'وہ ذیلی گفتگو بند ہو چکی ہے اور اب کوئی پیغام قبول نہیں کرتی۔';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'ذیلی گفتگو یہاں استعمال نہیں ہو سکتی۔ وہ گفتگو چنیں جس کی یہ ذیلی گفتگو ہے۔';
+
+  @override
+  String get refusalConversationChildMode =>
+      'ذیلی گفتگو کا موڈ تبدیل نہیں کیا جا سکتا۔';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'ذیلی گفتگو اپنی والد گفتگو کے ساتھ آرکائیو ہوتی ہے۔ اس کے بجائے اسے بند کریں۔';
+
+  @override
+  String get refusalConversationChildFork =>
+      'ذیلی گفتگو کو فورک نہیں کیا جا سکتا۔ اس کی مرکزی گفتگو کو فورک کریں۔';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'اس گفتگو اور اس کی ذیلی گفتگوؤں نے ایک باری میں جتنے پیغام بھیجنے کی اجازت ہے، اتنے بھیج دیے ہیں۔ مرکزی گفتگو کی اگلی باری شروع ہونے کے بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'یہ گفتگو اور اس کی ذیلی گفتگوئیں مصروف ہیں۔ ایک لمحے بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'اس گفتگو میں اتنی ذیلی گفتگوئیں کھلی ہیں جتنی یہ رکھ سکتی ہے۔ پہلے ایک کو بند کریں۔';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'یہاں ایک اور ذیلی گفتگو کا یہی عنوان ہے۔';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'ذیلی گفتگو کا عنوان 1 سے 80 حروف کا ہونا چاہیے اور parent، all یا you نہیں ہو سکتا۔';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'یہ ورک اسپیس اب وہ ماڈل نہیں چلا سکتا۔ کوئی اور ماڈل چنیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'اس ورک اسپیس کا ڈیفالٹ ماڈل اس سرور پر نہیں چل سکتا۔ اس گفتگو کے لیے ایک ماڈل چنیں، یا ڈیسک ٹاپ یا ویب ایپ میں ترتیبات → ورک اسپیس → ماڈلز میں ڈیفالٹ تبدیل کریں۔';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'یہ ورک اسپیس وہ چیکر ماڈل نہیں چلا سکتا۔ کوئی اور چیکر چنیں۔';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'صرف وہ شخص جس کے لیے یہ ایجنٹ کام کرتا ہے، یا ورک اسپیس کا ایڈمن، اس درخواست کا جواب دے سکتا ہے۔';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'اس قسم کی کارروائی ہمیشہ پوچھتی ہے۔ کوئی قاعدہ اس کی اجازت نہیں دے سکتا۔';
+
+  @override
+  String get refusalStorageBusy =>
+      'سرور کا ڈیٹا بیس اس وقت مصروف ہے۔ ذرا دیر بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalStorageFull =>
+      'سرور کی ڈسک میں جگہ ختم ہو گئی ہے، اس لیے کچھ بھی محفوظ نہیں ہو سکتا۔ سرور کے مالک کو کچھ جگہ خالی کرنی ہوگی۔';
+
+  @override
+  String get refusalStorageDamaged =>
+      'اس ورک اسپیس کا ڈیٹا خراب ہو گیا ہے۔ سرور کے مالک کو اسے بیک اپ سے بحال کرنا ہوگا۔';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'یہ ورک اسپیس اس وقت تک صرف پڑھنے کے لیے ہے جب تک سرور کا مالک اسے بیک اپ سے بحال نہ کرے، اس لیے تبدیلیاں محفوظ نہیں ہو سکتیں۔';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'یہ ڈیٹا سرور کے ایک نئے ورژن نے لکھا ہے۔ سرور اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'سرور کو ایسی ڈیٹا بیس فائل ملی ہے جو اس نے نہیں لکھی۔ سرور کے مالک کو سرور کا ڈیٹا فولڈر چیک کرنا ہوگا۔';
+
+  @override
+  String get refusalWorkspaceDeleted => 'یہ ورک اسپیس حذف کیا جا چکا ہے۔';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'یہ درخواست ابھی تک عمل میں ہے۔ اس کے مکمل ہونے کا انتظار کریں، پھر نتیجہ دیکھیں۔';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name نے اس گفتگو کے ایجنٹ کا شیڈول موقوف کیا۔',
+      'other': '$name نے $agent کا شیڈول موقوف کیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4088,4 +4060,216 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'آپ کے جواب کا انتظار ہے';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'ورک اسپیس کے لوگ لوڈ نہیں ہو سکے';
+
+  @override
+  String get mobileTicketNoAssignees =>
+      'اس ورک اسپیس میں تفویض کرنے کے لیے کوئی نہیں';
+
+  @override
+  String get mobileTicketUnassign => 'تفویض ہٹائیں';
+
+  @override
+  String get ticketStartWithAi => 'AI کے ساتھ شروع کریں';
+
+  @override
+  String get ticketOpenAiConversation => 'AI گفتگو کھولیں';
+
+  @override
+  String get ticketStartNoModel =>
+      'شروع کرنے کے لیے کوئی ماڈل نہیں۔ پہلے ڈیسک ٹاپ ایپ پر ورک اسپیس کا ڈیفالٹ ماڈل مقرر کریں۔';
+
+  @override
+  String get ticketStartClosed => 'یہ ٹکٹ بند ہے۔';
+
+  @override
+  String get ticketStartNoSpace =>
+      'اس ٹکٹ کے پاس کام کرنے کے لیے کوئی اسپیس نہیں ہے۔';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'اس ٹکٹ پر پہلے ہی ایک گفتگو کام کر رہی ہے۔';
+
+  @override
+  String get runSettingsTitle => 'ماڈل';
+
+  @override
+  String get runSettingsModelsFailed => 'ماڈلز لوڈ نہیں ہو سکے';
+
+  @override
+  String get runSettingsNoModels =>
+      'کوئی ماڈل دستیاب نہیں۔ ڈیسک ٹاپ ایپ پر کوئی فراہم کنندہ جوڑیں۔';
+
+  @override
+  String get runSettingsEffort => 'ریزننگ کا زور';
+
+  @override
+  String get runSettingsEffortDefault => 'ڈیفالٹ';
+
+  @override
+  String get runSettingsWorkspaceDefault => 'ورک اسپیس کا ڈیفالٹ استعمال کریں';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'ورک اسپیس کا کوئی ڈیفالٹ مقرر نہیں';
+
+  @override
+  String get runSettingsPickModel => 'ایک ماڈل چنیں';
+
+  @override
+  String get runSettingsProviderSignIn => 'فراہم کنندہ میں سائن ان کریں';
+
+  @override
+  String get runSettingsProviderMissing => 'کوئی ماڈل دستیاب نہیں';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے ڈیسک ٹاپ یا ویب ایپ میں ترتیبات → سرور → ماڈل فراہم کنندگان میں سائن ان کریں۔';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے سرور کے مالک سے کہیں کہ کسی ماڈل فراہم کنندہ میں سائن ان کریں۔';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'اس ورک اسپیس کے چلا سکنے والے ماڈلز کی فہرست نہیں پڑھی جا سکی۔ آپ پھر بھی پیغام بھیج سکتے ہیں۔';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'فراہم کنندگان کی فہرستیں ابھی نہیں پڑھی جا سکیں، اس لیے کوئی ماڈل دکھایا نہیں جا سکتا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '$lanes کے ماڈلز پڑھے نہیں جا سکے۔';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'ماڈل: $model۔ ماڈل تبدیل کریں';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'ڈیفالٹ';
+
+  @override
+  String get agentAssistant => 'اسسٹنٹ';
+
+  @override
+  String get agentMessageKindQuestion => 'سوال';
+
+  @override
+  String get agentMessageKindAnswer => 'جواب';
+
+  @override
+  String get agentMessageKindProgress => 'پیش رفت';
+
+  @override
+  String get agentMessageKindReport => 'رپورٹ';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '$from سے $to کو پیغام';
+  }
+
+  @override
+  String get agentMessageShowMore => 'مزید دکھائیں';
+
+  @override
+  String get agentMessageShowLess => 'کم دکھائیں';
+
+  @override
+  String get progressSubAgentIdle => 'بیکار';
+
+  @override
+  String get progressSubAgentStopped => 'رک گیا';
+
+  @override
+  String get progressSubAgentReadOnly => 'صرف پڑھنے کے لیے';
+
+  @override
+  String get progressStopSubAgent => 'روکیں';
+
+  @override
+  String get progressChildConversations => 'ذیلی گفتگوئیں';
+
+  @override
+  String get progressNoChildConversations =>
+      'اس گفتگو کے ایجنٹ نے ابھی کوئی ذیلی گفتگو شروع نہیں کی';
+
+  @override
+  String get progressChildQueued => 'قطار میں';
+
+  @override
+  String progressOpenChild(String title) {
+    return '$title کھولیں';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '$title روکیں؟';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'اس کا چلتا ہوا رن رک جائے گا۔ ذیلی گفتگو کھلی رہے گی، اور جب آپ اس میں لکھیں گے تو یہ دوبارہ چلے گی۔';
+
+  @override
+  String get progressCloseChild => 'بند کریں';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '$title بند کریں؟';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'اس کا رن رک جائے گا اور اس کی زیر التواء بیداریاں منسوخ ہو جائیں گی۔ اس کی والد گفتگو اب اس میں نہیں لکھ سکے گی؛ خود اس میں لکھنے سے یہ دوبارہ کھل جاتی ہے۔';
+
+  @override
+  String get progressRunChecker => 'چیکر';
+
+  @override
+  String get progressRunSubagent => 'ذیلی ایجنٹ';
+
+  @override
+  String get goalCheckerDefault => 'ڈیفالٹ چیکر';
+
+  @override
+  String get goalCheckerDefaultDetail => 'اسپیس کا چیکر، یا گفتگو کا ماڈل';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '$model کے ذریعے چیک کیا گیا';
+  }
+
+  @override
+  String get workModel => 'ماڈل';
+
+  @override
+  String get workModelConversation => 'گفتگو کا ماڈل';
+
+  @override
+  String get workModelConversationDetail =>
+      'گفتگو جس پر چلتی ہے، یا ورک اسپیس کا ڈیفالٹ';
+
+  @override
+  String get refusalConversationArchived =>
+      'یہ گفتگو آرکائیو ہے۔ ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔';
+
+  @override
+  String get refusalSpaceArchived =>
+      'یہ اسپیس آرکائیو ہے۔ اس کے ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔';
+
+  @override
+  String get childStateHeld => 'روکی گئی';
+
+  @override
+  String get childStateWaiting => 'انتظار میں';
+
+  @override
+  String get workRunSettingsMissing =>
+      'پہلے ایک ماڈل چنیں: اس گفتگو کا کوئی نہیں ہے اور ورک اسپیس کا کوئی ڈیفالٹ نہیں ہے۔';
 }

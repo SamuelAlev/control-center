@@ -46,7 +46,6 @@ void main() {
         final spec = SandboxSpec(
           sessionId: 'enforcement-test',
           workspaceId: 'ws',
-          agentId: 'agent',
           // Only the agent's own worktree is mounted, exactly as dispatch does.
           bindMounts: [
             SandboxBindMount(hostPath: work.path, guestPath: work.path),

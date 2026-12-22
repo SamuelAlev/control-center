@@ -2,7 +2,7 @@
 title: Obiective de lungă durată
 description: Dă unui agent un obiectiv pe care îl urmărește în rulări limitate și reporniri, până când verificările și revizuirea confirmă că este terminat.
 slug: ro-RO/manual/ghiduri-practice/urmareste-obiectiv
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Un **obiectiv** este munca pe care un agent o urmărește în continuare, în rulări limitate (**segmente**) și după reporniri ale serverului, până când verificările și o revizuire confirmă că este terminată, o persoană îl închide sau se atinge o limită. Un agent nu poate închide un obiectiv doar afirmând că este terminat.
@@ -21,18 +21,18 @@ Scrie `/goal` în câmpul de scriere al unei conversații (`/goal` fără argume
 | `--max <N>` | Numărul maxim de segmente (implicit nelimitat) |
 | `--days <N>` | Termen limită, în zile de acum |
 | `--check "<cmd>"` | Comandă care trebuie să reușească înainte de finalizare (cel mult 5; rulează în sandbox-ul worktree-ului) |
-| `--checker <agent>` | Un agent separat care analizează afirmația de finalizare, după nume sau id |
+| `--checker <adapter/model>` | Modelul care revizuiește afirmația de finalizare, așa cum îl afișează `list_models` |
 | `--fresh` | Pornește fiecare segment doar din notele obiectivului, fără istoricul conversației |
 | `--unattended wait` \| `assume` | Dacă se pune pe pauză la întrebările fără răspuns sau se presupune după 10 min |
 
-Un singur obiectiv activ per agent și per spațiu de lucru. Poți include secțiuni structurate (`## Success criteria` până la 12, `## Boundaries`, `## Stop conditions` și `## Checks` — până la 5, 300s implicit / 1.800s maxim, sau `environment task <name>`).
+Un singur obiectiv activ pe conversație. Poți include secțiuni structurate (`## Success criteria` până la 12, `## Boundaries`, `## Stop conditions` și `## Checks` — până la 5, 300s implicit / 1.800s maxim, sau `environment task <name>`).
 
 ## Cum progresează și se încheie un obiectiv
 
 După fiecare segment, serverul verifică progresul:
 
 - **A făcut progres:** pornește următorul segment.
-- **Așteaptă o trezire configurată** (program, urmărire, întrebare sau tichet delegat): așteaptă după ea.
+- **Așteaptă o trezire configurată** (program, urmărire sau conversație copil): așteaptă după ea.
 - **Niciun progres (de 3 ori la rând):** se pune pe pauză (*Niciun progres în ultimele segmente*).
 - **Eșec (de 3 ori la rând):** obiectivul eșuează.
 - **A întrebat o persoană:** se pune pe pauză (**Are nevoie de o persoană**).
@@ -41,7 +41,7 @@ După fiecare segment, serverul verifică progresul:
 Când agentul apelează `complete_goal` cu dovezi:
 
 1. **Verificările rulează** într-un sandbox (niciodată direct pe gazdă; dacă nu există sandbox, obiectivul se oprește pentru o persoană).
-2. **Un revizor evaluează** rezultatul (verificatorul obiectivului, cel al spațiului sau agentul însuși — autorevizuirea este marcată **Verificat de el însuși**). Folosirea unui verificator de la alt furnizor evită punctele oarbe.
+2. **Un revizor evaluează** rezultatul (verificatorul obiectivului, altfel cel al spațiului, altfel modelul propriu al conversației — autoevaluarea este marcată **Verificat de el însuși**). Folosirea unui verificator de la alt furnizor evită punctele oarbe.
 3. **Verdict:** *Gata* finalizează obiectivul. *Nu este gata* trimite constatările înapoi agentului (după 3 respingeri sau un verdict incert, obiectivul așteaptă decizia ta).
 
 ## Urmărire, control și reguli pentru rulările fără supraveghere
@@ -55,7 +55,7 @@ Urmărești progresul pe cardul **Obiective** din panoul **General**, în fila c
 
 ## Îmbunătățiri după un obiectiv
 
-După ce trece verificarea (sau la `/refine`), o revizuire scurtă, doar în citire (cel mult `$1`), poate propune fapte din memorie, politici, note ale agentului sau modificări ale abilităților, sub **Setări → Spațiu de lucru → Memorie → Îmbunătățiri**. Nimic nu se schimbă până la acceptare (modificările abilităților și politicile spațiului de lucru necesită un administrator; modificările abilităților necesită mai întâi o evaluare).
+După ce trece verificarea (sau la `/refine`), o revizuire scurtă, doar în citire (cel mult `$1`), poate propune fapte din memorie, politici sau modificări de abilități, sub **Setări → Spațiu de lucru → Memorie → Îmbunătățiri**. Nimic nu se schimbă până la acceptare (modificările de abilități și politicile spațiului de lucru cer un administrator; modificările de abilități cer întâi o evaluare).
 
 Obiectivele pot rula și în pipeline-uri, folosind pasul **Pursue a goal** (`goal.pursue`).
 

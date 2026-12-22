@@ -137,7 +137,7 @@ class GlobalDatabase extends _$GlobalDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 15;
+  static const int currentSchemaVersion = 16;
 
   /// `PRAGMA application_id` of the global database: "CCGL".
   static const int fileApplicationId = 0x4343474C;

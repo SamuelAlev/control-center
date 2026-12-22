@@ -8,7 +8,6 @@ import 'package:cc_domain/core/domain/value_objects/transcript_update.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_turn.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_turn_row_views.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
@@ -174,8 +173,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          for (var i = 1; i <= 2; i++)
-            agentDetailProvider('agent-$i').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -242,8 +239,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          for (var i = 0; i < 3; i++)
-            agentDetailProvider('agent-$i').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -331,7 +326,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -398,7 +392,6 @@ void main() {
             )).overrideWithValue(
               AsyncData(FeedPosition(at: readCursor, seq: 0)),
             ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => null),
             // The feed stamps the server read cursor when it treats an arrival
             // as witnessed; the real provider is RPC-flipped and would open a
             // host from a widget test.
@@ -477,7 +470,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -559,7 +551,6 @@ void main() {
             conversationReadRepositoryProvider.overrideWithValue(
               FakeConversationReadRepository(),
             ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => null),
           ],
           child: _routedApp(
             const SpaceMessageFeed(spaceId: 'ch-1', conversationId: 'ch-1'),
@@ -615,7 +606,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -664,7 +654,6 @@ void main() {
       conversationReadRepositoryProvider.overrideWithValue(
         FakeConversationReadRepository(),
       ),
-      agentDetailProvider('agent-1').overrideWith((ref) async => null),
     ];
 
     // The chat sits in an IndexedStack tab, exactly as the messaging IDE hosts
@@ -765,7 +754,6 @@ void main() {
             conversationReadRepositoryProvider.overrideWithValue(
               FakeConversationReadRepository(),
             ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => null),
           ],
           child: MaterialApp(
             localizationsDelegates: appLocalizationsDelegates,
@@ -919,7 +907,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -1043,7 +1030,6 @@ void main() {
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
-          agentDetailProvider('agent-1').overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -1130,7 +1116,6 @@ void main() {
         conversationReadRepositoryProvider.overrideWithValue(
           FakeConversationReadRepository(),
         ),
-        agentDetailProvider('agent-1').overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);
@@ -1303,7 +1288,6 @@ Future<void> _pumpLiveFeed(
         conversationReadRepositoryProvider.overrideWithValue(
           FakeConversationReadRepository(),
         ),
-        agentDetailProvider('agent-1').overrideWith((ref) async => null),
       ],
       child: MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,

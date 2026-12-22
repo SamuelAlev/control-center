@@ -2,12 +2,12 @@
 title: Twój pierwszy obszar roboczy
 description: Utwórz obszar roboczy, zarejestruj repozytorium i zobacz, jak obszary robocze pozostają odizolowane.
 slug: pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Co zbudujesz:** obszar roboczy projektu z zarejestrowanym repozytorium, gotowym do pracy agentem oraz drugim, pustym obszarem roboczym, który pokazuje, jak projekty pozostają rozdzielone.
+**Co zbudujesz:** obszar roboczy projektu z zarejestrowanym repozytorium, domyślnym modelem oraz drugim, pustym obszarem roboczym, który pokazuje, jak projekty pozostają rozdzielone.
 
 **Wymagania wstępne:** musisz być właścicielem serwera (domyślnie tak na komputerze uruchamiającym własny serwer) i mieć kopię roboczą Git na maszynie serwera, której `origin` wskazuje na GitHub, GitLab lub Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Kliknij znacznik obszaru roboczego na pasku tytułu, wybierz **Dodaj obszar roboczy…**, wpisz nazwę projektu (np. `api-service` lub `frontend-v2`) i kliknij **Dodaj obszar roboczy**.
 
-   Control Center przełącza się na nowy obszar roboczy i tworzy sześciu agentów (`ceo`, `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`) oraz wbudowane potoki. Otwórz **Ustawienia → Obszar roboczy → Agenci**, aby sprawdzić, czy wszyscy są widoczni z pustymi pierścieniami statusu.
+   Control Center przełącza się na nowy obszar roboczy i tworzy wbudowane potoki. Otwórz **Ustawienia → Obszar roboczy → Potoki**, aby je zobaczyć.
 
 2. **Dodaj repozytorium**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Powinno pojawić się na liście z nazwą `owner/repo` i hostem kodu.
 
-3. **Skonfiguruj jednego agenta**
+3. **Sprawdź domyślny model**
 
-   Agenci w nowym obszarze roboczym startują bez adaptera i modelu. Otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz `engineer`, ustaw **Adapter** na `Control Center (built-in)`, wybierz **Model** od podłączonego dostawcy i kliknij **Zapisz zmiany**.
+   Otwórz **Ustawienia → Obszar roboczy → Modele**. **Domyślny model** pokazuje pierwszy model, który obszar roboczy może uruchomić; jeśli wolisz, wybierz inny model i jego wysiłek. Rozmowy, kroki potoków i harmonogramy, które nie wskazują modelu, działają na nim.
 
-   (Połącz dostawcę w **Ustawienia → Serwer → Dostawcy modeli**, jeśli lista modeli jest pusta.)
+   (Jeśli pokazuje **Nie ustawiono**, połącz dostawcę w **Ustawienia → Serwer → Dostawcy modeli**, a potem wybierz model.)
 
 4. **Sprawdź izolację obszaru roboczego**
 
-   Utwórz drugi obszar roboczy ze znacznika na pasku tytułu, tak samo jak w kroku 1. Zauważ, że **Repozytoria**, **Przestrzenie**, zgłoszenia i pamięć są puste, a `engineer` nie ma jeszcze adaptera ani modelu.
+   Utwórz drugi obszar roboczy z etykiety na pasku tytułu, tak samo jak w kroku 1. Zauważ, że **Repozytoria**, **Przestrzenie**, zgłoszenia i pamięć są puste, a drugi obszar roboczy ma własny domyślny model.
 
    Każdy obszar roboczy przechowuje dane we własnym pliku bazy danych, więc nic nie przecieka między projektami. Wróć, używając znacznika na pasku tytułu lub **Zarządzaj obszarami roboczymi**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Podsumowanie
 
-Utworzyłeś obszar roboczy, zarejestrowałeś repozytorium, skonfigurowałeś jednego agenta i potwierdziłeś, że drugi obszar roboczy zaczyna się całkowicie odizolowany.
+Utworzyłeś obszar roboczy, zarejestrowałeś repozytorium, sprawdziłeś jego domyślny model i potwierdziłeś, że drugi obszar roboczy zaczyna się całkowicie odizolowany.
 
 **Dalej:** [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), aby zacząć pracę w obszarze roboczym.

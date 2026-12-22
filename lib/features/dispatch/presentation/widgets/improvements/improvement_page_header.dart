@@ -7,7 +7,6 @@ import 'package:control_center/features/dispatch/presentation/widgets/improvemen
 import 'package:control_center/features/dispatch/presentation/widgets/work_section.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -78,11 +77,6 @@ class ImprovementPageHeader extends ConsumerWidget {
     final campaignRunning =
         p.campaignState == ImprovementCampaignState.running ||
         p.campaignState == ImprovementCampaignState.staging;
-    final agent =
-        ref.watch(
-          workAgentNameProvider((workspaceId: ws, agentId: p.agentId)),
-        ) ??
-        l10n.workAgentUnknown;
     final acceptReason = blocked
         ? l10n.improvementNeedsAdmin
         : p.isSkillChange && !p.canAccept && proposed
@@ -123,10 +117,9 @@ class ImprovementPageHeader extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          l10n.improvementMeta(
+          l10n.improvementMetaKindScope(
             improvementKindLabel(l10n, p.kind),
             improvementScopeLabel(l10n, p.scope),
-            agent,
           ),
           style: caption,
         ),

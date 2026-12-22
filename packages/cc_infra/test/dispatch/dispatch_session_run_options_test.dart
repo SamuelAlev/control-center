@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -24,6 +24,7 @@ import 'package:cc_infra/src/harness/file_transcript_store.dart';
 import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// The two dispatch options on the built-in harness: a fresh run sees no
@@ -40,7 +41,7 @@ void main() {
   final key = FileHarnessTranscriptStore.keyFor(
     workspaceId: 'ws',
     conversationId: 'conversation',
-    agentId: 'agent',
+    runRole: RunRole.agent,
   );
 
   setUp(() async {
@@ -89,17 +90,24 @@ void main() {
     bool freshHistory = false,
     bool readOnly = false,
     bool person = true,
+    String? task,
     Mode mode = Mode.chat,
     HostExecutionPosture posture = HostExecutionPosture.offByOwner,
     SandboxManager? sandboxManager,
   }) async {
     runNumber++;
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws',
+        conversationId: 'conversation',
+        modelId: 'openai/test-model',
+        readOnly: readOnly,
+        task: task,
+      ),
       deps: SandboxDispatchDeps(
         hostExecution: HostExecutionGate(posture: posture),
         sandbox: _Sandbox(),
         sandboxManager: sandboxManager,
-        agentRepo: _Agents(),
         runLogRepo: null,
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -132,13 +140,8 @@ void main() {
       // Only a signed-in person's own message is passed as `userText`.
       userText: person ? prompt : null,
       freshHistory: freshHistory,
-      readOnly: readOnly,
       agentDirHostPath: root.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent',
-      workspaceId: 'ws',
-      conversationId: 'conversation',
       runLogId: 'run-$runNumber',
       mode: mode,
     );
@@ -197,10 +200,10 @@ void main() {
     expect(sentTools(), contains('read'));
   });
 
-  test('a read-only run is offered nothing that changes state: no shell, '
-      'subagent or write; only what the read-only profile admits', () async {
+  test('a read-only run is offered nothing that changes state: no shell '
+      'or write; only what the read-only profile admits', () async {
     await run('ordinary');
-    const changers = {'task', 'bash', 'write', 'edit'};
+    const changers = {'bash', 'write', 'edit'};
     expect(sentTools(), containsAll(changers));
     await run(
       'just look',
@@ -221,7 +224,6 @@ void main() {
     // The notices a command or a keyword leaves.
     const commandNotices = {
       '[harness] plan mode',
-      '[harness] vibe mode',
       '[harness] skill: lint',
       '[harness] ultrathink',
       '[harness] ultrathink, orchestrate',
@@ -235,7 +237,6 @@ void main() {
 
     for (final text in [
       '/plan move the parser',
-      '/vibe build it',
       '/skill:lint check it',
       'please ultrathink and orchestrate this',
     ]) {
@@ -255,11 +256,18 @@ void main() {
         '[harness] plan mode',
       ]);
       expect(sentTools(), isNot(contains('write')));
-      expect(notices(await run('/vibe build it')), ['[harness] vibe mode']);
       expect(notices(await run('please ultrathink about it')), [
         '[harness] ultrathink',
       ]);
       expect(sentText(), contains('Think carefully and at length'));
+    });
+
+    test("a person's /plan in a child conversation is plain text: a child "
+        'works in the mode it was started in', () async {
+      final events = await run('/plan move the parser', task: 'Map it.');
+      expect(notices(events), isEmpty);
+      expect(sentText(), contains('/plan move the parser'));
+      expect(sentTools(), contains('write'), reason: 'still chat mode');
     });
   });
 
@@ -296,11 +304,6 @@ class _Sandbox implements SandboxPort {
   SandboxBackend get backend => SandboxBackend.none;
   @override
   Stream<SandboxEvent> events(SandboxHandle handle) => const Stream.empty();
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Agents implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

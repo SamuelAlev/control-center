@@ -66,16 +66,13 @@
   "dictationHoldToTalkDescription": "Halte die Mikrofontaste oder das Tastenkürzel gedrückt, um zu diktieren, und lass los, um zu stoppen. Wenn deaktiviert, einmal drücken zum Starten und erneut zum Stoppen.",
   "keybindingPushToTalk": "Zum Sprechen drücken",
   "agentPermissions": "Agent-Berechtigungen",
-  "agentPermissionsSettingsDescription": "Legen Sie fest, was Agenten selbst tun dürfen, vorher erfragen müssen oder nie dürfen — pro Arbeitsbereich, Agent oder Bereich.",
-  "agentPermissionsMatrixDescription": "Legen Sie für jede Art von Effekt eine Entscheidung fest. Regeln überlagern sich: Bereich übersteuert Agent übersteuert Arbeitsbereich.",
+  "agentPermissionsSettingsDescription": "Legen Sie fest, was Agenten selbst tun dürfen, vorher erfragen müssen oder nie dürfen — pro Arbeitsbereich oder Bereich.",
+  "agentPermissionsMatrixDescription": "Legen Sie für jede Art von Effekt eine Entscheidung fest. Regeln überlagern sich: Bereich übersteuert Arbeitsbereich übersteuert Modus-Voreinstellung. Die spezifischste Regel gewinnt.",
   "guardrailLoading": "Regeln werden geladen…",
   "guardrailRulesLoadFailed": "Berechtigungsregeln konnten nicht geladen werden.",
   "guardrailScopeWorkspace": "Arbeitsbereich",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Bereich",
-  "guardrailSelectAgent": "Agent auswählen",
   "guardrailSelectSpace": "Bereich auswählen",
-  "guardrailNoAgents": "Noch keine Agenten in diesem Arbeitsbereich.",
   "guardrailNoSpaces": "Noch keine Bereiche in diesem Arbeitsbereich.",
   "guardrailClassFileDelete": "Eine Datei löschen",
   "guardrailClassFileWriteOutsideWorktree": "Außerhalb des Arbeitsbaums schreiben",
@@ -289,7 +286,6 @@
   "guardrailProbeActionLabel": "Aktion",
   "guardrailProbeCommandLabel": "Befehl (optional)",
   "guardrailProbeCommandHint": "z. B. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (optional)",
   "guardrailProbeSpaceLabel": "Bereich (optional)",
   "guardrailProbeNone": "Keiner",
   "guardrailProbeModeLabel": "Modus",
@@ -297,8 +293,6 @@
   "guardrailProbeSource": "Quelle:",
   "guardrailAdapterHarness": "Integriertes Harness",
   "guardrailAdapterClaudeCli": "Claude CLI",
-  "orgChart": "Organigramm",
-  "orgChartEmpty": "Noch keine Agenten",
   "navCalendar": "Kalender",
   "serverConnection": "Serververbindung",
   "serverModeLocal": "In dieser App ausführen",
@@ -478,7 +472,6 @@
   "calendarRsvpCountAwaiting": "{count} ausstehend",
   "calendarLeadMinutesOption": "{count} Minuten",
   "openInEditorPrompt": "In welchem Editor öffnen?",
-  "ideNotInstalled": "Nicht installiert",
   "openInIde": "In {editor} öffnen",
   "failedToOpenInIde": "{editor} konnte nicht geöffnet werden: {error}",
   "profileSearchHint": "Pull Requests suchen…",
@@ -591,7 +584,6 @@
   "copyRelativePath": "Relativen Pfad kopieren",
   "nameRequired": "Name ist erforderlich",
   "import": "Importieren",
-  "noMatchingAgents": "Keine Agenten entsprechen deinem Filter",
   "watchVideoOn": "Video auf {provider} ansehen",
   "@@locale": "de",
   "branchTemplate": "Vorlage für Branch-Namen",
@@ -601,6 +593,12 @@
   "deletePipelineRunConfirm": "Diese Ausführung von „{pipeline}“ löschen? Dies kann nicht rückgängig gemacht werden.",
   "errorDeletingPipelineRun": "Fehler beim Löschen der Pipeline-Ausführung: {error}",
   "deleteTicket": "Ticket löschen",
+  "ticketStartNeedsSpace": "Kein Bereich zum Arbeiten",
+  "ticketStartWithAi": "Mit KI starten",
+  "ticketOpenConversation": "Konversation öffnen",
+  "ticketStartNoModelTitle": "Kein Standardmodell",
+  "ticketStartNoModelBody": "Ein Ticket mit KI zu starten, verwendet das Standardmodell des Workspace, und dieses ist nicht festgelegt. Wählen Sie unter den Einstellungen eines aus und starten Sie dann erneut.",
+  "ticketStartOpenModels": "Modelleinstellungen öffnen",
   "deleteTicketConfirm": "„{title}“ löschen? Dies kann nicht rückgängig gemacht werden.",
   "errorDeletingTicket": "Fehler beim Löschen des Tickets: {error}",
   "deleteWorkspaceConfirm": "„{name}“ löschen? Verknüpfte Repositories auf der Festplatte bleiben unberührt.",
@@ -614,23 +612,12 @@
   "nodeConfigTimeoutMs": "Zeitlimit (ms)",
   "nodeConfigRetryAttempts": "Wiederholungsversuche",
   "nodeConfigContinueOnFail": "Fortfahren, wenn dieser Schritt fehlschlägt",
-  "nodeConfigTeamId": "Team-ID",
-  "nodeConfigDispatchMode": "Verteilungsmodus",
   "nodeConfigOutputSchema": "Ausgabeschema (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON-Schema, das die Schrittausgabe erfüllen muss",
   "diffLineDisplay": "Lange Zeilen in Diffs",
   "diffLineDisplayDescription": "Lange Zeilen umbrechen oder horizontal scrollen",
   "diffLineWrap": "Umbrechen",
   "diffLineScroll": "Horizontal scrollen",
-  "@acrossNRepos": {
-    "description": "Summary label showing how many repos the filters cover",
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "compact"
-      }
-    }
-  },
   "actions": "Aktionen",
   "activate": "Aktivieren",
   "@activate": {
@@ -715,13 +702,6 @@
   },
   "activityVerbInvited": "{target} eingeladen",
   "@activityVerbInvited": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "@activityVerbRevoked": {
     "placeholders": {
       "target": {
         "type": "String"
@@ -855,11 +835,9 @@
   "activityTargetMemoryPolicy": "Speicherrichtlinie",
   "activityTargetFeed": "Feed",
   "activityTargetNote": "Notiz",
-  "activityTargetOrchestration": "Orchestrierung",
   "activityTargetPipelineRun": "Pipeline-Run",
   "activityTargetPipelineTrigger": "Pipeline-Trigger",
   "activityTargetPlan": "Plan",
-  "activityTargetPlaybook": "Playbook",
   "activityTargetPullRequest": "Pull Request",
   "activityTargetReview": "Review",
   "activityTargetProcess": "Prozess",
@@ -905,6 +883,7 @@
   "activityUpdatedLinkedRepos": "Verknüpfte Repositories aktualisiert",
   "activityUnlinkedRepo": "Repository-Verknüpfung aufgehoben",
   "activityUpdatedActionItem": "Aktionspunkt aktualisiert",
+  "activityAdoptedFirstModelPick": "Ein Modell gewählt, das zum Workspace-Standard wurde",
   "adRulesCount": "{count} Werberegeln",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -918,14 +897,12 @@
   "@adapter": {
     "description": "Adapter"
   },
-  "adapterLabel": "Adapter",
   "adapters": "Adapter",
   "adaptersAutoDetected": "Automatisch erkannte Agent-Runner auf diesem Computer. Installiere fehlende CLI-Tools, um zusätzliche Runner zu aktivieren.",
   "add": "Hinzufügen",
   "addAComment": "Einen Kommentar hinzufügen",
   "addAReaction": "Eine Reaktion hinzufügen",
   "addASuggestion": "Einen Vorschlag hinzufügen",
-  "addAgents": "Agenten hinzufügen",
   "addEmoji": "Emoji hinzufügen",
   "addFeed": "Feed hinzufügen",
   "addressBarHint": "URL eingeben",
@@ -959,21 +936,16 @@
     "description": "Agent"
   },
   "conversationCount": "{count, plural, =1{1 Konversation} other{{count} Konversationen}}",
-  "agentCount": "{count, plural, =1{1 Agent} other{{count} Agenten}}",
-  "agentMdPath": "Agent-MD-Pfad",
+  "conversationChildrenRunning": "{count, plural, =1{1 arbeitet} other{{count} arbeiten}}",
+  "conversationShowChildren": "Unterkonversationen anzeigen",
+  "conversationHideChildren": "Unterkonversationen ausblenden",
+  "conversationTreeMenu": "Optionen für {title}",
+  "childConversationOpenParent": "{parent} öffnen",
+  "childConversationParent": "Übergeordnete Konversation",
+  "childConversationClose": "Schließen",
+  "childConversationTask": "Aufgabe",
   "agentName": "Agentname",
-  "agentTitle": "Agenttitel",
-  "agentUpdated": "Agent aktualisiert.",
   "agents": "Agenten",
-  "@agentsCount": {
-    "description": "Locale string for agentsCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentsMentionSection": "Agenten",
   "usersMentionSection": "Personen",
   "ticketsMentionSection": "Tickets",
   "pullRequestsMentionSection": "Pull Requests",
@@ -983,10 +955,6 @@
   "entityRefMeetingFallback": "Besprechung",
   "aiReview": "KI-Review",
   "all": "Alle",
-  "allAgentsAlreadyInSpace": "Alle Agenten sind bereits in diesem Bereich.",
-  "@allAgentsAlreadyInSpace": {
-    "description": "All agents are already in this space."
-  },
   "allCommits": "Alle Commits",
   "allSources": "Alle Quellen",
   "@allSources": {
@@ -1055,7 +1023,6 @@
   "askAiReviewDescription": "KI bitten, diesen PR zu reviewen",
   "assignees": "Zugewiesene",
   "attachImage": "Bild anhängen",
-  "attachedAgents": "Zugeordnete Agenten",
   "audioInput": "Audioeingabe",
   "audioOutput": "Audioausgabe",
   "authenticationToken": "Authentifizierungstoken",
@@ -1087,7 +1054,6 @@
   "checkingEllipsis": "Überprüfung…",
   "chooseAppFont": "App-Schriftart wählen",
   "chooseCodeFont": "Code-Schriftart wählen",
-  "chooseRunner": "Wähle deinen Agent-Runner.",
   "clear": "Löschen",
   "clickToRetry": "Klicken, um erneut zu versuchen",
   "@clickToRetry": {
@@ -1148,7 +1114,6 @@
       }
     }
   },
-  "configureAgentIdentities": "Agent-Identitäten, Prompts, Fähigkeiten konfigurieren und Läufe anzeigen.",
   "configuredLabel": "Konfiguriert.",
   "confirmedBy": "Bestätigt von",
   "@confirmedBy": {
@@ -1164,19 +1129,6 @@
     "description": "Label for fact content field"
   },
   "contentMarkdown": "Inhalt (Markdown)",
-  "contextWindowSize": "Kontextfenstergröße",
-  "modelContextChip": "Modell · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@contextWindowSize": {
-    "description": "Locale string for contextWindowSize"
-  },
   "continueLabel": "Weiter",
   "conversationMode": "Modus",
   "cookieRulesCount": "{count} Cookie-Regeln",
@@ -1211,15 +1163,12 @@
   "@currentParticipants": {
     "description": "Current participants"
   },
-  "customSystemPrompt": "Benutzerdefinierter System-Prompt für diesen Agenten...",
   "daysAgo": "{count, plural, =1{vor 1 Tag} other{vor {count} Tagen}}",
   "deactivate": "Deaktivieren",
   "@deactivate": {
     "description": "Button to deactivate a policy"
   },
   "delete": "Löschen",
-  "deleteAgent": "Agent löschen",
-  "deleteAgentConfirm": "\"{name}\" löschen? Dies kann nicht rückgängig gemacht werden.",
   "deleteSpace": "Bereich löschen",
   "deleteConfirmName": "\"{name}\" löschen?",
   "deleteFact": "Fakt löschen",
@@ -1242,7 +1191,6 @@
   "descriptionLabel": "Beschreibung",
   "detectedBackend": "Erkannt: {label}",
   "detectedRunners": "Erkannte Runner",
-  "detectingAdapters": "Adapter erkennen…",
   "detectingInputDevices": "Eingabegeräte werden erkannt…",
   "@detectingInputDevices": {
     "description": "Detecting input devices…"
@@ -1310,12 +1258,7 @@
   "@egSamuelAlev": {
     "description": "e.g. SamuelAlev"
   },
-  "egSoftwareArchitect": "z.B. Software-Architekt",
   "egTheVerge": "z.B. The Verge",
-  "egTokenLimit": "z.B. 128000",
-  "@egTokenLimit": {
-    "description": "Locale string for egTokenLimit"
-  },
   "embeddingInstallFailed": "Installation fehlgeschlagen: {error}",
   "embeddingInstalled": "Lokales Embedding-Modell installiert. Hybride Suche ist aktiviert.",
   "embeddingModel": "Embedding-Modell (ONNX)",
@@ -1345,8 +1288,6 @@
   "@enabled": {
     "description": "Status label for enabled state"
   },
-  "errorCreatingAgent": "Fehler beim Erstellen des Agenten: {error}",
-  "errorDeletingAgent": "Fehler beim Löschen des Agenten: {error}",
   "errorWithDetail": "Fehler: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1392,7 +1333,6 @@
   },
   "failed": "Fehlgeschlagen",
   "failedToLoad": "Laden fehlgeschlagen",
-  "failedToLoadAgents": "Agenten konnten nicht geladen werden: {error}",
   "failedToLoadFeeds": "Feeds konnten nicht geladen werden: {error}",
   "failedToLoadGifs": "GIFs konnten nicht geladen werden",
   "@failedToLoadGifs": {
@@ -1436,7 +1376,6 @@
     }
   },
   "filesMentionSection": "Dateien",
-  "filterAgents": "Agenten filtern...",
   "filterFilesHint": "Dateien filtern…",
   "@filterFilesHint": {
     "description": "Placeholder text in the file filter field"
@@ -1534,10 +1473,6 @@
     }
   },
   "invite": "Einladen",
-  "inviteAgent": "Agenten einladen",
-  "@inviteAgent": {
-    "description": "Invite agent"
-  },
   "isolateAgentExecution": "Agentenausführung isolieren.",
   "justNow": "gerade eben",
   "keepSandboxing": "Sandboxing beibehalten",
@@ -1552,10 +1487,6 @@
   "keybindingFocusSearch": "Suche fokussieren",
   "@keybindingFocusSearch": {
     "description": "Locale string for keybindingFocusSearch"
-  },
-  "keybindingNewAgent": "Neuer Agent",
-  "@keybindingNewAgent": {
-    "description": "Locale string for keybindingNewAgent"
   },
   "keybindingNewWorkspace": "Neuer Arbeitsbereich",
   "@keybindingNewWorkspace": {
@@ -1673,9 +1604,7 @@
   "lessLabel": "Weniger",
   "letsPluginTools": "Lass uns deine Tools einbinden.",
   "level": "Stufe",
-  "loadingAgents": "Agenten laden…",
   "loadingModels": "Modelle laden…",
-  "loadingProviders": "Anbieter laden…",
   "logLevel": "Log-Level",
   "logs": "Protokolle",
   "low": "Niedrig",
@@ -1698,10 +1627,71 @@
   "@memoryDataHint": {
     "description": "Hint text for empty knowledge graph"
   },
-  "memoryLabel": "Speicher",
   "merge": "Merge",
   "merged": "Zusammengeführt",
   "messagePlaceholder": "Nachricht… (@ für Erwähnung, / für Befehle)",
+  "runSettingsDialogTitle": "Modell und Aufwand",
+  "runSettingsSearchHint": "Modelle suchen",
+  "runSettingsUseDefault": "Standard des Workspace verwenden",
+  "runSettingsNoDefault": "Für den Workspace ist kein Standard festgelegt",
+  "runSettingsNoModels": "Keine Modelle verfügbar. Verbinden Sie in den Einstellungen einen Anbieter.",
+  "runSettingsEffort": "Aufwand",
+  "runSettingsEffortSemantics": "Aufwand für {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Modell auswählen",
+  "composerProviderSignInChip": "Bei einem Anbieter anmelden",
+  "composerProviderMissingChip": "Kein Modell verfügbar",
+  "composerProviderNoticeOwner": "In diesem Workspace kann noch kein Modell ausgeführt werden. Melde dich bei einem Modellanbieter an, um mit einem Agenten zu chatten.",
+  "composerProviderNoticeMember": "In diesem Workspace kann noch kein Modell ausgeführt werden. Bitte den Server-Eigentümer, sich bei einem Modellanbieter anzumelden, damit du mit einem Agenten chatten kannst.",
+  "composerProviderNoticeAction": "Anbieter öffnen",
+  "composerProviderSendBlocked": "In diesem Workspace kann kein Modell ausgeführt werden",
+  "composerModelsUnknownNotice": "Die Liste der Modelle, die dieser Workspace ausführen kann, konnte nicht gelesen werden. Du kannst trotzdem eine Nachricht senden.",
+  "composerProviderCheckAgain": "Erneut prüfen",
+  "runSettingsModelsUnreadable": "Die Modellanbieter konnten gerade nicht gelesen werden, daher lässt sich kein Modell auflisten. Versuch es erneut.",
+  "runSettingsLanesUnread": "Modelle von {lanes} konnten nicht gelesen werden.",
+  "runSettingsChipSemantics": "Modell: {model}. Modell und Aufwand ändern",
+  "runSettingsChipSemanticsEffort": "Modell: {model}, Aufwand: {effort}. Modell und Aufwand ändern",
+  "runSettingsDefaultTooltip": "{label} (Standard des Workspace)",
+  "refusalConversationArchived": "Diese Konversation ist archiviert. Hebe die Archivierung auf, um ihren Agenten erneut zu starten.",
+  "refusalSpaceArchived": "Dieser Bereich ist archiviert. Stell ihn wieder her, um seine Agenten erneut zu starten.",
+  "runSettingsBecameWorkspaceDefault": "Dieses Modell ist jetzt der Workspace-Standard. Ändere es unter Einstellungen → Arbeitsbereich → Modelle.",
+  "childStateHeld": "Zurückgehalten",
+  "childStateWaiting": "Wartet",
+  "runSettingsMissing": "Wählen Sie zuerst ein Modell für diese Konversation",
+  "refusalAgentDepthExceeded": "Eine Unterkonversation auf dieser Ebene kann keine weitere starten.",
+  "refusalAgentRosterFull": "Diese Konversation hat so viele Unterkonversationen, wie sie aufnehmen kann. Schließe zuerst eine.",
+  "refusalAgentMessageTooLong": "Diese Nachricht ist zu lang, um sie an einen Agenten zu senden.",
+  "refusalAgentRateLimited": "Zu viele Nachrichten an diesen Agenten auf einmal. Warten Sie einen Moment und versuchen Sie es erneut.",
+  "refusalAgentReplyCycle": "Diese Agenten warten bereits aufeinander.",
+  "refusalAgentBadReply": "Diese Antwort passt zu keiner offenen Frage.",
+  "refusalAgentQuestionAnswered": "Auf diese Frage gibt es bereits eine Antwort.",
+  "refusalAgentTitleTaken": "Eine andere Unterkonversation hier hat diesen Titel bereits.",
+  "refusalAgentTitleInvalid": "Der Titel einer Unterkonversation muss 1 bis 80 Zeichen lang sein und darf nicht parent, all oder you lauten.",
+  "refusalAgentUnknownTitle": "Hier gibt es keine Unterkonversation mit diesem Titel.",
+  "refusalAgentChildClosed": "Diese Unterkonversation ist geschlossen und nimmt keine Nachrichten mehr an.",
+  "refusalConversationNotChild": "Nur eine Unterkonversation kann so gestoppt oder geschlossen werden.",
+  "refusalConversationChildMode": "Der Modus einer Unterkonversation kann nicht geändert werden.",
+  "refusalConversationChildTarget": "Eine Unterkonversation kann hier nicht verwendet werden. Wähle die Konversation, zu der sie gehört.",
+  "refusalConversationChildArchive": "Eine Unterkonversation wird zusammen mit der Konversation archiviert, zu der sie gehört. Schließe sie stattdessen.",
+  "refusalPlanAlreadyDecided": "Dieser Plan wurde bereits genehmigt, abgelehnt oder ersetzt.",
+  "refusalPipelineRunNotYours": "Nur die Person, in deren Auftrag dieser Lauf läuft, kann ihn ändern.",
+  "refusalPipelineCapInvalid": "Die neue Kostenobergrenze muss über der aktuellen und dem bereits ausgegebenen Betrag liegen und darf höchstens {ceiling} betragen.",
+  "refusalPipelineCapChanged": "Jemand hat die Kostenobergrenze zuerst erhöht. Prüfe die neue Obergrenze und versuche es erneut.",
+  "refusalWorkspaceSettingReserved": "Der Server behält diese Einstellung; sie kann hier nicht geändert werden.",
+  "refusalAgentTurnCeiling": "Diese Konversation und ihre Unterkonversationen haben so viele Nachrichten gesendet, wie ein Durchgang erlaubt. Versuche es erneut, wenn der nächste Durchgang der Hauptkonversation beginnt.",
+  "refusalAgentBusBusy": "Diese Konversation und ihre Unterkonversationen sind ausgelastet. Versuche es gleich noch einmal.",
+  "refusalRunSettingsUnavailable": "Dieser Workspace kann dieses Modell nicht mehr ausführen. Wähle ein anderes Modell und versuche es erneut.",
+  "refusalRunSettingsDefaultUnavailable": "Das Workspace-Standardmodell kann auf diesem Server nicht ausgeführt werden. Wähle ein Modell für diese Konversation oder ändere den Workspace-Standard unter Einstellungen → Arbeitsbereich → Modelle.",
+  "refusalModelOverrideInvalid": "Dieses Modell kennt dieser Server nicht. Wähle ein Modell aus der Liste.",
+  "refusalWorkspaceBudgetInvalid": "Dieses Budget ist ungültig. Prüfe das monatliche Limit und die Warnschwelle.",
+  "refusalGoalCheckerUnavailable": "Dieser Workspace kann dieses Checker-Modell nicht ausführen. Wähle einen anderen Checker.",
+  "refusalConversationChildFork": "Eine Unterkonversation kann nicht abgezweigt werden. Zweige stattdessen ihre Hauptkonversation ab.",
+  "refusalApprovalAuthorityRequired": "Nur die Person, für die dieser Agent arbeitet, oder ein Workspace-Admin kann diese Anfrage beantworten.",
+  "refusalPersonAnswersEveryTime": "Diese Art von Aktion fragt immer nach. Eine Regel kann sie nicht erlauben.",
+  "raiseCapAtMaximum": "{cap} ist die höchste Kostenobergrenze, die ein Lauf haben kann.",
+  "refusalTicketAlreadyStarted": "Dieses Ticket wurde bereits mit KI gestartet.",
+  "refusalTicketClosed": "Ein geschlossenes Ticket kann nicht mit KI gestartet werden.",
+  "refusalTicketSpaceMissing": "Dieses Ticket hat keinen Bereich, in dem eine Konversation gestartet werden kann.",
   "navConversations": "Bereiche",
   "microphonePermissionDenied": "Mikrofonberechtigung verweigert.",
   "@microphonePermissionDenied": {
@@ -1709,13 +1699,11 @@
   },
   "minutesAgo": "{count, plural, =1{vor 1 Minute} other{vor {count} Minuten}}",
   "modelLabel": "Modell",
-  "providerLabel": "Anbieter",
   "modified": "Geändert",
   "monthsAgo": "{count, plural, =1{vor 1 Monat} other{vor {count} Monaten}}",
   "moreLabel": "Mehr",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Name",
-  "nameAndTitleRequired": "Name und Titel sind erforderlich.",
   "nameAndUrlRequired": "Name und URL sind erforderlich",
   "@nameAndUrlRequired": {
     "description": "Locale string for nameAndUrlRequired"
@@ -1759,7 +1747,6 @@
   "noActiveWorkspace": "Kein aktiver Arbeitsbereich oder Repository ausgewählt.",
   "noActiveWorkspaceCreate": "Kein aktiver Arbeitsbereich",
   "noActiveWorkspaceGithub": "Kein aktiver Arbeitsbereich mit einem GitHub-Repository.",
-  "noAgents": "Keine Agenten",
   "noArticlesYet": "Noch keine Artikel",
   "@noArticlesYet": {
     "description": "Locale string for noArticlesYet"
@@ -1803,7 +1790,6 @@
     "description": "Empty state for knowledge graph"
   },
   "noMessagesYet": "Noch keine Nachrichten",
-  "noModelsAdvertised": "Keine Modelle von diesem Adapter angekündigt.",
   "noOpenPullRequests": "Keine offenen Pull Requests",
   "noPolicies": "Noch keine Richtlinien",
   "@noPolicies": {
@@ -1836,7 +1822,6 @@
   "@noWorkingMemory": {
     "description": "Empty state for agent working memory"
   },
-  "noneAllRoles": "Keine (alle Rollen)",
   "notAvailable": "Nicht verfügbar",
   "@notAvailable": {
     "description": "Not available status label"
@@ -2162,7 +2147,6 @@
   "openLabel": "Offen",
   "openOnGithub": "Auf GitHub öffnen",
   "openStatus": "Offen",
-  "optionalPersonaDescription": "Optionale Persona-Beschreibung",
   "otherLabel": "Sonstige",
   "ownerOrganization": "Besitzer / Organisation",
   "@ownerOrganization": {
@@ -2174,10 +2158,6 @@
   "p3": "P3",
   "passed": "Bestanden",
   "pasteValueHere": "Wert hier einfügen",
-  "persona": "Persona",
-  "@persona": {
-    "description": "Locale string for persona"
-  },
   "policies": "Richtlinien",
   "policiesHint": "Richtlinien erscheinen hier, sobald Agenten Fakten befördern.",
   "@policiesHint": {
@@ -2248,7 +2228,6 @@
   "replyEllipsis": "Antworten…",
   "repoRemovedFromWorkspace": "{name} wird aus diesem Arbeitsbereich entfernt. Die lokalen Dateien auf der Festplatte bleiben unberührt.",
   "repoNoAccessBadge": "Kein Zugriff",
-  "reportsTo": "Berichtet an",
   "reposCount": "Repositorys ({count})",
   "reposDescription": "Die lokalen Checkouts, die dieser Arbeitsbereich verwendet.",
   "repositories": "Repositorys",
@@ -2262,10 +2241,6 @@
   "requestChanges": "Änderungen anfordern",
   "requested": "Angefordert",
   "requestedChanges": "Änderungen angefordert",
-  "requiredRoleOptional": "Erforderliche Rolle (optional)",
-  "@requiredRoleOptional": {
-    "description": "Label for required role dropdown in policy edit"
-  },
   "requirements": "Anforderungen",
   "reset": "Zurücksetzen",
   "resolved": "Gelöst",
@@ -2310,10 +2285,6 @@
     "description": "running label"
   },
   "runs": "Läufe",
-  "runsLabel": "Ausführungen",
-  "@runsLabel": {
-    "description": "Runs label"
-  },
   "sandboxBackendNativeLabel": "Native sandbox",
   "sandboxBackendMicrovmLabel": "Gekapselte VM",
   "@sandboxBackendNativeLabel": {
@@ -2401,7 +2372,6 @@
   "@searchInDiffHint": {
     "description": "Placeholder text in the diff search field"
   },
-  "searchOrTypeModel": "Suchen oder Modellnamen eingeben…",
   "searchPlaceholder": "Suchen…",
   "@searchPlaceholder": {
     "description": "Locale string for searchPlaceholder"
@@ -2411,17 +2381,8 @@
     "description": "Locale string for searching"
   },
   "secondsAgo": "{count, plural, =1{vor 1 Sekunde} other{vor {count} Sekunden}}",
-  "selectAdapter": "Adapter auswählen",
-  "selectAdapterFirst": "Zuerst einen Adapter auswählen",
-  "selectAgentToReportTo": "Agent für Berichterstattung auswählen…",
-  "selectAnAgent": "Agenten auswählen",
-  "@selectAnAgent": {
-    "description": "Select an agent"
-  },
   "selectConversation": "Konversation auswählen",
   "selectLabel": "Auswählen",
-  "selectRunner": "Runner auswählen",
-  "selectProviderToLogin": "Wähle einen Anbieter zum Anmelden",
   "semanticSearch": "Semantische Suche",
   "send": "Senden",
   "sendFirstMessage": "Sende die erste Nachricht",
@@ -2451,6 +2412,9 @@
   "@skillsSourcesTab": {
     "description": "Label of the Sources tab on the Skills settings page"
   },
+  "skillsGroupWorkspace": "Workspace",
+  "skillsGroupRepositories": "Repositorys",
+  "skillsRepoSkillReadOnly": "Dieser Skill wird in {repo} mitgeliefert und ändert sich dort. Jeder Lauf in diesem Workspace kann ihn verwenden.",
   "skillSourcesDisclaimer": "Skills werden aus von dir hinzugefügten GitHub-Repositories installiert. Repository-Metadaten sind nicht vertrauenswürdig — der Antivirus-Scan ist das echte Sicherheitssignal.",
   "@skillSourcesDisclaimer": {
     "description": "Disclaimer on the skill sources panel"
@@ -2605,14 +2569,6 @@
   "skillPreviewVerdictQuarantine": "Unter Quarantäne",
   "skillPreviewVerdictWarn": "Warnung",
   "skillQuarantineWarning": "Diese Fähigkeit wurde vom Scanner unter Quarantäne gestellt. Die Installation führt Code auf deinem Rechner aus. Fahre nur fort, wenn du der Quelle vertraust und die Ergebnisse geprüft hast.",
-  "skillDetachedFromAgents": "Unter Quarantäne gestellt und von Agenten getrennt: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Nicht gescannt",
   "@skillNotScanned": {},
   "skillOriginGithub": "GitHub",
@@ -2691,16 +2647,11 @@
   "onboardingStepConnect": "Verbinden",
   "onboardingStepWorkspace": "Workspace",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Stimme",
   "stop": "Stoppen",
   "stopped": "Gestoppt",
   "@stopped": {
     "description": "Status label for stopped state"
-  },
-  "strictIdentityCheck": "Strenge Identitätsprüfung",
-  "@strictIdentityCheck": {
-    "description": "Locale string for strictIdentityCheck"
   },
   "success": "Erfolg",
   "successLabel": "Erfolg",
@@ -2716,7 +2667,6 @@
   },
   "systemFonts": "Systemschriften",
   "systemPrompt": "System-Prompt",
-  "systemPromptLabel": "System-Prompt",
   "talkToControlCenter": "Sprich mit Control Center.",
   "taskMentionSection": "Aufgabe",
   "testLabel": "Testen",
@@ -2760,7 +2710,6 @@
   "unavailable": "Nicht verfügbar",
   "unifiedDiff": "Vereinigter Diff",
   "unknownAuthor": "Unbekannt",
-  "unnamedAgent": "Unbenannter Agent",
   "updateLabel": "Aktualisieren",
   "@updateLabel": {
     "description": "Generic update button label"
@@ -2845,11 +2794,12 @@
   "meetingTemplateNameHint": "z. B. Sprint-Review",
   "meetingTemplateInstructionsLabel": "Anweisungen",
   "meetingTemplateInstructionsHint": "Wie soll die KI diese Notizen strukturieren und gewichten?",
+  "agentAssistant": "Assistent",
   "workingMemory": "Arbeitsspeicher",
   "workspaceName": "Name des Arbeitsbereichs",
   "workspaceScopedSkills": "Arbeitsbereich-bezogene Fähigkeitsdateien, die Agenten zugeordnet sind.",
   "workspaces": "Arbeitsbereiche",
-  "writePrivateNotes": "Private Notizen, Beobachtungen, Pläne schreiben...",
+  "conversationWorkingMemoryHint": "Notizen, Beobachtungen und Pläne, die die Läufe dieser Konversation zwischen den Durchläufen behalten…",
   "writeSkillContent": "Schreibe deinen Fähigkeitsinhalt hier (Markdown)…",
   "yearsAgo": "{count, plural, =1{vor 1 Jahr} other{vor {count} Jahren}}",
   "yesterday": "gestern",
@@ -3096,6 +3046,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Leer lassen für unbegrenzt. Weitere Läufe warten in einer Warteschlange und starten, sobald ein Platz frei wird.",
   "pipelineRunSettingsMaxParallelHint": "Unbegrenzt",
   "pipelineRunSettingsMaxParallelInvalid": "Geben Sie eine ganze Zahl ab 1 ein oder lassen Sie das Feld für unbegrenzt leer.",
+  "pipelineRunSettingsCostCap": "Kostenobergrenze pro Lauf",
+  "pipelineRunSettingsCostCapHint": "Keine Obergrenze",
+  "pipelineRunSettingsCostCapHelp": "In Dollar. Ein Lauf, der sie erreicht, wird zurückgehalten, bis jemand die Obergrenze erhöht. Leer lassen für keine Obergrenze.",
+  "pipelineRunSettingsCostCapInvalid": "Gib einen Betrag über null bis {ceiling} ein oder lass das Feld leer.",
   "pipelineRunSettingsInputsTitle": "Eingaben",
   "pipelineRunSettingsAddInput": "Eingabe hinzufügen",
   "pipelineRunSettingsNoInputs": "Noch keine Eingaben.",
@@ -3176,22 +3130,6 @@
   "pipelineStatusSkipped": "Skipped",
   "@pipelineStatusSkipped": {
     "description": "Pipeline status: skipped"
-  },
-  "@pipelineRunDuration": {
-    "description": "Duration of a pipeline run in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@pipelineStepDuration": {
-    "description": "Duration of a pipeline step in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
   },
   "pipelineRunStepProgress": "{completed} von {total} Schritten",
   "@pipelineRunStepProgress": {
@@ -3307,49 +3245,9 @@
   "relativeMinutesAgo": "{count, plural, =1{vor 1 Min.} other{vor {count} Min.}}",
   "relativeHoursAgo": "{count, plural, =1{vor 1 Stunde} other{vor {count} Stunden}}",
   "relativeDaysAgo": "{count, plural, =1{vor 1 Tag} other{vor {count} Tagen}}",
-  "teamsTitle": "Teams",
-  "@teamsTitle": {
-    "description": "Title for the teams settings screen"
-  },
-  "teamsAddTeam": "Add team",
-  "@teamsAddTeam": {
-    "description": "Button to add a new team"
-  },
-  "teamsLoadError": "Teams konnten nicht geladen werden",
-  "teamsEmptyTitle": "Noch keine Teams",
-  "teamsEmptyDescription": "Fasse Agenten zu Teams zusammen, damit einem Team zugewiesene Arbeit über eine Leitung läuft, die sie delegiert.",
-  "teamCreateTitle": "Neues Team",
-  "teamEditTitle": "Team bearbeiten",
-  "teamNameLabel": "Teamname",
-  "teamNameHint": "z. B. Frontend",
-  "teamDescriptionLabel": "Beschreibung",
-  "teamDescriptionHint": "Wofür dieses Team verantwortlich ist",
-  "teamLeaderLabel": "Leitung",
-  "teamLeaderHelp": "Die Koordination, die teamzugewiesene Arbeit erhält und an das am besten geeignete Mitglied delegiert.",
-  "teamNoLeader": "Keine Leitung",
-  "teamInstructionsLabel": "Arbeitsanweisungen",
-  "teamInstructionsHelp": "Wird dem Briefing der Leitung angehängt – Teamkonventionen, Eskalationsregeln, Tonfall.",
-  "teamInstructionsHint": "Optional",
-  "teamSaved": "Team gespeichert",
-  "teamMembersError": "Mitglieder konnten nicht geladen werden",
-  "teamMemberCount": "{count, plural, =0{Keine Mitglieder} =1{1 Mitglied} other{{count} Mitglieder}}",
-  "teamAddMember": "Mitglied hinzufügen",
-  "teamAddMemberTitle": "Mitglieder hinzufügen",
-  "teamAddMembersCount": "{count, plural, =0{Hinzufügen} =1{1 hinzufügen} other{{count} hinzufügen}}",
-  "teamNoAgentsToAdd": "Jeder Agent ist bereits in diesem Team.",
-  "teamRemoveMember": "Aus Team entfernen",
-  "teamLeaderBadge": "Leitung",
-  "teamUnknownAgent": "Unbekannter Agent",
-  "teamMembersEmpty": "Noch keine Mitglieder",
-  "teamMembersEmptyDescription": "Füge Agenten hinzu, damit die Leitung Personen zum Delegieren hat.",
-  "teamSelectPrompt": "Team auswählen",
-  "teamSelectPromptDescription": "Wähle ein Team aus der Liste oder erstelle ein neues.",
-  "teamDeleteTitle": "Team löschen?",
-  "teamDeleteBody": "{name} wird gelöscht. Die zugehörigen Agenten sind davon nicht betroffen.",
-  "teamHasLeaderTooltip": "Hat eine Leitung",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Drag-and-Drop-Editor für die Pipelines, die deine Agenten orchestrieren.",
+  "pipelinesSubtitle": "Drag-and-Drop-Editor für Pipelines, die Agentenläufe, Prüfungen und Genehmigungen verketten.",
   "pipelinesNew": "Neue Pipeline",
   "pipelinesEmpty": "Noch keine Pipelines. Erstelle eine, um zu beginnen.",
   "pipelineBuiltInBadge": "Integriert",
@@ -3376,7 +3274,6 @@
   "nodeCategoryTriggers": "Auslöser",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Auslöser hinzufügen",
-  "pipelineOnEvent": "Bei Ereignis",
   "nodeConfigTitle": "Knoten-Konfiguration",
   "nodeConfigLabel": "Bezeichnung",
   "nodeConfigInputKeys": "Eingabeschlüssel (kommagetrennt)",
@@ -3444,7 +3341,60 @@
   "nodeConfigCallInputsHelp": "Womit die Pipeline startet. Schreibe einen Wert oder einen Platzhalter in doppelten geschweiften Klammern, um einen Wert aus diesem Lauf zu übergeben. Ein Platzhalter allein übergibt den Wert unverändert, eine Liste bleibt also eine Liste. Diese haben Vorrang vor Eingabeschlüsseln mit demselben Namen.",
   "nodeConfigCallInputName": "Eingabename",
   "nodeConfigCallInputValue": "Wert",
-  "nodeSectionTask": "Agent und Prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agenten",
+  "pipelineAgentsNoneLinked": "Kein Agent-Knoten ist verknüpft. Ziehen Sie vom Anschluss eines Agent-Knotens zur unteren Kante dieses Knotens, um einen zu verknüpfen.",
+  "pipelineAgentsResolved": "Läuft mit: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "Standardmodell des Workspace",
+  "pipelineAgentModelUnsetDefault": "Standardmodell des Workspace",
+  "pipelineAgentModelUnsetLinked": "Modell der verknüpften Agenten",
+  "pipelineAgentSkillsAllShort": "alle Skills",
+  "pipelineAgentSkillsSome": "{count, plural, =0{keine Skills} =1{1 Skill} other{{count} Skills}}",
+  "pipelineAgentDefineHere": "Hier definieren",
+  "pipelineAgentDefineHereHelp": "Wirkt zusätzlich zu den verknüpften Agent-Knoten: Der Prompt steht nach ihrem, das Modell hat Vorrang, und die Skills kommen zu ihren hinzu.",
+  "pipelineAgentsNotAnAgent": "Kein Agent-Knoten dieser Pipeline",
+  "pipelineAgentsMoveUp": "Nach oben",
+  "pipelineAgentsMoveDown": "Nach unten",
+  "pipelineAgentsOpen": "Knoten anzeigen",
+  "pipelineAgentsUnlink": "Verknüpfung lösen",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Zu einem Knoten ziehen, um diesen Agenten zu verknüpfen",
+  "pipelineAgentTileSemantics": "Agent-Knoten {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Verknüpft mit",
+  "pipelineAgentUsedByNone": "Noch kein Knoten führt diesen Agenten aus.",
+  "pipelineAgentName": "Name",
+  "pipelineAgentNameHint": "Prüfer",
+  "pipelineAgentPrompt": "Anweisungen",
+  "pipelineAgentPromptHelp": "Wer der Agent ist und wie er arbeitet. Sie steht vor dem Prompt jedes Knotens, der ihn ausführt.",
+  "pipelineAgentPromptHint": "Prüft Pull Requests auf Korrektheit und Sicherheit.",
+  "pipelineAgentModel": "Modell",
+  "pipelineAgentSkills": "Skills",
+  "pipelineAgentSkillsAll": "Alle Skills anbieten",
+  "pipelineAgentSkillsAllHelp": "Schließt später hinzugefügte Skills ein.",
+  "pipelineAgentSkillsSearch": "Skills suchen",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} von 1 ausgewählt} other{{selected} von {total} ausgewählt}}",
+  "pipelineAgentSkillsSelectAll": "Alle auswählen",
+  "pipelineAgentSkillsSelectNone": "Keine auswählen",
+  "pipelineAgentSkillsWorkspaceGroup": "Workspace",
+  "pipelineAgentSkillsWorkspaceEmpty": "Keine Workspace-Skills installiert.",
+  "pipelineAgentSkillsMissingGroup": "Nicht mehr verfügbar",
+  "pipelineIssueAgentMissing": "Dieser Knoten führt einen Agenten aus, nennt aber keinen. Verknüpfen Sie einen Agent-Knoten oder definieren Sie hier einen.",
+  "pipelineIssueAgentRefInvalid": "Verknüpft „{name}“, das kein Agent-Knoten dieser Pipeline ist.",
+  "pipelineIssueAgentNodeEmpty": "Dieser Agent-Knoten definiert nichts. Geben Sie ihm Anweisungen, ein Modell oder Skills.",
+  "pipelineIssueAgentNodeUnlinked": "Kein Knoten führt diesen Agenten aus. Verknüpfen Sie ihn mit einem Knoten, der einen Agenten ausführt, oder entfernen Sie ihn.",
+  "pipelineIssueAgentLinkMisplaced": "Dieser Knoten führt keinen Agenten aus, daher kann er keinen verknüpfen oder definieren.",
+  "pipelineIssueAgentNodeWired": "Ein Agent-Knoten läuft nie im Ablauf. Verknüpfen Sie ihn mit dem Agenten-Eingang eines Knotens, statt ihn zu verdrahten.",
+  "pipelineIssueAgentSkillInvalid": "„{ref}“ ist keine Skill-Referenz.",
+  "pipelineIssueAgentModelIncomplete": "Wählen Sie Modell und Anbieter gemeinsam aus.",
+  "pipelineIssueError": "Fehler",
+  "pipelineIssueWarning": "Warnung",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 Knoten zu beheben} other{{count} Knoten zu beheben}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 Knoten zu prüfen} other{{count} Knoten zu prüfen}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (nicht verfügbar)",
+  "modelFieldLabel": "Modell",
   "nodeSectionGoal": "Budget und Vertrag",
   "nodeSectionData": "Eingaben und Ausgabe",
   "nodeSectionFlow": "Startbedingungen",
@@ -3458,8 +3408,6 @@
   "nodeConfigStartWhen": "Starten, wenn",
   "nodeConfigStartWhenAny": "Ein eingehender Schritt endet",
   "nodeConfigStartWhenAll": "Alle eingehenden Schritte sind beendet",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Agent auswählen…",
   "nodeConfigScript": "Bash-Skript",
   "nodeConfigScriptHelp": "Wird mit bash -c in der Betriebssystem-Sandbox ausgeführt. GH_TOKEN und GITHUB_TOKEN enthalten ein schreibgeschütztes Token für das verknüpfte Repository. Platzhalter werden vor der Ausführung maskiert und ersetzt.",
   "signInErrorNotAdmin": "Nur ein Admin oder Inhaber des Slack-Workspace kann ihn zum ersten Mal mit Control Center verbinden. Bitte eine dieser Personen, die App hinzuzufügen.",
@@ -3531,7 +3479,7 @@
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Noch keine Repositorys in diesem Workspace.",
   "ticketingProvider": "Ticketing-Anbieter",
-  "connectGitHubAndTicketing": "Verbinde einen Code-Host, damit Control Center deine Pull Requests, Issues und Reviews lesen kann. Optional einen Ticketing-Anbieter verbinden. Zugangsdaten liegen auf deinem Server, nie auf diesem Rechner.",
+  "connectGitHubAndTicketing": "Verbinde einen Code-Host, damit Control Center deine Pull Requests, Issues und Reviews lesen kann. Zugangsdaten liegen auf deinem Server, nie auf diesem Rechner.",
   "triggerEventTicketAssigned": "Ticket zugewiesen",
   "triggerEventTicketCreated": "Ticket erstellt",
   "triggerEventTicketStatusChanged": "Ticket-Status geändert",
@@ -3557,7 +3505,7 @@
   "triggerTicketCompletedHelp": "Ein Ticket wird erfolgreich abgeschlossen.",
   "triggerTicketFailedHelp": "Ein Agentenlauf ist fehlgeschlagen und das Ticket wird als fehlgeschlagen markiert.",
   "triggerTicketCancelledHelp": "Ein Ticket wird abgebrochen und läuft nicht weiter.",
-  "triggerBudgetCrossedHelp": "Ein Ausgabenlimit für Arbeitsbereich oder Agenten wird überschritten.",
+  "triggerBudgetCrossedHelp": "Ein Ausgabenlimit für den Arbeitsbereich wird überschritten.",
   "triggerTicketAssignedHelp": "Ein Ticket wird einer Person, einem Agenten oder einem Team zugewiesen.",
   "triggerMeetingRecordingStoppedHelp": "Eine Meetingaufnahme endet.",
   "triggerSkillUpdatedHelp": "Eine Fähigkeit wird installiert oder aktualisiert.",
@@ -3617,8 +3565,6 @@
   "bulkDeleteTitle": "Tickets löschen",
   "bulkDeleteMessage": "{count} ausgewählte Tickets löschen? Das kann nicht rückgängig gemacht werden.",
   "assignTo": "Zuweisen an…",
-  "sectionMembers": "Mitglieder",
-  "sectionAgents": "Agenten",
   "notificationsTitle": "Benachrichtigungen",
   "notificationsTooltip": "Benachrichtigungen",
   "notificationsEmpty": "Alles erledigt",
@@ -3627,7 +3573,6 @@
   "notificationsMarkUnread": "Als ungelesen markieren",
   "notificationsEntryActions": "Benachrichtigungsaktionen",
   "markAllRead": "Alle als gelesen markieren",
-  "teamsNav": "Teams",
   "noWorkspace": "Kein Arbeitsbereich",
   "selectWorkspace": "Arbeitsbereich auswählen",
   "navMemory": "Gedächtnis",
@@ -3712,7 +3657,6 @@
   "loadingChecks": "Prüfungen laden…",
   "noChecksYet": "Noch keine Prüfungen ausgeführt",
   "noChangesToReview": "Keine Änderungen zu prüfen",
-  "checksFailingCount": "{count} fehlgeschlagen",
   "showMore": "Mehr anzeigen",
   "showLess": "Weniger anzeigen",
   "backToPullRequests": "Zurück zu den Pull Requests",
@@ -3773,8 +3717,8 @@
   "clearAll": "Alle löschen",
   "reviewSummary": "{prs, plural, =1{1 PR wartet} other{{prs} PRs warten}} auf deine Review in {repos, plural, =1{1 Repository} other{{repos} Repositorys}}",
   "manageWorkspacesSubtitle": "Benenne einen Workspace um und ändere seine Markierung — wähle links einen aus, um ihn zu bearbeiten.",
-  "workspaceCount": "{count, plural, =0{Keine Workspaces} =1{1 Workspace} other{{count} Workspaces}}",
-  "workspaceReposAgents": "{repos, plural, =0{Keine Repos} =1{1 Repo} other{{repos} Repos}} · {agents, plural, =0{0 Agenten} =1{1 Agent} other{{agents} Agenten}}",
+  "workspaceReposMembers": "{repos, plural, =0{Keine Repositorys} =1{1 Repository} other{{repos} Repositorys}} · {members, plural, =1{1 Mitglied} other{{members} Mitglieder}}",
+  "workspaceFactMembers": "Mitglieder",
   "identity": "Identität",
   "uploadImage": "Bild hochladen",
   "failedToSaveLogo": "Logo konnte nicht gespeichert werden. Stelle sicher, dass die App die ausgewählte Datei lesen kann.",
@@ -3982,21 +3926,6 @@
   "meetingToolbarHoldToStop": "Zum Stoppen der Aufnahme halten",
   "meetingToolbarSemanticLabel": "Leiste für Besprechungsaufnahme",
   "orchestrate": "Orchestrieren",
-  "orchestrationUnavailable": "Orchestrierung nicht verfügbar",
-  "orchestrationApprove": "Plan genehmigen",
-  "orchestrationReject": "Ablehnen",
-  "orchestrationCancel": "Orchestrierung abbrechen",
-  "orchestrationRolesSummary": "{count} Rollen — {hires} neue Einstellungen",
-  "orchestrationSubTicketsSummary": "{count} Unter-Tickets",
-  "orchestrationEstimatedCost": "Geschätzte Kosten: {amount} $",
-  "orchestrationProgress": "{done}/{total} Unter-Tickets erledigt",
-  "orchestrationStatusProposed": "Vorgeschlagen",
-  "orchestrationStatusApproved": "Genehmigt",
-  "orchestrationStatusExecuting": "Läuft",
-  "orchestrationStatusSynthesizing": "Synthese",
-  "orchestrationStatusCompleted": "Abgeschlossen",
-  "orchestrationStatusFailed": "Fehlgeschlagen",
-  "orchestrationStatusCancelled": "Abgebrochen",
   "messageFailed": "Lauf fehlgeschlagen",
   "turnLimitReached": "Rundenlimit erreicht — antworte, um fortzufahren",
   "retried": "Erneut versucht",
@@ -4008,8 +3937,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Stille-Timeout (Minuten)",
-  "silenceTimeoutHint": "z. B. 15 — beendet einen Lauf nach dieser Zeit ohne Ausgabe",
   "transcriptThinking": "Denkt nach…",
   "transcriptThoughtFor": "Nachgedacht für {duration}",
   "transcriptStatusMakingEdits": "Nimmt Änderungen vor…",
@@ -4078,7 +4005,13 @@
   "generalSectionAgents": "Agenten",
   "generalSectionTerminals": "Terminals",
   "generalTodosEmpty": "Noch keine Aufgaben",
-  "generalAgentsEmpty": "Keine Agenten aktiv",
+  "agentsPanelStopChild": "{title} stoppen",
+  "agentMessageKindQuestion": "Frage",
+  "agentMessageKindAnswer": "Antwort",
+  "agentMessageKindProgress": "Fortschritt",
+  "agentMessageKindReport": "Bericht",
+  "agentMessageRowSemantics": "Nachricht von {from} an {to}",
+  "agentMessageOpenConversation": "{title} öffnen",
   "generalTerminalsEmpty": "Keine Terminals geöffnet",
   "generalSectionBrowsers": "Browser",
   "generalSectionComputers": "Computer",
@@ -4211,10 +4144,14 @@
   "resetsIn": "Zurücksetzung in {duration}",
   "feedbackHelpful": "Das war hilfreich",
   "feedbackNotHelpful": "Das war nicht hilfreich",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
   "modePlan": "Plan",
   "modeReview": "Überprüfung",
   "modeOrchestrate": "Orchestrierung",
+  "modeAgentDescription": "Bearbeitet die Aufgabe selbst: liest und bearbeitet Dateien und führt Befehle aus.",
+  "modePlanDescription": "Liest und schlägt einen Plan zur Genehmigung vor. Ändert nichts, bis du ihn genehmigst.",
+  "modeReviewDescription": "Prüft die Arbeit und meldet Befunde. Ändert nichts.",
+  "modeOrchestrateDescription": "Delegiert die Arbeit an Unterkonversationen und überwacht sie. Dateien bearbeiten und Befehle ausführen kann er selbst nicht.",
   "editorTheme": "Editor-Thema",
   "editorThemeDescription": "Importiere ein VS-Code-Farbthema, damit das eingebettete Diff und der Editor zu deiner IDE passen.",
   "editorThemePasteHint": "Füge den Inhalt einer VS-Code-Farbthema-JSON-Datei ein",
@@ -4314,16 +4251,8 @@
   "newMessages": "Neu",
   "copyLink": "Link kopieren",
   "linkCopied": "Link kopiert",
-  "@newMessagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "agentResponding": "Agent antwortet",
   "agentFinished": "Agent fertig",
-  "harnessConnectProviderForModels": "Verbinde einen Anbieter, um Modelle zu sehen.",
   "providerSignOut": "Abmelden",
   "providerWaitingForDeviceCode": "Warten auf die Bestätigung des Codes im Browser…",
   "providerDeviceCodeHint": "Prüfe, ob dieser Code mit dem im Browser übereinstimmt, und bestätige dann.",
@@ -4746,404 +4675,9 @@
       }
     }
   },
-  "planStudioTitle": "Plan-Studio",
-  "@planStudioTitle": {
-    "description": "Plan Studio: planStudioTitle"
-  },
-  "plansTitle": "Pläne",
-  "@plansTitle": {
-    "description": "Plan Studio: plansTitle"
-  },
-  "plansSubtitle": "Aktive Pläne, Plandokumente und Playbooks",
-  "@plansSubtitle": {
-    "description": "Plan Studio: plansSubtitle"
-  },
-  "plansActiveSection": "Aktive Pläne",
-  "@plansActiveSection": {
-    "description": "Plan Studio: plansActiveSection"
-  },
-  "plansDocumentsSection": "Plandokumente",
-  "@plansDocumentsSection": {
-    "description": "Plan Studio: plansDocumentsSection"
-  },
-  "plansPlaybooksSection": "Playbooks",
-  "@plansPlaybooksSection": {
-    "description": "Plan Studio: plansPlaybooksSection"
-  },
-  "plansNoActive": "Noch keine aktiven Pläne.",
-  "@plansNoActive": {
-    "description": "Plan Studio: plansNoActive"
-  },
-  "plansNoDocuments": "Noch keine Plandokumente.",
-  "@plansNoDocuments": {
-    "description": "Plan Studio: plansNoDocuments"
-  },
-  "plansNoPlaybooks": "Noch keine Playbooks.",
-  "@plansNoPlaybooks": {
-    "description": "Plan Studio: plansNoPlaybooks"
-  },
-  "planNotFound": "Plan nicht gefunden.",
-  "@planNotFound": {
-    "description": "Plan Studio: planNotFound"
-  },
-  "planOpenInStudio": "Öffnen",
-  "@planOpenInStudio": {
-    "description": "Plan Studio: planOpenInStudio"
-  },
-  "planNodeTitle": "Titel",
-  "@planNodeTitle": {
-    "description": "Plan Studio: planNodeTitle"
-  },
-  "planNodeDescription": "Beschreibung",
-  "@planNodeDescription": {
-    "description": "Plan Studio: planNodeDescription"
-  },
-  "planNodeDescriptionHint": "Was dieser Schritt tun soll…",
-  "@planNodeDescriptionHint": {
-    "description": "Plan Studio: planNodeDescriptionHint"
-  },
-  "planNodeApplyDescription": "Übernehmen",
-  "@planNodeApplyDescription": {
-    "description": "Plan Studio: planNodeApplyDescription"
-  },
-  "planNodeRole": "Rolle",
-  "@planNodeRole": {
-    "description": "Plan Studio: planNodeRole"
-  },
-  "planNodeDependencies": "Hängt ab von",
-  "@planNodeDependencies": {
-    "description": "Plan Studio: planNodeDependencies"
-  },
-  "planNodeDependenciesHint": "Abhängigkeit hinzufügen",
-  "@planNodeDependenciesHint": {
-    "description": "Plan Studio: placeholder on the node dependency picker"
-  },
-  "planNodeDependencyCount": "{count, plural, =1{1 Abhängigkeit} other{{count} Abhängigkeiten}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Keine Abhängigkeiten, läuft sobald der Plan startet",
-  "@planNodeNoDependencies": {
-    "description": "Plan Studio: hint shown when a node has no dependencies"
-  },
-  "planNodeOutputSchema": "Ausgabeschema (JSON)",
-  "@planNodeOutputSchema": {
-    "description": "Plan Studio: planNodeOutputSchema"
-  },
-  "planNodeEstimate": "Schätzung",
-  "@planNodeEstimate": {
-    "description": "Plan Studio: planNodeEstimate"
-  },
-  "planNodeProvenance": "Herkunft",
-  "@planNodeProvenance": {
-    "description": "Plan Studio: planNodeProvenance"
-  },
-  "planNodeAlreadyExecuted": "Bereits ausgeführt — Bearbeiten verzweigt den Plan ab hier.",
-  "@planNodeAlreadyExecuted": {
-    "description": "Plan Studio: planNodeAlreadyExecuted"
-  },
-  "planNewNodeTitle": "Neuer Schritt",
-  "@planNewNodeTitle": {
-    "description": "Plan Studio: planNewNodeTitle"
-  },
-  "planEstimateNoHistory": "Noch kein Verlauf",
-  "@planEstimateNoHistory": {
-    "description": "Plan Studio: planEstimateNoHistory"
-  },
-  "planEstimateBlastUnknown": "Wirkungsradius: unbekannt",
-  "@planEstimateBlastUnknown": {
-    "description": "Plan Studio: planEstimateBlastUnknown"
-  },
-  "planEstimatePartial": "teilweise",
-  "@planEstimatePartial": {
-    "description": "Plan Studio: planEstimatePartial"
-  },
-  "planEstimateAction": "Schätzen",
-  "@planEstimateAction": {
-    "description": "Plan Studio: planEstimateAction"
-  },
-  "planEstimateDuration": "Dauer {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Wirkungsradius: {files} Dateien, {symbols} Symbole",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Plan genehmigen",
-  "@planApprove": {
-    "description": "Plan Studio: planApprove"
-  },
-  "planApproveSelectedNodes": "Auswahl genehmigen",
-  "@planApproveSelectedNodes": {
-    "description": "Plan Studio: planApproveSelectedNodes"
-  },
   "planReject": "Ablehnen",
   "@planReject": {
     "description": "Plan Studio: planReject"
-  },
-  "planCancel": "Lauf abbrechen",
-  "@planCancel": {
-    "description": "Plan Studio: planCancel"
-  },
-  "planContinueNode": "Knoten fortsetzen",
-  "@planContinueNode": {
-    "description": "Plan Studio: planContinueNode"
-  },
-  "planTotalNotEstimated": "Noch nicht geschätzt",
-  "@planTotalNotEstimated": {
-    "description": "Plan Studio: planTotalNotEstimated"
-  },
-  "planBudgetExceeded": "über Budget",
-  "@planBudgetExceeded": {
-    "description": "Plan Studio: planBudgetExceeded"
-  },
-  "planBudgetCeiling": "Budget ≤ {amount} $",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versionen",
-  "@planVersionsTitle": {
-    "description": "Plan Studio: planVersionsTitle"
-  },
-  "planNoRevisions": "Noch keine Änderungen.",
-  "@planNoRevisions": {
-    "description": "Plan Studio: planNoRevisions"
-  },
-  "planDiffIdentical": "Keine Änderungen.",
-  "@planDiffIdentical": {
-    "description": "Plan Studio: planDiffIdentical"
-  },
-  "planDiffGoalChanged": "Ziel geändert",
-  "@planDiffGoalChanged": {
-    "description": "Plan Studio: planDiffGoalChanged"
-  },
-  "planDiffBudgetChanged": "Budget geändert",
-  "@planDiffBudgetChanged": {
-    "description": "Plan Studio: planDiffBudgetChanged"
-  },
-  "planDiffHeader": "Änderungen von v{fromRev} zu v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Hinzugefügt {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Entfernt {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Geändert {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Kante hinzugefügt: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Kante entfernt: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Rolle hinzugefügt: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Rolle entfernt: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Rolle neu zugewiesen: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plan neu geplant: Sie haben v{approved} genehmigt, jetzt v{current}. Prüfen Sie die Änderungen.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Tatsächliche Kosten: {amount} $",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Ausführen",
-  "@planPlaybookRun": {
-    "description": "Plan Studio: planPlaybookRun"
-  },
-  "planPlaybookDelete": "Playbook löschen",
-  "@planPlaybookDelete": {
-    "description": "Plan Studio: planPlaybookDelete"
-  },
-  "planPlaybookProposed": "Plan vorgeschlagen — im Plan-Studio genehmigen.",
-  "@planPlaybookProposed": {
-    "description": "Plan Studio: planPlaybookProposed"
-  },
-  "planPlaybookAnchorTicket": "Anker-Ticket",
-  "@planPlaybookAnchorTicket": {
-    "description": "Plan Studio: planPlaybookAnchorTicket"
-  },
-  "planPlaybookPickTicket": "Ticket wählen…",
-  "@planPlaybookPickTicket": {
-    "description": "Plan Studio: planPlaybookPickTicket"
-  },
-  "planPlaybookProposeRun": "Plan vorschlagen",
-  "@planPlaybookProposeRun": {
-    "description": "Plan Studio: planPlaybookProposeRun"
-  },
-  "planPlaybookRepoHint": "Eine Repository-ID",
-  "@planPlaybookRepoHint": {
-    "description": "Plan Studio: planPlaybookRepoHint"
-  },
-  "planPlaybookAgentHint": "Eine Agenten-ID",
-  "@planPlaybookAgentHint": {
-    "description": "Plan Studio: planPlaybookAgentHint"
-  },
-  "planPlaybookRunTitle": "{name} ausführen",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} Parameter",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioFilesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioBlockingAxes": {
-    "placeholders": {
-      "axes": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioBreakingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioChangedRegion": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioAffectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioTransitiveAt": {
-    "placeholders": {
-      "depth": {
-        "type": "int"
-      }
-    }
   },
   "recentLabel": "Zuletzt verwendet",
   "cheatSheetTitle": "Tastenkürzel",
@@ -5151,8 +4685,6 @@
   "cheatSheetThisScreen": "Dieser Bildschirm",
   "cheatSheetReservedInBrowser": "Vom Browser reserviert",
   "keybindingCheatSheet": "Tastenkürzel",
-  "runPlaybookLabel": "Playbook ausführen",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Rückgängig",
   "keybindingRedo": "Wiederholen",
   "undone": "Rückgängig gemacht",
@@ -5420,10 +4952,6 @@
   "@planApproveAndRun": {
     "description": "Button that approves a plan and starts the work"
   },
-  "planStatusDraft": "Entwurf",
-  "@planStatusDraft": {
-    "description": "Plan status label: being authored"
-  },
   "planStatusProposed": "Plan",
   "@planStatusProposed": {
     "description": "Plan status label: submitted, awaiting review"
@@ -5449,6 +4977,15 @@
       }
     }
   },
+  "planOpen": "Plan öffnen",
+  "planTabTitle": "Plan",
+  "planRefineTitle": "Plan überarbeiten",
+  "planRefineHint": "Was soll sich ändern?",
+  "planRejectTitle": "Plan ablehnen",
+  "planRejectReasonHint": "Warum? (optional)",
+  "planStepsHeading": "Schritte",
+  "planClarificationsHeading": "Klarstellungen",
+  "planDependsOn": "Hängt ab von {steps}",
   "modeDegraded": "Eingeschränkt",
   "modeDegradedTooltip": "Der Modus {mode} auf {adapter} verlässt sich nur auf die Sandbox; die eigenen Dateiwerkzeuge des Agenten werden nicht abgefangen.",
   "@modeDegradedTooltip": {
@@ -5494,6 +5031,42 @@
   "@artifactsTabLabel": {
     "description": "Side-panel tab listing a conversation's artifacts"
   },
+  "ideTabMemory": "Speicher",
+  "spaceMemoryEmptyTitle": "Dieser Bereich hat noch keinen Speicher",
+  "spaceMemoryEmptyBody": "Jeder Lauf in diesem Bereich liest seinen Speicher, bevor er startet. Halten Sie Entscheidungen, Konventionen und Orte fest und hängen Sie die wichtigen Tickets und Dokumente an.",
+  "spaceMemoryEmptyReadOnly": "Jeder Lauf in diesem Bereich liest seinen Speicher, bevor er startet. Bisher hat ihn niemand geschrieben.",
+  "spaceMemoryWrite": "Speicher schreiben",
+  "spaceMemoryEdit": "Bearbeiten",
+  "spaceMemoryEditorHint": "Entscheidungen, Konventionen, Orte, offene Fragen…",
+  "spaceMemoryUpdatedBy": "Aktualisiert von {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} von 1 Zeichen} other{{count} von {limit} Zeichen}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 Zeichen über dem Limit. Halten Sie den Speicher kurz und hängen Sie für längeres Material ein Dokument an.} other{{over} Zeichen über dem Limit. Halten Sie den Speicher kurz und hängen Sie für längeres Material ein Dokument an.}}",
+  "spaceMemoryReadOnly": "Sie können diesen Speicher lesen, aber nicht ändern.",
+  "spaceMemoryConflictTitle": "Der Speicher wurde geändert, während Sie bearbeiteten",
+  "spaceMemoryConflictBody": "Vergleichen Sie die gespeicherte Version mit Ihrem Entwurf und laden Sie dann die gespeicherte Version oder speichern Sie Ihren Entwurf darüber.",
+  "spaceMemoryConflictLatest": "Gespeicherte Version",
+  "spaceMemoryConflictDraft": "Ihr Entwurf",
+  "spaceMemoryConflictReload": "Gespeicherte Version laden",
+  "spaceMemoryConflictOverwrite": "Meinen Entwurf darüber speichern",
+  "spaceMemoryAttachmentsTitle": "Angehängt",
+  "spaceMemoryAttachmentsCount": "{count} von {limit}",
+  "spaceMemoryAttachmentsEmpty": "Hängen Sie die Tickets und Dokumente an, die jeder Lauf in diesem Bereich kennen sollte.",
+  "spaceMemoryAttach": "Anhängen",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Der Speicher hält höchstens 1 Anhang. Entfernen Sie ihn, um einen anderen anzuhängen.} other{Der Speicher hält höchstens {limit} Anhänge. Entfernen Sie einen, um einen anderen anzuhängen.}}",
+  "spaceMemoryAttachmentNotReadable": "Für Sie nicht lesbar",
+  "spaceMemoryAttachmentMissing": "Gelöscht oder im Papierkorb",
+  "spaceMemoryKindTicket": "Ticket",
+  "spaceMemoryKindDocument": "Dokument",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "An den Speicher des Bereichs anhängen",
+  "spaceMemoryPickerSearch": "Tickets und Dokumente suchen",
+  "spaceMemoryPickerTickets": "Tickets",
+  "spaceMemoryPickerDocuments": "Dokumente",
+  "spaceMemoryPickerNoMatches": "Nichts gefunden",
+  "spaceMemoryPickerAttached": "Angehängt",
+  "spaceMemoryRefusalConflict": "Der Speicher wurde geändert, seit Sie ihn geöffnet haben. Laden Sie die gespeicherte Version und versuchen Sie es erneut.",
+  "spaceMemoryRefusalTooLong": "Der Speicher ist zu lang. Halten Sie ihn kurz und hängen Sie für längeres Material ein Dokument an.",
+  "spaceMemoryRefusalAttachmentsFull": "Der Speicher hat bereits so viele Anhänge, wie er aufnehmen kann. Entfernen Sie zuerst einen.",
   "artifactsEmptyTitle": "Noch keine Artefakte",
   "@artifactsEmptyTitle": {
     "description": "Empty state title for the artifacts panel"
@@ -5711,7 +5284,6 @@
   "obsRangeLast30d": "Letzte 30 Tage",
   "obsRangeAll": "Gesamte Zeit",
   "obsAddFilter": "Filter hinzufügen",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Modell",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Rolle",
@@ -5735,15 +5307,11 @@
   "obsLegendRuns": "Läufe",
   "obsLegendErrors": "Fehler",
   "obsAgentsTitle": "Agenten",
-  "obsShowAllAgents": "Alle {count} Agenten anzeigen",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Weniger anzeigen",
+  "obsShowFewerConversations": "Weniger anzeigen",
+  "obsConversationsTitle": "Konversationen",
+  "obsShowAllConversations": "{count, plural, =1{1 Konversation anzeigen} other{Alle {count} Konversationen anzeigen}}",
+  "obsColConversation": "Konversation",
+  "obsFilterConversation": "Konversation",
   "obsRunsTitle": "Läufe",
   "obsNoRunsInRange": "Keine Läufe in diesem Zeitraum",
   "obsColTime": "Zeit",
@@ -5761,7 +5329,6 @@
   "obsStatusRunning": "Läuft",
   "obsStatusCompleted": "Abgeschlossen",
   "obsStatusError": "Fehler",
-  "obsRosterLoadError": "Die Agentenliste konnte nicht geladen werden.",
   "obsRosterEmpty": "Noch keine Agenten",
   "obsRosterEmptyDescription": "Starte einen Agenten und er erscheint hier live — Status, aktuelles Werkzeug, Token, Kosten.",
   "obsKillAgent": "Agent beenden",
@@ -5770,21 +5337,7 @@
   "obsCostByRoleSubtitle": "Wofür dieser Workspace ausgibt, nach Agentenrolle",
   "obsRoleMain": "Hauptagent",
   "obsRoleSubagents": "Subagenten",
-  "obsRoleAdvisor": "Berater",
-  "obsRoleCaption": "Hauptagent: {main} · Subagenten: {sub} · Berater: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Haupt: {main} · Subagenten: {sub}",
   "obsTotal": "Gesamt",
   "obsTokenModelTitle": "Token-Modell (5 Achsen)",
   "obsTokenModelSubtitle": "Alle von diesem Workspace verbrauchten Token, nach Achse",
@@ -5803,13 +5356,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@obsTokensSuffix": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
       }
     }
   },
@@ -5955,8 +5501,6 @@
     }
   },
   "obsAgentStatusIdle": "Inaktiv",
-  "obsAgentStatusParked": "Geparkt",
-  "obsAgentStatusAborted": "Abgebrochen",
   "obsAgentKindSub": "Subagent",
   "noChecksOnCommit": "Für diesen Commit wurden keine Checks ausgeführt.",
   "@noChecksOnCommit": {
@@ -5997,14 +5541,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@checksFailingBadge": {
-    "description": "Badge counting failing checks",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -6570,6 +6106,7 @@
   "askAiReviewAtLevel": "Mit anderer Prüftiefe prüfen",
   "reviewFindingResolve": "Behoben",
   "reviewFindingResolveHint": "Diesen Befund als behoben markieren. Er zählt nicht mehr für die Prüfung.",
+  "reviewConfirmerLabel": "Prüfer {number}",
   "reviewFindingDismiss": "Verwerfen",
   "reviewFindingDismissHint": "Kein echtes Problem. Prüfer melden dieses Muster künftig nicht mehr.",
   "reviewFindingReopen": "Wieder öffnen",
@@ -6596,6 +6133,27 @@
   "reviewAiAgentPrompt": "Anweisung für KI-Agenten",
   "reviewCopyAiPrompt": "Anweisung kopieren",
   "settingsWorkspaceAdminOnly": "Nur Arbeitsbereichs-Admins können das ändern.",
+  "settingsModelsTitle": "Modelle",
+  "settingsModelsDescription": "Das Modell und der Aufwand, mit denen ein Lauf startet, wenn nichts anderes angegeben ist, sowie das Modell für kurze Aufgaben.",
+  "settingsModelsDefaultTitle": "Standardmodell",
+  "settingsModelsDefaultDescription": "Konversationen, Pipeline-Knoten und Zeitpläne ohne eigenes Modell laufen mit diesem. Eine Konversation kann es jederzeit ändern.",
+  "settingsModelsDefaultUnset": "Nicht festgelegt",
+  "settingsModelsDefaultMissing": "Ohne Standard wird ein Lauf ohne Modellangabe abgelehnt, bis jemand eines auswählt.",
+  "settingsModelsSmallTaskTitle": "Modell für kurze Aufgaben",
+  "settingsModelsSmallTaskDescription": "Titel, Zusammenfassungen und andere kurze Aufgaben verwenden dieses Modell. Automatisch wählt ein schnelles Modell des Anbieters des Standardmodells.",
+  "settingsModelsSmallTaskAutomatic": "Automatisch",
+  "workspaceBudgetTitle": "Monatliches Budget",
+  "workspaceBudgetDescription": "Das Höchstmaß, das die Läufe dieses Workspace in einem Kalendermonat kosten dürfen, gezählt in UTC.",
+  "workspaceBudgetSpentOf": "{spent} von {limit} in diesem Monat ausgegeben ({percent} %)",
+  "workspaceBudgetSpentNoLimit": "{spent} in diesem Monat ausgegeben. Kein Limit festgelegt.",
+  "workspaceBudgetLimitLabel": "Monatliches Limit",
+  "workspaceBudgetLimitInvalid": "Gib einen Betrag über null bis {max} ein.",
+  "workspaceBudgetSave": "Limit speichern",
+  "workspaceBudgetRemove": "Limit entfernen",
+  "workspaceBudgetHardStopTitle": "Unbeaufsichtigte Läufe am Limit anhalten",
+  "workspaceBudgetHardStopDescription": "Wenn die Ausgaben dieses Monats das Limit erreichen, warten Läufe, die ohne Eingabe einer Person starten (Zeitpläne, Ziele, Antworten auf Pull Requests, Berichte aus Unterkonversationen), bis zu 7 Tage auf ein höheres Limit oder den nächsten Monat, und Agenten können keine Unterkonversationen starten. Bereits laufende Läufe werden beendet, und eine Nachricht, die eine Person sendet, startet weiterhin einen Lauf. Ist es ausgeschaltet, zeichnet das Erreichen des Limits nur eine Warnung auf.",
+  "workspaceBudgetBlockedTitle": "Das monatliche Limit ist erreicht",
+  "workspaceBudgetBlockedBody": "Läufe ohne Eingabe einer Person warten, und Agenten können keine Unterkonversationen starten. Hebe das Limit auf oder entferne es, damit sie weiterlaufen, oder warte auf den nächsten Monat.",
   "chatMyAccountsTitle": "Verknüpfte Chat-Konten",
   "settingsServerSso": "Single sign-on",
   "settingsServerSsoDescription": "SAML- und OpenID-Connect-Anmeldung mit Benutzerbereitstellung",
@@ -6700,20 +6258,23 @@
   "settingsAudio": "Audio",
   "settingsAudioDescription": "Mikrofon, Diktat, Besprechungserkennung und Klanglandschafts-Ausgabe.",
   "audioDevicesSection": "Audiogeräte",
+  "inputProfileSection": "Eingangsprofil",
+  "inputProfileVoiceIsolation": "Sprachisolierung",
+  "inputProfileVoiceIsolationHint": "Ihre Stimme steht im Vordergrund. Musik, Videos und andere Geräusche um Sie herum werden vor der Transkription von Diktaten und Besprechungen leiser gestellt.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Das Mikrofon unverändert, ohne Verarbeitung. Für einen ruhigen Raum oder ein Mikrofon, das seinen Klang bereits selbst bereinigt.",
+  "inputProfileCustom": "Benutzerdefiniert",
+  "inputProfileCustomHint": "Wählen Sie die Verarbeitung selbst.",
+  "inputProfileEchoCancellation": "Echounterdrückung",
+  "inputProfileEchoCancellationHint": "Entfernt aus dem Mikrofon, was dieser Computer abspielt, damit ein Video oder Anruf nicht als Sie aufgezeichnet wird.",
+  "inputProfileNoiseSuppression": "Rauschunterdrückung",
+  "inputProfileNoiseSuppressionHint": "Dämpft Geräusche, die nicht Ihre Stimme sind, bevor sie transkribiert werden.",
   "voiceInputBehaviorSection": "Diktat und Besprechungen",
   "audioOutputDeviceTitle": "Ausgabegerät",
   "audioOutputDefaultHint": "Der gesamte App-Ton wird über die System-Standardausgabe wiedergegeben.",
   "audioOutputGone": "Das ausgewählte Ausgabegerät ist nicht mehr verbunden — bis zur Neuauswahl wird die System-Standardausgabe verwendet.",
   "reviewHubIntroBody": "Die Agenten analysieren den Diff, kartieren die Änderungsbereiche und erzielen ein Konsensurteil.",
   "reviewHubAlreadyRunning": "Für diesen Pull-Request läuft bereits ein Review",
-  "@reviewHubCiTouchesFile": {
-    "description": "A CI frame correlated to a changed file",
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
   "reviewHubDeltaSummary": "Seit der letzten Prüfung: {resolved} gelöst · {added} neu · {open} noch offen",
   "@reviewHubDeltaSummary": {
     "description": "Strip: what moved since the previous review pass",
@@ -6765,27 +6326,14 @@
       }
     }
   },
-  "@reviewHubStatsSummary": {
-    "description": "Review effectiveness counters",
-    "placeholders": {
-      "made": {
-        "type": "int"
-      },
-      "addressed": {
-        "type": "int"
-      }
-    }
-  },
   "webConnectStayConnected": "Auf diesem Gerät verbunden bleiben",
   "webConnectStayConnectedDetail": "Auf diesem Gerät verbunden bleiben (speichert deinen Schlüssel in diesem Browser)",
   "failedToCreateWorkspace": "Arbeitsbereich konnte nicht erstellt werden: {error}",
   "committedRelative": "committet {relative}",
-  "selectAgents": "Agenten auswählen",
   "newConversation": "Neue Konversation",
   "untitledConversation": "Unterhaltung ohne Titel",
   "conversationTitleOptionalHint": "Optional — leer lassen, dann benennt das Titelmodell sie automatisch",
   "contentSynthesizerUnavailable": "Der Agent „Content synthesizer“ fehlt oder hat keinen funktionierenden Runner",
-  "conversationNeedsAgent": "Erwähne einen Agenten mit @, um diese Unterhaltung zu beginnen",
   "conversationTitleGenerate": "Generieren",
   "conversationTitleNoMessages": "Sende zuerst eine Nachricht. Der Titel wird daraus erzeugt.",
   "conversationTitleGenerateFailed": "Titel konnte nicht erzeugt werden. Versuche es erneut.",
@@ -6824,7 +6372,7 @@
   "contextSegmentToolDefinitions": "Tool-Definitionen",
   "contextSegmentMcpTools": "MCP & dynamische Tools",
   "contextSegmentDeferredTools": "Bei Bedarf geladene Tools",
-  "contextSegmentSubagents": "Subagent-Definitionen",
+  "contextSegmentSubagents": "Unterkonversationen",
   "contextSegmentMemory": "Speicher",
   "contextSegmentConversation": "Konversation",
   "contextSegmentRunner": "Runner-Prompt, Tools und Arbeit im Zug",
@@ -7050,18 +6598,11 @@
   "accountPoolMoveUp": "Nach oben",
   "accountPoolMoveDown": "Nach unten",
   "accountPoolUsingAll": "Noch nichts zugewiesen — es werden alle Konten verwendet, in dieser Reihenfolge.",
-  "accountPoolInheriting": "Erbt die Konten des Arbeitsbereichs.",
-  "accountPoolResetToWorkspace": "Auf die Konten des Arbeitsbereichs zurücksetzen",
   "accountPoolCoolingOff": "kein Kontingent bis {when}",
   "accountPoolSignedOut": "abgemeldet",
   "accountPoolExpired": "Anmeldung abgelaufen",
   "accountPoolLoadFailed": "Rotation konnte nicht geladen werden: {error}",
   "providerSignedInAccount": "angemeldetes Konto",
-  "agentAccountsTab": "Konten",
-  "agentClaudeAccountsNoticeTitle": "Mehrere Claude-Code-Konten",
-  "agentClaudeAccountsNoticeBody": "Dieser Runner meldet sich mit einem der {count} Claude-Code-Konten auf diesem Host an. Wähle im Tab Konten aus, mit welchem — oder wechsle zwischen ihnen.",
-  "agentAccountsDescription": "Welche Konten die Läufe dieses Agenten verwenden. Jeder Block erbt zunächst die Wahl des Arbeitsbereichs.",
-  "agentAccountsNothingToRotate": "Nichts zu rotieren — verbinden Sie zuerst ein zweites Konto oder einen zweiten Schlüssel.",
   "failedToPostReply": "Antwort konnte nicht gesendet werden: {error}",
   "failedToPostComment": "Kommentar konnte nicht gepostet werden: {error}",
   "commentOnLine": "Zeile {line}",
@@ -7283,16 +6824,6 @@
   "@editSpaceReposWarning": {
     "description": "Caption in the repository dialog warning that a removed repository loses its folder from the space"
   },
-  "agentSectionIdentity": "Identität",
-  "agentSectionRuntime": "Laufzeit",
-  "agentSectionGuardrails": "Schutzregeln",
-  "orgChartReportCount": "{count, plural, =1{1 unterstellt} other{{count} unterstellt}}",
-  "teamsFilterHint": "Teams filtern…",
-  "teamsSummaryWithLeader": "Mit Leitung",
-  "teamCountLabel": "{count, plural, =0{Keine Teams} =1{1 Team} other{{count} Teams}}",
-  "agentDeleteLongDescription": "Beim Löschen von {name} werden Profil, Skill-Verknüpfungen und Ausführungsverlauf entfernt. Das lässt sich nicht rückgängig machen.",
-  "resetToDefault": "Auf Standard zurücksetzen",
-  "newAgent": "Neuer Agent",
   "newSkill": "Neuer Skill",
   "newItemAction": "Neu",
   "zoomIn": "Vergrößern",
@@ -7367,8 +6898,6 @@
   "conversationTreeSwitched": "Es geht ab dieser Nachricht weiter",
   "exportSaved": "Gespeichert unter {path}",
   "exportFailed": "Export konnte nicht geschrieben werden",
-  "contextCommandNoAgent": "Kein Agent in dieser Unterhaltung, also gibt es kein Kontextfenster zum Öffnen",
-  "contextCommandNoSuchAgent": "Kein Agent namens „{name}“ in dieser Unterhaltung. Versuche: {names}",
   "dumpCopied": "Transkript in die Zwischenablage kopiert",
   "messageQueueHint": "Tippe weiter, um Folgeänderungen in die Warteschlange zu stellen",
   "steerNow": "Steuern",
@@ -7543,46 +7072,7 @@
   "credentialGateAccountsRemovedHint": "Ordne in den Kontoeinstellungen dieses Agenten oder des Workspaces ein anderes Konto zu, oder leere die Liste, um das Standardkonto zu verwenden. Der Lauf setzt dann von selbst fort.",
   "accountPoolAllRemoved": "Alle Konten in dieser Liste wurden vom Server entfernt. Ordne ein anderes zu oder leere die Liste.",
   "accountPoolClear": "Liste leeren",
-  "selectModel": "Modell auswählen",
-  "allModels": "Alle Modelle",
   "noModelsMatchSearch": "Keine Modelle entsprechen deiner Suche",
-  "useCustomModelId": "„{id}“ verwenden",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Kostenlos",
-  "modelOutputTokens": "{tokens} Ausgabe",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} Eingabe / {output} Ausgabe pro 1M Tokens",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Reasoning-Aufwand: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Unterstützt Reasoning-Aufwand",
   "profileTeamMembers": "Mitglieder: {count}",
   "noPrsByTeamInWorkspace": "Keine Pull Requests von {team} in diesem Arbeitsbereich",
   "profilePrStateFilterLabel": "Pull Requests nach Status filtern",
@@ -7865,9 +7355,9 @@
   "claudeSignInClosesItself": "Dieser Dialog schließt sich von selbst, sobald die Anmeldung abgeschlossen ist.",
   "claudeSignInClosesItselfAll": "Dieser Dialog schließt sich von selbst, sobald alle Konten angemeldet sind.",
   "transcriptClaudeSignInExpiredTitle": "Claude-Code-Anmeldung abgelaufen",
-  "transcriptClaudeSignInExpiredBody": "Der Lauf wurde beendet, weil sich sein Konto nicht mehr authentifiziert. Melde dich erneut an und wiederhole dann den Zug.",
+  "transcriptClaudeSignInExpiredBody": "Der Lauf wurde beendet, weil kein Claude-Code-Konto angemeldet ist oder dessen Anmeldung nicht mehr funktioniert. Melde dich unter Einstellungen → Server → Modellanbieter an und wiederhole dann den Zug.",
   "transcriptSignInExpiredTitle": "Anbieter-Anmeldung abgelaufen",
-  "transcriptSignInExpiredBody": "Der Lauf wurde beendet, weil die Zugangsdaten seines Anbieters nicht mehr funktionieren. Verbinde ihn unter Einstellungen → Anbieter neu und wiederhole dann den Zug.",
+  "transcriptSignInExpiredBody": "Der Lauf wurde beendet, weil die Zugangsdaten seines Anbieters nicht mehr funktionieren. Verbinde ihn unter Einstellungen → Server → Modellanbieter neu und wiederhole dann den Zug.",
   "helpMenuLabel": "Hilfe",
   "helpWhatsNew": "Neuigkeiten",
   "helpReportProblem": "Problem melden",
@@ -8271,6 +7761,9 @@
   "connectRotateKeyDone": "Schlüssel rotiert. Alle, die sich über Connect angemeldet haben, müssen sich erneut anmelden.",
   "connectCliLabel": "Im Terminal",
   "onboardingStepSignIn": "Anmeldung",
+  "onboardingStepTickets": "Tickets",
+  "onboardingTicketsTitle": "Wo liegen deine Tickets?",
+  "onboardingTicketsSubtitle": "Behalte Tickets in Control Center oder arbeite an den Tickets, die dein Team schon in Linear hat. Mit Linear meldest du dich an, damit deine Aktionen dort in deinem Namen ausgeführt werden. Du kannst das später unter Einstellungen → Workspace → Integrationen ändern.",
   "onboardingConnectTitle": "Wähle, wie sich Personen anmelden",
   "onboardingConnectSubtitle": "Control Center arbeitet über Apps, die bei jedem Anbieter registriert sind, mit GitHub, Google Calendar, Linear, Slack und der GIF-Suche. Wähle, wessen Apps dieser Server verwendet. Du kannst das später unter Einstellungen → Server → Single sign-on ändern.",
   "onboardingConnectOwnNext": "Erstelle jetzt eine GitHub-App für diesen Server oder füge deine Apps später unter Einstellungen → Server → Single sign-on hinzu.",
@@ -8528,6 +8021,9 @@
   "onboardingStepYou": "Du",
   "onboardingYouTitle": "Wähle deinen Benutzernamen",
   "onboardingYouSubtitle": "Dein Benutzername ist, wie andere dich erwähnen und wie deine Arbeit gekennzeichnet wird. Du kannst ihn und deinen Anzeigenamen später unter Einstellungen → Du → Profil ändern.",
+  "onboardingWorkspaceSubtitle": "Benenne deinen ersten Workspace: ein Projekt, ein Team oder ein Vorhaben. Ein Firmenzeichen kannst du jetzt hinzufügen; Repositories verknüpfst du später unter Einstellungen → Arbeitsbereich → Repositorys.",
+  "onboardingSandboxSubtitle": "Agenten werden in einer Sandbox ausgeführt und können daher nicht auf den Rest deines Rechners zugreifen. Du kannst diesen Schritt überspringen und die Sandbox später unter Einstellungen → Server → Sandbox aktivieren.",
+  "onboardingVoiceSubtitle": "Wähle ein Sprachmodell und installiere es, um Nachrichten per Diktat in das Eingabefeld zu sprechen. Parakeet TDT v3, das empfohlene Modell, ist schnell und mehrsprachig und läuft auf deinem Server. Du kannst diesen Schritt überspringen und ihn später unter Einstellungen → Server → Sprach- und Meeting-Modelle aktivieren.",
   "signInErrorAccountAlreadyBound": "Dieses {provider}-Konto ist bereits mit einer anderen Person auf diesem Server verbunden. Melde dich mit einem anderen {provider}-Konto an.",
   "forgeTokenExpiresOn": "Token läuft ab {date}",
   "forgeTokenExpiredOn": "Token abgelaufen am {date}. Füge einen neuen ein, um weiterzumachen.",
@@ -8789,6 +8285,11 @@
   "mcpServerUrlInvalid": "Gib eine http- oder https-URL ohne Benutzername, Passwort oder #fragment ein.",
   "mcpServerEnvLabel": "Umgebungsvariablen",
   "mcpServerHeadersLabel": "Header",
+  "mcpServerOauthClientTitle": "OAuth-Client",
+  "mcpServerOauthClientDescription": "Nur für Server, die nur einen vorab bei ihnen registrierten Client anmelden. Leer lassen, dann registriert sich Control Center selbst.",
+  "mcpServerOauthClientSecretStored": "Ein Client-Secret ist gespeichert. Gib ein neues ein, um es zu ersetzen.",
+  "mcpServerOauthClientInvalid": "Gib eine Client-ID ohne Leerzeichen ein. Ein Client-Secret braucht eine Client-ID.",
+  "mcpServerRegistrationRefused": "Dieser Server meldet nur Clients an, die vorab bei ihm registriert wurden. Bearbeite den Server und gib eine OAuth-Client-ID ein.",
   "mcpServerSecretsDescription": "Werte werden als Geheimnisse gespeichert und nie wieder angezeigt.",
   "mcpServerHeadersExample": "Zum Beispiel ein Authorization-Header mit einem Bearer-Token.",
   "mcpServerEnvAdd": "Variable hinzufügen",
@@ -8867,6 +8368,56 @@
   "codeModeRefusedLimitUnknown": "Der Server kennt einen dieser Grenzwerte nicht.",
   "codeModeRefusedLimitOutOfRange": "Einer dieser Grenzwerte liegt außerhalb dessen, was der Server erlaubt.",
   "codeModeRefusedUnknownSetting": "Der Server hat diese Einstellung nicht erkannt.",
+  "runsPageTitle": "Läufe",
+  "runsPageSubtitle": "Jeder Agentenlauf in diesem Workspace, der neueste zuerst: womit er lief, wie er endete und seine Protokolle.",
+  "runsFilterSpace": "Bereich",
+  "runsFilterConversation": "Konversation",
+  "runsFilterRole": "Rolle",
+  "runsFilterChildrenOf": "Unterkonversationen von {title}",
+  "runsFilterModel": "Modell",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Wie beendet",
+  "runsFilterAll": "Alle",
+  "runsFilterClear": "Filter löschen",
+  "runsEmpty": "Keine Läufe gefunden",
+  "runsEmptyDescription": "Läufe erscheinen hier, sobald ein Agent zu arbeiten beginnt.",
+  "runsLoadOlder": "Ältere Läufe laden",
+  "runsAllLoaded": "Keine älteren Läufe",
+  "runsLoadOlderFailed": "Ältere Läufe konnten nicht geladen werden: {reason}",
+  "runsRowLabel": "Lauf in {conversation}, {status}, gestartet {started}",
+  "runsDurationRunning": "Läuft",
+  "runEndCompleted": "Abgeschlossen",
+  "runEndError": "Fehlgeschlagen",
+  "runEndStoppedByUser": "Von einer Person gestoppt",
+  "runEndBudget": "Budget erreicht",
+  "runEndSilence": "Verstummt",
+  "runEndUsageLimit": "Nutzungslimit",
+  "runEndServerStopped": "Server gestoppt",
+  "runEndArchived": "Beendet: Die Konversation wurde archiviert",
+  "runDetailBack": "Alle Läufe",
+  "runDetailNotFound": "Dieser Lauf ist nicht verfügbar",
+  "runDetailStarted": "Gestartet",
+  "runDetailEnded": "Beendet",
+  "runDetailDuration": "Dauer",
+  "runDetailModel": "Modell",
+  "runDetailEndReason": "Wie beendet",
+  "runDetailConversation": "Konversation",
+  "runDetailOpenConversation": "Konversation öffnen",
+  "runDetailError": "Fehler",
+  "runDetailSummary": "Zusammenfassung",
+  "runDetailParent": "Gestartet von",
+  "runDetailChildren": "Von ihm gestartete Läufe",
+  "runDetailTranscript": "Transkript",
+  "runDetailRawLog": "Rohprotokoll",
+  "runDetailLogPath": "Protokolldatei",
+  "runDetailCopyLogPath": "Protokollpfad kopieren",
+  "runDetailNoLog": "Dieser Lauf hat kein Protokoll geschrieben",
+  "runDetailLogTrimmed": "Ältere Zeilen wurden vom Server gekürzt",
+  "runDetailLogFailed": "Das Protokoll konnte nicht gelesen werden",
+  "runDetailRecord": "Lauf",
+  "agentsPanelViewLogs": "Logs anzeigen",
+  "observabilityRunsButton": "Läufe",
+  "paletteRuns": "Agentenläufe",
   "codeExecutionsTitle": "Code-Ausführungen",
   "codeExecutionsSubtitle": "Skripte, die Agenten in diesem Arbeitsbereich ausgeführt haben, mit allen Werkzeugaufrufen.",
   "codeExecutionsEmpty": "Hier wurden noch keine Skripte ausgeführt.",
@@ -8876,7 +8427,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 Ergebnis} other{{count} Ergebnisse}}",
   "codeExecutionsScopeRun": "Skripte aus einem Lauf",
   "codeExecutionsScopeConversation": "Skripte aus einer Konversation",
-  "codeExecutionsScopeAgent": "Skripte eines Agenten",
   "codeExecutionsShowAll": "Alle anzeigen",
   "codeExecutionUntitled": "Skript ohne Titel",
   "codeExecutionRecord": "Aufzeichnung",
@@ -8887,7 +8437,6 @@
   "codeExecutionFactStarted": "Gestartet",
   "codeExecutionFactDuration": "Dauer",
   "codeExecutionFactCalls": "Werkzeugaufrufe",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Ausgeführt über",
   "codeExecutionSurfaceHarness": "Integrierter Agent",
   "codeExecutionSurfaceMcp": "Externer Agent",
@@ -8895,7 +8444,6 @@
   "codeExecutionFactMemory": "Speicherspitze",
   "codeExecutionOpenConversation": "Konversation öffnen",
   "codeExecutionRunScripts": "Skripte in diesem Lauf",
-  "codeExecutionAgentScripts": "Skripte dieses Agenten",
   "codeExecutionScript": "Skript",
   "codeExecutionConsole": "Konsole",
   "codeExecutionOutputTruncated": "Die Ausgabe wurde gekürzt, damit sie in den gespeicherten Umfang passt.",
@@ -8954,11 +8502,11 @@
   "wakeOriginGoalReview": "Ziel-Review",
   "wakeOriginSchedule": "Zeitplan",
   "wakeOriginWatch": "Überwachung",
-  "wakeOriginReplyFrom": "Antwort von {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Antwort von der übergeordneten Konversation} other{Antwort von {agent}}}",
   "wakeOriginReply": "Antwort",
-  "wakeOriginMessageFrom": "Nachricht von {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Nachricht von der übergeordneten Konversation} other{Nachricht von {agent}}}",
   "wakeOriginMessage": "Nachricht",
-  "wakeOriginWorkFinishedBy": "Fertige Arbeit von {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Fertige Arbeit von der übergeordneten Konversation} other{Fertige Arbeit von {agent}}}",
   "wakeOriginWorkFinished": "Fertige Arbeit",
   "wakeOriginLimitReset": "Nutzungslimit zurückgesetzt",
   "wakeOriginRecovery": "Wiederherstellung",
@@ -8967,9 +8515,9 @@
   "wakeOriginImprovementReview": "Verbesserungs-Review",
   "wakeKindStopped": "Zurückgehalten, weil eine Person den Lauf gestoppt hat.",
   "wakeKindAttempts": "Die Zustellung ist dreimal fehlgeschlagen.",
-  "wakeKindAgentDeleted": "Der Agent existiert nicht mehr.",
-  "wakeKindAgentNotDispatchable": "Der Agent ist außer Dienst.",
-  "wakeKindAgentPaused": "Der Agent ist pausiert.",
+  "wakeKindAgentDeleted": "Die Konversation existiert nicht mehr.",
+  "wakeKindAgentNotDispatchable": "Die Unterkonversation wurde geschlossen.",
+  "wakeKindConversationArchived": "Die Konversation wurde archiviert.",
   "wakeKindPersonRemoved": "Die Person, für die er handelt, hat den Workspace verlassen.",
   "wakeKindBudgetBlocked": "Ein Budget blockiert einen Lauf.",
   "wakeKindTakeOver": "Eine Person hat den Worktree übernommen.",
@@ -8984,7 +8532,7 @@
   "wakeKindServerStopped": "Ein Neustart des Servers hat den Lauf gestoppt.",
   "wakeKindServerRestarted": "Der Server wurde während eines Laufs einer Person neu gestartet.",
   "wakeKindGuardFailed": "Eine Prüfung vor der Zustellung ist fehlgeschlagen.",
-  "wakeKindLimit": "Wartet auf das Nutzungslimit des Anbieters.",
+  "wakeKindLimit": "Wartet, bis das Nutzungslimit des Anbieters zurückgesetzt ist.",
   "wakeKindLimitRunLive": "Wartet, bis der Lauf am Nutzungslimit endet.",
   "wakeKindWakeMissed": "Verpasst, während der Server nicht lief.",
   "wakeKindPipelineRunEnded": "Sein Pipeline-Run ist beendet.",
@@ -9020,14 +8568,13 @@
   "heldSteeringResume": "Zurückgehaltene Nachrichten senden",
   "heldSteeringDelete": "Zurückgehaltene Nachricht löschen",
   "heldSteeringReleased": "{count, plural, =0{Nichts war zurückgehalten.} =1{1 zurückgehaltene Nachricht gesendet.} other{{count} zurückgehaltene Nachrichten gesendet.}}",
-  "workAgentUnknown": "ein Agent",
-  "workFeedWoke": "{count, plural, =1{{agent} geweckt} other{{agent} für {count} wartende Einträge geweckt}}",
-  "workFeedWakeSkipped": "Ein Weckruf für {agent} wurde nicht zugestellt.",
-  "workFeedWakeMissed": "Ein Weckruf für {agent} wurde verpasst, während der Server nicht lief.",
-  "workFeedScheduleCreated": "Zeitplan für {agent} eingerichtet.",
-  "workFeedScheduleEnded": "Der Zeitplan für {agent} ist beendet.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Checker geweckt} unnamed{Agent dieser Konversation geweckt} other{{agent} geweckt}}} other{{who, select, checker{Checker für {count} wartende Einträge geweckt} unnamed{Agent dieser Konversation für {count} wartende Einträge geweckt} other{{agent} für {count} wartende Einträge geweckt}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Ein Weckruf für den Checker wurde nicht zugestellt.} unnamed{Ein Weckruf für den Agenten dieser Konversation wurde nicht zugestellt.} other{Ein Weckruf für {agent} wurde nicht zugestellt.}}",
+  "workFeedWakeMissed": "{who, select, checker{Ein Weckruf für den Checker wurde verpasst, während der Server nicht lief.} unnamed{Ein Weckruf für den Agenten dieser Konversation wurde verpasst, während der Server nicht lief.} other{Ein Weckruf für {agent} wurde verpasst, während der Server nicht lief.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Zeitplan für den Agenten dieser Konversation eingerichtet.} other{Zeitplan für {agent} eingerichtet.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Der Zeitplan für den Agenten dieser Konversation ist beendet.} other{Der Zeitplan für {agent} ist beendet.}}",
   "workFeedOpenSchedule": "Zeitplan öffnen",
-  "workFeedNoteFromAgent": "{agent} hat sich in eigenen Worten diese Notiz hinterlassen:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Der Agent dieser Konversation hat sich in eigenen Worten diese Notiz hinterlassen:} other{{agent} hat sich in eigenen Worten diese Notiz hinterlassen:}}",
   "workFeedNoteFromPerson": "Eine Erinnerung, die eine Person gesetzt hat:",
   "workFeedLimitParkHeld": "Pausiert am Nutzungslimit von {provider}. Das Limit wird um {time} zurückgesetzt.",
   "workFeedLimitParkPending": "Pausiert am Nutzungslimit von {provider}. Wird um {time} fortgesetzt.",
@@ -9035,7 +8582,7 @@
   "workFeedLimitParkGone": "Wartet nicht mehr auf das Nutzungslimit von {provider}.",
   "workFeedLimitParkResume": "Fortsetzen",
   "workFeedLimitParkCancel": "Abbrechen",
-  "workFeedStillInFlight": "Nach der Verdichtung an {agent} übergebener Stand",
+  "workFeedStillInFlight": "{who, select, unnamed{Nach der Verdichtung an den Agenten dieser Konversation übergebener Stand} other{Nach der Verdichtung an {agent} übergebener Stand}}",
   "workFeedShowDetails": "Details anzeigen",
   "workFeedHideDetails": "Details ausblenden",
   "workFeedCommandRefused": "Der Befehl wurde abgelehnt.",
@@ -9070,9 +8617,6 @@
   "goalRefusalNotYours": "Nur die Person, die dieses Ziel gestartet hat, kann das tun.",
   "goalRefusalNotPaused": "Pausiere das Ziel zuerst.",
   "goalRefusalContractInvalid": "Der Vertrag des Ziels kann nicht gelesen werden.",
-  "goalRefusalCheckerUnknown": "Kein Agent hat diesen Namen.",
-  "goalRefusalCheckerAmbiguous": "Mehr als ein Agent hat diesen Namen. Verwende seine ID.",
-  "goalRefusalCheckerIsGoalAgent": "Der Checker muss ein anderer Agent sein als der, der die Arbeit macht.",
   "goalRefusalCommandInvalid": "Dieser /goal-Befehl kann nicht gelesen werden.",
   "goalCardWorking": "Läuft · Abschnitt {segment}",
   "goalCardWaiting": "Wartet auf seinen nächsten Weckruf",
@@ -9124,22 +8668,6 @@
   "goalHoldDetailClaimPending": "Seine Behauptung, dass es erledigt ist, wartet auf eine Prüfung.",
   "goalHoldDetailLimitParks": "Es hat die Nutzungslimits zu oft erreicht. Sieh es dir an und setze dann fort.",
   "goalHoldDetailInput": "Wartet auf eine Antwort in der Konversation.",
-  "peerAsksSection": "Anfragen",
-  "peerAskTo": "An {agent}",
-  "peerAskKindAsk": "Frage",
-  "peerAskKindConsult": "Beratung",
-  "peerAskKindReview": "Review",
-  "peerAskStatusPending": "Wartet",
-  "peerAskStatusAnswered": "Beantwortet",
-  "peerAskStatusFailed": "Fehlgeschlagen",
-  "peerAskStatusExpired": "Abgelaufen",
-  "peerAskStatusCancelled": "Abgebrochen",
-  "peerAskAsked": "Gefragt {time}",
-  "peerAskExpires": "Läuft ab {time}",
-  "peerAskPromised": "Antwort zugesagt",
-  "peerAskBackground": "Im Hintergrund",
-  "peerAskCancel": "Anfrage abbrechen",
-  "peerAskAlreadySettled": "Diese Anfrage ist bereits erledigt.",
   "slashHintGoal": "Auf ein Ziel hinarbeiten, bis es erledigt ist. Optionen: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Eine Aufgabe in festem Intervall oder im Tempo des Agenten wiederholen",
   "slashHintSchedule": "Eine Aufgabe später ausführen: in 2h, um 09:00 oder per Cron",
@@ -9167,10 +8695,8 @@
   "improvementRefusalAdminRequired": "Nur ein Workspace-Admin kann über diesen Vorschlag entscheiden.",
   "improvementKindMemoryFact": "Speicher-Fakt",
   "improvementKindPolicy": "Richtlinie",
-  "improvementKindAgentNote": "Agenten-Notiz",
   "improvementKindSkillEdit": "Skill-Änderung",
   "improvementKindSkillNew": "Neuer Skill",
-  "improvementScopeAgent": "Dieser Agent",
   "improvementScopeRepository": "Dieses Repository",
   "improvementScopeWorkspace": "Der ganze Workspace",
   "improvementStatusProposed": "Vorgeschlagen",
@@ -9226,7 +8752,6 @@
   "goalContractStopWhen": "Anhalten und fragen, wenn",
   "goalContractStopWhenHint": "Eine Migration würde Daten löschen",
   "goalContractEditTitle": "Bearbeiten, was fertig heißt",
-  "goalCheckerTitle": "Wer prüft dieses Ziel",
   "goalCheckerLabel": "Checker",
   "goalCheckerNone": "Kein eigener Checker",
   "goalCheckerNoneWeaker": "Ohne eigenen Checker prüft der Agent seine eigene Arbeit, was weniger auffängt.",
@@ -9288,6 +8813,7 @@
   "scheduleOwnedBy": "Verantwortlich: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 Lauf} other{{runs} Läufe}}, {skips, plural, =0{nichts übersprungen} =1{1 übersprungen} other{{skips} übersprungen}}",
   "scheduleExpires": "Endet {time}",
+  "scheduleHeldSince": "Zurückgehalten seit {time}: Die Konversation wurde gestoppt. Eine Nachricht dort oder das Fortsetzen ihrer zurückgehaltenen Weckrufe lässt ihn wieder laufen.",
   "scheduleNextFires": "Nächste: {times}",
   "schedulesTitle": "Zeitpläne",
   "schedulesSubtitle": "Zeitpläne, Schleifen und Überwachungen, die Agenten wecken.",
@@ -9311,8 +8837,6 @@
   "scheduleSpaceHint": "Wähle einen Bereich",
   "scheduleConversationLabel": "Konversation",
   "scheduleConversationHint": "Wähle eine Konversation",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Wähle, wer geweckt wird",
   "scheduleNoteLabel": "Womit jeder Lauf beginnt",
   "scheduleNoteHint": "Fasse zusammen, was sich über Nacht geändert hat, und markiere alles Blockierte.",
   "scheduleExpiresInDays": "Endet nach (Tagen)",
@@ -9348,13 +8872,13 @@
   "scheduleResume": "Fortsetzen",
   "scheduleOpenChainRoot": "Ersten Zeitplan dieser Kette öffnen",
   "scheduleSectionFacts": "Details",
-  "scheduleFactAgent": "Weckt",
   "scheduleFactConversation": "In",
   "scheduleConversationUnknown": "Eine Konversation, die du nicht sehen darfst",
   "scheduleFactOwner": "Verantwortlich",
   "scheduleNoOwner": "Niemand",
   "scheduleFactNextFires": "Nächste Auslöser",
   "scheduleFactNext": "Nächster Auslöser",
+  "scheduleFactHeld": "Zurückgehalten",
   "scheduleFactLast": "Zuletzt ausgelöst",
   "scheduleFactRuns": "Läufe",
   "scheduleRunsNoCap": "{count, plural, =1{1 Lauf, ohne Obergrenze} other{{count} Läufe, ohne Obergrenze}}",
@@ -9394,7 +8918,7 @@
   "improvementAdminDecides": "Als Admin entscheidest du hierüber: Es ändert einen Skill oder eine Richtlinie für den ganzen Workspace.",
   "improvementNeedsCampaign": "Führe eine bestandene Auswertung durch, bevor du diese Skill-Änderung akzeptierst.",
   "improvementsBackToList": "Alle Verbesserungen",
-  "improvementMeta": "{kind} · {scope} · vorgeschlagen von {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Akzeptieren",
   "improvementAcceptedDone": "Akzeptiert.",
   "improvementReject": "Ablehnen",
@@ -9429,10 +8953,8 @@
   "dispatchLimitsLabel": "Grenzen für Zeitpläne",
   "dispatchLimitsSubtitle": "Obergrenzen, wie viele Zeitpläne und Überwachungen Agenten halten dürfen, und deren Standards.",
   "dispatchLimitRange": "1 bis {max}",
-  "dispatchLimitPerConversation": "Pro Agent in einer Konversation",
-  "dispatchLimitPerConversationHelp": "Aktive oder pausierte Zeitpläne, die ein Agent in einer Konversation halten darf.",
-  "dispatchLimitPerAgent": "Pro Agent",
-  "dispatchLimitPerAgentHelp": "Aktive oder pausierte Zeitpläne, die ein Agent im ganzen Workspace halten darf.",
+  "dispatchLimitPerConversation": "Pro Konversation",
+  "dispatchLimitPerConversationHelp": "Aktive oder pausierte Zeitpläne, die eine Konversation aufnehmen darf.",
   "dispatchLimitPerWorkspace": "Im Workspace",
   "dispatchLimitPerWorkspaceHelp": "Aktive oder pausierte Zeitpläne im ganzen Workspace.",
   "dispatchLimitCostCap": "Standard-Kostengrenze (Dollar)",
@@ -9448,7 +8970,6 @@
   "dispatchDigestHourHelp": "In {zone}, der oben eingestellten Zeitzone.",
   "dispatchDigestHourRange": "0 bis 23",
   "goalRecordCrumb": "Ziel",
-  "goalNodeNeedsAgent": "Wähle den Agenten, der das Ziel verfolgt.",
   "goalNodeNeedsObjective": "Schreibe die Zielsetzung.",
   "goalNodeContractInvalid": "Der Vertrag hat ein Feld über seinem Limit. Er wird erst gespeichert, wenn das behoben ist.",
   "goalNodeBudget": "Budget (Dollar)",
@@ -9464,11 +8985,11 @@
   "nodeConfigObjective": "Zielsetzung",
   "pipelineRunGoalStep": "Schritt {step} verfolgt ein Ziel",
   "pipelineRunOpenGoal": "Ziel öffnen",
-  "pipelineRunHeldBudget": "Dieser Run ist zurückgehalten: Seine Orchestrierung hat die Kostengrenze erreicht.",
+  "pipelineRunHeldBudget": "Dieser Lauf ist zurückgehalten: Er hat seine Kostenobergrenze erreicht.",
   "pipelineRunHeldOther": "Dieser Run ist zurückgehalten ({reason}).",
   "pipelineRunHeldSpent": "{spent} von {cap} ausgegeben. Erhöhe die Grenze, dann läuft der Run weiter.",
   "pipelineRunRaiseCap": "Grenze erhöhen",
-  "pipelineRunRaiseCapTitle": "Die Orchestrierungsgrenze erhöhen",
+  "pipelineRunRaiseCapTitle": "Die Kostenobergrenze des Laufs erhöhen",
   "pipelineRunCapRaised": "Grenze erhöht. Der Run läuft gleich weiter.",
   "goalLaunchChecks": "Prüfungen",
   "goalLaunchChecksHelp": "Befehle, die bestehen müssen, bevor das Ziel enden kann. Optional.",
@@ -9482,23 +9003,13 @@
   "workFeedLimitParkOutcomeSkipped": "Nach dem Nutzungslimit von {provider} nicht fortgesetzt ({time}).",
   "workFeedCommandRefusedNamed": "Der Befehl /{command} wurde abgelehnt.",
   "improvementRefusalQueued": "Ein Review dieser Konversation wartet bereits auf den Start.",
-  "improvementRefusalAgentNotFound": "Dieser Agent gehört nicht zu diesem Workspace.",
   "workRefusalWakeQueueFull": "Hier warten bereits zu viele Weckrufe. Versuche es erneut, wenn einige gelaufen sind.",
-  "orchestrationRefusalCapInvalid": "Die neue Grenze muss über der aktuellen Grenze und dem bereits Ausgegebenen liegen und höchstens $1,000 betragen.",
-  "orchestrationRefusalCapChanged": "Jemand hat die Grenze schon erhöht. Prüfe die neue Grenze und versuche es erneut.",
   "workFeedCapRaised": "{person} hat die Grenze des Runs von {oldCap} auf {newCap} erhöht.",
   "workFeedPersonUnknown": "Eine Person",
   "workFeedApplyIncomplete": "Eine akzeptierte Änderung am Skill {skill} konnte nicht abgeschlossen werden, weil sich der Skill inzwischen geändert hat. Der Vorschlag wurde zurückgerollt.",
   "workFeedOpenImprovement": "Verbesserung öffnen",
-  "peerAskFailNoOutput": "Sie endete ohne Antwort.",
-  "peerAskFailRunFailed": "Ihr Run ist fehlgeschlagen.",
-  "peerAskFailStoppedByPerson": "Eine Person hat ihren Run gestoppt.",
-  "peerAskFailBudget": "Ihr Run hat sein Budget erreicht.",
-  "peerAskFailSilence": "Ihr Run ist verstummt und wurde gestoppt.",
-  "peerAskFailUsageLimit": "Ihr Run wurde am Nutzungslimit des Anbieters gestoppt.",
-  "peerAskFailNotDelivered": "Die Frage wurde nie zugestellt.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 Nachricht am Nutzungslimit zurückgehalten} other{{count} Nachrichten am Nutzungslimit zurückgehalten}}",
-  "wakeKindRuleFolded": "Ein späteres Ereignis hat ihn ersetzt.",
+  "wakeKindRuleFolded": "Ein späteres Ereignis derselben Überwachung hat seinen Platz eingenommen.",
   "goalCardWaitingNext": "Wartet auf das, was es eingerichtet hat · schaut bis {time} erneut nach",
   "raiseCapAtMost": "Gib höchstens {max} ein.",
   "raiseCapNowAt": "Die Grenze liegt jetzt bei {cap}.",
@@ -9544,14 +9055,12 @@
   "schedulePresetWeekdays": "Werktags um 09:00",
   "schedulePresetDaily": "Jeden Tag um 09:00",
   "schedulePresetHourly": "Stündlich, zur vollen Stunde",
-  "orchestrationRefusalNotYours": "Nur die Person, für die dieser Lauf handelt, kann ihn ändern.",
   "heldSteeringLimitNote": "Diese werden gesendet, wenn die Person, für die der Lauf handelt, ihn fortsetzt. Wird er nicht innerhalb von 7 Tagen nach dem Zurücksetzen fortgesetzt, werden sie für diese Person zurückgehalten.",
   "heldSteeringLimitResetsAt": "Das Limit wird um {time} zurückgesetzt. Diese werden gesendet, wenn die Person, für die der Lauf handelt, ihn fortsetzt.",
   "workFeedLimitParkExpires": "Läuft ab {time}",
-  "workFeedSchedulePaused": "{person} hat den Zeitplan für {agent} pausiert.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} hat den Zeitplan für den Agenten dieser Konversation pausiert.} other{{person} hat den Zeitplan für {agent} pausiert.}}",
   "goalCardApproveNotYours": "Nur die Person, die den Pipeline-Lauf gestartet hat, kann den Abschluss dieses Ziels genehmigen.",
   "goalCardObjective": "Die Zielsetzung",
-  "planNeedsWrite": "Zum Genehmigen oder Ändern dieses Plans ist Schreibzugriff auf alle Repositorys in diesem Bereich nötig. Ein Workspace-Admin kann ihn erteilen.",
   "scheduleSpentWithChain": "{spent} von {cap}, einschließlich jedes Zeitplans in seiner Kette",
   "mcpServersSettingsSubtitle": "Der integrierte MCP-Server und die MCP-Server, deren Tools Agentenläufe in diesem Workspace erhalten.",
   "mcpPersonalServers": "Deine MCP-Server",
@@ -9576,7 +9085,6 @@
   "ccUnverifiedLabel": "{label} (nicht verifiziert)",
   "prRowSelect": "{title} auswählen",
   "prTableSelectAll": "Alle Pull Requests auswählen",
-  "planVersionRewind": "Auf Version {version} zurücksetzen",
   "messageAuthorYou": "Du",
   "systemMessageLabel": "System: {content}",
   "retryUploadNamed": "Upload von {name} erneut versuchen",
@@ -9775,7 +9283,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -9868,7 +9375,6 @@
   "notificationsQuietHoursWindowHint": "Start und Ende im 24-Stunden-Format.",
   "settingsMembersInviteAdminOnly": "Nur ein Workspace-Admin kann Mitglieder einladen.",
   "accountPoolNeedsSecondAccount": "Ein zweites Konto hinzufügen, um die Rotation einzurichten.",
-  "settingsCountOfTotalOn": "{count} von {total} aktiv",
   "settingsSandboxBackendNeedsSandboxing": "Sandboxing aktivieren, um ein Backend auszuwählen.",
   "settingsPreviewSampleHeading": "Pull Request bereit zur Prüfung",
   "settingsPreviewSampleBody": "Zwei Agenten haben ihre Änderungen abgeschlossen und alle Prüfungen waren erfolgreich.",

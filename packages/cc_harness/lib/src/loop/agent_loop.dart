@@ -588,8 +588,7 @@ class LoopToolConfig {
 
   /// How many parallel-safe tool calls from one turn run at a time. A free
   /// slot immediately starts the next call in the same independent region;
-  /// effectful calls remain barriers. This also bounds subagent fan-out and
-  /// provider load. Completion events arrive as tools finish, while results
+  /// effectful calls remain barriers. This also bounds provider load. Completion events arrive as tools finish, while results
   /// enter model history in their original call order. Values below one are
   /// treated as one (fully sequential).
   final int maxParallelToolCalls;

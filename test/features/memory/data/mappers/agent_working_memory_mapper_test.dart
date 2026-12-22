@@ -10,14 +10,14 @@ void main() {
     db.AgentWorkingMemoryTableData createRow({
       String id = 'wm1',
       String workspaceId = 'ws1',
-      String agentId = 'agent1',
+      String conversationId = 'conv1',
       String content = '{"key": "value"}',
       DateTime? updatedAt,
     }) {
       return db.AgentWorkingMemoryTableData(
         id: id,
         workspaceId: workspaceId,
-        agentId: agentId,
+        conversationId: conversationId,
         content: content,
         updatedAt: updatedAt ?? DateTime(2025, 6, 10),
       );
@@ -28,7 +28,7 @@ void main() {
       final row = createRow(
         id: 'wm-1',
         workspaceId: 'ws-1',
-        agentId: 'agent-1',
+        conversationId: 'conv-1',
         content: '{"task": "coding"}',
         updatedAt: now,
       );
@@ -37,7 +37,7 @@ void main() {
 
       expect(memory.id, 'wm-1');
       expect(memory.workspaceId, 'ws-1');
-      expect(memory.agentId, 'agent-1');
+      expect(memory.conversationId, 'conv-1');
       expect(memory.content, '{"task": "coding"}');
       expect(memory.updatedAt, now);
     });

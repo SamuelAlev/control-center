@@ -50,15 +50,8 @@ void main() {
 
   test('a workspace database snapshots to one self-contained file', () async {
     final db = createTestDatabase(workspaceId: 'ws-1');
-    await db.agentDao.upsert(
-      AgentsTableCompanion.insert(
-        id: 'a-1',
-        name: 'Ada',
-        title: 't',
-        agentMdPath: '/a.md',
-        workspaceId: 'ws-1',
-        skills: '',
-      ),
+    await db.customStatement(
+      "INSERT INTO spaces (id, name, workspace_id) VALUES ('s-1', 'Ada', 'ws-1')",
     );
 
     final backupPath = '${tmp.path}/ws-1-snapshot.sqlite';
@@ -70,9 +63,14 @@ void main() {
       workspaceId: 'ws-1',
     );
     addTearDown(restored.close);
-    expect((await restored.agentDao.getAll()).map((a) => a.name), [
-      'Ada',
-    ], reason: 'the exported file must stand alone — this is workspace.export');
+    expect(
+      [
+        for (final row in await restored.select(restored.spacesTable).get())
+          row.name,
+      ],
+      ['Ada'],
+      reason: 'the exported file must stand alone — this is workspace.export',
+    );
     // The file knows which workspace it holds, which is what lets an import tell
     // "my own file, re-adopted" from "a file from another install".
     final meta = await restored.select(restored.workspaceMetaTable).get();

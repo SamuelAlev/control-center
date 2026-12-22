@@ -4,6 +4,9 @@ import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/conversation_run_settings_chip.dart';
+import 'package:control_center/features/messaging/presentation/widgets/composer/run_settings_recovery.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/providers/ide_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -46,6 +49,12 @@ Future<void> openScmWorktreeInEditor(
 
 /// A new conversation in this space, so the agent edits the same worktree
 /// the pull would have conflicted in.
+///
+/// It starts on the person's last pick while the workspace can still run it
+/// (a pick it cannot is forgotten), else on the workspace default. A refused
+/// model is said in words and answered with the model picker, for the
+/// conversation and again for its first message; the person lands in the new
+/// conversation once it exists, even when the message could not start.
 Future<void> askAiToResolveScmConflict(
   ConsumerState state,
   ScmConflictTarget target,
@@ -53,33 +62,70 @@ Future<void> askAiToResolveScmConflict(
 ) async {
   final l10n = AppLocalizations.of(state.context);
   final ref = state.ref;
-  final conv = await ref
-      .read(conversationRepositoryProvider)
-      .create(
-        workspaceId: target.workspaceId,
-        spaceId: target.spaceId,
-        title: '',
-        // Resolving a conflict edits the worktree.
-        mode: Mode.chat,
-      );
-  await ref
-      .read(messagingServiceProvider)
-      .sendAndDispatch(
-        target.workspaceId,
-        target.spaceId,
-        l10n.scmResolveConflictPrompt(
-          target.branch,
-          target.repo.fullName,
-          behind,
-        ),
-        conversationId: conv.id,
-      );
+  final workspaceId = target.workspaceId;
+  final pick = await runnableLastRunSettingsPick(ref, workspaceId);
+  if (!state.mounted) {
+    return;
+  }
+  final created = await attemptWithRunSettings(
+    context: state.context,
+    ref: ref,
+    workspaceId: workspaceId,
+    settings: pick,
+    attempt: (settings) => ref.read(conversationCreateProvider)(
+      workspaceId: workspaceId,
+      spaceId: target.spaceId,
+      title: '',
+      // Resolving a conflict edits the worktree.
+      mode: Mode.chat,
+      runSettings: settings,
+    ),
+  );
+  if (created == null || !state.mounted) {
+    return;
+  }
+  if (created.workspaceDefaultSet) {
+    announceWorkspaceDefault(state.context);
+  }
+  final conv = created.conversation;
+  await attemptWithRunSettings(
+    context: state.context,
+    ref: ref,
+    workspaceId: workspaceId,
+    // The conversation has its settings (or the default) already; a model
+    // picked after a refusal is written to it before the message goes again.
+    settings: null,
+    attempt: (settings) async {
+      if (settings != null &&
+          await ref.read(conversationRunSettingsWriteProvider)(
+            workspaceId: workspaceId,
+            conversationId: conv.id,
+            runSettings: settings,
+          ) &&
+          state.mounted) {
+        announceWorkspaceDefault(state.context);
+      }
+      await ref
+          .read(messagingServiceProvider)
+          .sendAndDispatch(
+            workspaceId,
+            target.spaceId,
+            l10n.scmResolveConflictPrompt(
+              target.branch,
+              target.repo.fullName,
+              behind,
+            ),
+            conversationId: conv.id,
+          );
+      return true;
+    },
+  );
   if (!state.mounted) {
     return;
   }
   GoRouter.of(state.context).go(
     spaceRoute(
-      target.workspaceId,
+      workspaceId,
       target.spaceId,
       tab: MessagingTabKinds.chatTabKey(conv.id),
     ),

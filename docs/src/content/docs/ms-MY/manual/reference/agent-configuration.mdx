@@ -1,37 +1,58 @@
 ---
-title: Konfigurasi ejen dan kitaran hayat tiket
-description: Medan entiti ejen, enum, tetapan .agents/harness.json, cangkuk shell, keadaan langsung, serta peralihan dan medan status tiket.
+title: Tetapan larian, perbualan anak dan kitaran hayat tiket
+description: Tetapan larian, medan dan had perbualan anak, tetapan `.agents/harness.json`, cangkuk shell, serta peralihan dan medan status tiket.
 slug: ms-MY/manual-pengguna/rujukan/konfigurasi-ejen
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Medan entiti ejen
+## Tetapan larian
+
+Penyesuai, model dan usaha larian (`RunSettings`):
 
 | Medan | Jenis | Nota |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID unik dan ruang kerja pemilik (wajib) |
-| `name`, `title` | `String` | ID sebutan `@` ringkas dan tajuk peranan (wajib, tidak kosong) |
-| `agentMdPath` | `String` | Laluan ke fail definisi `.md` ejen |
-| `reportsTo` | `String?` | ID ejen induk |
-| `skills` | `AgentSkills` | Set ID kemahiran tidak berubah yang tidak sensitif huruf besar-kecil |
-| `persona`, `systemPrompt` | `String?` | Persona tingkah laku dan **Arahan ejen** yang ditambah |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (lalai jika null) atau `claude-code`; ID model |
-| `effort` | `String?` | ID tahap penaakulan (daripada `thinkingLevels` model) |
-| `contextSize` | `int?` | Token konteks maksimum (mengehadkan terbina dalam; mengukur Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (lalai) atau `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (lalai), `paused` (henti bajet; menunggu ≤7 hari), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Had bulanan dalam mikrodolar (`0` = tanpa had) atau dasar kongsi |
-| `silenceTimeoutMinutes` | `int?` | Pengatasan (`1–240`) |
-| `maxConcurrentTasks` | `int` | Lalai `1` (kapasiti kehadiran) |
-| `strictMode` | `bool` | Disimpan sebagai **Semakan identiti ketat**; tidak digunakan semasa larian |
-| `createdAt` | `DateTime` | Cap masa penciptaan |
+| `adapterId` | `String` | Penyesuai: `cc-harness` (Control Center built-in) atau `claude-code` |
+| `modelId` | `String` | Model yang disenaraikan penyesuai untuk ruang kerja (`list_models`, `runModels.list`); ditulis sebagai `adapter/model` |
+| `effort` | `String?` | Salah satu tahap usaha model; tiada bagi model tanpa tahap |
 
-**`AgentLiveState` terbitan (urutan isihan):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, hanya per-larian) → `succeeded` (4, hanya per-larian) → `idle` (5) → `neverRun` (6).
+**Dari mana ia datang:**
+
+| Larian | Tetapan |
+| --- | --- |
+| Ejen sesuatu perbualan | Milik perbualan itu sendiri, jika tiada, `default_run_settings` ruang kerja |
+| Ejen perbualan anak | Miliknya sendiri: apa yang dinamakan oleh `spawn_agent`, jika tiada, milik induknya, ditulis pada anak apabila ia dimulakan |
+| Penyemak (`run_role = checker`) | Penyemak matlamat, jika tiada, penyemak ruang, jika tiada, milik perbualan |
+| Langkah pipeline | Ejen sebaris langkah itu, jika tiada, nod Ejen pertama yang dipautkan dan menetapkannya, jika tiada, lalai ruang kerja |
+| Tugas pendek (tajuk, `/btw`, `/handoff`, temu duga `/goal`) | `small_task_run_settings`, jika tiada, model pantas bagi penyedia lalai, jika tiada, yang lalai; dimatikan jika tiada langsung |
+
+Larian tanpa tetapan ditolak dengan `run_settings_missing`; penyesuai, model atau usaha yang tidak dikenali ditolak dan tidak sekali-kali digantikan. `conversation.setRunSettings` memerlukan akses tulis pada ruang dan berkuat kuasa daripada larian seterusnya. Pertukaran penyesuai memulakan sesi asli yang baharu.
+
+## Perbualan anak
+
+Perbualan anak ialah baris dalam `conversations` dengan induk. Medan ini hanya ditetapkan pada anak:
+
+| Medan | Jenis | Nota |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Perbualan yang ejennya memulakannya, dalam ruang yang sama |
+| `spawnDepth` | `int` | 1 bagi anak kepada akar, 2 bagi anak kepada anak |
+| `title` | `String` | Tujuannya, 1 hingga 80 aksara, unik dalam kalangan anak bagi induk yang sama (anak yang ditutup mengekalkan tajuknya) |
+| `task` | `String` | Ringkasan tugasnya, dipaku di bahagian atas tabnya |
+| `runSettings` | `RunSettings` | Penyesuai, model dan usaha yang digunakan oleh larian-lariannya |
+| `skills` | `List<String>?` | Rujukan kemahiran (`slug` atau `repo:<repoId>:<slug>`); null menawarkan setiap kemahiran yang dimiliki induknya |
+| `readOnly` | `bool` | Profil larian baca sahaja; diwarisi daripada larian induk yang baca sahaja |
+| `subAgentState` | enum | `running`, `queued` (menunggu slot yang sedang berjalan), `idle` (boleh dibangunkan), `stopped` (ditutup; menulis di dalamnya membukanya semula) |
+
+Anak sentiasa dalam mod Ejen (`chat`). Larian anaknya bertindak bagi pihak orang yang dibuat oleh larian induknya; larian yang dimulakan oleh seseorang dengan menulis dalam anak bertindak bagi pihak orang itu.
+
+**Had:** kedalaman 2 (akar ialah 0), 8 anak yang tidak dihentikan setiap pokok, 4 yang sedang berjalan setiap induk (selebihnya beratur), mesej sehingga 16,384 aksara, 10 mesej setiap pasangan perbualan seminit, 100 mesej dalam pokok antara mesej seseorang (`agent_turn_ceiling`).
+
+**Jenis penolakan:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, dan `budget_blocked` (permulaan anak semasa [bajet ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#tetapkan-bajet-ruang-kerja-bulanan) menahan larian). Apa yang tidak boleh dilakukan seseorang terhadap anak: `conversation_child_mode` (menukar modnya), `conversation_child_archive` (mengarkibkannya sendiri; tutupkannya atau arkibkan akarnya), `conversation_child_fork` (menggarpukannya), `conversation_child_target` (matlamat, jadual, peraturan panggilan bangun, permulaan tiket, jambatan sembang atau benang padanya), dan `conversation_not_child` (tindakan anak pada akar). `/plan` dalam anak ditolak sebagai pertukaran mod. Tajuk anak ialah 1 hingga 80 aksara, unik dalam kalangan adik-beradiknya tanpa mengira huruf besar kecil, dan bukan `parent`, `all` atau `you`.
+
+**Mesej** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Mesej direkodkan sebelum penghantaran; nota `progress` tidak sekali-kali memulakan larian.
 
 ## `.agents/harness.json` (harness terbina dalam)
 
-Dimuat daripada direktori kerja larian dahulu, kemudian `agents/<slug>/` (semua kunci adalah pilihan; `hooks` dalam fail ini diabaikan):
+Dimuatkan daripada direktori kerja larian (semua kunci adalah pilihan; `hooks` dalam fail ini diabaikan):
 
 | Kunci | Lalai | Kesan |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Dimuat daripada direktori kerja larian dahulu, kemudian `agents/<slug>/` (semua 
 
 ## Cangkuk shell (pemilik pelayan sahaja)
 
-Diletakkan secara manual di `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (skrip boleh laku dengan shebang, tamat masa 30 saat, dikurung dalam kotak pasir tanpa sebarang kelayakan):
+Diletakkan secara manual di `<data dir>/_agent_hooks/<workspace id>/hooks.json`; ia terpakai kepada setiap larian ruang kerja (skrip boleh laku dengan shebang, tamat masa 30 saat, dikurung dalam kotak pasir tanpa sebarang kelayakan):
 
 | Kunci | Bila | Kelakuan kod keluar |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Disimpan dalam camelCase (null dihuraikan sebagai `open`): `backlog`, `open` (`t
 - **Keutamaan (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Pembekal:** `local` (lalai), `linear` (cermin jauh); `jira` dan `clickup` dipaparkan sebagai akan datang. Penyegerakan GitHub Issues disimpan sebagai `provider: local` + `originKind: externalSync`.
 - **Asal:** `manual` (lalai), `externalSync` (tarikan vendor). Diisytiharkan atau tidak digunakan: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Penerima tugasan:** seseorang (`assignedUserId`). **Mula dengan AI** (`tickets.startWithAi`, atau `start_ticket_with_ai` daripada larian) membuka perbualan dalam ruang tiket itu pada model lalai ruang kerja dan menyimpannya sebagai `conversationId`; penolakannya ialah `ticket_already_started`, `ticket_closed`, `ticket_space_missing` dan `run_settings_missing`.
 - **Hubungan:** tepi tersimpan `blocks`, `relates_to`, `duplicate_of` (serta `parentTicketId`) menerbitkan `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Titik kawalan mutasi:** `TicketWorkflowService` menyemak pemilikan ruang kerja (`WorkspaceMismatchException`), menggunakan cubaan semula `version` secara optimistik, dan menguatkuasakan peralihan melainkan dipaksa.
-- **Medan cermin berbanding lapisan:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) berbanding lapisan (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Medan cermin berbanding lapisan:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) berbanding lapisan (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Lihat juga
 
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)
+- [Bekerja dengan perbualan anak dan ruang selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
 - [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 - [Langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)

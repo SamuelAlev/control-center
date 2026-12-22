@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
@@ -43,9 +42,7 @@ class MessagingMapper {
       SpaceParticipant(
         id: '${row.objectId}:${row.subjectType}:${row.subjectId}',
         spaceId: row.objectId,
-        principalId: row.subjectId,
-        participantType:
-            PrincipalType.fromWire(row.subjectType) ?? PrincipalType.agent,
+        userId: row.subjectId,
         role: row.relation == 'participant' ? 'member' : row.relation,
         joinedAt: row.createdAt,
       );

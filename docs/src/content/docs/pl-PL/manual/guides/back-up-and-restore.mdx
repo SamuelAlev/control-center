@@ -2,7 +2,7 @@
 title: Kopia zapasowa i przywracanie
 description: Wykonuj migawki działającej instalacji, planuj kopie zapasowe obszarów roboczych, przenoś obszary robocze między serwerami i synchronizuj kopie poza hostem.
 slug: pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Migawkami i przenoszeniem zarządzaj w **Ustawienia → Serwer → Konserwacja → Kopia zapasowa i przywracanie** (aplikacja desktopowa lub webowa; niedostępne na telefonach). Układ migawek, limity i zasady walidacji znajdziesz w [Dokumentacja CLI cc_server i kopii zapasowych](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/#kopie-zapasowe-eksport-i-import).
@@ -12,7 +12,7 @@ Migawkami i przenoszeniem zarządzaj w **Ustawienia → Serwer → Konserwacja �
 - **Przywracanie obszaru roboczego (z dowolnego źródła):** właściciel serwera, który jest też właścicielem tego obszaru roboczego.
 
 :::caution[Tylko bazy danych, bez szyfrowania]
-Kopie zapasowe zawierają wyłącznie bazy danych SQLite — **nie** `secrets.json` (klucze parowania, logowania do dostawców, SSO, webhooki), wklejone obrazy (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ani `meetings/`. Przechowuj kopie prywatnie i kopiuj te foldery osobno, jeśli odbudowujesz hosta.
+Kopie zapasowe zawierają wyłącznie bazy danych SQLite — **nie** `secrets.json` (klucze parowania, logowania do dostawców, SSO, webhooki), wklejone obrazy (`blobs/`), `chat_credentials/`, `skills/` ani `meetings/`. Przechowuj kopie prywatnie i kopiuj te foldery osobno, jeśli odbudowujesz hosta.
 :::
 
 ## Wykonuj migawki i planuj kopie zapasowe

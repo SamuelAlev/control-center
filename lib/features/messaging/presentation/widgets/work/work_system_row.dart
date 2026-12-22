@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/still_in_flight_row.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -9,7 +10,7 @@ import 'package:control_center/features/messaging/presentation/widgets/work/work
 import 'package:control_center/features/messaging/presentation/widgets/work/work_learning_rows.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_row_frame.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -28,7 +29,7 @@ const Set<String> workSystemRowKinds = {
   'wake_rule_note',
   'limit_park',
   'command_refused',
-  'orchestration_cap_raised',
+  'pipeline_cap_raised',
   'improvement_apply_incomplete',
 };
 
@@ -61,14 +62,19 @@ class WorkSystemRow extends ConsumerWidget {
     final meta = message.metadata ?? const <String, dynamic>{};
     final workspaceId = ref.watch(activeWorkspaceIdProvider) ?? '';
     final l10n = AppLocalizations.of(context);
-    String agent(Object? id) {
-      final name = id is String
-          ? ref.watch(
-              workAgentNameProvider((workspaceId: workspaceId, agentId: id)),
-            )
-          : null;
-      return name ?? l10n.workAgentUnknown;
-    }
+    // The agent of a row is this conversation's own, named by the
+    // conversation's title; a check of its work is "the checker".
+    final title = ref
+        .watch(
+          spaceConversationProvider((
+            spaceId: message.spaceId,
+            conversationId: message.conversationId,
+          )),
+        )
+        ?.title
+        .trim();
+    WorkAgentName agent(Object? runRole) =>
+        workAgentName(checker: runRole == RunRole.checker.wire, title: title);
 
     String person(Object? id) {
       final users = ref.watch(usersByIdProvider).value;
@@ -79,9 +85,10 @@ class WorkSystemRow extends ConsumerWidget {
           : inertText(name, singleLine: true);
     }
 
+    final owner = agent(null);
     final stillFor = meta[stillInFlightRowKey];
     if (stillFor is String) {
-      return StillInFlightRow(message: message, agentName: agent(stillFor));
+      return StillInFlightRow(message: message, agent: owner);
     }
     switch (meta['kind']) {
       case 'limit_park':
@@ -93,14 +100,14 @@ class WorkSystemRow extends ConsumerWidget {
       case 'wake_rule_created':
         return WorkRowFrame(
           icon: AppIcons.calendarClock,
-          sentence: l10n.workFeedScheduleCreated(agent(meta['agentId'])),
+          sentence: l10n.workFeedScheduleCreated(owner.who, owner.agent),
           trailing: _openSchedule(context, l10n, workspaceId, meta),
         );
       case 'wake_rule_ended':
         final reason = meta['endReason'] as String? ?? '';
         return WorkRowFrame(
           icon: AppIcons.calendarX,
-          sentence: l10n.workFeedScheduleEnded(agent(meta['agentId'])),
+          sentence: l10n.workFeedScheduleEnded(owner.who, owner.agent),
           detail: KindSentence(
             sentence: wakeRuleEndReasonSentence(l10n, reason),
             lead: l10n.wakeKindUnknown,
@@ -114,7 +121,8 @@ class WorkSystemRow extends ConsumerWidget {
           icon: AppIcons.pauseCircle,
           sentence: l10n.workFeedSchedulePaused(
             person(meta['pausedByUserId']),
-            agent(meta['agentId']),
+            owner.who,
+            owner.agent,
           ),
           trailing: _openSchedule(context, l10n, workspaceId, meta),
         );
@@ -123,14 +131,14 @@ class WorkSystemRow extends ConsumerWidget {
         return WorkRowFrame(
           icon: AppIcons.quote,
           sentence: byAgent
-              ? l10n.workFeedNoteFromAgent(agent(meta['agentId']))
+              ? l10n.workFeedNoteFromAgent(owner.who, owner.agent)
               : l10n.workFeedNoteFromPerson,
           detail: WorkQuote(text: quotedLines(message.content)),
           trailing: _openSchedule(context, l10n, workspaceId, meta),
         );
       case 'command_refused':
         return _refusedRow(context, l10n, meta);
-      case 'orchestration_cap_raised':
+      case 'pipeline_cap_raised':
         return CapRaisedRow(message: message);
       case 'improvement_apply_incomplete':
         return ApplyIncompleteRow(message: message, workspaceId: workspaceId);
@@ -142,17 +150,19 @@ class WorkSystemRow extends ConsumerWidget {
     BuildContext context,
     AppLocalizations l10n,
     Map<String, dynamic> meta,
-    String Function(Object?) agent,
+    WorkAgentName Function(Object?) agent,
   ) {
     final ids = meta['wakeIds'];
     final count = ids is List && ids.isNotEmpty ? ids.length : 1;
     final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     return WorkRowFrame(
       icon: reason == null ? AppIcons.zap : wakeOriginIcon(reason),
-      sentence: l10n.workFeedWoke(count, agent(meta['wakeAgentId'])),
+      sentence: switch (agent(meta['wakeRunRole'])) {
+        (:final who, :final agent) => l10n.workFeedWoke(count, who, agent),
+      },
       chip: reason == null
           ? null
-          : _originChip(l10n, reason, meta['wakeSourceAgentId'], agent),
+          : _originChip(l10n, reason, meta['wakeSourceAddress']),
       detail: _headline(context, meta),
     );
   }
@@ -194,27 +204,27 @@ class WorkSystemRow extends ConsumerWidget {
     BuildContext context,
     AppLocalizations l10n,
     Map<String, dynamic> meta,
-    String Function(Object?) agent,
+    WorkAgentName Function(Object?) agent,
   ) {
     final kind = meta['wakeSkipKind'] as String? ?? '';
     final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
-    final who = agent(meta['wakeAgentId'] ?? meta['agentId']);
+    final who = agent(meta['wakeRunRole']);
     if (kind == 'wake_missed') {
       return WorkRowFrame(
         icon: AppIcons.calendarX,
-        sentence: l10n.workFeedWakeMissed(who),
+        sentence: l10n.workFeedWakeMissed(who.who, who.agent),
         chip: reason == null
             ? null
-            : _originChip(l10n, reason, meta['wakeSourceAgentId'], agent),
+            : _originChip(l10n, reason, meta['wakeSourceAddress']),
         detail: _headline(context, meta),
       );
     }
     return WorkRowFrame(
       icon: AppIcons.ban,
-      sentence: l10n.workFeedWakeSkipped(who),
+      sentence: l10n.workFeedWakeSkipped(who.who, who.agent),
       chip: reason == null
           ? null
-          : _originChip(l10n, reason, meta['wakeSourceAgentId'], agent),
+          : _originChip(l10n, reason, meta['wakeSourceAddress']),
       detail: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -230,17 +240,14 @@ class WorkSystemRow extends ConsumerWidget {
     );
   }
 
+  /// Where a wake came from: [address] is how the woken agent addresses its
+  /// source (`parent`, or a child conversation's title).
   Widget _originChip(
     AppLocalizations l10n,
     WakeReason reason,
-    Object? sourceAgentId,
-    String Function(Object?) agent,
+    Object? address,
   ) => CcBadge(
-    label: wakeOriginLabel(
-      l10n,
-      reason,
-      agentName: sourceAgentId is String ? agent(sourceAgentId) : null,
-    ),
+    label: wakeOriginLabel(l10n, reason, source: wakeSourceOf(address)),
     icon: wakeOriginIcon(reason),
   );
 
@@ -277,15 +284,4 @@ class WorkSystemRow extends ConsumerWidget {
       onPressed: () => context.go(scheduleRoute(workspaceId, ruleId)),
     );
   }
-}
-
-/// The note lines of a schedule's note row: the server quotes each line
-/// with `> `. Falls back to the whole text when nothing is quoted.
-String quotedLines(String content) {
-  final lines = [
-    for (final line in content.split('\n'))
-      if (line.startsWith('> ') || line == '>')
-        line.length > 2 ? line.substring(2) : '',
-  ];
-  return lines.isEmpty ? content.trim() : lines.join('\n');
 }

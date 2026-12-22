@@ -1,22 +1,23 @@
-import 'package:cc_domain/cc_domain.dart' show OrchestrationCapRefusedException;
-import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
+import 'package:cc_domain/cc_domain.dart' show PipelineCapRefusedException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/money_format.dart';
+import 'package:control_center/core/utils/money_input.dart';
 import 'package:control_center/features/dispatch/presentation/dispatch_text.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/utils/failure_message.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter/widgets.dart';
 
 /// Asks for a new spending cap above both [capMicros] and what was spent so
-/// far ([spentMicros]), in whole dollars, at most [maxMicros] when given.
+/// far ([spentMicros]), in dollars typed in the app's locale (digits of any
+/// script), at most [maxMicros] when given. When nothing above both fits
+/// under [maxMicros], it says the cap is already the highest and offers no
+/// raise.
 /// Returns the new cap in micro-dollars, or null when cancelled. Used to
-/// resume a goal that ran out of budget and a pipeline run held at its
-/// orchestration budget.
+/// resume a goal that ran out of budget and a pipeline run held at its cost
+/// cap.
 ///
 /// With [submit], the dialog sends the raise itself and stays open on a
 /// refusal: it shows the refusal's sentence, and when another raise landed
-/// first (`orchestration_cap_changed`) it shows the fresh cap and checks the
+/// first (`pipeline_cap_changed`) it shows the fresh cap and checks the
 /// next value against it.
 Future<int?> showRaiseCapDialog(
   BuildContext context, {
@@ -57,29 +58,44 @@ class _RaiseCapDialog extends StatefulWidget {
 
 class _RaiseCapDialogState extends State<_RaiseCapDialog> {
   late int _cap = widget.capMicros;
-  late final _dollars = TextEditingController(text: '${_suggested()}');
+  TextEditingController? _dollars;
   bool _busy = false;
   String? _error;
   int? _freshCap;
 
+  String get _locale => AppLocalizations.of(context).localeName;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _dollars ??= TextEditingController(
+      text: _atMaximum ? '' : dollarFieldText(_suggested(), locale: _locale),
+    );
+  }
+
+  /// Twice the cap (or the spend, when that is higher), at most the
+  /// ceiling.
   int _suggested() {
-    final doubled = (widget.capMicros / 1000000).ceil() * 2;
+    final doubled = _floor * 2;
     final max = widget.maxMicros;
-    return max != null && doubled * 1000000 > max ? max ~/ 1000000 : doubled;
+    return max != null && doubled > max ? max : doubled;
   }
 
   int get _floor => _cap > widget.spentMicros ? _cap : widget.spentMicros;
 
+  /// Whether no raise fits: the cap (or the spend) is at the ceiling.
+  bool get _atMaximum {
+    final max = widget.maxMicros;
+    return max != null && _floor >= max;
+  }
+
   @override
   void dispose() {
-    _dollars.dispose();
+    _dollars?.dispose();
     super.dispose();
   }
 
-  int? get _entered {
-    final dollars = int.tryParse(_dollars.text.trim());
-    return dollars == null ? null : dollars * 1000000;
-  }
+  int? get _entered => parseDollarMicros(_dollars!.text, locale: _locale);
 
   bool get _tooHigh {
     final micros = _entered;
@@ -114,8 +130,9 @@ class _RaiseCapDialogState extends State<_RaiseCapDialog> {
       }
       final l10n = AppLocalizations.of(context);
       final fresh =
-          refusalKindOf(e) == OrchestrationCapRefusedException.changedKind
-          ? _storedCap(e)
+          e is PipelineCapRefusedException &&
+              e.code == PipelineCapRefusedException.changedKind
+          ? e.currentMicros
           : null;
       setState(() {
         _error = dispatchFailureMessage(l10n, e);
@@ -131,18 +148,12 @@ class _RaiseCapDialogState extends State<_RaiseCapDialog> {
     }
   }
 
-  static int? _storedCap(Object error) {
-    final data = error is RemoteRpcException ? error.data : null;
-    final value = data is Map ? data['max_cost_micros'] : null;
-    return value is num ? value.toInt() : null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    String money(int micros) => fmtMicros(micros, locale: locale);
-    final micros = _micros;
+    String money(int micros) => fmtMicrosExact(micros, locale: locale);
+    final micros = _atMaximum ? null : _micros;
     final max = widget.maxMicros;
     return CcDialog(
       title: widget.title,
@@ -152,20 +163,24 @@ class _RaiseCapDialogState extends State<_RaiseCapDialog> {
         children: [
           Text(l10n.raiseCapSpentOf(money(widget.spentMicros), money(_cap))),
           const SizedBox(height: AppSpacing.md),
-          CcTextField(
-            key: const ValueKey('raise-cap-dollars'),
-            controller: _dollars,
-            label: l10n.raiseCapNewCap,
-            prefix: const Text(r'$'),
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: 6,
-            errorText: micros != null
-                ? null
-                : _tooHigh && max != null
-                ? l10n.raiseCapAtMost(money(max))
-                : l10n.raiseCapMustExceed(money(_floor)),
-            onChanged: (_) => setState(() {}),
-          ),
+          if (_atMaximum && max != null)
+            Text(l10n.raiseCapAtMaximum(money(max)))
+          else
+            CcTextField(
+              key: const ValueKey('raise-cap-dollars'),
+              controller: _dollars!,
+              label: l10n.raiseCapNewCap,
+              prefix: const Text(r'$'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              errorText: micros != null
+                  ? null
+                  : _tooHigh && max != null
+                  ? l10n.raiseCapAtMost(money(max))
+                  : l10n.raiseCapMustExceed(money(_floor)),
+              onChanged: (_) => setState(() {}),
+            ),
           if (_error case final error?) ...[
             const SizedBox(height: AppSpacing.md),
             CcAlert(

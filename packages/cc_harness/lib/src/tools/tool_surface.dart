@@ -61,11 +61,10 @@ class ToolSurfaceSpec {
 
   /// Tool names that survive every filter above.
   ///
-  /// This is where a mode's own output verb lives. A run must never be denied
-  /// the one call that delivers its deliverable — an earlier version of the
-  /// guard preset did exactly that to orchestrate mode's
-  /// `propose_orchestration`, leaving the mode structurally unable to produce
-  /// anything.
+  /// This is where a mode's own verbs live. A run must never be denied the
+  /// calls that deliver its deliverable: plan mode's `submit_plan`, or
+  /// orchestrate mode's child-conversation tools, which the mode's read-only
+  /// preset would otherwise refuse.
   final Set<String> pinnedNames;
 
   /// Effect classes this surface refuses outright. Advisory to the loop (the

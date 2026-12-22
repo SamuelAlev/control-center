@@ -62,7 +62,6 @@ void main() {
 
   const run = McpCallScope(
     workspaceId: 'ws-1',
-    agentId: 'agent-1',
     conversationId: 'conv-1',
     spaceId: 'space-1',
     attested: true,
@@ -145,7 +144,6 @@ void main() {
     // reaches them from a script and does not list them).
     const noScripts = McpCallScope(
       workspaceId: 'ws-1',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       spaceId: 'space-1',
       attested: true,

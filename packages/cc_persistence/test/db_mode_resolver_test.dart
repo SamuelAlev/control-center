@@ -40,6 +40,9 @@ void main() {
     spaceId: 'space-1',
     title: mode.name,
     mode: mode,
+    runSettings: null,
+    instructions: null,
+    skills: null,
   )).id;
 
   group('resolveForConversation', () {

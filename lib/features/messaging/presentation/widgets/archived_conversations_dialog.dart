@@ -5,6 +5,7 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_s
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/presentation/utils/conversation_display_name.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -108,14 +109,18 @@ class _ArchivedConversationsDialogState
                 child: Text(failureMessage(l10n, error)),
               ),
               data: (all) {
+                final inSpace = all.where(
+                  (conversation) =>
+                      conversation.isArchived &&
+                      conversation.workspaceId == widget.workspaceId &&
+                      conversation.spaceId == widget.spaceId,
+                );
+                // A child conversation is archived and restored with its
+                // root, so it is listed under the root, without its own
+                // restore.
                 final archived =
-                    all
-                        .where(
-                          (conversation) =>
-                              conversation.isArchived &&
-                              conversation.workspaceId == widget.workspaceId &&
-                              conversation.spaceId == widget.spaceId,
-                        )
+                    inSpace
+                        .where((conversation) => !conversation.isChild)
                         .toList()
                       // Most recently archived first.
                       ..sort(
@@ -139,31 +144,47 @@ class _ArchivedConversationsDialogState
                   child: ListView(
                     shrinkWrap: true,
                     children: [
-                      for (final conversation in archived)
-                        CcTile(
-                          leadingIcon: AppIcons.archive,
-                          title: conversationDisplayName(conversation, l10n),
-                          subtitle: switch (conversation.archivedAt) {
-                            final at? => AppTimestamp(
-                              dateTime: at,
-                              child: Text(
-                                l10n.archivedWhen(
-                                  formatRelativeTime(context, at),
-                                ),
+                      for (final (c: conversation, :depth) in nestConversations(
+                        [...archived, ...inSpace.where((c) => c.isChild)],
+                      ))
+                        if (depth > 0)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: AppSpacing.xl * depth,
+                            ),
+                            child: CcTile(
+                              leadingIcon: AppIcons.archive,
+                              title: conversationDisplayName(
+                                conversation,
+                                l10n,
                               ),
                             ),
-                            null => null,
-                          },
-                          trailing: CcIconButton(
-                            icon: AppIcons.archiveRestore,
-                            size: CcButtonSize.sm,
-                            variant: CcButtonVariant.ghost,
-                            tooltip: l10n.restoreConversation,
-                            onPressed: _restoringId == null
-                                ? () => unawaited(_restore(conversation))
-                                : null,
+                          )
+                        else
+                          CcTile(
+                            leadingIcon: AppIcons.archive,
+                            title: conversationDisplayName(conversation, l10n),
+                            subtitle: switch (conversation.archivedAt) {
+                              final at? => AppTimestamp(
+                                dateTime: at,
+                                child: Text(
+                                  l10n.archivedWhen(
+                                    formatRelativeTime(context, at),
+                                  ),
+                                ),
+                              ),
+                              null => null,
+                            },
+                            trailing: CcIconButton(
+                              icon: AppIcons.archiveRestore,
+                              size: CcButtonSize.sm,
+                              variant: CcButtonVariant.ghost,
+                              tooltip: l10n.restoreConversation,
+                              onPressed: _restoringId == null
+                                  ? () => unawaited(_restore(conversation))
+                                  : null,
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 );

@@ -29,7 +29,7 @@ String encodePipelineInputSnapshot(
   );
   return jsonEncode({
     'bodyKey': stepDef.bodyKey,
-    if (config.agentId != null) 'agentId': config.agentId,
+    if (config.agentRefs.isNotEmpty) 'agentRefs': config.agentRefs,
     if (config.outputKey != null) 'outputKey': config.outputKey,
     'prompt': ?rendered,
     if (inputs.isNotEmpty) 'inputs': inputs,

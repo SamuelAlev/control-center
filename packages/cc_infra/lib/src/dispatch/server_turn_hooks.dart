@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
@@ -7,7 +8,7 @@ class ServerWouldStop {
   /// Creates the context.
   const ServerWouldStop({
     required this.workspaceId,
-    required this.agentId,
+    required this.runRole,
     required this.conversationId,
     required this.runId,
     required this.loop,
@@ -16,8 +17,8 @@ class ServerWouldStop {
   /// The run's workspace.
   final String workspaceId;
 
-  /// The run's agent.
-  final String agentId;
+  /// The run's role in [conversationId]: its agent or its checker.
+  final RunRole runRole;
 
   /// The run's conversation, when it has one.
   final String? conversationId;
@@ -29,9 +30,8 @@ class ServerWouldStop {
   final WouldStopContext loop;
 }
 
-/// Server code that may keep a run from ending its turn (a peer's question
-/// still unanswered). Returns null, or [WouldStopEnd], to let the next
-/// handler decide. A throw is logged and counts as null.
+/// Server code that may keep a run from ending its turn (work it still
+/// owes). Returns null, or [WouldStopEnd], to let the next handler decide. A throw is logged and counts as null.
 typedef WouldStopHandler = Future<WouldStop?> Function(ServerWouldStop stop);
 
 /// The server's [WouldStopHandler]s, in registration order. One registry per
@@ -55,20 +55,20 @@ class WouldStopHandlers {
 /// anything but [WouldStopEnd] decides; the owner's hook runs only when
 /// every server handler let the turn end. `preCompact` is the owner's.
 class ServerTurnHooks implements AgentLoopTurnHooks {
-  /// Composes [handlers] for the run [workspaceId]/[agentId]/[runId] with
+  /// Composes [handlers] for the run [workspaceId]/[runRole]/[runId] with
   /// the owner's [owner] hooks.
   const ServerTurnHooks({
     required this.handlers,
     required this.workspaceId,
-    required this.agentId,
+    required this.runRole,
     required this.conversationId,
     required this.runId,
     this.owner,
   });
 
   /// The turn hooks of [run], a main run, or [owner] alone when the run
-  /// lacks the identity a server handler needs (no workspace, agent or run
-  /// row) or no handler is registered.
+  /// lacks the identity a server handler needs (no workspace or run row) or
+  /// no handler is registered.
   static AgentLoopTurnHooks? compose(
     WouldStopHandlers handlers,
     SteeringSessionView run, {
@@ -78,21 +78,14 @@ class ServerTurnHooks implements AgentLoopTurnHooks {
       final AgentLoopTurnHooks hooks => hooks,
       _ => null,
     };
-    final (workspaceId, agentId, runId) = (
-      run.workspaceId,
-      run.agentId,
-      run.runLogId,
-    );
-    if (handlers.isEmpty ||
-        workspaceId == null ||
-        agentId == null ||
-        runId == null) {
+    final runId = run.runLogId;
+    if (handlers.isEmpty || run.workspaceId.isEmpty || runId == null) {
       return ownerHooks;
     }
     return ServerTurnHooks(
       handlers: handlers,
-      workspaceId: workspaceId,
-      agentId: agentId,
+      workspaceId: run.workspaceId,
+      runRole: run.runRole,
       conversationId: run.conversationId,
       runId: runId,
       owner: ownerHooks,
@@ -105,8 +98,8 @@ class ServerTurnHooks implements AgentLoopTurnHooks {
   /// The run's workspace.
   final String workspaceId;
 
-  /// The run's agent.
-  final String agentId;
+  /// The run's role in [conversationId]: its agent or its checker.
+  final RunRole runRole;
 
   /// The run's conversation.
   final String? conversationId;
@@ -121,7 +114,7 @@ class ServerTurnHooks implements AgentLoopTurnHooks {
   Future<WouldStop> onWouldStop(WouldStopContext context) async {
     final stop = ServerWouldStop(
       workspaceId: workspaceId,
-      agentId: agentId,
+      runRole: runRole,
       conversationId: conversationId,
       runId: runId,
       loop: context,

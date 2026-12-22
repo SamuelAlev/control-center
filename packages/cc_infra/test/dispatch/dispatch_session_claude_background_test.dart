@@ -8,7 +8,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
@@ -26,6 +25,7 @@ import 'package:cc_infra/src/sandboxing/claude_stream_json.dart';
 import 'package:clock/clock.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Claude Code's own background Bash tasks (defect 24): a turn that ends
@@ -114,11 +114,6 @@ class _Sandbox implements SandboxPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 String _init() => jsonEncode({
   'type': 'system',
   'subtype': 'init',
@@ -182,7 +177,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: sandbox,
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: null,
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -193,8 +187,8 @@ void main() {
       backendRegistry: BackendRegistry({'claude': const ClaudeCliBackend()}),
     );
     return DispatchSession(
+      actor: testRunActor(workspaceId: 'ws-1', conversationId: 'conv-1'),
       freshHistory: false,
-      readOnly: false,
       deps: deps,
       onResolveHandle:
           ({
@@ -210,18 +204,12 @@ void main() {
       dispatchId: 'd-claude-bg',
       cliName: 'claude',
       prompt: 'run the tests in the background',
-      agentId: null,
       userText: 'run the tests in the background',
       agentDirHostPath: temp.path,
-      modelId: null,
       callerEnv: const {},
-      workspaceId: 'ws-1',
       spaceId: 'space-1',
-      conversationId: 'conv-1',
       runLogId: 'run-1',
       mode: Mode.chat,
-      // A one-minute window: the waits below last up to an hour.
-      silenceTimeoutMinutes: 1,
       resolveBinary: (_) async => claude,
     )..silenceCheckEvery = const Duration(milliseconds: 5);
   }
@@ -404,9 +392,9 @@ void main() {
     );
     await _until(() => !session.parked);
     expect(session.heldForBackgroundOnly, isFalse, reason: 'a turn runs');
-    // The steered turn prints nothing for past the one-minute window.
+    // The steered turn prints nothing for past the 15-minute window.
     for (var i = 0; i < 3 && !sandbox.stdinClosed; i++) {
-      now = now.add(const Duration(minutes: 1));
+      now = now.add(const Duration(minutes: 6));
       await _ticks();
     }
     await run.done;
@@ -485,7 +473,7 @@ void main() {
 
     await _until(() => session.parked);
     final watch = Stopwatch()..start();
-    await session.terminate();
+    await session.terminate(endReason: RunEndReason.stoppedByUser);
     await run.done;
     final events = await run.events;
     expect(watch.elapsed, lessThan(const Duration(seconds: 2)));

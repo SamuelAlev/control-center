@@ -4,7 +4,7 @@
 /// always-available default — its data lives entirely in the Control Center
 /// database. Remote providers ([linear], [jira], [clickup]) own the ticket
 /// data externally and are mirrored locally; Control-Center-only orchestration
-/// (agent/team assignment, collaboration, space link, pipeline coupling) is
+/// (assignment, collaboration, space link, pipeline coupling) is
 /// always stored locally regardless of provider.
 enum TicketProvider {
   /// Tickets stored entirely in the local Drift database.

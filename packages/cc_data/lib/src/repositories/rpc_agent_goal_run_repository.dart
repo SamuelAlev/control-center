@@ -1,4 +1,5 @@
 import 'package:cc_data/src/wire_decode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -24,7 +25,6 @@ AgentGoalRun _agentGoalRunFromWire(Map<String, dynamic> w) => AgentGoalRun(
   workspaceId: w['workspace_id'] as String? ?? '',
   spaceId: w['space_id'] as String? ?? '',
   conversationId: w['conversation_id'] as String? ?? '',
-  agentId: w['agent_id'] as String? ?? '',
   userText: w['user_text'] as String? ?? '',
   status: AgentGoalStatusWire.fromWire(w['status'] as String?),
   deadlineAt: _parseOptionalDate(w['deadline_at']),
@@ -52,7 +52,7 @@ AgentGoalRun _agentGoalRunFromWire(Map<String, dynamic> w) => AgentGoalRun(
   unattended:
       GoalUnattendedPolicyWire.tryParse(w['unattended'] as String?) ??
       GoalUnattendedPolicy.wait,
-  checkerAgentId: _nonEmpty(w['checker_agent_id']),
+  checker: runSettingsFromWire(w['checker']),
   verification: GoalVerification.tryFromJson(w['verification']),
   pipeline: GoalPipelineLink.tryOf(
     w['pipeline_run_id'] as String?,
@@ -72,8 +72,6 @@ GoalRunView _goalRunViewFromWire(Map<String, dynamic> w) => GoalRunView(
 );
 
 int _count(Object? raw) => raw is num && raw >= 0 ? raw.toInt() : 0;
-
-String? _nonEmpty(Object? raw) => raw is String && raw.isNotEmpty ? raw : null;
 
 /// A digest the entity would refuse (empty, or longer than its limit) reads
 /// as absent: a clipped digest would compare as changed work.
@@ -187,19 +185,19 @@ class RpcAgentGoalRunRepository {
     return _goalOf(data);
   }
 
-  /// Sets a paused goal's checker, the agent that reviews its completion
-  /// claim, or clears it with null (the goal's own agent reviews then).
-  /// Refused with `goal_not_paused`, `goal_checker_unknown` or
-  /// `goal_checker_is_goal_agent`. Returns the goal as written.
+  /// Sets a paused goal's checker, the model and effort a fresh read-only run
+  /// reviews its completion claim on, or clears it with null (the goal's own
+  /// settings review then). Refused with `goal_not_paused`. Returns the goal
+  /// as written.
   Future<GoalRunView> setChecker(
     String workspaceId,
     String goalId,
-    String? checkerAgentId,
+    RunSettings? checker,
   ) async {
     final data = await _client.call('agentGoalRuns.setChecker', {
       'workspace_id': workspaceId,
       'goal_id': goalId,
-      'checker_agent_id': checkerAgentId,
+      'checker': checker?.toJson(),
     });
     return _goalOf(data);
   }

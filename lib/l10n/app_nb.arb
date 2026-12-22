@@ -57,16 +57,13 @@
   "ideAgentActivity": "Agentaktivitet",
   "keybindingPushToTalk": "Trykk for å snakke",
   "agentPermissions": "Agenttillatelser",
-  "agentPermissionsSettingsDescription": "Bestem hva agenter kan gjøre selv, må spørre om først, eller aldri kan gjøre — per arbeidsområde, agent eller område.",
-  "agentPermissionsMatrixDescription": "Sett et vedtak for hver type effekt. Regler kaskader: område overstyrer agent overstyrer arbeidsområde overstyrer modusforhåndsvalg. Den mest spesifikke regelen vinner.",
+  "agentPermissionsSettingsDescription": "Bestem hva agenter kan gjøre selv, må spørre om først, eller aldri kan gjøre — per arbeidsområde eller område.",
+  "agentPermissionsMatrixDescription": "Sett et vedtak for hver type effekt. Regler kaskader: område overstyrer arbeidsområde, som overstyrer modusforhåndsvalget. Den mest spesifikke regelen vinner.",
   "guardrailLoading": "Laster regler…",
   "guardrailRulesLoadFailed": "Kunne ikke laste tillatelsesreglene.",
   "guardrailScopeWorkspace": "Arbeidsområde",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Område",
-  "guardrailSelectAgent": "Velg en agent",
   "guardrailSelectSpace": "Velg et område",
-  "guardrailNoAgents": "Ingen agenter i dette arbeidsområdet ennå.",
   "guardrailNoSpaces": "Ingen områder i dette arbeidsområdet ennå.",
   "guardrailClassFileDelete": "Slett en fil",
   "guardrailClassFileWriteOutsideWorktree": "Skriv utenfor worktree",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Handling",
   "guardrailProbeCommandLabel": "Kommando (valgfritt)",
   "guardrailProbeCommandHint": "f.eks. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (valgfritt)",
   "guardrailProbeSpaceLabel": "Område (valgfritt)",
   "guardrailProbeNone": "Ingen",
   "guardrailProbeModeLabel": "Modus",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokens",
   "obsStatTools": "verktøy",
   "openAgentActivity": "Åpne aktivitet",
-  "orgChart": "Organisasjonskart",
-  "orgChartEmpty": "Ingen agenter ennå",
   "navCalendar": "Kalender",
   "serverConnection": "Servertilkobling",
   "serverModeLocal": "Kjør i denne appen",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Åpne i hvilken redigerer?",
-  "ideNotInstalled": "Ikke installert",
   "openInIde": "Åpne i {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Kopier relativ sti",
   "nameRequired": "Navn er påkrevd",
   "import": "Importer",
-  "noMatchingAgents": "Ingen agenter matcher filteret ditt",
   "watchVideoOn": "Se video på {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Slett sak",
+  "ticketStartNeedsSpace": "Ingen område å jobbe i",
+  "ticketStartWithAi": "Start med KI",
+  "ticketOpenConversation": "Åpne samtale",
+  "ticketStartNoModelTitle": "Ingen standardmodell",
+  "ticketStartNoModelBody": "Å starte en sak med KI bruker arbeidsområdets standardmodell, og ingen er satt. Velg en i Innstillinger, og start på nytt.",
+  "ticketStartOpenModels": "Åpne modellinnstillinger",
   "deleteTicketConfirm": "Slette «{title}»? Dette kan ikke angres.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Tidsavbrudd (ms)",
   "nodeConfigRetryAttempts": "Nye forsøk",
   "nodeConfigContinueOnFail": "Fortsett hvis dette steget feiler",
-  "nodeConfigTeamId": "Team-ID",
-  "nodeConfigDispatchMode": "Dispatch-modus",
   "nodeConfigOutputSchema": "Utdataskjema (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema som stegoutputen må oppfylle",
   "diffLineDisplay": "Lange linjer i diffs",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "minnepolicy",
   "activityTargetFeed": "strøm",
   "activityTargetNote": "notat",
-  "activityTargetOrchestration": "orkestrering",
   "activityTargetPipelineRun": "pipeline-kjøring",
   "activityTargetPipelineTrigger": "pipeline-utløser",
   "activityTargetPlan": "plan",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "gjennomgang",
   "activityTargetProcess": "prosess",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Oppdaterte de tilknyttede arkivene",
   "activityUnlinkedRepo": "Fjernet tilknytning til et arkiv",
   "activityUpdatedActionItem": "Oppdaterte et tiltak",
+  "activityAdoptedFirstModelPick": "Valgte en modell som ble arbeidsområdets standard",
   "adRulesCount": "{count} annonseregler",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Adapter",
-  "adapterLabel": "Adapter",
   "adapters": "Adaptere",
   "adaptersAutoDetected": "Automatisk oppdagede agentkjørere tilgjengelige på denne maskinen. Installer manglende CLI-verktøy for å slå på flere kjørere.",
   "add": "Legg til",
   "addAComment": "Legg til en kommentar",
   "addAReaction": "Legg til en reaksjon",
   "addASuggestion": "Legg til et forslag",
-  "addAgents": "Legg til agenter",
   "addEmoji": "Legg til emoji",
   "addFeed": "Legg til strøm",
   "addressBarHint": "Skriv inn en URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Legger til…",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{1 samtale} other{{count} samtaler}}",
-  "agentCount": "{count, plural, one{1 agent} other{{count} agenter}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Agent-MD-sti",
+  "conversationChildrenRunning": "{count, plural, one{1 jobber} other{{count} jobber}}",
+  "conversationShowChildren": "Vis underordnede samtaler",
+  "conversationHideChildren": "Skjul underordnede samtaler",
+  "conversationTreeMenu": "Alternativer for {title}",
+  "childConversationOpenParent": "Åpne {parent}",
+  "childConversationParent": "Overordnet samtale",
+  "childConversationClose": "Lukk",
+  "childConversationTask": "Oppgave",
   "agentName": "Agentnavn",
-  "agentTitle": "Agenttittel",
-  "agentUpdated": "Agent oppdatert.",
   "agents": "Agenter",
-  "agentsMentionSection": "Agenter",
   "usersMentionSection": "Personer",
   "ticketsMentionSection": "Saker",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Møte",
   "aiReview": "AI-gjennomgang",
   "all": "Alle",
-  "allAgentsAlreadyInSpace": "Alle agenter er allerede i dette området.",
   "allCommits": "Alle commits",
   "allSources": "Alle kilder",
   "allow": "Tillat",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Be AI om å gjennomgå denne PR-en",
   "assignees": "Tildelte",
   "attachImage": "Legg ved bilde",
-  "attachedAgents": "Tilknyttede agenter",
   "audioInput": "Lydinngang",
   "audioOutput": "Lydutgang",
   "authenticationToken": "Autentiseringstoken",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Sjekker…",
   "chooseAppFont": "Velg app-skrift",
   "chooseCodeFont": "Velg kodeskift",
-  "chooseRunner": "Velg agentkjøreren din.",
   "clear": "Tøm",
   "clickToRetry": "Klikk for å prøve på nytt",
   "close": "Lukk",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Konfigurer agentidentiteter, prompts, ferdigheter og se kjøringer.",
   "configuredLabel": "Konfigurert.",
   "confirmedBy": "Bekreftet av",
   "consensus": "Konsensus",
   "contentHint": "Hva som skal huskes",
   "contentLabel": "Innhold",
   "contentMarkdown": "Innhold (Markdown)",
-  "contextWindowSize": "Størrelse på kontekstvindu",
-  "modelContextChip": "Modell · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Fortsett",
   "conversationMode": "Modus",
   "cookieRulesCount": "{count} infokapselregler",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Opprett pull request",
   "createdByMe": "Opprettet av meg",
   "currentParticipants": "Nåværende deltakere",
-  "customSystemPrompt": "Egendefinert systemprompt for denne agenten…",
   "daysAgo": "{count, plural, one{1 dag siden} other{{count} dager siden}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Deaktiver",
   "delete": "Slett",
-  "deleteAgent": "Slett agent",
-  "deleteAgentConfirm": "Slette «{name}»? Dette kan ikke angres.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Slett område",
   "deleteConfirmName": "Slette «{name}»?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Oppdagede kjørere",
-  "detectingAdapters": "Oppdager adaptere…",
   "detectingInputDevices": "Oppdager inngangsenheter…",
   "detectionFailed": "Oppdagelse mislyktes: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "f.eks. control-center",
   "egPlatform": "f.eks. Platform",
   "egSamuelAlev": "f.eks. SamuelAlev",
-  "egSoftwareArchitect": "f.eks. Software Architect",
   "egTheVerge": "f.eks. The Verge",
-  "egTokenLimit": "f.eks. 128000",
   "embeddingInstallFailed": "Installasjon mislyktes: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Slå på varslinger",
   "enableSandboxing": "Slå på sandkasse",
   "enabled": "På",
-  "errorCreatingAgent": "Feil ved oppretting av agent: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Feil ved sletting av agent: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Feil: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Mislyktes",
   "failedToLoad": "Kunne ikke laste",
-  "failedToLoadAgents": "Kunne ikke laste agenter: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Kunne ikke laste strømmer: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Filer",
-  "filterAgents": "Filtrer agenter…",
   "filterFilesHint": "Filtrer filer…",
   "filterLists": "Filterlister",
   "filterSkillsPlaceholder": "Filtrer ferdigheter…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Inviter",
-  "inviteAgent": "Inviter agent",
   "isolateAgentExecution": "Isoler agentkjøring.",
   "justNow": "Akkurat nå",
   "keepSandboxing": "Behold sandkasse",
   "keybindingAddRepository": "Legg til arkiv",
   "keybindingCommandPalette": "Kommandopalett",
   "keybindingFocusSearch": "Fokuser søk",
-  "keybindingNewAgent": "Ny agent",
   "keybindingNewWorkspace": "Nytt arbeidsområde",
   "keybindingNextArticle": "Neste artikkel",
   "keybindingNextSpace": "Neste område",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Mindre",
   "letsPluginTools": "La oss koble til verktøyene dine.",
   "level": "Nivå",
-  "loadingAgents": "Laster agenter…",
   "loadingModels": "Laster modeller…",
-  "loadingProviders": "Laster leverandører…",
   "logLevel": "Loggnivå",
   "logs": "Logger",
   "low": "Lav",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP-server",
   "medium": "Middels",
   "memoryDataHint": "Fakta og policyer vises her etter hvert som agenter jobber.",
-  "memoryLabel": "Minne",
   "merge": "Slå sammen",
   "merged": "Sammenslått",
   "messagePlaceholder": "Melding… (@ for å nevne, / for kommandoer)",
+  "runSettingsDialogTitle": "Modell og resonneringsinnsats",
+  "runSettingsSearchHint": "Søk etter modeller",
+  "runSettingsUseDefault": "Bruk arbeidsområdets standard",
+  "runSettingsNoDefault": "Ingen standard for arbeidsområdet er satt",
+  "runSettingsNoModels": "Ingen modeller er tilgjengelige. Koble til en leverandør i Innstillinger.",
+  "runSettingsEffort": "Resonneringsinnsats",
+  "runSettingsEffortSemantics": "Resonneringsinnsats for {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Velg en modell",
+  "composerProviderSignInChip": "Logg inn hos en leverandør",
+  "composerProviderMissingChip": "Ingen modell tilgjengelig",
+  "composerProviderNoticeOwner": "Ingen modell kan kjøre i dette arbeidsområdet ennå. Logg inn hos en modellleverandør for å chatte med en agent.",
+  "composerProviderNoticeMember": "Ingen modell kan kjøre i dette arbeidsområdet ennå. Be serviceeieren logge inn hos en modellleverandør, så du kan chatte med en agent.",
+  "composerProviderNoticeAction": "Åpne leverandører",
+  "composerProviderSendBlocked": "Ingen modell kan kjøre i dette arbeidsområdet",
+  "composerModelsUnknownNotice": "Listen over modeller dette arbeidsområdet kan kjøre, kunne ikke leses. Du kan fortsatt sende en melding.",
+  "composerProviderCheckAgain": "Sjekk på nytt",
+  "runSettingsModelsUnreadable": "Modelleverandørene kunne ikke leses akkurat nå, så ingen modell kan vises. Prøv igjen.",
+  "runSettingsLanesUnread": "Kunne ikke lese modellene for {lanes}.",
+  "runSettingsChipSemantics": "Modell: {model}. Endre modell og resonneringsinnsats",
+  "runSettingsChipSemanticsEffort": "Modell: {model}, resonneringsinnsats: {effort}. Endre modell og resonneringsinnsats",
+  "runSettingsDefaultTooltip": "{label} (arbeidsområdets standard)",
+  "refusalConversationArchived": "Samtalen er arkivert. Gjenopprett den for å starte agenten igjen.",
+  "refusalSpaceArchived": "Dette området er arkivert. Gjenopprett det for å starte agentene igjen.",
+  "runSettingsBecameWorkspaceDefault": "Denne modellen er nå standard for arbeidsområdet. Endre den under Innstillinger → Arbeidsområde → Modeller.",
+  "childStateHeld": "Holdt tilbake",
+  "childStateWaiting": "Venter",
+  "runSettingsMissing": "Velg først en modell for denne samtalen",
+  "refusalAgentDepthExceeded": "En underordnet samtale på dette nivået kan ikke starte en annen.",
+  "refusalAgentRosterFull": "Denne samtalen har så mange underordnede samtaler som den kan ha. Lukk en først.",
+  "refusalAgentMessageTooLong": "Den meldingen er for lang til å sendes til en agent.",
+  "refusalAgentRateLimited": "For mange meldinger til den agenten samtidig. Vent litt og prøv igjen.",
+  "refusalAgentReplyCycle": "Agentene venter allerede på hverandre.",
+  "refusalAgentBadReply": "Svaret samsvarer ikke med et åpent spørsmål.",
+  "refusalAgentQuestionAnswered": "Spørsmålet har allerede fått svar.",
+  "refusalAgentTitleTaken": "En annen underordnet samtale her har allerede den tittelen.",
+  "refusalAgentTitleInvalid": "Tittelen på en underordnet samtale må være mellom 1 og 80 tegn og kan ikke være parent, all eller you.",
+  "refusalAgentUnknownTitle": "Ingen underordnet samtale her har den tittelen.",
+  "refusalAgentChildClosed": "Den underordnede samtalen er lukket og tar ikke imot flere meldinger.",
+  "refusalConversationNotChild": "Bare en underordnet samtale kan stoppes eller lukkes på denne måten.",
+  "refusalConversationChildMode": "Modusen til en underordnet samtale kan ikke endres.",
+  "refusalConversationChildTarget": "En underordnet samtale kan ikke brukes her. Velg samtalen den tilhører.",
+  "refusalConversationChildArchive": "En underordnet samtale arkiveres sammen med samtalen den tilhører. Lukk den i stedet.",
+  "refusalPlanAlreadyDecided": "Denne planen er allerede godkjent, avvist eller erstattet.",
+  "refusalPipelineRunNotYours": "Bare personen denne kjøringen handler for, kan endre den.",
+  "refusalPipelineCapInvalid": "Den nye kostnadsgrensen må være over den nåværende og over det som er brukt, og høyst {ceiling}.",
+  "refusalPipelineCapChanged": "Noen hevet kostnadsgrensen først. Sjekk den nye grensen og prøv igjen.",
+  "refusalWorkspaceSettingReserved": "Serveren styrer denne innstillingen; den kan ikke endres her.",
+  "refusalAgentTurnCeiling": "Denne samtalen og dens underordnede samtaler har sendt så mange meldinger som én runde tillater. Prøv igjen når hovedsamtalens neste runde starter.",
+  "refusalAgentBusBusy": "Denne samtalen og dens underordnede samtaler er opptatt. Prøv igjen om litt.",
+  "refusalRunSettingsUnavailable": "Arbeidsområdet kan ikke lenger kjøre den modellen. Velg en annen modell og prøv igjen.",
+  "refusalRunSettingsDefaultUnavailable": "Standardmodellen for arbeidsområdet kan ikke kjøre på denne serveren. Velg en modell for denne samtalen, eller endre standarden under Innstillinger → Arbeidsområde → Modeller.",
+  "refusalModelOverrideInvalid": "Serveren kjenner ikke til den modellen. Velg en modell fra listen.",
+  "refusalWorkspaceBudgetInvalid": "Budsjettet er ikke gyldig. Sjekk den månedlige grensen og varselgrensen.",
+  "refusalGoalCheckerUnavailable": "Arbeidsområdet kan ikke kjøre den sjekkermodellen. Velg en annen sjekker.",
+  "refusalConversationChildFork": "En underordnet samtale kan ikke forgrenes. Forgrén hovedsamtalen i stedet.",
+  "refusalApprovalAuthorityRequired": "Bare personen agenten jobber for, eller en arbeidsområdeadministrator, kan svare på denne forespørselen.",
+  "refusalPersonAnswersEveryTime": "Denne typen handling spør alltid. En regel kan ikke tillate den.",
+  "raiseCapAtMaximum": "{cap} er den høyeste kostnadsgrensen en kjøring kan ha.",
+  "refusalTicketAlreadyStarted": "Denne saken er allerede startet med AI.",
+  "refusalTicketClosed": "En lukket sak kan ikke startes med AI.",
+  "refusalTicketSpaceMissing": "Denne saken har ingen område å starte en samtale i.",
   "navConversations": "Områder",
   "microphonePermissionDenied": "Mikrofontillatelse avslått.",
   "minutesAgo": "{count, plural, one{1 minutt siden} other{{count} minutter siden}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Mer",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Navn",
-  "nameAndTitleRequired": "Navn og tittel er påkrevd.",
   "nameAndUrlRequired": "Navn og URL påkrevd",
   "nameLabel": "Navn",
   "nativeSandboxAvailable": "Innebygd sandkasse er tilgjengelig på {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Ingen aktivt arbeidsområde eller arkiv valgt.",
   "noActiveWorkspaceCreate": "Ingen aktivt arbeidsområde",
   "noActiveWorkspaceGithub": "Ingen aktivt arbeidsområde med et GitHub-arkiv.",
-  "noAgents": "Ingen agenter",
   "noArticlesYet": "Ingen artikler ennå",
   "noArticlesYetBody": "Artikler fra strømmene dine vises her.",
   "noExecutionLogsYet": "Ingen kjørelogger ennå",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Ingen matchende Google Fonts.",
   "noMemoryData": "Ingen minnedata ennå",
   "noMessagesYet": "Ingen meldinger ennå",
-  "noModelsAdvertised": "Ingen modeller annonsert av denne adapteren.",
   "noOpenPullRequests": "Ingen åpne pull requests",
   "noPolicies": "Ingen policyer ennå",
   "noReposInWorkspaceYet": "Ingen arkiv i dette arbeidsområdet ennå",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Artikler du lagrer vises her.",
   "noSystemFonts": "Ingen systemskrifter oppdaget.",
   "noWorkingMemory": "Ingen arbeidsminnenotater ennå.",
-  "noneAllRoles": "Ingen (alle roller)",
   "notAvailable": "Ikke tilgjengelig",
   "notConfiguredLabel": "Ikke konfigurert.",
   "notFoundLabel": "Ikke funnet",
@@ -2552,7 +2537,6 @@
   "openLabel": "Åpne",
   "openOnGithub": "Åpne på GitHub",
   "openStatus": "Åpen",
-  "optionalPersonaDescription": "Valgfri personabeskrivelse",
   "otherLabel": "Annet",
   "ownerOrganization": "Eier / organisasjon",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Bestått",
   "pasteValueHere": "Lim inn verdi her",
-  "persona": "Persona",
   "policies": "Policyer",
   "policiesHint": "Policyer vises her når agenter fremmer fakta.",
   "policy": "Policy",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Ingen tilgang",
-  "reportsTo": "Rapporterer til",
   "reposCount": "Arkiv ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Be om endringer",
   "requested": "Forespurt",
   "requestedChanges": "Ba om endringer",
-  "requiredRoleOptional": "Påkrevd rolle (valgfritt)",
   "requirements": "Krav",
   "reset": "Tilbakestill",
   "resolved": "Løst",
@@ -2687,7 +2668,6 @@
   "running": "Kjører",
   "runningLabel": "kjører",
   "runs": "Kjøringer",
-  "runsLabel": "Kjøringer",
   "sandboxBackendNativeLabel": "Innebygd sandkasse",
   "sandboxBackendMicrovmLabel": "Isolert VM",
   "sandboxBackendNoneLabel": "Ingen isolasjon",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Søk i GIF-er",
   "searchGifsHint": "Søk i KLIPY",
   "searchInDiffHint": "Søk i diff…",
-  "searchOrTypeModel": "Søk eller skriv et modellnavn…",
   "searchPlaceholder": "Søk…",
   "searching": "Søker…",
   "secondsAgo": "{count, plural, one{1 sekund siden} other{{count} sekunder siden}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Velg adapter",
-  "selectAdapterFirst": "Velg en adapter først",
-  "selectAgentToReportTo": "Velg agent å rapportere til…",
-  "selectAnAgent": "Velg en agent",
   "selectConversation": "Velg en samtale",
   "selectLabel": "Velg",
-  "selectRunner": "Velg en kjører",
   "semanticSearch": "Semantisk søk",
   "send": "Send",
   "sendFirstMessage": "Send den første meldingen",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Kilder",
+  "skillsGroupWorkspace": "Arbeidsområde",
+  "skillsGroupRepositories": "Arkiv",
+  "skillsRepoSkillReadOnly": "Denne ferdigheten ligger i {repo}, så endringer gjøres der. Alle kjøringer i dette arbeidsområdet kan bruke den.",
   "skillSourcesDisclaimer": "Ferdigheter installeres fra GitHub-arkiv du legger til. Arkivmetadata er ikke til å stole på — antivirus-skanningen er det egentlige sikkerhetssignalet.",
   "skillSourcesEmpty": "Ingen ferdighetsarkiv",
   "skillSourcesEmptyHint": "Legg til et GitHub-arkiv for å bla i ferdighetene.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "I karantene",
   "skillPreviewVerdictWarn": "Advarsel",
   "skillQuarantineWarning": "Denne ferdigheten ble satt i karantene av skanneren. Å installere den kjører kode på maskinen din. Fortsett bare hvis du stoler på kilden og har gjennomgått funnene.",
-  "skillDetachedFromAgents": "I karantene og frakoblet agenter: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Ikke skannet",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Manuell",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Koble til",
   "onboardingStepWorkspace": "Arbeidsområde",
   "onboardingStepSandbox": "Sandkasse",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Stemme",
   "stop": "Stopp",
   "stopped": "Stoppet",
-  "strictIdentityCheck": "Streng identitetssjekk",
   "success": "Vellykket",
   "successLabel": "Vellykket",
   "suggestion": "Forslag",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Systemstandard",
   "systemFonts": "Systemskrifter",
   "systemPrompt": "Systemprompt",
-  "systemPromptLabel": "Systemprompt",
   "talkToControlCenter": "Snakk med Control Center.",
   "taskMentionSection": "Oppgave",
   "testLabel": "Test",
@@ -2994,7 +2960,6 @@
   "unavailable": "Utilgjengelig",
   "unifiedDiff": "Samlet diff",
   "unknownAuthor": "Ukjent",
-  "unnamedAgent": "Navnløs agent",
   "updateLabel": "Oppdater",
   "updateToken": "Oppdater token",
   "updatedDaysAgo": "Oppdatert for {count}d siden",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "f.eks. Sprintgjennomgang",
   "meetingTemplateInstructionsLabel": "Instruksjoner",
   "meetingTemplateInstructionsHint": "Hvordan skal AI-en strukturere og vektlegge disse notatene?",
+  "agentAssistant": "Assistent",
   "workingMemory": "Arbeidsminne",
   "workspaceName": "Navn på arbeidsområde",
   "workspaceScopedSkills": "Arbeidsområde-avgrensede ferdighetsfiler knyttet til agenter.",
   "workspaces": "Arbeidsområder",
-  "writePrivateNotes": "Skriv private notater, observasjoner, planer…",
+  "conversationWorkingMemoryHint": "Notater, observasjoner og planer som kjøringene i denne samtalen beholder mellom turene…",
   "writeSkillContent": "Skriv ferdighetsinnholdet her (Markdown)…",
   "yearsAgo": "{count, plural, one{1 år siden} other{{count} år siden}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "La stå tomt for ubegrenset. Ekstra kjøringer venter i kø og starter når plasser blir ledige.",
   "pipelineRunSettingsMaxParallelHint": "Ubegrenset",
   "pipelineRunSettingsMaxParallelInvalid": "Skriv inn et heltall på 1 eller mer, eller la stå tomt for ubegrenset.",
+  "pipelineRunSettingsCostCap": "Kostnadsgrense per kjøring",
+  "pipelineRunSettingsCostCapHint": "Ingen grense",
+  "pipelineRunSettingsCostCapHelp": "I dollar. En kjøring som når den, holdes tilbake til noen hever grensen. La feltet være tomt for ingen grense.",
+  "pipelineRunSettingsCostCapInvalid": "Skriv et beløp over null, opp til {ceiling}, eller la feltet være tomt.",
   "pipelineRunSettingsInputsTitle": "Inndata",
   "pipelineRunSettingsAddInput": "Legg til inndata",
   "pipelineRunSettingsNoInputs": "Ingen inndata ennå.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Team",
-  "teamsAddTeam": "Legg til team",
-  "teamsLoadError": "Kunne ikke laste team",
-  "teamsEmptyTitle": "Ingen team ennå",
-  "teamsEmptyDescription": "Grupper agenter i team slik at arbeid tildelt et team går via en leder som delegerer.",
-  "teamCreateTitle": "Nytt team",
-  "teamEditTitle": "Rediger team",
-  "teamNameLabel": "Teamnavn",
-  "teamNameHint": "f.eks. Frontend",
-  "teamDescriptionLabel": "Beskrivelse",
-  "teamDescriptionHint": "Hva dette teamet er ansvarlig for",
-  "teamLeaderLabel": "Leder",
-  "teamLeaderHelp": "Koordinatoren som tar imot teamtildelt arbeid og delegerer til det best egnede medlemmet.",
-  "teamNoLeader": "Ingen leder",
-  "teamInstructionsLabel": "Driftsinstruksjoner",
-  "teamInstructionsHelp": "Legges til lederens briefing — teamkonvensjoner, eskaleringsregler, tone.",
-  "teamInstructionsHint": "Valgfritt",
-  "teamSaved": "Team lagret",
-  "teamMembersError": "Kunne ikke laste medlemmer",
-  "teamMemberCount": "{count, plural, =0{Ingen medlemmer} one{1 medlem} other{{count} medlemmer}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Legg til medlem",
-  "teamAddMemberTitle": "Legg til medlemmer",
-  "teamAddMembersCount": "{count, plural, =0{Legg til} one{Legg til 1} other{Legg til {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Alle agenter er allerede på dette teamet.",
-  "teamRemoveMember": "Fjern fra team",
-  "teamLeaderBadge": "Leder",
-  "teamUnknownAgent": "Ukjent agent",
-  "teamMembersEmpty": "Ingen medlemmer ennå",
-  "teamMembersEmptyDescription": "Legg til agenter slik at lederen har noen å delegere til.",
-  "teamSelectPrompt": "Velg et team",
-  "teamSelectPromptDescription": "Velg et team fra listen, eller opprett et nytt.",
-  "teamDeleteTitle": "Slette team?",
-  "teamDeleteBody": "{name} slettes. Agentene påvirkes ikke.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Har en leder",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Dra-og-slipp-redigerer for pipelinene som orkestrerer agentene dine.",
+  "pipelinesSubtitle": "Dra-og-slipp-redigerer for pipelines som setter sammen agentkjøringer, sjekker og godkjenninger.",
   "pipelinesNew": "Ny pipeline",
   "pipelinesEmpty": "Ingen pipelines ennå. Opprett én for å komme i gang.",
   "pipelineBuiltInBadge": "Innebygd",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Utløsere",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Legg til en utløser",
-  "pipelineOnEvent": "Ved hendelse",
   "nodeConfigTitle": "Nodekonfig",
   "nodeConfigLabel": "Etikett",
   "nodeConfigRoomFromNode": "Åpnet av {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Det pipelinen starter med. Skriv en verdi, eller en plassholder i dobbel krøllparentes for å sende med en verdi fra denne kjøringen. En plassholder alene sender verdien uendret, så en liste forblir en liste. Disse går foran inndatanøkler med samme navn.",
   "nodeConfigCallInputName": "Inndatanavn",
   "nodeConfigCallInputValue": "Verdi",
-  "nodeSectionTask": "Agent og prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agenter",
+  "pipelineAgentsNoneLinked": "Ingen Agent-node er koblet. Dra fra en Agent-nodes port til nodens nederste kant for å koble én.",
+  "pipelineAgentsResolved": "Kjører med: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "arbeidsområdets standardmodell",
+  "pipelineAgentModelUnsetDefault": "Arbeidsområdets standardmodell",
+  "pipelineAgentModelUnsetLinked": "Modell fra de koblede agentene",
+  "pipelineAgentSkillsAllShort": "alle ferdigheter",
+  "pipelineAgentSkillsSome": "{count, plural, =0{ingen ferdigheter} =1{1 ferdighet} other{{count} ferdigheter}}",
+  "pipelineAgentDefineHere": "Definer her",
+  "pipelineAgentDefineHereHelp": "Gjelder i tillegg til de koblede Agent-nodene: instruksjonen kommer etter deres, modellen den setter går foran, og ferdighetene legges til deres.",
+  "pipelineAgentsNotAnAgent": "Ikke en Agent-node i denne pipelinen",
+  "pipelineAgentsMoveUp": "Flytt opp",
+  "pipelineAgentsMoveDown": "Flytt ned",
+  "pipelineAgentsOpen": "Vis node",
+  "pipelineAgentsUnlink": "Fjern tilknytning",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Dra til en node for å koble denne agenten",
+  "pipelineAgentTileSemantics": "Agent-node {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Koblet til",
+  "pipelineAgentUsedByNone": "Ingen node kjører denne agenten ennå.",
+  "pipelineAgentName": "Navn",
+  "pipelineAgentNameHint": "Reviewer",
+  "pipelineAgentPrompt": "Instruksjoner",
+  "pipelineAgentPromptHelp": "Hvem agenten er og hvordan den jobber. Den kommer før prompten til hver node som kjører den.",
+  "pipelineAgentPromptHint": "Du gjennomgår pull requests for korrekthet og sikkerhet.",
+  "pipelineAgentModel": "Modell",
+  "pipelineAgentSkills": "Ferdigheter",
+  "pipelineAgentSkillsAll": "Tilby alle ferdigheter",
+  "pipelineAgentSkillsAllHelp": "Inkluderer ferdigheter som legges til senere.",
+  "pipelineAgentSkillsSearch": "Søk etter ferdigheter",
+  "pipelineAgentSkillsCount": "{total, plural, one{{selected} av 1 valgt} other{{selected} av {total} valgt}}",
+  "pipelineAgentSkillsSelectAll": "Velg alle",
+  "pipelineAgentSkillsSelectNone": "Velg ingen",
+  "pipelineAgentSkillsWorkspaceGroup": "Arbeidsområde",
+  "pipelineAgentSkillsWorkspaceEmpty": "Ingen ferdigheter er installert i arbeidsområdet.",
+  "pipelineAgentSkillsMissingGroup": "Er ikke lenger tilgjengelig",
+  "pipelineIssueAgentMissing": "Denne noden kjører en agent, men har ingen. Koble en Agent-node eller definer en her.",
+  "pipelineIssueAgentRefInvalid": "Kobler «{name}», som ikke er en Agent-node i denne pipelinen.",
+  "pipelineIssueAgentNodeEmpty": "Denne Agent-noden definerer ingenting. Gi den instruksjoner, en modell eller ferdigheter.",
+  "pipelineIssueAgentNodeUnlinked": "Ingen node kjører denne agenten. Koble den til en node som kjører en agent, eller fjern den.",
+  "pipelineIssueAgentLinkMisplaced": "Denne noden kjører ingen agent, så den kan ikke koble til eller definere en.",
+  "pipelineIssueAgentNodeWired": "En Agent-node kjører aldri i flyten. Koble den til agentinngangen til en node i stedet for å trekke en tråd til den.",
+  "pipelineIssueAgentSkillInvalid": "«{ref}» er ikke en ferdighetsreferanse.",
+  "pipelineIssueAgentModelIncomplete": "Velg modellen og leverandøren sammen.",
+  "pipelineIssueError": "Feil",
+  "pipelineIssueWarning": "Advarsel",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 node å fikse} other{{count} noder å fikse}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 node å sjekke} other{{count} noder å sjekke}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (ikke tilgjengelig)",
+  "modelFieldLabel": "Modell",
   "nodeSectionGoal": "Budsjett og kontrakt",
   "nodeSectionData": "Inndata og utdata",
   "nodeSectionFlow": "Når den kjører",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Start når",
   "nodeConfigStartWhenAny": "Et inngående steg avsluttes",
   "nodeConfigStartWhenAll": "Alle inngående steg er avsluttet",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Velg en agent…",
   "nodeConfigInputKeys": "Inndatanøkler (kommaseparert)",
   "nodeConfigInputKeysHelp": "Tilstandsnøkler denne noden bruker. Brukes til plassholdererstatning i prompten.",
   "nodeConfigRepos": "Arkiv som skal klones",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Arkiv",
   "pipelineRunNoRepos": "Ingen arkiv i dette arbeidsområdet ennå.",
   "ticketingProvider": "Saksleverandør",
-  "connectGitHubAndTicketing": "Koble til en kodevert slik at Control Center kan lese pull requests, issues og gjennomganger. Koble eventuelt til en saksleverandør. Påloggingsinformasjon holdes av serveren din, aldri av denne maskinen.",
+  "connectGitHubAndTicketing": "Koble til en kodevert slik at Control Center kan lese pull requests, issues og gjennomganger. Påloggingsinformasjon holdes av serveren din, aldri av denne maskinen.",
   "triggerEventTicketAssigned": "Sak tildelt",
   "triggerEventTicketCreated": "Sak opprettet",
   "triggerEventTicketStatusChanged": "Sakstatus endret",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "En sak fullføres uten feil.",
   "triggerTicketFailedHelp": "Et agentkjøring mislyktes, og saken merkes som mislykket.",
   "triggerTicketCancelledHelp": "En sak avbrytes og fortsetter ikke.",
-  "triggerBudgetCrossedHelp": "En utgiftsgrense for arbeidsområde eller agent overskrides.",
+  "triggerBudgetCrossedHelp": "En utgiftsgrense for arbeidsområdet overskrides.",
   "triggerTicketAssignedHelp": "En sak tildeles en person, agent eller et team.",
   "triggerMeetingRecordingStoppedHelp": "Et møteopptak avsluttes.",
   "triggerSkillUpdatedHelp": "En ferdighet installeres eller oppdateres.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Tildel til…",
-  "sectionMembers": "Medlemmer",
-  "sectionAgents": "Agenter",
   "notificationsTitle": "Varslinger",
   "notificationsTooltip": "Varslinger",
   "notificationsEmpty": "Du er ajour",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Merk som ulest",
   "notificationsEntryActions": "Varslingshandlinger",
   "markAllRead": "Merk alle som lest",
-  "teamsNav": "Team",
   "noWorkspace": "Ingen arbeidsområde",
   "selectWorkspace": "Velg et arbeidsområde",
   "navMemory": "Minne",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Laster sjekker…",
   "noChecksYet": "Ingen sjekker har kjørt ennå",
   "noChangesToReview": "Ingen endringer å gjennomgå",
-  "checksFailingCount": "{count} feiler",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Vis mer",
   "showLess": "Vis mindre",
   "backToPullRequests": "Tilbake til pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Gi et arbeidsområde nytt navn og endre merket — velg ett til venstre for å redigere det.",
-  "workspaceCount": "{count, plural, =0{Ingen arbeidsområder} one{1 arbeidsområde} other{{count} arbeidsområder}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Ingen arkiv} one{1 arkiv} other{{repos} arkiv}} · {agents, plural, =0{0 agenter} one{1 agent} other{{agents} agenter}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Ingen repoer} =1{1 repo} other{{repos} repoer}} · {members, plural, =1{1 medlem} other{{members} medlemmer}}",
+  "workspaceFactMembers": "Medlemmer",
   "identity": "Identitet",
   "uploadImage": "Last opp bilde",
   "failedToSaveLogo": "Kunne ikke lagre logobildet. Sørg for at appen kan lese den valgte filen.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Hold for å stoppe opptak",
   "meetingToolbarSemanticLabel": "Verktøylinje for møteopptak",
   "orchestrate": "Orkestrer",
-  "orchestrationUnavailable": "Orkestrering utilgjengelig",
-  "orchestrationApprove": "Godkjenn plan",
-  "orchestrationReject": "Avvis",
-  "orchestrationCancel": "Avbryt orkestrering",
-  "orchestrationRolesSummary": "{count} roller — {hires} nye ansettelser",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} undersaker",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Estimert kostnad: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} undersaker ferdig",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Foreslått",
-  "orchestrationStatusApproved": "Godkjent",
-  "orchestrationStatusExecuting": "Kjører",
-  "orchestrationStatusSynthesizing": "Syntetiserer",
-  "orchestrationStatusCompleted": "Fullført",
-  "orchestrationStatusFailed": "Mislyktes",
-  "orchestrationStatusCancelled": "Avbrutt",
   "messageFailed": "Kjøring mislyktes",
   "turnLimitReached": "Stoppet ved turgrensen — svar for å fortsette",
   "retried": "Prøvd på nytt",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Stillhetstidsavbrudd (minutter)",
-  "silenceTimeoutHint": "f.eks. 15 — avslutt en kjøring etter så lang tid uten utdata",
   "transcriptThinking": "Tenker…",
   "transcriptThoughtFor": "Tenkte i {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Agenter",
   "generalSectionTerminals": "Terminaler",
   "generalTodosEmpty": "Ingen gjøremål ennå",
-  "generalAgentsEmpty": "Ingen agenter kjører",
+  "agentsPanelStopChild": "Stopp {title}",
+  "agentMessageKindQuestion": "Spørsmål",
+  "agentMessageKindAnswer": "Svar",
+  "agentMessageKindProgress": "Fremdrift",
+  "agentMessageKindReport": "Rapport",
+  "agentMessageRowSemantics": "Melding fra {from} til {to}",
+  "agentMessageOpenConversation": "Åpne {title}",
   "generalTerminalsEmpty": "Ingen terminaler åpne",
   "generalSectionBrowsers": "Nettlesere",
   "generalSectionComputers": "Datamaskiner",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Dette var nyttig",
   "feedbackNotHelpful": "Dette var ikke nyttig",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
   "modePlan": "Plan",
   "modeReview": "Gjennomgang",
   "modeOrchestrate": "Orkestrer",
+  "modeAgentDescription": "Arbeider med oppgaven selv: leser, redigerer filer og kjører kommandoer.",
+  "modePlanDescription": "Leser og foreslår en plan for deg å godkjenne. Endrer ingenting før du gjør det.",
+  "modeReviewDescription": "Gjennomgår arbeidet og rapporterer funn. Endrer ingenting.",
+  "modeOrchestrateDescription": "Delegerer arbeidet til underordnede samtaler og fører tilsyn med dem. Kan ikke redigere filer eller kjøre kommandoer selv.",
   "editorTheme": "Redigerertema",
   "editorThemeDescription": "Importer et VS Code-fargetema slik at den innebygde diffen og redigereren matcher IDE-en din.",
   "editorThemePasteHint": "Lim inn innholdet i en VS Code color-theme JSON-fil",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Lenke kopiert",
   "agentResponding": "Agenten svarer",
   "agentFinished": "Agent ferdig",
-  "harnessConnectProviderForModels": "Koble til en leverandør for å se modeller.",
   "providerSignOut": "Logg ut",
   "providerWaitingForDeviceCode": "Venter på at du bekrefter koden i nettleseren…",
   "providerDeviceCodeHint": "Sjekk at denne koden matcher den som vises i nettleseren, og godkjenn deretter.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Leverandør",
-  "selectProviderToLogin": "Velg en leverandør å logge inn på",
   "providerLoginFailed": "Innlogging mislyktes: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Planer",
-  "plansSubtitle": "Aktive planer, plandokumenter og playbooks",
-  "plansActiveSection": "Aktive planer",
-  "plansDocumentsSection": "Plandokumenter",
-  "plansPlaybooksSection": "Playbooks",
-  "plansNoActive": "Ingen aktive planer ennå.",
-  "plansNoDocuments": "Ingen plandokumenter ennå.",
-  "plansNoPlaybooks": "Ingen playbooks ennå.",
-  "planNotFound": "Plan ikke funnet.",
-  "planOpenInStudio": "Åpne",
-  "planNodeTitle": "Tittel",
-  "planNodeDescription": "Beskrivelse",
-  "planNodeDescriptionHint": "Hva dette steget skal gjøre…",
-  "planNodeApplyDescription": "Bruk",
-  "planNodeRole": "Rolle",
-  "planNodeDependencies": "Avhenger av",
-  "planNodeDependenciesHint": "Legg til en avhengighet",
-  "planNodeDependencyCount": "{count, plural, one{1 avhengighet} other{{count} avhengigheter}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Ingen avhengigheter, så dette kjører så snart planen starter",
-  "planNodeOutputSchema": "Utdataskjema (JSON)",
-  "planNodeEstimate": "Estimat",
-  "planNodeProvenance": "Opphav",
-  "planNodeAlreadyExecuted": "Allerede utført — redigering forgrener planen herfra.",
-  "planNewNodeTitle": "Nytt steg",
-  "planEstimateNoHistory": "Ingen historikk ennå",
-  "planEstimateBlastUnknown": "Sprengningsradius: ukjent",
-  "planEstimatePartial": "delvis",
-  "planEstimateAction": "Estimer",
-  "planEstimateDuration": "Varighet {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Sprengningsradius: {files} filer, {symbols} symboler",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Godkjenn plan",
-  "planApproveSelectedNodes": "Godkjenn valgte",
   "planReject": "Avvis",
-  "planCancel": "Avbryt kjøring",
-  "planContinueNode": "Fortsett node",
-  "planTotalNotEstimated": "Ikke estimert ennå",
-  "planBudgetExceeded": "over budsjett",
-  "planBudgetCeiling": "budsjett ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versjoner",
-  "planNoRevisions": "Ingen revisjoner ennå.",
-  "planDiffIdentical": "Ingen endringer.",
-  "planDiffGoalChanged": "Mål endret",
-  "planDiffBudgetChanged": "Budsjett endret",
-  "planDiffHeader": "Endringer fra v{fromRev} til v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "La til {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Fjernet {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Endret {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Kant lagt til: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Kant fjernet: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Rolle lagt til: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Rolle fjernet: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Rolle tildelt på nytt: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plan omplanlagt: du godkjente v{approved}, den er nå v{current}. Gå gjennom diffen før den fortsetter.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Faktisk kostnad: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Kjør",
-  "planPlaybookDelete": "Slett playbook",
-  "planPlaybookProposed": "Plan foreslått — godkjenn den i Plan Studio.",
-  "planPlaybookAnchorTicket": "Ankersak",
-  "planPlaybookPickTicket": "Velg en sak…",
-  "planPlaybookProposeRun": "Foreslå plan",
-  "planPlaybookRepoHint": "En arkiv-id",
-  "planPlaybookAgentHint": "En agent-id",
-  "planPlaybookRunTitle": "Kjør {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parametere",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Nylig",
   "cheatSheetTitle": "Tastatursnarveier",
   "cheatSheetGlobal": "Globalt",
   "cheatSheetThisScreen": "Denne skjermen",
   "cheatSheetReservedInBrowser": "Reservert i nettleser",
   "keybindingCheatSheet": "Tastatursnarveier",
-  "runPlaybookLabel": "Kjør playbook",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Angre",
   "keybindingRedo": "Gjør om",
   "undone": "Angret",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Godkjenn og kjør",
-  "planStatusDraft": "Utkast",
   "planStatusProposed": "Plan",
   "planStatusApproved": "Plan godkjent",
   "planStatusRejected": "Plan avvist",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Åpne plan",
+  "planTabTitle": "Plan",
+  "planRefineTitle": "Juster planen",
+  "planRefineHint": "Hva bør endres?",
+  "planRejectTitle": "Avvis planen",
+  "planRejectReasonHint": "Hvorfor? (valgfritt)",
+  "planStepsHeading": "Trinn",
+  "planClarificationsHeading": "Avklaringer",
+  "planDependsOn": "Avhenger av {steps}",
   "modeDegraded": "Redusert",
   "modeDegradedTooltip": "{mode}-modus på {adapter} baserer seg bare på sandkassen; agentens egne filverktøy fanges ikke opp.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Kopier",
   "artifactCopied": "Artefakt kopiert",
   "artifactsTabLabel": "Artefakter",
+  "ideTabMemory": "Minne",
+  "spaceMemoryEmptyTitle": "Dette området har ingen minne ennå",
+  "spaceMemoryEmptyBody": "Hver kjøring i dette området leser minnet sitt før den starter. Skriv ned beslutninger, konvensjoner og hvor ting ligger, og legg ved sakene og dokumentene som betyr noe.",
+  "spaceMemoryEmptyReadOnly": "Hver kjøring i dette området leser minnet sitt før den starter. Ingen har skrevet det ennå.",
+  "spaceMemoryWrite": "Skriv minne",
+  "spaceMemoryEdit": "Rediger",
+  "spaceMemoryEditorHint": "Beslutninger, konvensjoner, hvor ting ligger, åpne spørsmål…",
+  "spaceMemoryUpdatedBy": "Oppdatert av {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} av 1 tegn} other{{count} av {limit} tegn}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 tegn over grensen. Hold minnet kort, og legg ved et dokument for lengre innhold.} other{{over} tegn over grensen. Hold minnet kort, og legg ved et dokument for lengre innhold.}}",
+  "spaceMemoryReadOnly": "Du kan lese dette minnet, men ikke endre det.",
+  "spaceMemoryConflictTitle": "Minnet ble endret mens du redigerte",
+  "spaceMemoryConflictBody": "Sammenlign den lagrede versjonen med utkastet ditt, og last deretter den lagrede versjonen eller lagre utkastet over den.",
+  "spaceMemoryConflictLatest": "Lagret versjon",
+  "spaceMemoryConflictDraft": "Ditt utkast",
+  "spaceMemoryConflictReload": "Last lagret versjon",
+  "spaceMemoryConflictOverwrite": "Lagre utkastet mitt over den",
+  "spaceMemoryAttachmentsTitle": "Lagt ved",
+  "spaceMemoryAttachmentsCount": "{count} av {limit}",
+  "spaceMemoryAttachmentsEmpty": "Legg ved sakene og dokumentene alle kjøringer i dette området bør kjenne til.",
+  "spaceMemoryAttach": "Legg ved",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Minnet kan holde høyst 1 vedlegg. Fjern det for å legge ved et annet.} other{Minnet kan holde høyst {limit} vedlegg. Fjern ett for å legge ved et annet.}}",
+  "spaceMemoryAttachmentNotReadable": "Ikke lesbar for deg",
+  "spaceMemoryAttachmentMissing": "Slettet eller i papirkurven",
+  "spaceMemoryKindTicket": "Sak",
+  "spaceMemoryKindDocument": "Dokument",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Legg ved til områdets minne",
+  "spaceMemoryPickerSearch": "Søk i saker og dokumenter",
+  "spaceMemoryPickerTickets": "Saker",
+  "spaceMemoryPickerDocuments": "Dokumenter",
+  "spaceMemoryPickerNoMatches": "Ingen treff",
+  "spaceMemoryPickerAttached": "Lagt ved",
+  "spaceMemoryRefusalConflict": "Minnet ble endret etter at du åpnet det. Last den lagrede versjonen og prøv igjen.",
+  "spaceMemoryRefusalTooLong": "Minnet er for langt. Hold det kort, og legg ved et dokument for lengre innhold.",
+  "spaceMemoryRefusalAttachmentsFull": "Minnet har allerede så mange vedlegg som det kan holde. Fjern ett først.",
   "artifactsEmptyTitle": "Ingen artefakter ennå",
   "artifactsEmptyBody": "Når en agent publiserer en tabell, et diagram eller en graf her, vises den i denne listen.",
   "artifactRevisionPickerLabel": "Revisjon",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Siste 30 dager",
   "obsRangeAll": "All tid",
   "obsAddFilter": "Legg til filter",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Modell",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Rolle",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Kjøringer",
   "obsLegendErrors": "Feil",
   "obsAgentsTitle": "Agenter",
-  "obsShowAllAgents": "Vis alle {count} agenter",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Vis færre",
+  "obsShowFewerConversations": "Vis færre",
+  "obsConversationsTitle": "Samtaler",
+  "obsShowAllConversations": "{count, plural, =1{Vis 1 samtale} other{Vis alle {count} samtaler}}",
+  "obsColConversation": "Samtale",
+  "obsFilterConversation": "Samtale",
   "obsRunsTitle": "Kjøringer",
   "obsNoRunsInRange": "Ingen kjøringer i dette intervallet",
   "obsColTime": "Tid",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Kjører",
   "obsStatusCompleted": "Fullført",
   "obsStatusError": "Feil",
-  "obsRosterLoadError": "Kunne ikke laste agentoversikten.",
   "obsRosterEmpty": "Ingen agenter ennå",
   "obsRosterEmptyDescription": "Send en agent, så vises den her live — status, gjeldende verktøy, tokens, kostnad.",
   "obsKillAgent": "Avslutt agent",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Hvor dette arbeidsområdet bruker, etter agentrolle",
   "obsRoleMain": "Hoved",
   "obsRoleSubagents": "Underagenter",
-  "obsRoleAdvisor": "Rådgiver",
-  "obsRoleCaption": "Hoved: {main} · underagenter: {sub} · rådgiver: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Hoved: {main} · underagenter: {sub}",
   "obsTotal": "Totalt",
   "obsTokenModelTitle": "Tokenmodell (5 akser)",
   "obsTokenModelSubtitle": "Hver token dette arbeidsområdet har brukt, etter akse",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Inaktiv",
-  "obsAgentStatusParked": "Parkert",
-  "obsAgentStatusAborted": "Avbrutt",
   "obsAgentKindSub": "Under",
   "noChecksOnCommit": "Ingen sjekker har kjørt på denne committen.",
   "checksSummaryRunning": "{count, plural, one{Kjører — 1 jobb} other{Kjører — {count} jobber}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Gjennomgå på et annet nivå",
   "reviewFindingResolve": "Fikset",
   "reviewFindingResolveHint": "Merk dette funnet som fikset. Det teller ikke lenger mot gjennomgangen.",
+  "reviewConfirmerLabel": "Reviewer {number}",
   "reviewFindingDismiss": "Avvis",
   "reviewFindingDismissHint": "Ikke et reelt problem. Reviewere slutter å flagge dette mønsteret på fremtidige PR-er.",
   "reviewFindingReopen": "Gjenåpne",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt for AI-agenter",
   "reviewCopyAiPrompt": "Kopier prompt",
   "settingsWorkspaceAdminOnly": "Bare arbeidsområdeadminer kan endre disse.",
+  "settingsModelsTitle": "Modeller",
+  "settingsModelsDescription": "Modellen og innsatsen en kjøring får når ingenting angir en, og modellen korte oppgaver bruker.",
+  "settingsModelsDefaultTitle": "Standardmodell",
+  "settingsModelsDefaultDescription": "Samtaler, pipeline-noder og tidsplaner som ikke angir en modell, kjører med denne. En samtale kan endre den når som helst.",
+  "settingsModelsDefaultUnset": "Ikke satt",
+  "settingsModelsDefaultMissing": "Uten standard blir en kjøring som ikke angir en modell avvist, til noen velger én.",
+  "settingsModelsSmallTaskTitle": "Modell for korte oppgaver",
+  "settingsModelsSmallTaskDescription": "Titler, sammendrag og andre korte oppgaver bruker denne modellen. Automatisk velger en rask modell fra standardmodellens leverandør.",
+  "settingsModelsSmallTaskAutomatic": "Automatisk",
+  "workspaceBudgetTitle": "Månedsbudsjett",
+  "workspaceBudgetDescription": "Det mest arbeidsområdets kjøringer kan koste i én kalendermåned, regnet i UTC.",
+  "workspaceBudgetSpentOf": "{spent} brukt av {limit} denne måneden ({percent} %)",
+  "workspaceBudgetSpentNoLimit": "{spent} brukt denne måneden. Ingen grense er satt.",
+  "workspaceBudgetLimitLabel": "Månedlig grense",
+  "workspaceBudgetLimitInvalid": "Skriv et beløp over null, opp til {max}.",
+  "workspaceBudgetSave": "Lagre grense",
+  "workspaceBudgetRemove": "Fjern grense",
+  "workspaceBudgetHardStopTitle": "Hold kjøringer uten tilsyn ved grensen",
+  "workspaceBudgetHardStopDescription": "Når denne månedens forbruk når grensen, holdes kjøringer som starter uten at noen skriver (tidsplaner, mål, svar på pull requests, rapporter fra underordnede samtaler) tilbake i inntil 7 dager i påvente av en høyere grense eller neste måned, og agenter kan ikke starte underordnede samtaler. Kjøringer som allerede går, fullføres, og en melding en person sender, starter fortsatt en kjøring. Når grensen er av, registrerer den bare en advarsel når den nås.",
+  "workspaceBudgetBlockedTitle": "Den månedlige grensen er nådd",
+  "workspaceBudgetBlockedBody": "Kjøringer som ingen startet selv, er holdt tilbake, og agenter kan ikke starte underordnede samtaler. Hev eller fjern grensen for å slippe dem løs, eller vent til neste måned.",
   "chatMyAccountsTitle": "Knyttede chat-kontoer",
   "settingsServerSso": "Enkel pålogging",
   "settingsServerSsoDescription": "SAML- og OpenID Connect-innlogging med brukerprovisjonering",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Lyd",
   "settingsAudioDescription": "Mikrofon, diktering, møteoppdagelse og lydlandskapsutdata.",
   "audioDevicesSection": "Lydenheter",
+  "inputProfileSection": "Inndataprofil",
+  "inputProfileVoiceIsolation": "Stemmeisolering",
+  "inputProfileVoiceIsolationHint": "Stemmen din i forgrunnen. Musikk, video og annen lyd rundt deg dempes før diktering og møter transkriberes.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Mikrofonen uten noen behandling. For et stille rom, eller en mikrofon som allerede renser lyden selv.",
+  "inputProfileCustom": "Egendefinert",
+  "inputProfileCustomHint": "Velg behandlingen selv.",
+  "inputProfileEchoCancellation": "Ekkokansellering",
+  "inputProfileEchoCancellationHint": "Fjerner det denne datamaskinen spiller av fra mikrofonen, slik at en video eller et samtale ikke blir skrevet ned som om det var deg.",
+  "inputProfileNoiseSuppression": "Støyreduksjon",
+  "inputProfileNoiseSuppressionHint": "Demper lyd som ikke er stemmen din før den transkriberes.",
   "voiceInputBehaviorSection": "Diktering og møter",
   "audioOutputDeviceTitle": "Utdataenhet",
   "audioOutputDefaultHint": "All app-lyd spilles gjennom systemets standardutgang.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Velg agenter",
   "newConversation": "Ny samtale",
   "untitledConversation": "Samtale uten tittel",
   "conversationTitleOptionalHint": "Valgfritt — la stå tomt, så navngir tittelmodellen den automatisk",
   "contentSynthesizerUnavailable": "Content synthesizer-agenten mangler eller har ingen fungerende runner",
-  "conversationNeedsAgent": "Nevn en agent med @ for å starte denne samtalen",
   "conversationTitleGenerate": "Generer",
   "conversationTitleNoMessages": "Send en melding først. Tittelen lages ut fra den.",
   "conversationTitleGenerateFailed": "Kunne ikke generere en tittel. Prøv igjen.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Verktøydefinisjoner",
   "contextSegmentMcpTools": "MCP- og dynamiske verktøy",
   "contextSegmentDeferredTools": "Verktøy lastet ved behov",
-  "contextSegmentSubagents": "Underagentdefinisjoner",
+  "contextSegmentSubagents": "Underordnede samtaler",
   "contextSegmentMemory": "Minne",
   "contextSegmentConversation": "Samtale",
   "contextSegmentRunner": "Kjørerens prompt, verktøy og arbeid i turen",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Flytt opp",
   "accountPoolMoveDown": "Flytt ned",
   "accountPoolUsingAll": "Ingenting knyttet ennå — hver konto brukes, i denne rekkefølgen.",
-  "accountPoolInheriting": "Arver arbeidsområdets kontoer.",
-  "accountPoolResetToWorkspace": "Tilbakestill til arbeidsområdets kontoer",
   "accountPoolCoolingOff": "uten kvote til {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "innlogget konto",
-  "agentAccountsTab": "Kontoer",
-  "agentClaudeAccountsNoticeTitle": "Flere Claude Code-kontoer",
-  "agentClaudeAccountsNoticeBody": "Denne kjøreren logger inn som én av de {count} Claude Code-kontoene på denne verten. Velg hvilken, eller roter mellom dem, i Kontoer-fanen.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Hvilke kontoer denne agentens kjøringer bruker. Hver blokk starter med å arve arbeidsområdets valg.",
-  "agentAccountsNothingToRotate": "Ingenting å rotere — koble til en andre konto eller nøkkel først.",
   "failedToPostReply": "Kunne ikke sende svaret: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Rediger arkiv",
   "editSpaceReposTitle": "Områdearkiv",
   "editSpaceReposWarning": "Å legge til et arkiv sjekker det ut i dette området; å fjerne ett sletter mappen.",
-  "agentSectionIdentity": "Identitet",
-  "agentSectionRuntime": "Kjøretid",
-  "agentSectionGuardrails": "Rekkverk",
-  "orgChartReportCount": "{count, plural, one{1 rapport} other{{count} rapporter}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Filtrer team…",
-  "teamsSummaryWithLeader": "Med en leder",
-  "teamCountLabel": "{count, plural, =0{Ingen team} one{1 team} other{{count} team}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Å slette {name} fjerner profilen, ferdighetslenkene og kjøringshistorikken. Dette kan ikke angres.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Tilbakestill til standard",
-  "newAgent": "Ny agent",
   "newSkill": "Ny ferdighet",
   "newItemAction": "Ny",
   "zoomIn": "Zoom inn",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Kunne ikke skrive eksporten",
-  "contextCommandNoAgent": "Ingen agent i denne samtalen, så det er ingen kontekstvindu å åpne",
-  "contextCommandNoSuchAgent": "Ingen agent med navnet «{name}» i denne samtalen. Prøv: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Transkript kopiert til utklippstavlen",
   "messageQueueHint": "Fortsett å skrive for å kølegge oppfølgingsendringer",
   "steerNow": "Styr",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Knytt til en annen konto i kontoinnstillingene for denne agenten eller arbeidsområdet, eller tøm listen for å bruke standardkontoen. Kjøringen fortsetter av seg selv.",
   "accountPoolAllRemoved": "Alle kontoene i denne listen er fjernet fra serveren. Knytt til en annen, eller tøm listen.",
   "accountPoolClear": "Tøm listen",
-  "selectModel": "Velg modell",
-  "allModels": "Alle modeller",
   "noModelsMatchSearch": "Ingen modeller samsvarer med søket",
-  "useCustomModelId": "Bruk «{id}»",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Gratis",
-  "modelOutputTokens": "{tokens} utdata",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} inndata / {output} utdata per 1M tokener",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Resonneringsinnsats: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Støtter resonneringsinnsats",
   "profileTeamMembers": "Medlemmer: {count}",
   "noPrsByTeamInWorkspace": "Ingen pull requests fra {team} i dette arbeidsområdet",
   "profilePrStateFilterLabel": "Filtrer pull requests etter status",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Dette lukkes av seg selv når innloggingen er fullført.",
   "claudeSignInClosesItselfAll": "Dette lukkes av seg selv når alle kontoer er logget inn.",
   "transcriptClaudeSignInExpiredTitle": "Innloggingen til Claude Code har utløpt",
-  "transcriptClaudeSignInExpiredBody": "Kjøringen stoppet fordi kontoen ikke lenger autentiseres. Logg inn på nytt, og prøv turen igjen.",
+  "transcriptClaudeSignInExpiredBody": "Kjøringen stoppet fordi ingen Claude Code-konto er logget inn, eller innloggingen ikke lenger virker. Logg inn under Innstillinger → Server → Modellleverandører, og prøv turen igjen.",
   "transcriptSignInExpiredTitle": "Innloggingen til leverandøren har utløpt",
-  "transcriptSignInExpiredBody": "Kjøringen stoppet fordi leverandørens legitimasjon ikke lenger virker. Koble den til på nytt under Innstillinger → Leverandører, og prøv turen igjen.",
+  "transcriptSignInExpiredBody": "Kjøringen stoppet fordi legitimasjonen for modellleverandøren ikke lenger virker. Koble den til på nytt under Innstillinger → Server → Modellleverandører, og prøv turen igjen.",
   "helpMenuLabel": "Hjelp",
   "helpWhatsNew": "Nyheter",
   "helpReportProblem": "Rapporter et problem",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Nøkkelen er byttet. Alle som logget inn via Connect, må logge inn igjen.",
   "connectCliLabel": "Fra en terminal",
   "onboardingStepSignIn": "Pålogging",
+  "onboardingStepTickets": "Saker",
+  "onboardingTicketsTitle": "Hvor ligger sakene dine?",
+  "onboardingTicketsSubtitle": "Behold sakene i Control Center, eller jobb med sakene teamet ditt allerede har i Linear. Med Linear logger du inn, slik at det du gjør der utføres som deg. Du kan endre dette senere under Innstillinger → Arbeidsområde → Integrasjoner.",
   "onboardingConnectTitle": "Velg hvordan personer logger inn",
   "onboardingConnectSubtitle": "Control Center jobber med GitHub, Google Calendar, Linear, Slack og GIF-søk gjennom apper registrert hos hver leverandør. Velg hvem sine apper denne serveren bruker. Du kan endre det senere under Innstillinger → Server → Enkel pålogging.",
   "onboardingConnectOwnNext": "Opprett en GitHub-app for denne serveren nå, eller legg til appene dine senere under Innstillinger → Server → Enkel pålogging.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Deg",
   "onboardingYouTitle": "Velg brukernavnet ditt",
   "onboardingYouSubtitle": "Brukernavnet ditt er hvordan folk nevner deg, og hvordan arbeidet ditt merkes. Du kan endre det og visningsnavnet ditt senere under Innstillinger → Deg → Profil.",
+  "onboardingWorkspaceSubtitle": "Gi det første arbeidsområdet et navn: et prosjekt, et team eller et initiativ. Du kan legge til en logo nå og koble til repositorier senere under Innstillinger → Arbeidsområde → Arkiv.",
+  "onboardingSandboxSubtitle": "Agenter kjører i en sandkasse, så de kan ikke få tilgang til resten av maskinen din. Du kan hoppe over dette nå og slå det på senere under Innstillinger → Server → Sandkasse.",
+  "onboardingVoiceSubtitle": "Velg en talemodell og installer den for å diktere meldinger inn i skrivefeltet. Parakeet TDT v3, den anbefalte modellen, er rask og flerspråklig, og den kjører på serveren din. Du kan hoppe over dette og slå det på senere under Innstillinger → Server → Stemme- og møtemodeller.",
   "signInErrorAccountAlreadyBound": "Denne {provider}-kontoen er allerede koblet til en annen person på denne serveren. Logg inn med en annen {provider}-konto.",
   "forgeTokenExpiresOn": "Token utløper {date}",
   "forgeTokenExpiredOn": "Token utløp {date}. Lim inn en ny for å fortsette å fungere.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Skriv inn en http- eller https-URL uten brukernavn, passord eller #fragment.",
   "mcpServerEnvLabel": "Miljøvariabler",
   "mcpServerHeadersLabel": "Overskrifter",
+  "mcpServerOauthClientTitle": "OAuth-klient",
+  "mcpServerOauthClientDescription": "Bare for en server som bare logger inn klienter som er registrert på forhånd. La feltet stå tomt, så registrerer Control Center seg selv.",
+  "mcpServerOauthClientSecretStored": "En hemmelighet er lagret. Skriv inn en ny for å erstatte den.",
+  "mcpServerOauthClientInvalid": "Skriv inn en client id uten mellomrom. En client secret krever en client id.",
+  "mcpServerRegistrationRefused": "Denne serveren logger bare inn klienter som er registrert på forhånd. Rediger serveren og skriv inn en OAuth client id.",
   "mcpServerSecretsDescription": "Verdiene lagres som hemmeligheter og vises aldri igjen.",
   "mcpServerHeadersExample": "For eksempel en Authorization-overskrift med et bearer-token.",
   "mcpServerEnvAdd": "Legg til variabel",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Serveren kjenner ikke igjen en av disse grensene.",
   "codeModeRefusedLimitOutOfRange": "En av disse grensene er utenfor det serveren tillater.",
   "codeModeRefusedUnknownSetting": "Serveren kjente ikke igjen innstillingen.",
+  "runsPageTitle": "Kjøringer",
+  "runsPageSubtitle": "Alle agentkjøringer i dette arbeidsområdet, nyeste først: hva de kjørte på, hvordan de endte, og loggene deres.",
+  "runsFilterSpace": "Område",
+  "runsFilterConversation": "Samtale",
+  "runsFilterRole": "Rolle",
+  "runsFilterChildrenOf": "Underordnede samtaler til {title}",
+  "runsFilterModel": "Modell",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Hvordan den endte",
+  "runsFilterAll": "Alle",
+  "runsFilterClear": "Fjern filtre",
+  "runsEmpty": "Ingen kjøringer samsvarer",
+  "runsEmptyDescription": "Kjøringer vises her så snart en agent begynner å jobbe.",
+  "runsLoadOlder": "Last eldre kjøringer",
+  "runsAllLoaded": "Ingen eldre kjøringer",
+  "runsLoadOlderFailed": "Eldre kjøringer kunne ikke lastes: {reason}",
+  "runsRowLabel": "Kjøring i {conversation}, {status}, startet {started}",
+  "runsDurationRunning": "Kjører",
+  "runEndCompleted": "Fullført",
+  "runEndError": "Mislyktes",
+  "runEndStoppedByUser": "Stoppet av en person",
+  "runEndBudget": "Budsjettet er brukt opp",
+  "runEndSilence": "Ble stille",
+  "runEndUsageLimit": "Bruksgrense",
+  "runEndServerStopped": "Server stoppet",
+  "runEndArchived": "Stoppet: samtalen ble arkivert",
+  "runDetailBack": "Alle kjøringer",
+  "runDetailNotFound": "Denne kjøringen er ikke tilgjengelig",
+  "runDetailStarted": "Startet",
+  "runDetailEnded": "Avsluttet",
+  "runDetailDuration": "Varighet",
+  "runDetailModel": "Modell",
+  "runDetailEndReason": "Hvordan den endte",
+  "runDetailConversation": "Samtale",
+  "runDetailOpenConversation": "Åpne samtale",
+  "runDetailError": "Feil",
+  "runDetailSummary": "Sammendrag",
+  "runDetailParent": "Startet av",
+  "runDetailChildren": "Kjøringer den startet",
+  "runDetailTranscript": "Transkript",
+  "runDetailRawLog": "Rålogg",
+  "runDetailLogPath": "Loggfil",
+  "runDetailCopyLogPath": "Kopier loggsti",
+  "runDetailNoLog": "Denne kjøringen skrev ingen logg",
+  "runDetailLogTrimmed": "Eldre linjer ble kuttet av serveren",
+  "runDetailLogFailed": "Loggen kunne ikke leses",
+  "runDetailRecord": "Kjøring",
+  "agentsPanelViewLogs": "Vis logger",
+  "observabilityRunsButton": "Kjøringer",
+  "paletteRuns": "Agentkjøringer",
   "codeExecutionsTitle": "Kodekjøringer",
   "codeExecutionsSubtitle": "Skript agenter kjørte i dette arbeidsområdet, med alle verktøykallene de gjorde.",
   "codeExecutionsEmpty": "Ingen skript har kjørt her ennå.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 utfall} other{{count} utfall}}",
   "codeExecutionsScopeRun": "Skript fra én kjøring",
   "codeExecutionsScopeConversation": "Skript fra én samtale",
-  "codeExecutionsScopeAgent": "Skript fra én agent",
   "codeExecutionsShowAll": "Vis alle",
   "codeExecutionUntitled": "Skript uten navn",
   "codeExecutionRecord": "Opptak",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Startet",
   "codeExecutionFactDuration": "Tok",
   "codeExecutionFactCalls": "Verktøykall",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Kjørt gjennom",
   "codeExecutionSurfaceHarness": "Innebygd agent",
   "codeExecutionSurfaceMcp": "Ekstern agent",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Maksimalt minne",
   "codeExecutionOpenConversation": "Åpne samtale",
   "codeExecutionRunScripts": "Skript i denne kjøringen",
-  "codeExecutionAgentScripts": "Skript fra denne agenten",
   "codeExecutionScript": "Skript",
   "codeExecutionConsole": "Konsoll",
   "codeExecutionOutputTruncated": "Utdataene ble kuttet for å passe det som lagres.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Målgjennomgang",
   "wakeOriginSchedule": "Tidsplan",
   "wakeOriginWatch": "Overvåking",
-  "wakeOriginReplyFrom": "Svar fra {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Svar fra overordnet samtale} other{Svar fra {agent}}}",
   "wakeOriginReply": "Svar",
-  "wakeOriginMessageFrom": "Melding fra {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Melding fra overordnet samtale} other{Melding fra {agent}}}",
   "wakeOriginMessage": "Melding",
-  "wakeOriginWorkFinishedBy": "Ferdig arbeid fra {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Ferdig arbeid fra overordnet samtale} other{Ferdig arbeid fra {agent}}}",
   "wakeOriginWorkFinished": "Ferdig arbeid",
   "wakeOriginLimitReset": "Bruksgrense nullstilt",
   "wakeOriginRecovery": "Gjenoppretting",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Gjennomgang av forbedringer",
   "wakeKindStopped": "Holdt tilbake fordi en person stoppet kjøringen.",
   "wakeKindAttempts": "Levering mislyktes tre ganger.",
-  "wakeKindAgentDeleted": "Agenten finnes ikke lenger.",
-  "wakeKindAgentNotDispatchable": "Agenten er pensjonert.",
-  "wakeKindAgentPaused": "Agenten er pauset.",
+  "wakeKindAgentDeleted": "Samtalen finnes ikke lenger.",
+  "wakeKindAgentNotDispatchable": "Den underordnede samtalen ble lukket.",
+  "wakeKindConversationArchived": "Samtalen er arkivert.",
   "wakeKindPersonRemoved": "Personen den handler for, har forlatt arbeidsområdet.",
   "wakeKindBudgetBlocked": "Et budsjett blokkerer en kjøring.",
   "wakeKindTakeOver": "En person har overtatt worktree.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "En omstart av serveren stoppet kjøringen.",
   "wakeKindServerRestarted": "Serveren startet på nytt under en persons kjøring.",
   "wakeKindGuardFailed": "En sjekk før levering mislyktes.",
-  "wakeKindLimit": "Venter ved leverandørens bruksgrense.",
+  "wakeKindLimit": "Venter på at leverandørens bruksgrense skal nullstilles.",
   "wakeKindLimitRunLive": "Venter på at kjøringen ved bruksgrensen skal avsluttes.",
   "wakeKindWakeMissed": "Gikk glipp av mens serveren var nede.",
   "wakeKindPipelineRunEnded": "Pipeline-kjøringen ble avsluttet.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Send holdte meldinger",
   "heldSteeringDelete": "Slett holdt melding",
   "heldSteeringReleased": "{count, plural, =0{Ingen meldinger ble holdt tilbake.} =1{Sendte 1 holdt melding.} other{Sendte {count} holdte meldinger.}}",
-  "workAgentUnknown": "en agent",
-  "workFeedWoke": "{count, plural, =1{Vekket {agent}} other{Vekket {agent} for {count} ventende elementer}}",
-  "workFeedWakeSkipped": "En vekking for {agent} ble ikke levert.",
-  "workFeedWakeMissed": "En vekking for {agent} gikk glipp av mens serveren var nede.",
-  "workFeedScheduleCreated": "Tidsplan satt for {agent}.",
-  "workFeedScheduleEnded": "Tidsplanen for {agent} ble avsluttet.",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{Vekket sjekkeren} unnamed{Vekket denne samtalens agent} other{Vekket {agent}}}} other{{who, select, checker{Vekket sjekkeren for {count} ventende elementer} unnamed{Vekket denne samtalens agent for {count} ventende elementer} other{Vekket {agent} for {count} ventende elementer}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{En vekking for sjekkeren ble ikke levert.} unnamed{En vekking for denne samtalens agent ble ikke levert.} other{En vekking for {agent} ble ikke levert.}}",
+  "workFeedWakeMissed": "{who, select, checker{En vekking for sjekkeren gikk glipp av mens serveren var nede.} unnamed{En vekking for denne samtalens agent gikk glipp av mens serveren var nede.} other{En vekking for {agent} gikk glipp av mens serveren var nede.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Tidsplan satt for denne samtalens agent.} other{Tidsplan satt for {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Tidsplanen for denne samtalens agent ble avsluttet.} other{Tidsplanen for {agent} ble avsluttet.}}",
   "workFeedOpenSchedule": "Åpne tidsplan",
-  "workFeedNoteFromAgent": "{agent} la igjen dette notatet til seg selv, med egne ord:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Denne samtalens agent la igjen dette notatet til seg selv, med egne ord:} other{{agent} la igjen dette notatet til seg selv, med egne ord:}}",
   "workFeedNoteFromPerson": "En påminnelse en person satte:",
   "workFeedLimitParkHeld": "Pauset ved {provider}s bruksgrense. Grensen nullstilles {time}.",
   "workFeedLimitParkPending": "Pauset ved {provider}s bruksgrense. Fortsetter {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Venter ikke lenger på {provider}s bruksgrense.",
   "workFeedLimitParkResume": "Fortsett",
   "workFeedLimitParkCancel": "Avbryt",
-  "workFeedStillInFlight": "Tilstand overlevert til {agent} etter komprimering",
+  "workFeedStillInFlight": "{who, select, unnamed{Tilstand overlevert til denne samtalens agent etter komprimering} other{Tilstand overlevert til {agent} etter komprimering}}",
   "workFeedShowDetails": "Vis detaljer",
   "workFeedHideDetails": "Skjul detaljer",
   "workFeedCommandRefused": "Kommandoen ble avvist.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Bare personen som startet dette målet, kan gjøre det.",
   "goalRefusalNotPaused": "Sett målet på pause først.",
   "goalRefusalContractInvalid": "Kontrakten for målet kan ikke leses.",
-  "goalRefusalCheckerUnknown": "Ingen agent har det navnet.",
-  "goalRefusalCheckerAmbiguous": "Mer enn én agent har det navnet. Bruk id-en.",
-  "goalRefusalCheckerIsGoalAgent": "Kontrollagenten må være en annen agent enn den som gjør arbeidet.",
   "goalRefusalCommandInvalid": "Denne /goal-kommandoen kan ikke leses.",
   "goalCardWorking": "Kjører · segment {segment}",
   "goalCardWaiting": "Venter på neste vekking",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Påstanden om at det er ferdig, venter på en sjekk.",
   "goalHoldDetailLimitParks": "Det traff bruksgrenser for ofte. Se over det, og fortsett deretter.",
   "goalHoldDetailInput": "Venter på et svar i samtalen.",
-  "peerAsksSection": "Spørsmål",
-  "peerAskTo": "Til {agent}",
-  "peerAskKindAsk": "Spørsmål",
-  "peerAskKindConsult": "Konsultasjon",
-  "peerAskKindReview": "Gjennomgang",
-  "peerAskStatusPending": "Venter",
-  "peerAskStatusAnswered": "Besvart",
-  "peerAskStatusFailed": "Mislyktes",
-  "peerAskStatusExpired": "Utløpt",
-  "peerAskStatusCancelled": "Avbrutt",
-  "peerAskAsked": "Spurt {time}",
-  "peerAskExpires": "Utløper {time}",
-  "peerAskPromised": "Lovet et svar",
-  "peerAskBackground": "I bakgrunnen",
-  "peerAskCancel": "Avbryt spørsmål",
-  "peerAskAlreadySettled": "Dette spørsmålet er allerede avgjort.",
   "slashHintGoal": "Jobb mot et mål til det er ferdig. Flagg: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Gjenta en oppgave, med fast intervall eller i agentens tempo",
   "slashHintSchedule": "Kjør en oppgave senere: om 2h, kl. 09:00 eller etter cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Bare en administrator for arbeidsområdet kan avgjøre dette forslaget.",
   "improvementKindMemoryFact": "Minnefakta",
   "improvementKindPolicy": "Policy",
-  "improvementKindAgentNote": "Agentnotat",
   "improvementKindSkillEdit": "Ferdighetsendring",
   "improvementKindSkillNew": "Ny ferdighet",
-  "improvementScopeAgent": "Denne agenten",
   "improvementScopeRepository": "Dette repositoriet",
   "improvementScopeWorkspace": "Hele arbeidsområdet",
   "improvementStatusProposed": "Foreslått",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Stopp og spør når",
   "goalContractStopWhenHint": "En migrering ville slette data",
   "goalContractEditTitle": "Rediger hva ferdig betyr",
-  "goalCheckerTitle": "Hvem kontrollerer dette målet",
   "goalCheckerLabel": "Kontrollagent",
   "goalCheckerNone": "Ingen egen kontrollagent",
   "goalCheckerNoneWeaker": "Uten egen kontrollagent gjennomgår agenten sitt eget arbeid, og da fanges mindre opp.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Eier: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 kjøring} other{{runs} kjøringer}}, {skips, plural, =0{ingen hoppet over} =1{1 hoppet over} other{{skips} hoppet over}}",
   "scheduleExpires": "Avsluttes {time}",
+  "scheduleHeldSince": "Holdt tilbake siden {time}: samtalen ble stoppet. En melding der, eller å gjenoppta de tilbakeholdte vekkingene, lar den kjøre igjen.",
   "scheduleNextFires": "Neste: {times}",
   "schedulesTitle": "Tidsplaner",
   "schedulesSubtitle": "Tidsplaner, løkker og overvåkinger som vekker agenter.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Velg et område",
   "scheduleConversationLabel": "Samtale",
   "scheduleConversationHint": "Velg en samtale",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Velg hvem som vekkes",
   "scheduleNoteLabel": "Hva hver kjøring starter fra",
   "scheduleNoteHint": "Oppsummer hva som endret seg over natten, og flagg alt som er blokkert.",
   "scheduleExpiresInDays": "Avsluttes etter (dager)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Fortsett",
   "scheduleOpenChainRoot": "Åpne første tidsplan i denne kjeden",
   "scheduleSectionFacts": "Detaljer",
-  "scheduleFactAgent": "Vekker",
   "scheduleFactConversation": "I",
   "scheduleConversationUnknown": "En samtale du ikke kan se",
   "scheduleFactOwner": "Eier",
   "scheduleNoOwner": "Ingen",
   "scheduleFactNextFires": "Neste kjøringer",
   "scheduleFactNext": "Neste kjøring",
+  "scheduleFactHeld": "Holdt tilbake",
   "scheduleFactLast": "Sist kjørt",
   "scheduleFactRuns": "Kjøringer",
   "scheduleRunsNoCap": "{count, plural, =1{1 kjøring, ingen grense} other{{count} kjøringer, ingen grense}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Som administrator avgjør du dette, fordi det endrer en ferdighet eller policy for hele arbeidsområdet.",
   "improvementNeedsCampaign": "Kjør en evaluering som består, før denne ferdighetsendringen godtas.",
   "improvementsBackToList": "Alle forbedringer",
-  "improvementMeta": "{kind} · {scope} · foreslått av {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Godta",
   "improvementAcceptedDone": "Godtatt.",
   "improvementReject": "Avvis",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Grenser for tidsplaner",
   "dispatchLimitsSubtitle": "Tak på hvor mange tidsplaner og overvåkinger agenter kan ha, og standardverdiene deres.",
   "dispatchLimitRange": "1 til {max}",
-  "dispatchLimitPerConversation": "Per agent i en samtale",
-  "dispatchLimitPerConversationHelp": "Aktive eller pauserte tidsplaner en agent kan ha i én samtale.",
-  "dispatchLimitPerAgent": "Per agent",
-  "dispatchLimitPerAgentHelp": "Aktive eller pauserte tidsplaner en agent kan ha på tvers av arbeidsområdet.",
+  "dispatchLimitPerConversation": "Per samtale",
+  "dispatchLimitPerConversationHelp": "Aktive eller pausede tidsplaner en samtale kan ha.",
   "dispatchLimitPerWorkspace": "I arbeidsområdet",
   "dispatchLimitPerWorkspaceHelp": "Aktive eller pauserte tidsplaner i hele arbeidsområdet.",
   "dispatchLimitCostCap": "Standard kostnadsgrense (dollar)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "I {zone}, tidssonen over.",
   "dispatchDigestHourRange": "0 til 23",
   "goalRecordCrumb": "Mål",
-  "goalNodeNeedsAgent": "Velg agenten som jobber med målet.",
   "goalNodeNeedsObjective": "Skriv målsettingen.",
   "goalNodeContractInvalid": "Kontrakten har et felt over grensen. Den lagres ikke før det er rettet.",
   "goalNodeBudget": "Budsjett (dollar)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Målsetting",
   "pipelineRunGoalStep": "Steg {step} jobber med et mål",
   "pipelineRunOpenGoal": "Åpne mål",
-  "pipelineRunHeldBudget": "Denne kjøringen er holdt tilbake: orkestreringen nådde kostnadsgrensen sin.",
+  "pipelineRunHeldBudget": "Denne kjøringen er holdt tilbake: den nådde kostnadsgrensen sin.",
   "pipelineRunHeldOther": "Denne kjøringen er holdt tilbake ({reason}).",
   "pipelineRunHeldSpent": "Brukt {spent} av {cap}. Øk grensen, så fortsetter kjøringen.",
   "pipelineRunRaiseCap": "Øk grensen",
-  "pipelineRunRaiseCapTitle": "Øk orkestreringsgrensen",
+  "pipelineRunRaiseCapTitle": "Hev kjøringens kostnadsgrense",
   "pipelineRunCapRaised": "Grensen er økt. Kjøringen fortsetter snart.",
   "goalLaunchChecks": "Sjekker",
   "goalLaunchChecksHelp": "Kommandoer som må bestå før målet kan fullføres. Valgfritt.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Fortsatte ikke etter {provider}s bruksgrense ({time}).",
   "workFeedCommandRefusedNamed": "Kommandoen /{command} ble avvist.",
   "improvementRefusalQueued": "En gjennomgang av denne samtalen venter allerede på å kjøre.",
-  "improvementRefusalAgentNotFound": "Den agenten er ikke en agent i dette arbeidsområdet.",
   "workRefusalWakeQueueFull": "For mange vekkinger venter allerede her. Prøv igjen når noen har kjørt.",
-  "orchestrationRefusalCapInvalid": "Den nye grensen må være over den nåværende grensen og det som er brukt, og høyst $1,000.",
-  "orchestrationRefusalCapChanged": "Noen hevet grensen først. Sjekk den nye grensen, og prøv igjen.",
   "workFeedCapRaised": "{person} hevet kjøringens grense fra {oldCap} til {newCap}.",
   "workFeedPersonUnknown": "En person",
   "workFeedApplyIncomplete": "En godtatt endring av ferdigheten {skill} kunne ikke fullføres, fordi ferdigheten endret seg underveis. Forslaget ble rullet tilbake.",
   "workFeedOpenImprovement": "Åpne forbedring",
-  "peerAskFailNoOutput": "Den avsluttet uten et svar.",
-  "peerAskFailRunFailed": "Kjøringen mislyktes.",
-  "peerAskFailStoppedByPerson": "En person stoppet kjøringen.",
-  "peerAskFailBudget": "Kjøringen nådde budsjettet sitt.",
-  "peerAskFailSilence": "Kjøringen ble stille og ble stoppet.",
-  "peerAskFailUsageLimit": "Kjøringen stoppet ved leverandørens bruksgrense.",
-  "peerAskFailNotDelivered": "Spørsmålet ble aldri levert.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 melding holdt tilbake ved bruksgrensen} other{{count} meldinger holdt tilbake ved bruksgrensen}}",
-  "wakeKindRuleFolded": "En senere hendelse erstattet den.",
+  "wakeKindRuleFolded": "En senere hendelse i samme overvåking tok dens plass.",
   "goalCardWaitingNext": "Venter på det den satte i gang · ser igjen innen {time}",
   "raiseCapAtMost": "Skriv inn høyst {max}.",
   "raiseCapNowAt": "Grensen er nå {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Ukedager kl. 09:00",
   "schedulePresetDaily": "Hver dag kl. 09:00",
   "schedulePresetHourly": "Hver time, på timen",
-  "orchestrationRefusalNotYours": "Bare personen denne kjøringen handler for, kan endre den.",
   "heldSteeringLimitNote": "Disse sendes når personen kjøringen jobber for, fortsetter den. Hvis den ikke fortsettes innen 7 dager etter tilbakestillingen, holdes de tilbake for den personen.",
   "heldSteeringLimitResetsAt": "Grensen tilbakestilles kl. {time}. Disse sendes når personen kjøringen jobber for, fortsetter den.",
   "workFeedLimitParkExpires": "Utløper {time}",
-  "workFeedSchedulePaused": "{person} satte tidsplanen for {agent} på pause.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} satte tidsplanen for denne samtalens agent på pause.} other{{person} satte tidsplanen for {agent} på pause.}}",
   "goalCardApproveNotYours": "Bare personen som startet pipeline-kjøringen, kan godkjenne at dette målet er fullført.",
   "goalCardObjective": "Målsetningen",
-  "planNeedsWrite": "Å godkjenne eller endre denne planen krever skrivetilgang til alle arkiver i dette området. En arbeidsområdeadministrator kan gi tilgangen.",
   "scheduleSpentWithChain": "{spent} av {cap}, med alle tidsplaner i kjeden",
   "mcpServersSettingsSubtitle": "Den innebygde MCP-serveren, og MCP-serverne som verktøyene til agentkjøringer i dette arbeidsområdet hentes fra.",
   "mcpPersonalServers": "Dine MCP-servere",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (ikke verifisert)",
   "prRowSelect": "Velg {title}",
   "prTableSelectAll": "Velg alle pull requests",
-  "planVersionRewind": "Gå tilbake til versjon {version}",
   "messageAuthorYou": "Deg",
   "systemMessageLabel": "System: {content}",
   "retryUploadNamed": "Prøv opplasting av {name} på nytt",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Start og slutt, i 24-timersformat.",
   "settingsMembersInviteAdminOnly": "Bare en arbeidsområdeadministrator kan invitere medlemmer.",
   "accountPoolNeedsSecondAccount": "Legg til en andre konto for å sette opp rotasjon.",
-  "settingsCountOfTotalOn": "{count} av {total} på",
   "settingsSandboxBackendNeedsSandboxing": "Slå på sandboxing for å velge backend.",
   "settingsPreviewSampleHeading": "Pull request klar for gjennomgang",
   "settingsPreviewSampleBody": "To agenter er ferdige med endringene sine, og alle sjekker er godkjent.",

@@ -7,7 +7,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/seed_platform.dart';
 import 'helpers/test_database.dart';
 

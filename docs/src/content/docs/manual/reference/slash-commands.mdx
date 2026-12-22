@@ -14,7 +14,6 @@ description: Composer slash commands, magic keywords, keyboard shortcuts, access
 | `/loop [every <interval>] [flags] <prompt>` | Dispatch | Schedule recurring wake starting now (min 60s; omits `every` for self-paced 1–60m). Flags: `--max`, `--days` (default 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Dispatch | Schedule later wake (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Same flags as `/loop` |
 | `/refine` | Dispatch | Short read-only review proposing improvements under **Memory → Improvements** (max 1 / 20 min per conversation) |
-| `/vibe [task]` | Dispatch (built-in) | Director mode: read-only tools + 5 worker verbs spawning parallel editors |
 | `/compact` | Local → server | Summarize older history into compacted context (wait until turn finishes) |
 | `/shake [tool_output\|images\|all]` | Local → server | Drop old tool outputs / screenshots with zero model calls (default `tool_output`) |
 | `/context [agent]` | Local | Open context explorer tab (`Context · <name>`) showing token cost per layer |
@@ -27,7 +26,7 @@ description: Composer slash commands, magic keywords, keyboard shortcuts, access
 | `/skill:<name> [args]` | Dispatch (built-in) | Apply an installed workspace skill (or `/skill:<repo>:<name>` for repo skills) |
 | `/<custom> [args]` | Dispatch (built-in) | Run Markdown command under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, or `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Magic keywords (built-in harness, standalone lowercase outside code blocks):** `ultrathink` (max reasoning effort for turn), `orchestrate` (parallel delegation + verification).
+**Magic keywords (built-in harness, standalone lowercase outside code blocks):** `ultrathink` (max reasoning effort for turn), `orchestrate` (split into child conversations + verify each result).
 
 ## Keyboard shortcuts
 
@@ -46,7 +45,7 @@ Press `?` in-app for the cheat sheet. `Cmd` = `⌘` on macOS, `Ctrl` on Windows/
 | | `J` / `K` / `Enter` | Next / prev space or send message (composer) |
 | **Diff viewer** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Next / prev file / mark viewed / collapse / file list / find (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Workspace picker** | `Cmd/Ctrl+N` / `Enter` | New workspace / open selected |
-| **Settings** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Search / next / prev page / new agent or repo / rescan adapters |
+| **Settings** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Search / next / prev page / new repo / rescan adapters |
 | **Newsfeed** | `J` / `K` / `Enter` / `S` / `R` | Next / prev / open / bookmark / refresh |
 | **Profiles** | `R` / `/` / `Cmd/Ctrl+F` | Refresh / focus search |
 
@@ -66,18 +65,18 @@ Press `?` in-app for the cheat sheet. `Cmd` = `⌘` on macOS, `Ctrl` on Windows/
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets & projects |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR list, composer, workbench |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipelines list, launcher, run detail |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Meetings list, recorder, writeup |
 | `/calendar`, `/calendar/:eventId` | — | Calendar views and event detail |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeds & reader |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Usage, Insights, Live, Quality, scripts |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Usage, Insights, Live, Quality, scripts |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Runs page and one run |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub user/team profiles |
 | `/api-keys` | — | API keys (URL only) |
 
 **Settings routes** (`/settings` → `/settings/you/profile`):
 
 - **You:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Workspace:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Workspace:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(owner)*, `providers` (`?adapter=`), `mcp` *(owner/admins)*, `voice`, `rigs`, `sandbox`, `people` *(owner)*, `audit` *(owner/admins)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## See also

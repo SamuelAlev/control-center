@@ -2,7 +2,7 @@
 title: Sao lưu và khôi phục
 description: Tạo ảnh chụp trực tiếp bản cài đặt, lên lịch sao lưu không gian làm việc, chuyển không gian làm việc giữa các máy chủ và đồng bộ các bản sao ra ngoài máy chủ.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Quản lý ảnh chụp và chuyển giao tại **Cài đặt → Máy chủ → Bảo trì → Sao lưu & khôi phục** (ứng dụng desktop hoặc web; không khả dụng trên điện thoại). Bố cục ảnh chụp, giới hạn và quy tắc xác thực nằm trong [Tài liệu tham chiếu CLI và sao lưu của cc_server](/vi-VN/so-tay/tham-chieu/cli-cc-server/#sao-lưu-xuất-và-nhập).
@@ -12,7 +12,7 @@ Quản lý ảnh chụp và chuyển giao tại **Cài đặt → Máy chủ →
 - **Khôi phục không gian làm việc (từ bất kỳ nguồn nào):** chủ sở hữu máy chủ, đồng thời cũng là chủ sở hữu của không gian làm việc đó.
 
 :::caution[Chỉ cơ sở dữ liệu, không mã hóa]
-Các bản sao lưu chỉ chứa cơ sở dữ liệu SQLite — **không** gồm `secrets.json` (khóa ghép nối, đăng nhập nhà cung cấp, SSO, webhook), ảnh đã dán (`blobs/`), `chat_credentials/`, `skills/`, `agents/` hoặc `meetings/`. Hãy lưu bản sao ở nơi riêng tư và sao chép riêng các thư mục đó nếu bạn dựng lại một máy chủ.
+Bản sao lưu chỉ chứa cơ sở dữ liệu SQLite — **không** gồm `secrets.json` (khóa ghép nối, đăng nhập nhà cung cấp, SSO, webhook), ảnh đã dán (`blobs/`), `chat_credentials/`, `skills/` hoặc `meetings/`. Hãy lưu bản sao ở nơi riêng tư, và sao chép riêng các thư mục đó nếu bạn dựng lại một máy chủ.
 :::
 
 ## Tạo ảnh chụp và lên lịch sao lưu

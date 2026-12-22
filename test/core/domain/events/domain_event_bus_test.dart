@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
 import 'package:cc_domain/core/domain/events/workspace_events.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -132,7 +133,7 @@ void main() {
         );
         bus.publish(
           AgentRunCompleted(
-            agentId: 'a1',
+            role: RunRole.agent,
             workspaceId: null,
             conversationId: null,
             occurredAt: DateTime.now(),
@@ -326,7 +327,7 @@ void main() {
         for (var i = 0; i < 3; i++) {
           bus.publish(
             AgentRunCompleted(
-              agentId: 'a1',
+              role: RunRole.agent,
               workspaceId: null,
               conversationId: null,
               occurredAt: DateTime.now(),

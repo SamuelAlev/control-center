@@ -516,12 +516,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reassign => '재할당';
 
   @override
-  String get noAgents => '에이전트 없음';
-
-  @override
-  String get noAgentsDescription => '이 워크스페이스에서 담당자를 할당하세요.';
-
-  @override
   String get statusOpen => '열림';
 
   @override
@@ -942,9 +936,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mobilePermissions => '권한 및 감사';
 
   @override
-  String get mobilePlans => '플랜';
-
-  @override
   String get mobileGoals => '관리형 목표';
 
   @override
@@ -1093,9 +1084,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mobileTicketAssignedFilter => '할당됨';
 
   @override
-  String get mobileTicketAgentsLoadFailed => '에이전트를 불러오지 못했습니다';
-
-  @override
   String get mobileTicketSearch => '티켓 검색';
 
   @override
@@ -1153,16 +1141,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get permissionWorkspaceScope => '워크스페이스';
 
   @override
-  String get permissionAgentScope => '에이전트';
-
-  @override
   String get permissionSpaceScope => '스페이스';
-
-  @override
-  String get permissionAgentContext => '이 스페이스에서 활동하는 에이전트';
-
-  @override
-  String get permissionNoAgentContext => '선택한 에이전트 없음';
 
   @override
   String get permissionTargetsFailed => '적용 대상 목록을 불러오지 못했습니다';
@@ -1236,10 +1215,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       '작업 인수 없이 이 범위에 적용되는 규칙입니다. 아래의 조건부 허용은 조건에 맞는 요청에만 적용되며, 최종 결정은 서버에서 내립니다.';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      '선택한 에이전트가 없습니다. 위에서 에이전트를 선택할 때까지 에이전트별 규칙은 표시되지 않습니다.';
 
   @override
   String get permissionScopedGrants => '이 범위의 규칙';
@@ -1379,27 +1354,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get permissionAuditFailed => '권한 승인 기록을 불러오지 못했습니다';
 
   @override
-  String get mobilePlansLoadFailed => '플랜을 불러오지 못했습니다';
-
-  @override
-  String get mobilePlansEmpty => '아직 플랜이 없습니다';
-
-  @override
-  String get mobilePlansEmptyDescription => '에이전트가 제출한 플랜을 여기에서 검토할 수 있습니다.';
-
-  @override
-  String get mobilePlanTitle => '계획';
-
-  @override
   String get mobilePlanMissing => '이 워크스페이스에서 더 이상 이 플랜을 사용할 수 없습니다.';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '단계 $count개';
-  }
-
-  @override
-  String get mobilePlanDraft => '초안';
 
   @override
   String get mobilePlanProposed => '검토 대기 중';
@@ -1412,26 +1367,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => '대체됨';
-
-  @override
-  String get mobilePlanExecuting => '실행 중';
-
-  @override
-  String get mobilePlanSynthesizing => '종합 중';
-
-  @override
-  String get mobilePlanCompleted => '완료됨';
-
-  @override
-  String get mobilePlanFailed => '실패';
-
-  @override
-  String get mobilePlanCancelled => '취소됨';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return '리비전 $revision';
-  }
 
   @override
   String get mobilePlanSteps => '단계';
@@ -1448,97 +1383,20 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return '최대 $cost 예상';
-  }
-
-  @override
-  String get mobilePlanSelect => '선택';
-
-  @override
-  String get mobilePlanSelected => '선택됨';
-
-  @override
-  String get mobilePlanEstimate => '비용 추정';
-
-  @override
-  String get mobilePlanEstimateRequired => '실행을 승인하기 전에 플랜 비용을 추정하세요.';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return '예상 비용: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => '확인할 수 없음';
-
-  @override
-  String get mobilePlanNoHardCap => '최대 한도 없음';
-
-  @override
-  String get mobilePlanExceedsBudget => '예상 비용이 설정된 예산을 초과합니다. 승인하기 전에 검토하세요.';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      '이 추정치는 플랜 전체에 대한 것입니다. 선택한 단계의 비용은 더 낮을 수 있습니다.';
-
-  @override
-  String get mobilePlanConfirmAll => '전체 플랜을 시작하시겠습니까?';
-
-  @override
-  String get mobilePlanConfirmSelected => '선택한 단계를 시작하시겠습니까?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return '승인하면 실행이 시작되고 비용이 발생할 수 있습니다. 예상 최대 비용: $cost. 예산 상한: $cap.';
-  }
-
-  @override
-  String get mobilePlanApproveAll => '모두 승인하고 실행';
-
-  @override
-  String get mobilePlanApproveSelected => '선택한 단계 승인하고 실행';
-
-  @override
-  String get mobilePlanWiden => '추가 단계 승인';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return '단계 $count개를 추가로 실행하시겠습니까? 비용이 발생할 수 있습니다. 기존 실행 비용 상한: $cap.';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      '검토 중 플랜이 변경되었습니다. 최신 리비전을 다시 열어 비용을 다시 추정하세요.';
-
-  @override
   String get mobilePlanReject => '플랜 거절';
 
   @override
   String get mobilePlanRejectConfirm => '이 플랜을 거절하시겠습니까? 실행되지 않습니다.';
 
   @override
-  String get mobilePlanStop => '실행 중지';
+  String get mobilePlanApproveAndRun => '승인 후 실행';
 
   @override
-  String get mobilePlanStopConfirm =>
-      '이 플랜의 실행을 중지하시겠습니까? 이미 완료된 작업은 취소되지 않습니다.';
+  String get mobilePlanApproveConfirmTitle => '이 계획을 승인할까요?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return '실행 ID: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending => '승인되었습니다. 실행 기록을 기다리는 중…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '실행 단계 $total개 중 $completed개 완료';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => '대화 열기';
+  String get mobilePlanApproveConfirm =>
+      '대화의 에이전트가 지금 이 계획을 실행하기 시작합니다. 실행에는 비용이 발생할 수 있습니다.';
 
   @override
   String get mobileGoalsTitle => '관리형 목표';
@@ -1620,17 +1478,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => '목표를 시작하기 전에 스페이스를 만드세요.';
-
-  @override
-  String get mobileGoalChooseAgent => '실행할 에이전트';
-
-  @override
-  String get mobileGoalNoAgents => '목표를 시작하기 전에 활성 에이전트를 추가하세요.';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '$name 선택됨';
-  }
 
   @override
   String get mobileGoalObjectiveHint => '에이전트가 달성할 결과를 입력하세요';
@@ -1812,9 +1659,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mobileSpacesName => '스페이스 이름';
 
   @override
-  String get mobileSpacesAgents => '에이전트';
-
-  @override
   String get mobileSpacesMembers => '사람';
 
   @override
@@ -1836,16 +1680,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mobileSpacesMode => '모드';
 
   @override
-  String get mobileSpacesModeChat => '채팅';
+  String get modeAgent => '에이전트';
 
   @override
-  String get mobileSpacesModeReview => '리뷰(읽기 전용)';
+  String get modeReview => '리뷰';
 
   @override
-  String get mobileSpacesModePlan => '계획(읽기 전용)';
+  String get modePlan => '계획';
 
   @override
-  String get mobileSpacesModeOrchestrate => '오케스트레이션';
+  String get modeOrchestrate => '오케스트레이트';
+
+  @override
+  String get modeAgentDescription => '작업 자체를 처리합니다: 파일을 읽고 수정하며 명령을 실행합니다.';
+
+  @override
+  String get modePlanDescription =>
+      '계획을 읽고 승인받을 계획을 제안합니다. 승인하기 전까지는 아무것도 바꾸지 않습니다.';
+
+  @override
+  String get modeReviewDescription => '작업을 검토하고 발견한 내용을 보고합니다. 아무것도 바꾸지 않습니다.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      '작업을 하위 대화에 맡기고 그 대화들을 감독합니다. 파일을 직접 수정하거나 명령을 실행할 수는 없습니다.';
 
   @override
   String get mobileSpacesAutonomy => '자율성 설정 재정의';
@@ -1898,9 +1756,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => '에이전트 실행 중';
-
-  @override
-  String get mobileSpacesNoAgents => '이 워크스페이스에 에이전트가 없습니다';
 
   @override
   String get mobileSpacesNoMembers => '다른 워크스페이스 멤버가 없습니다';
@@ -2100,9 +1955,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get progressContext => '컨텍스트 및 한도';
 
   @override
-  String get progressNoAgent => '확인할 에이전트가 없습니다';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window토큰';
   }
@@ -2119,11 +1971,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '컨텍스트 창의 $percent%';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return '설정된 월간 에이전트 한도: $amount';
   }
 
   @override
@@ -2155,7 +2002,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get progressContextDeferred => '지연 로드 도구';
 
   @override
-  String get progressContextSubagents => '서브에이전트';
+  String get progressContextSubagents => '하위 대화';
 
   @override
   String get progressContextRunner => '외부 실행기';
@@ -2219,6 +2066,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get progressOpenPlan => '플랜 열기';
+
+  @override
+  String get progressHidePlan => '계획 숨기기';
 
   @override
   String progressOpenDiff(String label) {
@@ -2475,14 +2325,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '계정이 더 이상 인증되지 않아 실행이 중지되었습니다. 다시 로그인한 뒤 이 턴을 재시도하세요.';
+      'Claude Code 계정이 로그인되어 있지 않거나 로그인이 더 이상 작동하지 않아 실행이 중지되었습니다. 설정 → 서버 → 모델 제공업체에서 로그인한 뒤 이 턴을 재시도하세요.';
 
   @override
   String get transcriptSignInExpiredTitle => '제공자 로그인이 만료되었습니다';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '제공자 자격 증명이 더 이상 작동하지 않아 실행이 중지되었습니다. 설정 → 제공자에서 다시 연결한 뒤 이 턴을 재시도하세요.';
+      '제공자 자격 증명이 더 이상 작동하지 않아 실행이 중지되었습니다. 설정 → 서버 → 모델 제공업체에서 다시 연결한 뒤 이 턴을 재시도하세요.';
 
   @override
   String get permissionHostExecution => '호스트에서 명령 실행';
@@ -2857,13 +2707,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wakeKindAttempts => '전달이 세 번 실패했습니다.';
 
   @override
-  String get wakeKindAgentDeleted => '에이전트가 더 이상 없습니다.';
+  String get wakeKindAgentDeleted => '대화가 더 이상 없습니다.';
 
   @override
-  String get wakeKindAgentNotDispatchable => '에이전트가 은퇴했습니다.';
+  String get wakeKindAgentNotDispatchable => '하위 대화가 닫혔습니다.';
 
   @override
-  String get wakeKindAgentPaused => '에이전트가 일시 중지되었습니다.';
+  String get wakeKindConversationArchived => '대화가 보관되었습니다.';
 
   @override
   String get wakeKindPersonRemoved => '이 깨우기가 대신 행동하는 사람이 워크스페이스를 떠났습니다.';
@@ -2956,7 +2806,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wakeRefusalSettled => '이 깨우기는 이미 정리되었습니다.';
 
   @override
-  String get goalRefusalAlreadyActive => '이 에이전트에는 이미 활성 목표가 있습니다.';
+  String get goalRefusalAlreadyActive => '이 대화에는 이미 활성 목표가 있습니다.';
 
   @override
   String get goalRefusalNotInReview => '이 목표는 리뷰를 기다리는 중이 아닙니다.';
@@ -2980,16 +2830,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goalRefusalContractInvalid => '목표의 계약을 읽을 수 없습니다.';
 
   @override
-  String get goalRefusalCheckerUnknown => '그 이름의 에이전트가 없습니다.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '같은 이름의 에이전트가 둘 이상 있습니다.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      '검사기는 작업을 맡은 에이전트와 다른 에이전트여야 합니다.';
-
-  @override
   String get goalRefusalCommandInvalid => '이 목표를 읽을 수 없습니다:';
 
   @override
@@ -3008,7 +2848,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wakeRuleRefusalExpiryRequired => '종료 날짜나 실행 횟수를 정해 주세요.';
 
   @override
-  String get wakeRuleRefusalLimitReached => '이 대화나 에이전트에는 허용된 만큼 일정이 이미 있습니다.';
+  String get wakeRuleRefusalLimitReached => '이 대화에는 허용된 만큼 일정이 이미 있습니다.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => '시간을 읽을 수 없습니다.';
@@ -3265,9 +3105,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => '스스로 검증함 (별도 검사기 없음)';
-
-  @override
   String get goalClosedByPerson => '통과한 검사 없이 사람이 닫음';
 
   @override
@@ -3461,11 +3298,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduleStatusEnded => '종료됨';
 
   @override
-  String scheduleWakes(String agent) {
-    return '$agent를 깨움';
-  }
-
-  @override
   String scheduleNext(String time) {
     return '다음 실행 $time';
   }
@@ -3629,23 +3461,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wakeOriginImprovementReview => '개선 리뷰';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '$agent의 답글';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '상위 대화의 답변',
+      'other': '$agent의 답변',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '$agent의 메시지';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '상위 대화의 메시지',
+      'other': '$agent의 메시지',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent가 끝낸 작업';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '$agent를 위해';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '상위 대화가 끝낸 작업',
+      'other': '$agent가 끝낸 작업',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3833,9 +3672,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get improvementRefusalQueued => '이 대화의 개선안 리뷰가 이미 실행을 기다리고 있습니다.';
 
   @override
-  String get improvementRefusalAgentNotFound => '그 에이전트는 이 워크스페이스의 에이전트가 아닙니다.';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       '사용량 한도에서 보류된 메시지는 직접 보낼 수 없습니다. 일시 중지된 실행이 다시 시작되기를 기다립니다.';
 
@@ -3867,43 +3703,78 @@ class AppLocalizationsKo extends AppLocalizations {
   String get heldSteeringOtherTitle => '서버가 보류했습니다. 제거할 수 있습니다.';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '대기 중인 항목 $countString건 때문에 검사기를 깨웠습니다',
+      'unnamed': '대기 중인 항목 $countString건 때문에 이 대화의 에이전트를 깨웠습니다',
+      'other': '대기 중인 항목 $countString건 때문에 $agent를 깨웠습니다',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '검사기를 깨웠습니다',
+      'unnamed': '이 대화의 에이전트를 깨웠습니다',
+      'other': '$agent를 깨웠습니다',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '대기 중인 항목 $countString건 때문에 $agent를 깨웠습니다.',
-      one: '$agent를 깨웠습니다.',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '서버가 꺼져 있는 동안 검사기에 대한 깨우기를 놓쳤습니다.',
+      'unnamed': '서버가 꺼져 있는 동안 이 대화의 에이전트에 대한 깨우기를 놓쳤습니다.',
+      'other': '서버가 꺼져 있는 동안 $agent에 대한 깨우기를 놓쳤습니다.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '서버가 꺼져 있는 동안 $agent에 대한 깨우기를 놓쳤습니다.';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '검사기에 대한 깨우기가 전달되지 않았습니다.',
+      'unnamed': '이 대화의 에이전트에 대한 깨우기가 전달되지 않았습니다.',
+      'other': '$agent에 대한 깨우기가 전달되지 않았습니다.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '$agent에 대한 깨우기가 전달되지 않았습니다.';
+  String get wakeForChecker => '검사기용';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '이 대화의 에이전트에 일정을 설정했습니다.',
+      'other': '$agent의 일정을 설정했습니다.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '$agent의 일정을 설정했습니다.';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '이 대화의 에이전트 일정이 끝났습니다.',
+      'other': '$agent의 일정이 끝났습니다.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent의 일정이 끝났습니다.';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '$agent가 남긴 일정 메모:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '이 대화의 에이전트가 자신을 위해 자기 말로 이 메모를 남겼습니다:',
+      'other': '$agent가 자신을 위해 자기 말로 이 메모를 남겼습니다:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3956,8 +3827,104 @@ class AppLocalizationsKo extends AppLocalizations {
       '다른 사람을 대신해 수행하는 실행에 메시지를 보내려면 이 스페이스 저장소에 대한 작성 권한이 필요합니다.';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name이(가) $agent의 일정을 일시정지했습니다.';
+  String get refusalPlanAlreadyDecided => '이 계획은 이미 승인, 거절 또는 대체되었습니다.';
+
+  @override
+  String get refusalConversationNotChild => '이 방법으로는 하위 대화만 중지하거나 닫을 수 있습니다.';
+
+  @override
+  String get refusalAgentChildClosed => '그 하위 대화는 닫혀 있어 더 이상 메시지를 받지 않습니다.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      '하위 대화는 여기서 사용할 수 없습니다. 그 하위 대화가 속한 대화를 고르세요.';
+
+  @override
+  String get refusalConversationChildMode => '하위 대화의 모드는 바꿀 수 없습니다.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      '하위 대화는 속한 대화와 함께 보관됩니다. 대신 닫으세요.';
+
+  @override
+  String get refusalConversationChildFork =>
+      '하위 대화는 포크할 수 없습니다. 대신 주 대화를 포크하세요.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '이 대화와 하위 대화들이 한 턴에 허용된 메시지 수를 모두 보냈습니다. 주 대화의 다음 턴이 시작된 뒤 다시 시도하세요.';
+
+  @override
+  String get refusalAgentBusBusy => '이 대화와 하위 대화들이 바쁩니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      '이 대화가 가질 수 있는 하위 대화 수가 가득 찼습니다. 먼저 하나를 닫으세요.';
+
+  @override
+  String get refusalAgentTitleTaken => '이 안의 다른 하위 대화가 이미 그 제목을 사용하고 있습니다.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '하위 대화의 제목은 1자 이상 80자 이하여야 하며, parent, all, you 중 하나일 수 없습니다.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      '이 워크스페이스에서는 그 모델을 더 이상 실행할 수 없습니다. 다른 모델을 고르고 다시 시도하세요.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '워크스페이스 기본 모델은 이 서버에서 실행할 수 없습니다. 이 대화에 쓸 모델을 고르거나, 데스크톱 또는 웹 앱의 설정 → 워크스페이스 → 모델에서 기본값을 바꾸세요.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      '이 워크스페이스에서는 그 검사기 모델을 실행할 수 없습니다. 다른 검사기를 고르세요.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      '이 요청에는 이 에이전트가 대신하는 사람 또는 워크스페이스 관리자만 답할 수 있습니다.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      '이 종류의 작업은 항상 묻습니다. 규칙으로 허용할 수 없습니다.';
+
+  @override
+  String get refusalStorageBusy => '서버 데이터베이스가 지금 사용 중입니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get refusalStorageFull =>
+      '서버 디스크 공간이 부족해 아무것도 저장할 수 없습니다. 서버 소유자가 공간을 확보해야 합니다.';
+
+  @override
+  String get refusalStorageDamaged =>
+      '이 워크스페이스의 데이터가 손상되었습니다. 서버 소유자가 백업에서 복원해야 합니다.';
+
+  @override
+  String get refusalStorageReadOnly =>
+      '데이터베이스 무결성 검사에 실패해서, 서버 소유자가 백업에서 복원하기 전까지 이 워크스페이스는 읽기 전용입니다. 변경 사항을 저장할 수 없습니다.';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      '이 데이터는 더 최신 버전의 서버에서 작성되었습니다. 서버를 업데이트한 뒤 다시 시도하세요.';
+
+  @override
+  String get refusalStorageForeignFile =>
+      '서버가 직접 작성하지 않은 데이터베이스 파일을 찾았습니다. 서버 소유자가 서버의 데이터 폴더를 확인해야 합니다.';
+
+  @override
+  String get refusalWorkspaceDeleted => '이 워크스페이스는 삭제되었습니다.';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      '이 요청은 아직 처리 중입니다. 완료될 때까지 기다린 뒤 결과를 확인하세요.';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name이(가) 이 대화의 에이전트 일정을 일시정지했습니다.',
+      'other': '$name이(가) $agent의 일정을 일시정지했습니다.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3965,4 +3932,208 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notifDigestRequest => '답변 대기 중';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed => '워크스페이스 사람 목록을 불러오지 못했습니다';
+
+  @override
+  String get mobileTicketNoAssignees => '이 워크스페이스에 담당자로 지정할 사람이 없습니다';
+
+  @override
+  String get mobileTicketUnassign => '담당자 해제';
+
+  @override
+  String get ticketStartWithAi => 'AI로 시작';
+
+  @override
+  String get ticketOpenAiConversation => 'AI 대화 열기';
+
+  @override
+  String get ticketStartNoModel =>
+      '시작할 모델이 없습니다. 먼저 데스크톱 앱에서 워크스페이스 기본 모델을 설정하세요.';
+
+  @override
+  String get ticketStartClosed => '이 티켓은 닫혀 있습니다.';
+
+  @override
+  String get ticketStartNoSpace => '이 티켓에는 작업할 스페이스가 없습니다.';
+
+  @override
+  String get ticketStartAlreadyStarted => '이 티켓은 이미 대화가 진행 중입니다.';
+
+  @override
+  String get runSettingsTitle => '모델';
+
+  @override
+  String get runSettingsModelsFailed => '모델을 불러오지 못했습니다';
+
+  @override
+  String get runSettingsNoModels => '사용할 수 있는 모델이 없습니다. 데스크톱 앱에서 제공자를 연결하세요.';
+
+  @override
+  String get runSettingsEffort => '추론 강도';
+
+  @override
+  String get runSettingsEffortDefault => '기본값';
+
+  @override
+  String get runSettingsWorkspaceDefault => '워크스페이스 기본값 사용';
+
+  @override
+  String get runSettingsNoWorkspaceDefault => '워크스페이스 기본값이 설정되지 않았습니다';
+
+  @override
+  String get runSettingsPickModel => '모델 선택';
+
+  @override
+  String get runSettingsProviderSignIn => '제공자에 로그인';
+
+  @override
+  String get runSettingsProviderMissing => '사용 가능한 모델 없음';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      '이 워크스페이스에서는 아직 실행할 수 있는 모델이 없습니다. 에이전트와 대화하려면 데스크톱 또는 웹 앱의 설정 → 서버 → 모델 제공업체에서 모델 제공자에 로그인하세요.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '이 워크스페이스에서는 아직 실행할 수 있는 모델이 없습니다. 에이전트와 대화할 수 있도록 서버 소유자에게 모델 제공자에 로그인해 달라고 요청하세요.';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      '이 워크스페이스에서 실행할 수 있는 모델 목록을 읽을 수 없습니다. 그래도 메시지를 보낼 수 있습니다.';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      '지금은 모델 제공자 정보를 읽을 수 없어 모델을 표시할 수 없습니다. 다시 시도하세요.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '$lanes의 모델을 읽을 수 없습니다.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '모델: $model. 모델 변경';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => '기본값';
+
+  @override
+  String get agentAssistant => '어시스턴트';
+
+  @override
+  String get agentMessageKindQuestion => '질문';
+
+  @override
+  String get agentMessageKindAnswer => '답변';
+
+  @override
+  String get agentMessageKindProgress => '진행';
+
+  @override
+  String get agentMessageKindReport => '리포트';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '$from에서 $to(으)로 보낸 메시지';
+  }
+
+  @override
+  String get agentMessageShowMore => '더 보기';
+
+  @override
+  String get agentMessageShowLess => '접기';
+
+  @override
+  String get progressSubAgentIdle => '대기 중';
+
+  @override
+  String get progressSubAgentStopped => '중지됨';
+
+  @override
+  String get progressSubAgentReadOnly => '읽기 전용';
+
+  @override
+  String get progressStopSubAgent => '중지';
+
+  @override
+  String get progressChildConversations => '하위 대화';
+
+  @override
+  String get progressNoChildConversations => '이 대화의 에이전트가 아직 하위 대화를 시작하지 않았습니다';
+
+  @override
+  String get progressChildQueued => '대기 중';
+
+  @override
+  String progressOpenChild(String title) {
+    return '$title 열기';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '$title 중지할까요?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      '진행 중인 실행이 중지됩니다. 하위 대화는 열린 상태로 남아 있으며, 그 대화에 메시지를 쓰면 다시 실행됩니다.';
+
+  @override
+  String get progressCloseChild => '닫기';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '$title을(를) 닫을까요?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      '실행이 중지되고 대기 중인 깨우기는 취소됩니다. 상위 대화는 더 이상 이 대화에 쓸 수 없으며, 직접 메시지를 쓰면 다시 열립니다.';
+
+  @override
+  String get progressRunChecker => '검사기';
+
+  @override
+  String get progressRunSubagent => '서브에이전트';
+
+  @override
+  String get goalCheckerDefault => '기본 검사기';
+
+  @override
+  String get goalCheckerDefaultDetail => '스페이스의 검사기 또는 대화의 모델';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '$model이(가) 검사함';
+  }
+
+  @override
+  String get workModel => '모델';
+
+  @override
+  String get workModelConversation => '대화의 모델';
+
+  @override
+  String get workModelConversationDetail => '대화가 쓰는 모델 또는 워크스페이스 기본값';
+
+  @override
+  String get refusalConversationArchived =>
+      '이 대화는 보관되었습니다. 에이전트를 다시 시작하려면 보관을 해제하세요.';
+
+  @override
+  String get refusalSpaceArchived =>
+      '이 스페이스는 보관되었습니다. 에이전트를 다시 시작하려면 스페이스를 복원하세요.';
+
+  @override
+  String get childStateHeld => '보류됨';
+
+  @override
+  String get childStateWaiting => '대기 중';
+
+  @override
+  String get workRunSettingsMissing =>
+      '먼저 모델을 고르세요. 이 대화에는 모델이 없고 워크스페이스 기본값도 없습니다.';
 }

@@ -30,7 +30,6 @@ void main() {
   }) => {
     'id': id,
     'workspace_id': 'ws-1',
-    'agent_id': 'agent-1',
     'kind': kind,
     'scope': 'workspace',
     'operation': 'replace',

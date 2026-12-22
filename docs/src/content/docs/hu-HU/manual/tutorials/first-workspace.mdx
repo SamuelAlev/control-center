@@ -2,12 +2,12 @@
 title: Az első munkaterületed
 description: Hozzon létre egy munkaterületet, regisztráljon egy tárolót, és győződjön meg róla, hogyan maradnak elszigetelve a munkaterületek.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Amit elkészít:** egy projektmunkaterület regisztrált tárolóval, egy azonnal futtatható ügynökkel, és egy második, üres munkaterülettel, amely megmutatja, hogyan maradnak elkülönülve a projektek.
+**Amit elkészít:** egy projektmunkaterület regisztrált tárolóval, egy alapértelmezett modellel, és egy második, üres munkaterület, amely megmutatja, hogyan maradnak elkülönülve a projektek.
 
 **Előfeltételek:** Ön legyen a szerver tulajdonosa (alapértelmezés szerint ez igaz, ha saját szervert futtató asztali gépen dolgozik), és legyen a szerver gépén egy Git-checkout, amelynek `origin` címe GitHubra, GitLabra vagy Bitbucketre mutat.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Kattintson a címsorban a munkaterület-chipre, válassza a **Munkaterület hozzáadása…** lehetőséget, adjon meg egy projektnevet (például `api-service` vagy `frontend-v2`), majd kattintson a **Munkaterület hozzáadása** gombra.
 
-   A Control Center átvált az új munkaterületre, és hat ügynököt hoz létre (`ceo`, `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-okat. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, és ellenőrizze, hogy mindegyik megjelenik-e üres állapotjelzőkkel.
+   A Control Center átvált az új munkaterületre, és létrehozza a beépített pipeline-okat. Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** menüpontot a megtekintéshez.
 
 2. **Tároló hozzáadása**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    A listában meg kell jelennie `owner/repo` nevével és a kódhosztjával.
 
-3. **Egy ügynök beállítása**
+3. **Ellenőrizze az alapértelmezett modellt**
 
-   Az új munkaterület ügynökei adapter és modell nélkül indulnak. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az `engineer` ügynököt, állítsa be az **Adapter** mezőt `Control Center (built-in)` értékre, a **Modell** mezőben válasszon egy modellt a csatlakoztatott szolgáltatótól, majd kattintson a **Módosítások mentése** gombra.
+   Nyissa meg a **Beállítások → Munkaterület → Modellek** menüpontot. Az **Alapértelmezett modell** az első modellt mutatja, amelyet a munkaterület futtathat; ha inkább másikat szeretne, válasszon egy másik modellt és annak erőfeszítését. Amelyek modellt nem neveznek meg, azok erre futnak: a beszélgetések, pipeline-lépések és ütemezések.
 
-   (Ha a modelllista üres, csatlakoztasson egy szolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** menüpontban.)
+   (Ha **Nincs beállítva** látszik, csatlakoztasson egy szolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** menüpontban, majd válasszon egy modellt.)
 
 4. **Munkaterület-elszigetelés ellenőrzése**
 
-   Hozzon létre egy második munkaterületet a címsori chipről, ahogy az 1. lépésben. Figyelje meg, hogy a **Tárolók**, a **Terek**, a jegyek és a memória üresek, és hogy az `engineer` ügynöknek még nincs adaptere vagy modellje.
+   Hozzon létre egy második munkaterületet a címsori chipről, ahogy az 1. lépésben. Figyelje meg, hogy a **Tárolók**, a **Terek**, a jegyek és a memória üresek, és hogy a második munkaterületnek saját alapértelmezett modellje van.
 
    Minden munkaterület a saját adatbázisfájljában tárolja az adatait, így a projektek között semmi nem szivárog át. Váltson vissza a címsori chipen vagy a **Munkaterületek kezelése** menüponton keresztül.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Összefoglalás
 
-Létrehozott egy munkaterületet, regisztrált egy tárolót, beállított egy ügynököt, és megerősítette, hogy egy második munkaterület teljesen elszigetelten indul.
+Létrehozott egy munkaterületet, regisztrált egy tárolót, ellenőrizte az alapértelmezett modellt, és megerősítette, hogy egy második munkaterület teljesen elszigetelten indul.
 
 **Következő:** [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/), hogy munkába állítsa a munkaterületet.

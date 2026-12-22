@@ -47,7 +47,7 @@ void main() {
     jobId: 'job-1',
     workspaceId: 'ws-1',
     kind: 'agentRun',
-    specJson: jsonEncode({'agentId': 'agent-1', 'prompt': prompt}),
+    specJson: jsonEncode({'prompt': prompt}),
     leaseExpiresAtIso: DateTime.utc(2026).toIso8601String(),
     env: env,
   );
@@ -333,7 +333,7 @@ void main() {
           jobId: jobId,
           workspaceId: 'ws-1',
           kind: 'agentRun',
-          specJson: jsonEncode({'agentId': 'agent-1', 'prompt': 'p'}),
+          specJson: jsonEncode({'prompt': 'p'}),
           repoRemote: source.path,
           leaseExpiresAtIso: DateTime.utc(2026).toIso8601String(),
           env: env,

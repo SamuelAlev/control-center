@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -41,11 +42,6 @@ class _NoopSandbox implements SandboxPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 /// Records what the run-log path asked for, so the test can assert the session
 /// really drove it (the demo depends on that: a scripted run must persist
 /// exactly like a real one).
@@ -59,7 +55,6 @@ class _RecordingRunLogRepo implements AgentRunLogRepository {
     return rows[id] ??
         AgentRunLog(
           id: id,
-          agentId: 'agent-demo',
           workspaceId: workspaceId,
           startedAt: DateTime.now(),
           status: RunStatus.running,
@@ -162,7 +157,6 @@ void main() {
         posture: HostExecutionPosture.offByOwner,
       ),
       sandbox: _NoopSandbox(),
-      agentRepo: _UnusedAgentRepo(),
       runLogRepo: runLogRepo,
       eventBus: null,
       resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -197,7 +191,6 @@ void main() {
     );
     return DispatchSession(
       freshHistory: false,
-      readOnly: false,
       deps: deps,
       onResolveHandle:
           ({
@@ -214,11 +207,15 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'review the pull request',
       agentDirHostPath: tempDir.path,
-      modelId: 'demo/demo-model',
       callerEnv: const {},
-      agentId: 'agent-demo',
-      workspaceId: 'ws-demo',
-      conversationId: 'conv-demo',
+      actor: RunActor(
+        workspaceId: 'ws-demo',
+        conversationId: 'conv-demo',
+        settings: RunSettings(
+          adapterId: 'cc-harness',
+          modelId: 'demo/demo-model',
+        ),
+      ),
       spaceId: 'space-demo',
       runLogId: 'run-demo',
       mode: Mode.chat,

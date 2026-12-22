@@ -2,12 +2,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_infra/cc_infra.dart'
-    show CcPaths, DictationService, MeetingRecordingService;
+    show
+        CcPaths,
+        DictationService,
+        EnergyOnlySpeechFrontEnd,
+        MeetingRecordingService;
 import 'package:cc_server_core/src/catalog/meeting_ops.dart';
 import 'package:test/test.dart';
 
@@ -24,13 +27,16 @@ void main() {
       final recording = MeetingRecordingService(
         repository: repo,
         transcriber: transcriber,
+        frontEnd: const EnergyOnlySpeechFrontEnd(),
         eventBus: bus,
         paths: CcPaths(dir.path),
       );
-      final dictation = DictationService(transcriber: transcriber);
+      final dictation = DictationService(
+        transcriber: transcriber,
+        frontEnd: const EnergyOnlySpeechFrontEnd(),
+      );
       final rebac = await RebacFixture.open(
         members: _NoMembers(),
-        agents: _NoAgents(),
       );
 
       try {
@@ -95,7 +101,3 @@ class _NoMembers implements WorkspaceMembershipRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _NoAgents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}

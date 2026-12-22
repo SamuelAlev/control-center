@@ -12,17 +12,10 @@ import 'package:cc_domain/features/documents/domain/value_objects/document_permi
 abstract interface class RebacMembershipLookup {
   /// Returns [principal]'s preset workspace role in [workspaceId], or `null`
   /// when [principal] does not belong to [workspaceId].
-  ///
-  /// For `agent:<id>` principals that belong to the workspace, this typically
-  /// returns [WorkspaceRole.member].
   Future<WorkspaceRole?> workspaceRole(
     String workspaceId,
     RebacSubject principal,
   );
-
-  /// Returns the `AgentRole.name` of [agentId] in [workspaceId] (used to expand
-  /// `agent_role:<role>#member` subjects), or `null` if unknown/unassigned.
-  Future<String?> agentRole(String workspaceId, String agentId);
 }
 
 /// Pure-Dart Zanzibar-inspired ReBAC evaluator across all workspace resource
@@ -30,13 +23,11 @@ abstract interface class RebacMembershipLookup {
 ///
 /// Supported direct and userset subjects:
 /// - `user:<id>`
-/// - `agent:<id>`
-/// - `team:<id>#member` (matches `leader` or `member` on `team:<id>`)
-/// - `team:<id>#leader` (matches `leader` on `team:<id>`)
 /// - `workspace:<workspaceId>#member` (any workspace member)
 /// - `workspace:<workspaceId>#admin` (admin or owner)
 /// - `workspace:<workspaceId>#owner` (workspace owner)
-/// - `agent_role:<role>#member` (agents holding `<role>`)
+///
+/// An agent run never holds a tuple: it acts for the person it runs for.
 class RebacEngine {
   /// Creates a [RebacEngine].
   RebacEngine({
@@ -144,8 +135,8 @@ class RebacEngine {
     return allowed;
   }
 
-  /// Returns true if [principal] is a direct workspace member (`user` or
-  /// `agent` without a userset relation).
+  /// Returns true if [principal] is a direct workspace member (a `user`
+  /// without a userset relation).
   Future<bool> isWorkspaceMember(
     String workspaceId,
     RebacSubject principal,
@@ -375,9 +366,8 @@ class RebacEngine {
       final uniqueSubjects = {
         for (final t in list) t.subject.canonical,
       };
-      final hasTeam = list.any((t) => t.subject.type == 'team');
       out[entry.key] = (
-        isShared: wsShared || hasTeam || uniqueSubjects.length > 1,
+        isShared: wsShared || uniqueSubjects.length > 1,
         isWorkspaceShared: wsShared,
       );
     }
@@ -395,31 +385,10 @@ class RebacEngine {
     if (wsRole == null) {
       return null;
     }
-    final agentRole = principal.type == 'agent'
-        ? await _membership.agentRole(workspaceId, principal.id)
-        : null;
-    final teamTuples = await _repo.tuplesForSubject(
-      workspaceId,
-      principal,
-      objectType: 'team',
-    );
-    final memberTeamIds = <String>{};
-    final leaderTeamIds = <String>{};
-    for (final t in teamTuples) {
-      if (t.relation == 'leader') {
-        leaderTeamIds.add(t.object.id);
-        memberTeamIds.add(t.object.id);
-      } else if (t.relation == 'member') {
-        memberTeamIds.add(t.object.id);
-      }
-    }
     return _PrincipalContext(
       workspaceId: workspaceId,
       principal: principal,
       workspaceRole: wsRole,
-      agentRole: agentRole,
-      memberTeamIds: memberTeamIds,
-      leaderTeamIds: leaderTeamIds,
     );
   }
 
@@ -579,20 +548,6 @@ class RebacEngine {
         _ => false,
       };
     }
-    if (subject.type == 'team') {
-      return switch (subject.relation) {
-        'member' => ctx.memberTeamIds.contains(subject.id),
-        'leader' => ctx.leaderTeamIds.contains(subject.id),
-        _ => false,
-      };
-    }
-    if (subject.type == 'agent_role' &&
-        subject.relation == 'member' &&
-        ctx.principal.type == 'agent' &&
-        ctx.agentRole != null &&
-        subject.id == ctx.agentRole) {
-      return true;
-    }
     return false;
   }
 }
@@ -602,17 +557,11 @@ class _PrincipalContext {
     required this.workspaceId,
     required this.principal,
     required this.workspaceRole,
-    required this.agentRole,
-    required this.memberTeamIds,
-    required this.leaderTeamIds,
   });
 
   final String workspaceId;
   final RebacSubject principal;
   final WorkspaceRole workspaceRole;
-  final String? agentRole;
-  final Set<String> memberTeamIds;
-  final Set<String> leaderTeamIds;
 }
 
 class _TypeGraph {

@@ -7,6 +7,7 @@ import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/adapters/adapter_detail_pane.dart';
 import 'package:control_center/features/settings/presentation/widgets/adapters_settings.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
+import 'package:control_center/features/settings/presentation/widgets/providers_models_section.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_accounts_section.dart';
 import 'package:control_center/features/settings/providers/account_pool_providers.dart';
 import 'package:control_center/features/settings/providers/claude_account_providers.dart';
@@ -14,6 +15,7 @@ import 'package:control_center/features/settings/providers/harness_providers_pro
 import 'package:control_center/features/settings/providers/settings_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/router/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +46,7 @@ Future<void> _pump(
   Size size = const Size(1200, 900),
   List<Override> extraOverrides = const [],
   String? initialAdapterId,
+  String? openAt,
   Future<List<ClaudeAccountView>> Function(Ref)? loadAccounts,
 }) async {
   tester.view.physicalSize = size;
@@ -66,11 +69,11 @@ Future<void> _pump(
         ),
         accountPoolProvider(
           const AccountPoolScope(lane: AccountPoolLanes.claudeCode),
-        ).overrideWith(
-          (ref) async => (pool: const AccountPool(), inherited: null),
-        ),
+        ).overrideWith((ref) async => const AccountPool()),
       ],
-      child: _wrap(AdaptersSettings(initialAdapterId: initialAdapterId)),
+      child: _wrap(
+        AdaptersSettings(initialAdapterId: initialAdapterId, openAt: openAt),
+      ),
     ),
   );
   await tester.pump();
@@ -491,6 +494,33 @@ void main() {
 
       expect(find.byType(ClaudeAccountsSection), findsOneWidget);
       expect(find.text('/usr/bin/claude'), findsOneWidget);
+    });
+
+    testWidgets('opened at the providers, the page starts at them with the '
+        'runners one scroll above', (tester) async {
+      await _pump(
+        tester,
+        const [_aider, _claudeCode],
+        size: const Size(1200, 500),
+        openAt: settingsProvidersSection,
+        extraOverrides: [
+          harnessProvidersProvider.overrideWith(
+            (ref) async => const <HarnessProviderInfo>[],
+          ),
+          harnessModelsProvider.overrideWith(
+            (ref) async => const <HarnessModelInfo>[],
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      final providers = tester.getRect(find.byType(ProvidersModelsSection));
+      final page = tester.getRect(find.byType(CustomScrollView));
+      expect(providers.top, closeTo(page.top, 1));
+      expect(find.byType(AdapterDetailPane), findsNothing);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      expect(find.byType(AdapterDetailPane), findsOneWidget);
     });
 
     testWidgets('selecting away from Claude Code hides accounts', (

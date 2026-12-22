@@ -1,4 +1,6 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart'
+    show PromptConversationProvenance;
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,14 +25,12 @@ Message _msg({
 void main() {
   group('buildConversationContextPure', () {
     const spaceId = 'ch1';
-    const selfId = 'agent-self';
-    const selfName = 'HelperBot';
+    const selfHandle = 'main';
 
     test('returns empty string when all lists empty', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [],
         summaries: [],
@@ -42,8 +42,7 @@ void main() {
     test('includes summaries section', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [],
         summaries: [
@@ -59,8 +58,7 @@ void main() {
     test('multiple summaries', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [],
         summaries: [
@@ -76,8 +74,7 @@ void main() {
     test('includes semantic hits section', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [],
         summaries: [],
@@ -92,8 +89,7 @@ void main() {
     test('includes verbatim window section', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(id: 'v1', senderId: 'user', content: 'Latest message'),
@@ -108,11 +104,15 @@ void main() {
     test('labels self as "you"', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
-          _msg(id: 'v1', senderId: selfId, content: 'I will help'),
+          _msg(
+            id: 'v1',
+            senderId: selfHandle,
+            senderType: SenderType.agent,
+            content: 'I will help',
+          ),
         ],
         summaries: [],
         semanticHits: [],
@@ -123,8 +123,7 @@ void main() {
     test('labels user messages as "user"', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(
@@ -140,32 +139,45 @@ void main() {
       expect(result, contains('[user ·'));
     });
 
-    test('labels other agents by self name', () {
-      final result = buildConversationContextPure(
+    test('reads as its own only the agent rows its conversation wrote; an '
+        "agent row another conversation's id signs is someone else's", () {
+      final parts = buildConversationContextParts(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
-          _msg(
-            id: 'v1',
-            senderId: 'other-agent',
-            senderType: SenderType.agent,
-            content: 'Hi',
-          ),
+          for (final (i, sender) in [
+            selfHandle,
+            'conv-sibling',
+            'run-0b9e3c5e',
+          ].indexed)
+            _msg(
+              id: 'v$i',
+              senderId: sender,
+              senderType: SenderType.agent,
+              content: 'Hi',
+            ),
         ],
         summaries: [],
         semanticHits: [],
       );
-      expect(result, contains('[$selfName ·'));
+      expect('[you ·'.allMatches(parts.text), hasLength(1));
+      expect('[assistant ·'.allMatches(parts.text), hasLength(2));
+      expect(
+        [for (final e in parts.entries) e.provenance],
+        [
+          PromptConversationProvenance.self,
+          PromptConversationProvenance.other,
+          PromptConversationProvenance.other,
+        ],
+      );
     });
 
     test('includes just now for very recent messages', () {
       final now = DateTime.now();
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(id: 'v1', senderId: 'user', content: 'x', createdAt: now),
@@ -179,8 +191,7 @@ void main() {
     test('includes minutes-ago format', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(
@@ -199,8 +210,7 @@ void main() {
     test('includes hours-ago format', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(
@@ -219,8 +229,7 @@ void main() {
     test('includes date-time format for old messages', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(
@@ -239,8 +248,7 @@ void main() {
     test('all three sections appear together', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [_msg(id: 'v1', senderId: 'user', content: 'Recent')],
         summaries: [_msg(id: 's1', senderId: 'user', content: 'Summary')],
@@ -259,8 +267,7 @@ void main() {
     test('trims trailing whitespace from content', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [],
         verbatimWindow: [
           _msg(id: 'v1', senderId: 'user', content: 'Hello   \n  '),
@@ -274,8 +281,7 @@ void main() {
     test('messages list is unused but accepted', () {
       final result = buildConversationContextPure(
         spaceId: spaceId,
-        selfAgentId: selfId,
-        selfAgentName: selfName,
+        readerConversationId: selfHandle,
         messages: [_msg(id: 'm1', senderId: 'user', content: 'raw message')],
         verbatimWindow: [
           _msg(id: 'v1', senderId: 'user', content: 'in window'),

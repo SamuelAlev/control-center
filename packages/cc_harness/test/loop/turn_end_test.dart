@@ -320,7 +320,7 @@ void main() {
         scope: const ToolOutputScope(
           workspaceId: 'ws',
           conversationId: 'conv',
-          agentId: 'agent',
+          runRole: 'agent',
         ),
       );
       // The model's second answer, which ends its turn, waits until the
@@ -595,8 +595,8 @@ void main() {
       await _until(
         () => parentRun.events.any((e) => e is LoopPark && e.parked),
       );
-      // A subagent: its own tools, so its own registry; it ends at its cap
-      // with its command still live.
+      // A second run: its own tools, so its own registry; it ends at its
+      // cap with its command still live.
       final child = _start(
         provider: _Provider([
           _call('k1', 'bash', {'command': 'child server'}),

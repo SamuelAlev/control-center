@@ -393,14 +393,7 @@ void main() {
     });
 
     test('all built-in pipelines are structurally valid (no errors)', () {
-      const ids = BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'arch',
-        engineer: 'eng',
-        librarian: 'lib',
-        ceo: 'ceo',
-      );
-      final seeds = builtInPipelineSeeds(workspaceId: 'w', agentIds: ids);
+      final seeds = builtInPipelineSeeds(workspaceId: 'w');
       for (final seed in seeds) {
         final errors = validator.errors(seed);
         expect(

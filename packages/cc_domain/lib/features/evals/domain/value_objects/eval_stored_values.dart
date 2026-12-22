@@ -95,9 +95,9 @@ enum EvalTrigger {
   );
 }
 
-/// The lifecycle of a versioned agent config (`agent_config_versions.status`).
+/// The lifecycle of a versioned run config (`agent_config_versions.status`).
 enum AgentConfigVersionStatus {
-  /// The config agents run with.
+  /// The config runs on the adapter + model use.
   live,
 
   /// A candidate being evaluated against the live config.

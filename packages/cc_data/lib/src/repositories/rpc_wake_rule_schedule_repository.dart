@@ -22,7 +22,6 @@ WakeRuleView wakeRuleViewFromWire(Map<String, dynamic> w) => WakeRuleView(
   workspaceId: w['workspace_id'] as String,
   spaceId: w['space_id'] as String? ?? '',
   conversationId: w['conversation_id'] as String,
-  agentId: w['agent_id'] as String,
   ownerUserId: w['owner_user_id'] as String?,
   createdByUserId: w['created_by_user_id'] as String?,
   createdByRunId: w['created_by_run_id'] as String?,
@@ -48,6 +47,7 @@ WakeRuleView wakeRuleViewFromWire(Map<String, dynamic> w) => WakeRuleView(
   nextFireAt: wireDateOrNull(w['next_fire_at']),
   nextFires: _instants(w['next_fires']),
   lastFiredAt: wireDateOrNull(w['last_fired_at']),
+  heldSince: wireDateOrNull(w['held_since']),
   runCount: (w['run_count'] as num?)?.toInt() ?? 0,
   maxRuns: (w['max_runs'] as num?)?.toInt(),
   skipCount: (w['skip_count'] as num?)?.toInt() ?? 0,
@@ -195,7 +195,6 @@ class RpcWakeRuleScheduleRepository implements WakeRuleScheduleRepository {
         await _client.call('wakeRules.create', {
           'workspace_id': workspaceId,
           'conversation_id': draft.conversationId,
-          'agent_id': draft.agentId,
           'note': draft.note,
           'when': ?draft.when,
           'hour': ?draft.hour,

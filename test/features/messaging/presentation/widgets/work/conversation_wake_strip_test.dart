@@ -99,34 +99,31 @@ void main() {
     expect(find.text('Resume'), findsNothing);
   });
 
-  testWidgets('origin chips name the agent a reply or message came from', (
-    tester,
-  ) async {
+  testWidgets('origin chips name the child or parent a reply or message came '
+      'from', (tester) async {
     await pump(
       tester,
       wakeList: [
         wakeView(
           id: 'a',
           reason: WakeReason.peerReply,
-          sourceAgentId: 'agent-2',
+          sourceAddress: 'Scout the API',
         ),
         wakeView(
           id: 'b',
           reason: WakeReason.peerMessage,
-          sourceAgentId: 'agent-3',
+          sourceAddress: 'parent',
         ),
         wakeView(id: 'c', reason: WakeReason.schedule),
         wakeView(id: 'd', reason: WakeReason.watch),
         wakeView(id: 'e', reason: WakeReason.limitReset),
-        wakeView(id: 'f', reason: WakeReason.peerReply, sourceAgentId: 'gone'),
       ],
     );
-    expect(find.text('Reply from Ada'), findsOneWidget);
-    expect(find.text('Message from Ben'), findsOneWidget);
+    expect(find.text('Reply from Scout the API'), findsOneWidget);
+    expect(find.text('Message from the parent conversation'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
     expect(find.text('Watch'), findsOneWidget);
     expect(find.text('Limit reset'), findsOneWidget);
-    expect(find.text('Reply'), findsOneWidget);
   });
 
   testWidgets('a wake already due says so; an expiring one says when, and a '
@@ -162,7 +159,10 @@ void main() {
     );
     expect(find.text('Held'), findsNWidgets(2));
     expect(find.text('Held because a person stopped the run.'), findsOneWidget);
-    expect(find.text("Waiting at the provider's usage limit."), findsOneWidget);
+    expect(
+      find.text("Waiting for the provider's usage limit to reset."),
+      findsOneWidget,
+    );
     expect(find.text('Resume'), findsOneWidget);
     expect(find.text('Deliver now'), findsNothing);
     expect(find.text('Cancel wake'), findsNWidgets(2));
@@ -238,8 +238,8 @@ void main() {
       'Handed to the live run.',
     );
     expect(
-      wakeReceiptSentence(t, const WakeWaiting('agent_paused')),
-      'Still waiting. The agent is paused.',
+      wakeReceiptSentence(t, const WakeWaiting('take_over')),
+      'Still waiting. A person has taken over the worktree.',
     );
     expect(
       wakeReceiptSentence(t, const WakeSkipped('budget_blocked')),
@@ -341,9 +341,7 @@ void main() {
   });
 
   testWidgets('only a pause holds cards: no send, even for their writer; '
-      'without a reset it says whose resume sends them', (
-    tester,
-  ) async {
+      'without a reset it says whose resume sends them', (tester) async {
     await pump(
       tester,
       heldCards: [_held('m2', 'limit card', by: 'limit:run-9')],
@@ -498,7 +496,12 @@ void main() {
     expect(find.byType(WakeCard), findsNothing);
     expect(find.textContaining('wake'), findsNothing);
 
-    await pumpChip(wakeList: [wakeView(), wakeView(id: 'wk-2')]);
+    await pumpChip(
+      wakeList: [
+        wakeView(),
+        wakeView(id: 'wk-2'),
+      ],
+    );
     expect(find.text('2 wakes'), findsOneWidget);
 
     await tester.tap(find.text('2 wakes'));

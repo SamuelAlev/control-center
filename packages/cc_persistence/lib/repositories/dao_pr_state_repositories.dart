@@ -136,7 +136,7 @@ class DaoPendingPrReplyRepository implements PendingPrReplyRepository {
   @override
   Future<void> save(
     String workspaceId,
-    String runLogId,
+    String wakeId,
     Map<String, dynamic> reply,
   ) async {
     final db = _dbs.of(workspaceId);
@@ -144,7 +144,7 @@ class DaoPendingPrReplyRepository implements PendingPrReplyRepository {
         .into(db.pendingPrRepliesTable)
         .insertOnConflictUpdate(
           PendingPrRepliesTableCompanion.insert(
-            runLogId: runLogId,
+            wakeId: wakeId,
             replyJson: jsonEncode(reply),
             createdAt: _now(),
           ),
@@ -154,14 +154,14 @@ class DaoPendingPrReplyRepository implements PendingPrReplyRepository {
   @override
   Future<Map<String, dynamic>?> take(
     String workspaceId,
-    String runLogId,
+    String wakeId,
   ) async {
     final db = _dbs.of(workspaceId);
     // `DELETE … RETURNING`: reading and consuming are one statement, so a
     // reply fires once however many completions race for it.
     final rows = await (db.delete(
       db.pendingPrRepliesTable,
-    )..where((t) => t.runLogId.equals(runLogId))).goAndReturn();
+    )..where((t) => t.wakeId.equals(wakeId))).goAndReturn();
     if (rows.isEmpty) {
       return null;
     }

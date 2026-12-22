@@ -2,7 +2,7 @@
 title: Megbeszélések és naptár
 description: Hogyan működik a helyi értekezlet-rögzítés, az átírás és a beszélőcímkézés, hol hagyják el az adatok a gépet, és hogyan marad szinkronban a Google Naptár.
 slug: hu-HU/kezikonyv/fogalmak/megbeszelesek
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Egy **megbeszélés** rögzített, átírt hívás jegyzetekkel, teendőkkel és döntésekkel. Egy **naptáresemény** a Google Naptárból szinkronizált ütemezett időpont. Összekapcsolhatja őket, bár egy munkaterületen belül különálló rekordok maradnak.
@@ -16,6 +16,7 @@ Az összefoglaló megírása a szokásos ügynöki körként fut (`meeting_summa
 :::
 
 - **Kétcsatornás rögzítés:** a mikrofonja (`You`) és a rendszerhang (`Others`) külön rögzül, illesztőprogram nélküli operációs rendszer-API-kon keresztül (Core Audio tapek macOS-en, WASAPI-loopback Windowson, PipeWire/PulseAudio Linuxon). A böngészőben ossza meg a lapot vagy a képernyőt hanggal.
+- **Bemeneti profil:** a **Beállítások → Ön → Hang** menüpont határozza meg, hogyan dolgozza fel a mikrofont a beszéd átírása előtt, a megbeszéléseknél és a diktálásnál egyaránt. A **Hangizoláció** (az alapértelmezett) kiszűri, amit ez a számítógép a mikrofonon keresztül lejátszik, és halkítja a zenét, a videót és a többi hangot a hangja alatt; a **Stúdió** semmilyen feldolgozást nem végez; az **Egyéni** beállítás külön-külön szabályozza a visszhangszűrést és a zajcsökkentést. A televízióból vagy a teremben lévő másik személytől érkező hang, amelyet akkor hall, amikor Ön hallgat, attól még beszéd, és átírható.
 - **Beszédmodellek:** az első indításkor letöltődnek, és a szerver indulásakor töltődnek be (a **Beállítások → Szerver → Hang- és megbeszélésmodellek** menüpontban történő váltás után újra kell indítani): Parakeet TDT 0.6B v3 (alapértelmezett, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), vagy Whisper base.en (~198 MB).
 - **Hangprofilok:** egy beszélő átnevezésekor elmenthető a hangmintája, hogy a munkaterület jövőbeli értekezletein automatikusan felismerhető legyen.
 - **Tárolás:** a nyers hangfelvételek a `<dataDir>/meetings/<meetingId>/` alatt maradnak, automatikus törlés nélkül. Az ügynököknek nincs eszközük az értekezletek közvetlen olvasására; a döntések csak akkor jutnak el hozzájuk, ha bekerülnek a memóriába.
@@ -37,4 +38,4 @@ A naptárfiókok egy munkaterülethez és egy taghoz tartoznak (több Google-fi�
 ## Kapcsolódó fogalmak
 
 - [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
-- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/)

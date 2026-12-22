@@ -218,19 +218,17 @@ void main() {
 
   group('SHMR harmonization (phase 4.6 / feature #11)', () {
     test(
-      'AC: two agents asserting contradictory facts → contradiction flagged',
+      'AC: two contradictory facts on one topic → contradiction flagged',
       () {
         final items = [
           const ShmrItem(
             factId: 'a',
-            agentId: 'agent-1',
             topic: 'deploy target',
             content: 'the deploy target is production',
             confidence: 0.9,
           ),
           const ShmrItem(
             factId: 'b',
-            agentId: 'agent-2',
             topic: 'deploy target',
             content: 'the deploy target is staging environment',
             confidence: 0.9,
@@ -239,22 +237,20 @@ void main() {
         final result = harmonize(items);
         expect(result.contradictions, isNotEmpty);
         final c = result.contradictions.first;
-        expect({c.itemA.agentId, c.itemB.agentId}, {'agent-1', 'agent-2'});
+        expect({c.itemA.factId, c.itemB.factId}, {'a', 'b'});
       },
     );
 
-    test('corroborating facts from two agents emit a belief', () {
+    test('corroborating facts emit a belief', () {
       final items = [
         const ShmrItem(
           factId: 'a',
-          agentId: 'agent-1',
           topic: 'api base',
           content: 'the api base url is https://api.example.com',
           confidence: 0.8,
         ),
         const ShmrItem(
           factId: 'b',
-          agentId: 'agent-2',
           topic: 'api base',
           content: 'the api base url is https://api.example.com',
           confidence: 0.8,
@@ -263,10 +259,7 @@ void main() {
       final result = harmonize(items);
       expect(result.beliefs, isNotEmpty);
       expect(result.beliefs.first.confidence, greaterThan(0.8));
-      expect(
-        result.beliefs.first.provenanceAgentIds,
-        containsAll(['agent-1', 'agent-2']),
-      );
+      expect(result.beliefs.first.provenanceFactIds, containsAll(['a', 'b']));
     });
   });
 

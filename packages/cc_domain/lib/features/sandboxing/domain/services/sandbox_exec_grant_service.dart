@@ -2,13 +2,9 @@ import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/features/sandboxing/domain/entities/sandbox_exec_grant.dart';
 import 'package:cc_domain/features/sandboxing/domain/repositories/sandbox_exec_grant_repository.dart';
 
-/// The run, agent and conversation that need a tree opened, when the caller
-/// knows them ([SandboxExecGrantService.approvedRoots]).
-typedef ExecGrantAsker = ({
-  String? runId,
-  String? agentId,
-  String? conversationId,
-});
+/// The run and conversation that need a tree opened, when the caller knows
+/// them ([SandboxExecGrantService.approvedRoots]).
+typedef ExecGrantAsker = ({String? runId, String? conversationId});
 
 /// One run's exec-grant asks, kept by the session for the run's life.
 ///
@@ -291,7 +287,6 @@ class SandboxExecGrantService {
         spaceId: spaceId ?? '',
         workspaceId: workspaceId,
         conversationId: asker?.conversationId,
-        agentId: asker?.agentId,
         runId: asker?.runId,
         title: title,
         detail: detail,

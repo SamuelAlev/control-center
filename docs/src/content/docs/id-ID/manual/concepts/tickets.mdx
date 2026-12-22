@@ -1,48 +1,48 @@
 ---
-title: Tiket, pipeline, dan orkestrasi
-description: Bagaimana pekerjaan mengalir dari tiket tunggal dan delegasi agen yang terjaga ke pipeline DAG yang dapat diulang dan orkestrasi seluruh tim yang disetujui.
+title: Tiket, pipeline, dan percakapan anak
+description: Bagaimana pekerjaan mengalir dari tiket tunggal yang dimulai dengan AI, melalui percakapan anak yang memecah sebuah tugas, hingga pipeline DAG yang dapat diulang.
 slug: id-ID/panduan-pengguna/konsep/tiket
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center menawarkan tiga cara untuk mengatur pekerjaan, bergantung pada seberapa jelas langkahnya:
 
 | Jika Anda ingin…                                     | Gunakan                                                       |
 | --- | --- |
-| Lacak satu tugas atau serahkan ke satu agen | **Tiket** (dan pesan di sebuah space) |
+| Lacak satu tugas atau serahkan kepada agen | **Tiket** (dan pesan di sebuah space) |
 | Jalankan proses yang sudah Anda kenal, dengan cara yang sama setiap kali | **Pipeline** |
-| Nyatakan tujuan besar dan biarkan tim mengusulkan rencananya | **Orkestrasi** |
+| Nyatakan tujuan besar dan biarkan agen memecahnya dan mengikuti bagian-bagiannya | Mode **Orkestrasi** dan percakapan anak |
 
-## Tiket dan delegasi
+## Tiket dan Mulai dengan AI
 
-Sebuah **tiket** mencatat pekerjaan (judul, status, pemilik, prioritas, tautan, hierarki), bukan eksekusi. Menugaskan tiket kepada agen mencatat kepemilikan tanpa memulai run. (Menugaskan kepada **tim** membangunkan pemimpin, dan pemicu pipeline **Tiket ditugaskan** dapat dimulai secara otomatis.)
+Sebuah **tiket** mencatat pekerjaan (judul, status, pemilik, prioritas, tautan, hierarki), bukan eksekusi. Tiket ditugaskan kepada orang. **Mulai dengan AI** membuka percakapan di space tiket, dengan model default ruang kerja, yang agennya mengerjakan tiket tersebut; tiket menyimpan tautan ke percakapan itu, sehingga memulai lagi akan membukanya. Pemicu pipeline **Tiket ditugaskan** juga dapat memulai pekerjaan secara otomatis.
 
-- **Cermin + lapisan tumpang:** untuk pelacak yang disinkronkan seperti Linear, vendor memiliki *cermin* (judul, deskripsi, prioritas, status, label, URL); Control Center memiliki *lapisan* (penugasan, delegasi, tautan space, induk, proyek, PR yang ditautkan). Penghapusan hanya bersifat lokal, sehingga tiket yang disinkronkan dapat muncul kembali pada sinkronisasi berikutnya.
+- **Cermin + lapisan tumpang:** untuk pelacak yang disinkronkan seperti Linear, vendor memiliki *cermin* (judul, deskripsi, prioritas, status, label, URL); Control Center memiliki *lapisan* (penerima tugas, tautan space dan percakapan, induk, proyek, PR yang ditautkan). Penghapusan hanya bersifat lokal, sehingga tiket yang disinkronkan dapat muncul kembali pada sinkronisasi berikutnya.
 - **Pagar pengaman siklus hidup:** agen harus mengikuti `backlog → open → inProgress → inReview → done` (ditambah `blocked`, `failed`, `cancelled`). Manusia dapat memilih status apa pun dengan bebas, termasuk membuka kembali tiket yang sudah selesai.
-- **Delegasi terjaga:** `delegate_task`, `delegate_ticket`, dan `ask_agent` menjalankan pemeriksaan sisi server: kedalaman rantai maksimum **3**, tanpa siklus, otonomi yang didelegasikan ≤ otonomi pendelegasi, dan amplop anggaran bersama. Saat tiket anak diselesaikan, agen pendelegasi akan bangun kembali.
+- **Memecah pekerjaan:** di dalam percakapan tiket, agen menyerahkan bagian-bagian ke [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/), yang melapor kembali saat selesai. Batas server membatasi kedalaman, jumlah, dan laju pesan.
 
 ## Pipeline (alur kerja yang dapat diulang)
 
 Sebuah **pipeline** adalah graf langkah yang disimpan; sebuah **run** adalah satu eksekusi dengan state bersama, biaya, dan kemampuan dilanjutkan di seluruh restart server.
 
 - **Jenis langkah vs isi:** *jenis* mengatur penjadwalan (setelah semua berhasil, setelah semua selesai, atau pada cabang router); *isi* adalah pekerjaannya (prompt agen, skrip bash, komentar PR, gerbang persetujuan, tujuan).
+- **Agen berada di dalam pipeline:** sebuah node **Agen** memuat instruksi, model dan upaya, serta daftar skill. Langkah yang menjalankan agen menautkan satu atau lebih node Agen, mendefinisikan agennya sendiri, atau keduanya; tidak ada yang mengarah ke luar pipeline.
 - **Ruang & state:** langkah **Open conversation** membuat checkout bersama untuk langkah agen berikutnya (setiap langkah mendapat percakapan bernama sendiri). Langkah meneruskan data melalui kantong state bersama dengan placeholder `{{key}}` dan reducer, bukan saling memanggil secara langsung.
 - **Pemicu:** manual, jadwal, webhook, atau 24 peristiwa domain. Pemicu non-manual berjalan tanpa orang (sehingga mengaktifkannya biasanya memerlukan admin ruang kerja). Delapan dari 14 pipeline bawaan dikirim dalam keadaan nonaktif — **sakelar pipeline, bukan pemicu, yang menyalakannya**.
 - **Bawaan:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup`, dan `skill_analysis` selalu aktif; `workspace_backup` aktif secara default; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest` dikirim dalam keadaan nonaktif.
-- **Cadangan kegagalan:** langkah yang ditangguhkan >24 jam (kecuali persetujuan orkestrasi dan tujuan) serta langkah non-idempoten yang terganggu oleh restart akan gagal alih-alih dijalankan ulang secara membabi buta. Percobaan ulang menggunakan backoff linear atau eksponensial sebelum `continueOnFail` berlaku.
+- **Cadangan kegagalan:** langkah yang ditangguhkan >24 jam (kecuali tujuan) serta langkah non-idempoten yang terganggu oleh restart akan gagal alih-alih dijalankan ulang secara membabi buta. Percobaan ulang menggunakan backoff linear atau eksponensial sebelum `continueOnFail` berlaku.
 
-## Orkestrasi (rencanakan sekali, jalankan secara deterministik)
+## Mode Orkestrasi (memecah, mengikuti, melapor)
 
-Ketika Anda memberi orkestrator (biasanya `ceo`) tujuan besar, ia mengembalikan usulan terstruktur: **tujuan** yang dinyatakan ulang, **peran** (yang sudah ada atau perekrutan baru), **DAG sub-tiket**, **riset/diskusi** opsional, **sintesis**, dan **anggaran**, yang berpangkal pada tiket induk dan space bersama.
+Saat Anda memberi percakapan dalam mode **Orkestrasi** sebuah tujuan besar, agennya tidak mengubah apa pun sendiri: ia memecah pekerjaan menjadi [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/), masing-masing dengan judul dan tugas yang mandiri, mengikuti mereka saat melapor kembali, memeriksa hasilnya, dan melaporkan kepada Anda. Anak-anaknya mengubah seperti biasa, pada checkout yang sama. Apa yang boleh dimulainya dibatasi oleh batas yang sama dengan percakapan anak mana pun, oleh pagar pengaman Anda (memulai run dapat meminta persetujuan), dan oleh anggaran ruang kerja.
 
-- **Agen merencanakan, manusia menyetujui:** tidak ada alat agen untuk menyetujui rencana. Setelah disetujui di Plan Studio, fungsi deterministik mengubahnya menjadi pipeline sungguhan (nol panggilan LLM), merekrut peran baru ke dalam **tim**, menempatkan tiket induk di bawah **proyek**, dan memulai run yang bertindak atas nama Anda.
-- **Plafon anggaran:** sebelum setiap langkah baru, server memeriksa pengeluaran terhadap anggaran. Saat mencapai batas, run ditahan (langkah yang sedang berjalan diselesaikan) sampai peminta mengklik **Naikkan batas**.
+Untuk proses yang Anda jalankan dengan cara yang sama setiap kali, simpan sebagai pipeline saja. Sebuah run pipeline dapat membawa **batas biaya**: pada batas itu run ditahan (langkah yang sedang berjalan diselesaikan) sampai peminta atau admin ruang kerja mengklik **Naikkan batas**.
 
 ## Panduan terkait
 
 - [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 - [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
-- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 
 ## Konsep terkait
 

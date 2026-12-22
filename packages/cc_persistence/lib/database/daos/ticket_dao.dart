@@ -80,22 +80,24 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
   /// become roots (`ON DELETE SET NULL` on `parent_ticket_id`). Scoping by
   /// `workspaceId` means a ticket from another workspace is simply not
   /// matched. Returns the number of rows deleted.
-  Future<int> deleteTicket(String id, String workspaceId) =>
-      transaction(() async {
-        final deleted = await (delete(ticketsTable)
-              ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
-            .go();
-        if (deleted > 0) {
-          await (delete(rebacTuplesTable)..where(
-                (t) =>
-                    t.workspaceId.equals(workspaceId) &
-                    t.objectType.equals('ticket') &
-                    t.objectId.equals(id),
-              ))
-              .go();
-        }
-        return deleted;
-      });
+  Future<int> deleteTicket(
+    String id,
+    String workspaceId,
+  ) => transaction(() async {
+    final deleted = await (delete(
+      ticketsTable,
+    )..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId))).go();
+    if (deleted > 0) {
+      await (delete(rebacTuplesTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.objectType.equals('ticket') &
+                t.objectId.equals(id),
+          ))
+          .go();
+    }
+    return deleted;
+  });
 
   /// The rows of ticket [id] and of every ticket below it in the parent
   /// tree, scoped to [workspaceId] (an empty list when [id] is not a ticket
@@ -121,9 +123,7 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
     final rows = await subtreeOf(id, workspaceId);
     if (rows.isNotEmpty) {
       final ids = [for (final r in rows) r.id];
-      await (delete(
-        ticketsTable,
-      )..where((t) => t.id.isIn(ids))).go();
+      await (delete(ticketsTable)..where((t) => t.id.isIn(ids))).go();
       await (delete(rebacTuplesTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
@@ -152,12 +152,15 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
           ))
           .getSingleOrNull();
 
-  /// Tickets assigned to an agent, scoped to [workspaceId].
-  Future<List<TicketsTableData>> forAgent(String workspaceId, String agentId) =>
+  /// Tickets assigned to the person [userId], scoped to [workspaceId].
+  Future<List<TicketsTableData>> forAssignee(
+    String workspaceId,
+    String userId,
+  ) =>
       (select(ticketsTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
-                t.assignedAgentId.equals(agentId),
+                t.assignedUserId.equals(userId),
           ))
           .get();
 
@@ -182,14 +185,12 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
           .watch();
 
-  /// The ids of the tickets of [workspaceId] that [delegatedByAgentId]
-  /// delegated from [conversationId] and that are not finished yet (status
-  /// not in [terminalStatuses]): work the agent is owed in that
-  /// conversation, sorted.
+  /// The ids of the tickets of [workspaceId] delegated from
+  /// [conversationId] that are not finished yet (status not in
+  /// [terminalStatuses]): work that conversation is owed, sorted.
   Future<List<String>> openDelegatedFrom(
     String workspaceId, {
     required String conversationId,
-    required String delegatedByAgentId,
     required List<String> terminalStatuses,
   }) async {
     final rows =
@@ -200,7 +201,6 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
                     ticketsTable.delegatedFromConversationId.equals(
                       conversationId,
                     ) &
-                    ticketsTable.delegatedByAgentId.equals(delegatedByAgentId) &
                     ticketsTable.status.isNotIn(terminalStatuses),
               )
               ..orderBy([OrderingTerm.asc(ticketsTable.id)]))
@@ -221,16 +221,17 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
           .watch();
 
-  /// Watches tickets assigned to an agent, scoped to [workspaceId].
+  /// Watches tickets assigned to the person [userId], scoped to
+  /// [workspaceId].
   Stream<List<TicketsTableData>> watchByAssignee(
     String workspaceId,
-    String agentId,
+    String userId,
   ) =>
       (select(ticketsTable)
             ..where(
               (t) =>
                   t.workspaceId.equals(workspaceId) &
-                  t.assignedAgentId.equals(agentId),
+                  t.assignedUserId.equals(userId),
             )
             ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
           .watch();
@@ -258,20 +259,17 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
         if (existing != null) {
           return;
         }
-        await into(rebacTuplesTable).insert(
-          c,
-          mode: InsertMode.insertOrIgnore,
-        );
+        await into(rebacTuplesTable).insert(c, mode: InsertMode.insertOrIgnore);
       });
 
-  /// Removes a collaborator (agent or user) from a ticket.
-  Future<void> removeCollaborator(String ticketId, String principalId) =>
+  /// Removes a collaborator from a ticket.
+  Future<void> removeCollaborator(String ticketId, String userId) =>
       (delete(rebacTuplesTable)..where(
             (t) =>
                 t.objectType.equals('ticket') &
                 t.objectId.equals(ticketId) &
-                t.subjectType.isIn(const ['user', 'agent']) &
-                t.subjectId.equals(principalId) &
+                t.subjectType.equals('user') &
+                t.subjectId.equals(userId) &
                 t.subjectRelation.equals('') &
                 t.relation.isIn(_collaboratorRelations),
           ))
@@ -284,7 +282,7 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
               (t) =>
                   t.objectType.equals('ticket') &
                   t.objectId.equals(ticketId) &
-                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectType.equals('user') &
                   t.subjectRelation.equals('') &
                   t.relation.isIn(_collaboratorRelations),
             )
@@ -301,7 +299,7 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
               (t) =>
                   t.objectType.equals('ticket') &
                   t.objectId.equals(ticketId) &
-                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectType.equals('user') &
                   t.subjectRelation.equals('') &
                   t.relation.isIn(_collaboratorRelations),
             )

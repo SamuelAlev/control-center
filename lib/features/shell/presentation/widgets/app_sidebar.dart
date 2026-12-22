@@ -208,10 +208,10 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
             ),
             // No "Plans", "Goals", "Schedules" or "Improvements" destinations
             // in the global sidebar: plans and goals live inside the
-            // space/conversation that owns them (open as editor tabs via
-            // `openPlanStudio` / `openGoal`), schedules live under Settings →
+            // conversation that owns them (open as editor tabs via
+            // `openPlanTab` / `openGoal`), schedules live under Settings →
             // Workspace → Schedules, and improvements under Settings →
-            // Workspace → Memory. The `/plans` hub stays a routable deep link.
+            // Workspace → Memory.
           ],
         ),
         // The divider carries its own [AppSpacing.xs] vertical air; with the

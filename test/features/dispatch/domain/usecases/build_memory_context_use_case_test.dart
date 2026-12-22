@@ -52,9 +52,9 @@ class _FakeWorkingMemoryRepo implements AgentWorkingMemoryRepository {
   bool throwOnLoad = false;
 
   @override
-  Future<AgentWorkingMemory?> getByAgent(
+  Future<AgentWorkingMemory?> getByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async {
     if (throwOnLoad) {
       throw Exception('working memory load failed');
@@ -63,9 +63,9 @@ class _FakeWorkingMemoryRepo implements AgentWorkingMemoryRepository {
   }
 
   @override
-  Stream<AgentWorkingMemory?> watchByAgent(
+  Stream<AgentWorkingMemory?> watchByConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) => Stream.value(memory);
 
   @override
@@ -93,7 +93,7 @@ MemoryPolicy _policy(
 AgentWorkingMemory _wm(String content) => AgentWorkingMemory(
   id: 'wm1',
   workspaceId: 'ws1',
-  agentId: 'agent1',
+  conversationId: 'conv1',
   content: content,
   updatedAt: DateTime(2025),
 );
@@ -110,7 +110,7 @@ void main() {
 
         final result = await useCase.execute(
           workspaceId: 'ws1',
-          agentId: 'agent1',
+          conversationId: 'conv1',
         );
         expect(result, '');
       },
@@ -126,7 +126,7 @@ void main() {
 
         final result = await useCase.execute(
           workspaceId: 'ws1',
-          agentId: 'agent1',
+          conversationId: 'conv1',
         );
         expect(result, '');
       },
@@ -140,7 +140,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, '');
     });
@@ -156,7 +156,7 @@ void main() {
 
         final result = await useCase.execute(
           workspaceId: 'ws1',
-          agentId: 'agent1',
+          conversationId: 'conv1',
         );
         expect(result, '');
       },
@@ -175,7 +175,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, contains('Active Policies'));
       expect(result, contains('[security] Never share API keys'));
@@ -197,7 +197,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, contains('Rule for ws1'));
       expect(result, isNot(contains('Rule for ws2')));
@@ -211,7 +211,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, '');
     });
@@ -225,7 +225,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, contains('My Notes'));
       expect(result, contains('Remember my name: Alice'));
@@ -243,7 +243,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, contains('Active Policies'));
       expect(result, contains('[general] Be concise'));
@@ -262,7 +262,7 @@ void main() {
 
         final result = await useCase.execute(
           workspaceId: 'ws1',
-          agentId: 'agent1',
+          conversationId: 'conv1',
         );
         expect(result, isNot(contains('Active Policies')));
         expect(result, contains('Important note'));
@@ -281,7 +281,7 @@ void main() {
 
         final result = await useCase.execute(
           workspaceId: 'ws1',
-          agentId: 'agent1',
+          conversationId: 'conv1',
         );
         expect(result, contains('Active Policies'));
         expect(result, contains('Be polite'));
@@ -297,7 +297,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, '');
     });
@@ -312,7 +312,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, contains('search_memory'));
     });
@@ -327,9 +327,27 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: 'ws1',
-        agentId: 'agent1',
+        conversationId: 'conv1',
       );
       expect(result, startsWith('## Agent Memory'));
+    });
+
+    test('injects no durable facts without a fact store (search_memory pulls '
+        'them on demand)', () async {
+      final useCase = BuildMemoryContextUseCase(
+        policyRepository: _FakePolicyRepo(),
+        workingMemoryRepository: _FakeWorkingMemoryRepo()..memory = _wm('note'),
+      );
+
+      final result = await useCase.execute(
+        workspaceId: 'ws1',
+        conversationId: 'conv1',
+        taskDescription: 'JWT',
+      );
+
+      expect(result, isNot(contains('Relevant facts')));
+      expect(result, isNot(contains('Recent facts')));
+      expect(result, contains('search_memory'));
     });
   });
 }

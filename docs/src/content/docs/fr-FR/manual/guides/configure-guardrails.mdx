@@ -2,7 +2,7 @@
 title: Garde-fous et politiques de bac à sable
 description: Définissez des règles Autoriser, Demander d’abord ou Refuser pour les actions des agents, appliquez des modèles de politique, testez les règles et vérifiez le cloisonnement du système d’exploitation sur votre serveur.
 slug: fr-FR/manuel/guides/configurer-garde-fous
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center applique deux couches indépendantes : les **garde-fous** (règles Autoriser / Demander d’abord / Refuser, vérifiées côté serveur à chaque appel d’outil) et le **bac à sable du système d’exploitation** (Seatbelt sous macOS, bubblewrap sous Linux et WSL2), configuré au démarrage du serveur.
@@ -11,16 +11,20 @@ Control Center applique deux couches indépendantes : les **garde-fous** (règle
 
 Nécessite le rôle `admin`. Ouvrez **Paramètres → Espace de travail → Autorisations des agents** :
 
-1. Choisissez une portée : **Espace de travail**, **Agent** ou **Espace**. Les portées les plus étroites l’emportent (**Espace > Agent > Espace de travail > Préréglage de mode > Par défaut**).
+1. Choisissez une portée : **Espace de travail** ou **Espace**. Les portées les plus étroites l’emportent (**Espace > Espace de travail > Préréglage de mode > Par défaut**).
 2. Réglez chaque action sur **Autoriser**, **Demander d’abord** ou **Refuser** (cliquez sur **Revenir à la valeur héritée** pour supprimer une exception). Les invites **Demander d’abord** restées sans réponse sont refusées automatiquement.
    - *Demande toujours :* **Supprimer espaces, pipelines et exécutions** et **Modifier pipelines, déclencheurs et planifications** ne proposent jamais **Autoriser**.
 3. **Modèles :** sous **Modèles de politique**, appliquez **Stricte**, **Équilibrée** ou **Permissive** (toutes refusent les push vers `main`, `master`, `release/*` et `production`). Utilisez **Copier la politique** / **Coller la politique** pour copier d’un espace de travail à l’autre.
-4. **Sonde « et si ? » :** testez une action et une commande facultative (par ex. `git push origin main`), un agent, un espace et un mode pour voir la décision exacte et la règle gagnante.
+4. **Sonde « et si ? » :** testez une action et une commande facultative (par ex. `git push origin main`), un espace et un mode pour voir la décision exacte et la règle gagnante.
 
 ### Approbations permanentes et réglage d’autonomie
 
 - **Approbations permanentes (`Approve for 8 hours`) :** limitées à l’espace et à la cible (par ex. branches `feature/**`). Consultez-les sur la ligne de l’action sous **Autorisations des agents → Espace** et utilisez **Révoquer** pour les retirer. Elles ne remplacent jamais un **Refuser**.
-- **Réglage d’autonomie :** dans les **Gérer les participants** d’un espace, réglez chaque agent sur **Par défaut** (= Agir avec approbation), **Proposer uniquement** (refuse les actions soumises à contrôle), **Agir avec approbation** ou **Agir librement** (ignore les invites par défaut ; les règles explicites **Demander d’abord** demandent toujours).
+- **Réglage d’autonomie :** dans les **Gérer les participants** d’un espace, réglez les agents de l’espace sur **Par défaut** (= Agir avec approbation), **Proposer uniquement** (refuse les actions soumises à contrôle), **Agir avec approbation** ou **Agir librement** (ignore les invites par défaut ; les règles explicites **Demander d'abord** demandent toujours).
+
+### Sous-conversations
+
+Démarrer une [sous-conversation](/fr-FR/manuel/guides/agents-en-parallele/) (`spawn_agent`) relève de l’action **Démarrer des exécutions dans d'autres espaces et pipelines** (`runStart`) : par défaut, la personne au nom de laquelle agit l’exécution est interrogée avant chacune. Une exécution qui n’agit pour personne (automatisation de pipeline, revue de pull request par un bot) ne peut pas démarrer de sous-conversations. Pour que les agents les démarrent sans demander, réglez cette action sur **Autoriser** pour l’espace de travail ou pour un espace. En mode **Orchestration**, démarrer et suivre les sous-conversations fait partie du travail du mode, et n’est pas soumis à cette demande.
 
 *Remarque :* **Accéder au réseau** est vérifié au démarrage de l’exécution ; **Refuser** désactive le réseau du bac à sable. Les lectures de fichiers de Claude Code contournent les hooks (limitées uniquement par le bac à sable du système d’exploitation).
 
@@ -47,7 +51,7 @@ Sous macOS, l’exécution de binaires depuis des dossiers du répertoire person
 
 ## Guides connexes
 
-- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-FR/manuel/guides/agents-en-parallele/)
 - [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
 - [Auto-héberger un serveur et des travailleurs de flotte](/fr-FR/manuel/guides/executer-serveur-sans-interface/)
 

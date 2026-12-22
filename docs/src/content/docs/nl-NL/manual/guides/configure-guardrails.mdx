@@ -2,7 +2,7 @@
 title: Guardrails en sandboxbeleid
 description: Stel regels voor toestaan, eerst vragen of weigeren in voor agentacties, pas beleidssjablonen toe, test regels en controleer de OS-sandbox op je server.
 slug: nl-NL/handleiding/gidsen/beveiligingen-configureren
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center past twee onafhankelijke lagen af: **guardrails** (regels voor toestaan, eerst vragen en weigeren, die bij elke toolaanroep op de server worden gecontroleerd) en de **OS-sandbox** (Seatbelt op macOS, bubblewrap op Linux/WSL2) die bij het opstarten van de server wordt ingesteld.
@@ -11,16 +11,20 @@ Control Center past twee onafhankelijke lagen af: **guardrails** (regels voor to
 
 Vereist de rol `admin`. Open **Instellingen → Werkruimte → Agentmachtigingen**:
 
-1. Kies een bereik: **Werkruimte**, **Agent** of **Ruimte**. Smallere bereiken winnen (**Ruimte > Agent > Werkruimte > Modusvoorinstelling > Standaard**).
+1. Kies een bereik: **Werkruimte** of **Ruimte**. Smallere bereiken winnen (**Ruimte > Werkruimte > Modus-preset > Standaard**).
 2. Stel elke actie in op **Toestaan**, **Eerst vragen** of **Weigeren** (klik op **Terug naar overgenomen waarde** om een overschrijving te verwijderen). Onbeantwoorde prompts van **Eerst vragen** worden automatisch geweigerd.
    - *Vraagt altijd:* **Ruimtes, pipelines en runs verwijderen** en **Pipelines, triggers en schema's wijzigen** bieden nooit **Toestaan** aan.
 3. **Sjablonen:** pas onder **Beleidssjablonen** **Strikt**, **Gebalanceerd** of **Ruim** toe (alle regels weigeren pushes naar `main`, `master`, `release/*` en `production`). Gebruik **Beleid kopiëren** / **Beleid plakken** om te kopiëren tussen werkruimten.
-4. **Wat-als-probe:** test een actie + optioneel commando (bijv. `git push origin main`), agent, ruimte en modus om de exacte beslissing en winnende regel te zien.
+4. **Wat-als-probe:** test een actie + optioneel commando (bijv. `git push origin main`), ruimte en modus om de exacte beslissing en winnende regel te zien.
 
 ### Vaste goedkeuringen en de autonomieknop
 
 - **Vaste goedkeuringen (`Approve for 8 hours`):** gelden voor de ruimte en het doel (bijv. `feature/**`-branches). Bekijk ze of trek ze in met **Intrekken** onder de rij van de actie bij **Agentmachtigingen → Ruimte**. Ze overschrijven nooit een **Weigeren**.
-- **Autonomieknop:** stel in de **Deelnemers beheren** van een ruimte voor elke agent **Standaard** (= Handelen met goedkeuring), **Alleen voorstellen** (weigert acties die goedkeuring vereisen), **Handelen met goedkeuring** of **Vrij handelen** (slaat standaardprompts over; expliciete regels voor **Eerst vragen** vragen nog steeds).
+- **Autonomieknop:** stel in de **Deelnemers beheren** van een ruimte voor de agents van de ruimte **Standaard** (= Handelen met goedkeuring), **Alleen voorstellen** (weigert acties die goedkeuring vereisen), **Handelen met goedkeuring** of **Vrij handelen** (slaat standaardprompts over; expliciete regels voor **Eerst vragen** vragen nog steeds).
+
+### Subgesprekken
+
+Een [subgesprek](/nl-NL/handleiding/gidsen/parallelle-agenten/) starten (`spawn_agent`) is de actie **Runs starten in andere ruimtes en pipelines** (`runStart`), dus standaard wordt de persoon voor wie de run handelt vóór elke start gevraagd. Een run die voor niemand handelt (pipeline-automatisering, een review van een pull request door een bot) kan geen subgesprekken starten. Om agents ze zonder vragen te laten starten, stel je die actie in op **Toestaan** voor de werkruimte of een ruimte. In **Orkestratie**-modus is het starten en volgen van subgesprekken het eigen werk van de modus en wordt daar niet naar gevraagd.
 
 *Let op:* **Toegang tot het netwerk** wordt bij het starten van een run gecontroleerd — **Weigeren** schakelt het sandboxnetwerk uit. Bestandslezingen van Claude Code omzeilen hooks (alleen begrensd door de OS-sandbox).
 
@@ -47,7 +51,7 @@ Op macOS vraagt het uitvoeren van binaries uit mappen in de thuismap buiten tool
 
 ## Gerelateerde gidsen
 
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 - [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 - [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
 

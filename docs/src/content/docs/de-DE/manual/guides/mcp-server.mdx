@@ -2,7 +2,7 @@
 title: MCP-Clients und -Server verbinden
 description: Stelle die Werkzeuge von Control Center per MCP externen Editoren und CLIs bereit und binde externe MCP-Server für den Arbeitsbereich oder persönliche MCP-Server in deine Agenten ein.
 slug: de-DE/handbuch/anleitungen/mcp-server
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center arbeitet auf **beiden Seiten** von MCP: Es stellt seine eigene Werkzeug-Registry externen Clients (etwa Claude Code oder Editoren) bereit und verbindet sich mit MCP-Servern von Drittanbietern, damit deine Agenten deren Werkzeuge nutzen können.
@@ -48,6 +48,7 @@ Werkzeuge verbundener Server erscheinen sowohl für das integrierte Harness als 
    - **HTTP / SSE:** URL und geheime Header (öffentliche URLs funktionieren sofort; `localhost`/private IPs erfordern die Freigabe durch den **Server-Eigentümer**). Persönliche Server von Mitgliedern akzeptieren nur URLs, außer du bist Server-Eigentümer.
 2. Speichere und prüfe, ob der Eintrag **Verbunden** mit einer Werkzeuganzahl anzeigt. Geheimnisse sind nur schreibbar und werden nie wieder angezeigt.
 3. **OAuth-Anmeldung:** Wenn ein URL-Server **Autorisierung erforderlich** anzeigt, klicke auf **Anmelden**, bestätige im Browser und füge den zurückgegebenen Code ein. (Admins melden sich bei Arbeitsbereichs-Servern für alle Läufe an; persönliche Anmeldungen decken nur deine Läufe ab.)
+4. **OAuth-Client (nur wenn die Anmeldung abgelehnt wird):** Manche Server melden nur Clients an, die vorab bei ihnen registriert wurden. Registriere eine OAuth-Anwendung beim Anbieter, erlaube die **Redirect-URI**, die der Editor anzeigt, und bearbeite dann den Server. Trage unter **Erweitert** die **Client-ID** ein (und das **Client-Secret**, falls der Anbieter eines ausgestellt hat). Das Secret ist nur schreibbar: Es lässt sich eingeben, wird aber nie wieder angezeigt. Den Client zu ändern meldet den Server ab.
 
 ## Verwandte Anleitungen
 

@@ -12,7 +12,7 @@ class AgentWorkingMemoryMapper {
     return AgentWorkingMemory(
       id: row.id,
       workspaceId: row.workspaceId,
-      agentId: row.agentId,
+      conversationId: row.conversationId,
       content: row.content,
       updatedAt: row.updatedAt,
     );

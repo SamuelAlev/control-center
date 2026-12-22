@@ -20,9 +20,9 @@ export const manualSearchTitles: Readonly<Record<string, string>> = {
   'manual/install': 'Install Control Center on macOS, Windows or Linux',
 
   'manual/guides/run-headless-server': 'Run AI coding agents on a self-hosted headless server',
-  'manual/guides/parallel-agents': 'Run AI coding agents in parallel without collisions',
-  'manual/guides/create-agent': 'Create and configure an AI coding agent',
-  'manual/guides/manage-tickets': 'Manage and delegate tickets to AI coding agents',
+  'manual/guides/parallel-agents': 'Run AI coding agents in parallel with child conversations',
+  'manual/guides/choose-a-model': 'Choose the model and reasoning effort for AI agents',
+  'manual/guides/manage-tickets': 'Manage tickets and start them with an AI coding agent',
   'manual/guides/pursue-a-goal': 'Give an AI agent a long-running goal',
   'manual/guides/schedules-and-wakes': 'Schedule AI agents and wake them on events',
   'manual/guides/debug-a-failing-test': 'Debug a failing test with an AI agent and a real debugger',

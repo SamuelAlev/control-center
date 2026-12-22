@@ -1,6 +1,55 @@
 part of 'space_screen.dart';
 
 extension _SpaceComposer on _SpaceScreenState {
+  /// The composer's model chip; a failed write of the choice shows where a
+  /// failed send does. While no provider is connected, or the model list
+  /// could not be read, the notice above it says so.
+  Widget _runSettingsChip(bool writable) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      RunProviderNoticeSlot(workspaceId: _scope.workspaceId),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConversationRunSettingsChip(
+          settingsKey: _scope,
+          enabled: writable && !_sending,
+          draft: _draft,
+        ),
+      ),
+    ],
+  );
+
+  /// False once the server said no model can run here: the send button is
+  /// off and the draft stays.
+  bool get _providersReady => watchRunProvidersReady(ref, _scope.workspaceId);
+
+  /// Whether a send of [text] can start a run: the conversation's model, the
+  /// person's last pick or the workspace default. With none, the model sheet
+  /// opens instead and the draft stays. A slash command, or settings still
+  /// loading, go to the server, which refuses with the same kind.
+  bool _runSettingsReady(String text) {
+    final settings = ref.read(phoneConversationRunSettingsProvider(_scope));
+    if (text.startsWith('/') ||
+        !settings.loaded ||
+        settings.effective != null) {
+      return true;
+    }
+    _askForRunSettings(refusal: null).ignore();
+    return false;
+  }
+
+  /// Opens the model sheet ([pickRunSettingsForDraft]); after a [refusal]
+  /// it does not offer the workspace default when that is what was refused.
+  Future<void> _askForRunSettings({required Object? refusal}) =>
+      pickRunSettingsForDraft(
+        context: context,
+        ref: ref,
+        key: _scope,
+        draft: _draft,
+        refusal: refusal,
+      );
+
   /// The draft's failure in words: a steering refusal by its kind, any
   /// other failure as it is. The draft stays for a retry.
   String? _draftErrorText() {
@@ -107,11 +156,20 @@ extension _SpaceComposer on _SpaceScreenState {
       draft.changed();
       return;
     }
+    final active =
+        (ref.read(activeRunLogsProvider(scope.conversationId)).value ??
+                const <AgentRunLogDto>[])
+            .any(
+              (run) =>
+                  const ['pending', 'running', 'paused'].contains(run.status),
+            );
+    if (!active && !_runSettingsReady(text)) return;
     final analytics = ref.read(analyticsProvider);
     draft.sending = true;
     draft.error = null;
     _attachError = null;
     draft.changed();
+    Object? refusal;
     try {
       final stored = [for (final file in draft.attachments) file.stored!];
       final refs = stored.map((file) => '@[file:${file.name}]').join(' ');
@@ -124,12 +182,6 @@ extension _SpaceComposer on _SpaceScreenState {
         '$content\u0000${stored.map((file) => file.fileId).join(',')}',
       );
       final dispatch = RemoteMessagingDispatch(client);
-      final running =
-          ref.read(activeRunLogsProvider(scope.conversationId)).value ??
-          const [];
-      final active = running.any(
-        (run) => const ['pending', 'running', 'paused'].contains(run.status),
-      );
       final queued = draft.queueForIntent(active)
           ? await dispatch.enqueueSteering(
               workspaceId: scope.workspaceId,
@@ -141,6 +193,11 @@ extension _SpaceComposer on _SpaceScreenState {
             )
           : null;
       if (queued == null) {
+        // The person's last pick is written to the conversation first, so
+        // the run starts on what the chip showed.
+        await ref
+            .read(phoneConversationRunSettingsProvider(scope).notifier)
+            .commitPending();
         await dispatch.sendAndDispatch(
           scope.workspaceId,
           scope.spaceId,
@@ -164,18 +221,21 @@ extension _SpaceComposer on _SpaceScreenState {
               : AnalyticsEvents.messageDeliverySteer,
           charCount: text.length,
           attachmentCount: stored.length,
-          agentMentionCount: 0,
-          otherMentionCount: 0,
+          mentionCount: 0,
         ),
       );
       draft.sent();
     } catch (error) {
-      // Text, successful uploads and the logical action key survive a failure.
-      // A user retry reuses the server's write ledger rather than duplicating.
+      // Text, uploads and the action key survive; a retry reuses the server's
+      // write ledger. Every refusal is said, so a send refused again after a
+      // pick never just reopens the sheet. With no model, or one the
+      // workspace cannot run, the person also picks one.
       draft.error = error;
+      if (isRunSettingsRefusal(error)) refusal = error;
     } finally {
       draft.sending = false;
       draft.changed();
     }
+    if (refusal != null && mounted) await _askForRunSettings(refusal: refusal);
   }
 }

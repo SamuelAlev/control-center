@@ -29,7 +29,7 @@ void main() {
 
       final required = schema['required'] as List<dynamic>;
       expect(required, contains('workspace_id'));
-      expect(required, contains('agent_id'));
+      expect(required, isNot(contains('caller_conversation_id')));
 
       final properties = schema['properties'] as Map<String, dynamic>;
       expect(properties.containsKey('workspace_id'), isTrue);
@@ -37,64 +37,81 @@ void main() {
         (properties['workspace_id'] as Map<String, dynamic>)['type'],
         'string',
       );
-      expect(properties.containsKey('agent_id'), isTrue);
+      expect(properties.containsKey('caller_conversation_id'), isTrue);
       expect(
-        (properties['agent_id'] as Map<String, dynamic>)['type'],
+        (properties['caller_conversation_id'] as Map<String, dynamic>)['type'],
         'string',
       );
     });
 
     test('returns error for missing workspace_id', () async {
-      final result = await tool.run({'agent_id': 'a-1'});
+      final result = await tool.run({
+        'caller_conversation_id': 'a-1',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error for missing agent_id', () async {
+    test('returns error for missing conversation', () async {
       final result = await tool.run({'workspace_id': 'ws-1'});
       expect(result.isError, isTrue);
     });
 
     test('returns error when workspace_id is int', () async {
-      final result = await tool.run({'workspace_id': 42, 'agent_id': 'a-1'});
+      final result = await tool.run({
+        'workspace_id': 42,
+        'caller_conversation_id': 'a-1',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error when agent_id is int', () async {
-      final result = await tool.run({'workspace_id': 'ws-1', 'agent_id': 7});
+    test('returns error when conversation is int', () async {
+      final result = await tool.run({
+        'workspace_id': 'ws-1',
+        'caller_conversation_id': 7,
+      });
       expect(result.isError, isTrue);
     });
 
     test('returns error when workspace_id is double', () async {
-      final result = await tool.run({'workspace_id': 3.14, 'agent_id': 'a-1'});
+      final result = await tool.run({
+        'workspace_id': 3.14,
+        'caller_conversation_id': 'a-1',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error when agent_id is bool', () async {
+    test('returns error when conversation is bool', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': false,
+        'caller_conversation_id': false,
       });
       expect(result.isError, isTrue);
     });
 
     test('returns error when workspace_id is null', () async {
-      final result = await tool.run({'workspace_id': null, 'agent_id': 'a-1'});
+      final result = await tool.run({
+        'workspace_id': null,
+        'caller_conversation_id': 'a-1',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error when agent_id is null', () async {
-      final result = await tool.run({'workspace_id': 'ws-1', 'agent_id': null});
+    test('returns error when conversation is null', () async {
+      final result = await tool.run({
+        'workspace_id': 'ws-1',
+        'caller_conversation_id': null,
+      });
       expect(result.isError, isTrue);
     });
 
     test('returns null content when no memory found', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isFalse);
       expect(result.content.first.text, contains('"content":null'));
-      expect(result.content.first.text, contains('No working memory found'));
+      expect(result.content.first.text, contains('No working notes'));
     });
 
     test('returns content when memory exists', () async {
@@ -103,7 +120,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-1',
           workspaceId: 'ws-1',
-          agentId: 'a-1',
+          conversationId: 'a-1',
           content: '# My notes\nSome markdown',
           updatedAt: now,
         ),
@@ -111,7 +128,7 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isFalse);
       expect(
@@ -126,7 +143,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-1',
           workspaceId: 'ws-2',
-          agentId: 'a-1',
+          conversationId: 'a-1',
           content: 'secret',
           updatedAt: DateTime(2026),
         ),
@@ -134,18 +151,18 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isFalse);
       expect(result.content.first.text, contains('"content":null'));
     });
 
-    test('returns null for different agent_id', () async {
+    test('returns null for different conversation', () async {
       fakeRepo.seed([
         AgentWorkingMemory(
           id: 'mem-1',
           workspaceId: 'ws-1',
-          agentId: 'a-2',
+          conversationId: 'a-2',
           content: 'other agent notes',
           updatedAt: DateTime(2026),
         ),
@@ -153,7 +170,7 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isFalse);
       expect(result.content.first.text, contains('"content":null'));
@@ -162,40 +179,37 @@ void main() {
     test(
       'empty string workspace_id is valid and returns null content',
       () async {
-        final result = await tool.run({'workspace_id': '', 'agent_id': 'a-1'});
+        final result = await tool.run({
+          'workspace_id': '',
+          'caller_conversation_id': 'a-1',
+        });
         expect(result.isError, isFalse);
         expect(result.content.first.text, contains('"content":null'));
-        expect(result.content.first.text, contains('No working memory found'));
+        expect(result.content.first.text, contains('No working notes'));
       },
     );
 
-    test('empty string agent_id is valid and returns null content', () async {
-      final result = await tool.run({'workspace_id': 'ws-1', 'agent_id': ''});
-      expect(result.isError, isFalse);
-      expect(result.content.first.text, contains('"content":null'));
-      expect(result.content.first.text, contains('No working memory found'));
-    });
-
-    test('both empty strings returns null content', () async {
-      final result = await tool.run({'workspace_id': '', 'agent_id': ''});
-      expect(result.isError, isFalse);
-      expect(result.content.first.text, contains('"content":null'));
-      expect(result.content.first.text, contains('No working memory found'));
+    test('an empty caller conversation is refused', () async {
+      final result = await tool.run({
+        'workspace_id': 'ws-1',
+        'caller_conversation_id': '',
+      });
+      expect(result.isError, isTrue);
     });
 
     test('null-content response has all expected fields', () async {
       final result = await tool.run({
         'workspace_id': 'ws-42',
-        'agent_id': 'a-99',
+        'caller_conversation_id': 'a-99',
       });
       expect(result.isError, isFalse);
 
       final json =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(json['workspace_id'], 'ws-42');
-      expect(json['agent_id'], 'a-99');
+      expect(json['conversation_id'], 'a-99');
       expect(json['content'], isNull);
-      expect(json['message'], 'No working memory found for this agent.');
+      expect(json['message'], 'No working notes in this conversation yet.');
     });
 
     test('content response has all expected fields', () async {
@@ -204,7 +218,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-full',
           workspaceId: 'ws-X',
-          agentId: 'a-Y',
+          conversationId: 'a-Y',
           content: '**bold** notes',
           updatedAt: now,
         ),
@@ -212,14 +226,14 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-X',
-        'agent_id': 'a-Y',
+        'caller_conversation_id': 'a-Y',
       });
       expect(result.isError, isFalse);
 
       final json =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(json['workspace_id'], 'ws-X');
-      expect(json['agent_id'], 'a-Y');
+      expect(json['conversation_id'], 'a-Y');
       expect(json['content'], '**bold** notes');
       expect(json['updated_at'], now.toIso8601String());
       expect(json.containsKey('message'), isFalse);
@@ -230,21 +244,21 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-1',
           workspaceId: 'ws-1',
-          agentId: 'a-1',
+          conversationId: 'a-1',
           content: 'notes for a-1 in ws-1',
           updatedAt: DateTime(2026, 1, 1),
         ),
         AgentWorkingMemory(
           id: 'mem-2',
           workspaceId: 'ws-1',
-          agentId: 'a-2',
+          conversationId: 'a-2',
           content: 'notes for a-2 in ws-1',
           updatedAt: DateTime(2026, 1, 2),
         ),
         AgentWorkingMemory(
           id: 'mem-3',
           workspaceId: 'ws-2',
-          agentId: 'a-1',
+          conversationId: 'a-1',
           content: 'notes for a-1 in ws-2',
           updatedAt: DateTime(2026, 1, 3),
         ),
@@ -252,14 +266,14 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-2',
+        'caller_conversation_id': 'a-2',
       });
       expect(result.isError, isFalse);
 
       final json =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(json['workspace_id'], 'ws-1');
-      expect(json['agent_id'], 'a-2');
+      expect(json['conversation_id'], 'a-2');
       expect(json['content'], 'notes for a-2 in ws-1');
     });
 
@@ -269,7 +283,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-iso',
           workspaceId: 'ws-iso',
-          agentId: 'a-iso',
+          conversationId: 'a-iso',
           content: 'iso test',
           updatedAt: now,
         ),
@@ -277,7 +291,7 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-iso',
-        'agent_id': 'a-iso',
+        'caller_conversation_id': 'a-iso',
       });
       expect(result.isError, isFalse);
 

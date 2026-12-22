@@ -155,11 +155,11 @@ export const sv: LandingCopy = {
       {
         title: "Byt mellan konton",
         description:
-          "Välj vilka konton varje agent kan använda och växla mellan dem utan att förlora körningens sammanhang.",
+          "Lägg till flera konton för en leverantör och växla sedan mellan dem utan att förlora körningens sammanhang.",
         link: "Hantera modellleverantörer",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Redigerare för kontopooler i Control Center med konton som en agent kan använda.",
+        alt: "Kontopoolredigeraren i Control Center med en leverantörs konton och rotation.",
       },
       {
         title: "Användningskvot",
@@ -189,13 +189,13 @@ export const sv: LandingCopy = {
         alt: "Överblick i Control Center med aktiva agenter och insikter om körningar.",
       },
       {
-        title: "Redigerare för färdigheter och agenter",
+        title: "Modeller och skills",
         description:
-          "Redigera arbetsytans färdigheter och ställ in varje agents modell, instruktioner och behörigheter.",
+          "Välj modell och insats per konversation, ställ in arbetsytans standard och redigera arbetsytans skills.",
         link: "Hantera färdigheter",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Redigerare för färdigheter och agentinställningar i Control Center.",
+        alt: "Redigeraren för skills och modellinställningar i Control Center.",
       },
     ],
     supporting: [
@@ -287,13 +287,13 @@ export const sv: LandingCopy = {
       {
         question: "Hur mycket kontroll har jag över en agentkörning?",
         answer:
-          "Varje samtal kan använda Bara föreslå, Agera med godkännande eller Agera fritt. Behörigheter och en sandlåda begränsar fortfarande tillåtna åtgärder; godkännandeförfrågningar utan godkännare nekas. Mjuka budgetgränser varnar, hårda pausar, och körningar sparar en logg.",
+          "Varje yta kan använda Bara föreslå, Agera med godkännande eller Agera fritt. Behörigheter och en sandlåda begränsar fortfarande tillåtna åtgärder; godkännandeförfrågningar utan godkännare nekas. En månatlig budget för arbetsytan kan hålla obevakade körningar tillbaka vid sin gräns; mål och scheman stannar vid sina kostnadstak, och varje körning sparar en logg.",
         links: [{ label: "Se kontrollerna", href: "/sv-SE/#boundaries" }],
       },
       {
-        question: "Anställer en Orchestrate-plan agenter automatiskt?",
+        question: "Startar en plan arbetet automatiskt?",
         answer:
-          "Nej. Orchestrate kan undersöka och föreslå roller, underärenden och en plan, men anställning väntar på godkännande. Plan Studio öppnas från planraden i det ursprungliga samtalet; att tilldela ett ärende startar inte en körning av sig själv.",
+          "Nej. I Plan-läget undersöker agenten och levererar en plan i konversationen, och inget körs förrän du godkänner den där; du kan också förfina eller avvisa den. Att tilldela ett ärende startar inte heller en körning.",
         links: [{ label: "Följ exempelflödet", href: "/sv-SE/#workflows" }],
       },
       {

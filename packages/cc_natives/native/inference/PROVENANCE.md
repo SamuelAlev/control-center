@@ -67,6 +67,17 @@ encodes the path as UTF-16 on Windows and casts the pointer (ABI-identical). If
 you ever regenerate on Windows, that cast still holds — do not "fix" it by
 passing a `CString` through.
 
+## Speech front-end models
+
+Downloaded by the server at boot (`SpeechFrontEndModelManager` in `cc_infra`), from the sherpa-onnx GitHub releases, and verified against the SHA-256 pinned there before they are moved into place:
+
+| Model | File | Size | License | SHA-256 |
+| --- | --- | --- | --- | --- |
+| Silero VAD v4 | `asr-models/silero_vad.onnx` | 643,854 B | MIT (snakers4/silero-vad) | `9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6` |
+| DPDFNet baseline | `speech-enhancement-models/dpdfnet_baseline.onnx` | 8,791,035 B | Apache-2.0 (ceva-ip/DPDFNet) | `debaf0e8893479fca91b8b4c1eae8db195aa8980ccc9012f5809fde2b738151a` |
+
+The enhancer was chosen by measurement, not by size (2026-12-20, bundled Parakeet, synthesized speech, one run per case, so differences of a few words are noise). Over music the recognizer was already robust and every enhancer was within that noise. With a second talker under the speaker, the DPDFNet baseline kept the other voice out of the transcript in three cases of four, GTCRN (0.5 MB) in one, and the larger DPDFNet variants cost two to three times the CPU for no better transcripts. Re-measure before swapping either file, and update the pin with it.
+
 ## Why the C API and not the safe wrapper
 
 The crate binds `sherpa-onnx-sys` (raw C declarations) rather than the safe

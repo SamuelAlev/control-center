@@ -1,10 +1,7 @@
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/mcp/domain/services/mode_tool_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../fakes/fake_agent_run_log_repository.dart';
 
 /// The workspace every fixture below operates in.
 const _wsId = 'ws-1';
@@ -115,55 +112,9 @@ void main() {
       );
     });
 
-    test('no conversation and no agent bypasses guard', () async {
+    test('no conversation bypasses guard', () async {
       final review = ModeToolGuard(_FakeResolver(Mode.review));
       expect(await review.resolveMode(workspaceId: _wsId), isNull);
-    });
-
-    test(
-      'omitting the conversation does NOT escape mode — resolves via agent run',
-      () async {
-        final runLogs = FakeAgentRunLogRepository()
-          ..seed(
-            AgentRunLog(
-              id: 'run-1',
-              agentId: 'agent-1',
-              workspaceId: _wsId,
-              conversationId: 'ch-review',
-              startedAt: DateTime(2026),
-              status: RunStatus.running,
-            ),
-          );
-        final review = ModeToolGuard(
-          _FakeResolver(Mode.review),
-          runLogs: runLogs,
-        );
-        expect(
-          await review.resolveMode(workspaceId: _wsId, agentId: 'agent-1'),
-          Mode.review,
-        );
-      },
-    );
-
-    test('an agent run in another workspace resolves no mode', () async {
-      // The run exists, but in a different workspace's database file, so the
-      // agent id supplies no conversation to scope to here.
-      final runLogs = FakeAgentRunLogRepository()
-        ..seed(
-          AgentRunLog(
-            id: 'run-1',
-            agentId: 'agent-1',
-            workspaceId: 'ws-2',
-            conversationId: 'ch-review',
-            startedAt: DateTime(2026),
-            status: RunStatus.running,
-          ),
-        );
-      final guard = ModeToolGuard(_FakeResolver(Mode.review), runLogs: runLogs);
-      expect(
-        await guard.resolveMode(workspaceId: _wsId, agentId: 'agent-1'),
-        isNull,
-      );
     });
 
     test(

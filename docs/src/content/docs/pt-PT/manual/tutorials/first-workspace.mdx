@@ -2,12 +2,12 @@
 title: O seu primeiro espaço de trabalho
 description: Crie um espaço de trabalho, registe um repositório e veja como os espaços de trabalho permanecem isolados.
 slug: pt-PT/manual/tutoriais/primeiro-espaco-de-trabalho
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**O que vai construir:** um espaço de trabalho de projeto com um repositório registado, um agente pronto a executar e um segundo espaço de trabalho vazio que mostra como os projetos ficam separados.
+**O que vai construir:** um espaço de trabalho de projeto com um repositório registado, um modelo predefinido e um segundo espaço de trabalho vazio que mostra como os projetos ficam separados.
 
 **Pré-requisitos:** ser o proprietário do servidor (é a predefinição num computador que executa o seu próprio servidor) e ter um checkout Git na máquina do servidor cujo `origin` aponte para o GitHub, GitLab ou Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Clique no seletor de espaço de trabalho na barra de título, escolha **Adicionar espaço de trabalho…**, introduza um nome de projeto (como `api-service` ou `frontend-v2`) e clique em **Adicionar espaço de trabalho**.
 
-   O Control Center muda para o novo espaço de trabalho e cria seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`), além dos pipelines integrados. Abra **Definições → Espaço de trabalho → Agentes** para confirmar que todos aparecem com anéis de estado vazios.
+   O Control Center muda para o novo espaço de trabalho e cria os pipelines integrados. Abra **Definições → Espaço de trabalho → Pipelines** para os ver.
 
 2. **Adicione um repositório**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Deverá vê-lo listado com o nome `owner/repo` e o host de código.
 
-3. **Configure um agente**
+3. **Verifique o modelo padrão**
 
-   Os agentes de um espaço de trabalho novo começam sem adaptador nem modelo. Abra **Definições → Espaço de trabalho → Agentes**, selecione `engineer`, defina **Adaptador** como `Control Center (built-in)`, escolha um **Modelo** de um fornecedor ligado e clique em **Guardar alterações**.
+   Abra **Definições → Espaço de trabalho → Modelos**. **Modelo padrão** mostra o primeiro modelo que o espaço de trabalho pode executar; escolha outro modelo e o respetivo esforço se preferir. As conversas, os passos de pipeline e as programações que não indicam nenhum modelo executam-se com ele.
 
-   (Ligue um fornecedor em **Definições → Servidor → Fornecedores de modelos** se a lista de modelos estiver vazia.)
+   (Se mostrar **Não definido**, ligue um fornecedor em **Definições → Servidor → Fornecedores de modelos** e escolha um modelo.)
 
 4. **Verifique o isolamento do espaço de trabalho**
 
-   Crie um segundo espaço de trabalho a partir do seletor da barra de título, tal como no Passo 1. Repare que **Repositórios**, **Espaços**, tickets e memória estão vazios, e que `engineer` ainda não tem adaptador nem modelo.
+   Crie um segundo espaço de trabalho a partir do seletor da barra de título, tal como no Passo 1. Repare que **Repositórios**, **Espaços**, tickets e memória estão vazios, e que o segundo espaço de trabalho tem o seu próprio modelo predefinido.
 
    Cada espaço de trabalho guarda os seus dados no próprio ficheiro de base de dados, por isso nada passa de um projeto para outro. Volte com o seletor da barra de título ou com **Gerir espaços de trabalho**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Resumo
 
-Criou um espaço de trabalho, registou um repositório, configurou um agente e confirmou que um segundo espaço de trabalho começa completamente isolado.
+Criou um espaço de trabalho, registou um repositório, verificou o modelo predefinido e confirmou que um segundo espaço de trabalho começa completamente isolado.
 
 **A seguir:** [Despache o seu primeiro agente](/pt-PT/manual/tutoriais/primeiro-agente/) para pôr o seu espaço de trabalho a trabalhar.

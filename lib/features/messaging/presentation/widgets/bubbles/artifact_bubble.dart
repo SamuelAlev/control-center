@@ -18,7 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// The message metadata carries only ids; the bubble watches the work-product
 /// row, so a revision re-renders the card in place with zero feed churn (the
-/// same shape `OrchestrationProposalBubble` and `PlanBubble` use).
+/// same shape `PlanBubble` uses).
 ///
 /// This is the surface the artifact system exists for: an agent answering a
 /// question with a table, a chart and a diagram gets a real rendered answer in

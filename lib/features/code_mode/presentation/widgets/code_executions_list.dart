@@ -85,8 +85,6 @@ class _Toolbar extends StatelessWidget {
         ? l10n.codeExecutionsScopeRun
         : filter.conversationId != null
         ? l10n.codeExecutionsScopeConversation
-        : filter.agentId != null
-        ? l10n.codeExecutionsScopeAgent
         : null;
     return Wrap(
       spacing: AppSpacing.md,
@@ -113,7 +111,6 @@ class _Toolbar extends StatelessWidget {
                 workspaceId: filter.workspaceId,
                 runId: filter.runId,
                 conversationId: filter.conversationId,
-                agentId: filter.agentId,
                 statuses: next,
               ),
             ),

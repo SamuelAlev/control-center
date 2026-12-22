@@ -2,7 +2,7 @@
 title: Yedekleme ve geri yükleme
 description: Canlı kurulum anlık görüntüleri alın, çalışma alanı yedeklerini planlayın, çalışma alanlarını sunucular arasında taşıyın ve kopyaları ana makine dışına eşitleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 **Ayarlar → Sunucu → Bakım → Yedekleme ve geri yükleme** altında anlık görüntüleri ve aktarımları yönetin (masaüstü ya da web uygulaması; telefonlarda kullanılamaz). Anlık görüntü düzeni, sınırlar ve doğrulama kuralları için [cc_server CLI ve yedekler referansına](/tr-TR/kilavuz/referans/cc-server-cli/#yedekleme-dışa-aktarma-ve-içe-aktarma) bakın.
@@ -12,7 +12,7 @@ sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 - **Çalışma alanı geri yükleme (herhangi bir kaynaktan):** o çalışma alanının sahibi de olan sunucu sahibi.
 
 :::caution[Yalnızca veritabanları, şifrelenmemiş]
-Yedekler yalnızca SQLite veritabanlarını içerir; `secrets.json` (eşleştirme anahtarları, sağlayıcı oturumları, SSO, webhook'lar), yapıştırılan görseller (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ya da `meetings/` **dahil değildir**. Kopyaları özel olarak saklayın ve bir ana makineyi yeniden kuruyorsanız bu klasörleri ayrıca kopyalayın.
+Yedekler yalnızca SQLite veritabanlarını içerir. Şunlar **dahil değildir**: `secrets.json` (eşleştirme anahtarları, sağlayıcı oturumları, SSO, webhook'lar), yapıştırılmış görseller (`blobs/`), `chat_credentials/`, `skills/` ve `meetings/`. Kopyaları özel olarak saklayın ve bir ana makineyi yeniden kuruyorsanız bu klasörleri ayrıca kopyalayın.
 :::
 
 ## Anlık görüntü alın ve yedekleri planlayın

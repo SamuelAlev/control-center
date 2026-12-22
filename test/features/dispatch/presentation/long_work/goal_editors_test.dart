@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -103,18 +104,18 @@ void main() {
           'Ship the release notes',
           GoalLaunchChoice(
             checks: [GoalCheck(run: 'make check', timeoutSeconds: 600)],
-            checkerAgentId: 'agent-2',
+            checker: RunSettings(adapterId: 'openai', modelId: 'gpt-x'),
             fresh: true,
             assume: true,
           ),
         );
         expect(
           body,
-          startsWith('--checker agent-2 --fresh --unattended assume Ship'),
+          startsWith('--checker openai/gpt-x --fresh --unattended assume Ship'),
         );
         final parsed = GoalCommand.parse(body);
         expect(parsed.objective, 'Ship the release notes');
-        expect(parsed.checkerRef, 'agent-2');
+        expect(parsed.checkerRef, 'openai/gpt-x');
         expect(parsed.fresh, isTrue);
         expect(parsed.contract?.checks.single.run, 'make check');
         expect(parsed.contract?.checks.single.timeoutSeconds, 600);
@@ -148,7 +149,10 @@ void main() {
               context: context,
               builder: (_) => GuidedGoalDialog(
                 rough: 'ship notes',
-                goalAgentId: 'agent-1',
+                goalSettings: RunSettings(
+                  adapterId: 'anthropic',
+                  modelId: 'claude-x',
+                ),
                 step: (_) async =>
                     const GuidedGoalStepResult(objective: 'Ship the notes'),
               ),
@@ -167,17 +171,18 @@ void main() {
     expect(find.text(l.goalCheckerNoneWeaker), findsOneWidget);
     await tester.tap(find.text(l.goalCheckerNone));
     await tester.pumpAndSettle();
-    // The goal's own agent (Rex) is not a choice.
-    expect(find.text('Rex'), findsNothing);
-    await tester.tap(find.text('Ada').last);
+    // The checker is picked in the run settings dialog.
+    await tester.tap(find.text('GPT X').last);
     await tester.pumpAndSettle();
-    expect(find.text(l.goalCheckerRecommend('Ada')), findsOneWidget);
+    await tester.tap(find.text(l.apply));
+    await tester.pumpAndSettle();
+    expect(find.text(l.goalCheckerRecommend('GPT X')), findsOneWidget);
     await tester.tap(find.text(l.goalLaunchFresh));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(CcCheckbox).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.guidedGoalStart));
     await tester.pumpAndSettle();
-    expect(result, '--checker agent-2 --fresh Ship the notes');
+    expect(result, '--checker openai/gpt-x --fresh Ship the notes');
   });
 }

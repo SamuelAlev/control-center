@@ -3,26 +3,25 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
 import 'package:cc_domain/core/domain/entities/llm_call_record.dart'
     show LlmCallOutcome;
 import 'package:cc_domain/core/domain/value_objects/actor_kind.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_visibility.dart';
 import 'package:cc_domain/core/domain/value_objects/llm_call_purpose.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart'
     show PrincipalType;
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart'
     show CostBasis;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
     show TurnOutcome, turnOutcomeToString;
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart'
     show WakeReasonWire;
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution_status.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart'
+    show PlanDocumentStatus;
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_unattended_policy.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
@@ -34,7 +33,6 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_kind
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart'
     show ApprovalStatus;
 import 'package:cc_domain/features/governance/domain/value_objects/budget_scope.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/heartbeat_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
@@ -43,11 +41,12 @@ import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dar
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart'
     show ActionDecision, ActionPolicyProvenance, ActionScopeType;
 import 'package:cc_domain/features/guardrails/domain/value_objects/guard_decision_kind.dart';
+import 'package:cc_domain/features/messaging/domain/entities/agent_message.dart'
+    show AgentMessageKind;
 import 'package:cc_domain/features/model_routing/domain/entities/provider_policy.dart'
     show PolicyEffect, PolicyLayer;
 import 'package:cc_domain/features/observability/domain/run_verification.dart'
     show VerificationStatus;
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart'
@@ -55,16 +54,10 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.da
 import 'package:cc_domain/features/pipelines/domain/entities/webhook_delivery.dart'
     show WebhookDeliveryStatus, WebhookSignatureStatus;
 import 'package:cc_domain/features/pipelines/domain/value_objects/cron_fire_status.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart'
-    show PlanDocumentStatus;
 import 'package:cc_domain/features/sandboxing/domain/entities/sandbox_exec_grant.dart'
     show SandboxExecGrantDecision;
 import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart'
     show SkillScanVerdict;
-import 'package:cc_domain/features/teams/domain/entities/team_activity.dart'
-    show TeamActivityKind;
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart'
-    show TeamMemberRole;
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart'
     show ProjectColor, ProjectStatus;
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart'
@@ -80,7 +73,7 @@ import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_log_entry.d
 import 'package:cc_harness/tools.dart' show ActionClass;
 
 /// The closed sets of values stored in text columns of these tables:
-/// Agent, run, pipeline, ticket, team, approval, budget and governance tables.
+/// Run, pipeline, ticket, approval, budget and governance tables.
 ///
 /// Each list is built from the Dart enum that owns the values, with the same
 /// accessor the mapper writes (`name`, `wire`, …), so a `CHECK` on the
@@ -157,8 +150,7 @@ abstract final class AgentsStoredValues {
     for (final v in ActorKind.values) v.wire,
   ];
 
-  /// A principal kind: `tickets.assignee_type`,
-  /// `ticket_collaborators.collaborator_type`.
+  /// A principal kind.
   static final List<String> principalType = [
     for (final v in PrincipalType.values) v.wireName,
   ];
@@ -221,37 +213,7 @@ abstract final class AgentsStoredValues {
     for (final v in ProjectStatus.values) v.toStorageString(),
   ];
 
-  // --- teams and agents ---
-
-  /// `team_members.role`.
-  static final List<String> teamMemberRole = [
-    for (final v in TeamMemberRole.values) v.toStorageString(),
-  ];
-
-  /// `team_activity_log.kind`.
-  static final List<String> teamActivityKind = [
-    for (final v in TeamActivityKind.values) v.toStorageString(),
-  ];
-
-  /// `agents.role`.
-  static final List<String> agentRole = [
-    for (final v in AgentRole.values) v.name,
-  ];
-
-  /// `agents.visibility`.
-  static final List<String> agentVisibility = [
-    for (final v in AgentVisibility.values) v.name,
-  ];
-
-  /// `agents.lifecycle_status`.
-  static final List<String> agentLifecycleStatus = [
-    for (final v in AgentLifecycleStatus.values) v.name,
-  ];
-
-  /// `agent_runtime_state.reported_status`.
-  static final List<String> heartbeatStatus = [
-    for (final v in HeartbeatStatus.values) v.name,
-  ];
+  // --- goals ---
 
   /// `agent_goal_runs.status`.
   static final List<String> agentGoalStatus = [
@@ -265,7 +227,7 @@ abstract final class AgentsStoredValues {
   static final List<String> goalUnattendedPolicy =
       GoalUnattendedPolicyWire.wireNames;
 
-  // --- wakes, wake rules, peer asks, improvement proposals ---
+  // --- wakes, wake rules, agent messages, improvement proposals ---
 
   /// `agent_wakes.reason`.
   static final List<String> wakeReason = WakeReasonWire.wireNames;
@@ -297,14 +259,10 @@ abstract final class AgentsStoredValues {
   /// `wake_rules.end_reason`.
   static final List<String> wakeRuleEndReason = WakeRuleEndReasonWire.wireNames;
 
-  /// `peer_asks.kind`.
-  static final List<String> peerAskKind = PeerAskKindWire.wireNames;
-
-  /// `peer_asks.mode`.
-  static final List<String> peerAskMode = PeerAskModeWire.wireNames;
-
-  /// `peer_asks.status`.
-  static final List<String> peerAskStatus = PeerAskStatusWire.wireNames;
+  /// `agent_messages.kind`.
+  static final List<String> agentMessageKind = [
+    for (final v in AgentMessageKind.values) v.wire,
+  ];
 
   /// `improvement_proposals.kind`.
   static final List<String> improvementKind = ImprovementKindWire.wireNames;
@@ -344,6 +302,9 @@ abstract final class AgentsStoredValues {
   static final List<String> agentRunRole = [
     for (final v in AgentRunRole.values) v.name,
   ];
+
+  /// `agent_run_logs.run_role`, `agent_wakes.run_role`.
+  static final List<String> runRole = [for (final v in RunRole.values) v.wire];
 
   /// `agent_run_logs.liveness_class`.
   static final List<String> runLiveness = [
@@ -465,11 +426,6 @@ abstract final class AgentsStoredValues {
   /// `work_products.artifact_type`.
   static final List<String> workProductType = [
     for (final v in WorkProductType.values) v.name,
-  ];
-
-  /// `orchestrations.status`.
-  static final List<String> orchestrationStatus = [
-    for (final v in OrchestrationStatus.values) v.toStorageString(),
   ];
 
   /// `plan_documents.status`.

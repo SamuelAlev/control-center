@@ -37,8 +37,8 @@ workspace.
 
 ### Parallel agents
 
-Give each task an isolated Git worktree. Follow the run, steer an agent or take over
-without disturbing the rest.
+Give each task an isolated Git worktree. Let an agent start child conversations on the
+model and effort you name, follow them, steer or take over without disturbing the rest.
 
 [Run agents in parallel →](https://usectrl.dev/manual/guides/parallel-agents/)
 
@@ -128,7 +128,7 @@ step.
 
 ### Account switching
 
-Choose the accounts each agent can use, then rotate across them without losing the
+Choose the accounts each provider can use, then rotate across them without losing the
 run's context.
 
 [Manage model providers →](https://usectrl.dev/manual/guides/adapters/)
@@ -169,9 +169,9 @@ Follow live agents and inspect run costs, token use and latency in your workspac
 <tr>
 <td width="50%" valign="middle">
 
-### Skill and agent editors
+### Models, skills and agents
 
-Edit workspace skills and configure each agent's model, instructions and permissions. Run paired skill evaluations, inspect per-attempt evidence in Quality, and opt into revision-triggered reevaluation.
+Pick a model and effort per conversation and change them mid-conversation. Keep skills workspace-wide or in a repository, and define pipeline agents with their own prompt, model and skills. Run paired skill evaluations, inspect per-attempt evidence in Quality, and opt into revision-triggered reevaluation.
 
 [Manage skills →](https://usectrl.dev/manual/guides/manage-skills/)
 
@@ -179,7 +179,7 @@ Edit workspace skills and configure each agent's model, instructions and permiss
 
 </td>
 <td width="50%">
-  <a href="https://usectrl.dev/manual/guides/manage-skills/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/editors-still.webp"><img src="assets/readme/editors.webp" alt="Control Center agent editor with adapter, model and reasoning effort, then the workspace skill editor." width="100%" /></picture></a>
+  <a href="https://usectrl.dev/manual/guides/manage-skills/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/editors-still.webp"><img src="assets/readme/editors.webp" alt="Control Center model and reasoning effort settings, then the workspace skill editor." width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -213,9 +213,9 @@ The smaller pieces, sorted by where you are when the work needs you.
 Reviews, approvals and blockers wait in a single queue. The command palette takes you
 to the next one.
 
-**[Plan Studio](https://usectrl.dev/manual/guides/plan-studio/)**<br/>
-Ask for a plan in orchestrate mode and get proposed roles, child tickets and steps.
-Nobody is hired until you approve.
+**[Plans you approve](https://usectrl.dev/manual/guides/spaces/#plan-before-you-build)**<br/>
+In Plan mode the agent delivers a plan in the conversation. Approve, refine or reject
+it; nothing runs until you approve.
 
 **[Newsfeed](https://usectrl.dev/manual/guides/newsfeed/)**<br/>
 A personal RSS reader. It stays yours, outside the shared workspace.
@@ -275,9 +275,10 @@ holding the database, credentials or budgets. Each conversation's worktree is a
 copy-on-write clone on macOS and Linux and a plain `git worktree` on Windows, so an agent
 never writes to your source checkout.
 
-Every conversation runs under one of three profiles: **propose only**, **act with
-approval** or **act freely**. Permissions, a sandbox and budgets still bound what it can
-do. Soft budgets warn, hard budgets pause the agent and every run keeps a log.
+Every space runs under one of three profiles: **propose only**, **act with
+approval** or **act freely**. Permissions, a sandbox and the workspace budget still bound
+what it can do. A soft budget warns, a hard budget pauses unattended runs, and every run
+keeps a log on the Runs page.
 
 [Read the architecture guide →](https://usectrl.dev/manual/concepts/architecture/) · [Sandbox security →](https://usectrl.dev/manual/concepts/sandbox-security/)
 
@@ -373,11 +374,11 @@ Windows, provisioning uses a Git worktree.
 </details>
 
 <details>
-<summary><strong>Does an orchestrate plan hire agents automatically?</strong></summary>
+<summary><strong>Does a plan start work automatically?</strong></summary>
 
-No. Orchestrate can research and propose roles, child tickets and a plan, but hiring
-waits for approval. Plan Studio opens from the plan row in the originating conversation;
-a ticket assignment alone does not start a run.
+No. In Plan mode the agent researches and delivers a plan in the conversation, and nothing
+runs until you approve it there; approving starts that conversation's own agent on the plan.
+A ticket assignment alone does not start a run either.
 
 </details>
 

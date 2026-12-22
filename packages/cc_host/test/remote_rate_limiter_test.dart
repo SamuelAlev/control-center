@@ -105,12 +105,12 @@ void main() {
     test('a tool not on the allow-list is denied and not mutating', () {
       // Sample of the high-privilege tools the policy MUST keep off the phone.
       for (final dangerous in const [
-        'kill_agent',
-        'hire_agent',
-        'fire_agent',
+        'agent_stop',
+        'spawn_agent',
+        'agent_send',
         'create_workspace',
         'publish_review_to_github',
-        'consult_agent',
+        'delete_space',
         'start_ai_review',
       ]) {
         expect(

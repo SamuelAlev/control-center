@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
 import 'package:cc_domain/features/rigs/domain/ports/rig_port.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.dart';
@@ -25,7 +26,7 @@ void main() {
   Map<String, dynamic> call(String action, [Map<String, dynamic>? extra]) => {
     'workspace_id': 'ws-1',
     'space_id': 'space-1',
-    'agent_id': 'agent-1',
+    McpCallScope.callerConversationKey: 'conv-1',
     'action': action,
     ...?extra,
   };
@@ -73,7 +74,7 @@ void main() {
   test('acts as the agent, so take-over can refuse it', () async {
     rigs.rigs.add(_rig('r1'));
     await tool.run(call('list_windows'));
-    expect(rigs.actors.single, const AgentPrincipal('agent-1'));
+    expect(rigs.actors.single, const AgentPrincipal(conversationId: 'conv-1'));
   });
 
   test('a refusal from the rig reaches the model as an error', () async {

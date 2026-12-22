@@ -72,7 +72,6 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
   Future<WakeRuleLimit?> insertWithinLimits(
     WakeRule rule, {
     required int perConversation,
-    required int perAgent,
     required int perWorkspace,
     required WakeLineageCap? lineage,
   }) {
@@ -84,18 +83,9 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
         rule.workspaceId,
         await db.wakeRuleDao.listNotEnded(),
       );
-      final ofAgent = [
-        for (final r in open)
-          if (r.agentId == rule.agentId) r,
-      ];
-      if (ofAgent
-              .where((r) => r.conversationId == rule.conversationId)
-              .length >=
+      if (open.where((r) => r.conversationId == rule.conversationId).length >=
           perConversation) {
         return WakeRuleLimit.conversation;
-      }
-      if (ofAgent.length >= perAgent) {
-        return WakeRuleLimit.agent;
       }
       if (open.length >= perWorkspace) {
         return WakeRuleLimit.workspace;
@@ -364,16 +354,6 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
   );
 
   @override
-  Future<List<WakeRule>> listForAgent(
-    String workspaceId,
-    String agentId, {
-    Set<WakeRuleStatus>? statuses,
-  }) async => _list(
-    workspaceId,
-    await _dao(workspaceId).listForAgent(agentId, statuses: _wires(statuses)),
-  );
-
-  @override
   Future<List<WakeRule>> listActiveByEvent(
     String workspaceId,
     WakeEventKind kind,
@@ -384,15 +364,12 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
   Future<List<WakeRule>> listCreatedByRun(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required String runId,
   }) async => _list(
     workspaceId,
-    await _dao(workspaceId).listCreatedByRun(
-      conversationId: conversationId,
-      agentId: agentId,
-      runId: runId,
-    ),
+    await _dao(
+      workspaceId,
+    ).listCreatedByRun(conversationId: conversationId, runId: runId),
   );
 
   @override
@@ -403,8 +380,7 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
   Future<List<WakeRule>> listByRoot(
     String workspaceId,
     String rootRuleId,
-  ) async =>
-      _list(workspaceId, await _dao(workspaceId).listByRoot(rootRuleId));
+  ) async => _list(workspaceId, await _dao(workspaceId).listByRoot(rootRuleId));
 
   @override
   Future<List<WakeRule>> listByRequester(
@@ -418,18 +394,12 @@ class DaoWakeRuleRepository implements WakeRuleRepository {
       _list(workspaceId, await _dao(workspaceId).listActive());
 
   @override
-  Future<int> countActive(
-    String workspaceId, {
-    String? agentId,
-    String? conversationId,
-  }) async {
+  Future<int> countActive(String workspaceId, {String? conversationId}) async {
     // Counted from the mapped rows, so a refused rule (ended by this read)
     // never counts.
     final rules = await _list(
       workspaceId,
-      await _dao(
-        workspaceId,
-      ).listActive(agentId: agentId, conversationId: conversationId),
+      await _dao(workspaceId).listActive(conversationId: conversationId),
     );
     return rules.length;
   }

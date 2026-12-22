@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
     show McpServerGrant;
@@ -188,8 +189,8 @@ class McpToolBridge extends HarnessTool {
     // In-process: the context is the run's own, never caller-written.
     final scope = McpCallScope(
       workspaceId: context.workspaceId,
-      agentId: context.agentId,
       conversationId: context.conversationId,
+      runRole: RunRole.tryParse(context.runRole),
       spaceId: context.spaceId,
       attested: true,
       mcpServers: mcpServers,
@@ -262,8 +263,8 @@ class McpToolBridge extends HarnessTool {
     );
   }
 
-  /// Delegation identities (`from_agent_id`, `delegated_by_agent_id`) are
-  /// forced by [McpCallScope.apply] itself, so both transports share it.
+  /// The caller's identity ([McpCallScope.callerIdentityKeys]) is forced by
+  /// [McpCallScope.apply] itself, so both transports share it.
   Map<String, dynamic> _withScope(
     Map<String, dynamic> args,
     McpCallScope scope,

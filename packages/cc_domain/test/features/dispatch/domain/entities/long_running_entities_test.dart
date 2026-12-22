@@ -1,7 +1,8 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -9,7 +10,6 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart'
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_unattended_policy.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verification.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
@@ -34,7 +34,6 @@ void main() {
       workspaceId: 'ws',
       spaceId: 'sp',
       conversationId: 'c',
-      agentId: 'a',
       reason: WakeReason.schedule,
       payload: payload,
       dedupKey: dedupKey,
@@ -77,6 +76,7 @@ void main() {
         throwsArgumentError,
       );
       expect(() => wake(chain: const ['']), throwsArgumentError);
+      expect(wake().runRole, RunRole.agent);
       expect(() => wake(attempt: -1), throwsArgumentError);
       expect(
         () => wake(expiresAt: t0.subtract(const Duration(seconds: 1))),
@@ -136,7 +136,6 @@ void main() {
       workspaceId: 'ws',
       spaceId: 'sp',
       conversationId: 'c',
-      agentId: 'a',
       trigger: trigger ?? Every(const Duration(hours: 1)),
       note: note,
       costCapMicros: costCapMicros,
@@ -229,7 +228,6 @@ void main() {
         workspaceId: 'ws',
         spaceId: 'sp',
         conversationId: 'c',
-        agentId: 'a',
         trigger: Every(const Duration(hours: 1)),
         note: 'n',
         costCapMicros: 1,
@@ -255,122 +253,10 @@ void main() {
     });
   });
 
-  group('PeerAsk', () {
-    PeerAsk ask({
-      String asker = 'a1',
-      String recipient = 'a2',
-      String questionHash = 'h',
-      String? error,
-      List<String> chain = const [],
-      DateTime? expiresAt,
-    }) => PeerAsk(
-      id: 'q',
-      workspaceId: 'ws',
-      askerAgentId: asker,
-      askerConversationId: 'c',
-      askerSpaceId: 'sp',
-      recipientAgentId: recipient,
-      questionHash: questionHash,
-      error: error,
-      chain: chain,
-      createdAt: t0,
-      expiresAt: expiresAt ?? t0.add(const Duration(hours: 1)),
-    );
-
-    test('defaults and validation', () {
-      final a = ask();
-      expect(a.kind, PeerAskKind.ask);
-      expect(a.mode, PeerAskMode.wait);
-      expect(a.isPending, isTrue);
-      expect(a.replyInline, isFalse);
-      expect(() => ask(recipient: 'a1'), throwsArgumentError);
-      expect(() => ask(questionHash: ''), throwsArgumentError);
-      expect(
-        () => ask(error: 'x' * (PeerAsk.maxErrorLength + 1)),
-        throwsArgumentError,
-      );
-      expect(
-        () => ask(chain: List.filled(PeerAsk.maxChainLength + 1, 'a')),
-        throwsArgumentError,
-      );
-      expect(() => ask(expiresAt: t0), throwsArgumentError);
-    });
-
-    test('expiry, equality and copyWith', () {
-      expect(ask().expiredAt(t0.add(const Duration(hours: 1))), isTrue);
-      expect(ask(), ask());
-      expect(ask().hashCode, ask().hashCode);
-      final answered = ask().copyWith(
-        status: PeerAskStatus.answered,
-        replyMessageId: 'm',
-      );
-      expect(answered.isPending, isFalse);
-      expect(answered, isNot(ask()));
-    });
-
-    test('the once-only markers', () {
-      final a = ask();
-      expect(a.promisedAt, isNull);
-      expect(a.blockedNoticedAt, isNull);
-      expect(a.stallNoticedRunId, isNull);
-      final marked = a.copyWith(
-        promisedAt: t0,
-        blockedNoticedAt: t0,
-        stallNoticedRunId: 'run-1',
-      );
-      expect(marked, isNot(a));
-      expect(marked.hashCode, isNot(a.hashCode));
-      expect(
-        marked.copyWith(
-          removePromisedAt: true,
-          removeBlockedNoticedAt: true,
-          removeStallNoticedRunId: true,
-        ),
-        a,
-      );
-      expect(() => a.copyWith(stallNoticedRunId: ''), throwsArgumentError);
-    });
-
-    test('every time is UTC, and equality compares instants', () {
-      // A local time, as the database reads one back.
-      final local = DateTime.fromMicrosecondsSinceEpoch(
-        DateTime.utc(2026, 5, 1, 12).microsecondsSinceEpoch,
-      );
-      final made = PeerAsk(
-        id: 'q',
-        workspaceId: 'ws',
-        askerAgentId: 'a1',
-        askerConversationId: 'c',
-        askerSpaceId: 'sp',
-        recipientAgentId: 'a2',
-        questionHash: 'h',
-        createdAt: local,
-        expiresAt: local.add(const Duration(hours: 1)),
-        settledAt: local,
-        promisedAt: local,
-        blockedNoticedAt: local,
-      );
-      for (final at in [
-        made.createdAt,
-        made.expiresAt,
-        made.settledAt!,
-        made.promisedAt!,
-        made.blockedNoticedAt!,
-      ]) {
-        expect(at.isUtc, isTrue);
-      }
-      expect(made.createdAt, DateTime.utc(2026, 5, 1, 12));
-      final copied = made.copyWith(promisedAt: local);
-      expect(copied.promisedAt!.isUtc, isTrue);
-      expect(copied, made);
-      expect(copied.hashCode, made.hashCode);
-    });
-  });
-
   group('ImprovementProposal', () {
     ImprovementProposal proposal({
       ImprovementKind kind = ImprovementKind.memoryFact,
-      ImprovementScope scope = ImprovementScope.agent,
+      ImprovementScope scope = ImprovementScope.workspace,
       String? scopeRefId,
       ImprovementOperation operation = ImprovementOperation.add,
       String? targetRef,
@@ -381,7 +267,6 @@ void main() {
     }) => ImprovementProposal(
       id: 'p',
       workspaceId: 'ws',
-      agentId: 'a',
       kind: kind,
       scope: scope,
       scopeRefId: scopeRefId,
@@ -462,21 +347,20 @@ void main() {
       int verificationRounds = 0,
       int parkCount = 0,
       String? holdDetail,
-      String? checkerAgentId,
+      RunSettings? checker,
       String? lastActivityDigest,
     }) => AgentGoalRun(
       id: 'g',
       workspaceId: 'ws',
       spaceId: 'sp',
       conversationId: 'c',
-      agentId: 'a',
       userText: 'ship it',
       costCapMicros: 100,
       noProgressStreak: noProgressStreak,
       verificationRounds: verificationRounds,
       parkCount: parkCount,
       holdDetail: holdDetail,
-      checkerAgentId: checkerAgentId,
+      checker: checker,
       lastActivityDigest: lastActivityDigest,
       createdAt: t0,
       updatedAt: t0,
@@ -484,11 +368,19 @@ void main() {
 
     test('defaults', () {
       final g = goal();
+      expect(g.checker, isNull);
       expect(g.contract, isNull);
       expect(g.hold, isNull);
       expect(g.unattended, GoalUnattendedPolicy.wait);
       expect(g.fresh, isFalse);
       expect(g.verification, isNull);
+    });
+
+    test('the checker lane is part of equality', () {
+      final lane = RunSettings(adapterId: 'claude-code', modelId: 'opus');
+      expect(goal(checker: lane), goal(checker: lane));
+      expect(goal(checker: lane), isNot(goal()));
+      expect(goal(checker: lane).copyWith(removeChecker: true), goal());
     });
 
     test('validation', () {
@@ -499,7 +391,6 @@ void main() {
         () => goal(holdDetail: 'x' * (AgentGoalRun.maxHoldDetailLength + 1)),
         throwsArgumentError,
       );
-      expect(() => goal(checkerAgentId: ''), throwsArgumentError);
       expect(() => goal(lastActivityDigest: ''), throwsArgumentError);
       expect(
         () => goal(

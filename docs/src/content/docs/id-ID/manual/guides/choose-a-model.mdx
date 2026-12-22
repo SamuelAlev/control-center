@@ -1,0 +1,76 @@
+---
+title: Pilih model dan upaya
+description: Pilih model dan upaya penalaran yang dijalankan sebuah percakapan, ubah di tengah percakapan, dan atur default ruang kerja serta model untuk tugas singkat.
+slug: id-ID/panduan-pengguna/panduan-praktis/choose-a-model
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Setiap percakapan berjalan dengan satu **model** dan satu tingkat **upaya**. Model berasal dari penyedia yang tersambung dan berjalan di satu lajur (**Control Center (bawaan)** atau **Claude Code**); upaya adalah salah satu tingkat yang diterima model tersebut. Instruksi berasal dari pesan Anda, memori space, dan skill ruang kerja.
+
+## Sebelum memulai
+
+- Hubungkan penyedia model di bawah **Pengaturan → Server → Penyedia model**, atau pasang CLI Claude Code di mesin server. Lihat [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
+- Daftar model hanya menampilkan model dari penyedia yang diizinkan ruang kerja.
+
+## Saat belum ada model yang bisa berjalan
+
+Anda dapat membuka percakapan dan menulis pesan sebelum model apa pun dapat berjalan di ruang kerja, tetapi belum ada agen yang bisa menjawabnya. Selama server tidak mencantumkan model untuk ruang kerja (belum ada penyedia yang terhubung, Claude Code CLI belum terpasang di server, atau tidak ada yang diizinkan ruang kerja):
+
+- Sebuah pemberitahuan di atas kolom pesan menyatakannya, dan chip model bertuliskan **Masuk ke penyedia**.
+- Tombol kirim nonaktif. Draf Anda tetap tersimpan.
+- Pemilik server dapat mengklik chip model atau **Buka penyedia** untuk pergi ke **Pengaturan → Server → Penyedia model** dan masuk di sana.
+- Pengguna lain melihat **Tidak ada model yang tersedia** dan diminta agar pemilik server masuk ke penyedia model, karena hanya pemilik server yang dapat menghubungkan penyedia.
+- Pemberitahuan hilang dengan sendirinya, tanpa perlu memulai ulang, begitu sebuah model tercantum: saat Anda kembali dari Pengaturan, saat Anda beralih kembali ke aplikasi, atau saat Anda mengklik **Periksa lagi**.
+
+Di ponsel, pemberitahuan yang sama menyebutkan halaman desktop atau web tempat untuk masuk, karena ponsel tidak memiliki halaman penyedia, dan menawarkan **Coba lagi**.
+
+Jika server tidak dapat membaca daftar model sebuah penyedia saat ini, pemberitahuan menyatakan bahwa daftar tersebut tidak dapat dibaca. Tidak ada yang diblokir saat itu: Anda tetap dapat mengirim, dan **Periksa lagi** (atau **Coba lagi** di **Model dan upaya**) membaca daftar itu lagi.
+
+Claude Code mencantumkan model yang dilaporkan CLI-nya di server. Jika server tidak dapat membaca daftar itu (CLI tidak menjawabnya), Claude Code menawarkan keluarga modelnya (Opus, Sonnet, Haiku dan Fable) tanpa tingkat upaya; model Claude Code yang sudah diatur pada percakapan atau sebagai default tetap dipakai; dan run itu sendiri menunjukkan apakah Claude Code dapat menjalankannya. **Model dan upaya** kemudian menyatakan di bawah daftar bahwa ia tidak dapat membaca model Claude Code, dengan **Coba lagi** untuk membacanya kembali. Daftar juga dibaca ulang saat Anda membuka **Model dan upaya** atau kembali ke aplikasi, sehingga menampilkan model sebenarnya begitu CLI menjawab (misalnya setelah Anda masuk).
+
+## Pilih model untuk sebuah percakapan
+
+1. Di toolbar kolom pesan, klik chip model di sebelah pemilih mode.
+2. Di **Model dan upaya**, cari atau gulir daftarnya. Model dikelompokkan menurut lajur.
+3. Geser penggeser **Upaya**. Penggeser menampilkan tingkat dari model yang disorot dan disembunyikan untuk model tanpa tingkat.
+4. Tekan `Enter` atau klik **Terapkan**.
+
+Pilih **Gunakan default ruang kerja** untuk membuang pilihan percakapan sendiri dan mengikuti default ruang kerja sebagai gantinya. Opsi ini tidak ditawarkan jika server tidak dapat menjalankan default.
+
+Percakapan baru dimulai dengan model terakhir yang Anda pilih di ruang kerja ini, atau dengan default ruang kerja jika Anda belum memilih. Jika keduanya tidak ada, mengirim pesan akan membuka **Model dan upaya** terlebih dahulu dan draf Anda tetap disimpan; kirim lagi setelah Anda memilih. Model yang Anda pilih sebelumnya dan tidak lagi dapat dijalankan ruang kerja (penyedianya diputus, atau penyedia berhenti mencantumkannya) dilupakan, bukan dikirim. Jika pesan, utas baru, atau serah terima **Tanya AI** dari konflik pull ditolak karena ruang kerja tidak lagi dapat menjalankan modelnya, Control Center menyatakannya dan membuka **Model dan upaya**, sehingga Anda dapat memilih model lain dan melanjutkan. Jika percakapan tidak punya model sendiri dan default ruang kerja adalah default yang tidak dapat dijalankan server ini (misalnya, lajurnya tidak terpasang di server), pesan menyatakan bahwa default tidak dapat dijalankan, dan **Model dan upaya** terbuka tanpa **Gunakan default ruang kerja**. Jika pengiriman ditolak lagi setelah Anda memilih, pesan itu menjelaskan alasannya. **Coba lagi** pada giliran yang gagal ditolak dengan cara yang sama ketika server ini tidak dapat menjalankan model percakapan (atau default yang menjadi cadangannya), dan menyatakannya; pilih model lain dengan tombol model, lalu coba lagi.
+
+## Ubah model di tengah percakapan
+
+Buka chip dan pilih model lain kapan saja. Perubahan berlaku mulai dari run berikutnya; run yang sudah berjalan tetap memakai model yang dimulainya.
+
+- **Lajur yang sama:** run berikutnya melanjutkan sesi percakapan.
+- **Lajur lain** (bawaan ke Claude Code atau sebaliknya): run berikutnya memulai sesi baru dan menerima riwayat percakapan terbaru (hingga 50.000 karakter) sebagai gantinya.
+
+Siapa pun yang dapat menulis di space dapat mengubah model sebuah percakapan. Percakapan anak dimulai dengan model induknya kecuali agen memilih model lain untuknya; lihat [Bekerja dengan percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/).
+
+:::tip[Jaga prompt cache tetap hangat]
+Setiap pergantian model atau upaya memulai cache yang dingin. Ganti saat tugasnya berubah, bukan dari giliran ke giliran.
+:::
+
+## Atur default ruang kerja dan model untuk tugas singkat
+
+Buka **Pengaturan → Ruang kerja → Model**. Hanya admin ruang kerja yang dapat mengubah ini.
+
+- **Model default:** model yang dijalankan percakapan, node pipeline, atau jadwal yang tidak menyebut model. Ruang kerja baru dimulai dengan model yang dapat dijalankan server saat ruang kerja dibuat (misalnya model Claude Code, jika CLI-nya sudah terpasang pada saat itu). Jika belum ada yang dapat dijalankan, ruang kerja belum memiliki default sampai model pertama yang dipilih seseorang untuk percakapan tingkat atas; pilihan itu menjadi default, dan pesan singkat menyatakannya beserta tempat mengubahnya. Pilihan dari lajur yang daftarnya tidak dapat dibaca (misalnya keluarga model Claude Code) tetap dijalankan, tetapi tidak pernah menjadi default. Pilihan berikutnya tidak pernah menggantinya, dan pilihan untuk utas atau percakapan anak tidak pernah menetapkannya. Log aktivitas mencatatnya sebagai pilihan anggota yang menjadi default ruang kerja. Ubah di sini. Tanpa default, run yang tidak menyebut model ditolak (jadwal yang terlewati dan pengiriman yang ditolak sama-sama menyatakannya) sampai seseorang memilih satu.
+- **Model untuk tugas singkat:** judul percakapan, balasan `/btw` dan `/handoff`, serta wawancara `/goal`. **Otomatis** memilih model cepat dari penyedia model default. Tanpa default dan tanpa model tugas singkat, fitur-fitur ini nonaktif.
+- **Anggaran bulanan:** jumlah paling banyak yang boleh dihabiskan run ruang kerja dalam sebulan; lihat [Atur anggaran bulanan ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#atur-anggaran-bulanan-ruang-kerja).
+
+## Periksa model yang dipakai sebuah run
+
+Buka **Observabilitas → Run** (atau **Run agen** di palet perintah). Setiap run mencantumkan model yang dijalankannya; filter menurut **Model** untuk membandingkan. Lihat [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#temukan-sebuah-run).
+
+## Panduan terkait
+
+- [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
+- [Bekerja dengan percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+
+## Konsep terkait
+
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)

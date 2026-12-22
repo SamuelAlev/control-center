@@ -123,11 +123,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'קבע מה סוכנים רשאים לעשות בעצמם, על מה עליהם לשאול קודם ומה אסור להם לעולם — לפי סביבת עבודה, סוכן או מרחב.';
+      'קבע מה סוכנים רשאים לעשות בעצמם, על מה עליהם לשאול קודם ומה אסור להם לעולם — לפי סביבת עבודה או מרחב.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'קבע החלטה לכל סוג השפעה. הכללים פועלים במדרג: מרחב גובר על סוכן, סוכן על סביבת עבודה, וסביבת עבודה על ערכת המצב. הכלל הספציפי ביותר מנצח.';
+      'קבע החלטה לכל סוג השפעה. הכללים פועלים במדרג: מרחב גובר על סביבת עבודה, וסביבת עבודה על ערכת המצב. הכלל הספציפי ביותר מנצח.';
 
   @override
   String get guardrailLoading => 'טוען כללים…';
@@ -139,19 +139,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get guardrailScopeWorkspace => 'סביבת עבודה';
 
   @override
-  String get guardrailScopeAgent => 'סוכן';
-
-  @override
   String get guardrailScopeSpace => 'מרחב';
 
   @override
-  String get guardrailSelectAgent => 'בחר סוכן';
-
-  @override
   String get guardrailSelectSpace => 'בחר מרחב';
-
-  @override
-  String get guardrailNoAgents => 'אין עדיין סוכנים בסביבת עבודה זו.';
 
   @override
   String get guardrailNoSpaces => 'אין עדיין מרחבים בסביבת עבודה זו.';
@@ -658,9 +649,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get guardrailProbeCommandHint => 'לדוגמה ⁨git push origin main⁩';
 
   @override
-  String get guardrailProbeAgentLabel => 'סוכן (אופציונלי)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'מרחב (אופציונלי)';
 
   @override
@@ -700,12 +688,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'פתח פעילות';
-
-  @override
-  String get orgChart => 'תרשים ארגוני';
-
-  @override
-  String get orgChartEmpty => 'אין סוכנים עדיין';
 
   @override
   String get navCalendar => 'לוח שנה';
@@ -1368,9 +1350,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get openInEditorPrompt => 'באיזה עורך לפתוח?';
 
   @override
-  String get ideNotInstalled => 'לא מותקן';
-
-  @override
   String openInIde(String editor) {
     return 'פתח ב-⁨$editor⁩';
   }
@@ -1768,9 +1747,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get import => 'ייבא';
 
   @override
-  String get noMatchingAgents => 'אין סוכנים התואמים למסנן שלך';
-
-  @override
   String watchVideoOn(String provider) {
     return 'צפה בסרטון ב-⁨$provider⁩';
   }
@@ -1802,6 +1778,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get deleteTicket => 'מחק כרטיס';
+
+  @override
+  String get ticketStartNeedsSpace => 'אין מרחב לעבוד בו';
+
+  @override
+  String get ticketStartWithAi => 'התחל עם AI';
+
+  @override
+  String get ticketOpenConversation => 'פתח שיחה';
+
+  @override
+  String get ticketStartNoModelTitle => 'אין מודל ברירת מחדל';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'התחלת כרטיס עם AI משתמשת במודל ברירת המחדל של סביבת העבודה, ולא נקבע מודל כזה. בחר מודל בהגדרות, ואז התחל שוב.';
+
+  @override
+  String get ticketStartOpenModels => 'פתח הגדרות מודלים';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1852,12 +1847,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'המשך אם שלב זה נכשל';
-
-  @override
-  String get nodeConfigTeamId => 'מזהה צוות';
-
-  @override
-  String get nodeConfigDispatchMode => 'מצב שיגור';
 
   @override
   String get nodeConfigOutputSchema => 'סכמת פלט (JSON)';
@@ -2360,9 +2349,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get activityTargetNote => 'פתק';
 
   @override
-  String get activityTargetOrchestration => 'אורקסטרציה';
-
-  @override
   String get activityTargetPipelineRun => 'הרצת פייפליין';
 
   @override
@@ -2370,9 +2356,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'תוכנית';
-
-  @override
-  String get activityTargetPlaybook => 'פלייבוק';
 
   @override
   String get activityTargetPullRequest => 'בקשת משיכה';
@@ -2510,15 +2493,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get activityUpdatedActionItem => 'עדכן פריט פעולה';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'נבחר מודל שהפך לברירת המחדל של סביבת העבודה';
+
+  @override
   String adRulesCount(int count) {
     return '$count כללי פרסומות';
   }
 
   @override
   String get adapter => 'מתאם';
-
-  @override
-  String get adapterLabel => 'מתאם';
 
   @override
   String get adapters => 'מתאמים';
@@ -2538,9 +2522,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get addASuggestion => 'הוספת הצעה';
-
-  @override
-  String get addAgents => 'הוספת סוכנים';
 
   @override
   String get addEmoji => 'הוספת אימוג׳י';
@@ -2628,35 +2609,47 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count סוכנים',
-      many: '$count סוכנים',
-      two: '$count סוכנים',
-      one: '$count סוכן',
+      other: '$count פועלים',
+      two: '$count פועלים',
+      one: '1 פועל',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'נתיב Agent MD';
+  String get conversationShowChildren => 'הצג שיחות-משנה';
+
+  @override
+  String get conversationHideChildren => 'הסתר שיחות-משנה';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'אפשרויות עבור $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'פתח את $parent';
+  }
+
+  @override
+  String get childConversationParent => 'שיחת הורה';
+
+  @override
+  String get childConversationClose => 'סגירה';
+
+  @override
+  String get childConversationTask => 'משימה';
 
   @override
   String get agentName => 'שם הסוכן';
 
   @override
-  String get agentTitle => 'תפקיד הסוכן';
-
-  @override
-  String get agentUpdated => 'הסוכן עודכן.';
-
-  @override
   String get agents => 'סוכנים';
-
-  @override
-  String get agentsMentionSection => 'סוכנים';
 
   @override
   String get usersMentionSection => 'אנשים';
@@ -2684,9 +2677,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get all => 'הכול';
-
-  @override
-  String get allAgentsAlreadyInSpace => 'כל הסוכנים כבר נמצאים במרחב הזה.';
 
   @override
   String get allCommits => 'כל הקומיטים';
@@ -2794,9 +2784,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attachImage => 'צירוף תמונה';
 
   @override
-  String get attachedAgents => 'סוכנים מצורפים';
-
-  @override
   String get audioInput => 'כניסת שמע';
 
   @override
@@ -2871,9 +2858,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'בחירת גופן הקוד';
-
-  @override
-  String get chooseRunner => 'בחרו את מריץ הסוכנים שלכם.';
 
   @override
   String get clear => 'ניקוי';
@@ -3000,10 +2984,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'הגדירו זהויות, הנחיות ומיומנויות של סוכנים וצפו בהרצות.';
-
-  @override
   String get configuredLabel => 'הוגדר.';
 
   @override
@@ -3020,14 +3000,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'תוכן (Markdown)';
-
-  @override
-  String get contextWindowSize => 'גודל חלון ההקשר';
-
-  @override
-  String modelContextChip(String size) {
-    return 'מודל · ⁨$size⁩';
-  }
 
   @override
   String get continueLabel => 'המשך';
@@ -3082,9 +3054,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currentParticipants => 'משתתפים נוכחיים';
 
   @override
-  String get customSystemPrompt => 'הנחיית מערכת מותאמת אישית לסוכן זה...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3102,14 +3071,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get delete => 'מחיקה';
-
-  @override
-  String get deleteAgent => 'מחיקת סוכן';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'למחוק את \"$name\"? פעולה זו אינה ניתנת לביטול.';
-  }
 
   @override
   String get deleteSpace => 'מחיקת מרחב';
@@ -3162,9 +3123,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get detectedRunners => 'מריצים שזוהו';
-
-  @override
-  String get detectingAdapters => 'מזהה מתאמים…';
 
   @override
   String get detectingInputDevices => 'מזהה התקני קלט…';
@@ -3269,13 +3227,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get egSamuelAlev => 'למשל SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'למשל ארכיטקט תוכנה';
-
-  @override
   String get egTheVerge => 'למשל The Verge';
-
-  @override
-  String get egTokenLimit => 'למשל 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3342,16 +3294,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enabled => 'מופעל';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'שגיאה ביצירת סוכן: ⁨$error⁩';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'שגיאה במחיקת סוכן: ⁨$error⁩';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'שגיאה: ⁨$error⁩';
   }
@@ -3390,11 +3332,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get failedToLoad => 'הטעינה נכשלה';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'טעינת הסוכנים נכשלה: ⁨$error⁩';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3465,9 +3402,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'קבצים';
-
-  @override
-  String get filterAgents => 'סינון סוכנים...';
 
   @override
   String get filterFilesHint => 'סינון קבצים…';
@@ -3646,9 +3580,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get invite => 'הזמן';
 
   @override
-  String get inviteAgent => 'הזמן סוכן';
-
-  @override
   String get isolateAgentExecution => 'בידוד הרצת סוכנים.';
 
   @override
@@ -3665,9 +3596,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'מיקוד בחיפוש';
-
-  @override
-  String get keybindingNewAgent => 'סוכן חדש';
 
   @override
   String get keybindingNewWorkspace => 'סביבת עבודה חדשה';
@@ -3766,13 +3694,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get level => 'רמה';
 
   @override
-  String get loadingAgents => 'טוען סוכנים…';
-
-  @override
   String get loadingModels => 'טוען מודלים…';
-
-  @override
-  String get loadingProviders => 'טוען ספקים…';
 
   @override
   String get logLevel => 'רמת יומן';
@@ -3815,9 +3737,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get memoryDataHint => 'עובדות ומדיניות יופיעו כאן ככל שהסוכנים יעבדו.';
 
   @override
-  String get memoryLabel => 'זיכרון';
-
-  @override
   String get merge => 'מזג';
 
   @override
@@ -3825,6 +3744,243 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'הודעה… (@ לאזכור, / לפקודות)';
+
+  @override
+  String get runSettingsDialogTitle => 'מודל ומאמץ חשיבה';
+
+  @override
+  String get runSettingsSearchHint => 'חיפוש מודלים';
+
+  @override
+  String get runSettingsUseDefault => 'שימוש בברירת המחדל של סביבת העבודה';
+
+  @override
+  String get runSettingsNoDefault => 'לא נקבעה ברירת מחדל לסביבת העבודה';
+
+  @override
+  String get runSettingsNoModels => 'אין מודלים זמינים. חבר ספק בהגדרות.';
+
+  @override
+  String get runSettingsEffort => 'מאמץ חשיבה';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'מאמץ חשיבה עבור $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'בחר מודל';
+
+  @override
+  String get composerProviderSignInChip => 'היכנסו לספק';
+
+  @override
+  String get composerProviderMissingChip => 'אין מודל זמין';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'אין מודל שיכול לפעול בסביבת העבודה הזו עדיין. היכנסו לספק מודל כדי לשוחח עם סוכן.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'אין מודל שיכול לפעול בסביבת העבודה הזו עדיין. בקשו מבעל השרת להיכנס לספק מודל כדי שתוכלו לשוחח עם סוכן.';
+
+  @override
+  String get composerProviderNoticeAction => 'פתח ספקי מודלים';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'אין מודל שיכול לפעול בסביבת העבודה הזו';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'לא ניתן היה לקרוא את רשימת המודלים שסביבת העבודה הזו יכולה להפעיל. עדיין אפשר לשלוח הודעה.';
+
+  @override
+  String get composerProviderCheckAgain => 'בדקו שוב';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'לא ניתן היה לקרוא את ספקי המודלים כרגע, ולכן אי אפשר להציג אף מודל. נסו שוב.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'לא ניתן היה לקרוא את המודלים של $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'מודל: $model. שינוי מודל ומאמץ חשיבה';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'מודל: $model, מאמץ חשיבה: $effort. שינוי מודל ומאמץ חשיבה';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (ברירת המחדל של סביבת העבודה)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'השיחה הזו בארכיון. הוצא אותה מהארכיון כדי להפעיל שוב את הסוכן שלה.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'המרחב הזה בארכיון. שחזרו אותו כדי להפעיל שוב את הסוכנים שלו.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'מודל זה הוא כעת ברירת המחדל של סביבת העבודה. שנו אותו בהגדרות → סביבת עבודה → מודלים.';
+
+  @override
+  String get childStateHeld => 'מוחזקת';
+
+  @override
+  String get childStateWaiting => 'ממתינה';
+
+  @override
+  String get runSettingsMissing => 'בחר תחילה מודל לשיחה הזו';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'שיחת-משנה ברמה העמוקה ביותר לא יכולה להתחיל שיחת-משנה נוספת.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'לשיחה הזו יש כמה שיחות-משנה פתוחות כמו שהיא יכולה להכיל. סגור אחת קודם.';
+
+  @override
+  String get refusalAgentMessageTooLong => 'ההודעה ארוכה מדי כדי לשלוח לסוכן.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'יותר מדי הודעות לסוכן הזה בבת אחת. המתן רגע ונסה שוב.';
+
+  @override
+  String get refusalAgentReplyCycle => 'הסוכנים האלה כבר ממתינים זה לזה.';
+
+  @override
+  String get refusalAgentBadReply => 'התשובה הזו לא תואמת לשאלה פתוחה.';
+
+  @override
+  String get refusalAgentQuestionAnswered => 'לשאלה הזו כבר יש תשובה.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'שיחת-משנה אחרת כאן כבר נושאת את הכותרת הזו.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'כותרת שיחת-משנה חייבת להכיל בין 1 ל-80 תווים, ואינה יכולה להיות parent, all או you.';
+
+  @override
+  String get refusalAgentUnknownTitle => 'אין כאן שיחת-משנה עם הכותרת הזו.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'שיחת-המשנה הזו סגורה ואינה מקבלת עוד הודעות.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'רק שיחת-משנה יכולה להיעצר או להיסגר בדרך הזו.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'לא ניתן לשנות את המצב של שיחת-משנה.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'אי אפשר להשתמש בשיחת-משנה כאן. בחר את השיחה שהיא שייכת לה.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'שיחת-משנה מועברת לארכיון יחד עם השיחה שהיא שייכת לה. סגור אותה במקום זאת.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'התוכנית הזו כבר אושרה, נדחתה או הוחלפה.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'רק האדם שההרצה הזו פועלת עבורו יכול לשנות אותה.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'התקרה החדשה חייבת להיות מעל התקרה הנוכחית ומעל מה שכבר הוצא, ולכל היותר $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'מישהו העלה את התקרה קודם. בדוק את התקרה החדשה ונסה שוב.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'השרת שומר את ההגדרה הזו; אי אפשר לשנות אותה כאן.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'השיחה הזו ושיחות-המשנה שלה שלחו כמות הודעות מקסימלית לתור אחד. נסה שוב אחרי שהתור הבא של השיחה הראשית יתחיל.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'השיחה הזו ושיחות-המשנה שלה עסוקות. נסה שוב בעוד רגע.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'סביבת העבודה הזו כבר לא יכולה להפעיל את המודל הזה. בחר מודל אחר ונסה שוב.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'מודל ברירת המחדל של סביבת העבודה לא יכול לפעול בשרת הזה. בחרו מודל לשיחה הזו, או שנו את ברירת המחדל בהגדרות → סביבת עבודה → מודלים.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'השרת הזה לא מכיר את המודל הזה. בחר מודל מהרשימה.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'התקציב הזה אינו תקין. בדוק את המגבלה החודשית ואת סף האזהרה.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'סביבת העבודה הזו לא יכולה להפעיל את מודל הבודק הזה. בחר בודק אחר.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'אי אפשר לשכפל שיחת-משנה. שכפל את השיחה הראשית שלה במקום.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'רק האדם שהסוכן הזה עובד עבורו, או מנהל סביבת עבודה, יכול לענות על הבקשה הזו.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'סוג הפעולה הזה תמיד שואל. כלל לא יכול לאשר אותו.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap היא התקרה הגבוהה ביותר שהרצה יכולה להגיע אליה.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'הכרטיס הזה כבר הותחל עם בינה מלאכותית.';
+
+  @override
+  String get refusalTicketClosed =>
+      'אי אפשר להתחיל עם בינה מלאכותית כרטיס סגור.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'לכרטיס הזה אין מרחב שבו אפשר להתחיל שיחה.';
 
   @override
   String get navConversations => 'מרחבים';
@@ -3872,9 +4028,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get name => 'שם';
-
-  @override
-  String get nameAndTitleRequired => 'יש להזין שם וכותרת.';
 
   @override
   String get nameAndUrlRequired => 'יש להזין שם ו־URL';
@@ -3937,9 +4090,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noActiveWorkspaceGithub => 'אין סביבת עבודה פעילה עם מאגר GitHub.';
 
   @override
-  String get noAgents => 'אין סוכנים';
-
-  @override
   String get noArticlesYet => 'אין כתבות עדיין';
 
   @override
@@ -3980,9 +4130,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noMessagesYet => 'אין הודעות עדיין';
 
   @override
-  String get noModelsAdvertised => 'מתאם זה לא פרסם מודלים.';
-
-  @override
   String get noOpenPullRequests => 'אין בקשות משיכה פתוחות';
 
   @override
@@ -4005,9 +4152,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'אין עדיין רשומות זיכרון עבודה.';
-
-  @override
-  String get noneAllRoles => 'ללא (כל התפקידים)';
 
   @override
   String get notAvailable => 'לא זמין';
@@ -4325,9 +4469,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get openStatus => 'פתוח';
 
   @override
-  String get optionalPersonaDescription => 'תיאור פרסונה אופציונלי';
-
-  @override
   String get otherLabel => 'אחר';
 
   @override
@@ -4350,9 +4491,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'הדבק ערך כאן';
-
-  @override
-  String get persona => 'פרסונה';
 
   @override
   String get policies => 'מדיניות';
@@ -4649,9 +4787,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get repoNoAccessBadge => 'אין גישה';
 
   @override
-  String get reportsTo => 'מדווח אל';
-
-  @override
   String reposCount(int count) {
     return 'מאגרים ($count)';
   }
@@ -4703,9 +4838,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get requestedChanges => 'ביקש שינויים';
-
-  @override
-  String get requiredRoleOptional => 'תפקיד נדרש (אופציונלי)';
 
   @override
   String get requirements => 'דרישות';
@@ -4767,9 +4899,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get runs => 'הרצות';
-
-  @override
-  String get runsLabel => 'הרצות';
 
   @override
   String get sandboxBackendNativeLabel => 'ארגז חול מקורי';
@@ -4855,9 +4984,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get searchInDiffHint => 'חיפוש ב־diff…';
 
   @override
-  String get searchOrTypeModel => 'חפש או הקלד שם מודל…';
-
-  @override
   String get searchPlaceholder => 'חיפוש…';
 
   @override
@@ -4877,25 +5003,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'בחר מתאם';
-
-  @override
-  String get selectAdapterFirst => 'בחר תחילה מתאם';
-
-  @override
-  String get selectAgentToReportTo => 'בחר סוכן לדווח אליו…';
-
-  @override
-  String get selectAnAgent => 'בחר סוכן';
-
-  @override
   String get selectConversation => 'בחר שיחה';
 
   @override
   String get selectLabel => 'בחר';
-
-  @override
-  String get selectRunner => 'בחר מריץ';
 
   @override
   String get semanticSearch => 'חיפוש סמנטי';
@@ -4947,6 +5058,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'מקורות';
+
+  @override
+  String get skillsGroupWorkspace => 'סביבת עבודה';
+
+  @override
+  String get skillsGroupRepositories => 'מאגרים';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'מיומנות זו נשלחת עם $repo, ולכן משנים אותה שם. כל הרצה בסביבת העבודה הזו יכולה להשתמש בה.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5094,11 +5216,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'מיומנות זו הוכנסה להסגר על ידי הסורק. התקנתה מריצה קוד על המחשב שלך. המשך רק אם אתה סומך על המקור וסקרת את הממצאים.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'הוכנסה להסגר ונותקה מהסוכנים: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'לא נסרקה';
 
   @override
@@ -5199,9 +5316,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get onboardingStepSandbox => 'ארגז חול';
 
   @override
-  String get onboardingStepAdapter => 'מתאם';
-
-  @override
   String get onboardingStepVoice => 'קול';
 
   @override
@@ -5209,9 +5323,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get stopped => 'נעצר';
-
-  @override
-  String get strictIdentityCheck => 'בדיקת זהות קפדנית';
 
   @override
   String get success => 'הצלחה';
@@ -5236,9 +5347,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get systemPrompt => 'הנחיית מערכת';
-
-  @override
-  String get systemPromptLabel => 'הנחיית מערכת';
 
   @override
   String get talkToControlCenter => 'דבר עם Control Center.';
@@ -5301,9 +5409,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'לא ידוע';
-
-  @override
-  String get unnamedAgent => 'סוכן ללא שם';
 
   @override
   String get updateLabel => 'עדכון';
@@ -5431,6 +5536,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'איך על ה-AI לבנות את הסיכום ומה להדגיש?';
 
   @override
+  String get agentAssistant => 'עוזר';
+
+  @override
   String get workingMemory => 'זיכרון עבודה';
 
   @override
@@ -5444,7 +5552,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get workspaces => 'סביבות עבודה';
 
   @override
-  String get writePrivateNotes => 'כתבו הערות פרטיות, תצפיות, תוכניות...';
+  String get conversationWorkingMemoryHint =>
+      'הערות, תצפיות ותוכניות שהרצות של השיחה הזו שומרות בין התורות…';
 
   @override
   String get writeSkillContent => 'כתבו כאן את תוכן המיומנות (Markdown)…';
@@ -5829,6 +5938,21 @@ class AppLocalizationsHe extends AppLocalizations {
       'יש להזין מספר שלם של 1 ומעלה, או להשאיר ריק כדי שלא תהיה הגבלה.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'תקרת עלות לכל הרצה';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'בלי תקרה';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'בדולרים. הרצה שמגיעה אליה מוחזקת עד שמישהו מעלה את התקרה שלה. השאר ריק אם אין תקרה.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'הזן סכום גבוה מאפס, עד $ceiling, או השאר ריק.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'קלטים';
 
   @override
@@ -6073,137 +6197,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'צוותים';
-
-  @override
-  String get teamsAddTeam => 'הוספת צוות';
-
-  @override
-  String get teamsLoadError => 'לא ניתן היה לטעון את הצוותים';
-
-  @override
-  String get teamsEmptyTitle => 'אין צוותים עדיין';
-
-  @override
-  String get teamsEmptyDescription =>
-      'קבצו סוכנים לצוותים כך שעבודה שמוקצית לצוות תנותב דרך מוביל שמאציל אותה הלאה.';
-
-  @override
-  String get teamCreateTitle => 'צוות חדש';
-
-  @override
-  String get teamEditTitle => 'עריכת צוות';
-
-  @override
-  String get teamNameLabel => 'שם הצוות';
-
-  @override
-  String get teamNameHint => 'למשל: פרונטאנד';
-
-  @override
-  String get teamDescriptionLabel => 'תיאור';
-
-  @override
-  String get teamDescriptionHint => 'על מה הצוות הזה אחראי';
-
-  @override
-  String get teamLeaderLabel => 'מוביל';
-
-  @override
-  String get teamLeaderHelp =>
-      'המתאם שמקבל עבודה שהוקצתה לצוות ומאציל אותה לחבר המתאים ביותר.';
-
-  @override
-  String get teamNoLeader => 'ללא מוביל';
-
-  @override
-  String get teamInstructionsLabel => 'הוראות הפעלה';
-
-  @override
-  String get teamInstructionsHelp =>
-      'מצורפות לתדריך של המוביל — מוסכמות צוות, כללי הסלמה, טון.';
-
-  @override
-  String get teamInstructionsHint => 'אופציונלי';
-
-  @override
-  String get teamSaved => 'הצוות נשמר';
-
-  @override
-  String get teamMembersError => 'לא ניתן היה לטעון את החברים';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count חברים',
-      many: '$count חברים',
-      two: 'שני חברים',
-      one: 'חבר אחד',
-      zero: 'אין חברים',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'הוספת חבר';
-
-  @override
-  String get teamAddMemberTitle => 'הוספת חברים';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'הוספת $count',
-      many: 'הוספת $count',
-      two: 'הוספת 2',
-      one: 'הוספת 1',
-      zero: 'הוספה',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'כל הסוכנים כבר בצוות הזה.';
-
-  @override
-  String get teamRemoveMember => 'הסרה מהצוות';
-
-  @override
-  String get teamLeaderBadge => 'מוביל';
-
-  @override
-  String get teamUnknownAgent => 'סוכן לא ידוע';
-
-  @override
-  String get teamMembersEmpty => 'אין חברים עדיין';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'הוסיפו סוכנים כדי שלמוביל יהיה למי להאציל עבודה.';
-
-  @override
-  String get teamSelectPrompt => 'בחרו צוות';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'בחרו צוות מהרשימה, או צרו צוות חדש.';
-
-  @override
-  String get teamDeleteTitle => 'למחוק את הצוות?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name יימחק. הסוכנים שבו לא יושפעו.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'יש מוביל';
-
-  @override
   String get pipelinesNav => 'פייפליינים';
 
   @override
@@ -6211,7 +6204,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'עורך גרירה ושחרור לפייפליינים שמתזמרים את הסוכנים שלכם.';
+      'עורך גרירה ושחרור לפייפליינים שמשרשרים הרצות סוכנים, בדיקות ואישורים.';
 
   @override
   String get pipelinesNew => 'פייפליין חדש';
@@ -6299,9 +6292,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pipelineAddTrigger => 'הוספת טריגר';
 
   @override
-  String get pipelineOnEvent => 'באירוע';
-
-  @override
   String get nodeConfigTitle => 'הגדרות צומת';
 
   @override
@@ -6333,7 +6323,237 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nodeConfigCallInputValue => 'ערך';
 
   @override
-  String get nodeSectionTask => 'סוכן והנחיה';
+  String get pipelineNodeSectionPrompt => 'הנחיה';
+
+  @override
+  String get pipelineAgentsSection => 'סוכנים';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'לא מקושר אף צומת סוכן. גרור מהיציאה של צומת סוכן אל הקצה התחתון של הצומת הזה כדי לקשר.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'תרוץ עם: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'ברירת המחדל של סביבת העבודה';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'מודל ברירת המחדל של סביבת העבודה';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'מודל הסוכנים המקושרים';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'כל המיומנויות';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מיומנויות',
+      two: '$count מיומנויות',
+      one: 'מיומנות אחת',
+      zero: 'אין מיומנויות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'הגדרה כאן';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'פועל בנוסף לסוכנים המקושרים: ההנחיה שלו מופיעה אחרי ההנחיות שלהם, המודל שלו גובר, והמיומנויות שלו מתווספות לשלהם.';
+
+  @override
+  String get pipelineAgentsNotAnAgent => 'לא צומת סוכן של הפייפליין הזה';
+
+  @override
+  String get pipelineAgentsMoveUp => 'העברה למעלה';
+
+  @override
+  String get pipelineAgentsMoveDown => 'העברה למטה';
+
+  @override
+  String get pipelineAgentsOpen => 'הצגת הצומת';
+
+  @override
+  String get pipelineAgentsUnlink => 'ביטול קישור';
+
+  @override
+  String get pipelineAgentNodeTitle => 'סוכן';
+
+  @override
+  String get pipelineAgentEyebrow => 'סוכן';
+
+  @override
+  String get pipelineAgentDragToLink => 'גרור לצומת כדי לקשר את הסוכן הזה';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'צומת סוכן $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'מקושר אל';
+
+  @override
+  String get pipelineAgentUsedByNone => 'אף צומת עדיין לא מריץ את הסוכן הזה.';
+
+  @override
+  String get pipelineAgentName => 'שם';
+
+  @override
+  String get pipelineAgentNameHint => 'סוקר';
+
+  @override
+  String get pipelineAgentPrompt => 'הוראות';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'מי הסוכן ואיך הוא עובד. זה בא לפני ההנחיה של כל צומת שמריץ אותו.';
+
+  @override
+  String get pipelineAgentPromptHint => 'אתה סוקר בקשות משיכה לנכונות ולאבטחה.';
+
+  @override
+  String get pipelineAgentModel => 'מודל';
+
+  @override
+  String get pipelineAgentSkills => 'מיומנויות';
+
+  @override
+  String get pipelineAgentSkillsAll => 'הצעת כל המיומנויות';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'כולל מיומנויות שייתווספו מאוחר יותר.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'חיפוש מיומנויות';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString מתוך $totalString נבחרו',
+      two: '$selectedString מתוך $totalString נבחרו',
+      one: '$selectedString מתוך 1 נבחרה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'בחירת הכול';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'ביטול בחירת הכול';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'סביבת עבודה';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'לא מותקנות מיומנויות בסביבת העבודה.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'כבר לא זמין';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'הצומת הזה מריץ סוכן אבל לא מציין איזה. קשר צומת סוכן או הגדר סוכן כאן.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'מקשר אל „$name“, שאינו צומת סוכן של הפייפליין הזה.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'צומת הסוכן הזה לא מגדיר דבר. תן לו הוראות, מודל או מיומנויות.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'אף צומת לא מריץ את הסוכן הזה. קשר אותו לצומת שמריץ סוכן, או הסר אותו.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'הצומת הזה אינו מריץ סוכן, ולכן אי אפשר לקשר אליו או להגדיר בו סוכן.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'צומת סוכן אינו רץ לעולם בזרימה. קשר אותו לכניסת הסוכן של צומת, במקום לחבר אותו בחוטים.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '„$ref“ אינו הפניה למיומנות.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'בחר יחד את המודל ואת הספק שלו.';
+
+  @override
+  String get pipelineIssueError => 'שגיאה';
+
+  @override
+  String get pipelineIssueWarning => 'אזהרה';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צמתים לתיקון',
+      two: '$count צמתים לתיקון',
+      one: 'צומת אחד לתיקון',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צמתים לבדיקה',
+      two: '$count צמתים לבדיקה',
+      one: 'צומת אחד לבדיקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (לא זמין)';
+  }
+
+  @override
+  String get modelFieldLabel => 'מודל';
 
   @override
   String get nodeSectionGoal => 'תקציב וחוזה';
@@ -6420,12 +6640,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'איך כל פריט נקרא בהנחיה, כמציין מקום בסוגריים מסולסלים כפולים. השאירו ריק כדי להשתמש ב-item.';
-
-  @override
-  String get nodeConfigAgent => 'סוכן';
-
-  @override
-  String get nodeConfigAgentHint => 'בחרו סוכן…';
 
   @override
   String get nodeConfigInputKeys => 'מפתחות קלט (מופרדים בפסיקים)';
@@ -6816,7 +7030,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'חברו שירות אחסון קוד כדי ש-Control Center יוכל לקרוא את בקשות המשיכה, הסוגיות והסקירות שלכם. אפשר גם לחבר ספק ניהול כרטיסים. פרטי הגישה נשמרים בשרת שלכם, לעולם לא במחשב הזה.';
+      'חברו שירות אחסון קוד כדי ש-Control Center יוכל לקרוא את בקשות המשיכה, הסוגיות והסקירות שלכם. פרטי הגישה נשמרים בשרת שלכם, לעולם לא במחשב הזה.';
 
   @override
   String get triggerEventTicketAssigned => 'כרטיס הוקצה';
@@ -6898,8 +7112,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get triggerTicketCancelledHelp => 'כרטיס מבוטל ולא ימשיך.';
 
   @override
-  String get triggerBudgetCrossedHelp =>
-      'חריגה ממגבלת הוצאה של מרחב עבודה או סוכן.';
+  String get triggerBudgetCrossedHelp => 'חריגה ממגבלת הוצאה של סביבת עבודה.';
 
   @override
   String get triggerTicketAssignedHelp => 'כרטיס מוקצה לאדם, לסוכן או לצוות.';
@@ -7088,12 +7301,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get assignTo => 'הקצאה ל…';
 
   @override
-  String get sectionMembers => 'חברים';
-
-  @override
-  String get sectionAgents => 'סוכנים';
-
-  @override
   String get notificationsTitle => 'התראות';
 
   @override
@@ -7118,9 +7325,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get markAllRead => 'סימון הכול כנקרא';
-
-  @override
-  String get teamsNav => 'צוותים';
 
   @override
   String get noWorkspace => 'אין סביבת עבודה';
@@ -7793,41 +7997,27 @@ class AppLocalizationsHe extends AppLocalizations {
       'שינוי שם של סביבת עבודה ועדכון הסמל שלה — בחרו אחת מהרשימה כדי לערוך.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count סביבות עבודה',
-      many: '$count סביבות עבודה',
-      two: 'שתי סביבות עבודה',
-      one: 'סביבת עבודה אחת',
-      zero: 'אין סביבות עבודה',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
       other: '$repos מאגרים',
-      many: '$repos מאגרים',
-      two: 'שני מאגרים',
+      two: '$repos מאגרים',
       one: 'מאגר אחד',
       zero: 'אין מאגרים',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents סוכנים',
-      many: '$agents סוכנים',
-      two: 'שני סוכנים',
-      one: 'סוכן אחד',
-      zero: '0 סוכנים',
+      other: '$members חברים',
+      two: '$members חברים',
+      one: 'חבר אחד',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'חברים';
 
   @override
   String get identity => 'זהות';
@@ -8599,59 +8789,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get orchestrate => 'תזמור';
 
   @override
-  String get orchestrationUnavailable => 'תזמור אינו זמין';
-
-  @override
-  String get orchestrationApprove => 'אישור התוכנית';
-
-  @override
-  String get orchestrationReject => 'דחייה';
-
-  @override
-  String get orchestrationCancel => 'ביטול התזמור';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count תפקידים — $hires מגויסים חדשים';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count תת-כרטיסים';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'עלות משוערת: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total תת-כרטיסים הושלמו';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'הוצע';
-
-  @override
-  String get orchestrationStatusApproved => 'אושר';
-
-  @override
-  String get orchestrationStatusExecuting => 'מבצע';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'מסנתז';
-
-  @override
-  String get orchestrationStatusCompleted => 'הושלם';
-
-  @override
-  String get orchestrationStatusFailed => 'נכשל';
-
-  @override
-  String get orchestrationStatusCancelled => 'בוטל';
-
-  @override
   String get messageFailed => 'ההרצה נכשלה';
 
   @override
@@ -8664,13 +8801,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String replyingTo(String name) {
     return 'בתשובה ל-$name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'זמן קצוב לשקט (דקות)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'למשל 15 — הרצה תסתיים אחרי פרק זמן כזה ללא פלט';
 
   @override
   String get transcriptThinking => 'חושב…';
@@ -8928,7 +9058,31 @@ class AppLocalizationsHe extends AppLocalizations {
   String get generalTodosEmpty => 'אין מטלות עדיין';
 
   @override
-  String get generalAgentsEmpty => 'אין סוכנים פועלים';
+  String agentsPanelStopChild(String title) {
+    return 'עצור את $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'שאלה';
+
+  @override
+  String get agentMessageKindAnswer => 'תשובה';
+
+  @override
+  String get agentMessageKindProgress => 'התקדמות';
+
+  @override
+  String get agentMessageKindReport => 'דוח';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'הודעה מ-$from אל $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'פתח את $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'אין טרמינלים פתוחים';
@@ -9349,7 +9503,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get feedbackNotHelpful => 'זה לא עזר';
 
   @override
-  String get modeChat => 'צ\'אט';
+  String get modeAgent => 'סוכן';
 
   @override
   String get modePlan => 'תכנון';
@@ -9359,6 +9513,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'תזמור';
+
+  @override
+  String get modeAgentDescription =>
+      'עובד על המשימה עצמה: קורא, עורך קבצים ומריץ פקודות.';
+
+  @override
+  String get modePlanDescription =>
+      'קורא ומציע תוכנית לאישורך. לא משנה דבר עד שתאשר.';
+
+  @override
+  String get modeReviewDescription =>
+      'סוקר את העבודה ומדווח על ממצאים. לא משנה דבר.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'מאציל את העבודה לשיחות-משנה ומפקח עליהן. הוא לא יכול לערוך קבצים או להריץ פקודות בעצמו.';
 
   @override
   String get editorTheme => 'ערכת נושא לעורך';
@@ -9675,9 +9845,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get agentFinished => 'הסוכן סיים';
 
   @override
-  String get harnessConnectProviderForModels => 'חברו ספק כדי לראות מודלים.';
-
-  @override
   String get providerSignOut => 'התנתקות';
 
   @override
@@ -9783,12 +9950,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'התחברות אל ⁨$provider⁩';
   }
-
-  @override
-  String get providerLabel => 'ספק';
-
-  @override
-  String get selectProviderToLogin => 'בחרו ספק להתחברות';
 
   @override
   String providerLoginFailed(String error) {
@@ -10389,243 +10550,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'סטודיו תוכניות';
-
-  @override
-  String get plansTitle => 'תוכניות';
-
-  @override
-  String get plansSubtitle => 'תוכניות פעילות, מסמכי תוכנית ופלייבוקים';
-
-  @override
-  String get plansActiveSection => 'תוכניות פעילות';
-
-  @override
-  String get plansDocumentsSection => 'מסמכי תוכנית';
-
-  @override
-  String get plansPlaybooksSection => 'פלייבוקים';
-
-  @override
-  String get plansNoActive => 'אין תוכניות פעילות עדיין.';
-
-  @override
-  String get plansNoDocuments => 'אין מסמכי תוכנית עדיין.';
-
-  @override
-  String get plansNoPlaybooks => 'אין פלייבוקים עדיין.';
-
-  @override
-  String get planNotFound => 'התוכנית לא נמצאה.';
-
-  @override
-  String get planOpenInStudio => 'פתיחה';
-
-  @override
-  String get planNodeTitle => 'כותרת';
-
-  @override
-  String get planNodeDescription => 'תיאור';
-
-  @override
-  String get planNodeDescriptionHint => 'מה השלב הזה אמור לעשות…';
-
-  @override
-  String get planNodeApplyDescription => 'החלה';
-
-  @override
-  String get planNodeRole => 'תפקיד';
-
-  @override
-  String get planNodeDependencies => 'תלוי ב־';
-
-  @override
-  String get planNodeDependenciesHint => 'הוספת תלות';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count תלויות',
-      many: '$count תלויות',
-      two: 'שתי תלויות',
-      one: 'תלות אחת',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'אין תלויות, ולכן זה רץ מיד כשהתוכנית מתחילה';
-
-  @override
-  String get planNodeOutputSchema => 'סכמת פלט (JSON)';
-
-  @override
-  String get planNodeEstimate => 'אומדן';
-
-  @override
-  String get planNodeProvenance => 'מקור';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'כבר בוצע — עריכה מפצלת את התוכנית מנקודה זו.';
-
-  @override
-  String get planNewNodeTitle => 'שלב חדש';
-
-  @override
-  String get planEstimateNoHistory => 'אין היסטוריה עדיין';
-
-  @override
-  String get planEstimateBlastUnknown => 'רדיוס פגיעה: לא ידוע';
-
-  @override
-  String get planEstimatePartial => 'חלקי';
-
-  @override
-  String get planEstimateAction => 'חישוב אומדן';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'משך ⁨$range⁩';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'רדיוס פגיעה: $files קבצים, $symbols סמלים';
-  }
-
-  @override
-  String get planApprove => 'אישור התוכנית';
-
-  @override
-  String get planApproveSelectedNodes => 'אישור הצמתים שנבחרו';
-
-  @override
   String get planReject => 'דחייה';
-
-  @override
-  String get planCancel => 'ביטול ההרצה';
-
-  @override
-  String get planContinueNode => 'המשך הצומת';
-
-  @override
-  String get planTotalNotEstimated => 'טרם נאמד';
-
-  @override
-  String get planBudgetExceeded => 'חריגה מהתקציב';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'תקציב ≤ ⁨\$$amount⁩';
-  }
-
-  @override
-  String get planVersionsTitle => 'גרסאות';
-
-  @override
-  String get planNoRevisions => 'אין גרסאות עדיין.';
-
-  @override
-  String get planDiffIdentical => 'אין שינויים.';
-
-  @override
-  String get planDiffGoalChanged => 'המטרה השתנתה';
-
-  @override
-  String get planDiffBudgetChanged => 'התקציב השתנה';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'שינויים מ-⁨v$fromRev⁩ ל-⁨v$toRev⁩';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'נוסף $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'הוסר $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'השתנה $node: ⁨$fields⁩';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'נוספה קשת: ⁨$edge⁩';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'הוסרה קשת: ⁨$edge⁩';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'נוסף תפקיד: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'הוסר תפקיד: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'תפקיד הוקצה מחדש: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'התוכנית תוכננה מחדש: אישרתם את ⁨v$approved⁩ והיא כעת ⁨v$current⁩. סקרו את ההבדלים לפני שהיא ממשיכה.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'עלות בפועל: ⁨\$$amount⁩';
-  }
-
-  @override
-  String get planPlaybookRun => 'הרצה';
-
-  @override
-  String get planPlaybookDelete => 'מחיקת הפלייבוק';
-
-  @override
-  String get planPlaybookProposed => 'הוצעה תוכנית — אשרו אותה ב-Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'כרטיס עוגן';
-
-  @override
-  String get planPlaybookPickTicket => 'בחרו כרטיס…';
-
-  @override
-  String get planPlaybookProposeRun => 'הצעת תוכנית';
-
-  @override
-  String get planPlaybookRepoHint => 'מזהה מאגר';
-
-  @override
-  String get planPlaybookAgentHint => 'מזהה סוכן';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'הרצת $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count פרמטרים';
-  }
 
   @override
   String get recentLabel => 'אחרונים';
@@ -10644,12 +10569,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'קיצורי מקלדת';
-
-  @override
-  String get runPlaybookLabel => 'הרצת פלייבוק';
-
-  @override
-  String get playbooksLabel => 'פלייבוקים';
 
   @override
   String get keybindingUndo => 'ביטול';
@@ -11528,9 +11447,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get planApproveAndRun => 'אישור והרצה';
 
   @override
-  String get planStatusDraft => 'טיוטה';
-
-  @override
   String get planStatusProposed => 'תוכנית';
 
   @override
@@ -11545,6 +11461,35 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'גרסה $revision';
+  }
+
+  @override
+  String get planOpen => 'פתיחת התוכנית';
+
+  @override
+  String get planTabTitle => 'תוכנית';
+
+  @override
+  String get planRefineTitle => 'לחדד את התוכנית';
+
+  @override
+  String get planRefineHint => 'מה צריך להשתנות?';
+
+  @override
+  String get planRejectTitle => 'דחיית התוכנית';
+
+  @override
+  String get planRejectReasonHint => 'למה? (לא חובה)';
+
+  @override
+  String get planStepsHeading => 'שלבים';
+
+  @override
+  String get planClarificationsHeading => 'הבהרות';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'תלוי ב-$steps';
   }
 
   @override
@@ -11577,6 +11522,183 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'תוצרים';
+
+  @override
+  String get ideTabMemory => 'זיכרון';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'למרחב הזה עדיין אין זיכרון';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'כל הרצה במרחב הזה קוראת את הזיכרון שלה לפני שהיא מתחילה. רשום החלטות, מוסכמות ומיקום של דברים, וצרף את הכרטיסים והמסמכים החשובים.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'כל הרצה במרחב הזה קוראת את הזיכרון שלה לפני שהיא מתחילה. עדיין אף אחד לא כתב אותו.';
+
+  @override
+  String get spaceMemoryWrite => 'כתיבת זיכרון';
+
+  @override
+  String get spaceMemoryEdit => 'עריכה';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'החלטות, מוסכמות, היכן נמצאים דברים, שאלות פתוחות…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'עודכן על ידי $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString מתוך $limitString תווים',
+      two: '$countString מתוך $limitString תווים',
+      one: '$countString מתוך 1 תו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          '$overString תווים מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.',
+      two:
+          '$overString תווים מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.',
+      one: 'תו אחד מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'אפשר לקרוא את הזיכרון הזה, אבל לא לשנות אותו.';
+
+  @override
+  String get spaceMemoryConflictTitle => 'הזיכרון השתנה בזמן שערכת אותו';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'השווה בין הגרסה השמורה לטיוטה שלך, ואז טען את הגרסה השמורה או שמור את הטיוטה שלך במקומה.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'הגרסה השמורה';
+
+  @override
+  String get spaceMemoryConflictDraft => 'הטיוטה שלך';
+
+  @override
+  String get spaceMemoryConflictReload => 'טעינת הגרסה השמורה';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'שמירת הטיוטה שלי במקומה';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'מצורף';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString מתוך $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'צרף את הכרטיסים והמסמכים שכל הרצה במרחב הזה צריכה להכיר.';
+
+  @override
+  String get spaceMemoryAttach => 'צירוף';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'הזיכרון מכיל לכל היותר $limitString קבצים מצורפים. הסר אחד כדי לצרף אחר.',
+      two:
+          'הזיכרון מכיל לכל היותר $limitString קבצים מצורפים. הסר אחד כדי לצרף אחר.',
+      one: 'הזיכרון מכיל לכל היותר קובץ מצורף אחד. הסר אותו כדי לצרף אחר.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'לא קריא עבורך';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'נמחק או נמצא בסל המחזור';
+
+  @override
+  String get spaceMemoryKindTicket => 'כרטיס';
+
+  @override
+  String get spaceMemoryKindDocument => 'מסמך';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'צירוף לזיכרון המרחב';
+
+  @override
+  String get spaceMemoryPickerSearch => 'חיפוש כרטיסים ומסמכים';
+
+  @override
+  String get spaceMemoryPickerTickets => 'כרטיסים';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'מסמכים';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'אין התאמות';
+
+  @override
+  String get spaceMemoryPickerAttached => 'מצורף';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'הזיכרון השתנה מאז שפתחת אותו. טען את הגרסה השמורה ונסה שוב.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'הזיכרון ארוך מדי. שמור אותו קצר וצרף מסמך לחומר ארוך יותר.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'לזיכרון כבר יש את מספר הצירופים המרבי. הסר צירוף קודם.';
 
   @override
   String get artifactsEmptyTitle => 'אין תוצרים עדיין';
@@ -11859,9 +11981,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get obsAddFilter => 'הוספת מסנן';
 
   @override
-  String get obsFilterAgent => 'סוכן';
-
-  @override
   String get obsFilterModel => 'מודל';
 
   @override
@@ -11912,12 +12031,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get obsAgentsTitle => 'סוכנים';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'הצגת כל $count הסוכנים';
+  String get obsShowFewerConversations => 'הצג פחות';
+
+  @override
+  String get obsConversationsTitle => 'שיחות';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הצג את כל $count השיחות',
+      two: 'הצג את כל $count השיחות',
+      one: 'הצג שיחה אחת',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'הצגת פחות';
+  String get obsColConversation => 'שיחה';
+
+  @override
+  String get obsFilterConversation => 'שיחה';
 
   @override
   String get obsRunsTitle => 'הרצות';
@@ -11971,9 +12106,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get obsStatusError => 'שגיאה';
 
   @override
-  String get obsRosterLoadError => 'לא ניתן לטעון את רשימת הסוכנים.';
-
-  @override
   String get obsRosterEmpty => 'אין סוכנים עדיין';
 
   @override
@@ -12000,11 +12132,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get obsRoleSubagents => 'תתי-סוכנים';
 
   @override
-  String get obsRoleAdvisor => 'יועץ';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'ראשי: $main · תתי-סוכנים: $sub · יועץ: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'ראשי: $main · תתי-סוכנים: $sub';
   }
 
   @override
@@ -12339,12 +12468,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'לא פעיל';
-
-  @override
-  String get obsAgentStatusParked => 'חונה';
-
-  @override
-  String get obsAgentStatusAborted => 'הופסק';
 
   @override
   String get obsAgentKindSub => 'תת';
@@ -12890,6 +13013,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'סימון הממצא הזה כמתוקן. הוא מפסיק להיספר נגד הסקירה.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'סוקר $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'דחייה';
 
   @override
@@ -12978,6 +13106,82 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'רק מנהלי סביבת העבודה יכולים לשנות את אלה.';
+
+  @override
+  String get settingsModelsTitle => 'מודלים';
+
+  @override
+  String get settingsModelsDescription =>
+      'המודל והמאמץ שהרצה מקבלת כשאיש לא קובע אחרים, וכן המודל שבו משתמשות משימות קצרות.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'מודל ברירת מחדל';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'שיחות, צמתים של פייפליין ולוחות זמנים שלא מציינים מודל פועלים עם זה. שיחה יכולה לשנות אותו בכל עת.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'לא נקבע';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'בלי ברירת מחדל, הרצה שלא קובעת מודל נדחית עד שמישהו יבחר מודל.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'מודל למשימות קצרות';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'כותרות, סיכומים ומשימות קצרות אחרות משתמשים במודל הזה. אוטומטי בוחר מודל מהיר מאותו ספק של מודל ברירת המחדל.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'אוטומטי';
+
+  @override
+  String get workspaceBudgetTitle => 'תקציב חודשי';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'הסכום המרבי שהרצות סביבת העבודה הזו רשאיות לעלות בחודש קלנדרי אחד, בשעון UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return 'הוצאו $spent מתוך $limit החודש ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return 'הוצאו $spent החודש. לא נקבעה מגבלה.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'מגבלה חודשית';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'הזן סכום גבוה מאפס, עד $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'שמירת המגבלה';
+
+  @override
+  String get workspaceBudgetRemove => 'הסרת המגבלה';
+
+  @override
+  String get workspaceBudgetHardStopTitle => 'עצירת הרצות ללא השגחה במגבלה';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'כאשר ההוצאה של החודש הזה מגיעה למגבלה, הרצות שמתחילות בלי שמישהו מקליד (לוחות זמנים, מטרות, תשובות לבקשות משיכה ודוחות משיחות-משנה) ממתינות עד 7 ימים למגבלה גבוהה יותר או לחודש הבא, וסוכנים לא יכולים להתחיל שיחות-משנה. הרצות שכבר פועלות מסתיימות, והודעה שאדם שולח עדיין מתחילה הרצה. כשהאפשרות כבויה, הגעה למגבלה רק רושמת אזהרה.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'הגענו למגבלה החודשית';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'הרצות שאף אחד לא הפעיל בהקלדה ממתינות, וסוכנים לא יכולים להתחיל שיחות-משנה. הגדל או הסר את המגבלה כדי לשחרר אותן, או המתן לחודש הבא.';
 
   @override
   String get chatMyAccountsTitle => 'חשבונות צ\'אט מקושרים';
@@ -13191,6 +13395,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get audioDevicesSection => 'התקני שמע';
 
   @override
+  String get inputProfileSection => 'פרופיל קלט';
+
+  @override
+  String get inputProfileVoiceIsolation => 'בידוד קול';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'הקול שלך בחזית. מוזיקה, וידאו וצלילים אחרים סביבך מוחלשים לפני תמלול ההכתבה והפגישות.';
+
+  @override
+  String get inputProfileStudio => 'סטודיו';
+
+  @override
+  String get inputProfileStudioHint =>
+      'המיקרופון כמו שהוא, ללא עיבוד. לחדר שקט, או למיקרופון שכבר מנקה בעצמו את הצליל שלו.';
+
+  @override
+  String get inputProfileCustom => 'מותאם אישית';
+
+  @override
+  String get inputProfileCustomHint => 'בחר בעצמך את העיבוד.';
+
+  @override
+  String get inputProfileEchoCancellation => 'ביטול הד';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'מסיר מהמיקרופון את מה שהמחשב הזה מנגן, כך שסרטון או שיחה לא ירשמו כאילו אתה אמרת אותם.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'דיכוי רעשים';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'מנמיך צלילים שאינם הקול שלך לפני התמלול.';
+
+  @override
   String get voiceInputBehaviorSection => 'הכתבה ופגישות';
 
   @override
@@ -13254,9 +13495,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'בחירת סוכנים';
-
-  @override
   String get newConversation => 'שיחה חדשה';
 
   @override
@@ -13269,10 +13507,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'הסוכן Content synthesizer חסר או שאין לו מריץ תקין';
-
-  @override
-  String get conversationNeedsAgent =>
-      'אזכרו סוכן עם @ כדי להתחיל את השיחה הזו';
 
   @override
   String get conversationTitleGenerate => 'יצירה';
@@ -13416,7 +13650,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get contextSegmentDeferredTools => 'כלים שנטענים לפי דרישה';
 
   @override
-  String get contextSegmentSubagents => 'הגדרות תת-סוכנים';
+  String get contextSegmentSubagents => 'שיחות-משנה';
 
   @override
   String get contextSegmentMemory => 'זיכרון';
@@ -14166,12 +14400,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'עוד לא צורף דבר — כל החשבונות בשימוש, לפי הסדר הזה.';
 
   @override
-  String get accountPoolInheriting => 'יורש את החשבונות של סביבת העבודה.';
-
-  @override
-  String get accountPoolResetToWorkspace => 'איפוס לחשבונות של סביבת העבודה';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'מחוץ למכסה עד $when';
   }
@@ -14189,25 +14417,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'חשבון מחובר';
-
-  @override
-  String get agentAccountsTab => 'חשבונות';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => 'מספר חשבונות Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'המריץ הזה נכנס כאחד מ-$count חשבונות Claude Code שבמארח הזה. בחרו איזה מהם, או סובבו ביניהם, בלשונית החשבונות.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'באילו חשבונות משתמשות ההרצות של הסוכן הזה. כל בלוק מתחיל בירושה מהבחירה של סביבת העבודה.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'אין מה לסובב — חברו קודם חשבון שני או מפתח.';
 
   @override
   String failedToPostReply(String error) {
@@ -14415,59 +14624,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הוספת מאגר משכפלת אותו לתוך המרחב הזה; הסרת מאגר מוחקת את התיקייה שלו.';
 
   @override
-  String get agentSectionIdentity => 'זהות';
-
-  @override
-  String get agentSectionRuntime => 'סביבת ריצה';
-
-  @override
-  String get agentSectionGuardrails => 'מעקות בטיחות';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count כפיפים',
-      many: '$count כפיפים',
-      two: 'שני כפיפים',
-      one: 'כפיף אחד',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'סינון צוותים…';
-
-  @override
-  String get teamsSummaryWithLeader => 'עם מוביל';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count צוותים',
-      many: '$count צוותים',
-      two: 'שני צוותים',
-      one: 'צוות אחד',
-      zero: 'אין צוותים',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'מחיקת $name מסירה את הפרופיל שלו, את קישורי המיומנויות שלו ואת היסטוריית ההרצות שלו. אי אפשר לבטל זאת.';
-  }
-
-  @override
-  String get resetToDefault => 'איפוס לברירת המחדל';
-
-  @override
-  String get newAgent => 'סוכן חדש';
-
-  @override
   String get newSkill => 'מיומנות חדשה';
 
   @override
@@ -14669,15 +14825,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get exportFailed => 'לא ניתן היה לכתוב את הייצוא';
-
-  @override
-  String get contextCommandNoAgent =>
-      'אין סוכן בשיחה הזו, ולכן אין חלון הקשר לפתוח';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'אין סוכן בשם ״$name״ בשיחה הזו. נסו: $names';
-  }
 
   @override
   String get dumpCopied => 'התמליל הועתק ללוח';
@@ -15183,39 +15330,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accountPoolClear => 'ניקוי הרשימה';
 
   @override
-  String get selectModel => 'בחירת מודל';
-
-  @override
-  String get allModels => 'כל המודלים';
-
-  @override
   String get noModelsMatchSearch => 'אין מודלים התואמים לחיפוש שלך';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'להשתמש ב-“$id”';
-  }
-
-  @override
-  String get modelFree => 'חינם';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens פלט';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input קלט / $output פלט למיליון טוקנים';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'מאמץ חשיבה: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'תומך במאמץ חשיבה';
 
   @override
   String profileTeamMembers(int count) {
@@ -16131,14 +16246,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'הריצה נעצרה כי החשבון שלה כבר לא עובר אימות. היכנסו שוב ואז נסו שוב את התור.';
+      'הריצה נעצרה כי אף חשבון Claude Code לא מחובר, או שההתחברות שלו כבר לא עובדת. היכנסו בהגדרות → שרת → ספקי מודלים, ואז נסו שוב את התור.';
 
   @override
   String get transcriptSignInExpiredTitle => 'תוקף הכניסה לספק פג';
 
   @override
   String get transcriptSignInExpiredBody =>
-      'הריצה נעצרה כי פרטי ההתחברות של הספק כבר לא עובדים. חברו אותו מחדש בהגדרות ← ספקים ואז נסו שוב את התור.';
+      'הריצה נעצרה כי פרטי ההתחברות של הספק כבר לא עובדים. חברו אותם מחדש בהגדרות → שרת → ספקי מודלים, ואז נסו שוב את התור.';
 
   @override
   String get helpMenuLabel => 'עזרה';
@@ -17591,6 +17706,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get onboardingStepSignIn => 'כניסה';
 
   @override
+  String get onboardingStepTickets => 'כרטיסים';
+
+  @override
+  String get onboardingTicketsTitle => 'היכן נמצאים הכרטיסים שלכם?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'שמרו את הכרטיסים ב-Control Center, או עבדו על אלה שכבר יש לצוות שלכם ב-Linear. עם Linear, התחברו כדי שמה שתעשו שם ייעשה בשמכם. אפשר לשנות זאת מאוחר יותר בהגדרות → סביבת עבודה → אינטגרציות.';
+
+  @override
   String get onboardingConnectTitle => 'בחרו איך אנשים נכנסים';
 
   @override
@@ -18448,6 +18573,18 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'שם המשתמש שלכם הוא הדרך שבה אנשים מזכירים אתכם, ואיך העבודה שלכם מסומנת. אפשר לשנות אותו ואת שם התצוגה בהמשך תחת הגדרות → אישי → פרופיל.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'תנו שם לסביבת העבודה הראשונה שלכם: פרויקט, צוות או יוזמה. אפשר להוסיף לוגו עכשיו ולקשר מאגרים מאוחר יותר בהגדרות → סביבת עבודה → מאגרים.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'הסוכנים פועלים בתוך ארגז חול, ולכן אינם יכולים לגעת בשאר המחשב שלכם. אפשר לדלג על זה עכשיו ולהפעיל מאוחר יותר בהגדרות → שרת → ארגז חול.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'בחרו מודל דיבור והתקינו אותו כדי להכתיב הודעות לתוך שדה ההודעה. Parakeet TDT v3, המודל המומלץ, מהיר ורב-לשוני, והוא פועל בשרת שלכם. אפשר לדלג על זה ולהפעיל מאוחר יותר בהגדרות → שרת → מודלי קול ופגישות.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19398,6 +19535,25 @@ class AppLocalizationsHe extends AppLocalizations {
   String get mcpServerHeadersLabel => 'כותרות';
 
   @override
+  String get mcpServerOauthClientTitle => 'לקוח OAuth';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'רק לשרת שמאשר רק לקוח שנרשם אצלו מראש. השאירו ריק ו-Control Center ירשום את עצמו.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'סוד נשמר. הזינו סוד חדש כדי להחליף אותו.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'הזינו מזהה לקוח ללא רווחים. סוד לקוח דורש מזהה לקוח.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'שרת זה מאשר רק לקוחות שנרשמו אצלו מראש. ערכו את השרת והזינו מזהה לקוח OAuth.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'הערכים נשמרים כסודות ולא מוצגים שוב.';
 
@@ -19762,6 +19918,164 @@ class AppLocalizationsHe extends AppLocalizations {
   String get codeModeRefusedUnknownSetting => 'השרת לא זיהה את ההגדרה הזו.';
 
   @override
+  String get runsPageTitle => 'הרצות';
+
+  @override
+  String get runsPageSubtitle =>
+      'כל הרצת סוכן בסביבת העבודה הזו, מהחדשה לישנה: על מה רצה, איך הסתיימה והיומנים שלה.';
+
+  @override
+  String get runsFilterSpace => 'מרחב';
+
+  @override
+  String get runsFilterConversation => 'שיחה';
+
+  @override
+  String get runsFilterRole => 'תפקיד';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'שיחות-משנה של $title';
+  }
+
+  @override
+  String get runsFilterModel => 'מודל';
+
+  @override
+  String get runsFilterStatus => 'סטטוס';
+
+  @override
+  String get runsFilterEndReason => 'איך הסתיימה';
+
+  @override
+  String get runsFilterAll => 'הכול';
+
+  @override
+  String get runsFilterClear => 'נקה מסננים';
+
+  @override
+  String get runsEmpty => 'אין הרצות תואמות';
+
+  @override
+  String get runsEmptyDescription =>
+      'הרצות מופיעות כאן ברגע שסוכן מתחיל לעבוד.';
+
+  @override
+  String get runsLoadOlder => 'טען הרצות ישנות יותר';
+
+  @override
+  String get runsAllLoaded => 'אין הרצות ישנות יותר';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'לא ניתן לטעון הרצות ישנות יותר: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'הרצה ב-$conversation, $status, התחילה $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'פועלת';
+
+  @override
+  String get runEndCompleted => 'הושלמה';
+
+  @override
+  String get runEndError => 'נכשלה';
+
+  @override
+  String get runEndStoppedByUser => 'נעצרה על ידי אדם';
+
+  @override
+  String get runEndBudget => 'התקציב מוצה';
+
+  @override
+  String get runEndSilence => 'הפסיקה להגיב';
+
+  @override
+  String get runEndUsageLimit => 'מגבלת שימוש';
+
+  @override
+  String get runEndServerStopped => 'השרת נעצר';
+
+  @override
+  String get runEndArchived => 'נעצרה: השיחה שלה הועברה לארכיון';
+
+  @override
+  String get runDetailBack => 'כל ההרצות';
+
+  @override
+  String get runDetailNotFound => 'הרצה זו אינה זמינה';
+
+  @override
+  String get runDetailStarted => 'התחיל';
+
+  @override
+  String get runDetailEnded => 'הסתיים';
+
+  @override
+  String get runDetailDuration => 'משך';
+
+  @override
+  String get runDetailModel => 'מודל';
+
+  @override
+  String get runDetailEndReason => 'איך הסתיימה';
+
+  @override
+  String get runDetailConversation => 'שיחה';
+
+  @override
+  String get runDetailOpenConversation => 'פתח שיחה';
+
+  @override
+  String get runDetailError => 'שגיאה';
+
+  @override
+  String get runDetailSummary => 'סיכום';
+
+  @override
+  String get runDetailParent => 'הופעלה על ידי';
+
+  @override
+  String get runDetailChildren => 'הרצות שהפעילה';
+
+  @override
+  String get runDetailTranscript => 'תמלול';
+
+  @override
+  String get runDetailRawLog => 'יומן גולמי';
+
+  @override
+  String get runDetailLogPath => 'קובץ יומן';
+
+  @override
+  String get runDetailCopyLogPath => 'העתקת נתיב היומן';
+
+  @override
+  String get runDetailNoLog => 'הרצה זו לא כתבה יומן';
+
+  @override
+  String get runDetailLogTrimmed => 'השרת קיצץ שורות ישנות יותר';
+
+  @override
+  String get runDetailLogFailed => 'לא ניתן לקרוא את היומן';
+
+  @override
+  String get runDetailRecord => 'הרצה';
+
+  @override
+  String get agentsPanelViewLogs => 'הצגת לוגים';
+
+  @override
+  String get observabilityRunsButton => 'הרצות';
+
+  @override
+  String get paletteRuns => 'הרצות סוכנים';
+
+  @override
   String get codeExecutionsTitle => 'הרצות קוד';
 
   @override
@@ -19800,9 +20114,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'סקריפטים משיחה אחת';
 
   @override
-  String get codeExecutionsScopeAgent => 'סקריפטים של סוכן אחד';
-
-  @override
   String get codeExecutionsShowAll => 'הצג הכול';
 
   @override
@@ -19835,9 +20146,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get codeExecutionFactCalls => 'קריאות כלים';
 
   @override
-  String get codeExecutionFactAgent => 'סוכן';
-
-  @override
   String get codeExecutionFactSurface => 'רץ דרך';
 
   @override
@@ -19857,9 +20165,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'סקריפטים בהרצה הזו';
-
-  @override
-  String get codeExecutionAgentScripts => 'סקריפטים של הסוכן הזה';
 
   @override
   String get codeExecutionScript => 'סקריפט';
@@ -20044,24 +20349,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get wakeOriginWatch => 'מעקב';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'תשובה מ-$agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'תשובה משיחת ההורה',
+      'other': 'תשובה מ-$agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'תשובה';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'הודעה מ-$agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'הודעה משיחת ההורה',
+      'other': 'הודעה מ-$agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'הודעה';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'עבודה שהסתיימה אצל $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'עבודה שהסתיימה בשיחת ההורה',
+      'other': 'עבודה שהסתיימה אצל $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20089,13 +20406,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get wakeKindAttempts => 'המסירה נכשלה שלוש פעמים.';
 
   @override
-  String get wakeKindAgentDeleted => 'הסוכן כבר לא קיים.';
+  String get wakeKindAgentDeleted => 'השיחה כבר לא קיימת.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'הסוכן פרש.';
+  String get wakeKindAgentNotDispatchable => 'שיחת-המשנה נסגרה.';
 
   @override
-  String get wakeKindAgentPaused => 'הסוכן מושהה.';
+  String get wakeKindConversationArchived => 'השיחה הועברה לארכיון.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20148,7 +20465,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get wakeKindGuardFailed => 'בדיקה לפני המסירה נכשלה.';
 
   @override
-  String get wakeKindLimit => 'ממתינה למגבלת השימוש של הספק.';
+  String get wakeKindLimit => 'ממתינה לאיפוס מגבלת השימוש של הספק.';
 
   @override
   String get wakeKindLimitRunLive => 'ממתינה לסיום ההרצה שנמצאת במגבלת השימוש.';
@@ -20309,46 +20626,84 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'סוכן';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'הפעיל את הבודק בגלל $countString פריטים ממתינים',
+      'unnamed': 'הפעיל את הסוכן של השיחה הזו בגלל $countString פריטים ממתינים',
+      'other': 'הפעיל את $agent בגלל $countString פריטים ממתינים',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'הפעיל את הבודק בגלל שני פריטים ממתינים',
+      'unnamed': 'הפעיל את הסוכן של השיחה הזו בגלל שני פריטים ממתינים',
+      'other': 'הפעיל את $agent בגלל שני פריטים ממתינים',
+    });
+    String _temp2 = intl.Intl.selectLogic(who, {
+      'checker': 'הפעיל את הבודק',
+      'unnamed': 'הפעיל את הסוכן של השיחה הזו',
+      'other': 'הפעיל את $agent',
+    });
+    String _temp3 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'הפעיל את $agent בגלל $count פריטים ממתינים',
-      two: 'הפעיל את $agent בגלל שני פריטים ממתינים',
-      one: 'הפעיל את $agent',
+      other: '$_temp0',
+      two: '$_temp1',
+      one: '$_temp2',
     );
+    return '$_temp3';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'השכמה עבור הבודק לא נמסרה.',
+      'unnamed': 'השכמה עבור הסוכן של השיחה הזו לא נמסרה.',
+      'other': 'השכמה עבור $agent לא נמסרה.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'השכמה עבור $agent לא נמסרה.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'השכמה עבור הבודק הוחמצה בזמן שהשרת היה כבוי.',
+      'unnamed': 'השכמה עבור הסוכן של השיחה הזו הוחמצה בזמן שהשרת היה כבוי.',
+      'other': 'השכמה עבור $agent הוחמצה בזמן שהשרת היה כבוי.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'השכמה עבור $agent הוחמצה בזמן שהשרת היה כבוי.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'נקבע לוח זמנים עבור הסוכן של השיחה הזו.',
+      'other': 'נקבע לוח זמנים עבור $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'נקבע לוח זמנים עבור $agent.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'לוח הזמנים של $agent הסתיים.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'לוח הזמנים של הסוכן של השיחה הזו הסתיים.',
+      'other': 'לוח הזמנים של $agent הסתיים.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'פתיחת לוח הזמנים';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent השאיר לעצמו הערה, במילים שלו:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'הסוכן של השיחה הזו השאיר לעצמו הערה, במילים שלו:',
+      'other': '$agent השאיר לעצמו הערה, במילים שלו:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20381,8 +20736,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get workFeedLimitParkCancel => 'ביטול';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'מצב שהועבר ל-$agent לאחר דחיסה';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'מצב שהועבר לסוכן של השיחה הזו לאחר דחיסה',
+      'other': 'מצב שהועבר ל-$agent לאחר דחיסה',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20495,17 +20854,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalRefusalContractInvalid => 'אי אפשר לקרוא את החוזה של המטרה.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'אין סוכן בשם הזה.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'יש יותר מסוכן אחד בשם הזה. השתמשו במזהה שלו.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'הבודק חייב להיות סוכן אחר מזה שמבצע את העבודה.';
 
   @override
   String get goalRefusalCommandInvalid => 'אי אפשר לקרוא את הפקודה /goal הזו.';
@@ -20688,60 +21036,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get goalHoldDetailInput => 'ממתינה לתשובה בשיחה.';
 
   @override
-  String get peerAsksSection => 'שאלות';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'אל $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'שאלה';
-
-  @override
-  String get peerAskKindConsult => 'התייעצות';
-
-  @override
-  String get peerAskKindReview => 'סקירה';
-
-  @override
-  String get peerAskStatusPending => 'ממתינה';
-
-  @override
-  String get peerAskStatusAnswered => 'נענתה';
-
-  @override
-  String get peerAskStatusFailed => 'נכשלה';
-
-  @override
-  String get peerAskStatusExpired => 'פגה';
-
-  @override
-  String get peerAskStatusCancelled => 'בוטלה';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'נשאלה ב-$time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'פוקעת ב-$time';
-  }
-
-  @override
-  String get peerAskPromised => 'הובטחה תשובה';
-
-  @override
-  String get peerAskBackground => 'ברקע';
-
-  @override
-  String get peerAskCancel => 'ביטול השאלה';
-
-  @override
-  String get peerAskAlreadySettled => 'השאלה הזו כבר נסגרה.';
-
-  @override
   String get slashHintGoal =>
       'עבודה לעבר מטרה עד להשלמתה. דגלים: --check, --checker, --fresh, --unattended';
 
@@ -20854,16 +21148,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get improvementKindPolicy => 'מדיניות';
 
   @override
-  String get improvementKindAgentNote => 'הערת סוכן';
-
-  @override
   String get improvementKindSkillEdit => 'שינוי מיומנות';
 
   @override
   String get improvementKindSkillNew => 'מיומנות חדשה';
-
-  @override
-  String get improvementScopeAgent => 'הסוכן הזה';
 
   @override
   String get improvementScopeRepository => 'המאגר הזה';
@@ -21067,9 +21355,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'עריכת מה נחשב כהושלם';
-
-  @override
-  String get goalCheckerTitle => 'מי בודק את המטרה הזו';
 
   @override
   String get goalCheckerLabel => 'בודק';
@@ -21318,6 +21603,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'מוחזק מאז $time: השיחה נעצרה. הודעה בשיחה, או חידוש ההשכמות המוחזקות שלה, מאפשר לו לפעול.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'הבאה: $times';
   }
@@ -21415,12 +21705,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'בחרו שיחה';
-
-  @override
-  String get scheduleAgentLabel => 'סוכן';
-
-  @override
-  String get scheduleAgentHint => 'בחרו מי יעורר';
 
   @override
   String get scheduleNoteLabel => 'ממה כל הרצה מתחילה';
@@ -21543,9 +21827,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get scheduleSectionFacts => 'פרטים';
 
   @override
-  String get scheduleFactAgent => 'מעורר';
-
-  @override
   String get scheduleFactConversation => 'מיקום';
 
   @override
@@ -21562,6 +21843,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'ההפעלה הבאה';
+
+  @override
+  String get scheduleFactHeld => 'מוחזק';
 
   @override
   String get scheduleFactLast => 'הופעל לאחרונה';
@@ -21731,8 +22015,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get improvementsBackToList => 'כל ההצעות לשיפור';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · הוצע על ידי $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21860,18 +22144,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'לכל סוכן בשיחה';
+  String get dispatchLimitPerConversation => 'לכל שיחה';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'לוחות זמנים פעילים או מושהים שסוכן אחד יכול להחזיק בשיחה אחת.';
-
-  @override
-  String get dispatchLimitPerAgent => 'לכל סוכן';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'לוחות זמנים פעילים או מושהים שסוכן אחד יכול להחזיק בכל סביבת העבודה.';
+      'לוחות זמנים פעילים או מושהים שמותר לשיחה אחת להחזיק.';
 
   @override
   String get dispatchLimitPerWorkspace => 'בסביבת העבודה';
@@ -21926,9 +22203,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'מטרה';
-
-  @override
-  String get goalNodeNeedsAgent => 'בחרו את הסוכן שמקדם את המטרה.';
 
   @override
   String get goalNodeNeedsObjective => 'כתבו את היעד.';
@@ -21988,7 +22262,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'ההרצה מוחזקת: התזמור שלה הגיע למגבלת העלות שלו.';
+      'ההרצה מוחזקת: היא הגיעה לתקרת העלות שלה.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22004,7 +22278,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pipelineRunRaiseCap => 'העלאת מגבלה';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'העלאת מגבלת התזמור';
+  String get pipelineRunRaiseCapTitle => 'העלאת תקרת העלות של ההרצה';
 
   @override
   String get pipelineRunCapRaised => 'המגבלה הועלתה. ההרצה תמשיך בקרוב.';
@@ -22059,24 +22333,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get improvementRefusalQueued => 'סקירה של השיחה הזו כבר ממתינה לרוץ.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'הסוכן הזה אינו סוכן של סביבת העבודה הזו.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'כבר ממתינות כאן יותר מדי השכמות. נסו שוב אחרי שחלקן ירוצו.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'רק האדם שההרצה הזו פועלת עבורו יכול לשנות אותה.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'המגבלה החדשה חייבת להיות גבוהה מהמגבלה הנוכחית ומהסכום שכבר הוצא, ולכל היותר \$1,000.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'מישהו העלה את המגבלה קודם. בדקו את המגבלה החדשה ונסו שוב.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22095,27 +22353,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get workFeedOpenImprovement => 'פתיחת הצעה לשיפור';
 
   @override
-  String get peerAskFailNoOutput => 'היא הסתיימה בלי תשובה.';
-
-  @override
-  String get peerAskFailRunFailed => 'ההרצה שלה נכשלה.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'אדם עצר את ההרצה שלה.';
-
-  @override
-  String get peerAskFailBudget => 'ההרצה שלה הגיעה לתקציב שלה.';
-
-  @override
-  String get peerAskFailSilence => 'ההרצה שלה שתקה ונעצרה.';
-
-  @override
-  String get peerAskFailUsageLimit => 'ההרצה שלה נעצרה במגבלת השימוש של הספק.';
-
-  @override
-  String get peerAskFailNotDelivered => 'השאלה מעולם לא נמסרה.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22132,7 +22369,8 @@ class AppLocalizationsHe extends AppLocalizations {
       'ההודעות האלה יישלחו כשהאדם שעבורו ההרצה פועלת ימשיך אותה. אם לא תימשך תוך 7 ימים מאיפוס המגבלה, הן יוחזקו עבור אותו אדם.';
 
   @override
-  String get wakeKindRuleFolded => 'אירוע מאוחר יותר החליף אותה.';
+  String get wakeKindRuleFolded =>
+      'אירוע מאוחר יותר של אותו מעקב תפס את מקומו.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22307,8 +22545,12 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person השהה את לוח הזמנים של $agent.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person השהה את לוח הזמנים של הסוכן של השיחה הזו.',
+      'other': '$person השהה את לוח הזמנים של $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22317,10 +22559,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'היעד';
-
-  @override
-  String get planNeedsWrite =>
-      'אישור התוכנית הזו או עריכתה דורש הרשאת כתיבה לכל המאגרים במרחב הזה. מנהל סביבת עבודה יכול להעניק אותה.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22354,11 +22592,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'בחר את כל בקשות המשיכה';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'חזרה לגרסה $version';
-  }
 
   @override
   String get generalSectionWakes => 'השכמות';
@@ -22987,9 +23220,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23289,11 +23519,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'הוסף חשבון שני כדי להגדיר רוטציה.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$count מתוך $total פעילים';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

@@ -32,7 +32,6 @@ void main() {
     'search': <String>{},
     'search_files': <String>{},
     'find': <String>{},
-    'task': <String>{}, // spawns an in-process subagent loop, not a process
     'checkpoint': <String>{},
     'rewind': <String>{},
     'compact': <String>{}, // loop-handled; folds the run's own context
@@ -45,15 +44,6 @@ void main() {
     // it rewrites whole files but never removes one, so `fileDelete` would
     // overstate it.
     'resolve': {'fileWriteOutsideWorktree'},
-    // Vibe mode's director verbs. Read tier and no effect class, for the same
-    // reason `task` has none: they start an in-process subagent LOOP, not a
-    // process, and the gate belongs on the worker's own tools where the edit
-    // actually happens.
-    'vibe_spawn': <String>{},
-    'vibe_send': <String>{},
-    'vibe_wait': <String>{},
-    'vibe_kill': <String>{},
-    'vibe_list': <String>{},
     // Code mode: the interpreter has no effect of its own. Every effect a
     // script has is a nested call, gated under that tool's own name and
     // classes, so a class here would only double-gate (or, worse, stand in
@@ -174,7 +164,8 @@ void main() {
     'stop_run': {'controlPlaneWrite'},
     'pause_run': {'controlPlaneWrite'},
     'resume_run': {'runStart'}, // the run spends again
-    'message_agent_in_space': {'runStart', 'processSpawn'},
+    // Starts the conversation's agent on a ticket.
+    'start_ticket_with_ai': {'controlPlaneWrite', 'runStart'},
     // Environments: lifecycle runs commands on the host and controls Docker or
     // a VM; exec and tasks run code; status and logs only read.
     'environment_status': <String>{},
@@ -197,16 +188,15 @@ void main() {
     'environment_launch_app': {'hostExecution', 'processSpawn'},
     'environment_stop_app': {'hostExecution', 'processSpawn'},
     'ask_user': <String>{}, // blocks on an answer; writes nothing
-    // --- Workspace structure (create/mutate repos/spaces/agents/workspaces) ---
-    'send_to_agent': {
-      'workspaceMutation',
-      'processSpawn',
-    }, // may create DM space + dispatch
-    'ask_agent': {
-      'workspaceMutation',
-      'processSpawn',
-    }, // may create DM space + dispatch
-    'consult_agent': {'processSpawn'}, // dispatches the specialist
+    // --- The agents of one conversation. A spawn starts a run on a model
+    //     the caller may choose, as starting a pipeline does (a workspace
+    //     that asks on run starts is asked; read-only modes refuse it); a
+    //     message can wake an agent; a stop ends its run. ---
+    'spawn_agent': {'runStart', 'processSpawn'},
+    'agent_send': {'workspaceMutation', 'processSpawn'},
+    'agent_stop': {'workspaceMutation'},
+    'agent_wait': <String>{}, // waits for messages; writes nothing
+    'agent_list': <String>{},
     // --- Skill files on disk (outside the worktree) ---
     'create_skill': {'fileWriteOutsideWorktree'},
     'pin_skill': {'fileWriteOutsideWorktree'},
@@ -218,8 +208,6 @@ void main() {
     'update_ticket': {'vendorSyncWrite'},
     'close_ticket': {'vendorSyncWrite'},
     'fail_ticket': {'vendorSyncWrite'},
-    'delegate_ticket': {'vendorSyncWrite'},
-    'delegate_task': {'vendorSyncWrite'},
     'ticket_relation': {
       'vendorSyncWrite',
     }, // relation writes sync to the vendor
@@ -228,20 +216,13 @@ void main() {
       'processSpawn',
     }, // vendor assign + team-leader dispatch
     'reassign_ticket': {'vendorSyncWrite', 'processSpawn'},
-    'comment_on_ticket': {
-      'processSpawn',
-    }, // sendAndDispatch: @mentions dispatch agents
-    'propose_orchestration': {
-      'vendorSyncWrite',
-    }, // blocks the anchor ticket (status change)
-    'run_playbook': {'vendorSyncWrite'}, // delegates to propose_orchestration
+    'comment_on_ticket': <String>{}, // posts the agent's own comment
     // --- Everything below inherits the {} default: pure read/query, or a
     //     local-DB / messaging / in-memory write with no ActionClass effect. ---
     'add_review_diagram': <String>{},
     'add_review_node': <String>{},
     'add_ticket_collaborator': <String>{},
     'agent_activity': <String>{},
-    'agent_heartbeat': <String>{},
     'code_callees': <String>{},
     'code_callers': <String>{},
     'code_impact': <String>{},
@@ -258,7 +239,6 @@ void main() {
     // external vendor/host/process side effects; access controlled per call.
     'create_document': <String>{},
     'create_goal': <String>{},
-    'create_playbook': <String>{},
     'create_work_product': <String>{},
     'decide_approval': <String>{},
     'delete_document': <String>{},
@@ -275,13 +255,10 @@ void main() {
     'get_messages': <String>{},
     'get_space_notes': <String>{}, // read: returns a space's notes
     'get_my_notes': <String>{},
-    'get_org_chart': <String>{},
     'get_ticket': <String>{},
     'get_work_product': <String>{},
     'goal_status': <String>{}, // read: the caller's own goal and its wakes
     'harmonize_memory': <String>{},
-    'list_agent_presence': <String>{},
-    'list_agents': <String>{},
     'list_approvals': <String>{},
     'list_articles': <String>{},
     'list_artifacts': <String>{},
@@ -292,9 +269,9 @@ void main() {
     'list_goals': <String>{},
     'list_memory_conflicts': <String>{},
     'list_memory_domains': <String>{},
+    'list_models': <String>{}, // read: the models the workspace can run
     'list_policies': <String>{},
     'list_repos': <String>{},
-    'list_runtime_health': <String>{},
     'list_skill_updates':
         <String>{}, // read: checks upstream refs, writes nothing
     'list_skills': <String>{},
@@ -309,13 +286,11 @@ void main() {
     'publish_artifact': <String>{},
     'read_document': <String>{},
     'record_observation': <String>{},
-    'record_team_activity': <String>{},
     'remember': <String>{},
     // Reads a confined workspace file and stores previews in the blob store.
     // It runs only the bundled media helpers (FFmpeg, PDFium) with
     // server-built arguments, never an agent-chosen command.
     'render_media': <String>{},
-    'request_peer_review': <String>{}, // posts a message; does NOT dispatch
     'resolve_review_node': <String>{},
     'revise_artifact': <String>{},
     'save_work_product_revision': <String>{},
@@ -340,6 +315,12 @@ void main() {
     'todo_write': <String>{},
     'update_goal_progress': <String>{},
     'update_space_notes': <String>{}, // edits a space's free-text notes field
+    // The memory of the run's own space: read it, or change its text or its
+    // attached tickets and documents.
+    'read_space_memory': <String>{},
+    'update_space_memory': {'workspaceMutation'},
+    'attach_to_space_memory': {'workspaceMutation'},
+    'detach_from_space_memory': {'workspaceMutation'},
     // Folder rows, filing tuples and the person's own arrangement preference.
     'organize_space_folders': <String>{},
     'update_my_notes': <String>{},
@@ -560,19 +541,15 @@ void main() {
     'worktree.createTag': {'gitCommit'},
     'worktree.deleteRemoteBranch': {'networkEgress', 'gitPush'},
     'worktree.deleteRemoteTag': {'networkEgress', 'gitPush'},
-    // Files outside any worktree (agent/skill definitions on disk).
-    'fs.writeAgentFile': {'fileWriteOutsideWorktree'},
-    // The rest of the on-disk layout surface. Every one of these writes on the
-    // HOST filesystem, outside any conversation worktree — which is exactly
-    // what `fileWriteOutsideWorktree` names.
-    'fs.ensureAgentDir': {'fileWriteOutsideWorktree'},
+    // Files outside any worktree: the on-disk layout surface. Every one of
+    // these writes on the HOST filesystem, outside any conversation worktree,
+    // which is exactly what `fileWriteOutsideWorktree` names.
     'fs.ensureDir': {'fileWriteOutsideWorktree'},
     'fs.ensureSpaceDir': {'fileWriteOutsideWorktree'},
     'fs.ensureWorkspaceDirs': {'fileWriteOutsideWorktree'},
     'fs.persistLogo': {'fileWriteOutsideWorktree'},
     'fs.persistLogoBytes': {'fileWriteOutsideWorktree'},
     'fs.writeString': {'fileWriteOutsideWorktree'},
-    'fs.syncAgentSkillLinks': {'fileWriteOutsideWorktree'},
     // A PTY on the host. `write` is not a lesser act than `spawn`: writing to
     // a live shell IS executing commands in it.
     'terminal.spawn': {'processSpawn'},
@@ -588,7 +565,6 @@ void main() {
     // or a PR's (which it provisions first).
     'ide.openSpaceWorktree': {'processSpawn'},
     'ide.openPrInEditor': {'processSpawn'},
-    'fs.deleteAgentDir': {'fileDelete'},
     'fs.writeSkillFile': {'fileWriteOutsideWorktree'},
     'fs.deleteSkillDir': {'fileDelete'},
     'skills.saveLocal': {'fileWriteOutsideWorktree'},
@@ -611,8 +587,7 @@ void main() {
     // Pipeline execution: start/retry spawn bash (and other step bodies);
     // cancel/kill interrupt a live process. Pipeline upsert and trigger
     // writes schedule that spawn by proxy, the same claim as
-    // `environments.setDefinition`. Plan/orchestration approve is the same engine
-    // reached through another door.
+    // `environments.setDefinition`.
     'pipeline.start': {'processSpawn'},
     'pipeline.cancel': {'processSpawn'},
     'pipeline.retry': {'processSpawn'},
@@ -620,10 +595,6 @@ void main() {
     'pipeline.upsert': {'processSpawn'},
     'pipeline_trigger.insert': {'processSpawn'},
     'pipeline_trigger.update': {'processSpawn'},
-    'orchestration.approve': {'processSpawn'},
-    'orchestration.approveNodes': {'processSpawn'},
-    'orchestration.continueNode': {'processSpawn'},
-    'plan.approve': {'processSpawn'},
   };
 
   /// Op-name prefixes whose MUTATING members reach a real-world effect. A new

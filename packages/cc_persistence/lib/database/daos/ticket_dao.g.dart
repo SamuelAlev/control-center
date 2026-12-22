@@ -5,13 +5,11 @@ part of 'ticket_dao.dart';
 // ignore_for_file: type=lint
 mixin _$TicketDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $ProjectsTableTable get projectsTable => attachedDatabase.projectsTable;
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
-  $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
   $PipelineRunsTableTable get pipelineRunsTable =>
       attachedDatabase.pipelineRunsTable;
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
+  $ConversationsTableTable get conversationsTable =>
+      attachedDatabase.conversationsTable;
   $TicketsTableTable get ticketsTable => attachedDatabase.ticketsTable;
   $RebacTuplesTableTable get rebacTuplesTable =>
       attachedDatabase.rebacTuplesTable;
@@ -23,15 +21,6 @@ class TicketDaoManager {
   TicketDaoManager(this._db);
   $$ProjectsTableTableTableManager get projectsTable =>
       $$ProjectsTableTableTableManager(_db.attachedDatabase, _db.projectsTable);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
-  $$TeamsTableTableTableManager get teamsTable =>
-      $$TeamsTableTableTableManager(_db.attachedDatabase, _db.teamsTable);
   $$PipelineRunsTableTableTableManager get pipelineRunsTable =>
       $$PipelineRunsTableTableTableManager(
         _db.attachedDatabase,
@@ -39,6 +28,11 @@ class TicketDaoManager {
       );
   $$SpacesTableTableTableManager get spacesTable =>
       $$SpacesTableTableTableManager(_db.attachedDatabase, _db.spacesTable);
+  $$ConversationsTableTableTableManager get conversationsTable =>
+      $$ConversationsTableTableTableManager(
+        _db.attachedDatabase,
+        _db.conversationsTable,
+      );
   $$TicketsTableTableTableManager get ticketsTable =>
       $$TicketsTableTableTableManager(_db.attachedDatabase, _db.ticketsTable);
   $$RebacTuplesTableTableTableManager get rebacTuplesTable =>

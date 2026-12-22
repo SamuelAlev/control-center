@@ -21,8 +21,8 @@ class PolicyResolution {
   /// The resolved decision.
   final ActionDecision decision;
 
-  /// Where the decision came from: `space`/`agent`/`workspace`/`preset`/
-  /// `default` — the provenance shown per matrix cell.
+  /// Where the decision came from: `space`/`workspace`/`preset`/`default` —
+  /// the provenance shown per matrix cell.
   final String source;
 
   /// Human/agent-facing explanation naming the winning rule (informative +
@@ -58,7 +58,7 @@ class _Candidate {
 
 /// The deterministic action-guardrail resolver (PRD 24 §2).
 ///
-/// Precedence: **space > agent > workspace > mode preset > built-in default**
+/// Precedence: **space > workspace > mode preset > built-in default**
 /// — the first scope with a matching rule decides and resolution stops. Within
 /// a scope, a command uses the longest matching prefix; an equally-specific
 /// conflict resolves **most-restrictive** (deny > prompt > allow) — the flat
@@ -79,13 +79,12 @@ class PolicyResolver {
     ActionClass cls, {
     required List<ActionPolicyRule> rules,
     String? spaceId,
-    String? agentId,
     Mode mode = Mode.chat,
     ActionRequest request = ActionRequest.empty,
     DateTime? now,
   }) {
     final live = _live(rules, now);
-    final chain = _scopeChain(spaceId, agentId);
+    final chain = _scopeChain(spaceId);
     final base = _resolveRuled(
       cls,
       [
@@ -136,7 +135,6 @@ class PolicyResolver {
     ActionClass cls, {
     required List<ActionPolicyRule> rules,
     String? spaceId,
-    String? agentId,
     Mode mode = Mode.chat,
     DateTime? now,
   }) => resolveClass(
@@ -146,7 +144,6 @@ class PolicyResolver {
         if (r.constraint == null) r,
     ],
     spaceId: spaceId,
-    agentId: agentId,
     mode: mode,
     now: now,
   );
@@ -176,7 +173,7 @@ class PolicyResolver {
         );
       }
     }
-    final preset = _presetDecision(mode, cls);
+    final preset = _presetDecision(mode, cls, request.tool);
     if (preset != null) {
       return PolicyResolution(
         decision: preset,
@@ -259,12 +256,11 @@ class PolicyResolver {
     String command, {
     required List<ActionPolicyRule> rules,
     String? spaceId,
-    String? agentId,
     ActionRequest request = ActionRequest.empty,
     DateTime? now,
   }) {
     final live = _live(rules, now);
-    for (final scope in _scopeChain(spaceId, agentId)) {
+    for (final scope in _scopeChain(spaceId)) {
       final match = _findCommandRule(
         live,
         scope.$1,
@@ -295,7 +291,6 @@ class PolicyResolver {
     required List<ActionPolicyRule> rules,
     String? command,
     String? spaceId,
-    String? agentId,
     Mode mode = Mode.chat,
     ActionRequest request = ActionRequest.empty,
     List<ActionPolicyRule> managedRules = const [],
@@ -311,7 +306,6 @@ class PolicyResolver {
           c,
           rules: rules,
           spaceId: spaceId,
-          agentId: agentId,
           mode: mode,
           request: request,
           now: now,
@@ -322,7 +316,6 @@ class PolicyResolver {
         effectiveCommand,
         rules: rules,
         spaceId: spaceId,
-        agentId: agentId,
         request: request,
         now: now,
       );
@@ -467,12 +460,8 @@ class PolicyResolver {
     return worst;
   }
 
-  List<(ActionScopeType, String)> _scopeChain(
-    String? spaceId,
-    String? agentId,
-  ) => [
+  List<(ActionScopeType, String)> _scopeChain(String? spaceId) => [
     if (spaceId != null && spaceId.isNotEmpty) (ActionScopeType.space, spaceId),
-    if (agentId != null && agentId.isNotEmpty) (ActionScopeType.agent, agentId),
     (ActionScopeType.workspace, ''),
   ];
 
@@ -603,13 +592,19 @@ class PolicyResolver {
   /// The deny set is NOT declared here — it is read from
   /// [ModeCapabilityProfile.deniedClasses], the single declaration the prompt,
   /// the tool surface and the sandbox also project from. A second copy here is
-  /// how orchestrate mode came to deny `vendorSyncWrite`, the effect class of
-  /// the only verb that mode can use to deliver anything.
+  /// how a mode once came to deny the effect class of the only verb it could
+  /// deliver anything with.
   ///
-  /// A mode's own output verbs are exempt: they are pinned into the tool surface
-  /// and pre-approved at the dispatch gate before this resolver is consulted.
-  ActionDecision? _presetDecision(Mode mode, ActionClass cls) =>
-      profileFor(mode).deniedClasses.contains(cls) ? ActionDecision.deny : null;
+  /// A mode's own verbs ([ModeCapabilityProfile.ownVerbs], matched on the
+  /// request's [ActionRequest.tool]) are exempt from the preset alone: space
+  /// and workspace rules above it still decide them, and so does the default.
+  ActionDecision? _presetDecision(Mode mode, ActionClass cls, String? tool) {
+    final profile = profileFor(mode);
+    if (tool != null && profile.ownVerbs.contains(tool)) {
+      return null;
+    }
+    return profile.deniedClasses.contains(cls) ? ActionDecision.deny : null;
+  }
 
   ActionDecision _defaultFor(ActionClass cls) =>
       cls.defaultDecisionHint == ActionDecisionDefault.prompt

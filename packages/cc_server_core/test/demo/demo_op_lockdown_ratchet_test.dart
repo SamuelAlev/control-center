@@ -242,7 +242,6 @@ void main() {
       'terminal.kill',
       'process.killAgentShell',
       'fs.writeString',
-      'fs.writeAgentFile',
       'rig.open',
       'codeServer.ensure',
       'mcp.callTool',
@@ -300,41 +299,39 @@ void main() {
       'workspace.importHolds.list',
       'workspace.importHolds.resolve',
       // Cross-workspace lookups: every visitor's rows sit behind them.
-      'orchestration.approvedNeedingMaterialization',
-      'orchestration.forPipelineRunAnyWorkspace',
       'isolated_repo.forSpaceAcrossWorkspaces',
       'isolated_repo.forTicketAcrossWorkspaces',
       'repos.add',
       'skills.install',
       // Pipeline host-exec: start a run by hand. Pipeline upsert and trigger
-      // rows are admitted (bash steps are refused in the handler). Plan/
-      // orchestration approve and review hub are the same engine through
-      // another door.
+      // rows are admitted (bash steps are refused in the handler). Review
+      // hub is the same engine through another door.
       'pipeline.start',
       'pipeline.cancel',
       'pipeline.retry',
       'pipeline.killStep',
-      'playbook.run',
-      'orchestration.approve',
-      'orchestration.approveNodes',
-      'orchestration.continueNode',
-      'plan.approve',
       'review_hub.start',
+      // Approving a plan starts a run of its conversation's agent.
+      'messaging.approvePlan',
+      'messaging.rejectPlan',
       // Turning code mode on: scripts on the host's runner.
       'codeMode.setWorkspaceSetting',
       // Wakes start or feed agent runs.
       'wakes.cancel',
       'wakes.release',
       'wakes.deliverNow',
-      // Cancelling an ask settles an agent's wait.
-      'peerAsks.cancel',
+      // Stopping or closing a child conversation ends its run; starting a
+      // ticket with AI wakes a conversation's agent.
+      'conversation.stopChildRun',
+      'conversation.closeChild',
+      'tickets.startWithAi',
       // Accepting writes memory, notes or a skill; a campaign spends money.
       'improvements.accept',
       'improvements.reject',
       'improvements.rollback',
       'improvements.startCampaign',
       // A raised cap lets a held run spend again.
-      'orchestration.raiseCap',
+      'pipeline_run.raiseCap',
       // Wake rules schedule agent runs.
       'wakeRules.create',
       'wakeRules.update',

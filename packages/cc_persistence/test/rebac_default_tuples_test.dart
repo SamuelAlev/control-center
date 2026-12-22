@@ -1,12 +1,7 @@
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_visibility.dart';
 import 'package:cc_domain/features/mcp/domain/entities/mcp_server_definition.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
@@ -64,17 +59,6 @@ void main() {
     url: url,
     createdAt: now,
     updatedAt: now,
-  );
-
-  Agent agent(String id, AgentVisibility visibility) => Agent(
-    id: id,
-    name: id,
-    title: 'Bot',
-    agentMdPath: '/tmp/$id/AGENTS.md',
-    workspaceId: ws,
-    skills: AgentSkills(const []),
-    visibility: visibility,
-    createdAt: now,
   );
 
   Future<void> write(RebacObject object, String relation, RebacSubject s) =>
@@ -144,138 +128,28 @@ void main() {
     });
   });
 
-  group('DaoAgentRepository', () {
-    test('an agent with no tuples reads as private, and saving it back does '
-        'not share it', () async {
-      final agents = DaoAgentRepository(dbs);
-      await agents.upsert(agent('agent-1', AgentVisibility.workspace));
-      expect(
-        shape(await tuplesOf(RebacObject.agent('agent-1'))),
-        contains('runner workspace:$ws#member'),
-      );
-
-      await rebac.deleteForObject(ws, RebacObject.agent('agent-1'));
-      final readBack = await agents.getById(ws, 'agent-1');
-      expect(readBack!.visibility, AgentVisibility.private);
-
-      await agents.upsert(readBack);
-      final after = shape(await tuplesOf(RebacObject.agent('agent-1')));
-      expect(after, isNot(contains('runner workspace:$ws#member')));
-      expect(after.where((s) => s.contains('workspace:$ws#member')), isEmpty);
-      expect(
-        (await agents.getById(ws, 'agent-1'))!.visibility,
-        AgentVisibility.private,
-      );
-    });
-  });
-
-  group('TeamRepositoryImpl / TeamDao', () {
-    late TeamRepositoryImpl teams;
-
-    setUp(() async {
-      teams = TeamRepositoryImpl(dbs);
-      final agents = DaoAgentRepository(dbs);
-      for (final id in ['a1', 'a2']) {
-        await agents.upsert(agent(id, AgentVisibility.workspace));
-      }
-      await teams.insertTeam(
-        Team(
-          id: 'team-1',
-          workspaceId: ws,
-          name: 'Core',
-          leaderId: 'a1',
-          createdAt: now,
-        ),
-      );
-      await teams.addMember(ws, TeamMember(teamId: 'team-1', agentId: 'a2'));
-      await write(
-        RebacObject.team('team-1'),
-        'manager',
-        RebacSubject.user('x'),
-      );
-      await write(RebacObject.team('team-1'), 'member', RebacSubject.user('y'));
-    });
-
-    test('membersOf lists agents only', () async {
-      final roster = {
-        for (final m in await teams.membersOf(ws, 'team-1')) m.agentId: m.role,
-      };
-      expect(roster, {
-        'a1': TeamMemberRole.leader,
-        'a2': TeamMemberRole.member,
-      });
-      final watched = await teams.watchMembersOf(ws, 'team-1').first;
-      expect(watched.map((m) => m.agentId).toSet(), {'a1', 'a2'});
-    });
-
-    test('a new leader takes one seat, the old leader stays a member, and '
-        'the manager is untouched', () async {
-      await teams.updateTeam(
-        Team(
-          id: 'team-1',
-          workspaceId: ws,
-          name: 'Core',
-          leaderId: 'a2',
-          createdAt: now,
-        ),
-      );
-
-      final tuples = shape(await tuplesOf(RebacObject.team('team-1')));
-      expect(tuples, {
-        'member agent:a1',
-        'leader agent:a2',
-        'manager user:x',
-        'member user:y',
-      });
-      final roster = {
-        for (final m in await teams.membersOf(ws, 'team-1')) m.agentId: m.role,
-      };
-      expect(roster, {
-        'a1': TeamMemberRole.member,
-        'a2': TeamMemberRole.leader,
-      });
-    });
-
-    test('removeMember never removes a person\'s tuple', () async {
-      await teams.removeMember(ws, 'team-1', 'x');
-      await teams.removeMember(ws, 'team-1', 'y');
-      final tuples = shape(await tuplesOf(RebacObject.team('team-1')));
-      expect(tuples, containsAll(<String>['manager user:x', 'member user:y']));
-
-      await teams.removeMember(ws, 'team-1', 'a2');
-      expect(
-        shape(await tuplesOf(RebacObject.team('team-1'))),
-        isNot(contains('member agent:a2')),
-      );
-    });
-  });
-
   group('MessagingDao.removeParticipant', () {
     test('deletes the participant seat only', () async {
       final messaging = DaoMessagingRepository(dbs);
       final space = await messaging.createSpace(
         ws,
         'Room',
-        const [],
         createdByUserId: 'owner-1',
       );
       final obj = RebacObject.space(space.id);
       for (final relation in ['editor', 'viewer', 'participant']) {
         await write(obj, relation, RebacSubject.user('u1'));
       }
-      await write(obj, 'participant', RebacSubject.agent('bot'));
 
       final dao = dbs.of(ws).messagingDao;
       await dao.removeParticipant(space.id, 'owner-1');
       await dao.removeParticipant(space.id, 'u1');
-      await dao.removeParticipant(space.id, 'bot');
 
       final tuples = shape(await tuplesOf(obj));
       expect(tuples, contains('owner user:owner-1'));
       expect(tuples, contains('editor user:u1'));
       expect(tuples, contains('viewer user:u1'));
       expect(tuples, isNot(contains('participant user:u1')));
-      expect(tuples, isNot(contains('participant agent:bot')));
     });
   });
 
@@ -289,13 +163,11 @@ void main() {
       ownerOnly = (await messaging.createSpace(
         ws,
         'Owner only',
-        const [],
         createdByUserId: 'owner-1',
       )).id;
       noTuples = (await messaging.createSpace(
         ws,
         'No tuples',
-        const [],
         createdByUserId: 'owner-1',
       )).id;
       await rebac.deleteTuple(

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_shell_output.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
@@ -58,7 +59,7 @@ void main() {
     execGrantRootsResolver: execGrantRootsResolver,
     sandboxSpec: sandboxSpec,
     workspaceId: 'ws',
-    agentId: 'a',
+    runRole: RunRole.agent,
     conversationId: 'conv-1',
     spaceId: 'space-1',
     baseEnv: baseEnv,
@@ -407,7 +408,7 @@ void main() {
           networkEnabled: false,
           workspaceId: 'ws',
           spaceId: 'space-1',
-          agentId: 'a',
+          runRole: RunRole.agent,
           hostProcesses: const HostToolProcessLauncher(),
           shellRegistry: registry,
         );
@@ -449,7 +450,8 @@ void main() {
         pid: 42,
         workspaceId: 'ws',
         spaceId: 'space-1',
-        agentId: 'a',
+        conversationId: 'conv-1',
+        runRole: RunRole.agent,
         command: 'echo token',
         onRegistered: (value) => id = value,
       );
@@ -469,7 +471,8 @@ void main() {
         pid: 43,
         workspaceId: 'ws',
         spaceId: 'space-1',
-        agentId: 'a',
+        conversationId: 'conv-1',
+        runRole: RunRole.agent,
         command: 'output flood',
         onRegistered: (value) => id = value,
       );
@@ -574,7 +577,7 @@ void main() {
       final res = await r.run('echo hi', workdir: sub.path);
 
       expect(res.exitCode, 0);
-      expect(sessions, ['harness-a::conv-1']);
+      expect(sessions, ['harness-agent::conv-1']);
       final policy = manager.lastConfig!.policy!;
       expect(policy.readOnlyMounts, contains(profile.path));
       expect(policy.toolDirs, contains(tools.path));

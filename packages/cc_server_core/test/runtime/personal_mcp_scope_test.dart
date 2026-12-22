@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -80,11 +81,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -231,11 +227,9 @@ void main() {
     final loop = _RecordingLoop();
     final session = DispatchSession(
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: gate,
         sandbox: _NoopSandbox(),
-        agentRepo: _UnusedAgentRepo(),
         runLogRepo: _UnusedRunLogRepo(),
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -266,11 +260,15 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'hello',
       agentDirHostPath: tempDir.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent-1',
-      workspaceId: workspaceId,
-      conversationId: 'conv-1',
+      actor: RunActor(
+        workspaceId: workspaceId,
+        conversationId: 'conv-1',
+        settings: RunSettings(
+          adapterId: 'cc-harness',
+          modelId: 'openai/test-model',
+        ),
+      ),
       runLogId: 'run-1',
       mode: Mode.chat,
       requestedByUserId: requestedBy,
@@ -456,7 +454,6 @@ void main() {
 
     const ownerRun = McpCallScope(
       workspaceId: 'ws-owner',
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       attested: true,
       mcpServers: _everything,

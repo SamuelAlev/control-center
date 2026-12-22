@@ -10,13 +10,16 @@ extension _GoalSegmentEnd on GoalSupervisor {
     if (await _verifier.onRunSettled(event)) {
       return;
     }
+    // A goal's segments are its conversation's agent's runs.
+    if (event.role != RunRole.agent) {
+      return;
+    }
     final goal = await _segmentGoalOf(
       event.workspaceId,
       event.runId,
       conversationId: event.conversationId,
-      agentId: event.agentId,
     );
-    if (goal == null || goal.agentId != event.agentId) {
+    if (goal == null) {
       return;
     }
     // The segment's cost counts whatever the goal's status. One atomic
@@ -43,8 +46,13 @@ extension _GoalSegmentEnd on GoalSupervisor {
         workspaceId: goal.workspaceId,
         runId: event.runId,
       );
-      if (event.endReason == RunEndReason.stoppedByUser) {
-        await _pauseStopped(counted, claimPending: true);
+      if (event.endReason == RunEndReason.stoppedByUser ||
+          event.endReason == RunEndReason.archived) {
+        await _pauseStopped(
+          counted,
+          claimPending: true,
+          archived: event.endReason == RunEndReason.archived,
+        );
         return;
       }
       // A server stop starts nothing: the claim stays pending and the
@@ -55,12 +63,17 @@ extension _GoalSegmentEnd on GoalSupervisor {
       return;
     }
     switch (event.endReason) {
-      case RunEndReason.stoppedByUser:
+      // An archive pauses the goal as a stop does: a person resumes it.
+      case RunEndReason.stoppedByUser || RunEndReason.archived:
         _progress.activity.take(
           workspaceId: goal.workspaceId,
           runId: event.runId,
         );
-        await _pauseStopped(counted, claimPending: false);
+        await _pauseStopped(
+          counted,
+          claimPending: false,
+          archived: event.endReason == RunEndReason.archived,
+        );
       case RunEndReason.serverStopped:
         // The server went away under the segment: not the agent's failure,
         // and nothing starts during a shutdown. The goal keeps its state;
@@ -286,6 +299,7 @@ extension _GoalSegmentEnd on GoalSupervisor {
   Future<void> _pauseStopped(
     AgentGoalRun goal, {
     required bool claimPending,
+    required bool archived,
   }) async {
     final paused = await _store.transition(
       goal,
@@ -306,13 +320,17 @@ extension _GoalSegmentEnd on GoalSupervisor {
       return;
     }
     await _store.cancelWakes(paused, GoalWakeReasons.stopped);
-    await _store.say(
-      paused,
-      'Durable /goal paused: its run was stopped. Resume it to keep it '
-      'running.',
-    );
+    await _store.say(paused, goalPausedText(archived: archived));
   }
 }
+
+/// What a goal paused by a person's stop ([archived]: by its conversation's
+/// archive) says.
+String goalPausedText({required bool archived}) => archived
+    ? 'Durable /goal paused: its conversation was archived. Reopen it and '
+          'resume the goal to keep it running.'
+    : 'Durable /goal paused: its run was stopped. Resume it to keep it '
+          'running.';
 
 /// The person-visible reason of a `stalled_waiting` stop: how long the goal
 /// waited without progress, over how many segments, and in how many of them

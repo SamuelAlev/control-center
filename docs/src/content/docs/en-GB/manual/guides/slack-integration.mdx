@@ -2,10 +2,10 @@
 title: Slack and chat bridges
 description: Connect Slack with no public URL, link member accounts, customise the bot, and drive agents or draft tickets from threads.
 slug: en-GB/manual/guides/slack-integration
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Bridge a workspace to **Slack** so teammates can `@`-mention agents, follow replies in threads, and draft tickets straight from Slack. The bridge connects *out* over Socket Mode, so your server needs **no public URL, tunnel, or open port**.
+Bridge a workspace to **Slack** so teammates can mention the bot to put an agent to work, follow replies in threads, and draft tickets straight from Slack. The bridge connects *out* over Socket Mode, so your server needs **no public URL, tunnel, or open port**.
 
 Requires a workspace `owner` or `admin` plus permission to install Slack apps.
 
@@ -69,7 +69,8 @@ This creates a private **draft** waiting under **Settings → You → Profile �
 <summary>Troubleshooting</summary>
 
 - **`Connection error`:** check `invalid_auth` / `token_revoked` (re-paste tokens) or `missing_scope` (add scope, reinstall in Slack, reconnect).
-- **Bot ignores mentions:** confirm `/invite @bot`, account is linked, role is `member` or higher (not `viewer`/`guest`), and the workspace has at least one agent.
+- **Bot ignores mentions:** confirm `/invite @bot`, account is linked, and role is `member` or higher (not `viewer`/`guest`).
+- **Bot replies "The run could not start":** the conversation has no model it can run. Your message is kept in the space; set a default model in **Settings → Workspace → Models**, or pick one for the conversation, and send again.
 - **Whole replies instead of streaming:** Slack's streaming API requires Agents & AI Apps on a paid plan. Messages over 40,000 chars truncate at 39,000 with a link to the full transcript.
 
 </details>

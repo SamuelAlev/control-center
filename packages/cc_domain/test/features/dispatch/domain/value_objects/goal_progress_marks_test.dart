@@ -10,7 +10,6 @@ AgentGoalRun _goal({String? requester, DateTime? at}) => AgentGoalRun(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'c-1',
-  agentId: 'a-1',
   userText: 'ship it',
   costCapMicros: 1000000,
   requestedByUserId: requester,

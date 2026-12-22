@@ -1,16 +1,15 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
+import 'package:cc_persistence/database/tables/conversations.dart';
 import 'package:cc_persistence/database/tables/projects_table.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
-import 'package:cc_persistence/database/tables/teams_table.dart';
 import 'package:drift/drift.dart';
 
 /// Drift table for tickets — a dumb issue-tracking artifact (mirror + a thin
 /// Control-Center overlay). One row carries the provider **mirror** (provider /
 /// externalKey / url / title / description / priority / labels / status /
-/// rawStatus) and the **overlay** (assignee / team / space link / parent /
-/// project). Agent execution no longer hangs off a ticket: pipelines dispatch
+/// rawStatus) and the **overlay** (assignee / space and conversation link /
+/// parent / project). Agent execution no longer hangs off a ticket: pipelines dispatch
 /// into hidden conversations and the output contract lives on the agent run.
 /// A remote sync rewrites only the mirror columns, preserving the overlay.
 ///
@@ -24,17 +23,16 @@ import 'package:drift/drift.dart';
 @TableIndex(name: 'idx_tickets_status_updated', columns: {#status, #updatedAt})
 @TableIndex(
   name: 'idx_tickets_assignee_status',
-  columns: {#assignedAgentId, #status},
+  columns: {#assignedUserId, #status},
 )
 @TableIndex(name: 'idx_tickets_parent', columns: {#parentTicketId})
 @TableIndex(name: 'idx_tickets_project', columns: {#projectId})
-@TableIndex(name: 'idx_tickets_team', columns: {#assignedTeamId})
-@TableIndex(name: 'idx_tickets_delegated_by', columns: {#delegatedByAgentId})
 @TableIndex(
   name: 'idx_tickets_delegation_root',
   columns: {#delegationRootTicketId},
 )
 @TableIndex(name: 'idx_tickets_space', columns: {#spaceId})
+@TableIndex(name: 'idx_tickets_conversation', columns: {#conversationId})
 class TicketsTable extends Table {
   /// Unique ticket id (UUID v4). For local tickets, also the external key.
   TextColumn get id => text()();
@@ -105,19 +103,9 @@ class TicketsTable extends Table {
     onDelete: KeyAction.setNull,
   )();
 
-  /// Assigned principal id (agent id or user id, per [assigneeType]),
-  /// nullable for unassigned remote tickets. No foreign key: the id names an
-  /// agent here or a user in `global.db`, per [assigneeType].
-  TextColumn get assignedAgentId => text().nullable()();
-
-  /// Which kind of principal [assignedAgentId] names: a `PrincipalType` wire
-  /// name.
-  TextColumn get assigneeType => text()
-      .check(
-        // ignore: recursive_getters
-        assigneeType.isIn(AgentsStoredValues.principalType),
-      )
-      .withDefault(const Constant('agent'))();
+  /// The person the ticket is assigned to, or null when it is unassigned. No
+  /// foreign key: users live in `global.db`.
+  TextColumn get assignedUserId => text().nullable()();
 
   /// The principal who created the ticket: a `PrincipalType` wire name, or
   /// `system` when no principal did.
@@ -131,21 +119,6 @@ class TicketsTable extends Table {
   /// Id of the creating principal (agent id or user id), when known. No
   /// foreign key: it may name a user in `global.db`.
   TextColumn get createdById => text().nullable()();
-
-  /// Assigned team. `SET NULL`: deleting a team unassigns its tickets.
-  TextColumn get assignedTeamId => text().nullable().references(
-    TeamsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
-  /// Delegating agent (for the delegation tree). `SET NULL`: the delegated
-  /// ticket outlives the agent that handed it on.
-  TextColumn get delegatedByAgentId => text().nullable().references(
-    AgentsTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
 
   /// Delegation-chain depth (PRD 22 §3). 0 for a root/manual ticket, +1 per
   /// delegation hop. Materialized so the depth-cap guard is O(1) and never
@@ -171,6 +144,15 @@ class TicketsTable extends Table {
   /// Linked discussion space. `SET NULL`: the ticket outlives the space.
   TextColumn get spaceId => text().nullable().references(
     SpacesTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+
+  /// The conversation "Start with AI" opened for the ticket in its space, or
+  /// null while nobody has. `SET NULL`: the ticket outlives the
+  /// conversation.
+  TextColumn get conversationId => text().nullable().references(
+    ConversationsTable,
     #id,
     onDelete: KeyAction.setNull,
   )();

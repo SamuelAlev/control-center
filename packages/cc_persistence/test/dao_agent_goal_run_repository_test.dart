@@ -1,4 +1,5 @@
 import 'package:cc_domain/cc_domain.dart' show GoalAlreadyActiveException;
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -11,7 +12,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verificati
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Exercises [DaoAgentGoalRunRepository] end-to-end against an in-memory
@@ -33,13 +34,10 @@ void main() {
     repo = DaoAgentGoalRunRepository(dbs);
     for (final ws in ['w-1', 'w-2']) {
       final db = dbs.of(ws);
-      await seedParents(
-        db,
-        agents: ['agent-1', 'agent-2'],
-        spaces: ['ch-1', 'w-1', 'w-2'],
-      );
+      await seedParents(db, spaces: ['ch-1', 'w-1', 'w-2']);
       await seedConversation(db, 'conv-1', spaceId: 'ch-1');
-      await seedRunLog(db, 'run-9', agentId: 'agent-1');
+      await seedConversation(db, 'conv-2', spaceId: 'ch-1');
+      await seedRunLog(db, 'run-9');
     }
   });
 
@@ -53,7 +51,6 @@ void main() {
     String workspaceId = 'w-1',
     String spaceId = 'ch-1',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
     String userText = 'Ship the feature',
     AgentGoalStatus status = AgentGoalStatus.active,
     DateTime? deadlineAt,
@@ -77,7 +74,7 @@ void main() {
     int parkCount = 0,
     bool fresh = false,
     GoalUnattendedPolicy unattended = GoalUnattendedPolicy.wait,
-    String? checkerAgentId,
+    RunSettings? checker,
     GoalVerification? verification,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -86,7 +83,6 @@ void main() {
     workspaceId: workspaceId,
     spaceId: spaceId,
     conversationId: conversationId,
-    agentId: agentId,
     userText: userText,
     status: status,
     deadlineAt: uncapped ? null : (deadlineAt ?? DateTime(2026, 8, 1)),
@@ -109,7 +105,7 @@ void main() {
     parkCount: parkCount,
     fresh: fresh,
     unattended: unattended,
-    checkerAgentId: checkerAgentId,
+    checker: checker,
     verification: verification,
     createdAt: createdAt ?? DateTime(2026),
     updatedAt: updatedAt ?? DateTime(2026),
@@ -137,7 +133,6 @@ void main() {
       expect(loaded.workspaceId, 'w-1');
       expect(loaded.spaceId, 'ch-1');
       expect(loaded.conversationId, 'conv-1');
-      expect(loaded.agentId, 'agent-1');
       expect(loaded.userText, 'Ship the feature');
       expect(loaded.status, AgentGoalStatus.active);
       expect(loaded.deadlineAt, DateTime(2026, 8, 1).toUtc());
@@ -244,7 +239,7 @@ void main() {
         await repo.upsert(
           goal(
             id: 'goal-2',
-            agentId: 'agent-2',
+            conversationId: 'conv-2',
             createdAt: DateTime.utc(2026, 2),
           ),
         );
@@ -259,7 +254,11 @@ void main() {
       () async {
         await repo.upsert(goal(id: 'goal-1', createdAt: DateTime(2026)));
         await repo.upsert(
-          goal(id: 'goal-2', agentId: 'agent-2', createdAt: DateTime(2026, 2)),
+          goal(
+            id: 'goal-2',
+            conversationId: 'conv-2',
+            createdAt: DateTime(2026, 2),
+          ),
         );
         await repo.upsert(goal(id: 'goal-3', workspaceId: 'w-2'));
         final rows = await repo.listByWorkspace('w-1');
@@ -267,9 +266,9 @@ void main() {
       },
     );
 
-    test('getActiveForAgent does not leak across workspaces', () async {
+    test('getActiveForConversation does not leak across workspaces', () async {
       await repo.upsert(goal(id: 'goal-1', workspaceId: 'w-1'));
-      expect(await repo.getActiveForAgent('w-2', 'agent-1'), isNull);
+      expect(await repo.getActiveForConversation('w-2', 'conv-1'), isNull);
     });
   });
 
@@ -277,7 +276,7 @@ void main() {
     test('returns active goals across ALL workspaces', () async {
       await repo.upsert(goal(id: 'goal-1', workspaceId: 'w-1'));
       await repo.upsert(
-        goal(id: 'goal-2', workspaceId: 'w-2', agentId: 'agent-2'),
+        goal(id: 'goal-2', workspaceId: 'w-2', conversationId: 'conv-2'),
       );
       final active = await repo.listActive();
       expect(active.map((g) => g.id), containsAll(['goal-1', 'goal-2']));
@@ -325,7 +324,7 @@ void main() {
           ),
         ],
       ),
-      reviewerAgentId: 'agent-2',
+      reviewer: RunSettings(adapterId: 'claude', modelId: 'opus'),
       reviewRunId: 'run-9',
       fingerprint: 'abc',
       lastFailedFingerprint: 'fp-failed',
@@ -348,7 +347,11 @@ void main() {
           parkCount: 4,
           fresh: true,
           unattended: GoalUnattendedPolicy.assume,
-          checkerAgentId: 'agent-2',
+          checker: RunSettings(
+            adapterId: 'claude',
+            modelId: 'sonnet',
+            effort: 'high',
+          ),
           verification: verification,
         ),
       );
@@ -364,7 +367,10 @@ void main() {
       expect(loaded.parkCount, 4);
       expect(loaded.fresh, isTrue);
       expect(loaded.unattended, GoalUnattendedPolicy.assume);
-      expect(loaded.checkerAgentId, 'agent-2');
+      expect(
+        loaded.checker,
+        RunSettings(adapterId: 'claude', modelId: 'sonnet', effort: 'high'),
+      );
       expect(loaded.verification, verification);
     });
 
@@ -429,7 +435,11 @@ void main() {
         goal(id: 'goal-2', workspaceId: 'w-2').copyWith(pipeline: link),
       );
       await repo.upsert(
-        goal(id: 'goal-3', agentId: 'agent-2', status: AgentGoalStatus.paused),
+        goal(
+          id: 'goal-3',
+          conversationId: 'conv-2',
+          status: AgentGoalStatus.paused,
+        ),
       );
       expect((await repo.getById('w-1', 'goal-1'))!.pipeline, link);
       expect((await repo.getById('w-1', 'goal-3'))!.pipeline, isNull);
@@ -476,14 +486,14 @@ void main() {
     });
   });
 
-  group('one active goal per agent', () {
-    test('a second active goal for the agent is refused', () async {
+  group('one active goal per conversation', () {
+    test('a second active goal in the conversation is refused', () async {
       await repo.upsert(goal(id: 'goal-1'));
       await expectLater(
         repo.upsert(goal(id: 'goal-2')),
         throwsA(
           isA<GoalAlreadyActiveException>()
-              .having((e) => e.agentId, 'agentId', 'agent-1')
+              .having((e) => e.conversationId, 'conversationId', 'conv-1')
               .having((e) => e.workspaceId, 'workspaceId', 'w-1')
               .having((e) => e.code, 'code', 'goal_already_active'),
         ),
@@ -501,11 +511,15 @@ void main() {
       await repo.upsert(goal(id: 'goal-p', status: AgentGoalStatus.paused));
       await repo.upsert(goal(id: 'goal-c', status: AgentGoalStatus.completed));
       await repo.upsert(goal(id: 'goal-1'));
-      // A paused goal of the agent may be saved while another is active.
+      // A paused goal of the conversation may be saved while another is
+      // active.
       await repo.upsert(
         goal(id: 'goal-p', status: AgentGoalStatus.paused, runCount: 1),
       );
-      expect((await repo.getActiveForAgent('w-1', 'agent-1'))?.id, 'goal-1');
+      expect(
+        (await repo.getActiveForConversation('w-1', 'conv-1'))?.id,
+        'goal-1',
+      );
     });
 
     test('resuming a paused goal while another is active is refused', () async {
@@ -522,10 +536,10 @@ void main() {
     });
 
     test(
-      'another agent, or the same agent elsewhere, is not refused',
+      'another conversation, or the same id elsewhere, is not refused',
       () async {
         await repo.upsert(goal(id: 'goal-1'));
-        await repo.upsert(goal(id: 'goal-2', agentId: 'agent-2'));
+        await repo.upsert(goal(id: 'goal-2', conversationId: 'conv-2'));
         await repo.upsert(goal(id: 'goal-3', workspaceId: 'w-2'));
         expect(await repo.listActive(), hasLength(3));
       },
@@ -551,11 +565,11 @@ void main() {
             createdAt: DateTime.utc(2026, 1),
           ),
         );
-        await repo.upsert(goal(id: 'goal-free', agentId: 'agent-2'));
+        await repo.upsert(goal(id: 'goal-free', conversationId: 'conv-2'));
         await repo.upsert(
           goal(
             id: 'goal-ended',
-            agentId: 'agent-2',
+            conversationId: 'conv-2',
             status: AgentGoalStatus.cancelled,
             hold: GoalHold.needsReview,
           ),
@@ -576,8 +590,8 @@ void main() {
     );
   });
 
-  group('getActiveForAgent', () {
-    test('returns only the active goal for the agent', () async {
+  group('getActiveForConversation', () {
+    test('returns only the active goal of the conversation', () async {
       await repo.upsert(
         goal(id: 'goal-done', status: AgentGoalStatus.completed),
       );
@@ -585,16 +599,16 @@ void main() {
         goal(id: 'goal-failed', status: AgentGoalStatus.failed),
       );
       await repo.upsert(goal(id: 'goal-live'));
-      await repo.upsert(goal(id: 'goal-other', agentId: 'agent-2'));
-      final loaded = await repo.getActiveForAgent('w-1', 'agent-1');
+      await repo.upsert(goal(id: 'goal-other', conversationId: 'conv-2'));
+      final loaded = await repo.getActiveForConversation('w-1', 'conv-1');
       expect(loaded?.id, 'goal-live');
     });
 
-    test('returns null when the agent has no active goal', () async {
+    test('returns null when the conversation has no active goal', () async {
       await repo.upsert(
         goal(id: 'goal-done', status: AgentGoalStatus.completed),
       );
-      expect(await repo.getActiveForAgent('w-1', 'agent-1'), isNull);
+      expect(await repo.getActiveForConversation('w-1', 'conv-1'), isNull);
     });
   });
 
@@ -664,7 +678,7 @@ void main() {
       );
     });
 
-    test('replaceIf keeps one active goal per agent', () async {
+    test('replaceIf keeps one active goal per conversation', () async {
       await repo.upsert(goal(id: 'goal-live'));
       await repo.upsert(goal(id: 'goal-2', status: AgentGoalStatus.paused));
       final paused = (await repo.getById('w-1', 'goal-2'))!;
@@ -678,8 +692,7 @@ void main() {
       );
     });
 
-    test('recordSegmentEnd counts a segment once and frees the goal',
-        () async {
+    test('recordSegmentEnd counts a segment once and frees the goal', () async {
       await repo.upsert(goal(activeRunId: 'run-9', costMicros: 100));
       final at = DateTime(2026, 7, 2);
 

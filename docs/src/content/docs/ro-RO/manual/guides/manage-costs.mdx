@@ -1,8 +1,8 @@
 ---
 title: Costuri, observabilitate și diagnostic
-description: Urmărește și plafonează cheltuielile agenților, inspectează rulările live și jurnalele scripturilor și depanează agenții care nu pornesc.
+description: Urmărește și plafonează cheltuielile agenților, setează un buget lunar al spațiului de lucru, găsește orice rulare și jurnalele ei pe pagina Rulări și depanează agenții care nu pornesc.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-costuri
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Deschide **Observabilitate** din subsolul barei laterale ca să inspectezi utilizarea, costurile, agenții live, evaluările de calitate și execuțiile din modul cod (citește cele mai noi 2.000 de rulări de pe server). Prețurile vin de la models.dev (modelele fără preț sau cele locale înregistrează **$0**).
@@ -14,14 +14,15 @@ Deschide **Observabilitate** din subsolul barei laterale ca să inspectezi utili
 | Tab | Ce afișează |
 | --- | --- |
 | **Utilizare** | Total tokeni, serii active, calendar de activitate pe un an (Zilnic / Săptămânal / Cumulativ), tendințe pe 7 și 30 de zile și împărțirea pe modele |
-| **Insights** | Grafice de cost filtrate după interval, agent, model, stare sau rol, **Cost pe rol** (principal / subagent / consilier), **Model de tokeni (5 axe)**, agenții de top, lista rulărilor și numărul semnalelor de frustrare, doar local |
+| **Insights** | Grafice de cost filtrate după interval, conversație, model, stare sau rol, **Cost pe rol** (**Principal**: conversațiile de nivel superior; **Subagenți**: conversațiile copil și subagenții pe care îi pornește un harness într-o rulare), **Model de tokeni (5 axe)**, conversațiile de top, lista rulărilor și numărul semnalelor de frustrare, doar local |
 | **Live** | Agenții în rulare cu transcriere live + **Oprește forțat agentul**, **Workeri** și **Joburi** de flotă, precum și **Limite configurate** / obiective de utilizare, doar local (cu caracter consultativ, nu opresc rulările) |
 | **Calitate** | Campanii de evaluare a abilităților, benchmark pe rulările recente (rata de succes, **Cost / sarcină**, încercări, raport Markdown care poate fi copiat) și suite de evaluare |
+| **Rulări** | Buton din dreapta sus care deschide [pagina Rulări](#găsește-o-rulare): fiecare rulare a spațiului de lucru, cu jurnalele ei |
 | **Execuții de cod** | Buton din dreapta sus care listează fiecare script din [modul cod](/ro-RO/manual/concepte/mod-cod/), filtrabil după rezultat, rulare sau agent |
 
 ## Plafonează cheltuielile autonome și reduce consumul de tokeni
 
-Tura de chat interactivă nu are plafon fix. Rulările autonome aplică aceste limite:
+Turele de chat interactive nu au un plafon de cost propriu. Rulările autonome aplică aceste limite:
 
 | Tip de rulare | Plafon implicit |
 | --- | --- |
@@ -29,18 +30,41 @@ Tura de chat interactivă nu are plafon fix. Rulările autonome aplică aceste l
 | Rulare programată / de urmărire | 5 $/rulare; plafon de 50 $ per program (sau `--budget` / implicitul spațiului de lucru) |
 | Revizuire după obiectiv sau `/refine` | 1 $ |
 
-Când o rulare cu plafon atinge limita, se oprește (**Buget epuizat** pentru obiective; **Mărește plafonul** pentru rulările pipeline oprite la un plafon de orchestrare).
+Când o rulare cu plafon ajunge la limită, se oprește (**Buget epuizat** pentru obiective). O rulare de pipeline oprită la **Plafon de cost per rulare** așteaptă până când solicitantul sau un administrator al spațiului de lucru apasă **Mărește plafonul** (vezi [Pipeline-uri și declanșatori](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/#rulare-și-monitorizare)).
 
-**Pentru a reduce consumul de tokenuri:** rulează `/compact` pe conversațiile lungi, scade **Efort de raționament** pentru fiecare agent, folosește modele mai ieftine pentru agenții de triaj și de sinteză și inspectează transcrierile atipice în **Insights**.
+### Setează un buget lunar al spațiului de lucru
+
+Deschide **Setări → Spațiu de lucru → Modele → Buget lunar**. Fiecare membru vede cheltuiala lunii curente (luna calendaristică UTC) față de limită; doar administratorii spațiului de lucru o pot schimba.
+
+1. Introdu o **Limită lunară** în dolari întregi (până la 1.000.000 $) și apasă **Salvează limita**. Bara trece pe culoarea de avertisment la 80% din limită.
+2. Lasă **Ține rulările neasistate la limită** pornit (implicit) ca limita să fie obligatorie. Oprit, atingerea limitei doar înregistrează un avertisment.
+3. Ca s-o ridici, mărește limita sau apasă **Elimină limita**.
+
+Când cheltuiala acestei luni ajunge la o limită obligatorie:
+
+- Rulările care pornesc fără ca cineva să scrie (programele, obiectivele, răspunsurile la pull request-uri, rapoartele conversațiilor copil) așteaptă. Serverul verifică din nou în fiecare minut și le pornește după ce limita este mărită sau eliminată ori începe luna următoare. O rulare care mai așteaptă după 7 zile expiră, cu o notă în conversația ei.
+- Agenții nu pot porni conversații copil (`spawn_agent` este refuzat).
+- Rulările deja pornite se termină, iar un mesaj pe care îl trimite o persoană pornește în continuare o rulare.
+
+**Pentru a reduce consumul de tokeni:** rulează `/compact` pe conversațiile lungi, scade **Efort** pentru conversație, dă **Model pentru sarcini scurte** unui model mic, pune conversațiile copil doar-citire pe modele mai ieftine și inspectează transcrierile atipice în **Insights**. Vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/).
+
+## Găsește o rulare
+
+Pagina **Rulări** listează fiecare rulare de agent din spațiul de lucru, cea mai nouă prima: rulările conversațiilor și ale conversațiilor lor copil, ale verificatorilor, ale pașilor de pipeline și ale rulărilor programate. Fiecare rulare este etichetată cu calea conversației ei (`Release prep › Scout the callers`), iar a unui verificator cu **Verificator**. Deschide-o din butonul **Rulări** din **Observabilitate** sau din **Rulările agenților** din paleta de comenzi.
+
+- **Filtru** după **Spațiu**, **Conversație** (sau **Copiii** unei conversații), **Rol** (agent sau verificator), **Model**, **Stare** și **Cum s-a încheiat** (**Încheiată**, **Eșuată**, **Oprită de o persoană**, **Buget atins**, **A rămas tăcută**, **Limita de utilizare**, **Server oprit**).
+- **Deschide o rulare** pentru modelul ei, pornirea, sfârșitul și durata, eroarea, rezumatul, rularea care a pornit-o și rulările pe care le-a pornit, transcriptul și jurnalul brut (**Copiază calea jurnalului** dă fișierul de pe server).
+
+Lista încarcă câte 50 de rulări deodată; apasă **Încarcă rulările mai vechi** la final ca să mergi mai în urmă.
 
 ## Diagnostichează un agent
 
 Lucrează de sus în jos când un agent nu răspunde sau eșuează:
 
-1. **Jurnalele rulării:** deschide **Setări → Spațiu de lucru → Agenți → `<agent>` → Jurnale → Vezi** pentru fluxul brut de evenimente (**Oprește** / **Oprește forțat ce rulează** controlează rulările active).
-   - *Nicio rulare:* mesajul nu l-a menționat corect pe agent prin `@`; verifică pasul 2.
+1. **Jurnalul rulării:** găsește rularea pe [pagina Rulări](#găsește-o-rulare) și deschide-i **Eroare** și **Jurnal brut**.
+   - *Nicio rulare:* conversația nu are model, iar spațiul de lucru nu are implicit; alege unul în compozitor (vezi [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)), apoi verifică pasul 2.
    - *Eroare imediată:* eșec la lansare, credențial lipsă sau *„Acest server nu are sandbox, deci doar proprietarul lui poate rula agenți aici”* (vezi [Reguli de protecție și politici de sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)).
-   - *Blocat în rulare:* oprește-l și verifică **Avansat → Timeout de liniște (minute)**.
+   - *A rămas tăcută:* rularea n-a produs nicio ieșire timp de 15 minute (10 în Plan și Revizuire) și a fost oprită.
 2. **Sondă backend:** **Setări → Server → Furnizori de modele → Runnere detectate**. Apasă **Reîmprospătează** pentru a reverifica `PATH`-ul gazdei serverului. (Aplicațiile lansate din interfața grafică pot ignora intrările `PATH` disponibile doar în shell.)
 3. **Starea serverului:** **Setări → Server → Conexiune și stare**, sau `curl http://localhost:9030/healthz`.
 4. **Diagnostică gazdă:** **Setări → Server → Întreținere → Diagnosticări și confidențialitate** afișează backend-urile sandbox oferite de această gazdă, starea modelului de embedding și **Nivel jurnal**.

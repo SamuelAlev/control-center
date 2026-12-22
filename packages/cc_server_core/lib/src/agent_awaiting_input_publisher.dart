@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_host/cc_host.dart';
 
 /// Publishes [AgentAwaitingInput] whenever an agent stops to wait on a human,
@@ -19,16 +18,13 @@ import 'package:cc_host/cc_host.dart';
 /// which the notification wire turns into one toast and one bell row — and its
 /// end is one more, which marks that row resolved.
 class AgentAwaitingInputPublisher {
-  /// Creates a publisher onto the event bus. The agent repository names the
-  /// waiting agent when the wait itself does not.
+  /// Creates a publisher onto the event bus.
   AgentAwaitingInputPublisher({
     required this._eventBus,
-    required this._agents,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final DomainEventBus _eventBus;
-  final AgentRepository _agents;
   final DateTime Function() _clock;
 
   final List<StreamSubscription<Object?>> _subs = [];
@@ -63,7 +59,6 @@ class AgentAwaitingInputPublisher {
       summary: request.question,
       spaceId: request.spaceId,
       conversationId: request.conversationId,
-      agentId: request.askedByAgentId,
       agentName: request.askedByName,
       runId: request.runId,
     );
@@ -103,7 +98,6 @@ class AgentAwaitingInputPublisher {
         // agent that asked this run for work hears it is waiting on a
         // person, and the notification opens the conversation that asked.
         conversationId: request.conversationId,
-        agentId: request.agentId,
         runId: request.runId,
       );
     }
@@ -130,7 +124,6 @@ class AgentAwaitingInputPublisher {
         summary: request.detail,
         spaceId: request.spaceId,
         conversationId: request.conversationId,
-        agentId: request.agentId,
         agentName: request.agentName,
       );
     }
@@ -154,8 +147,8 @@ class AgentAwaitingInputPublisher {
 
   void _resolve(_Wait wait) {
     final occurredAt = _clock().toUtc();
-    // After the announcement itself, which may still be resolving the agent's
-    // name: the end of a wait must never reach the feed before its start.
+    // After the announcement itself: the end of a wait must never reach the
+    // feed before its start.
     unawaited(
       wait.announced.then((_) {
         try {
@@ -180,13 +173,11 @@ class AgentAwaitingInputPublisher {
     required String summary,
     String? spaceId,
     String? conversationId,
-    String? agentId,
     String? agentName,
     String? runId,
   }) {
     final occurredAt = _clock().toUtc();
     final announced = () async {
-      final name = agentName ?? await _nameOf(workspaceId, agentId);
       try {
         _eventBus.publish(
           AgentAwaitingInput(
@@ -196,50 +187,35 @@ class AgentAwaitingInputPublisher {
             summary: summary,
             spaceId: (spaceId == null || spaceId.isEmpty) ? null : spaceId,
             conversationId: conversationId,
-            agentId: agentId,
-            agentName: name,
+            agentName: agentName,
             runId: runId,
             occurredAt: occurredAt,
           ),
         );
       } on StateError {
-        // The bus closed while the name was resolving (server shutdown).
+        // The bus closed (server shutdown).
       }
     }();
     return (
       workspaceId: workspaceId,
       waitId: waitId,
       announced: announced,
-      agentId: agentId,
       runId: runId,
       conversationId: conversationId,
       spaceId: spaceId,
     );
   }
 
-  Future<String?> _nameOf(String workspaceId, String? agentId) async {
-    if (agentId == null || agentId.isEmpty) {
-      return null;
-    }
-    try {
-      return (await _agents.getById(workspaceId, agentId))?.name;
-    } catch (_) {
-      // A name is a nicety; the notification goes out without it.
-      return null;
-    }
-  }
-
   /// Whether a wait announced and not yet ended holds the run [runId] of
-  /// [agentId] in [conversationId] (in [spaceId]): what `agent_activity`
-  /// reports as `waiting_on_person`.
+  /// [conversationId] (in [spaceId]): what `agent_activity` reports as
+  /// `waiting_on_person`.
   ///
-  /// A wait that names its run (a question) matches that run only. One that
-  /// does not (an approval, a credential block) matches the agent where its
-  /// conversation, or else its space, is the run's, and the agent alone when
-  /// it names neither.
+  /// A wait that names its run (a question, an approval with a run) matches
+  /// that run only. One that does not matches its conversation, or else its
+  /// space, when it names one of those; a wait that names neither holds no
+  /// run.
   bool holdsRun({
     required String workspaceId,
-    required String agentId,
     required String runId,
     String? conversationId,
     String? spaceId,
@@ -252,9 +228,6 @@ class AgentAwaitingInputPublisher {
       if (waitRun != null && waitRun.isNotEmpty) {
         return waitRun == runId;
       }
-      if (wait.agentId != agentId) {
-        return false;
-      }
       final waitConversation = wait.conversationId;
       if (waitConversation != null && waitConversation.isNotEmpty) {
         return waitConversation == conversationId;
@@ -263,7 +236,7 @@ class AgentAwaitingInputPublisher {
       if (waitSpace != null && waitSpace.isNotEmpty) {
         return waitSpace == spaceId;
       }
-      return true;
+      return false;
     }
 
     return [
@@ -286,7 +259,6 @@ typedef _Wait = ({
   String workspaceId,
   String waitId,
   Future<void> announced,
-  String? agentId,
   String? runId,
   String? conversationId,
   String? spaceId,

@@ -17,7 +17,9 @@ extension _DispatchSessionScripts on DispatchSession {
     List<HarnessTool> scriptOnly,
   ) {
     final forms = toolFormsOver(
-      callable: [for (final t in [...tools, ...deferred]) t.name],
+      callable: [
+        for (final t in [...tools, ...deferred]) t.name,
+      ],
       scriptOnly: [for (final t in scriptOnly) t.name],
     );
     _toolForms = forms;
@@ -38,8 +40,11 @@ extension _DispatchSessionScripts on DispatchSession {
     }
   }
 
-  /// The identity of this run's own `repl` (a main run): its conversation's
-  /// transcript and the outputs stored for its conversation and agent.
+  /// The identity of this run's own `repl`: its conversation's transcript
+  /// and the outputs stored for its conversation and run role. The store is
+  /// the conversation's and only its agent keeps values in it: a checker
+  /// (which may be reading untrusted content) never overwrites what the
+  /// agent's later scripts load().
   ReplRunIdentity _replRun(String wsId, String runId) => ReplRunIdentity(
     workspaceId: wsId,
     runId: runId,
@@ -49,52 +54,18 @@ extension _DispatchSessionScripts on DispatchSession {
       conversationId: conversationId,
       spaceId: spaceId,
       store: _outputs,
-      scope: _scriptOutputScope(wsId, agentId),
+      scope: _scriptOutputScope(wsId),
     ),
     conversationId: _DispatchSessionHarness._realId(conversationId),
-    agentId: _DispatchSessionHarness._realId(agentId),
     spaceId: _DispatchSessionHarness._realId(spaceId),
+    storeEnabled: !actor.isChecker,
   );
 
-  /// The identity of subagent run [childRunId]'s `repl`.
-  ///
-  /// A subagent's scripts get no store. The store is keyed by the
-  /// conversation and the agent, and a child runs as its parent's agent, so
-  /// a child (which may be reading untrusted content) could otherwise
-  /// overwrite what the parent's later scripts load(). The record still
-  /// names the conversation, the agent and the child's own run. Its past is
-  /// its own run's: its transcript, and the outputs [outputs] saw it store
-  /// (the store scope is its parent's).
-  ReplRunIdentity _subagentReplRun(
-    String ws,
-    String childRunId,
-    String childAgentId,
-    RunOutputLedger outputs,
-  ) => ReplRunIdentity(
+  /// The store scope `read_output` reads with for this run's tool context,
+  /// as `_replOutputSink` writes under it.
+  ToolOutputScope _scriptOutputScope(String ws) => ToolOutputScope(
     workspaceId: ws,
-    runId: childRunId,
-    readOnly: readOnly,
-    past: deps.scriptPast?.forSubagent(
-      workspaceId: ws,
-      runId: childRunId,
-      conversationId: conversationId,
-      spaceId: spaceId,
-      store: _outputs,
-      scope: _scriptOutputScope(ws, childAgentId),
-      ledger: outputs,
-    ),
-    conversationId: _DispatchSessionHarness._realId(conversationId),
-    agentId: _DispatchSessionHarness._realId(agentId),
-    spaceId: _DispatchSessionHarness._realId(spaceId),
-    storeEnabled: false,
+    conversationId: conversationId,
+    runRole: runRole.wire,
   );
-
-  /// The store scope `read_output` reads with for a tool context whose agent
-  /// is [contextAgentId], as `_replOutputSink` writes under it.
-  ToolOutputScope _scriptOutputScope(String ws, String? contextAgentId) =>
-      ToolOutputScope(
-        workspaceId: ws,
-        conversationId: conversationId,
-        agentId: contextAgentId,
-      );
 }

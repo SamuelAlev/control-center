@@ -67,7 +67,7 @@ class LimitParkCredentialGate implements RunCredentialGatePort {
         workspaceId: workspaceId,
         spaceId: log.spaceId,
         conversationId: log.conversationId,
-        agentId: log.agentId,
+        runRole: log.runRole,
         runId: runId,
         requestedByUserId: log.requestedByUserId,
         wakeReason: log.wakeReason,

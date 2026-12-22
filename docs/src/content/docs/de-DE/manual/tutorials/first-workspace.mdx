@@ -2,12 +2,12 @@
 title: Dein erster Arbeitsbereich
 description: Einen Arbeitsbereich anlegen, ein Repository registrieren und sehen, wie Arbeitsbereiche isoliert bleiben.
 slug: de-DE/handbuch/tutorials/erster-arbeitsbereich
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Was du baust:** einen Projekt-Arbeitsbereich mit einem registrierten Repository, einen sofort einsatzbereiten Agenten und einen zweiten, leeren Arbeitsbereich, der zeigt, wie Projekte getrennt bleiben.
+**Was du baust:** einen Projekt-Arbeitsbereich mit einem registrierten Repository, einem Standardmodell und einen zweiten, leeren Arbeitsbereich, der zeigt, wie Projekte getrennt bleiben.
 
 **Voraussetzungen:** Du musst der Server-Eigentümer sein (standardmäßig auf einem Desktop, der seinen eigenen Server betreibt), und auf dem Server-Rechner muss ein Git-Checkout liegen, dessen `origin` auf GitHub, GitLab oder Bitbucket zeigt.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klicke in der Titelleiste auf den Arbeitsbereich-Chip, wähle **Arbeitsbereich hinzufügen…**, gib einen Projektnamen ein (etwa `api-service` oder `frontend-v2`) und klicke auf **Arbeitsbereich hinzufügen**.
 
-   Control Center wechselt in den neuen Arbeitsbereich und legt sechs Agenten an (`ceo`, `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) sowie die eingebauten Pipelines. Öffne **Einstellungen → Arbeitsbereich → Agenten**, um zu prüfen, ob alle mit leeren Statusringen erscheinen.
+   Control Center wechselt in den neuen Arbeitsbereich und legt die eingebauten Pipelines an. Öffne **Einstellungen → Arbeitsbereich → Pipelines**, um sie zu sehen.
 
 2. **Repository hinzufügen**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Es sollte mit seinem Namen `owner/repo` und dem Code-Host aufgelistet sein.
 
-3. **Einen Agenten konfigurieren**
+3. **Standardmodell prüfen**
 
-   Agenten in einem neuen Arbeitsbereich starten ohne Adapter und Modell. Öffne **Einstellungen → Arbeitsbereich → Agenten**, wähle `engineer`, setze **Adapter** auf `Control Center (built-in)`, wähle ein **Modell** eines verbundenen Anbieters und klicke auf **Änderungen speichern**.
+   Öffne **Einstellungen → Arbeitsbereich → Modelle**. **Standardmodell** zeigt das erste Modell, das der Arbeitsbereich ausführen kann; wähle bei Bedarf ein anderes Modell und dessen Aufwand. Unterhaltungen, Pipeline-Schritte und Zeitpläne, die kein Modell nennen, laufen damit.
 
-   (Verbinde einen Anbieter unter **Einstellungen → Server → Modellanbieter**, wenn die Modellliste leer ist.)
+   (Steht dort **Nicht festgelegt**, verbinde einen Anbieter unter **Einstellungen → Server → Modellanbieter** und wähle dann ein Modell.)
 
 4. **Isolation des Arbeitsbereichs prüfen**
 
-   Lege einen zweiten Arbeitsbereich über den Chip in der Titelleiste an, genau wie in Schritt 1. Beachte, dass **Repositorys**, **Bereiche**, Tickets und Gedächtnis leer sind und `engineer` noch keinen Adapter oder kein Modell hat.
+   Lege einen zweiten Arbeitsbereich über den Chip in der Titelleiste an, genau wie in Schritt 1. Beachte, dass **Repositorys**, **Bereiche**, Tickets und Gedächtnis leer sind und der zweite Arbeitsbereich sein eigenes Standardmodell hat.
 
    Jeder Arbeitsbereich speichert seine Daten in einer eigenen Datenbankdatei, sodass nichts zwischen Projekten durchsickert. Wechsle über den Chip in der Titelleiste oder über **Arbeitsbereiche verwalten** zurück.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Rückblick
 
-Du hast einen Arbeitsbereich angelegt, ein Repo registriert, einen Agenten konfiguriert und geprüft, dass ein zweiter Arbeitsbereich vollständig isoliert startet.
+Du hast einen Arbeitsbereich angelegt, ein Repo registriert, das Standardmodell geprüft und bestätigt, dass ein zweiter Arbeitsbereich völlig isoliert startet.
 
 **Als Nächstes:** [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/), um deinen Arbeitsbereich einzusetzen.

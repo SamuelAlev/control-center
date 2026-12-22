@@ -30,7 +30,7 @@ class RebacTuple {
   /// Direct relation name (`owner`, `editor`, `viewer`, `parent`, ...).
   final String relation;
 
-  /// Granted principal or userset (`user:<id>`, `team:<id>#member`, etc.).
+  /// Granted principal or userset (`user:<id>`, `workspace:<id>#member`, etc.).
   final RebacSubject subject;
 
   /// Principal string that created this grant, if recorded.

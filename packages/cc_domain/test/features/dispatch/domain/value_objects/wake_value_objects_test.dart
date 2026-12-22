@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_run_options.dart';
@@ -7,6 +8,37 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.da
 import 'package:test/test.dart';
 
 void main() {
+  group('WakeReason.allowedForChild', () {
+    test('a child is woken only by its own traffic and a person', () {
+      expect(
+        {
+          for (final r in WakeReason.values)
+            if (r.allowedForChild) r,
+        },
+        {
+          WakeReason.userMessage,
+          WakeReason.assignment,
+          WakeReason.recovery,
+          WakeReason.childCompleted,
+          WakeReason.peerMessage,
+          WakeReason.peerReply,
+          WakeReason.limitReset,
+        },
+      );
+      for (final rootOnly in [
+        WakeReason.schedule,
+        WakeReason.pipelineStep,
+        WakeReason.goalContinuation,
+        WakeReason.goalVerification,
+        WakeReason.goalReview,
+        WakeReason.watch,
+        WakeReason.improvementReview,
+      ]) {
+        expect(rootOnly.allowedForChild, isFalse, reason: rootOnly.wire);
+      }
+    });
+  });
+
   group('WakeTrigger', () {
     test('kinds are the stored trigger_kind values', () {
       final triggers = <WakeTrigger>[
@@ -68,10 +100,10 @@ void main() {
       goalId: 'g',
       ruleId: 'r',
       slot: DateTime(2026, 4, 1, 9),
-      askId: 'a',
+      agentMessageId: 'a',
       ticketId: 't',
       pipelineRunId: 'p',
-      sourceAgentId: 'sa',
+      sourceAddress: 'scout',
       sourceRunId: 'sr',
       sourceConversationId: 'sc',
       messageId: 'm',

@@ -387,7 +387,6 @@ void main() {
       expect(req.options, isEmpty);
       expect(req.allowFreeText, isFalse);
       expect(req.multiSelect, isFalse);
-      expect(req.askedByAgentId, isNull);
       expect(req.askedByName, isNull);
     });
 
@@ -404,13 +403,11 @@ void main() {
         context: 'The PR has conflicts.',
         options: options,
         allowFreeText: true,
-        askedByAgentId: 'agent-1',
         askedByName: 'CodeBot',
       );
       expect(req.options.length, 2);
       expect(req.allowFreeText, isTrue);
       expect(req.multiSelect, isFalse);
-      expect(req.askedByAgentId, 'agent-1');
       expect(req.askedByName, 'CodeBot');
       expect(req.context, 'The PR has conflicts.');
     });
@@ -727,7 +724,6 @@ void main() {
         SpaceWorkspaceRequest(
           workspaceId: 'ws-1',
           spaceId: 'ch-1',
-          agentSlug: 'dev',
         ),
       );
       expect(dir, isA<SpaceWorkspaceReady>());
@@ -735,7 +731,6 @@ void main() {
         () => SpaceWorkspaceRequest(
           workspaceId: 'ws-1',
           spaceId: '',
-          agentSlug: 'dev',
         ),
         throwsArgumentError,
       );
@@ -1029,6 +1024,13 @@ class _TestRepoWorkspaceProvisionerPort
   Future<void> releaseSpace({
     required String workspaceId,
     required String spaceId,
+  }) async {}
+
+  @override
+  Future<void> removeConversationOverlays({
+    required String workspaceId,
+    required String spaceId,
+    required String conversationId,
   }) async {}
 
   @override

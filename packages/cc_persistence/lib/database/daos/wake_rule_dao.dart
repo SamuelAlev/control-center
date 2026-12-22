@@ -58,19 +58,12 @@ class WakeRuleDao extends DatabaseAccessor<WorkspaceDatabase>
             ]))
           .get();
 
-  /// The active rules, oldest first, narrowed by [agentId] and
-  /// [conversationId].
-  Future<List<WakeRulesTableData>> listActive({
-    String? agentId,
-    String? conversationId,
-  }) =>
+  /// The active rules, oldest first, narrowed by [conversationId].
+  Future<List<WakeRulesTableData>> listActive({String? conversationId}) =>
       (select(wakeRulesTable)
             ..where(
               (t) =>
                   t.status.equals('active') &
-                  (agentId == null
-                      ? const Constant(true)
-                      : t.agentId.equals(agentId)) &
                   (conversationId == null
                       ? const Constant(true)
                       : t.conversationId.equals(conversationId)),
@@ -101,22 +94,6 @@ class WakeRuleDao extends DatabaseAccessor<WorkspaceDatabase>
             ..orderBy(_newestFirst))
           .get();
 
-  /// The agent's rules, newest first, narrowed to [statuses].
-  Future<List<WakeRulesTableData>> listForAgent(
-    String agentId, {
-    Set<String>? statuses,
-  }) =>
-      (select(wakeRulesTable)
-            ..where(
-              (t) =>
-                  t.agentId.equals(agentId) &
-                  (statuses == null
-                      ? const Constant(true)
-                      : t.status.isIn(statuses)),
-            )
-            ..orderBy(_newestFirst))
-          .get();
-
   /// The active watches of [eventKind], oldest first.
   Future<List<WakeRulesTableData>> listActiveByEvent(String eventKind) =>
       (select(wakeRulesTable)
@@ -129,18 +106,16 @@ class WakeRuleDao extends DatabaseAccessor<WorkspaceDatabase>
             ]))
           .get();
 
-  /// The rules the run [runId] created for [agentId] in [conversationId],
-  /// newest first (read through the conversation/agent index).
+  /// The rules the run [runId] created in [conversationId], newest first
+  /// (read through the conversation/status index).
   Future<List<WakeRulesTableData>> listCreatedByRun({
     required String conversationId,
-    required String agentId,
     required String runId,
   }) =>
       (select(wakeRulesTable)
             ..where(
               (t) =>
                   t.conversationId.equals(conversationId) &
-                  t.agentId.equals(agentId) &
                   t.createdByRunId.equals(runId),
             )
             ..orderBy(_newestFirst))

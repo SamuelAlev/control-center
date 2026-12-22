@@ -1,8 +1,8 @@
 ---
-title: Ticket, pipeline e orchestrazione
-description: Come il lavoro procede dai singoli ticket e dalla delega controllata agli agenti, fino alle pipeline DAG ripetibili e alle orchestrazioni approvate per l'intero team.
+title: Ticket, pipeline e conversazioni figlie
+description: Come il lavoro procede dai singoli ticket avviati con l’IA, attraverso le conversazioni figlie che dividono un'attività, fino alle pipeline DAG ripetibili.
 slug: it-IT/manuale/concetti/ticket
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center offre tre modi per organizzare il lavoro, a seconda di quanto sono chiari i passaggi:
@@ -11,38 +11,38 @@ Control Center offre tre modi per organizzare il lavoro, a seconda di quanto son
 | --- | --- |
 | Tracciare un'attività o affidarla a un agente | **Ticket** (e i messaggi in uno spazio) |
 | Eseguire un processo che già conosci, sempre allo stesso modo | **Pipeline** |
-| Definire un grande obiettivo e lasciare che un team proponga il piano | **Orchestrazione** |
+| Definire un grande obiettivo e lasciare che un agente lo divida e segua le parti | Modalità **Orchestrazione** e conversazioni figlie |
 
-## Ticket e delega
+## Ticket e Avvia con l’IA
 
-**un ticket** registra il lavoro (titolo, stato, proprietario, priorità, link, gerarchia), non l'esecuzione. Assegnare un ticket a un agente registra la proprietà senza avviare un'esecuzione. (Assegnarlo a un **team** risveglia il leader, e un trigger di pipeline **Ticket assegnato** può avviarsi automaticamente.)
+Un **ticket** registra il lavoro (titolo, stato, proprietario, priorità, link, gerarchia), non l'esecuzione. I ticket sono assegnati a persone. **Avvia con l’IA** apre una conversazione nello spazio del ticket, con il modello predefinito dello spazio di lavoro, il cui agente lavora sul ticket; il ticket conserva un link a quella conversazione, quindi un secondo avvio la apre invece di crearne un'altra. Un trigger di pipeline **Ticket assegnato** può anche avviare il lavoro automaticamente.
 
-- **Copia + overlay:** per i tracker sincronizzati come Linear, il fornitore possiede la *copia* (titolo, descrizione, priorità, stato, etichette, URL); Control Center possiede l'*overlay* (assegnazione, delega, collegamento allo spazio, genitore, progetto, PR collegate). L'eliminazione è solo locale, quindi i ticket sincronizzati possono ricomparire alla sincronizzazione successiva.
+- **Copia + overlay:** per i tracker sincronizzati come Linear, il fornitore possiede la *copia* (titolo, descrizione, priorità, stato, etichette, URL); Control Center possiede l'*overlay* (assegnatario, collegamenti allo spazio e alla conversazione, genitore, progetto, PR collegate). L'eliminazione è solo locale, quindi i ticket sincronizzati possono ricomparire alla sincronizzazione successiva.
 - **Vincoli del ciclo di vita:** gli agenti devono seguire `backlog → open → inProgress → inReview → done` (più `blocked`, `failed`, `cancelled`). Le persone possono scegliere liberamente qualsiasi stato, anche riaprire ticket chiusi.
-- **Delega controllata:** `delegate_task`, `delegate_ticket` e `ask_agent` eseguono verifiche lato server: profondità massima della catena **3**, nessun ciclo, autonomia del delegato ≤ autonomia del delegante e budget condiviso. Quando un ticket figlio si chiude, l'agente delegante si risveglia.
+- **Suddivisione del lavoro:** nella conversazione del ticket, l'agente affida parti alle [conversazioni figlie](/it-IT/manuale/guide/agenti-in-parallelo/), che riferiscono quando terminano. I limiti del server regolano profondità, numero e frequenza dei messaggi.
 
 ## Pipeline (flussi di lavoro ripetibili)
 
 **una pipeline** è un grafo salvato di passaggi; un'**esecuzione** è una singola esecuzione con stato condiviso, costi e ripresa dopo i riavvii del server.
 
 - **Tipo di passaggio e corpo:** il *tipo* controlla la pianificazione (dopo che tutti hanno avuto successo, dopo che tutti sono terminati o su un ramo di instradamento); il *corpo* è il lavoro (prompt dell'agente, script bash, commento PR, gate di approvazione, obiettivo).
+- **Gli agenti vivono nella pipeline:** un nodo **Agente** contiene istruzioni, un modello e lo sforzo, e un elenco di skill. I passaggi che eseguono agenti collegano uno o più nodi Agente, ne definiscono di propri, o entrambe le cose; nulla punta al di fuori della pipeline.
 - **Stanze e stato:** un passaggio **Open conversation** crea un checkout condiviso per i passaggi successivi degli agenti (ogni passaggio ha la propria conversazione con nome). I passaggi scambiano dati tramite uno stato condiviso con i segnaposto `{{key}}` e i reducer, invece di chiamarsi direttamente.
 - **Trigger:** manuale, pianificazione, webhook o 24 eventi di dominio. I trigger non manuali vengono eseguiti senza una persona (quindi attivarli di solito richiede un amministratore dello spazio di lavoro). Otto delle 14 pipeline integrate sono disattivate di default — **l'interruttore della pipeline, non il trigger, le attiva**.
 - **Predefinite:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` e `skill_analysis` sono sempre attive; `workspace_backup` è attiva per default; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` e `pr_digest` sono disattivate.
-- **Salvaguardie contro i guasti:** i passaggi sospesi da più di 24 ore (eccetto le approvazioni di orchestrazione e gli obiettivi) e i passaggi non idempotenti interrotti da un riavvio falliscono invece di rieseguirsi alla cieca. I tentativi usano un backoff lineare o esponenziale prima che si applichi `continueOnFail`.
+- **Salvaguardie contro i guasti:** i passaggi sospesi da più di 24 ore (eccetto gli obiettivi) e i passaggi non idempotenti interrotti da un riavvio falliscono invece di rieseguirsi alla cieca. I tentativi usano un backoff lineare o esponenziale prima che si applichi `continueOnFail`.
 
-## Orchestrazione (pianifica una volta, esegui in modo deterministico)
+## Modalità Orchestrazione (dividere, seguire, riportare)
 
-Quando dai a un orchestratore (di solito `ceo`) un grande obiettivo, restituisce una proposta strutturata: l'**obiettivo** riformulato, i **ruoli** (esistenti o nuove assunzioni), un **DAG di sotto-ticket**, eventuali **ricerche e discussioni**, una **sintesi** e un **budget**, ancorati a un ticket padre e a uno spazio condiviso.
+Quando dai a una conversazione in modalità **Orchestrazione** un obiettivo ampio, il suo agente non modifica nulla direttamente: divide il lavoro in [conversazioni figlie](/it-IT/manuale/guide/agenti-in-parallelo/), ciascuna con un titolo e un'attività autosufficiente, le segue man mano che riferiscono, verifica ciò che tornano e ti riporta il risultato. Le figlie modificano come di consueto, sullo stesso checkout. Ciò che può avviare è limitato dagli stessi limiti di qualsiasi conversazione figlia, dalle tue protezioni (avviare un'esecuzione può richiedere approvazione) e dal budget dello spazio di lavoro.
 
-- **Gli agenti pianificano, le persone approvano:** non esiste uno strumento agente per approvare un piano. Una volta approvato in Plan Studio, una funzione deterministica lo converte in una vera pipeline (zero chiamate LLM), assume nuovi ruoli in un **team**, archivia il ticket padre sotto un **progetto** e avvia l'esecuzione agendo come te.
-- **Limite di budget:** prima di ogni nuovo passaggio, il server verifica la spesa rispetto al budget. Al tetto, l'esecuzione si ferma (i passaggi in corso terminano) finché chi l'ha richiesta non clicca **Alza limite**.
+Per un processo che esegui sempre allo stesso modo, salvalo invece come pipeline. Un'esecuzione di pipeline può avere un **limite di spesa per esecuzione**: al limite l'esecuzione si ferma (i passaggi in corso terminano) finché chi l'ha richiesta o un amministratore dello spazio di lavoro non clicca **Alza limite**.
 
 ## Guide correlate
 
 - [Ticket e progetti](/it-IT/manuale/guide/gestisci-ticket/)
 - [Pipeline e trigger](/it-IT/manuale/guide/crea-pipeline/)
-- [Modalità piano e Plan Studio](/it-IT/manuale/guide/plan-studio/)
+- [Lavorare con le conversazioni figlie e gli spazi paralleli](/it-IT/manuale/guide/agenti-in-parallelo/)
 
 ## Concetti correlati
 

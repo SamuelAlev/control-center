@@ -1,9 +1,9 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/observability/domain/observability_metrics.dart';
 import 'package:cc_domain/features/observability/domain/token_axis_aggregator.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/observability/providers/observability_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter/foundation.dart';
@@ -57,16 +57,17 @@ enum ObsBucketKind {
 class ObsRunFilters {
   /// Creates an [ObsRunFilters].
   const ObsRunFilters({
-    this.agentIds = const {},
+    this.conversationIds = const {},
     this.modelKeys = const {},
     this.statuses = const {},
     this.roles = const {},
   });
 
-  /// Selected agent ids ([AgentRunLog.agentId]).
-  final Set<String> agentIds;
+  /// Selected conversation ids ([AgentRunLog.conversationId], `''` for a run
+  /// outside any conversation).
+  final Set<String> conversationIds;
 
-  /// Selected model keys (`run.modelId ?? run.adapter ?? ''`).
+  /// Selected model keys ([obsModelKey]).
   final Set<String> modelKeys;
 
   /// Selected run statuses.
@@ -77,20 +78,20 @@ class ObsRunFilters {
 
   /// Whether no facet is selected (everything passes).
   bool get isEmpty =>
-      agentIds.isEmpty &&
+      conversationIds.isEmpty &&
       modelKeys.isEmpty &&
       statuses.isEmpty &&
       roles.isEmpty;
 
   /// Returns a copy with the given sets replaced.
   ObsRunFilters copyWith({
-    Set<String>? agentIds,
+    Set<String>? conversationIds,
     Set<String>? modelKeys,
     Set<RunStatus>? statuses,
     Set<AgentRunRole>? roles,
   }) {
     return ObsRunFilters(
-      agentIds: agentIds ?? this.agentIds,
+      conversationIds: conversationIds ?? this.conversationIds,
       modelKeys: modelKeys ?? this.modelKeys,
       statuses: statuses ?? this.statuses,
       roles: roles ?? this.roles,
@@ -101,14 +102,14 @@ class ObsRunFilters {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ObsRunFilters &&
-          setEquals(agentIds, other.agentIds) &&
+          setEquals(conversationIds, other.conversationIds) &&
           setEquals(modelKeys, other.modelKeys) &&
           setEquals(statuses, other.statuses) &&
           setEquals(roles, other.roles);
 
   @override
   int get hashCode => Object.hash(
-    Object.hashAllUnordered(agentIds),
+    Object.hashAllUnordered(conversationIds),
     Object.hashAllUnordered(modelKeys),
     Object.hashAllUnordered(statuses),
     Object.hashAllUnordered(roles),
@@ -143,9 +144,10 @@ class ObsRunFiltersNotifier extends Notifier<ObsRunFilters> {
   @override
   ObsRunFilters build() => const ObsRunFilters();
 
-  /// Toggles [agentId] in the agent facet.
-  void toggleAgent(String agentId) =>
-      state = state.copyWith(agentIds: _toggle(state.agentIds, agentId));
+  /// Toggles [conversationId] in the conversation facet.
+  void toggleConversation(String conversationId) => state = state.copyWith(
+    conversationIds: _toggle(state.conversationIds, conversationId),
+  );
 
   /// Toggles [modelKey] in the model facet.
   void toggleModel(String modelKey) =>
@@ -159,8 +161,9 @@ class ObsRunFiltersNotifier extends Notifier<ObsRunFilters> {
   void toggleRole(AgentRunRole role) =>
       state = state.copyWith(roles: _toggle(state.roles, role));
 
-  /// Clears the agent facet.
-  void clearAgents() => state = state.copyWith(agentIds: const {});
+  /// Clears the conversation facet.
+  void clearConversations() =>
+      state = state.copyWith(conversationIds: const {});
 
   /// Clears the model facet.
   void clearModels() => state = state.copyWith(modelKeys: const {});
@@ -190,6 +193,50 @@ DateTime? obsRangeStart(ObsTimeRange range, DateTime now) {
   return window == null ? null : now.subtract(window);
 }
 
+/// The model a run ran on, as its lane and model (`adapter/model`); either
+/// part alone when the run recorded only one, `''` when it recorded neither.
+String obsModelKey(AgentRunLog run) =>
+    [run.adapter, run.modelId].whereType<String>().join('/');
+
+/// Labels for the conversations [runs] ran in, keyed by conversation id: the
+/// name of the space each sits in (a space can hold several conversations,
+/// so a repeated name gains a short id). `''` keys a run outside any
+/// conversation.
+Map<String, String> obsConversationLabels(
+  List<AgentRunLog> runs,
+  Map<String, String> spaceNames,
+) {
+  final spaceOf = <String, String?>{
+    for (final run in runs) run.conversationId ?? '': run.spaceId,
+  };
+  final named = <String, String>{
+    for (final e in spaceOf.entries)
+      e.key: e.key.isEmpty ? '—' : (spaceNames[e.value] ?? '—'),
+  };
+  final seen = <String, int>{};
+  for (final label in named.values) {
+    seen.update(label, (n) => n + 1, ifAbsent: () => 1);
+  }
+  return {
+    for (final e in named.entries)
+      e.key: (seen[e.value] ?? 0) > 1 && e.key.isNotEmpty
+          ? '${e.value} · ${e.key.length > 6 ? e.key.substring(0, 6) : e.key}'
+          : e.value,
+  };
+}
+
+/// The names of the active workspace's spaces, by id.
+final obsSpaceNamesProvider = Provider.autoDispose<Map<String, String>>((ref) {
+  final workspaceId = ref.watch(activeWorkspaceIdProvider);
+  if (workspaceId == null) {
+    return const {};
+  }
+  final spaces =
+      ref.watch(workspaceSpacesProvider(workspaceId)).asData?.value ??
+      const <Space>[];
+  return {for (final s in spaces) s.id: s.name};
+});
+
 /// Narrows [runs] to those at-or-after [start] (inclusive; `null` = no bound)
 /// and matching [filters]. AND across categories, OR within a category; an
 /// empty filter set passes every run for that category.
@@ -201,10 +248,10 @@ List<AgentRunLog> filterRunLogs(
   return [
     for (final run in runs)
       if ((start == null || !run.startedAt.isBefore(start)) &&
-          (filters.agentIds.isEmpty ||
-              filters.agentIds.contains(run.agentId)) &&
+          (filters.conversationIds.isEmpty ||
+              filters.conversationIds.contains(run.conversationId ?? '')) &&
           (filters.modelKeys.isEmpty ||
-              filters.modelKeys.contains(run.modelId ?? run.adapter ?? '')) &&
+              filters.modelKeys.contains(obsModelKey(run))) &&
           (filters.statuses.isEmpty || filters.statuses.contains(run.status)) &&
           (filters.roles.isEmpty || filters.roles.contains(run.role)))
         run,
@@ -443,12 +490,12 @@ final insightsSeriesProvider =
       );
     });
 
-/// One row of the per-agent Insights table.
+/// One row of the per-conversation Insights table.
 @immutable
-class AgentInsightRow {
-  /// Creates an [AgentInsightRow].
-  const AgentInsightRow({
-    required this.agentId,
+class ConversationInsightRow {
+  /// Creates a [ConversationInsightRow].
+  const ConversationInsightRow({
+    required this.conversationId,
     required this.displayName,
     required this.runs,
     required this.errors,
@@ -457,13 +504,13 @@ class AgentInsightRow {
     required this.lastActive,
   });
 
-  /// The agent's id.
-  final String agentId;
+  /// The conversation's id (`''` for runs outside any conversation).
+  final String conversationId;
 
-  /// Display name (agent name, falling back to the raw id).
+  /// Display name (see [obsConversationLabels]).
   final String displayName;
 
-  /// Runs attributed to this agent in the filtered set.
+  /// Runs in this conversation in the filtered set.
   final int runs;
 
   /// Of those, how many ended in [RunStatus.error].
@@ -475,14 +522,14 @@ class AgentInsightRow {
   /// Mean `cost.durationMs` over runs that recorded one; null when none did.
   final double? avgDurationMs;
 
-  /// The agent's most recent `startedAt`.
+  /// The conversation's most recent run start.
   final DateTime lastActive;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is AgentInsightRow &&
-          agentId == other.agentId &&
+      other is ConversationInsightRow &&
+          conversationId == other.conversationId &&
           displayName == other.displayName &&
           runs == other.runs &&
           errors == other.errors &&
@@ -492,7 +539,7 @@ class AgentInsightRow {
 
   @override
   int get hashCode => Object.hash(
-    agentId,
+    conversationId,
     displayName,
     runs,
     errors,
@@ -502,61 +549,59 @@ class AgentInsightRow {
   );
 }
 
-/// The per-agent breakdown over the filtered runs, sorted by cost descending.
-final insightsPerAgentProvider = Provider.autoDispose<List<AgentInsightRow>>((
-  ref,
-) {
-  final runs = ref.watch(filteredRunLogsProvider);
-  final workspaceId = ref.watch(activeWorkspaceIdProvider);
-  final agents = workspaceId == null
-      ? const <Agent>[]
-      : ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-            const <Agent>[];
-  final names = <String, String>{
-    for (final agent in agents) agent.id: agent.name,
-  };
+/// The per-conversation breakdown over the filtered runs, sorted by cost
+/// descending.
+final insightsPerConversationProvider =
+    Provider.autoDispose<List<ConversationInsightRow>>((ref) {
+      final runs = ref.watch(filteredRunLogsProvider);
+      final names = obsConversationLabels(
+        runs,
+        ref.watch(obsSpaceNamesProvider),
+      );
 
-  final grouped = <String, List<AgentRunLog>>{};
-  for (final run in runs) {
-    grouped.putIfAbsent(run.agentId, () => []).add(run);
-  }
+      final grouped = <String, List<AgentRunLog>>{};
+      for (final run in runs) {
+        grouped.putIfAbsent(run.conversationId ?? '', () => []).add(run);
+      }
 
-  final rows = <AgentInsightRow>[];
-  for (final entry in grouped.entries) {
-    var errors = 0;
-    var costMicros = 0;
-    var durationSum = 0;
-    var durationCount = 0;
-    var lastActive = entry.value.first.startedAt;
-    for (final run in entry.value) {
-      if (run.status == RunStatus.error) {
-        errors++;
+      final rows = <ConversationInsightRow>[];
+      for (final entry in grouped.entries) {
+        var errors = 0;
+        var costMicros = 0;
+        var durationSum = 0;
+        var durationCount = 0;
+        var lastActive = entry.value.first.startedAt;
+        for (final run in entry.value) {
+          if (run.status == RunStatus.error) {
+            errors++;
+          }
+          costMicros += run.cost.costMicros;
+          final durationMs = run.cost.durationMs;
+          if (durationMs != null) {
+            durationSum += durationMs;
+            durationCount++;
+          }
+          if (run.startedAt.isAfter(lastActive)) {
+            lastActive = run.startedAt;
+          }
+        }
+        rows.add(
+          ConversationInsightRow(
+            conversationId: entry.key,
+            displayName: names[entry.key] ?? entry.key,
+            runs: entry.value.length,
+            errors: errors,
+            costMicros: costMicros,
+            avgDurationMs: durationCount == 0
+                ? null
+                : durationSum / durationCount,
+            lastActive: lastActive,
+          ),
+        );
       }
-      costMicros += run.cost.costMicros;
-      final durationMs = run.cost.durationMs;
-      if (durationMs != null) {
-        durationSum += durationMs;
-        durationCount++;
-      }
-      if (run.startedAt.isAfter(lastActive)) {
-        lastActive = run.startedAt;
-      }
-    }
-    rows.add(
-      AgentInsightRow(
-        agentId: entry.key,
-        displayName: names[entry.key] ?? entry.key,
-        runs: entry.value.length,
-        errors: errors,
-        costMicros: costMicros,
-        avgDurationMs: durationCount == 0 ? null : durationSum / durationCount,
-        lastActive: lastActive,
-      ),
-    );
-  }
-  rows.sort((a, b) => b.costMicros.compareTo(a.costMicros));
-  return rows;
-});
+      rows.sort((a, b) => b.costMicros.compareTo(a.costMicros));
+      return rows;
+    });
 
 /// One selectable value in a filter category, with its population count.
 @immutable
@@ -568,7 +613,8 @@ class ObsFilterOptionValue {
     required this.count,
   });
 
-  /// The value toggled into the selection set (agent id, model key, enum name).
+  /// The value toggled into the selection set (conversation id, model key,
+  /// enum name).
   final String value;
 
   /// The display label (enum-name values are translated by the UI).
@@ -596,37 +642,37 @@ class ObsFilterOptionValue {
 final insightsFilterOptionsProvider =
     Provider.autoDispose<
       ({
-        List<ObsFilterOptionValue> agents,
+        List<ObsFilterOptionValue> conversations,
         List<ObsFilterOptionValue> models,
         List<ObsFilterOptionValue> statuses,
         List<ObsFilterOptionValue> roles,
       })
     >((ref) {
       final runs = ref.watch(rangeRunLogsProvider);
-      final workspaceId = ref.watch(activeWorkspaceIdProvider);
-      final agents = workspaceId == null
-          ? const <Agent>[]
-          : ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-                const <Agent>[];
-      final names = <String, String>{
-        for (final agent in agents) agent.id: agent.name,
-      };
+      final names = obsConversationLabels(
+        runs,
+        ref.watch(obsSpaceNamesProvider),
+      );
 
-      final agentCounts = <String, int>{};
+      final conversationCounts = <String, int>{};
       final modelCounts = <String, int>{};
       final statusCounts = <RunStatus, int>{};
       final roleCounts = <AgentRunRole, int>{};
       for (final run in runs) {
-        agentCounts.update(run.agentId, (c) => c + 1, ifAbsent: () => 1);
-        final modelKey = run.modelId ?? run.adapter ?? '';
+        conversationCounts.update(
+          run.conversationId ?? '',
+          (c) => c + 1,
+          ifAbsent: () => 1,
+        );
+        final modelKey = obsModelKey(run);
         modelCounts.update(modelKey, (c) => c + 1, ifAbsent: () => 1);
         statusCounts.update(run.status, (c) => c + 1, ifAbsent: () => 1);
         roleCounts.update(run.role, (c) => c + 1, ifAbsent: () => 1);
       }
 
-      final agentOptions =
+      final conversationOptions =
           [
-            for (final entry in agentCounts.entries)
+            for (final entry in conversationCounts.entries)
               ObsFilterOptionValue(
                 value: entry.key,
                 label: names[entry.key] ?? entry.key,
@@ -668,7 +714,7 @@ final insightsFilterOptionsProvider =
       ];
 
       return (
-        agents: agentOptions,
+        conversations: conversationOptions,
         models: modelOptions,
         statuses: statusOptions,
         roles: roleOptions,

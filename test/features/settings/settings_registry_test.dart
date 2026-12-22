@@ -54,21 +54,13 @@ void main() {
     });
 
     test('contribution ids are unique across features', () {
-      final ids = [
-        ...registry.sections.map((s) => s.id),
-        ...registry.agentTabs.map((t) => t.id),
-        ...registry.agentRegistryViews.map((v) => v.id),
-      ];
+      final ids = [...registry.sections.map((s) => s.id)];
       expect(ids.toSet(), hasLength(ids.length), reason: 'duplicate ids: $ids');
     });
 
     test('contribution ids are namespaced by their feature', () {
       final unnamespaced = [
-        for (final id in [
-          ...registry.sections.map((s) => s.id),
-          ...registry.agentTabs.map((t) => t.id),
-          ...registry.agentRegistryViews.map((v) => v.id),
-        ])
+        for (final id in [...registry.sections.map((s) => s.id)])
           if (!id.contains('.')) id,
       ];
       expect(
@@ -80,43 +72,42 @@ void main() {
       );
     });
 
-    test('each contribution id is prefixed by the feature that declares it', () {
-      // The owner is where the contribution is written: a feature's
-      // `presentation/settings_contributions.dart`. Every registered id must
-      // be declared in exactly such a file, under its own feature's prefix.
-      final declaration = RegExp(
-        r'\b(?:SettingsSectionContribution|AgentSettingsTab|AgentRegistryView)'
-        r"\(\s*id:\s*'([^']+)'",
-      );
-      final ownerOf = <String, String>{};
-      for (final dir in Directory('lib/features').listSync()) {
-        final file = File(
-          '${dir.path}/presentation/settings_contributions.dart',
+    test(
+      'each contribution id is prefixed by the feature that declares it',
+      () {
+        // The owner is where the contribution is written: a feature's
+        // `presentation/settings_contributions.dart`. Every registered id must
+        // be declared in exactly such a file, under its own feature's prefix.
+        final declaration = RegExp(
+          r'\bSettingsSectionContribution'
+          r"\(\s*id:\s*'([^']+)'",
         );
-        if (dir is! Directory || !file.existsSync()) {
-          continue;
+        final ownerOf = <String, String>{};
+        for (final dir in Directory('lib/features').listSync()) {
+          final file = File(
+            '${dir.path}/presentation/settings_contributions.dart',
+          );
+          if (dir is! Directory || !file.existsSync()) {
+            continue;
+          }
+          final feature = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+          for (final match in declaration.allMatches(file.readAsStringSync())) {
+            ownerOf[match.group(1)!] = feature;
+          }
         }
-        final feature = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
-        for (final match in declaration.allMatches(file.readAsStringSync())) {
-          ownerOf[match.group(1)!] = feature;
+        final registered = [...registry.sections.map((s) => s.id)];
+        final wrong = <String>[];
+        for (final id in registered) {
+          final owner = ownerOf[id];
+          if (owner == null) {
+            wrong.add('$id (not declared in a settings_contributions.dart)');
+          } else if (!id.startsWith('$owner.')) {
+            wrong.add('$id (declared by $owner)');
+          }
         }
-      }
-      final registered = [
-        ...registry.sections.map((s) => s.id),
-        ...registry.agentTabs.map((t) => t.id),
-        ...registry.agentRegistryViews.map((v) => v.id),
-      ];
-      final wrong = <String>[];
-      for (final id in registered) {
-        final owner = ownerOf[id];
-        if (owner == null) {
-          wrong.add('$id (not declared in a settings_contributions.dart)');
-        } else if (!id.startsWith('$owner.')) {
-          wrong.add('$id (declared by $owner)');
-        }
-      }
-      expect(wrong, isEmpty, reason: wrong.join(', '));
-    });
+        expect(wrong, isEmpty, reason: wrong.join(', '));
+      },
+    );
 
     test('the shipped contributions are all registered', () {
       // A contributions file that nobody adds to the composition root compiles
@@ -124,7 +115,6 @@ void main() {
       // root. Pinning the expected set makes a forgotten `...xSettingsBodies`
       // a failing test rather than a missing page.
       expect(registry.bodies.map((b) => b.navItemId).toSet(), {
-        'workspace.agents',
         'workspace.code_mode',
         'workspace.environments',
         'workspace.schedules',
@@ -134,14 +124,6 @@ void main() {
         'you.devices',
         'server.rigs',
         'server.sandbox',
-      });
-      expect(registry.agentTabs.map((t) => t.id).toSet(), {
-        'memory.working-memory',
-        'settings.account-pools',
-      });
-      expect(registry.agentRegistryViews.map((v) => v.id).toSet(), {
-        'agents.org-chart',
-        'teams.management',
       });
       expect(
         {for (final s in registry.sections) s.id: s.slot},

@@ -2,7 +2,7 @@
 title: 斜線指令、快速鍵與路由
 description: 輸入區斜線指令、魔術關鍵字、鍵盤快速鍵、無障礙說明，以及每一條應用程式 URL 路由。
 slug: zh-TW/手冊/參考/斜線指令
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## 斜線指令
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | 派送 | 排定立即開始的定期喚醒（最短 60 秒；省略 `every` 時為自行安排的 1–60 分鐘）。旗標：`--max`、`--days`（預設 30）、`--budget` |
 | `/schedule <when> [flags] <prompt>` | 派送 | 排定稍後的喚醒（`in 2h`、`at 09:00`、`at <ISO>`、`cron "0 9 * * 1-5"`）。旗標與 `/loop` 相同 |
 | `/refine` | 派送 | 簡短的唯讀審查，提出改進建議，位於 **記憶 → 改進** 之下（每個對話每 20 分鐘最多 1 次） |
-| `/vibe [task]` | 派送（內建） | 導演模式：唯讀工具，加上 5 個會產生平行編輯器的工作者動詞 |
 | `/compact` | 本機 → 伺服器 | 將較早的歷史摘要為精簡脈絡（等待本輪結束） |
 | `/shake [tool_output\|images\|all]` | 本機 → 伺服器 | 不呼叫模型即可捨棄較舊的工具輸出或螢幕截圖（預設為 `tool_output`） |
 | `/context [agent]` | 本機 | 開啟脈絡檢視器分頁（`Context · <name>`），顯示每一層的權杖成本 |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | 派送（內建） | 套用已安裝的工作區技能（或使用 `/skill:<repo>:<name>` 套用儲存庫技能） |
 | `/<custom> [args]` | 派送（內建） | 在 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 下執行 Markdown 指令（`$1`、`$@`、`$ARGUMENTS`） |
 
-**魔術關鍵字（內建執行框架，僅限程式碼區塊外的小寫獨立字詞）：** `ultrathink`（本輪的最大推理力度）、`orchestrate`（平行委派加上驗證）。
+**魔術關鍵字（內建執行框架，僅限程式碼區塊外的小寫獨立字詞）：** `ultrathink`（本輪的最大推理力度）、`orchestrate`（將工作拆分為子對話，並驗證每個結果）。
 
 ## 鍵盤快捷鍵
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | 下一個 / 上一個空間，或送出訊息（撰寫區） |
 | **Diff 檢視器** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | 下一個 / 上一個檔案 / 標記為已檢視 / 收合 / 檔案清單 / 搜尋（`Enter`/`Shift+Enter`、`Esc`、`Cmd/Ctrl+C`） |
 | **工作區選擇器** | `Cmd/Ctrl+N` / `Enter` | 新增工作區 / 開啟已選取的項目 |
-| **設定** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜尋 / 下一頁 / 上一頁 / 新增代理或儲存庫 / 重新掃描配接器 |
+| **設定** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜尋 / 下一頁 / 上一頁 / 新增儲存庫 / 重新掃描配接器 |
 | **Newsfeed** | `J` / `K` / `Enter` / `S` / `R` | 下一個 / 上一個 / 開啟 / 加入書籤 / 重新整理 |
 | **個人檔案** | `R` / `/` / `Cmd/Ctrl+F` | 重新整理 / 聚焦搜尋 |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`、`/tickets/:ticketId`、`/projects/:projectId` | — | 工單與專案 |
 | `/pull-requests`、`/compose`、`/:owner/:repo/:prNumber` | `?repo=`、`?space=`、`?tab=`、`?comment=`、`?commits=`、`?forge=` | PR 清單、撰寫區、工作台 |
 | `/pipelines`、`/run`、`/:runId` | `?pipelineId=`、`?attempt=` | 管線清單、啟動器、執行詳細資料 |
-| `/plans`、`/plans/:kind/:id` | — | 計畫工作室（`orchestration` \| `document`） |
 | `/meetings`、`/record`、`/:meetingId` | — | 會議清單、錄製器、會議紀要 |
 | `/calendar`、`/calendar/:eventId` | — | 行事曆檢視與活動詳細資料 |
 | `/newsfeed`、`/newsfeed/article/:articleId` | — | 訊息來源與閱讀器 |
-| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?agent=`、`?status=` | 用量、洞察、即時、品質、腳本 |
+| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?status=` | 用量、洞察、即時、品質、腳本 |
+| `/observability/runs`、`/observability/runs/:runId` | `?space=`、`?conversation=`、`?child_of=`、`?role=`、`?model=`、`?status=`、`?ended=` | 執行頁面與單一執行 |
 | `/users/:login`、`/teams/:organization/:slug` | — | GitHub 使用者與團隊個人檔案 |
 | `/api-keys` | — | API 金鑰（僅限 URL） |
 
 **設定路由**（`/settings` → `/settings/you/profile`）：
 
 - **你：** `profile`（`?section=accounts`）、`appearance`、`audio`、`notifications`、`commits`、`desktop`、`devices`、`newsfeed`、`labs`。
-- **工作區：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`agents`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
+- **工作區：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`models`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
 - **伺服器：** `connection`、`sso` *（擁有者）*、`providers`（`?adapter=`）、`mcp` *（擁有者／管理員）*、`voice`、`rigs`、`sandbox`、`people` *（擁有者）*、`audit` *（擁有者／管理員）*、`maintenance`（`?section=diagnostics\|backup\|about`）。
 
 ## 另請參閱

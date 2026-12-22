@@ -5,7 +5,6 @@ import 'package:control_center/features/focus_mode/presentation/widgets/focus_co
 import 'package:control_center/features/focus_mode/providers/focus_mode_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/providers/space_command_source.dart';
-import 'package:control_center/features/plan_studio/providers/playbook_command_source.dart';
 import 'package:control_center/features/pr_review/providers/pr_command_source.dart';
 import 'package:control_center/features/settings/providers/settings_command_source.dart';
 import 'package:control_center/features/soundscape/presentation/screens/soundscape_panel.dart';
@@ -101,13 +100,6 @@ class _NavigationCommandSource implements CommandSource {
         onExecute: () => router.go(nav(pipelinesRoute)),
       ),
       CommandItem(
-        id: 'plans',
-        label: l10n.plansTitle,
-        icon: AppIcons.fileText,
-        category: l10n.categoryNavigation,
-        onExecute: () => router.go(nav(plansRoute)),
-      ),
-      CommandItem(
         id: 'go-newsfeed',
         label: l10n.newsfeed,
         icon: AppIcons.newspaper,
@@ -120,6 +112,13 @@ class _NavigationCommandSource implements CommandSource {
         icon: AppIcons.gauge,
         category: l10n.categoryNavigation,
         onExecute: () => router.go(nav(observabilityRoute)),
+      ),
+      CommandItem(
+        id: 'runs',
+        label: l10n.paletteRuns,
+        icon: AppIcons.scrollText,
+        category: l10n.categoryNavigation,
+        onExecute: () => router.go(nav(runsRoute)),
       ),
       CommandItem(
         id: 'workspaces',
@@ -251,7 +250,6 @@ final commandSourcesProvider = Provider<List<CommandSource>>((ref) {
     ref.watch(userCommandSourceProvider),
     ref.watch(prCommandSourceProvider),
     ref.watch(ticketingCommandSourceProvider),
-    ref.watch(playbookCommandSourceProvider),
   ];
 });
 

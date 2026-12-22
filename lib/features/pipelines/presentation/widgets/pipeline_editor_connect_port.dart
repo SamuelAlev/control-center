@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -20,6 +22,7 @@ class PipelineEditorConnectPort extends StatefulWidget {
     required this.onDragEnd,
     this.onDragCancel,
     this.onHoverChange,
+    this.agent = false,
   });
 
   /// Key for the output handle of [stepId], used by widget tests.
@@ -46,6 +49,10 @@ class PipelineEditorConnectPort extends StatefulWidget {
   /// True while the pointer is over the handle (or a connect-drag from it
   /// is in flight). Lets the canvas lock viewer pan before pointer down.
   final ValueChanged<bool>? onHoverChange;
+
+  /// Whether this is an Agent node's port, which links to agent inputs: a
+  /// diamond, like the inputs it reaches, instead of the flow port's circle.
+  final bool agent;
 
   @override
   State<PipelineEditorConnectPort> createState() =>
@@ -148,14 +155,11 @@ class _PipelineEditorConnectPortState extends State<PipelineEditorConnectPort> {
               width: 40,
               height: 40,
               child: Center(
-                child: Container(
-                  width: diameter,
-                  height: diameter,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: widget.emphasized ? tokens.accent : tokens.bgPrimary,
-                    border: Border.all(color: tokens.accent, width: 2),
-                  ),
+                child: _PortMark(
+                  size: diameter,
+                  diamond: widget.agent,
+                  fill: widget.emphasized ? tokens.accent : tokens.bgPrimary,
+                  ring: tokens.accent,
                 ),
               ),
             ),
@@ -202,6 +206,63 @@ class PipelineEditorInputPort extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Bottom-edge agent input marker on a node that runs an agent: a diamond,
+/// the shape of the Agent node port that links to it. Visual only — the tile
+/// itself is the drop target.
+class PipelineEditorAgentInputPort extends StatelessWidget {
+  /// Creates a [PipelineEditorAgentInputPort].
+  const PipelineEditorAgentInputPort({super.key, required this.emphasized});
+
+  /// True while a drag from an Agent node hovers this tile.
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designSystem ?? DesignSystemTokens.light();
+    return IgnorePointer(
+      child: SizedBox.square(
+        dimension: 16,
+        child: Center(
+          child: _PortMark(
+            size: emphasized ? 12 : 9,
+            diamond: true,
+            fill: emphasized ? tokens.accent : tokens.bgPrimary,
+            ring: emphasized ? tokens.accent : tokens.fgTertiary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PortMark extends StatelessWidget {
+  const _PortMark({
+    required this.size,
+    required this.diamond,
+    required this.fill,
+    required this.ring,
+  });
+
+  final double size;
+  final bool diamond;
+  final Color fill;
+  final Color ring;
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: diamond ? BoxShape.rectangle : BoxShape.circle,
+        color: fill,
+        border: Border.all(color: ring, width: 2),
+      ),
+    );
+    return diamond ? Transform.rotate(angle: math.pi / 4, child: mark) : mark;
   }
 }
 

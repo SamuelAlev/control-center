@@ -119,8 +119,6 @@ void main() {
       // Cross-workspace reads filtered per subscriber / membership inside.
       'isolated_repo.forSpaceAcrossWorkspaces',
       'isolated_repo.forTicketAcrossWorkspaces',
-      'orchestration.approvedNeedingMaterialization',
-      'orchestration.forPipelineRunAnyWorkspace',
       'users.list', 'credential_gate.resolve',
       // Agent runs on this host: the caller's workspaces only (all for the
       // server owner); a stop resolves the pid against a live run first.
@@ -197,12 +195,11 @@ void main() {
       'agentGoalRuns.watchForConversation',
       'agent_run_log.watchActiveByConversation',
       'agent_run_log.watchActiveBySpace',
-      'agent_run_log.watchActiveByWorkspace', 'agent_run_log.watchByAgent',
+      'agent_run_log.watchActiveByWorkspace',
       'agent_run_log.watchByConversation', 'agent_run_log.watchBySpace',
       'agent_run_log.watchRunTranscript',
-      'agent_working_memory.watchByAgent',
+      'agent_working_memory.watchByConversation',
       'agent_working_memory.watchByWorkspace',
-      'agents.watchForWorkspace',
       // Calendar / meetings.
       'calendar.watchAccounts', 'calendar.watchEventById',
       'calendar.watchEventsInRange', 'calendar.watchSources',
@@ -234,14 +231,12 @@ void main() {
       // Work surfaces (tickets, plans, PRs, reviews, todos, memory, teams).
       'goals.watchForWorkspace', 'isolated_repo.watchForWorkspace',
       'members.watchForWorkspace', 'memory_domain.watchForWorkspace',
-      'memory_fact.watchForWorkspace', 'orchestration.watchById',
-      'orchestration.watchForWorkspace', 'orchestration.watchRevisions',
+      'memory_fact.watchForWorkspace', 'messaging.planById',
       'pipeline_run.watchCounts',
       'pipeline_run.watchForWorkspace', 'pipeline_run.watchRun',
       'pipeline_run.watchStepRunsForPipeline',
       'pipeline.watchForWorkspace',
       'pipeline_trigger.watchForWorkspace',
-      'plan.watchById', 'plan.watchForWorkspace', 'playbook.watchForWorkspace',
       'pr.watchForSpaceBranches',
       'pr.watchNeedsMyReviewCount', 'pr.watchOpenForWorkspace',
       'pr.watchRepoAccessForWorkspace', 'pr_lifecycle.watchByWorkspace',
@@ -258,7 +253,6 @@ void main() {
       'review_studio.watchAxisResults', 'review_studio.watchCohorts',
       'review_studio.watchContractDiffs',
       'review_studio.watchDependencyDiffs', 'review_studio.watchVisualDiffs',
-      'team.watchMembersOf', 'team.watchTeamsForWorkspace',
       'ticket_link.watchForTicket', 'tickets.watchCollaborators',
       'tickets.watchForWorkspace', 'todos.watch', 'todos.watchGoal',
       'workProduct.watchById', 'workProduct.watchForSpace',
@@ -287,7 +281,6 @@ void main() {
       // administer, and the server trail when they are the server owner.
       'audit.watchLog',
       'agent_run_log.watchRecent',
-      'agents.watchAll',
       'confirmation.watchPending',
       'credential_gate.watchBlocked',
       'fleet.watchWorkers',

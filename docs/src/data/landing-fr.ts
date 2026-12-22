@@ -158,11 +158,11 @@ export const fr: LandingCopy = {
       {
         title: "Changement de compte",
         description:
-          "Choisissez les comptes accessibles à chaque agent, puis passez de l’un à l’autre sans perdre le contexte de l’exécution.",
+          "Ajoutez plusieurs comptes pour un fournisseur, puis alternez entre eux sans perdre le contexte de l’exécution.",
         link: "Gérer les fournisseurs de modèles",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Éditeur de groupes de comptes dans Control Center affichant les comptes disponibles pour un agent.",
+        alt: "Éditeur de groupes de comptes dans Control Center affichant les comptes d’un fournisseur et leur rotation.",
       },
       {
         title: "Quota d’utilisation",
@@ -192,13 +192,13 @@ export const fr: LandingCopy = {
         alt: "Vue d’observabilité de Control Center affichant les agents actifs et les détails de leurs exécutions.",
       },
       {
-        title: "Éditeurs de compétences et d’agents",
+        title: "Modèles et compétences",
         description:
-          "Modifiez les compétences de l’espace de travail et configurez le modèle, les instructions et les autorisations de chaque agent.",
+          "Choisissez un modèle et un effort de raisonnement par conversation, réglez le modèle par défaut de l’espace de travail et modifiez les compétences de l’espace de travail.",
         link: "Gérer les compétences",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Éditeur de compétences et paramètres des agents dans Control Center.",
+        alt: "Éditeur de compétences et paramètres de modèle dans Control Center.",
       },
     ],
     supporting: [
@@ -299,14 +299,14 @@ export const fr: LandingCopy = {
       {
         question: "Quel contrôle ai-je sur l’exécution d’un agent ?",
         answer:
-          "Chaque conversation peut être réglée sur Proposer seulement, Agir avec validation ou Agir librement. Les permissions et le bac à sable limitent toujours les actions possibles ; sans personne pour valider une demande, elle est refusée. Les budgets souples alertent, les limites strictes mettent en pause et les exécutions sont journalisées.",
+          "Chaque espace peut utiliser Proposer uniquement, Agir avec approbation ou Agir librement. Les permissions et le bac à sable limitent toujours les actions autorisées ; une demande d’approbation sans approbateur est refusée. Un budget mensuel de l’espace de travail peut retenir les exécutions sans surveillance à sa limite ; les objectifs et les planifications s’arrêtent à leur plafond de coût, et chaque exécution conserve un journal.",
         links: [{ label: "Voir les contrôles", href: "/fr-FR/#boundaries" }],
       },
       {
         question:
-          "Un plan Orchestrate recrute-t-il automatiquement des agents ?",
+          "Un plan démarre-t-il le travail automatiquement ?",
         answer:
-          "Non. Orchestrate peut étudier et proposer des rôles, des tickets enfants et un plan, mais le recrutement attend une validation. Plan Studio s’ouvre depuis la ligne du plan dans sa conversation d’origine ; attribuer un ticket ne lance pas à lui seul une exécution.",
+          "Non. En mode Plan, l’agent étudie et livre un plan dans la conversation, et rien ne s’exécute tant que vous ne l’approuvez pas là ; vous pouvez aussi l’affiner ou le rejeter. Une simple attribution de ticket ne lance pas non plus d’exécution.",
         links: [
           {
             label: "Suivre l’exemple de flux de travail",

@@ -44,8 +44,11 @@ void main() {
       );
     }
 
-    Map<String, String> env(WakeContext ctx) =>
-        ctx.toEnvironment(runId: 'run-42', agentId: 'agent-x', workspaceId: 'ws-99');
+    Map<String, String> env(WakeContext ctx) => ctx.toEnvironment(
+      runId: 'run-42',
+      conversationId: 'conv-1',
+      workspaceId: 'ws-99',
+    );
 
     group('constructor', () {
       test('sets all fields', () {
@@ -83,7 +86,8 @@ void main() {
         final e = env(makeSubject(wakeReason: WakeReason.goalContinuation));
 
         expect(e['CC_RUN_ID'], 'run-42');
-        expect(e['CC_AGENT_ID'], 'agent-x');
+        expect(e.containsKey('CC_AGENT_HANDLE'), isFalse);
+        expect(e['CC_CONVERSATION_ID'], 'conv-1');
         expect(e['CC_WORKSPACE_ID'], 'ws-99');
         expect(e['CC_WAKE_REASON'], 'goal_continuation');
       });

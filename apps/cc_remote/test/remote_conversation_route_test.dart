@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_remote/conversation_feed.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
@@ -29,6 +30,12 @@ class _RouteHost {
   final messages = <String, Map<String, dynamic>>{};
   final calls = <({String op, Map<String, dynamic> args})>[];
 
+  /// What `conversation.list` answers.
+  final listed = <Map<String, dynamic>>[];
+
+  /// The `data.kind` `conversation.ensure` is refused with, or null.
+  String? ensureRefusal;
+
   void _answer(Map<String, dynamic> frame) {
     final id = frame['id'];
     if (id == null) return;
@@ -47,12 +54,29 @@ class _RouteHost {
     final op = params['op'] as String;
     final args = (params['args'] as Map).cast<String, dynamic>();
     calls.add((op: op, args: args));
+    if (op == 'conversation.ensure' && ensureRefusal != null) {
+      unawaited(
+        server.send({
+          'jsonrpc': '2.0',
+          'id': id,
+          'error': {
+            'code': -32602,
+            'message': 'refused',
+            'data': {'kind': ensureRefusal},
+          },
+        }),
+      );
+      return;
+    }
     final data = switch (op) {
       'conversation.getById' => {
         'conversation': conversations[args['conversation_id']],
       },
       'messaging.getMessageById' => {'message': messages[args['message_id']]},
-      'conversation.list' => {'conversations': <Map<String, dynamic>>[]},
+      'conversation.list' => {'conversations': listed},
+      'conversation.ensure' => {
+        'conversation': _conversation('minted', archived: false),
+      },
       _ => throw StateError('Unexpected route operation $op'),
     };
     unawaited(
@@ -71,13 +95,26 @@ Map<String, dynamic> _conversation(
   String id, {
   String workspace = _workspace,
   String space = _space,
+  bool archived = false,
+  String? archivedAt,
 }) => {
   'id': id,
   'workspace_id': workspace,
   'space_id': space,
   'title': 'Real conversation',
-  'status': 'active',
+  'status': archived ? 'archived' : 'active',
+  'archived_at': ?archivedAt,
+  'created_at': '2026-12-01T10:00:00.000Z',
 };
+
+SpaceDto _spaceDto({required bool archived}) => SpaceDto(
+  id: _space,
+  name: 'Space',
+  workspaceId: _workspace,
+  provisioningStatus: 'ready',
+  kind: 'chat',
+  archivedAt: archived ? DateTime.utc(2026, 12, 3) : null,
+);
 
 Map<String, dynamic> _message(
   String id, {
@@ -95,8 +132,10 @@ Map<String, dynamic> _message(
 void main() {
   late _RouteHost host;
   late ProviderContainer container;
+  var spaces = <SpaceDto>[];
 
   setUp(() async {
+    spaces = [];
     host = _RouteHost();
     container = ProviderContainer(
       overrides: [
@@ -104,6 +143,7 @@ void main() {
         activeWorkspaceIdProvider.overrideWith(
           (ref) => Stream.value(_workspace),
         ),
+        spacesProvider.overrideWith((ref) => Stream.value(spaces)),
       ],
     );
     container.listen(rpcClientProvider, (_, _) {});
@@ -257,4 +297,73 @@ void main() {
       );
     },
   );
+
+  group('a space link without a conversation', () {
+    const route = (spaceId: _space, conversationId: null, messageId: null);
+    Iterable<String> ops() => host.calls.map((call) => call.op);
+    // Held as the screen holds it, so it lives through both round trips.
+    Future<Conversation?> resolve() {
+      container.listen(remoteConversationProvider(route), (_, _) {});
+      return container.read(remoteConversationProvider(route).future);
+    }
+
+    test('an archived space opens its newest archived root without the '
+        'mutating ensure', () async {
+      spaces = [_spaceDto(archived: true)];
+      host.listed.addAll([
+        _conversation(
+          'older',
+          archived: true,
+          archivedAt: '2026-12-02T10:00:00.000Z',
+        ),
+        _conversation(
+          'newer',
+          archived: true,
+          archivedAt: '2026-12-03T10:00:00.000Z',
+        ),
+      ]);
+      final found = await resolve();
+      expect(found?.id, 'newer');
+      expect(ops(), isNot(contains('conversation.ensure')));
+    });
+
+    test(
+      'an open space whose roots are all archived asks for a new one',
+      () async {
+        spaces = [_spaceDto(archived: false)];
+        host.listed.add(
+          _conversation(
+            'closed',
+            archived: true,
+            archivedAt: '2026-12-02T10:00:00.000Z',
+          ),
+        );
+        final found = await resolve();
+        expect(found?.id, 'minted');
+        expect(ops(), contains('conversation.ensure'));
+      },
+    );
+
+    test('an archived space that never had a conversation is refused '
+        'space_archived without the mutating ensure', () async {
+      spaces = [_spaceDto(archived: true)];
+      await expectLater(resolve(), throwsA(isA<SpaceArchivedException>()));
+      expect(ops(), isNot(contains('conversation.ensure')));
+    });
+
+    test('a refusal from ensure is the answer, not retried', () async {
+      spaces = [_spaceDto(archived: false)];
+      host.ensureRefusal = 'space_archived';
+      await expectLater(
+        resolve(),
+        throwsA(
+          isA<RemoteRpcException>().having(
+            (e) => (e.data as Map)['kind'],
+            'kind',
+            'space_archived',
+          ),
+        ),
+      );
+    });
+  });
 }

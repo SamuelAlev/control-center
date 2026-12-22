@@ -1,5 +1,7 @@
 import 'package:cc_data/cc_data.dart'
     show RpcMessagingPort, RpcMessagingRepository;
+import 'package:cc_domain/cc_domain.dart'
+    show ConversationArchivedException, SpaceArchivedException;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
@@ -10,6 +12,7 @@ import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/services/question_answer_submitter.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_outline_entry.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
+import 'package:control_center/core/infrastructure/provider_retry.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -549,30 +552,65 @@ final standingConversationIdProvider = FutureProvider.autoDispose
           conversations.stackTrace!,
         );
       }
-      final List<Conversation> rows = conversations.hasValue
+      // Rows read before ownership was known are the list's placeholder
+      // (empty), not the space's: judged, an archived space would flash
+      // "archived" and an open one would ask for a new root. So is a list
+      // reloading since ownership flipped. Both are read again.
+      final List<Conversation> rows =
+          spaces == null && conversations.hasValue && !conversations.isLoading
           ? conversations.requireValue
           : await ref.watch(spaceConversationsProvider(spaceId).future);
       if (!ref.mounted) {
         throw StateError('Conversation resolution was disposed');
       }
       Conversation? standing;
+      Conversation? newestArchived;
       for (final candidate in rows) {
         if (candidate.workspaceId != workspaceId ||
             candidate.spaceId != spaceId ||
-            candidate.isArchived ||
-            candidate.isThread) {
+            candidate.isThread ||
+            candidate.isChild) {
           continue;
         }
-        if (standing == null ||
+        if (candidate.isArchived) {
+          // Newest by its archive, as the server picks it.
+          DateTime at(Conversation c) => c.archivedAt ?? c.createdAt;
+          if (newestArchived == null ||
+              at(candidate).isAfter(at(newestArchived))) {
+            newestArchived = candidate;
+          }
+        } else if (standing == null ||
             candidate.createdAt.isBefore(standing.createdAt)) {
           standing = candidate;
         }
+      }
+      // An archived space mints nothing: it opens on its newest archived
+      // root, read from the list (`conversation.ensure` is a mutation a
+      // guest may not make). One that never had a root is refused
+      // `space_archived` here, as `ensure` would refuse it, and the pane
+      // says so.
+      final spaceArchived = ref.watch(
+        workspaceSpacesProvider(workspaceId).select(
+          (spaces) =>
+              spaces.value?.any((s) => s.id == spaceId && s.isArchived) ??
+              false,
+        ),
+      );
+      if (standing == null && spaceArchived) {
+        return (newestArchived ?? (throw const SpaceArchivedException())).id;
       }
       final conversation =
           standing ??
           await repository.ensure(workspaceId: workspaceId, spaceId: spaceId);
       return conversation.id;
-    });
+    }, retry: _retryUnlessArchived);
+
+/// The app's retry, except for an archived space: that is the answer, said
+/// at once, not a spinner through the retries.
+Duration? _retryUnlessArchived(int retryCount, Object error) =>
+    error is ConversationArchivedException
+    ? null
+    : appProviderRetry(retryCount, error);
 
 /// Live thread rollups for a space, keyed by the message each thread hangs
 /// off — what the feed draws its "N replies" row from.

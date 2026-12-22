@@ -723,17 +723,40 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
   /// Removes the staged copy a crashed import left beside each live
   /// workspace's file. The server's boot calls it once, before it serves.
   /// Returns how many it removed.
+  ///
+  /// A log a swap moved aside ([_swap]) goes back to the live file when the
+  /// staged copy is still there (the crash came before the rename) and the
+  /// live file has no log of its own; otherwise it belonged to the replaced
+  /// file and is deleted.
   Future<int> removeStaleImportFiles() async {
     var removed = 0;
     // CROSS-WORKSPACE BY DESIGN: a boot sweep over files on disk; it opens no
     // database.
     for (final id in await _workspaces.liveWorkspaceIds()) {
-      if (_removeStaged(_stagedPath(id))) {
+      final staged = _stagedPath(id);
+      final swapped = !File(staged).existsSync();
+      final live = _workspaces.pathFor(id);
+      for (final suffix in const ['-wal', '-shm', '-journal']) {
+        final aside = File('$live$suffix$_swapAsideSuffix');
+        if (!aside.existsSync()) {
+          continue;
+        }
+        if (!swapped && !File('$live$suffix').existsSync()) {
+          aside.renameSync('$live$suffix');
+        } else {
+          aside.deleteSync();
+        }
+      }
+      if (_removeStaged(staged)) {
         removed++;
       }
     }
     return removed;
   }
+
+  /// The suffix a swap gives the live file's log while it renames the
+  /// staged file in.
+  static const _swapAsideSuffix = '.swap-aside';
 
   String _stagedPath(String workspaceId) =>
       '${_workspaces.pathFor(workspaceId)}$importingSuffix';
@@ -847,7 +870,32 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
     final before = _workspaces.existsOnDisk(workspaceId)
         ? await _membershipsOf(workspaceId)
         : const <String, WorkspaceRole>{};
-    await _swap(workspaceId, staged);
+    // Kept before the swap: the converged file no longer holds the agents
+    // these came from, so a crash after the swap must not lose them. The
+    // file names the token the staged file stores. The live database's own
+    // file waits aside: a failed swap puts it back.
+    final promptsDirectory = _workspaces.upgradeSnapshotDirFor(workspaceId);
+    final writesPrompts =
+        prepared.agentPrompts.isNotEmpty && promptsDirectory != null;
+    if (writesPrompts) {
+      WorkspaceDatabase.setAgentPromptsAside(promptsDirectory);
+      await WorkspaceDatabase.writeAgentPromptsFile(
+        promptsDirectory,
+        prepared.agentPrompts,
+        token: prepared.agentPromptsToken,
+      );
+    }
+    try {
+      await _swap(workspaceId, staged);
+    } on Object {
+      if (writesPrompts) {
+        WorkspaceDatabase.putAgentPromptsBack(promptsDirectory, swapped: false);
+      }
+      rethrow;
+    }
+    if (writesPrompts) {
+      WorkspaceDatabase.putAgentPromptsBack(promptsDirectory, swapped: true);
+    }
     await _global.transaction(() async {
       await _global.workspaceRouteDao.removeAllForWorkspace(workspaceId);
       for (final route in prepared.routes) {
@@ -856,6 +904,14 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
     });
     _removeCodeIndex(workspaceId);
     await _open(workspaceId);
+    if (prepared.agentPrompts.isNotEmpty && promptsDirectory == null) {
+      await _workspaces
+          .of(workspaceId)
+          .keepAgentPromptsToConvert(
+            prepared.agentPrompts,
+            token: prepared.agentPromptsToken,
+          );
+    }
     _publishRestored(workspaceId, before, await _membershipsOf(workspaceId));
     // Subscribers run on the next turn; the caller's next request must not
     // be answered from a cache that has not heard yet.
@@ -903,25 +959,38 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
 
   /// Puts the staged file in place of [workspaceId]'s live one.
   ///
-  /// The live connection is closed through the manager, the old log
-  /// removed, the staged file renamed over `workspace.db` and the directory
-  /// synced, with nothing awaited between the removal and the sync. Nothing
-  /// else in the directory is touched.
-  Future<void> _swap(String workspaceId, String staged) async {
-    await _workspaces.close(workspaceId);
+  /// The manager closes the live connection and holds every open off
+  /// ([WorkspaceDatabaseManager.replaceFile]) while the old log is moved
+  /// aside, the staged file renamed over `workspace.db` and the directory
+  /// synced, with nothing awaited in between. A rename that fails puts the
+  /// log back, so the live database keeps every write it had; after one
+  /// that succeeds the old log is deleted. Nothing else in the directory is
+  /// touched.
+  Future<void> _swap(String workspaceId, String staged) =>
+      _workspaces.replaceFile(workspaceId, () => _replace(workspaceId, staged));
+
+  void _replace(String workspaceId, String staged) {
     final live = _workspaces.pathFor(workspaceId);
+    final aside = <File, String>{};
     for (final suffix in const ['-wal', '-shm', '-journal']) {
       final sidecar = File('$live$suffix');
       if (sidecar.existsSync()) {
-        sidecar.deleteSync();
+        aside[sidecar.renameSync('$live$suffix$_swapAsideSuffix')] =
+            sidecar.path;
       }
     }
-    File(staged).renameSync(live);
+    try {
+      File(staged).renameSync(live);
+    } on Object {
+      for (final MapEntry(key: file, value: path) in aside.entries) {
+        file.renameSync(path);
+      }
+      rethrow;
+    }
+    for (final file in aside.keys) {
+      file.deleteSync();
+    }
     syncDirectory(_workspaces.dirFor(workspaceId));
-    // A request that reopened the workspace between the close and the rename
-    // holds the replaced file; closing again (a no-op otherwise) makes it
-    // reopen on the new one.
-    await _workspaces.close(workspaceId);
   }
 
   /// Deletes the workspace's code index and disposable cache so derived files
@@ -1140,8 +1209,7 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
         final userId = payload['user_id'];
         final level = payload['level'];
         final subjectType = (payload['subject_type'] as String?) ?? 'user';
-        final subjectRelation =
-            (payload['subject_relation'] as String?) ?? '';
+        final subjectRelation = (payload['subject_relation'] as String?) ?? '';
         if (repoId is! String ||
             userId is! String ||
             level is! String ||

@@ -235,9 +235,8 @@ class ReplMcpTool extends McpScopedTool {
         conversationId: conversationId,
         spaceId: spaceId,
       ),
-      // `store()` keys values by a real conversation and agent.
+      // `store()` keys values by a real conversation.
       conversationId: conversationId,
-      agentId: _present(scope.agentId),
       spaceId: spaceId,
       timeoutMs: parsed.timeoutMs,
       maxOutputTokens: parsed.maxOutputTokens,

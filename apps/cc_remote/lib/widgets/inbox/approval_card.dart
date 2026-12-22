@@ -8,6 +8,7 @@ import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/messaging/script_origin_line.dart';
 import 'package:cc_remote/widgets/phone_markdown.dart';
+import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +69,7 @@ class _ApprovalCardState extends ConsumerState<ApprovalCard> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = '$e';
+          _error = refusalOrErrorText(AppLocalizations.of(context), e);
           _acting = false;
         });
       }

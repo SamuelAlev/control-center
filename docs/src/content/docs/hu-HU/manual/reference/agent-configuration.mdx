@@ -1,37 +1,58 @@
 ---
-title: Ügynök-konfiguráció és a jegyek életciklusa
-description: Az ügynökentitás mezői, enumjai, a .agents/harness.json beállításai, a shell-hook-ok, az élő állapotok, valamint a jegy státuszátmenetei és mezői.
+title: Futtatási beállítások, gyermekbeszélgetések és jegyek életciklusa
+description: Futtatási beállítások, gyermekbeszélgetés-mezők és -korlátok, a .agents/harness.json beállításai, shell-hook-ok, valamint a jegyek státuszátmenetei és mezői.
 slug: hu-HU/kezikonyv/referencia/ugynokkonfiguracio
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Az ügynökentitás mezői
+## Futtatási beállítások
+
+Egy futtatás sávja, modellje és erőfeszítése (`RunSettings`):
 
 | Mező | Típus | Megjegyzések |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Egyedi azonosító és a tulajdonos munkaterület (kötelező) |
-| `name`, `title` | `String` | Rövid `@`-említési azonosító és szerepkör-megnevezés (kötelező, nem lehet üres) |
-| `agentMdPath` | `String` | Az ügynök `.md` definíciós fájljának elérési útja |
-| `reportsTo` | `String?` | A szülő ügynök azonosítója |
-| `skills` | `AgentSkills` | Kis- és nagybetűtől független, módosíthatatlan képesség-azonosító-halmaz |
-| `persona`, `systemPrompt` | `String?` | Viselkedési persona és a hozzáfűzött **Ügynök-utasítások** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (ha null, ez az alapértelmezett) vagy `claude-code`; modell-azonosító |
-| `effort` | `String?` | Gondolkodási szint azonosítója (a modell `thinkingLevels` értékeiből) |
-| `contextSize` | `int?` | Maximális kontextustokenek (a beépítettet korlátozza; a Claude Code-ot méri) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (alapértelmezett) vagy `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (alapértelmezett), `paused` (költségvetési leállás; legfeljebb 7 napot vár), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Havi plafon mikrodollárban (`0` = korlátlan), vagy megosztott szabály |
-| `silenceTimeoutMinutes` | `int?` | Felülírás (`1–240`) |
-| `maxConcurrentTasks` | `int` | Alapértelmezett `1` (jelenléti kapacitás) |
-| `strictMode` | `bool` | **Szigorú identitásellenőrzés** néven tárolva; futásidőben nem használt |
-| `createdAt` | `DateTime` | A létrehozás időbélyege |
+| `adapterId` | `String` | A sáv: `cc-harness` (Control Center built-in) vagy `claude-code` |
+| `modelId` | `String` | A modell, amelyet a sáv a munkaterülethez listáz (`list_models`, `runModels.list`); `adapter/model` alakban írva |
+| `effort` | `String?` | A modell egyik erőfeszítési szintje; szint nélküli modellnél nincs |
 
-**Származtatott `AgentLiveState` (rendezési sorrend):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, csak futásonként) → `succeeded` (4, csak futásonként) → `idle` (5) → `neverRun` (6).
+**Honnan származnak:**
+
+| Futtatás | Beállítások |
+| --- | --- |
+| Egy beszélgetés ügynöke | A beszélgetés saját beállításai, különben a munkaterület `default_run_settings` értéke |
+| Gyermekbeszélgetés ügynöke | Saját: amit a `spawn_agent` megnevezett, különben a szülőé; a gyermek indításakor rögzítve |
+| Ellenőrző (`run_role = checker`) | A cél ellenőrzője, különben a térben megadott, különben a beszélgetésé |
+| Pipeline-lépés | A lépés beágyazott ügynöke, különben az első hozzá kapcsolt Agent-csomópont, amely ezeket beállítja, különben a munkaterület alapértelmezése |
+| Rövid feladatok (címek, `/btw`, `/handoff`, `/goal` interjú) | `small_task_run_settings`, különben az alapértelmezett szolgáltató egy gyors modellje, különben az alapértelmezett; ha nincs, kikapcsolva |
+
+Beállítások nélküli futtatást a rendszer `run_settings_missing` hibával utasít el; ismeretlen sávot, modellt vagy erőfeszítést szintén elutasít, soha nem helyettesíti. A `conversation.setRunSettings` műveletnek írási jog kell a téren, és a következő futtatástól érvényes. Sávváltás friss natív munkamenetet indít.
+
+## Gyermekbeszélgetések
+
+A gyermekbeszélgetés a `conversations` táblában egy sor, szülővel. Ezek a mezők csak gyermeken vannak beállítva:
+
+| Mező | Típus | Megjegyzések |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Az a beszélgetés, amelynek ügynöke elindította, ugyanabban a térben |
+| `spawnDepth` | `int` | 1 egy gyökér gyermekénél, 2 egy gyermek gyermekénél |
+| `title` | `String` | Célja, 1–80 karakter, ugyanazon szülő gyermekei között egyedi (a lezárt gyermek megtartja a címét) |
+| `task` | `String` | A feladatleírása, a lapja tetején rögzítve |
+| `runSettings` | `RunSettings` | A sáv, modell és erőfeszítés, amelyet a futtatásai használnak |
+| `skills` | `List<String>?` | Képesség-hivatkozások (`slug` vagy `repo:<repoId>:<slug>`); null esetén minden képességet felkínál, amivel a szülője rendelkezik |
+| `readOnly` | `bool` | Csak olvasható futtatási profil; csak olvasható szülői futtatástól öröklődik |
+| `subAgentState` | enum | `running`, `queued` (szabad futtatási helyre vár), `idle` (felébreszthető), `stopped` (lezárva; ha írnak bele, újra megnyílik) |
+
+A gyermek mindig Ügynök (`chat`) módban működik. Futtatásai azt a személyt képviselik, akiért a szülő futtatása járt el; az a futtatás, amelyet egy személy a gyermekbe írva indít, azért a személyért fut.
+
+**Korlátok:** mélység 2 (a gyökér 0), fánként 8 nem lezárt gyermek, szülőnként 4 futó (a többi sorban áll), legfeljebb 16 384 karakteres üzenetek, beszélgetéspáronként percenként 10 üzenet, 100 üzenet egy fában egy személy két üzenete között (`agent_turn_ceiling`).
+
+**Elutasítási típusok:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, és `budget_blocked` (gyermek indítása, miközben a [munkaterületi költségkeret](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#havi-munkaterületi-költségkeret-beállítása) futtatásokat tart vissza). Amit egy személy nem tehet meg egy gyermekkel: `conversation_child_mode` (módjának megváltoztatása), `conversation_child_archive` (önálló archiválása; lezárni vagy a gyökerét archiválni lehet), `conversation_child_fork` (elágaztatása), `conversation_child_target` (cél, ütemezés, ébresztési szabály, jegy indítása AI-val, csevegési híd vagy szál rajta), és `conversation_not_child` (gyermekművelet egy gyökéren). A gyermekben a `/plan` módváltásként kerül elutasításra. A gyermek címe 1–80 karakter, testvéreihez képest kis- és nagybetűtől függetlenül egyedi, és nem lehet `parent`, `all` vagy `you`.
+
+**Üzenetek** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Az üzenetet a kézbesítés előtt rögzítik; a `progress` jegyzet soha nem indít futtatást.
 
 ## `.agents/harness.json` (beépített harness)
 
-Először a futtatási munkakönyvtárból, majd az `agents/<slug>/` mappából töltődik be (minden kulcs opcionális; a fájlban lévő `hooks` figyelmen kívül marad):
+A futtatás munkakönyvtárából töltődik be (minden kulcs opcionális; a fájlban lévő `hooks` figyelmen kívül marad):
 
 | Kulcs | Alapértelmezés | Hatás |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Először a futtatási munkakönyvtárból, majd az `agents/<slug>/` mappából 
 
 ## Shell-hook-ok (csak a szerver tulajdonosa)
 
-Kézzel helyezhető el itt: `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (shebanggal ellátott futtatható szkriptek, 30 másodperces időkorláttal, nulla hitelesítő adattal, homokozóban futtatva):
+Kézzel helyezhető el a `<data dir>/_agent_hooks/<workspace id>/hooks.json` útvonalon; a munkaterület minden futtatására vonatkoznak (shebanggel ellátott futtatható szkriptek, 30 másodperces időkorláttal, nulla hitelesítő adattal, homokozóban futtatva):
 
 | Kulcs | Mikor | Kilépési kód viselkedése |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ CamelCase formában tárolódik (a null `open`-ként értelmeződik): `backlog`,
 - **Prioritás (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Szolgáltatók:** `local` (alapértelmezett), `linear` (távoli tükör); a `jira` és a `clickup` hamarosan érkezik. A GitHub Issues szinkronizálás `provider: local` és `originKind: externalSync` értékekkel tárolja az elemeket.
 - **Eredet:** `manual` (alapértelmezett), `externalSync` (külső lekérés). Deklarált, de nem használt: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Megbízott:** egy személy (`assignedUserId`). Az **Indítás AI-val** (`tickets.startWithAi`, vagy futtatásból `start_ticket_with_ai`) a jegy terében megnyit egy beszélgetést a munkaterület alapértelmezett modelljén, és `conversationId` néven tárolja; az elutasítások: `ticket_already_started`, `ticket_closed`, `ticket_space_missing` és `run_settings_missing`.
 - **Kapcsolatok:** a tárolt élek `blocks`, `relates_to`, `duplicate_of` (plusz `parentTicketId`) származtatják a `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf` értékeket.
 - **Módosítási ellenőrzőpont:** a `TicketWorkflowService` ellenőrzi a munkaterület tulajdonjogát (`WorkspaceMismatchException`), optimista `version` újrapróbálkozásokat használ, és kényszerítés nélkül érvényesíti az átmeneteket.
-- **Tükör- és rávetített mezők:** tükör (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs. rávetített (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Tükör- és rávetített mezők:** tükör (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs. rávetített (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Lásd még
 
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 - [Folyamatlépések és domain események](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)

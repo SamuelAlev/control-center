@@ -2,7 +2,7 @@
 title: Espacios de trabajo y trabajo multiusuario
 description: Por qué cada proyecto vive en su propia base de datos aislada, cómo las personas y los agentes colaboran como actores de igual rango, y en qué se diferencian la presencia y los datos guardados.
 slug: es-ES/manual/conceptos/espacios-de-trabajo
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Lo que delimita un proyecto o una base de código es **un espacio de trabajo** (por ejemplo `api-service` o `frontend-v2`). Todo lo que contiene (agentes, repositorios, espacios, documentos, tickets, memoria, pipelines y miembros) permanece completamente separado de cualquier otro espacio de trabajo.
@@ -17,7 +17,7 @@ Como el aislamiento se aplica mediante archivos separados y no mediante un filtr
 
 ## Crear, exportar y eliminar espacios de trabajo
 
-Solo el **propietario del servidor** crea espacios de trabajo (un administrador del espacio de trabajo no puede). El creador se convierte en **propietario** del espacio de trabajo. Cada espacio nuevo se inicia con seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipelines integrados y suites de evaluación iniciales.
+Solo el **propietario del servidor** crea espacios de trabajo (un administrador del espacio de trabajo no puede). El creador se convierte en **propietario** del espacio de trabajo. Cada espacio de trabajo nuevo empieza con los pipelines integrados y las suites de evaluación iniciales; su modelo predeterminado se define en **Ajustes → Espacio de trabajo → Modelos**.
 
 Como un espacio de trabajo es un único archivo de base de datos, exportarlo y trasladarlo es una copia de archivo (solo bases de datos; consulta [Copia de seguridad y restauración](/es-ES/manual/guias/copia-de-seguridad-y-restauracion/)). Solo el **propietario** del espacio de trabajo puede eliminarlo.
 

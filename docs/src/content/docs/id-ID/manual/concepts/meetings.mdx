@@ -2,7 +2,7 @@
 title: Rapat dan kalender
 description: Cara perekaman rapat lokal, transkripsi, dan label pembicara bekerja, di mana data keluar dari mesin, serta cara Google Calendar tetap tersinkron.
 slug: id-ID/panduan-pengguna/konsep/rapat
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 **rapat** adalah panggilan yang direkam dan ditranskripsikan beserta catatan, item tindak lanjut, dan keputusan. **Acara kalender** adalah janji yang dijadwalkan dan disinkronkan dari Google Calendar. Anda dapat menautkan keduanya, meskipun keduanya tetap menjadi catatan terpisah dalam satu ruang kerja.
@@ -16,6 +16,7 @@ Penulisan ringkasan berjalan sebagai giliran agen normal (pipeline `meeting_summ
 :::
 
 - **Penangkapan dua saluran:** mikrofon Anda (`You`) dan audio sistem (`Others`) direkam terpisah melalui API OS tanpa driver (Core Audio tap di macOS, loopback WASAPI di Windows, PipeWire/PulseAudio di Linux). Di browser, bagikan tab atau layar dengan audio diaktifkan.
+- **Profil input:** **Pengaturan → Anda → Audio** menentukan cara mikrofon diproses sebelum ucapan ditranskripsi, untuk rapat maupun dikte. **Isolasi suara** (default) membatalkan apa yang diputar komputer ini ke mikrofon dan meredam musik, video, serta suara lain di bawah suara Anda; **Studio** tidak menerapkan pemrosesan apa pun; **Kustom** mengatur peredaman gema dan peredaman derau satu per satu. Suara dari televisi atau orang lain di ruangan, yang terdengar saat Anda diam, tetap dianggap ucapan dan dapat ditranskripsi.
 - **Model ucapan:** diunduh saat boot pertama dan dimuat saat server dimulai (mulai ulang setelah beralih di **Pengaturan → Server → Model suara & rapat**): Parakeet TDT 0.6B v3 (bawaan, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), atau Whisper base.en (~198 MB).
 - **Profil suara:** mengganti nama pembicara dapat menyimpan voiceprint-nya untuk pengenalan otomatis di rapat ruang kerja berikutnya.
 - **Penyimpanan:** audio mentah tetap berada di `<dataDir>/meetings/<meetingId>/` tanpa penghapusan otomatis. Agen tidak memiliki alat untuk membaca rapat secara langsung; keputusan hanya sampai kepada mereka jika ditambahkan ke memori.
@@ -37,4 +38,4 @@ Akun kalender termasuk dalam satu ruang kerja dan satu anggota (beberapa akun Go
 ## Konsep terkait
 
 - [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
-- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan percakapan anak](/id-ID/panduan-pengguna/konsep/tiket/)

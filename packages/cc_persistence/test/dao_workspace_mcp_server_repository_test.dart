@@ -102,6 +102,27 @@ void main() {
       expect(await repository.get('ws-a', 'mcp-3'), sse);
     });
 
+    test('a pre-registered OAuth client comes back with its server', () async {
+      final saved = McpServerDefinition(
+        id: 'mcp-4',
+        workspaceId: 'ws-a',
+        name: 'figma',
+        transport: McpServerTransport.http,
+        url: 'https://mcp.example.com/mcp',
+        oauthClientId: 'abc123',
+        hasOauthClientSecret: true,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
+      await repository.save(saved);
+
+      final loaded = await repository.get('ws-a', 'mcp-4');
+      expect(loaded, saved);
+      expect(loaded!.oauthClientId, 'abc123');
+      expect(loaded.hasOauthClientSecret, isTrue);
+      expect((await repository.get('ws-a', 'mcp-2'))?.oauthClientId, isNull);
+    });
+
     test('list returns every server of the workspace by name', () async {
       await repository.save(remote(id: 'z', name: 'zeta'));
       await repository.save(stdio(id: 'a', name: 'alpha'));

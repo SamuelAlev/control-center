@@ -2,12 +2,12 @@
 title: Il tuo primo spazio di lavoro
 description: Crea uno spazio di lavoro, registra un repository e scopri come gli spazi di lavoro restano isolati.
 slug: it-IT/manuale/tutorial/primo-spazio-di-lavoro
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Cosa creerai:** uno spazio di lavoro di progetto con un repository registrato, un agente pronto all'uso e un secondo spazio di lavoro vuoto che mostra come i progetti restano separati.
+**Cosa creerai:** uno spazio di lavoro di progetto con un repository registrato, un modello predefinito e un secondo spazio di lavoro vuoto che mostra come i progetti restano separati.
 
 **Prerequisiti:** devi essere il proprietario del server (impostazione predefinita su un desktop che esegue il proprio server) e avere un checkout Git sulla macchina server il cui `origin` punti a GitHub, GitLab o Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Fai clic sul chip dello spazio di lavoro nella barra del titolo, scegli **Aggiungi spazio di lavoro…**, inserisci un nome di progetto (come `api-service` o `frontend-v2`) e fai clic su **Aggiungi spazio di lavoro**.
 
-   Control Center passa al nuovo spazio di lavoro e crea sei agenti (`ceo`, `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`) più le pipeline integrate. Apri **Impostazioni → Spazio di lavoro → Agenti** per verificare che compaiano tutti con un anello di stato vuoto.
+   Control Center passa al nuovo spazio di lavoro e avvia le pipeline predefinite. Apri **Impostazioni → Spazio di lavoro → Pipelines** per vederle.
 
 2. **Aggiungi un repository**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Dovresti vederlo nell'elenco con il suo nome `owner/repo` e l'host del codice.
 
-3. **Configura un agente**
+3. **Controlla il modello predefinito**
 
-   Gli agenti di un nuovo spazio di lavoro iniziano senza adattatore né modello. Apri **Impostazioni → Spazio di lavoro → Agenti**, seleziona `engineer`, imposta **Adattatore** su `Control Center (built-in)`, scegli un **Modello** da un fornitore collegato e fai clic su **Salva modifiche**.
+   Apri **Impostazioni → Spazio di lavoro → Modelli**. **Modello predefinito** mostra il primo modello che lo spazio di lavoro può eseguire; scegline un altro e il relativo sforzo, se preferisci. Le conversazioni, i passi della pipeline e le pianificazioni che non indicano un modello lo useranno.
 
-   (Collega un fornitore in **Impostazioni → Server → Fornitori di modelli** se l'elenco dei modelli è vuoto.)
+   (Se mostra **Non impostato**, collega un fornitore in **Impostazioni → Server → Fornitori di modelli**, poi scegli un modello.)
 
 4. **Verifica l'isolamento dello spazio di lavoro**
 
-   Crea un secondo spazio di lavoro dal chip nella barra del titolo, come nel passaggio 1. Noterai che **Repository**, **Spazi**, ticket e memoria sono vuoti e che `engineer` non ha ancora un adattatore né un modello.
+   Crea un secondo spazio di lavoro dal chip nella barra del titolo, proprio come nel passaggio 1. Noterai che **Repository**, **Spazi**, ticket e memoria sono vuoti e che il secondo spazio di lavoro ha il proprio modello predefinito.
 
    Ogni spazio di lavoro conserva i propri dati nel proprio file di database, quindi nulla passa da un progetto all'altro. Torna indietro con il chip nella barra del titolo o con **Gestisci spazi di lavoro**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Riepilogo
 
-Hai creato uno spazio di lavoro, registrato un repository, configurato un agente e verificato che un secondo spazio di lavoro parta completamente isolato.
+Hai creato uno spazio di lavoro, registrato un repository, controllato il suo modello predefinito e verificato che un secondo spazio di lavoro parta completamente isolato.
 
 **Avanti:** [Invia il tuo primo agente](/it-IT/manuale/tutorial/primo-agente/) per mettere al lavoro il tuo spazio di lavoro.

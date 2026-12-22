@@ -1,5 +1,6 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart' show RpcMethods;
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -32,7 +33,6 @@ void main() {
     'workspace_id': 'ws-1',
     'space_id': 'ch-1',
     'conversation_id': 'conv-1',
-    'agent_id': 'a-1',
     'user_text': 'Keep the changelog current',
     'status': status,
     'deadline_at': '2026-08-01T12:00:00.000',
@@ -62,7 +62,6 @@ void main() {
         expect(g.workspaceId, 'ws-1');
         expect(g.spaceId, 'ch-1');
         expect(g.conversationId, 'conv-1');
-        expect(g.agentId, 'a-1');
         expect(g.userText, 'Keep the changelog current');
         expect(g.status, AgentGoalStatus.active);
         expect(g.deadlineAt, DateTime(2026, 8, 1, 12).toUtc());
@@ -126,7 +125,11 @@ void main() {
             'park_count': 2,
             'fresh': true,
             'unattended': 'assume',
-            'checker_agent_id': 'a-2',
+            'checker': {
+              'adapter_id': 'claude-code',
+              'model_id': 'opus',
+              'effort': 'high',
+            },
             'verification': {
               'round': 1,
               'claimSummary': 'done',
@@ -149,7 +152,10 @@ void main() {
       expect(g.parkCount, 2);
       expect(g.fresh, isTrue);
       expect(g.unattended, GoalUnattendedPolicy.assume);
-      expect(g.checkerAgentId, 'a-2');
+      expect(
+        g.checker,
+        RunSettings(adapterId: 'claude-code', modelId: 'opus', effort: 'high'),
+      );
       expect(g.verification?.round, 1);
       expect(g.verification?.claimSummary, 'done');
     });
@@ -193,6 +199,7 @@ void main() {
           {
             'id': 'goal-1',
             'workspace_id': 'ws-1',
+            'conversation_id': 'conv-1',
             'user_text': 'Ship it',
             'status': 'paused',
             'deadline_at': 1780000000000,
@@ -258,11 +265,10 @@ void main() {
       final views = await RpcAgentGoalRunRepository(
         client,
       ).watchForWorkspace('ws-1').first;
-      expect({for (final v in views) v.goal.id: v.canResume}, {
-        'mine': true,
-        'theirs': false,
-        'old': false,
-      });
+      expect(
+        {for (final v in views) v.goal.id: v.canResume},
+        {'mine': true, 'theirs': false, 'old': false},
+      );
     });
   });
 
@@ -293,20 +299,24 @@ void main() {
       expect(call.args['contract'], isNull);
     });
 
-    test('setChecker sends the agent id; null clears it', () async {
+    test('setChecker sends the run settings; null clears it', () async {
       host.callResults['agentGoalRuns.setChecker'] = {
         'goal': wireGoal(status: 'paused'),
       };
       final repo = RpcAgentGoalRunRepository(client);
-      await repo.setChecker('ws-1', 'goal-1', 'agent-2');
-      expect(
-        host.lastCall('agentGoalRuns.setChecker')!.args['checker_agent_id'],
-        'agent-2',
+      await repo.setChecker(
+        'ws-1',
+        'goal-1',
+        RunSettings(adapterId: 'builtin', modelId: 'gpt-5'),
       );
+      expect(host.lastCall('agentGoalRuns.setChecker')!.args['checker'], {
+        'adapter_id': 'builtin',
+        'model_id': 'gpt-5',
+      });
       await repo.setChecker('ws-1', 'goal-1', null);
       final call = host.lastCall('agentGoalRuns.setChecker')!;
-      expect(call.args.containsKey('checker_agent_id'), isTrue);
-      expect(call.args['checker_agent_id'], isNull);
+      expect(call.args.containsKey('checker'), isTrue);
+      expect(call.args['checker'], isNull);
     });
 
     test('approveCompletion calls agentGoalRuns.approveCompletion and maps '

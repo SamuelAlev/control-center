@@ -1,7 +1,7 @@
 /// The phone's sentences for the server's long-running-work kinds: why a
 /// wake waits or was skipped, a goal's hold detail, why a schedule ended,
-/// and the refusal kinds of goals, schedules, wakes, `/refine` and held
-/// steering.
+/// and the refusal kinds of goals, schedules, wakes, `/refine`, held
+/// steering, plan decisions and child conversations.
 ///
 /// Each table maps a wire kind to one localized sentence and returns null
 /// for a kind this version does not know; the caller then shows the generic
@@ -9,17 +9,48 @@
 /// code style. A sentence is never built from the server's message text.
 library;
 
+import 'package:cc_data/cc_data.dart' show refusesWorkspaceDefaultRunSettings;
+import 'package:cc_domain/cc_domain.dart'
+    show
+        AgentBusRefusedException,
+        ChildConversationRefusedException,
+        ConversationArchivedException,
+        PipelineCapRefusedException,
+        RunSettingsMissingException,
+        TicketAiStartRefusedException;
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 
-/// The `data.kind` a refused RPC carries, or null for any other failure.
-String? refusalKindOf(Object? error) {
-  if (error is! RemoteRpcException) return null;
-  final data = error.data;
-  final kind = data is Map ? data['kind'] : null;
-  return kind is String && kind.isNotEmpty ? kind : null;
-}
+/// The `data.kind` a refused RPC carries, or the kind of the typed refusal
+/// the data layer turned it into; null for any other failure.
+String? refusalKindOf(Object? error) => switch (error) {
+  RunSettingsMissingException() => RunSettingsMissingException.kind,
+  AgentBusRefusedException(:final code) => code,
+  ChildConversationRefusedException(:final code) => code,
+  PipelineCapRefusedException(:final code) => code,
+  TicketAiStartRefusedException(:final code) => code,
+  // Archived conversation or space, also as the phone finds it first.
+  ConversationArchivedException(:final code) => code,
+  RemoteRpcException(:final data) => switch (data) {
+    {'kind': final String kind} when kind.isNotEmpty => kind,
+    _ => null,
+  },
+  _ => null,
+};
+
+/// Whether [error] refuses a run for want of a model: the typed refusal
+/// (`callForRun`) or the same kind on a plain call.
+bool isRunSettingsMissing(Object? error) =>
+    error is RunSettingsMissingException ||
+    refusalKindOf(error) == RunSettingsMissingException.kind;
+
+/// Whether [error] refuses the run settings a call carried or found: none
+/// anywhere ([isRunSettingsMissing]) or a model the workspace cannot run
+/// (`run_settings_unavailable`). A model pick answers both.
+bool isRunSettingsRefusal(Object? error) =>
+    isRunSettingsMissing(error) ||
+    refusalKindOf(error) == 'run_settings_unavailable';
 
 /// Why a wake waits, is held or was skipped (a `state_reason` or skip kind).
 String? wakeKindSentence(AppLocalizations l, String? kind) {
@@ -33,10 +64,13 @@ String? wakeKindSentence(AppLocalizations l, String? kind) {
     'rule_notified' => l.wakeKindRuleNotified,
     'rule_limit_parked' => l.wakeKindRuleLimitParked,
     'stopped' => l.wakeKindStopped,
+    // A child's first run or a message to it waits on a person's stop.
+    'held' => l.wakeKindStopped,
     'attempts' => l.wakeKindAttempts,
     'agent_deleted' => l.wakeKindAgentDeleted,
     'agent_not_dispatchable' => l.wakeKindAgentNotDispatchable,
-    'agent_paused' => l.wakeKindAgentPaused,
+    'conversation_archived' => l.wakeKindConversationArchived,
+    'space_archived' => l.refusalSpaceArchived,
     'person_removed' => l.wakeKindPersonRemoved,
     'budget_blocked' => l.wakeKindBudgetBlocked,
     'take_over' => l.wakeKindTakeOver,
@@ -46,6 +80,9 @@ String? wakeKindSentence(AppLocalizations l, String? kind) {
     'live_run_other_options' => l.wakeKindLiveRunOtherOptions,
     'live_run_other_person' => l.wakeKindLiveRunOtherPerson,
     'dispatch_refused' => l.wakeKindDispatchRefused,
+    'run_settings_missing' => l.workRunSettingsMissing,
+    // A model is set but this server cannot run it now.
+    'run_settings_unavailable' => l.refusalRunSettingsUnavailable,
     'sandbox_unavailable' => l.wakeKindSandboxUnavailable,
     'read_only_unavailable' => l.wakeKindReadOnlyUnavailable,
     'server_stopped' => l.wakeKindServerStopped,
@@ -67,28 +104,35 @@ String? wakeKindSentence(AppLocalizations l, String? kind) {
   };
 }
 
-/// The label naming what raised a wake. [agentName] names the agent whose
-/// reply, message or finished work raised it, when known.
+/// How a wake names the conversation that raised it: `source` picks the
+/// sentence's form (`parent`, or `named` for a child conversation) and
+/// `agent` is the child conversation's title, used only when named.
+typedef WakeSource = ({String source, String agent});
+
+/// The label naming what raised a wake. [source] names the conversation
+/// whose agent's reply, message or finished work raised it, when known.
 String wakeOriginLabel(
   AppLocalizations l,
   WakeReason reason, {
-  String? agentName,
+  WakeSource? source,
 }) => switch (reason) {
   WakeReason.goalContinuation => l.wakeOriginGoal,
   WakeReason.goalVerification => l.wakeOriginGoalCheck,
   WakeReason.goalReview => l.wakeOriginGoalReview,
   WakeReason.schedule => l.wakeOriginSchedule,
   WakeReason.watch => l.wakeOriginWatch,
-  WakeReason.peerReply =>
-    agentName == null ? l.wakeOriginReply : l.wakeOriginReplyFrom(agentName),
-  WakeReason.peerMessage =>
-    agentName == null
-        ? l.wakeOriginMessage
-        : l.wakeOriginMessageFrom(agentName),
-  WakeReason.childCompleted =>
-    agentName == null
-        ? l.wakeOriginWorkFinished
-        : l.wakeOriginWorkFinishedBy(agentName),
+  WakeReason.peerReply => switch (source) {
+    (:final source, :final agent) => l.wakeOriginReplyFrom(source, agent),
+    null => l.wakeOriginReply,
+  },
+  WakeReason.peerMessage => switch (source) {
+    (:final source, :final agent) => l.wakeOriginMessageFrom(source, agent),
+    null => l.wakeOriginMessage,
+  },
+  WakeReason.childCompleted => switch (source) {
+    (:final source, :final agent) => l.wakeOriginWorkFinishedBy(source, agent),
+    null => l.wakeOriginWorkFinished,
+  },
   WakeReason.limitReset => l.wakeOriginLimitReset,
   WakeReason.recovery => l.wakeOriginRecovery,
   WakeReason.userMessage => l.wakeOriginMessage,
@@ -192,9 +236,7 @@ String? goalRefusalSentence(AppLocalizations l, String? kind) => switch (kind) {
   'goal_not_yours' => l.goalRefusalNotYours,
   'goal_not_paused' => l.goalRefusalNotPaused,
   'goal_contract_invalid' => l.goalRefusalContractInvalid,
-  'goal_checker_unknown' => l.goalRefusalCheckerUnknown,
-  'goal_checker_ambiguous' => l.goalRefusalCheckerAmbiguous,
-  'goal_checker_is_goal_agent' => l.goalRefusalCheckerIsGoalAgent,
+  'goal_checker_unavailable' => l.refusalGoalCheckerUnavailable,
   'goal_command_invalid' => l.goalRefusalCommandInvalid,
   _ => null,
 };
@@ -213,7 +255,6 @@ String? improvementRefusalSentence(AppLocalizations l, String? kind) =>
     switch (kind) {
       'improvement_review_cooldown' => l.improvementRefusalCooldown,
       'improvement_review_queued' => l.improvementRefusalQueued,
-      'improvement_agent_not_found' => l.improvementRefusalAgentNotFound,
       _ => null,
     };
 
@@ -232,10 +273,59 @@ String? steeringRefusalSentence(AppLocalizations l, String? kind) =>
 /// someone else) in words, any other steering refusal by its kind, else the
 /// error itself. The draft or the card stays where it was.
 String steeringFailureText(AppLocalizations l, Object error) {
+  if (isRunSettingsMissing(error)) return l.workRunSettingsMissing;
   final kind = refusalKindOf(error);
   if (kind == 'repo_grant_required') return l.steeringRefusalNeedsWrite;
-  return steeringRefusalSentence(l, kind) ?? '$error';
+  return refusalOrErrorText(l, error);
 }
+
+/// A failed action in words: a refusal the phone knows by its kind
+/// ([workRefusalSentence]), else the error itself.
+String refusalOrErrorText(AppLocalizations l, Object error) {
+  // A default the server cannot run is not "that model": say which.
+  if (refusesWorkspaceDefaultRunSettings(error)) {
+    return l.refusalRunSettingsDefaultUnavailable;
+  }
+  final kind = refusalKindOf(error);
+  return (kind == null ? null : workRefusalSentence(l, kind)) ?? '$error';
+}
+
+/// A refusal of a plan decision or a child conversation action (`data.kind`
+/// from `messaging.approvePlan`/`rejectPlan`, `conversation.stopChildRun`/
+/// `closeChild`, and the paths that refuse a child as their target).
+String? childRefusalSentence(AppLocalizations l, String? kind) =>
+    switch (kind) {
+      'plan_already_decided' => l.refusalPlanAlreadyDecided,
+      'conversation_not_child' => l.refusalConversationNotChild,
+      'agent_child_closed' => l.refusalAgentChildClosed,
+      'conversation_child_target' => l.refusalConversationChildTarget,
+      'conversation_child_mode' => l.refusalConversationChildMode,
+      'conversation_child_archive' => l.refusalConversationChildArchive,
+      'conversation_child_fork' => l.refusalConversationChildFork,
+      'agent_turn_ceiling' => l.refusalAgentTurnCeiling,
+      'agent_bus_busy' => l.refusalAgentBusBusy,
+      'agent_roster_full' => l.refusalAgentRosterFull,
+      'agent_title_taken' => l.refusalAgentTitleTaken,
+      'agent_title_invalid' => l.refusalAgentTitleInvalid,
+      'run_settings_missing' => l.workRunSettingsMissing,
+      'conversation_archived' => l.refusalConversationArchived,
+      'space_archived' => l.refusalSpaceArchived,
+      'run_settings_unavailable' => l.refusalRunSettingsUnavailable,
+      'approval_authority_required' => l.refusalApprovalAuthorityRequired,
+      'person_answers_every_time' => l.refusalPersonAnswersEveryTime,
+      // The phone's only owner-only actions are the provider credentials.
+      'server_owner_required' => l.credentialsOwnerOnly,
+      // The server's storage (any action can meet these).
+      'storage.busy' => l.refusalStorageBusy,
+      'storage.full' => l.refusalStorageFull,
+      'storage.damaged' => l.refusalStorageDamaged,
+      'storage.read_only' => l.refusalStorageReadOnly,
+      'storage.newer_schema' => l.refusalStorageNewerSchema,
+      'storage.foreign_file' => l.refusalStorageForeignFile,
+      'workspace.deleted' => l.refusalWorkspaceDeleted,
+      'idempotency.in_progress' => l.refusalIdempotencyInProgress,
+      _ => null,
+    };
 
 /// The sentence for any refusal kind this version names, or null: what a
 /// refused action and a refused command row both show.
@@ -250,6 +340,7 @@ String? workRefusalSentence(
     wakeRefusalSentence(l, kind) ??
     improvementRefusalSentence(l, kind) ??
     steeringRefusalSentence(l, kind) ??
+    childRefusalSentence(l, kind) ??
     wakeKindSentence(l, kind);
 
 /// What a failed action on a goal, wake or schedule shows: the refusal's
@@ -260,6 +351,12 @@ String? workRefusalSentence(
   Object error, {
   bool schedule = false,
 }) {
+  if (isRunSettingsMissing(error)) {
+    return (text: l.workRunSettingsMissing, code: null);
+  }
+  if (refusesWorkspaceDefaultRunSettings(error)) {
+    return (text: l.refusalRunSettingsDefaultUnavailable, code: null);
+  }
   final kind = refusalKindOf(error);
   if (kind == null) return (text: l.workActionFailed('$error'), code: null);
   final sentence = workRefusalSentence(l, kind, schedule: schedule);

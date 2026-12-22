@@ -6,7 +6,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:drift/drift.dart' show Variable;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// [DaoWakeRuleRepository] against in-memory databases: every trigger kind
@@ -30,7 +30,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1', 'agent-2'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
       await seedConversation(db, 'conv-2', spaceId: 'sp-1');
     }
@@ -40,7 +40,6 @@ void main() {
         workspaceId: 'w-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         userText: 'ship it',
         costCapMicros: 1000,
         createdAt: t0,
@@ -58,7 +57,6 @@ void main() {
     String id, {
     String workspaceId = 'w-1',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
     WakeTrigger? trigger,
     WakeRuleStatus status = WakeRuleStatus.active,
     WakeRuleEndReason? endReason,
@@ -71,7 +69,6 @@ void main() {
     workspaceId: workspaceId,
     spaceId: 'sp-1',
     conversationId: conversationId,
-    agentId: agentId,
     trigger: trigger ?? Every(const Duration(hours: 1)),
     note: 'check the build',
     costCapMicros: 2000000,
@@ -92,7 +89,6 @@ void main() {
       await repo.insertWithinLimits(
         r,
         perConversation: 1000,
-        perAgent: 1000,
         perWorkspace: 1000,
         lineage: null,
       ),
@@ -137,7 +133,6 @@ void main() {
         workspaceId: 'w-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         trigger: Every(const Duration(hours: 1)),
         note: 'note',
         deliver: WakeDeliver.notify,
@@ -172,7 +167,6 @@ void main() {
         workspaceId: 'w-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         trigger: OnceAt(at.add(const Duration(minutes: 20))),
         note: 'note',
         costCapMicros: 900,
@@ -212,7 +206,6 @@ void main() {
         repo.insertWithinLimits(
           rule('r-1'),
           perConversation: 10,
-          perAgent: 10,
           perWorkspace: 10,
           lineage: null,
         ),
@@ -225,8 +218,7 @@ void main() {
     Future<WakeRuleLimit?> limited(WakeRule r) => repo.insertWithinLimits(
       r,
       perConversation: 2,
-      perAgent: 3,
-      perWorkspace: 4,
+      perWorkspace: 3,
       lineage: null,
     );
 
@@ -238,20 +230,28 @@ void main() {
         reason: 'a paused rule counts, it can resume',
       );
       expect(await limited(rule('c')), WakeRuleLimit.conversation);
-      expect(await limited(rule('d', conversationId: 'conv-2')), isNull);
+      expect(await limited(rule('f', conversationId: 'conv-2')), isNull);
       expect(
-        await limited(rule('e', conversationId: 'conv-2')),
-        WakeRuleLimit.agent,
-      );
-      expect(await limited(rule('f', agentId: 'agent-2')), isNull);
-      expect(
-        await limited(rule('g', agentId: 'agent-2', conversationId: 'conv-2')),
+        await limited(rule('g', conversationId: 'conv-2')),
         WakeRuleLimit.workspace,
       );
-      for (final id in ['c', 'e', 'g']) {
+      for (final id in ['c', 'g']) {
         expect(await repo.getById('w-1', id), isNull, reason: id);
       }
     });
+
+    test(
+      'the rules of each conversation count toward its own limit only',
+      () async {
+        expect(await limited(rule('a')), isNull);
+        expect(await limited(rule('b', conversationId: 'conv-2')), isNull);
+        expect(await limited(rule('c', conversationId: 'conv-2')), isNull);
+        expect(
+          await limited(rule('d', conversationId: 'conv-2')),
+          WakeRuleLimit.conversation,
+        );
+      },
+    );
 
     test('an ended rule does not count', () async {
       await insert(
@@ -265,7 +265,6 @@ void main() {
         await repo.insertWithinLimits(
           rule('new'),
           perConversation: 1,
-          perAgent: 1,
           perWorkspace: 1,
           lineage: null,
         ),
@@ -279,7 +278,6 @@ void main() {
           repo.insertWithinLimits(
             rule(id),
             perConversation: 1,
-            perAgent: 10,
             perWorkspace: 10,
             lineage: null,
           ),
@@ -319,7 +317,6 @@ void main() {
           repo.insertWithinLimits(
             rule(id).copyWith(rootRuleId: 'root'),
             perConversation: 100,
-            perAgent: 100,
             perWorkspace: 100,
             lineage: (
               rootRuleId: 'root',
@@ -572,7 +569,7 @@ void main() {
   });
 
   group('reads', () {
-    test('conversation and agent reads narrow by status', () async {
+    test('conversation reads narrow by status', () async {
       await insert(rule('a', createdAt: t0));
       await insert(
         rule(
@@ -582,7 +579,7 @@ void main() {
           createdAt: t0.add(const Duration(minutes: 1)),
         ),
       );
-      await insert(rule('c', conversationId: 'conv-2', agentId: 'agent-2'));
+      await insert(rule('c', conversationId: 'conv-2'));
       expect(
         (await repo.listForConversation('w-1', 'conv-1')).map((r) => r.id),
         ['b', 'a'],
@@ -595,9 +592,7 @@ void main() {
         )).map((r) => r.id),
         ['a'],
       );
-      expect((await repo.listForAgent('w-1', 'agent-2')).map((r) => r.id), [
-        'c',
-      ]);
+      expect(await repo.countActive('w-1', conversationId: 'conv-2'), 1);
     });
 
     test('listActiveByEvent returns active watches of the kind', () async {
@@ -621,22 +616,15 @@ void main() {
 
     test('goal, requester and count reads', () async {
       await insert(rule('g', goalId: 'goal-1', requestedByUserId: 'u-1'));
-      await insert(rule('x', agentId: 'agent-2'));
+      await insert(rule('x'));
       await insert(rule('y', conversationId: 'conv-2'));
       expect((await repo.listByGoal('w-1', 'goal-1')).map((r) => r.id), ['g']);
       expect((await repo.listByRequester('w-1', 'u-1')).map((r) => r.id), [
         'g',
       ]);
       expect(await repo.countActive('w-1'), 3);
-      expect(await repo.countActive('w-1', agentId: 'agent-1'), 2);
-      expect(
-        await repo.countActive(
-          'w-1',
-          agentId: 'agent-1',
-          conversationId: 'conv-1',
-        ),
-        1,
-      );
+      expect(await repo.countActive('w-1', conversationId: 'conv-1'), 2);
+      expect(await repo.countActive('w-1', conversationId: 'conv-2'), 1);
     });
 
     test('watches hide ended rules from the conversation', () async {
@@ -732,7 +720,6 @@ void main() {
       await insert(rule('a', goalId: 'goal-1', requestedByUserId: 'u'));
       expect(await repo.getById('w-2', 'a'), isNull);
       expect(await repo.listForConversation('w-2', 'conv-1'), isEmpty);
-      expect(await repo.listForAgent('w-2', 'agent-1'), isEmpty);
       expect(await repo.listByGoal('w-2', 'goal-1'), isEmpty);
       expect(await repo.listByRequester('w-2', 'u'), isEmpty);
       expect(await repo.countActive('w-2'), 0);
@@ -791,7 +778,6 @@ void main() {
         await repo.insertWithinLimits(
           rule('b', workspaceId: 'w-2'),
           perConversation: 1,
-          perAgent: 1,
           perWorkspace: 1,
           lineage: null,
         ),

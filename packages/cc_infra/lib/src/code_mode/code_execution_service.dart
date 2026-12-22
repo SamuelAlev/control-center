@@ -563,7 +563,6 @@ class _Execution {
         sourceBytes: utf8Length(_request.code),
         limits: _limits,
         conversationId: _request.conversationId,
-        agentId: _request.agentId,
         spaceId: _request.spaceId,
         description: _description,
       );
@@ -746,29 +745,24 @@ class _Execution {
 
   Future<Map<String, String>> _readStore() async {
     final conversationId = _request.conversationId;
-    final agentId = _request.agentId;
     if (!_request.storeEnabled) {
       _storeWritable = false;
       if (_request.code.contains('store(') || _request.code.contains('load(')) {
         _notes.add(
-          "store() is unavailable in this run: a subagent's scripts do not "
-          "use its parent's values, so store() throws and load() returns "
-          'nothing.',
+          'store() is unavailable in this run: the store is the '
+          "conversation's main agent's, so a sub-agent's store() throws and "
+          'load() returns nothing.',
         );
       }
       return const {};
     }
-    if (conversationId == null ||
-        conversationId.isEmpty ||
-        agentId == null ||
-        agentId.isEmpty) {
+    if (conversationId == null || conversationId.isEmpty) {
       _storeWritable = false;
       if (_request.code.contains('store(')) {
         // The runner's own refusal only names a zero size limit; say why.
         _notes.add(
-          'store() is unavailable in this run: it has no conversation and '
-          'agent to keep values under, so store() throws and load() returns '
-          'nothing.',
+          'store() is unavailable in this run: it has no conversation to '
+          'keep values under, so store() throws and load() returns nothing.',
         );
       }
       return const {};
@@ -777,7 +771,6 @@ class _Execution {
       final values = await _service._store.readAll(
         _request.workspaceId,
         conversationId: conversationId,
-        agentId: agentId,
       );
       _storeWritable = !_request.readOnly;
       if (_request.readOnly && _request.code.contains('store(')) {
@@ -1283,7 +1276,6 @@ class _Execution {
       sourceBytes: utf8Length(_request.code),
       limits: _limits,
       conversationId: _request.conversationId,
-      agentId: _request.agentId,
       spaceId: _request.spaceId,
       description: _description,
       errorKind: _kindFor(status, errorKind),
@@ -1443,7 +1435,6 @@ class _Execution {
       await _service._store.commit(
         _request.workspaceId,
         conversationId: _request.conversationId!,
-        agentId: _request.agentId!,
         writes: List.unmodifiable(_storeWrites.values),
       );
     } on Object catch (e, st) {

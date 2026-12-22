@@ -237,11 +237,15 @@ void main() {
         WorkspaceDatabase.currentSchemaVersion,
       );
       expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
+      // The agents table (and its override) goes with the models upgrade.
       expect(
-        await column(db, "SELECT name FROM pragma_table_info('agents')"),
-        isNot(contains('code_mode')),
+        await column(
+          db,
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'agents'",
+        ),
+        isEmpty,
       );
-      expect(await column(db, 'SELECT name FROM agents'), ['Builder']);
       expect(
         await column(db, 'SELECT key FROM workspace_settings ORDER BY key'),
         ['branch_template', 'code_mode_limits'],
@@ -305,10 +309,10 @@ void main() {
 
   group('from schema 35', () {
     // `workspace_v35` is the declared schema of the build before the long
-    // running work tables, read from a fresh file of that build. Agent a1
-    // holds three active goals (two created in the same second, so the id
-    // breaks the tie), a paused one and a paused loop; agent a2 holds one
-    // active goal; agent a3 one active loop; agent a4 an active goal and a
+    // running work tables, read from a fresh file of that build.
+    // Conversation c1 holds three active goals (two created in the same
+    // second, so the id breaks the tie), a paused one and a paused loop; c2
+    // holds one active goal; c4 one active loop; c3 an active goal and a
     // newer active loop.
     void seed35(sqlite3.Database db) {
       db
@@ -331,7 +335,8 @@ void main() {
         )
         ..execute(
           'INSERT INTO conversations (id, workspace_id, space_id) '
-          "VALUES ('c1', 'ws', 's1')",
+          "VALUES ('c1', 'ws', 's1'), ('c2', 'ws', 's1'), ('c3', 'ws', 's1'), "
+          "('c4', 'ws', 's1')",
         )
         ..execute(
           'INSERT INTO agent_goal_runs (id, workspace_id, space_id, '
@@ -345,15 +350,15 @@ void main() {
           '2000, 2000), '
           "('g-paused', 'ws', 's1', 'c1', 'a1', 'paused', 'goal', 'paused', "
           '3000, 3000), '
-          "('g-solo', 'ws', 's1', 'c1', 'a2', 'solo', 'goal', 'active', "
+          "('g-solo', 'ws', 's1', 'c2', 'a2', 'solo', 'goal', 'active', "
           '500, 500), '
           "('l-paused', 'ws', 's1', 'c1', 'a1', 'tidy', 'loop', 'paused', "
           '3500, 3500), '
-          "('l-solo', 'ws', 's1', 'c1', 'a3', 'poll', 'loop', 'active', "
+          "('l-solo', 'ws', 's1', 'c4', 'a3', 'poll', 'loop', 'active', "
           '600, 600), '
-          "('g-mixed', 'ws', 's1', 'c1', 'a4', 'ship', 'goal', 'active', "
+          "('g-mixed', 'ws', 's1', 'c3', 'a4', 'ship', 'goal', 'active', "
           '3500, 3500), '
-          "('l-mixed', 'ws', 's1', 'c1', 'a4', 'watch', 'loop', 'active', "
+          "('l-mixed', 'ws', 's1', 'c3', 'a4', 'watch', 'loop', 'active', "
           '4000, 4000)',
         )
         ..execute(
@@ -370,8 +375,8 @@ void main() {
         row.read<String>('id'): row.read<String>('status'),
     };
 
-    test('ends every running loop, then keeps each agent\'s newest active '
-        'goal and cancels the others instead of dropping them', () async {
+    test('ends every running loop, then keeps each conversation\'s newest '
+        'active goal and cancels the others instead of dropping them', () async {
       SchemaFixture.load('workspace_v35').writeTo(file.path, seed: seed35);
 
       final db = open();
@@ -390,7 +395,7 @@ void main() {
         'g-solo': 'active',
         'l-paused': 'cancelled',
         'l-solo': 'cancelled',
-        // The loop is ended first, so the agent's goal is the one it keeps.
+        // The loop is ended first, so the conversation keeps its goal.
         'g-mixed': 'active',
         'l-mixed': 'cancelled',
       });
@@ -418,7 +423,8 @@ void main() {
           ),
           contains(
             'SchemaConverge: workspace ws: cancelled 2 active goals that were '
-            "not their agent's newest (one active goal per agent)",
+            "not their conversation's newest (one active goal per "
+            'conversation)',
           ),
         ),
       );
@@ -462,14 +468,6 @@ void main() {
           'wake_ids',
           'requested_by_user_id',
           'wake_reason',
-        ]),
-      );
-      expect(
-        await column(db, "SELECT name FROM pragma_table_info('peer_asks')"),
-        containsAll([
-          'promised_at',
-          'blocked_noticed_at',
-          'stall_noticed_run_id',
         ]),
       );
       // The new columns read their defaults on the old rows.
@@ -517,7 +515,7 @@ void main() {
       for (final table in [
         'agent_wakes',
         'wake_rules',
-        'peer_asks',
+        'agent_messages',
         'improvement_proposals',
       ]) {
         expect(await column(db, 'SELECT count(*) FROM $table'), [0]);
@@ -571,10 +569,8 @@ void main() {
         'fix', () async {
       final db = open();
       await db.customSelect('SELECT 1').get();
-      await db.customStatement('DROP INDEX uq_agent_goal_runs_active_agent');
       await db.customStatement(
-        'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
-        "skills) VALUES ('a1', 'Builder', 'Engineer', '/a1.md', 'ws', '')",
+        'DROP INDEX uq_agent_goal_runs_active_conversation',
       );
       await db.customStatement(
         "INSERT INTO spaces (id, name, workspace_id) VALUES ('s1', 'G', 'ws')",
@@ -585,9 +581,9 @@ void main() {
       );
       await db.customStatement(
         'INSERT INTO agent_goal_runs (id, workspace_id, space_id, '
-        'conversation_id, agent_id, user_text, created_at, updated_at) VALUES '
-        "('g1', 'ws', 's1', 'c1', 'a1', 'one', 10, 10), "
-        "('g2', 'ws', 's1', 'c1', 'a1', 'two', 20, 20)",
+        'conversation_id, user_text, created_at, updated_at) VALUES '
+        "('g1', 'ws', 's1', 'c1', 'one', 10, 10), "
+        "('g2', 'ws', 's1', 'c1', 'two', 20, 20)",
       );
 
       final report = await db.convergeSchema();
@@ -598,9 +594,9 @@ void main() {
         await column(
           db,
           'SELECT name FROM sqlite_master WHERE name = '
-          "'uq_agent_goal_runs_active_agent'",
+          "'uq_agent_goal_runs_active_conversation'",
         ),
-        ['uq_agent_goal_runs_active_agent'],
+        ['uq_agent_goal_runs_active_conversation'],
       );
     });
 
@@ -698,7 +694,14 @@ void main() {
       );
       expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
       await db.close();
-      expect(rows(file.path), before);
+      // 57 dropped the agent column, and a proposal scoped to an agent now
+      // applies to the workspace.
+      expect(rows(file.path), [
+        for (final row in before)
+          {...row}
+            ..remove('agent_id')
+            ..update('scope', (v) => v == 'agent' ? 'workspace' : v),
+      ]);
 
       final again = open();
       await again.customStatement(
@@ -770,17 +773,23 @@ void main() {
       expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
       await db.close();
       final after = rows(file.path);
-      // 48 dropped three counters nothing ever wrote.
+      // 48 dropped three counters nothing ever wrote; 57 dropped the agent.
       const dropped = ['memory_reads', 'memory_writes', 'code_graph_calls'];
       expect(
         [
-          for (final row in after) {...row}..remove('started_by_run_id'),
+          for (final row in after)
+            {...row}
+              ..remove('started_by_run_id')
+              ..remove('run_role'),
         ],
         [
           for (final row in before)
-            {...row}..removeWhere((k, _) => dropped.contains(k)),
+            {...row}
+              ..removeWhere((k, _) => dropped.contains(k) || k == 'agent_id'),
         ],
       );
+      // 61 keys runs by role; an older run is the conversation's agent's.
+      expect(after.map((row) => row['run_role']), ['agent', 'agent']);
       expect(after.map((row) => row['started_by_run_id']), [null, null]);
       // The copy taken before the upgrade is the 39 file.
       final copy = snapshots.listSync().whereType<File>().single;
@@ -1035,7 +1044,17 @@ void main() {
       );
       expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
       final report = db.lastConvergeReport!;
-      expect(report.droppedTables, isEmpty);
+      // 57 retired the agent tables.
+      expect(
+        report.droppedTables,
+        unorderedEquals([
+          'agents',
+          'agent_runtime_state',
+          'teams',
+          'team_activity_log',
+          'peer_asks',
+        ]),
+      );
       expect(report.droppedRows, isEmpty);
       expect(
         await column(
@@ -1120,16 +1139,13 @@ void main() {
           },
         ],
       );
+      // 61 removed the orchestrations; a pipeline one ran keeps its runs.
       expect(
         await rows(
           db,
-          'SELECT id, pipeline_id, pipeline_run_id FROM orchestrations '
-          'ORDER BY id',
+          "SELECT name FROM sqlite_master WHERE name = 'orchestrations'",
         ),
-        [
-          {'id': 'o1', 'pipeline_id': 'nightly', 'pipeline_run_id': 'run-1'},
-          {'id': 'o2', 'pipeline_id': null, 'pipeline_run_id': null},
-        ],
+        isEmpty,
       );
 
       // The copy taken before the upgrade is the 54 file.
@@ -1277,7 +1293,17 @@ void main() {
       await db.customSelect('SELECT 1').get();
       final report = await db.convergeSchema();
 
-      expect(report.droppedTables, isEmpty);
+      // 57 retired the agent tables.
+      expect(
+        report.droppedTables,
+        unorderedEquals([
+          'agents',
+          'agent_runtime_state',
+          'teams',
+          'team_activity_log',
+          'peer_asks',
+        ]),
+      );
       expect(report.droppedRows, isEmpty);
       expect(await column(db, 'SELECT id FROM pipelines ORDER BY id'), [
         'nightly',
@@ -1955,6 +1981,8 @@ void main() {
         'team_members',
         'ticket_collaborators',
         'memory_access_grants',
+        'agents',
+        'teams',
       ]) {
         expect(
           await column(
@@ -1964,11 +1992,6 @@ void main() {
           isEmpty,
         );
       }
-      expect(
-        await column(db, "SELECT name FROM pragma_table_info('agents')"),
-        isNot(contains('visibility')),
-      );
-
       final tuples = await db.select(db.rebacTuplesTable).get();
       bool hasTuple(
         String objectType,
@@ -1988,7 +2011,6 @@ void main() {
       );
 
       expect(hasTuple('repo', 'r-1', 'write', 'user', 'u-dev'), isTrue);
-      expect(hasTuple('space', 's-1', 'participant', 'agent', 'a-ws'), isTrue);
       expect(hasTuple('space', 's-1', 'owner', 'user', 'u-owner'), isTrue);
       expect(
         hasTuple('space', 's-1', 'editor', 'workspace', 'ws', 'member'),
@@ -1998,35 +2020,25 @@ void main() {
         hasTuple('conversation', 'conv-1', 'space', 'space', 's-1'),
         isTrue,
       );
-      expect(hasTuple('team', 't-1', 'member', 'agent', 'a-ws'), isTrue);
-      expect(hasTuple('team', 't-1', 'leader', 'agent', 'a-priv'), isTrue);
-      expect(hasTuple('ticket', 'tk-1', 'reviewer', 'agent', 'a-ws'), isTrue);
+      // 44 turned agent, team and memory domain grants into tuples; 57
+      // removed agents, so none of them is left.
       expect(
-        hasTuple(
-          'memory_domain',
-          'infra',
-          'writer',
-          'agent_role',
-          'coder',
-          'member',
+        tuples.where(
+          (t) =>
+              const {
+                'agent',
+                'team',
+                'agent_role',
+                'memory_domain',
+              }.contains(t.objectType) ||
+              const {
+                'agent',
+                'team',
+                'agent_role',
+                'memory_domain',
+              }.contains(t.subjectType),
         ),
-        isTrue,
-      );
-      expect(
-        hasTuple(
-          'memory_domain',
-          'secrets',
-          'denied',
-          'agent_role',
-          'qa',
-          'member',
-        ),
-        isTrue,
-      );
-      expect(hasTuple('agent', 'a-priv', 'owner', 'user', 'u-owner'), isTrue);
-      expect(
-        hasTuple('agent', 'a-ws', 'runner', 'workspace', 'ws', 'member'),
-        isTrue,
+        isEmpty,
       );
       expect(
         hasTuple('mcp_server', 'mcp-1', 'owner', 'workspace', 'ws', 'admin'),
@@ -2046,15 +2058,6 @@ void main() {
       );
 
       // Cascade delete triggers clean up both object and subject tuples.
-      await db.customStatement("DELETE FROM teams WHERE id = 't-1'");
-      expect(
-        await column(
-          db,
-          "SELECT object_id FROM rebac_tuples WHERE object_type = 'team' AND object_id = 't-1'",
-        ),
-        isEmpty,
-      );
-
       await db.customStatement("DELETE FROM repos WHERE id = 'r-1'");
       expect(
         await column(

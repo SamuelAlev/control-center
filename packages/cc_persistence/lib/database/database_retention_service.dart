@@ -19,7 +19,7 @@ import 'package:drift/drift.dart';
 /// [CrossWorkspaceQueries.forEachWorkspace] (a read-only workspace is
 /// skipped there): `activity_log`, `webhook_deliveries`, `cron_executions`,
 /// `user_activity`, `write_ledger`, `guard_decisions` (the chain is cut
-/// behind a checkpoint), settled `agent_wakes` and `peer_asks`, ended
+/// behind a checkpoint), settled `agent_wakes`, delivered `agent_messages`, ended
 /// `wake_rules`, finished `environment_runs`, closed `rig_sessions`,
 /// `ticket_sync_log`, `run_call_usages` no run owns, subagent `transcripts`,
 /// `session_recordings` no golden session pins, finished `index_code`
@@ -60,7 +60,7 @@ class DatabaseRetentionService {
     this.sessionRecordingRetention = const Duration(days: 90),
     this.agentWakeRetention = const Duration(days: 180),
     this.wakeRuleRetention = const Duration(days: 180),
-    this.peerAskRetention = const Duration(days: 180),
+    this.agentMessageRetention = const Duration(days: 180),
     this.orphanCallUsageRetention = const Duration(days: 180),
     this.environmentRunRetention = const Duration(days: 30),
     this.ticketSyncLogRetention = const Duration(days: 30),
@@ -121,9 +121,9 @@ class DatabaseRetentionService {
   /// How long ended `wake_rules` rows are kept.
   final Duration wakeRuleRetention;
 
-  /// How long settled `peer_asks` rows are kept: as long as the logs of the
-  /// runs that asked and answered ([agentRunLogRetention]).
-  final Duration peerAskRetention;
+  /// How long delivered `agent_messages` rows are kept: as long as the logs
+  /// of the runs that sent and read them ([agentRunLogRetention]).
+  final Duration agentMessageRetention;
 
   /// How long orphaned `run_call_usages` rows (`run_id IS NULL`) are kept.
   final Duration orphanCallUsageRetention;
@@ -318,37 +318,34 @@ class DatabaseRetentionService {
       () =>
           db.writeLedgerDao.deleteOlderThan(now.subtract(writeLedgerRetention)),
     );
-    total += await _prune(
-      'guard_decisions',
-      () async {
-        final uptoSeq = await db.guardDecisionDao.latestPrunableSeq(
-          db.workspaceId,
-          now.subtract(guardDecisionRetention),
-        );
-        if (uptoSeq == null) {
-          return 0;
-        }
-        final countRow = await db
-            .customSelect(
-              'SELECT COUNT(*) AS n FROM guard_decisions '
-              "WHERE workspace_id = ?1 AND seq <= ?2 AND kind <> 'checkpoint'",
-              variables: [
-                Variable<String>(db.workspaceId),
-                Variable<int>(uptoSeq),
-              ],
-              readsFrom: {db.guardDecisionsTable},
-            )
-            .getSingle();
-        final pruned = countRow.read<int>('n');
-        await DaoGuardDecisionRepository.truncateThrough(
-          db.guardDecisionDao,
-          db.workspaceId,
-          uptoSeq: uptoSeq,
-          at: now,
-        );
-        return pruned;
-      },
-    );
+    total += await _prune('guard_decisions', () async {
+      final uptoSeq = await db.guardDecisionDao.latestPrunableSeq(
+        db.workspaceId,
+        now.subtract(guardDecisionRetention),
+      );
+      if (uptoSeq == null) {
+        return 0;
+      }
+      final countRow = await db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM guard_decisions '
+            "WHERE workspace_id = ?1 AND seq <= ?2 AND kind <> 'checkpoint'",
+            variables: [
+              Variable<String>(db.workspaceId),
+              Variable<int>(uptoSeq),
+            ],
+            readsFrom: {db.guardDecisionsTable},
+          )
+          .getSingle();
+      final pruned = countRow.read<int>('n');
+      await DaoGuardDecisionRepository.truncateThrough(
+        db.guardDecisionDao,
+        db.workspaceId,
+        uptoSeq: uptoSeq,
+        at: now,
+      );
+      return pruned;
+    });
     total += await _prune(
       'agent_wakes',
       () => db.customUpdate(
@@ -370,13 +367,16 @@ class DatabaseRetentionService {
       ),
     );
     total += await _prune(
-      'peer_asks',
+      'agent_messages',
       () => db.customUpdate(
-        'DELETE FROM peer_asks '
-        "WHERE status IN ('answered', 'failed', 'expired', 'cancelled') "
-        'AND COALESCE(settled_at, created_at) < ?1',
-        variables: [Variable<DateTime>(now.subtract(peerAskRetention))],
-        updates: {db.peerAsksTable},
+        'DELETE FROM agent_messages '
+        'WHERE delivered_at_ms IS NOT NULL AND delivered_at_ms < ?1',
+        variables: [
+          Variable<int>(
+            now.subtract(agentMessageRetention).millisecondsSinceEpoch,
+          ),
+        ],
+        updates: {db.agentMessagesTable},
         updateKind: UpdateKind.delete,
       ),
     );
@@ -455,9 +455,7 @@ class DatabaseRetentionService {
     if (_workspaces.cacheExistsOnDisk(db.workspaceId)) {
       total += await _prune('cache (${db.workspaceId})', () async {
         var cacheDeleted = 0;
-        await _workspaces.useCacheTransiently(db.workspaceId, (
-          cacheDb,
-        ) async {
+        await _workspaces.useCacheTransiently(db.workspaceId, (cacheDb) async {
           // Only declared kinds, each by its own window.
           for (final kind in CacheKindRegistry.declared) {
             cacheDeleted += await _prune(
@@ -521,9 +519,6 @@ class DatabaseRetentionService {
           AND id NOT IN (
             SELECT active_run_id FROM agent_goal_runs
             WHERE active_run_id IS NOT NULL)
-          AND id NOT IN (
-            SELECT current_run_id FROM agent_runtime_state
-            WHERE current_run_id IS NOT NULL)
           AND id NOT IN (
             SELECT parent_run_id FROM agent_run_logs
             WHERE parent_run_id IS NOT NULL)

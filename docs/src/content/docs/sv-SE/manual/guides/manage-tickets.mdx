@@ -1,40 +1,39 @@
 ---
 title: Ärenden och projekt
-description: Skapa och följ ärenden, gruppera dem i projekt, tilldela ägare och delegera arbete till agenter.
+description: Skapa och följ ärenden, gruppera dem i projekt, tilldela personer och starta arbete på ett ärende med AI.
 slug: sv-SE/handbok/how-to-guider/hantera-arenden
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Ärenden spårar arbetsenheter inom en arbetsyta med **Lokal** som standardleverantör (eller Linear; se [Linear och externa ärendesystem](/sv-SE/handbok/how-to-guider/linear-integration/)). **Projekt** grupperar ärenden mot ett gemensamt mål lokalt.
 
 ## Skapa ett ärende
 
-- **I appen:** öppna **Ärenden** i sidofältet, klicka på **Nytt ärende**, ange en **Titel** (obligatorisk) och valfri markdown-**Beskrivning**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tilldelad** (person, agent eller team) och **Projekt**, och klicka sedan på **Skapa**. Aktivera **Skapa fler** för snabb inmatning.
+- **I appen:** öppna **Ärenden** i sidofältet, klicka på **Nytt ärende**, ange en **Titel** (obligatorisk) och valfri markdown-**Beskrivning**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tilldelad** (en person) och **Projekt**, och klicka sedan på **Skapa**. Aktivera **Skapa fler** för snabb inmatning.
 - **Från en agent:** be i en yta (t.ex. *„Skapa ett ärende för att åtgärda inloggningstimeouten vid långsamma anslutningar”*). Agenten anropar `create_ticket` och begär godkännande.
 
 ## Uppdatera, etikettera, länka och ta bort ärenden
 
-- **Status:** ändra den från egenskapspanelen, högerklicksmenyn eller den flytande raden för flerval. Ärenden med status **Klar** eller **Avbruten** kan öppnas igen när som helst. (Endast agenter sätter **Misslyckades**; se [Agentkonfiguration och ärendelivscykel](/sv-SE/handbok/referens/agentkonfiguration/#ärendelivscykel).)
+- **Status:** ändra den från egenskapspanelen, högerklicksmenyn eller den flytande raden för flerval. Ärenden med status **Klar** eller **Avbruten** kan öppnas igen när som helst. (Endast agenter sätter **Misslyckades**; se [Körinställningar, delsamtal och ärendets livscykel](/sv-SE/handbok/referens/agentkonfiguration/#ärendelivscykel).)
 - **Etiketter:** markera en eller flera rader via kryssrutorna i ärendelistan, öppna **Etiketter** i den flytande raden och välj en etikett (eller **Rensa etiketter**). Agenter kan skapa nya etiketter.
 - **Relationer:** på ett ärendes kort **Relationer** (eller högerklicka → **Relatera till**) lägger du till **Underärende till…**, **Förälder till…**, **Blockerad av…**, **Blockerar…**, **Relaterad till…** eller **Dubblett av…**.
 - **Pull requests:** länka öppna PR:er från kortet **Länkade pull requests**.
-- **Medarbetare:** lägg till inblandade agenter via **Lägg till medarbetare** (registrerar endast deltagande och ger ingen åtkomst).
+- **Medarbetare:** lägg till inblandade personer via **Lägg till medarbetare** (registrerar endast deltagande och ger ingen åtkomst).
 - **Ta bort:** använd **Ta bort ärende** i egenskapspanelen, högerklicksmenyn eller den flytande raden.
 
 :::note[Externa ärendesystem]
 Att ta bort ett synkat ärende tar bort det endast lokalt; det kan dyka upp igen vid nästa synkronisering om det inte också tas bort i det externa ärendesystemet.
 :::
 
-## Delegera arbete till en agent eller ett team
+## Starta ett ärende med AI
 
-Att tilldela ett ärende till en enskild agent registrerar bara ägarskapet. Så här startar du arbetet:
+Öppna ärendet och klicka på **Starta med AI** i dess detaljpanel.
 
-1. Öppna eller skapa en yta och `@`-nämn agenten.
-2. Referera till ärendet med ett `#`-omnämnande (meddelandefältet autokompletterar ärenden) och beskriv vad du vill ska göras.
+Control Center öppnar en ny konversation i ärendets yta på arbetsytans standardmodell, och dess agent börjar arbeta med ärendet. Knappen visar då **Öppna samtal**; följ arbetet, svara på frågor och styr det där precis som i vilken konversation som helst. Be den dela upp arbetet så lämnar den delar till [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/).
 
-Att tilldela ett ärende till ett **team** väcker automatiskt teamets ledare, som delegerar deluppgifter till medlemmarna.
+Starta med AI nekas för ett ärende som är klart, misslyckat eller avbrutet, som inte hör till någon yta, eller som redan har startats (knappen visar då **Öppna samtal**). Utan en standardmodell för arbetsytan tar **Öppna modellinställningar** dig till **Inställningar → Arbetsyta → Modeller** (se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)).
 
-Agenter kan också dela upp arbetet på egen hand med `delegate_task`, som skapar ett underärende tilldelat en annan agent. När underärendet är klart, misslyckas eller avbryts väcks den överordnade agenten. Servern tillämpar ett maxdjup på **3**, blockerar cykler och begränsar autonomi och budget.
+En agent kan starta ett ärende på samma sätt med `start_ticket_with_ai`, under ytans skyddsregler. För att starta arbete på ärenden automatiskt, använd en pipeline med en trigger för **Ärende tilldelat**.
 
 ## Organisera arbete med projekt
 
@@ -46,17 +45,12 @@ Projekt är grupperingar som bara finns i Control Center (de synkas inte till Li
 
 Varje projektöversikt visar en förloppsindikator för klara av totalt antal och ärenden grupperade efter status. Använd menyn `…` för att **Markera som slutfört** / **Markera som aktivt**, **Arkivera** / **Återställ**, **Redigera projekt** eller **Ta bort projekt** (ärenden behålls utan projekt). Agenter hanterar ärenden, inte projekt.
 
-:::note[Orkestreringar]
-Att godkänna en plan i [Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) skapar automatiskt ett projekt och lägger dess överordnade ärende där.
-:::
-
 ## Relaterade guider
 
 - [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Linear och externa ärendesystem](/sv-SE/handbok/how-to-guider/linear-integration/)
 
 ## Relaterade koncept
 
-- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)
+- [Ärenden, pipelines och delsamtal](/sv-SE/handbok/koncept/arenden/)

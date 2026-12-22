@@ -83,10 +83,6 @@ class SearchToolBm25 extends McpTool {
             'Your workspace id (auto-injected). Determines which '
             "conversation's mode classifies each hit.",
       },
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your agent id (auto-injected; used for callability).',
-      },
       'conversation_id': {
         'type': 'string',
         'description':
@@ -113,7 +109,6 @@ class SearchToolBm25 extends McpTool {
     final wanted = limit <= 0 ? 8 : limit;
     final definitions = _catalog.allToolDefinitions();
     final index = _indexFor(definitions);
-    final agentId = arguments['agent_id'];
     final conversationId = arguments['conversation_id'];
     final workspaceId = arguments['workspace_id'];
     // The index covers the shared catalogue; `repl` is dropped from the hits
@@ -139,7 +134,6 @@ class SearchToolBm25 extends McpTool {
     final mode = (workspaceId is String && workspaceId.isNotEmpty)
         ? await _modeGuard?.resolveMode(
             workspaceId: workspaceId,
-            agentId: agentId is String ? agentId : null,
             conversationId: conversationId is String ? conversationId : null,
           )
         : null;

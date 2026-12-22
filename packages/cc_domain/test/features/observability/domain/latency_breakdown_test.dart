@@ -31,7 +31,6 @@ AgentRunLog _run({
   RunStatus status = RunStatus.completed,
 }) => AgentRunLog(
   id: id,
-  agentId: 'agent-1',
   startedAt: _t0,
   status: status,
   adapter: adapter,

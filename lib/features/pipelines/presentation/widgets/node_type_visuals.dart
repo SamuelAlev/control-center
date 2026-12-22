@@ -1,11 +1,7 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
-import 'package:cc_domain/features/pipelines/domain/services/event_payload_mapper.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/pipelines/presentation/widgets/trigger_event_icons.dart';
-import 'package:control_center/features/pipelines/presentation/widgets/trigger_labels.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -24,7 +20,7 @@ enum PipelineNodeCategory {
   /// PR clone / comment / reviewer steps.
   pr,
 
-  /// Prompt-driven agents and team dispatch.
+  /// Agent definitions and prompt-driven agents.
   agents,
 
   /// Conversation and space posts.
@@ -77,85 +73,6 @@ String pipelineNodeCategoryLabel(
     PipelineNodeCategory.messaging => l10n.nodeCategoryMessaging,
     PipelineNodeCategory.code => l10n.nodeCategoryCode,
   };
-}
-
-/// Sidebar / ghost-picker payload for a start trigger. Dropping one on the
-/// canvas inserts a [PipelineTrigger] whose graph node sits at the drop point.
-class TriggerPaletteEntry {
-  /// Creates a [TriggerPaletteEntry].
-  const TriggerPaletteEntry({
-    required this.eventType,
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  /// [PipelineTrigger.eventType] written when this entry is added.
-  final String eventType;
-
-  /// Localized row title.
-  final String title;
-
-  /// Localized one-line help under [title].
-  final String description;
-
-  /// Leading glyph (matches the on-canvas tile).
-  final IconData icon;
-}
-
-bool _isSyntheticTrigger(String eventType) {
-  return eventType == PipelineTrigger.manualEventType ||
-      eventType == PipelineTrigger.scheduleEventType ||
-      eventType == PipelineTrigger.webhookEventType;
-}
-
-String _triggerEntryHaystack(TriggerPaletteEntry entry) {
-  final split = entry.eventType.replaceAllMapped(
-    RegExp(r'([a-z])([A-Z])'),
-    (m) => '${m[1]} ${m[2]}',
-  );
-  final domainTokens = _isSyntheticTrigger(entry.eventType)
-      ? ''
-      : 'event on event domain';
-  return '${entry.title} ${entry.description} ${entry.eventType} $split '
-          'on ${entry.title} $domainTokens'
-      .toLowerCase();
-}
-
-/// Start-trigger palette rows: manual, schedule, webhook, then one row per
-/// [EventPayloadMapper.knownEventTypes] so search can hit "merged" or
-/// `PrMerged` instead of a generic "On event" card.
-List<TriggerPaletteEntry> triggerPaletteEntries(AppLocalizations l10n) {
-  return [
-    for (final eventType in [
-      PipelineTrigger.manualEventType,
-      PipelineTrigger.scheduleEventType,
-      PipelineTrigger.webhookEventType,
-      ...EventPayloadMapper.knownEventTypes,
-    ])
-      TriggerPaletteEntry(
-        eventType: eventType,
-        title: triggerEventLabel(l10n, eventType),
-        description: triggerEventHelp(l10n, eventType),
-        icon: iconForTriggerEventType(eventType),
-      ),
-  ];
-}
-
-/// Case-insensitive filter over title, description, event type, and a
-/// PascalCase split of the type name (`pull request` → `PullRequestPublished`).
-List<TriggerPaletteEntry> filterTriggerEntries(
-  List<TriggerPaletteEntry> entries,
-  String query,
-) {
-  final q = query.trim().toLowerCase();
-  if (q.isEmpty) {
-    return entries;
-  }
-  return [
-    for (final entry in entries)
-      if (_triggerEntryHaystack(entry).contains(q)) entry,
-  ];
 }
 
 /// Visuals for every `defaultNodeTypeLibrary()` id. Unknown ids fall back to
@@ -218,8 +135,8 @@ const Map<String, PipelineNodeVisual> kPipelineNodeTypeVisuals = {
     icon: AppIcons.target,
     category: PipelineNodeCategory.agents,
   ),
-  'team.dispatch': PipelineNodeVisual(
-    icon: AppIcons.users,
+  'agent.definition': PipelineNodeVisual(
+    icon: AppIcons.userCog,
     category: PipelineNodeCategory.agents,
   ),
   'human.gate': PipelineNodeVisual(
@@ -279,6 +196,10 @@ PipelineNodeVisual visualForStepKind(StepKind kind) {
     StepKind.terminal => const PipelineNodeVisual(
       icon: AppIcons.circleStop,
       category: PipelineNodeCategory.flow,
+    ),
+    StepKind.resource => const PipelineNodeVisual(
+      icon: AppIcons.userCog,
+      category: PipelineNodeCategory.agents,
     ),
   };
 }

@@ -163,7 +163,7 @@ class ProviderHttp {
 
   /// The process-wide client every provider and OAuth broker shares by default.
   ///
-  /// A provider is constructed per dispatch AND per subagent spawn, so a
+  /// A provider is constructed per dispatch, so a
   /// per-provider [HttpClient] means 1–3 fresh TLS handshakes to the same API
   /// host per run and a pile of idle keep-alive sockets waiting to time out.
   /// One shared client keeps the connection pool warm across runs. Callers that

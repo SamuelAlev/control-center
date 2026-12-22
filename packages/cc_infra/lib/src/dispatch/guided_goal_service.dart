@@ -1,11 +1,10 @@
 import 'package:cc_domain/cc_domain.dart' show ValidationException;
-import 'package:cc_domain/features/agents/domain/services/content_synthesizer.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_harness/loop.dart';
 import 'package:cc_infra/src/dispatch/adapter_one_shot_runner.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
-import 'package:cc_infra/src/messaging/content_synthesizer_resolver.dart';
+import 'package:cc_infra/src/messaging/workspace_run_settings_reader.dart';
 
 /// One step of the objective interview.
 class GuidedGoalStep {
@@ -30,7 +29,7 @@ class GuidedGoalStep {
   /// Anti-patterns found in what it does say.
   final List<String> weaknesses;
 
-  /// Whether the workspace has no content synthesizer to interview with.
+  /// Whether the workspace has no short-task model to interview with.
   final bool unavailable;
 
   /// Whether the interview is finished.
@@ -56,13 +55,13 @@ class GuidedGoalService {
   /// Creates a [GuidedGoalService].
   GuidedGoalService({
     required this._runner,
-    required this._synthesizer,
+    required this._settingsOf,
     this.maxTurns = 6,
     this._timeout = const Duration(minutes: 2),
   });
 
   final AdapterOneShotRunner _runner;
-  final ContentSynthesizerResolver _synthesizer;
+  final SmallTaskSettingsOf _settingsOf;
   final Duration _timeout;
 
   /// Cap on interview turns.
@@ -80,8 +79,8 @@ class GuidedGoalService {
     required String roughObjective,
     List<String> transcript = const [],
   }) async {
-    final synthesizer = await _synthesizer.forWorkspace(workspaceId);
-    if (synthesizer == null) {
+    final settings = await _settingsOf(workspaceId);
+    if (settings == null) {
       return const GuidedGoalStep(unavailable: true);
     }
 
@@ -90,12 +89,10 @@ class GuidedGoalService {
       answer = await _runner.complete(
         workspaceId: workspaceId,
         requestedByUserId: requestedByUserId,
-        adapterId: synthesizer.adapterId,
-        modelId: synthesizer.modelId,
-        agentId: synthesizer.agentId,
-        agentSlug: kContentSynthesizerSlug,
+        adapterId: settings.adapterId,
+        modelId: settings.modelId,
         taskFamily: 'guided_goal',
-        systemPrompt: synthesizer.systemPromptFor(guidedGoalSystemPrompt),
+        systemPrompt: guidedGoalSystemPrompt,
         prompt: guidedGoalTurnPrompt(
           roughObjective: roughObjective,
           transcript: transcript,

@@ -114,11 +114,6 @@ void main() {
       expect(e.toString(), 'bad input');
     });
 
-    test('OrgChartException returns the bare message', () {
-      const e = OrgChartException('cycle', code: 'org/cycle');
-      expect(e.toString(), 'cycle');
-    });
-
     test('InvalidApprovalTransitionException returns the bare message', () {
       const e = InvalidApprovalTransitionException(
         'already approved',

@@ -2,22 +2,22 @@
 title: Contexto de herramientas y modo código
 description: Por qué los agentes ven al principio un conjunto pequeño de herramientas directas, cómo se mantiene caliente la caché de prompts y cómo los scripts del modo código llaman a sus herramientas de forma segura en un proceso bloqueado.
 slug: es-ES/manual/conceptos/modo-codigo
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Enviar las ~200 herramientas de Control Center en cada turno desperdicia tokens y degrada la precisión del modelo (la precisión de selección cae a partir de ~30–50 herramientas por las descripciones superpuestas). Control Center resuelve ambos problemas con un **conjunto pequeño de herramientas directas**, **caché de prompts amigable para la carga** y **modo código (`repl`)**.
 
 ## Herramientas directas, solo para scripts y diferidas
 
-1. **Conjunto directo (~15 herramientas):** herramientas básicas de archivos y shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` y los verbos de entregable del modo; siempre se envían completas.
+1. **Conjunto directo (~15 herramientas):** herramientas básicas de archivos y shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` y los verbos de entregable del modo; siempre se envían completas.
 2. **Herramientas solo para scripts (cuando `repl` está disponible):** se llaman dentro de scripts de JavaScript mediante `tools.<name>(args)`. Sus esquemas nunca llegan al prompt del modelo, lo que ahorra tokens y mantiene los resultados intermedios fuera del contexto.
-3. **Herramientas diferidas (se cargan en el primer uso):** herramientas que los scripts no pueden llamar (aprobaciones, delegación, skills, políticas, `eval`, `compact`) aparecen solo por nombre y se cargan a demanda mediante `search_tools` (arnés integrado) o en la primera llamada directa. Con `--tool-deferral=off`, el diferimiento se desactiva y las herramientas solo para scripts siguen siendo solo para scripts.
+3. **Herramientas diferidas (se cargan en el primer uso):** herramientas que los scripts no pueden llamar (aprobaciones, inicios de ejecución, skills, políticas, `eval`, `compact`) aparecen solo por nombre y se cargan a demanda mediante `search_tools` (arnés integrado) o en la primera llamada directa. Con `--tool-deferral=off`, el diferimiento se desactiva y las herramientas solo para scripts siguen siendo solo para scripts.
 
 Los clientes MCP externos siempre ven el `tools/list` completo (solo las ejecuciones de agentes iniciadas por Control Center reciben la superficie `repl` reducida).
 
 ## La caché de prompts
 
-Las cachés de prompts de los proveedores coinciden con prefijos de bytes exactos (las lecturas cuestan ~10 % de los tokens nuevos y ahorran límites de tasa en Anthropic). Para mantener altas las tasas de acierto, el arnés **solo añade**: mensajes nuevos al final y esquemas de herramientas recién cargados *después* del bloque de herramientas en caché. Las herramientas y el prompt de sistema se guardan en caché durante una hora; los subagentes de la misma forma escalonan su arranque para que los hermanos lean la entrada de caché del primer hijo en lugar de reconstruirla.
+Las cachés de prompts de los proveedores coinciden con prefijos de bytes exactos (las lecturas cuestan ~10 % de los tokens nuevos y ahorran límites de tasa en Anthropic). Para mantener altas las tasas de acierto, el arnés **solo añade**: mensajes nuevos al final y esquemas de herramientas recién cargados *después* del bloque de herramientas en caché. Las herramientas y el prompt de sistema se guardan en caché durante una hora; las conversaciones hijas de la misma forma escalonan su arranque para que las hermanas lean la entrada de caché de la primera hija en lugar de reconstruirla.
 
 ## Modo código (`repl`)
 

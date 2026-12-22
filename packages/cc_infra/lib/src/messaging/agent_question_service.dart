@@ -175,7 +175,8 @@ class AgentQuestionService implements AgentQuestionPort {
       spaceId: request.spaceId,
       conversationId: request.conversationId,
       content: request.question,
-      senderId: request.askedByAgentId ?? 'agent',
+      // The conversation's agent asks.
+      senderId: request.conversationId,
       senderType: 'agent',
       messageType: 'user_question',
       metadata: metadata,

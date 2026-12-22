@@ -53,7 +53,6 @@ class GuardrailClassRow extends ConsumerWidget {
       cls,
       rules: rules,
       spaceId: scopeType == ActionScopeType.space ? scopeId : null,
-      agentId: scopeType == ActionScopeType.agent ? scopeId : null,
     );
     final here = [
       for (final r in rules)

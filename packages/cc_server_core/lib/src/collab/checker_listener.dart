@@ -6,17 +6,20 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_checker_repository.dart';
 
-/// The checker-agent role (PRD 16 §13): one agent works, another reviews it,
-/// both visible in-thread.
+/// The space checker (PRD 16 §13): one run works, a second model reviews
+/// it, both visible in-thread.
 ///
-/// A space may name a **checker** ([SpaceCheckerRepository]). When any OTHER
-/// agent's main run completes in that space, the checker is woken (a
-/// `peerMessage` wake through the wake queue) in the same conversation with
-/// a review brief — its turn streams into the thread like any participant's. Loop-safe: the checker's own completions never
-/// re-trigger it and a per-space cooldown absorbs completion bursts.
+/// A space may name a **checker**: the run settings a review runs on
+/// ([SpaceCheckerRepository]). When the agent of a root conversation
+/// finishes a run in that space, the conversation's checker
+/// ([RunRole.checker]) is woken (a wake through the wake queue, deduplicated by the settled
+/// run) with a review brief; its turn streams into the thread like any
+/// other. Loop-safe: the checker's own runs never re-trigger it and a
+/// per-space cooldown absorbs completion bursts.
 ///
 /// A run's end is read from `AgentRunSettled`. A run a person or the server
 /// stopped is not reviewed, and neither is a goal's segment or the review of
@@ -38,15 +41,14 @@ class CheckerDispatchListener {
   final DomainEventBus _eventBus;
   final SpaceCheckerRepository _checkers;
   final AgentRunLogRepository _runLogs;
-  /// Asks the checker `agentId` to review: wired to a `peerMessage` wake
-  /// whose source is the run that settled (`sourceAgentId`, `sourceRunId`).
+  /// Asks the conversation's checker to review: wired to a checker wake
+  /// ([RunRole.checker]) whose source is the run that settled
+  /// (`sourceRunId`, deduplicated by it).
   final Future<void> Function({
     required String spaceId,
-    required String? conversationId,
-    required String agentId,
+    required String conversationId,
     required String prompt,
     required String workspaceId,
-    required String sourceAgentId,
     required String sourceRunId,
   })
   _dispatchChecker;
@@ -103,16 +105,16 @@ class CheckerDispatchListener {
     if (run == null) {
       return;
     }
-    // Only MAIN runs trigger a review (subagents/advisors are internals).
-    if (run.role != AgentRunRole.main) {
+    // Only a root conversation's agent runs are reviewed: a child reports
+    // to its parent, and the checker never reviews itself (the loop guard).
+    if (run.role != AgentRunRole.main || event.role != RunRole.agent) {
       return;
     }
-    final checkerId = await _checkers.checkerOf(workspaceId, spaceId);
-    if (checkerId == null || checkerId.isEmpty) {
+    final conversationId = run.conversationId ?? event.conversationId;
+    if (conversationId == null) {
       return;
     }
-    // Never review yourself — that is the loop guard, not a heuristic.
-    if (event.agentId == checkerId) {
+    if (await _checkers.checkerOf(workspaceId, spaceId) == null) {
       return;
     }
     final last = _lastDispatch[spaceId];
@@ -122,14 +124,12 @@ class CheckerDispatchListener {
     _lastDispatch[spaceId] = _now();
     await _dispatchChecker(
       spaceId: spaceId,
-      conversationId: run.conversationId ?? event.conversationId,
-      agentId: checkerId,
+      conversationId: conversationId,
       workspaceId: workspaceId,
-      sourceAgentId: event.agentId,
       sourceRunId: runId,
       prompt:
-          'You are this channel\'s checker (second pair of eyes). Another '
-          'agent just finished a run in this conversation. Re-read the '
+          'You are this channel\'s checker (second pair of eyes). The '
+          'conversation\'s agent just finished a run. Re-read the '
           'recent messages and its transcript, review the work critically '
           '(correctness, missed requirements, risky changes) and post a '
           'concise review. If everything is sound, say so briefly — do not '

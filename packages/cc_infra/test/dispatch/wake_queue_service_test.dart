@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart'
-    show AuthException, WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+    show
+        AuthException,
+        ChildConversationRefusedException,
+        ConversationArchivedException,
+        RunSettingsMissingException,
+        SpaceArchivedException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
@@ -21,8 +24,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dar
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_run_options.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
-import 'package:cc_harness/context.dart'
-    show ToolCallForms, plainToolForm;
+import 'package:cc_harness/context.dart' show ToolCallForms, plainToolForm;
 import 'package:cc_harness/loop.dart' show SteeringQueue;
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
@@ -32,6 +34,8 @@ import 'package:cc_infra/src/dispatch/wake_queue_service.dart';
 import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:test/test.dart';
 
+import '../helpers/no_space_memory.dart';
+import '../helpers/test_run_actor.dart';
 import 'fake_wake_repository.dart';
 
 class _NoTimer implements Timer {
@@ -63,11 +67,11 @@ class _Session implements SteeringSessionView {
   });
 
   @override
-  final String? workspaceId;
+  final String workspaceId;
   @override
-  String? get conversationId => 'conv-1';
+  String get conversationId => 'conv-1';
   @override
-  String? get agentId => 'agent-1';
+  RunRole get runRole => RunRole.agent;
   @override
   final String? runLogId;
   @override
@@ -143,14 +147,6 @@ class _Manager implements SandboxManager {
   }
 }
 
-class _Agents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    _reached.add(invocation.memberName);
-    return super.noSuchMethod(invocation);
-  }
-}
-
 class _Guard implements WakeAdmissionGuard {
   _Guard(this.answer);
 
@@ -182,7 +178,8 @@ void main() {
   >
   rows;
   late List<_Session> sessions;
-  late Map<String, Agent?> agents;
+  // Why a conversation's agent cannot run, by conversation id.
+  late Map<String, String> refusals;
   late Set<String> foreignRecords;
   late Set<String> members;
   late Set<String> activeWorkspaces;
@@ -194,17 +191,6 @@ void main() {
   late WakeQueueService queue;
   var runSeq = 0;
   var idSeq = 0;
-
-  Agent agent(String id, {AgentLifecycleStatus? status}) => Agent(
-    id: id,
-    name: id == 'agent-1' ? 'Builder' : 'Reviewer',
-    title: 't',
-    agentMdPath: '/tmp/$id.md',
-    workspaceId: 'ws-1',
-    skills: AgentSkills(const []),
-    createdAt: DateTime.utc(2026),
-    lifecycleStatus: status ?? AgentLifecycleStatus.active,
-  );
 
   WakeQueueService build() {
     final q = WakeQueueService(
@@ -221,16 +207,16 @@ void main() {
         // except those named in [foreignRecords] (`<ws>/<id>`).
         conversationSpace: (ws, conv) async =>
             foreignRecords.contains('$ws/$conv') ? null : 'sp-1',
-        agent: (ws, id) async =>
-            foreignRecords.contains('$ws/$id') ? null : agents[id],
+        isChild: (ws, conv) async => conv == 'child-1',
+        targetRefusal: (ws, conv, role) async => refusals[conv],
         isMember: (ws, user) async => members.contains(user),
         takenOver: (ws, space) async => takenOver,
-        budgetBlocked: (ws, agentId) async => budgetBlocked,
+        budgetBlocked: (ws) async => budgetBlocked,
         liveSessions: (conv) => [
           for (final s in sessions)
             if (s.conversationId == conv) s,
         ],
-        hasLiveRun: (ws, conv, agentId) async => liveRun,
+        hasLiveRun: (ws, conv, role) async => liveRun,
         dispatch: (run) {
           dispatched.add(run);
           return onDispatch(run);
@@ -260,7 +246,7 @@ void main() {
     dispatched = [];
     rows = [];
     sessions = [];
-    agents = {'agent-1': agent('agent-1'), 'agent-2': agent('agent-2')};
+    refusals = {};
     foreignRecords = {};
     members = {'user-1'};
     activeWorkspaces = {'ws-1', 'ws-2'};
@@ -283,7 +269,7 @@ void main() {
     String id, {
     String workspaceId = 'ws-1',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
+    RunRole role = RunRole.agent,
     WakeReason reason = WakeReason.peerMessage,
     String? payload,
     DateTime? notBefore,
@@ -299,12 +285,12 @@ void main() {
     workspaceId: workspaceId,
     spaceId: spaceId,
     conversationId: conversationId,
-    agentId: agentId,
+    runRole: role,
     reason: reason,
     lane: lane,
     runOptions: runOptions,
     payload: payload ?? 'payload $id',
-    detail: WakeDetail(sourceAgentId: 'agent-2'),
+    detail: WakeDetail(sourceAddress: 'scout', sourceConversationId: 'child-1'),
     dedupKey: dedupKey ?? 'key:$id',
     notBefore: notBefore ?? now,
     expiresAt: expiresAt,
@@ -331,14 +317,15 @@ void main() {
     List<String> wakeIds = const [],
     String? requestedByUserId,
     WakeReason? wakeReason,
-    String agentId = 'agent-1',
+    RunRole role = RunRole.agent,
     String workspaceId = 'ws-1',
+    String conversationId = 'conv-1',
   }) => bus.publish(
     AgentRunSettled(
-      agentId: agentId,
+      role: role,
       workspaceId: workspaceId,
       spaceId: 'sp-1',
-      conversationId: 'conv-1',
+      conversationId: conversationId,
       runId: runId,
       status: endReason == RunEndReason.completed
           ? RunStatus.completed
@@ -384,15 +371,6 @@ void main() {
       expect(repo.all('ws-1'), isEmpty);
     });
 
-    test('an agent of another workspace is refused', () async {
-      foreignRecords.add('ws-2/agent-1');
-      await expectLater(
-        queue.enqueue(wake('a', workspaceId: 'ws-2')),
-        throwsA(isA<WorkspaceMismatchException>()),
-      );
-      expect(repo.all('ws-2'), isEmpty);
-    });
-
     test('a space the conversation is not in is refused', () async {
       await expectLater(
         queue.enqueue(wake('a', spaceId: 'sp-other')),
@@ -412,23 +390,26 @@ void main() {
       expect(run.wakeContext.wakeIds, ['a']);
       expect(run.wakeContext.nonce, 'nonce1');
       expect(run.wakeContext.wakeReason, WakeReason.peerMessage);
-      expect(run.inReplyToAgentId, 'agent-2');
+      expect(run.runRole, RunRole.agent);
       expect(run.requestedByUserId, isNull);
       expect(run.prompt, isNot(contains('payload a')));
       final delivered = rowOf('a');
       expect(delivered.state, WakeState.delivered);
       expect(delivered.deliveredRunId, 'run-1');
       expect(rows, hasLength(1));
-      expect(rows.single.content, startsWith('Woke Builder: [peer-message]'));
+      expect(
+        rows.single.content,
+        startsWith('Woke the agent: [agent-message]'),
+      );
       expect(rows.single.metadata, {
         'kind': wakeDeliveredRowKind,
         'wakeIds': ['a'],
         'wakeReason': 'peer_message',
-        'wakeOrigin': 'peer-message',
+        'wakeOrigin': 'agent-message',
         'wakeHeadline': wakeHeadline(rowOf('a')),
         'wakeRunId': 'run-1',
-        'wakeAgentId': 'agent-1',
-        'wakeSourceAgentId': 'agent-2',
+        'wakeRunRole': 'agent',
+        'wakeSourceAddress': 'scout',
       });
       // The headline the text shows, as data: no parsing after "] ".
       expect(
@@ -540,24 +521,26 @@ void main() {
           'run row', () async {
         _reached.clear();
         final service = AgentDispatchService(
+          spaceMemory: const NoSpaceMemory(),
           agentDispatch: SandboxedAgentDispatchAdapter(
             hostExecution: HostExecutionGate(posture: posture),
             sandbox: _Sandbox(),
-            agentRepository: _Agents(),
             sandboxManager: manager,
           ),
           dispatchUseCase: _UseCase(),
           runLogRepo: _RunLogs(),
         );
         onDispatch = (run) async => (await service.dispatch(
-          agentId: run.agentId,
+          actor: testRunActor(
+            workspaceId: run.workspaceId,
+            conversationId: run.conversationId,
+            role: run.runRole,
+            adapterId: 'cc-harness',
+            readOnly: run.readOnly,
+          ),
           prompt: run.prompt,
-          workingDirectory: '/tmp/work',
-          workspaceId: run.workspaceId,
           spaceId: run.spaceId,
-          conversationId: run.conversationId,
           freshHistory: run.freshHistory,
-          readOnly: run.readOnly,
           requestedByUserId: run.requestedByUserId,
           wakeContext: run.wakeContext,
         )).runLog.id;
@@ -578,6 +561,60 @@ void main() {
       });
     }
 
+    test('a dispatch refused as archived is not delivered: an archived '
+        'conversation skips the wake, an archived space makes it wait until '
+        'its restore', () async {
+      onDispatch = (_) async => throw const ConversationArchivedException();
+      await queue.enqueue(wake('a'));
+      await advance(WakeQueueService.quietWindow);
+      expect(stateOf('a'), WakeState.skipped);
+      expect(rowOf('a').stateReason, WakeStateReasons.conversationArchived);
+      expect(settlements.single.reason, WakeStateReasons.conversationArchived);
+
+      var archived = true;
+      onDispatch = (_) async =>
+          archived ? throw const SpaceArchivedException() : 'run-b';
+      await queue.enqueue(wake('b'));
+      await advance(WakeQueueService.quietWindow);
+      expect(stateOf('b'), WakeState.pending);
+      expect(rowOf('b').stateReason, WakeStateReasons.spaceArchived);
+      expect(settlements, hasLength(1));
+      archived = false;
+      await advance(const Duration(minutes: 1));
+      expect(stateOf('b'), WakeState.delivered);
+    });
+
+    test('a target in an archived space waits before it is claimed: its '
+        'looks spend none of its delivery attempts', () async {
+      refusals['conv-1'] = WakeStateReasons.spaceArchived;
+      await queue.enqueue(wake('a'));
+      await advance(WakeQueueService.quietWindow);
+      for (var look = 0; look < WakeQueueService.maxAttempts + 2; look++) {
+        await advance(const Duration(minutes: 1));
+      }
+      expect(dispatched, isEmpty);
+      expect(stateOf('a'), WakeState.pending);
+      expect(rowOf('a').stateReason, WakeStateReasons.spaceArchived);
+      expect(rowOf('a').attempt, 0);
+      expect(rows, isEmpty);
+      refusals.remove('conv-1');
+      await advance(const Duration(minutes: 1));
+      expect(stateOf('a'), WakeState.delivered);
+    });
+
+    test('a wake skipped as run_settings_unavailable is said once per '
+        'conversation', () async {
+      refusals['conv-1'] = 'run_settings_unavailable';
+      await queue.enqueue(wake('a'));
+      await advance(WakeQueueService.quietWindow);
+      await queue.enqueue(wake('b'));
+      await advance(WakeQueueService.quietWindow);
+      expect(stateOf('a'), WakeState.skipped);
+      expect(stateOf('b'), WakeState.skipped);
+      expect(rows, hasLength(1));
+      expect(rows.single.metadata['wakeSkipKind'], 'run_settings_unavailable');
+    });
+
     test('an expired wake is not delivered', () async {
       await queue.enqueue(
         wake(
@@ -594,53 +631,117 @@ void main() {
   });
 
   group('admission', () {
-    test('a deleted agent skips with one system row', () async {
+    test('a conversation without a model skips with one system row', () async {
       await queue.enqueue(wake('a'));
-      agents.remove('agent-1');
+      refusals['conv-1'] = RunSettingsMissingException.kind;
       await advance(WakeQueueService.quietWindow);
       expect(dispatched, isEmpty);
-      expect(rowOf('a').stateReason, WakeStateReasons.agentDeleted);
+      expect(rowOf('a').stateReason, RunSettingsMissingException.kind);
       expect(
         rows.single.metadata['wakeSkipKind'],
-        WakeStateReasons.agentDeleted,
+        RunSettingsMissingException.kind,
       );
     });
 
-    test('an archived agent skips with one system row', () async {
+    test('wakes skipped for a missing model say so once per conversation, '
+        'until a run there settles', () async {
+      refusals['conv-1'] = RunSettingsMissingException.kind;
       await queue.enqueue(wake('a'));
-      await queue.enqueue(wake('b'));
-      agents['agent-1'] = agent(
-        'agent-1',
-        status: AgentLifecycleStatus.archived,
-      );
       await advance(WakeQueueService.quietWindow);
-      expect(dispatched, isEmpty);
+      await queue.enqueue(wake('b'));
+      await advance(WakeQueueService.quietWindow);
+      expect(stateOf('b'), WakeState.skipped);
+      expect(rows, hasLength(1));
+      // A restart remembers it: the skipped wakes are the record.
+      await queue.stop();
+      queue = build();
+      await queue.start();
+      await queue.enqueue(wake('b2'));
+      await advance(WakeQueueService.quietWindow);
+      expect(stateOf('b2'), WakeState.skipped);
+      expect(rows, hasLength(1));
+      now = now.add(const Duration(seconds: 1));
+      ledger.lastEnded['ws-1/conv-1'] = now;
+      settle('run-person');
+      await advance(const Duration(seconds: 1));
+      await queue.enqueue(wake('c'));
+      await advance(WakeQueueService.quietWindow);
+      expect(rows, hasLength(2));
+    });
+
+    test('a child conversation is woken only by its own traffic: a schedule, '
+        "goal or pipeline wake aimed at it is refused; its checker's is "
+        'not', () async {
+      for (final reason in [
+        WakeReason.schedule,
+        WakeReason.goalContinuation,
+        WakeReason.pipelineStep,
+        WakeReason.watch,
+      ]) {
+        await expectLater(
+          queue.enqueue(
+            wake('x-${reason.wire}', conversationId: 'child-1', reason: reason),
+          ),
+          throwsA(
+            isA<ChildConversationRefusedException>().having(
+              (e) => e.code,
+              'code',
+              ChildConversationRefusedException.childTargetKind,
+            ),
+          ),
+          reason: reason.wire,
+        );
+      }
+      for (final reason in [
+        WakeReason.peerMessage,
+        WakeReason.peerReply,
+        WakeReason.childCompleted,
+        WakeReason.assignment,
+        WakeReason.recovery,
+        WakeReason.limitReset,
+      ]) {
+        expect(
+          await queue.enqueue(
+            wake(
+              'ok-${reason.wire}',
+              conversationId: 'child-1',
+              reason: reason,
+            ),
+          ),
+          isTrue,
+          reason: reason.wire,
+        );
+      }
+      expect(
+        await queue.enqueue(
+          wake(
+            'check',
+            conversationId: 'child-1',
+            role: RunRole.checker,
+            reason: WakeReason.goalVerification,
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a closed child conversation skips each of its wakes with one row; '
+        "its root's wakes still run", () async {
+      await queue.enqueue(wake('a', conversationId: 'child-1'));
+      await queue.enqueue(wake('b', conversationId: 'child-1'));
+      await queue.enqueue(wake('c'));
+      refusals['child-1'] = WakeStateReasons.agentNotDispatchable;
+      await advance(WakeQueueService.quietWindow);
+      expect(dispatched.single.wakeContext.wakeIds, ['c']);
       expect(stateOf('a'), WakeState.skipped);
       expect(rowOf('a').stateReason, WakeStateReasons.agentNotDispatchable);
-      expect(rows, hasLength(2));
-      await advance(const Duration(minutes: 5));
-      expect(rows, hasLength(2));
-    });
-
-    test('a paused agent: the wake waits, re-checked each minute, and is '
-        'delivered once it is resumed', () async {
-      agents['agent-1'] = agent('agent-1', status: AgentLifecycleStatus.paused);
-      final raised = now;
-      await queue.enqueue(wake('a'));
-      await advance(WakeQueueService.quietWindow);
-      expect(stateOf('a'), WakeState.pending);
-      expect(rowOf('a').stateReason, WakeStateReasons.agentPaused);
+      expect(rowOf('b').stateReason, WakeStateReasons.agentNotDispatchable);
       expect(
-        rowOf('a').expiresAt,
-        raised.add(WakeQueueService.maxWaitOnRefusal),
+        rows.where((r) => r.metadata['kind'] == wakeSkippedRowKind),
+        hasLength(2),
       );
-      await advance(const Duration(minutes: 1));
-      expect(dispatched, isEmpty);
-      expect(rows, isEmpty);
-      agents['agent-1'] = agent('agent-1');
-      await advance(const Duration(minutes: 1));
-      expect(dispatched.single.wakeContext.wakeIds, ['a']);
-      expect(settlements.single.state, WakeState.delivered);
+      await advance(const Duration(minutes: 5));
+      expect(dispatched, hasLength(1));
     });
 
     test('a blocked budget: the wake waits, then is delivered when the block '
@@ -679,17 +780,17 @@ void main() {
     });
 
     test("a waiting wake's own expiry bounds the wait", () async {
-      agents['agent-1'] = agent('agent-1', status: AgentLifecycleStatus.paused);
+      budgetBlocked = true;
       final until = now.add(const Duration(hours: 1));
       await queue.enqueue(wake('a', expiresAt: until));
       await advance(WakeQueueService.quietWindow);
       expect(rowOf('a').expiresAt, until);
       await advance(const Duration(hours: 1));
       expect(stateOf('a'), WakeState.expired);
-      expect(settlements.single.reason, WakeStateReasons.agentPaused);
+      expect(settlements.single.reason, WakeStateReasons.budgetBlocked);
       expect(
         rows.single.metadata['wakeSkipKind'],
-        WakeStateReasons.agentPaused,
+        WakeStateReasons.budgetBlocked,
       );
     });
 
@@ -1094,7 +1195,11 @@ void main() {
       activeWorkspaces.addAll(['ws-3', 'ws-4', 'ws-5']);
       for (var i = 0; i < keys; i++) {
         await queue.enqueue(
-          wake('w$i', workspaceId: 'ws-${i % 5 + 1}', conversationId: 'conv-$i'),
+          wake(
+            'w$i',
+            workspaceId: 'ws-${i % 5 + 1}',
+            conversationId: 'conv-$i',
+          ),
         );
       }
       await advance(WakeQueueService.quietWindow);
@@ -1139,10 +1244,11 @@ void main() {
       await queue.enqueue(wake('a', requestedByUserId: 'user-1'));
       await queue.enqueue(wake('c', requestedByUserId: 'user-1'));
       await queue.hold(
-          'ws-1',
-          conversationId: 'conv-1',
-          agentId: 'agent-1',
-          reason: 'stopped');
+        'ws-1',
+        conversationId: 'conv-1',
+        role: RunRole.agent,
+        reason: 'stopped',
+      );
       final notYours = throwsA(
         isA<AuthException>().having((e) => e.code, 'code', wakeNotYoursKind),
       );
@@ -1196,8 +1302,9 @@ void main() {
         await queue.hold(
           'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
-          reason: 'stopped');
+          role: RunRole.agent,
+          reason: 'stopped',
+        );
         expect(
           await queue.release(
             'ws-1',
@@ -1236,13 +1343,10 @@ void main() {
         wake('b1', workspaceId: 'ws-2', conversationId: 'd1'),
       );
       await advance(WakeQueueService.quietWindow);
-      expect(
-        [
-          for (final r in dispatched)
-            if (r.workspaceId == 'ws-1') r.conversationId,
-        ],
-        hasLength(WakeQueueService.maxDispatchesPerWorkspace),
-      );
+      expect([
+        for (final r in dispatched)
+          if (r.workspaceId == 'ws-1') r.conversationId,
+      ], hasLength(WakeQueueService.maxDispatchesPerWorkspace));
       // A second workspace is not stuck behind the first.
       expect(dispatched.where((r) => r.workspaceId == 'ws-2'), hasLength(1));
       final first = dispatched.first.conversationId;
@@ -1281,10 +1385,20 @@ void main() {
     });
 
     test("a person's stop holds only the stopped agent's wakes, never a "
-        "goal's", () async {
+        "child conversation's, a checker's or a goal's", () async {
       final later = now.add(const Duration(minutes: 1));
       await queue.enqueue(wake('mine', notBefore: later));
-      await queue.enqueue(wake('peer', agentId: 'agent-2', notBefore: later));
+      await queue.enqueue(
+        wake('peer', conversationId: 'child-1', notBefore: later),
+      );
+      await queue.enqueue(
+        wake(
+          'check',
+          role: RunRole.checker,
+          reason: WakeReason.goalVerification,
+          notBefore: later,
+        ),
+      );
       await queue.enqueue(
         wake(
           'goal',
@@ -1294,8 +1408,10 @@ void main() {
       settle('run-0', endReason: RunEndReason.stoppedByUser);
       await pumpEventQueue();
       expect(stateOf('mine'), WakeState.held);
-      // Another agent's wake waits for that agent, not for this Stop.
+      // Another conversation's wake waits for its agent, not for this
+      // Stop; so does the checker's.
       expect(stateOf('peer'), WakeState.pending);
+      expect(stateOf('check'), WakeState.pending);
       // The goal's own wake: the goal decides (it pauses on the Stop).
       expect(stateOf('goal'), WakeState.pending);
     });
@@ -1573,8 +1689,9 @@ void main() {
         await queue.hold(
           'ws-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
-          reason: 'r'),
+          role: RunRole.agent,
+          reason: 'r',
+        ),
         0,
       );
       expect(stateOf('a', ws: 'ws-2'), WakeState.pending);
@@ -1631,7 +1748,7 @@ void main() {
       queue.registerGuard(
         _AsyncGuard(
           (w) async =>
-              await queue.agentBusy(w.workspaceId, w.conversationId, w.agentId)
+              await queue.agentBusy(w.workspaceId, w.conversationId, w.runRole)
               ? const WakeAdmission.skip('rule:busy')
               : const WakeAdmission.admit(),
         ),
@@ -1651,29 +1768,31 @@ void main() {
 
     test('a run that is not held is busy for a rule', () async {
       held.heldForBackgroundOnly = false;
-      expect(await queue.agentBusy('ws-1', 'conv-1', 'agent-1'), isTrue);
+      expect(await queue.agentBusy('ws-1', 'conv-1', RunRole.agent), isTrue);
       held.heldForBackgroundOnly = true;
-      expect(await queue.agentBusy('ws-1', 'conv-1', 'agent-1'), isFalse);
+      expect(await queue.agentBusy('ws-1', 'conv-1', RunRole.agent), isFalse);
     });
 
     for (final (name, answer) in [
-      ('defers', const WakeAdmission.defer(reason: 'orchestration_budget')),
+      ('defers', const WakeAdmission.defer(reason: 'budget_blocked')),
       ('skips', const WakeAdmission.skip('rule:superseded')),
     ]) {
-      test("a wake a guard $name does not end the person's background task",
-          () async {
-        queue.registerGuard(_Guard((_) => answer));
-        await queue.enqueue(
-          wake(
-            'g',
-            requestedByUserId: 'user-1',
-          ).copyWith(detail: WakeDetail(goalId: 'goal-1')),
-        );
-        await advance(WakeQueueService.quietWindow);
-        expect(held.yields, 0);
-        expect(held.acceptsSteering, isTrue);
-        expect(dispatched, isEmpty);
-      });
+      test(
+        "a wake a guard $name does not end the person's background task",
+        () async {
+          queue.registerGuard(_Guard((_) => answer));
+          await queue.enqueue(
+            wake(
+              'g',
+              requestedByUserId: 'user-1',
+            ).copyWith(detail: WakeDetail(goalId: 'goal-1')),
+          );
+          await advance(WakeQueueService.quietWindow);
+          expect(held.yields, 0);
+          expect(held.acceptsSteering, isTrue);
+          expect(dispatched, isEmpty);
+        },
+      );
     }
 
     test('a yielded run still listed when its settlement arrives holds '

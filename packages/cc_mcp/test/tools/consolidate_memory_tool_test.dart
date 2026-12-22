@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/working_memory_item.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/working_memory_item_repository.dart';
@@ -22,7 +21,6 @@ void main() {
           factRepository: _FakeFacts(),
           resolveDomainUseCase: ResolveOrCreateDomainUseCase(
             domainRepository: _FakeDomains(),
-            grantRepository: _FakeGrants(),
           ),
         ),
       ),
@@ -41,6 +39,16 @@ void main() {
     final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
     expect(body['facts_created'], 0);
   });
+
+  test('sleep on one conversation reports it', () async {
+    final result = await tool.run({
+      'workspace_id': 'ws-1',
+      'conversation_id': 'conv-1',
+    });
+    expect(result.isError, isFalse);
+    final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
+    expect(body['conversation_id'], 'conv-1');
+  });
 }
 
 class _FakeWorkingMemory implements WorkingMemoryItemRepository {
@@ -52,9 +60,9 @@ class _FakeWorkingMemory implements WorkingMemoryItemRepository {
       const <WorkingMemoryItem>[];
 
   @override
-  Future<List<WorkingMemoryItem>> getForAgent(
+  Future<List<WorkingMemoryItem>> getForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async => const <WorkingMemoryItem>[];
 
   @override
@@ -67,11 +75,6 @@ class _FakeFacts implements MemoryFactRepository {
 }
 
 class _FakeDomains implements MemoryDomainRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) {}
-}
-
-class _FakeGrants implements MemoryAccessGrantRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) {}
 }

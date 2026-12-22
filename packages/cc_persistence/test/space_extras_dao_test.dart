@@ -1,7 +1,6 @@
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -145,21 +144,15 @@ void main() {
     });
   });
 
-  group('SpaceExtrasDao — per-space agent autonomy', () {
-    setUp(() async {
-      await seedAgent(db, 'agent:1');
-      await seedAgent(db, 'agent:2');
-    });
-
-    test('set then get a single agent dial', () async {
+  group('SpaceExtrasDao — per-space autonomy', () {
+    test('set then get the space dial', () async {
       await db.spaceExtrasDao.setAutonomy(
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'actFreely',
       );
-      final row = await db.spaceExtrasDao.autonomyFor('w-1', 'c-1', 'agent:1');
+      final row = await db.spaceExtrasDao.autonomyFor('w-1', 'c-1');
       expect(row, isNotNull);
       expect(row!.autonomyLevel, 'actFreely');
     });
@@ -169,20 +162,18 @@ void main() {
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'proposeOnly',
       );
       await db.spaceExtrasDao.setAutonomy(
         id: 'a-2',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'actWithApproval',
       );
-      final row = await db.spaceExtrasDao.autonomyFor('w-1', 'c-1', 'agent:1');
+      final row = await db.spaceExtrasDao.autonomyFor('w-1', 'c-1');
       expect(row, isNotNull);
       expect(row!.autonomyLevel, 'actWithApproval');
-      // Still one row per (ws, space, agent) unique key.
+      // Still one row per space.
       final all = await db.spaceExtrasDao
           .watchAutonomyForSpace('w-1', 'c-1')
           .first;
@@ -194,14 +185,10 @@ void main() {
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'actFreely',
       );
       // Foreign workspace sees nothing.
-      expect(
-        await db.spaceExtrasDao.autonomyFor('w-2', 'c-1', 'agent:1'),
-        isNull,
-      );
+      expect(await db.spaceExtrasDao.autonomyFor('w-2', 'c-1'), isNull);
       expect(
         await db.spaceExtrasDao.watchAutonomyForSpace('w-2', 'c-1').first,
         isEmpty,
@@ -213,14 +200,10 @@ void main() {
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'actFreely',
       );
-      // Same ws + agent, different space — not found.
-      expect(
-        await db.spaceExtrasDao.autonomyFor('w-1', 'c-2', 'agent:1'),
-        isNull,
-      );
+      // Same workspace, different space: not found.
+      expect(await db.spaceExtrasDao.autonomyFor('w-1', 'c-2'), isNull);
     });
 
     test('setAutonomy with null clears the dial', () async {
@@ -228,20 +211,15 @@ void main() {
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'actFreely',
       );
       await db.spaceExtrasDao.setAutonomy(
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: null,
       );
-      expect(
-        await db.spaceExtrasDao.autonomyFor('w-1', 'c-1', 'agent:1'),
-        isNull,
-      );
+      expect(await db.spaceExtrasDao.autonomyFor('w-1', 'c-1'), isNull);
       expect(
         await db.spaceExtrasDao.watchAutonomyForSpace('w-1', 'c-1').first,
         isEmpty,
@@ -253,7 +231,6 @@ void main() {
         id: 'a-1',
         workspaceId: 'w-1',
         spaceId: 'c-1',
-        agentId: 'agent:1',
         autonomyLevel: 'proposeOnly',
       );
       final first = await db.spaceExtrasDao

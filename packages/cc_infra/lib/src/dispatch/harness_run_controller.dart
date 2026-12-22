@@ -7,9 +7,8 @@ import 'package:cc_harness/loop.dart';
 /// External-CLI transports never [begin] it, so [pause] refuses for them —
 /// they have no safe boundary, and callers fall back to stopping the run.
 class HarnessRunController {
-  /// The gate the loop (and every subagent loop, which shares it) waits on at
-  /// the next clean turn boundary, so a take-over holds the whole
-  /// conversation.
+  /// The gate the loop waits on at the next clean turn boundary, so a
+  /// take-over holds the whole conversation.
   final PauseGate pauseGate = PauseGate();
 
   bool _active = false;

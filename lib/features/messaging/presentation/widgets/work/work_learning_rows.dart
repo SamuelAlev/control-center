@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// A person raised a held pipeline run's cap (`metadata.kind:
-/// orchestration_cap_raised`, with `old_micros`, `new_micros`, `user_id`):
+/// pipeline_cap_raised`, with `old_micros`, `new_micros`, `user_id`):
 /// who, from what, to what.
 class CapRaisedRow extends ConsumerWidget {
   /// Creates the row.

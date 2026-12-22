@@ -19,20 +19,18 @@ import 'package:control_center/features/newsfeed/presentation/screens/article_we
     if (dart.library.js_interop) 'package:control_center/features/newsfeed/presentation/screens/article_webview_screen_web.dart';
 import 'package:control_center/features/newsfeed/presentation/screens/newsfeed_screen.dart';
 import 'package:control_center/features/observability/presentation/screens/observability_screen.dart';
+import 'package:control_center/features/observability/presentation/screens/runs_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_run_detail_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_run_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipelines_screen.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipelines_settings_screen.dart';
-import 'package:control_center/features/plan_studio/presentation/screens/plan_studio_screen.dart';
-import 'package:control_center/features/plan_studio/presentation/screens/plans_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/compose_pull_request_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_list_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/account_profile_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/adapters_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/agent_permissions_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/agents_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/appearance_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/audio_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/audit_log_settings_screen.dart';
@@ -44,6 +42,7 @@ import 'package:control_center/features/settings/presentation/screens/maintenanc
 import 'package:control_center/features/settings/presentation/screens/mcp_servers_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/meetings_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/members_settings_screen.dart';
+import 'package:control_center/features/settings/presentation/screens/models_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/newsfeed_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/notifications_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/profile_settings_screen.dart';
@@ -345,6 +344,28 @@ List<GoRoute> codeExecutionRoutes() {
             executionId: state.pathParameters['executionId'],
           ),
         ),
+        key: pageKey,
+      ),
+    ),
+  ];
+}
+
+/// Observability → Runs: the list and one run, SIBLINGS sharing one page key
+/// (see [memoryRoutes]), so the list's filters, how far it is shown and its
+/// scroll position survive opening a run.
+List<GoRoute> runLogRoutes() {
+  const pageKey = ValueKey('runs_screen');
+  return [
+    GoRoute(
+      path: runsRoute(workspaceIdParam),
+      pageBuilder: (context, state) =>
+          buildPage(state, _absorb(const RunsScreen()), key: pageKey),
+    ),
+    GoRoute(
+      path: runRoute(workspaceIdParam, runIdParam),
+      pageBuilder: (context, state) => buildPage(
+        state,
+        _absorb(RunsScreen(runId: state.pathParameters['runId'])),
         key: pageKey,
       ),
     ),
@@ -697,9 +718,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const MembersSettingsScreen())),
           ),
           GoRoute(
-            path: settingsAgentsRoute(workspaceIdParam),
+            path: settingsModelsRoute(workspaceIdParam),
             pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const AgentsSettingsScreen())),
+                buildPage(state, _absorb(const ModelsSettingsScreen())),
           ),
           ...environmentSettingsRoutes(),
           GoRoute(
@@ -796,6 +817,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const ObservabilityScreen())),
           ),
           ...codeExecutionRoutes(),
+          ...runLogRoutes(),
           GoRoute(
             path: inboxRoute(workspaceIdParam),
             pageBuilder: (context, state) =>
@@ -850,33 +872,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                       attempt: int.tryParse(
                         state.uri.queryParameters['attempt'] ?? '',
                       ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          // Plan Studio (PRD 17): the plans hub + the studio for one plan.
-          GoRoute(
-            path: plansRoute(workspaceIdParam),
-            pageBuilder: (context, state) => buildPage(
-              state,
-              _absorb(
-                PlansScreen(
-                  workspaceId: state.pathParameters['workspaceId'] ?? '',
-                ),
-              ),
-            ),
-            routes: [
-              GoRoute(
-                path: ':kind/:id',
-                pageBuilder: (context, state) => buildPage(
-                  state,
-                  _absorb(
-                    PlanStudioScreen(
-                      workspaceId: state.pathParameters['workspaceId'] ?? '',
-                      kind: state.pathParameters['kind'] ?? 'orchestration',
-                      id: state.pathParameters['id'] ?? '',
                     ),
                   ),
                 ),

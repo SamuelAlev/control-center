@@ -30,7 +30,6 @@ WakeRuleView _rule(
   workspaceId: ws,
   spaceId: 's1',
   conversationId: 'c1',
-  agentId: 'a1',
   origin: WakeRuleOrigin.person,
   trigger: trigger,
   triggerKind: triggerKind,
@@ -89,7 +88,7 @@ void main() {
     expect(find.text(l.schedulesEmptyDescription), findsOneWidget);
   });
 
-  testWidgets('each row: trigger in words, agent, status, runs and money', (
+  testWidgets('each row: trigger in words, status, runs and money; no agent', (
     tester,
   ) async {
     await pump(tester, [
@@ -111,7 +110,6 @@ void main() {
     expect(find.text(l.scheduleStatusPaused), findsOneWidget);
     expect(find.text(l.scheduleStatusEnded), findsOneWidget);
     expect(find.text(l.wakeRuleEndCostCap), findsOneWidget);
-    expect(find.text(l.scheduleWakes('Builder')), findsNWidgets(4));
     expect(find.text(l.scheduleRuns(3)), findsNWidgets(4));
     expect(find.text(l.goalMoney(r'$1.50', r'$5.00')), findsNWidgets(4));
     expect(find.text(l.scheduleSkipped(1)), findsNWidgets(4));
@@ -167,7 +165,7 @@ void main() {
   testWidgets('a row opens the schedule route; the detail shows the note '
       'and whom it acts for', (tester) async {
     await pump(tester, [_rule('r1')]);
-    await tester.tap(find.text(l.scheduleWakes('Builder')));
+    await tester.tap(find.text(l.scheduleRuns(3)));
     await tester.pumpAndSettle();
     expect(find.text('Opened /schedules/r1?workspace_id=$ws'), findsOneWidget);
 

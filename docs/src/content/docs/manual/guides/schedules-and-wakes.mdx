@@ -35,7 +35,7 @@ Agents use `wake_me` for schedules (max 30 days, default 7) and **watches**, `li
 | `on:ticket:<id>` | Ticket settles |
 | `on:pipeline_run:<id>` | Pipeline run ends |
 
-An agent's own actions never trigger its watches. On the built-in harness, background `bash` commands also wake the agent when they exit.
+Schedules, watches and `wake_me` belong to a top-level conversation: a [child conversation](/manual/guides/parallel-agents/) cannot have them (refused with `conversation_child_target`), and the schedule dialog does not offer one as a target. An agent's own actions never trigger its watches. On the built-in harness, background `bash` commands also wake the agent when they exit.
 
 ## Inspect and control wakes
 
@@ -62,7 +62,7 @@ Admins configure defaults under **Settings → Workspace → Schedules**:
 ## Related guides
 
 - [Long-running goals](/manual/guides/pursue-a-goal/)
-- [Run agents in parallel and together](/manual/guides/parallel-agents/)
+- [Work with child conversations and parallel spaces](/manual/guides/parallel-agents/)
 - [Pipelines and triggers](/manual/guides/create-pipeline/)
 
 ## Related concepts

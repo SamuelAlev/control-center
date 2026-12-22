@@ -2,10 +2,10 @@
 title: Slack e pontes de chat
 description: Ligue o Slack sem URL público, associe as contas dos membros, personalize o bot e conduza agentes ou redija tickets a partir de threads.
 slug: pt-PT/manual/guias/integracao-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Ligue um espaço de trabalho ao **Slack** para que os colegas possam mencionar agentes com `@`, acompanhar respostas em threads e redigir tickets diretamente a partir do Slack. A ponte liga-se *para fora* através do Socket Mode, por isso o seu servidor não precisa de **nenhum URL público, túnel ou porta aberta**.
+Ligue um espaço de trabalho ao **Slack** para que os colegas possam mencionar o bot para pôr um agente a trabalhar, acompanhar respostas em threads e redigir tickets diretamente a partir do Slack. A ponte liga-se *para fora* através do Socket Mode, por isso o seu servidor não precisa de **nenhum URL público, túnel ou porta aberta**.
 
 Requer o papel `owner` ou `admin` no espaço de trabalho, além de permissão para instalar aplicações do Slack.
 
@@ -69,7 +69,8 @@ Isto cria um **rascunho** privado à espera em **Definições → Você → Perf
 <summary>Resolução de problemas</summary>
 
 - **`Connection error`:** verifique `invalid_auth` / `token_revoked` (cole novamente os tokens) ou `missing_scope` (adicione o âmbito, reinstale no Slack e volte a ligar).
-- **O bot ignora menções:** confirme o `/invite @bot`, que a conta está associada, que a função é `member` ou superior (não `viewer`/`guest`) e que o espaço de trabalho tem pelo menos um agente.
+- **O bot ignora menções:** confirme o `/invite @bot`, que a conta está associada, e que a função é `member` ou superior (não `viewer`/`guest`).
+- **O bot responde «A execução não pôde arrancar»:** a conversa não tem um modelo que consiga executar. A sua mensagem fica guardada no espaço; defina um modelo predefinido em **Definições → Espaço de trabalho → Modelos**, ou escolha um para a conversa, e envie de novo.
 - **Respostas completas em vez de streaming:** a API de streaming do Slack exige Agents & AI Apps num plano pago. As mensagens com mais de 40 000 caracteres são truncadas em 39 000, com uma ligação para a transcrição completa.
 
 </details>

@@ -364,30 +364,65 @@
 # Lowered 2026-12-19 by 14: c176e5945 grew remote_rpc_catalog.dart by 5 past
 # its baseline and failed CI; dictation.watchPartials moved to
 # catalog/meeting_ops.dart, beside its wire form.
-packages/cc_domain/lib/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart  2046
-packages/cc_domain/lib/src/dtos/dtos.dart  3187
-packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2298
-packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1668
-packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1618
-packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
+# Lowered 2026-12-20: builtin_pipeline_seeds.dart lost the agent-id roster
+# (BuiltInAgentIds); the built-in Agent nodes live in builtin_agent_nodes.dart.
+# Lowered 2026-12-21 (conversations run on models): remote_rpc_catalog.dart,
+# catalog_wire.dart and cc_server_runtime.dart lost the agent, team, presence
+# and memory-grant ops and their wiring; demo_seeder.dart's sub-agent roster
+# and bus moved to demo/demo_sub_agent_seed.dart. dtos.dart, dispatch_session*.dart,
+# messaging_service.dart and rig_service.dart lost the agent, peer-ask and
+# mention paths.
+# Lowered 2026-12-21 (review fixes): messaging_service.dart's retry override
+# check moved to RunActorResolver.withOverrides and its dispatch failure row
+# to messaging/dispatch_or_say.dart; remote_rpc_catalog.dart's
+# agent_working_memory.watchByConversation moved to catalog/working_memory_ops.dart.
+# Lowered 2026-12-21 (review fixes, second pass): messaging_service.dart's plan
+# refinement moved to messaging/messaging_plan_refinement.dart,
+# dispatch_session.dart's lane and transcript keys to
+# dispatch_session_history.dart, and chat_bridge_service.dart's setup cards to
+# chat/chat_bridge_setup.dart (it is now under the budget).
+# Lowered 2026-12-21 (review rounds 1 and 2): the conversation ops and their
+# watch moved from remote_rpc_catalog.dart to catalog/conversation_ops.dart;
+# dispatch_session.dart's MCP config path to dispatch_session_sandbox.dart;
+# dispatch_session_claude_cli.dart no longer removes an MCP file from the
+# overlay; messaging_service.dart and cc_server_runtime.dart shrank with them.
+# Lowered 2026-12-21: messaging_service.dart's refine action (now scoped to
+# the plan's conversation) moved to messaging/messaging_plan_refinement.dart.
+# Lowered 2026-12-21 (review round 3): dispatch_session.dart's _abortRun moved
+# to dispatch_session_run_end.dart, messaging_service.dart's reply hints to
+# messaging/messaging_reply_hints.dart; cc_server_runtime.dart's run MCP
+# config resolver and boot sweep to server_mcp_control.dart.
+# Lowered 2026-12-21 (first default run settings): remote_rpc_catalog.dart's
+# run replay loader moved to catalog/run_replay.dart, cc_server_runtime.dart's
+# boot models upgrade to runtime/server_boot_sweeps.dart.
+# Lowered 2026-12-22 (review round 4): messaging_service.dart and
+# remote_rpc_catalog.dart shrank with the server builder's round 4 fixes.
+# Lowered 2026-12-22 (review round 5): messaging_service.dart's stream reuse
+# moved to messaging/messaging_stream_reuse.dart; cc_server_runtime.dart lost
+# the worktree GC listener's merged-PR arguments.
+# Lowered 2026-12-22 (review round 6): messaging_service.dart's archived-target
+# gate and its conversation read moved to messaging_archive_gate.dart.
+packages/cc_domain/lib/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart  1952
+packages/cc_domain/lib/src/dtos/dtos.dart  2945
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2153
+packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1658
+packages/cc_infra/lib/src/messaging/messaging_service.dart  1517
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1863
 packages/cc_infra/lib/src/network/github_graphql_client.dart  2755
 packages/cc_infra/lib/src/network/github_pr_client.dart  2344
 packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1898
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2655
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
-packages/cc_infra/lib/src/rigs/rig_service.dart  2497
+packages/cc_infra/lib/src/rigs/rig_service.dart  2496
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
-packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2911
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2940
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8999
-packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2751
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8733
+packages/cc_server_core/lib/src/demo/demo_seeder.dart  2796
 packages/cc_server_core/lib/src/forge/github_clients.dart  1705
 packages/cc_server_core/lib/src/local_rpc_server.dart  2518
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14569
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  13468
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2293
 packages/cc_ui/lib/src/components/cc_menu.dart  1718

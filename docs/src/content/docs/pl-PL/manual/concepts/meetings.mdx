@@ -2,7 +2,7 @@
 title: Spotkania i kalendarz
 description: Jak działa lokalne nagrywanie spotkań, transkrypcja i etykiety mówców, dokąd trafiają dane poza maszynę oraz jak Kalendarz Google pozostaje zsynchronizowany.
 slug: pl-PL/podrecznik/koncepcje/spotkania
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Każde **spotkanie** to nagrana i transkrybowana rozmowa z notatkami, zadaniami i decyzjami. **Wydarzenie kalendarza** to zaplanowane spotkanie zsynchronizowane z Kalendarzem Google. Można je połączyć, choć w obrębie jednego obszaru roboczego pozostają osobnymi rekordami.
@@ -16,6 +16,7 @@ Zapis podsumowania działa jako zwykła tura agenta (potok `meeting_summary`), w
 :::
 
 - **Przechwytywanie dwukanałowe:** Twój mikrofon (`You`) i dźwięk systemowy (`Others`) nagrywane są osobno przez bezsterownikowe API systemu operacyjnego (Core Audio taps w macOS, pętla WASAPI w Windows, PipeWire/PulseAudio w Linuksie). W przeglądarce udostępnij kartę lub ekran z włączonym dźwiękiem.
+- **Profil wejścia:** **Ustawienia → Ty → Audio** określa, jak mikrofon jest przetwarzany, zanim mowa zostanie przepisana na tekst, zarówno w spotkaniach, jak i w dyktowaniu. **Izolacja głosu** (domyślna) usuwa to, co ten komputer odtwarza przez mikrofon, i przycisza muzykę, wideo i inne dźwięki wokół Twojego głosu; **Studio** nie stosuje żadnego przetwarzania; **Niestandardowy** ustawia tłumienie echa i redukcję szumów pojedynczo. Głos z telewizora lub innej osoby w pokoju, słyszany, gdy milczysz, nadal jest mową i może zostać przepisany.
 - **Modele mowy:** pobierane przy pierwszym uruchomieniu i ładowane przy starcie serwera (po zmianie uruchom serwer ponownie w **Ustawienia → Serwer → Modele głosu i spotkań**): Parakeet TDT 0.6B v3 (domyślny, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) lub Whisper base.en (~198 MB).
 - **Profile głosu:** zmiana nazwy mówcy może zapisać jego wzorzec głosu, aby był automatycznie rozpoznawany na przyszłych spotkaniach obszaru roboczego.
 - **Przechowywanie:** surowe nagrania audio pozostają w `<dataDir>/meetings/<meetingId>/` i nie są usuwane automatycznie. Agenci nie mają narzędzia do bezpośredniego odczytu spotkań; decyzje trafiają do nich tylko wtedy, gdy zostaną dodane do pamięci.
@@ -37,4 +38,4 @@ Konta kalendarza należą do jednego obszaru roboczego i jednego członka (wiele
 ## Powiązane koncepcje
 
 - [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
-- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Zgłoszenia, potoki i rozmowy podrzędne](/pl-PL/podrecznik/koncepcje/zgloszenia/)

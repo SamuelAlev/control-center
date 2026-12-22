@@ -1,30 +1,29 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_inspection.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_summaries_port.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
+import 'package:cc_domain/features/settings/domain/entities/run_model_option.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_header.dart';
 import 'package:control_center/features/messaging/providers/context_inspection_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _workspaceId = 'ws-context-tabs';
 const _spaceId = 'space-context-tabs';
-const _agentId = 'agent-context-tabs';
 
 class _Workspace extends ActiveWorkspaceIdNotifier {
   @override
@@ -106,39 +105,35 @@ void main() {
           standingConversationIdProvider(
             _spaceId,
           ).overrideWith((ref) async => conversations.first.id),
-          spaceParticipantsProvider(_spaceId).overrideWith(
-            (ref) => Stream.value([
-              SpaceParticipant(
-                id: 'participant-context-tabs',
-                spaceId: _spaceId,
-                principalId: _agentId,
-                participantType: PrincipalType.agent,
-                role: 'member',
-                joinedAt: now,
+          // Every conversation runs on the workspace default, a 200k model.
+          appPreferencesProvider.overrideWithValue(AppPreferences.inMemory({})),
+          runModelOptionsProvider(_workspaceId).overrideWith(
+            (ref) async => [
+              RunModelOption(
+                adapterId: 'anthropic',
+                adapterName: 'Anthropic',
+                modelId: 'claude-x',
+                name: 'Claude X',
+                contextWindow: 200000,
               ),
-            ]),
+            ],
           ),
-          agentDetailProvider(_agentId).overrideWith(
-            (ref) async => Agent(
-              id: _agentId,
-              name: 'Agent',
-              title: 'Engineer',
-              agentMdPath: '/tmp/agent.md',
-              workspaceId: _workspaceId,
-              skills: AgentSkills([]),
-              contextSize: 200000,
-              createdAt: now,
+          workspaceDefaultRunSettingsProvider(_workspaceId).overrideWith(
+            (ref) => Stream.value(
+              RunSettings(adapterId: 'anthropic', modelId: 'claude-x'),
             ),
           ),
+          spaceConversationsProvider(
+            _spaceId,
+          ).overrideWith((ref) => Stream.value(conversations)),
           contextInspectionProvider.overrideWith(
-            (ref, args) async => const ContextInspection(
+            (ref, args) async => ContextInspection(
               workspaceId: _workspaceId,
               spaceId: _spaceId,
-              agentId: _agentId,
-              agentName: 'Agent',
+              conversationId: args.conversationId,
               mode: 'chat',
               windowTokens: 200000,
-              segments: [],
+              segments: const [],
             ),
           ),
         ],

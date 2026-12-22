@@ -1,37 +1,58 @@
 ---
-title: Konfiguracja agentów i cykl życia zgłoszenia
-description: Pola encji agenta, typy wyliczeniowe, ustawienia `.agents/harness.json`, hooki powłoki oraz stany na żywo, a także pola i przejścia statusów zgłoszeń.
+title: Ustawienia uruchomienia, rozmowy podrzędne i cykl życia zgłoszenia
+description: Ustawienia uruchomienia, pola i limity rozmów podrzędnych, ustawienia `.agents/harness.json`, hooki powłoki oraz przejścia statusów zgłoszeń i ich pola.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Pola encji agenta
+## Ustawienia uruchomienia
+
+Adapter, model i wysiłek uruchomienia (`RunSettings`):
 
 | Pole | Typ | Uwagi |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Unikalny identyfikator i obszar roboczy będący właścicielem (wymagane) |
-| `name`, `title` | `String` | Krótki identyfikator wzmianki `@` i tytuł roli (wymagane, niepuste) |
-| `agentMdPath` | `String` | Ścieżka do pliku definicji `.md` agenta |
-| `reportsTo` | `String?` | Identyfikator agenta nadrzędnego |
-| `skills` | `AgentSkills` | Niezmienny zbiór identyfikatorów umiejętności, bez rozróżniania wielkości liter |
-| `persona`, `systemPrompt` | `String?` | Persona zachowania i dołączane **Instrukcje agenta** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (domyślnie, gdy null) lub `claude-code`; identyfikator modelu |
-| `effort` | `String?` | Identyfikator poziomu rozumowania (z `thinkingLevels` modelu) |
-| `contextSize` | `int?` | Maks. tokeny kontekstu (ogranicza wbudowany; mierzy Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (domyślnie) lub `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (domyślnie), `paused` (zatrzymanie z powodu budżetu; czeka ≤7 dni), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Miesięczny limit w mikrodolarach (`0` = bez limitu) lub wspólna polityka budżetowa |
-| `silenceTimeoutMinutes` | `int?` | Nadpisanie limitu ciszy (`1–240`) |
-| `maxConcurrentTasks` | `int` | Domyślnie `1` (pojemność obecności) |
-| `strictMode` | `bool` | Zapisywany jako **Ścisła weryfikacja tożsamości**; nieużywany w działaniu |
-| `createdAt` | `DateTime` | Znacznik czasu utworzenia |
+| `adapterId` | `String` | Adapter: `cc-harness` (Control Center built-in) lub `claude-code` |
+| `modelId` | `String` | Model, który adapter wymienia dla obszaru roboczego (`list_models`, `runModels.list`); zapisywany jako `adapter/model` |
+| `effort` | `String?` | Jeden z poziomów wysiłku modelu; brak dla modelu bez poziomów |
 
-**Wyprowadzany `AgentLiveState` (kolejność sortowania):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, tylko per uruchomienie) → `succeeded` (4, tylko per uruchomienie) → `idle` (5) → `neverRun` (6).
+**Skąd się biorą:**
+
+| Uruchomienie | Ustawienia |
+| --- | --- |
+| Agent rozmowy | Jej własne, a jeśli brak, `default_run_settings` obszaru roboczego |
+| Agent rozmowy podrzędnej | Jej własne, czyli to, co nazwał `spawn_agent`; w przeciwnym razie ustawienia rodzica, zapisane w rozmowie podrzędnej w chwili jej startu |
+| Kontroler (`run_role = checker`) | Ustawienia celu kontrolera, a jeśli brak, przestrzeni, a jeśli brak, rozmowy |
+| Krok potoku | Wbudowany agent kroku, a jeśli brak, pierwszy połączony węzeł Agent, który je ustawia, a jeśli brak, ustawienia domyślne obszaru roboczego |
+| Krótkie zadania (tytuły, `/btw`, `/handoff`, wywiad `/goal`) | `small_task_run_settings`, a jeśli brak, szybki model domyślnego dostawcy, a jeśli brak, ustawienia domyślne; wyłączone, gdy nie ma żadnych |
+
+Uruchomienie bez ustawień jest odrzucane z kodem `run_settings_missing`; nieznany adapter, model lub wysiłek jest odrzucany, nigdy zastępowany. `conversation.setRunSettings` wymaga uprawnienia zapisu w przestrzeni i działa od następnego uruchomienia. Zmiana adaptera rozpoczyna nową natywną sesję.
+
+## Rozmowy podrzędne
+
+Rozmowa podrzędna to wiersz w `conversations` z rodzicem. Te pola są ustawiane tylko w rozmowie podrzędnej:
+
+| Pole | Typ | Uwagi |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Rozmowa, której agent ją uruchomił, w tej samej przestrzeni |
+| `spawnDepth` | `int` | 1 dla rozmowy podrzędnej rozmowy głównej, 2 dla rozmowy podrzędnej rozmowy podrzędnej |
+| `title` | `String` | Jej cel, od 1 do 80 znaków, unikalny wśród rozmów podrzędnych tego samego rodzica (zamknięta rozmowa zachowuje tytuł) |
+| `task` | `String` | Jej zadanie, przypięte u góry zakładki |
+| `runSettings` | `RunSettings` | Adapter, model i wysiłek, których używają jej uruchomienia |
+| `skills` | `List<String>?` | Odwołania do umiejętności (`slug` lub `repo:<repoId>:<slug>`); wartość pusta oferuje wszystkie umiejętności, które ma rodzic |
+| `readOnly` | `bool` | Profil uruchomienia tylko do odczytu; dziedziczony z uruchomienia rodzica tylko do odczytu |
+| `subAgentState` | wyliczenie | `running`, `queued` (czeka na wolne miejsce uruchomienia), `idle` (można ją wybudzić), `stopped` (zamknięta; pisanie w niej otwiera ją ponownie) |
+
+Rozmowa podrzędna zawsze działa w trybie Agent (`chat`). Jej uruchomienia działają w imieniu tej osoby, w imieniu której działało uruchomienie rozmowy nadrzędnej; uruchomienie, które osoba rozpoczyna, pisząc w rozmowie podrzędnej, działa w imieniu tej osoby.
+
+**Limity:** głębokość 2 (rozmowa główna ma 0), 8 rozmów podrzędnych niezatrzymanych w jednym drzewie, 4 działające na rodzica (reszta czeka w kolejce), wiadomości do 16 384 znaków, 10 wiadomości na parę rozmów na minutę, 100 wiadomości w drzewie między wiadomościami osoby (`agent_turn_ceiling`).
+
+**Rodzaje odmów:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` oraz `budget_blocked` (uruchomienie rozmowy podrzędnej, gdy [budżet obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-miesięczny-budżet-obszaru-roboczego) wstrzymuje uruchomienia). Czego osoba nie może zrobić z rozmową podrzędną: `conversation_child_mode` (zmienić jej tryb), `conversation_child_archive` (zarchiwizować ją osobno; zamknąć ją albo zarchiwizować jej rozmowę główną), `conversation_child_fork` (rozwidlić ją), `conversation_child_target` (cel, harmonogram, regułę wybudzenia, start zgłoszenia, mostek czatu lub wątek na niej) oraz `conversation_not_child` (działanie rozmowy podrzędnej na rozmowie głównej). `/plan` w rozmowie podrzędnej jest odrzucane jako zmiana trybu. Tytuł rozmowy podrzędnej ma od 1 do 80 znaków, jest unikalny wśród jej rodzeństwa bez względu na wielkość liter i nie może być żadnym z: `parent`, `all` ani `you`.
+
+**Wiadomości** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Wiadomość jest zapisywana przed dostarczeniem; notatka `progress` nigdy nie uruchamia żadnego uruchomienia.
 
 ## `.agents/harness.json` (wbudowany harness)
 
-Wczytywany najpierw z katalogu roboczego uruchomienia, potem z `agents/<slug>/` (wszystkie klucze są opcjonalne; `hooks` w tym pliku są ignorowane):
+Wczytywany z katalogu roboczego uruchomienia (wszystkie klucze są opcjonalne; `hooks` w tym pliku są ignorowane):
 
 | Klucz | Domyślnie | Działanie |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Wczytywany najpierw z katalogu roboczego uruchomienia, potem z `agents/<slug>/` 
 
 ## Hooki powłoki (tylko właściciel serwera)
 
-Umieszczane ręcznie w `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (wykonywalne skrypty z shebangiem, limit 30 s, w piaskownicy bez żadnych poświadczeń):
+Umieszczane ręcznie w `<data dir>/_agent_hooks/<workspace id>/hooks.json`; obowiązują każde uruchomienie obszaru roboczego (wykonywalne skrypty z shebangiem, limit 30 s, w piaskownicy bez żadnych poświadczeń):
 
 | Klucz | Kiedy | Zachowanie kodu wyjścia |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Zapisywane w camelCase (null odczytywany jako `open`): `backlog`, `open` (`todo`
 - **Priorytet (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Dostawcy:** `local` (domyślny), `linear` (zdalne lustro); `jira` i `clickup` oznaczone jako wkrótce dostępne. Synchronizacja z GitHub Issues zapisuje zgłoszenia jako `provider: local` + `originKind: externalSync`.
 - **Pochodzenie:** `manual` (domyślne), `externalSync` (pobranie od dostawcy). Zadeklarowane, ale nieużywane: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Przypisana osoba:** osoba (`assignedUserId`). **Rozpocznij z AI** (`tickets.startWithAi` albo `start_ticket_with_ai` z uruchomienia) otwiera rozmowę w przestrzeni zgłoszenia, na domyślnym modelu obszaru roboczego, i zapisuje ją jako `conversationId`; odmowy to `ticket_already_started`, `ticket_closed`, `ticket_space_missing` i `run_settings_missing`.
 - **Relacje:** zapisane krawędzie `blocks`, `relates_to`, `duplicate_of` (oraz `parentTicketId`) wyprowadzają `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Punkt zapisu zmian:** `TicketWorkflowService` sprawdza własność obszaru roboczego (`WorkspaceMismatchException`), używa ponowień z optymistyczną `version` i wymusza przejścia, chyba że zmiana jest wymuszona.
-- **Pola lustra i nakładki:** lustro (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) kontra nakładka (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Pola lustra i nakładki:** lustro (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) kontra nakładka (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Zobacz także
 
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 - [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 - [Kroki potoku i zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/)

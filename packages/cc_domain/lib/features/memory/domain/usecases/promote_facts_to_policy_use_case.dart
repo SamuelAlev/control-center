@@ -1,42 +1,23 @@
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/services/memory_access_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:uuid/uuid.dart';
 
-/// Promotes a set of facts into a formal memory policy after enforcing
-/// access-control checks.
+/// Promotes a set of facts into a formal memory policy. A policy applies to
+/// every run of the workspace.
 class PromoteFactsToPolicyUseCase {
   /// Creates a [PromoteFactsToPolicyUseCase].
-  PromoteFactsToPolicyUseCase({
-    required this._policyRepository,
-    required this._grantRepository,
-    required this._accessPolicy,
-  });
+  PromoteFactsToPolicyUseCase({required this._policyRepository});
 
   final MemoryPolicyRepository _policyRepository;
-  final MemoryAccessGrantRepository _grantRepository;
-  final MemoryAccessPolicy _accessPolicy;
   final _uuid = const Uuid();
 
-  /// Promotes a group of facts into a single [MemoryPolicy].
-  ///
-  /// Returns the new policy, or `null` if the author lacks permission.
-  Future<MemoryPolicy?> execute({
+  /// Promotes a group of facts into a single [MemoryPolicy] and returns it.
+  Future<MemoryPolicy> execute({
     required String workspaceId,
     required String domain,
     required String rule,
     required List<String> sourceFactIds,
-    required AgentRole authorRole,
   }) async {
-    final grants = await _grantRepository.getByWorkspace(workspaceId);
-    _accessPolicy.enforceWrite(
-      grants: grants,
-      role: authorRole,
-      domain: domain,
-    );
-
     final now = DateTime.now();
     final policy = MemoryPolicy(
       id: _uuid.v4(),
@@ -44,7 +25,6 @@ class PromoteFactsToPolicyUseCase {
       domain: domain,
       rule: rule,
       sourceFactIds: sourceFactIds,
-      requiredRole: authorRole,
       active: true,
       createdAt: now,
       updatedAt: now,

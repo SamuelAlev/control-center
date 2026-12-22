@@ -1,45 +1,41 @@
 ---
 title: Wyślij pierwszego agenta
-description: Utwórz agenta, wyślij mu zadanie w przestrzeni i sprawdź zakończone uruchomienie.
+description: Wybierz model, wyślij agentowi zadanie w przestrzeni i sprawdź zakończone uruchomienie.
 slug: pl-PL/podrecznik/samouczki/pierwszy-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Co zbudujesz:** własnego, skonfigurowanego agenta, przestrzeń do rozmowy z nim i jedno zakończone uruchomienie działające na odizolowanej kopii repozytorium.
+**Co zbudujesz:** przestrzeń z rozmową, jedno zakończone uruchomienie działające na odizolowanej kopii Twojego repozytorium oraz jego wpis na stronie Uruchomienia.
 
 **Wymagania wstępne:** ukończony [Twój pierwszy obszar roboczy](/pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy/), z zarejestrowanym repozytorium i podłączonym co najmniej jednym dostawcą modeli.
 
 <Steps>
 
-1. **Utwórz agenta**
+1. **Utwórz przestrzeń**
 
-   Otwórz **Ustawienia → Obszar roboczy → Agenci** i kliknij **Nowy**. Na karcie **Ustawienia** wypełnij:
-   - **Nazwa:** krótki identyfikator używany po `@`, np. `alice`
-   - **Tytuł:** np. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Model:** dowolny model od podłączonego dostawcy
-
-   Kliknij **Zapisz zmiany**. Agent pojawia się na liście z pustym pierścieniem statusu.
-
-2. **Utwórz przestrzeń**
-
-   Kliknij **+** obok **Przestrzenie** na pasku bocznym, nazwij przestrzeń, wybierz nowego agenta w sekcji **Dodaj agentów**, pozostaw zaznaczone swoje repozytorium w sekcji **Repozytoria do uwzględnienia** i kliknij **Utwórz**.
+   Kliknij **+** obok **Przestrzenie** na pasku bocznym, nazwij przestrzeń, pozostaw zaznaczone swoje repozytorium w sekcji **Repozytoria do uwzględnienia** i kliknij **Utwórz**.
 
    Control Center przygotowuje osobną kopię repozytorium na własnej gałęzi. Twoja lokalna kopia robocza nigdy nie jest zmieniana.
 
+2. **Wybierz model**
+
+   W pasku narzędzi pola wiadomości kliknij etykietę modelu. W sekcji **Model i wysiłek** wybierz model od połączonego dostawcy, ustaw **Wysiłek**, jeśli model oferuje poziomy, i kliknij **Zastosuj**.
+
+   Jeśli obszar roboczy ma już domyślny model, etykieta go pokazuje i możesz pominąć ten krok.
+
 3. **Wyślij zadanie**
 
-   Wpisz małe, weryfikowalne zadanie (np. dodanie testu, naprawa ostrzeżenia lintera lub zmiana nazwy symbolu) i naciśnij Enter. Gdy w przestrzeni jest tylko jeden agent, nie musisz go wzmiankować przez `@`.
+   Wpisz małe, weryfikowalne zadanie (np. dodanie testu, naprawa ostrzeżenia lintera lub zmiana nazwy symbolu) i naciśnij Enter.
 
    Przycisk wysyłania zmienia się w przycisk zatrzymania, gdy agent przesyła na bieżąco swoje myśli, wywołania narzędzi i edycje.
 
-4. **Sprawdź log uruchomienia**
+4. **Sprawdź uruchomienie**
 
-   Jeśli agent zada pytanie, odpowiedz bezpośrednio w czacie. Gdy skończy, otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz swojego agenta i otwórz **Logi**.
+   Jeśli agent zada pytanie, odpowiedz bezpośrednio w czacie. Gdy skończy, otwórz **Obserwowalność** w stopce paska bocznego i kliknij **Uruchomienia**.
 
-   Zobaczysz jeden wiersz uruchomienia z jego statusem, czasem trwania, znacznikami czasu i adapterem, a pierścień agenta na liście stanie się pełny.
+   Zobaczysz jeden wiersz z modelem, statusem, czasem trwania i sposobem zakończenia. Kliknij go, aby zobaczyć transkrypcję i surowy log.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Chcesz zamienić wynik w pull request? Poproś agenta w tym samym czacie. Zapyta
 
 ## Podsumowanie
 
-Utworzyłeś agenta, przydzieliłeś mu przestrzeń i prawdziwe zadanie oraz potwierdziłeś, że działał bezpiecznie na własnej kopii repozytorium.
+Wybrałeś model, przydzieliłeś rozmowie prawdziwe zadanie i potwierdziłeś, że uruchomienie bezpiecznie działało na własnej kopii repozytorium.
 
 **Dalej:** [Zrecenzuj pierwszy pull request](/pl-PL/podrecznik/samouczki/pierwszy-pr/), aby przejrzeć diffy, dodać komentarze i scalić. Więcej informacji znajdziesz w [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/).

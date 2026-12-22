@@ -1,5 +1,4 @@
 import 'package:cc_domain/cc_domain.dart' show ImprovementRefusedException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
@@ -7,9 +6,9 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
@@ -48,7 +47,6 @@ Wake _reviewWake({required String dedupKey}) => Wake(
   workspaceId: _ws,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: WakeReason.improvementReview,
   payload: 'waiting',
   dedupKey: dedupKey,
@@ -89,26 +87,6 @@ class _Goals implements AgentGoalRunRepository {
     for (final g in byId.values)
       if (g.workspaceId == workspaceId) g,
   ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
-}
-
-class _Agents implements AgentRepository {
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == _ws && id == 'agent-1'
-      ? Agent(
-          id: 'agent-1',
-          name: 'builder',
-          title: 'Builder',
-          agentMdPath: 'agents/builder.md',
-          workspaceId: _ws,
-          skills: AgentSkills(const []),
-          createdAt: _t0,
-        )
-      : null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -230,7 +208,6 @@ AgentGoalRun _goal({
       workspaceId: workspaceId,
       spaceId: 'space-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       userText: 'Make the build green',
       costCapMicros: 5000000,
       requestedByUserId: 'user-1',
@@ -249,7 +226,7 @@ AgentGoalRun _goal({
           ),
         ],
         verdict: GoalVerdict(verdict: verdict),
-        reviewerAgentId: 'checker',
+        reviewer: RunSettings(adapterId: 'claude-code', modelId: 'opus'),
         reviewRunId: 'run-r',
         fingerprint: 'fp',
         at: _t0,
@@ -262,7 +239,6 @@ GoalSettled _settled(AgentGoalRun goal) => GoalSettled(
   workspaceId: goal.workspaceId,
   spaceId: goal.spaceId,
   conversationId: goal.conversationId,
-  agentId: goal.agentId,
   status: goal.status,
   hold: null,
   summary: 'done',
@@ -276,7 +252,6 @@ class _Kit {
       wakeQueue: () => queue,
       wakes: wakes,
       goals: goals,
-      agents: _Agents(),
       runLogs: runLogs,
       proposals: proposals,
       messages: messages,
@@ -317,7 +292,7 @@ class _Kit {
   }) {
     runLogs.byId[runId] = AgentRunLog(
       id: runId,
-      agentId: wake.agentId,
+      runRole: wake.runRole,
       workspaceId: workspaceId,
       spaceId: wake.spaceId,
       conversationId: wake.conversationId,
@@ -327,7 +302,7 @@ class _Kit {
       wakeReason: WakeReason.improvementReview,
     );
     return AgentRunSettled(
-      agentId: wake.agentId,
+      role: wake.runRole,
       workspaceId: workspaceId,
       spaceId: wake.spaceId,
       conversationId: wake.conversationId,
@@ -383,7 +358,7 @@ void main() {
         expect(await kit.service.onGoalSettled(_settled(goal)), isTrue);
         final wake = kit.queue.enqueued.single;
         expect(wake.reason, WakeReason.improvementReview);
-        expect(wake.agentId, 'agent-1');
+        expect(wake.runRole, RunRole.agent);
         expect(wake.conversationId, 'conv-1');
         expect(wake.requestedByUserId, 'user-1');
         // The goal rides in a field, never as the wake's goal: the goal
@@ -452,30 +427,6 @@ void main() {
       },
     );
 
-    test('never for an agent that is not a workspace agent', () async {
-      final kit = _Kit();
-      final goal = _goal().copyWith(agentId: 'sub-1');
-      kit.goals.byId[goal.id] = goal;
-      expect(await kit.service.onGoalSettled(_settled(goal)), isFalse);
-      await expectLater(
-        kit.service.refine(
-          workspaceId: _ws,
-          spaceId: 'space-1',
-          conversationId: 'conv-1',
-          agentId: 'sub-1',
-          requestedByUserId: 'user-1',
-        ),
-        throwsA(
-          isA<ImprovementRefusedException>().having(
-            (e) => e.code,
-            'kind',
-            ImprovementRefusedException.agentNotFoundKind,
-          ),
-        ),
-      );
-      expect(kit.queue.enqueued, isEmpty);
-    });
-
     test(
       '/refine with a review already waiting (after a restart) says so',
       () async {
@@ -491,7 +442,6 @@ void main() {
             workspaceId: _ws,
             spaceId: 'space-1',
             conversationId: 'conv-1',
-            agentId: 'agent-1',
             requestedByUserId: 'user-2',
           ),
           throwsA(
@@ -516,7 +466,6 @@ void main() {
             workspaceId: _ws,
             spaceId: 'space-1',
             conversationId: 'conv-1',
-            agentId: 'agent-1',
             status: AgentGoalStatus.completed,
             hold: null,
             summary: null,
@@ -535,7 +484,6 @@ void main() {
         workspaceId: _ws,
         spaceId: 'space-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         requestedByUserId: 'user-2',
       );
       final wake = kit.queue.enqueued.single;
@@ -548,7 +496,6 @@ void main() {
           workspaceId: _ws,
           spaceId: 'space-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
           requestedByUserId: 'user-2',
         ),
         throwsA(
@@ -564,7 +511,6 @@ void main() {
         workspaceId: _ws,
         spaceId: 'space-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         requestedByUserId: 'user-2',
       );
       expect(kit.queue.enqueued, hasLength(2));
@@ -658,7 +604,7 @@ void main() {
       );
       kit.runLogs.byId['run-space-2'] = AgentRunLog(
         id: 'run-space-2',
-        agentId: 'agent-1',
+        runRole: RunRole.agent,
         workspaceId: _ws,
         spaceId: 'space-2',
         conversationId: 'conv-space-2',
@@ -669,7 +615,7 @@ void main() {
       kit.messages.elsewhere['m-ws-2'] = _message('m-ws-2');
       kit.runLogs.byId['run-ws-2'] = AgentRunLog(
         id: 'run-ws-2',
-        agentId: 'agent-1',
+        runRole: RunRole.agent,
         workspaceId: 'ws-2',
         spaceId: 'space-1',
         conversationId: 'conv-1',
@@ -776,7 +722,6 @@ void main() {
       workspaceId: _ws,
       spaceId: 'space-1',
       conversationId: conversationId,
-      agentId: 'agent-1',
       reason: WakeReason.improvementReview,
       payload: 'ignored',
       dedupKey: 'k',
@@ -787,7 +732,7 @@ void main() {
     test('a review run gets the review prompt', () async {
       final text = await turnTexts.forRun(
         workspaceId: _ws,
-        agentId: 'agent-1',
+        role: RunRole.agent,
         conversationId: 'conv-1',
         wakeContext: WakeContext.fromWakes([wake()], nonce: 'abcde1'),
         hasRepl: true,
@@ -802,7 +747,7 @@ void main() {
         expect(
           await turnTexts.forRun(
             workspaceId: _ws,
-            agentId: 'agent-2',
+            role: RunRole.checker,
             conversationId: 'conv-1',
             wakeContext: WakeContext.fromWakes([wake()], nonce: 'abcde1'),
             hasRepl: true,
@@ -811,7 +756,7 @@ void main() {
         );
         final other = await turnTexts.forRun(
           workspaceId: _ws,
-          agentId: 'agent-1',
+          role: RunRole.agent,
           conversationId: 'conv-1',
           wakeContext: const WakeContext.userMessage(),
           hasRepl: true,
@@ -834,7 +779,6 @@ void main() {
           ({
             required workspaceId,
             required spaceId,
-            required agentId,
             required prompt,
             required requestedByUserId,
             conversationId,
@@ -851,7 +795,6 @@ void main() {
         await command(
           workspaceId: _ws,
           spaceId: 'space-1',
-          agentId: 'agent-1',
           prompt: prompt,
           requestedByUserId: 'user-1',
         );
@@ -865,8 +808,8 @@ class _GoalTexts implements GoalTurnTextPort {
   @override
   Future<GoalTurnText?> forRun({
     required String workspaceId,
-    required String agentId,
-    required String? conversationId,
+    required RunRole role,
+    required String conversationId,
     required WakeContext wakeContext,
     required bool hasRepl,
   }) async => GoalTurnText(section: 'goal text');

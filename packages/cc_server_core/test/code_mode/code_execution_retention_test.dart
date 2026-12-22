@@ -28,12 +28,6 @@ void main() {
 
   Future<void> seedRun(String runId, {DateTime? completedAt}) async {
     final db = dbs.of(workspaceId);
-    await db.customStatement(
-      'INSERT OR IGNORE INTO agents '
-      '(id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES ('agent-1', 'agent-1', 'Agent', '', ?, '')",
-      [workspaceId],
-    );
     final started =
         (completedAt ?? DateTime.now().toUtc()).millisecondsSinceEpoch ~/ 1000;
     final at = completedAt == null
@@ -41,11 +35,10 @@ void main() {
         : completedAt.millisecondsSinceEpoch ~/ 1000;
     await db.customStatement(
       'INSERT INTO agent_run_logs '
-      '(id, agent_id, workspace_id, status, started_at, completed_at) '
-      'VALUES (?, ?, ?, ?, ?, ?)',
+      '(id, workspace_id, status, started_at, completed_at) '
+      'VALUES (?, ?, ?, ?, ?)',
       [
         runId,
-        'agent-1',
         workspaceId,
         if (at == null) 'running' else 'completed',
         started,
@@ -70,7 +63,6 @@ void main() {
       description: 'retention test',
       limits: limits ?? CodeModeLimits.defaults,
       tools: const [],
-      agentId: 'agent-1',
     ),
     callNested: (request) => throw StateError('this script calls no tools'),
   );

@@ -22,8 +22,8 @@ extension _DispatchSessionEnvironment on DispatchSession {
       ...adapterEnvOverride,
       ...?wakeContext?.toEnvironment(
         runId: runLogId ?? '',
-        agentId: agentId ?? '',
-        workspaceId: workspaceId ?? '',
+        conversationId: conversationId,
+        workspaceId: workspaceId,
       ),
       // Which Claude Code account this run signs in as. It is the LAST word on
       // the config dir — an `adapterEnvOverride` naming a different one would
@@ -70,16 +70,11 @@ extension _DispatchSessionEnvironment on DispatchSession {
     final resolve = deps.autonomyResolver;
     final ws = workspaceId;
     final space = spaceId;
-    final agent = agentId;
-    if (resolve == null ||
-        ws == null ||
-        ws.isEmpty ||
-        space == null ||
-        agent == null) {
+    if (resolve == null || ws.isEmpty || space == null) {
       return null;
     }
     try {
-      return AutonomyLevel.tryFromWire(await resolve(ws, space, agent));
+      return AutonomyLevel.tryFromWire(await resolve(ws, space));
     } on Object catch (e, st) {
       CcInfraLog.error('dispatch $dispatchId: autonomy lookup failed', e, st);
       return null;

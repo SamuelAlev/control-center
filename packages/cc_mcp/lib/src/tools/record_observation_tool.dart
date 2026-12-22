@@ -3,10 +3,11 @@ import 'dart:convert';
 import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:uuid/uuid.dart';
 
-/// MCP tool that records an observation into the agent's private working
-/// memory.
+/// MCP tool that appends an observation to the working notes of the calling
+/// agent's conversation.
 class RecordObservationTool extends McpTool {
   /// Creates a [RecordObservationTool].
   RecordObservationTool({required this._repository});
@@ -16,45 +17,49 @@ class RecordObservationTool extends McpTool {
   @override
   String get name => 'record_observation';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The conversation is the calling run's own, from its attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
-      'Records an observation into the agent\'s private working memory.';
+      "Appends an observation to this conversation's working notes, which "
+      'every agent of the conversation shares.';
 
   @override
   Map<String, dynamic> get inputSchema => {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'The workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'The agent ID.'},
+      ...callerAgentProperties,
       'content': {
         'type': 'string',
         'description': 'The observation to record.',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'content'],
+    'required': ['workspace_id', 'content'],
   };
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final workspaceId = arguments['workspace_id'];
-    final agentId = arguments['agent_id'];
     final observation = arguments['content'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
-    }
-    if (agentId is! String) {
-      return CallResult.error('Missing or invalid argument: agent_id');
     }
     if (observation is! String) {
       return CallResult.error('Missing or invalid argument: content');
     }
 
-    final existing = await _repository.getByAgent(workspaceId, agentId);
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
+    }
+
+    final existing = await _repository.getByConversation(
+      workspaceId,
+      caller.conversationId,
+    );
     final now = DateTime.now();
     final updatedContent = existing != null
         ? '${existing.content}\n- $observation'
@@ -63,7 +68,7 @@ class RecordObservationTool extends McpTool {
     final memory = AgentWorkingMemory(
       id: existing?.id ?? const Uuid().v4(),
       workspaceId: workspaceId,
-      agentId: agentId,
+      conversationId: caller.conversationId,
       content: updatedContent,
       updatedAt: now,
     );
@@ -73,7 +78,7 @@ class RecordObservationTool extends McpTool {
     return CallResult.success(
       jsonEncode({
         'status': 'recorded',
-        'agent_id': agentId,
+        'conversation_id': caller.conversationId,
         'observation_length': observation.length,
       }),
     );

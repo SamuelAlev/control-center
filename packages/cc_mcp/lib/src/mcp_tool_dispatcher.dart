@@ -554,16 +554,11 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
     Mode? conversationMode;
     if (modeGuard != null && guardWorkspaceId.isNotEmpty) {
       final conversationArg = arguments['conversation_id'];
-      final agentArg = arguments['agent_id'];
       conversationMode = await modeGuard!.resolveMode(
         workspaceId: guardWorkspaceId,
         conversationId: switch (scope?.conversationId) {
           final String s when s.isNotEmpty => s,
           _ => conversationArg is String ? conversationArg : null,
-        },
-        agentId: switch (scope?.agentId) {
-          final String s when s.isNotEmpty => s,
-          _ => agentArg is String ? agentArg : null,
         },
       );
       if (conversationMode != null &&
@@ -632,13 +627,13 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
       tool: tool.name,
     );
     final spaceArg = arguments['space_id'];
-    final agentArg = arguments['agent_id'];
     final scopeSpaceId = scope?.spaceId;
     final guardSpaceId = scopeSpaceId != null && scopeSpaceId.isNotEmpty
         ? scopeSpaceId
         : (spaceArg is String && spaceArg.isNotEmpty ? spaceArg : null);
-    final guardAgentId =
-        scope?.agentId ?? (agentArg is String ? agentArg : null);
+    // The agent calling, by its conversation: only from the transport
+    // scope, never an argument.
+    final guardConversationId = scope?.conversationId;
     // What the call runs, audited whole under the tool's name and digested,
     // on rows that name the caller's run record (`runLogId`) when it is a
     // run. A script's call whose summary the audit could not hold whole is
@@ -655,7 +650,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
               command: executed,
               spaceId: guardSpaceId,
               runId: scope?.runLogId,
-              agentId: guardAgentId,
+              conversationId: guardConversationId,
             );
       if (refusal != null) {
         return _GateRefused(refusal);
@@ -681,7 +676,6 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           workspaceId: guardWorkspaceId,
           classes: tool.actionClasses,
           spaceId: guardSpaceId,
-          agentId: guardAgentId,
           mode: conversationMode ?? Mode.chat,
           request: guardRequest,
         );
@@ -692,7 +686,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
               resolution: _budgetDenial(resolution, refusal),
               applied: ActionDecision.deny,
               classes: tool.actionClasses,
-              agentId: guardAgentId,
+              conversationId: guardConversationId,
               spaceId: guardSpaceId,
               runId: scope?.runLogId,
               actionSummary: summary,
@@ -722,8 +716,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           classes: tool.actionClasses,
           spaceId: guardSpaceId,
           runId: scope?.runLogId,
-          conversationId: scope?.conversationId,
-          agentId: guardAgentId,
+          conversationId: guardConversationId,
           // Whom the run acts for: a control-plane call is refused without
           // one, and its card is theirs (or an admin's) to answer.
           onBehalfOfUserId: scope?.actingUserId,
@@ -828,7 +821,6 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           workspaceId: guardWorkspaceId,
           classes: askClasses,
           spaceId: guardSpaceId,
-          agentId: guardAgentId,
           mode: conversationMode ?? Mode.chat,
           request: guardRequest,
         );
@@ -843,7 +835,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
             resolution: resolution,
             applied: ActionDecision.allow,
             classes: askClasses,
-            agentId: guardAgentId,
+            conversationId: guardConversationId,
             spaceId: guardSpaceId,
             runId: scope?.runLogId,
             actionSummary: summary,
@@ -877,7 +869,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
               resolution: _budgetDenial(r, refusal),
               applied: ActionDecision.deny,
               classes: askClasses,
-              agentId: guardAgentId,
+              conversationId: guardConversationId,
               spaceId: guardSpaceId,
               runId: scope?.runLogId,
               actionSummary: summary,
@@ -894,7 +886,7 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
             ? '${payload.detail}\n\n$reason'
             : payload.detail;
         // The tool asks on its own after policy let the call through. The
-        // space and agent are the ones the guard resolved under, so an
+        // space is the one the guard resolved under, so an
         // "Approve for 8 hours" lands where the next call looks for it.
         var unanswered = false;
         final card = ActionGuardService.approvalRequest(
@@ -903,9 +895,8 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
           askedByPolicy: false,
           request: guardRequest,
           spaceId: guardSpaceId,
-          conversationId: scope?.conversationId,
+          conversationId: guardConversationId,
           workspaceId: guardWorkspaceId.isEmpty ? null : guardWorkspaceId,
-          agentId: guardAgentId,
           actionSummary: tool.name,
           title: payload.title,
           detail: detail,

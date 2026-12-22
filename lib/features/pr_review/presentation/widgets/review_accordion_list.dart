@@ -8,7 +8,6 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_disagre
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_item.dart';
@@ -206,9 +205,7 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
   @override
   Widget build(BuildContext context) {
     final asyncMessages = ref.watch(spaceWideMessagesProvider(widget.spaceId));
-    final githubReplies = ref.watch(
-      reviewFindingRepliesProvider(widget.prRef),
-    );
+    final githubReplies = ref.watch(reviewFindingRepliesProvider(widget.prRef));
 
     return asyncMessages.when(
       loading: () => const Center(child: CcSpinner()),
@@ -635,10 +632,7 @@ class _DisagreementSide extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
-    final name = reviewerDisplayName(
-      context,
-      ref.watch(agentDetailProvider(message.senderId)),
-    );
+    final name = reviewerDisplayName(message);
     final payload = ReviewNodePayload.fromMetadata(message.metadata);
     final verdict = payload == null
         ? null

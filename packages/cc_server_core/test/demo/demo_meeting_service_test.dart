@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
@@ -21,7 +20,6 @@ void main() {
   setUp(() async {
     rebac = await RebacFixture.open(
       members: _NoMembers(),
-      agents: _NoAgents(),
       workspaceIds: const ['visitor-a'],
     );
     addTearDown(rebac.close);
@@ -337,7 +335,3 @@ class _NoMembers implements WorkspaceMembershipRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _NoAgents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}

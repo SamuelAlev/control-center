@@ -1,71 +1,94 @@
 ---
-title: Agenten parallel und gemeinsam ausführen
-description: Vermeide Dateikonflikte mit getrennten Bereichen, lass Agenten einander fragen und delegieren oder steuere Hintergrund-Worker mit /vibe.
+title: Mit Unterkonversationen und parallelen Bereichen arbeiten
+description: Arbeit über Bereiche verteilen, den Agenten einer Unterhaltung Unterkonversationen starten lassen, deren Nachrichten und Berichte verfolgen, in sie schreiben sowie sie stoppen oder schließen.
 slug: de-DE/handbuch/anleitungen/parallele-agenten
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Da jeder Bereich eine eigene isolierte Kopie und einen eigenen Branch deiner Repositories erhält, ist **der Bereich die Einheit der Isolation**, nicht der Agent.
-
-- **Verschiedene Bereiche** = getrennte Checkouts und Branches (sicher für parallele Änderungen).
-- **Gleicher Bereich** = gemeinsamer Checkout und Branch (gut für Zusammenarbeit, z. B. wenn einer ändert und ein anderer prüft; gleichzeitige Schreibzugriffe auf dieselbe Datei überschreiben sich gegenseitig).
+Jeder Bereich bekommt seine eigene Kopie und seinen eigenen Branch deiner Repositories, daher ist **der Bereich die Einheit der Isolation**. Innerhalb eines Bereichs kann der Agent einer Unterhaltung Teile einer Aufgabe an **Unterkonversationen** weitergeben, die auf derselben Arbeitskopie neben ihm laufen. Eine Unterkonversation ist eine gewöhnliche Unterhaltung mit eigenem Agenten, eigener Aufgabe, eigenem Modell und eigenem Verlauf; sie erscheint verschachtelt unter der Unterhaltung, die sie gestartet hat.
 
 ## Das passende Muster wählen
 
 | Ziel | Verwenden |
 | --- | --- |
 | Unabhängige Coding-Aufgaben zur gleichen Zeit | **Getrennte Bereiche**, einer pro Aufgabe |
-| Zwei Agenten diskutieren oder bearbeiten und prüfen eine Änderung | **Ein Bereich**, mit `@`-Erwähnung beider |
-| Ein Agent steuert mehrere parallele Teilaufgaben | **Vibe-Modus** (`/vibe`) |
-| Fester Fan-out-Workflow (z. B. PR-Review) | Eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/) oder [Orchestrierung](/de-DE/handbuch/anleitungen/plan-studio/) |
+| Eine Aufgabe mit Teilen, die nebeneinander laufen können (Recherche, Änderungen pro Paket, eine zweite Meinung) | **Unterkonversationen**, gestartet vom Agenten einer Unterhaltung |
+| Zwei Themen auf derselben Arbeitskopie | **Zwei Unterhaltungen** in einem Bereich (gleichzeitige Schreibvorgänge auf dieselbe Datei überschreiben sich gegenseitig) |
+| Ein Agent, der Arbeit nur aufteilt und verfolgt | Eine Unterhaltung im Modus **Orchestrierung** |
+| Ein fester Fan-out, den du immer wieder ausführst | Eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/) |
 
-Beobachte alles, was im gesamten Arbeitsbereich läuft, unter **Observability → Live**, wo du Transkripte prüfen und einzelne Läufe stoppen kannst.
+Kollisionen zwischen Bereichen zeigen sich als gewöhnliche Git-Merge-Konflikte, wenn der zweite Pull Request zusammengeführt wird. Prüfe vor dem Aufteilen, was eine Änderung berührt, mit dem [Code-Graphen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/#code-mit-dem-code-graph-durchsuchen).
 
-### Merge-Konflikte vermeiden
+## Unterkonversationen anfordern
 
-Gib jedem Agenten einen eigenen Modul- oder Dateibereich und prüfe Abhängigkeiten zuerst im [Code-Graphen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/#code-mit-dem-code-graph-durchsuchen). Kollisionen über Bereiche hinweg zeigen sich als normale Git-Merge-Konflikte, wenn der zweite PR zusammengeführt wird.
+Sag, wie die Arbeit aufzuteilen ist, und der Agent ruft `spawn_agent` einmal pro Teil auf:
 
-## Agenten einander fragen und delegieren lassen
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenten müssen nicht pollen oder untätig auf Teamkollegen warten. Wenn ein Agent Hilfe braucht, ruft er auf:
+Jede Unterkonversation erhält:
 
-- **`ask_agent`:** wartet auf eine Antwort (Standard 600 s, maximal 1.800 s) oder läuft **im Hintergrund**. Ist das Ergebnis da (oder ist die Anfrage nach 24 Stunden fehlgeschlagen bzw. abgelaufen), weckt sie den Fragenden einmal mit dem Ergebnis.
-- **`consult_agent`:** fügt den passendsten Spezialisten anhand seiner Skills dem Bereich hinzu und schickt ihm eine Kurzbeschreibung.
-- **`request_peer_review`:** fordert eine zweite Meinung zu einem Review-Befund an.
-- **`send_to_agent`:** sendet eine einseitige Nachricht.
-- **`delegate_task`:** erstellt ein nachverfolgbares untergeordnetes Ticket, das einem anderen Agenten zugewiesen ist, und weckt den Delegierenden, sobald es abgeschlossen ist.
-- **`agent_activity`:** prüft, was ein anderer Agent gerade tut, ohne ihn zu wecken.
+- einen **Titel** (`Scout the callers`, `Migrate billing`), der unter den Unterkonversationen derselben Unterhaltung eindeutig ist;
+- ihre **Aufgabe**, vom Agenten geschrieben, der sie gestartet hat, damit die Unterkonversation zum Beginn nichts anderes braucht;
+- ein **Modell** und einen **Aufwand**: die der übergeordneten Unterhaltung, es sei denn, der Agent nennt andere (`list_models` zeigt, was der Arbeitsbereich ausführen kann);
+- die Skills, die der Agent auswählt, und optional **nur lesende** Tools.
 
-Offene Fragen siehst und brichst du im Abschnitt **Allgemein → Anfragen** der Unterhaltung ab (**Anfrage abbrechen** verhindert das Wecken des Fragenden; es stoppt nicht den Lauf des Antwortenden).
+Eine Unterkonversation arbeitet auf derselben Arbeitskopie und demselben Branch wie ihre übergeordnete Unterhaltung, handelt für dieselbe Person und hat nie mehr Tools als ihre übergeordnete Unterhaltung. Gib jeder ihre eigenen Dateien oder mach sie nur lesend, damit sie sich nicht gegenseitig überschreiben.
 
-**Vom Server erzwungene Grenzen:**
+Im Modus **Orchestrierung** bearbeitet der Agent selbst nichts: Er teilt die Arbeit in Unterkonversationen auf, verfolgt sie und meldet dir zurück. Seine Unterkonversationen bearbeiten die Dateien wie gewohnt.
+
+## Die Arbeit verfolgen
+
+- **In der Seitenleiste:** Unterkonversationen stehen eingerückt unter ihrer übergeordneten Unterhaltung, jede mit einem Spinner, solange sie läuft, und mit ihrer eigenen Anzahl ungelesener Nachrichten. Eine gestoppte Unterkonversation ist abgeblendet. Klappe eine Unterhaltung zu, um ihre Unterkonversationen auszublenden; eine zugeklappte Unterhaltung zeigt, wie viele davon laufen.
+- **Im Verlauf der übergeordneten Unterhaltung:** Nachrichten zwischen beiden erscheinen als kompakte Zeilen (von, an und eine Art: **Frage**, **Antwort**, **Fortschritt** oder **Bericht**), benannt nach dem Titel der Unterhaltung. Klicke auf den Titel am anderen Ende, um sie zu öffnen.
+- **Im Abschnitt Agenten** des Panels **Allgemein** einer Unterhaltung: der eigene Agent der Unterhaltung, danach ihre direkten Unterkonversationen mit Status (in der Warteschlange, wartet, angehalten, untätig oder gestoppt), Modell, Aufwand und Aufgabe. Der Tab-Kopf einer Unterkonversation zeigt denselben Status und den Grund, warum sie wartet. Auf dem Telefon listet die Fortschrittsansicht der Unterhaltung sie genauso auf. Klicke auf eine Unterkonversation, um sie in ihrem eigenen Tab zu öffnen.
+- **Auf der [Seite Läufe](/de-DE/handbuch/anleitungen/kosten-verwalten/#einen-lauf-finden):** jeder Lauf ist mit dem Pfad seiner Unterhaltung beschriftet, etwa `Release prep › Scout the callers`. Filtere nach den Unterkonversationen einer Unterhaltung.
+
+Wenn der Agent einer Unterkonversation die Arbeit beendet, die ihre übergeordnete Unterhaltung ihm gab, erreicht seine letzte Antwort die übergeordnete Unterhaltung als **Bericht** und weckt den Agenten der übergeordneten Unterhaltung. Eine Unterkonversation schickt ihre Fragen an ihre übergeordnete Unterhaltung.
+
+Eine Nachricht an eine Unterkonversation gilt erst als zugestellt, wenn einer ihrer Läufe sie übernimmt. Bis dahin zeigt die Unterkonversation, warum:
+
+- **In der Warteschlange:** ihre übergeordnete Unterhaltung läuft schon mit vier Unterkonversationen; sie startet, sobald eine davon fertig ist.
+- **Wartet:** ihr Lauf wartet auf etwas, das sich von selbst löst oder abläuft, etwa das Budget des Arbeitsbereichs, die Übernahme des Arbeitsverzeichnisses durch eine Person oder ein Ratenlimit. Der Grund steht unter dem Status.
+- **Angehalten:** eine Person hat sie angehalten, und nichts läuft, bis jemand in sie schreibt oder ihre angehaltene Arbeit fortsetzt.
+
+Wenn der erste Lauf einer Unterkonversation oder eine Nachricht an sie ohne Lauf endet (weil sie abgelaufen oder abgelehnt wurde), bleibt die Unterkonversation untätig. Ihre übergeordnete Unterhaltung erhält dann einen Bericht, dass sie nicht gestartet ist oder die Nachricht nicht gelesen hat.
+
+## In einer Unterkonversation schreiben
+
+Eine Unterkonversation öffnet sich wie ein gewöhnlicher Chat-Tab. Ihre Kopfzeile zeigt den Titel der übergeordneten Unterhaltung (klicke darauf, um sie zu öffnen), die oben angeheftete Aufgabe der Unterkonversation und **Schließen**. Du kannst dort schreiben, einen fehlgeschlagenen Turn wiederholen, ihr Modell ändern und sie umbenennen. Sie ist immer im Modus Agent. Ein Lauf, den du in einer Unterkonversation startest, sendet keinen Bericht an die übergeordnete Unterhaltung: Du sprichst mit der Unterkonversation.
+
+## Eine Unterkonversation stoppen oder schließen
+
+- **Ihren Lauf stoppen:** klicke im Abschnitt **Agenten** auf ihrer Zeile auf **Stoppen** oder auf die Stopp-Schaltfläche in ihrem Tab. Der Lauf endet, und die Unterkonversation bleibt geöffnet; sie wartet, bis jemand in sie schreibt.
+- **Schließen:** klicke in der Kopfzeile ihres Tabs auf **Schließen**. Ihr Lauf stoppt, ihre ausstehenden Weckrufe werden abgebrochen, und die übergeordnete Unterhaltung kann nicht mehr in sie schreiben. Wenn du später in sie schreibst, öffnet sie sich wieder, solange die Wurzel Platz für eine weitere Unterkonversation hat.
+- **Alles unterhalb einer Unterhaltung:** stoppe den Lauf der übergeordneten Unterhaltung. Die Läufe jeder laufenden oder wartenden Unterkonversation darunter stoppen ebenfalls; die Unterkonversationen bleiben untätig, mit dem, was sie wissen. Nichts weckt sie erneut, bis du in sie schreibst.
+
+Eine Unterkonversation wird zusammen mit der Unterhaltung an der Spitze ihres Baums archiviert, nie für sich allein. Wird der Baum oder sein Bereich archiviert, stoppt jeder Lauf darin (auf der Seite Läufe steht dort **Gestoppt: ihre Unterhaltung wurde archiviert**, und nicht ein Fehler).
+
+## Grenzen
+
+Der Server erzwingt diese Grenzen:
 
 | Grenze | Wert |
 | --- | --- |
-| Maximale Kettentiefe für Anfragen und Delegationen | 3 |
-| Ausstehende Fragen je fragendem Agenten / Zielagent | 10 / 20 |
-| Nachrichten zwischen beliebigen Agentenpaaren | 10 pro Minute |
-
-Delegation blockiert außerdem Zyklen und gewährt nie mehr Autonomie oder Budget, als der delegierende Agent selbst hält.
-
-## Hintergrund-Worker direkt steuern (`/vibe`)
-
-Im **Vibe-Modus** (nur integrierter Adapter) wird der Agent der Unterhaltung zum **Direktor** mit schreibgeschützten Werkzeugen und fünf Worker-Verben. Er schreibt Briefings und prüft geänderte Dateien, während bis zu **8 Hintergrund-Worker** die Bearbeitung übernehmen.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Worker starten ohne Unterhaltungsverlauf, daher nennen gute Briefings exakte Dateien, Befehle und was „fertig“ bedeutet. Worker enden, wenn der Lauf endet, und folgen denselben Leitplanken und Freigabeabfragen. Für aufeinander aufbauende Schritte nutze stattdessen eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/) oder [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/).
+| Verschachtelung | Eine Unterhaltung startet Unterkonversationen; eine Unterkonversation darf selbst Unterkonversationen starten, aber nicht tiefer |
+| Offene Unterkonversationen | 8 pro Baum, die nicht geschlossen sind |
+| Gleichzeitig laufend | 4 pro übergeordneter Unterhaltung; der Rest wartet in der Schlange |
+| Länge einer Nachricht | 16.384 Zeichen |
+| Nachrichten zwischen zwei Unterhaltungen | 10 pro Minute |
+| Nachrichten in einem Baum | 100 zwischen der Nachricht einer Person in einer seiner Unterhaltungen und der nächsten |
 
 ## Verwandte Anleitungen
 
+- [Modell und Aufwand wählen](/de-DE/handbuch/anleitungen/modell-und-aufwand/)
 - [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
 - [Zeitpläne und Ereignis-Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/)
 - [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 
 ## Verwandte Konzepte
 
 - [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
-- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Tickets, Pipelines und Unterkonversationen](/de-DE/handbuch/konzepte/tickets/)

@@ -57,16 +57,13 @@
   "ideAgentActivity": "Agentaktivitet",
   "keybindingPushToTalk": "Tryck för att tala",
   "agentPermissions": "Agentbehörigheter",
-  "agentPermissionsSettingsDescription": "Bestäm vad agenter får göra själva, måste fråga om först eller aldrig får göra – per arbetsyta, agent eller yta.",
-  "agentPermissionsMatrixDescription": "Sätt ett beslut för varje typ av effekt. Regler kaskadar: yta åsidosätter agent åsidosätter arbetsyta åsidosätter lägesförinställning. Den mest specifika regeln vinner.",
+  "agentPermissionsSettingsDescription": "Bestäm vad agenter får göra själva, måste fråga om först eller aldrig får göra – per arbetsyta eller yta.",
+  "agentPermissionsMatrixDescription": "Sätt ett beslut för varje typ av effekt. Regler kaskadar: yta åsidosätter arbetsyta åsidosätter lägesförinställning. Den mest specifika regeln vinner.",
   "guardrailLoading": "Läser in regler…",
   "guardrailRulesLoadFailed": "Kunde inte läsa in behörighetsreglerna.",
   "guardrailScopeWorkspace": "Arbetsyta",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Yta",
-  "guardrailSelectAgent": "Välj en agent",
   "guardrailSelectSpace": "Välj en yta",
-  "guardrailNoAgents": "Inga agenter i den här arbetsytan ännu.",
   "guardrailNoSpaces": "Inga ytor i den här arbetsytan ännu.",
   "guardrailClassFileDelete": "Ta bort en fil",
   "guardrailClassFileWriteOutsideWorktree": "Skriv utanför worktree",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Åtgärd",
   "guardrailProbeCommandLabel": "Kommando (valfritt)",
   "guardrailProbeCommandHint": "t.ex. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (valfritt)",
   "guardrailProbeSpaceLabel": "Yta (valfritt)",
   "guardrailProbeNone": "Ingen",
   "guardrailProbeModeLabel": "Läge",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokens",
   "obsStatTools": "verktyg",
   "openAgentActivity": "Öppna aktivitet",
-  "orgChart": "Organisationsschema",
-  "orgChartEmpty": "Inga agenter ännu",
   "navCalendar": "Kalender",
   "serverConnection": "Serveranslutning",
   "serverModeLocal": "Kör i den här appen",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Öppna i vilken redigerare?",
-  "ideNotInstalled": "Inte installerad",
   "openInIde": "Öppna i {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Kopiera relativ sökväg",
   "nameRequired": "Namn krävs",
   "import": "Importera",
-  "noMatchingAgents": "Inga agenter matchar ditt filter",
   "watchVideoOn": "Titta på video på {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Ta bort ärende",
+  "ticketStartNeedsSpace": "Ingen yta att arbeta i",
+  "ticketStartWithAi": "Starta med AI",
+  "ticketOpenConversation": "Öppna samtal",
+  "ticketStartNoModelTitle": "Ingen standardmodell",
+  "ticketStartNoModelBody": "Att starta ett ärende med AI använder arbetsytans standardmodell, och ingen är angiven. Välj en i Inställningar och starta sedan igen.",
+  "ticketStartOpenModels": "Öppna modellinställningar",
   "deleteTicketConfirm": "Ta bort \"{title}\"? Det går inte att ångra.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Timeout (ms)",
   "nodeConfigRetryAttempts": "Antal omförsök",
   "nodeConfigContinueOnFail": "Fortsätt om det här steget misslyckas",
-  "nodeConfigTeamId": "Team-ID",
-  "nodeConfigDispatchMode": "Utskicksläge",
   "nodeConfigOutputSchema": "Utdataschema (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema som stegets utdata måste uppfylla",
   "diffLineDisplay": "Långa rader i diffar",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "minnespolicy",
   "activityTargetFeed": "flöde",
   "activityTargetNote": "anteckning",
-  "activityTargetOrchestration": "orkestrering",
   "activityTargetPipelineRun": "pipelinekörning",
   "activityTargetPipelineTrigger": "pipelinetrigger",
   "activityTargetPlan": "plan",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "granskning",
   "activityTargetProcess": "process",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Uppdaterade de länkade arkiven",
   "activityUnlinkedRepo": "Avlänkade ett arkiv",
   "activityUpdatedActionItem": "Uppdaterade en åtgärdspunkt",
+  "activityAdoptedFirstModelPick": "Valde en modell som blev arbetsytans standard",
   "adRulesCount": "{count} annonsregler",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Adapter",
-  "adapterLabel": "Adapter",
   "adapters": "Adaptrar",
   "adaptersAutoDetected": "Automatiskt hittade agentkörare på den här maskinen. Installera saknade CLI-verktyg för att aktivera fler körare.",
   "add": "Lägg till",
   "addAComment": "Lägg till en kommentar",
   "addAReaction": "Lägg till en reaktion",
   "addASuggestion": "Lägg till ett förslag",
-  "addAgents": "Lägg till agenter",
   "addEmoji": "Lägg till emoji",
   "addFeed": "Lägg till flöde",
   "addressBarHint": "Ange en URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Lägger till…",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{1 samtal} other{{count} samtal}}",
-  "agentCount": "{count, plural, one{1 agent} other{{count} agenter}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Sökväg till Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 arbetar} other{{count} arbetar}}",
+  "conversationShowChildren": "Visa delsamtal",
+  "conversationHideChildren": "Dölj delsamtal",
+  "conversationTreeMenu": "Alternativ för {title}",
+  "childConversationOpenParent": "Öppna {parent}",
+  "childConversationParent": "Överordnat samtal",
+  "childConversationClose": "Stäng",
+  "childConversationTask": "Uppgift",
   "agentName": "Agentnamn",
-  "agentTitle": "Agenttitel",
-  "agentUpdated": "Agenten uppdaterades.",
   "agents": "Agenter",
-  "agentsMentionSection": "Agenter",
   "usersMentionSection": "Personer",
   "ticketsMentionSection": "Ärenden",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Möte",
   "aiReview": "AI-granskning",
   "all": "Alla",
-  "allAgentsAlreadyInSpace": "Alla agenter är redan i den här ytan.",
   "allCommits": "Alla commits",
   "allSources": "Alla källor",
   "allow": "Tillåt",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Be AI granska den här PR:en",
   "assignees": "Tilldelade",
   "attachImage": "Bifoga bild",
-  "attachedAgents": "Bifogade agenter",
   "audioInput": "Ljudingång",
   "audioOutput": "Ljudutgång",
   "authenticationToken": "Autentiseringstoken",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Kontrollerar…",
   "chooseAppFont": "Välj appteckensnitt",
   "chooseCodeFont": "Välj kodteckensnitt",
-  "chooseRunner": "Välj din agentkörare.",
   "clear": "Rensa",
   "clickToRetry": "Klicka för att försöka igen",
   "close": "Stäng",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Konfigurera agentidentiteter, promptar, färdigheter och visa körningar.",
   "configuredLabel": "Konfigurerad.",
   "confirmedBy": "Bekräftad av",
   "consensus": "Konsensus",
   "contentHint": "Vad som ska kommas ihåg",
   "contentLabel": "Innehåll",
   "contentMarkdown": "Innehåll (Markdown)",
-  "contextWindowSize": "Storlek på kontextfönster",
-  "modelContextChip": "Modell · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Fortsätt",
   "conversationMode": "Läge",
   "cookieRulesCount": "{count} cookie-regler",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Skapa pull request",
   "createdByMe": "Skapade av mig",
   "currentParticipants": "Aktuella deltagare",
-  "customSystemPrompt": "Egen systemprompt för den här agenten...",
   "daysAgo": "{count, plural, one{1 dag sedan} other{{count} dagar sedan}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Inaktivera",
   "delete": "Ta bort",
-  "deleteAgent": "Ta bort agent",
-  "deleteAgentConfirm": "Ta bort \"{name}\"? Det går inte att ångra.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Ta bort yta",
   "deleteConfirmName": "Ta bort \"{name}\"?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Upptäckta körare",
-  "detectingAdapters": "Upptäcker adaptrar…",
   "detectingInputDevices": "Upptäcker inmatningsenheter…",
   "detectionFailed": "Upptäckt misslyckades: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "t.ex. control-center",
   "egPlatform": "t.ex. Platform",
   "egSamuelAlev": "t.ex. SamuelAlev",
-  "egSoftwareArchitect": "t.ex. Software Architect",
   "egTheVerge": "t.ex. The Verge",
-  "egTokenLimit": "t.ex. 128000",
   "embeddingInstallFailed": "Installationen misslyckades: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Aktivera aviseringar",
   "enableSandboxing": "Aktivera sandlåda",
   "enabled": "Aktiverad",
-  "errorCreatingAgent": "Fel vid skapande av agent: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Fel vid borttagning av agent: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Fel: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Misslyckades",
   "failedToLoad": "Kunde inte läsa in",
-  "failedToLoadAgents": "Kunde inte läsa in agenter: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Kunde inte läsa in flöden: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Filer",
-  "filterAgents": "Filtrera agenter...",
   "filterFilesHint": "Filtrera filer…",
   "filterLists": "Filterlistor",
   "filterSkillsPlaceholder": "Filtrera färdigheter…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Bjud in",
-  "inviteAgent": "Bjud in agent",
   "isolateAgentExecution": "Isolera agentkörning.",
   "justNow": "Just nu",
   "keepSandboxing": "Behåll sandlåda",
   "keybindingAddRepository": "Lägg till arkiv",
   "keybindingCommandPalette": "Kommandopalett",
   "keybindingFocusSearch": "Fokusera sökfält",
-  "keybindingNewAgent": "Ny agent",
   "keybindingNewWorkspace": "Ny arbetsyta",
   "keybindingNextArticle": "Nästa artikel",
   "keybindingNextSpace": "Nästa yta",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Mindre",
   "letsPluginTools": "Dags att koppla in dina verktyg.",
   "level": "Nivå",
-  "loadingAgents": "Läser in agenter…",
   "loadingModels": "Läser in modeller…",
-  "loadingProviders": "Läser in leverantörer…",
   "logLevel": "Loggnivå",
   "logs": "Loggar",
   "low": "Låg",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP-server",
   "medium": "Medel",
   "memoryDataHint": "Fakta och policyer visas här när agenter arbetar.",
-  "memoryLabel": "Minne",
   "merge": "Slå samman",
   "merged": "Sammanslagen",
   "messagePlaceholder": "Meddelande… (@ för omnämnande, / för kommandon)",
+  "runSettingsDialogTitle": "Modell och insats",
+  "runSettingsSearchHint": "Sök modeller",
+  "runSettingsUseDefault": "Använd arbetsytans standard",
+  "runSettingsNoDefault": "Ingen standard för arbetsytan är angiven",
+  "runSettingsNoModels": "Inga modeller finns tillgängliga. Anslut en leverantör i Inställningar.",
+  "runSettingsEffort": "Insats",
+  "runSettingsEffortSemantics": "Insats för {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Välj en modell",
+  "composerProviderSignInChip": "Logga in hos en leverantör",
+  "composerProviderMissingChip": "Ingen modell tillgänglig",
+  "composerProviderNoticeOwner": "Ingen modell kan köras i den här arbetsytan än. Logga in hos en modelleverantör för att chatta med en agent.",
+  "composerProviderNoticeMember": "Ingen modell kan köras i den här arbetsytan än. Be serverägaren att logga in hos en modelleverantör så att du kan chatta med en agent.",
+  "composerProviderNoticeAction": "Öppna leverantörer",
+  "composerProviderSendBlocked": "Ingen modell kan köras i den här arbetsytan",
+  "composerModelsUnknownNotice": "Listan över modeller som den här arbetsytan kan köra kunde inte läsas. Du kan fortfarande skicka ett meddelande.",
+  "composerProviderCheckAgain": "Kontrollera igen",
+  "runSettingsModelsUnreadable": "Modelleverantörerna kunde inte läsas just nu, så inga modeller kan visas. Försök igen.",
+  "runSettingsLanesUnread": "Kunde inte läsa modellerna för {lanes}.",
+  "runSettingsChipSemantics": "Modell: {model}. Ändra modell och insats",
+  "runSettingsChipSemanticsEffort": "Modell: {model}, insats: {effort}. Ändra modell och insats",
+  "runSettingsDefaultTooltip": "{label} (arbetsytans standard)",
+  "refusalConversationArchived": "Det här samtalet är arkiverat. Avarkivera det för att starta dess agent igen.",
+  "refusalSpaceArchived": "Den här ytan är arkiverad. Återställ den för att starta dess agenter igen.",
+  "runSettingsBecameWorkspaceDefault": "Den här modellen är nu arbetsytans standard. Ändra den under Inställningar → Arbetsyta → Modeller.",
+  "childStateHeld": "Parkerad",
+  "childStateWaiting": "Väntar",
+  "runSettingsMissing": "Välj först en modell för det här samtalet",
+  "refusalAgentDepthExceeded": "Ett delsamtal på den här nivån kan inte starta ett till.",
+  "refusalAgentRosterFull": "Det här samtalet har redan så många delsamtal som det kan hålla. Stäng ett först.",
+  "refusalAgentMessageTooLong": "Meddelandet är för långt för att skickas till en agent.",
+  "refusalAgentRateLimited": "För många meddelanden till den agenten på en gång. Vänta en stund och försök igen.",
+  "refusalAgentReplyCycle": "Agenterna väntar redan på varandra.",
+  "refusalAgentBadReply": "Svaret stämmer inte med någon öppen fråga.",
+  "refusalAgentQuestionAnswered": "Den frågan har redan fått sitt svar.",
+  "refusalAgentTitleTaken": "Ett annat delsamtal här har redan den titeln.",
+  "refusalAgentTitleInvalid": "Titeln på ett delsamtal måste vara 1 till 80 tecken och får inte vara parent, all eller you.",
+  "refusalAgentUnknownTitle": "Inget delsamtal här har den titeln.",
+  "refusalAgentChildClosed": "Det delsamtalet är avslutat och tar inte emot fler meddelanden.",
+  "refusalConversationNotChild": "Bara ett delsamtal kan stoppas eller stängas på det här sättet.",
+  "refusalConversationChildMode": "Ett delsamtals läge kan inte ändras.",
+  "refusalConversationChildTarget": "Ett delsamtal kan inte användas här. Välj samtalet det tillhör.",
+  "refusalConversationChildArchive": "Ett delsamtal arkiveras tillsammans med samtalet det tillhör. Stäng det i stället.",
+  "refusalPlanAlreadyDecided": "Den här planen har redan godkänts, avvisats eller ersatts.",
+  "refusalPipelineRunNotYours": "Bara personen den här körningen agerar för kan ändra den.",
+  "refusalPipelineCapInvalid": "Det nya kostnadstaket måste ligga över det nuvarande kostnadstaket och det som redan har spenderats, och högst {ceiling}.",
+  "refusalPipelineCapChanged": "Någon höjde kostnadstaket först. Kontrollera det nya taket och försök igen.",
+  "refusalWorkspaceSettingReserved": "Servern behåller den här inställningen; den kan inte ändras här.",
+  "refusalAgentTurnCeiling": "Det här samtalet och dess delsamtal har skickat så många meddelanden som en tur tillåter. Försök igen när samtalets nästa tur börjar.",
+  "refusalAgentBusBusy": "Det här samtalet och dess delsamtal är upptagna. Försök igen om en stund.",
+  "refusalRunSettingsUnavailable": "Arbetsytan kan inte längre köra den modellen. Välj en annan modell och försök igen.",
+  "refusalRunSettingsDefaultUnavailable": "Arbetsytans standardmodell kan inte köras på den här servern. Välj en modell för det här samtalet eller ändra standarden under Inställningar → Arbetsyta → Modeller.",
+  "refusalModelOverrideInvalid": "Den modellen känner inte den här servern till. Välj en modell från listan.",
+  "refusalWorkspaceBudgetInvalid": "Budgeten är inte giltig. Kontrollera den månatliga gränsen och varningsnivån.",
+  "refusalGoalCheckerUnavailable": "Arbetsytan kan inte köra den kontrollmodellen. Välj en annan kontroll.",
+  "refusalConversationChildFork": "Ett delsamtal kan inte förgrenas. Förgrena i stället dess huvudsamtal.",
+  "refusalApprovalAuthorityRequired": "Bara personen agenten arbetar för, eller en arbetsytadministratör, kan svara på den här begäran.",
+  "refusalPersonAnswersEveryTime": "Den här typen av åtgärd frågar alltid. En regel kan inte tillåta den.",
+  "raiseCapAtMaximum": "{cap} är det högsta kostnadstak en körning kan ha.",
+  "refusalTicketAlreadyStarted": "Det här ärendet har redan startats med AI.",
+  "refusalTicketClosed": "Ett stängt ärende kan inte startas med AI.",
+  "refusalTicketSpaceMissing": "Det här ärendet har ingen yta att starta ett samtal i.",
   "navConversations": "Ytor",
   "microphonePermissionDenied": "Mikrofonbehörighet nekades.",
   "minutesAgo": "{count, plural, one{1 minut sedan} other{{count} minuter sedan}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Mer",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Namn",
-  "nameAndTitleRequired": "Namn och titel krävs.",
   "nameAndUrlRequired": "Namn och URL krävs",
   "nameLabel": "Namn",
   "nativeSandboxAvailable": "Inbyggd sandlåda är tillgänglig på {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Ingen aktiv arbetsyta eller arkiv valt.",
   "noActiveWorkspaceCreate": "Ingen aktiv arbetsyta",
   "noActiveWorkspaceGithub": "Ingen aktiv arbetsyta med ett GitHub-arkiv.",
-  "noAgents": "Inga agenter",
   "noArticlesYet": "Inga artiklar ännu",
   "noArticlesYetBody": "Artiklar från dina flöden visas här.",
   "noExecutionLogsYet": "Inga körningsloggar ännu",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Inga matchande Google Fonts.",
   "noMemoryData": "Ingen minnesdata ännu",
   "noMessagesYet": "Inga meddelanden ännu",
-  "noModelsAdvertised": "Inga modeller annonseras av den här adaptern.",
   "noOpenPullRequests": "Inga öppna pull requests",
   "noPolicies": "Inga policyer ännu",
   "noReposInWorkspaceYet": "Inga arkiv i den här arbetsytan ännu",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Artiklar du sparar visas här.",
   "noSystemFonts": "Inga systemteckensnitt hittades.",
   "noWorkingMemory": "Inga arbetsminnesanteckningar ännu.",
-  "noneAllRoles": "Ingen (alla roller)",
   "notAvailable": "Inte tillgänglig",
   "notConfiguredLabel": "Inte konfigurerad.",
   "notFoundLabel": "Hittades inte",
@@ -2552,7 +2537,6 @@
   "openLabel": "Öppen",
   "openOnGithub": "Öppna på GitHub",
   "openStatus": "Öppen",
-  "optionalPersonaDescription": "Valfri personabeskrivning",
   "otherLabel": "Övrigt",
   "ownerOrganization": "Ägare / organisation",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Godkänd",
   "pasteValueHere": "Klistra in värde här",
-  "persona": "Persona",
   "policies": "Policyer",
   "policiesHint": "Policyer visas här när agenter främjar fakta.",
   "policy": "Policy",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Ingen åtkomst",
-  "reportsTo": "Rapporterar till",
   "reposCount": "Arkiv ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Begär ändringar",
   "requested": "Begärd",
   "requestedChanges": "Ändringar begärda",
-  "requiredRoleOptional": "Obligatorisk roll (valfritt)",
   "requirements": "Krav",
   "reset": "Återställ",
   "resolved": "Löst",
@@ -2687,7 +2668,6 @@
   "running": "Körs",
   "runningLabel": "körs",
   "runs": "Körningar",
-  "runsLabel": "Körningar",
   "sandboxBackendNativeLabel": "Inbyggd sandlåda",
   "sandboxBackendMicrovmLabel": "Avskild VM",
   "sandboxBackendNoneLabel": "Ingen isolering",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Sök GIF:ar",
   "searchGifsHint": "Sök på KLIPY",
   "searchInDiffHint": "Sök i diff…",
-  "searchOrTypeModel": "Sök eller skriv ett modellnamn…",
   "searchPlaceholder": "Sök…",
   "searching": "Söker…",
   "secondsAgo": "{count, plural, one{1 sekund sedan} other{{count} sekunder sedan}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Välj adapter",
-  "selectAdapterFirst": "Välj en adapter först",
-  "selectAgentToReportTo": "Välj agent att rapportera till…",
-  "selectAnAgent": "Välj en agent",
   "selectConversation": "Välj ett samtal",
   "selectLabel": "Välj",
-  "selectRunner": "Välj en körare",
   "semanticSearch": "Semantisk sökning",
   "send": "Skicka",
   "sendFirstMessage": "Skicka det första meddelandet",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Källor",
+  "skillsGroupWorkspace": "Arbetsyta",
+  "skillsGroupRepositories": "Arkiv",
+  "skillsRepoSkillReadOnly": "Den här färdigheten levereras i {repo}, så den ändras där. Varje körning i den här arbetsytan kan använda den.",
   "skillSourcesDisclaimer": "Färdigheter installeras från GitHub-arkiv du lägger till. Arkivmetadata är otillförlitlig – virussökningen är den verkliga säkerhetssignalen.",
   "skillSourcesEmpty": "Inga färdighetsarkiv",
   "skillSourcesEmptyHint": "Lägg till ett GitHub-arkiv för att bläddra bland dess färdigheter.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "I karantän",
   "skillPreviewVerdictWarn": "Varning",
   "skillQuarantineWarning": "Den här färdigheten sattes i karantän av skannern. Att installera den kör kod på din maskin. Fortsätt bara om du litar på källan och har granskat fynden.",
-  "skillDetachedFromAgents": "I karantän och frånkopplad från agenter: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Inte skannad",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Manuell",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Anslut",
   "onboardingStepWorkspace": "Arbetsyta",
   "onboardingStepSandbox": "Sandlåda",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Röst",
   "stop": "Stoppa",
   "stopped": "Stoppad",
-  "strictIdentityCheck": "Strikt identitetskontroll",
   "success": "Lyckades",
   "successLabel": "Lyckades",
   "suggestion": "Förslag",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Systemstandard",
   "systemFonts": "Systemteckensnitt",
   "systemPrompt": "Systemprompt",
-  "systemPromptLabel": "Systemprompt",
   "talkToControlCenter": "Prata med Control Center.",
   "taskMentionSection": "Uppgift",
   "testLabel": "Test",
@@ -2994,7 +2960,6 @@
   "unavailable": "Otillgänglig",
   "unifiedDiff": "Enhetlig diff",
   "unknownAuthor": "Okänd",
-  "unnamedAgent": "Namnlös agent",
   "updateLabel": "Uppdatera",
   "updateToken": "Uppdatera token",
   "updatedDaysAgo": "Uppdaterad för {count} d sedan",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "t.ex. Sprintgranskning",
   "meetingTemplateInstructionsLabel": "Instruktioner",
   "meetingTemplateInstructionsHint": "Hur ska AI:n strukturera och betona de här anteckningarna?",
+  "agentAssistant": "Assistent",
   "workingMemory": "Arbetsminne",
   "workspaceName": "Arbetsytans namn",
   "workspaceScopedSkills": "Arbetsytebundna färdighetsfiler kopplade till agenter.",
   "workspaces": "Arbetsytor",
-  "writePrivateNotes": "Skriv privata anteckningar, observationer, planer...",
+  "conversationWorkingMemoryHint": "Anteckningar, iakttagelser och planer som körningarna i det här samtalet sparar mellan turerna…",
   "writeSkillContent": "Skriv färdighetsinnehållet här (Markdown)…",
   "yearsAgo": "{count, plural, one{1 år sedan} other{{count} år sedan}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Lämna tomt för obegränsat. Extra körningar väntar i kö och startar när platser blir lediga.",
   "pipelineRunSettingsMaxParallelHint": "Obegränsat",
   "pipelineRunSettingsMaxParallelInvalid": "Ange ett heltal på 1 eller mer, eller lämna tomt för obegränsat.",
+  "pipelineRunSettingsCostCap": "Kostnadstak per körning",
+  "pipelineRunSettingsCostCapHint": "Inget tak",
+  "pipelineRunSettingsCostCapHelp": "I dollar. En körning som når taket parkeras tills någon höjer det. Lämna tomt för inget tak.",
+  "pipelineRunSettingsCostCapInvalid": "Ange ett belopp över noll, upp till {ceiling}, eller lämna det tomt.",
   "pipelineRunSettingsInputsTitle": "Indata",
   "pipelineRunSettingsAddInput": "Lägg till indata",
   "pipelineRunSettingsNoInputs": "Ingen indata ännu.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Team",
-  "teamsAddTeam": "Lägg till team",
-  "teamsLoadError": "Kunde inte läsa in team",
-  "teamsEmptyTitle": "Inga team ännu",
-  "teamsEmptyDescription": "Gruppera agenter i team så att arbete som tilldelas ett team går via en ledare som delegerar.",
-  "teamCreateTitle": "Nytt team",
-  "teamEditTitle": "Redigera team",
-  "teamNameLabel": "Teamnamn",
-  "teamNameHint": "t.ex. Frontend",
-  "teamDescriptionLabel": "Beskrivning",
-  "teamDescriptionHint": "Vad det här teamet ansvarar för",
-  "teamLeaderLabel": "Ledare",
-  "teamLeaderHelp": "Koordinatorn som tar emot teamtilldelat arbete och delegerar till den bäst lämpade medlemmen.",
-  "teamNoLeader": "Ingen ledare",
-  "teamInstructionsLabel": "Driftsinstruktioner",
-  "teamInstructionsHelp": "Läggs till i ledarens briefing – teamkonventioner, eskaleringsregler, ton.",
-  "teamInstructionsHint": "Valfritt",
-  "teamSaved": "Teamet sparades",
-  "teamMembersError": "Kunde inte läsa in medlemmar",
-  "teamMemberCount": "{count, plural, =0{Inga medlemmar} one{1 medlem} other{{count} medlemmar}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Lägg till medlem",
-  "teamAddMemberTitle": "Lägg till medlemmar",
-  "teamAddMembersCount": "{count, plural, =0{Lägg till} one{Lägg till 1} other{Lägg till {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Alla agenter är redan i det här teamet.",
-  "teamRemoveMember": "Ta bort från team",
-  "teamLeaderBadge": "Ledare",
-  "teamUnknownAgent": "Okänd agent",
-  "teamMembersEmpty": "Inga medlemmar ännu",
-  "teamMembersEmptyDescription": "Lägg till agenter så att ledaren har någon att delegera till.",
-  "teamSelectPrompt": "Välj ett team",
-  "teamSelectPromptDescription": "Välj ett team från listan, eller skapa ett nytt.",
-  "teamDeleteTitle": "Ta bort team?",
-  "teamDeleteBody": "{name} tas bort. Dess agenter påverkas inte.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Har en ledare",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Dra-och-släpp-redigerare för pipelines som orkestrerar dina agenter.",
+  "pipelinesSubtitle": "Dra-och-släpp-redigerare för pipelines som kedjar ihop agentkörningar, kontroller och godkännanden.",
   "pipelinesNew": "Ny pipeline",
   "pipelinesEmpty": "Inga pipelines ännu. Skapa en för att komma igång.",
   "pipelineBuiltInBadge": "Inbyggd",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Triggrar",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Lägg till en trigger",
-  "pipelineOnEvent": "Vid händelse",
   "nodeConfigTitle": "Nodkonfiguration",
   "nodeConfigLabel": "Etikett",
   "nodeConfigRoomFromNode": "Öppnad av {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Det pipelinen startar med. Skriv ett värde, eller en platshållare inom dubbla klammerparenteser för att skicka med ett från den här körningen. En platshållare ensam skickar värdet oförändrat, så en lista förblir en lista. Dessa väger tyngre än indatanycklar med samma namn.",
   "nodeConfigCallInputName": "Indatanamn",
   "nodeConfigCallInputValue": "Värde",
-  "nodeSectionTask": "Agent och prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agenter",
+  "pipelineAgentsNoneLinked": "Ingen Agent-nod är länkad. Dra från en Agent-nods port till den här nodens nedre kant för att länka en.",
+  "pipelineAgentsResolved": "Körs med: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "arbetsytans standardmodell",
+  "pipelineAgentModelUnsetDefault": "Arbetsytans standardmodell",
+  "pipelineAgentModelUnsetLinked": "Modell för de länkade agenterna",
+  "pipelineAgentSkillsAllShort": "alla färdigheter",
+  "pipelineAgentSkillsSome": "{count, plural, =0{inga färdigheter} =1{1 färdighet} other{{count} färdigheter}}",
+  "pipelineAgentDefineHere": "Definiera här",
+  "pipelineAgentDefineHereHelp": "Gäller ovanpå de länkade Agent-noderna: dess prompt kommer efter deras, dess modell har företräde och dess färdigheter läggs till deras.",
+  "pipelineAgentsNotAnAgent": "Inte en Agent-nod i den här pipelinen",
+  "pipelineAgentsMoveUp": "Flytta upp",
+  "pipelineAgentsMoveDown": "Flytta ner",
+  "pipelineAgentsOpen": "Visa nod",
+  "pipelineAgentsUnlink": "Avlänka",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Dra till en nod för att länka den här agenten",
+  "pipelineAgentTileSemantics": "Agent-nod {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Länkad till",
+  "pipelineAgentUsedByNone": "Ingen nod kör den här agenten än.",
+  "pipelineAgentName": "Namn",
+  "pipelineAgentNameHint": "Granskare",
+  "pipelineAgentPrompt": "Instruktioner",
+  "pipelineAgentPromptHelp": "Vem agenten är och hur den arbetar. Den kommer före prompten för varje nod som kör den.",
+  "pipelineAgentPromptHint": "Du granskar pull requests för korrekthet och säkerhet.",
+  "pipelineAgentModel": "Modell",
+  "pipelineAgentSkills": "Färdigheter",
+  "pipelineAgentSkillsAll": "Erbjud alla färdigheter",
+  "pipelineAgentSkillsAllHelp": "Inkluderar färdigheter som läggs till senare.",
+  "pipelineAgentSkillsSearch": "Sök färdigheter",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} av 1 vald} other{{selected} av {total} valda}}",
+  "pipelineAgentSkillsSelectAll": "Välj alla",
+  "pipelineAgentSkillsSelectNone": "Välj inga",
+  "pipelineAgentSkillsWorkspaceGroup": "Arbetsyta",
+  "pipelineAgentSkillsWorkspaceEmpty": "Inga färdigheter för arbetsytan är installerade.",
+  "pipelineAgentSkillsMissingGroup": "Finns inte längre",
+  "pipelineIssueAgentMissing": "Den här noden kör en agent men anger ingen. Länka en Agent-nod eller definiera en här.",
+  "pipelineIssueAgentRefInvalid": "Länkar “{name}”, som inte är en Agent-nod i den här pipelinen.",
+  "pipelineIssueAgentNodeEmpty": "Den här Agent-noden definierar inget. Ge den instruktioner, en modell eller färdigheter.",
+  "pipelineIssueAgentNodeUnlinked": "Ingen nod kör den här agenten. Länka den till en nod som kör en agent, eller ta bort den.",
+  "pipelineIssueAgentLinkMisplaced": "Den här noden kör ingen agent, så den kan inte länka eller definiera en.",
+  "pipelineIssueAgentNodeWired": "En Agent-nod körs aldrig i flödet. Länka den till agentingången på en nod i stället för att koppla den.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” är inte en färdighetsreferens.",
+  "pipelineIssueAgentModelIncomplete": "Välj modellen och dess leverantör tillsammans.",
+  "pipelineIssueError": "Fel",
+  "pipelineIssueWarning": "Varning",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 nod att åtgärda} other{{count} noder att åtgärda}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 nod att kontrollera} other{{count} noder att kontrollera}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (inte tillgänglig)",
+  "modelFieldLabel": "Modell",
   "nodeSectionGoal": "Budget och kontrakt",
   "nodeSectionData": "Indata och utdata",
   "nodeSectionFlow": "När den körs",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Starta när",
   "nodeConfigStartWhenAny": "Något inkommande steg avslutas",
   "nodeConfigStartWhenAll": "Alla inkommande steg har avslutats",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Välj en agent…",
   "nodeConfigInputKeys": "Indatanycklar (kommaseparerade)",
   "nodeConfigInputKeysHelp": "Tillståndsnycklar den här noden förbrukar. Används för platshållarersättning i prompten.",
   "nodeConfigRepos": "Arkiv att klona",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Arkiv",
   "pipelineRunNoRepos": "Inga arkiv i den här arbetsytan ännu.",
   "ticketingProvider": "Ärendeleverantör",
-  "connectGitHubAndTicketing": "Anslut en kodvärd så att Control Center kan läsa dina pull requests, issues och granskningar. Anslut valfritt en ärendeleverantör. Inloggningsuppgifter hålls av din server, aldrig av den här maskinen.",
+  "connectGitHubAndTicketing": "Anslut en kodvärd så att Control Center kan läsa dina pull requests, issues och granskningar. Inloggningsuppgifter hålls av din server, aldrig av den här maskinen.",
   "triggerEventTicketAssigned": "Ärende tilldelat",
   "triggerEventTicketCreated": "Ärende skapat",
   "triggerEventTicketStatusChanged": "Ärendestatus ändrad",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Ett ärende avslutas utan fel.",
   "triggerTicketFailedHelp": "En agentkörning misslyckades och ärendet markeras som misslyckat.",
   "triggerTicketCancelledHelp": "Ett ärende avbryts och fortsätter inte.",
-  "triggerBudgetCrossedHelp": "En utgiftsgräns för arbetsområdet eller agenten överskrids.",
+  "triggerBudgetCrossedHelp": "En utgiftsgräns för arbetsytan överskrids.",
   "triggerTicketAssignedHelp": "Ett ärende tilldelas en person, agent eller ett team.",
   "triggerMeetingRecordingStoppedHelp": "En mötesinspelning tar slut.",
   "triggerSkillUpdatedHelp": "En färdighet installeras eller uppdateras.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Tilldela till…",
-  "sectionMembers": "Medlemmar",
-  "sectionAgents": "Agenter",
   "notificationsTitle": "Aviseringar",
   "notificationsTooltip": "Aviseringar",
   "notificationsEmpty": "Du är ikapp",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Markera som oläst",
   "notificationsEntryActions": "Aviseringsåtgärder",
   "markAllRead": "Markera alla som lästa",
-  "teamsNav": "Team",
   "noWorkspace": "Ingen arbetsyta",
   "selectWorkspace": "Välj en arbetsyta",
   "navMemory": "Minne",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Läser in kontroller…",
   "noChecksYet": "Inga kontroller har körts ännu",
   "noChangesToReview": "Inga ändringar att granska",
-  "checksFailingCount": "{count} misslyckas",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Visa mer",
   "showLess": "Visa mindre",
   "backToPullRequests": "Tillbaka till pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Byt namn på en arbetsyta och ändra dess märke – välj en till vänster för att redigera den.",
-  "workspaceCount": "{count, plural, =0{Inga arbetsytor} one{1 arbetsyta} other{{count} arbetsytor}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Inga arkiv} one{1 arkiv} other{{repos} arkiv}} · {agents, plural, =0{0 agenter} one{1 agent} other{{agents} agenter}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Inga arkiv} =1{1 arkiv} other{{repos} arkiv}} · {members, plural, =1{1 medlem} other{{members} medlemmar}}",
+  "workspaceFactMembers": "Medlemmar",
   "identity": "Identitet",
   "uploadImage": "Ladda upp bild",
   "failedToSaveLogo": "Kunde inte spara logotypbilden. Kontrollera att appen kan läsa den valda filen.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Håll inne för att stoppa inspelningen",
   "meetingToolbarSemanticLabel": "Verktygsfält för mötesinspelning",
   "orchestrate": "Orkestrera",
-  "orchestrationUnavailable": "Orkestrering otillgänglig",
-  "orchestrationApprove": "Godkänn plan",
-  "orchestrationReject": "Avvisa",
-  "orchestrationCancel": "Avbryt orkestrering",
-  "orchestrationRolesSummary": "{count} roller – {hires} nya anställningar",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} underärenden",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Uppskattad kostnad: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} underärenden klara",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Föreslagen",
-  "orchestrationStatusApproved": "Godkänd",
-  "orchestrationStatusExecuting": "Körs",
-  "orchestrationStatusSynthesizing": "Syntetiserar",
-  "orchestrationStatusCompleted": "Slutförd",
-  "orchestrationStatusFailed": "Misslyckades",
-  "orchestrationStatusCancelled": "Avbruten",
   "messageFailed": "Körningen misslyckades",
   "turnLimitReached": "Stoppad vid turgränsen – svara för att fortsätta",
   "retried": "Försökt igen",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Tystnadstimeout (minuter)",
-  "silenceTimeoutHint": "t.ex. 15 – avsluta en körning efter så här länge utan utdata",
   "transcriptThinking": "Tänker…",
   "transcriptThoughtFor": "Tänkte i {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Agenter",
   "generalSectionTerminals": "Terminaler",
   "generalTodosEmpty": "Inga att-göra ännu",
-  "generalAgentsEmpty": "Inga agenter körs",
+  "agentsPanelStopChild": "Stoppa {title}",
+  "agentMessageKindQuestion": "Fråga",
+  "agentMessageKindAnswer": "Svar",
+  "agentMessageKindProgress": "Förlopp",
+  "agentMessageKindReport": "Rapport",
+  "agentMessageRowSemantics": "Meddelande från {from} till {to}",
+  "agentMessageOpenConversation": "Öppna {title}",
   "generalTerminalsEmpty": "Inga terminaler öppna",
   "generalSectionBrowsers": "Webbläsare",
   "generalSectionComputers": "Datorer",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Det här var hjälpsamt",
   "feedbackNotHelpful": "Det här var inte hjälpsamt",
-  "modeChat": "Chatt",
+  "modeAgent": "Agent",
   "modePlan": "Plan",
   "modeReview": "Granskning",
   "modeOrchestrate": "Orkestrera",
+  "modeAgentDescription": "Arbetar med uppgiften själv: läser, redigerar filer och kör kommandon.",
+  "modePlanDescription": "Läser och föreslår en plan för dig att godkänna. Ändrar ingenting förrän du gör det.",
+  "modeReviewDescription": "Granskar arbetet och rapporterar fynd. Ändrar ingenting.",
+  "modeOrchestrateDescription": "Delegerar arbetet till delsamtal och övervakar dem. Kan inte redigera filer eller köra kommandon själv.",
   "editorTheme": "Redigerartema",
   "editorThemeDescription": "Importera ett VS Code-färgtema så att den inbäddade diffen och redigeraren matchar din IDE.",
   "editorThemePasteHint": "Klistra in innehållet i en VS Code-färgtema-JSON-fil",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Länk kopierad",
   "agentResponding": "Agenten svarar",
   "agentFinished": "Agenten är klar",
-  "harnessConnectProviderForModels": "Anslut en leverantör för att se modeller.",
   "providerSignOut": "Logga ut",
   "providerWaitingForDeviceCode": "Väntar på att du ska bekräfta koden i webbläsaren…",
   "providerDeviceCodeHint": "Kontrollera att den här koden stämmer med den som visas i webbläsaren, och godkänn sedan.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Leverantör",
-  "selectProviderToLogin": "Välj en leverantör att logga in på",
   "providerLoginFailed": "Inloggningen misslyckades: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Planer",
-  "plansSubtitle": "Aktiva planer, plandokument och playbooks",
-  "plansActiveSection": "Aktiva planer",
-  "plansDocumentsSection": "Plandokument",
-  "plansPlaybooksSection": "Playbooks",
-  "plansNoActive": "Inga aktiva planer ännu.",
-  "plansNoDocuments": "Inga plandokument ännu.",
-  "plansNoPlaybooks": "Inga playbooks ännu.",
-  "planNotFound": "Planen hittades inte.",
-  "planOpenInStudio": "Öppna",
-  "planNodeTitle": "Titel",
-  "planNodeDescription": "Beskrivning",
-  "planNodeDescriptionHint": "Vad det här steget ska göra…",
-  "planNodeApplyDescription": "Tillämpa",
-  "planNodeRole": "Roll",
-  "planNodeDependencies": "Beror på",
-  "planNodeDependenciesHint": "Lägg till ett beroende",
-  "planNodeDependencyCount": "{count, plural, one{1 beroende} other{{count} beroenden}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Inga beroenden, så det här körs så fort planen startar",
-  "planNodeOutputSchema": "Utdataschema (JSON)",
-  "planNodeEstimate": "Uppskattning",
-  "planNodeProvenance": "Härkomst",
-  "planNodeAlreadyExecuted": "Redan körd – redigering förgrenar planen härifrån.",
-  "planNewNodeTitle": "Nytt steg",
-  "planEstimateNoHistory": "Ingen historik ännu",
-  "planEstimateBlastUnknown": "Spridningsradie: okänd",
-  "planEstimatePartial": "delvis",
-  "planEstimateAction": "Uppskatta",
-  "planEstimateDuration": "Varaktighet {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Spridningsradie: {files} filer, {symbols} symboler",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Godkänn plan",
-  "planApproveSelectedNodes": "Godkänn valda",
   "planReject": "Avvisa",
-  "planCancel": "Avbryt körning",
-  "planContinueNode": "Fortsätt nod",
-  "planTotalNotEstimated": "Inte uppskattad ännu",
-  "planBudgetExceeded": "över budget",
-  "planBudgetCeiling": "budget ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versioner",
-  "planNoRevisions": "Inga revisioner ännu.",
-  "planDiffIdentical": "Inga ändringar.",
-  "planDiffGoalChanged": "Målet ändrades",
-  "planDiffBudgetChanged": "Budgeten ändrades",
-  "planDiffHeader": "Ändringar från v{fromRev} till v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Lade till {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Tog bort {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Ändrade {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Kant tillagd: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Kant borttagen: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Roll tillagd: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Roll borttagen: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Roll omfördelad: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Planen omplanerad: du godkände v{approved}, den är nu v{current}. Granska diffen innan den fortsätter.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Faktisk kostnad: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Kör",
-  "planPlaybookDelete": "Ta bort playbook",
-  "planPlaybookProposed": "Plan föreslagen – godkänn den i Plan Studio.",
-  "planPlaybookAnchorTicket": "Ankarärende",
-  "planPlaybookPickTicket": "Välj ett ärende…",
-  "planPlaybookProposeRun": "Föreslå plan",
-  "planPlaybookRepoHint": "Ett arkiv-ID",
-  "planPlaybookAgentHint": "Ett agent-ID",
-  "planPlaybookRunTitle": "Kör {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parametrar",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Senaste",
   "cheatSheetTitle": "Tangentbordsgenvägar",
   "cheatSheetGlobal": "Globalt",
   "cheatSheetThisScreen": "Den här skärmen",
   "cheatSheetReservedInBrowser": "Reserverat i webbläsaren",
   "keybindingCheatSheet": "Tangentbordsgenvägar",
-  "runPlaybookLabel": "Kör playbook",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Ångra",
   "keybindingRedo": "Gör om",
   "undone": "Ångrad",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Godkänn och kör",
-  "planStatusDraft": "Utkast",
   "planStatusProposed": "Plan",
   "planStatusApproved": "Plan godkänd",
   "planStatusRejected": "Plan avvisad",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Öppna plan",
+  "planTabTitle": "Plan",
+  "planRefineTitle": "Förfina planen",
+  "planRefineHint": "Vad ska ändras?",
+  "planRejectTitle": "Avvisa planen",
+  "planRejectReasonHint": "Varför? (valfritt)",
+  "planStepsHeading": "Steg",
+  "planClarificationsHeading": "Förtydliganden",
+  "planDependsOn": "Beror på {steps}",
   "modeDegraded": "Försämrad",
   "modeDegradedTooltip": "{mode}-läge på {adapter} förlitar sig bara på sandlådan; agentens egna filverktyg fångas inte.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Kopiera",
   "artifactCopied": "Artefakt kopierad",
   "artifactsTabLabel": "Artefakter",
+  "ideTabMemory": "Minne",
+  "spaceMemoryEmptyTitle": "Den här ytan har inget minne ännu",
+  "spaceMemoryEmptyBody": "Varje körning i den här ytan läser sitt minne innan den startar. Skriv ner beslut, konventioner och var saker finns, och bifoga ärendena och dokumenten som spelar roll.",
+  "spaceMemoryEmptyReadOnly": "Varje körning i den här ytan läser sitt minne innan den startar. Ingen har skrivit det ännu.",
+  "spaceMemoryWrite": "Skriv minne",
+  "spaceMemoryEdit": "Redigera",
+  "spaceMemoryEditorHint": "Beslut, konventioner, var saker finns, öppna frågor…",
+  "spaceMemoryUpdatedBy": "Uppdaterad av {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} av 1 tecken} other{{count} av {limit} tecken}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 tecken över gränsen. Håll minnet kort och bifoga ett dokument för längre material.} other{{over} tecken över gränsen. Håll minnet kort och bifoga ett dokument för längre material.}}",
+  "spaceMemoryReadOnly": "Du kan läsa det här minnet men inte ändra det.",
+  "spaceMemoryConflictTitle": "Minnet ändrades medan du redigerade",
+  "spaceMemoryConflictBody": "Jämför den sparade versionen med ditt utkast och läs sedan in den sparade versionen eller spara ditt utkast över den.",
+  "spaceMemoryConflictLatest": "Sparad version",
+  "spaceMemoryConflictDraft": "Ditt utkast",
+  "spaceMemoryConflictReload": "Läs in sparad version",
+  "spaceMemoryConflictOverwrite": "Spara mitt utkast över den",
+  "spaceMemoryAttachmentsTitle": "Bifogat",
+  "spaceMemoryAttachmentsCount": "{count} av {limit}",
+  "spaceMemoryAttachmentsEmpty": "Bifoga ärendena och dokumenten som varje körning i den här ytan bör känna till.",
+  "spaceMemoryAttach": "Bifoga",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Minnet får högst 1 bilaga. Ta bort den för att bifoga en annan.} other{Minnet får högst {limit} bilagor. Ta bort en för att bifoga en annan.}}",
+  "spaceMemoryAttachmentNotReadable": "Inte läsbar för dig",
+  "spaceMemoryAttachmentMissing": "Borttagen eller i papperskorgen",
+  "spaceMemoryKindTicket": "Ärende",
+  "spaceMemoryKindDocument": "Dokument",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Bifoga till ytans minne",
+  "spaceMemoryPickerSearch": "Sök ärenden och dokument",
+  "spaceMemoryPickerTickets": "Ärenden",
+  "spaceMemoryPickerDocuments": "Dokument",
+  "spaceMemoryPickerNoMatches": "Inget matchar",
+  "spaceMemoryPickerAttached": "Bifogat",
+  "spaceMemoryRefusalConflict": "Minnet ändrades sedan du öppnade det. Läs in den sparade versionen och försök igen.",
+  "spaceMemoryRefusalTooLong": "Minnet är för långt. Håll det kort och bifoga ett dokument för längre material.",
+  "spaceMemoryRefusalAttachmentsFull": "Minnet har redan så många bilagor som det kan hålla. Ta bort en först.",
   "artifactsEmptyTitle": "Inga artefakter ännu",
   "artifactsEmptyBody": "När en agent publicerar en tabell, ett diagram eller en figur här visas den i den här listan.",
   "artifactRevisionPickerLabel": "Revision",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Senaste 30 dagarna",
   "obsRangeAll": "All tid",
   "obsAddFilter": "Lägg till filter",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Modell",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Roll",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Körningar",
   "obsLegendErrors": "Fel",
   "obsAgentsTitle": "Agenter",
-  "obsShowAllAgents": "Visa alla {count} agenter",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Visa färre",
+  "obsShowFewerConversations": "Visa färre",
+  "obsConversationsTitle": "Samtal",
+  "obsShowAllConversations": "{count, plural, =1{Visa 1 samtal} other{Visa alla {count} samtal}}",
+  "obsColConversation": "Samtal",
+  "obsFilterConversation": "Samtal",
   "obsRunsTitle": "Körningar",
   "obsNoRunsInRange": "Inga körningar i det här intervallet",
   "obsColTime": "Tid",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Körs",
   "obsStatusCompleted": "Slutförd",
   "obsStatusError": "Fel",
-  "obsRosterLoadError": "Kunde inte läsa in agentlistan.",
   "obsRosterEmpty": "Inga agenter ännu",
   "obsRosterEmptyDescription": "Skicka ut en agent så syns den här live – status, aktuellt verktyg, tokens, kostnad.",
   "obsKillAgent": "Avsluta agent",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Var den här arbetsytan spenderar, per agentroll",
   "obsRoleMain": "Huvud",
   "obsRoleSubagents": "Subagenter",
-  "obsRoleAdvisor": "Rådgivare",
-  "obsRoleCaption": "Huvud: {main} · subagenter: {sub} · rådgivare: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Huvud: {main} · subagenter: {sub}",
   "obsTotal": "Totalt",
   "obsTokenModelTitle": "Tokenmodell (5 axlar)",
   "obsTokenModelSubtitle": "Varje token den här arbetsytan har spenderat, per axel",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Overksam",
-  "obsAgentStatusParked": "Parkerad",
-  "obsAgentStatusAborted": "Avbruten",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "Inga kontroller har körts på den här commiten.",
   "checksSummaryRunning": "{count, plural, one{Körs — 1 jobb} other{Körs — {count} jobb}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Granska på en annan nivå",
   "reviewFindingResolve": "Åtgärdad",
   "reviewFindingResolveHint": "Markera det här fyndet som åtgärdat. Det slutar räknas mot granskningen.",
+  "reviewConfirmerLabel": "Granskare {number}",
   "reviewFindingDismiss": "Avfärda",
   "reviewFindingDismissHint": "Inte ett riktigt problem. Granskare slutar flagga det här mönstret på framtida PR:ar.",
   "reviewFindingReopen": "Öppna igen",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt för AI-agenter",
   "reviewCopyAiPrompt": "Kopiera prompt",
   "settingsWorkspaceAdminOnly": "Bara arbetsyteadmins kan ändra de här.",
+  "settingsModelsTitle": "Modeller",
+  "settingsModelsDescription": "Modellen och insatsen en körning får när inget anger någon, och modellen korta uppgifter använder.",
+  "settingsModelsDefaultTitle": "Standardmodell",
+  "settingsModelsDefaultDescription": "Samtal, pipelinenoder och scheman som inte anger någon modell körs med den här. Ett samtal kan ändra den när som helst.",
+  "settingsModelsDefaultUnset": "Inte angiven",
+  "settingsModelsDefaultMissing": "Utan standard blir en körning som inte anger någon modell avvisad tills någon väljer en.",
+  "settingsModelsSmallTaskTitle": "Modell för korta uppgifter",
+  "settingsModelsSmallTaskDescription": "Titlar, sammanfattningar och andra korta uppgifter använder den här modellen. Automatisk väljer en snabb modell från standardmodellens leverantör.",
+  "settingsModelsSmallTaskAutomatic": "Automatisk",
+  "workspaceBudgetTitle": "Månadsbudget",
+  "workspaceBudgetDescription": "Det mest som arbetsytans körningar får kosta under en kalendermånad, räknat i UTC.",
+  "workspaceBudgetSpentOf": "{spent} använt av {limit} den här månaden ({percent} %)",
+  "workspaceBudgetSpentNoLimit": "{spent} använt den här månaden. Ingen gräns är angiven.",
+  "workspaceBudgetLimitLabel": "Månadsgräns",
+  "workspaceBudgetLimitInvalid": "Ange ett belopp över noll, upp till {max}.",
+  "workspaceBudgetSave": "Spara gräns",
+  "workspaceBudgetRemove": "Ta bort gräns",
+  "workspaceBudgetHardStopTitle": "Håll körningar utan någon vid gränsen",
+  "workspaceBudgetHardStopDescription": "När den här månadens utgifter når gränsen väntar körningar som startar utan att någon skriver (scheman, mål, svar på pull requests, rapporter från delsamtal) i upp till 7 dagar på en högre gräns eller nästa månad, och agenter kan inte starta delsamtal. Körningar som redan pågår slutförs, och ett meddelande som en person skickar startar fortfarande en körning. När den är av innebär att gränsen nås bara en varning.",
+  "workspaceBudgetBlockedTitle": "Månadsgränsen är nådd",
+  "workspaceBudgetBlockedBody": "Körningar som ingen har startat själv väntar, och agenter kan inte starta delsamtal. Höj eller ta bort gränsen för att släppa dem, eller vänta till nästa månad.",
   "chatMyAccountsTitle": "Länkade chattkonton",
   "settingsServerSso": "Enkel inloggning",
   "settingsServerSsoDescription": "SAML- och OpenID Connect-inloggning med användarprovisionering",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Ljud",
   "settingsAudioDescription": "Mikrofon, diktering, mötesupptäckt och ljudlandskapsutgång.",
   "audioDevicesSection": "Ljudenheter",
+  "inputProfileSection": "Ingångsprofil",
+  "inputProfileVoiceIsolation": "Röstisolering",
+  "inputProfileVoiceIsolationHint": "Din röst i förgrunden. Musik, video och annat ljud runt dig sänks innan diktering och möten transkriberas.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Mikrofonen som den är, utan någon bearbetning. För ett tyst rum eller en mikrofon som redan rensar sitt eget ljud.",
+  "inputProfileCustom": "Anpassad",
+  "inputProfileCustomHint": "Välj bearbetningen själv.",
+  "inputProfileEchoCancellation": "Ekoborttagning",
+  "inputProfileEchoCancellationHint": "Tar bort det som datorn spelar upp från mikrofonen, så att en video eller ett samtal inte skrivs ner som du.",
+  "inputProfileNoiseSuppression": "Brusreducering",
+  "inputProfileNoiseSuppressionHint": "Sänker ljud som inte är din röst innan det transkriberas.",
   "voiceInputBehaviorSection": "Diktering och möten",
   "audioOutputDeviceTitle": "Utenhet",
   "audioOutputDefaultHint": "Allt appljud spelas genom systemets standardutgång.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Välj agenter",
   "newConversation": "Nytt samtal",
   "untitledConversation": "Namnlöst samtal",
   "conversationTitleOptionalHint": "Valfritt – lämna tomt så namnger titelmodellen den automatiskt",
   "contentSynthesizerUnavailable": "Content synthesizer-agenten saknas eller har ingen fungerande runner",
-  "conversationNeedsAgent": "Nämn en agent med @ för att starta den här konversationen",
   "conversationTitleGenerate": "Generera",
   "conversationTitleNoMessages": "Skicka ett meddelande först. Titeln genereras utifrån det.",
   "conversationTitleGenerateFailed": "Det gick inte att generera en titel. Försök igen.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Verktygsdefinitioner",
   "contextSegmentMcpTools": "MCP och dynamiska verktyg",
   "contextSegmentDeferredTools": "Verktyg som läses in vid behov",
-  "contextSegmentSubagents": "Subagentdefinitioner",
+  "contextSegmentSubagents": "Delsamtal",
   "contextSegmentMemory": "Minne",
   "contextSegmentConversation": "Samtal",
   "contextSegmentRunner": "Körarens prompt, verktyg och arbete i turen",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Flytta upp",
   "accountPoolMoveDown": "Flytta ner",
   "accountPoolUsingAll": "Inget kopplat ännu – varje konto används, i den här ordningen.",
-  "accountPoolInheriting": "Ärver arbetsytans konton.",
-  "accountPoolResetToWorkspace": "Återställ till arbetsytans konton",
   "accountPoolCoolingOff": "utanför kvot till {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "inloggat konto",
-  "agentAccountsTab": "Konton",
-  "agentClaudeAccountsNoticeTitle": "Flera Claude Code-konton",
-  "agentClaudeAccountsNoticeBody": "Den här köraren loggar in som ett av de {count} Claude Code-kontona på den här värden. Välj vilket, eller rotera mellan dem, under fliken Konton.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Vilka konton den här agentens körningar använder. Varje block börjar med att ärva arbetsytans val.",
-  "agentAccountsNothingToRotate": "Inget att rotera – anslut ett andra konto eller en nyckel först.",
   "failedToPostReply": "Kunde inte skicka svaret: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Redigera arkiv",
   "editSpaceReposTitle": "Ytans arkiv",
   "editSpaceReposWarning": "Att lägga till ett arkiv checkar ut det i den här ytan; att ta bort ett tar bort dess mapp.",
-  "agentSectionIdentity": "Identitet",
-  "agentSectionRuntime": "Runtime",
-  "agentSectionGuardrails": "Räcken",
-  "orgChartReportCount": "{count, plural, one{1 rapport} other{{count} rapporter}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Filtrera team…",
-  "teamsSummaryWithLeader": "Med en ledare",
-  "teamCountLabel": "{count, plural, =0{Inga team} one{1 team} other{{count} team}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Att ta bort {name} tar bort dess profil, dess färdighetslänkar och dess körningshistorik. Det går inte att ångra.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Återställ till standard",
-  "newAgent": "Ny agent",
   "newSkill": "Ny färdighet",
   "newItemAction": "Ny",
   "zoomIn": "Zooma in",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Kunde inte skriva exporten",
-  "contextCommandNoAgent": "Ingen agent i det här samtalet, så det finns inget kontextfönster att öppna",
-  "contextCommandNoSuchAgent": "Ingen agent med namnet “{name}” i det här samtalet. Prova: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Utskrift kopierad till urklipp",
   "messageQueueHint": "Fortsätt skriva för att köa uppföljande ändringar",
   "steerNow": "Styr",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Koppla ett annat konto i kontoinställningarna för den här agenten eller arbetsytan, eller töm listan för att använda standardkontot. Körningen fortsätter av sig själv.",
   "accountPoolAllRemoved": "Alla konton i den här listan har tagits bort från servern. Koppla ett annat eller töm listan.",
   "accountPoolClear": "Töm listan",
-  "selectModel": "Välj modell",
-  "allModels": "Alla modeller",
   "noModelsMatchSearch": "Inga modeller matchar din sökning",
-  "useCustomModelId": "Använd ”{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Gratis",
-  "modelOutputTokens": "{tokens} utdata",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} indata / {output} utdata per 1M tokens",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Resonemangsinsats: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Stöder resonemangsinsats",
   "profileTeamMembers": "Medlemmar: {count}",
   "noPrsByTeamInWorkspace": "Inga pull request-begäranden från {team} i den här arbetsytan",
   "profilePrStateFilterLabel": "Filtrera pull request-begäranden efter status",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Den här dialogrutan stängs av sig själv när inloggningen är klar.",
   "claudeSignInClosesItselfAll": "Den här dialogrutan stängs av sig själv när alla konton är inloggade.",
   "transcriptClaudeSignInExpiredTitle": "Inloggningen till Claude Code har gått ut",
-  "transcriptClaudeSignInExpiredBody": "Körningen stoppades eftersom kontot inte längre autentiseras. Logga in igen och försök sedan med turen igen.",
+  "transcriptClaudeSignInExpiredBody": "Körningen stoppades eftersom inget Claude Code-konto är inloggat, eller för att inloggningen inte längre fungerar. Logga in under Inställningar → Server → Modellleverantörer och försök sedan med turen igen.",
   "transcriptSignInExpiredTitle": "Inloggningen till leverantören har gått ut",
-  "transcriptSignInExpiredBody": "Körningen stoppades eftersom leverantörens inloggningsuppgifter inte längre fungerar. Anslut den igen under Inställningar → Leverantörer och försök sedan med turen igen.",
+  "transcriptSignInExpiredBody": "Körningen stoppades eftersom leverantörens inloggningsuppgifter inte längre fungerar. Anslut dem igen under Inställningar → Server → Modellleverantörer och försök sedan med turen igen.",
   "helpMenuLabel": "Hjälp",
   "helpWhatsNew": "Nyheter",
   "helpReportProblem": "Rapportera ett problem",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Nyckeln är bytt. Alla som loggade in via Connect måste logga in igen.",
   "connectCliLabel": "Från en terminal",
   "onboardingStepSignIn": "Inloggning",
+  "onboardingStepTickets": "Ärenden",
+  "onboardingTicketsTitle": "Var finns dina ärenden?",
+  "onboardingTicketsSubtitle": "Håll ärenden i Control Center, eller arbeta med de som ditt team redan har i Linear. Med Linear loggar du in så att det du gör där görs i ditt namn. Du kan ändra detta senare under Inställningar → Arbetsyta → Integrationer.",
   "onboardingConnectTitle": "Välj hur personer loggar in",
   "onboardingConnectSubtitle": "Control Center fungerar med GitHub, Google Calendar, Linear, Slack och GIF-sökning via appar som är registrerade hos varje leverantör. Välj vems appar den här servern använder. Du kan ändra det senare under Inställningar → Server → Enkel inloggning.",
   "onboardingConnectOwnNext": "Skapa en GitHub-app för servern nu, eller lägg till dina appar senare under Inställningar → Server → Enkel inloggning.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Du",
   "onboardingYouTitle": "Välj ditt användarnamn",
   "onboardingYouSubtitle": "Ditt användarnamn är hur andra nämner dig och hur ditt arbete märks. Du kan ändra det och ditt visningsnamn senare under Inställningar → Du → Profil.",
+  "onboardingWorkspaceSubtitle": "Namnge din första arbetsyta: ett projekt, ett team eller ett initiativ. Du kan lägga till en logotyp nu och koppla förråd senare under Inställningar → Arbetsyta → Arkiv.",
+  "onboardingSandboxSubtitle": "Agenter körs i en sandlåda, så de kan inte påverka resten av din dator. Du kan hoppa över det nu och slå på det senare under Inställningar → Server → Sandlåda.",
+  "onboardingVoiceSubtitle": "Välj en talmodell och installera den för att diktera meddelanden till skrivfältet. Parakeet TDT v3, den rekommenderade modellen, är snabb och flerspråkig och körs på din server. Du kan hoppa över det och slå på det senare under Inställningar → Server → Röst- och mötesmodeller.",
   "signInErrorAccountAlreadyBound": "Det här {provider}-kontot är redan anslutet till en annan person på den här servern. Logga in med ett annat {provider}-konto.",
   "forgeTokenExpiresOn": "Token går ut {date}",
   "forgeTokenExpiredOn": "Token gick ut {date}. Klistra in en ny för att fortsätta.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Ange en http- eller https-URL utan användarnamn, lösenord eller #fragment.",
   "mcpServerEnvLabel": "Miljövariabler",
   "mcpServerHeadersLabel": "Headers",
+  "mcpServerOauthClientTitle": "OAuth-klient",
+  "mcpServerOauthClientDescription": "Endast för en server som bara loggar in klienter som registrerats i förväg. Lämna tomt så registrerar Control Center sig själv.",
+  "mcpServerOauthClientSecretStored": "En hemlighet är sparad. Ange en ny för att ersätta den.",
+  "mcpServerOauthClientInvalid": "Ange ett klient-ID utan mellanslag. En klienthemlighet kräver ett klient-ID.",
+  "mcpServerRegistrationRefused": "Den här servern loggar bara in klienter som registrerats i förväg. Redigera servern och ange ett OAuth-klient-ID.",
   "mcpServerSecretsDescription": "Värden lagras som hemligheter och visas aldrig igen.",
   "mcpServerHeadersExample": "Till exempel en Authorization-header med en bearer-token.",
   "mcpServerEnvAdd": "Lägg till variabel",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Servern känner inte igen en av de här gränserna.",
   "codeModeRefusedLimitOutOfRange": "En av de här gränserna ligger utanför vad servern tillåter.",
   "codeModeRefusedUnknownSetting": "Servern kände inte igen den inställningen.",
+  "runsPageTitle": "Körningar",
+  "runsPageSubtitle": "Varje agentkörning i den här arbetsytan, nyast först: vad den kördes på, hur den slutade och dess loggar.",
+  "runsFilterSpace": "Yta",
+  "runsFilterConversation": "Samtal",
+  "runsFilterRole": "Roll",
+  "runsFilterChildrenOf": "Delsamtal under {title}",
+  "runsFilterModel": "Modell",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Hur den avslutades",
+  "runsFilterAll": "Alla",
+  "runsFilterClear": "Rensa filter",
+  "runsEmpty": "Inga körningar matchar",
+  "runsEmptyDescription": "Körningar visas här så snart en agent börjar arbeta.",
+  "runsLoadOlder": "Läs in äldre körningar",
+  "runsAllLoaded": "Inga äldre körningar",
+  "runsLoadOlderFailed": "Äldre körningar kunde inte läsas in: {reason}",
+  "runsRowLabel": "Körning i {conversation}, {status}, startad {started}",
+  "runsDurationRunning": "Körs",
+  "runEndCompleted": "Slutförd",
+  "runEndError": "Misslyckades",
+  "runEndStoppedByUser": "Stoppad av en person",
+  "runEndBudget": "Budgetgränsen nådd",
+  "runEndSilence": "Blev tyst",
+  "runEndUsageLimit": "Användningsgräns",
+  "runEndServerStopped": "Servern stoppades",
+  "runEndArchived": "Stoppad: dess samtal arkiverades",
+  "runDetailBack": "Alla körningar",
+  "runDetailNotFound": "Den här körningen är inte tillgänglig",
+  "runDetailStarted": "Startad",
+  "runDetailEnded": "Avslutad",
+  "runDetailDuration": "Varaktighet",
+  "runDetailModel": "Modell",
+  "runDetailEndReason": "Hur den avslutades",
+  "runDetailConversation": "Samtal",
+  "runDetailOpenConversation": "Öppna samtal",
+  "runDetailError": "Fel",
+  "runDetailSummary": "Sammanfattning",
+  "runDetailParent": "Startad av",
+  "runDetailChildren": "Körningar den startade",
+  "runDetailTranscript": "Utskrift",
+  "runDetailRawLog": "Rå logg",
+  "runDetailLogPath": "Loggfil",
+  "runDetailCopyLogPath": "Kopiera sökväg till logg",
+  "runDetailNoLog": "Den här körningen skrev ingen logg",
+  "runDetailLogTrimmed": "Äldre rader trimmades av servern",
+  "runDetailLogFailed": "Loggen kunde inte läsas",
+  "runDetailRecord": "Körning",
+  "agentsPanelViewLogs": "Visa loggar",
+  "observabilityRunsButton": "Körningar",
+  "paletteRuns": "Agentkörningar",
   "codeExecutionsTitle": "Kodkörningar",
   "codeExecutionsSubtitle": "Skript som agenter körde i den här arbetsytan, med alla verktygsanrop de gjorde.",
   "codeExecutionsEmpty": "Inga skript har körts här ännu.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 resultat} other{{count} resultat}}",
   "codeExecutionsScopeRun": "Skript från en körning",
   "codeExecutionsScopeConversation": "Skript från ett samtal",
-  "codeExecutionsScopeAgent": "Skript av en agent",
   "codeExecutionsShowAll": "Visa alla",
   "codeExecutionUntitled": "Namnlöst skript",
   "codeExecutionRecord": "Post",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Startad",
   "codeExecutionFactDuration": "Tog",
   "codeExecutionFactCalls": "Verktygsanrop",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Kördes via",
   "codeExecutionSurfaceHarness": "Inbyggd agent",
   "codeExecutionSurfaceMcp": "Extern agent",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Högsta minne",
   "codeExecutionOpenConversation": "Öppna samtal",
   "codeExecutionRunScripts": "Skript i den här körningen",
-  "codeExecutionAgentScripts": "Skript av den här agenten",
   "codeExecutionScript": "Skript",
   "codeExecutionConsole": "Konsol",
   "codeExecutionOutputTruncated": "Utdata kortades för att få plats i det som sparas.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Målgranskning",
   "wakeOriginSchedule": "Schema",
   "wakeOriginWatch": "Bevakning",
-  "wakeOriginReplyFrom": "Svar från {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Svar från det överordnade samtalet} other{Svar från {agent}}}",
   "wakeOriginReply": "Svar",
-  "wakeOriginMessageFrom": "Meddelande från {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Meddelande från det överordnade samtalet} other{Meddelande från {agent}}}",
   "wakeOriginMessage": "Meddelande",
-  "wakeOriginWorkFinishedBy": "Klart arbete från {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Klart arbete från det överordnade samtalet} other{Klart arbete från {agent}}}",
   "wakeOriginWorkFinished": "Klart arbete",
   "wakeOriginLimitReset": "Gränsen återställd",
   "wakeOriginRecovery": "Återställning",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Förbättringsgranskning",
   "wakeKindStopped": "Parkerad eftersom en person stoppade körningen.",
   "wakeKindAttempts": "Leveransen misslyckades tre gånger.",
-  "wakeKindAgentDeleted": "Agenten finns inte längre.",
-  "wakeKindAgentNotDispatchable": "Agenten är pensionerad.",
-  "wakeKindAgentPaused": "Agenten är pausad.",
+  "wakeKindAgentDeleted": "Samtalet finns inte längre.",
+  "wakeKindAgentNotDispatchable": "Delsamtalet har stängts.",
+  "wakeKindConversationArchived": "Samtalet är arkiverat.",
   "wakeKindPersonRemoved": "Personen den agerar för har lämnat arbetsytan.",
   "wakeKindBudgetBlocked": "En budget blockerar en körning.",
   "wakeKindTakeOver": "En person har tagit över arbetskopian.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "En omstart av servern stoppade körningen.",
   "wakeKindServerRestarted": "Servern startade om under en persons körning.",
   "wakeKindGuardFailed": "En kontroll före leverans misslyckades.",
-  "wakeKindLimit": "Väntar på leverantörens användningsgräns.",
+  "wakeKindLimit": "Väntar på att leverantörens användningsgräns ska återställas.",
   "wakeKindLimitRunLive": "Väntar på att körningen vid användningsgränsen ska avslutas.",
   "wakeKindWakeMissed": "Missades medan servern var nere.",
   "wakeKindPipelineRunEnded": "Dess pipelinekörning avslutades.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Skicka parkerade meddelanden",
   "heldSteeringDelete": "Ta bort parkerat meddelande",
   "heldSteeringReleased": "{count, plural, =0{Inget var parkerat.} =1{Skickade 1 parkerat meddelande.} other{Skickade {count} parkerade meddelanden.}}",
-  "workAgentUnknown": "en agent",
-  "workFeedWoke": "{count, plural, =1{Väckte {agent}} other{Väckte {agent} för {count} väntande poster}}",
-  "workFeedWakeSkipped": "En väckning för {agent} levererades inte.",
-  "workFeedWakeMissed": "En väckning för {agent} missades medan servern var nere.",
-  "workFeedScheduleCreated": "Schema satt för {agent}.",
-  "workFeedScheduleEnded": "Schemat för {agent} avslutades.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Väckte kontrollen} unnamed{Väckte det här samtalets agent} other{Väckte {agent}}}} other{{who, select, checker{Väckte kontrollen för {count} väntande poster} unnamed{Väckte det här samtalets agent för {count} väntande poster} other{Väckte {agent} för {count} väntande poster}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{En väckning för kontrollen levererades inte.} unnamed{En väckning för det här samtalets agent levererades inte.} other{En väckning för {agent} levererades inte.}}",
+  "workFeedWakeMissed": "{who, select, checker{En väckning för kontrollen missades medan servern var nere.} unnamed{En väckning för det här samtalets agent missades medan servern var nere.} other{En väckning för {agent} missades medan servern var nere.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Schema satt för det här samtalets agent.} other{Schema satt för {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Schemat för det här samtalets agent avslutades.} other{Schemat för {agent} avslutades.}}",
   "workFeedOpenSchedule": "Öppna schema",
-  "workFeedNoteFromAgent": "{agent} lämnade den här anteckningen till sig själv, med egna ord:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Det här samtalets agent lämnade den här anteckningen till sig själv, med egna ord:} other{{agent} lämnade den här anteckningen till sig själv, med egna ord:}}",
   "workFeedNoteFromPerson": "En påminnelse som en person satte:",
   "workFeedLimitParkHeld": "Pausad vid {provider}s användningsgräns. Gränsen återställs {time}.",
   "workFeedLimitParkPending": "Pausad vid {provider}s användningsgräns. Återupptas {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Väntar inte längre på {provider}s användningsgräns.",
   "workFeedLimitParkResume": "Återuppta",
   "workFeedLimitParkCancel": "Avbryt",
-  "workFeedStillInFlight": "Tillstånd överlämnat till {agent} efter kompaktering",
+  "workFeedStillInFlight": "{who, select, unnamed{Tillstånd överlämnat till det här samtalets agent efter kompaktering} other{Tillstånd överlämnat till {agent} efter kompaktering}}",
   "workFeedShowDetails": "Visa detaljer",
   "workFeedHideDetails": "Dölj detaljer",
   "workFeedCommandRefused": "Kommandot nekades.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Bara personen som startade målet kan göra det.",
   "goalRefusalNotPaused": "Pausa målet först.",
   "goalRefusalContractInvalid": "Målets kontrakt kan inte läsas.",
-  "goalRefusalCheckerUnknown": "Ingen agent har det namnet.",
-  "goalRefusalCheckerAmbiguous": "Mer än en agent har det namnet. Använd dess id.",
-  "goalRefusalCheckerIsGoalAgent": "Granskaren måste vara en annan agent än den som utför arbetet.",
   "goalRefusalCommandInvalid": "Det här /goal-kommandot kan inte läsas.",
   "goalCardWorking": "Arbetar · segment {segment}",
   "goalCardWaiting": "Väntar på nästa väckning",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Dess påstående att det är klart väntar på en kontroll.",
   "goalHoldDetailLimitParks": "Det nådde användningsgränser för ofta. Titta igenom det och återuppta sedan.",
   "goalHoldDetailInput": "Väntar på ett svar i samtalet.",
-  "peerAsksSection": "Frågor",
-  "peerAskTo": "Till {agent}",
-  "peerAskKindAsk": "Fråga",
-  "peerAskKindConsult": "Rådfråga",
-  "peerAskKindReview": "Granskning",
-  "peerAskStatusPending": "Väntar",
-  "peerAskStatusAnswered": "Besvarad",
-  "peerAskStatusFailed": "Misslyckades",
-  "peerAskStatusExpired": "Utgången",
-  "peerAskStatusCancelled": "Avbruten",
-  "peerAskAsked": "Frågade {time}",
-  "peerAskExpires": "Går ut {time}",
-  "peerAskPromised": "Lovade ett svar",
-  "peerAskBackground": "I bakgrunden",
-  "peerAskCancel": "Avbryt fråga",
-  "peerAskAlreadySettled": "Den frågan har redan avgjorts.",
   "slashHintGoal": "Arbeta mot ett mål tills det är klart. Flaggor: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Upprepa en uppgift, med ett visst intervall eller i agentens takt",
   "slashHintSchedule": "Kör en uppgift senare: om 2h, kl. 09:00 eller enligt en cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Bara en arbetsytadministratör kan besluta om det här förslaget.",
   "improvementKindMemoryFact": "Minnesfakta",
   "improvementKindPolicy": "Policy",
-  "improvementKindAgentNote": "Agentanteckning",
   "improvementKindSkillEdit": "Färdighetsändring",
   "improvementKindSkillNew": "Ny färdighet",
-  "improvementScopeAgent": "Den här agenten",
   "improvementScopeRepository": "Det här arkivet",
   "improvementScopeWorkspace": "Hela arbetsytan",
   "improvementStatusProposed": "Föreslagen",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Stoppa och fråga när",
   "goalContractStopWhenHint": "En migrering skulle ta bort data",
   "goalContractEditTitle": "Redigera vad klart innebär",
-  "goalCheckerTitle": "Vem som kontrollerar det här målet",
   "goalCheckerLabel": "Granskare",
   "goalCheckerNone": "Ingen separat granskare",
   "goalCheckerNoneWeaker": "Utan en separat granskare granskar agenten sitt eget arbete, vilket fångar mindre.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Ägare: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 körning} other{{runs} körningar}}, {skips, plural, =0{inga överhoppningar} =1{1 överhoppning} other{{skips} överhoppningar}}",
   "scheduleExpires": "Slutar {time}",
+  "scheduleHeldSince": "Parkerad sedan {time}: samtalet stoppades. Ett meddelande där, eller att återuppta dess parkerade väckningar, låter schemat köra igen.",
   "scheduleNextFires": "Nästa: {times}",
   "schedulesTitle": "Scheman",
   "schedulesSubtitle": "Scheman, loopar och bevakningar som väcker agenter.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Välj en yta",
   "scheduleConversationLabel": "Samtal",
   "scheduleConversationHint": "Välj ett samtal",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Välj vem som väcks",
   "scheduleNoteLabel": "Vad varje körning utgår från",
   "scheduleNoteHint": "Sammanfatta vad som ändrades över natten och flagga allt som är blockerat.",
   "scheduleExpiresInDays": "Slutar efter (dagar)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Återuppta",
   "scheduleOpenChainRoot": "Öppna det första schemat i den här kedjan",
   "scheduleSectionFacts": "Detaljer",
-  "scheduleFactAgent": "Väcker",
   "scheduleFactConversation": "I",
   "scheduleConversationUnknown": "Ett samtal du inte kan se",
   "scheduleFactOwner": "Ägare",
   "scheduleNoOwner": "Ingen",
   "scheduleFactNextFires": "Nästa körningar",
   "scheduleFactNext": "Nästa körning",
+  "scheduleFactHeld": "Parkerad",
   "scheduleFactLast": "Senast körd",
   "scheduleFactRuns": "Körningar",
   "scheduleRunsNoCap": "{count, plural, =1{1 körning, ingen gräns} other{{count} körningar, ingen gräns}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Som administratör beslutar du om den här: den ändrar en färdighet eller en policy för hela arbetsytan.",
   "improvementNeedsCampaign": "Kör en utvärdering som godkänns innan du godkänner den här färdighetsändringen.",
   "improvementsBackToList": "Alla förbättringar",
-  "improvementMeta": "{kind} · {scope} · föreslagen av {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Godkänn",
   "improvementAcceptedDone": "Godkänd.",
   "improvementReject": "Avvisa",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Gränser för scheman",
   "dispatchLimitsSubtitle": "Tak för hur många scheman och bevakningar agenter får ha, och deras standardvärden.",
   "dispatchLimitRange": "1 till {max}",
-  "dispatchLimitPerConversation": "Per agent i ett samtal",
-  "dispatchLimitPerConversationHelp": "Aktiva eller pausade scheman som en agent får ha i ett samtal.",
-  "dispatchLimitPerAgent": "Per agent",
-  "dispatchLimitPerAgentHelp": "Aktiva eller pausade scheman som en agent får ha över hela arbetsytan.",
+  "dispatchLimitPerConversation": "Per samtal",
+  "dispatchLimitPerConversationHelp": "Aktiva eller pausade scheman som ett samtal får ha.",
   "dispatchLimitPerWorkspace": "På arbetsytan",
   "dispatchLimitPerWorkspaceHelp": "Aktiva eller pausade scheman på hela arbetsytan.",
   "dispatchLimitCostCap": "Standard kostnadsgräns (dollar)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "I {zone}, tidszonen ovan.",
   "dispatchDigestHourRange": "0 till 23",
   "goalRecordCrumb": "Mål",
-  "goalNodeNeedsAgent": "Välj agenten som driver målet.",
   "goalNodeNeedsObjective": "Skriv målet.",
   "goalNodeContractInvalid": "Kontraktet har ett fält över sin gräns; det sparas inte förrän det är rättat.",
   "goalNodeBudget": "Budget (dollar)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Mål",
   "pipelineRunGoalStep": "Steg {step} driver ett mål",
   "pipelineRunOpenGoal": "Öppna mål",
-  "pipelineRunHeldBudget": "Den här körningen är parkerad: dess orkestrering nådde sin kostnadsgräns.",
+  "pipelineRunHeldBudget": "Den här körningen är parkerad: den nådde sitt kostnadstak.",
   "pipelineRunHeldOther": "Den här körningen är parkerad ({reason}).",
   "pipelineRunHeldSpent": "Använt {spent} av {cap}. Höj gränsen så fortsätter körningen.",
   "pipelineRunRaiseCap": "Höj gräns",
-  "pipelineRunRaiseCapTitle": "Höj orkestreringsgränsen",
+  "pipelineRunRaiseCapTitle": "Höj körningens kostnadstak",
   "pipelineRunCapRaised": "Gränsen höjdes. Körningen fortsätter strax.",
   "goalLaunchChecks": "Kontroller",
   "goalLaunchChecksHelp": "Kommandon som måste lyckas innan målet kan slutföras. Valfritt.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Återupptogs inte efter {provider}s användningsgräns ({time}).",
   "workFeedCommandRefusedNamed": "Kommandot /{command} nekades.",
   "improvementRefusalQueued": "En granskning av det här samtalet väntar redan på att köras.",
-  "improvementRefusalAgentNotFound": "Den agenten finns inte i den här arbetsytan.",
   "workRefusalWakeQueueFull": "Det väntar redan för många väckningar här. Försök igen när några har körts.",
-  "orchestrationRefusalCapInvalid": "Den nya gränsen måste vara över den nuvarande gränsen och det som har använts, och högst 1 000 $.",
-  "orchestrationRefusalCapChanged": "Någon höjde gränsen först. Kontrollera den nya gränsen och försök igen.",
   "workFeedCapRaised": "{person} höjde körningens gräns från {oldCap} till {newCap}.",
   "workFeedPersonUnknown": "En person",
   "workFeedApplyIncomplete": "En godkänd ändring av färdigheten {skill} kunde inte slutföras, eftersom färdigheten ändrades under tiden. Förslaget återställdes.",
   "workFeedOpenImprovement": "Öppna förbättring",
-  "peerAskFailNoOutput": "Den avslutades utan svar.",
-  "peerAskFailRunFailed": "Dess körning misslyckades.",
-  "peerAskFailStoppedByPerson": "En person stoppade dess körning.",
-  "peerAskFailBudget": "Dess körning nådde sin budget.",
-  "peerAskFailSilence": "Dess körning blev tyst och stoppades.",
-  "peerAskFailUsageLimit": "Dess körning stoppades vid leverantörens användningsgräns.",
-  "peerAskFailNotDelivered": "Frågan levererades aldrig.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 meddelande parkerades vid användningsgränsen} other{{count} meddelanden parkerades vid användningsgränsen}}",
-  "wakeKindRuleFolded": "En senare händelse ersatte den.",
+  "wakeKindRuleFolded": "En senare händelse i samma bevakning tog dess plats.",
   "goalCardWaitingNext": "Väntar på det den satte igång · tittar igen senast {time}",
   "raiseCapAtMost": "Ange högst {max}.",
   "raiseCapNowAt": "Gränsen är nu {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Vardagar kl. 09:00",
   "schedulePresetDaily": "Varje dag kl. 09:00",
   "schedulePresetHourly": "Varje timme, på hel timme",
-  "orchestrationRefusalNotYours": "Bara personen som körningen agerar för kan ändra den.",
   "heldSteeringLimitNote": "Dessa skickas när personen som körningen arbetar för återupptar den. Om den inte återupptas inom 7 dagar efter återställningen parkeras de för den personen.",
   "heldSteeringLimitResetsAt": "Gränsen återställs {time}. Dessa skickas när personen som körningen arbetar för återupptar den.",
   "workFeedLimitParkExpires": "Går ut {time}",
-  "workFeedSchedulePaused": "{person} pausade schemat för {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} pausade schemat för det här samtalets agent.} other{{person} pausade schemat för {agent}.}}",
   "goalCardApproveNotYours": "Bara personen som startade pipeline-körningen kan godkänna att det här målet är slutfört.",
   "goalCardObjective": "Målet",
-  "planNeedsWrite": "Att godkänna eller ändra den här planen kräver skrivåtkomst till alla arkiv i den här ytan. En arbetsytadministratör kan ge den.",
   "scheduleSpentWithChain": "{spent} av {cap}, med alla scheman i dess kedja räknade",
   "mcpServersSettingsSubtitle": "Den inbyggda MCP-servern och de MCP-servrar vars verktyg agentkörningar i den här arbetsytan får.",
   "mcpPersonalServers": "Dina MCP-servrar",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (overifierad)",
   "prRowSelect": "Välj {title}",
   "prTableSelectAll": "Välj alla pull requests",
-  "planVersionRewind": "Återställ till version {version}",
   "messageAuthorYou": "Du",
   "systemMessageLabel": "System: {content}",
   "retryUploadNamed": "Försök igen med uppladdningen av {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Start och slut, i 24-timmarsformat.",
   "settingsMembersInviteAdminOnly": "Endast en administratör för arbetsytan kan bjuda in medlemmar.",
   "accountPoolNeedsSecondAccount": "Lägg till ett andra konto för att ställa in rotation.",
-  "settingsCountOfTotalOn": "{count} av {total} på",
   "settingsSandboxBackendNeedsSandboxing": "Slå på sandboxing för att välja en backend.",
   "settingsPreviewSampleHeading": "Pull request redo för granskning",
   "settingsPreviewSampleBody": "Två agenter är klara med sina ändringar och alla kontroller är godkända.",

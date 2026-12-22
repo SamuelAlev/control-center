@@ -4,7 +4,6 @@ import 'package:cc_data/src/repositories/remote_memory_fact_repository.dart';
 import 'package:cc_data/src/repositories/rpc_memory_fact_repository.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:test/test.dart';
 
@@ -28,8 +27,6 @@ void main() {
   Map<String, dynamic> factJson(
     String id, {
     String topic = 'preferences',
-    String? author,
-    String? authoredByRole = 'coder',
     String? supersededBy,
     int? confidence,
     String? createdAt,
@@ -42,8 +39,6 @@ void main() {
     'content': 'body for $topic',
     'source_observation_ids': ['obs1', 'obs2'],
     'confidence': ?confidence,
-    'authored_by_agent_id': ?author,
-    'authored_by_role': ?authoredByRole,
     'superseded_by': ?supersededBy,
     'created_at': ?createdAt,
     'updated_at': ?updatedAt,
@@ -106,12 +101,11 @@ void main() {
 
     test('returns the mapped fact when present', () async {
       host.callResults['memory_fact.getById'] = {
-        'fact': factJson('mf1', author: 'agent-7'),
+        'fact': factJson('mf1', topic: 'style'),
       };
       final fact = await RpcMemoryFactRepository(client).getById('ws1', 'mf1');
       expect(fact!.id, 'mf1');
-      expect(fact.authoredByAgentId, 'agent-7');
-      expect(fact.authoredByRole, AgentRole.coder);
+      expect(fact.topic, 'style');
     });
   });
 

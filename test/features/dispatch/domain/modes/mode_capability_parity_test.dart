@@ -4,9 +4,10 @@ import 'package:cc_domain/features/dispatch/domain/prompts/capability_preamble.d
 import 'package:cc_domain/features/dispatch/domain/prompts/mode_prompts.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/plan_mode_contract.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/teammate_brief.dart';
 import 'package:cc_domain/features/guardrails/domain/services/policy_resolver.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -337,20 +338,29 @@ void main() {
     });
   });
 
-  group('staffing guidance stays inside the mode', () {
-    // The "Your team" section and the "decide who does the work" step name
-    // delegation verbs. Naming one a mode cannot call is the same class of bug
-    // as the plan-mode `write` instruction: guidance the run cannot follow.
+  group('child conversation guidance stays inside the mode', () {
+    // The child rules and the execution steps name the agent-bus verbs.
+    // Naming one a mode cannot call is the same class of bug as the
+    // plan-mode `write` instruction: guidance the run cannot follow.
+    final created = DateTime.utc(2026, 12, 1);
+    Conversation conversation({String? parentId}) => Conversation(
+      id: parentId == null ? 'root-1' : 'child-1',
+      workspaceId: 'ws-1',
+      spaceId: 'space-1',
+      title: parentId == null ? 'Release' : 'Scout the API',
+      createdAt: created,
+      updatedAt: created,
+      parentConversationId: parentId,
+      spawnDepth: parentId == null ? 0 : 1,
+      subAgentState: parentId == null ? null : SubAgentState.running,
+      task: parentId == null ? null : 'Map the endpoints.',
+    );
+
     test('every tool the full brief names is reachable in that mode', () {
-      const teammate = TeammateBrief(
-        id: 'agent-2',
-        name: 'scribe',
-        title: 'Technical writer',
-        skills: ['writing'],
-      );
       for (final mode in Mode.values) {
         final brief = PromptBuilder()
-            .team(const [teammate], mode: mode)
+            .childRules(conversation(parentId: 'root-1'), mode: mode)
+            .executionContract(mode: mode)
             .executionProcedure(mode: mode)
             .buildPersistentBrief();
         final profile = profileFor(mode);
@@ -369,68 +379,18 @@ void main() {
             reachable,
             isTrue,
             reason:
-                '${mode.name}: staffing guidance names `$name`, which that '
+                '${mode.name}: child guidance names `$name`, which that '
                 'mode cannot call',
           );
         }
       }
     });
 
-    test('chat mode gets the roster, the ids and the delegation verbs', () {
-      const teammate = TeammateBrief(
-        id: 'agent-2',
-        name: 'scribe',
-        title: 'Technical writer',
-        skills: ['writing', 'docs'],
-      );
+    test('a root conversation gets no child rules', () {
       final brief = PromptBuilder()
-          .team(const [teammate], mode: Mode.chat)
-          .executionProcedure()
+          .childRules(conversation())
           .buildPersistentBrief();
-
-      expect(brief, contains('Your team'));
-      // The id is the argument delegate_task takes — without it the agent
-      // cannot delegate even when it decides to.
-      expect(brief, contains('@scribe (id: agent-2)'));
-      expect(brief, contains('writing, docs'));
-      expect(brief, contains('`delegate_task`'));
-      // No hiring verb is offered: the agent-lifecycle tools (`hire_agent`,
-      // `propose_hire`, …) were deleted from the MCP surface, and guidance
-      // must never name a tool the run cannot call.
-      expect(brief, isNot(contains('`hire_agent`')));
-      // The decision is a step of its own, before "do the work".
-      final decideAt = brief.indexOf('Decide who does the work');
-      final workAt = brief.indexOf('Do the work immediately');
-      expect(decideAt, greaterThan(-1));
-      expect(workAt, greaterThan(decideAt));
-    });
-
-    test('a lone agent gets no staffing section at all', () {
-      // With no roster and no hiring verb left to offer, there is nothing to
-      // say — and a "Your team" header over an empty list reads as a bug.
-      final brief = PromptBuilder()
-          .team(const [], mode: Mode.chat)
-          .buildPersistentBrief();
-
-      expect(brief, isNot(contains('Your team')));
-      expect(brief, isNot(contains('Staffing is YOUR decision')));
-    });
-
-    test('read-only modes fall back to the verbs they actually have', () {
-      const teammate = TeammateBrief(
-        id: 'agent-2',
-        name: 'scribe',
-        title: 'Technical writer',
-      );
-      final brief = PromptBuilder().team(const [
-        teammate,
-      ], mode: Mode.plan).buildPersistentBrief();
-
-      // Plan mode falls back to `consult_agent` (it has no `ask_agent`), and
-      // names no delegation or hiring verb it cannot call.
-      expect(brief, contains('`consult_agent`'));
-      expect(brief, isNot(contains('`hire_agent`')));
-      expect(brief, isNot(contains('`delegate_task`')));
+      expect(brief, isNot(contains('child conversation')));
     });
   });
 
@@ -609,12 +569,13 @@ final Set<String> _knownToolNames = {
   'delegate_ticket',
   'create_ticket',
   'list_pull_requests',
-  // Named by the staffing guidance (the "Your team" section + the execution
-  // procedure), which resolves its verbs against each mode's allow-list.
-  'delegate_task',
-  'ask_agent',
-  'propose_hire',
-  'consult_agent',
+  // Named by the sub-agent rules and the execution steps, which resolve
+  // their verbs against each mode's allow-list.
+  'spawn_agent',
+  'agent_send',
+  'agent_wait',
+  'agent_list',
+  'agent_stop',
   'list_skills',
   'create_skill',
 };

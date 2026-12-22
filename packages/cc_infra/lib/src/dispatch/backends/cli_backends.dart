@@ -2,10 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/value_objects/agent_commit_attribution.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 
 import 'package:cc_infra/src/process/child_process.dart';
+
+/// [modelId] as the value of a CLI's `--model`: never one a CLI would read
+/// as an option of its own (a leading `-`), a control character or an
+/// overlong value ([RunSettings.isPlainValue]). Settings of that shape are
+/// refused before any run (`run_settings_unavailable`); this is the last
+/// guard in front of an argv.
+String cliModelValue(String modelId) {
+  if (!RunSettings.isPlainValue(modelId)) {
+    throw ArgumentError.value(modelId, 'modelId', 'is not a plain model id');
+  }
+  return modelId;
+}
 
 /// Backend for Claude Code driven directly as a structured CLI: `claude -p`
 /// is spawned inside the OS sandbox and emits `stream-json` NDJSON that the
@@ -196,7 +209,7 @@ class ClaudeCliBackend implements AgentBackend {
       ],
     ];
     if (modelId != null && modelId.isNotEmpty) {
-      args.addAll(['--model', modelId]);
+      args.addAll(['--model', cliModelValue(modelId)]);
     }
     final effort = claudeEffortValue(effortLevel, capabilities);
     if (effort != null) {
@@ -299,7 +312,7 @@ class ClaudeCliBackend implements AgentBackend {
     // through the same value rules so the two never disagree.
     final args = <String>[];
     if (modelId != null && modelId.isNotEmpty) {
-      args.addAll(['--model', modelId]);
+      args.addAll(['--model', cliModelValue(modelId)]);
     }
     final effort = claudeEffortValue(effortLevel);
     if (effort != null) {

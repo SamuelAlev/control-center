@@ -2,7 +2,7 @@
 title: ขั้นตอนไปป์ไลน์และเหตุการณ์โดเมน
 description: ชนิดขั้นตอน คลังโหนด คีย์เนื้อหาขั้นตอน 34 รายการ สถานะการรัน ฟิลด์การตั้งค่า ชนิดเหตุการณ์ทริกเกอร์ และตัวแปรของเพย์โหลด
 slug: th-TH/คู่มือ/อ้างอิง/ขั้นตอนไปป์ไลน์
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## ชนิดขั้นตอน (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | คืนค่าคีย์เส้นทาง ยิงเฉพาะเอจขาออก `routeKey` ที่ตรงกัน และข้ามเอจอื่น |
 | `forEach` | กำหนดเวลาเหมือน `listen`; `flow.forEach` ส่งครั้งเดียวด้วยพรอมป์ต์ของไอเท็มที่ต่อกัน |
 | `terminal` | ตัวทำเครื่องหมายสิ้นสุด (เพิ่มอัตโนมัติโดยตัวแก้ไข) |
+| `resource` | นิยามที่ขั้นตอนอื่นอ่าน (โหนดเอเจนต์) ไม่เคยถูกกำหนดเวลา ไม่มีตัวกระตุ้น และไม่มีแถวการรันขั้นตอน |
 
 ## คลังโหนด
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | โพสต์ความเห็นใน PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | ผู้รีวิว / กำหนดเอง / รวมผล | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | ไล่ตามเป้าหมาย | `listen` | `goal.pursue` |
+| `agent.definition` | โหนดเอเจนต์ | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | โพสต์ไปยังสเปซ / ส่งการแจ้งเตือน | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | ตัวกำหนดเส้นทาง (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | ส่งงานให้ทีม | `listen` | `team.dispatch` |
 | `human.gate` | ด่านอนุมัติ | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | ทำทีละรายการ / เรียกไปป์ไลน์ย่อย | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | ล้าง worktree | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## คีย์การตั้งค่าเนื้อหาของขั้นตอน
 
 - **`pipeline.bashScript`:** `script`, `outputKey` รันในแซนด์บ็อกซ์ OS ของโฮสต์ (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` แบบอ่านอย่างเดียวหากตั้ง `repo_full_name` ไว้; เขียน `<stepId>_runDir`
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}` เผยแพร่ `pipeline_space_id`
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}` เก็บผลจาก `submit_output`; ล้มเหลวเมื่อพบ `{{key}}` ที่ยังไม่ได้แก้ไข
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}` ได้รับการยกเว้นจากการหมดเวลา 24 ชั่วโมงของสถานะถูกระงับ
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}` เผยแพร่ `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`) เชื่อมผ่านพอร์ตขาออกเดียวไปยังอินพุตเอเจนต์ของโหนดที่รันเอเจนต์ ไม่เคยเชื่อมเข้ากับโฟลว์.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}` เก็บผลจาก `submit_output` และล้มเหลวเมื่อพบ `{{key}}` ที่ยังไม่ได้แก้ไข.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}` ได้รับการยกเว้นจากการหมดเวลา 24 ชั่วโมงของสถานะถูกระงับ.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) หรือ `extras.switchKey` + `cases[]` + `default`
 - **`prReview.comment`:** อ่าน `repo_full_name`, `pr_number` (เฉพาะเพย์โหลดของทริกเกอร์), `consolidated_findings` หรือ `extras.message` (การกล่าวถึง `@` จะถูกทำให้เป็นกลาง)
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (ค่าเริ่มต้น `approval_decision`), `outputSchema` (`{decision, reason}`)
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (ส่งครั้งเดียวที่ต่อกันแล้ว)
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (ค่าเริ่มต้น `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (การส่งครั้งเดียวแบบรวมผลต่อกัน).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (ห้ามเรียกตัวเอง)
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** ล้าง worktree ที่ค้างอยู่ (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` หรือกวาดทั้งหมด), สำรองและตัดทิ้ง (`extras.retentionDays`, ค่าเริ่มต้น 30), ดัชนี tree-sitter, การสแกนสกิล
-- **Internal bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`
+- **ส่วนภายใน:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## สถานะ ผลลัพธ์ และการตั้งค่าของการรันและขั้นตอน
 
-- **สถานะ:** `Pending`, `Queued` (เพดานการทำงานพร้อมกัน), `Running`, `Suspended` (เพดาน 24 ชั่วโมง ยกเว้นการอนุมัติการประสานงานและเป้าหมาย), `Completed`, `Failed`, `Skipped`, `Cancelled`
+- **สถานะ:** `Pending`, `Queued` (เพดานการทำงานพร้อมกัน), `Running`, `Suspended` (เพดาน 24 ชั่วโมง ยกเว้นเป้าหมาย), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **ตัวสร้าง `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`)
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (รหัสของโหนดเอเจนต์ที่เชื่อมไว้ ตามลำดับ), `agent` (`PipelineAgentSpec` แบบอินไลน์), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **การกำหนดเอเจนต์:** โหนดที่รันเอเจนต์ต้องมีโหนดเอเจนต์ที่เชื่อมอย่างน้อยหนึ่งโหนด หรือ `agent` แบบอินไลน์ (`agentMissing`) การอ้างอิงต้องชี้ไปยังโหนดเอเจนต์ (`agentRefInvalid`) คำสั่งคือพรอมต์ที่เชื่อมไว้ตามลำดับการเชื่อม ตามด้วยพรอมต์แบบอินไลน์ สกิลคือการรวมกันของทั้งหมด (ถ้าไม่ตั้งค่าเลยจะเสนอทุกสกิล) โมเดลและความพยายามคือค่าของแบบอินไลน์ มิฉะนั้นใช้โหนดที่เชื่อมตัวแรกที่ตั้งค่าไว้ มิฉะนั้นใช้ค่าเริ่มต้นของเวิร์กสเปซ
 
 ## เหตุการณ์โดเมนของทริกเกอร์ (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | PR ภายนอกถูกเปิด | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR ถูกเผยแพร่ | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | สถานะ PR เปลี่ยน *(กรองได้)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR ถูกรวม | `PrMerged` | `pr_id`, `agent_id` |
+| | PR ถูกรวม | `PrMerged` | `pr_id` |
 | | head ของ PR เปลี่ยน | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | รีวิวกลายเป็นเก่า | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **ตั๋วงาน** | ตั๋วถูกสร้าง | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## ดูเพิ่มเติม
 
 - [ไปป์ไลน์และทริกเกอร์](/th-TH/คู่มือ/วิธีทำ/สร้างไปป์ไลน์/)
-- [ตั๋วงาน ไปป์ไลน์ และการประสานงาน](/th-TH/คู่มือ/แนวคิด/ตั๋วงาน/)
-- [การตั้งค่าเอเจนต์และวงจรชีวิตของตั๋วงาน](/th-TH/คู่มือ/อ้างอิง/การตั้งค่าเอเจนต์/)
+- [ตั๋วงาน ไปป์ไลน์ และการสนทนาย่อย](/th-TH/คู่มือ/แนวคิด/ตั๋วงาน/)
+- [การตั้งค่าการรัน การสนทนาย่อย และวงจรชีวิตของตั๋วงาน](/th-TH/คู่มือ/อ้างอิง/การตั้งค่าเอเจนต์/)

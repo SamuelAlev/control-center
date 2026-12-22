@@ -56,8 +56,8 @@ abstract final class WakeRuleBounds {
 /// The workspace setting that holds a workspace's [WakeRuleLimits].
 const String wakeRuleLimitsSettingKey = 'wake_rule_limits';
 
-/// A workspace's caps on wake rules: how many active or paused rules an agent
-/// may hold in one conversation, in the workspace, and the workspace in all;
+/// A workspace's caps on wake rules: how many active or paused rules one
+/// conversation may hold, and the workspace in all;
 /// the cost cap a rule gets when it names none; and the time zone a `cron:`
 /// rule is read in when it names none (the workspace's zone; there is no
 /// other workspace zone setting). Changed by a workspace
@@ -65,20 +65,18 @@ const String wakeRuleLimitsSettingKey = 'wake_rule_limits';
 /// [wakeRuleLimitsSettingKey]:
 ///
 /// ```json
-/// {"per_conversation": 10, "per_agent": 50, "per_workspace": 500,
+/// {"per_conversation": 10, "per_workspace": 500,
 ///  "cost_cap_micros": 50000000, "default_time_zone": "UTC"}
 /// ```
 class WakeRuleLimits {
   /// Creates limits. Throws [ArgumentError] for a value outside its range.
   WakeRuleLimits({
     this.perConversation = defaultPerConversation,
-    this.perAgent = defaultPerAgent,
     this.perWorkspace = defaultPerWorkspace,
     this.costCapMicros = defaultCostCapMicros,
     this.defaultTimeZone = 'UTC',
   }) {
     _check('perConversation', perConversation, 1, maxPerConversation);
-    _check('perAgent', perAgent, 1, maxPerAgent);
     _check('perWorkspace', perWorkspace, 1, maxPerWorkspace);
     _check('costCapMicros', costCapMicros, 1, maxCostCapMicros);
     if (defaultTimeZone.trim().isEmpty || defaultTimeZone.length > 64) {
@@ -105,7 +103,6 @@ class WakeRuleLimits {
     };
     return WakeRuleLimits(
       perConversation: read('per_conversation', defaultPerConversation),
-      perAgent: read('per_agent', defaultPerAgent),
       perWorkspace: read('per_workspace', defaultPerWorkspace),
       costCapMicros: read('cost_cap_micros', defaultCostCapMicros),
       defaultTimeZone: switch (json['default_time_zone']) {
@@ -139,11 +136,8 @@ class WakeRuleLimits {
   /// The defaults.
   static final WakeRuleLimits defaults = WakeRuleLimits();
 
-  /// Rules one agent may hold in one conversation, by default.
+  /// Rules one conversation may hold, by default.
   static const int defaultPerConversation = 10;
-
-  /// Rules one agent may hold in the workspace, by default.
-  static const int defaultPerAgent = 50;
 
   /// Rules the workspace may hold, by default.
   static const int defaultPerWorkspace = 500;
@@ -154,20 +148,14 @@ class WakeRuleLimits {
   /// The highest [perConversation] an admin may set.
   static const int maxPerConversation = 100;
 
-  /// The highest [perAgent] an admin may set.
-  static const int maxPerAgent = 1000;
-
   /// The highest [perWorkspace] an admin may set.
   static const int maxPerWorkspace = 10000;
 
   /// The highest [costCapMicros] an admin may set: 10,000 USD.
   static const int maxCostCapMicros = 10000000000;
 
-  /// Rules one agent may hold in one conversation.
+  /// Rules one conversation may hold.
   final int perConversation;
-
-  /// Rules one agent may hold in the workspace.
-  final int perAgent;
 
   /// Rules the workspace may hold.
   final int perWorkspace;
@@ -189,7 +177,6 @@ class WakeRuleLimits {
   /// The stored JSON object.
   Map<String, Object> toJson() => {
     'per_conversation': perConversation,
-    'per_agent': perAgent,
     'per_workspace': perWorkspace,
     'cost_cap_micros': costCapMicros,
     'default_time_zone': defaultTimeZone,
@@ -199,7 +186,6 @@ class WakeRuleLimits {
   bool operator ==(Object other) =>
       other is WakeRuleLimits &&
       perConversation == other.perConversation &&
-      perAgent == other.perAgent &&
       perWorkspace == other.perWorkspace &&
       costCapMicros == other.costCapMicros &&
       defaultTimeZone == other.defaultTimeZone;
@@ -207,7 +193,6 @@ class WakeRuleLimits {
   @override
   int get hashCode => Object.hash(
     perConversation,
-    perAgent,
     perWorkspace,
     costCapMicros,
     defaultTimeZone,
@@ -215,7 +200,7 @@ class WakeRuleLimits {
 
   @override
   String toString() =>
-      'WakeRuleLimits(conversation $perConversation, agent $perAgent, '
+      'WakeRuleLimits(conversation $perConversation, '
       'workspace $perWorkspace, cost $costCapMicros, zone $defaultTimeZone)';
 }
 

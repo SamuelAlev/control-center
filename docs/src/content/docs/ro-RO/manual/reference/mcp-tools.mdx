@@ -2,18 +2,18 @@
 title: Instrumente MCP și integrate ale agentului
 description: Catalog complet al instrumentelor MCP înregistrate de cc_server, plus instrumentele integrate ale harness-ului, listele de permisiuni pe mod și restricțiile modului cod
 slug: ro-RO/manual/referinta/instrumente-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` expune un singur registru MCP (JSON-RPC 2.0, `2024-11-05`) la `POST /mcp` și `GET /sse`, pe portul `9030` (**184 de instrumente** pe un server complet, cu graful de cod și runner-ul modului cod). Serverele MCP externe apar în propriile straturi (`mcp__<name>__<tool>`) doar pentru rulările agenților (niciodată pentru tokenurile MCP externe sau dispozitivele asociate).
+`cc_server` expune un singur registru MCP (JSON-RPC 2.0, `2024-11-05`) la `POST /mcp` și `GET /sse`, pe portul `9030` (**179 de instrumente** pe un server complet, cu graful de cod și runner-ul modului cod; `repl` este listat doar pentru rulările agenților, deci un client MCP extern vede 178). Serverele MCP externe apar în propriile straturi (`mcp__<name>__<tool>`) doar pentru rulările agenților (niciodată pentru tokenurile MCP externe sau dispozitivele asociate).
 
 Toate instrumentele limitate la un spațiu de lucru necesită **`workspace_id`** (excepțiile globale: `list_workspaces`, instrumentele de newsfeed; opțional la `search_tool_bm25` / `list_my_tools`).
 
 ## Instrumente directe, doar pentru script și la prima utilizare
 
 Când modul cod (`repl`) este disponibil:
-- **Direct (trimise mereu):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus instrumentele integrate `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, și verbele modului activ (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Neapelabile din scripturi (încărcate la prima utilizare):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *cu* `assignee`, și instrumentele integrate `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Direct (trimise mereu):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus `spawn_agent`, instrumentele integrate `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` și verbele modului activ (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; în modul Orchestrate și `agent_wait`).
+- **Neapelabile din scripturi (încărcate la prima utilizare):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *cu* `assignee`, și instrumentele integrate `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Doar pentru script:** fiecare alt instrument (inclusiv serverele MCP conectate). Dacă scripturile nu pot rula, instrumentele se încarcă la prima utilizare.
 
 ## Catalogul instrumentelor MCP
@@ -25,24 +25,35 @@ Când modul cod (`repl`) este disponibil:
 | `search_tool_bm25` / `list_my_tools` | Caută după cuvinte cheie sau listează instrumentele care pot fi apelate în modul curent |
 | `repl` | Rulează JavaScript care apelează `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Listează spațiile de lucru (global; fără `workspace_id`) |
-| `list_agents` | Listează agenții înregistrați într-un spațiu de lucru |
+| `list_models` | Modelele pe care le pot folosi rulările spațiului de lucru, ca `adapter/model`, cu nivelurile de efort |
 | `list_repos` | Listează depozitele înregistrate (căile worktree pentru apelanții agenți) |
 | `render_media` | Randează o imagine, până la 4 cadre video sau de animație, sau până la 4 pagini PDF |
 
-### Mesagerie între colegi, delegare, treziri și obiective
+### Conversații copil, treziri și obiective
 
-*(Limită de adâncime 3, verificarea ciclurilor, limită de 10/min per pereche, plafoane de autonomie și buget.)*
+Instrumentele conversațiilor copil acționează doar asupra conversației apelantului, a copiilor săi și a părintelui său, și nu primesc niciun id de conversație. Copiii sunt adresați după titlu. *(Adâncime 2, 8 copii neoprite per arbore, 4 în rulare per părinte, mesaje de 16.384 de caractere, 10 mesaje pe minut per pereche.)*
 
 | Instrument | Scop |
 | --- | --- |
-| `send_to_agent` | Mesaj unidirecțional (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Întreabă un coleg (`mode: wait` implicit 600 s, maximum 1.800 s, sau `background`) |
-| `delegate_task` | Creează un tichet copil urmărit, atribuit altui agent |
-| `consult_agent` | Adaugă specialistul cel mai potrivit după abilități și trimite brief-ul |
-| `agent_activity` | Citește starea, instrumentul și mesajele altui agent, fără a-l trezi |
+| `spawn_agent` | Pornește o conversație copil în fundal (`title`, `task`, `model?` ca `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); returnează `title`, dacă este `queued` și o `note`; copilul este adresat după titlu de atunci încolo. Implicit, modelul apelantului |
+| `agent_send` | Trimite un mesaj unui copil după titlu, către `all` (toți copiii tăi) sau către `parent` (părintele tău) (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); un destinatar inactiv este trezit, o notă `progress` nu trezește pe nimeni; rezultatul numește fiecare livrare după titlu (`injected`, `consumed`, `woken`, `queued` sau `held`) |
+| `agent_wait` | Așteaptă ca niște copii să se stabilizeze sau ca un mesaj să sosească (`titles?`, `timeout_seconds` între 1–240, implicit 120); se încheie cu mesajele, copiii care s-au `settled` și cei `held` pentru că o persoană i-a oprit |
+| `agent_list` | Conversațiile tale copil: titlu, stare, model, efort, sarcină, mesaje necitite, cost până acum |
+| `agent_stop` | Oprește definitiv un copil de-al tău (`title`); nu mai primește mesaje |
+| `agent_activity` | Citește starea unui agent, instrumentul curent și ultimele mesaje, fără a-l trezi (`agent`: titlul unui copil sau `parent`, ori `run_id`) |
 | `wake_me` | Programează o trezire (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Listează sau anulează programările, urmăririle și trezirile în așteptare ale acestui agent |
 | `goal_status` / `complete_goal` | Citește starea obiectivului activ sau trimite o cerere de finalizare pentru verificare |
+
+### Memorie din spațiu
+
+Acționează doar în spațiul propriu al apelantului; scrierile sunt mutații ale spațiului de lucru, sub regulile de protecție ale spațiului.
+
+| Instrument | Scop |
+| --- | --- |
+| `read_space_memory` | Textul complet al memoriei, cu revizia sa, și atașamentele sale |
+| `update_space_memory` | Adaugă la text sau îl înlocuiește (`mode`, `text`, `expected_revision`, obligatoriu la înlocuire) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Atașează sau detașează un tichet ori un document (cel mult 20) |
 
 ### Abilități, planuri, artefacte și documente
 
@@ -51,10 +62,9 @@ Când modul cod (`repl`) este disponibil:
 | `list_skills` / `create_skill` | Listează abilitățile spațiului de lucru sau creează una din Markdown |
 | `install_skill` / `update_skill` | Instalează sau actualizează o abilitate GitHub la o referință fixată (condiționată de scanare) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Verifică actualizările, verifică hash-urile sau fixează o abilitate locală în `skills-lock.json` |
-| `submit_plan` | Livrabilul modului Plan (`PlanDocument` în Plan Studio) |
-| `create_playbook` / `run_playbook` | Salvează sau instanțiază un șablon de plan parametrizat `{{param}}` |
+| `submit_plan` | Livrabil al modului Plan: un plan în conversație, pe care o persoană îl aprobă, îl rafinează sau îl respinge |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publică, revizuiește sau citește artefacte bloc bogate |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Accesează documentele și canvasurile spațiului de lucru partajate cu agentul (`edit_document` necesită `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Accesează documentele și canvasurile din spațiul de lucru pe care le poate deschide persoana rulării (`edit_document` necesită `base_revision_id`) |
 
 ### Pull request-uri, stive și mesagerie
 
@@ -73,32 +83,32 @@ Când modul cod (`repl`) este disponibil:
 Acționează ca membrul solicitant (refuzate pentru rulările fără proprietar). Ștergerile și modificările de automatizare cer confirmare de fiecare dată (`controlPlaneDelete` / `automationChange`).
 
 - **Spații și conversații:** `get_space` *(citire)*, `create_space`, `update_space`, `share_space`, `delete_space` *(întreabă mereu)*, `create_conversation`, `update_conversation`.
-- **Rulări:** `list_runs` *(citire)*, `stop_run`, `pause_run` *(doar integrate)*, `resume_run`, `message_agent_in_space`.
+- **Rulări:** `list_runs` *(citire)*, `stop_run`, `pause_run` *(doar integrate)*, `resume_run`.
+- **Tichete:** `start_ticket_with_ai` (deschide o conversație în spațiul tichetului, pe modelul implicit al spațiului de lucru).
 - **Pipeline-uri:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(citire)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(întreabă mereu)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(întreabă mereu)*; `list_pipeline_runs`, `get_pipeline_run` *(citire)*; `start_pipeline`, `retry_pipeline_run`.
 - **Programe:** `list_schedules` *(citire)*, `save_schedule` *(întreabă mereu)*, `pause_schedule`, `delete_schedule` *(întreabă mereu)*.
 - **Navigare:** `show_in_app` (rezolvă o entitate sau o pagină de setări într-un link din aplicație).
 
 ### Revizuire, memorie, guvernanță și graful de cod
 
-- **Revizuire:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Revizuire:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Memorie:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Guvernanță:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Guvernanță:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Graf de cod (20 de limbaje):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Tichete, pipeline-uri, orchestrare, newsfeed, medii și stații
+### Tichete, pipeline-uri, newsfeed, medii și stații
 
-- **Tichete:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Echipe și pipeline-uri:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orchestrare:** `propose_orchestration`.
+- **Tichete:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipeline-uri:** `preview_trigger`, `submit_output`.
 - **Newsfeed (global):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Medii (doar pentru rulările agenților):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Stații (doar pentru rulările agenților):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Gating pe mod și aprobări
 
-- **`chat`:** toate instrumentele. **`plan`:** doar citire + memorie, artefacte, documente, graful de cod, trezirile, `submit_plan`, `exit_plan_mode`, `environment_status` și `environment_logs`. **`review`:** revizuire + comunicare + citiri + toate verbele pentru tichete + `environment_status`/`environment_logs`. **`orchestrate`:** citire și cercetare + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** toate instrumentele. **`plan`:** doar citire + memorie, artefacte, documente, graful de cod, treziri, `submit_plan`, `exit_plan_mode`, `environment_status` și `environment_logs`. **`review`:** revizuire + comunicare + citiri + toate verbele pentru tichete + `environment_status`/`environment_logs`. **`orchestrate`:** citire și cercetare, memorie, graful de cod, instrumentele conversațiilor copil (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (în propria conversație) și instrumentele de rulare pe care le are fiecare mod (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); nimic care scrie fișiere, rulează comenzi sau modifică tichete.
 - **Instrumente cu `requiresApproval` explicit:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Niciun instrument pentru:** angajarea, editarea sau concedierea agenților, crearea spațiilor de lucru, gestionarea proiectelor, diagnosticele (`doctor`) sau citirea calendarului, a întâlnirilor și a transcrierilor.
+- **Niciun instrument pentru:** crearea spațiilor de lucru, gestionarea proiectelor, diagnosticele (`doctor`) sau citirea calendarului, a întâlnirilor și a transcrierilor.
 
 ## Instrumente integrate ale agentului (doar harness)
 
@@ -113,7 +123,6 @@ Nu sunt expuse prin MCP extern.
 | `bash_output` / `bash_kill` | `exec` | `handle` (maximum 4 comenzi în fundal simultan) | Doar script |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Direct |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (urmează politica de rețea) | Doar script |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direct |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1.000 de caractere) | Prima utilizare |
 | `search_tools` | `read` | `query`, `limit` (încarcă schemele găsite) | Direct (dacă există instrumente amânate) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Doar script |
@@ -121,7 +130,6 @@ Nu sunt expuse prin MCP extern.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Doar script |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptoare: `dart`, `debugpy`, `lldb`, `delve` | Doar script |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (maximum 4 imagini per celulă) | Prima utilizare |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direct (mod vibe) |
 
 ### Limitele modului cod (`repl`)
 

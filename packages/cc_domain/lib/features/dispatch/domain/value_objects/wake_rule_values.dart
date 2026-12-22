@@ -246,11 +246,8 @@ extension WakeRuleOriginWire on WakeRuleOrigin {
 /// The active-rule limit that refused a new rule
 /// (`WakeRuleRepository.insertWithinLimits`).
 enum WakeRuleLimit {
-  /// Too many rules for the agent in the conversation.
+  /// Too many rules in the conversation.
   conversation,
-
-  /// Too many rules for the agent.
-  agent,
 
   /// Too many rules in the workspace.
   workspace,

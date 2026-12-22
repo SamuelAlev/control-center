@@ -1,8 +1,8 @@
 ---
 title: Coûts, observabilité et diagnostics
-description: Suivez et plafonnez les dépenses des agents, inspectez les exécutions en direct et les journaux de scripts, et dépannez les agents qui ne démarrent pas.
+description: Suivez et plafonnez les dépenses des agents, définissez un budget mensuel de l’espace de travail, retrouvez n’importe quelle exécution et ses journaux sur la page Exécutions, et dépannez les agents qui n’arrivent pas à démarrer.
 slug: fr-FR/manuel/guides/gerer-couts
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Ouvrez **Observabilité** depuis le pied de la barre latérale pour consulter l’utilisation, les coûts, les agents en direct, les évaluations de qualité et les exécutions de code en mode code (lit les 2 000 exécutions les plus récentes sur le serveur). Les prix proviennent de models.dev (les modèles sans prix ou locaux enregistrent **$0**).
@@ -14,14 +14,15 @@ La **pastille d’utilisation** dans la barre de titre affiche aussi les fenêtr
 | Onglet | Ce qu’il affiche |
 | --- | --- |
 | **Utilisation** | Total de jetons, séries d’activité, calendrier d’activité sur 1 an (Quotidien / Hebdomadaire / Cumulé), tendances sur 7 et 30 jours et répartition par modèle |
-| **Aperçu** | Graphiques de coûts filtrés par plage, agent, modèle, statut ou rôle, **Coût par rôle** (principal / sous-agent / conseiller), **Modèle de jetons (5 axes)**, principaux agents, liste des exécutions et compteurs locaux de signaux de frustration |
+| **Aperçu** | Graphiques de coûts filtrés par plage, conversation, modèle, statut et rôle, **Coût par rôle** (**Principal** : conversations de premier niveau ; **Sous-agents** : sous-conversations et sous-agents qu’un harnais démarre dans une exécution), **Modèle de jetons (5 axes)**, principales conversations, liste des exécutions et compteurs locaux de signaux de frustration |
 | **En direct** | Agents en cours avec transcription en direct et **Arrêter l'agent**, **Exécuteurs** et **Travaux** de la flotte, et **Limites configurées** ou objectifs locaux uniquement (indicatifs : ils n’arrêtent pas les exécutions) |
 | **Qualité** | Campagnes d’évaluation des compétences, comparatif des exécutions récentes (taux de réussite, **Coût / tâche**, essais, rapport Markdown copiable) et suites d’évaluation |
+| **Exécutions** | Bouton en haut à droite qui ouvre la [page Exécutions](#trouver-une-exécution) : toutes les exécutions d’agents de l’espace de travail avec leurs journaux |
 | **Exécutions de code** | Bouton en haut à droite listant chaque script du [mode code](/fr-FR/manuel/concepts/mode-code/), filtrable par résultat, exécution ou agent |
 
 ## Plafonner les dépenses autonomes et réduire la consommation de jetons
 
-Les tours de discussion interactifs n'ont pas de plafond strict. Les exécutions autonomes appliquent ces limites :
+Les tours de discussion interactifs n’ont pas de plafond de coût propre. Les exécutions autonomes appliquent ces limites :
 
 | Type d'exécution | Plafond par défaut |
 | --- | --- |
@@ -29,18 +30,41 @@ Les tours de discussion interactifs n'ont pas de plafond strict. Les exécutions
 | Exécution de planification ou de surveillance | 5 $ par exécution ; plafond de planification de 50 $ (ou `--budget` / valeur par défaut de l'espace de travail) |
 | Revue après l'objectif ou `/refine` | 1 $ |
 
-Lorsqu'une exécution plafonnée atteint sa limite, elle s'arrête (**Budget épuisé** pour les objectifs ; **Relever le plafond** pour les exécutions de pipeline suspendues à un plafond d'orchestration).
+Lorsqu’une exécution plafonnée atteint son plafond, elle s’arrête (**Budget épuisé** pour les objectifs). Une exécution de pipeline mise en attente à son **Plafond de coût par exécution** attend que son demandeur ou un administrateur de l’espace de travail clique sur **Relever le plafond** (voir [Pipelines et déclencheurs](/fr-FR/manuel/guides/creer-pipeline/#exécuter-et-surveiller)).
 
-**Pour réduire la consommation de jetons :** exécutez `/compact` sur les longues discussions, abaissez l'**Effort de raisonnement** de chaque agent, utilisez des modèles moins coûteux pour les agents de tri et de synthèse, et inspectez les transcriptions atypiques dans l'**Aperçu**.
+### Définir un budget mensuel de l’espace de travail
+
+Ouvrez **Paramètres → Espace de travail → Modèles → Budget mensuel**. Chaque membre voit les dépenses du mois en cours (mois calendaire UTC) par rapport à la limite ; seuls les administrateurs de l’espace de travail peuvent la modifier.
+
+1. Saisissez une **Limite mensuelle** en dollars entiers (jusqu’à 1 000 000 $) et cliquez sur **Enregistrer la limite**. La barre passe à sa couleur d’avertissement à 80 % de la limite.
+2. Laissez **Suspendre les exécutions autonomes à la limite** activé (valeur par défaut) pour que la limite soit contraignante. Désactivé, l’atteinte de la limite enregistre seulement un avertissement.
+3. Pour la lever, augmentez la limite ou cliquez sur **Supprimer la limite**.
+
+Lorsque les dépenses du mois atteignent une limite contraignante :
+
+- Les exécutions qui démarrent sans que quelqu’un tape un message (planifications, objectifs, réponses aux pull requests, rapports de sous-conversations) attendent. Le serveur revérifie chaque minute et les démarre dès que la limite est relevée ou supprimée, ou au mois suivant. Une exécution encore en attente au bout de 7 jours expire, avec une note dans sa conversation.
+- Les agents ne peuvent pas démarrer de sous-conversations (`spawn_agent` est refusé).
+- Les exécutions déjà en cours se terminent, et un message envoyé par une personne démarre toujours une exécution.
+
+**Pour réduire la consommation de jetons :** exécutez `/compact` sur les longues conversations, abaissez l’**Effort de raisonnement** de la conversation, donnez au **Modèle pour les tâches courtes** un petit modèle, placez les sous-conversations en lecture seule sur des modèles moins coûteux, et inspectez les transcriptions atypiques dans l’**Aperçu**. Voir [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/).
+
+## Trouver une exécution
+
+La page **Exécutions** liste toutes les exécutions d’agents de l’espace de travail, les plus récentes en premier : celles des conversations et de leurs sous-conversations, des vérificateurs, des étapes de pipeline et des exécutions planifiées. Chaque exécution porte le chemin de sa conversation (`Release prep › Scout the callers`), et celle d’un vérificateur porte **Vérificateur**. Ouvrez-la depuis le bouton **Exécutions** dans **Observabilité**, ou **Exécutions des agents** dans la palette de commandes.
+
+- **Filtrer** par **Espace**, **Conversation** (ou **Sous-conversations de** une conversation), **Rôle** (agent ou vérificateur), **Modèle**, **Statut** et **Motif de fin** (**Terminée**, **Échouée**, **Arrêtée par une personne**, **Budget atteint**, **Silence prolongé**, **Limite d’utilisation**, **Serveur arrêté**).
+- **Ouvrir une exécution** pour voir son modèle, son début, sa fin et sa durée, l’erreur, le résumé, l’exécution qui l’a démarrée et celles qu’elle a démarrées, la transcription et le journal brut (**Copier le chemin du journal** donne le fichier sur le serveur).
+
+La liste charge 50 exécutions à la fois ; cliquez sur **Charger les exécutions plus anciennes** en bas pour remonter plus loin.
 
 ## Diagnostiquer un agent
 
 Procédez de haut en bas lorsqu'un agent ne répond pas ou échoue :
 
-1. **Journaux d'exécution :** ouvrez **Paramètres → Espace de travail → Agents → `<agent>` → Journaux → Afficher** pour le flux brut d'événements (**Arrêter** / **Arrêter l'exécution** agissent sur les exécutions en cours).
-   - *Aucune exécution :* le message ne mentionnait pas correctement l'agent avec `@` ; vérifiez l'étape 2.
+1. **Journal d’exécution :** trouvez l’exécution sur la [page Exécutions](#trouver-une-exécution) et ouvrez son **Erreur** et son **Journal brut**.
+   - *Aucune exécution :* la conversation n’a pas de modèle et l’espace de travail n’a pas de défaut ; choisissez-en un dans la zone de saisie (voir [Choisir un modèle et un effort](/fr-FR/manuel/guides/choisir-modele/)), puis vérifiez l’étape 2.
    - *Erreur immédiate :* échec de lancement, identifiant manquant, ou *« Ce serveur n'a pas de bac à sable, donc seul son propriétaire peut exécuter des agents ici »* (voir [Garde-fous et politiques de bac à sable](/fr-FR/manuel/guides/configurer-garde-fous/)).
-   - *Exécution bloquée :* arrêtez-la et vérifiez **Avancé → Délai de silence (minutes)**.
+   - *Silence prolongé :* l’exécution n’a produit aucune sortie pendant 15 minutes (10 en mode Plan et Revue) et a été arrêtée.
 2. **Sonde du backend :** **Paramètres → Serveur → Fournisseurs de modèles → Runners détectés**. Cliquez sur **Actualiser** pour relancer la sonde sur le `PATH` de l'hôte du serveur. (Les applications lancées depuis l'interface graphique peuvent ne pas voir les entrées de `PATH` réservées au shell.)
 3. **Santé du serveur :** **Paramètres → Serveur → Connexion et état**, ou `curl http://localhost:9030/healthz`.
 4. **Diagnostic de l'hôte :** **Paramètres → Serveur → Maintenance → Diagnostics et confidentialité** affiche les backends de bac à sable proposés par cet hôte, l'état du modèle d'embedding et le **Niveau de journalisation**.

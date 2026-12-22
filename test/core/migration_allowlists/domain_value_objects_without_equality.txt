@@ -22,5 +22,4 @@
 packages/cc_domain/lib/core/domain/value_objects/embedding_model_paths.dart
 packages/cc_domain/lib/core/domain/value_objects/forge_urls.dart
 packages/cc_domain/lib/core/domain/value_objects/transcript_update_codec.dart
-packages/cc_domain/lib/features/governance/domain/value_objects/runtime_health.dart
 packages/cc_domain/lib/features/meetings/domain/value_objects/voice_model_paths.dart

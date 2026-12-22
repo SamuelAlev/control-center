@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:test/test.dart';
 
 /// Guards against copyWith field-omission — a class of bug invisible to
@@ -12,7 +13,7 @@ void main() {
   group('AgentRunLog.copyWith preservation', () {
     final base = AgentRunLog(
       id: 'r1',
-      agentId: 'a1',
+      runRole: RunRole.checker,
       workspaceId: 'ws-1',
       startedAt: DateTime(2025, 6, 1),
       status: RunStatus.running,

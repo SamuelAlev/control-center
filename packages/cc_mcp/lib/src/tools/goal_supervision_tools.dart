@@ -22,6 +22,7 @@ import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart'
 import 'package:cc_harness/context.dart'
     show newWakeDataNonce, wakeDataEnvelope;
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// What `complete_goal` tells the model after a claim is recorded: what
 /// happens next and what to do now. Pinned by
@@ -35,8 +36,8 @@ const String goalClaimRecordedNext =
 /// is recorded (`hold: verifying`) and, when the segment ends, the server
 /// runs the goal's checks and an independent review.
 ///
-/// The caller's identity is the call's: `agent_id` and `conversation_id` are
-/// forced from the run's scope, and only the goal's active segment may
+/// The caller's identity is the call's: its conversation and handle come
+/// from the run's attested scope, and only the goal's active segment may
 /// claim, proven by the run's attested `runLogId` (the gateway transport's,
 /// or the in-process harness's: [callForRun]). Anything else is refused with
 /// `goal_not_active_segment`; evidence that leaves a "Done means" item
@@ -68,13 +69,10 @@ class CompleteGoalTool extends McpScopedTool {
   }) =>
       callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
 
-  /// The goal is the calling run's: who calls is never an argument.
+  /// The goal is the calling run's: who calls is never an argument, and
+  /// only a run with a session identity can name its own goal.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  /// Only a run with a session identity can name its own goal.
-  @override
-  Set<String> get requiredScopeKeys => const {'agent_id', 'conversation_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   /// An HTTP caller must prove which run it is: only the goal's active
   /// segment may claim.
@@ -99,14 +97,7 @@ class CompleteGoalTool extends McpScopedTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (filled from your run).',
-      },
-      'conversation_id': {
-        'type': 'string',
-        'description': "Your run's conversation (filled from your run).",
-      },
+      ...callerAgentProperties,
       'summary': {
         'type': 'string',
         'description': 'What was achieved, at most 4,000 characters.',
@@ -126,13 +117,7 @@ class CompleteGoalTool extends McpScopedTool {
         },
       },
     },
-    'required': [
-      'workspace_id',
-      'agent_id',
-      'conversation_id',
-      'summary',
-      'evidence',
-    ],
+    'required': ['workspace_id', 'summary', 'evidence'],
   };
 
   @override
@@ -145,14 +130,11 @@ class CompleteGoalTool extends McpScopedTool {
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'];
-    if (agentId is! String || agentId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: agent_id');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
-    final conversationId = arguments['conversation_id'];
-    if (conversationId is! String || conversationId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: conversation_id');
-    }
+    final conversationId = caller.conversationId;
     final summary = arguments['summary'];
     if (summary is! String || summary.trim().isEmpty) {
       return CallResult.error('Missing or invalid argument: summary');
@@ -169,7 +151,6 @@ class CompleteGoalTool extends McpScopedTool {
     try {
       final goal = await _supervisionPort.claimCompletion(
         workspaceId,
-        agentId,
         conversationId: conversationId,
         // Only an attested scope proves which run is calling.
         callingRunId: context.scope?.attested == true
@@ -262,10 +243,7 @@ class GoalStatusTool extends McpScopedTool {
       callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
 
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'agent_id', 'conversation_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -292,16 +270,9 @@ class GoalStatusTool extends McpScopedTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (filled from your run).',
-      },
-      'conversation_id': {
-        'type': 'string',
-        'description': "Your run's conversation (filled from your run).",
-      },
+      ...callerAgentProperties,
     },
-    'required': ['workspace_id', 'agent_id', 'conversation_id'],
+    'required': ['workspace_id'],
   };
 
   @override
@@ -314,25 +285,19 @@ class GoalStatusTool extends McpScopedTool {
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    final agentId = arguments['agent_id'];
-    if (agentId is! String || agentId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: agent_id');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
-    final conversationId = arguments['conversation_id'];
-    if (conversationId is! String || conversationId.isEmpty) {
-      return CallResult.error('Missing or invalid argument: conversation_id');
-    }
-    final goal = await _supervisionPort.activeGoalForAgent(
+    final conversationId = caller.conversationId;
+    final goal = await _supervisionPort.activeGoalForConversation(
       workspaceId,
-      agentId,
+      conversationId,
     );
     if (goal == null || goal.status != AgentGoalStatus.active) {
-      return _json({'goal': null, 'notice': 'You have no active goal.'});
-    }
-    if (goal.conversationId != conversationId) {
       return _json({
         'goal': null,
-        'notice': 'Your active goal runs in another conversation.',
+        'notice': 'This conversation has no active goal.',
       });
     }
     final pending = [

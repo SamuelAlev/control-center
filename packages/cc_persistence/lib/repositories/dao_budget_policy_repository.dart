@@ -1,6 +1,7 @@
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/governance/domain/entities/budget_incident.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart';
 import 'package:cc_domain/features/governance/domain/repositories/budget_policy_repository.dart';
+import 'package:cc_domain/features/governance/domain/value_objects/budget_scope.dart';
 import 'package:cc_persistence/database/daos/budget_dao.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:cc_persistence/mappers/budget_mapper.dart';
@@ -36,14 +37,12 @@ class DaoBudgetPolicyRepository implements BudgetPolicyRepository {
   }
 
   @override
-  Future<BudgetPolicy?> getPolicyForScope(
-    String workspaceId,
-    String scopeType,
-    String scopeId,
-  ) async {
-    final row = await _dao(
+  Future<BudgetPolicy?> policyForWorkspace(String workspaceId) async {
+    final row = await _dao(workspaceId).getPolicyForScope(
       workspaceId,
-    ).getPolicyForScope(workspaceId, scopeType, scopeId);
+      BudgetScopeType.workspace.wire,
+      workspaceId,
+    );
     return row == null ? null : _mapper.policyToDomain(row);
   }
 
@@ -61,15 +60,6 @@ class DaoBudgetPolicyRepository implements BudgetPolicyRepository {
   Stream<List<BudgetIncident>> watchIncidents(String workspaceId) => _dao(
     workspaceId,
   ).watchIncidents(workspaceId).map(_mapper.incidentsToDomain);
-
-  @override
-  Future<List<BudgetIncident>> incidentsForScope(
-    String workspaceId,
-    String scopeType,
-    String scopeId,
-  ) async => _mapper.incidentsToDomain(
-    await _dao(workspaceId).incidentsForScope(workspaceId, scopeType, scopeId),
-  );
 
   @override
   Future<void> recordIncident(BudgetIncident incident) =>

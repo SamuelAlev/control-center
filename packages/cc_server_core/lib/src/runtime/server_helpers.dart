@@ -107,8 +107,7 @@ Map<String, String> _decodeAdapterEnv(String? raw) {
   return const {};
 }
 
-/// Workspace-settings key holding the account pool for [lane], at the
-/// workspace's scope or (with [agentId]) one agent's override of it.
+/// Workspace-settings key holding the workspace's account pool for [lane].
 ///
 /// THE one spelling of pool storage, for every lane. The two lanes that
 /// predate this keep the keys they were first written under, so existing pools
@@ -116,116 +115,92 @@ Map<String, String> _decodeAdapterEnv(String? raw) {
 /// Null when [lane] is not one this install knows — rejecting an unknown lane
 /// rather than deriving a key from it is what stops a client writing arbitrary
 /// settings keys through the pool ops.
-String? accountPoolKey(String lane, String? agentId) {
+String? accountPoolKey(String lane) {
   if (!AccountPoolLanes.isKnown(lane)) {
     return null;
   }
   final provider = AccountPoolLanes.harnessProviderOf(lane);
-  final base = lane == AccountPoolLanes.claudeCode
+  return lane == AccountPoolLanes.claudeCode
       ? 'claude_accounts.pool'
       : provider != null
       ? 'harness_accounts.pool.$provider'
       : 'account_pools.$lane';
-  return agentId == null || agentId.isEmpty ? base : '$base.agent.$agentId';
 }
 
-/// The pool that applies to one dispatch on [lane], read most-specific first:
-/// the agent's own, else the workspace's, else unconfigured.
+/// The workspace's pool on [lane] for one dispatch, with the key its
+/// round-robin position lives under.
 ///
-/// The returned cursor key is where THAT pool's round-robin position lives — the agent's
-/// when the agent's pool answered, so two agents rotating the same accounts
-/// keep independent positions.
-///
-/// An agent pool with no accounts in it is treated as "not set" rather than as
-/// "attach nothing" — an empty list is what an editor leaves behind when the
-/// operator removes the last row, and reading that as a deliberate opt-out
-/// would silently stop every run for that agent. A corrupt pool falls through
-/// to the next scope rather than stopping the dispatch.
+/// A pool with no accounts in it, or one that does not parse, reads as
+/// unconfigured: an empty list is what an editor leaves behind when the
+/// operator removes the last row, and reading it as "attach nothing" would
+/// stop every run.
 Future<({AccountPool pool, String? cursorKey, int cursor})> readAccountPool(
   WorkspaceSettingsRepository settings, {
   required String? workspaceId,
-  required String? agentId,
   required String lane,
 }) async {
   const unset = (pool: AccountPool(), cursorKey: null, cursor: 0);
   if (workspaceId == null || workspaceId.isEmpty) {
     return unset;
   }
-  for (final scopeAgent in [
-    if (agentId != null && agentId.isNotEmpty) agentId,
-    null,
-  ]) {
-    final key = accountPoolKey(lane, scopeAgent);
-    if (key == null) {
-      return unset;
-    }
-    final raw = await settings.get(workspaceId, key);
-    if (raw == null || raw.isEmpty) {
-      continue;
-    }
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) {
-        final pool = AccountPool.fromJson(decoded);
-        if (!pool.isEmpty) {
-          final cursorKey = '$key.cursor';
-          final cursor =
-              int.tryParse(await settings.get(workspaceId, cursorKey) ?? '') ??
-              0;
-          return (pool: pool, cursorKey: cursorKey, cursor: cursor);
-        }
+  final key = accountPoolKey(lane);
+  if (key == null) {
+    return unset;
+  }
+  final raw = await settings.get(workspaceId, key);
+  if (raw == null || raw.isEmpty) {
+    return unset;
+  }
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) {
+      final pool = AccountPool.fromJson(decoded);
+      if (!pool.isEmpty) {
+        final cursorKey = '$key.cursor';
+        final cursor =
+            int.tryParse(await settings.get(workspaceId, cursorKey) ?? '') ?? 0;
+        return (pool: pool, cursorKey: cursorKey, cursor: cursor);
       }
-    } on Object {
-      // Fall through to the next scope.
     }
+  } on Object {
+    // A corrupt pool reads as unconfigured.
   }
   return unset;
 }
 
-/// The pools in one workspace's [settings] that name accounts of [lane]
-/// outside [existing], rewritten without them — the settings to write back
+/// The workspace's pool of [lane] in its [settings], rewritten without the
+/// accounts outside [existing] when it names any — the setting to write back
 /// after a credential of that lane is removed from the server.
 ///
 /// A pool that would be left empty is not in the result; see
-/// [AccountPool.retainOnly] for why it keeps its dangling ids. Cursor keys
-/// share the prefix and are skipped: a round-robin cursor is taken modulo the
-/// pool's length, so a shorter pool needs no rewrite of it.
+/// [AccountPool.retainOnly] for why it keeps its dangling ids. The
+/// round-robin cursor is taken modulo the pool's length, so a shorter pool
+/// needs no rewrite of it.
 Map<String, String> prunedAccountPools(
   Map<String, String> settings, {
   required String lane,
   required Set<String> existing,
 }) {
-  final workspaceKey = accountPoolKey(lane, null);
-  if (workspaceKey == null) {
+  final key = accountPoolKey(lane);
+  final value = key == null ? null : settings[key];
+  if (key == null || value == null) {
     return const {};
   }
-  final agentPrefix = '$workspaceKey.agent.';
-  final out = <String, String>{};
-  for (final MapEntry(:key, :value) in settings.entries) {
-    final isPool =
-        key == workspaceKey ||
-        (key.startsWith(agentPrefix) && !key.endsWith('.cursor'));
-    if (!isPool) {
-      continue;
+  try {
+    final decoded = jsonDecode(value);
+    if (decoded is! Map<String, dynamic>) {
+      return const {};
     }
-    try {
-      final decoded = jsonDecode(value);
-      if (decoded is! Map<String, dynamic>) {
-        continue;
-      }
-      final pruned = AccountPool.fromJson(decoded).retainOnly(existing);
-      if (pruned != null) {
-        out[key] = jsonEncode(pruned.toJson());
-      }
-    } on FormatException {
-      // A corrupt pool is already ignored by dispatch; leave it for the editor.
-    }
+    final pruned = AccountPool.fromJson(decoded).retainOnly(existing);
+    return pruned == null ? const {} : {key: jsonEncode(pruned.toJson())};
+  } on FormatException {
+    // A corrupt pool is already ignored by dispatch; leave it for the editor.
+    return const {};
   }
-  return out;
 }
 
 /// Orders a harness provider's [credentialIds] for one dispatch, applying the
-/// workspace's (or the agent's) pool, its strategy, and any cooling-off keys.
+/// workspace's pool, its strategy, and any cooling-off keys.
 ///
 /// Pool reading, selection and the removed-accounts refusal are the SAME code
 /// the Claude Code lane runs ([readAccountPool], [AccountSelector]); what is
@@ -237,14 +212,12 @@ Future<AccountPoolOrder> resolveHarnessRotationOrder({
   required WorkspaceSettingsRepository settings,
   required CredentialCooldownStore cooldowns,
   required String? workspaceId,
-  required String? agentId,
   required String providerId,
   required List<String> credentialIds,
 }) async {
   final read = await readAccountPool(
     settings,
     workspaceId: workspaceId,
-    agentId: agentId,
     lane: AccountPoolLanes.harness(providerId),
   );
   if (read.pool.isEmpty) {
@@ -457,14 +430,14 @@ Future<String?> _githubMediaCredential(
   return (token == null || token.isEmpty) ? null : 'Bearer $token';
 }
 
-/// The dispatch adapter's autonomy resolver: the space's autonomy dial for an
-/// agent, read per decision.
-Future<String?> Function(String workspaceId, String spaceId, String agentId)
-_spaceAutonomy(WorkspaceDatabaseManager workspaceDbs) =>
-    (workspaceId, spaceId, agentId) async {
-      final row = await workspaceDbs
-          .of(workspaceId)
-          .spaceExtrasDao
-          .autonomyFor(workspaceId, spaceId, agentId);
-      return row?.autonomyLevel;
-    };
+/// The dispatch adapter's autonomy resolver: the space's autonomy dial,
+/// read per decision.
+Future<String?> Function(String workspaceId, String spaceId) _spaceAutonomy(
+  WorkspaceDatabaseManager workspaceDbs,
+) => (workspaceId, spaceId) async {
+  final row = await workspaceDbs
+      .of(workspaceId)
+      .spaceExtrasDao
+      .autonomyFor(workspaceId, spaceId);
+  return row?.autonomyLevel;
+};

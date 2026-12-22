@@ -4,9 +4,6 @@ part of 'memory_conflict_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$MemoryConflictDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $MemoryFactsTableTable get memoryFactsTable =>
       attachedDatabase.memoryFactsTable;
   $MemoryConflictsTableTable get memoryConflictsTable =>
@@ -17,13 +14,6 @@ mixin _$MemoryConflictDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
 class MemoryConflictDaoManager {
   final _$MemoryConflictDaoMixin _db;
   MemoryConflictDaoManager(this._db);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$MemoryFactsTableTableTableManager get memoryFactsTable =>
       $$MemoryFactsTableTableTableManager(
         _db.attachedDatabase,

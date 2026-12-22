@@ -1,11 +1,10 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/shell/presentation/layout/shell_title_bar.dart';
 import 'package:control_center/features/shell/presentation/widgets/app_sidebar_header.dart';
 import 'package:control_center/features/workspaces/presentation/widgets/no_workspace_state.dart';
@@ -109,7 +108,6 @@ class _WorkspaceListScreenState extends ConsumerState<WorkspaceListScreen> {
     super.dispose();
   }
 
-
   /// Loads [w] into the editor draft. Safe to call during build (it never
   /// triggers `setState`); the name field rebuilds via the field's `onChange`.
   void _loadInto(Workspace w) {
@@ -164,7 +162,6 @@ class _WorkspaceListScreenState extends ConsumerState<WorkspaceListScreen> {
     return list.first;
   }
 
-
   /// The order to render: the optimistic local order from the last drag,
   /// reconciled against the server list.
   ///
@@ -218,7 +215,6 @@ class _WorkspaceListScreenState extends ConsumerState<WorkspaceListScreen> {
     }
     _reorder(ordered, from, to);
   }
-
 
   Future<void> _selectWorkspace(Workspace w) async {
     if (w.id == _editingId) {
@@ -409,7 +405,6 @@ class _WorkspaceListScreenState extends ConsumerState<WorkspaceListScreen> {
   }) {
     CcToastScope.of(context).show(message, variant: variant);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -676,7 +671,6 @@ class _Canvas extends StatelessWidget {
   }
 }
 
-
 /// The left rail: every workspace, drag-to-reorder.
 ///
 /// The sequence written here is the app-wide workspace order — the title-bar
@@ -786,8 +780,8 @@ class _WorkspaceRow extends ConsumerWidget {
 
     final repos =
         ref.watch(reposForWorkspaceProvider(workspace.id)).value?.length ?? 0;
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspace.id)).value?.length ?? 0;
+    final members =
+        ref.watch(workspaceMembersProvider(workspace.id)).value?.length ?? 0;
     final name = displayName.trim().isEmpty ? l10n.noWorkspace : displayName;
 
     return CcTappable(
@@ -838,7 +832,7 @@ class _WorkspaceRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l10n.workspaceReposAgents(repos, agents),
+                    l10n.workspaceReposMembers(repos, members),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.numeric(
@@ -858,7 +852,6 @@ class _WorkspaceRow extends ConsumerWidget {
     );
   }
 }
-
 
 class _DetailColumn extends StatelessWidget {
   const _DetailColumn({
@@ -1078,13 +1071,9 @@ class _FactsStrip extends ConsumerWidget {
 
     final repos =
         ref.watch(reposForWorkspaceProvider(workspaceId)).value?.length ?? 0;
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).value ??
-        const <Agent>[];
-    final skills = agents
-        .expand((a) => a.skills.toList().map((s) => s.toLowerCase()))
-        .toSet()
-        .length;
+    final members =
+        ref.watch(workspaceMembersProvider(workspaceId)).value?.length ?? 0;
+    final skills = ref.watch(skillListProvider(workspaceId)).value?.length ?? 0;
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -1102,7 +1091,10 @@ class _FactsStrip extends ConsumerWidget {
             ),
             _FactDivider(color: border),
             Expanded(
-              child: _FactCell(value: '${agents.length}', label: l10n.agents),
+              child: _FactCell(
+                value: '$members',
+                label: l10n.workspaceFactMembers,
+              ),
             ),
             _FactDivider(color: border),
             Expanded(
@@ -1299,7 +1291,6 @@ class _SaveBar extends StatelessWidget {
     );
   }
 }
-
 
 /// Header row for a panel: title on the left, an optional tabular [count] and/or
 /// [trailing] widget on the right, with a bottom hairline.

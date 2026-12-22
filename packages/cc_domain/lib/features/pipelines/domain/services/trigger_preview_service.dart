@@ -66,7 +66,6 @@ class TriggerPreviewService {
   /// or human rather than running purely deterministically.
   static const Set<String> _handoffBodyKeys = {
     'conversation.promptAgent',
-    'team.dispatch',
     'human.gate',
     'flow.forEach',
     'flow.callPipeline',

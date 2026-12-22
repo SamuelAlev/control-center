@@ -1,16 +1,18 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_agent_validation.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/providers/space_sidebar_providers.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_agent_node_inspector.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_issues_chip.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_editor.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_library_sidebar.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
@@ -18,6 +20,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pending_t
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_canvas.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_graph_layout.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_inline_title.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_inspector_split.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_settings_sections.dart';
@@ -29,7 +32,6 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/page_wrapper.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,12 +43,6 @@ import 'package:go_router/go_router.dart';
 const double _tileWidth = 220;
 const double _tileHeight = 72;
 const double _afterDyNudge = 88;
-
-/// Streams the agents in the active workspace for the editor's agent picker.
-final _workspaceAgentsProvider = StreamProvider.autoDispose
-    .family<List<Agent>, String>((ref, workspaceId) {
-      return ref.watch(agentRepositoryProvider).watchByWorkspace(workspaceId);
-    });
 
 /// Drag-and-drop editor for a single pipeline.
 ///
@@ -70,8 +66,7 @@ class PipelineEditorScreen extends ConsumerStatefulWidget {
       _PipelineEditorScreenState();
 }
 
-class _PipelineEditorScreenState
-    extends ConsumerState<PipelineEditorScreen> {
+class _PipelineEditorScreenState extends ConsumerState<PipelineEditorScreen> {
   PipelineDefinition? _draft;
   String? _selectedStepId;
   String? _selectedTriggerId;
@@ -207,8 +202,8 @@ class _PipelineEditorScreenState
     final newId = _allocateStepId(draft, type.id);
     final newStep = PipelineStepDefinition(
       id: newId,
-      // The trigger is a fixed entry node; dropped palette nodes are always
-      // work nodes (listen / join / router / forEach).
+      // The trigger is a fixed entry node; any other palette node keeps its
+      // type's kind (a work node, or an Agent node's definition).
       kind: type.defaultKind == StepKind.trigger
           ? StepKind.listen
           : type.defaultKind,
@@ -247,15 +242,26 @@ class _PipelineEditorScreenState
     _markDirty(draft.copyWith(steps: next));
   }
 
+  /// Draws [from] → [to]: from an Agent node a link to [to]'s agent input,
+  /// else a flow edge. Whatever [pipelineLinkAllowed] refuses is ignored.
   void _connect(String from, String to) {
     final draft = _draft;
-    if (draft == null || from == to) {
+    final source = draft?.step(from);
+    final target = draft?.step(to);
+    if (draft == null || source == null || target == null) {
       return;
     }
-    final target = draft.step(to);
-    if (target == null ||
-        target.kind == StepKind.trigger ||
-        target.kind == StepKind.terminal) {
+    if (isPipelineAgentNode(source)) {
+      _markDirty(linkPipelineAgent(draft, agentStepId: from, targetStepId: to));
+      return;
+    }
+    if (target.kind == StepKind.trigger ||
+        target.kind == StepKind.terminal ||
+        !pipelineLinkAllowed(
+          source: source,
+          target: target,
+          toAgentInput: false,
+        )) {
       return;
     }
     if (target.triggers.any((t) => t.sourceStepIds.contains(from))) {
@@ -320,12 +326,40 @@ class _PipelineEditorScreenState
     _markDirty(_reconcileTerminal(draft.copyWith(steps: next)));
   }
 
-  void _insertLinked(NodeType type, String fromStepId, Offset canvasOffset) {
+  void _unlinkAgent(String agentStepId, String targetStepId) {
     final draft = _draft;
     if (draft == null) {
       return;
     }
-    if (draft.step(fromStepId) == null) {
+    _markDirty(
+      unlinkPipelineAgent(
+        draft,
+        agentStepId: agentStepId,
+        targetStepId: targetStepId,
+      ),
+    );
+  }
+
+  void _insertLinked(NodeType type, String fromStepId, Offset canvasOffset) {
+    final draft = _draft;
+    final source = draft?.step(fromStepId);
+    if (draft == null || source == null) {
+      return;
+    }
+    if (isPipelineAgentNode(source)) {
+      // A drag from an Agent node lands on the new node's agent input.
+      _addNodeAt(type, canvasOffset);
+      final created = _selectedStepId;
+      final next = _draft;
+      if (created != null && next != null) {
+        _markDirty(
+          linkPipelineAgent(
+            next,
+            agentStepId: fromStepId,
+            targetStepId: created,
+          ),
+        );
+      }
       return;
     }
     final newId = _allocateStepId(draft, type.id);
@@ -392,7 +426,11 @@ class _PipelineEditorScreenState
           );
         })
         .toList(growable: false);
-    _markDirty(_reconcileTerminal(draft.copyWith(steps: filtered)));
+    _markDirty(
+      _reconcileTerminal(
+        stripPipelineAgentRefs(draft.copyWith(steps: filtered), {stepId}),
+      ),
+    );
     setState(() {
       if (_selectedStepId == stepId) {
         _selectedStepId = null;
@@ -521,7 +559,7 @@ class _PipelineEditorScreenState
     }
     final visible = [
       for (final s in draft.steps)
-        if (s.kind != StepKind.terminal) s,
+        if (s.kind != StepKind.terminal && s.kind != StepKind.resource) s,
     ];
     final positions = PipelineGraphLayout.compute(
       visible,
@@ -530,6 +568,23 @@ class _PipelineEditorScreenState
       },
       nodeHeight: PipelineEditorCanvas.nodeHeight,
     );
+    // An Agent node is not in the flow: it goes under the first node it is
+    // linked to, stacked below any other agent already put there.
+    final stacked = <String, int>{};
+    for (final agent in draft.steps.where(isPipelineAgentNode)) {
+      final target = draft.steps
+          .where((s) => s.config.agentRefs.contains(agent.id))
+          .map((s) => s.id)
+          .firstWhere(positions.containsKey, orElse: () => '');
+      final under = positions[target];
+      if (under != null) {
+        final row = stacked[target] = (stacked[target] ?? 0) + 1;
+        positions[agent.id] = under.translate(
+          0,
+          row * (PipelineEditorCanvas.nodeHeight + 48),
+        );
+      }
+    }
     final next = [
       for (final s in draft.steps)
         if (s.kind == StepKind.terminal)
@@ -735,9 +790,6 @@ class _PipelineEditorScreenState
               pipelineId: draft.pipelineId,
             )),
           );
-    final agentsAsync = workspaceId == null
-        ? const AsyncValue<List<Agent>>.data([])
-        : ref.watch(_workspaceAgentsProvider(workspaceId));
     final reposAsync = workspaceId == null
         ? const AsyncValue<List<Repo>>.data([])
         : ref.watch(reposForWorkspaceProvider(workspaceId));
@@ -778,10 +830,15 @@ class _PipelineEditorScreenState
     final selectedStep = _selectedStepId == null
         ? null
         : draft.step(_selectedStepId!);
+    final issues = pipelineAgentIssues(draft);
+    final selectedIssues = [
+      for (final issue in issues)
+        if (issue.stepId != null && issue.stepId == selectedStep?.id) issue,
+    ];
     final ds = context.designSystem ?? DesignSystemTokens.light();
 
     return PageWrapper(
-      titleWidget: _InlinePipelineTitle(
+      titleWidget: PipelineInlineTitle(
         name: draft.name,
         subtitle: l10n.pipelineEditorSubtitle,
         onCommit: (name) => _markDirty(draft.copyWith(name: name)),
@@ -790,6 +847,7 @@ class _PipelineEditorScreenState
         // The header spaces its own actions (AppSpacing.sm); adding spacers
         // here on top of that is what made this row read twice as loose as
         // every other page header.
+        PipelineIssuesChip(issues: issues, onOpenStep: _selectStep),
         if (_dirty)
           Text(
             l10n.unsavedChanges,
@@ -840,14 +898,21 @@ class _PipelineEditorScreenState
                       runSettings: ({required showInputs}) =>
                           PipelineRunSettingsSections(
                             showInputs: showInputs,
-                            inputs: draft.inputs,
-                            maxParallelRuns: draft.maxParallelRuns,
-                            onInputsChanged: (inputs) =>
-                                _markDirty(_draft!.copyWith(inputs: inputs)),
-                            onMaxParallelRunsChanged: (cap) => _markDirty(
-                              _draft!.copyWith(maxParallelRuns: cap),
-                            ),
+                            draft: draft,
+                            onEdit: (edit) => _markDirty(edit(_draft!)),
                           ),
+                    )
+                  : selectedStep != null && isPipelineAgentNode(selectedStep)
+                  ? PipelineAgentNodeInspector(
+                      workspaceId: draft.workspaceId,
+                      step: selectedStep,
+                      nodeType: nodeTypeForStep(selectedStep, library),
+                      definition: draft,
+                      issues: selectedIssues,
+                      onChange: _updateNode,
+                      onUnlink: (to) => _unlinkAgent(selectedStep.id, to),
+                      onOpenStep: _selectStep,
+                      onDelete: () => _deleteNode(selectedStep.id),
                     )
                   : selectedStep != null &&
                         selectedStep.kind != StepKind.trigger
@@ -855,12 +920,8 @@ class _PipelineEditorScreenState
                       step: selectedStep,
                       nodeType: nodeTypeForStep(selectedStep, library),
                       callablePipelines: callable,
-                      allSteps: draft.steps,
-                      inputs: draft.inputs,
-                      workspaceAgents: agentsAsync.maybeWhen(
-                        data: (a) => a,
-                        orElse: () => const [],
-                      ),
+                      definition: draft,
+                      issues: selectedIssues,
                       workspaceRepos: reposAsync.maybeWhen(
                         data: (r) => r,
                         orElse: () => const [],
@@ -871,6 +932,7 @@ class _PipelineEditorScreenState
                               workspaceVisibleSpacesProvider(workspaceId),
                             ),
                       onChange: _updateNode,
+                      onOpenStep: _selectStep,
                       onDelete: () => _deleteNode(selectedStep.id),
                     )
                   : null,
@@ -890,6 +952,7 @@ class _PipelineEditorScreenState
                   onMoveNode: _moveNode,
                   onConnect: _connect,
                   onDisconnect: _disconnect,
+                  onUnlinkAgent: _unlinkAgent,
                   onInsertLinked: _insertLinked,
                   onDeleteStep: _deleteNode,
                   onTidy: _tidy,
@@ -940,170 +1003,4 @@ PipelineStepDefinition _copyStep(
     x: x ?? s.x,
     y: y ?? s.y,
   );
-}
-
-/// Page-header title that swaps to a field so renaming never needs a dialog.
-class _InlinePipelineTitle extends StatefulWidget {
-  const _InlinePipelineTitle({
-    required this.name,
-    required this.subtitle,
-    required this.onCommit,
-  });
-
-  final String name;
-  final String subtitle;
-  final ValueChanged<String> onCommit;
-
-  @override
-  State<_InlinePipelineTitle> createState() => _InlinePipelineTitleState();
-}
-
-class _InlinePipelineTitleState extends State<_InlinePipelineTitle> {
-  final _controller = TextEditingController();
-  final _focus = FocusNode();
-  // Held here so focus can go back to the pencil once the field closes.
-  final _pencilFocus = FocusNode(debugLabel: 'rename pencil');
-  bool _editing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(_onFocusChange);
-    // Handle Escape on the focus node so it cancels *before* blur; a blur
-    // listener would otherwise commit the in-progress name.
-    _focus.onKeyEvent = (node, event) {
-      if (event is KeyDownEvent &&
-          event.logicalKey == LogicalKeyboardKey.escape) {
-        _cancel();
-        return KeyEventResult.handled;
-      }
-      return KeyEventResult.ignored;
-    };
-  }
-
-  @override
-  void dispose() {
-    _focus.removeListener(_onFocusChange);
-    _focus.dispose();
-    _pencilFocus.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onFocusChange() {
-    if (!_focus.hasFocus && _editing) {
-      _commit();
-    }
-  }
-
-  void _start() {
-    _controller.text = widget.name;
-    _controller.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: _controller.text.length,
-    );
-    setState(() => _editing = true);
-    // The field's autofocus yields to anything focused earlier on the page,
-    // which the pencil hands its focus back to as it goes.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _editing) {
-        _focus.requestFocus();
-      }
-    });
-  }
-
-  /// Back to the pencil after Enter or Escape. A commit caused by focus
-  /// leaving the field leaves focus where the person put it.
-  void _returnFocusToPencil() {
-    if (!_focus.hasFocus) {
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_editing) {
-        _pencilFocus.requestFocus();
-      }
-    });
-  }
-
-  void _commit() {
-    if (!_editing) {
-      return;
-    }
-    _returnFocusToPencil();
-    final trimmed = _controller.text.trim();
-    setState(() => _editing = false);
-    if (trimmed.isEmpty || trimmed == widget.name) {
-      return;
-    }
-    widget.onCommit(trimmed);
-  }
-
-  void _cancel() {
-    if (!_editing) {
-      return;
-    }
-    _returnFocusToPencil();
-    setState(() => _editing = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final titleStyle = CcTypography.display.copyWith(
-      fontWeight: FontWeight.w700,
-      color: tokens.textPrimary,
-      height: 1.25,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_editing)
-          CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape): _cancel,
-            },
-            child: CcTextField(
-              controller: _controller,
-              focusNode: _focus,
-              autofocus: true,
-              size: CcTextFieldSize.sm,
-              textStyle: titleStyle,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _commit(),
-            ),
-          )
-        else
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  widget.name,
-                  style: titleStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              CcIconButton(
-                icon: AppIcons.pencil,
-                tooltip: l10n.rename,
-                size: CcButtonSize.sm,
-                focusNode: _pencilFocus,
-                onPressed: _start,
-              ),
-            ],
-          ),
-        const SizedBox(height: 8),
-        Text(
-          widget.subtitle,
-          style: CcTypography.body.copyWith(
-            color: tokens.textTertiary,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
 }

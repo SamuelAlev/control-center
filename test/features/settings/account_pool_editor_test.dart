@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 const _scope = AccountPoolScope(lane: 'claude-code');
-const _agentScope = AccountPoolScope(lane: 'claude-code', agentId: 'agent-1');
 
 List<AccountPoolCandidate> _candidates([int n = 3]) => [
   for (var i = 0; i < n; i++)
@@ -32,23 +31,17 @@ Widget _wrap(Widget child) => CcTheme(
 List<Override> _overrides({
   required AccountPoolScope scope,
   required AccountPool pool,
-  AccountPool? inherited,
-}) => [
-  accountPoolProvider(
-    scope,
-  ).overrideWith((ref) async => (pool: pool, inherited: inherited)),
-];
+}) => [accountPoolProvider(scope).overrideWith((ref) async => pool)];
 
 Future<void> _pump(
   WidgetTester tester, {
   AccountPoolScope scope = _scope,
   AccountPool pool = const AccountPool(),
-  AccountPool? inherited,
   List<AccountPoolCandidate>? candidates,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: _overrides(scope: scope, pool: pool, inherited: inherited),
+      overrides: _overrides(scope: scope, pool: pool),
       child: _wrap(
         AccountPoolEditor(
           scope: scope,
@@ -102,7 +95,6 @@ void main() {
       final l10n = await appLocalizationsDelegate.load(const Locale('en'));
       await _pump(
         tester,
-        scope: _agentScope,
         pool: const AccountPool(accountIds: ['gone']),
         candidates: _candidates(1),
       );
@@ -143,24 +135,6 @@ void main() {
       expect(find.text('1'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
     });
-
-    testWidgets('an agent scope shows what it inherits, not everything', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        scope: _agentScope,
-        inherited: const AccountPool(
-          accountIds: ['c2'],
-          strategy: AccountRotationStrategy.serial,
-        ),
-      );
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-      expect(find.text(l10n.accountPoolInheriting), findsOneWidget);
-      // Only the inherited one carries a position; the rest are detached.
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('2'), findsNothing);
-    });
   });
 
   group('configured', () {
@@ -186,26 +160,6 @@ void main() {
       );
       expect(find.text(l10n.accountPoolSerialHint), findsOneWidget);
       expect(find.text(l10n.accountPoolRoundRobinHint), findsNothing);
-    });
-
-    testWidgets('an agent override offers a reset to the workspace', (
-      tester,
-    ) async {
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-      await _pump(
-        tester,
-        scope: _agentScope,
-        pool: const AccountPool(accountIds: ['c0']),
-        inherited: const AccountPool(accountIds: ['c0', 'c1']),
-      );
-      expect(find.text(l10n.accountPoolResetToWorkspace), findsOneWidget);
-    });
-
-    testWidgets('a workspace scope has no reset affordance', (tester) async {
-      // There is nothing above a workspace to fall back to.
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-      await _pump(tester, pool: const AccountPool(accountIds: ['c0']));
-      expect(find.text(l10n.accountPoolResetToWorkspace), findsNothing);
     });
   });
 

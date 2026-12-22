@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
@@ -6,13 +7,14 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dar
 /// it is, when it is due, and where it stands. Not the payload: that is the
 /// agent's data.
 class WakeView {
-  /// Creates a view. Throws [ArgumentError] for an empty id or target.
+  /// Creates a view. Throws [ArgumentError] for an empty id, workspace or
+  /// conversation.
   WakeView({
     required this.id,
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
+    this.runRole = RunRole.agent,
     required this.reason,
     required this.origin,
     required this.headline,
@@ -25,10 +27,10 @@ class WakeView {
     DateTime? expiresAt,
     this.requestedByUserId,
     this.attempt = 0,
-    this.sourceAgentId,
+    this.sourceAddress,
     this.goalId,
     this.ruleId,
-    this.askId,
+    this.messageId,
   }) : notBefore = notBefore.toUtc(),
        createdAt = createdAt.toUtc(),
        expiresAt = expiresAt?.toUtc() {
@@ -36,7 +38,6 @@ class WakeView {
       ('id', id),
       ('workspaceId', workspaceId),
       ('conversationId', conversationId),
-      ('agentId', agentId),
     ]) {
       if (value.isEmpty) {
         throw ArgumentError.value(value, name, 'must not be empty');
@@ -56,13 +57,14 @@ class WakeView {
   /// The conversation.
   final String conversationId;
 
-  /// The agent it wakes.
-  final String agentId;
+  /// The run it starts in [conversationId]: the conversation's agent's, or a
+  /// checker's.
+  final RunRole runRole;
 
   /// Why.
   final WakeReason reason;
 
-  /// The label its first line carries (`your-note`, `peer-message`, …).
+  /// The label its first line carries (`your-note`, `agent-message`, …).
   final String origin;
 
   /// Its first line's text, written by the server from typed fields.
@@ -97,9 +99,10 @@ class WakeView {
   /// open to anyone who sees it.
   final bool canRelease;
 
-  /// The agent whose message, reply or finished work raised it, when one did
-  /// (a client shows its name: "Reply from Ada").
-  final String? sourceAgentId;
+  /// How the woken agent addresses the conversation whose agent's message,
+  /// answer or report raised it, when one did: `parent` or a child's title
+  /// (a client shows it: "Answer from Scout the API").
+  final String? sourceAddress;
 
   /// The goal it continues or verifies, when it belongs to one.
   final String? goalId;
@@ -107,8 +110,8 @@ class WakeView {
   /// The schedule or watch that fired it, when a rule did.
   final String? ruleId;
 
-  /// The question to another agent it answers or delivers, when it does.
-  final String? askId;
+  /// The agent message it delivers, when it does.
+  final String? messageId;
 
   @override
   bool operator ==(Object other) =>
@@ -118,7 +121,7 @@ class WakeView {
           workspaceId == other.workspaceId &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
-          agentId == other.agentId &&
+          runRole == other.runRole &&
           reason == other.reason &&
           origin == other.origin &&
           headline == other.headline &&
@@ -131,10 +134,10 @@ class WakeView {
           requestedByUserId == other.requestedByUserId &&
           attempt == other.attempt &&
           canRelease == other.canRelease &&
-          sourceAgentId == other.sourceAgentId &&
+          sourceAddress == other.sourceAddress &&
           goalId == other.goalId &&
           ruleId == other.ruleId &&
-          askId == other.askId;
+          messageId == other.messageId;
 
   @override
   int get hashCode => Object.hashAll([
@@ -142,7 +145,7 @@ class WakeView {
     workspaceId,
     spaceId,
     conversationId,
-    agentId,
+    runRole,
     reason,
     origin,
     headline,
@@ -155,10 +158,10 @@ class WakeView {
     requestedByUserId,
     attempt,
     canRelease,
-    sourceAgentId,
+    sourceAddress,
     goalId,
     ruleId,
-    askId,
+    messageId,
   ]);
 }
 

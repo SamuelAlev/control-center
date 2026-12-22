@@ -529,12 +529,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reassign => 'Tugaskan semula';
 
   @override
-  String get noAgents => 'Tiada ejen';
-
-  @override
-  String get noAgentsDescription => 'Tugaskan ejen dari ruang kerja ini.';
-
-  @override
   String get statusOpen => 'Terbuka';
 
   @override
@@ -962,9 +956,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mobilePermissions => 'Keizinan dan audit';
 
   @override
-  String get mobilePlans => 'Rancangan';
-
-  @override
   String get mobileGoals => 'Matlamat dipantau';
 
   @override
@@ -1119,9 +1110,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'Ditugaskan';
 
   @override
-  String get mobileTicketAgentsLoadFailed => 'Tidak dapat memuatkan ejen';
-
-  @override
   String get mobileTicketSearch => 'Cari tiket';
 
   @override
@@ -1182,16 +1170,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get permissionWorkspaceScope => 'Ruang kerja';
 
   @override
-  String get permissionAgentScope => 'Ejen';
-
-  @override
   String get permissionSpaceScope => 'Ruang';
-
-  @override
-  String get permissionAgentContext => 'Ejen yang bertindak dalam ruang ini';
-
-  @override
-  String get permissionNoAgentContext => 'Tiada ejen dipilih';
 
   @override
   String get permissionTargetsFailed => 'Tidak dapat memuatkan sasaran skop';
@@ -1269,10 +1248,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'Berkuat kuasa pada skop ini tanpa argumen tindakan. Keizinan bersyarat di bawah hanya terpakai pada permintaan yang sepadan; pelayan membuat keputusan akhir.';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'Tiada ejen dipilih. Peraturan khusus ejen tidak dipaparkan sehingga anda memilih satu di atas.';
 
   @override
   String get permissionScopedGrants => 'Peraturan pada skop ini';
@@ -1417,29 +1392,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get permissionAuditFailed => 'Tidak dapat memuatkan sejarah kebenaran';
 
   @override
-  String get mobilePlansLoadFailed => 'Tidak dapat memuatkan rancangan';
-
-  @override
-  String get mobilePlansEmpty => 'Belum ada rancangan';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'Rancangan yang dihantar oleh ejen akan muncul di sini untuk disemak.';
-
-  @override
-  String get mobilePlanTitle => 'Rancang';
-
-  @override
   String get mobilePlanMissing =>
       'Rancangan ini tidak lagi tersedia dalam ruang kerja ini.';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count langkah';
-  }
-
-  @override
-  String get mobilePlanDraft => 'Draf';
 
   @override
   String get mobilePlanProposed => 'Menunggu semakan';
@@ -1452,26 +1406,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'Diganti';
-
-  @override
-  String get mobilePlanExecuting => 'Melaksanakan';
-
-  @override
-  String get mobilePlanSynthesizing => 'Mensintesis';
-
-  @override
-  String get mobilePlanCompleted => 'Selesai';
-
-  @override
-  String get mobilePlanFailed => 'Gagal';
-
-  @override
-  String get mobilePlanCancelled => 'Dibatalkan';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return 'Semakan $revision';
-  }
 
   @override
   String get mobilePlanSteps => 'Langkah';
@@ -1488,72 +1422,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'Anggaran sehingga $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => 'Pilih';
-
-  @override
-  String get mobilePlanSelected => 'Dipilih';
-
-  @override
-  String get mobilePlanEstimate => 'Anggarkan kos';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'Anggarkan kos rancangan sebelum meluluskan pelaksanaan.';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'Anggaran kos: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'tidak tersedia';
-
-  @override
-  String get mobilePlanNoHardCap => 'tiada had tetap';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'Anggaran melebihi belanjawan yang ditetapkan. Semak sebelum meluluskan.';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'Anggaran ini meliputi seluruh rancangan; langkah yang dipilih mungkin lebih murah.';
-
-  @override
-  String get mobilePlanConfirmAll => 'Mulakan seluruh rancangan?';
-
-  @override
-  String get mobilePlanConfirmSelected => 'Mulakan langkah yang dipilih?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'Kelulusan akan memulakan pelaksanaan dan mungkin dikenakan bayaran. Anggaran kos tertinggi: $cost. Had belanjawan: $cap.';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'Luluskan semua dan jalankan';
-
-  @override
-  String get mobilePlanApproveSelected => 'Luluskan pilihan dan jalankan';
-
-  @override
-  String get mobilePlanWiden => 'Luluskan langkah tambahan';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'Benarkan $count langkah lagi untuk dilaksanakan? Bayaran mungkin dikenakan. Had kos pelaksanaan sedia ada: $cap.';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'Rancangan berubah semasa semakan. Buka semula semakan terkini dan anggarkan kos sekali lagi.';
-
-  @override
   String get mobilePlanReject => 'Tolak rancangan';
 
   @override
@@ -1561,28 +1429,14 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tolak rancangan ini? Rancangan tidak akan dilaksanakan.';
 
   @override
-  String get mobilePlanStop => 'Hentikan pelaksanaan';
+  String get mobilePlanApproveAndRun => 'Luluskan dan jalankan';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'Hentikan pelaksanaan rancangan ini? Kerja yang sudah selesai tidak akan dibatalkan.';
+  String get mobilePlanApproveConfirmTitle => 'Luluskan rancangan ini?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'Larian pelaksanaan: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'Kelulusan diterima. Menunggu rekod pelaksanaan…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '$completed daripada $total langkah pelaksanaan selesai';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'Buka perbualan';
+  String get mobilePlanApproveConfirm =>
+      'Ejen perbualan ini mula melaksanakannya sekarang. Larian itu boleh dikenakan caj.';
 
   @override
   String get mobileGoalsTitle => 'Matlamat dipantau';
@@ -1665,18 +1519,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'Cipta ruang sebelum memulakan matlamat.';
-
-  @override
-  String get mobileGoalChooseAgent => 'Jalankan dengan ejen';
-
-  @override
-  String get mobileGoalNoAgents =>
-      'Tambah ejen aktif sebelum memulakan matlamat.';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '$name dipilih';
-  }
 
   @override
   String get mobileGoalObjectiveHint =>
@@ -1863,9 +1705,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mobileSpacesName => 'Nama ruang';
 
   @override
-  String get mobileSpacesAgents => 'Ejen';
-
-  @override
   String get mobileSpacesMembers => 'Orang';
 
   @override
@@ -1887,16 +1726,32 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mobileSpacesMode => 'Modus';
 
   @override
-  String get mobileSpacesModeChat => 'Sembang';
+  String get modeAgent => 'Ejen';
 
   @override
-  String get mobileSpacesModeReview => 'Semak (baca sahaja)';
+  String get modeReview => 'Semak';
 
   @override
-  String get mobileSpacesModePlan => 'Rancang (baca sahaja)';
+  String get modePlan => 'Rancang';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'Orkestrakan';
+  String get modeOrchestrate => 'Orkestrakan';
+
+  @override
+  String get modeAgentDescription =>
+      'Mengerjakan tugas itu sendiri: membaca, menyunting fail dan menjalankan arahan.';
+
+  @override
+  String get modePlanDescription =>
+      'Membaca dan mencadangkan rancangan untuk anda luluskan. Tidak mengubah apa-apa sehingga anda berbuat demikian.';
+
+  @override
+  String get modeReviewDescription =>
+      'Menyemak kerja dan melaporkan penemuan. Tidak mengubah apa-apa.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Menyerahkan kerja kepada perbualan anak dan menyeliakannya. Ia tidak boleh menyunting fail atau menjalankan arahan sendiri.';
 
   @override
   String get mobileSpacesAutonomy => 'Penggantian autonomi';
@@ -1950,9 +1805,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'Ejen sedang berjalan';
-
-  @override
-  String get mobileSpacesNoAgents => 'Tiada ejen dalam ruang kerja ini';
 
   @override
   String get mobileSpacesNoMembers => 'Tiada ahli ruang kerja lain';
@@ -2154,9 +2006,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get progressContext => 'Konteks dan had';
 
   @override
-  String get progressNoAgent => 'Tiada ejen untuk diperiksa';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window token';
   }
@@ -2175,11 +2024,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '$percent% daripada tetingkap konteks';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'Had bulanan ejen yang ditetapkan: $amount';
   }
 
   @override
@@ -2211,7 +2055,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get progressContextDeferred => 'Alat tertunda';
 
   @override
-  String get progressContextSubagents => 'Subejen';
+  String get progressContextSubagents => 'Perbualan anak';
 
   @override
   String get progressContextRunner => 'Pelaksana luaran';
@@ -2278,6 +2122,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'Buka rancangan';
+
+  @override
+  String get progressHidePlan => 'Sembunyikan rancangan';
 
   @override
   String progressOpenDiff(String label) {
@@ -2543,7 +2390,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Larian berhenti kerana akaunnya tidak lagi disahkan. Log masuk semula, kemudian cuba semula giliran ini.';
+      'Larian berhenti kerana tiada akaun Claude Code yang log masuk, atau log masuknya tidak lagi berfungsi. Log masuk di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2551,7 +2398,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Larian berhenti kerana kelayakan penyedianya tidak lagi berfungsi. Sambung semula dalam Tetapan → Penyedia, kemudian cuba semula giliran ini.';
+      'Larian berhenti kerana kredensial penyedia modelnya tidak lagi berfungsi. Sambung semula di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.';
 
   @override
   String get permissionHostExecution => 'Jalankan arahan pada hos';
@@ -2934,13 +2781,14 @@ class AppLocalizationsMs extends AppLocalizations {
   String get wakeKindAttempts => 'Penghantaran gagal tiga kali.';
 
   @override
-  String get wakeKindAgentDeleted => 'Ejen itu tidak wujud lagi.';
+  String get wakeKindAgentDeleted => 'Perbualan itu tidak wujud lagi.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Ejen itu telah bersara.';
+  String get wakeKindAgentNotDispatchable =>
+      'Perbualan anak itu telah ditutup.';
 
   @override
-  String get wakeKindAgentPaused => 'Ejen itu dijeda.';
+  String get wakeKindConversationArchived => 'Perbualan ini telah diarkibkan.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3042,7 +2890,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'Ejen ini sudah mempunyai matlamat yang aktif.';
+      'Perbualan ini sudah mempunyai matlamat yang aktif.';
 
   @override
   String get goalRefusalNotInReview =>
@@ -3072,17 +2920,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kontrak matlamat tidak dapat dibaca.';
 
   @override
-  String get goalRefusalCheckerUnknown => 'Tiada ejen dengan nama itu.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Lebih daripada satu ejen mempunyai nama itu.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Penyemak mesti ejen yang lain daripada ejen yang membuat kerja.';
-
-  @override
   String get goalRefusalCommandInvalid => 'Matlamat ini tidak dapat dibaca:';
 
   @override
@@ -3107,7 +2944,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'Perbualan atau ejen ini sudah mempunyai seberapa banyak jadual yang dibenarkan.';
+      'Perbualan ini sudah mempunyai seberapa banyak jadual yang dibenarkan.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'Masa itu tidak dapat dibaca.';
@@ -3382,10 +3219,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf =>
-      'Disahkan oleh dirinya sendiri (tiada penyemak berasingan)';
-
-  @override
   String get goalClosedByPerson =>
       'Ditutup oleh seseorang tanpa semakan yang lulus';
 
@@ -3584,11 +3417,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get scheduleStatusEnded => 'Tamat';
 
   @override
-  String scheduleWakes(String agent) {
-    return 'Membangunkan $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'Larian seterusnya $time';
   }
@@ -3754,23 +3582,30 @@ class AppLocalizationsMs extends AppLocalizations {
   String get wakeOriginImprovementReview => 'Kajian penambahbaikan';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Balasan daripada $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Balasan daripada perbualan induk',
+      'other': 'Balasan daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Mesej daripada $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Mesej daripada perbualan induk',
+      'other': 'Mesej daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Kerja selesai daripada $agent';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return 'Untuk $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Kerja selesai daripada perbualan induk',
+      'other': 'Kerja selesai daripada $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3967,10 +3802,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kajian penambahbaikan perbualan ini sudah menunggu untuk dijalankan.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Ejen itu bukan ejen dalam ruang kerja ini.';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'Mesej yang ditahan di had penggunaan tidak boleh dihantar secara manual. Ia menunggu larian yang dijeda disambung.';
 
@@ -4003,43 +3834,84 @@ class AppLocalizationsMs extends AppLocalizations {
       'Ditahan oleh pelayan. Anda boleh membuangnya.';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Membangunkan penyemak untuk $countString item menunggu',
+      'unnamed':
+          'Membangunkan ejen perbualan ini untuk $countString item menunggu',
+      'other': 'Membangunkan $agent untuk $countString item menunggu',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Membangunkan penyemak',
+      'unnamed': 'Membangunkan ejen perbualan ini',
+      'other': 'Membangunkan $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Membangunkan $agent untuk $countString item menunggu',
-      one: 'Membangunkan $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Panggilan bangun untuk penyemak terlepas semasa pelayan tidak aktif.',
+      'unnamed':
+          'Panggilan bangun untuk ejen perbualan ini terlepas semasa pelayan tidak aktif.',
+      'other':
+          'Panggilan bangun untuk $agent terlepas semasa pelayan tidak aktif.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return 'Panggilan bangun untuk $agent terlepas semasa pelayan tidak aktif.';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Panggilan bangun untuk penyemak tidak dihantar.',
+      'unnamed': 'Panggilan bangun untuk ejen perbualan ini tidak dihantar.',
+      'other': 'Panggilan bangun untuk $agent tidak dihantar.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return 'Panggilan bangun untuk $agent tidak dihantar.';
+  String get wakeForChecker => 'Untuk penyemak';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Jadual ditetapkan untuk ejen perbualan ini.',
+      'other': 'Jadual ditetapkan untuk $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return 'Jadual ditetapkan untuk $agent.';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Jadual untuk ejen perbualan ini telah tamat.',
+      'other': 'Jadual untuk $agent telah tamat.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return 'Jadual $agent telah tamat.';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return 'Nota jadual daripada $agent:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Ejen perbualan ini meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:',
+      'other':
+          '$agent meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4092,8 +3964,111 @@ class AppLocalizationsMs extends AppLocalizations {
       'Anda memerlukan akses tulis kepada repositori ruang ini untuk mengarahkan larian yang bertindak untuk orang lain.';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name menjeda jadual untuk $agent.';
+  String get refusalPlanAlreadyDecided =>
+      'Rancangan ini sudah diluluskan, ditolak atau digantikan.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Hanya perbualan anak boleh dihentikan atau ditutup dengan cara ini.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Perbualan anak itu sudah ditutup dan tidak menerima mesej lagi.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Perbualan anak tidak boleh digunakan di sini. Pilih perbualan induknya.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Mod perbualan anak tidak boleh diubah.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Perbualan anak diarkibkan bersama perbualan induknya. Tutupnya sebaliknya.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Perbualan anak tidak boleh dicabangkan. Cabangkan perbualan utamanya sebaliknya.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Perbualan ini dan perbualan anaknya telah menghantar seberapa banyak mesej yang dibenarkan dalam satu giliran. Cuba lagi selepas giliran seterusnya perbualan utama bermula.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Perbualan ini dan perbualan anaknya sedang sibuk. Cuba lagi sebentar.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Perbualan ini sudah mempunyai seberapa banyak perbualan anak yang boleh ditampungnya. Tutup satu dahulu.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Perbualan anak lain di sini sudah mempunyai tajuk itu.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Tajuk perbualan anak mesti 1 hingga 80 aksara dan tidak boleh menjadi parent, all atau you.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Ruang kerja ini tidak lagi boleh menjalankan model itu. Pilih model lain dan cuba lagi.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Model lalai ruang kerja tidak boleh dijalankan pada pelayan ini. Pilih model untuk perbualan ini, atau tukar lalai dalam Tetapan → Ruang kerja → Model pada aplikasi desktop atau web.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Ruang kerja ini tidak boleh menjalankan model penyemak itu. Pilih penyemak lain.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Hanya orang yang diwakili ejen ini, atau pentadbir ruang kerja, boleh menjawab permintaan ini.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Jenis tindakan ini sentiasa bertanya. Peraturan tidak boleh membenarkannya.';
+
+  @override
+  String get refusalStorageBusy =>
+      'Pangkalan data pelayan sedang sibuk. Cuba lagi sebentar nanti.';
+
+  @override
+  String get refusalStorageFull =>
+      'Cakera pelayan sudah penuh, jadi tiada apa boleh disimpan. Pemilik pelayan perlu mengosongkan sedikit ruang.';
+
+  @override
+  String get refusalStorageDamaged =>
+      'Data ruang kerja ini rosak. Pemilik pelayan perlu memulihkannya daripada sandaran.';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'Ruang kerja ini baca sahaja sehingga pemilik pelayan memulihkannya daripada sandaran, jadi perubahan tidak boleh disimpan.';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'Data ini ditulis oleh versi pelayan yang lebih baharu. Kemas kini pelayan, kemudian cuba lagi.';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'Pelayan menemui fail pangkalan data yang tidak ditulisnya. Pemilik pelayan perlu menyemak folder data pelayan.';
+
+  @override
+  String get refusalWorkspaceDeleted => 'Ruang kerja ini telah dipadam.';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'Permintaan ini masih diproses. Tunggu sehingga selesai, kemudian semak hasilnya.';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name menjeda jadual untuk ejen perbualan ini.',
+      'other': '$name menjeda jadual untuk $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4101,4 +4076,215 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'Menunggu jawapan anda';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'Tidak dapat memuatkan orang dalam ruang kerja';
+
+  @override
+  String get mobileTicketNoAssignees =>
+      'Tiada sesiapa dalam ruang kerja ini untuk ditugaskan';
+
+  @override
+  String get mobileTicketUnassign => 'Nyahtugaskan';
+
+  @override
+  String get ticketStartWithAi => 'Mula dengan AI';
+
+  @override
+  String get ticketOpenAiConversation => 'Buka perbualan AI';
+
+  @override
+  String get ticketStartNoModel =>
+      'Tiada model untuk memulakan. Tetapkan model lalai ruang kerja dalam aplikasi desktop dahulu.';
+
+  @override
+  String get ticketStartClosed => 'Tiket ini telah ditutup.';
+
+  @override
+  String get ticketStartNoSpace => 'Tiket ini tiada ruang untuk bekerja.';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'Perbualan sudah sedang mengerjakan tiket ini.';
+
+  @override
+  String get runSettingsTitle => 'Model';
+
+  @override
+  String get runSettingsModelsFailed => 'Tidak dapat memuatkan model';
+
+  @override
+  String get runSettingsNoModels =>
+      'Tiada model tersedia. Sambungkan pembekal dalam aplikasi desktop.';
+
+  @override
+  String get runSettingsEffort => 'Usaha';
+
+  @override
+  String get runSettingsEffortDefault => 'Lalai';
+
+  @override
+  String get runSettingsWorkspaceDefault => 'Guna lalai ruang kerja';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'Tiada lalai ruang kerja ditetapkan';
+
+  @override
+  String get runSettingsPickModel => 'Pilih model';
+
+  @override
+  String get runSettingsProviderSignIn => 'Log masuk ke penyedia';
+
+  @override
+  String get runSettingsProviderMissing => 'Tiada model tersedia';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Tiada model boleh dijalankan dalam ruang kerja ini lagi. Log masuk ke penyedia model dalam Tetapan → Pelayan → Penyedia model pada aplikasi desktop atau web untuk berbual dengan ejen.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Tiada model boleh dijalankan dalam ruang kerja ini lagi. Minta pemilik pelayan log masuk ke penyedia model supaya anda boleh berbual dengan ejen.';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Senarai model yang boleh dijalankan ruang kerja ini tidak dapat dibaca. Anda masih boleh menghantar mesej.';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Penyedia model tidak dapat dibaca sebentar tadi, jadi tiada model boleh disenaraikan. Cuba lagi.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Tidak dapat membaca model bagi $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Model: $model. Tukar model';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'lalai';
+
+  @override
+  String get agentAssistant => 'Pembantu';
+
+  @override
+  String get agentMessageKindQuestion => 'Soalan';
+
+  @override
+  String get agentMessageKindAnswer => 'Jawapan';
+
+  @override
+  String get agentMessageKindProgress => 'Kemajuan';
+
+  @override
+  String get agentMessageKindReport => 'Laporan';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Mesej daripada $from kepada $to';
+  }
+
+  @override
+  String get agentMessageShowMore => 'Tunjuk lagi';
+
+  @override
+  String get agentMessageShowLess => 'Tunjuk kurang';
+
+  @override
+  String get progressSubAgentIdle => 'Terlengah';
+
+  @override
+  String get progressSubAgentStopped => 'Dihentikan';
+
+  @override
+  String get progressSubAgentReadOnly => 'Baca sahaja';
+
+  @override
+  String get progressStopSubAgent => 'Henti';
+
+  @override
+  String get progressChildConversations => 'Perbualan anak';
+
+  @override
+  String get progressNoChildConversations =>
+      'Ejen perbualan ini belum memulakan sebarang perbualan anak';
+
+  @override
+  String get progressChildQueued => 'Dalam barisan';
+
+  @override
+  String progressOpenChild(String title) {
+    return 'Buka $title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return 'Henti $title?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'Larian langsungnya akan berhenti. Perbualan anak kekal terbuka, dan ia berjalan semula apabila anda menulis di dalamnya.';
+
+  @override
+  String get progressCloseChild => 'Tutup';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return 'Tutup $title?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'Larian langsungnya akan berhenti dan panggilan bangun yang tertunda dibatalkan. Perbualan induknya tidak lagi boleh menulis kepadanya; menulis di dalamnya sendiri akan membukanya semula.';
+
+  @override
+  String get progressRunChecker => 'Penyemak';
+
+  @override
+  String get progressRunSubagent => 'Subejen';
+
+  @override
+  String get goalCheckerDefault => 'Penyemak lalai';
+
+  @override
+  String get goalCheckerDefaultDetail => 'Penyemak ruang, atau model perbualan';
+
+  @override
+  String goalCheckerModel(String model) {
+    return 'Diperiksa oleh $model';
+  }
+
+  @override
+  String get workModel => 'Model';
+
+  @override
+  String get workModelConversation => 'Model perbualan';
+
+  @override
+  String get workModelConversationDetail =>
+      'Apa yang dijalankan oleh perbualan, atau lalai ruang kerja';
+
+  @override
+  String get refusalConversationArchived =>
+      'Perbualan ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Ruang ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.';
+
+  @override
+  String get childStateHeld => 'Ditahan';
+
+  @override
+  String get childStateWaiting => 'Menunggu';
+
+  @override
+  String get workRunSettingsMissing =>
+      'Pilih model dahulu: perbualan ini tiada model dan ruang kerja tiada lalai.';
 }

@@ -75,7 +75,6 @@ class RpcWorkProductRepository {
     title: w['title'] as String? ?? 'Untitled',
     artifactType: WorkProductType.fromStorage(w['artifact_type'] as String?),
     ticketId: w['ticket_id'] as String?,
-    agentId: w['agent_id'] as String?,
     currentRevisionId: w['current_revision_id'] as String?,
     createdAt: _time(w['created_at']),
     updatedAt: _time(w['updated_at']),

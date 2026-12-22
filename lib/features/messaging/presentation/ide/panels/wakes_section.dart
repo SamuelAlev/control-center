@@ -7,8 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The conversation's waiting wakes and held steering messages, rendered in
-/// the IDE General sidebar alongside Goals and Peer asks. Hidden when nothing
-/// waits.
+/// the IDE General sidebar alongside Goals. Hidden when nothing waits.
 class WakesSection extends ConsumerWidget {
   /// Creates a [WakesSection].
   const WakesSection({

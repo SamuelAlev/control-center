@@ -1,6 +1,5 @@
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
@@ -21,6 +20,8 @@ import 'package:cc_infra/cc_infra.dart'
         HostExecutionGate,
         LateEnvironmentPort,
         MessagingService,
+        ModelAvailability,
+        RunActorResolver,
         RunToolActivity,
         SandboxManager,
         WakeQueueService,
@@ -28,7 +29,6 @@ import 'package:cc_infra/cc_infra.dart'
 import 'package:cc_mcp/cc_mcp.dart' show CompleteGoalTool, GoalStatusTool;
 import 'package:cc_persistence/cc_persistence.dart'
     show
-        DaoPeerAskRepository,
         DaoSpaceCheckerRepository,
         DaoTicketRepository,
         DaoWakeRuleRepository,
@@ -100,7 +100,9 @@ class ServerGoals {
     required WakeRepository wakes,
     required ServerRunQueues runQueues,
     required MessagingService messagingService,
-    required AgentRepository agents,
+    required RunActorResolver actors,
+    required ConversationRepository conversations,
+    required ModelAvailability modelAvailable,
     required AgentRunLogRepository runLogs,
     required DaoTicketRepository tickets,
     required McpToolRegistry mcpRegistry,
@@ -147,7 +149,6 @@ class ServerGoals {
             required workspaceId,
             required spaceId,
             required conversationId,
-            required agentId,
             required contract,
           }) =>
               GoalCheckRunner(
@@ -162,12 +163,13 @@ class ServerGoals {
                 workspaceId: workspaceId,
                 spaceId: spaceId,
                 conversationId: conversationId,
-                agentId: agentId,
                 contract: contract,
               ),
       fingerprintOf: progress.fingerprintOf,
       spaceCheckerOf: DaoSpaceCheckerRepository(workspaceDbs).checkerOf,
-      agents: agents,
+      // The goal's checker falls back to the conversation's own model.
+      mainSettingsOf: actors.settingsOf,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
     );
     final supervisor = GoalSupervisor(
@@ -177,18 +179,19 @@ class ServerGoals {
       owedWork: GoalOwedWork(
         wakes: wakes,
         rules: DaoWakeRuleRepository(workspaceDbs),
-        asks: DaoPeerAskRepository(workspaceDbs),
+        conversations: conversations,
         openDelegations: tickets.openDelegatedFrom,
       ),
-      agents: agents,
+      modelAvailable: modelAvailable,
       runLogs: runLogs,
       todos: _todos,
-      hasLiveRun: (workspaceId, conversationId, agentId) =>
+      hasLiveRun: (workspaceId, conversationId, role) =>
           ServerRunQueues.agentHasLiveRun(
             runLogs,
+            conversations,
             workspaceId,
             conversationId,
-            agentId,
+            role,
           ),
       eventBus: eventBus,
     );

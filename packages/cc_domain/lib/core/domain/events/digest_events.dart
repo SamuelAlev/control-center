@@ -40,7 +40,6 @@ class WaitingDigestItem {
     required this.summary,
     this.spaceId,
     this.conversationId,
-    this.agentId,
     this.expiresAt,
   }) {
     if (id.isEmpty) {
@@ -63,9 +62,6 @@ class WaitingDigestItem {
   /// The conversation it is in, when it has one.
   final String? conversationId;
 
-  /// The agent it concerns, when it has one.
-  final String? agentId;
-
   /// When a [WaitingDigestItemType.request] stops waiting (its approval is
   /// then denied, its question withdrawn); null for the other types.
   final DateTime? expiresAt;
@@ -79,19 +75,11 @@ class WaitingDigestItem {
           summary == other.summary &&
           spaceId == other.spaceId &&
           conversationId == other.conversationId &&
-          agentId == other.agentId &&
           expiresAt == other.expiresAt;
 
   @override
-  int get hashCode => Object.hash(
-    type,
-    id,
-    summary,
-    spaceId,
-    conversationId,
-    agentId,
-    expiresAt,
-  );
+  int get hashCode =>
+      Object.hash(type, id, summary, spaceId, conversationId, expiresAt);
 }
 
 /// The once-a-day digest of what waits for one person in one workspace:

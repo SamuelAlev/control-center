@@ -52,6 +52,10 @@ void main() {
       ..execute(
         'INSERT INTO invite_secure_routes (route_id, code_hash, workspace_id) '
         "VALUES ('route-1', 'hash-1', 'ws-1')",
+      )
+      ..execute(
+        'INSERT INTO jobs (id, workspace_id, kind, agent_id, conversation_id) '
+        "VALUES ('job-1', 'ws-1', 'agentRun', 'a-1', 'c-1')",
       );
   }
 
@@ -97,6 +101,23 @@ void main() {
               .getSingle())
           .read<String>('value'),
       'install-1',
+    );
+    // Schema 16: a job names the conversation it runs for, not an agent.
+    expect(
+      await db
+          .customSelect("SELECT conversation_id FROM jobs WHERE id = 'job-1'")
+          .map((row) => row.read<String>('conversation_id'))
+          .get(),
+      ['c-1'],
+    );
+    expect(
+      await db
+          .customSelect(
+            "SELECT name FROM pragma_table_info('jobs') "
+            "WHERE name = 'agent_id'",
+          )
+          .get(),
+      isEmpty,
     );
   });
 

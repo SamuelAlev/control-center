@@ -61,6 +61,7 @@ mixin _HarnessConnectionFlow on ConsumerState<HarnessConnectionCard> {
       _secret.clear();
       if (!_authorized) return;
       ref.invalidate(remoteHarnessProvidersProvider);
+      refreshPhoneRunModels(ref);
     } on Object {
       if (mounted) {
         setState(
@@ -96,6 +97,7 @@ mixin _HarnessConnectionFlow on ConsumerState<HarnessConnectionCard> {
       if (!mounted || !_authorized || widget.info.id != providerId) return;
       setState(() => _confirmRemovalId = null);
       ref.invalidate(remoteHarnessProvidersProvider);
+      refreshPhoneRunModels(ref);
     } on Object {
       if (mounted) {
         setState(
@@ -176,6 +178,7 @@ mixin _HarnessConnectionFlow on ConsumerState<HarnessConnectionCard> {
           _deadline = null;
         });
         ref.invalidate(remoteHarnessProvidersProvider);
+        refreshPhoneRunModels(ref);
       } else if (result.state == HarnessOAuthState.error) {
         _timer?.cancel();
         _code.clear();
@@ -226,6 +229,7 @@ mixin _HarnessConnectionFlow on ConsumerState<HarnessConnectionCard> {
         _deadline = null;
       });
       ref.invalidate(remoteHarnessProvidersProvider);
+      refreshPhoneRunModels(ref);
     } on Object {
       if (mounted) {
         setState(

@@ -168,7 +168,6 @@ class CodeExecutionRequest {
     required this.readOnly,
     required this.past,
     this.conversationId,
-    this.agentId,
     this.spaceId,
     this.timeoutMs,
     this.maxOutputTokens,
@@ -232,9 +231,6 @@ class CodeExecutionRequest {
   /// The conversation, when the run has one. `store()` needs it.
   final String? conversationId;
 
-  /// The agent, when the run has one. `store()` needs it.
-  final String? agentId;
-
   /// The space, when the run has one.
   final String? spaceId;
 
@@ -248,10 +244,10 @@ class CodeExecutionRequest {
   final Map<String, String> namespaceDescriptions;
 
   /// Whether the script may use the store. False gives it none, as a run
-  /// without a conversation or agent has none (`load()` returns nothing,
-  /// `store()` throws, the result says so), while the record still names the
-  /// conversation and agent: a subagent runs as its parent's agent, and its
-  /// scripts must not read or overwrite what the parent's scripts keep.
+  /// without a conversation has none (`load()` returns nothing, `store()`
+  /// throws, the result says so), while the record still names the
+  /// conversation. The store belongs to the conversation: every agent of it
+  /// whose scripts may use the store reads and writes the same values.
   final bool storeEnabled;
 
   /// Stores the script's full output when it is over the model's budget, and
@@ -285,7 +281,6 @@ class CodeExecutionRequest {
     readOnly: readOnly,
     past: past,
     conversationId: conversationId,
-    agentId: agentId,
     spaceId: spaceId,
     timeoutMs: timeoutMs,
     maxOutputTokens: maxOutputTokens,

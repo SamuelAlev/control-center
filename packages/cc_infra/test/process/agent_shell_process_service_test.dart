@@ -5,6 +5,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/agent_shell_output.dart';
 import 'package:cc_domain/core/domain/entities/agent_shell_process.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_infra/src/process/agent_shell_file_output.dart';
 import 'package:cc_infra/src/process/agent_shell_process_service.dart';
 import 'package:test/test.dart';
@@ -120,8 +121,8 @@ void main() {
     final now = DateTime.utc(2026, 10, 9, 12);
     AgentRunLog run({String space = 's1', int pid = 100}) => AgentRunLog(
       id: 'run-1',
-      agentId: 'engineer',
       workspaceId: 'ws',
+      conversationId: 'c1',
       spaceId: space,
       startedAt: now.subtract(const Duration(hours: 2, minutes: 1)),
       status: RunStatus.running,
@@ -152,7 +153,7 @@ void main() {
       final p = found.single;
       expect(p.pid, 200);
       expect(p.origin, AgentShellOrigin.cli);
-      expect(p.agentId, 'engineer');
+      expect(p.conversationId, 'c1');
       expect(p.runId, 'run-1');
       expect(p.command, startsWith('cd repos/shop-ui && node vitest.mjs'));
       expect(
@@ -223,14 +224,16 @@ void main() {
         pid: 4242,
         workspaceId: 'ws',
         spaceId: 's1',
-        agentId: 'builder',
+        conversationId: 'c1',
+        runRole: RunRole.agent,
         command: 'pnpm build',
       );
       harness.register(
         pid: 4343,
         workspaceId: 'ws',
         spaceId: 's2',
-        agentId: 'builder',
+        conversationId: 'c1',
+        runRole: RunRole.agent,
         command: 'pnpm lint',
       );
       expect(harness.forSpace('ws', 's1').map((p) => p.command), [

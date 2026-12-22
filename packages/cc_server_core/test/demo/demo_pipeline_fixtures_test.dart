@@ -10,16 +10,7 @@ import 'package:test/test.dart';
 
 void main() {
   final pipelines = <String, PipelineDefinition>{
-    for (final def in builtInPipelineSeeds(
-      workspaceId: 'ws',
-      agentIds: const BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'architect',
-        engineer: 'engineer',
-        librarian: 'librarian',
-        ceo: 'ceo',
-      ),
-    ))
+    for (final def in builtInPipelineSeeds(workspaceId: 'ws'))
       def.pipelineId: def,
     kDemoReleaseChecksPipelineId: demoReleaseChecksPipeline('ws'),
   };
@@ -40,8 +31,11 @@ void main() {
     for (final run in runs) {
       final pipeline = pipelines[run.pipelineId];
       expect(pipeline, isNotNull, reason: run.pipelineId);
+      // Agent nodes are resources: never scheduled, so never a step run.
       final visible = pipeline!.steps
-          .where((s) => s.kind != StepKind.terminal)
+          .where(
+            (s) => s.kind != StepKind.terminal && s.kind != StepKind.resource,
+          )
           .map((s) => s.id)
           .toSet();
       final seeded = run.steps.map((s) => s.stepId).toSet();

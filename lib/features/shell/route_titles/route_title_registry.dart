@@ -46,12 +46,18 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
   '${spacesRoute(workspaceIdParam)}/:spaceId': (_, _, l10n) =>
       l10n.navConversations,
   documentsRoute(workspaceIdParam): (_, _, l10n) => l10n.documents,
-  documentsListRoute(workspaceIdParam, DocumentListFilter.mine):
-      (_, _, l10n) => l10n.documents,
-  documentsListRoute(workspaceIdParam, DocumentListFilter.shared):
-      (_, _, l10n) => l10n.documents,
-  documentsListRoute(workspaceIdParam, DocumentListFilter.trash):
-      (_, _, l10n) => l10n.documentsRecentlyDeleted,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.mine): (_, _, l10n) =>
+      l10n.documents,
+  documentsListRoute(
+    workspaceIdParam,
+    DocumentListFilter.shared,
+  ): (_, _, l10n) =>
+      l10n.documents,
+  documentsListRoute(
+    workspaceIdParam,
+    DocumentListFilter.trash,
+  ): (_, _, l10n) =>
+      l10n.documentsRecentlyDeleted,
   '${documentsRoute(workspaceIdParam)}/:documentId': (_, _, l10n) =>
       l10n.documents,
   ticketsRoute(workspaceIdParam): (_, _, l10n) => l10n.navTickets,
@@ -63,9 +69,6 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
   runPipelineRoute(workspaceIdParam): (_, _, l10n) => l10n.pipelinesRunPipeline,
   '${pipelinesRoute(workspaceIdParam)}/:runId': (_, _, l10n) =>
       l10n.pipelinesScreenTitle,
-  plansRoute(workspaceIdParam): (_, _, l10n) => l10n.plansTitle,
-  '${plansRoute(workspaceIdParam)}/:kind/:id': (_, _, l10n) =>
-      l10n.planStudioTitle,
   newsfeedRoute(workspaceIdParam): (_, _, l10n) => l10n.newsfeedLabel,
   '${newsfeedRoute(workspaceIdParam)}/article/:articleId': (_, _, l10n) =>
       l10n.newsfeedLabel,
@@ -84,6 +87,8 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
       l10n.codeExecutionsTitle,
   codeExecutionRoute(workspaceIdParam, codeExecutionIdParam): (_, _, l10n) =>
       l10n.codeExecutionsTitle,
+  runsRoute(workspaceIdParam): (_, _, l10n) => l10n.runsPageTitle,
+  runRoute(workspaceIdParam, runIdParam): (_, _, l10n) => l10n.runsPageTitle,
   // Settings page titles are DERIVED from `kSettingsNav`, the single source of
   // truth for the settings IA, so a renamed or moved page cannot leave a stale
   // tab title behind. Pipelines/memory keep their own entries below because
@@ -93,8 +98,7 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
   for (final entry in kSettingsNavItems)
     for (final detail in entry.detailRoutes)
       detail(workspaceIdParam): (_, _, l10n) => entry.label(l10n),
-  settingsPipelinesRoute(workspaceIdParam): (_, _, l10n) =>
-      l10n.pipelinesTitle,
+  settingsPipelinesRoute(workspaceIdParam): (_, _, l10n) => l10n.pipelinesTitle,
   '${settingsPipelinesRoute(workspaceIdParam)}/:pipelineId': (_, _, l10n) =>
       l10n.pipelinesTitle,
   userProfileRoute(workspaceIdParam, ':login'): _userProfileTitle,

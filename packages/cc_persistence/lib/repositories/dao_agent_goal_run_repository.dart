@@ -56,11 +56,13 @@ class DaoAgentGoalRunRepository implements AgentGoalRunRepository {
   }
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async {
-    final row = await _dao(workspaceId).getActiveForAgent(workspaceId, agentId);
+    final row = await _dao(
+      workspaceId,
+    ).getActiveForConversation(workspaceId, conversationId);
     return row == null ? null : _mapper.toDomain(row);
   }
 
@@ -122,7 +124,7 @@ class DaoAgentGoalRunRepository implements AgentGoalRunRepository {
           _violatesOneActiveGoal(error)) {
         throw GoalAlreadyActiveException(
           workspaceId: next.workspaceId,
-          agentId: next.agentId,
+          conversationId: next.conversationId,
         );
       }
       rethrow;
@@ -155,18 +157,19 @@ class DaoAgentGoalRunRepository implements AgentGoalRunRepository {
           _violatesOneActiveGoal(error)) {
         throw GoalAlreadyActiveException(
           workspaceId: goal.workspaceId,
-          agentId: goal.agentId,
+          conversationId: goal.conversationId,
         );
       }
       rethrow;
     }
   }
 
-  /// Whether [error] is the one-active-goal-per-agent index refusing a row.
+  /// Whether [error] is the one-active-goal-per-conversation index refusing a
+  /// row.
   static bool _violatesOneActiveGoal(Object error) {
     final cause = sqliteCauseOf(error);
     return cause != null &&
         cause.message.contains('UNIQUE constraint failed') &&
-        cause.message.contains('agent_goal_runs.agent_id');
+        cause.message.contains('agent_goal_runs.conversation_id');
   }
 }

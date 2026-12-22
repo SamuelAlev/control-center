@@ -57,16 +57,13 @@
   "ideAgentActivity": "Aktiviti ejen",
   "keybindingPushToTalk": "Tekan untuk bercakap",
   "agentPermissions": "Kebenaran ejen",
-  "agentPermissionsSettingsDescription": "Tentukan apa yang ejen boleh lakukan sendiri, mesti tanya dahulu, atau tidak boleh langsung — mengikut ruang kerja, ejen atau ruang.",
-  "agentPermissionsMatrixDescription": "Tetapkan keputusan untuk setiap jenis kesan. Peraturan berlapis: ruang mengatasi ejen, ejen mengatasi ruang kerja, ruang kerja mengatasi praset modus. Peraturan paling khusus menang.",
+  "agentPermissionsSettingsDescription": "Tentukan apa yang ejen boleh lakukan sendiri, apa yang mesti ditanya dahulu, atau apa yang tidak boleh sekali-kali dilakukan — mengikut ruang kerja atau ruang.",
+  "agentPermissionsMatrixDescription": "Tetapkan keputusan untuk setiap jenis kesan. Peraturan berlapis: ruang mengatasi ruang kerja, ruang kerja mengatasi praset modus. Peraturan paling khusus menang.",
   "guardrailLoading": "Memuatkan peraturan…",
   "guardrailRulesLoadFailed": "Tidak dapat memuatkan peraturan kebenaran.",
   "guardrailScopeWorkspace": "Ruang kerja",
-  "guardrailScopeAgent": "Ejen",
   "guardrailScopeSpace": "Ruang",
-  "guardrailSelectAgent": "Pilih ejen",
   "guardrailSelectSpace": "Pilih ruang",
-  "guardrailNoAgents": "Belum ada ejen dalam ruang kerja ini.",
   "guardrailNoSpaces": "Belum ada ruang dalam ruang kerja ini.",
   "guardrailClassFileDelete": "Padam fail",
   "guardrailClassFileWriteOutsideWorktree": "Tulis di luar worktree",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Tindakan",
   "guardrailProbeCommandLabel": "Perintah (pilihan)",
   "guardrailProbeCommandHint": "cth. git push origin main",
-  "guardrailProbeAgentLabel": "Ejen (pilihan)",
   "guardrailProbeSpaceLabel": "Ruang (pilihan)",
   "guardrailProbeNone": "Tiada",
   "guardrailProbeModeLabel": "Modus",
@@ -326,8 +322,6 @@
   "obsStatTokens": "token",
   "obsStatTools": "alat",
   "openAgentActivity": "Buka aktiviti",
-  "orgChart": "Carta organisasi",
-  "orgChartEmpty": "Belum ada ejen",
   "navCalendar": "Kalendar",
   "serverConnection": "Sambungan pelayan",
   "serverModeLocal": "Jalankan dalam apl ini",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Buka dalam editor yang mana?",
-  "ideNotInstalled": "Tidak dipasang",
   "openInIde": "Buka dalam {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Salin laluan relatif",
   "nameRequired": "Nama diperlukan",
   "import": "Import",
-  "noMatchingAgents": "Tiada ejen sepadan dengan penapis anda",
   "watchVideoOn": "Tonton video di {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Padam tiket",
+  "ticketStartNeedsSpace": "Tiada ruang untuk bekerja",
+  "ticketStartWithAi": "Mula dengan AI",
+  "ticketOpenConversation": "Buka perbualan",
+  "ticketStartNoModelTitle": "Tiada model lalai",
+  "ticketStartNoModelBody": "Memulakan tiket dengan AI menggunakan model lalai ruang kerja, dan tiada model ditetapkan. Pilih satu dalam Tetapan, kemudian mulakan semula.",
+  "ticketStartOpenModels": "Buka tetapan model",
   "deleteTicketConfirm": "Padam \"{title}\"? Ini tidak boleh dibuat asal.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Tamat masa (ms)",
   "nodeConfigRetryAttempts": "Percubaan semula",
   "nodeConfigContinueOnFail": "Teruskan jika langkah ini gagal",
-  "nodeConfigTeamId": "ID pasukan",
-  "nodeConfigDispatchMode": "Modus penghantaran",
   "nodeConfigOutputSchema": "Skema output (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema yang output langkah mesti penuhi",
   "diffLineDisplay": "Baris panjang dalam diff",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "polisi memori",
   "activityTargetFeed": "suapan",
   "activityTargetNote": "nota",
-  "activityTargetOrchestration": "orkestrasi",
   "activityTargetPipelineRun": "larian pipeline",
   "activityTargetPipelineTrigger": "pencetus pipeline",
   "activityTargetPlan": "rancangan",
-  "activityTargetPlaybook": "buku panduan",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "semakan",
   "activityTargetProcess": "proses",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Mengemas kini repositori terpaut",
   "activityUnlinkedRepo": "Menyahpaut repositori",
   "activityUpdatedActionItem": "Mengemas kini item tindakan",
+  "activityAdoptedFirstModelPick": "Memilih model yang kini menjadi lalai ruang kerja",
   "adRulesCount": "{count} peraturan iklan",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Penyesuai",
-  "adapterLabel": "Penyesuai",
   "adapters": "Penyesuai",
   "adaptersAutoDetected": "Pelari ejen yang dikesan secara automatik pada mesin ini. Pasang alat CLI yang hilang untuk mendayakan pelari tambahan.",
   "add": "Tambah",
   "addAComment": "Tambah komen",
   "addAReaction": "Tambah tindak balas",
   "addASuggestion": "Tambah cadangan",
-  "addAgents": "Tambah ejen",
   "addEmoji": "Tambah emoji",
   "addFeed": "Tambah suapan",
   "addressBarHint": "Masukkan URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Menambah…",
   "agent": "Ejen",
   "conversationCount": "{count, plural, =1{1 perbualan} other{{count} perbualan}}",
-  "agentCount": "{count, plural, =1{1 ejen} other{{count} ejen}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Laluan Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 sedang bekerja} other{{count} sedang bekerja}}",
+  "conversationShowChildren": "Tunjukkan perbualan anak",
+  "conversationHideChildren": "Sembunyikan perbualan anak",
+  "conversationTreeMenu": "Pilihan untuk {title}",
+  "childConversationOpenParent": "Buka {parent}",
+  "childConversationParent": "Perbualan induk",
+  "childConversationClose": "Tutup",
+  "childConversationTask": "Tugasan",
   "agentName": "Nama ejen",
-  "agentTitle": "Tajuk ejen",
-  "agentUpdated": "Ejen dikemas kini.",
   "agents": "Ejen",
-  "agentsMentionSection": "Ejen",
   "usersMentionSection": "Orang",
   "ticketsMentionSection": "Tiket",
   "pullRequestsMentionSection": "Pull request",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Mesyuarat",
   "aiReview": "Semakan AI",
   "all": "Semua",
-  "allAgentsAlreadyInSpace": "Semua ejen sudah ada dalam ruang ini.",
   "allCommits": "Semua commit",
   "allSources": "Semua sumber",
   "allow": "Benarkan",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Minta AI menyemak PR ini",
   "assignees": "Penerima tugasan",
   "attachImage": "Lampirkan imej",
-  "attachedAgents": "Ejen dilampirkan",
   "audioInput": "Input audio",
   "audioOutput": "Output audio",
   "authenticationToken": "Token pengesahan",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Menyemak…",
   "chooseAppFont": "Pilih fon apl",
   "chooseCodeFont": "Pilih fon kod",
-  "chooseRunner": "Pilih pelari ejen anda.",
   "clear": "Kosongkan",
   "clickToRetry": "Klik untuk cuba semula",
   "close": "Tutup",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Konfigurasikan identiti ejen, prompt, kemahiran dan lihat larian.",
   "configuredLabel": "Dikonfigurasikan.",
   "confirmedBy": "Disahkan oleh",
   "consensus": "Konsensus",
   "contentHint": "Apa yang patut diingat",
   "contentLabel": "Kandungan",
   "contentMarkdown": "Kandungan (Markdown)",
-  "contextWindowSize": "Saiz tetingkap konteks",
-  "modelContextChip": "Model · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Teruskan",
   "conversationMode": "Modus",
   "cookieRulesCount": "{count} peraturan kuki",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Cipta pull request",
   "createdByMe": "Dicipta oleh saya",
   "currentParticipants": "Peserta semasa",
-  "customSystemPrompt": "Prompt sistem tersuai untuk ejen ini...",
   "daysAgo": "{count, plural, =1{1 hari yang lalu} other{{count} hari yang lalu}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Nyahaktifkan",
   "delete": "Padam",
-  "deleteAgent": "Padam ejen",
-  "deleteAgentConfirm": "Padam \"{name}\"? Ini tidak boleh dibuat asal.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Padam ruang",
   "deleteConfirmName": "Padam \"{name}\"?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Pelari dikesan",
-  "detectingAdapters": "Mengesan penyesuai…",
   "detectingInputDevices": "Mengesan peranti input…",
   "detectionFailed": "Pengesanan gagal: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "e.g. control-center",
   "egPlatform": "e.g. Platform",
   "egSamuelAlev": "e.g. SamuelAlev",
-  "egSoftwareArchitect": "e.g. Software Architect",
   "egTheVerge": "e.g. The Verge",
-  "egTokenLimit": "e.g. 128000",
   "embeddingInstallFailed": "Pemasangan gagal: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Dayakan pemberitahuan",
   "enableSandboxing": "Dayakan kotak pasir",
   "enabled": "Didayakan",
-  "errorCreatingAgent": "Ralat mencipta ejen: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Ralat memadam ejen: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Ralat: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Gagal",
   "failedToLoad": "Gagal memuatkan",
-  "failedToLoadAgents": "Gagal memuatkan ejen: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Gagal memuatkan suapan: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Fail",
-  "filterAgents": "Tapis ejen...",
   "filterFilesHint": "Tapis fail…",
   "filterLists": "Senarai penapis",
   "filterSkillsPlaceholder": "Tapis kemahiran…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Jemput",
-  "inviteAgent": "Jemput ejen",
   "isolateAgentExecution": "asingkan pelaksanaan ejen.",
   "justNow": "Baru sahaja",
   "keepSandboxing": "Kekalkan kotak pasir",
   "keybindingAddRepository": "Tambah repositori",
   "keybindingCommandPalette": "Palet perintah",
   "keybindingFocusSearch": "Fokus carian",
-  "keybindingNewAgent": "Ejen baharu",
   "keybindingNewWorkspace": "Ruang kerja baharu",
   "keybindingNextArticle": "Artikel seterusnya",
   "keybindingNextSpace": "Ruang seterusnya",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Kurang",
   "letsPluginTools": "Mari pasangkan alat anda.",
   "level": "Tahap",
-  "loadingAgents": "Memuatkan ejen…",
   "loadingModels": "Memuatkan model…",
-  "loadingProviders": "Memuatkan penyedia…",
   "logLevel": "Tahap log",
   "logs": "Log",
   "low": "Rendah",
@@ -2222,10 +2150,71 @@
   "mcpServer": "Pelayan MCP",
   "medium": "Sederhana",
   "memoryDataHint": "Fakta dan polisi akan muncul di sini semasa ejen bekerja.",
-  "memoryLabel": "Memori",
   "merge": "Cantum",
   "merged": "Dicantum",
   "messagePlaceholder": "Mesej… (@ untuk sebut, / untuk perintah)",
+  "runSettingsDialogTitle": "Model dan usaha",
+  "runSettingsSearchHint": "Cari model",
+  "runSettingsUseDefault": "Guna lalai ruang kerja",
+  "runSettingsNoDefault": "Tiada lalai ruang kerja ditetapkan",
+  "runSettingsNoModels": "Tiada model tersedia. Sambungkan pembekal dalam Tetapan.",
+  "runSettingsEffort": "Usaha",
+  "runSettingsEffortSemantics": "Usaha untuk {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Pilih model",
+  "composerProviderSignInChip": "Log masuk ke penyedia",
+  "composerProviderMissingChip": "Tiada model tersedia",
+  "composerProviderNoticeOwner": "Tiada model boleh dijalankan dalam ruang kerja ini lagi. Log masuk ke penyedia model untuk berbual dengan ejen.",
+  "composerProviderNoticeMember": "Tiada model boleh dijalankan dalam ruang kerja ini lagi. Minta pemilik pelayan log masuk ke penyedia model supaya anda boleh berbual dengan ejen.",
+  "composerProviderNoticeAction": "Buka penyedia",
+  "composerProviderSendBlocked": "Tiada model boleh dijalankan dalam ruang kerja ini",
+  "composerModelsUnknownNotice": "Senarai model yang boleh dijalankan ruang kerja ini tidak dapat dibaca. Anda masih boleh menghantar mesej.",
+  "composerProviderCheckAgain": "Semak semula",
+  "runSettingsModelsUnreadable": "Penyedia model tidak dapat dibaca sebentar tadi, jadi tiada model boleh disenaraikan. Cuba lagi.",
+  "runSettingsLanesUnread": "Tidak dapat membaca model bagi {lanes}.",
+  "runSettingsChipSemantics": "Model: {model}. Tukar model dan usaha",
+  "runSettingsChipSemanticsEffort": "Model: {model}, usaha: {effort}. Tukar model dan usaha",
+  "runSettingsDefaultTooltip": "{label} (lalai ruang kerja)",
+  "refusalConversationArchived": "Perbualan ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.",
+  "refusalSpaceArchived": "Ruang ini diarkibkan. Nyaharkibkannya untuk memulakan semula ejennya.",
+  "runSettingsBecameWorkspaceDefault": "Model ini kini lalai ruang kerja. Tukarkannya dalam Tetapan → Ruang kerja → Model.",
+  "childStateHeld": "Ditahan",
+  "childStateWaiting": "Menunggu",
+  "runSettingsMissing": "Pilih model untuk perbualan ini dahulu",
+  "refusalAgentDepthExceeded": "Perbualan anak pada tahap paling dalam tidak boleh memulakan perbualan anak yang lain.",
+  "refusalAgentRosterFull": "Perbualan ini sudah mempunyai seberapa banyak perbualan anak yang boleh ditampungnya. Tutup satu dahulu.",
+  "refusalAgentMessageTooLong": "Mesej itu terlalu panjang untuk dihantar kepada ejen.",
+  "refusalAgentRateLimited": "Terlalu banyak mesej kepada ejen itu sekaligus. Tunggu sebentar dan cuba lagi.",
+  "refusalAgentReplyCycle": "Ejen-ejen itu sudah menunggu antara satu sama lain.",
+  "refusalAgentBadReply": "Jawapan itu tidak sepadan dengan soalan yang terbuka.",
+  "refusalAgentQuestionAnswered": "Soalan itu sudah mempunyai jawapan.",
+  "refusalAgentTitleTaken": "Perbualan anak lain di sini sudah mempunyai tajuk itu.",
+  "refusalAgentTitleInvalid": "Tajuk perbualan anak mesti 1 hingga 80 aksara dan tidak boleh menjadi parent, all atau you.",
+  "refusalAgentUnknownTitle": "Tiada perbualan anak di sini yang mempunyai tajuk itu.",
+  "refusalAgentChildClosed": "Perbualan anak itu sudah ditutup dan tidak menerima mesej lagi.",
+  "refusalConversationNotChild": "Hanya perbualan anak boleh dihentikan atau ditutup dengan cara ini.",
+  "refusalConversationChildMode": "Mod perbualan anak tidak boleh diubah.",
+  "refusalConversationChildTarget": "Perbualan anak tidak boleh digunakan di sini. Pilih perbualan induknya.",
+  "refusalConversationChildArchive": "Perbualan anak diarkibkan bersama perbualan induknya. Tutupnya sebaliknya.",
+  "refusalPlanAlreadyDecided": "Rancangan ini sudah diluluskan, ditolak atau digantikan.",
+  "refusalPipelineRunNotYours": "Hanya orang yang diwakili larian ini boleh mengubahnya.",
+  "refusalPipelineCapInvalid": "Had baharu mesti lebih tinggi daripada had semasa dan jumlah yang telah dibelanjakan, serta tidak melebihi {ceiling}.",
+  "refusalPipelineCapChanged": "Seseorang telah menaikkan had dahulu. Semak had baharu dan cuba lagi.",
+  "refusalWorkspaceSettingReserved": "Pelayan menyimpan tetapan ini; ia tidak boleh diubah di sini.",
+  "refusalAgentTurnCeiling": "Perbualan ini dan perbualan anaknya telah menghantar seberapa banyak mesej yang dibenarkan dalam satu giliran. Cuba lagi selepas giliran seterusnya perbualan utama bermula.",
+  "refusalAgentBusBusy": "Perbualan ini dan perbualan anaknya sedang sibuk. Cuba lagi sebentar.",
+  "refusalRunSettingsUnavailable": "Ruang kerja ini tidak lagi boleh menjalankan model itu. Pilih model lain dan cuba lagi.",
+  "refusalRunSettingsDefaultUnavailable": "Model lalai ruang kerja tidak boleh dijalankan pada pelayan ini. Pilih model untuk perbualan ini, atau tukar lalai dalam Tetapan → Ruang kerja → Model.",
+  "refusalModelOverrideInvalid": "Model itu tidak dikenali oleh pelayan ini. Pilih model daripada senarai.",
+  "refusalWorkspaceBudgetInvalid": "Bajet itu tidak sah. Semak had bulanan dan ambang amaran.",
+  "refusalGoalCheckerUnavailable": "Ruang kerja ini tidak boleh menjalankan model penyemak itu. Pilih penyemak lain.",
+  "refusalConversationChildFork": "Perbualan anak tidak boleh dicabangkan. Cabangkan perbualan utamanya sebaliknya.",
+  "refusalApprovalAuthorityRequired": "Hanya orang yang diwakili ejen ini, atau pentadbir ruang kerja, boleh menjawab permintaan ini.",
+  "refusalPersonAnswersEveryTime": "Jenis tindakan ini sentiasa bertanya. Peraturan tidak boleh membenarkannya.",
+  "raiseCapAtMaximum": "{cap} ialah had tertinggi yang boleh ada pada larian.",
+  "refusalTicketAlreadyStarted": "Tiket ini sudah dimulakan dengan AI.",
+  "refusalTicketClosed": "Tiket yang ditutup tidak boleh dimulakan dengan AI.",
+  "refusalTicketSpaceMissing": "Tiket ini tidak mempunyai ruang untuk memulakan perbualan.",
   "navConversations": "Ruang",
   "microphonePermissionDenied": "Kebenaran mikrofon ditolak.",
   "minutesAgo": "{count, plural, =1{1 minit yang lalu} other{{count} minit yang lalu}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Lagi",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Nama",
-  "nameAndTitleRequired": "Nama dan tajuk diperlukan.",
   "nameAndUrlRequired": "Nama dan URL diperlukan",
   "nameLabel": "Nama",
   "nativeSandboxAvailable": "Kotak pasir natif tersedia pada {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Tiada ruang kerja aktif atau repo dipilih.",
   "noActiveWorkspaceCreate": "Tiada ruang kerja aktif",
   "noActiveWorkspaceGithub": "Tiada ruang kerja aktif dengan repo GitHub.",
-  "noAgents": "Tiada ejen",
   "noArticlesYet": "Belum ada artikel",
   "noArticlesYetBody": "Artikel dari suapan anda akan muncul di sini.",
   "noExecutionLogsYet": "Belum ada log pelaksanaan",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Tiada Google Fonts yang sepadan.",
   "noMemoryData": "Belum ada data memori",
   "noMessagesYet": "Belum ada mesej",
-  "noModelsAdvertised": "Tiada model diiklankan oleh penyesuai ini.",
   "noOpenPullRequests": "Tiada pull request terbuka",
   "noPolicies": "Belum ada polisi",
   "noReposInWorkspaceYet": "Belum ada repositori dalam ruang kerja ini",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Artikel yang anda simpan akan muncul di sini.",
   "noSystemFonts": "Tiada fon sistem dikesan.",
   "noWorkingMemory": "Belum ada nota memori kerja.",
-  "noneAllRoles": "Tiada (semua peranan)",
   "notAvailable": "Tidak tersedia",
   "notConfiguredLabel": "Tidak dikonfigurasikan.",
   "notFoundLabel": "Tidak dijumpai",
@@ -2552,7 +2537,6 @@
   "openLabel": "Buka",
   "openOnGithub": "Buka di GitHub",
   "openStatus": "Terbuka",
-  "optionalPersonaDescription": "Perihalan persona pilihan",
   "otherLabel": "Lain",
   "ownerOrganization": "Pemilik / Organisasi",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Lulus",
   "pasteValueHere": "Tampal nilai di sini",
-  "persona": "Persona",
   "policies": "Polisi",
   "policiesHint": "Polisi akan muncul di sini setelah ejen menaikkan fakta.",
   "policy": "Polisi",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Tiada akses",
-  "reportsTo": "Melapor kepada",
   "reposCount": "Repositori ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Minta perubahan",
   "requested": "Diminta",
   "requestedChanges": "Perubahan diminta",
-  "requiredRoleOptional": "Peranan diperlukan (pilihan)",
   "requirements": "Keperluan",
   "reset": "Tetapkan semula",
   "resolved": "Diselesaikan",
@@ -2687,7 +2668,6 @@
   "running": "Berjalan",
   "runningLabel": "berjalan",
   "runs": "Larian",
-  "runsLabel": "Larian",
   "sandboxBackendNativeLabel": "Kotak pasir natif",
   "sandboxBackendMicrovmLabel": "VM terasing",
   "sandboxBackendNoneLabel": "Tiada pengasingan",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Cari GIF",
   "searchGifsHint": "Cari di KLIPY",
   "searchInDiffHint": "Cari dalam diff…",
-  "searchOrTypeModel": "Cari atau taip nama model…",
   "searchPlaceholder": "Cari…",
   "searching": "Mencari…",
   "secondsAgo": "{count, plural, =1{1 saat yang lalu} other{{count} saat yang lalu}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Pilih penyesuai",
-  "selectAdapterFirst": "Pilih penyesuai dahulu",
-  "selectAgentToReportTo": "Pilih ejen untuk dilaporkan…",
-  "selectAnAgent": "Pilih ejen",
   "selectConversation": "Pilih perbualan",
   "selectLabel": "Pilih",
-  "selectRunner": "Pilih pelari",
   "semanticSearch": "Carian semantik",
   "send": "Hantar",
   "sendFirstMessage": "Hantar mesej pertama",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Sumber",
+  "skillsGroupWorkspace": "Ruang kerja",
+  "skillsGroupRepositories": "Repositori",
+  "skillsRepoSkillReadOnly": "Kemahiran ini datang dalam {repo}, jadi ia berubah di sana. Setiap larian dalam ruang kerja ini boleh menggunakannya.",
   "skillSourcesDisclaimer": "Kemahiran dipasang dari repositori GitHub yang anda tambah. Metadata repositori tidak dipercayai — imbasan antivirus adalah isyarat keselamatan sebenar.",
   "skillSourcesEmpty": "Tiada repositori kemahiran",
   "skillSourcesEmptyHint": "Tambah repositori GitHub untuk menyemak imbas kemahirannya.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "Dikuarantin",
   "skillPreviewVerdictWarn": "Amaran",
   "skillQuarantineWarning": "Kemahiran ini dikuarantin oleh pengimbas. Memasangnya menjalankan kod pada mesin anda. Teruskan hanya jika anda mempercayai sumber dan telah menyemak penemuan.",
-  "skillDetachedFromAgents": "Dikuarantin dan dilepaskan daripada ejen: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Tidak diimbas",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Manual",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Sambung",
   "onboardingStepWorkspace": "Ruang kerja",
   "onboardingStepSandbox": "Kotak pasir",
-  "onboardingStepAdapter": "Penyesuai",
   "onboardingStepVoice": "Suara",
   "stop": "Henti",
   "stopped": "Dihentikan",
-  "strictIdentityCheck": "Semakan identiti ketat",
   "success": "Berjaya",
   "successLabel": "Berjaya",
   "suggestion": "Cadangan",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Lalai sistem",
   "systemFonts": "Fon sistem",
   "systemPrompt": "Prompt sistem",
-  "systemPromptLabel": "Prompt sistem",
   "talkToControlCenter": "Bercakap dengan Control Center.",
   "taskMentionSection": "Tugasan",
   "testLabel": "Uji",
@@ -2994,7 +2960,6 @@
   "unavailable": "Tidak tersedia",
   "unifiedDiff": "Diff bersatu",
   "unknownAuthor": "Tidak diketahui",
-  "unnamedAgent": "Ejen tanpa nama",
   "updateLabel": "Kemas kini",
   "updateToken": "Kemas kini token",
   "updatedDaysAgo": "Dikemas kini {count}h yang lalu",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "e.g. Sprint review",
   "meetingTemplateInstructionsLabel": "Arahan",
   "meetingTemplateInstructionsHint": "Bagaimana AI patut menyusun dan menekankan nota ini?",
+  "agentAssistant": "Pembantu",
   "workingMemory": "Memori kerja",
   "workspaceName": "Nama ruang kerja",
   "workspaceScopedSkills": "Fail kemahiran berskop ruang kerja yang dilampirkan kepada ejen.",
   "workspaces": "Ruang kerja",
-  "writePrivateNotes": "Tulis nota peribadi, pemerhatian, rancangan...",
+  "conversationWorkingMemoryHint": "Nota, pemerhatian dan rancangan yang dikekalkan oleh larian perbualan ini antara giliran…",
   "writeSkillContent": "Tulis kandungan kemahiran anda di sini (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 tahun yang lalu} other{{count} tahun yang lalu}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Biarkan kosong untuk tanpa had. Larian tambahan menunggu dalam barisan dan bermula apabila slot kosong.",
   "pipelineRunSettingsMaxParallelHint": "Tanpa had",
   "pipelineRunSettingsMaxParallelInvalid": "Masukkan nombor bulat 1 atau lebih, atau biarkan kosong untuk tanpa had.",
+  "pipelineRunSettingsCostCap": "Had kos setiap larian",
+  "pipelineRunSettingsCostCapHint": "Tiada had",
+  "pipelineRunSettingsCostCapHelp": "Dalam dolar. Larian yang mencapainya ditahan sehingga seseorang menaikkan hadnya. Kosongkan untuk tiada had.",
+  "pipelineRunSettingsCostCapInvalid": "Masukkan jumlah melebihi sifar, sehingga {ceiling}, atau kosongkan ruang ini.",
   "pipelineRunSettingsInputsTitle": "Input",
   "pipelineRunSettingsAddInput": "Tambah input",
   "pipelineRunSettingsNoInputs": "Belum ada input.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Pasukan",
-  "teamsAddTeam": "Tambah pasukan",
-  "teamsLoadError": "Tidak dapat memuatkan pasukan",
-  "teamsEmptyTitle": "Belum ada pasukan",
-  "teamsEmptyDescription": "Kumpulkan ejen ke dalam pasukan supaya kerja yang ditugaskan kepada pasukan dihalakan melalui ketua yang melimpahkan.",
-  "teamCreateTitle": "Pasukan baharu",
-  "teamEditTitle": "Sunting pasukan",
-  "teamNameLabel": "Nama pasukan",
-  "teamNameHint": "e.g. Frontend",
-  "teamDescriptionLabel": "Perihalan",
-  "teamDescriptionHint": "Apa yang pasukan ini bertanggungjawab",
-  "teamLeaderLabel": "Ketua",
-  "teamLeaderHelp": "Penyelaras yang menerima kerja yang ditugaskan kepada pasukan dan melimpahkan kepada ahli yang paling sesuai.",
-  "teamNoLeader": "Tiada ketua",
-  "teamInstructionsLabel": "Arahan operasi",
-  "teamInstructionsHelp": "Ditambah pada taklimat ketua — konvensyen pasukan, peraturan eskalasi, nada.",
-  "teamInstructionsHint": "Pilihan",
-  "teamSaved": "Pasukan disimpan",
-  "teamMembersError": "Tidak dapat memuatkan ahli",
-  "teamMemberCount": "{count, plural, =0{Tiada ahli} =1{1 ahli} other{{count} ahli}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Tambah ahli",
-  "teamAddMemberTitle": "Tambah ahli",
-  "teamAddMembersCount": "{count, plural, =0{Tambah} =1{Tambah 1} other{Tambah {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Setiap ejen sudah ada dalam pasukan ini.",
-  "teamRemoveMember": "Buang dari pasukan",
-  "teamLeaderBadge": "Ketua",
-  "teamUnknownAgent": "Ejen tidak diketahui",
-  "teamMembersEmpty": "Belum ada ahli",
-  "teamMembersEmptyDescription": "Tambah ejen supaya ketua mempunyai orang untuk dilimpahkan.",
-  "teamSelectPrompt": "Pilih pasukan",
-  "teamSelectPromptDescription": "Pilih pasukan dari senarai, atau cipta yang baharu.",
-  "teamDeleteTitle": "Padam pasukan?",
-  "teamDeleteBody": "{name} akan dipadam. Ejennya tidak terjejas.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Ada ketua",
   "pipelinesNav": "Pipeline",
   "pipelinesTitle": "Pipeline",
-  "pipelinesSubtitle": "Editor seret-dan-lepas untuk pipeline yang mengorkestra ejen anda.",
+  "pipelinesSubtitle": "Editor seret-dan-lepas untuk pipeline yang menghubungkan larian ejen, pemeriksaan dan kelulusan.",
   "pipelinesNew": "Pipeline baharu",
   "pipelinesEmpty": "Belum ada pipeline. Cipta satu untuk bermula.",
   "pipelineBuiltInBadge": "Terbina",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Pencetus",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Tambah pencetus",
-  "pipelineOnEvent": "Pada peristiwa",
   "nodeConfigTitle": "Konfigurasi nod",
   "nodeConfigLabel": "Label",
   "nodeConfigRoomFromNode": "Dibuka oleh {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Nilai permulaan yang dihantar kepada pipeline yang dipanggil. Tulis nilai, atau pemegang tempat dalam kurungan berganda untuk menghantar nilai daripada larian ini. Pemegang tempat sahaja menghantar nilai tanpa perubahan, jadi senarai kekal sebagai senarai. Nilai ini mengatasi kunci input dengan nama yang sama.",
   "nodeConfigCallInputName": "Nama input",
   "nodeConfigCallInputValue": "Nilai",
-  "nodeSectionTask": "Ejen dan prompt",
+  "pipelineNodeSectionPrompt": "Gesaan",
+  "pipelineAgentsSection": "Ejen",
+  "pipelineAgentsNoneLinked": "Tiada nod Ejen dipautkan. Seret dari port nod Ejen ke tepi bawah nod ini untuk memautkannya.",
+  "pipelineAgentsResolved": "Dijalankan dengan: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "model lalai ruang kerja",
+  "pipelineAgentModelUnsetDefault": "Model lalai ruang kerja",
+  "pipelineAgentModelUnsetLinked": "Model ejen yang dipautkan",
+  "pipelineAgentSkillsAllShort": "semua kemahiran",
+  "pipelineAgentSkillsSome": "{count, plural, =0{tiada kemahiran} =1{1 kemahiran} other{{count} kemahiran}}",
+  "pipelineAgentDefineHere": "Tentukan di sini",
+  "pipelineAgentDefineHereHelp": "Digunakan di atas nod Ejen yang dipautkan: arahannya datang selepas arahan mereka, modelnya mengatasi, dan kemahirannya ditambah kepada kemahiran mereka.",
+  "pipelineAgentsNotAnAgent": "Bukan nod Ejen bagi pipeline ini",
+  "pipelineAgentsMoveUp": "Alih ke atas",
+  "pipelineAgentsMoveDown": "Alih ke bawah",
+  "pipelineAgentsOpen": "Tunjuk nod",
+  "pipelineAgentsUnlink": "Nyahpaut",
+  "pipelineAgentNodeTitle": "Ejen",
+  "pipelineAgentEyebrow": "Ejen",
+  "pipelineAgentDragToLink": "Seret ke nod untuk memautkan ejen ini",
+  "pipelineAgentTileSemantics": "Nod ejen {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Dipautkan kepada",
+  "pipelineAgentUsedByNone": "Belum ada nod yang menjalankan ejen ini.",
+  "pipelineAgentName": "Nama",
+  "pipelineAgentNameHint": "Pengulas",
+  "pipelineAgentPrompt": "Arahan",
+  "pipelineAgentPromptHelp": "Siapa ejen ini dan cara ia bekerja. Ia datang sebelum gesaan setiap nod yang menjalankannya.",
+  "pipelineAgentPromptHint": "Anda mengkaji permintaan tarik untuk ketepatan dan keselamatan.",
+  "pipelineAgentModel": "Model",
+  "pipelineAgentSkills": "Kemahiran",
+  "pipelineAgentSkillsAll": "Tawarkan setiap kemahiran",
+  "pipelineAgentSkillsAllHelp": "Termasuk kemahiran yang ditambah kemudian.",
+  "pipelineAgentSkillsSearch": "Cari kemahiran",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} daripada 1 dipilih} other{{selected} daripada {total} dipilih}}",
+  "pipelineAgentSkillsSelectAll": "Pilih semua",
+  "pipelineAgentSkillsSelectNone": "Nyahpilih semua",
+  "pipelineAgentSkillsWorkspaceGroup": "Ruang kerja",
+  "pipelineAgentSkillsWorkspaceEmpty": "Tiada kemahiran ruang kerja dipasang.",
+  "pipelineAgentSkillsMissingGroup": "Tidak lagi tersedia",
+  "pipelineIssueAgentMissing": "Nod ini menjalankan ejen tetapi tidak menamakannya. Pautkan nod Ejen atau tentukan satu di sini.",
+  "pipelineIssueAgentRefInvalid": "Memautkan “{name}”, yang bukan nod Ejen bagi pipeline ini.",
+  "pipelineIssueAgentNodeEmpty": "Nod Ejen ini tidak menentukan apa-apa. Berikan arahan, model atau kemahiran.",
+  "pipelineIssueAgentNodeUnlinked": "Tiada nod menjalankan ejen ini. Pautkannya kepada nod yang menjalankan ejen, atau buangnya.",
+  "pipelineIssueAgentLinkMisplaced": "Nod ini tidak menjalankan ejen, jadi ia tidak boleh memautkan atau menentukan satu.",
+  "pipelineIssueAgentNodeWired": "Nod Ejen tidak pernah dijalankan dalam aliran. Pautkannya kepada input ejen bagi satu nod dan bukannya dawaikan.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” bukan rujukan kemahiran.",
+  "pipelineIssueAgentModelIncomplete": "Pilih model dan pembekalnya sekali.",
+  "pipelineIssueError": "Ralat",
+  "pipelineIssueWarning": "Amaran",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 nod perlu dibetulkan} other{{count} nod perlu dibetulkan}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 nod perlu disemak} other{{count} nod perlu disemak}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (tidak tersedia)",
+  "modelFieldLabel": "Model",
   "nodeSectionGoal": "Bajet dan kontrak",
   "nodeSectionData": "Input dan output",
   "nodeSectionFlow": "Bila ia dijalankan",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Mula apabila",
   "nodeConfigStartWhenAny": "Mana-mana langkah masuk tamat",
   "nodeConfigStartWhenAll": "Semua langkah masuk telah tamat",
-  "nodeConfigAgent": "Ejen",
-  "nodeConfigAgentHint": "Pilih ejen…",
   "nodeConfigInputKeys": "Kunci input (dipisahkan koma)",
   "nodeConfigInputKeysHelp": "Kunci keadaan yang nod ini gunakan. Digunakan untuk penggantian pemegang tempat dalam prompt.",
   "nodeConfigRepos": "Repositori untuk diklon",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Repositori",
   "pipelineRunNoRepos": "Belum ada repositori dalam ruang kerja ini.",
   "ticketingProvider": "Penyedia tiket",
-  "connectGitHubAndTicketing": "Sambungkan hos kod supaya Control Center boleh membaca pull request, isu dan semakan anda. Secara pilihan sambungkan penyedia tiket. Kelayakan dipegang oleh pelayan anda, bukan oleh mesin ini.",
+  "connectGitHubAndTicketing": "Sambungkan hos kod supaya Control Center boleh membaca pull request, isu dan semakan anda. Kelayakan dipegang oleh pelayan anda, bukan oleh mesin ini.",
   "triggerEventTicketAssigned": "Tiket ditugaskan",
   "triggerEventTicketCreated": "Tiket dicipta",
   "triggerEventTicketStatusChanged": "Status tiket berubah",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Tiket selesai dengan jayanya.",
   "triggerTicketFailedHelp": "Jalan ejen gagal dan tiket ditanda gagal.",
   "triggerTicketCancelledHelp": "Tiket dibatalkan dan tidak akan diteruskan.",
-  "triggerBudgetCrossedHelp": "Had perbelanjaan ruang kerja atau ejen dilampaui.",
+  "triggerBudgetCrossedHelp": "Had perbelanjaan ruang kerja dilampaui.",
   "triggerTicketAssignedHelp": "Tiket ditugaskan kepada orang, ejen atau pasukan.",
   "triggerMeetingRecordingStoppedHelp": "Rakaman mesyuarat tamat.",
   "triggerSkillUpdatedHelp": "Kemahiran dipasang atau dikemas kini.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Tugaskan kepada…",
-  "sectionMembers": "Ahli",
-  "sectionAgents": "Ejen",
   "notificationsTitle": "Pemberitahuan",
   "notificationsTooltip": "Pemberitahuan",
   "notificationsEmpty": "Anda sudah mengejar semuanya",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Tanda sebagai belum dibaca",
   "notificationsEntryActions": "Tindakan pemberitahuan",
   "markAllRead": "Tanda semua sebagai dibaca",
-  "teamsNav": "Pasukan",
   "noWorkspace": "Tiada ruang kerja",
   "selectWorkspace": "Pilih ruang kerja",
   "navMemory": "Memori",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Memuatkan semakan…",
   "noChecksYet": "Belum ada semakan dijalankan",
   "noChangesToReview": "Tiada perubahan untuk disemak",
-  "checksFailingCount": "{count} gagal",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Tunjuk lagi",
   "showLess": "Tunjuk kurang",
   "backToPullRequests": "Kembali ke pull request",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Namakan semula ruang kerja dan ubah tandanya — pilih satu di kiri untuk menyuntingnya.",
-  "workspaceCount": "{count, plural, =0{Tiada ruang kerja} =1{1 ruang kerja} other{{count} ruang kerja}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Tiada repo} =1{1 repo} other{{repos} repo}} · {agents, plural, =0{0 ejen} =1{1 ejen} other{{agents} ejen}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Tiada repo} =1{1 repo} other{{repos} repo}} · {members, plural, =1{1 ahli} other{{members} ahli}}",
+  "workspaceFactMembers": "Ahli",
   "identity": "Identiti",
   "uploadImage": "Muat naik imej",
   "failedToSaveLogo": "Gagal menyimpan imej logo. Pastikan apl boleh membaca fail yang dipilih.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Tahan untuk henti rakaman",
   "meetingToolbarSemanticLabel": "Bar alat rakaman mesyuarat",
   "orchestrate": "Orkestrakan",
-  "orchestrationUnavailable": "Orkestrasi tidak tersedia",
-  "orchestrationApprove": "Luluskan rancangan",
-  "orchestrationReject": "Tolak",
-  "orchestrationCancel": "Batal orkestrasi",
-  "orchestrationRolesSummary": "{count} peranan — {hires} pengambilan baharu",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} sub-tiket",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Anggaran kos: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} sub-tiket selesai",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Dicadangkan",
-  "orchestrationStatusApproved": "Diluluskan",
-  "orchestrationStatusExecuting": "Melaksanakan",
-  "orchestrationStatusSynthesizing": "Mensintesis",
-  "orchestrationStatusCompleted": "Selesai",
-  "orchestrationStatusFailed": "Gagal",
-  "orchestrationStatusCancelled": "Dibatalkan",
   "messageFailed": "Larian gagal",
   "turnLimitReached": "Berhenti pada had giliran — balas untuk meneruskan",
   "retried": "Dicuba semula",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Tamat masa senyap (minit)",
-  "silenceTimeoutHint": "e.g. 15 — tamatkan larian selepas tempoh ini tanpa output",
   "transcriptThinking": "Berfikir…",
   "transcriptThoughtFor": "Berfikir selama {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Ejen",
   "generalSectionTerminals": "Terminal",
   "generalTodosEmpty": "Belum ada tugasan",
-  "generalAgentsEmpty": "Tiada ejen berjalan",
+  "agentsPanelStopChild": "Henti {title}",
+  "agentMessageKindQuestion": "Soalan",
+  "agentMessageKindAnswer": "Jawapan",
+  "agentMessageKindProgress": "Kemajuan",
+  "agentMessageKindReport": "Laporan",
+  "agentMessageRowSemantics": "Mesej daripada {from} kepada {to}",
+  "agentMessageOpenConversation": "Buka {title}",
   "generalTerminalsEmpty": "Tiada terminal terbuka",
   "generalSectionBrowsers": "Penyemak imbas",
   "generalSectionComputers": "Komputer",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Ini membantu",
   "feedbackNotHelpful": "Ini tidak membantu",
-  "modeChat": "Sembang",
+  "modeAgent": "Ejen",
   "modePlan": "Rancang",
   "modeReview": "Semak",
   "modeOrchestrate": "Orkestrakan",
+  "modeAgentDescription": "Mengerjakan tugas itu sendiri: membaca, menyunting fail dan menjalankan arahan.",
+  "modePlanDescription": "Membaca dan mencadangkan rancangan untuk anda luluskan. Tidak mengubah apa-apa sehingga anda berbuat demikian.",
+  "modeReviewDescription": "Menyemak kerja dan melaporkan penemuan. Tidak mengubah apa-apa.",
+  "modeOrchestrateDescription": "Menyerahkan kerja kepada perbualan anak dan menyeliakannya. Ia tidak boleh menyunting fail atau menjalankan arahan sendiri.",
   "editorTheme": "Tema editor",
   "editorThemeDescription": "Import tema warna VS Code supaya diff dan editor terbenam sepadan dengan IDE anda.",
   "editorThemePasteHint": "Tampal kandungan fail JSON tema warna VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Pautan disalin",
   "agentResponding": "Ejen membalas",
   "agentFinished": "Ejen selesai",
-  "harnessConnectProviderForModels": "Sambungkan penyedia untuk melihat model.",
   "providerSignOut": "Log keluar",
   "providerWaitingForDeviceCode": "Menunggu anda mengesahkan kod dalam penyemak imbas…",
   "providerDeviceCodeHint": "Pastikan kod ini sepadan dengan yang ditunjukkan dalam penyemak imbas, kemudian luluskan.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Penyedia",
-  "selectProviderToLogin": "Pilih penyedia untuk log masuk",
   "providerLoginFailed": "Log masuk gagal: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Rancangan",
-  "plansSubtitle": "Rancangan aktif, dokumen rancangan dan buku panduan",
-  "plansActiveSection": "Rancangan aktif",
-  "plansDocumentsSection": "Dokumen rancangan",
-  "plansPlaybooksSection": "Buku panduan",
-  "plansNoActive": "Belum ada rancangan aktif.",
-  "plansNoDocuments": "Belum ada dokumen rancangan.",
-  "plansNoPlaybooks": "Belum ada buku panduan.",
-  "planNotFound": "Rancangan tidak dijumpai.",
-  "planOpenInStudio": "Buka",
-  "planNodeTitle": "Tajuk",
-  "planNodeDescription": "Perihalan",
-  "planNodeDescriptionHint": "Apa yang langkah ini patut lakukan…",
-  "planNodeApplyDescription": "Terapkan",
-  "planNodeRole": "Peranan",
-  "planNodeDependencies": "Bergantung pada",
-  "planNodeDependenciesHint": "Tambah kebergantungan",
-  "planNodeDependencyCount": "{count, plural, =1{1 kebergantungan} other{{count} kebergantungan}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Tiada kebergantungan, jadi ini berjalan sebaik rancangan bermula",
-  "planNodeOutputSchema": "Skema output (JSON)",
-  "planNodeEstimate": "Anggaran",
-  "planNodeProvenance": "Asal usul",
-  "planNodeAlreadyExecuted": "Sudah dilaksanakan — menyunting mencabangkan rancangan dari sini.",
-  "planNewNodeTitle": "Langkah baharu",
-  "planEstimateNoHistory": "Belum ada sejarah",
-  "planEstimateBlastUnknown": "Jejari letupan: tidak diketahui",
-  "planEstimatePartial": "sebahagian",
-  "planEstimateAction": "Anggar",
-  "planEstimateDuration": "Tempoh {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Jejari letupan: {files} fail, {symbols} simbol",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Luluskan rancangan",
-  "planApproveSelectedNodes": "Luluskan yang dipilih",
   "planReject": "Tolak",
-  "planCancel": "Batal larian",
-  "planContinueNode": "Teruskan nod",
-  "planTotalNotEstimated": "Belum dianggarkan",
-  "planBudgetExceeded": "melebihi bajet",
-  "planBudgetCeiling": "bajet ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versi",
-  "planNoRevisions": "Belum ada semakan.",
-  "planDiffIdentical": "Tiada perubahan.",
-  "planDiffGoalChanged": "Matlamat berubah",
-  "planDiffBudgetChanged": "Bajet berubah",
-  "planDiffHeader": "Perubahan dari v{fromRev} ke v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Ditambah {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Dibuang {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Diubah {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Tepi ditambah: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Tepi dibuang: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Peranan ditambah: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Peranan dibuang: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Peranan ditugaskan semula: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Rancangan dirancang semula: anda meluluskan v{approved}, kini ia v{current}. Semak diff sebelum ia diteruskan.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Kos sebenar: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Jalankan",
-  "planPlaybookDelete": "Padam buku panduan",
-  "planPlaybookProposed": "Rancangan dicadangkan — luluskannya dalam Plan Studio.",
-  "planPlaybookAnchorTicket": "Tiket sauh",
-  "planPlaybookPickTicket": "Pilih tiket…",
-  "planPlaybookProposeRun": "Cadangkan rancangan",
-  "planPlaybookRepoHint": "ID repositori",
-  "planPlaybookAgentHint": "ID ejen",
-  "planPlaybookRunTitle": "Jalankan {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} param",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Terkini",
   "cheatSheetTitle": "Pintasan papan kekunci",
   "cheatSheetGlobal": "Global",
   "cheatSheetThisScreen": "Skrin ini",
   "cheatSheetReservedInBrowser": "Ditempah penyemak imbas",
   "keybindingCheatSheet": "Pintasan papan kekunci",
-  "runPlaybookLabel": "Jalankan buku panduan",
-  "playbooksLabel": "Buku panduan",
   "keybindingUndo": "Buat asal",
   "keybindingRedo": "Buat semula",
   "undone": "Dibuat asal",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Luluskan dan jalankan",
-  "planStatusDraft": "Draf",
   "planStatusProposed": "Rancangan",
   "planStatusApproved": "Rancangan diluluskan",
   "planStatusRejected": "Rancangan ditolak",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Buka rancangan",
+  "planTabTitle": "Rancangan",
+  "planRefineTitle": "Halusi rancangan",
+  "planRefineHint": "Apa yang perlu berubah?",
+  "planRejectTitle": "Tolak rancangan",
+  "planRejectReasonHint": "Kenapa? (pilihan)",
+  "planStepsHeading": "Langkah",
+  "planClarificationsHeading": "Penjelasan",
+  "planDependsOn": "Bergantung pada {steps}",
   "modeDegraded": "Diturunkan",
   "modeDegradedTooltip": "Modus {mode} pada {adapter} bergantung pada kotak pasir sahaja; alat fail ejen sendiri tidak dipintas.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Salin",
   "artifactCopied": "Artifak disalin",
   "artifactsTabLabel": "Artifak",
+  "ideTabMemory": "Memori",
+  "spaceMemoryEmptyTitle": "Ruang ini belum mempunyai memori",
+  "spaceMemoryEmptyBody": "Setiap larian dalam ruang ini membaca memorinya sebelum bermula. Tulis keputusan, konvensyen dan lokasi perkara, dan lampirkan tiket serta dokumen yang penting.",
+  "spaceMemoryEmptyReadOnly": "Setiap larian dalam ruang ini membaca memorinya sebelum bermula. Belum ada sesiapa yang menulisnya.",
+  "spaceMemoryWrite": "Tulis memori",
+  "spaceMemoryEdit": "Edit",
+  "spaceMemoryEditorHint": "Keputusan, konvensyen, lokasi perkara, soalan terbuka…",
+  "spaceMemoryUpdatedBy": "Dikemas kini oleh {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} daripada 1 aksara} other{{count} daripada {limit} aksara}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 aksara melebihi had. Pastikan memori ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.} other{{over} aksara melebihi had. Pastikan memori ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.}}",
+  "spaceMemoryReadOnly": "Anda boleh membaca memori ini tetapi tidak boleh mengubahnya.",
+  "spaceMemoryConflictTitle": "Memori berubah semasa anda sedang menyunting",
+  "spaceMemoryConflictBody": "Bandingkan versi yang disimpan dengan draf anda, kemudian muatkan versi yang disimpan atau simpan draf anda di atasnya.",
+  "spaceMemoryConflictLatest": "Versi yang disimpan",
+  "spaceMemoryConflictDraft": "Draf anda",
+  "spaceMemoryConflictReload": "Muat versi yang disimpan",
+  "spaceMemoryConflictOverwrite": "Simpan draf saya di atasnya",
+  "spaceMemoryAttachmentsTitle": "Dilampirkan",
+  "spaceMemoryAttachmentsCount": "{count} daripada {limit}",
+  "spaceMemoryAttachmentsEmpty": "Lampirkan tiket dan dokumen yang setiap larian dalam ruang ini perlu tahu.",
+  "spaceMemoryAttach": "Lampirkan",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Memori menyimpan paling banyak 1 lampiran. Buang lampiran itu untuk melampirkan yang lain.} other{Memori menyimpan paling banyak {limit} lampiran. Buang satu untuk melampirkan yang lain.}}",
+  "spaceMemoryAttachmentNotReadable": "Tidak boleh dibaca oleh anda",
+  "spaceMemoryAttachmentMissing": "Dipadam atau dalam tong sampah",
+  "spaceMemoryKindTicket": "Tiket",
+  "spaceMemoryKindDocument": "Dokumen",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Lampirkan kepada memori ruang",
+  "spaceMemoryPickerSearch": "Cari tiket dan dokumen",
+  "spaceMemoryPickerTickets": "Tiket",
+  "spaceMemoryPickerDocuments": "Dokumen",
+  "spaceMemoryPickerNoMatches": "Tiada yang sepadan",
+  "spaceMemoryPickerAttached": "Dilampirkan",
+  "spaceMemoryRefusalConflict": "Memori berubah sejak anda membukanya. Muatkan versi yang disimpan dan cuba lagi.",
+  "spaceMemoryRefusalTooLong": "Memori terlalu panjang. Pastikan ia ringkas dan lampirkan dokumen untuk bahan yang lebih panjang.",
+  "spaceMemoryRefusalAttachmentsFull": "Memori sudah menyimpan seberapa banyak lampiran yang boleh. Buang satu dahulu.",
   "artifactsEmptyTitle": "Belum ada artifak",
   "artifactsEmptyBody": "Apabila ejen menerbitkan jadual, carta atau rajah di sini, ia muncul dalam senarai ini.",
   "artifactRevisionPickerLabel": "Semakan",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "30 hari lalu",
   "obsRangeAll": "Sepanjang masa",
   "obsAddFilter": "Tambah penapis",
-  "obsFilterAgent": "Ejen",
   "obsFilterModel": "Model",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Peranan",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Larian",
   "obsLegendErrors": "Ralat",
   "obsAgentsTitle": "Ejen",
-  "obsShowAllAgents": "Tunjuk semua {count} ejen",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Tunjuk lebih sedikit",
+  "obsShowFewerConversations": "Tunjuk lebih sedikit",
+  "obsConversationsTitle": "Perbualan",
+  "obsShowAllConversations": "{count, plural, =1{Tunjuk 1 perbualan} other{Tunjuk semua {count} perbualan}}",
+  "obsColConversation": "Perbualan",
+  "obsFilterConversation": "Perbualan",
   "obsRunsTitle": "Larian",
   "obsNoRunsInRange": "Tiada larian dalam julat ini",
   "obsColTime": "Masa",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Berjalan",
   "obsStatusCompleted": "Selesai",
   "obsStatusError": "Ralat",
-  "obsRosterLoadError": "Tidak dapat memuatkan senarai ejen.",
   "obsRosterEmpty": "Belum ada ejen",
   "obsRosterEmptyDescription": "Hantar ejen dan ia akan muncul di sini secara langsung — status, alat semasa, token, kos.",
   "obsKillAgent": "Henti paksa ejen",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Di mana ruang kerja ini berbelanja, mengikut peranan ejen",
   "obsRoleMain": "Utama",
   "obsRoleSubagents": "Subejen",
-  "obsRoleAdvisor": "Penasihat",
-  "obsRoleCaption": "Utama: {main} · subejen: {sub} · penasihat: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Utama: {main} · subejen: {sub}",
   "obsTotal": "Jumlah",
   "obsTokenModelTitle": "Model token (5 paksi)",
   "obsTokenModelSubtitle": "Setiap token yang ruang kerja ini belanjakan, mengikut paksi",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Terlengah",
-  "obsAgentStatusParked": "Diparkir",
-  "obsAgentStatusAborted": "Digugurkan",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "Belum ada semakan dijalankan pada commit ini.",
   "checksSummaryRunning": "{count, plural, =1{Berjalan — 1 tugas} other{Berjalan — {count} tugas}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Semak pada tahap berbeza",
   "reviewFindingResolve": "Diperbaiki",
   "reviewFindingResolveHint": "Tandakan penemuan ini sebagai diperbaiki. Ia berhenti dikira terhadap semakan.",
+  "reviewConfirmerLabel": "Pengulas {number}",
   "reviewFindingDismiss": "Tolak",
   "reviewFindingDismissHint": "Bukan masalah sebenar. Penyemak berhenti menandakan corak ini pada PR akan datang.",
   "reviewFindingReopen": "Buka semula",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt untuk ejen AI",
   "reviewCopyAiPrompt": "Salin prompt",
   "settingsWorkspaceAdminOnly": "Hanya pentadbir ruang kerja boleh mengubah ini.",
+  "settingsModelsTitle": "Model",
+  "settingsModelsDescription": "Model dan usaha yang diterima oleh larian apabila tiada yang menamakannya, dan model yang digunakan oleh tugas pendek.",
+  "settingsModelsDefaultTitle": "Model lalai",
+  "settingsModelsDefaultDescription": "Perbualan, nod pipeline dan jadual yang tidak menamakan model berjalan dengan model ini. Perbualan boleh menukarnya pada bila-bila masa.",
+  "settingsModelsDefaultUnset": "Tidak ditetapkan",
+  "settingsModelsDefaultMissing": "Tanpa lalai, larian yang tidak menamakan model ditolak sehingga seseorang memilih satu.",
+  "settingsModelsSmallTaskTitle": "Model untuk tugas pendek",
+  "settingsModelsSmallTaskDescription": "Tajuk, ringkasan dan tugas pendek lain menggunakan model ini. Automatik memilih model pantas daripada pembekal model lalai.",
+  "settingsModelsSmallTaskAutomatic": "Automatik",
+  "workspaceBudgetTitle": "Bajet bulanan",
+  "workspaceBudgetDescription": "Jumlah maksimum yang boleh dibelanjakan oleh larian ruang kerja ini dalam satu bulan kalendar, dikira dalam UTC.",
+  "workspaceBudgetSpentOf": "{spent} dibelanjakan daripada {limit} bulan ini ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} dibelanjakan bulan ini. Tiada had ditetapkan.",
+  "workspaceBudgetLimitLabel": "Had bulanan",
+  "workspaceBudgetLimitInvalid": "Masukkan jumlah melebihi sifar, sehingga {max}.",
+  "workspaceBudgetSave": "Simpan had",
+  "workspaceBudgetRemove": "Buang had",
+  "workspaceBudgetHardStopTitle": "Tahan larian tanpa pengawasan pada had",
+  "workspaceBudgetHardStopDescription": "Apabila perbelanjaan bulan ini mencapai had, larian yang bermula tanpa ada orang menaipnya (jadual, matlamat, balasan permintaan tarik, laporan daripada perbualan anak) menunggu sehingga 7 hari untuk had yang lebih tinggi atau bulan seterusnya, dan ejen tidak boleh memulakan perbualan anak. Larian yang sedang berjalan akan selesai, dan mesej yang dihantar oleh orang tetap memulakan larian. Apabila dimatikan, mencapai had hanya merekodkan amaran.",
+  "workspaceBudgetBlockedTitle": "Had bulanan telah dicapai",
+  "workspaceBudgetBlockedBody": "Larian yang tidak dimulakan oleh orang sedang menunggu dan ejen tidak boleh memulakan perbualan anak. Naikkan atau alih keluar had untuk membebaskannya, atau tunggu bulan seterusnya.",
   "chatMyAccountsTitle": "Akaun sembang dipautkan",
   "settingsServerSso": "Daftar masuk tunggal",
   "settingsServerSsoDescription": "Log masuk SAML dan OpenID Connect dengan peruntukan pengguna",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Audio",
   "settingsAudioDescription": "Mikrofon, dikte, pengesanan mesyuarat dan output landskap bunyi.",
   "audioDevicesSection": "Peranti audio",
+  "inputProfileSection": "Profil input",
+  "inputProfileVoiceIsolation": "Pengasingan suara",
+  "inputProfileVoiceIsolationHint": "Suara anda di hadapan. Muzik, video dan bunyi lain di sekeliling anda dikurangkan sebelum dikte dan mesyuarat ditranskripsikan.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Mikrofon seperti sedia ada, tanpa sebarang pemprosesan. Sesuai untuk bilik yang senyap, atau mikrofon yang sudah sedia membersihkan bunyinya sendiri.",
+  "inputProfileCustom": "Tersuai",
+  "inputProfileCustomHint": "Pilih sendiri pemprosesannya.",
+  "inputProfileEchoCancellation": "Pembatalan gema",
+  "inputProfileEchoCancellationHint": "Menyingkirkan bunyi yang dimainkan oleh komputer ini daripada mikrofon, supaya video atau panggilan tidak ditulis seolah-olah anda yang bercakap.",
+  "inputProfileNoiseSuppression": "Penindasan bunyi bising",
+  "inputProfileNoiseSuppressionHint": "Mengurangkan bunyi yang bukan suara anda sebelum ia ditranskripsikan.",
   "voiceInputBehaviorSection": "Dikte dan mesyuarat",
   "audioOutputDeviceTitle": "Peranti output",
   "audioOutputDefaultHint": "Semua bunyi apl dimainkan melalui output lalai sistem.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Pilih ejen",
   "newConversation": "Perbualan baharu",
   "untitledConversation": "Perbualan tanpa tajuk",
   "conversationTitleOptionalHint": "Pilihan — biarkan kosong dan model tajuk menamakannya secara automatik",
   "contentSynthesizerUnavailable": "Ejen Content synthesizer tiada atau tiada runner yang berfungsi",
-  "conversationNeedsAgent": "Sebut ejen dengan @ untuk memulakan perbualan ini",
   "conversationTitleGenerate": "Jana",
   "conversationTitleNoMessages": "Hantar mesej dahulu. Tajuk dijana daripadanya.",
   "conversationTitleGenerateFailed": "Tidak dapat menjana tajuk. Cuba lagi.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Takrifan alat",
   "contextSegmentMcpTools": "Alat MCP & dinamik",
   "contextSegmentDeferredTools": "Alat dimuatkan atas permintaan",
-  "contextSegmentSubagents": "Takrifan subejen",
+  "contextSegmentSubagents": "Perbualan anak",
   "contextSegmentMemory": "Memori",
   "contextSegmentConversation": "Perbualan",
   "contextSegmentRunner": "Prompt pelari, alatan dan kerja giliran",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Alih ke atas",
   "accountPoolMoveDown": "Alih ke bawah",
   "accountPoolUsingAll": "Belum ada yang dilampirkan — setiap akaun digunakan, mengikut urutan ini.",
-  "accountPoolInheriting": "Mewarisi akaun ruang kerja.",
-  "accountPoolResetToWorkspace": "Tetapkan semula ke akaun ruang kerja",
   "accountPoolCoolingOff": "kehabisan kuota sehingga {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "akaun yang log masuk",
-  "agentAccountsTab": "Akaun",
-  "agentClaudeAccountsNoticeTitle": "Berbilang akaun Claude Code",
-  "agentClaudeAccountsNoticeBody": "Pelari ini log masuk sebagai salah satu daripada {count} akaun Claude Code pada hos ini. Pilih yang mana, atau putar antara mereka, dalam tab Akaun.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Akaun mana yang larian ejen ini gunakan. Setiap blok bermula dengan mewarisi pilihan ruang kerja.",
-  "agentAccountsNothingToRotate": "Tiada apa untuk diputar — sambungkan akaun atau kunci kedua dahulu.",
   "failedToPostReply": "Tidak dapat menyiarkan balasan: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Sunting repositori",
   "editSpaceReposTitle": "Repositori ruang",
   "editSpaceReposWarning": "Menambah repositori menyemak keluarnya ke dalam ruang ini; membuang satu memadam foldernya.",
-  "agentSectionIdentity": "Identiti",
-  "agentSectionRuntime": "Masa larian",
-  "agentSectionGuardrails": "Pagar pengawal",
-  "orgChartReportCount": "{count, plural, =1{1 laporan} other{{count} laporan}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Tapis pasukan…",
-  "teamsSummaryWithLeader": "Dengan ketua",
-  "teamCountLabel": "{count, plural, =0{Tiada pasukan} =1{1 pasukan} other{{count} pasukan}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Memadam {name} membuang profilnya, pautan kemahirannya dan sejarah larian. Ini tidak boleh dibuat asal.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Tetapkan semula ke lalai",
-  "newAgent": "Ejen baharu",
   "newSkill": "Kemahiran baharu",
   "newItemAction": "Baharu",
   "zoomIn": "Zum masuk",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Tidak dapat menulis eksport",
-  "contextCommandNoAgent": "Tiada ejen dalam perbualan ini, jadi tiada tetingkap konteks untuk dibuka",
-  "contextCommandNoSuchAgent": "Tiada ejen bernama “{name}” dalam perbualan ini. Cuba: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Transkrip disalin ke papan keratan",
   "messageQueueHint": "Teruskan menaip untuk bariskan perubahan susulan",
   "steerNow": "Kemudi",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Lampirkan akaun lain dalam tetapan akaun ejen ini atau ruang kerja, atau kosongkan senarai untuk menggunakan akaun lalai. Larian akan bersambung dengan sendirinya.",
   "accountPoolAllRemoved": "Semua akaun dalam senarai ini telah dialih keluar daripada pelayan. Lampirkan akaun lain, atau kosongkan senarai.",
   "accountPoolClear": "Kosongkan senarai",
-  "selectModel": "Pilih model",
-  "allModels": "Semua model",
   "noModelsMatchSearch": "Tiada model sepadan dengan carian anda",
-  "useCustomModelId": "Guna “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Percuma",
-  "modelOutputTokens": "{tokens} output",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} input / {output} output setiap 1M token",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Usaha penaakulan: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Menyokong usaha penaakulan",
   "profileTeamMembers": "Ahli: {count}",
   "noPrsByTeamInWorkspace": "Tiada permintaan tarik oleh {team} dalam ruang kerja ini",
   "profilePrStateFilterLabel": "Tapis permintaan tarik mengikut status",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Dialog ini akan tutup dengan sendirinya selepas log masuk selesai.",
   "claudeSignInClosesItselfAll": "Dialog ini akan tutup dengan sendirinya selepas semua akaun telah log masuk.",
   "transcriptClaudeSignInExpiredTitle": "Log masuk Claude Code telah tamat tempoh",
-  "transcriptClaudeSignInExpiredBody": "Larian berhenti kerana akaunnya tidak lagi disahkan. Log masuk semula, kemudian cuba semula giliran ini.",
+  "transcriptClaudeSignInExpiredBody": "Larian berhenti kerana tiada akaun Claude Code yang log masuk, atau log masuknya tidak lagi berfungsi. Log masuk di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.",
   "transcriptSignInExpiredTitle": "Log masuk penyedia telah tamat tempoh",
-  "transcriptSignInExpiredBody": "Larian berhenti kerana kelayakan penyedianya tidak lagi berfungsi. Sambung semula dalam Tetapan → Penyedia, kemudian cuba semula giliran ini.",
+  "transcriptSignInExpiredBody": "Larian berhenti kerana kredensial penyedia modelnya tidak lagi berfungsi. Sambung semula di bawah Tetapan → Pelayan → Penyedia model, kemudian cuba semula giliran ini.",
   "helpMenuLabel": "Bantuan",
   "helpWhatsNew": "Apa yang baharu",
   "helpReportProblem": "Laporkan masalah",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Kunci diputar. Semua orang yang log masuk melalui Connect perlu log masuk semula.",
   "connectCliLabel": "Daripada terminal",
   "onboardingStepSignIn": "Log masuk",
+  "onboardingStepTickets": "Tiket",
+  "onboardingTicketsTitle": "Di manakah tiket anda disimpan?",
+  "onboardingTicketsSubtitle": "Simpan tiket dalam Control Center, atau kerjakan tiket yang sudah dimiliki pasukan anda dalam Linear. Dengan Linear, log masuk supaya apa yang anda lakukan di sana dilakukan sebagai anda. Anda boleh menukar ini kemudian dalam Tetapan → Ruang kerja → Integrasi.",
   "onboardingConnectTitle": "Pilih cara orang log masuk",
   "onboardingConnectSubtitle": "Control Center berfungsi dengan GitHub, Google Calendar, Linear, Slack dan carian GIF melalui aplikasi yang didaftarkan dengan setiap pembekal. Pilih aplikasi siapa yang digunakan oleh pelayan ini. Anda boleh mengubahnya kemudian di Tetapan → Pelayan → Daftar masuk tunggal.",
   "onboardingConnectOwnNext": "Cipta aplikasi GitHub untuk pelayan ini sekarang, atau tambah aplikasi anda kemudian di Tetapan → Pelayan → Daftar masuk tunggal.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Anda",
   "onboardingYouTitle": "Pilih nama pengguna anda",
   "onboardingYouSubtitle": "Nama pengguna anda ialah cara orang menyebut anda dan cara kerja anda dilabelkan. Anda boleh menukarnya dan nama paparan anda kemudian di Tetapan → Anda → Profil.",
+  "onboardingWorkspaceSubtitle": "Namakan ruang kerja pertama anda: projek, pasukan atau inisiatif. Anda boleh menambah logo sekarang dan memautkan repositori kemudian dalam Tetapan → Ruang kerja → Repositori.",
+  "onboardingSandboxSubtitle": "Ejen berjalan di dalam kotak pasir, jadi ia tidak boleh menyentuh bahagian lain mesin anda. Anda boleh melangkau langkah ini sekarang dan menghidupkannya kemudian dalam Tetapan → Pelayan → Kotak pasir.",
+  "onboardingVoiceSubtitle": "Pilih model pertuturan dan pasangnya untuk mendikte mesej ke dalam komposer. Parakeet TDT v3, model yang disyorkan, pantas dan pelbagai bahasa, dan ia berjalan pada pelayan anda. Anda boleh melangkau langkah ini dan menghidupkannya kemudian dalam Tetapan → Pelayan → Model suara & mesyuarat.",
   "signInErrorAccountAlreadyBound": "Akaun {provider} ini sudah disambungkan kepada orang lain pada pelayan ini. Log masuk dengan akaun {provider} yang lain.",
   "forgeTokenExpiresOn": "Token tamat tempoh {date}",
   "forgeTokenExpiredOn": "Token tamat tempoh pada {date}. Tampal yang baharu untuk terus berfungsi.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Masukkan URL http atau https tanpa nama pengguna, kata laluan atau #fragment.",
   "mcpServerEnvLabel": "Pembolehubah persekitaran",
   "mcpServerHeadersLabel": "Pengepala",
+  "mcpServerOauthClientTitle": "Klien OAuth",
+  "mcpServerOauthClientDescription": "Hanya untuk pelayan yang hanya membenarkan log masuk daripada klien yang didaftarkan terlebih dahulu. Biarkan kosong dan Control Center mendaftar sendiri.",
+  "mcpServerOauthClientSecretStored": "Rahsia telah disimpan. Masukkan rahsia baharu untuk menggantikannya.",
+  "mcpServerOauthClientInvalid": "Masukkan ID klien tanpa ruang. Rahsia klien memerlukan ID klien.",
+  "mcpServerRegistrationRefused": "Pelayan ini hanya membenarkan log masuk klien yang didaftarkan terlebih dahulu. Sunting pelayan dan masukkan ID klien OAuth.",
   "mcpServerSecretsDescription": "Nilai disimpan sebagai rahsia dan tidak akan ditunjukkan semula.",
   "mcpServerHeadersExample": "Contohnya, pengepala Authorization dengan token pembawa.",
   "mcpServerEnvAdd": "Tambah pembolehubah",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Pelayan tidak mengenali salah satu had ini.",
   "codeModeRefusedLimitOutOfRange": "Salah satu had ini berada di luar apa yang dibenarkan pelayan.",
   "codeModeRefusedUnknownSetting": "Pelayan tidak mengenali tetapan itu.",
+  "runsPageTitle": "Larian",
+  "runsPageSubtitle": "Setiap larian ejen dalam ruang kerja ini, yang terbaru dahulu: apa yang dijalankannya, bagaimana ia tamat dan lognya.",
+  "runsFilterSpace": "Ruang",
+  "runsFilterConversation": "Perbualan",
+  "runsFilterRole": "Peranan",
+  "runsFilterChildrenOf": "Perbualan anak bagi {title}",
+  "runsFilterModel": "Model",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Cara ia tamat",
+  "runsFilterAll": "Semua",
+  "runsFilterClear": "Kosongkan penapis",
+  "runsEmpty": "Tiada larian yang sepadan",
+  "runsEmptyDescription": "Larian muncul di sini sebaik sahaja ejen mula bekerja.",
+  "runsLoadOlder": "Muat larian lama",
+  "runsAllLoaded": "Tiada larian lama",
+  "runsLoadOlderFailed": "Larian lama tidak dapat dimuatkan: {reason}",
+  "runsRowLabel": "Larian dalam {conversation}, {status}, dimulakan {started}",
+  "runsDurationRunning": "Sedang berjalan",
+  "runEndCompleted": "Selesai",
+  "runEndError": "Gagal",
+  "runEndStoppedByUser": "Dihentikan oleh seseorang",
+  "runEndBudget": "Bajet dicapai",
+  "runEndSilence": "Senyap",
+  "runEndUsageLimit": "Had penggunaan",
+  "runEndServerStopped": "Pelayan dihentikan",
+  "runEndArchived": "Dihentikan: perbualannya diarkibkan",
+  "runDetailBack": "Semua larian",
+  "runDetailNotFound": "Larian ini tidak tersedia",
+  "runDetailStarted": "Dimulakan",
+  "runDetailEnded": "Tamat",
+  "runDetailDuration": "Tempoh",
+  "runDetailModel": "Model",
+  "runDetailEndReason": "Cara ia tamat",
+  "runDetailConversation": "Perbualan",
+  "runDetailOpenConversation": "Buka perbualan",
+  "runDetailError": "Ralat",
+  "runDetailSummary": "Ringkasan",
+  "runDetailParent": "Dimulakan oleh",
+  "runDetailChildren": "Larian yang dimulakannya",
+  "runDetailTranscript": "Transkrip",
+  "runDetailRawLog": "Log mentah",
+  "runDetailLogPath": "Fail log",
+  "runDetailCopyLogPath": "Salin laluan log",
+  "runDetailNoLog": "Larian ini tidak menulis log",
+  "runDetailLogTrimmed": "Baris lama telah dipangkas oleh pelayan",
+  "runDetailLogFailed": "Log tidak dapat dibaca",
+  "runDetailRecord": "Larian",
+  "agentsPanelViewLogs": "Lihat log",
+  "observabilityRunsButton": "Larian",
+  "paletteRuns": "Larian ejen",
   "codeExecutionsTitle": "Pelaksanaan kod",
   "codeExecutionsSubtitle": "Skrip yang dijalankan oleh ejen dalam ruang kerja ini, dengan setiap panggilan alat yang mereka buat.",
   "codeExecutionsEmpty": "Belum ada skrip dijalankan di sini.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 hasil} other{{count} hasil}}",
   "codeExecutionsScopeRun": "Skrip daripada satu larian",
   "codeExecutionsScopeConversation": "Skrip daripada satu perbualan",
-  "codeExecutionsScopeAgent": "Skrip oleh satu ejen",
   "codeExecutionsShowAll": "Tunjuk semua",
   "codeExecutionUntitled": "Skrip tanpa tajuk",
   "codeExecutionRecord": "Rekod",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Dimulakan",
   "codeExecutionFactDuration": "Mengambil masa",
   "codeExecutionFactCalls": "Panggilan alat",
-  "codeExecutionFactAgent": "Ejen",
   "codeExecutionFactSurface": "Dijalankan melalui",
   "codeExecutionSurfaceHarness": "Ejen terbina",
   "codeExecutionSurfaceMcp": "Ejen luaran",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Memori puncak",
   "codeExecutionOpenConversation": "Buka perbualan",
   "codeExecutionRunScripts": "Skrip dalam larian ini",
-  "codeExecutionAgentScripts": "Skrip oleh ejen ini",
   "codeExecutionScript": "Skrip",
   "codeExecutionConsole": "Konsol",
   "codeExecutionOutputTruncated": "Output telah dipotong supaya muat dengan apa yang disimpan.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Kajian matlamat",
   "wakeOriginSchedule": "Jadual",
   "wakeOriginWatch": "Pantauan",
-  "wakeOriginReplyFrom": "Balasan daripada {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Balasan daripada perbualan induk} other{Balasan daripada {agent}}}",
   "wakeOriginReply": "Balasan",
-  "wakeOriginMessageFrom": "Mesej daripada {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Mesej daripada perbualan induk} other{Mesej daripada {agent}}}",
   "wakeOriginMessage": "Mesej",
-  "wakeOriginWorkFinishedBy": "Kerja selesai daripada {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Kerja selesai daripada perbualan induk} other{Kerja selesai daripada {agent}}}",
   "wakeOriginWorkFinished": "Kerja selesai",
   "wakeOriginLimitReset": "Had ditetapkan semula",
   "wakeOriginRecovery": "Pemulihan",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Kajian penambahbaikan",
   "wakeKindStopped": "Ditahan kerana seseorang menghentikan larian.",
   "wakeKindAttempts": "Penghantaran gagal tiga kali.",
-  "wakeKindAgentDeleted": "Ejen itu tidak wujud lagi.",
-  "wakeKindAgentNotDispatchable": "Ejen itu telah bersara.",
-  "wakeKindAgentPaused": "Ejen itu dijeda.",
+  "wakeKindAgentDeleted": "Perbualan itu tidak wujud lagi.",
+  "wakeKindAgentNotDispatchable": "Perbualan anak itu telah ditutup.",
+  "wakeKindConversationArchived": "Perbualan ini telah diarkibkan.",
   "wakeKindPersonRemoved": "Orang yang diwakilinya telah keluar daripada ruang kerja.",
   "wakeKindBudgetBlocked": "Bajet menyekat larian.",
   "wakeKindTakeOver": "Seseorang telah mengambil alih worktree.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "Pemulaan semula pelayan menghentikan larian.",
   "wakeKindServerRestarted": "Pelayan dimulakan semula semasa larian seseorang.",
   "wakeKindGuardFailed": "Satu semakan sebelum penghantaran gagal.",
-  "wakeKindLimit": "Menunggu di had penggunaan penyedia.",
+  "wakeKindLimit": "Menunggu had penggunaan penyedia ditetapkan semula.",
   "wakeKindLimitRunLive": "Menunggu larian di had penggunaan tamat.",
   "wakeKindWakeMissed": "Terlepas semasa pelayan tidak aktif.",
   "wakeKindPipelineRunEnded": "Larian pipelinenya telah tamat.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Hantar mesej yang ditahan",
   "heldSteeringDelete": "Padam mesej yang ditahan",
   "heldSteeringReleased": "{count, plural, =0{Tiada yang ditahan.} =1{Menghantar 1 mesej yang ditahan.} other{Menghantar {count} mesej yang ditahan.}}",
-  "workAgentUnknown": "satu ejen",
-  "workFeedWoke": "{count, plural, =1{Membangunkan {agent}} other{Membangunkan {agent} untuk {count} item menunggu}}",
-  "workFeedWakeSkipped": "Panggilan bangun untuk {agent} tidak dihantar.",
-  "workFeedWakeMissed": "Panggilan bangun untuk {agent} terlepas semasa pelayan tidak aktif.",
-  "workFeedScheduleCreated": "Jadual ditetapkan untuk {agent}.",
-  "workFeedScheduleEnded": "Jadual untuk {agent} telah tamat.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Membangunkan penyemak} unnamed{Membangunkan ejen perbualan ini} other{Membangunkan {agent}}}} other{{who, select, checker{Membangunkan penyemak untuk {count} item menunggu} unnamed{Membangunkan ejen perbualan ini untuk {count} item menunggu} other{Membangunkan {agent} untuk {count} item menunggu}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Panggilan bangun untuk penyemak tidak dihantar.} unnamed{Panggilan bangun untuk ejen perbualan ini tidak dihantar.} other{Panggilan bangun untuk {agent} tidak dihantar.}}",
+  "workFeedWakeMissed": "{who, select, checker{Panggilan bangun untuk penyemak terlepas semasa pelayan tidak aktif.} unnamed{Panggilan bangun untuk ejen perbualan ini terlepas semasa pelayan tidak aktif.} other{Panggilan bangun untuk {agent} terlepas semasa pelayan tidak aktif.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Jadual ditetapkan untuk ejen perbualan ini.} other{Jadual ditetapkan untuk {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Jadual untuk ejen perbualan ini telah tamat.} other{Jadual untuk {agent} telah tamat.}}",
   "workFeedOpenSchedule": "Buka jadual",
-  "workFeedNoteFromAgent": "{agent} meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Ejen perbualan ini meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:} other{{agent} meninggalkan nota ini untuk dirinya sendiri, dengan kata-katanya sendiri:}}",
   "workFeedNoteFromPerson": "Peringatan yang ditetapkan oleh seseorang:",
   "workFeedLimitParkHeld": "Dijeda di had penggunaan {provider}. Had itu ditetapkan semula pada {time}.",
   "workFeedLimitParkPending": "Dijeda di had penggunaan {provider}. Disambung pada {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Tidak lagi menunggu di had penggunaan {provider}.",
   "workFeedLimitParkResume": "Sambung",
   "workFeedLimitParkCancel": "Batal",
-  "workFeedStillInFlight": "Keadaan yang diserahkan kepada {agent} selepas pemadatan",
+  "workFeedStillInFlight": "{who, select, unnamed{Keadaan yang diserahkan kepada ejen perbualan ini selepas pemadatan} other{Keadaan yang diserahkan kepada {agent} selepas pemadatan}}",
   "workFeedShowDetails": "Tunjuk butiran",
   "workFeedHideDetails": "Sembunyikan butiran",
   "workFeedCommandRefused": "Arahan itu ditolak.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Hanya orang yang memulakan matlamat ini boleh melakukannya.",
   "goalRefusalNotPaused": "Jedakan matlamat dahulu.",
   "goalRefusalContractInvalid": "Kontrak matlamat tidak dapat dibaca.",
-  "goalRefusalCheckerUnknown": "Tiada ejen dengan nama itu.",
-  "goalRefusalCheckerAmbiguous": "Lebih daripada satu ejen mempunyai nama itu. Gunakan idnya.",
-  "goalRefusalCheckerIsGoalAgent": "Penyemak mesti ejen yang lain daripada ejen yang membuat kerja.",
   "goalRefusalCommandInvalid": "Arahan /goal ini tidak dapat dibaca.",
   "goalCardWorking": "Berfungsi · segmen {segment}",
   "goalCardWaiting": "Menunggu panggilan bangun seterusnya",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Dakwaannya bahawa ia telah selesai sedang menunggu semakan.",
   "goalHoldDetailLimitParks": "Ia terlalu kerap mencapai had penggunaan. Semak, kemudian sambung.",
   "goalHoldDetailInput": "Menunggu jawapan dalam perbualan.",
-  "peerAsksSection": "Soalan",
-  "peerAskTo": "Kepada {agent}",
-  "peerAskKindAsk": "Soalan",
-  "peerAskKindConsult": "Rundingan",
-  "peerAskKindReview": "Kajian",
-  "peerAskStatusPending": "Menunggu",
-  "peerAskStatusAnswered": "Dijawab",
-  "peerAskStatusFailed": "Gagal",
-  "peerAskStatusExpired": "Luput",
-  "peerAskStatusCancelled": "Dibatalkan",
-  "peerAskAsked": "Ditanya {time}",
-  "peerAskExpires": "Tamat pada {time}",
-  "peerAskPromised": "Berjanji akan menjawab",
-  "peerAskBackground": "Di latar belakang",
-  "peerAskCancel": "Batalkan soalan",
-  "peerAskAlreadySettled": "Soalan itu telah selesai.",
   "slashHintGoal": "Usaha ke arah matlamat sehingga ia selesai. Bendera: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Ulang tugasan, setiap sela atau mengikut rentak ejen",
   "slashHintSchedule": "Jalankan tugasan kemudian: dalam 2h, pada 09:00 atau mengikut cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Hanya pentadbir ruang kerja boleh membuat keputusan mengenai cadangan ini.",
   "improvementKindMemoryFact": "Fakta memori",
   "improvementKindPolicy": "Polisi",
-  "improvementKindAgentNote": "Nota ejen",
   "improvementKindSkillEdit": "Perubahan kemahiran",
   "improvementKindSkillNew": "Kemahiran baharu",
-  "improvementScopeAgent": "Ejen ini",
   "improvementScopeRepository": "Repositori ini",
   "improvementScopeWorkspace": "Seluruh ruang kerja",
   "improvementStatusProposed": "Dicadangkan",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Berhenti dan tanya apabila",
   "goalContractStopWhenHint": "Migrasi akan memadamkan data",
   "goalContractEditTitle": "Sunting maksud siap",
-  "goalCheckerTitle": "Siapa yang menyemak matlamat ini",
   "goalCheckerLabel": "Penyemak",
   "goalCheckerNone": "Tiada penyemak berasingan",
   "goalCheckerNoneWeaker": "Tanpa penyemak berasingan, ejen menyemak kerjanya sendiri, yang kurang menangkap kesilapan.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Pemilik: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 larian} other{{runs} larian}}, {skips, plural, =0{tiada langkau} =1{1 langkau} other{{skips} langkau}}",
   "scheduleExpires": "Tamat pada {time}",
+  "scheduleHeldSince": "Ditahan sejak {time}: perbualan telah dihentikan. Mesej di sana, atau menyambung semula panggilan bangun yang ditahan, membolehkannya berjalan.",
   "scheduleNextFires": "Seterusnya: {times}",
   "schedulesTitle": "Jadual",
   "schedulesSubtitle": "Jadual, gelung dan pantauan yang mengejutkan ejen.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Pilih ruang",
   "scheduleConversationLabel": "Perbualan",
   "scheduleConversationHint": "Pilih perbualan",
-  "scheduleAgentLabel": "Ejen",
-  "scheduleAgentHint": "Pilih siapa yang dibangunkan",
   "scheduleNoteLabel": "Setiap larian bermula daripada",
   "scheduleNoteHint": "Ringkaskan apa yang berubah semalaman dan tandakan apa-apa yang tersekat.",
   "scheduleExpiresInDays": "Tamat selepas (hari)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Sambung",
   "scheduleOpenChainRoot": "Buka jadual pertama dalam rantaian ini",
   "scheduleSectionFacts": "Butiran",
-  "scheduleFactAgent": "Membangunkan",
   "scheduleFactConversation": "Dalam",
   "scheduleConversationUnknown": "Perbualan yang mungkin tidak anda lihat",
   "scheduleFactOwner": "Pemilik",
   "scheduleNoOwner": "Tiada sesiapa",
   "scheduleFactNextFires": "Cetusan seterusnya",
   "scheduleFactNext": "Cetusan seterusnya",
+  "scheduleFactHeld": "Ditahan",
   "scheduleFactLast": "Terakhir dicetus",
   "scheduleFactRuns": "Larian",
   "scheduleRunsNoCap": "{count, plural, =1{1 larian, tanpa had} other{{count} larian, tanpa had}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Sebagai pentadbir, anda membuat keputusan mengenai ini: ia menukar kemahiran atau polisi untuk seluruh ruang kerja.",
   "improvementNeedsCampaign": "Jalankan penilaian yang lulus sebelum menerima perubahan kemahiran ini.",
   "improvementsBackToList": "Semua penambahbaikan",
-  "improvementMeta": "{kind} · {scope} · dicadangkan oleh {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Terima",
   "improvementAcceptedDone": "Diterima.",
   "improvementReject": "Tolak",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Had jadual",
   "dispatchLimitsSubtitle": "Had bilangan jadual dan pantauan yang boleh dimiliki ejen, serta lalainya.",
   "dispatchLimitRange": "1 hingga {max}",
-  "dispatchLimitPerConversation": "Setiap ejen dalam satu perbualan",
-  "dispatchLimitPerConversationHelp": "Jadual aktif atau dijeda yang boleh dimiliki seorang ejen dalam satu perbualan.",
-  "dispatchLimitPerAgent": "Setiap ejen",
-  "dispatchLimitPerAgentHelp": "Jadual aktif atau dijeda yang boleh dimiliki seorang ejen merentas ruang kerja.",
+  "dispatchLimitPerConversation": "Setiap perbualan",
+  "dispatchLimitPerConversationHelp": "Jadual aktif atau dijeda yang boleh dimiliki satu perbualan.",
   "dispatchLimitPerWorkspace": "Dalam ruang kerja",
   "dispatchLimitPerWorkspaceHelp": "Jadual aktif atau dijeda dalam seluruh ruang kerja.",
   "dispatchLimitCostCap": "Had kos lalai (dolar)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "Dalam {zone}, zon masa di atas.",
   "dispatchDigestHourRange": "0 hingga 23",
   "goalRecordCrumb": "Matlamat",
-  "goalNodeNeedsAgent": "Pilih ejen yang mengusahakan matlamat ini.",
   "goalNodeNeedsObjective": "Tulis objektif.",
   "goalNodeContractInvalid": "Kontrak ada medan yang melebihi had; ia tidak disimpan sehingga dibetulkan.",
   "goalNodeBudget": "Bajet (dolar)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Objektif",
   "pipelineRunGoalStep": "Langkah {step} mengusahakan matlamat",
   "pipelineRunOpenGoal": "Buka matlamat",
-  "pipelineRunHeldBudget": "Larian ini ditahan: orkestrasinya telah mencapai had kosnya.",
+  "pipelineRunHeldBudget": "Larian ini ditahan: ia telah mencapai had kosnya.",
   "pipelineRunHeldOther": "Larian ini ditahan ({reason}).",
   "pipelineRunHeldSpent": "Dibelanjakan {spent} daripada {cap}. Naikkan had dan larian akan diteruskan.",
   "pipelineRunRaiseCap": "Naikkan had",
-  "pipelineRunRaiseCapTitle": "Naikkan had orkestrasi",
+  "pipelineRunRaiseCapTitle": "Naikkan had kos larian",
   "pipelineRunCapRaised": "Had dinaikkan. Larian akan diteruskan sebentar lagi.",
   "goalLaunchChecks": "Semakan",
   "goalLaunchChecksHelp": "Arahan yang mesti lulus sebelum matlamat boleh selesai. Pilihan.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Tidak disambung selepas had penggunaan {provider} ({time}).",
   "workFeedCommandRefusedNamed": "Arahan /{command} ditolak.",
   "improvementRefusalQueued": "Kajian perbualan ini sudah menunggu untuk dijalankan.",
-  "improvementRefusalAgentNotFound": "Ejen itu bukan ejen dalam ruang kerja ini.",
   "workRefusalWakeQueueFull": "Terlalu banyak panggilan bangun sudah menunggu di sini. Cuba lagi selepas sebahagiannya dijalankan.",
-  "orchestrationRefusalCapInvalid": "Had baharu mesti lebih tinggi daripada had semasa dan jumlah yang telah dibelanjakan, dan paling banyak $1,000.",
-  "orchestrationRefusalCapChanged": "Seseorang telah menaikkan had dahulu. Semak had baharu dan cuba lagi.",
   "workFeedCapRaised": "{person} menaikkan had belanjawan larian itu daripada {oldCap} kepada {newCap}.",
   "workFeedPersonUnknown": "Seseorang",
   "workFeedApplyIncomplete": "Perubahan yang diterima kepada kemahiran {skill} tidak dapat diselesaikan, kerana kemahiran itu berubah sementara itu. Cadangan itu telah dikembalikan.",
   "workFeedOpenImprovement": "Buka penambahbaikan",
-  "peerAskFailNoOutput": "Ia tamat tanpa jawapan.",
-  "peerAskFailRunFailed": "Lariannya gagal.",
-  "peerAskFailStoppedByPerson": "Seseorang menghentikan larian itu.",
-  "peerAskFailBudget": "Lariannya mencapai bajetnya.",
-  "peerAskFailSilence": "Lariannya senyap dan telah dihentikan.",
-  "peerAskFailUsageLimit": "Lariannya berhenti di had penggunaan penyedia.",
-  "peerAskFailNotDelivered": "Soalan itu tidak pernah dihantar.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 mesej ditahan di had penggunaan} other{{count} mesej ditahan di had penggunaan}}",
-  "wakeKindRuleFolded": "Peristiwa kemudian menggantikannya.",
+  "wakeKindRuleFolded": "Peristiwa kemudian bagi pantauan yang sama mengambil tempatnya.",
   "goalCardWaitingNext": "Menunggu perkara yang disediakannya · memeriksa semula menjelang {time}",
   "raiseCapAtMost": "Masukkan paling banyak {max}.",
   "raiseCapNowAt": "Had kini ialah {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Hari bekerja pada 09:00",
   "schedulePresetDaily": "Setiap hari pada 09:00",
   "schedulePresetHourly": "Setiap jam, tepat pada minit 0",
-  "orchestrationRefusalNotYours": "Hanya orang yang larian ini bertindak untuk boleh menukarnya.",
   "heldSteeringLimitNote": "Ini dihantar apabila orang yang larian ini bekerja untuk menyambungkannya. Jika tidak disambung dalam masa 7 hari selepas tetapan semula, ia ditahan untuk orang itu.",
   "heldSteeringLimitResetsAt": "Had ditetapkan semula pada {time}. Ini dihantar apabila orang yang larian ini bekerja untuk menyambungkannya.",
   "workFeedLimitParkExpires": "Tamat pada {time}",
-  "workFeedSchedulePaused": "{person} menjeda jadual untuk {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} menjeda jadual untuk ejen perbualan ini.} other{{person} menjeda jadual untuk {agent}.}}",
   "goalCardApproveNotYours": "Hanya orang yang memulakan larian saluran paip ini boleh meluluskan penyelesaian matlamat ini.",
   "goalCardObjective": "Objektif",
-  "planNeedsWrite": "Meluluskan atau menukar pelan ini memerlukan akses tulis kepada setiap repositori dalam ruang ini. Pentadbir ruang kerja boleh memberikannya.",
   "scheduleSpentWithChain": "{spent} daripada {cap}, termasuk setiap jadual dalam rantaiannya",
   "mcpServersSettingsSubtitle": "Pelayan MCP terbina dalam, dan pelayan MCP yang alatannya diterima oleh larian ejen dalam ruang kerja ini.",
   "mcpPersonalServers": "Pelayan MCP anda",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (tidak disahkan)",
   "prRowSelect": "Pilih {title}",
   "prTableSelectAll": "Pilih semua pull request",
-  "planVersionRewind": "Kembali ke versi {version}",
   "messageAuthorYou": "Anda",
   "systemMessageLabel": "Sistem: {content}",
   "retryUploadNamed": "Cuba semula muat naik {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Mula dan tamat, dalam format 24 jam.",
   "settingsMembersInviteAdminOnly": "Hanya pentadbir ruang kerja boleh menjemput ahli.",
   "accountPoolNeedsSecondAccount": "Tambah akaun kedua untuk menyediakan giliran.",
-  "settingsCountOfTotalOn": "{count} daripada {total} dihidupkan",
   "settingsSandboxBackendNeedsSandboxing": "Hidupkan sandboxing untuk memilih backend.",
   "settingsPreviewSampleHeading": "Pull request sedia untuk semakan",
   "settingsPreviewSampleBody": "Dua ejen selesai dengan perubahan mereka dan setiap semakan lulus.",

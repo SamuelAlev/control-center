@@ -1,11 +1,9 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/ticketing/presentation/screens/tickets_screen.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -13,8 +11,11 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/ticket_people.dart';
 
 /// Fixes the active workspace so the screen renders without the real
 /// workspace-resolution chain.
@@ -62,13 +63,16 @@ Ticket _ticket(String id, String title, TicketStatus status) => Ticket(
   updatedAt: DateTime(2026, 1, 1),
 );
 
-Widget _wrap(Widget child, AppPreferences prefs) => ProviderScope(
+Widget _wrap(
+  Widget child,
+  AppPreferences prefs, {
+  List<Override> extra = const [],
+}) => ProviderScope(
   overrides: [
+    ...extra,
     appPreferencesProvider.overrideWithValue(prefs),
     activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
-    workspaceAgentsProvider.overrideWith(
-      (ref, workspaceId) => Stream.value(const <Agent>[]),
-    ),
+    ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
     workspaceTicketsProvider.overrideWith(
       (ref, workspaceId) => Stream.value([
         _ticket('1', 'Wire up the dashboard', TicketStatus.open),
@@ -182,8 +186,8 @@ void main() {
             appPreferencesProvider.overrideWithValue(prefs),
             activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
             ticketSelectionProvider.overrideWith(_PresetSelection.new),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value(const <Agent>[]),
+            ...ticketPeopleOverrides(
+              others: [ticketTestMember('u-ada', 'Ada')],
             ),
             workspaceTicketsProvider.overrideWith(
               (ref, workspaceId) => Stream.value([
@@ -231,9 +235,7 @@ void main() {
           appPreferencesProvider.overrideWithValue(prefs),
           activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
           ticketSelectionProvider.overrideWith(_PresetSelection.new),
-          workspaceAgentsProvider.overrideWith(
-            (ref, workspaceId) => Stream.value(const <Agent>[]),
-          ),
+          ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
           workspaceTicketsProvider.overrideWith(
             (ref, workspaceId) => Stream.value([
               _ticket('1', 'Wire up the dashboard', TicketStatus.open),
@@ -262,6 +264,34 @@ void main() {
     expect(find.text('Labels'), findsOneWidget);
   });
 
+  testWidgets('the bulk assignee picker offers only people', (tester) async {
+    tester.view.physicalSize = const Size(1400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _wrap(
+        const TicketsScreen(),
+        prefs,
+        extra: [ticketSelectionProvider.overrideWith(_PresetSelection.new)],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.text('Assignee'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(const ValueKey('ticket-assignee-none')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('ticket-assignee-$kTicketTestMe')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('ticket-assignee-u-ada')), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
+  });
+
   testWidgets('row checkboxes are named checkboxes with their state', (
     tester,
   ) async {
@@ -277,9 +307,7 @@ void main() {
           appPreferencesProvider.overrideWithValue(prefs),
           activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
           ticketSelectionProvider.overrideWith(_PresetSelection.new),
-          workspaceAgentsProvider.overrideWith(
-            (ref, workspaceId) => Stream.value(const <Agent>[]),
-          ),
+          ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
           workspaceTicketsProvider.overrideWith(
             (ref, workspaceId) => Stream.value([
               _ticket('1', 'Wire up the dashboard', TicketStatus.open),
@@ -335,9 +363,7 @@ void main() {
           activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
           ticketSelectionProvider.overrideWith(_ThreeSelected.new),
           ticketWorkflowServiceProvider.overrideWithValue(workflow),
-          workspaceAgentsProvider.overrideWith(
-            (ref, workspaceId) => Stream.value(const <Agent>[]),
-          ),
+          ...ticketPeopleOverrides(others: [ticketTestMember('u-ada', 'Ada')]),
           workspaceTicketsProvider.overrideWith(
             (ref, workspaceId) => Stream.value([
               _ticket('1', 'Wire up the dashboard', TicketStatus.open),

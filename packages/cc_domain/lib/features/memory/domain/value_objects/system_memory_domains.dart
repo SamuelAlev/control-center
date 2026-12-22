@@ -7,7 +7,7 @@ import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_sco
 class SystemMemoryDomains {
   const SystemMemoryDomains._();
 
-  /// Decisions captured from meetings, tickets and orchestrations.
+  /// Decisions captured from meetings and tickets.
   static const String decisions = 'decisions';
 
   /// Outcomes of completed, schema-validated tickets.
@@ -25,9 +25,6 @@ class SystemMemoryDomains {
   /// precedence over a learned suppression when the two disagree.
   static const String reviewGuidelines = 'review-guidelines';
 
-  /// Approved orchestration plans.
-  static const String orchestration = 'orchestration';
-
   /// All system domains — excluded from the propose-policy nudge.
   static const Set<String> all = {
     decisions,
@@ -35,7 +32,6 @@ class SystemMemoryDomains {
     prReviews,
     reviewSuppressions,
     reviewGuidelines,
-    orchestration,
   };
 
   /// True when [domainSlug] names a system domain, whether or not it is scoped

@@ -1,72 +1,56 @@
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
 import 'package:control_center/shared/editor/editor_tab_opener.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
-/// The two plan flavours Plan Studio hosts: an agent-authored plan document
-/// (`submit_plan`) or an orchestration proposal.
-enum PlanTabKind {
-  /// A plan-mode document.
-  document('document'),
-
-  /// An orchestration proposal.
-  orchestration('orchestration');
-
-  const PlanTabKind(this.wire);
-
-  /// The value Plan Studio's route/args use.
-  final String wire;
-}
-
-/// Builds the editor tab that hosts Plan Studio for one plan.
+/// Builds the editor tab that shows one plan a Plan-mode conversation
+/// delivered.
 ///
-/// `dedupKey` is the plan's identity, so re-opening the same plan refocuses its
-/// tab instead of stacking a second copy of the canvas.
-EditorTab planStudioTab({
-  required PlanTabKind kind,
-  required String id,
+/// `dedupKey` is the plan's identity, so re-opening the same plan refocuses
+/// its tab instead of stacking a second copy.
+EditorTab planTab({
+  required String planId,
+  required String conversationId,
+  required String spaceId,
   required String label,
 }) => EditorTab(
   kind: MessagingTabKinds.plan,
   label: label,
   icon: MessagingTabKinds.iconFor(MessagingTabKinds.plan),
-  dedupKey: 'plan:${kind.wire}:$id',
-  args: {'planKind': kind.wire, 'planId': id},
+  dedupKey: 'plan:$planId',
+  args: {
+    'planId': planId,
+    'conversationId': conversationId,
+    'spaceId': spaceId,
+  },
 );
 
-/// Opens Plan Studio for one plan.
-///
-/// Inside the messaging IDE this is a new editor tab next to the
-/// conversation that produced the plan — the plan stays where it was authored
-/// instead of throwing the operator out to a global page. On a surface with no
-/// host layout (the PR workbench's chat tab, a dialog) it falls back to the
-/// standalone `/plans/<kind>/<id>` route, which remains a real deep link.
-void openPlanStudio(
+/// Opens [plan] in a tab next to the conversation that delivered it. Does
+/// nothing on a surface with no editor layout (the caller offers the action
+/// only where one exists).
+void openPlanTab(
   BuildContext context, {
-  required String workspaceId,
-  required PlanTabKind kind,
-  required String id,
-  String? title,
+  required PlanDocument plan,
+  required String spaceId,
 }) {
-  final opener = EditorTabOpenerScope.maybeOf(context);
-  if (opener == null) {
-    context.go(planStudioRoute(workspaceId, kind.wire, id));
-    return;
-  }
-  opener.open(
-    planStudioTab(kind: kind, id: id, label: planTabLabel(context, title)),
+  EditorTabOpenerScope.maybeOf(context)?.open(
+    planTab(
+      planId: plan.id,
+      conversationId: plan.conversationId,
+      spaceId: spaceId,
+      label: planTabLabel(context, plan.goal),
+    ),
   );
 }
 
-/// Tab-strip label for a plan: its goal, clipped to a tab-sized string, falling
-/// back to the generic studio title when the plan has no usable goal yet.
+/// Tab-strip label for a plan: its goal, clipped to a tab-sized string,
+/// falling back to "Plan" when the plan has no usable goal yet.
 String planTabLabel(BuildContext context, String? title) {
   final trimmed = title?.trim() ?? '';
   if (trimmed.isEmpty) {
-    return AppLocalizations.of(context).planStudioTitle;
+    return AppLocalizations.of(context).planTabTitle;
   }
   const maxChars = 32;
   if (trimmed.length <= maxChars) {

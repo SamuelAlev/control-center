@@ -6,7 +6,7 @@ over `cc_rpc` instead of touching a database directly. Web-safe pure Dart.
 
 ## Responsibilities
 
-- Implement `cc_domain` repository interfaces (`AgentRepository`,
+- Implement `cc_domain` repository interfaces (`ConversationRepository`,
   `WorkspaceRepository`, `WorkspaceFilesystemPort`, …) as RPC-backed adapters
   (e.g. `RpcWorkspaceFilesystemPort`). Reads map to `repo/call` + `sub/*`
   watch queries; writes map to the corresponding server ops.

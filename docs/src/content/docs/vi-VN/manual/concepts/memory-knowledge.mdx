@@ -1,28 +1,26 @@
 ---
 title: Bộ nhớ và khả năng hiểu mã
-description: Cách bộ nhớ không gian làm việc (sự kiện, chính sách, bản nháp) đến được prompt của agent, và đồ thị mã, LSP, tìm kiếm cấu trúc cùng trình gỡ lỗi bổ trợ cho nhau ra sao.
+description: Cách bộ nhớ không gian làm việc (sự kiện, chính sách, ghi chú làm việc) và Bộ nhớ Space đến được prompt của agent, và đồ thị mã, LSP, tìm kiếm cấu trúc cùng trình gỡ lỗi bổ trợ nhau ra sao.
 slug: vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center cung cấp cho agent hai loại nhận thức bền vững: **bộ nhớ** (những gì nhóm bạn đã quyết định và học được) và **khả năng hiểu mã** (những gì mã của bạn định nghĩa, gọi đến và biên dịch).
 
-## Bộ nhớ không gian làm việc: sự kiện, chính sách và bản nháp
+## Bộ nhớ: sự kiện, chính sách, Bộ nhớ Space và ghi chú làm việc
 
 | Lớp | Mục đích | Cách đến được prompt |
 | --- | --- | --- |
 | **Sự kiện** | Tri thức kèm điểm tin cậy (quy ước, kết quả, quyết định) | Tìm qua `search_memory` (cộng với một danh sách rút gọn theo từ khóa khi khởi chạy) |
 | **Chính sách** | Quy tắc mà agent phải tuân theo, nhóm theo lĩnh vực | **Tất cả chính sách đang hoạt động** được đưa vào mọi lần khởi chạy, không lọc |
-| **Bộ nhớ làm việc** | Bản nháp riêng của từng agent | Đưa nguyên văn vào prompt của agent đó |
+| **Bộ nhớ Space** | Một văn bản Markdown cho mỗi Space, cùng các phiếu và tài liệu đính kèm, do người và agent viết | Mọi lần chạy trong Space đều nhận được nó dưới dạng dữ liệu: 12.000 ký tự đầu tiên, và tiêu đề, trạng thái cùng đoạn trích của từng tệp đính kèm mà người của lần chạy có thể đọc |
+| **Ghi chú làm việc** | Bản nháp của hội thoại (`get_my_notes`, `update_my_notes`), do agent của hội thoại đọc và ghi | Được đưa nguyên văn vào các lần chạy của hội thoại |
 
 - **Lịch sử thay vì ghi đè:** mâu thuẫn với một sự kiện sẽ thay thế sự kiện cũ thay vì ghi đè lên nó, giữ lại dấu vết kiểm toán.
 - **Phạm vi:** các lĩnh vực hoặc áp dụng cho toàn không gian làm việc, hoặc giới hạn trong một kho mã (sự kiện theo kho mã được xếp hạng cao hơn trong kho đó).
-- **Phần mở đầu khi khởi chạy:** bao gồm mọi chính sách đang hoạt động, bản nháp của agent và tối đa 5 sự kiện khớp từ khóa (khoảng 1.200 ký tự, chỉ với tác vụ ≥20 ký tự). Agent gọi `search_memory` để truy hồi kết hợp từ khóa và ngữ nghĩa (truy hồi ngữ nghĩa yêu cầu mô hình embedding được cài *trước khi* ghi sự kiện).
-- **Ai ghi:** agent ghi qua `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` và `harmonize_memory`. Sau một mục tiêu đã xác minh hoặc `/refine`, các **cải tiến** được đề xuất sẽ chờ người duyệt.
-
-:::note[Quyền đọc bộ nhớ]
-Việc đọc bộ nhớ mặc định mở khi lỗi: các mục `memory_access_grant.*` còn thiếu mặc định là `read`, trong khi ghi chính sách (`propose_policy`) yêu cầu `write` tường minh. Ghi một quyền `none` tường minh nếu một vai trò không được phép đọc một lĩnh vực.
-:::
+- **Phần mở đầu khi khởi chạy:** bao gồm mọi chính sách đang hoạt động, Bộ nhớ Space, ghi chú làm việc của hội thoại, và tối đa 5 sự kiện khớp từ khóa (khoảng 1.200 ký tự, chỉ với tác vụ có từ 20 ký tự trở lên). Agent gọi `search_memory` để truy hồi kết hợp từ khóa và ngữ nghĩa (truy hồi ngữ nghĩa yêu cầu mô hình embedding được cài *trước khi* các sự kiện được ghi).
+- **Ai ghi:** agent ghi qua `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` và `harmonize_memory`. Sau một mục tiêu đã xác minh hoặc `/refine`, các **cải tiến** được đề xuất sẽ chờ người duyệt. Bộ nhớ Space được ghi bằng `update_space_memory`, `attach_to_space_memory` và `detach_from_space_memory`.
+- **Bộ nhớ Space và bộ nhớ không gian làm việc:** sự kiện và chính sách áp dụng cho toàn không gian làm việc; bộ nhớ Space giữ những gì một chủ đề cần qua các hội thoại của nó. Xem [Giữ bộ nhớ Space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#giữ-bộ-nhớ-space).
 
 ## Khả năng hiểu mã: bốn công cụ bổ trợ nhau
 

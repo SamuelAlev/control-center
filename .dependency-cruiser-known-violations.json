@@ -46,15 +46,6 @@
   },
   {
     "type": "dependency",
-    "from": "lib/features/agents/providers/agent_providers.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "lib/features/artifacts/providers/artifact_providers.dart",
     "to": "packages/cc_data/lib/cc_data.dart",
     "rule": {
@@ -505,34 +496,7 @@
   },
   {
     "type": "dependency",
-    "from": "lib/features/orchestration/providers/orchestration_action_bindings.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "lib/features/orchestration/providers/orchestration_providers.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "lib/features/pipelines/providers/pipeline_providers.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "lib/features/plan_studio/providers/plan_studio_providers.dart",
     "to": "packages/cc_data/lib/cc_data.dart",
     "rule": {
       "severity": "error",
@@ -964,15 +928,6 @@
   },
   {
     "type": "dependency",
-    "from": "lib/features/teams/providers/team_providers.dart",
-    "to": "packages/cc_data/lib/cc_data.dart",
-    "rule": {
-      "severity": "error",
-      "name": "features-no-cc-data"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "lib/features/ticketing/presentation/widgets/ticketing_connection_card.dart",
     "to": "packages/cc_data/lib/cc_data.dart",
     "rule": {
@@ -1163,15 +1118,6 @@
   {
     "type": "dependency",
     "from": "lib/features/newsfeed/presentation/widgets/article_list_row.dart",
-    "to": "package:material_ui/material_ui.dart",
-    "rule": {
-      "severity": "error",
-      "name": "no-material-ui"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "lib/features/orchestration/presentation/widgets/orchestration_proposal_bubble.dart",
     "to": "package:material_ui/material_ui.dart",
     "rule": {
       "severity": "error",

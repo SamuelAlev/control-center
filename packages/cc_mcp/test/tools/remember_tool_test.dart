@@ -14,7 +14,7 @@ void main() {
 
   test('missing workspace_id is refused', () async {
     final result = await tool.run({
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'conv-1',
       'content': 'remember this',
     });
     expect(result.isError, isTrue);
@@ -24,7 +24,7 @@ void main() {
   test('a wrong-typed optional argument is refused by name', () async {
     final result = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'conv-1',
       'content': 'remember this',
       'importance': 'high',
     });
@@ -39,13 +39,23 @@ void main() {
   test('stores a hot working-memory item', () async {
     final result = await tool.run({
       'workspace_id': 'ws-1',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'conv-1',
       'content': 'the API uses bearer tokens',
     });
     expect(result.isError, isFalse);
     expect(working.items, hasLength(1));
     expect(working.items.single.workspaceId, 'ws-1');
     expect(working.items.single.content, 'the API uses bearer tokens');
+    expect(working.items.single.conversationId, 'conv-1');
+  });
+
+  test('a caller that is not an agent run is refused', () async {
+    final result = await tool.run({
+      'workspace_id': 'ws-1',
+      'content': 'remember this',
+    });
+    expect(result.isError, isTrue);
+    expect(working.items, isEmpty);
   });
 }
 

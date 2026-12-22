@@ -1,11 +1,11 @@
 ---
 title: Pipelines og utløsere
-description: Bygg gjentakbare DAG-arbeidsflyter, koble til manuelle, hendelses-, tidsplan- eller webhook-utløsere, kjør dem, og overvåk eller gjenopprett feilede steg.
+description: Bygg gjentakbare DAG-arbeidsflyter, definer agentene stegene deres kjører, koble til manuelle, hendelses-, tidsplan- eller webhook-utløsere, og overvåk eller gjenopprett feilede steg.
 slug: nb-NO/handbok/slik-gjor-du/opprett-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-En **pipeline** er en gjenbrukbar, grafbasert arbeidsflyt med agentkjøringer, shellskript, rutere og godkjenninger. Administrer definisjoner under **Innstillinger → Arbeidsområde → Pipelines**, og kjør eller overvåk dem under **Pipelines** i sidemenyen.
+En **pipeline** er en gjenbrukbar, grafbasert arbeidsflyt med agentkjøringer, shellskript, rutere og godkjenninger. Hvert steg som kjører en agent, sier hvilken agent det kjører gjennom en node av typen **Agent** eller sin egen definisjon. Administrer definisjoner under **Innstillinger → Arbeidsområde → Pipelines**, og kjør eller overvåk dem under **Pipelines** i sidemenyen.
 
 Alle nodetyper og utløserpayloads finner du i [Pipeline-steg og domenehendelser](/nb-NO/handbok/referanse/pipeline-steg/).
 
@@ -13,19 +13,34 @@ Alle nodetyper og utløserpayloads finner du i [Pipeline-steg og domenehendelser
 
 1. Åpne **Innstillinger → Arbeidsområde → Pipelines**, klikk **Ny pipeline**, og gi den et nytt navn. (Innebygde pipelines er skrivebeskyttet; klikk **Dupliser** for å tilpasse en.)
 2. Dra noder fra **Nodebibliotek** over på lerretet, og koble hver utgangsport til neste nodes inngangsport (hold musepekeren over en ledning og klikk **Fjern tilkobling**).
-   - **Agentnoder** (prompt, teamutsending, for-each, godkjenning, mål) krever et rom: koble en **Open conversation**-node foran dem (med repoer og gren), eller velg et eksisterende område.
-3. Velg en node for å konfigurere **Navn**, **Agent / promptmal** (bruk **Sett inn en variabel** for `{{key}}`-plassholdere), **Utdatanøkkel**, **Start når**, **Rutenøkkel** (etter rutere), **Tidsavbrudd (ms)**, **Nye forsøk**, **Fortsett hvis dette steget feiler**, **Reducer** og **Utdataskjema (JSON)**.
-4. Klikk **Lagre**, og kontroller at pipelinens **aktiveringsbryter** er på i listen (deaktiverte pipelines kjører aldri).
+   - **Noder som kjører agenter** (prompt, for-each, godkjenning, mål) krever et rom: koble en node **Åpne samtale** foran dem (med repoer og gren), eller velg et eksisterende område.
+3. Gi hver node som kjører en agent sin agent (se [Definer agenten et steg kjører](#definer-agenten-et-steg-kjører)).
+4. Velg en node for å konfigurere **Navn**, **Promptmal** (bruk **Sett inn en variabel** for `{{key}}`-plassholdere), **Utdatanøkkel**, **Start når**, **Rutenøkkel** (etter rutere), **Tidsavbrudd (ms)**, **Nye forsøk**, **Fortsett hvis dette steget feiler**, **Reducer** og **Utdataskjema (JSON)**.
+5. Klikk **Lagre**, og kontroller at pipelinens **aktiveringsbryter** er på i listen (deaktiverte pipelines kjører aldri).
 
 :::note[Bash-skriptsteg]
 Bare arbeidsområdeadministratorer kan lagre bash-steg. Skript kjører i vertens OS-sandkasse (feiler lukket hvis den ikke er tilgjengelig), deler én katalog gjennom hele kjøringen, og kan lese (men ikke skrive) et koblet GitHub-repo via `gh` / `git clone`.
 :::
 
+## Definer agenten et steg kjører
+
+En agent defineres i selve pipelinen: instruksjonene, modellen og resonneringsinnsatsen, og ferdighetene den tilbys.
+
+1. Dra en node av typen **Agent** fra nodebiblioteket over på lerretet. Angi i inspektøren:
+   - **Navn** (f.eks. `Reviewer`);
+   - **Instruksjoner**: hvem agenten er og hvordan den arbeider, plassert før prompten til hver node som kjører den;
+   - **Modell**: en modell og resonneringsinnsats, eller tom for arbeidsområdets standard;
+   - **Ferdigheter**: kryss av for arbeidsområdets og repositoriets ferdigheter, eller **Tilby alle ferdigheter** (som inkluderer ferdigheter lagt til senere).
+2. Dra fra Agent-nodens port til nederste kant av hver node som skal kjøre den. Lenken tegnes stiplet; én Agent-node kan betjene mange noder, og en node kan lenke til flere.
+3. For å justere bare én node åpner du seksjonen **Agenter** på den og bruker **Definer her**. Det du angir der, gjelder i tillegg til de lenkede Agent-nodene: instruksjonene kommer etter deres, modellen vinner, og ferdighetene legges til deres. En node kan også bruke **Definer her** alene, uten Agent-node.
+
+Agent-noden kjører aldri i flyten; ikke koble den mellom steg. Problembrikken flagger en node som kjører en agent uten å oppgi noen, en lenke til noe som ikke er en Agent-node, og en Agent-node ingen lenker til. De innebygde pipelinene har sine egne Agent-noder, hver med en instruksjonsprompt og et sett ferdigheter på arbeidsområdets standardmodell, merket etter hva agenten gjør (Ingeniør, QA, Arkitekt, Sikkerhet, Ytelse, Leder, Bibliotekar); en innebygd pipeline legger bare til dem stegene lenker til. Dupliser en innebygd pipeline for å endre instruksjonene, modellen eller ferdighetene til dens Agent-noder.
+
 ## Legg til utløsere og inndata
 
 Dra utløsere fra **Utløsere**-delen i nodebiblioteket, koble dem til startsteget, velg utløseren, og slå på **På** (utløseredigeringer lagres automatisk; maks én utløser per hendelsestype og én webhook per pipeline):
 
-- **Manuell kjøring:** gjør det mulig å starte fra **Pipelines → Kjør pipeline**. Deklarer typede **Inndata** (Tekst, Flere linjer, Tall, Bryter, Valg, Repo) og eventuelt **Maks parallelle kjøringer** her.
+- **Manuell kjøring:** gjør det mulig å starte fra **Pipelines → Kjør pipeline**. Deklarer typede **Inndata** (Tekst, Flere linjer, Tall, Bryter, Valg, Repo), eventuelt **Maks parallelle kjøringer** og en eventuell **Kostnadsgrense per kjøring** (hele dollar) her.
 - **Hendelsesutløser:** utløses av domenehendelser som **PR sammenslått**, **Sak tildelt** eller **Miljø klart** (filtrer **PR-status endret** etter `merged`, `closed`, `approved`, `opened` eller `reopened`).
 - **Tidsplan:** godtar en cron med 5 felt (`0 9 * * 1`) eller `every:<seconds>`, valgfri IANA-**tidssone** (standard UTC), og **Ved tapte kjøringer** (**Kjør én gang** eller **Hopp over**).
 - **Webhook:** oppretter en hemmelig sti `POST /webhooks/<token>`. Forespørsler må inneholde `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (ellers `401 invalid signature`). Duplikater ignoreres etter deduplikeringsnøkkel.
@@ -40,17 +55,17 @@ Dra utløsere fra **Utløsere**-delen i nodebiblioteket, koble dem til startsteg
 
 Klikk på et steg i grafen for å se **Inndata**, **Utdata** (`submit_output` eller stdout), årsaken til **Error** / **Hoppet over**, **Startet / Varighet / Tidligere forsøk**, **Kostnad** og live **Agentaktivitet**.
 
-- **Suspendert** er normalt mens det ventes på en agent eller godkjenning (tidsavbrudd etter 24 t, unntatt orkestreringer og steg for **Pursue a goal**).
+- **Suspendert** er normalt mens det ventes på en agent eller godkjenning (tidsavbrudd etter 24 t, unntatt steg for **Pursue a goal**).
+- **Holdt ved kostnadsgrensen:** en kjøring av en pipeline med en **Kostnadsgrense per kjøring** slutter å starte steg når forbruket når grensen. Personen som startet den, eller en arbeidsområdeadministrator, klikker **Øk grensen** på kjøringssiden og skriver inn et høyere beløp; kjøringen fortsetter der den ble holdt.
 - **Gjenopprett:** rett årsaken (manglende `{{key}}`-variabel, tidsavbrudd i ms, bash-avslutningskode, skjemaavvik eller manglende rom) og klikk **Prøv på nytt** på en mislykket eller avbrutt kjøring. Fullførte og hoppede steg beholder utdataene sine.
 - **Stopp:** velg det aktive steget og klikk **Avslutt kjørende** (feiler kjøringen). Bruk klokkeikonet for å se tidligere forsøk på nytt, eller **Slett** for å fjerne kjøringen.
 
 ## Relaterte guider
 
-- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
 - [Gjennomgå og slå sammen pull requests](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
 - [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
 
 ## Relaterte konsepter
 
-- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
+- [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/)
 - [Referanse for pipeline-steg og domenehendelser](/nb-NO/handbok/referanse/pipeline-steg/)

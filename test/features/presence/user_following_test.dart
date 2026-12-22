@@ -80,26 +80,12 @@ List<String> _namesIn(WidgetTester tester, Type surface) => tester
     .toList();
 
 void main() {
-  testWidgets('agents do not activate solo-mode following chrome', (
-    tester,
-  ) async {
-    await _pumpPresence(tester, [
-      _presence(const UserPrincipal('me'), 'Me', spaceId: 'space-1'),
-      _presence(const AgentPrincipal('agent-1'), 'Agent', spaceId: 'space-1'),
-    ]);
-
-    expect(find.byType(CcAvatar), findsNothing);
-    expect(find.byType(CcIconButton), findsNothing);
-    expect(find.byType(PresenceAvatarChip), findsNothing);
-  });
-
   for (final direction in TextDirection.values) {
-    testWidgets('only other users can be followed in ${direction.name}', (
+    testWidgets('only other people can be followed in ${direction.name}', (
       tester,
     ) async {
       final container = await _pumpPresence(tester, [
         _presence(const UserPrincipal('me'), 'Me', spaceId: 'space-1'),
-        _presence(const AgentPrincipal('agent-1'), 'Agent', spaceId: 'space-1'),
         _presence(const UserPrincipal('alice'), 'Alice', spaceId: 'space-1'),
         _presence(const UserPrincipal('bob'), 'Bob', spaceId: 'space-2'),
         _presence(
@@ -177,25 +163,5 @@ void main() {
       ),
     );
     semantics.dispose();
-  });
-
-  testWidgets('agents neither occupy avatar slots nor inflate overflow', (
-    tester,
-  ) async {
-    await _pumpPresence(tester, [
-      for (var i = 0; i < 8; i++)
-        _presence(AgentPrincipal('agent-$i'), 'Agent $i'),
-      for (var i = 0; i < 6; i++)
-        _presence(UserPrincipal('user-$i'), 'User $i'),
-    ]);
-
-    expect(_namesIn(tester, WorkspacePresenceRail), [
-      'User 0',
-      'User 1',
-      'User 2',
-      'User 3',
-      'User 4',
-    ]);
-    expect(find.text('+1'), findsOneWidget);
   });
 }

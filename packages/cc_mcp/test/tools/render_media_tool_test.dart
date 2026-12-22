@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -58,9 +59,10 @@ void main() {
     Map<String, dynamic> args, {
     McpCallScope? scope = const McpCallScope(
       workspaceId: 'ws',
-      agentId: 'agent',
+      runRole: RunRole.agent,
       spaceId: 'space',
       conversationId: 'conversation',
+      attested: true,
     ),
     Future<void>? abandoned,
   }) async {
@@ -87,7 +89,7 @@ void main() {
     () async {
       final result = await call({
         'workspace_id': 'claimed',
-        'agent_id': 'claimed',
+        'caller_conversation_id': 'claimed',
         'path': 'movie.mp4',
         'timestamps_seconds': [0],
       }, scope: null);
@@ -99,7 +101,7 @@ void main() {
   test('should override every model-claimed identity', () async {
     final result = await call({
       'workspace_id': 'other',
-      'agent_id': 'other',
+      'caller_conversation_id': 'other',
       'space_id': 'other',
       'conversation_id': 'other',
       'path': 'movie.mp4',
@@ -107,20 +109,43 @@ void main() {
     });
     expect(result['isError'], false);
     expect(renderer.lastRequest?.workspaceId, 'ws');
-    expect(renderer.lastRequest?.agentId, 'agent');
     expect(renderer.lastRequest?.spaceId, 'space');
     expect(renderer.lastRequest?.conversationId, 'conversation');
   });
 
-  test('should ignore a model-claimed space in an agent-only run', () async {
-    await call({
-      'space_id': 'other',
-      'conversation_id': 'other',
-      'path': 'movie.mp4',
-      'timestamps_seconds': [0],
-    }, scope: const McpCallScope(workspaceId: 'ws', agentId: 'agent'));
+  test('should ignore a model-claimed space in a run without one', () async {
+    await call(
+      {
+        'space_id': 'other',
+        'conversation_id': 'other',
+        'path': 'movie.mp4',
+        'timestamps_seconds': [0],
+      },
+      scope: const McpCallScope(
+        workspaceId: 'ws',
+        conversationId: 'conversation',
+        runRole: RunRole.agent,
+        attested: true,
+      ),
+    );
     expect(renderer.lastRequest?.spaceId, isNull);
-    expect(renderer.lastRequest?.conversationId, isNull);
+    expect(renderer.lastRequest?.conversationId, 'conversation');
+  });
+
+  test('should refuse a run without a handle', () async {
+    final result = await call(
+      {
+        'path': 'movie.mp4',
+        'timestamps_seconds': [0],
+      },
+      scope: const McpCallScope(
+        workspaceId: 'ws',
+        conversationId: 'conversation',
+        attested: true,
+      ),
+    );
+    expect(result['isError'], true);
+    expect(renderer.calls, 0);
   });
 
   test(

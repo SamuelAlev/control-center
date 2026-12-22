@@ -181,15 +181,6 @@ final workspacesProvider = StreamProvider<List<WorkspaceDto>>((ref) {
   return RemoteWorkspaceRepository(client).watchAll();
 });
 
-/// Agents in the active workspace (live) — backs the messaging composer's
-/// sender selection + ticket assignment.
-final agentsProvider = StreamProvider<List<AgentDto>>((ref) {
-  final client = ref.watch(rpcClientProvider).value;
-  final workspaceId = ref.watch(activeWorkspaceIdProvider).value;
-  if (client == null || workspaceId == null) return const Stream.empty();
-  return RemoteAgentRepository(client).watch(workspaceId);
-});
-
 /// Repos linked to the active workspace (live) — the join target for the PR
 /// list's per-repo groups, which carry only a `repo_id`.
 final workspaceReposProvider = StreamProvider<List<Repo>>((ref) {

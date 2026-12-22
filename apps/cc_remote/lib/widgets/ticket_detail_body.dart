@@ -21,7 +21,8 @@ class TicketDetailBody extends StatelessWidget {
     required this.acting,
     required this.canWrite,
     required this.onStatusChanged,
-    required this.onChooseAgent,
+    required this.onChooseAssignee,
+    required this.onStartWithAi,
     this.error,
   });
 
@@ -31,7 +32,10 @@ class TicketDetailBody extends StatelessWidget {
   final bool acting;
   final bool canWrite;
   final ValueChanged<String> onStatusChanged;
-  final VoidCallback onChooseAgent;
+  final VoidCallback onChooseAssignee;
+
+  /// Starts a conversation for the ticket on the workspace's model.
+  final VoidCallback onStartWithAi;
   final String? error;
 
   @override
@@ -100,6 +104,8 @@ class TicketDetailBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
+        _aiAction(context, l10n),
+        const SizedBox(height: 8),
         CcButton(
           fullWidth: true,
           size: CcButtonSize.lg,
@@ -148,7 +154,7 @@ class TicketDetailBody extends StatelessWidget {
           variant: CcButtonVariant.secondary,
           loading: acting,
           icon: AppIcons.userCheck,
-          onPressed: !canWrite || acting ? null : onChooseAgent,
+          onPressed: !canWrite || acting ? null : onChooseAssignee,
           child: Text(ticket.assignee == null ? l10n.assign : l10n.reassign),
         ),
         if (!canWrite) ...[
@@ -162,6 +168,56 @@ class TicketDetailBody extends StatelessWidget {
           const SizedBox(height: 12),
           Text(error!, style: TextStyle(color: t.textErrorPrimary)),
         ],
+      ],
+    );
+  }
+
+  /// "Start with AI" for a ticket no conversation works on yet; once one
+  /// does, the way into that conversation.
+  Widget _aiAction(BuildContext context, AppLocalizations l10n) {
+    final conversationId = ticket.conversationId;
+    final spaceId = ticket.spaceId;
+    if (conversationId != null) {
+      return CcButton(
+        fullWidth: true,
+        size: CcButtonSize.lg,
+        variant: CcButtonVariant.secondary,
+        icon: AppIcons.bot,
+        onPressed: spaceId == null
+            ? null
+            : () => context.push(
+                remoteSpaceLocation(
+                  workspaceId: workspaceId,
+                  spaceId: spaceId,
+                  conversationId: conversationId,
+                ),
+              ),
+        child: Text(l10n.ticketOpenAiConversation),
+      );
+    }
+    final start = CcButton(
+      fullWidth: true,
+      size: CcButtonSize.lg,
+      icon: AppIcons.bot,
+      loading: acting,
+      onPressed: !canWrite || acting || spaceId == null ? null : onStartWithAi,
+      child: Text(l10n.ticketStartWithAi),
+    );
+    if (spaceId != null) {
+      return start;
+    }
+    // A ticket that belongs to no space cannot be started: say why.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        start,
+        const SizedBox(height: 6),
+        Text(
+          l10n.ticketStartNoSpace,
+          style: CcTypography.caption.copyWith(
+            color: context.designSystem?.textTertiary,
+          ),
+        ),
       ],
     );
   }

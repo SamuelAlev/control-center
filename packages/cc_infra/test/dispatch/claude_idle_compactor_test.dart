@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/settings/domain/entities/claude_session_settings.dart';
 import 'package:cc_infra/src/dispatch/claude_idle_compactor.dart';
 import 'package:test/test.dart';
@@ -12,7 +13,7 @@ ClaudeSettledTurn _turn({
   workspaceId: 'ws-1',
   spaceId: 'space-1',
   conversationId: conversationId,
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   contextTokens: contextTokens,
   cacheTtl: cacheTtl,
   requestedByUserId: 'user-1',

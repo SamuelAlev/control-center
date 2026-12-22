@@ -1,8 +1,7 @@
-import 'package:cc_domain/cc_domain.dart' show AgentDto, MessageDto;
+import 'package:cc_domain/cc_domain.dart' show MessageDto;
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_remote/conversation_progress_providers.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
-import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/conversation_progress/limit_park_card.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_shared.dart';
 import 'package:cc_remote/widgets/conversation_progress/wake_card.dart';
@@ -31,9 +30,6 @@ class ProgressWaiting extends ConsumerWidget {
     final messages =
         ref.watch(progressRecentMessagesProvider(scope)).value?.messages ??
         const <MessageDto>[];
-    final agents = ref.watch(agentsProvider).value ?? const <AgentDto>[];
-    String? agentName(String id) =>
-        agents.where((a) => a.id == id).firstOrNull?.name;
     if (wakes.hasError) {
       return progressError(
         l,
@@ -75,11 +71,7 @@ class ProgressWaiting extends ConsumerWidget {
         for (final wake in others)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: WakeCard(
-              key: ValueKey('wake:${wake.id}'),
-              wake: wake,
-              agentName: agentName,
-            ),
+            child: WakeCard(key: ValueKey('wake:${wake.id}'), wake: wake),
           ),
       ],
     );

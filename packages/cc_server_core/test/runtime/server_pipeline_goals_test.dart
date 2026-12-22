@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -18,9 +19,6 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_run_options.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -53,7 +51,6 @@ final _step = PipelineStepDefinition(
   kind: StepKind.listen,
   bodyKey: kGoalPursueBodyKey,
   config: const PipelineNodeConfig(
-    agentId: 'agent-1',
     prompt: 'Ship it',
     outputKey: 'shipped',
     extras: {'spaceId': 'space-1', 'budgetMicros': 2000000},
@@ -70,7 +67,6 @@ AgentGoalRun _goal({
   workspaceId: workspaceId,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Ship it',
   costCapMicros: 2000000,
   requestedByUserId: requestedBy,
@@ -91,7 +87,6 @@ class _Supervisor implements GoalSupervisor {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String objective,
     required GoalContract? contract,
     required int costCapMicros,
@@ -102,10 +97,11 @@ class _Supervisor implements GoalSupervisor {
   }) async {
     started = pipeline;
     // The real start's new goal id meets the one-active-goal index.
-    if (await goals.getActiveForAgent(workspaceId, agentId) != null) {
+    if (await goals.getActiveForConversation(workspaceId, conversationId) !=
+        null) {
       throw GoalAlreadyActiveException(
         workspaceId: workspaceId,
-        agentId: agentId,
+        conversationId: conversationId,
       );
     }
     await goals.upsert(
@@ -194,26 +190,6 @@ class _Runs implements PipelineRunRepository {
       throw UnsupportedError('${invocation.memberName}');
 }
 
-class _Orchestrations implements OrchestrationRepository {
-  Orchestration? current;
-  // Closed with the test's isolate.
-  // ignore: close_sinks
-  final controller = StreamController<Orchestration?>.broadcast();
-
-  @override
-  Future<Orchestration?> forPipelineRun(String ws, String runId) async =>
-      current?.workspaceId == ws && current?.pipelineRunId == runId
-      ? current
-      : null;
-
-  @override
-  Stream<Orchestration?> watchById(String ws, String id) => controller.stream;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
-}
-
 class _Messages implements MessagingRepository {
   final List<({String spaceId, String content, String type})> sent = [];
 
@@ -238,33 +214,22 @@ class _Messages implements MessagingRepository {
       throw UnsupportedError('${invocation.memberName}');
 }
 
-Orchestration _orchestration({int? cap = 5000000}) => Orchestration(
-  id: 'orch-1',
-  workspaceId: _ws,
-  proposal: const OrchestrationProposal(
-    goal: 'Plan',
-    roles: [],
-    subTickets: [],
-    synthesis: SynthesisSpec(roleKey: 'lead', prompt: 'Wrap', outputSchema: {}),
-  ),
-  createdAt: _t0,
-  updatedAt: _t0,
-  spaceId: 'space-1',
-  pipelineRunId: 'run-1',
-  maxCostMicros: cap,
-);
-
 PipelineRun _run({
   int spent = 0,
+  int? cap,
   PipelineRunStatus status = PipelineRunStatus.running,
 }) => PipelineRun(
   id: 'run-1',
   pipelineId: 'tpl',
   workspaceId: _ws,
   status: status,
-  triggerPayload: const {kPipelineRequestedByKey: 'user-1'},
+  triggerPayload: const {
+    kPipelineRequestedByKey: 'user-1',
+    'space_id': 'space-1',
+  },
   startedAt: _t0,
   totalCostMicros: spent,
+  maxCostMicros: cap,
   // The step waits on goal-1.
   state: {goalPursueStateKey('pursue'): 'goal-1'},
 );
@@ -274,7 +239,6 @@ GoalSettled _settled(AgentGoalStatus status, {String ws = _ws}) => GoalSettled(
   workspaceId: ws,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   status: status,
   hold: null,
   summary: 'shipped',
@@ -287,10 +251,10 @@ AgentRunSettled _runSettled({
   List<String> wakeIds = const ['w-1'],
   RunEndReason end = RunEndReason.completed,
 }) => AgentRunSettled(
-  agentId: 'agent-1',
   workspaceId: ws,
   spaceId: 'space-1',
   conversationId: 'conv-1',
+  role: RunRole.agent,
   runId: 'agent-run-1',
   status: end == RunEndReason.completed ? RunStatus.completed : RunStatus.error,
   endReason: end,
@@ -312,7 +276,6 @@ Wake _wake({
   workspaceId: ws,
   spaceId: 'space-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: reviewOf == null
       ? WakeReason.goalContinuation
       : WakeReason.improvementReview,
@@ -363,8 +326,7 @@ class _Kit {
       wakes: store.wakes,
       eventBus: bus,
     );
-    gate = OrchestrationBudgetGate(
-      orchestrations: orchestrations,
+    gate = PipelineRunCapGate(
       runs: runs,
       messages: messages,
       eventBus: bus,
@@ -381,18 +343,16 @@ class _Kit {
   late final _Supervisor supervisor;
   final engine = _Engine();
   final runs = _Runs();
-  final orchestrations = _Orchestrations();
   final messages = _Messages();
   final List<PipelineRunHeld> held = [];
   late final PipelineGoalPursuits pursuits;
-  late final OrchestrationBudgetGate gate;
+  late final PipelineRunCapGate gate;
 
   Future<AgentGoalRun> start({String stepId = 'pursue'}) =>
       pursuits.startPursuit(
         workspaceId: _ws,
         spaceId: 'space-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         objective: 'Ship it',
         contract: null,
         costCapMicros: 2000000,
@@ -483,7 +443,7 @@ void main() {
       restarted.engine.overBudget = true;
       final admission = await restarted.pursuits.admit(_wake(), now: _t0);
       expect(admission, isA<WakeDefer>());
-      expect((admission as WakeDefer).reason, kOrchestrationBudgetHoldReason);
+      expect((admission as WakeDefer).reason, kBudgetCapHoldReason);
       expect(admission.until, _t0.add(kBudgetWakeDeferral));
     });
 
@@ -697,85 +657,72 @@ void main() {
     });
   });
 
-  group('the orchestration cap', () {
-    test('holds at the cap, tells once, resumes when raised', () async {
+  group("the pipeline run's cap", () {
+    test('holds at the cap and tells once', () async {
       final kit = _Kit(store);
       expect(await kit.gate.check(kit.runs.byId['run-1']!), isNull);
-      kit.orchestrations.current = _orchestration(cap: 1000);
-      expect(await kit.gate.check(_run()), isNull, reason: 'under the cap');
-      kit.runs.byId['run-1'] = _run(spent: 1200);
+      kit.runs.byId['run-1'] = _run(cap: 1000);
+      expect(
+        await kit.gate.check(kit.runs.byId['run-1']!),
+        isNull,
+        reason: 'under the cap',
+      );
+      kit.runs.byId['run-1'] = _run(spent: 1200, cap: 1000);
       final hold = await kit.gate.check(kit.runs.byId['run-1']!);
-      expect(hold!.reason, kOrchestrationBudgetHoldReason);
+      expect(hold!.reason, kBudgetCapHoldReason);
       expect(hold.toJson(), {
-        'reason': 'orchestration_budget',
-        'orchestration_id': 'orch-1',
+        'reason': 'budget_cap',
         'cap_micros': 1000,
         'spent_micros': 1200,
         'held_at': _t0.toIso8601String(),
       });
+      expect(await kit.gate.remainder(_ws, 'run-1'), -200);
+      expect(await kit.gate.remainder(_other, 'run-1'), isNull);
 
       await kit.gate.onHeld(kit.runs.byId['run-1']!, hold);
       await _flush();
       final event = kit.held.single;
       expect(event.pipelineRunId, 'run-1');
-      expect(event.orchestrationId, 'orch-1');
       expect(event.spaceId, 'space-1');
+      expect(event.capMicros, 1000);
+      expect(event.spentMicros, 1200);
       expect(event.requestedByUserId, 'user-1');
       final row = kit.messages.sent.single;
       expect(row.type, 'system');
-      expect(row.content, OrchestrationBudgetGate.budgetHoldNotice(hold));
-
-      kit.orchestrations.controller.add(_orchestration(cap: 5000));
-      await _flush();
-      expect(kit.engine.resumed, ['$_ws/run-1']);
+      expect(row.content, PipelineRunCapGate.budgetHoldNotice(hold));
     });
 
-    test('a held run that ends another way stops watching its '
-        'orchestration', () async {
-      final kit = _Kit(store);
-      kit.orchestrations.current = _orchestration(cap: 1000);
-      kit.runs.byId['run-1'] = _run(spent: 1200);
-      final hold = await kit.gate.check(kit.runs.byId['run-1']!);
-      await kit.gate.onHeld(kit.runs.byId['run-1']!, hold!);
-      await _flush();
-      expect(kit.orchestrations.controller.hasListener, isTrue);
-
-      kit.bus.publish(
-        PipelineRunCancelled(
-          workspaceId: _ws,
-          pipelineRunId: 'run-1',
-          pipelineId: 'tpl',
-          occurredAt: _t0,
-        ),
-      );
-      await _flush();
-      expect(kit.orchestrations.controller.hasListener, isFalse);
-    });
-
-    test('an orchestration created without a cap (null or zero) never '
-        'holds; a cap once set is never cleared (raiseCap refuses it and '
-        'a whole-row update does not write it)', () async {
+    test('a run without a cap never holds, and a cap is positive', () async {
       final kit = _Kit(store);
       kit.runs.byId['run-1'] = _run(spent: 1 << 40);
-      kit.orchestrations.current = _orchestration(cap: null);
       expect(await kit.gate.check(kit.runs.byId['run-1']!), isNull);
-      kit.orchestrations.current = _orchestration(cap: 0);
-      expect(await kit.gate.check(kit.runs.byId['run-1']!), isNull);
+      expect(() => _run(cap: 0), throwsArgumentError);
     });
 
     test('after a restart a held run whose cap was raised resumes', () async {
       final kit = _Kit(store);
-      kit.orchestrations.current = _orchestration(cap: 1000);
       kit.runs.byId['run-1'] = _run(
         spent: 500,
+        cap: 1000,
         status: PipelineRunStatus.suspended,
       ).copyWith(state: {kBudgetHoldStateKey: <String, Object?>{}});
       await kit.pursuits.recover();
       expect(kit.engine.resumed, ['$_ws/run-1']);
     });
+
+    test('after a restart a run still at its cap stays held', () async {
+      final kit = _Kit(store);
+      kit.runs.byId['run-1'] = _run(
+        spent: 1500,
+        cap: 1000,
+        status: PipelineRunStatus.suspended,
+      ).copyWith(state: {kBudgetHoldStateKey: <String, Object?>{}});
+      await kit.pursuits.recover();
+      expect(kit.engine.resumed, isEmpty);
+    });
   });
 
-  group('a pursued goal spends within its orchestration', () {
+  group("a pursued goal spends within its run's cap", () {
     test(
       'the improvement review of its completion is charged to the run',
       () async {
@@ -798,16 +745,16 @@ void main() {
         _wake(goalId: null, reviewOf: 'goal-1'),
         now: _t0,
       );
-      expect((admission as WakeDefer).reason, kOrchestrationBudgetHoldReason);
+      expect((admission as WakeDefer).reason, kBudgetCapHoldReason);
     });
 
     test('the review of a goal whose run finished runs within what is '
         'left, and not past the cap', () async {
       final kit = _Kit(store);
       await kit.start();
-      kit.orchestrations.current = _orchestration(cap: 1000);
       kit.runs.byId['run-1'] = _run(
         spent: 400,
+        cap: 1000,
         status: PipelineRunStatus.completed,
       );
       final review = _wake(goalId: null, reviewOf: 'goal-1');
@@ -817,58 +764,55 @@ void main() {
 
       kit.runs.byId['run-1'] = _run(
         spent: 1000,
+        cap: 1000,
         status: PipelineRunStatus.completed,
       );
       final spent = await kit.pursuits.admit(review, now: _t0);
-      expect((spent as WakeSkip).kind, kOrchestrationBudgetHoldReason);
+      expect((spent as WakeSkip).kind, kBudgetCapHoldReason);
     });
 
-    test(
-      'the review of a goal that spent its whole budget runs within the '
-      "orchestration's remainder, and is skipped when that is spent",
-      () async {
-        final kit = _Kit(store);
-        await kit.start();
-        await kit.setGoal(
-          _goal(
-            status: AgentGoalStatus.completed,
-            pipeline: _link,
-          ).copyWith(costMicros: 2100000),
-        );
-        kit.orchestrations.current = _orchestration(cap: 1000);
-        kit.runs.byId['run-1'] = _run(
-          spent: 900,
-          status: PipelineRunStatus.completed,
-        );
-        final review = _wake(goalId: null, reviewOf: 'goal-1');
-        final within = await kit.pursuits.admit(review, now: _t0);
-        expect((within as WakeAdmit).capMicros, 100);
+    test('the review of a goal that spent its whole budget runs within the '
+        "run's remainder, and is skipped when that is spent", () async {
+      final kit = _Kit(store);
+      await kit.start();
+      await kit.setGoal(
+        _goal(
+          status: AgentGoalStatus.completed,
+          pipeline: _link,
+        ).copyWith(costMicros: 2100000),
+      );
+      kit.runs.byId['run-1'] = _run(
+        spent: 900,
+        cap: 1000,
+        status: PipelineRunStatus.completed,
+      );
+      final review = _wake(goalId: null, reviewOf: 'goal-1');
+      final within = await kit.pursuits.admit(review, now: _t0);
+      expect((within as WakeAdmit).capMicros, 100);
 
-        kit.runs.byId['run-1'] = _run(spent: 900);
-        final running = await kit.pursuits.admit(review, now: _t0);
-        expect((running as WakeAdmit).capMicros, 100);
+      kit.runs.byId['run-1'] = _run(spent: 900, cap: 1000);
+      final running = await kit.pursuits.admit(review, now: _t0);
+      expect((running as WakeAdmit).capMicros, 100);
 
-        kit.orchestrations.current = _orchestration(cap: null);
-        final uncapped = await kit.pursuits.admit(review, now: _t0);
-        expect((uncapped as WakeAdmit).capMicros, isNull);
-      },
-    );
+      kit.runs.byId['run-1'] = _run(spent: 900);
+      final uncapped = await kit.pursuits.admit(review, now: _t0);
+      expect((uncapped as WakeAdmit).capMicros, isNull);
+    });
 
     test("a segment's cap is the lower of the goal's and the "
-        "orchestration's remainder", () async {
+        "run's remainder", () async {
       final kit = _Kit(store);
       await kit.start();
       // The goal has 2,000,000 left.
-      kit.orchestrations.current = _orchestration(cap: 1500000);
-      kit.runs.byId['run-1'] = _run(spent: 1000000);
-      final orchestrationLower = await kit.pursuits.admit(_wake(), now: _t0);
-      expect((orchestrationLower as WakeAdmit).capMicros, 500000);
+      kit.runs.byId['run-1'] = _run(spent: 1000000, cap: 1500000);
+      final runLower = await kit.pursuits.admit(_wake(), now: _t0);
+      expect((runLower as WakeAdmit).capMicros, 500000);
 
-      kit.orchestrations.current = _orchestration(cap: 50000000);
+      kit.runs.byId['run-1'] = _run(spent: 1000000, cap: 50000000);
       final goalLower = await kit.pursuits.admit(_wake(), now: _t0);
       expect((goalLower as WakeAdmit).capMicros, 2000000);
 
-      kit.orchestrations.current = _orchestration(cap: null);
+      kit.runs.byId['run-1'] = _run(spent: 1000000);
       final uncapped = await kit.pursuits.admit(_wake(), now: _t0);
       expect((uncapped as WakeAdmit).capMicros, 2000000);
     });

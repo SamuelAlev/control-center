@@ -10,9 +10,9 @@ import 'package:cc_persistence/database/workspace_database_manager.dart';
 /// The manager refuses an invalid or deleted workspace id before opening a
 /// file.
 ///
-/// The values belong to a conversation and an agent of the workspace: a
-/// commit naming either one that the workspace does not hold is refused by
-/// the foreign keys, and the values go with whichever of the two is deleted.
+/// The values belong to a conversation of the workspace, shared by its
+/// agents: a commit naming a conversation the workspace does not hold is
+/// refused by the foreign key, and the values go with the conversation.
 class DaoCodeModeStoreRepository implements CodeModeStoreRepository {
   /// Creates a [DaoCodeModeStoreRepository] over the per-workspace databases.
   DaoCodeModeStoreRepository(this._dbs);
@@ -23,21 +23,18 @@ class DaoCodeModeStoreRepository implements CodeModeStoreRepository {
   Future<Map<String, String>> readAll(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
-  }) async =>
-      _dbs.of(workspaceId).codeModeDao.storedValues(conversationId, agentId);
+  }) async => _dbs.of(workspaceId).codeModeDao.storedValues(conversationId);
 
   /// Applies [writes] atomically.
   ///
   /// [CodeModeStoreRules.apply] runs on the values stored at commit time,
   /// inside the write transaction, so concurrent commits for one conversation
-  /// and agent are checked one after another and cannot together pass the
+  /// are checked one after another and cannot together pass the
   /// total cap. When it throws, nothing is written.
   @override
   Future<void> commit(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required List<CodeModeStoreWrite> writes,
   }) async {
     // Resolved first so an unknown or deleted workspace is refused even for
@@ -48,7 +45,6 @@ class DaoCodeModeStoreRepository implements CodeModeStoreRepository {
     }
     await dao.replaceStoredValues(
       conversationId,
-      agentId,
       (current) => CodeModeStoreRules.apply(current, writes),
     );
   }

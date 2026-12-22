@@ -30,46 +30,32 @@ void main() {
   });
 
   group('get', () {
-    test('maps the pool and what an agent would inherit', () async {
+    test('maps the workspace pool of the lane', () async {
       host.callResults['account_pools.get'] = {
         'pool': {
           'account_ids': ['b', 'a'],
           'strategy': 'round_robin',
         },
-        'inherited': {
-          'account_ids': ['a', 'b', 'c'],
-          'strategy': 'serial',
-        },
       };
-      final view = await repo.get(
-        AccountPoolLanes.claudeCode,
-        agentId: 'agent-1',
-      );
-      expect(view.pool.accountIds, ['b', 'a']);
-      expect(view.pool.strategy, AccountRotationStrategy.roundRobin);
-      expect(view.inherited?.accountIds, ['a', 'b', 'c']);
+      final pool = await repo.get(AccountPoolLanes.claudeCode);
+      expect(pool.accountIds, ['b', 'a']);
+      expect(pool.strategy, AccountRotationStrategy.roundRobin);
 
       final call = host.lastCall('account_pools.get')!;
       expect(call.args['lane'], 'claude-code');
-      expect(call.args['agent_id'], 'agent-1');
+      expect(call.args.containsKey('agent_id'), isFalse);
     });
 
-    test('a workspace read sends no agent and inherits nothing', () async {
+    test('an unset pool reads as empty', () async {
       host.callResults['account_pools.get'] = {
         'pool': {'account_ids': <String>[], 'strategy': 'pinned'},
       };
-      final view = await repo.get(AccountPoolLanes.claudeCode);
-      expect(view.pool.isEmpty, isTrue);
-      expect(view.inherited, isNull);
-      expect(
-        host.lastCall('account_pools.get')!.args.containsKey('agent_id'),
-        isFalse,
-      );
+      expect((await repo.get(AccountPoolLanes.claudeCode)).isEmpty, isTrue);
     });
 
     test('a malformed payload reads as unconfigured', () async {
       host.callResults['account_pools.get'] = const {'pool': 'nope'};
-      expect((await repo.get('claude-code')).pool.isEmpty, isTrue);
+      expect((await repo.get('claude-code')).isEmpty, isTrue);
     });
   });
 
@@ -90,15 +76,12 @@ void main() {
       expect(pool['strategy'], 'serial');
     });
 
-    test(
-      'a null pool OMITS the key, which is how an agent re-inherits',
-      () async {
-        await repo.set('claude-code', null, agentId: 'agent-1');
-        final call = host.lastCall('account_pools.set')!;
-        expect(call.args['agent_id'], 'agent-1');
-        expect(call.args.containsKey('pool'), isFalse);
-      },
-    );
+    test('a null pool OMITS the key, which clears it', () async {
+      await repo.set('claude-code', null);
+      final call = host.lastCall('account_pools.set')!;
+      expect(call.args.containsKey('agent_id'), isFalse);
+      expect(call.args.containsKey('pool'), isFalse);
+    });
   });
 }
 

@@ -2,7 +2,7 @@
 title: Modelleverandører og adaptere
 description: Koble til LLM-leverandører, bytt mellom det innebygde kjøremiljøet og Claude Code, roter kontoer, og finjuster verktøykontekst og prompt-caching.
 slug: nb-NO/handbok/slik-gjor-du/adaptere
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Alt oppsett av kjørere og leverandører ligger under **Innstillinger → Server → Modellleverandører**. Legitimasjon er globalt for serveren (delt på tvers av arbeidsområder), og deteksjon sjekker alltid **serververts** `PATH`.
@@ -28,7 +28,7 @@ Under **Leverandører og modeller** klikker du på en leverandørrad for å kobl
 
 For å begrense en leverandør for ett arbeidsområde, slår du av bryteren **tillat**.
 
-Tildel en adapter og modell per agent under **Innstillinger → Arbeidsområde → Agenter**. Priser og kontekstvinduer kommer fra [models.dev](https://models.dev) (ikke-oppførte modeller kjører fortsatt med ukjent pris). Forhåndsopprettede agenter i nye arbeidsområder starter uten innstilling og faller tilbake til Anthropics innebygde standard inntil de konfigureres.
+Velg modellen en samtale kjører på fra skriveboksen, og arbeidsområdets standard under **Innstillinger → Arbeidsområde → Modeller**; se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/). Priser og kontekstvinduer kommer fra [models.dev](https://models.dev) (ikke-oppførte modeller kjører fortsatt med ukjent pris).
 
 ## Roter mellom flere kontoer
 
@@ -38,7 +38,7 @@ Legg til flere innlogginger med **Legg til konto** (under **Claude Code-kontoer*
 - **Rundgang:** går videre for hver utsending.
 - **Én om gangen:** bruk opp én konto før du går videre.
 
-Oppbrukte kontoer viser **ute av kvote til** tilbakestilling og hoppes over automatisk. Overstyr rotasjon per agent på fanen **Kontoer** (**Tilbakestill til arbeidsområdets kontoer** gjenoppretter arven).
+Oppbrukte kontoer viser **ute av kvote til** tilbakestilling og hoppes over automatisk.
 
 ### Claude Code-kontoer og komprimering
 
@@ -48,24 +48,24 @@ Control Center oppretter isolerte konfigurasjonsmapper for hver Claude Code-kont
 **Ekstra argumenter** og **Miljøvariabler** per adapter forblir på enheten din og sendes ikke til serverkjøringer. Legg legitimasjon under **Modellleverandører** i stedet.
 :::
 
-### Innholdssyntetisator
+### Korte oppgaver
 
-Den innebygde agenten **Innholdssyntetisator** skriver samtaletitler, `/btw`-svar, `/handoff`-dokumenter og `/goal`-intervjuer. Gi den en liten, rask modell, rediger personaen for å justere tone og lengde, eller slett den for å deaktivere disse funksjonene.
+Samtaletitler, svar på `/btw` og `/handoff`, og `/goal`-intervjuet kjører på arbeidsområdets **Modell for korte oppgaver** (**Innstillinger → Arbeidsområde → Modeller**). Gi den en liten, rask modell; **Automatisk** velger én fra standardmodellens leverandør.
 
 ## Juster verktøykontekst og prompt-caching
 
 For detaljer om hvorfor agenter bare laster inn et utvalg verktøy per forespørsel, se [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
 - **Inspiser prompten:** klikk på indikatoren for kontekstbruk i samtaleoverskriften → **Se mer** (eller kjør `/context`). Sjekk **Verktøydefinisjoner** / **MCP- og dynamiske verktøy** (direkte sett) og **Verktøy lastet ved behov** (utsatt indeks; tom når `--tool-deferral=off`).
-- **Rett opp dårlige verktøyvalg:** åpne kjøringsloggen (**Agenter → Logger → Vis**) og søk etter `[harness] loaded N deferred tool(s)`:
+- **Rett opp dårlige verktøyvalg:** åpne kjøringen på [Kjøringer-siden](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#finn-en-kjøring), deretter **Rålogg**, og søk etter `[harness] loaded N deferred tool(s)`:
   - *Ingenting logget og agenten påsto at verktøyet manglet:* promptproblem — be den søke.
   - *Søk logget, ingenting lastet:* gjenfinningsfeil — legg til rikere synonymnøkkelord i MCP-verktøyets beskrivelse.
   - *Feil verktøy valgt:* beskrivelsene ser for like ut — slå dem sammen eller skill dem tydelig fra hverandre.
-- **Hold cache-treffraten høy:** sjekk **Observerbarhet → Innsikt → Cache-treffrate**. Unngå å bytte modell eller resonneringsinnsats midt i en samtale, komprimer grundig heller enn ofte, og hold tidsstempler ute av statiske instruksjoner.
+- **Hold cache-treffraten høy:** sjekk **Observabilitet → Innsikt → Cache-rate**. Unngå å bytte modell eller resonneringsinnsats fra tur til tur, komprimer grundig heller enn ofte, og hold tidsstempler ute av statiske instruksjoner.
 
 ## Relaterte veiledninger
 
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/)
 - [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 - [Koble til MCP-klienter og -servere](/nb-NO/handbok/slik-gjor-du/mcp-server/)
 

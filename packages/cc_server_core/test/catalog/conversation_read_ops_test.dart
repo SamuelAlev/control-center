@@ -43,6 +43,9 @@ void main() {
         spaceId: spaceId,
         title: 'thread',
         mode: Mode.chat,
+        runSettings: null,
+        instructions: null,
+        skills: null,
       )).id;
       await messaging.sendMessage(
         workspaceId: ws,
@@ -55,14 +58,10 @@ void main() {
       return c;
     }
 
-    space = (await messaging.createSpace('ws1', 'chat', const [])).id;
+    space = (await messaging.createSpace('ws1', 'chat')).id;
     conv = await conversationWithReply('ws1', space);
     otherConv = await conversationWithReply('ws1', space);
-    final foreignSpace = (await messaging.createSpace(
-      'ws2',
-      'chat',
-      const [],
-    )).id;
+    final foreignSpace = (await messaging.createSpace('ws2', 'chat')).id;
     foreignConv = await conversationWithReply('ws2', foreignSpace);
 
     acks = _AckLog();
@@ -218,8 +217,5 @@ class _RefuseUser implements SpaceReadGate {
       const [];
 
   @override
-  Future<Set<String>> hiddenFromAgent(
-    String workspaceId,
-    String? agentId,
-  ) async => const {};
+  Future<Set<String>> hiddenFromBot(String workspaceId) async => const {};
 }

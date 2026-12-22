@@ -35,7 +35,6 @@ WakeRule _rule(String id, String ws, {String? owner = 'user-1'}) => WakeRule(
   workspaceId: ws,
   spaceId: 'sp-$ws',
   conversationId: ws == 'ws-1' ? 'conv-1' : 'conv-2',
-  agentId: 'agent-1',
   trigger: Every(const Duration(minutes: 30)),
   note: 'Check the deploy.',
   costCapMicros: 50000000,
@@ -147,6 +146,12 @@ class _Service implements WakeRuleService {
   @override
   Future<List<DateTime>> nextFires(WakeRule rule) async =>
       fires[rule.id] ?? const [];
+
+  /// Rule id → since when a stop holds its fires.
+  final Map<String, DateTime> held = {};
+
+  @override
+  Future<DateTime?> heldSince(WakeRule rule) async => held[rule.id];
 
   @override
   Future<WakeCronPreview> previewCron(
@@ -347,7 +352,6 @@ void main() {
       await expectLater(
         call('wakeRules.create', {
           'conversation_id': 'conv-2',
-          'agent_id': 'agent-1',
           'note': 'x',
           'when': 'in:1h',
         }),
@@ -472,7 +476,6 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: 'sp-ws-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       reason: WakeReason.schedule,
       payload: 'Check the deploy.',
       detail: WakeDetail(
@@ -564,7 +567,6 @@ void main() {
   test('create acts for the caller and reads the clock form', () async {
     final out = await call('wakeRules.create', {
       'conversation_id': 'conv-1',
-      'agent_id': 'agent-1',
       'note': 'Summarize the night.',
       'hour': 9,
       'minute': 0,
@@ -584,7 +586,6 @@ void main() {
     await expectLater(
       call('wakeRules.create', {
         'conversation_id': 'conv-1',
-        'agent_id': 'agent-1',
         'note': 'x',
         'hour': 25,
         'minute': 0,
@@ -599,6 +600,16 @@ void main() {
     );
   });
 
+  test("a rule a stop holds says since when on its wire; one it doesn't "
+      'sends no field', () async {
+    service.held['mine'] = DateTime.utc(2026, 11, 19, 12);
+    final held = (await call('wakeRules.get', {'rule_id': 'mine'}))['rule'];
+    expect((held as Map)['held_since'], '2026-11-19T12:00:00.000Z');
+    service.held.clear();
+    final free = (await call('wakeRules.get', {'rule_id': 'mine'}))['rule'];
+    expect((free as Map).containsKey('held_since'), isFalse);
+  });
+
   test('the wire names everything the Schedules screen shows', () async {
     final rule = (await call('wakeRules.get', {'rule_id': 'mine'}))['rule'];
     expect(
@@ -606,7 +617,6 @@ void main() {
       containsAll([
         'id',
         'owner_user_id',
-        'agent_id',
         'conversation_id',
         'trigger',
         'next_fire_at',
@@ -633,7 +643,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
         trigger: Every(const Duration(minutes: 30)),
         note: 'x',
         costCapMicros: 1,
@@ -652,7 +661,9 @@ void main() {
         endsAt: local.add(const Duration(days: 2)),
       ),
       nextFires: [local.add(const Duration(hours: 1))],
+      heldSince: local,
     );
+    expect(wire['held_since'], local.toUtc().toIso8601String());
     expect(wire['next_fires'], [
       local.add(const Duration(hours: 1)).toUtc().toIso8601String(),
     ]);
@@ -694,7 +705,9 @@ void main() {
       'zone_known': true,
     });
     expect(service.previews, ['ws-1 0 9 * * *@Europe/Berlin']);
-    await call('wakeRules.previewCron', {'expression': '0 9 * * *'}, ws: 'ws-2');
+    await call('wakeRules.previewCron', {
+      'expression': '0 9 * * *',
+    }, ws: 'ws-2');
     expect(service.previews.last, 'ws-2 0 9 * * *@');
     // A zone asked about alone, with the server's verdict.
     final zoneOnly = await call('wakeRules.previewCron', {
@@ -738,7 +751,7 @@ void main() {
       'limits': {'per_conversation': 20},
     }, user: 'admin');
     expect((out['limits'] as Map)['per_conversation'], 20);
-    expect((out['limits'] as Map)['per_agent'], 50);
+    expect((out['limits'] as Map)['per_workspace'], 500);
     await expectLater(
       call('wakeRules.setLimits', {
         'limits': {'per_conversation': 'many'},

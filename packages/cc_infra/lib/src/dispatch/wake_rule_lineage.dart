@@ -36,8 +36,8 @@ extension on WakeRuleService {
   /// ends its rules) or a person's rule's (its run is a person's run).
   ///
   /// A run with no wake that another run's tool call started by a direct
-  /// dispatch (a reviewer `dispatch_reviewers` started, a team leader an
-  /// agent's `assign_ticket` routed to) is in the lineage of the run that
+  /// dispatch (a reviewer `dispatch_reviewers` started) is in the lineage of
+  /// the run that
   /// started it, with no rule of its own ([WakeRulePorts.startedByRun]; at
   /// most [_startedByHops] such steps back).
   Future<_Lineage?> _lineageOfRun(
@@ -326,11 +326,7 @@ extension on WakeRuleService {
     if (_lineageClosed(root, now) || left == null || left <= 0) {
       return const WakeAdmission.skip(WakeStateReasons.budgetBlocked);
     }
-    if (await _ports.agentBusy(
-      wake.workspaceId,
-      wake.conversationId,
-      wake.agentId,
-    )) {
+    if (await _ports.agentBusy(wake.workspaceId, wake.conversationId)) {
       return const WakeAdmission.admit();
     }
     return WakeAdmission.admitWithin(left);

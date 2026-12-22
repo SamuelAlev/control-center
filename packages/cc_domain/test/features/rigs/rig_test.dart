@@ -27,8 +27,7 @@ void main() {
       ttl: ttl,
       idleTimeout: idleTimeout,
     ),
-    createdBy: const AgentPrincipal('agent1'),
-    agentId: 'agent1',
+    createdBy: const AgentPrincipal(conversationId: 'c1'),
     controller: controller,
     createdAt: epoch,
     lastActivityAt: lastActivityAt ?? epoch,
@@ -46,7 +45,7 @@ void main() {
           backend: EnclosureBackend.qemuHvf,
           status: const RigReady(),
           spec: RigSpec(surface: RigSurface.computer),
-          createdBy: const AgentPrincipal('a'),
+          createdBy: const AgentPrincipal(conversationId: 'c1'),
           createdAt: epoch,
           lastActivityAt: epoch,
         ),
@@ -75,14 +74,14 @@ void main() {
     test('an agent hold does not suspend agents', () {
       // The lock exists to arbitrate between a person and an agent; an agent
       // holding it is the ordinary case, not a take-over.
-      final held = rig(controller: const AgentPrincipal('agent1'));
+      final held = rig(controller: const AgentPrincipal(conversationId: 'c1'));
       expect(held.isHumanControlled, isFalse);
       expect(held.agentMayAct, isTrue);
     });
 
     test('input is admitted from nobody\'s hold or one\'s own', () {
       const person = UserPrincipal('u1');
-      const agent = AgentPrincipal('agent1');
+      const agent = AgentPrincipal(conversationId: 'c1');
       expect(rig().admitsInput(agent), isTrue);
       expect(rig(controller: person).admitsInput(person), isTrue);
       expect(rig(controller: person).admitsInput(agent), isFalse);
@@ -94,7 +93,7 @@ void main() {
 
     test('a person may take an agent\'s hold, never another person\'s', () {
       const person = UserPrincipal('u1');
-      const agent = AgentPrincipal('agent1');
+      const agent = AgentPrincipal(conversationId: 'c1');
       expect(rig(controller: agent).mayTakeControl(person), isTrue);
       expect(rig(controller: person).mayTakeControl(agent), isFalse);
       expect(

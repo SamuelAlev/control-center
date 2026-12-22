@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/observability/presentation/obs_format.dart';
@@ -206,3 +208,60 @@ String ellipsize(String text, int max) =>
 /// Formats a tool's duration for the card header (empty when unknown).
 String toolDurationLabel(int? durationMs) =>
     durationMs == null ? '' : fmtDuration(durationMs);
+
+/// The first non-empty of [keys] in [inputs], compacted; `''` when none.
+String toolArg(Map<String, dynamic>? inputs, List<String> keys) {
+  if (inputs == null) {
+    return '';
+  }
+  for (final key in keys) {
+    final value = inputs[key];
+    if (value != null && '$value'.isNotEmpty) {
+      return compactArg(value);
+    }
+  }
+  return '';
+}
+
+/// [inputs] as display strings (JSON for non-strings), nulls dropped.
+Map<String, String> toolArgMap(Map<String, dynamic>? inputs) {
+  if (inputs == null) {
+    return const {};
+  }
+  return {
+    for (final entry in inputs.entries)
+      if (entry.value != null)
+        entry.key: entry.value is String
+            ? entry.value as String
+            : jsonEncode(entry.value),
+  };
+}
+
+/// The tone of a tool call's [status].
+ObsTone toolStatusTone(ToolSegmentStatus status) => switch (status) {
+  ToolSegmentStatus.running => ObsTone.brand,
+  ToolSegmentStatus.ok => ObsTone.success,
+  ToolSegmentStatus.error => ObsTone.danger,
+  ToolSegmentStatus.interrupted => ObsTone.warning,
+};
+
+/// A renderer's one-line summary: its arguments (a command, a path, a
+/// pattern, a URL) in the code font, or words ([code] false) in the UI font.
+Widget toolSummaryText(
+  BuildContext context,
+  String text, {
+  bool error = false,
+  bool code = true,
+}) {
+  final t = context.designSystem ?? DesignSystemTokens.light();
+  final style = CcTypography.numeric.copyWith(
+    fontSize: 12,
+    color: error ? t.textErrorPrimary : t.textSecondary,
+  );
+  return Text(
+    text.isEmpty ? '—' : text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: code ? CcFonts.code(textStyle: style) : style,
+  );
+}

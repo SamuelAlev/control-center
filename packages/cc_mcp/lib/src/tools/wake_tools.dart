@@ -1,16 +1,19 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart'
-    show NotFoundException, ValidationException, WorkspaceMismatchException;
+    show
+        ChildConversationRefusedException,
+        NotFoundException,
+        ValidationException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/peer_ask_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_when.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
@@ -22,6 +25,7 @@ import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:cc_infra/cc_infra.dart'
     show WakeLineageStatus, WakeRuleRequest, WakeRuleService, wakeRuleNoteGist;
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// The text the first `wake_me` result of a run carries, and every refusal:
 /// plan section 17's description, then the grammar with one example per
@@ -41,7 +45,7 @@ const String wakeMeReference =
     'unless a person extends it. The result says when it fires and whether '
     'the prompt cache will still be warm then. A wake inside the cache '
     'window is cheap; one after it re-reads the conversation. You are woken '
-    'without asking when an agent you asked or delegated to finishes.\n'
+    'without asking when a child conversation you started finishes.\n'
     '\n'
     'Grammar: $wakeWhenGrammar\n'
     '\n'
@@ -89,29 +93,8 @@ String? _string(Map<String, dynamic> args, String key) {
 
 Map<String, dynamic> _identityProps() => {
   'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-  'agent_id': {
-    'type': 'string',
-    'description': 'Your own agent id (filled from your run).',
-  },
-  'conversation_id': {
-    'type': 'string',
-    'description': "Your run's conversation (filled from your run).",
-  },
+  ...callerAgentProperties,
 };
-
-/// The canonical error for the first identity argument a call lacks. The
-/// three are spelled out in each schema's `required` list, which the
-/// workspace_id ratchet reads as text.
-CallResult _missingIdentity(String? workspaceId, String? agentId) =>
-    CallResult.error(
-      McpTool.missingArgument(
-        workspaceId == null
-            ? 'workspace_id'
-            : agentId == null
-            ? 'agent_id'
-            : 'conversation_id',
-      ),
-    );
 
 /// The calling run, when its scope is attested.
 Future<AgentRunLog?> _callingRun(
@@ -126,9 +109,11 @@ Future<AgentRunLog?> _callingRun(
 
 /// `wake_me`: the calling agent arranges to be woken later in its own
 /// conversation (plan section 9): at a time, on an interval, at its own pace
-/// (`next`, inside a loop), or when something happens. The agent and the
-/// conversation are forced from the run's scope; the rule acts for the
-/// person the run acts for (none for a bot run).
+/// (`next`, inside a loop), or when something happens. The conversation
+/// comes from the run's attested scope; the rule wakes its agent and acts for
+/// the person the run acts for (none for a bot run). A child conversation
+/// is woken only by its own traffic, so a rule there is refused
+/// (`conversation_child_target`).
 class WakeMeTool extends McpScopedTool {
   /// Creates the tool. `cacheTtl` is the prompt-cache lifetime the
   /// conversation's last turn reported, when known.
@@ -171,10 +156,7 @@ class WakeMeTool extends McpScopedTool {
       callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
 
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'agent_id', 'conversation_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   /// The rule records which run made it and acts for that run's person.
   @override
@@ -237,7 +219,7 @@ class WakeMeTool extends McpScopedTool {
         'description': "A cron's IANA time zone (default the workspace's).",
       },
     },
-    'required': ['workspace_id', 'agent_id', 'conversation_id', 'when'],
+    'required': ['workspace_id', 'when'],
   };
 
   @override
@@ -253,14 +235,17 @@ class WakeMeTool extends McpScopedTool {
       return CallResult.error(McpTool.missingArgument(wrongType));
     }
     final ws = _string(arguments, 'workspace_id');
-    final agentId = _string(arguments, 'agent_id');
-    final conversationId = _string(arguments, 'conversation_id');
+    final caller = callerAgentOf(arguments);
     final when = _string(arguments, 'when');
     final scope = context.scope;
     final hasRepl = scope != null && _hasRepl(scope);
-    if (ws == null || agentId == null || conversationId == null) {
-      return _missingIdentity(ws, agentId);
+    if (ws == null) {
+      return CallResult.error(McpTool.missingArgument('workspace_id'));
     }
+    if (caller == null || scope?.runRole == RunRole.checker) {
+      return callerAgentRefusal(name);
+    }
+    final conversationId = caller.conversationId;
     if (when == null) {
       return _refusal(
         'Say when: the when argument is missing.',
@@ -311,7 +296,6 @@ class WakeMeTool extends McpScopedTool {
         WakeRuleRequest(
           workspaceId: ws,
           conversationId: conversationId,
-          agentId: agentId,
           when: when,
           timeZone: _string(arguments, 'tz'),
           note: (arguments['note'] as String?) ?? '',
@@ -347,6 +331,12 @@ class WakeMeTool extends McpScopedTool {
       return CallResult.success(jsonEncode(result));
     } on ValidationException catch (e) {
       return _refusal(e.message, e.code ?? WakeRuleRefusals.invalidWhen);
+    } on ChildConversationRefusedException catch (e) {
+      return _refusal(
+        e.message,
+        e.code ?? ChildConversationRefusedException.childTargetKind,
+        reference: false,
+      );
     } on WorkspaceMismatchException catch (e) {
       return _refusal(e.message, 'workspace_mismatch', reference: false);
     }
@@ -359,7 +349,7 @@ class WakeMeTool extends McpScopedTool {
     required bool hasRepl,
   }) async {
     final loop = run == null ? null : await _service.loopOfRun(ws, run.wakeIds);
-    if (loop == null || loop.agentId != run?.agentId) {
+    if (loop == null || run?.runRole != RunRole.agent) {
       return _refusal(
         'next works only inside a run your self-paced loop started (a '
         'person\'s /loop without "every"); this run was not started by one. '
@@ -400,20 +390,18 @@ class WakeMeTool extends McpScopedTool {
 }
 
 /// `list_wakes`: what the calling agent has waiting in its conversation:
-/// its rules (schedules, loops, watches), its pending wakes and its pending
-/// asks of other agents.
+/// its rules (schedules, loops, watches) and its pending wakes. Questions to
+/// other agents are on the agent bus (`agent_list`, `agent_wait`).
 class ListWakesTool extends McpScopedTool {
   /// Creates the tool.
   ListWakesTool({
     required this._service,
     required this._wakes,
-    required this._asks,
     required this._runs,
   });
 
   final WakeRuleService _service;
   final WakeRepository _wakes;
-  final PeerAskRepository _asks;
   final AgentRunLogRepository _runs;
 
   @override
@@ -432,22 +420,18 @@ class ListWakesTool extends McpScopedTool {
       callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
 
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'agent_id', 'conversation_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
       'List what you have waiting in this conversation: your scheduled and '
-      'repeating wakes, event watches, pending wakes and unanswered '
-      'questions to other agents.';
+      'repeating wakes, event watches and pending wakes.';
 
   @override
   String get resultNote =>
       'JSON {rows: [{type, id, when, fires_at, status, runs, max_runs, '
-      'expires_at, what, can_cancel, chain}]}: type is "rule", "wake" or '
-      '"ask"; can_cancel is true for what you made yourself; chain is '
+      'expires_at, what, can_cancel, chain}]}: type is "rule" or "wake"; '
+      'can_cancel is true for what you made yourself; chain is '
       '{root, runs_left, ends_at} for a rule in a chain of wakes (null for '
       'others); pass type to list one kind.';
 
@@ -458,11 +442,11 @@ class ListWakesTool extends McpScopedTool {
       ..._identityProps(),
       'type': {
         'type': 'string',
-        'enum': ['rule', 'wake', 'ask'],
+        'enum': ['rule', 'wake'],
         'description': 'Only rows of this type.',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'conversation_id'],
+    'required': ['workspace_id'],
   };
 
   @override
@@ -472,11 +456,14 @@ class ListWakesTool extends McpScopedTool {
     Future<void>? abandoned,
   }) async {
     final ws = _string(arguments, 'workspace_id');
-    final agentId = _string(arguments, 'agent_id');
-    final conversationId = _string(arguments, 'conversation_id');
-    if (ws == null || agentId == null || conversationId == null) {
-      return _missingIdentity(ws, agentId);
+    final caller = callerAgentOf(arguments);
+    if (ws == null) {
+      return CallResult.error(McpTool.missingArgument('workspace_id'));
     }
+    if (caller == null) {
+      return callerAgentRefusal(name);
+    }
+    final conversationId = caller.conversationId;
     final only = _string(arguments, 'type');
     final rows = <Map<String, Object?>>[];
     try {
@@ -486,14 +473,12 @@ class ListWakesTool extends McpScopedTool {
           run != null &&
           wakeRuleCancellableBy(
             rule,
-            agentId: agentId,
             conversationId: conversationId,
             requestedByUserId: run.requestedByUserId,
           );
       final rules = await _service.openRulesOf(
         ws,
         conversationId: conversationId,
-        agentId: agentId,
       );
       if (only == null || only == 'rule') {
         for (final rule in rules) {
@@ -513,31 +498,11 @@ class ListWakesTool extends McpScopedTool {
           conversationId,
           states: {WakeState.pending, WakeState.held},
         )) {
-          if (wake.agentId == agentId) {
+          if (wake.runRole == RunRole.agent) {
             rows.add(
               _wakeRow(wake, canCancel: cancellable(byId[wake.detail.ruleId])),
             );
           }
-        }
-      }
-      if (only == null || only == 'ask') {
-        for (final ask in await _asks.listPending(
-          ws,
-          askerAgentId: agentId,
-          askerConversationId: conversationId,
-        )) {
-          rows.add({
-            'type': 'ask',
-            'id': ask.id,
-            'when': null,
-            'fires_at': null,
-            'status': ask.status.wire,
-            'runs': null,
-            'max_runs': null,
-            'expires_at': ask.expiresAt.toUtc().toIso8601String(),
-            'what': 'a ${ask.kind.wire} to agent ${ask.recipientAgentId}',
-            'can_cancel': false,
-          });
         }
       }
     } on WorkspaceMismatchException catch (e) {
@@ -600,18 +565,16 @@ String? wakeWatching(WakeTrigger trigger) => switch (trigger) {
   _ => null,
 };
 
-/// Whether the agent [agentId], in a run acting for [requestedByUserId]
-/// (null: a bot run), may cancel [rule] with `cancel_wake`: only a rule it
-/// made itself in [conversationId], for the same person. A person's rule, a
-/// goal's or a peer's wake, and anything made for someone else is not its
-/// to cancel.
+/// Whether the agent of [conversationId], in a run acting for
+/// [requestedByUserId] (null: a bot run), may cancel [rule] with
+/// `cancel_wake`: only a rule it made itself there, for the same person. A
+/// person's rule, a goal's or another agent's wake, and anything made for
+/// someone else is not its to cancel.
 bool wakeRuleCancellableBy(
   WakeRule rule, {
-  required String agentId,
   required String conversationId,
   required String? requestedByUserId,
 }) =>
-    rule.agentId == agentId &&
     rule.conversationId == conversationId &&
     rule.origin == WakeRuleOrigin.agent &&
     rule.requestedByUserId == requestedByUserId;
@@ -619,7 +582,8 @@ bool wakeRuleCancellableBy(
 /// `cancel_wake`: cancels a rule the calling agent made itself in its
 /// conversation, for the person its run acts for ([wakeRuleCancellableBy]),
 /// by the rule's id or its pending wake's. Anything else (another agent's, a
-/// person's rule, a wake a goal, a peer or a recovery wrote) is "not found";
+/// person's rule, a wake a goal, an agent message or a recovery wrote) is
+/// "not found";
 /// a rule that already fired, ended or was cancelled is a success that says
 /// so.
 class CancelWakeTool extends McpScopedTool {
@@ -654,10 +618,7 @@ class CancelWakeTool extends McpScopedTool {
       callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
 
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'agent_id', 'conversation_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -676,7 +637,7 @@ class CancelWakeTool extends McpScopedTool {
       ..._identityProps(),
       'id': {'type': 'string', 'description': 'The rule or wake id to cancel.'},
     },
-    'required': ['workspace_id', 'agent_id', 'conversation_id', 'id'],
+    'required': ['workspace_id', 'id'],
   };
 
   @override
@@ -686,12 +647,16 @@ class CancelWakeTool extends McpScopedTool {
     Future<void>? abandoned,
   }) async {
     final ws = _string(arguments, 'workspace_id');
-    final agentId = _string(arguments, 'agent_id');
-    final conversationId = _string(arguments, 'conversation_id');
+    final caller = callerAgentOf(arguments);
     final id = _string(arguments, 'id');
-    if (ws == null || agentId == null || conversationId == null) {
-      return _missingIdentity(ws, agentId);
+    if (ws == null) {
+      return CallResult.error(McpTool.missingArgument('workspace_id'));
     }
+    // Rules wake the conversation's agent: a checker run cancels none.
+    if (caller == null || context.scope?.runRole == RunRole.checker) {
+      return callerAgentRefusal(name);
+    }
+    final conversationId = caller.conversationId;
     if (id == null) {
       return CallResult.error(McpTool.missingArgument('id'));
     }
@@ -713,7 +678,7 @@ class CancelWakeTool extends McpScopedTool {
         final ruleId = wake?.detail.ruleId;
         if (wake == null ||
             ruleId == null ||
-            wake.agentId != agentId ||
+            wake.runRole != RunRole.agent ||
             wake.conversationId != conversationId) {
           return _notFound(id);
         }
@@ -725,7 +690,6 @@ class CancelWakeTool extends McpScopedTool {
       }
       if (!wakeRuleCancellableBy(
         rule,
-        agentId: agentId,
         conversationId: conversationId,
         requestedByUserId: run.requestedByUserId,
       )) {

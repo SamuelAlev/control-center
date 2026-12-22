@@ -2,10 +2,10 @@
 title: Slack dan jambatan sembang
 description: Sambungkan Slack tanpa URL awam, pautkan akaun ahli, sesuaikan bot, dan gerakkan ejen atau gubal tiket daripada benang.
 slug: ms-MY/manual-pengguna/panduan-cara/integrasi-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Jambatankan ruang kerja ke **Slack** supaya rakan sepasukan boleh `@`-sebut ejen, ikuti balasan dalam benang, dan gubal tiket terus dari Slack. Jambatan itu menyambung *keluar* melalui Socket Mode, jadi pelayan anda tidak memerlukan **URL awam, terowong, atau port terbuka**.
+Jambatankan ruang kerja ke **Slack** supaya rakan sepasukan boleh menyebut bot untuk menjadikan ejen bekerja, mengikuti balasan dalam benang, dan menggubal tiket terus dari Slack. Jambatan itu menyambung *keluar* melalui Socket Mode, jadi pelayan anda tidak memerlukan **URL awam, terowong, atau port terbuka**.
 
 Memerlukan `owner` atau `admin` ruang kerja serta kebenaran untuk memasang apl Slack.
 
@@ -69,7 +69,8 @@ Ini mencipta **draf** persendirian yang menunggu di bawah **Tetapan → Anda →
 <summary>Penyelesaian masalah</summary>
 
 - **`Connection error`:** semak `invalid_auth` / `token_revoked` (tampal semula token) atau `missing_scope` (tambah skop, pasang semula dalam Slack, sambung semula).
-- **Bot mengabaikan sebutan:** sahkan `/invite @bot`, akaun telah dipautkan, peranan ialah `member` atau lebih tinggi (bukan `viewer`/`guest`), dan ruang kerja mempunyai sekurang-kurangnya satu ejen.
+- **Bot mengabaikan sebutan:** sahkan `/invite @bot`, akaun telah dipautkan, dan peranan ialah `member` atau lebih tinggi (bukan `viewer`/`guest`).
+- **Bot membalas "Larian tidak dapat dimulakan":** perbualan itu tiada model yang boleh dijalankannya. Mesej anda dikekalkan dalam ruang; tetapkan model lalai dalam **Tetapan → Ruang kerja → Model**, atau pilih satu untuk perbualan itu, dan hantar semula.
 - **Balasan penuh dan bukannya penstriman:** API penstriman Slack memerlukan Agents & AI Apps pada pelan berbayar. Mesej melebihi 40,000 aksara dipotong pada 39,000 dengan pautan ke transkrip penuh.
 
 </details>

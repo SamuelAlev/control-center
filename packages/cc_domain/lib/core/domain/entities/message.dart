@@ -7,9 +7,10 @@ import 'package:collection/collection.dart';
 
 /// A resolved mention stored on a message's metadata.
 ///
-/// PRD 16 §15: `@mentions` resolve to **principals** — humans as well as
-/// agents. [principalType] distinguishes the two; [principalId] is an agent
-/// id for [PrincipalType.agent] and a user id for [PrincipalType.user].
+/// An `@mention` resolves to a **principal**: a person, or a conversation's
+/// agent. [principalType] distinguishes the two; [principalId] is the
+/// agent's `AgentPrincipal.id` (its conversation id) for
+/// [PrincipalType.agent] and a user id for [PrincipalType.user].
 class MessageMention {
   /// Creates a [MessageMention] from a JSON map.
   ///
@@ -49,8 +50,9 @@ class MessageMention {
     }
   }
 
-  /// The id of the mentioned principal (an agent id, or — when
-  /// [principalType] is [PrincipalType.user] — a human user id).
+  /// The id of the mentioned principal (an agent's conversation id, or —
+  /// when [principalType] is
+  /// [PrincipalType.user] — a human user id).
   final String principalId;
 
   /// Raw mention text from the message content.
@@ -103,9 +105,6 @@ enum MessageType {
   /// Structured review finding from an agent.
   reviewNode,
 
-  /// Hire proposal awaiting user approval.
-  hireProposal,
-
   /// Editorial summary of a finalized review.
   reviewSummary,
 
@@ -114,11 +113,6 @@ enum MessageType {
 
   /// A question an agent is asking the user, rendered as an interactive form.
   userQuestion,
-
-  /// An orchestration proposal awaiting the user's one upfront approval; the
-  /// bubble watches the orchestration row by id and renders its whole
-  /// lifecycle (proposed → executing → completed).
-  orchestrationProposal,
 
   /// A published artifact — an ordered list of typed blocks (markdown, table,
   /// chart, mermaid, code, data) stored as a WorkProduct. The bubble watches the
@@ -141,7 +135,12 @@ enum MessageType {
   /// first). The lifecycle rides in metadata — see `Message.steerState`. A
   /// queued one renders in the composer's steering queue strip, not the trail;
   /// an injected one renders in the trail with a "steered" badge.
-  steering;
+  steering,
+
+  /// One message of the conversation's agent bus (`agent_messages`), shown
+  /// in the feed as a compact row: `metadata['agentMessageId']`, `from`,
+  /// `to` and `kind`, with the text as [Message.content].
+  agentMessage;
 
   /// The stored/wire value: the case name in snake_case (`agent_turn`,
   /// `user_question`, …).
@@ -151,14 +150,13 @@ enum MessageType {
     MessageType.ticketCard => 'ticket_card',
     MessageType.agentTurn => 'agent_turn',
     MessageType.reviewNode => 'review_node',
-    MessageType.hireProposal => 'hire_proposal',
     MessageType.reviewSummary => 'review_summary',
     MessageType.plan => 'plan',
     MessageType.userQuestion => 'user_question',
-    MessageType.orchestrationProposal => 'orchestration_proposal',
     MessageType.artifact => 'artifact',
     MessageType.compaction => 'compaction',
     MessageType.steering => 'steering',
+    MessageType.agentMessage => 'agent_message',
   };
 
   /// Decodes a stored or wire message type; an unknown value renders as
@@ -259,7 +257,11 @@ class Message {
   /// sessions. A conversation with an `anchorMessageId` is a thread.
   final String conversationId;
 
-  /// Sender identifier.
+  /// Sender identifier: the user id for [SenderType.user], [conversationId]
+  /// for [SenderType.agent] (a checker's turn too, marked by the `run_role`
+  /// metadata; older rows carry a former agent id or handle and render with
+  /// the generic assistant label),
+  /// [SenderType.systemSenderId] for [SenderType.system].
   final String senderId;
 
   /// Sender type.
@@ -315,8 +317,8 @@ class Message {
   /// Whether this is a review node.
   bool get isReviewNode => messageType == MessageType.reviewNode;
 
-  /// Whether this is a hire proposal awaiting approval.
-  bool get isHireProposal => messageType == MessageType.hireProposal;
+  /// Whether this is a row of the conversation's agent bus.
+  bool get isAgentMessage => messageType == MessageType.agentMessage;
 
   /// Whether this is an editorial review summary.
   bool get isReviewSummary => messageType == MessageType.reviewSummary;
@@ -326,10 +328,6 @@ class Message {
 
   /// Whether this is an agent question rendered as an interactive form.
   bool get isUserQuestion => messageType == MessageType.userQuestion;
-
-  /// Whether this is an orchestration proposal card.
-  bool get isOrchestrationProposal =>
-      messageType == MessageType.orchestrationProposal;
 
   /// Whether this is a published artifact card.
   bool get isArtifact => messageType == MessageType.artifact;

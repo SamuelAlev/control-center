@@ -2,7 +2,7 @@
 title: Modelaanbieders en adapters
 description: Verbind LLM-aanbieders, schakel tussen de ingebouwde harness en Claude Code, wissel accounts af en stem toolcontext en prompt-caching af.
 slug: nl-NL/handleiding/gidsen/adapters
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Alle setup van runners en aanbieders staat onder **Instellingen → Server → Modelaanbieders**. Inloggegevens zijn server-breed (gedeeld over werkruimtes) en detectie onderzoekt altijd het `PATH` van de **serverhost**.
@@ -28,7 +28,7 @@ Klik onder **Aanbieders en modellen** op een aanbiedersrij om te verbinden:
 
 Om een aanbieder voor één werkruimte te beperken, zet je de schakelaar **toestaan** uit.
 
-Wijs per agent een adapter en model toe onder **Instellingen → Werkruimte → Agenten**. Prijzen en contextvensters komen van [models.dev](https://models.dev) (niet-vermelde modellen draaien nog steeds, met onbekende prijs). Standaardagenten in nieuwe werkruimtes beginnen zonder instelling en vallen terug op het ingebouwde Anthropic-standaardmodel totdat ze zijn geconfigureerd.
+Kies het model waarop een gesprek draait in het invoerveld, en het standaardmodel van de werkruimte onder **Instellingen → Werkruimte → Modellen**; zie [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/). Prijzen en contextvensters komen van [models.dev](https://models.dev) (niet-vermelde modellen draaien nog steeds, met onbekende prijs).
 
 ## Rouleren over meerdere accounts
 
@@ -38,7 +38,7 @@ Voeg extra logins toe met **Account toevoegen** (onder **Claude Code-accounts**)
 - **Round robin:** schuift bij elke dispatch door.
 - **Een tegelijk:** gebruik één account volledig uit voordat je verdergaat.
 
-Uitgeputte accounts tonen **geen quota tot** met de resettijd en worden automatisch overgeslagen. Overschrijf de rotatie per agent op het tabblad **Accounts** (**Terug naar de accounts van de werkruimte** herstelt de overerving).
+Uitgeputte accounts tonen **geen quota tot** de resettijd en worden automatisch overgeslagen.
 
 ### Claude Code-accounts en compactie
 
@@ -48,24 +48,24 @@ Control Center maakt voor elk Claude Code-account geïsoleerde configuratiemappe
 Per adapter blijven **Extra argumenten** en **Omgevingsvariabelen** op je apparaat en worden ze niet naar serverruns gestuurd. Zet inloggegevens in plaats daarvan bij **Modelaanbieders**.
 :::
 
-### Content-synthesizer
+### Korte taken
 
-De meegeleverde agent **Content-synthesizer** schrijft gesprekstitels, antwoorden op `/btw`, `/handoff`-documenten en `/goal`-interviews. Geef hem een klein, snel model, pas zijn persona aan om toon en lengte af te stemmen, of verwijder hem om die functies uit te schakelen.
+Gesprekstitels, antwoorden op `/btw` en `/handoff`, en het `/goal`-interview draaien op het **Model voor korte taken** van de werkruimte (**Instellingen → Werkruimte → Modellen**). Kies daarvoor een klein, snel model; **Automatisch** kiest er een uit de provider van het standaardmodel.
 
 ## Tooncontext en promptcaching afstemmen
 
 Zie [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/) voor details over waarom agents per verzoek maar een deel van de tools laden.
 
 - **De prompt inspecteren:** klik in de header van een gesprek op de indicator voor het contextgebruik → **Meer weergeven** (of voer `/context` uit). Controleer **Tooldefinities** / **MCP & dynamische tools** (directe set) en **Tools die op aanvraag laden** (uitgestelde index; leeg bij `--tool-deferral=off`).
-- **Verkeerde toolkeuzes oplossen:** open het runlogboek (**Agenten → Logboeken → Bekijken**) en zoek naar `[harness] loaded N deferred tool(s)`:
+- **Verkeerde toolkeuzes oplossen:** open de run op de [Runs-pagina](/nl-NL/handleiding/gidsen/kosten-beheren/#een-run-vinden), open dan het **Ruwe log** en zoek naar `[harness] loaded N deferred tool(s)`:
   - *Niets gelogd, en de agent zei dat de tool ontbrak:* promptprobleem — vertel hem de tool te zoeken.
   - *Zoekopdracht gelogd, niets geladen:* ophaalfout — voeg rijkere synoniemen toe aan de beschrijving van de MCP-tool.
   - *Verkeerde tool gekozen:* de beschrijvingen lijken te veel op elkaar — voeg ze samen of maak het verschil duidelijk.
-- **Houd de cachetreffersratio hoog:** controleer **Observability → Insights → Cache rate**. Wissel tijdens een gesprek niet van model of redeneerinspanning, compacteer liever diep dan vaak, en houd tijdstempels uit statische instructies.
+- **Houd de cachetreffersratio hoog:** controleer **Observeerbaarheid → Overzicht → Cache-percentage**. Wissel niet beurt na beurt van model of inspanning, compacteer liever diep dan vaak, en houd tijdstempels uit statische instructies.
 
 ## Gerelateerde gidsen
 
-- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)
 - [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 - [MCP-clients en -servers verbinden](/nl-NL/handleiding/gidsen/mcp-server/)
 

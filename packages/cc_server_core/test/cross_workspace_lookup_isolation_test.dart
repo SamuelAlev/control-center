@@ -3,9 +3,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_server_core/cc_server_core.dart';
@@ -16,11 +13,11 @@ import 'helpers/booted_rpc.dart';
 import 'helpers/native_staging.dart';
 import 'helpers/test_database.dart';
 
-/// The four CROSS-WORKSPACE BY DESIGN lookups are unscoped, so the
+/// The two CROSS-WORKSPACE BY DESIGN lookups are unscoped, so the
 /// dispatcher's membership gate never runs for them. Each row they return
 /// carries its own workspace; a caller who is not a member of it must not
 /// receive it. Before the per-row filter, any signed-in guest could list
-/// every workspace's approved orchestrations and worktree rows.
+/// every workspace's worktree rows.
 void main() {
   if (!hostHasServerNatives) {
     test(
@@ -44,17 +41,6 @@ void main() {
       final ownerPsk = RemoteControlCrypto.generatePsk();
       const workspaceId = 'ws-private';
       final now = DateTime.utc(2026, 11);
-      const proposal = OrchestrationProposal(
-        goal: 'Private plan',
-        roles: [],
-        subTickets: [],
-        synthesis: SynthesisSpec(
-          roleKey: 'lead',
-          prompt: 'Wrap up',
-          outputSchema: {},
-        ),
-      );
-
       final seed = openSeedDatabases(tmp.path);
       final seededOwnerId = await seedServerOwner(seed);
       await seed.global.workspaceRegistryDao.upsertWorkspace(
@@ -75,34 +61,6 @@ void main() {
               role: const Value('owner'),
             ),
           );
-      // The run the executing orchestration points at.
-      await seed.workspaces.of(workspaceId).customStatement(
-        'INSERT INTO pipeline_runs (id, pipeline_id, workspace_id) '
-        'VALUES (?, ?, ?)',
-        ['run-private', 'pipeline', workspaceId],
-      );
-      final orchestrations = DaoOrchestrationRepository(seed.workspaces);
-      await orchestrations.insert(
-        Orchestration(
-          id: 'orch-approved',
-          workspaceId: workspaceId,
-          proposal: proposal,
-          status: OrchestrationStatus.approved,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await orchestrations.insert(
-        Orchestration(
-          id: 'orch-running',
-          workspaceId: workspaceId,
-          proposal: proposal,
-          status: OrchestrationStatus.executing,
-          pipelineRunId: 'run-private',
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
       // The worktree row's parent: a plain empty directory, not a checkout.
       final source = Directory('${tmp.path}/private-source')..createSync();
       await DaoRepoRepository(seed.workspaces).upsert(
@@ -181,13 +139,6 @@ void main() {
       await FileSecretsStore(dataDir: tmp.path).writePsk(guestDevice, guestPsk);
 
       Future<Map<String, Object?>> lookups(RemoteRpcClient client) async => {
-        'approved': await client.call(
-          'orchestration.approvedNeedingMaterialization',
-          const {},
-        ),
-        'byRun': await client.call('orchestration.forPipelineRunAnyWorkspace', {
-          'pipeline_run_id': 'run-private',
-        }),
         'bySpace': await client.call('isolated_repo.forSpaceAcrossWorkspaces', {
           'space_id': 'space-private',
         }),
@@ -206,8 +157,6 @@ void main() {
       await owner.initialize();
       final mine = await lookups(owner);
       // Positive control: a member still finds its own rows.
-      expect((mine['approved']! as Map)['orchestrations'], hasLength(1));
-      expect((mine['byRun']! as Map)['orchestration'], isNotNull);
       expect((mine['bySpace']! as Map)['repos'], hasLength(1));
       expect((mine['byTicket']! as Map)['repos'], hasLength(1));
 
@@ -219,12 +168,6 @@ void main() {
       addTearDown(guest.close);
       await guest.initialize();
       final theirs = await lookups(guest);
-      expect(
-        (theirs['approved']! as Map)['orchestrations'],
-        isEmpty,
-        reason: 'a non-member must not list another workspace\'s plans',
-      );
-      expect((theirs['byRun']! as Map)['orchestration'], isNull);
       expect(
         (theirs['bySpace']! as Map)['repos'],
         isEmpty,

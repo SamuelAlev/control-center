@@ -1,59 +1,70 @@
 ---
 title: Cómo funcionan los agentes
-description: Qué compone a un agente, qué ocurre desde tu mensaje hasta la ejecución terminada, cómo funcionan los modos de conversación y cómo se compacta y se ramifica el historial.
+description: Quién ejecuta en una conversación, qué ocurre desde tu mensaje hasta la ejecución terminada, cómo funcionan los modos de conversación y cómo se compacta y se ramifica el historial.
 slug: es-MX/manual/conceptos/modelo-de-agentes
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Un compañero de IA con nombre dentro de un espacio de trabajo, con instrucciones, skills, un **adaptador** (el ejecutor) y **un modelo**, es **un agente**. Los agentes no tienen interruptores de permisos propios: las [barandillas](/es-MX/manual/conceptos/sandbox-y-seguridad/) gobiernan cada acción en todos los adaptadores.
+Un **agente** es un modelo que trabaja en una conversación. Lo que puede hacer proviene de [salvaguardas](/es-MX/manual/conceptos/sandbox-y-seguridad/), lo que sabe proviene de la conversación, de la memoria del espacio y de la memoria del espacio de trabajo, y cómo razona proviene del **modelo** y del **esfuerzo** de la conversación.
 
-## Los dos adaptadores
+## Quién ejecuta en una conversación
 
-| Adaptador | Aplica |
+Una conversación tiene **un solo agente**. Cada mensaje que una persona escribe en una conversación va al agente de esa conversación; la conversación es toda la identidad de quién ejecuta. Los espacios, los tickets y las menciones con `@` involucran solo a personas.
+
+| Ejecución | Qué hace | Se ejecuta en |
+| --- | --- | --- |
+| El **agente** de la conversación | Te responde, trabaja en la tarea y, cuando se le pide, inicia conversaciones hijas | El modelo y el esfuerzo de la conversación; si no tiene, el predeterminado del espacio de trabajo |
+| El agente de una **conversación hija** | Una conversación que el agente de otra conversación inició para parte de una tarea; informa de vuelta cuando termina el trabajo que le encargó su conversación padre | El modelo que le indicó su conversación padre; si no, el de su conversación padre |
+| El **verificador** | Revisa la afirmación de un objetivo o el trabajo del agente, en solo lectura, con historial nuevo, en la conversación que revisa | El verificador del objetivo; si no tiene, el del espacio (configurado en **Gestionar participantes**); si tampoco, el modelo de la conversación |
+
+Consulta [Trabajar con conversaciones hijas](/es-MX/manual/guias/agentes-en-paralelo/) y [Elegir un modelo y esfuerzo](/es-MX/manual/guias/elegir-modelo/).
+
+## Los dos carriles
+
+| Carril | Aplica |
 | --- | --- |
 | **Control Center (built-in)** | Todo: la superficie de herramientas filtrada por modo, pausar, reanudar y tomar el control, contratos de finalización, modo código y cada barandilla |
 | **Claude Code** (`claude` CLI) | Herramientas MCP servidas y hooks de shell, escritura y web a través de las barandillas. Las herramientas de lectura omiten los hooks (limitadas solo por el sandbox del sistema operativo). Se pasa `--dangerously-skip-permissions` para que las ejecuciones no interactivas no se bloqueen |
 
-Los agentes sin adaptador configurado recurren a **Control Center (built-in)** (con el modelo predeterminado de Anthropic hasta que lo configures).
+Una ejecución cuya conversación y espacio de trabajo no indican ningún modelo se rechaza; nunca se envía a un proveedor predeterminado.
 
-### Skills con alcance de repositorio
+### Skills del espacio de trabajo y de repositorio
 
-Además de las skills instaladas en el espacio de trabajo, un repositorio puede incluir las suyas en `.agents/skills/`, `.claude/skills/` o `.opencode/skills/`. Un agente solo lleva las skills del repositorio activo (y las cambia cuando *escribe* bajo otro `repos/<name>/`). Invoca manualmente cualquier skill de repositorio con `/skill:<repo>:<name>`.
+Una **skill** tiene alcance de espacio de trabajo (se instala en **Ajustes → Espacio de trabajo → Habilidades**) o viene en un repositorio, en `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` o `skills/`. Una ejecución lleva las skills del espacio de trabajo y las de los repositorios descargados en su espacio. El nodo Agente de un pipeline o una conversación hija pueden limitar las skills del espacio de trabajo a una lista. Invoca una a mano con `/skill:<name>` o `/skill:<repo>:<name>`.
 
 ## Del mensaje a la ejecución terminada (ciclo de despacho)
 
-Toda la ejecución de agentes ocurre en `cc_server`: los clientes solo envían acciones y reciben eventos en streaming:
+Toda la ejecución de agentes ocurre en `cc_server`; los clientes solo envían acciones y reciben eventos en streaming:
 
-1. **Ensamblado del prompt:** combina en capas la identidad del agente, el catálogo de herramientas, el prompt del sistema, la persona, el resumen de equipo y skills, el contrato del modo, el contexto de reactivación, el preámbulo de memoria y el historial reciente de la conversación actual (limitado a 50,000 caracteres; revísalo con `/context`).
+1. **Ensamblado del prompt:** el catálogo de herramientas, el prompt del sistema, el contrato del modo, las skills, el contexto de reactivación, la memoria del espacio, el preámbulo de memoria y el historial reciente de la conversación (limitado a 50,000 caracteres; revísalo con `/context`). El texto de otros agentes, de reactivaciones y de memoria llega como datos, nunca como instrucciones.
 2. **Configuración del worktree:** garantiza una copia aislada de cada repositorio adjunto en su propia rama (sin tocar nunca tu copia local).
-3. **Identidad y sandbox:** el trabajo que inicia una persona firma sus commits con su identidad (la automatización los firma como el bot). Las ejecuciones se realizan dentro del sandbox del sistema operativo cuando está disponible (o rechazan a quienes no son propietarios cuando no lo está).
-4. **Límites de ejecución:** no hay **tope de turnos**. Las ejecuciones de chat interactivo no tienen tope de costo; terminan cuando el modelo acaba, cuando la detienes o cuando se activa el watchdog de silencio (`15 min` por defecto; `10 min` en los modos de solo lectura; ajustable entre `1–240 min`). Las ejecuciones autónomas también se detienen al llegar a su tope de presupuesto.
-5. **Resultado:** una ejecución que termina limpiamente sin un entregable requerido (`submit_plan`, `propose_orchestration`) se registra igualmente como `completed`, pero marca un resumen de entregable vacío o ausente. Los reinicios del servidor nunca cuentan como fallos.
-
-*(Los presupuestos mensuales de los agentes pausan las reactivaciones programadas o por objetivo cuando el gasto supera el tope; los mensajes interactivos que envías siguen ejecutándose.)*
+3. **Identidad y sandbox:** el trabajo que inicia una persona se registra en sus commits a su nombre; la automatización lo hace como el bot. Las ejecuciones se realizan dentro del sandbox del sistema operativo cuando está disponible (o rechazan a quienes no son propietarios cuando no lo está).
+4. **Límites de ejecución:** no hay **tope de turnos**. Las ejecuciones interactivas no tienen límite de coste por ejecución; terminan cuando el modelo acaba, cuando la detienes o cuando se activa el watchdog de silencio tras 15 minutos sin salida (10 minutos en Plan y Revisión). Las ejecuciones autónomas también se detienen al alcanzar su límite de presupuesto, y un [presupuesto del espacio de trabajo](/es-MX/manual/guias/administrar-costos/#establece-un-presupuesto-mensual-del-espacio-de-trabajo) alcanzado puede retener nuevas ejecuciones desatendidas.
+5. **Resultado:** una ejecución que termina limpiamente sin un entregable requerido (`submit_plan` en el modo Plan, una llamada a `spawn_agent` en el modo Orquestación) se sigue registrando como `completed`, pero marca un resumen de entregable vacío o ausente. Los reinicios del servidor nunca cuentan como fallos. Cada ejecución aparece en la [página de Ejecuciones](/es-MX/manual/guias/administrar-costos/#encuentra-una-ejecución).
 
 ## Modos de conversación
 
-**Los modos pertenecen a una conversación, no a un agente.** Dos pestañas del mismo espacio comparten código mientras ejecutan modos distintos:
+**Los modos pertenecen a una conversación.** Dos pestañas del mismo espacio comparten código mientras ejecutan modos distintos. Una conversación hija siempre está en modo Agente:
 
 | Modo | ¿Puede escribir? | Propósito |
 | --- | :---: | --- |
 | **Agente** (`chat`) | Sí | Programación normal, depuración y preguntas |
-| **Plan** (`plan`) | No | Investigación de solo lectura que termina en `submit_plan` |
-| **Orquestar** (`orchestrate`) | No | Planificación de solo lectura que termina en `propose_orchestration` |
+| **Plan** (`plan`) | No | Investigación de solo lectura que termina en `submit_plan`: un plan que apruebas, refinas o rechazas en la conversación. Al aprobarlo, la conversación vuelve al modo Agente y su agente empieza con el plan |
+| **Orquestación** (`orchestrate`) | No | Divide el trabajo en conversaciones hijas, les da seguimiento e informa de vuelta; no edita nada por sí misma (lo editan sus conversaciones hijas) |
 | **Revisar** (`review`) | No | Asignado por el sistema a las conversaciones de revisión de PR y a los pasos de pipeline |
 
-Los modos de solo lectura mantienen los valores predeterminados de red y secretos para que la investigación funcione, quitan las herramientas que modifican en el arnés integrado y nunca bloquean su propio verbo de entregable. (En Claude Code, los modos que no son de chat pasan `--permission-mode plan`, que es orientativo: una insignia advierte junto al menú desplegable.)
+Los modos de solo lectura mantienen los valores predeterminados de red y de secretos para que la investigación funcione, quitan las herramientas que modifican en el arnés integrado y nunca bloquean su propio verbo de entregable. (En Claude Code, los modos que no son de chat pasan `--permission-mode plan`, que es orientativo: una insignia junto al menú desplegable lo advierte.)
 
 ## Historial de conversación, compactación y ramificación
 
-- **Compactación:** cuando el contexto se llena (o con `/compact`), Control Center usa **elisión** sin costo (descarta la salida de herramientas antigua y sin incidentes) y **descarte de imágenes**, además de **resúmenes** con modelo (cada mensaje que escribiste se conserva textualmente, y los objetivos y reactivaciones activos se vuelven a adjuntar). Quienes usan el arnés integrado pueden optar por `masking` o por `snapshots` de visión en `.agents/harness.json`.
-- **Reanudación:** las ejecuciones integradas se reanudan desde la transcripción guardada exacta (razonamiento y bytes de herramientas). Dos agentes en una misma conversación mantienen historiales separados.
+- **Compactación:** cuando el contexto se llena (o con `/compact`), Control Center usa **elisión** sin costo (descarta la salida antigua y sin incidentes de herramientas) y **descarte de imágenes**, además de **resúmenes** con modelo (cada mensaje que escribiste se conserva textualmente, y los objetivos y reactivaciones activos se vuelven a adjuntar). Quienes usan el arnés integrado pueden optar por `masking` o por `snapshots` de visión en `.agents/harness.json`.
+- **Reanudación:** las ejecuciones integradas se reanudan desde la transcripción guardada exacta (razonamiento y bytes de herramientas). Cada conversación hija conserva su propio historial. Cambiar la conversación a otro carril inicia una sesión nueva con el historial reciente.
 - **Árbol de sesión:** cada conversación es un árbol de mensajes con un puntero a la punta de la rama. **Ramificar** mueve el puntero (sin costo, los archivos no se tocan); **bifurcar** copia la rama en una nueva conversación; **`checkpoint` / `rewind`** revierte una exploración de forma limpia.
 
 ## Guías relacionadas
 
-- [Crear y configurar agentes](/es-MX/manual/guias/crear-agente/)
+- [Elegir un modelo y esfuerzo](/es-MX/manual/guias/elegir-modelo/)
+- [Trabajar con conversaciones hijas y espacios en paralelo](/es-MX/manual/guias/agentes-en-paralelo/)
 - [Espacios y conversaciones](/es-MX/manual/guias/espacios/)
 - [Proveedores de modelos y adaptadores](/es-MX/manual/guias/adaptadores/)
 

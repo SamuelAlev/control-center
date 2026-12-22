@@ -530,13 +530,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reassign => 'Újra-hozzárendelés';
 
   @override
-  String get noAgents => 'Nincsenek ügynökök';
-
-  @override
-  String get noAgentsDescription =>
-      'Rendeljen hozzá egy ügynököt ebből a munkaterületből.';
-
-  @override
   String get statusOpen => 'Nyitott';
 
   @override
@@ -967,9 +960,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mobilePermissions => 'Engedélyek és napló';
 
   @override
-  String get mobilePlans => 'Tervek';
-
-  @override
   String get mobileGoals => 'Felügyelt célok';
 
   @override
@@ -1122,10 +1112,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mobileTicketAssignedFilter => 'Hozzárendelve';
 
   @override
-  String get mobileTicketAgentsLoadFailed =>
-      'Nem sikerült betölteni az ügynököket';
-
-  @override
   String get mobileTicketSearch => 'Jegyek keresése';
 
   @override
@@ -1188,16 +1174,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get permissionWorkspaceScope => 'Munkaterület';
 
   @override
-  String get permissionAgentScope => 'Ügynök';
-
-  @override
   String get permissionSpaceScope => 'Tér';
-
-  @override
-  String get permissionAgentContext => 'Ebben a térben eljáró ügynök';
-
-  @override
-  String get permissionNoAgentContext => 'Nincs kiválasztott ügynök';
 
   @override
   String get permissionTargetsFailed =>
@@ -1275,10 +1252,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       'Ezen a szinten műveleti argumentumok nélkül érvényes. Az alábbi feltételes engedélyek csak az egyező kérésekre vonatkoznak; a végső döntést a szerver hozza meg.';
-
-  @override
-  String get permissionSpaceAgentNote =>
-      'Nincs kiválasztott ügynök. Az ügynökspecifikus szabályok a fenti választásig nem láthatók.';
 
   @override
   String get permissionScopedGrants => 'Szabályok ezen a szinten';
@@ -1423,29 +1396,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült betölteni a jogosultsági előzményeket';
 
   @override
-  String get mobilePlansLoadFailed => 'Nem sikerült betölteni a terveket';
-
-  @override
-  String get mobilePlansEmpty => 'Még nincsenek tervek';
-
-  @override
-  String get mobilePlansEmptyDescription =>
-      'Az ügynökök által beküldött tervek itt jelennek meg átnézésre.';
-
-  @override
-  String get mobilePlanTitle => 'Terv';
-
-  @override
   String get mobilePlanMissing =>
       'Ez a terv már nem érhető el ebben a munkaterületben.';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count lépés';
-  }
-
-  @override
-  String get mobilePlanDraft => 'Piszkozat';
 
   @override
   String get mobilePlanProposed => 'Átnézésre vár';
@@ -1458,26 +1410,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => 'Felülírva';
-
-  @override
-  String get mobilePlanExecuting => 'Végrehajtás';
-
-  @override
-  String get mobilePlanSynthesizing => 'Összegzés';
-
-  @override
-  String get mobilePlanCompleted => 'Befejezve';
-
-  @override
-  String get mobilePlanFailed => 'Sikertelen';
-
-  @override
-  String get mobilePlanCancelled => 'Megszakítva';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return '$revision. revízió';
-  }
 
   @override
   String get mobilePlanSteps => 'Lépések';
@@ -1494,73 +1426,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return 'Becsült felső költség: $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => 'Kiválasztás';
-
-  @override
-  String get mobilePlanSelected => 'Kiválasztva';
-
-  @override
-  String get mobilePlanEstimate => 'Költség becslése';
-
-  @override
-  String get mobilePlanEstimateRequired =>
-      'A végrehajtás jóváhagyása előtt becsülje meg a terv költségét.';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return 'Becsült költség: $low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => 'nem érhető el';
-
-  @override
-  String get mobilePlanNoHardCap => 'nincs szigorú felső korlát';
-
-  @override
-  String get mobilePlanExceedsBudget =>
-      'A becslés meghaladja a beállított keretet. Jóváhagyás előtt nézze át.';
-
-  @override
-  String get mobilePlanPartialEstimate =>
-      'A becslés a teljes tervre vonatkozik; a kiválasztott lépések kevesebbe kerülhetnek.';
-
-  @override
-  String get mobilePlanConfirmAll => 'Elindítja a teljes tervet?';
-
-  @override
-  String get mobilePlanConfirmSelected => 'Elindítja a kiválasztott lépéseket?';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return 'A jóváhagyás elindítja a végrehajtást, és költséggel járhat. Becsült maximális költség: $cost. Költségkeret: $cap.';
-  }
-
-  @override
-  String get mobilePlanApproveAll => 'Összes jóváhagyása és futtatása';
-
-  @override
-  String get mobilePlanApproveSelected =>
-      'Kiválasztottak jóváhagyása és futtatása';
-
-  @override
-  String get mobilePlanWiden => 'További lépések jóváhagyása';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return 'Engedélyezi további $count lépés végrehajtását? Ez költséggel járhat. A meglévő végrehajtás költségkorlátja: $cap.';
-  }
-
-  @override
-  String get mobilePlanChanged =>
-      'A terv átnézés közben megváltozott. Nyissa meg a legújabb változatot, és becsülje meg újra.';
-
-  @override
   String get mobilePlanReject => 'Terv elutasítása';
 
   @override
@@ -1568,28 +1433,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Elutasítja ezt a tervet? Nem lesz végrehajtva.';
 
   @override
-  String get mobilePlanStop => 'Végrehajtás leállítása';
+  String get mobilePlanApproveAndRun => 'Jóváhagyás és futtatás';
 
   @override
-  String get mobilePlanStopConfirm =>
-      'Leállítja a terv végrehajtását? Az eddig elvégzett munka nem vonható vissza.';
+  String get mobilePlanApproveConfirmTitle => 'Jóváhagyja ezt a tervet?';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return 'Végrehajtási futtatás: $runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending =>
-      'Jóváhagyás elfogadva. Várakozás a végrehajtási rekordra…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '$completed / $total végrehajtási lépés kész';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => 'Beszélgetés megnyitása';
+  String get mobilePlanApproveConfirm =>
+      'A beszélgetés ügynöke most elkezdi végrehajtani. A futtatás költséget okozhat.';
 
   @override
   String get mobileGoalsTitle => 'Felügyelt célok';
@@ -1673,18 +1524,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => 'Cél indítása előtt hozzon létre egy teret.';
-
-  @override
-  String get mobileGoalChooseAgent => 'Futtatás ügynökkel';
-
-  @override
-  String get mobileGoalNoAgents =>
-      'Cél indítása előtt adjon hozzá egy aktív ügynököt.';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return 'Kiválasztva: $name';
-  }
 
   @override
   String get mobileGoalObjectiveHint => 'Milyen eredményt érjen el az ügynök?';
@@ -1874,9 +1713,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mobileSpacesName => 'Tér neve';
 
   @override
-  String get mobileSpacesAgents => 'Ügynökök';
-
-  @override
   String get mobileSpacesMembers => 'Emberek';
 
   @override
@@ -1898,16 +1734,32 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mobileSpacesMode => 'Mód';
 
   @override
-  String get mobileSpacesModeChat => 'Csevegés';
+  String get modeAgent => 'Ügynök';
 
   @override
-  String get mobileSpacesModeReview => 'Átnézés (csak olvasás)';
+  String get modeReview => 'Átnézés';
 
   @override
-  String get mobileSpacesModePlan => 'Tervezés (csak olvasás)';
+  String get modePlan => 'Terv';
 
   @override
-  String get mobileSpacesModeOrchestrate => 'Orchestrálás';
+  String get modeOrchestrate => 'Orchestrálás';
+
+  @override
+  String get modeAgentDescription =>
+      'A feladaton dolgozik: olvas, fájlokat szerkeszt és parancsokat futtat.';
+
+  @override
+  String get modePlanDescription =>
+      'Olvas, és jóváhagyásra tervet javasol. Addig nem változtat semmit, amíg Ön nem hagyja jóvá.';
+
+  @override
+  String get modeReviewDescription =>
+      'Átnézi a munkát, és megállapításokról számol be. Semmit nem változtat.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'A munkát gyermekbeszélgetésekre bízza, és felügyeli azokat. Maga nem szerkeszthet fájlokat és nem futtathat parancsokat.';
 
   @override
   String get mobileSpacesAutonomy => 'Autonómia felülbírálása';
@@ -1961,10 +1813,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => 'Ügynök fut';
-
-  @override
-  String get mobileSpacesNoAgents =>
-      'Nincsenek ügynökök ebben a munkaterületben';
 
   @override
   String get mobileSpacesNoMembers => 'Nincsenek más munkaterületi tagok';
@@ -2165,9 +2013,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get progressContext => 'Kontextus és korlátok';
 
   @override
-  String get progressNoAgent => 'Nincs megtekinthető ügynök';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used / $window token';
   }
@@ -2187,11 +2032,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return 'A kontextusablak $percent%-a';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return 'Beállított havi ügynökkorlát: $amount';
   }
 
   @override
@@ -2223,7 +2063,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get progressContextDeferred => 'Késleltetett eszközök';
 
   @override
-  String get progressContextSubagents => 'Alügynökök';
+  String get progressContextSubagents => 'Gyermekbeszélgetések';
 
   @override
   String get progressContextRunner => 'Külső futtató';
@@ -2290,6 +2130,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get progressOpenPlan => 'Terv megnyitása';
+
+  @override
+  String get progressHidePlan => 'Terv elrejtése';
 
   @override
   String progressOpenDiff(String label) {
@@ -2559,7 +2402,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'A futás leállt, mert a fiókja már nem hitelesít. Jelentkezz be újra, majd próbáld újra a kört.';
+      'A futás leállt, mert nincs bejelentkezett Claude Code-fiók, vagy a bejelentkezése már nem működik. Jelentkezz be a Beállítások → Szerver → Modellszolgáltatók alatt, majd próbáld újra a kört.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -2567,7 +2410,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'A futás leállt, mert a szolgáltató hitelesítő adata már nem működik. Csatlakoztasd újra a Beállítások → Szolgáltatók alatt, majd próbáld újra a kört.';
+      'A futás leállt, mert a modellszolgáltató hitelesítő adata már nem működik. Csatlakoztasd újra a Beállítások → Szerver → Modellszolgáltatók alatt, majd próbáld újra a kört.';
 
   @override
   String get permissionHostExecution => 'Parancsok futtatása a gazdagépen';
@@ -2958,13 +2801,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wakeKindAttempts => 'A kézbesítés háromszor sikertelen volt.';
 
   @override
-  String get wakeKindAgentDeleted => 'Az ügynök már nem létezik.';
+  String get wakeKindAgentDeleted => 'A beszélgetés már nem létezik.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Az ügynök nyugdíjazva van.';
+  String get wakeKindAgentNotDispatchable => 'A gyermekbeszélgetést lezárták.';
 
   @override
-  String get wakeKindAgentPaused => 'Az ügynök szüneteltetve van.';
+  String get wakeKindConversationArchived => 'A beszélgetés archiválva van.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -3070,7 +2913,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get goalRefusalAlreadyActive =>
-      'Ennek az ügynöknek már van aktív célja.';
+      'Ebben a beszélgetésben már van aktív cél.';
 
   @override
   String get goalRefusalNotInReview => 'Ez a cél nem vár átnézésre.';
@@ -3098,16 +2941,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'A cél szerződését nem lehet beolvasni.';
 
   @override
-  String get goalRefusalCheckerUnknown => 'Nincs ilyen nevű ügynök.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => 'Több ügynöknek is ez a neve.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Az ellenőrzőnek más ügynöknek kell lennie, mint annak, amelyik a munkát végzi.';
-
-  @override
   String get goalRefusalCommandInvalid => 'Ez a cél nem olvasható:';
 
   @override
@@ -3132,7 +2965,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get wakeRuleRefusalLimitReached =>
-      'Ebben a beszélgetésben vagy ennél az ügynöknél már annyi ütemezés van, amennyi megengedett.';
+      'Ebben a beszélgetésben már annyi ütemezés van, amennyi megengedett.';
 
   @override
   String get wakeRuleRefusalInvalidWhen => 'Az időpontot nem lehet értelmezni.';
@@ -3406,10 +3239,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf =>
-      'Saját maga ellenőrizte (nincs külön ellenőrző)';
-
-  @override
   String get goalClosedByPerson =>
       'Egy személy zárta le sikeres ellenőrzés nélkül';
 
@@ -3609,11 +3438,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get scheduleStatusEnded => 'Véget ért';
 
   @override
-  String scheduleWakes(String agent) {
-    return 'Felébreszti: $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return 'Következő futtatás: $time';
   }
@@ -3779,23 +3603,30 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wakeOriginImprovementReview => 'Fejlesztési átnézés';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Válasz tőle: $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Válasz a szülőbeszélgetéstől',
+      'other': 'Válasz tőle: $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Üzenet tőle: $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Üzenet a szülőbeszélgetéstől',
+      'other': 'Üzenet tőle: $agent',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Befejezett munka tőle: $agent';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return 'Neki: $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Befejezett munka a szülőbeszélgetéstől',
+      'other': 'Befejezett munka tőle: $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3992,10 +3823,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ennek a beszélgetésnek egy fejlesztési átnézése már futásra vár.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Ez az ügynök nem tartozik ehhez a munkaterülethez.';
-
-  @override
   String get steeringRefusalHeldByLimit =>
       'A használati korlátnál visszatartott üzenetek nem küldhetők el kézzel. A szüneteltetett futtatás folytatásáig várnak.';
 
@@ -4028,43 +3855,85 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szerver visszatartotta. Eltávolíthatja őket.';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Felébresztette az ellenőrzőt $countString várakozó elem miatt',
+      'unnamed':
+          'Felébresztette ennek a beszélgetésnek az ügynökét $countString várakozó elem miatt',
+      'other': 'Felébresztette: $agent, $countString várakozó elem miatt',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Felébresztette az ellenőrzőt',
+      'unnamed': 'Felébresztette ennek a beszélgetésnek az ügynökét',
+      'other': 'Felébresztette: $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Felébresztette: $agent, $countString várakozó elem miatt',
-      one: 'Felébresztette: $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'A szerver leállása alatt kimaradt az ellenőrzőnek szóló ébresztés.',
+      'unnamed':
+          'A szerver leállása alatt kimaradt ennek a beszélgetésnek az ügynökének szóló ébresztés.',
+      'other':
+          '$agent egyik ütemezett ébresztője kimaradt a szerver leállása alatt.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '$agent egyik ütemezett ébresztője kimaradt a szerver leállása alatt.';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Az ellenőrzőnek szóló ébresztést nem kézbesítettük.',
+      'unnamed':
+          'Ennek a beszélgetésnek az ügynökének szóló ébresztést nem kézbesítettük.',
+      'other': '$agent egyik ébresztőjét nem kézbesítettük.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '$agent egyik ébresztőjét nem kézbesítettük.';
+  String get wakeForChecker => 'Az ellenőrzőnek';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Ütemezés beállítva ennek a beszélgetésnek az ügynökéhez.',
+      'other': 'Ütemezés beállítva: $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return 'Ütemezés beállítva: $agent.';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Ennek a beszélgetésnek az ügynökének ütemezése véget ért.',
+      'other': '$agent ütemezése véget ért.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent ütemezése véget ért.';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return 'Ütemezési jegyzet tőle: $agent:';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Ennek a beszélgetésnek az ügynöke saját szavaival hagyott magának ezt a jegyzetet:',
+      'other': '$agent saját szavaival hagyott magának ezt a jegyzetet:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4117,8 +3986,112 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ennek a térnek a tárolóihoz írási jogosultság kell ahhoz, hogy egy más személy nevében futó futtatást irányíthasson.';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name szüneteltette $agent ütemezését.';
+  String get refusalPlanAlreadyDecided =>
+      'Ezt a tervet már jóváhagyták, elutasították vagy lecserélték.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Csak gyermekbeszélgetés állítható le vagy zárható le így.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Ez a gyermekbeszélgetés le van zárva, nem fogad több üzenetet.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Gyermekbeszélgetés itt nem használható. Válassza ki azt a beszélgetést, amelyhez tartozik.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Gyermekbeszélgetés módja nem módosítható.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'A gyermekbeszélgetés a hozzá tartozó beszélgetéssel együtt archiválódik. Helyette zárja le.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Gyermekbeszélgetés nem ágaztatható el. Helyette a főbeszélgetést ágaztassa el.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Ez a beszélgetés és gyermekbeszélgetései annyi üzenetet küldtek, amennyit egy kör megenged. Próbálja újra a főbeszélgetés következő körének indulása után.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Ez a beszélgetés és gyermekbeszélgetései foglaltak. Próbálja újra egy pillanat múlva.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Ennek a beszélgetésnek annyi gyermekbeszélgetése van, amennyit tartani tud. Előbb zárjon be egyet.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Egy másik gyermekbeszélgetésnek már van ilyen címe itt.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'A gyermekbeszélgetés címének 1 és 80 karakter közötti hosszúságúnak kell lennie, és nem lehet parent, all vagy you.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Ez a munkaterület már nem tudja futtatni ezt a modellt. Válasszon másik modellt, és próbálja újra.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'A munkaterület alapértelmezett modellje nem futhat ezen a szerveren. Válassz modellt ehhez a beszélgetéshez, vagy módosítsd az alapértelmezettet a Beállítások → Munkaterület → Modellek menüpontban az asztali vagy webalkalmazásban.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Ez a munkaterület nem tudja futtatni ezt az ellenőrzőmodellt. Válasszon másik ellenőrzőt.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Erre a kérésre csak az a személy válaszolhat, akinek az ügynök dolgozik, vagy munkaterület-adminisztrátor.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Ez a fajta művelet mindig kérdez. Szabály nem engedélyezheti.';
+
+  @override
+  String get refusalStorageBusy =>
+      'A szerver adatbázisa jelenleg foglalt. Próbálja újra kis idő múlva.';
+
+  @override
+  String get refusalStorageFull =>
+      'A szerveren elfogyott a lemezterület, ezért semmit nem lehet menteni. A szerver tulajdonosának fel kell szabadítania egy kis helyet.';
+
+  @override
+  String get refusalStorageDamaged =>
+      'Ennek a munkaterületnek az adatai sérültek. A szerver tulajdonosának vissza kell állítania egy biztonsági mentésből.';
+
+  @override
+  String get refusalStorageReadOnly =>
+      'Ez a munkaterület csak olvasható, amíg a szerver tulajdonosa vissza nem állítja egy biztonsági mentésből, így a módosítások nem menthetők.';
+
+  @override
+  String get refusalStorageNewerSchema =>
+      'Ezeket az adatokat a szerver egy újabb verziója írta. Frissítse a szervert, majd próbálja újra.';
+
+  @override
+  String get refusalStorageForeignFile =>
+      'A szerver olyan adatbázisfájlt talált, amelyet nem ő írt. A szerver tulajdonosának ellenőriznie kell a szerver adatmappáját.';
+
+  @override
+  String get refusalWorkspaceDeleted => 'Ez a munkaterület törölve lett.';
+
+  @override
+  String get refusalIdempotencyInProgress =>
+      'Ez a kérés még feldolgozás alatt áll. Várja meg, amíg befejeződik, majd ellenőrizze az eredményt.';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          '$name szüneteltette ennek a beszélgetésnek az ügynökének ütemezését.',
+      'other': '$name szüneteltette $agent ütemezését.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -4126,4 +4099,218 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get notifDigestRequest => 'Az Ön válaszára vár';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed =>
+      'A munkaterület személyeit nem sikerült betölteni';
+
+  @override
+  String get mobileTicketNoAssignees =>
+      'Nincs senki ebben a munkaterületen, akinek hozzá lehetne rendelni';
+
+  @override
+  String get mobileTicketUnassign => 'Hozzárendelés megszüntetése';
+
+  @override
+  String get ticketStartWithAi => 'Indítás AI-val';
+
+  @override
+  String get ticketOpenAiConversation => 'AI-beszélgetés megnyitása';
+
+  @override
+  String get ticketStartNoModel =>
+      'Nincs modell, amellyel el lehetne indítani. Előbb állítson be munkaterület-alapértelmezett modellt az asztali alkalmazásban.';
+
+  @override
+  String get ticketStartClosed => 'Ez a jegy le van zárva.';
+
+  @override
+  String get ticketStartNoSpace =>
+      'Ennek a jegynek nincs tere, ahol dolgozni lehetne.';
+
+  @override
+  String get ticketStartAlreadyStarted =>
+      'Egy beszélgetés már dolgozik ezen a jegyen.';
+
+  @override
+  String get runSettingsTitle => 'Modell';
+
+  @override
+  String get runSettingsModelsFailed => 'A modelleket nem sikerült betölteni';
+
+  @override
+  String get runSettingsNoModels =>
+      'Nincs elérhető modell. Csatlakoztasson szolgáltatót az asztali alkalmazásban.';
+
+  @override
+  String get runSettingsEffort => 'Erőfeszítés';
+
+  @override
+  String get runSettingsEffortDefault => 'Alapértelmezett';
+
+  @override
+  String get runSettingsWorkspaceDefault =>
+      'Munkaterület alapértelmezettjének használata';
+
+  @override
+  String get runSettingsNoWorkspaceDefault =>
+      'Nincs munkaterület-alapértelmezett beállítva';
+
+  @override
+  String get runSettingsPickModel => 'Válasszon modellt';
+
+  @override
+  String get runSettingsProviderSignIn => 'Jelentkezz be egy szolgáltatóba';
+
+  @override
+  String get runSettingsProviderMissing => 'Nincs elérhető modell';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Ebben a munkaterületen még nem futhat modell. Jelentkezz be egy modellszolgáltatóba a Beállítások → Szerver → Modellszolgáltatók menüpontban az asztali vagy a webes alkalmazásban, hogy ügynökkel beszélgethess.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Ebben a munkaterületen még nem futhat modell. Kérd meg a szerver tulajdonosát, hogy jelentkezzen be egy modellszolgáltatóba, hogy ügynökkel beszélgethess.';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'A munkaterület futtatható modelljeinek listáját nem sikerült beolvasni. Üzenetet így is küldhetsz.';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'A modellszolgáltatók adatait most nem sikerült beolvasni, ezért nincs listázható modell. Próbáld újra.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Nem sikerült beolvasni a következők modelljeit: $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Modell: $model. Modell módosítása';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => 'alapértelmezett';
+
+  @override
+  String get agentAssistant => 'Asszisztens';
+
+  @override
+  String get agentMessageKindQuestion => 'Kérdés';
+
+  @override
+  String get agentMessageKindAnswer => 'Válasz';
+
+  @override
+  String get agentMessageKindProgress => 'Előrehaladás';
+
+  @override
+  String get agentMessageKindReport => 'Jelentés';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Üzenet innen: $from, ide: $to';
+  }
+
+  @override
+  String get agentMessageShowMore => 'Több megjelenítése';
+
+  @override
+  String get agentMessageShowLess => 'Kevesebb megjelenítése';
+
+  @override
+  String get progressSubAgentIdle => 'Tétlen';
+
+  @override
+  String get progressSubAgentStopped => 'Leállítva';
+
+  @override
+  String get progressSubAgentReadOnly => 'Csak olvasható';
+
+  @override
+  String get progressStopSubAgent => 'Leállítás';
+
+  @override
+  String get progressChildConversations => 'Gyermekbeszélgetések';
+
+  @override
+  String get progressNoChildConversations =>
+      'Ennek a beszélgetésnek az ügynöke még nem indított gyermekbeszélgetéseket';
+
+  @override
+  String get progressChildQueued => 'Sorban áll';
+
+  @override
+  String progressOpenChild(String title) {
+    return '$title megnyitása';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '$title leállítása?';
+  }
+
+  @override
+  String get progressStopChildBody =>
+      'Az élő futtatása leáll. A gyermekbeszélgetés nyitva marad, és akkor fut újra, amikor írnak bele.';
+
+  @override
+  String get progressCloseChild => 'Lezárás';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return 'Bezárod a(z) $title gyermekbeszélgetést?';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      'Futása leáll, a függőben lévő ébresztései pedig törlődnek. A szülőbeszélgetés már nem írhat bele; ha te írsz bele, újra megnyílik.';
+
+  @override
+  String get progressRunChecker => 'Ellenőrző';
+
+  @override
+  String get progressRunSubagent => 'Alügynök';
+
+  @override
+  String get goalCheckerDefault => 'Alapértelmezett ellenőrző';
+
+  @override
+  String get goalCheckerDefaultDetail =>
+      'A tér ellenőrzője vagy a beszélgetés modellje';
+
+  @override
+  String goalCheckerModel(String model) {
+    return 'Ellenőrzi: $model';
+  }
+
+  @override
+  String get workModel => 'Modell';
+
+  @override
+  String get workModelConversation => 'A beszélgetés modellje';
+
+  @override
+  String get workModelConversationDetail =>
+      'Az, amelyen a beszélgetés fut, vagy a munkaterület alapértelmezettje';
+
+  @override
+  String get refusalConversationArchived =>
+      'Ez a beszélgetés archivált. Az ügynök újraindításához vond vissza az archiválást.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Ez a tér archivált. Az ügynökei újraindításához állítsd vissza.';
+
+  @override
+  String get childStateHeld => 'Visszatartva';
+
+  @override
+  String get childStateWaiting => 'Várakozik';
+
+  @override
+  String get workRunSettingsMissing =>
+      'Előbb válasszon modellt: ennek a beszélgetésnek nincs, a munkaterületnek pedig nincs alapértelmezettje.';
 }

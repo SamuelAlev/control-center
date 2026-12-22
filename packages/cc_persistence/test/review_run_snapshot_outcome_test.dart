@@ -4,7 +4,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_sna
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// A finalized pass freezes its findings' statuses at the instant it ends. But

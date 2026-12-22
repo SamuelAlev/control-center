@@ -50,7 +50,6 @@ class DaoMemoryDomainRepository implements MemoryDomainRepository {
       label: Value(domain.label),
       description: Value.absentIfNull(domain.description),
       createdAt: Value(domain.createdAt),
-      createdByRole: Value(domain.createdByRole),
     ),
   );
 }

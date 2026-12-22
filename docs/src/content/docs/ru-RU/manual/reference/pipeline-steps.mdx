@@ -2,7 +2,7 @@
 title: Шаги конвейера и события домена
 description: Виды шагов, библиотека узлов, 34 ключа тела, статусы запусков, поля настроек, события-триггеры и переменные полезной нагрузки.
 slug: ru-RU/руководство/справка/шаги-конвейера
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Виды шагов (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Возвращает ключ маршрута; срабатывает только исходящее ребро с совпадающим `routeKey`, остальные пропускаются |
 | `forEach` | Планируется как `listen`; `flow.forEach` отправляет один раз с объединёнными промптами элементов |
 | `terminal` | Сигнальный узел завершения (добавляется редактором автоматически) |
+| `resource` | Определение, которое читают другие шаги (узел агента). Никогда не планируется, без триггеров и без строки шага |
 
 ## Библиотека узлов
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Оставить комментарий в PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Ревьюер / Свой промпт / Объединение | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Достижение цели | `listen` | `goal.pursue` |
+| `agent.definition` | Агент | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Отправить в пространство / Отправить уведомление | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Маршрутизаторы (переключатель / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Отправка команде | `listen` | `team.dispatch` |
 | `human.gate` | Шлюз одобрения | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Для каждого / Вызвать вложенный конвейер | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Очистить рабочие деревья | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Настройки тел ключевых шагов
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Выполняется в песочнице ОС на хосте (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` только для чтения, если задан `repo_full_name`; записывает `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Публикует `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Собирает `submit_output`; завершается с ошибкой при нераскрытом `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Освобождён от 24-часового тайм-аута приостановки.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Публикует `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Связывается через единственный выходной порт со входом агента у узлов, которые запускают агентов; никогда не подключается к потоку.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Собирает `submit_output`; завершается с ошибкой при нераскрытом `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Освобождён от 24-часового тайм-аута приостановки.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) или `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** читает `repo_full_name`, `pr_number` (только в полезной нагрузке триггера), `consolidated_findings` или `extras.message` (упоминания `@` нейтрализуются).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (по умолчанию `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (одна объединённая отправка).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (по умолчанию `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (одна объединённая отправка).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (без самовызова).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** очищают устаревшие рабочие деревья (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` или полная проверка), выполняют резервное копирование и очистку (`extras.retentionDays`, по умолчанию 30), строят индекс tree-sitter и проверяют навыки.
-- **Внутренние тела:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Внутренние тела:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Статусы запусков и шагов, результаты и настройки
 
-- **Статусы:** `Pending`, `Queued` (лимит параллельности), `Running`, `Suspended` (лимит 24 ч, кроме одобрений оркестрации и целей), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Статусы:** `Pending`, `Queued` (лимит параллельности), `Running`, `Suspended` (лимит 24 ч, кроме целей), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Фабрики `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (идентификаторы связанных узлов агента по порядку), `agent` (встроенный `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Разрешение агента:** узлу, который запускает агента, нужен хотя бы один связанный узел агента или встроенный `agent` (`agentMissing`); ссылка должна указывать на узел агента (`agentRefInvalid`). Инструкции — это связанные промпты в порядке связей, затем встроенный; навыки — их объединение (если ничего не задано, предлагаются все навыки); модель и усилие берутся из встроенных, иначе из первого связанного узла, который их задаёт, иначе из модели рабочего пространства по умолчанию.
 
 ## События-триггеры домена (24)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PRs** | Открыт внешний PR | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR опубликован | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Статус PR изменился *(с фильтром)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR слит | `PrMerged` | `pr_id`, `agent_id` |
+| | PR слит | `PrMerged` | `pr_id` |
 | | Головной коммит изменился | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Ревью устарело | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Тикеты** | Тикет создан | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## См. также
 
 - [Конвейеры и триггеры](/ru-RU/руководство/практические-руководства/создать-конвейер/)
-- [Тикеты, конвейеры и оркестрация](/ru-RU/руководство/понятия/тикеты/)
-- [Настройка агента и жизненный цикл тикета](/ru-RU/руководство/справка/конфигурация-агента/)
+- [Тикеты, конвейеры и дочерние диалоги](/ru-RU/руководство/понятия/тикеты/)
+- [Настройки запуска, дочерние диалоги и жизненный цикл тикета](/ru-RU/руководство/справка/конфигурация-агента/)

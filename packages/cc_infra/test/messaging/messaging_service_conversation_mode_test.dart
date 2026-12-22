@@ -1,6 +1,8 @@
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
@@ -13,6 +15,17 @@ class _Spaces implements MessagingRepository {
   Future<bool> spaceExists(String workspaceId, String spaceId) async =>
       spaceId == 'space-1';
 
+  /// An open space.
+  @override
+  Future<Space?> getSpaceById(String workspaceId, String spaceId) async =>
+      Space(
+        id: spaceId,
+        workspaceId: workspaceId,
+        name: spaceId,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -24,6 +37,7 @@ class _Conversations implements ConversationRepository {
   Future<List<Conversation>> listForSpace({
     required String workspaceId,
     required String spaceId,
+    bool rootsOnly = false,
   }) async => rows.where((c) => c.spaceId == spaceId).toList();
 
   @override
@@ -32,6 +46,9 @@ class _Conversations implements ConversationRepository {
     required String spaceId,
     required String title,
     required Mode mode,
+    required RunSettings? runSettings,
+    required String? instructions,
+    required List<String>? skills,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -42,6 +59,9 @@ class _Conversations implements ConversationRepository {
       spaceId: spaceId,
       title: title,
       mode: mode,
+      runSettings: runSettings,
+      instructions: instructions,
+      skills: skills,
       createdAt: now,
       updatedAt: now,
     );
@@ -57,6 +77,35 @@ class _Conversations implements ConversationRepository {
   }) async {
     final i = rows.indexWhere((c) => c.id == conversationId);
     rows[i] = rows[i].copyWith(mode: mode);
+  }
+
+  @override
+  Future<void> setRunSettings({
+    required String workspaceId,
+    required String conversationId,
+    required RunSettings? runSettings,
+  }) async {
+    final i = rows.indexWhere((c) => c.id == conversationId);
+    rows[i] = rows[i].copyWith(
+      runSettings: runSettings,
+      removeRunSettings: runSettings == null,
+    );
+  }
+
+  @override
+  Future<void> setAgentDefinition({
+    required String workspaceId,
+    required String conversationId,
+    required String? instructions,
+    required List<String>? skills,
+  }) async {
+    final i = rows.indexWhere((c) => c.id == conversationId);
+    rows[i] = rows[i].copyWith(
+      instructions: instructions,
+      removeInstructions: instructions == null,
+      skills: skills,
+      removeSkills: skills == null,
+    );
   }
 
   @override
@@ -88,14 +137,26 @@ void main() {
     );
   });
 
-  Future<String?> open(String title, Mode mode, {bool reuse = false}) =>
-      service.createConversation(
-        workspaceId: 'ws-1',
-        spaceId: 'space-1',
-        title: title,
-        mode: mode,
-        reuseExisting: reuse,
-      );
+  Future<String?> open(
+    String title,
+    Mode mode, {
+    bool reuse = false,
+    RunSettings? settings,
+    String? instructions,
+    List<String>? skills,
+  }) => service.createConversation(
+    workspaceId: 'ws-1',
+    spaceId: 'space-1',
+    title: title,
+    mode: mode,
+    runSettings: settings,
+    instructions: instructions,
+    skills: skills,
+    reuseExisting: reuse,
+  );
+
+  Conversation row(String? id) =>
+      conversations.rows.firstWhere((c) => c.id == id);
 
   test('a conversation is opened in the mode its caller names, beside one in '
       'another mode', () async {
@@ -136,5 +197,70 @@ void main() {
       isNull,
     );
     expect(conversations.rows, isEmpty);
+  });
+
+  group("a conversation's agent", () {
+    final sonnet = RunSettings(
+      adapterId: 'claude-code',
+      modelId: 'sonnet',
+      effort: 'high',
+    );
+    final gpt = RunSettings(adapterId: 'codex', modelId: 'gpt-5');
+
+    test('is written when the conversation is opened', () async {
+      final id = await open(
+        'Review',
+        Mode.review,
+        settings: sonnet,
+        instructions: 'Check the tests.',
+        skills: const ['testing', 'repo:r1:deploy'],
+      );
+
+      expect(row(id).runSettings, sonnet);
+      expect(row(id).instructions, 'Check the tests.');
+      expect(row(id).skills, ['testing', 'repo:r1:deploy']);
+    });
+
+    test('is rewritten when a stream is reused by title', () async {
+      final first = await open(
+        'Review',
+        Mode.review,
+        reuse: true,
+        settings: sonnet,
+        instructions: 'Old brief.',
+        skills: const ['testing'],
+      );
+
+      final again = await open(
+        'review',
+        Mode.review,
+        reuse: true,
+        settings: gpt,
+        instructions: 'New brief.',
+        skills: const ['deploy'],
+      );
+
+      expect(again, first);
+      expect(row(first).runSettings, gpt);
+      expect(row(first).instructions, 'New brief.');
+      expect(row(first).skills, ['deploy']);
+    });
+
+    test('a reuse naming nothing clears what the stream had', () async {
+      final first = await open(
+        'Review',
+        Mode.review,
+        reuse: true,
+        settings: sonnet,
+        instructions: 'Old brief.',
+        skills: const ['testing'],
+      );
+
+      await open('Review', Mode.review, reuse: true);
+
+      expect(row(first).runSettings, isNull);
+      expect(row(first).instructions, isNull);
+      expect(row(first).skills, isNull);
+    });
   });
 }

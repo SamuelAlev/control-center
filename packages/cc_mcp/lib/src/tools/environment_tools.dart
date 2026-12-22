@@ -5,6 +5,7 @@ import 'package:cc_domain/features/environments/domain/ports/environment_port.da
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_harness/tools.dart'
     show ActionClass, ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:cc_mcp/src/tools/environment_read_tools.dart';
 
 const Map<String, dynamic> _scope = {
@@ -13,13 +14,9 @@ const Map<String, dynamic> _scope = {
     'type': 'string',
     'description': 'The space whose environment this acts on.',
   },
-  // Declared so the tool bridge injects the running agent: it only fills
-  // fields the schema names.
-  'agent_id': {
-    'type': 'string',
-    'description':
-        'The acting agent. Filled in automatically; you do not need to set it.',
-  },
+  // Declared so the scope fills in the running agent: it only fills fields
+  // the schema names.
+  ...callerAgentProperties,
 };
 
 /// Shared shape of the environment tools.
@@ -34,26 +31,27 @@ abstract class EnvironmentTool extends McpTool {
   /// The environment feature.
   final EnvironmentPort environments;
 
-  /// The id recorded when a dispatcher supplied none. Deliberately not a
-  /// plausible agent id, so audit surfaces show that nobody knows who acted.
-  static const String unattributedAgentId = 'unattributed';
-
-  /// Who a call is attributed to.
+  /// Who a call is attributed to: the agent calling, which [run] checked.
   static Principal principalOf(Map<String, dynamic> arguments) {
-    final id = arguments['agent_id'];
+    final caller = callerAgentOf(arguments)!;
     return AgentPrincipal(
-      id is String && id.isNotEmpty ? id : unattributedAgentId,
+      conversationId: caller.conversationId,
     );
   }
 
-  /// The run's own space and agent, never the model's. Without this an agent
-  /// in one space could name another space and act on its environment.
+  /// The run's own space, never the model's. Without this an agent in one
+  /// space could name another space and act on its environment.
   @override
-  Set<String> get forcedScopeKeys => const {'space_id', 'agent_id'};
+  Set<String> get forcedScopeKeys => const {'space_id'};
 
   /// Forcing a value is no use if none was supplied: the model's would stand.
+  /// The calling agent's conversation attributes what it does.
   @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'space_id'};
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    'space_id',
+    ...callerAgentScopeKeys,
+  };
 
   /// Headers can name any space; only a run's own secret names its own.
   @override
@@ -93,6 +91,9 @@ abstract class EnvironmentTool extends McpTool {
       if (arguments[key] == null) {
         return CallResult.error('Missing argument: $key');
       }
+    }
+    if (callerAgentOf(arguments) == null) {
+      return callerAgentRefusal(name);
     }
     try {
       return await act(workspaceId, spaceId, arguments);

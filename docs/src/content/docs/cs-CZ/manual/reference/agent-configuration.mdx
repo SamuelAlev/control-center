@@ -1,37 +1,58 @@
 ---
-title: Konfigurace agentů a životní cyklus ticketů
-description: Pole entity agenta, enumy, nastavení `.agents/harness.json`, shellové hooky, živé stavy a přechody stavů a pole ticketů.
+title: Nastavení běhu, podřízené konverzace a životní cyklus ticketů
+description: Nastavení běhu, pole a limity podřízených konverzací, nastavení `.agents/harness.json`, shellové hooky a přechody stavů a pole ticketů.
 slug: cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Pole entity agenta
+## Nastavení běhu
+
+Adaptér, model a úsilí běhu (`RunSettings`):
 
 | Pole | Typ | Poznámky |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Jedinečné ID a vlastnící pracovní prostor (povinné) |
-| `name`, `title` | `String` | Krátké ID pro `@`-zmínku a název role (povinné, neprázdné) |
-| `agentMdPath` | `String` | Cesta k definičnímu souboru `.md` agenta |
-| `reportsTo` | `String?` | ID nadřízeného agenta |
-| `skills` | `AgentSkills` | Neměnná množina ID dovedností (bez ohledu na velikost písmen) |
-| `persona`, `systemPrompt` | `String?` | Persona chování a připojené **Pokyny agenta** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (výchozí, pokud je null), nebo `claude-code`; ID modelu |
-| `effort` | `String?` | ID úrovně uvažování (z `thinkingLevels` modelu) |
-| `contextSize` | `int?` | Max. počet tokenů kontextu (omezuje vestavěné; měří Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (výchozí) nebo `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (výchozí), `paused` (zastavení kvůli rozpočtu; čeká ≤7 dní), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Měsíční strop v mikrodolarech (`0` = bez omezení), nebo sdílená politika |
-| `silenceTimeoutMinutes` | `int?` | Přepis (`1–240`) |
-| `maxConcurrentTasks` | `int` | Výchozí `1` (kapacita přítomnosti) |
-| `strictMode` | `bool` | Uloženo jako **Přísná kontrola identity**; za běhu se nepoužívá |
-| `createdAt` | `DateTime` | Časové razítko vytvoření |
+| `adapterId` | `String` | Adaptér: `cc-harness` (Control Center built-in), nebo `claude-code` |
+| `modelId` | `String` | Model, který adaptér nabízí pro pracovní prostor (`list_models`, `runModels.list`); zapisuje se jako `adapter/model` |
+| `effort` | `String?` | Jedna z úrovní úsilí modelu; u modelu bez úrovní prázdné |
 
-**Odvozený `AgentLiveState` (pořadí řazení):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, jen pro běh) → `succeeded` (4, jen pro běh) → `idle` (5) → `neverRun` (6).
+**Odkud pocházejí:**
+
+| Běh | Nastavení |
+| --- | --- |
+| Agent konverzace | Vlastní nastavení konverzace, jinak `default_run_settings` pracovního prostoru |
+| Agent podřízené konverzace | Vlastní: co pojmenoval `spawn_agent`, jinak nastavení rodiče, zapsané do podřízené konverzace při spuštění |
+| Kontrolor (`run_role = checker`) | Kontrolor cíle, jinak prostoru, jinak konverzace |
+| Krok pipeline | Vložený agent kroku, jinak první propojený uzel Agent, který je nastavuje, jinak výchozí nastavení pracovního prostoru |
+| Krátké úkoly (názvy, `/btw`, `/handoff`, rozhovor `/goal`) | `small_task_run_settings`, jinak rychlý model výchozího poskytovatele, jinak výchozí nastavení; pokud žádné není, vypnuto |
+
+Běh bez nastavení se odmítne s `run_settings_missing`; neznámý adaptér, model nebo úsilí se odmítne a nikdy se nenahradí jiným. `conversation.setRunSettings` vyžaduje oprávnění k zápisu v prostoru a platí od dalšího běhu. Změna adaptéru spustí novou nativní relaci.
+
+## Podřízené konverzace
+
+Podřízená konverzace je řádek v `conversations` s rodičem. Tato pole se nastavují jen u podřízené konverzace:
+
+| Pole | Typ | Poznámky |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Konverzace, jejíž agent ji spustil, ve stejném prostoru |
+| `spawnDepth` | `int` | 1 pro podřízenou konverzaci kořene, 2 pro podřízenou konverzaci podřízené konverzace |
+| `title` | `String` | Její účel, 1 až 80 znaků, jedinečný mezi podřízenými konverzacemi stejného rodiče (uzavřená podřízená konverzace si název ponechá) |
+| `task` | `String` | Její zadání, připnuté nahoře na její záložce |
+| `runSettings` | `RunSettings` | Adaptér, model a úsilí, které používají její běhy |
+| `skills` | `List<String>?` | Odkazy na dovednosti (`slug` nebo `repo:<repoId>:<slug>`); null nabídne každou dovednost, kterou má její rodič |
+| `readOnly` | `bool` | Profil běhu jen pro čtení; zděděn od rodičovského běhu jen pro čtení |
+| `subAgentState` | enum | `running`, `queued` (čeká na volný slot běhu), `idle` (lze probudit), `stopped` (uzavřena; zápis do ní ji znovu otevře) |
+
+Podřízená konverzace je vždy v režimu Agent (`chat`). Její běhy jednají za osobu, za kterou jednal běh jejího rodiče; běh, který osoba spustí tím, že do podřízené konverzace napíše, jedná za tuto osobu.
+
+**Limity:** hloubka 2 (kořen má 0), 8 neuzavřených podřízených konverzací na strom, 4 běžící na rodiče (ostatní čekají ve frontě), zprávy až 16 384 znaků, 10 zpráv na dvojici konverzací za minutu, 100 zpráv ve stromu mezi zprávami osoby (`agent_turn_ceiling`).
+
+**Druhy odmítnutí:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` a `budget_blocked` (spuštění, zatímco [měsíční rozpočet pracovního prostoru](/cs-CZ/prirucka/navody/sprava-nakladu/#nastavení-měsíčního-rozpočtu-pracovního-prostoru) drží běhy). Co osoba s podřízenou konverzací dělat nesmí: `conversation_child_mode` (změnit její režim), `conversation_child_archive` (archivovat ji samostatně; uzavřít ji nebo archivovat její kořen), `conversation_child_fork` (forknout ji), `conversation_child_target` (cíl, plán, pravidlo probuzení, spuštění ticketu, chat most nebo vlákno na ní) a `conversation_not_child` (akce podřízené konverzace na kořeni). `/plan` v podřízené konverzaci se odmítne jako změna režimu. Název podřízené konverzace má 1 až 80 znaků, je jedinečný mezi sourozenci bez ohledu na velikost písmen a nesmí být žádný z názvů `parent`, `all` a `you`.
+
+**Zprávy** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Zpráva se zaznamená dřív, než se doručí; poznámka `progress` nikdy nespustí běh.
 
 ## `.agents/harness.json` (vestavěný harness)
 
-Načítá se nejdříve z pracovního adresáře běhu, pak z `agents/<slug>/` (všechny klíče jsou volitelné; `hooks` v tomto souboru se ignorují):
+Načítá se z pracovního adresáře běhu (všechny klíče jsou volitelné; `hooks` v tomto souboru se ignorují):
 
 | Klíč | Výchozí | Účinek |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Načítá se nejdříve z pracovního adresáře běhu, pak z `agents/<slug>/` (
 
 ## Shell hooky (jen vlastník serveru)
 
-Umísťují se ručně do `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (spustitelné skripty s shebangem, 30s časový limit, běží v sandboxu bez přihlašovacích údajů):
+Umisťují se ručně do `<data dir>/_agent_hooks/<workspace id>/hooks.json`; platí pro každý běh pracovního prostoru (spustitelné skripty s shebangem, 30s časový limit, běží v sandboxu bez přihlašovacích údajů):
 
 | Klíč | Kdy | Chování podle kódu ukončení |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Ukládají se v camelCase (null se parsuje jako `open`): `backlog`, `open` (`tod
 - **Priorita (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Poskytovatelé:** `local` (výchozí), `linear` (vzdálená zrcadlová kopie); `jira` a `clickup` jsou označeny jako připravované. Synchronizace z GitHub Issues ukládá jako `provider: local` + `originKind: externalSync`.
 - **Původ:** `manual` (výchozí), `externalSync` (stažení od dodavatele). Deklarované, ale nepoužité: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Přiřazený:** osoba (`assignedUserId`). **Spustit s AI** (`tickets.startWithAi`, nebo `start_ticket_with_ai` z běhu) otevře konverzaci v prostoru ticketu s výchozím modelem pracovního prostoru a uloží ji jako `conversationId`; odmítnutí jsou `ticket_already_started`, `ticket_closed`, `ticket_space_missing` a `run_settings_missing`.
 - **Vztahy:** uložené hrany `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) odvozují `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Bod změny:** `TicketWorkflowService` kontroluje vlastnictví pracovního prostoru (`WorkspaceMismatchException`), používá optimistické opakování přes `version` a vynucuje přechody, pokud nejsou vynuceny.
-- **Zrcadlová a překryvná pole:** zrcadlová (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) oproti překryvným (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Zrcadlová a překryvná pole:** zrcadlová (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) oproti překryvným (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Viz také
 
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
 - [Kroky pipeline a doménové události](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)

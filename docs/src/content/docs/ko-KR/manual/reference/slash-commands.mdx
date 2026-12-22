@@ -2,7 +2,7 @@
 title: 슬래시 명령, 단축키, 라우트
 description: 컴포저 슬래시 명령, 매직 키워드, 키보드 단축키, 접근성 참고 사항, 그리고 모든 앱 URL 라우트입니다.
 slug: ko-KR/매뉴얼/레퍼런스/슬래시-명령
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## 슬래시 명령
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | 디스패치 | 지금 시작하는 반복 깨우기를 예약합니다(최소 60초; 자율 주기 1–60분에는 `every`를 생략합니다). 플래그: `--max`, `--days`(기본값 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | 디스패치 | 나중 깨우기를 예약합니다(`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). `/loop`와 같은 플래그를 사용합니다 |
 | `/refine` | 디스패치 | **메모리 → 개선 사항** 아래에 개선안을 제안하는 짧은 읽기 전용 검토 (대화당 20분에 최대 1회) |
-| `/vibe [task]` | 디스패치(기본 제공) | 디렉터 모드: 읽기 전용 도구와 병렬 편집기를 생성하는 워커 동사 5개 |
 | `/compact` | 로컬 → 서버 | 이전 기록을 압축된 컨텍스트로 요약 (턴이 끝날 때까지 기다리세요) |
 | `/shake [tool_output\|images\|all]` | 로컬 → 서버 | 모델 호출 없이 오래된 도구 출력이나 스크린샷 삭제 (기본값 `tool_output`) |
 | `/context [agent]` | 로컬 | 계층별 토큰 비용을 보여 주는 컨텍스트 탐색기 탭(`Context · <name>`) 열기 |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | 디스패치(기본 제공) | 설치된 워크스페이스 스킬 적용 (저장소 스킬은 `/skill:<repo>:<name>`) |
 | `/<custom> [args]` | 디스패치(기본 제공) | `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` 또는 `.opencode/commands` 아래의 Markdown 명령 실행 (`$1`, `$@`, `$ARGUMENTS`) |
 
-**매직 키워드(기본 제공 하네스, 코드 블록 밖에서 소문자로 단독 입력):** `ultrathink` (턴의 최대 추론 강도), `orchestrate` (병렬 위임 및 검증).
+**매직 키워드(기본 제공 하네스, 코드 블록 밖에서 소문자로 단독 입력):** `ultrathink`(턴의 최대 추론 강도), `orchestrate`(하위 대화로 나누고 각 결과를 검증).
 
 ## 키보드 단축키
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | 티켓 및 프로젝트 |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR 목록, 작성기, 워크벤치 |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | 파이프라인 목록, 실행 런처, 실행 상세 |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | 회의 목록, 녹음기, 정리 글 |
 | `/calendar`, `/calendar/:eventId` | — | 캘린더 보기 및 이벤트 상세 |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | 피드 및 리더 |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | 사용량, 인사이트, 실시간, 품질, 스크립트 |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | 사용량, 인사이트, 실시간, 품질, 스크립트 |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | 실행 페이지와 실행 하나 |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub 사용자 및 팀 프로필 |
 | `/api-keys` | — | API 키(URL만) |
 
 **설정 경로** (`/settings` → `/settings/you/profile`):
 
 - **개인:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **워크스페이스:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **워크스페이스:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **서버:** `connection`, `sso` *(소유자)*, `providers` (`?adapter=`), `mcp` *(소유자/관리자)*, `voice`, `rigs`, `sandbox`, `people` *(소유자)*, `audit` *(소유자/관리자)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## 함께 보기

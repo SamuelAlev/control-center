@@ -6,30 +6,29 @@ import 'package:cc_remote/conversation_progress_providers.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_shared.dart';
+import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
-class ProgressRun extends StatelessWidget {
+class ProgressRun extends ConsumerWidget {
   const ProgressRun({
     required this.run,
     required this.depth,
     required this.scope,
-    required this.agents,
     super.key,
   });
 
   final AgentRunLogDto run;
   final int depth;
   final ProgressScope scope;
-  final List<AgentDto> agents;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final agent = agents.where((a) => a.id == run.agentId).firstOrNull;
     final status = switch (run.status) {
       'running' => l.progressRunning,
       'pending' => l.progressPending,
@@ -95,7 +94,15 @@ class ProgressRun extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      agent?.name ?? run.agentId,
+                      runWhoLabel(
+                        l,
+                        run,
+                        ref
+                            .watch(progressConversationProvider(scope))
+                            .value
+                            ?.title,
+                      ),
+                      textAlign: TextAlign.start,
                       style: CcTypography.bodySm.copyWith(
                         fontWeight: FontWeight.w600,
                         color: t.textPrimary,

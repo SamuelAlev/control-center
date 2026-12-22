@@ -2,7 +2,7 @@
 title: Mulai cepat
 description: Siapkan Control Center dan kirim tugas pertama Anda ke agen AI dalam lima menit.
 slug: id-ID/panduan-pengguna/mulai-cepat
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Minta undangan atau tautan pairing kepada mereka, klik **Tempel tautan pairing**
    - **Anda:** pilih nama pengguna Anda.
    - **Masuk:** pilih **Gunakan aplikasi Control Center** (paling cepat), **Gunakan aplikasi saya sendiri** (tersedia opsi satu langkah **Buat aplikasi GitHub saya**), atau **Gunakan server Connect kustom**.
    - **Hubungkan:** masuk ke GitHub, atau tempelkan token GitLab atau Bitbucket.
-   - **Ruang kerja:** beri nama ruang kerja pertama Anda. Ruang kerja dimulai dengan enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) beserta pipeline bawaan.
+   - **Ruang kerja:** beri nama ruang kerja pertama Anda. Ruang kerja itu dimulai dengan pipeline bawaan.
    - **Sandbox:** pilih preferensi sandbox Anda.
-   - **Adapter:** pilih **Control Center (built-in)** dan masuk ke penyedia model agar daftar model terisi. Pilihan Anda berlaku untuk keenam agen awal.
    - **Suara (opsional):** instal model ucapan di perangkat untuk dikte, atau lewati untuk saat ini.
 
 3. **Tambahkan repositori**
 
    Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Telusuri folder di mesin server, centang checkout Git yang `origin`-nya mengarah ke GitHub, GitLab, atau Bitbucket, lalu daftarkan.
 
-4. **Periksa model agen Anda**
+4. **Hubungkan penyedia model**
 
-   Buka **Pengaturan → Ruang kerja → Agen**, pilih `engineer`, lalu pastikan **Adapter** dan **Model** sudah terisi. (Agen di ruang kerja tambahan yang Anda buat nanti dimulai tanpa keduanya dan perlu diatur terlebih dahulu.)
+   Buka **Pengaturan → Server → Penyedia model** dan masuk ke sebuah penyedia. Claude Code juga dihitung sebagai penyedia: setelah Claude Code CLI terpasang di mesin server, model-modelnya tercantum, dan Anda masuk ke sana di halaman yang sama (atau saat run pertamanya memintanya). Sampai sebuah model dapat berjalan di ruang kerja, kolom pesan menyatakannya dan pengiriman tetap nonaktif; mengklik chip model-nya membuka halaman ini. Pemberitahuan hilang dengan sendirinya begitu sebuah model tercantum, atau saat Anda mengklik **Periksa lagi**. Hanya pemilik server yang dapat menghubungkan penyedia; orang lain diminta agar pemiliknya melakukannya.
 
 5. **Kirim tugas**
 
-   Di sidebar, klik **+** di sebelah **Ruang**, beri nama space-nya, tambahkan `engineer` di bawah **Tambah agen**, lalu klik **Buat**. Ketik tugas kecil untuk repo Anda dan tekan Enter.
+   Di sidebar, klik **+** di samping **Space**, beri nama space, lalu klik **Buat**. Ketik tugas kecil untuk repo Anda dan tekan Enter. Jika ruang kerja belum punya model default, **Model dan upaya** terbuka sebagai gantinya: pilih model, tekan **Terapkan**, lalu tekan Enter lagi (draf Anda tetap ada di kolom pesan). Pilihan pertama itu menjadi model default ruang kerja, dan pesan singkat menyatakan tempat mengubahnya (**Pengaturan → Ruang kerja → Model**). Jika sebuah model sudah dapat berjalan saat Anda membuat ruang kerja (misalnya Claude Code sudah terpasang), ruang kerja dimulai dengan model itu sebagai default dan tugas Anda langsung terkirim. Lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/).
 
    Control Center memberi space ini salinan repositori yang terisolasi sendiri. Checkout lokal Anda tidak pernah tersentuh.
 
 6. **Pantau prosesnya**
 
-   Tombol kirim berubah menjadi tombol berhenti selama agen mengalirkan penalarannya, pemanggilan alat, dan suntingannya. Saat selesai, buka **Pengaturan → Ruang kerja → Agen → `engineer` → Log** untuk melihat ringkasan run, durasi, dan statusnya.
+   Tombol kirim berubah menjadi tombol berhenti selama agen mengalirkan penalarannya, pemanggilan alat, dan suntingannya. Saat selesai, buka **Observabilitas → Run** untuk melihat model, durasi, status, dan log run tersebut.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Minta undangan atau tautan pairing kepada mereka, klik **Tempel tautan pairing**
 
 - [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/): telusuri ruang kerja secara perlahan dan lihat cara kerja isolasi
 - [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/): tinjau diff, beri komentar sebaris, dan gabungkan
-- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/): thread, mention @, mode, dan percabangan
-- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/): ubah permintaan besar menjadi rencana yang disetujui
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/): thread, memori space, mode, dan percabangan
+- [Rencanakan dulu sebelum membangun](/id-ID/panduan-pengguna/panduan-praktis/space/#rencanakan-sebelum-membangun): ubah permintaan besar menjadi rencana yang disetujui
 - [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): kendalikan agen dan setujui tindakan saat bepergian

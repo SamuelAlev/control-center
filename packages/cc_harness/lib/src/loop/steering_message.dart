@@ -24,7 +24,7 @@ enum SteeringChannel {
 /// The [channel] determines when the agent loop consumes the message (see
 /// [SteeringChannel]). [enqueuedAt] records when the message entered its queue
 /// so FIFO ordering can be preserved and [source] optionally identifies who
-/// produced it (e.g. a peer agent id or a background job name).
+/// produced it (e.g. a child conversation or a background job name).
 ///
 /// [ref] optionally correlates the in-flight message with a durable record the
 /// HOST owns (a persisted conversation row id, for the steering queue UI). The
@@ -55,7 +55,7 @@ class SteeringMessage {
   /// When the message was enqueued; used to preserve FIFO ordering.
   final DateTime enqueuedAt;
 
-  /// Optional identifier of the producer (a peer agent id, a job name, etc.).
+  /// Optional identifier of the producer (a child conversation, a job name).
   final String? source;
 
   /// Optional host-side correlation id (e.g. the persisted message row).

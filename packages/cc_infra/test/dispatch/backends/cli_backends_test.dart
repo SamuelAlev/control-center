@@ -128,6 +128,28 @@ void main() {
         expect(args.indexOf('--model'), -1);
       });
 
+      test('never passes a model a CLI would read as an option, and an '
+          'effort only from its own words', () {
+        for (final model in ['-p', '--dangerously-skip-permissions', 'a\nb']) {
+          expect(
+            () => ClaudeCliBackend.buildClaudeArgs(modelId: model),
+            throwsArgumentError,
+            reason: model,
+          );
+          expect(
+            () => const ClaudeCliBackend().buildArgs(modelId: model),
+            throwsArgumentError,
+            reason: model,
+          );
+        }
+        final args = ClaudeCliBackend.buildClaudeArgs(
+          modelId: 'opus',
+          effortLevel: '--resume',
+        );
+        expect(args, isNot(contains('--effort')));
+        expect(args, isNot(contains('--resume')));
+      });
+
       test('adds --permission-mode when provided', () {
         final args = ClaudeCliBackend.buildClaudeArgs(permissionMode: 'plan');
         final i = args.indexOf('--permission-mode');

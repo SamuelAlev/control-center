@@ -32,17 +32,14 @@ void main() {
     await global.close();
   });
 
-  Future<void> seedAgent(String workspaceId, String id, String name) => dbs
+  Future<void> seedSpace(String workspaceId, String id, String name) => dbs
       .of(workspaceId)
-      .agentDao
-      .upsert(
-        AgentsTableCompanion.insert(
+      .into(dbs.of(workspaceId).spacesTable)
+      .insert(
+        SpacesTableCompanion.insert(
           id: id,
           name: name,
-          title: 't',
-          agentMdPath: '/a/$id.md',
           workspaceId: workspaceId,
-          skills: '',
         ),
       );
 
@@ -107,10 +104,10 @@ void main() {
     });
 
     test('reads real rows from each workspace file', () async {
-      await seedAgent('w-1', 'a-1', 'Ada');
-      await seedAgent('w-2', 'a-2', 'Grace');
+      await seedSpace('w-1', 'a-1', 'Ada');
+      await seedSpace('w-2', 'a-2', 'Grace');
 
-      final rows = await cross.fanOut((db) => db.agentDao.getAll());
+      final rows = await cross.fanOut((db) => db.select(db.spacesTable).get());
       final names = [
         for (final perWorkspace in rows)
           for (final row in perWorkspace) row.name,
@@ -344,7 +341,7 @@ void main() {
 
     test('merges live drift streams across workspace files', () async {
       final merged = cross.mergeStreams(
-        (db) => db.agentDao.watchAll(),
+        (db) => db.messagingDao.watchSpaces(),
         sort: (a, b) => a.name.compareTo(b.name),
       );
       final emissions = <List<String>>[];
@@ -356,8 +353,8 @@ void main() {
       await pumpEventQueue();
       expect(emissions.last, isEmpty);
 
-      await seedAgent('w-2', 'a-2', 'Grace');
-      await seedAgent('w-1', 'a-1', 'Ada');
+      await seedSpace('w-2', 'a-2', 'Grace');
+      await seedSpace('w-1', 'a-1', 'Ada');
       await pumpEventQueue();
 
       expect(emissions.last, <String>['Ada', 'Grace']);
@@ -510,7 +507,7 @@ void main() {
     test('a live merged stream keeps its workspaces open', () async {
       await dbs.closeAll();
       final sub = cross
-          .mergeStreams((db) => db.agentDao.watchAll())
+          .mergeStreams((db) => db.messagingDao.watchSpaces())
           .listen((_) {});
       addTearDown(sub.cancel);
       await pumpEventQueue();

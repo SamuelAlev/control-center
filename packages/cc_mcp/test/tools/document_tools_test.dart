@@ -4,8 +4,7 @@ import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
@@ -14,7 +13,9 @@ import 'package:cc_domain/features/documents/domain/entities/document_user_prefs
 import 'package:cc_domain/features/documents/domain/repositories/document_repository.dart';
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_permission.dart';
-import 'package:cc_mcp/cc_mcp.dart';
+import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
+import 'package:cc_mcp/src/tools/document_tools.dart';
 import 'package:test/test.dart';
 
 class _MemDocRepo implements DocumentRepository {
@@ -51,15 +52,17 @@ class _MemDocRepo implements DocumentRepository {
   ];
 
   @override
-  Future<List<Document>> listChildren(String workspaceId, String parentId) async =>
-      _docs.values
-          .where(
-            (d) =>
-                d.workspaceId == workspaceId &&
-                d.parentId == parentId &&
-                !d.isDeleted,
-          )
-          .toList();
+  Future<List<Document>> listChildren(
+    String workspaceId,
+    String parentId,
+  ) async => _docs.values
+      .where(
+        (d) =>
+            d.workspaceId == workspaceId &&
+            d.parentId == parentId &&
+            !d.isDeleted,
+      )
+      .toList();
 
   @override
   Future<List<Document>> search(
@@ -81,10 +84,9 @@ class _MemDocRepo implements DocumentRepository {
   }
 
   @override
-  Future<bool> anyBodyContains(String workspaceId, String text) async =>
-      _docs.values.any(
-        (d) => d.workspaceId == workspaceId && d.content.contains(text),
-      );
+  Future<bool> anyBodyContains(String workspaceId, String text) async => _docs
+      .values
+      .any((d) => d.workspaceId == workspaceId && d.content.contains(text));
 
   @override
   Future<void> upsert(Document document) async {
@@ -202,10 +204,7 @@ class _MemRebacRepo implements RebacRepository {
     String workspaceId,
     String objectType,
   ) async => _tuples
-      .where(
-        (t) =>
-            t.workspaceId == workspaceId && t.object.type == objectType,
-      )
+      .where((t) => t.workspaceId == workspaceId && t.object.type == objectType)
       .toList();
 
   @override
@@ -398,52 +397,20 @@ class _TestMembership implements RebacMembershipLookup {
     if (workspaceId != 'ws1') {
       return null;
     }
-    return const {'user:human-1', 'user:human-2', 'agent:a1', 'agent:a2'}.contains(
-          principal.canonical,
-        )
+    return const {'user:human-1', 'user:human-2'}.contains(principal.canonical)
         ? WorkspaceRole.member
         : null;
   }
-
-  @override
-  Future<String?> agentRole(String workspaceId, String agentId) async => null;
 }
 
-class _FakeRunLogRepo implements AgentRunLogRepository {
-  @override
-  Future<List<AgentRunLog>> activeByConversation(
-    String workspaceId,
-    String conversationId,
-  ) async => [
-    AgentRunLog(
-      id: 'run-$conversationId',
-      agentId: 'a1',
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-      spaceId: 's-1',
-      status: RunStatus.running,
-      startedAt: DateTime.now().toUtc(),
-      requestedByUserId: conversationId == 'conv-2' ? 'human-2' : 'human-1',
-    ),
-  ];
-
-  @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => AgentRunLog(
-    id: 'run-1',
-    agentId: agentId,
-    workspaceId: workspaceId,
-    spaceId: 's-1',
-    status: RunStatus.running,
-    startedAt: DateTime.now().toUtc(),
-    requestedByUserId: 'human-1',
-  );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+/// The scope of a run in ws1 acting for [person].
+McpCallScope _runFor(String? person) => McpCallScope(
+  workspaceId: 'ws1',
+  conversationId: 'conv-1',
+  runRole: RunRole.agent,
+  attested: true,
+  actingUserId: person,
+);
 
 void main() {
   late DocumentService service;
@@ -459,54 +426,40 @@ void main() {
     service = DocumentService(
       repository: docRepo,
       rebacRepository: rebacRepo,
-      rebac: RebacEngine(
-        repository: rebacRepo,
-        membership: _TestMembership(),
-      ),
+      rebac: RebacEngine(repository: rebacRepo, membership: _TestMembership()),
     );
     listTool = ListDocumentsTool(service: service);
     readTool = ReadDocumentTool(service: service);
-    createTool = CreateDocumentTool(
-      service: service,
-      runLogRepository: _FakeRunLogRepo(),
-    );
+    createTool = CreateDocumentTool(service: service);
     editTool = EditDocumentTool(service: service);
     deleteTool = DeleteDocumentTool(service: service);
   });
 
-  test('document MCP tools validate scope, enforce ReBAC, and support full lifecycle', () async {
-    expect(createTool.forcedScopeKeys, contains('agent_id'));
-
-    final missingWs = await listTool.run({'agent_id': 'a1'});
-    expect(missingWs.isError, isTrue);
-
-    final created = await createTool.run({
+  test('document tools act as the person the run acts for', () async {
+    final created = await createTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a1',
       'title': 'RFC Notes',
       'kind': 'text',
       'content': 'line 1\nline 2',
-    });
-    expect(created.isError, isFalse);
-    final docId = (jsonDecode(created.content.first.text) as Map)['id'] as String;
-    final rev1 =
-        (jsonDecode(created.content.first.text) as Map)['current_revision_id']
-            as String;
+    }, _runFor('human-1'));
+    expect(created.isError, isFalse, reason: created.content.first.text);
+    final body = jsonDecode(created.content.first.text) as Map;
+    final docId = body['id'] as String;
+    final rev1 = body['current_revision_id'] as String;
 
-    // Requester human-1 gets co-owner automatically
-    final humanView = await service.getDetail(
+    // The person the run acts for owns it.
+    final ownerView = await service.getDetail(
       workspaceId: 'ws1',
       actor: RebacSubject.user('human-1'),
       documentId: docId,
     );
-    expect(humanView.capabilities.canEdit, isTrue);
+    expect(ownerView.capabilities.canDelete, isTrue);
 
-    // Other agent a2 cannot read until granted
-    final deniedRead = await readTool.run({
+    // A run for another person cannot read it until it is shared.
+    final deniedRead = await readTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a2',
       'document_id': docId,
-    });
+    }, _runFor('human-2'));
     expect(deniedRead.isError, isTrue);
 
     await service.grant(
@@ -514,73 +467,64 @@ void main() {
       actor: RebacSubject.user('human-1'),
       documentId: docId,
       relation: DocumentRelation.viewer,
-      subject: RebacSubject.agent('a2'),
+      subject: RebacSubject.user('human-2'),
     );
 
-    final okRead = await readTool.run({
+    final okRead = await readTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a2',
       'document_id': docId,
-    });
+    }, _runFor('human-2'));
     expect(okRead.isError, isFalse);
 
-    // Viewer a2 cannot edit or delete
-    final deniedEdit = await editTool.run({
+    // A viewer cannot edit or delete.
+    final deniedEdit = await editTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a2',
       'document_id': docId,
       'base_revision_id': rev1,
       'content': 'x',
-    });
+    }, _runFor('human-2'));
     expect(deniedEdit.isError, isTrue);
-
-    final deniedDel = await deleteTool.run({
+    final deniedDel = await deleteTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a2',
       'document_id': docId,
-    });
+    }, _runFor('human-2'));
     expect(deniedDel.isError, isTrue);
 
-    // Owner a1 edits and deletes cleanly
-    final okEdit = await editTool.run({
+    // The owner edits and deletes.
+    final okEdit = await editTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a1',
       'document_id': docId,
       'base_revision_id': rev1,
       'old_text': 'line 2',
       'new_text': 'line 2 revised',
-    });
-    expect(okEdit.isError, isFalse);
-
-    final okDel = await deleteTool.run({
+    }, _runFor('human-1'));
+    expect(okEdit.isError, isFalse, reason: okEdit.content.first.text);
+    final okDel = await deleteTool.callForRun({
       'workspace_id': 'ws1',
-      'agent_id': 'a1',
       'document_id': docId,
-    });
+    }, _runFor('human-1'));
     expect(okDel.isError, isFalse);
+  });
 
-    // Concurrent conversation_id co-owner scoping picks human-2 for conv-2.
-    final conv2Created = await createTool.run({
-      'workspace_id': 'ws1',
-      'agent_id': 'a1',
-      'conversation_id': 'conv-2',
-      'title': 'Conv 2 Spec',
-    });
-    expect(conv2Created.isError, isFalse);
-    final conv2DocId = (jsonDecode(conv2Created.content.first.text) as Map)['id'] as String;
-    final human2View = await service.getDetail(
-      workspaceId: 'ws1',
-      actor: RebacSubject.user('human-2'),
-      documentId: conv2DocId,
-    );
-    expect(human2View.capabilities.canDelete, isTrue);
-    await expectLater(
-      service.getDetail(
-        workspaceId: 'ws1',
-        actor: RebacSubject.user('human-1'),
-        documentId: conv2DocId,
-      ),
-      throwsA(anything),
-    );
+  test('a run that acts for nobody, or no run, is refused', () async {
+    for (final tool in [listTool, readTool, createTool, editTool, deleteTool]) {
+      final unattended = await tool.callForRun({
+        'workspace_id': 'ws1',
+        'title': 'x',
+        'document_id': 'd1',
+      }, _runFor(null));
+      expect(unattended.isError, isTrue, reason: tool.name);
+      expect(
+        unattended.content.first.text,
+        ActionGuardService.kRequesterRequiredReason,
+      );
+      final external = await tool.run({
+        'workspace_id': 'ws1',
+        'title': 'x',
+        'document_id': 'd1',
+      });
+      expect(external.isError, isTrue, reason: tool.name);
+    }
+    expect(await listTool.run({}).then((r) => r.isError), isTrue);
   });
 }

@@ -278,21 +278,11 @@ void main() {
     // The gate as the pipeline ships it, fed the payloads its runs really
     // carry — so the seed, the `RepoAdded` mapping and the comparison cannot
     // drift apart without this failing.
-    final extras =
-        builtInPipelineSeeds(
-              workspaceId: 'ws-1',
-              agentIds: const BuiltInAgentIds(
-                qa: 'qa',
-                architect: 'architect',
-                engineer: 'engineer',
-                librarian: 'librarian',
-                ceo: 'ceo',
-              ),
-            )
-            .firstWhere((d) => d.pipelineId == IndexCodePipeline.id)
-            .step(IndexCodePipeline.analyzeGateStepId)!
-            .config
-            .extras;
+    final extras = builtInPipelineSeeds(workspaceId: 'ws-1')
+        .firstWhere((d) => d.pipelineId == IndexCodePipeline.id)
+        .step(IndexCodePipeline.analyzeGateStepId)!
+        .config
+        .extras;
 
     test('the first index of a repository analyzes', () async {
       final payload = EventPayloadMapper.toPayload(

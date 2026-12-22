@@ -66,16 +66,13 @@
   "dictationHoldToTalkDescription": "Houd de microfoonknop of de sneltoets ingedrukt om te dicteren en laat los om te stoppen. Wanneer uit, druk één keer om te starten en nogmaals om te stoppen.",
   "keybindingPushToTalk": "Druk om te spreken",
   "agentPermissions": "Agentmachtigingen",
-  "agentPermissionsSettingsDescription": "Bepaal wat agents zelf mogen doen, eerst moeten vragen of nooit mogen doen — per werkruimte, agent of ruimte.",
-  "agentPermissionsMatrixDescription": "Stel per soort effect een beslissing in. Regels overschrijven elkaar: ruimte gaat vóór agent gaat vóór werkruimte.",
+  "agentPermissionsSettingsDescription": "Bepaal wat agents zelf mogen doen, eerst moeten vragen of nooit mogen doen — per werkruimte of ruimte.",
+  "agentPermissionsMatrixDescription": "Stel per soort effect een beslissing in. Regels werken door: ruimte overschrijft werkruimte, en werkruimte overschrijft de modusvoorinstelling. De meest specifieke regel wint.",
   "guardrailLoading": "Regels laden…",
   "guardrailRulesLoadFailed": "Kon de machtigingsregels niet laden.",
   "guardrailScopeWorkspace": "Werkruimte",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Ruimte",
-  "guardrailSelectAgent": "Selecteer een agent",
   "guardrailSelectSpace": "Selecteer een ruimte",
-  "guardrailNoAgents": "Nog geen agents in deze werkruimte.",
   "guardrailNoSpaces": "Nog geen ruimtes in deze werkruimte.",
   "guardrailClassFileDelete": "Een bestand verwijderen",
   "guardrailClassFileWriteOutsideWorktree": "Buiten de worktree schrijven",
@@ -289,7 +286,6 @@
   "guardrailProbeActionLabel": "Actie",
   "guardrailProbeCommandLabel": "Opdracht (optioneel)",
   "guardrailProbeCommandHint": "bijv. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (optioneel)",
   "guardrailProbeSpaceLabel": "Ruimte (optioneel)",
   "guardrailProbeNone": "Geen",
   "guardrailProbeModeLabel": "Modus",
@@ -297,8 +293,6 @@
   "guardrailProbeSource": "Bron:",
   "guardrailAdapterHarness": "Ingebouwde harness",
   "guardrailAdapterClaudeCli": "Claude CLI",
-  "orgChart": "Organigram",
-  "orgChartEmpty": "Nog geen agents",
   "navCalendar": "Agenda",
   "serverConnection": "Serververbinding",
   "serverModeLocal": "In deze app uitvoeren",
@@ -478,7 +472,6 @@
   "calendarRsvpCountAwaiting": "{count} in afwachting",
   "calendarLeadMinutesOption": "{count} minuten",
   "openInEditorPrompt": "In welke editor openen?",
-  "ideNotInstalled": "Niet geïnstalleerd",
   "openInIde": "Openen in {editor}",
   "failedToOpenInIde": "Kan {editor} niet openen: {error}",
   "profileSearchHint": "Pull requests zoeken…",
@@ -591,7 +584,6 @@
   "copyRelativePath": "Relatief pad kopiëren",
   "nameRequired": "Naam is verplicht",
   "import": "Importeren",
-  "noMatchingAgents": "Geen agenten komen overeen met je filter",
   "watchVideoOn": "Bekijk video op {provider}",
   "@@locale": "nl",
   "branchTemplate": "Sjabloon voor branchnaam",
@@ -601,6 +593,12 @@
   "deletePipelineRunConfirm": "Deze uitvoering van \"{pipeline}\" verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "errorDeletingPipelineRun": "Fout bij het verwijderen van de pipelineuitvoering: {error}",
   "deleteTicket": "Ticket verwijderen",
+  "ticketStartNeedsSpace": "Geen ruimte om in te werken",
+  "ticketStartWithAi": "Start met AI",
+  "ticketOpenConversation": "Gesprek openen",
+  "ticketStartNoModelTitle": "Geen standaardmodel",
+  "ticketStartNoModelBody": "Een ticket met AI starten gebruikt het standaardmodel van de werkruimte, en dat is niet ingesteld. Kies er een in Instellingen en start daarna opnieuw.",
+  "ticketStartOpenModels": "Modelinstellingen openen",
   "deleteTicketConfirm": "\"{title}\" verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "errorDeletingTicket": "Fout bij het verwijderen van het ticket: {error}",
   "deleteWorkspaceConfirm": "\"{name}\" verwijderen? Gekoppelde repository's op schijf blijven onaangeroerd.",
@@ -614,23 +612,12 @@
   "nodeConfigTimeoutMs": "Time-out (ms)",
   "nodeConfigRetryAttempts": "Nieuwe pogingen",
   "nodeConfigContinueOnFail": "Doorgaan als deze stap mislukt",
-  "nodeConfigTeamId": "Team-ID",
-  "nodeConfigDispatchMode": "Verzendmodus",
   "nodeConfigOutputSchema": "Uitvoerschema (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON-schema waaraan de stapuitvoer moet voldoen",
   "diffLineDisplay": "Lange regels in diffs",
   "diffLineDisplayDescription": "Lange regels afbreken of horizontaal scrollen",
   "diffLineWrap": "Afbreken",
   "diffLineScroll": "Horizontaal scrollen",
-  "@acrossNRepos": {
-    "description": "Summary label showing how many repos the filters cover",
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "compact"
-      }
-    }
-  },
   "actions": "Acties",
   "activate": "Activeren",
   "@activate": {
@@ -715,13 +702,6 @@
   },
   "activityVerbInvited": "{target} uitgenodigd",
   "@activityVerbInvited": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "@activityVerbRevoked": {
     "placeholders": {
       "target": {
         "type": "String"
@@ -855,11 +835,9 @@
   "activityTargetMemoryPolicy": "geheugenbeleid",
   "activityTargetFeed": "feed",
   "activityTargetNote": "notitie",
-  "activityTargetOrchestration": "orkestratie",
   "activityTargetPipelineRun": "pipeline-run",
   "activityTargetPipelineTrigger": "pipeline-trigger",
   "activityTargetPlan": "plan",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "review",
   "activityTargetProcess": "proces",
@@ -905,6 +883,7 @@
   "activityUpdatedLinkedRepos": "Gekoppelde repositories bijgewerkt",
   "activityUnlinkedRepo": "Repository losgekoppeld",
   "activityUpdatedActionItem": "Actiepunt bijgewerkt",
+  "activityAdoptedFirstModelPick": "Een model gekozen dat de standaard van de werkruimte werd",
   "adRulesCount": "{count} advertentieregels",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -918,7 +897,6 @@
   "@adapter": {
     "description": "Adapter"
   },
-  "adapterLabel": "Adapter",
   "adapters": "Adapters",
   "@adapters": {
     "description": "Adapters"
@@ -928,7 +906,6 @@
   "addAComment": "Een reactie toevoegen",
   "addAReaction": "Een reactie toevoegen",
   "addASuggestion": "Een suggestie toevoegen",
-  "addAgents": "Agenten toevoegen",
   "addEmoji": "Emoji toevoegen",
   "addFeed": "Feed toevoegen",
   "addressBarHint": "Voer een URL in",
@@ -962,29 +939,16 @@
     "description": "Agent"
   },
   "conversationCount": "{count, plural, =1{1 gesprek} other{{count} gesprekken}}",
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Agent-MD-pad",
+  "conversationChildrenRunning": "{count, plural, =1{1 bezig} other{{count} bezig}}",
+  "conversationShowChildren": "Subgesprekken tonen",
+  "conversationHideChildren": "Subgesprekken verbergen",
+  "conversationTreeMenu": "Opties voor {title}",
+  "childConversationOpenParent": "{parent} openen",
+  "childConversationParent": "Bovenliggend gesprek",
+  "childConversationClose": "Sluiten",
+  "childConversationTask": "Taak",
   "agentName": "Agentnaam",
-  "agentTitle": "Agenttitel",
-  "agentUpdated": "Agent bijgewerkt.",
   "agents": "Agenten",
-  "@agentsCount": {
-    "description": "Locale string for agentsCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentsMentionSection": "Agenten",
   "usersMentionSection": "Personen",
   "ticketsMentionSection": "Tickets",
   "pullRequestsMentionSection": "Pull requests",
@@ -994,10 +958,6 @@
   "entityRefMeetingFallback": "Vergadering",
   "aiReview": "AI-review",
   "all": "Alles",
-  "allAgentsAlreadyInSpace": "Alle agenten zitten al in deze ruimte.",
-  "@allAgentsAlreadyInSpace": {
-    "description": "All agents are already in this space."
-  },
   "allCommits": "Alle commits",
   "allSources": "Alle bronnen",
   "@allSources": {
@@ -1066,7 +1026,6 @@
   "askAiReviewDescription": "Vraag de AI om deze PR te reviewen",
   "assignees": "Toegewezenen",
   "attachImage": "Afbeelding bijvoegen",
-  "attachedAgents": "Gekoppelde agenten",
   "audioInput": "Audio-invoer",
   "audioOutput": "Audio-uitvoer",
   "authenticationToken": "Authenticatietoken",
@@ -1098,7 +1057,6 @@
   "checkingEllipsis": "Controleren…",
   "chooseAppFont": "App-lettertype kiezen",
   "chooseCodeFont": "Codelettertype kiezen",
-  "chooseRunner": "Kies je agent-runner.",
   "clear": "Wissen",
   "clickToRetry": "Klik om opnieuw te proberen",
   "@clickToRetry": {
@@ -1159,7 +1117,6 @@
       }
     }
   },
-  "configureAgentIdentities": "Configureer agent-identiteiten, prompts, vaardigheden en bekijk runs.",
   "configuredLabel": "Geconfigureerd.",
   "confirmedBy": "Bevestigd door",
   "@confirmedBy": {
@@ -1175,19 +1132,6 @@
     "description": "Label for fact content field"
   },
   "contentMarkdown": "Inhoud (Markdown)",
-  "contextWindowSize": "Contextvenstergrootte",
-  "modelContextChip": "Model · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@contextWindowSize": {
-    "description": "Locale string for contextWindowSize"
-  },
   "continueLabel": "Doorgaan",
   "conversationMode": "Modus",
   "cookieRulesCount": "{count} cookieregels",
@@ -1222,15 +1166,12 @@
   "@currentParticipants": {
     "description": "Current participants"
   },
-  "customSystemPrompt": "Aangepaste systeem-prompt voor deze agent...",
   "daysAgo": "{count, plural, =1{1 dag geleden} other{{count} dagen geleden}}",
   "deactivate": "Deactiveren",
   "@deactivate": {
     "description": "Button to deactivate a policy"
   },
   "delete": "Verwijderen",
-  "deleteAgent": "Agent verwijderen",
-  "deleteAgentConfirm": "\\\"{name}\\\" verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "deleteSpace": "Ruimte verwijderen",
   "deleteConfirmName": "\\\"{name}\\\" verwijderen?",
   "deleteFact": "Feit verwijderen",
@@ -1253,7 +1194,6 @@
   "descriptionLabel": "Beschrijving",
   "detectedBackend": "Gedetecteerd: {label}",
   "detectedRunners": "Gedetecteerde runners",
-  "detectingAdapters": "Adapters detecteren…",
   "detectingInputDevices": "Invoerapparaten detecteren…",
   "@detectingInputDevices": {
     "description": "Detecting input devices…"
@@ -1321,12 +1261,7 @@
   "@egSamuelAlev": {
     "description": "e.g. SamuelAlev"
   },
-  "egSoftwareArchitect": "bijv. Software Architect",
   "egTheVerge": "bijv. The Verge",
-  "egTokenLimit": "bijv. 128000",
-  "@egTokenLimit": {
-    "description": "Locale string for egTokenLimit"
-  },
   "embeddingInstallFailed": "Installatie mislukt: {error}",
   "embeddingInstalled": "Lokaal embedding-model geïnstalleerd. Hybride zoeken is ingeschakeld.",
   "embeddingModel": "Embedding-model (ONNX)",
@@ -1356,8 +1291,6 @@
   "@enabled": {
     "description": "Status label for enabled state"
   },
-  "errorCreatingAgent": "Fout bij aanmaken agent: {error}",
-  "errorDeletingAgent": "Fout bij verwijderen agent: {error}",
   "errorWithDetail": "Fout: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1403,7 +1336,6 @@
   },
   "failed": "Mislukt",
   "failedToLoad": "Laden mislukt",
-  "failedToLoadAgents": "Agenten laden mislukt: {error}",
   "failedToLoadFeeds": "Feeds laden mislukt: {error}",
   "failedToLoadGifs": "GIFs laden mislukt",
   "@failedToLoadGifs": {
@@ -1447,7 +1379,6 @@
     }
   },
   "filesMentionSection": "Bestanden",
-  "filterAgents": "Agenten filteren...",
   "filterFilesHint": "Bestanden filteren…",
   "@filterFilesHint": {
     "description": "Placeholder text in the file filter field"
@@ -1545,10 +1476,6 @@
     }
   },
   "invite": "Uitnodigen",
-  "inviteAgent": "Agent uitnodigen",
-  "@inviteAgent": {
-    "description": "Invite agent"
-  },
   "isolateAgentExecution": "Agentuitvoering isoleren.",
   "justNow": "zojuist",
   "keepSandboxing": "Sandboxing behouden",
@@ -1563,10 +1490,6 @@
   "keybindingFocusSearch": "Zoeken focussen",
   "@keybindingFocusSearch": {
     "description": "Locale string for keybindingFocusSearch"
-  },
-  "keybindingNewAgent": "Nieuwe agent",
-  "@keybindingNewAgent": {
-    "description": "Locale string for keybindingNewAgent"
   },
   "keybindingNewWorkspace": "Nieuwe werkruimte",
   "@keybindingNewWorkspace": {
@@ -1681,9 +1604,7 @@
   "lessLabel": "Minder",
   "letsPluginTools": "Laten we je tools aansluiten.",
   "level": "Niveau",
-  "loadingAgents": "Agenten laden…",
   "loadingModels": "Modellen laden…",
-  "loadingProviders": "Providers laden…",
   "logLevel": "Logniveau",
   "logs": "Logboeken",
   "low": "Laag",
@@ -1706,10 +1627,71 @@
   "@memoryDataHint": {
     "description": "Hint text for empty knowledge graph"
   },
-  "memoryLabel": "Geheugen",
   "merge": "Merge",
   "merged": "Samengevoegd",
   "messagePlaceholder": "Bericht… (@ om te noemen, / voor commando's)",
+  "runSettingsDialogTitle": "Model en inspanning",
+  "runSettingsSearchHint": "Modellen zoeken",
+  "runSettingsUseDefault": "Standaard van werkruimte gebruiken",
+  "runSettingsNoDefault": "Er is geen standaard voor de werkruimte ingesteld",
+  "runSettingsNoModels": "Er zijn geen modellen beschikbaar. Koppel een provider in Instellingen.",
+  "runSettingsEffort": "Inspanning",
+  "runSettingsEffortSemantics": "Inspanning voor {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Kies een model",
+  "composerProviderSignInChip": "Meld je aan bij een provider",
+  "composerProviderMissingChip": "Geen model beschikbaar",
+  "composerProviderNoticeOwner": "Er kan in deze werkruimte nog geen model worden gebruikt. Meld je aan bij een modelprovider om met een agent te chatten.",
+  "composerProviderNoticeMember": "Er kan in deze werkruimte nog geen model worden gebruikt. Vraag de serverbeheerder om zich aan te melden bij een modelprovider, zodat je met een agent kunt chatten.",
+  "composerProviderNoticeAction": "Providers openen",
+  "composerProviderSendBlocked": "Er kan in deze werkruimte geen model worden gebruikt",
+  "composerModelsUnknownNotice": "De lijst met modellen die deze werkruimte kan uitvoeren kon niet worden gelezen. Je kunt nog steeds een bericht versturen.",
+  "composerProviderCheckAgain": "Opnieuw controleren",
+  "runSettingsModelsUnreadable": "De modelproviders konden zojuist niet worden gelezen, dus er kan geen model worden getoond. Probeer het opnieuw.",
+  "runSettingsLanesUnread": "Kon de modellen van {lanes} niet lezen.",
+  "runSettingsChipSemantics": "Model: {model}. Model en inspanning wijzigen",
+  "runSettingsChipSemanticsEffort": "Model: {model}, inspanning: {effort}. Model en inspanning wijzigen",
+  "runSettingsDefaultTooltip": "{label} (standaard van werkruimte)",
+  "refusalConversationArchived": "Dit gesprek is gearchiveerd. Haal het uit het archief om de agent opnieuw te starten.",
+  "refusalSpaceArchived": "Deze ruimte is gearchiveerd. Haal ze uit het archief om de agents opnieuw te starten.",
+  "runSettingsBecameWorkspaceDefault": "Dit model is nu de standaard van de werkruimte. Wijzig het in Instellingen → Werkruimte → Modellen.",
+  "childStateHeld": "Vastgehouden",
+  "childStateWaiting": "Wachtend",
+  "runSettingsMissing": "Kies eerst een model voor dit gesprek",
+  "refusalAgentDepthExceeded": "Een subgesprek op deze diepte kan geen ander subgesprek starten.",
+  "refusalAgentRosterFull": "Dit gesprek heeft zoveel subgesprekken als het kan bevatten. Sluit er eerst één.",
+  "refusalAgentMessageTooLong": "Dat bericht is te lang om naar een agent te sturen.",
+  "refusalAgentRateLimited": "Te veel berichten tegelijk naar die agent. Wacht even en probeer het opnieuw.",
+  "refusalAgentReplyCycle": "Die agents wachten al op elkaar.",
+  "refusalAgentBadReply": "Dat antwoord hoort bij geen openstaande vraag.",
+  "refusalAgentQuestionAnswered": "Op die vraag is al een antwoord gegeven.",
+  "refusalAgentTitleTaken": "Er is hier al een ander subgesprek met die titel.",
+  "refusalAgentTitleInvalid": "De titel van een subgesprek moet 1 tot 80 tekens lang zijn en mag niet parent, all of you zijn.",
+  "refusalAgentUnknownTitle": "Hier is geen subgesprek met die titel.",
+  "refusalAgentChildClosed": "Dat subgesprek is gesloten en neemt geen berichten meer aan.",
+  "refusalConversationNotChild": "Alleen een subgesprek kan zo worden gestopt of gesloten.",
+  "refusalConversationChildMode": "De modus van een subgesprek kan niet worden gewijzigd.",
+  "refusalConversationChildTarget": "Een subgesprek kan hier niet worden gebruikt. Kies het gesprek waar het bij hoort.",
+  "refusalConversationChildArchive": "Een subgesprek wordt gearchiveerd met het gesprek waar het bij hoort. Sluit het in plaats daarvan.",
+  "refusalPlanAlreadyDecided": "Dit plan is al goedgekeurd, afgewezen of vervangen.",
+  "refusalPipelineRunNotYours": "Alleen de persoon voor wie deze run handelt, kan die wijzigen.",
+  "refusalPipelineCapInvalid": "De nieuwe kostenlimiet moet hoger zijn dan de huidige limiet en wat al is uitgegeven, en hoogstens {ceiling} bedragen.",
+  "refusalPipelineCapChanged": "Iemand heeft de limiet eerder verhoogd. Controleer de nieuwe limiet en probeer het opnieuw.",
+  "refusalWorkspaceSettingReserved": "De server beheert deze instelling; hier kan ze niet worden gewijzigd.",
+  "refusalAgentTurnCeiling": "Dit gesprek en zijn subgesprekken hebben zoveel berichten verstuurd als één beurt toelaat. Probeer het opnieuw nadat de volgende beurt van het hoofdgesprek is begonnen.",
+  "refusalAgentBusBusy": "Dit gesprek en zijn subgesprekken zijn bezet. Probeer het zo meteen opnieuw.",
+  "refusalRunSettingsUnavailable": "Deze werkruimte kan dat model niet meer uitvoeren. Kies een ander model en probeer het opnieuw.",
+  "refusalRunSettingsDefaultUnavailable": "Het standaardmodel van de werkruimte kan niet op deze server draaien. Kies een model voor dit gesprek, of wijzig de standaard in Instellingen → Werkruimte → Modellen.",
+  "refusalModelOverrideInvalid": "Die server kent dat model niet. Kies een model uit de lijst.",
+  "refusalWorkspaceBudgetInvalid": "Dat budget is niet geldig. Controleer de maandlimiet en de waarschuwingsdrempel.",
+  "refusalGoalCheckerUnavailable": "Deze werkruimte kan dat checkermodel niet uitvoeren. Kies een andere checker.",
+  "refusalConversationChildFork": "Een subgesprek kan niet worden vertakt. Vertak in plaats daarvan het hoofdgesprek.",
+  "refusalApprovalAuthorityRequired": "Alleen de persoon voor wie deze agent werkt, of een werkruimtebeheerder, kan op dit verzoek antwoorden.",
+  "refusalPersonAnswersEveryTime": "Dit soort actie vraagt altijd om bevestiging. Een regel kan dat niet toestaan.",
+  "raiseCapAtMaximum": "{cap} is de hoogste limiet die een run kan hebben.",
+  "refusalTicketAlreadyStarted": "Dit ticket is al met AI gestart.",
+  "refusalTicketClosed": "Een gesloten ticket kan niet met AI worden gestart.",
+  "refusalTicketSpaceMissing": "Dit ticket heeft geen ruimte om een gesprek in te starten.",
   "navConversations": "Ruimtes",
   "microphonePermissionDenied": "Microfoontoestemming geweigerd.",
   "@microphonePermissionDenied": {
@@ -1722,7 +1704,6 @@
   "moreLabel": "Meer",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Naam",
-  "nameAndTitleRequired": "Naam en titel zijn vereist.",
   "nameAndUrlRequired": "Naam en URL zijn vereist",
   "@nameAndUrlRequired": {
     "description": "Locale string for nameAndUrlRequired"
@@ -1763,7 +1744,6 @@
   "noActiveWorkspace": "Geen actieve werkruimte of repository geselecteerd.",
   "noActiveWorkspaceCreate": "Geen actieve werkruimte",
   "noActiveWorkspaceGithub": "Geen actieve werkruimte met een GitHub-repository.",
-  "noAgents": "Geen agenten",
   "noArticlesYet": "Nog geen artikelen",
   "@noArticlesYet": {
     "description": "Locale string for noArticlesYet"
@@ -1807,7 +1787,6 @@
     "description": "Empty state for knowledge graph"
   },
   "noMessagesYet": "Nog geen berichten",
-  "noModelsAdvertised": "Geen modellen aangeboden door deze adapter.",
   "noOpenPullRequests": "Geen open pull requests",
   "noPolicies": "Nog geen beleidsregels",
   "@noPolicies": {
@@ -1840,7 +1819,6 @@
   "@noWorkingMemory": {
     "description": "Empty state for agent working memory"
   },
-  "noneAllRoles": "Geen (alle rollen)",
   "notAvailable": "Niet beschikbaar",
   "@notAvailable": {
     "description": "Not available status label"
@@ -2166,7 +2144,6 @@
   "openLabel": "Open",
   "openOnGithub": "Openen op GitHub",
   "openStatus": "Open",
-  "optionalPersonaDescription": "Optionele persona-beschrijving",
   "otherLabel": "Overig",
   "ownerOrganization": "Eigenaar / Organisatie",
   "@ownerOrganization": {
@@ -2178,10 +2155,6 @@
   "p3": "P3",
   "passed": "Geslaagd",
   "pasteValueHere": "Waarde hier plakken",
-  "persona": "Persona",
-  "@persona": {
-    "description": "Locale string for persona"
-  },
   "policies": "Beleidsregels",
   "policiesHint": "Beleidsregels verschijnen hier zodra agenten feiten promoveren.",
   "@policiesHint": {
@@ -2252,7 +2225,6 @@
   "replyEllipsis": "Beantwoorden…",
   "repoRemovedFromWorkspace": "{name} wordt verwijderd uit deze werkruimte. De lokale bestanden op schijf worden niet aangeraakt.",
   "repoNoAccessBadge": "Geen toegang",
-  "reportsTo": "Rapporteert aan",
   "reposCount": "Repository's ({count})",
   "reposDescription": "De lokale checkouts waar deze werkruimte op gericht is.",
   "repositories": "Repository's",
@@ -2266,10 +2238,6 @@
   "requestChanges": "Wijzigingen aanvragen",
   "requested": "Aangevraagd",
   "requestedChanges": "Wijzigingen aangevraagd",
-  "requiredRoleOptional": "Vereiste rol (optioneel)",
-  "@requiredRoleOptional": {
-    "description": "Label for required role dropdown in policy edit"
-  },
   "requirements": "Vereisten",
   "reset": "Resetten",
   "resolved": "Opgelost",
@@ -2316,10 +2284,6 @@
   "runs": "Runs",
   "@runs": {
     "description": "Runs"
-  },
-  "runsLabel": "Runs",
-  "@runsLabel": {
-    "description": "Runs label"
   },
   "sandboxBackendNativeLabel": "Native sandbox",
   "sandboxBackendMicrovmLabel": "Afgeschermde VM",
@@ -2408,7 +2372,6 @@
   "@searchInDiffHint": {
     "description": "Placeholder text in the diff search field"
   },
-  "searchOrTypeModel": "Zoek of typ een modelnaam…",
   "searchPlaceholder": "Zoeken…",
   "@searchPlaceholder": {
     "description": "Locale string for searchPlaceholder"
@@ -2418,16 +2381,8 @@
     "description": "Locale string for searching"
   },
   "secondsAgo": "{count, plural, =1{1 seconde geleden} other{{count} seconden geleden}}",
-  "selectAdapter": "Adapter selecteren",
-  "selectAdapterFirst": "Selecteer eerst een adapter",
-  "selectAgentToReportTo": "Selecteer agent om aan te rapporteren…",
-  "selectAnAgent": "Een agent selecteren",
-  "@selectAnAgent": {
-    "description": "Select an agent"
-  },
   "selectConversation": "Een gesprek selecteren",
   "selectLabel": "Selecteren",
-  "selectRunner": "Een runner selecteren",
   "semanticSearch": "Semantisch zoeken",
   "send": "Verzenden",
   "sendFirstMessage": "Verstuur het eerste bericht",
@@ -2457,6 +2412,9 @@
   "@skillsSourcesTab": {
     "description": "Label of the Sources tab on the Skills settings page"
   },
+  "skillsGroupWorkspace": "Werkruimte",
+  "skillsGroupRepositories": "Repository's",
+  "skillsRepoSkillReadOnly": "Deze skill staat in {repo}, dus wijzigen kan alleen daar. Elke run in deze werkruimte kan hem gebruiken.",
   "skillSourcesDisclaimer": "Skills worden geïnstalleerd uit GitHub-repository's die je toevoegt. Repository-metadata is onbetrouwbaar — de antivirusscan is het echte veiligheidssignaal.",
   "@skillSourcesDisclaimer": {
     "description": "Disclaimer on the skill sources panel"
@@ -2611,14 +2569,6 @@
   "skillPreviewVerdictQuarantine": "In quarantaine",
   "skillPreviewVerdictWarn": "Waarschuwing",
   "skillQuarantineWarning": "Deze vaardigheid is in quarantaine geplaatst door de scanner. Installeren voert code uit op jouw machine. Ga alleen door als je de bron vertrouwt en de bevindingen hebt beoordeeld.",
-  "skillDetachedFromAgents": "In quarantaine geplaatst en losgemaakt van agenten: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Niet gescand",
   "@skillNotScanned": {},
   "skillOriginGithub": "GitHub",
@@ -2697,16 +2647,11 @@
   "onboardingStepConnect": "Verbinden",
   "onboardingStepWorkspace": "Werkruimte",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Stem",
   "stop": "Stoppen",
   "stopped": "Gestopt",
   "@stopped": {
     "description": "Status label for stopped state"
-  },
-  "strictIdentityCheck": "Strikte identiteitscontrole",
-  "@strictIdentityCheck": {
-    "description": "Locale string for strictIdentityCheck"
   },
   "success": "Succes",
   "successLabel": "Succes",
@@ -2722,7 +2667,6 @@
   },
   "systemFonts": "Systeemlettertypen",
   "systemPrompt": "Systeem-prompt",
-  "systemPromptLabel": "Systeem-prompt",
   "talkToControlCenter": "Praat met Control Center.",
   "taskMentionSection": "Taak",
   "testLabel": "Testen",
@@ -2766,7 +2710,6 @@
   "unavailable": "Niet beschikbaar",
   "unifiedDiff": "Uniforme diff",
   "unknownAuthor": "Onbekend",
-  "unnamedAgent": "Naamloze agent",
   "updateLabel": "Bijwerken",
   "@updateLabel": {
     "description": "Generic update button label"
@@ -2851,11 +2794,12 @@
   "meetingTemplateNameHint": "bijv. Sprintreview",
   "meetingTemplateInstructionsLabel": "Instructies",
   "meetingTemplateInstructionsHint": "Hoe moet de AI deze notities structureren en benadrukken?",
+  "agentAssistant": "Assistent",
   "workingMemory": "Werkgeheugen",
   "workspaceName": "Naam van werkruimte",
   "workspaceScopedSkills": "Vaardigheidsbestanden toegewezen aan werkruimte, gekoppeld aan agenten.",
   "workspaces": "Werkruimtes",
-  "writePrivateNotes": "Schrijf privénotities, observaties, plannen...",
+  "conversationWorkingMemoryHint": "Notities, observaties en plannen die de runs van dit gesprek tussen de beurten bewaren…",
   "writeSkillContent": "Schrijf hier je vaardigheidsinhoud (Markdown)…",
   "yearsAgo": "{count, plural, =1{1 jaar geleden} other{{count} jaar geleden}}",
   "yesterday": "gisteren",
@@ -3102,6 +3046,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Laat leeg voor onbeperkt. Extra runs wachten in een wachtrij en starten zodra er ruimte vrijkomt.",
   "pipelineRunSettingsMaxParallelHint": "Onbeperkt",
   "pipelineRunSettingsMaxParallelInvalid": "Voer een geheel getal van 1 of hoger in, of laat leeg voor onbeperkt.",
+  "pipelineRunSettingsCostCap": "Kostenlimiet per run",
+  "pipelineRunSettingsCostCapHint": "Geen limiet",
+  "pipelineRunSettingsCostCapHelp": "In dollars. Een run die die bereikt, wordt vastgehouden totdat iemand de limiet verhoogt. Laat leeg voor geen limiet.",
+  "pipelineRunSettingsCostCapInvalid": "Voer een bedrag boven nul in, tot {ceiling}, of laat het leeg.",
   "pipelineRunSettingsInputsTitle": "Invoer",
   "pipelineRunSettingsAddInput": "Invoer toevoegen",
   "pipelineRunSettingsNoInputs": "Nog geen invoer.",
@@ -3182,22 +3130,6 @@
   "pipelineStatusSkipped": "Skipped",
   "@pipelineStatusSkipped": {
     "description": "Pipeline status: skipped"
-  },
-  "@pipelineRunDuration": {
-    "description": "Duration of a pipeline run in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@pipelineStepDuration": {
-    "description": "Duration of a pipeline step in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
   },
   "pipelineRunStepProgress": "{completed} van {total} stappen",
   "@pipelineRunStepProgress": {
@@ -3313,49 +3245,9 @@
   "relativeMinutesAgo": "{count, plural, =1{1 min geleden} other{{count} min geleden}}",
   "relativeHoursAgo": "{count, plural, =1{1 uur geleden} other{{count} uur geleden}}",
   "relativeDaysAgo": "{count, plural, =1{1 dag geleden} other{{count} dagen geleden}}",
-  "teamsTitle": "Teams",
-  "@teamsTitle": {
-    "description": "Title for the teams settings screen"
-  },
-  "teamsAddTeam": "Add team",
-  "@teamsAddTeam": {
-    "description": "Button to add a new team"
-  },
-  "teamsLoadError": "Kon teams niet laden",
-  "teamsEmptyTitle": "Nog geen teams",
-  "teamsEmptyDescription": "Groepeer agents in teams zodat werk dat aan een team wordt toegewezen via een leider loopt die delegeert.",
-  "teamCreateTitle": "Nieuw team",
-  "teamEditTitle": "Team bewerken",
-  "teamNameLabel": "Teamnaam",
-  "teamNameHint": "bijv. Frontend",
-  "teamDescriptionLabel": "Beschrijving",
-  "teamDescriptionHint": "Waar dit team verantwoordelijk voor is",
-  "teamLeaderLabel": "Leider",
-  "teamLeaderHelp": "De coördinator die aan het team toegewezen werk ontvangt en delegeert aan het best passende lid.",
-  "teamNoLeader": "Geen leider",
-  "teamInstructionsLabel": "Werkinstructies",
-  "teamInstructionsHelp": "Toegevoegd aan de briefing van de leider — teamconventies, escalatieregels, toon.",
-  "teamInstructionsHint": "Optioneel",
-  "teamSaved": "Team opgeslagen",
-  "teamMembersError": "Kon leden niet laden",
-  "teamMemberCount": "{count, plural, =0{Geen leden} =1{1 lid} other{{count} leden}}",
-  "teamAddMember": "Lid toevoegen",
-  "teamAddMemberTitle": "Leden toevoegen",
-  "teamAddMembersCount": "{count, plural, =0{Toevoegen} =1{1 toevoegen} other{{count} toevoegen}}",
-  "teamNoAgentsToAdd": "Elke agent zit al in dit team.",
-  "teamRemoveMember": "Verwijderen uit team",
-  "teamLeaderBadge": "Leider",
-  "teamUnknownAgent": "Onbekende agent",
-  "teamMembersEmpty": "Nog geen leden",
-  "teamMembersEmptyDescription": "Voeg agents toe zodat de leider mensen heeft om aan te delegeren.",
-  "teamSelectPrompt": "Selecteer een team",
-  "teamSelectPromptDescription": "Kies een team uit de lijst of maak een nieuw team aan.",
-  "teamDeleteTitle": "Team verwijderen?",
-  "teamDeleteBody": "{name} wordt verwijderd. De bijbehorende agents worden niet beïnvloed.",
-  "teamHasLeaderTooltip": "Heeft een leider",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Drag-and-drop-editor voor de pipelines die je agents orkestreren.",
+  "pipelinesSubtitle": "Drag-and-drop-editor voor pipelines die agent-runs, controles en goedkeuringen aan elkaar koppelen.",
   "pipelinesNew": "Nieuwe pipeline",
   "pipelinesEmpty": "Nog geen pipelines. Maak er een om te beginnen.",
   "pipelineBuiltInBadge": "Ingebouwd",
@@ -3382,7 +3274,6 @@
   "nodeCategoryTriggers": "Triggers",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Trigger toevoegen",
-  "pipelineOnEvent": "Bij gebeurtenis",
   "nodeConfigTitle": "Node-configuratie",
   "nodeConfigLabel": "Label",
   "nodeConfigInputKeys": "Invoersleutels (door komma's gescheiden)",
@@ -3450,7 +3341,60 @@
   "nodeConfigCallInputsHelp": "Waarmee de pipeline begint. Schrijf een waarde, of een placeholder tussen dubbele accolades om er een uit deze run door te geven. Een placeholder alleen geeft de waarde ongewijzigd door, dus een lijst blijft een lijst. Deze gaan voor op invoersleutels met dezelfde naam.",
   "nodeConfigCallInputName": "Invoernaam",
   "nodeConfigCallInputValue": "Waarde",
-  "nodeSectionTask": "Agent en prompt",
+  "pipelineNodeSectionPrompt": "Prompttekst",
+  "pipelineAgentsSection": "Agents",
+  "pipelineAgentsNoneLinked": "Geen Agent-node gekoppeld. Sleep vanaf de poort van een Agent-node naar de onderrand van deze node om er een te koppelen.",
+  "pipelineAgentsResolved": "Voert uit met: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "standaardmodel van de werkruimte",
+  "pipelineAgentModelUnsetDefault": "Standaardmodel van de werkruimte",
+  "pipelineAgentModelUnsetLinked": "Model van de gekoppelde agents",
+  "pipelineAgentSkillsAllShort": "alle skills",
+  "pipelineAgentSkillsSome": "{count, plural, =0{geen skills} =1{1 skill} other{{count} skills}}",
+  "pipelineAgentDefineHere": "Hier definiëren",
+  "pipelineAgentDefineHereHelp": "Werkt bovenop de gekoppelde Agent-nodes: de prompt komt na die van hen, het model wint en de skills komen bij hun skills.",
+  "pipelineAgentsNotAnAgent": "Geen Agent-node van deze pipeline",
+  "pipelineAgentsMoveUp": "Omhoog",
+  "pipelineAgentsMoveDown": "Omlaag",
+  "pipelineAgentsOpen": "Node tonen",
+  "pipelineAgentsUnlink": "Ontkoppelen",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Sleep naar een node om deze agent te koppelen",
+  "pipelineAgentTileSemantics": "Agent-node {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Gekoppeld aan",
+  "pipelineAgentUsedByNone": "Nog geen node draait deze agent.",
+  "pipelineAgentName": "Naam",
+  "pipelineAgentNameHint": "Reviewer",
+  "pipelineAgentPrompt": "Instructies",
+  "pipelineAgentPromptHelp": "Wie de agent is en hoe die werkt. Dit komt vóór de prompt van elke node die hem draait.",
+  "pipelineAgentPromptHint": "Je beoordeelt pull requests op correctheid en beveiliging.",
+  "pipelineAgentModel": "Model",
+  "pipelineAgentSkills": "Skills",
+  "pipelineAgentSkillsAll": "Alle skills aanbieden",
+  "pipelineAgentSkillsAllHelp": "Omvat skills die later worden toegevoegd.",
+  "pipelineAgentSkillsSearch": "Skills zoeken",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} van 1 gekozen} other{{selected} van {total} gekozen}}",
+  "pipelineAgentSkillsSelectAll": "Alles selecteren",
+  "pipelineAgentSkillsSelectNone": "Niets selecteren",
+  "pipelineAgentSkillsWorkspaceGroup": "Werkruimte",
+  "pipelineAgentSkillsWorkspaceEmpty": "Er zijn geen skills van de werkruimte geïnstalleerd.",
+  "pipelineAgentSkillsMissingGroup": "Niet meer beschikbaar",
+  "pipelineIssueAgentMissing": "Deze node draait een agent maar noemt er geen. Koppel een Agent-node of definieer hier een.",
+  "pipelineIssueAgentRefInvalid": "Koppelt “{name}”, dat geen Agent-node van deze pipeline is.",
+  "pipelineIssueAgentNodeEmpty": "Deze Agent-node definieert niets. Geef hem instructies, een model of skills.",
+  "pipelineIssueAgentNodeUnlinked": "Geen node draait deze agent. Koppel hem aan een node die een agent draait, of verwijder hem.",
+  "pipelineIssueAgentLinkMisplaced": "Deze node draait geen agent, dus hij kan er geen koppelen of definiëren.",
+  "pipelineIssueAgentNodeWired": "Een Agent-node draait nooit in de flow. Koppel hem aan de agent-invoer van een node in plaats van hem te bedraden.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” is geen skillverwijzing.",
+  "pipelineIssueAgentModelIncomplete": "Kies het model en de provider samen.",
+  "pipelineIssueError": "Fout",
+  "pipelineIssueWarning": "Waarschuwing",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 node om te repareren} other{{count} nodes om te repareren}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 node om te controleren} other{{count} nodes om te controleren}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (niet beschikbaar)",
+  "modelFieldLabel": "Model",
   "nodeSectionGoal": "Budget en contract",
   "nodeSectionData": "Invoer en uitvoer",
   "nodeSectionFlow": "Wanneer het start",
@@ -3464,8 +3408,6 @@
   "nodeConfigStartWhen": "Start wanneer",
   "nodeConfigStartWhenAny": "Zodra één inkomende stap eindigt",
   "nodeConfigStartWhenAll": "Alle inkomende stappen zijn afgerond",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Kies een agent…",
   "nodeConfigScript": "Bash-script",
   "nodeConfigScriptHelp": "Uitgevoerd met bash -c in de sandbox van het besturingssysteem. GH_TOKEN en GITHUB_TOKEN bevatten een alleen-lezen token voor de gekoppelde repository. Placeholders worden vóór uitvoering tussen aanhalingstekens gezet en vervangen.",
   "signInErrorNotAdmin": "Alleen een beheerder of eigenaar van de Slack-werkruimte kan die voor het eerst met Control Center verbinden. Vraag een van hen de app toe te voegen.",
@@ -3537,7 +3479,7 @@
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Nog geen repository's in deze werkruimte.",
   "ticketingProvider": "Ticketingprovider",
-  "connectGitHubAndTicketing": "Verbind een codehost zodat Control Center je pull requests, issues en reviews kan lezen. Verbind optioneel een ticketingprovider. Gegevens staan op je server, nooit op deze machine.",
+  "connectGitHubAndTicketing": "Verbind een codehost zodat Control Center je pull requests, issues en reviews kan lezen. Gegevens staan op je server, nooit op deze machine.",
   "triggerEventTicketAssigned": "Ticket toegewezen",
   "triggerEventTicketCreated": "Ticket aangemaakt",
   "triggerEventTicketStatusChanged": "Ticketstatus gewijzigd",
@@ -3563,7 +3505,7 @@
   "triggerTicketCompletedHelp": "Een ticket wordt succesvol afgerond.",
   "triggerTicketFailedHelp": "Een agentrun is mislukt en het ticket wordt als mislukt gemarkeerd.",
   "triggerTicketCancelledHelp": "Een ticket wordt geannuleerd en gaat niet verder.",
-  "triggerBudgetCrossedHelp": "Een uitgavenlimiet van de werkruimte of agent wordt overschreden.",
+  "triggerBudgetCrossedHelp": "Een uitgavenlimiet van de werkruimte wordt overschreden.",
   "triggerTicketAssignedHelp": "Een ticket wordt toegewezen aan een persoon, agent of team.",
   "triggerMeetingRecordingStoppedHelp": "Een vergaderopname eindigt.",
   "triggerSkillUpdatedHelp": "Een vaardigheid wordt geïnstalleerd of bijgewerkt.",
@@ -3623,8 +3565,6 @@
   "bulkDeleteTitle": "Tickets verwijderen",
   "bulkDeleteMessage": "{count} geselecteerde tickets verwijderen? Dit kan niet ongedaan worden gemaakt.",
   "assignTo": "Toewijzen aan…",
-  "sectionMembers": "Leden",
-  "sectionAgents": "Agenten",
   "notificationsTitle": "Meldingen",
   "notificationsTooltip": "Meldingen",
   "notificationsEmpty": "Je bent helemaal bij",
@@ -3633,7 +3573,6 @@
   "notificationsMarkUnread": "Markeren als ongelezen",
   "notificationsEntryActions": "Meldingsacties",
   "markAllRead": "Alles als gelezen markeren",
-  "teamsNav": "Teams",
   "noWorkspace": "Geen werkruimte",
   "selectWorkspace": "Selecteer een werkruimte",
   "navMemory": "Geheugen",
@@ -3718,7 +3657,6 @@
   "loadingChecks": "Controles laden…",
   "noChecksYet": "Nog geen controles uitgevoerd",
   "noChangesToReview": "Geen wijzigingen om te beoordelen",
-  "checksFailingCount": "{count} mislukt",
   "showMore": "Meer tonen",
   "showLess": "Minder tonen",
   "backToPullRequests": "Terug naar pull requests",
@@ -3779,8 +3717,8 @@
   "clearAll": "Alles wissen",
   "reviewSummary": "{prs, plural, =1{1 PR wacht} other{{prs} PRs wachten}} op je review in {repos, plural, =1{1 repo} other{{repos} repo's}}",
   "manageWorkspacesSubtitle": "Hernoem een werkruimte en wijzig het merkteken — kies er links een om te bewerken.",
-  "workspaceCount": "{count, plural, =0{Geen werkruimtes} =1{1 werkruimte} other{{count} werkruimtes}}",
-  "workspaceReposAgents": "{repos, plural, =0{Geen repo's} =1{1 repo} other{{repos} repo's}} · {agents, plural, =0{0 agents} =1{1 agent} other{{agents} agents}}",
+  "workspaceReposMembers": "{repos, plural, =0{Geen repo’s} =1{1 repo} other{{repos} repo’s}} · {members, plural, =1{1 lid} other{{members} leden}}",
+  "workspaceFactMembers": "Leden",
   "identity": "Identiteit",
   "uploadImage": "Afbeelding uploaden",
   "failedToSaveLogo": "Logo opslaan mislukt. Zorg dat de app het geselecteerde bestand kan lezen.",
@@ -3988,21 +3926,6 @@
   "meetingToolbarHoldToStop": "Houd ingedrukt om de opname te stoppen",
   "meetingToolbarSemanticLabel": "Werkbalk voor vergaderopname",
   "orchestrate": "Orkestreren",
-  "orchestrationUnavailable": "Orkestratie niet beschikbaar",
-  "orchestrationApprove": "Plan goedkeuren",
-  "orchestrationReject": "Afwijzen",
-  "orchestrationCancel": "Orkestratie annuleren",
-  "orchestrationRolesSummary": "{count} rollen — {hires} nieuwe aanstellingen",
-  "orchestrationSubTicketsSummary": "{count} subtickets",
-  "orchestrationEstimatedCost": "Geschatte kosten: {amount} $",
-  "orchestrationProgress": "{done}/{total} subtickets klaar",
-  "orchestrationStatusProposed": "Voorgesteld",
-  "orchestrationStatusApproved": "Goedgekeurd",
-  "orchestrationStatusExecuting": "Bezig",
-  "orchestrationStatusSynthesizing": "Synthese",
-  "orchestrationStatusCompleted": "Voltooid",
-  "orchestrationStatusFailed": "Mislukt",
-  "orchestrationStatusCancelled": "Geannuleerd",
   "messageFailed": "Run mislukt",
   "turnLimitReached": "Beurtlimiet bereikt — antwoord om verder te gaan",
   "retried": "Opnieuw geprobeerd",
@@ -4014,8 +3937,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Stilte-time-out (minuten)",
-  "silenceTimeoutHint": "bijv. 15 — beëindigt een run na deze tijd zonder uitvoer",
   "transcriptThinking": "Aan het denken…",
   "transcriptThoughtFor": "Heeft {duration} nagedacht",
   "transcriptStatusMakingEdits": "Bewerkingen aanbrengen…",
@@ -4084,7 +4005,13 @@
   "generalSectionAgents": "Agenten",
   "generalSectionTerminals": "Terminals",
   "generalTodosEmpty": "Nog geen taken",
-  "generalAgentsEmpty": "Geen agenten actief",
+  "agentsPanelStopChild": "Stoppen: {title}",
+  "agentMessageKindQuestion": "Vraag",
+  "agentMessageKindAnswer": "Antwoord",
+  "agentMessageKindProgress": "Voortgang",
+  "agentMessageKindReport": "Rapport",
+  "agentMessageRowSemantics": "Bericht van {from} aan {to}",
+  "agentMessageOpenConversation": "{title} openen",
   "generalTerminalsEmpty": "Geen terminals open",
   "generalSectionBrowsers": "Browsers",
   "generalSectionComputers": "Computers",
@@ -4217,10 +4144,14 @@
   "resetsIn": "Reset over {duration}",
   "feedbackHelpful": "Dit was nuttig",
   "feedbackNotHelpful": "Dit was niet nuttig",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
   "modePlan": "Plan",
   "modeReview": "Review",
   "modeOrchestrate": "Orkestratie",
+  "modeAgentDescription": "Werkt zelf aan de taak: leest en bewerkt bestanden en voert commando's uit.",
+  "modePlanDescription": "Leest en stelt een plan voor dat je kunt goedkeuren. Verandert niets totdat je dat doet.",
+  "modeReviewDescription": "Beoordeelt het werk en meldt bevindingen. Verandert niets.",
+  "modeOrchestrateDescription": "Delegeert het werk aan subgesprekken en houdt er toezicht op. Zelf kan het geen bestanden bewerken of commando's uitvoeren.",
   "editorTheme": "Editorthema",
   "editorThemeDescription": "Importeer een VS Code-kleurthema zodat de ingebouwde diff en editor bij je IDE passen.",
   "editorThemePasteHint": "Plak de inhoud van een VS Code-kleurthema-JSON-bestand",
@@ -4320,16 +4251,8 @@
   "newMessages": "Nieuw",
   "copyLink": "Link kopiëren",
   "linkCopied": "Link gekopieerd",
-  "@newMessagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "agentResponding": "Agent reageert",
   "agentFinished": "Agent klaar",
-  "harnessConnectProviderForModels": "Verbind een provider om modellen te zien.",
   "providerSignOut": "Afmelden",
   "providerWaitingForDeviceCode": "Wachten tot je de code in je browser bevestigt…",
   "providerDeviceCodeHint": "Controleer of deze code overeenkomt met die in je browser en keur hem dan goed.",
@@ -4368,8 +4291,6 @@
       }
     }
   },
-  "providerLabel": "Provider",
-  "selectProviderToLogin": "Selecteer een provider om in te loggen",
   "providerLoginFailed": "Inloggen mislukt: {error}",
   "providerWaitingForBrowser": "Wachten tot je autoriseert in de browser…",
   "providerPasteCodeHint": "Of plak de code uit je browser",
@@ -4754,404 +4675,9 @@
       }
     }
   },
-  "planStudioTitle": "Planstudio",
-  "@planStudioTitle": {
-    "description": "Plan Studio: planStudioTitle"
-  },
-  "plansTitle": "Plannen",
-  "@plansTitle": {
-    "description": "Plan Studio: plansTitle"
-  },
-  "plansSubtitle": "Actieve plannen, plandocumenten en playbooks",
-  "@plansSubtitle": {
-    "description": "Plan Studio: plansSubtitle"
-  },
-  "plansActiveSection": "Actieve plannen",
-  "@plansActiveSection": {
-    "description": "Plan Studio: plansActiveSection"
-  },
-  "plansDocumentsSection": "Plandocumenten",
-  "@plansDocumentsSection": {
-    "description": "Plan Studio: plansDocumentsSection"
-  },
-  "plansPlaybooksSection": "Playbooks",
-  "@plansPlaybooksSection": {
-    "description": "Plan Studio: plansPlaybooksSection"
-  },
-  "plansNoActive": "Nog geen actieve plannen.",
-  "@plansNoActive": {
-    "description": "Plan Studio: plansNoActive"
-  },
-  "plansNoDocuments": "Nog geen plandocumenten.",
-  "@plansNoDocuments": {
-    "description": "Plan Studio: plansNoDocuments"
-  },
-  "plansNoPlaybooks": "Nog geen playbooks.",
-  "@plansNoPlaybooks": {
-    "description": "Plan Studio: plansNoPlaybooks"
-  },
-  "planNotFound": "Plan niet gevonden.",
-  "@planNotFound": {
-    "description": "Plan Studio: planNotFound"
-  },
-  "planOpenInStudio": "Openen",
-  "@planOpenInStudio": {
-    "description": "Plan Studio: planOpenInStudio"
-  },
-  "planNodeTitle": "Titel",
-  "@planNodeTitle": {
-    "description": "Plan Studio: planNodeTitle"
-  },
-  "planNodeDescription": "Beschrijving",
-  "@planNodeDescription": {
-    "description": "Plan Studio: planNodeDescription"
-  },
-  "planNodeDescriptionHint": "Wat deze stap moet doen…",
-  "@planNodeDescriptionHint": {
-    "description": "Plan Studio: planNodeDescriptionHint"
-  },
-  "planNodeApplyDescription": "Toepassen",
-  "@planNodeApplyDescription": {
-    "description": "Plan Studio: planNodeApplyDescription"
-  },
-  "planNodeRole": "Rol",
-  "@planNodeRole": {
-    "description": "Plan Studio: planNodeRole"
-  },
-  "planNodeDependencies": "Hangt af van",
-  "@planNodeDependencies": {
-    "description": "Plan Studio: planNodeDependencies"
-  },
-  "planNodeDependenciesHint": "Afhankelijkheid toevoegen",
-  "@planNodeDependenciesHint": {
-    "description": "Plan Studio: placeholder on the node dependency picker"
-  },
-  "planNodeDependencyCount": "{count, plural, =1{1 afhankelijkheid} other{{count} afhankelijkheden}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Geen afhankelijkheden, start zodra het plan begint",
-  "@planNodeNoDependencies": {
-    "description": "Plan Studio: hint shown when a node has no dependencies"
-  },
-  "planNodeOutputSchema": "Uitvoerschema (JSON)",
-  "@planNodeOutputSchema": {
-    "description": "Plan Studio: planNodeOutputSchema"
-  },
-  "planNodeEstimate": "Schatting",
-  "@planNodeEstimate": {
-    "description": "Plan Studio: planNodeEstimate"
-  },
-  "planNodeProvenance": "Herkomst",
-  "@planNodeProvenance": {
-    "description": "Plan Studio: planNodeProvenance"
-  },
-  "planNodeAlreadyExecuted": "Al uitgevoerd — bewerken vertakt het plan vanaf hier.",
-  "@planNodeAlreadyExecuted": {
-    "description": "Plan Studio: planNodeAlreadyExecuted"
-  },
-  "planNewNodeTitle": "Nieuwe stap",
-  "@planNewNodeTitle": {
-    "description": "Plan Studio: planNewNodeTitle"
-  },
-  "planEstimateNoHistory": "Nog geen geschiedenis",
-  "@planEstimateNoHistory": {
-    "description": "Plan Studio: planEstimateNoHistory"
-  },
-  "planEstimateBlastUnknown": "Impactstraal: onbekend",
-  "@planEstimateBlastUnknown": {
-    "description": "Plan Studio: planEstimateBlastUnknown"
-  },
-  "planEstimatePartial": "gedeeltelijk",
-  "@planEstimatePartial": {
-    "description": "Plan Studio: planEstimatePartial"
-  },
-  "planEstimateAction": "Schatten",
-  "@planEstimateAction": {
-    "description": "Plan Studio: planEstimateAction"
-  },
-  "planEstimateDuration": "Duur {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Impactstraal: {files} bestanden, {symbols} symbolen",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Plan goedkeuren",
-  "@planApprove": {
-    "description": "Plan Studio: planApprove"
-  },
-  "planApproveSelectedNodes": "Selectie goedkeuren",
-  "@planApproveSelectedNodes": {
-    "description": "Plan Studio: planApproveSelectedNodes"
-  },
   "planReject": "Afwijzen",
   "@planReject": {
     "description": "Plan Studio: planReject"
-  },
-  "planCancel": "Uitvoering annuleren",
-  "@planCancel": {
-    "description": "Plan Studio: planCancel"
-  },
-  "planContinueNode": "Knooppunt hervatten",
-  "@planContinueNode": {
-    "description": "Plan Studio: planContinueNode"
-  },
-  "planTotalNotEstimated": "Nog niet geschat",
-  "@planTotalNotEstimated": {
-    "description": "Plan Studio: planTotalNotEstimated"
-  },
-  "planBudgetExceeded": "boven budget",
-  "@planBudgetExceeded": {
-    "description": "Plan Studio: planBudgetExceeded"
-  },
-  "planBudgetCeiling": "budget ≤ {amount} $",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versies",
-  "@planVersionsTitle": {
-    "description": "Plan Studio: planVersionsTitle"
-  },
-  "planNoRevisions": "Nog geen revisies.",
-  "@planNoRevisions": {
-    "description": "Plan Studio: planNoRevisions"
-  },
-  "planDiffIdentical": "Geen wijzigingen.",
-  "@planDiffIdentical": {
-    "description": "Plan Studio: planDiffIdentical"
-  },
-  "planDiffGoalChanged": "Doel gewijzigd",
-  "@planDiffGoalChanged": {
-    "description": "Plan Studio: planDiffGoalChanged"
-  },
-  "planDiffBudgetChanged": "Budget gewijzigd",
-  "@planDiffBudgetChanged": {
-    "description": "Plan Studio: planDiffBudgetChanged"
-  },
-  "planDiffHeader": "Wijzigingen van v{fromRev} naar v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Toegevoegd {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Verwijderd {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Gewijzigd {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Rand toegevoegd: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Rand verwijderd: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Rol toegevoegd: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Rol verwijderd: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Rol opnieuw toegewezen: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plan opnieuw gepland: je keurde v{approved} goed, nu v{current}. Bekijk de verschillen.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Werkelijke kosten: {amount} $",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Uitvoeren",
-  "@planPlaybookRun": {
-    "description": "Plan Studio: planPlaybookRun"
-  },
-  "planPlaybookDelete": "Playbook verwijderen",
-  "@planPlaybookDelete": {
-    "description": "Plan Studio: planPlaybookDelete"
-  },
-  "planPlaybookProposed": "Plan voorgesteld — keur het goed in Planstudio.",
-  "@planPlaybookProposed": {
-    "description": "Plan Studio: planPlaybookProposed"
-  },
-  "planPlaybookAnchorTicket": "Anker-ticket",
-  "@planPlaybookAnchorTicket": {
-    "description": "Plan Studio: planPlaybookAnchorTicket"
-  },
-  "planPlaybookPickTicket": "Kies een ticket…",
-  "@planPlaybookPickTicket": {
-    "description": "Plan Studio: planPlaybookPickTicket"
-  },
-  "planPlaybookProposeRun": "Plan voorstellen",
-  "@planPlaybookProposeRun": {
-    "description": "Plan Studio: planPlaybookProposeRun"
-  },
-  "planPlaybookRepoHint": "Een repository-id",
-  "@planPlaybookRepoHint": {
-    "description": "Plan Studio: planPlaybookRepoHint"
-  },
-  "planPlaybookAgentHint": "Een agent-id",
-  "@planPlaybookAgentHint": {
-    "description": "Plan Studio: planPlaybookAgentHint"
-  },
-  "planPlaybookRunTitle": "{name} uitvoeren",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parameters",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioFilesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioBlockingAxes": {
-    "placeholders": {
-      "axes": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioBreakingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioChangedRegion": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioAffectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioTransitiveAt": {
-    "placeholders": {
-      "depth": {
-        "type": "int"
-      }
-    }
   },
   "recentLabel": "Recent",
   "cheatSheetTitle": "Sneltoetsen",
@@ -5159,8 +4685,6 @@
   "cheatSheetThisScreen": "Dit scherm",
   "cheatSheetReservedInBrowser": "Gereserveerd door browser",
   "keybindingCheatSheet": "Sneltoetsen",
-  "runPlaybookLabel": "Playbook uitvoeren",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Ongedaan maken",
   "keybindingRedo": "Opnieuw",
   "undone": "Ongedaan gemaakt",
@@ -5428,10 +4952,6 @@
   "@planApproveAndRun": {
     "description": "Button that approves a plan and starts the work"
   },
-  "planStatusDraft": "Concept",
-  "@planStatusDraft": {
-    "description": "Plan status label: being authored"
-  },
   "planStatusProposed": "Plan",
   "@planStatusProposed": {
     "description": "Plan status label: submitted, awaiting review"
@@ -5457,6 +4977,15 @@
       }
     }
   },
+  "planOpen": "Plan openen",
+  "planTabTitle": "Plan",
+  "planRefineTitle": "Plan bijsturen",
+  "planRefineHint": "Wat moet er veranderen?",
+  "planRejectTitle": "Het plan afwijzen",
+  "planRejectReasonHint": "Waarom? (optioneel)",
+  "planStepsHeading": "Stappen",
+  "planClarificationsHeading": "Verduidelijkingen",
+  "planDependsOn": "Hangt af van {steps}",
   "modeDegraded": "Beperkt",
   "modeDegradedTooltip": "De modus {mode} op {adapter} vertrouwt alleen op de sandbox; de eigen bestandstools van de agent worden niet onderschept.",
   "@modeDegradedTooltip": {
@@ -5502,6 +5031,42 @@
   "@artifactsTabLabel": {
     "description": "Side-panel tab listing a conversation's artifacts"
   },
+  "ideTabMemory": "Geheugen",
+  "spaceMemoryEmptyTitle": "Deze ruimte heeft nog geen geheugen",
+  "spaceMemoryEmptyBody": "Elke run in deze ruimte leest zijn geheugen voordat hij start. Schrijf beslissingen, afspraken en waar dingen staan op, en voeg de tickets en documenten toe die ertoe doen.",
+  "spaceMemoryEmptyReadOnly": "Elke run in deze ruimte leest zijn geheugen voordat hij start. Niemand heeft het nog geschreven.",
+  "spaceMemoryWrite": "Geheugen schrijven",
+  "spaceMemoryEdit": "Bewerken",
+  "spaceMemoryEditorHint": "Beslissingen, afspraken, waar dingen staan, open vragen…",
+  "spaceMemoryUpdatedBy": "Bijgewerkt door {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} van 1 teken} other{{count} van {limit} tekens}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 teken over de limiet. Houd het geheugen kort en voeg voor langer materiaal een document toe.} other{{over} tekens over de limiet. Houd het geheugen kort en voeg voor langer materiaal een document toe.}}",
+  "spaceMemoryReadOnly": "Je kunt dit geheugen lezen maar niet wijzigen.",
+  "spaceMemoryConflictTitle": "Het geheugen is gewijzigd terwijl je bewerkte",
+  "spaceMemoryConflictBody": "Vergelijk de opgeslagen versie met je concept en laad daarna de opgeslagen versie of sla je concept erover op.",
+  "spaceMemoryConflictLatest": "Opgeslagen versie",
+  "spaceMemoryConflictDraft": "Je concept",
+  "spaceMemoryConflictReload": "Opgeslagen versie laden",
+  "spaceMemoryConflictOverwrite": "Mijn concept erover opslaan",
+  "spaceMemoryAttachmentsTitle": "Bijgevoegd",
+  "spaceMemoryAttachmentsCount": "{count} van {limit}",
+  "spaceMemoryAttachmentsEmpty": "Voeg de tickets en documenten toe die elke run in deze ruimte moet kennen.",
+  "spaceMemoryAttach": "Bijvoegen",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Het geheugen bevat maximaal 1 bijlage. Verwijder die om een andere toe te voegen.} other{Het geheugen bevat maximaal {limit} bijlagen. Verwijder er één om een andere toe te voegen.}}",
+  "spaceMemoryAttachmentNotReadable": "Niet leesbaar voor jou",
+  "spaceMemoryAttachmentMissing": "Verwijderd of in de prullenbak",
+  "spaceMemoryKindTicket": "Ticket",
+  "spaceMemoryKindDocument": "Document",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Bijvoegen aan het ruimtegeheugen",
+  "spaceMemoryPickerSearch": "Tickets en documenten zoeken",
+  "spaceMemoryPickerTickets": "Tickets",
+  "spaceMemoryPickerDocuments": "Documenten",
+  "spaceMemoryPickerNoMatches": "Niets gevonden",
+  "spaceMemoryPickerAttached": "Bijgevoegd",
+  "spaceMemoryRefusalConflict": "Het geheugen is gewijzigd sinds je het opende. Laad de opgeslagen versie en probeer het opnieuw.",
+  "spaceMemoryRefusalTooLong": "Het geheugen is te lang. Houd het kort en voeg voor langer materiaal een document toe.",
+  "spaceMemoryRefusalAttachmentsFull": "Het geheugen bevat al zoveel bijlagen als het kan. Verwijder er eerst één.",
   "artifactsEmptyTitle": "Nog geen artefacten",
   "@artifactsEmptyTitle": {
     "description": "Empty state title for the artifacts panel"
@@ -5719,7 +5284,6 @@
   "obsRangeLast30d": "Laatste 30 dagen",
   "obsRangeAll": "Alles",
   "obsAddFilter": "Filter toevoegen",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Model",
   "obsFilterStatus": "Status",
   "obsFilterRole": "Rol",
@@ -5743,15 +5307,11 @@
   "obsLegendRuns": "Runs",
   "obsLegendErrors": "Fouten",
   "obsAgentsTitle": "Agents",
-  "obsShowAllAgents": "Alle {count} agents tonen",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Minder tonen",
+  "obsShowFewerConversations": "Minder tonen",
+  "obsConversationsTitle": "Gesprekken",
+  "obsShowAllConversations": "{count, plural, =1{Toon 1 gesprek} other{Toon alle {count} gesprekken}}",
+  "obsColConversation": "Gesprek",
+  "obsFilterConversation": "Gesprek",
   "obsRunsTitle": "Runs",
   "obsNoRunsInRange": "Geen runs in deze periode",
   "obsColTime": "Tijd",
@@ -5769,7 +5329,6 @@
   "obsStatusRunning": "Actief",
   "obsStatusCompleted": "Voltooid",
   "obsStatusError": "Fout",
-  "obsRosterLoadError": "De agentlijst kon niet worden geladen.",
   "obsRosterEmpty": "Nog geen agents",
   "obsRosterEmptyDescription": "Start een agent en deze verschijnt hier live — status, huidig hulpmiddel, tokens, kosten.",
   "obsKillAgent": "Agent stoppen",
@@ -5778,21 +5337,7 @@
   "obsCostByRoleSubtitle": "Waar deze werkruimte aan besteedt, per agentrol",
   "obsRoleMain": "Hoofdagent",
   "obsRoleSubagents": "Subagents",
-  "obsRoleAdvisor": "Adviseur",
-  "obsRoleCaption": "Hoofdagent: {main} · subagents: {sub} · adviseur: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Hoofd: {main} · subagents: {sub}",
   "obsTotal": "Totaal",
   "obsTokenModelTitle": "Tokenmodel (5 assen)",
   "obsTokenModelSubtitle": "Alle tokens die deze werkruimte heeft besteed, per as",
@@ -5811,13 +5356,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@obsTokensSuffix": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
       }
     }
   },
@@ -5963,8 +5501,6 @@
     }
   },
   "obsAgentStatusIdle": "Inactief",
-  "obsAgentStatusParked": "Geparkeerd",
-  "obsAgentStatusAborted": "Afgebroken",
   "obsAgentKindSub": "Subagent",
   "noChecksOnCommit": "Er zijn geen checks uitgevoerd op deze commit.",
   "@noChecksOnCommit": {
@@ -6005,14 +5541,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@checksFailingBadge": {
-    "description": "Badge counting failing checks",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -6578,6 +6106,7 @@
   "askAiReviewAtLevel": "Reviewen op een ander niveau",
   "reviewFindingResolve": "Opgelost",
   "reviewFindingResolveHint": "Markeer deze bevinding als opgelost. Ze telt niet langer mee in de review.",
+  "reviewConfirmerLabel": "Reviewer {number}",
   "reviewFindingDismiss": "Verwerpen",
   "reviewFindingDismissHint": "Geen echt probleem. Reviewers melden dit patroon voortaan niet meer.",
   "reviewFindingReopen": "Heropenen",
@@ -6604,6 +6133,27 @@
   "reviewAiAgentPrompt": "Prompt voor AI-agents",
   "reviewCopyAiPrompt": "Prompt kopiëren",
   "settingsWorkspaceAdminOnly": "Alleen beheerders van de werkruimte kunnen dit wijzigen.",
+  "settingsModelsTitle": "Modellen",
+  "settingsModelsDescription": "Het model en de inspanning die een run krijgt als niets anders is opgegeven, en het model dat korte taken gebruiken.",
+  "settingsModelsDefaultTitle": "Standaardmodel",
+  "settingsModelsDefaultDescription": "Gesprekken, pipeline-nodes en schema’s die geen model noemen, draaien hiermee. Een gesprek kan het op elk moment wijzigen.",
+  "settingsModelsDefaultUnset": "Niet ingesteld",
+  "settingsModelsDefaultMissing": "Zonder standaard wordt een run die geen model noemt geweigerd totdat iemand er een kiest.",
+  "settingsModelsSmallTaskTitle": "Model voor korte taken",
+  "settingsModelsSmallTaskDescription": "Titels, samenvattingen en andere korte taken gebruiken dit model. Automatisch kiest een snel model van de provider van het standaardmodel.",
+  "settingsModelsSmallTaskAutomatic": "Automatisch",
+  "workspaceBudgetTitle": "Maandbudget",
+  "workspaceBudgetDescription": "Het meeste dat de runs van deze werkruimte in één kalendermaand mogen kosten, gerekend in UTC.",
+  "workspaceBudgetSpentOf": "{spent} uitgegeven van {limit} deze maand ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} uitgegeven deze maand. Er is geen limiet ingesteld.",
+  "workspaceBudgetLimitLabel": "Maandlimiet",
+  "workspaceBudgetLimitInvalid": "Voer een bedrag boven nul in, tot {max}.",
+  "workspaceBudgetSave": "Limiet opslaan",
+  "workspaceBudgetRemove": "Limiet verwijderen",
+  "workspaceBudgetHardStopTitle": "Runs zonder toezicht vasthouden bij de limiet",
+  "workspaceBudgetHardStopDescription": "Zodra de uitgaven van deze maand de limiet bereiken, wachten runs die starten zonder dat iemand typt (schema's, doelen, antwoorden op pull requests, rapporten van subgesprekken) tot 7 dagen op een hogere limiet of de volgende maand, en kunnen agents geen subgesprekken starten. Runs die al lopen, maken af, en een bericht dat een persoon verstuurt, start nog steeds een run. Als dit uit staat, legt het bereiken van de limiet alleen een waarschuwing vast.",
+  "workspaceBudgetBlockedTitle": "De maandlimiet is bereikt",
+  "workspaceBudgetBlockedBody": "Runs die niemand zelf start, wachten en agents kunnen geen subgesprekken starten. Verhoog of verwijder de limiet om ze vrij te geven, of wacht tot de volgende maand.",
   "chatMyAccountsTitle": "Gekoppelde chataccounts",
   "settingsServerSso": "Single sign-on",
   "settingsServerSsoDescription": "SAML- en OpenID Connect-login met gebruikersvoorziening",
@@ -6708,20 +6258,23 @@
   "settingsAudio": "Audio",
   "settingsAudioDescription": "Microfoon, dicteren, vergaderingsdetectie en klanklandschap-uitvoer.",
   "audioDevicesSection": "Audioapparaten",
+  "inputProfileSection": "Invoerprofiel",
+  "inputProfileVoiceIsolation": "Stemisolatie",
+  "inputProfileVoiceIsolationHint": "Je stem vooraan. Muziek, video en ander geluid om je heen worden zachter gezet voordat dicteren en vergaderingen worden getranscribeerd.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "De microfoon zoals hij is, zonder bewerking. Voor een rustige kamer of een microfoon die zijn geluid al zelf opschoont.",
+  "inputProfileCustom": "Aangepast",
+  "inputProfileCustomHint": "Kies zelf de bewerking.",
+  "inputProfileEchoCancellation": "Echo-annulering",
+  "inputProfileEchoCancellationHint": "Haalt wat deze computer afspeelt uit de microfoon, zodat een video of gesprek niet als jouw tekst wordt opgeschreven.",
+  "inputProfileNoiseSuppression": "Ruisonderdrukking",
+  "inputProfileNoiseSuppressionHint": "Dempt geluid dat niet je stem is, voordat het wordt getranscribeerd.",
   "voiceInputBehaviorSection": "Dicteren en vergaderingen",
   "audioOutputDeviceTitle": "Uitvoerapparaat",
   "audioOutputDefaultHint": "Al het geluid van de app klinkt via de standaarduitvoer van het systeem.",
   "audioOutputGone": "Het gekozen uitvoerapparaat is niet meer verbonden — tot je een ander kiest, klinkt alles via de standaarduitvoer van het systeem.",
   "reviewHubIntroBody": "Agents analyseren de diff, brengen de wijzigingsgebieden in kaart en komen tot een consensusoordeel.",
   "reviewHubAlreadyRunning": "Er is al een review bezig voor deze pull request",
-  "@reviewHubCiTouchesFile": {
-    "description": "A CI frame correlated to a changed file",
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
   "reviewHubDeltaSummary": "Sinds de vorige review: {resolved} opgelost · {added} nieuw · {open} nog open",
   "@reviewHubDeltaSummary": {
     "description": "Strip: what moved since the previous review pass",
@@ -6773,27 +6326,14 @@
       }
     }
   },
-  "@reviewHubStatsSummary": {
-    "description": "Review effectiveness counters",
-    "placeholders": {
-      "made": {
-        "type": "int"
-      },
-      "addressed": {
-        "type": "int"
-      }
-    }
-  },
   "webConnectStayConnected": "Verbonden blijven op dit apparaat",
   "webConnectStayConnectedDetail": "Verbonden blijven op dit apparaat (bewaart je sleutel in deze browser)",
   "failedToCreateWorkspace": "Werkruimte maken is mislukt: {error}",
   "committedRelative": "vastgelegd {relative}",
-  "selectAgents": "Agents selecteren",
   "newConversation": "Nieuw gesprek",
   "untitledConversation": "Gesprek zonder titel",
   "conversationTitleOptionalHint": "Optioneel — laat leeg en het titelmodel geeft automatisch een naam",
   "contentSynthesizerUnavailable": "De Content synthesizer-agent ontbreekt of heeft geen werkende runner",
-  "conversationNeedsAgent": "Noem een agent met @ om dit gesprek te starten",
   "conversationTitleGenerate": "Genereren",
   "conversationTitleNoMessages": "Stuur eerst een bericht. De titel wordt daaruit gegenereerd.",
   "conversationTitleGenerateFailed": "Kan geen titel genereren. Probeer het opnieuw.",
@@ -6832,7 +6372,7 @@
   "contextSegmentToolDefinitions": "Tooldefinities",
   "contextSegmentMcpTools": "MCP & dynamische tools",
   "contextSegmentDeferredTools": "Tools die op aanvraag laden",
-  "contextSegmentSubagents": "Subagentdefinities",
+  "contextSegmentSubagents": "Subgesprekken",
   "contextSegmentMemory": "Geheugen",
   "contextSegmentConversation": "Gesprek",
   "contextSegmentRunner": "Runner-prompt, tools en werk in de beurt",
@@ -7058,18 +6598,11 @@
   "accountPoolMoveUp": "Omhoog",
   "accountPoolMoveDown": "Omlaag",
   "accountPoolUsingAll": "Nog niets gekoppeld — alle accounts worden gebruikt, in deze volgorde.",
-  "accountPoolInheriting": "Neemt de accounts van de werkruimte over.",
-  "accountPoolResetToWorkspace": "Terug naar de accounts van de werkruimte",
   "accountPoolCoolingOff": "geen quotum tot {when}",
   "accountPoolSignedOut": "afgemeld",
   "accountPoolExpired": "aanmelding verlopen",
   "accountPoolLoadFailed": "Kan de rotatie niet laden: {error}",
   "providerSignedInAccount": "aangemeld account",
-  "agentAccountsTab": "Accounts",
-  "agentClaudeAccountsNoticeTitle": "Meerdere Claude Code-accounts",
-  "agentClaudeAccountsNoticeBody": "Deze runner meldt zich aan met een van de {count} Claude Code-accounts op deze host. Kies welke, of wissel ertussen, op het tabblad Accounts.",
-  "agentAccountsDescription": "Welke accounts de runs van deze agent gebruiken. Elk blok neemt eerst de keuze van de werkruimte over.",
-  "agentAccountsNothingToRotate": "Niets om te rouleren — koppel eerst een tweede account of sleutel.",
   "failedToPostReply": "Kon de reactie niet plaatsen: {error}",
   "failedToPostComment": "Kon de opmerking niet plaatsen: {error}",
   "commentOnLine": "Regel {line}",
@@ -7291,16 +6824,6 @@
   "@editSpaceReposWarning": {
     "description": "Caption in the repository dialog warning that a removed repository loses its folder from the space"
   },
-  "agentSectionIdentity": "Identiteit",
-  "agentSectionRuntime": "Uitvoering",
-  "agentSectionGuardrails": "Beveiligingen",
-  "orgChartReportCount": "{count, plural, =1{1 medewerker} other{{count} medewerkers}}",
-  "teamsFilterHint": "Teams filteren…",
-  "teamsSummaryWithLeader": "Met leider",
-  "teamCountLabel": "{count, plural, =0{Geen teams} =1{1 team} other{{count} teams}}",
-  "agentDeleteLongDescription": "Het verwijderen van {name} wist het profiel, de skill-koppelingen en de uitvoeringsgeschiedenis. Dit kan niet ongedaan worden gemaakt.",
-  "resetToDefault": "Standaard herstellen",
-  "newAgent": "Nieuwe agent",
   "newSkill": "Nieuwe skill",
   "newItemAction": "Nieuw",
   "zoomIn": "Inzoomen",
@@ -7375,8 +6898,6 @@
   "conversationTreeSwitched": "Gaat nu verder vanaf dat bericht",
   "exportSaved": "Opgeslagen in {path}",
   "exportFailed": "Kon de export niet schrijven",
-  "contextCommandNoAgent": "Geen agent in dit gesprek, dus er is geen contextvenster om te openen",
-  "contextCommandNoSuchAgent": "Geen agent met de naam ‘{name}’ in dit gesprek. Probeer: {names}",
   "dumpCopied": "Transcript naar het klembord gekopieerd",
   "messageQueueHint": "Blijf typen om vervolgaanpassingen in de wachtrij te zetten",
   "steerNow": "Sturen",
@@ -7551,46 +7072,7 @@
   "credentialGateAccountsRemovedHint": "Koppel een ander account in de accountinstellingen van deze agent of de workspace, of maak de lijst leeg om het standaardaccount te gebruiken. De run gaat vanzelf verder.",
   "accountPoolAllRemoved": "Alle accounts in deze lijst zijn van de server verwijderd. Koppel een ander account of maak de lijst leeg.",
   "accountPoolClear": "Lijst leegmaken",
-  "selectModel": "Model selecteren",
-  "allModels": "Alle modellen",
   "noModelsMatchSearch": "Geen modellen komen overeen met je zoekopdracht",
-  "useCustomModelId": "“{id}” gebruiken",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Gratis",
-  "modelOutputTokens": "{tokens} uitvoer",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} invoer / {output} uitvoer per 1M tokens",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Reasoning-inspanning: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Ondersteunt reasoning-inspanning",
   "profileTeamMembers": "Leden: {count}",
   "noPrsByTeamInWorkspace": "Geen pull requests van {team} in deze werkruimte",
   "profilePrStateFilterLabel": "Pull requests filteren op status",
@@ -7873,9 +7355,9 @@
   "claudeSignInClosesItself": "Dit venster sluit zelf zodra het aanmelden is voltooid.",
   "claudeSignInClosesItselfAll": "Dit venster sluit zelf zodra alle accounts zijn aangemeld.",
   "transcriptClaudeSignInExpiredTitle": "Aanmelding bij Claude Code verlopen",
-  "transcriptClaudeSignInExpiredBody": "De run is gestopt omdat het account zich niet meer authenticeert. Meld je opnieuw aan en probeer de beurt dan opnieuw.",
+  "transcriptClaudeSignInExpiredBody": "De run is gestopt omdat er geen Claude Code-account is aangemeld, of de aanmelding werkt niet meer. Meld je aan onder Instellingen → Server → Modelaanbieders en probeer de beurt dan opnieuw.",
   "transcriptSignInExpiredTitle": "Aanmelding bij provider verlopen",
-  "transcriptSignInExpiredBody": "De run is gestopt omdat de inloggegevens van de provider niet meer werken. Verbind hem opnieuw via Instellingen → Providers en probeer de beurt dan opnieuw.",
+  "transcriptSignInExpiredBody": "De run is gestopt omdat de inloggegevens van de provider niet meer werken. Maak ze opnieuw verbinding via Instellingen → Server → Modelaanbieders en probeer de beurt dan opnieuw.",
   "helpMenuLabel": "Help",
   "helpWhatsNew": "Wat is er nieuw",
   "helpReportProblem": "Een probleem melden",
@@ -8279,6 +7761,9 @@
   "connectRotateKeyDone": "Sleutel vervangen. Iedereen die via Connect was ingelogd, moet opnieuw inloggen.",
   "connectCliLabel": "Vanuit een terminal",
   "onboardingStepSignIn": "Inloggen",
+  "onboardingStepTickets": "Tickets",
+  "onboardingTicketsTitle": "Waar worden je tickets bijgehouden?",
+  "onboardingTicketsSubtitle": "Houd tickets bij in Control Center, of werk aan de tickets die je team al in Linear heeft. Met Linear log je in, zodat wat je daar doet namens jou wordt gedaan. Je kunt dit later wijzigen in Instellingen → Werkruimte → Integraties.",
   "onboardingConnectTitle": "Kies hoe mensen inloggen",
   "onboardingConnectSubtitle": "Control Center werkt met GitHub, Google Agenda, Linear, Slack en GIF-zoeken via apps die bij elke provider zijn geregistreerd. Kies wiens apps deze server gebruikt. Je kunt dit later wijzigen onder Instellingen → Server → Single sign-on.",
   "onboardingConnectOwnNext": "Maak nu een GitHub-app voor deze server, of voeg je apps later toe onder Instellingen → Server → Single sign-on.",
@@ -8536,6 +8021,9 @@
   "onboardingStepYou": "Jij",
   "onboardingYouTitle": "Kies je gebruikersnaam",
   "onboardingYouSubtitle": "Je gebruikersnaam is hoe mensen je noemen en hoe je werk wordt gelabeld. Je kunt hem en je weergavenaam later wijzigen via Instellingen → Jij → Profiel.",
+  "onboardingWorkspaceSubtitle": "Geef je eerste werkruimte een naam: een project, een team of een initiatief. Je kunt nu een logo toevoegen en later repository's koppelen in Instellingen → Werkruimte → Repository's.",
+  "onboardingSandboxSubtitle": "Agents draaien in een sandbox, zodat ze de rest van je computer niet kunnen aanraken. Je kunt dit nu overslaan en later inschakelen in Instellingen → Server → Sandbox.",
+  "onboardingVoiceSubtitle": "Kies een spraakmodel en installeer het om berichten in het invoerveld te dicteren. Parakeet TDT v3, het aanbevolen model, is snel en meertalig, en het draait op je server. Je kunt dit overslaan en later inschakelen in Instellingen → Server → Spraak- en vergadermodellen.",
   "signInErrorAccountAlreadyBound": "Dit {provider}-account is al gekoppeld aan een andere persoon op deze server. Log in met een ander {provider}-account.",
   "forgeTokenExpiresOn": "Token verloopt op {date}",
   "forgeTokenExpiredOn": "Token verlopen op {date}. Plak een nieuwe om door te kunnen gaan.",
@@ -8797,6 +8285,11 @@
   "mcpServerUrlInvalid": "Voer een http- of https-URL in zonder gebruikersnaam, wachtwoord of #fragment.",
   "mcpServerEnvLabel": "Omgevingsvariabelen",
   "mcpServerHeadersLabel": "Headers",
+  "mcpServerOauthClientTitle": "OAuth-client",
+  "mcpServerOauthClientDescription": "Alleen voor een server die alleen clients aanmeldt die er vooraf bij zijn geregistreerd. Laat leeg en Control Center registreert zichzelf.",
+  "mcpServerOauthClientSecretStored": "Er is een geheim opgeslagen. Voer een nieuw geheim in om het te vervangen.",
+  "mcpServerOauthClientInvalid": "Voer een client-id zonder spaties in. Een client-secret vereist een client-id.",
+  "mcpServerRegistrationRefused": "Deze server meldt alleen clients aan die er vooraf bij zijn geregistreerd. Bewerk de server en voer een OAuth-client-id in.",
   "mcpServerSecretsDescription": "Waarden worden als geheim opgeslagen en nooit opnieuw getoond.",
   "mcpServerHeadersExample": "Bijvoorbeeld een Authorization-header met een bearertoken.",
   "mcpServerEnvAdd": "Variabele toevoegen",
@@ -8875,6 +8368,56 @@
   "codeModeRefusedLimitUnknown": "De server kent een van deze limieten niet.",
   "codeModeRefusedLimitOutOfRange": "Een van deze limieten valt buiten wat de server toestaat.",
   "codeModeRefusedUnknownSetting": "De server herkende die instelling niet.",
+  "runsPageTitle": "Runs",
+  "runsPageSubtitle": "Elke agentrun in deze werkruimte, nieuwste eerst: waarop hij draaide, hoe hij eindigde en zijn logs.",
+  "runsFilterSpace": "Ruimte",
+  "runsFilterConversation": "Gesprek",
+  "runsFilterRole": "Rol",
+  "runsFilterChildrenOf": "Subgesprekken van {title}",
+  "runsFilterModel": "Model",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Hoe het eindigde",
+  "runsFilterAll": "Alle",
+  "runsFilterClear": "Filters wissen",
+  "runsEmpty": "Geen runs gevonden",
+  "runsEmptyDescription": "Runs verschijnen hier zodra een agent aan het werk gaat.",
+  "runsLoadOlder": "Oudere runs laden",
+  "runsAllLoaded": "Geen oudere runs",
+  "runsLoadOlderFailed": "Oudere runs konden niet worden geladen: {reason}",
+  "runsRowLabel": "Run in {conversation}, {status}, gestart {started}",
+  "runsDurationRunning": "Bezig",
+  "runEndCompleted": "Voltooid",
+  "runEndError": "Mislukt",
+  "runEndStoppedByUser": "Gestopt door een persoon",
+  "runEndBudget": "Budget bereikt",
+  "runEndSilence": "Zonder reactie",
+  "runEndUsageLimit": "Gebruikslimiet",
+  "runEndServerStopped": "Server gestopt",
+  "runEndArchived": "Gestopt: het gesprek is gearchiveerd",
+  "runDetailBack": "Alle runs",
+  "runDetailNotFound": "Deze run is niet beschikbaar",
+  "runDetailStarted": "Gestart",
+  "runDetailEnded": "Beëindigd",
+  "runDetailDuration": "Duur",
+  "runDetailModel": "Model",
+  "runDetailEndReason": "Hoe het eindigde",
+  "runDetailConversation": "Gesprek",
+  "runDetailOpenConversation": "Gesprek openen",
+  "runDetailError": "Fout",
+  "runDetailSummary": "Samenvatting",
+  "runDetailParent": "Gestart door",
+  "runDetailChildren": "Runs die hij heeft gestart",
+  "runDetailTranscript": "Transcript",
+  "runDetailRawLog": "Ruwe log",
+  "runDetailLogPath": "Logbestand",
+  "runDetailCopyLogPath": "Logpad kopiëren",
+  "runDetailNoLog": "Deze run schreef geen log",
+  "runDetailLogTrimmed": "Oudere regels zijn door de server ingekort",
+  "runDetailLogFailed": "De log kon niet worden gelezen",
+  "runDetailRecord": "Run",
+  "agentsPanelViewLogs": "Logs bekijken",
+  "observabilityRunsButton": "Runs",
+  "paletteRuns": "Agentruns",
   "codeExecutionsTitle": "Codeuitvoeringen",
   "codeExecutionsSubtitle": "Scripts die agents in deze werkruimte hebben uitgevoerd, met alle toolaanroepen die ze deden.",
   "codeExecutionsEmpty": "Hier zijn nog geen scripts uitgevoerd.",
@@ -8884,7 +8427,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 resultaat} other{{count} resultaten}}",
   "codeExecutionsScopeRun": "Scripts uit één run",
   "codeExecutionsScopeConversation": "Scripts uit één gesprek",
-  "codeExecutionsScopeAgent": "Scripts van één agent",
   "codeExecutionsShowAll": "Alles tonen",
   "codeExecutionUntitled": "Script zonder titel",
   "codeExecutionRecord": "Opname",
@@ -8895,7 +8437,6 @@
   "codeExecutionFactStarted": "Gestart",
   "codeExecutionFactDuration": "Duurde",
   "codeExecutionFactCalls": "Toolaanroepen",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Uitgevoerd via",
   "codeExecutionSurfaceHarness": "Ingebouwde agent",
   "codeExecutionSurfaceMcp": "Externe agent",
@@ -8903,7 +8444,6 @@
   "codeExecutionFactMemory": "Piekgeheugen",
   "codeExecutionOpenConversation": "Gesprek openen",
   "codeExecutionRunScripts": "Scripts in deze run",
-  "codeExecutionAgentScripts": "Scripts van deze agent",
   "codeExecutionScript": "Script",
   "codeExecutionConsole": "Console",
   "codeExecutionOutputTruncated": "De uitvoer is ingekort zodat hij past in wat wordt bewaard.",
@@ -8962,11 +8502,11 @@
   "wakeOriginGoalReview": "Doel-review",
   "wakeOriginSchedule": "Schema",
   "wakeOriginWatch": "Bewaking",
-  "wakeOriginReplyFrom": "Antwoord van {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Antwoord van het bovenliggende gesprek} other{Antwoord van {agent}}}",
   "wakeOriginReply": "Antwoord",
-  "wakeOriginMessageFrom": "Bericht van {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Bericht van het bovenliggende gesprek} other{Bericht van {agent}}}",
   "wakeOriginMessage": "Bericht",
-  "wakeOriginWorkFinishedBy": "Werk afgerond door {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Afgerond werk van het bovenliggende gesprek} other{Werk afgerond door {agent}}}",
   "wakeOriginWorkFinished": "Werk afgerond",
   "wakeOriginLimitReset": "Limiet gereset",
   "wakeOriginRecovery": "Herstel",
@@ -8975,9 +8515,9 @@
   "wakeOriginImprovementReview": "Review van verbeteringen",
   "wakeKindStopped": "Vastgehouden omdat een persoon de run heeft gestopt.",
   "wakeKindAttempts": "De aflevering is drie keer mislukt.",
-  "wakeKindAgentDeleted": "De agent bestaat niet meer.",
-  "wakeKindAgentNotDispatchable": "De agent is gepensioneerd.",
-  "wakeKindAgentPaused": "De agent is gepauzeerd.",
+  "wakeKindAgentDeleted": "Het gesprek bestaat niet meer.",
+  "wakeKindAgentNotDispatchable": "Het subgesprek is gesloten.",
+  "wakeKindConversationArchived": "Het gesprek is gearchiveerd.",
   "wakeKindPersonRemoved": "De persoon voor wie dit handelt, heeft de werkruimte verlaten.",
   "wakeKindBudgetBlocked": "Een budget blokkeert een run.",
   "wakeKindTakeOver": "Een persoon heeft de worktree overgenomen.",
@@ -8992,7 +8532,7 @@
   "wakeKindServerStopped": "Een herstart van de server heeft de run gestopt.",
   "wakeKindServerRestarted": "De server is herstart tijdens de run van een persoon.",
   "wakeKindGuardFailed": "Een controle vóór de aflevering is mislukt.",
-  "wakeKindLimit": "Wacht op de gebruikslimiet van de provider.",
+  "wakeKindLimit": "Wacht tot de gebruikslimiet van de provider is gereset.",
   "wakeKindLimitRunLive": "Wacht tot de run bij de gebruikslimiet is afgelopen.",
   "wakeKindWakeMissed": "Gemist terwijl de server uit stond.",
   "wakeKindPipelineRunEnded": "De pipeline-run is beëindigd.",
@@ -9028,14 +8568,13 @@
   "heldSteeringResume": "Vastgehouden berichten verzenden",
   "heldSteeringDelete": "Vastgehouden bericht verwijderen",
   "heldSteeringReleased": "{count, plural, =0{Er was niets vastgehouden.} =1{1 vastgehouden bericht verzonden.} other{{count} vastgehouden berichten verzonden.}}",
-  "workAgentUnknown": "een agent",
-  "workFeedWoke": "{count, plural, =1{{agent} gewekt} other{{agent} gewekt voor {count} wachtende items}}",
-  "workFeedWakeSkipped": "Een wekbeurt voor {agent} is niet afgeleverd.",
-  "workFeedWakeMissed": "Een wekbeurt voor {agent} is gemist terwijl de server uit stond.",
-  "workFeedScheduleCreated": "Schema ingesteld voor {agent}.",
-  "workFeedScheduleEnded": "Het schema voor {agent} is beëindigd.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Checker gewekt} unnamed{De agent van dit gesprek gewekt} other{{agent} gewekt}}} other{{who, select, checker{Checker gewekt voor {count} wachtende items} unnamed{De agent van dit gesprek gewekt voor {count} wachtende items} other{{agent} gewekt voor {count} wachtende items}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Een wekbeurt voor de checker is niet afgeleverd.} unnamed{Een wekbeurt voor de agent van dit gesprek is niet afgeleverd.} other{Een wekbeurt voor {agent} is niet afgeleverd.}}",
+  "workFeedWakeMissed": "{who, select, checker{Een wekbeurt voor de checker is gemist terwijl de server uit stond.} unnamed{Een wekbeurt voor de agent van dit gesprek is gemist terwijl de server uit stond.} other{Een wekbeurt voor {agent} is gemist terwijl de server uit stond.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Schema ingesteld voor de agent van dit gesprek.} other{Schema ingesteld voor {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Het schema voor de agent van dit gesprek is beëindigd.} other{Het schema voor {agent} is beëindigd.}}",
   "workFeedOpenSchedule": "Schema openen",
-  "workFeedNoteFromAgent": "{agent} liet deze notitie voor zichzelf achter, in eigen woorden:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{De agent van dit gesprek liet deze notitie voor zichzelf achter, in eigen woorden:} other{{agent} liet deze notitie voor zichzelf achter, in eigen woorden:}}",
   "workFeedNoteFromPerson": "Een herinnering die een persoon heeft ingesteld:",
   "workFeedLimitParkHeld": "Gepauzeerd bij de gebruikslimiet van {provider}. De limiet wordt gereset om {time}.",
   "workFeedLimitParkPending": "Gepauzeerd bij de gebruikslimiet van {provider}. Wordt om {time} vanzelf hervat.",
@@ -9043,7 +8582,7 @@
   "workFeedLimitParkGone": "Wacht niet langer op de gebruikslimiet van {provider}.",
   "workFeedLimitParkResume": "Hervatten",
   "workFeedLimitParkCancel": "Annuleren",
-  "workFeedStillInFlight": "Status die na compactie aan {agent} is overgedragen",
+  "workFeedStillInFlight": "{who, select, unnamed{Status die na compactie aan de agent van dit gesprek is overgedragen} other{Status die na compactie aan {agent} is overgedragen}}",
   "workFeedShowDetails": "Details tonen",
   "workFeedHideDetails": "Details verbergen",
   "workFeedCommandRefused": "De opdracht is geweigerd.",
@@ -9078,9 +8617,6 @@
   "goalRefusalNotYours": "Alleen de persoon die dit doel is gestart, kan dat doen.",
   "goalRefusalNotPaused": "Pauzeer eerst het doel.",
   "goalRefusalContractInvalid": "Het contract van het doel kan niet worden gelezen.",
-  "goalRefusalCheckerUnknown": "Er heeft geen agent die naam.",
-  "goalRefusalCheckerAmbiguous": "Meer dan één agent heeft die naam. Gebruik het id van de agent.",
-  "goalRefusalCheckerIsGoalAgent": "De checker moet een andere agent zijn dan de agent die het werk doet.",
   "goalRefusalCommandInvalid": "Deze /goal-opdracht kan niet worden gelezen.",
   "goalCardWorking": "Bezig · segment {segment}",
   "goalCardWaiting": "Wacht op de volgende wekbeurt",
@@ -9132,22 +8668,6 @@
   "goalHoldDetailClaimPending": "De claim dat het klaar is, wacht op een controle.",
   "goalHoldDetailLimitParks": "Het liep te vaak tegen gebruikslimieten aan. Bekijk het en hervat daarna.",
   "goalHoldDetailInput": "Wacht op een antwoord in het gesprek.",
-  "peerAsksSection": "Vragen",
-  "peerAskTo": "Aan {agent}",
-  "peerAskKindAsk": "Vraag",
-  "peerAskKindConsult": "Overleg",
-  "peerAskKindReview": "Review",
-  "peerAskStatusPending": "Wacht",
-  "peerAskStatusAnswered": "Beantwoord",
-  "peerAskStatusFailed": "Mislukt",
-  "peerAskStatusExpired": "Verlopen",
-  "peerAskStatusCancelled": "Geannuleerd",
-  "peerAskAsked": "Gevraagd {time}",
-  "peerAskExpires": "Vervalt {time}",
-  "peerAskPromised": "Beloofde een antwoord",
-  "peerAskBackground": "Op de achtergrond",
-  "peerAskCancel": "Vraag annuleren",
-  "peerAskAlreadySettled": "Deze vraag is al afgehandeld.",
   "slashHintGoal": "Werk aan een doel tot het klaar is. Vlaggen: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Herhaal een taak met vaste intervallen of in het tempo van de agent",
   "slashHintSchedule": "Voer een taak later uit: over 2u, om 09:00 of op een cron",
@@ -9175,10 +8695,8 @@
   "improvementRefusalAdminRequired": "Alleen een beheerder van de werkruimte kan over dit voorstel beslissen.",
   "improvementKindMemoryFact": "Geheugenfeit",
   "improvementKindPolicy": "Beleidsregel",
-  "improvementKindAgentNote": "Agentnotitie",
   "improvementKindSkillEdit": "Skillwijziging",
   "improvementKindSkillNew": "Nieuwe skill",
-  "improvementScopeAgent": "Deze agent",
   "improvementScopeRepository": "Deze repository",
   "improvementScopeWorkspace": "De hele werkruimte",
   "improvementStatusProposed": "Voorgesteld",
@@ -9234,7 +8752,6 @@
   "goalContractStopWhen": "Stoppen en vragen wanneer",
   "goalContractStopWhenHint": "Een migratie zou gegevens verwijderen",
   "goalContractEditTitle": "Bewerk wat klaar betekent",
-  "goalCheckerTitle": "Wie controleert dit doel",
   "goalCheckerLabel": "Checker",
   "goalCheckerNone": "Geen aparte checker",
   "goalCheckerNoneWeaker": "Zonder aparte checker beoordeelt de agent zijn eigen werk, en dat vangt minder.",
@@ -9296,6 +8813,7 @@
   "scheduleOwnedBy": "Eigenaar: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 run} other{{runs} runs}}, {skips, plural, =0{geen overslagen} =1{1 overslag} other{{skips} overslagen}}",
   "scheduleExpires": "Eindigt {time}",
+  "scheduleHeldSince": "Vastgehouden sinds {time}: het gesprek is gestopt. Een bericht daar, of het hervatten van de vastgehouden wekbeurten, laat het weer draaien.",
   "scheduleNextFires": "Volgende: {times}",
   "schedulesTitle": "Schema's",
   "schedulesSubtitle": "Schema's, lussen en bewakingen die agents wekken.",
@@ -9319,8 +8837,6 @@
   "scheduleSpaceHint": "Kies een ruimte",
   "scheduleConversationLabel": "Gesprek",
   "scheduleConversationHint": "Kies een gesprek",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Kies wie er wordt gewekt",
   "scheduleNoteLabel": "Waarmee elke run begint",
   "scheduleNoteHint": "Vat samen wat er 's nachts is veranderd en markeer wat geblokkeerd is.",
   "scheduleExpiresInDays": "Eindigt na (dagen)",
@@ -9356,13 +8872,13 @@
   "scheduleResume": "Hervatten",
   "scheduleOpenChainRoot": "Open het eerste schema van deze keten",
   "scheduleSectionFacts": "Details",
-  "scheduleFactAgent": "Wekt",
   "scheduleFactConversation": "In",
   "scheduleConversationUnknown": "Een gesprek dat je misschien niet ziet",
   "scheduleFactOwner": "Eigenaar",
   "scheduleNoOwner": "Niemand",
   "scheduleFactNextFires": "Volgende aanroepen",
   "scheduleFactNext": "Volgende aanroep",
+  "scheduleFactHeld": "Vastgehouden",
   "scheduleFactLast": "Laatst afgegaan",
   "scheduleFactRuns": "Runs",
   "scheduleRunsNoCap": "{count, plural, =1{1 run, geen limiet} other{{count} runs, geen limiet}}",
@@ -9402,7 +8918,7 @@
   "improvementAdminDecides": "Als beheerder beslis jij hierover: het wijzigt een skill of beleidsregel voor de hele werkruimte.",
   "improvementNeedsCampaign": "Voer een evaluatie uit die slaagt voordat je deze skillwijziging accepteert.",
   "improvementsBackToList": "Alle verbeteringen",
-  "improvementMeta": "{kind} · {scope} · voorgesteld door {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Accepteren",
   "improvementAcceptedDone": "Geaccepteerd.",
   "improvementReject": "Afwijzen",
@@ -9437,10 +8953,8 @@
   "dispatchLimitsLabel": "Limieten voor schema's",
   "dispatchLimitsSubtitle": "Maxima voor het aantal schema's en bewakingen dat agents mogen hebben, en hun standaarden.",
   "dispatchLimitRange": "1 tot {max}",
-  "dispatchLimitPerConversation": "Per agent in een gesprek",
-  "dispatchLimitPerConversationHelp": "Actieve of gepauzeerde schema's die één agent in één gesprek mag hebben.",
-  "dispatchLimitPerAgent": "Per agent",
-  "dispatchLimitPerAgentHelp": "Actieve of gepauzeerde schema's die één agent in de hele werkruimte mag hebben.",
+  "dispatchLimitPerConversation": "Per gesprek",
+  "dispatchLimitPerConversationHelp": "Actieve of gepauzeerde schema's die één gesprek mag hebben.",
   "dispatchLimitPerWorkspace": "In de werkruimte",
   "dispatchLimitPerWorkspaceHelp": "Actieve of gepauzeerde schema's in de hele werkruimte.",
   "dispatchLimitCostCap": "Standaard kostenlimiet (dollars)",
@@ -9456,7 +8970,6 @@
   "dispatchDigestHourHelp": "In {zone}, de tijdzone hierboven.",
   "dispatchDigestHourRange": "0 tot 23",
   "goalRecordCrumb": "Doel",
-  "goalNodeNeedsAgent": "Kies de agent die het doel nastreeft.",
   "goalNodeNeedsObjective": "Schrijf de doelstelling.",
   "goalNodeContractInvalid": "Het contract heeft een veld boven de limiet; het wordt pas opgeslagen als dat is opgelost.",
   "goalNodeBudget": "Budget (dollars)",
@@ -9472,11 +8985,11 @@
   "nodeConfigObjective": "Doelstelling",
   "pipelineRunGoalStep": "Stap {step} streeft een doel na",
   "pipelineRunOpenGoal": "Doel openen",
-  "pipelineRunHeldBudget": "Deze run staat vast: de orkestratie heeft zijn kostenlimiet bereikt.",
+  "pipelineRunHeldBudget": "Deze run is vastgehouden: hij heeft zijn kostenlimiet bereikt.",
   "pipelineRunHeldOther": "Deze run staat vast ({reason}).",
   "pipelineRunHeldSpent": "{spent} van {cap} besteed. Verhoog de limiet en de run gaat door.",
   "pipelineRunRaiseCap": "Limiet verhogen",
-  "pipelineRunRaiseCapTitle": "De orkestratielimiet verhogen",
+  "pipelineRunRaiseCapTitle": "De kostenlimiet van de run verhogen",
   "pipelineRunCapRaised": "Limiet verhoogd. De run gaat zo meteen verder.",
   "goalLaunchChecks": "Controles",
   "goalLaunchChecksHelp": "Opdrachten die moeten slagen voordat het doel kan eindigen. Optioneel.",
@@ -9490,23 +9003,13 @@
   "workFeedLimitParkOutcomeSkipped": "Niet hervat na de gebruikslimiet van {provider} ({time}).",
   "workFeedCommandRefusedNamed": "De opdracht /{command} is geweigerd.",
   "improvementRefusalQueued": "Een review van dit gesprek wacht al om te draaien.",
-  "improvementRefusalAgentNotFound": "Die agent hoort niet bij deze werkruimte.",
   "workRefusalWakeQueueFull": "Er wachten hier al te veel wekbeurten. Probeer het opnieuw zodra er een paar zijn gedraaid.",
-  "orchestrationRefusalCapInvalid": "De nieuwe limiet moet hoger zijn dan de huidige limiet en wat is besteed, en hooguit $1,000 bedragen.",
-  "orchestrationRefusalCapChanged": "Iemand heeft de limiet eerder verhoogd. Controleer de nieuwe limiet en probeer het opnieuw.",
   "workFeedCapRaised": "{person} heeft de limiet van de run verhoogd van {oldCap} naar {newCap}.",
   "workFeedPersonUnknown": "Een persoon",
   "workFeedApplyIncomplete": "Een geaccepteerde wijziging aan de skill {skill} kon niet worden afgerond, omdat de skill intussen is veranderd. Het voorstel is teruggedraaid.",
   "workFeedOpenImprovement": "Verbetering openen",
-  "peerAskFailNoOutput": "Het eindigde zonder antwoord.",
-  "peerAskFailRunFailed": "De run is mislukt.",
-  "peerAskFailStoppedByPerson": "Een persoon heeft de run gestopt.",
-  "peerAskFailBudget": "De run heeft zijn budget bereikt.",
-  "peerAskFailSilence": "De run werd stil en is gestopt.",
-  "peerAskFailUsageLimit": "De run is gestopt bij de gebruikslimiet van de provider.",
-  "peerAskFailNotDelivered": "De vraag is nooit afgeleverd.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 bericht vastgehouden bij de gebruikslimiet} other{{count} berichten vastgehouden bij de gebruikslimiet}}",
-  "wakeKindRuleFolded": "Een latere gebeurtenis heeft het vervangen.",
+  "wakeKindRuleFolded": "Een latere gebeurtenis van dezelfde bewaking heeft zijn plaats ingenomen.",
   "goalCardWaitingNext": "Wacht op wat het heeft opgezet · kijkt weer om {time}",
   "raiseCapAtMost": "Voer maximaal {max} in.",
   "raiseCapNowAt": "De limiet is nu {cap}.",
@@ -9552,14 +9055,12 @@
   "schedulePresetWeekdays": "Werkdagen om 09:00",
   "schedulePresetDaily": "Elke dag om 09:00",
   "schedulePresetHourly": "Elk uur, precies op het hele uur",
-  "orchestrationRefusalNotYours": "Alleen de persoon voor wie deze run werkt, kan die wijzigen.",
   "heldSteeringLimitNote": "Deze worden verstuurd wanneer de persoon voor wie de run werkt, hem hervat. Als hij niet binnen 7 dagen na de reset wordt hervat, worden ze voor die persoon vastgehouden.",
   "heldSteeringLimitResetsAt": "De limiet wordt gereset om {time}. Deze worden verstuurd wanneer de persoon voor wie de run werkt, hem hervat.",
   "workFeedLimitParkExpires": "Vervalt {time}",
-  "workFeedSchedulePaused": "{person} heeft het schema voor {agent} gepauzeerd.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} heeft het schema voor de agent van dit gesprek gepauzeerd.} other{{person} heeft het schema voor {agent} gepauzeerd.}}",
   "goalCardApproveNotYours": "Alleen de persoon die de pipeline-run startte, kan het voltooien van dit doel goedkeuren.",
   "goalCardObjective": "De doelstelling",
-  "planNeedsWrite": "Goedkeuren of wijzigen van dit plan vereist schrijftoegang tot elke repository in deze ruimte. Een werkruimtebeheerder kan die toekennen.",
   "scheduleSpentWithChain": "{spent} van {cap}, inclusief elk schema in de keten",
   "mcpServersSettingsSubtitle": "De ingebouwde MCP-server en de MCP-servers waarvan de tools agentruns in deze workspace krijgen.",
   "mcpPersonalServers": "Jouw MCP-servers",
@@ -9584,7 +9085,6 @@
   "ccUnverifiedLabel": "{label} (niet geverifieerd)",
   "prRowSelect": "{title} selecteren",
   "prTableSelectAll": "Alle pull requests selecteren",
-  "planVersionRewind": "Terugzetten naar versie {version}",
   "messageAuthorYou": "Jij",
   "systemMessageLabel": "Systeem: {content}",
   "retryUploadNamed": "Upload van {name} opnieuw proberen",
@@ -9783,7 +9283,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -9876,7 +9375,6 @@
   "notificationsQuietHoursWindowHint": "Begin- en eindtijd, in 24-uursnotatie.",
   "settingsMembersInviteAdminOnly": "Alleen een workspacebeheerder kan leden uitnodigen.",
   "accountPoolNeedsSecondAccount": "Voeg een tweede account toe om rotatie in te stellen.",
-  "settingsCountOfTotalOn": "{count} van {total} aan",
   "settingsSandboxBackendNeedsSandboxing": "Schakel sandboxing in om een backend te kiezen.",
   "settingsPreviewSampleHeading": "Pull request klaar voor review",
   "settingsPreviewSampleBody": "Twee agents hebben hun wijzigingen afgerond en elke controle is geslaagd.",

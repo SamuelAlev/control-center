@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 import 'package:cc_domain/core/domain/entities/git_repo_info.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
@@ -23,7 +24,6 @@ import 'package:cc_domain/core/domain/ports/git_repo_inspector_port.dart';
 import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart';
 import 'package:cc_domain/core/domain/ports/space_provisioning_log_port.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_cost_history_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/editor_layout_repository.dart';
@@ -43,16 +43,17 @@ import 'package:cc_domain/core/domain/repositories/workspace_role_repository.dar
 import 'package:cc_domain/core/domain/repositories/workspace_settings_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/services/secret_exclusion.dart';
-import 'package:cc_domain/core/domain/services/slugify.dart';
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
 import 'package:cc_domain/core/domain/value_objects/gated_role.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/permission.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart'
+    show modelRefOf;
 import 'package:cc_domain/core/domain/value_objects/workspace_storage_state.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
@@ -62,7 +63,6 @@ import 'package:cc_domain/features/environments/domain/ports/environment_port.da
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
-import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/governance/domain/services/approval_routing_service.dart';
 import 'package:cc_domain/features/governance/domain/services/work_product_service.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_routing_policy.dart';
@@ -80,7 +80,6 @@ import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -100,9 +99,6 @@ import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_reposit
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_page.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show SkillAnalysisPipeline;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -111,9 +107,6 @@ import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_reposi
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/playbook.dart';
-import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
@@ -145,7 +138,6 @@ import 'package:cc_domain/features/skills/domain/ports/skill_scan_port.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_source_port.dart';
 import 'package:cc_domain/features/skills/domain/repositories/skill_source_repository.dart';
 import 'package:cc_domain/features/subscriptions/subscriptions.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_link.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_provider.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/project_repository.dart';
@@ -176,19 +168,23 @@ import 'package:cc_rpc/cc_rpc.dart' show RemoteControlCrypto;
 import 'package:cc_server_core/src/catalog/agent_goal_run_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_run_log_write_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_shell_ops.dart';
-import 'package:cc_server_core/src/catalog/agent_wire.dart';
 import 'package:cc_server_core/src/catalog/calendar_account_visibility.dart';
 import 'package:cc_server_core/src/catalog/calendar_read_ops.dart';
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
+import 'package:cc_server_core/src/catalog/child_conversation_ops.dart'
+    show runSettingsUnavailableKind;
 import 'package:cc_server_core/src/catalog/code_server_file_ops.dart';
 import 'package:cc_server_core/src/catalog/confirmation_audience.dart';
+import 'package:cc_server_core/src/catalog/conversation_ops.dart';
 import 'package:cc_server_core/src/catalog/conversation_scope.dart';
 import 'package:cc_server_core/src/catalog/demo_review_ops.dart';
+import 'package:cc_server_core/src/catalog/dispatch_reserved_args.dart';
 import 'package:cc_server_core/src/catalog/document_ops.dart';
 import 'package:cc_server_core/src/catalog/editor_layout_cache_ops.dart';
 import 'package:cc_server_core/src/catalog/environment_ops.dart';
 import 'package:cc_server_core/src/catalog/file_discard_ops.dart';
 import 'package:cc_server_core/src/catalog/granted_repos.dart';
+import 'package:cc_server_core/src/catalog/harness_model_list.dart';
 import 'package:cc_server_core/src/catalog/meeting_ops.dart';
 import 'package:cc_server_core/src/catalog/meeting_wire.dart';
 import 'package:cc_server_core/src/catalog/member_removal_ops.dart';
@@ -197,12 +193,11 @@ import 'package:cc_server_core/src/catalog/mobile_space_ops.dart';
 import 'package:cc_server_core/src/catalog/model_control_ops.dart';
 import 'package:cc_server_core/src/catalog/newsfeed_ops.dart';
 import 'package:cc_server_core/src/catalog/notification_feed_visibility.dart';
-import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart'
-    show pipelineRunToWireFor, withCanRaiseCap;
-import 'package:cc_server_core/src/catalog/orchestration_ops.dart';
 import 'package:cc_server_core/src/catalog/owned_terminal_access.dart';
 import 'package:cc_server_core/src/catalog/pending_question_watch.dart';
 import 'package:cc_server_core/src/catalog/person_goal_dispatch.dart';
+import 'package:cc_server_core/src/catalog/pipeline_run_cap_ops.dart'
+    show pipelineRunToWireFor, withCanRaiseCap;
 import 'package:cc_server_core/src/catalog/pipeline_run_history_ops.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_repo_visibility.dart';
@@ -215,6 +210,8 @@ import 'package:cc_server_core/src/catalog/repo_link_ops.dart';
 import 'package:cc_server_core/src/catalog/review_space_ops.dart';
 import 'package:cc_server_core/src/catalog/rig_access.dart';
 import 'package:cc_server_core/src/catalog/rig_ops.dart';
+import 'package:cc_server_core/src/catalog/run_replay.dart';
+import 'package:cc_server_core/src/catalog/run_settings_wire.dart';
 import 'package:cc_server_core/src/catalog/sign_in_ops.dart';
 import 'package:cc_server_core/src/catalog/space_provisioning_ops.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
@@ -224,6 +221,7 @@ import 'package:cc_server_core/src/catalog/terminal_port_ops.dart';
 import 'package:cc_server_core/src/catalog/terminal_watch_queries.dart';
 import 'package:cc_server_core/src/catalog/ticket_collaborator_access.dart';
 import 'package:cc_server_core/src/catalog/user_profile_ops.dart';
+import 'package:cc_server_core/src/catalog/working_memory_ops.dart';
 import 'package:cc_server_core/src/catalog/workspace_settings_ops.dart';
 import 'package:cc_server_core/src/catalog/worktree_branch_ops.dart';
 import 'package:cc_server_core/src/catalog/worktree_git_ops.dart';
@@ -270,7 +268,6 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 export 'catalog/agent_goal_run_ops.dart';
-export 'catalog/agent_wire.dart';
 export 'catalog/catalog_wire.dart';
 export 'catalog/editor_layout_cache_ops.dart';
 export 'catalog/meeting_ops.dart';
@@ -370,7 +367,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   Future<List<int>?> Function({required String workspaceId})?
   workspaceLogoBytes,
   required NewsfeedRepository newsfeedRepository,
-  required AgentRepository agentRepository,
   required RepoRepository repoRepository,
   // The space read gate (a read grant and forge read on every repository a
   // space exposes): the runtime's one instance, shared with the agent MCP
@@ -384,7 +380,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   VerifyRepoLink? verifyRepoLink,
   EnvironmentPort? environments,
   required MemoryDomainRepository memoryDomainRepository,
-  required MemoryAccessGrantRepository memoryAccessGrantRepository,
   required AgentWorkingMemoryRepository agentWorkingMemoryRepository,
   required MemoryFactRepository memoryFactRepository,
   required MemoryPolicyRepository memoryPolicyRepository,
@@ -480,16 +475,19 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   PipelineRunHistoryStore? pipelineRunHistory,
   required PipelineRepository pipelineRepository,
   required PipelineTriggerRepository pipelineTriggerRepository,
-  required TeamRepository teamRepository,
-  required OrchestrationRepository orchestrationRepository,
-  // The thin client READS this surface only: the goal hierarchy, board
-  // approvals + their comment threads and computed agent presence (availability
-  // × workload). Writes (create/decide approvals, set goal progress, heartbeat)
-  // run through the MCP tools server-side, never these ops — so only reads /
-  // watches are exposed here.
+  // Whether a workspace can run given run settings (a space checker's
+  // model is checked before it is stored).
+  required Future<bool> Function(String workspaceId, RunSettings settings)
+  runModelAvailable,
+  // A person's runnable pick on a root conversation sets a workspace's first
+  // default (`conversation.create`, `dispatch.dispatchAgent`).
+  required WorkspaceDefaultRunSettings workspaceDefaultRunSettings,
+  // The thin client READS this surface only: the goal hierarchy and board
+  // approvals + their comment threads. Writes (create/decide approvals, set
+  // goal progress) run through the MCP tools server-side, never these ops —
+  // so only reads / watches are exposed here.
   required GoalRepository goalRepository,
   required ApprovalRepository approvalRepository,
-  required AgentPresenceService agentPresenceService,
   // Per-conversation todo lists (read + mutate + watch). Unlike governance,
   // the thin client both reads and writes these so `/todo` works offline of
   // the agent; the agent-facing writes go through the MCP `todo_write` tool.
@@ -1000,30 +998,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // validates run/step ownership via `loadOwnedPipelineRun` before acting
   // (workspace-isolation invariant).
   PipelineEnginePort? pipelineEngine,
-  // Applies an orchestration approve / cancel on the SERVER. Approving hires
-  // agents, creates teams and starts pipelines (cancel does the inverse) via
-  // the concrete engine + the orchestration use-cases over the local DB, so it
-  // runs server-side; the composition root wires each as a closure over those
-  // use-cases. Only a host that owns the engine wires them (the desktop
-  // in-process host); a headless cc_server leaves them null → the
-  // `orchestration.approve` / `orchestration.cancel` ops are absent and a web
-  // client connected to it degrades to "orchestration runs on the server host".
-  // Both ops are workspace-scoped: they source `ctx.workspaceId!` (never a
-  // client arg); the use-cases re-validate the orchestration belongs to that
-  // workspace (defense in depth).
-  OrchestrationApproveFn? approveOrchestration,
-  OrchestrationActionFn? cancelOrchestration,
-  // The plan surface: revision history + operator edits (`orchestration.
-  // saveRevision` / `revisions`), partial approval (`approve` with
-  // `approved_node_keys`, `approveNodes`), plan-mode documents (`plan.*`),
-  // playbooks (`playbook.*`), estimates (`plan.estimate`) and plan-drift
-  // markers (`orchestration.divergence` / `continueNode`). All optional —
-  // absent on a host without the engine/services (default-deny). Every op is
-  // workspace-scoped via `ctx.workspaceId!` + repository scoping.
-  OrchestrationRevisionRepository? orchestrationRevisionRepository,
-  PlanDocumentRepository? planDocumentRepository,
-  PlaybookRepository? playbookRepository,
-  SaveOrchestrationRevisionUseCase? saveOrchestrationRevision,
   // The `workProduct.*` ops: agent-published block artifacts + every other
   // versioned deliverable. Optional (absent → the client's artifact surface is
   // empty rather than half-wired). Workspace-scoped through the repository,
@@ -1033,50 +1007,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   DocumentRepository? documentRepository,
   required RebacRepository rebacRepository,
   required RebacEngine rebacEngine,
-  Future<void> Function(
-    String workspaceId,
-    String orchestrationId,
-    Set<String>? approvedNodeKeys, {
-    String? approvedByUserId,
-  })?
-  approveOrchestrationScoped,
-  Future<void> Function(
-    String workspaceId,
-    String orchestrationId,
-    Set<String> nodeKeys,
-  )?
-  approveOrchestrationNodes,
-  Future<Map<String, dynamic>> Function(
-    String workspaceId,
-    String orchestrationId,
-  )?
-  planDivergenceMarkers,
-  Future<void> Function(
-    String workspaceId,
-    String orchestrationId,
-    String nodeKey,
-  )?
-  continuePlanNode,
-  Future<Map<String, dynamic>> Function(String workspaceId, String id)?
-  estimateOrchestration,
-  Future<Map<String, dynamic>> Function(String workspaceId, String id)?
-  estimatePlanDocument,
-  Future<Map<String, dynamic>> Function({
-    required String workspaceId,
-    required String planId,
-    Set<String>? approvedNodeKeys,
-    int? maxCostMicros,
-    String? approvedByUserId,
-  })?
-  approvePlanDocument,
-  Future<Map<String, dynamic>> Function({
-    required String workspaceId,
-    required String ticketId,
-    required String playbookId,
-    required Map<String, String> args,
-    String? userId,
-  })?
-  runPlaybook,
   // The review-studio read surface (semantic cohorts, API-contract diffs, UI
   // visual diffs, per-axis results) + two mutate gates (per-change contract
   // decision, visual "approve intended change"), all workspace-scoped via the
@@ -1604,11 +1534,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   );
 
   // A conversation the caller names is one of the space it was just cleared
-  // for, or the op is refused (`NotFoundException`). The space gate clears a
-  // space, and the stores read and write by conversation id alone: without
-  // this, naming a conversation of another space reads or writes that space
-  // past its own gate. Call it right after the space gate, in every op that
-  // takes both ids.
+  // for (`NotFoundException`): the stores read and write by conversation id
+  // alone. Call it right after the space gate in every op taking both ids.
   Future<void> requireConversationArg(RepoOpContext ctx, String spaceId) async {
     final named = ctx.args['conversation_id'];
     if (named is String && named.isNotEmpty) {
@@ -1616,37 +1543,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     }
   }
 
-  /// One run's recorded activity for replay, from whichever store holds it.
-  ///
-  /// * Subagent runs: `RunTranscriptRecorder` → a run-owned transcript by
-  ///   child run id (no message of their own).
-  /// * Top-level runs: turn is a space message (`messageId == runLog.id`)
-  ///   that owns the transcript; read back as `metadata['segments']`.
-  ///
-  /// Live: `ActiveStreamRegistry` covers both (shared id). Returns the run's
-  /// own transcript when present (`complete` drives crash normalization),
-  /// else message-backed segments.
-  Future<({List<TranscriptSegment> segments, RunTranscript? row})>
-  loadRunReplay(String workspaceId, String runId) async {
-    final row = await runTranscriptRepository?.getForRun(workspaceId, runId);
-    if (row != null) {
-      return (segments: row.segments, row: row);
-    }
-    final message = await messagingRepository.getMessageById(
-      workspaceId,
-      runId,
-    );
-    // Keyed by id alone, so the owning space is the isolation check — the
-    // same rule `messaging.getMessageById` applies.
-    if (message == null ||
-        !await spaceInWorkspace(workspaceId, message.spaceId)) {
-      return (segments: const <TranscriptSegment>[], row: null);
-    }
-    return (
-      segments: decodeTranscript(message.metadata?['segments']),
-      row: null,
-    );
-  }
+  // See [loadRunReplay].
+  Future<({List<TranscriptSegment> segments, RunTranscript? row})> replayOf(
+    String workspaceId,
+    String runId,
+  ) => loadRunReplay(
+    workspaceId,
+    runId,
+    transcripts: runTranscriptRepository,
+    messaging: messagingRepository,
+    spaceInWorkspace: spaceInWorkspace,
+  );
 
   // Pipelines as one person, shared with the agent tools: every rule a
   // pipeline, trigger or run write is subject to lives in these two.
@@ -1799,8 +1706,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   /// workspace id, so the dispatcher's membership gate never runs. Each row
   /// carries its own workspace, and this is the gate on it: the server owner
   /// and members of that workspace see it, nobody else. Without it any
-  /// signed-in guest could list every workspace's approved orchestrations or
-  /// worktree rows — on a public demo, every other visitor's. Absent identity
+  /// signed-in guest could list every workspace's worktree rows — on a
+  /// public demo, every other visitor's. Absent identity
   /// wiring (single-user test catalogs) filters nothing, like the redaction
   /// helpers above.
   Future<bool> callerSeesWorkspace(String callerId, String workspaceId) async {
@@ -1969,17 +1876,27 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     String permission,
   ) => spaces.requirePermission(ws, spaceId, user, permission);
 
-  // Who is on a team decides what its members reach (anything shared with
-  // `team#member`), so changing a team is its manager's or an admin's.
-  Future<void> requireTeamManage(String ws, String teamId, String user) async {
-    if (!await rebacEngine.check(
-      ws,
-      RebacSubject.user(user),
-      RebacObject(type: 'team', id: teamId),
-      'manage',
-    )) {
-      throw const AuthException('Only a team manager can change this team.');
+  // The space gate of a conversation's space (read, or `post` for a
+  // change), the conversation looked up in [ws]. Returns the space.
+  Future<String> requireConversationSpace(
+    String ws,
+    String user,
+    String conversationId, {
+    bool write = false,
+  }) async {
+    final conversation = await conversationRepository?.getById(
+      workspaceId: ws,
+      conversationId: conversationId,
+    );
+    if (conversation == null || conversation.workspaceId != ws) {
+      throw const WorkspaceMismatchException(
+        'Conversation not found in this workspace',
+      );
     }
+    await (write
+        ? assertSpacePermission(ws, conversation.spaceId, user, 'post')
+        : assertSpaceOwned(ws, conversation.spaceId, user));
+    return conversation.spaceId;
   }
 
   // One meeting's live rows, for as long as [ctx]'s person may open the
@@ -2033,10 +1950,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       };
     });
   }
-
-  // Putting an agent to work needs `run` on it.
-  Future<void> requireAgentRun(String ws, String agentId, String user) =>
-      spaces.requireAgentRun(ws, agentId, user);
 
   // Steering a live run that acts for someone else needs the write grant.
   final steerGate = steeringWriteGate(
@@ -2611,28 +2524,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   final dispatch = messagingDispatch;
   final pipeline = pipelineEngine;
   final reviewDispatcher = reviewDispatch;
-  final plansRepo = planDocumentRepository;
-  final playbooksRepo = playbookRepository;
   final workProductsRepo = workProductRepository;
-  final estimateOrch = estimateOrchestration;
-  final estimatePlan = estimatePlanDocument;
-  final approvePlan = approvePlanDocument;
-  final playbookRun = runPlaybook;
-  final orchestrationOps = buildOrchestrationOps(
-    orchestrations: orchestrationRepository,
-    revisions: orchestrationRevisionRepository,
-    runs: pipelineRunRepository,
-    requireSpace: prData.requireSpace,
-    reposExposedBy: prData.reposExposedBy,
-    callerSeesWorkspace: callerSeesWorkspace,
-    approve: approveOrchestration,
-    approveScoped: approveOrchestrationScoped,
-    cancel: cancelOrchestration,
-    approveNodes: approveOrchestrationNodes,
-    saveRevision: saveOrchestrationRevision,
-    divergenceMarkers: planDivergenceMarkers,
-    continueNode: continuePlanNode,
-  );
 
   // `late` so the `roles.list` handler below can name the registry it lives
   // in: the permission vocabulary a role editor offers is DERIVED from the
@@ -2952,10 +2844,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         // with let any member neutralize the admin-gated guardrail matrix in
         // one call.
         minRole: WorkspaceRole.admin,
-        requiredArgs: ['space_id', 'agent_id'],
+        requiredArgs: ['space_id'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          final agentId = ctx.args['agent_id'] as String;
           final level = ctx.args['level'];
           const allowed = {'proposeOnly', 'actWithApproval', 'actFreely'};
           if (level != null && (level is! String || !allowed.contains(level))) {
@@ -2971,7 +2862,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                 id: const Uuid().v4(),
                 workspaceId: ctx.workspaceId!,
                 spaceId: spaceId,
-                agentId: agentId,
                 autonomyLevel: level as String?,
               );
           return {'ok': true};
@@ -2984,14 +2874,31 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         requiredArgs: ['space_id'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          final agentId = ctx.args['agent_id'];
+          // Absent is not null: clearing the checker is said explicitly.
+          if (!ctx.args.containsKey('run_settings')) {
+            throw const ValidationException(
+              'run_settings is required: run settings, or null for no '
+              'checker.',
+              code: runSettingsUnavailableKind,
+            );
+          }
+          final settings = runSettingsArg(
+            ctx.args['run_settings'],
+            code: runSettingsUnavailableKind,
+          );
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
           final checkers = DaoSpaceCheckerRepository(workspaceDbs);
-          if (agentId is String && agentId.isNotEmpty) {
-            await checkers.setChecker(ctx.workspaceId!, spaceId, agentId);
-          } else {
+          if (settings == null) {
             await checkers.clearChecker(ctx.workspaceId!, spaceId);
+            return {'ok': true};
           }
+          if (!await runModelAvailable(ctx.workspaceId!, settings)) {
+            throw ValidationException(
+              '${modelRefOf(settings)} is not a model this workspace can run.',
+              code: runSettingsUnavailableKind,
+            );
+          }
+          await checkers.setChecker(ctx.workspaceId!, spaceId, settings);
           return {'ok': true};
         },
       ),
@@ -3002,11 +2909,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-          return {
-            'agent_id': await DaoSpaceCheckerRepository(
-              workspaceDbs,
-            ).checkerOf(ctx.workspaceId!, spaceId),
-          };
+          final settings = await DaoSpaceCheckerRepository(
+            workspaceDbs,
+          ).checkerOf(ctx.workspaceId!, spaceId);
+          return {'run_settings': settings?.toJson()};
         },
       ),
     ],
@@ -3681,13 +3587,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     // `ctx.workspaceId`'s DB + `workspace_id = ?`; foreign ids return empty
     // (no existence oracle).
     RepoOp(
-      name: 'tickets.listForAgent',
+      name: 'tickets.listForAssignee',
       kind: RepoOpKind.read,
-      requiredArgs: ['agent_id'],
+      requiredArgs: ['user_id'],
       handler: (ctx) async {
-        final tickets = await ticketRepository.forAgent(
+        final tickets = await ticketRepository.forAssignee(
           ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
+          ctx.args['user_id'] as String,
         );
         return {'tickets': tickets.map(ticketToWire).toList()};
       },
@@ -3712,16 +3618,25 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['ticket_id'],
       handler: (ctx) async {
         final id = ctx.args['ticket_id'] as String;
+        final assignee = ctx.args['assigned_user_id'];
+        if (assignee != null && assignee is! String) {
+          throw const ValidationException(
+            'assigned_user_id must be a user id, or null to unassign',
+          );
+        }
+        // Only a member of the workspace can hold one of its tickets.
+        if (assignee is String &&
+            membershipRepository != null &&
+            await membershipRepository.getMember(ctx.workspaceId!, assignee) ==
+                null) {
+          throw const ValidationException(
+            'assigned_user_id is not a member of this workspace',
+          );
+        }
         await ticketWorkflow.assign(
           id,
           workspaceId: ctx.workspaceId!,
-          assigneeId:
-              ctx.args['assignee_id'] as String? ??
-              ctx.args['agent_id'] as String?,
-          assigneeType:
-              PrincipalType.fromWire(ctx.args['assignee_type'] as String?) ??
-              PrincipalType.agent,
-          teamId: ctx.args['team_id'] as String?,
+          assignedUserId: assignee as String?,
         );
         final ticket = await ticketRepository.getById(ctx.workspaceId!, id);
         return {'ticket': ticket == null ? null : ticketToWire(ticket)};
@@ -3832,7 +3747,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'tickets.addCollaborator',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['id', 'ticket_id', 'principal_id', 'joined_at'],
+      requiredArgs: ['id', 'ticket_id', 'user_id', 'joined_at'],
       handler: (ctx) async {
         final ticketId = ctx.args['ticket_id'] as String;
         await assertTicketInWorkspace(
@@ -3861,7 +3776,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'tickets.removeCollaborator',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['ticket_id', 'principal_id'],
+      requiredArgs: ['ticket_id', 'user_id'],
       handler: (ctx) async {
         final ticketId = ctx.args['ticket_id'] as String;
         await assertTicketInWorkspace(
@@ -3878,7 +3793,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         await ticketRepository.removeCollaborator(
           ctx.workspaceId!,
           ticketId,
-          ctx.args['principal_id'] as String,
+          ctx.args['user_id'] as String,
         );
         return {'ok': true};
       },
@@ -3989,131 +3904,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       },
     ),
 
-    RepoOp(
-      name: 'agents.get',
-      kind: RepoOpKind.read,
-      requiredArgs: ['agent_id'],
-      handler: (ctx) async {
-        final agent = await agentRepository.getById(
-          ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
-        );
-        if (agent == null) {
-          throw const NotFoundException('Agent not found');
-        }
-        if (agent.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Agent belongs to a different workspace',
-          );
-        }
-        if (!await rebacEngine.check(
-          ctx.workspaceId!,
-          RebacSubject.user(ctx.userId),
-          RebacObject.agent(agent.id),
-          'view',
-        )) {
-          return const {'agent': null};
-        }
-        return {'agent': agentToWire(agent)};
-      },
-    ),
-    RepoOp(
-      name: 'agents.findByName',
-      kind: RepoOpKind.read,
-      requiredArgs: ['name'],
-      handler: (ctx) async {
-        final agent = await agentRepository.findByWorkspaceAndName(
-          ctx.workspaceId!,
-          ctx.args['name'] as String,
-        );
-        if (agent != null &&
-            !await rebacEngine.check(
-              ctx.workspaceId!,
-              RebacSubject.user(ctx.userId),
-              RebacObject.agent(agent.id),
-              'view',
-            )) {
-          return const {'agent': null};
-        }
-        return {'agent': agent == null ? null : agentToWire(agent)};
-      },
-    ),
-    RepoOp(
-      name: 'agents.upsert',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['agent'],
-      handler: (ctx) async {
-        final agent = agentFromWire(
-          (ctx.args['agent'] as Map).cast<String, dynamic>(),
-        );
-        // The agent's own workspace must match the bound session — a client
-        // can't write an agent into a foreign workspace (isolation invariant).
-        if (agent.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Agent belongs to a different workspace',
-          );
-        }
-        final existing = await agentRepository.getById(
-          ctx.workspaceId!,
-          agent.id,
-        );
-        if (existing == null) {
-          throw const ValidationException(
-            'Create agents via agents.create — agents.upsert updates an '
-            'existing row only.',
-          );
-        }
-        if (!await rebacEngine.check(
-          ctx.workspaceId!,
-          RebacSubject.user(ctx.userId),
-          RebacObject.agent(agent.id),
-          'manage',
-        )) {
-          throw const AuthException('Permission denied to manage this agent.');
-        }
-        // The agent file's directory is the agent's writable working
-        // directory, so it moves only to the file the server keeps for the
-        // agent's (new) name, as the rename in the agent form does.
-        if (agent.agentMdPath != existing.agentMdPath &&
-            (fs == null ||
-                agent.agentMdPath !=
-                    await fs.agentFilePath(
-                      ctx.workspaceId!,
-                      slugify(agent.name),
-                    ))) {
-          throw const ValidationException(
-            "An agent's file is the one the server keeps for its name",
-          );
-        }
-        await agentRepository.upsert(agent);
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'agents.delete',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['agent_id'],
-      handler: (ctx) async {
-        final id = ctx.args['agent_id'] as String;
-        // Verify ownership before deleting (ID-only lookup is not a boundary).
-        final agent = await agentRepository.getById(ctx.workspaceId!, id);
-        if (agent != null && agent.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Agent belongs to a different workspace',
-          );
-        }
-        if (!await rebacEngine.check(
-          ctx.workspaceId!,
-          RebacSubject.user(ctx.userId),
-          RebacObject.agent(id),
-          'manage',
-        )) {
-          throw const AuthException('Permission denied to manage this agent.');
-        }
-        await agentRepository.delete(ctx.workspaceId!, id);
-        return {'ok': true};
-      },
-    ),
     // Reading, linking, unlinking and ordering repositories.
     ...buildRepoLinkOps(
       repos: repoRepository,
@@ -4490,7 +4280,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     // (`workspaceScoped: false`, read through the run log's cross-workspace
     // query) and filtered per caller: a person sees and stops only runs of a
     // live workspace they belong to (stopping takes the member role, as
-    // `agents.killProcesses`), the server owner sees and stops all. A stop
+    // `agent_run_log.stop`), the server owner sees and stops all. A stop
     // resolves the pid against a live running run first, so no other process
     // is ever signalled, and "not an agent run" and "not yours" answer alike.
     // `fullClient`-only: a companion phone is denied before the handler runs.
@@ -5533,46 +5323,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           },
         ),
         RepoOp(
-          name: 'fs.agentsDir',
-          kind: RepoOpKind.read,
-          handler: (ctx) async => {
-            'path': await fs.agentsDir(ctx.workspaceId!),
-          },
-        ),
-        RepoOp(
-          name: 'fs.agentDir',
-          kind: RepoOpKind.read,
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async => {
-            'path': await fs.agentDir(
-              ctx.workspaceId!,
-              ctx.args['agent_slug'] as String,
-            ),
-          },
-        ),
-        RepoOp(
-          name: 'fs.agentFilePath',
-          kind: RepoOpKind.read,
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async => {
-            'path': await fs.agentFilePath(
-              ctx.workspaceId!,
-              ctx.args['agent_slug'] as String,
-            ),
-          },
-        ),
-        RepoOp(
-          name: 'fs.agentSkillsLinkDir',
-          kind: RepoOpKind.read,
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async => {
-            'path': await fs.agentSkillsLinkDir(
-              ctx.workspaceId!,
-              ctx.args['agent_slug'] as String,
-            ),
-          },
-        ),
-        RepoOp(
           name: 'fs.prCloneDir',
           kind: RepoOpKind.read,
           requiredArgs: ['owner', 'repo'],
@@ -5596,74 +5346,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           },
         ),
         RepoOp(
-          name: 'fs.listAgentSlugs',
-          kind: RepoOpKind.read,
-          handler: (ctx) async => {
-            'slugs': await fs.listAgentSlugs(ctx.workspaceId!),
-          },
-        ),
-        RepoOp(
           name: 'fs.ensureWorkspaceDirs',
           kind: RepoOpKind.mutate,
           actionClasses: const {ActionClass.fileWriteOutsideWorktree},
           handler: (ctx) async {
             await fs.ensureWorkspaceDirs(ctx.workspaceId!);
-            return {'ok': true};
-          },
-        ),
-        RepoOp(
-          name: 'fs.ensureAgentDir',
-          kind: RepoOpKind.mutate,
-          actionClasses: const {ActionClass.fileWriteOutsideWorktree},
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async {
-            await fs.ensureAgentDir(
-              ctx.workspaceId!,
-              validatedSlug(ctx.args['agent_slug'] as String),
-            );
-            return {'ok': true};
-          },
-        ),
-        RepoOp(
-          name: 'fs.writeAgentFile',
-          kind: RepoOpKind.mutate,
-          actionClasses: const {ActionClass.fileWriteOutsideWorktree},
-          requiredArgs: ['agent_slug', 'content'],
-          handler: (ctx) async {
-            await fs.writeAgentFile(
-              ctx.workspaceId!,
-              validatedSlug(ctx.args['agent_slug'] as String),
-              ctx.args['content'] as String,
-            );
-            return {'ok': true};
-          },
-        ),
-        RepoOp(
-          name: 'fs.deleteAgentDir',
-          kind: RepoOpKind.mutate,
-          actionClasses: const {ActionClass.fileDelete},
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async {
-            await fs.deleteAgentDir(
-              ctx.workspaceId!,
-              validatedSlug(ctx.args['agent_slug'] as String),
-            );
-            return {'ok': true};
-          },
-        ),
-        RepoOp(
-          name: 'fs.syncAgentSkillLinks',
-          kind: RepoOpKind.mutate,
-          actionClasses: const {ActionClass.fileWriteOutsideWorktree},
-          requiredArgs: ['agent_slug'],
-          handler: (ctx) async {
-            await fs.syncAgentSkillLinks(
-              ctx.workspaceId!,
-              validatedSlug(ctx.args['agent_slug'] as String),
-              ((ctx.args['skill_slugs'] as List?) ?? const [])
-                  .map((s) => validatedSlug(s.toString()))
-                  .toList(),
-            );
             return {'ok': true};
           },
         ),
@@ -5912,42 +5599,22 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           'post',
         );
         await requireConversationArg(ctx, spaceId);
-        // Attribution is stamped server-side. Human messages are authored as
-        // the session's USER (not its device: three devices, one author).
-        //
-        // A non-`user` sender_type used to honor a client-supplied
-        // `sender_id` verbatim, justified by "the desktop's own in-process
-        // client is the same trust boundary" — but the desktop reaches this op
-        // over the SAME WSS surface as any other paired member, so in the
-        // multi-user model any member could post as any agent (and agents act
-        // on each other through these very messages). So the id must now name
-        // a real agent IN THIS WORKSPACE; anything else falls back to the
-        // authenticated user rather than being taken on trust.
-        final senderType = ctx.args['sender_type'] as String? ?? 'user';
-        var senderId = ctx.userId;
-        if (senderType != 'user') {
-          final claimed = ctx.args['sender_id'] as String?;
-          if (claimed != null && claimed.isNotEmpty) {
-            final agent = await agentRepository.getById(
-              ctx.workspaceId!,
-              claimed,
-            );
-            if (agent == null || agent.workspaceId != ctx.workspaceId) {
-              throw const AuthException(
-                'sender_id must name an agent in this workspace',
-              );
-            }
-            senderId = claimed;
-          }
-        }
+        await refuseArchivedMessageTarget(
+          ctx,
+          spaceId,
+          messaging: messagingRepository,
+          conversations: conversationRepository,
+        );
+        // Attribution is stamped server-side (the session's user, never its
+        // device); agent rows are written only by the server's own runs.
         final metadata = ctx.args['metadata'];
         await claimMessageFiles(ctx, metadata);
         final messageId = await messagingRepository.sendMessage(
           workspaceId: ctx.workspaceId!,
           spaceId: spaceId,
           content: ctx.args['content'] as String,
-          senderId: senderId,
-          senderType: senderType,
+          senderId: ctx.userId,
+          senderType: 'user',
           messageType: ctx.args['message_type'] as String? ?? 'text',
           metadata: metadata is Map ? metadata.cast<String, dynamic>() : null,
           id: ctx.args['id'] as String?,
@@ -5982,130 +5649,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           return result;
         },
       ),
-    if (conversationRepository != null) ...[
-      RepoOp(
-        name: 'conversation.ensure',
-        kind: RepoOpKind.mutate,
-        // Idempotent ensure-on-open (like `pr.ensureSpace`) — auditing every
-        // space open is noise.
-        audited: false,
-        requiredArgs: ['space_id'],
-        handler: (ctx) async {
-          final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-          final conv = await conversationRepository.ensure(
-            workspaceId: ctx.workspaceId!,
-            spaceId: spaceId,
-          );
-          return {'conversation': conversationToWire(conv)};
-        },
+    if (conversationRepository != null)
+      ...buildConversationOps(
+        conversations: conversationRepository,
+        spaces: spaces,
+        modelAvailable: runModelAvailable,
+        defaults: workspaceDefaultRunSettings,
+        assertSpaceOwned: assertSpaceOwned,
       ),
-      RepoOp(
-        name: 'conversation.create',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['space_id', 'title'],
-        handler: (ctx) async {
-          final anchorMessageId = ctx.args['anchor_message_id'];
-          // The mode the caller names. Without one a thread works under the
-          // conversation it hangs off and any other conversation starts in chat.
-          final modeArg = ctx.args['mode'];
-          final conv = await spaces.createConversation(
-            workspaceId: ctx.workspaceId!,
-            userId: ctx.userId,
-            spaceId: ctx.args['space_id'] as String,
-            title: ctx.args['title'] as String,
-            mode: modeArg is String ? _modeNamed(modeArg) : null,
-            anchorMessageId: anchorMessageId is String ? anchorMessageId : null,
-          );
-          return {'conversation': conversationToWire(conv)};
-        },
-      ),
-      RepoOp(
-        name: 'conversation.setMode',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['conversation_id', 'mode'],
-        handler: (ctx) async {
-          await spaces.setConversationMode(
-            workspaceId: ctx.workspaceId!,
-            userId: ctx.userId,
-            conversationId: ctx.args['conversation_id'] as String,
-            mode: _modeNamed(ctx.args['mode'] as String),
-          );
-          return {'ok': true};
-        },
-      ),
-      RepoOp(
-        name: 'conversation.rename',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['conversation_id', 'title'],
-        handler: (ctx) async {
-          await spaces.renameConversation(
-            workspaceId: ctx.workspaceId!,
-            userId: ctx.userId,
-            conversationId: ctx.args['conversation_id'] as String,
-            title: ctx.args['title'] as String,
-          );
-          return {'ok': true};
-        },
-      ),
-      RepoOp(
-        name: 'conversation.archive',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['conversation_id'],
-        handler: (ctx) async {
-          await spaces.setConversationArchived(
-            workspaceId: ctx.workspaceId!,
-            userId: ctx.userId,
-            conversationId: ctx.args['conversation_id'] as String,
-            archived: ctx.args['reopen'] != true,
-          );
-          return {'ok': true};
-        },
-      ),
-      RepoOp(
-        // Scope-loaded by id: the repository filters on the bound workspace,
-        // so a foreign conversation is simply not found. There is no space
-        // argument because a caller holding only a conversation id has no
-        // space to name — which is what made resolving this through
-        // `conversation.list` (with the conversation id passed as `space_id`)
-        // fail its ownership check every time.
-        name: 'conversation.getById',
-        kind: RepoOpKind.read,
-        requiredArgs: ['conversation_id'],
-        handler: (ctx) async {
-          final conversation = await conversationRepository.getById(
-            workspaceId: ctx.workspaceId!,
-            conversationId: ctx.args['conversation_id'] as String,
-          );
-          // Its space's gate, derived from the conversation itself.
-          if (conversation != null) {
-            await assertSpaceOwned(
-              ctx.workspaceId!,
-              conversation.spaceId,
-              ctx.userId,
-            );
-          }
-          return {
-            'conversation': conversation == null
-                ? null
-                : conversationToWire(conversation),
-          };
-        },
-      ),
-      RepoOp(
-        name: 'conversation.list',
-        kind: RepoOpKind.read,
-        requiredArgs: ['space_id'],
-        handler: (ctx) async {
-          final list = await spaces.listConversations(
-            workspaceId: ctx.workspaceId!,
-            userId: ctx.userId,
-            spaceId: ctx.args['space_id'] as String,
-          );
-          return {'conversations': list.map(conversationToWire).toList()};
-        },
-      ),
-    ],
     RepoOp(
       name: 'messaging.getMessageById',
       kind: RepoOpKind.read,
@@ -6173,13 +5724,32 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'messaging.addParticipant',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['space_id', 'agent_id'],
+      requiredArgs: ['space_id', 'user_id'],
       handler: (ctx) async {
-        await spaces.addAgent(
-          workspaceId: ctx.workspaceId!,
+        final workspaceId = ctx.workspaceId!;
+        final spaceId = ctx.args['space_id'] as String;
+        final participant = ctx.args['user_id'] as String;
+        // A seat is access: only a member of the workspace takes one, and
+        // giving it is sharing the space (`share`, then an editor tuple).
+        final members = identityMembers;
+        if (members != null &&
+            await members.getMember(workspaceId, participant) == null) {
+          throw const ValidationException(
+            'user_id is not a member of this workspace',
+          );
+        }
+        await spaces.shareSpace(
+          workspaceId: workspaceId,
           userId: ctx.userId,
-          spaceId: ctx.args['space_id'] as String,
-          agentId: ctx.args['agent_id'] as String,
+          spaceId: spaceId,
+          subjectType: 'user',
+          subjectId: participant,
+          relation: 'editor',
+        );
+        await messagingRepository.addParticipant(
+          workspaceId,
+          spaceId,
+          participant,
         );
         return {'ok': true};
       },
@@ -6399,13 +5969,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'messaging.createSpace',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['name', 'agent_ids'],
+      requiredArgs: ['name'],
       handler: (ctx) async {
         final space = await spaces.createSpace(
           workspaceId: ctx.workspaceId!,
           userId: ctx.userId,
           name: ctx.args['name'] as String,
-          agentIds: (ctx.args['agent_ids'] as List).cast<String>(),
           mode: Mode.fromDbValue(ctx.args['mode'] as String? ?? 'chat'),
           isPrivate: ctx.args['is_private'] == true,
           // Optional per-space repo selection; absent → all workspace repos, an
@@ -6527,13 +6096,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     RepoOp(
       name: 'messaging.removeParticipant',
       kind: RepoOpKind.mutate,
-      requiredArgs: ['space_id', 'agent_id'],
+      requiredArgs: ['space_id', 'user_id'],
       handler: (ctx) async {
         await spaces.removeParticipant(
           workspaceId: ctx.workspaceId!,
           userId: ctx.userId,
           spaceId: ctx.args['space_id'] as String,
-          principalId: ctx.args['agent_id'] as String,
+          participantUserId: ctx.args['user_id'] as String,
         );
         return {'ok': true};
       },
@@ -6716,32 +6285,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
       RepoOp(
-        name: 'dispatch.addAgentToSpace',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['space_id', 'agent_id'],
-        handler: (ctx) async {
-          final spaceId = ctx.args['space_id'] as String;
-          await assertSpacePermission(
-            ctx.workspaceId!,
-            spaceId,
-            ctx.userId,
-            'post',
-          );
-          await requireAgentRun(
-            ctx.workspaceId!,
-            ctx.args['agent_id'] as String,
-            ctx.userId,
-          );
-          await dispatch.addAgentToSpace(
-            ctx.workspaceId!,
-            spaceId,
-            ctx.args['agent_id'] as String,
-            renameForGroup: ctx.args['rename_for_group'] != false,
-          );
-          return {'ok': true};
-        },
-      ),
-      RepoOp(
         name: 'dispatch.sendAndDispatch',
         kind: RepoOpKind.mutate,
         requiredArgs: ['space_id', 'content'],
@@ -6762,9 +6305,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             // Authored by the session's user (identity, never client args).
             senderUserId: ctx.userId,
             conversationId: ctx.args['conversation_id'] as String?,
-            structuredMentions: structuredMentionsFromWire(
-              ctx.args['structured_mentions'],
-            ),
             entityRefs: entityRefsFromWire(ctx.args['entity_refs']),
             // What the caller attached, narrowed to `attachments` — the rest of
             // a message's metadata is this server's to write.
@@ -6776,7 +6316,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       RepoOp(
         name: 'dispatch.dispatchAgent',
         kind: RepoOpKind.mutate,
-        requiredArgs: ['space_id', 'agent_id', 'prompt'],
+        requiredArgs: ['space_id', 'prompt'],
         // An agent run reads and edits the space's repos on the caller's
         // behalf and streams the results back to them — code access by proxy,
         // so the caller needs the same read grant the direct surfaces require.
@@ -6791,11 +6331,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'post',
           );
           await requireConversationArg(ctx, spaceId);
-          await requireAgentRun(
-            ctx.workspaceId!,
-            ctx.args['agent_id'] as String,
-            ctx.userId,
+          final runSettings = await runnableSettingsArg(
+            ctx.args['run_settings'],
+            workspaceId: ctx.workspaceId!,
+            modelAvailable: runModelAvailable,
           );
+          refuseReservedDispatchArgs(ctx.args);
           final goal = await startPersonGoalIfAsked(
             ctx,
             command: personGoalCommand,
@@ -6809,13 +6350,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final schema = ctx.args['expected_output_schema'];
           final runId = await dispatch.dispatchAgent(
             spaceId: spaceId,
-            agentId: ctx.args['agent_id'] as String,
             prompt: ctx.args['prompt'] as String,
             workspaceId: ctx.workspaceId!,
             ticketId: ctx.args['ticket_id'] as String?,
-            pipelineRunId: ctx.args['pipeline_run_id'] as String?,
-            pipelineStepId: ctx.args['pipeline_step_id'] as String?,
-            inReplyToAgentId: ctx.args['in_reply_to_agent_id'] as String?,
+            runSettings: runSettings,
             // The run executes on behalf of the session's user (identity,
             // never a client arg): drives the commit co-author trailer and
             // per-user credential selection.
@@ -6829,18 +6367,33 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               ctx.args['output_contract_mode'] as String?,
             ),
           );
+          // A run started on the person's pick: a root's first default.
+          if (runId != null && runSettings != null) {
+            await adoptDispatchPick(
+              ctx,
+              conversations: conversationRepository,
+              defaults: workspaceDefaultRunSettings,
+              settings: runSettings,
+              conversationId: () => resolveConversationId(
+                ctx.workspaceId!,
+                spaceId,
+                ctx.args['conversation_id'],
+              ),
+            );
+          }
           return {'run_id': runId};
         },
       ),
       RepoOp(
         name: 'dispatch.refinePlan',
         kind: RepoOpKind.mutate,
-        requiredArgs: ['space_id', 'feedback'],
+        requiredArgs: ['space_id', 'conversation_id', 'feedback'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
           await dispatch.refinePlan(
             spaceId: spaceId,
+            conversationId: ctx.args['conversation_id'] as String,
             feedback: ctx.args['feedback'] as String,
             workspaceId: ctx.workspaceId!,
             senderUserId: ctx.userId, // identity, never a client arg
@@ -6858,14 +6411,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           await dispatch.retryAgentTurn(
             spaceId: spaceId,
             failedMessageId: ctx.args['failed_message_id'] as String,
-            // The session's workspace and user, never client args. With no
-            // workspace the run is hidden from the composer's stop control
-            // and refused by `dispatch.stopRun`: unstoppable. With no user it
-            // is nobody's run: bot commits, and no sign-in to push with.
+            // The session's workspace and user, never client args: without
+            // them the run is unstoppable, and nobody's (bot commits).
             workspaceId: ctx.workspaceId!,
             requestedByUserId: ctx.userId,
-            // A different model is what changes the outcome; this run only.
+            // A different model or effort changes the outcome; this run only.
             modelOverride: ctx.args['model_override'] as String?,
+            effortOverride: ctx.args['effort_override'] as String?,
           );
           return {'ok': true};
         },
@@ -7147,8 +6699,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ),
     ],
 
-    // Sends selected PR-review findings to an agent that fixes them, posting
-    // into the space. The agent process spawns on the SERVER; the working
+    // Sends selected PR-review findings to a run that fixes them, posting
+    // into the space (on the conversation's model, else the workspace
+    // default). The agent process spawns on the SERVER; the working
     // directory is resolved host-side from the bound workspace (NOT a client
     // path), so a thin client can't aim the agent at an arbitrary directory.
     // Present only when a [ReviewDispatchFn] is wired. Space ownership is
@@ -7157,7 +6710,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       RepoOp(
         name: 'dispatch.reviewFeedbackAgent',
         kind: RepoOpKind.mutate,
-        requiredArgs: ['agent_id', 'prompt', 'space_id'],
+        requiredArgs: ['prompt', 'space_id'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
           await assertSpacePermission(
@@ -7166,15 +6719,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.userId,
             'post',
           );
-          await requireAgentRun(
-            ctx.workspaceId!,
-            ctx.args['agent_id'] as String,
-            ctx.userId,
-          );
+          await requireConversationArg(ctx, spaceId);
           final conversationId = ctx.args['conversation_id'];
           await reviewDispatcher(
             workspaceId: ctx.workspaceId!,
-            agentId: ctx.args['agent_id'] as String,
             prompt: ctx.args['prompt'] as String,
             spaceId: spaceId,
             conversationId: conversationId is String ? conversationId : null,
@@ -7184,7 +6732,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           return {'ok': true};
         },
       ),
-
     ...buildNewsfeedOps(newsfeedRepository),
     // The other real-external-data lane besides the newsfeed: the SERVER
     // fetches public repo metadata and caches it, the visitor reads the one
@@ -7202,8 +6749,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
 
     ...buildMemoryOps(
       memoryDomainRepository: memoryDomainRepository,
-      memoryAccessGrantRepository: memoryAccessGrantRepository,
       agentWorkingMemoryRepository: agentWorkingMemoryRepository,
+      requireConversationSpace: requireConversationSpace,
       memoryFactRepository: memoryFactRepository,
       memoryPolicyRepository: memoryPolicyRepository,
     ),
@@ -8065,7 +7612,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               ref: ctx.args['ref'] as String?,
               allowQuarantineOverride: allowOverride,
               spaceId: ctx.args['space_id'] as String?,
-              agentId: ctx.args['agent_id'] as String?,
               actingUserId: ctx.userId,
             );
             return {
@@ -8165,7 +7711,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               allowQuarantineOverride:
                   ctx.args['allow_quarantine_override'] == true,
               spaceId: ctx.args['space_id'] as String?,
-              agentId: ctx.args['agent_id'] as String?,
               actingUserId: ctx.userId,
             );
             return {
@@ -8264,8 +7809,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'llm_reviewed': result.llmReviewed,
             'capabilities': result.capabilities,
             'findings': [for (final f in result.findings) f.toJson()],
-            if (result.detachedAgents.isNotEmpty)
-              'detached_agents': result.detachedAgents,
             if (recorded.runId != null) 'run_id': recorded.runId,
           };
         },
@@ -8475,85 +8018,16 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         name: 'providers.listModels',
         kind: RepoOpKind.read,
         workspaceScoped: false,
-        handler: (ctx) async {
-          final requested = ctx.args['provider_id'] as String?;
-          final ids = requested != null
-              ? [requested]
-              : [
-                  ...harnessSupportedProviderIds,
-                  for (final def in await _customProviderDefs(harnessCreds))
-                    def.providerId,
-                ];
-          final models = <Map<String, dynamic>>[];
-          for (final id in ids) {
-            var cred = await harnessCreds.activeCredential(id);
-            // Only connected providers contribute models (a custom provider
-            // always carries its definition credential — method `none` when
-            // keyless). The model list is always the provider's own live
-            // catalog, with stored per-model overrides winning field by field;
-            // models.dev is used only to enrich prices/context client-side.
-            if (cred == null) {
-              continue;
-            }
-            if (cred.method == HarnessAuthMethod.oauth && oauthBroker != null) {
-              cred = await oauthBroker.refreshIfNeeded(cred);
-            }
-            final overrides = await HarnessModelOverrideCache.load(
-              harnessCreds,
-              id,
-            );
-            final reported = <String>{};
-            try {
-              final provider = harnessProviderFactory.create(
-                providerId: id,
-                credential: cred,
-                // No model info: false keeps the pre-pass plain-string turn.
-                supportsImageInput: false,
-              );
-              for (final m in await provider.listModels()) {
-                reported.add(m.id);
-                final ov = overrides[m.id];
-                models.add(
-                  HarnessModelInfo(
-                    id: '$id/${m.id}',
-                    providerId: id,
-                    displayName: m.displayName,
-                    inputCostPerMTokens: m.inputCostPerMTokens,
-                    outputCostPerMTokens: m.outputCostPerMTokens,
-                    contextWindow: ov?.contextWindow ?? m.contextWindow,
-                    maxOutputTokens: ov?.maxOutputTokens,
-                    inputModalities: ov?.inputModalities ?? const [],
-                    outputModalities: ov?.outputModalities ?? const [],
-                    hasOverride: ov != null,
-                  ).toJson(),
-                );
-              }
-            } on Object {
-              // Endpoint unreachable — this provider contributes no live models
-              // until it answers again ("Sync now" retries). Manual models
-              // below are still listed: they are the whole point of registering
-              // a model by hand on an endpoint that cannot enumerate its own.
-            }
-            for (final entry in overrides.entries) {
-              if (!entry.value.manual || reported.contains(entry.key)) {
-                continue;
-              }
-              final ov = entry.value;
-              models.add(
-                HarnessModelInfo(
-                  id: '$id/${entry.key}',
-                  providerId: id,
-                  contextWindow: ov.contextWindow,
-                  maxOutputTokens: ov.maxOutputTokens,
-                  inputModalities: ov.inputModalities,
-                  outputModalities: ov.outputModalities,
-                  hasOverride: true,
-                  manual: true,
-                ).toJson(),
-              );
-            }
-          }
-          return {'models': models};
+        handler: (ctx) async => {
+          'models': [
+            for (final m in await listHarnessModels(
+              credentials: harnessCreds,
+              factory: harnessProviderFactory,
+              refresher: oauthBroker,
+              providerId: ctx.args['provider_id'] as String?,
+            ))
+              m.toJson(),
+          ],
         },
       ),
     if (harnessCreds != null)
@@ -9031,7 +8505,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     // One run's recorded activity timeline — the replay half of the activity
     // tab (the live half is `agent_run_log.watchRunTranscript`). Resolves a
     // subagent's own transcript OR a top-level run's own `agent_turn`
-    // message via [loadRunReplay]. Absent when no transcript store is wired, so
+    // message via [replayOf]. Absent when no transcript store is wired, so
     // a host without one is default-deny rather than silently empty.
     if (runTranscriptRepository != null)
       RepoOp(
@@ -9055,7 +8529,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             );
           }
           await prData.requireRunLog(ctx.workspaceId!, ctx.userId, run);
-          final replay = await loadRunReplay(ctx.workspaceId!, runId);
+          final replay = await replayOf(ctx.workspaceId!, runId);
           final transcript = replay.row;
           var segments = replay.segments;
           // Crash mid-run: the run row is terminal but the recording was never
@@ -9129,27 +8603,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
     RepoOp(
-      name: 'agent_run_log.activeRunForAgent',
-      kind: RepoOpKind.read,
-      requiredArgs: ['agent_id'],
-      handler: (ctx) async {
-        final log = await agentRunLogRepository.activeRunForAgent(
-          ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
-        );
-        // Validate ownership before returning (ID-only lookup is not a
-        // boundary); a foreign agent's run must not surface here.
-        if (log != null && log.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Agent run log belongs to a different workspace',
-          );
-        }
-        final hidden = await prData.hiddenSpaces(ctx.workspaceId!, ctx.userId);
-        final seen = log != null && !hidden.contains(log.spaceId);
-        return {'log': seen ? agentRunLogToWire(log) : null};
-      },
-    ),
-    RepoOp(
       name: 'agent_run_log.forPipelineRun',
       kind: RepoOpKind.read,
       requiredArgs: ['pipeline_run_id'],
@@ -9176,196 +8629,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     ),
     ...buildAgentRunLogWriteOps(
       agentRunLogRepository,
-      agentRepository: agentRepository,
       processDetection: processDetection,
       eventBus: eventBus,
       requireRunLog: prData.requireRunLog,
-    ),
-
-    RepoOp(
-      name: 'team.insertTeam',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['team'],
-      handler: (ctx) async {
-        final team = teamFromWire(
-          (ctx.args['team'] as Map).cast<String, dynamic>(),
-        );
-        // A client cannot create a team in a foreign workspace.
-        if (team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        if (await teamRepository.getTeam(ctx.workspaceId!, team.id) != null) {
-          // Never a second insert over a team somebody else manages.
-          throw const ValidationException('A team with this id exists.');
-        }
-        Future<void> insert() async {
-          await teamRepository.insertTeam(team);
-          // Whoever made the team runs it.
-          await rebacRepository.writeTuple(
-            RebacTuple(
-              workspaceId: ctx.workspaceId!,
-              object: RebacObject(type: 'team', id: team.id),
-              relation: 'manager',
-              subject: RebacSubject.user(ctx.userId),
-              grantedBy: ctx.userId,
-              createdAt: DateTime.now().toUtc(),
-            ),
-          );
-        }
-
-        await rebacRepository.transaction(ctx.workspaceId!, insert);
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'team.updateTeam',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['team'],
-      handler: (ctx) async {
-        final team = teamFromWire(
-          (ctx.args['team'] as Map).cast<String, dynamic>(),
-        );
-        // The incoming team must belong to the bound workspace and the
-        // persisted row must too — block re-homing a foreign team.
-        if (team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        final existing = await teamRepository.getTeam(
-          ctx.workspaceId!,
-          team.id,
-        );
-        if (existing != null && existing.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        if (existing == null) {
-          throw const NotFoundException('Team not found');
-        }
-        await requireTeamManage(ctx.workspaceId!, team.id, ctx.userId);
-        await teamRepository.updateTeam(team);
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'team.deleteTeam',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['id'],
-      handler: (ctx) async {
-        final id = ctx.args['id'] as String;
-        // ID-only delete is not a boundary: load + validate ownership first.
-        final existing = await teamRepository.getTeam(ctx.workspaceId!, id);
-        if (existing != null && existing.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        await requireTeamManage(ctx.workspaceId!, id, ctx.userId);
-        await teamRepository.deleteTeam(ctx.workspaceId!, id);
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'team.getTeam',
-      kind: RepoOpKind.read,
-      requiredArgs: ['id'],
-      handler: (ctx) async {
-        final team = await teamRepository.getTeam(
-          ctx.workspaceId!,
-          ctx.args['id'] as String,
-        );
-        if (team == null) {
-          throw const NotFoundException('Team not found');
-        }
-        // ID-only lookup is not a scoping boundary; reject foreign rows.
-        if (team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        return {'team': teamToWire(team)};
-      },
-    ),
-    RepoOp(
-      name: 'team.teamsForWorkspace',
-      kind: RepoOpKind.read,
-      requiredArgs: [],
-      handler: (ctx) async {
-        final teams = await teamRepository.teamsForWorkspace(ctx.workspaceId!);
-        return {'teams': teams.map(teamToWire).toList()};
-      },
-    ),
-    RepoOp(
-      name: 'team.addMember',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['member'],
-      handler: (ctx) async {
-        final member = teamMemberFromWire(
-          (ctx.args['member'] as Map).cast<String, dynamic>(),
-        );
-        // Members are keyed only by team_id; validate the team is owned by the
-        // bound workspace before linking an agent to it.
-        final team = await teamRepository.getTeam(
-          ctx.workspaceId!,
-          member.teamId,
-        );
-        if (team == null || team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        await requireTeamManage(ctx.workspaceId!, member.teamId, ctx.userId);
-        if (await agentRepository.getById(ctx.workspaceId!, member.agentId) ==
-            null) {
-          throw const ValidationException('Agent not found in workspace.');
-        }
-        await teamRepository.addMember(ctx.workspaceId!, member);
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'team.removeMember',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['team_id', 'agent_id'],
-      handler: (ctx) async {
-        final teamId = ctx.args['team_id'] as String;
-        final team = await teamRepository.getTeam(ctx.workspaceId!, teamId);
-        if (team == null || team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        await requireTeamManage(ctx.workspaceId!, teamId, ctx.userId);
-        await teamRepository.removeMember(
-          ctx.workspaceId!,
-          teamId,
-          ctx.args['agent_id'] as String,
-        );
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'team.membersOf',
-      kind: RepoOpKind.read,
-      requiredArgs: ['team_id'],
-      handler: (ctx) async {
-        final teamId = ctx.args['team_id'] as String;
-        final team = await teamRepository.getTeam(ctx.workspaceId!, teamId);
-        if (team == null || team.workspaceId != ctx.workspaceId) {
-          throw const WorkspaceMismatchException(
-            'Team belongs to a different workspace',
-          );
-        }
-        final members = await teamRepository.membersOf(
-          ctx.workspaceId!,
-          teamId,
-        );
-        return {'members': members.map(teamMemberToWire).toList()};
-      },
     ),
 
     RepoOp(
@@ -10861,94 +10127,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
     ],
-    ...orchestrationOps.ops,
-    // Per-node cost/time/blast-radius estimate (PRD 17 §3): gathers history +
-    // impact server-side, runs the pure estimator, persists what the operator
-    // saw into the stored proposal/plan and returns the ranges. Honest or
-    // absent — a node without history reports `sampleSize: 0`.
-    if (estimateOrch != null)
-      RepoOp(
-        name: 'plan.estimate',
-        kind: RepoOpKind.mutate,
-        handler: (ctx) async {
-          final orchestrationId = ctx.args['orchestration_id'];
-          if (orchestrationId is String && orchestrationId.isNotEmpty) {
-            // The estimate is written into the orchestration: its space's.
-            final space = (await orchestrationRepository.getById(
-              ctx.workspaceId!,
-              orchestrationId,
-            ))?.spaceId;
-            if (space != null && space.isNotEmpty) {
-              await prData.requireSpace(ctx.workspaceId!, ctx.userId, space);
-            }
-            return {
-              'estimate': await estimateOrch(ctx.workspaceId!, orchestrationId),
-            };
-          }
-          final planId = ctx.args['plan_id'];
-          if (planId is String && planId.isNotEmpty && estimatePlan != null) {
-            return {'estimate': await estimatePlan(ctx.workspaceId!, planId)};
-          }
-          throw const ValidationException(
-            'plan.estimate needs orchestration_id or plan_id',
-          );
-        },
-      ),
-    if (plansRepo != null) ...[
-      RepoOp(
-        name: 'plan.getById',
-        kind: RepoOpKind.read,
-        requiredArgs: ['plan_id'],
-        handler: (ctx) async {
-          final doc = await plansRepo.getById(
-            ctx.workspaceId!,
-            ctx.args['plan_id'] as String,
-          );
-          if (doc == null) {
-            throw const NotFoundException('Plan not found');
-          }
-          return {'plan': planDocumentToWire(doc)};
-        },
-      ),
-      // Reject / supersede a proposed plan (approve has its own op below —
-      // it materializes, so it needs the engine-owning host).
-      RepoOp(
-        name: 'plan.updateStatus',
-        kind: RepoOpKind.mutate,
-        // Reversible: the prior plan status is captured client-side and
-        // re-applied.
-        undoClass: UndoClass.reversible,
-        requiredArgs: ['plan_id', 'status'],
-        handler: (ctx) async {
-          final doc = await plansRepo.getById(
-            ctx.workspaceId!,
-            ctx.args['plan_id'] as String,
-          );
-          if (doc == null) {
-            throw const NotFoundException('Plan not found');
-          }
-          await plansRepo.upsert(
-            doc.copyWith(
-              status: PlanDocumentStatus.fromName(ctx.args['status'] as String),
-              updatedAt: DateTime.now(),
-            ),
-          );
-          return {'ok': true};
-        },
-      ),
-      RepoOp(
-        name: 'plan.delete',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['plan_id'],
-        handler: (ctx) async {
-          await plansRepo.deleteById(
-            ctx.workspaceId!,
-            ctx.args['plan_id'] as String,
-          );
-          return {'ok': true};
-        },
-      ),
-    ],
     // Read-only: artifacts are written by the agent-facing MCP tools
     // (`publish_artifact` / `revise_artifact`), never by a client, so there is
     // deliberately no `workProduct.save` op here. Every read goes through the
@@ -11039,121 +10217,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
     ],
-    // Approves a plan document: compiles it into a single-role orchestration
-    // and runs the SAME deterministic approve/materialize path (incl. partial
-    // approval via `approved_node_keys`).
-    if (approvePlan != null)
-      RepoOp(
-        name: 'plan.approve',
-        kind: RepoOpKind.mutate,
-        // Compiles the plan into an orchestration and runs the same approve
-        // path that starts pipelines.
-        actionClasses: const {ActionClass.processSpawn},
-        requiredArgs: ['plan_id'],
-        handler: (ctx) async {
-          final rawKeys = ctx.args['approved_node_keys'];
-          return approvePlan(
-            workspaceId: ctx.workspaceId!,
-            planId: ctx.args['plan_id'] as String,
-            approvedNodeKeys: rawKeys is List
-                ? rawKeys.whereType<String>().toSet()
-                : null,
-            maxCostMicros: (ctx.args['max_cost_micros'] as num?)?.toInt(),
-            approvedByUserId: ctx.userId,
-          );
-        },
-      ),
-    if (playbooksRepo != null) ...[
-      RepoOp(
-        name: 'playbook.getById',
-        kind: RepoOpKind.read,
-        requiredArgs: ['playbook_id'],
-        handler: (ctx) async {
-          final playbook = await playbooksRepo.getById(
-            ctx.workspaceId!,
-            ctx.args['playbook_id'] as String,
-          );
-          if (playbook == null) {
-            throw const NotFoundException('Playbook not found');
-          }
-          return {'playbook': playbookToWire(playbook)};
-        },
-      ),
-      RepoOp(
-        name: 'playbook.save',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['playbook'],
-        handler: (ctx) async {
-          final w = (ctx.args['playbook'] as Map).cast<String, dynamic>();
-          final workspaceId = ctx.workspaceId!;
-          if ((w['workspace_id'] as String?) != workspaceId) {
-            throw const WorkspaceMismatchException(
-              'Playbook belongs to a different workspace.',
-            );
-          }
-          final now = DateTime.now();
-          final existing = await playbooksRepo.getById(
-            workspaceId,
-            w['id'] as String? ?? '',
-          );
-          final playbook = Playbook(
-            id: w['id'] as String,
-            workspaceId: workspaceId,
-            name: w['name'] as String? ?? '',
-            description: w['description'] as String? ?? '',
-            params: Playbook.paramsFromJsonString(
-              w['params_json'] as String? ?? '[]',
-            ),
-            sourceProposal: OrchestrationProposal.fromJsonString(
-              w['source_proposal_json'] as String? ?? '{}',
-            ),
-            version: existing == null ? 1 : existing.version + 1,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          );
-          await playbooksRepo.upsert(playbook);
-          return {'playbook': playbookToWire(playbook)};
-        },
-      ),
-      RepoOp(
-        name: 'playbook.delete',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['playbook_id'],
-        handler: (ctx) async {
-          await playbooksRepo.deleteById(
-            ctx.workspaceId!,
-            ctx.args['playbook_id'] as String,
-          );
-          return {'ok': true};
-        },
-      ),
-    ],
-    // Instantiates + proposes a playbook run. Phone-callable BY DESIGN
-    // (PRD 17 §10 "phone-triggerable"): it only PROPOSES a plan — the
-    // operator still approves before anything executes or spends, which is
-    // what keeps this inside the companion tier's no-unbounded-spend rule.
-    if (playbookRun != null)
-      RepoOp(
-        name: 'playbook.run',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['playbook_id', 'ticket_id'],
-        handler: (ctx) async {
-          final rawArgs = ctx.args['args'];
-          return playbookRun(
-            workspaceId: ctx.workspaceId!,
-            ticketId: ctx.args['ticket_id'] as String,
-            playbookId: ctx.args['playbook_id'] as String,
-            args: rawArgs is Map
-                ? {
-                    for (final e in rawArgs.entries)
-                      if (e.key is String && e.value != null)
-                        e.key as String: e.value.toString(),
-                  }
-                : const {},
-            userId: ctx.userId,
-          );
-        },
-      ),
     // Reads are workspace-scoped via the synthetic PR key; compute + blast
     // radius run on a host that owns the code graph + git + PR fetch.
     if (reviewCohortRepository != null)
@@ -12024,24 +11087,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         return {'comments': comments.map(approvalCommentToWire).toList()};
       },
     ),
-    // Computed presence (availability × workload) for every agent in the
-    // bound workspace, keyed by agent id — not a repo stream, so it is a read
-    // op rather than a watch.
-    RepoOp(
-      name: 'agent_presence.forWorkspace',
-      kind: RepoOpKind.read,
-      handler: (ctx) async {
-        final byAgent = await agentPresenceService.presenceForWorkspace(
-          ctx.workspaceId!,
-        );
-        return {
-          'presence': {
-            for (final entry in byAgent.entries)
-              entry.key: agentPresenceToWire(entry.value),
-          },
-        };
-      },
-    ),
     // Workspace-scoped (the bound workspace is `ctx.workspaceId!`); each op
     // additionally requires the `conversation_id` it operates on, and proves
     // the conversation belongs to that workspace before it touches a row. The
@@ -12449,14 +11494,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               .of(ctx.workspaceId!)
               .spaceExtrasDao
               .watchAutonomyForSpace(ctx.workspaceId!, spaceId)
-              .map(
-                (rows) => {
-                  'autonomy': [
-                    for (final r in rows)
-                      {'agent_id': r.agentId, 'level': r.autonomyLevel},
-                  ],
-                },
-              );
+              .map((rows) => {'level': rows.firstOrNull?.autonomyLevel});
         },
       ),
       WatchQuery(
@@ -12684,73 +11722,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             .watchForWorkspace(ctx.workspaceId!)
             .map((list) => {'logs': list.map(ticketSyncLogToWire).toList()}),
       ),
-    WatchQuery(
-      name: 'agents.watchForWorkspace',
-      handler: (ctx) {
-        final ws = ctx.workspaceId!;
-        final source = reemitOn(
-          agentRepository.watchByWorkspace(ws),
-          rebacRepository.watchChanges(ws),
-        );
-        return source.asyncMap((list) async {
-          if (list.isEmpty) {
-            return {'agents': list.map(agentToWire).toList()};
-          }
-          final allowed = await rebacEngine.listAccessibleIds(
-            ws,
-            RebacSubject.user(ctx.userId),
-            'agent',
-            'view',
-            candidateIds: [for (final a in list) a.id],
-          );
-          return {
-            'agents': [
-              for (final a in list)
-                if (allowed.contains(a.id)) agentToWire(a),
-            ],
-          };
-        });
-      },
-    ),
-    // The dashboard's global all-agents view — membership-scoped via
-    // [visibleRows]: "all" is all workspaces the SUBSCRIBER belongs to; a
-    // non-member's agents never stream.
-    WatchQuery(
-      name: 'agents.watchAll',
-      workspaceScoped: false,
-      handler: (ctx) =>
-          visibleRows(
-            ctx,
-            agentRepository.watchAll(),
-            (a) => a.workspaceId,
-          ).asyncMap((list) async {
-            if (list.isEmpty) {
-              return {'agents': list.map(agentToWire).toList()};
-            }
-            final actor = RebacSubject.user(ctx.userId);
-            final byWs = <String, List<String>>{};
-            for (final a in list) {
-              byWs.putIfAbsent(a.workspaceId, () => []).add(a.id);
-            }
-            final allowedByWs = <String, Set<String>>{};
-            for (final entry in byWs.entries) {
-              allowedByWs[entry.key] = await rebacEngine.listAccessibleIds(
-                entry.key,
-                actor,
-                'agent',
-                'view',
-                candidateIds: entry.value,
-              );
-            }
-            return {
-              'agents': [
-                for (final a in list)
-                  if (allowedByWs[a.workspaceId]?.contains(a.id) ?? false)
-                    agentToWire(a),
-              ],
-            };
-          }),
-    ),
     // A workspace's repos, in the operator's manual order, narrowed to the
     // caller's grants (admins: all), live, each with the reason its path is
     // not served (`path_issue`). Workspace-scoped: there is no
@@ -12994,7 +11965,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           // same shared id — which is why only replay-after-restart was blank.
           final persisted = streamRegistry.isActive(runId)
               ? const <TranscriptSegment>[]
-              : (await loadRunReplay(ctx.workspaceId!, runId)).segments;
+              : (await replayOf(ctx.workspaceId!, runId)).segments;
           final restricted = await viewerTraceRestricted(
             ctx.workspaceId!,
             run.spaceId ?? '',
@@ -13024,18 +11995,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ),
     // Conversations (streams) inside a space — flat equals, threads included.
     if (watchConversationsForSpace != null)
-      WatchQuery(
-        name: 'conversation.watchForSpace',
-        handler: (ctx) async* {
-          final spaceId = ctx.args['space_id'] as String?;
-          if (spaceId == null) {
-            throw const NotFoundException('Missing space_id');
-          }
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-          yield* watchConversationsForSpace(ctx.workspaceId!, spaceId).map(
-            (list) => {'conversations': list.map(conversationToWire).toList()},
-          );
-        },
+      conversationsForSpaceWatch(
+        watch: watchConversationsForSpace,
+        assertSpaceOwned: assertSpaceOwned,
+        guardSpace: prData.guardSpace,
       ),
     // Conversations in a space whose automatic title is being generated
     // right now — the tab, header and sidebar scramble their label meanwhile.
@@ -13174,40 +12137,37 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           .watchByWorkspace(ctx.workspaceId!)
           .map((list) => {'domains': list.map(memoryDomainToWire).toList()}),
     ),
-    WatchQuery(
-      name: 'memory_access_grant.watchByWorkspace',
-      minRole: WorkspaceRole.member,
-      handler: (ctx) => memoryAccessGrantRepository
-          .watchByWorkspace(ctx.workspaceId!)
-          .map(
-            (list) => {'grants': list.map(memoryAccessGrantToWire).toList()},
-          ),
+    workingMemoryWatchByConversation(
+      memories: agentWorkingMemoryRepository,
+      requireConversationSpace: requireConversationSpace,
+      guardSpace: prData.guardSpace,
     ),
-    WatchQuery(
-      name: 'agent_working_memory.watchByAgent',
-      handler: (ctx) {
-        final agentId = ctx.args['agent_id'] as String?;
-        if (agentId == null) {
-          throw const NotFoundException('Missing agent_id');
-        }
-        return agentWorkingMemoryRepository
-            .watchByAgent(ctx.workspaceId!, agentId)
-            .map(
-              (memory) => {
-                'memory': memory == null
-                    ? null
-                    : agentWorkingMemoryToWire(memory),
-              },
-            );
-      },
-    ),
+    // Every conversation's notes the caller may read: a conversation in a
+    // space hidden from them (or gone) is left out.
     WatchQuery(
       name: 'agent_working_memory.watchByWorkspace',
-      handler: (ctx) => agentWorkingMemoryRepository
-          .watchByWorkspace(ctx.workspaceId!)
-          .map(
-            (list) => {'memories': list.map(agentWorkingMemoryToWire).toList()},
-          ),
+      handler: (ctx) {
+        final workspaceId = ctx.workspaceId!;
+        return agentWorkingMemoryRepository
+            .watchByWorkspace(workspaceId)
+            .asyncMap((list) async {
+              final hidden = await prData.hiddenSpaces(workspaceId, ctx.userId);
+              final readable = <AgentWorkingMemory>[];
+              for (final memory in list) {
+                final conversation = await conversationRepository?.getById(
+                  workspaceId: workspaceId,
+                  conversationId: memory.conversationId,
+                );
+                if (conversation != null &&
+                    !hidden.contains(conversation.spaceId)) {
+                  readable.add(memory);
+                }
+              }
+              return {
+                'memories': readable.map(agentWorkingMemoryToWire).toList(),
+              };
+            });
+      },
     ),
     WatchQuery(
       name: 'memory_fact.watchForWorkspace',
@@ -13252,7 +12212,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         minRole: WorkspaceRole.member,
         handler: (ctx) => workspaceSettingsRepository
             .watchAll(ctx.workspaceId!)
-            .map((settings) => {'settings': settings}),
+            .map((all) => {'settings': clientWorkspaceSettings(all)}),
       ),
     if (actionPolicyRepository != null)
       WatchQuery(
@@ -13272,16 +12232,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     ...buildReviewSpaceWatchQueries(
       reviewSpaces: reviewSpaceRepository,
       watchPrVisibility: watchPrVisibility,
-    ),
-    WatchQuery(
-      name: 'agent_run_log.watchByAgent',
-      handler: (ctx) => prData.runLogFrames(
-        ctx,
-        agentRunLogRepository.watchByAgent(
-          ctx.workspaceId!,
-          requireStringArg(ctx.args, 'agent_id'),
-        ),
-      ),
     ),
     WatchQuery(
       name: 'agent_run_log.watchActiveByConversation',
@@ -13356,32 +12306,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             (l) => l.workspaceId,
           ),
         );
-      },
-    ),
-    WatchQuery(
-      name: 'team.watchTeamsForWorkspace',
-      handler: (ctx) => teamRepository
-          .watchTeamsForWorkspace(ctx.workspaceId!)
-          .map((list) => {'teams': list.map(teamToWire).toList()}),
-    ),
-    WatchQuery(
-      name: 'team.watchMembersOf',
-      handler: (ctx) {
-        final teamId = requireStringArg(ctx.args, 'team_id');
-        return Stream.fromFuture(
-          teamRepository.getTeam(ctx.workspaceId!, teamId),
-        ).asyncExpand((team) {
-          if (team == null || team.workspaceId != ctx.workspaceId) {
-            return Stream<Map<String, dynamic>>.error(
-              const WorkspaceMismatchException(
-                'Team belongs to a different workspace',
-              ),
-            );
-          }
-          return teamRepository
-              .watchMembersOf(ctx.workspaceId!, teamId)
-              .map((list) => {'members': list.map(teamMemberToWire).toList()});
-        });
       },
     ),
     WatchQuery(
@@ -13657,21 +12581,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             },
           ),
     ),
-    ...orchestrationOps.watches,
-    if (plansRepo != null) ...[
-      WatchQuery(
-        name: 'plan.watchForWorkspace',
-        handler: (ctx) => plansRepo
-            .watchForWorkspace(ctx.workspaceId!)
-            .map((list) => {'plans': list.map(planDocumentToWire).toList()}),
-      ),
-      WatchQuery(
-        name: 'plan.watchById',
-        handler: (ctx) => plansRepo
-            .watchById(ctx.workspaceId!, requireStringArg(ctx.args, 'plan_id'))
-            .map((d) => {'plan': d == null ? null : planDocumentToWire(d)}),
-      ),
-    ],
     if (workProductsRepo != null) ...[
       // One artifact, live: the artifact bubble carries ids only and watches
       // the row, so a `revise_artifact` re-renders the existing card instead of
@@ -13763,13 +12672,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         },
       ),
     ],
-    if (playbooksRepo != null)
-      WatchQuery(
-        name: 'playbook.watchForWorkspace',
-        handler: (ctx) => playbooksRepo
-            .watchForWorkspace(ctx.workspaceId!)
-            .map((list) => {'playbooks': list.map(playbookToWire).toList()}),
-      ),
     if (documentService != null && documentRepository != null)
       ...buildDocumentWatches(
         service: documentService,
@@ -14564,6 +13466,3 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
 
 /// The mode a client names. A name that is no mode is refused: read as the
 /// default it would open a conversation for writing that was meant read-only.
-Mode _modeNamed(String name) =>
-    Mode.values.asNameMap()[name] ??
-    (throw ValidationException('Unknown mode "$name".'));

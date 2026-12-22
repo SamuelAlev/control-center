@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/services/policy_resolver.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
+import 'package:cc_domain/features/guardrails/domain/value_objects/action_request.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:test/test.dart';
 
@@ -30,99 +31,88 @@ ActionPolicyRule _rule({
 void main() {
   const resolver = PolicyResolver();
 
-  group(
-    'scope precedence (space > agent > workspace > preset > default)',
-    () {
-      test('space rule wins over agent, workspace and mode preset', () {
-        final rules = [
-          _rule(
-            scopeType: ActionScopeType.space,
-            scopeId: 'c1',
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.allow,
-          ),
-          _rule(
-            scopeType: ActionScopeType.agent,
-            scopeId: 'a1',
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.prompt,
-          ),
-          _rule(
-            scopeType: ActionScopeType.workspace,
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.deny,
-          ),
-        ];
+  group('scope precedence (space > agent > workspace > preset > default)', () {
+    test('space rule wins over workspace and mode preset', () {
+      final rules = [
+        _rule(
+          scopeType: ActionScopeType.space,
+          scopeId: 'c1',
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.allow,
+        ),
+        _rule(
+          scopeType: ActionScopeType.workspace,
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.deny,
+        ),
+      ];
 
-        // Even under a read-only mode (whose preset would deny gitPush), the
-        // space rule is found first in the scope chain and decides.
-        final r = resolver.resolveClass(
-          ActionClass.gitPush,
-          rules: rules,
-          spaceId: 'c1',
-          agentId: 'a1',
-          mode: Mode.plan,
-        );
+      // Even under a read-only mode (whose preset would deny gitPush), the
+      // space rule is found first in the scope chain and decides.
+      final r = resolver.resolveClass(
+        ActionClass.gitPush,
+        rules: rules,
+        spaceId: 'c1',
+        mode: Mode.plan,
+      );
 
-        expect(r.decision, ActionDecision.allow);
-        expect(r.source, 'space');
-        expect(r.rule, isNotNull);
-      });
+      expect(r.decision, ActionDecision.allow);
+      expect(r.source, 'space');
+      expect(r.rule, isNotNull);
+    });
 
-      test('agent rule wins when no space rule matches', () {
-        final rules = [
-          _rule(
-            scopeType: ActionScopeType.agent,
-            scopeId: 'a1',
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.prompt,
-          ),
-          _rule(
-            scopeType: ActionScopeType.workspace,
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.deny,
-          ),
-        ];
+    test('another space\'s rule does not apply; the workspace decides', () {
+      final rules = [
+        _rule(
+          scopeType: ActionScopeType.space,
+          scopeId: 'c2',
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.allow,
+        ),
+        _rule(
+          scopeType: ActionScopeType.workspace,
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.deny,
+        ),
+      ];
 
-        final r = resolver.resolveClass(
-          ActionClass.gitPush,
-          rules: rules,
-          spaceId: 'c1',
-          agentId: 'a1',
-        );
+      final r = resolver.resolveClass(
+        ActionClass.gitPush,
+        rules: rules,
+        spaceId: 'c1',
+      );
 
-        expect(r.decision, ActionDecision.prompt);
-        expect(r.source, 'agent');
-      });
+      expect(r.decision, ActionDecision.deny);
+      expect(r.source, 'workspace');
+    });
 
-      test('workspace rule wins over the mode preset', () {
-        final rules = [
-          _rule(
-            scopeType: ActionScopeType.workspace,
-            actionClass: ActionClass.gitPush,
-            decision: ActionDecision.allow,
-          ),
-        ];
+    test('workspace rule wins over the mode preset', () {
+      final rules = [
+        _rule(
+          scopeType: ActionScopeType.workspace,
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.allow,
+        ),
+      ];
 
-        // plan mode preset would deny gitPush; an explicit store rule beats it.
-        final r = resolver.resolveClass(
-          ActionClass.gitPush,
-          rules: rules,
-          mode: Mode.plan,
-        );
+      // plan mode preset would deny gitPush; an explicit store rule beats it.
+      final r = resolver.resolveClass(
+        ActionClass.gitPush,
+        rules: rules,
+        mode: Mode.plan,
+      );
 
-        expect(r.decision, ActionDecision.allow);
-        expect(r.source, 'workspace');
-      });
-    },
-  );
+      expect(r.decision, ActionDecision.allow);
+      expect(r.source, 'workspace');
+    });
+  });
 
   group('determinism', () {
     test('same inputs produce the same decision across repeated calls', () {
       final rules = [
         _rule(
-          scopeType: ActionScopeType.agent,
-          scopeId: 'a1',
+          scopeType: ActionScopeType.space,
+          scopeId: 'c1',
           actionClass: ActionClass.gitPush,
           decision: ActionDecision.prompt,
         ),
@@ -136,13 +126,13 @@ void main() {
       final first = resolver.resolveClass(
         ActionClass.gitPush,
         rules: rules,
-        agentId: 'a1',
+        spaceId: 'c1',
       );
       for (var i = 0; i < 20; i++) {
         final again = resolver.resolveClass(
           ActionClass.gitPush,
           rules: rules,
-          agentId: 'a1',
+          spaceId: 'c1',
         );
         expect(again.decision, first.decision);
         expect(again.source, first.source);
@@ -245,12 +235,12 @@ void main() {
   });
 
   group('allow-beats-deny is gone; scope specificity decides', () {
-    test('agent allow + workspace deny on the same class -> allow (agent > '
+    test('space allow + workspace deny on the same class -> allow (space > '
         'workspace, NOT allow > deny)', () {
       final rules = [
         _rule(
-          scopeType: ActionScopeType.agent,
-          scopeId: 'a1',
+          scopeType: ActionScopeType.space,
+          scopeId: 'c1',
           actionClass: ActionClass.gitPush,
           decision: ActionDecision.allow,
         ),
@@ -264,11 +254,11 @@ void main() {
       final r = resolver.resolveClass(
         ActionClass.gitPush,
         rules: rules,
-        agentId: 'a1',
+        spaceId: 'c1',
       );
 
       expect(r.decision, ActionDecision.allow);
-      expect(r.source, 'agent');
+      expect(r.source, 'space');
     });
 
     test('within one scope there is only one rule per class (unique key), so '
@@ -340,25 +330,26 @@ void main() {
   });
 
   group('scope chain without a space', () {
-    test('resolveClass(gitPush, spaceId: null, agentId: a1) with an agent '
-        'allow rule -> allow (agent scope)', () {
+    test('resolveClass(gitPush, spaceId: null) skips space rules and the '
+        'workspace rule decides', () {
       final rules = [
         _rule(
-          scopeType: ActionScopeType.agent,
-          scopeId: 'a1',
+          scopeType: ActionScopeType.space,
+          scopeId: 'c1',
+          actionClass: ActionClass.gitPush,
+          decision: ActionDecision.deny,
+        ),
+        _rule(
+          scopeType: ActionScopeType.workspace,
           actionClass: ActionClass.gitPush,
           decision: ActionDecision.allow,
         ),
       ];
 
-      final r = resolver.resolveClass(
-        ActionClass.gitPush,
-        rules: rules,
-        agentId: 'a1',
-      );
+      final r = resolver.resolveClass(ActionClass.gitPush, rules: rules);
 
       expect(r.decision, ActionDecision.allow);
-      expect(r.source, 'agent');
+      expect(r.source, 'workspace');
     });
   });
 
@@ -387,6 +378,62 @@ void main() {
       final r = resolver.resolveClass(ActionClass.gitCommit, rules: const []);
       expect(r.decision, ActionDecision.allow);
       expect(r.source, 'default');
+    });
+  });
+
+  group("a mode's own verbs and its preset", () {
+    test('orchestrate mode denies a workspace mutation, but not from one of '
+        'its own verbs', () {
+      final bare = resolver.resolveClass(
+        ActionClass.workspaceMutation,
+        rules: const [],
+        mode: Mode.orchestrate,
+      );
+      expect(bare.decision, ActionDecision.deny);
+      expect(bare.source, 'preset');
+      final spawn = resolver.resolveClass(
+        ActionClass.workspaceMutation,
+        rules: const [],
+        mode: Mode.orchestrate,
+        request: const ActionRequest(tool: 'spawn_agent'),
+      );
+      expect(spawn.source, isNot('preset'));
+      expect(spawn.decision, isNot(ActionDecision.deny));
+      final other = resolver.resolveClass(
+        ActionClass.workspaceMutation,
+        rules: const [],
+        mode: Mode.orchestrate,
+        request: const ActionRequest(tool: 'create_ticket'),
+      );
+      expect(other.decision, ActionDecision.deny);
+    });
+
+    test('a workspace rule still decides an own verb', () {
+      final r = resolver.resolveClass(
+        ActionClass.workspaceMutation,
+        rules: [
+          _rule(
+            scopeType: ActionScopeType.workspace,
+            actionClass: ActionClass.workspaceMutation,
+            decision: ActionDecision.deny,
+          ),
+        ],
+        mode: Mode.orchestrate,
+        request: const ActionRequest(tool: 'spawn_agent'),
+      );
+      expect(r.decision, ActionDecision.deny);
+      expect(r.source, 'workspace');
+    });
+
+    test("another mode's own verb gets no exemption", () {
+      final r = resolver.resolveClass(
+        ActionClass.workspaceMutation,
+        rules: const [],
+        mode: Mode.review,
+        request: const ActionRequest(tool: 'spawn_agent'),
+      );
+      expect(r.decision, ActionDecision.deny);
+      expect(r.source, 'preset');
     });
   });
 }

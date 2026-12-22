@@ -4,7 +4,6 @@
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/core/domain/ports/secret_store_port.dart';
-import 'package:cc_domain/core/domain/services/memory_access_policy.dart';
 import 'package:cc_domain/core/domain/services/webhook_secret_vault.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/memory/domain/services/fact_extraction.dart';
@@ -33,14 +32,12 @@ McpToolRegistry buildTestServerMcpRegistry({
   final memoryFactRepository = DaoMemoryFactRepository(dbs);
   final memoryPolicyRepository = DaoMemoryPolicyRepository(dbs);
   final memoryDomainRepository = DaoMemoryDomainRepository(dbs);
-  final memoryAccessGrantRepository = DaoMemoryAccessGrantRepository(dbs);
   final agentWorkingMemoryRepository = DaoAgentWorkingMemoryRepository(dbs);
   final memoryConflictRepository = DaoMemoryConflictRepository(dbs);
   final episodicEdgeRepository = DaoEpisodicEdgeRepository(dbs);
   final workingMemoryItemRepository = DaoWorkingMemoryItemRepository(dbs);
   final resolveDomainUseCase = ResolveOrCreateDomainUseCase(
     domainRepository: memoryDomainRepository,
-    grantRepository: memoryAccessGrantRepository,
   );
   final recordFactUseCase = RecordMemoryFactUseCase(
     factRepository: memoryFactRepository,
@@ -94,13 +91,10 @@ McpToolRegistry buildTestServerMcpRegistry({
     memoryFactRepository: memoryFactRepository,
     memoryPolicyRepository: memoryPolicyRepository,
     memoryDomainRepository: memoryDomainRepository,
-    memoryAccessGrantRepository: memoryAccessGrantRepository,
     agentWorkingMemoryRepository: agentWorkingMemoryRepository,
     resolveDomainUseCase: resolveDomainUseCase,
     promoteFactsUseCase: PromoteFactsToPolicyUseCase(
       policyRepository: memoryPolicyRepository,
-      grantRepository: memoryAccessGrantRepository,
-      accessPolicy: const MemoryAccessPolicy(),
     ),
     supersedeFactUseCase: SupersedeFactUseCase(
       factRepository: memoryFactRepository,

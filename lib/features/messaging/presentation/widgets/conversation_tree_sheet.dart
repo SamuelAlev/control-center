@@ -1,8 +1,10 @@
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/providers/conversation_tree.dart';
 import 'package:control_center/features/messaging/providers/conversation_tree_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +57,7 @@ class ConversationTreeSheet extends ConsumerWidget {
             child: CcSpinner(),
           ),
           error: (error, _) => Text(
-            '$error',
+            failureMessage(l10n, error),
             style: CcTypography.caption.copyWith(color: tokens.textTertiary),
           ),
           data: (data) => data.nodes.isEmpty
@@ -127,6 +129,9 @@ class ConversationTreeSheet extends ConsumerWidget {
   }
 }
 
+/// The narrowest row whose actions still trail its preview.
+const double _wideRowWidth = 520;
+
 class _TreeRow extends ConsumerWidget {
   const _TreeRow({
     required this.node,
@@ -144,76 +149,95 @@ class _TreeRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.ds;
-    final controller = ref.read(conversationBranchControllerProvider);
+    // Watched, not read: the provider is auto-disposed, and a read leaves it
+    // with no listener, so its Ref is gone by the time a button is pressed.
+    final controller = ref.watch(conversationBranchControllerProvider);
     final toast = CcToastScope.maybeOf(context);
+    // A fork is a root conversation: a child is not forked (a read-only
+    // reviewer's work would land in a writable conversation), so its tree
+    // offers no Fork, nor does one still loading.
+    final conversation = ref.watch(
+      spaceConversationProvider((
+        spaceId: spaceId,
+        conversationId: conversationId,
+      )),
+    );
+    final canFork = conversation != null && !conversation.isChild;
 
-    return Padding(
-      padding: EdgeInsetsDirectional.only(
-        start: depth * AppSpacing.lg,
-        bottom: AppSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      node.senderType,
-                      style: CcTypography.caption.copyWith(
-                        color: tokens.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    AppTimestamp.relative(node.createdAt),
-                    if (node.onCurrentBranch) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      // Named rather than coloured: status by colour alone
-                      // fails the accessibility bar, and "which path am I on"
-                      // is the one thing this sheet exists to answer.
-                      Text(
-                        l10n.conversationTreeCurrent,
-                        style: CcTypography.caption.copyWith(
-                          color: tokens.textBrandPrimary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                Text(
-                  node.preview,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: CcTypography.body,
-                ),
-              ],
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              node.senderType,
+              style: CcTypography.caption.copyWith(color: tokens.textTertiary),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          CcButton(
-            size: CcButtonSize.sm,
-            variant: CcButtonVariant.ghost,
-            onPressed: () async {
+            AppTimestamp.relative(node.createdAt),
+            if (node.onCurrentBranch) ...[
+              // Named rather than coloured: status by colour alone
+              // fails the accessibility bar, and "which path am I on"
+              // is the one thing this sheet exists to answer.
+              Text(
+                l10n.conversationTreeCurrent,
+                style: CcTypography.caption.copyWith(
+                  color: tokens.textBrandPrimary,
+                ),
+              ),
+            ],
+          ],
+        ),
+        Text(
+          node.preview,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: CcTypography.body,
+        ),
+      ],
+    );
+    final actions = Wrap(
+      spacing: AppSpacing.xs,
+      children: [
+        CcButton(
+          size: CcButtonSize.sm,
+          variant: CcButtonVariant.ghost,
+          onPressed: () async {
+            try {
               await controller.continueFrom(
                 conversationId: conversationId,
                 messageId: node.messageId,
               );
-              toast?.show(l10n.conversationTreeSwitched);
-            },
-            child: Text(l10n.conversationTreeSwitch),
-          ),
+            } on Object catch (error) {
+              toast?.show(
+                failureMessage(l10n, error),
+                variant: CcToastVariant.danger,
+              );
+              return;
+            }
+            toast?.show(l10n.conversationTreeSwitched);
+          },
+          child: Text(l10n.conversationTreeSwitch),
+        ),
+        if (canFork)
           CcButton(
             size: CcButtonSize.sm,
             variant: CcButtonVariant.ghost,
             onPressed: () async {
-              await controller.fork(
-                spaceId: spaceId,
-                conversationId: conversationId,
-                messageId: node.messageId,
-              );
+              try {
+                await controller.fork(
+                  spaceId: spaceId,
+                  conversationId: conversationId,
+                  messageId: node.messageId,
+                );
+              } on Object catch (error) {
+                toast?.show(
+                  failureMessage(l10n, error),
+                  variant: CcToastVariant.danger,
+                );
+                return;
+              }
               toast?.show(
                 l10n.conversationTreeForked,
                 variant: CcToastVariant.success,
@@ -221,7 +245,36 @@ class _TreeRow extends ConsumerWidget {
             },
             child: Text(l10n.conversationTreeFork),
           ),
-        ],
+      ],
+    );
+
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: depth * AppSpacing.lg,
+        bottom: AppSpacing.sm,
+      ),
+      // Wide, the actions trail the preview; narrow (a small window, a deep
+      // branch), they wrap under it, so a long label never pushes them past
+      // the dialog's edge.
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth < _wideRowWidth
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [info, actions],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: info),
+                  const SizedBox(width: AppSpacing.sm),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.6,
+                    ),
+                    child: actions,
+                  ),
+                ],
+              ),
       ),
     );
   }

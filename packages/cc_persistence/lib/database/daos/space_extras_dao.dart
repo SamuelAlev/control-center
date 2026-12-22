@@ -93,35 +93,29 @@ class SpaceExtrasDao extends DatabaseAccessor<WorkspaceDatabase>
           ))
           .watch();
 
-  /// One agent's dial in one space, or null (callers fall back to the
+  /// The autonomy dial of one space, or null (callers fall back to the
   /// default autonomy).
   Future<SpaceAutonomyTableData?> autonomyFor(
     String workspaceId,
     String spaceId,
-    String agentId,
   ) =>
       (select(spaceAutonomyTable)..where(
             (t) =>
-                t.workspaceId.equals(workspaceId) &
-                t.spaceId.equals(spaceId) &
-                t.agentId.equals(agentId),
+                t.workspaceId.equals(workspaceId) & t.spaceId.equals(spaceId),
           ))
           .getSingleOrNull();
 
-  /// Sets (or clears, with null) an agent's autonomy in a space.
+  /// Sets (or clears, with null) the autonomy dial of a space.
   Future<void> setAutonomy({
     required String id,
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String? autonomyLevel,
   }) async {
     if (autonomyLevel == null) {
       await (delete(spaceAutonomyTable)..where(
             (t) =>
-                t.workspaceId.equals(workspaceId) &
-                t.spaceId.equals(spaceId) &
-                t.agentId.equals(agentId),
+                t.workspaceId.equals(workspaceId) & t.spaceId.equals(spaceId),
           ))
           .go();
       return;
@@ -131,7 +125,6 @@ class SpaceExtrasDao extends DatabaseAccessor<WorkspaceDatabase>
         id: id,
         workspaceId: workspaceId,
         spaceId: spaceId,
-        agentId: agentId,
         autonomyLevel: autonomyLevel,
       ),
       onConflict: DoUpdate(
@@ -139,7 +132,7 @@ class SpaceExtrasDao extends DatabaseAccessor<WorkspaceDatabase>
           autonomyLevel: Value(autonomyLevel),
           updatedAt: Value(DateTime.now()),
         ),
-        target: [spaceAutonomyTable.spaceId, spaceAutonomyTable.agentId],
+        target: [spaceAutonomyTable.spaceId],
       ),
     );
   }

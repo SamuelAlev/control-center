@@ -156,11 +156,11 @@ export const pt: LandingCopy = {
       {
         title: "Troca de contas",
         description:
-          "Escolha as contas que cada agente pode usar e alterne entre elas sem perder o contexto da execução.",
+          "Adicione várias contas de um provedor e alterne entre elas sem perder o contexto da execução.",
         link: "Gerenciar provedores de modelos",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editor de grupos de contas do Control Center mostrando as contas disponíveis para um agente.",
+        alt: "Editor de grupos de contas do Control Center mostrando as contas de um provedor e a rotação.",
       },
       {
         title: "Cota de uso",
@@ -190,13 +190,13 @@ export const pt: LandingCopy = {
         alt: "Visão de observabilidade do Control Center mostrando agentes ativos e análises das execuções.",
       },
       {
-        title: "Editores de habilidades e agentes",
+        title: "Modelos e skills",
         description:
-          "Edite as habilidades do espaço de trabalho e configure o modelo, as instruções e as permissões de cada agente.",
+          "Escolha um modelo e esforço por conversa, defina o padrão do espaço de trabalho e edite as skills do espaço de trabalho.",
         link: "Gerenciar habilidades",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Editor de habilidades e configurações de agentes do Control Center.",
+        alt: "Editor de skills e configurações de modelo do Control Center.",
       },
     ],
     supporting: [
@@ -291,13 +291,13 @@ export const pt: LandingCopy = {
       {
         question: "Quanto controle eu tenho sobre a execução de um agente?",
         answer:
-          "Cada conversa pode usar Somente propor, Agir com aprovação ou Agir livremente. Permissões e um sandbox continuam limitando as ações permitidas; pedidos de aprovação sem alguém para aprovar são recusados. Limites de orçamento suaves avisam, os rígidos pausam, e as execuções ficam registradas.",
+          "Cada espaço pode usar Somente propor, Agir com aprovação ou Agir livremente. Permissões e um sandbox continuam limitando as ações permitidas; pedidos de aprovação sem aprovador são recusados. Um orçamento mensal do espaço de trabalho pode bloquear execuções sem supervisão ao atingir o limite; objetivos e programações param nos limites de custo, e cada execução mantém um log.",
         links: [{ label: "Ver os controles", href: "/pt-BR/#boundaries" }],
       },
       {
-        question: "Um plano do Orchestrate contrata agentes automaticamente?",
+        question: "O plano começa trabalho automaticamente?",
         answer:
-          "Não. O Orchestrate pode pesquisar e propor papéis, tickets filhos e um plano, mas a contratação espera uma aprovação. O Plan Studio abre a partir da linha do plano na conversa de origem; atribuir um ticket sozinho não inicia uma execução.",
+          "Não. No modo Plano, o agente pesquisa e entrega um plano na conversa, e nada é executado até você aprová-lo ali; você também pode refinar ou rejeitá-lo. Só atribuir um ticket também não inicia uma execução.",
         links: [
           { label: "Seguir o fluxo de exemplo", href: "/pt-BR/#workflows" },
         ],

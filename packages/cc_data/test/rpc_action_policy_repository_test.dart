@@ -40,7 +40,7 @@ void main() {
       host.callResults['action_policy.list'] = {
         'rules': [
           ruleJson(id: 'r-1', decision: 'deny'),
-          ruleJson(id: 'r-2', scope: 'agent'),
+          ruleJson(id: 'r-2', scope: 'space'),
         ],
       };
       final repo = RpcActionPolicyRepository(client);
@@ -48,7 +48,7 @@ void main() {
       expect(rules.length, 2);
       expect(rules.first.id, 'r-1');
       expect(rules.first.decision, ActionDecision.deny);
-      expect(rules[1].scopeType, ActionScopeType.agent);
+      expect(rules[1].scopeType, ActionScopeType.space);
       // Names the workspace it was asked about rather than relying on the
       // client's ambient active workspace, which follows the route.
       expect(host.lastCall('action_policy.list')!.args, {
@@ -62,6 +62,11 @@ void main() {
       await expectLater(repo.rules('ws-1'), throwsFormatException);
       host.callResults['action_policy.list'] = {
         'rules': [ruleJson()..['workspace_id'] = 'ws-2'],
+      };
+      await expectLater(repo.rules('ws-1'), throwsFormatException);
+      // The agent scope is gone: a row that still names it is refused.
+      host.callResults['action_policy.list'] = {
+        'rules': [ruleJson(scope: 'agent')],
       };
       await expectLater(repo.rules('ws-1'), throwsFormatException);
     });
@@ -109,10 +114,7 @@ void main() {
   group('RpcActionPolicyRepository derived reads', () {
     test('rulesForScope filters by scope_type + scope_id', () async {
       host.callResults['action_policy.list'] = {
-        'rules': [
-          ruleJson(id: 'a', scope: 'agent'),
-          ruleJson(id: 'c', scope: 'space'),
-        ],
+        'rules': [ruleJson(id: 'a'), ruleJson(id: 'c', scope: 'space')],
       };
       final repo = RpcActionPolicyRepository(client);
       final scoped = await repo.rulesForScope(

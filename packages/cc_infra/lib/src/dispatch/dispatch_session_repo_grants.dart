@@ -30,11 +30,7 @@ extension _DispatchSessionRepoGrants on DispatchSession {
     final lookup = deps.spaceRepos;
     final ws = workspaceId;
     final space = spaceId;
-    if (lookup == null ||
-        ws == null ||
-        ws.isEmpty ||
-        space == null ||
-        space.isEmpty) {
+    if (lookup == null || ws.isEmpty || space == null || space.isEmpty) {
       return const [];
     }
     try {
@@ -70,7 +66,6 @@ extension _DispatchSessionRepoGrants on DispatchSession {
     final space = spaceId;
     if (!readOnly &&
         lookup != null &&
-        ws != null &&
         ws.isNotEmpty &&
         space != null &&
         space.isNotEmpty) {
@@ -121,6 +116,36 @@ extension _DispatchSessionRepoGrants on DispatchSession {
   /// The space's shared worktree dir, or null when this session's cwd is not a
   /// per-agent overlay (the fallback path, where there are no worktrees).
   String? get _reposDir => _layout.reposDir;
+
+  /// The checkouts of the repositories this run's skill selection names a
+  /// skill of, by repository id; resolved once. A repository that cannot be
+  /// resolved is left out: its skills are not offered.
+  Future<Map<String, String>> _skillCheckouts() async {
+    final known = _skillCheckoutDirs;
+    if (known != null) {
+      return known;
+    }
+    final found = <String, String>{};
+    final lookup = deps.repoCheckoutOf;
+    final space = spaceId;
+    final repoIds = SkillSelection(actor.skills).repoIds;
+    if (lookup != null && space != null && space.isNotEmpty) {
+      for (final repoId in repoIds) {
+        try {
+          final dir = await lookup(workspaceId, space, repoId);
+          if (dir != null && dir.isNotEmpty) {
+            found[repoId] = dir;
+          }
+        } on Object catch (e) {
+          CcInfraLog.warning(
+            'dispatch $dispatchId: the checkout of repository $repoId is '
+            'unavailable, so its skills are not offered: $e',
+          );
+        }
+      }
+    }
+    return _skillCheckoutDirs = found;
+  }
 }
 
 /// The one forge [repos] are on, or null when there is none or several: a

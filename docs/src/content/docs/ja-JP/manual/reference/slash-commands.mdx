@@ -2,7 +2,7 @@
 title: スラッシュコマンド、ショートカット、ルート
 description: コンポーザーのスラッシュコマンド、マジックキーワード、キーボードショートカット、アクセシビリティに関する注記、およびすべてのアプリの URL ルート。
 slug: ja-JP/マニュアル/リファレンス/スラッシュコマンド
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## スラッシュコマンド
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | ディスパッチ | 今から開始する定期的な起動を予約します（最小 60 秒。自己ペースの 1〜60 分の場合は `every` を省略します）。フラグ: `--max`、`--days`（デフォルトは 30）、`--budget` |
 | `/schedule <when> [flags] <prompt>` | ディスパッチ | 後の起動を予約します（`in 2h`、`at 09:00`、`at <ISO>`、`cron "0 9 * * 1-5"`）。フラグは `/loop` と同じです |
 | `/refine` | ディスパッチ | **メモリ → 改善** の下に改善案を提案する、短い読み取り専用のレビュー（会話ごとに最大 1 回 / 20 分） |
-| `/vibe [task]` | ディスパッチ（組み込み） | ディレクターモード: 読み取り専用のツールと、並列エディターを起動する 5 つのワーカー動詞 |
 | `/compact` | ローカル → サーバー | 古い履歴を圧縮されたコンテキストに要約します（ターンが終わるまで待ちます） |
 | `/shake [tool_output\|images\|all]` | ローカル → サーバー | モデル呼び出しなしで、古いツール出力やスクリーンショットを削除します（既定値は `tool_output`） |
 | `/context [agent]` | ローカル | レイヤーごとのトークンコストを示す、コンテキストエクスプローラーのタブ（`Context · <name>`）を開きます |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | ディスパッチ（組み込み） | インストール済みのワークスペーススキルを適用します（リポジトリのスキルの場合は `/skill:<repo>:<name>`） |
 | `/<custom> [args]` | ディスパッチ（組み込み） | `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands`、`.opencode/commands` の下にある Markdown コマンドを実行します（`$1`、`$@`、`$ARGUMENTS`） |
 
-**マジックキーワード（組み込みのハーネス。コードブロックの外で小文字のまま単独で使用）:** `ultrathink`（そのターンの推論の労力を最大にします）、`orchestrate`（並列の委任と検証）。
+**マジックキーワード（組み込みのハーネス。コードブロックの外で小文字のまま単独で使用）:** `ultrathink`（そのターンの推論の程度を最大にします）、`orchestrate`（子会話に分割し、各結果を検証します）。
 
 ## キーボードショートカット
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | 次 / 前のスペース、またはメッセージの送信（コンポーザー） |
 | **差分ビューアー** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | 次 / 前のファイル / 既読にする / 折りたたむ / ファイル一覧 / 検索（`Enter`/`Shift+Enter`、`Esc`、`Cmd/Ctrl+C`） |
 | **ワークスペースの選択** | `Cmd/Ctrl+N` / `Enter` | 新しいワークスペース / 選択したものを開く |
-| **設定** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 検索 / 次 / 前のページ / 新しいエージェントまたはリポジトリ / アダプターを再スキャン |
+| **設定** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 検索 / 次 / 前のページ / 新しいリポジトリ / アダプターを再スキャン |
 | **ニュースフィード** | `J` / `K` / `Enter` / `S` / `R` | 次 / 前 / 開く / ブックマーク / 更新 |
 | **プロフィール** | `R` / `/` / `Cmd/Ctrl+F` | 更新 / 検索にフォーカス |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | チケットとプロジェクト |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR 一覧、コンポーザー、ワークベンチ |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | パイプライン一覧、ランチャー、実行の詳細 |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio（`orchestration` \| `document`） |
 | `/meetings`, `/record`, `/:meetingId` | — | 会議の一覧、レコーダー、議事録 |
 | `/calendar`, `/calendar/:eventId` | — | カレンダービューとイベントの詳細 |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | フィードとリーダー |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | 使用量、インサイト、ライブ、品質、スクリプト |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | 使用量、インサイト、ライブ、品質、スクリプト |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | 実行ページと、1 件の実行 |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub のユーザーとチームのプロフィール |
 | `/api-keys` | — | API キー（URL のみ） |
 
 **設定のルート**（`/settings` → `/settings/you/profile`）:
 
 - **自分:** `profile`（`?section=accounts`）、`appearance`、`audio`、`notifications`、`commits`、`desktop`、`devices`、`newsfeed`、`labs`。
-- **ワークスペース:** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`agents`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
+- **ワークスペース:** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`models`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
 - **サーバー:** `connection`、`sso` *（オーナー）*、`providers`（`?adapter=`）、`mcp` *（オーナー/管理者）*、`voice`、`rigs`、`sandbox`、`people` *（オーナー）*、`audit` *（オーナー/管理者）*、`maintenance`（`?section=diagnostics\|backup\|about`）。
 
 ## 関連項目

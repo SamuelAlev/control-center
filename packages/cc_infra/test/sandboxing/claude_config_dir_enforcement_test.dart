@@ -63,7 +63,6 @@ void main() {
         final spec = SandboxSpec(
           sessionId: session,
           workspaceId: 'ws',
-          agentId: 'agent',
           bindMounts: [
             SandboxBindMount(hostPath: work.path, guestPath: work.path),
           ],

@@ -1,8 +1,8 @@
 ---
-title: Saker, pipelines og orkestrering
-description: Hvordan arbeid flyter fra enkeltstående saker og beskyttet agentdelegering til repeterbare DAG-pipelines og godkjente orkestreringer for hele teamet.
+title: Saker, pipelines og underordnede samtaler
+description: Hvordan arbeid flyter fra enkeltstående saker startet med KI, gjennom underordnede samtaler som deler opp en oppgave, til repeterbare DAG-pipelines.
 slug: nb-NO/handbok/konsepter/saker
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center tilbyr tre måter å organisere arbeid på, avhengig av hvor tydelige stegene er:
@@ -11,38 +11,38 @@ Control Center tilbyr tre måter å organisere arbeid på, avhengig av hvor tyde
 | --- | --- |
 | Følg én oppgave, eller gi den til én agent | **Saker** (og meldinger i et område) |
 | Kjør en prosess du allerede kjenner, på samme måte hver gang | **Pipelines** |
-| Formuler et stort mål og la teamet foreslå planen | **Orkestrering** |
+| Formuler et stort mål, og la en agent dele det opp og følge delene | modusen **Orkestrer** og underordnede samtaler |
 
-## Saker og delegering
+## Saker og Start med KI
 
-En **sak** registrerer arbeid (tittel, status, eier, prioritet, lenker, hierarki), ikke utførelse. Å tildele en sak til en agent registrerer eierskap uten å starte en kjøring. (Å tildele til et **team** vekker lederen, og en **Sak tildelt**-utløser i pipeline kan starte automatisk.)
+En **sak** registrerer arbeid (tittel, status, eier, prioritet, lenker, hierarki), ikke utførelse. Saker tildeles personer. **Start med KI** åpner en samtale i sakens område, på arbeidsområdets standardmodell, der agenten jobber med saken; saken beholder en lenke til samtalen, så en ny start åpner den i stedet. En pipeline-utløser **Sak tildelt** kan også starte arbeidet automatisk.
 
-- **Speil + overlegg:** for synkroniserte sakssystemer som Linear eier leverandøren *speilet* (tittel, beskrivelse, prioritet, status, etiketter, URL); Control Center eier *overlegget* (tildeling, delegering, områdelenke, forelder, prosjekt, koblede PR-er). Sletting er bare lokal, så synkroniserte saker kan dukke opp igjen ved neste synkronisering.
+- **Speil + overlegg:** for synkroniserte sakssystemer som Linear eier leverandøren *speilet* (tittel, beskrivelse, prioritet, status, etiketter, URL); Control Center eier *overlegget* (tildelt person, lenker til område og samtale, forelder, prosjekt, koblede PR-er). Sletting er bare lokal, så synkroniserte saker kan dukke opp igjen ved neste synkronisering.
 - **Livssyklusrammer:** agenter må følge `backlog → open → inProgress → inReview → done` (pluss `blocked`, `failed`, `cancelled`). Mennesker kan velge en hvilken som helst status fritt, også gjenåpne ferdige saker.
-- **Beskyttet delegering:** `delegate_task`, `delegate_ticket` og `ask_agent` kjører sjekker på serversiden: maks kjededybde **3**, ingen sykluser, delegeringsautonomi ≤ delegerendes autonomi, og felles budsjettramme. Når en barnesak avsluttes, vekkes den delegerende agenten.
+- **Dele opp arbeidet:** i sakens samtale gir agenten deler til [underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/), som rapporterer tilbake når de er ferdige. Serverens grenser begrenser dybde, antall og meldingsrate.
 
 ## Pipelines (repeterbare arbeidsflyter)
 
 En **pipeline** er en lagret graf av steg; en **kjøring** er én utførelse med delt tilstand, kostnader og mulighet til å gjenoppta etter serveromstarter.
 
 - **Stegtype kontra innhold:** *typen* styrer planleggingen (etter at alle har lykkes, etter at alle er ferdige, eller på en rutergren); *innholdet* er arbeidet (agentprompt, bash-skript, PR-kommentar, godkjenningsport, mål).
+- **Agenter lever i pipelinen:** en node av typen **Agent** har instruksjoner, en modell og resonneringsinnsats, og en ferdighetsliste. Steg som kjører agenter, kobler til én eller flere Agent-noder, definerer egne, eller begge deler; ingenting peker utenfor pipelinen.
 - **Rom og tilstand:** et steg med **Open conversation** oppretter en delt checkout for nedstrøms agentsteg (hvert steg får sin egen navngitte samtale). Steg sender data gjennom en delt tilstandspose via `{{key}}`-plassholdere og reduserere, i stedet for å kalle hverandre direkte.
 - **Utløsere:** manuell, tidsplan, webhook eller 24 domenehendelser. Ikke-manuelle utløsere kjører uten en person (så å aktivere dem krever vanligvis en arbeidsområdeadministrator). Åtte av de 14 innebygde pipelinene leveres deaktivert. **Det er pipeline-bryteren, ikke utløseren, som slår dem på.**
 - **Innebygde:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` og `skill_analysis` er alltid på; `workspace_backup` er på som standard; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` og `pr_digest` leveres av.
-- **Feilsikringer:** steg som har vært suspendert i over 24 t (unntatt orkestreringsgodkjenninger og mål), og ikke-idempotente steg avbrutt av en omstart, feiler i stedet for å kjøre på nytt blindt. Forsøk bruker lineær eller eksponentiell backoff før `continueOnFail` gjelder.
+- **Feilsikringer:** steg som har vært suspendert i over 24 t (unntatt mål), og ikke-idempotente steg avbrutt av en omstart, feiler i stedet for å kjøre på nytt blindt. Forsøk bruker lineær eller eksponentiell backoff før `continueOnFail` gjelder.
 
-## Orkestrering (planlegg én gang, kjør deterministisk)
+## Orkestrer-modus (del opp, følg og rapporter)
 
-Når du gir en orkestrerer (vanligvis `ceo`) et stort mål, returnerer den et strukturert forslag: omformulert **mål**, **roller** (eksisterende eller nyansatte), **delsak-DAG**, valgfri **research/diskusjon**, **syntese** og et **budsjett**, forankret i en forelder-sak og et delt område.
+Når du gir en samtale i modusen **Orkestrer** et stort mål, redigerer agenten ikke noe selv: den deler arbeidet opp i [underordnede samtaler](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/), hver med en tittel og en selvstendig oppgave, følger dem etter hvert som de rapporterer tilbake, sjekker det som kommer tilbake, og rapporterer til deg. De underordnede samtalene redigerer som vanlig, på samme utsjekking. Hva den kan starte, er begrenset av de samme grensene som alle underordnede samtaler, av sikkerhetsskrankene dine (å starte en kjøring kan kreve godkjenning) og av arbeidsområdets budsjett.
 
-- **Agenter planlegger, mennesker godkjenner:** det finnes ingen agentverktøy for å godkjenne en plan. Når den er godkjent i Plan Studio, gjør en deterministisk funksjon den om til en ekte pipeline (null LLM-kall), ansetter nye roller i et **team**, legger forelder-saken under et **prosjekt**, og starter kjøringen på dine vegne.
-- **Budsjetttak:** før hvert nye steg sjekker serveren forbruket mot budsjettet. Ved taket stopper kjøringen (steg som kjører, fullføres) til den som ba om kjøringen klikker **Øk grensen**.
+For en prosess du kjører på samme måte hver gang, lagrer du den som en pipeline i stedet. En pipeline-kjøring kan ha en **kostnadsgrense**: ved grensen holdes kjøringen (steg som kjører, fullføres) til den som ba om kjøringen, eller en administrator for arbeidsområdet, klikker **Øk grensen**.
 
 ## Relaterte veiledninger
 
 - [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 - [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
-- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
+- [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
 
 ## Beslektede konsepter
 

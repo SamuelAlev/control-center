@@ -1,10 +1,11 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
-    show DeletedWorkspaceException;
+    show DeletedWorkspaceException, WorkspaceFileReplacingException;
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_storage_state.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_host_approval.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
@@ -49,9 +50,51 @@ SqliteException _sqlite(int code) => SqliteException(
 void main() {
   pipelineValidationMappingTests();
 
+  test('stored settings that cannot run here answer run_settings_unavailable '
+      'with where they came from', () {
+    final mapped = mapAppExceptionToRpc(
+      RunSettingsUnavailableException(
+        adapterId: 'claude-code',
+        modelId: 'opus',
+        effort: 'high',
+        source: RunSettingsSource.workspaceDefault,
+      ),
+    );
+    expect(mapped?.code, RpcErrorCodes.validation);
+    expect(mapped?.data, {
+      'kind': 'run_settings_unavailable',
+      'source': 'workspace_default',
+      'adapter_id': 'claude-code',
+      'model_id': 'opus',
+      'effort': 'high',
+    });
+    expect(mapAppExceptionToRpc(const RunSettingsMissingException())?.data, {
+      'kind': 'run_settings_missing',
+    });
+    // Where the settings came from is not always known (a run's dispatch):
+    // then the refusal names none.
+    expect(
+      mapAppExceptionToRpc(
+        RunSettingsUnavailableException(
+          adapterId: 'gone-lane',
+          modelId: 'm',
+          source: null,
+        ),
+      )?.data,
+      {
+        'kind': 'run_settings_unavailable',
+        'adapter_id': 'gone-lane',
+        'model_id': 'm',
+      },
+    );
+  });
+
   test('a second active goal answers conflict with goal_already_active', () {
     final mapped = mapAppExceptionToRpc(
-      const GoalAlreadyActiveException(workspaceId: 'ws-1', agentId: 'a-1'),
+      const GoalAlreadyActiveException(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+      ),
     );
     expect(mapped?.code, RpcErrorCodes.conflict);
     expect(mapped?.data, {'kind': 'goal_already_active'});
@@ -82,6 +125,26 @@ void main() {
         expect(mapped?.data, {'kind': storageBusyKind}, reason: '$error');
         expect(mapped?.message, isNot(contains('secret')));
       }
+    });
+
+    test('a request while a restore swaps the file answers storage.busy', () {
+      final mapped = mapAppExceptionToRpc(
+        const WorkspaceFileReplacingException('ws-1'),
+      );
+      expect(mapped?.data, {'kind': storageBusyKind});
+    });
+
+    test('an archived conversation answers its own kind', () {
+      expect(
+        mapAppExceptionToRpc(const ConversationArchivedException())?.data,
+        {'kind': 'conversation_archived'},
+      );
+    });
+
+    test('an archived space answers its own kind and text', () {
+      final mapped = mapAppExceptionToRpc(const SpaceArchivedException());
+      expect(mapped?.data, {'kind': 'space_archived'});
+      expect(mapped?.message, contains('space is archived'));
     });
 
     test('a full disk answers storage.full', () {
@@ -369,24 +432,25 @@ void main() {
   });
 }
 
-/// The graph a person builds by dropping the palette's "Custom prompt" and
-/// "Post to space" nodes behind a trigger: no node opens a conversation.
+/// The graph a person builds by dropping the palette's "Custom prompt" (with
+/// its agent defined inline) and "Post to space" nodes behind a trigger: no
+/// node opens a conversation.
 PipelineDefinition _agentPipeline({required bool opensAConversation}) {
   final library = defaultNodeTypeLibrary();
-  // [agentId] is the agent the person picks on the node: the validator
-  // refuses an agent step saved without one.
-  PipelineStepDefinition dropped(
-    String typeId,
-    String id,
-    String source, {
-    String? agentId,
-  }) {
+  PipelineStepDefinition dropped(String typeId, String id, String source) {
     final type = library.byId(typeId)!;
     return PipelineStepDefinition(
       id: id,
       kind: type.defaultKind,
       bodyKey: type.defaultBodyKey,
-      config: type.defaultConfig.copyWith(agentId: agentId),
+      config: typeId == 'prompt.custom'
+          ? type.defaultConfig.copyWith(
+              agent: const PipelineAgentSpec(
+                adapterId: 'cc-harness',
+                modelId: 'openai/gpt-5',
+              ),
+            )
+          : type.defaultConfig.copyWith(),
       triggers: [
         StepTrigger(sourceStepIds: [source]),
       ],
@@ -409,7 +473,6 @@ PipelineDefinition _agentPipeline({required bool opensAConversation}) {
         'prompt.custom',
         'prompt',
         opensAConversation ? 'space' : 'trigger',
-        agentId: 'agent-1',
       ),
       dropped('messaging.postSpace', 'post', 'prompt'),
       // The editor adds the terminal itself.

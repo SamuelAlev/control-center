@@ -117,14 +117,14 @@ class ConversationCompactionService {
   /// space's STANDING conversation); a manual `/compact` fired from a thread
   /// must fold that thread, not the standing transcript.
   ///
-  /// [self] is the agent whose context this is: its name labels its turns
-  /// for the summarizer, and its id (when known) gets the "Still in flight"
+  /// [agentName] labels the agent's turns for the summarizer; the
+  /// conversation's agent gets the "Still in flight"
   /// block after a summary.
   Future<CompactionOutcome> maintain({
     required String workspaceId,
     required String spaceId,
     required int contextWindowTokens,
-    required ({String? id, String name}) self,
+    required String agentName,
     String? conversationId,
     bool force = false,
   }) async {
@@ -192,10 +192,10 @@ class ConversationCompactionService {
         // block below replaces it.
         messages: [
           for (final m in plan.messagesToCompact)
-            if (stillInFlightRowAgent(m) == null) m,
+            if (stillInFlightRowRole(m) == null) m,
         ],
         previousSummary: plan.previousSummary,
-        selfAgentName: self.name,
+        selfAgentName: agentName,
       ),
     );
     if (summary.trim().isEmpty) {
@@ -223,7 +223,7 @@ class ConversationCompactionService {
     );
 
     _embed(workspaceId, messageId, summary);
-    await _writeStillInFlight(workspaceId, spaceId, self.id, messages);
+    await _writeStillInFlight(workspaceId, spaceId, messages);
 
     return CompactionOutcome(
       compactionMessageId: messageId,
@@ -232,16 +232,15 @@ class ConversationCompactionService {
     );
   }
 
-  /// Appends [agentId]'s "Still in flight" block after a summary of
+  /// Appends the agent's "Still in flight" block after a summary of
   /// [messages]' conversation. Best effort: the summary stands without it.
   Future<void> _writeStillInFlight(
     String workspaceId,
     String spaceId,
-    String? agentId,
     List<Message> messages,
   ) async {
     final notes = stillInFlight;
-    if (notes == null || agentId == null || messages.isEmpty) {
+    if (notes == null || messages.isEmpty) {
       return;
     }
     try {
@@ -249,7 +248,6 @@ class ConversationCompactionService {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: messages.last.conversationId,
-        agentId: agentId,
         claude: false,
       );
     } on Object {

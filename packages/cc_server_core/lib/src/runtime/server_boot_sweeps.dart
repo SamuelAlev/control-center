@@ -67,3 +67,23 @@ void _startBootSweeps({
     ),
   );
 }
+
+/// The first boot after the upgrade to conversation run settings: every live
+/// workspace's removed agents' instructions become skills, and a workspace
+/// without default run settings gets the first model it can run. Writes
+/// nothing in steady state; a restored workspace gets it too. CROSS-WORKSPACE
+/// BY DESIGN: startup reconciler over the registry ([workspaceIds]).
+///
+/// Declared `Future<void>`: the wake queue start bounds it with a `void`
+/// timeout callback, which a `Future<Null>` would refuse at run time.
+Future<void> _upgradeModelsAtBoot(
+  ServerModelsUpgrade upgrade, {
+  required Future<List<String>> Function() workspaceIds,
+  required bool Function() stopping,
+}) async {
+  try {
+    await upgrade.runAll(await workspaceIds(), stopping: stopping);
+  } on Object catch (e) {
+    CcHostLog.warning('models upgrade at boot failed: $e');
+  }
+}

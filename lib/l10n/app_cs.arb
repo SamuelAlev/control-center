@@ -57,16 +57,13 @@
   "ideAgentActivity": "Aktivita agenta",
   "keybindingPushToTalk": "Stisknout a mluvit",
   "agentPermissions": "Oprávnění agentů",
-  "agentPermissionsSettingsDescription": "Určete, co agenti smí dělat sami, na co se musí nejdřív zeptat a co nesmí nikdy — podle pracovního prostoru, agenta nebo prostoru.",
-  "agentPermissionsMatrixDescription": "Nastavte rozhodnutí pro každý druh efektu. Pravidla se kaskádově přepisují: prostor přepisuje agenta, agent pracovní prostor, pracovní prostor předvolbu režimu. Platí nejkonkrétnější pravidlo.",
+  "agentPermissionsSettingsDescription": "Určete, co agenti smí dělat sami, na co se musí nejdřív zeptat a co nesmí nikdy — podle pracovního prostoru nebo prostoru.",
+  "agentPermissionsMatrixDescription": "Nastavte rozhodnutí pro každý druh efektu. Pravidla se kaskádově přepisují: prostor přepisuje pracovní prostor, ten předvolbu režimu. Platí nejkonkrétnější pravidlo.",
   "guardrailLoading": "Načítání pravidel…",
   "guardrailRulesLoadFailed": "Pravidla oprávnění se nepodařilo načíst.",
   "guardrailScopeWorkspace": "Pracovní prostor",
-  "guardrailScopeAgent": "Agent",
   "guardrailScopeSpace": "Prostor",
-  "guardrailSelectAgent": "Vyberte agenta",
   "guardrailSelectSpace": "Vyberte prostor",
-  "guardrailNoAgents": "V tomto pracovním prostoru zatím nejsou žádní agenti.",
   "guardrailNoSpaces": "V tomto pracovním prostoru zatím nejsou žádné prostory.",
   "guardrailClassFileDelete": "Smazat soubor",
   "guardrailClassFileWriteOutsideWorktree": "Zápis mimo worktree",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Akce",
   "guardrailProbeCommandLabel": "Příkaz (volitelné)",
   "guardrailProbeCommandHint": "např. git push origin main",
-  "guardrailProbeAgentLabel": "Agent (volitelné)",
   "guardrailProbeSpaceLabel": "Prostor (volitelné)",
   "guardrailProbeNone": "Žádný",
   "guardrailProbeModeLabel": "Režim",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokeny",
   "obsStatTools": "nástroje",
   "openAgentActivity": "Otevřít aktivitu",
-  "orgChart": "Organizační schéma",
-  "orgChartEmpty": "Zatím žádní agenti",
   "navCalendar": "Kalendář",
   "serverConnection": "Připojení k serveru",
   "serverModeLocal": "Spustit v této aplikaci",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Otevřít v kterém editoru?",
-  "ideNotInstalled": "Není nainstalováno",
   "openInIde": "Otevřít v {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Kopírovat relativní cestu",
   "nameRequired": "Název je povinný",
   "import": "Importovat",
-  "noMatchingAgents": "Žádní agenti neodpovídají filtru",
   "watchVideoOn": "Sledovat video na {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Smazat ticket",
+  "ticketStartNeedsSpace": "Žádný prostor pro práci",
+  "ticketStartWithAi": "Spustit s AI",
+  "ticketOpenConversation": "Otevřít konverzaci",
+  "ticketStartNoModelTitle": "Žádný výchozí model",
+  "ticketStartNoModelBody": "Spuštění ticketu s AI použije výchozí model pracovního prostoru, a ten není nastaven. Vyberte ho v Nastavení a spusťte to znovu.",
+  "ticketStartOpenModels": "Otevřít nastavení modelů",
   "deleteTicketConfirm": "Smazat „{title}“? Tuto akci nelze vrátit zpět.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Časový limit (ms)",
   "nodeConfigRetryAttempts": "Počet pokusů",
   "nodeConfigContinueOnFail": "Pokračovat, pokud tento krok selže",
-  "nodeConfigTeamId": "ID týmu",
-  "nodeConfigDispatchMode": "Režim dispatch",
   "nodeConfigOutputSchema": "Výstupní schéma (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema, které musí výstup kroku splnit",
   "diffLineDisplay": "Dlouhé řádky v diffech",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "politika paměti",
   "activityTargetFeed": "kanál",
   "activityTargetNote": "poznámka",
-  "activityTargetOrchestration": "orchestrace",
   "activityTargetPipelineRun": "běh pipeline",
   "activityTargetPipelineTrigger": "spouštěč pipeline",
   "activityTargetPlan": "plán",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "kontrola",
   "activityTargetProcess": "proces",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Aktualizovány propojené repozitáře",
   "activityUnlinkedRepo": "Odpojen repozitář",
   "activityUpdatedActionItem": "Aktualizována akční položka",
+  "activityAdoptedFirstModelPick": "Vybral model, který se stal výchozím modelem pracovního prostoru",
   "adRulesCount": "{count} pravidel reklam",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Adaptér",
-  "adapterLabel": "Adaptér",
   "adapters": "Adaptéry",
   "adaptersAutoDetected": "Automaticky zjištění runneri agentů na tomto stroji. Nainstalujte chybějící nástroje CLI a povolíte další.",
   "add": "Přidat",
   "addAComment": "Přidat komentář",
   "addAReaction": "Přidat reakci",
   "addASuggestion": "Přidat návrh",
-  "addAgents": "Přidat agenty",
   "addEmoji": "Přidat emoji",
   "addFeed": "Přidat kanál",
   "addressBarHint": "Zadejte URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Přidávání…",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{{count} konverzace} few{{count} konverzace} many{{count} konverzací} other{{count} konverzací}}",
-  "agentCount": "{count, plural, one{{count} agent} few{{count} agenti} many{{count} agentů} other{{count} agentů}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Cesta k Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 pracuje} few{{count} pracují} many{{count} pracuje} other{{count} pracuje}}",
+  "conversationShowChildren": "Zobrazit podřízené konverzace",
+  "conversationHideChildren": "Skrýt podřízené konverzace",
+  "conversationTreeMenu": "Možnosti pro {title}",
+  "childConversationOpenParent": "Otevřít {parent}",
+  "childConversationParent": "Nadřazená konverzace",
+  "childConversationClose": "Zavřít",
+  "childConversationTask": "Úkol",
   "agentName": "Název agenta",
-  "agentTitle": "Titul agenta",
-  "agentUpdated": "Agent aktualizován.",
   "agents": "Agenti",
-  "agentsMentionSection": "Agenti",
   "usersMentionSection": "Lidé",
   "ticketsMentionSection": "Tickety",
   "pullRequestsMentionSection": "Pull requesty",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Schůzka",
   "aiReview": "AI kontrola",
   "all": "Vše",
-  "allAgentsAlreadyInSpace": "Všichni agenti už jsou v tomto prostoru.",
   "allCommits": "Všechny commity",
   "allSources": "Všechny zdroje",
   "allow": "Povolit",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Požádat AI o kontrolu tohoto PR",
   "assignees": "Přiřazení",
   "attachImage": "Přiložit obrázek",
-  "attachedAgents": "Připojení agenti",
   "audioInput": "Zvukový vstup",
   "audioOutput": "Zvukový výstup",
   "authenticationToken": "Autentizační token",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Kontrola…",
   "chooseAppFont": "Vybrat písmo aplikace",
   "chooseCodeFont": "Vybrat písmo kódu",
-  "chooseRunner": "Vyberte runner agenta.",
   "clear": "Vymazat",
   "clickToRetry": "Klikněte pro opakování",
   "close": "Zavřít",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Nastavte identity agentů, prompty, dovednosti a prohlížejte běhy.",
   "configuredLabel": "Nastaveno.",
   "confirmedBy": "Potvrdil",
   "consensus": "Konsenzus",
   "contentHint": "Co si zapamatovat",
   "contentLabel": "Obsah",
   "contentMarkdown": "Obsah (Markdown)",
-  "contextWindowSize": "Velikost kontextového okna",
-  "modelContextChip": "Model · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Pokračovat",
   "conversationMode": "Režim",
   "cookieRulesCount": "{count} pravidel cookies",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Vytvořit pull request",
   "createdByMe": "Vytvořeno mnou",
   "currentParticipants": "Aktuální účastníci",
-  "customSystemPrompt": "Vlastní systémový prompt pro tohoto agenta…",
   "daysAgo": "{count, plural, one{před 1 dnem} few{před {count} dny} many{před {count} dny} other{před {count} dny}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Deaktivovat",
   "delete": "Smazat",
-  "deleteAgent": "Smazat agenta",
-  "deleteAgentConfirm": "Smazat „{name}“? Tuto akci nelze vrátit zpět.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Smazat prostor",
   "deleteConfirmName": "Smazat „{name}“?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Zjištění runneři",
-  "detectingAdapters": "Zjišťování adaptérů…",
   "detectingInputDevices": "Zjišťování vstupních zařízení…",
   "detectionFailed": "Zjištění selhalo: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "např. control-center",
   "egPlatform": "např. Platform",
   "egSamuelAlev": "např. SamuelAlev",
-  "egSoftwareArchitect": "např. Software Architect",
   "egTheVerge": "např. The Verge",
-  "egTokenLimit": "např. 128000",
   "embeddingInstallFailed": "Instalace selhala: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Zapnout oznámení",
   "enableSandboxing": "Zapnout sandboxing",
   "enabled": "Zapnuto",
-  "errorCreatingAgent": "Chyba při vytváření agenta: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Chyba při mazání agenta: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Chyba: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Selhalo",
   "failedToLoad": "Načtení selhalo",
-  "failedToLoadAgents": "Agenty se nepodařilo načíst: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Kanály se nepodařilo načíst: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Soubory",
-  "filterAgents": "Filtrovat agenty…",
   "filterFilesHint": "Filtrovat soubory…",
   "filterLists": "Seznamy filtrů",
   "filterSkillsPlaceholder": "Filtrovat dovednosti…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Pozvat",
-  "inviteAgent": "Pozvat agenta",
   "isolateAgentExecution": "Izolovat spouštění agentů.",
   "justNow": "Právě teď",
   "keepSandboxing": "Ponechat sandboxing",
   "keybindingAddRepository": "Přidat repozitář",
   "keybindingCommandPalette": "Paleta příkazů",
   "keybindingFocusSearch": "Zaměřit hledání",
-  "keybindingNewAgent": "Nový agent",
   "keybindingNewWorkspace": "Nový pracovní prostor",
   "keybindingNextArticle": "Další článek",
   "keybindingNextSpace": "Další prostor",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Méně",
   "letsPluginTools": "Zapojme vaše nástroje.",
   "level": "Úroveň",
-  "loadingAgents": "Načítání agentů…",
   "loadingModels": "Načítání modelů…",
-  "loadingProviders": "Načítání poskytovatelů…",
   "logLevel": "Úroveň protokolu",
   "logs": "Protokoly",
   "low": "Nízká",
@@ -2222,10 +2150,71 @@
   "mcpServer": "Server MCP",
   "medium": "Střední",
   "memoryDataHint": "Fakta a politiky se tu objeví, jak agenti pracují.",
-  "memoryLabel": "Paměť",
   "merge": "Sloučit",
   "merged": "Sloučeno",
   "messagePlaceholder": "Zpráva… (@ pro zmínku, / pro příkazy)",
+  "runSettingsDialogTitle": "Model a úsilí",
+  "runSettingsSearchHint": "Hledat modely",
+  "runSettingsUseDefault": "Použít výchozí pro pracovní prostor",
+  "runSettingsNoDefault": "Výchozí pro pracovní prostor není nastaven",
+  "runSettingsNoModels": "Nejsou k dispozici žádné modely. Připojte poskytovatele v Nastavení.",
+  "runSettingsEffort": "Úsilí",
+  "runSettingsEffortSemantics": "Úsilí pro {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Vyberte model",
+  "composerProviderSignInChip": "Přihlásit se k poskytovateli",
+  "composerProviderMissingChip": "Model není k dispozici",
+  "composerProviderNoticeOwner": "V tomto pracovním prostoru zatím nemůže běžet žádný model. Přihlaste se k poskytovateli modelů, abyste mohli chatovat s agentem.",
+  "composerProviderNoticeMember": "V tomto pracovním prostoru zatím nemůže běžet žádný model. Požádejte vlastníka serveru, aby se přihlásil k poskytovateli modelů, abyste mohli chatovat s agentem.",
+  "composerProviderNoticeAction": "Otevřít poskytovatele",
+  "composerProviderSendBlocked": "V tomto pracovním prostoru nemůže běžet žádný model",
+  "composerModelsUnknownNotice": "Seznam modelů, které tento pracovní prostor může spustit, se nepodařilo načíst. Zprávu můžete odeslat i tak.",
+  "composerProviderCheckAgain": "Zkontrolovat znovu",
+  "runSettingsModelsUnreadable": "Modely poskytovatelů se teď nepodařilo načíst, takže nelze zobrazit žádný model. Zkuste to znovu.",
+  "runSettingsLanesUnread": "Nepodařilo se načíst modely pro {lanes}.",
+  "runSettingsChipSemantics": "Model: {model}. Změnit model a úsilí",
+  "runSettingsChipSemanticsEffort": "Model: {model}, úsilí: {effort}. Změnit model a úsilí",
+  "runSettingsDefaultTooltip": "{label} (výchozí pro pracovní prostor)",
+  "refusalConversationArchived": "Tato konverzace je archivována. Zrušte archivaci, aby mohl její agent znovu začít.",
+  "refusalSpaceArchived": "Tento prostor je archivován. Obnovte jej, aby jeho agenti mohli znovu začít.",
+  "runSettingsBecameWorkspaceDefault": "Tento model je nyní výchozí pro pracovní prostor. Změňte jej v Nastavení → Pracovní prostor → Modely.",
+  "childStateHeld": "Podrženo",
+  "childStateWaiting": "Čeká",
+  "runSettingsMissing": "Nejdřív vyberte model pro tuto konverzaci",
+  "refusalAgentDepthExceeded": "Podřízená konverzace v této hloubce už nemůže spustit další.",
+  "refusalAgentRosterFull": "Tato konverzace už má tolik podřízených konverzací, kolik unese. Nejdřív jednu zavřete.",
+  "refusalAgentMessageTooLong": "Tato zpráva je pro agenta příliš dlouhá.",
+  "refusalAgentRateLimited": "Na tohoto agenta přichází najednou příliš mnoho zpráv. Počkejte chvíli a zkuste to znovu.",
+  "refusalAgentReplyCycle": "Tito agenti už na sebe čekají.",
+  "refusalAgentBadReply": "Tato odpověď neodpovídá žádné otevřené otázce.",
+  "refusalAgentQuestionAnswered": "Na tuto otázku už odpověď je.",
+  "refusalAgentTitleTaken": "Některá podřízená konverzace zde už má tento název.",
+  "refusalAgentTitleInvalid": "Název podřízené konverzace musí mít 1 až 80 znaků a nesmí být parent, all ani you.",
+  "refusalAgentUnknownTitle": "Žádná podřízená konverzace zde nemá tento název.",
+  "refusalAgentChildClosed": "Tato podřízená konverzace je zavřená a už nepřijímá zprávy.",
+  "refusalConversationNotChild": "Takto lze zastavit nebo zavřít pouze podřízenou konverzaci.",
+  "refusalConversationChildMode": "Režim podřízené konverzace nelze změnit.",
+  "refusalConversationChildTarget": "Podřízenou konverzaci zde nelze použít. Vyberte konverzaci, do které patří.",
+  "refusalConversationChildArchive": "Podřízená konverzace se archivuje spolu s konverzací, do které patří. Místo toho ji zavřete.",
+  "refusalPlanAlreadyDecided": "Tento plán už byl schválen, zamítnut nebo nahrazen.",
+  "refusalPipelineRunNotYours": "Změnit to může jen osoba, pro kterou tento běh jedná.",
+  "refusalPipelineCapInvalid": "Nový limit musí být vyšší než současný limit i než dosud utracená částka, a nejvýše {ceiling}.",
+  "refusalPipelineCapChanged": "Limit někdo navýšil dřív. Zkontrolujte nový limit a zkuste to znovu.",
+  "refusalWorkspaceSettingReserved": "Toto nastavení spravuje server; tady ho nelze změnit.",
+  "refusalAgentTurnCeiling": "Tato konverzace a její podřízené konverzace odeslaly tolik zpráv, kolik jedno kolo dovoluje. Zkuste to znovu, až začne další kolo hlavní konverzace.",
+  "refusalAgentBusBusy": "Tato konverzace a její podřízené konverzace jsou zaneprázdněné. Zkuste to za chvíli.",
+  "refusalRunSettingsUnavailable": "Pracovní prostor už nemůže spustit tento model. Vyberte jiný model a zkuste to znovu.",
+  "refusalRunSettingsDefaultUnavailable": "Výchozí model pracovního prostoru nemůže běžet na tomto serveru. Vyberte model pro tuto konverzaci, nebo změňte výchozí v Nastavení → Pracovní prostor → Modely.",
+  "refusalModelOverrideInvalid": "Tento model tento server nezná. Vyberte model ze seznamu.",
+  "refusalWorkspaceBudgetInvalid": "Tento rozpočet není platný. Zkontrolujte měsíční limit a práh upozornění.",
+  "refusalGoalCheckerUnavailable": "Pracovní prostor nemůže spustit model pro tuto kontrolu. Vyberte jinou kontrolu.",
+  "refusalConversationChildFork": "Podřízenou konverzaci nelze rozvětvit. Rozvětvte místo toho její hlavní konverzaci.",
+  "refusalApprovalAuthorityRequired": "Na tento požadavek může odpovědět jen osoba, pro kterou agent pracuje, nebo správce pracovního prostoru.",
+  "refusalPersonAnswersEveryTime": "Tento druh akce se vždy ptá. Pravidlo ji nemůže povolit.",
+  "raiseCapAtMaximum": "{cap} je nejvyšší limit, jaký může běh mít.",
+  "refusalTicketAlreadyStarted": "Tento ticket už byl spuštěn s AI.",
+  "refusalTicketClosed": "Uzavřený ticket nelze spustit s AI.",
+  "refusalTicketSpaceMissing": "Tento ticket nemá prostor, ve kterém by se mohla spustit konverzace.",
   "navConversations": "Prostory",
   "microphonePermissionDenied": "Přístup k mikrofonu byl odepřen.",
   "minutesAgo": "{count, plural, one{před 1 minutou} few{před {count} minutami} many{před {count} minutami} other{před {count} minutami}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Více",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Název",
-  "nameAndTitleRequired": "Název a titul jsou povinné.",
   "nameAndUrlRequired": "Název a URL jsou povinné",
   "nameLabel": "Název",
   "nativeSandboxAvailable": "Nativní sandbox je na {platform} k dispozici.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Není vybrán aktivní pracovní prostor ani repo.",
   "noActiveWorkspaceCreate": "Žádný aktivní pracovní prostor",
   "noActiveWorkspaceGithub": "Žádný aktivní pracovní prostor s GitHub repem.",
-  "noAgents": "Žádní agenti",
   "noArticlesYet": "Zatím žádné články",
   "noArticlesYetBody": "Články z vašich kanálů se tu objeví.",
   "noExecutionLogsYet": "Zatím žádné protokoly spuštění",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Žádné odpovídající Google Fonts.",
   "noMemoryData": "Zatím žádná data paměti",
   "noMessagesYet": "Zatím žádné zprávy",
-  "noModelsAdvertised": "Tento adaptér nenabízí žádné modely.",
   "noOpenPullRequests": "Žádné otevřené pull requesty",
   "noPolicies": "Zatím žádné politiky",
   "noReposInWorkspaceYet": "V tomto pracovním prostoru zatím nejsou žádné repozitáře",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Články, které uložíte, se tu objeví.",
   "noSystemFonts": "Nebyla zjištěna žádná systémová písma.",
   "noWorkingMemory": "Zatím žádné poznámky pracovní paměti.",
-  "noneAllRoles": "Žádná (všechny role)",
   "notAvailable": "Není k dispozici",
   "notConfiguredLabel": "Nenastaveno.",
   "notFoundLabel": "Nenalezeno",
@@ -2552,7 +2537,6 @@
   "openLabel": "Otevřít",
   "openOnGithub": "Otevřít na GitHub",
   "openStatus": "Otevřený",
-  "optionalPersonaDescription": "Volitelný popis persony",
   "otherLabel": "Ostatní",
   "ownerOrganization": "Vlastník / organizace",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Prošlo",
   "pasteValueHere": "Sem vložte hodnotu",
-  "persona": "Persona",
   "policies": "Politiky",
   "policiesHint": "Politiky se tu objeví, až agenti povýší fakta.",
   "policy": "Politika",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Bez přístupu",
-  "reportsTo": "Nadřízený",
   "reposCount": "Repozitáře ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Vyžádat změny",
   "requested": "Vyžádáno",
   "requestedChanges": "Vyžádané změny",
-  "requiredRoleOptional": "Požadovaná role (volitelné)",
   "requirements": "Požadavky",
   "reset": "Resetovat",
   "resolved": "Vyřešeno",
@@ -2687,7 +2668,6 @@
   "running": "Běží",
   "runningLabel": "běží",
   "runs": "Běhy",
-  "runsLabel": "Běhy",
   "sandboxBackendNativeLabel": "Nativní sandbox",
   "sandboxBackendMicrovmLabel": "Izolované VM",
   "sandboxBackendNoneLabel": "Bez izolace",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Hledat GIF",
   "searchGifsHint": "Hledat v KLIPY",
   "searchInDiffHint": "Hledat v diffu…",
-  "searchOrTypeModel": "Hledat nebo zadat název modelu…",
   "searchPlaceholder": "Hledat…",
   "searching": "Hledání…",
   "secondsAgo": "{count, plural, one{před 1 sekundou} few{před {count} sekundami} many{před {count} sekundami} other{před {count} sekundami}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Vybrat adaptér",
-  "selectAdapterFirst": "Nejprve vyberte adaptér",
-  "selectAgentToReportTo": "Vyberte agenta, kterému hlásit…",
-  "selectAnAgent": "Vyberte agenta",
   "selectConversation": "Vyberte konverzaci",
   "selectLabel": "Vybrat",
-  "selectRunner": "Vyberte runner",
   "semanticSearch": "Sémantické vyhledávání",
   "send": "Odeslat",
   "sendFirstMessage": "Odeslat první zprávu",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Zdroje",
+  "skillsGroupWorkspace": "Pracovní prostor",
+  "skillsGroupRepositories": "Repozitáře",
+  "skillsRepoSkillReadOnly": "Tato dovednost je v {repo}, takže se mění tam. Každý běh v tomto pracovním prostoru ji může použít.",
   "skillSourcesDisclaimer": "Dovednosti se instalují z GitHub repozitářů, které přidáte. Metadata repozitáře jsou nedůvěryhodná — skutečný bezpečnostní signál je antivirový sken.",
   "skillSourcesEmpty": "Žádné repozitáře dovedností",
   "skillSourcesEmptyHint": "Přidejte GitHub repozitář a procházejte jeho dovednosti.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "V karanténě",
   "skillPreviewVerdictWarn": "Varování",
   "skillQuarantineWarning": "Tuto dovednost skener dal do karantény. Instalace spustí kód na vašem stroji. Pokračujte, jen pokud zdroji důvěřujete a zjistění jste zkontrolovali.",
-  "skillDetachedFromAgents": "V karanténě a odpojeno od agentů: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Neskenováno",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Ručně",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Připojit",
   "onboardingStepWorkspace": "Pracovní prostor",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adaptér",
   "onboardingStepVoice": "Hlas",
   "stop": "Zastavit",
   "stopped": "Zastaveno",
-  "strictIdentityCheck": "Přísná kontrola identity",
   "success": "Úspěch",
   "successLabel": "Úspěch",
   "suggestion": "Návrh",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Systémové výchozí",
   "systemFonts": "Systémová písma",
   "systemPrompt": "Systémový prompt",
-  "systemPromptLabel": "Systémový prompt",
   "talkToControlCenter": "Mluvte s Control Center.",
   "taskMentionSection": "Úkol",
   "testLabel": "Test",
@@ -2994,7 +2960,6 @@
   "unavailable": "Nedostupné",
   "unifiedDiff": "Jednotný diff",
   "unknownAuthor": "Neznámý",
-  "unnamedAgent": "Nepojmenovaný agent",
   "updateLabel": "Aktualizovat",
   "updateToken": "Aktualizovat token",
   "updatedDaysAgo": "Aktualizováno před {count} d",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "např. Sprint review",
   "meetingTemplateInstructionsLabel": "Pokyny",
   "meetingTemplateInstructionsHint": "Jak má AI tyto poznámky strukturovat a na co klást důraz?",
+  "agentAssistant": "Asistent",
   "workingMemory": "Pracovní paměť",
   "workspaceName": "Název pracovního prostoru",
   "workspaceScopedSkills": "Soubory dovedností vázané na pracovní prostor, připojené k agentům.",
   "workspaces": "Pracovní prostory",
-  "writePrivateNotes": "Pište soukromé poznámky, postřehy, plány…",
+  "conversationWorkingMemoryHint": "Poznámky, pozorování a plány, které si běhy této konverzace uchovávají mezi tahy…",
   "writeSkillContent": "Sem napište obsah dovednosti (Markdown)…",
   "yearsAgo": "{count, plural, one{před 1 rokem} few{před {count} lety} many{před {count} lety} other{před {count} lety}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Nechte prázdné pro neomezeno. Další běhy čekají ve frontě a startují, jak se uvolní sloty.",
   "pipelineRunSettingsMaxParallelHint": "Neomezeno",
   "pipelineRunSettingsMaxParallelInvalid": "Zadejte celé číslo 1 nebo více, nebo nechte prázdné pro neomezeno.",
+  "pipelineRunSettingsCostCap": "Strop nákladů na běh",
+  "pipelineRunSettingsCostCapHint": "Bez limitu",
+  "pipelineRunSettingsCostCapHelp": "V dolarech. Běh, který ho dosáhne, je podržen, dokud někdo nezvýší jeho limit. Nechte prázdné, pokud limit nechcete.",
+  "pipelineRunSettingsCostCapInvalid": "Zadejte částku větší než nula, nejvýše {ceiling}, nebo pole nechte prázdné.",
   "pipelineRunSettingsInputsTitle": "Vstupy",
   "pipelineRunSettingsAddInput": "Přidat vstup",
   "pipelineRunSettingsNoInputs": "Zatím žádné vstupy.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Týmy",
-  "teamsAddTeam": "Přidat tým",
-  "teamsLoadError": "Týmy se nepodařilo načíst",
-  "teamsEmptyTitle": "Zatím žádné týmy",
-  "teamsEmptyDescription": "Seskupte agenty do týmů, aby práci přiřazenou týmu směroval vedoucí, který deleguje.",
-  "teamCreateTitle": "Nový tým",
-  "teamEditTitle": "Upravit tým",
-  "teamNameLabel": "Název týmu",
-  "teamNameHint": "např. Frontend",
-  "teamDescriptionLabel": "Popis",
-  "teamDescriptionHint": "Za co je tento tým zodpovědný",
-  "teamLeaderLabel": "Vedoucí",
-  "teamLeaderHelp": "Koordinátor, který přijímá práci přiřazenou týmu a deleguje na nejvhodnějšího člena.",
-  "teamNoLeader": "Bez vedoucího",
-  "teamInstructionsLabel": "Provozní pokyny",
-  "teamInstructionsHelp": "Připojí se k briefingu vedoucího — konvence týmu, eskalace, tón.",
-  "teamInstructionsHint": "Volitelné",
-  "teamSaved": "Tým uložen",
-  "teamMembersError": "Členy se nepodařilo načíst",
-  "teamMemberCount": "{count, plural, =0{Žádní členové} one{1 člen} few{{count} členové} many{{count} členů} other{{count} členů}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Přidat člena",
-  "teamAddMemberTitle": "Přidat členy",
-  "teamAddMembersCount": "{count, plural, =0{Přidat} one{Přidat 1} few{Přidat {count}} many{Přidat {count}} other{Přidat {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Každý agent už je v tomto týmu.",
-  "teamRemoveMember": "Odebrat z týmu",
-  "teamLeaderBadge": "Vedoucí",
-  "teamUnknownAgent": "Neznámý agent",
-  "teamMembersEmpty": "Zatím žádní členové",
-  "teamMembersEmptyDescription": "Přidejte agenty, aby měl vedoucí koho delegovat.",
-  "teamSelectPrompt": "Vyberte tým",
-  "teamSelectPromptDescription": "Vyberte tým ze seznamu, nebo vytvořte nový.",
-  "teamDeleteTitle": "Smazat tým?",
-  "teamDeleteBody": "{name} bude smazán. Jeho agenti zůstanou nedotčeni.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Má vedoucího",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Editor přetahováním pro pipeline, které orchestrují vaše agenty.",
+  "pipelinesSubtitle": "Editor pipeline přetažením, které řetězí běhy agentů, kontroly a schválení.",
   "pipelinesNew": "Nový pipeline",
   "pipelinesEmpty": "Zatím žádné pipeline. Vytvořte jeden a začněte.",
   "pipelineBuiltInBadge": "Vestavěná",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Spouštěče",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Přidat spouštěč",
-  "pipelineOnEvent": "Při události",
   "nodeConfigTitle": "Konfigurace uzlu",
   "nodeConfigLabel": "Popisek",
   "nodeConfigRoomFromNode": "Otevřeno uzlem {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Počáteční hodnoty, se kterými pipeline začíná. Zadejte hodnotu, nebo zástupný znak ve dvojitých složených závorkách, kterým předáte hodnotu z tohoto běhu. Samotný zástupný znak předá hodnotu beze změny, takže seznam zůstane seznamem. Tyto hodnoty mají přednost před vstupními klíči stejného názvu.",
   "nodeConfigCallInputName": "Název vstupu",
   "nodeConfigCallInputValue": "Hodnota",
-  "nodeSectionTask": "Agent a prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agenti",
+  "pipelineAgentsNoneLinked": "Není propojen žádný uzel Agent. Přetáhněte z portu uzlu Agent na spodní okraj tohoto uzlu a propojte je.",
+  "pipelineAgentsResolved": "Poběží s: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "výchozí model pracovního prostoru",
+  "pipelineAgentModelUnsetDefault": "Výchozí model pracovního prostoru",
+  "pipelineAgentModelUnsetLinked": "Model propojených agentů",
+  "pipelineAgentSkillsAllShort": "všechny dovednosti",
+  "pipelineAgentSkillsSome": "{count, plural, =0{žádné dovednosti} =1{1 dovednost} few{{count} dovednosti} other{{count} dovedností}}",
+  "pipelineAgentDefineHere": "Definovat zde",
+  "pipelineAgentDefineHereHelp": "Platí navrch propojených uzlů Agent: jeho prompt přichází za jejich prompty, jeho model má přednost a jeho dovednosti se přidají k jejich.",
+  "pipelineAgentsNotAnAgent": "Není uzlem Agent této pipeline",
+  "pipelineAgentsMoveUp": "Posunout nahoru",
+  "pipelineAgentsMoveDown": "Posunout dolů",
+  "pipelineAgentsOpen": "Zobrazit uzel",
+  "pipelineAgentsUnlink": "Odpojit",
+  "pipelineAgentNodeTitle": "Agent",
+  "pipelineAgentEyebrow": "Agent",
+  "pipelineAgentDragToLink": "Přetažením na uzel propojíte tohoto agenta",
+  "pipelineAgentTileSemantics": "Uzel Agent {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Propojeno s",
+  "pipelineAgentUsedByNone": "Tohoto agenta zatím nespouští žádný uzel.",
+  "pipelineAgentName": "Název",
+  "pipelineAgentNameHint": "Revizor",
+  "pipelineAgentPrompt": "Pokyny",
+  "pipelineAgentPromptHelp": "Kdo agent je a jak pracuje. Předchází promptu každého uzlu, který ho spouští.",
+  "pipelineAgentPromptHint": "Kontrolujete pull requesty na správnost a bezpečnost.",
+  "pipelineAgentModel": "Model",
+  "pipelineAgentSkills": "Dovednosti",
+  "pipelineAgentSkillsAll": "Nabídnout všechny dovednosti",
+  "pipelineAgentSkillsAllHelp": "Zahrnuje dovednosti přidané později.",
+  "pipelineAgentSkillsSearch": "Hledat dovednosti",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} z 1 vybráno} few{{selected} z {total} vybrány} many{{selected} z {total} vybráno} other{{selected} z {total} vybráno}}",
+  "pipelineAgentSkillsSelectAll": "Vybrat vše",
+  "pipelineAgentSkillsSelectNone": "Zrušit výběr",
+  "pipelineAgentSkillsWorkspaceGroup": "Pracovní prostor",
+  "pipelineAgentSkillsWorkspaceEmpty": "Pracovní prostor nemá nainstalované žádné dovednosti.",
+  "pipelineAgentSkillsMissingGroup": "Už nejsou dostupné",
+  "pipelineIssueAgentMissing": "Tento uzel spouští agenta, ale žádného nemá. Propojte uzel Agent nebo ho definujte tady.",
+  "pipelineIssueAgentRefInvalid": "Propojuje „{name}“, který není uzlem Agent této pipeline.",
+  "pipelineIssueAgentNodeEmpty": "Tento uzel Agent nic nedefinuje. Zadejte mu pokyny, model nebo dovednosti.",
+  "pipelineIssueAgentNodeUnlinked": "Žádný uzel tohoto agenta nespouští. Propojte ho s uzlem, který agenta spouští, nebo ho odstraňte.",
+  "pipelineIssueAgentLinkMisplaced": "Tento uzel žádného agenta nespouští, takže nemůže propojit ani definovat agenta.",
+  "pipelineIssueAgentNodeWired": "Uzel Agent nikdy neběží v toku. Místo zapojení ho propojte se vstupem agenta některého uzlu.",
+  "pipelineIssueAgentSkillInvalid": "„{ref}“ není odkaz na dovednost.",
+  "pipelineIssueAgentModelIncomplete": "Vyberte model a jeho poskytovatele najednou.",
+  "pipelineIssueError": "Chyba",
+  "pipelineIssueWarning": "Varování",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 uzel k opravě} few{{count} uzly k opravě} other{{count} uzlů k opravě}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 uzel ke kontrole} few{{count} uzly ke kontrole} other{{count} uzlů ke kontrole}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (nedostupné)",
+  "modelFieldLabel": "Model",
   "nodeSectionGoal": "Rozpočet a zadání",
   "nodeSectionData": "Vstupy a výstup",
   "nodeSectionFlow": "Kdy se spouští",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Spustit, když",
   "nodeConfigStartWhenAny": "Dokončí se kterýkoli připojený krok",
   "nodeConfigStartWhenAll": "Dokončí se všechny připojené kroky",
-  "nodeConfigAgent": "Agent",
-  "nodeConfigAgentHint": "Vyberte agenta…",
   "nodeConfigInputKeys": "Vstupní klíče (oddělené čárkou)",
   "nodeConfigInputKeysHelp": "Klíče stavu, které tento uzel spotřebovává. Používají se pro zástupný text v promptu.",
   "nodeConfigRepos": "Repozitáře ke klonování",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Repozitář",
   "pipelineRunNoRepos": "V tomto pracovním prostoru zatím nejsou žádné repozitáře.",
   "ticketingProvider": "Poskytovatel ticketingu",
-  "connectGitHubAndTicketing": "Připojte hostitele kódu, aby Control Center mohl číst vaše pull requesty, issues a kontroly. Volitelně připojte poskytovatele ticketingu. Přihlašovací údaje drží server, nikoli tento stroj.",
+  "connectGitHubAndTicketing": "Připojte hostitele kódu, aby Control Center mohl číst vaše pull requesty, issues a kontroly. Přihlašovací údaje drží server, nikoli tento stroj.",
   "triggerEventTicketAssigned": "Ticket přiřazen",
   "triggerEventTicketCreated": "Ticket vytvořen",
   "triggerEventTicketStatusChanged": "Stav ticketu se změnil",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Tiket úspěšně skončí.",
   "triggerTicketFailedHelp": "Běh agenta selhal a tiket je označen jako neúspěšný.",
   "triggerTicketCancelledHelp": "Tiket je zrušen a nebude pokračovat.",
-  "triggerBudgetCrossedHelp": "Je překročen limit výdajů pracovního prostoru nebo agenta.",
+  "triggerBudgetCrossedHelp": "Je překročen limit výdajů pracovního prostoru.",
   "triggerTicketAssignedHelp": "Tiket je přiřazen osobě, agentovi nebo týmu.",
   "triggerMeetingRecordingStoppedHelp": "Nahrávání schůzky skončí.",
   "triggerSkillUpdatedHelp": "Dovednost je nainstalována nebo aktualizována.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Přiřadit…",
-  "sectionMembers": "Členové",
-  "sectionAgents": "Agenti",
   "notificationsTitle": "Oznámení",
   "notificationsTooltip": "Oznámení",
   "notificationsEmpty": "Máte všechno přečtené",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Označit jako nepřečtené",
   "notificationsEntryActions": "Akce oznámení",
   "markAllRead": "Označit vše jako přečtené",
-  "teamsNav": "Týmy",
   "noWorkspace": "Žádný pracovní prostor",
   "selectWorkspace": "Vyberte pracovní prostor",
   "navMemory": "Paměť",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Načítání kontrol…",
   "noChecksYet": "Zatím neběžely žádné kontroly",
   "noChangesToReview": "Žádné změny k recenzi",
-  "checksFailingCount": "{count} selhává",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Zobrazit více",
   "showLess": "Zobrazit méně",
   "backToPullRequests": "Zpět na pull requesty",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Přejmenujte pracovní prostor a změňte jeho značku — vyberte jeden vlevo a upravte ho.",
-  "workspaceCount": "{count, plural, =0{Žádné pracovní prostory} one{1 pracovní prostor} few{{count} pracovní prostory} many{{count} pracovních prostorů} other{{count} pracovních prostorů}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Žádné repozitáře} one{1 repo} few{{repos} repozitáře} many{{repos} repozitářů} other{{repos} repozitářů}} · {agents, plural, =0{0 agentů} one{1 agent} few{{agents} agenti} many{{agents} agentů} other{{agents} agentů}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Žádné repozitáře} =1{1 repozitář} few{{repos} repozitáře} other{{repos} repozitářů}} · {members, plural, =1{1 člen} few{{members} členové} other{{members} členů}}",
+  "workspaceFactMembers": "Členové",
   "identity": "Identita",
   "uploadImage": "Nahrát obrázek",
   "failedToSaveLogo": "Obrázek loga se nepodařilo uložit. Ověřte, že aplikace může vybraný soubor číst.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Podržte pro zastavení nahrávání",
   "meetingToolbarSemanticLabel": "Lišta nahrávání schůzky",
   "orchestrate": "Orchestrace",
-  "orchestrationUnavailable": "Orchestrace není k dispozici",
-  "orchestrationApprove": "Schválit plán",
-  "orchestrationReject": "Odmítnout",
-  "orchestrationCancel": "Zrušit orchestraci",
-  "orchestrationRolesSummary": "{count} rolí — {hires} nových náborů",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} podticketů",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Odhadované náklady: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} podticketů hotovo",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Navrženo",
-  "orchestrationStatusApproved": "Schváleno",
-  "orchestrationStatusExecuting": "Provádění",
-  "orchestrationStatusSynthesizing": "Syntéza",
-  "orchestrationStatusCompleted": "Dokončeno",
-  "orchestrationStatusFailed": "Selhalo",
-  "orchestrationStatusCancelled": "Zrušeno",
   "messageFailed": "Běh selhal",
   "turnLimitReached": "Zastaveno na limitu tahů — odpovězte a pokračujte",
   "retried": "Zopakováno",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Časový limit ticha (minuty)",
-  "silenceTimeoutHint": "např. 15 — ukončit běh po této době bez výstupu",
   "transcriptThinking": "Přemýšlí…",
   "transcriptThoughtFor": "Přemýšlel {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Agenti",
   "generalSectionTerminals": "Terminály",
   "generalTodosEmpty": "Zatím žádné úkoly",
-  "generalAgentsEmpty": "Žádní agenti neběží",
+  "agentsPanelStopChild": "Zastavit {title}",
+  "agentMessageKindQuestion": "Otázka",
+  "agentMessageKindAnswer": "Odpověď",
+  "agentMessageKindProgress": "Průběh",
+  "agentMessageKindReport": "Report",
+  "agentMessageRowSemantics": "Zpráva od {from} pro {to}",
+  "agentMessageOpenConversation": "Otevřít {title}",
   "generalTerminalsEmpty": "Žádné otevřené terminály",
   "generalSectionBrowsers": "Prohlížeče",
   "generalSectionComputers": "Počítače",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Bylo to užitečné",
   "feedbackNotHelpful": "Nebylo to užitečné",
-  "modeChat": "Chat",
+  "modeAgent": "Agent",
   "modePlan": "Plán",
   "modeReview": "Kontrola",
   "modeOrchestrate": "Orchestrace",
+  "modeAgentDescription": "Pracuje na úkolu přímo: čte, upravuje soubory a spouští příkazy.",
+  "modePlanDescription": "Čte a navrhuje plán ke schválení. Dokud ho neschválíte, nic nemění.",
+  "modeReviewDescription": "Prohlíží práci a hlásí nálezy. Nic nemění.",
+  "modeOrchestrateDescription": "Deleguje práci podřízeným konverzacím a dohlíží na ně. Sám nemůže upravovat soubory ani spouštět příkazy.",
   "editorTheme": "Motiv editoru",
   "editorThemeDescription": "Importujte barevný motiv VS Code, aby vestavěný diff a editor odpovídaly vašemu IDE.",
   "editorThemePasteHint": "Vložte obsah JSON souboru barevného motivu VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Odkaz zkopírován",
   "agentResponding": "Agent odpovídá",
   "agentFinished": "Agent dokončil",
-  "harnessConnectProviderForModels": "Připojte poskytovatele a uvidíte modely.",
   "providerSignOut": "Odhlásit se",
   "providerWaitingForDeviceCode": "Čeká se, až kód potvrdíte v prohlížeči…",
   "providerDeviceCodeHint": "Ověřte, že tento kód odpovídá tomu v prohlížeči, a schvalte.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Poskytovatel",
-  "selectProviderToLogin": "Vyberte poskytovatele k přihlášení",
   "providerLoginFailed": "Přihlášení selhalo: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Plány",
-  "plansSubtitle": "Aktivní plány, dokumenty plánů a playbooky",
-  "plansActiveSection": "Aktivní plány",
-  "plansDocumentsSection": "Dokumenty plánů",
-  "plansPlaybooksSection": "Playbooky",
-  "plansNoActive": "Zatím žádné aktivní plány.",
-  "plansNoDocuments": "Zatím žádné dokumenty plánů.",
-  "plansNoPlaybooks": "Zatím žádné playbooky.",
-  "planNotFound": "Plán nenalezen.",
-  "planOpenInStudio": "Otevřít",
-  "planNodeTitle": "Název",
-  "planNodeDescription": "Popis",
-  "planNodeDescriptionHint": "Co má tento krok udělat…",
-  "planNodeApplyDescription": "Použít",
-  "planNodeRole": "Role",
-  "planNodeDependencies": "Závisí na",
-  "planNodeDependenciesHint": "Přidat závislost",
-  "planNodeDependencyCount": "{count, plural, one{1 závislost} few{{count} závislosti} many{{count} závislostí} other{{count} závislostí}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Žádné závislosti, takže to běží hned po startu plánu",
-  "planNodeOutputSchema": "Výstupní schéma (JSON)",
-  "planNodeEstimate": "Odhad",
-  "planNodeProvenance": "Původ",
-  "planNodeAlreadyExecuted": "Už provedeno — úprava odtud plán rozvětví.",
-  "planNewNodeTitle": "Nový krok",
-  "planEstimateNoHistory": "Zatím žádná historie",
-  "planEstimateBlastUnknown": "Dosah dopadu: neznámý",
-  "planEstimatePartial": "částečný",
-  "planEstimateAction": "Odhadnout",
-  "planEstimateDuration": "Trvání {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Dosah dopadu: {files} souborů, {symbols} symbolů",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Schválit plán",
-  "planApproveSelectedNodes": "Schválit vybrané",
   "planReject": "Odmítnout",
-  "planCancel": "Zrušit běh",
-  "planContinueNode": "Pokračovat v uzlu",
-  "planTotalNotEstimated": "Zatím neodhadnuto",
-  "planBudgetExceeded": "nad rozpočtem",
-  "planBudgetCeiling": "rozpočet ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Verze",
-  "planNoRevisions": "Zatím žádné revize.",
-  "planDiffIdentical": "Žádné změny.",
-  "planDiffGoalChanged": "Cíl změněn",
-  "planDiffBudgetChanged": "Rozpočet změněn",
-  "planDiffHeader": "Změny z v{fromRev} na v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Přidáno {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Odebráno {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Změněno {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Hrana přidána: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Hrana odebrána: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Role přidána: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Role odebrána: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Role přeřazena: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plán přeplánován: schválili jste v{approved}, teď je v{current}. Před pokračováním zkontrolujte diff.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Skutečné náklady: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Spustit",
-  "planPlaybookDelete": "Smazat playbook",
-  "planPlaybookProposed": "Plán navržen — schvalte ho v Plan Studio.",
-  "planPlaybookAnchorTicket": "Kotvicí ticket",
-  "planPlaybookPickTicket": "Vyberte ticket…",
-  "planPlaybookProposeRun": "Navrhnout plán",
-  "planPlaybookRepoHint": "ID repozitáře",
-  "planPlaybookAgentHint": "ID agenta",
-  "planPlaybookRunTitle": "Spustit {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parametrů",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Nedávné",
   "cheatSheetTitle": "Klávesové zkratky",
   "cheatSheetGlobal": "Globální",
   "cheatSheetThisScreen": "Tato obrazovka",
   "cheatSheetReservedInBrowser": "Vyhrazeno prohlížečem",
   "keybindingCheatSheet": "Klávesové zkratky",
-  "runPlaybookLabel": "Spustit playbook",
-  "playbooksLabel": "Playbooky",
   "keybindingUndo": "Zpět",
   "keybindingRedo": "Znovu",
   "undone": "Vráceno",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Schválit a spustit",
-  "planStatusDraft": "Koncept",
   "planStatusProposed": "Plán",
   "planStatusApproved": "Plán schválen",
   "planStatusRejected": "Plán odmítnut",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Otevřít plán",
+  "planTabTitle": "Plán",
+  "planRefineTitle": "Upravit plán",
+  "planRefineHint": "Co se má změnit?",
+  "planRejectTitle": "Zamítnout plán",
+  "planRejectReasonHint": "Proč? (nepovinné)",
+  "planStepsHeading": "Kroky",
+  "planClarificationsHeading": "Upřesnění",
+  "planDependsOn": "Závisí na {steps}",
   "modeDegraded": "Omezeno",
   "modeDegradedTooltip": "Režim {mode} na {adapter} se spoléhá jen na sandbox; vlastní souborové nástroje agenta se nezachytávají.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Kopírovat",
   "artifactCopied": "Artefakt zkopírován",
   "artifactsTabLabel": "Artefakty",
+  "ideTabMemory": "Paměť",
+  "spaceMemoryEmptyTitle": "Tento prostor zatím nemá paměť",
+  "spaceMemoryEmptyBody": "Každý běh v tomto prostoru si před startem přečte svou paměť. Zapište rozhodnutí, konvence a kde co je, a připojte tickety a dokumenty, na kterých záleží.",
+  "spaceMemoryEmptyReadOnly": "Každý běh v tomto prostoru si před startem přečte svou paměť. Zatím ji nikdo nenapsal.",
+  "spaceMemoryWrite": "Napsat paměť",
+  "spaceMemoryEdit": "Upravit",
+  "spaceMemoryEditorHint": "Rozhodnutí, konvence, kde co je, otevřené otázky…",
+  "spaceMemoryUpdatedBy": "Upravil {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} z 1 znaku} few{{count} z {limit} znaky} many{{count} z {limit} znaků} other{{count} z {limit} znaků}}",
+  "spaceMemoryTooLong": "{over, plural, =1{Překračuje limit o 1 znak. Držte paměť krátkou a delší materiál připojte jako dokument.} few{Překračuje limit o {over} znaky. Držte paměť krátkou a delší materiál připojte jako dokument.} other{Překračuje limit o {over} znaků. Držte paměť krátkou a delší materiál připojte jako dokument.}}",
+  "spaceMemoryReadOnly": "Tuto paměť můžete číst, ale nemůžete ji měnit.",
+  "spaceMemoryConflictTitle": "Paměť se změnila, zatímco jste ji upravovali",
+  "spaceMemoryConflictBody": "Porovnejte uloženou verzi s vaším konceptem, pak načtěte uloženou verzi nebo přepište ji svým konceptem.",
+  "spaceMemoryConflictLatest": "Uložená verze",
+  "spaceMemoryConflictDraft": "Váš koncept",
+  "spaceMemoryConflictReload": "Načíst uloženou verzi",
+  "spaceMemoryConflictOverwrite": "Přepsat ji mým konceptem",
+  "spaceMemoryAttachmentsTitle": "Připojeno",
+  "spaceMemoryAttachmentsCount": "{count} z {limit}",
+  "spaceMemoryAttachmentsEmpty": "Připojte tickety a dokumenty, o kterých by měl každý běh v tomto prostoru vědět.",
+  "spaceMemoryAttach": "Připojit",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{Paměť unese nejvýše 1 přílohu. Odeberte ji, abyste mohli připojit jinou.} few{Paměť unese nejvýše {limit} přílohy. Odeberte jednu, abyste mohli připojit jinou.} other{Paměť unese nejvýše {limit} příloh. Odeberte jednu, abyste mohli připojit jinou.}}",
+  "spaceMemoryAttachmentNotReadable": "Pro vás nečitelné",
+  "spaceMemoryAttachmentMissing": "Smazáno nebo v koši",
+  "spaceMemoryKindTicket": "Ticket",
+  "spaceMemoryKindDocument": "Dokument",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Připojit do paměti prostoru",
+  "spaceMemoryPickerSearch": "Hledat tickety a dokumenty",
+  "spaceMemoryPickerTickets": "Tickety",
+  "spaceMemoryPickerDocuments": "Dokumenty",
+  "spaceMemoryPickerNoMatches": "Nic neodpovídá",
+  "spaceMemoryPickerAttached": "Připojeno",
+  "spaceMemoryRefusalConflict": "Paměť se změnila od chvíle, kdy jste ji otevřeli. Načtěte uloženou verzi a zkuste to znovu.",
+  "spaceMemoryRefusalTooLong": "Paměť je příliš dlouhá. Držte ji krátkou a delší materiál připojte jako dokument.",
+  "spaceMemoryRefusalAttachmentsFull": "Paměť už unese tolik příloh, kolik může. Nejdřív jednu odeberte.",
   "artifactsEmptyTitle": "Zatím žádné artefakty",
   "artifactsEmptyBody": "Až agent zveřejní tabulku, graf nebo diagram, objeví se v tomto seznamu.",
   "artifactRevisionPickerLabel": "Revize",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Posledních 30 dní",
   "obsRangeAll": "Celá doba",
   "obsAddFilter": "Přidat filtr",
-  "obsFilterAgent": "Agent",
   "obsFilterModel": "Model",
   "obsFilterStatus": "Stav",
   "obsFilterRole": "Role",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Běhy",
   "obsLegendErrors": "Chyby",
   "obsAgentsTitle": "Agenti",
-  "obsShowAllAgents": "Zobrazit všech {count} agentů",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Zobrazit méně",
+  "obsShowFewerConversations": "Zobrazit méně",
+  "obsConversationsTitle": "Konverzace",
+  "obsShowAllConversations": "{count, plural, =1{Zobrazit 1 konverzaci} few{Zobrazit všechny konverzace ({count})} other{Zobrazit všechny konverzace ({count})}}",
+  "obsColConversation": "Konverzace",
+  "obsFilterConversation": "Konverzace",
   "obsRunsTitle": "Běhy",
   "obsNoRunsInRange": "V tomto rozsahu žádné běhy",
   "obsColTime": "Čas",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Běží",
   "obsStatusCompleted": "Dokončeno",
   "obsStatusError": "Chyba",
-  "obsRosterLoadError": "Seznam agentů se nepodařilo načíst.",
   "obsRosterEmpty": "Zatím žádní agenti",
   "obsRosterEmptyDescription": "Odešlete agenta a objeví se tu živě — stav, aktuální nástroj, tokeny, náklady.",
   "obsKillAgent": "Ukončit agenta",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Kam tento pracovní prostor utrácí, podle role agenta",
   "obsRoleMain": "Hlavní",
   "obsRoleSubagents": "Subagenti",
-  "obsRoleAdvisor": "Poradce",
-  "obsRoleCaption": "Hlavní: {main} · subagenti: {sub} · poradce: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Hlavní: {main} · subagenti: {sub}",
   "obsTotal": "Celkem",
   "obsTokenModelTitle": "Model tokenů (5 os)",
   "obsTokenModelSubtitle": "Každý token, který tento pracovní prostor utratil, podle osy",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Nečinný",
-  "obsAgentStatusParked": "Zaparkováno",
-  "obsAgentStatusAborted": "Přerušeno",
   "obsAgentKindSub": "Sub",
   "noChecksOnCommit": "Na tomto commitu neběžely žádné kontroly.",
   "checksSummaryRunning": "{count, plural, one{Běží — 1 úloha} few{Běží — {count} úlohy} many{Běží — {count} úloh} other{Běží — {count} úloh}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Kontrola na jiné úrovni",
   "reviewFindingResolve": "Opraveno",
   "reviewFindingResolveHint": "Označit toto zjištění jako opravené. Přestane se počítat proti kontrole.",
+  "reviewConfirmerLabel": "Revizor {number}",
   "reviewFindingDismiss": "Zamítnout",
   "reviewFindingDismissHint": "Není to skutečný problém. Recenzenti tento vzor na budoucích PR přestanou hlásit.",
   "reviewFindingReopen": "Znovu otevřít",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt pro AI agenty",
   "reviewCopyAiPrompt": "Kopírovat prompt",
   "settingsWorkspaceAdminOnly": "Tyto položky můžou měnit jen admini pracovního prostoru.",
+  "settingsModelsTitle": "Modely",
+  "settingsModelsDescription": "Model a úsilí, které běh dostane, když nic nepojmenuje, a model, který používají krátké úkoly.",
+  "settingsModelsDefaultTitle": "Výchozí model",
+  "settingsModelsDefaultDescription": "Konverzace, uzly pipeline a plány, které nepojmenují model, běží s tímto. Konverzace ho může kdykoli změnit.",
+  "settingsModelsDefaultUnset": "Nenastaveno",
+  "settingsModelsDefaultMissing": "Bez výchozího modelu se běh, který model nepojmenuje, odmítne, dokud někdo nějaký nevybere.",
+  "settingsModelsSmallTaskTitle": "Model pro krátké úkoly",
+  "settingsModelsSmallTaskDescription": "Tituly, shrnutí a další krátké úkoly používají tento model. Automatický vybere rychlý model od poskytovatele výchozího modelu.",
+  "settingsModelsSmallTaskAutomatic": "Automaticky",
+  "workspaceBudgetTitle": "Měsíční rozpočet",
+  "workspaceBudgetDescription": "Nejvíc, co mohou běhy tohoto pracovního prostoru stát v jednom kalendářním měsíci, počítáno v UTC.",
+  "workspaceBudgetSpentOf": "Utraceno {spent} z {limit} tento měsíc ({percent} %)",
+  "workspaceBudgetSpentNoLimit": "Tento měsíc utraceno {spent}. Limit není nastaven.",
+  "workspaceBudgetLimitLabel": "Měsíční limit",
+  "workspaceBudgetLimitInvalid": "Zadejte částku větší než nula, nejvýše {max}.",
+  "workspaceBudgetSave": "Uložit limit",
+  "workspaceBudgetRemove": "Odebrat limit",
+  "workspaceBudgetHardStopTitle": "Pozastavit běhy bez dozoru na limitu",
+  "workspaceBudgetHardStopDescription": "Když měsíční útrata dosáhne limitu, běhy, které se spustí bez psaní člověka (plány, cíle, odpovědi na pull requesty, hlášení z podřízených konverzací), čekají až 7 dní na vyšší limit nebo na další měsíc a agenti nemohou zakládat podřízené konverzace. Běhy, které už běží, dokončí se a zpráva, kterou člověk odešle, spustí běh. Když je vypnuto, dosažení limitu pouze zapíše upozornění.",
+  "workspaceBudgetBlockedTitle": "Měsíční limit je dosažen",
+  "workspaceBudgetBlockedBody": "Běhy bez zásahu člověka čekají a agenti nemohou zakládat podřízené konverzace. Zvyšte nebo zrušte limit, aby mohly pokračovat, nebo počkejte na další měsíc.",
   "chatMyAccountsTitle": "Propojené účty chatu",
   "settingsServerSso": "Jednotné přihlášení",
   "settingsServerSsoDescription": "Přihlášení SAML a OpenID Connect s provisionováním uživatelů",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Zvuk",
   "settingsAudioDescription": "Mikrofon, diktování, zjišťování schůzek a výstup soundscape.",
   "audioDevicesSection": "Zvuková zařízení",
+  "inputProfileSection": "Vstupní profil",
+  "inputProfileVoiceIsolation": "Izolace hlasu",
+  "inputProfileVoiceIsolationHint": "Váš hlas je v popředí. Hudba, video a další zvuky kolem vás se před přepisem diktování a schůzek ztlumí.",
+  "inputProfileStudio": "Studio",
+  "inputProfileStudioHint": "Mikrofon bez jakéhokoli zpracování. Pro tichou místnost nebo mikrofon, který si zvuk čistí sám.",
+  "inputProfileCustom": "Vlastní",
+  "inputProfileCustomHint": "Zpracování si zvolíte sami.",
+  "inputProfileEchoCancellation": "Potlačení ozvěny",
+  "inputProfileEchoCancellationHint": "Odstraní z mikrofonu to, co tento počítač přehrává, takže video nebo hovor nebude zapsán jako vy.",
+  "inputProfileNoiseSuppression": "Potlačení šumu",
+  "inputProfileNoiseSuppressionHint": "Před přepisem ztlumí zvuky, které nejsou vaším hlasem.",
   "voiceInputBehaviorSection": "Diktování a schůzky",
   "audioOutputDeviceTitle": "Výstupní zařízení",
   "audioOutputDefaultHint": "Veškerý zvuk aplikace jde přes systémový výchozí výstup.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Vybrat agenty",
   "newConversation": "Nová konverzace",
   "untitledConversation": "Nepojmenovaná konverzace",
   "conversationTitleOptionalHint": "Volitelné — nechte prázdné a model názvu ho pojmenuje automaticky",
   "contentSynthesizerUnavailable": "Agent Content synthesizer chybí nebo nemá funkční runner",
-  "conversationNeedsAgent": "Konverzaci zahájíte zmínkou agenta pomocí @",
   "conversationTitleGenerate": "Vygenerovat",
   "conversationTitleNoMessages": "Nejdřív pošlete zprávu. Název se generuje z ní.",
   "conversationTitleGenerateFailed": "Název se nepodařilo vygenerovat. Zkuste to znovu.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Definice nástrojů",
   "contextSegmentMcpTools": "MCP a dynamické nástroje",
   "contextSegmentDeferredTools": "Nástroje načtené na vyžádání",
-  "contextSegmentSubagents": "Definice subagentů",
+  "contextSegmentSubagents": "Podřízené konverzace",
   "contextSegmentMemory": "Paměť",
   "contextSegmentConversation": "Konverzace",
   "contextSegmentRunner": "Prompt spouštěče, nástroje a práce v tahu",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Posunout nahoru",
   "accountPoolMoveDown": "Posunout dolů",
   "accountPoolUsingAll": "Zatím nic není připojeno — použijí se všechny účty, v tomto pořadí.",
-  "accountPoolInheriting": "Dědí účty pracovního prostoru.",
-  "accountPoolResetToWorkspace": "Obnovit účty pracovního prostoru",
   "accountPoolCoolingOff": "mimo kvótu do {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "přihlášený účet",
-  "agentAccountsTab": "Účty",
-  "agentClaudeAccountsNoticeTitle": "Více účtů Claude Code",
-  "agentClaudeAccountsNoticeBody": "Tento runner se přihlašuje jako jeden z {count} účtů Claude Code na tomto hostiteli. Který, nebo rotaci mezi nimi, vyberte na kartě Účty.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Které účty používají běhy tohoto agenta. Každý blok začíná děděním volby pracovního prostoru.",
-  "agentAccountsNothingToRotate": "Není co rotovat — nejprve připojte druhý účet nebo klíč.",
   "failedToPostReply": "Odpověď se nepodařilo odeslat: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Upravit repozitáře",
   "editSpaceReposTitle": "Repozitáře prostoru",
   "editSpaceReposWarning": "Přidání repozitáře ho checkne do tohoto prostoru; odebrání smaže jeho složku.",
-  "agentSectionIdentity": "Identita",
-  "agentSectionRuntime": "Runtime",
-  "agentSectionGuardrails": "Ochranná pravidla",
-  "orgChartReportCount": "{count, plural, one{1 podřízený} few{{count} podřízení} many{{count} podřízených} other{{count} podřízených}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Filtrovat týmy…",
-  "teamsSummaryWithLeader": "S vedoucím",
-  "teamCountLabel": "{count, plural, =0{Žádné týmy} one{1 tým} few{{count} týmy} many{{count} týmů} other{{count} týmů}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Smazání {name} odebere jeho profil, odkazy na dovednosti a historii běhů. Tuto akci nelze vrátit zpět.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Obnovit výchozí",
-  "newAgent": "Nový agent",
   "newSkill": "Nová dovednost",
   "newItemAction": "Nový",
   "zoomIn": "Přiblížit",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Export se nepodařilo zapsat",
-  "contextCommandNoAgent": "V této konverzaci není agent, takže není co otevřít jako kontextové okno",
-  "contextCommandNoSuchAgent": "V této konverzaci není agent jménem „{name}“. Zkuste: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Přepis zkopírován do schránky",
   "messageQueueHint": "Pište dál a zařaďte následné změny",
   "steerNow": "Usměrnit",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Připojte jiný účet v nastavení účtů tohoto agenta nebo pracovního prostoru, nebo seznam vymažte a použijte výchozí. Běh to převezme sám.",
   "accountPoolAllRemoved": "Všechny účty v tomto seznamu byly ze serveru odebrány. Připojte jiný, nebo seznam vymažte.",
   "accountPoolClear": "Vymazat seznam",
-  "selectModel": "Vybrat model",
-  "allModels": "Všechny modely",
   "noModelsMatchSearch": "Vašemu hledání neodpovídají žádné modely",
-  "useCustomModelId": "Použít „{id}“",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Zdarma",
-  "modelOutputTokens": "{tokens} výstup",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} vstup / {output} výstup za 1M tokenů",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Úsilí uvažování: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Podporuje úsilí uvažování",
   "profileTeamMembers": "Členové: {count}",
   "noPrsByTeamInWorkspace": "V tomto pracovním prostoru nejsou žádné pull requesty od týmu {team}",
   "profilePrStateFilterLabel": "Filtrovat pull requesty podle stavu",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Tento dialog se zavře sám, jakmile přihlášení skončí.",
   "claudeSignInClosesItselfAll": "Tento dialog se zavře sám, jakmile budou přihlášeny všechny účty.",
   "transcriptClaudeSignInExpiredTitle": "Přihlášení ke Claude Code vypršelo",
-  "transcriptClaudeSignInExpiredBody": "Běh se zastavil, protože jeho účet se už neověřuje. Přihlaste se znovu a pak tah zopakujte.",
+  "transcriptClaudeSignInExpiredBody": "Běh se zastavil, protože není přihlášen žádný účet Claude Code, nebo jeho přihlášení přestalo fungovat. Přihlaste se v Nastavení → Server → Poskytovatelé modelů a pak tah zopakujte.",
   "transcriptSignInExpiredTitle": "Přihlášení k poskytovateli vypršelo",
-  "transcriptSignInExpiredBody": "Běh se zastavil, protože přihlašovací údaje poskytovatele už nefungují. Znovu jej připojte v Nastavení → Poskytovatelé a pak tah zopakujte.",
+  "transcriptSignInExpiredBody": "Běh se zastavil, protože přihlašovací údaje poskytovatele modelu přestaly fungovat. Znovu je připojte v Nastavení → Server → Poskytovatelé modelů a pak tah zopakujte.",
   "helpMenuLabel": "Nápověda",
   "helpWhatsNew": "Co je nového",
   "helpReportProblem": "Nahlásit problém",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Klíč vyměněn. Všichni, kdo se přihlásili přes Connect, se musí přihlásit znovu.",
   "connectCliLabel": "Z terminálu",
   "onboardingStepSignIn": "Přihlášení",
+  "onboardingStepTickets": "Tickety",
+  "onboardingTicketsTitle": "Kde budou vaše tickety uloženy?",
+  "onboardingTicketsSubtitle": "Ponechte tickety v Control Center, nebo pracujte s těmi, které má váš tým již v Linear. S Linear se přihlaste, aby se vaše práce tam prováděla jménem vás. Toto můžete změnit později v Nastavení → Pracovní prostor → Integrace.",
   "onboardingConnectTitle": "Zvolte, jak se lidé přihlašují",
   "onboardingConnectSubtitle": "Control Center pracuje s GitHubem, Google Calendar, Linear, Slackem a vyhledáváním GIFů přes aplikace registrované u každého poskytovatele. Zvolte, čí aplikace tento server používá. Později to můžete změnit v Nastavení → Server → Jednotné přihlášení.",
   "onboardingConnectOwnNext": "Vytvořte teď aplikaci GitHub pro tento server, nebo přidejte své aplikace později v Nastavení → Server → Jednotné přihlášení.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Vy",
   "onboardingYouTitle": "Zvolte své uživatelské jméno",
   "onboardingYouSubtitle": "Vaše uživatelské jméno je způsob, jak vás lidé zmiňují, a jak se označuje vaše práce. Můžete je později změnit, stejně jako zobrazované jméno, v Nastavení → Vy → Profil.",
+  "onboardingWorkspaceSubtitle": "Pojmenujte svůj první pracovní prostor: projekt, tým nebo iniciativu. Logo můžete přidat hned a repozitáře propojit později v Nastavení → Pracovní prostor → Repozitáře.",
+  "onboardingSandboxSubtitle": "Agenti běží v sandboxu, takže se nemohou dotknout zbytku vašeho počítače. Tento krok můžete přeskočit a zapnout jej později v Nastavení → Server → Sandbox.",
+  "onboardingVoiceSubtitle": "Vyberte model řeči a nainstalujte jej, abyste mohli diktovat zprávy do editoru. Parakeet TDT v3, doporučený model, je rychlý a vícejazyčný a běží na vašem serveru. Tento krok můžete přeskočit a zapnout jej později v Nastavení → Server → Hlasové a schůzkové modely.",
   "signInErrorAccountAlreadyBound": "Tento účet {provider} je už připojen k jiné osobě na tomto serveru. Přihlaste se jiným účtem {provider}.",
   "forgeTokenExpiresOn": "Platnost tokenu vyprší {date}",
   "forgeTokenExpiredOn": "Platnost tokenu vypršela {date}. Vložte nový, aby dál fungoval.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Zadejte URL http nebo https bez uživatelského jména, hesla nebo #fragmentu.",
   "mcpServerEnvLabel": "Proměnné prostředí",
   "mcpServerHeadersLabel": "Hlavičky",
+  "mcpServerOauthClientTitle": "Klient OAuth",
+  "mcpServerOauthClientDescription": "Jen pro server, který přihlašuje pouze klienta předem zaregistrovaného u něj. Nechte prázdné a Control Center se zaregistruje sám.",
+  "mcpServerOauthClientSecretStored": "Client secret je uložen. Zadejte nový, chcete-li ho nahradit.",
+  "mcpServerOauthClientInvalid": "Zadejte client id bez mezer. Client secret vyžaduje client id.",
+  "mcpServerRegistrationRefused": "Tento server přihlašuje jen klienty předem zaregistrované u něj. Upravte server a zadejte client id OAuth.",
   "mcpServerSecretsDescription": "Hodnoty se ukládají jako tajné a už se nikdy nezobrazí.",
   "mcpServerHeadersExample": "Například hlavička Authorization s bearer tokenem.",
   "mcpServerEnvAdd": "Přidat proměnnou",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Server nezná jeden z těchto limitů.",
   "codeModeRefusedLimitOutOfRange": "Jeden z těchto limitů je mimo rozsah, který server povoluje.",
   "codeModeRefusedUnknownSetting": "Server toto nastavení nerozpoznal.",
+  "runsPageTitle": "Běhy",
+  "runsPageSubtitle": "Všechny běhy agentů v tomto pracovním prostoru, od nejnovějšího: na čem běžely, jak skončily a jejich logy.",
+  "runsFilterSpace": "Prostor",
+  "runsFilterConversation": "Konverzace",
+  "runsFilterRole": "Role",
+  "runsFilterChildrenOf": "Podřízené konverzace: {title}",
+  "runsFilterModel": "Model",
+  "runsFilterStatus": "Stav",
+  "runsFilterEndReason": "Jak skončil",
+  "runsFilterAll": "Vše",
+  "runsFilterClear": "Vymazat filtry",
+  "runsEmpty": "Žádné běhy neodpovídají",
+  "runsEmptyDescription": "Běhy se zobrazí, jakmile agent začne pracovat.",
+  "runsLoadOlder": "Načíst starší běhy",
+  "runsAllLoaded": "Žádné starší běhy",
+  "runsLoadOlderFailed": "Starší běhy se nepodařilo načíst: {reason}",
+  "runsRowLabel": "Běh v {conversation}, {status}, spuštěn {started}",
+  "runsDurationRunning": "Běží",
+  "runEndCompleted": "Dokončeno",
+  "runEndError": "Selhalo",
+  "runEndStoppedByUser": "Zastavil člověk",
+  "runEndBudget": "Dosažen rozpočet",
+  "runEndSilence": "Odmlčel se",
+  "runEndUsageLimit": "Limit využití",
+  "runEndServerStopped": "Server zastaven",
+  "runEndArchived": "Zastaveno: jeho konverzace byla archivována",
+  "runDetailBack": "Všechny běhy",
+  "runDetailNotFound": "Tento běh není dostupný",
+  "runDetailStarted": "Spuštěno",
+  "runDetailEnded": "Ukončeno",
+  "runDetailDuration": "Doba trvání",
+  "runDetailModel": "Model",
+  "runDetailEndReason": "Jak skončil",
+  "runDetailConversation": "Konverzace",
+  "runDetailOpenConversation": "Otevřít konverzaci",
+  "runDetailError": "Chyba",
+  "runDetailSummary": "Shrnutí",
+  "runDetailParent": "Spustil",
+  "runDetailChildren": "Běhy, které spustil",
+  "runDetailTranscript": "Přepis",
+  "runDetailRawLog": "Surový log",
+  "runDetailLogPath": "Soubor logu",
+  "runDetailCopyLogPath": "Kopírovat cestu k logu",
+  "runDetailNoLog": "Tento běh nezapsal žádný log",
+  "runDetailLogTrimmed": "Starší řádky zkrátil server",
+  "runDetailLogFailed": "Log nešel načíst",
+  "runDetailRecord": "Běh",
+  "agentsPanelViewLogs": "Zobrazit protokoly",
+  "observabilityRunsButton": "Běhy",
+  "paletteRuns": "Běhy agentů",
   "codeExecutionsTitle": "Spuštění kódu",
   "codeExecutionsSubtitle": "Skripty, které agenti spustili v tomto pracovním prostoru, se všemi jejich voláními nástrojů.",
   "codeExecutionsEmpty": "Zatím tu nebyl spuštěn žádný skript.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 výsledek} few{{count} výsledky} other{{count} výsledků}}",
   "codeExecutionsScopeRun": "Skripty z jednoho běhu",
   "codeExecutionsScopeConversation": "Skripty z jedné konverzace",
-  "codeExecutionsScopeAgent": "Skripty jednoho agenta",
   "codeExecutionsShowAll": "Zobrazit vše",
   "codeExecutionUntitled": "Skript bez názvu",
   "codeExecutionRecord": "Záznam",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Spuštěno",
   "codeExecutionFactDuration": "Trvalo",
   "codeExecutionFactCalls": "Volání nástrojů",
-  "codeExecutionFactAgent": "Agent",
   "codeExecutionFactSurface": "Běželo přes",
   "codeExecutionSurfaceHarness": "Vestavěný agent",
   "codeExecutionSurfaceMcp": "Externí agent",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Špičková paměť",
   "codeExecutionOpenConversation": "Otevřít konverzaci",
   "codeExecutionRunScripts": "Skripty v tomto běhu",
-  "codeExecutionAgentScripts": "Skripty tohoto agenta",
   "codeExecutionScript": "Skript",
   "codeExecutionConsole": "Konzole",
   "codeExecutionOutputTruncated": "Výstup byl zkrácen, aby se vešel do uložené podoby.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Kontrola cíle",
   "wakeOriginSchedule": "Plán",
   "wakeOriginWatch": "Sledování",
-  "wakeOriginReplyFrom": "Odpověď od {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Odpověď od nadřazené konverzace} other{Odpověď od {agent}}}",
   "wakeOriginReply": "Odpověď",
-  "wakeOriginMessageFrom": "Zpráva od {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Zpráva od nadřazené konverzace} other{Zpráva od {agent}}}",
   "wakeOriginMessage": "Zpráva",
-  "wakeOriginWorkFinishedBy": "Dokončená práce od {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Dokončená práce z nadřazené konverzace} other{Dokončená práce od {agent}}}",
   "wakeOriginWorkFinished": "Dokončená práce",
   "wakeOriginLimitReset": "Obnovení limitu",
   "wakeOriginRecovery": "Obnovení",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Kontrola vylepšení",
   "wakeKindStopped": "Podrženo, protože osoba běh zastavila.",
   "wakeKindAttempts": "Doručení selhalo třikrát.",
-  "wakeKindAgentDeleted": "Agent už neexistuje.",
-  "wakeKindAgentNotDispatchable": "Agent je vyřazen.",
-  "wakeKindAgentPaused": "Agent je pozastaven.",
+  "wakeKindAgentDeleted": "Konverzace už neexistuje.",
+  "wakeKindAgentNotDispatchable": "Podřízená konverzace byla uzavřena.",
+  "wakeKindConversationArchived": "Konverzace je archivována.",
   "wakeKindPersonRemoved": "Osoba, za kterou probuzení jedná, opustila pracovní prostor.",
   "wakeKindBudgetBlocked": "Rozpočet blokuje běh.",
   "wakeKindTakeOver": "Osoba převzala worktree.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "Restart serveru běh zastavil.",
   "wakeKindServerRestarted": "Server se restartoval během běhu osoby.",
   "wakeKindGuardFailed": "Kontrola před doručením selhala.",
-  "wakeKindLimit": "Čeká na limit využití u poskytovatele.",
+  "wakeKindLimit": "Čeká, až se obnoví limit využití u poskytovatele.",
   "wakeKindLimitRunLive": "Čeká, až skončí běh na limitu využití.",
   "wakeKindWakeMissed": "Zmeškáno, když byl server vypnutý.",
   "wakeKindPipelineRunEnded": "Jeho běh pipeline skončil.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Odeslat podržené zprávy",
   "heldSteeringDelete": "Smazat podrženou zprávu",
   "heldSteeringReleased": "{count, plural, =0{Nic nebylo podrženo.} =1{Odeslána 1 podržená zpráva.} few{Odeslány {count} podržené zprávy.} other{Odesláno {count} podržených zpráv.}}",
-  "workAgentUnknown": "agent",
-  "workFeedWoke": "{count, plural, =1{Probudil {agent}} few{Probudil {agent} kvůli {count} čekajícím položkám} other{Probudil {agent} kvůli {count} čekajícím položkám}}",
-  "workFeedWakeSkipped": "Probuzení pro {agent} nebylo doručeno.",
-  "workFeedWakeMissed": "Probuzení pro {agent} bylo zmeškáno, když byl server vypnutý.",
-  "workFeedScheduleCreated": "Plán nastaven pro {agent}.",
-  "workFeedScheduleEnded": "Plán pro {agent} skončil.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Probudil kontrolu} unnamed{Probudil agenta této konverzace} other{Probudil {agent}}}} few{{who, select, checker{Probudil kontrolu kvůli {count} čekajícím položkám} unnamed{Probudil agenta této konverzace kvůli {count} čekajícím položkám} other{Probudil {agent} kvůli {count} čekajícím položkám}}} many{{who, select, checker{Probudil kontrolu kvůli {count} čekajícím položkám} unnamed{Probudil agenta této konverzace kvůli {count} čekajícím položkám} other{Probudil {agent} kvůli {count} čekajícím položkám}}} other{{who, select, checker{Probudil kontrolu kvůli {count} čekajícím položkám} unnamed{Probudil agenta této konverzace kvůli {count} čekajícím položkám} other{Probudil {agent} kvůli {count} čekajícím položkám}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Probuzení pro kontrolu nebylo doručeno.} unnamed{Probuzení pro agenta této konverzace nebylo doručeno.} other{Probuzení pro {agent} nebylo doručeno.}}",
+  "workFeedWakeMissed": "{who, select, checker{Probuzení pro kontrolu bylo zmeškáno, když byl server vypnutý.} unnamed{Probuzení pro agenta této konverzace bylo zmeškáno, když byl server vypnutý.} other{Probuzení pro {agent} bylo zmeškáno, když byl server vypnutý.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Plán nastaven pro agenta této konverzace.} other{Plán nastaven pro {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Plán pro agenta této konverzace skončil.} other{Plán pro {agent} skončil.}}",
   "workFeedOpenSchedule": "Otevřít plán",
-  "workFeedNoteFromAgent": "{agent} si tuto poznámku zapsal sám pro sebe, vlastními slovy:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Agent této konverzace si tuto poznámku zapsal sám pro sebe, vlastními slovy:} other{{agent} si tuto poznámku zapsal sám pro sebe, vlastními slovy:}}",
   "workFeedNoteFromPerson": "Připomínka, kterou nastavila osoba:",
   "workFeedLimitParkHeld": "Pozastaveno na limitu využití u {provider}. Limit se obnoví v {time}.",
   "workFeedLimitParkPending": "Pozastaveno na limitu využití u {provider}. Pokračuje v {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Už nečeká na limit využití u {provider}.",
   "workFeedLimitParkResume": "Pokračovat",
   "workFeedLimitParkCancel": "Zrušit",
-  "workFeedStillInFlight": "Stav předaný agentovi {agent} po zhutnění",
+  "workFeedStillInFlight": "{who, select, unnamed{Stav předaný agentovi této konverzace po zhutnění} other{Stav předaný agentovi {agent} po zhutnění}}",
   "workFeedShowDetails": "Zobrazit podrobnosti",
   "workFeedHideDetails": "Skrýt podrobnosti",
   "workFeedCommandRefused": "Příkaz byl odmítnut.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Tohle může udělat jen osoba, která cíl spustila.",
   "goalRefusalNotPaused": "Nejprve cíl pozastavte.",
   "goalRefusalContractInvalid": "Zadání cíle nelze přečíst.",
-  "goalRefusalCheckerUnknown": "Žádný agent nemá toto jméno.",
-  "goalRefusalCheckerAmbiguous": "Více agentů má toto jméno. Použijte jejich ID.",
-  "goalRefusalCheckerIsGoalAgent": "Ověřovatel musí být jiný agent, než který na cíli pracuje.",
   "goalRefusalCommandInvalid": "Tento příkaz /goal nelze přečíst.",
   "goalCardWorking": "Běží · segment {segment}",
   "goalCardWaiting": "Čeká na své další probuzení",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Jeho tvrzení, že je hotovo, čeká na kontrolu.",
   "goalHoldDetailLimitParks": "Příliš často narážel na limity využití. Prohlédněte si ho a poté pokračujte.",
   "goalHoldDetailInput": "Čeká na odpověď v konverzaci.",
-  "peerAsksSection": "Dotazy",
-  "peerAskTo": "Pro {agent}",
-  "peerAskKindAsk": "Otázka",
-  "peerAskKindConsult": "Konzultace",
-  "peerAskKindReview": "Kontrola",
-  "peerAskStatusPending": "Čeká",
-  "peerAskStatusAnswered": "Odpovězeno",
-  "peerAskStatusFailed": "Selhalo",
-  "peerAskStatusExpired": "Vypršelo",
-  "peerAskStatusCancelled": "Zrušeno",
-  "peerAskAsked": "Položeno {time}",
-  "peerAskExpires": "Vyprší {time}",
-  "peerAskPromised": "Slíbila odpověď",
-  "peerAskBackground": "Na pozadí",
-  "peerAskCancel": "Zrušit dotaz",
-  "peerAskAlreadySettled": "Tento dotaz už byl vyřízen.",
   "slashHintGoal": "Pracovat k cíli, dokud není hotový. Přepínače: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Opakovat úkol v intervalu nebo v tempu agenta",
   "slashHintSchedule": "Spustit úkol později: za 2h, v 09:00 nebo podle cronu",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "O tomto návrhu může rozhodnout jen správce pracovního prostoru.",
   "improvementKindMemoryFact": "Fakt z paměti",
   "improvementKindPolicy": "Politika",
-  "improvementKindAgentNote": "Poznámka agenta",
   "improvementKindSkillEdit": "Změna dovednosti",
   "improvementKindSkillNew": "Nová dovednost",
-  "improvementScopeAgent": "Tento agent",
   "improvementScopeRepository": "Tento repozitář",
   "improvementScopeWorkspace": "Celý pracovní prostor",
   "improvementStatusProposed": "Navrženo",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Zastavit a zeptat se, když",
   "goalContractStopWhenHint": "Migrace by smazala data",
   "goalContractEditTitle": "Upravit, co znamená hotovo",
-  "goalCheckerTitle": "Kdo kontroluje tento cíl",
   "goalCheckerLabel": "Ověřovatel",
   "goalCheckerNone": "Bez samostatného ověřovatele",
   "goalCheckerNoneWeaker": "Bez samostatné kontroly agent kontroluje vlastní práci, což zachytí méně chyb.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Vlastník: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 běh} few{{runs} běhy} other{{runs} běhů}}, {skips, plural, =0{bez přeskočení} =1{1 přeskočení} few{{skips} přeskočení} other{{skips} přeskočení}}",
   "scheduleExpires": "Končí {time}",
+  "scheduleHeldSince": "Podrženo od {time}: konverzace byla zastavena. Zpráva v ní nebo obnovení jejích podržených probuzení jej znovu spustí.",
   "scheduleNextFires": "Příště: {times}",
   "schedulesTitle": "Plány",
   "schedulesSubtitle": "Plány, smyčky a sledování, která probouzejí agenty.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Vyberte prostor",
   "scheduleConversationLabel": "Konverzace",
   "scheduleConversationHint": "Vyberte konverzaci",
-  "scheduleAgentLabel": "Agent",
-  "scheduleAgentHint": "Vyberte, kdo se probudí",
   "scheduleNoteLabel": "Od čeho každý běh začne",
   "scheduleNoteHint": "Shrňte, co se přes noc změnilo, a označte vše, co je zablokované.",
   "scheduleExpiresInDays": "Končí po (dnech)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Pokračovat",
   "scheduleOpenChainRoot": "Otevřít první plán tohoto řetězu",
   "scheduleSectionFacts": "Podrobnosti",
-  "scheduleFactAgent": "Probouzí",
   "scheduleFactConversation": "V",
   "scheduleConversationUnknown": "Konverzace, kterou nemůžete vidět",
   "scheduleFactOwner": "Vlastník",
   "scheduleNoOwner": "Nikdo",
   "scheduleFactNextFires": "Další spuštění",
   "scheduleFactNext": "Další spuštění",
+  "scheduleFactHeld": "Podrženo",
   "scheduleFactLast": "Naposledy spuštěno",
   "scheduleFactRuns": "Běhy",
   "scheduleRunsNoCap": "{count, plural, =1{1 běh, bez limitu} few{{count} běhy, bez limitu} other{{count} běhů, bez limitu}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Jako správce o této změně rozhodujete vy: mění dovednost nebo politiku pro celý pracovní prostor.",
   "improvementNeedsCampaign": "Před přijetím této změny dovednosti spusťte úspěšné vyhodnocení.",
   "improvementsBackToList": "Všechna vylepšení",
-  "improvementMeta": "{kind} · {scope} · navrhl {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Přijmout",
   "improvementAcceptedDone": "Přijato.",
   "improvementReject": "Odmítnout",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Limity plánů",
   "dispatchLimitsSubtitle": "Horní hranice počtu plánů a sledování, které mohou agenti mít, a jejich výchozí hodnoty.",
   "dispatchLimitRange": "1 až {max}",
-  "dispatchLimitPerConversation": "Na agenta v konverzaci",
-  "dispatchLimitPerConversationHelp": "Aktivní nebo pozastavené plány, které jeden agent může mít v jedné konverzaci.",
-  "dispatchLimitPerAgent": "Na agenta",
-  "dispatchLimitPerAgentHelp": "Aktivní nebo pozastavené plány, které jeden agent může mít v celém pracovním prostoru.",
+  "dispatchLimitPerConversation": "Na konverzaci",
+  "dispatchLimitPerConversationHelp": "Aktivní nebo pozastavené plány, které jedna konverzace smí mít.",
   "dispatchLimitPerWorkspace": "V pracovním prostoru",
   "dispatchLimitPerWorkspaceHelp": "Aktivní nebo pozastavené plány v celém pracovním prostoru.",
   "dispatchLimitCostCap": "Výchozí limit nákladů (dolary)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "V {zone}, výše zvoleném časovém pásmu.",
   "dispatchDigestHourRange": "0 až 23",
   "goalRecordCrumb": "Cíl",
-  "goalNodeNeedsAgent": "Vyberte agenta, který cíl sleduje.",
   "goalNodeNeedsObjective": "Napište cíl.",
   "goalNodeContractInvalid": "Zadání má pole nad limitem; neuloží se, dokud ho neopravíte.",
   "goalNodeBudget": "Rozpočet (dolary)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Cíl",
   "pipelineRunGoalStep": "Krok {step} sleduje cíl",
   "pipelineRunOpenGoal": "Otevřít cíl",
-  "pipelineRunHeldBudget": "Tento běh je podržen: jeho orchestrace dosáhla limitu nákladů.",
+  "pipelineRunHeldBudget": "Tento běh je podržen: dosáhl svého stropu nákladů.",
   "pipelineRunHeldOther": "Tento běh je podržen ({reason}).",
   "pipelineRunHeldSpent": "Utraceno {spent} z {cap}. Zvyšte limit a běh bude pokračovat.",
   "pipelineRunRaiseCap": "Zvýšit limit",
-  "pipelineRunRaiseCapTitle": "Zvýšit limit orchestrace",
+  "pipelineRunRaiseCapTitle": "Zvýšit strop nákladů běhu",
   "pipelineRunCapRaised": "Limit zvýšen. Běh brzy pokračuje.",
   "goalLaunchChecks": "Kontroly",
   "goalLaunchChecksHelp": "Příkazy, které musí projít, aby cíl mohl skončit. Nepovinné.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Po limitu využití u {provider} nepokračovalo ({time}).",
   "workFeedCommandRefusedNamed": "Příkaz /{command} byl odmítnut.",
   "improvementRefusalQueued": "Kontrola této konverzace už čeká na spuštění.",
-  "improvementRefusalAgentNotFound": "Tento agent není agentem tohoto pracovního prostoru.",
   "workRefusalWakeQueueFull": "Tady už čeká příliš mnoho probuzení. Zkuste to, až některá proběhnou.",
-  "orchestrationRefusalCapInvalid": "Nový limit musí být vyšší než aktuální limit a než utracená částka, a nejvýše 1 000 $.",
-  "orchestrationRefusalCapChanged": "Limit už někdo zvýšil jako první. Zkontrolujte nový limit a zkuste to znovu.",
   "workFeedCapRaised": "{person} zvýšil limit běhu z {oldCap} na {newCap}.",
   "workFeedPersonUnknown": "Osoba",
   "workFeedApplyIncomplete": "Přijatou změnu dovednosti {skill} nebylo možné dokončit, protože se dovednost mezitím změnila. Návrh byl vrácen zpět.",
   "workFeedOpenImprovement": "Otevřít vylepšení",
-  "peerAskFailNoOutput": "Skončila bez odpovědi.",
-  "peerAskFailRunFailed": "Její běh selhal.",
-  "peerAskFailStoppedByPerson": "Osoba zastavila její běh.",
-  "peerAskFailBudget": "Její běh dosáhl rozpočtu.",
-  "peerAskFailSilence": "Její běh utichl a byl zastaven.",
-  "peerAskFailUsageLimit": "Její běh se zastavil na limitu využití u poskytovatele.",
-  "peerAskFailNotDelivered": "Otázka nebyla nikdy doručena.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 zpráva podržena na limitu využití} few{{count} zprávy podrženy na limitu využití} other{{count} zpráv podrženo na limitu využití}}",
-  "wakeKindRuleFolded": "Pozdější událost ji nahradila.",
+  "wakeKindRuleFolded": "Místo něj ji nahradila pozdější událost stejného sledování.",
   "goalCardWaitingNext": "Čeká na to, co nastavil · znovu se podívá do {time}",
   "raiseCapAtMost": "Zadejte nejvýše {max}.",
   "raiseCapNowAt": "Limit je nyní {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Pracovní dny v 09:00",
   "schedulePresetDaily": "Každý den v 09:00",
   "schedulePresetHourly": "Každou hodinu, přesně na celou hodinu",
-  "orchestrationRefusalNotYours": "Změnit to může jen osoba, za kterou tento běh jedná.",
   "heldSteeringLimitNote": "Odešlou se, až je osoba, pro kterou běh pracuje, obnoví. Pokud nebude obnoven do 7 dnů od resetu, budou pro tuto osobu podrženy.",
   "heldSteeringLimitResetsAt": "Limit se resetuje v {time}. Odešlou se, až je osoba, pro kterou běh pracuje, obnoví.",
   "workFeedLimitParkExpires": "Vyprší {time}",
-  "workFeedSchedulePaused": "Plán pro {agent} pozastavil uživatel {person}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} pozastavil plán pro agenta této konverzace.} other{{person} pozastavil plán pro {agent}.}}",
   "goalCardApproveNotYours": "Schválit dokončení tohoto cíle může jen osoba, která spustila běh pipeline.",
   "goalCardObjective": "Cíl",
-  "planNeedsWrite": "Schválení nebo změna tohoto plánu vyžaduje přístup k zápisu do všech repozitářů v tomto prostoru. Přístup může udělit správce pracovního prostoru.",
   "scheduleSpentWithChain": "{spent} z {cap}, včetně všech plánů v jeho řetězci",
   "mcpServersSettingsSubtitle": "Vestavěný server MCP a servery MCP, jejichž nástroje dostávají běhy agentů v tomto pracovním prostoru.",
   "mcpPersonalServers": "Vaše servery MCP",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (neověřeno)",
   "prRowSelect": "Vybrat {title}",
   "prTableSelectAll": "Vybrat všechny pull requesty",
-  "planVersionRewind": "Vrátit na verzi {version}",
   "messageAuthorYou": "Vy",
   "systemMessageLabel": "Systém: {content}",
   "retryUploadNamed": "Zopakovat nahrání souboru {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Začátek a konec ve 24hodinovém formátu.",
   "settingsMembersInviteAdminOnly": "Členy může pozvat jen správce pracovního prostoru.",
   "accountPoolNeedsSecondAccount": "Pro nastavení střídání přidejte druhý účet.",
-  "settingsCountOfTotalOn": "{count} z {total} zapnuto",
   "settingsSandboxBackendNeedsSandboxing": "Zapněte sandboxing, abyste mohli vybrat backend.",
   "settingsPreviewSampleHeading": "Pull request připraven k revizi",
   "settingsPreviewSampleBody": "Dva agenti dokončili své změny a všechny kontroly prošly.",

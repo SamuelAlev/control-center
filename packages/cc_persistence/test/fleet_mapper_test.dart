@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/fleet/domain/entities/job.dart';
 import 'package:cc_domain/features/fleet/domain/entities/worker.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/job_spec.dart';
@@ -149,8 +150,8 @@ void main() {
     final finishedAt = DateTime.utc(2026, 7, 1, 12);
     final leaseExpiresAt = DateTime.utc(2026, 7, 1, 13);
 
-    const spec = AgentRunJobSpec(
-      agentId: 'agent-1',
+    final spec = AgentRunJobSpec(
+      runRole: RunRole.checker,
       conversationId: 'conv-1',
       runLogId: 'log-1',
       prompt: 'do the thing',
@@ -179,7 +180,6 @@ void main() {
       lastAckedSeq: 7,
       resultJson: null,
       error: null,
-      agentId: 'agent-1',
       conversationId: 'conv-1',
       createdAt: createdAt,
       leasedAt: leasedAt,
@@ -209,7 +209,6 @@ void main() {
       expect(j.lastAckedSeq, 7);
       expect(j.resultJson, isNull);
       expect(j.error, isNull);
-      expect(j.agentId, 'agent-1');
       expect(j.conversationId, 'conv-1');
       expect(j.createdAt, createdAt);
       expect(j.leasedAt, leasedAt);
@@ -298,7 +297,6 @@ void main() {
           attempts: 1,
           maxAttempts: 3,
           lastAckedSeq: 7,
-          agentId: 'agent-1',
           conversationId: 'conv-1',
           createdAt: createdAt,
           leasedAt: leasedAt,
@@ -323,7 +321,6 @@ void main() {
         expect(c.attempts.value, 1);
         expect(c.maxAttempts.value, 3);
         expect(c.lastAckedSeq.value, 7);
-        expect(c.agentId.value, 'agent-1');
         expect(c.conversationId.value, 'conv-1');
         expect(c.createdAt.value, createdAt);
         expect(c.leasedAt.value, leasedAt);
@@ -430,7 +427,6 @@ extension on JobsTableCompanion {
     lastAckedSeq: lastAckedSeq.value,
     resultJson: resultJson.present ? resultJson.value : null,
     error: error.present ? error.value : null,
-    agentId: agentId.present ? agentId.value : null,
     conversationId: conversationId.present ? conversationId.value : null,
     createdAt: createdAt.value,
     leasedAt: leasedAt.present ? leasedAt.value : null,

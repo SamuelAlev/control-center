@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
@@ -18,6 +19,8 @@ import 'package:cc_domain/features/observability/domain/run_verification.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/messaging/agent_stream_processor.dart';
 import 'package:test/test.dart';
+
+import '../helpers/test_run_actor.dart';
 
 /// Exercises how [AgentStreamProcessor] maps the terminal event stream to the
 /// persisted `metadata['outcome']`.
@@ -59,17 +62,18 @@ void main() {
       dispatchResult: AgentDispatchResult(
         stream: const Stream.empty(),
         dispatchId: 'dispatch-1',
+        actor: testRunActor(),
+        workingDirectory: '/tmp/run',
         runLog: AgentRunLog(
           id: 'run-1',
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
           status: RunStatus.running,
           startedAt: DateTime.utc(2026, 7, 25),
         ),
       ),
       spaceId: 'chan-1',
-      agentId: 'agent-1',
-      agentName: 'engineer',
+      runRole: RunRole.agent,
+      modelLabel: 'Sonnet',
       messageId: messageId,
     );
   });
@@ -310,17 +314,18 @@ void main() {
         dispatchResult: AgentDispatchResult(
           stream: const Stream.empty(),
           dispatchId: 'dispatch-hidden',
+          actor: testRunActor(),
+          workingDirectory: '/tmp/run',
           runLog: AgentRunLog(
             id: 'run-hidden',
             workspaceId: 'ws-1',
-            agentId: 'agent-1',
             status: RunStatus.running,
             startedAt: DateTime.utc(2026, 7, 25),
           ),
         ),
         spaceId: 'chan-1',
-        agentId: 'agent-1',
-        agentName: 'engineer',
+        runRole: RunRole.agent,
+        modelLabel: 'Sonnet',
         messageId: 'msg-hidden',
       );
       hiddenEvents.add(TextEvent(content: 'Reviewer finished.'));

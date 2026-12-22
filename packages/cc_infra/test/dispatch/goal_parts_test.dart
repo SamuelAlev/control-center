@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
@@ -20,6 +21,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_value
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_domain/features/todos/domain/entities/todo_item.dart';
 import 'package:cc_domain/features/todos/domain/repositories/todo_repository.dart';
 import 'package:cc_harness/tools.dart' show ActionClass;
@@ -30,6 +32,7 @@ import 'package:cc_infra/src/dispatch/goal_turn_texts.dart';
 import 'package:test/test.dart';
 
 import 'fake_wake_repository.dart';
+import 'wake_test_kit.dart' show KitConversations;
 
 final _t0 = DateTime.utc(2026, 11, 19, 12);
 
@@ -45,7 +48,6 @@ AgentGoalRun _goal({
   workspaceId: workspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Ship the parser',
   costCapMicros: 20000000,
   hold: hold,
@@ -61,7 +63,7 @@ const _sha1 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 Wake _wake(
   String id, {
   String workspaceId = 'ws-1',
-  String agentId = 'agent-1',
+  RunRole runRole = RunRole.agent,
   WakeReason reason = WakeReason.peerReply,
   String? goalId,
   Map<String, Object?> fields = const {},
@@ -70,7 +72,7 @@ Wake _wake(
   workspaceId: workspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: agentId,
+  runRole: runRole,
   reason: reason,
   payload: 'p',
   detail: WakeDetail(goalId: goalId, fields: fields),
@@ -106,7 +108,6 @@ WakeRule _rule(String id, WakeTrigger trigger) => WakeRule(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   trigger: trigger,
   note: 'check',
   costCapMicros: 1000000,
@@ -126,14 +127,14 @@ class _Goals implements AgentGoalRunRepository {
   }
 
   @override
-  Future<AgentGoalRun?> getActiveForAgent(
+  Future<AgentGoalRun?> getActiveForConversation(
     String workspaceId,
-    String agentId,
+    String conversationId,
   ) async => rows.values
       .where(
         (g) =>
             g.workspaceId == workspaceId &&
-            g.agentId == agentId &&
+            g.conversationId == conversationId &&
             g.status == AgentGoalStatus.active,
       )
       .firstOrNull;
@@ -287,12 +288,12 @@ void main() {
   });
 
   group('owed work', () {
-    test('counts the agent\'s other wakes in the conversation, not the '
-        'goal\'s own, another agent\'s or another workspace\'s', () async {
+    test('counts main\'s other wakes in the conversation, not the goal\'s '
+        'own, a sub-agent\'s or another workspace\'s', () async {
       final wakes = FakeWakeRepository();
       for (final w in [
         _wake('own', reason: WakeReason.goalContinuation, goalId: 'goal-1'),
-        _wake('other-agent', agentId: 'agent-2'),
+        _wake('checker', runRole: RunRole.checker),
         _wake('elsewhere', workspaceId: 'ws-2'),
       ]) {
         await wakes.insertIfAbsent(w);
@@ -301,16 +302,15 @@ void main() {
       final owed = GoalOwedWork(
         wakes: wakes,
         rules: null,
-        asks: null,
-        openDelegations:
-            (ws, {required conversationId, required agentId}) async {
-              asked = [ws, conversationId, agentId];
-              return const [];
-            },
+        conversations: null,
+        openDelegations: (ws, {required conversationId}) async {
+          asked = [ws, conversationId];
+          return const [];
+        },
       );
       final none = await owed.of(_goal());
       expect(none.isOwed, isFalse);
-      expect(asked, ['ws-1', 'conv-1', 'agent-1']);
+      expect(asked, ['ws-1', 'conv-1']);
       await wakes.insertIfAbsent(_wake('reply'));
       final some = await owed.of(_goal());
       expect(some.isOwed, isTrue);
@@ -340,7 +340,7 @@ void main() {
       final owed = await GoalOwedWork(
         wakes: wakes,
         rules: rules,
-        asks: null,
+        conversations: null,
         openDelegations: null,
       ).of(_goal());
       expect(owed.wakes.map((w) => w.id), ['noon']);
@@ -362,16 +362,54 @@ void main() {
       );
     });
 
+    test("a child conversation the goal's conversation started that still "
+        'works is owed work: running, or queued to start; an idle or '
+        'stopped one, or a grandchild, is not', () async {
+      final wakes = FakeWakeRepository();
+      final conversations = KitConversations({});
+      Conversation conversation(
+        String id, {
+        String? parent,
+        SubAgentState? state,
+      }) => conversations.byId[id] = Conversation(
+        id: id,
+        workspaceId: 'ws-1',
+        spaceId: 'sp-1',
+        title: id,
+        parentConversationId: parent,
+        spawnDepth: parent == null ? 0 : (parent == 'conv-1' ? 1 : 2),
+        subAgentState: state,
+        task: parent == null ? null : 'look',
+        createdAt: _t0,
+        updatedAt: _t0,
+      );
+      conversation('conv-1');
+      conversation('scout', parent: 'conv-1', state: SubAgentState.running);
+      conversation('queued', parent: 'conv-1', state: SubAgentState.queued);
+      conversation('idle', parent: 'conv-1', state: SubAgentState.idle);
+      conversation('stopped', parent: 'conv-1', state: SubAgentState.stopped);
+      conversation('grandchild', parent: 'scout', state: SubAgentState.running);
+      final owed = await GoalOwedWork(
+        wakes: wakes,
+        rules: null,
+        conversations: conversations,
+        openDelegations: null,
+      ).of(_goal());
+      expect(owed.children, unorderedEquals(['scout', 'queued']));
+      expect(owed.wakes, isEmpty);
+      expect(owed.setUp, ['child:queued', 'child:scout']);
+      expect(owed.describe(), '2 working child conversation(s)');
+    });
+
     test('open delegations are owed work, keyed by ticket', () async {
       final owed = GoalOwedWork(
         wakes: FakeWakeRepository(),
         rules: null,
-        asks: null,
-        openDelegations:
-            (ws, {required conversationId, required agentId}) async => [
-              't-2',
-              't-1',
-            ],
+        conversations: null,
+        openDelegations: (ws, {required conversationId}) async => [
+          't-2',
+          't-1',
+        ],
       );
       final result = await owed.of(_goal());
       expect(result.isOwed, isTrue);
@@ -383,28 +421,28 @@ void main() {
         'one that arrived on its own is not set up', () async {
       final wakes = FakeWakeRepository();
       for (final w in [
-        _wake('reply').copyWith(detail: WakeDetail(askId: 'a-1')),
+        _wake(
+          'report',
+          reason: WakeReason.childCompleted,
+        ).copyWith(detail: WakeDetail(sourceConversationId: 'scout')),
         _wake(
           'done',
           reason: WakeReason.childCompleted,
         ).copyWith(detail: WakeDetail(ticketId: 't-1')),
         _wake('message', reason: WakeReason.peerMessage),
-        _wake(
-          'asked-me',
-          reason: WakeReason.peerMessage,
-        ).copyWith(detail: WakeDetail(askId: 'theirs')),
+        _wake('answer', reason: WakeReason.peerReply),
       ]) {
         await wakes.insertIfAbsent(w);
       }
       final owed = await GoalOwedWork(
         wakes: wakes,
         rules: null,
-        asks: null,
+        conversations: null,
         openDelegations: null,
       ).of(_goal());
       expect(owed.wakes, hasLength(4));
       expect(owed.isOwed, isTrue);
-      expect(owed.setUp, ['ask:a-1', 'ticket:t-1']);
+      expect(owed.setUp, ['child:scout', 'ticket:t-1']);
     });
   });
 
@@ -440,10 +478,11 @@ void main() {
     Future<GoalTurnText?> forWakes(
       List<Wake> wakes, {
       String workspaceId = 'ws-1',
+      RunRole role = RunRole.agent,
       bool hasRepl = false,
     }) => texts.forRun(
       workspaceId: workspaceId,
-      agentId: 'agent-1',
+      role: role,
       conversationId: 'conv-1',
       wakeContext: WakeContext.fromWakes(wakes, nonce: 'nonce1'),
       hasRepl: hasRepl,
@@ -476,7 +515,8 @@ void main() {
       },
     );
 
-    test('a review wake gets the review prompt with what changed', () async {
+    test("the checker's review wake gets the review prompt with what changed; "
+        "the orchestrator's does not", () async {
       Directory('${root.path}/ws-1/sp-1/repos/app').createSync(recursive: true);
       goals.rows['goal-1'] = _goal(
         hold: GoalHold.verifying,
@@ -487,12 +527,17 @@ void main() {
         ),
         startRefs: GoalStartRefs({'app': _sha1}),
       );
-      final text = await forWakes([
+      final review = [
         _wake('r', reason: WakeReason.goalReview, goalId: 'goal-1'),
-      ]);
+      ];
+      final text = await forWakes(review, role: RunRole.checker);
       expect(
         text!.section,
         startsWith('$goalReviewHeading\n\n$goalReviewIntro'),
+      );
+      expect(
+        (await forWakes(review))?.section,
+        isNot(startsWith(goalReviewHeading)),
       );
       expect(text.section, contains('repos/app'));
       expect(text.section, contains('a.dart | 3 ++-'));

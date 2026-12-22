@@ -1,12 +1,18 @@
 import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 
-/// Repository for per-agent working memory entries.
+/// Repository for each conversation's working memory (its notes).
 abstract class AgentWorkingMemoryRepository {
-  /// Watches a single agent's working memory.
-  Stream<AgentWorkingMemory?> watchByAgent(String workspaceId, String agentId);
+  /// Watches the working memory of [conversationId].
+  Stream<AgentWorkingMemory?> watchByConversation(
+    String workspaceId,
+    String conversationId,
+  );
 
-  /// Fetches a single agent's working memory.
-  Future<AgentWorkingMemory?> getByAgent(String workspaceId, String agentId);
+  /// Fetches the working memory of [conversationId].
+  Future<AgentWorkingMemory?> getByConversation(
+    String workspaceId,
+    String conversationId,
+  );
 
   /// Watches all working memories in a workspace.
   Stream<List<AgentWorkingMemory>> watchByWorkspace(String workspaceId);

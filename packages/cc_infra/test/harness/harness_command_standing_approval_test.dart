@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/repositories/action_policy_repository.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
@@ -40,7 +41,7 @@ void main() {
     ),
     hostProcesses: const HostToolProcessLauncher(),
     workspaceId: 'ws',
-    agentId: 'a',
+    runRole: RunRole.agent,
     conversationId: 'conv-1',
     spaceId: 'space-1',
   );

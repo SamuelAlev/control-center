@@ -1,25 +1,26 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
-import 'package:cc_domain/features/dispatch/domain/entities/peer_ask.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake_rule.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/peer_ask_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_trigger.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 
-/// The ids of the tickets an agent delegated from a conversation that are
-/// not finished yet (`tickets.delegated_from_conversation_id`).
+/// The ids of the tickets delegated from a conversation that are not
+/// finished yet (`tickets.delegated_from_conversation_id`).
 typedef OpenDelegations =
     Future<List<String>> Function(
       String workspaceId, {
       required String conversationId,
-      required String agentId,
     });
 
-/// What a goal's agent is owed in the goal's conversation, read from rows
+/// What the goal's agent is owed in the goal's conversation, read from
+/// rows
 /// (plan section 8, "What happens when a segment ends"): when anything is,
 /// a segment that ended normally waits (`hold: waiting`) for the first wake
 /// instead of starting the next segment at once.
@@ -28,11 +29,11 @@ class GoalOwed {
   GoalOwed({
     required List<Wake> wakes,
     required List<WakeRule> rules,
-    required List<PeerAsk> asks,
+    required List<String> children,
     required List<String> delegations,
   }) : wakes = List.unmodifiable(wakes),
        rules = List.unmodifiable(rules),
-       asks = List.unmodifiable(asks),
+       children = List.unmodifiable(children),
        delegations = List.unmodifiable(delegations);
 
   /// Pending one-off wakes for the agent in the conversation: not the
@@ -45,8 +46,9 @@ class GoalOwed {
   /// work: it fires whether or not the goal moves.
   final List<WakeRule> rules;
 
-  /// Pending asks the agent sent from the conversation.
-  final List<PeerAsk> asks;
+  /// The ids of the child conversations the goal's conversation started
+  /// that still work: running, or queued for a slot to start.
+  final List<String> children;
 
   /// The ids of the tickets the agent delegated from the conversation that
   /// are still open.
@@ -56,22 +58,23 @@ class GoalOwed {
   bool get isOwed =>
       wakes.isNotEmpty ||
       rules.isNotEmpty ||
-      asks.isNotEmpty ||
+      children.isNotEmpty ||
       delegations.isNotEmpty;
 
   /// What the goal's agent set up and still waits on, one id per piece of
-  /// work, sorted: a wake rule (`rule:`), an ask it sent (`ask:`), a ticket
-  /// it delegated (`ticket:`). A pending wake that delivers one of these (a
-  /// rule's wake, an ask's reply, a ticket's completion) is that work's
-  /// id, so its answer arriving adds nothing new. Any other pending wake
-  /// (another agent's message, an assignment) arrived on its own: the agent
+  /// work, sorted: a wake rule (`rule:`), a child conversation it started
+  /// (`child:`), a ticket it delegated (`ticket:`). A pending wake that
+  /// delivers one of these (a rule's wake, a child's report, a ticket's
+  /// completion) is that work's id, so its answer arriving adds nothing
+  /// new. Any other pending wake (an agent's message, an assignment)
+  /// arrived on its own: the agent
   /// did not set it up, so it is not here. An id here that the last wait
   /// did not have is work set up since (`GoalProgressMarks.isFresh`).
   List<String> get setUp {
     final ids = <String>{
       for (final w in wakes) ?_setUpBy(w),
       for (final r in rules) 'rule:${r.id}',
-      for (final a in asks) 'ask:${a.id}',
+      for (final c in children) 'child:$c',
       for (final t in delegations) 'ticket:$t',
     };
     return ids.toList()..sort();
@@ -86,9 +89,10 @@ class GoalOwed {
       return 'rule:$rule';
     }
     return switch (wake.reason) {
-      WakeReason.peerReply when detail.askId != null => 'ask:${detail.askId}',
       WakeReason.childCompleted when detail.ticketId != null =>
         'ticket:${detail.ticketId}',
+      WakeReason.childCompleted when detail.sourceConversationId != null =>
+        'child:${detail.sourceConversationId}',
       _ => null,
     };
   }
@@ -97,7 +101,8 @@ class GoalOwed {
   String describe() => [
     if (wakes.isNotEmpty) '${wakes.length} pending wake(s)',
     if (rules.isNotEmpty) '${rules.length} active wake rule(s)',
-    if (asks.isNotEmpty) '${asks.length} pending ask(s)',
+    if (children.isNotEmpty)
+      '${children.length} working child conversation(s)',
     if (delegations.isNotEmpty)
       '${delegations.length} open delegated ticket(s)',
   ].join(', ');
@@ -111,15 +116,15 @@ bool triggerRepeats(WakeTrigger trigger) => switch (trigger) {
 };
 
 /// Reads what a goal's agent is owed in the goal's conversation. A producer
-/// whose rows it reads (the wake queue, wake rules, peer asks, delegated
-/// tickets) needs nothing else to be counted: its rows are the signal. A
+/// whose rows it reads (the wake queue, wake rules, the child conversations,
+/// delegated tickets) needs nothing else to be counted: its rows are the signal. A
 /// source that is not wired (null) counts nothing.
 class GoalOwedWork {
   /// Creates the reader.
   const GoalOwedWork({
     required this.wakes,
     required this.rules,
-    required this.asks,
+    required this.conversations,
     required this.openDelegations,
   });
 
@@ -129,8 +134,9 @@ class GoalOwedWork {
   /// The wake rules; null where none are kept.
   final WakeRuleRepository? rules;
 
-  /// The peer asks; null where none are kept.
-  final PeerAskRepository? asks;
+  /// The conversations, for the goal conversation's children; null where
+  /// none are kept.
+  final ConversationRepository? conversations;
 
   /// The delegated tickets; null where none are kept.
   final OpenDelegations? openDelegations;
@@ -139,7 +145,6 @@ class GoalOwedWork {
   Future<GoalOwed> of(AgentGoalRun goal) async {
     final ws = goal.workspaceId;
     final conversation = goal.conversationId;
-    final agent = goal.agentId;
     final pending = await wakes.listForConversation(
       ws,
       conversation,
@@ -152,19 +157,14 @@ class GoalOwedWork {
           statuses: const {WakeRuleStatus.active},
         ) ??
         const <WakeRule>[];
-    final pendingAsks =
-        await asks?.listPending(
-          ws,
-          askerAgentId: agent,
-          askerConversationId: conversation,
+    final children =
+        await conversations?.childrenOf(
+          workspaceId: ws,
+          parentConversationId: conversation,
         ) ??
-        const <PeerAsk>[];
+        const [];
     final delegations =
-        await openDelegations?.call(
-          ws,
-          conversationId: conversation,
-          agentId: agent,
-        ) ??
+        await openDelegations?.call(ws, conversationId: conversation) ??
         const <String>[];
     final repeating = {
       for (final rule in activeRules)
@@ -173,16 +173,21 @@ class GoalOwedWork {
     return GoalOwed(
       wakes: [
         for (final wake in pending)
-          if (wake.agentId == agent &&
+          if (wake.runRole == RunRole.agent &&
               wake.detail.goalId != goal.id &&
               !repeating.contains(wake.detail.ruleId))
             wake,
       ],
       rules: [
         for (final rule in activeRules)
-          if (rule.agentId == agent && !triggerRepeats(rule.trigger)) rule,
+          if (!triggerRepeats(rule.trigger)) rule,
       ],
-      asks: pendingAsks,
+      children: [
+        for (final child in children)
+          if (child.subAgentState == SubAgentState.running ||
+              child.subAgentState == SubAgentState.queued)
+            child.id,
+      ],
       delegations: delegations,
     );
   }

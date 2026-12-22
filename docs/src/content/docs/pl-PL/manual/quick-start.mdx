@@ -2,7 +2,7 @@
 title: Szybki start
 description: Skonfiguruj Control Center i wyślij pierwsze zadanie do agenta AI w pięć minut.
 slug: pl-PL/podrecznik/szybki-start
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Poproś o zaproszenie lub link parowania, przy pierwszym uruchomieniu kliknij **
    - **Ty:** wybierz nazwę użytkownika.
    - **Logowanie:** wybierz **Użyj aplikacji Control Center** (najszybciej), **Użyj własnych aplikacji** (dostępne jest jednoetapowe **Utwórz moją aplikację GitHub**) albo **Użyj własnego serwera Connect**.
    - **Połącz:** zaloguj się do GitHuba albo wklej token GitLab lub Bitbucket.
-   - **Obszar roboczy:** nazwij pierwszy obszar roboczy. Zacznie on z sześcioma agentami (`ceo`, `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`) oraz z wbudowanymi potokami.
+   - **Obszar roboczy:** nazwij pierwszy obszar roboczy. Zaczyna się on od wbudowanych potoków.
    - **Piaskownica:** wybierz swoją preferencję dotyczącą piaskownicy.
-   - **Adapter:** wybierz **Control Center (built-in)** i zaloguj się u dostawcy modeli, aby lista modeli się wypełniła. Twój wybór obowiązuje dla wszystkich sześciu utworzonych agentów.
    - **Głos (opcjonalnie):** zainstaluj lokalny model mowy do dyktowania albo pomiń ten krok.
 
 3. **Dodaj repozytorium**
 
    Otwórz **Ustawienia → Obszar roboczy → Repozytoria** i kliknij **Dodaj repozytorium**. Przejrzyj foldery na maszynie serwera, zaznacz checkout Gita, którego `origin` wskazuje na GitHub, GitLab lub Bitbucket, i zarejestruj go.
 
-4. **Sprawdź model agenta**
+4. **Połącz dostawcę modelu**
 
-   Otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz `engineer` i sprawdź, czy **Adapter** oraz **Model** są uzupełnione. (Agenci w obszarach roboczych utworzonych później zaczynają bez nich, więc ustaw oba.)
+   Otwórz **Ustawienia → Serwer → Dostawcy modeli** i zaloguj się do dostawcy. Claude Code też jest dostawcą: gdy CLI Claude Code zostanie zainstalowane na maszynie serwera, jego modele są wyświetlane, a logujesz się do niego na tej samej stronie (albo wtedy, gdy jego pierwsze uruchomienie o to poprosi). Dopóki model nie może działać w obszarze roboczym, pole wiadomości to mówi, a przycisk wysyłania pozostaje wyłączony; kliknięcie etykiety modelu otwiera tę stronę. Komunikat znika samodzielnie, gdy tylko model zostanie wyświetlony, albo po kliknięciu **Sprawdź ponownie**. Dostawcę może połączyć tylko właściciel serwera; pozostali są proszeni, by zrobił to właściciel.
 
 5. **Wyślij zadanie**
 
-   W pasku bocznym kliknij **+** obok **Przestrzenie**, nazwij przestrzeń, dodaj `engineer` w sekcji **Dodaj agentów** i kliknij **Utwórz**. Wpisz małe zadanie dla swojego repozytorium i naciśnij Enter.
+   W pasku bocznym kliknij **+** obok **Przestrzenie**, nazwij przestrzeń i kliknij **Utwórz**. Wpisz krótkie zadanie dla swojego repozytorium i naciśnij Enter. Jeśli obszar roboczy nie ma jeszcze domyślnego modelu, zamiast tego otwiera się **Model i wysiłek**: wybierz model, naciśnij **Zastosuj**, a potem ponownie naciśnij Enter (Twój szkic zostaje w polu wiadomości). Ten pierwszy wybór staje się domyślnym modelem obszaru roboczego, a krótka wiadomość mówi, gdzie go zmienić (**Ustawienia → Obszar roboczy → Modele**). Jeśli model mógł już działać w chwili utworzenia obszaru roboczego (na przykład gdy zainstalowano Claude Code), obszar roboczy startuje z tym modelem jako domyślnym, a zadanie wysyła się od razu. Zobacz [Wybierz model i wysiłek](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/).
 
    Control Center przydziela przestrzeni własną, odizolowaną kopię Twojego repozytorium. Twój lokalny checkout nigdy nie jest zmieniany.
 
 6. **Obserwuj działanie**
 
-   Przycisk wysyłania zmienia się w przycisk zatrzymania, gdy agent przesyła strumieniem swoje rozumowanie, wywołania narzędzi i zmiany. Po zakończeniu otwórz **Ustawienia → Obszar roboczy → Agenci → `engineer` → Logi**, aby zobaczyć podsumowanie uruchomienia, czas trwania i status.
+   Przycisk wysyłania zmienia się w przycisk zatrzymania, gdy agent przesyła strumieniem swoje rozumowanie, wywołania narzędzi i zmiany. Gdy skończy, otwórz **Obserwowalność → Uruchomienia**, aby zobaczyć model uruchomienia, czas trwania, status i logi.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Poproś o zaproszenie lub link parowania, przy pierwszym uruchomieniu kliknij **
 
 - [Twój pierwszy obszar roboczy](/pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy/): przejdź powoli przez obszary robocze i zobacz, jak działa izolacja
 - [Zrecenzuj pierwszy pull request](/pl-PL/podrecznik/samouczki/pierwszy-pr/): przeglądaj różnice, komentuj w linii i scalaj
-- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/): wątki, wzmianki @, tryby i rozgałęzianie
-- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/): zamieniaj duże prośby w zatwierdzony plan
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/): wątki, pamięć przestrzeni, tryby i rozgałęzianie
+- [Planuj przed budową](/pl-PL/podrecznik/poradniki/przestrzenie/#planuj-przed-budowaniem): zamieniaj duże prośby w zatwierdzony plan
 - [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/): steruj agentami i zatwierdzaj działania w drodze

@@ -4,8 +4,6 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_pa
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/text_draft_provider.dart';
 import 'package:control_center/core/theme/font_settings.dart';
-import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_finding_text.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
@@ -15,6 +13,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/review_fi
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_controls.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_github_replies.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_finding_reply.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_status_action.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
@@ -300,7 +299,7 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             const SizedBox(height: AppSpacing.md),
             _SectionLabel(text: AppLocalizations.of(context).confirmedBy),
             const SizedBox(height: AppSpacing.xs),
-            ReviewFindingConfirmers(agentIds: payload.confirmedBy),
+            ReviewFindingConfirmers(confirmedBy: payload.confirmedBy),
           ],
           if (discussion.isNotEmpty || widget.githubReplies.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
@@ -367,21 +366,16 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
     if (text.isEmpty) {
       return;
     }
-    final workspaceId = ref.requireWorkspaceId();
-    final spaceId = widget.spaceId;
-    final nodeId = widget.message.id;
-    final repository = ref.read(messagingRepositoryProvider);
     setState(() => _sending = true);
     try {
-      await repository.sendMessage(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        content: text,
-        senderId: 'user',
-        senderType: 'user',
-        metadata: {'reviewNodeId': nodeId},
+      final sent = await sendReviewFindingReply(
+        ref,
+        context,
+        spaceId: widget.spaceId,
+        nodeId: widget.message.id,
+        text: text,
       );
-      if (controller.text == originalText) {
+      if (sent && controller.text == originalText) {
         controller.clear();
       }
     } finally {
@@ -413,10 +407,7 @@ class _CollapsedRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final agentName = reviewerDisplayName(
-      context,
-      ref.watch(agentDetailProvider(msg.senderId)),
-    );
+    final agentName = reviewerDisplayName(msg);
 
     return ReviewFindingHeader(
       payload: payload,
@@ -461,10 +452,7 @@ class _ThreadReply extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
-    final agentName = reviewerDisplayName(
-      context,
-      ref.watch(agentDetailProvider(message.senderId)),
-    );
+    final agentName = reviewerDisplayName(message);
     // A left rule and an indent, not a filled rounded slab: a reply is a nested
     // block of the same document, and boxing each one turned a short thread
     // into a stack of grey pills.

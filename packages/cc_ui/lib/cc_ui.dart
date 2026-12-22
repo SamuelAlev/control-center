@@ -81,6 +81,7 @@ export 'package:cc_ui/src/components/cc_type_to_confirm.dart';
 export 'package:cc_ui/src/foundation/cc_browser_text_menu.dart';
 export 'package:cc_ui/src/foundation/cc_collapsible.dart';
 export 'package:cc_ui/src/foundation/cc_component_tokens.dart';
+export 'package:cc_ui/src/foundation/cc_decimal_input.dart';
 export 'package:cc_ui/src/foundation/cc_depth_switcher.dart';
 export 'package:cc_ui/src/foundation/cc_elevation.dart';
 export 'package:cc_ui/src/foundation/cc_fluid_hover.dart';

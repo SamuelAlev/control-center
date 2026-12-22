@@ -5290,17 +5290,6 @@ class $JobsTableTable extends JobsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _agentIdMeta = const VerificationMeta(
-    'agentId',
-  );
-  @override
-  late final GeneratedColumn<String> agentId = GeneratedColumn<String>(
-    'agent_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _conversationIdMeta = const VerificationMeta(
     'conversationId',
   );
@@ -5377,7 +5366,6 @@ class $JobsTableTable extends JobsTable
     lastAckedSeq,
     resultJson,
     error,
-    agentId,
     conversationId,
     createdAt,
     leasedAt,
@@ -5531,12 +5519,6 @@ class $JobsTableTable extends JobsTable
         error.isAcceptableOrUnknown(data['error']!, _errorMeta),
       );
     }
-    if (data.containsKey('agent_id')) {
-      context.handle(
-        _agentIdMeta,
-        agentId.isAcceptableOrUnknown(data['agent_id']!, _agentIdMeta),
-      );
-    }
     if (data.containsKey('conversation_id')) {
       context.handle(
         _conversationIdMeta,
@@ -5651,10 +5633,6 @@ class $JobsTableTable extends JobsTable
         DriftSqlType.string,
         data['${effectivePrefix}error'],
       ),
-      agentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}agent_id'],
-      ),
       conversationId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}conversation_id'],
@@ -5745,10 +5723,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
   /// Failure reason when `failed`.
   final String? error;
 
-  /// Correlated agent run / conversation this job drives, when applicable.
-  /// No foreign key: agents live in the workspace's own database.
-  final String? agentId;
-
   /// Correlated conversation (space) id, when applicable. No foreign key:
   /// conversations live in the workspace's own database.
   final String? conversationId;
@@ -5783,7 +5757,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
     required this.lastAckedSeq,
     this.resultJson,
     this.error,
-    this.agentId,
     this.conversationId,
     required this.createdAt,
     this.leasedAt,
@@ -5822,9 +5795,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
     }
     if (!nullToAbsent || error != null) {
       map['error'] = Variable<String>(error);
-    }
-    if (!nullToAbsent || agentId != null) {
-      map['agent_id'] = Variable<String>(agentId);
     }
     if (!nullToAbsent || conversationId != null) {
       map['conversation_id'] = Variable<String>(conversationId);
@@ -5874,9 +5844,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
       error: error == null && nullToAbsent
           ? const Value.absent()
           : Value(error),
-      agentId: agentId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(agentId),
       conversationId: conversationId == null && nullToAbsent
           ? const Value.absent()
           : Value(conversationId),
@@ -5917,7 +5884,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
       lastAckedSeq: serializer.fromJson<int>(json['lastAckedSeq']),
       resultJson: serializer.fromJson<String?>(json['resultJson']),
       error: serializer.fromJson<String?>(json['error']),
-      agentId: serializer.fromJson<String?>(json['agentId']),
       conversationId: serializer.fromJson<String?>(json['conversationId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       leasedAt: serializer.fromJson<DateTime?>(json['leasedAt']),
@@ -5947,7 +5913,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
       'lastAckedSeq': serializer.toJson<int>(lastAckedSeq),
       'resultJson': serializer.toJson<String?>(resultJson),
       'error': serializer.toJson<String?>(error),
-      'agentId': serializer.toJson<String?>(agentId),
       'conversationId': serializer.toJson<String?>(conversationId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'leasedAt': serializer.toJson<DateTime?>(leasedAt),
@@ -5975,7 +5940,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
     int? lastAckedSeq,
     Value<String?> resultJson = const Value.absent(),
     Value<String?> error = const Value.absent(),
-    Value<String?> agentId = const Value.absent(),
     Value<String?> conversationId = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> leasedAt = const Value.absent(),
@@ -6004,7 +5968,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
     lastAckedSeq: lastAckedSeq ?? this.lastAckedSeq,
     resultJson: resultJson.present ? resultJson.value : this.resultJson,
     error: error.present ? error.value : this.error,
-    agentId: agentId.present ? agentId.value : this.agentId,
     conversationId: conversationId.present
         ? conversationId.value
         : this.conversationId,
@@ -6053,7 +6016,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
           ? data.resultJson.value
           : this.resultJson,
       error: data.error.present ? data.error.value : this.error,
-      agentId: data.agentId.present ? data.agentId.value : this.agentId,
       conversationId: data.conversationId.present
           ? data.conversationId.value
           : this.conversationId,
@@ -6087,7 +6049,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
           ..write('lastAckedSeq: $lastAckedSeq, ')
           ..write('resultJson: $resultJson, ')
           ..write('error: $error, ')
-          ..write('agentId: $agentId, ')
           ..write('conversationId: $conversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('leasedAt: $leasedAt, ')
@@ -6117,7 +6078,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
     lastAckedSeq,
     resultJson,
     error,
-    agentId,
     conversationId,
     createdAt,
     leasedAt,
@@ -6146,7 +6106,6 @@ class JobsTableData extends DataClass implements Insertable<JobsTableData> {
           other.lastAckedSeq == this.lastAckedSeq &&
           other.resultJson == this.resultJson &&
           other.error == this.error &&
-          other.agentId == this.agentId &&
           other.conversationId == this.conversationId &&
           other.createdAt == this.createdAt &&
           other.leasedAt == this.leasedAt &&
@@ -6173,7 +6132,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
   final Value<int> lastAckedSeq;
   final Value<String?> resultJson;
   final Value<String?> error;
-  final Value<String?> agentId;
   final Value<String?> conversationId;
   final Value<DateTime> createdAt;
   final Value<DateTime?> leasedAt;
@@ -6199,7 +6157,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
     this.lastAckedSeq = const Value.absent(),
     this.resultJson = const Value.absent(),
     this.error = const Value.absent(),
-    this.agentId = const Value.absent(),
     this.conversationId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.leasedAt = const Value.absent(),
@@ -6226,7 +6183,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
     this.lastAckedSeq = const Value.absent(),
     this.resultJson = const Value.absent(),
     this.error = const Value.absent(),
-    this.agentId = const Value.absent(),
     this.conversationId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.leasedAt = const Value.absent(),
@@ -6255,7 +6211,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
     Expression<int>? lastAckedSeq,
     Expression<String>? resultJson,
     Expression<String>? error,
-    Expression<String>? agentId,
     Expression<String>? conversationId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? leasedAt,
@@ -6282,7 +6237,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
       if (lastAckedSeq != null) 'last_acked_seq': lastAckedSeq,
       if (resultJson != null) 'result_json': resultJson,
       if (error != null) 'error': error,
-      if (agentId != null) 'agent_id': agentId,
       if (conversationId != null) 'conversation_id': conversationId,
       if (createdAt != null) 'created_at': createdAt,
       if (leasedAt != null) 'leased_at': leasedAt,
@@ -6311,7 +6265,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
     Value<int>? lastAckedSeq,
     Value<String?>? resultJson,
     Value<String?>? error,
-    Value<String?>? agentId,
     Value<String?>? conversationId,
     Value<DateTime>? createdAt,
     Value<DateTime?>? leasedAt,
@@ -6338,7 +6291,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
       lastAckedSeq: lastAckedSeq ?? this.lastAckedSeq,
       resultJson: resultJson ?? this.resultJson,
       error: error ?? this.error,
-      agentId: agentId ?? this.agentId,
       conversationId: conversationId ?? this.conversationId,
       createdAt: createdAt ?? this.createdAt,
       leasedAt: leasedAt ?? this.leasedAt,
@@ -6405,9 +6357,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
     if (error.present) {
       map['error'] = Variable<String>(error.value);
     }
-    if (agentId.present) {
-      map['agent_id'] = Variable<String>(agentId.value);
-    }
     if (conversationId.present) {
       map['conversation_id'] = Variable<String>(conversationId.value);
     }
@@ -6450,7 +6399,6 @@ class JobsTableCompanion extends UpdateCompanion<JobsTableData> {
           ..write('lastAckedSeq: $lastAckedSeq, ')
           ..write('resultJson: $resultJson, ')
           ..write('error: $error, ')
-          ..write('agentId: $agentId, ')
           ..write('conversationId: $conversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('leasedAt: $leasedAt, ')
@@ -17010,7 +16958,6 @@ typedef $$JobsTableTableCreateCompanionBuilder =
       Value<int> lastAckedSeq,
       Value<String?> resultJson,
       Value<String?> error,
-      Value<String?> agentId,
       Value<String?> conversationId,
       Value<DateTime> createdAt,
       Value<DateTime?> leasedAt,
@@ -17038,7 +16985,6 @@ typedef $$JobsTableTableUpdateCompanionBuilder =
       Value<int> lastAckedSeq,
       Value<String?> resultJson,
       Value<String?> error,
-      Value<String?> agentId,
       Value<String?> conversationId,
       Value<DateTime> createdAt,
       Value<DateTime?> leasedAt,
@@ -17208,11 +17154,6 @@ class $$JobsTableTableFilterComposer
 
   ColumnFilters<String> get error => $composableBuilder(
     column: $table.error,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get agentId => $composableBuilder(
-    column: $table.agentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17420,11 +17361,6 @@ class $$JobsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get agentId => $composableBuilder(
-    column: $table.agentId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get conversationId => $composableBuilder(
     column: $table.conversationId,
     builder: (column) => ColumnOrderings(column),
@@ -17589,9 +17525,6 @@ class $$JobsTableTableAnnotationComposer
 
   GeneratedColumn<String> get error =>
       $composableBuilder(column: $table.error, builder: (column) => column);
-
-  GeneratedColumn<String> get agentId =>
-      $composableBuilder(column: $table.agentId, builder: (column) => column);
 
   GeneratedColumn<String> get conversationId => $composableBuilder(
     column: $table.conversationId,
@@ -17759,7 +17692,6 @@ class $$JobsTableTableTableManager
                 Value<int> lastAckedSeq = const Value.absent(),
                 Value<String?> resultJson = const Value.absent(),
                 Value<String?> error = const Value.absent(),
-                Value<String?> agentId = const Value.absent(),
                 Value<String?> conversationId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> leasedAt = const Value.absent(),
@@ -17785,7 +17717,6 @@ class $$JobsTableTableTableManager
                 lastAckedSeq: lastAckedSeq,
                 resultJson: resultJson,
                 error: error,
-                agentId: agentId,
                 conversationId: conversationId,
                 createdAt: createdAt,
                 leasedAt: leasedAt,
@@ -17813,7 +17744,6 @@ class $$JobsTableTableTableManager
                 Value<int> lastAckedSeq = const Value.absent(),
                 Value<String?> resultJson = const Value.absent(),
                 Value<String?> error = const Value.absent(),
-                Value<String?> agentId = const Value.absent(),
                 Value<String?> conversationId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> leasedAt = const Value.absent(),
@@ -17839,7 +17769,6 @@ class $$JobsTableTableTableManager
                 lastAckedSeq: lastAckedSeq,
                 resultJson: resultJson,
                 error: error,
-                agentId: agentId,
                 conversationId: conversationId,
                 createdAt: createdAt,
                 leasedAt: leasedAt,

@@ -7,12 +7,14 @@ import 'package:cc_domain/cc_domain.dart'
         NotFoundException,
         ValidationException;
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
-import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/documents/domain/canvas/canvas_codec.dart';
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
+import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/mcp_scoped_tool.dart';
 
 /// Optional loader returning `(base64Data, mediaType)` for a workspace blob ref.
 typedef DocumentPreviewImageLoader =
@@ -21,8 +23,45 @@ typedef DocumentPreviewImageLoader =
       String blobRef,
     );
 
+/// A document tool: it reads and writes as the member the calling run acts
+/// for (`McpCallScope.actingUserId`, never an argument), so an agent sees
+/// and changes exactly the documents that person may. A run nobody is
+/// accountable for, and a caller that is not an attested run, is refused.
+abstract class DocumentTool extends McpScopedTool {
+  @override
+  Set<String> get requiredScopeKeys => const {'workspace_id'};
+
+  /// The in-process harness's call carries its run's attested scope.
+  @override
+  Future<CallResult> callForRun(
+    Map<String, dynamic> arguments,
+    McpCallScope scope, {
+    Future<void>? abandoned,
+  }) =>
+      callScoped(arguments, McpCallContext(scope: scope), abandoned: abandoned);
+
+  @override
+  Future<CallResult> runScoped(
+    Map<String, dynamic> arguments,
+    McpCallContext context, {
+    Future<void>? abandoned,
+  }) {
+    final scope = context.scope;
+    final person = (scope?.attested ?? false) ? scope?.actingUserId : null;
+    if (person == null || person.isEmpty) {
+      return Future.value(
+        CallResult.error(ActionGuardService.kRequesterRequiredReason),
+      );
+    }
+    return runAs(RebacSubject.user(person), arguments);
+  }
+
+  /// Runs the call as [actor], the person the calling run acts for.
+  Future<CallResult> runAs(RebacSubject actor, Map<String, dynamic> arguments);
+}
+
 /// Lists workspace documents accessible to the calling agent under ReBAC.
-class ListDocumentsTool extends McpTool {
+class ListDocumentsTool extends DocumentTool {
   /// Creates a [ListDocumentsTool].
   ListDocumentsTool({required this._service});
 
@@ -30,12 +69,6 @@ class ListDocumentsTool extends McpTool {
 
   @override
   String get name => 'list_documents';
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
 
   @override
   String get description =>
@@ -48,7 +81,6 @@ class ListDocumentsTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
       'query': {
         'type': 'string',
         'description': 'Optional FTS search query across title and body.',
@@ -67,11 +99,14 @@ class ListDocumentsTool extends McpTool {
         'description': 'Maximum results to return (default 50).',
       },
     },
-    'required': ['workspace_id', 'agent_id'],
+    'required': ['workspace_id'],
   };
 
   @override
-  Future<CallResult> run(Map<String, dynamic> arguments) async {
+  Future<CallResult> runAs(
+    RebacSubject actor,
+    Map<String, dynamic> arguments,
+  ) async {
     final wrongType = wrongArgumentType(arguments, const {
       'kind': ArgShape.string,
       'parent_id': ArgShape.string,
@@ -87,17 +122,13 @@ class ListDocumentsTool extends McpTool {
     if (wsErr != null) {
       return wsErr;
     }
-    final (agentId, agentErr) = McpTool.requireString(arguments, 'agent_id');
-    if (agentErr != null) {
-      return agentErr;
-    }
 
     final kindRaw = arguments['kind'] as String?;
     final kind = kindRaw == null ? null : DocumentKind.tryParse(kindRaw);
     final limit = McpTool.clampLimit(arguments, 50);
     final summaries = await _service.listSummaries(
       workspaceId: workspaceId!,
-      actor: RebacSubject.agent(agentId!),
+      actor: actor,
       kind: kind,
       parentId: arguments['parent_id'] as String?,
       search: arguments['query'] as String?,
@@ -152,24 +183,15 @@ List<String> _canvasWarnings(DocumentKind kind, String content) =>
 
 /// Reads a single document (Markdown or JSON Canvas + fresh canvas preview if
 /// available) after verifying ReBAC `view` permission.
-class ReadDocumentTool extends McpTool {
+class ReadDocumentTool extends DocumentTool {
   /// Creates a [ReadDocumentTool].
-  ReadDocumentTool({
-    required this._service,
-    this._loadPreviewImage,
-  });
+  ReadDocumentTool({required this._service, this._loadPreviewImage});
 
   final DocumentService _service;
   final DocumentPreviewImageLoader? _loadPreviewImage;
 
   @override
   String get name => 'read_document';
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
 
   @override
   String get description =>
@@ -182,24 +204,22 @@ class ReadDocumentTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
       'document_id': {'type': 'string', 'description': 'Document ID.'},
     },
-    'required': ['workspace_id', 'agent_id', 'document_id'],
+    'required': ['workspace_id', 'document_id'],
   };
 
   @override
-  Future<CallResult> run(Map<String, dynamic> arguments) async {
+  Future<CallResult> runAs(
+    RebacSubject actor,
+    Map<String, dynamic> arguments,
+  ) async {
     final (workspaceId, wsErr) = McpTool.requireString(
       arguments,
       'workspace_id',
     );
     if (wsErr != null) {
       return wsErr;
-    }
-    final (agentId, agentErr) = McpTool.requireString(arguments, 'agent_id');
-    if (agentErr != null) {
-      return agentErr;
     }
     final (docId, docErr) = McpTool.requireString(arguments, 'document_id');
     if (docErr != null) {
@@ -209,7 +229,7 @@ class ReadDocumentTool extends McpTool {
     try {
       final detail = await _service.getDetail(
         workspaceId: workspaceId!,
-        actor: RebacSubject.agent(agentId!),
+        actor: actor,
         documentId: docId!,
       );
       final doc = detail.document;
@@ -237,10 +257,7 @@ class ReadDocumentTool extends McpTool {
       if (doc.kind == DocumentKind.canvas &&
           doc.hasFreshPreview &&
           _loadPreviewImage != null) {
-        final image = await _loadPreviewImage(
-          workspaceId,
-          doc.previewBlobRef!,
-        );
+        final image = await _loadPreviewImage(workspaceId, doc.previewBlobRef!);
         if (image != null) {
           return CallResult.withImages(payload, [
             (data: image.base64Data, mimeType: image.mediaType),
@@ -258,33 +275,22 @@ class ReadDocumentTool extends McpTool {
 
 /// Creates a new `text` (Markdown) or `canvas` (JSON Canvas) document.
 ///
-/// Automatically grants `owner` to the calling agent AND to the active run's
-/// requesting human user (when present) so the human sees and controls what
+/// The person the calling run acts for owns it, so they see and control what
 /// their agent created.
-class CreateDocumentTool extends McpTool {
+class CreateDocumentTool extends DocumentTool {
   /// Creates a [CreateDocumentTool].
-  CreateDocumentTool({
-    required this._service,
-    AgentRunLogRepository? runLogRepository,
-  }) : _runLogs = runLogRepository;
+  CreateDocumentTool({required this._service});
 
   final DocumentService _service;
-  final AgentRunLogRepository? _runLogs;
 
   @override
   String get name => 'create_document';
 
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id', 'conversation_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
-
-  @override
   String get description =>
       'Creates a new workspace document (text Markdown or a JSON Canvas '
       'board). '
-      'You and the user who requested your run become owners. Optionally '
+      'The person this run acts for owns it. Optionally '
       'nest under parent_id or share read-only with the workspace.';
 
   @override
@@ -292,11 +298,6 @@ class CreateDocumentTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
-      'conversation_id': {
-        'type': 'string',
-        'description': 'Calling conversation ID (auto-filled by server scope).',
-      },
       'title': {'type': 'string', 'description': 'Document title.'},
       'kind': {
         'type': 'string',
@@ -319,14 +320,16 @@ class CreateDocumentTool extends McpTool {
             'If true, grants workspace members view access (default false).',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'title'],
+    'required': ['workspace_id', 'title'],
   };
 
   @override
-  Future<CallResult> run(Map<String, dynamic> arguments) async {
+  Future<CallResult> runAs(
+    RebacSubject actor,
+    Map<String, dynamic> arguments,
+  ) async {
     final wrongType = wrongArgumentType(arguments, const {
       'kind': ArgShape.string,
-      'conversation_id': ArgShape.string,
       'content': ArgShape.string,
       'parent_id': ArgShape.string,
     });
@@ -339,10 +342,6 @@ class CreateDocumentTool extends McpTool {
     );
     if (wsErr != null) {
       return wsErr;
-    }
-    final (agentId, agentErr) = McpTool.requireString(arguments, 'agent_id');
-    if (agentErr != null) {
-      return agentErr;
     }
     final (title, titleErr) = McpTool.requireString(arguments, 'title');
     if (titleErr != null) {
@@ -357,44 +356,14 @@ class CreateDocumentTool extends McpTool {
       return CallResult.error('Invalid kind: must be "text" or "canvas".');
     }
 
-    String? requesterUserId;
-    if (_runLogs != null) {
-      final convId = (arguments['conversation_id'] as String?)?.trim();
-      if (convId != null && convId.isNotEmpty) {
-        final convRuns = await _runLogs.activeByConversation(
-          workspaceId!,
-          convId,
-        );
-        for (final r in convRuns) {
-          if (r.agentId == agentId &&
-              r.requestedByUserId != null &&
-              r.requestedByUserId!.isNotEmpty) {
-            requesterUserId = r.requestedByUserId;
-            break;
-          }
-        }
-      }
-      // Only without a conversation to look in: this agent's other active
-      // run may belong to someone else, and a run nobody requested (a
-      // schedule, a pipeline) must not hand its document to that person.
-      if (requesterUserId == null && (convId == null || convId.isEmpty)) {
-        final activeRun = await _runLogs.activeRunForAgent(
-          workspaceId!,
-          agentId!,
-        );
-        requesterUserId = activeRun?.requestedByUserId;
-      }
-    }
-
     try {
       final doc = await _service.create(
         workspaceId: workspaceId!,
-        actor: RebacSubject.agent(agentId!),
+        actor: actor,
         title: title!,
         kind: kind,
         content: (arguments['content'] as String?) ?? '',
         parentId: arguments['parent_id'] as String?,
-        coOwnerUserId: requesterUserId,
         shareWithWorkspace: arguments['share_with_workspace'] == true,
       );
       final warnings = _canvasWarnings(doc.kind, doc.content);
@@ -420,7 +389,7 @@ class CreateDocumentTool extends McpTool {
 
 /// Edits a document (surgical `old_text` -> `new_text` or full `content`
 /// replacement) with ReBAC `edit` enforcement and optimistic concurrency.
-class EditDocumentTool extends McpTool {
+class EditDocumentTool extends DocumentTool {
   /// Creates an [EditDocumentTool].
   EditDocumentTool({required this._service});
 
@@ -428,12 +397,6 @@ class EditDocumentTool extends McpTool {
 
   @override
   String get name => 'edit_document';
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
 
   @override
   String get description =>
@@ -446,7 +409,6 @@ class EditDocumentTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
       'document_id': {'type': 'string', 'description': 'Document ID.'},
       'base_revision_id': {
         'type': 'string',
@@ -473,11 +435,14 @@ class EditDocumentTool extends McpTool {
         'description': 'Short summary of your edit for revision history.',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'document_id', 'base_revision_id'],
+    'required': ['workspace_id', 'document_id', 'base_revision_id'],
   };
 
   @override
-  Future<CallResult> run(Map<String, dynamic> arguments) async {
+  Future<CallResult> runAs(
+    RebacSubject actor,
+    Map<String, dynamic> arguments,
+  ) async {
     final wrongType = wrongArgumentType(arguments, const {
       'content': ArgShape.string,
       'old_text': ArgShape.string,
@@ -495,10 +460,6 @@ class EditDocumentTool extends McpTool {
     if (wsErr != null) {
       return wsErr;
     }
-    final (agentId, agentErr) = McpTool.requireString(arguments, 'agent_id');
-    if (agentErr != null) {
-      return agentErr;
-    }
     final (docId, docErr) = McpTool.requireString(arguments, 'document_id');
     if (docErr != null) {
       return docErr;
@@ -511,7 +472,6 @@ class EditDocumentTool extends McpTool {
       return revErr;
     }
 
-    final actor = RebacSubject.agent(agentId!);
     try {
       final detail = await _service.getDetail(
         workspaceId: workspaceId!,
@@ -519,9 +479,7 @@ class EditDocumentTool extends McpTool {
         documentId: docId!,
       );
       if (!detail.capabilities.canEdit) {
-        return CallResult.error(
-          'Missing edit permission on document $docId.',
-        );
+        return CallResult.error('Missing edit permission on document $docId.');
       }
 
       String? nextContent = arguments['content'] as String?;
@@ -591,7 +549,7 @@ class EditDocumentTool extends McpTool {
 }
 
 /// Soft-deletes a document after verifying ReBAC `delete` (`owner`) permission.
-class DeleteDocumentTool extends McpTool {
+class DeleteDocumentTool extends DocumentTool {
   /// Creates a [DeleteDocumentTool].
   DeleteDocumentTool({required this._service});
 
@@ -599,12 +557,6 @@ class DeleteDocumentTool extends McpTool {
 
   @override
   String get name => 'delete_document';
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
-
-  @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
 
   @override
   String get description =>
@@ -615,24 +567,22 @@ class DeleteDocumentTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
       'document_id': {'type': 'string', 'description': 'Document ID.'},
     },
-    'required': ['workspace_id', 'agent_id', 'document_id'],
+    'required': ['workspace_id', 'document_id'],
   };
 
   @override
-  Future<CallResult> run(Map<String, dynamic> arguments) async {
+  Future<CallResult> runAs(
+    RebacSubject actor,
+    Map<String, dynamic> arguments,
+  ) async {
     final (workspaceId, wsErr) = McpTool.requireString(
       arguments,
       'workspace_id',
     );
     if (wsErr != null) {
       return wsErr;
-    }
-    final (agentId, agentErr) = McpTool.requireString(arguments, 'agent_id');
-    if (agentErr != null) {
-      return agentErr;
     }
     final (docId, docErr) = McpTool.requireString(arguments, 'document_id');
     if (docErr != null) {
@@ -642,7 +592,7 @@ class DeleteDocumentTool extends McpTool {
     try {
       await _service.delete(
         workspaceId: workspaceId!,
-        actor: RebacSubject.agent(agentId!),
+        actor: actor,
         documentId: docId!,
       );
       return CallResult.success(jsonEncode({'deleted': true, 'id': docId}));

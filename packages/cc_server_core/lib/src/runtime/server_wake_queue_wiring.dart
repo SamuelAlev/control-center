@@ -1,8 +1,9 @@
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
@@ -11,8 +12,10 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart'
     show WakeStateReasons;
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_host/cc_host.dart'
     show PendingCredentialBlockRegistry, RemoteRunCredentialGate;
 import 'package:cc_infra/cc_infra.dart'
@@ -48,7 +51,6 @@ import 'package:uuid/uuid.dart';
 /// must hear the reaper).
 class ServerRunQueues {
   WakeQueueService? _wakes;
-  AgentRepository? _agents;
   LimitParkService? _limitParks;
   SteeringQueueService? _steering;
   WorkspaceRegistryDao? _workspaces;
@@ -89,7 +91,7 @@ class ServerRunQueues {
   /// services: its lifecycle hooks are late-bound fields on them), and binds
   /// the hooks both queues share: harness starts reach the steering queue
   /// first (it owns the drain callback the wake queue chains), then the wake
-  /// queue; a finished turn's `@mentions` become wakes.
+  /// queue.
   SteeringQueueService wireSteering({
     required DaoMessagingRepository messagingRepository,
     required AgentRunLogRepository runLogRepository,
@@ -142,18 +144,23 @@ class ServerRunQueues {
       steering.handleHarnessStarted(session);
       _wakes?.handleHarnessStarted(session);
     };
-    messagingService.mentionWakes.sink = (wake) => wakeQueue.enqueue(wake);
     return steering;
   }
 
   /// Builds the wake queue. Subscribes to `AgentRunSettled` at once; call
   /// [WakeQueueService.start] after the boot reaper. [runLogs] is also its
-  /// run ledger (`agent_run_logs.wake_ids`).
+  /// run ledger (`agent_run_logs.wake_ids`). [targetRefusal] says why an
+  /// agent of a conversation cannot run now (`RunActorResolver.refusalFor`).
   WakeQueueService buildWakeQueue({
     required WakeRepository wakes,
     required ConversationRepository conversations,
     required DomainEventBus eventBus,
-    required AgentRepository agents,
+    required Future<String?> Function(
+      String workspaceId,
+      String conversationId,
+      RunRole role,
+    )
+    targetRefusal,
     required DaoAgentRunLogRepository runLogs,
     required DaoMessagingRepository messagingRepository,
     required MessagingService messagingService,
@@ -162,8 +169,7 @@ class ServerRunQueues {
     required Future<bool> Function(String workspaceId, String userId) isMember,
     required Future<bool> Function(String workspaceId, String spaceId)
     takenOver,
-    required Future<bool> Function(String workspaceId, String agentId)
-    budgetBlocked,
+    required Future<bool> Function(String workspaceId) budgetBlocked,
   }) {
     // The plain agent dispatch with the wakes' context: the run's turn
     // input is the server's sentence, never stored as a message.
@@ -171,17 +177,17 @@ class ServerRunQueues {
         messagingService.dispatchAgentRun(
           workspaceId: run.workspaceId,
           spaceId: run.spaceId,
-          agentId: run.agentId,
-          prompt: run.prompt,
           conversationId: run.conversationId,
+          runRole: run.runRole,
+          goalId: run.goalId,
+          prompt: run.prompt,
           wakeContext: run.wakeContext,
           requestedByUserId: run.requestedByUserId,
-          mentionChain: run.mentionChain,
-          inReplyToAgentId: run.inReplyToAgentId,
           costCapMicros: run.costCapMicros,
           expectedOutputSchema: run.expectedOutputSchema,
           freshHistory: run.freshHistory,
           readOnly: run.readOnly,
+          parentRunId: run.parentRunId,
         );
     final queue = WakeQueueService(
       wakes: wakes,
@@ -199,13 +205,31 @@ class ServerRunQueues {
               ? conversation!.spaceId
               : null;
         },
-        agent: agents.getById,
+        isChild: (workspaceId, conversationId) async =>
+            (await conversations.getById(
+              workspaceId: workspaceId,
+              conversationId: conversationId,
+            ))?.isChild ??
+            false,
+        targetRefusal: (workspaceId, conversationId, role) async =>
+            spaceArchivedFirst(
+              await targetRefusal(workspaceId, conversationId, role),
+              conversations,
+              messagingRepository,
+              workspaceId,
+              conversationId,
+            ),
         isMember: isMember,
         takenOver: takenOver,
         budgetBlocked: budgetBlocked,
         liveSessions: agentDispatch.sessionsForConversation,
-        hasLiveRun: (workspaceId, conversationId, agentId) =>
-            agentHasLiveRun(runLogs, workspaceId, conversationId, agentId),
+        hasLiveRun: (workspaceId, conversationId, role) => agentHasLiveRun(
+          runLogs,
+          conversations,
+          workspaceId,
+          conversationId,
+          role,
+        ),
         dispatch: (run) {
           final through = dispatchThrough;
           return through == null ? plain(run) : through(run, plain);
@@ -231,10 +255,15 @@ class ServerRunQueues {
                 .then((_) {}),
       ),
     );
-    // A pushed wake's chain extends the live run's mention chain.
-    queue.chainCarried = messagingService.mentionWakes.carryChain;
     _wakes = queue;
-    _agents = agents;
+    queue.stoppedByPerson = (workspaceId, conversationId, role) =>
+        newestRunStoppedByPerson(
+          runLogs,
+          conversations,
+          workspaceId,
+          conversationId,
+          role,
+        );
     // A person's run parked at its provider's usage limit: a held wake and
     // a "Resumes at …" row; the guard of the credential park's wake.
     _limitParks = LimitParkService(
@@ -337,64 +366,122 @@ class ServerRunQueues {
   PersonRemovalService? get personRemovalOrNull => _personRemoval;
   PersonRemovalService? _personRemoval;
 
-  /// Whether [agentId] has a live top-level run in [conversationId] (not a
-  /// subagent's).
+  /// Whether the [role] run of [conversationId] has a live run of its own
+  /// (not a subagent of a run's own lane).
   static Future<bool> agentHasLiveRun(
     AgentRunLogRepository runLogs,
+    ConversationRepository conversations,
     String workspaceId,
     String conversationId,
-    String agentId,
+    RunRole role,
   ) async {
     final active = await runLogs.activeByConversation(
       workspaceId,
       conversationId,
     );
-    return active.any(
-      (run) =>
-          run.agentId == agentId &&
-          run.role != AgentRunRole.sub &&
-          run.parentRunId == null,
-    );
+    if (active.isEmpty) {
+      return false;
+    }
+    final child = await _isChild(conversations, workspaceId, conversationId);
+    return active.any((run) => _ownRun(run, role, child: child));
   }
 
-  /// Asks a space's checker to review a settled run: a `peerMessage` wake
-  /// whose source is that run. The run that settled is the checker's
-  /// subject, so the dedup key is the run: one review per run.
+  /// The wake target's refusal ([refusal], `RunActorResolver.refusalFor`'s)
+  /// with an archived space first: a conversation that is there and open but
+  /// whose space is archived waits for the restore before its wake is
+  /// claimed (`space_archived`, whatever else would refuse it now; the
+  /// restore may change that too).
+  static Future<String?> spaceArchivedFirst(
+    String? refusal,
+    ConversationRepository conversations,
+    MessagingRepository spaces,
+    String workspaceId,
+    String conversationId,
+  ) async {
+    if (refusal == WakeStateReasons.agentDeleted ||
+        refusal == WakeStateReasons.conversationArchived) {
+      return refusal;
+    }
+    final conversation = await conversations.getById(
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+    );
+    final space = conversation == null
+        ? null
+        : await spaces.getSpaceById(workspaceId, conversation.spaceId);
+    return space?.archivedAt != null ? WakeStateReasons.spaceArchived : refusal;
+  }
+
+  /// Whether a person stopped the newest [role] run of the conversation
+  /// ([WakeQueueService.stoppedByPerson]).
+  static Future<bool> newestRunStoppedByPerson(
+    AgentRunLogRepository runLogs,
+    ConversationRepository conversations,
+    String workspaceId,
+    String conversationId,
+    RunRole role,
+  ) async {
+    final child = await _isChild(conversations, workspaceId, conversationId);
+    AgentRunLog? newest;
+    for (final run
+        in await runLogs
+            .watchByConversation(workspaceId, conversationId)
+            .first) {
+      if (_ownRun(run, role, child: child) &&
+          (newest == null || run.startedAt.isAfter(newest.startedAt))) {
+        newest = run;
+      }
+    }
+    return newest?.endReason == RunEndReason.stoppedByUser;
+  }
+
+  /// Whether [run] is a [role] run of its conversation itself. Every run of
+  /// a child conversation's agent is `sub` (its own, and its lane's
+  /// subagents, which live only while it does); in a root conversation a
+  /// `sub` run is a subagent of a run's own lane, not the agent's run.
+  static bool _ownRun(AgentRunLog run, RunRole role, {required bool child}) =>
+      run.runRole == role && (child || run.role != AgentRunRole.sub);
+
+  static Future<bool> _isChild(
+    ConversationRepository conversations,
+    String workspaceId,
+    String conversationId,
+  ) async =>
+      (await conversations.getById(
+        workspaceId: workspaceId,
+        conversationId: conversationId,
+      ))?.isChild ??
+      false;
+
+  /// Asks the conversation's checker to review a settled run of its agent:
+  /// a `peerMessage` wake for the checker ([RunRole.checker]) whose source
+  /// is that run. The run is the checker's subject, so the dedup key
+  /// is the run: one review per run.
   Future<void> wakeChecker({
     required String spaceId,
-    required String? conversationId,
-    required String agentId,
+    required String conversationId,
     required String prompt,
     required String workspaceId,
-    required String sourceAgentId,
     required String sourceRunId,
   }) async {
-    if (conversationId == null) {
-      return;
-    }
     final now = DateTime.now();
-    final source = await _agents?.getById(workspaceId, sourceAgentId);
     await wakeQueue.enqueue(
       Wake(
         id: _uuid.v4(),
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: RunRole.checker,
         reason: WakeReason.peerMessage,
         payload: prompt,
         detail: WakeDetail(
-          sourceAgentId: sourceAgentId,
           sourceRunId: sourceRunId,
           sourceConversationId: conversationId,
-          fields: {
-            WakeFields.via: WakeFields.viaChecker,
-            WakeFields.sourceAgentName: ?source?.name,
-          },
+          fields: const {WakeFields.via: WakeFields.viaChecker},
         ),
-        dedupKey: 'checker:$sourceRunId:$agentId',
+        dedupKey: 'checker:$sourceRunId',
         notBefore: now,
-        chain: [sourceAgentId],
+        chain: [conversationId],
         createdAt: now,
       ),
     );

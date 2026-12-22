@@ -2,29 +2,28 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
-import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/run_control_port.dart';
-import 'package:cc_domain/features/messaging/domain/ports/space_control_port.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/messaging/domain/services/peer_delegation_guards.dart';
-import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_infra/cc_infra.dart' show PeerAskService;
-import 'package:cc_mcp/cc_mcp.dart';
+import 'package:cc_mcp/src/tools/space_run_tools.dart';
 import 'package:test/test.dart';
 
 final _t = DateTime.utc(2026);
 
-AgentRunLog _run(String id, {String? person}) => AgentRunLog(
+AgentRunLog _run(
+  String id, {
+  String? person,
+  RunRole role = RunRole.agent,
+  String? modelId = 'sonnet',
+}) => AgentRunLog(
   id: id,
-  agentId: 'agent-2',
+  runRole: role,
+  adapter: modelId == null ? null : 'claude',
+  modelId: modelId,
   workspaceId: 'ws1',
   conversationId: 'c1',
   spaceId: 's1',
@@ -93,88 +92,9 @@ class _Runs implements RunControlPort {
   }
 }
 
-class _Spaces implements SpaceControlPort {
-  bool mayPost = true;
-
-  @override
-  Future<Conversation> readableConversation({
-    required String workspaceId,
-    required String userId,
-    required String conversationId,
-  }) async => conversationId == 'c1'
-      ? Conversation(
-          id: 'c1',
-          workspaceId: 'ws1',
-          spaceId: 's1',
-          title: 'Cut 1.2',
-          createdAt: _t,
-          updatedAt: _t,
-        )
-      : throw const WorkspaceMismatchException('elsewhere');
-
-  @override
-  Future<Space> readableSpace({
-    required String workspaceId,
-    required String userId,
-    required String spaceId,
-  }) async => Space(id: spaceId, name: 'Release', createdAt: _t, updatedAt: _t);
-
-  @override
-  Future<void> checkSpacePermission({
-    required String workspaceId,
-    required String userId,
-    required String spaceId,
-    required String permission,
-  }) async {
-    if (!mayPost) {
-      throw const WorkspaceMismatchException('You may not post here');
-    }
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _Messaging implements MessagingRepository {
-  final sent = <String>[];
-
-  @override
-  Future<List<SpaceParticipant>> getParticipants(
-    String workspaceId,
-    String spaceId,
-  ) async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #sendMessage) {
-      sent.add('sent');
-    }
-    throw UnimplementedError('${invocation.memberName}');
-  }
-}
-
-class _NoAgents implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _NoTickets implements TicketWorkflowService {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _NoPeers implements PeerAskService {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
 const _alice = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'c-own',
   spaceId: 's-own',
   attested: true,
@@ -183,7 +103,7 @@ const _alice = McpCallScope(
 );
 const _nobody = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   attested: true,
   runLogId: 'r-own',
 );
@@ -231,6 +151,32 @@ void main() {
       expect(jsonEncode(out), isNot(contains('bob')));
     },
   );
+
+  test('list_runs filters by run role and by model', () async {
+    runs.runs['r2'] = _run('r2', role: RunRole.checker, modelId: 'opus');
+    Future<List<Object?>> ids(Map<String, dynamic> filter) async => [
+      for (final run
+          in _json(
+                await _call(ListRunsTool(runs: runs), {
+                  'space_id': 's1',
+                  ...filter,
+                }),
+              )['runs']
+              as List)
+        (run as Map)['run_id'],
+    ];
+    expect(await ids({'run_role': 'agent'}), ['r1']);
+    expect(await ids({'model': 'claude/opus'}), ['r2']);
+    expect(
+      await ids({'run_role': 'checker', 'model': 'claude/sonnet'}),
+      isEmpty,
+    );
+    final bad = await _call(ListRunsTool(runs: runs), {
+      'space_id': 's1',
+      'model': 'opus',
+    });
+    expect(bad.isError, isTrue);
+  });
 
   test('list_runs on an unreadable space reads as a missing one', () async {
     final result = await _call(ListRunsTool(runs: runs), {'space_id': 'x'});
@@ -284,11 +230,11 @@ void main() {
     },
   );
 
-  test('the stop card names the agent and what stopping means', () async {
+  test('the stop card names the run and what stopping means', () async {
     final card = await StopRunTool(
       runs: runs,
     ).describeForApproval({'workspace_id': 'ws1', 'run_id': 'r1'}, _alice);
-    expect(card!.title, 'Stop a run of agent agent-2?');
+    expect(card!.title, 'Stop the agent run on claude/sonnet?');
     expect(card.isDestructive, isTrue);
     expect(
       await StopRunTool(
@@ -296,74 +242,6 @@ void main() {
       ).describeForApproval({'workspace_id': 'ws1', 'run_id': 'nope'}, _alice),
       isNull,
     );
-  });
-
-  group('message_agent_in_space', () {
-    late _Spaces spaces;
-    late _Messaging messaging;
-    late MessageAgentInSpaceTool tool;
-    setUp(() {
-      spaces = _Spaces();
-      messaging = _Messaging();
-      tool = MessageAgentInSpaceTool(
-        spaces: spaces,
-        agents: _NoAgents(),
-        messaging: messaging,
-        rateLimiter: PairRateLimiter(),
-        service: _NoTickets(),
-        peerAsks: _NoPeers(),
-      );
-    });
-
-    Map<String, dynamic> args([Map<String, dynamic> over = const {}]) => {
-      'target_conversation_id': 'c1',
-      'to_agent_id': 'agent-2',
-      'message': 'Please cut the release.',
-      'from_agent_id': 'agent-1',
-      ...over,
-    };
-
-    test('starts a run, spawns work and is not for scripts', () {
-      expect(tool.actionClasses, {
-        ActionClass.runStart,
-        ActionClass.processSpawn,
-      });
-      expect(tool.scriptCallable, isFalse);
-      expect(tool.requiresRunGrant, isTrue);
-    });
-
-    test('a run that acts for nobody is refused', () async {
-      final result = await _call(tool, args(), scope: _nobody);
-      expect(_text(result), ActionGuardService.kRequesterRequiredReason);
-    });
-
-    test('a conversation the person cannot read reads as missing', () async {
-      final result = await _call(
-        tool,
-        args({'target_conversation_id': 'hidden'}),
-      );
-      expect(_text(result), 'No conversation "hidden" in this workspace.');
-    });
-
-    test(
-      'a person who may not post there is refused, nothing posted',
-      () async {
-        spaces.mayPost = false;
-        final result = await _call(tool, args());
-        expect(result.isError, isTrue);
-        expect(messaging.sent, isEmpty);
-      },
-    );
-
-    test('an agent that does not sit in the space is refused', () async {
-      final result = await _call(tool, args());
-      expect(_text(result), contains('does not sit in that space'));
-      expect(messaging.sent, isEmpty);
-    });
-
-    test('an empty message is refused', () async {
-      expect((await _call(tool, args({'message': ' '}))).isError, isTrue);
-    });
   });
 
   // Mode is part of the port's surface the fakes stand in for.

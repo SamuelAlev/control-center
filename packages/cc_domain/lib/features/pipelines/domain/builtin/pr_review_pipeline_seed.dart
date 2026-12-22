@@ -139,10 +139,7 @@ PipelineInput _prTitleInput() => PipelineInput(
   helpText: 'The title of the pull request, as the reviewers will read it.',
 );
 
-PipelineDefinition _prReviewSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _prReviewSeed({required String workspaceId}) {
   const setupId = 'setup';
   const indexBranchId = 'index_branch';
   const prepareContextId = 'prepare_context';
@@ -176,7 +173,7 @@ PipelineDefinition _prReviewSeed({
 
   PipelineStepDefinition reviewer({
     required String stepId,
-    required String agentId,
+    required BuiltInAgent agent,
     required String label,
     required String prompt,
     required double x,
@@ -195,7 +192,7 @@ PipelineDefinition _prReviewSeed({
       bodyKey: BuiltInBodyKeys.promptAgent,
       triggers: [StepTrigger(sourceStepIds: sourceStepIds)],
       config: PipelineNodeConfig(
-        agentId: agentId,
+        agentRefs: [agent.stepId],
         inputKeys: [
           'review_space_id',
           'review_scope_brief',
@@ -299,7 +296,7 @@ PipelineDefinition _prReviewSeed({
     // so a light review is still a review rather than an empty space.
     reviewer(
       stepId: engId,
-      agentId: agentIds.engineer,
+      agent: BuiltInAgent.engineer,
       label: 'Engineer review',
       prompt: '${role('the engineer reviewer')}$reviewEngineerChecks',
       x: 780,
@@ -307,7 +304,7 @@ PipelineDefinition _prReviewSeed({
     ),
     reviewer(
       stepId: qaId,
-      agentId: agentIds.qa,
+      agent: BuiltInAgent.qa,
       label: 'QA review',
       gateKey: 'qa_review_level',
       levels: const ['balanced', 'thorough', null],
@@ -317,7 +314,7 @@ PipelineDefinition _prReviewSeed({
     ),
     reviewer(
       stepId: archId,
-      agentId: agentIds.architect,
+      agent: BuiltInAgent.architect,
       label: 'Architect review',
       gateKey: 'architect_review_level',
       levels: const ['balanced', 'thorough', null],
@@ -329,7 +326,7 @@ PipelineDefinition _prReviewSeed({
     // `prepare_context` when changed paths touch security/performance hotspots.
     reviewer(
       stepId: securityId,
-      agentId: agentIds.architect,
+      agent: BuiltInAgent.security,
       label: 'Security review',
       gateKey: 'security_review_level',
       levels: const ['thorough'],
@@ -340,7 +337,7 @@ PipelineDefinition _prReviewSeed({
     ),
     reviewer(
       stepId: perfId,
-      agentId: agentIds.engineer,
+      agent: BuiltInAgent.performance,
       label: 'Performance review',
       gateKey: 'perf_review_level',
       levels: const ['thorough'],
@@ -373,7 +370,7 @@ PipelineDefinition _prReviewSeed({
     // reviews that agree.
     reviewer(
       stepId: gapId,
-      agentId: agentIds.engineer,
+      agent: BuiltInAgent.engineer,
       label: 'Gap review',
       gateKey: kGapReviewLevelStateKey,
       levels: const [kReviewPassRun],
@@ -414,7 +411,7 @@ PipelineDefinition _prReviewSeed({
         StepTrigger(sourceStepIds: [collectId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         inputKeys: const [
           'open_findings_ledger',
           kReviewFindingRepliesStateKey,
@@ -482,7 +479,7 @@ PipelineDefinition _prReviewSeed({
         StepTrigger(sourceStepIds: [collectDismissedId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.architect,
+        agentRefs: [BuiltInAgent.architect.stepId],
         inputKeys: const [
           kDismissedFindingsLedgerStateKey,
           'review_space_id',
@@ -531,7 +528,7 @@ PipelineDefinition _prReviewSeed({
       ],
       waitForStepIds: const [recheckId],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         inputKeys: const [
           'qa_review_findings',
           'architect_review_findings',

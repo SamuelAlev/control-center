@@ -8,6 +8,7 @@ import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_infra/src/repos/repo_workspace_provisioner.dart';
@@ -62,12 +63,13 @@ void main() {
   String worktreePath() =>
       p.join(root.path, 'spaces', 'sp-1', 'repos', 'shop-ui');
 
-  Future<SpaceWorkspace> provision(String agentSlug) =>
+  Future<SpaceWorkspace> provision(String rootConversationId) =>
       provisioner.ensureSpaceWorkspace(
         SpaceWorkspaceRequest(
           workspaceId: 'ws-1',
           spaceId: 'sp-1',
-          agentSlug: agentSlug,
+          conversationId: rootConversationId,
+          runRole: RunRole.agent,
           repoAllowlist: const {'repo-1'},
         ),
       );
@@ -96,7 +98,7 @@ void main() {
     // fails with `already_exists` and its own cleanup — which exists to clear a
     // half-materialized copy — deletes the directory the FIRST caller just
     // created and registered. The registry then holds a row for a worktree that
-    // is gone, and the agent's overlay symlinks into nothing.
+    // is gone, and the conversation's overlay symlinks into nothing.
     await Future.wait([provision('alice'), provision('bob')]);
 
     expect(isolation.destroyed, isEmpty);
@@ -116,13 +118,13 @@ void main() {
     // press "failed" in a second with no worktree on disk.
     final copy = Completer<void>();
     isolation.holdNext = copy;
-    final stopped = provision('_pr');
+    final stopped = provision('conv-pr');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     provisioner.cancelSpaceProvisioning('ws-1', 'sp-1');
 
     // What the space banner's Retry does before provisioning again.
     provisioner.clearSpaceProvisioningCancellation('ws-1', 'sp-1');
-    final retry = provision('_pr');
+    final retry = provision('conv-pr');
     await Future<void>.delayed(const Duration(milliseconds: 10));
     copy.complete();
 
@@ -165,7 +167,8 @@ void main() {
       SpaceWorkspaceRequest(
         workspaceId: 'ws-1',
         spaceId: 'sp-2',
-        agentSlug: 'alice',
+        conversationId: 'conv-alice',
+        runRole: RunRole.agent,
       ),
     );
 

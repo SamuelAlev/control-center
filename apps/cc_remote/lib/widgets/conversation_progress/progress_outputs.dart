@@ -19,7 +19,7 @@ class ProgressOutputs extends ConsumerStatefulWidget {
 }
 
 class _ProgressOutputsState extends ConsumerState<ProgressOutputs> {
-  String? _openedArtifactId;
+  String? _openedId;
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +64,9 @@ class _ProgressOutputsState extends ConsumerState<ProgressOutputs> {
           ProgressOutputRow(
             scope: scope,
             message: message,
-            openedArtifactId: _openedArtifactId,
-            onToggleArtifact: (id) => setState(
-              () => _openedArtifactId = _openedArtifactId == id ? null : id,
-            ),
+            openedId: _openedId,
+            onToggleOpen: (id) =>
+                setState(() => _openedId = _openedId == id ? null : id),
           ),
         if (recent.value?.hasMore == true)
           Text(

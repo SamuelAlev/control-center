@@ -2,7 +2,7 @@
 title: Penyedia model dan penyesuai
 description: Sambungkan penyedia LLM, tukar antara harness terbina dalam dan Claude Code, putar akaun, serta laraskan konteks alat dan cache prompt.
 slug: ms-MY/manual-pengguna/panduan-cara/penyesuai
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Semua persediaan pelari dan penyedia terletak di **Tetapan → Pelayan → Penyedia model**. Kelayakan adalah global pelayan (dikongsi merentasi ruang kerja), dan pengesanan sentiasa memeriksa **`PATH` hos pelayan**.
@@ -28,7 +28,7 @@ Di bawah **Penyedia & model**, klik baris penyedia untuk menyambung:
 
 Untuk menyekat penyedia bagi satu ruang kerja, matikan suis **benarkan**.
 
-Tetapkan penyesuai dan model bagi setiap ejen di bawah **Tetapan → Ruang kerja → Ejen**. Harga dan tetingkap konteks datang daripada [models.dev](https://models.dev) (model yang tidak tersenarai tetap berjalan dengan harga tidak diketahui). Ejen benih dalam ruang kerja baharu bermula tanpa ditetapkan dan jatuh kembali kepada lalai Anthropic terbina dalam sehingga dikonfigurasikan.
+Pilih model tempat perbualan berjalan dari komposer, dan lalai ruang kerja di bawah **Tetapan → Ruang kerja → Model**; lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/). Harga dan tetingkap konteks datang daripada [models.dev](https://models.dev) (model yang tidak tersenarai tetap berjalan dengan harga tidak diketahui).
 
 ## Putar merentasi berbilang akaun
 
@@ -38,7 +38,7 @@ Tambah log masuk tambahan dengan **Tambah akaun** (di bawah **Akaun Claude Code*
 - **Bergilir:** maju pada setiap penghantaran.
 - **Satu demi satu:** habiskan satu akaun sebelum beralih ke yang seterusnya.
 
-Akaun yang telah habis kuota menunjukkan **kehabisan kuota sehingga** tetapan semula dan dilangkau secara automatik. Gantikan putaran bagi setiap ejen pada tab **Akaun** (**Tetapkan semula ke akaun ruang kerja** memulihkan pewarisan).
+Akaun yang telah habis kuota menunjukkan **kehabisan kuota sehingga** tetapan semula dan dilangkau secara automatik.
 
 ### Akaun Claude Code dan pemadatan
 
@@ -48,24 +48,24 @@ Control Center mencipta direktori konfigurasi terasing bagi setiap akaun Claude 
 Setiap penyesuai **Argumen tambahan** dan **Pemboleh ubah persekitaran** kekal pada peranti anda dan tidak dihantar ke larian pelayan. Letakkan kelayakan dalam **Penyedia model** sebaliknya.
 :::
 
-### Pensintesis kandungan
+### Tugas pendek
 
-Ejen **Pensintesis kandungan** yang disemai menulis tajuk perbualan, balasan `/btw`, dokumen `/handoff`, dan temu bual `/goal`. Berikan model yang kecil dan pantas, sunting persona untuk melaraskan nada dan panjang, atau padamkannya untuk melumpuhkan ciri-ciri tersebut.
+Tajuk perbualan, balasan `/btw` dan `/handoff`, dan temu bual `/goal` berjalan pada **Model untuk tugas pendek** ruang kerja (**Tetapan → Ruang kerja → Model**). Berikan model yang kecil dan pantas; **Automatik** memilih satu daripada pembekal model lalai.
 
 ## Laraskan konteks alat dan caching prompt
 
 Untuk butiran tentang sebab ejen hanya memuatkan sebahagian alat bagi setiap permintaan, lihat [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
 - **Periksa prompt:** klik penunjuk penggunaan konteks dalam pengepala perbualan → **Lihat lagi** (atau jalankan `/context`). Semak **Takrifan alat** / **Alat MCP & dinamik** (set langsung) dan **Alat dimuatkan atas permintaan** (indeks tertunda; kosong apabila `--tool-deferral=off`).
-- **Betulkan pilihan alat yang salah:** buka log larian (**Ejen → Log → Lihat**) dan cari `[harness] loaded N deferred tool(s)`:
+- **Betulkan pilihan alat yang salah:** buka larian pada [halaman Larian](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#cari-larian), kemudian pada **Log mentah** larian itu, dan cari `[harness] loaded N deferred tool(s)`:
   - *Tiada apa dilog & ejen mendakwa alat itu tiada:* masalah prompt — suruh ia mencari alat itu.
   - *Carian dilog, tiada yang dimuatkan:* carian terlepas — tambah kata kunci sinonim yang lebih kaya pada perihalan alat MCP.
   - *Alat yang salah dipilih:* perihalan kelihatan terlalu serupa — gabungkannya atau bezakan dengan jelas.
-- **Pastikan kadar hit cache tinggi:** semak **Pemerhatian → Wawasan → Kadar cache**. Elakkan menukar model atau usaha penaakulan di tengah perbualan, padatkan secara mendalam dan bukan kerap, dan pastikan cap masa tidak berada dalam arahan statik.
+- **Pastikan kadar hit cache tinggi:** semak **Kebolehcerapan → Wawasan → Kadar cache**. Elakkan menukar model atau usaha giliran demi giliran, padatkan secara mendalam dan bukan kerap, dan pastikan cap masa tidak berada dalam arahan statik.
 
 ## Panduan berkaitan
 
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)
 - [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 - [Sambungkan klien dan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
 

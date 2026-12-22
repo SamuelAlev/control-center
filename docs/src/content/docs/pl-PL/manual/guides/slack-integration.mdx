@@ -2,10 +2,10 @@
 title: Slack i mostki czatu
 description: Połącz Slacka bez publicznego adresu URL, powiąż konta członków, dostosuj bota i kieruj agentami lub przygotowuj szkice zgłoszeń z wątków.
 slug: pl-PL/podrecznik/poradniki/integracja-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Połącz obszar roboczy ze **Slackiem**, aby członkowie zespołu mogli wspominać agentów przez `@`, śledzić odpowiedzi w wątkach i przygotowywać zgłoszenia prosto ze Slacka. Mostek łączy się *na zewnątrz* przez Socket Mode, więc serwer nie potrzebuje **publicznego adresu URL, tunelu ani otwartego portu**.
+Połącz obszar roboczy ze **Slackiem**, aby członkowie zespołu mogli wzmiankować bota, uruchamiać agentów, śledzić odpowiedzi w wątkach i przygotowywać zgłoszenia prosto ze Slacka. Mostek łączy się *na zewnątrz* przez Socket Mode, więc serwer nie potrzebuje **publicznego adresu URL, tunelu ani otwartego portu**.
 
 Wymaga roli `owner` lub `admin` w obszarze roboczym oraz uprawnienia do instalowania aplikacji Slack.
 
@@ -69,7 +69,8 @@ To tworzy prywatny **szkic** czekający w **Ustawienia → Ty → Profil → Szk
 <summary>Rozwiązywanie problemów</summary>
 
 - **`Connection error`:** sprawdź `invalid_auth` / `token_revoked` (wklej tokeny ponownie) albo `missing_scope` (dodaj zakres, zainstaluj ponownie w Slacku, połącz ponownie).
-- **Bot ignoruje wzmianki:** sprawdź, czy wykonano `/invite @bot`, konto jest połączone, rola to `member` lub wyższa (nie `viewer`/`guest`) i czy obszar roboczy ma co najmniej jednego agenta.
+- **Bot ignoruje wzmianki:** sprawdź, czy wykonano `/invite @bot`, konto jest połączone, a rola to `member` lub wyższa (nie `viewer` ani `guest`).
+- **Bot odpowiada „Uruchomienie nie mogło się rozpocząć”:** rozmowa nie ma modelu, na którym mogłaby działać. Twoja wiadomość zostaje w przestrzeni; ustaw domyślny model w **Ustawienia → Obszar roboczy → Modele** albo wybierz model dla rozmowy, a potem wyślij ponownie.
 - **Całe odpowiedzi zamiast strumieniowania:** strumieniowy interfejs API Slacka wymaga funkcji Agents & AI Apps w płatnym planie. Wiadomości dłuższe niż 40 000 znaków są skracane do 39 000 z linkiem do pełnej transkrypcji.
 
 </details>

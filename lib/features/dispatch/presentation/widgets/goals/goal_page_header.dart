@@ -10,10 +10,11 @@ import 'package:control_center/features/dispatch/presentation/widgets/work_secti
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/goal_card_actions.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,11 +38,19 @@ class GoalPageHeader extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final goal = view.goal;
     final ws = goal.workspaceId;
-    final agent =
-        ref.watch(
-          workAgentNameProvider((workspaceId: ws, agentId: goal.agentId)),
-        ) ??
-        l10n.workAgentUnknown;
+    // The goal runs on its conversation's model.
+    final model = runSettingsLine(
+      ref
+          .watch(
+            conversationRunSettingsProvider((
+              workspaceId: ws,
+              spaceId: goal.spaceId,
+              conversationId: goal.conversationId,
+            )),
+          )
+          .effective,
+      ref.watch(runModelOptionsProvider(ws)).asData?.value,
+    );
     final where = ref.watch(
       workConversationLabelProvider((
         workspaceId: ws,
@@ -81,7 +90,7 @@ class GoalPageHeader extends ConsumerWidget {
           runSpacing: AppSpacing.xxs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l10n.goalPursuedBy(agent), style: caption),
+            if (model != null) Text(l10n.goalPursuedBy(model), style: caption),
             if (where != null)
               CcTappable(
                 onPressed: () => context.go(

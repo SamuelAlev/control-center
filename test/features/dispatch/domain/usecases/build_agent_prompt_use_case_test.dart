@@ -1,219 +1,143 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
 import 'package:test/test.dart';
 
-Agent _testAgent({
-  String name = 'TestBot',
-  String? persona,
-  String? systemPrompt,
-  AgentRole? role,
-}) {
-  return Agent(
-    id: 'agent-1',
-    name: name,
-    title: 'Test Agent',
-    agentMdPath: '/tmp/agents/test.md',
-    workspaceId: 'ws-1',
-    skills: AgentSkills(['coding', 'review']),
-    persona: persona,
-    systemPrompt: systemPrompt,
-    role: role,
-    createdAt: DateTime(2025, 1, 1),
-  );
-}
+RunActor _actor({String? instructions}) => RunActor(
+  workspaceId: 'ws-1',
+  conversationId: 'conv-1',
+  settings: RunSettings(adapterId: 'cc-harness', modelId: 'model-a'),
+  instructions: instructions,
+);
 
 void main() {
-  late BuildAgentPromptUseCase useCase;
+  const useCase = BuildAgentPromptUseCase();
 
-  setUp(() {
-    useCase = const BuildAgentPromptUseCase();
-  });
-
-  // ---- execute with null agent -------------------------------------------
+  String run(
+    String prompt, {
+    String? instructions,
+    List<PromptSkill> skills = const [],
+    Mode mode = Mode.chat,
+    String? memoryContext,
+    String? conversationContext,
+  }) => useCase.execute(
+    hasRepl: false,
+    prompt: prompt,
+    actor: _actor(instructions: instructions),
+    skills: skills,
+    mode: mode,
+    memoryContext: memoryContext,
+    conversationContext: conversationContext,
+  );
 
   group('execute', () {
-    test(
-      'returns raw prompt when agent is null',
-      timeout: const Timeout.factor(2),
-      () {
-        final result = useCase.execute(hasRepl: false, prompt: 'Hello world', agent: null);
-        expect(result, 'Hello world');
-      },
-    );
+    test('wraps the prompt in the context and ends with it', () {
+      final result = run('Do this', instructions: 'You are helpful.');
+      expect(result, startsWith('<context>'));
+      expect(result, endsWith('Do this'));
+      expect(
+        result.indexOf('Do this') > result.indexOf('You are helpful.'),
+        isTrue,
+      );
+    });
 
-    test(
-      'returns non-empty result when agent is provided',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final result = useCase.execute(hasRepl: false, prompt: 'Do something', agent: agent);
-        expect(result, isNotEmpty);
-        // The prompt should be incorporated into the built result
-        expect(result.contains('Do something'), isTrue);
-      },
-    );
+    test('names the run scope: workspace and conversation', () {
+      final result = run('test');
+      expect(result, contains('## Run scope'));
+      expect(result, contains('- workspace_id: ws-1'));
+      expect(result, contains('- conversation_id: conv-1'));
+      expect(result, isNot(contains('- handle:')));
+    });
 
-    test(
-      'includes agent identity in result',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent(name: 'CoderBot');
-        final result = useCase.execute(hasRepl: false, prompt: 'test', agent: agent);
-        expect(result.contains('CoderBot'), isTrue);
-      },
-    );
+    test('includes the run instructions when set', () {
+      final result = run('test', instructions: 'Always respond in JSON');
+      expect(result, contains('## Instructions'));
+      expect(result, contains('Always respond in JSON'));
+    });
 
-    test(
-      'includes persona when provided',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent(persona: 'You are a senior engineer');
-        final result = useCase.execute(hasRepl: false, prompt: 'test', agent: agent);
-        expect(result.contains('senior engineer'), isTrue);
-      },
-    );
+    test('has no instructions section when they are empty or absent', () {
+      expect(run('Task', instructions: ''), isNot(contains('## Instructions')));
+      expect(
+        run('Task', instructions: '   '),
+        isNot(contains('## Instructions')),
+      );
+      expect(run('Task'), isNot(contains('## Instructions')));
+    });
 
-    test(
-      'includes systemPrompt when provided',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent(systemPrompt: 'Always respond in JSON');
-        final result = useCase.execute(hasRepl: false, prompt: 'test', agent: agent);
-        expect(result.contains('Always respond in JSON'), isTrue);
-      },
-    );
+    test('keeps multiline instructions and prompts intact', () {
+      final result = run('Line 1\nLine 2\nLine 3', instructions: 'A\nB');
+      expect(result, contains('Line 1\nLine 2\nLine 3'));
+      expect(result, contains('A\nB'));
+    });
 
-    test(
-      'works with different conversation modes',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final chatResult = useCase.execute(
-          hasRepl: false,
-          prompt: 'test',
-          agent: agent,
-          mode: Mode.chat,
-        );
-        final planResult = useCase.execute(
-          hasRepl: false,
-          prompt: 'test',
-          agent: agent,
-          mode: Mode.plan,
-        );
-        // Both should produce non-empty results
-        expect(chatResult, isNotEmpty);
-        expect(planResult, isNotEmpty);
-        // Plan mode should include plan-specific content
-        expect(planResult.length, isNot(equals(chatResult.length)));
-      },
-    );
+    test('lists the offered skills, and nothing when none is offered', () {
+      final result = run(
+        'Build app',
+        skills: const [
+          PromptSkill(ref: 'dart', summary: 'Dart conventions'),
+          PromptSkill(ref: 'repo:r1:flutter'),
+        ],
+      );
+      expect(result, contains('## Skills'));
+      expect(result, contains('- `dart`: Dart conventions'));
+      expect(result, contains('- `repo:r1:flutter`'));
+      expect(run('Build app'), isNot(contains('## Skills')));
+    });
 
-    test(
-      'includes memory context when provided',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final result = useCase.execute(
-          hasRepl: false,
-          prompt: 'test',
-          agent: agent,
-          memoryContext: 'Previous conversation summary here',
-        );
-        expect(result.contains('Previous conversation summary here'), isTrue);
-      },
-    );
+    test('carries the memory instructions for every run, before its own '
+        'instructions', () {
+      final result = run('Test', instructions: 'You are a coder.');
+      expect(result, contains('### Memory Management'));
+      expect(result, contains('propose_fact'));
+      expect(result, contains('search_memory'));
+      expect(
+        result.indexOf('### Memory Management') <
+            result.indexOf('You are a coder.'),
+        isTrue,
+      );
+    });
 
-    test(
-      'includes conversation context when provided',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final result = useCase.execute(
-          hasRepl: false,
-          prompt: 'test',
-          agent: agent,
-          conversationContext: 'Recent messages context',
-        );
-        expect(result.contains('Recent messages context'), isTrue);
-      },
-    );
+    test('includes the memory and conversation context when given', () {
+      final result = run(
+        'test',
+        memoryContext: 'Previous conversation summary here',
+        conversationContext: 'Recent messages context',
+      );
+      expect(result, contains('Previous conversation summary here'));
+      expect(result, contains('Recent messages context'));
+    });
 
-    test(
-      'result without optional fields still contains prompt',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final result = useCase.execute(hasRepl: false, prompt: 'What is 2+2?', agent: agent);
-        expect(result.contains('What is 2+2?'), isTrue);
-      },
-    );
+    test('plan mode adds its own contract', () {
+      final chat = run('test');
+      final plan = run('test', mode: Mode.plan);
+      expect(plan, contains('## Mode'));
+      expect(plan.length, isNot(chat.length));
+    });
+
+    test('the same input builds the same prompt', () {
+      expect(run('P', instructions: 'Test'), run('P', instructions: 'Test'));
+    });
   });
-
-  // ---- buildPersistentBrief -----------------------------------------------
 
   group('buildPersistentBrief', () {
-    test(
-      'returns non-empty string for valid agent',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final brief = useCase.buildPersistentBrief(agent: agent);
-        expect(brief, isNotEmpty);
-      },
-    );
-
-    test('includes agent name', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent(name: 'ReviewerBot');
-      final brief = useCase.buildPersistentBrief(agent: agent);
-      expect(brief.contains('ReviewerBot'), isTrue);
+    test('holds the run scope and instructions, never a prompt wrapper', () {
+      final brief = useCase.buildPersistentBrief(
+        actor: _actor(instructions: 'Focus on security issues'),
+      );
+      expect(brief, contains('- conversation_id: conv-1'));
+      expect(brief, contains('Focus on security issues'));
+      expect(brief, isNot(contains('<context>')));
     });
 
-    test('includes persona', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent(persona: 'You are a meticulous code reviewer');
-      final brief = useCase.buildPersistentBrief(agent: agent);
-      expect(brief.contains('meticulous code reviewer'), isTrue);
+    test('changes with the conversation mode', () {
+      final chat = useCase.buildPersistentBrief(actor: _actor());
+      final plan = useCase.buildPersistentBrief(
+        actor: _actor(),
+        mode: Mode.plan,
+      );
+      expect(chat, isNotEmpty);
+      expect(plan, isNot(chat));
     });
-
-    test('includes system prompt', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent(systemPrompt: 'Focus on security issues');
-      final brief = useCase.buildPersistentBrief(agent: agent);
-      expect(brief.contains('Focus on security issues'), isTrue);
-    });
-
-    test(
-      'changes with different conversation modes',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final chatBrief = useCase.buildPersistentBrief(
-          agent: agent,
-          mode: Mode.chat,
-        );
-        final planBrief = useCase.buildPersistentBrief(
-          agent: agent,
-          mode: Mode.plan,
-        );
-        expect(chatBrief, isNotEmpty);
-        expect(planBrief, isNotEmpty);
-      },
-    );
-  });
-
-  // ---- Consistency checks -------------------------------------------------
-
-  group('consistency', () {
-    test(
-      'execute with agent produces result that contains prompt text',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        const prompt = 'Analyze this codebase for security vulnerabilities';
-        final result = useCase.execute(hasRepl: false, prompt: prompt, agent: agent);
-        expect(result.contains(prompt), isTrue);
-      },
-    );
   });
 }

@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,8 +23,6 @@ void main() {
       expect(fact.content, 'We use Flutter for frontend');
       expect(fact.confidence, 1.0);
       expect(fact.supersededBy, isNull);
-      expect(fact.authoredByAgentId, isNull);
-      expect(fact.authoredByRole, isNull);
       expect(fact.isSuperseded, isFalse);
     });
 
@@ -127,8 +124,6 @@ void main() {
         domain: 'test',
         topic: 'test',
         content: 'content',
-        authoredByAgentId: 'a-1',
-        authoredByRole: AgentRole.ceo,
         createdAt: now,
         updatedAt: now,
       );
@@ -138,8 +133,6 @@ void main() {
         domain: 'test',
         topic: 'test',
         content: 'content',
-        authoredByAgentId: 'a-1',
-        authoredByRole: AgentRole.ceo,
         createdAt: now,
         updatedAt: now,
       );

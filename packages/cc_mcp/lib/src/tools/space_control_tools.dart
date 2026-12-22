@@ -48,6 +48,9 @@ Map<String, dynamic> _conversationJson(Conversation conversation) => {
   'mode': conversation.mode.name,
   'archived': conversation.isArchived,
   'is_thread': conversation.isThread,
+  // A child conversation names the conversation whose agent spawned it.
+  if (conversation.parentConversationId != null)
+    'parent_conversation_id': conversation.parentConversationId,
   'created_at': conversation.createdAt.toUtc().toIso8601String(),
   'updated_at': conversation.updatedAt.toUtc().toIso8601String(),
 };
@@ -75,14 +78,14 @@ class GetSpaceTool extends ControlPlaneTool {
 
   @override
   String get description =>
-      'Reads one space: its name, the agents and people in it, the '
+      'Reads one space: its name, the people in it, the '
       'repositories it checks out and its conversations with their mode. '
       'Use list_spaces for the ids and get_messages to read a conversation.';
 
   @override
   String get resultNote =>
-      'JSON {space: {id, name, archived, created_at}, participants: [{id, '
-      'type}], repo_ids (null means every workspace repository), '
+      'JSON {space: {id, name, archived, created_at}, participants: '
+      '[{user_id, role}], repo_ids (null means every workspace repository), '
       'conversations: [{id, title, mode, archived, is_thread, created_at, '
       'updated_at}]}.';
 
@@ -119,6 +122,7 @@ class GetSpaceTool extends ControlPlaneTool {
           workspaceId: call.workspaceId,
           userId: person,
           spaceId: spaceId,
+          rootsOnly: false,
         );
       } on AppException {
         // Not there and not theirs to read answer alike.
@@ -147,8 +151,7 @@ class GetSpaceTool extends ControlPlaneTool {
       jsonEncode({
         'space': _spaceJson(space),
         'participants': [
-          for (final p in participants)
-            {'id': p.principalId, 'type': p.participantType.wireName},
+          for (final p in participants) {'user_id': p.userId, 'role': p.role},
         ],
         'repo_ids': await _messaging.spaceRepoSelection(
           call.workspaceId,
@@ -175,13 +178,11 @@ class CreateSpaceTool extends ControlPlaneTool {
 
   @override
   String get description =>
-      'Creates a space for the person this run acts for, who joins it. Seats '
-      'the agents you name (they must be agents that person may run) and '
+      'Creates a space for the person this run acts for, who joins it. It '
       'checks out the repositories you name: omit repo_ids for every '
       'workspace repository, pass [] for none. A private space is that '
       "person's alone until shared with share_space. The person is asked to "
-      'approve. To start work in it afterwards use create_conversation and '
-      'message_agent_in_space.';
+      'approve. Add a conversation to it with create_conversation.';
 
   @override
   String get resultNote =>
@@ -194,11 +195,6 @@ class CreateSpaceTool extends ControlPlaneTool {
     'properties': {
       'workspace_id': ControlPlaneTool.workspaceProperty,
       'name': {'type': 'string', 'description': 'The name of the space.'},
-      'agent_ids': {
-        'type': 'array',
-        'items': {'type': 'string'},
-        'description': 'Agents to seat in the space (see list_agents).',
-      },
       'repo_ids': {
         'type': 'array',
         'items': {'type': 'string'},
@@ -225,7 +221,6 @@ class CreateSpaceTool extends ControlPlaneTool {
     if (name is! String || name.trim().isEmpty) {
       return null;
     }
-    final agents = _stringList(arguments['agent_ids']) ?? const [];
     final repos = _stringList(arguments['repo_ids']);
     final private = arguments['private'] == true;
     return ApprovalPayload(
@@ -234,10 +229,6 @@ class CreateSpaceTool extends ControlPlaneTool {
         private
             ? 'A private space, yours alone until you share it.'
             : 'Open to every member of the workspace.',
-        if (agents.isEmpty)
-          'No agents are seated in it.'
-        else
-          '${agents.length} agent${agents.length == 1 ? ' is' : 's are'} seated in it.',
         repos == null
             ? 'It checks out every repository of the workspace.'
             : repos.isEmpty
@@ -263,7 +254,6 @@ class CreateSpaceTool extends ControlPlaneTool {
       workspaceId: call.workspaceId,
       userId: call.person!,
       name: name,
-      agentIds: _stringList(call.arguments['agent_ids']) ?? const [],
       mode: mode,
       isPrivate: call.arguments['private'] == true,
       repoIds: _stringList(call.arguments['repo_ids']),
@@ -272,8 +262,7 @@ class CreateSpaceTool extends ControlPlaneTool {
   }
 }
 
-/// Renames a space, archives or restores it, changes its repositories and
-/// seats or unseats agents.
+/// Renames a space, archives or restores it and changes its repositories.
 class UpdateSpaceTool extends ControlPlaneTool {
   /// Creates an [UpdateSpaceTool].
   UpdateSpaceTool({required this._spaces});
@@ -289,17 +278,18 @@ class UpdateSpaceTool extends ControlPlaneTool {
   @override
   String get description =>
       'Changes a space the person this run acts for can post in: rename it, '
-      'archive or restore it (archiving hides it and destroys nothing), set '
+      'archive or restore it (archiving hides it, stops every run in its '
+      'conversations, this one too, and destroys nothing), set '
       'which repositories it checks out (repo_ids: [] for none, null for '
-      'all), and seat or unseat agents. Pass only what should change. The '
+      'all). Pass only what should change. The '
       'person is asked to approve. Folders are organize_space_folders; who '
       'can open the space is share_space; deleting is delete_space.';
 
   @override
   String get resultNote =>
       'JSON {space_id, applied: [names of the changes made]}. Changes apply '
-      'in the order name, archived, repo_ids, add_agent_ids, '
-      'remove_agent_ids and stop at the first one refused.';
+      'in the order name, archived, repo_ids and stop at the first one '
+      'refused.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -319,16 +309,6 @@ class UpdateSpaceTool extends ControlPlaneTool {
             'The repositories to check out: [] for none, null for every '
             'workspace repository. Worktrees of dropped repositories are '
             'released (uncommitted work is rescued, not deleted).',
-      },
-      'add_agent_ids': {
-        'type': 'array',
-        'items': {'type': 'string'},
-        'description': 'Agents to seat (the person must be able to run them).',
-      },
-      'remove_agent_ids': {
-        'type': 'array',
-        'items': {'type': 'string'},
-        'description': 'Agents to unseat.',
       },
     },
     'required': ['workspace_id', 'space_id'],
@@ -356,12 +336,10 @@ class UpdateSpaceTool extends ControlPlaneTool {
       return null;
     }
     final name = arguments['name'];
-    final added = _stringList(arguments['add_agent_ids']) ?? const [];
-    final removed = _stringList(arguments['remove_agent_ids']) ?? const [];
     final changes = [
       if (name is String && name.trim().isNotEmpty)
         'rename it to "${name.trim()}"',
-      if (arguments['archived'] == true) 'archive it',
+      if (arguments['archived'] == true) 'archive it and stop its runs',
       if (arguments['archived'] == false) 'restore it from the archive',
       if (arguments.containsKey('repo_ids'))
         switch (_stringList(arguments['repo_ids'])) {
@@ -371,10 +349,6 @@ class UpdateSpaceTool extends ControlPlaneTool {
             'check out ${repos.length} '
                 'repositor${repos.length == 1 ? 'y' : 'ies'}',
         },
-      if (added.isNotEmpty)
-        'seat ${added.length} agent${added.length == 1 ? '' : 's'}',
-      if (removed.isNotEmpty)
-        'unseat ${removed.length} agent${removed.length == 1 ? '' : 's'}',
     ];
     if (changes.isEmpty) {
       return null;
@@ -440,33 +414,12 @@ class UpdateSpaceTool extends ControlPlaneTool {
         );
         applied.add('repo_ids');
       }
-      for (final agentId
-          in _stringList(args['add_agent_ids']) ?? const <String>[]) {
-        await _spaces.addAgent(
-          workspaceId: ws,
-          userId: person,
-          spaceId: spaceId,
-          agentId: agentId,
-        );
-        applied.add('add_agent:$agentId');
-      }
-      for (final agentId
-          in _stringList(args['remove_agent_ids']) ?? const <String>[]) {
-        await _spaces.removeParticipant(
-          workspaceId: ws,
-          userId: person,
-          spaceId: spaceId,
-          principalId: agentId,
-        );
-        applied.add('remove_agent:$agentId');
-      }
     } on AppException catch (error) {
       return CallResult.error(jsonEncode(result(refused: error.message)));
     }
     if (applied.isEmpty) {
       return CallResult.error(
-        'Nothing to change: pass name, archived, repo_ids, add_agent_ids or '
-        'remove_agent_ids.',
+        'Nothing to change: pass name, archived or repo_ids.',
       );
     }
     return CallResult.success(jsonEncode(result()));
@@ -616,8 +569,9 @@ class ShareSpaceTool extends ControlPlaneTool {
 
   @override
   String get description =>
-      'Gives a person, an agent or a team a role on a space, or takes one '
-      'away, as the person this run acts for, who must be allowed to share '
+      'Gives a person (subject_type user, subject_id their user id) a role '
+      'on a space, or takes one away, as the person this run acts for, who '
+      'must be allowed to share '
       'the space. Roles: viewer (read), editor (read and post), owner '
       '(also share and delete). The person is asked to approve.';
 
@@ -632,7 +586,7 @@ class ShareSpaceTool extends ControlPlaneTool {
       'space_id': _spaceIdProperty,
       'subject_type': {
         'type': 'string',
-        'enum': ['user', 'agent', 'team'],
+        'enum': ['user'],
         'description': 'What gets the role.',
       },
       'subject_id': {'type': 'string', 'description': 'Its id.'},
@@ -698,7 +652,7 @@ class ShareSpaceTool extends ControlPlaneTool {
     );
   }
 
-  static const _subjectTypes = {'user', 'agent', 'team'};
+  static const _subjectTypes = {'user'};
   static const _roles = {'viewer', 'editor', 'owner'};
   static final _plainId = RegExp(r'^[A-Za-z0-9_.:@-]{1,120}$');
 
@@ -763,9 +717,10 @@ class CreateConversationTool extends ControlPlaneTool {
   @override
   String get description =>
       'Creates a conversation in a space the person this run acts for can '
-      'read, with a title and a mode. It starts empty and starts no run: to '
-      'put an agent to work in it, call message_agent_in_space with the '
-      'returned id. The person is asked to approve.';
+      'read, with a title and a mode. It starts empty and starts no run: its '
+      'main agent first runs when a person writes there or a schedule '
+      '(save_schedule with target_conversation_id) wakes it. The person is '
+      'asked to approve.';
 
   @override
   String get resultNote =>
@@ -810,7 +765,7 @@ class CreateConversationTool extends ControlPlaneTool {
         detail:
             'A new conversation titled "${title.trim()}" in '
             '${_modeOf(arguments['mode'])?.name ?? Mode.chat.name} mode. '
-            'Nothing runs in it until an agent is messaged there.',
+            'Nothing runs in it until someone writes there.',
       );
     } on AppException {
       return null;
@@ -846,6 +801,8 @@ class CreateConversationTool extends ControlPlaneTool {
       userId: call.person!,
       spaceId: spaceId,
       title: title,
+      // A model picks no model: the workspace default runs it.
+      runSettings: null,
       mode: mode,
     );
     return CallResult.success(
@@ -871,8 +828,10 @@ class UpdateConversationTool extends ControlPlaneTool {
   String get description =>
       'Changes a conversation in a space the person this run acts for can '
       'read: rename it, set the mode its runs work under, archive or reopen '
-      'it. Archiving closes a conversation and keeps its messages; a '
-      'conversation is never deleted. Pass only what should change. The '
+      'it. Archiving closes a conversation with its child conversations, '
+      'stops their runs (this one too, when it is in that tree) and keeps '
+      'their messages; a conversation is never deleted. Pass only what '
+      'should change. The '
       'person is asked to approve.';
 
   @override
@@ -925,7 +884,7 @@ class UpdateConversationTool extends ControlPlaneTool {
         if (title is String && title.trim().isNotEmpty)
           'rename it to "${title.trim()}"',
         if (mode != null) 'set its mode to ${mode.name}',
-        if (arguments['archived'] == true) 'archive it',
+        if (arguments['archived'] == true) 'archive it and stop its runs',
         if (arguments['archived'] == false) 'reopen it',
       ];
       return changes.isEmpty

@@ -1,31 +1,29 @@
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The agents that confirmed a finding, one badge each, by name. A confirmer
-/// is stored as an agent id, which means nothing to a reader; an agent that
-/// no longer exists reads as an unknown agent rather than as its id.
-class ReviewFindingConfirmers extends ConsumerWidget {
+/// The reviewers that confirmed a finding, one badge each. A confirmer is
+/// stored as an agent principal id (`<conversationId>/<handle>`), which means
+/// nothing to a reader, and every reviewer is its own review conversation's
+/// `main`, so the badges number the confirming reviewers instead.
+class ReviewFindingConfirmers extends StatelessWidget {
   /// Creates a [ReviewFindingConfirmers].
-  const ReviewFindingConfirmers({super.key, required this.agentIds});
+  const ReviewFindingConfirmers({super.key, required this.confirmedBy});
 
-  /// Ids of the confirming agents.
-  final List<String> agentIds;
+  /// Principal ids of the confirming reviewers.
+  final List<String> confirmedBy;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
       children: [
-        for (final id in agentIds)
+        for (var i = 0; i < confirmedBy.length; i++)
           CcBadge(
-            label:
-                ref.watch(agentDetailProvider(id)).value?.name ??
-                l10n.teamUnknownAgent,
+            key: ValueKey('confirmer-${confirmedBy[i]}'),
+            label: l10n.reviewConfirmerLabel(i + 1),
             variant: CcBadgeVariant.brand,
           ),
       ],

@@ -1,5 +1,7 @@
+import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_issue_tab.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticket_start_with_ai.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -11,8 +13,9 @@ import 'package:go_router/go_router.dart';
 
 /// The detail side panel for the selected ticket. Tickets are dumb
 /// issue-tracking artifacts now, so the panel renders the single Issue
-/// view (editable title/description + properties). Agent work lives in
-/// conversations; the Activity / Changes / Terminal tabs were removed.
+/// view (editable title/description + properties). AI work on a ticket
+/// lives in a conversation: the header starts one ("Start with AI") or opens
+/// the one already started.
 class TicketDetailPanel extends ConsumerWidget {
   /// Creates a [TicketDetailPanel].
   const TicketDetailPanel({
@@ -54,6 +57,7 @@ class TicketDetailPanel extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Header(
+                ticket: ticket,
                 onClose: () {
                   ref.read(selectedTicketIdProvider.notifier).select(null);
                   context.go(ticketsRoute(workspaceId));
@@ -70,8 +74,9 @@ class TicketDetailPanel extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onClose});
+  const _Header({required this.ticket, required this.onClose});
 
+  final Ticket ticket;
   final VoidCallback onClose;
 
   @override
@@ -93,6 +98,8 @@ class _Header extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          TicketStartWithAiButton(ticket: ticket),
+          const SizedBox(width: AppSpacing.xs),
           CcTooltip(
             message: l10n.close,
             child: CcTappable(

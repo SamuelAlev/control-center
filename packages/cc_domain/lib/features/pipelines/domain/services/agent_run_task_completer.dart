@@ -8,8 +8,10 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 
 /// Fallback safety net for pipeline-dispatched runs: when an agent finishes a
 /// run without calling `submit_output`, this harvests a best-effort output onto
@@ -46,12 +48,12 @@ class AgentRunTaskCompleter {
   final AgentRunOutputPort _outputs;
   final MessagingRepository _messaging;
 
-  /// Newest agent message text, without loading the conversation. Null keeps
+  /// Newest message text of the conversation's agent (a checker's turn not
+  /// included), without loading the conversation. Null keeps
   /// [MessagingRepository.getMessages], which tests use.
   final Future<String?> Function({
     required String workspaceId,
     required String conversationId,
-    required String agentId,
   })?
   _latestAgentContent;
 
@@ -120,7 +122,6 @@ class AgentRunTaskCompleter {
         run.workspaceId ?? workspaceId,
         run.spaceId,
         run.conversationId ?? conversationId,
-        run.agentId,
       );
       // A run that said NOTHING has no output to harvest, and inventing one is
       // how a failed run reached the canvas as a green node. An agent that
@@ -153,8 +154,9 @@ class AgentRunTaskCompleter {
     }
   }
 
-  /// Returns the most recent agent-authored message content for [agentId] in
-  /// [conversationId] of [workspaceId], or null if nothing matched.
+  /// Returns the most recent message content the agent of [conversationId]
+  /// wrote there (a checker's turn not included), or null if nothing
+  /// matched.
   ///
   /// [spaceId] is only what the read would mint a standing conversation for,
   /// and naming [conversationId] means it never does — so a run whose space
@@ -163,15 +165,10 @@ class AgentRunTaskCompleter {
     String workspaceId,
     String? spaceId,
     String conversationId,
-    String agentId,
   ) async {
     final load = _latestAgentContent;
     if (load != null) {
-      return load(
-        workspaceId: workspaceId,
-        conversationId: conversationId,
-        agentId: agentId,
-      );
+      return load(workspaceId: workspaceId, conversationId: conversationId);
     }
     final messages = await _messaging.getMessages(
       workspaceId,
@@ -180,10 +177,8 @@ class AgentRunTaskCompleter {
     );
     Message? best;
     for (final m in messages) {
-      if (m.senderId != agentId) {
-        continue;
-      }
-      if (m.senderType != SenderType.agent) {
+      if (m.senderType != SenderType.agent ||
+          AgentTurnRetryPolicy.roleOf(m) != RunRole.agent) {
         continue;
       }
       // What the agent said, not a row one of its tools posted in its name

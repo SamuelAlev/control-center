@@ -654,14 +654,6 @@
   "@reassign": {
     "description": "Button reassigning an already-assigned ticket."
   },
-  "noAgents": "No agents",
-  "@noAgents": {
-    "description": "Agent chooser empty-state title."
-  },
-  "noAgentsDescription": "Assign an agent from this workspace.",
-  "@noAgentsDescription": {
-    "description": "Agent chooser empty-state description."
-  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Ticket status: open."
@@ -1094,7 +1086,6 @@
   "mobileQueueChanged": "The queue changed, or this run cannot accept live steering. Refresh and try again.",
   "mobileActivity": "Activity",
   "mobilePermissions": "Permissions and audit",
-  "mobilePlans": "Plans",
   "mobileGoals": "Supervised goals",
   "mobileCredentials": "Connections and credentials",
   "mobileWorkspaceUnavailable": "This workspace is unavailable or you no longer have access.",
@@ -1172,7 +1163,6 @@
   "mobileTicketProviderLocal": "Control Center",
   "mobileTicketUnassigned": "Unassigned",
   "mobileTicketAssignedFilter": "Assigned",
-  "mobileTicketAgentsLoadFailed": "Couldn't load agents",
   "mobileTicketSearch": "Search tickets",
   "mobileTicketSearchHint": "Title, key, description, label or assignee",
   "mobileTicketClearSearch": "Clear ticket search",
@@ -1191,10 +1181,7 @@
   "permissionScopeDescription": "Inspect how each action is decided at this scope. Workspace rules can be inherited by agents and spaces.",
   "permissionScope": "Policy scope",
   "permissionWorkspaceScope": "Workspace",
-  "permissionAgentScope": "Agent",
   "permissionSpaceScope": "Space",
-  "permissionAgentContext": "Agent acting in this space",
-  "permissionNoAgentContext": "No agent selected",
   "permissionTargetsFailed": "Couldn't load scope targets",
   "permissionNoTargets": "No targets are available at this scope.",
   "permissionRoleFailed": "Couldn't confirm your workspace role",
@@ -1219,7 +1206,6 @@
   "permissionEnclosureControl": "Control enclosure",
   "permissionChangeFailed": "Couldn't change the rule",
   "permissionEffectiveDescription": "Effective for this scope without action arguments. Conditional grants below apply only to matching requests; the server makes the final decision.",
-  "permissionSpaceAgentNote": "No agent selected. Agent-specific rules are omitted until you choose one above.",
   "permissionScopedGrants": "Rules at this scope",
   "permissionModePreset": "Mode preset",
   "permissionBuiltInDefault": "Built-in default",
@@ -1362,37 +1348,11 @@
   },
   "permissionAuditEmpty": "No authorization decisions recorded yet.",
   "permissionAuditFailed": "Couldn't load authorization history",
-  "mobilePlansLoadFailed": "Could not load plans",
-  "mobilePlansEmpty": "No plans yet",
-  "mobilePlansEmptyDescription": "Plans submitted by agents will appear here for review.",
-  "mobilePlanTitle": "Plan",
   "mobilePlanMissing": "This plan is no longer available in this workspace.",
-  "mobilePlanStepCount": "{count} steps",
-  "@mobilePlanStepCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mobilePlanDraft": "Draft",
   "mobilePlanProposed": "Awaiting review",
   "mobilePlanApproved": "Approved",
   "mobilePlanRejected": "Rejected",
   "mobilePlanSuperseded": "Superseded",
-  "mobilePlanExecuting": "Executing",
-  "mobilePlanSynthesizing": "Synthesizing",
-  "mobilePlanCompleted": "Completed",
-  "mobilePlanFailed": "Failed",
-  "mobilePlanCancelled": "Cancelled",
-  "mobilePlanRevision": "Revision {revision}",
-  "@mobilePlanRevision": {
-    "placeholders": {
-      "revision": {
-        "type": "String"
-      }
-    }
-  },
   "mobilePlanSteps": "Steps",
   "mobilePlanNoSteps": "No steps were submitted for this plan.",
   "mobilePlanAssumptions": "Clarifications",
@@ -1404,86 +1364,20 @@
       }
     }
   },
-  "mobilePlanStepCost": "Estimated up to {cost}",
-  "@mobilePlanStepCost": {
-    "placeholders": {
-      "cost": {
-        "type": "String"
-      }
-    }
-  },
-  "mobilePlanSelect": "Select",
-  "mobilePlanSelected": "Selected",
-  "mobilePlanEstimate": "Estimate cost",
-  "mobilePlanEstimateRequired": "Estimate the plan before approving execution.",
-  "mobilePlanEstimatedCost": "Estimated cost: {low}–{high}",
-  "@mobilePlanEstimatedCost": {
-    "placeholders": {
-      "low": {
-        "type": "String"
-      },
-      "high": {
-        "type": "String"
-      }
-    }
-  },
-  "mobilePlanCostUnknown": "not available",
-  "mobilePlanNoHardCap": "no hard cap",
-  "mobilePlanExceedsBudget": "The estimate exceeds the configured budget. Review before approving.",
-  "mobilePlanPartialEstimate": "This estimate covers the entire plan; selected steps may cost less.",
-  "mobilePlanConfirmAll": "Start the entire plan?",
-  "mobilePlanConfirmSelected": "Start selected steps?",
-  "mobilePlanExecutionConfirmation": "Approving starts execution and can incur charges. Estimated high cost: {cost}. Budget cap: {cap}.",
-  "@mobilePlanExecutionConfirmation": {
-    "placeholders": {
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "mobilePlanApproveAll": "Approve all and run",
-  "mobilePlanApproveSelected": "Approve selected and run",
-  "mobilePlanWiden": "Approve additional steps",
-  "mobilePlanWidenConfirm": "Release {count} more steps to execute? They can incur charges. Existing execution cost cap: {cap}.",
-  "@mobilePlanWidenConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "mobilePlanChanged": "The plan changed during review. Reopen the latest revision and estimate it again.",
   "mobilePlanReject": "Reject plan",
   "mobilePlanRejectConfirm": "Reject this plan? It will not execute.",
-  "mobilePlanStop": "Stop execution",
-  "mobilePlanStopConfirm": "Stop this plan's execution? Work already completed will not be undone.",
-  "mobilePlanRunId": "Execution run: {runId}",
-  "@mobilePlanRunId": {
-    "placeholders": {
-      "runId": {
-        "type": "String"
-      }
-    }
+  "mobilePlanApproveAndRun": "Approve and run",
+  "@mobilePlanApproveAndRun": {
+    "description": "Button on a plan card: approves the plan and starts the work"
   },
-  "mobilePlanExecutionPending": "Approval accepted. Waiting for the execution record…",
-  "mobilePlanProgress": "{completed} of {total} execution steps completed",
-  "@mobilePlanProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
+  "mobilePlanApproveConfirmTitle": "Approve this plan?",
+  "@mobilePlanApproveConfirmTitle": {
+    "description": "Title of the confirmation before approving a plan on the phone"
   },
-  "mobilePlanOpenConversation": "Open conversation",
+  "mobilePlanApproveConfirm": "The conversation's agent starts carrying it out now. The run can incur charges.",
+  "@mobilePlanApproveConfirm": {
+    "description": "Body of the confirmation before approving a plan on the phone"
+  },
   "mobileGoalsTitle": "Supervised goals",
   "mobileGoalsLoadFailed": "Could not load supervised goals",
   "mobileGoalsEmpty": "No supervised goals yet",
@@ -1532,16 +1426,6 @@
   "mobileGoalCreate": "Start supervised goal",
   "mobileGoalChooseSpace": "Run in space",
   "mobileGoalNoSpaces": "Create a space before starting a goal.",
-  "mobileGoalChooseAgent": "Run with agent",
-  "mobileGoalNoAgents": "Add an active agent before starting a goal.",
-  "mobileGoalSelectedAgent": "{name} selected",
-  "@mobileGoalSelectedAgent": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "mobileGoalObjectiveHint": "What outcome should the agent pursue?",
   "mobileGoalBudgetUsd": "Cost cap (USD)",
   "mobileGoalCreateInvalid": "Choose a space and agent, enter an objective and set a positive cost cap in USD.",
@@ -1613,7 +1497,6 @@
   "mobileSpacesNew": "New space",
   "mobileSpacesManage": "Manage space",
   "mobileSpacesName": "Space name",
-  "mobileSpacesAgents": "Agents",
   "mobileSpacesMembers": "People",
   "mobileSpacesRepos": "Repositories",
   "mobileSpacesAllRepos": "All linked repositories",
@@ -1621,10 +1504,38 @@
   "mobileSpacesBaseBranch": "Base branch (optional)",
   "mobileSpacesDefaultBranch": "Default branch",
   "mobileSpacesMode": "Mode",
-  "mobileSpacesModeChat": "Chat",
-  "mobileSpacesModeReview": "Review (read-only)",
-  "mobileSpacesModePlan": "Plan (read-only)",
-  "mobileSpacesModeOrchestrate": "Orchestrate",
+  "modeAgent": "Agent",
+  "@modeAgent": {
+    "description": "Name of the Agent conversation mode (a noun): the agent works on the task itself. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
+  "modeReview": "Review",
+  "@modeReview": {
+    "description": "Name of the Review conversation mode (a noun): the agent reviews and reports. Shown wherever a conversation's mode is named"
+  },
+  "modePlan": "Plan",
+  "@modePlan": {
+    "description": "Name of the Plan conversation mode (a noun): the agent reads and proposes a plan. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
+  "modeOrchestrate": "Orchestrate",
+  "@modeOrchestrate": {
+    "description": "Name of the Orchestrate conversation mode (a noun naming the mode, not a command): the agent splits work into child conversations. Shown in the composer's mode selector and wherever a conversation's mode is named"
+  },
+  "modeAgentDescription": "Works on the task itself: reads, edits files and runs commands.",
+  "@modeAgentDescription": {
+    "description": "What the Agent mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modePlanDescription": "Reads and proposes a plan for you to approve. Changes nothing until you do.",
+  "@modePlanDescription": {
+    "description": "What the Plan mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modeReviewDescription": "Reviews the work and reports findings. Changes nothing.",
+  "@modeReviewDescription": {
+    "description": "What the Review mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
+  "modeOrchestrateDescription": "Delegates the work to child conversations and supervises them. It cannot edit files or run commands itself.",
+  "@modeOrchestrateDescription": {
+    "description": "What the Orchestrate mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone"
+  },
   "mobileSpacesAutonomy": "Autonomy override",
   "mobileSpacesAutonomyInherited": "Inherited",
   "mobileSpacesAutonomyPropose": "Propose only",
@@ -1642,7 +1553,6 @@
   "mobileSpacesUnread": "Unread agent reply",
   "mobileSpacesNeedsInput": "Needs your input",
   "mobileSpacesRunning": "Agent running",
-  "mobileSpacesNoAgents": "No agents in this workspace",
   "mobileSpacesNoMembers": "No other workspace members",
   "mobileSpacesRepoError": "Couldn't load repositories",
   "mobileSpacesRetry": "Retry",
@@ -1769,7 +1679,6 @@
     }
   },
   "progressContext": "Context and limits",
-  "progressNoAgent": "No agent to inspect",
   "progressContextReading": "{used} / {window} tokens",
   "@progressContextReading": {
     "placeholders": {
@@ -1788,14 +1697,6 @@
   "@progressContextPercent": {
     "placeholders": {
       "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "progressMonthlyBudget": "Configured monthly agent limit: {amount}",
-  "@progressMonthlyBudget": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -1825,7 +1726,10 @@
   "progressContextTools": "Tool definitions",
   "progressContextMcp": "MCP tools",
   "progressContextDeferred": "Deferred tools",
-  "progressContextSubagents": "Subagents",
+  "progressContextSubagents": "Child conversations",
+  "@progressContextSubagents": {
+    "description": "Context breakdown category (a noun) in the Progress screen: the rules for starting child conversations and the list of this conversation's children"
+  },
   "progressContextRunner": "External runner",
   "progressContextMemory": "Memory",
   "progressContextHistory": "Conversation history",
@@ -1872,6 +1776,10 @@
     }
   },
   "progressOpenPlan": "Open plan",
+  "progressHidePlan": "Hide plan",
+  "@progressHidePlan": {
+    "description": "Button (a verb phrase) on the plan card in the Progress screen: folds the plan's steps away"
+  },
   "progressOpenDiff": "Review changed files: {label}",
   "@progressOpenDiff": {
     "placeholders": {
@@ -1974,11 +1882,11 @@
   "credentialsStopWatching": "Stop watching",
   "transcriptClaudeSignInExpiredTitle": "Claude Code sign-in expired",
   "@transcriptClaudeSignInExpiredTitle": {"description": "Title of the notice in a turn that failed because its Claude Code account stopped authenticating"},
-  "transcriptClaudeSignInExpiredBody": "The run stopped because its account no longer authenticates. Sign in again, then retry the turn.",
+  "transcriptClaudeSignInExpiredBody": "The run stopped because no Claude Code account is signed in, or its sign-in no longer works. Sign in under Settings → Server → Model providers, then retry the turn.",
   "@transcriptClaudeSignInExpiredBody": {"description": "Body of the notice in a turn that failed because its Claude Code account stopped authenticating"},
   "transcriptSignInExpiredTitle": "Provider sign-in expired",
   "@transcriptSignInExpiredTitle": {"description": "Title of the notice in a turn that failed because its model provider credential stopped working"},
-  "transcriptSignInExpiredBody": "The run stopped because its provider credential no longer works. Reconnect it in Settings → Providers, then retry the turn.",
+  "transcriptSignInExpiredBody": "The run stopped because its provider credential no longer works. Reconnect it in Settings → Server → Model providers, then retry the turn.",
   "@transcriptSignInExpiredBody": {"description": "Body of the notice in a turn that failed because its model provider credential stopped working"},
   "permissionHostExecution": "Run commands on the host",
   "@permissionHostExecution": {"description": "Permission class: running commands on the host outside any sandbox, at an agent's request"},
@@ -2524,17 +2432,17 @@
   "@wakeKindAttempts": {
     "description": "Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A \"wake\" is something that will start or continue an agent's work later"
   },
-  "wakeKindAgentDeleted": "The agent no longer exists.",
+  "wakeKindAgentDeleted": "The conversation no longer exists.",
   "@wakeKindAgentDeleted": {
     "description": "Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A \"wake\" is something that will start or continue an agent's work later"
   },
-  "wakeKindAgentNotDispatchable": "The agent is retired.",
+  "wakeKindAgentNotDispatchable": "The child conversation was closed.",
   "@wakeKindAgentNotDispatchable": {
     "description": "Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A \"wake\" is something that will start or continue an agent's work later"
   },
-  "wakeKindAgentPaused": "The agent is paused.",
-  "@wakeKindAgentPaused": {
-    "description": "Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A \"wake\" is something that will start or continue an agent's work later"
+  "wakeKindConversationArchived": "The conversation is archived.",
+  "@wakeKindConversationArchived": {
+    "description": "Why a wake was skipped (state reason conversation_archived), shown under the wake in a conversation's progress view: the conversation, with its whole tree, was archived, so nothing runs in it until a person reopens it"
   },
   "wakeKindPersonRemoved": "The person it acts for left the workspace.",
   "@wakeKindPersonRemoved": {
@@ -2648,7 +2556,7 @@
   "@wakeRefusalSettled": {
     "description": "Shown when the server refused delivering, resuming or cancelling a wake"
   },
-  "goalRefusalAlreadyActive": "This agent already has an active goal.",
+  "goalRefusalAlreadyActive": "This conversation already has an active goal.",
   "@goalRefusalAlreadyActive": {
     "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
   },
@@ -2680,18 +2588,6 @@
   "@goalRefusalContractInvalid": {
     "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
   },
-  "goalRefusalCheckerUnknown": "No agent has that name.",
-  "@goalRefusalCheckerUnknown": {
-    "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
-  },
-  "goalRefusalCheckerAmbiguous": "More than one agent has that name.",
-  "@goalRefusalCheckerAmbiguous": {
-    "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
-  },
-  "goalRefusalCheckerIsGoalAgent": "The checker must be another agent than the one doing the work.",
-  "@goalRefusalCheckerIsGoalAgent": {
-    "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
-  },
   "goalRefusalCommandInvalid": "This goal can't be read:",
   "@goalRefusalCommandInvalid": {
     "description": "Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)"
@@ -2716,7 +2612,7 @@
   "@wakeRuleRefusalExpiryRequired": {
     "description": "Shown when the server refused creating or changing a schedule (a prompt an agent runs again and again)"
   },
-  "wakeRuleRefusalLimitReached": "This conversation or agent already has as many schedules as it may.",
+  "wakeRuleRefusalLimitReached": "This conversation already has as many schedules as it may.",
   "@wakeRuleRefusalLimitReached": {
     "description": "Shown when the server refused creating or changing a schedule (a prompt an agent runs again and again)"
   },
@@ -3058,10 +2954,6 @@
       }
     }
   },
-  "goalVerifiedBySelf": "Verified by itself (no separate checker)",
-  "@goalVerifiedBySelf": {
-    "description": "The goal's own agent reviewed its claim"
-  },
   "goalClosedByPerson": "Closed by a person without a passing check",
   "@goalClosedByPerson": {
     "description": "A person approved completion without a passing verification"
@@ -3302,15 +3194,6 @@
   "@scheduleStatusEnded": {
     "description": "Status of a schedule that ended for good"
   },
-  "scheduleWakes": "Wakes {agent}",
-  "@scheduleWakes": {
-    "description": "Which agent a schedule wakes. {agent} is the agent's name",
-    "placeholders": {
-      "agent": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleNext": "Next run {time}",
   "@scheduleNext": {
     "description": "When a schedule runs next. {time} is a short date and clock time",
@@ -3514,39 +3397,45 @@
   "@wakeOriginImprovementReview": {
     "description": "Label naming what raised a waiting wake"
   },
-  "wakeOriginReplyFrom": "Reply from {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Reply from the parent conversation} other{Reply from {agent}}}",
   "@wakeOriginReplyFrom": {
-    "description": "Label: a wake raised by another agent's reply. {agent} is that agent's name",
+    "description": "Origin chip on a waiting wake and a work feed row: an agent answered a question. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "wakeOriginMessageFrom": "Message from {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Message from the parent conversation} other{Message from {agent}}}",
   "@wakeOriginMessageFrom": {
-    "description": "Label: a wake raised by another agent's message. {agent} is that agent's name",
+    "description": "Origin chip on a waiting wake and a work feed row: another conversation's agent sent a message. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "wakeOriginWorkFinishedBy": "Finished work from {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Finished work from the parent conversation} other{Finished work from {agent}}}",
   "@wakeOriginWorkFinishedBy": {
-    "description": "Label: a wake raised by another agent finishing work. {agent} is that agent's name",
+    "description": "Origin chip on a waiting wake and a work feed row: a child conversation finished its work. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named",
     "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
-      }
-    }
-  },
-  "wakeFor": "For {agent}",
-  "@wakeFor": {
-    "description": "Which agent a waiting wake will wake. {agent} is the agent's name",
-    "placeholders": {
-      "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -3793,10 +3682,6 @@
   "@improvementRefusalQueued": {
     "description": "Why a /refine command was refused: a review is already queued"
   },
-  "improvementRefusalAgentNotFound": "That agent is not an agent of this workspace.",
-  "@improvementRefusalAgentNotFound": {
-    "description": "Why a /refine command was refused: the named agent is not in this workspace"
-  },
   "steeringRefusalHeldByLimit": "Messages held at a usage limit can't be sent by hand. They wait for the paused run to resume.",
   "@steeringRefusalHeldByLimit": {
     "description": "Why sending held messages was refused: they are held by a usage-limit pause, not by a stop"
@@ -3845,61 +3730,95 @@
   "@heldSteeringOtherTitle": {
     "description": "Heading over held messages that neither a stop nor a usage-limit pause holds"
   },
-  "workRowWoke": "{count, plural, =1{Woke {agent}} other{Woke {agent} for {count} waiting items}}",
+  "workRowWoke": "{count, plural, =1{{who, select, checker{Woke the checker} unnamed{Woke this conversation's agent} other{Woke {agent}}}} other{{who, select, checker{Woke the checker for {count} waiting items} unnamed{Woke this conversation's agent for {count} waiting items} other{Woke {agent} for {count} waiting items}}}}",
   "@workRowWoke": {
-    "description": "Conversation row: an agent was woken to run. {agent} is the agent name; {count} is how many wakes the run delivered",
+    "description": "Conversation row in the work feed: the wake queue started a run. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named; count is how many waiting items the run took",
     "placeholders": {
       "count": {
         "type": "int",
         "format": "decimalPattern"
       },
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workRowWakeMissed": "A wake for {agent} was missed while the server was down.",
+  "workRowWakeMissed": "{who, select, checker{A wake for the checker was missed while the server was down.} unnamed{A wake for this conversation's agent was missed while the server was down.} other{A wake for {agent} was missed while the server was down.}}",
   "@workRowWakeMissed": {
-    "description": "Conversation row: a scheduled wake was missed while the server was down. {agent} is the agent name",
+    "description": "Conversation row in the work feed: a scheduled wake was missed. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workRowWakeSkipped": "A wake for {agent} was not delivered.",
+  "workRowWakeSkipped": "{who, select, checker{A wake for the checker was not delivered.} unnamed{A wake for this conversation's agent was not delivered.} other{A wake for {agent} was not delivered.}}",
   "@workRowWakeSkipped": {
-    "description": "Conversation row: a wake was skipped; the reason follows. {agent} is the agent name",
+    "description": "Conversation row in the work feed: a wake was skipped; the reason follows. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workRowScheduleCreated": "Schedule set for {agent}.",
+  "wakeForChecker": "For the checker",
+  "@wakeForChecker": {
+    "description": "Line on a waiting wake card in the Progress screen: the wake will start a check of the conversation's work"
+  },
+  "workRowScheduleCreated": "{who, select, unnamed{Schedule set for this conversation's agent.} other{Schedule set for {agent}.}}",
   "@workRowScheduleCreated": {
-    "description": "Conversation row: a schedule was created. {agent} is the agent name",
+    "description": "Conversation row in the work feed: a schedule, loop or watch was created. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workRowScheduleEnded": "{agent}'s schedule ended.",
+  "workRowScheduleEnded": "{who, select, unnamed{The schedule for this conversation's agent ended.} other{The schedule for {agent} ended.}}",
   "@workRowScheduleEnded": {
-    "description": "Conversation row: a schedule ended; the reason follows. {agent} is the agent name",
+    "description": "Conversation row in the work feed: a schedule ended; the reason follows. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
-  "workRowNoteFromAgent": "Schedule note from {agent}:",
+  "workRowNoteFromAgent": "{who, select, unnamed{This conversation's agent left this note for itself, in its own words:} other{{agent} left this note for itself, in its own words:}}",
   "@workRowNoteFromAgent": {
-    "description": "Conversation row heading over the note an agent left on its schedule. {agent} is the agent name",
+    "description": "Conversation row in the work feed: a schedule fired and shows the note its agent wrote; the note follows as a quotation. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
+      "who": {
+        "type": "String",
+        "example": "named"
+      },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -3977,15 +3896,121 @@
   "@steeringRefusalNeedsWrite": {
     "description": "Why queuing or sending a steering message was refused: the viewer lacks write access and the live run acts for another person"
   },
-  "workRowSchedulePaused": "{name} paused the schedule for {agent}.",
+  "refusalPlanAlreadyDecided": "This plan was already approved, rejected or replaced.",
+  "@refusalPlanAlreadyDecided": {
+    "description": "Refusal (data.kind plan_already_decided): approving or rejecting a plan someone already decided"
+  },
+  "refusalConversationNotChild": "Only a child conversation can be stopped or closed this way.",
+  "@refusalConversationNotChild": {
+    "description": "Refusal (data.kind conversation_not_child): stopping or closing a conversation that is not a child conversation"
+  },
+  "refusalAgentChildClosed": "That child conversation is closed and takes no more messages.",
+  "@refusalAgentChildClosed": {
+    "description": "Refusal (data.kind agent_child_closed): writing to a child conversation that was closed"
+  },
+  "refusalConversationChildTarget": "A child conversation cannot be used here. Pick the conversation it belongs to.",
+  "@refusalConversationChildTarget": {
+    "description": "Refusal (data.kind conversation_child_target): a child conversation picked as a schedule, wake rule, goal, ticket or chat-bridge target"
+  },
+  "refusalConversationChildMode": "A child conversation's mode cannot be changed.",
+  "@refusalConversationChildMode": {
+    "description": "Refusal (data.kind conversation_child_mode): changing a child conversation's mode, or typing /plan in it"
+  },
+  "refusalConversationChildArchive": "A child conversation is archived with the conversation it belongs to. Close it instead.",
+  "@refusalConversationChildArchive": {
+    "description": "Refusal (data.kind conversation_child_archive): archiving a child conversation on its own"
+  },
+  "refusalConversationChildFork": "A child conversation cannot be forked. Fork its main conversation instead.",
+  "@refusalConversationChildFork": {
+    "description": "Refusal (data.kind conversation_child_fork): forking a child conversation"
+  },
+  "refusalAgentTurnCeiling": "This conversation and its child conversations have sent as many messages as one turn allows. Try again after the main conversation's next turn starts.",
+  "@refusalAgentTurnCeiling": {
+    "description": "Refusal (data.kind agent_turn_ceiling): the conversations of one tree reached the per-turn message ceiling"
+  },
+  "refusalAgentBusBusy": "This conversation and its child conversations are busy. Try again in a moment.",
+  "@refusalAgentBusBusy": {
+    "description": "Refusal (data.kind agent_bus_busy): the tree's message bus stayed busy too long; trying again works"
+  },
+  "refusalAgentRosterFull": "This conversation has as many child conversations as it can hold. Close one first.",
+  "@refusalAgentRosterFull": {
+    "description": "Refusal (data.kind agent_roster_full): the conversation tree already has as many open child conversations as it may; closing one frees a place"
+  },
+  "refusalAgentTitleTaken": "Another child conversation here already has that title.",
+  "@refusalAgentTitleTaken": {
+    "description": "Refusal (data.kind agent_title_taken): a child conversation title already used in this conversation tree"
+  },
+  "refusalAgentTitleInvalid": "A child conversation's title must be 1 to 80 characters and cannot be parent, all or you.",
+  "@refusalAgentTitleInvalid": {
+    "description": "Refusal (data.kind agent_title_invalid) and rename dialog validation: a child conversation title that is empty, too long, or one of the reserved addresses parent, all and you (kept in English: they are the words agents address each other by)"
+  },
+  "refusalRunSettingsUnavailable": "This workspace cannot run that model anymore. Choose another model and try again.",
+  "@refusalRunSettingsUnavailable": {
+    "description": "Refusal (data.kind run_settings_unavailable): the chosen model or lane is not one the workspace can run"
+  },
+  "refusalRunSettingsDefaultUnavailable": "The workspace default model cannot run on this server. Choose a model for this conversation, or change the default in Settings → Workspace → Models on the desktop or web app.",
+  "@refusalRunSettingsDefaultUnavailable": {
+    "description": "Refusal (data.kind run_settings_unavailable, data.source workspace_default): the conversation has no model of its own and the workspace default names a model or lane this server cannot run (for example Claude Code is not installed on it)"
+  },
+  "refusalGoalCheckerUnavailable": "This workspace cannot run that checker model. Choose another checker.",
+  "@refusalGoalCheckerUnavailable": {
+    "description": "Refusal (data.kind goal_checker_unavailable): a goal checker the workspace cannot run"
+  },
+  "refusalApprovalAuthorityRequired": "Only the person this agent works for, or a workspace admin, can answer this request.",
+  "@refusalApprovalAuthorityRequired": {
+    "description": "Refusal (data.kind approval_authority_required): answering an approval someone else must answer"
+  },
+  "refusalPersonAnswersEveryTime": "This kind of action always asks. A rule cannot allow it.",
+  "@refusalPersonAnswersEveryTime": {
+    "description": "Refusal (data.kind person_answers_every_time): storing an allow rule for an action class a person answers every time"
+  },
+  "refusalStorageBusy": "The server's database is busy right now. Try again in a moment.",
+  "@refusalStorageBusy": {
+    "description": "A request the server refused because its database stayed locked by other work; retrying shortly works"
+  },
+  "refusalStorageFull": "The server is out of disk space, so nothing can be saved. The server owner has to free some up.",
+  "@refusalStorageFull": {
+    "description": "A request the server refused because its disk is full"
+  },
+  "refusalStorageDamaged": "This workspace's data is damaged. The server owner has to restore it from a backup.",
+  "@refusalStorageDamaged": {
+    "description": "A request that hit damage in the workspace's database file on the server"
+  },
+  "refusalStorageReadOnly": "This workspace is read-only until the server owner restores it from a backup, so changes can't be saved.",
+  "@refusalStorageReadOnly": {
+    "description": "A change refused because the workspace's database failed an integrity check; it serves reads until the server owner restores it"
+  },
+  "refusalStorageNewerSchema": "This data was written by a newer version of the server. Update the server, then try again.",
+  "@refusalStorageNewerSchema": {
+    "description": "A request for data the server cannot open because a newer server version wrote it"
+  },
+  "refusalStorageForeignFile": "The server found a database file it didn't write. The server owner has to check the server's data folder.",
+  "@refusalStorageForeignFile": {
+    "description": "A request the server refused because a database file on its disk is not one it wrote"
+  },
+  "refusalWorkspaceDeleted": "This workspace was deleted.",
+  "@refusalWorkspaceDeleted": {
+    "description": "A request that named a workspace which was deleted"
+  },
+  "refusalIdempotencyInProgress": "This request is still being processed. Wait for it to finish, then check the result.",
+  "@refusalIdempotencyInProgress": {
+    "description": "The same request was sent again while the first one is still running on the server"
+  },
+  "workRowSchedulePaused": "{who, select, unnamed{{name} paused the schedule for this conversation's agent.} other{{name} paused the schedule for {agent}.}}",
   "@workRowSchedulePaused": {
-    "description": "Conversation row: a person paused a schedule. {name} is that person; {agent} is the agent the schedule wakes",
+    "description": "Conversation row in the work feed: someone other than its person paused a schedule. name is who paused it; who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "String",
+        "example": "Grace"
+      },
+      "who": {
+        "type": "String",
+        "example": "named"
       },
       "agent": {
-        "type": "String"
+        "type": "String",
+        "example": "Release prep"
       }
     }
   },
@@ -3996,5 +4021,284 @@
   "notifDigestRequest": "Waits for your answer",
   "@notifDigestRequest": {
     "description": "Label of a digest entry: an agent asked a question or for approval and waits for an answer"
+  },
+  "mobileTicketAssigneesLoadFailed": "Couldn't load the workspace's people",
+  "@mobileTicketAssigneesLoadFailed": {
+    "description": "Tickets: the list of people a ticket can be assigned to failed to load"
+  },
+  "mobileTicketNoAssignees": "No one in this workspace to assign",
+  "@mobileTicketNoAssignees": {
+    "description": "Ticket assignee chooser: the workspace has no members to pick"
+  },
+  "mobileTicketUnassign": "Unassign",
+  "@mobileTicketUnassign": {
+    "description": "Ticket assignee chooser: clears the ticket's assignee"
+  },
+  "ticketStartWithAi": "Start with AI",
+  "@ticketStartWithAi": {
+    "description": "Ticket detail: opens a conversation in the ticket's space that works on the ticket"
+  },
+  "ticketOpenAiConversation": "Open AI conversation",
+  "@ticketOpenAiConversation": {
+    "description": "Ticket detail: opens the conversation already working on the ticket"
+  },
+  "ticketStartNoModel": "No model to start with. Set a workspace default model on the desktop app first.",
+  "@ticketStartNoModel": {
+    "description": "Start with AI refused: the workspace has no default model"
+  },
+  "ticketStartClosed": "This ticket is closed.",
+  "@ticketStartClosed": {
+    "description": "Start with AI refused: the ticket is closed"
+  },
+  "ticketStartNoSpace": "This ticket has no space to work in.",
+  "@ticketStartNoSpace": {
+    "description": "Start with AI refused: the ticket belongs to no space"
+  },
+  "ticketStartAlreadyStarted": "A conversation is already working on this ticket.",
+  "@ticketStartAlreadyStarted": {
+    "description": "Start with AI refused: a conversation already works on the ticket"
+  },
+  "runSettingsTitle": "Model",
+  "@runSettingsTitle": {
+    "description": "Title of the sheet that picks the model and effort a conversation runs on"
+  },
+  "runSettingsModelsFailed": "Couldn't load models",
+  "@runSettingsModelsFailed": {
+    "description": "Model sheet: the list of models failed to load"
+  },
+  "runSettingsNoModels": "No models are available. Connect a provider on the desktop app.",
+  "@runSettingsNoModels": {
+    "description": "Model sheet: no provider offers a model"
+  },
+  "runSettingsEffort": "Effort",
+  "@runSettingsEffort": {
+    "description": "Model sheet: heading above the picked model's effort levels"
+  },
+  "runSettingsEffortDefault": "Default",
+  "@runSettingsEffortDefault": {
+    "description": "Model sheet: effort choice that leaves the model's own default"
+  },
+  "runSettingsWorkspaceDefault": "Use workspace default",
+  "@runSettingsWorkspaceDefault": {
+    "description": "Model sheet: row that clears the conversation's own model so the workspace default applies"
+  },
+  "runSettingsNoWorkspaceDefault": "No workspace default is set",
+  "@runSettingsNoWorkspaceDefault": {
+    "description": "Model sheet: detail under the workspace default row when the workspace has none"
+  },
+  "runSettingsPickModel": "Pick a model",
+  "@runSettingsPickModel": {
+    "description": "Composer model chip when nothing is set: no conversation model, no earlier pick, no workspace default"
+  },
+  "runSettingsProviderSignIn": "Sign in to a provider",
+  "@runSettingsProviderSignIn": {
+    "description": "Composer model chip for the server owner while no model can run in the workspace (the server lists none)"
+  },
+  "runSettingsProviderMissing": "No model available",
+  "@runSettingsProviderMissing": {
+    "description": "Composer model chip for someone other than the server owner while no model can run in the workspace (the server lists none)"
+  },
+  "composerProviderNoticeOwner": "No model can run in this workspace yet. Sign in to a model provider in Settings → Server → Model providers on the desktop or web app to chat with an agent.",
+  "@composerProviderNoticeOwner": {
+    "description": "Notice above the composer, shown to the server owner while the server lists no model for this workspace. The phone has no providers page, so it names the desktop and web settings page"
+  },
+  "composerProviderNoticeMember": "No model can run in this workspace yet. Ask the server owner to sign in to a model provider so you can chat with an agent.",
+  "@composerProviderNoticeMember": {
+    "description": "Notice above the composer, shown to anyone other than the server owner while the server lists no model for this workspace; only the server owner may connect a provider"
+  },
+  "composerModelsUnknownNotice": "The list of models this workspace can run could not be read. You can still send a message.",
+  "@composerModelsUnknownNotice": {
+    "description": "Notice above the composer while the server's model list could not be read (or every provider's list failed), so it is unknown whether a model can run; sending is not blocked. Shown with a button that reads the list again"
+  },
+  "runSettingsModelsUnreadable": "The model providers could not be read just now, so no model can be listed. Try again.",
+  "@runSettingsModelsUnreadable": {
+    "description": "Model sheet: shown under \"Couldn't load models\" when the list is empty only because the server could not read the providers' model lists (not because none is connected); a Retry button follows"
+  },
+  "runSettingsLanesUnread": "Could not read the models of {lanes}.",
+  "@runSettingsLanesUnread": {
+    "description": "Model sheet: a quiet line under the list while the model lists of some providers or CLI lanes could not be read just now (for example Claude Code's model check failed), so the list shows only what could be read; a Retry button follows that reads them again",
+    "placeholders": {
+      "lanes": {
+        "type": "String",
+        "example": "Claude Code"
+      }
+    }
+  },
+  "runSettingsChipSemantics": "Model: {model}. Change model",
+  "@runSettingsChipSemantics": {
+    "description": "Screen reader label of the composer model chip. {model} is the model and effort, e.g. 'Claude Sonnet 4.5 · High'",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "runSettingsDefaultMarker": "default",
+  "@runSettingsDefaultMarker": {
+    "description": "Composer model chip: marks that the shown model is the workspace default"
+  },
+  "agentAssistant": "Assistant",
+  "@agentAssistant": {
+    "description": "Label of an agent's message that records no model name"
+  },
+  "agentMessageKindQuestion": "Question",
+  "@agentMessageKindQuestion": {
+    "description": "Agent message row: the message asks a question and waits for an answer"
+  },
+  "agentMessageKindAnswer": "Answer",
+  "@agentMessageKindAnswer": {
+    "description": "Agent message row: the message answers a question"
+  },
+  "agentMessageKindProgress": "Progress",
+  "@agentMessageKindProgress": {
+    "description": "Agent message row: the message is a progress note"
+  },
+  "agentMessageKindReport": "Report",
+  "@agentMessageKindReport": {
+    "description": "Label (a noun) on an agent message row: the final answer a child conversation's agent sent its parent"
+  },
+  "agentMessageRowSemantics": "Message from {from} to {to}",
+  "@agentMessageRowSemantics": {
+    "description": "Screen-reader label of a message between two conversations' agents in the work feed. from and to are the conversations' titles",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "agentMessageShowMore": "Show more",
+  "@agentMessageShowMore": {
+    "description": "Agent message row: expands a long report"
+  },
+  "agentMessageShowLess": "Show less",
+  "@agentMessageShowLess": {
+    "description": "Agent message row: folds a long report"
+  },
+  "progressSubAgentIdle": "Idle",
+  "@progressSubAgentIdle": {
+    "description": "Status (an adjective) of a child conversation in the Progress screen: it waits for a message"
+  },
+  "progressSubAgentStopped": "Stopped",
+  "@progressSubAgentStopped": {
+    "description": "Status (an adjective) of a child conversation in the Progress screen: it was closed for good"
+  },
+  "progressSubAgentReadOnly": "Read-only",
+  "@progressSubAgentReadOnly": {
+    "description": "Fact (an adjective) about a child conversation in the Progress screen: it cannot change files"
+  },
+  "progressStopSubAgent": "Stop",
+  "@progressStopSubAgent": {
+    "description": "Button (a verb) on a child conversation in the Progress screen: stops its live run"
+  },
+  "progressChildConversations": "Child conversations",
+  "@progressChildConversations": {
+    "description": "Section heading (a noun) in the Progress screen: the conversation's child conversations"
+  },
+  "progressNoChildConversations": "This conversation's agent has not started any child conversations",
+  "@progressNoChildConversations": {
+    "description": "Empty state of the child conversations section in the Progress screen"
+  },
+  "progressChildQueued": "Queued",
+  "@progressChildQueued": {
+    "description": "Status (an adjective) of a child conversation in the Progress screen: its run waits to start"
+  },
+  "progressOpenChild": "Open {title}",
+  "@progressOpenChild": {
+    "description": "Screen-reader label of a child conversation row in the Progress screen; opens it. title is the child conversation's title",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "progressStopChildTitle": "Stop {title}?",
+  "@progressStopChildTitle": {
+    "description": "Title of the confirmation before stopping a child conversation's live run. title is the child conversation's title",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "progressStopChildBody": "Its live run stops. The child conversation stays open, and it runs again when you write in it.",
+  "@progressStopChildBody": {
+    "description": "Body of the confirmation before stopping a child conversation's live run"
+  },
+  "progressCloseChild": "Close",
+  "@progressCloseChild": {
+    "description": "Button (a verb) on a child conversation's row in Progress: closes the child for good (its run stops, its pending wakes are cancelled, its parent can no longer write to it)"
+  },
+  "progressCloseChildTitle": "Close {title}?",
+  "@progressCloseChildTitle": {
+    "description": "Title of the confirmation before closing a child conversation. title is the child conversation's title",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "progressCloseChildBody": "Its run stops and its pending wakes are cancelled. Its parent can no longer write to it; writing in it yourself opens it again.",
+  "@progressCloseChildBody": {
+    "description": "Body of the confirmation before closing a child conversation"
+  },
+  "progressRunChecker": "Checker",
+  "@progressRunChecker": {
+    "description": "Names (a noun) a run that checked the conversation agent's work, in the Progress run list"
+  },
+  "progressRunSubagent": "Sub-agent",
+  "@progressRunSubagent": {
+    "description": "Names (a noun) a run a harness started inside another run (not a child conversation), in the Progress run list"
+  },
+  "goalCheckerDefault": "Default checker",
+  "@goalCheckerDefault": {
+    "description": "Goal checker choice: no checker of the goal's own, so the space's checker reviews, else the conversation's model"
+  },
+  "goalCheckerDefaultDetail": "The space's checker, or the conversation's model",
+  "@goalCheckerDefaultDetail": {
+    "description": "Detail under the default goal checker choice"
+  },
+  "goalCheckerModel": "Checked by {model}",
+  "@goalCheckerModel": {
+    "description": "Goal detail: the model that reviews the goal's claim. {model} is the model and effort",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "workModel": "Model",
+  "@workModel": {
+    "description": "New goal or schedule: label above the model choice"
+  },
+  "workModelConversation": "The conversation's model",
+  "@workModelConversation": {
+    "description": "New goal or schedule: keeps the model the conversation is set to"
+  },
+  "workModelConversationDetail": "What the conversation runs on, or the workspace default",
+  "@workModelConversationDetail": {
+    "description": "Detail under the choice that keeps the conversation's model"
+  },
+  "refusalConversationArchived": "This conversation is archived. Unarchive it to start its agent again.",
+  "@refusalConversationArchived": {
+    "description": "Refusal (data.kind conversation_archived) of a message, retry or agent start in an archived conversation or in a conversation whose tree or space was archived; the draft is kept"
+  },
+  "refusalSpaceArchived": "This space is archived. Restore it to start its agents again.",
+  "@refusalSpaceArchived": {
+    "description": "Refusal (data.kind space_archived): a new conversation, thread, fork or reopened conversation, or any message or run, in a space that is archived; restoring the space lifts it"
+  },
+  "childStateHeld": "Held",
+  "@childStateHeld": {
+    "description": "Status badge of a child conversation whose next run, or a message to it, is held because a person stopped it; nothing runs until a person resumes it"
+  },
+  "childStateWaiting": "Waiting",
+  "@childStateWaiting": {
+    "description": "Status badge of a child conversation whose next run, or a message to it, waits for something that clears by itself or expires (a budget, a person's take-over of the worktree, a rate cap); the reason shows under it"
+  },
+  "workRunSettingsMissing": "Pick a model first: this conversation has none and the workspace has no default. The default is set in Settings → Workspace → Models on the desktop or web app.",
+  "@workRunSettingsMissing": {
+    "description": "A goal or schedule was refused because no model is set. 'Settings → Workspace → Models' names the desktop and web settings page"
   }
 }

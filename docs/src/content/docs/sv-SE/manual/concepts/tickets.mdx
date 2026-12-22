@@ -1,8 +1,8 @@
 ---
-title: Ärenden, pipelines och orkestrering
-description: Hur arbete flödar från enskilda ärenden och skyddad agentdelegering till repeterbara DAG-pipelines och godkända orkestreringar för hela teamet.
+title: Ärenden, pipelines och delsamtal
+description: Hur arbete flödar från enskilda ärenden som startats med AI, genom delsamtal som delar upp en uppgift, till repeterbara DAG-pipelines.
 slug: sv-SE/handbok/koncept/arenden
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center erbjuder tre sätt att organisera arbete, beroende på hur tydliga stegen är:
@@ -11,38 +11,38 @@ Control Center erbjuder tre sätt att organisera arbete, beroende på hur tydlig
 | --- | --- |
 | Spåra en uppgift eller ge den till en agent | **Ärenden** (och meddelanden i en yta) |
 | Kör en process du redan känner till, på samma sätt varje gång | **Pipelines** |
-| Ange ett stort mål och låt teamet föreslå planen | **Orkestrering** |
+| Ange ett stort mål och låt en agent dela upp det och följa delarna | **Orkestrera**-läget och delsamtal |
 
-## Ärenden och delegering
+## Ärenden och Starta med AI
 
-Ett **ärende** registrerar arbete (titel, status, ägare, prioritet, länkar, hierarki), inte exekvering. Att tilldela ett ärende till en agent registrerar ägarskap utan att starta en körning. (Att tilldela till ett **team** väcker ledaren, och en pipeline-trigger för **Ärende tilldelat** kan starta automatiskt.)
+Ett **ärende** registrerar arbete (titel, status, ägare, prioritet, länkar, hierarki), inte exekvering. Ärenden tilldelas personer. **Starta med AI** öppnar en konversation i ärendets yta, på arbetsytans standardmodell, vars agent arbetar på ärendet; ärendet behåller en länk till den konversationen, så en ny start öppnar den i stället. En pipeline-trigger för **Ärende tilldelat** kan också starta arbetet automatiskt.
 
 - **Spegel och överlägg:** för synkade ärendesystem som Linear äger leverantören *spegeln* (titel, beskrivning, prioritet, status, etiketter, URL). Control Center äger *överlägget* (tilldelning, delegering, ytlänk, förälder, projekt, länkade PR:er). Borttagning sker bara lokalt, så synkade ärenden kan återkomma vid nästa synk.
 - **Skydd för livscykeln:** agenter måste följa `backlog → open → inProgress → inReview → done` (samt `blocked`, `failed`, `cancelled`). Människor kan välja valfri status fritt, inklusive att återöppna avslutade ärenden.
-- **Skyddad delegering:** `delegate_task`, `delegate_ticket` och `ask_agent` kör kontroller på serversidan: högst kedjedjup **3**, inga cykler, delegatens autonomi ≤ delegerarens autonomi och en delad budgetram. När ett underärende avslutas väcks den delegerande agenten.
+- **Delar upp arbetet:** i ärendets konversation lämnar agenten delar till [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/), som rapporterar tillbaka när de är klara. Serverns gränser begränsar djup, antal och meddelandetakt.
 
 ## Pipelines (upprepbara arbetsflöden)
 
 En **pipeline** är en sparad graf av steg. En **körning** är en exekvering med delat tillstånd, kostnader och möjlighet att återupptas efter serveromstarter.
 
 - **Stegtyp mot innehåll:** *typen* styr schemaläggningen (efter att alla lyckats, efter att alla avslutats eller på en routergren); *innehållet* är arbetet (agentprompt, bash-skript, PR-kommentar, godkännandegrind, mål).
+- **Agenter finns i pipelinen:** en **Agent**-nod innehåller instruktioner, en modell och insats samt en skill-lista. Steg som kör agenter länkar en eller flera Agent-noder, definierar egna, eller båda; inget pekar utanför pipelinen.
 - **Rum och tillstånd:** ett steg **Öppna samtal** skapar en delad checkout för efterföljande agentsteg (varje steg får sitt eget namngivna samtal). Steg skickar data via en delad tillståndspåse med `{{key}}`-platshållare och reducerare i stället för att anropa varandra direkt.
 - **Utlösare:** manuell, schema, webhook eller 24 domänhändelser. Utlösare som inte är manuella körs utan en person (så att aktivering vanligtvis kräver en arbetsytesadministratör). Åtta av de 14 inbyggda pipelines levereras avstängda. **Pipelinens omkopplare, inte utlösaren, slår på dem.**
 - **Inbyggda:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` och `skill_analysis` är alltid på; `workspace_backup` är på som standard; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest` levereras avstängda.
-- **Säkerhetsnät vid fel:** steg som varit pausade i över 24 timmar (utom godkännanden i orkestrering och mål) och icke-idempotenta steg som avbrutits av en omstart misslyckas i stället för att köras om blint. Omförsök använder linjär eller exponentiell backoff innan `continueOnFail` tillämpas.
+- **Säkerhetsnät vid fel:** steg som varit pausade i över 24 timmar (utom mål) och icke-idempotenta steg som avbrutits av en omstart misslyckas i stället för att köras om blint. Omförsök använder linjär eller exponentiell backoff innan `continueOnFail` tillämpas.
 
-## Orkestrering (planera en gång, kör deterministiskt)
+## Orkestrera-läge (dela upp, följa, rapportera)
 
-När du ger en orkestrerare (vanligtvis `ceo`) ett stort mål returnerar den ett strukturerat förslag: omformulerat **mål**, **roller** (befintliga eller nyrekryteringar), **delunderärende-DAG**, valfri **research/diskussion**, **syntes** och en **budget**, förankrat i ett överordnat ärende och en delad yta.
+När du ger en konversation i **Orkestrera**-läge ett stort mål redigerar dess agent inget själv: den delar upp arbetet i [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/), var och en med en titel och en självständig uppgift, följer dem när de rapporterar tillbaka, kontrollerar vad som kommer tillbaka och rapporterar till dig. Dess delsamtal redigerar som vanligt, i samma utcheckning. Vad den får starta begränsas av samma gränser som alla delsamtal, av dina skyddsregler (att starta en körning kan kräva godkännande) och av arbetsytans budget.
 
-- **Agenter planerar, människor godkänner:** det finns inget agentverktyg för att godkänna en plan. När den godkänts i Plan Studio gör en deterministisk funktion om den till en riktig pipeline (noll LLM-anrop), anställer nya roller i ett **team**, placerar det överordnade ärendet under ett **projekt** och startar körningen i ditt namn.
-- **Budgettak:** innan varje nytt steg kontrollerar servern utgifterna mot budgeten. Vid taket hålls körningen (pågående steg slutförs) tills begäraren klickar på **Höj gräns**.
+För en process som du kör på samma sätt varje gång, spara den som en pipeline i stället. En pipelinekörning kan ha ett **kostnadstak**: vid taket hålls körningen (pågående steg slutförs) tills begäraren eller en arbetsytans administratör klickar på **Höj gräns**.
 
 ## Relaterade guider
 
 - [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
 - [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
-- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 
 ## Relaterade koncept
 

@@ -1,8 +1,9 @@
 import 'package:cc_domain/features/dispatch/domain/context/context_window_usage.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_token_totals.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The fixed system-overhead allowance `computeContextWindowUsage` adds on top
@@ -34,20 +35,21 @@ final conversationTokenTotalsProvider = StreamProvider.autoDispose
       },
     );
 
-/// Live context-window usage for a conversation against a single agent's
-/// window: the provider-reported reading of the newest model call when a run
-/// reported one (and the window it ran with), else the server-computed
-/// estimate against the agent's configured context size in tokens. Zero
-/// window when neither is known — the meter then waits for the inspection.
+/// Live context-window usage for a conversation's agent: the
+/// provider-reported reading of the newest model call when a run reported one
+/// (and the window it ran with), else the server-computed estimate against
+/// the context window of the model the conversation runs on. Zero window when neither is known — the meter
+/// then waits for the inspection.
 ///
 /// [ContextWindowUsage.lastTurn] is always null here: the aggregate carries no
 /// per-message detail, and nothing renders it — the meters read `usedTokens`,
 /// `windowTokens` and the thresholds derived from them.
 final conversationContextUsageProvider = Provider.autoDispose
-    .family<
-      ContextWindowUsage,
-      ({String spaceId, String conversationId, String agentId})
-    >((ref, args) {
+    .family<ContextWindowUsage, ({String spaceId, String conversationId})>((
+      ref,
+      args,
+    ) {
+      final workspaceId = ref.requireWorkspaceId();
       final totals =
           ref
               .watch(
@@ -58,11 +60,26 @@ final conversationContextUsageProvider = Provider.autoDispose
               )
               .value ??
           ConversationTokenTotals.empty;
-      final agent = ref.watch(agentDetailProvider(args.agentId)).value;
+      final settings = ref
+          .watch(
+            conversationRunSettingsProvider((
+              workspaceId: workspaceId,
+              spaceId: args.spaceId,
+              conversationId: args.conversationId,
+            )),
+          )
+          .effective;
+      final options = ref
+          .watch(runModelOptionsProvider(workspaceId))
+          .asData
+          ?.value;
+      final window = settings == null || options == null
+          ? null
+          : runModelOptionFor(options, settings)?.contextWindow;
       return ContextWindowUsage(
         usedTokens:
             totals.reportedContextTokens ??
             _systemOverheadTokens + totals.tokens,
-        windowTokens: totals.reportedWindowTokens ?? agent?.contextSize ?? 0,
+        windowTokens: totals.reportedWindowTokens ?? window ?? 0,
       );
     });

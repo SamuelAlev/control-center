@@ -2,14 +2,14 @@
 title: Utvärderingar och kvalitet
 description: Hur enskilda utvärderingssviter för en uppgift och revisionsfästa skillkampanjer mäter agenters beteende, och hur du läser deras underlag på ett försiktigt sätt.
 slug: sv-SE/handbok/koncept/utvarderingar-och-kvalitet
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observability → Kvalitet** spårar två slags kvalitetskontroller: enskilda **utvärderingssviter** för en uppgift och parade **skill-kampanjer**.
 
 ## Eval-sviter
 
-En **eval-svit** definierar ett upprepbart test mot en agent: prompt, målagent och läge, valfri fixtur vid en fastlåst SHA samt bedömare (deterministiska kontroller först, en LLM-rubrikbedömare för resten). Nya arbetsytor får fem startsviter som täcker orkestreringsförslag, granskning av buggfynd, planläge som skrivskyddat, planutdata och ärendens tur och retur. *(Obs: servern kan för närvarande inte köra sviter direkt – att klicka på **Kör** rapporterar `"Couldn't run the suite"`.)*
+En **eval-svit** definierar ett upprepbart test mot en agent: prompt, målagent och läge, valfri fixtur vid en fastlåst SHA samt bedömare (deterministiska kontroller först, en LLM-rubrikbedömare för resten). Nya arbetsytor får fem startsviter som täcker delegering till delsamtal, granskning av buggfynd, skrivskyddat Plan-läge, planutdata och ärendens tur och retur. *(Obs: servern kan för närvarande inte köra sviter direkt – att klicka på **Kör** rapporterar `"Couldn't run the suite"`.)*
 
 ## Skillkampanjer
 

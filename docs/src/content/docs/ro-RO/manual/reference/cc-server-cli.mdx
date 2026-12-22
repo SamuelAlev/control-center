@@ -2,7 +2,7 @@
 title: Interfața CLI `cc_server` și copiile de rezervă
 description: Indicatorii CLI, variabilele de mediu, subcomenzile, codurile de ieșire, structura directorului de date, formatul instantaneelor de rezervă, validarea și rutele de transfer.
 slug: ro-RO/manual/referinta/cc-server-cli
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 Indicatorii CLI au prioritate față de variabilele de mediu, care au prioritate față de `.env`, care are prioritate față de valorile implicite. **Indicatorii necunoscuți sunt ignorați în tăcere** (cu excepția valorilor invalide pentru `--code-mode-*`, care ies cu codul `78`).
@@ -54,11 +54,11 @@ Secretele marcate cu **Doar `.env`** provoacă ieșirea cu codul `78` dacă sunt
 Valorile implicite: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Permisiunile păstrate sunt `0700`.
 
 - **Nucleu:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **Pe spațiu de lucru (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(reconstruit)*, `cache.db` *(reconstruit)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
+- **Pe spațiu de lucru (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(reconstruit)*, `cache.db` *(reconstruit)*, `blobs/`, `skills/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
 ## Copii de rezervă, export și import
 
-Toate copiile de rezervă folosesc `VACUUM INTO` pe SQLite activ și conțin **doar baze de date, necriptate** (niciodată `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` sau `meetings/`).
+Toate copiile de rezervă folosesc `VACUUM INTO` pe SQLite activ și conțin **doar baze de date, necriptate** (niciodată `secrets.json`, `blobs/`, `skills/`, `chat_credentials/` sau `meetings/`).
 
 | Artefact | Cale | Operații (doar desktop/web; telefonul este blocat) |
 | --- | --- | --- |

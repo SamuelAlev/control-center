@@ -61,6 +61,59 @@ class McpServerTransportPicker extends StatelessWidget {
   }
 }
 
+/// The fields of a server that runs a command: the executable and its
+/// arguments, one per line.
+class McpServerCommandFields extends StatelessWidget {
+  /// Creates the fields.
+  const McpServerCommandFields({
+    super.key,
+    required this.command,
+    required this.args,
+    required this.enabled,
+    this.commandError,
+  });
+
+  /// The executable.
+  final TextEditingController command;
+
+  /// The arguments, one per line.
+  final TextEditingController args;
+
+  /// Whether the fields accept input.
+  final bool enabled;
+
+  /// What is wrong with the command, if anything.
+  final String? commandError;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CcTextField(
+          controller: command,
+          label: l10n.mcpServerCommandLabel,
+          hintText: 'npx',
+          errorText: commandError,
+          enabled: enabled,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        CcTextArea(
+          controller: args,
+          label: l10n.mcpServerArgsLabel,
+          hintText: '-y\n@modelcontextprotocol/server-github',
+          helperText: l10n.mcpServerArgsHelper,
+          minLines: 2,
+          maxLines: 6,
+          enabled: enabled,
+        ),
+      ],
+    );
+  }
+}
+
 /// Whether the server is dialled at all, with what turning it off means.
 class McpServerEnabledField extends StatelessWidget {
   /// Creates the field.

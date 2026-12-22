@@ -1,7 +1,8 @@
+import 'package:cc_domain/cc_domain.dart' show SpaceArchivedException;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
@@ -11,11 +12,16 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.d
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:test/test.dart';
 
 class _FakeMessagingPort implements MessagingPort {
-  _FakeMessagingPort({this.existingSpaces = const {}, this.onSpaceExists});
+  _FakeMessagingPort({
+    this.existingSpaces = const {},
+    this.onSpaceExists,
+    this.onDispatch,
+  });
 
   /// Space ids `spaceExists` reports as live.
   final Set<String> existingSpaces;
@@ -24,15 +30,31 @@ class _FakeMessagingPort implements MessagingPort {
   /// registering its kill hook — so a test can stop the step mid-resolution.
   final void Function()? onSpaceExists;
 
+  /// Fired inside [dispatchAgent], before it returns the run's id.
+  final void Function()? onDispatch;
+
+  /// Runs the step asked to stop, by id.
+  final List<String> stoppedRuns = [];
+
+  /// Set, every space is archived: no stream opens and no message naming
+  /// no conversation is stored, as the server refuses them.
+  bool archived = false;
+
   /// Spaces the step asked to stop provisioning.
   final List<String> cancelledProvisioning = [];
 
   final List<String> createdSpaces = [];
-  final List<({String spaceId, String agentId})> addedAgents = [];
-  final List<bool> addRenameFlags = [];
   final List<({String spaceId, String content, String? conversationId})>
   userMessages = [];
-  final List<({String spaceId, String agentId, String? conversationId})>
+  final List<
+    ({
+      String spaceId,
+      String? conversationId,
+      RunSettings? settings,
+      String? instructions,
+      List<String>? skills,
+    })
+  >
   dispatched = [];
 
   /// The wake context of each dispatch, in order.
@@ -44,8 +66,14 @@ class _FakeMessagingPort implements MessagingPort {
   final List<Mode> conversationModes = [];
 
   /// Conversations opened inside an existing space, in order.
-  final List<({String spaceId, String title, String? owner})>
-  createdConversations = [];
+  final List<({String spaceId, String title})> createdConversations = [];
+
+  /// What every [createConversation] call set the stream's agent to, reused
+  /// streams included.
+  final List<
+    ({RunSettings? settings, String? instructions, List<String>? skills})
+  >
+  conversationAgents = [];
 
   /// The repo scope each created space was given (empty = all repos).
   final List<List<String>?> createdWithRepoIds = [];
@@ -65,8 +93,7 @@ class _FakeMessagingPort implements MessagingPort {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -89,18 +116,6 @@ class _FakeMessagingPort implements MessagingPort {
   }
 
   @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async {
-    seenWorkspaceIds.add(workspaceId);
-    addedAgents.add((spaceId: spaceId, agentId: agentId));
-    addRenameFlags.add(renameForGroup);
-  }
-
-  @override
   Future<void> sendUserMessage(
     String workspaceId,
     String spaceId,
@@ -110,6 +125,9 @@ class _FakeMessagingPort implements MessagingPort {
     Map<String, dynamic>? metadata,
   }) async {
     seenWorkspaceIds.add(workspaceId);
+    if (archived && conversationId == null) {
+      throw const SpaceArchivedException();
+    }
     userMessages.add((
       spaceId: spaceId,
       content: content,
@@ -124,13 +142,24 @@ class _FakeMessagingPort implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   }) async {
     seenWorkspaceIds.add(workspaceId);
     if (!existingSpaces.contains(spaceId)) {
       return null;
     }
+    if (archived) {
+      throw const SpaceArchivedException();
+    }
     conversationModes.add(mode);
+    conversationAgents.add((
+      settings: runSettings,
+      instructions: instructions,
+      skills: skills,
+    ));
     if (reuseExisting) {
       for (var i = 0; i < createdConversations.length; i++) {
         final c = createdConversations[i];
@@ -139,11 +168,7 @@ class _FakeMessagingPort implements MessagingPort {
         }
       }
     }
-    createdConversations.add((
-      spaceId: spaceId,
-      title: title,
-      owner: createdByPrincipalId,
-    ));
+    createdConversations.add((spaceId: spaceId, title: title));
     return 'conv-${createdConversations.length}';
   }
 
@@ -151,15 +176,16 @@ class _FakeMessagingPort implements MessagingPort {
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
-    WakeContext? wakeContext,
-    String? conversationId,
+    required WakeContext wakeContext,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
   }) async {
@@ -167,10 +193,19 @@ class _FakeMessagingPort implements MessagingPort {
     wakeContexts.add(wakeContext);
     dispatched.add((
       spaceId: spaceId,
-      agentId: agentId,
       conversationId: conversationId,
+      settings: runSettings,
+      instructions: instructions,
+      skills: skills,
     ));
+    onDispatch?.call();
     return 'run-${dispatched.length}';
+  }
+
+  @override
+  Future<void> stopRun(String workspaceId, String runLogId) async {
+    seenWorkspaceIds.add(workspaceId);
+    stoppedRuns.add(runLogId);
   }
 
   @override
@@ -214,21 +249,8 @@ class _FakeMessagingPort implements MessagingPort {
   }) async => const GuidedGoalStepResult();
 }
 
-class _FakeAgentDispatchPort implements AgentDispatchPort {
-  /// Agents this port was asked to stop.
-  final List<String> stopped = [];
-
-  @override
-  Future<void> stopAllForAgent(String agentId) async => stopped.add(agentId);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName} not stubbed');
-}
-
 class _FakeRunRepository implements PipelineRunRepository {
-  _FakeRunRepository({Map<String, PipelineStepRun>? rows})
-    : _rows = rows ?? {};
+  _FakeRunRepository({Map<String, PipelineStepRun>? rows}) : _rows = rows ?? {};
 
   final List<({String stepRunId, String? spaceId})> linked = [];
 
@@ -273,6 +295,13 @@ class _FakeRunRepository implements PipelineRunRepository {
       throw UnsupportedError('${invocation.memberName} not stubbed');
 }
 
+/// The agent every step here runs: a linked node's brief on a named model.
+final _agent = ResolvedStepAgent(
+  instructions: 'You build.',
+  skills: const ['implementation'],
+  settings: RunSettings(adapterId: 'cc-harness', modelId: 'm1'),
+);
+
 const _ctx = PipelineContext(
   pipelineRunId: 'run-1',
   pipelineId: 'orchestration_plan_p1',
@@ -293,10 +322,9 @@ void main() {
         final result = await dispatchConversationStep(
           ctx: _ctx,
           messagingPort: messaging,
-          agentDispatchPort: _FakeAgentDispatchPort(),
           stepProcessRegistry: StepProcessRegistry(),
           runRepository: runs,
-          agentIds: ['agent-1'],
+          agent: _agent,
           prompt: 'Do the work',
           modeName: null,
           label: 'Step one',
@@ -317,13 +345,12 @@ void main() {
           WakeReason.pipelineStep,
         );
         expect(messaging.wakeContexts.single?.startedByRunId, isNull);
-        // The agent joins the room's roster (so the space sidebar shows it),
-        // without renaming the operator's conversation; the step-run links back.
-        expect(messaging.addedAgents.single, (
-          spaceId: 'chan-plan',
-          agentId: 'agent-1',
-        ));
-        expect(messaging.addRenameFlags, [false]);
+        // The run is the step's agent, in the room's own conversation; the
+        // step-run links back.
+        final run = messaging.dispatched.single;
+        expect(run.settings, _agent.settings);
+        expect(run.instructions, _agent.instructions);
+        expect(run.skills, _agent.skills);
         expect(runs.linked.single.spaceId, 'chan-plan');
         expect(result.suspendUntilTaskIds, ['run-1']);
       },
@@ -350,10 +377,9 @@ void main() {
       await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: runs,
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         label: 'Step one',
@@ -363,39 +389,47 @@ void main() {
       expect(messaging.dispatched.single.spaceId, 'space-hidden-1');
     });
 
-    test('a re-fired titled step reuses its stream, not a second one', () async {
-      final messaging = _FakeMessagingPort(existingSpaces: {'space-pr-42'});
-      final runs = _FakeRunRepository();
+    test(
+      'a re-fired titled step reuses its stream, not a second one',
+      () async {
+        final messaging = _FakeMessagingPort(existingSpaces: {'space-pr-42'});
+        final runs = _FakeRunRepository();
 
-      Future<void> attempt() => dispatchConversationStep(
-        ctx: _ctx,
-        messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
-        stepProcessRegistry: StepProcessRegistry(),
-        runRepository: runs,
-        agentIds: ['agent-1'],
-        prompt: 'Review it',
-        modeName: null,
-        label: 'QA review',
-        spaceId: 'space-pr-42',
-        conversationTitle: 'QA review',
-      );
+        Future<void> attempt() => dispatchConversationStep(
+          ctx: _ctx,
+          messagingPort: messaging,
+          stepProcessRegistry: StepProcessRegistry(),
+          runRepository: runs,
+          agent: _agent,
+          prompt: 'Review it',
+          modeName: null,
+          label: 'QA review',
+          spaceId: 'space-pr-42',
+          conversationTitle: 'QA review',
+        );
 
-      await attempt();
-      await attempt();
+        await attempt();
+        await attempt();
 
-      expect(
-        messaging.createdConversations,
-        hasLength(1),
-        reason:
-            'two "QA review" threads in one room leave nobody able to tell '
-            'which one the live agent is in',
-      );
-      expect(
-        messaging.dispatched.map((d) => d.conversationId),
-        ['conv-1', 'conv-1'],
-      );
-    });
+        expect(
+          messaging.createdConversations,
+          hasLength(1),
+          reason:
+              'two "QA review" threads in one room leave nobody able to tell '
+              'which one the live agent is in',
+        );
+        expect(messaging.dispatched.map((d) => d.conversationId), [
+          'conv-1',
+          'conv-1',
+        ]);
+        // The reused stream is set to the step's agent again.
+        expect(messaging.conversationAgents, hasLength(2));
+        expect(
+          messaging.conversationAgents.last.instructions,
+          _agent.instructions,
+        );
+      },
+    );
 
     test('resolves a {{key}} space reference from pipeline state', () async {
       // The PR-review pipeline's reviewers name the room its first step
@@ -414,10 +448,9 @@ void main() {
           state: {'review_space_id': 'space-pr-42'},
         ),
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Review it',
         modeName: null,
         label: 'QA review',
@@ -434,10 +467,9 @@ void main() {
       await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Review it',
         modeName: null,
         label: 'QA review',
@@ -448,10 +480,15 @@ void main() {
       expect(messaging.createdConversations.single, (
         spaceId: 'space-pr-42',
         title: 'QA review',
-        // A one-agent step owns its stream, so a later human reply in it wakes
-        // that agent rather than the space roster's first entry.
-        owner: 'agent-1',
       ));
+      // The stream is the step's agent: its brief, skills and model.
+      final opened = messaging.conversationAgents.single;
+      expect(
+        opened.settings,
+        RunSettings(adapterId: 'cc-harness', modelId: 'm1'),
+      );
+      expect(opened.instructions, 'You build.');
+      expect(opened.skills, ['implementation']);
       // Both the seed message and the run must land in THAT stream — a seed
       // in the standing conversation and a run in the new one would split
       // the thread the reader is watching.
@@ -472,10 +509,9 @@ void main() {
         await dispatchConversationStep(
           ctx: _ctx,
           messagingPort: messaging,
-          agentDispatchPort: _FakeAgentDispatchPort(),
           stepProcessRegistry: StepProcessRegistry(),
           runRepository: _FakeRunRepository(),
-          agentIds: ['agent-1'],
+          agent: _agent,
           prompt: 'Do the work',
           modeName: null,
           label: 'Step one',
@@ -485,8 +521,63 @@ void main() {
         expect(messaging.createdConversations, isEmpty);
         expect(messaging.userMessages.single.conversationId, isNull);
         expect(messaging.dispatched.single.conversationId, isNull);
+        // The step's agent travels with the run; the room's conversation
+        // keeps its own settings.
+        expect(messaging.conversationAgents, isEmpty);
+        expect(messaging.dispatched.single.settings, _agent.settings);
       },
     );
+
+    test('a stream that cannot open falls back to the standing one, still '
+        'as the step\'s agent', () async {
+      final messaging = _FakeMessagingPort(existingSpaces: {'space-pr-42'});
+
+      final result = await dispatchConversationStep(
+        ctx: _ctx,
+        messagingPort: _NoConversationPort(messaging),
+        stepProcessRegistry: StepProcessRegistry(),
+        runRepository: _FakeRunRepository(),
+        agent: _agent,
+        prompt: 'Review it',
+        modeName: null,
+        label: 'QA review',
+        spaceId: 'space-pr-42',
+        conversationTitle: 'QA review',
+      );
+
+      expect(result.suspendUntilTaskIds, ['run-1']);
+      expect(messaging.dispatched.single.conversationId, isNull);
+      expect(messaging.dispatched.single.instructions, _agent.instructions);
+    });
+
+    for (final titled in [true, false]) {
+      test(
+        'a step whose room is archived fails: nothing is seeded or '
+        'started (${titled ? 'its own stream' : 'the standing one'})',
+        () async {
+          final messaging = _FakeMessagingPort(existingSpaces: {'space-pr-42'})
+            ..archived = true;
+
+          final result = await dispatchConversationStep(
+            ctx: _ctx,
+            messagingPort: messaging,
+            stepProcessRegistry: StepProcessRegistry(),
+            runRepository: _FakeRunRepository(),
+            agent: _agent,
+            prompt: 'Review it',
+            modeName: null,
+            label: null,
+            spaceId: 'space-pr-42',
+            conversationTitle: titled ? 'QA review' : null,
+          );
+
+          expect(result.isFailed, isTrue);
+          expect(result.errorMessage, contains('archived'));
+          expect(messaging.userMessages, isEmpty);
+          expect(messaging.dispatched, isEmpty);
+        },
+      );
+    }
 
     test('fails when no conversation resolves', () async {
       // A room is a repo checkout. Opening one here would make the checkout a
@@ -499,10 +590,9 @@ void main() {
       final result = await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         label: 'Step one',
@@ -524,10 +614,9 @@ void main() {
       final result = await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         spaceId: 'chan-deleted',
@@ -556,10 +645,9 @@ void main() {
           state: {kPipelineSpaceStateKey: 'space-run-1'},
         ),
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-2'],
+        agent: _agent,
         prompt: 'Review it',
         modeName: null,
         label: 'Reviewer B',
@@ -593,10 +681,9 @@ void main() {
           state: {kPipelineSpaceStateKey: 'space-run-1'},
         ),
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         spaceId: 'chan-plan',
@@ -625,10 +712,9 @@ void main() {
           state: state,
         ),
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: StepProcessRegistry(),
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: modeName,
         label: 'Worker',
@@ -698,7 +784,6 @@ void main() {
       // the step is still resolving its room stops the agents it was about to
       // dispatch rather than letting them start inside a cancelled run.
       final registry = StepProcessRegistry();
-      final dispatchPort = _FakeAgentDispatchPort();
       late final _FakeMessagingPort messaging;
       messaging = _FakeMessagingPort(
         existingSpaces: {'chan-plan'},
@@ -708,10 +793,9 @@ void main() {
       final result = await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: dispatchPort,
         stepProcessRegistry: registry,
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         spaceId: 'chan-plan',
@@ -723,6 +807,55 @@ void main() {
         isEmpty,
         reason: 'a stopped step must not go on to dispatch its agent',
       );
+      expect(messaging.stoppedRuns, isEmpty);
+    });
+
+    test(
+      'a stop that lands during dispatch stops the run it started',
+      () async {
+        // The hook does not know the run until dispatch returns its id, so the
+        // step stops it itself rather than leave it working for a step that has
+        // already ended.
+        final registry = StepProcessRegistry();
+        final messaging = _FakeMessagingPort(
+          existingSpaces: {'chan-plan'},
+          onDispatch: () => registry.kill(_ctx.stepRunId),
+        );
+
+        final result = await dispatchConversationStep(
+          ctx: _ctx,
+          messagingPort: messaging,
+          stepProcessRegistry: registry,
+          runRepository: _FakeRunRepository(),
+          agent: _agent,
+          prompt: 'Do the work',
+          modeName: null,
+          spaceId: 'chan-plan',
+        );
+
+        expect(result.isFailed, isTrue);
+        expect(messaging.stoppedRuns, ['run-1']);
+      },
+    );
+
+    test('a stop after dispatch stops only the step\'s own run', () async {
+      final registry = StepProcessRegistry();
+      final messaging = _FakeMessagingPort(existingSpaces: {'chan-plan'});
+
+      final result = await dispatchConversationStep(
+        ctx: _ctx,
+        messagingPort: messaging,
+        stepProcessRegistry: registry,
+        runRepository: _FakeRunRepository(),
+        agent: _agent,
+        prompt: 'Do the work',
+        modeName: null,
+        spaceId: 'chan-plan',
+      );
+      expect(result.suspendUntilTaskIds, ['run-1']);
+      await registry.kill(_ctx.stepRunId);
+
+      expect(messaging.stoppedRuns, ['run-1']);
     });
 
     test('a stop leaves a REUSED room\'s own preparation alone', () async {
@@ -734,10 +867,9 @@ void main() {
       await dispatchConversationStep(
         ctx: _ctx,
         messagingPort: messaging,
-        agentDispatchPort: _FakeAgentDispatchPort(),
         stepProcessRegistry: registry,
         runRepository: _FakeRunRepository(),
-        agentIds: ['agent-1'],
+        agent: _agent,
         prompt: 'Do the work',
         modeName: null,
         spaceId: 'chan-plan',
@@ -747,4 +879,74 @@ void main() {
       expect(messaging.cancelledProvisioning, isEmpty);
     });
   });
+}
+
+/// A messaging port whose [createConversation] opens nothing.
+class _NoConversationPort implements MessagingPort {
+  _NoConversationPort(this._inner);
+
+  final _FakeMessagingPort _inner;
+
+  @override
+  Future<bool> spaceExists(String workspaceId, String spaceId) =>
+      _inner.spaceExists(workspaceId, spaceId);
+
+  @override
+  Future<String?> createConversation({
+    required String workspaceId,
+    required String spaceId,
+    required String title,
+    required Mode mode,
+    String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
+    bool reuseExisting = false,
+  }) async => null;
+
+  @override
+  Future<void> sendUserMessage(
+    String workspaceId,
+    String spaceId,
+    String content, {
+    String? senderUserId,
+    String? conversationId,
+    Map<String, dynamic>? metadata,
+  }) => _inner.sendUserMessage(
+    workspaceId,
+    spaceId,
+    content,
+    conversationId: conversationId,
+  );
+
+  @override
+  Future<String?> dispatchAgent({
+    required String workspaceId,
+    required String spaceId,
+    required String prompt,
+    String? conversationId,
+    String? ticketId,
+    String? pipelineRunId,
+    String? pipelineStepId,
+    String? requestedByUserId,
+    required WakeContext wakeContext,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
+    Map<String, dynamic>? expectedOutputSchema,
+    OutputContractMode outputContractMode = OutputContractMode.strict,
+  }) => _inner.dispatchAgent(
+    workspaceId: workspaceId,
+    spaceId: spaceId,
+    prompt: prompt,
+    conversationId: conversationId,
+    wakeContext: wakeContext,
+    runSettings: runSettings,
+    instructions: instructions,
+    skills: skills,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName} not stubbed');
 }

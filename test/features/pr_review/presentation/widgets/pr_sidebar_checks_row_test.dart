@@ -2,8 +2,8 @@ import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
@@ -96,6 +96,9 @@ class _RecordingConversations implements ConversationRepository {
     required String spaceId,
     required String title,
     required Mode mode,
+    required RunSettings? runSettings,
+    required String? instructions,
+    required List<String>? skills,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -141,7 +144,6 @@ class _RecordingSend extends SpaceMessageSendNotifier {
     required String spaceId,
     required String workspaceId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     List<ComposerAttachment> attachments = const [],
   }) async => sent.add(content);

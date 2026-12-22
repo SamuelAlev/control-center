@@ -1,20 +1,21 @@
 import 'dart:io';
 
 import 'package:cc_domain/cc_domain.dart' show RepoOpKind;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/mode_resolver.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:cc_domain/features/dispatch/domain/context/context_inspection.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
+import 'package:cc_domain/features/memory/domain/ports/space_memory_port.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
@@ -30,7 +31,7 @@ import 'package:test/test.dart';
 
 void main() {
   late Directory tmp;
-  late _FakeAgents agents;
+  late RunActor actor;
   late _FakeSpaces spaces;
   late _FakeConversations conversations;
   late _FakeFilesystem filesystem;
@@ -39,26 +40,28 @@ void main() {
   const workspaceId = 'ws-1';
   const spaceId = 'space-1';
   const conversationId = 'conversation-1';
-  const agentId = 'agent-1';
+  const role = RunRole.agent;
 
-  Agent buildAgent({
-    int? contextSize = 100000,
-    String? adapterId,
-    String? modelId,
-  }) => Agent(
-    id: agentId,
-    adapterId: adapterId,
-    modelId: modelId,
-    name: 'Ada',
-    title: 'Engineer',
-    agentMdPath: '/tmp/ada.md',
+  RunActor buildActor({
+    String adapterId = 'cc-harness',
+    String modelId = 'anthropic/claude-x',
+  }) => RunActor(
     workspaceId: workspaceId,
-    skills: AgentSkills(const ['review']),
-    systemPrompt: 'Be thorough.',
-    persona: 'Calm and precise.',
-    contextSize: contextSize,
-    createdAt: DateTime(2026),
+    conversationId: conversationId,
+    role: role,
+    settings: RunSettings(adapterId: adapterId, modelId: modelId),
+    instructions: 'Be thorough.',
+    skills: const ['review'],
   );
+
+  /// The actor a run of the conversation would be: [actor] for its agent
+  /// in [workspaceId]; a checker has no actor there.
+  Future<RunActor> actorOf(String ws, String conv, RunRole r) async {
+    if (ws != workspaceId || r != role) {
+      throw ArgumentError('no ${r.wire} in $conv');
+    }
+    return actor;
+  }
 
   ContextInspectionService buildService({
     BuildConversationContextUseCase? history,
@@ -67,8 +70,9 @@ void main() {
     CodeRunnerAvailability scripts = const CodeRunnerAvailability.unavailable(
       'not under test',
     ),
+    SpaceMemoryPromptPort? spaceMemory,
   }) => ContextInspectionService(
-    agentRepository: agents,
+    actors: actorOf,
     conversationRepository: conversations,
     messagingRepository: spaces,
     modeResolver: _FakeModeResolver(),
@@ -78,6 +82,7 @@ void main() {
     fileSearch: _FakeFileSearch(),
     codeRunnerAvailability: () => scripts,
     codeModeLimits: (_) async => CodeModeLimits.defaults,
+    spaceMemory: spaceMemory ?? _SpaceMemory(null),
     conversationContextUseCase: history,
     modelWindowOf: modelWindowOf,
     claudeCodeWindowOf: claudeCodeWindowOf,
@@ -85,22 +90,24 @@ void main() {
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('context_inspection_test');
-    agents = _FakeAgents()..seed(buildAgent());
+    actor = buildActor();
     spaces = _FakeSpaces()..seed(workspaceId, spaceId);
     conversations = _FakeConversations()
       ..seed(workspaceId, spaceId, conversationId);
     filesystem = _FakeFilesystem(tmp.path);
     mcpRegistry = McpToolRegistry([_FakeMcpTool('recall_facts')]);
 
-    // The agent's global dir: an AGENTS.md plus one skill, exactly where a
-    // real dispatch reads them.
-    final agentDir = Directory(p.join(tmp.path, 'agents', 'ada'));
-    await agentDir.create(recursive: true);
+    // The run's overlay in the space: an AGENTS.md plus one linked skill,
+    // exactly where a real dispatch reads them.
+    final overlay = Directory(
+      p.join(tmp.path, 'conversations', spaceId, 'agents', conversationId),
+    );
+    await overlay.create(recursive: true);
     await File(
-      p.join(agentDir.path, 'AGENTS.md'),
+      p.join(overlay.path, 'AGENTS.md'),
     ).writeAsString('# House rules\n\nAlways test.');
     final skillDir = Directory(
-      p.join(agentDir.path, '.agents', 'skills', 'review'),
+      p.join(overlay.path, '.agents', 'skills', 'review'),
     );
     await skillDir.create(recursive: true);
     await File(p.join(skillDir.path, 'SKILL.md')).writeAsString(
@@ -113,27 +120,49 @@ void main() {
   });
 
   test(
-    'segments arrive in declaration order with per-part attribution',
+    'the space memory is the section a run for the inspector gets',
     () async {
-      final inspection = await buildService().inspect(
+      final memory = _SpaceMemory('Release on Fridays.');
+      final inspection = await buildService(spaceMemory: memory).inspect(
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: role,
+        actingUserId: 'u-7',
+        includeContent: true,
+      );
+
+      expect(memory.askedFor, ['u-7']);
+      final texts = [
+        for (final segment in inspection.segments)
+          for (final part in segment.parts) part.content ?? '',
+      ];
+      expect(texts.where((t) => t.contains('Release on Fridays.')), isNotEmpty);
+    },
+  );
+
+  test(
+    'segments arrive in declaration order with per-part attribution',
+    () async {
+      final inspection = await buildService().inspect(
+        actingUserId: 'u-1',
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        conversationId: conversationId,
+        runRole: role,
         includeContent: true,
       );
 
       expect(inspection.workspaceId, workspaceId);
-      expect(inspection.agentName, 'Ada');
+      expect(inspection.runRole, role);
+      expect(inspection.modelId, 'anthropic/claude-x');
       expect(inspection.mode, 'chat');
       expect(inspection.hasContent, isTrue);
       expect(inspection.windowTokens, greaterThan(0));
-      expect(inspection.workingDirectory, contains(p.join('agents', 'ada')));
-      // The heal runs before the scan, with the skills attached to the agent.
-      expect(filesystem.skillSyncs, hasLength(1));
-      expect(filesystem.skillSyncs.single.$1, workspaceId);
-      expect(filesystem.skillSyncs.single.$2, 'ada');
-      expect(filesystem.skillSyncs.single.$3, ['review']);
+      expect(
+        inspection.workingDirectory,
+        endsWith(p.join('agents', conversationId)),
+      );
 
       // Order is the load-bearing contract the stacked bar renders.
       final kinds = [for (final s in inspection.segments) s.kind];
@@ -160,11 +189,8 @@ void main() {
       final agentsMd = rules.parts.where((p) => p.title == 'AGENTS.md');
       expect(agentsMd, hasLength(1));
       expect(agentsMd.single.content, contains('Always test.'));
-      // …plus the agent's own instructions and persona sections.
-      expect(
-        rules.parts.map((p) => p.title),
-        containsAll(['Agent instructions', 'Persona']),
-      );
+      // …plus the run's own instructions.
+      expect(rules.parts.map((p) => p.title), contains('Instructions'));
 
       // Skills: the scanned skill is its own part; with content, the SKILL.md
       // body is drill-in-able while the count stays the index line's.
@@ -173,13 +199,12 @@ void main() {
       expect(review, hasLength(1));
       expect(review.single.content, contains('Do a careful review.'));
 
-      // Tool definitions: the resident built-ins land in toolDefinitions, and
-      // the top-level `task` tool is present.
+      // Tool definitions: the resident built-ins land in toolDefinitions.
       final builtins = inspection.segmentFor(
         ContextSegmentKind.toolDefinitions,
       )!;
       final builtinNames = [for (final p in builtins.parts) p.title];
-      expect(builtinNames, containsAll(['read', 'write', 'bash', 'task']));
+      expect(builtinNames, containsAll(['read', 'write', 'bash']));
 
       // A bridged MCP tool outside the resident set is reported as DEFERRED, not
       // as absent — it is callable, it just carries no schema until first use.
@@ -196,12 +221,12 @@ void main() {
         reason: 'nothing bridged is resident in this fixture',
       );
 
-      // Subagent profiles: one part per type.
-      final subs = inspection.segmentFor(ContextSegmentKind.subagents)!;
-      expect(
-        subs.parts.map((p) => p.title),
-        containsAll(['general', 'explore', 'plan']),
-      );
+      // The run scope names where the run works: its conversation.
+      final scope = inspection
+          .segmentFor(ContextSegmentKind.systemPrompt)!
+          .parts
+          .singleWhere((p) => p.title == 'Run scope');
+      expect(scope.content, contains('- conversation_id: $conversationId'));
     },
   );
 
@@ -212,10 +237,11 @@ void main() {
 
     Future<ContextInspection> inspectUnder(CodeRunnerAvailability scripts) =>
         buildService(scripts: scripts).inspect(
+          actingUserId: 'u-1',
           workspaceId: workspaceId,
           spaceId: spaceId,
           conversationId: conversationId,
-          agentId: agentId,
+          runRole: role,
           includeContent: true,
         );
 
@@ -263,7 +289,7 @@ void main() {
       );
       final tools = withRepl.segmentFor(ContextSegmentKind.toolDefinitions)!;
       expect(tools.parts.first.title, 'repl');
-      expect(resident(withRepl), contains('task'));
+      expect(resident(withRepl), contains('bash'));
       expect(resident(withRepl), isNot(contains('recall_facts')));
       expect(resident(withRepl), isNot(contains('list_my_tools')));
       // The same direct set as a run without scripts.
@@ -339,7 +365,7 @@ void main() {
     test('an answer that cannot be read is no scripts, as it is for a '
         'run', () async {
       final service = ContextInspectionService(
-        agentRepository: agents,
+        actors: actorOf,
         conversationRepository: conversations,
         messagingRepository: spaces,
         modeResolver: _FakeModeResolver(),
@@ -349,12 +375,14 @@ void main() {
         fileSearch: _FakeFileSearch(),
         codeRunnerAvailability: () => throw StateError('db closed'),
         codeModeLimits: (_) async => CodeModeLimits.defaults,
+        spaceMemory: _SpaceMemory(null),
       );
       final inspection = await service.inspect(
+        actingUserId: 'u-1',
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: role,
         includeContent: true,
       );
       expect(resident(inspection), isNot(contains('repl')));
@@ -362,88 +390,39 @@ void main() {
   });
 
   group('window', () {
-    test('the harness runs the model window, capped by the setting', () async {
-      agents.seed(
-        buildAgent(contextSize: 100000, modelId: 'anthropic/claude-x'),
-      );
+    test('the harness runs the model window', () async {
       final inspection =
           await buildService(
             modelWindowOf: (q) => q == 'anthropic/claude-x' ? 200000 : null,
           ).inspect(
+            actingUserId: 'u-1',
             workspaceId: workspaceId,
             spaceId: spaceId,
             conversationId: conversationId,
-            agentId: agentId,
+            runRole: role,
           );
       expect(inspection.runner, ContextRunner.harness);
-      expect(inspection.windowTokens, 100000);
-    });
-
-    test('a setting above the model window cannot widen it', () async {
-      agents.seed(
-        buildAgent(contextSize: 1000000, modelId: 'anthropic/claude-x'),
-      );
-      final inspection = await buildService(modelWindowOf: (_) => 200000)
-          .inspect(
-            workspaceId: workspaceId,
-            spaceId: spaceId,
-            conversationId: conversationId,
-            agentId: agentId,
-          );
       expect(inspection.windowTokens, 200000);
     });
 
-    test('the setting is tokens, never re-read as characters', () async {
-      agents.seed(buildAgent(contextSize: 1000000, modelId: 'local/big'));
-      final inspection = await buildService(modelWindowOf: (_) => 2000000)
-          .inspect(
-            workspaceId: workspaceId,
-            spaceId: spaceId,
-            conversationId: conversationId,
-            agentId: agentId,
-          );
-      // 1,000,000 / 3.8 was the 263k this used to report.
-      expect(inspection.windowTokens, 1000000);
-    });
-
     test('an unknown model falls back to the harness default', () async {
-      agents.seed(buildAgent(contextSize: null));
       final inspection = await buildService().inspect(
+        actingUserId: 'u-1',
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: role,
       );
       expect(inspection.windowTokens, 128000);
     });
   });
 
-  group('Claude Code agent', () {
+  group('Claude Code run', () {
     setUp(() {
-      agents.seed(
-        buildAgent(
-          contextSize: 1000000,
-          adapterId: 'claude-code',
-          modelId: 'opus',
-        ),
-      );
+      actor = buildActor(adapterId: 'claude-code', modelId: 'opus');
     });
 
-    test('the window is the setting as given, not second-guessed', () async {
-      // The CLI says 200k; a 1M setting is the operator's call, and the model
-      // id is never rewritten to a `[1m]` variant behind their back.
-      final inspection =
-          await buildService(claudeCodeWindowOf: (_) async => 200000).inspect(
-            workspaceId: workspaceId,
-            spaceId: spaceId,
-            conversationId: conversationId,
-            agentId: agentId,
-          );
-      expect(inspection.runner, ContextRunner.claudeCode);
-      expect(inspection.windowTokens, 1000000);
-    });
-
-    test('with no setting the window is the one the CLI reports', () async {
+    test('the window is the one the CLI reports for the model', () async {
       // What the installed CLI answers per `--model` id.
       Future<int?> cliWindow(String? id) async => switch (id) {
         'claude-opus-4-6[1m]' => 1000000,
@@ -451,19 +430,14 @@ void main() {
         _ => null,
       };
       Future<int> windowOf(String modelId) async {
-        agents.seed(
-          buildAgent(
-            contextSize: null,
-            adapterId: 'claude-code',
-            modelId: modelId,
-          ),
-        );
+        actor = buildActor(adapterId: 'claude-code', modelId: modelId);
         final inspection = await buildService(claudeCodeWindowOf: cliWindow)
             .inspect(
+              actingUserId: 'u-1',
               workspaceId: workspaceId,
               spaceId: spaceId,
               conversationId: conversationId,
-              agentId: agentId,
+              runRole: role,
             );
         return inspection.windowTokens;
       }
@@ -475,22 +449,17 @@ void main() {
     });
 
     test('an unreadable CLI leaves the window unknown', () async {
-      agents.seed(
-        buildAgent(
-          contextSize: null,
-          adapterId: 'claude-code',
-          modelId: 'opus',
-        ),
-      );
       final inspection =
           await buildService(
             claudeCodeWindowOf: (_) async => throw StateError('no claude'),
           ).inspect(
+            actingUserId: 'u-1',
             workspaceId: workspaceId,
             spaceId: spaceId,
             conversationId: conversationId,
-            agentId: agentId,
+            runRole: role,
           );
+      expect(inspection.runner, ContextRunner.claudeCode);
       expect(inspection.windowTokens, 0);
     });
 
@@ -501,10 +470,11 @@ void main() {
             await buildService(
               history: _FakeHistory(spaces, '## Conversation History\n\nhi'),
             ).inspect(
+              actingUserId: 'u-1',
               workspaceId: workspaceId,
               spaceId: spaceId,
               conversationId: conversationId,
-              agentId: agentId,
+              runRole: role,
               includeContent: true,
             );
         final kinds = [for (final s in inspection.segments) s.kind];
@@ -515,10 +485,7 @@ void main() {
         final rules = inspection.segmentFor(ContextSegmentKind.rules)!;
         expect(rules.parts.map((p) => p.title), isNot(contains('AGENTS.md')));
         // The `<context>` prompt sections still do.
-        expect(
-          rules.parts.map((p) => p.title),
-          containsAll(['Agent instructions', 'Persona']),
-        );
+        expect(rules.parts.map((p) => p.title), contains('Instructions'));
         // The history block, not the stored conversation.
         final conversation = inspection.segmentFor(
           ContextSegmentKind.conversation,
@@ -578,7 +545,7 @@ void main() {
               args: {
                 'space_id': spaceId,
                 'conversation_id': selectedId,
-                'agent_id': agentId,
+                'run_role': 'agent',
                 'include_content': true,
               },
               workspaceId: workspaceId,
@@ -607,12 +574,13 @@ void main() {
   });
 
   test('the runner survives the wire round-trip', () async {
-    agents.seed(buildAgent(adapterId: 'claude-code', modelId: 'opus'));
+    actor = buildActor(adapterId: 'claude-code', modelId: 'opus');
     final inspection = await buildService().inspect(
+      actingUserId: 'u-1',
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
+      runRole: role,
     );
     final back = ContextInspection.fromJson(inspection.toJson());
     expect(back.runner, ContextRunner.claudeCode);
@@ -624,10 +592,11 @@ void main() {
 
   test('summary mode carries sizes but no content', () async {
     final inspection = await buildService().inspect(
+      actingUserId: 'u-1',
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
+      runRole: role,
     );
     expect(inspection.hasContent, isFalse);
     expect(inspection.segments, isNotEmpty);
@@ -640,13 +609,27 @@ void main() {
     }
   });
 
-  test('a foreign-workspace agent resolves to nothing', () async {
+  test('a role the conversation has no actor for is refused', () async {
     await expectLater(
       buildService().inspect(
+        actingUserId: 'u-1',
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        conversationId: conversationId,
+        runRole: RunRole.checker,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('a foreign-workspace conversation resolves to nothing', () async {
+    await expectLater(
+      buildService().inspect(
+        actingUserId: 'u-1',
         workspaceId: 'ws-OTHER',
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: role,
       ),
       throwsArgumentError,
     );
@@ -655,10 +638,11 @@ void main() {
   test('an unknown space in the workspace is refused', () async {
     await expectLater(
       buildService().inspect(
+        actingUserId: 'u-1',
         workspaceId: workspaceId,
         spaceId: 'no-such-space',
         conversationId: conversationId,
-        agentId: agentId,
+        runRole: role,
       ),
       throwsArgumentError,
     );
@@ -683,7 +667,7 @@ void main() {
           args: {
             'space_id': spaceId,
             'conversation_id': conversationId,
-            'agent_id': agentId,
+            'run_role': 'agent',
             'include_content': true,
           },
           workspaceId: workspaceId,
@@ -719,7 +703,7 @@ void main() {
             args: {
               'space_id': spaceId,
               'conversation_id': id,
-              'agent_id': agentId,
+              'run_role': 'agent',
             },
             workspaceId: workspaceId,
             deviceId: 'device-1',
@@ -730,30 +714,31 @@ void main() {
         reason: id,
       );
     }
-    expect(filesystem.skillSyncs, isEmpty);
   });
 
-  test('a provisioned overlay wins over the agent dir fallback', () async {
-    final overlay = Directory(
-      p.join(tmp.path, 'conversations', spaceId, 'agents', 'ada'),
-    );
-    await overlay.create(recursive: true);
-    await File(
-      p.join(overlay.path, 'AGENTS.md'),
-    ).writeAsString('# Overlay rules\n\nOverlay wins.');
+  test('without a provisioned overlay the run works in the space', () async {
+    await Directory(
+      p.join(tmp.path, 'conversations', spaceId, 'agents'),
+    ).delete(recursive: true);
 
     final inspection = await buildService().inspect(
+      actingUserId: 'u-1',
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
+      runRole: role,
       includeContent: true,
     );
-    expect(inspection.workingDirectory, overlay.path);
-    final rules = inspection.segmentFor(ContextSegmentKind.rules)!;
     expect(
-      rules.parts.where((p) => p.title == 'AGENTS.md').single.content,
-      contains('Overlay wins.'),
+      inspection.workingDirectory,
+      p.join(tmp.path, 'conversations', spaceId),
+    );
+    expect(
+      inspection
+          .segmentFor(ContextSegmentKind.rules)!
+          .parts
+          .map((p) => p.title),
+      isNot(contains('AGENTS.md')),
     );
   });
 
@@ -775,17 +760,14 @@ void main() {
       expect(op.requiredCapability, SessionCapability.fullClient);
       expect(op.repoAccess, RepoGrantLevel.read);
       expect(op.repoAccessVia, isNotNull);
-      expect(
-        op.requiredArgs,
-        containsAll(['space_id', 'conversation_id', 'agent_id']),
-      );
+      expect(op.requiredArgs, containsAll(['space_id', 'conversation_id']));
 
       final data = await op.handler(
         const RepoOpContext(
           args: {
             'space_id': spaceId,
             'conversation_id': conversationId,
-            'agent_id': agentId,
+            'run_role': 'agent',
           },
           workspaceId: workspaceId,
           deviceId: 'device-1',
@@ -795,7 +777,7 @@ void main() {
       final inspection = ContextInspection.fromJson(
         (data['inspection'] as Map).cast<String, dynamic>(),
       );
-      expect(inspection.agentName, 'Ada');
+      expect(inspection.runRole, role);
       expect(inspection.hasContent, isFalse);
       expect(
         inspection.segments.map((s) => s.kind),
@@ -807,7 +789,7 @@ void main() {
           args: {
             'space_id': spaceId,
             'conversation_id': conversationId,
-            'agent_id': agentId,
+            'run_role': 'agent',
             'include_content': true,
           },
           workspaceId: workspaceId,
@@ -828,34 +810,16 @@ void main() {
 
   test('wire round-trip preserves the payload the client renders', () async {
     final inspection = await buildService().inspect(
+      actingUserId: 'u-1',
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      agentId: agentId,
+      runRole: role,
       includeContent: true,
     );
     final restored = ContextInspection.fromJson(inspection.toJson());
     expect(restored.toJson(), inspection.toJson());
   });
-}
-
-class _FakeAgents implements AgentRepository {
-  final Map<String, Agent> _byId = {};
-
-  void seed(Agent agent) => _byId['${agent.workspaceId}/${agent.id}'] = agent;
-
-  @override
-  Future<Agent?> getById(String workspaceId, String agentId) async =>
-      _byId['$workspaceId/$agentId'];
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) => Stream.value([
-    for (final a in _byId.values)
-      if (a.workspaceId == workspaceId) a,
-  ]);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeConversations implements ConversationRepository {
@@ -877,6 +841,13 @@ class _FakeConversations implements ConversationRepository {
     required String workspaceId,
     required String conversationId,
   }) async => _byId['$workspaceId/$conversationId'];
+
+  /// Every seeded conversation is a root.
+  @override
+  Future<Conversation?> rootOf({
+    required String workspaceId,
+    required String conversationId,
+  }) => getById(workspaceId: workspaceId, conversationId: conversationId);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -963,24 +934,14 @@ class _FakeFilesystem implements WorkspaceFilesystemPort {
   final String _root;
 
   @override
-  Future<String> agentDir(String workspaceId, String agentSlug) async =>
-      p.join(_root, 'agents', agentSlug);
+  Future<String> skillsDir(String workspaceId) async => p.join(_root, 'skills');
+
+  @override
+  Future<List<String>> listSkillSlugs(String workspaceId) async => const [];
 
   @override
   Future<String> spaceDir(String workspaceId, String conversationId) async =>
       p.join(_root, 'conversations', conversationId);
-
-  /// (workspaceId, agentSlug, skillSlugs) recorded from the pre-scan heal.
-  final List<(String, String, List<String>)> skillSyncs = [];
-
-  @override
-  Future<void> syncAgentSkillLinks(
-    String workspaceId,
-    String agentSlug,
-    List<String> skillSlugs,
-  ) async {
-    skillSyncs.add((workspaceId, agentSlug, List.of(skillSlugs)));
-  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1040,10 +1001,28 @@ class _FakeHistory extends BuildConversationContextUseCase {
   Future<String> execute({
     required String workspaceId,
     required String spaceId,
-    required String selfAgentId,
-    required String selfAgentName,
+    RunRole readerRole = RunRole.agent,
     required String taskDescription,
     required int characterBudget,
     required String conversationId,
   }) async => _block;
+}
+
+/// A space memory whose section is [section] for every run.
+class _SpaceMemory implements SpaceMemoryPromptPort {
+  _SpaceMemory(this.section);
+
+  final String? section;
+
+  final List<String?> askedFor = [];
+
+  @override
+  Future<String?> promptSectionFor({
+    required String workspaceId,
+    required String conversationId,
+    required String? actingUserId,
+  }) async {
+    askedFor.add(actingUserId);
+    return section;
+  }
 }

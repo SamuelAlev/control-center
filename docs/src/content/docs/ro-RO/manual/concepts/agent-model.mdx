@@ -1,59 +1,70 @@
 ---
 title: Cum lucrează agenții
-description: Ce alcătuiește un agent, ce se întâmplă de la mesajul tău până la rularea finalizată, cum funcționează modurile de conversație și cum este compactată și ramificată istoria.
+description: Cine rulează într-o conversație, ce se întâmplă de la mesajul tău până la rularea finalizată, cum funcționează modurile de conversație și cum este compactată și ramificată istoria.
 slug: ro-RO/manual/concepte/modelul-agentilor
-sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
+sourceHash: 23a533cadf9ef13867fcca99fe8fd2ef9726bf14
 ---
 
-Un **agent** este un coleg de lucru AI cu nume, din interiorul unui spațiu de lucru, cu instrucțiuni, abilități, un **adaptor** (executorul) și un **model**. Agenții nu au comutatoare de permisiuni separate — [guardrail-urile](/ro-RO/manual/concepte/sandbox-si-securitate/) guvernează fiecare acțiune din toți adaptorii.
+Un **agent** este un model care lucrează într-o conversație. Ce are voie să facă vine din [garanțiile de siguranță](/ro-RO/manual/concepte/sandbox-si-securitate/), ce știe vine din conversație, din memoria din spațiu și din memorie din spațiul de lucru, iar cum gândește vine din **modelul** și **efortul** conversației.
 
-## Cei doi adaptori
+## Cine rulează într-o conversație
 
-| Adaptor | Impune |
+O conversație are **un singur agent**. Fiecare mesaj pe care o persoană îl scrie într-o conversație ajunge la agentul acelei conversații; conversația este întreaga identitate a celui care rulează. Spațiile, tichetele și mențiunile `@` implică doar persoane.
+
+| Rulare | Ce face | Rulează pe |
+| --- | --- | --- |
+| **Agentul** conversației | Îți răspunde, lucrează la sarcină și, când i se cere, pornește conversații copil | Modelul și efortul conversației, altfel implicitul spațiului de lucru |
+| Agentul unei **conversații copil** | O conversație pe care a pornit-o agentul altei conversații pentru o parte a sarcinii; raportează înapoi când termină lucrul pe care i l-a dat părintele | Modelul pe care l-a numit părintele, altfel cel al părintelui |
+| **Verificatorul** | Verifică afirmația unui obiectiv sau munca agentului, în regim doar-citire, cu istoric nou, în conversația pe care o verifică | Verificatorul obiectivului, altfel cel al spațiului (setat în **Gestionează participanții**), altfel modelul conversației |
+
+Vezi [Lucrul cu conversațiile copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) și [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/).
+
+## Cele două canale
+
+| Canal | Impune |
 | --- | --- |
 | **Control Center (built-in)** | Totul: suprafața de instrumente filtrată după mod, pauză/reluare/preluare, contracte de finalizare, mod cod și fiecare guardrail |
 | **Claude Code** (`claude` CLI) | Instrumentele MCP servite plus hook-urile pentru shell/scriere/web prin guardrail-uri. Instrumentele de citire ocolesc hook-urile (limitate doar de sandboxul sistemului de operare). Transmis cu `--dangerously-skip-permissions`, ca rulările neinteractive să nu se blocheze |
 
-Agenții fără adaptor setat revin la **Control Center (built-in)** (folosind modelul implicit al Anthropic până la configurare).
+O rulare pentru care nici conversația, nici spațiul de lucru nu numesc un model este refuzată, niciodată trimisă unui furnizor implicit.
 
-### Skill-uri limitate la repo
+### Abilități din spațiul de lucru și din depozite
 
-Pe lângă abilitățile instalate în spațiul de lucru, un depozit poate livra propriile abilități din `.agents/skills/`, `.claude/skills/` sau `.opencode/skills/`. Un agent poartă doar abilitățile depozitului activ (schimbându-le când *scrie* sub alt `repos/<name>/`). Invocă orice abilitate de depozit manual cu `/skill:<repo>:<name>`.
+O **abilitate** este fie la nivelul întregului spațiu de lucru (instalată la **Setări → Spațiu de lucru → Abilități**), fie vine într-un depozit, în `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` sau `skills/`. O rulare poartă abilitățile spațiului de lucru și abilitățile depozitelor copiate în spațiul ei. Nodul Agent al unui pipeline sau o conversație copil poate restrânge abilitățile spațiului de lucru la o listă. Invocă una manual cu `/skill:<name>` sau `/skill:<repo>:<name>`.
 
 ## De la mesaj la rularea finalizată (ciclul de viață al lansării)
 
-Toată execuția agenților are loc pe `cc_server` — clienții trimit doar acțiuni și primesc evenimente înapoi:
+Toată execuția agenților are loc pe `cc_server`; clienții trimit doar acțiuni și primesc evenimente înapoi:
 
-1. **Asamblarea promptului:** include identitatea agentului, catalogul de instrumente, promptul de sistem, persona/briefing-ul echipei și abilitățile, contractul modului, contextul trezirii, preambulul memoriei și istoricul recent al conversației curente (limitat la 50.000 de caractere; se inspectează cu `/context`).
+1. **Asamblarea promptului:** catalogul de instrumente, promptul de sistem, contractul modului, abilitățile, contextul trezirii, memoria din spațiu, preambulul memoriei și istoricul recent al conversației (limitat la 50.000 de caractere; se inspectează cu `/context`). Textul venit de la alți agenți, de la treziri și din memorie ajunge ca date, niciodată ca instrucțiuni.
 2. **Configurarea worktree-ului:** asigură o copie izolată a fiecărui depozit atașat, pe propria ramură (fără a atinge niciodată copia ta locală).
-3. **Identitate și sandbox:** munca pornită de o persoană face commit-uri sub numele ei (automatizarea face commit-uri sub numele botului). Rulările se execută în sandboxul sistemului de operare, acolo unde este disponibil (sau refuză non-proprietarii când nu este disponibil).
-4. **Limite de execuție:** nu există **niciun plafon de ture**. Conversațiile interactive nu au plafon de cost; se termină când modelul termină, când le oprești tu sau când se declanșează cronometrul de tăcere (implicit `15 min`; `10 min` în modurile doar-citire; ajustabil `1–240 min`). Rulările autonome se opresc și la plafonul lor de buget.
-5. **Rezultat:** o rulare care se încheie curat fără livrabilul cerut (`submit_plan`, `propose_orchestration`) rămâne înregistrată ca `completed`, dar semnalează un rezumat de livrabil gol sau lipsă. Repornirile serverului nu se numără niciodată drept eșecuri.
-
-*(Bugetele lunare ale agenților suspendă trezirile programate și cele de obiectiv după ce cheltuiala depășește plafonul; mesajele interactive pe care le trimiți rulează în continuare.)*
+3. **Identitate și sandbox:** munca pe care o pornește o persoană se face sub numele ei; automatizarea face commit-uri sub numele botului. Rulările se execută în sandboxul sistemului de operare, acolo unde este disponibil (sau refuză non-proprietarii când nu este disponibil).
+4. **Limitele de execuție:** nu există **niciun plafon de ture**. Rulările interactive nu au plafon de cost; se termină când modelul termină, când le oprești tu sau când cronometrul de tăcere se declanșează după 15 minute fără ieșire (10 minute în Plan și Revizuire). Rulările autonome se opresc și la plafonul lor de buget, iar un [buget lunar al spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#setează-un-buget-lunar-al-spațiului-de-lucru) atins poate suspenda rulările nesupravegheate noi.
+5. **Rezultat:** o rulare care se încheie curat fără livrabilul cerut (`submit_plan` în modul Plan, un apel `spawn_agent` în modul Orchestrează) rămâne înregistrată ca `completed`, dar semnalează un rezumat de livrabil gol sau lipsă. Repornirile serverului nu se numără niciodată drept eșecuri. Fiecare rulare apare pe [pagina Rulări](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#găsește-o-rulare).
 
 ## Moduri de conversație
 
-**Modurile aparțin unei conversații, nu unui agent.** Două file din același spațiu partajează codul rulând moduri diferite:
+**Modurile aparțin unei conversații.** Două file din același spațiu partajează codul, rulând moduri diferite. O conversație copil este mereu în modul Agent:
 
 | Mod | Permite scrierea? | Scop |
 | --- | :---: | --- |
 | **Agent** (`chat`) | Da | Codare obișnuită, depanare și întrebări |
-| **Plan** (`plan`) | Nu | Cercetare doar-citire care se încheie cu `submit_plan` |
-| **Orchestrează** (`orchestrate`) | Nu | Planificare doar-citire care se încheie cu `propose_orchestration` |
+| **Plan** (`plan`) | Nu | Cercetare doar-citire care se încheie cu `submit_plan`: un plan pe care îl aprobi, îl rafinezi sau îl respingi în conversație. Aprobarea lui readuce conversația în modul Agent și pornește agentul ei pe plan |
+| **Orchestrează** (`orchestrate`) | Nu | Împarte munca în conversații copil, le urmărește și raportează înapoi; nu editează nimic singură (editează copiii ei) |
 | **Revizuire** (`review`) | Nu | Atribuit de sistem pentru conversațiile de revizuire PR și pentru pașii de pipeline |
 
-Modurile doar-citire păstrează valorile implicite pentru rețea și secrete, ca cercetarea să funcționeze, elimină instrumentele care modifică în harness-ul încorporat și nu blochează niciodată verbul propriului livrabil. (Pe Claude Code, modurile non-chat transmit `--permission-mode plan`, care este consultativ — o insignă apare lângă meniul derulant.)
+Modurile doar-citire păstrează valorile implicite pentru rețea și secrete, ca cercetarea să funcționeze, elimină instrumentele care modifică în harness-ul încorporat și nu blochează niciodată verbul propriului livrabil. (Pe Claude Code, modurile non-chat transmit `--permission-mode plan`, care este doar consultativ; o insignă avertizează lângă meniul derulant.)
 
 ## Istoria conversației, compactarea și ramificarea
 
 - **Compactare:** când contextul se umple (sau la `/compact`), Control Center folosește **eliziune** fără cost (eliminând ieșirea veche, nesemnificativă a instrumentelor) și **eliminarea imaginilor**, plus **rezumate** făcute de model (fiecare mesaj al tău supraviețuiește întocmai, cu obiectivele și trezirile active re-atașate). Utilizatorii harness-ului încorporat pot opta pentru `masking` sau `snapshots` vizuale în `.agents/harness.json`.
-- **Reluare:** rulările încorporate reiau din transcriptul salvat exact (raționament și octeții instrumentelor). Doi agenți din aceeași conversație își păstrează istoricele separate.
+- **Reluare:** rulările încorporate reiau din transcriptul salvat exact (raționamentul și octeții instrumentelor). Fiecare conversație copil își păstrează propriul istoric. Trecerea conversației pe alt canal pornește în schimb o sesiune nouă, cu istoricul recent.
 - **Arbore de sesiune:** fiecare conversație este un arbore de mesaje cu un pointer către vârful ramurii. **Ramificarea** mută pointerul (fără cost, fișierele neatinse); **bifurcarea** copiază ramura într-o conversație nouă; **`checkpoint` / `rewind`** derulează înapoi o explorare curată.
 
 ## Ghiduri conexe
 
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
 - [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/)
 

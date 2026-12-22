@@ -1,37 +1,58 @@
 ---
-title: エージェントの設定とチケットのライフサイクル
-description: エージェントのエンティティのフィールド、列挙型、`.agents/harness.json` の設定、シェルフック、ライブ状態、チケットのステータス遷移とフィールド。
+title: 実行設定、子会話、チケットのライフサイクル
+description: 実行設定、子会話のフィールドと上限、`.agents/harness.json` の設定、シェルフック、チケットのステータス遷移とフィールド。
 slug: ja-JP/マニュアル/リファレンス/エージェント設定
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## エージェントエンティティのフィールド
+## 実行設定
+
+実行のアダプター、モデル、推論の程度（`RunSettings`）:
 
 | フィールド | 型 | 備考 |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | 一意の ID と所有するワークスペース（必須） |
-| `name`, `title` | `String` | 短い `@` メンション用の ID と役割名（必須、空不可） |
-| `agentMdPath` | `String` | エージェントの `.md` 定義ファイルへのパス |
-| `reportsTo` | `String?` | 親エージェントの ID |
-| `skills` | `AgentSkills` | 大文字と小文字を区別しない、変更不可のスキル ID の集合 |
-| `persona`, `systemPrompt` | `String?` | 振る舞いのペルソナと、追加される **エージェントの指示** |
-| `adapterId`, `modelId` | `String?` | `cc-harness`（null の場合の既定値）または `claude-code`。モデル ID |
-| `effort` | `String?` | 推論レベルの ID（モデルの `thinkingLevels` から取得） |
-| `contextSize` | `int?` | 最大コンテキストトークン数（組み込みの上限を設定し、Claude Code の使用量を計測する） |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace`（既定）または `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active`（既定）、`paused`（予算による停止。7 日以内に待機）、`archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | マイクロドル単位の月額上限（`0` は無制限）、または共有ポリシー |
-| `silenceTimeoutMinutes` | `int?` | 上書き（`1–240`） |
-| `maxConcurrentTasks` | `int` | 既定値は `1`（在席時の容量） |
-| `strictMode` | `bool` | **厳格なアイデンティティチェック** として保存され、実行時には使われない |
-| `createdAt` | `DateTime` | 作成日時 |
+| `adapterId` | `String` | アダプター: `cc-harness`（Control Center 組み込み）または `claude-code` |
+| `modelId` | `String` | アダプターがワークスペース向けに一覧表示するモデル（`list_models`、`runModels.list`）。`adapter/model` の形式で書きます |
+| `effort` | `String?` | モデルの推論の程度のいずれか。段階のないモデルでは指定しません |
 
-**導出される `AgentLiveState`（並び順）:** `running`（0）→ `blocked`（1）→ `failed`（2）→ `queued`（3、実行単位のみ）→ `succeeded`（4、実行単位のみ）→ `idle`（5）→ `neverRun`（6）。
+**取得元:**
+
+| 実行 | 設定 |
+| --- | --- |
+| 会話のエージェント | 会話自身の設定。なければワークスペースの `default_run_settings` |
+| 子会話のエージェント | 子会話自身の設定。`spawn_agent` で指定された設定、なければ親の設定で、子会話の開始時に子会話に書き込まれます |
+| チェッカー（`run_role = checker`） | ゴールのチェッカーの設定、なければスペースの設定、それもなければ会話の設定 |
+| パイプラインのステップ | ステップにインラインで指定されたエージェントの設定、なければそれを設定する最初のリンク済みのエージェントノードの設定、それもなければワークスペースの既定の設定 |
+| 短いタスク（タイトル、`/btw`、`/handoff`、`/goal` の聞き取り） | `small_task_run_settings`、なければ既定のプロバイダーの高速なモデル、それもなければ既定の設定。設定がなければ無効 |
+
+設定のない実行は `run_settings_missing` で拒否されます。不明なアダプター、モデル、推論の程度も拒否され、別のものに置き換えられることはありません。`conversation.setRunSettings` にはスペースへの書き込み権限が必要で、次の実行から適用されます。アダプターを変更すると、新しいネイティブセッションが開始されます。
+
+## 子会話
+
+子会話は、親を持つ `conversations` の行です。次のフィールドは子会話にのみ設定されます:
+
+| フィールド | 型 | 備考 |
+| --- | --- | --- |
+| `parentConversationId` | `String` | 子会話を開始したエージェントがいる会話。同じスペース内にあります |
+| `spawnDepth` | `int` | ルートの子なら 1、子の子なら 2 |
+| `title` | `String` | 目的を表す 1〜80 文字の名前。同じ親の子会話の中で一意です（閉じた子会話も名前を保持します） |
+| `task` | `String` | 子会話の依頼内容。そのタブの先頭に固定表示されます |
+| `runSettings` | `RunSettings` | その子会話の実行が使うアダプター、モデル、推論の程度 |
+| `skills` | `List<String>?` | スキルの参照（`slug` または `repo:<repoId>:<slug>`）。null の場合は、親が持つすべてのスキルを使えます |
+| `readOnly` | `bool` | 読み取り専用の実行プロファイル。読み取り専用の親の実行から引き継がれます |
+| `subAgentState` | 列挙型 | `running`、`queued`（実行枠の空きを待機中）、`idle`（再開できる状態）、`stopped`（閉じられています。そこに書き込むと再び開きます） |
+
+子会話は常にエージェント（`chat`）モードで動作します。その実行は、親の実行が代わって行動している人のために動きます。子会話に人が書き込んで開始した実行は、その人のために動きます。
+
+**上限:** 深さは 2 まで（ルートは 0）、ツリーごとに停止していない子会話は 8 個まで、親ごとに同時に実行できるのは 4 個まで（残りは待機）、メッセージは 16,384 文字まで、会話のペアごとに毎分 10 件まで、人のメッセージの間にツリー内で送られるメッセージは 100 件まで（`agent_turn_ceiling`）。
+
+**拒否の種類:** `agent_depth_exceeded`、`agent_turn_ceiling`、`agent_roster_full`、`agent_message_too_long`、`agent_rate_limited`、`agent_reply_cycle`、`agent_bad_reply`、`agent_bus_busy`、`agent_question_answered`、`agent_title_taken`、`agent_title_invalid`、`agent_unknown_title`、`agent_child_closed`、`agent_not_parent`、`agent_unknown_model`、`agent_skills_outside_parent`、`agent_spawn_failed`、および `budget_blocked`（[ワークスペースの予算](/ja-JP/マニュアル/ハウツーガイド/コスト管理/#月間のワークスペース予算を設定する)が実行を保留している間の起動）。人が子会話に対してできないことは次のとおりです: `conversation_child_mode`（モードの変更）、`conversation_child_archive`（子会話だけをアーカイブすること。閉じるか、そのルートをアーカイブします）、`conversation_child_fork`（フォーク）、`conversation_child_target`（子会話に対するゴール、スケジュール、起動ルール、チケットの開始、チャットブリッジ、スレッド）、および `conversation_not_child`（ルートに対する子会話の操作）。子会話で `/plan` を使うと、モードの変更として拒否されます。子会話のタイトルは 1〜80 文字で、大文字と小文字を区別せずに同じ親の子会話の中で一意であり、`parent`、`all`、`you` のいずれでもない必要があります。
+
+**メッセージ**（`agent_messages`）: `from_conversation_id`、`to_conversation_id`、`kind`（`message`、`question`、`answer`、`progress`、`report`）、`body`、`reply_to`、`created_at`、`delivered_at`。メッセージは配信の前に記録されます。`progress` のメモが実行を開始することはありません。
 
 ## `.agents/harness.json`（組み込みハーネス）
 
-まず実行の作業ディレクトリから、次に `agents/<slug>/` から読み込まれます（すべてのキーは省略可能です。このファイル内の `hooks` は無視されます）:
+実行の作業ディレクトリから読み込まれます（すべてのキーは省略可能です。このファイル内の `hooks` は無視されます）:
 
 | キー | 既定値 | 効果 |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## シェルフック（サーバー所有者のみ）
 
-`<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` に手動で配置します（シェバンを持つ実行可能なスクリプトで、タイムアウトは 30 秒です。認証情報を一切持たないサンドボックス内で実行されます）:
+`<data dir>/_agent_hooks/<workspace id>/hooks.json` に手動で配置します。ワークスペースのすべての実行に適用されます（シェバンを持つ実行可能なスクリプトで、タイムアウトは 30 秒です。認証情報を一切持たないサンドボックス内で実行されます）:
 
 | キー | 実行のタイミング | 終了コードの動作 |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ camelCase で保存されます（null は `open` として解釈されます）
 - **優先度（Linear の 0〜4）:** `0` `none`、`1` `urgent`、`2` `high`、`3` `medium`、`4` `low`。
 - **プロバイダー:** `local`（既定）、`linear`（リモートのミラー）。`jira` と `clickup` は近日公開として表示されます。GitHub Issues の同期は、`provider: local` と `originKind: externalSync` として保存されます。
 - **起点:** `manual`（既定）、`externalSync`（ベンダーからの取り込み）。宣言済みですが未使用: `pipelineStep`、`agentDelegation`、`recovery`。
+- **担当者:** 人（`assignedUserId`）。**AIで開始**（`tickets.startWithAi`、または実行から呼ぶ `start_ticket_with_ai`）は、ワークスペースの既定のモデルで、チケットのスペースに会話を開き、それを `conversationId` として保存します。拒否の種類は `ticket_already_started`、`ticket_closed`、`ticket_space_missing`、`run_settings_missing` です。
 - **関係:** 保存されるエッジ `blocks`、`relates_to`、`duplicate_of`（および `parentTicketId`）から、`blockedBy`、`blocking`、`relatedTo`、`duplicateOf`、`duplicatedBy`、`subIssueOf`、`parentOf` が導出されます。
 - **変更の集中点:** `TicketWorkflowService` はワークスペースの所有権を確認し（`WorkspaceMismatchException`）、楽観的な `version` による再試行を使い、強制されない限り遷移を適用します。
-- **ミラーとオーバーレイのフィールド:** ミラー（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）とオーバーレイ（`parentTicketId`、`projectId`、`assignedAgentId`、`assigneeType`、`assignedTeamId`、`delegatedByAgentId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`linkedPrIds`、`collaborators`）。
+- **ミラーとオーバーレイのフィールド:** ミラー（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）とオーバーレイ（`parentTicketId`、`projectId`、`assignedUserId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`conversationId`、`linkedPrIds`、`collaborators`）。
 
 ## 関連項目
 
-- [エージェントの作成と設定](/ja-JP/マニュアル/ハウツーガイド/エージェント作成/)
+- [モデルと推論の程度を選ぶ](/ja-JP/マニュアル/ハウツーガイド/モデル選択/)
+- [子会話と並列スペースを使う](/ja-JP/マニュアル/ハウツーガイド/並列エージェント/)
 - [チケットとプロジェクト](/ja-JP/マニュアル/ハウツーガイド/チケット管理/)
 - [パイプラインのステップとドメインイベント](/ja-JP/マニュアル/リファレンス/パイプラインステップ/)

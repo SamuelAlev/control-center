@@ -17,10 +17,7 @@ class SpaceFactory {
   /// (tests, a client-side composition with no provisioner). A null bus means
   /// nothing provisions, which is the correct behaviour there — not a silently
   /// skipped step on a host that does.
-  const SpaceFactory({
-    required this._repository,
-    this._eventBus,
-  });
+  const SpaceFactory({required this._repository, this._eventBus});
 
   final MessagingRepository _repository;
   final DomainEventBus? _eventBus;
@@ -34,8 +31,7 @@ class SpaceFactory {
   /// the provisioner reads it).
   Future<Space> create(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -48,7 +44,6 @@ class SpaceFactory {
     final space = await _repository.createSpace(
       workspaceId,
       name,
-      agentIds,
       mode: mode,
       pipelineRunId: pipelineRunId,
       createdByUserId: createdByUserId,

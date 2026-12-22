@@ -3,7 +3,7 @@ enum PrincipalType {
   /// A human user (`users` table).
   user,
 
-  /// An AI agent (`agents` table).
+  /// The agent of one conversation.
   agent;
 
   /// The value persisted in the database and sent over the wire.
@@ -20,24 +20,28 @@ enum PrincipalType {
   }
 }
 
-/// The actor performing an action: a human user or an agent.
+/// The actor performing an action: a human user or an agent of a
+/// conversation.
 ///
-/// Humans and agents are co-equal participants; everything that records "who
-/// did this" (messages, tickets, reviews, plans, run logs, audit entries)
-/// resolves through a [Principal] instead of a bare id, so attribution never
-/// collapses N humans into one sentinel.
+/// Everything that records "who did this" (messages, reviews, plans, audit
+/// entries) resolves through a [Principal] instead of a bare id, so
+/// attribution never collapses N humans into one sentinel.
 ///
-/// Wire format is `user:<id>` / `agent:<id>` (see [wire] and [parse]).
+/// Wire format is `user:<userId>` / `agent:<conversationId>` (see [wire] and
+/// [parse]).
 sealed class Principal {
   const Principal();
 
-  /// Builds the principal for [type] + [id].
+  /// Builds the principal for [type] + [id]. Throws [FormatException] for an
+  /// empty agent [id].
   factory Principal.of(PrincipalType type, String id) => switch (type) {
     PrincipalType.user => UserPrincipal(id),
-    PrincipalType.agent => AgentPrincipal(id),
+    PrincipalType.agent =>
+      AgentPrincipal.tryFromId(id) ??
+          (throw FormatException('Invalid agent principal id: $id')),
   };
 
-  /// The bare identifier (user id or agent id).
+  /// The bare identifier: the user id, or the agent's conversation id.
   String get id;
 
   /// Which kind of actor this is.
@@ -63,10 +67,12 @@ sealed class Principal {
       return null;
     }
     final type = PrincipalType.fromWire(value.substring(0, sep));
-    if (type == null) {
-      return null;
-    }
-    return Principal.of(type, value.substring(sep + 1));
+    final id = value.substring(sep + 1);
+    return switch (type) {
+      null => null,
+      PrincipalType.user => UserPrincipal(id),
+      PrincipalType.agent => AgentPrincipal.tryFromId(id),
+    };
   }
 
   /// Parses a [wire]-encoded principal; throws [FormatException] on malformed
@@ -106,14 +112,25 @@ class UserPrincipal extends Principal {
   PrincipalType get type => PrincipalType.user;
 }
 
-/// An agent acting on its own behalf (or on behalf of a requesting user,
-/// which is recorded separately where it matters, e.g. git authorship).
+/// The agent of one conversation. A conversation has exactly one agent, so
+/// the conversation is the agent's identity.
+///
+/// It acts for the person its run acts for, which is recorded separately
+/// where it matters (git authorship, the run row).
 class AgentPrincipal extends Principal {
-  /// Creates an [AgentPrincipal] for [id].
-  const AgentPrincipal(this.id) : assert(id != '', 'agentId must not be empty');
+  /// Creates an [AgentPrincipal] for the agent of [conversationId].
+  const AgentPrincipal({required this.conversationId})
+    : assert(conversationId != '', 'conversationId must not be empty');
+
+  /// Reads [id] (a conversation id); null when it is empty.
+  static AgentPrincipal? tryFromId(String id) =>
+      id.isEmpty ? null : AgentPrincipal(conversationId: id);
+
+  /// The conversation whose agent this is.
+  final String conversationId;
 
   @override
-  final String id;
+  String get id => conversationId;
 
   @override
   PrincipalType get type => PrincipalType.agent;

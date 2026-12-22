@@ -2,7 +2,7 @@
 title: Pianificazioni e risvegli su eventi
 description: Risveglia gli agenti più tardi a intervalli, con cron o su evento di repository invece di interrogarli, e gestisci i risvegli in attesa e i limiti.
 slug: it-IT/manuale/guide/pianificazioni-risvegli
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Gli agenti non dormono né interrogano mentre attendono. Invece, tu o l'agente pianifica un **risveglio**: una voce durevole nel database che avvia o riprende un'esecuzione a un orario stabilito o quando si verifica un evento, sopravvivendo ai riavvii del server.
@@ -37,7 +37,7 @@ Gli agenti usano `wake_me` per le pianificazioni (massimo 30 giorni, predefinito
 | `on:ticket:<id>` | Il ticket si conclude |
 | `on:pipeline_run:<id>` | Un'esecuzione di pipeline termina |
 
-Le azioni dell'agente stesso non attivano mai i suoi monitoraggi. Sull'harness integrato, anche i comandi `bash` in background risvegliano l'agente quando terminano.
+Pianificazioni, monitoraggi e `wake_me` appartengono a una conversazione di primo livello: una [conversazione figlia](/it-IT/manuale/guide/agenti-in-parallelo/) non può averli (viene rifiutata con `conversation_child_target`), e la finestra di pianificazione non ne offre una come destinazione. Le azioni dell'agente stesso non attivano mai i suoi monitoraggi. Sull'harness integrato, anche i comandi `bash` in background risvegliano l'agente quando terminano.
 
 ## Ispeziona e controlla i risvegli
 
@@ -64,7 +64,7 @@ Gli amministratori configurano i valori predefiniti in **Impostazioni → Spazio
 ## Guide correlate
 
 - [Obiettivi di lunga durata](/it-IT/manuale/guide/persegui-obiettivo/)
-- [Esegui agenti in parallelo e insieme](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Lavorare con le conversazioni figlie e gli spazi paralleli](/it-IT/manuale/guide/agenti-in-parallelo/)
 - [Pipeline e trigger](/it-IT/manuale/guide/crea-pipeline/)
 
 ## Concetti correlati

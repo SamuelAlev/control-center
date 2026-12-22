@@ -234,16 +234,7 @@ void main() {
   });
 
   test('a built-in pipeline reads only what its starts provide', () {
-    final seeds = builtInPipelineSeeds(
-      workspaceId: 'w',
-      agentIds: const BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'architect',
-        engineer: 'engineer',
-        librarian: 'librarian',
-        ceo: 'ceo',
-      ),
-    );
+    final seeds = builtInPipelineSeeds(workspaceId: 'w');
     // Each seed as a workspace has it: one start node per trigger it ships
     // with, so the payload is the one those triggers and the run form send
     // and nothing is excused as "some trigger may send it". A key no start

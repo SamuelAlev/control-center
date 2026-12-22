@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:cc_domain/cc_domain.dart' show ValidationException;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {
@@ -28,21 +27,6 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-1');
     db = dbs.of('ws-1');
     repo = DaoMessagingRepository(dbs);
-
-    for (var i = 1; i <= 3; i++) {
-      await db
-          .into(db.agentsTable)
-          .insert(
-            AgentsTableCompanion(
-              id: Value('agent-$i'),
-              name: Value('Agent $i'),
-              title: Value('Test Agent $i'),
-              agentMdPath: const Value(''),
-              skills: const Value(''),
-              workspaceId: const Value('ws-1'),
-            ),
-          );
-    }
   });
 
   tearDown(() async {
@@ -52,51 +36,26 @@ void main() {
 
   group('createSpace', () {
     test('creates a space', () async {
-      final space = await repo.createSpace('ws-1', 'Team Chat', [
-        'agent-1',
-        'agent-2',
-      ]);
+      final space = await repo.createSpace('ws-1', 'Team Chat');
 
       expect(space.id, isNotEmpty);
       expect(space.name, 'Team Chat');
     });
 
-    test('adds creating user and all agents as participants', () async {
-      final space = await repo.createSpace('ws-1', 'Team', [
-        'agent-1',
-        'agent-2',
-      ], createdByUserId: 'user-1');
-      final participants = await repo.getParticipants('ws-1', space.id);
-
-      final principalIds = participants.map((p) => p.principalId).toList();
-      expect(principalIds, contains('user-1'));
-      expect(principalIds, contains('agent-1'));
-      expect(principalIds, contains('agent-2'));
-      expect(participants.length, 3);
-    });
-
-    test('creates space with single agent and no user when createdByUserId '
-        'is null', () async {
-      final space = await repo.createSpace('ws-1', 'Solo', ['agent-1']);
-      final participants = await repo.getParticipants('ws-1', space.id);
-
-      expect(participants.length, 1);
-      expect(participants.single.principalId, 'agent-1');
-      expect(participants.single.isUser, isFalse);
-    });
-
-    test('creates space with no agents', () async {
+    test('seats the creating user, and nobody else', () async {
       final space = await repo.createSpace(
         'ws-1',
-        'Empty',
-        [],
+        'Team',
         createdByUserId: 'user-1',
       );
       final participants = await repo.getParticipants('ws-1', space.id);
 
-      expect(participants.length, 1);
-      expect(participants.first.principalId, 'user-1');
-      expect(participants.first.isUser, isTrue);
+      expect(participants.map((p) => p.userId), ['user-1']);
+    });
+
+    test('a space nobody created has no participant', () async {
+      final space = await repo.createSpace('ws-1', 'Solo');
+      expect(await repo.getParticipants('ws-1', space.id), isEmpty);
     });
 
     test('records a scoped repo selection for provisioning', () async {
@@ -114,7 +73,6 @@ void main() {
       final space = await repo.createSpace(
         'ws-1',
         'Scoped',
-        [],
         repoIds: const ['r-1'],
       );
 
@@ -125,7 +83,7 @@ void main() {
       // A foreign (or stale) repo id must never land in space_repos: the
       // provisioner would clone a repo this workspace does not own.
       await expectLater(
-        repo.createSpace('ws-1', 'Foreign', [], repoIds: const ['r-x']),
+        repo.createSpace('ws-1', 'Foreign', repoIds: const ['r-x']),
         throwsA(isA<ValidationException>()),
       );
     });
@@ -136,7 +94,6 @@ void main() {
       final space = await repo.createSpace(
         'ws-1',
         'No repos',
-        [],
         repoIds: const [],
       );
 
@@ -146,7 +103,7 @@ void main() {
     });
 
     test('a null repo selection stays on the all-repos default', () async {
-      final space = await repo.createSpace('ws-1', 'All repos', []);
+      final space = await repo.createSpace('ws-1', 'All repos');
 
       final row = await db.messagingDao.getSpaceById(space.id);
       expect(row?.noRepos, isFalse);
@@ -155,22 +112,24 @@ void main() {
   });
 
   group('addParticipant', () {
-    test('adds agent to space', () async {
-      final space = await repo.createSpace('ws-1', 'Group', []);
+    test('seats a person in the space', () async {
+      final space = await repo.createSpace('ws-1', 'Group');
 
-      await repo.addParticipant('ws-1', space.id, 'agent-3');
+      await repo.addParticipant('ws-1', space.id, 'user-3');
 
       final participants = await repo.getParticipants('ws-1', space.id);
-      final principalIds = participants.map((p) => p.principalId).toList();
-      expect(principalIds, contains('agent-3'));
+      expect(participants.map((p) => p.userId), contains('user-3'));
     });
   });
 
   group('getParticipants', () {
     test('returns participants for a space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', [
-        'agent-1',
-      ], createdByUserId: 'user-1');
+      final space = await repo.createSpace(
+        'ws-1',
+        'Chat',
+        createdByUserId: 'user-1',
+      );
+      await repo.addParticipant('ws-1', space.id, 'user-2');
       final participants = await repo.getParticipants('ws-1', space.id);
 
       expect(participants.length, 2);
@@ -185,7 +144,7 @@ void main() {
 
   group('sendMessage', () {
     test('sends a message to a space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.sendMessage(
         workspaceId: 'ws-1',
@@ -202,7 +161,7 @@ void main() {
     });
 
     test('sends multiple messages in order', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.sendMessage(
         workspaceId: 'ws-1',
@@ -224,7 +183,7 @@ void main() {
     });
 
     test('sends a message with metadata', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.sendMessage(
         workspaceId: 'ws-1',
@@ -241,7 +200,7 @@ void main() {
     });
 
     test('uses provided message id', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.sendMessage(
         workspaceId: 'ws-1',
@@ -259,7 +218,7 @@ void main() {
 
   group('updateMessage', () {
     test('updates message content', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -278,7 +237,7 @@ void main() {
     });
 
     test('an unknown message or sender type is refused as input', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       Future<String> send({String type = 'text', String sender = 'agent'}) =>
           repo.sendMessage(
             workspaceId: 'ws-1',
@@ -301,7 +260,7 @@ void main() {
     });
 
     test('updates message metadata', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -323,7 +282,7 @@ void main() {
 
   group('markCompacted', () {
     test('marks messages as compacted', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -351,7 +310,7 @@ void main() {
 
   group('deleteSpace', () {
     test('deletes space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.deleteSpace('ws-1', space.id);
 
       final spaces = await (db.select(
@@ -363,7 +322,7 @@ void main() {
 
   group('archiveSpace', () {
     test('archive then restore keeps the row and its data', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       expect(space.isArchived, isFalse);
 
       await repo.archiveSpace('ws-1', space.id);
@@ -389,7 +348,7 @@ void main() {
 
     test('archiving does not touch updatedAt (restores at its recency '
         'position)', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       final before = (await (db.select(
         db.spacesTable,
       )..where((t) => t.id.equals(space.id))).getSingle()).updatedAt;
@@ -404,7 +363,7 @@ void main() {
     });
 
     test('unarchiving a space that is not archived is a no-op', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.unarchiveSpace('ws-1', space.id);
 
@@ -417,7 +376,7 @@ void main() {
 
   group('updateSpaceName', () {
     test('updates space name', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.updateSpaceName('ws-1', space.id, 'New Name');
 
       final spaces = await (db.select(
@@ -439,12 +398,12 @@ void main() {
     });
 
     test('a fresh space reads as all-repos (null)', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       expect(await repo.spaceRepoSelection('ws-1', space.id), isNull);
     });
 
     test('a subset selection round-trips and replaces', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
 
       await repo.setSpaceRepos('ws-1', space.id, ['r-1', 'r-2']);
       expect(await repo.spaceRepoSelection('ws-1', space.id), ['r-1', 'r-2']);
@@ -459,7 +418,7 @@ void main() {
     test(
       'an empty selection is an explicit none, not the all-repos default',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
 
         await repo.setSpaceRepos('ws-1', space.id, const []);
 
@@ -469,7 +428,7 @@ void main() {
     );
 
     test('null restores the all-repos default from an explicit none', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.setSpaceRepos('ws-1', space.id, const []);
       expect(await repo.spaceRepoSelection('ws-1', space.id), isEmpty);
 
@@ -480,7 +439,7 @@ void main() {
     });
 
     test('a foreign or unknown repo id is refused before any write', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.setSpaceRepos('ws-1', space.id, ['r-1']);
 
       await expectLater(
@@ -494,7 +453,7 @@ void main() {
 
   group('clearSpaceMessages', () {
     test('clears all messages from a space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -512,23 +471,22 @@ void main() {
 
   group('removeParticipant', () {
     test('removes participant from space', () async {
-      final space = await repo.createSpace('ws-1', 'Group', [
-        'agent-1',
-        'agent-2',
-      ]);
+      final space = await repo.createSpace('ws-1', 'Group');
+      await repo.addParticipant('ws-1', space.id, 'user-1');
+      await repo.addParticipant('ws-1', space.id, 'user-2');
 
-      await repo.removeParticipant('ws-1', space.id, 'agent-1');
+      await repo.removeParticipant('ws-1', space.id, 'user-1');
 
       final participants = await repo.getParticipants('ws-1', space.id);
-      final principalIds = participants.map((p) => p.principalId).toList();
-      expect(principalIds, isNot(contains('agent-1')));
-      expect(principalIds, contains('agent-2'));
+      final userIds = participants.map((p) => p.userId).toList();
+      expect(userIds, isNot(contains('user-1')));
+      expect(userIds, contains('user-2'));
     });
   });
 
   group('spaceExists & getSpaceById & getMessageById', () {
     test('spaceExists is true for an existing space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       expect(await repo.spaceExists('ws-1', space.id), isTrue);
       expect(await repo.spaceExists('ws-1', 'no-such'), isFalse);
     });
@@ -538,7 +496,7 @@ void main() {
     });
 
     test('getSpaceById returns the space', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       final loaded = await repo.getSpaceById('ws-1', space.id);
       expect(loaded, isNotNull);
       expect(loaded!.name, 'Chat');
@@ -549,7 +507,7 @@ void main() {
     });
 
     test('getMessageById returns the message', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -568,7 +526,7 @@ void main() {
     test(
       'is idempotent — the same space hands back one conversation',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         final first = await repo.ensureStandingConversation('ws-1', space.id);
         final second = await repo.ensureStandingConversation('ws-1', space.id);
         expect(second, first);
@@ -582,7 +540,7 @@ void main() {
         // happens (the two ids used to be aliased to one value). Minting a
         // conversation whose `space_id` points at a conversation used to raise a
         // bare `FOREIGN KEY constraint failed` naming neither column nor id.
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         final conversationId = await repo.ensureStandingConversation(
           'ws-1',
           space.id,
@@ -600,21 +558,6 @@ void main() {
         );
       },
     );
-  });
-
-  group('addParticipant with explicit type', () {
-    test('adds a user participant', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
-      await repo.addParticipant(
-        'ws-1',
-        space.id,
-        'user-9',
-        participantType: PrincipalType.user,
-      );
-      final participants = await repo.getParticipants('ws-1', space.id);
-      final added = participants.firstWhere((p) => p.principalId == 'user-9');
-      expect(added.isUser, isTrue);
-    });
   });
 
   group('seating a person who already holds a relation', () {
@@ -638,15 +581,11 @@ void main() {
           t.relation,
     ]..sort();
 
-    Future<void> seat(String spaceId, String userId) => repo.addParticipant(
-      'ws-1',
-      spaceId,
-      userId,
-      participantType: PrincipalType.user,
-    );
+    Future<void> seat(String spaceId, String userId) =>
+        repo.addParticipant('ws-1', spaceId, userId);
 
     test('a viewer is upgraded to a participant seat', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await grant(space.id, 'user-v', 'viewer');
 
       await seat(space.id, 'user-v');
@@ -655,7 +594,7 @@ void main() {
     });
 
     test('an owner keeps the owner relation and gets no seat', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await grant(space.id, 'user-o', 'owner');
 
       await seat(space.id, 'user-o');
@@ -664,7 +603,7 @@ void main() {
     });
 
     test('an editor keeps the editor relation and gets no seat', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await grant(space.id, 'user-e', 'editor');
 
       await seat(space.id, 'user-e');
@@ -673,7 +612,7 @@ void main() {
     });
 
     test('seating a participant again changes nothing', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await seat(space.id, 'user-p');
       await seat(space.id, 'user-p');
 
@@ -683,15 +622,19 @@ void main() {
 
   group('watch streams', () {
     test('watchSpaces emits spaces', () async {
-      await repo.createSpace('ws-1', 'A', []);
+      await repo.createSpace('ws-1', 'A');
       final spaces = await repo.watchSpaces().first;
       expect(spaces.map((c) => c.name), contains('A'));
     });
 
     test('watchParticipants emits participants', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace(
+        'ws-1',
+        'Chat',
+        createdByUserId: 'user-1',
+      );
       final participants = await repo.watchParticipants('ws-1', space.id).first;
-      expect(participants.map((p) => p.principalId), contains('agent-1'));
+      expect(participants.map((p) => p.userId), contains('user-1'));
     });
 
     test('watchSpacesByWorkspace filters by workspace', () async {
@@ -715,7 +658,7 @@ void main() {
     });
 
     test('watchMessages emits newly sent messages', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       unawaited(
         expectLater(
           repo.watchMessages(
@@ -742,7 +685,7 @@ void main() {
     });
 
     test('watchMessages returns the conversation in order', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -770,7 +713,7 @@ void main() {
     });
 
     test('watchTopLevelMessagesWindow trims to the newest limit', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       for (var i = 0; i < 5; i++) {
         await repo.sendMessage(
           workspaceId: 'ws-1',
@@ -800,7 +743,7 @@ void main() {
     test(
       'watchTopLevelMessagesWindow hasMore is false under the limit',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         await repo.sendMessage(
           workspaceId: 'ws-1',
           spaceId: space.id,
@@ -824,7 +767,7 @@ void main() {
 
   group('searchInSpace', () {
     test('returns matching messages', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -845,7 +788,7 @@ void main() {
     });
 
     test('returns empty for no usable tokens', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       final hits = await repo.searchInSpace('ws-1', space.id, '   ');
       expect(hits, isEmpty);
     });
@@ -853,7 +796,7 @@ void main() {
 
   group('getTopLevelMessagePage (backfill)', () {
     test('paginates and reports hasMore / nextCursor', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       for (var i = 0; i < 5; i++) {
         await repo.sendMessage(
           workspaceId: 'ws-1',
@@ -888,7 +831,7 @@ void main() {
     test(
       'backfills to a user-message boundary when the oldest is an agent msg',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         // Seed: user, agent, agent, agent — a page of 2 ending in an agent msg
         // must pull older rows until it reaches the user message.
         await repo.sendMessage(
@@ -922,7 +865,7 @@ void main() {
     );
 
     test('returns empty page for a space with no messages', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', []);
+      final space = await repo.createSpace('ws-1', 'Chat');
       final page = await repo.getMessagePage(
         'ws-1',
         space.id,
@@ -938,7 +881,7 @@ void main() {
     test(
       'revertConversationTo with inclusive=false keeps the target',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         for (var i = 0; i < 3; i++) {
           await repo.sendMessage(
             workspaceId: 'ws-1',
@@ -964,7 +907,7 @@ void main() {
     test(
       'revertConversationTo inclusive=true reverts the target too',
       () async {
-        final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+        final space = await repo.createSpace('ws-1', 'Chat');
         for (var i = 0; i < 3; i++) {
           await repo.sendMessage(
             workspaceId: 'ws-1',
@@ -987,7 +930,7 @@ void main() {
     );
 
     test('revertConversationTo returns empty when the id is unknown', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -1002,7 +945,7 @@ void main() {
     });
 
     test('unrevertConversation restores the latest reverted batch', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       for (var i = 0; i < 3; i++) {
         await repo.sendMessage(
           workspaceId: 'ws-1',
@@ -1030,14 +973,14 @@ void main() {
     });
 
     test('unrevertConversation returns empty with no reverted batch', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       expect(await repo.unrevertConversation('ws-1', space.id), isEmpty);
     });
   });
 
   group('space mutations', () {
     test('createSpace in chat opens no conversation', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       final rows = await (db.select(
         db.conversationsTable,
       )..where((t) => t.spaceId.equals(space.id))).get();
@@ -1046,9 +989,7 @@ void main() {
 
     test('createSpace in another mode opens the standing conversation in '
         'it, and ensure returns that one', () async {
-      final space = await repo.createSpace('ws-1', 'Review', [
-        'agent-1',
-      ], mode: Mode.review);
+      final space = await repo.createSpace('ws-1', 'Review', mode: Mode.review);
       final row = await (db.select(
         db.conversationsTable,
       )..where((t) => t.spaceId.equals(space.id))).getSingle();
@@ -1059,9 +1000,7 @@ void main() {
     });
 
     test('forkConversation keeps the source conversation\'s mode', () async {
-      final space = await repo.createSpace('ws-1', 'Plan', [
-        'agent-1',
-      ], mode: Mode.plan);
+      final space = await repo.createSpace('ws-1', 'Plan', mode: Mode.plan);
       final source = await repo.ensureStandingConversation('ws-1', space.id);
       final forkId = await repo.forkConversation(
         workspaceId: 'ws-1',
@@ -1082,7 +1021,6 @@ void main() {
       final space = await repo.createSpace(
         'ws-77',
         'Managed',
-        [],
         pipelineRunId: 'run-1',
         kind: SpaceKind.agentPeer,
         mode: Mode.orchestrate,
@@ -1103,7 +1041,7 @@ void main() {
 
   group('embeddings', () {
     test('updateMessageEmbedding + getConversationEmbeddings', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -1126,7 +1064,7 @@ void main() {
 
   group('updateMessage no-op', () {
     test('updateMessage with no content/metadata is a no-op write', () async {
-      final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
+      final space = await repo.createSpace('ws-1', 'Chat');
       await repo.sendMessage(
         workspaceId: 'ws-1',
         spaceId: space.id,

@@ -9,7 +9,6 @@ import 'package:cc_domain/features/governance/domain/value_objects/artifact_bloc
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/artifacts/presentation/widgets/artifact_detail_view.dart';
 import 'package:control_center/features/artifacts/providers/artifact_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
@@ -160,7 +159,6 @@ Widget _published(
     ).overrideWith((ref) async => [_revision(1, '# Report\n\nBody.')]),
     reviewArtifactFindingsProvider('space-1').overrideWith((ref) => const []),
     spaceWideMessagesProvider.overrideWith((ref, spaceId) => messages),
-    agentDetailProvider.overrideWith((ref, id) async => null),
     // A finding's reply draft is keyed by workspace (a route always carries
     // one in the app).
     activeWorkspaceIdOverride('ws-1'),
@@ -210,7 +208,13 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
+        child: _host(
+          PrReviewArtifactTab(
+            pr: _pr(),
+            prRef: _prRef,
+            onFixConversation: (_) {},
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -244,7 +248,13 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
+        child: _host(
+          PrReviewArtifactTab(
+            pr: _pr(),
+            prRef: _prRef,
+            onFixConversation: (_) {},
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -279,7 +289,13 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr(), prRef: _prRef, onFixConversation: (_) {})),
+        child: _host(
+          PrReviewArtifactTab(
+            pr: _pr(),
+            prRef: _prRef,
+            onFixConversation: (_) {},
+          ),
+        ),
       ),
     );
     await tester.pump();

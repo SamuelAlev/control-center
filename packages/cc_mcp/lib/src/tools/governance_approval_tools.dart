@@ -7,6 +7,7 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_kind
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 Map<String, dynamic> _approvalJson(Approval a) => {
   'id': a.id,
@@ -21,26 +22,15 @@ Map<String, dynamic> _approvalJson(Approval a) => {
   'decided_at': a.decidedAt?.toIso8601String(),
 };
 
-/// The schema entry of the calling agent: filled from the run's attested
-/// grant, whatever the caller sent ([McpTool.forcedScopeKeys]).
-const Map<String, dynamic> _callerAgent = {
-  'type': 'string',
-  'description': 'Authenticated caller agent, filled by transport.',
-};
-
-/// The agent an attested call came from, or null when there is none. These
-/// tools record who acted on an approval: that is whoever the call is
-/// attested as, never an argument, so a call that proves no agent is refused.
+/// The principal id of the agent an attested call came from, or null when
+/// there is none. These tools record who acted on an approval: that is
+/// whoever the call is attested as, never an argument, so a call that proves
+/// no agent is refused.
 String? _attestedAgent(Map<String, dynamic> arguments) =>
-    switch (arguments['agent_id']) {
-      final String id when id.isNotEmpty => id,
-      _ => null,
+    switch (callerAgentOf(arguments)) {
+      final caller? => callerPrincipalId(caller.conversationId),
+      null => null,
     };
-
-CallResult _noAgent(String tool) => CallResult.error(
-  '$tool can only be called by a Control Center agent run: it records the '
-  'calling agent as the actor.',
-);
 
 /// Opens a board approval — a durable governance gate with a comment history.
 class CreateApprovalTool extends McpTool {
@@ -61,15 +51,15 @@ class CreateApprovalTool extends McpTool {
   bool get requiresRunGrant => true;
 
   @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    ...callerAgentScopeKeys,
+  };
 
   @override
   String get description =>
       'Opens a board approval for a governed action (plan exit, merge, '
-      'release, hire, or custom). Returns a durable, reviewable approval that '
+      'release, or custom). Returns a durable, reviewable approval that '
       'holds in pending until a decision is recorded.';
 
   @override
@@ -93,11 +83,11 @@ class CreateApprovalTool extends McpTool {
       'title': {'type': 'string', 'description': 'What needs approval.'},
       'kind': {
         'type': 'string',
-        'enum': ['plan_exit', 'merge', 'release', 'hire', 'custom'],
+        'enum': [for (final kind in ApprovalKind.values) kind.storage],
         'description': 'Kind of governed action.',
       },
       'description': {'type': 'string', 'description': 'Rationale.'},
-      'agent_id': _callerAgent,
+      ...callerAgentProperties,
       'linked_ticket_ids': {
         'type': 'array',
         'items': {'type': 'string'},
@@ -126,7 +116,7 @@ class CreateApprovalTool extends McpTool {
     }
     final agent = _attestedAgent(arguments);
     if (agent == null) {
-      return _noAgent(name);
+      return callerAgentRefusal(name);
     }
     final rawTickets = arguments['linked_ticket_ids'];
     final approval = await _service.createApproval(
@@ -210,10 +200,10 @@ class DecideApprovalTool extends McpTool {
   bool get requiresRunGrant => true;
 
   @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    ...callerAgentScopeKeys,
+  };
 
   @override
   String get description =>
@@ -235,7 +225,7 @@ class DecideApprovalTool extends McpTool {
         'enum': ['approve', 'reject', 'request_revision', 'resubmit'],
         'description': 'The decision to apply.',
       },
-      'agent_id': _callerAgent,
+      ...callerAgentProperties,
       'reason': {'type': 'string', 'description': 'Decision rationale.'},
     },
     'required': ['workspace_id', 'approval_id', 'decision'],
@@ -259,7 +249,7 @@ class DecideApprovalTool extends McpTool {
     }
     final agent = _attestedAgent(arguments);
     if (agent == null) {
-      return _noAgent(name);
+      return callerAgentRefusal(name);
     }
     final rawDecision = arguments['decision'];
     final decision = ApprovalDecision.tryParse(
@@ -303,10 +293,10 @@ class CommentApprovalTool extends McpTool {
   bool get requiresRunGrant => true;
 
   @override
-  Set<String> get requiredScopeKeys => const {'workspace_id', 'agent_id'};
-
-  @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    ...callerAgentScopeKeys,
+  };
 
   @override
   String get description => 'Adds a comment to a board approval\'s discussion.';
@@ -321,7 +311,7 @@ class CommentApprovalTool extends McpTool {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
       'approval_id': {'type': 'string', 'description': 'Approval id.'},
       'body': {'type': 'string', 'description': 'Comment text.'},
-      'agent_id': _callerAgent,
+      ...callerAgentProperties,
     },
     'required': ['workspace_id', 'approval_id', 'body'],
   };
@@ -342,7 +332,7 @@ class CommentApprovalTool extends McpTool {
     }
     final agent = _attestedAgent(arguments);
     if (agent == null) {
-      return _noAgent(name);
+      return callerAgentRefusal(name);
     }
     final comment = await _service.comment(
       approvalId,

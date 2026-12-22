@@ -2,7 +2,7 @@
 title: Obiettivi a lungo termine
 description: Assegna a un agente un obiettivo che persegue attraverso esecuzioni limitate e riavvii finché controlli e revisione ne confermano il completamento.
 slug: it-IT/manuale/guide/persegui-obiettivo
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Un **obiettivo** è un lavoro che un agente continua a perseguire attraverso esecuzioni limitate (**segmenti**) e riavvii del server, finché le verifiche e una revisione ne confermano il completamento, una persona lo chiude o viene raggiunto un limite. Un agente non può chiudere un obiettivo semplicemente affermando che è terminato.
@@ -21,18 +21,18 @@ Digita `/goal` in un campo di composizione di una conversazione (`/goal` da solo
 | `--max <N>` | Numero massimo di segmenti (predefinito illimitato) |
 | `--days <N>` | Scadenza in giorni da adesso |
 | `--check "<cmd>"` | Comando che deve superarsi prima di concludere (massimo 5; eseguito nel sandbox del worktree) |
-| `--checker <agent>` | Agente separato che esamina l'affermazione di completamento (per nome o id) |
+| `--checker <adapter/model>` | Modello che rivede l'affermazione di completamento, come lo stampa `list_models` |
 | `--fresh` | Avvia ogni segmento solo dalle note dell'obiettivo, senza cronologia della chat |
 | `--unattended wait` \| `assume` | Se mettere in pausa alle domande senza risposta oppure presumere dopo 10 min |
 
-Un solo obiettivo attivo per agente e per spazio di lavoro. Puoi includere sezioni strutturate (`## Success criteria` fino a 12, `## Boundaries`, `## Stop conditions` e `## Checks` — fino a 5, 300 s di default / 1.800 s al massimo, oppure `environment task <name>`).
+Un solo obiettivo attivo per conversazione. Puoi includere sezioni strutturate (`## Success criteria` fino a 12, `## Boundaries`, `## Stop conditions` e `## Checks` — fino a 5, 300 s di default / 1.800 s al massimo, oppure `environment task <name>`).
 
 ## Come progredisce e termina un obiettivo
 
 Dopo ogni segmento, il server verifica l'avanzamento:
 
 - **Progressi compiuti:** avvia il segmento successivo.
-- **In attesa di un risveglio predisposto** (pianificazione, monitoraggio, richiesta o ticket delegato): attende quel risveglio.
+- **In attesa di un risveglio predisposto** (pianificazione, monitoraggio o conversazione figlia): attende quel risveglio.
 - **Nessun progresso (3 di seguito):** l'obiettivo va in pausa (*Nessun progresso negli ultimi segmenti*).
 - **Fallito (3 di seguito):** l'obiettivo fallisce.
 - **Richiesta a una persona:** l'obiettivo va in pausa (**Serve una persona**).
@@ -41,7 +41,7 @@ Dopo ogni segmento, il server verifica l'avanzamento:
 Quando l'agente chiama `complete_goal` con le prove:
 
 1. **I controlli vengono eseguiti** in una sandbox (mai direttamente sull'host; se non esiste una sandbox, l'obiettivo si ferma in attesa di una persona).
-2. **Un revisore valuta** il risultato (il verificatore dell'obiettivo, quello dello spazio oppure l'agente stesso: l'autorevisione viene segnalata come **Verificato autonomamente**). Usare un verificatore di un provider diverso evita i punti ciechi.
+2. **Un revisore valuta** il risultato (il verificatore dell'obiettivo, altrimenti quello dello spazio, altrimenti il modello della conversazione stessa: l'autorevisione viene segnalata come **Verificato autonomamente**). Usare un verificatore di un provider diverso evita i punti ciechi.
 3. **Verdetto:** *Completato* conclude l'obiettivo. *Non completato* rinvia i rilievi all'agente (dopo 3 rifiuti o un verdetto incerto, l'obiettivo attende te).
 
 ## Seguire, controllare e regole senza presidio
@@ -55,7 +55,7 @@ Segui l'avanzamento nella scheda **Obiettivi** del pannello **Generale**, nella 
 
 ## Miglioramenti dopo un obiettivo
 
-Dopo il superamento della verifica (o con `/refine`), una breve revisione in sola lettura (massimo `$1`) può proporre fatti di memoria, politiche, note dell'agente o modifiche alle skill in **Impostazioni → Spazio di lavoro → Memoria → Miglioramenti**. Nulla cambia finché non viene accettato (le modifiche alle skill e le politiche dello spazio di lavoro richiedono un amministratore; le modifiche alle skill richiedono prima una valutazione).
+Dopo che la verifica è superata (o con `/refine`), una breve revisione in sola lettura (massimo `$1`) può proporre fatti di memoria, regole o modifiche alle skill in **Impostazioni → Spazio di lavoro → Memoria → Miglioramenti**. Nulla cambia finché non viene accettato (le modifiche alle skill e le regole dello spazio di lavoro richiedono un amministratore; le modifiche alle skill richiedono prima una valutazione).
 
 Gli obiettivi possono essere eseguiti anche all'interno delle pipeline, tramite il passaggio **Pursue a goal** (`goal.pursue`).
 

@@ -192,7 +192,8 @@ const String wakeCancelledByPersonReason = 'cancelled_by_person';
 /// first line), when (not before), where it is (state, its reason, lane),
 /// and whether [viewerId] may release or deliver it (`can_release`, the
 /// server's answer; a client never compares ids itself), plus the ids of
-/// what raised it (`source_agent_id`, `goal_id`, `rule_id`, `ask_id`, each
+/// what raised it (`source_address`, `source_conversation_id`, `goal_id`,
+/// `rule_id`, `message_id`, each
 /// left out when absent) so a client can name the source and link the
 /// record. The payload is the agent's data and is not sent.
 Map<String, dynamic> wakeToWire(Wake wake, {required String viewerId}) => {
@@ -200,7 +201,7 @@ Map<String, dynamic> wakeToWire(Wake wake, {required String viewerId}) => {
   'workspace_id': wake.workspaceId,
   'space_id': wake.spaceId,
   'conversation_id': wake.conversationId,
-  'agent_id': wake.agentId,
+  'run_role': wake.runRole.wire,
   'reason': wake.reason.wire,
   'origin': wakeLabel(wake),
   'headline': wakeHeadline(wake),
@@ -213,10 +214,11 @@ Map<String, dynamic> wakeToWire(Wake wake, {required String viewerId}) => {
   'requested_by_user_id': ?wake.requestedByUserId,
   'attempt': wake.attempt,
   'can_release': WakeQueueService.mayAct(wake, viewerId),
-  'source_agent_id': ?wake.detail.sourceAgentId,
+  'source_address': ?wake.detail.sourceAddress,
+  'source_conversation_id': ?wake.detail.sourceConversationId,
   'goal_id': ?wake.detail.goalId,
   'rule_id': ?wake.detail.ruleId,
-  'ask_id': ?wake.detail.askId,
+  'message_id': ?wake.detail.agentMessageId,
 };
 
 /// A delivery receipt on the wire: `outcome` (`started`, `pushed`,

@@ -1,35 +1,56 @@
 ---
-title: Agent configuration and ticket lifecycle
-description: Agent entity fields, enums, .agents/harness.json settings, shell hooks, live states, and ticket status transitions and fields.
+title: Run settings, child conversations and ticket lifecycle
+description: Run settings, child conversation fields and limits, .agents/harness.json settings, shell hooks, and ticket status transitions and fields.
 ---
 
-## Agent entity fields
+## Run settings
+
+A run's lane, model and effort (`RunSettings`):
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Unique ID and owning workspace (required) |
-| `name`, `title` | `String` | Short `@`-mention ID and role title (required, non-empty) |
-| `agentMdPath` | `String` | Path to agent `.md` definition file |
-| `reportsTo` | `String?` | Parent agent ID |
-| `skills` | `AgentSkills` | Case-insensitive immutable set of skill IDs |
-| `persona`, `systemPrompt` | `String?` | Behavioral persona and appended **Agent instructions** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (default if null) or `claude-code`; model ID |
-| `effort` | `String?` | Reasoning level ID (from model's `thinkingLevels`) |
-| `contextSize` | `int?` | Max context tokens (caps built-in; meters Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (default) or `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (default), `paused` (budget stop; waits ≤7d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Monthly cap in micro-dollars (`0` = unlimited) or shared policy |
-| `silenceTimeoutMinutes` | `int?` | Override (`1–240`) |
-| `maxConcurrentTasks` | `int` | Default `1` (presence capacity) |
-| `strictMode` | `bool` | Stored as **Strict identity check**; unused at runtime |
-| `createdAt` | `DateTime` | Creation timestamp |
+| `adapterId` | `String` | The lane: `cc-harness` (Control Center built-in) or `claude-code` |
+| `modelId` | `String` | A model the lane lists for the workspace (`list_models`, `runModels.list`); written `adapter/model` |
+| `effort` | `String?` | One of the model's effort levels; none for a model without levels |
 
-**Derived `AgentLiveState` (sort order):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, per-run only) → `succeeded` (4, per-run only) → `idle` (5) → `neverRun` (6).
+**Where they come from:**
+
+| Run | Settings |
+| --- | --- |
+| A conversation's agent | The conversation's own, else the workspace's `default_run_settings` |
+| A child conversation's agent | Its own: what `spawn_agent` named, else its parent's, written on the child when it is started |
+| Checker (`run_role = checker`) | The goal's checker, else the space's, else the conversation's |
+| Pipeline step | The step's inline agent, else the first linked Agent node that sets them, else the workspace default |
+| Short tasks (titles, `/btw`, `/handoff`, `/goal` interview) | `small_task_run_settings`, else a fast model of the default's provider, else the default; off with none |
+
+A run with no settings is refused with `run_settings_missing`; an unknown lane, model or effort is refused, never substituted. `conversation.setRunSettings` needs write on the space and applies from the next run. A lane change starts a fresh native session.
+
+## Child conversations
+
+A child conversation is a row in `conversations` with a parent. These fields are set only on a child:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `parentConversationId` | `String` | The conversation whose agent started it, in the same space |
+| `spawnDepth` | `int` | 1 for a child of a root, 2 for a child of a child |
+| `title` | `String` | Its purpose, 1 to 80 characters, unique among the children of the same parent (a closed child keeps its title) |
+| `task` | `String` | Its brief, pinned at the top of its tab |
+| `runSettings` | `RunSettings` | The lane, model and effort its runs use |
+| `skills` | `List<String>?` | Skill refs (`slug` or `repo:<repoId>:<slug>`); null offers every skill its parent has |
+| `readOnly` | `bool` | Read-only run profile; inherited from a read-only parent run |
+| `subAgentState` | enum | `running`, `queued` (waits for a running slot), `idle` (can be woken), `stopped` (closed; writing in it reopens it) |
+
+A child is always in Agent (`chat`) mode. Its runs act for the person its parent's run acted for; a run a person starts by writing in the child acts for that person.
+
+**Limits:** depth 2 (a root is 0), 8 children not stopped per tree, 4 running per parent (the rest queue), messages up to 16,384 characters, 10 messages per pair of conversations per minute, 100 messages in a tree between a person's messages (`agent_turn_ceiling`).
+
+**Refusal kinds:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, and `budget_blocked` (a spawn while the [workspace budget](/manual/guides/manage-costs/#set-a-monthly-workspace-budget) holds runs). What a person may not do to a child: `conversation_child_mode` (change its mode), `conversation_child_archive` (archive it on its own; close it or archive its root), `conversation_child_fork` (fork it), `conversation_child_target` (a goal, schedule, wake rule, ticket start, chat bridge or thread on it), and `conversation_not_child` (a child action on a root). `/plan` in a child is refused as a mode change. A child's title is 1 to 80 characters, unique among its siblings ignoring case, and none of `parent`, `all` and `you`.
+
+**Messages** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. A message is recorded before delivery; a `progress` note never starts a run.
 
 ## `.agents/harness.json` (built-in harness)
 
-Loaded from run working directory first, then `agents/<slug>/` (all keys optional; `hooks` inside this file is ignored):
+Loaded from the run's working directory (all keys optional; `hooks` inside this file is ignored):
 
 | Key | Default | Effect |
 | --- | --- | --- |
@@ -41,7 +62,7 @@ Loaded from run working directory first, then `agents/<slug>/` (all keys optiona
 
 ## Shell hooks (server owner only)
 
-Placed manually at `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (executable scripts with shebangs, 30s timeout, sandboxed with zero credentials):
+Placed manually at `<data dir>/_agent_hooks/<workspace id>/hooks.json`; they apply to every run of the workspace (executable scripts with shebangs, 30s timeout, sandboxed with zero credentials):
 
 | Key | When | Exit code behavior |
 | --- | --- | --- |
@@ -73,12 +94,14 @@ Stored in camelCase (null parses to `open`): `backlog`, `open` (`todo`, `ready`,
 - **Priority (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Providers:** `local` (default), `linear` (remote mirror); `jira` and `clickup` shown as coming soon. GitHub Issues sync stores as `provider: local` + `originKind: externalSync`.
 - **Origin:** `manual` (default), `externalSync` (vendor pull). Declared/unused: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Assignee:** a person (`assignedUserId`). **Start with AI** (`tickets.startWithAi`, or `start_ticket_with_ai` from a run) opens a conversation in the ticket's space on the workspace default model and stores it as `conversationId`; refusals are `ticket_already_started`, `ticket_closed`, `ticket_space_missing` and `run_settings_missing`.
 - **Relations:** stored edges `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) derive `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Mutation chokepoint:** `TicketWorkflowService` checks workspace ownership (`WorkspaceMismatchException`), uses optimistic `version` retries, and enforces transitions unless forced.
-- **Mirror vs overlay fields:** mirror (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs overlay (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Mirror vs overlay fields:** mirror (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs overlay (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## See also
 
-- [Create and configure agents](/manual/guides/create-agent/)
+- [Choose a model and effort](/manual/guides/choose-a-model/)
+- [Work with child conversations and parallel spaces](/manual/guides/parallel-agents/)
 - [Tickets and projects](/manual/guides/manage-tickets/)
 - [Pipeline steps and domain events](/manual/reference/pipeline-steps/)

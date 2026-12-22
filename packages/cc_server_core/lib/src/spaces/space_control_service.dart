@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart'
     show
+        AgentBusRefusedException,
         AuthException,
+        ChildConversationRefusedException,
         NotFoundException,
+        SpaceArchivedException,
         ValidationException,
         WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
@@ -12,14 +15,16 @@ import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/documents/domain/repositories/document_repository.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_control_port.dart';
+import 'package:cc_domain/features/messaging/domain/ports/sub_agent_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_bus_limits.dart';
 import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/rebac_ops.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
@@ -91,6 +96,14 @@ class SpaceControlService implements SpaceControlPort {
   /// else happens.
   SpaceReposChanged? reposChanged;
 
+  /// Archives and reopens a conversation tree with its runs: stops them
+  /// first. Wired once by the host that runs child conversations; unset (a
+  /// host without a dispatch stack, so without runs), the tree's rows are
+  /// archived or reopened alone.
+  SubAgentPort? trees;
+
+  final AgentBusLimits _busLimits = const AgentBusLimits();
+
   /// An indexed point lookup: this gates every messaging op and watch.
   Future<bool> spaceInWorkspace(String workspaceId, String spaceId) async =>
       await _messaging.getSpaceById(workspaceId, spaceId) != null;
@@ -142,20 +155,17 @@ class SpaceControlService implements SpaceControlPort {
     );
   }
 
-  /// Putting an agent to work needs `run` on it: a private agent is its
-  /// owner's (and the admins'), not something to seat by knowing its id.
-  Future<void> requireAgentRun(
+  /// Whether [userId] may post in [spaceId] ([requirePermission] `post`).
+  Future<bool> mayPost(
     String workspaceId,
-    String agentId,
+    String spaceId,
     String userId,
   ) async {
-    if (!await _rebac.check(
-      workspaceId,
-      RebacSubject.user(userId),
-      RebacObject.agent(agentId),
-      'run',
-    )) {
-      throw const AuthException('You cannot run this agent.');
+    try {
+      await requirePermission(workspaceId, spaceId, userId, 'post');
+      return true;
+    } on AuthException {
+      return false;
     }
   }
 
@@ -193,7 +203,6 @@ class SpaceControlService implements SpaceControlPort {
     required String workspaceId,
     required String userId,
     required String name,
-    required List<String> agentIds,
     Mode mode = Mode.chat,
     bool isPrivate = false,
     List<String>? repoIds,
@@ -209,9 +218,6 @@ class SpaceControlService implements SpaceControlPort {
         'Repository worktrees require a real server.',
       );
     }
-    for (final agentId in agentIds) {
-      await requireAgentRun(workspaceId, agentId, userId);
-    }
     // Through [SpaceFactory], the same chokepoint the in-process
     // `MessagingService` uses, so the row and its `SpaceCreated` stay one
     // operation. A space created without the event never provisions its
@@ -221,7 +227,6 @@ class SpaceControlService implements SpaceControlPort {
         SpaceFactory(repository: _messaging, eventBus: _eventBus).create(
           workspaceId,
           name,
-          agentIds,
           mode: mode,
           pipelineRunId: pipelineRunId,
           // The creating human joins as a first-class participant (their own
@@ -297,10 +302,20 @@ class SpaceControlService implements SpaceControlPort {
     await _asMember(workspaceId, userId, write: true);
     await requirePermission(workspaceId, spaceId, userId, 'post');
     if (!archived) {
+      // The trees the space's archive took reopen first; one archived before
+      // it stays archived. The space's own mark goes only once they did, so
+      // a restore that failed half-way is retried whole.
+      await _carryTrees(workspaceId, spaceId, archive: false);
       await _messaging.unarchiveSpace(workspaceId, spaceId);
       return;
     }
+    // Stamped once: an archive repeated or retried keeps the first time.
     await _messaging.archiveSpace(workspaceId, spaceId);
+    // Its conversation trees go with it, through the one chokepoint: their
+    // runs stop, their wakes end, and nothing starts in them until the
+    // space is restored ([SpaceArchivedException]). Each is marked as the
+    // space's archive, which is what its restore reopens.
+    await _carryTrees(workspaceId, spaceId, archive: true);
     // Deliberately no SpaceDeleted: archiving is a reversible hide, so
     // nothing (worktree GC, retention sweeps) may tear the space's resources
     // down, since restore expects them intact. SpaceArchived only lets a
@@ -312,6 +327,51 @@ class SpaceControlService implements SpaceControlPort {
         occurredAt: DateTime.now(),
       ),
     );
+  }
+
+  /// Archives every conversation tree of [spaceId] through the tree
+  /// chokepoint ([SubAgentPort.setTreeArchived]), marked as the space's
+  /// archive (`withSpace`), or, when not [archive], reopens every tree that
+  /// mark is on (the trees the space's archive took; one a person archived
+  /// before it, or while it was archived, is not marked and stays archived).
+  /// An archive goes through the trees already archived too: their marks
+  /// stay, and a run an earlier archive failed to stop is stopped now, so a
+  /// repeated archive converges. Every tree is tried even when one fails;
+  /// the first failure is thrown at the end. Without the chokepoint
+  /// ([trees], always wired by the server) nothing is carried.
+  Future<void> _carryTrees(
+    String workspaceId,
+    String spaceId, {
+    required bool archive,
+  }) async {
+    final conversations = _conversations;
+    final trees = this.trees;
+    if (conversations == null || trees == null) {
+      return;
+    }
+    final failures = <(Object, StackTrace)>[];
+    for (final root in await conversations.listForSpace(
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      rootsOnly: true,
+    )) {
+      if (!archive && !(root.isArchived && root.archivedWithSpace)) {
+        continue;
+      }
+      try {
+        await trees.setTreeArchived(
+          workspaceId: workspaceId,
+          conversationId: root.id,
+          archived: archive,
+          withSpace: true,
+        );
+      } on Object catch (e, st) {
+        failures.add((e, st));
+      }
+    }
+    if (failures.isNotEmpty) {
+      Error.throwWithStackTrace(failures.first.$1, failures.first.$2);
+    }
   }
 
   @override
@@ -346,6 +406,9 @@ class SpaceControlService implements SpaceControlPort {
   }) async {
     await _asMember(workspaceId, userId, write: true);
     await requirePermission(workspaceId, spaceId, userId, 'delete');
+    // Its conversation trees go with it: their runs stop and their wakes end
+    // first, as an archive does, so nothing keeps working in a deleted space.
+    await _carryTrees(workspaceId, spaceId, archive: true);
     await _messaging.deleteSpace(workspaceId, spaceId);
     // Let listeners (worktree GC) tear down per-conversation resources.
     _eventBus?.publish(
@@ -379,36 +442,23 @@ class SpaceControlService implements SpaceControlPort {
   }
 
   @override
-  Future<void> addAgent({
-    required String workspaceId,
-    required String userId,
-    required String spaceId,
-    required String agentId,
-  }) async {
-    await _asMember(workspaceId, userId, write: true);
-    await requirePermission(workspaceId, spaceId, userId, 'post');
-    await requireAgentRun(workspaceId, agentId, userId);
-    await _messaging.addParticipant(workspaceId, spaceId, agentId);
-  }
-
-  @override
   Future<void> removeParticipant({
     required String workspaceId,
     required String userId,
     required String spaceId,
-    required String principalId,
+    required String participantUserId,
   }) async {
     await _asMember(workspaceId, userId, write: true);
     await requirePermission(workspaceId, spaceId, userId, 'post');
-    // An agent's seat goes with `post`. A person's seat is their access:
-    // taking someone else's away is sharing in reverse.
-    if (principalId != userId) {
+    // A person's seat is their access: taking someone else's away is
+    // sharing in reverse.
+    if (participantUserId != userId) {
       final seats = await _rebacRepository.tuplesForObject(
         workspaceId,
         RebacObject.space(spaceId),
       );
       if (seats.any(
-        (t) => t.subject.type == 'user' && t.subject.id == principalId,
+        (t) => t.subject.type == 'user' && t.subject.id == participantUserId,
       )) {
         await _spaceRepoAccess.requirePermission(
           workspaceId,
@@ -418,7 +468,7 @@ class SpaceControlService implements SpaceControlPort {
         );
       }
     }
-    await _messaging.removeParticipant(workspaceId, spaceId, principalId);
+    await _messaging.removeParticipant(workspaceId, spaceId, participantUserId);
   }
 
   @override
@@ -463,12 +513,14 @@ class SpaceControlService implements SpaceControlPort {
     required String workspaceId,
     required String userId,
     required String spaceId,
+    required bool rootsOnly,
   }) async {
     await _asMember(workspaceId, userId, write: false);
     await requireSpace(workspaceId, spaceId, userId);
     return _conversationRepo.listForSpace(
       workspaceId: workspaceId,
       spaceId: spaceId,
+      rootsOnly: rootsOnly,
     );
   }
 
@@ -478,6 +530,7 @@ class SpaceControlService implements SpaceControlPort {
     required String userId,
     required String spaceId,
     required String title,
+    required RunSettings? runSettings,
     Mode? mode,
     String? anchorMessageId,
   }) async {
@@ -523,6 +576,10 @@ class SpaceControlService implements SpaceControlPort {
       mode: resolved,
       anchorMessageId: anchorMessageId,
       createdByPrincipalId: userId,
+      // Without settings the workspace default runs it.
+      runSettings: runSettings,
+      instructions: null,
+      skills: null,
     );
   }
 
@@ -547,7 +604,28 @@ class SpaceControlService implements SpaceControlPort {
     required String title,
   }) async {
     await _asMember(workspaceId, userId, write: true);
-    await requireConversation(workspaceId, conversationId, userId);
+    final conversation = await requireConversation(
+      workspaceId,
+      conversationId,
+      userId,
+    );
+    final parentId = conversation?.parentConversationId;
+    if (parentId != null) {
+      // A child's title is its address: the rules of a spawn's title hold
+      // (length, reserved names, one key among its siblings); the index is
+      // the backstop for a race.
+      final refusal = _busLimits.checkTitle(
+        title,
+        siblings: await _conversationRepo.childrenOf(
+          workspaceId: workspaceId,
+          parentConversationId: parentId,
+        ),
+        exceptConversationId: conversationId,
+      );
+      if (refusal != null) {
+        throw AgentBusRefusedException(refusal.message, kind: refusal.kind);
+      }
+    }
     await _conversationRepo.rename(
       workspaceId: workspaceId,
       conversationId: conversationId,
@@ -563,7 +641,17 @@ class SpaceControlService implements SpaceControlPort {
     required Mode mode,
   }) async {
     await _asMember(workspaceId, userId, write: true);
-    await requireConversation(workspaceId, conversationId, userId);
+    final conversation = await requireConversation(
+      workspaceId,
+      conversationId,
+      userId,
+    );
+    if (conversation?.isChild ?? false) {
+      throw const ChildConversationRefusedException(
+        'A child conversation is always a chat.',
+        kind: ChildConversationRefusedException.childModeKind,
+      );
+    }
     await _conversationRepo.setMode(
       workspaceId: workspaceId,
       conversationId: conversationId,
@@ -579,13 +667,58 @@ class SpaceControlService implements SpaceControlPort {
     required bool archived,
   }) async {
     await _asMember(workspaceId, userId, write: true);
-    await requireConversation(workspaceId, conversationId, userId);
-    await _conversationRepo.setStatus(
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-      status: archived
-          ? ConversationStatus.archived
-          : ConversationStatus.active,
+    final conversation = await requireConversation(
+      workspaceId,
+      conversationId,
+      userId,
     );
+    // The one chokepoint for the op and the agent tool: a tree goes as one,
+    // its runs stopped first; a child alone is refused.
+    if (conversation?.isChild ?? false) {
+      throw const ChildConversationRefusedException(
+        'A child conversation is archived and reopened with its root.',
+        kind: ChildConversationRefusedException.childArchiveKind,
+      );
+    }
+    // A tree of an archived space reopens with the space, never alone.
+    if (!archived &&
+        conversation != null &&
+        (await _messaging.getSpaceById(
+              workspaceId,
+              conversation.spaceId,
+            ))?.archivedAt !=
+            null) {
+      throw const SpaceArchivedException();
+    }
+    final trees = this.trees;
+    if (trees != null) {
+      try {
+        await trees.setTreeArchived(
+          workspaceId: workspaceId,
+          conversationId: conversationId,
+          archived: archived,
+          withSpace: false,
+        );
+      } on AgentBusRefusedException catch (e) {
+        if (e.code != AgentBusRefusal.busyKind) {
+          rethrow;
+        }
+        throw const AgentBusRefusedException(
+          'This conversation is busy starting or stopping work; try again in '
+          'a moment.',
+          kind: AgentBusRefusal.busyKind,
+        );
+      }
+    } else if (archived) {
+      await _conversationRepo.archiveTree(
+        workspaceId: workspaceId,
+        rootConversationId: conversationId,
+      );
+    } else {
+      await _conversationRepo.reopenTree(
+        workspaceId: workspaceId,
+        rootConversationId: conversationId,
+      );
+    }
   }
 }

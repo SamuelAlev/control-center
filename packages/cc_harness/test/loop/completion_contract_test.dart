@@ -314,10 +314,10 @@ void main() {
     test('a reasoned denial carries reason and remediation', () {
       const d = ToolGateDecision.deny(
         reason: 'orchestrate mode denies vendorSyncWrite',
-        remediation: 'Call `propose_orchestration`.',
+        remediation: 'Call `spawn_agent`.',
       );
       expect(d.deniedMessage, contains('orchestrate mode denies'));
-      expect(d.deniedMessage, contains('propose_orchestration'));
+      expect(d.deniedMessage, contains('spawn_agent'));
     });
 
     test('allow carries no reason', () {

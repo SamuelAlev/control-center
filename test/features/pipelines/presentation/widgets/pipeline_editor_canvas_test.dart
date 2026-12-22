@@ -13,6 +13,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pipeline_
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_connect_port.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_drop_picker.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_ghost_tiles.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_node_tile.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_subtitle.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_quick_insert.dart';
@@ -213,6 +214,7 @@ void main() {
       onMoveNode: onMoveNode ?? (_, _) {},
       onConnect: onConnect ?? (_, _) {},
       onDisconnect: onDisconnect ?? (_, _) {},
+      onUnlinkAgent: (_, _) {},
       onInsertLinked: onInsertLinked ?? (_, _, _) {},
       onDeleteStep: onDeleteStep ?? (_) {},
       onTidy: onTidy ?? () {},
@@ -265,6 +267,7 @@ void main() {
             onMoveNode: (_, _) {},
             onConnect: (_, _) {},
             onDisconnect: (_, _) {},
+            onUnlinkAgent: (_, _) {},
             onInsertLinked: (_, _, _) {},
             onDeleteStep: (_) {},
             onTidy: () {},
@@ -813,6 +816,7 @@ void main() {
                 to = b;
               },
               onDisconnect: (_, _) {},
+              onUnlinkAgent: (_, _) {},
               onInsertLinked: (_, _, _) {},
               onDeleteStep: (_) {},
               onTidy: () {},

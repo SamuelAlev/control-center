@@ -1,28 +1,26 @@
 ---
 title: Pamięć i inteligencja kodu
-description: Jak pamięć obszaru roboczego (fakty, zasady, notatniki robocze) trafia do promptów agentów oraz jak graf kodu, LSP, wyszukiwanie strukturalne i debuger się uzupełniają.
+description: Jak pamięć obszaru roboczego (fakty, zasady, notatki robocze) i pamięć przestrzeni trafiają do promptów agentów oraz jak graf kodu, LSP, wyszukiwanie strukturalne i debuger się uzupełniają.
 slug: pl-PL/podrecznik/koncepcje/pamiec-i-wiedza
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center daje agentom dwa rodzaje trwałej świadomości: **pamięć** (to, co Twój zespół ustalił i czego się nauczył) oraz **inteligencję kodu** (to, co Twój kod definiuje, wywołuje i kompiluje).
 
-## Pamięć obszaru roboczego: fakty, zasady i notatniki robocze
+## Pamięć: fakty, zasady, pamięć przestrzeni i notatki robocze
 
 | Warstwa | Cel | Jak trafia do promptu |
 | --- | --- | --- |
 | **Fakty** | Wiedza z wynikiem pewności (konwencje, wyniki, decyzje) | Wyszukiwane przez `search_memory` (plus krótka lista słów kluczowych przy wysyłaniu) |
 | **Zasady** | Reguły, których agenci muszą przestrzegać, pogrupowane według domeny | **Wszystkie aktywne zasady** są wstrzykiwane do każdego wysłania, bez filtrowania |
-| **Pamięć robocza** | Prywatny notatnik roboczy każdego agenta | Wstrzykiwana do promptu tego agenta dosłownie |
+| **Pamięć przestrzeni** | Jeden tekst Markdown na przestrzeń oraz dołączone zgłoszenia i dokumenty, pisane przez ludzi i agentów | Każde uruchomienie w przestrzeni otrzymuje to jako dane: pierwsze 12 000 znaków oraz tytuł, stan i fragment każdego załącznika, który może przeczytać osoba, w imieniu której działa uruchomienie |
+| **Notatki robocze** | Notatnik rozmowy (`get_my_notes`, `update_my_notes`), czytany i zapisywany przez agenta tej rozmowy | Wstrzykiwany do uruchomień tej rozmowy dosłownie |
 
 - **Historia zamiast nadpisywania:** zaprzeczenie fakcie zastępuje stary fakt zamiast go nadpisywać, zachowując ślad audytu.
 - **Zakres:** domeny są albo ogólnoobszarowe, albo przypisane do jednego repozytorium (fakty przypisane do repozytorium są wyżej w rankingu w jego obrębie).
-- **Preambuła wysyłania:** zawiera wszystkie aktywne zasady, notatnik roboczy agenta i do 5 faktów dopasowanych słowami kluczowymi (~1200 znaków, tylko dla zadań z ≥20 znakami). Agenci wywołują `search_memory` w celu hybrydowego przywoływania słowami kluczowymi i semantycznie (przywoływanie semantyczne wymaga zainstalowanego modelu osadzeń *przed* zapisaniem faktów).
-- **Kto zapisuje:** agenci zapisują przez `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` i `harmonize_memory`. Po zweryfikowanym celu lub `/refine` proponowane **ulepszenia** czekają na zatwierdzenie przez człowieka.
-
-:::note[Uprawnienia do odczytu pamięci]
-Odczyty pamięci są domyślnie fail-open: brakujące wpisy `memory_access_grant.*` domyślnie przyznają `read`, a zapisy polityk (`propose_policy`) wymagają jawnego `write`. Jeśli rola nie może czytać domeny, zapisz jawny wpis `none`.
-:::
+- **Preambuła wysyłania:** zawiera wszystkie aktywne zasady, pamięć przestrzeni, notatki robocze rozmowy i do 5 faktów dopasowanych słowami kluczowymi (ok. 1200 znaków, tylko dla zadań o długości co najmniej 20 znaków). Agenci wywołują `search_memory`, aby przywoływać informacje hybrydowo, słowami kluczowymi i semantycznie (przywoływanie semantyczne wymaga zainstalowanego modelu osadzeń *przed* zapisaniem faktów).
+- **Kto zapisuje:** agenci zapisują przez `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` i `harmonize_memory`. Po zweryfikowanym celu lub `/refine` proponowane **ulepszenia** czekają na zatwierdzenie przez człowieka. Pamięć przestrzeni zapisuje się przez `update_space_memory`, `attach_to_space_memory` i `detach_from_space_memory`.
+- **Pamięć przestrzeni a pamięć obszaru roboczego:** fakty i zasady obowiązują w całym obszarze roboczym; pamięć przestrzeni przechowuje to, czego jeden temat potrzebuje we wszystkich swoich rozmowach. Zobacz [Prowadzenie pamięci przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/#zachowaj-pamięć-przestrzeni).
 
 ## Inteligencja kodu: cztery uzupełniające się narzędzia
 

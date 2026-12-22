@@ -2,7 +2,7 @@
 title: Verklarende woordenlijst
 description: Begrijpelijke definities van de kernbegrippen die in Control Center worden gebruikt.
 slug: nl-NL/handleiding/referentie/woordenlijst
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Werkruimte", "Een afgeschermd projectgebied met een eigen database voor agents, repositories, ruimtes, documenten, tickets, geheugen en pipelines. In-app-URL's beginnen met /workspaces/<id>."],
+["Werkruimte", "Een afgeschermd projectgebied met een eigen database voor repositories, ruimtes, documenten, tickets, geheugen en pipelines. In-app-URL's beginnen met /workspaces/<id>."],
 ["Servereigenaar", "De persoon die de server heeft ingesteld. Alleen zij maken werkruimtes aan en keuren uitvoering op de host buiten een sandbox goed of draaien die zelf (onderscheiden van een werkruimtebeheerder)."],
 ["Werkruimterol", "Het machtigingsniveau van een lid in een werkruimte: eigenaar, beheerder, lid, kijker of gast."],
 ["Repositorytoegang", "Toegang per repository binnen een werkruimte: geen, lezen, beoordelen of schrijven. Code vereist nog steeds leestoegang via de eigen forge-aanmelding van de gebruiker."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Commit-ondertekeningssleutel", "Een SSH-ondertekeningssleutel die de server aanmaakt en bewaart onder Instellingen → Jij → Commits, om je commits op GitHub of GitLab te ondertekenen."],
 ["Ruimte", "Een plek waar mensen en agents samenwerken aan één onderwerp, met gedeelde geïsoleerde repokopieën over hun gesprekken heen."],
 ["Zijbalkmap", "Een werkruimtemap die ruimtes in de zijbalk groepeert. Privé totdat hij wordt gedeeld; rollen van de map gelden door voor de ruimtes die erin zijn opgeslagen."],
-["Gesprek", "Eén berichtenstroom in een ruimte, met een eigen geschiedenis en modus."],
+["Gesprek", "Eén berichtenstroom in een ruimte, met een eigen geschiedenis, modus en één agent. Het kan subgesprekken hebben."],
 ["Thread", "Een niet-genest gesprek dat is verankerd aan één bericht in een ander gesprek en begint met een verse agentcontext."],
-["Modus", "Gedrag per gesprek: Agent (schrijfbaar), Plan (alleen-lezen), Orkestreren (alleen-lezen), of door het systeem ingestelde Review (alleen-lezen)."],
-["Document", "Een Markdown-pagina met subpagina's, geschiedenis en live bewerken. Privé totdat ze wordt gedeeld met personen, agents of de werkruimte."],
+["Modus", "Gedrag per gesprek: Agent (schrijfbaar), Plan (alleen-lezen, eindigt in een plan dat je goedkeurt), Orkestratie (splitst werk in subgesprekken en bewerkt zelf niets), of door het systeem ingestelde Review (alleen-lezen)."],
+["Document", "Een Markdown-pagina met subpagina's, geschiedenis en live bewerken. Privé totdat ze wordt gedeeld met personen of de werkruimte."],
 ["Canvas", "Een whiteboarddocument voor vormen, pijlen, tekeningen, mediaembeds en tekst, gedeeld zoals elk ander document."],
 ["Volgen, sturen en overnemen", "Volgen spiegelt het scherm van een teamgenoot. Sturen zet begeleiding in de wachtrij voor een draaiende agent. Overnemen pauzeert runs zodat je de worktree veilig kunt bewerken."],
-["Agent", "Een AI-werker binnen één werkruimte, met een naam, instructies, skills, adapter en model."],
-["Adapter", "De runner die een agent uitvoert: Control Center (ingebouwd) of Claude Code."],
+["Agent", "Een model dat in één gesprek aan het werk is. Een gesprek heeft één agent, en elk bericht dat een persoon in een gesprek schrijft gaat naar die agent."],
+["Subgesprek", "Een gesprek dat de agent van een ander gesprek startte voor een deel van een taak, met een eigen titel, taak, model en geschiedenis. Het staat genest onder zijn ouder en rapporteert terug wanneer het klaar is."],
+["Checker", "Een alleen-lezen run in het gesprek dat hij controleert, met verse geschiedenis, die de claim van een doel of het werk van de agent beoordeelt."],
+["Model en inspanning", "Het model waarop een gesprek draait en hoe hard het redeneert. Per gesprek in te stellen vanuit het invoerveld, met een standaard voor de werkruimte."],
+["Adapter", "De adapter waarop een model draait: Control Center (ingebouwd) of Claude Code."],
 ["Accountpool", "Meerdere aanmeldingen voor één provider of voor Claude Code, die worden afgewisseld als vastgepind, round robin of één tegelijk."],
-["Skill", "Een herbruikbaar instructiepakket dat wordt gescand en vastgepind op een commit wanneer het vanuit GitHub is geïnstalleerd (of geladen uit de skills-map van een repository)."],
-["Team", "Een benoemde groep agents met een leider. Een ticket dat aan het team is toegewezen, wekt zijn leider."],
-["Run", "Eén uitvoering van een agent, van prompt tot einde, met een eigen transcript, log en kosten."],
+["Skill", "Een herbruikbaar instructiepakket: geïnstalleerd voor de werkruimte vanuit GitHub (gescand en vastgepind op een commit) of meegeleverd in de skills-map van een repository."],
+["Run", "Eén uitvoering van een agent, van prompt tot einde, met een eigen transcript, log en kosten, vermeld op de pagina Runs."],
 ["Wekbeurt", "Een duurzaam databaseverzoek om een agentrun op een moment of bij een gebeurtenis te starten of voort te zetten; overleeft serverherstarts."],
 ["Schema", "Een regel die een agent wekt op een interval, via cron, op een tijdstip of na een zelfgekozen vertraging, met limieten voor runs en kosten."],
 ["Bewaking", "Een regel die een agent wekt wanneer een PR-check, -review of -merge, een omgevingstaak, een ticket of een pipeline-run wijzigt."],
 ["Doel", "Werk dat een agent over begrensde runs heen nastreeft, tot controles en review bevestigen dat het klaar is, of een persoon het sluit."],
-["Vraag", "Een bijgehouden vraag aan een peer-agent onder Algemeen → Vragen; wekt de vragende agent één keer met het resultaat."],
-["Verbeteringsvoorstel", "Een voorgestelde bewerking van geheugen, beleid, agentnotities of een skill, gemaakt na een geverifieerd doel of /refine. Vereist menselijke acceptatie."],
-["Geheugen", "Kennis op werkruimteniveau: doorzoekbare feiten, altijd ingevoegde actieve beleidsregels en privé-scratchpads van agents."],
-["Plan Studio", "De visuele grafiekeditor om plannen en playbooks te inspecteren, te schatten, te vergelijken, te bewerken en goed te keuren."],
-["Orkestratie", "Een groot doel opgesplitst in rollen, subtickets en een synthesestap. Goedkeuren zet het deterministisch om in een pipeline."],
+["Rapport", "Het eindantwoord van een subgesprek op de opdracht die de ouder het gaf. Het wordt aan de ouder afgeleverd en wekt de agent van de ouder."],
+["Verbeteringsvoorstel", "Een voorgestelde bewerking van geheugen, beleid of een skill, gemaakt na een geverifieerd doel of /refine. Vereist menselijke acceptatie."],
+["Geheugen", "Kennis op werkruimteniveau: doorzoekbare feiten, altijd ingevoegde actieve beleidsregels en de werknotities van elk gesprek."],
+["Ruimtegeheugen", "De Markdown-tekst van een ruimte plus gekoppelde tickets en documenten, die door elke run in de ruimte wordt gelezen."],
+["Plan", "Wat een gesprek in de Plan-modus oplevert: een doel, stappen en verduidelijkingen die een persoon in het gesprek goedkeurt, verfijnt of afwijst. Goedkeuren start de agent van het gesprek erop."],
 ["Pipeline", "Een herbruikbare DAG-workflow van agentruns, scripts, routers en goedkeuringen, handmatig of automatisch gestart."],
+["Agent-node", "Een pipelinenode met instructies, een model en skills waarnaar stappen die een agent draaien, verwijzen. Hij draait nooit zelf."],
 ["Actieklasse", "Een van 18 gesloten effectcategorieën (zoals gitPush of fileDelete) die guardrails toestaan, eerst laten vragen of weigeren."],
 ["Vaste goedkeuring", "Een tijdelijke, smalle ruimteregel die ontstaat wanneer je op Goedkeuren voor 8 uur klikt op een goedkeuringskaart. Overschrijft nooit Weigeren."],
-["Autonomieknop", "Een instelling per (ruimte, agent): Standaard, Alleen voorstellen, Handelen met goedkeuring of Vrij handelen."],
+["Autonomieknop", "Een instelling per ruimte voor de agents erin: Standaard, Alleen voorstellen, Handelen met goedkeuring of Vrij handelen."],
 ["Sandbox", "Besturing op OS-niveau rond agentopdrachten (Seatbelt op macOS, bubblewrap op Linux/WSL2). Zonder sandbox starten alleen de runs van de servereigenaar."],
 ["Agent-run-gateway", "Het serverendpoint dat agent-Git-fetches en GitHub-pushes bemiddelt en guardrails controleert met door de server bewaarde tokens."],
 ["Rig", "Een wegwerpbare machine die een agent live bestuurt (browser, Linux-desktop, Android, iOS Simulator of terminal-VM)."],
 ["Omhulling", "De afgeschermde grens van een door een VM ondersteunde rig: eigen kernel, wegwerpschijf en een netwerk dat standaard alles weigert."],
 ["Omgeving", "Een werkruimte-definitie van een per ruimte draaiende stack (compose, CLI, proces, taak of desktop-app), op de host of in een rig."],
 ["Codemodus", "De repl-tool die een vergrendeld JavaScript-script draait om andere tools aan te roepen en alleen terug te geven wat de agent nodig heeft."],
-["Directe tool", "Een kern-tool waarvan het volledige schema bij elk verzoek meereist (bestands- en shelltools, ask_user, task, todo_write, search_memory, send_message, werkwoorden van de modus)."],
+["Directe tool", "Een kerntool waarvan het volledige schema bij elk verzoek meereist (bestands- en shelltools, ask_user, spawn_agent, todo_write, search_memory, send_message, werkwoorden van de modus)."],
 ["Alleen-scripttool", "Een tool die alleen vanuit een repl-script wordt aangeroepen wanneer codemodus beschikbaar is (laadt anders bij het eerste gebruik)."],
 ["Geneste aanroep", "Een toolaanroep die binnen een repl-script wordt gedaan; doorloopt dezelfde modusfilter, guardrails en goedkeuringsvragen als een directe aanroep."],
 ["Codemodus-runner", "cc_codemode, het meegeleverde proces dat repl-scripts uitvoert binnen OS-vergrendeling."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Werkruimten en personen
 
-**Werkruimte**: Een afgeschermd projectgebied met een eigen database voor agents, repositories, ruimtes, documenten, tickets, geheugen en pipelines. In-app-URL's beginnen met `/workspaces/<id>`. Zie [Werkruimten en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/).
+**Werkruimte**: Een afgeschermd projectgebied met een eigen database voor repositories, ruimtes, documenten, tickets, geheugen en pipelines. In-app-URL's beginnen met `/workspaces/<id>`. Zie [Werkruimten en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/).
 
 **Servereigenaar**: De persoon die de server heeft ingesteld. Alleen zij maken werkruimtes aan en keuren uitvoering op de host buiten een sandbox goed of draaien die zelf (onderscheiden van een werkruimtebeheerder). Zie [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Zijbalkmap**: Een werkruimtemap die ruimtes in de zijbalk groepeert. Privé totdat hij wordt gedeeld; rollen van de map gelden door voor de ruimtes die erin zijn opgeslagen.
 
-**Gesprek**: Eén berichtenstroom in een ruimte, met een eigen geschiedenis en modus.
+**Gesprek**: Eén berichtenstroom in een ruimte, met een eigen geschiedenis, modus en één agent. Het kan subgesprekken hebben.
 
 **Thread**: Een niet-genest gesprek dat is verankerd aan één bericht in een ander gesprek en begint met een verse agentcontext.
 
-**Modus**: Gedrag per gesprek: **Agent** (schrijfbaar), **Plan** (alleen-lezen), **Orkestreren** (alleen-lezen), of door het systeem ingestelde **Review** (alleen-lezen). Zie [Zo werken agents](/nl-NL/handleiding/concepten/agentmodel/#gespreksmodi).
+**Modus**: Gedrag per gesprek: **Agent** (schrijfbaar), **Plan** (alleen-lezen, eindigt in een plan dat je goedkeurt), **Orkestratie** (splitst werk in subgesprekken en bewerkt zelf niets), of door het systeem ingestelde **Review** (alleen-lezen). Zie [Zo werken agents](/nl-NL/handleiding/concepten/agentmodel/#gespreksmodi).
 
-**Document**: Een Markdown-pagina met subpagina's, geschiedenis en live bewerken. Privé totdat ze wordt gedeeld met personen, agents of de werkruimte. Zie [Documenten en canvassen](/nl-NL/handleiding/gidsen/documenten/).
+**Document**: Een Markdown-pagina met subpagina's, geschiedenis en live bewerken. Privé totdat ze wordt gedeeld met personen of de werkruimte. Zie [Documenten en canvassen](/nl-NL/handleiding/gidsen/documenten/).
 
 **Canvas**: Een whiteboarddocument voor vormen, pijlen, tekeningen, mediaembeds en tekst, gedeeld zoals elk ander document.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenten en runs
 
-**Agent**: Een AI-werker binnen één werkruimte, met een naam, instructies, skills, adapter en model. Zie [Zo werken agents](/nl-NL/handleiding/concepten/agentmodel/).
+**Agent**: Een model dat in één gesprek aan het werk is. Een gesprek heeft één agent, en elk bericht dat een persoon in een gesprek schrijft gaat naar die agent. Zie [Zo werken agents](/nl-NL/handleiding/concepten/agentmodel/).
 
-**Adapter**: De runner die een agent uitvoert: **Control Center (built-in)** of **Claude Code**. Zie [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/).
+**Subgesprek**: Een gesprek dat de agent van een ander gesprek startte voor een deel van een taak, met een eigen titel, taak, model en geschiedenis. Het staat genest onder zijn ouder en rapporteert terug wanneer het klaar is. Zie [Werken met subgesprekken en parallelle ruimtes](/nl-NL/handleiding/gidsen/parallelle-agenten/).
+
+**Checker**: Een alleen-lezen run in het gesprek dat hij controleert, met verse geschiedenis, die de claim van een doel of het werk van de agent beoordeelt.
+
+**Model en inspanning**: Het model waarop een gesprek draait en hoe hard het redeneert. Per gesprek in te stellen vanuit het invoerveld, met een standaard voor de werkruimte. Zie [Kies een model en inspanning](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/).
+
+**Adapter**: De adapter waarop een model draait: **Control Center (ingebouwd)** of **Claude Code**. Zie [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/).
 
 **Accountpool**: Meerdere aanmeldingen voor één provider of voor Claude Code, die worden afgewisseld als vastgepind, round robin of één tegelijk.
 
-**Skill**: Een herbruikbaar instructiepakket dat wordt gescand en vastgepind op een commit wanneer het vanuit GitHub is geïnstalleerd (of geladen uit de skills-map van een repository). Zie [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/).
+**Skill**: Een herbruikbaar instructiepakket: geïnstalleerd voor de werkruimte vanuit GitHub (gescand en vastgepind op een commit) of meegeleverd in de skills-map van een repository. Zie [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/).
 
-**Team**: Een benoemde groep agents met een leider. Een ticket dat aan het team is toegewezen, wekt zijn leider. Zie [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/#een-agentteam-samenstellen).
-
-**Run**: Eén uitvoering van een agent, van prompt tot einde, met een eigen transcript, log en kosten.
+**Run**: Eén uitvoering van een agent, van prompt tot einde, met een eigen transcript, log en kosten, vermeld op de pagina Runs. Zie [Kosten, observeerbaarheid en diagnose](/nl-NL/handleiding/gidsen/kosten-beheren/#een-run-vinden).
 
 **Wekbeurt**: Een duurzaam databaseverzoek om een agentrun op een moment of bij een gebeurtenis te starten of voort te zetten; overleeft serverherstarts. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Doel**: Werk dat een agent over begrensde runs heen nastreeft, tot controles en review bevestigen dat het klaar is, of een persoon het sluit. Zie [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/).
 
-**Vraag**: Een bijgehouden vraag aan een peer-agent onder **Algemeen → Vragen**; wekt de vragende agent één keer met het resultaat.
+**Rapport**: Het eindantwoord van een subgesprek op de opdracht die de ouder het gaf. Het wordt aan de ouder afgeleverd en wekt de agent van de ouder.
 
-**Verbeteringsvoorstel**: Een voorgestelde bewerking van geheugen, beleid, agentnotities of een skill, gemaakt na een geverifieerd doel of `/refine`. Vereist menselijke acceptatie.
+**Verbeteringsvoorstel**: Een voorgestelde bewerking van geheugen, beleid of een skill, gemaakt na een geverifieerd doel of `/refine`. Vereist menselijke acceptatie.
 
-**Geheugen**: Kennis op werkruimteniveau: doorzoekbare feiten, altijd ingevoegde actieve beleidsregels en privé-scratchpads van agents. Zie [Geheugen en codeintelligentie](/nl-NL/handleiding/concepten/geheugen-en-kennis/).
+**Geheugen**: Kennis op werkruimteniveau: doorzoekbare feiten, altijd ingevoegde actieve beleidsregels en de werknotities van elk gesprek. Zie [Geheugen en codeintelligentie](/nl-NL/handleiding/concepten/geheugen-en-kennis/).
 
-**Plan Studio**: De visuele grafiekeditor om plannen en playbooks te inspecteren, te schatten, te vergelijken, te bewerken en goed te keuren. Zie [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/).
+**Ruimtegeheugen**: De Markdown-tekst van een ruimte plus gekoppelde tickets en documenten, die door elke run in de ruimte wordt gelezen. Zie [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/#een-werkgeheugen-voor-de-ruimte-bijhouden).
 
-**Orkestratie**: Een groot doel opgesplitst in rollen, subtickets en een synthesestap. Goedkeuren zet het deterministisch om in een pipeline.
+**Plan**: Wat een gesprek in de Plan-modus oplevert: een doel, stappen en verduidelijkingen die een persoon in het gesprek goedkeurt, verfijnt of afwijst. Goedkeuren start de agent van het gesprek erop. Zie [Eerst plannen, dan bouwen](/nl-NL/handleiding/gidsen/ruimtes/#plannen-voordat-je-bouwt).
 
-**Pipeline**: Een herbruikbare DAG-workflow van agentruns, scripts, routers en goedkeuringen, handmatig of automatisch gestart. Zie [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/).
+**Pipeline**: Een herbruikbare DAG-workflow van agentruns, scripts, routers en goedkeuringen, handmatig of automatisch gestart. Zie [Tickets, pipelines en subgesprekken](/nl-NL/handleiding/concepten/tickets/).
+
+**Agent-node**: Een pipelinenode met instructies, een model en skills waarnaar stappen die een agent draaien, verwijzen. Hij draait nooit zelf. Zie [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/#definieer-de-agent-die-een-stap-draait).
 
 ## Veiligheid en machines
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Vaste goedkeuring**: Een tijdelijke, smalle ruimteregel die ontstaat wanneer je op **Goedkeuren voor 8 uur** klikt op een goedkeuringskaart. Overschrijft nooit **Weigeren**.
 
-**Autonomieknop**: Een instelling per (ruimte, agent): **Standaard**, **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**.
+**Autonomieknop**: Een instelling per ruimte voor de agents erin: **Standaard**, **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**.
 
 **Sandbox**: Besturing op OS-niveau rond agentopdrachten (Seatbelt op macOS, bubblewrap op Linux/WSL2). Zonder sandbox starten alleen de runs van de servereigenaar.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Codemodus**: De `repl`-tool die een vergrendeld JavaScript-script draait om andere tools aan te roepen en alleen terug te geven wat de agent nodig heeft. Zie [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/).
 
-**Directe tool**: Een kern-tool waarvan het volledige schema bij elk verzoek meereist (bestands- en shelltools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, werkwoorden van de modus).
+**Directe tool**: Een kerntool waarvan het volledige schema bij elk verzoek meereist (bestands- en shelltools, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, werkwoorden van de modus).
 
 **Alleen-scripttool**: Een tool die alleen vanuit een `repl`-script wordt aangeroepen wanneer codemodus beschikbaar is (laadt anders bij het eerste gebruik).
 

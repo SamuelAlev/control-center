@@ -64,10 +64,24 @@ class WorkspaceSettingDao extends DatabaseAccessor<WorkspaceDatabase>
         ),
       );
 
+  /// Sets [key] to [value] unless [key] is set, or the workspace holds
+  /// [maxKeys] keys already, in one transaction; whether it was set.
+  Future<bool> setValueIfAbsent(
+    String workspaceId,
+    String key,
+    String value, {
+    required int maxKeys,
+  }) => transaction(() async {
+    if (await getValue(workspaceId, key) != null ||
+        await countForWorkspace(workspaceId) >= maxKeys) {
+      return false;
+    }
+    await setValue(workspaceId, key, value);
+    return true;
+  });
+
   /// Deletes [key] for [workspaceId].
-  Future<int> deleteValue(String workspaceId, String key) =>
-      (delete(workspaceSettingsTable)..where(
-            (t) => t.workspaceId.equals(workspaceId) & t.key.equals(key),
-          ))
-          .go();
+  Future<int> deleteValue(String workspaceId, String key) => (delete(
+    workspaceSettingsTable,
+  )..where((t) => t.workspaceId.equals(workspaceId) & t.key.equals(key))).go();
 }

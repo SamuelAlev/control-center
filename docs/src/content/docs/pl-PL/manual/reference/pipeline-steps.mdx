@@ -2,7 +2,7 @@
 title: Kroki potoku i zdarzenia domenowe
 description: Rodzaje kroków, biblioteka węzłów, 34 klucze ciał, statusy uruchomień, pola konfiguracji, zdarzenia wyzwalaczy i zmienne ładunku.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Rodzaje kroków (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Zwraca klucz trasy; uruchamia tylko pasującą krawędź wychodzącą `routeKey`, pozostałe pomija |
 | `forEach` | Planowany jak `listen`; `flow.forEach` wysyła raz, łącząc prompty elementów |
 | `terminal` | Znacznik zakończenia (dodawany automatycznie przez edytor) |
+| `resource` | Definicja, którą odczytują inne kroki (węzeł Agent). Nigdy nie jest planowana, nie ma wyzwalaczy ani wiersza kroku uruchomienia |
 
 ## Biblioteka węzłów
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Opublikuj komentarz do PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Recenzent / Własny / Konsolidacja | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Realizuj cel | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Opublikuj w przestrzeni / Wyślij powiadomienie | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routery (przełącznik / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Wysłanie do zespołu | `listen` | `team.dispatch` |
 | `human.gate` | Bramka zatwierdzenia | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Dla każdego / Wywołaj pod-potok | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Posprzątaj drzewa robocze | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Kluczowe konfiguracje ciał kroków
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Działa w piaskownicy systemu operacyjnego hosta (`<cc_root>/pipelines/<runId>/`); tylko do odczytu `GH_TOKEN`, jeśli ustawiono `repo_full_name`; zapisuje `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publikuje `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Odbiera `submit_output`; kończy się błędem przy nierozwiązanym `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Zwolniony z 24-godzinnego limitu zawieszenia.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publikuje `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Połączony przez jeden port wyjściowy z wejściem agenta węzłów uruchamiających agentów; nigdy nie jest podłączony do przepływu.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Odbiera `submit_output`; kończy się błędem przy nierozwiązanym `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Zwolniony z 24-godzinnego limitu zawieszenia.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) albo `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** odczytuje `repo_full_name`, `pr_number` (tylko ładunek wyzwalacza), `consolidated_findings` lub `extras.message` (wzmianki `@` są neutralizowane).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (domyślnie `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (jedno połączone wysłanie).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (domyślnie `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (jedno połączone wysłanie).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (bez rekurencji do siebie).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** czyszczą nieaktualne drzewa robocze (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` albo pełne przeczesanie), wykonują kopię zapasową i przycinanie (`extras.retentionDays`, domyślnie 30), tworzą indeks tree-sitter i skanują umiejętności.
-- **Wewnętrzne ciała:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Wewnętrzne ciała:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Statusy uruchomień i kroków, wyniki i konfiguracja
 
-- **Statusy:** `Pending`, `Queued` (limit równoległości), `Running`, `Suspended` (limit 24 h, z wyjątkiem zatwierdzeń orkiestracji i celów), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Statusy:** `Pending`, `Queued` (limit równoległości), `Running`, `Suspended` (limit 24 h, z wyjątkiem celów), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Fabryki `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (identyfikatory połączonych węzłów Agent, w kolejności), `agent` (wbudowany `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Rozwiązywanie agenta:** węzeł uruchamiający agenta potrzebuje co najmniej jednego połączonego węzła Agent albo wbudowanego `agent` (`agentMissing`); odwołanie musi wskazywać węzeł Agent (`agentRefInvalid`). Instrukcje to połączone prompty w kolejności połączeń, a potem wbudowany; umiejętności to ich suma (brak ustawionych oferuje wszystkie umiejętności); model i wysiłek są wbudowane, a jeśli brak, pochodzą z pierwszego połączonego węzła, który je ustawia, a jeśli brak, z domyślnych ustawień obszaru roboczego.
 
 ## Zdarzenia domenowe wyzwalaczy (24)
 
@@ -63,7 +65,7 @@ Wszystkie uruchomienia otrzymują `workspace_id`, `pipeline_run_id`, `step_id` o
 | **PR-y** | Otwarto zewnętrzny PR | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | Opublikowano PR | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Zmieniono status PR *(filtrowalne)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR scalony | `PrMerged` | `pr_id`, `agent_id` |
+| | PR scalony | `PrMerged` | `pr_id` |
 | | Zmieniono head PR | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Recenzja się zdezaktualizowała | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Zgłoszenia** | Utworzono zgłoszenie | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Wszystkie uruchomienia otrzymują `workspace_id`, `pipeline_run_id`, `step_id` o
 ## Zobacz także
 
 - [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
-- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)
-- [Konfiguracja agenta i cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/)
+- [Zgłoszenia, potoki i rozmowy podrzędne](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Ustawienia uruchomienia, rozmowy podrzędne i cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/)

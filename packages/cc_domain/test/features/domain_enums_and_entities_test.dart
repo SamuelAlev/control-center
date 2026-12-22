@@ -8,11 +8,9 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_rout
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/action_policy_rule.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:test/test.dart';
 
@@ -167,17 +165,18 @@ void main() {
       },
     );
 
-    test('ActionScopeType.fromWire defaults to workspace', () {
-      expect(ActionScopeType.fromWire('agent'), ActionScopeType.agent);
+    test('ActionScopeType.fromWire refuses an unknown scope', () {
       expect(ActionScopeType.fromWire('space'), ActionScopeType.space);
-      expect(ActionScopeType.fromWire('bogus'), ActionScopeType.workspace);
+      expect(ActionScopeType.fromWire('workspace'), ActionScopeType.workspace);
+      expect(() => ActionScopeType.fromWire('agent'), throwsArgumentError);
+      expect(() => ActionScopeType.fromWire('bogus'), throwsArgumentError);
     });
 
     test('ActionPolicyRule provenanceLabel + equality', () {
       final remembered = ActionPolicyRule(
         id: 'r',
         workspaceId: 'w',
-        scopeType: ActionScopeType.agent,
+        scopeType: ActionScopeType.space,
         scopeId: 'a',
         decision: ActionDecision.allow,
         commandPrefix: 'git',
@@ -286,7 +285,7 @@ void main() {
       id: 'j1',
       workspaceId: 'w',
       kind: JobKind.agentRun,
-      spec: const AgentRunJobSpec(agentId: 'a'),
+      spec: AgentRunJobSpec(conversationId: 'a'),
       status: JobStatus.queued,
       pinnedWorkerId: 'pw',
       workerId: 'w1',
@@ -304,7 +303,7 @@ void main() {
         id: 'j',
         workspaceId: 'w',
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'a'),
         status: JobStatus.queued,
         createdAt: DateTime(2025, 1, 1),
       );
@@ -314,7 +313,7 @@ void main() {
         id: 'j',
         workspaceId: 'w',
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'a'),
         status: JobStatus.queued,
         attempts: 3,
         maxAttempts: 3,
@@ -328,7 +327,7 @@ void main() {
         id: 'j1',
         workspaceId: 'diff', // not part of equality
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'other'),
+        spec: AgentRunJobSpec(conversationId: 'other'),
         status: JobStatus.queued,
         workerId: 'w1',
         leaseExpiresAt: DateTime(2025, 1, 2),
@@ -343,32 +342,12 @@ void main() {
         id: 'j1',
         workspaceId: 'w',
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'a'),
+        spec: AgentRunJobSpec(conversationId: 'a'),
         status: JobStatus.running,
         attempts: 1,
         createdAt: DateTime(2025, 1, 1),
       );
       expect(base == diff, isFalse);
-    });
-  });
-
-  group('OrchestrationStatus', () {
-    test('fromStorage + toStorageString + isTerminal', () {
-      expect(
-        OrchestrationStatus.fromStorage(null),
-        OrchestrationStatus.proposed,
-      );
-      for (final s in OrchestrationStatus.values) {
-        expect(OrchestrationStatus.fromStorage(s.toStorageString()), s);
-      }
-      expect(OrchestrationStatus.completed.isTerminal, isTrue);
-      expect(OrchestrationStatus.failed.isTerminal, isTrue);
-      expect(OrchestrationStatus.cancelled.isTerminal, isTrue);
-      expect(OrchestrationStatus.proposed.isTerminal, isFalse);
-      expect(
-        () => OrchestrationStatus.fromStorage('bogus'),
-        throwsA(isA<ArgumentError>()),
-      );
     });
   });
 
@@ -561,56 +540,6 @@ void main() {
         startedAt: start,
       );
       expect(run.isTerminal, isTrue);
-    });
-  });
-
-  group('Team', () {
-    final t = Team(
-      id: 't1',
-      workspaceId: 'w',
-      name: 'N',
-      description: 'd',
-      leaderId: 'l',
-      instructions: 'in',
-      createdAt: DateTime(2025, 1, 1),
-    );
-
-    test('hasLeader', () {
-      expect(t.hasLeader, isTrue);
-      expect(
-        Team(
-          id: 't',
-          workspaceId: 'w',
-          name: 'N',
-          createdAt: DateTime(2025, 1, 1),
-        ).hasLeader,
-        isFalse,
-      );
-      expect(
-        Team(
-          id: 't',
-          workspaceId: 'w',
-          name: 'N',
-          leaderId: '',
-          createdAt: DateTime(2025, 1, 1),
-        ).hasLeader,
-        isFalse,
-      );
-    });
-
-    test('copyWith overrides + clear flags', () {
-      final renamed = t.copyWith(name: 'N2');
-      expect(renamed.name, 'N2');
-      expect(renamed.description, 'd');
-      final cleared = t.copyWith(
-        clearDescription: true,
-        clearLeader: true,
-        clearInstructions: true,
-      );
-      expect(cleared.description, isNull);
-      expect(cleared.leaderId, isNull);
-      expect(cleared.instructions, isNull);
-      expect(cleared.name, 'N');
     });
   });
 }

@@ -1,5 +1,5 @@
-import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/ticket_providers.dart';
 import 'package:cc_remote/widgets/ticket_creation_options.dart';
 import 'package:cc_remote/widgets/ticket_fields_form.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -24,7 +24,7 @@ class TicketEditorBody extends StatelessWidget {
     this.onStatusChanged,
     this.assignee,
     this.onAssigneeChanged,
-    this.agents,
+    this.assignees,
     this.error,
   });
 
@@ -42,7 +42,7 @@ class TicketEditorBody extends StatelessWidget {
   final ValueChanged<String>? onStatusChanged;
   final String? assignee;
   final ValueChanged<String?>? onAssigneeChanged;
-  final AsyncValue<List<AgentDto>>? agents;
+  final AsyncValue<List<TicketAssignee>>? assignees;
   final String? error;
 
   @override
@@ -78,7 +78,7 @@ class TicketEditorBody extends StatelessWidget {
             onStatusChanged: onStatusChanged!,
             assignee: assignee,
             onAssigneeChanged: onAssigneeChanged!,
-            agents: agents!,
+            assignees: assignees!,
             enabled: canWrite,
           ),
         if (error != null) ...[

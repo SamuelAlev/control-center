@@ -302,13 +302,15 @@ class ControlledClaudeEvaluationBackend implements EvaluationBackendPort {
           '--verbose',
           '--include-partial-messages',
           '--model',
-          request.effective.modelId.startsWith(
-                '${request.effective.providerId}/',
-              )
-              ? request.effective.modelId.substring(
-                  request.effective.providerId.length + 1,
+          cliModelValue(
+            request.effective.modelId.startsWith(
+                  '${request.effective.providerId}/',
                 )
-              : request.effective.modelId,
+                ? request.effective.modelId.substring(
+                    request.effective.providerId.length + 1,
+                  )
+                : request.effective.modelId,
+          ),
           '--tools',
           '',
           '--mcp-config',

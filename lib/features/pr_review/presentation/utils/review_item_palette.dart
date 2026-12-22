@@ -1,5 +1,5 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_finding_order.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -7,7 +7,6 @@ import 'package:control_center/features/pr_review/presentation/utils/review_find
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Visual decoration for a review finding (icon, accent color, label).
 class ReviewItemDecor {
@@ -216,12 +215,6 @@ Color _kindAccent(
   };
 }
 
-/// The name a reviewer is shown under, from their agent record.
-///
-/// Blank while the lookup is in flight, then the agent's name, or the
-/// "unknown agent" label when the record is gone. The sender id is never a
-/// fallback: it is an internal UUID and means nothing to a reader.
-String reviewerDisplayName(BuildContext context, AsyncValue<Agent?> agent) =>
-    agent.isLoading
-    ? ''
-    : agent.value?.name ?? AppLocalizations.of(context).teamUnknownAgent;
+/// The name a reviewer's message is shown under: the model its run used
+/// ([agentMessageLabel]).
+String reviewerDisplayName(Message message) => agentMessageLabel(message);

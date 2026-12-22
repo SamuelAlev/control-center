@@ -28,8 +28,11 @@ void main() {
       'packages/cc_server_core/lib/src/server_mcp_registry.dart',
       'packages/cc_server_core/lib/src/cc_server_runtime.dart',
       'packages/cc_server_core/lib/src/environments/server_environment_adapters.dart',
-      // The peer tools (`registerPeerTools`, called from the runtime).
-      'packages/cc_server_core/lib/src/runtime/server_peer_tools_wiring.dart',
+      // The sub-agent tools (`registerSubAgentTools`, called from the
+      // runtime).
+      'packages/cc_server_core/lib/src/runtime/server_sub_agent_wiring.dart',
+      // The space memory tools (`ServerSpaceMemory.registerTools`).
+      'packages/cc_server_core/lib/src/runtime/server_space_memory_wiring.dart',
       // The wake, goal and code mode tools, registered by their own wiring.
       'packages/cc_server_core/lib/src/runtime/server_wake_rules_wiring.dart',
       'packages/cc_server_core/lib/src/runtime/server_goal_wiring.dart',
@@ -74,11 +77,18 @@ void main() {
       '${root.path}/packages/cc_server_core/lib/src/cc_server_runtime.dart',
     ).readAsStringSync();
     expect(
-      RegExp(r'(?<![A-Za-z0-9_])registerPeerTools\(').hasMatch(runtime),
+      RegExp(r'(?<![A-Za-z0-9_])registerSubAgentTools\(').hasMatch(runtime),
       isTrue,
       reason:
-          'server_peer_tools_wiring.dart is read as wiring, but '
-          'cc_server_runtime.dart no longer calls registerPeerTools',
+          'server_sub_agent_wiring.dart is read as wiring, but '
+          'cc_server_runtime.dart no longer calls registerSubAgentTools',
+    );
+    expect(
+      RegExp(r'\.registerTools\(mcpRegistry\)').hasMatch(runtime),
+      isTrue,
+      reason:
+          'server_space_memory_wiring.dart is read as wiring, but '
+          'cc_server_runtime.dart no longer calls its registerTools',
     );
   });
 

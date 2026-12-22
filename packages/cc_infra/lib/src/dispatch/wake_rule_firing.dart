@@ -17,7 +17,6 @@ extension on WakeRuleService {
       workspaceId: rule.workspaceId,
       spaceId: rule.spaceId,
       conversationId: rule.conversationId,
-      agentId: rule.agentId,
       reason: WakeReason.schedule,
       payload: rule.note,
       detail: WakeDetail(
@@ -179,7 +178,7 @@ extension on WakeRuleService {
         '${WakeRuleService.ownReasonPrefix}notified',
       );
     }
-    if (await _ports.agentBusy(ws, rule.conversationId, rule.agentId)) {
+    if (await _ports.agentBusy(ws, rule.conversationId)) {
       // A watch's event is never dropped because the agent is busy: it
       // waits for the run, whatever `when_busy` says.
       if (rule.whenBusy == WakeWhenBusy.skip && !rule.isWatch) {
@@ -254,9 +253,7 @@ extension on WakeRuleService {
     // The note is its author's words, carried as a quotation: the agent's
     // unless a person wrote or changed it, never the server's own sentence.
     final agentWords = wakeRuleNoteIsAgents(rule);
-    final agentName = agentWords
-        ? await _ports.agentName(ws, rule.agentId) ?? 'The agent'
-        : null;
+    final agentName = agentWords ? 'The agent' : null;
     String? messageId;
     try {
       messageId = await _ports.postRow(
@@ -268,7 +265,6 @@ extension on WakeRuleService {
           'kind': wakeRuleNoteRowKind,
           'ruleId': rule.id,
           'wakeId': wake.id,
-          'agentId': rule.agentId,
           'noteAuthor': agentWords ? 'agent' : 'person',
           'noteAuthorUserId': ?(agentWords
               ? null
@@ -311,6 +307,12 @@ extension on WakeRuleService {
       return;
     }
     if (settled.reason?.startsWith(WakeRuleService.ownReasonPrefix) ?? false) {
+      return;
+    }
+    // Its conversation's tree was archived: the rule waits at this slot,
+    // neither counted nor ended, and the reopen arms it again
+    // ([WakeRuleService.rearmReopened]).
+    if (settled.reason == WakeStateReasons.conversationArchived) {
       return;
     }
     final ws = wake.workspaceId;

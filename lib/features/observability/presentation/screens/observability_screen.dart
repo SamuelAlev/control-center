@@ -41,6 +41,13 @@ class ObservabilityScreen extends StatelessWidget {
           CcButton(
             variant: CcButtonVariant.secondary,
             size: CcButtonSize.sm,
+            icon: AppIcons.activity,
+            onPressed: () => context.go(runsRoute(context.currentWorkspaceId!)),
+            child: Text(l10n.observabilityRunsButton),
+          ),
+          CcButton(
+            variant: CcButtonVariant.secondary,
+            size: CcButtonSize.sm,
             icon: AppIcons.scrollText,
             onPressed: () =>
                 context.go(codeExecutionsRoute(context.currentWorkspaceId!)),

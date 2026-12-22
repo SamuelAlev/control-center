@@ -1,10 +1,9 @@
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 
-/// One entry in the editor sidebar — represents a kind of node the user
-/// can drag onto the canvas.
 /// The room reference every agent node ships with: the run's own conversation,
 /// opened by a `messaging.createSpace` node and published under
 /// [kPipelineSpaceStateKey].
@@ -15,6 +14,13 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 /// instead of provisioning one apiece.
 const String _runRoomRef = '{{$kPipelineSpaceStateKey}}';
 
+/// The node type id of the Agent node: a [StepKind.resource] step bound to
+/// [BuiltInBodyKeys.agentDefine], linked to the agent input of the nodes that
+/// run an agent.
+const String kAgentNodeTypeId = 'agent.definition';
+
+/// One entry in the editor sidebar — represents a kind of node the user
+/// can drag onto the canvas.
 class NodeType {
   /// Creates a [NodeType].
   const NodeType({
@@ -76,6 +82,23 @@ class NodeTypeLibrary {
 NodeTypeLibrary defaultNodeTypeLibrary() {
   return const NodeTypeLibrary([
     NodeType(
+      id: kAgentNodeTypeId,
+      displayName: 'Agent',
+      description:
+          'Defines an agent: its prompt, its skills and the model and effort '
+          'it runs on. Never runs on its own: link it to the agent input of '
+          'as many agent-running nodes as you like.',
+      defaultKind: StepKind.resource,
+      defaultBodyKey: BuiltInBodyKeys.agentDefine,
+      defaultConfig: PipelineNodeConfig(
+        label: 'Agent',
+        agent: PipelineAgentSpec(
+          label: 'Agent',
+          prompt: 'Describe who this agent is and how it works.',
+        ),
+      ),
+    ),
+    NodeType(
       id: 'bash.script',
       displayName: 'Bash script',
       description:
@@ -123,8 +146,8 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       displayName: 'Open conversation',
       description:
           "Opens the run's ONE visible conversation and its checkout, up "
-          'front. Set the repos it checks out (empty = none) and the agents it '
-          'opens with; downstream agent nodes name it as their room. The '
+          'front. Set the repos it checks out (empty = none); downstream agent '
+          'nodes name it as their room. The '
           'checkout is a copy-on-write copy of the linked repo, so there is no '
           'clone per run. Turn on "wait for the checkout" when a script or '
           'router downstream reads repo_local_path. It opens no conversation on '
@@ -135,7 +158,6 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       defaultConfig: PipelineNodeConfig(
         label: 'Open conversation',
         outputKey: kPipelineSpaceStateKey,
-        extras: {'agentIds': <String>[]},
       ),
     ),
     NodeType(
@@ -157,8 +179,8 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       id: 'prompt.reviewer',
       displayName: 'Reviewer (prompt)',
       description:
-          'Dispatches a specialist reviewer agent with a customizable '
-          'prompt. Suspends until the agent calls complete_task.',
+          'Runs a reviewer agent with a customizable prompt. Link an Agent '
+          'node or define the agent here. Suspends until the agent finishes.',
       defaultKind: StepKind.listen,
       defaultBodyKey: BuiltInBodyKeys.promptAgent,
       defaultConfig: PipelineNodeConfig(
@@ -194,8 +216,9 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       id: 'prompt.custom',
       displayName: 'Custom prompt',
       description:
-          'Generic prompt-driven node. Pick a role, write a prompt, list '
-          'inputs/output key. Routed through the promptAgent body.',
+          'Generic prompt-driven node. Link an Agent node or define the agent '
+          'here, write a prompt, list inputs/output key. Routed through the '
+          'promptAgent body.',
       defaultKind: StepKind.listen,
       defaultBodyKey: BuiltInBodyKeys.promptAgent,
       defaultConfig: PipelineNodeConfig(
@@ -339,24 +362,6 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
             ],
           },
         },
-      ),
-    ),
-    NodeType(
-      id: 'team.dispatch',
-      displayName: 'Team dispatch',
-      description:
-          'Dispatches a whole team — one task per member in parallel, or via '
-          'a leader who delegates. Suspends until the team finishes. Set a '
-          "reducer of 'append' on the output to collect each member's result.",
-      defaultKind: StepKind.listen,
-      defaultBodyKey: BuiltInBodyKeys.teamDispatch,
-      defaultConfig: PipelineNodeConfig(
-        label: 'Team dispatch',
-        dispatchMode: 'allParallel',
-        outputKey: 'team_findings',
-        reducer: 'append',
-        extras: {'spaceId': _runRoomRef, 'conversationTitle': 'Team dispatch'},
-        prompt: 'Review the work and report your findings.',
       ),
     ),
     NodeType(

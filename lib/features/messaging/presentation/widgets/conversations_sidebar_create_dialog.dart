@@ -3,13 +3,11 @@ part of 'conversations_sidebar_section.dart';
 class _SpaceSpec {
   const _SpaceSpec({
     required this.name,
-    required this.agentIds,
     required this.repoIds,
     required this.folderId,
   });
 
   final String name;
-  final List<String> agentIds;
 
   /// The repos this space provisions worktrees for. Null means "all workspace
   /// repos" (the provisioner's default); an EMPTY list means the space checks
@@ -22,13 +20,11 @@ class _SpaceSpec {
 
 class _CreateSpaceDialog extends StatefulWidget {
   const _CreateSpaceDialog({
-    required this.agents,
     required this.repos,
     required this.folders,
     required this.initialFolderId,
   });
 
-  final List<Agent> agents;
   final List<Repo> repos;
 
   /// The folders this person can file in. Empty hides the folder picker.
@@ -43,7 +39,6 @@ class _CreateSpaceDialog extends StatefulWidget {
 
 class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
   final _nameController = TextEditingController();
-  final Set<String> _selectedIds = {};
 
   /// Repos to provision. Defaults to ALL workspace repos so the space behaves
   /// like before selection existed; the user narrows it here.
@@ -81,22 +76,6 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CcTextField(controller: _nameController, hintText: l10n.spaceName),
-            const SizedBox(height: 12),
-            CcMultiSelect<String>(
-              values: _selectedIds,
-              hintText: l10n.addAgents,
-              options: widget.agents
-                  .map(
-                    (agent) =>
-                        CcSelectOption(value: agent.id, label: agent.name),
-                  )
-                  .toList(),
-              onChanged: (next) => setState(
-                () => _selectedIds
-                  ..clear()
-                  ..addAll(next),
-              ),
-            ),
             if (showRepoPicker) ...[
               const SizedBox(height: 12),
               CcMultiSelect<String>(
@@ -154,7 +133,6 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
             Navigator.of(context).pop(
               _SpaceSpec(
                 name: name,
-                agentIds: _selectedIds.toList(),
                 repoIds: repoIds,
                 folderId: _folderId == _noFolder ? null : _folderId,
               ),
@@ -167,8 +145,7 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
   }
 }
 
-/// Opens the "New space" dialog, creates the space (with zero or more
-/// agents) and navigates to it.
+/// Opens the "New space" dialog, creates the space and navigates to it.
 Future<void> showNewSpaceDialog(
   BuildContext context,
   WidgetRef ref, {
@@ -185,21 +162,14 @@ Future<void> showNewSpaceDialog(
   // unlistened provider — so on a screen that doesn't already watch these
   // streams the future never resolved and the `+` did nothing until some
   // other screen subscribed. Hold a listener across the awaits.
-  final agentsSub = ref.listenManual(
-    workspaceAgentsProvider(workspaceId),
-    (_, _) {},
-  );
   final reposSub = ref.listenManual(
     reposForWorkspaceProvider(workspaceId),
     (_, _) {},
   );
-  final List<Agent> agents;
   final List<Repo> repos;
   try {
-    agents = await ref.read(workspaceAgentsProvider(workspaceId).future);
     repos = await ref.read(reposForWorkspaceProvider(workspaceId).future);
   } finally {
-    agentsSub.close();
     reposSub.close();
   }
   if (!context.mounted) {
@@ -219,7 +189,6 @@ Future<void> showNewSpaceDialog(
     context: context,
     presentation: CcDialogPresentation.immediate,
     builder: (_) => _CreateSpaceDialog(
-      agents: agents,
       repos: repos,
       folders: folders,
       initialFolderId: folderId ?? lastFolderId,
@@ -232,7 +201,6 @@ Future<void> showNewSpaceDialog(
   final space = await service.createSpace(
     workspaceId,
     result.name,
-    result.agentIds,
     repoIds: result.repoIds,
   );
   // File it before navigating: the navigation may unmount this context, and

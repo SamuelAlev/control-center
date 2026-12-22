@@ -2,7 +2,7 @@
 title: Slash-commando’s, sneltoetsen en routes
 description: Composercommando’s, magische trefwoorden, sneltoetsen, toegankelijkheidsnotities en elke app-URL-route.
 slug: nl-NL/handleiding/referentie/slash-commandos
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Slash-commando’s
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Verzending | Plan een terugkerende wekbeurt die nu start (minimaal 60 s; laat `every` weg voor een zelf-geplande cyclus van 1–60 min). Vlaggen: `--max`, `--days` (standaard 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Verzending | Plan een latere wekbeurt (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Dezelfde vlaggen als `/loop` |
 | `/refine` | Dispatch | Korte alleen-lezen review met verbetervoorstellen onder **Geheugen → Verbeteringen** (max. 1 per 20 min per gesprek) |
-| `/vibe [task]` | Dispatch (ingebouwd) | Regiemodus: alleen-lezentools + 5 workerwerkwoorden die parallelle editors starten |
 | `/compact` | Lokaal → server | Vat oudere geschiedenis samen tot gecomprimeerde context (wacht tot de beurt is afgerond) |
 | `/shake [tool_output\|images\|all]` | Lokaal → server | Verwijder oude tooluitvoer of screenshots zonder modelaanroepen (standaard `tool_output`) |
 | `/context [agent]` | Lokaal | Open het tabblad contextverkenner (`Context · <name>`) met de tokenkosten per laag |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Dispatch (ingebouwd) | Pas een geïnstalleerde werkruimteskill toe (of `/skill:<repo>:<name>` voor reposkills) |
 | `/<custom> [args]` | Dispatch (ingebouwd) | Voer een Markdown-opdracht uit onder `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` of `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Magische trefwoorden (ingebouwd harnas, op zichzelf staand in kleine letters buiten codeblokken):** `ultrathink` (maximale redeneerinspanning voor de beurt), `orchestrate` (parallelle delegatie + verificatie).
+**Magische trefwoorden (ingebouwd harnas, op zichzelf staand in kleine letters buiten codeblokken):** `ultrathink` (maximale redeneerinspanning voor de beurt), `orchestrate` (splitst in subgesprekken en controleert elk resultaat).
 
 ## Sneltoetsen
 
@@ -48,7 +47,7 @@ Druk in de app op `?` voor het spiekbriefje. `Cmd` = `⌘` op macOS, `Ctrl` op W
 | | `J` / `K` / `Enter` | Volgende / vorige ruimte of bericht verzenden (opsteller) |
 | **Diff-viewer** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Volgend / vorig bestand / markeren als bekeken / samenvouwen / bestandslijst / zoeken (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Werkruimtekiezer** | `Cmd/Ctrl+N` / `Enter` | Nieuwe werkruimte / geselecteerde openen |
-| **Instellingen** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Zoeken / volgende / vorige pagina / nieuwe agent of repo / adapters opnieuw scannen |
+| **Instellingen** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Zoeken / volgende / vorige pagina / nieuwe repo / adapters opnieuw scannen |
 | **Nieuwsfeed** | `J` / `K` / `Enter` / `S` / `R` | Volgende / vorige / openen / bookmarken / vernieuwen |
 | **Profielen** | `R` / `/` / `Cmd/Ctrl+F` | Vernieuwen / zoekveld focussen |
 
@@ -68,18 +67,18 @@ Druk in de app op `?` voor het spiekbriefje. `Cmd` = `⌘` op macOS, `Ctrl` op W
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets en projecten |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Pull-requestlijst, opsteller, workbench |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipelinelijst, startscherm, rundetail |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Vergaderlijst, opnamescherm, verslag |
 | `/calendar`, `/calendar/:eventId` | — | Agenda-weergaven en detail van een afspraak |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeds en lezer |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Gebruik, Inzichten, Live, Kwaliteit, scripts |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Gebruik, Inzichten, Live, Kwaliteit, scripts |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | De pagina Runs en één run |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub-gebruikers- en teamprofielen |
 | `/api-keys` | — | API-sleutels (alleen URL) |
 
 **Instellingsroutes** (`/settings` → `/settings/you/profile`):
 
 - **Jij:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Werkruimte:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Werkruimte:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(eigenaar)*, `providers` (`?adapter=`), `mcp` *(eigenaar/beheerders)*, `voice`, `rigs`, `sandbox`, `people` *(eigenaar)*, `audit` *(eigenaar/beheerders)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Zie ook

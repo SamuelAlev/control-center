@@ -3,7 +3,7 @@ import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart'
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 void main() {

@@ -5,13 +5,11 @@ part of 'work_product_dao.dart';
 // ignore_for_file: type=lint
 mixin _$WorkProductDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $ProjectsTableTable get projectsTable => attachedDatabase.projectsTable;
-  $BudgetPolicyTableTable get budgetPolicyTable =>
-      attachedDatabase.budgetPolicyTable;
-  $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
-  $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
   $PipelineRunsTableTable get pipelineRunsTable =>
       attachedDatabase.pipelineRunsTable;
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
+  $ConversationsTableTable get conversationsTable =>
+      attachedDatabase.conversationsTable;
   $TicketsTableTable get ticketsTable => attachedDatabase.ticketsTable;
   $WorkProductRevisionsTableTable get workProductRevisionsTable =>
       attachedDatabase.workProductRevisionsTable;
@@ -25,15 +23,6 @@ class WorkProductDaoManager {
   WorkProductDaoManager(this._db);
   $$ProjectsTableTableTableManager get projectsTable =>
       $$ProjectsTableTableTableManager(_db.attachedDatabase, _db.projectsTable);
-  $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
-      $$BudgetPolicyTableTableTableManager(
-        _db.attachedDatabase,
-        _db.budgetPolicyTable,
-      );
-  $$AgentsTableTableTableManager get agentsTable =>
-      $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
-  $$TeamsTableTableTableManager get teamsTable =>
-      $$TeamsTableTableTableManager(_db.attachedDatabase, _db.teamsTable);
   $$PipelineRunsTableTableTableManager get pipelineRunsTable =>
       $$PipelineRunsTableTableTableManager(
         _db.attachedDatabase,
@@ -41,6 +30,11 @@ class WorkProductDaoManager {
       );
   $$SpacesTableTableTableManager get spacesTable =>
       $$SpacesTableTableTableManager(_db.attachedDatabase, _db.spacesTable);
+  $$ConversationsTableTableTableManager get conversationsTable =>
+      $$ConversationsTableTableTableManager(
+        _db.attachedDatabase,
+        _db.conversationsTable,
+      );
   $$TicketsTableTableTableManager get ticketsTable =>
       $$TicketsTableTableTableManager(_db.attachedDatabase, _db.ticketsTable);
   $$WorkProductRevisionsTableTableTableManager get workProductRevisionsTable =>

@@ -1,37 +1,58 @@
 ---
-title: 智能体配置与工单生命周期
-description: 智能体实体字段、枚举、.agents/harness.json 设置、Shell 钩子、实时状态，以及工单状态转换和字段。
+title: 运行设置、子会话与工单生命周期
+description: 运行设置、子会话字段与限制、.agents/harness.json 设置、Shell 钩子，以及工单状态转换和字段。
 slug: zh-CN/手册/参考/智能体配置
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## 智能体实体字段
+## 运行设置
+
+一次运行的通道、模型和推理力度（`RunSettings`）：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `id`、`workspaceId` | `String` | 唯一 ID 及所属工作区（必填） |
-| `name`、`title` | `String` | 简短的 `@` 提及 ID 和角色标题（必填，不能为空） |
-| `agentMdPath` | `String` | 智能体 `.md` 定义文件的路径 |
-| `reportsTo` | `String?` | 上级智能体 ID |
-| `skills` | `AgentSkills` | 不区分大小写的不可变技能 ID 集合 |
-| `persona`、`systemPrompt` | `String?` | 行为人设，以及追加的 **智能体指令** |
-| `adapterId`、`modelId` | `String?` | `cc-harness`（为 null 时的默认值）或 `claude-code`；模型 ID |
-| `effort` | `String?` | 推理档位 ID（来自模型的 `thinkingLevels`） |
-| `contextSize` | `int?` | 最大上下文 token 数（限制内置智能体；为 Claude Code 计量） |
-| `role` | `AgentRole?` | `ceo`、`coder`、`reviewer`、`qa`、`designer`、`security`、`devops`、`pm`、`general` |
-| `visibility` | `AgentVisibility` | `workspace`（默认）或 `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active`（默认）、`paused`（因预算停止；最多等待 7 天）、`archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | 以微美元计的月度上限（`0` 表示不限）或共享策略 |
-| `silenceTimeoutMinutes` | `int?` | 覆盖值（`1–240`） |
-| `maxConcurrentTasks` | `int` | 默认 `1`（在线容量） |
-| `strictMode` | `bool` | 以 **严格身份校验** 存储；运行时未使用 |
-| `createdAt` | `DateTime` | 创建时间戳 |
+| `adapterId` | `String` | 通道：`cc-harness`（Control Center 内置）或 `claude-code` |
+| `modelId` | `String` | 通道为工作区列出的模型（`list_models`、`runModels.list`）；写作 `adapter/model` |
+| `effort` | `String?` | 模型推理力度档位之一；无档位的模型为空 |
 
-**派生的 `AgentLiveState`（排序顺序）：** `running`（0）→ `blocked`（1）→ `failed`（2）→ `queued`（3，仅限单次运行）→ `succeeded`（4，仅限单次运行）→ `idle`（5）→ `neverRun`（6）。
+**来源：**
+
+| 运行 | 设置 |
+| --- | --- |
+| 对话的智能体 | 对话自己的设置，否则为工作区的 `default_run_settings` |
+| 子会话的智能体 | 它自己的设置：即 `spawn_agent` 指定的设置，否则为其父会话的设置，在子会话启动时写入该子会话 |
+| 检查器（`run_role = checker`） | 目标的检查器，否则为空间的检查器，否则为对话的检查器 |
+| 流水线步骤 | 步骤内联的智能体，否则为第一个设置了它们的已关联智能体节点，否则为工作区默认值 |
+| 短任务（标题、`/btw`、`/handoff`、`/goal` 访谈） | `small_task_run_settings`，否则为默认设置所属提供商的一个快速模型，否则为默认设置；两者都没有时关闭 |
+
+没有设置的运行会被以 `run_settings_missing` 拒绝；未知的通道、模型或推理力度会被拒绝，绝不替换。`conversation.setRunSettings` 需要对空间的写入权限，并从下一次运行起生效。更换通道会启动一个新的原生会话。
+
+## 子会话
+
+子会话是 `conversations` 中带有父会话的一行。以下字段仅在子会话上设置：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `parentConversationId` | `String` | 启动它的智能体所在的对话，位于同一空间中 |
+| `spawnDepth` | `int` | 根会话的子会话为 1，子会话的子会话为 2 |
+| `title` | `String` | 其用途，1 到 80 个字符，在同一父会话的子会话中唯一（已关闭的子会话保留其标题） |
+| `task` | `String` | 其任务说明，固定在其标签页顶部 |
+| `runSettings` | `RunSettings` | 其运行所用的通道、模型和推理力度 |
+| `skills` | `List<String>?` | 技能引用（`slug` 或 `repo:<repoId>:<slug>`）；为 null 时提供其父会话拥有的全部技能 |
+| `readOnly` | `bool` | 只读运行配置；从只读的父运行继承 |
+| `subAgentState` | 枚举 | `running`、`queued`（等待运行槽位）、`idle`（可被唤醒）、`stopped`（已关闭；写入即可重新打开） |
+
+子会话始终处于智能体（`chat`）模式。其运行代表其父运行所代表的人员行事；人员在子会话中写入而启动的运行，代表该人员行事。
+
+**上限：** 深度为 2（根为 0），每棵树中未停止的子会话最多 8 个，每个父会话最多 4 个同时运行（其余排队），消息最多 16,384 个字符，每分钟每对对话最多 10 条消息，两次人员消息之间一棵树中最多 100 条消息（`agent_turn_ceiling`）。
+
+**拒绝类型：** `agent_depth_exceeded`、`agent_turn_ceiling`、`agent_roster_full`、`agent_message_too_long`、`agent_rate_limited`、`agent_reply_cycle`、`agent_bad_reply`、`agent_bus_busy`、`agent_question_answered`、`agent_title_taken`、`agent_title_invalid`、`agent_unknown_title`、`agent_child_closed`、`agent_not_parent`、`agent_unknown_model`、`agent_skills_outside_parent`、`agent_spawn_failed`，以及 `budget_blocked`（在 [工作区预算](/zh-CN/手册/操作指南/管理成本/#设置每月工作区预算) 暂停运行期间的启动）。人员不能对子会话执行的操作：`conversation_child_mode`（更改其模式）、`conversation_child_archive`（单独归档它；关闭它或归档其根会话）、`conversation_child_fork`（分叉它）、`conversation_child_target`（对其设置目标、定时、唤醒规则、工单启动、聊天桥接或讨论串）以及 `conversation_not_child`（对根会话执行子会话操作）。子会话中的 `/plan` 会因模式更改而被拒绝。子会话标题为 1 到 80 个字符，在同级子会话之间忽略大小写后唯一，且不得为 `parent`、`all` 或 `you`。
+
+**消息**（`agent_messages`）：`from_conversation_id`、`to_conversation_id`、`kind`（`message`、`question`、`answer`、`progress`、`report`）、`body`、`reply_to`、`created_at`、`delivered_at`。消息在投递前先被记录；`progress` 备注绝不会启动运行。
 
 ## `.agents/harness.json`（内置运行框架）
 
-先从运行工作目录加载，然后从 `agents/<slug>/` 加载（所有键均为可选；此文件中的 `hooks` 会被忽略）：
+从运行的工作目录加载（所有键均为可选；此文件中的 `hooks` 会被忽略）：
 
 | 键 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## Shell 钩子（仅服务器所有者）
 
-需手动放置在 `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json`（带 shebang 的可执行脚本，超时 30 秒，在零凭据的沙箱中运行）：
+手动放置在 `<data dir>/_agent_hooks/<workspace id>/hooks.json`；它们适用于工作区的每次运行（带 shebang 的可执行脚本，30 秒超时，在零凭据的沙箱中运行）：
 
 | 键 | 触发时机 | 退出码行为 |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **优先级（Linear 0–4）：** `0` `none`、`1` `urgent`、`2` `high`、`3` `medium`、`4` `low`。
 - **提供方：** `local`（默认）、`linear`（远程镜像）；`jira` 和 `clickup` 显示为即将推出。GitHub Issues 同步存储为 `provider: local` + `originKind: externalSync`。
 - **来源：** `manual`（默认）、`externalSync`（供应商拉取）。已声明但未使用：`pipelineStep`、`agentDelegation`、`recovery`。
+- **负责人：** 一个人（`assignedUserId`）。**用 AI 开始**（`tickets.startWithAi`，或来自运行的 `start_ticket_with_ai`）会在工单所在空间中以工作区默认模型打开一个对话，并将其保存为 `conversationId`；拒绝类型为 `ticket_already_started`、`ticket_closed`、`ticket_space_missing` 和 `run_settings_missing`。
 - **关系：** 存储的边 `blocks`、`relates_to`、`duplicate_of`（另有 `parentTicketId`）派生出 `blockedBy`、`blocking`、`relatedTo`、`duplicateOf`、`duplicatedBy`、`subIssueOf`、`parentOf`。
 - **变更关口：** `TicketWorkflowService` 检查工作区归属（`WorkspaceMismatchException`），使用乐观的 `version` 重试，并强制执行状态转换，除非指定强制执行。
-- **镜像字段与叠加字段：** 镜像（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）与叠加（`parentTicketId`、`projectId`、`assignedAgentId`、`assigneeType`、`assignedTeamId`、`delegatedByAgentId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`linkedPrIds`、`collaborators`）。
+- **镜像字段与叠加字段：** 镜像（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）与叠加（`parentTicketId`、`projectId`、`assignedUserId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`conversationId`、`linkedPrIds`、`collaborators`）。
 
 ## 另请参阅
 
-- [创建并配置智能体](/zh-CN/手册/操作指南/创建智能体/)
+- [选择模型与推理力度](/zh-CN/手册/操作指南/选择模型/)
+- [与子会话和并行空间协作](/zh-CN/手册/操作指南/并行智能体/)
 - [工单与项目](/zh-CN/手册/操作指南/管理工单/)
 - [流水线步骤与领域事件](/zh-CN/手册/参考/流水线步骤/)

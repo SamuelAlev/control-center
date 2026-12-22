@@ -1,37 +1,58 @@
 ---
-title: Agentkonfiguration och ärendelivscykel
-description: Fält för agententiteten, uppräkningar, inställningar för .agents/harness.json, skal-hooks, live-tillstånd samt ärendens statusövergångar och fält.
+title: Körinställningar, delsamtal och ärendelivscykel
+description: Körinställningar, fält och gränser för delsamtal, inställningar för .agents/harness.json, skal-hooks samt ärendens statusövergångar och fält.
 slug: sv-SE/handbok/referens/agentkonfiguration
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Fält på agententiteten
+## Körinställningar
+
+En körnings adapter, modell och insats (`RunSettings`):
 
 | Fält | Typ | Anteckningar |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | Unik ID och ägande arbetsyta (obligatoriskt) |
-| `name`, `title` | `String` | Kort `@`-omnämnings-ID och rollbenämning (obligatoriskt, får inte vara tomt) |
-| `agentMdPath` | `String` | Sökväg till agentens `.md`-definitionsfil |
-| `reportsTo` | `String?` | Överordnad agents ID |
-| `skills` | `AgentSkills` | Skiftlägesokänslig, oföränderlig mängd av skill-ID:n |
-| `persona`, `systemPrompt` | `String?` | Beteendepersona och tillagda **Agentinstruktioner** |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (standard om null) eller `claude-code`; modell-ID |
-| `effort` | `String?` | Resonemangsnivåns ID (från modellens `thinkingLevels`) |
-| `contextSize` | `int?` | Max kontexttokens (begränsar inbyggda; mäter Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (standard) eller `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (standard), `paused` (budgetstopp; väntar ≤7 d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Månatligt tak i mikrodollar (`0` = obegränsat) eller delad policy |
-| `silenceTimeoutMinutes` | `int?` | Överstyrning (`1–240`) |
-| `maxConcurrentTasks` | `int` | Standard `1` (närvarokapacitet) |
-| `strictMode` | `bool` | Lagras som **Strikt identitetskontroll**; används inte vid körning |
-| `createdAt` | `DateTime` | Tidpunkt då den skapades |
+| `adapterId` | `String` | Adaptern: `cc-harness` (Control Center inbyggd) eller `claude-code` |
+| `modelId` | `String` | En modell som adaptern listar för arbetsytan (`list_models`, `runModels.list`); skrivs `adapter/model` |
+| `effort` | `String?` | En av modellens insatsnivåer; ingen för en modell utan nivåer |
 
-**Härledd `AgentLiveState` (sorteringsordning):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, endast per körning) → `succeeded` (4, endast per körning) → `idle` (5) → `neverRun` (6).
+**Var de kommer ifrån:**
+
+| Körning | Inställningar |
+| --- | --- |
+| En konversations agent | Konversationens egna, annars arbetsytans `default_run_settings` |
+| Ett delsamtals agent | Dess egna, det som `spawn_agent` angav, annars förälderns, skrivna på delsamtalet när det startas |
+| Granskare (`run_role = checker`) | Målets granskare, annars ytans, annars konversationens |
+| Pipelinesteg | Stegets inline-agent, annars den första länkade Agent-noden som anger dem, annars arbetsytans standard |
+| Korta uppgifter (titlar, `/btw`, `/handoff`, `/goal`-intervjun) | `small_task_run_settings`, annars en snabb modell från standardmodellens leverantör, annars standarden; av om ingen finns |
+
+En körning utan inställningar nekas med `run_settings_missing`. En okänd adapter, modell eller insats nekas och ersätts aldrig. `conversation.setRunSettings` kräver skrivbehörighet i ytan och gäller från nästa körning. Ett byte av adapter startar en ny session hos den nya adaptern.
+
+## Delsamtal
+
+Ett delsamtal är en rad i `conversations` med en förälder. Dessa fält sätts bara på ett delsamtal:
+
+| Fält | Typ | Anteckningar |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Konversationen vars agent startade det, i samma yta |
+| `spawnDepth` | `int` | 1 för ett delsamtal till ett rotsamtal, 2 för ett delsamtal till ett delsamtal |
+| `title` | `String` | Dess syfte, 1 till 80 tecken, unikt bland syskonen under samma förälder (ett stängt delsamtal behåller sin titel) |
+| `task` | `String` | Dess uppdragsbeskrivning, fäst överst i fliken |
+| `runSettings` | `RunSettings` | Adapter, modell och insats som dess körningar använder |
+| `skills` | `List<String>?` | Skill-referenser (`slug` eller `repo:<repoId>:<slug>`); null erbjuder alla skills dess förälder har |
+| `readOnly` | `bool` | Körprofil för skrivskyddat läge; ärvs från en skrivskyddad förälderkörning |
+| `subAgentState` | enum | `running`, `queued` (väntar på en ledig plats), `idle` (kan väckas), `stopped` (stängd; att skriva i den öppnar den igen) |
+
+Ett delsamtal är alltid i Agent-läget (`chat`). Dess körningar agerar för den person som förälderns körning agerade för; en körning som en person startar genom att skriva i delsamtalet agerar för den personen.
+
+**Gränser:** djup 2 (ett rotsamtal är 0), 8 delsamtal som inte är stoppade per träd, 4 körande per förälder (resten köar), meddelanden upp till 16 384 tecken, 10 meddelanden per par av konversationer per minut, 100 meddelanden i ett träd mellan en persons meddelanden (`agent_turn_ceiling`).
+
+**Nekandetyper:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` och `budget_blocked` (ett start när [arbetsytans budget](/sv-SE/handbok/how-to-guider/hantera-kostnader/#ange-en-månadsbudget-för-arbetsytan) håller körningar tillbaka). Vad en person inte får göra med ett delsamtal: `conversation_child_mode` (ändra dess läge), `conversation_child_archive` (arkivera det själv; stäng det eller arkivera dess rot), `conversation_child_fork` (forka det), `conversation_child_target` (ett mål, schema, väckningsregel, ärendestart, chattbrygga eller tråd på det) och `conversation_not_child` (en delsamtalsåtgärd på ett rotsamtal). `/plan` i ett delsamtal nekas som lägesbyte. Ett delsamtals titel är 1 till 80 tecken, unik bland syskonen utan hänsyn till versaler, och får inte vara något av `parent`, `all` och `you`.
+
+**Meddelanden** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Ett meddelande registreras innan det levereras; en `progress`-notering startar aldrig en körning.
 
 ## `.agents/harness.json` (inbyggd harness)
 
-Läses först från körningens arbetskatalog och sedan från `agents/<slug>/` (alla nycklar är valfria; `hooks` i den här filen ignoreras):
+Läses från körningens arbetskatalog (alla nycklar är valfria; `hooks` i den här filen ignoreras):
 
 | Nyckel | Standard | Effekt |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Läses först från körningens arbetskatalog och sedan från `agents/<slug>/` (
 
 ## Skal-hooks (endast serverägaren)
 
-Placeras manuellt i `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (körbara skript med shebang, 30 s tidsgräns, körs i sandlåda utan några autentiseringsuppgifter):
+Läggs manuellt i `<data dir>/_agent_hooks/<workspace id>/hooks.json`; de gäller för varje körning i arbetsytan (körbara skript med shebang, 30 s tidsgräns, körs i sandlåda utan några autentiseringsuppgifter):
 
 | Nyckel | När | Beteende vid avslutningskod |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Lagras i camelCase (null tolkas som `open`): `backlog`, `open` (`todo`, `ready`,
 - **Prioritet (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Leverantörer:** `local` (standard), `linear` (fjärrspegel); `jira` och `clickup` visas som kommande. GitHub Issues-synkronisering lagras som `provider: local` + `originKind: externalSync`.
 - **Ursprung:** `manual` (standard), `externalSync` (hämtning från leverantören). Deklarerade men oanvända: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Tilldelad:** en person (`assignedUserId`). **Starta med AI** (`tickets.startWithAi`, eller `start_ticket_with_ai` från en körning) öppnar en konversation i ärendets yta på arbetsytans standardmodell och lagrar den som `conversationId`; nekanden är `ticket_already_started`, `ticket_closed`, `ticket_space_missing` och `run_settings_missing`.
 - **Relationer:** lagrade kanter `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) härleder `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Ändringspunkt:** `TicketWorkflowService` kontrollerar arbetsytans ägarskap (`WorkspaceMismatchException`), använder optimistiska `version`-omförsök och tillämpar övergångar om de inte tvingas.
-- **Spegelfält kontra överlagringsfält:** spegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) kontra överlagring (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Spegelfält kontra överlagringsfält:** spegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) kontra överlagring (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Se även
 
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
 - [Pipelinesteg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/)

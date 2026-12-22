@@ -843,8 +843,8 @@ class RepoOpDispatcher {
     // reason. Reads and effect-free ops (empty actionClasses) skip it. Dry-run
     // and deduplicated replays return before this, so it never re-checks them.
     //
-    // Repo-RPC callers are always HUMAN (agents act via MCP), so agentId is null
-    // and only space/workspace/preset scopes resolve. The policy is resolved,
+    // Repo-RPC callers are always HUMAN (agents act via MCP), so only
+    // space/workspace/preset scopes resolve. The policy is resolved,
     // not checked, which is what makes `prompt` proceed here: the whole
     // taxonomy governs AGENT-initiated effects, and a confirmation for a
     // repo/call would pop on the very operator who just pressed "create pull
@@ -1214,7 +1214,6 @@ class RepoOpDispatcher {
       'space_id',
       'conversation_id',
       'repo_id',
-      'agent_id',
       'run_id',
       'message_id',
       'path',

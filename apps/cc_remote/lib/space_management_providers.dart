@@ -2,6 +2,7 @@ import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_rpc/cc_rpc.dart';
@@ -16,8 +17,7 @@ class SpaceManagementCommands {
 
   Future<String> create(
     String workspaceId,
-    String name,
-    List<String> agents, {
+    String name, {
     required Mode mode,
     required List<String>? repoIds,
     required Map<String, String> repoBranches,
@@ -25,7 +25,6 @@ class SpaceManagementCommands {
     final space = await RemoteMessagingDispatch(client).createSpace(
       workspaceId,
       name,
-      agents,
       mode: mode,
       repoIds: repoIds,
       repoBranches: repoBranches,
@@ -83,23 +82,19 @@ class SpaceManagementCommands {
     });
   }
 
+  /// Adds or removes the person [userId] as a participant of [spaceId].
   Future<void> changeParticipant(
     String workspaceId,
     String spaceId,
-    String id, {
+    String userId, {
     required bool add,
-    required bool human,
   }) async {
-    if (add && human) {
-      await addHuman(workspaceId, spaceId, id);
-    } else if (add) {
-      await RemoteMessagingRepository(
-        client,
-      ).addParticipant(workspaceId, spaceId, id);
+    if (add) {
+      await addHuman(workspaceId, spaceId, userId);
     } else {
       await RemoteMessagingDispatch(
         client,
-      ).removeParticipant(workspaceId, spaceId, id);
+      ).removeParticipant(workspaceId, spaceId, userId);
     }
   }
 
@@ -108,19 +103,15 @@ class SpaceManagementCommands {
       ? RemoteMessagingDispatch(client).archiveSpace(workspaceId, space.id)
       : RemoteMessagingDispatch(client).unarchiveSpace(workspaceId, space.id);
 
+  /// Sets the space's autonomy dial, or clears it with null (the server's
+  /// default applies then). Workspace admins only.
   Future<void> autonomy(
     String workspaceId,
     String spaceId,
-    String agentId,
-    String? level,
-  ) async {
-    await client.call('autonomy.setForSpace', {
-      'workspace_id': workspaceId,
-      'space_id': spaceId,
-      'agent_id': agentId,
-      'level': level,
-    });
-  }
+    AutonomyLevel? level,
+  ) => RpcSpaceAutonomyRepository(
+    client,
+  ).set(workspaceId: workspaceId, spaceId: spaceId, level: level);
 }
 
 /// One server aggregate subscription per active workspace, never per list row.
@@ -198,7 +189,7 @@ final remoteSpaceStandingConversationProvider = FutureProvider.autoDispose
         client,
       ).listForSpace(workspaceId: key.$1, spaceId: key.$2);
       return conversations
-          .where((c) => !c.isArchived && !c.isThread)
+          .where((c) => !c.isArchived && !c.isThread && !c.isChild)
           .firstOrNull;
     });
 
@@ -228,28 +219,18 @@ final remoteSpaceBranchesProvider = FutureProvider.autoDispose
       return (data['branches'] as Map? ?? const {}).cast<String, String>();
     });
 
-/// Explicit per-agent overrides only; absence inherits policy outside space.
+/// The space's autonomy dial, one level for every run in the space; null
+/// when unset (the server's default applies).
 final remoteSpaceAutonomyProvider = StreamProvider.autoDispose
-    .family<Map<String, String>, (String, String)>((ref, key) {
+    .family<AutonomyLevel?, (String, String)>((ref, key) {
       final client = ref.watch(rpcClientProvider).value;
       if (ref.watch(activeWorkspaceIdProvider).value != key.$1 ||
           client == null) {
         return const Stream.empty();
       }
-      return client
-          .subscribe('autonomy.watchForSpace', {
-            'workspace_id': key.$1,
-            'space_id': key.$2,
-          })
-          .map(
-            (data) => {
-              for (final entry in (data['autonomy'] as List? ?? const []))
-                if (entry is Map &&
-                    entry['agent_id'] is String &&
-                    entry['level'] is String)
-                  entry['agent_id'] as String: entry['level'] as String,
-            },
-          );
+      return RpcSpaceAutonomyRepository(
+        client,
+      ).watch(workspaceId: key.$1, spaceId: key.$2);
     });
 
 /// Branch suggestions for linked repositories in the active workspace, from

@@ -4,12 +4,12 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/json_safe.dart'
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 
 /// The typed facts behind a wake (`agent_wakes.detail`): which goal, rule,
-/// ask, ticket or event produced it. Every field is optional; a reason uses
+/// agent message, ticket or event produced it. Every field is optional; a reason uses
 /// the ones that describe it.
 ///
 /// The server renders the first line of a wake from these fields, never from
 /// the payload text, and producers cancel wakes by them (`goalId`, `ruleId`,
-/// `askId` are queried with `json_extract`). [fields] carries structured
+/// `agentMessageId` are queried with `json_extract`). [fields] carries structured
 /// completion data (status, summary, artifacts) for a reason that has it.
 ///
 /// Stored as a JSON object with these camelCase keys. [tryParse] never
@@ -22,10 +22,10 @@ class WakeDetail {
     this.goalId,
     this.ruleId,
     DateTime? slot,
-    this.askId,
+    this.agentMessageId,
     this.ticketId,
     this.pipelineRunId,
-    this.sourceAgentId,
+    this.sourceAddress,
     this.sourceRunId,
     this.sourceConversationId,
     this.messageId,
@@ -51,8 +51,9 @@ class WakeDetail {
   /// whole seconds ([wakeSlotOf]).
   final DateTime? slot;
 
-  /// The peer ask it answers or delivers (`peerReply`, `peerMessage`).
-  final String? askId;
+  /// The agent message it delivers (`peerMessage`, `peerReply`; for
+  /// `childCompleted`, the child's report).
+  final String? agentMessageId;
 
   /// The ticket that settled (`childCompleted`).
   final String? ticketId;
@@ -60,8 +61,10 @@ class WakeDetail {
   /// The pipeline run that settled (`watch` on `pipeline_run`).
   final String? pipelineRunId;
 
-  /// The agent whose work or message caused the wake.
-  final String? sourceAgentId;
+  /// How the woken agent addresses [sourceConversationId], whose agent's
+  /// work or message caused the wake: `parent`, or the child conversation's
+  /// title (the `to` of `agent_send`).
+  final String? sourceAddress;
 
   /// The run that caused the wake.
   final String? sourceRunId;
@@ -76,9 +79,8 @@ class WakeDetail {
   final WakeEventKind? eventKind;
 
   /// The status the wake reports, when it reports one: a free string, not
-  /// checked here. A settled status (`completed`, `failed`, `expired`, a
-  /// check conclusion), or an interim peer notice (`promised`,
-  /// `blocked_on_person`) on a `peerReply` wake.
+  /// checked here: a settled status (`completed`, `failed`, `expired`, a
+  /// check conclusion).
   final String? status;
 
   /// Structured completion data, JSON values only.
@@ -89,10 +91,10 @@ class WakeDetail {
       goalId == null &&
       ruleId == null &&
       slot == null &&
-      askId == null &&
+      agentMessageId == null &&
       ticketId == null &&
       pipelineRunId == null &&
-      sourceAgentId == null &&
+      sourceAddress == null &&
       sourceRunId == null &&
       sourceConversationId == null &&
       messageId == null &&
@@ -105,10 +107,10 @@ class WakeDetail {
     'goalId': ?goalId,
     'ruleId': ?ruleId,
     'slot': ?slot?.toIso8601String(),
-    'askId': ?askId,
+    'agentMessageId': ?agentMessageId,
     'ticketId': ?ticketId,
     'pipelineRunId': ?pipelineRunId,
-    'sourceAgentId': ?sourceAgentId,
+    'sourceAddress': ?sourceAddress,
     'sourceRunId': ?sourceRunId,
     'sourceConversationId': ?sourceConversationId,
     'messageId': ?messageId,
@@ -130,10 +132,10 @@ class WakeDetail {
       goalId: JsonSafe.stringOrNull(json['goalId']),
       ruleId: JsonSafe.stringOrNull(json['ruleId']),
       slot: JsonSafe.dateOrNull(json['slot']),
-      askId: JsonSafe.stringOrNull(json['askId']),
+      agentMessageId: JsonSafe.stringOrNull(json['agentMessageId']),
       ticketId: JsonSafe.stringOrNull(json['ticketId']),
       pipelineRunId: JsonSafe.stringOrNull(json['pipelineRunId']),
-      sourceAgentId: JsonSafe.stringOrNull(json['sourceAgentId']),
+      sourceAddress: JsonSafe.stringOrNull(json['sourceAddress']),
       sourceRunId: JsonSafe.stringOrNull(json['sourceRunId']),
       sourceConversationId: JsonSafe.stringOrNull(json['sourceConversationId']),
       messageId: JsonSafe.stringOrNull(json['messageId']),
@@ -163,10 +165,10 @@ class WakeDetail {
     String? goalId,
     String? ruleId,
     DateTime? slot,
-    String? askId,
+    String? agentMessageId,
     String? ticketId,
     String? pipelineRunId,
-    String? sourceAgentId,
+    String? sourceAddress,
     String? sourceRunId,
     String? sourceConversationId,
     String? messageId,
@@ -177,10 +179,10 @@ class WakeDetail {
     goalId: goalId ?? this.goalId,
     ruleId: ruleId ?? this.ruleId,
     slot: slot ?? this.slot,
-    askId: askId ?? this.askId,
+    agentMessageId: agentMessageId ?? this.agentMessageId,
     ticketId: ticketId ?? this.ticketId,
     pipelineRunId: pipelineRunId ?? this.pipelineRunId,
-    sourceAgentId: sourceAgentId ?? this.sourceAgentId,
+    sourceAddress: sourceAddress ?? this.sourceAddress,
     sourceRunId: sourceRunId ?? this.sourceRunId,
     sourceConversationId: sourceConversationId ?? this.sourceConversationId,
     messageId: messageId ?? this.messageId,
@@ -196,10 +198,10 @@ class WakeDetail {
           goalId == other.goalId &&
           ruleId == other.ruleId &&
           sameWakeInstant(slot, other.slot) &&
-          askId == other.askId &&
+          agentMessageId == other.agentMessageId &&
           ticketId == other.ticketId &&
           pipelineRunId == other.pipelineRunId &&
-          sourceAgentId == other.sourceAgentId &&
+          sourceAddress == other.sourceAddress &&
           sourceRunId == other.sourceRunId &&
           sourceConversationId == other.sourceConversationId &&
           messageId == other.messageId &&
@@ -212,10 +214,10 @@ class WakeDetail {
     goalId,
     ruleId,
     slot,
-    askId,
+    agentMessageId,
     ticketId,
     pipelineRunId,
-    sourceAgentId,
+    sourceAddress,
     sourceRunId,
     sourceConversationId,
     messageId,

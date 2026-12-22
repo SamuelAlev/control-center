@@ -1,11 +1,11 @@
 ---
 title: Pipelines y disparadores
-description: Crea flujos de trabajo DAG reutilizables, conecta disparadores manuales, de evento, de programación o de webhook, ejecútalos y supervisa o recupera los pasos fallidos.
+description: Crea flujos de trabajo DAG repetibles, define los agentes que ejecutan sus pasos, conecta disparadores manuales, de evento, de programación o de webhook, y supervisa o recupera los pasos fallidos.
 slug: es-MX/manual/guias/crear-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-**Un pipeline** es un flujo de trabajo reutilizable basado en grafos, formado por ejecuciones de agentes, scripts de shell, enrutadores y aprobaciones. Gestiona las definiciones en **Ajustes → Espacio de trabajo → Pipelines**, y ejecútalos o supervísalos en **Pipelines** en la barra lateral.
+Un **pipeline** es un flujo de trabajo reutilizable basado en grafos, formado por ejecuciones de agentes, scripts de shell, enrutadores y aprobaciones. Cada paso que ejecuta un agente indica con qué agente trabaja, mediante un nodo **Agente** o su propia definición. Gestiona las definiciones en **Ajustes → Espacio de trabajo → Pipelines**, y ejecútalos o supervísalos en **Pipelines** en la barra lateral.
 
 Todos los tipos de nodo y las cargas útiles de los disparadores están en [Pasos de pipeline y eventos de dominio](/es-MX/manual/referencia/pasos-de-pipeline/).
 
@@ -13,19 +13,34 @@ Todos los tipos de nodo y las cargas útiles de los disparadores están en [Paso
 
 1. Abre **Ajustes → Espacio de trabajo → Pipelines**, haz clic en **Nuevo pipeline** y cámbiale el nombre. (Los pipelines integrados son de solo lectura: haz clic en **Duplicar** para personalizar uno.)
 2. Arrastra nodos desde la **Biblioteca de nodos** al lienzo y conecta cada puerto de salida con el puerto de entrada del siguiente nodo (al pasar el cursor sobre un cable → **Quitar conexión**).
-   - Los **nodos de agente** (prompt, despacho de equipo, por cada elemento, aprobación, objetivo) necesitan una sala: conecta un nodo **Open conversation** antes de ellos (con repositorios y rama) o elige un espacio existente.
-3. Selecciona un nodo para configurar su **Nombre**, **Agente / Plantilla de prompt** (usa **Insertar una variable** para los marcadores `{{key}}`), **Clave de salida**, **Iniciar cuando**, **Clave de ruta** (después de los enrutadores), **Tiempo de espera (ms)**, **Reintentos**, **Continuar si este paso falla**, **Reductor** y **Esquema de salida (JSON)**.
-4. Haz clic en **Guardar** y comprueba que el **interruptor de activación** del pipeline esté encendido en la lista (los pipelines desactivados nunca se ejecutan).
+   - **Nodos que ejecutan agentes** (prompt, por cada elemento, aprobación, objetivo) necesitan una sala: conecta antes de ellos un nodo **Abrir conversación** (con repositorios y rama) o elige un espacio existente.
+3. Asigna a cada nodo que ejecuta un agente su agente (consulta [Define el agente que ejecuta un paso](#define-el-agente-que-ejecuta-un-paso)).
+4. Selecciona un nodo para configurar su **Nombre**, **Plantilla del prompt** (usa **Insertar una variable** para los marcadores `{{key}}`), **Clave de salida**, **Iniciar cuando**, **Clave de ruta** (después de los enrutadores), **Tiempo de espera (ms)**, **Reintentos**, **Continuar si este paso falla**, **Reductor** y **Esquema de salida (JSON)**.
+5. Haz clic en **Guardar** y comprueba que el **interruptor de activación** del pipeline esté encendido en la lista (los pipelines desactivados nunca se ejecutan).
 
 :::note[Pasos de script bash]
 Solo los administradores del espacio de trabajo pueden guardar pasos de bash. Los scripts se ejecutan en el sandbox del sistema operativo del host (se bloquean si no está disponible), comparten un solo directorio durante toda la ejecución y pueden leer (no escribir) un repositorio de GitHub vinculado mediante `gh` / `git clone`.
 :::
 
+## Define el agente que ejecuta un paso
+
+Un agente se define dentro del propio pipeline: sus instrucciones, su modelo y esfuerzo, y las skills que se le ofrecen.
+
+1. Arrastra un nodo **Agente** desde la biblioteca de nodos al lienzo. En su inspector, define:
+   - **Nombre** (por ejemplo, `Reviewer`);
+   - **Instrucciones**: quién es el agente y cómo trabaja, colocadas antes del prompt de cada nodo que lo ejecuta;
+   - **Modelo**: un modelo y esfuerzo, o vacío para usar el predeterminado del espacio de trabajo;
+   - **Habilidades**: marca las skills del espacio de trabajo y de repositorios, o **Ofrecer todas las habilidades** (incluye las que se añadan después).
+2. Arrastra desde el puerto del nodo Agente hasta el borde inferior de cada nodo que deba ejecutarlo. El enlace se dibuja punteado; un nodo Agente puede servir a muchos nodos, y un nodo puede enlazar varios.
+3. Para ajustar un solo nodo, abre su sección **Agentes** y usa **Definir aquí**. Lo que defines allí se aplica sobre los nodos Agente enlazados: sus instrucciones van después de las de ellos, su modelo prevalece y sus skills se suman a las de ellos. Un nodo también puede usar **Definir aquí** solo, sin nodo Agente.
+
+El nodo Agente nunca se ejecuta en el flujo; no lo conectes entre pasos. La etiqueta de problemas marca un nodo que ejecuta un agente pero no nombra ninguno, un enlace a algo que no es un nodo Agente y un nodo Agente que nadie enlaza. Los pipelines integrados traen sus propios nodos Agente, cada uno con un prompt de instrucciones y un conjunto de skills sobre el modelo predeterminado del espacio de trabajo, etiquetados según lo que hace el agente (Ingeniero, QA, Arquitecto, Seguridad, Rendimiento, Líder, Bibliotecario); un pipeline integrado solo añade los que sus pasos enlazan. Duplica un pipeline integrado para cambiar las instrucciones, el modelo o las skills de sus nodos Agente.
+
 ## Agregar disparadores y entradas
 
 Arrastra disparadores desde la sección **Disparadores** de la biblioteca de nodos, conéctalos a tu paso inicial, selecciona el disparador y activa el interruptor **Activado** (los cambios en los disparadores se guardan automáticamente; máximo un disparador por tipo de evento y un webhook por pipeline):
 
-- **Ejecución manual:** permite iniciar desde **Pipelines → Ejecutar pipeline**. Declara aquí las **Entradas** con tipo (Texto, Varias líneas, Número, Interruptor, Selección, Repositorio) y, opcionalmente, **Ejecuciones paralelas máx.**.
+- **Ejecución manual:** permite iniciar desde **Pipelines → Ejecutar pipeline**. Declara aquí las **Entradas** con tipo (Texto, Varias líneas, Número, Interruptor, Selección, Repositorio), **Ejecuciones paralelas máx.** opcionales y un **Límite de coste por ejecución** opcional (en dólares enteros).
 - **Disparador de evento:** se activa con eventos de dominio como **PR fusionada**, **Ticket asignado** o **Entorno listo** (filtra **Estado de la PR cambiado** por `merged`, `closed`, `approved`, `opened` o `reopened`).
 - **Programación:** acepta un cron de 5 campos (`0 9 * * 1`) o `every:<seconds>`, una **Zona horaria** IANA opcional (predeterminada UTC) y **Si se pierden ejecuciones** (**Ejecutar una vez** o **Omitir**).
 - **Webhook:** genera una ruta secreta `POST /webhooks/<token>`. Las solicitudes deben incluir `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (si no, `401 invalid signature`). Los duplicados se ignoran por clave de deduplicación.
@@ -40,17 +55,17 @@ Activar disparadores que no son manuales requiere un administrador del espacio d
 
 Haz clic en cualquier paso del grafo para inspeccionar **Entrada**, **Salida** (`submit_output` o stdout), **Error** / **Skipped** (motivo de omisión), **Inicio / Duración / Intentos anteriores**, **Costo** y la **Actividad del agente** en vivo.
 
-- **Suspended** es normal mientras se espera a un agente o una aprobación (tiempo límite de 24 h, excepto orquestaciones y pasos de **Pursue a goal**).
+- **Suspendido** es normal mientras se espera a un agente o una aprobación (tiempo límite de 24 h, excepto los pasos de **Pursue a goal**).
+- **Retenida al alcanzar su límite de coste:** una ejecución de pipeline con un **Límite de coste por ejecución** deja de iniciar pasos cuando su gasto llega al límite. La persona que la inició, o un administrador del espacio de trabajo, hace clic en **Subir límite** en la página de la ejecución e introduce un monto mayor; la ejecución continúa desde donde se retuvo.
 - **Recuperar:** corrige la causa (una variable `{{key}}` faltante, un tiempo de espera en ms, el código de salida de bash, una discrepancia de esquema o una sala faltante) y haz clic en **Reintentar** en una ejecución fallida o cancelada. Los pasos completados y omitidos conservan sus salidas.
 - **Detener:** selecciona el paso activo y haz clic en **Detener en ejecución** (la ejecución falla). Usa el icono de reloj para inspeccionar intentos de reintento anteriores, o **Eliminar** para borrar la ejecución.
 
 ## Guías relacionadas
 
-- [Modo plan y Plan Studio](/es-MX/manual/guias/plan-studio/)
 - [Revisar y fusionar PR](/es-MX/manual/guias/revisar-y-fusionar-pr/)
 - [Objetivos de larga duración](/es-MX/manual/guias/perseguir-un-objetivo/)
 
 ## Conceptos relacionados
 
-- [Tickets, pipelines y orquestación](/es-MX/manual/conceptos/tickets/)
+- [Tickets, pipelines y conversaciones hijas](/es-MX/manual/conceptos/tickets/)
 - [Referencia de pasos de pipeline y eventos de dominio](/es-MX/manual/referencia/pasos-de-pipeline/)

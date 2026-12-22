@@ -40,7 +40,6 @@ class ReadMediaCapture {
     required this.workspaceId,
     required this.store,
     this.renderer,
-    this.agentId,
     this.spaceId,
     this.conversationId,
   });
@@ -59,9 +58,6 @@ class ReadMediaCapture {
 
   /// Shared, workspace-scoped renderer for images the client cannot decode.
   final MediaRenderPort? renderer;
-
-  /// Identity of the live dispatch, never inferred from a Read tool argument.
-  final String? agentId;
 
   /// Space containing the live dispatch, when the run is space-scoped.
   final String? spaceId;
@@ -178,8 +174,8 @@ class ReadMediaCapture {
           stat.size > store.maxBytes) {
         return event;
       }
-      final handle = await file.open();
-      final bytes = await handle.read(stat.size + 1).whenComplete(handle.close);
+      final opened = await file.open();
+      final bytes = await opened.read(stat.size + 1).whenComplete(opened.close);
       if (bytes.length != stat.size) {
         return event;
       }
@@ -211,17 +207,15 @@ class ReadMediaCapture {
         images = const [];
       }
       final renderer = this.renderer;
-      final agentId = this.agentId;
+      final conversationId = this.conversationId;
       if (renderer != null &&
-          agentId != null &&
-          agentId.isNotEmpty &&
+          conversationId != null &&
           effectiveMime.startsWith('image/') &&
           !_inlineImageTypes.contains(effectiveMime)) {
         try {
           final result = await renderer.render(
             MediaRenderRequest(
               workspaceId: workspaceId!,
-              agentId: agentId,
               spaceId: spaceId,
               conversationId: conversationId,
               path: path,

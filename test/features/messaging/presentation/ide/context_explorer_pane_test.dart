@@ -20,7 +20,6 @@ import '../../../../helpers/test_wrap.dart';
 
 const _workspaceId = 'ws-1';
 const _spaceId = 'sp-1';
-const _agentId = 'ag-1';
 
 class _ActiveWorkspace extends ActiveWorkspaceIdNotifier {
   @override
@@ -57,11 +56,10 @@ class _RecordingMessages implements MessagingRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-ContextInspection _inspection() => const ContextInspection(
+ContextInspection _inspection(String conversationId) => ContextInspection(
   workspaceId: _workspaceId,
   spaceId: _spaceId,
-  agentId: _agentId,
-  agentName: 'Aria',
+  conversationId: conversationId,
   mode: 'chat',
   workingDirectory: '/overlay',
   windowTokens: 256000,
@@ -76,13 +74,11 @@ List<Override> _overrides(_RecordingMessages repository) => [
     contextInspectionProvider((
       spaceId: _spaceId,
       conversationId: conversationId,
-      agentId: _agentId,
       includeContent: true,
-    )).overrideWith((ref) async => _inspection()),
+    )).overrideWith((ref) async => _inspection(conversationId)),
     conversationContextUsageProvider((
       spaceId: _spaceId,
       conversationId: conversationId,
-      agentId: _agentId,
     )).overrideWith(
       (ref) => const ContextWindowUsage(usedTokens: 0, windowTokens: 256000),
     ),
@@ -123,7 +119,6 @@ void main() {
                         workspaceId: _workspaceId,
                         spaceId: _spaceId,
                         conversationId: conversationId,
-                        agentId: _agentId,
                       ),
                 ),
               ),
@@ -179,7 +174,6 @@ void main() {
           conversationContextUsageProvider((
             spaceId: _spaceId,
             conversationId: 'cv-1',
-            agentId: _agentId,
           )).overrideWith(
             (ref) =>
                 const ContextWindowUsage(usedTokens: 0, windowTokens: 256000),
@@ -191,14 +185,12 @@ void main() {
           contextInspectionProvider((
             spaceId: _spaceId,
             conversationId: 'cv-1',
-            agentId: _agentId,
             includeContent: true,
           )).overrideWith(
             (ref) async => const ContextInspection(
               workspaceId: _workspaceId,
               spaceId: _spaceId,
-              agentId: _agentId,
-              agentName: 'Aria',
+              conversationId: 'cv-1',
               mode: 'chat',
               workingDirectory: '/overlay',
               windowTokens: 256000,
@@ -226,7 +218,6 @@ void main() {
             workspaceId: _workspaceId,
             spaceId: _spaceId,
             conversationId: 'cv-1',
-            agentId: _agentId,
           ),
           textDirection: TextDirection.rtl,
         ),

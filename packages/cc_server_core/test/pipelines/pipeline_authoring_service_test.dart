@@ -377,7 +377,6 @@ void main() {
       );
       runLogs.rows['log-1'] = AgentRunLog(
         id: 'log-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         startedAt: _t,
         status: RunStatus.running,

@@ -2,7 +2,7 @@ import 'package:cc_domain/features/evals/domain/entities/evals_entities.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Exercises [DaoEvalsRepository] against the real Drift database. The repository
@@ -25,7 +25,6 @@ void main() {
       final db = dbs.of(ws);
       await seedParents(
         db,
-        agents: ['a-1', 'a-2', 'a-x', 'a-y'],
         runLogs: ['log-1', 'log-new', 'log-old', 'log-other', 'shared'],
       );
     }
@@ -43,7 +42,6 @@ void main() {
       String id,
       String ws, {
       String runLogId = 'log-1',
-      String? agentId,
       int hashVersion = 1,
       int eventCount = 0,
       String title = '',
@@ -51,7 +49,6 @@ void main() {
       id: id,
       workspaceId: ws,
       runLogId: runLogId,
-      agentId: agentId,
       configHash: 'cfg-$id',
       hashVersion: hashVersion,
       eventCount: eventCount,
@@ -64,7 +61,6 @@ void main() {
         recording(
           'rec-1',
           'w-1',
-          agentId: 'a-1',
           title: 'First',
           eventCount: 10,
           hashVersion: 2,
@@ -73,7 +69,6 @@ void main() {
       final r = await repo.recordingById('w-1', 'rec-1');
       expect(r, isNotNull);
       expect(r!.runLogId, 'log-1');
-      expect(r.agentId, 'a-1');
       expect(r.title, 'First');
       expect(r.eventCount, 10);
       expect(r.hashVersion, 2);
@@ -81,10 +76,10 @@ void main() {
     });
 
     test('upsertRecording is idempotent on the same id', () async {
-      await repo.upsertRecording(recording('rec-1', 'w-1', agentId: 'a-1'));
-      await repo.upsertRecording(recording('rec-1', 'w-1', agentId: 'a-2'));
+      await repo.upsertRecording(recording('rec-1', 'w-1', title: 'a'));
+      await repo.upsertRecording(recording('rec-1', 'w-1', title: 'b'));
       final r = await repo.recordingById('w-1', 'rec-1');
-      expect(r!.agentId, 'a-2');
+      expect(r!.title, 'b');
     });
 
     test(
@@ -103,15 +98,14 @@ void main() {
       expect(await repo.recordingByRunLog('w-1', 'missing'), isNull);
     });
 
-    test('recordings filters by agent and stays workspace-scoped', () async {
-      await repo.upsertRecording(recording('r-1', 'w-1', agentId: 'a-x'));
-      await repo.upsertRecording(recording('r-2', 'w-1', agentId: 'a-y'));
-      await repo.upsertRecording(recording('r-3', 'w-2', agentId: 'a-x'));
+    test('recordings stays workspace-scoped', () async {
+      await repo.upsertRecording(recording('r-1', 'w-1'));
+      await repo.upsertRecording(recording('r-2', 'w-1'));
+      await repo.upsertRecording(recording('r-3', 'w-2'));
       expect((await repo.recordings('w-1')).map((r) => r.id).toSet(), {
         'r-1',
         'r-2',
       });
-      expect((await repo.recordings('w-1', agentId: 'a-x')).single.id, 'r-1');
     });
 
     test('watchRecordings emits only the workspace rows', () async {
@@ -174,14 +168,15 @@ void main() {
     GoldenSession golden(
       String id,
       String ws, {
-      String agentId = 'a-1',
+      String modelId = 'opus',
       String recordingId = 'rec-1',
       bool enabled = true,
       String name = '',
     }) => GoldenSession(
       id: id,
       workspaceId: ws,
-      agentId: agentId,
+      adapterId: 'claude',
+      modelId: modelId,
       recordingId: recordingId,
       enabled: enabled,
       name: name,
@@ -193,7 +188,7 @@ void main() {
       final g = await repo.goldenById('w-1', 'g-1');
       expect(g, isNotNull);
       expect(g!.name, 'baseline');
-      expect(g.agentId, 'a-1');
+      expect(g.modelId, 'opus');
     });
 
     test('goldenById does not surface a row from another workspace', () async {
@@ -202,14 +197,19 @@ void main() {
     });
 
     test(
-      'goldensForAgent returns only enabled goldens, workspace-scoped',
+      'goldensForModel returns only enabled goldens, workspace-scoped',
       () async {
-        await repo.upsertGolden(golden('g-1', 'w-1', agentId: 'a-1'));
-        await repo.upsertGolden(
-          golden('g-2', 'w-1', agentId: 'a-1', enabled: false),
+        await repo.upsertGolden(golden('g-1', 'w-1'));
+        await repo.upsertGolden(golden('g-2', 'w-1', enabled: false));
+        await repo.upsertGolden(golden('g-3', 'w-2'));
+        expect(
+          (await repo.goldensForModel(
+            'w-1',
+            adapterId: 'claude',
+            modelId: 'opus',
+          )).single.id,
+          'g-1',
         );
-        await repo.upsertGolden(golden('g-3', 'w-2', agentId: 'a-1'));
-        expect((await repo.goldensForAgent('w-1', 'a-1')).single.id, 'g-1');
       },
     );
 
@@ -405,19 +405,20 @@ void main() {
     );
   });
 
-  group('DaoEvalsRepository agent config versions', () {
+  group('DaoEvalsRepository config versions', () {
     final createdAt = DateTime.utc(2026, 3, 1);
 
     AgentConfigVersion version(
       String id,
       String ws, {
-      String agentId = 'a-1',
+      String modelId = 'opus',
       String configHash = 'h',
       String status = 'live',
     }) => AgentConfigVersion(
       id: id,
       workspaceId: ws,
-      agentId: agentId,
+      adapterId: 'claude',
+      modelId: modelId,
       configHash: configHash,
       status: status,
       createdAt: createdAt,
@@ -429,7 +430,12 @@ void main() {
         await repo.upsertConfigVersion(
           version('v-1', 'w-1', configHash: 'hash-a'),
         );
-        final v = await repo.configVersionByHash('w-1', 'a-1', 'hash-a');
+        final v = await repo.configVersionByHash(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+          configHash: 'hash-a',
+        );
         expect(v, isNotNull);
         expect(v!.id, 'v-1');
       },
@@ -445,11 +451,21 @@ void main() {
           version('v-2', 'w-2', configHash: 'shared'),
         );
         expect(
-          (await repo.configVersionByHash('w-1', 'a-1', 'shared'))!.id,
+          (await repo.configVersionByHash(
+            'w-1',
+            adapterId: 'claude',
+            modelId: 'opus',
+            configHash: 'shared',
+          ))!.id,
           'v-1',
         );
         expect(
-          (await repo.configVersionByHash('w-2', 'a-1', 'shared'))!.id,
+          (await repo.configVersionByHash(
+            'w-2',
+            adapterId: 'claude',
+            modelId: 'opus',
+            configHash: 'shared',
+          ))!.id,
           'v-2',
         );
       },
@@ -467,10 +483,21 @@ void main() {
         await repo.upsertConfigVersion(
           version('v-other', 'w-2', configHash: 'h-l2', status: 'live'),
         );
-        final live = await repo.liveConfigVersion('w-1', 'a-1');
+        final live = await repo.liveConfigVersion(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+        );
         expect(live, isNotNull);
         expect(live!.id, 'v-live');
-        expect(await repo.liveConfigVersion('w-2', 'a-1'), isNotNull);
+        expect(
+          await repo.liveConfigVersion(
+            'w-2',
+            adapterId: 'claude',
+            modelId: 'opus',
+          ),
+          isNotNull,
+        );
       },
     );
 
@@ -478,12 +505,19 @@ void main() {
       'liveConfigVersion returns null when no live version exists',
       () async {
         await repo.upsertConfigVersion(version('v-1', 'w-1', status: 'canary'));
-        expect(await repo.liveConfigVersion('w-1', 'a-1'), isNull);
+        expect(
+          await repo.liveConfigVersion(
+            'w-1',
+            adapterId: 'claude',
+            modelId: 'opus',
+          ),
+          isNull,
+        );
       },
     );
 
     test(
-      'configVersionsForAgent lists all versions, workspace-scoped',
+      'configVersionsForModel lists all versions, workspace-scoped',
       () async {
         await repo.upsertConfigVersion(
           version('v-1', 'w-1', configHash: 'h-1'),
@@ -494,7 +528,11 @@ void main() {
         await repo.upsertConfigVersion(
           version('v-other', 'w-2', configHash: 'h-3'),
         );
-        final rows = await repo.configVersionsForAgent('w-1', 'a-1');
+        final rows = await repo.configVersionsForModel(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+        );
         expect(rows.map((v) => v.id).toSet(), {'v-1', 'v-2'});
       },
     );
@@ -511,7 +549,12 @@ void main() {
           promotedAt: DateTime.utc(2024, 6, 1),
           scorecardJson: '{"ok": true}',
         );
-        final v = await repo.configVersionByHash('w-1', 'a-1', 'h');
+        final v = await repo.configVersionByHash(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+          configHash: 'h',
+        );
         expect(v!.status, 'live');
         expect(v.promotedBy, 'sam');
         expect(v.scorecardJson, '{"ok": true}');
@@ -522,7 +565,12 @@ void main() {
       await repo.upsertConfigVersion(version('v-1', 'w-1', status: 'canary'));
       await repo.setConfigVersionStatus('w-2', 'v-1', status: 'live');
       expect(
-        (await repo.configVersionByHash('w-1', 'a-1', 'h'))!.status,
+        (await repo.configVersionByHash(
+          'w-1',
+          adapterId: 'claude',
+          modelId: 'opus',
+          configHash: 'h',
+        ))!.status,
         'canary',
       );
     });

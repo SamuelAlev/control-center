@@ -3,6 +3,7 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_rpc/cc_rpc.dart';
@@ -68,23 +69,13 @@ void main() {
       expect(call.args.containsKey('metadata'), isFalse);
     });
 
-    test('addAgentToSpace sends dispatch.addAgentToSpace', () async {
-      final dispatch = RemoteMessagingDispatch(client);
-      await dispatch.addAgentToSpace(_ws, 'c-1', 'a-1');
-      final call = host.lastCall('dispatch.addAgentToSpace')!;
-      expect(call.args['workspace_id'], _ws);
-      expect(call.args['space_id'], 'c-1');
-      expect(call.args['agent_id'], 'a-1');
-      expect(call.args['rename_for_group'], true);
-    });
-
     test('removeParticipant sends messaging.removeParticipant', () async {
       final dispatch = RemoteMessagingDispatch(client);
-      await dispatch.removeParticipant(_ws, 'c-1', 'a-1');
+      await dispatch.removeParticipant(_ws, 'c-1', 'u-1');
       final call = host.lastCall('messaging.removeParticipant')!;
       expect(call.args['workspace_id'], _ws);
       expect(call.args['space_id'], 'c-1');
-      expect(call.args['agent_id'], 'a-1');
+      expect(call.args['user_id'], 'u-1');
     });
 
     test('deleteSpace sends messaging.deleteSpace', () async {
@@ -170,7 +161,7 @@ void main() {
         },
       };
       final dispatch = RemoteMessagingDispatch(client);
-      final dto = await dispatch.createSpace(_ws, 'Team', ['a-1']);
+      final dto = await dispatch.createSpace(_ws, 'Team');
       expect(dto.id, 'c-9');
       expect(dto.name, 'Team');
       expect(dto.workspaceId, _ws);
@@ -178,7 +169,7 @@ void main() {
       final call = host.lastCall('messaging.createSpace')!;
       expect(call.args['workspace_id'], _ws);
       expect(call.args['name'], 'Team');
-      expect(call.args['agent_ids'], ['a-1']);
+      expect(call.args.containsKey('agent_ids'), isFalse);
       expect(call.args['mode'], 'chat');
       expect(call.args.containsKey('pipeline_run_id'), isFalse);
       // No repo selection means every workspace repo; the arg stays off the wire.
@@ -199,7 +190,6 @@ void main() {
       await dispatch.createSpace(
         _ws,
         'P',
-        ['a-1'],
         mode: Mode.orchestrate,
         pipelineRunId: 'pr-1',
       );
@@ -211,15 +201,12 @@ void main() {
   });
 
   group('RemoteMessagingDispatch agent dispatch', () {
-    test('sendAndDispatch sends the mentions and entity refs', () async {
+    test('sendAndDispatch sends the entity refs', () async {
       final dispatch = RemoteMessagingDispatch(client);
       await dispatch.sendAndDispatch(
         _ws,
         'c-1',
         'do it',
-        structuredMentions: [
-          const StructuredMention(agentId: 'a-1', raw: '@architect'),
-        ],
         entityRefs: [const EntityRef(type: EntityRefType.ticket, id: 't-1')],
         conversationId: 'conv-1',
       );
@@ -228,10 +215,7 @@ void main() {
       expect(call.args['space_id'], 'c-1');
       expect(call.args['content'], 'do it');
       expect(call.args['conversation_id'], 'conv-1');
-      final mentions = call.args['structured_mentions'] as List;
-      final firstMention = (mentions.first as Map).cast<String, dynamic>();
-      expect(firstMention['agent_id'], 'a-1');
-      expect(firstMention['raw'], '@architect');
+      expect(call.args.containsKey('structured_mentions'), isFalse);
       final refs = call.args['entity_refs'] as List;
       expect((refs.first as Map)['id'], 't-1');
     });
@@ -241,7 +225,6 @@ void main() {
       await dispatch.sendAndDispatch(_ws, 'c-1', 'plain');
       final call = host.lastCall('dispatch.sendAndDispatch')!;
       expect(call.args['workspace_id'], _ws);
-      expect(call.args.containsKey('structured_mentions'), isFalse);
       expect(call.args.containsKey('entity_refs'), isFalse);
       expect(call.args.containsKey('conversation_id'), isFalse);
       expect(call.args.containsKey('metadata'), isFalse);
@@ -275,20 +258,21 @@ void main() {
     });
 
     test(
-      'dispatchAgent returns the run_id and sends the full arg set',
+      'dispatchAgent returns the run_id and sends what a client may set',
       () async {
         host.callResults['dispatch.dispatchAgent'] = {'run_id': 'run-9'};
         final dispatch = RemoteMessagingDispatch(client);
         final runId = await dispatch.dispatchAgent(
           workspaceId: _ws,
           spaceId: 'c-1',
-          agentId: 'a-1',
           prompt: 'do work',
           ticketId: 't-1',
-          pipelineRunId: 'pr-1',
-          pipelineStepId: 'ps-1',
-          inReplyToAgentId: 'a-0',
           conversationId: 'conv-1',
+          runSettings: RunSettings(
+            adapterId: 'builtin',
+            modelId: 'sonnet',
+            effort: 'low',
+          ),
           expectedOutputSchema: {'type': 'object'},
           outputContractMode: OutputContractMode.permissive,
         );
@@ -296,13 +280,25 @@ void main() {
         final call = host.lastCall('dispatch.dispatchAgent')!;
         expect(call.args['workspace_id'], _ws);
         expect(call.args['space_id'], 'c-1');
-        expect(call.args['agent_id'], 'a-1');
+        expect(call.args.containsKey('agent_id'), isFalse);
         expect(call.args['prompt'], 'do work');
         expect(call.args['ticket_id'], 't-1');
-        expect(call.args['pipeline_run_id'], 'pr-1');
-        expect(call.args['pipeline_step_id'], 'ps-1');
-        expect(call.args['in_reply_to_agent_id'], 'a-0');
         expect(call.args['conversation_id'], 'conv-1');
+        expect(call.args['run_settings'], {
+          'adapter_id': 'builtin',
+          'model_id': 'sonnet',
+          'effort': 'low',
+        });
+        // The server's own pipeline path alone sets these
+        // (`dispatch_arg_reserved` from a client).
+        for (final reserved in const [
+          'pipeline_run_id',
+          'pipeline_step_id',
+          'instructions',
+          'skills',
+        ]) {
+          expect(call.args.containsKey(reserved), isFalse, reason: reserved);
+        }
         expect(call.args['expected_output_schema'], {'type': 'object'});
         expect(call.args['output_contract_mode'], 'permissive');
         // requestedByUserId is deliberately NOT sent over the wire.
@@ -312,33 +308,41 @@ void main() {
       },
     );
 
-    test('dispatchAgent sends no wake context', () async {
+    test('dispatchAgent sends no wake context and no unset override', () async {
       host.callResults['dispatch.dispatchAgent'] = const {};
       final dispatch = RemoteMessagingDispatch(client);
       final runId = await dispatch.dispatchAgent(
         workspaceId: _ws,
         spaceId: 'c-1',
-        agentId: 'a-1',
         prompt: 'p',
       );
       expect(runId, isNull);
       final call = host.lastCall('dispatch.dispatchAgent')!;
       expect(call.args['workspace_id'], _ws);
       expect(call.args.containsKey('wake_context'), isFalse);
+      expect(call.args.containsKey('conversation_id'), isFalse);
+      expect(call.args.containsKey('run_settings'), isFalse);
+      expect(call.args.containsKey('instructions'), isFalse);
+      expect(call.args.containsKey('skills'), isFalse);
     });
 
-    test('refinePlan sends dispatch.refinePlan', () async {
-      final dispatch = RemoteMessagingDispatch(client);
-      await dispatch.refinePlan(
-        workspaceId: _ws,
-        spaceId: 'c-1',
-        feedback: 'tighter',
-      );
-      final call = host.lastCall('dispatch.refinePlan')!;
-      expect(call.args['workspace_id'], _ws);
-      expect(call.args['space_id'], 'c-1');
-      expect(call.args['feedback'], 'tighter');
-    });
+    test(
+      'refinePlan sends dispatch.refinePlan for the plan conversation',
+      () async {
+        final dispatch = RemoteMessagingDispatch(client);
+        await dispatch.refinePlan(
+          workspaceId: _ws,
+          spaceId: 'c-1',
+          conversationId: 'conv-2',
+          feedback: 'tighter',
+        );
+        final call = host.lastCall('dispatch.refinePlan')!;
+        expect(call.args['workspace_id'], _ws);
+        expect(call.args['space_id'], 'c-1');
+        expect(call.args['conversation_id'], 'conv-2');
+        expect(call.args['feedback'], 'tighter');
+      },
+    );
 
     test('retryAgentTurn sends dispatch.retryAgentTurn', () async {
       final dispatch = RemoteMessagingDispatch(client);
@@ -351,6 +355,22 @@ void main() {
       expect(call.args['workspace_id'], _ws);
       expect(call.args['space_id'], 'c-1');
       expect(call.args['failed_message_id'], 'm-1');
+      expect(call.args.containsKey('model_override'), isFalse);
+      expect(call.args.containsKey('effort_override'), isFalse);
+    });
+
+    test('retryAgentTurn sends the model and effort overrides', () async {
+      final dispatch = RemoteMessagingDispatch(client);
+      await dispatch.retryAgentTurn(
+        workspaceId: _ws,
+        spaceId: 'c-1',
+        failedMessageId: 'm-1',
+        modelOverride: 'claude-code/opus',
+        effortOverride: 'high',
+      );
+      final call = host.lastCall('dispatch.retryAgentTurn')!;
+      expect(call.args['model_override'], 'claude-code/opus');
+      expect(call.args['effort_override'], 'high');
     });
 
     test('stopRun sends dispatch.stopRun', () async {
@@ -430,6 +450,94 @@ void main() {
     );
   });
 
+  group('run refusals', () {
+    test(
+      'a send with no model anywhere throws RunSettingsMissingException',
+      () {
+        host.errors['dispatch.sendAndDispatch'] = {
+          'code': RpcErrorCodes.validation,
+          'message': 'Pick a model',
+          'data': {'kind': 'run_settings_missing'},
+        };
+        expect(
+          () => RpcMessagingPort(client).sendAndDispatch(_ws, 'c-1', 'go'),
+          throwsA(isA<RunSettingsMissingException>()),
+        );
+      },
+    );
+
+    test(
+      'a message in a closed child the tree has no room to reopen throws '
+      'AgentBusRefusedException with its kind and the server\'s words',
+      () async {
+        host.errors['dispatch.sendAndDispatch'] = {
+          'code': RpcErrorCodes.validation,
+          'message': 'This tree already has 8 open children.',
+          'data': {'kind': 'agent_roster_full'},
+        };
+        await expectLater(
+          RemoteMessagingDispatch(
+            client,
+          ).sendAndDispatch(_ws, 'child-1', 'go on'),
+          throwsA(
+            isA<AgentBusRefusedException>()
+                .having((e) => e.code, 'code', 'agent_roster_full')
+                .having(
+                  (e) => e.message,
+                  'message',
+                  'This tree already has 8 open children.',
+                ),
+          ),
+        );
+      },
+    );
+
+    test('dispatch, retry and refine type the refusal too', () async {
+      const missing = {
+        'code': RpcErrorCodes.validation,
+        'message': 'Pick a model',
+        'data': {'kind': 'run_settings_missing'},
+      };
+      host.errors['dispatch.dispatchAgent'] = missing;
+      host.errors['dispatch.retryAgentTurn'] = missing;
+      host.errors['dispatch.refinePlan'] = missing;
+      final dispatch = RemoteMessagingDispatch(client);
+      await expectLater(
+        dispatch.dispatchAgent(workspaceId: _ws, spaceId: 'c-1', prompt: 'p'),
+        throwsA(isA<RunSettingsMissingException>()),
+      );
+      await expectLater(
+        dispatch.retryAgentTurn(
+          workspaceId: _ws,
+          spaceId: 'c-1',
+          failedMessageId: 'm-1',
+        ),
+        throwsA(isA<RunSettingsMissingException>()),
+      );
+      await expectLater(
+        dispatch.refinePlan(
+          workspaceId: _ws,
+          spaceId: 'c-1',
+          conversationId: 'conv-1',
+          feedback: 'f',
+        ),
+        throwsA(isA<RunSettingsMissingException>()),
+      );
+    });
+
+    test('any other refusal stays the raw RPC error', () async {
+      host.errors['dispatch.sendAndDispatch'] = {
+        'code': RpcErrorCodes.unauthorized,
+        'message': 'No write on this space',
+        'data': {'kind': 'space_read_only'},
+      };
+      await expectLater(
+        RemoteMessagingDispatch(client).sendAndDispatch(_ws, 'c-1', 'go'),
+        throwsA(isA<RemoteRpcException>()),
+      );
+    });
+  });
+
   group('RpcMessagingPort full delegation', () {
     test('createSpace returns a Space decoded from the dto', () async {
       host.callResults['messaging.createSpace'] = {
@@ -442,39 +550,31 @@ void main() {
         },
       };
       final port = RpcMessagingPort(client);
-      final space = await port.createSpace(_ws, 'Team', ['a-1']);
+      final space = await port.createSpace(_ws, 'Team');
       expect(space.id, 'c-9');
       expect(space.name, 'Team');
       expect(space.workspaceId, _ws);
       expect(host.lastCall('messaging.createSpace')!.args['workspace_id'], _ws);
     });
 
-    test(
-      'sendUserMessage / addAgent / remove / delete / clear all delegate',
-      () async {
-        final port = RpcMessagingPort(client);
-        await port.sendUserMessage(_ws, 'c-1', 'hi');
-        await port.addAgentToSpace(_ws, 'c-1', 'a-1');
-        await port.removeParticipant(_ws, 'c-1', 'a-1');
-        await port.deleteSpace(_ws, 'c-1');
-        await port.clearSpaceMessages(_ws, 'c-1');
-        final send = host.lastCall('dispatch.sendUserMessage')!;
-        expect(send.args['content'], 'hi');
-        expect(send.args['workspace_id'], _ws);
-        expect(
-          host.lastCall('dispatch.addAgentToSpace')!.args['agent_id'],
-          'a-1',
-        );
-        expect(
-          host.lastCall('messaging.removeParticipant')!.args['agent_id'],
-          'a-1',
-        );
-        expect(host.lastCall('messaging.deleteSpace')!.args['space_id'], 'c-1');
-        final clear = host.lastCall('messaging.clearSpaceMessages')!;
-        expect(clear.args['space_id'], 'c-1');
-        expect(clear.args['workspace_id'], _ws);
-      },
-    );
+    test('sendUserMessage / remove / delete / clear all delegate', () async {
+      final port = RpcMessagingPort(client);
+      await port.sendUserMessage(_ws, 'c-1', 'hi');
+      await port.removeParticipant(_ws, 'c-1', 'u-1');
+      await port.deleteSpace(_ws, 'c-1');
+      await port.clearSpaceMessages(_ws, 'c-1');
+      final send = host.lastCall('dispatch.sendUserMessage')!;
+      expect(send.args['content'], 'hi');
+      expect(send.args['workspace_id'], _ws);
+      expect(
+        host.lastCall('messaging.removeParticipant')!.args['user_id'],
+        'u-1',
+      );
+      expect(host.lastCall('messaging.deleteSpace')!.args['space_id'], 'c-1');
+      final clear = host.lastCall('messaging.clearSpaceMessages')!;
+      expect(clear.args['space_id'], 'c-1');
+      expect(clear.args['workspace_id'], _ws);
+    });
 
     test(
       'sendAndDispatch / dispatchAgent / refine / retry / stop delegate',
@@ -490,23 +590,35 @@ void main() {
         final runId = await port.dispatchAgent(
           workspaceId: _ws,
           spaceId: 'c-1',
-          agentId: 'a-1',
           prompt: 'p',
+          conversationId: 'conv-1',
           wakeContext: const WakeContext.userMessage(),
         );
         expect(runId, 'run-9');
         expect(
-          host.lastCall('dispatch.dispatchAgent')!.args['agent_id'],
-          'a-1',
+          host.lastCall('dispatch.dispatchAgent')!.args['conversation_id'],
+          'conv-1',
         );
 
-        await port.refinePlan(workspaceId: _ws, spaceId: 'c-1', feedback: 'f');
-        expect(host.lastCall('dispatch.refinePlan')!.args['feedback'], 'f');
+        await port.refinePlan(
+          workspaceId: _ws,
+          spaceId: 'c-1',
+          conversationId: 'conv-1',
+          feedback: 'f',
+        );
+        final refine = host.lastCall('dispatch.refinePlan')!;
+        expect(refine.args['feedback'], 'f');
+        expect(refine.args['conversation_id'], 'conv-1');
 
         await port.retryAgentTurn(
           workspaceId: _ws,
           spaceId: 'c-1',
           failedMessageId: 'm-1',
+          effortOverride: 'low',
+        );
+        expect(
+          host.lastCall('dispatch.retryAgentTurn')!.args['effort_override'],
+          'low',
         );
         expect(
           host.lastCall('dispatch.retryAgentTurn')!.args['failed_message_id'],
@@ -519,6 +631,37 @@ void main() {
         expect(stop.args['workspace_id'], _ws);
       },
     );
+
+    test('dispatchAgent refuses what only the server pipeline sets', () {
+      final port = RpcMessagingPort(client);
+      Future<String?> dispatch({
+        String? pipelineRunId,
+        String? pipelineStepId,
+        String? instructions,
+        List<String>? skills,
+      }) => port.dispatchAgent(
+        workspaceId: _ws,
+        spaceId: 'c-1',
+        prompt: 'p',
+        wakeContext: const WakeContext.userMessage(),
+        pipelineRunId: pipelineRunId,
+        pipelineStepId: pipelineStepId,
+        instructions: instructions,
+        skills: skills,
+      );
+      for (final call in [
+        () => dispatch(pipelineRunId: 'pr-1'),
+        () => dispatch(pipelineStepId: 'ps-1'),
+        () => dispatch(instructions: 'Act as the reviewer.'),
+        () => dispatch(skills: const ['tdd']),
+      ]) {
+        expect(call, throwsUnsupportedError);
+      }
+      expect(
+        host.calls.where((c) => c.op == 'dispatch.dispatchAgent'),
+        isEmpty,
+      );
+    });
 
     test('steerRun delegates with followUp', () async {
       host.callResults['dispatch.steer'] = {'delivered': true};
@@ -564,6 +707,9 @@ class _Host {
   final List<_Call> calls = [];
   final Map<String, Map<String, dynamic>> callResults = {};
 
+  /// Ops answered with a JSON-RPC error instead of [callResults].
+  final Map<String, Map<String, dynamic>> errors = {};
+
   _Call? lastCall(String op) => calls.lastWhere(
     (c) => c.op == op,
     orElse: () => const _Call(op: '', args: {}),
@@ -584,6 +730,11 @@ class _Host {
         final op = params['op'] as String;
         final args = (params['args'] as Map?)?.cast<String, dynamic>() ?? {};
         calls.add(_Call(op: op, args: args));
+        final error = errors[op];
+        if (error != null) {
+          space.send({'jsonrpc': '2.0', 'id': id, 'error': error});
+          return;
+        }
         _reply(id, {
           'op': op,
           'data': callResults[op] ?? const <String, dynamic>{},

@@ -87,7 +87,7 @@ class RpcAgentShellProcessPort implements AgentShellProcessPort {
       outputId: outputId,
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: w['agent_id'] as String? ?? '',
+      conversationId: _nonEmpty(w['conversation_id']),
       runId: w['run_id'] as String?,
       command: w['command'] as String? ?? '',
       startedAt: started.toLocal(),
@@ -96,4 +96,7 @@ class RpcAgentShellProcessPort implements AgentShellProcessPort {
           AgentShellOrigin.cli,
     );
   }
+
+  static String? _nonEmpty(Object? raw) =>
+      raw is String && raw.isNotEmpty ? raw : null;
 }

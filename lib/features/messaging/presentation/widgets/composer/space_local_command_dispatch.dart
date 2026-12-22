@@ -9,11 +9,15 @@ library;
 
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_harness/cc_harness.dart' show ParsedSlashCommand;
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/context_command.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/local_slash_commands.dart';
-import 'package:control_center/features/messaging/providers/conversation_goal_agent.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/todos/providers/todo_command_controller.dart';
+import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
+import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,12 +50,22 @@ Future<String?> dispatchLocalSlashCommand({
   // here is what makes the tool surface, guard preset, sandbox and prompt
   // agree for THIS turn and every turn after it.
   if (parsed.command == 'plan') {
-    await setConversationMode(
-      ref,
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-      mode: Mode.plan,
-    );
+    final l10n = AppLocalizations.of(context);
+    final toast = CcToastScope.maybeOf(context);
+    try {
+      await setConversationMode(
+        ref,
+        workspaceId: workspaceId,
+        conversationId: conversationId,
+        mode: Mode.plan,
+      );
+    } on Object catch (error) {
+      // A child conversation's mode is refused (`conversation_child_mode`)
+      // when the composer did not know yet that it is a child: say why and
+      // keep the draft (the composer keeps it when the submit throws).
+      toast?.show(failureMessage(l10n, error), variant: CcToastVariant.danger);
+      rethrow;
+    }
     final rest = parsed.args.trim();
     if (rest.isEmpty) {
       // A bare `/plan` just arms the mode; there is nothing to say yet.
@@ -126,10 +140,8 @@ Future<String?> dispatchLocalSlashCommand({
   // tab of its own. Pure inspection — it never travels as a message.
   if (parsed.command == 'context') {
     if (context.mounted) {
-      await handleContextCommand(
-        ref: ref,
+      handleContextCommand(
         context: context,
-        args: parsed.args,
         spaceId: spaceId,
         conversationId: conversationId,
         workspaceId: workspaceId,
@@ -150,12 +162,15 @@ Future<String?> dispatchLocalSlashCommand({
       ref: ref,
       context: context,
       rough: parsed.args,
-      goalAgentId: goalAgentIdFor(
-        ref,
-        text: rawContent,
-        spaceId: spaceId,
-        conversationId: conversationId,
-      ),
+      goalSettings: ref
+          .read(
+            conversationRunSettingsProvider((
+              workspaceId: ref.requireWorkspaceId(),
+              spaceId: spaceId,
+              conversationId: conversationId,
+            )),
+          )
+          .effective,
     );
     if (sharpened == null) {
       return null;

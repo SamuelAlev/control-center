@@ -1,0 +1,76 @@
+---
+title: Modell és erőfeszítés kiválasztása
+description: Válassza ki azt a modellt és gondolkodási erőfeszítést, amelyen a beszélgetés fut, módosítsa őket a beszélgetés közben, és állítsa be a munkaterület alapértelmezettjét és a rövid feladatok modelljét.
+slug: hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Minden beszélgetés egy **modellen** és egy **erőfeszítési** szinten fut. A modell egy csatlakoztatott szolgáltatótól származik, és egy sávon fut (**Control Center (beépített)** vagy **Claude Code**); az erőfeszítés azon szintek egyike, amelyet az adott modell elfogad. Az utasítások az Ön üzeneteiből, a Tér-memóriából és a munkaterület képességeiből származnak.
+
+## Mielőtt elkezdi
+
+- Csatlakoztasson modellszolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** alatt, vagy telepítse a Claude Code CLI-t a szerver gépén. Lásd: [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
+- A modellista csak azon szolgáltatók modelljeit mutatja, amelyeket a munkaterület engedélyez.
+
+## Ha még nem futtatható modell
+
+Megnyithat egy beszélgetést, és írhat benne üzenetet azelőtt, hogy a munkaterületen bármelyik modell futtatható lenne, de egy ügynök még nem tud rá válaszolni. Amíg a szerver nem sorol fel modellt a munkaterülethez (nincs csatlakoztatott szolgáltató, nincs telepítve a Claude Code CLI a szerveren, vagy a munkaterület egyiket sem engedi):
+
+- A szerkesztő fölötti értesítés ezt közli, a modellcímke pedig ezt írja: **Bejelentkezés egy szolgáltatóba**.
+- A küldés gomb inaktív. A piszkozata megmarad.
+- A szerver tulajdonosa a modellcímkére vagy a **Szolgáltatók megnyitása** gombra kattintva a **Beállítások → Szerver → Modellszolgáltatók** részhez juthat, és ott jelentkezhet be.
+- Mindenki más a **Nincs elérhető modell** üzenetet látja, és arra kéri, hogy a szerver tulajdonosa jelentkezzen be egy szolgáltatóba, mert szolgáltatókat csak a szerver tulajdonosa csatlakoztathat.
+- Az értesítés magától, újraindítás nélkül eltűnik, amint egy modell fel van sorolva: amikor visszatér a Beállításokból, amikor visszavált az alkalmazásra, vagy amikor az **Újra ellenőrzés** gombra kattint.
+
+Telefonon ugyanez az értesítés megnevezi azt az asztali vagy webes oldalt, ahol be kell jelentkezni, mert a telefonon nincs szolgáltatók oldal, és felkínálja az **Újrapróbálás** gombot.
+
+Ha a szerver éppen nem tudja beolvasni valamelyik szolgáltató modellsorát, az értesítés helyette azt közli, hogy a lista nem olvasható be. Ekkor semmi sincs letiltva: továbbra is küldhet üzenetet, az **Újra ellenőrzés** gomb (vagy a **Modell és erőfeszítés** panel **Újrapróbálás** gombja) pedig újra beolvassa a listát.
+
+A Claude Code a szerveren futó CLI által jelentett modelleket listázza. Ha a szerver nem tudja beolvasni ezt a listát (a CLI nem válaszol rá), a Claude Code a modellcsaládjait (Opus, Sonnet, Haiku és Fable) erőfeszítési szintek nélkül kínálja fel; a beszélgetésen már beállított, illetve alapértelmezettként megadott Claude Code-modell továbbra is használatban marad, a futtatás maga pedig megmutatja, hogy a Claude Code tudja-e futtatni. A **Modell és erőfeszítés** a lista alatt ezután jelzi, hogy nem tudta beolvasni a Claude Code modelljeit, és az **Újrapróbálás** gombbal újra beolvashatja azokat. A listát akkor is újra beolvassa, amikor megnyitja a **Modell és erőfeszítés** panelt vagy visszatér az alkalmazásba, így a CLI válaszától (például a bejelentkezés után) már a valódi modelleket mutatja.
+
+## Modell kiválasztása egy beszélgetéshez
+
+1. A szerkesztő eszköztárában kattintson a módválasztó melletti modellcímkére.
+2. A **Modell és erőfeszítés** részben keressen a listában, vagy görgessen rajta. A modellek sávok szerint vannak csoportosítva.
+3. Mozgassa az **Erőfeszítés** csúszkát. A kiemelt modell szintjeit mutatja, egy szintek nélküli modell esetén pedig el van rejtve.
+4. Nyomja meg az `Enter` billentyűt, vagy kattintson az **Alkalmazás** gombra.
+
+Válassza a **Munkaterület alapértelmezettjének használata** lehetőséget, hogy a beszélgetés saját választását elvesse, és helyette a munkaterület alapértelmezettjét kövesse. Ha a szerver nem tudja futtatni az alapértelmezettet, ez a lehetőség nem jelenik meg.
+
+Egy új beszélgetés a munkaterületen utoljára választott modellen indul, vagy ha még nem választott egyet, a munkaterület alapértelmezettjén. Ha egyik sincs, az üzenetküldés előbb megnyitja a **Modell és erőfeszítés** panelt, és megőrzi a piszkozatát; a választás után küldje el újra. A korábban kiválasztott modellt, amelyet a munkaterület már nem tud futtatni (mert a szolgáltatóját le lett választva, vagy a szolgáltató már nem sorolja fel), a rendszer elfelejti, ahelyett, hogy azzal küldené el az üzenetet. Ha egy üzenetet, egy új szálat vagy a pull-konfliktus **AI megkérdezése** átadását azért utasítja el a rendszer, mert a munkaterület már nem tudja futtatni a modelljét, a Control Center ezt jelzi, és megnyitja a **Modell és erőfeszítés** panelt, hogy másikat válasszon, és folytathassa a munkát. Ha a beszélgetésnek nincs saját modellje, a munkaterület alapértelmezettje pedig olyan, amelyet ez a szerver nem tud futtatni (például a sávja nincs telepítve a szerveren), az üzenet azt írja, hogy az alapértelmezett nem futtatható, a **Modell és erőfeszítés** panel pedig a **Munkaterület alapértelmezettjének használata** lehetőség nélkül nyílik meg. Ha a választása után az üzenetküldést ismét elutasítják, a rendszer megmondja az okát. Az **Újrapróbálás** egy sikertelen fordulónál ugyanígy elutasításra kerül, ha ez a szerver nem tudja futtatni a beszélgetés modelljét (vagy azt az alapértelmezettet, amelyre visszaesik), és ezt jelzi; válasszon másik modellt a modell gombjával, majd próbálja újra.
+
+## Modell módosítása a beszélgetés közben
+
+Nyissa meg a címkét, és bármikor válasszon másik modellt. A változás a következő futtatástól érvényes; a már folyó futtatás megtartja azt a modellt, amellyel elindult.
+
+- **Ugyanaz a sáv:** a következő futtatás folytatja a beszélgetés munkamenetét.
+- **Másik sáv** (a beépítettről Claude Code-ra vagy vissza): a következő futtatás friss munkamenetet indít, és ehelyett a közelmúltbeli beszélgetési előzményeket kapja (legfeljebb 50 000 karakter).
+
+Bárki, aki írhat a térbe, megváltoztathatja a beszélgetés modelljét. A gyermekbeszélgetések a szülőjük modelljén indulnak, hacsak az ügynök nem választ nekik másikat; lásd: [Munka gyermekbeszélgetésekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/).
+
+:::tip[Tartsa melegen a promptgyorsítótárakat]
+Minden modell- vagy erőfeszítésváltás hideg gyorsítótárral indul. Akkor váltson, amikor a feladat változik, ne körről körre.
+:::
+
+## A munkaterület alapértelmezettjének és a rövid feladatok modelljének beállítása
+
+Nyissa meg a **Beállítások → Munkaterület → Modellek** menüpontot. Ezeket csak a munkaterület-adminisztrátorok módosíthatják.
+
+- **Alapértelmezett modell:** az a modell, amelyen az a beszélgetés, pipeline-csomópont vagy ütemezés fut, amely nem nevez meg modellt. Új munkaterület olyan modellen indul, amelyet a szerver a munkaterület létrehozásakor futtatni tud (például egy Claude Code-modellen, ha a CLI addigra telepítve van). Ha még nincs futtatható modell, nincs alapértelmezett modell, amíg valaki egy felső szintű beszélgetéshez először nem választ egy modellt; ez a választás lesz az alapértelmezett, és egy rövid üzenet megmondja ezt, valamint azt, hol lehet megváltoztatni. A sávról, amelynek listáját nem lehetett beolvasni (például a Claude Code modellcsaládjai), a választás lefut, de sosem lesz belőle alapértelmezett. A későbbi választás sosem írja felül, a szálra vagy gyermekbeszélgetésre tett választás pedig sosem állítja be. A tevékenységnapló úgy rögzíti, hogy a tag választása lett a munkaterület alapértelmezett modellje. Itt módosíthatja. Alapértelmezett nélkül az a futtatás, amely nem nevez meg modellt, elutasításra kerül (az ütemezés kihagyott indítása és az elutasított küldés is ezt jelzi), amíg valaki ki nem választ egyet.
+- **Modell a rövid feladatokhoz:** a beszélgetések címei, a `/btw` és `/handoff` válaszai, valamint a `/goal` interjú. Az **Automatikus** a munkaterület alapértelmezett modelljének szolgáltatójától választ egy gyors modellt. Alapértelmezett és rövid feladatokhoz való modell nélkül ezek a funkciók ki vannak kapcsolva.
+- **Havi költségkeret:** az a legnagyobb összeg, amennyit a munkaterület futtatásai egy hónapban költhetnek; lásd: [Havi munkaterületi költségkeret beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#havi-munkaterületi-költségkeret-beállítása).
+
+## Egy futtatás modelljének ellenőrzése
+
+Nyissa meg a **Megfigyelhetőség → Futtatások** menüpontot (vagy az **Ügynökfuttatások** parancsot a parancspalettán). Minden futtatás felsorolja a modellt, amelyen futott; szűrjön a **Modell** szerint az összehasonlításhoz. Lásd: [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#futtatás-megkeresése).
+
+## Kapcsolódó útmutatók
+
+- [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
+- [Munka gyermekbeszélgetésekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+
+## Kapcsolódó fogalmak
+
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)

@@ -30,7 +30,6 @@ class RigView {
     this.displayHeight,
     this.conversationId,
     this.slotId,
-    this.agentId,
     this.controller,
     this.createdAt,
     this.expiresAt,
@@ -69,7 +68,6 @@ class RigView {
     displayHeight: wire['display_height'] as int?,
     conversationId: wire['conversation_id'] as String?,
     slotId: wire['slot_id'] as String?,
-    agentId: wire['agent_id'] as String?,
     controller: wire['controller'] as String?,
     createdAt: DateTime.tryParse(wire['created_at'] as String? ?? ''),
     expiresAt: DateTime.tryParse(wire['expires_at'] as String? ?? ''),
@@ -164,9 +162,6 @@ class RigView {
   /// one a tab that names no slot addresses. A non-null slot is a second
   /// machine a person opened deliberately.
   final String? slotId;
-
-  /// The agent driving it.
-  final String? agentId;
 
   /// Wire-encoded principal holding input control, or null.
   final String? controller;
@@ -544,7 +539,7 @@ class RemoteRigRepository {
     return RigBrowserStateView.fromWire(data);
   }
 
-  /// Hands control back to the owning agent.
+  /// Hands control back to the conversation's agent.
   Future<RigView> releaseControl(String workspaceId, String rigId) async {
     final data = await _client.call('rig.releaseControl', {
       'workspace_id': workspaceId,

@@ -2,14 +2,14 @@
 title: Evals and quality
 description: How single-task eval suites and revision-pinned skill campaigns measure agent behaviour, and how to read their evidence safely.
 slug: en-GB/manual/concepts/evals-and-quality
-sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
+sourceHash: 9c2a10ef484bd91561551a5abe7b92f30657031f
 ---
 
 **Observability → Quality** tracks two kinds of quality checks: single-task **eval suites** and paired **skill evaluation campaigns**.
 
 ## Eval suites
 
-An **eval suite** defines a repeatable test against an agent: prompt, target agent and mode, optional fixture at a pinned SHA, and graders (deterministic checks first, LLM-rubric judge for the rest). New workspaces seed five starter suites covering orchestration proposals, bug-finding reviews, read-only plan mode, plan output, and ticket round-trips. *(Note: the server cannot currently execute suites directly — clicking **Run** reports `"Couldn't run the suite"`.)*
+An **eval suite** defines a repeatable test against an agent: prompt, target agent and mode, optional fixture at a pinned SHA, and graders (deterministic checks first, LLM-rubric judge for the rest). New workspaces seed five starter suites covering delegation to child conversations, bug-finding reviews, read-only plan mode, plan output, and ticket round-trips. *(Note: the server cannot currently execute suites directly — clicking **Run** reports `"Couldn't run the suite"`.)*
 
 ## Skill campaigns
 

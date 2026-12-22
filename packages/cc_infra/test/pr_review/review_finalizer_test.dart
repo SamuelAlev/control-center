@@ -64,7 +64,8 @@ Message _finding({
 }) => Message(
   id: id,
   spaceId: _spaceId,
-  conversationId: _spaceId,
+  // Each reviewer files into its own conversation, as its agent.
+  conversationId: senderId,
   senderId: senderId,
   senderType: SenderType.agent,
   content: title,
@@ -382,6 +383,7 @@ void main() {
     });
 
     test('excludes the author from their own confirmation', () async {
+      // Confirmations name the reviewer's conversation.
       messaging.messages = [
         _finding(
           id: 'f1',
@@ -396,6 +398,23 @@ void main() {
         finalizerId: 'ceo',
       );
       expect(result.consensusReadyCount, 0);
+    });
+
+    test("another reviewer's conversation is a peer", () async {
+      messaging.messages = [
+        _finding(
+          id: 'f1',
+          title: 'Confirmed elsewhere',
+          senderId: 'agent-a',
+          confirmedBy: ['agent-b'],
+        ),
+      ];
+      final result = await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+      );
+      expect(result.consensusReadyCount, 1);
     });
 
     test('transitions the association to awaiting approval', () async {
@@ -551,51 +570,55 @@ void main() {
     });
 
     test('a trace that cannot be written does not fail the review', () async {
-      final result = await ReviewFinalizer(
-        messaging: messaging,
-        reviewSpaces: spaces,
-        traces: _RecordingTraces(fail: true),
-      ).finalize(
-        workspaceId: _workspaceId,
-        spaceId: _spaceId,
-        finalizerId: 'ceo',
-      );
+      final result =
+          await ReviewFinalizer(
+            messaging: messaging,
+            reviewSpaces: spaces,
+            traces: _RecordingTraces(fail: true),
+          ).finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
       expect(result.verdict.overall, ReviewVerdictOverall.ship);
     });
 
-    test('an axis an earlier pass failed clears when its findings are gone', () async {
-      messaging.messages = [
-        _finding(
-          id: 'f1',
-          title: 'Injection',
-          axis: ReviewAxis.security,
-          priority: ReviewNodePriority.p0,
-        ),
-      ];
-      await build().finalize(
-        workspaceId: _workspaceId,
-        spaceId: _spaceId,
-        finalizerId: 'ceo',
-      );
-      expect(axes.rows['security']!.verdict, ReviewAxisVerdict.fail);
+    test(
+      'an axis an earlier pass failed clears when its findings are gone',
+      () async {
+        messaging.messages = [
+          _finding(
+            id: 'f1',
+            title: 'Injection',
+            axis: ReviewAxis.security,
+            priority: ReviewNodePriority.p0,
+          ),
+        ];
+        await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(axes.rows['security']!.verdict, ReviewAxisVerdict.fail);
 
-      messaging = _FakeMessaging([
-        _finding(
-          id: 'f1',
-          title: 'Injection',
-          axis: ReviewAxis.security,
-          priority: ReviewNodePriority.p0,
-          status: ReviewNodeStatus.dismissed,
-        ),
-      ]);
-      await build().finalize(
-        workspaceId: _workspaceId,
-        spaceId: _spaceId,
-        finalizerId: 'ceo',
-      );
-      expect(axes.rows['security']!.verdict, ReviewAxisVerdict.pass);
-      expect(axes.rows['security']!.findingsCount, 0);
-    });
+        messaging = _FakeMessaging([
+          _finding(
+            id: 'f1',
+            title: 'Injection',
+            axis: ReviewAxis.security,
+            priority: ReviewNodePriority.p0,
+            status: ReviewNodeStatus.dismissed,
+          ),
+        ]);
+        await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(axes.rows['security']!.verdict, ReviewAxisVerdict.pass);
+        expect(axes.rows['security']!.findingsCount, 0);
+      },
+    );
 
     test('derives advisory token axes from the findings', () async {
       messaging.messages = [
@@ -924,111 +947,74 @@ void main() {
     // remits, so the same defect arriving twice is the system working.
     // Publishing it twice or counting it twice in the verdict is not.
     group('cross-reviewer dedup', () {
-      test(
-        'collapses overlapping findings, marks duplicateOf, merges peer '
-        'confirmation, and excludes from verdict and nitpicks',
-        () async {
-          messaging.messages = [
-            _finding(
-              id: 'weak',
-              title: 'Guard the cast',
-              senderId: 'agent-a',
-              filePath: 'lib/a.dart',
-              lineNumber: 10,
-              severity: ReviewFindingSeverity.minor,
-            ),
-            _finding(
-              id: 'strong',
-              title: 'Guard the cast before dereferencing',
-              senderId: 'agent-b',
-              filePath: 'lib/a.dart',
-              lineNumber: 10,
-              severity: ReviewFindingSeverity.critical,
-            ),
-          ];
-          final result = await build().finalize(
-            workspaceId: _workspaceId,
-            spaceId: _spaceId,
-            finalizerId: 'ceo',
-          );
-          expect(result.duplicateMessageIds, ['weak']);
-          expect(result.nitpickMessageIds, isEmpty);
-          expect(result.consensusReadyCount, 1);
-          expect(result.needsAdjudicationCount, 0);
-          expect(result.verdict.p0Count, 1);
-          expect(result.verdict.p2Count, 0);
+      test('collapses overlapping findings, marks duplicateOf, merges peer '
+          'confirmation, and excludes from verdict and nitpicks', () async {
+        messaging.messages = [
+          _finding(
+            id: 'weak',
+            title: 'Guard the cast',
+            senderId: 'agent-a',
+            filePath: 'lib/a.dart',
+            lineNumber: 10,
+            severity: ReviewFindingSeverity.minor,
+          ),
+          _finding(
+            id: 'strong',
+            title: 'Guard the cast before dereferencing',
+            senderId: 'agent-b',
+            filePath: 'lib/a.dart',
+            lineNumber: 10,
+            severity: ReviewFindingSeverity.critical,
+          ),
+        ];
+        final result = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(result.duplicateMessageIds, ['weak']);
+        expect(result.nitpickMessageIds, isEmpty);
+        expect(result.consensusReadyCount, 1);
+        expect(result.needsAdjudicationCount, 0);
+        expect(result.verdict.p0Count, 1);
+        expect(result.verdict.p2Count, 0);
 
-          final weakPayload = ReviewNodePayload.fromMetadata(
-            messaging.updated['weak'],
-          )!;
-          expect(weakPayload.duplicateOf, 'strong');
-          expect(weakPayload.isDuplicate, isTrue);
+        final weakPayload = ReviewNodePayload.fromMetadata(
+          messaging.updated['weak'],
+        )!;
+        expect(weakPayload.duplicateOf, 'strong');
+        expect(weakPayload.isDuplicate, isTrue);
 
-          final strongPayload = ReviewNodePayload.fromMetadata(
-            messaging.updated['strong'],
-          )!;
-          expect(strongPayload.confirmedBy, ['agent-a']);
-          expect(strongPayload.status, ReviewNodeStatus.consensusReady);
+        final strongPayload = ReviewNodePayload.fromMetadata(
+          messaging.updated['strong'],
+        )!;
+        expect(strongPayload.confirmedBy, ['agent-a']);
+        expect(strongPayload.status, ReviewNodeStatus.consensusReady);
 
-          final meta = summaryMetadata();
-          expect(meta?['duplicateMessageIds'], ['weak']);
-          final summaryBody =
-              messaging.sent.last['content'] as String;
-          expect(summaryBody, isNot(contains('Guard the cast (`lib/a.dart')));
-          expect(summaryBody, contains('Guard the cast before dereferencing'));
-        },
-      );
+        final meta = summaryMetadata();
+        expect(meta?['duplicateMessageIds'], ['weak']);
+        final summaryBody = messaging.sent.last['content'] as String;
+        expect(summaryBody, isNot(contains('Guard the cast (`lib/a.dart')));
+        expect(summaryBody, contains('Guard the cast before dereferencing'));
+      });
 
-      test(
-        'same-sender duplicate collapses without self-confirming',
-        () async {
-          messaging.messages = [
-            _finding(
-              id: 'f1',
-              title: 'Guard the cast',
-              senderId: 'agent-a',
-              filePath: 'lib/a.dart',
-              lineNumber: 10,
-              severity: ReviewFindingSeverity.minor,
-            ),
-            _finding(
-              id: 'f2',
-              title: 'Guard the cast before dereferencing',
-              senderId: 'agent-a',
-              filePath: 'lib/a.dart',
-              lineNumber: 10,
-              severity: ReviewFindingSeverity.critical,
-            ),
-          ];
-          final result = await build().finalize(
-            workspaceId: _workspaceId,
-            spaceId: _spaceId,
-            finalizerId: 'ceo',
-          );
-          expect(result.duplicateMessageIds, ['f1']);
-          expect(result.consensusReadyCount, 0);
-          expect(result.needsAdjudicationCount, 1);
-          expect(messaging.updated.containsKey('f2'), isFalse);
-        },
-      );
-
-      test('collapses nearby non-overlapping lines and path variants', () async {
+      test('same-sender duplicate collapses without self-confirming', () async {
         messaging.messages = [
           _finding(
             id: 'f1',
-            title: '**Validate `sessionToken` expiry before login.**',
-            senderId: 'qa',
-            filePath: './lib/auth.dart',
-            lineNumber: 40,
+            title: 'Guard the cast',
+            senderId: 'agent-a',
+            filePath: 'lib/a.dart',
+            lineNumber: 10,
             severity: ReviewFindingSeverity.minor,
           ),
           _finding(
             id: 'f2',
-            title: '**Check `sessionToken` expiration before login.**',
-            senderId: 'security',
-            filePath: '/tmp/work/repos/app/lib/auth.dart',
-            lineNumber: 47,
-            severity: ReviewFindingSeverity.major,
+            title: 'Guard the cast before dereferencing',
+            senderId: 'agent-a',
+            filePath: 'lib/a.dart',
+            lineNumber: 10,
+            severity: ReviewFindingSeverity.critical,
           ),
         ];
         final result = await build().finalize(
@@ -1037,8 +1023,41 @@ void main() {
           finalizerId: 'ceo',
         );
         expect(result.duplicateMessageIds, ['f1']);
-        expect(result.consensusReadyCount, 1);
+        expect(result.consensusReadyCount, 0);
+        expect(result.needsAdjudicationCount, 1);
+        expect(messaging.updated.containsKey('f2'), isFalse);
       });
+
+      test(
+        'collapses nearby non-overlapping lines and path variants',
+        () async {
+          messaging.messages = [
+            _finding(
+              id: 'f1',
+              title: '**Validate `sessionToken` expiry before login.**',
+              senderId: 'qa',
+              filePath: './lib/auth.dart',
+              lineNumber: 40,
+              severity: ReviewFindingSeverity.minor,
+            ),
+            _finding(
+              id: 'f2',
+              title: '**Check `sessionToken` expiration before login.**',
+              senderId: 'security',
+              filePath: '/tmp/work/repos/app/lib/auth.dart',
+              lineNumber: 47,
+              severity: ReviewFindingSeverity.major,
+            ),
+          ];
+          final result = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(result.duplicateMessageIds, ['f1']);
+          expect(result.consensusReadyCount, 1);
+        },
+      );
 
       test('collapses file-level duplicate with matching title', () async {
         messaging.messages = [
@@ -1133,43 +1152,46 @@ void main() {
         expect(result.duplicateMessageIds, ['f1']);
       });
 
-      test('re-finalizing is idempotent and skips already-collapsed nodes', () async {
-        messaging.messages = [
-          _finding(
-            id: 'weak',
-            title: 'Guard the cast',
-            senderId: 'agent-a',
-            filePath: 'lib/a.dart',
-            lineNumber: 10,
-            severity: ReviewFindingSeverity.minor,
-          ),
-          _finding(
-            id: 'strong',
-            title: 'Guard the cast before dereferencing',
-            senderId: 'agent-b',
-            filePath: 'lib/a.dart',
-            lineNumber: 10,
-            severity: ReviewFindingSeverity.critical,
-          ),
-        ];
-        final first = await build().finalize(
-          workspaceId: _workspaceId,
-          spaceId: _spaceId,
-          finalizerId: 'ceo',
-        );
-        expect(first.duplicateMessageIds, ['weak']);
+      test(
+        're-finalizing is idempotent and skips already-collapsed nodes',
+        () async {
+          messaging.messages = [
+            _finding(
+              id: 'weak',
+              title: 'Guard the cast',
+              senderId: 'agent-a',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.minor,
+            ),
+            _finding(
+              id: 'strong',
+              title: 'Guard the cast before dereferencing',
+              senderId: 'agent-b',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.critical,
+            ),
+          ];
+          final first = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(first.duplicateMessageIds, ['weak']);
 
-        messaging.updated.clear();
-        final second = await build().finalize(
-          workspaceId: _workspaceId,
-          spaceId: _spaceId,
-          finalizerId: 'ceo',
-        );
-        expect(second.duplicateMessageIds, isEmpty);
-        expect(messaging.updated, isEmpty);
-        expect(second.consensusReadyCount, 1);
-        expect(second.verdict.p0Count, 1);
-      });
+          messaging.updated.clear();
+          final second = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(second.duplicateMessageIds, isEmpty);
+          expect(messaging.updated, isEmpty);
+          expect(second.consensusReadyCount, 1);
+          expect(second.verdict.p0Count, 1);
+        },
+      );
 
       test('leaves findings on different lines alone', () async {
         messaging.messages = [
@@ -1472,35 +1494,40 @@ void main() {
         expect(second.delta!.newFindings, isEmpty);
       });
 
-      test('a finding thrown out as wrong is not reported as addressed', () async {
-        messaging.messages = [_finding(id: 'f1', title: 'Missing null check')];
-        await build().finalize(
-          workspaceId: _workspaceId,
-          spaceId: _spaceId,
-          finalizerId: 'ceo',
-        );
-        // The verifier dismisses it on the next pass. The earlier pass's
-        // record still says open: an agent's dismissal does not rewrite it.
-        messaging = _FakeMessaging([
-          _finding(
-            id: 'f1',
-            title: 'Missing null check',
-            status: ReviewNodeStatus.dismissed,
-          ),
-        ]);
-        final second = await build().finalize(
-          workspaceId: _workspaceId,
-          spaceId: _spaceId,
-          finalizerId: 'ceo',
-        );
-        expect(second.delta!.resolvedSinceLast, isEmpty);
-        final body =
-            messaging.sent.lastWhere(
-                  (m) => m['messageType'] == 'review_summary',
-                )['content']
-                as String;
-        expect(body, isNot(contains('All reported issues were addressed')));
-      });
+      test(
+        'a finding thrown out as wrong is not reported as addressed',
+        () async {
+          messaging.messages = [
+            _finding(id: 'f1', title: 'Missing null check'),
+          ];
+          await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          // The verifier dismisses it on the next pass. The earlier pass's
+          // record still says open: an agent's dismissal does not rewrite it.
+          messaging = _FakeMessaging([
+            _finding(
+              id: 'f1',
+              title: 'Missing null check',
+              status: ReviewNodeStatus.dismissed,
+            ),
+          ]);
+          final second = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(second.delta!.resolvedSinceLast, isEmpty);
+          final body =
+              messaging.sent.lastWhere(
+                    (m) => m['messageType'] == 'review_summary',
+                  )['content']
+                  as String;
+          expect(body, isNot(contains('All reported issues were addressed')));
+        },
+      );
 
       test('a fixed finding is neither new nor waiting on anyone', () async {
         messaging.messages = [_finding(id: 'f1', title: 'Missing null check')];

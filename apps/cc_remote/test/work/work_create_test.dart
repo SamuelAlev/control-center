@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/widgets/plan_goal/goal_create.dart';
@@ -12,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'work_test_host.dart';
 
 class _Launcher implements PhoneWorkLauncher {
-  final goals = <({String agentId, String body, WorkTarget target})>[];
+  final goals = <({String body, WorkTarget target})>[];
+  final models = <({WorkTarget target, RunSettings? model})>[];
   String? runId = 'run1';
   Object? targetError;
 
@@ -27,13 +29,19 @@ class _Launcher implements PhoneWorkLauncher {
   }
 
   @override
+  Future<void> useModel({
+    required String workspaceId,
+    required WorkTarget target,
+    required RunSettings? model,
+  }) async => models.add((target: target, model: model));
+
+  @override
   Future<String?> startGoal({
     required String workspaceId,
     required WorkTarget target,
-    required String agentId,
     required String body,
   }) async {
-    goals.add((agentId: agentId, body: body, target: target));
+    goals.add((body: body, target: target));
     return runId;
   }
 }
@@ -89,7 +97,6 @@ void main() {
       'into one /goal', (tester) async {
     await pump(tester, const PhoneGoalCreate(workspaceId: ws));
     await tapLabel(tester, 'Checkout');
-    await tapLabel(tester, 'Builder');
     await type(tester, 0, 'Make checkout fast');
     await type(tester, 1, 'npm test');
     await tapLabel(tester, l.goalCreateAddCheck);
@@ -101,7 +108,8 @@ void main() {
     await tapLabel(tester, l.mobileGoalCreate);
     expect(launcher.goals, hasLength(1));
     final sent = launcher.goals.single;
-    expect(sent.agentId, 'a1');
+    // No model picked: the conversation keeps its own.
+    expect(launcher.models.single.model, isNull);
     expect(sent.target, (spaceId: 's1', conversationId: 'c9'));
     final parsed = GoalCommand.parse(sent.body);
     expect(parsed.maxRuns, 4);
@@ -119,7 +127,6 @@ void main() {
       tester,
       const PhoneGoalCreate(workspaceId: ws, conversationId: 'c1'),
     );
-    await tapLabel(tester, 'Builder');
     await type(tester, 0, 'Ship it --bogus');
     await type(tester, 2, '5');
     await tapLabel(tester, l.mobileGoalCreate);
@@ -134,7 +141,6 @@ void main() {
       tester,
       const PhoneGoalCreate(workspaceId: ws, conversationId: 'c1'),
     );
-    await tapLabel(tester, 'Builder');
     await type(tester, 0, 'Ship it');
     await type(tester, 2, '5');
     await type(tester, 3, '0');
@@ -155,7 +161,6 @@ void main() {
       tester,
       const PhoneScheduleCreate(workspaceId: ws, conversationId: 'c1'),
     );
-    await tapLabel(tester, 'Builder');
     await type(tester, 0, '45');
     await type(tester, 1, 'Check the api-server deploy');
     await type(tester, 2, '3');
@@ -167,12 +172,40 @@ void main() {
     final args = rpc().sent.single.args;
     expect(args['workspace_id'], ws);
     expect(args['conversation_id'], 'c1');
-    expect(args['agent_id'], 'a1');
+    expect(args.containsKey('target_handle'), isFalse);
     expect(args['when'], 'every:45m');
     expect(args['note'], 'Check the api-server deploy');
     expect(args['cost_cap_micros'], 3000000);
     expect(args['expires_in'], '7d');
     expect(args['fire_now'], true);
+  });
+
+  testWidgets('a child conversation is refused as the place of a schedule '
+      'or a goal, in words', (tester) async {
+    launcher.targetError = const WorkTargetIsChild();
+    await pump(
+      tester,
+      const PhoneScheduleCreate(workspaceId: ws, conversationId: 'k1'),
+    );
+    await type(tester, 0, '45');
+    await type(tester, 1, 'Check the api-server deploy');
+    await type(tester, 2, '3');
+    await type(tester, 3, '7');
+    await tapLabel(tester, l.scheduleCreateButton);
+    await tapLabel(tester, l.scheduleCreateButton);
+    expect(find.text(l.refusalConversationChildTarget), findsOneWidget);
+    expect(rpc().ops, isEmpty);
+
+    await pump(
+      tester,
+      const PhoneGoalCreate(workspaceId: ws, conversationId: 'k1'),
+    );
+    await type(tester, 0, 'Ship it');
+    await type(tester, 2, '5');
+    await tapLabel(tester, l.mobileGoalCreate);
+    await tapLabel(tester, l.mobileGoalCreate);
+    expect(find.text(l.refusalConversationChildTarget), findsOneWidget);
+    expect(launcher.goals, isEmpty);
   });
 
   testWidgets('a self-paced schedule sends next; a refusal shows its '
@@ -182,7 +215,6 @@ void main() {
       tester,
       const PhoneScheduleCreate(workspaceId: ws, conversationId: 'c1'),
     );
-    await tapLabel(tester, 'Builder');
     await tapLabel(tester, l.scheduleSelfPaced);
     expect(find.text(l.scheduleSelfPacedHint), findsOneWidget);
     await type(tester, 0, 'Keep going');
@@ -190,5 +222,49 @@ void main() {
     await tapLabel(tester, l.scheduleCreateButton);
     expect(rpc().sent.single.args['when'], 'next');
     expect(find.text(l.wakeRuleRefusalLimitReached), findsOneWidget);
+  });
+
+  testWidgets('a picked model is written to the conversation before the '
+      'goal starts', (tester) async {
+    rpc().answer = (op, args) => op == 'runModels.list'
+        ? {
+            'models': [
+              {
+                'adapter_id': 'claude_code',
+                'adapter_name': 'Claude Code',
+                'model_id': 'claude-sonnet-4-5',
+                'name': 'Claude Sonnet 4.5',
+                'effort_levels': [
+                  {'id': 'low', 'label': 'Low'},
+                  {'id': 'high', 'label': 'High'},
+                ],
+                'default_effort': 'low',
+              },
+            ],
+            'failed_lanes': <Object>[],
+          }
+        : const {'ok': true};
+    await pump(
+      tester,
+      const PhoneGoalCreate(workspaceId: ws, conversationId: 'c1'),
+    );
+    await tapLabel(tester, l.workModelConversation);
+    await tapLabel(tester, 'Claude Sonnet 4.5');
+    await tapLabel(tester, 'High');
+    await tapLabel(tester, l.save);
+    expect(find.text('Claude Sonnet 4.5 · High'), findsOneWidget);
+    await type(tester, 0, 'Ship it');
+    await type(tester, 2, '5');
+    await tapLabel(tester, l.mobileGoalCreate);
+    await tapLabel(tester, l.mobileGoalCreate);
+    expect(
+      launcher.models.single.model,
+      RunSettings(
+        adapterId: 'claude_code',
+        modelId: 'claude-sonnet-4-5',
+        effort: 'high',
+      ),
+    );
+    expect(launcher.goals, hasLength(1));
   });
 }

@@ -2,7 +2,7 @@
 title: Pipeline steps and domain events
 description: Step kinds, node library, 34 body keys, run statuses, config fields, trigger events, and payload variables.
 slug: en-GB/manual/reference/pipeline-steps
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Step kinds (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Returns a route key; fires only matching outgoing `routeKey` edge, skips others |
 | `forEach` | Scheduled like `listen`; `flow.forEach` dispatches once with concatenated item prompts |
 | `terminal` | Completion sentinel (auto-added by editor) |
+| `resource` | A definition other steps read (the Agent node). Never scheduled, no triggers, no step-run row |
 
 ## Node library
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Post PR comment | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Custom / Consolidate | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Pursue a goal | `listen` | `goal.pursue` |
+| `agent.definition` | Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Post to space / Send notification | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routers (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Team dispatch | `listen` | `team.dispatch` |
 | `human.gate` | Approval gate | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | For each / Call sub-pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Clean up worktrees | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Key step body configs
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Runs in host OS sandbox (`<cc_root>/pipelines/<runId>/`); read-only `GH_TOKEN` if `repo_full_name` is set; writes `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publishes `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Harvests `submit_output`; fails on unresolved `{{key}}`.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Exempt from 24h suspended timeout.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publishes `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Linked through its one output port to the agent input of agent-running nodes; never wired into the flow.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Harvests `submit_output`; fails on unresolved `{{key}}`.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Exempt from 24h suspended timeout.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) or `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** reads `repo_full_name`, `pr_number` (trigger payload only), `consolidated_findings` or `extras.message` (`@`-mentions neutralized).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (default `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (single concatenated dispatch).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (default `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (single concatenated dispatch).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (no self-recursion).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** clean stale worktrees (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, or sweep), backup/prune (`extras.retentionDays`, default 30), tree-sitter index, skill scan.
-- **Internal bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Internal bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Run & step statuses, results, and config
 
-- **Statuses:** `Pending`, `Queued` (concurrency cap), `Running`, `Suspended` (24h cap except orchestration approvals & goals), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Statuses:** `Pending`, `Queued` (concurrency cap), `Running`, `Suspended` (24h cap except goals), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult` factories:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (ids of linked Agent nodes, in order), `agent` (inline `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Agent resolution:** an agent-running node needs at least one linked Agent node or an inline `agent` (`agentMissing`); a ref must name an Agent node (`agentRefInvalid`). Instructions are the linked prompts in link order, then the inline one; skills are their union (none set offers every skill); the model and effort are the inline ones, else the first linked node that sets them, else the workspace default.
 
 ## Trigger domain events (24)
 
@@ -63,7 +65,7 @@ All runs receive `workspace_id`, `pipeline_run_id`, `step_id`, and `requested_by
 | **PRs** | External PR opened | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR published | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR status changed *(filterable)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR merged | `PrMerged` | `pr_id`, `agent_id` |
+| | PR merged | `PrMerged` | `pr_id` |
 | | PR head changed | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Review became stale | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Tickets** | Ticket created | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ All runs receive `workspace_id`, `pipeline_run_id`, `step_id`, and `requested_by
 ## See also
 
 - [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/)
-- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/)
-- [Agent configuration and ticket lifecycle](/en-GB/manual/reference/agent-configuration/)
+- [Tickets, pipelines, and child conversations](/en-GB/manual/concepts/tickets/)
+- [Run settings, child conversations and ticket lifecycle](/en-GB/manual/reference/agent-configuration/)

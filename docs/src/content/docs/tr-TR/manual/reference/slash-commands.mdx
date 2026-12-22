@@ -2,7 +2,7 @@
 title: Eğik çizgi komutları, kısayollar ve rotalar
 description: Yazı alanındaki eğik çizgi komutları, sihirli anahtar sözcükler, klavye kısayolları, erişilebilirlik notları ve her uygulama URL rotası.
 slug: tr-TR/kilavuz/referans/slash-komutlari
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Eğik çizgi komutları
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Gönderim | Şimdi başlayan yinelenen bir uyandırma zamanlar (en az 60 sn; kendi kendine zamanlanan 1–60 dk için `every` atlanır). Bayraklar: `--max`, `--days` (varsayılan 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Gönderim | Daha sonraki bir uyandırma zamanlar (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). `/loop` ile aynı bayraklar |
 | `/refine` | Dispatch | **Bellek → İyileştirmeler** altında iyileştirme önerileri sunan kısa, salt okunur bir inceleme (konuşma başına en fazla 1 / 20 dk) |
-| `/vibe [task]` | Dispatch (yerleşik) | Yönetmen modu: salt okunur araçlar ile paralel düzenleyicileri başlatan 5 çalışan fiili |
 | `/compact` | Yerel → sunucu | Eski geçmişi sıkıştırılmış bağlama özetler (tur bitene kadar bekleyin) |
 | `/shake [tool_output\|images\|all]` | Yerel → sunucu | Eski araç çıktılarını veya ekran görüntülerini model çağrısı yapmadan kaldırır (varsayılan `tool_output`) |
 | `/context [agent]` | Yerel | Her katmanın token maliyetini gösteren bağlam gezgini sekmesini açar (`Context · <name>`) |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Dispatch (yerleşik) | Kurulu bir çalışma alanı becerisini uygular (depo becerileri için `/skill:<repo>:<name>`) |
 | `/<custom> [args]` | Dispatch (yerleşik) | `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` veya `.opencode/commands` altındaki Markdown komutunu çalıştırır (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Sihirli anahtar sözcükler (yerleşik harness, kod bloklarının dışında, tek başına ve küçük harflerle):** `ultrathink` (tur için en yüksek akıl yürütme çabası), `orchestrate` (paralel devretme ve doğrulama).
+**Sihirli anahtar sözcükler (yerleşik harness, kod bloklarının dışında, tek başına ve küçük harflerle):** `ultrathink` (tur için en yüksek akıl yürütme çabası), `orchestrate` (alt sohbetlere böler ve her sonucu doğrular).
 
 ## Klavye kısayolları
 
@@ -68,18 +67,18 @@ Kısayol özeti için uygulama içinde `?` tuşuna basın. `Cmd`, macOS'te `⌘`
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Biletler ve projeler |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR listesi, oluşturucu, çalışma tezgahı |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline listesi, başlatıcı, çalıştırma ayrıntısı |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Toplantı listesi, kayıt aracı, özet |
 | `/calendar`, `/calendar/:eventId` | — | Takvim görünümleri ve etkinlik ayrıntısı |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Akışlar ve okuyucu |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Kullanım, Insights, Live, Quality, betikler |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Kullanım, Insights, Live, Quality, betikler |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Çalıştırmalar sayfası ve tek bir çalıştırma |
 | `/users/:login`, `/teams/:organization/:slug` | — | GitHub kullanıcı ve ekip profilleri |
 | `/api-keys` | — | API anahtarları (yalnızca URL) |
 
 **Ayarlar rotaları** (`/settings` → `/settings/you/profile`):
 
 - **Siz:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Çalışma alanı:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Çalışma alanı:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Sunucu:** `connection`, `sso` *(sunucu sahibi)*, `providers` (`?adapter=`), `mcp` *(sunucu sahibi/yöneticiler)*, `voice`, `rigs`, `sandbox`, `people` *(sunucu sahibi)*, `audit` *(sunucu sahibi/yöneticiler)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Ayrıca bakınız

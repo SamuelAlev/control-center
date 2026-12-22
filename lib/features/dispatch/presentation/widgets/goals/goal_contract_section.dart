@@ -6,9 +6,9 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/goals/goal_edit_dialogs.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/work_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,16 +42,10 @@ class GoalContractSection extends ConsumerWidget {
     final contract = goal.contract;
     final label = workSectionLabelStyle(ds);
     final body = CcTypography.bodySm.copyWith(color: ds.textSecondary);
-    final checker = goal.checkerAgentId;
-    final checkerName = checker == null
-        ? null
-        : ref.watch(
-                workAgentNameProvider((
-                  workspaceId: goal.workspaceId,
-                  agentId: checker,
-                )),
-              ) ??
-              l10n.workAgentUnknown;
+    final checkerName = runSettingsLine(
+      goal.checker,
+      ref.watch(runModelOptionsProvider(goal.workspaceId)).asData?.value,
+    );
     final hint = !canChange
         ? l10n.goalRefusalNotYours
         : paused
@@ -80,7 +74,7 @@ class GoalContractSection extends ConsumerWidget {
               variant: CcButtonVariant.ghost,
               size: CcButtonSize.sm,
               onPressed: editable
-                  ? () => showGoalCheckerDialog(context, goal)
+                  ? () => showGoalCheckerDialog(context, ref, goal)
                   : null,
               child: Text(l10n.goalCheckerChange),
             ),

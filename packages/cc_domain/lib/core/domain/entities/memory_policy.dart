@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:collection/collection.dart';
 
 /// A policy rule governing agent access or behavior within a memory domain.
@@ -10,7 +9,6 @@ class MemoryPolicy {
     required this.domain,
     required this.rule,
     this.sourceFactIds = const [],
-    this.requiredRole,
     this.active = true,
     required this.createdAt,
     required this.updatedAt,
@@ -38,9 +36,6 @@ class MemoryPolicy {
   /// Facts that sourced this policy, if any.
   final List<String> sourceFactIds;
 
-  /// Role required for this policy to apply, if any.
-  final AgentRole? requiredRole;
-
   /// Whether this policy is active.
   final bool active;
 
@@ -64,7 +59,6 @@ class MemoryPolicy {
             sourceFactIds,
             other.sourceFactIds,
           ) &&
-          requiredRole == other.requiredRole &&
           active == other.active;
 
   /// Hash code based on all fields.
@@ -75,7 +69,6 @@ class MemoryPolicy {
     domain,
     rule,
     Object.hashAll(sourceFactIds),
-    requiredRole,
     active,
   );
 
@@ -86,8 +79,6 @@ class MemoryPolicy {
     String? domain,
     String? rule,
     List<String>? sourceFactIds,
-    AgentRole? requiredRole,
-    bool clearRequiredRole = false,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -98,9 +89,6 @@ class MemoryPolicy {
       domain: domain ?? this.domain,
       rule: rule ?? this.rule,
       sourceFactIds: sourceFactIds ?? this.sourceFactIds,
-      requiredRole: clearRequiredRole
-          ? null
-          : (requiredRole ?? this.requiredRole),
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

@@ -10,8 +10,8 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/run_activity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
+import 'package:control_center/features/observability/providers/run_activity_providers.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
@@ -841,7 +841,6 @@ void main() {
   testWidgets('surfaces the agent run(s) a step dispatched', (tester) async {
     final log = AgentRunLog(
       id: 'log-1',
-      agentId: 'agent-1',
       startedAt: DateTime(2026, 6, 1, 10, 0),
       completedAt: DateTime(2026, 6, 1, 10, 0, 30),
       status: RunStatus.completed,
@@ -930,7 +929,6 @@ void main() {
     // only the pipeline step id is consulted.
     final foreign = AgentRunLog(
       id: 'log-2',
-      agentId: 'agent-1',
       startedAt: DateTime(2026, 6, 1, 10, 0),
       completedAt: DateTime(2026, 6, 1, 10, 0, 30),
       status: RunStatus.completed,
@@ -1060,7 +1058,6 @@ void main() {
       final log = AgentRunLog(
         id: 'run-agent-1',
         workspaceId: 'ws1',
-        agentId: 'agent-1',
         startedAt: DateTime(2026, 6, 1, 10, 0),
         completedAt: DateTime(2026, 6, 1, 10, 0, 45),
         status: RunStatus.completed,
@@ -1091,8 +1088,8 @@ void main() {
           overrides: [
             activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
             pipelineRunAgentLogsProvider.overrideWith(
-            (ref, key) => Stream.value([log]),
-          ),
+              (ref, key) => Stream.value([log]),
+            ),
             runTranscriptProvider((
               workspaceId: 'ws1',
               runId: 'run-agent-1',
@@ -1147,7 +1144,6 @@ void main() {
     final log = AgentRunLog(
       id: 'run-agent-1',
       workspaceId: 'ws1',
-      agentId: 'agent-1',
       startedAt: DateTime(2026, 6, 1, 10, 0),
       completedAt: DateTime(2026, 6, 1, 10, 0, 3),
       status: RunStatus.error,
@@ -1234,7 +1230,6 @@ void main() {
       final running = AgentRunLog(
         id: 'run-agent-1',
         workspaceId: 'ws1',
-        agentId: 'agent-1',
         startedAt: DateTime(2026, 6, 1, 10, 0),
         status: RunStatus.running,
         pipelineStepId: 'build',

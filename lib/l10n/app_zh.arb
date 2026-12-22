@@ -57,16 +57,13 @@
   "ideAgentActivity": "智能体活动",
   "keybindingPushToTalk": "按住说话",
   "agentPermissions": "智能体权限",
-  "agentPermissionsSettingsDescription": "决定智能体哪些事可自主完成、哪些须先询问、哪些绝不可做——可按工作区、智能体或空间设置。",
-  "agentPermissionsMatrixDescription": "为每类效果设置决定。规则逐级覆盖：空间覆盖智能体，智能体覆盖工作区，工作区覆盖模式预设。最具体的规则优先。",
+  "agentPermissionsSettingsDescription": "决定智能体可以自主完成哪些事、必须先询问哪些事、绝不可做哪些事，可按工作区或空间设置。",
+  "agentPermissionsMatrixDescription": "为每类效果设置决定。规则逐级覆盖：空间覆盖工作区，工作区覆盖模式预设。最具体的规则优先。",
   "guardrailLoading": "正在加载规则…",
   "guardrailRulesLoadFailed": "无法加载权限规则。",
   "guardrailScopeWorkspace": "工作区",
-  "guardrailScopeAgent": "智能体",
   "guardrailScopeSpace": "空间",
-  "guardrailSelectAgent": "选择智能体",
   "guardrailSelectSpace": "选择空间",
-  "guardrailNoAgents": "此工作区还没有智能体。",
   "guardrailNoSpaces": "此工作区还没有空间。",
   "guardrailClassFileDelete": "删除文件",
   "guardrailClassFileWriteOutsideWorktree": "写入工作树之外",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "操作",
   "guardrailProbeCommandLabel": "命令（可选）",
   "guardrailProbeCommandHint": "例如 git push origin main",
-  "guardrailProbeAgentLabel": "智能体（可选）",
   "guardrailProbeSpaceLabel": "空间（可选）",
   "guardrailProbeNone": "无",
   "guardrailProbeModeLabel": "模式",
@@ -326,8 +322,6 @@
   "obsStatTokens": "Token",
   "obsStatTools": "工具",
   "openAgentActivity": "打开活动",
-  "orgChart": "组织架构图",
-  "orgChartEmpty": "还没有智能体",
   "navCalendar": "日历",
   "serverConnection": "服务器连接",
   "serverModeLocal": "在此应用中运行",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "用哪个编辑器打开？",
-  "ideNotInstalled": "未安装",
   "openInIde": "在 {editor} 中打开",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "复制相对路径",
   "nameRequired": "必须填写名称",
   "import": "导入",
-  "noMatchingAgents": "没有符合筛选条件的智能体",
   "watchVideoOn": "在 {provider} 上观看视频",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "删除工单",
+  "ticketStartNeedsSpace": "没有可工作的空间",
+  "ticketStartWithAi": "用 AI 开始",
+  "ticketOpenConversation": "打开对话",
+  "ticketStartNoModelTitle": "没有默认模型",
+  "ticketStartNoModelBody": "用 AI 开始工单会使用工作区的默认模型，但尚未设置。请先在设置中选择一个模型，然后再开始。",
+  "ticketStartOpenModels": "打开模型设置",
   "deleteTicketConfirm": "删除“{title}”？此操作无法撤销。",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "超时（毫秒）",
   "nodeConfigRetryAttempts": "重试次数",
   "nodeConfigContinueOnFail": "此步骤失败时继续",
-  "nodeConfigTeamId": "团队 ID",
-  "nodeConfigDispatchMode": "调度模式",
   "nodeConfigOutputSchema": "输出 schema（JSON）",
   "nodeConfigOutputSchemaHelp": "步骤输出必须满足的 JSON Schema",
   "diffLineDisplay": "Diff 中的长行",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "记忆策略",
   "activityTargetFeed": "订阅源",
   "activityTargetNote": "笔记",
-  "activityTargetOrchestration": "编排",
   "activityTargetPipelineRun": "流水线运行",
   "activityTargetPipelineTrigger": "流水线触发器",
   "activityTargetPlan": "计划",
-  "activityTargetPlaybook": "剧本",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "评审",
   "activityTargetProcess": "进程",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "更新了关联的仓库",
   "activityUnlinkedRepo": "取消关联了一个仓库",
   "activityUpdatedActionItem": "更新了一项行动项",
+  "activityAdoptedFirstModelPick": "选择了一个模型，并将其设为工作区默认模型",
   "adRulesCount": "{count} 条广告规则",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "适配器",
-  "adapterLabel": "适配器",
   "adapters": "适配器",
   "adaptersAutoDetected": "自动检测到本机可用的智能体运行器。安装缺失的 CLI 工具即可启用更多运行器。",
   "add": "添加",
   "addAComment": "添加评论",
   "addAReaction": "添加回应",
   "addASuggestion": "添加建议",
-  "addAgents": "添加智能体",
   "addEmoji": "添加表情",
   "addFeed": "添加订阅源",
   "addressBarHint": "输入网址",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "正在添加…",
   "agent": "智能体",
   "conversationCount": "{count, plural, =1{1 个会话} other{{count} 个会话}}",
-  "agentCount": "{count, plural, =1{1 个智能体} other{{count} 个智能体}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Agent MD 路径",
+  "conversationChildrenRunning": "{count, plural, =1{1 个运行中} other{{count} 个运行中}}",
+  "conversationShowChildren": "显示子会话",
+  "conversationHideChildren": "隐藏子会话",
+  "conversationTreeMenu": "{title} 的选项",
+  "childConversationOpenParent": "打开{parent}",
+  "childConversationParent": "父会话",
+  "childConversationClose": "关闭",
+  "childConversationTask": "任务",
   "agentName": "智能体名称",
-  "agentTitle": "智能体标题",
-  "agentUpdated": "智能体已更新。",
   "agents": "智能体",
-  "agentsMentionSection": "智能体",
   "usersMentionSection": "人员",
   "ticketsMentionSection": "工单",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "会议",
   "aiReview": "AI 评审",
   "all": "全部",
-  "allAgentsAlreadyInSpace": "所有智能体都已在此空间中。",
   "allCommits": "所有提交",
   "allSources": "所有来源",
   "allow": "允许",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "让 AI 评审此 PR",
   "assignees": "受理人",
   "attachImage": "附加图片",
-  "attachedAgents": "附加的智能体",
   "audioInput": "音频输入",
   "audioOutput": "音频输出",
   "authenticationToken": "身份验证令牌",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "正在检查…",
   "chooseAppFont": "选择应用字体",
   "chooseCodeFont": "选择代码字体",
-  "chooseRunner": "选择你的智能体运行器。",
   "clear": "清除",
   "clickToRetry": "点击重试",
   "close": "关闭",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "配置智能体身份、提示词与技能，并查看运行。",
   "configuredLabel": "已配置。",
   "confirmedBy": "确认人",
   "consensus": "共识",
   "contentHint": "要记住的内容",
   "contentLabel": "内容",
   "contentMarkdown": "内容（Markdown）",
-  "contextWindowSize": "上下文窗口大小",
-  "modelContextChip": "模型 · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "继续",
   "conversationMode": "模式",
   "cookieRulesCount": "{count} 条 Cookie 规则",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "创建 pull request",
   "createdByMe": "我创建的",
   "currentParticipants": "当前参与者",
-  "customSystemPrompt": "此智能体的自定义系统提示词……",
   "daysAgo": "{count, plural, =1{1 天前} other{{count} 天前}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "停用",
   "delete": "删除",
-  "deleteAgent": "删除智能体",
-  "deleteAgentConfirm": "删除“{name}”？此操作无法撤销。",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "删除空间",
   "deleteConfirmName": "删除“{name}”？",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "检测到的运行器",
-  "detectingAdapters": "正在检测适配器…",
   "detectingInputDevices": "正在检测输入设备…",
   "detectionFailed": "检测失败：{error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "例如 control-center",
   "egPlatform": "例如 Platform",
   "egSamuelAlev": "例如 SamuelAlev",
-  "egSoftwareArchitect": "例如 Software Architect",
   "egTheVerge": "例如 The Verge",
-  "egTokenLimit": "例如 128000",
   "embeddingInstallFailed": "安装失败：{error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "启用通知",
   "enableSandboxing": "启用沙盒",
   "enabled": "已启用",
-  "errorCreatingAgent": "创建智能体时出错：{error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "删除智能体时出错：{error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "错误：{error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "失败",
   "failedToLoad": "加载失败",
-  "failedToLoadAgents": "加载智能体失败：{error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "加载订阅源失败：{error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "文件",
-  "filterAgents": "筛选智能体…",
   "filterFilesHint": "筛选文件…",
   "filterLists": "筛选列表",
   "filterSkillsPlaceholder": "筛选技能…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "邀请",
-  "inviteAgent": "邀请智能体",
   "isolateAgentExecution": "隔离智能体执行。",
   "justNow": "刚刚",
   "keepSandboxing": "保留沙盒",
   "keybindingAddRepository": "添加仓库",
   "keybindingCommandPalette": "命令面板",
   "keybindingFocusSearch": "聚焦搜索",
-  "keybindingNewAgent": "新建智能体",
   "keybindingNewWorkspace": "新建工作区",
   "keybindingNextArticle": "下一篇文章",
   "keybindingNextSpace": "下一个空间",
@@ -2206,9 +2136,7 @@
   "lessLabel": "更少",
   "letsPluginTools": "来接入你的工具吧。",
   "level": "级别",
-  "loadingAgents": "正在加载智能体…",
   "loadingModels": "正在加载模型…",
-  "loadingProviders": "正在加载提供商…",
   "logLevel": "日志级别",
   "logs": "日志",
   "low": "低",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP 服务器",
   "medium": "中",
   "memoryDataHint": "智能体工作时，事实与策略会出现在这里。",
-  "memoryLabel": "记忆",
   "merge": "合并",
   "merged": "已合并",
   "messagePlaceholder": "消息…（@ 提及，/ 命令）",
+  "runSettingsDialogTitle": "模型与推理力度",
+  "runSettingsSearchHint": "搜索模型",
+  "runSettingsUseDefault": "使用工作区默认值",
+  "runSettingsNoDefault": "未设置工作区默认值",
+  "runSettingsNoModels": "没有可用的模型。请在设置中连接提供方。",
+  "runSettingsEffort": "推理力度",
+  "runSettingsEffortSemantics": "{model} 的推理力度",
+  "runSettingsModelRowSemantics": "{model}，{lane}",
+  "runSettingsChoose": "选择模型",
+  "composerProviderSignInChip": "登录提供商",
+  "composerProviderMissingChip": "没有可用模型",
+  "composerProviderNoticeOwner": "此工作区暂时无法运行任何模型。请登录模型提供商，以便与智能体聊天。",
+  "composerProviderNoticeMember": "此工作区暂时无法运行任何模型。请让服务器所有者登录模型提供商，以便你与智能体聊天。",
+  "composerProviderNoticeAction": "打开提供商",
+  "composerProviderSendBlocked": "此工作区无法运行任何模型",
+  "composerModelsUnknownNotice": "无法读取此工作区可运行的模型列表。你仍然可以发送消息。",
+  "composerProviderCheckAgain": "重新检查",
+  "runSettingsModelsUnreadable": "模型提供商暂时无法读取，因此无法列出任何模型。请重试。",
+  "runSettingsLanesUnread": "无法读取 {lanes} 的模型。",
+  "runSettingsChipSemantics": "模型：{model}。更改模型和推理力度",
+  "runSettingsChipSemanticsEffort": "模型：{model}，推理力度：{effort}。更改模型和推理力度",
+  "runSettingsDefaultTooltip": "{label}（工作区默认）",
+  "refusalConversationArchived": "此会话已归档。请取消归档后再重新启动其智能体。",
+  "refusalSpaceArchived": "此空间已归档。请恢复它，以重新启动其智能体。",
+  "runSettingsBecameWorkspaceDefault": "此模型现已成为工作区默认模型。可在 设置 → 工作区 → 模型 中更改。",
+  "childStateHeld": "已挂起",
+  "childStateWaiting": "等待中",
+  "runSettingsMissing": "请先为此对话选择模型",
+  "refusalAgentDepthExceeded": "已达最深层级的子会话不能再启动新的子会话。",
+  "refusalAgentRosterFull": "此会话的子会话数量已达上限，请先关闭一个。",
+  "refusalAgentMessageTooLong": "这条消息太长，无法发送给智能体。",
+  "refusalAgentRateLimited": "同时发给该智能体的消息太多。请稍等片刻再试。",
+  "refusalAgentReplyCycle": "这些智能体已在互相等待。",
+  "refusalAgentBadReply": "该回答与任何待答问题都不匹配。",
+  "refusalAgentQuestionAnswered": "该问题已经有答案了。",
+  "refusalAgentTitleTaken": "此处的其他子会话已使用该标题。",
+  "refusalAgentTitleInvalid": "子会话的标题必须为 1 到 80 个字符，且不能是 parent、all 或 you。",
+  "refusalAgentUnknownTitle": "此处没有使用该标题的子会话。",
+  "refusalAgentChildClosed": "该子会话已关闭，不再接收消息。",
+  "refusalConversationNotChild": "只有子会话可以通过这种方式停止或关闭。",
+  "refusalConversationChildMode": "子会话的模式无法更改。",
+  "refusalConversationChildTarget": "子会话不能在此使用。请选择它所属的会话。",
+  "refusalConversationChildArchive": "子会话会随其所属会话一起归档。请改为关闭它。",
+  "refusalPlanAlreadyDecided": "该计划已被批准、拒绝或替换。",
+  "refusalPipelineRunNotYours": "只有该运行所代表的成员可以更改它。",
+  "refusalPipelineCapInvalid": "新的上限必须高于当前上限和已花费的金额，且不超过{ceiling}。",
+  "refusalPipelineCapChanged": "有人先提高了上限。请查看新上限后重试。",
+  "refusalWorkspaceSettingReserved": "服务器保留此设置，无法在此更改。",
+  "refusalAgentTurnCeiling": "此会话及其子会话发送的消息数已达到单轮允许的上限。请等主会话的下一轮开始后再试。",
+  "refusalAgentBusBusy": "此会话及其子会话正忙。请稍后再试。",
+  "refusalRunSettingsUnavailable": "此工作区已无法运行该模型。请选择其他模型后重试。",
+  "refusalRunSettingsDefaultUnavailable": "工作区默认模型无法在此服务器上运行。请为此会话选择一个模型，或在 设置 → 工作区 → 模型 中更改默认模型。",
+  "refusalModelOverrideInvalid": "服务器无法识别该模型。请从列表中选择一个模型。",
+  "refusalWorkspaceBudgetInvalid": "预算无效。请检查每月上限和警告阈值。",
+  "refusalGoalCheckerUnavailable": "此工作区无法运行该检查器模型。请选择其他检查器。",
+  "refusalConversationChildFork": "子会话不能分叉。请改为分叉其主会话。",
+  "refusalApprovalAuthorityRequired": "只有该智能体所代表的成员或工作区管理员可以回答此请求。",
+  "refusalPersonAnswersEveryTime": "这类操作总是需要确认，规则无法允许它。",
+  "raiseCapAtMaximum": "{cap} 已是运行可设置的最高上限。",
+  "refusalTicketAlreadyStarted": "此工单已通过 AI 启动。",
+  "refusalTicketClosed": "已关闭的工单无法通过 AI 启动。",
+  "refusalTicketSpaceMissing": "此工单没有可用于开始会话的空间。",
   "navConversations": "空间",
   "microphonePermissionDenied": "麦克风权限被拒绝。",
   "minutesAgo": "{count, plural, =1{1 分钟前} other{{count} 分钟前}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "更多",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "名称",
-  "nameAndTitleRequired": "必须填写名称和标题。",
   "nameAndUrlRequired": "必须填写名称和 URL",
   "nameLabel": "名称",
   "nativeSandboxAvailable": "{platform} 上可用原生沙盒。",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "未选择活动工作区或仓库。",
   "noActiveWorkspaceCreate": "无活动工作区",
   "noActiveWorkspaceGithub": "没有包含 GitHub 仓库的活动工作区。",
-  "noAgents": "暂无智能体",
   "noArticlesYet": "暂无文章",
   "noArticlesYetBody": "你订阅源中的文章会出现在这里。",
   "noExecutionLogsYet": "暂无执行日志",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "没有匹配的 Google 字体。",
   "noMemoryData": "暂无记忆数据",
   "noMessagesYet": "暂无消息",
-  "noModelsAdvertised": "此适配器未提供任何模型。",
   "noOpenPullRequests": "没有打开的 pull request",
   "noPolicies": "暂无策略",
   "noReposInWorkspaceYet": "此工作区还没有仓库",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "你收藏的文章会出现在这里。",
   "noSystemFonts": "未检测到系统字体。",
   "noWorkingMemory": "暂无工作记忆笔记。",
-  "noneAllRoles": "无（所有角色）",
   "notAvailable": "不可用",
   "notConfiguredLabel": "未配置。",
   "notFoundLabel": "未找到",
@@ -2552,7 +2537,6 @@
   "openLabel": "打开",
   "openOnGithub": "在 GitHub 上打开",
   "openStatus": "打开",
-  "optionalPersonaDescription": "可选的角色设定描述",
   "otherLabel": "其他",
   "ownerOrganization": "所有者 / 组织",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "已通过",
   "pasteValueHere": "在此粘贴值",
-  "persona": "角色设定",
   "policies": "策略",
   "policiesHint": "智能体提升事实后，策略会出现在这里。",
   "policy": "策略",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "无访问权限",
-  "reportsTo": "汇报对象",
   "reposCount": "仓库（{count}）",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "请求变更",
   "requested": "已请求",
   "requestedChanges": "已请求变更",
-  "requiredRoleOptional": "所需角色（可选）",
   "requirements": "需求",
   "reset": "重置",
   "resolved": "已解决",
@@ -2687,7 +2668,6 @@
   "running": "运行中",
   "runningLabel": "运行中",
   "runs": "运行",
-  "runsLabel": "运行",
   "sandboxBackendNativeLabel": "原生沙盒",
   "sandboxBackendMicrovmLabel": "封闭虚拟机",
   "sandboxBackendNoneLabel": "无隔离",
@@ -2721,7 +2701,6 @@
   "searchGifs": "搜索 GIF",
   "searchGifsHint": "搜索 KLIPY",
   "searchInDiffHint": "在 diff 中搜索…",
-  "searchOrTypeModel": "搜索或输入模型名称…",
   "searchPlaceholder": "搜索…",
   "searching": "正在搜索…",
   "secondsAgo": "{count, plural, =1{1 秒前} other{{count} 秒前}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "选择适配器",
-  "selectAdapterFirst": "请先选择适配器",
-  "selectAgentToReportTo": "选择要汇报的智能体…",
-  "selectAnAgent": "选择智能体",
   "selectConversation": "选择对话",
   "selectLabel": "选择",
-  "selectRunner": "选择运行器",
   "semanticSearch": "语义搜索",
   "send": "发送",
   "sendFirstMessage": "发送第一条消息",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "来源",
+  "skillsGroupWorkspace": "工作区",
+  "skillsGroupRepositories": "仓库",
+  "skillsRepoSkillReadOnly": "此技能随 {repo} 提供，因此只能在那里修改。此工作区中的每次运行都可以使用它。",
   "skillSourcesDisclaimer": "技能从你添加的 GitHub 仓库安装。仓库元数据不可信——杀毒扫描才是真正的安全信号。",
   "skillSourcesEmpty": "暂无技能仓库",
   "skillSourcesEmptyHint": "添加 GitHub 仓库以浏览其中的技能。",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "已隔离",
   "skillPreviewVerdictWarn": "警告",
   "skillQuarantineWarning": "此技能已被扫描器隔离。安装后会在本机运行代码。仅在信任来源并已审阅扫描结果时继续。",
-  "skillDetachedFromAgents": "已隔离并从智能体分离：{agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "未扫描",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "手动",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "连接",
   "onboardingStepWorkspace": "工作区",
   "onboardingStepSandbox": "沙箱",
-  "onboardingStepAdapter": "适配器",
   "onboardingStepVoice": "语音",
   "stop": "停止",
   "stopped": "已停止",
-  "strictIdentityCheck": "严格身份校验",
   "success": "成功",
   "successLabel": "成功",
   "suggestion": "建议",
@@ -2965,7 +2932,6 @@
   "systemDefault": "系统默认",
   "systemFonts": "系统字体",
   "systemPrompt": "系统提示词",
-  "systemPromptLabel": "系统提示词",
   "talkToControlCenter": "与 Control Center 对话。",
   "taskMentionSection": "任务",
   "testLabel": "测试",
@@ -2994,7 +2960,6 @@
   "unavailable": "不可用",
   "unifiedDiff": "统一 diff",
   "unknownAuthor": "未知",
-  "unnamedAgent": "未命名智能体",
   "updateLabel": "更新",
   "updateToken": "更新令牌",
   "updatedDaysAgo": "{count} 天前更新",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "例如：冲刺评审",
   "meetingTemplateInstructionsLabel": "说明",
   "meetingTemplateInstructionsHint": "AI 应如何组织并突出这些笔记？",
+  "agentAssistant": "助手",
   "workingMemory": "工作记忆",
   "workspaceName": "工作区名称",
   "workspaceScopedSkills": "附加到智能体的工作区范围技能文件。",
   "workspaces": "工作区",
-  "writePrivateNotes": "写下私人笔记、观察、计划……",
+  "conversationWorkingMemoryHint": "此对话的各次运行在轮次之间保存的笔记、观察和计划…",
   "writeSkillContent": "在此编写技能内容（Markdown）…",
   "yearsAgo": "{count, plural, =1{1 年前} other{{count} 年前}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "留空表示不限制。超出的运行会排队，有空位后再启动。",
   "pipelineRunSettingsMaxParallelHint": "不限制",
   "pipelineRunSettingsMaxParallelInvalid": "请输入大于等于 1 的整数，或留空表示不限制。",
+  "pipelineRunSettingsCostCap": "每次运行的费用上限",
+  "pipelineRunSettingsCostCapHint": "无上限",
+  "pipelineRunSettingsCostCapHelp": "以美元计。运行达到上限后会被挂起，直到有人提高上限。留空表示无上限。",
+  "pipelineRunSettingsCostCapInvalid": "请输入大于零且不超过{ceiling}的金额，或留空。",
   "pipelineRunSettingsInputsTitle": "输入",
   "pipelineRunSettingsAddInput": "添加输入",
   "pipelineRunSettingsNoInputs": "暂无输入。",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "团队",
-  "teamsAddTeam": "添加团队",
-  "teamsLoadError": "无法加载团队",
-  "teamsEmptyTitle": "暂无团队",
-  "teamsEmptyDescription": "将智能体编入团队，分配给团队的工作会先交给负责人，再由其分派。",
-  "teamCreateTitle": "新建团队",
-  "teamEditTitle": "编辑团队",
-  "teamNameLabel": "团队名称",
-  "teamNameHint": "例如 Frontend",
-  "teamDescriptionLabel": "描述",
-  "teamDescriptionHint": "该团队负责的事项",
-  "teamLeaderLabel": "负责人",
-  "teamLeaderHelp": "接收分配给团队的工作，并分派给最合适成员的协调者。",
-  "teamNoLeader": "无负责人",
-  "teamInstructionsLabel": "运作说明",
-  "teamInstructionsHelp": "会追加到负责人简报中 — 团队约定、升级规则、语气。",
-  "teamInstructionsHint": "可选",
-  "teamSaved": "团队已保存",
-  "teamMembersError": "无法加载成员",
-  "teamMemberCount": "{count, plural, =0{暂无成员} =1{1 名成员} other{{count} 名成员}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "添加成员",
-  "teamAddMemberTitle": "添加成员",
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "所有智能体都已在此团队中。",
-  "teamRemoveMember": "从团队中移除",
-  "teamLeaderBadge": "负责人",
-  "teamUnknownAgent": "未知智能体",
-  "teamMembersEmpty": "暂无成员",
-  "teamMembersEmptyDescription": "添加智能体，以便负责人可以委派任务。",
-  "teamSelectPrompt": "选择团队",
-  "teamSelectPromptDescription": "从列表中选择团队，或新建一个。",
-  "teamDeleteTitle": "删除团队？",
-  "teamDeleteBody": "{name} 将被删除。其中的智能体不受影响。",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "已有负责人",
   "pipelinesNav": "流水线",
   "pipelinesTitle": "流水线",
-  "pipelinesSubtitle": "用于编排智能体流水线的拖放编辑器。",
+  "pipelinesSubtitle": "用于串联智能体运行、检查与审批的流水线拖放编辑器。",
   "pipelinesNew": "新建流水线",
   "pipelinesEmpty": "暂无流水线。创建一个以开始使用。",
   "pipelineBuiltInBadge": "内置",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "触发器",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "添加触发器",
-  "pipelineOnEvent": "按事件",
   "nodeConfigTitle": "节点配置",
   "nodeConfigLabel": "标签",
   "nodeConfigRoomFromNode": "由 {node} 打开",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "被调用流水线的起始值。输入一个值，或使用双花括号占位符从本次运行传入一个值。仅有占位符时会原样传递值，因此列表仍是列表。这些值优先于同名的输入键。",
   "nodeConfigCallInputName": "输入名称",
   "nodeConfigCallInputValue": "值",
-  "nodeSectionTask": "智能体与提示",
+  "pipelineNodeSectionPrompt": "提示词",
+  "pipelineAgentsSection": "智能体",
+  "pipelineAgentsNoneLinked": "尚未关联智能体节点。从智能体节点的端口拖到此节点的底边即可关联。",
+  "pipelineAgentsResolved": "运行配置：{model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "工作区默认模型",
+  "pipelineAgentModelUnsetDefault": "工作区默认模型",
+  "pipelineAgentModelUnsetLinked": "关联智能体的模型",
+  "pipelineAgentSkillsAllShort": "所有技能",
+  "pipelineAgentSkillsSome": "{count, plural, =0{无技能} =1{1 项技能} other{{count} 项技能}}",
+  "pipelineAgentDefineHere": "在此定义",
+  "pipelineAgentDefineHereHelp": "叠加在关联的智能体节点之上：其提示词排在它们之后，其模型优先，其技能会追加到它们的技能中。",
+  "pipelineAgentsNotAnAgent": "不是此流水线的智能体节点",
+  "pipelineAgentsMoveUp": "上移",
+  "pipelineAgentsMoveDown": "下移",
+  "pipelineAgentsOpen": "显示节点",
+  "pipelineAgentsUnlink": "取消关联",
+  "pipelineAgentNodeTitle": "智能体",
+  "pipelineAgentEyebrow": "智能体",
+  "pipelineAgentDragToLink": "拖到节点上以关联此智能体",
+  "pipelineAgentTileSemantics": "智能体节点 {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "关联到",
+  "pipelineAgentUsedByNone": "尚无节点运行此智能体。",
+  "pipelineAgentName": "名称",
+  "pipelineAgentNameHint": "审阅者",
+  "pipelineAgentPrompt": "说明",
+  "pipelineAgentPromptHelp": "此智能体是谁，以及它如何工作。它会排在运行它的每个节点的提示词之前。",
+  "pipelineAgentPromptHint": "你负责审查拉取请求的正确性和安全性。",
+  "pipelineAgentModel": "模型",
+  "pipelineAgentSkills": "技能",
+  "pipelineAgentSkillsAll": "提供所有技能",
+  "pipelineAgentSkillsAllHelp": "包括之后添加的技能。",
+  "pipelineAgentSkillsSearch": "搜索技能",
+  "pipelineAgentSkillsCount": "{total, plural, =1{已选 {selected} 个（共 1 个）} other{已选 {selected} 个（共 {total} 个）}}",
+  "pipelineAgentSkillsSelectAll": "全选",
+  "pipelineAgentSkillsSelectNone": "全不选",
+  "pipelineAgentSkillsWorkspaceGroup": "工作区",
+  "pipelineAgentSkillsWorkspaceEmpty": "尚未安装工作区技能。",
+  "pipelineAgentSkillsMissingGroup": "不再可用",
+  "pipelineIssueAgentMissing": "此节点运行智能体，但未指定。请关联一个智能体节点，或在此定义。",
+  "pipelineIssueAgentRefInvalid": "关联的是“{name}”，它不是此流水线的智能体节点。",
+  "pipelineIssueAgentNodeEmpty": "此智能体节点未定义任何内容。请为它填写说明、模型或技能。",
+  "pipelineIssueAgentNodeUnlinked": "没有节点运行此智能体。请将其关联到运行智能体的节点，或将其删除。",
+  "pipelineIssueAgentLinkMisplaced": "此节点不运行智能体，因此无法关联或定义智能体。",
+  "pipelineIssueAgentNodeWired": "智能体节点从不在流程中运行。请将其关联到节点的智能体输入，而不是直接连线。",
+  "pipelineIssueAgentSkillInvalid": "“{ref}”不是有效的技能引用。",
+  "pipelineIssueAgentModelIncomplete": "请同时选择模型及其提供方。",
+  "pipelineIssueError": "错误",
+  "pipelineIssueWarning": "警告",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 个节点需要修复} other{{count} 个节点需要修复}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 个节点需要检查} other{{count} 个节点需要检查}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref}（不可用）",
+  "modelFieldLabel": "模型",
   "nodeSectionGoal": "预算与约定",
   "nodeSectionData": "输入与输出",
   "nodeSectionFlow": "运行时机",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "启动条件",
   "nodeConfigStartWhenAny": "任一上游步骤完成时",
   "nodeConfigStartWhenAll": "所有上游步骤均已完成时",
-  "nodeConfigAgent": "智能体",
-  "nodeConfigAgentHint": "选择智能体…",
   "nodeConfigInputKeys": "输入键（逗号分隔）",
   "nodeConfigInputKeysHelp": "此节点消费的状态键。用于在提示词中替换占位符。",
   "nodeConfigRepos": "要克隆的仓库",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "仓库",
   "pipelineRunNoRepos": "此工作区尚无仓库。",
   "ticketingProvider": "工单服务商",
-  "connectGitHubAndTicketing": "连接代码托管平台，以便 Control Center 读取你的 pull request、议题和审查。也可选连接工单服务商。凭据保存在你的服务器上，不会保存在本机。",
+  "connectGitHubAndTicketing": "连接代码托管平台，以便 Control Center 读取你的 pull request、议题和审查。凭据保存在你的服务器上，不会保存在本机。",
   "triggerEventTicketAssigned": "工单已分配",
   "triggerEventTicketCreated": "工单已创建",
   "triggerEventTicketStatusChanged": "工单状态已更改",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "工单成功完成。",
   "triggerTicketFailedHelp": "智能体运行失败，工单被标记为失败。",
   "triggerTicketCancelledHelp": "工单被取消，不会继续。",
-  "triggerBudgetCrossedHelp": "工作区或智能体的支出上限被突破。",
+  "triggerBudgetCrossedHelp": "工作区的支出上限被突破。",
   "triggerTicketAssignedHelp": "工单被分配给人员、智能体或团队。",
   "triggerMeetingRecordingStoppedHelp": "会议录音结束。",
   "triggerSkillUpdatedHelp": "技能被安装或更新。",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "分配给…",
-  "sectionMembers": "成员",
-  "sectionAgents": "智能体",
   "notificationsTitle": "通知",
   "notificationsTooltip": "通知",
   "notificationsEmpty": "暂无新通知",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "标为未读",
   "notificationsEntryActions": "通知操作",
   "markAllRead": "全部标为已读",
-  "teamsNav": "团队",
   "noWorkspace": "无工作区",
   "selectWorkspace": "选择工作区",
   "navMemory": "记忆",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "正在加载检查…",
   "noChecksYet": "尚未运行检查",
   "noChangesToReview": "没有要审查的更改",
-  "checksFailingCount": "{count} 项失败",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "显示更多",
   "showLess": "收起",
   "backToPullRequests": "返回 pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "重命名工作区并更改其标识 — 在左侧选择一项进行编辑。",
-  "workspaceCount": "{count, plural, =0{暂无工作区} =1{1 个工作区} other{{count} 个工作区}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{暂无仓库} =1{1 个仓库} other{{repos} 个仓库}} · {agents, plural, =0{0 个智能体} =1{1 个智能体} other{{agents} 个智能体}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{无仓库} =1{1 个仓库} other{{repos} 个仓库}} · {members, plural, =1{1 名成员} other{{members} 名成员}}",
+  "workspaceFactMembers": "成员",
   "identity": "身份",
   "uploadImage": "上传图片",
   "failedToSaveLogo": "未能保存徽标图片。请确认应用可以读取所选文件。",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "按住停止录制",
   "meetingToolbarSemanticLabel": "会议录制工具栏",
   "orchestrate": "编排",
-  "orchestrationUnavailable": "编排不可用",
-  "orchestrationApprove": "批准计划",
-  "orchestrationReject": "拒绝",
-  "orchestrationCancel": "取消编排",
-  "orchestrationRolesSummary": "{count} 个角色 — {hires} 名新聘",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} 个子工单",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "预估费用：${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} 个子工单已完成",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "已提议",
-  "orchestrationStatusApproved": "已批准",
-  "orchestrationStatusExecuting": "执行中",
-  "orchestrationStatusSynthesizing": "汇总中",
-  "orchestrationStatusCompleted": "已完成",
-  "orchestrationStatusFailed": "失败",
-  "orchestrationStatusCancelled": "已取消",
   "messageFailed": "运行失败",
   "turnLimitReached": "已达轮次上限 — 回复以继续",
   "retried": "已重试",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "静默超时（分钟）",
-  "silenceTimeoutHint": "例如 15 — 超过此时长无输出则终止运行",
   "transcriptThinking": "思考中…",
   "transcriptThoughtFor": "思考了 {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "智能体",
   "generalSectionTerminals": "终端",
   "generalTodosEmpty": "暂无待办",
-  "generalAgentsEmpty": "没有正在运行的智能体",
+  "agentsPanelStopChild": "停止{title}",
+  "agentMessageKindQuestion": "问题",
+  "agentMessageKindAnswer": "回答",
+  "agentMessageKindProgress": "进度",
+  "agentMessageKindReport": "报告",
+  "agentMessageRowSemantics": "从 {from} 发送给 {to} 的消息",
+  "agentMessageOpenConversation": "打开{title}",
   "generalTerminalsEmpty": "没有打开的终端",
   "generalSectionBrowsers": "浏览器",
   "generalSectionComputers": "计算机",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "这很有帮助",
   "feedbackNotHelpful": "这没有帮助",
-  "modeChat": "聊天",
+  "modeAgent": "智能体",
   "modePlan": "规划",
   "modeReview": "审查",
   "modeOrchestrate": "编排",
+  "modeAgentDescription": "直接处理任务本身：读取文件、编辑文件并运行命令。",
+  "modePlanDescription": "阅读并提出计划供你批准。在你批准之前不做任何更改。",
+  "modeReviewDescription": "审查工作并报告发现的问题。不做任何更改。",
+  "modeOrchestrateDescription": "将工作委派给子会话并监督它们。它自己不能编辑文件或运行命令。",
   "editorTheme": "编辑器主题",
   "editorThemeDescription": "导入 VS Code 颜色主题，使内嵌差异视图和编辑器与你的 IDE 一致。",
   "editorThemePasteHint": "粘贴 VS Code 颜色主题 JSON 文件的内容",
@@ -5105,7 +4995,6 @@
   "linkCopied": "链接已复制",
   "agentResponding": "智能体正在回复",
   "agentFinished": "智能体已完成",
-  "harnessConnectProviderForModels": "连接提供商以查看模型。",
   "providerSignOut": "退出登录",
   "providerWaitingForDeviceCode": "等待你在浏览器中确认代码…",
   "providerDeviceCodeHint": "请确认此代码与浏览器中显示的一致，然后批准。",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "提供商",
-  "selectProviderToLogin": "选择要登录的提供商",
   "providerLoginFailed": "登录失败：{error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "计划",
-  "plansSubtitle": "进行中的计划、计划文档与剧本",
-  "plansActiveSection": "进行中的计划",
-  "plansDocumentsSection": "计划文档",
-  "plansPlaybooksSection": "剧本",
-  "plansNoActive": "暂无进行中的计划。",
-  "plansNoDocuments": "暂无计划文档。",
-  "plansNoPlaybooks": "暂无剧本。",
-  "planNotFound": "未找到计划。",
-  "planOpenInStudio": "打开",
-  "planNodeTitle": "标题",
-  "planNodeDescription": "描述",
-  "planNodeDescriptionHint": "此步骤应做什么…",
-  "planNodeApplyDescription": "应用",
-  "planNodeRole": "角色",
-  "planNodeDependencies": "依赖于",
-  "planNodeDependenciesHint": "添加依赖",
-  "planNodeDependencyCount": "{count, plural, =1{1 个依赖} other{{count} 个依赖}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "无依赖，计划一开始即会运行",
-  "planNodeOutputSchema": "输出结构（JSON）",
-  "planNodeEstimate": "预估",
-  "planNodeProvenance": "来源",
-  "planNodeAlreadyExecuted": "已执行——在此编辑会使计划从此处分叉。",
-  "planNewNodeTitle": "新建步骤",
-  "planEstimateNoHistory": "暂无历史记录",
-  "planEstimateBlastUnknown": "影响范围：未知",
-  "planEstimatePartial": "部分",
-  "planEstimateAction": "预估",
-  "planEstimateDuration": "时长 {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "影响范围：{files} 个文件、{symbols} 个符号",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "批准计划",
-  "planApproveSelectedNodes": "批准所选",
   "planReject": "拒绝",
-  "planCancel": "取消运行",
-  "planContinueNode": "继续节点",
-  "planTotalNotEstimated": "尚未预估",
-  "planBudgetExceeded": "已超预算",
-  "planBudgetCeiling": "预算 ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "版本",
-  "planNoRevisions": "暂无修订。",
-  "planDiffIdentical": "无变化。",
-  "planDiffGoalChanged": "目标已变更",
-  "planDiffBudgetChanged": "预算已变更",
-  "planDiffHeader": "从 v{fromRev} 到 v{toRev} 的变化",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "已添加 {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "已移除 {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "已更改 {node}：{fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "已添加边：{edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "已移除边：{edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "已添加角色：{role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "已移除角色：{role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "已重新分配角色：{role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "计划已重新规划：你批准的是 v{approved}，现在是 v{current}。请先查看差异再让它继续。",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "实际费用：${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "运行",
-  "planPlaybookDelete": "删除剧本",
-  "planPlaybookProposed": "已提出计划——请在 Plan Studio 中批准。",
-  "planPlaybookAnchorTicket": "锚定工单",
-  "planPlaybookPickTicket": "选择一个工单…",
-  "planPlaybookProposeRun": "提出计划",
-  "planPlaybookRepoHint": "仓库 id",
-  "planPlaybookAgentHint": "智能体 id",
-  "planPlaybookRunTitle": "运行 {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} 个参数",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "最近",
   "cheatSheetTitle": "键盘快捷键",
   "cheatSheetGlobal": "全局",
   "cheatSheetThisScreen": "当前屏幕",
   "cheatSheetReservedInBrowser": "浏览器保留",
   "keybindingCheatSheet": "键盘快捷键",
-  "runPlaybookLabel": "运行剧本",
-  "playbooksLabel": "剧本",
   "keybindingUndo": "撤销",
   "keybindingRedo": "重做",
   "undone": "已撤销",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "批准并运行",
-  "planStatusDraft": "草稿",
   "planStatusProposed": "已提出",
   "planStatusApproved": "计划已批准",
   "planStatusRejected": "计划已拒绝",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "打开计划",
+  "planTabTitle": "计划",
+  "planRefineTitle": "优化计划",
+  "planRefineHint": "需要改什么？",
+  "planRejectTitle": "拒绝计划",
+  "planRejectReasonHint": "为什么？（可选）",
+  "planStepsHeading": "步骤",
+  "planClarificationsHeading": "待澄清事项",
+  "planDependsOn": "依赖{steps}",
   "modeDegraded": "已降级",
   "modeDegradedTooltip": "{adapter} 上的 {mode} 模式仅依赖沙箱；智能体自带的文件工具不会被拦截。",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "复制",
   "artifactCopied": "已复制制品",
   "artifactsTabLabel": "制品",
+  "ideTabMemory": "记忆",
+  "spaceMemoryEmptyTitle": "此空间还没有记忆",
+  "spaceMemoryEmptyBody": "此空间中的每次运行在开始前都会读取其记忆。请记下决定、约定和各类内容的位置，并附上重要的工单和文档。",
+  "spaceMemoryEmptyReadOnly": "此空间中的每次运行在开始前都会读取其记忆。目前还没有人写入。",
+  "spaceMemoryWrite": "编写记忆",
+  "spaceMemoryEdit": "编辑",
+  "spaceMemoryEditorHint": "决定、约定、各类内容的位置、未决问题…",
+  "spaceMemoryUpdatedBy": "由 {name} 更新于 {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} / 1 个字符} other{{count} / {limit} 个字符}}",
+  "spaceMemoryTooLong": "{over, plural, =1{超出上限 1 个字符。请保持记忆简短，较长的内容请附加文档。} other{超出上限 {over} 个字符。请保持记忆简短，较长的内容请附加文档。}}",
+  "spaceMemoryReadOnly": "你可以阅读此记忆，但无法修改。",
+  "spaceMemoryConflictTitle": "你编辑时记忆已被更改",
+  "spaceMemoryConflictBody": "请比较已保存的版本与你的草稿，然后载入已保存的版本，或用你的草稿覆盖它。",
+  "spaceMemoryConflictLatest": "已保存的版本",
+  "spaceMemoryConflictDraft": "你的草稿",
+  "spaceMemoryConflictReload": "载入已保存的版本",
+  "spaceMemoryConflictOverwrite": "用我的草稿覆盖",
+  "spaceMemoryAttachmentsTitle": "已附加",
+  "spaceMemoryAttachmentsCount": "{count} / {limit}",
+  "spaceMemoryAttachmentsEmpty": "附加每次运行在此空间中都应了解的工单和文档。",
+  "spaceMemoryAttach": "附加",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{记忆最多只能附加 1 项。请先移除该项，再附加其他内容。} other{记忆最多只能附加 {limit} 项。请先移除一项，再附加其他内容。}}",
+  "spaceMemoryAttachmentNotReadable": "你无权查看",
+  "spaceMemoryAttachmentMissing": "已删除或在回收站中",
+  "spaceMemoryKindTicket": "工单",
+  "spaceMemoryKindDocument": "文档",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "附加到空间记忆",
+  "spaceMemoryPickerSearch": "搜索工单和文档",
+  "spaceMemoryPickerTickets": "工单",
+  "spaceMemoryPickerDocuments": "文档",
+  "spaceMemoryPickerNoMatches": "没有匹配项",
+  "spaceMemoryPickerAttached": "已附加",
+  "spaceMemoryRefusalConflict": "记忆在你打开后已被更改。请载入已保存的版本后再试。",
+  "spaceMemoryRefusalTooLong": "记忆太长。请保持简短，较长的内容请附加文档。",
+  "spaceMemoryRefusalAttachmentsFull": "记忆已达到附加数量上限。请先移除一项。",
   "artifactsEmptyTitle": "暂无制品",
   "artifactsEmptyBody": "当智能体在此发布表格、图表或示意图时，它会显示在此列表中。",
   "artifactRevisionPickerLabel": "修订",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "过去 30 天",
   "obsRangeAll": "全部时间",
   "obsAddFilter": "添加筛选",
-  "obsFilterAgent": "智能体",
   "obsFilterModel": "模型",
   "obsFilterStatus": "状态",
   "obsFilterRole": "角色",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "运行",
   "obsLegendErrors": "错误",
   "obsAgentsTitle": "智能体",
-  "obsShowAllAgents": "显示全部 {count} 个智能体",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "显示较少",
+  "obsShowFewerConversations": "显示更少",
+  "obsConversationsTitle": "对话",
+  "obsShowAllConversations": "{count, plural, =1{显示 1 个对话} other{显示全部 {count} 个对话}}",
+  "obsColConversation": "对话",
+  "obsFilterConversation": "对话",
   "obsRunsTitle": "运行",
   "obsNoRunsInRange": "该范围内没有运行",
   "obsColTime": "时间",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "运行中",
   "obsStatusCompleted": "已完成",
   "obsStatusError": "错误",
-  "obsRosterLoadError": "无法加载智能体名册。",
   "obsRosterEmpty": "暂无智能体",
   "obsRosterEmptyDescription": "派发一个智能体，它会实时出现在这里——状态、当前工具、token、成本。",
   "obsKillAgent": "终止智能体",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "此工作区的支出分布，按智能体角色划分",
   "obsRoleMain": "主智能体",
   "obsRoleSubagents": "子智能体",
-  "obsRoleAdvisor": "顾问",
-  "obsRoleCaption": "主智能体：{main} · 子智能体：{sub} · 顾问：{advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "主运行：{main} · 子智能体：{sub}",
   "obsTotal": "总计",
   "obsTokenModelTitle": "Token 构成（5 个维度）",
   "obsTokenModelSubtitle": "此工作区消耗的所有 token，按维度划分",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "空闲",
-  "obsAgentStatusParked": "已停驻",
-  "obsAgentStatusAborted": "已中止",
   "obsAgentKindSub": "子",
   "noChecksOnCommit": "此提交没有运行任何检查。",
   "checksSummaryRunning": "{count, plural, =1{运行中——1 个作业} other{运行中——{count} 个作业}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "以其他级别审阅",
   "reviewFindingResolve": "已修复",
   "reviewFindingResolveHint": "将此发现项标记为已修复。它将不再计入审查。",
+  "reviewConfirmerLabel": "审阅者 {number}",
   "reviewFindingDismiss": "驳回",
   "reviewFindingDismissHint": "不是实际问题。审阅者将不再在以后的 PR 上标记此模式。",
   "reviewFindingReopen": "重新打开",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "给 AI 智能体的提示词",
   "reviewCopyAiPrompt": "复制提示词",
   "settingsWorkspaceAdminOnly": "只有工作区管理员才能更改这些设置。",
+  "settingsModelsTitle": "模型",
+  "settingsModelsDescription": "未指定模型时运行所用的模型和推理力度，以及短任务所用的模型。",
+  "settingsModelsDefaultTitle": "默认模型",
+  "settingsModelsDefaultDescription": "未指定模型的对话、流水线节点和定时任务都会使用此模型。对话可随时更改。",
+  "settingsModelsDefaultUnset": "未设置",
+  "settingsModelsDefaultMissing": "未设置默认值时，未指定模型的运行会被拒绝，直到有人选择一个模型。",
+  "settingsModelsSmallTaskTitle": "短任务模型",
+  "settingsModelsSmallTaskDescription": "标题、摘要和其他短任务使用此模型。“自动”会从默认模型的提供方中选择一个快速模型。",
+  "settingsModelsSmallTaskAutomatic": "自动",
+  "workspaceBudgetTitle": "每月预算",
+  "workspaceBudgetDescription": "此工作区的运行在一个自然月内最多可花费的金额，按 UTC 计算。",
+  "workspaceBudgetSpentOf": "本月已花费 {spent}，上限 {limit}（{percent}%）",
+  "workspaceBudgetSpentNoLimit": "本月已花费 {spent}。未设置上限。",
+  "workspaceBudgetLimitLabel": "每月上限",
+  "workspaceBudgetLimitInvalid": "请输入大于零且不超过{max}的金额。",
+  "workspaceBudgetSave": "保存上限",
+  "workspaceBudgetRemove": "移除上限",
+  "workspaceBudgetHardStopTitle": "达到上限时暂停无人值守的运行",
+  "workspaceBudgetHardStopDescription": "当本月花费达到上限时，无需有人输入即会启动的运行（定时任务、目标、拉取请求回复、子会话的报告）将最多等待 7 天，等待更高上限或下个月；智能体也无法启动子会话。已在进行的运行会继续完成，而有人发送的消息仍会启动运行。关闭时，达到上限只会记录警告。",
+  "workspaceBudgetBlockedTitle": "已达到每月上限",
+  "workspaceBudgetBlockedBody": "无人触发的运行正在等待，智能体也无法启动子会话。提高或取消上限即可让它们继续，或等待下个月。",
   "chatMyAccountsTitle": "已关联的聊天账户",
   "settingsServerSso": "单点登录",
   "settingsServerSsoDescription": "SAML 与 OpenID Connect 登录及用户预配",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "音频",
   "settingsAudioDescription": "麦克风、听写、会议检测与声景输出。",
   "audioDevicesSection": "音频设备",
+  "inputProfileSection": "输入配置",
+  "inputProfileVoiceIsolation": "语音隔离",
+  "inputProfileVoiceIsolationHint": "突出你的声音。在听写和会议转写前，会降低你周围的音乐、视频和其他声音。",
+  "inputProfileStudio": "录音棚",
+  "inputProfileStudioHint": "麦克风原始收音，不做任何处理。适用于安静的房间，或麦克风本身已能清理声音的情况。",
+  "inputProfileCustom": "自定义",
+  "inputProfileCustomHint": "自行选择处理方式。",
+  "inputProfileEchoCancellation": "回声消除",
+  "inputProfileEchoCancellationHint": "从麦克风中去除本电脑正在播放的声音，避免视频或通话内容被记录为你的话。",
+  "inputProfileNoiseSuppression": "噪声抑制",
+  "inputProfileNoiseSuppressionHint": "在转写前降低非语音的声音。",
   "voiceInputBehaviorSection": "听写与会议",
   "audioOutputDeviceTitle": "输出设备",
   "audioOutputDefaultHint": "所有应用声音通过系统默认输出播放。",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "选择智能体",
   "newConversation": "新对话",
   "untitledConversation": "未命名对话",
   "conversationTitleOptionalHint": "可选——留空则由标题模型自动命名",
   "contentSynthesizerUnavailable": "Content synthesizer 智能体不存在，或没有可用的运行器",
-  "conversationNeedsAgent": "使用 @ 提及一个智能体以开始此对话",
   "conversationTitleGenerate": "生成",
   "conversationTitleNoMessages": "请先发送一条消息，标题将据此生成。",
   "conversationTitleGenerateFailed": "无法生成标题，请重试。",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "工具定义",
   "contextSegmentMcpTools": "MCP 与动态工具",
   "contextSegmentDeferredTools": "按需加载的工具",
-  "contextSegmentSubagents": "子智能体定义",
+  "contextSegmentSubagents": "子会话",
   "contextSegmentMemory": "记忆",
   "contextSegmentConversation": "对话",
   "contextSegmentRunner": "运行器提示词、工具与本轮工作",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "上移",
   "accountPoolMoveDown": "下移",
   "accountPoolUsingAll": "尚未单独附加——将按此顺序使用所有账户。",
-  "accountPoolInheriting": "继承工作区的账户。",
-  "accountPoolResetToWorkspace": "重置为工作区的账户",
   "accountPoolCoolingOff": "配额耗尽，直到 {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "已登录账户",
-  "agentAccountsTab": "账户",
-  "agentClaudeAccountsNoticeTitle": "多个 Claude Code 账户",
-  "agentClaudeAccountsNoticeBody": "此运行器会以此主机上 {count} 个 Claude Code 账户之一登录。请在“账户”标签页中选择其一，或在它们之间轮换。",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "此智能体的运行使用哪些账户。每个区块初始继承工作区的选择。",
-  "agentAccountsNothingToRotate": "没有可轮换的内容——请先连接第二个账户或密钥。",
   "failedToPostReply": "无法发布回复：{error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "编辑仓库",
   "editSpaceReposTitle": "空间仓库",
   "editSpaceReposWarning": "添加仓库会将其检出到此空间；移除仓库会删除其文件夹。",
-  "agentSectionIdentity": "身份",
-  "agentSectionRuntime": "运行时",
-  "agentSectionGuardrails": "护栏",
-  "orgChartReportCount": "{count, plural, =1{1 名下属} other{{count} 名下属}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "筛选团队…",
-  "teamsSummaryWithLeader": "有负责人",
-  "teamCountLabel": "{count, plural, =0{没有团队} =1{1 个团队} other{{count} 个团队}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "删除 {name} 会移除其档案、技能关联和运行历史。此操作无法撤销。",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "重置为默认",
-  "newAgent": "新建智能体",
   "newSkill": "新建技能",
   "newItemAction": "新建",
   "zoomIn": "放大",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "无法写入导出文件",
-  "contextCommandNoAgent": "此对话中没有智能体，因此没有可打开的上下文窗口",
-  "contextCommandNoSuchAgent": "此对话中没有名为“{name}”的智能体。可尝试：{names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "对话记录已复制到剪贴板",
   "messageQueueHint": "继续输入即可排队后续修改",
   "steerNow": "引导",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "请在此智能体或工作区的账号设置中关联其他账号，或清空列表以使用默认账号。运行会自动继续。",
   "accountPoolAllRemoved": "此列表中的所有账号都已从服务器移除。请关联其他账号，或清空列表。",
   "accountPoolClear": "清空列表",
-  "selectModel": "选择模型",
-  "allModels": "所有模型",
   "noModelsMatchSearch": "没有与搜索匹配的模型",
-  "useCustomModelId": "使用“{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "免费",
-  "modelOutputTokens": "输出 {tokens}",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "每 100 万 token 输入 {input} / 输出 {output}",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "推理力度：{levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "支持推理力度",
   "profileTeamMembers": "成员：{count}",
   "noPrsByTeamInWorkspace": "此工作区中没有 {team} 的拉取请求",
   "profilePrStateFilterLabel": "按状态筛选拉取请求",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "登录完成后，此对话框会自动关闭。",
   "claudeSignInClosesItselfAll": "所有账户登录完成后，此对话框会自动关闭。",
   "transcriptClaudeSignInExpiredTitle": "Claude Code 登录已过期",
-  "transcriptClaudeSignInExpiredBody": "运行已停止，因为其账户无法再通过身份验证。请重新登录，然后重试此轮。",
+  "transcriptClaudeSignInExpiredBody": "运行已停止，因为未登录 Claude Code 账户，或其登录已失效。请在 设置 → 服务器 → 模型提供商 中登录，然后重试此轮。",
   "transcriptSignInExpiredTitle": "提供方登录已过期",
-  "transcriptSignInExpiredBody": "运行已停止，因为其提供方凭据已失效。请在 设置 → 提供方 中重新连接，然后重试此轮。",
+  "transcriptSignInExpiredBody": "运行已停止，因为其提供商凭据已失效。请在 设置 → 服务器 → 模型提供商 中重新连接，然后重试此轮。",
   "helpMenuLabel": "帮助",
   "helpWhatsNew": "新功能",
   "helpReportProblem": "报告问题",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "密钥已轮换。所有通过 Connect 登录的人都需要重新登录。",
   "connectCliLabel": "在终端中",
   "onboardingStepSignIn": "登录",
+  "onboardingStepTickets": "工单",
+  "onboardingTicketsTitle": "你的工单存放在哪里？",
+  "onboardingTicketsSubtitle": "将工单保存在 Control Center 中，或处理团队已在 Linear 中的工单。使用 Linear 时请登录，以便你在其中的操作以你本人身份完成。你可以稍后在 设置 → 工作区 → 集成 中更改此项。",
   "onboardingConnectTitle": "选择人们的登录方式",
   "onboardingConnectSubtitle": "Control Center 通过在各提供商处注册的应用与 GitHub、Google 日历、Linear、Slack 和 GIF 搜索协作。请选择此服务器使用谁的应用。你可以稍后在“设置 → 服务器 → 单点登录”中更改。",
   "onboardingConnectOwnNext": "现在为此服务器创建一个 GitHub 应用，或稍后在“设置 → 服务器 → 单点登录”中添加你的应用。",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "你",
   "onboardingYouTitle": "选择你的用户名",
   "onboardingYouSubtitle": "用户名是他人提及你的方式，也是你工作的标签。之后你可以在 设置 → 你 → 个人资料 中更改它和你的显示名称。",
+  "onboardingWorkspaceSubtitle": "为你的第一个工作区取个名字：可以是一个项目、一个团队或一项举措。你现在可以添加徽标，之后再在 设置 → 工作区 → 仓库 中关联仓库。",
+  "onboardingSandboxSubtitle": "智能体在沙箱中运行，因此无法触及你电脑的其余部分。你可以现在跳过，之后在 设置 → 服务器 → 沙箱 中开启。",
+  "onboardingVoiceSubtitle": "选择一个语音模型并安装，即可将消息听写到输入框中。推荐的模型 Parakeet TDT v3 速度快且支持多种语言，并运行在你的服务器上。你可以现在跳过，之后在 设置 → 服务器 → 语音与会议模型 中开启。",
   "signInErrorAccountAlreadyBound": "此 {provider} 账户已经连接到此服务器上的另一位用户。请使用其他 {provider} 账户登录。",
   "forgeTokenExpiresOn": "令牌将于 {date} 过期",
   "forgeTokenExpiredOn": "令牌已于 {date} 过期。请粘贴新令牌以继续使用。",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "请输入 http 或 https URL，且不能包含用户名、密码或 #fragment。",
   "mcpServerEnvLabel": "环境变量",
   "mcpServerHeadersLabel": "请求头",
+  "mcpServerOauthClientTitle": "OAuth 客户端",
+  "mcpServerOauthClientDescription": "仅适用于只允许预先注册的客户端登录的服务器。留空时，Control Center 会自行注册。",
+  "mcpServerOauthClientSecretStored": "已存储密钥。输入新密钥即可替换。",
+  "mcpServerOauthClientInvalid": "请输入不含空格的客户端 ID。客户端密钥需要同时提供客户端 ID。",
+  "mcpServerRegistrationRefused": "此服务器只允许预先注册的客户端登录。请编辑服务器并输入 OAuth 客户端 ID。",
   "mcpServerSecretsDescription": "值会作为密钥存储，且不会再次显示。",
   "mcpServerHeadersExample": "例如，带有 Bearer 令牌的 Authorization 请求头。",
   "mcpServerEnvAdd": "添加变量",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "服务器不认识其中一项限制。",
   "codeModeRefusedLimitOutOfRange": "其中一项限制超出了服务器允许的范围。",
   "codeModeRefusedUnknownSetting": "服务器无法识别该设置。",
+  "runsPageTitle": "运行",
+  "runsPageSubtitle": "此工作区中的每次智能体运行，按最新排序：运行所用的模型、结束方式和日志。",
+  "runsFilterSpace": "空间",
+  "runsFilterConversation": "对话",
+  "runsFilterRole": "角色",
+  "runsFilterChildrenOf": "{title} 的子会话",
+  "runsFilterModel": "模型",
+  "runsFilterStatus": "状态",
+  "runsFilterEndReason": "结束方式",
+  "runsFilterAll": "全部",
+  "runsFilterClear": "清除筛选",
+  "runsEmpty": "没有匹配的运行",
+  "runsEmptyDescription": "智能体开始工作后，运行记录会显示在这里。",
+  "runsLoadOlder": "加载更早的运行",
+  "runsAllLoaded": "没有更早的运行",
+  "runsLoadOlderFailed": "无法加载更早的运行：{reason}",
+  "runsRowLabel": "{conversation}中的运行，{status}，开始于{started}",
+  "runsDurationRunning": "运行中",
+  "runEndCompleted": "已完成",
+  "runEndError": "失败",
+  "runEndStoppedByUser": "被用户停止",
+  "runEndBudget": "已达预算上限",
+  "runEndSilence": "长时间无响应",
+  "runEndUsageLimit": "用量限制",
+  "runEndServerStopped": "服务器已停止",
+  "runEndArchived": "已停止：其会话已归档",
+  "runDetailBack": "全部运行",
+  "runDetailNotFound": "此运行不可用",
+  "runDetailStarted": "开始时间",
+  "runDetailEnded": "结束时间",
+  "runDetailDuration": "时长",
+  "runDetailModel": "模型",
+  "runDetailEndReason": "结束方式",
+  "runDetailConversation": "对话",
+  "runDetailOpenConversation": "打开对话",
+  "runDetailError": "错误",
+  "runDetailSummary": "摘要",
+  "runDetailParent": "发起者",
+  "runDetailChildren": "它发起的运行",
+  "runDetailTranscript": "转写",
+  "runDetailRawLog": "原始日志",
+  "runDetailLogPath": "日志文件",
+  "runDetailCopyLogPath": "复制日志路径",
+  "runDetailNoLog": "此运行未写入日志",
+  "runDetailLogTrimmed": "较早的行已被服务器裁剪",
+  "runDetailLogFailed": "无法读取日志",
+  "runDetailRecord": "运行",
+  "agentsPanelViewLogs": "查看日志",
+  "observabilityRunsButton": "运行",
+  "paletteRuns": "智能体运行记录",
   "codeExecutionsTitle": "代码执行记录",
   "codeExecutionsSubtitle": "智能体在此工作区中运行的脚本，以及它们进行的每次工具调用。",
   "codeExecutionsEmpty": "这里还没有运行过脚本。",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 个结果} other{{count} 个结果}}",
   "codeExecutionsScopeRun": "仅显示一次运行中的脚本",
   "codeExecutionsScopeConversation": "仅显示一个会话中的脚本",
-  "codeExecutionsScopeAgent": "仅显示一个智能体的脚本",
   "codeExecutionsShowAll": "显示全部",
   "codeExecutionUntitled": "未命名脚本",
   "codeExecutionRecord": "记录",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "开始时间",
   "codeExecutionFactDuration": "耗时",
   "codeExecutionFactCalls": "工具调用",
-  "codeExecutionFactAgent": "智能体",
   "codeExecutionFactSurface": "运行方式",
   "codeExecutionSurfaceHarness": "内置智能体",
   "codeExecutionSurfaceMcp": "外部智能体",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "峰值内存",
   "codeExecutionOpenConversation": "打开会话",
   "codeExecutionRunScripts": "本次运行中的脚本",
-  "codeExecutionAgentScripts": "此智能体的脚本",
   "codeExecutionScript": "脚本",
   "codeExecutionConsole": "控制台",
   "codeExecutionOutputTruncated": "输出已截断以符合保存限制。",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "目标评审",
   "wakeOriginSchedule": "定时",
   "wakeOriginWatch": "监视",
-  "wakeOriginReplyFrom": "来自 {agent} 的回复",
+  "wakeOriginReplyFrom": "{source, select, parent{来自父会话的回复} other{来自 {agent} 的回复}}",
   "wakeOriginReply": "回复",
-  "wakeOriginMessageFrom": "来自 {agent} 的消息",
+  "wakeOriginMessageFrom": "{source, select, parent{来自父会话的消息} other{来自 {agent} 的消息}}",
   "wakeOriginMessage": "消息",
-  "wakeOriginWorkFinishedBy": "{agent} 完成的工作",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{来自父会话的已完成工作} other{{agent} 完成的工作}}",
   "wakeOriginWorkFinished": "已完成的工作",
   "wakeOriginLimitReset": "用量限额重置",
   "wakeOriginRecovery": "恢复",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "改进评审",
   "wakeKindStopped": "有人停止了这次运行，因此唤醒已挂起。",
   "wakeKindAttempts": "投递失败三次。",
-  "wakeKindAgentDeleted": "该智能体已不存在。",
-  "wakeKindAgentNotDispatchable": "该智能体已退役。",
-  "wakeKindAgentPaused": "该智能体已暂停。",
+  "wakeKindAgentDeleted": "该会话已不存在。",
+  "wakeKindAgentNotDispatchable": "子会话已关闭。",
+  "wakeKindConversationArchived": "该会话已归档。",
   "wakeKindPersonRemoved": "其所代表的人员已离开工作区。",
   "wakeKindBudgetBlocked": "预算阻止了运行。",
   "wakeKindTakeOver": "有人已接管该工作树。",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "服务器重启停止了该运行。",
   "wakeKindServerRestarted": "人员运行期间服务器已重启。",
   "wakeKindGuardFailed": "投递前的检查失败。",
-  "wakeKindLimit": "正在等待提供商的用量限额。",
+  "wakeKindLimit": "正在等待提供商的用量限额重置。",
   "wakeKindLimitRunLive": "正在等待达到用量限额的运行结束。",
   "wakeKindWakeMissed": "服务器关闭期间错过。",
   "wakeKindPipelineRunEnded": "其流水线运行已结束。",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "发送挂起的消息",
   "heldSteeringDelete": "删除挂起的消息",
   "heldSteeringReleased": "{count, plural, =0{没有挂起的消息。} =1{已发送 1 条挂起的消息。} other{已发送 {count} 条挂起的消息。}}",
-  "workAgentUnknown": "某个智能体",
-  "workFeedWoke": "{count, plural, =1{已唤醒 {agent}} other{已为 {count} 个等待项唤醒 {agent}}}",
-  "workFeedWakeSkipped": "未投递给 {agent} 的唤醒。",
-  "workFeedWakeMissed": "服务器关闭期间错过了给 {agent} 的唤醒。",
-  "workFeedScheduleCreated": "已为 {agent} 设置定时。",
-  "workFeedScheduleEnded": "{agent} 的定时已结束。",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{已唤醒检查器} unnamed{已唤醒此会话的智能体} other{已唤醒 {agent}}}} other{{who, select, checker{已为 {count} 个等待项唤醒检查器} unnamed{已为 {count} 个等待项唤醒此会话的智能体} other{已为 {count} 个等待项唤醒 {agent}}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{未投递给检查器的唤醒。} unnamed{未投递给此会话智能体的唤醒。} other{未投递给 {agent} 的唤醒。}}",
+  "workFeedWakeMissed": "{who, select, checker{服务器关闭期间错过了给检查器的唤醒。} unnamed{服务器关闭期间错过了给此会话智能体的唤醒。} other{服务器关闭期间错过了给 {agent} 的唤醒。}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{已为此会话的智能体设置定时。} other{已为 {agent} 设置定时。}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{此会话智能体的定时已结束。} other{{agent} 的定时已结束。}}",
   "workFeedOpenSchedule": "打开定时",
-  "workFeedNoteFromAgent": "{agent} 以其自己的话留下了这条便签：",
+  "workFeedNoteFromAgent": "{who, select, unnamed{此会话的智能体以自己的话留下了这条便签：} other{{agent} 以其自己的话留下了这条便签：}}",
   "workFeedNoteFromPerson": "某人设置的提醒：",
   "workFeedLimitParkHeld": "已在 {provider} 的用量限额处暂停。限额将于 {time} 重置。",
   "workFeedLimitParkPending": "已在 {provider} 的用量限额处暂停。将于 {time} 继续。",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "不再因 {provider} 的用量限额而等待。",
   "workFeedLimitParkResume": "继续",
   "workFeedLimitParkCancel": "取消",
-  "workFeedStillInFlight": "压缩后交给 {agent} 的状态",
+  "workFeedStillInFlight": "{who, select, unnamed{压缩后交给此会话智能体的状态} other{压缩后交给 {agent} 的状态}}",
   "workFeedShowDetails": "显示详情",
   "workFeedHideDetails": "隐藏详情",
   "workFeedCommandRefused": "服务器拒绝了该命令。",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "只有发起此目标的人可以执行该操作。",
   "goalRefusalNotPaused": "请先暂停目标。",
   "goalRefusalContractInvalid": "无法读取目标的约定。",
-  "goalRefusalCheckerUnknown": "没有名为此的智能体。",
-  "goalRefusalCheckerAmbiguous": "有多个智能体使用此名称。请改用其 ID。",
-  "goalRefusalCheckerIsGoalAgent": "检查器必须是执行工作的智能体以外的另一个智能体。",
   "goalRefusalCommandInvalid": "无法读取此 /goal 命令。",
   "goalCardWorking": "运行中 · 段 {segment}",
   "goalCardWaiting": "等待其下一次唤醒",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "其已完成的声明正在等待检查。",
   "goalHoldDetailLimitParks": "它过于频繁地触及用量限额。请检查后再继续。",
   "goalHoldDetailInput": "正在等待此会话中的回答。",
-  "peerAsksSection": "提问",
-  "peerAskTo": "发给 {agent}",
-  "peerAskKindAsk": "问题",
-  "peerAskKindConsult": "咨询",
-  "peerAskKindReview": "评审",
-  "peerAskStatusPending": "等待中",
-  "peerAskStatusAnswered": "已回答",
-  "peerAskStatusFailed": "失败",
-  "peerAskStatusExpired": "已过期",
-  "peerAskStatusCancelled": "已取消",
-  "peerAskAsked": "提问于 {time}",
-  "peerAskExpires": "{time} 过期",
-  "peerAskPromised": "已承诺稍后回答",
-  "peerAskBackground": "在后台",
-  "peerAskCancel": "取消提问",
-  "peerAskAlreadySettled": "该提问已经有了结论。",
   "slashHintGoal": "持续推进目标直至完成。参数：--check、--checker、--fresh、--unattended",
   "slashHintLoop": "按间隔重复一项任务，或按智能体的节奏重复",
   "slashHintSchedule": "稍后运行一项任务：如 2h 后、09:00 或按 cron 运行",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "只有工作区管理员可以对此提议作出决定。",
   "improvementKindMemoryFact": "记忆事实",
   "improvementKindPolicy": "策略",
-  "improvementKindAgentNote": "智能体便签",
   "improvementKindSkillEdit": "技能变更",
   "improvementKindSkillNew": "新技能",
-  "improvementScopeAgent": "此智能体",
   "improvementScopeRepository": "此仓库",
   "improvementScopeWorkspace": "整个工作区",
   "improvementStatusProposed": "已提议",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "以下情况下停止并询问",
   "goalContractStopWhenHint": "迁移会丢失数据",
   "goalContractEditTitle": "编辑完成标准",
-  "goalCheckerTitle": "由谁检查此目标",
   "goalCheckerLabel": "检查器",
   "goalCheckerNone": "没有单独的检查器",
   "goalCheckerNoneWeaker": "没有单独的检查器时，智能体将评审自己的工作，能发现的问题较少。",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "负责人：{name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 次运行} other{{runs} 次运行}}，{skips, plural, =0{没有跳过} =1{跳过 1 次} other{跳过 {skips} 次}}",
   "scheduleExpires": "结束于 {time}",
+  "scheduleHeldSince": "自{time}起已挂起：会话已被停止。在会话中发送消息或恢复其已挂起的唤醒，即可让它重新运行。",
   "scheduleNextFires": "下次：{times}",
   "schedulesTitle": "定时",
   "schedulesSubtitle": "唤醒智能体的定时、循环和监视。",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "选择一个空间",
   "scheduleConversationLabel": "会话",
   "scheduleConversationHint": "选择一个会话",
-  "scheduleAgentLabel": "智能体",
-  "scheduleAgentHint": "选择由谁被唤醒",
   "scheduleNoteLabel": "每次运行的起点",
   "scheduleNoteHint": "总结夜间的变化，并标出任何受阻的事项。",
   "scheduleExpiresInDays": "结束于（天数后）",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "继续",
   "scheduleOpenChainRoot": "打开此链中的第一个定时",
   "scheduleSectionFacts": "详情",
-  "scheduleFactAgent": "唤醒对象",
   "scheduleFactConversation": "位于",
   "scheduleConversationUnknown": "你可能无法查看的会话",
   "scheduleFactOwner": "负责人",
   "scheduleNoOwner": "无人",
   "scheduleFactNextFires": "接下来的触发",
   "scheduleFactNext": "下次触发",
+  "scheduleFactHeld": "已挂起",
   "scheduleFactLast": "上次触发",
   "scheduleFactRuns": "运行次数",
   "scheduleRunsNoCap": "{count, plural, =1{1 次运行，无上限} other{{count} 次运行，无上限}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "作为管理员，由你对此项作出决定：它会更改整个工作区的技能或策略。",
   "improvementNeedsCampaign": "在接受此技能变更之前，请先运行一次通过的评估。",
   "improvementsBackToList": "全部改进",
-  "improvementMeta": "{kind} · {scope} · 由 {agent} 提议",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "接受",
   "improvementAcceptedDone": "已接受。",
   "improvementReject": "拒绝",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "定时限制",
   "dispatchLimitsSubtitle": "智能体可持有的定时与监视数量上限，及其默认值。",
   "dispatchLimitRange": "1 到 {max}",
-  "dispatchLimitPerConversation": "每个会话中每个智能体",
-  "dispatchLimitPerConversationHelp": "一个智能体在一个会话中可持有的进行中或已暂停定时数量。",
-  "dispatchLimitPerAgent": "每个智能体",
-  "dispatchLimitPerAgentHelp": "一个智能体在整个工作区中可持有的进行中或已暂停定时数量。",
+  "dispatchLimitPerConversation": "每个会话",
+  "dispatchLimitPerConversationHelp": "一个会话可持有的进行中或已暂停定时数量。",
   "dispatchLimitPerWorkspace": "工作区内",
   "dispatchLimitPerWorkspaceHelp": "整个工作区中进行中或已暂停的定时数量。",
   "dispatchLimitCostCap": "默认费用上限（美元）",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "按 {zone}（上方所选时区）计算。",
   "dispatchDigestHourRange": "0 到 23",
   "goalRecordCrumb": "目标",
-  "goalNodeNeedsAgent": "请选择负责推进该目标的智能体。",
   "goalNodeNeedsObjective": "请填写目标描述。",
   "goalNodeContractInvalid": "完成标准中有一个字段超出限制；修正之前不会保存。",
   "goalNodeBudget": "预算（美元）",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "目标描述",
   "pipelineRunGoalStep": "步骤 {step} 正在推进一个目标",
   "pipelineRunOpenGoal": "打开目标",
-  "pipelineRunHeldBudget": "此运行已暂停：其编排达到了费用上限。",
+  "pipelineRunHeldBudget": "此运行已挂起：已达到费用上限。",
   "pipelineRunHeldOther": "此运行已暂停（{reason}）。",
   "pipelineRunHeldSpent": "已花费 {spent}，上限为 {cap}。提高上限后运行将继续。",
   "pipelineRunRaiseCap": "提高上限",
-  "pipelineRunRaiseCapTitle": "提高编排上限",
+  "pipelineRunRaiseCapTitle": "提高此运行的费用上限",
   "pipelineRunCapRaised": "上限已提高。运行将很快继续。",
   "goalLaunchChecks": "检查",
   "goalLaunchChecksHelp": "目标完成前必须通过的命令。可选。",
@@ -10341,21 +9998,11 @@
   "workFeedLimitParkOutcomeSkipped": "{provider} 用量限额解除后未继续（{time}）。",
   "workFeedCommandRefusedNamed": "服务器拒绝了 /{command} 命令。",
   "improvementRefusalQueued": "此会话的评审已在排队等待运行。",
-  "improvementRefusalAgentNotFound": "该智能体不属于此工作区。",
   "workRefusalWakeQueueFull": "此处等待中的唤醒已经太多。请在部分唤醒运行后再试。",
-  "orchestrationRefusalCapInvalid": "新上限必须高于当前上限和已花费金额，且最多为 $1,000。",
-  "orchestrationRefusalCapChanged": "已有人先提高了上限。请检查新的上限后重试。",
   "workFeedCapRaised": "{person} 已将运行的上限从 {oldCap} 提高到 {newCap}。",
   "workFeedPersonUnknown": "某人",
   "workFeedApplyIncomplete": "对技能 {skill} 的已接受变更无法完成，因为该技能在此期间已被更改。此提议已回滚。",
   "workFeedOpenImprovement": "打开改进",
-  "peerAskFailNoOutput": "它在没有给出回答的情况下结束了。",
-  "peerAskFailRunFailed": "其运行失败。",
-  "peerAskFailStoppedByPerson": "有人停止了其运行。",
-  "peerAskFailBudget": "其运行达到了预算上限。",
-  "peerAskFailSilence": "其运行长时间无响应，已被停止。",
-  "peerAskFailUsageLimit": "其运行在提供商的用量限额处停止。",
-  "peerAskFailNotDelivered": "该问题从未送达。",
   "heldSteeringLimitHeader": "{count, plural, =1{运行在用量限额处挂起了 1 条消息} other{运行在用量限额处挂起了 {count} 条消息}}",
   "wakeKindRuleFolded": "后续事件已取代它。",
   "goalCardWaitingNext": "等待其已安排的工作 · 最迟于 {time} 再次查看",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "工作日 09:00",
   "schedulePresetDaily": "每天 09:00",
   "schedulePresetHourly": "每小时整点",
-  "orchestrationRefusalNotYours": "只有此运行所代表的人可以更改它。",
   "heldSteeringLimitNote": "这些消息会在该运行所服务的人继续运行时发送。若在重置后 7 天内仍未继续，这些消息将继续为该人挂起。",
   "heldSteeringLimitResetsAt": "用量限制将于 {time} 重置。这些消息会在该运行所服务的人继续运行时发送。",
   "workFeedLimitParkExpires": "{time} 过期",
-  "workFeedSchedulePaused": "{person} 暂停了 {agent} 的定时。",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} 暂停了此会话智能体的定时。} other{{person} 暂停了 {agent} 的定时。}}",
   "goalCardApproveNotYours": "只有启动此流水线运行的人可以批准此目标的完成。",
   "goalCardObjective": "目标描述",
-  "planNeedsWrite": "批准或修改此计划需要此空间中每个仓库的写入权限。工作区管理员可以授予该权限。",
   "scheduleSpentWithChain": "{spent} / {cap}，计入其链中每个定时的运行",
   "mcpServersSettingsSubtitle": "内置 MCP 服务器，以及此工作区中智能体运行可获得其工具的 MCP 服务器。",
   "mcpPersonalServers": "你的 MCP 服务器",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label}（未验证）",
   "prRowSelect": "选择{title}",
   "prTableSelectAll": "选择所有 Pull requests",
-  "planVersionRewind": "回滚到版本 {version}",
   "messageAuthorYou": "你",
   "systemMessageLabel": "系统：{content}",
   "retryUploadNamed": "重试上传 {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "选择成员、智能体或团队",
   "documentSharePeopleGroup": "成员",
   "documentShareAgentsGroup": "智能体",
-  "documentShareTeamsGroup": "团队",
   "documentShareInheritedFrom": "继承自 {parentTitle}",
   "documentShareRevoke": "撤销访问权限",
   "documentShareAccessList": "可访问对象",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "开始和结束时间，采用 24 小时制。",
   "settingsMembersInviteAdminOnly": "只有工作区管理员可以邀请成员。",
   "accountPoolNeedsSecondAccount": "添加第二个账号后才能设置轮换。",
-  "settingsCountOfTotalOn": "已开启 {total} 项中的 {count} 项",
   "settingsSandboxBackendNeedsSandboxing": "请先开启沙箱，才能选择后端。",
   "settingsPreviewSampleHeading": "Pull request 已可供审阅",
   "settingsPreviewSampleBody": "两个代理已完成更改，所有检查均已通过。",

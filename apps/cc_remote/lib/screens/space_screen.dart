@@ -12,13 +12,15 @@ import 'package:cc_remote/media_proxy.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/retryable_turns.dart';
+import 'package:cc_remote/run_settings_providers.dart';
 import 'package:cc_remote/widgets/jump_to_latest.dart';
 import 'package:cc_remote/widgets/messaging/conversation_actions.dart';
 import 'package:cc_remote/widgets/messaging/conversation_chrome.dart';
-import 'package:cc_remote/widgets/messaging/detail_header.dart';
+import 'package:cc_remote/widgets/messaging/conversation_unavailable.dart';
 import 'package:cc_remote/widgets/messaging/space_composer_bar.dart';
 import 'package:cc_remote/widgets/messaging/space_message_tile.dart';
 import 'package:cc_remote/widgets/reverse_follow_physics.dart';
+import 'package:cc_remote/widgets/run_settings/conversation_run_settings_chip.dart';
 import 'package:cc_remote/widgets/touch_target.dart';
 import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -57,24 +59,10 @@ class SpaceScreen extends ConsumerWidget {
     final workspaceId = ref.watch(activeWorkspaceIdProvider).value;
     return conversation.when(
       loading: () => const Center(child: CcSpinner()),
-      error: (e, _) => SafeArea(
-        child: Column(
-          children: [
-            DetailHeader(title: AppLocalizations.of(context).thread),
-            Expanded(
-              child: CcEmptyState(
-                icon: AppIcons.triangleAlert,
-                message: AppLocalizations.of(context).messagesLoadFailed,
-                description: '$e',
-              ),
-            ),
-            CcButton(
-              onPressed: () =>
-                  ref.invalidate(remoteConversationProvider(route)),
-              child: Text(AppLocalizations.of(context).retry),
-            ),
-          ],
-        ),
+      error: (e, _) => ConversationUnavailable(
+        spaceId: spaceId,
+        error: e,
+        onRetry: () => ref.invalidate(remoteConversationProvider(route)),
       ),
       data: (value) => value == null || workspaceId == null
           ? const Center(child: CcSpinner())
@@ -101,7 +89,6 @@ class _ConversationScreen extends ConsumerStatefulWidget {
   final String spaceId;
   final Conversation conversation;
   final String? messageId;
-  String get conversationId => conversation.id;
 
   @override
   ConsumerState<_ConversationScreen> createState() => _SpaceScreenState();
@@ -119,7 +106,7 @@ class _SpaceScreenState extends ConsumerState<_ConversationScreen> {
   RemoteConversationKey get _scope => (
     workspaceId: widget.workspaceId,
     spaceId: widget.spaceId,
-    conversationId: widget.conversationId,
+    conversationId: widget.conversation.id,
   );
   String get _feedKey => conversationFeedKey(_scope);
   String? _attachError;
@@ -180,7 +167,7 @@ class _SpaceScreenState extends ConsumerState<_ConversationScreen> {
     final messages = allMessages.where((m) => !_queued(m)).toList();
     final queued = allMessages.where(_queued).toList();
     _hasMore = feed.value?.hasMore ?? false;
-    final runs = ref.watch(activeRunLogsProvider(widget.conversationId));
+    final runs = ref.watch(activeRunLogsProvider(widget.conversation.id));
     final hasActiveRun = (runs.value ?? const <AgentRunLogDto>[]).any(
       (run) => const ['running', 'pending', 'paused'].contains(run.status),
     );
@@ -189,7 +176,7 @@ class _SpaceScreenState extends ConsumerState<_ConversationScreen> {
         ref
             .watch(remoteConversationsProvider(widget.spaceId))
             .value
-            ?.where((c) => c.id == widget.conversationId)
+            ?.where((c) => c.id == widget.conversation.id)
             .firstOrNull ??
         widget.conversation;
     final writable =
@@ -225,7 +212,7 @@ class _SpaceScreenState extends ConsumerState<_ConversationScreen> {
                 controller: _composer,
                 sending: _sending,
                 enabled: writable,
-                ready: _draft.ready,
+                ready: _draft.ready && _providersReady,
                 pending: _pending,
                 attachError: _attachError ?? _draftErrorText(),
                 detailsMaxHeight: (constraints.maxHeight * .16).clamp(
@@ -237,6 +224,7 @@ class _SpaceScreenState extends ConsumerState<_ConversationScreen> {
                 onSend: _send,
                 onRemovePending: _removeAttachment,
                 onRetryPending: _uploadDraftAttachment,
+                header: _runSettingsChip(writable),
               ),
             ],
           ),

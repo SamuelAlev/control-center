@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
@@ -8,8 +7,7 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/identity_events.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_lifecycle_status.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
@@ -31,7 +29,7 @@ import 'fake_wake_repository.dart';
 const _ws = 'ws-1';
 const _space = 'sp-1';
 const _conv = 'conv-1';
-const _agent = 'agent-1';
+const _agent = RunRole.agent;
 const _person = 'user-1';
 
 class _Timer implements Timer {
@@ -143,23 +141,14 @@ class _Process {
         workspaceActive: (ws) async => ws == _ws,
         conversationSpace: (ws, conv) async =>
             ws == _ws && conv == _conv ? _space : null,
-        agent: (ws, id) async => ws == _ws
-            ? Agent(
-                id: id,
-                name: 'Ada',
-                title: 't',
-                agentMdPath: '/tmp/$id.md',
-                workspaceId: _ws,
-                skills: AgentSkills(const []),
-                createdAt: DateTime.utc(2026),
-                lifecycleStatus: AgentLifecycleStatus.active,
-              )
-            : null,
+        isChild: (ws, conv) async => false,
+        targetRefusal: (ws, conv, role) async =>
+            ws == _ws ? null : WakeStateReasons.agentDeleted,
         isMember: (ws, user) async => !world.removed.contains('$ws/$user'),
         takenOver: (ws, space) async => false,
-        budgetBlocked: (ws, agentId) async => false,
+        budgetBlocked: (ws) async => false,
         liveSessions: (_) => const [],
-        hasLiveRun: (ws, conv, agentId) async => false,
+        hasLiveRun: (ws, conv, role) async => false,
         dispatch: (run) async {
           world.dispatched.add(run);
           return 'wake-run-${world.dispatched.length}';
@@ -359,7 +348,7 @@ class _World {
     bool live = false,
   }) => runLogs.logs[runId] = AgentRunLog(
     id: runId,
-    agentId: _agent,
+    runRole: _agent,
     workspaceId: _ws,
     conversationId: _conv,
     spaceId: _space,
@@ -382,7 +371,7 @@ class _World {
   }) async {
     bus.publish(
       AgentRunSettled(
-        agentId: _agent,
+        role: _agent,
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
@@ -409,7 +398,7 @@ class _World {
     workspaceId: _ws,
     spaceId: _space,
     conversationId: _conv,
-    agentId: _agent,
+    runRole: _agent,
     runId: runId,
     requestedByUserId: _person,
     wakeReason: WakeReason.userMessage,
@@ -453,7 +442,6 @@ void main() {
       expect(row.metadata['kind'], 'limit_park');
       expect(row.metadata['wakeId'], wake.id);
       expect(row.metadata['runId'], 'run-1');
-      expect(row.metadata['agentId'], _agent);
       expect(row.metadata['provider'], 'anthropic');
       expect(row.metadata['requestedByUserId'], _person);
       expect(row.metadata['resetsAt'], reset.toIso8601String());
@@ -488,57 +476,61 @@ void main() {
       expect(run.requestedByUserId, _person);
     });
 
-    test("an unresumed person's pause expires at the reset plus seven days: "
-        "its cards become a Stop's, unsent, and its row says expired",
-        () async {
-      final reset = w.now.add(const Duration(hours: 1));
-      w
-        ..queueCard('c-mine')
-        ..queueCard('c-theirs', sender: 'user-2')
-        ..runRow('run-1');
-      await w.settle('run-1', resetsAt: reset);
-      await w.steerHold(p, 'run-1');
-      final wake = w.limitWakes().single;
-      expect(wake.expiresAt, reset.add(const Duration(days: 7)));
-      expect(w.holderOf('c-mine'), 'limit:run-1');
-      expect(w.holderOf('c-theirs'), 'stop');
+    test(
+      "an unresumed person's pause expires at the reset plus seven days: "
+      "its cards become a Stop's, unsent, and its row says expired",
+      () async {
+        final reset = w.now.add(const Duration(hours: 1));
+        w
+          ..queueCard('c-mine')
+          ..queueCard('c-theirs', sender: 'user-2')
+          ..runRow('run-1');
+        await w.settle('run-1', resetsAt: reset);
+        await w.steerHold(p, 'run-1');
+        final wake = w.limitWakes().single;
+        expect(wake.expiresAt, reset.add(const Duration(days: 7)));
+        expect(w.holderOf('c-mine'), 'limit:run-1');
+        expect(w.holderOf('c-theirs'), 'stop');
 
-      // Past the reset it still waits for its person's Resume.
-      await w.advance(p, const Duration(days: 7));
-      await w.advance(p, WakeQueueService.maintenanceEvery);
-      expect(w.limitWakes().single.state, WakeState.held);
-      expect(w.holderOf('c-mine'), 'limit:run-1');
+        // Past the reset it still waits for its person's Resume.
+        await w.advance(p, const Duration(days: 7));
+        await w.advance(p, WakeQueueService.maintenanceEvery);
+        expect(w.limitWakes().single.state, WakeState.held);
+        expect(w.holderOf('c-mine'), 'limit:run-1');
 
-      await w.advance(p, const Duration(hours: 1));
-      await w.advance(p, WakeQueueService.maintenanceEvery);
-      expect(w.limitWakes().single.state, WakeState.expired);
-      expect(w.dispatched, isEmpty);
-      expect(w.sent, isEmpty);
-      expect(w.holderOf('c-mine'), 'stop');
-      expect(w.cards['c-mine']!.resetsAt, isNull);
-      expect(
-        w.rows.single.metadata[LimitPark.rowOutcomeKey],
-        LimitPark.outcomeExpired,
-      );
-      // A Resume after the expiry moves nothing.
-      expect(await p.queue.release(_ws, wakeId: wake.id, userId: _person), 0);
-      await w.pump();
-      expect(w.dispatched, isEmpty);
-    });
+        await w.advance(p, const Duration(hours: 1));
+        await w.advance(p, WakeQueueService.maintenanceEvery);
+        expect(w.limitWakes().single.state, WakeState.expired);
+        expect(w.dispatched, isEmpty);
+        expect(w.sent, isEmpty);
+        expect(w.holderOf('c-mine'), 'stop');
+        expect(w.cards['c-mine']!.resetsAt, isNull);
+        expect(
+          w.rows.single.metadata[LimitPark.rowOutcomeKey],
+          LimitPark.outcomeExpired,
+        );
+        // A Resume after the expiry moves nothing.
+        expect(await p.queue.release(_ws, wakeId: wake.id, userId: _person), 0);
+        await w.pump();
+        expect(w.dispatched, isEmpty);
+      },
+    );
 
-    test('a Resume after the reset starts the run at once, for the person',
-        () async {
-      final reset = w.now.add(const Duration(hours: 1));
-      w.runRow('run-1');
-      await w.settle('run-1', resetsAt: reset);
-      final wake = w.limitWakes().single;
-      await w.advance(p, const Duration(days: 2));
-      expect(w.dispatched, isEmpty, reason: 'held for its person');
-      expect(await p.queue.release(_ws, wakeId: wake.id, userId: _person), 1);
-      await w.advance(p, WakeQueueService.quietWindow);
-      expect(w.dispatched, hasLength(1));
-      expect(w.dispatched.single.requestedByUserId, _person);
-    });
+    test(
+      'a Resume after the reset starts the run at once, for the person',
+      () async {
+        final reset = w.now.add(const Duration(hours: 1));
+        w.runRow('run-1');
+        await w.settle('run-1', resetsAt: reset);
+        final wake = w.limitWakes().single;
+        await w.advance(p, const Duration(days: 2));
+        expect(w.dispatched, isEmpty, reason: 'held for its person');
+        expect(await p.queue.release(_ws, wakeId: wake.id, userId: _person), 1);
+        await w.advance(p, WakeQueueService.quietWindow);
+        expect(w.dispatched, hasLength(1));
+        expect(w.dispatched.single.requestedByUserId, _person);
+      },
+    );
 
     test('a cancel drops the wake; nothing runs at the reset', () async {
       final reset = w.now.add(const Duration(hours: 1));
@@ -582,7 +574,7 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
+        runRole: _agent,
         reason: WakeReason.limitReset,
         payload: '',
         detail: WakeDetail(goalId: 'goal-1'),
@@ -596,35 +588,6 @@ void main() {
         'run-1',
         wakeReason: WakeReason.limitReset,
         wakeIds: const ['goal-wake'],
-        resetsAt: w.now.add(const Duration(hours: 1)),
-      );
-      expect(w.limitWakes().where((x) => x.dedupKey == 'limit:run-1'), isEmpty);
-      expect(w.rows, isEmpty);
-    });
-
-    test('a run a peer ask\'s park resumed is the ask\'s to park again, '
-        'never a person\'s', () async {
-      w.runRow('run-1');
-      await w.wakes.insertIfAbsent(
-        Wake(
-          id: 'ask-park',
-          workspaceId: _ws,
-          spaceId: _space,
-          conversationId: _conv,
-          agentId: _agent,
-          reason: WakeReason.limitReset,
-          payload: 'Is the cast safe?',
-          detail: WakeDetail(askId: 'ask-1', sourceRunId: 'run-0'),
-          dedupKey: 'limit:run-0',
-          notBefore: w.now,
-          state: WakeState.delivered,
-          createdAt: w.now,
-        ),
-      );
-      await w.settle(
-        'run-1',
-        wakeReason: WakeReason.limitReset,
-        wakeIds: const ['ask-park'],
         resetsAt: w.now.add(const Duration(hours: 1)),
       );
       expect(w.limitWakes().where((x) => x.dedupKey == 'limit:run-1'), isEmpty);
@@ -775,7 +738,7 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
+        runRole: _agent,
         runId: 'run-2',
         requestedByUserId: _person,
         wakeReason: WakeReason.schedule,
@@ -794,7 +757,7 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
+        runRole: _agent,
         runId: 'run-3',
         requestedByUserId: null,
         wakeReason: WakeReason.userMessage,
@@ -830,7 +793,6 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
       );
       final first = gate.awaitCredentials(request, recheck: () async => true);
       await w.pump();
@@ -852,7 +814,6 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
         ),
         recheck: () async => true,
       );
@@ -915,7 +876,7 @@ void main() {
       workspaceId: ws,
       spaceId: _space,
       conversationId: _conv,
-      agentId: _agent,
+      runRole: _agent,
       reason: WakeReason.schedule,
       payload: '',
       dedupKey: 'key:$id',
@@ -926,8 +887,11 @@ void main() {
       createdAt: w.now,
     );
 
-    WorkspaceMemberRemoved left(String ws) =>
-        WorkspaceMemberRemoved(workspaceId: ws, userId: _person, occurredAt: w.now);
+    WorkspaceMemberRemoved left(String ws) => WorkspaceMemberRemoved(
+      workspaceId: ws,
+      userId: _person,
+      occurredAt: w.now,
+    );
 
     test("cancels the person's pause and Stop-held wakes, deletes their "
         "cards and stops their runs; everyone else's work and their work in "
@@ -987,14 +951,13 @@ void main() {
         'alone', () async {
       await w.wakes.insertIfAbsent(held('stop-mine'));
       w.queueCard('c-mine');
-      expect(
-        await removal.handle(left(_ws)),
-        (goals: 0, wakes: 0, cards: 0, runs: 0),
-      );
-      expect(
-        (await w.wakes.getById(_ws, 'stop-mine'))!.state,
-        WakeState.held,
-      );
+      expect(await removal.handle(left(_ws)), (
+        goals: 0,
+        wakes: 0,
+        cards: 0,
+        runs: 0,
+      ));
+      expect((await w.wakes.getById(_ws, 'stop-mine'))!.state, WakeState.held);
       expect(w.cards.keys, ['c-mine']);
     });
 
@@ -1004,17 +967,15 @@ void main() {
         ..runRow('run-1')
         ..removed.add('$_ws/$_person');
       await w.settle('run-1', reason: RunEndReason.serverStopped);
-      expect(
-        [for (final x in w.wakes.all(_ws)) x.reason],
-        isNot(contains(WakeReason.recovery)),
-      );
+      expect([
+        for (final x in w.wakes.all(_ws)) x.reason,
+      ], isNot(contains(WakeReason.recovery)));
       w.removed.clear();
       w.runRow('run-2');
       await w.settle('run-2', reason: RunEndReason.serverStopped);
-      expect(
-        [for (final x in w.wakes.all(_ws)) x.reason],
-        contains(WakeReason.recovery),
-      );
+      expect([
+        for (final x in w.wakes.all(_ws)) x.reason,
+      ], contains(WakeReason.recovery));
     });
   });
 
@@ -1028,7 +989,7 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
+        runRole: _agent,
         reason: WakeReason.limitReset,
         payload: '',
         detail: WakeDetail(
@@ -1066,22 +1027,19 @@ void main() {
         expect(w.cards['c-theirs']!.resetsAt, isNull);
       }
 
-      test(
-        "$kind: delivered at the reset sends its person's cards once; "
-        "another writer's become a Stop's",
-        () async {
-          await heldAtTheLimit();
-          await w.advance(p, const Duration(hours: 1, seconds: 1));
-          if (held) {
-            expect(w.dispatched, isEmpty, reason: 'held for its person');
-            await p.queue.release(_ws, wakeId: 'park-$kind', userId: _person);
-            await w.advance(p, const Duration(seconds: 1));
-          }
-          expect(w.dispatched, hasLength(1));
-          expect(w.sent, ['c-mine']);
-          expect(w.holderOf('c-theirs'), 'stop');
-        },
-      );
+      test("$kind: delivered at the reset sends its person's cards once; "
+          "another writer's become a Stop's", () async {
+        await heldAtTheLimit();
+        await w.advance(p, const Duration(hours: 1, seconds: 1));
+        if (held) {
+          expect(w.dispatched, isEmpty, reason: 'held for its person');
+          await p.queue.release(_ws, wakeId: 'park-$kind', userId: _person);
+          await w.advance(p, const Duration(seconds: 1));
+        }
+        expect(w.dispatched, hasLength(1));
+        expect(w.sent, ['c-mine']);
+        expect(w.holderOf('c-theirs'), 'stop');
+      });
 
       test('$kind: released early, the cards go when it runs', () async {
         await heldAtTheLimit();
@@ -1182,18 +1140,20 @@ void main() {
       final reset = DateTime.utc(2026, 11, 19, 13);
 
       for (final reason in [WakeReason.peerReply, WakeReason.assignment]) {
-        test("a ${reason.name} run: its cards are a Stop's at once, unsent",
-            () async {
-          w
-            ..runRow('run-x', wakeReason: reason)
-            ..queueCard('c-1');
-          await w.settle('run-x', resetsAt: reset, wakeReason: reason);
-          await w.steerHold(p, 'run-x');
-          expect(w.limitWakes(), isEmpty);
-          expect(w.holderOf('c-1'), 'stop');
-          expect(w.sent, isEmpty);
-          expect(w.dispatched, isEmpty);
-        });
+        test(
+          "a ${reason.name} run: its cards are a Stop's at once, unsent",
+          () async {
+            w
+              ..runRow('run-x', wakeReason: reason)
+              ..queueCard('c-1');
+            await w.settle('run-x', resetsAt: reset, wakeReason: reason);
+            await w.steerHold(p, 'run-x');
+            expect(w.limitWakes(), isEmpty);
+            expect(w.holderOf('c-1'), 'stop');
+            expect(w.sent, isEmpty);
+            expect(w.dispatched, isEmpty);
+          },
+        );
       }
 
       test("a goal's run its goal does not park (past its park limit): "
@@ -1203,7 +1163,7 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
+          runRole: _agent,
           reason: WakeReason.goalContinuation,
           payload: '',
           detail: WakeDetail(goalId: 'goal-1'),
@@ -1256,58 +1216,60 @@ void main() {
     });
 
     group('the boot sweep', () {
-      test('a pause that settled while the server was down: its cards become '
-          "a Stop's; a pause still waiting, and a Stop's cards, are left",
-          () async {
-        // run-a's park was cancelled and the server stopped before its
-        // settlement was heard; src-person's park still waits; run-b held
-        // its card and the server stopped before its pause adopted it.
-        final settled = shaped('person').copyWith(
-          id: 'park-a',
-          detail: WakeDetail(sourceRunId: 'run-a'),
-          dedupKey: LimitPark.dedupKey('run-a'),
-        );
-        await w.wakes.insertIfAbsent(settled);
-        await w.wakes.cancel(
-          _ws,
-          ids: [settled.id],
-          reason: 'person',
-          now: w.now,
-        );
-        final waiting = shaped('person');
-        await w.wakes.insertIfAbsent(waiting);
-        final adopting = shaped('person').copyWith(
-          id: 'park-b',
-          detail: WakeDetail(
-            sourceRunId: 'run-b',
-            fields: {'resetsAt': '2026-11-19T13:00:00.000Z'},
-          ),
-          dedupKey: LimitPark.dedupKey('run-b'),
-        );
-        await w.wakes.insertIfAbsent(adopting);
-        w.cards
-          ..['m-1'] = (_Card(_person)
-            ..state = 'held'
-            ..heldBy = LimitPark.dedupKey('run-a'))
-          ..['m-2'] = (_Card(_person)
-            ..state = 'held'
-            ..heldBy = waiting.dedupKey
-            ..run = 'src-person')
-          ..['m-3'] = (_Card(_person)
-            ..state = 'held'
-            ..heldBy = 'stop'
-            ..run = 'run-b')
-          ..['m-4'] = (_Card(_person)
-            ..state = 'held'
-            ..heldBy = 'stop');
-        expect(await p.parks.sweepAtBoot([_ws, 'ws-other']), 2);
-        expect(w.holderOf('m-1'), 'stop');
-        expect(w.holderOf('m-2'), waiting.dedupKey);
-        expect(w.holderOf('m-3'), LimitPark.dedupKey('run-b'));
-        expect(w.cards['m-3']!.resetsAt, DateTime.utc(2026, 11, 19, 13));
-        expect(w.holderOf('m-4'), 'stop');
-        expect(w.sent, isEmpty);
-      });
+      test(
+        'a pause that settled while the server was down: its cards become '
+        "a Stop's; a pause still waiting, and a Stop's cards, are left",
+        () async {
+          // run-a's park was cancelled and the server stopped before its
+          // settlement was heard; src-person's park still waits; run-b held
+          // its card and the server stopped before its pause adopted it.
+          final settled = shaped('person').copyWith(
+            id: 'park-a',
+            detail: WakeDetail(sourceRunId: 'run-a'),
+            dedupKey: LimitPark.dedupKey('run-a'),
+          );
+          await w.wakes.insertIfAbsent(settled);
+          await w.wakes.cancel(
+            _ws,
+            ids: [settled.id],
+            reason: 'person',
+            now: w.now,
+          );
+          final waiting = shaped('person');
+          await w.wakes.insertIfAbsent(waiting);
+          final adopting = shaped('person').copyWith(
+            id: 'park-b',
+            detail: WakeDetail(
+              sourceRunId: 'run-b',
+              fields: {'resetsAt': '2026-11-19T13:00:00.000Z'},
+            ),
+            dedupKey: LimitPark.dedupKey('run-b'),
+          );
+          await w.wakes.insertIfAbsent(adopting);
+          w.cards
+            ..['m-1'] = (_Card(_person)
+              ..state = 'held'
+              ..heldBy = LimitPark.dedupKey('run-a'))
+            ..['m-2'] = (_Card(_person)
+              ..state = 'held'
+              ..heldBy = waiting.dedupKey
+              ..run = 'src-person')
+            ..['m-3'] = (_Card(_person)
+              ..state = 'held'
+              ..heldBy = 'stop'
+              ..run = 'run-b')
+            ..['m-4'] = (_Card(_person)
+              ..state = 'held'
+              ..heldBy = 'stop');
+          expect(await p.parks.sweepAtBoot([_ws, 'ws-other']), 2);
+          expect(w.holderOf('m-1'), 'stop');
+          expect(w.holderOf('m-2'), waiting.dedupKey);
+          expect(w.holderOf('m-3'), LimitPark.dedupKey('run-b'));
+          expect(w.cards['m-3']!.resetsAt, DateTime.utc(2026, 11, 19, 13));
+          expect(w.holderOf('m-4'), 'stop');
+          expect(w.sent, isEmpty);
+        },
+      );
 
       test('runs before the queue starts: a pause due at boot is delivered '
           'with its cards, never re-held as a Stop\'s', () async {
@@ -1326,8 +1288,7 @@ void main() {
         expect(w.sent, ['c-1']);
       });
 
-      test('the queue starts even when listing the workspaces fails',
-          () async {
+      test('the queue starts even when listing the workspaces fails', () async {
         await p.stop();
         p = _Process(w);
         await w.wakes.insertIfAbsent(shaped('rule').copyWith(notBefore: w.now));
@@ -1350,9 +1311,7 @@ void main() {
         );
         await w.wakes.cancel(_ws, ids: [lost.id], reason: 'p', now: w.now);
         expect(await p.parks.sweepAtBoot([_ws]), 1);
-        final byRun = {
-          for (final r in w.rows) r.metadata['runId']: r.metadata,
-        };
+        final byRun = {for (final r in w.rows) r.metadata['runId']: r.metadata};
         expect(byRun['run-1']![LimitPark.rowOutcomeKey], 'cancelled');
         expect(byRun['run-2']![LimitPark.rowOutcomeKey], isNull);
       });
@@ -1433,7 +1392,7 @@ void main() {
           workspaceId: _ws,
           spaceId: _space,
           conversationId: _conv,
-          agentId: _agent,
+          runRole: _agent,
           reason: WakeReason.limitReset,
           payload: '',
           detail: WakeDetail(ruleId: 'rule-1', sourceRunId: 'run-9'),

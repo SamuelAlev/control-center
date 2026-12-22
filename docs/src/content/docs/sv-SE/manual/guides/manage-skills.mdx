@@ -1,25 +1,31 @@
 ---
 title: Skills och arbetsytans minne
-description: Installera, skanna och utvärdera återanvändbara agentskills, och granska eller rätta de fakta, policyer och förbättringsförslag som agenter minns.
+description: Installera, skanna och utvärdera skills för arbetsytan, använd repositoriernas skills, och granska eller rätta de fakta, policyer och förbättringsförslag som agenterna minns.
 slug: sv-SE/handbok/how-to-guider/hantera-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Färdigheter** ger agenter återanvändbara instruktioner för specialiserade uppgifter. **Minne** lagrar det agenter lär sig om din arbetsyta som sökbara fakta, aktiva policyer och arbetsanteckningar.
 
 ## Installera och hantera skills
 
-Öppna **Inställningar → Arbetsyta → Färdigheter** (**Installerad** inkluderar **Ny färdighet**; **Källor** listar GitHub-repositorier). Skills är knutna till arbetsytan, och varje installation eller sparning passerar en skanning av leveranskedjan först (**Godkänd**, **Varning** eller **I karantän**; installationer i karantän kräver att man bockar i en uttrycklig åsidosättning, och en godkänd skanning är en antagningskontroll, inte en garanti).
+En skill är antingen **gemensam för hela arbetsytan** (installerad här och erbjuden till varje körning i arbetsytan) eller ligger i ett **repositorium** kopplat till arbetsytan.
+
+Öppna **Inställningar → Arbetsyta → Färdigheter** (**Installerad** inkluderar **Ny färdighet** och listar repositoriernas skills bredvid arbetsytans; **Källor** listar GitHub-repositorier). Varje installation eller sparning passerar först en skanning av leveranskedjan (**Godkänd**, **Varning** eller **I karantän**; installationer i karantän kräver att man bockar i en uttrycklig åsidosättning, och en godkänd skanning är en antagningskontroll, inte en garanti).
 
 1. Klicka på **Källor**, klicka på **Lägg till arkiv** och klistra in en GitHub-URL (t.ex. `https://github.com/anthropics/skills`). Skills är mappar som innehåller en `SKILL.md`.
 2. Klicka på ett skillkort för att granska dess README, **Skanningsutslag** och antal filer, och klicka sedan på **Installera** (fäster committen i `skills-lock.json`).
 3. Klicka på **Uppdatera** när **Uppdatering tillgänglig** visas (uppdateringar i karantän avvisas, och din nuvarande fästa version ligger kvar).
-4. **Anropa** från valfri textruta med `/skill:<name>` (arbetsytans eller agentens skill) eller `/skill:<repo>:<name>` (repospecifik skill).
+4. **Anropa** från valfritt skrivfält med `/skill:<name>` (arbetsytans skill) eller `/skill:<repo>:<name>` (repositoriets skill).
 5. **Avinstallera** tar bort skillen och dess låspinne. Att ta bort ett källrepo behåller redan installerade skills.
 
-:::note[Repospecifika skills]
-Repon kan leverera skills i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. Agenter läser automatiskt in det aktiva repots skills efter att de passerat samma skanning (repo-skills i karantän hålls kvar, utan någon åsidosättning).
+:::note[Skills i repositorier]
+Repon levererar skills i `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. En körning läser in skills från de repositorier som är utcheckade i dess yta efter samma skanning (skills i repositorier i karantän hålls kvar utan åsidosättning). En skill i ett repositorium ändras i repositoriet, inte här. Du ser repositoriets skills bara om du kan läsa repositoriet.
 :::
+
+### Begränsa vilka skills en körning får
+
+Som standard erbjuds en körning varje skill i arbetsytan. En pipelines [Agent-nod](/sv-SE/handbok/how-to-guider/skapa-pipeline/#ange-agenten-ett-steg-kör) kan i stället bocka i en lista med arbetsytans och repositoriernas skills (**Erbjud alla färdigheter** behåller alla, även de som läggs till senare), och en agent kan ge ett delsamtal en lista när den startar ett. Båda använder samma referenser: `<slug>` för en skill i arbetsytan, `repo:<repoId>:<slug>` för en skill i ett repositorium.
 
 ## Utvärdera en skill
 
@@ -44,10 +50,10 @@ På prenumerationsplaner är budgeten en stoppgräns för användning motsvarand
 
 - **Fakta:** sök och filtrera efter typ, omfång (arbetsyta eller repo), **Senaste**, **Tillförlitlighet** eller **Ersatt**. Klicka på ett faktum för att **Redigera** eller **Ta bort** det.
 - **Policyer:** grupperade per domän. Använd **Inaktivera** / **Aktivera** (endast aktiva policyer kommer in i prompterna), eller öppna en för att redigera dess regel eller roll, eller ta bort den.
-- **Förbättringar:** granska förslag som skapats efter ett verifierat mål eller `/refine` (fakta, policyer, agentanteckningar eller skill-redigeringar). Klicka på **Godkänn** eller **Avvisa** (ett godkännande kan göras ogjort, med status **Återställd**, om det inte ändrats sedan dess). Förslag om skills och arbetsomfattande policyer kräver en arbetsytesadministratör; skill-redigeringar kräver att **Kör utvärdering** körs först.
+- **Förbättringar:** granska förslag som skapats efter ett verifierat mål eller `/refine` (fakta, policyer eller skill-redigeringar). Klicka på **Godkänn** eller **Avvisa** (ett godkännande kan göras ogjort, med status **Återställd**, om det inte ändrats sedan dess). Förslag om skills och arbetsomfattande policyer kräver en arbetsytans administratör; skill-redigeringar kräver att **Kör utvärdering** körs först.
 - **Kunskapsgraf:** visuell karta över domäner, ämnen, fakta och policyer; växla policyer direkt från sidopanelen.
 
-För att redigera en agents privata arbetsanteckningsblock öppnar du **Inställningar → Arbetsyta → Agenter → `<agent>` → Minne**.
+Det en yta ska komma ihåg hör i stället hemma i dess [ytans minne](/sv-SE/handbok/how-to-guider/ytor/#behåll-ytans-minne).
 
 :::note[Semantisk sökning]
 Agenter anropar `search_memory` för att rangordna fakta efter betydelse. Installera inbäddningsmodellen under **Inställningar → Server → Underhåll → Semantisk sökning** *innan* agenter skriver minne (tidigare fakta bäddas inte in i efterhand).
@@ -55,7 +61,7 @@ Agenter anropar `search_memory` för att rangordna fakta efter betydelse. Instal
 
 ## Relaterade guider
 
-- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 - [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
 - [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
 

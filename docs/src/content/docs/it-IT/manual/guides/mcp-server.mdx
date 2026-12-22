@@ -2,7 +2,7 @@
 title: Connetti client e server MCP
 description: Esponi gli strumenti di Control Center tramite MCP a editor e CLI esterni, e collega server MCP esterni dello spazio di lavoro o personali ai tuoi agenti.
 slug: it-IT/manuale/guide/server-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center funziona su **entrambi i lati** di MCP: espone il proprio registro di strumenti ai client esterni (come Claude Code o gli editor) e si connette a server MCP di terze parti, così i tuoi agenti possono usarne gli strumenti.
@@ -48,6 +48,7 @@ Gli strumenti dei server collegati compaiono sia all'harness integrato sia a Cla
    - **HTTP / SSE:** URL e header segreti (gli URL pubblici funzionano subito; `localhost` e gli IP privati richiedono l'approvazione del **proprietario del server**). I server personali dei membri accettano solo URL, a meno che tu non sia il proprietario del server.
 2. Salva e verifica che compaia **Connesso** con un conteggio di strumenti. I segreti sono di sola scrittura e non vengono mai mostrati di nuovo.
 3. **Accesso OAuth:** se un server con URL mostra **Autorizzazione necessaria**, fai clic su **Accedi**, approva nel browser e incolla il codice restituito. (Gli amministratori accedono ai server dello spazio di lavoro per tutte le esecuzioni; gli accessi personali coprono solo le tue esecuzioni.)
+4. **Client OAuth (solo se l'accesso viene rifiutato):** alcuni server accedono solo ai client registrati in precedenza presso di loro. Registra un'applicazione OAuth presso il provider, consenti il **URI di reindirizzamento** mostrato dall'editor, poi modifica il server e inserisci l'**Id client** (e il **Segreto client**, se il provider ne ha emesso uno) in **Avanzate**. Il segreto è di sola scrittura: può essere inserito ma non viene mai più mostrato; cambiare il client disconnette il server.
 
 ## Guide correlate
 

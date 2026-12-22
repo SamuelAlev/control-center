@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
@@ -16,7 +15,6 @@ import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_composer_draft_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
@@ -65,6 +63,7 @@ Message _makeMessage({
   int? lineEnd,
   String status = 'open',
   String content = 'This is a bug',
+  String? modelLabel,
   DateTime? createdAt,
 }) {
   return Message(
@@ -83,6 +82,7 @@ Message _makeMessage({
       'filePath': ?filePath,
       'lineNumber': ?lineNumber,
       'lineEnd': ?lineEnd,
+      'modelLabel': ?modelLabel,
     },
     createdAt: createdAt ?? _defaultCreatedAt,
   );
@@ -105,6 +105,9 @@ class _RecordingConversations implements ConversationRepository {
     required String spaceId,
     required String title,
     required Mode mode,
+    required RunSettings? runSettings,
+    required String? instructions,
+    required List<String>? skills,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -156,7 +159,6 @@ Widget _buildTestApp(
   Stream<List<Message>>? messages,
   Object? error,
   List<Override> overrides = const [],
-  Map<String, Agent> agents = const {},
   List<PrCodeReviewComment> githubComments = const [],
 }) {
   final streamOverride = error != null
@@ -166,7 +168,6 @@ Widget _buildTestApp(
   return ProviderScope(
     overrides: [
       activeWorkspaceIdProvider.overrideWith(_ReviewWorkspaceId.new),
-      agentDetailProvider.overrideWith((ref, id) async => agents[id]),
       workspacesProvider.overrideWith(
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
@@ -317,10 +318,7 @@ void main() {
     );
     expect(reply, findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('msg-1')),
-        matching: reply,
-      ),
+      find.descendant(of: find.byKey(const ValueKey('msg-1')), matching: reply),
       findsOneWidget,
     );
     expect(
@@ -519,45 +517,32 @@ void main() {
     final messages = [
       _makeMessage(
         id: 'msg-a',
-        senderId: 'agent-alpha',
+        senderId: 'conv-a/main',
         priority: 'p0',
         lineNumber: 42,
+        modelLabel: 'Claude Sonnet 4.5',
       ),
+      // A reviewer whose run recorded no model reads as "Assistant".
       _makeMessage(
         id: 'msg-b',
-        senderId: 'agent-beta',
+        senderId: 'conv-b/main',
         priority: 'p2',
         lineNumber: 42,
       ),
     ];
     await tester.pumpWidget(
-      _buildTestApp(
-        _buildWidget(),
-        messages: Stream.value(messages),
-        // Only one reviewer still exists; the other's record is gone.
-        agents: {
-          'agent-alpha': Agent(
-            id: 'agent-alpha',
-            name: 'Security reviewer',
-            title: 'Reviewer',
-            agentMdPath: '/a/agent-alpha.md',
-            workspaceId: 'ws-1',
-            skills: AgentSkills(const []),
-            createdAt: DateTime(2025),
-          ),
-        },
-      ),
+      _buildTestApp(_buildWidget(), messages: Stream.value(messages)),
     );
     await tester.pump();
     await tester.pump();
     // The finding's own body names its reviewer too, hence "at least one".
-    expect(find.text('Security reviewer'), findsWidgets);
-    expect(find.text('Unknown agent'), findsWidgets);
+    expect(find.text('Claude Sonnet 4.5'), findsWidgets);
+    expect(find.text('Assistant'), findsWidgets);
     expect(find.text('Bug · P0'), findsOneWidget);
     expect(find.text('Bug · P2'), findsOneWidget);
-    // The sender id is an internal UUID and never reaches the reader.
-    expect(find.textContaining('agent-alpha'), findsNothing);
-    expect(find.textContaining('agent-beta'), findsNothing);
+    // The sender id is an internal principal id and never reaches the reader.
+    expect(find.textContaining('conv-a'), findsNothing);
+    expect(find.textContaining('conv-b'), findsNothing);
   });
 
   testWidgets('disagreements panel absent when no conflicts', (tester) async {

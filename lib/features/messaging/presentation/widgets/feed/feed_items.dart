@@ -234,21 +234,12 @@ _TurnAnnotations _pairTurnAnnotations(List<Message> messages) {
     for (final m in messages)
       if (m.isAgentTurn) m.id: m,
   };
-  final pendingWakesByAgent = <(String, String, String), Message>{};
   final latestTurnByAgent = <(String, String, String), Message>{};
   final latestFindingByConv = <(String, String), Message>{};
 
   for (final m in messages) {
     if (m.isAgentTurn) {
-      final agentKey = (m.spaceId, m.conversationId, m.senderId);
-      latestTurnByAgent[agentKey] = m;
-      final wake = pendingWakesByAgent.remove(agentKey);
-      if (wake != null) {
-        // Legacy fallback when `wakeRunId` is absent: attach the first
-        // pending wake for this agent to this turn.
-        wakeByTurnId.putIfAbsent(m.id, () => wake);
-        pairedIds.add(wake.id);
-      }
+      latestTurnByAgent[(m.spaceId, m.conversationId, m.senderId)] = m;
       continue;
     }
 
@@ -262,22 +253,13 @@ _TurnAnnotations _pairTurnAnnotations(List<Message> messages) {
           wakeByTurnId.putIfAbsent(turn.id, () => m);
           pairedIds.add(m.id);
         }
-        continue;
-      }
-      final agentId = m.metadata?['wakeAgentId'];
-      if (agentId is String && agentId.isNotEmpty) {
-        pendingWakesByAgent.putIfAbsent(
-          (m.spaceId, m.conversationId, agentId),
-          () => m,
-        );
       }
       continue;
     }
 
     if (m.isReviewNode) {
       latestFindingByConv[(m.spaceId, m.conversationId)] = m;
-      final turn =
-          latestTurnByAgent[(m.spaceId, m.conversationId, m.senderId)];
+      final turn = latestTurnByAgent[(m.spaceId, m.conversationId, m.senderId)];
       if (turn != null) {
         (findingsByTurnId[turn.id] ??= []).add(m);
         pairedIds.add(m.id);

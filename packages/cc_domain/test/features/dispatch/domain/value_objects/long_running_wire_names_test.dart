@@ -2,12 +2,11 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.d
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_unattended_policy.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verdict.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
 import 'package:test/test.dart';
 
-/// Every enum the wake, peer-ask, improvement and goal-verification model
+/// Every enum the wake, improvement and goal-verification model
 /// persists: snake_case wire names that are unique, parse back, and refuse
 /// anything else.
 void main() {
@@ -88,27 +87,6 @@ void main() {
     (v) => v.wire,
     WakeRuleOriginWire.tryParse,
     WakeRuleOriginWire.wireNames,
-  );
-  pin(
-    'PeerAskKind',
-    PeerAskKind.values,
-    (v) => v.wire,
-    PeerAskKindWire.tryParse,
-    PeerAskKindWire.wireNames,
-  );
-  pin(
-    'PeerAskMode',
-    PeerAskMode.values,
-    (v) => v.wire,
-    PeerAskModeWire.tryParse,
-    PeerAskModeWire.wireNames,
-  );
-  pin(
-    'PeerAskStatus',
-    PeerAskStatus.values,
-    (v) => v.wire,
-    PeerAskStatusWire.tryParse,
-    PeerAskStatusWire.wireNames,
   );
   pin(
     'ImprovementKind',

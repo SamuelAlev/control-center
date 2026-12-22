@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
 import 'package:cc_domain/features/rigs/domain/repositories/rig_repository.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/enclosure_backend.dart';
@@ -12,11 +13,7 @@ import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
 import 'package:cc_harness/context.dart'
     show serializeHarnessHistory, splitPinnedEvidence;
 import 'package:cc_harness/loop.dart'
-    show
-        SteeringChannel,
-        SteeringMessage,
-        SteeringQueue,
-        laneMessageOrigin;
+    show SteeringChannel, SteeringMessage, SteeringQueue, laneMessageOrigin;
 import 'package:cc_harness/messages.dart'
     show HarnessMessage, HarnessMessageOrigin;
 import 'package:cc_server_core/src/notification_wire.dart';
@@ -57,12 +54,11 @@ void main() {
       bus.dispose();
     });
 
-    void seed({String? agentId = 'agent-1', bool withActiveRun = true}) {
-      rigs.rig = _rig(agentId: agentId);
-      if (withActiveRun && agentId != null) {
-        runLogs.active[agentId] = AgentRunLog(
+    void seed({bool byAgent = true, bool withActiveRun = true}) {
+      rigs.rig = _rig(byAgent: byAgent);
+      if (withActiveRun && byAgent) {
+        runLogs.active['conv-1/${RunRole.agent.wire}'] = AgentRunLog(
           id: 'run-1',
-          agentId: agentId,
           workspaceId: 'ws-1',
           startedAt: DateTime(2026),
           status: RunStatus.running,
@@ -112,7 +108,7 @@ void main() {
         RigControlChanged(
           workspaceId: 'ws-1',
           rigId: 'rig-1',
-          controller: const AgentPrincipal('agent-1'),
+          controller: const AgentPrincipal(conversationId: 'conv-1'),
           occurredAt: DateTime(2026),
         ),
       );
@@ -121,7 +117,7 @@ void main() {
     });
 
     test('a rig nobody is driving steers nobody', () async {
-      seed(agentId: null);
+      seed(byAgent: false);
       await listener.onControlChanged(
         RigControlChanged(
           workspaceId: 'ws-1',
@@ -156,7 +152,6 @@ void main() {
           workspaceId: 'ws-1',
           rigId: 'rig-1',
           reason: RigCloseReason.ttlExpired,
-          agentId: 'agent-1',
           occurredAt: DateTime(2026),
         ),
       );
@@ -201,22 +196,24 @@ void main() {
       expect(steers, hasLength(1));
     });
 
-    test('a failing rig lookup is swallowed, never thrown at the bus', () async {
-      rigs.throwOnGet = true;
-      bus.publish(
-        RigReaped(
-          workspaceId: 'ws-1',
-          rigId: 'rig-1',
-          reason: RigCloseReason.idleTimeout,
-          agentId: 'agent-1',
-          occurredAt: DateTime(2026),
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'a failing rig lookup is swallowed, never thrown at the bus',
+      () async {
+        rigs.throwOnGet = true;
+        bus.publish(
+          RigReaped(
+            workspaceId: 'ws-1',
+            rigId: 'rig-1',
+            reason: RigCloseReason.idleTimeout,
+            occurredAt: DateTime(2026),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(steers, isEmpty);
-    });
+        expect(steers, isEmpty);
+      },
+    );
 
     test('a rig event\'s steering is dropped, not pinned as the person\'s '
         'words, at a compaction', () async {
@@ -295,20 +292,20 @@ void main() {
       expect(frame.params.containsKey('controller'), isFalse);
     });
 
-    test('a reap frame carries the reason and the driving agent', () {
+    test('a reap frame carries the reason and the conversation', () {
       final frame = rigReapedFrame(
         RigReaped(
           workspaceId: 'ws-1',
           rigId: 'rig-1',
           reason: RigCloseReason.idleTimeout,
-          agentId: 'agent-1',
           occurredAt: DateTime(2026),
+          conversationId: 'conv-1',
         ),
       );
 
       expect(frame.method, 'notifications/rig_reaped');
       expect(frame.params['reason'], 'idleTimeout');
-      expect(frame.params['agent_id'], 'agent-1');
+      expect(frame.params['conversation_id'], 'conv-1');
     });
 
     test('only a backend failure produces a close frame — the rest are '
@@ -333,17 +330,18 @@ void main() {
   });
 }
 
-Rig _rig({String? agentId}) => Rig(
+Rig _rig({required bool byAgent}) => Rig(
   id: 'rig-1',
   workspaceId: 'ws-1',
   surface: RigSurface.computer,
   backend: EnclosureBackend.qemuHvf,
   status: const RigReady(),
-  spec: RigSpec(surface: RigSurface.computer, agentId: agentId),
-  createdBy: const AgentPrincipal('agent-1'),
+  spec: RigSpec(surface: RigSurface.computer),
+  createdBy: byAgent
+      ? const AgentPrincipal(conversationId: 'conv-1')
+      : const UserPrincipal('user-1'),
   createdAt: DateTime(2026),
   lastActivityAt: DateTime(2026),
-  agentId: agentId,
 );
 
 class _FakeRigRepository implements RigRepository {
@@ -359,18 +357,23 @@ class _FakeRigRepository implements RigRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName} not used by this test');
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    '${invocation.memberName} not used by this test',
+  );
 }
 
 class _FakeRunLogRepository implements AgentRunLogRepository {
   final Map<String, AgentRunLog> active = {};
 
   @override
-  Future<AgentRunLog?> activeRunForAgent(String workspaceId, String agentId) async =>
-      active[agentId];
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async => active['$conversationId/${role.wire}'];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName} not used by this test');
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    '${invocation.memberName} not used by this test',
+  );
 }

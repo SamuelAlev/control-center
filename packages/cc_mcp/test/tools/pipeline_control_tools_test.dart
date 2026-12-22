@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, NotFoundException, WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/value_objects/gated_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -144,10 +145,7 @@ class _Authoring implements PipelineAuthoringPort {
           ),
       ],
       warnings: const [],
-      diff: PipelineDiff.between(
-        pipelines[definition.pipelineId],
-        definition,
-      ),
+      diff: PipelineDiff.between(pipelines[definition.pipelineId], definition),
     );
   }
 
@@ -393,7 +391,7 @@ class _Runs implements PipelineRunControlPort {
 
 const _alice = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   conversationId: 'c-own',
   spaceId: 's-own',
   attested: true,
@@ -402,7 +400,7 @@ const _alice = McpCallScope(
 );
 const _nobody = McpCallScope(
   workspaceId: 'ws1',
-  agentId: 'agent-1',
+  runRole: RunRole.agent,
   attested: true,
 );
 
@@ -793,7 +791,7 @@ void main() {
     () async {
       const unrecorded = McpCallScope(
         workspaceId: 'ws1',
-        agentId: 'agent-1',
+        runRole: RunRole.agent,
         attested: true,
         actingUserId: 'alice',
       );

@@ -1,8 +1,8 @@
 ---
 title: Költségek, megfigyelhetőség és diagnosztika
-description: Kövesse nyomon és korlátozza az ügynökök költését, vizsgálja az élő futtatásokat és a szkriptnaplókat, és hibaelhárítsa azokat az ügynököket, amelyek nem indulnak el.
+description: A nyomon követés és az ügynökköltés korlátozása, havi munkaterületi költségkeret beállítása, bármely futtatás és naplói megtalálása a Futtatások oldalon, valamint az el nem induló ügynökök hibaelhárítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Nyissa meg a **Megfigyelhetőség** elemet az oldalsáv láblécéből a használat, a költségek, az élő ügynökök, a minőségi értékelések és a kódmód-futtatások megtekintéséhez (a szerveren a legutóbbi 2000 futtatást olvassa be). Az árakat a models.dev adja; az árazatlan és a helyi modellek **$0** értéket rögzítenek.
@@ -14,14 +14,15 @@ A címsorban lévő **használati chip** a csatlakoztatott fiókok élő csomagk
 | Fül | Mit mutat |
 | --- | --- |
 | **Használat** | Összes token, aktív sorozatok, egyéves aktivitásnaptár (napi / heti / halmozott), 7 és 30 napos trendek és modellmegoszlás |
-| **Betekintések** | Költségdiagramok tartomány, ügynök, modell, állapot és szerep szerint szűrve, **Költség szerep szerint** (fő / alügynök / tanácsadó), **Tokenmodell (5 tengely)**, legfontosabb ügynökök, futtatási lista és csak helyben tárolt frusztrációjel-számlálók |
+| **Betekintések** | Tartomány, beszélgetés, modell, állapot és szerep szerint szűrt költségdiagramok, **Költség szerep szerint** (**Fő**: legfelső szintű beszélgetések; **Alügynökök**: gyermekbeszélgetések és a harness által egy futtatáson belül indított alügynökök), **Tokenmodell (5 tengely)**, a legfontosabb beszélgetések, futtatási lista és csak helyben tárolt frusztrációjel-számlálók |
 | **Élő** | Futó ügynökök élő átirattal és **Ügynök kilövése** gombbal, a flotta **Workerek** és **Feladatok** nézete, valamint csak helyben tárolt **Beállított korlátok** / célok (csak tájékoztató jellegűek, nem állítják le a futtatásokat) |
 | **Minőség** | Képesség-értékelési kampányok, a legutóbbi futtatások benchmarkja (sikerességi arány, **Költség / feladat**, kísérletek, másolható Markdown-jelentés) és értékelési csomagok |
+| **Futtatások** | Jobb felső gomb, amely megnyitja a [Futtatások oldalt](#futtatás-megkeresése): a munkaterület minden ügynökfuttatása a naplóival |
 | **Kódfuttatások** | A jobb felső gomb, amely felsorolja az összes [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptet, szűrhető eredmény, futtatás vagy ügynök szerint |
 
 ## Az autonóm költés korlátozása és a tokenhasználat csökkentése
 
-Az interaktív csevegési körökre nincs kemény korlát. Az autonóm futtatásokra az alábbi korlátok vonatkoznak:
+Az interaktív csevegési körökhöz nincs saját költségkorlát. Az autonóm futtatásokra az alábbi korlátok vonatkoznak:
 
 | Futtatás típusa | Alapértelmezett plafon |
 | --- | --- |
@@ -29,18 +30,41 @@ Az interaktív csevegési körökre nincs kemény korlát. Az autonóm futtatás
 | Ütemezett / figyelő futtatás | 5 $/futtatás; 50 $ ütemezési plafon (vagy `--budget` / a munkaterület alapértelmezése) |
 | Cél utáni véleményezés vagy `/refine` | 1 $ |
 
-Ha egy korlátozott futtatás eléri a plafonját, leáll: céloknál a **Költségkeret kimerítve** állapot lép életbe, az orchestrációs plafonon visszatartott pipeline-futtatásoknál pedig a **Plafon emelése** gomb segít.
+Ha egy korlátozott futtatás eléri a plafonját, leáll (céloknál a **Költségkeret kimerítve** állapot). A **Költségkorlát futtatásonként** beállítású pipeline-futtatás a plafonnál visszatartva marad, amíg a kérelmezője vagy egy munkaterület-adminisztrátor nem kattint a **Plafon emelése** gombra (lásd: [Pipeline-ok és eseményindítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/#futtatás-és-figyelés)).
 
-**Token-használat csökkentése:** hosszú csevegéseknél futtassa a `/compact` parancsot, csökkentse ügynökönként a **Gondolkodási erőfeszítés** értékét, használjon olcsóbb modelleket a triázs- és szintetizáló ügynökökhöz, és vizsgálja meg a szokatlanul drága átiratokat a **Betekintések** részben.
+### Havi munkaterületi költségkeret beállítása
+
+Nyissa meg a **Beállítások → Munkaterület → Modellek → Havi költségkeret** menüpontot. Minden tag látja az ebben a hónapban költött összeget (UTC szerinti naptári hónap) a korláthoz viszonyítva; ezt csak a munkaterület-adminisztrátorok módosíthatják.
+
+1. Adjon meg egy **Havi limit** összeget egész dollárban (legfeljebb 1 000 000 dollár), majd kattintson a **Limit mentése** gombra. A sáv a limit 80%-ánál figyelmeztető színűre vált.
+2. Hagyja bekapcsolva a **Felügyelet nélküli futtatások tartása a limitnél** beállítást (ez az alapértelmezés), hogy a limit kötelező erejű legyen. Kikapcsolva a limit elérése csak figyelmeztetést jegyez fel.
+3. A feloldáshoz emelje meg a limitet, vagy kattintson a **Limit eltávolítása** gombra.
+
+Ha a hónap költése eléri a kötelező erejű limitet:
+
+- Azok a futtatások, amelyek anélkül indulnak, hogy valaki gépelne (ütemezések, célok, pull request-válaszok, gyermekbeszélgetések jelentései), várakoznak. A szerver percenként újra ellenőrzi, és amint a limitet megemelik vagy eltávolítják, vagy elkezdődik a következő hónap, elindítja őket. A 7 napig még várakozó futtatás lejár, a beszélgetésében megjegyzéssel.
+- Az ügynökök nem indíthatnak gyermekbeszélgetéseket (a `spawn_agent` hívást elutasítják).
+- A már folyamatban lévő futtatások befejeződnek, és a személy által küldött üzenet továbbra is elindít egy futtatást.
+
+**A token-használat csökkentése:** hosszú beszélgetéseknél futtassa a `/compact` parancsot, csökkentse a beszélgetés **Erőfeszítés** értékét, a **Modell a rövid feladatokhoz** beállításban állítson be egy kis modellt, a csak olvasható gyermekbeszélgetéseket olcsóbb modellekre állítsa, és vizsgálja meg a szokatlan átiratokat a **Betekintések** részben. Lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/).
+
+## Futtatás megkeresése
+
+A **Futtatások** oldal felsorolja a munkaterület minden ügynökfuttatását, a legújabbakat elöl: a beszélgetések és gyermekbeszélgetéseik futtatásait, az ellenőrzőket, a pipeline-lépéseket és az ütemezett futtatásokat. Minden futtatást a beszélgetése elérési útja jelöl (`Release prep › Scout the callers`), az ellenőrzőét pedig az **Ellenőrző** címke. Nyissa meg a **Megfigyelhetőség** részben lévő **Futtatások** gombról, vagy az **Ügynökfuttatások** parancsot a parancspalettán.
+
+- **Szűrő** a **Tér**, a **Beszélgetés** (vagy egy beszélgetés **gyermekei**), a **Szerep** (ügynök vagy ellenőrző), a **Modell**, az **Állapot** és a **Hogyan ért véget** (**Befejezve**, **Sikertelen**, **Személy állította le**, **Költségkeret elérve**, **Elhallgatott**, **Használati limit**, **A szerver leállt**) szerint.
+- **Futtatás megnyitása** a modelljéhez, kezdetéhez, végéhez és időtartamához, a hibához, az összefoglalóhoz, ahhoz a futtatáshoz, amely elindította, és az általa indított futtatásokhoz, az átirathoz és a nyers naplóhoz (a **Naplóútvonal másolása** a szerveren lévő fájlt adja).
+
+A lista egyszerre 50 futtatást tölt be; a végén kattintson a **Régebbi futtatások betöltése** gombra, hogy tovább visszamenjen.
 
 ## Egy ügynök diagnosztizálása
 
 Ha egy ügynök nem válaszol vagy hibázik, fentről lefelé haladva vizsgálja meg a következőket:
 
-1. **Futtatási naplók:** nyissa meg a **Beállítások → Munkaterület → Ügynökök → `<agent>` → Naplók → Megtekintés** menüpontot a nyers eseményfolyamhoz (a **Leállítás** és a **Futó leállítása** vezérlők a futó futtatásokat kezelik).
-   - *Nincsenek futtatások:* az üzenet nem `@`-említette megfelelően az ügynököt; ellenőrizze a 2. lépést.
+1. **Futtatási napló:** keresse meg a futtatást a [Futtatások oldalon](#futtatás-megkeresése), és nyissa meg a **Hiba** és a **Nyers napló** részét.
+   - *Nincs futtatás:* a beszélgetésnek nincs modellje, a munkaterületnek pedig nincs alapértelmezettje; válasszon egyet a szerkesztőmezőben (lásd: [Modell és erőfeszítés kiválasztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/modell-es-erofeszites/)), majd ellenőrizze a 2. lépést.
    - *Azonnali hiba:* indítási hiba, hiányzó hitelesítő adat, vagy a *„Ezen a szerveren nincs homokozó, ezért az ügynököket csak a tulajdonosa futtathatja itt”* üzenet (lásd: [Védelmi szabályzatok és homokozó-szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)).
-   - *Elakadt futtatás:* állítsa le, és ellenőrizze a **Speciális → Néma időkorlát (perc)** beállítást.
+   - *Elhallgatott:* a futtatás 15 percig nem adott kimenetet (Terv és Átnézés módban 10 percig), és leállították.
 2. **Háttérrendszer-vizsgálat:** **Beállítások → Szerver → Modellszolgáltatók → Észlelt futtatók**. Kattintson a **Frissítés** gombra a szerver gépének `PATH` változójának újravizsgálásához. (A grafikus felületről indított alkalmazások kimaradhatnak a csak shellben elérhető `PATH`-bejegyzésekből.)
 3. **Szerver állapota:** **Beállítások → Szerver → Kapcsolat és állapot**, vagy `curl http://localhost:9030/healthz`.
 4. **Gazdagép-diagnosztika:** a **Beállítások → Szerver → Karbantartás → Diagnosztika és adatvédelem** részben látható a gazdagép által kínált homokozó-háttérrendszerek listája, a beágyazómodell állapota és a **Naplózási szint**.

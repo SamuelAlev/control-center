@@ -4,6 +4,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.da
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/agent/pipeline_agent_links.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_shortcuts.dart';
@@ -28,6 +29,7 @@ class PipelineEditorCanvas extends ConsumerStatefulWidget {
     required this.onMoveNode,
     required this.onConnect,
     required this.onDisconnect,
+    required this.onUnlinkAgent,
     required this.onInsertLinked,
     required this.onDeleteStep,
     required this.selectedTriggerId,
@@ -88,6 +90,9 @@ class PipelineEditorCanvas extends ConsumerStatefulWidget {
 
   /// Midpoint-handle disconnect.
   final void Function(String fromStepId, String toStepId) onDisconnect;
+
+  /// Agent link handle: unlinks an Agent node from a node that runs it.
+  final void Function(String agentId, String targetId) onUnlinkAgent;
 
   /// Drop-picker pick: create the chosen type at the drop offset and link
   /// it from the connect source.
@@ -210,16 +215,7 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
             onWillAcceptWithDetails: (_) => true,
             onAcceptWithDetails: (details) {
               final def = _toDefinition(details.offset);
-              Offset? at;
-              if (def != null) {
-                at = snapPipelineEditorOffset(
-                  def -
-                      const Offset(
-                        kPipelineEditorNodeWidth / 2,
-                        kPipelineEditorNodeHeight / 2,
-                      ),
-                );
-              }
+              final at = def == null ? null : _slotFromDefinition(def);
               widget.onAddTrigger(details.data.eventType, at);
             },
             builder: (context, triggerCandidates, _) {
@@ -268,6 +264,7 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
                       onInsertPick: _onInsertPick,
                       onCancelInsert: _clearConnect,
                       onDisconnect: widget.onDisconnect,
+                      onUnlinkAgent: widget.onUnlinkAgent,
                       onFit: _fitToContent,
                       onTidy: widget.onTidy,
                       viewport: () => _viewport,
@@ -395,14 +392,19 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
   }
 
   void _tryConnect(String from, String to) {
-    if (from == to) {
-      return;
+    if (_canConnect(from, to)) {
+      widget.onConnect(from, to);
     }
-    final target = widget.definition.step(to);
-    if (target == null || target.kind == StepKind.trigger) {
-      return;
-    }
-    widget.onConnect(from, to);
+  }
+
+  /// Whether a drag from [from] may end on [to]: an Agent node reaches only
+  /// the agent input of a node that runs an agent.
+  bool _canConnect(String from, String? to) {
+    final source = widget.definition.step(from);
+    final target = to == null ? null : widget.definition.step(to);
+    return source != null &&
+        target != null &&
+        pipelineEditorCanConnect(source, target);
   }
 
   void _onMoveUpdate(String id, Offset delta) {
@@ -463,11 +465,7 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
       overrides: _dragPositions,
     );
     final from = _connectFrom;
-    final valid =
-        hover != null &&
-        from != null &&
-        hover != from &&
-        widget.definition.step(hover)?.kind != StepKind.trigger;
+    final valid = from != null && _canConnect(from, hover);
     setState(() {
       _connectPointerScene = def + _shift;
       _connectHoverId = valid ? hover : null;
@@ -516,14 +514,7 @@ class _PipelineEditorCanvasState extends ConsumerState<PipelineEditorCanvas> {
     if (def == null) {
       return;
     }
-    final topLeft = snapPipelineEditorOffset(
-      def -
-          const Offset(
-            kPipelineEditorNodeWidth / 2,
-            kPipelineEditorNodeHeight / 2,
-          ),
-    );
-    widget.onDropNodeType(details.data, topLeft);
+    widget.onDropNodeType(details.data, _slotFromDefinition(def));
   }
 
   Offset? _toDefinition(Offset global) {

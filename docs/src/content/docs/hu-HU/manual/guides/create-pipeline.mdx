@@ -1,11 +1,11 @@
 ---
 title: Pipeline-ok és triggerek
-description: Ismételhető DAG-munkafolyamatok építése, kézi, esemény-, ütemezési vagy webhook-triggerek bekötése, futtatásuk, valamint a sikertelen lépések figyelése és helyreállítása.
+description: Ismételhető DAG-munkafolyamatok építése, az ügynökök meghatározása, amelyeket a lépéseik futtatnak, kézi, esemény-, ütemezési vagy webhook-triggerek bekötése, valamint a sikertelen lépések figyelése és helyreállítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-A **pipeline** egy újrafelhasználható, gráf alapú munkafolyamat, amely ügynökfuttatásokból, shell-szkriptekből, útválasztókból és jóváhagyásokból áll. A definíciókat a **Beállítások → Munkaterület → Pipeline-ok** alatt kezelheti, a futtatásukat és figyelésüket pedig az oldalsávban, a **Pipeline-ok** alatt végezheti.
+A **pipeline** egy újrafelhasználható, gráf alapú munkafolyamat ügynökfuttatásokból, shell-szkriptekből, útválasztókból és jóváhagyásokból. Minden ügynököt futtató lépés megadja, melyik ügynökkel fut, egy **Ügynök** csomóponton vagy a saját definíciójával. A definíciókat a **Beállítások → Munkaterület → Pipeline-ok** alatt kezelheti, futtatásukat és figyelésüket pedig az oldalsávban, a **Pipeline-ok** alatt végezheti.
 
 Minden csomóponttípus és triggeradat a [Pipeline-lépések és domain-események](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) oldalon található.
 
@@ -13,19 +13,34 @@ Minden csomóponttípus és triggeradat a [Pipeline-lépések és domain-esemén
 
 1. Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** menüpontot, kattintson az **Új pipeline** gombra, és nevezze át. (A beépített pipeline-ok csak olvashatók — a testreszabáshoz kattintson a **Duplikálás** gombra.)
 2. Húzzon csomópontokat a **Csomópontkönyvtár** részből a vászonra, és kösse minden kimeneti portot a következő csomópont bemeneti portjához (kapcsolatra mutatva → **Kapcsolat eltávolítása**).
-   - **Ügynök-csomópontok** (prompt, csapatkiosztás, for-each, jóváhagyás, cél) térre szorulnak: kösse eléjük egy **Open conversation** csomópontot (repókkal és ággal), vagy válasszon egy meglévő teret.
-3. Válasszon ki egy csomópontot, és állítsa be a **Név**, az **Ügynök / promptsablon** (a `{{key}}` helyőrzőkhöz használja a **Változó beszúrása** lehetőséget), a **Kimeneti kulcs**, az **Indítás, ha**, az **Útválasztási kulcs** (útválasztók után), az **Időtúllépés (ms)**, az **Újrapróbálkozások**, a **Folytatás, ha ez a lépés sikertelen**, a **Reducer** és a **Kimeneti séma (JSON)** mezőket.
-4. Kattintson a **Mentés** gombra, majd ellenőrizze, hogy a pipeline **engedélyezés kapcsolója** be van-e kapcsolva a listában (a letiltott pipeline-ok soha nem futnak).
+   - **Ügynököt futtató csomópontok** (prompt, for-each, jóváhagyás, cél) térre szorulnak: kösse eléjük egy **Beszélgetés megnyitása** csomópontot (repókkal és ággal), vagy válasszon egy meglévő teret.
+3. Adja meg minden ügynököt futtató csomópontnak az ügynökét (lásd: [Az ügynök meghatározása, amelyet egy lépés futtat](#az-ügynök-meghatározása-amelyet-egy-lépés-futtat)).
+4. Válasszon ki egy csomópontot, és állítsa be a **Név**, a **Prompt sablon** (a `{{key}}` helyőrzőkhöz használja a **Változó beszúrása** lehetőséget), a **Kimeneti kulcs**, az **Indítás, ha**, az **Útválasztási kulcs** (útválasztók után), az **Időtúllépés (ms)**, az **Újrapróbálkozások**, a **Folytatás, ha ez a lépés sikertelen**, a **Reducer** és a **Kimeneti séma (JSON)** mezőket.
+5. Kattintson a **Mentés** gombra, majd ellenőrizze, hogy a pipeline **engedélyezés kapcsolója** be van-e kapcsolva a listában (a letiltott pipeline-ok soha nem futnak).
 
 :::note[Bash-szkriptlépések]
 Bash-lépéseket csak a munkaterület-adminisztrátorok menthetnek. A szkriptek a gazdagép OS-homokozójában futnak (ha az nem érhető el, elutasítódnak), egy közös könyvtárat használnak a futtatás során, és a `gh` / `git clone` paranccsal olvashatnak (de nem írhatnak) egy csatolt GitHub-repóból.
 :::
 
+## Az ügynök meghatározása, amelyet egy lépés futtat
+
+Az ügynök magában a pipeline-ban van definiálva: utasításai, modellje és erőfeszítése, valamint a képességek, amelyeket felajánl neki.
+
+1. Húzzon egy **Ügynök** csomópontot a csomóponttárból a vászonra. Az ellenőrzőpanelen állítsa be:
+   - **Név** (pl. `Reviewer`);
+   - **Utasítások**: ki az ügynök és hogyan dolgozik, az őt futtató minden csomópont promptja előtt;
+   - **Modell**: egy modell és erőfeszítés, vagy üres, ha a munkaterület alapértelmezettjét használja;
+   - **Készségek**: jelöljön be munkaterületi és repó-készségeket, vagy a **Minden készség felajánlása** lehetőséget (ez a később hozzáadottakat is magában foglalja).
+2. Húzzon az Ügynök-csomópont portjától arra a csomópont alsó szélére, amelynek futtatnia kell. A kapcsolat szaggatott vonallal rajzolódik; egy Ügynök-csomópont több csomópontot is kiszolgálhat, és egy csomópont több kapcsolatot is létesíthet.
+3. Egyetlen csomópont beállításához nyissa meg az **Ügynökök** szakaszát, és használja az **Itt határozza meg** lehetőséget. Amit ott beállít, az a csatolt Ügynök-csomópontokra épül: utasításai az övékük után következnek, modellje felülírja, képességei pedig hozzáadódnak az övékhez. Egy csomópont az **Itt határozza meg** lehetőséget Ügynök-csomópont nélkül is használhatja.
+
+Az Ügynök-csomópont sosem fut a folyamatban; ne kösse be a lépések közé. A problémajelvény megjelöli azt a csomópontot, amely ügynököt futtat, de nem nevez meg egyet; azt a hivatkozást, amely nem Ügynök-csomópontra mutat; és azt az Ügynök-csomópontot, amelyre senki sem hivatkozik. A beépített pipeline-ok saját Ügynök-csomópontokkal rendelkeznek, mindegyik egy utasítási prompttal és képességkészlettel a munkaterület alapértelmezett modelljén, és aszerint vannak címkézve, mit csinál az ügynök (Fejlesztő, QA, Architekt, Biztonság, Teljesítmény, Vezető, Könyvtáros); egy beépített pipeline csak azokat adja hozzá, amelyekre lépései hivatkoznak. Egy beépített pipeline másolatával módosíthatja Ügynök-csomópontjainak utasításait, modelljét vagy képességeit.
+
 ## Triggerek és bemenetek hozzáadása
 
 Húzzon triggereket a csomópontkönyvtár **Triggerek** részéből, kösse őket a kezdő lépéshez, válassza ki a triggert, és kapcsolja be az **Engedélyezve** opciót (a trigger-módosítások automatikusan mentődnek; eseménytípusonként legfeljebb egy trigger, pipeline-onként pedig egy webhook engedélyezett):
 
-- **Kézi futtatás:** lehetővé teszi az indítást a **Pipeline-ok → Pipeline futtatása** menüpontból. Itt típusos **Bemenetek** adhatók meg (Szöveg, Többsoros, Szám, Kapcsoló, Választás, Repó), valamint opcionálisan a **Max. párhuzamos futtatás** érték.
+- **Kézi futtatás:** lehetővé teszi az indítást a **Pipeline-ok → Pipeline futtatása** menüpontból. Itt típusos **Bemenetek** adhatók meg (Szöveg, Többsoros, Szám, Kapcsoló, Választás, Repó), továbbá opcionálisan egy **Max. párhuzamos futtatás** és egy **Költségkorlát futtatásonként** (egész dollárban).
 - **Eseményindító:** domain-eseményekre indul, például a **PR összefésülve**, a **Jegy hozzárendelve** vagy a **Környezet kész** eseményekre (a **PR állapota változott** eseményt a `merged`, `closed`, `approved`, `opened` vagy `reopened` értékkel szűrheti).
 - **Ütemezés:** 5 mezős cron-kifejezést (`0 9 * * 1`) vagy `every:<seconds>` értéket fogad el, opcionálisan IANA-**Időzóna** megadásával (alapértelmezés: UTC), valamint az **Elmulasztott futtatásoknál** beállítással (**Egyszer futtatás** vagy **Kihagyás**).
 - **Webhook:** titkos útvonalat hoz létre: `POST /webhooks/<token>`. A kéréseknek hordozniuk kell az `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` fejlécet (különben `401 invalid signature`). Az ismétlődő kéréseket a deduplikációs kulcs alapján figyelmen kívül hagyja.
@@ -40,17 +55,17 @@ Nem kézi eseményindítók bekapcsolásához munkaterület-adminisztrátor szü
 
 Kattintson a gráf bármely lépésére a **Bemenet**, a **Kimenet** (`submit_output` vagy stdout), a **Hiba** / **Kihagyva** oka, az **Indítva / Időtartam / Korábbi próbálkozások**, a **Költség** és az élő **Ügynöktevékenység** megtekintéséhez.
 
-- A **Felfüggesztve** állapot normális, amíg egy ügynökre vagy jóváhagyásra várnak (24 órás időtúllépés, kivéve az orchestrációkat és a **Pursue a goal** lépéseket).
+- A **Felfüggesztve** állapot normális, amíg egy ügynökre vagy jóváhagyásra várnak (24 órás időtúllépés, kivéve a **Pursue a goal** lépéseket).
+- **Visszatartva a költségkorlátnál:** a **Költségkorlát futtatásonként** beállítású pipeline futtatása leállítja a lépések indítását, amint költése eléri a korlátot. Az indítója vagy egy munkaterület-adminisztrátor a futtatás oldalán kattint a **Plafon emelése** gombra, és magasabb összeget ad meg; a futtatás onnan folytatódik, ahol visszatartották.
 - **Helyreállítás:** hárítsa el az okot (hiányzó `{{key}}` változó, időtúllépés ms-ban, bash-kilépési kód, sémaeltérés vagy hiányzó szoba), majd kattintson az **Újrapróbálás** gombra egy sikertelen vagy megszakított futtatásnál. A befejezett és kihagyott lépések megtartják a kimenetüket.
 - **Leállítás:** jelölje ki az aktív lépést, és kattintson a **Futó leállítása** gombra (ez sikertelenné teszi a futtatást). Az óra ikonnal megtekintheti a korábbi újrapróbálkozásokat, a **Törlés** gombbal pedig eltávolíthatja a futtatást.
 
 ## Kapcsolódó útmutatók
 
-- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
 - [Pull requestek átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
 - [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
 
 ## Kapcsolódó fogalmak
 
-- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Jegyek, pipeline-ok és gyermekbeszélgetések](/hu-HU/kezikonyv/fogalmak/jegyek/)
 - [Pipeline-lépések és domain-események referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)

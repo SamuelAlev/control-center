@@ -9,9 +9,6 @@ enum ApprovalKind {
   /// Cutting or shipping a release.
   release('Release', 'release'),
 
-  /// Hiring (adding) a new agent.
-  hire('Hire', 'hire'),
-
   /// A custom, caller-defined governed action.
   custom('Custom', 'custom');
 

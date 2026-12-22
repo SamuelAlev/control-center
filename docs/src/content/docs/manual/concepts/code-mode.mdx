@@ -7,15 +7,15 @@ Sending all ~200 Control Center tools on every turn wastes tokens and degrades m
 
 ## Direct, script-only, and deferred tools
 
-1. **Direct set (~15 tools):** core file/shell tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, and the mode's deliverable verbs — always sent in full.
+1. **Direct set (~15 tools):** core file/shell tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, and the mode's deliverable verbs — always sent in full.
 2. **Script-only tools (when `repl` is available):** reached inside JavaScript scripts via `tools.<name>(args)`. Their schemas never reach the model prompt, saving tokens and keeping intermediate results out of context.
-3. **Deferred tools (loaded on first use):** tools that scripts may not call (approvals, delegation, skills, policy, `eval`, `compact`) appear by name only and load on demand via `search_tools` (built-in harness) or first direct call. With `--tool-deferral=off`, deferral turns off while script-only stays script-only.
+3. **Deferred tools (loaded on first use):** tools that scripts may not call (approvals, run starts, skills, policy, `eval`, `compact`) appear by name only and load on demand via `search_tools` (built-in harness) or first direct call. With `--tool-deferral=off`, deferral turns off while script-only stays script-only.
 
 External MCP clients always see the full `tools/list` (only agent runs started by Control Center receive the trimmed `repl` surface).
 
 ## Prompt caching
 
-Provider prompt caches match exact byte prefixes (reads cost ~10% of fresh tokens and save rate limits on Anthropic). To keep hit rates high, the harness **only appends**: new messages at the end and newly loaded tool schemas *after* the cached tool block. Tools and system prompt cache for an hour; subagents of the same shape stagger startup so siblings read the first child's cache entry instead of rebuilding it.
+Provider prompt caches match exact byte prefixes (reads cost ~10% of fresh tokens and save rate limits on Anthropic). To keep hit rates high, the harness **only appends**: new messages at the end and newly loaded tool schemas *after* the cached tool block. Tools and system prompt cache for an hour; child conversations of the same shape stagger startup so siblings read the first child's cache entry instead of rebuilding it.
 
 ## Code mode (`repl`)
 

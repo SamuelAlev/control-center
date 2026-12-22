@@ -7,6 +7,7 @@ import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/conversation_progress/progress_artifact.dart';
+import 'package:cc_remote/widgets/conversation_progress/progress_plan.dart';
 import 'package:cc_remote/widgets/messaging/sent_attachments.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -17,15 +18,19 @@ class ProgressOutputRow extends ConsumerWidget {
   const ProgressOutputRow({
     required this.scope,
     required this.message,
-    required this.openedArtifactId,
-    required this.onToggleArtifact,
+    required this.openedId,
+    required this.onToggleOpen,
     super.key,
   });
 
   final ProgressScope scope;
   final MessageDto message;
-  final String? openedArtifactId;
-  final ValueChanged<String> onToggleArtifact;
+
+  /// The artifact or plan opened in place in the outputs list, if any.
+  final String? openedId;
+
+  /// Opens the artifact or plan with the given id, or closes it when open.
+  final ValueChanged<String> onToggleOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,16 +81,18 @@ class ProgressOutputRow extends ConsumerWidget {
                 CcButton(
                   size: CcButtonSize.lg,
                   variant: CcButtonVariant.secondary,
-                  onPressed: () => onToggleArtifact(artifactId),
+                  onPressed: () => onToggleOpen(artifactId),
                   child: Text(
-                    openedArtifactId == artifactId
+                    openedId == artifactId
                         ? l.progressHideArtifact
                         : l.progressReadArtifact,
                   ),
                 ),
-                if (openedArtifactId == artifactId)
+                if (openedId == artifactId)
                   ProgressArtifact(scope: scope, artifactId: artifactId),
               ],
+              if (planId is String && planId.isNotEmpty && openedId == planId)
+                ProgressPlan(scope: scope, planId: planId),
               if (attachments.isNotEmpty) ...[
                 SentAttachments(
                   attachments: attachments,
@@ -102,13 +109,12 @@ class ProgressOutputRow extends ConsumerWidget {
                     CcButton(
                       size: CcButtonSize.lg,
                       variant: CcButtonVariant.secondary,
-                      onPressed: () => context.push(
-                        remoteWorkspaceLocation(
-                          '/plans/${Uri.encodeComponent(planId)}',
-                          scope.workspaceId,
-                        ),
+                      onPressed: () => onToggleOpen(planId),
+                      child: Text(
+                        openedId == planId
+                            ? l.progressHidePlan
+                            : l.progressOpenPlan,
                       ),
-                      child: Text(l.progressOpenPlan),
                     ),
                   for (final reference in references)
                     if (reference.type == EntityRefType.pullRequest &&

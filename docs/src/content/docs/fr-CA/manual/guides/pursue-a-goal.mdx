@@ -2,7 +2,7 @@
 title: Objectifs de longue durée
 description: Donnez à un agent un objectif qu’il poursuit au fil d’exécutions bornées et de redémarrages, jusqu’à ce que les vérifications et une révision confirment qu’il est terminé.
 slug: fr-CA/manuel/guides/poursuivre-objectif
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Un **objectif** est un travail qu’un agent continue de poursuivre à travers des exécutions bornées (**segments**) et des redémarrages du serveur, jusqu’à ce que les vérifications et une révision confirment qu’il est terminé, qu’une personne le clôture ou qu’une limite soit atteinte. Un agent ne peut pas clore un objectif en se contentant d’affirmer qu’il est terminé.
@@ -21,18 +21,18 @@ Saisissez `/goal` dans le champ de saisie d’une conversation (`/goal` seul ouv
 | `--max <N>` | Nombre maximal de segments (par défaut illimité) |
 | `--days <N>` | Échéance dans ce nombre de jours à partir de maintenant |
 | `--check "<cmd>"` | Commande qui doit réussir avant la fin (5 au maximum ; s’exécute dans le bac à sable du worktree) |
-| `--checker <agent>` | Agent distinct qui examine l’affirmation d’achèvement (nom ou identifiant) |
+| `--checker <adapter/model>` | Modèle qui examine l’affirmation d’achèvement, tel qu’affiché par `list_models` |
 | `--fresh` | Démarrer chaque segment à partir des seules notes de l’objectif, sans historique de la conversation |
 | `--unattended wait` \| `assume` | Indique s’il faut suspendre l’exécution en cas de questions sans réponse, ou supposer une réponse après 10 min |
 
-Un seul objectif actif par agent et par espace de travail. Vous pouvez inclure des sections structurées (`## Success criteria` jusqu’à 12, `## Boundaries`, `## Stop conditions` et `## Checks` — jusqu’à 5, 300 s par défaut et 1 800 s au maximum, ou `environment task <name>`).
+Un seul objectif actif par conversation. Vous pouvez inclure des sections structurées (`## Success criteria` jusqu’à 12, `## Boundaries`, `## Stop conditions` et `## Checks` — jusqu’à 5, 300 s par défaut et 1 800 s au maximum, ou `environment task <name>`).
 
 ## Progression et achèvement d’un objectif
 
 Après chaque segment, le serveur vérifie la progression :
 
 - **A progressé :** le segment suivant démarre.
-- **En attente d’une relance mise en place** (planification, surveillance, question ou ticket délégué) : l’objectif attend celle-ci.
+- **En attente d’une relance mise en place** (planification, surveillance ou sous-conversation) : l’objectif attend celle-ci.
 - **Aucune progression (3 d’affilée) :** l’objectif se met en pause (*Aucune progression dans ses derniers segments*).
 - **Échec (3 d’affilée) :** l’objectif échoue.
 - **Question posée à une personne :** l’objectif se met en pause (**Attend une personne**).
@@ -41,7 +41,7 @@ Après chaque segment, le serveur vérifie la progression :
 Lorsque l’agent appelle `complete_goal` avec des preuves :
 
 1. **Vérifications exécutées** dans un bac à sable (jamais directement sur l’hôte ; si aucun bac à sable n’existe, l’objectif s’arrête en attendant une personne).
-2. **Un relecteur évalue** le résultat (le vérificateur de l’objectif, celui de l’espace ou l’agent lui-même ; une auto-évaluation est signalée **Vérifié par lui-même**). Faire appel à un vérificateur d’un autre fournisseur évite les angles morts.
+2. **Un relecteur évalue** le résultat (le vérificateur de l’objectif, sinon celui de l’espace, sinon le modèle propre à la conversation ; une auto-évaluation est signalée **Vérifié par lui-même**). Utiliser un vérificateur chez un autre fournisseur évite les angles morts.
 3. **Verdict :** *Terminé* clôt l’objectif. *Non terminé* renvoie les constats à l’agent (après 3 rejets ou un verdict incertain, l’objectif attend votre intervention).
 
 ## Suivi, contrôle et règles sans intervention
@@ -55,7 +55,7 @@ Suivez la progression sur la carte **Objectifs** du panneau **Général**, dans 
 
 ## Améliorations après un objectif
 
-Une fois la vérification réussie (ou avec `/refine`), une courte révision en lecture seule (au maximum `$1`) peut proposer des faits de mémoire, des politiques, des notes d’agent ou des modifications de compétences sous **Paramètres → Espace de travail → Mémoire → Améliorations**. Rien ne change tant que ce n’est pas accepté (les modifications de compétences et les politiques de l’espace de travail exigent un administrateur ; les modifications de compétences exigent d’abord une évaluation).
+Une fois la vérification réussie (ou avec `/refine`), une courte révision en lecture seule (au maximum `$1`) peut proposer des faits de mémoire, des politiques ou des modifications de compétences sous **Paramètres → Espace de travail → Mémoire → Améliorations**. Rien ne change tant que ce n’est pas accepté (les modifications de compétences et les politiques de l’espace de travail exigent un administrateur ; les modifications de compétences exigent d’abord une évaluation).
 
 Les objectifs peuvent aussi s’exécuter dans des pipelines, à l’aide de l’étape **Pursue a goal** (`goal.pursue`).
 

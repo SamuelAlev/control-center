@@ -224,7 +224,7 @@ class GuardDecision {
   /// The deciding rule's enforcement level.
   final EnforcementLevel? enforcement;
 
-  /// Which scope decided (`space`/`agent`/`workspace`/`managed`/`preset`/
+  /// Which scope decided (`space`/`workspace`/`managed`/`preset`/
   /// `default`/`role`/`grant`/`membership`).
   final String? sourceScope;
 

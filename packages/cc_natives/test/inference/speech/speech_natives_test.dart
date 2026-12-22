@@ -10,7 +10,9 @@ import 'package:cc_natives/src/inference/cc_inference_bindings.dart';
 import 'package:cc_natives/src/inference/inference_library.dart';
 import 'package:cc_natives/src/inference/speech/meeting_diarization_service.dart';
 import 'package:cc_natives/src/inference/speech/sherpa_onnx_transcriber.dart';
+import 'package:cc_natives/src/inference/speech/sherpa_speech_enhancer.dart';
 import 'package:cc_natives/src/inference/speech/silero_vad_detector.dart';
+import 'package:cc_natives/src/inference/speech/speech_enhancement_worker.dart';
 import 'package:test/test.dart';
 
 /// End-to-end exercise of the speech natives against REAL models and REAL
@@ -27,11 +29,16 @@ import 'package:test/test.dart';
 /// demands non-empty output first and the audio is real speech from `say`
 /// rather than a generated waveform.
 void main() {
-  final repoRoot = _repoRoot();
-  final sileroModel = File('$repoRoot/assets/models/silero-vad/silero_vad.onnx');
   final modelsRoot =
       '${Platform.environment['HOME']}/Library/Application Support/'
       'control-center/models';
+  // The speech gate and the enhancer, as the server's warm-up installs them.
+  // CC_SPEECH_FRONT_END_DIR points at another copy (a scratch download).
+  final frontEndDir =
+      Platform.environment['CC_SPEECH_FRONT_END_DIR'] ??
+      '$modelsRoot/sherpa-onnx-speech-front-end';
+  final sileroModel = File('$frontEndDir/silero_vad.onnx');
+  final enhancerModel = File('$frontEndDir/dpdfnet_baseline.onnx');
   final segmentationModel = File(
     '$modelsRoot/sherpa-onnx-diarization/'
     'sherpa-onnx-pyannote-segmentation-3-0/model.onnx',
@@ -120,6 +127,90 @@ void main() {
     }, skip: skipReason());
   });
 
+  group('speech enhancement', () {
+    String? enhancerSkip() => enhancerModel.existsSync()
+        ? skipReason()
+        : 'enhancer model missing under $frontEndDir';
+
+    test('keeps the length of the audio and the voice in it', () {
+      final enhancer = SherpaSpeechEnhancer.create(
+        modelPath: enhancerModel.path,
+        kind: SpeechEnhancerModelKind.dpdfnet,
+        libPath: libPath,
+      );
+      addTearDown(enhancer.dispose);
+
+      // 128 ms chunks, the shape the client streams.
+      const chunkBytes = 4096;
+      final out = BytesBuilder();
+      for (var o = 0; o < speech!.pcm16.length; o += chunkBytes) {
+        out.add(
+          enhancer.process(
+            Uint8List.sublistView(
+              speech.pcm16,
+              o,
+              math.min(speech.pcm16.length, o + chunkBytes),
+            ),
+          ),
+        );
+      }
+      out.add(enhancer.finish());
+      final cleaned = out.takeBytes();
+
+      expect(
+        cleaned.length,
+        speech.pcm16.length,
+        reason: 'the cleaned stream must stay on the clock of the raw one',
+      );
+      double rms(Uint8List pcm) {
+        final view = ByteData.sublistView(pcm);
+        var sum = 0.0;
+        for (var i = 0; i + 1 < pcm.length; i += 2) {
+          final v = view.getInt16(i, Endian.little) / 32768;
+          sum += v * v;
+        }
+        return math.sqrt(sum / (pcm.length ~/ 2));
+      }
+
+      expect(
+        rms(cleaned),
+        greaterThan(rms(speech.pcm16) * 0.5),
+        reason: 'clean speech must come through, not be suppressed',
+      );
+    }, skip: enhancerSkip());
+
+    test('through its worker isolate the audio arrives whole', () async {
+      final enhancement = IsolateSpeechEnhancement(
+        resolveModel: () => SpeechEnhancerSpec(
+          modelPath: enhancerModel.path,
+          kind: SpeechEnhancerModelKind.dpdfnet,
+        ),
+        libPath: libPath,
+        onWarning: (m) => fail('the worker fell back: $m'),
+      );
+      const chunkBytes = 4096;
+      final chunks = [
+        for (var o = 0; o < speech!.pcm16.length; o += chunkBytes)
+          Uint8List.sublistView(
+            speech.pcm16,
+            o,
+            math.min(speech.pcm16.length, o + chunkBytes),
+          ),
+      ];
+      final out = await enhancement
+          .enhance(Stream.fromIterable(chunks))
+          .toList();
+      final total = out.fold<int>(0, (n, c) => n + c.length);
+
+      expect(total, speech.pcm16.length);
+      expect(
+        out.expand((c) => c).any((b) => b != 0),
+        isTrue,
+        reason: 'the cleaned audio is not silence',
+      );
+    }, skip: enhancerSkip());
+  });
+
   group('diarization', () {
     test('produces in-bounds spans and unit-norm voiceprints', () async {
       final totalMs = (speech!.samples.length * 1000 / ccInferenceSampleRate)
@@ -197,40 +288,45 @@ void main() {
     // app.
     final whisper = _findWhisperModel();
 
-    test('transcribes real speech and survives an unload/reload', () async {
-      final transcriber = SherpaOnnxTranscriber(
-        paths: whisper!,
-        libPath: libPath,
-      );
-      addTearDown(transcriber.dispose);
+    test(
+      'transcribes real speech and survives an unload/reload',
+      () async {
+        final transcriber = SherpaOnnxTranscriber(
+          paths: whisper!,
+          libPath: libPath,
+        );
+        addTearDown(transcriber.dispose);
 
-      await transcriber.initialize();
-      expect(transcriber.isReady, isTrue);
+        await transcriber.initialize();
+        expect(transcriber.isReady, isTrue);
 
-      final text = await transcriber.transcribeChunk(speech!.pcm16);
-      // Not an accuracy assertion: these words are what the fixture says and
-      // getting them back proves the whole chain — config fields, worker
-      // protocol, PCM16→float conversion and the malloc'd-UTF8 round trip
-      // through the C ABI.
-      expect(text.toLowerCase(), contains('quick brown fox'));
-      expect(text.toLowerCase(), contains('lazy dog'));
+        final text = await transcriber.transcribeChunk(speech!.pcm16);
+        // Not an accuracy assertion: these words are what the fixture says and
+        // getting them back proves the whole chain — config fields, worker
+        // protocol, PCM16→float conversion and the malloc'd-UTF8 round trip
+        // through the C ABI.
+        expect(text.toLowerCase(), contains('quick brown fox'));
+        expect(text.toLowerCase(), contains('lazy dog'));
 
-      // An empty window must be cheap and silent, not an error.
-      expect(await transcriber.transcribeChunk(Uint8List(0)), isEmpty);
+        // An empty window must be cheap and silent, not an error.
+        expect(await transcriber.transcribeChunk(Uint8List(0)), isEmpty);
 
-      // unload() releases the weights but keeps the transcriber REUSABLE — the
-      // recording service relies on that between sessions.
-      await transcriber.unload();
-      expect(transcriber.isReady, isFalse);
-      final afterReload = await transcriber.transcribeChunk(speech.pcm16);
-      expect(afterReload.toLowerCase(), contains('quick brown fox'));
-    }, timeout: const Timeout(Duration(minutes: 5)), skip: libPath == null
-        ? 'cc_inference not staged'
-        : speech == null
-        ? 'no speech fixture — `say` is unavailable (macOS only)'
-        : whisper == null
-        ? 'no Whisper model installed (set CC_WHISPER_MODEL_DIR)'
-        : null);
+        // unload() releases the weights but keeps the transcriber REUSABLE — the
+        // recording service relies on that between sessions.
+        await transcriber.unload();
+        expect(transcriber.isReady, isFalse);
+        final afterReload = await transcriber.transcribeChunk(speech.pcm16);
+        expect(afterReload.toLowerCase(), contains('quick brown fox'));
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+      skip: libPath == null
+          ? 'cc_inference not staged'
+          : speech == null
+          ? 'no speech fixture — `say` is unavailable (macOS only)'
+          : whisper == null
+          ? 'no Whisper model installed (set CC_WHISPER_MODEL_DIR)'
+          : null,
+    );
   });
 }
 
@@ -250,10 +346,9 @@ VoiceModelPaths? _findWhisperModel() {
       if (!models.existsSync()) {
         return const <Directory>[];
       }
-      return models
-          .listSync()
-          .whereType<Directory>()
-          .where((d) => d.path.contains('whisper'));
+      return models.listSync().whereType<Directory>().where(
+        (d) => d.path.contains('whisper'),
+      );
     }(),
   ];
 
@@ -346,17 +441,4 @@ _Audio _decodeWav(File file) {
     offset += 8 + size + (size.isOdd ? 1 : 0);
   }
   throw StateError('no data chunk in ${file.path}');
-}
-
-/// The repo root, walking up from the package dir (tests run with the package
-/// as cwd).
-String _repoRoot() {
-  var dir = Directory.current;
-  for (var i = 0; i < 5; i++) {
-    if (File('${dir.path}/scripts/lib/natives.sh').existsSync()) {
-      return dir.path;
-    }
-    dir = dir.parent;
-  }
-  return Directory.current.path;
 }

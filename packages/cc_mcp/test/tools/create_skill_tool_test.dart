@@ -62,47 +62,6 @@ class _FakeFilesystem implements WorkspaceFilesystemPort {
       '/fake/$workspaceId/skills/$skillSlug/SKILL.md';
 
   @override
-  Future<String> agentsDir(String workspaceId) async =>
-      '/fake/$workspaceId/agents';
-
-  @override
-  Future<String> agentDir(String workspaceId, String agentSlug) async =>
-      '/fake/$workspaceId/agents/$agentSlug';
-
-  @override
-  Future<String> agentFilePath(String workspaceId, String agentSlug) async =>
-      '/fake/$workspaceId/agents/$agentSlug/AGENTS.md';
-
-  @override
-  Future<String> agentSkillsLinkDir(
-    String workspaceId,
-    String agentSlug,
-  ) async => '/fake/$workspaceId/agents/$agentSlug/.agents/skills';
-
-  @override
-  Future<void> ensureAgentDir(String workspaceId, String agentSlug) async {}
-
-  @override
-  Future<void> writeAgentFile(
-    String workspaceId,
-    String agentSlug,
-    String content,
-  ) async {}
-
-  @override
-  Future<void> deleteAgentDir(String workspaceId, String agentSlug) async {}
-
-  @override
-  Future<List<String>> listAgentSlugs(String workspaceId) async => [];
-
-  @override
-  Future<void> syncAgentSkillLinks(
-    String workspaceId,
-    String agentSlug,
-    List<String> skillSlugs,
-  ) async {}
-
-  @override
   Future<String?> readSkillFile(String workspaceId, String skillSlug) async =>
       null;
 

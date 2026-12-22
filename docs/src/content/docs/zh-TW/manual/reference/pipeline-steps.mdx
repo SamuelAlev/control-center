@@ -2,7 +2,7 @@
 title: 管線步驟與領域事件
 description: 步驟種類、節點庫、34 個主體鍵、執行狀態、設定欄位、觸發事件與酬載變數。
 slug: zh-TW/手冊/參考/管線步驟
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## 步驟種類（`StepKind`）
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | 回傳路由鍵；只觸發相符的輸出 `routeKey` 邊，並略過其他邊 |
 | `forEach` | 排程方式與 `listen` 相同；`flow.forEach` 會以串接的項目提示只派送一次 |
 | `terminal` | 完成哨兵（由編輯器自動新增） |
+| `resource` | 其他步驟會讀取的定義（代理節點）。從不排程、沒有觸發條件，也沒有步驟執行列 |
 
 ## 節點庫
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | 發布 PR 留言 | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | 審查者／自訂／彙整 | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | 追求目標 | `listen` | `goal.pursue` |
+| `agent.definition` | 代理 | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | 發布到空間／傳送通知 | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | 路由器（switch／fileExists） | `router` | `pipeline.condition` |
-| `team.dispatch` | 團隊派送 | `listen` | `team.dispatch` |
 | `human.gate` | 核准閘門 | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | 逐項執行／呼叫子管線 | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | 清理工作樹 | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 主要步驟主體設定
 
 - **`pipeline.bashScript`：** `script`、`outputKey`。在主機作業系統沙箱中執行（`<cc_root>/pipelines/<runId>/`）；若設定了 `repo_full_name`，則使用唯讀的 `GH_TOKEN`；寫入 `<stepId>_runDir`。
-- **`messaging.createSpace`：** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。發布 `pipeline_space_id`。
-- **`conversation.promptAgent`：** `agentId`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。收集 `submit_output`；遇到未解析的 `{{key}}` 時失敗。
-- **`goal.pursue`：** `agentId`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。不受 24 小時暫停逾時限制。
+- **`messaging.createSpace`：** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。發布 `pipeline_space_id`。
+- **`agent.define`：** `agent`（`prompt`、`skills`、`adapterId`、`modelId`、`effort`、`label`）。透過其唯一的輸出連接埠連結到代理執行節點的代理輸入；從不接入流程中。
+- **`conversation.promptAgent`：** `agentRefs`、`agent`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。收集 `submit_output`；遇到未解析的 `{{key}}` 時失敗。
+- **`goal.pursue`：** `agentRefs`、`agent`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。不受 24 小時暫停逾時限制。
 - **`pipeline.condition`：** `extras.predicate`（`fileExists`、`comparison`：`equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`，以及 `and`/`or`/`not` → `"true"`/`"false"`），或 `extras.switchKey` + `cases[]` + `default`。
 - **`prReview.comment`：** 讀取 `repo_full_name`、`pr_number`（僅限觸發器酬載）、`consolidated_findings`，或 `extras.message`（`@` 提及已中和）。
-- **`team.dispatch`：** `teamId`、`prompt`、`dispatchMode`（`allParallel` \| `manager`）、`outputKey`、`extras.spaceId`。
-- **`human.gate`：** `agentId`、`prompt?`、`outputKey`（預設 `approval_decision`）、`outputSchema`（`{decision, reason}`）。
-- **`flow.forEach`：** `agentId`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（單一串接派送）。
+- **`human.gate`：** `agentRefs`、`agent`、`prompt?`、`outputKey`（預設 `approval_decision`）、`outputSchema`（`{decision, reason}`）。
+- **`flow.forEach`：** `agentRefs`、`agent`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（單一串接派送）。
 - **`flow.callPipeline`：** `extras.{pipelineId, inputs}`、`inputKeys`、`outputKey`（不可自我遞迴）。
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`：** 清理過時的工作樹（`ticket_id`、`repo_full_name`+`pr_number`、`space_id`，或全面掃描）、備份與修剪（`extras.retentionDays`，預設 30）、tree-sitter 索引、技能掃描。
-- **內部主體：** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`orchestration.{markPhase, persistDeliverable, awaitApproval}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
+- **內部主體：** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
 
 ## 執行與步驟狀態、結果與設定
 
-- **狀態：** `Pending`、`Queued`（並行上限）、`Running`、`Suspended`（24 小時上限，編排核准與目標除外）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
+- **狀態：** `Pending`、`Queued`（並行上限）、`Running`、`Suspended`（24 小時上限，目標除外）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
 - **`StepResult` 工廠方法：** `ok`、`route(key)`、`suspendUntilEvent(type)`、`suspendUntilTasksComplete(ids)`、`terminal`、`failed(msg)`。
-- **`PipelineNodeConfig`：** `prompt`、`script`、`agentId`、`teamId`、`dispatchMode`、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **`PipelineNodeConfig`：** `prompt`、`script`、`agentRefs`（已連結 Agent 節點的 ID，依順序）、`agent`（內嵌的 `PipelineAgentSpec`）、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+- **代理解析：** 代理執行節點至少需要一個已連結的 Agent 節點或內嵌的 `agent`（`agentMissing`）；參照必須指向 Agent 節點（`agentRefInvalid`）。指示依連結順序取用已連結的提示，接著是內嵌的那一則；技能為兩者的聯集（未設定則提供所有技能）；模型與推理力度取內嵌設定，否則取第一個設定它們的已連結節點，否則取工作區預設值。
 
 ## 觸發器領域事件（24 個）
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | 外部 PR 已開啟 | `ExternalPrDetected` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`author` |
 | | PR 已發布 | `PullRequestPublished` | `pr_id`、`repo_owner`、`repo_name` |
 | | PR 狀態已變更 *(可篩選)* | `PullRequestStatusChanged` | `status`；`pr_id`、`repo_full_name`、`pr_number` |
-| | PR 已合併 | `PrMerged` | `pr_id`、`agent_id` |
+| | PR 已合併 | `PrMerged` | `pr_id` |
 | | PR head 已變更 | `PrHeadChanged` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`previous_head_sha`、`head_sha` |
 | | 審查已過時 | `ReviewBecameStale` | `space_id`、`repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`reviewed_head_sha`、`head_sha` |
 | **工單** | 工單已建立 | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 另請參閱
 
 - [管線與觸發條件](/zh-TW/手冊/操作指南/建立管線/)
-- [工單、管線與編排](/zh-TW/手冊/概念/工單/)
-- [代理設定與工單生命週期](/zh-TW/手冊/參考/代理設定/)
+- [工單、管線與子對話](/zh-TW/手冊/概念/工單/)
+- [執行設定、子對話與工單生命週期](/zh-TW/手冊/參考/代理設定/)

@@ -2,18 +2,18 @@
 title: أدوات MCP وأدوات الوكيل المضمّنة
 description: فهرس كامل لأدوات MCP التي يسجّلها cc_server إضافةً إلى الأدوات المضمّنة في بيئة التشغيل، وقوائم السماح للأوضاع، وقيود وضع الكود.
 slug: ar-SA/دليل-المستخدم/مرجع/أدوات-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-يقدّم `cc_server` سجلّ MCP واحدًا (JSON-RPC 2.0، `2024-11-05`) عبر `POST /mcp` و`GET /sse` على المنفذ `9030` (**184 أداة** على خادم كامل يحوي رسم الشيفرة البياني ومُشغِّل وضع الكود). تظهر خوادم MCP الخارجية في طبقاتها الخاصة (`mcp__<name>__<tool>`) لعمليات الوكلاء فقط، لا لرموز MCP الخارجية ولا للأجهزة المقترنة.
+`cc_server` يقدّم سجل MCP واحدًا (JSON-RPC 2.0، `2024-11-05`) عبر `POST /mcp` و`GET /sse` على المنفذ `9030` (**179 أداة** على خادم كامل يحوي رسم الشيفرة البياني ومُشغِّل وضع الكود؛ ويظهر `repl` لتشغيلات الوكلاء فقط، فيرى عميل MCP الخارجي 178 أداة). تظهر خوادم MCP الخارجية في طبقاتها الخاصة (`mcp__<name>__<tool>`) لتشغيلات الوكلاء فقط، لا لرموز MCP الخارجية ولا للأجهزة المقترنة.
 
 تتطلب كل الأدوات ضمن نطاق مساحة العمل **`workspace_id`** (الاستثناءات العامة: `list_workspaces` وأدوات الأخبار؛ وهي اختيارية في `search_tool_bm25` و`list_my_tools`).
 
 ## الأدوات المباشرة وأدوات النص البرمجي فقط وأدوات الاستخدام الأول
 
 عند توفّر وضع الكود (`repl`):
-- **مباشرة (تُرسل دائمًا):** `send_message` و`todo_write` و`search_memory` و`ask_user` و`repl`، إضافةً إلى `read` و`write` و`edit` و`search` و`find` و`bash` و`read_output` و`task` المضمّنة، وأفعال الأوضاع النشطة (`add_review_node` و`confirm_review_node` و`dismiss_review_node` و`resolve_review_node` و`submit_plan` و`exit_plan_mode` و`propose_orchestration`).
-- **غير قابلة للاستدعاء من النصوص البرمجية (تُحمَّل عند أول استخدام):** `arm_pipeline_trigger`، و`ask_agent`، و`assign_ticket`، و`comment_approval`، و`comment_on_ticket`، و`consult_agent`، و`create_approval`، و`create_skill`، و`decide_approval`، و`delegate_task`، و`delegate_ticket`، و`delete_pipeline`، و`delete_pipeline_run`، و`delete_pipeline_trigger`، و`delete_schedule`، و`delete_space`، و`dispatch_reviewers`، و`enable_pipeline`، و`exit_plan_mode`، و`install_skill`، و`list_my_tools`، و`message_agent_in_space`، و`pin_skill`، و`propose_orchestration`، و`propose_policy`، و`reassign_ticket`، و`repl`، و`request_peer_review`، و`resume_run`، و`retry_pipeline_run`، و`run_playbook`، و`save_pipeline`، و`save_pipeline_trigger`، و`save_schedule`، و`search_tool_bm25`، و`send_message`، و`send_to_agent`، و`share_space`، و`start_ai_review`، و`start_pipeline`، و`submit_output`، و`submit_plan`، و`supersede_policy`، و`update_skill`، إضافةً إلى `create_ticket` *مع* `assignee`، والأدوات المضمّنة `eval` و`task` و`checkpoint` و`rewind` و`compact` و`search_tools` و`vibe_*`.
+- **مباشرة (تُرسل دائمًا):** `send_message`، و`todo_write`، و`search_memory`، و`ask_user`، و`repl`، إضافةً إلى `spawn_agent`، والأدوات المضمّنة `read`، و`write`، و`edit`، و`search`، و`find`، و`bash`، و`read_output`، وأفعال الأوضاع النشطة (`add_review_node`، و`confirm_review_node`، و`dismiss_review_node`، و`resolve_review_node`، و`submit_plan`، و`exit_plan_mode`؛ وفي وضع التنسيق أيضًا `agent_wait`).
+- **غير قابلة للاستدعاء من النصوص البرمجية (تُحمَّل عند أول استخدام):** `arm_pipeline_trigger`، و`assign_ticket`، و`comment_approval`، و`create_approval`، و`create_skill`، و`decide_approval`، و`delete_pipeline`، و`delete_pipeline_run`، و`delete_pipeline_trigger`، و`delete_schedule`، و`delete_space`، و`dispatch_reviewers`، و`enable_pipeline`، و`exit_plan_mode`، و`install_skill`، و`list_my_tools`، و`pin_skill`، و`propose_policy`، و`reassign_ticket`، و`repl`، و`resume_run`، و`retry_pipeline_run`، و`save_pipeline`، و`save_pipeline_trigger`، و`save_schedule`، و`search_tool_bm25`، و`send_message`، و`share_space`، و`start_ai_review`، و`start_pipeline`، و`start_ticket_with_ai`، و`submit_output`، و`submit_plan`، و`supersede_policy`، و`update_skill`، إضافةً إلى `create_ticket` *مع* `assignee`، والأدوات المضمّنة `eval`، و`checkpoint`، و`rewind`، و`compact`، و`search_tools`.
 - **للنصوص البرمجية فقط:** كل أداة أخرى (بما فيها خوادم MCP المتصلة). إذا تعذّر تشغيل النصوص البرمجية، تُحمَّل عند أول استخدام بدلًا من ذلك.
 
 ## فهرس أدوات MCP
@@ -25,24 +25,35 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `search_tool_bm25` / `list_my_tools` | ابحث بالكلمات المفتاحية في الأدوات المتاحة في الوضع الحالي، أو اسردها |
 | `repl` | شغّل JavaScript يستدعي `tools.<id>(args)` (`code`، و`description`، و`timeout_ms?`، و`max_output_tokens?`) |
 | `list_workspaces` | اسرد مساحات العمل (عالمية؛ بلا `workspace_id`) |
-| `list_agents` | اسرد الوكلاء المسجَّلين في مساحة عمل |
+| `list_models` | النماذج التي يجوز لتشغيلات مساحة العمل استخدامها، بصيغة `adapter/model` مع مستويات الجهد |
 | `list_repos` | اسرد المستودعات المسجَّلة (مسارات أشجار العمل لمستدعي الوكلاء) |
 | `render_media` | يعرض صورة، أو حتى 4 إطارات من فيديو أو رسم متحرك، أو حتى 4 صفحات PDF |
 
-### الرسائل بين النظراء والتفويض والإيقاظات والأهداف
+### المحادثات الفرعية والإيقاظات والأهداف
 
-*(حدّ العمق 3، وفحص الدورات، وحدّ المعدّل 10 في الدقيقة لكل زوج، وسقوف الاستقلالية والميزانية.)*
+تعمل أدوات المحادثات الفرعية على محادثة المستدعي وحدها، وعلى محادثاته الفرعية وأصله، ولا تأخذ معرّف محادثة. يُشار إلى المحادثات الفرعية بعناوينها. *(العمق 2، و8 محادثات فرعية غير مغلقة لكل شجرة، و4 قيد التشغيل لكل أصل، والرسائل حتى 16,384 حرفًا، و10 رسائل في الدقيقة لكل زوج.)*
 
 | الأداة | الغرض |
 | --- | --- |
-| `send_to_agent` | رسالة أحادية الاتجاه (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | اسأل نظيرًا (`mode: wait` وهو الافتراضي بمدة 600 ثانية وأقصاها 1,800 ثانية، أو `background`) |
-| `delegate_task` | أنشئ تذكرة ابنة متتبَّعة مُسندة إلى وكيل آخر |
-| `consult_agent` | أضف الاختصاصي الأوفق مطابقةً بالمهارات، وأرسِل إليه موجزًا |
-| `agent_activity` | اقرأ حالة وكيل آخر وأداته ورسائله دون إيقاظه |
+| `spawn_agent` | تبدأ محادثة فرعية في الخلفية (`title`، و`task`، و`model?` بصيغة `adapter/model`، و`effort?`، و`skills?`، و`read_only?`، و`context?`)؛ وتعيد `title` الخاص بها، وهل هي `queued`، و`note`؛ ويُشار إليها بعنوانها من ذلك الحين. الافتراضي هو نموذج المستدعي |
+| `agent_send` | ترسل رسالة إلى محادثة فرعية بعنوانها، أو إلى `all` (كل محادثاتك الفرعية)، أو إلى `parent` (أصلك) (`to`، و`text`، و`expects_reply?`، و`progress?`، و`reply_to?`)؛ يُوقَظ المستلم الخامل، ولا تُوقظ ملاحظة `progress` أحدًا؛ وتذكر النتيجة كل تسليم بعنوانه (`injected`، و`consumed`، و`woken`، و`queued` أو `held`) |
+| `agent_wait` | ينتظر استقرار المحادثات الفرعية أو وصول رسالة (`titles?`، و`timeout_seconds` من 1 إلى 240، والافتراضي 120)؛ ينتهي بالرسائل، والمحادثات التي `settled`، وتلك المعلّقة `held` لأن شخصًا أوقفها |
+| `agent_list` | محادثاتك الفرعية: العنوان، والحالة، والنموذج، والجهد، والمهمة، والرسائل غير المقروءة، والتكلفة حتى الآن |
+| `agent_stop` | توقف إحدى محادثاتك الفرعية نهائيًا (`title`)؛ فلا تتلقى المزيد من الرسائل |
+| `agent_activity` | تقرأ حالة وكيل، وأداته الحالية، وآخر رسائله دون إيقاظه (`agent`: عنوان محادثة فرعية أو `parent`، أو `run_id`) |
 | `wake_me` | جدوِل إيقاظًا (`in:20m`، `at:<ISO>`، `every:30m`، `cron:…`، `next`، `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | اسرد أو ألغِ جداوله ومراقباته وإيقاظاته المعلّقة |
 | `goal_status` / `complete_goal` | اقرأ حالة الهدف النشط، أو أرسِل ادعاء الإنجاز للتحقق |
+
+### ذاكرة المساحة
+
+تتصرف في مساحة المستدعي وحدها، والكتابة تغييرات في مساحة العمل ضمن ضوابط المساحة.
+
+| الأداة | الغرض |
+| --- | --- |
+| `read_space_memory` | نص الذاكرة الكامل مع مراجعته ومرفقاته |
+| `update_space_memory` | تُلحق بالنص أو تستبدله (`mode`، و`text`، و`expected_revision`، ويُشترط للاستبدال) |
+| `attach_to_space_memory` / `detach_from_space_memory` | تُرفق تذكرة أو مستندًا أو تفصله (20 على الأكثر) |
 
 ### المهارات والخطط والمخرجات والمستندات
 
@@ -51,10 +62,9 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `list_skills` / `create_skill` | اسرد مهارات مساحة العمل، أو أنشئ مهارة من Markdown |
 | `install_skill` / `update_skill` | ثبّت مهارة GitHub أو حدّثها عند مرجع مثبَّت (تخضع للفحص) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | تحقّق من التحديثات، أو تحقّق من التجزئات، أو ثبّت مهارة محلية في `skills-lock.json` |
-| `submit_plan` | مخرَج وضع التخطيط (`PlanDocument` في استوديو الخطط) |
-| `create_playbook` / `run_playbook` | احفظ قالب خطة بمعاملات `{{param}}`، أو أنشئ منه مثيلًا |
+| `submit_plan` | مخرَج وضع تخطيط: خطة في المحادثة يعتمدها شخص أو يحسّنها أو يرفضها |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | انشر قطعًا غنية من الكتل، أو راجِعها، أو اقرأها |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | الوصول إلى المستندات واللوحات في مساحة العمل المشاركة مع الوكيل (`edit_document` يتطلب `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | الوصول إلى مستندات مساحة العمل ولوحاتها التي يستطيع شخص التشغيل فتحها (`edit_document` يتطلب `base_revision_id`) |
 
 ### طلبات السحب والمكدّسات والمراسلة
 
@@ -73,32 +83,32 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 تعمل بصفة العضو الطالب (تُرفض للتشغيلات غير المملوكة لأحد). يستلزم الحذف وتغييرات الأتمتة سؤالًا في كل مرة (`controlPlaneDelete` / `automationChange`).
 
 - **المساحات والمحادثات:** `get_space` *(قراءة)*، و`create_space`، و`update_space`، و`share_space`، و`delete_space` *(يسأل دائمًا)*، و`create_conversation`، و`update_conversation`.
-- **التشغيلات:** `list_runs` *(قراءة)*، و`stop_run`، و`pause_run` *(المضمّنة فقط)*، و`resume_run`، و`message_agent_in_space`.
+- **التشغيلات:** `list_runs` *(قراءة)*، و`stop_run`، و`pause_run` *(المضمّنة فقط)*، و`resume_run`.
+- **التذاكر:** `start_ticket_with_ai` (يفتح محادثة في مساحة التذكرة بالنموذج الافتراضي لمساحة العمل).
 - **خطوط الأنابيب:** `list_pipelines`، و`get_pipeline`، و`validate_pipeline` *(قراءة)*؛ و`save_pipeline`، و`enable_pipeline`، و`save_pipeline_trigger`، و`arm_pipeline_trigger` *(يسأل دائمًا)*؛ و`disable_pipeline`، و`disarm_pipeline_trigger`، و`cancel_pipeline_run`؛ و`delete_pipeline`، و`delete_pipeline_trigger`، و`delete_pipeline_run` *(يسأل دائمًا)*؛ و`list_pipeline_runs`، و`get_pipeline_run` *(قراءة)*؛ و`start_pipeline`، و`retry_pipeline_run`.
 - **الجدولة:** `list_schedules` *(قراءة)*، و`save_schedule` *(يسأل دائمًا)*، و`pause_schedule`، و`delete_schedule` *(يسأل دائمًا)*.
 - **التنقّل:** `show_in_app` (يحوّل كيانًا أو صفحة إعدادات إلى رابط داخل التطبيق).
 
 ### المراجعة والذاكرة والحوكمة ورسم الشيفرة البياني
 
-- **المراجعة:** `start_ai_review`، و`add_review_node`، و`confirm_review_node`، و`resolve_review_node`، و`dismiss_review_node`، و`request_peer_review`، و`dispatch_reviewers`، و`submit_reviewer_verdict`، و`finalize_review`، و`set_cohort_summary`، و`add_review_diagram`، و`publish_review_to_github`.
+- **المراجعة:** `start_ai_review`، و`add_review_node`، و`confirm_review_node`، و`resolve_review_node`، و`dismiss_review_node`، و`dispatch_reviewers`، و`submit_reviewer_verdict`، و`finalize_review`، و`set_cohort_summary`، و`add_review_diagram`، و`publish_review_to_github`.
 - **الذاكرة:** `search_memory`، و`propose_fact`، و`supersede_fact`، و`propose_policy`، و`supersede_policy`، و`list_policies`، و`list_memory_domains`، و`record_observation`، و`get_my_notes`، و`update_my_notes`، و`remember`، و`consolidate_memory`، و`harmonize_memory`، و`list_memory_conflicts`.
-- **الحوكمة:** `create_goal`، و`list_goals`، و`update_goal_progress`، و`create_approval`، و`list_approvals`، و`decide_approval`، و`comment_approval`، و`exit_plan_mode`، و`agent_heartbeat`، و`list_runtime_health`، و`list_agent_presence`، و`get_org_chart`، و`create_work_product`، و`save_work_product_revision`، و`list_work_products`، و`get_work_product`.
+- **الحوكمة:** `create_goal`، و`list_goals`، و`update_goal_progress`، و`create_approval`، و`list_approvals`، و`decide_approval`، و`comment_approval`، و`exit_plan_mode`، و`create_work_product`، و`save_work_product_revision`، و`list_work_products`، و`get_work_product`.
 - **رسم الشيفرة البياني (20 لغة):** `search_code`، و`code_symbol`، و`code_callers`، و`code_callees`، و`code_impact`.
 
-### التذاكر وخطوط الأنابيب والتنسيق والأخبار والبيئات والمنصات
+### التذاكر وخطوط الأنابيب والأخبار والبيئات والمنصات
 
-- **التذاكر:** `create_ticket`، و`get_ticket`، و`list_tickets`، و`update_ticket`، و`assign_ticket`، و`reassign_ticket`، و`add_ticket_collaborator`، و`comment_on_ticket`، و`close_ticket`، و`fail_ticket`، و`delegate_ticket`، و`ticket_pr_link`، و`ticket_relation`، و`list_ticket_relations`.
-- **الفرق وخطوط الأنابيب:** `record_team_activity`، و`preview_trigger`، و`submit_output`.
-- **التنسيق:** `propose_orchestration`.
+- **التذاكر:** `create_ticket`، و`get_ticket`، و`list_tickets`، و`update_ticket`، و`assign_ticket`، و`reassign_ticket`، و`add_ticket_collaborator`، و`comment_on_ticket`، و`close_ticket`، و`fail_ticket`، و`ticket_pr_link`، و`ticket_relation`، و`list_ticket_relations`.
+- **خطوط الأنابيب:** `preview_trigger`، و`submit_output`.
 - **الأخبار (عامة):** `list_feeds`، و`list_articles`، و`get_article`، و`set_article_read`، و`set_article_saved`، و`refresh_feeds`.
 - **البيئات (لعمليات الوكلاء فقط):** `environment_status`، و`environment_logs`، و`environment_up`، و`environment_down`، و`environment_restart`، و`environment_reset`، و`environment_destroy`، و`environment_exec`، و`environment_run_task`، و`environment_launch_app`، و`environment_stop_app`، و`app_use`.
 - **المنصات (لعمليات الوكلاء فقط):** `computer_use`، و`browser_use`، و`mobile_use`، و`ios_use`، و`rig_list`، و`rig_open`، و`rig_open_device`، و`rig_park`، و`rig_resume`، و`rig_exec`، و`rig_files`، و`rig_ports`، و`rig_record`، و`rig_close`.
 
 ### بوابات الأوضاع والموافقات
 
-- **`chat`:** كل الأدوات. **`plan`:** للقراءة فقط، مع الذاكرة والمخرجات والمستندات ورسم الشيفرة البياني والإيقاظات و`submit_plan` و`exit_plan_mode` و`environment_status` و`environment_logs`. **`review`:** المراجعة وأدوات التواصل والقراءة وأفعال التذاكر الكاملة و`environment_status` و`environment_logs`. **`orchestrate`:** القراءة والبحث و`propose_orchestration` و`create_playbook` و`run_playbook`.
+- **`chat`:** كل الأدوات. **`plan`:** للقراءة فقط، مع الذاكرة والمخرجات والمستندات ورسم الشيفرة البياني والإيقاظات و`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** المراجعة وأدوات التواصل والقراءة وأفعال التذاكر الكاملة و`environment_status`/`environment_logs`. **`orchestrate`:** القراءة والبحث، والذاكرة، ورسم الشيفرة البياني، وأدوات المحادثات الفرعية (`spawn_agent`، و`agent_send`، و`agent_wait`، و`agent_list`، و`agent_stop`، و`agent_activity`)، و`send_message` (إلى محادثته هو)، وأدوات التشغيل التي تملكها كل الأوضاع (`ask_user`، و`todo_write`، و`repl`، و`wake_me`، و`list_wakes`، و`cancel_wake`)؛ ولا شيء يكتب الملفات أو يشغّل الأوامر أو يغيّر التذاكر.
 - **أدوات `requiresApproval` الصريحة:** `create_ticket`، و`update_ticket`، و`assign_ticket`، و`reassign_ticket`، و`close_ticket`، و`ticket_relation`، و`create_goal`، و`update_goal_progress`، و`create_approval`، و`decide_approval`، و`comment_approval`، و`create_work_product`، و`save_work_product_revision`، و`install_skill`، و`update_skill`.
-- **لا توجد أداة لـ:** توظيف الوكلاء وتعديلهم وفصلهم، وإنشاء مساحات العمل، وإدارة المشاريع، والتشخيصات (`doctor`)، وقراءة التقويم أو الاجتماعات أو النصوص المفرّغة.
+- **لا توجد أداة لـ:** إنشاء مساحات العمل، وإدارة المشاريع، والتشخيصات (`doctor`)، أو قراءة التقويم أو الاجتماعات أو النصوص المفرّغة.
 
 ## الأدوات المضمّنة للوكيل (بيئة التشغيل فقط)
 
@@ -113,7 +123,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `bash_output` / `bash_kill` | `exec` | `handle` (بحدّ أقصى 4 أوامر خلفية متزامنة) | عبر السكربت فقط |
 | `read_output` | `read` | `handle`، و`offset`، و`limit` | مباشرة |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (تتبع سياسة الشبكة) | عبر السكربت فقط |
-| `task` | `read` | `description`، و`label`، و`subagent_type`، و`model`، و`effort` | مباشرة |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 حرف) | عند أول استخدام |
 | `search_tools` | `read` | `query`، و`limit` (يحمّل المخططات المطابقة) | مباشرة (إن وُجدت أدوات مؤجَّلة) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`)، و`file`، و`line`، و`symbol`، و`query` | عبر السكربت فقط |
@@ -121,7 +130,6 @@ sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`، و`rewrite`، و`path`، و`language`، و`max_results`، و`edit_id`، و`action` (`accept`\|`discard`) | عبر السكربت فقط |
 | `debug` | `exec` | `op` (`adapters`، و`status`، و`breakpoints`، و`launch`، و`attach`، و`continue`، و`pause`، و`step_over/in/out`، و`threads`، و`stack`، و`scopes`، و`variables`، و`evaluate`، و`output`، و`terminate`)؛ والمحوّلات: `dart`، و`debugpy`، و`lldb`، و`delve` | عبر السكربت فقط |
 | `eval` | `exec` | `code`، و`description`، و`language` (`python`\|`javascript`)، و`reset` (4 صور لكل خلية كحد أقصى) | عند أول استخدام |
-| `vibe_*` | `read` | `vibe_spawn`، و`vibe_send`، و`vibe_wait`، و`vibe_kill`، و`vibe_list` (`tier`: `fast`\|`good`) | مباشرة (وضع vibe) |
 
 ### حدود وضع الكود (`repl`)
 

@@ -189,7 +189,6 @@ class ServerAnalytics {
           (e) => AnalyticsEvents.agentAwaitingInput(
             kind: e.kind.wire,
             workspaceId: e.workspaceId,
-            agentId: e.agentId,
             conversationId: e.conversationId,
           ),
         ),
@@ -198,7 +197,6 @@ class ServerAnalytics {
         _on<AgentActionBlocked>(
           (e) => AnalyticsEvents.agentActionBlocked(
             workspaceId: e.workspaceId,
-            agentId: e.agentId,
             spaceId: e.spaceId,
             source: e.source,
           ),
@@ -251,23 +249,26 @@ class ServerAnalytics {
         ),
       )
       ..add(
-        _on<TicketAssigned>(
-          (e) => AnalyticsEvents.ticketAssigned(
-            workspaceId: e.workspaceId,
-            ticketId: e.ticketId,
-            assigneeType: e.assigneeType,
-            agentId: e.assignedAgentId,
-            teamId: e.assignedTeamId,
-          ),
-        ),
+        _on<TicketAssigned>((e) {
+          final assignee = e.assignedUserId;
+          // An unassignment is not an assignment.
+          return assignee == null
+              ? null
+              : AnalyticsEvents.ticketAssigned(
+                  workspaceId: e.workspaceId,
+                  ticketId: e.ticketId,
+                  assignedUserId: assignee,
+                  byAgent: e.assigningRunId != null,
+                );
+        }),
       )
       ..add(
         _on<TicketReassigned>(
           (e) => AnalyticsEvents.ticketReassigned(
             workspaceId: e.workspaceId,
             ticketId: e.ticketId,
-            fromAgentId: e.fromAgentId,
-            toAgentId: e.toAgentId,
+            fromUserId: e.fromUserId,
+            toUserId: e.toUserId,
           ),
         ),
       )
@@ -349,7 +350,6 @@ class ServerAnalytics {
             rigId: e.rigId,
             reason: e.reason.name,
             reaped: true,
-            agentId: e.agentId,
           ),
         ),
       )
@@ -429,7 +429,6 @@ class ServerAnalytics {
           (e) => AnalyticsEvents.pullRequestMerged(
             workspaceId: e.workspaceId,
             prId: e.prId,
-            agentId: e.agentId,
           ),
         ),
       )
@@ -488,11 +487,15 @@ class ServerAnalytics {
     await _analytics.dispose();
   }
 
+  /// Tracks what [map] makes of every [T]; a null is tracked as nothing.
   StreamSubscription<T> _on<T extends DomainEvent>(
-    AnalyticsEvent Function(T event) map,
+    AnalyticsEvent? Function(T event) map,
   ) => _eventBus.on<T>().listen((event) {
     try {
-      _analytics.track(map(event));
+      final tracked = map(event);
+      if (tracked != null) {
+        _analytics.track(tracked);
+      }
     } on Object catch (e) {
       _log('analytics: could not map $T: $e');
     }
@@ -564,7 +567,6 @@ class ServerAnalytics {
     final stopped = event.endReason == RunEndReason.serverStopped;
     _analytics.track(
       AnalyticsEvents.agentRunCompleted(
-        agentId: event.agentId,
         workspaceId: workspaceId,
         conversationId: event.conversationId,
         runId: runId,

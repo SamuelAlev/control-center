@@ -5,8 +5,10 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
+import 'package:cc_domain/features/meetings/domain/services/speech_activity_detector.dart';
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_infra/src/meetings/meeting_recording_session.dart';
+import 'package:cc_infra/src/speech/speech_front_end.dart';
 import 'package:cc_infra/src/util/cc_paths.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -30,6 +32,7 @@ void main() {
       service = MeetingRecordingService(
         repository: repo,
         transcriber: _SilentTranscriber(),
+        frontEnd: const EnergyOnlySpeechFrontEnd(),
         eventBus: bus,
         paths: CcPaths(dir.path),
       );
@@ -50,11 +53,13 @@ void main() {
         workspaceId: ws,
         title: 'A',
         mode: 'remote',
+        noiseSuppression: false,
       );
       final idB = await service.start(
         workspaceId: ws,
         title: 'B',
         mode: 'remote',
+        noiseSuppression: false,
       );
 
       expect(idA, isNot(idB), reason: 'server mints a unique id per recording');
@@ -109,12 +114,60 @@ void main() {
       expect(bWav.sublist(44), bBytes);
     });
 
+    test('noise suppression cleans what the recognizer hears of the '
+        'microphone, never the other side or the retained audio', () async {
+      const ws = 'ws-1';
+      final frontEnd = _MarkingFrontEnd();
+      final transcriber = _ProbeTranscriber();
+      final recorder = MeetingRecordingService(
+        repository: repo,
+        transcriber: transcriber,
+        frontEnd: frontEnd,
+        eventBus: bus,
+        paths: CcPaths(dir.path),
+      );
+      final id = await recorder.start(
+        workspaceId: ws,
+        title: 'Noisy',
+        mode: 'remote',
+        noiseSuppression: true,
+      );
+      // Two seconds per channel, loud enough for the loudness gate.
+      final mic = Uint8List(64000)..fillRange(0, 64000, 0x11);
+      final them = Uint8List(64000)..fillRange(0, 64000, 0x22);
+      await recorder.ingest(
+        workspaceId: ws,
+        meetingId: id,
+        channel: 'me',
+        seq: 0,
+        pcm: mic,
+      );
+      await recorder.ingest(
+        workspaceId: ws,
+        meetingId: id,
+        channel: 'them',
+        seq: 0,
+        pcm: them,
+      );
+      await recorder.stop(workspaceId: ws, meetingId: id);
+
+      expect(frontEnd.asked, [true], reason: 'only the microphone is cleaned');
+      expect(frontEnd.gates, 2, reason: 'both channels are gated');
+      expect(transcriber.firstBytes.toSet(), {_MarkingFrontEnd.marker, 0x22});
+      final meeting = await repo.getById(ws, id);
+      final meWav = await File(
+        p.join(meeting!.audioPath!, 'me.wav'),
+      ).readAsBytes();
+      expect(meWav.sublist(44), mic);
+    });
+
     test('a resent batch is appended once, per channel', () async {
       const ws = 'ws-1';
       final id = await service.start(
         workspaceId: ws,
         title: 'Resend',
         mode: 'remote',
+        noiseSuppression: false,
       );
       final first = Uint8List.fromList(List.filled(3200, 0x11));
       final second = Uint8List.fromList(List.filled(3200, 0x22));
@@ -150,6 +203,42 @@ void main() {
 
 /// A transcriber that recognizes nothing — keeps the concurrency test
 /// deterministic (no segments), since WAV retention is independent of decoding.
+/// Records what it was asked for and replaces a cleaned stream's audio with
+/// [marker] bytes of the same length.
+class _MarkingFrontEnd implements SpeechFrontEnd {
+  static const marker = 0x5a;
+  final List<bool> asked = [];
+  int gates = 0;
+
+  @override
+  SpeechActivityDetector gate(SpeechActivityDetector energy) {
+    gates++;
+    return energy;
+  }
+
+  @override
+  Stream<Uint8List> microphone(
+    Stream<Uint8List> pcm, {
+    required bool noiseSuppression,
+  }) {
+    asked.add(noiseSuppression);
+    return noiseSuppression
+        ? pcm.map((c) => Uint8List(c.length)..fillRange(0, c.length, marker))
+        : pcm;
+  }
+}
+
+/// Remembers the first byte of every window it is asked to decode.
+class _ProbeTranscriber extends _SilentTranscriber {
+  final List<int> firstBytes = [];
+
+  @override
+  Future<String> transcribeChunk(Uint8List pcm16) async {
+    firstBytes.add(pcm16.first);
+    return '';
+  }
+}
+
 class _SilentTranscriber implements SpeechTranscriber {
   @override
   Future<void> initialize() async {}

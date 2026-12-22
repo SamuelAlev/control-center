@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution_status.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
@@ -27,7 +28,7 @@ void main() {
 
   McpCallScope scope({required bool readOnly}) => McpCallScope(
     workspaceId: 'ws-own',
-    agentId: 'agent-1',
+    runRole: RunRole.agent,
     conversationId: 'conv-1',
     spaceId: 'sp-1',
     attested: true,

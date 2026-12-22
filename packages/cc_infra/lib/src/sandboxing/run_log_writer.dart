@@ -41,7 +41,7 @@ class RunLogWriter {
   /// "start" event with metadata.
   Future<void> open({
     required String agentDirHostPath,
-    String? agentId,
+    String? label,
     String? workspaceId,
     String? conversationId,
     String? ticketId,
@@ -61,7 +61,7 @@ class RunLogWriter {
       }
       final runId =
           '${DateTime.now().millisecondsSinceEpoch}-'
-          '${agentId ?? "agent"}';
+          '${label ?? "agent"}';
       _logPath = p.absolute(runsDir.path, '$runId.ndjson');
       _sink = File(_logPath!).openWrite(mode: FileMode.write);
       _sink!.writeln(
@@ -69,7 +69,7 @@ class RunLogWriter {
           'type': 'start',
           'ts': DateTime.now().toIso8601String(),
           'runId': runId,
-          'agentId': agentId,
+          'label': label,
           'workspaceId': workspaceId,
           'conversationId': conversationId,
           'ticketId': ticketId,

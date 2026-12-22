@@ -1,3 +1,5 @@
+import 'package:cc_domain/cc_domain.dart' show AgentRunLogDto;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/work_kind_text.dart';
@@ -152,4 +154,52 @@ class WorkFailureLine extends StatelessWidget {
       color: t.textErrorPrimary,
     );
   }
+}
+
+/// Who ran [run]: a check of the agent's work is the checker, a run a
+/// harness started inside another is a subagent, any other run is the
+/// conversation's agent, named by [conversationTitle] ("Agent" when unknown).
+String runWhoLabel(
+  AppLocalizations l,
+  AgentRunLogDto run,
+  String? conversationTitle,
+) {
+  if (run.runRole == RunRole.checker.wire) return l.progressRunChecker;
+  if (run.agentRole == 'sub') return l.progressRunSubagent;
+  final title = conversationTitle?.trim();
+  return title == null || title.isEmpty
+      ? l.agent
+      : inertText(title, singleLine: true);
+}
+
+/// The [WakeSource] of a wake's `sourceAddress`: `parent` as the parent
+/// conversation, a child conversation by its title (made inert), null when
+/// there is none.
+WakeSource? wakeSourceOf(Object? address) => switch (address) {
+  'parent' => (source: 'parent', agent: ''),
+  final String title when title.trim().isNotEmpty => (
+    source: 'named',
+    agent: inertText(title.trim(), singleLine: true),
+  ),
+  _ => null,
+};
+
+/// How a work feed sentence names the conversation's agent: `who` picks the
+/// sentence's form (`checker` for a check of the conversation's work,
+/// `unnamed` while the conversation's title is not loaded, `named`
+/// otherwise) and `agent` is the conversation's title, made inert, used only
+/// when named. Every sentence is whole in the ARB, never a fragment spliced
+/// into another.
+typedef WorkAgentName = ({String who, String agent});
+
+/// The [WorkAgentName] of a run: a checker when [checker], else the
+/// conversation's [title] when it is known.
+WorkAgentName workAgentName({required bool checker, String? title}) {
+  if (checker) {
+    return (who: 'checker', agent: '');
+  }
+  final trimmed = title?.trim() ?? '';
+  return trimmed.isEmpty
+      ? (who: 'unnamed', agent: '')
+      : (who: 'named', agent: inertText(trimmed, singleLine: true));
 }

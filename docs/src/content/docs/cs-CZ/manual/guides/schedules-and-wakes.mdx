@@ -2,7 +2,7 @@
 title: Plány a probuzení podle událostí
 description: Probuď agenty později v intervalu, podle cronu nebo události v repozitáři místo dotazování a spravuj čekající probuzení a limity.
 slug: cs-CZ/prirucka/navody/plany-a-probuzeni
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenti během čekání nikdy nespí ani se nedotazují. Místo toho ty nebo agent naplánuje **probuzení** — trvalý záznam v databázi, který spustí nebo naváže běh v daný čas nebo při události a přežije restarty serveru.
@@ -37,7 +37,7 @@ Agenti používají `wake_me` pro plány (nejvýše 30 dní, výchozí 7) a **sl
 | `on:ticket:<id>` | Ticket dosáhne konečného stavu |
 | `on:pipeline_run:<id>` | Běh pipeline skončí |
 
-Vlastní akce agenta nikdy nespouštějí jeho sledování. Na vestavěném harnessu také probudí agenta příkazy `bash` na pozadí, když skončí.
+Plány, sledování a `wake_me` patří konverzaci nejvyšší úrovně: [podřízená konverzace](/cs-CZ/prirucka/navody/paralelni-agenti/) je nemůže mít (odmítnuto s `conversation_child_target`) a dialog plánu ji jako cíl nenabízí. Vlastní akce agenta nikdy nespouštějí jeho sledování. Na vestavěném harnessu také probudí agenta příkazy `bash` na pozadí, když skončí.
 
 ## Kontrola a ovládání probuzení
 
@@ -64,7 +64,7 @@ Správci nastavují výchozí hodnoty v **Nastavení → Pracovní prostor → P
 ## Související návody
 
 - [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
-- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 
 ## Související koncepty

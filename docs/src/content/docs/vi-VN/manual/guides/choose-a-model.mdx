@@ -1,0 +1,76 @@
+---
+title: Chọn mô hình và mức suy luận
+description: Chọn mô hình và mức suy luận mà một hội thoại chạy trên, đổi chúng giữa hội thoại, và đặt mô hình mặc định của không gian làm việc cùng mô hình cho tác vụ ngắn.
+slug: vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Mỗi hội thoại chạy trên một **mô hình** và một **mức suy luận**. Mô hình đến từ một nhà cung cấp đã kết nối và chạy trên một làn (**Control Center (tích hợp sẵn)** hoặc **Claude Code**); mức suy luận là một trong các mức mà mô hình đó chấp nhận. Chỉ dẫn đến từ tin nhắn của bạn, Bộ nhớ Space và kỹ năng của không gian làm việc.
+
+## Trước khi bắt đầu
+
+- Kết nối một nhà cung cấp mô hình trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**, hoặc cài Claude Code CLI trên máy chủ. Xem [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
+- Danh sách mô hình chỉ hiển thị các mô hình của những nhà cung cấp mà không gian làm việc cho phép.
+
+## Khi chưa có mô hình nào chạy được
+
+Bạn có thể mở một hội thoại và viết tin nhắn trước khi có mô hình nào chạy được trong không gian làm việc, nhưng chưa agent nào trả lời được. Khi máy chủ chưa liệt kê mô hình nào cho không gian làm việc (chưa kết nối nhà cung cấp nào, Claude Code CLI chưa được cài trên máy chủ, hoặc không có nhà cung cấp nào mà không gian làm việc cho phép):
+
+- Một thông báo phía trên khung soạn thảo nói rõ điều đó, và chip mô hình hiển thị **Đăng nhập vào một nhà cung cấp**.
+- Nút gửi bị tắt. Bản nháp của bạn vẫn được giữ lại.
+- Chủ sở hữu máy chủ có thể nhấn vào chip mô hình hoặc **Mở nhà cung cấp** để đi tới **Cài đặt → Máy chủ → Nhà cung cấp mô hình** và đăng nhập tại đó.
+- Những người khác sẽ thấy **Không có mô hình nào khả dụng** và được yêu cầu nhờ chủ sở hữu máy chủ đăng nhập vào một nhà cung cấp, vì chỉ chủ sở hữu máy chủ mới kết nối được nhà cung cấp.
+- Thông báo sẽ tự biến mất, không cần khởi động lại, ngay khi có một mô hình được liệt kê: khi bạn quay lại từ Cài đặt, khi bạn chuyển lại sang ứng dụng, hoặc khi bạn nhấn **Kiểm tra lại**.
+
+Trên điện thoại, thông báo tương tự nêu rõ trang trên máy tính hoặc web để đăng nhập, vì điện thoại không có trang nhà cung cấp, và có nút **Thử lại**.
+
+Nếu máy chủ không thể đọc danh sách mô hình của một nhà cung cấp vào lúc này, thông báo sẽ nói rằng không thể đọc danh sách. Khi đó, không có gì bị chặn: bạn vẫn có thể gửi, và **Kiểm tra lại** (hoặc **Thử lại** trong **Mô hình và mức suy luận**) sẽ đọc lại danh sách.
+
+Claude Code liệt kê các mô hình mà CLI của nó trên máy chủ báo cáo. Nếu máy chủ không đọc được danh sách đó (CLI không trả lời), Claude Code đưa ra các họ mô hình của nó (Opus, Sonnet, Haiku và Fable) mà không có mức suy luận; một mô hình Claude Code đã được đặt sẵn trên hội thoại hoặc làm mặc định vẫn tiếp tục được dùng, và bản thân lần chạy sẽ cho thấy Claude Code có chạy được nó hay không. **Mô hình và mức suy luận** sau đó sẽ cho biết bên dưới danh sách rằng nó không đọc được các mô hình của Claude Code, kèm nút **Thử lại** để đọc lại. Danh sách cũng được đọc lại khi bạn mở **Mô hình và mức suy luận** hoặc chuyển lại sang ứng dụng, nên nó hiển thị các mô hình thực tế khi CLI trả lời (ví dụ sau khi bạn đăng nhập vào CLI).
+
+## Chọn mô hình cho một hội thoại
+
+1. Trên thanh công cụ của khung soạn thảo, nhấn vào chip mô hình cạnh bộ chọn chế độ.
+2. Trong **Mô hình và mức suy luận**, tìm kiếm hoặc cuộn danh sách. Các mô hình được nhóm theo làn.
+3. Kéo thanh trượt **Mức suy luận**. Thanh này hiển thị các mức của mô hình đang được làm nổi bật và bị ẩn với mô hình không có mức.
+4. Nhấn `Enter` hoặc nhấn **Áp dụng**.
+
+Chọn **Dùng mặc định của không gian làm việc** để bỏ lựa chọn riêng của hội thoại và thay vào đó theo mặc định của không gian làm việc. Tùy chọn này không được đưa ra khi máy chủ không thể chạy mặc định.
+
+Một hội thoại mới bắt đầu với mô hình bạn đã chọn gần nhất trong không gian làm việc này, hoặc với mô hình mặc định của không gian làm việc nếu bạn chưa chọn mô hình nào. Nếu cả hai đều không có, khi gửi tin nhắn, **Mô hình và mức suy luận** sẽ mở ra trước và giữ lại bản nháp của bạn; hãy gửi lại sau khi chọn. Một mô hình bạn đã chọn trước đó mà không gian làm việc không còn chạy được (nhà cung cấp của nó đã bị ngắt kết nối, hoặc nhà cung cấp đã ngừng liệt kê nó) sẽ bị quên thay vì được gửi đi. Nếu một tin nhắn, một luồng mới hoặc thao tác chuyển giao **Hỏi AI** của một xung đột pull bị từ chối vì không gian làm việc không còn chạy được mô hình của nó, Control Center sẽ nói điều đó và mở **Mô hình và mức suy luận**, để bạn chọn mô hình khác và tiếp tục. Khi hội thoại không có mô hình riêng và mặc định của không gian làm việc là mô hình mà máy chủ này không chạy được (ví dụ, làn chạy của nó chưa được cài trên máy chủ), tin nhắn sẽ báo rằng mặc định không chạy được, và **Mô hình và mức suy luận** mở ra mà không có **Dùng mặc định của không gian làm việc**. Một lần gửi bị từ chối lại sau khi bạn chọn sẽ cho biết lý do. **Thử lại** trên một lượt bị lỗi cũng bị từ chối theo cách tương tự khi máy chủ này không chạy được mô hình của hội thoại (hoặc mặc định mà nó quay về), và thông báo điều đó; hãy chọn mô hình khác bằng nút chọn mô hình rồi thử lại.
+
+## Đổi mô hình giữa hội thoại
+
+Mở chip và chọn một mô hình khác vào bất cứ lúc nào. Thay đổi có hiệu lực từ lần chạy tiếp theo; một lần chạy đang truyền trực tiếp vẫn giữ mô hình mà nó đã bắt đầu.
+
+- **Cùng làn:** lần chạy tiếp theo tiếp tục phiên của hội thoại.
+- **Làn khác** (tích hợp sẵn của Claude Code hoặc quay lại): lần chạy tiếp theo bắt đầu một phiên mới và thay vào đó nhận lịch sử hội thoại gần đây (tối đa 50.000 ký tự).
+
+Bất kỳ ai có quyền ghi vào Space đều có thể đổi mô hình của một hội thoại. Hội thoại con bắt đầu với mô hình của hội thoại cha, trừ khi agent chọn cho chúng một mô hình khác; xem [Làm việc với hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/).
+
+:::tip[Giữ bộ nhớ đệm prompt ấm]
+Mỗi lần đổi mô hình hoặc mức suy luận sẽ bắt đầu một bộ nhớ đệm nguội. Hãy đổi khi tác vụ thay đổi, không đổi từng lượt.
+:::
+
+## Đặt mô hình mặc định của không gian làm việc và mô hình cho tác vụ ngắn
+
+Mở **Cài đặt → Không gian làm việc → Mô hình**. Chỉ quản trị viên không gian làm việc mới có thể đổi các mục này.
+
+- **Mô hình mặc định:** mô hình mà một hội thoại, node pipeline hoặc lịch không chỉ định mô hình nào sẽ chạy trên đó. Một không gian làm việc mới bắt đầu với một mô hình mà máy chủ có thể chạy vào lúc tạo không gian làm việc (ví dụ, một mô hình Claude Code nếu CLI của nó đã được cài vào lúc đó). Nếu chưa có gì có thể chạy, không gian làm việc chưa có mặc định nào cho đến khi có người chọn mô hình đầu tiên cho một hội thoại cấp cao nhất; lựa chọn đó trở thành mặc định, và một thông báo ngắn sẽ nói điều này cùng nơi để đổi. Lựa chọn từ một làn có danh sách không đọc được (ví dụ các họ mô hình của Claude Code) vẫn chạy nhưng không bao giờ trở thành mặc định. Lựa chọn về sau không bao giờ thay thế nó, và lựa chọn cho một luồng hoặc một hội thoại con thì không bao giờ đặt nó. Nhật ký hoạt động ghi nhận việc lựa chọn của thành viên trở thành mặc định của không gian làm việc. Đổi mặc định tại đây. Khi chưa có mặc định, một lần chạy không chỉ định mô hình nào sẽ bị từ chối (một lần kích hoạt lịch bị bỏ qua và một lần gửi bị từ chối đều nói như vậy) cho đến khi có người chọn một mô hình.
+- **Mô hình cho tác vụ ngắn:** tiêu đề hội thoại, các phản hồi `/btw` và `/handoff`, và buổi phỏng vấn `/goal`. **Tự động** chọn một mô hình nhanh thuộc nhà cung cấp của mô hình mặc định. Khi không có mô hình mặc định và cũng không có mô hình cho tác vụ ngắn, các tính năng này bị tắt.
+- **Ngân sách hàng tháng:** mức chi tối đa mà các lần chạy của không gian làm việc có thể tốn trong một tháng; xem [Đặt ngân sách hàng tháng cho không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#đặt-ngân-sách-hàng-tháng-cho-không-gian-làm-việc).
+
+## Kiểm tra mô hình mà một lần chạy đã dùng
+
+Mở **Quan sát → Lần chạy** (hoặc **Các lượt chạy của agent** trong bảng lệnh). Mỗi lần chạy liệt kê mô hình nó đã chạy trên; lọc theo **Mô hình** để so sánh. Xem [Chi phí, quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#tìm-một-lần-chạy).
+
+## Hướng dẫn liên quan
+
+- [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
+- [Làm việc với hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Chi phí, quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+
+## Khái niệm liên quan
+
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)

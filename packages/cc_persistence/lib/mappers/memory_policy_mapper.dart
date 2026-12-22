@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart'
     as db;
 
@@ -22,7 +21,6 @@ class MemoryPolicyMapper {
       domain: row.domain,
       rule: row.rule,
       sourceFactIds: factIds,
-      requiredRole: AgentRole.tryParse(row.requiredRole),
       active: row.active,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

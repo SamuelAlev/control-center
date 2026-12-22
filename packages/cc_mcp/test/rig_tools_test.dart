@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest;
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/ios_action.dart';
@@ -34,9 +35,12 @@ void main() {
 
     test('a malformed action is refused with a usable message', () async {
       final port = FakeRigPort();
-      final result = await ComputerUseTool(
-        rigs: port,
-      ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'action': 'mouse_move'});
+      final result = await ComputerUseTool(rigs: port).call({
+        'workspace_id': 'ws1',
+        ..._caller,
+        'space_id': 'c1',
+        'action': 'mouse_move',
+      });
       expect(result.isError, isTrue);
       expect(result.content.first.text, contains('coordinate'));
       expect(port.acted, isEmpty);
@@ -50,6 +54,7 @@ void main() {
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'screenshot',
@@ -74,7 +79,7 @@ void main() {
       );
       final result = await RigListTool(
         rigs: port,
-      ).call({'workspace_id': 'ws1', 'space_id': 'c1'});
+      ).call({'workspace_id': 'ws1', ..._caller, 'space_id': 'c1'});
       final decoded =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       final ids = [for (final r in decoded['rigs'] as List) (r as Map)['id']];
@@ -85,9 +90,12 @@ void main() {
       final port = FakeRigPort(
         rigs: [testRig(id: 'r1', workspaceId: 'other')],
       );
-      final result = await RigCloseTool(
-        rigs: port,
-      ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'rig_id': 'r1'});
+      final result = await RigCloseTool(rigs: port).call({
+        'workspace_id': 'ws1',
+        ..._caller,
+        'space_id': 'c1',
+        'rig_id': 'r1',
+      });
       expect(result.isError, isTrue);
       expect(await port.get('other', 'r1'), isNotNull);
     });
@@ -102,6 +110,7 @@ void main() {
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'screenshot',
@@ -114,9 +123,12 @@ void main() {
       final port = FakeRigPort(
         rigs: [testRig(id: 'r1', workspaceId: 'ws1', conversationId: 'c1')],
       );
-      await ComputerUseTool(
-        rigs: port,
-      ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'action': 'screenshot'});
+      await ComputerUseTool(rigs: port).call({
+        'workspace_id': 'ws1',
+        ..._caller,
+        'space_id': 'c1',
+        'action': 'screenshot',
+      });
       expect(
         port.opened,
         isEmpty,
@@ -127,9 +139,12 @@ void main() {
 
     test('a space with no rig gets one opened', () async {
       final port = FakeRigPort();
-      await BrowserUseTool(
-        rigs: port,
-      ).call({'workspace_id': 'ws1', 'space_id': 'c1', 'action': 'screenshot'});
+      await BrowserUseTool(rigs: port).call({
+        'workspace_id': 'ws1',
+        ..._caller,
+        'space_id': 'c1',
+        'action': 'screenshot',
+      });
       expect(port.opened.single.surface, RigSurface.browser);
       expect(port.opened.single.conversationId, 'c1');
     });
@@ -183,6 +198,7 @@ void main() {
         for (final call in calls) {
           final result = await tool.call({
             'workspace_id': 'ws1',
+            ..._caller,
             'space_id': 'c1',
             ...call,
           });
@@ -225,6 +241,7 @@ void main() {
       for (final call in calls) {
         final result = await tool.call({
           'workspace_id': 'ws1',
+          ..._caller,
           'space_id': 'c1',
           ...call,
         });
@@ -249,6 +266,7 @@ void main() {
             );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'screenshot',
@@ -272,6 +290,7 @@ void main() {
             );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'left_click',
@@ -292,6 +311,7 @@ void main() {
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'left_click',
@@ -317,6 +337,7 @@ void main() {
       );
       final result = await ComputerUseTool(rigs: port).call({
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'c1',
         'rig_id': 'r1',
         'action': 'screenshot',
@@ -333,7 +354,8 @@ void main() {
     // space B; the grant wins.
     const runOfA = McpCallScope(
       workspaceId: 'ws1',
-      agentId: 'agent-a',
+      conversationId: 'conv-a',
+      runRole: RunRole.agent,
       spaceId: 'space-a',
       attested: true,
     );
@@ -380,6 +402,7 @@ void main() {
     test('rig_list shows only the run\'s space', () async {
       final result = await callTool('rig_list', {
         'workspace_id': 'ws1',
+        ..._caller,
         'space_id': 'space-b',
         'include_closed': true,
       });
@@ -392,6 +415,7 @@ void main() {
       test('$foreign answers like a rig that does not exist', () async {
         final result = await callTool('computer_use', {
           'workspace_id': 'ws1',
+          ..._caller,
           'space_id': 'space-b',
           'rig_id': foreign,
           'action': 'screenshot',
@@ -403,6 +427,7 @@ void main() {
 
         final closed = await callTool('rig_close', {
           'workspace_id': 'ws1',
+          ..._caller,
           'space_id': 'space-b',
           'rig_id': foreign,
         });
@@ -412,9 +437,14 @@ void main() {
     }
 
     test('a rig of another space survives a close aimed at it', () async {
-      await callTool('rig_close', {'workspace_id': 'ws1', 'rig_id': 'rig-b'});
       await callTool('rig_close', {
         'workspace_id': 'ws1',
+        ..._caller,
+        'rig_id': 'rig-b',
+      });
+      await callTool('rig_close', {
+        'workspace_id': 'ws1',
+        ..._caller,
         'rig_id': 'rig-loose',
       });
       expect(await port.get('ws1', 'rig-b'), isNotNull);
@@ -424,6 +454,7 @@ void main() {
     test('its own rig is driven and closed as before', () async {
       final acted = await callTool('computer_use', {
         'workspace_id': 'ws1',
+        ..._caller,
         'rig_id': 'rig-a',
         'action': 'screenshot',
       });
@@ -432,6 +463,7 @@ void main() {
 
       final closed = await callTool('rig_close', {
         'workspace_id': 'ws1',
+        ..._caller,
         'rig_id': 'rig-a',
       });
       expect(closed['isError'], isNot(isTrue));
@@ -443,6 +475,7 @@ void main() {
       () async {
         await callTool('browser_use', {
           'workspace_id': 'ws1',
+          ..._caller,
           'space_id': 'space-b',
           'action': 'screenshot',
         });
@@ -454,6 +487,7 @@ void main() {
       for (final name in ['computer_use', 'rig_list', 'rig_close']) {
         final result = await callTool(name, {
           'workspace_id': 'ws1',
+          ..._caller,
           'space_id': 'space-a',
           'rig_id': 'rig-a',
           'action': 'screenshot',
@@ -474,7 +508,7 @@ void main() {
     // can change it.
     McpCallScope run() => McpCallScope(
       workspaceId: 'ws1',
-      agentId: 'agent-a',
+      runRole: RunRole.agent,
       conversationId: 'conv-a',
       spaceId: 'space-a',
       attested: true,
@@ -663,3 +697,9 @@ void main() {
     });
   });
 }
+
+/// The calling run's identity a direct call carries (the dispatcher forces
+/// it from the run's scope).
+const Map<String, Object> _caller = {
+  'caller_conversation_id': 'c1',
+};

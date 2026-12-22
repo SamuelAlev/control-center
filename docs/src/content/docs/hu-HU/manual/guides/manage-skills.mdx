@@ -1,25 +1,31 @@
 ---
 title: Készségek és munkaterületi memória
-description: Újrafelhasználható ügynök-készségek telepítése, vizsgálata és értékelése, valamint az ügynökök által megjegyzett tények, szabályzatok és fejlesztési javaslatok áttekintése és javítása.
+description: Munkaterületi képességek telepítése, vizsgálata és értékelése, repó-képességek használata, valamint az ügynökök által megjegyzett tények, szabályzatok és fejlesztési javaslatok áttekintése vagy javítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 A **Készségek** újrafelhasználható utasításokat adnak az ügynököknek speciális feladatokhoz. A **Memória** azt tárolja, amit az ügynökök a munkaterületről megtanulnak: kereshető tényeket, aktív szabályzatokat és munkajegyzeteket.
 
 ## Készségek telepítése és kezelése
 
-Nyissa meg a **Beállítások → Munkaterület → Készségek** menüpontot (a **Telepítve** fülön található az **Új készség** gomb, a **Források** fülön pedig a GitHub-tárolók láthatók). A készségek munkaterület-hatókörűek, és minden telepítés és mentés előtt átmennek egy ellátási lánc vizsgálaton (**Sikeres**, **Figyelmeztetés** vagy **Karanténban**). A karanténba került telepítésekhez kifejezett felülbírálási jelölőnégyzetet kell bejelölni. A sikeres vizsgálat csak belépési ellenőrzés, nem garancia.
+Egy képesség vagy **munkaterület-szintű** (telepítve itt, és a munkaterület minden futtatásában felajánlva), vagy egy a munkaterülethez kapcsolt **repóban** érkezik.
+
+Nyissa meg a **Beállítások → Munkaterület → Készségek** menüpontot (a **Telepítve** fül tartalmazza az **Új készség** gombot, és a repók képességeit a munkaterületiek mellett listázza; a **Források** fül a GitHub-repókat sorolja fel). Minden telepítés és mentés előbb átmegy egy ellátási lánc vizsgálaton (**Sikeres**, **Figyelmeztetés** vagy **Karanténban**). A karanténba került telepítésekhez egy kifejezett felülbírálási jelölőnégyzetet kell bejelölni; a sikeres vizsgálat csak belépési ellenőrzés, nem garancia.
 
 1. A **Források** fülön kattintson a **Tároló hozzáadása** gombra, és illesszen be egy GitHub-URL-t (például `https://github.com/anthropics/skills`). A készségek olyan mappák, amelyek `SKILL.md` fájlt tartalmaznak.
 2. Kattintson egy készségkártyára a README, a **Vizsgálati ítélet** és a fájlszám áttekintéséhez, majd kattintson a **Telepítés** gombra (ez rögzíti a commitot a `skills-lock.json` fájlban).
 3. Kattintson a **Frissítés** gombra, ha megjelenik a **Frissítés elérhető** jelzés. (A karanténba került frissítések el lesznek utasítva; a jelenlegi rögzítés változatlan marad.)
-4. **Hívja meg** a készséget bármely üzenetszerkesztőből a `/skill:<name>` (munkaterületi vagy ügynökkészség) vagy a `/skill:<repo>:<name>` (repóhoz kötött készség) paranccsal.
+4. **Hívja meg** bármely szerkesztőmezőből a `/skill:<name>` (munkaterületi képesség) vagy a `/skill:<repo>:<name>` (repó-képesség) paranccsal.
 5. Az **Eltávolítás** törli a készséget és a zárolási bejegyzést. A forrás-tároló eltávolítása megtartja a már telepített készségeket.
 
-:::note[Repóhoz kötött készségek]
-A repók saját készségeket szállíthatnak a `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` mappákban. Az ügynökök automatikusan betöltik az aktív repó készségeit, miután azok átmentek ugyanazon a vizsgálaton (a karanténba került repókészségek felülbírálási lehetőség nélkül visszatartásra kerülnek).
+:::note[Repó-képességek]
+A repók képességeket szállíthatnak a `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` mappában. A futtatás a térben lévő repók képességeit tölti be ugyanezen vizsgálat után (a karanténba került repó-képességek felülbírálási lehetőség nélkül visszatartásra kerülnek). Egy repó-képesség a saját repójában változik, nem itt. A repó képességeit csak akkor látja, ha olvashatja a repót.
 :::
+
+### A futtatás képességeinek szűkítése
+
+Alapértelmezés szerint minden munkaterületi képességet felajánlanak egy futtatásnak. Egy pipeline [Ügynök-csomópontja](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/#az-ügynök-meghatározása-amelyet-egy-lépés-futtat) listát jelölhet be munkaterületi és repó-képességekből (a **Minden készség felajánlása** mindet megtartja, beleértve a később hozzáadottakat is), egy ügynök pedig listát adhat egy gyermekbeszélgetésnek, amikor elindítja. Mindkettő ugyanazokat a hivatkozásokat használja: a `<slug>` egy munkaterületi képességre, a `repo:<repoId>:<slug>` egy repó-képességre vonatkozik.
 
 ## Készség értékelése
 
@@ -44,10 +50,10 @@ Nyissa meg a **Beállítások → Munkaterület → Memória** menüpontot (az �
 
 - **Tények:** keresés és szűrés típus és hatókör (munkaterület vagy repó) szerint, valamint **Legújabb** vagy **Bizonyosság** rendezéssel, illetve **Felülírva** szűréssel. Egy tényre kattintva **Szerkesztés** vagy **Törlés** műveletet végezhet.
 - **Szabályzatok:** tartományonként csoportosítva. Használja a **Deaktiválás** / **Aktiválás** gombot (csak az aktív szabályzatok kerülnek a promptokba), vagy nyisson meg egyet a szabály vagy a szerep szerkesztéséhez, illetve a törléséhez.
-- **Fejlesztési javaslatok:** tekintse át a verifikált cél vagy a `/refine` után létrehozott javaslatokat (tények, szabályzatok, ügynökjegyzetek vagy készségszerkesztések). Kattintson az **Elfogadás** vagy az **Elutasítás** gombra (az elfogadás **Visszavonva** állapotba kerülhet, ha azóta nem változott). A készség- és munkaterületi szintű szabályzatjavaslatokhoz munkaterület-adminisztrátor kell; a készségszerkesztésekhez előbb **Kiértékelés futtatása** szükséges.
+- **Fejlesztési javaslatok:** tekintse át a verifikált cél vagy a `/refine` után létrehozott javaslatokat (tények, szabályzatok vagy képességszerkesztések). Kattintson az **Elfogadás** vagy az **Elutasítás** gombra (az elfogadás **Visszavonva** állapotba kerülhet, ha azóta nem változott). A képesség- és munkaterület-szintű szabályzatjavaslatokhoz munkaterület-adminisztrátor kell; a képességszerkesztésekhez előbb **Kiértékelés futtatása** szükséges.
 - **Tudásgráf:** a domainek, témák, tények és szabályzatok vizuális térképe; a szabályzatok az oldalpanelről közvetlenül kapcsolhatók ki és be.
 
-Egy ügynök privát munkajegyzetfüzetének szerkesztéséhez nyissa meg a **Beállítások → Munkaterület → Ügynökök → `<agent>` → Memória** menüpontot.
+Ami egy térnek meg kell jegyeznie, az inkább a [saját Tér-memóriájába](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#tér-memória-megtartása) való.
 
 :::note[Szemantikus keresés]
 Az ügynökök a `search_memory` eszközt hívják meg, hogy a tényeket jelentés szerint rangsorolják. Telepítse a beágyazási modellt a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** menüpont alatt, *mielőtt* az ügynökök írni kezdenek a memóriába (a korábbi tényekhez nem készül utólag beágyazás).
@@ -55,7 +61,7 @@ Az ügynökök a `search_memory` eszközt hívják meg, hogy a tényeket jelent�
 
 ## Kapcsolódó útmutatók
 
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
 - [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
 - [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
 

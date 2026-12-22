@@ -57,16 +57,13 @@
   "ideAgentActivity": "פעילות סוכן",
   "keybindingPushToTalk": "לחץ ודבר",
   "agentPermissions": "הרשאות סוכנים",
-  "agentPermissionsSettingsDescription": "קבע מה סוכנים רשאים לעשות בעצמם, על מה עליהם לשאול קודם ומה אסור להם לעולם — לפי סביבת עבודה, סוכן או מרחב.",
-  "agentPermissionsMatrixDescription": "קבע החלטה לכל סוג השפעה. הכללים פועלים במדרג: מרחב גובר על סוכן, סוכן על סביבת עבודה, וסביבת עבודה על ערכת המצב. הכלל הספציפי ביותר מנצח.",
+  "agentPermissionsSettingsDescription": "קבע מה סוכנים רשאים לעשות בעצמם, על מה עליהם לשאול קודם ומה אסור להם לעולם — לפי סביבת עבודה או מרחב.",
+  "agentPermissionsMatrixDescription": "קבע החלטה לכל סוג השפעה. הכללים פועלים במדרג: מרחב גובר על סביבת עבודה, וסביבת עבודה על ערכת המצב. הכלל הספציפי ביותר מנצח.",
   "guardrailLoading": "טוען כללים…",
   "guardrailRulesLoadFailed": "לא ניתן לטעון את כללי ההרשאות.",
   "guardrailScopeWorkspace": "סביבת עבודה",
-  "guardrailScopeAgent": "סוכן",
   "guardrailScopeSpace": "מרחב",
-  "guardrailSelectAgent": "בחר סוכן",
   "guardrailSelectSpace": "בחר מרחב",
-  "guardrailNoAgents": "אין עדיין סוכנים בסביבת עבודה זו.",
   "guardrailNoSpaces": "אין עדיין מרחבים בסביבת עבודה זו.",
   "guardrailClassFileDelete": "מחיקת קובץ",
   "guardrailClassFileWriteOutsideWorktree": "כתיבה מחוץ לעץ העבודה",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "פעולה",
   "guardrailProbeCommandLabel": "פקודה (אופציונלי)",
   "guardrailProbeCommandHint": "לדוגמה ⁨git push origin main⁩",
-  "guardrailProbeAgentLabel": "סוכן (אופציונלי)",
   "guardrailProbeSpaceLabel": "מרחב (אופציונלי)",
   "guardrailProbeNone": "ללא",
   "guardrailProbeModeLabel": "מצב",
@@ -326,8 +322,6 @@
   "obsStatTokens": "אסימונים",
   "obsStatTools": "כלים",
   "openAgentActivity": "פתח פעילות",
-  "orgChart": "תרשים ארגוני",
-  "orgChartEmpty": "אין סוכנים עדיין",
   "navCalendar": "לוח שנה",
   "serverConnection": "חיבור לשרת",
   "serverModeLocal": "הרץ באפליקציה זו",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "באיזה עורך לפתוח?",
-  "ideNotInstalled": "לא מותקן",
   "openInIde": "פתח ב-⁨{editor}⁩",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "העתק נתיב יחסי",
   "nameRequired": "נדרש שם",
   "import": "ייבא",
-  "noMatchingAgents": "אין סוכנים התואמים למסנן שלך",
   "watchVideoOn": "צפה בסרטון ב-⁨{provider}⁩",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "מחק כרטיס",
+  "ticketStartNeedsSpace": "אין מרחב לעבוד בו",
+  "ticketStartWithAi": "התחל עם AI",
+  "ticketOpenConversation": "פתח שיחה",
+  "ticketStartNoModelTitle": "אין מודל ברירת מחדל",
+  "ticketStartNoModelBody": "התחלת כרטיס עם AI משתמשת במודל ברירת המחדל של סביבת העבודה, ולא נקבע מודל כזה. בחר מודל בהגדרות, ואז התחל שוב.",
+  "ticketStartOpenModels": "פתח הגדרות מודלים",
   "deleteTicketConfirm": "למחוק את \"{title}\"? לא ניתן לבטל פעולה זו.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "זמן קצוב (ms)",
   "nodeConfigRetryAttempts": "ניסיונות חוזרים",
   "nodeConfigContinueOnFail": "המשך אם שלב זה נכשל",
-  "nodeConfigTeamId": "מזהה צוות",
-  "nodeConfigDispatchMode": "מצב שיגור",
   "nodeConfigOutputSchema": "סכמת פלט (JSON)",
   "nodeConfigOutputSchemaHelp": "סכמת JSON שפלט השלב חייב לעמוד בה",
   "diffLineDisplay": "שורות ארוכות ב-diff",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "מדיניות זיכרון",
   "activityTargetFeed": "פיד",
   "activityTargetNote": "פתק",
-  "activityTargetOrchestration": "אורקסטרציה",
   "activityTargetPipelineRun": "הרצת פייפליין",
   "activityTargetPipelineTrigger": "טריגר פייפליין",
   "activityTargetPlan": "תוכנית",
-  "activityTargetPlaybook": "פלייבוק",
   "activityTargetPullRequest": "בקשת משיכה",
   "activityTargetReview": "סקירה",
   "activityTargetProcess": "תהליך",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "עדכן את המאגרים המקושרים",
   "activityUnlinkedRepo": "ביטל קישור של מאגר",
   "activityUpdatedActionItem": "עדכן פריט פעולה",
+  "activityAdoptedFirstModelPick": "נבחר מודל שהפך לברירת המחדל של סביבת העבודה",
   "adRulesCount": "{count} כללי פרסומות",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "מתאם",
-  "adapterLabel": "מתאם",
   "adapters": "מתאמים",
   "adaptersAutoDetected": "מריצי סוכנים שזוהו אוטומטית במחשב זה. התקינו כלי CLI חסרים כדי להפעיל מריצים נוספים.",
   "add": "הוספה",
   "addAComment": "הוספת תגובה",
   "addAReaction": "הוספת ריאקציה",
   "addASuggestion": "הוספת הצעה",
-  "addAgents": "הוספת סוכנים",
   "addEmoji": "הוספת אימוג׳י",
   "addFeed": "הוספת פיד",
   "addressBarHint": "הזינו כתובת URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "מוסיף…",
   "agent": "סוכן",
   "conversationCount": "{count, plural, one{{count} שיחה} two{{count} שיחות} many{{count} שיחות} other{{count} שיחות}}",
-  "agentCount": "{count, plural, one{{count} סוכן} two{{count} סוכנים} many{{count} סוכנים} other{{count} סוכנים}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "נתיב Agent MD",
+  "conversationChildrenRunning": "{count, plural, =1{1 פועל} two{{count} פועלים} other{{count} פועלים}}",
+  "conversationShowChildren": "הצג שיחות-משנה",
+  "conversationHideChildren": "הסתר שיחות-משנה",
+  "conversationTreeMenu": "אפשרויות עבור {title}",
+  "childConversationOpenParent": "פתח את {parent}",
+  "childConversationParent": "שיחת הורה",
+  "childConversationClose": "סגירה",
+  "childConversationTask": "משימה",
   "agentName": "שם הסוכן",
-  "agentTitle": "תפקיד הסוכן",
-  "agentUpdated": "הסוכן עודכן.",
   "agents": "סוכנים",
-  "agentsMentionSection": "סוכנים",
   "usersMentionSection": "אנשים",
   "ticketsMentionSection": "כרטיסים",
   "pullRequestsMentionSection": "בקשות משיכה",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "פגישה",
   "aiReview": "סקירת AI",
   "all": "הכול",
-  "allAgentsAlreadyInSpace": "כל הסוכנים כבר נמצאים במרחב הזה.",
   "allCommits": "כל הקומיטים",
   "allSources": "כל המקורות",
   "allow": "אפשר",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "בקשו מה־AI לסקור את ה־PR הזה",
   "assignees": "אחראים",
   "attachImage": "צירוף תמונה",
-  "attachedAgents": "סוכנים מצורפים",
   "audioInput": "כניסת שמע",
   "audioOutput": "יציאת שמע",
   "authenticationToken": "אסימון גישה",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "בודק…",
   "chooseAppFont": "בחירת גופן האפליקציה",
   "chooseCodeFont": "בחירת גופן הקוד",
-  "chooseRunner": "בחרו את מריץ הסוכנים שלכם.",
   "clear": "ניקוי",
   "clickToRetry": "לחצו כדי לנסות שוב",
   "close": "סגירה",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "הגדירו זהויות, הנחיות ומיומנויות של סוכנים וצפו בהרצות.",
   "configuredLabel": "הוגדר.",
   "confirmedBy": "אושר על ידי",
   "consensus": "קונצנזוס",
   "contentHint": "מה צריך לזכור",
   "contentLabel": "תוכן",
   "contentMarkdown": "תוכן (Markdown)",
-  "contextWindowSize": "גודל חלון ההקשר",
-  "modelContextChip": "מודל · ⁨{size}⁩",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "המשך",
   "conversationMode": "מצב",
   "cookieRulesCount": "{count} כללי עוגיות",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "יצירת בקשת משיכה",
   "createdByMe": "נוצרו על ידיי",
   "currentParticipants": "משתתפים נוכחיים",
-  "customSystemPrompt": "הנחיית מערכת מותאמת אישית לסוכן זה...",
   "daysAgo": "{count, plural, one{לפני יום} two{לפני יומיים} many{לפני {count} ימים} other{לפני {count} ימים}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "השבתה",
   "delete": "מחיקה",
-  "deleteAgent": "מחיקת סוכן",
-  "deleteAgentConfirm": "למחוק את \"{name}\"? פעולה זו אינה ניתנת לביטול.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "מחיקת מרחב",
   "deleteConfirmName": "למחוק את \"{name}\"?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "מריצים שזוהו",
-  "detectingAdapters": "מזהה מתאמים…",
   "detectingInputDevices": "מזהה התקני קלט…",
   "detectionFailed": "הזיהוי נכשל: ⁨{error}⁩",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "למשל control-center",
   "egPlatform": "למשל Platform",
   "egSamuelAlev": "למשל SamuelAlev",
-  "egSoftwareArchitect": "למשל ארכיטקט תוכנה",
   "egTheVerge": "למשל The Verge",
-  "egTokenLimit": "למשל 128000",
   "embeddingInstallFailed": "ההתקנה נכשלה: ⁨{error}⁩",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "הפעלת התראות",
   "enableSandboxing": "הפעלת ארגז חול",
   "enabled": "מופעל",
-  "errorCreatingAgent": "שגיאה ביצירת סוכן: ⁨{error}⁩",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "שגיאה במחיקת סוכן: ⁨{error}⁩",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "שגיאה: ⁨{error}⁩",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "נכשל",
   "failedToLoad": "הטעינה נכשלה",
-  "failedToLoadAgents": "טעינת הסוכנים נכשלה: ⁨{error}⁩",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "טעינת הפידים נכשלה: ⁨{error}⁩",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "קבצים",
-  "filterAgents": "סינון סוכנים...",
   "filterFilesHint": "סינון קבצים…",
   "filterLists": "רשימות סינון",
   "filterSkillsPlaceholder": "סינון מיומנויות…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "הזמן",
-  "inviteAgent": "הזמן סוכן",
   "isolateAgentExecution": "בידוד הרצת סוכנים.",
   "justNow": "ממש עכשיו",
   "keepSandboxing": "השאר ארגז חול",
   "keybindingAddRepository": "הוסף מאגר",
   "keybindingCommandPalette": "לוח פקודות",
   "keybindingFocusSearch": "מיקוד בחיפוש",
-  "keybindingNewAgent": "סוכן חדש",
   "keybindingNewWorkspace": "סביבת עבודה חדשה",
   "keybindingNextArticle": "הכתבה הבאה",
   "keybindingNextSpace": "המרחב הבא",
@@ -2206,9 +2136,7 @@
   "lessLabel": "פחות",
   "letsPluginTools": "בואו נחבר את הכלים שלך.",
   "level": "רמה",
-  "loadingAgents": "טוען סוכנים…",
   "loadingModels": "טוען מודלים…",
-  "loadingProviders": "טוען ספקים…",
   "logLevel": "רמת יומן",
   "logs": "יומנים",
   "low": "נמוך",
@@ -2222,10 +2150,71 @@
   "mcpServer": "שרת MCP",
   "medium": "בינוני",
   "memoryDataHint": "עובדות ומדיניות יופיעו כאן ככל שהסוכנים יעבדו.",
-  "memoryLabel": "זיכרון",
   "merge": "מזג",
   "merged": "מוזג",
   "messagePlaceholder": "הודעה… (@ לאזכור, / לפקודות)",
+  "runSettingsDialogTitle": "מודל ומאמץ חשיבה",
+  "runSettingsSearchHint": "חיפוש מודלים",
+  "runSettingsUseDefault": "שימוש בברירת המחדל של סביבת העבודה",
+  "runSettingsNoDefault": "לא נקבעה ברירת מחדל לסביבת העבודה",
+  "runSettingsNoModels": "אין מודלים זמינים. חבר ספק בהגדרות.",
+  "runSettingsEffort": "מאמץ חשיבה",
+  "runSettingsEffortSemantics": "מאמץ חשיבה עבור {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "בחר מודל",
+  "composerProviderSignInChip": "היכנסו לספק",
+  "composerProviderMissingChip": "אין מודל זמין",
+  "composerProviderNoticeOwner": "אין מודל שיכול לפעול בסביבת העבודה הזו עדיין. היכנסו לספק מודל כדי לשוחח עם סוכן.",
+  "composerProviderNoticeMember": "אין מודל שיכול לפעול בסביבת העבודה הזו עדיין. בקשו מבעל השרת להיכנס לספק מודל כדי שתוכלו לשוחח עם סוכן.",
+  "composerProviderNoticeAction": "פתח ספקי מודלים",
+  "composerProviderSendBlocked": "אין מודל שיכול לפעול בסביבת העבודה הזו",
+  "composerModelsUnknownNotice": "לא ניתן היה לקרוא את רשימת המודלים שסביבת העבודה הזו יכולה להפעיל. עדיין אפשר לשלוח הודעה.",
+  "composerProviderCheckAgain": "בדקו שוב",
+  "runSettingsModelsUnreadable": "לא ניתן היה לקרוא את ספקי המודלים כרגע, ולכן אי אפשר להציג אף מודל. נסו שוב.",
+  "runSettingsLanesUnread": "לא ניתן היה לקרוא את המודלים של {lanes}.",
+  "runSettingsChipSemantics": "מודל: {model}. שינוי מודל ומאמץ חשיבה",
+  "runSettingsChipSemanticsEffort": "מודל: {model}, מאמץ חשיבה: {effort}. שינוי מודל ומאמץ חשיבה",
+  "runSettingsDefaultTooltip": "{label} (ברירת המחדל של סביבת העבודה)",
+  "refusalConversationArchived": "השיחה הזו בארכיון. הוצא אותה מהארכיון כדי להפעיל שוב את הסוכן שלה.",
+  "refusalSpaceArchived": "המרחב הזה בארכיון. שחזרו אותו כדי להפעיל שוב את הסוכנים שלו.",
+  "runSettingsBecameWorkspaceDefault": "מודל זה הוא כעת ברירת המחדל של סביבת העבודה. שנו אותו בהגדרות → סביבת עבודה → מודלים.",
+  "childStateHeld": "מוחזקת",
+  "childStateWaiting": "ממתינה",
+  "runSettingsMissing": "בחר תחילה מודל לשיחה הזו",
+  "refusalAgentDepthExceeded": "שיחת-משנה ברמה העמוקה ביותר לא יכולה להתחיל שיחת-משנה נוספת.",
+  "refusalAgentRosterFull": "לשיחה הזו יש כמה שיחות-משנה פתוחות כמו שהיא יכולה להכיל. סגור אחת קודם.",
+  "refusalAgentMessageTooLong": "ההודעה ארוכה מדי כדי לשלוח לסוכן.",
+  "refusalAgentRateLimited": "יותר מדי הודעות לסוכן הזה בבת אחת. המתן רגע ונסה שוב.",
+  "refusalAgentReplyCycle": "הסוכנים האלה כבר ממתינים זה לזה.",
+  "refusalAgentBadReply": "התשובה הזו לא תואמת לשאלה פתוחה.",
+  "refusalAgentQuestionAnswered": "לשאלה הזו כבר יש תשובה.",
+  "refusalAgentTitleTaken": "שיחת-משנה אחרת כאן כבר נושאת את הכותרת הזו.",
+  "refusalAgentTitleInvalid": "כותרת שיחת-משנה חייבת להכיל בין 1 ל-80 תווים, ואינה יכולה להיות parent, all או you.",
+  "refusalAgentUnknownTitle": "אין כאן שיחת-משנה עם הכותרת הזו.",
+  "refusalAgentChildClosed": "שיחת-המשנה הזו סגורה ואינה מקבלת עוד הודעות.",
+  "refusalConversationNotChild": "רק שיחת-משנה יכולה להיעצר או להיסגר בדרך הזו.",
+  "refusalConversationChildMode": "לא ניתן לשנות את המצב של שיחת-משנה.",
+  "refusalConversationChildTarget": "אי אפשר להשתמש בשיחת-משנה כאן. בחר את השיחה שהיא שייכת לה.",
+  "refusalConversationChildArchive": "שיחת-משנה מועברת לארכיון יחד עם השיחה שהיא שייכת לה. סגור אותה במקום זאת.",
+  "refusalPlanAlreadyDecided": "התוכנית הזו כבר אושרה, נדחתה או הוחלפה.",
+  "refusalPipelineRunNotYours": "רק האדם שההרצה הזו פועלת עבורו יכול לשנות אותה.",
+  "refusalPipelineCapInvalid": "התקרה החדשה חייבת להיות מעל התקרה הנוכחית ומעל מה שכבר הוצא, ולכל היותר {ceiling}.",
+  "refusalPipelineCapChanged": "מישהו העלה את התקרה קודם. בדוק את התקרה החדשה ונסה שוב.",
+  "refusalWorkspaceSettingReserved": "השרת שומר את ההגדרה הזו; אי אפשר לשנות אותה כאן.",
+  "refusalAgentTurnCeiling": "השיחה הזו ושיחות-המשנה שלה שלחו כמות הודעות מקסימלית לתור אחד. נסה שוב אחרי שהתור הבא של השיחה הראשית יתחיל.",
+  "refusalAgentBusBusy": "השיחה הזו ושיחות-המשנה שלה עסוקות. נסה שוב בעוד רגע.",
+  "refusalRunSettingsUnavailable": "סביבת העבודה הזו כבר לא יכולה להפעיל את המודל הזה. בחר מודל אחר ונסה שוב.",
+  "refusalRunSettingsDefaultUnavailable": "מודל ברירת המחדל של סביבת העבודה לא יכול לפעול בשרת הזה. בחרו מודל לשיחה הזו, או שנו את ברירת המחדל בהגדרות → סביבת עבודה → מודלים.",
+  "refusalModelOverrideInvalid": "השרת הזה לא מכיר את המודל הזה. בחר מודל מהרשימה.",
+  "refusalWorkspaceBudgetInvalid": "התקציב הזה אינו תקין. בדוק את המגבלה החודשית ואת סף האזהרה.",
+  "refusalGoalCheckerUnavailable": "סביבת העבודה הזו לא יכולה להפעיל את מודל הבודק הזה. בחר בודק אחר.",
+  "refusalConversationChildFork": "אי אפשר לשכפל שיחת-משנה. שכפל את השיחה הראשית שלה במקום.",
+  "refusalApprovalAuthorityRequired": "רק האדם שהסוכן הזה עובד עבורו, או מנהל סביבת עבודה, יכול לענות על הבקשה הזו.",
+  "refusalPersonAnswersEveryTime": "סוג הפעולה הזה תמיד שואל. כלל לא יכול לאשר אותו.",
+  "raiseCapAtMaximum": "{cap} היא התקרה הגבוהה ביותר שהרצה יכולה להגיע אליה.",
+  "refusalTicketAlreadyStarted": "הכרטיס הזה כבר הותחל עם בינה מלאכותית.",
+  "refusalTicketClosed": "אי אפשר להתחיל עם בינה מלאכותית כרטיס סגור.",
+  "refusalTicketSpaceMissing": "לכרטיס הזה אין מרחב שבו אפשר להתחיל שיחה.",
   "navConversations": "מרחבים",
   "microphonePermissionDenied": "הרשאת המיקרופון נדחתה.",
   "minutesAgo": "{count, plural, one{לפני דקה} two{לפני שתי דקות} many{לפני {count} דקות} other{לפני {count} דקות}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "עוד",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "שם",
-  "nameAndTitleRequired": "יש להזין שם וכותרת.",
   "nameAndUrlRequired": "יש להזין שם ו־URL",
   "nameLabel": "שם",
   "nativeSandboxAvailable": "ארגז חול מקורי זמין ב־⁨{platform}⁩.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "לא נבחרו סביבת עבודה או מאגר פעילים.",
   "noActiveWorkspaceCreate": "אין סביבת עבודה פעילה",
   "noActiveWorkspaceGithub": "אין סביבת עבודה פעילה עם מאגר GitHub.",
-  "noAgents": "אין סוכנים",
   "noArticlesYet": "אין כתבות עדיין",
   "noArticlesYetBody": "כתבות מהפידים שלך יופיעו כאן.",
   "noExecutionLogsYet": "אין עדיין יומני הרצה",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "לא נמצאו גופנים תואמים ב־Google Fonts.",
   "noMemoryData": "אין עדיין נתוני זיכרון",
   "noMessagesYet": "אין הודעות עדיין",
-  "noModelsAdvertised": "מתאם זה לא פרסם מודלים.",
   "noOpenPullRequests": "אין בקשות משיכה פתוחות",
   "noPolicies": "אין מדיניות עדיין",
   "noReposInWorkspaceYet": "אין עדיין מאגרים בסביבת עבודה זו",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "כתבות שתשמור יופיעו כאן.",
   "noSystemFonts": "לא זוהו גופני מערכת.",
   "noWorkingMemory": "אין עדיין רשומות זיכרון עבודה.",
-  "noneAllRoles": "ללא (כל התפקידים)",
   "notAvailable": "לא זמין",
   "notConfiguredLabel": "לא מוגדר.",
   "notFoundLabel": "לא נמצא",
@@ -2552,7 +2537,6 @@
   "openLabel": "פתח",
   "openOnGithub": "פתח ב־GitHub",
   "openStatus": "פתוח",
-  "optionalPersonaDescription": "תיאור פרסונה אופציונלי",
   "otherLabel": "אחר",
   "ownerOrganization": "בעלים / ארגון",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "עבר",
   "pasteValueHere": "הדבק ערך כאן",
-  "persona": "פרסונה",
   "policies": "מדיניות",
   "policiesHint": "מדיניות תופיע כאן ברגע שסוכנים יקדמו עובדות.",
   "policy": "מדיניות",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "אין גישה",
-  "reportsTo": "מדווח אל",
   "reposCount": "מאגרים ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "בקש שינויים",
   "requested": "התבקש",
   "requestedChanges": "ביקש שינויים",
-  "requiredRoleOptional": "תפקיד נדרש (אופציונלי)",
   "requirements": "דרישות",
   "reset": "אפס",
   "resolved": "נפתר",
@@ -2687,7 +2668,6 @@
   "running": "פועל",
   "runningLabel": "פועל",
   "runs": "הרצות",
-  "runsLabel": "הרצות",
   "sandboxBackendNativeLabel": "ארגז חול מקורי",
   "sandboxBackendMicrovmLabel": "VM במתחם מבודד",
   "sandboxBackendNoneLabel": "ללא בידוד",
@@ -2721,7 +2701,6 @@
   "searchGifs": "חיפוש GIF",
   "searchGifsHint": "חיפוש ב-KLIPY",
   "searchInDiffHint": "חיפוש ב־diff…",
-  "searchOrTypeModel": "חפש או הקלד שם מודל…",
   "searchPlaceholder": "חיפוש…",
   "searching": "מחפש…",
   "secondsAgo": "{count, plural, one{לפני שנייה} two{לפני שתי שניות} many{לפני {count} שניות} other{לפני {count} שניות}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "בחר מתאם",
-  "selectAdapterFirst": "בחר תחילה מתאם",
-  "selectAgentToReportTo": "בחר סוכן לדווח אליו…",
-  "selectAnAgent": "בחר סוכן",
   "selectConversation": "בחר שיחה",
   "selectLabel": "בחר",
-  "selectRunner": "בחר מריץ",
   "semanticSearch": "חיפוש סמנטי",
   "send": "שלח",
   "sendFirstMessage": "שלח את ההודעה הראשונה",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "מקורות",
+  "skillsGroupWorkspace": "סביבת עבודה",
+  "skillsGroupRepositories": "מאגרים",
+  "skillsRepoSkillReadOnly": "מיומנות זו נשלחת עם {repo}, ולכן משנים אותה שם. כל הרצה בסביבת העבודה הזו יכולה להשתמש בה.",
   "skillSourcesDisclaimer": "מיומנויות מותקנות ממאגרי GitHub שאתה מוסיף. המטא־נתונים של המאגר אינם מהימנים — סריקת האנטי־וירוס היא אות הבטיחות האמיתי.",
   "skillSourcesEmpty": "אין מאגרי מיומנויות",
   "skillSourcesEmptyHint": "הוסף מאגר GitHub כדי לעיין במיומנויות שבו.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "בהסגר",
   "skillPreviewVerdictWarn": "אזהרה",
   "skillQuarantineWarning": "מיומנות זו הוכנסה להסגר על ידי הסורק. התקנתה מריצה קוד על המחשב שלך. המשך רק אם אתה סומך על המקור וסקרת את הממצאים.",
-  "skillDetachedFromAgents": "הוכנסה להסגר ונותקה מהסוכנים: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "לא נסרקה",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "ידני",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "חיבור",
   "onboardingStepWorkspace": "סביבת עבודה",
   "onboardingStepSandbox": "ארגז חול",
-  "onboardingStepAdapter": "מתאם",
   "onboardingStepVoice": "קול",
   "stop": "עצור",
   "stopped": "נעצר",
-  "strictIdentityCheck": "בדיקת זהות קפדנית",
   "success": "הצלחה",
   "successLabel": "הצלחה",
   "suggestion": "הצעה",
@@ -2965,7 +2932,6 @@
   "systemDefault": "ברירת המחדל של המערכת",
   "systemFonts": "גופני מערכת",
   "systemPrompt": "הנחיית מערכת",
-  "systemPromptLabel": "הנחיית מערכת",
   "talkToControlCenter": "דבר עם Control Center.",
   "taskMentionSection": "משימה",
   "testLabel": "בדוק",
@@ -2994,7 +2960,6 @@
   "unavailable": "לא זמין",
   "unifiedDiff": "diff מאוחד",
   "unknownAuthor": "לא ידוע",
-  "unnamedAgent": "סוכן ללא שם",
   "updateLabel": "עדכון",
   "updateToken": "עדכון אסימון גישה",
   "updatedDaysAgo": "עודכן לפני {count} ימים",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "למשל: סקירת ספרינט",
   "meetingTemplateInstructionsLabel": "הוראות",
   "meetingTemplateInstructionsHint": "איך על ה-AI לבנות את הסיכום ומה להדגיש?",
+  "agentAssistant": "עוזר",
   "workingMemory": "זיכרון עבודה",
   "workspaceName": "שם סביבת העבודה",
   "workspaceScopedSkills": "קובצי מיומנות ברמת סביבת העבודה המצורפים לסוכנים.",
   "workspaces": "סביבות עבודה",
-  "writePrivateNotes": "כתבו הערות פרטיות, תצפיות, תוכניות...",
+  "conversationWorkingMemoryHint": "הערות, תצפיות ותוכניות שהרצות של השיחה הזו שומרות בין התורות…",
   "writeSkillContent": "כתבו כאן את תוכן המיומנות (Markdown)…",
   "yearsAgo": "{count, plural, one{לפני שנה} two{לפני שנתיים} many{לפני {count} שנים} other{לפני {count} שנים}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "השאירו ריק כדי שלא תהיה הגבלה. הרצות נוספות ממתינות בתור ומתחילות כשמתפנים מקומות.",
   "pipelineRunSettingsMaxParallelHint": "ללא הגבלה",
   "pipelineRunSettingsMaxParallelInvalid": "יש להזין מספר שלם של 1 ומעלה, או להשאיר ריק כדי שלא תהיה הגבלה.",
+  "pipelineRunSettingsCostCap": "תקרת עלות לכל הרצה",
+  "pipelineRunSettingsCostCapHint": "בלי תקרה",
+  "pipelineRunSettingsCostCapHelp": "בדולרים. הרצה שמגיעה אליה מוחזקת עד שמישהו מעלה את התקרה שלה. השאר ריק אם אין תקרה.",
+  "pipelineRunSettingsCostCapInvalid": "הזן סכום גבוה מאפס, עד {ceiling}, או השאר ריק.",
   "pipelineRunSettingsInputsTitle": "קלטים",
   "pipelineRunSettingsAddInput": "הוספת קלט",
   "pipelineRunSettingsNoInputs": "אין קלטים עדיין.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "צוותים",
-  "teamsAddTeam": "הוספת צוות",
-  "teamsLoadError": "לא ניתן היה לטעון את הצוותים",
-  "teamsEmptyTitle": "אין צוותים עדיין",
-  "teamsEmptyDescription": "קבצו סוכנים לצוותים כך שעבודה שמוקצית לצוות תנותב דרך מוביל שמאציל אותה הלאה.",
-  "teamCreateTitle": "צוות חדש",
-  "teamEditTitle": "עריכת צוות",
-  "teamNameLabel": "שם הצוות",
-  "teamNameHint": "למשל: פרונטאנד",
-  "teamDescriptionLabel": "תיאור",
-  "teamDescriptionHint": "על מה הצוות הזה אחראי",
-  "teamLeaderLabel": "מוביל",
-  "teamLeaderHelp": "המתאם שמקבל עבודה שהוקצתה לצוות ומאציל אותה לחבר המתאים ביותר.",
-  "teamNoLeader": "ללא מוביל",
-  "teamInstructionsLabel": "הוראות הפעלה",
-  "teamInstructionsHelp": "מצורפות לתדריך של המוביל — מוסכמות צוות, כללי הסלמה, טון.",
-  "teamInstructionsHint": "אופציונלי",
-  "teamSaved": "הצוות נשמר",
-  "teamMembersError": "לא ניתן היה לטעון את החברים",
-  "teamMemberCount": "{count, plural, =0{אין חברים} one{חבר אחד} two{שני חברים} many{{count} חברים} other{{count} חברים}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "הוספת חבר",
-  "teamAddMemberTitle": "הוספת חברים",
-  "teamAddMembersCount": "{count, plural, =0{הוספה} one{הוספת 1} two{הוספת 2} many{הוספת {count}} other{הוספת {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "כל הסוכנים כבר בצוות הזה.",
-  "teamRemoveMember": "הסרה מהצוות",
-  "teamLeaderBadge": "מוביל",
-  "teamUnknownAgent": "סוכן לא ידוע",
-  "teamMembersEmpty": "אין חברים עדיין",
-  "teamMembersEmptyDescription": "הוסיפו סוכנים כדי שלמוביל יהיה למי להאציל עבודה.",
-  "teamSelectPrompt": "בחרו צוות",
-  "teamSelectPromptDescription": "בחרו צוות מהרשימה, או צרו צוות חדש.",
-  "teamDeleteTitle": "למחוק את הצוות?",
-  "teamDeleteBody": "{name} יימחק. הסוכנים שבו לא יושפעו.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "יש מוביל",
   "pipelinesNav": "פייפליינים",
   "pipelinesTitle": "פייפליינים",
-  "pipelinesSubtitle": "עורך גרירה ושחרור לפייפליינים שמתזמרים את הסוכנים שלכם.",
+  "pipelinesSubtitle": "עורך גרירה ושחרור לפייפליינים שמשרשרים הרצות סוכנים, בדיקות ואישורים.",
   "pipelinesNew": "פייפליין חדש",
   "pipelinesEmpty": "אין עדיין פייפליינים. צרו אחד כדי להתחיל.",
   "pipelineBuiltInBadge": "מובנה",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "טריגרים",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "הוספת טריגר",
-  "pipelineOnEvent": "באירוע",
   "nodeConfigTitle": "הגדרות צומת",
   "nodeConfigLabel": "תווית",
   "nodeConfigRoomFromNode": "נפתח על ידי {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "הערכים שבהם מתחיל הפייפליין שמופעל. כתבו ערך, או מציין מקום בסוגריים מסולסלים כפולים כדי להעביר ערך מהריצה הזו. מציין מקום לבדו מעביר את הערך ללא שינוי, כך שרשימה נשארת רשימה. אלה גוברים על מפתחות קלט בעלי אותו שם.",
   "nodeConfigCallInputName": "שם קלט",
   "nodeConfigCallInputValue": "ערך",
-  "nodeSectionTask": "סוכן והנחיה",
+  "pipelineNodeSectionPrompt": "הנחיה",
+  "pipelineAgentsSection": "סוכנים",
+  "pipelineAgentsNoneLinked": "לא מקושר אף צומת סוכן. גרור מהיציאה של צומת סוכן אל הקצה התחתון של הצומת הזה כדי לקשר.",
+  "pipelineAgentsResolved": "תרוץ עם: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "ברירת המחדל של סביבת העבודה",
+  "pipelineAgentModelUnsetDefault": "מודל ברירת המחדל של סביבת העבודה",
+  "pipelineAgentModelUnsetLinked": "מודל הסוכנים המקושרים",
+  "pipelineAgentSkillsAllShort": "כל המיומנויות",
+  "pipelineAgentSkillsSome": "{count, plural, =0{אין מיומנויות} =1{מיומנות אחת} two{{count} מיומנויות} other{{count} מיומנויות}}",
+  "pipelineAgentDefineHere": "הגדרה כאן",
+  "pipelineAgentDefineHereHelp": "פועל בנוסף לסוכנים המקושרים: ההנחיה שלו מופיעה אחרי ההנחיות שלהם, המודל שלו גובר, והמיומנויות שלו מתווספות לשלהם.",
+  "pipelineAgentsNotAnAgent": "לא צומת סוכן של הפייפליין הזה",
+  "pipelineAgentsMoveUp": "העברה למעלה",
+  "pipelineAgentsMoveDown": "העברה למטה",
+  "pipelineAgentsOpen": "הצגת הצומת",
+  "pipelineAgentsUnlink": "ביטול קישור",
+  "pipelineAgentNodeTitle": "סוכן",
+  "pipelineAgentEyebrow": "סוכן",
+  "pipelineAgentDragToLink": "גרור לצומת כדי לקשר את הסוכן הזה",
+  "pipelineAgentTileSemantics": "צומת סוכן {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "מקושר אל",
+  "pipelineAgentUsedByNone": "אף צומת עדיין לא מריץ את הסוכן הזה.",
+  "pipelineAgentName": "שם",
+  "pipelineAgentNameHint": "סוקר",
+  "pipelineAgentPrompt": "הוראות",
+  "pipelineAgentPromptHelp": "מי הסוכן ואיך הוא עובד. זה בא לפני ההנחיה של כל צומת שמריץ אותו.",
+  "pipelineAgentPromptHint": "אתה סוקר בקשות משיכה לנכונות ולאבטחה.",
+  "pipelineAgentModel": "מודל",
+  "pipelineAgentSkills": "מיומנויות",
+  "pipelineAgentSkillsAll": "הצעת כל המיומנויות",
+  "pipelineAgentSkillsAllHelp": "כולל מיומנויות שייתווספו מאוחר יותר.",
+  "pipelineAgentSkillsSearch": "חיפוש מיומנויות",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} מתוך 1 נבחרה} two{{selected} מתוך {total} נבחרו} other{{selected} מתוך {total} נבחרו}}",
+  "pipelineAgentSkillsSelectAll": "בחירת הכול",
+  "pipelineAgentSkillsSelectNone": "ביטול בחירת הכול",
+  "pipelineAgentSkillsWorkspaceGroup": "סביבת עבודה",
+  "pipelineAgentSkillsWorkspaceEmpty": "לא מותקנות מיומנויות בסביבת העבודה.",
+  "pipelineAgentSkillsMissingGroup": "כבר לא זמין",
+  "pipelineIssueAgentMissing": "הצומת הזה מריץ סוכן אבל לא מציין איזה. קשר צומת סוכן או הגדר סוכן כאן.",
+  "pipelineIssueAgentRefInvalid": "מקשר אל „{name}“, שאינו צומת סוכן של הפייפליין הזה.",
+  "pipelineIssueAgentNodeEmpty": "צומת הסוכן הזה לא מגדיר דבר. תן לו הוראות, מודל או מיומנויות.",
+  "pipelineIssueAgentNodeUnlinked": "אף צומת לא מריץ את הסוכן הזה. קשר אותו לצומת שמריץ סוכן, או הסר אותו.",
+  "pipelineIssueAgentLinkMisplaced": "הצומת הזה אינו מריץ סוכן, ולכן אי אפשר לקשר אליו או להגדיר בו סוכן.",
+  "pipelineIssueAgentNodeWired": "צומת סוכן אינו רץ לעולם בזרימה. קשר אותו לכניסת הסוכן של צומת, במקום לחבר אותו בחוטים.",
+  "pipelineIssueAgentSkillInvalid": "„{ref}“ אינו הפניה למיומנות.",
+  "pipelineIssueAgentModelIncomplete": "בחר יחד את המודל ואת הספק שלו.",
+  "pipelineIssueError": "שגיאה",
+  "pipelineIssueWarning": "אזהרה",
+  "pipelineIssuesBlocking": "{count, plural, =1{צומת אחד לתיקון} two{{count} צמתים לתיקון} other{{count} צמתים לתיקון}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{צומת אחד לבדיקה} two{{count} צמתים לבדיקה} other{{count} צמתים לבדיקה}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (לא זמין)",
+  "modelFieldLabel": "מודל",
   "nodeSectionGoal": "תקציב וחוזה",
   "nodeSectionData": "קלט ופלט",
   "nodeSectionFlow": "מתי הוא פועל",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "התחלה כאשר",
   "nodeConfigStartWhenAny": "מסתיים שלב נכנס כלשהו",
   "nodeConfigStartWhenAll": "הסתיימו כל השלבים הנכנסים",
-  "nodeConfigAgent": "סוכן",
-  "nodeConfigAgentHint": "בחרו סוכן…",
   "nodeConfigInputKeys": "מפתחות קלט (מופרדים בפסיקים)",
   "nodeConfigInputKeysHelp": "מפתחות מצב שהצומת הזה צורך. משמשים להחלפת מצייני מקום בהנחיה.",
   "nodeConfigRepos": "מאגרים לשיבוט",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "מאגר",
   "pipelineRunNoRepos": "אין עדיין מאגרים בסביבת העבודה הזו.",
   "ticketingProvider": "ספק ניהול כרטיסים",
-  "connectGitHubAndTicketing": "חברו שירות אחסון קוד כדי ש-Control Center יוכל לקרוא את בקשות המשיכה, הסוגיות והסקירות שלכם. אפשר גם לחבר ספק ניהול כרטיסים. פרטי הגישה נשמרים בשרת שלכם, לעולם לא במחשב הזה.",
+  "connectGitHubAndTicketing": "חברו שירות אחסון קוד כדי ש-Control Center יוכל לקרוא את בקשות המשיכה, הסוגיות והסקירות שלכם. פרטי הגישה נשמרים בשרת שלכם, לעולם לא במחשב הזה.",
   "triggerEventTicketAssigned": "כרטיס הוקצה",
   "triggerEventTicketCreated": "כרטיס נוצר",
   "triggerEventTicketStatusChanged": "סטטוס הכרטיס השתנה",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "כרטיס מסתיים בהצלחה.",
   "triggerTicketFailedHelp": "ריצת סוכן נכשלה והכרטיס מסומן כנכשל.",
   "triggerTicketCancelledHelp": "כרטיס מבוטל ולא ימשיך.",
-  "triggerBudgetCrossedHelp": "חריגה ממגבלת הוצאה של מרחב עבודה או סוכן.",
+  "triggerBudgetCrossedHelp": "חריגה ממגבלת הוצאה של סביבת עבודה.",
   "triggerTicketAssignedHelp": "כרטיס מוקצה לאדם, לסוכן או לצוות.",
   "triggerMeetingRecordingStoppedHelp": "הקלטת פגישה מסתיימת.",
   "triggerSkillUpdatedHelp": "מיומנות מותקנת או מתעדכנת.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "הקצאה ל…",
-  "sectionMembers": "חברים",
-  "sectionAgents": "סוכנים",
   "notificationsTitle": "התראות",
   "notificationsTooltip": "התראות",
   "notificationsEmpty": "אתם מעודכנים בהכול",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "סימון כלא נקרא",
   "notificationsEntryActions": "פעולות התראה",
   "markAllRead": "סימון הכול כנקרא",
-  "teamsNav": "צוותים",
   "noWorkspace": "אין סביבת עבודה",
   "selectWorkspace": "בחרו סביבת עבודה",
   "navMemory": "זיכרון",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "טוען בדיקות…",
   "noChecksYet": "עדיין לא רצו בדיקות",
   "noChangesToReview": "אין שינויים לבדיקה",
-  "checksFailingCount": "{count} נכשלות",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "הצגת עוד",
   "showLess": "הצגת פחות",
   "backToPullRequests": "חזרה לבקשות המשיכה",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "שינוי שם של סביבת עבודה ועדכון הסמל שלה — בחרו אחת מהרשימה כדי לערוך.",
-  "workspaceCount": "{count, plural, =0{אין סביבות עבודה} one{סביבת עבודה אחת} two{שתי סביבות עבודה} many{{count} סביבות עבודה} other{{count} סביבות עבודה}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{אין מאגרים} one{מאגר אחד} two{שני מאגרים} many{{repos} מאגרים} other{{repos} מאגרים}} · {agents, plural, =0{0 סוכנים} one{סוכן אחד} two{שני סוכנים} many{{agents} סוכנים} other{{agents} סוכנים}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{אין מאגרים} =1{מאגר אחד} two{{repos} מאגרים} other{{repos} מאגרים}} · {members, plural, =1{חבר אחד} two{{members} חברים} other{{members} חברים}}",
+  "workspaceFactMembers": "חברים",
   "identity": "זהות",
   "uploadImage": "העלאת תמונה",
   "failedToSaveLogo": "שמירת תמונת הלוגו נכשלה. ודאו שהאפליקציה יכולה לקרוא את הקובץ שנבחר.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "החזיקו לחוץ כדי לעצור את ההקלטה",
   "meetingToolbarSemanticLabel": "סרגל כלים של הקלטת פגישה",
   "orchestrate": "תזמור",
-  "orchestrationUnavailable": "תזמור אינו זמין",
-  "orchestrationApprove": "אישור התוכנית",
-  "orchestrationReject": "דחייה",
-  "orchestrationCancel": "ביטול התזמור",
-  "orchestrationRolesSummary": "{count} תפקידים — {hires} מגויסים חדשים",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} תת-כרטיסים",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "עלות משוערת: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} תת-כרטיסים הושלמו",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "הוצע",
-  "orchestrationStatusApproved": "אושר",
-  "orchestrationStatusExecuting": "מבצע",
-  "orchestrationStatusSynthesizing": "מסנתז",
-  "orchestrationStatusCompleted": "הושלם",
-  "orchestrationStatusFailed": "נכשל",
-  "orchestrationStatusCancelled": "בוטל",
   "messageFailed": "ההרצה נכשלה",
   "turnLimitReached": "נעצר במגבלת התורות — השיבו כדי להמשיך",
   "retried": "נוסה שוב",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "זמן קצוב לשקט (דקות)",
-  "silenceTimeoutHint": "למשל 15 — הרצה תסתיים אחרי פרק זמן כזה ללא פלט",
   "transcriptThinking": "חושב…",
   "transcriptThoughtFor": "חשב במשך {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "סוכנים",
   "generalSectionTerminals": "טרמינלים",
   "generalTodosEmpty": "אין מטלות עדיין",
-  "generalAgentsEmpty": "אין סוכנים פועלים",
+  "agentsPanelStopChild": "עצור את {title}",
+  "agentMessageKindQuestion": "שאלה",
+  "agentMessageKindAnswer": "תשובה",
+  "agentMessageKindProgress": "התקדמות",
+  "agentMessageKindReport": "דוח",
+  "agentMessageRowSemantics": "הודעה מ-{from} אל {to}",
+  "agentMessageOpenConversation": "פתח את {title}",
   "generalTerminalsEmpty": "אין טרמינלים פתוחים",
   "generalSectionBrowsers": "דפדפנים",
   "generalSectionComputers": "מחשבים",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "זה עזר",
   "feedbackNotHelpful": "זה לא עזר",
-  "modeChat": "צ'אט",
+  "modeAgent": "סוכן",
   "modePlan": "תכנון",
   "modeReview": "סקירה",
   "modeOrchestrate": "תזמור",
+  "modeAgentDescription": "עובד על המשימה עצמה: קורא, עורך קבצים ומריץ פקודות.",
+  "modePlanDescription": "קורא ומציע תוכנית לאישורך. לא משנה דבר עד שתאשר.",
+  "modeReviewDescription": "סוקר את העבודה ומדווח על ממצאים. לא משנה דבר.",
+  "modeOrchestrateDescription": "מאציל את העבודה לשיחות-משנה ומפקח עליהן. הוא לא יכול לערוך קבצים או להריץ פקודות בעצמו.",
   "editorTheme": "ערכת נושא לעורך",
   "editorThemeDescription": "ייבוא ערכת צבעים של VS Code כדי שתצוגת ה-diff והעורך המובנים יתאימו ל-IDE שלכם.",
   "editorThemePasteHint": "הדביקו את התוכן של קובץ JSON של ערכת צבעים של VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "הקישור הועתק",
   "agentResponding": "הסוכן מגיב",
   "agentFinished": "הסוכן סיים",
-  "harnessConnectProviderForModels": "חברו ספק כדי לראות מודלים.",
   "providerSignOut": "התנתקות",
   "providerWaitingForDeviceCode": "ממתין שתאשרו את הקוד בדפדפן…",
   "providerDeviceCodeHint": "ודאו שהקוד הזה תואם לקוד שמוצג בדפדפן, ואז אשרו.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "ספק",
-  "selectProviderToLogin": "בחרו ספק להתחברות",
   "providerLoginFailed": "ההתחברות נכשלה: ⁨{error}⁩",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "סטודיו תוכניות",
-  "plansTitle": "תוכניות",
-  "plansSubtitle": "תוכניות פעילות, מסמכי תוכנית ופלייבוקים",
-  "plansActiveSection": "תוכניות פעילות",
-  "plansDocumentsSection": "מסמכי תוכנית",
-  "plansPlaybooksSection": "פלייבוקים",
-  "plansNoActive": "אין תוכניות פעילות עדיין.",
-  "plansNoDocuments": "אין מסמכי תוכנית עדיין.",
-  "plansNoPlaybooks": "אין פלייבוקים עדיין.",
-  "planNotFound": "התוכנית לא נמצאה.",
-  "planOpenInStudio": "פתיחה",
-  "planNodeTitle": "כותרת",
-  "planNodeDescription": "תיאור",
-  "planNodeDescriptionHint": "מה השלב הזה אמור לעשות…",
-  "planNodeApplyDescription": "החלה",
-  "planNodeRole": "תפקיד",
-  "planNodeDependencies": "תלוי ב־",
-  "planNodeDependenciesHint": "הוספת תלות",
-  "planNodeDependencyCount": "{count, plural, one{תלות אחת} two{שתי תלויות} many{{count} תלויות} other{{count} תלויות}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "אין תלויות, ולכן זה רץ מיד כשהתוכנית מתחילה",
-  "planNodeOutputSchema": "סכמת פלט (JSON)",
-  "planNodeEstimate": "אומדן",
-  "planNodeProvenance": "מקור",
-  "planNodeAlreadyExecuted": "כבר בוצע — עריכה מפצלת את התוכנית מנקודה זו.",
-  "planNewNodeTitle": "שלב חדש",
-  "planEstimateNoHistory": "אין היסטוריה עדיין",
-  "planEstimateBlastUnknown": "רדיוס פגיעה: לא ידוע",
-  "planEstimatePartial": "חלקי",
-  "planEstimateAction": "חישוב אומדן",
-  "planEstimateDuration": "משך ⁨{range}⁩",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "רדיוס פגיעה: {files} קבצים, {symbols} סמלים",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "אישור התוכנית",
-  "planApproveSelectedNodes": "אישור הצמתים שנבחרו",
   "planReject": "דחייה",
-  "planCancel": "ביטול ההרצה",
-  "planContinueNode": "המשך הצומת",
-  "planTotalNotEstimated": "טרם נאמד",
-  "planBudgetExceeded": "חריגה מהתקציב",
-  "planBudgetCeiling": "תקציב ≤ ⁨${amount}⁩",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "גרסאות",
-  "planNoRevisions": "אין גרסאות עדיין.",
-  "planDiffIdentical": "אין שינויים.",
-  "planDiffGoalChanged": "המטרה השתנתה",
-  "planDiffBudgetChanged": "התקציב השתנה",
-  "planDiffHeader": "שינויים מ-⁨v{fromRev}⁩ ל-⁨v{toRev}⁩",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "נוסף {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "הוסר {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "השתנה {node}: ⁨{fields}⁩",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "נוספה קשת: ⁨{edge}⁩",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "הוסרה קשת: ⁨{edge}⁩",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "נוסף תפקיד: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "הוסר תפקיד: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "תפקיד הוקצה מחדש: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "התוכנית תוכננה מחדש: אישרתם את ⁨v{approved}⁩ והיא כעת ⁨v{current}⁩. סקרו את ההבדלים לפני שהיא ממשיכה.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "עלות בפועל: ⁨${amount}⁩",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "הרצה",
-  "planPlaybookDelete": "מחיקת הפלייבוק",
-  "planPlaybookProposed": "הוצעה תוכנית — אשרו אותה ב-Plan Studio.",
-  "planPlaybookAnchorTicket": "כרטיס עוגן",
-  "planPlaybookPickTicket": "בחרו כרטיס…",
-  "planPlaybookProposeRun": "הצעת תוכנית",
-  "planPlaybookRepoHint": "מזהה מאגר",
-  "planPlaybookAgentHint": "מזהה סוכן",
-  "planPlaybookRunTitle": "הרצת {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} פרמטרים",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "אחרונים",
   "cheatSheetTitle": "קיצורי מקלדת",
   "cheatSheetGlobal": "כללי",
   "cheatSheetThisScreen": "המסך הזה",
   "cheatSheetReservedInBrowser": "שמור לדפדפן",
   "keybindingCheatSheet": "קיצורי מקלדת",
-  "runPlaybookLabel": "הרצת פלייבוק",
-  "playbooksLabel": "פלייבוקים",
   "keybindingUndo": "ביטול",
   "keybindingRedo": "ביצוע מחדש",
   "undone": "בוטל",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "אישור והרצה",
-  "planStatusDraft": "טיוטה",
   "planStatusProposed": "תוכנית",
   "planStatusApproved": "התוכנית אושרה",
   "planStatusRejected": "התוכנית נדחתה",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "פתיחת התוכנית",
+  "planTabTitle": "תוכנית",
+  "planRefineTitle": "לחדד את התוכנית",
+  "planRefineHint": "מה צריך להשתנות?",
+  "planRejectTitle": "דחיית התוכנית",
+  "planRejectReasonHint": "למה? (לא חובה)",
+  "planStepsHeading": "שלבים",
+  "planClarificationsHeading": "הבהרות",
+  "planDependsOn": "תלוי ב-{steps}",
   "modeDegraded": "מופחת",
   "modeDegradedTooltip": "מצב {mode} על ⁨{adapter}⁩ מסתמך על ארגז החול בלבד; כלי הקבצים של הסוכן עצמו אינם מיורטים.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "העתקה",
   "artifactCopied": "התוצר הועתק",
   "artifactsTabLabel": "תוצרים",
+  "ideTabMemory": "זיכרון",
+  "spaceMemoryEmptyTitle": "למרחב הזה עדיין אין זיכרון",
+  "spaceMemoryEmptyBody": "כל הרצה במרחב הזה קוראת את הזיכרון שלה לפני שהיא מתחילה. רשום החלטות, מוסכמות ומיקום של דברים, וצרף את הכרטיסים והמסמכים החשובים.",
+  "spaceMemoryEmptyReadOnly": "כל הרצה במרחב הזה קוראת את הזיכרון שלה לפני שהיא מתחילה. עדיין אף אחד לא כתב אותו.",
+  "spaceMemoryWrite": "כתיבת זיכרון",
+  "spaceMemoryEdit": "עריכה",
+  "spaceMemoryEditorHint": "החלטות, מוסכמות, היכן נמצאים דברים, שאלות פתוחות…",
+  "spaceMemoryUpdatedBy": "עודכן על ידי {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} מתוך 1 תו} two{{count} מתוך {limit} תווים} other{{count} מתוך {limit} תווים}}",
+  "spaceMemoryTooLong": "{over, plural, =1{תו אחד מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.} two{{over} תווים מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.} other{{over} תווים מעבר לגבול. שמור את הזיכרון קצר וצרף מסמך לחומר ארוך יותר.}}",
+  "spaceMemoryReadOnly": "אפשר לקרוא את הזיכרון הזה, אבל לא לשנות אותו.",
+  "spaceMemoryConflictTitle": "הזיכרון השתנה בזמן שערכת אותו",
+  "spaceMemoryConflictBody": "השווה בין הגרסה השמורה לטיוטה שלך, ואז טען את הגרסה השמורה או שמור את הטיוטה שלך במקומה.",
+  "spaceMemoryConflictLatest": "הגרסה השמורה",
+  "spaceMemoryConflictDraft": "הטיוטה שלך",
+  "spaceMemoryConflictReload": "טעינת הגרסה השמורה",
+  "spaceMemoryConflictOverwrite": "שמירת הטיוטה שלי במקומה",
+  "spaceMemoryAttachmentsTitle": "מצורף",
+  "spaceMemoryAttachmentsCount": "{count} מתוך {limit}",
+  "spaceMemoryAttachmentsEmpty": "צרף את הכרטיסים והמסמכים שכל הרצה במרחב הזה צריכה להכיר.",
+  "spaceMemoryAttach": "צירוף",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{הזיכרון מכיל לכל היותר קובץ מצורף אחד. הסר אותו כדי לצרף אחר.} two{הזיכרון מכיל לכל היותר {limit} קבצים מצורפים. הסר אחד כדי לצרף אחר.} other{הזיכרון מכיל לכל היותר {limit} קבצים מצורפים. הסר אחד כדי לצרף אחר.}}",
+  "spaceMemoryAttachmentNotReadable": "לא קריא עבורך",
+  "spaceMemoryAttachmentMissing": "נמחק או נמצא בסל המחזור",
+  "spaceMemoryKindTicket": "כרטיס",
+  "spaceMemoryKindDocument": "מסמך",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "צירוף לזיכרון המרחב",
+  "spaceMemoryPickerSearch": "חיפוש כרטיסים ומסמכים",
+  "spaceMemoryPickerTickets": "כרטיסים",
+  "spaceMemoryPickerDocuments": "מסמכים",
+  "spaceMemoryPickerNoMatches": "אין התאמות",
+  "spaceMemoryPickerAttached": "מצורף",
+  "spaceMemoryRefusalConflict": "הזיכרון השתנה מאז שפתחת אותו. טען את הגרסה השמורה ונסה שוב.",
+  "spaceMemoryRefusalTooLong": "הזיכרון ארוך מדי. שמור אותו קצר וצרף מסמך לחומר ארוך יותר.",
+  "spaceMemoryRefusalAttachmentsFull": "לזיכרון כבר יש את מספר הצירופים המרבי. הסר צירוף קודם.",
   "artifactsEmptyTitle": "אין תוצרים עדיין",
   "artifactsEmptyBody": "כשסוכן מפרסם כאן טבלה, תרשים או דיאגרמה, הם מופיעים ברשימה הזו.",
   "artifactRevisionPickerLabel": "גרסה",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "30 הימים האחרונים",
   "obsRangeAll": "כל הזמן",
   "obsAddFilter": "הוספת מסנן",
-  "obsFilterAgent": "סוכן",
   "obsFilterModel": "מודל",
   "obsFilterStatus": "סטטוס",
   "obsFilterRole": "תפקיד",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "הרצות",
   "obsLegendErrors": "שגיאות",
   "obsAgentsTitle": "סוכנים",
-  "obsShowAllAgents": "הצגת כל {count} הסוכנים",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "הצגת פחות",
+  "obsShowFewerConversations": "הצג פחות",
+  "obsConversationsTitle": "שיחות",
+  "obsShowAllConversations": "{count, plural, =1{הצג שיחה אחת} two{הצג את כל {count} השיחות} other{הצג את כל {count} השיחות}}",
+  "obsColConversation": "שיחה",
+  "obsFilterConversation": "שיחה",
   "obsRunsTitle": "הרצות",
   "obsNoRunsInRange": "אין הרצות בטווח הזה",
   "obsColTime": "זמן",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "רץ",
   "obsStatusCompleted": "הושלם",
   "obsStatusError": "שגיאה",
-  "obsRosterLoadError": "לא ניתן לטעון את רשימת הסוכנים.",
   "obsRosterEmpty": "אין סוכנים עדיין",
   "obsRosterEmptyDescription": "שגרו סוכן והוא יופיע כאן בזמן אמת — סטטוס, הכלי הנוכחי, אסימונים, עלות.",
   "obsKillAgent": "עצירת הסוכן",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "על מה סביבת העבודה הזו מוציאה, לפי תפקיד סוכן",
   "obsRoleMain": "ראשי",
   "obsRoleSubagents": "תתי-סוכנים",
-  "obsRoleAdvisor": "יועץ",
-  "obsRoleCaption": "ראשי: {main} · תתי-סוכנים: {sub} · יועץ: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "ראשי: {main} · תתי-סוכנים: {sub}",
   "obsTotal": "סה״כ",
   "obsTokenModelTitle": "מודל האסימונים (5 צירים)",
   "obsTokenModelSubtitle": "כל אסימון שסביבת העבודה הזו צרכה, לפי ציר",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "לא פעיל",
-  "obsAgentStatusParked": "חונה",
-  "obsAgentStatusAborted": "הופסק",
   "obsAgentKindSub": "תת",
   "noChecksOnCommit": "לא רצו בדיקות על הקומיט הזה.",
   "checksSummaryRunning": "{count, plural, one{בריצה — משימה אחת} two{בריצה — שתי משימות} many{בריצה — {count} משימות} other{בריצה — {count} משימות}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "סקירה ברמה אחרת",
   "reviewFindingResolve": "תוקן",
   "reviewFindingResolveHint": "סימון הממצא הזה כמתוקן. הוא מפסיק להיספר נגד הסקירה.",
+  "reviewConfirmerLabel": "סוקר {number}",
   "reviewFindingDismiss": "דחייה",
   "reviewFindingDismissHint": "לא בעיה אמיתית. סוקרים יפסיקו לסמן את הדפוס הזה ב-PRs הבאים.",
   "reviewFindingReopen": "פתיחה מחדש",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "הנחיה לסוכני AI",
   "reviewCopyAiPrompt": "העתקת ההנחיה",
   "settingsWorkspaceAdminOnly": "רק מנהלי סביבת העבודה יכולים לשנות את אלה.",
+  "settingsModelsTitle": "מודלים",
+  "settingsModelsDescription": "המודל והמאמץ שהרצה מקבלת כשאיש לא קובע אחרים, וכן המודל שבו משתמשות משימות קצרות.",
+  "settingsModelsDefaultTitle": "מודל ברירת מחדל",
+  "settingsModelsDefaultDescription": "שיחות, צמתים של פייפליין ולוחות זמנים שלא מציינים מודל פועלים עם זה. שיחה יכולה לשנות אותו בכל עת.",
+  "settingsModelsDefaultUnset": "לא נקבע",
+  "settingsModelsDefaultMissing": "בלי ברירת מחדל, הרצה שלא קובעת מודל נדחית עד שמישהו יבחר מודל.",
+  "settingsModelsSmallTaskTitle": "מודל למשימות קצרות",
+  "settingsModelsSmallTaskDescription": "כותרות, סיכומים ומשימות קצרות אחרות משתמשים במודל הזה. אוטומטי בוחר מודל מהיר מאותו ספק של מודל ברירת המחדל.",
+  "settingsModelsSmallTaskAutomatic": "אוטומטי",
+  "workspaceBudgetTitle": "תקציב חודשי",
+  "workspaceBudgetDescription": "הסכום המרבי שהרצות סביבת העבודה הזו רשאיות לעלות בחודש קלנדרי אחד, בשעון UTC.",
+  "workspaceBudgetSpentOf": "הוצאו {spent} מתוך {limit} החודש ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "הוצאו {spent} החודש. לא נקבעה מגבלה.",
+  "workspaceBudgetLimitLabel": "מגבלה חודשית",
+  "workspaceBudgetLimitInvalid": "הזן סכום גבוה מאפס, עד {max}.",
+  "workspaceBudgetSave": "שמירת המגבלה",
+  "workspaceBudgetRemove": "הסרת המגבלה",
+  "workspaceBudgetHardStopTitle": "עצירת הרצות ללא השגחה במגבלה",
+  "workspaceBudgetHardStopDescription": "כאשר ההוצאה של החודש הזה מגיעה למגבלה, הרצות שמתחילות בלי שמישהו מקליד (לוחות זמנים, מטרות, תשובות לבקשות משיכה ודוחות משיחות-משנה) ממתינות עד 7 ימים למגבלה גבוהה יותר או לחודש הבא, וסוכנים לא יכולים להתחיל שיחות-משנה. הרצות שכבר פועלות מסתיימות, והודעה שאדם שולח עדיין מתחילה הרצה. כשהאפשרות כבויה, הגעה למגבלה רק רושמת אזהרה.",
+  "workspaceBudgetBlockedTitle": "הגענו למגבלה החודשית",
+  "workspaceBudgetBlockedBody": "הרצות שאף אחד לא הפעיל בהקלדה ממתינות, וסוכנים לא יכולים להתחיל שיחות-משנה. הגדל או הסר את המגבלה כדי לשחרר אותן, או המתן לחודש הבא.",
   "chatMyAccountsTitle": "חשבונות צ'אט מקושרים",
   "settingsServerSso": "כניסה מאוחדת",
   "settingsServerSsoDescription": "כניסה עם SAML ו-OpenID Connect כולל הקצאת משתמשים",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "שמע",
   "settingsAudioDescription": "מיקרופון, הכתבה, זיהוי פגישות ופלט הנוף הצלילי.",
   "audioDevicesSection": "התקני שמע",
+  "inputProfileSection": "פרופיל קלט",
+  "inputProfileVoiceIsolation": "בידוד קול",
+  "inputProfileVoiceIsolationHint": "הקול שלך בחזית. מוזיקה, וידאו וצלילים אחרים סביבך מוחלשים לפני תמלול ההכתבה והפגישות.",
+  "inputProfileStudio": "סטודיו",
+  "inputProfileStudioHint": "המיקרופון כמו שהוא, ללא עיבוד. לחדר שקט, או למיקרופון שכבר מנקה בעצמו את הצליל שלו.",
+  "inputProfileCustom": "מותאם אישית",
+  "inputProfileCustomHint": "בחר בעצמך את העיבוד.",
+  "inputProfileEchoCancellation": "ביטול הד",
+  "inputProfileEchoCancellationHint": "מסיר מהמיקרופון את מה שהמחשב הזה מנגן, כך שסרטון או שיחה לא ירשמו כאילו אתה אמרת אותם.",
+  "inputProfileNoiseSuppression": "דיכוי רעשים",
+  "inputProfileNoiseSuppressionHint": "מנמיך צלילים שאינם הקול שלך לפני התמלול.",
   "voiceInputBehaviorSection": "הכתבה ופגישות",
   "audioOutputDeviceTitle": "התקן פלט",
   "audioOutputDefaultHint": "כל השמע של האפליקציה מושמע דרך פלט ברירת המחדל של המערכת.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "בחירת סוכנים",
   "newConversation": "שיחה חדשה",
   "untitledConversation": "שיחה ללא שם",
   "conversationTitleOptionalHint": "אופציונלי — השאירו ריק ומודל הכותרות ייתן שם אוטומטית",
   "contentSynthesizerUnavailable": "הסוכן Content synthesizer חסר או שאין לו מריץ תקין",
-  "conversationNeedsAgent": "אזכרו סוכן עם @ כדי להתחיל את השיחה הזו",
   "conversationTitleGenerate": "יצירה",
   "conversationTitleNoMessages": "שלחו הודעה קודם. הכותרת נוצרת ממנה.",
   "conversationTitleGenerateFailed": "לא ניתן היה ליצור כותרת. נסו שוב.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "הגדרות כלים",
   "contextSegmentMcpTools": "כלי MCP וכלים דינמיים",
   "contextSegmentDeferredTools": "כלים שנטענים לפי דרישה",
-  "contextSegmentSubagents": "הגדרות תת-סוכנים",
+  "contextSegmentSubagents": "שיחות-משנה",
   "contextSegmentMemory": "זיכרון",
   "contextSegmentConversation": "שיחה",
   "contextSegmentRunner": "הנחיית המריץ, כלים ועבודת התור",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "העברה למעלה",
   "accountPoolMoveDown": "העברה למטה",
   "accountPoolUsingAll": "עוד לא צורף דבר — כל החשבונות בשימוש, לפי הסדר הזה.",
-  "accountPoolInheriting": "יורש את החשבונות של סביבת העבודה.",
-  "accountPoolResetToWorkspace": "איפוס לחשבונות של סביבת העבודה",
   "accountPoolCoolingOff": "מחוץ למכסה עד {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "חשבון מחובר",
-  "agentAccountsTab": "חשבונות",
-  "agentClaudeAccountsNoticeTitle": "מספר חשבונות Claude Code",
-  "agentClaudeAccountsNoticeBody": "המריץ הזה נכנס כאחד מ-{count} חשבונות Claude Code שבמארח הזה. בחרו איזה מהם, או סובבו ביניהם, בלשונית החשבונות.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "באילו חשבונות משתמשות ההרצות של הסוכן הזה. כל בלוק מתחיל בירושה מהבחירה של סביבת העבודה.",
-  "agentAccountsNothingToRotate": "אין מה לסובב — חברו קודם חשבון שני או מפתח.",
   "failedToPostReply": "לא ניתן היה לפרסם את התשובה: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "עריכת מאגרים",
   "editSpaceReposTitle": "מאגרי המרחב",
   "editSpaceReposWarning": "הוספת מאגר משכפלת אותו לתוך המרחב הזה; הסרת מאגר מוחקת את התיקייה שלו.",
-  "agentSectionIdentity": "זהות",
-  "agentSectionRuntime": "סביבת ריצה",
-  "agentSectionGuardrails": "מעקות בטיחות",
-  "orgChartReportCount": "{count, plural, one{כפיף אחד} two{שני כפיפים} many{{count} כפיפים} other{{count} כפיפים}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "סינון צוותים…",
-  "teamsSummaryWithLeader": "עם מוביל",
-  "teamCountLabel": "{count, plural, =0{אין צוותים} one{צוות אחד} two{שני צוותים} many{{count} צוותים} other{{count} צוותים}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "מחיקת {name} מסירה את הפרופיל שלו, את קישורי המיומנויות שלו ואת היסטוריית ההרצות שלו. אי אפשר לבטל זאת.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "איפוס לברירת המחדל",
-  "newAgent": "סוכן חדש",
   "newSkill": "מיומנות חדשה",
   "newItemAction": "חדש",
   "zoomIn": "התקרבות",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "לא ניתן היה לכתוב את הייצוא",
-  "contextCommandNoAgent": "אין סוכן בשיחה הזו, ולכן אין חלון הקשר לפתוח",
-  "contextCommandNoSuchAgent": "אין סוכן בשם ״{name}״ בשיחה הזו. נסו: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "התמליל הועתק ללוח",
   "messageQueueHint": "המשיכו להקליד כדי להכניס לתור שינויים נוספים",
   "steerNow": "היגוי",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "צרפו חשבון אחר בהגדרות החשבונות של הסוכן הזה או של סביבת העבודה, או נקו את הרשימה כדי להשתמש בברירת המחדל. ההרצה תמשיך מעצמה.",
   "accountPoolAllRemoved": "כל החשבונות ברשימה הזו הוסרו מהשרת. צרפו חשבון אחר או נקו את הרשימה.",
   "accountPoolClear": "ניקוי הרשימה",
-  "selectModel": "בחירת מודל",
-  "allModels": "כל המודלים",
   "noModelsMatchSearch": "אין מודלים התואמים לחיפוש שלך",
-  "useCustomModelId": "להשתמש ב-“{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "חינם",
-  "modelOutputTokens": "{tokens} פלט",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} קלט / {output} פלט למיליון טוקנים",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "מאמץ חשיבה: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "תומך במאמץ חשיבה",
   "profileTeamMembers": "חברים: {count}",
   "noPrsByTeamInWorkspace": "אין בקשות משיכה של {team} במרחב העבודה הזה",
   "profilePrStateFilterLabel": "סינון בקשות משיכה לפי מצב",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "החלון ייסגר מעצמו לאחר השלמת הכניסה.",
   "claudeSignInClosesItselfAll": "החלון ייסגר מעצמו לאחר הכניסה לכל החשבונות.",
   "transcriptClaudeSignInExpiredTitle": "תוקף הכניסה ל-Claude Code פג",
-  "transcriptClaudeSignInExpiredBody": "הריצה נעצרה כי החשבון שלה כבר לא עובר אימות. היכנסו שוב ואז נסו שוב את התור.",
+  "transcriptClaudeSignInExpiredBody": "הריצה נעצרה כי אף חשבון Claude Code לא מחובר, או שההתחברות שלו כבר לא עובדת. היכנסו בהגדרות → שרת → ספקי מודלים, ואז נסו שוב את התור.",
   "transcriptSignInExpiredTitle": "תוקף הכניסה לספק פג",
-  "transcriptSignInExpiredBody": "הריצה נעצרה כי פרטי ההתחברות של הספק כבר לא עובדים. חברו אותו מחדש בהגדרות ← ספקים ואז נסו שוב את התור.",
+  "transcriptSignInExpiredBody": "הריצה נעצרה כי פרטי ההתחברות של הספק כבר לא עובדים. חברו אותם מחדש בהגדרות → שרת → ספקי מודלים, ואז נסו שוב את התור.",
   "helpMenuLabel": "עזרה",
   "helpWhatsNew": "מה חדש",
   "helpReportProblem": "דיווח על בעיה",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "המפתח הוחלף. כל מי שנכנס דרך Connect צריך להיכנס שוב.",
   "connectCliLabel": "מהטרמינל",
   "onboardingStepSignIn": "כניסה",
+  "onboardingStepTickets": "כרטיסים",
+  "onboardingTicketsTitle": "היכן נמצאים הכרטיסים שלכם?",
+  "onboardingTicketsSubtitle": "שמרו את הכרטיסים ב-Control Center, או עבדו על אלה שכבר יש לצוות שלכם ב-Linear. עם Linear, התחברו כדי שמה שתעשו שם ייעשה בשמכם. אפשר לשנות זאת מאוחר יותר בהגדרות → סביבת עבודה → אינטגרציות.",
   "onboardingConnectTitle": "בחרו איך אנשים נכנסים",
   "onboardingConnectSubtitle": "Control Center עובד עם GitHub, ‏Google Calendar, ‏Linear, ‏Slack וחיפוש GIF באמצעות אפליקציות הרשומות אצל כל ספק. בחרו של מי האפליקציות שהשרת הזה משתמש בהן. אפשר לשנות זאת מאוחר יותר ב-הגדרות ← שרת ← כניסה מאוחדת.",
   "onboardingConnectOwnNext": "צרו עכשיו אפליקציית GitHub לשרת הזה, או הוסיפו את האפליקציות שלכם מאוחר יותר ב-הגדרות ← שרת ← כניסה מאוחדת.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "אתם",
   "onboardingYouTitle": "בחרו שם משתמש",
   "onboardingYouSubtitle": "שם המשתמש שלכם הוא הדרך שבה אנשים מזכירים אתכם, ואיך העבודה שלכם מסומנת. אפשר לשנות אותו ואת שם התצוגה בהמשך תחת הגדרות → אישי → פרופיל.",
+  "onboardingWorkspaceSubtitle": "תנו שם לסביבת העבודה הראשונה שלכם: פרויקט, צוות או יוזמה. אפשר להוסיף לוגו עכשיו ולקשר מאגרים מאוחר יותר בהגדרות → סביבת עבודה → מאגרים.",
+  "onboardingSandboxSubtitle": "הסוכנים פועלים בתוך ארגז חול, ולכן אינם יכולים לגעת בשאר המחשב שלכם. אפשר לדלג על זה עכשיו ולהפעיל מאוחר יותר בהגדרות → שרת → ארגז חול.",
+  "onboardingVoiceSubtitle": "בחרו מודל דיבור והתקינו אותו כדי להכתיב הודעות לתוך שדה ההודעה. Parakeet TDT v3, המודל המומלץ, מהיר ורב-לשוני, והוא פועל בשרת שלכם. אפשר לדלג על זה ולהפעיל מאוחר יותר בהגדרות → שרת → מודלי קול ופגישות.",
   "signInErrorAccountAlreadyBound": "החשבון הזה של {provider} כבר מחובר לאדם אחר בשרת הזה. היכנסו עם חשבון {provider} אחר.",
   "forgeTokenExpiresOn": "האסימון יפוג ב־{date}",
   "forgeTokenExpiredOn": "האסימון פג ב־{date}. הדביקו חדש כדי להמשיך לעבוד.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "הזינו כתובת http או https ללא שם משתמש, סיסמה או #fragment.",
   "mcpServerEnvLabel": "משתני סביבה",
   "mcpServerHeadersLabel": "כותרות",
+  "mcpServerOauthClientTitle": "לקוח OAuth",
+  "mcpServerOauthClientDescription": "רק לשרת שמאשר רק לקוח שנרשם אצלו מראש. השאירו ריק ו-Control Center ירשום את עצמו.",
+  "mcpServerOauthClientSecretStored": "סוד נשמר. הזינו סוד חדש כדי להחליף אותו.",
+  "mcpServerOauthClientInvalid": "הזינו מזהה לקוח ללא רווחים. סוד לקוח דורש מזהה לקוח.",
+  "mcpServerRegistrationRefused": "שרת זה מאשר רק לקוחות שנרשמו אצלו מראש. ערכו את השרת והזינו מזהה לקוח OAuth.",
   "mcpServerSecretsDescription": "הערכים נשמרים כסודות ולא מוצגים שוב.",
   "mcpServerHeadersExample": "לדוגמה, כותרת Authorization עם טוקן bearer.",
   "mcpServerEnvAdd": "הוספת משתנה",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "השרת לא מכיר אחת מהמגבלות האלה.",
   "codeModeRefusedLimitOutOfRange": "אחת מהמגבלות האלה מחוץ למה שהשרת מאפשר.",
   "codeModeRefusedUnknownSetting": "השרת לא זיהה את ההגדרה הזו.",
+  "runsPageTitle": "הרצות",
+  "runsPageSubtitle": "כל הרצת סוכן בסביבת העבודה הזו, מהחדשה לישנה: על מה רצה, איך הסתיימה והיומנים שלה.",
+  "runsFilterSpace": "מרחב",
+  "runsFilterConversation": "שיחה",
+  "runsFilterRole": "תפקיד",
+  "runsFilterChildrenOf": "שיחות-משנה של {title}",
+  "runsFilterModel": "מודל",
+  "runsFilterStatus": "סטטוס",
+  "runsFilterEndReason": "איך הסתיימה",
+  "runsFilterAll": "הכול",
+  "runsFilterClear": "נקה מסננים",
+  "runsEmpty": "אין הרצות תואמות",
+  "runsEmptyDescription": "הרצות מופיעות כאן ברגע שסוכן מתחיל לעבוד.",
+  "runsLoadOlder": "טען הרצות ישנות יותר",
+  "runsAllLoaded": "אין הרצות ישנות יותר",
+  "runsLoadOlderFailed": "לא ניתן לטעון הרצות ישנות יותר: {reason}",
+  "runsRowLabel": "הרצה ב-{conversation}, {status}, התחילה {started}",
+  "runsDurationRunning": "פועלת",
+  "runEndCompleted": "הושלמה",
+  "runEndError": "נכשלה",
+  "runEndStoppedByUser": "נעצרה על ידי אדם",
+  "runEndBudget": "התקציב מוצה",
+  "runEndSilence": "הפסיקה להגיב",
+  "runEndUsageLimit": "מגבלת שימוש",
+  "runEndServerStopped": "השרת נעצר",
+  "runEndArchived": "נעצרה: השיחה שלה הועברה לארכיון",
+  "runDetailBack": "כל ההרצות",
+  "runDetailNotFound": "הרצה זו אינה זמינה",
+  "runDetailStarted": "התחיל",
+  "runDetailEnded": "הסתיים",
+  "runDetailDuration": "משך",
+  "runDetailModel": "מודל",
+  "runDetailEndReason": "איך הסתיימה",
+  "runDetailConversation": "שיחה",
+  "runDetailOpenConversation": "פתח שיחה",
+  "runDetailError": "שגיאה",
+  "runDetailSummary": "סיכום",
+  "runDetailParent": "הופעלה על ידי",
+  "runDetailChildren": "הרצות שהפעילה",
+  "runDetailTranscript": "תמלול",
+  "runDetailRawLog": "יומן גולמי",
+  "runDetailLogPath": "קובץ יומן",
+  "runDetailCopyLogPath": "העתקת נתיב היומן",
+  "runDetailNoLog": "הרצה זו לא כתבה יומן",
+  "runDetailLogTrimmed": "השרת קיצץ שורות ישנות יותר",
+  "runDetailLogFailed": "לא ניתן לקרוא את היומן",
+  "runDetailRecord": "הרצה",
+  "agentsPanelViewLogs": "הצגת לוגים",
+  "observabilityRunsButton": "הרצות",
+  "paletteRuns": "הרצות סוכנים",
   "codeExecutionsTitle": "הרצות קוד",
   "codeExecutionsSubtitle": "סקריפטים שהסוכנים הריצו בסביבת העבודה הזו, עם כל קריאת כלי שביצעו.",
   "codeExecutionsEmpty": "עדיין לא הורץ כאן סקריפט.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{תוצאה אחת} two{שתי תוצאות} other{{count} תוצאות}}",
   "codeExecutionsScopeRun": "סקריפטים מהרצה אחת",
   "codeExecutionsScopeConversation": "סקריפטים משיחה אחת",
-  "codeExecutionsScopeAgent": "סקריפטים של סוכן אחד",
   "codeExecutionsShowAll": "הצג הכול",
   "codeExecutionUntitled": "סקריפט ללא שם",
   "codeExecutionRecord": "הקלטה",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "התחיל",
   "codeExecutionFactDuration": "משך",
   "codeExecutionFactCalls": "קריאות כלים",
-  "codeExecutionFactAgent": "סוכן",
   "codeExecutionFactSurface": "רץ דרך",
   "codeExecutionSurfaceHarness": "סוכן מובנה",
   "codeExecutionSurfaceMcp": "סוכן חיצוני",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "שיא זיכרון",
   "codeExecutionOpenConversation": "פתח שיחה",
   "codeExecutionRunScripts": "סקריפטים בהרצה הזו",
-  "codeExecutionAgentScripts": "סקריפטים של הסוכן הזה",
   "codeExecutionScript": "סקריפט",
   "codeExecutionConsole": "קונסולה",
   "codeExecutionOutputTruncated": "הפלט קוצר כדי להיכנס למה שנשמר.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "סקירת מטרה",
   "wakeOriginSchedule": "לוח זמנים",
   "wakeOriginWatch": "מעקב",
-  "wakeOriginReplyFrom": "תשובה מ-{agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{תשובה משיחת ההורה} other{תשובה מ-{agent}}}",
   "wakeOriginReply": "תשובה",
-  "wakeOriginMessageFrom": "הודעה מ-{agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{הודעה משיחת ההורה} other{הודעה מ-{agent}}}",
   "wakeOriginMessage": "הודעה",
-  "wakeOriginWorkFinishedBy": "עבודה שהסתיימה אצל {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{עבודה שהסתיימה בשיחת ההורה} other{עבודה שהסתיימה אצל {agent}}}",
   "wakeOriginWorkFinished": "עבודה שהסתיימה",
   "wakeOriginLimitReset": "איפוס מגבלה",
   "wakeOriginRecovery": "שחזור",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "סקירת שיפורים",
   "wakeKindStopped": "הוחזקה כי אדם עצר את ההרצה.",
   "wakeKindAttempts": "המסירה נכשלה שלוש פעמים.",
-  "wakeKindAgentDeleted": "הסוכן כבר לא קיים.",
-  "wakeKindAgentNotDispatchable": "הסוכן פרש.",
-  "wakeKindAgentPaused": "הסוכן מושהה.",
+  "wakeKindAgentDeleted": "השיחה כבר לא קיימת.",
+  "wakeKindAgentNotDispatchable": "שיחת-המשנה נסגרה.",
+  "wakeKindConversationArchived": "השיחה הועברה לארכיון.",
   "wakeKindPersonRemoved": "האדם שבשמו היא פועלת עזב את סביבת העבודה.",
   "wakeKindBudgetBlocked": "תקציב חוסם הרצה.",
   "wakeKindTakeOver": "אדם השתלט על עץ העבודה.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "הפעלה מחדש של השרת עצרה את ההרצה.",
   "wakeKindServerRestarted": "השרת הופעל מחדש במהלך הרצה של אדם.",
   "wakeKindGuardFailed": "בדיקה לפני המסירה נכשלה.",
-  "wakeKindLimit": "ממתינה למגבלת השימוש של הספק.",
+  "wakeKindLimit": "ממתינה לאיפוס מגבלת השימוש של הספק.",
   "wakeKindLimitRunLive": "ממתינה לסיום ההרצה שנמצאת במגבלת השימוש.",
   "wakeKindWakeMissed": "הוחמצה בזמן שהשרת היה כבוי.",
   "wakeKindPipelineRunEnded": "הרצת הפייפליין שלה הסתיימה.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "שליחת ההודעות המוחזקות",
   "heldSteeringDelete": "מחיקת ההודעה המוחזקת",
   "heldSteeringReleased": "{count, plural, =0{לא הוחזק דבר.} =1{נשלחה הודעה מוחזקת אחת.} two{נשלחו שתי הודעות מוחזקות.} other{נשלחו {count} הודעות מוחזקות.}}",
-  "workAgentUnknown": "סוכן",
-  "workFeedWoke": "{count, plural, =1{הפעיל את {agent}} two{הפעיל את {agent} בגלל שני פריטים ממתינים} other{הפעיל את {agent} בגלל {count} פריטים ממתינים}}",
-  "workFeedWakeSkipped": "השכמה עבור {agent} לא נמסרה.",
-  "workFeedWakeMissed": "השכמה עבור {agent} הוחמצה בזמן שהשרת היה כבוי.",
-  "workFeedScheduleCreated": "נקבע לוח זמנים עבור {agent}.",
-  "workFeedScheduleEnded": "לוח הזמנים של {agent} הסתיים.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{הפעיל את הבודק} unnamed{הפעיל את הסוכן של השיחה הזו} other{הפעיל את {agent}}}} two{{who, select, checker{הפעיל את הבודק בגלל שני פריטים ממתינים} unnamed{הפעיל את הסוכן של השיחה הזו בגלל שני פריטים ממתינים} other{הפעיל את {agent} בגלל שני פריטים ממתינים}}} other{{who, select, checker{הפעיל את הבודק בגלל {count} פריטים ממתינים} unnamed{הפעיל את הסוכן של השיחה הזו בגלל {count} פריטים ממתינים} other{הפעיל את {agent} בגלל {count} פריטים ממתינים}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{השכמה עבור הבודק לא נמסרה.} unnamed{השכמה עבור הסוכן של השיחה הזו לא נמסרה.} other{השכמה עבור {agent} לא נמסרה.}}",
+  "workFeedWakeMissed": "{who, select, checker{השכמה עבור הבודק הוחמצה בזמן שהשרת היה כבוי.} unnamed{השכמה עבור הסוכן של השיחה הזו הוחמצה בזמן שהשרת היה כבוי.} other{השכמה עבור {agent} הוחמצה בזמן שהשרת היה כבוי.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{נקבע לוח זמנים עבור הסוכן של השיחה הזו.} other{נקבע לוח זמנים עבור {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{לוח הזמנים של הסוכן של השיחה הזו הסתיים.} other{לוח הזמנים של {agent} הסתיים.}}",
   "workFeedOpenSchedule": "פתיחת לוח הזמנים",
-  "workFeedNoteFromAgent": "{agent} השאיר לעצמו הערה, במילים שלו:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{הסוכן של השיחה הזו השאיר לעצמו הערה, במילים שלו:} other{{agent} השאיר לעצמו הערה, במילים שלו:}}",
   "workFeedNoteFromPerson": "תזכורת שאדם הגדיר:",
   "workFeedLimitParkHeld": "הושהה במגבלת השימוש של {provider}. המגבלה מתאפסת ב-{time}.",
   "workFeedLimitParkPending": "הושהה במגבלת השימוש של {provider}. ימשיך ב-{time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "כבר לא ממתין למגבלת השימוש של {provider}.",
   "workFeedLimitParkResume": "המשך",
   "workFeedLimitParkCancel": "ביטול",
-  "workFeedStillInFlight": "מצב שהועבר ל-{agent} לאחר דחיסה",
+  "workFeedStillInFlight": "{who, select, unnamed{מצב שהועבר לסוכן של השיחה הזו לאחר דחיסה} other{מצב שהועבר ל-{agent} לאחר דחיסה}}",
   "workFeedShowDetails": "הצגת פרטים",
   "workFeedHideDetails": "הסתרת פרטים",
   "workFeedCommandRefused": "הפקודה נדחתה.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "רק האדם שהתחיל את המטרה הזו יכול לעשות את זה.",
   "goalRefusalNotPaused": "השהו קודם את המטרה.",
   "goalRefusalContractInvalid": "אי אפשר לקרוא את החוזה של המטרה.",
-  "goalRefusalCheckerUnknown": "אין סוכן בשם הזה.",
-  "goalRefusalCheckerAmbiguous": "יש יותר מסוכן אחד בשם הזה. השתמשו במזהה שלו.",
-  "goalRefusalCheckerIsGoalAgent": "הבודק חייב להיות סוכן אחר מזה שמבצע את העבודה.",
   "goalRefusalCommandInvalid": "אי אפשר לקרוא את הפקודה /goal הזו.",
   "goalCardWorking": "פועלת · מקטע {segment}",
   "goalCardWaiting": "ממתינה להשכמה הבאה שלה",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "הטענה שהיא הושלמה ממתינה לבדיקה.",
   "goalHoldDetailLimitParks": "היא הושהתה במגבלות השימוש יותר מדי פעמים. בדקו אותה, ואז המשיכו.",
   "goalHoldDetailInput": "ממתינה לתשובה בשיחה.",
-  "peerAsksSection": "שאלות",
-  "peerAskTo": "אל {agent}",
-  "peerAskKindAsk": "שאלה",
-  "peerAskKindConsult": "התייעצות",
-  "peerAskKindReview": "סקירה",
-  "peerAskStatusPending": "ממתינה",
-  "peerAskStatusAnswered": "נענתה",
-  "peerAskStatusFailed": "נכשלה",
-  "peerAskStatusExpired": "פגה",
-  "peerAskStatusCancelled": "בוטלה",
-  "peerAskAsked": "נשאלה ב-{time}",
-  "peerAskExpires": "פוקעת ב-{time}",
-  "peerAskPromised": "הובטחה תשובה",
-  "peerAskBackground": "ברקע",
-  "peerAskCancel": "ביטול השאלה",
-  "peerAskAlreadySettled": "השאלה הזו כבר נסגרה.",
   "slashHintGoal": "עבודה לעבר מטרה עד להשלמתה. דגלים: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "חזרה על משימה, בכל מרווח או בקצב של הסוכן",
   "slashHintSchedule": "הרצת משימה מאוחר יותר: in 2h, ב-09:00 או לפי cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "רק מנהל סביבת העבודה יכול להחליט בהצעה הזו.",
   "improvementKindMemoryFact": "עובדה בזיכרון",
   "improvementKindPolicy": "מדיניות",
-  "improvementKindAgentNote": "הערת סוכן",
   "improvementKindSkillEdit": "שינוי מיומנות",
   "improvementKindSkillNew": "מיומנות חדשה",
-  "improvementScopeAgent": "הסוכן הזה",
   "improvementScopeRepository": "המאגר הזה",
   "improvementScopeWorkspace": "כל סביבת העבודה",
   "improvementStatusProposed": "הוצעה",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "לעצור ולשאול כש",
   "goalContractStopWhenHint": "מיגרציה תמחק נתונים",
   "goalContractEditTitle": "עריכת מה נחשב כהושלם",
-  "goalCheckerTitle": "מי בודק את המטרה הזו",
   "goalCheckerLabel": "בודק",
   "goalCheckerNone": "בלי בודק נפרד",
   "goalCheckerNoneWeaker": "בלי בודק נפרד הסוכן סוקר את עבודתו שלו, וזה תופס פחות.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "בעלים: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{הרצה אחת} two{שתי הרצות} other{{runs} הרצות}}, {skips, plural, =0{בלי דילוגים} =1{דילוג אחד} two{שני דילוגים} other{{skips} דילוגים}}",
   "scheduleExpires": "מסתיים {time}",
+  "scheduleHeldSince": "מוחזק מאז {time}: השיחה נעצרה. הודעה בשיחה, או חידוש ההשכמות המוחזקות שלה, מאפשר לו לפעול.",
   "scheduleNextFires": "הבאה: {times}",
   "schedulesTitle": "לוחות זמנים",
   "schedulesSubtitle": "לוחות זמנים, לולאות ומעקבים שמעוררים סוכנים.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "בחרו מרחב",
   "scheduleConversationLabel": "שיחה",
   "scheduleConversationHint": "בחרו שיחה",
-  "scheduleAgentLabel": "סוכן",
-  "scheduleAgentHint": "בחרו מי יעורר",
   "scheduleNoteLabel": "ממה כל הרצה מתחילה",
   "scheduleNoteHint": "סכמו מה השתנה במהלך הלילה וסמנו כל דבר שחסום.",
   "scheduleExpiresInDays": "מסתיים אחרי (ימים)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "המשך",
   "scheduleOpenChainRoot": "פתיחת הלוח הראשון בשרשרת הזו",
   "scheduleSectionFacts": "פרטים",
-  "scheduleFactAgent": "מעורר",
   "scheduleFactConversation": "מיקום",
   "scheduleConversationUnknown": "שיחה שאולי אינכם רואים",
   "scheduleFactOwner": "בעלים",
   "scheduleNoOwner": "אף אחד",
   "scheduleFactNextFires": "ההפעלות הבאות",
   "scheduleFactNext": "ההפעלה הבאה",
+  "scheduleFactHeld": "מוחזק",
   "scheduleFactLast": "הופעל לאחרונה",
   "scheduleFactRuns": "הרצות",
   "scheduleRunsNoCap": "{count, plural, =1{הרצה אחת, ללא מגבלה} two{שתי הרצות, ללא מגבלה} other{{count} הרצות, ללא מגבלה}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "כמנהל, אתם מחליטים בזה: השינוי משנה מיומנות או מדיניות לכל סביבת העבודה.",
   "improvementNeedsCampaign": "הריצו הערכה שעוברת לפני שמקבלים את שינוי המיומנות הזה.",
   "improvementsBackToList": "כל ההצעות לשיפור",
-  "improvementMeta": "{kind} · {scope} · הוצע על ידי {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "אישור",
   "improvementAcceptedDone": "אושר.",
   "improvementReject": "דחייה",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "מגבלות לוחות זמנים",
   "dispatchLimitsSubtitle": "תקרות על כמות לוחות הזמנים והמעקבים שסוכנים רשאים להחזיק, וברירות המחדל שלהם.",
   "dispatchLimitRange": "1 עד {max}",
-  "dispatchLimitPerConversation": "לכל סוכן בשיחה",
-  "dispatchLimitPerConversationHelp": "לוחות זמנים פעילים או מושהים שסוכן אחד יכול להחזיק בשיחה אחת.",
-  "dispatchLimitPerAgent": "לכל סוכן",
-  "dispatchLimitPerAgentHelp": "לוחות זמנים פעילים או מושהים שסוכן אחד יכול להחזיק בכל סביבת העבודה.",
+  "dispatchLimitPerConversation": "לכל שיחה",
+  "dispatchLimitPerConversationHelp": "לוחות זמנים פעילים או מושהים שמותר לשיחה אחת להחזיק.",
   "dispatchLimitPerWorkspace": "בסביבת העבודה",
   "dispatchLimitPerWorkspaceHelp": "לוחות זמנים פעילים או מושהים בכל סביבת העבודה.",
   "dispatchLimitCostCap": "מגבלת עלות ברירת מחדל (בדולרים)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "ב-{zone}, אזור הזמן שלמעלה.",
   "dispatchDigestHourRange": "0 עד 23",
   "goalRecordCrumb": "מטרה",
-  "goalNodeNeedsAgent": "בחרו את הסוכן שמקדם את המטרה.",
   "goalNodeNeedsObjective": "כתבו את היעד.",
   "goalNodeContractInvalid": "לחוזה יש שדה שחורג מהמגבלה שלו; הוא לא יישמר עד לתיקון.",
   "goalNodeBudget": "תקציב (בדולרים)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "יעד",
   "pipelineRunGoalStep": "השלב {step} מקדם מטרה",
   "pipelineRunOpenGoal": "פתיחת המטרה",
-  "pipelineRunHeldBudget": "ההרצה מוחזקת: התזמור שלה הגיע למגבלת העלות שלו.",
+  "pipelineRunHeldBudget": "ההרצה מוחזקת: היא הגיעה לתקרת העלות שלה.",
   "pipelineRunHeldOther": "ההרצה מוחזקת ({reason}).",
   "pipelineRunHeldSpent": "הוצאו {spent} מתוך {cap}. העלו את המגבלה וההרצה תמשיך.",
   "pipelineRunRaiseCap": "העלאת מגבלה",
-  "pipelineRunRaiseCapTitle": "העלאת מגבלת התזמור",
+  "pipelineRunRaiseCapTitle": "העלאת תקרת העלות של ההרצה",
   "pipelineRunCapRaised": "המגבלה הועלתה. ההרצה תמשיך בקרוב.",
   "goalLaunchChecks": "בדיקות",
   "goalLaunchChecksHelp": "פקודות שחייבות לעבור לפני שהמטרה יכולה להסתיים. אופציונלי.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "לא המשיכה אחרי מגבלת השימוש של {provider} ({time}).",
   "workFeedCommandRefusedNamed": "הפקודה /{command} נדחתה.",
   "improvementRefusalQueued": "סקירה של השיחה הזו כבר ממתינה לרוץ.",
-  "improvementRefusalAgentNotFound": "הסוכן הזה אינו סוכן של סביבת העבודה הזו.",
   "workRefusalWakeQueueFull": "כבר ממתינות כאן יותר מדי השכמות. נסו שוב אחרי שחלקן ירוצו.",
-  "orchestrationRefusalCapInvalid": "המגבלה החדשה חייבת להיות גבוהה מהמגבלה הנוכחית ומהסכום שכבר הוצא, ולכל היותר $1,000.",
-  "orchestrationRefusalCapChanged": "מישהו העלה את המגבלה קודם. בדקו את המגבלה החדשה ונסו שוב.",
   "workFeedCapRaised": "{person} העלה את מגבלת ההוצאה של ההרצה מ-{oldCap} ל-{newCap}.",
   "workFeedPersonUnknown": "אדם",
   "workFeedApplyIncomplete": "שינוי מאושר למיומנות {skill} לא יכול היה להסתיים, כי המיומנות השתנתה בינתיים. ההצעה הוחזרה לאחור.",
   "workFeedOpenImprovement": "פתיחת הצעה לשיפור",
-  "peerAskFailNoOutput": "היא הסתיימה בלי תשובה.",
-  "peerAskFailRunFailed": "ההרצה שלה נכשלה.",
-  "peerAskFailStoppedByPerson": "אדם עצר את ההרצה שלה.",
-  "peerAskFailBudget": "ההרצה שלה הגיעה לתקציב שלה.",
-  "peerAskFailSilence": "ההרצה שלה שתקה ונעצרה.",
-  "peerAskFailUsageLimit": "ההרצה שלה נעצרה במגבלת השימוש של הספק.",
-  "peerAskFailNotDelivered": "השאלה מעולם לא נמסרה.",
   "heldSteeringLimitHeader": "{count, plural, =1{הודעה אחת מוחזקת במגבלת השימוש} two{שתי הודעות מוחזקות במגבלת השימוש} other{{count} הודעות מוחזקות במגבלת השימוש}}",
-  "wakeKindRuleFolded": "אירוע מאוחר יותר החליף אותה.",
+  "wakeKindRuleFolded": "אירוע מאוחר יותר של אותו מעקב תפס את מקומו.",
   "goalCardWaitingNext": "ממתינה למה שהגדירה · תבדוק שוב עד {time}",
   "raiseCapAtMost": "הזינו לכל היותר {max}.",
   "raiseCapNowAt": "המגבלה היא עכשיו {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "ימי חול בשעה 09:00",
   "schedulePresetDaily": "כל יום בשעה 09:00",
   "schedulePresetHourly": "כל שעה, בדיוק בשעה העגולה",
-  "orchestrationRefusalNotYours": "רק האדם שההרצה הזו פועלת עבורו יכול לשנות אותה.",
   "heldSteeringLimitNote": "ההודעות האלה יישלחו כשהאדם שעבורו ההרצה פועלת ימשיך אותה. אם לא תימשך תוך 7 ימים מאיפוס המגבלה, הן יוחזקו עבור אותו אדם.",
   "heldSteeringLimitResetsAt": "המגבלה מתאפסת ב-{time}. ההודעות האלה יישלחו כשהאדם שעבורו ההרצה פועלת ימשיך אותה.",
   "workFeedLimitParkExpires": "פוקעת ב-{time}",
-  "workFeedSchedulePaused": "{person} השהה את לוח הזמנים של {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} השהה את לוח הזמנים של הסוכן של השיחה הזו.} other{{person} השהה את לוח הזמנים של {agent}.}}",
   "goalCardApproveNotYours": "רק האדם שהפעיל את הפייפליין יכול לאשר את השלמת המטרה הזו.",
   "goalCardObjective": "היעד",
-  "planNeedsWrite": "אישור התוכנית הזו או עריכתה דורש הרשאת כתיבה לכל המאגרים במרחב הזה. מנהל סביבת עבודה יכול להעניק אותה.",
   "scheduleSpentWithChain": "{spent} מתוך {cap}, כולל כל לוח זמנים בשרשרת",
   "mcpServersSettingsSubtitle": "שרת ה-MCP המובנה, ושרתי ה-MCP שהכלים שלהם מגיעים להרצות הסוכן בסביבת העבודה הזו.",
   "mcpPersonalServers": "שרתי ה-MCP שלכם",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (לא אומת)",
   "prRowSelect": "בחר {title}",
   "prTableSelectAll": "בחר את כל בקשות המשיכה",
-  "planVersionRewind": "חזרה לגרסה {version}",
   "messageAuthorYou": "אתה",
   "systemMessageLabel": "מערכת: {content}",
   "retryUploadNamed": "נסה שוב להעלות את {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "התחלה וסיום, בשעון 24 שעות.",
   "settingsMembersInviteAdminOnly": "רק מנהל סביבת עבודה יכול להזמין חברים.",
   "accountPoolNeedsSecondAccount": "הוסף חשבון שני כדי להגדיר רוטציה.",
-  "settingsCountOfTotalOn": "{count} מתוך {total} פעילים",
   "settingsSandboxBackendNeedsSandboxing": "הפעל sandboxing כדי לבחור backend.",
   "settingsPreviewSampleHeading": "Pull Request מוכן לבדיקה",
   "settingsPreviewSampleBody": "שני סוכנים סיימו את השינויים שלהם וכל הבדיקות עברו.",

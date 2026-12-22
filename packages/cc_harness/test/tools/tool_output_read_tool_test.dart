@@ -5,18 +5,18 @@ import 'package:test/test.dart';
 const ToolOutputScope _scope = ToolOutputScope(
   workspaceId: 'ws',
   conversationId: 'conv',
-  agentId: 'agent',
+  runRole: 'agent',
 );
 
 HarnessToolContext _ctx({
   String? workspaceId = 'ws',
   String? conversationId = 'conv',
-  String? agentId = 'agent',
+  String? handle = 'agent',
 }) => HarnessToolContext(
   workingDirectory: '/workspace',
   workspaceId: workspaceId,
   conversationId: conversationId,
-  agentId: agentId,
+  runRole: handle,
 );
 
 /// Counts reads so a rejected handle can be proven to never reach the store.
@@ -229,7 +229,7 @@ void main() {
       final tool = ToolOutputReadTool(store);
       final result = await tool.execute({
         'handle': reference.handle,
-      }, _ctx(agentId: 'other-agent'));
+      }, _ctx(handle: 'other-agent'));
       expect(result.isError, isTrue);
       expect(result.content, contains('Unknown output handle'));
       expect(result.content, isNot(contains('line 1: content')));

@@ -1,8 +1,8 @@
 ---
 title: Náklady, observabilita a diagnostika
-description: Sleduj a omezuj výdaje agentů, kontroluj živé běhy a logy skriptů a řeš agenty, které se nespustí.
+description: Sledujte a omezujte výdaje agentů, nastavte měsíční rozpočet pracovního prostoru, najděte libovolný běh a jeho logy na stránce Běhy a řešte agenty, které se nedaří spustit.
 slug: cs-CZ/prirucka/navody/sprava-nakladu
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Otevři **Observabilita** v zápatí postranního panelu a zkontroluj využití, náklady, živé agenty, hodnocení kvality a spuštění režimu kódu (čte nejnovějších 2 000 běhů na serveru). Ceny pocházejí z models.dev (neocenění nebo lokální modely zaznamenávají **$0**).
@@ -14,14 +14,15 @@ Otevři **Observabilita** v zápatí postranního panelu a zkontroluj využití,
 | Záložka | Co zobrazuje |
 | --- | --- |
 | **Využití** | Celkový počet tokenů, aktivní série, kalendář aktivity za rok (Denně / Týdně / Kumulativně), trendy za 7 a 30 dní a rozdělení podle modelu |
-| **Přehledy** | Grafy nákladů filtrované podle rozsahu, agenta, modelu, stavu a role, **Náklady podle role** (hlavní / podřízený / poradce), **Model tokenů (5 os)**, nejaktivnější agenti, seznam běhů a lokální počty signálů frustrace |
+| **Přehledy** | Grafy nákladů filtrované podle rozsahu, konverzace, modelu, stavu a role, **Náklady podle role** (**Hlavní**: konverzace nejvyšší úrovně; **Subagenti**: podřízené konverzace a subagenty, které harness spustí uvnitř běhu), **Model tokenů (5 os)**, nejaktivnější konverzace, seznam běhů a lokální počty signálů frustrace |
 | **Živé** | Běžící agenti s živým přepisem a **Ukončit agenta**, flotila **Workeři** a **Úlohy** a lokální jen pro využití **Nastavené limity** / cíle (pouze informativní, nezastavují běhy) |
 | **Kvalita** | Kampaně hodnocení dovedností, benchmark nedávných běhů (míra úspěšnosti, **Náklady / úkol**, pokusy, kopírovatelný Markdown report) a sady testů |
+| **Běhy** | Tlačítko vpravo nahoře otevírá [stránku Běhy](#najděte-běh): každý běh agenta v pracovním prostoru se svými logy |
 | **Spuštění kódu** | Tlačítko vpravo nahoře, které vypíše všechny skripty [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/), filtrovatelné podle výsledku, běhu nebo agenta |
 
 ## Omezení autonomních výdajů a snížení spotřeby tokenů
 
-Interaktivní chatové tahy nemají pevný limit. Autonomní běhy vynucují tyto limity:
+Interaktivní chatové tahy nemají vlastní strop nákladů. Autonomní běhy vynucují tyto limity:
 
 | Typ běhu | Výchozí limit |
 | --- | --- |
@@ -29,18 +30,41 @@ Interaktivní chatové tahy nemají pevný limit. Autonomní běhy vynucují tyt
 | Plán / běh sledování | 5 $ na běh; limit plánu 50 $ (nebo `--budget` / výchozí hodnota pracovního prostoru) |
 | Revize po cíli nebo `/refine` | 1 $ |
 
-Když běh s limitem dosáhne svého stropu, zastaví se (**Rozpočet vyčerpán** u cílů; **Zvýšit limit** u běhů pipeline držených na limitu orchestrace).
+Když běh s limitem dosáhne svého stropu, zastaví se (u cílů **Rozpočet vyčerpán**). Běh pipeline zadržený na **Strop nákladů na běh** čeká, dokud jeho žadatel nebo správce pracovního prostoru neklikne na **Zvýšit limit** (viz [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/#spuštění-a-sledování)).
 
-**Pro snížení spotřeby tokenů:** spusť `/compact` u dlouhých chatů, sniž **Úsilí uvažování** u každého agenta, pro třídící a syntetizující agenty používej levnější modely a odlehlé přepisy kontroluj v **Přehledy**.
+### Nastavení měsíčního rozpočtu pracovního prostoru
+
+Otevřete **Nastavení → Pracovní prostor → Modely → Měsíční rozpočet**. Každý člen vidí výdaje tohoto měsíce (kalendářní měsíc v UTC) oproti limitu; měnit ho mohou jen správci pracovního prostoru.
+
+1. Zadejte **Měsíční limit** v celých dolarech (až 1 000 000 $) a klikněte na **Uložit limit**. Ukazatel přejde na varovnou barvu při 80 % limitu.
+2. Ponechte zapnuté **Pozastavit běhy bez dozoru na limitu** (výchozí nastavení), aby byl limit závazný. Pokud je vypnuto, dosažení limitu jen zaznamená varování.
+3. Chcete-li jej zrušit, zvyšte limit nebo klikněte na **Odebrat limit**.
+
+Když výdaje tohoto měsíce dosáhnou závazného limitu:
+
+- Běhy, které začnou bez toho, aby někdo něco psal (plány, cíle, odpovědi na pull requesty, hlášení podřízených konverzací), čekají. Server kontroluje znovu každou minutu a spustí je, jakmile je limit zvýšen nebo odebrán, nebo začne další měsíc. Běh, který čeká i po 7 dnech, vyprší s poznámkou ve své konverzaci.
+- Agenti nemohou spouštět podřízené konverzace (`spawn_agent` je odmítnut).
+- Běhy, které už probíhají, doběhnou, a zpráva, kterou osoba odešle, stále spustí běh.
+
+**Jak snížit spotřebu tokenů:** na dlouhých chatech spusťte `/compact`, snižte **Úsilí** konverzace, dejte **Model pro krátké úkoly** malý model, u podřízených konverzací jen pro čtení použijte levnější modely a odlehlé přepisy kontrolujte v **Přehledy**. Viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/).
+
+## Najděte běh
+
+Stránka **Běhy** vypisuje každý běh agenta v pracovním prostoru, nejnovější první: běhy konverzací a jejich podřízených konverzací, kontrolorů, kroků pipeline a plánovaných běhů. Každý běh je označen cestou své konverzace (`Release prep › Scout the callers`) a běh kontrolora štítkem **Kontrolor**. Otevřete ji tlačítkem **Běhy** v části **Observabilita**, nebo **Běhy agentů** v paletě příkazů.
+
+- **Filtr** podle **Prostor**, **Konverzace** (nebo **podřízené konverzace** jedné konverzace), **Role** (agent nebo kontrolor), **Model**, **Stav** a **Jak skončil** (**Dokončeno**, **Selhalo**, **Zastavil člověk**, **Dosažen rozpočet**, **Odmlčel se**, **Limit využití**, **Server zastaven**).
+- **Otevřete běh** a zobrazíte jeho model, začátek, konec a trvání, chybu, souhrn, běh, který jej spustil, a běhy, které spustil, přepis a surový log (**Kopírovat cestu k logu** vrátí soubor na serveru).
+
+Seznam načítá 50 běhů najednou; na konci klikněte na **Načíst starší běhy**, chcete-li se vrátit dál.
 
 ## Diagnostika agenta
 
 Když agent neodpovídá nebo selhává, postupuj shora dolů:
 
-1. **Protokoly běhu:** otevři **Nastavení → Pracovní prostor → Agenti → `<agent>` → Protokoly → Zobrazit** a uvidíš nezpracovaný proud událostí (ovládací prvky **Zastavit** a **Ukončit běžící** řídí běžící běhy).
-   - *Žádné běhy:* zpráva neoznačila agenta správně přes `@`; zkontroluj krok 2.
+1. **Log běhu:** najděte běh na [stránce Běhy](#najděte-běh) a otevřete jeho **Chyba** a **Surový log**.
+   - *Žádný běh:* konverzace nemá model a pracovní prostor nemá výchozí; vyberte jej v poli pro zprávy (viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)), pak zkontrolujte krok 2.
    - *Okamžitá chyba:* selhání spuštění, chybějící přihlašovací údaj, nebo *"Tento server nemá sandbox, takže agenty zde může spouštět jen jeho vlastník"* (viz [Pravidla a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)).
-   - *Uvízl v běhu:* zastav ho a zkontroluj **Pokročilé → Časový limit ticha (minuty)**.
+   - *Odmlčel se:* běh po dobu 15 minut nevydal žádný výstup (v režimech Plán a Kontrola po 10 minutách) a byl zastaven.
 2. **Ověření backendu:** **Nastavení → Server → Poskytovatelé modelů → Zjištěné runnery**. Klikni na **Obnovit**, aby se znovu prohledal `PATH` hostitele serveru. (Aplikace spuštěné z GUI mohou přehlédnout položky `PATH`, které existují jen v shellu.)
 3. **Stav serveru:** **Nastavení → Server → Připojení a stav**, nebo `curl http://localhost:9030/healthz`.
 4. **Diagnostika hostitele:** **Nastavení → Server → Údržba → Diagnostika a soukromí** ukazuje backendy sandboxu, stav embeddingového modelu a **Úroveň protokolu**.

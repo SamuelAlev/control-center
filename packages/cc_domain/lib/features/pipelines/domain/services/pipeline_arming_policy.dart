@@ -2,7 +2,6 @@ import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_see
     show BuiltInBodyKeys;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 
 /// Step bodies a workspace member may put behind an armed trigger.
 ///
@@ -12,10 +11,10 @@ import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 /// unless every step it can reach is inert in that sense — it routes, waits for
 /// a person, posts a notice, or indexes code — and dispatches no agent, runs no
 /// shell, deletes nothing and touches no backup. Everything not listed here
-/// (`conversation.promptAgent`, `team.dispatch`, `flow.forEach`,
-/// `flow.callPipeline`, `messaging.createSpace`, `pipeline.bashScript`,
-/// `backup.*`, `repos.cleanup`, the PR-review and skill bodies, …) needs an
-/// admin to arm. Deny by default: a body added later is admin-armed until
+/// (`conversation.promptAgent`, `flow.forEach`, `flow.callPipeline`,
+/// `messaging.createSpace`, `pipeline.bashScript`, `backup.*`,
+/// `repos.cleanup`, the PR-review and skill bodies, …) needs an admin to
+/// arm. Deny by default: a body added later is admin-armed until
 /// someone decides otherwise here.
 const Set<String> kMemberArmableBodyKeys = {
   BuiltInBodyKeys.trigger,
@@ -35,16 +34,15 @@ bool pipelineHasShellStep(PipelineDefinition? pipeline) =>
 /// Whether arming a trigger on [pipeline] needs a workspace admin: it contains
 /// a work step whose body is not in [kMemberArmableBodyKeys].
 ///
-/// Trigger and terminal sentinels do no work and are ignored. A missing
+/// Trigger and terminal sentinels and resource definitions do no work and are
+/// ignored. A missing
 /// pipeline answers `false`; callers reject the trigger for naming no pipeline
 /// before they ask.
 bool pipelineArmingRequiresAdmin(PipelineDefinition? pipeline) =>
     pipeline != null &&
     pipeline.steps.any(
       (step) =>
-          step.kind != StepKind.trigger &&
-          step.kind != StepKind.terminal &&
-          !kMemberArmableBodyKeys.contains(step.bodyKey),
+          step.kind.doesWork && !kMemberArmableBodyKeys.contains(step.bodyKey),
     );
 
 /// Whether [trigger] fires its pipeline on its own: enabled, and not the

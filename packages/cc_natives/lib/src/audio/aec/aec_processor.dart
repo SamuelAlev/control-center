@@ -27,7 +27,7 @@ class AecMetrics {
   static const AecMetrics empty = AecMetrics();
 }
 
-/// The AEC capability [AecMicFilter](../../../features/meetings/data/services/aec_mic_filter.dart)
+/// The AEC capability `AecMicFilter` (the app's `core/infrastructure/audio/aec_mic_filter.dart`)
 /// depends on. Implemented by [AecProcessor] over native FFI; tests supply a
 /// fake. All blocks are exactly [AecProcessor.blockBytes] bytes of mono PCM16.
 abstract class AecEngine {

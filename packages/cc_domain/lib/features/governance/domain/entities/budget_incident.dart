@@ -1,8 +1,8 @@
-/// A durable record of a budget threshold being crossed for a scope
-/// (agent / team / company).
+/// A durable record of a workspace's budget threshold being crossed.
 ///
 /// A soft incident ([isHardStop] is false) records a warning; a hard incident
-/// records the auto-pause that flips an agent's lifecycle status to `paused`.
+/// records that the budget is spent, from when on wakes and spawns of the
+/// workspace are refused until the month turns or the budget is raised.
 class BudgetIncident {
   /// Creates a [BudgetIncident].
   const BudgetIncident({
@@ -27,10 +27,10 @@ class BudgetIncident {
   /// Budget policy that triggered the incident, if any.
   final String? policyId;
 
-  /// Scope type: `agent`, `team`, or `company`.
+  /// Scope type, always `workspace`.
   final String scopeType;
 
-  /// Identifier within the scope.
+  /// Identifier within the scope: the workspace id.
   final String scopeId;
 
   /// Micro-dollars spent when the incident fired.

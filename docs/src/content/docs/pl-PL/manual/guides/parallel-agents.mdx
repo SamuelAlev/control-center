@@ -1,71 +1,94 @@
 ---
-title: Uruchamiaj agentów równolegle i wspólnie
-description: Unikaj kolizji plików dzięki osobnym przestrzeniom, pozwól agentom pytać i delegować sobie zadania albo kieruj pracownikami w tle przez /vibe.
+title: Praca z rozmowami podrzędnymi i równoległymi przestrzeniami
+description: Dziel pracę między przestrzenie, pozwól agentowi rozmowy uruchamiać rozmowy podrzędne, śledź ich wiadomości i raporty, pisz w nich oraz zatrzymuj je lub zamykaj.
 slug: pl-PL/podrecznik/poradniki/agenci-rownolegle
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Ponieważ każda przestrzeń dostaje własną izolowaną kopię i gałąź twoich repozytoriów, **przestrzeń jest jednostką izolacji**, a nie agent.
-
-- **Różne przestrzenie** = oddzielne kopie robocze i gałęzie (bezpieczne przy równoległych edycjach).
-- **Ta sama przestrzeń** = wspólna kopia robocza i gałąź (dobre do współpracy, np. gdy jeden edytuje, a drugi recenzuje — jednoczesne zapisy tego samego pliku nadpisują się nawzajem).
+Każda przestrzeń dostaje własną kopię i gałąź Twoich repozytoriów, więc **przestrzeń jest jednostką izolacji**. W obrębie jednej przestrzeni agent rozmowy może przekazać części zadania **rozmowom podrzędnym**, które działają obok niego na tym samym checkoucie. Rozmowa podrzędna to zwykła rozmowa z własnym agentem, zadaniem, modelem i historią; pojawia się zagnieżdżona pod rozmową, która ją rozpoczęła.
 
 ## Wybierz odpowiedni wzorzec
 
 | Cel | Użyj |
 | --- | --- |
 | Niezależne zadania programistyczne wykonywane jednocześnie | **Osobne przestrzenie**, po jednej na zadanie |
-| Dwóch agentów omawia lub edytuje i recenzuje jedną zmianę | **Jedna przestrzeń**, z wzmianką `@` obu |
-| Jeden agent kieruje kilkoma równoległymi podzadaniami | **Tryb vibe** (`/vibe`) |
-| Stały przepływ z rozgałęzieniem (np. recenzja PR-ów) | [potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/) albo [orkiestracja](/pl-PL/podrecznik/poradniki/plan-studio/) |
+| Jedno zadanie z częściami, które mogą działać równolegle (badania, edycje poszczególnych pakietów, druga opinia) | **Rozmowy podrzędne**, uruchamiane przez agenta jednej rozmowy |
+| Dwa tematy na tym samym checkoucie | **Dwie rozmowy** w jednej przestrzeni (równoczesne zapisy do tego samego pliku nadpisują się nawzajem) |
+| Agent, który tylko dzieli pracę i ją śledzi | Rozmowa w trybie **Orkiestracja** |
+| Stałe rozgałęzienie, które uruchamiasz wielokrotnie | [Potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/) |
 
-Obserwuj wszystko, co działa w obszarze roboczym, w **Obserwowalność → Na żywo**, gdzie możesz sprawdzać transkrypcje i zatrzymywać pojedyncze uruchomienia.
+Kolizje między przestrzeniami pojawiają się jako zwykłe konflikty scalania Git, gdy scalany jest drugi pull request. Zanim podzielisz zmianę, sprawdź, czego dotyczy, w [grafie kodu](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/#przeszukuj-kod-za-pomocą-grafu-kodu).
 
-### Unikanie konfliktów scalania
+## Poproś o rozmowy podrzędne
 
-Przydziel każdemu agentowi odrębny moduł lub zakres plików i najpierw sprawdź zależności w [grafie kodu](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/#przeszukuj-kod-za-pomocą-grafu-kodu). Kolizje między przestrzeniami pojawiają się jako zwykłe konflikty scalania Git przy scalaniu drugiego PR-a.
+Opisz, jak podzielić pracę, a agent wywoła `spawn_agent` raz dla każdej części:
 
-## Agenty pytają i delegują do siebie nawzajem
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agenty nie muszą odpytywać ani bezczynnie czekać na współpracowników. Gdy agent potrzebuje pomocy, wywołuje:
+Każda rozmowa podrzędna dostaje:
 
-- **`ask_agent`:** czeka na odpowiedź (domyślnie 600 s, maks. 1800 s) albo działa **w tle**. Po zakończeniu (lub po niepowodzeniu bądź wygaśnięciu po 24 godzinach) pytający zostaje wybudzony raz, z wynikiem.
-- **`consult_agent`:** dodaje do przestrzeni najlepiej dopasowanego specjalistę według umiejętności i wysyła krótki opis zadania.
-- **`request_peer_review`:** prosi o drugą opinię na temat ustalenia z recenzji.
-- **`send_to_agent`:** wysyła jednokierunkową wiadomość.
-- **`delegate_task`:** tworzy śledzone zgłoszenie podrzędne przypisane do innego agenta i wybudza delegującego, gdy zostanie ono rozstrzygnięte.
-- **`agent_activity`:** sprawdza, co robi inny agent, bez jego wybudzania.
+- **tytuł** (`Scout the callers`, `Migrate billing`), unikalny wśród rozmów podrzędnych tej samej rozmowy;
+- swoje **zadanie**, napisane przez agenta, który ją uruchomił, tak aby rozmowa podrzędna nie potrzebowała niczego więcej, by zacząć;
+- **model** i **wysiłek**, takie same jak u rozmowy nadrzędnej, chyba że agent wskaże inne (`list_models` pokazuje, co obszar roboczy może uruchomić);
+- umiejętności, które agent wybiera, oraz opcjonalnie narzędzia **tylko do odczytu**.
 
-Przeglądaj i anuluj oczekujące pytania w sekcji **Ogólne → Pytania** rozmowy (**Anuluj pytanie** zapobiega wybudzeniu pytającego; nie zatrzymuje uruchomienia odpowiadającego).
+Rozmowa podrzędna działa na tym samym checkoucie i gałęzi co rozmowa nadrzędna, działa w imieniu tej samej osoby i nigdy nie ma więcej narzędzi niż rozmowa nadrzędna. Daj każdej własne pliki albo uczyń ją tylko do odczytu, aby się nie nadpisywały.
 
-**Limity wymuszane przez serwer:**
+W trybie **Orkiestracja** agent niczego sam nie edytuje: dzieli pracę na rozmowy podrzędne, śledzi je i zgłasza Tobie wyniki. Rozmowy podrzędne edytują jak zwykle.
+
+## Śledź pracę
+
+- **W pasku bocznym:** rozmowy podrzędne są pod swoją rozmową nadrzędną, wcięte, każda z kręcącym się wskaźnikiem, gdy działa, i własnym licznikiem nieprzeczytanych. Zatrzymana rozmowa podrzędna jest przygaszona. Zwiń rozmowę, aby ukryć jej rozmowy podrzędne; zwinięta rozmowa pokazuje, ile z nich działa.
+- **W strumieniu rozmowy nadrzędnej:** wiadomości między nimi dwiema pojawiają się jako zwarte wiersze (od kogo, do kogo i rodzaj: **Pytanie**, **Odpowiedź**, **Postęp** albo **Raport**), nazwane tytułem rozmowy. Kliknij tytuł drugiej strony, aby ją otworzyć.
+- **W sekcji Agenci** panelu **Ogólne** rozmowy: własny agent rozmowy, a potem jej bezpośrednie rozmowy podrzędne ze stanem (działa, w kolejce, czeka, wstrzymana, bezczynna lub zatrzymana), modelem, wysiłkiem i zadaniem. Nagłówek karty rozmowy podrzędnej pokazuje ten sam stan i powód czekania. Na telefonie widok postępu rozmowy wymienia je tak samo. Kliknij rozmowę podrzędną, aby otworzyć ją we własnej karcie.
+- **Na [stronie Uruchomienia](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#znajdź-uruchomienie):** każde uruchomienie jest opisane ścieżką swojej rozmowy, na przykład `Release prep › Scout the callers`. Filtruj do rozmów podrzędnych jednej rozmowy.
+
+Gdy agent rozmowy podrzędnej kończy pracę, którą zleciła mu rozmowa nadrzędna, jego końcowa odpowiedź trafia do rozmowy nadrzędnej jako **Raport** i wybudza agenta rozmowy nadrzędnej. Rozmowa podrzędna zadaje pytania swojej rozmowie nadrzędnej.
+
+Wiadomość do rozmowy podrzędnej uznaje się za dostarczoną dopiero wtedy, gdy któreś z jej uruchomień ją przejmie. Do tego czasu rozmowa podrzędna pokazuje, dlaczego jeszcze jej nie ma:
+
+- **W kolejce:** jej rozmowa nadrzędna już uruchamia cztery rozmowy podrzędne; ta wystartuje, gdy któraś się skończy.
+- **Czeka:** jej uruchomienie czeka na coś, co samo się zwolni albo wygaśnie, na przykład na budżet obszaru roboczego, na przejęcie kopii roboczej przez osobę albo na limit tempa. Powód pokazuje się pod stanem.
+- **Wstrzymana:** osoba ją zatrzymała i nic nie działa, dopóki ktoś nie napisze w niej albo nie wznowi wstrzymanej w niej pracy.
+
+Jeśli pierwsze uruchomienie rozmowy podrzędnej albo wiadomość do niej kończy się bez uruchomienia (wygasła albo została odrzucona), rozmowa podrzędna pozostaje bezczynna, a jej rozmowa nadrzędna dostaje raport, że nie wystartowała albo nie przeczytała wiadomości.
+
+## Pisz w rozmowie podrzędnej
+
+Rozmowa podrzędna otwiera się jako zwykła karta czatu. Jej nagłówek pokazuje tytuł rozmowy nadrzędnej (kliknij go, aby otworzyć rozmowę nadrzędną), zadanie rozmowy podrzędnej przypięte u góry oraz **Zamknij**. Możesz w niej pisać, ponowić nieudaną turę, zmienić jej model i nadać jej nową nazwę. Zawsze działa w trybie Agent. Uruchomienie, które zaczynasz w rozmowie podrzędnej, nie wysyła raportu do rozmowy nadrzędnej: rozmawiasz z rozmową podrzędną.
+
+## Zatrzymaj lub zamknij rozmowę podrzędną
+
+- **Zatrzymaj jej uruchomienie:** kliknij **Zatrzymaj** w jej wierszu w sekcji **Agenci** albo przycisk zatrzymania w jej karcie. Uruchomienie się kończy, a rozmowa podrzędna pozostaje otwarta; czeka, aż ktoś w niej napisze.
+- **Zamknij ją:** kliknij **Zamknij** w nagłówku jej karty. Jej uruchomienie się zatrzymuje, oczekujące wybudzenia są anulowane, a rozmowa nadrzędna nie może już do niej pisać. Późniejsze napisanie w niej ponownie ją otwiera, o ile rozmowa główna ma miejsce na kolejną rozmowę podrzędną.
+- **Wszystko pod rozmową:** zatrzymaj uruchomienie rozmowy nadrzędnej. Uruchomienia każdej działającej albo oczekującej w kolejce rozmowy podrzędnej pod nią też się zatrzymają; rozmowy podrzędne pozostają, bezczynne, z tym, co wiedzą. Nic ich nie wybudzi ponownie, dopóki nie napiszesz w nich.
+
+Rozmowa podrzędna jest archiwizowana razem z rozmową na szczycie jej drzewa, nigdy osobno. Archiwizacja drzewa lub jego przestrzeni zatrzymuje wszystkie uruchomienia w nim (na stronie Uruchomienia widać **Zatrzymane: jej rozmowa została zarchiwizowana**, a nie błąd).
+
+## Limity
+
+Serwer wymusza te limity:
 
 | Limit | Wartość |
 | --- | --- |
-| Maksymalna głębokość łańcucha pytań i delegacji | 3 |
-| Oczekujące pytania od pytającego agenta / agenta docelowego | 10 / 20 |
-| Wiadomości między dowolną parą agentów | 10 na minutę |
-
-Delegowanie również blokuje cykle i nigdy nie przyznaje większej autonomii ani budżetu, niż ma delegujący agent.
-
-## Kierowanie pracownikami w tle (`/vibe`)
-
-W **trybie vibe** (tylko adapter wbudowany) agent rozmowy staje się **reżyserem** z narzędziami tylko do odczytu i pięcioma czasownikami pracowników. Pisze instrukcje i weryfikuje zmienione pliki, podczas gdy do **8 pracowników w tle** wykonuje edycje.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Pracownicy startują bez historii rozmowy, więc dobre instrukcje wskazują dokładne pliki, polecenia i to, co oznacza „gotowe”. Pracownicy kończą działanie wraz z uruchomieniem i podlegają tym samym zabezpieczeniom oraz monitom o zatwierdzenie. Do kroków sekwencyjnych zależnych od siebie użyj [potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/) albo [Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
+| Zagnieżdżanie | Rozmowa uruchamia rozmowy podrzędne; rozmowa podrzędna może uruchamiać kolejne, ale nie głębiej |
+| Otwarte rozmowy podrzędne | 8 na drzewo, które nie są zamknięte |
+| Działające jednocześnie | 4 na rozmowę nadrzędną; reszta czeka w kolejce |
+| Długość wiadomości | 16 384 znaki |
+| Wiadomości między dwiema rozmowami | 10 na minutę |
+| Wiadomości w drzewie | 100 między wiadomością osoby w dowolnej z jego rozmów a następną |
 
 ## Powiązane poradniki
 
+- [Wybór modelu i wysiłku](/pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku/)
 - [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
-- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
 - [Harmonogramy i wybudzenia zdarzeniowe](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)
 - [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 
 ## Powiązane koncepcje
 
 - [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
-- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Zgłoszenia, potoki i rozmowy podrzędne](/pl-PL/podrecznik/koncepcje/zgloszenia/)

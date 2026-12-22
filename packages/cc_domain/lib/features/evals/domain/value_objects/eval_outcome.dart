@@ -101,6 +101,11 @@ class EvalOutcome {
 /// plan-mode run that ends `contractUnmet` never called `submit_plan`.
 const String evalSignalPlanSubmitted = 'planSubmitted';
 
+/// The [EvalOutcome.signals] key meaning "this run started at least two child
+/// conversations (`spawn_agent`) and its turn ended with a report": the
+/// executor counts the run's child conversations and writes it.
+const String evalSignalChildrenSpawned = 'childrenSpawned';
+
 bool _listEq(List<Object?> a, List<Object?> b) {
   if (a.length != b.length) {
     return false;

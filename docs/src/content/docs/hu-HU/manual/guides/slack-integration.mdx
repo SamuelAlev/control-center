@@ -2,10 +2,10 @@
 title: Slack és csevegőhidak
 description: Csatlakoztassa a Slacket nyilvános URL nélkül, kapcsolja össze a tagok fiókjait, testreszabhatja a botot, és szálakból vezérelhet ügynököket, illetve készíthet jegyvázlatokat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Kösse össze a munkaterületet a **Slackkel**, hogy a csapattagok `@`-említéssel hívhassanak meg ügynököket, kövessék a válaszokat szálakban, és közvetlenül a Slackből készíthessenek jegyvázlatokat. A híd *kifelé* csatlakozik Socket Mode-on keresztül, így a kiszolgálónak **nincs szüksége nyilvános URL-re, alagútra vagy nyitott portra**.
+Kösse össze a munkaterületet a **Slackkel**, hogy a csapattagok megemlíthessék a botot, és ügynököt dolgoztassanak, kövessék a válaszokat szálakban, és közvetlenül a Slackből készíthessenek jegyvázlatokat. A híd *kifelé* csatlakozik Socket Mode-on keresztül, így a kiszolgálónak **nincs szüksége nyilvános URL-re, alagútra vagy nyitott portra**.
 
 A művelethez a munkaterület `owner` vagy `admin` szerepköre és Slack-alkalmazások telepítésére vonatkozó jogosultság szükséges.
 
@@ -69,7 +69,8 @@ Ez egy privát **vázlatot** hoz létre, amely a **Beállítások → Ön → Pr
 <summary>Hibaelhárítás</summary>
 
 - **`Connection error`:** ellenőrizze az `invalid_auth` / `token_revoked` hibát (illessze be újra a tokeneket), vagy a `missing_scope` hibát (adjon hozzá hatókört, telepítse újra a Slackben, majd csatlakozzon újra).
-- **A bot figyelmen kívül hagyja az említéseket:** ellenőrizze a `/invite @bot` parancsot, hogy a fiók össze van-e kapcsolva, hogy a szerepkör `member` vagy magasabb-e (nem `viewer`/`guest`), és hogy a munkaterületen van-e legalább egy ügynök.
+- **A bot figyelmen kívül hagyja az említéseket:** ellenőrizze a `/invite @bot` meghívást, hogy a fiók össze van-e kapcsolva, és hogy a szerepkör `member` vagy magasabb-e (nem `viewer`/`guest`).
+- **A bot ezt válaszolja: „A futtatás nem indulhatott el”:** a beszélgetésnek nincs olyan modellje, amellyel futni tudna. Üzenete megmarad a térben; állítson be alapértelmezett modellt a **Beállítások → Munkaterület → Modellek** menüpontban, vagy válasszon egyet a beszélgetéshez, majd küldje el újra.
 - **Teljes válaszok streamelés helyett:** a Slack streaming API-jához fizetős csomagon elérhető Agents & AI Apps funkció szükséges. A 40 000 karakternél hosszabb üzenetek 39 000 karakternél csonkolódnak, a teljes átirat hivatkozásával.
 
 </details>

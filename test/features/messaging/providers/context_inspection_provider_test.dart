@@ -30,8 +30,7 @@ ContextInspection _inspection(
 }) => ContextInspection(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
-  agentId: 'ag-1',
-  agentName: 'Aria',
+  conversationId: 'cv-1',
   mode: 'chat',
   runner: runner,
   windowTokens: 256000,
@@ -67,7 +66,7 @@ void main() {
       final live = _message('m-1', 'hello world');
       final dead = _message('m-2', 'compacted away', compacted: true);
 
-      final segment = buildConversationContextSegment([live, dead], 'Aria');
+      final segment = buildConversationContextSegment([live, dead]);
 
       expect(segment.kind, ContextSegmentKind.conversation);
       expect(segment.parts, hasLength(1));
@@ -76,24 +75,30 @@ void main() {
       expect(segment.tokens, TokenEstimator.instance.estimate('hello world'));
     });
 
-    test('labels agent turns with the agent name when known', () {
-      final turn = Message(
-        id: 'm-3',
+    test('labels agent turns with the model, else the assistant', () {
+      Message turn(String id, {String? model}) => Message(
+        id: 'm-$id',
         spaceId: 'sp-1',
         conversationId: 'cv-1',
-        senderId: 'ag-1',
+        senderId: 'cv-1',
         senderType: SenderType.agent,
         content: '',
         messageType: MessageType.agentTurn,
-        metadata: const {'transcriptChars': 380},
+        metadata: {'transcriptChars': 380, 'modelLabel': ?model},
         createdAt: DateTime(2026),
       );
 
-      final named = buildConversationContextSegment([turn], 'Aria');
-      final anonymous = buildConversationContextSegment([turn], null);
+      final segment = buildConversationContextSegment([
+        turn('1', model: 'Claude X'),
+        turn('2', model: 'GPT X'),
+        turn('3'),
+      ]);
 
-      expect(named.parts.single.title, 'Aria');
-      expect(anonymous.parts.single.title, 'ag-1');
+      expect(segment.parts.map((p) => p.title), [
+        'Claude X',
+        'GPT X',
+        'Assistant',
+      ]);
     });
   });
 

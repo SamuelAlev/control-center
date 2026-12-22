@@ -9,7 +9,7 @@ class WorkingMemoryItem {
   WorkingMemoryItem({
     required this.id,
     required this.workspaceId,
-    required this.agentId,
+    required this.conversationId,
     required this.content,
     this.sessionId,
     this.memoryType = MemoryType.observation,
@@ -21,8 +21,8 @@ class WorkingMemoryItem {
     if (workspaceId.isEmpty) {
       throw ArgumentError('WorkingMemoryItem workspaceId must not be empty');
     }
-    if (agentId.isEmpty) {
-      throw ArgumentError('WorkingMemoryItem agentId must not be empty');
+    if (conversationId.isEmpty) {
+      throw ArgumentError('WorkingMemoryItem conversationId must not be empty');
     }
   }
 
@@ -32,8 +32,8 @@ class WorkingMemoryItem {
   /// Owning workspace.
   final String workspaceId;
 
-  /// Agent this hot item belongs to.
-  final String agentId;
+  /// Conversation this hot item belongs to.
+  final String conversationId;
 
   /// Item content.
   final String content;
@@ -63,7 +63,7 @@ class WorkingMemoryItem {
           runtimeType == other.runtimeType &&
           id == other.id &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
+          conversationId == other.conversationId &&
           content == other.content &&
           sessionId == other.sessionId &&
           memoryType == other.memoryType &&
@@ -74,7 +74,7 @@ class WorkingMemoryItem {
   int get hashCode => Object.hash(
     id,
     workspaceId,
-    agentId,
+    conversationId,
     content,
     sessionId,
     memoryType,

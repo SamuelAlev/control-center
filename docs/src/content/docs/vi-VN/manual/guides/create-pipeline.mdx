@@ -1,11 +1,11 @@
 ---
 title: Pipeline và bộ kích hoạt
-description: Xây dựng các pipeline DAG có thể lặp lại, gắn trigger thủ công, theo sự kiện, theo lịch hoặc webhook, chạy chúng, và theo dõi hoặc khôi phục các bước bị lỗi.
+description: Xây dựng các pipeline DAG có thể lặp lại, định nghĩa các agent mà các bước chạy, gắn trigger thủ công, sự kiện, lịch hoặc webhook, rồi theo dõi hoặc khôi phục các bước bị lỗi.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Một **quy trình** là một luồng công việc có thể tái sử dụng, dựa trên đồ thị, gồm các lượt chạy agent, script shell, router và phê duyệt. Quản lý định nghĩa trong **Cài đặt → Không gian làm việc → Pipelines**, và chạy hoặc theo dõi chúng trong **Pipelines** ở thanh bên.
+Một **pipeline** là một luồng công việc có thể tái sử dụng, dựa trên đồ thị, gồm các lần chạy agent, script shell, router và phê duyệt. Mỗi bước chạy agent khai báo agent nào nó chạy qua một node **Agent** hoặc định nghĩa riêng. Quản lý định nghĩa trong **Cài đặt → Không gian làm việc → Pipelines**, và chạy hoặc theo dõi chúng trong **Pipelines** ở thanh bên.
 
 Mọi loại nút và payload của trigger đều có trong [Các bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
 
@@ -13,19 +13,34 @@ Mọi loại nút và payload của trigger đều có trong [Các bước pipel
 
 1. Mở **Cài đặt → Không gian làm việc → Pipelines**, nhấn **Quy trình mới**, và đổi tên nó. (Các pipeline tích hợp sẵn chỉ đọc — nhấn **Nhân bản** để tùy chỉnh.)
 2. Kéo các nút từ **Thư viện nút** lên canvas và nối từng cổng đầu ra với cổng đầu vào của nút tiếp theo (di chuột qua dây nối → **Xóa kết nối**).
-   - **Nút agent** (prompt, điều phối nhóm, for-each, phê duyệt, mục tiêu) cần một phòng: nối một nút **Mở cuộc trò chuyện** phía trước chúng (kèm kho và nhánh) hoặc chọn một space hiện có.
-3. Chọn một nút để cấu hình **Tên**, **Agent / Mẫu prompt** (dùng **Chèn biến** cho các placeholder `{{key}}`), **Khóa đầu ra**, **Bắt đầu khi**, **Khóa định tuyến** (sau router), **Hết thời gian (ms)**, **Số lần thử lại**, **Tiếp tục nếu bước này thất bại**, **Reducer**, và **Lược đồ đầu ra (JSON)**.
-4. Nhấn **Lưu**, rồi đảm bảo **công tắc bật/tắt** của pipeline đang bật trong danh sách (pipeline bị tắt sẽ không bao giờ chạy).
+   - **Các nút chạy agent** (prompt, for-each, phê duyệt, mục tiêu) cần một phòng: nối một nút **Mở cuộc trò chuyện** phía trước chúng (kèm kho và nhánh) hoặc chọn một space hiện có.
+3. Gán agent cho mọi node chạy agent (xem [Xác định agent mà một bước chạy](#xác-định-agent-mà-một-bước-chạy)).
+4. Chọn một node để cấu hình **Tên**, **Mẫu prompt** (dùng **Chèn biến** cho các placeholder `{{key}}`), **Khóa đầu ra**, **Bắt đầu khi**, **Khóa định tuyến** (sau router), **Hết thời gian (ms)**, **Số lần thử lại**, **Tiếp tục nếu bước này thất bại**, **Reducer**, và **Lược đồ đầu ra (JSON)**.
+5. Nhấn **Lưu**, rồi đảm bảo **công tắc bật/tắt** của pipeline đang bật trong danh sách (pipeline bị tắt sẽ không bao giờ chạy).
 
 :::note[Bước script bash]
 Chỉ quản trị viên không gian làm việc mới được lưu bước bash. Script chạy trong sandbox hệ điều hành của máy chủ (thất bại theo kiểu đóng nếu không khả dụng), chia sẻ một thư mục duy nhất trong suốt lượt chạy, và có thể đọc (không ghi) một kho GitHub được liên kết qua `gh` / `git clone`.
 :::
 
+## Xác định agent mà một bước chạy
+
+Một agent được định nghĩa ngay trong pipeline: chỉ dẫn, mô hình và mức suy luận, và các kỹ năng được cung cấp cho nó.
+
+1. Kéo một node **Agent** từ thư viện node lên canvas. Trong bảng kiểm tra của nó, đặt:
+   - **Tên** (ví dụ `Reviewer`);
+   - **Hướng dẫn**: agent là ai và nó hoạt động ra sao, được đặt trước prompt của mỗi node chạy nó;
+   - **Mô hình**: một mô hình và mức suy luận, hoặc để trống để dùng mặc định của không gian làm việc;
+   - **Kỹ năng**: chọn các kỹ năng của không gian làm việc và kho mã, hoặc **Cung cấp mọi kỹ năng** (bao gồm cả các kỹ năng thêm sau).
+2. Kéo từ cổng của node Agent tới cạnh dưới của mỗi node cần chạy nó. Liên kết được vẽ nét đứt; một node Agent có thể phục vụ nhiều node, và một node có thể liên kết nhiều node Agent.
+3. Để chỉnh riêng một node, mở mục **Agent** của nó và dùng **Định nghĩa tại đây**. Những gì bạn đặt ở đó được áp dụng chồng lên các node Agent đã liên kết: chỉ dẫn của nó đặt sau chỉ dẫn của chúng, mô hình của nó thắng, và các kỹ năng của nó được thêm vào kỹ năng của chúng. Một node cũng có thể dùng **Định nghĩa tại đây** một mình, không có node Agent nào.
+
+Node Agent không bao giờ chạy trong luồng; đừng nối nó giữa các bước. Chip vấn đề đánh dấu một node chạy agent nhưng không chỉ định agent nào, một liên kết tới thứ không phải node Agent, và một node Agent không ai liên kết. Các pipeline tích hợp sẵn mang theo các node Agent riêng, mỗi node là một prompt chỉ dẫn và một bộ kỹ năng trên mô hình mặc định của không gian làm việc, được gắn nhãn theo việc agent làm (Kỹ sư, QA, Kiến trúc sư, Bảo mật, Hiệu năng, Trưởng nhóm, Thủ thư); một pipeline tích hợp sẵn chỉ thêm những node mà các bước của nó liên kết. Nhân bản một pipeline tích hợp sẵn để đổi chỉ dẫn, mô hình hoặc kỹ năng của các node Agent của nó.
+
 ## Thêm trigger và đầu vào
 
 Kéo các trigger từ mục **Bộ kích hoạt** trong thư viện nút, nối chúng với bước khởi đầu, chọn trigger, và bật **Đã bật** (chỉnh sửa trigger tự động lưu; tối đa một trigger cho mỗi loại sự kiện và một webhook cho mỗi pipeline):
 
-- **Chạy thủ công:** cho phép khởi chạy từ **Pipelines → Chạy pipeline**. Khai báo các **Đầu vào** có kiểu (Văn bản, Nhiều dòng, Số, Bật/tắt, Chọn, Kho mã) và tùy chọn **Số lần chạy song song tối đa** tại đây.
+- **Chạy thủ công:** cho phép khởi chạy từ **Pipelines → Chạy quy trình**. Khai báo các **Đầu vào** có kiểu (Văn bản, Nhiều dòng, Số, Bật/tắt, Chọn, Kho mã), **Số lần chạy song song tối đa** tùy chọn, và **Giới hạn chi phí mỗi lần chạy** tùy chọn (tính theo đô la nguyên) tại đây.
 - **Trigger sự kiện:** chạy khi có sự kiện miền như **PR đã được merge**, **Phiếu được gán**, hoặc **Môi trường sẵn sàng** (lọc **Trạng thái PR đã đổi** theo `merged`, `closed`, `approved`, `opened`, hoặc `reopened`).
 - **Lịch:** chấp nhận cron 5 trường (`0 9 * * 1`) hoặc `every:<seconds>`, **Múi giờ** IANA tùy chọn (mặc định UTC), và **Khi bỏ lỡ lần chạy** (**Chạy một lần** hoặc **Bỏ qua**).
 - **Webhook:** tạo một đường dẫn bí mật `POST /webhooks/<token>`. Yêu cầu phải mang `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (nếu không sẽ nhận `401 invalid signature`). Các yêu cầu trùng lặp bị bỏ qua theo khóa dedupe.
@@ -40,17 +55,17 @@ Bật các trigger không thủ công cần quản trị viên không gian làm 
 
 Nhấp vào bất kỳ bước nào trên đồ thị để xem **Đầu vào**, **Đầu ra** (`submit_output` hoặc stdout), lý do **Lỗi** / **Đã bỏ qua**, **Bắt đầu / Thời lượng / Số lần thử trước**, **Chi phí**, và **Hoạt động của agent** trực tiếp.
 
-- **Tạm dừng** là bình thường khi đang chờ agent hoặc phê duyệt (hết thời gian sau 24 giờ, trừ các điều phối và bước **Pursue a goal**).
+- **Tạm dừng** là bình thường khi đang chờ agent hoặc phê duyệt (hết thời gian sau 24 giờ, trừ các bước **Theo đuổi mục tiêu**).
+- **Bị giữ ở giới hạn chi phí:** một lần chạy của pipeline có **Giới hạn chi phí mỗi lần chạy** sẽ ngừng khởi chạy bước mới khi chi tiêu chạm giới hạn. Người đã khởi chạy nó, hoặc quản trị viên không gian làm việc, nhấn **Tăng giới hạn** trên trang lần chạy và nhập một số tiền cao hơn; lần chạy tiếp tục từ chỗ đã bị giữ.
 - **Khôi phục:** sửa nguyên nhân (thiếu biến `{{key}}`, quá thời gian tính bằng ms, mã thoát bash, không khớp schema, hoặc thiếu phòng) rồi nhấp **Thử lại** trên một lần chạy thất bại hoặc đã hủy. Các bước đã hoàn thành và đã bỏ qua vẫn giữ đầu ra của chúng.
 - **Dừng:** chọn bước đang hoạt động rồi nhấp **Hủy đang chạy** (lần chạy sẽ thất bại). Dùng biểu tượng đồng hồ để xem các lần thử lại trước đó, hoặc **Xóa** để gỡ lần chạy.
 
 ## Hướng dẫn liên quan
 
-- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
 - [Xem xét và merge pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
 - [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
 
 ## Khái niệm liên quan
 
-- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/)
 - [Tham chiếu các bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/)

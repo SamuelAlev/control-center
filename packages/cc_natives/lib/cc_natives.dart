@@ -39,6 +39,8 @@ export 'src/inference/embedding/text_embedder_worker.dart';
 export 'src/inference/inference_library.dart';
 export 'src/inference/speech/meeting_diarization_service.dart';
 export 'src/inference/speech/sherpa_onnx_transcriber.dart';
+export 'src/inference/speech/sherpa_speech_enhancer.dart';
+export 'src/inference/speech/speech_enhancement_worker.dart';
 export 'src/inference/speech/silero_vad_detector.dart';
 export 'src/native_library.dart';
 export 'src/native_library_paths.dart';

@@ -2,7 +2,7 @@
 title: Conectează clienții și serverele MCP
 description: Expune instrumentele Control Center prin MCP către editoare și CLI-uri externe și conectează serverele MCP externe de spațiu de lucru sau personale la agenții tăi.
 slug: ro-RO/manual/ghiduri-practice/server-mcp
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center funcționează pe **ambele părți** ale MCP: își expune registrul propriu de instrumente clienților externi (precum Claude Code sau editoare) și se conectează la servere MCP terțe, ca agenții tăi să poată folosi instrumentele lor.
@@ -48,6 +48,7 @@ Instrumentele din serverele conectate apar atât pentru harnessul încorporat, c
    - **HTTP / SSE:** URL și anteturi secrete (URL-urile publice funcționează imediat; `localhost`/adresele IP private necesită aprobarea **proprietarului serverului**). Serverele personale ale membrilor sunt doar cu URL, cu excepția cazului în care ești proprietarul serverului.
 2. Salvează și verifică dacă apare **Conectat** cu un număr de instrumente. Secretele sunt doar în scriere și nu mai sunt afișate niciodată.
 3. **Autentificare OAuth:** dacă un server cu URL afișează **Necesită autorizare**, apasă **Autentifică-te**, aprobă în browser și lipește codul returnat. (Administratorii se autentifică la serverele de spațiu de lucru pentru toate rulările; autentificările personale acoperă doar rulările tale.)
+4. **Client OAuth (doar dacă autentificarea este refuzată):** unele servere autentifică doar clienții înregistrați la ei dinainte. Înregistrează o aplicație OAuth la furnizor, permite **Redirect URI** afișat de editor, apoi editează serverul și introdu **Client id** (și **Client secret**, dacă furnizorul l-a emis) sub **Avansat**. Secretul este doar de scriere: poate fi introdus, dar nu mai este afișat niciodată; schimbarea clientului deconectează serverul.
 
 ## Ghiduri conexe
 

@@ -69,11 +69,6 @@ List<Widget> memoryFactDetailRows(AppLocalizations l10n, MemoryFact fact) => [
     label: l10n.memoryFactType,
     child: Text(fact.memoryType.label),
   ),
-  if (fact.authoredByRole != null)
-    MemoryDetailRow(
-      label: l10n.roleLabel,
-      child: Text(fact.authoredByRole!.label),
-    ),
   MemoryDetailRow(
     label: l10n.memoryTimesRecalled,
     child: Text('${fact.recallCount}'),
@@ -124,10 +119,6 @@ List<Widget> memoryPolicyDetailRows(
   AppLocalizations l10n,
   MemoryPolicy policy,
 ) => [
-  MemoryDetailRow(
-    label: l10n.roleLabel,
-    child: Text(policy.requiredRole?.label ?? l10n.noneAllRoles),
-  ),
   ..._placeRows(
     l10n,
     domain: policy.domain,

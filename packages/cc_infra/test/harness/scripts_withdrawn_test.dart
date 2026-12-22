@@ -122,7 +122,7 @@ HarnessToolRegistry _registry() {
         _Tool('repl', scriptCallable: false),
         _Tool('get_ticket'),
         _Tool('list_tickets'),
-        _Tool('ask_agent', scriptCallable: false),
+        _Tool('agent_stop', scriptCallable: false),
         _Tool('list_my_tools', scriptCallable: false),
         _Tool(
           'submit_plan',

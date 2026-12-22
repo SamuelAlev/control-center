@@ -2,7 +2,7 @@
 title: Schedules and event wakes
 description: Wake agents later on an interval, cron, or repository event instead of polling, and manage pending wakes and limits.
 slug: en-GB/manual/guides/schedules-and-wakes
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agents never sleep or poll while waiting. Instead, you or the agent schedule a **wake** — a durable database entry that starts or continues a run at a set time or when an event occurs, surviving server restarts.
@@ -37,7 +37,7 @@ Agents use `wake_me` for schedules (max 30 days, default 7) and **watches**, `li
 | `on:ticket:<id>` | Ticket settles |
 | `on:pipeline_run:<id>` | Pipeline run ends |
 
-An agent's own actions never trigger its watches. On the built-in harness, background `bash` commands also wake the agent when they exit.
+Schedules, watches and `wake_me` belong to a top-level conversation: a [child conversation](/en-GB/manual/guides/parallel-agents/) cannot have them (refused with `conversation_child_target`), and the schedule dialog does not offer one as a target. An agent's own actions never trigger its watches. On the built-in harness, background `bash` commands also wake the agent when they exit.
 
 ## Inspect and control wakes
 
@@ -64,7 +64,7 @@ Admins configure defaults under **Settings → Workspace → Schedules**:
 ## Related guides
 
 - [Long-running goals](/en-GB/manual/guides/pursue-a-goal/)
-- [Run agents in parallel and together](/en-GB/manual/guides/parallel-agents/)
+- [Work with child conversations and parallel spaces](/en-GB/manual/guides/parallel-agents/)
 - [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/)
 
 ## Related concepts

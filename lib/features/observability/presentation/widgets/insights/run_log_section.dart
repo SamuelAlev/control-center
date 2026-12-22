@@ -3,6 +3,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/features/observability/presentation/obs_format.dart';
 import 'package:control_center/features/observability/presentation/widgets/obs_widgets.dart';
+import 'package:control_center/features/observability/presentation/widgets/runs/run_labels.dart';
 import 'package:control_center/features/observability/providers/insights_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -33,8 +34,6 @@ class RunLogSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
     final runs = ref.watch(filteredRunLogsProvider);
-    final options = ref.watch(insightsFilterOptionsProvider);
-    final agentNames = {for (final a in options.agents) a.value: a.label};
 
     final shown = runs.take(_cap).toList();
 
@@ -53,7 +52,7 @@ class RunLogSection extends ConsumerWidget {
                 for (final run in shown)
                   _RunRow(
                     run: run,
-                    agentName: agentNames[run.agentId] ?? run.agentId,
+                    agentName: runWhoLabel(ref, l10n, run),
                     selected: run.id == selectedRunId,
                     onTap: () => onSelectRun(run),
                   ),
@@ -105,6 +104,8 @@ class _RunRow extends StatelessWidget {
   });
 
   final AgentRunLog run;
+
+  /// Who ran the run: its conversation's path, and the checker when it was one.
   final String agentName;
   final bool selected;
   final VoidCallback onTap;

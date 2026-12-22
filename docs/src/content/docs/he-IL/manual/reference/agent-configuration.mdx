@@ -1,37 +1,58 @@
 ---
-title: הגדרת סוכן ומחזור החיים של כרטיס
-description: שדות ישות הסוכן, ה-enums, הגדרות `.agents/harness.json`, הוקים של מעטפת, מצבים חיים, ומעברי סטטוס ושדות של כרטיס.
+title: הגדרות הרצה, שיחות-משנה ומחזור החיים של כרטיס
+description: הגדרות הרצה, שדות ומגבלות של שיחות-משנה, הגדרות `.agents/harness.json`, הוקים של מעטפת, ומעברי סטטוס ושדות של כרטיס.
 slug: he-IL/מדריך-למשתמש/עזר/הגדרת-סוכן
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## שדות ישות הסוכן
+## הגדרות הרצה
+
+המסלול, המודל ומאמץ החשיבה של הרצה (`RunSettings`):
 
 | שדה | סוג | הערות |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | מזהה ייחודי וסביבת העבודה הבעלים (חובה) |
-| `name`, `title` | `String` | מזהה קצר לאזכור `@` וכותרת תפקיד (חובה, לא ריק) |
-| `agentMdPath` | `String` | נתיב לקובץ ההגדרה `.md` של הסוכן |
-| `reportsTo` | `String?` | המזהה של סוכן האב |
-| `skills` | `AgentSkills` | קבוצה בלתי ניתנת לשינוי של מזהי מיומנויות, ללא הבחנה בין אותיות גדולות וקטנות |
-| `persona`, `systemPrompt` | `String?` | פרסונה התנהגותית ו**הוראות סוכן** שמצורפות לה |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (ברירת המחדל אם ריק) או `claude-code`; מזהה המודל |
-| `effort` | `String?` | מזהה רמת החשיבה (מתוך `thinkingLevels` של המודל) |
-| `contextSize` | `int?` | מספר מקסימלי של טוקנים בהקשר (מגביל את המובנה; מודד את Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (ברירת מחדל) או `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (ברירת מחדל), `paused` (עצירת תקציב; ממתין ≤7d), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | תקרה חודשית במיקרו-דולרים (`0` = ללא הגבלה) או מדיניות משותפת |
-| `silenceTimeoutMinutes` | `int?` | עקיפה (`1–240`) |
-| `maxConcurrentTasks` | `int` | ברירת מחדל `1` (קיבולת נוכחות) |
-| `strictMode` | `bool` | נשמר כ-**בדיקת זהות קפדנית**; לא בשימוש בזמן ריצה |
-| `createdAt` | `DateTime` | חותמת זמן היצירה |
+| `adapterId` | `String` | המסלול: `cc-harness` (Control Center מובנה) או `claude-code` |
+| `modelId` | `String` | מודל שהמסלול מציג לסביבת העבודה (`list_models`, `runModels.list`); נכתב כ-`adapter/model` |
+| `effort` | `String?` | אחת מרמות מאמץ החשיבה של המודל; ריק למודל בלי רמות |
 
-**`AgentLiveState` נגזר (סדר מיון):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, לכל הרצה בלבד) → `succeeded` (4, לכל הרצה בלבד) → `idle` (5) → `neverRun` (6).
+**מאין הם מגיעים:**
+
+| הרצה | הגדרות |
+| --- | --- |
+| הסוכן של שיחה | ההגדרות של השיחה עצמה, אחרת `default_run_settings` של סביבת העבודה |
+| הסוכן של שיחת-משנה | הגדרות משלה: מה ש-`spawn_agent` ציין, אחרת של ההורה, נרשמות בשיחת-המשנה כשהיא מתחילה |
+| בודק (`run_role = checker`) | הבודק של המטרה, אחרת של המרחב, אחרת של השיחה |
+| שלב בפייפליין | הסוכן המוטמע של השלב, אחרת צומת הסוכן הראשון המקושר שמגדיר אותן, אחרת ברירת המחדל של סביבת העבודה |
+| משימות קצרות (כותרות, `/btw`, `/handoff`, ראיון `/goal`) | `small_task_run_settings`, אחרת מודל מהיר של ספק ברירת המחדל, אחרת ברירת המחדל; כבוי כשאין אף אחת |
+
+הרצה בלי הגדרות נדחית עם `run_settings_missing`; מסלול, מודל או מאמץ חשיבה לא מוכרים נדחים, ולא מוחלפים לעולם. `conversation.setRunSettings` דורש הרשאת כתיבה במרחב ותחול מההרצה הבאה. שינוי מסלול מתחיל סשן מקומי חדש.
+
+## שיחות-משנה
+
+שיחת-משנה היא שורה ב-`conversations` עם הורה. השדות הבאים מוגדרים רק בשיחת-משנה:
+
+| שדה | סוג | הערות |
+| --- | --- | --- |
+| `parentConversationId` | `String` | השיחה שהסוכן שלה התחיל אותה, באותו מרחב |
+| `spawnDepth` | `int` | 1 לשיחת-משנה של שיחת שורש, 2 לשיחת-משנה של שיחת-משנה |
+| `title` | `String` | המטרה שלה, בין 1 ל-80 תווים, ייחודית בין שיחות-המשנה של אותו הורה (שיחת-משנה סגורה שומרת על הכותרת שלה) |
+| `task` | `String` | המשימה שלה, מוצמדת לראש הלשונית שלה |
+| `runSettings` | `RunSettings` | המסלול, המודל ומאמץ החשיבה שהרצותיה משתמשות בהם |
+| `skills` | `List<String>?` | הפניות למיומנויות (`slug` או `repo:<repoId>:<slug>`); ערך ריק מציע כל מיומנות שיש להורה |
+| `readOnly` | `bool` | פרופיל הרצה לקריאה בלבד; יורש מהרצת הורה לקריאה בלבד |
+| `subAgentState` | enum | `running`, `queued` (ממתינה לחריץ פעיל), `idle` (אפשר להעיר אותה), `stopped` (סגורה; כתיבה בה פותחת אותה מחדש) |
+
+שיחת-משנה נמצאת תמיד במצב סוכן (`chat`). הרצות שלה פועלות בשם האדם שבשמו פעלה הרצת ההורה; הרצה שאדם מתחיל בכתיבה בשיחת-המשנה פועלת בשמו של אותו אדם.
+
+**מגבלות:** עומק 2 (שורש הוא 0), עד 8 שיחות-משנה שלא נעצרו בכל עץ, עד 4 פועלות לכל הורה (האחרות ממתינות בתור), הודעות עד 16,384 תווים, 10 הודעות לכל זוג שיחות בדקה, 100 הודעות בעץ בין הודעות של אדם (`agent_turn_ceiling`).
+
+**סוגי דחייה:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed`, ו-`budget_blocked` (הפעלה בזמן ש[תקציב סביבת העבודה](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/ניהול-עלויות/#קביעת-תקציב-חודשי-לסביבת-העבודה) עוצר הרצות). מה שאדם לא רשאי לעשות לשיחת-משנה: `conversation_child_mode` (לשנות את המצב שלה), `conversation_child_archive` (לארכב אותה בנפרד; לסגור אותה או לארכב את השורש שלה), `conversation_child_fork` (לשכפל אותה), `conversation_child_target` (מטרה, תזמון, כלל השכמה, התחלת כרטיס, גשר צ'אט או שרשור עליה), ו-`conversation_not_child` (פעולה של שיחת-משנה על שורש). `/plan` בשיחת-משנה נדחה כשינוי מצב. הכותרת של שיחת-משנה היא בין 1 ל-80 תווים, ייחודית בין אחיותיה בלי הבחנה באותיות, ואינה אף אחת מ-`parent`, `all` ו-`you`.
+
+**הודעות** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. הודעה נרשמת לפני המסירה; הערת `progress` לעולם לא מפעילה הרצה.
 
 ## `.agents/harness.json` (ה-harness המובנה)
 
-נטען קודם מתיקיית העבודה של ההרצה, ואחר כך מ-`agents/<slug>/` (כל המפתחות אופציונליים; `hooks` בתוך הקובץ הזה מתעלמים ממנו):
+נטען מתיקיית העבודה של ההרצה (כל המפתחות אופציונליים; `hooks` בתוך הקובץ הזה מתעלמים ממנו):
 
 | מפתח | ברירת מחדל | השפעה |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## הוקים של מעטפת (לבעל השרת בלבד)
 
-ממוקמים ידנית ב-`<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (סקריפטים הניתנים להרצה עם shebang, פסק זמן של 30 שניות, בתוך ארגז חול ללא אישורי גישה כלל):
+ממוקמים ידנית ב-`<data dir>/_agent_hooks/<workspace id>/hooks.json`; הם חלים על כל הרצה של סביבת העבודה (סקריפטים הניתנים להרצה עם shebang, פסק זמן של 30 שניות, בתוך ארגז חול ללא אישורי גישה כלל):
 
 | מפתח | מתי | התנהגות קוד יציאה |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **עדיפות (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **ספקים:** `local` (ברירת מחדל), `linear` (מראה מרוחקת); `jira` ו-`clickup` מוצגים כ«בקרוב». סנכרון GitHub Issues נשמר כ-`provider: local` + `originKind: externalSync`.
 - **מקור:** `manual` (ברירת מחדל), `externalSync` (משיכה מספק). מוצהרים/לא בשימוש: `pipelineStep`, `agentDelegation`, `recovery`.
+- **מוקצה:** אדם (`assignedUserId`). **התחל עם AI** (`tickets.startWithAi`, או `start_ticket_with_ai` מהרצה) פותח שיחה במרחב של הכרטיס על מודל ברירת המחדל של סביבת העבודה ושומר אותה כ-`conversationId`; הדחיות הן `ticket_already_started`, `ticket_closed`, `ticket_space_missing` ו-`run_settings_missing`.
 - **קשרים:** קשתות שנשמרות `blocks`, `relates_to`, `duplicate_of` (וגם `parentTicketId`) גוזרות את `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **נקודת הכניסה לשינויים:** `TicketWorkflowService` בודק את הבעלות על סביבת העבודה (`WorkspaceMismatchException`), משתמש בניסיונות חוזרים עם `version` אופטימיסטי, ואוכף מעברים אלא אם הוחלט לכפות.
-- **שדות מראה לעומת שכבה:** מראה (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) לעומת שכבה (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **שדות מראה לעומת שכבה:** מראה (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) לעומת שכבה (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## ראו גם
 
-- [יצירה והגדרה של סוכן](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/יצירת-סוכן/)
+- [בחירת מודל ומאמץ חשיבה](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/בחירת-מודל-ומאמץ-חשיבה/)
+- [עבודה עם שיחות-משנה ומרחבים מקבילים](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/סוכנים-במקביל/)
 - [כרטיסים ופרויקטים](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/ניהול-כרטיסים/)
 - [שלבי פייפליין ואירועי תחום](/he-IL/מדריך-למשתמש/עזר/שלבי-פייפליין/)

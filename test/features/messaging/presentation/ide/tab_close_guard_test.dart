@@ -1,8 +1,8 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/tab_close_guard.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/sandboxing/presentation/terminal_session_controller.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -116,7 +116,6 @@ void main() {
 
   AgentRunLog run(String id) => AgentRunLog(
     id: id,
-    agentId: 'a1',
     workspaceId: 'ws',
     conversationId: 'conv-1',
     startedAt: DateTime(2026, 11, 10),

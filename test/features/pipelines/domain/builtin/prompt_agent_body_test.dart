@@ -1,16 +1,11 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/prompt_agent_body.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -26,22 +21,8 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.da
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Creates a bare-minimum Agent for tests.
-Agent _testAgent({
-  String id = 'agent-1',
-  String name = 'test-agent',
-  String workspaceId = 'ws-1',
-}) {
-  return Agent(
-    id: id,
-    name: name,
-    title: 'Test Agent',
-    agentMdPath: '/fake/agent.md',
-    workspaceId: workspaceId,
-    skills: AgentSkills(const []),
-    createdAt: DateTime(2024, 1, 1),
-  );
-}
+/// The agent the steps in these tests define inline.
+const _agent = PipelineAgentSpec(prompt: 'You review code.');
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 
@@ -62,58 +43,18 @@ class _FakePipelineRepo implements PipelineRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeAgentRepo implements AgentRepository {
-  final Map<String, Agent> _agents = {};
-
-  void seed(Agent agent) {
-    _agents[agent.id] = agent;
-  }
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async => _agents[id];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Minimal [MessagingPort] fake: creates spaces and returns a run-id per
-/// dispatch. The promptAgent body dispatches into the run's conversation.
+/// The [MessagingPort] surface the promptAgent body touches: the run's room
+/// exists, a conversation is opened for the step, and every dispatch returns a
+/// fresh run id. Records what each dispatch carried.
 class _FakeMessagingPort implements MessagingPort {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-  @override
-  Future<void> archiveSpace(String workspaceId, String spaceId) async {}
+  int _n = 0;
+
+  /// The instructions and skills each dispatch carried, in order.
+  final List<({String prompt, String? instructions, List<String>? skills})>
+  dispatched = [];
 
   @override
-  Future<void> unarchiveSpace(String workspaceId, String spaceId) async {}
-  @override
-  Future<void> updateSpaceName(
-    String workspaceId,
-    String spaceId,
-    String name,
-  ) async {}
-
-  @override
-  Future<List<String>?> getSpaceRepos(
-    String workspaceId,
-    String spaceId,
-  ) async => null;
-
-  @override
-  Future<void> setSpaceRepos(
-    String workspaceId,
-    String spaceId,
-    List<String>? repoIds,
-  ) async {}
-
-  /// Spaces this fake was asked to stop provisioning.
-  final List<String> cancelledProvisioning = [];
-
-  @override
-  Future<void> cancelSpaceProvisioning(
-    String workspaceId,
-    String spaceId,
-  ) async => cancelledProvisioning.add(spaceId);
+  Future<bool> spaceExists(String workspaceId, String spaceId) async => true;
 
   @override
   Future<String?> createConversation({
@@ -122,53 +63,11 @@ class _FakeMessagingPort implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
-  }) async => null;
-
-  int _n = 0;
-
-  @override
-  Future<Space> createSpace(
-    String workspaceId,
-    String name,
-    List<String> agentIds, {
-    Mode mode = Mode.chat,
-    List<String>? repoIds,
-    Map<String, String>? repoBranches,
-    String? pipelineRunId,
-    String? createdByUserId,
-    SpaceKind kind = SpaceKind.topic,
-    bool isHidden = false,
-  }) async {
-    _n++;
-    return Space(
-      id: 'ch-$_n',
-      name: name,
-      workspaceId: workspaceId,
-      createdAt: DateTime(2024, 1, 1),
-      updatedAt: DateTime(2024, 1, 1),
-    );
-  }
-
-  @override
-  Future<String?> dispatchAgent({
-    required String workspaceId,
-    required String spaceId,
-    required String agentId,
-    required String prompt,
-    String? ticketId,
-    String? pipelineRunId,
-    String? pipelineStepId,
-    String? inReplyToAgentId,
-    String? requestedByUserId,
-    WakeContext? wakeContext,
-    String? conversationId,
-    Map<String, dynamic>? expectedOutputSchema,
-    OutputContractMode outputContractMode = OutputContractMode.strict,
-  }) async {
-    _n++;
-    return 'run-$_n';
-  }
+  }) async => 'conv-1';
 
   @override
   Future<void> sendUserMessage(
@@ -179,111 +78,39 @@ class _FakeMessagingPort implements MessagingPort {
     String? conversationId,
     Map<String, dynamic>? metadata,
   }) async {}
+
   @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async {}
-  @override
-  Future<void> removeParticipant(
-    String workspaceId,
-    String spaceId,
-    String agentId,
-  ) async {}
-  @override
-  Future<void> deleteSpace(String workspaceId, String spaceId) async {}
-  @override
-  Future<void> clearSpaceMessages(String workspaceId, String spaceId) async {}
-  @override
-  Future<void> stopRun(String workspaceId, String runLogId) async {}
-  @override
-  Future<bool> pauseRun(String runLogId) async => false;
-  @override
-  Future<bool> resumeRun(String runLogId) async => false;
-  @override
-  Future<bool> steerRun(
-    String runLogId,
-    String message, {
-    bool followUp = false,
-  }) async => false;
-  @override
-  Future<bool> spaceExists(String workspaceId, String spaceId) async => true;
-  @override
-  Future<void> sendAndDispatch(
-    String workspaceId,
-    String spaceId,
-    String content, {
-    String? senderUserId,
-    List<StructuredMention>? structuredMentions,
-    List<EntityRef>? entityRefs,
+  Future<String?> dispatchAgent({
+    required String workspaceId,
+    required String spaceId,
+    required String prompt,
     String? conversationId,
-    Map<String, dynamic>? metadata,
-  }) async {}
-  @override
-  Future<void> refinePlan({
-    required String workspaceId,
-    required String spaceId,
-    required String feedback,
-    String? senderUserId,
-  }) async {}
-  @override
-  Future<void> retryAgentTurn({
-    required String workspaceId,
-    required String spaceId,
-    required String failedMessageId,
-    String? modelOverride,
+    String? ticketId,
+    String? pipelineRunId,
+    String? pipelineStepId,
     String? requestedByUserId,
-  }) async {}
-
-  @override
-  Future<ConversationCompactionResult> compactConversation({
-    required String workspaceId,
-    required String spaceId,
-    String? conversationId,
-  }) async => const ConversationCompactionResult(
-    status: ConversationCompactionStatus.unavailable,
-  );
-
-  /// Context and branch surfaces this fake does not exercise.
-  @override
-  Future<ConversationShakeResult> shakeConversation({
-    required String workspaceId,
-    required String spaceId,
-    String? conversationId,
-    String target = 'tool_output',
-  }) async => const ConversationShakeResult();
-
-  @override
-  Future<ConversationSideChannelResult> askAside({
-    required String workspaceId,
-    required String spaceId,
-    String? conversationId,
-    required String kind,
-    String input = '',
-    String? requestedByUserId,
-  }) async => const ConversationSideChannelResult();
-
-  @override
-  Future<GuidedGoalStepResult> guidedGoalStep({
-    required String workspaceId,
-    required String rough,
-    List<String> transcript = const [],
-    String? requestedByUserId,
-  }) async => const GuidedGoalStepResult();
-}
-
-class _FakeAgentDispatchPort implements AgentDispatchPort {
-  final List<String> stopAllForAgentCalls = [];
-
-  @override
-  Future<void> stopAllForAgent(String agentId) async {
-    stopAllForAgentCalls.add(agentId);
+    required WakeContext wakeContext,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
+    Map<String, dynamic>? expectedOutputSchema,
+    OutputContractMode outputContractMode = OutputContractMode.strict,
+  }) async {
+    dispatched.add((
+      prompt: prompt,
+      instructions: instructions,
+      skills: skills,
+    ));
+    _n++;
+    return 'run-$_n';
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  Future<void> stopRun(String workspaceId, String runLogId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 /// No-op [PipelineRunRepository] so the dispatch path never throws.
@@ -369,6 +196,7 @@ PipelineDefinition _definitionWithConfig({
   String workspaceId = 'ws-1',
   String stepId = 'step-1',
   required PipelineNodeConfig config,
+  List<PipelineStepDefinition> extraSteps = const [],
 }) {
   return PipelineDefinition(
     pipelineId: pipelineId,
@@ -381,6 +209,7 @@ PipelineDefinition _definitionWithConfig({
         bodyKey: BuiltInBodyKeys.promptAgent,
         config: config,
       ),
+      ...extraSteps,
     ],
   );
 }
@@ -415,20 +244,16 @@ PipelineContext _testContext({
 /// and returns the body closure.
 Future<StepResult> Function(PipelineContext) _registerAndGetBody({
   required _FakePipelineRepo pipelineRepo,
-  required _FakeAgentRepo agentRepo,
   required _FakeMessagingPort messagingPort,
   required StepProcessRegistry stepProcessRegistry,
-  required _FakeAgentDispatchPort agentDispatchPort,
   required _FakeRunRepository runRepository,
 }) {
   final registry = PipelineBodyRegistry();
   registerPromptAgentBody(
     registry,
     pipelineRepository: pipelineRepo,
-    agentRepository: agentRepo,
     messagingPort: messagingPort,
     stepProcessRegistry: stepProcessRegistry,
-    agentDispatchPort: agentDispatchPort,
     runRepository: runRepository,
   );
   return registry.body(BuiltInBodyKeys.promptAgent);
@@ -439,28 +264,22 @@ Future<StepResult> Function(PipelineContext) _registerAndGetBody({
 void main() {
   group('promptAgent body', () {
     late _FakePipelineRepo pipelineRepo;
-    late _FakeAgentRepo agentRepo;
     late _FakeMessagingPort messagingPort;
     late StepProcessRegistry stepProcessRegistry;
-    late _FakeAgentDispatchPort agentDispatchPort;
     late _FakeRunRepository runRepository;
 
     setUp(() {
       pipelineRepo = _FakePipelineRepo();
-      agentRepo = _FakeAgentRepo();
       messagingPort = _FakeMessagingPort();
       stepProcessRegistry = StepProcessRegistry();
-      agentDispatchPort = _FakeAgentDispatchPort();
       runRepository = _FakeRunRepository();
     });
 
     Future<StepResult> Function(PipelineContext) getBody() =>
         _registerAndGetBody(
           pipelineRepo: pipelineRepo,
-          agentRepo: agentRepo,
           messagingPort: messagingPort,
           stepProcessRegistry: stepProcessRegistry,
-          agentDispatchPort: agentDispatchPort,
           runRepository: runRepository,
         );
 
@@ -492,7 +311,7 @@ void main() {
     });
 
     test('fails when prompt is null', () async {
-      const config = PipelineNodeConfig(prompt: null, agentId: 'agent-1');
+      const config = PipelineNodeConfig(prompt: null, agent: _agent);
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
@@ -503,7 +322,7 @@ void main() {
     });
 
     test('fails when prompt is empty', () async {
-      const config = PipelineNodeConfig(prompt: '', agentId: 'agent-1');
+      const config = PipelineNodeConfig(prompt: '', agent: _agent);
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
@@ -513,32 +332,21 @@ void main() {
       expect(result.errorMessage, contains('missing prompt template'));
     });
 
-    test('fails when agentId is null', () async {
-      const config = PipelineNodeConfig(prompt: 'Do something', agentId: null);
+    test('fails when the step names no agent', () async {
+      const config = PipelineNodeConfig(prompt: 'Do something');
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
       final result = await body(_testContext());
 
       expect(result.isFailed, isTrue);
-      expect(result.errorMessage, contains('missing agentId'));
+      expect(result.errorMessage, contains('names no agent'));
     });
 
-    test('fails when agentId is empty', () async {
-      const config = PipelineNodeConfig(prompt: 'Do something', agentId: '');
-      pipelineRepo.seed(_definitionWithConfig(config: config));
-
-      final body = getBody();
-      final result = await body(_testContext());
-
-      expect(result.isFailed, isTrue);
-      expect(result.errorMessage, contains('missing agentId'));
-    });
-
-    test('fails when agent does not exist', () async {
+    test('fails when the defined agent is empty', () async {
       const config = PipelineNodeConfig(
         prompt: 'Do something',
-        agentId: 'nonexistent',
+        agent: PipelineAgentSpec(prompt: ' ', skills: []),
       );
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
@@ -546,18 +354,52 @@ void main() {
       final result = await body(_testContext());
 
       expect(result.isFailed, isTrue);
-      expect(result.errorMessage, contains('not found'));
+      expect(result.errorMessage, contains('names no agent'));
     });
+
+    test(
+      'a linked Agent node and the inline agent both reach the run',
+      () async {
+        const config = PipelineNodeConfig(
+          prompt: 'Do something',
+          agentRefs: ['reviewer'],
+          agent: PipelineAgentSpec(prompt: 'Focus on the tests.'),
+        );
+        pipelineRepo.seed(
+          _definitionWithConfig(
+            config: config,
+            extraSteps: [
+              PipelineStepDefinition(
+                id: 'reviewer',
+                kind: StepKind.resource,
+                bodyKey: BuiltInBodyKeys.agentDefine,
+                config: const PipelineNodeConfig(
+                  agent: PipelineAgentSpec(
+                    prompt: 'You review code.',
+                    skills: ['code-review'],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        final body = getBody();
+        final result = await body(_testContext());
+
+        expect(result.isSuspended, isTrue);
+        final sent = messagingPort.dispatched.single;
+        expect(sent.instructions, 'You review code.\n\nFocus on the tests.');
+        expect(sent.skills, ['code-review']);
+      },
+    );
 
     test(
       'unresolved placeholders fail the step (no truncated prompt sent)',
       () async {
-        final agent = _testAgent();
-        agentRepo.seed(agent);
-
         const config = PipelineNodeConfig(
           prompt: 'Hello {{missing}} world',
-          agentId: 'agent-1',
+          agent: _agent,
         );
         pipelineRepo.seed(_definitionWithConfig(config: config));
 
@@ -581,12 +423,9 @@ void main() {
     test(
       'renders prompt and suspends, dispatching into the run\'s conversation',
       () async {
-        final agent = _testAgent();
-        agentRepo.seed(agent);
-
         const config = PipelineNodeConfig(
           prompt: 'Review {{repo_name}} for {{issue}}',
-          agentId: 'agent-1',
+          agent: _agent,
           outputKey: 'review_result',
           label: 'Code Review',
         );
@@ -606,13 +445,7 @@ void main() {
     );
 
     test('registers kill hook with stepProcessRegistry', () async {
-      final agent = _testAgent();
-      agentRepo.seed(agent);
-
-      const config = PipelineNodeConfig(
-        prompt: 'Do something',
-        agentId: 'agent-1',
-      );
+      const config = PipelineNodeConfig(prompt: 'Do something', agent: _agent);
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
@@ -622,10 +455,7 @@ void main() {
     });
 
     test('whitespace prompt proceeds and suspends', () async {
-      final agent = _testAgent();
-      agentRepo.seed(agent);
-
-      const config = PipelineNodeConfig(prompt: '   ', agentId: 'agent-1');
+      const config = PipelineNodeConfig(prompt: '   ', agent: _agent);
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
@@ -637,13 +467,7 @@ void main() {
     });
 
     test('triggerPayload handled when null', () async {
-      final agent = _testAgent();
-      agentRepo.seed(agent);
-
-      const config = PipelineNodeConfig(
-        prompt: 'Just do it',
-        agentId: 'agent-1',
-      );
+      const config = PipelineNodeConfig(prompt: 'Just do it', agent: _agent);
       pipelineRepo.seed(_definitionWithConfig(config: config));
 
       final body = getBody();
@@ -655,12 +479,9 @@ void main() {
     // ── Dry run ──────────────────────────────────────────────────────────────
 
     test('dry run does not suspend', () async {
-      final agent = _testAgent();
-      agentRepo.seed(agent);
-
       const config = PipelineNodeConfig(
         prompt: 'Review {{project}}',
-        agentId: 'agent-1',
+        agent: _agent,
         outputKey: 'review',
       );
       pipelineRepo.seed(_definitionWithConfig(config: config));

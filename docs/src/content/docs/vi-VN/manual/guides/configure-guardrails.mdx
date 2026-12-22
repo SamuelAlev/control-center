@@ -2,7 +2,7 @@
 title: Rào chắn và chính sách sandbox
 description: Đặt quy tắc cho phép, hỏi trước hoặc từ chối cho hành động của agent, áp dụng mẫu chính sách, kiểm thử quy tắc và kiểm tra sandbox của hệ điều hành trên máy chủ của bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center thực thi hai lớp độc lập: **rào chắn** (quy tắc cho phép, hỏi trước và từ chối, được kiểm tra phía máy chủ ở mọi lệnh gọi công cụ) và **sandbox hệ điều hành** (Seatbelt trên macOS, bubblewrap trên Linux/WSL2) được cấu hình khi máy chủ khởi động.
@@ -11,16 +11,20 @@ Control Center thực thi hai lớp độc lập: **rào chắn** (quy tắc cho
 
 Yêu cầu vai trò `admin`. Mở **Cài đặt → Không gian làm việc → Quyền của agent**:
 
-1. Chọn một phạm vi: **Không gian làm việc**, **Agent** hoặc **Space**. Phạm vi hẹp hơn sẽ thắng (**Space > Agent > Không gian làm việc > Mẫu chế độ > Mặc định**).
+1. Chọn một phạm vi: **Không gian làm việc** hoặc **Space**. Phạm vi hẹp hơn sẽ thắng (**Space > Không gian làm việc > Preset chế độ > Mặc định**).
 2. Đặt từng hành động thành **Cho phép**, **Hỏi trước** hoặc **Từ chối** (nhấn **Xóa về kế thừa** để gỡ một ghi đè). Các lời nhắc **Hỏi trước** không được trả lời sẽ tự động bị từ chối.
    - *Luôn hỏi:* **Xóa không gian, pipeline và lần chạy** và **Thay đổi pipeline, trigger và lịch** không bao giờ hiển thị **Cho phép**.
 3. **Mẫu:** trong **Mẫu chính sách**, áp dụng **Nghiêm ngặt**, **Cân bằng** hoặc **Thoáng** (tất cả đều từ chối đẩy lên `main`, `master`, `release/*` và `production`). Dùng **Sao chép chính sách** / **Dán chính sách** để sao chép giữa các không gian làm việc.
-4. **Công cụ thăm dò "Nếu như?":** kiểm tra một hành động cùng lệnh tùy chọn (ví dụ `git push origin main`), agent, space và chế độ để xem chính xác quyết định và quy tắc thắng.
+4. **Công cụ thăm dò "Nếu như?":** kiểm tra một hành động cùng lệnh tùy chọn (ví dụ `git push origin main`), space và chế độ để xem chính xác quyết định và quy tắc thắng.
 
 ### Phê duyệt thường trực và núm tự chủ
 
 - **Phê duyệt thường trực (`Approve for 8 hours`):** được giới hạn theo space và mục tiêu (ví dụ các nhánh `feature/**`). Xem lại hoặc **Thu hồi** chúng dưới hàng của hành động trong **Quyền của agent → Space**. Chúng không bao giờ ghi đè một **Từ chối**.
-- **Núm tự chủ:** trong **Quản lý người tham gia** của một space, đặt từng agent thành **Mặc định** (= Hành động khi được duyệt), **Chỉ đề xuất** (từ chối các hành động cần cổng kiểm soát), **Hành động khi được duyệt** hoặc **Hành động tự do** (bỏ qua các lời nhắc mặc định; các quy tắc **Hỏi trước** rõ ràng vẫn sẽ hỏi).
+- **Núm tự chủ:** trong **Quản lý người tham gia** của một space, đặt các agent của space thành **Mặc định** (= Hành động khi được duyệt), **Chỉ đề xuất** (từ chối các hành động cần cổng kiểm soát), **Hành động khi được duyệt** hoặc **Hành động tự do** (bỏ qua các lời nhắc mặc định; các quy tắc **Hỏi trước** rõ ràng vẫn sẽ hỏi).
+
+### Hội thoại con
+
+Bắt đầu một [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/) (`spawn_agent`) là một hành động **Bắt đầu lần chạy trong không gian và pipeline khác** (`runStart`), nên mặc định người mà lần chạy đại diện sẽ được hỏi trước mỗi lần. Một lần chạy không đại diện cho ai (tự động hóa pipeline, đánh giá pull request của bot) không thể bắt đầu hội thoại con. Để agent bắt đầu chúng mà không cần hỏi, hãy đặt hành động đó thành **Cho phép** cho không gian làm việc hoặc một space. Ở chế độ **Điều phối**, việc bắt đầu và theo dõi các hội thoại con là công việc của chính chế độ đó và không bị hỏi.
 
 *Lưu ý:* **Truy cập mạng** được kiểm tra khi lượt chạy bắt đầu — **Từ chối** sẽ tắt mạng của sandbox. Các thao tác đọc tệp của Claude Code bỏ qua hook (chỉ bị giới hạn bởi sandbox của hệ điều hành).
 
@@ -47,7 +51,7 @@ Trên macOS, chạy các tệp nhị phân từ thư mục home ngoài toolchain
 
 ## Hướng dẫn liên quan
 
-- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 - [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
 

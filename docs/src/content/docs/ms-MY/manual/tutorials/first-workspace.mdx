@@ -2,12 +2,12 @@
 title: Ruang kerja pertama anda
 description: Cipta ruang kerja, daftarkan repositori, dan lihat bagaimana ruang kerja kekal terasing.
 slug: ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Apa yang akan anda bina:** ruang kerja projek dengan repositori yang didaftarkan, satu ejen yang sedia dijalankan, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana projek kekal berasingan.
+**Apa yang akan anda bina:** ruang kerja projek dengan repositori yang didaftarkan, model lalai, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana projek kekal berasingan.
 
 **Prasyarat:** anda perlu menjadi pemilik pelayan (benar secara lalai pada desktop yang menjalankan pelayannya sendiri), dan mempunyai checkout Git pada mesin pelayan yang `origin`-nya menunjuk ke GitHub, GitLab, atau Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klik cip ruang kerja dalam bar tajuk, pilih **Tambah ruang kerja…**, masukkan nama projek (seperti `api-service` atau `frontend-v2`), dan klik **Tambah ruang kerja**.
 
-   Control Center beralih ke ruang kerja baharu dan menyemai enam ejen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline terbina dalam. Buka **Tetapan → Ruang kerja → Ejen** untuk mengesahkan kesemuanya muncul dengan cincin status berongga.
+   Control Center beralih ke ruang kerja baharu dan menyemai pipeline terbina dalam. Buka **Tetapan → Ruang kerja → Pipeline** untuk melihatnya.
 
 2. **Tambah repositori**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Anda sepatutnya melihatnya tersenarai dengan nama `owner/repo` dan hos kod.
 
-3. **Konfigurasikan satu ejen**
+3. **Semak model lalai**
 
-   Ejen dalam ruang kerja baharu bermula tanpa penyesuai atau model. Buka **Tetapan → Ruang kerja → Ejen**, pilih `engineer`, tetapkan **Penyesuai** kepada `Control Center (built-in)`, pilih **Model** daripada penyedia yang disambungkan, dan klik **Simpan perubahan**.
+   Buka **Tetapan → Ruang kerja → Model**. **Model lalai** menunjukkan model pertama yang boleh dijalankan oleh ruang kerja; pilih model lain dan usahanya jika anda mahu. Perbualan, langkah pipeline dan jadual yang tidak menamakan model akan menggunakannya.
 
-   (Sambungkan penyedia di bawah **Tetapan → Pelayan → Penyedia model** jika senarai model kosong.)
+   (Jika ia menunjukkan **Tidak ditetapkan**, sambungkan penyedia di bawah **Tetapan → Pelayan → Penyedia model**, kemudian pilih model.)
 
 4. **Semak pengasingan ruang kerja**
 
-   Cipta ruang kerja kedua daripada cip bar tajuk sama seperti dalam Langkah 1. Perhatikan bahawa **Repositori**, **Ruang**, tiket, dan memori kosong, dan `engineer` belum mempunyai penyesuai atau model.
+   Cipta ruang kerja kedua daripada cip bar tajuk sama seperti dalam Langkah 1. Perhatikan bahawa **Repositori**, **Ruang**, tiket dan memori kosong, dan ruang kerja kedua mempunyai model lalai sendiri.
 
    Setiap ruang kerja menyimpan datanya dalam fail pangkalan datanya sendiri, jadi tiada apa yang bocor antara projek. Tukar semula dengan cip bar tajuk atau **Urus ruang kerja**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Ringkasan
 
-Anda telah mencipta ruang kerja, mendaftarkan repo, mengkonfigurasi satu ejen, dan mengesahkan bahawa ruang kerja kedua bermula sepenuhnya terasing.
+Anda telah mencipta ruang kerja, mendaftarkan repo, memeriksa model lalainya, dan mengesahkan bahawa ruang kerja kedua bermula sepenuhnya terasing.
 
 **Seterusnya:** [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) untuk menggerakkan ruang kerja anda.

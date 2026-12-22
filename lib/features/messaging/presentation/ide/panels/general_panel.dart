@@ -7,17 +7,16 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/undo/action_journal.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/dispatch/providers/long_work_providers.dart';
+import 'package:control_center/features/memory/presentation/widgets/conversation_working_memory_section.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/agent_run_target.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/agents_section.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/goals_section.dart';
-import 'package:control_center/features/messaging/presentation/ide/panels/peer_asks_section.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/rigs_sections.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/terminals_section.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/todo_status_glyph.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/wakes_section.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
-import 'package:control_center/features/plan_studio/providers/plan_studio_providers.dart';
-import 'package:control_center/features/plan_studio/providers/space_plan_execution_provider.dart';
 import 'package:control_center/features/rigs/presentation/rig_tab_surfaces.dart';
 import 'package:control_center/features/todos/providers/todo_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -27,8 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The "General" IDE-sidebar panel: a session dashboard showing the active
-/// conversation's TODOS, AGENTS (live run tree), TERMINALS and
-/// MACHINES (browser / computer rigs).
+/// conversation's TODOS, AGENTS (its own run and its child conversations),
+/// WORKING MEMORY, TERMINALS and MACHINES (browser / computer rigs).
 class GeneralPanel extends ConsumerWidget {
   /// Creates a [GeneralPanel].
   const GeneralPanel({
@@ -113,28 +112,28 @@ class GeneralPanel extends ConsumerWidget {
             workspaceId: workspaceId,
           ),
         if (conversationId != null)
-          PeerAsksSection(
-            conversationId: conversationId,
-            workspaceId: workspaceId,
-          ),
-        if (conversationId != null)
           WakesSection(
             spaceId: spaceId,
             conversationId: conversationId,
             workspaceId: workspaceId,
           ),
-        // An approved plan shows up as this conversation's GOAL (inside TODOS),
-        // not as a surface of its own.
         _TodosSection(
           spaceId: spaceId,
           conversationId: conversationId,
           workspaceId: workspaceId,
         ),
-        AgentsSection(
-          spaceId: spaceId,
-          workspaceId: workspaceId,
-          onOpenAgentRun: onOpenAgentRun,
-        ),
+        if (conversationId != null)
+          AgentsSection(
+            spaceId: spaceId,
+            conversationId: conversationId,
+            workspaceId: workspaceId,
+            onOpenAgentRun: onOpenAgentRun,
+          ),
+        if (conversationId != null)
+          ConversationWorkingMemorySection(
+            workspaceId: workspaceId,
+            conversationId: conversationId,
+          ),
         TerminalsSection(
           spaceId: spaceId,
           workspaceId: workspaceId,
@@ -165,9 +164,6 @@ class GeneralPanel extends ConsumerWidget {
     );
   }
 }
-
-/// The messaging IDE sidebar's collapsible section shell now lives in
-/// [CollapsibleSidebarSection] (shared with the PR-detail Overview sidebar).
 
 // TODOS
 
@@ -255,24 +251,13 @@ class _TodosSection extends ConsumerWidget {
             },
           );
 
-    // An approved plan sets this conversation's goal, so when a plan is running
-    // the goal row is where its progress and its stop button belong — no second
-    // surface competing with the todos for the same job.
-    final plan = ref.watch(
-      spacePlanExecutionProvider((workspaceId: workspaceId, spaceId: spaceId)),
-    );
-
-    // When a goal is set (`/goal`, or an approved plan), the todos render nested
+    // When a goal is set (`/goal`), the todos render nested
     // beneath a default-open goal accordion; otherwise the flat list sits at the
     // root.
     final body = goal == null
         ? listBody
         : _GoalAccordion(
             title: goal.title,
-            progress: plan == null ? null : '${plan.settled}/${plan.total}',
-            onCancelRun: plan != null && plan.isActive
-                ? () => _cancelRun(ref, plan.orchestration.id)
-                : null,
             onClear: () => _clearGoal(ref, l10n, goal),
             child: listBody,
           );
@@ -283,20 +268,6 @@ class _TodosSection extends ConsumerWidget {
       count: todos.isEmpty ? null : '${todos.length}',
       child: body,
     );
-  }
-
-  /// Stops the plan run this goal came from. Fire-and-forget with a toast on
-  /// failure: the row reflects the cancelled orchestration on the next tick.
-  Future<void> _cancelRun(WidgetRef ref, String orchestrationId) async {
-    final context = ref.context;
-    try {
-      await ref.read(planStudioRepositoryProvider).cancel(orchestrationId);
-    } on Object catch (e) {
-      if (context.mounted) {
-        CcToastScope.maybeOf(context)
-            ?.show('$e', variant: CcToastVariant.danger);
-      }
-    }
   }
 
   /// Clears the conversation's goal (reversible via ⌘Z — undo re-sets the same
@@ -323,26 +294,14 @@ class _TodosSection extends ConsumerWidget {
 
 /// A default-open accordion whose header is the conversation's `/goal` and
 /// whose body is the todos working toward it.
-///
-/// When the goal came from an approved plan that is still executing, the header
-/// also carries the run's progress and its stop button — the goal is the plan,
-/// so its row is where "how far along" and "stop" live.
 class _GoalAccordion extends StatefulWidget {
   const _GoalAccordion({
     required this.title,
     required this.onClear,
     required this.child,
-    this.progress,
-    this.onCancelRun,
   });
 
   final String title;
-
-  /// `settled/total` for the plan behind this goal, or null when there is none.
-  final String? progress;
-
-  /// Stops the plan run; null when nothing is running.
-  final VoidCallback? onCancelRun;
 
   final VoidCallback onClear;
   final Widget child;
@@ -395,34 +354,6 @@ class _GoalAccordionState extends State<_GoalAccordion> {
                       ),
                     ),
                   ),
-                  // Plan progress: how many of the approved steps have settled.
-                  if (widget.progress != null) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    SidebarSectionCountBadge(label: widget.progress!),
-                  ],
-                  if (widget.onCancelRun != null) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    CcTooltip(
-                      message: l10n.planCancel,
-                      child: CcHitTarget(
-                        child: CcTappable(
-                          onPressed: widget.onCancelRun,
-                          semanticLabel: l10n.planCancel,
-                          builder: (context, states) => SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: Icon(
-                              AppIcons.circleStop,
-                              size: 14,
-                              color: states.contains(WidgetState.hovered)
-                                  ? t.textPrimary
-                                  : t.textTertiary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                   CcTooltip(
                     message: l10n.goalClear,
                     child: CcHitTarget(
@@ -504,7 +435,7 @@ class _TodoRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              _TodoStatusGlyph(status: todo.status),
+              TodoStatusGlyph(status: todo.status),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -522,41 +453,6 @@ class _TodoRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// A status glyph for a todo item — distinct shape per state (never colour
-/// alone), with an accessible label.
-class _TodoStatusGlyph extends StatelessWidget {
-  const _TodoStatusGlyph({required this.status});
-
-  final TodoStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    final l10n = AppLocalizations.of(context);
-    final (icon, color, label) = switch (status) {
-      TodoStatus.completed => (
-        AppIcons.circleCheck,
-        t.fgSuccessPrimary,
-        l10n.todoStatusCompleted,
-      ),
-      TodoStatus.inProgress => (
-        AppIcons.loaderCircle,
-        t.fgBrandPrimary,
-        l10n.todoStatusInProgress,
-      ),
-      TodoStatus.pending => (
-        AppIcons.circle,
-        t.textQuaternary,
-        l10n.todoStatusPending,
-      ),
-    };
-    return Semantics(
-      label: label,
-      child: Icon(icon, size: 14, color: color),
     );
   }
 }

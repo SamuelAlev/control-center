@@ -24,7 +24,6 @@ AgentRunLog _run({
   int costMicros = 420000,
 }) => AgentRunLog(
   id: id,
-  agentId: 'agent-1',
   workspaceId: 'ws-1',
   conversationId: 'c-1',
   startedAt: _t0,
@@ -111,7 +110,6 @@ void main() {
                       workspaceId: 'ws-1',
                       spaceId: 'c-1',
                       runId: 'run-1',
-                      agentId: 'agent-1',
                       fallbackLabel: 'scout',
                     ),
               ),

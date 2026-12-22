@@ -60,7 +60,10 @@ void main() {
           triggers: const [
             StepTrigger(sourceStepIds: ['route'], routeKey: 'a'),
           ],
-          config: const PipelineNodeConfig(agentId: 'agent-1', prompt: 'do A'),
+          config: const PipelineNodeConfig(
+            agentRefs: ['agent_engineer'],
+            prompt: 'do A',
+          ),
         ),
         PipelineStepDefinition(
           id: 'fanout',

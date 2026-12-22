@@ -38,8 +38,14 @@ class PipelineRun {
     this.totalTokens = 0,
     this.dryRun = false,
     this.isProjection = false,
+    this.maxCostMicros,
     this.canRaiseCap,
-  }) : _state = state ?? {};
+  }) : _state = state ?? {} {
+    final cap = maxCostMicros;
+    if (cap != null && cap <= 0) {
+      throw ArgumentError.value(cap, 'maxCostMicros', 'must be positive');
+    }
+  }
 
   /// Unique run identifier (UUID v4).
   final String id;
@@ -176,7 +182,13 @@ class PipelineRun {
   /// an update cannot flip it.
   final bool isProjection;
 
-  /// Whether the viewer may raise the orchestration cap this run is held at
+  /// The run's cost cap in micro-dollars (`pipeline_runs.max_cost_micros`):
+  /// copied from its pipeline's `maxCostMicros` when the run starts, raised
+  /// only through `pipeline_run.raiseCap`, never removed. Null for no cap: a
+  /// run without one is never held at a cap.
+  final int? maxCostMicros;
+
+  /// Whether the viewer may raise the cost cap this run is held at
   /// (`can_raise_cap`), as the server computed it for that caller. Null when
   /// the run is not held, or the row did not come from the wire; never
   /// stored.
@@ -261,6 +273,7 @@ class PipelineRun {
       totalTokens: totalTokens ?? this.totalTokens,
       dryRun: dryRun,
       isProjection: isProjection,
+      maxCostMicros: maxCostMicros,
       canRaiseCap: canRaiseCap,
     );
   }

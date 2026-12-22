@@ -128,12 +128,8 @@ class _TerminalRow extends StatelessWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     // Prefer the shell's live title (OSC / foreground process); fall back to
-    // the bound agent id, then the generic section label.
-    final name = mirror.title.isNotEmpty
-        ? mirror.title
-        : (mirror.session.agentId.isEmpty
-              ? l10n.terminal
-              : mirror.session.agentId);
+    // the generic section label.
+    final name = mirror.title.isNotEmpty ? mirror.title : l10n.terminal;
     return HoverFocusReveal(
       builder: (context, revealed) => CcTappable(
         onPressed: onTap,

@@ -13,6 +13,7 @@ class RunActivityOpenerScope extends InheritedWidget {
     super.key,
     required this.workspaceId,
     required this.spaceId,
+    required this.conversationId,
     required this.openRun,
     required super.child,
   });
@@ -20,9 +21,14 @@ class RunActivityOpenerScope extends InheritedWidget {
   /// The workspace the surrounding transcript belongs to.
   final String workspaceId;
 
-  /// The conversation the surrounding transcript belongs to — scopes the
+  /// The space the surrounding transcript belongs to — scopes the
   /// tool-call → child-run lookup.
   final String spaceId;
+
+  /// The conversation the surrounding transcript belongs to, or null for the
+  /// space's standing conversation. A child it started is found by title
+  /// among its children.
+  final String? conversationId;
 
   /// Opens (or refocuses) the activity tab for `runId`.
   final void Function({required String runId, required String label}) openRun;
@@ -36,5 +42,6 @@ class RunActivityOpenerScope extends InheritedWidget {
   bool updateShouldNotify(RunActivityOpenerScope oldWidget) =>
       oldWidget.workspaceId != workspaceId ||
       oldWidget.spaceId != spaceId ||
+      oldWidget.conversationId != conversationId ||
       oldWidget.openRun != openRun;
 }

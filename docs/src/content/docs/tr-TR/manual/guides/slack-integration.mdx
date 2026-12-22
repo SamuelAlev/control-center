@@ -2,10 +2,10 @@
 title: Slack ve sohbet köprüleri
 description: Genel URL gerektirmeden Slack'i bağlayın, üye hesaplarını bağlayın, botu özelleştirin ve thread'lerden ajanları yönlendirin ya da bilet taslakları oluşturun.
 slug: tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Bir çalışma alanını **Slack**'e köprüleyin; takım arkadaşlarınız ajanlara `@` ile seslenebilsin, thread'lerdeki yanıtları takip edebilsin ve biletleri doğrudan Slack'ten taslak olarak oluşturabilsin. Köprü *dışarıya doğru* Socket Mode üzerinden bağlanır; bu nedenle sunucunuzun **genel bir URL'ye, tünele ya da açık bir porta** ihtiyacı yoktur.
+**Slack** ile bir çalışma alanı arasında köprü kurun; ekip arkadaşlarınız botu anarak bir ajanı çalıştırabilsin, thread'lerdeki yanıtları takip edebilsin ve biletleri doğrudan Slack'ten taslak olarak oluşturabilsin. Köprü Socket Mode üzerinden *dışarıya doğru* bağlanır; bu nedenle sunucunuzun **genel bir URL'ye, tünele ya da açık bir porta** ihtiyacı yoktur.
 
 Bunun için çalışma alanı `owner` veya `admin` rolü ile Slack uygulamaları yükleme izni gerekir.
 
@@ -69,7 +69,8 @@ Bu, **Ayarlar → Siz → Profil → Sohbetten bilet taslakları** altında bekl
 <summary>Sorun giderme</summary>
 
 - **`Connection error`:** `invalid_auth` ya da `token_revoked` değerini kontrol edin (token'ları yeniden yapıştırın) veya `missing_scope` hatasını giderin (kapsam ekleyin, Slack'te yeniden yükleyin, yeniden bağlanın).
-- **Bot anmaları yok sayıyor:** `/invite @bot` komutunu, hesabın bağlı olduğunu, rolün `member` veya daha yüksek olduğunu (`viewer` / `guest` değil) ve çalışma alanında en az bir ajan bulunduğunu doğrulayın.
+- **Bot anmaları yok sayıyor:** `/invite @bot` komutunu, hesabın bağlı olduğunu ve rolün `member` ya da daha yüksek olduğunu (`viewer` / `guest` değil) doğrulayın.
+- **Bot “Çalıştırma başlatılamadı” yanıtı veriyor:** konuşmanın çalıştırabileceği bir modeli yok. Mesajınız alanda tutulur; **Ayarlar → Çalışma alanı → Modeller** bölümünde bir varsayılan model belirleyin ya da konuşma için bir model seçin ve yeniden gönderin.
 - **Akış yerine tüm yanıtlar:** Slack'in akış API'si ücretli planda Agents & AI Apps gerektirir. 40.000 karakteri aşan iletiler 39.000 karakterde kesilir ve tam dökümün bağlantısı eklenir.
 
 </details>

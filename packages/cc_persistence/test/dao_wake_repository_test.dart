@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_detail.dart';
@@ -8,7 +9,7 @@ import 'package:cc_persistence/cc_persistence.dart';
 import 'package:drift/drift.dart' show Variable;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// [DaoWakeRepository] against in-memory databases: the dedup insert, the
@@ -33,7 +34,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1', 'agent-2'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
       await seedConversation(db, 'conv-2', spaceId: 'sp-1');
     }
@@ -48,7 +49,7 @@ void main() {
     String id, {
     String workspaceId = 'w-1',
     String conversationId = 'conv-1',
-    String agentId = 'agent-1',
+    RunRole runRole = RunRole.agent,
     WakeReason reason = WakeReason.goalContinuation,
     String? dedupKey,
     DateTime? notBefore,
@@ -65,7 +66,7 @@ void main() {
     workspaceId: workspaceId,
     spaceId: 'sp-1',
     conversationId: conversationId,
-    agentId: agentId,
+    runRole: runRole,
     reason: reason,
     payload: 'continue $id',
     detail: detail,
@@ -95,7 +96,7 @@ void main() {
         ),
         runOptions: WakeRunOptions(readOnly: true, costCapMicros: 50),
         requestedByUserId: 'user-1',
-        chain: const ['agent-2'],
+        chain: const ['scout'],
       );
       expect(await repo.insertIfAbsent(first), isTrue);
       expect(
@@ -202,17 +203,24 @@ void main() {
       expect(await repo.earliestPendingNotBefore('w-2'), isNull);
     });
 
-    test('listPendingFor narrows to the conversation and agent', () async {
+    test('listPendingFor narrows to the conversation and run role', () async {
       await repo.insertIfAbsent(wake('a'));
-      await repo.insertIfAbsent(wake('b', agentId: 'agent-2'));
+      await repo.insertIfAbsent(wake('b', runRole: RunRole.checker));
       await repo.insertIfAbsent(wake('c', conversationId: 'conv-2'));
       expect(
         (await repo.listPendingFor(
           'w-1',
           conversationId: 'conv-1',
-          agentId: 'agent-1',
         )).map((w) => w.id),
         ['a'],
+      );
+      expect(
+        (await repo.listPendingFor(
+          'w-1',
+          conversationId: 'conv-1',
+          role: RunRole.checker,
+        )).map((w) => w.id),
+        ['b'],
       );
     });
 
@@ -472,17 +480,13 @@ void main() {
         isEmpty,
       );
       expect(
-        await repo.expireWaiting(
-          'w-1',
-          now: bound,
-          reasons: {'agent_paused'},
-        ),
+        await repo.expireWaiting('w-1', now: bound, reasons: {'take_over'}),
         isEmpty,
       );
       final expired = await repo.expireWaiting(
         'w-1',
         now: bound,
-        reasons: {'budget_blocked', 'agent_paused'},
+        reasons: {'budget_blocked', 'take_over'},
       );
       expect([for (final w in expired) w.id], unorderedEquals(['p', 'c']));
       final p = (await repo.getById('w-1', 'p'))!;
@@ -490,10 +494,7 @@ void main() {
       expect(p.stateReason, 'budget_blocked');
       expect(p.settledAt, isNotNull);
       // A wake past its own expiry for another reason is not this one's.
-      expect(
-        (await repo.getById('w-1', 'other'))!.state,
-        WakeState.pending,
-      );
+      expect((await repo.getById('w-1', 'other'))!.state, WakeState.pending);
     });
 
     test('deleteSettledBefore keeps open and recent wakes', () async {
@@ -558,7 +559,9 @@ void main() {
       await repo.insertIfAbsent(
         wake('r1', detail: WakeDetail(ruleId: 'rule-1')),
       );
-      await repo.insertIfAbsent(wake('a1', detail: WakeDetail(askId: 'ask-1')));
+      await repo.insertIfAbsent(
+        wake('a1', detail: WakeDetail(agentMessageId: 'msg-1')),
+      );
       await repo.insertIfAbsent(wake('u1', requestedByUserId: 'user-1'));
       await repo.insertIfAbsent(
         wake('c2', conversationId: 'conv-2', requestedByUserId: 'user-1'),
@@ -577,7 +580,12 @@ void main() {
         hasLength(1),
       );
       expect(
-        await repo.cancelWhere('w-1', askId: 'ask-1', reason: 'x', now: t0),
+        await repo.cancelWhere(
+          'w-1',
+          agentMessageId: 'msg-1',
+          reason: 'x',
+          now: t0,
+        ),
         hasLength(1),
       );
       expect(

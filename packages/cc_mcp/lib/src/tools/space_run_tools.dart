@@ -2,31 +2,34 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show AppException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_run_settings.dart'
+    show splitModelRef;
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/ports/run_control_port.dart';
-import 'package:cc_domain/features/messaging/domain/ports/space_control_port.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/messaging/domain/services/peer_delegation_guards.dart';
-import 'package:cc_domain/features/messaging/domain/services/peer_message_limits.dart';
-import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_harness/tools.dart';
-import 'package:cc_infra/cc_infra.dart' show PeerAskRefusal, PeerAskService;
-import 'package:cc_mcp/src/mcp_scoped_tool.dart';
 import 'package:cc_mcp/src/tools/control_plane_tool.dart';
-import 'package:cc_mcp/src/tools/peer_delegation_gate.dart';
-import 'package:cc_mcp/src/tools/peer_tool_caller.dart';
+
+/// The `adapter/model` id of [run], or null when it recorded neither.
+String? _modelOf(AgentRunLog run) {
+  final adapter = run.adapter;
+  final model = run.modelId;
+  if (adapter == null || adapter.isEmpty || model == null || model.isEmpty) {
+    return null;
+  }
+  return '$adapter/$model';
+}
 
 Map<String, dynamic> _runJson(AgentRunLog run) => {
   'run_id': run.id,
-  'agent_id': run.agentId,
   'conversation_id': run.conversationId,
+  'run_role': run.runRole.wire,
   'space_id': run.spaceId,
+  'model': _modelOf(run),
+  'effort': run.effort,
   'status': run.status.name,
   'started_at': run.startedAt.toUtc().toIso8601String(),
-  'role': run.role.name,
   // Whether a person asked for this run; never who.
   'started_by_person': run.requestedByUserId != null,
 };
@@ -36,7 +39,8 @@ const Map<String, dynamic> _runIdProperty = {
   'description': 'The run, by id (see list_runs).',
 };
 
-/// Lists the runs in progress in a space.
+/// Lists the runs in progress in a space, optionally only those of one run
+/// role or one model.
 class ListRunsTool extends ControlPlaneTool {
   /// Creates a [ListRunsTool].
   ListRunsTool({required this._runs});
@@ -49,13 +53,14 @@ class ListRunsTool extends ControlPlaneTool {
   @override
   String get description =>
       'Lists the agent runs in progress in a space the person this run acts '
-      'for can read: which agent, in which conversation, since when. Use it '
-      'before stop_run, pause_run or resume_run.';
+      'for can read: which conversation, whether the run is its agent or '
+      'its checker, which model, since when. Filter with `run_role` or '
+      '`model`. Use it before stop_run, pause_run or resume_run.';
 
   @override
   String get resultNote =>
-      'JSON {runs: [{run_id, agent_id, conversation_id, space_id, status, '
-      'started_at, role, started_by_person}]}, newest first.';
+      'JSON {runs: [{run_id, conversation_id, run_role, space_id, model, '
+      'effort, status, started_at, started_by_person}]}, newest first.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -65,6 +70,18 @@ class ListRunsTool extends ControlPlaneTool {
       'space_id': {
         'type': 'string',
         'description': 'The space, by id (see list_spaces).',
+      },
+      'run_role': {
+        'type': 'string',
+        'enum': ['agent', 'checker'],
+        'description':
+            'Only runs in this role: `agent` (the conversation\'s own runs) '
+            'or `checker` (a goal\'s read-only review).',
+      },
+      'model': {
+        'type': 'string',
+        'description':
+            'Only runs on this model, as `adapter/model` (see list_models).',
       },
     },
     'required': ['workspace_id', 'space_id'],
@@ -80,6 +97,13 @@ class ListRunsTool extends ControlPlaneTool {
     if (spaceId == null) {
       return CallResult.error(McpTool.missingArgument('space_id'));
     }
+    final role = RunRole.tryParse(call.string('run_role'));
+    final model = call.string('model');
+    if (model != null && splitModelRef(model) == null) {
+      return CallResult.error(
+        'model must be `adapter/model`, as list_models prints it.',
+      );
+    }
     try {
       final runs = await _runs.activeRuns(
         workspaceId: call.workspaceId,
@@ -88,13 +112,24 @@ class ListRunsTool extends ControlPlaneTool {
       );
       return CallResult.success(
         jsonEncode({
-          'runs': [for (final run in runs) _runJson(run)],
+          'runs': [
+            for (final run in runs)
+              if ((role == null || run.runRole == role) &&
+                  (model == null || _modelOf(run) == model))
+                _runJson(run),
+          ],
         }),
       );
     } on AppException {
       return CallResult.error(ControlPlaneTool.unknown('space', spaceId));
     }
   }
+}
+
+/// ` on <adapter/model>` for [run], or nothing when it recorded no model.
+String _onModel(AgentRunLog run) {
+  final model = _modelOf(run);
+  return model == null ? '' : ' on $model';
 }
 
 /// What a run control tool does to a run.
@@ -139,7 +174,7 @@ abstract class _RunControlTool extends ControlPlaneTool {
         _RunControl.resume => 'Resume',
       };
       return ApprovalPayload(
-        title: '$verb a run of agent ${run.agentId}?',
+        title: '$verb the ${run.runRole.wire} run${_onModel(run)}?',
         detail: switch (_control) {
           _RunControl.stop =>
             'The run ends now and is recorded as interrupted. Work it has '
@@ -256,7 +291,7 @@ class PauseRunTool extends _RunControlTool {
   String get description =>
       "Pauses another agent's run at its next clean turn boundary, in a "
       'space the person this run acts for can read. It waits until '
-      'resume_run. Only runs of the built-in agent can pause; the result '
+      'resume_run. Only runs on the built-in harness can pause; the result '
       'says when a run cannot. The person is asked to approve.';
 
   @override
@@ -289,275 +324,4 @@ class ResumeRunTool extends _RunControlTool {
 
   @override
   String get resultNote => 'JSON {run_id, resumed: bool, note?}.';
-}
-
-/// Posts a message to an agent in a conversation of another space and wakes
-/// it there.
-///
-/// How an agent puts another agent to work somewhere else for its person: the
-/// person must be able to post in the space and the recipient must sit in
-/// it. The message is the calling agent's own (never shown as the person's),
-/// reaches the recipient inside the wake-data envelope, and starts a run
-/// nobody is accountable for, as every peer message does. It passes
-/// [PeerDelegationGate] (depth, cycle, autonomy ceiling, budget) and the
-/// per-pair rate limit before anything is posted.
-class MessageAgentInSpaceTool extends ControlPlaneTool {
-  /// Creates a [MessageAgentInSpaceTool]. [service], `peerAsks` and
-  /// `rateLimiter` are the instances every peer tool shares.
-  MessageAgentInSpaceTool({
-    required this._spaces,
-    required this._agents,
-    required this._messaging,
-    required this._rateLimiter,
-    required TicketWorkflowService service,
-    required this._peerAsks,
-  }) : _gate = PeerDelegationGate(service: service);
-
-  final SpaceControlPort _spaces;
-  final AgentRepository _agents;
-  final MessagingRepository _messaging;
-  final PairRateLimiter _rateLimiter;
-  final PeerDelegationGate _gate;
-  final PeerAskService _peerAsks;
-
-  @override
-  String get name => 'message_agent_in_space';
-
-  @override
-  Set<ActionClass> get actionClasses => const {
-    ActionClass.runStart,
-    ActionClass.processSpawn,
-  };
-
-  /// Not for scripts: it starts another agent run.
-  @override
-  bool get scriptCallable => false;
-
-  @override
-  String get description =>
-      'Posts a message from you to an agent in a conversation of a space '
-      'and wakes that agent there, so it works in that space with its '
-      'repositories and history. The person this run acts for must be able '
-      'to post in the space, and the agent must sit in it (update_space '
-      'seats one). The message is shown as yours, not as the person\'s, and '
-      'the run it starts acts for nobody: it cannot change Control Center '
-      'itself. Does not wait for a reply; read the conversation later with '
-      'get_messages. The person is asked to approve. For an agent you only '
-      'want an answer from, use ask_agent instead.';
-
-  @override
-  String get resultNote =>
-      'JSON {space_id, conversation_id, message_id, recipient_agent_id, '
-      'delivery_status: "woken" | "queued_behind_run" | "refused", '
-      'delivery_kind?}.';
-
-  @override
-  Map<String, dynamic> get inputSchema => {
-    'type': 'object',
-    'properties': {
-      'workspace_id': ControlPlaneTool.workspaceProperty,
-      'target_conversation_id': {
-        'type': 'string',
-        'description':
-            'The conversation to post in (see get_space, or '
-            'create_conversation for a new one).',
-      },
-      'to_agent_id': {
-        'type': 'string',
-        'description': 'The agent to wake; it must sit in that space.',
-      },
-      'message': {
-        'type': 'string',
-        'description':
-            'What you ask of it, complete on its own: it does not see this '
-            'conversation.',
-      },
-      'from_agent_id': {
-        'type': 'string',
-        'description': 'Set by Control Center to you (the sender).',
-      },
-    },
-    'required': [
-      'workspace_id',
-      'target_conversation_id',
-      'to_agent_id',
-      'message',
-    ],
-  };
-
-  @override
-  Future<ApprovalPayload?> describeForApproval(
-    Map<String, dynamic> arguments,
-    McpCallScope? scope,
-  ) async {
-    final conversationId = arguments['target_conversation_id'];
-    final workspaceId = arguments['workspace_id'];
-    final toAgentId = arguments['to_agent_id'];
-    final person = scope?.actingUserId;
-    if (conversationId is! String ||
-        workspaceId is! String ||
-        toAgentId is! String ||
-        person == null) {
-      return null;
-    }
-    try {
-      final conversation = await _spaces.readableConversation(
-        workspaceId: workspaceId,
-        userId: person,
-        conversationId: conversationId,
-      );
-      final space = await _spaces.readableSpace(
-        workspaceId: workspaceId,
-        userId: person,
-        spaceId: conversation.spaceId,
-      );
-      final agent = await _agents.getById(workspaceId, toAgentId);
-      return ApprovalPayload(
-        title: 'Start ${agent?.name ?? 'an agent'} working in "${space.name}"?',
-        detail:
-            'The agent wants to post a message in the conversation '
-            '"${conversation.title}" and wake ${agent?.name ?? toAgentId} '
-            'there. That starts a run, which spends.',
-      );
-    } on AppException {
-      return null;
-    }
-  }
-
-  @override
-  Future<CallResult> runFor(ControlPlaneCall call) async {
-    final conversationId = call.string('target_conversation_id');
-    final toAgentId = call.string('to_agent_id');
-    final message = call.arguments['message'];
-    if (conversationId == null) {
-      return CallResult.error(
-        McpTool.missingArgument('target_conversation_id'),
-      );
-    }
-    if (toAgentId == null) {
-      return CallResult.error(McpTool.missingArgument('to_agent_id'));
-    }
-    if (message is! String || message.trim().isEmpty) {
-      return CallResult.error(McpTool.missingArgument('message'));
-    }
-    final tooLong = peerMessageSizeRefusal(message, label: 'message');
-    if (tooLong != null) {
-      return CallResult.error(tooLong);
-    }
-    final fromAgentId = call.string('from_agent_id');
-    if (fromAgentId == null) {
-      return CallResult.error(
-        'message_agent_in_space is called by an agent run.',
-      );
-    }
-    final person = call.person!;
-    final ws = call.workspaceId;
-    final String spaceId;
-    try {
-      final conversation = await _spaces.readableConversation(
-        workspaceId: ws,
-        userId: person,
-        conversationId: conversationId,
-      );
-      if (conversation.isArchived) {
-        return CallResult.error(
-          'That conversation is archived. Reopen it with '
-          'update_conversation, or create a new one.',
-        );
-      }
-      spaceId = conversation.spaceId;
-    } on AppException {
-      return CallResult.error(
-        ControlPlaneTool.unknown('conversation', conversationId),
-      );
-    }
-    await _spaces.checkSpacePermission(
-      workspaceId: ws,
-      userId: person,
-      spaceId: spaceId,
-      permission: 'post',
-    );
-    final seated = (await _messaging.getParticipants(ws, spaceId)).any(
-      (p) =>
-          p.participantType == PrincipalType.agent &&
-          p.principalId == toAgentId,
-    );
-    final recipient = seated ? await _agents.getById(ws, toAgentId) : null;
-    if (recipient == null) {
-      return CallResult.error(
-        'Agent "$toAgentId" does not sit in that space. Seat it with '
-        'update_space (add_agent_ids) first.',
-      );
-    }
-    if (toAgentId == fromAgentId) {
-      return CallResult.error('You cannot wake yourself in another space.');
-    }
-    final caller = PeerCaller.of(
-      call.arguments,
-      McpCallContext(scope: call.scope),
-      agentKey: 'from_agent_id',
-    );
-    final readOnly = caller.readOnlyRefusal(_peerAsks);
-    if (readOnly != null) {
-      return peerRefusalResult(readOnly);
-    }
-    // Every guard before any side effect, as for send_to_agent.
-    final chain = await _peerAsks.chainOf(
-      ws,
-      fromAgentId,
-      runId: caller.runId,
-      conversationId: caller.conversationId,
-    );
-    final refusal = await _gate.refusal(
-      workspaceId: ws,
-      fromAgentId: fromAgentId,
-      recipientId: toAgentId,
-      chain: chain,
-      spaceId: spaceId,
-    );
-    if (refusal != null) {
-      return peerRefusalResult(refusal);
-    }
-    if (!_rateLimiter.tryAcquire(fromAgentId, toAgentId, DateTime.now())) {
-      return peerRefusalResult(
-        PeerAskRefusal(
-          PeerGateRefusals.rateLimited,
-          'Rate limited: too many messages from you to "${recipient.name}" '
-          'in a short window. Wait before sending again.',
-        ),
-      );
-    }
-    final messageId = await _messaging.sendMessage(
-      workspaceId: ws,
-      spaceId: spaceId,
-      conversationId: conversationId,
-      content: message,
-      senderId: fromAgentId,
-      senderType: 'agent',
-    );
-    final receipt = await _peerAsks.deliver(
-      workspaceId: ws,
-      spaceId: spaceId,
-      conversationId: conversationId,
-      recipientAgentId: toAgentId,
-      payload: message,
-      messageId: messageId,
-      chain: chain.extendedBy(fromAgentId),
-      senderAgentId: fromAgentId,
-      senderName: (await _agents.getById(ws, fromAgentId))?.name,
-      senderRunId: caller.runId,
-      senderConversationId: caller.conversationId,
-    );
-    final delivery = peerDeliveryStatus(receipt);
-    return CallResult.success(
-      jsonEncode({
-        'space_id': spaceId,
-        'conversation_id': conversationId,
-        'message_id': messageId,
-        'recipient_agent_id': toAgentId,
-        'delivery_status': delivery.status,
-        'delivery_kind': ?delivery.kind,
-      }),
-    );
-  }
 }

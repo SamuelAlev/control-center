@@ -2,7 +2,7 @@
 title: Mula pantas
 description: Siapkan Control Center dan hantar tugasan pertama anda kepada ejen AI dalam masa lima minit.
 slug: ms-MY/manual-pengguna/mula-pantas
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Minta jemputan atau pautan pasangan daripada mereka, klik **Tampal pautan pasang
    - **Anda:** pilih nama pengguna anda.
    - **Log masuk:** pilih **Gunakan aplikasi Control Center** (paling pantas), **Gunakan aplikasi saya sendiri** (**Cipta aplikasi GitHub saya** tersedia dalam satu langkah), atau **Gunakan pelayan Connect tersuai**.
    - **Sambung:** log masuk ke GitHub, atau tampal token GitLab atau Bitbucket.
-   - **Ruang kerja:** namakan ruang kerja pertama anda. Ia bermula dengan enam ejen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline terbina dalam.
+   - **Ruang kerja:** namakan ruang kerja pertama anda. Ia bermula dengan pipeline terbina dalam.
    - **Sandbox:** pilih keutamaan pengurungan kotak pasir anda.
-   - **Penyesuai:** pilih **Control Center (built-in)** dan log masuk ke penyedia model supaya senarai model diisi. Pilihan anda digunakan untuk semua enam ejen yang disemai.
    - **Suara (pilihan):** pasang model pertuturan pada peranti untuk diktasi, atau langkau buat masa ini.
 
 3. **Tambah repositori**
 
    Buka **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Semak imbas folder pada mesin pelayan, tandakan checkout Git yang `origin`-nya menunjuk ke GitHub, GitLab, atau Bitbucket, dan daftarkannya.
 
-4. **Semak model ejen anda**
+4. **Sambungkan penyedia model**
 
-   Buka **Tetapan → Ruang kerja → Ejen**, pilih `engineer`, dan sahkan **Penyesuai** dan **Model** telah diisi. (Ejen dalam ruang kerja tambahan yang anda cipta kemudian bermula kosong dan memerlukan kedua-duanya ditetapkan.)
+   Buka **Tetapan → Pelayan → Penyedia model** dan log masuk ke penyedia model. Claude Code juga dikira sebagai salah satu: sebaik sahaja Claude Code CLI dipasang pada mesin pelayan, modelnya disenaraikan, dan anda log masuk kepadanya di halaman yang sama (atau apabila larian pertamanya meminta anda berbuat demikian). Sehingga model boleh dijalankan dalam ruang kerja, komposer menyatakannya dan terus menghalang penghantaran; klik cip modelnya membuka halaman ini. Notis itu hilang dengan sendirinya sebaik sahaja model disenaraikan, atau klik **Semak semula**. Hanya pemilik pelayan boleh menyambung penyedia; orang lain diminta supaya pemilik melakukannya.
 
 5. **Hantar tugasan**
 
-   Dalam bar sisi, klik **+** di sebelah **Ruang**, namakan ruang itu, tambah `engineer` di bawah **Tambah ejen**, dan klik **Cipta**. Taip tugasan kecil untuk repo anda dan tekan Enter.
+   Dalam bar sisi, klik **+** di sebelah **Ruang**, namakan ruang itu, dan klik **Cipta**. Taip tugasan kecil untuk repo anda dan tekan Enter. Jika ruang kerja belum mempunyai model lalai, **Model dan usaha** dibuka sebaliknya: pilih model, tekan **Terapkan**, kemudian tekan Enter sekali lagi (draf anda kekal dalam komposer). Pilihan pertama itu menjadi model lalai ruang kerja, dan mesej ringkas menyatakan di mana hendak menukarnya (**Tetapan → Ruang kerja → Model**). Jika model sudah boleh dijalankan ketika anda mencipta ruang kerja (contohnya, Claude Code telah dipasang), ruang kerja bermula dengan model itu sebagai lalainya dan tugasan anda terus dihantar. Lihat [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/).
 
    Control Center memberi ruang itu salinan terasing repositori anda sendiri. Checkout tempatan anda tidak pernah disentuh.
 
 6. **Lihat ia berjalan**
 
-   Butang hantar bertukar menjadi butang henti semasa ejen menstrim penaakulan, panggilan alat dan suntingannya. Apabila ia selesai, buka **Tetapan → Ruang kerja → Ejen → `engineer` → Log** untuk melihat ringkasan larian, tempoh dan status.
+   Butang hantar bertukar menjadi butang henti semasa ejen menstrim penaakulan, panggilan alat dan suntingannya. Apabila ia selesai, buka **Kebolehcerapan → Larian** untuk melihat model, tempoh, status dan log larian itu.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Minta jemputan atau pautan pasangan daripada mereka, klik **Tampal pautan pasang
 
 - [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/): teliti ruang kerja dengan perlahan dan lihat cara pengasingan berfungsi
 - [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/): semak diff, komen sebaris, dan cantumkan
-- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/): benang, sebutan @, mod, dan percabangan
-- [Mod pelan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/): tukar permintaan besar kepada pelan yang diluluskan
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/): benang, memori ruang, mod, dan percabangan
+- [Rancang sebelum membina](/ms-MY/manual-pengguna/panduan-cara/ruang/#rancang-sebelum-membina): tukar permintaan besar kepada pelan yang diluluskan
 - [Apl telefon dan gandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/): pandu ejen dan lulus tindakan semasa bergerak

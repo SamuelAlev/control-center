@@ -24,8 +24,10 @@ void main() {
     test('start returns the dictation_id', () async {
       host.callResults['dictation.start'] = {'dictation_id': 'd-1'};
       final ctrl = RpcDictationControl(client);
-      expect(await ctrl.start(), 'd-1');
-      expect(host.lastCall('dictation.start')!.args, isEmpty);
+      expect(await ctrl.start(noiseSuppression: true), 'd-1');
+      expect(host.lastCall('dictation.start')!.args, {
+        'noise_suppression': true,
+      });
     });
 
     test('ingestAudio frames PCM as base64 with dictation_id and seq', () async {
@@ -60,17 +62,20 @@ void main() {
       expect(sub.args['dictation_id'], 'd-1');
     });
 
-    test('watchPartials marks the tentative reading of an open window', () async {
-      host.snapshotFor('dictation.watchPartials', {
-        'text': 'hel',
-        'is_interim': true,
-        'is_final': false,
-      });
-      final ctrl = RpcDictationControl(client);
-      final p = await ctrl.watchPartials('d-1').first;
-      expect(p.text, 'hel');
-      expect(p.isInterim, isTrue);
-    });
+    test(
+      'watchPartials marks the tentative reading of an open window',
+      () async {
+        host.snapshotFor('dictation.watchPartials', {
+          'text': 'hel',
+          'is_interim': true,
+          'is_final': false,
+        });
+        final ctrl = RpcDictationControl(client);
+        final p = await ctrl.watchPartials('d-1').first;
+        expect(p.text, 'hel');
+        expect(p.isInterim, isTrue);
+      },
+    );
 
     test(
       'watchPartials defaults text to empty and is_final to false',

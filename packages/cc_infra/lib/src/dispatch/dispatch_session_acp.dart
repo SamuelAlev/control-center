@@ -306,14 +306,13 @@ extension _AcpMethods on DispatchSession {
     final autonomy = await _resolveAutonomy();
     final guard = deps.actionGuard;
     final ws = workspaceId;
-    if (guard != null && ws != null && ws.isNotEmpty && classes.isNotEmpty) {
+    if (guard != null && ws.isNotEmpty && classes.isNotEmpty) {
       final verdict = await guard.check(
         workspaceId: ws,
         classes: classes,
         command: command,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
         mode: mode,
         actionSummary: 'acp $kind: $title',
         onBehalfOfUserId: requestedByUserId,
@@ -376,7 +375,6 @@ extension _AcpMethods on DispatchSession {
         command: command,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
         mode: mode,
         actionSummary: 'acp $kind: $title',
         onBehalfOfUserId: requestedByUserId,
@@ -397,7 +395,6 @@ extension _AcpMethods on DispatchSession {
         spaceId: spaceId,
         conversationId: conversationId,
         workspaceId: workspaceId,
-        agentId: agentId,
         actionSummary: 'acp $kind: $title',
         detail: detail,
         kind: cardKind,
@@ -485,14 +482,14 @@ extension _AcpMethods on DispatchSession {
   }
 
   /// The directories `fs/*` may touch, symlinks resolved: the cwd and the
-  /// shared worktrees (writable); reads also reach the agent's config and the
-  /// space's attachments, which are mounted read-only.
+  /// shared worktrees (writable); reads also reach the workspace skills the
+  /// overlay links and the space's attachments, which are mounted read-only.
   Future<List<String>> _acpRoots({required bool write}) async {
     final layout = _layout;
-    return [
+    return <String>[
       agentDirHostPath,
       ?layout.reposDir,
-      if (!write) ...[?agentConfigDir, ?layout.attachmentsDir],
+      if (!write) ...[?skillsDir, ?layout.attachmentsDir],
     ].where((r) => r.isNotEmpty).map(_resolveExistingAncestor).toList();
   }
 }

@@ -177,24 +177,170 @@ class ValidationException extends AppException {
   String toString() => message;
 }
 
-/// Thrown when an org-chart mutation would break the strict reporting tree —
-/// a reporting cycle, a manager in a different workspace, an unknown manager,
-/// or deleting a manager that still has reports (ON DELETE RESTRICT). Surfaced
-/// verbatim to agents via the MCP layer.
-class OrgChartException extends AppException {
-  /// Creates an [OrgChartException].
-  const OrgChartException(super.message, {super.code});
-
-  @override
-  String toString() => message;
-}
-
 /// Thrown when a board-approval decision is not legal from the approval's
 /// current state (e.g. approving an already-rejected approval, or resubmitting
 /// one that was never sent back for revision). Surfaced verbatim to agents.
 class InvalidApprovalTransitionException extends AppException {
   /// Creates an [InvalidApprovalTransitionException].
   const InvalidApprovalTransitionException(super.message, {super.code});
+
+  @override
+  String toString() => message;
+}
+
+/// Thrown when no run can start because neither the conversation nor its
+/// workspace names run settings (a lane, a model and an effort). The composer
+/// answers it by opening the model dialog instead of sending.
+class RunSettingsMissingException extends AppException {
+  /// Creates a [RunSettingsMissingException].
+  const RunSettingsMissingException()
+    : super(
+        'Pick a model for this conversation or set a workspace default model '
+        'before sending.',
+        code: kind,
+      );
+
+  /// The `data.kind` a client localizes.
+  static const String kind = 'run_settings_missing';
+
+  @override
+  String toString() => message;
+}
+
+/// Where the run settings of a [RunSettingsUnavailableException] came from.
+enum RunSettingsSource {
+  /// The conversation's own settings.
+  conversation('conversation'),
+
+  /// The workspace default (the conversation has none of its own).
+  workspaceDefault('workspace_default');
+
+  const RunSettingsSource(this.wire);
+
+  /// The `data.source` value on the wire.
+  final String wire;
+}
+
+/// Thrown when run settings are set ([source]: the conversation's own, or
+/// the workspace default it falls back to) but this server cannot run them
+/// now: their lane is not installed or not known here, or it no longer
+/// offers the model or the effort. Unlike [RunSettingsMissingException],
+/// picking the same settings again cannot help.
+class RunSettingsUnavailableException extends AppException {
+  /// Creates a [RunSettingsUnavailableException].
+  RunSettingsUnavailableException({
+    required this.adapterId,
+    required this.modelId,
+    required this.source,
+    this.effort,
+  }) : super(
+         '${switch (source) {
+           RunSettingsSource.conversation => "This conversation's model",
+           RunSettingsSource.workspaceDefault => 'The workspace default model',
+           null => "This run's model",
+         }} '
+         '($adapterId/$modelId${effort == null ? '' : ' at $effort effort'}) '
+         'cannot run on this server now: its lane is not installed here or '
+         'no longer offers it. Pick another model'
+         '${source == RunSettingsSource.workspaceDefault ? ' for this conversation, or change the workspace default' : ''}.',
+         code: kind,
+       );
+
+  /// The `data.kind` a client localizes (shared with a refusal of settings
+  /// a request sent, which carries no [source]).
+  static const String kind = 'run_settings_unavailable';
+
+  /// The lane the settings name.
+  final String adapterId;
+
+  /// The model the settings name.
+  final String modelId;
+
+  /// The effort the settings name, if any.
+  final String? effort;
+
+  /// Where the settings came from; null for settings that are neither the
+  /// conversation's own nor the workspace default (a pipeline step's agent,
+  /// a goal's checker).
+  final RunSettingsSource? source;
+
+  @override
+  String toString() => message;
+}
+
+/// Thrown when the agent bus refuses a spawn or a message: too deep, too
+/// many child conversations, a title taken or invalid, a text too long, a
+/// rate limit, a cycle of waiting agents or an unknown recipient. [code] is the refusal kind (`AgentBusRefusal`'s
+/// kinds); [message] reaches the calling agent verbatim.
+class AgentBusRefusedException extends AppException {
+  /// Creates a refusal with a readable [message] and its [kind].
+  const AgentBusRefusedException(super.message, {required String kind})
+    : super(code: kind);
+
+  @override
+  String toString() => message;
+}
+
+/// Thrown when "Start with AI" on a ticket is refused. [code] is the refusal
+/// kind (`TicketAiStart.alreadyStartedKind`, `closedKind` or `noSpaceKind`; a
+/// missing workspace default is a [RunSettingsMissingException] instead);
+/// [conversationId] is the conversation the ticket already has, for the
+/// already-started kind.
+class TicketAiStartRefusedException extends AppException {
+  /// Creates a refusal with a readable [message] and its [kind].
+  const TicketAiStartRefusedException(
+    super.message, {
+    required String kind,
+    this.conversationId,
+  }) : super(code: kind);
+
+  /// The conversation the ticket already has, when it was started before.
+  final String? conversationId;
+
+  @override
+  String toString() => message;
+}
+
+/// Thrown when a space memory's text was saved by someone else since the
+/// writer read it: the save named a revision that is no longer the stored
+/// one. [currentRevision] is the stored revision; read again and merge.
+class SpaceMemoryConflictException extends AppException {
+  /// Creates a conflict with the stored [currentRevision].
+  const SpaceMemoryConflictException({required this.currentRevision})
+    : super(
+        'The space memory changed since it was read. Read it again, merge '
+        'the change and save with the revision it shows now.',
+        code: kind,
+      );
+
+  /// The `data.kind` a client localizes.
+  static const String kind = 'space_memory_conflict';
+
+  /// The revision the memory is at now.
+  final int currentRevision;
+
+  @override
+  String toString() => message;
+}
+
+/// Thrown when a change of a space memory is over one of its limits. [code]
+/// is [tooLongKind] or [attachmentsFullKind].
+class SpaceMemoryRefusedException extends AppException {
+  /// Creates a refusal with a readable [message] and its [kind].
+  const SpaceMemoryRefusedException(super.message, {required String kind})
+    : super(code: kind);
+
+  /// The text would be longer than `SpaceMemoryLimits.maxContentChars`.
+  static const String tooLongKind = 'space_memory_too_long';
+
+  /// The memory already holds `SpaceMemoryLimits.maxAttachments`
+  /// attachments.
+  static const String attachmentsFullKind = 'space_memory_attachments_full';
+
+  /// A run that acts for no person (a schedule's, a webhook's) asked to
+  /// change a space memory: such a run reads its space's memory but never
+  /// changes it.
+  static const String requiresPersonKind = 'space_memory_requires_person';
 
   @override
   String toString() => message;
@@ -217,19 +363,20 @@ class DelegationRefusedException extends AppException {
   String toString() => message;
 }
 
-/// Thrown when a goal would become the second active goal of one agent in a
-/// workspace. One active goal per agent is enforced by a partial unique index
-/// on `agent_goal_runs`; the repository translates its violation into this,
-/// so callers refuse with the `goal_already_active` kind instead of reading a
-/// storage error.
+/// Thrown when a goal would become the second active goal of one
+/// conversation. One active goal per conversation is enforced by a partial
+/// unique index on `agent_goal_runs`; the repository translates its violation
+/// into this, so callers refuse with the `goal_already_active` kind instead of
+/// reading a storage error.
 class GoalAlreadyActiveException extends AppException {
-  /// Creates a [GoalAlreadyActiveException] for [agentId] in [workspaceId].
+  /// Creates a [GoalAlreadyActiveException] for [conversationId] in
+  /// [workspaceId].
   const GoalAlreadyActiveException({
     required this.workspaceId,
-    required this.agentId,
+    required this.conversationId,
   }) : super(
-         'This agent already has an active goal. Pause, complete or cancel '
-         'it first.',
+         'This conversation already has an active goal. Pause, complete or '
+         'cancel it first.',
          code: kind,
        );
 
@@ -239,16 +386,16 @@ class GoalAlreadyActiveException extends AppException {
   /// The workspace the goals are in.
   final String workspaceId;
 
-  /// The agent that already has an active goal.
-  final String agentId;
+  /// The conversation that already has an active goal.
+  final String conversationId;
 
   @override
   String toString() => message;
 }
 
 /// Thrown when `complete_goal` is called by anything but the goal's active
-/// segment: another agent, another conversation, or a run of the agent that
-/// is not the goal's `activeRunId` (or when the agent has no active goal).
+/// segment: another agent, another conversation, or a run that is not the
+/// goal's `activeRunId` (or when the conversation has no active goal).
 class GoalNotActiveSegmentException extends AppException {
   /// Creates a [GoalNotActiveSegmentException] with an agent-readable
   /// [message].
@@ -353,9 +500,6 @@ class ImprovementRefusedException extends AppException {
   /// A review of the conversation is already waiting to run.
   static const String reviewQueuedKind = 'improvement_review_queued';
 
-  /// The agent asked to review is not an agent of the workspace.
-  static const String agentNotFoundKind = 'improvement_agent_not_found';
-
   /// A workspace-scoped policy or a skill change needs a workspace admin.
   static const String adminRequiredKind = 'improvement_admin_required';
 
@@ -363,15 +507,14 @@ class ImprovementRefusedException extends AppException {
   String toString() => message;
 }
 
-/// A raise of an orchestration's cost cap (`orchestration.raiseCap`)
-/// refused. [code] is the `data.kind` clients
-/// localize; [currentMicros] is the cap as stored when the refusal was made
-/// (`data.max_cost_micros`), so a client that lost a race shows the fresh
-/// value.
-class OrchestrationCapRefusedException extends AppException {
+/// A raise of a pipeline run's cost cap (`pipeline_run.raiseCap`) refused.
+/// [code] is the `data.kind` clients localize; [currentMicros] is the cap as
+/// stored when the refusal was made (`data.max_cost_micros`), so a client
+/// that lost a race shows the fresh value.
+class PipelineCapRefusedException extends AppException {
   /// Creates a refusal with a readable [message], its [kind] and the stored
   /// cap.
-  const OrchestrationCapRefusedException(
+  const PipelineCapRefusedException(
     super.message, {
     required String kind,
     required this.currentMicros,
@@ -382,17 +525,89 @@ class OrchestrationCapRefusedException extends AppException {
 
   /// Only the run's requester (a workspace admin when the run has none)
   /// raises its cap.
-  static const String notYoursKind = 'orchestration_not_yours';
+  static const String notYoursKind = 'pipeline_run_not_yours';
 
   /// Not an integer above both the current cap and what was spent, above
-  /// the ceiling, a removal, or a raise of an orchestration with no cap.
-  static const String invalidKind = 'orchestration_cap_invalid';
+  /// the ceiling (`kPipelineCapMaxMicros`), a removal, or a raise of a run
+  /// with no cap.
+  static const String invalidKind = 'pipeline_cap_invalid';
 
   /// Another raise landed first; [currentMicros] is the cap it set.
-  static const String changedKind = 'orchestration_cap_changed';
+  static const String changedKind = 'pipeline_cap_changed';
 
   @override
   String toString() => message;
+}
+
+/// A child-conversation rule refused an action. [code] is the `data.kind`
+/// clients localize.
+class ChildConversationRefusedException extends AppException {
+  /// Creates a refusal with a readable [message] and its [kind].
+  const ChildConversationRefusedException(super.message, {required String kind})
+    : super(code: kind);
+
+  /// The action needs a child conversation and the target is a root
+  /// (`conversation.closeChild` on a root).
+  static const String notChildKind = 'conversation_not_child';
+
+  /// A child conversation's mode cannot change: it is always chat.
+  static const String childModeKind = 'conversation_child_mode';
+
+  /// A child conversation cannot be the target of a chat bridge, a
+  /// schedule, a wake rule, a goal or a ticket start.
+  static const String childTargetKind = 'conversation_child_target';
+
+  /// A child conversation is archived, unarchived and deleted only with its
+  /// tree, from its root.
+  static const String childArchiveKind = 'conversation_child_archive';
+
+  /// A child conversation is not forked: a fork is a root, which would
+  /// carry a read-only reviewer's work into a writable conversation.
+  static const String childForkKind = 'conversation_child_fork';
+
+  @override
+  String toString() => message;
+}
+
+/// A run of an archived conversation (a root or a child of an archived
+/// tree) was asked for: a person's message, a retry, a plan's approval or
+/// any other start. A person unarchives the root first. [code] is
+/// [kind], the `data.kind` clients localize (the same word a skipped wake
+/// carries, `WakeStateReasons.conversationArchived`).
+class ConversationArchivedException extends AppException {
+  /// Creates the refusal.
+  const ConversationArchivedException()
+    : super(
+        'This conversation is archived. Unarchive it to start its agent '
+        'again.',
+        code: kind,
+      );
+
+  const ConversationArchivedException._(super.message, {required String code})
+    : super(code: code);
+
+  /// The refusal kind.
+  static const String kind = 'conversation_archived';
+
+  @override
+  String toString() => message;
+}
+
+/// The space is archived: nothing starts in it and no conversation is
+/// opened in it (a new one, a thread, a fork, a reopened tree, a run of a
+/// conversation in it) until a person restores the space. A
+/// [ConversationArchivedException] (everything in an archived space is),
+/// with its own [kind] for clients to localize.
+class SpaceArchivedException extends ConversationArchivedException {
+  /// Creates the refusal.
+  const SpaceArchivedException()
+    : super._(
+        'This space is archived. Restore it to start its agents again.',
+        code: kind,
+      );
+
+  /// The refusal kind.
+  static const String kind = 'space_archived';
 }
 
 /// Thrown when an agent's `complete_ticket` output does not satisfy the

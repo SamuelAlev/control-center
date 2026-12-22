@@ -1,37 +1,58 @@
 ---
-title: Configurarea agenților și ciclul de viață al tichetelor
-description: Câmpurile entității de agent, enumerările, setările din .agents/harness.json, hook-urile de shell, stările live și tranzițiile de stare ale tichetelor, împreună cu câmpurile lor.
+title: Setări de rulare, conversații copil și ciclul de viață al tichetelor
+description: Setări de rulare, câmpurile și limitele conversațiilor copil, setările din .agents/harness.json, hook-urile de shell și tranzițiile de stare ale tichetelor, împreună cu câmpurile lor.
 slug: ro-RO/manual/referinta/configurarea-agentilor
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## Câmpurile entității de agent
+## Setări de rulare
+
+Adaptorul, modelul și efortul unei rulări (`RunSettings`):
 
 | Câmp | Tip | Observații |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID unic și spațiul de lucru proprietar (obligatoriu) |
-| `name`, `title` | `String` | ID scurt de `@`-mențiune și titlul rolului (obligatoriu, nevid) |
-| `agentMdPath` | `String` | Calea către fișierul `.md` cu definiția agentului |
-| `reportsTo` | `String?` | ID-ul agentului părinte |
-| `skills` | `AgentSkills` | Set imuabil de ID-uri de abilități, fără distincție între majuscule și minuscule |
-| `persona`, `systemPrompt` | `String?` | Persona de comportament și **Instrucțiunile agentului** adăugate |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (implicit dacă este null) sau `claude-code`; ID-ul modelului |
-| `effort` | `String?` | ID-ul nivelului de raționament (din `thinkingLevels` ale modelului) |
-| `contextSize` | `int?` | Numărul maxim de token-uri de context (limitează cel built-in; se măsoară pentru Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (implicit) sau `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (implicit), `paused` (oprire de buget; așteaptă ≤7 zile), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Plafon lunar în microdolari (`0` = nelimitat) sau politică partajată |
-| `silenceTimeoutMinutes` | `int?` | Suprascriere (`1–240`) |
-| `maxConcurrentTasks` | `int` | Implicit `1` (capacitate de prezență) |
-| `strictMode` | `bool` | Salvat ca **Verificare strictă a identității**; neutilizat în timpul rulării |
-| `createdAt` | `DateTime` | Momentul creării |
+| `adapterId` | `String` | Adaptorul: `cc-harness` (Control Center, built-in) sau `claude-code` |
+| `modelId` | `String` | Un model pe care adaptorul îl listează pentru spațiul de lucru (`list_models`, `runModels.list`); se scrie `adapter/model` |
+| `effort` | `String?` | Unul dintre nivelurile de efort ale modelului; niciunul pentru un model fără niveluri |
 
-**`AgentLiveState` derivat (ordinea de sortare):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, doar per rulare) → `succeeded` (4, doar per rulare) → `idle` (5) → `neverRun` (6).
+**De unde provin:**
+
+| Rulare | Setări |
+| --- | --- |
+| Agentul unei conversații | Ale conversației, altfel `default_run_settings` al spațiului de lucru |
+| Agentul unei conversații copil | Ale sale: cele numite în `spawn_agent`, altfel ale părintelui, scrise pe conversația copil la pornire |
+| Verificatorul (`run_role = checker`) | Al obiectivului, altfel al spațiului, altfel al conversației |
+| Pas de pipeline | Agentul inline al pasului, altfel primul nod Agent legat care le setează, altfel implicitul spațiului de lucru |
+| Sarcini scurte (titluri, `/btw`, `/handoff`, interviul `/goal`) | `small_task_run_settings`, altfel un model rapid al furnizorului implicit, altfel implicitul; dezactivat dacă nu există niciunul |
+
+O rulare fără setări este refuzată cu `run_settings_missing`; un adaptor, model sau efort necunoscut este refuzat, niciodată înlocuit. `conversation.setRunSettings` cere drept de scriere în spațiu și se aplică de la următoarea rulare. Schimbarea adaptorului pornește o sesiune nativă nouă.
+
+## Conversații copil
+
+O conversație copil este un rând din `conversations`, cu un părinte. Aceste câmpuri se setează doar pentru o conversație copil:
+
+| Câmp | Tip | Observații |
+| --- | --- | --- |
+| `parentConversationId` | `String` | Conversația al cărei agent a pornit-o, în același spațiu |
+| `spawnDepth` | `int` | 1 pentru copilul unei conversații rădăcină, 2 pentru copilul unei conversații copil |
+| `title` | `String` | Scopul ei, între 1 și 80 de caractere, unic printre copiii aceluiași părinte (o conversație copil închisă își păstrează titlul) |
+| `task` | `String` | Instrucțiunile ei, fixate în partea de sus a filei |
+| `runSettings` | `RunSettings` | Adaptorul, modelul și efortul folosite de rulările sale |
+| `skills` | `List<String>?` | Referințe la abilități (`slug` sau `repo:<repoId>:<slug>`); null oferă toate abilitățile pe care le are părintele |
+| `readOnly` | `bool` | Profilul de rulare doar citire; moștenit de la o rulare părinte doar citire |
+| `subAgentState` | enum | `running`, `queued` (așteaptă un loc liber de rulare), `idle` (poate fi trezită), `stopped` (închisă; scrierea în ea o redeschide) |
+
+O conversație copil este mereu în modul Agent (`chat`). Rulările ei acționează în numele persoanei pentru care a acționat rularea părintelui; o rulare pe care o persoană o pornește scriind în conversația copil acționează în numele acelei persoane.
+
+**Limite:** adâncime 2 (rădăcina are 0), 8 copii neoprite per arbore, 4 în rulare per părinte (restul așteaptă la coadă), mesaje de până la 16.384 de caractere, 10 mesaje pe minut între o pereche de conversații, 100 de mesaje într-un arbore între mesajele unei persoane (`agent_turn_ceiling`).
+
+**Tipuri de refuz:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` și `budget_blocked` (o pornire cât timp [bugetul spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#setează-un-buget-lunar-al-spațiului-de-lucru) ține rulările pe loc). Ce nu poate face o persoană cu un copil: `conversation_child_mode` (să-i schimbe modul), `conversation_child_archive` (să o arhiveze singură; să o închidă sau să arhiveze rădăcina ei), `conversation_child_fork` (s-o bifurce), `conversation_child_target` (un obiectiv, un program, o regulă de trezire, o pornire de tichet, o punte de chat sau un fir pe ea) și `conversation_not_child` (o acțiune de copil pe o rădăcină). `/plan` într-un copil este refuzat ca schimbare de mod. Titlul unui copil are între 1 și 80 de caractere, este unic printre frați ignorând majusculele și nu poate fi niciunul dintre `parent`, `all` și `you`.
+
+**Mesaje** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at`. Un mesaj se înregistrează înainte de livrare; o notă `progress` nu pornește niciodată o rulare.
 
 ## `.agents/harness.json` (harness-ul integrat)
 
-Se încarcă mai întâi din directorul de lucru al rulării, apoi din `agents/<slug>/` (toate cheile sunt opționale; `hooks` din acest fișier este ignorat):
+Se încarcă din directorul de lucru al rulării (toate cheile sunt opționale; `hooks` din acest fișier este ignorat):
 
 | Cheie | Implicit | Efect |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ Se încarcă mai întâi din directorul de lucru al rulării, apoi din `agents/<
 
 ## Hook-uri de shell (doar pentru proprietarul serverului)
 
-Se plasează manual la `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (scripturi executabile cu shebang, timeout de 30 s, în sandbox fără acreditări):
+Se plasează manual la `<data dir>/_agent_hooks/<workspace id>/hooks.json`; se aplică fiecărei rulări din spațiul de lucru (scripturi executabile cu shebang, timeout de 30 s, în sandbox fără nicio acreditare):
 
 | Cheie | Când | Comportament la codul de ieșire |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ Stocate în camelCase (null se interpretează ca `open`): `backlog`, `open` (`to
 - **Prioritate (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **Furnizori:** `local` (implicit), `linear` (oglindă de la distanță); `jira` și `clickup` apar ca fiind în curând disponibile. Sincronizarea cu GitHub Issues stochează ca `provider: local` + `originKind: externalSync`.
 - **Origine:** `manual` (implicit), `externalSync` (extragere de la furnizor). Declarate, dar neutilizate: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Responsabil:** o persoană (`assignedUserId`). **Pornește cu IA** (`tickets.startWithAi`, sau `start_ticket_with_ai` dintr-o rulare) deschide o conversație în spațiul tichetului, pe modelul implicit al spațiului de lucru, și o salvează ca `conversationId`; refuzurile sunt `ticket_already_started`, `ticket_closed`, `ticket_space_missing` și `run_settings_missing`.
 - **Relații:** muchiile stocate `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) derivă `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **Punctul unic de mutație:** `TicketWorkflowService` verifică apartenența la spațiul de lucru (`WorkspaceMismatchException`), folosește reîncercări optimiste pe `version` și impune tranzițiile, dacă nu sunt forțate.
-- **Câmpuri oglindă vs. câmpuri suprapuse:** oglindă (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs. suprapuse (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **Câmpuri oglindă vs. câmpuri suprapuse:** oglindă (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs. suprapuse (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`).
 
 ## Vezi și
 
-- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Alege un model și efort](/ro-RO/manual/ghiduri-practice/alege-model-si-efort/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 - [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
 - [Pași de pipeline și evenimente de domeniu](/ro-RO/manual/referinta/pasi-pipeline/)

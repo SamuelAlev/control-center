@@ -8,7 +8,6 @@ import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/environments/domain/ports/worktree_task_port.dart';
 import 'package:cc_domain/features/environments/domain/repositories/environment_repositories.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_component.dart';
@@ -337,7 +336,7 @@ class RigEnvironmentHostWindows implements EnvironmentHostWindows {
     final rig = await _rigs.openHostWindowRig(
       workspaceId: workspaceId,
       pids: pids.toSet(),
-      openedBy: const AgentPrincipal('environment-service'),
+      openedBy: RigEnvironmentHost.environmentServicePrincipal,
       conversationId: spaceId,
       slotId: componentId,
       inputMode: inputMode == EnvironmentAppInputMode.foreground

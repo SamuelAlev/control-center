@@ -10,6 +10,7 @@ import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update.dart';
 import 'package:cc_domain/core/domain/value_objects/usage_scope.dart';
@@ -17,6 +18,7 @@ import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
@@ -35,8 +37,8 @@ class _StreamContext {
     required this.eventBus,
     required this.workspaceId,
     required this.spaceId,
-    required this.agentId,
-    required this.agentName,
+    required this.runRole,
+    required this.modelLabel,
     required this.messageId,
     required this.dispatchResult,
     this.conversationId,
@@ -44,7 +46,6 @@ class _StreamContext {
     this.snapshotStartFuture,
     this.spaceMeta,
     this.requestedByUserId,
-    this.onTurnCompleted,
   });
 
   final AgentDispatchService agentDispatchService;
@@ -57,8 +58,12 @@ class _StreamContext {
   /// database every transcript write lands in.
   final String workspaceId;
   final String spaceId;
-  final String agentId;
-  final String agentName;
+  /// What the run of this turn does in its conversation.
+  final RunRole runRole;
+
+  /// The model's display name, written on the turn as
+  /// [agentModelLabelKey].
+  final String modelLabel;
   final String messageId;
 
   /// Conversation the turn is posted into — carried onto its
@@ -87,13 +92,6 @@ class _StreamContext {
   /// finished turn's notification stays silent for agent-only and hidden spaces
   /// without an extra read on the finalization path. Null when unresolved.
   final Future<({SpaceKind? kind, bool isHidden})?>? spaceMeta;
-
-  /// Called once with the final text when a turn finishes CLEANLY with real
-  /// content — the seam the owning service reacts to (waking the teammates the
-  /// turn `@mentioned`). A callback rather than a direct call because the
-  /// reaction needs the space roster and the dispatch chain, which live a layer
-  /// up; injecting the service here would be a cycle.
-  final Future<void> Function(String content)? onTurnCompleted;
 
   /// Captured pre-turn git ref, resolved once [snapshotStartFuture] completes.
   String? snapshotStart;
@@ -209,13 +207,12 @@ class AgentStreamProcessor {
     required AgentDispatchResult dispatchResult,
     required String workspaceId,
     required String spaceId,
-    required String agentId,
-    required String agentName,
+    required RunRole runRole,
+    required String modelLabel,
     required String messageId,
     String? conversationId,
     String? workingDirectory,
     String? requestedByUserId,
-    Future<void> Function(String content)? onTurnCompleted,
   }) {
     // Capture the pre-turn working-tree snapshot now (best-effort) so a later
     // revert can roll the filesystem back to this point.
@@ -232,8 +229,8 @@ class AgentStreamProcessor {
       eventBus: _eventBus,
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
-      agentName: agentName,
+      runRole: runRole,
+      modelLabel: modelLabel,
       messageId: messageId,
       conversationId: conversationId,
       dispatchResult: dispatchResult,
@@ -241,7 +238,6 @@ class AgentStreamProcessor {
       snapshotStartFuture: snapshotStartFuture,
       spaceMeta: _spaceMetaOf(workspaceId, spaceId),
       requestedByUserId: requestedByUserId,
-      onTurnCompleted: onTurnCompleted,
     );
     ctx.folder = TranscriptFolder(
       contentExtractor: _contentExtractor,
@@ -535,7 +531,7 @@ class AgentStreamProcessor {
       );
     }
 
-    await _runContextMaintenance(ctx, ctx.dispatchResult.agent?.contextSize);
+    await _runContextMaintenance(ctx);
     // Only real answer text is embedded — error prose is not knowledge.
     _embedAssistantResponse(ctx, content);
     // Fall back to the failure text so the notification says what went wrong
@@ -552,41 +548,6 @@ class AgentStreamProcessor {
           (ctx.doneEndReason ?? RunEndReason.completed) ==
               RunEndReason.completed,
     );
-    _notifyTurnCompleted(
-      ctx,
-      outcome: outcome,
-      failure: failure,
-      content: content,
-    );
-  }
-
-  /// Hands a cleanly-finished turn's text to the owner (see
-  /// [_StreamContext.onTurnCompleted]).
-  ///
-  /// Only a turn that ran to completion qualifies: a failed or interrupted one
-  /// stopped mid-thought, and acting on half a sentence — waking whoever it had
-  /// named so far — is worse than doing nothing. Fire-and-forget and fully
-  /// swallowed, because this runs after the turn is already persisted and
-  /// completed: a reaction that threw here would surface as an unhandled async
-  /// error against a turn that actually succeeded.
-  void _notifyTurnCompleted(
-    _StreamContext ctx, {
-    required TurnOutcome outcome,
-    required String? failure,
-    required String content,
-  }) {
-    final onCompleted = ctx.onTurnCompleted;
-    if (onCompleted == null ||
-        failure != null ||
-        outcome != TurnOutcome.completed ||
-        content.trim().isEmpty) {
-      return;
-    }
-    try {
-      unawaited(onCompleted(content).catchError((Object _) {}));
-    } catch (_) {
-      // A synchronous throw from the callback is swallowed for the same reason.
-    }
   }
 
   /// Awaits the in-flight pre-turn snapshot and captures the post-turn one, so
@@ -692,7 +653,7 @@ class AgentStreamProcessor {
     final usefulWorkMs = ctx.latency.timeToFirstUsefulWorkMs;
     final ttfbMs = ctx.latency.transportTtfbMs;
     return {
-      'agentName': ctx.agentName,
+      agentModelLabelKey: ctx.modelLabel,
       'streamComplete': true,
       'outcome': turnOutcomeToString(outcome),
       // Thin clients receive list rows without segments; this keeps their
@@ -748,7 +709,7 @@ class AgentStreamProcessor {
     final textChanged = text != ctx.flushedText;
     ctx.flushedText = text;
     final metadata = <String, dynamic>{
-      'agentName': ctx.agentName,
+      agentModelLabelKey: ctx.modelLabel,
       'streamComplete': false,
       'transcriptChars': ctx.folder.transcriptChars,
       'context': ?_contextMetadata(ctx),
@@ -847,15 +808,15 @@ class AgentStreamProcessor {
 
   /// Runs the anchored-compaction + tool-pruning maintenance pass after a turn
   /// finishes, against the window the turn's runner reported (the real one,
-  /// e.g. a Claude Code `[1m]` variant) or else the agent's configured
-  /// [contextSize] in tokens. No-op when no compaction service is wired or
-  /// neither is known.
-  Future<void> _runContextMaintenance(
-    _StreamContext ctx,
-    int? contextSize,
-  ) async {
+  /// e.g. a Claude Code `[1m]` variant). No-op when no compaction service is
+  /// wired, the window is not known, or the turn is a checker's (the
+  /// conversation's context is its agent's).
+  Future<void> _runContextMaintenance(_StreamContext ctx) async {
     final service = _compactionService;
-    final windowTokens = ctx.contextReading?.windowTokens ?? contextSize;
+    final windowTokens = ctx.contextReading?.windowTokens;
+    if (ctx.runRole != RunRole.agent) {
+      return;
+    }
     if (service == null || windowTokens == null) {
       return;
     }
@@ -864,7 +825,7 @@ class AgentStreamProcessor {
         workspaceId: ctx.workspaceId,
         spaceId: ctx.spaceId,
         contextWindowTokens: windowTokens,
-        self: (id: ctx.agentId, name: ctx.agentName),
+        agentName: ctx.modelLabel,
       );
     } catch (_) {
       // Compaction is best-effort maintenance; never fail the turn over it.
@@ -938,13 +899,12 @@ class AgentStreamProcessor {
       MessageReceived(
         spaceId: ctx.spaceId,
         messageId: ctx.messageId,
-        senderName: ctx.agentName,
+        senderName: ctx.modelLabel,
         contentPreview: preview,
         isAgentMessage: true,
-        // The sending agent owns the notification's workspace; agents always
-        // belong to exactly one workspace, so this scopes agent-message
-        // activity to the right workspace's dashboard feed.
-        workspaceId: ctx.dispatchResult.agent?.workspaceId,
+        // The run's workspace scopes agent-message activity to the right
+        // workspace's dashboard feed.
+        workspaceId: ctx.workspaceId,
         requestedByUserId: ctx.requestedByUserId,
         conversationId: ctx.conversationId,
         inAgentOnlySpace:

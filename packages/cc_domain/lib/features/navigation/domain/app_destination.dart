@@ -15,7 +15,7 @@ class AppDestination {
     this.onlyAPerson,
   });
 
-  /// The stable id an agent names (`space`, `settings.agents`).
+  /// The stable id an agent names (`space`, `settings.models`).
   final String id;
 
   /// The path below `/workspaces/<workspace id>`, with `{name}` for each
@@ -180,11 +180,6 @@ const List<AppDestination> kAppDestinations = [
     summary: 'Runs, cost and activity.',
   ),
   AppDestination(
-    id: 'plans',
-    template: '/plans',
-    summary: 'Plans and playbooks.',
-  ),
-  AppDestination(
     id: 'meetings',
     template: '/meetings',
     summary: 'Recorded meetings.',
@@ -195,9 +190,11 @@ const List<AppDestination> kAppDestinations = [
     summary: 'The calendar.',
   ),
   AppDestination(
-    id: 'settings.agents',
-    template: '/settings/workspace/agents',
-    summary: 'The agents of the workspace: model, instructions, tools.',
+    id: 'settings.models',
+    template: '/settings/workspace/models',
+    summary:
+        'The default model and effort for new conversations, and the model '
+        'for small tasks.',
   ),
   AppDestination(
     id: 'settings.repositories',
@@ -214,7 +211,7 @@ const List<AppDestination> kAppDestinations = [
   AppDestination(
     id: 'settings.skills',
     template: '/settings/workspace/skills',
-    summary: 'Skills the agents can load.',
+    summary: 'Skills a conversation can load.',
   ),
   AppDestination(
     id: 'settings.permissions',

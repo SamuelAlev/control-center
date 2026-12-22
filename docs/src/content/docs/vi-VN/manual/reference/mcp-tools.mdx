@@ -2,18 +2,18 @@
 title: Công cụ MCP và công cụ agent tích hợp
 description: Danh mục đầy đủ các công cụ MCP do cc_server đăng ký, công cụ harness tích hợp sẵn, danh sách cho phép theo chế độ và giới hạn của code mode.
 slug: vi-VN/so-tay/tham-chieu/cong-cu-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` cung cấp một registry MCP (JSON-RPC 2.0, `2024-11-05`) tại `POST /mcp` và `GET /sse` trên cổng `9030` (**184 công cụ** trên máy chủ đầy đủ có đồ thị mã và trình chạy code mode). Các máy chủ MCP bên ngoài chỉ xuất hiện trong các lớp riêng của chúng (`mcp__<name>__<tool>`) đối với lần chạy agent, không bao giờ đối với token MCP bên ngoài hay thiết bị đã ghép cặp.
+`cc_server` cung cấp một registry MCP (JSON-RPC 2.0, `2024-11-05`) tại `POST /mcp` và `GET /sse` trên cổng `9030` (**179 công cụ** trên máy chủ đầy đủ có đồ thị mã và trình chạy code mode; `repl` chỉ được liệt kê cho lần chạy agent, nên một client MCP bên ngoài thấy 178). Các máy chủ MCP bên ngoài chỉ xuất hiện trong các lớp riêng của chúng (`mcp__<name>__<tool>`) đối với lần chạy agent (không bao giờ đối với token MCP bên ngoài hay thiết bị đã ghép cặp).
 
 Mọi công cụ thuộc không gian làm việc đều yêu cầu **`workspace_id`** (ngoại lệ toàn cục: `list_workspaces` và các công cụ newsfeed; không bắt buộc với `search_tool_bm25` / `list_my_tools`).
 
 ## Công cụ trực tiếp, chỉ script và dùng lần đầu
 
 Khi code mode (`repl`) khả dụng:
-- **Trực tiếp (luôn được gửi):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, cùng các công cụ tích hợp sẵn `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, và các động từ chế độ đang hoạt động (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Không thể gọi từ script (được nạp khi dùng lần đầu):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, cùng `create_ticket` *với* `assignee`, và các công cụ tích hợp sẵn `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Trực tiếp (luôn được gửi):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, cùng `spawn_agent`, các công cụ tích hợp sẵn `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, và các động từ chế độ đang hoạt động (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; trong chế độ Orchestrate cũng có `agent_wait`).
+- **Không thể gọi từ script (được nạp khi dùng lần đầu):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, cùng `create_ticket` *với* `assignee`, và các công cụ tích hợp sẵn `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Chỉ script:** mọi công cụ khác (kể cả các máy chủ MCP được kết nối). Nếu script không chạy được, chúng sẽ được nạp khi dùng lần đầu.
 
 ## Danh mục công cụ MCP
@@ -25,24 +25,35 @@ Khi code mode (`repl`) khả dụng:
 | `search_tool_bm25` / `list_my_tools` | Tìm theo từ khóa hoặc liệt kê các công cụ gọi được trong chế độ hiện tại |
 | `repl` | Chạy JavaScript gọi `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Liệt kê các không gian làm việc (toàn cục; không cần `workspace_id`) |
-| `list_agents` | Liệt kê các agent đã đăng ký trong một không gian làm việc |
+| `list_models` | Các mô hình mà lần chạy của không gian làm việc có thể dùng, dưới dạng `adapter/model` kèm các mức suy luận |
 | `list_repos` | Liệt kê các kho mã đã đăng ký (đường dẫn worktree đối với agent gọi) |
 | `render_media` | Kết xuất một ảnh, tối đa 4 khung hình video hoặc hoạt ảnh, hoặc tối đa 4 trang PDF thành ảnh |
 
-### Nhắn tin ngang hàng, ủy thác, lượt đánh thức và mục tiêu
+### Hội thoại con, lượt đánh thức và mục tiêu
 
-*(Giới hạn độ sâu 3, kiểm tra vòng lặp, giới hạn 10 lần mỗi phút cho mỗi cặp, giới hạn tự chủ và ngân sách.)*
+Các công cụ hội thoại con chỉ tác động lên cuộc hội thoại của chính người gọi, các hội thoại con của nó và cha của nó, và không nhận mã cuộc hội thoại. Hội thoại con được tham chiếu bằng tiêu đề. *(Độ sâu 2, tối đa 8 hội thoại con chưa dừng trên mỗi cây, 4 đang chạy trên mỗi cha, tin nhắn 16,384 ký tự, 10 tin nhắn mỗi phút cho mỗi cặp.)*
 
 | Công cụ | Mục đích |
 | --- | --- |
-| `send_to_agent` | Tin nhắn một chiều (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Hỏi một agent ngang hàng (`mode: wait` mặc định 600 giây, tối đa 1.800 giây, hoặc `background`) |
-| `delegate_task` | Ủy thác một nhiệm vụ cho agent khác dưới dạng phiếu con được theo dõi |
-| `consult_agent` | Thêm chuyên gia khớp nhất theo kỹ năng và điều phối theo bản brief |
-| `agent_activity` | Đọc trạng thái, công cụ và tin nhắn của một agent khác mà không đánh thức nó |
+| `spawn_agent` | Khởi động một hội thoại con ở nền (`title`, `task`, `model?` dưới dạng `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); trả về `title` của nó, việc nó có ở trạng thái `queued` hay không và một `note`; từ đó hội thoại con được tham chiếu bằng tiêu đề. Mặc định là mô hình của người gọi |
+| `agent_send` | Nhắn tin cho một hội thoại con theo tiêu đề, `all` tất cả hội thoại con của bạn, hoặc `parent` của bạn (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); người nhận đang rỗi sẽ được đánh thức, ghi chú `progress` không đánh thức ai; kết quả nêu từng lần gửi theo tiêu đề (`injected`, `consumed`, `woken`, `queued` hoặc `held`) |
+| `agent_wait` | Chờ các hội thoại con ổn định hoặc một tin nhắn đến (`titles?`, `timeout_seconds` 1–240, mặc định 120); kết thúc với các tin nhắn, các hội thoại con đã `settled`, và những hội thoại `held` vì một người đã dừng chúng |
+| `agent_list` | Các hội thoại con của bạn: tiêu đề, trạng thái, mô hình, mức suy luận, nhiệm vụ, tin nhắn chưa đọc, chi phí cho đến nay |
+| `agent_stop` | Dừng hẳn một hội thoại con của bạn (`title`); nó không nhận thêm tin nhắn nào |
+| `agent_activity` | Đọc trạng thái, công cụ hiện tại và các tin nhắn gần nhất của một agent mà không đánh thức nó (`agent`: tiêu đề của hội thoại con hoặc `parent`, hoặc `run_id`) |
 | `wake_me` | Lên lịch lượt đánh thức (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Liệt kê hoặc hủy các lịch, theo dõi và lượt đánh thức đang chờ của agent này |
 | `goal_status` / `complete_goal` | Đọc trạng thái mục tiêu đang hoạt động, hoặc gửi yêu cầu hoàn thành để xác minh |
+
+### Bộ nhớ Space
+
+Chỉ tác động lên space của chính người gọi; các thao tác ghi là thay đổi của không gian làm việc theo các rào chắn của space.
+
+| Công cụ | Mục đích |
+| --- | --- |
+| `read_space_memory` | Toàn bộ văn bản bộ nhớ cùng bản sửa đổi của nó, và các tệp đính kèm |
+| `update_space_memory` | Thêm vào hoặc thay thế văn bản (`mode`, `text`, `expected_revision`, bắt buộc khi thay thế) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Đính kèm hoặc gỡ một phiếu hoặc tài liệu (tối đa 20) |
 
 ### Kỹ năng, kế hoạch, artifact và tài liệu
 
@@ -51,10 +62,9 @@ Khi code mode (`repl`) khả dụng:
 | `list_skills` / `create_skill` | Liệt kê kỹ năng của không gian làm việc hoặc tạo từ Markdown |
 | `install_skill` / `update_skill` | Cài đặt/cập nhật kỹ năng GitHub ở ref đã ghim (có kiểm tra quét) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Kiểm tra cập nhật, xác minh hash, hoặc ghim kỹ năng cục bộ trong `skills-lock.json` |
-| `submit_plan` | Sản phẩm đầu ra của chế độ Kế hoạch (`PlanDocument` trong Plan Studio) |
-| `create_playbook` / `run_playbook` | Lưu hoặc khởi tạo một mẫu kế hoạch có tham số `{{param}}` |
+| `submit_plan` | Sản phẩm đầu ra của chế độ Plan: một kế hoạch trong cuộc hội thoại mà người dùng phê duyệt, tinh chỉnh hoặc từ chối |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Xuất bản, chỉnh sửa hoặc đọc các artifact khối giàu nội dung |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Truy cập tài liệu/canvas của không gian làm việc được chia sẻ với agent (`edit_document` yêu cầu `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Truy cập các tài liệu/canvas của không gian làm việc mà người của lần chạy có thể mở (`edit_document` yêu cầu `base_revision_id`) |
 
 ### Pull request, stack và nhắn tin
 
@@ -73,32 +83,32 @@ Khi code mode (`repl`) khả dụng:
 Hành động với tư cách thành viên đang yêu cầu (bị từ chối với lần chạy không có chủ sở hữu). Thao tác xóa và thay đổi tự động hóa luôn hỏi mỗi lần (`controlPlaneDelete` / `automationChange`).
 
 - **Space và cuộc hội thoại:** `get_space` *(đọc)*, `create_space`, `update_space`, `share_space`, `delete_space` *(luôn hỏi)*, `create_conversation`, `update_conversation`.
-- **Lần chạy:** `list_runs` *(đọc)*, `stop_run`, `pause_run` *(chỉ tích hợp sẵn)*, `resume_run`, `message_agent_in_space`.
+- **Lần chạy:** `list_runs` *(đọc)*, `stop_run`, `pause_run` *(chỉ tích hợp sẵn)*, `resume_run`.
+- **Phiếu:** `start_ticket_with_ai` (mở một cuộc hội thoại trong space của phiếu với mô hình mặc định của không gian làm việc).
 - **Pipeline:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(đọc)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(luôn hỏi)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(luôn hỏi)*; `list_pipeline_runs`, `get_pipeline_run` *(đọc)*; `start_pipeline`, `retry_pipeline_run`.
 - **Lịch:** `list_schedules` *(đọc)*, `save_schedule` *(luôn hỏi)*, `pause_schedule`, `delete_schedule` *(luôn hỏi)*.
 - **Điều hướng:** `show_in_app` (chuyển một entity hoặc trang cài đặt thành liên kết trong ứng dụng).
 
 ### Đánh giá, bộ nhớ, quản trị và đồ thị mã
 
-- **Đánh giá:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Rà soát:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Bộ nhớ:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Quản trị:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Quản trị:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Đồ thị mã (20 ngôn ngữ):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Phiếu, pipeline, điều phối, newsfeed, environment và rig
+### Phiếu, pipeline, newsfeed, environment và rig
 
-- **Phiếu:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Nhóm và pipeline:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Điều phối:** `propose_orchestration`.
+- **Phiếu:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipeline:** `preview_trigger`, `submit_output`.
 - **Newsfeed (toàn cục):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Environment (chỉ lần chạy agent):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rig (chỉ lần chạy agent):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Chế độ và phê duyệt
 
-- **`chat`:** mọi công cụ. **`plan`:** chỉ đọc, cộng thêm bộ nhớ, artifact, tài liệu, đồ thị mã, lượt đánh thức, `submit_plan`, `exit_plan_mode`, `environment_status` và `environment_logs`. **`review`:** đánh giá, giao tiếp, đọc, toàn bộ động từ phiếu cùng `environment_status` và `environment_logs`. **`orchestrate`:** đọc và nghiên cứu cùng `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** tất cả công cụ. **`plan`:** chỉ đọc, cộng thêm bộ nhớ/artifact/tài liệu/đồ thị mã/lượt đánh thức/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** rà soát, giao tiếp, đọc, đầy đủ động từ phiếu cùng `environment_status`/`environment_logs`. **`orchestrate`:** đọc/nghiên cứu, bộ nhớ, đồ thị mã, các công cụ hội thoại con (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (vào chính cuộc hội thoại của nó) và các công cụ chạy mà mọi chế độ đều có (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); không có công cụ nào ghi tệp, chạy lệnh hay thay đổi phiếu.
 - **Công cụ `requiresApproval` tường minh:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Không có công cụ nào cho:** thuê, sửa và gỡ agent, tạo không gian làm việc, quản lý dự án, chẩn đoán (`doctor`), hoặc đọc lịch, cuộc họp và bản ghi.
+- **Không có công cụ nào cho:** tạo không gian làm việc, quản lý dự án, chẩn đoán (`doctor`), hoặc đọc lịch/cuộc họp/bản ghi.
 
 ## Công cụ agent tích hợp (chỉ harness)
 
@@ -113,7 +123,6 @@ Không được công khai qua MCP bên ngoài.
 | `bash_output` / `bash_kill` | `exec` | `handle` (tối đa 4 lệnh nền đồng thời) | Chỉ qua tập lệnh |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Trực tiếp |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (tuân theo chính sách mạng của lượt chạy) | Chỉ qua tập lệnh |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Trực tiếp |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1.000 ký tự) | Lần dùng đầu |
 | `search_tools` | `read` | `query`, `limit` (nạp các schema khớp) | Trực tiếp (nếu có công cụ được trì hoãn) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Chỉ script |
@@ -121,7 +130,6 @@ Không được công khai qua MCP bên ngoài.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Chỉ qua tập lệnh |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapters: `dart`, `debugpy`, `lldb`, `delve` | Chỉ script |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (tối đa 4 ảnh mỗi ô) | Lần dùng đầu |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Trực tiếp (chế độ vibe) |
 
 ### Giới hạn code mode (`repl`)
 

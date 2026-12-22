@@ -2,7 +2,7 @@
 title: Back up and restore
 description: Take live install snapshots, schedule workspace backups, move workspaces between servers, and sync copies off-host.
 slug: en-GB/manual/guides/back-up-and-restore
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Manage snapshots and transfers under **Settings → Server → Maintenance → Backup & restore** (desktop or web app; not available on phones). Snapshot layout, limits, and validation rules are in [cc_server CLI and backups reference](/en-GB/manual/reference/cc-server-cli/#backup-export-and-import).
@@ -12,7 +12,7 @@ Manage snapshots and transfers under **Settings → Server → Maintenance → B
 - **Workspace restore (any source):** server owner who also owns that workspace.
 
 :::caution[Databases only, unencrypted]
-Backups contain SQLite databases only — **not** `secrets.json` (pairing keys, provider sign-ins, SSO, webhooks), pasted images (`blobs/`), `chat_credentials/`, `skills/`, `agents/`, or `meetings/`. Store copies privately and copy those folders separately if rebuilding a host.
+Backups contain SQLite databases only — **not** `secrets.json` (pairing keys, provider sign-ins, SSO, webhooks), pasted images (`blobs/`), `chat_credentials/`, `skills/`, or `meetings/`. Store copies privately and copy those folders separately if rebuilding a host.
 :::
 
 ## Take snapshots and schedule backups

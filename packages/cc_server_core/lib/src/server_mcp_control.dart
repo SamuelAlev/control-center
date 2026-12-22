@@ -2,10 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/mcp_server_status.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
     show McpToolRegistry;
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
+import 'package:cc_infra/cc_infra.dart' show CcInfraLog, agentMcpConfigFile;
 import 'package:cc_infra/cc_paths.dart' show writePrivateFile;
 import 'package:cc_mcp/cc_mcp.dart';
 import 'package:path/path.dart' as p;
@@ -269,6 +271,48 @@ class ServerMcpControl implements McpServerControl {
   /// Fans `notifications/tools/list_changed` out to connected SSE clients.
   /// The runtime wires this to [McpToolRegistry.onToolsChanged].
   void notifyToolsChanged() => _handler?.notifyToolsListChanged();
+
+  /// The dispatch's MCP config resolver: each run's config in a directory of
+  /// its own under [root] ([agentMcpConfigFile]), in the data directory
+  /// every sandbox hides, never the overlay the tree's conversations share.
+  /// No run, no config.
+  Future<String?> Function(
+    String cwd, {
+    String? workspaceId,
+    RunRole? runRole,
+    String? conversationId,
+    String? spaceId,
+    String? runToken,
+    String? runLogId,
+  })
+  runConfigResolver(String root) =>
+      (
+        cwd, {
+        workspaceId,
+        runRole,
+        conversationId,
+        spaceId,
+        runToken,
+        runLogId,
+      }) async => runLogId == null || runLogId.isEmpty
+      ? null
+      : writeAgentMcpConfig(
+          File(agentMcpConfigFile(root, runLogId)).absolute,
+          runToken: runToken,
+        );
+
+  /// Deletes every run's MCP config under [root]: at boot no run is live,
+  /// so what a stop left behind goes. A link is never followed.
+  static Future<void> sweepRunConfigs(String root) async {
+    try {
+      if (FileSystemEntity.typeSync(root, followLinks: false) ==
+          FileSystemEntityType.directory) {
+        await Directory(root).delete(recursive: true);
+      }
+    } on FileSystemException catch (e) {
+      CcInfraLog.warning('run MCP configs not swept: $e');
+    }
+  }
 
   /// Writes the MCP client config for a spawned agent CLI to [target] and
   /// returns its path, or deletes [target] and returns null when the run has

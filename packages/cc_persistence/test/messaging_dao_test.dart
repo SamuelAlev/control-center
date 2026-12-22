@@ -5,19 +5,6 @@ import 'package:test/test.dart';
 
 import 'helpers/test_database.dart';
 
-Future<void> _seedAgent(WorkspaceDatabase db, String id, String name) async {
-  await db.agentDao.upsert(
-    AgentsTableCompanion.insert(
-      id: id,
-      name: name,
-      title: name,
-      agentMdPath: '.kilo/agent/$name.md',
-      skills: 'generic',
-      workspaceId: 'ws-test',
-    ),
-  );
-}
-
 void main() {
   late WorkspaceDatabase db;
 
@@ -147,7 +134,6 @@ void main() {
     });
 
     test('deleteSpaceCascade removes space, messages, participants', () async {
-      await _seedAgent(db, 'agent-1', 'Agent 1');
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
           workspaceId: 'test-workspace',
@@ -161,8 +147,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-cascade',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-1',
+          subjectType: 'user',
+          subjectId: 'user-1',
         ),
       );
       await seedConv('ch-cascade');
@@ -171,7 +157,7 @@ void main() {
           id: 'msg-1',
           spaceId: 'ch-cascade',
           conversationId: 'ch-cascade',
-          senderId: 'agent-1',
+          senderId: 'user-1',
           senderType: 'user',
           content: 'hello',
         ),
@@ -192,8 +178,6 @@ void main() {
 
   group('MessagingDao — participants', () {
     test('insert and watch participants', () async {
-      await _seedAgent(db, 'agent-a', 'Agent A');
-      await _seedAgent(db, 'agent-b', 'Agent B');
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
           workspaceId: 'test-workspace',
@@ -207,8 +191,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-p',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-a',
+          subjectType: 'user',
+          subjectId: 'user-a',
         ),
       );
       await db.messagingDao.insertParticipant(
@@ -217,8 +201,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-p',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-b',
+          subjectType: 'user',
+          subjectId: 'user-b',
         ),
       );
 
@@ -227,7 +211,6 @@ void main() {
     });
 
     test('insertParticipant ignores duplicates', () async {
-      await _seedAgent(db, 'agent-d', 'Agent D');
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
           workspaceId: 'test-workspace',
@@ -241,8 +224,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-dup',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-d',
+          subjectType: 'user',
+          subjectId: 'user-d',
         ),
       );
       await db.messagingDao.insertParticipant(
@@ -251,8 +234,8 @@ void main() {
           objectType: 'space',
           objectId: 'ch-dup',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-d',
+          subjectType: 'user',
+          subjectId: 'user-d',
         ),
       );
 
@@ -261,7 +244,6 @@ void main() {
     });
 
     test('getParticipants returns all participants for space', () async {
-      await _seedAgent(db, 'a1', 'Agent A1');
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
           workspaceId: 'test-workspace',
@@ -275,18 +257,17 @@ void main() {
           objectType: 'space',
           objectId: 'ch-gp',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'a1',
+          subjectType: 'user',
+          subjectId: 'u1',
         ),
       );
 
       final pts = await db.messagingDao.getParticipants('ch-gp');
       expect(pts.length, 1);
-      expect(pts.first.subjectId, 'a1');
+      expect(pts.first.subjectId, 'u1');
     });
 
     test('removeParticipant deletes participant', () async {
-      await _seedAgent(db, 'agent-x', 'Agent X');
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
           workspaceId: 'test-workspace',
@@ -300,12 +281,12 @@ void main() {
           objectType: 'space',
           objectId: 'ch-rm',
           relation: 'participant',
-          subjectType: 'agent',
-          subjectId: 'agent-x',
+          subjectType: 'user',
+          subjectId: 'user-x',
         ),
       );
 
-      await db.messagingDao.removeParticipant('ch-rm', 'agent-x');
+      await db.messagingDao.removeParticipant('ch-rm', 'user-x');
 
       final pts = await db.messagingDao.getParticipants('ch-rm');
       expect(pts, isEmpty);
@@ -947,111 +928,111 @@ void main() {
       },
     );
 
-    test(
-      "heldSteeringMessages lists every conversation's held cards, and a "
-      "pause's card re-held as a Stop's loses its reset",
-      () async {
-        await db.messagingDao.insertSpace(
-          SpacesTableCompanion.insert(
-            id: 'held-space',
-            name: 'Held',
-            workspaceId: 'test-workspace',
-          ),
-        );
-        for (final thread in ['t-1', 't-2']) {
-          await db
-              .into(db.conversationsTable)
-              .insert(
-                ConversationsTableCompanion.insert(
-                  workspaceId: 'test-workspace',
-                  id: thread,
-                  spaceId: 'held-space',
-                ),
-              );
-        }
-        Future<void> card(String id, String thread, Map<String, Object> meta) =>
-            db.messagingDao.insertMessage(
-              ConversationMessagesTableCompanion.insert(
-                id: id,
-                spaceId: 'held-space',
-                conversationId: thread,
-                senderId: 'u1',
-                senderType: 'user',
-                content: id,
-                messageType: const Value('steering'),
-                metadata: Value(jsonEncode(meta)),
-              ),
-            );
-        await card('paused', 't-1', {
-          'steerState': 'held',
-          'steerHeldBy': 'limit:run-a',
-          'steerLimitResetsAt': '2026-11-20T12:00:00.000Z',
-        });
-        await card('stopped', 't-2', {
-          'steerState': 'held',
-          'steerHeldBy': 'stop',
-        });
-        await card('waiting', 't-2', {'steerState': 'queued'});
-
-        final held = await db.messagingDao.heldSteeringMessages();
-        expect(held.map((r) => r.id).toSet(), {'paused', 'stopped'});
-
-        expect(
-          await db.messagingDao.patchSteering(
-            'paused',
-            fromState: 'held',
-            patch: {'steerHeldBy': 'stop', 'steerLimitResetsAt': null},
-          ),
-          isTrue,
-        );
-        final row = (await db.messagingDao.getMessageById('paused'))!;
-        final json = jsonDecode(row.metadata!) as Map<String, dynamic>;
-        expect(row.steerState, 'held');
-        expect(json['steerHeldBy'], 'stop');
-        expect(json['steerLimitResetsAt'], isNull);
-      },
-    );
-
-    test('openLimitParkRows lists only park rows with no outcome yet', () async {
+    test("heldSteeringMessages lists every conversation's held cards, and a "
+        "pause's card re-held as a Stop's loses its reset", () async {
       await db.messagingDao.insertSpace(
         SpacesTableCompanion.insert(
-          id: 'park-space',
-          name: 'Park',
+          id: 'held-space',
+          name: 'Held',
           workspaceId: 'test-workspace',
         ),
       );
-      await db
-          .into(db.conversationsTable)
-          .insert(
-            ConversationsTableCompanion.insert(
-              workspaceId: 'test-workspace',
-              id: 'park-thread',
-              spaceId: 'park-space',
-            ),
-          );
-      Future<void> row(String id, Map<String, Object> meta) =>
+      for (final thread in ['t-1', 't-2']) {
+        await db
+            .into(db.conversationsTable)
+            .insert(
+              ConversationsTableCompanion.insert(
+                workspaceId: 'test-workspace',
+                id: thread,
+                spaceId: 'held-space',
+              ),
+            );
+      }
+      Future<void> card(String id, String thread, Map<String, Object> meta) =>
           db.messagingDao.insertMessage(
             ConversationMessagesTableCompanion.insert(
               id: id,
-              spaceId: 'park-space',
-              conversationId: 'park-thread',
-              senderId: 'system',
-              senderType: 'system',
+              spaceId: 'held-space',
+              conversationId: thread,
+              senderId: 'u1',
+              senderType: 'user',
               content: id,
-              messageType: const Value('system'),
+              messageType: const Value('steering'),
               metadata: Value(jsonEncode(meta)),
             ),
           );
-      await row('open', {'kind': 'limit_park', 'wakeId': 'w-1'});
-      await row('done', {
-        'kind': 'limit_park',
-        'wakeId': 'w-2',
-        'outcome': 'cancelled',
+      await card('paused', 't-1', {
+        'steerState': 'held',
+        'steerHeldBy': 'limit:run-a',
+        'steerLimitResetsAt': '2026-11-20T12:00:00.000Z',
       });
-      await row('other', {'kind': 'wake_skipped'});
+      await card('stopped', 't-2', {
+        'steerState': 'held',
+        'steerHeldBy': 'stop',
+      });
+      await card('waiting', 't-2', {'steerState': 'queued'});
 
-      final rows = await db.messagingDao.openLimitParkRows();
-      expect(rows.map((r) => r.id), ['open']);
+      final held = await db.messagingDao.heldSteeringMessages();
+      expect(held.map((r) => r.id).toSet(), {'paused', 'stopped'});
+
+      expect(
+        await db.messagingDao.patchSteering(
+          'paused',
+          fromState: 'held',
+          patch: {'steerHeldBy': 'stop', 'steerLimitResetsAt': null},
+        ),
+        isTrue,
+      );
+      final row = (await db.messagingDao.getMessageById('paused'))!;
+      final json = jsonDecode(row.metadata!) as Map<String, dynamic>;
+      expect(row.steerState, 'held');
+      expect(json['steerHeldBy'], 'stop');
+      expect(json['steerLimitResetsAt'], isNull);
     });
+
+    test(
+      'openLimitParkRows lists only park rows with no outcome yet',
+      () async {
+        await db.messagingDao.insertSpace(
+          SpacesTableCompanion.insert(
+            id: 'park-space',
+            name: 'Park',
+            workspaceId: 'test-workspace',
+          ),
+        );
+        await db
+            .into(db.conversationsTable)
+            .insert(
+              ConversationsTableCompanion.insert(
+                workspaceId: 'test-workspace',
+                id: 'park-thread',
+                spaceId: 'park-space',
+              ),
+            );
+        Future<void> row(String id, Map<String, Object> meta) =>
+            db.messagingDao.insertMessage(
+              ConversationMessagesTableCompanion.insert(
+                id: id,
+                spaceId: 'park-space',
+                conversationId: 'park-thread',
+                senderId: 'system',
+                senderType: 'system',
+                content: id,
+                messageType: const Value('system'),
+                metadata: Value(jsonEncode(meta)),
+              ),
+            );
+        await row('open', {'kind': 'limit_park', 'wakeId': 'w-1'});
+        await row('done', {
+          'kind': 'limit_park',
+          'wakeId': 'w-2',
+          'outcome': 'cancelled',
+        });
+        await row('other', {'kind': 'wake_skipped'});
+
+        final rows = await db.messagingDao.openLimitParkRows();
+        expect(rows.map((r) => r.id), ['open']);
+      },
+    );
   });
 }

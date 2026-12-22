@@ -1,3 +1,4 @@
+import 'package:cc_data/src/run_refusals.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
@@ -22,24 +23,24 @@ class RemoteTicketRepository {
     return _tickets(data);
   }
 
-  /// Tickets assigned to [agentId] within [workspaceId].
+  /// Tickets assigned to the person [userId] within [workspaceId].
   ///
   /// A scoped read rather than [list] + a client-side `where`: the server
-  /// answers it with an indexed query, so the wire carries the agent's tickets
-  /// instead of the workspace's.
-  Future<List<TicketDto>> listForAgent(
+  /// answers it with an indexed query, so the wire carries the person's
+  /// tickets instead of the workspace's.
+  Future<List<TicketDto>> listForAssignee(
     String workspaceId,
-    String agentId,
+    String userId,
   ) async {
-    final data = await _client.call('tickets.listForAgent', {
+    final data = await _client.call('tickets.listForAssignee', {
       'workspace_id': workspaceId,
-      'agent_id': agentId,
+      'user_id': userId,
     });
     return _tickets(data);
   }
 
   /// Direct children of [parentTicketId] within [workspaceId]. Scoped for the
-  /// same reason as [listForAgent].
+  /// same reason as [listForAssignee].
   Future<List<TicketDto>> listChildren(
     String workspaceId,
     String parentTicketId,
@@ -61,19 +62,18 @@ class RemoteTicketRepository {
     return TicketDto.fromJson((data['ticket'] as Map).cast<String, dynamic>());
   }
 
-  /// Assigns [ticketId] to an agent or team in [workspaceId]; returns the
-  /// updated ticket (or null if the server reported no row).
+  /// Assigns [ticketId] in [workspaceId] to the person [assignedUserId], or
+  /// unassigns it with null; returns the updated ticket (or null if the
+  /// server reported no row).
   Future<TicketDto?> assign(
     String ticketId, {
-    String? workspaceId,
-    String? agentId,
-    String? teamId,
+    required String workspaceId,
+    required String? assignedUserId,
   }) async {
     final data = await _client.call('tickets.assign', {
-      'workspace_id': ?workspaceId,
+      'workspace_id': workspaceId,
       'ticket_id': ticketId,
-      'agent_id': ?agentId,
-      'team_id': ?teamId,
+      'assigned_user_id': assignedUserId,
     });
     final ticket = data['ticket'];
     return ticket is Map
@@ -124,6 +124,27 @@ class RemoteTicketRepository {
         : null;
   }
 
+  /// "Start with AI": the server creates a conversation in the ticket's space
+  /// on the workspace default model and wakes its `main` agent on the ticket.
+  /// Returns the new conversation's id.
+  ///
+  /// Refusals are typed: [TicketAiStartRefusedException] for a ticket already
+  /// started (with its conversation id), closed or without a space, and
+  /// [RunSettingsMissingException] when the workspace has no default model.
+  Future<String> startWithAi(String workspaceId, String ticketId) async {
+    final data = await _client.callForRun('tickets.startWithAi', {
+      'workspace_id': workspaceId,
+      'ticket_id': ticketId,
+    });
+    final conversationId = data['conversation_id'];
+    if (conversationId is! String || conversationId.isEmpty) {
+      throw const FormatException(
+        'tickets.startWithAi returned no conversation',
+      );
+    }
+    return conversationId;
+  }
+
   /// Deletes the ticket [ticketId] from [workspaceId]. A ticket owned by
   /// another workspace is not matched.
   Future<void> delete(String workspaceId, String ticketId) => _client.call(
@@ -149,29 +170,27 @@ class RemoteTicketRepository {
     required String workspaceId,
     required String id,
     required String ticketId,
-    required String principalId,
-    required String collaboratorType,
+    required String userId,
     required String role,
     required String joinedAt,
   }) => _client.call('tickets.addCollaborator', {
     'workspace_id': workspaceId,
     'id': id,
     'ticket_id': ticketId,
-    'principal_id': principalId,
-    'collaborator_type': collaboratorType,
+    'user_id': userId,
     'role': role,
     'joined_at': joinedAt,
   });
 
-  /// Removes the collaborator [principalId] from [ticketId] in [workspaceId].
+  /// Removes the collaborator [userId] from [ticketId] in [workspaceId].
   Future<void> removeCollaborator(
     String workspaceId,
     String ticketId,
-    String principalId,
+    String userId,
   ) => _client.call('tickets.removeCollaborator', {
     'workspace_id': workspaceId,
     'ticket_id': ticketId,
-    'principal_id': principalId,
+    'user_id': userId,
   });
 
   /// A ticket's collaborators within [workspaceId].

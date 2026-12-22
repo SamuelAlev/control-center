@@ -287,7 +287,7 @@ export function createMcpHandler(getPages: (locale: string) => Promise<McpPage[]
           protocolVersion: PROTOCOL_VERSION,
           capabilities: CAPABILITIES,
           serverInfo: { name: server.name, version: server.version },
-          instructions: `Read-only MCP server over usectrl.dev — the Control Center product site and manual. Tools: list_pages, get_page_markdown, search_pages. The landing page and manual are published in ${LOCALES.length} languages: pass \`locale\` (e.g. "fr-FR") or send Accept-Language; English paths return their translation. The product's own MCP server (110 tools over your repos, tickets, pipelines and agents) runs inside the self-hosted cc_server; see ${server.origin}/manual/guides/mcp-server/.`,
+          instructions: `Read-only MCP server over usectrl.dev — the Control Center product site and manual. Tools: list_pages, get_page_markdown, search_pages. The landing page and manual are published in ${LOCALES.length} languages: pass \`locale\` (e.g. "fr-FR") or send Accept-Language; English paths return their translation. The product's own MCP server (179 tools over your repos, tickets, pipelines and agents) runs inside the self-hosted cc_server; see ${server.origin}/manual/guides/mcp-server/.`,
         }),
       };
     }

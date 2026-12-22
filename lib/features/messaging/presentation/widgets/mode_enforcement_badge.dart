@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/mode_dropdown.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/messaging/providers/space_adapter_enforcement_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -21,15 +22,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// adapter is still unresolved. An absent badge therefore means "no claim being
 /// made", never "verified safe".
 class ModeEnforcementBadge extends ConsumerWidget {
-  /// Creates a [ModeEnforcementBadge] for [spaceId].
+  /// Creates a [ModeEnforcementBadge] for the conversation [settingsKey].
   const ModeEnforcementBadge({
-    required this.spaceId,
+    required this.settingsKey,
     required this.currentMode,
     super.key,
   });
 
-  /// The space whose agents' adapter decides what can be enforced.
-  final String spaceId;
+  /// The conversation whose agents' adapters decide what can be enforced.
+  final ConversationRunSettingsKey settingsKey;
 
   /// The space's current conversation mode.
   final Mode currentMode;
@@ -42,7 +43,9 @@ class ModeEnforcementBadge extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final resolved = ref.watch(spaceAdapterEnforcementProvider(spaceId));
+    final resolved = ref.watch(
+      conversationAdapterEnforcementProvider(settingsKey),
+    );
     if (resolved == null || resolved.enforcement.enforcesModeGuarantees) {
       return const SizedBox.shrink();
     }
@@ -50,7 +53,7 @@ class ModeEnforcementBadge extends ConsumerWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final message = l10n.modeDegradedTooltip(
-      currentMode.displayName,
+      modeName(l10n, currentMode),
       resolved.adapter.name,
     );
 

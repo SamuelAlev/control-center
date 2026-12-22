@@ -2,10 +2,10 @@
 title: Slack a mosty chatu
 description: Připoj Slack bez veřejné URL, propoj účty členů, přizpůsob bota a řiď agenty nebo z vláken koncipuj tickety.
 slug: cs-CZ/prirucka/navody/integrace-slack
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Propoj pracovní prostor se **Slackem**, aby členové týmu mohli `@`-zmiňovat agenty, sledovat odpovědi ve vláknech a koncipovat tickety přímo ze Slacku. Most se připojuje *ven* přes Socket Mode, takže tvůj server **nepotřebuje žádnou veřejnou URL, tunel ani otevřený port**.
+Propojte pracovní prostor se **Slackem**, aby členové týmu mohli bota zmínit a dát tak agentovi práci, sledovat odpovědi ve vláknech a koncipovat tickety přímo ze Slacku. Most se připojuje *ven* přes Socket Mode, takže váš server **nepotřebuje žádnou veřejnou URL, tunel ani otevřený port**.
 
 Vyžaduje roli `owner` nebo `admin` v pracovním prostoru a oprávnění instalovat aplikace Slack.
 
@@ -69,7 +69,8 @@ Tím vznikne soukromý **koncept**, který čeká v **Nastavení → Ty → Prof
 <summary>Řešení potíží</summary>
 
 - **`Connection error`:** zkontroluj `invalid_auth` / `token_revoked` (znovu vlož tokeny) nebo `missing_scope` (přidej oprávnění, znovu nainstaluj v Slacku a znovu se připoj).
-- **Bot ignoruje zmínky:** ověř `/invite @bot`, že je účet propojený, že má roli `member` nebo vyšší (ne `viewer`/`guest`) a že pracovní prostor má aspoň jednoho agenta.
+- **Bot ignoruje zmínky:** ověřte `/invite @bot`, že je účet propojený, a že má roli `member` nebo vyšší (ne `viewer`/`guest`).
+- **Bot odpoví „Běh se nepodařilo spustit“:** konverzace nemá model, který by mohla spustit. Vaše zpráva zůstane v prostoru; nastavte výchozí model v **Nastavení → Pracovní prostor → Modely**, nebo jej vyberte pro konverzaci, a pošlete zprávu znovu.
 - **Celé odpovědi místo streamování:** streamovací API Slacku vyžaduje Agents & AI Apps na placeném plánu. Zprávy delší než 40 000 znaků se zkrátí na 39 000 znaků a obsahují odkaz na celý přepis.
 
 </details>

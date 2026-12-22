@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/embedding_model_paths.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -60,7 +59,6 @@ class _FakeFactRepository implements MemoryFactRepository {
           .where((f) => f.workspaceId == workspaceId && !f.isSuperseded)
           .toList();
 
-
   @override
   Future<void> markRecalled(String workspaceId, List<String> ids) async {}
 
@@ -81,12 +79,6 @@ class _FakeFactRepository implements MemoryFactRepository {
   Future<List<MemoryFact>> getActiveByTopic(
     String workspaceId,
     String topic,
-  ) async => [];
-
-  @override
-  Future<List<MemoryFact>> getByAuthor(
-    String workspaceId,
-    String agentId,
   ) async => [];
 
   @override
@@ -165,7 +157,6 @@ MemoryFact _makeFact({
     confidence: confidence,
     supersededBy: supersededBy,
     sourceObservationIds: [],
-    authoredByRole: AgentRole.ceo,
     createdAt: DateTime(2025, 1, 1),
     updatedAt: DateTime(2025, 1, 1),
   );

@@ -104,6 +104,11 @@ class McpServerAuthorizations {
   /// Attempts kept at once; the oldest goes first.
   static const int maxAttempts = 64;
 
+  /// The `data.kind` of a sign-in refused because the server registers no
+  /// client on the fly: it needs an OAuth client id configured.
+  static const String clientRegistrationRefusedKind =
+      'mcp_server.client_registration_refused';
+
   /// The lane segment of the callback path (`/oauth/mcp/callback`).
   static const String lane = 'mcp';
 
@@ -118,7 +123,9 @@ class McpServerAuthorizations {
   ///
   /// [origin] is this server's advertised HTTP origin. [httpsOnly] refuses an
   /// authorization endpoint that is not `https` (a server confined to public
-  /// addresses). Throws [AuthException] with a fixed message.
+  /// addresses). Throws [AuthException] with a fixed message; a server that
+  /// takes only clients registered in advance is refused as
+  /// [clientRegistrationRefusedKind].
   Future<McpServerAuthorizationAttempt> begin({
     required String workspaceId,
     required String userId,
@@ -147,6 +154,9 @@ class McpServerAuthorizations {
       // Written by this package, never a provider body.
       throw AuthException(
         'This server offers no browser sign-in (${e.message}).',
+        code: e is OAuthClientRegistrationException
+            ? clientRegistrationRefusedKind
+            : null,
       );
     }
     final url = pending.authorizationUrl;

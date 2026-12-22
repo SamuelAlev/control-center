@@ -436,7 +436,6 @@ void main() {
       await dao.getActiveByTopic('ws', 'deploy');
       await dao.getActiveByWorkspace('ws');
       await dao.getActiveByIds('ws', ['f-1']);
-      await dao.getByAuthor('ws', 'agent-1');
       await dao.recentActive('ws');
       await dao.searchFts('ws', 'runbook');
 

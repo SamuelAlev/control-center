@@ -8,7 +8,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dar
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// The persistence the wake queue adds on top of the outbox: deferral, claim
@@ -31,7 +31,7 @@ void main() {
     for (final ws in ['w-1', 'w-2']) {
       await seedTestWorkspace(global, dbs, ws);
       final db = dbs.of(ws);
-      await seedParents(db, agents: ['agent-1'], spaces: ['sp-1']);
+      await seedParents(db, spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
     }
   });
@@ -53,7 +53,6 @@ void main() {
     workspaceId: workspaceId,
     spaceId: 'sp-1',
     conversationId: 'conv-1',
-    agentId: 'agent-1',
     reason: WakeReason.peerMessage,
     payload: 'p $id',
     detail: detail,
@@ -149,7 +148,6 @@ void main() {
       DateTime? startedAt,
     }) => AgentRunLog(
       id: id,
-      agentId: 'agent-1',
       workspaceId: 'w-1',
       conversationId: 'conv-1',
       startedAt: startedAt ?? t0,
@@ -165,6 +163,23 @@ void main() {
       );
       expect(await runs.runForWake('w-1', 'wk-9'), isNull);
       expect(await runs.runForWake('w-2', 'wk-2'), isNull);
+    });
+
+    test('says when the newest ended run of a conversation ended', () async {
+      expect(await runs.lastRunEndedIn('w-1', 'conv-1'), isNull);
+      await runs.upsert(run('run-1'));
+      expect(await runs.lastRunEndedIn('w-1', 'conv-1'), isNull);
+      final ended = t0.add(const Duration(minutes: 3));
+      await runs.completeIfActive(
+        run('run-1').copyWith(
+          status: RunStatus.completed,
+          completedAt: ended,
+          endReason: RunEndReason.completed,
+        ),
+      );
+      await runs.upsert(run('run-2', startedAt: ended));
+      expect(await runs.lastRunEndedIn('w-1', 'conv-1'), ended);
+      expect(await runs.lastRunEndedIn('w-1', 'conv-2'), isNull);
     });
 
     test('reads the newest run carrying the wake, and how it ended', () async {

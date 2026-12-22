@@ -2,7 +2,7 @@
 title: Hacer copia de seguridad y restaurar
 description: Crea instantáneas de la instalación en vivo, programa copias de seguridad del espacio de trabajo, mueve espacios de trabajo entre servidores y sincroniza copias fuera del host.
 slug: es-ES/manual/guias/copia-de-seguridad-y-restauracion
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gestiona las instantáneas y los traslados en **Ajustes → Servidor → Mantenimiento → Copia de seguridad y restauración** (app de escritorio o web; no disponible en móviles). El diseño de las instantáneas, los límites y las reglas de validación están en [Referencia de la CLI de cc_server y de copias de seguridad](/es-ES/manual/referencia/cc-server-cli/#copia-de-seguridad-exportación-e-importación).
@@ -12,7 +12,7 @@ Gestiona las instantáneas y los traslados en **Ajustes → Servidor → Manteni
 - **Restaurar un espacio de trabajo (desde cualquier origen):** el propietario del servidor, que además debe ser propietario de ese espacio de trabajo.
 
 :::caution[Solo bases de datos, sin cifrar]
-Las copias contienen solo bases de datos SQLite, **no** `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, SSO, webhooks), imágenes pegadas (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ni `meetings/`. Guárdalas en privado y copia esas carpetas por separado si reconstruyes un host.
+Las copias contienen solo bases de datos SQLite, **no** `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, SSO, webhooks), imágenes pegadas (`blobs/`), `chat_credentials/`, `skills/` ni `meetings/`. Guárdalas en privado y copia esas carpetas por separado si reconstruyes un host.
 :::
 
 ## Crear instantáneas y programar copias de seguridad

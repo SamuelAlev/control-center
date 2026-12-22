@@ -117,7 +117,6 @@ class _FakeFleetRepository implements FleetRepository {
       lastAckedSeq: job.lastAckedSeq,
       resultJson: job.resultJson,
       error: job.error,
-      agentId: job.agentId,
       conversationId: job.conversationId,
       createdAt: job.createdAt,
       leasedAt: job.leasedAt,
@@ -238,7 +237,6 @@ class _StubScheduler extends FleetSchedulerService {
     Set<String> extraRequiredCaps = const {},
     Set<String> extraPreferredCaps = const {},
     String? submittedBy,
-    String? agentId,
     String? conversationId,
     int maxAttempts = 1,
   }) async {
@@ -388,7 +386,7 @@ void main() {
         id: 'j-1',
         workspaceId: 'ws-1',
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'a-1'),
+        spec: AgentRunJobSpec(),
         status: JobStatus.running,
         requiredCaps: const {'x64', 'linux'},
         preferredCaps: const {'flutter'},
@@ -400,7 +398,6 @@ void main() {
         attempts: 1,
         maxAttempts: 3,
         error: 'nope',
-        agentId: 'a-1',
         conversationId: 'c-1',
         createdAt: DateTime.utc(2026, 1, 1),
         startedAt: DateTime.utc(2026, 1, 2),
@@ -419,7 +416,7 @@ void main() {
       expect(jobWire['attempts'], 1);
       expect(jobWire['maxAttempts'], 3);
       expect(jobWire['error'], 'nope');
-      expect(jobWire['agentId'], 'a-1');
+      expect(jobWire.containsKey('agentId'), isFalse);
       expect(jobWire['conversationId'], 'c-1');
 
       final placement = PlacementRecord(
@@ -489,7 +486,7 @@ void main() {
           id: 'j-1',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.done,
           createdAt: DateTime.utc(2026, 1, 2),
         );
@@ -497,7 +494,7 @@ void main() {
           id: 'j-2',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.queued,
           createdAt: DateTime.utc(2026, 1, 1),
         );
@@ -506,7 +503,7 @@ void main() {
           id: 'j-other',
           workspaceId: 'ws-other',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.queued,
           createdAt: DateTime.utc(2026, 1, 1),
         );
@@ -528,7 +525,7 @@ void main() {
           _ctx({
             'workspace_id': 'ws-1',
             'kind': 'agentRun',
-            'spec': {'agentId': 'a-1'},
+            'spec': {'handle': 'main'},
             'priority': 7,
             'required_caps': ['linux'],
             'preferred_caps': ['flutter'],
@@ -783,8 +780,7 @@ void main() {
             id: 'j-active',
             workspaceId: 'ws-1',
             kind: JobKind.agentRun,
-            spec: const AgentRunJobSpec(
-              agentId: 'a-1',
+            spec: AgentRunJobSpec(
               repoRemote: 'git@x',
               headSha: 'sha1',
             ),
@@ -797,7 +793,7 @@ void main() {
             id: 'j-known',
             workspaceId: 'ws-1',
             kind: JobKind.agentRun,
-            spec: const AgentRunJobSpec(agentId: 'a-1'),
+            spec: AgentRunJobSpec(),
             status: JobStatus.running,
             workerId: 'w-1',
             createdAt: DateTime.utc(2026, 1, 1),
@@ -831,7 +827,7 @@ void main() {
           id: 'j-cancelled',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.cancelled,
           workerId: 'w-1',
           createdAt: DateTime.utc(2026, 1, 1),
@@ -970,7 +966,7 @@ void main() {
           id: 'j-1',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.running,
           workerId: 'w-1',
           createdAt: DateTime.utc(2026, 1, 1),
@@ -1008,7 +1004,7 @@ void main() {
           id: 'j-1',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.running,
           workerId: 'w-1',
           createdAt: DateTime.utc(2026, 1, 1),
@@ -1035,7 +1031,7 @@ void main() {
           id: 'j-1',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.running,
           workerId: 'w-1',
           createdAt: DateTime.utc(2026, 1, 1),
@@ -1069,7 +1065,7 @@ void main() {
           id: 'j-1',
           workspaceId: 'ws-1',
           kind: JobKind.agentRun,
-          spec: const AgentRunJobSpec(agentId: 'a-1'),
+          spec: AgentRunJobSpec(),
           status: JobStatus.running,
           workerId: 'w-1',
           createdAt: DateTime.utc(2026, 1, 1),
@@ -1114,7 +1110,7 @@ void main() {
         id: 'j-1',
         workspaceId: 'ws-1',
         kind: JobKind.agentRun,
-        spec: const AgentRunJobSpec(agentId: 'a-1'),
+        spec: AgentRunJobSpec(),
         status: JobStatus.queued,
         createdAt: DateTime.utc(2026, 1, 1),
       );

@@ -17,8 +17,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_value
 abstract interface class WakeRuleRepository {
   /// Inserts [rule] unless the rules that have not ended would then exceed a
   /// limit, checked in one transaction with the insert: [perConversation]
-  /// for the rule's agent in its conversation, [perAgent] for the agent,
-  /// [perWorkspace] for the workspace (active and paused rules count, since
+  /// for the rule's conversation, [perWorkspace] for the workspace (active and paused rules count, since
   /// a paused rule can resume); and, when [lineage] is given, the lineage's
   /// runs and cost ([lineageTotals]) below its caps. Returns the first limit
   /// that refused, in that order, or null when the rule was written. Throws
@@ -26,7 +25,6 @@ abstract interface class WakeRuleRepository {
   Future<WakeRuleLimit?> insertWithinLimits(
     WakeRule rule, {
     required int perConversation,
-    required int perAgent,
     required int perWorkspace,
     required WakeLineageCap? lineage,
   });
@@ -155,26 +153,18 @@ abstract interface class WakeRuleRepository {
     Set<WakeRuleStatus>? statuses,
   });
 
-  /// The agent's rules, newest first, narrowed to [statuses].
-  Future<List<WakeRule>> listForAgent(
-    String workspaceId,
-    String agentId, {
-    Set<WakeRuleStatus>? statuses,
-  });
-
   /// The `active` watches of [kind] (the event subscriptions).
   Future<List<WakeRule>> listActiveByEvent(
     String workspaceId,
     WakeEventKind kind,
   );
 
-  /// The rules (one-offs included) the run [runId] created for [agentId] in
+  /// The rules (one-offs included) the run [runId] created in
   /// [conversationId], any status, newest first. A rule's pending wake is
   /// the one whose `detail.ruleId` names it.
   Future<List<WakeRule>> listCreatedByRun(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required String runId,
   });
 
@@ -193,13 +183,9 @@ abstract interface class WakeRuleRepository {
   Future<List<WakeRule>> listActive(String workspaceId);
 
   /// How many readable `active` rules the workspace has, narrowed to
-  /// [agentId] and [conversationId] when given. The creation limits are
+  /// [conversationId] when given. The creation limits are
   /// enforced by [insertWithinLimits], not from this count.
-  Future<int> countActive(
-    String workspaceId, {
-    String? agentId,
-    String? conversationId,
-  });
+  Future<int> countActive(String workspaceId, {String? conversationId});
 
   /// Watches the conversation's rules that are not ended, newest first.
   Stream<List<WakeRule>> watchForConversation(

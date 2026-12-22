@@ -38,7 +38,7 @@ void main() {
     final conversations = DaoConversationRepository(dbs);
 
     Future<(String, String)> spaceWith(String ws, List<String> ids) async {
-      final s = (await messaging.createSpace(ws, 'chat', const [])).id;
+      final s = (await messaging.createSpace(ws, 'chat')).id;
       final c = await messaging.ensureStandingConversation(ws, s);
       for (final id in ids) {
         await messaging.sendMessage(
@@ -266,8 +266,5 @@ class _RefuseUser implements SpaceReadGate {
       const [];
 
   @override
-  Future<Set<String>> hiddenFromAgent(
-    String workspaceId,
-    String? agentId,
-  ) async => const {};
+  Future<Set<String>> hiddenFromBot(String workspaceId) async => const {};
 }

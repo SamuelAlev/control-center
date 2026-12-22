@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
@@ -19,7 +18,6 @@ class PendingSpaceSend {
     required this.content,
     required this.workspaceId,
     required this.conversationId,
-    this.structuredMentions,
     this.entityRefs,
     this.attachments = const [],
     this.failure,
@@ -35,9 +33,6 @@ class PendingSpaceSend {
   /// the space's standing conversation, which is not the one on screen when
   /// the user queued from a thread or a second conversation.
   final String conversationId;
-
-  /// `@agent` mentions parsed from the composer.
-  final List<StructuredMention>? structuredMentions;
 
   /// `#entity` refs parsed from the composer.
   final List<EntityRef>? entityRefs;
@@ -58,7 +53,6 @@ class PendingSpaceSend {
     content: content,
     workspaceId: workspaceId,
     conversationId: conversationId,
-    structuredMentions: structuredMentions,
     entityRefs: entityRefs,
     attachments: attachments,
     failure: failure,
@@ -91,7 +85,6 @@ class PendingSpaceSendsNotifier extends Notifier<List<PendingSpaceSend>> {
     required String content,
     required String workspaceId,
     required String conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     List<ComposerAttachment> attachments = const [],
   }) {
@@ -108,7 +101,6 @@ class PendingSpaceSendsNotifier extends Notifier<List<PendingSpaceSend>> {
         workspaceId: workspaceId,
         conversationId: conversationId,
         content: trimmed,
-        structuredMentions: structuredMentions,
         entityRefs: entityRefs,
         attachments: [
           for (final a in attachments)
@@ -153,7 +145,6 @@ class PendingSpaceSendsNotifier extends Notifier<List<PendingSpaceSend>> {
                 spaceId: spaceId,
                 workspaceId: item.workspaceId,
                 conversationId: item.conversationId,
-                structuredMentions: item.structuredMentions,
                 entityRefs: item.entityRefs,
                 attachments: item.attachments,
               );

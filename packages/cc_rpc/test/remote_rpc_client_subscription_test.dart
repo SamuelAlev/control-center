@@ -1053,8 +1053,8 @@ void main() {
     test('an explicit coalesce:true opts a non-read in', () async {
       final channel = _FakeChannel();
       final client = RemoteRpcClient(channel)..start();
-      unawaited(client.call('agents.ping', const {}, coalesce: true));
-      unawaited(client.call('agents.ping', const {}, coalesce: true));
+      unawaited(client.call('runs.ping', const {}, coalesce: true));
+      unawaited(client.call('runs.ping', const {}, coalesce: true));
       await _flush();
 
       expect(calls(channel), hasLength(1));
@@ -1090,7 +1090,7 @@ void main() {
         'tickets.create',
         'workspace.delete',
         'connection.ping',
-        'agent.upsert',
+        'pipeline.upsert',
         'noNamespace',
         // Dropped from the prefix list because no catalog op uses them — a
         // prefix that matches nothing protects nothing (see
@@ -1098,7 +1098,7 @@ void main() {
         'repo.fetchBranches',
         'link.resolve',
         'op.preview',
-        'agents.count',
+        'tickets.count',
       ]) {
         expect(isReadShapedOp(op), isFalse, reason: op);
       }

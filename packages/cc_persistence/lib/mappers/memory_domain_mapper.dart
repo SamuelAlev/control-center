@@ -16,7 +16,6 @@ class MemoryDomainMapper {
       label: row.label,
       description: row.description,
       createdAt: row.createdAt,
-      createdByRole: row.createdByRole,
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -95,13 +96,13 @@ class _Session implements SteeringSessionView {
   @override
   final String? runLogId;
   @override
-  final String? workspaceId = 'ws-1';
+  final String workspaceId = 'ws-1';
   @override
-  final String? conversationId = 'conv-1';
+  final String conversationId = 'conv-1';
+  @override
+  final RunRole runRole = RunRole.agent;
   @override
   final String? spaceId = 'space-1';
-  @override
-  final String? agentId = 'agent-1';
   @override
   bool get acceptsSteering => true;
   @override
@@ -118,7 +119,6 @@ class _Session implements SteeringSessionView {
 
 AgentRunLog _run(String id, String? person) => AgentRunLog(
   id: id,
-  agentId: 'agent-1',
   workspaceId: 'ws-1',
   conversationId: 'conv-1',
   spaceId: 'space-1',

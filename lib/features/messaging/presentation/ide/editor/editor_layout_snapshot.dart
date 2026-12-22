@@ -76,7 +76,7 @@ const EditorLayoutCodec messagingLayoutCodec = EditorLayoutCodec(
     MessagingTabKinds.file: ['repoId', 'path'],
     // A rig tab with no surface has no machine to show.
     MessagingTabKinds.rig: ['surface'],
-    MessagingTabKinds.plan: ['planKind', 'planId'],
+    MessagingTabKinds.plan: ['planId', 'conversationId', 'spaceId'],
     MessagingTabKinds.goal: ['workspaceId', 'goalId'],
     MessagingTabKinds.artifact: ['workspaceId', 'workProductId'],
     MessagingTabKinds.agentActivity: ['workspaceId', 'spaceId', 'runId'],
@@ -84,7 +84,6 @@ const EditorLayoutCodec messagingLayoutCodec = EditorLayoutCodec(
       'workspaceId',
       'spaceId',
       'conversationId',
-      'agentId',
     ],
     MessagingTabKinds.environmentLogs: ['workspaceId', 'spaceId', 'target'],
   },

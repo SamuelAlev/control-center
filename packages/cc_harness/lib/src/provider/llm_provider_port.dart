@@ -378,7 +378,7 @@ class LlmError extends LlmEvent {
 /// summarization request plus one main request, while the loop accounted for
 /// 17. Work moved into an auxiliary call made the run *look* cheaper. Tagging
 /// the purpose at the call site is what lets a ledger price every caller —
-/// main turns, compactions, advisor reviews, side requests, subagent turns —
+/// main turns, compactions, advisor reviews, side requests —
 /// against the same budget.
 enum LlmCallPurpose {
   /// The primary agent turn.
@@ -393,7 +393,8 @@ enum LlmCallPurpose {
   /// A one-off side question or handoff document.
   sideRequest,
 
-  /// A subagent's own turns.
+  /// The turns of an in-process subagent; kept so recorded ledgers still
+  /// read.
   subagent;
 
   /// The wire spelling used by the observability/accounting layer.

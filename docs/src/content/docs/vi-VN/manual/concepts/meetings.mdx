@@ -2,7 +2,7 @@
 title: Cuộc họp và lịch
 description: Cách ghi cuộc họp cục bộ, phiên âm và nhãn người nói hoạt động, dữ liệu rời khỏi máy ở đâu, và cách Google Calendar giữ đồng bộ.
 slug: vi-VN/so-tay/khai-niem/cuoc-hop
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Một **cuộc họp** là một cuộc gọi đã được ghi lại và phiên âm, kèm ghi chú, mục hành động và quyết định. Một **sự kiện lịch** là một lịch hẹn được đồng bộ từ Google Calendar. Bạn có thể liên kết chúng với nhau, dù chúng vẫn là các bản ghi riêng biệt trong một không gian làm việc.
@@ -16,6 +16,7 @@ Việc viết bản tóm tắt chạy như một lượt agent thông thường 
 :::
 
 - **Ghi hai kênh:** micro của bạn (`You`) và âm thanh hệ thống (`Others`) được ghi riêng qua các API hệ điều hành không cần driver (Core Audio taps trên macOS, WASAPI loopback trên Windows, PipeWire/PulseAudio trên Linux). Trong trình duyệt, chia sẻ một tab hoặc màn hình có bật âm thanh.
+- **Hồ sơ đầu vào:** **Cài đặt → Bạn → Âm thanh** quyết định micro được xử lý thế nào trước khi giọng nói được chuyển thành văn bản, cho cả cuộc họp lẫn đọc chính tả. **Cách ly giọng nói** (mặc định) triệt tiêu những gì máy tính này đang phát qua micro và giảm nhạc, video cùng âm thanh khác dưới giọng bạn; **Phòng thu** không áp dụng xử lý nào; **Tùy chỉnh** đặt từng mục khử tiếng vọng và khử tiếng ồn. Giọng nói từ tivi hoặc người khác trong phòng, khi bạn im lặng, vẫn là lời nói và vẫn có thể được chuyển thành văn bản.
 - **Mô hình giọng nói:** được tải xuống ở lần khởi động đầu tiên và nạp khi máy chủ khởi động (khởi động lại sau khi đổi trong **Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp**): Parakeet TDT 0.6B v3 (mặc định, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) hoặc Whisper base.en (~198 MB).
 - **Hồ sơ giọng nói:** đổi tên một người nói có thể lưu dấu vân giọng nói của họ để tự động nhận diện trong các cuộc họp của không gian làm việc sau này.
 - **Lưu trữ:** âm thanh thô nằm dưới `<dataDir>/meetings/<meetingId>/` và không bị tự động xóa. Agent không có công cụ nào để đọc trực tiếp các cuộc họp; quyết định chỉ đến được với họ khi được thêm vào bộ nhớ.
@@ -37,4 +38,4 @@ Tài khoản lịch thuộc về một không gian làm việc và một thành 
 ## Khái niệm liên quan
 
 - [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
-- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/)

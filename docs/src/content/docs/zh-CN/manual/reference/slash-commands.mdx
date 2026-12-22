@@ -2,7 +2,7 @@
 title: 斜杠命令、快捷键与路由
 description: 输入框斜杠命令、魔法关键字、键盘快捷键、无障碍说明，以及每一条应用 URL 路由。
 slug: zh-CN/手册/参考/斜杠命令
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## 斜杠命令
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | 派发 | 立即开始安排周期性唤醒（最短 60 秒；省略 `every` 则为自定节奏的 1–60 分钟）。标志：`--max`、`--days`（默认 30）、`--budget` |
 | `/schedule <when> [flags] <prompt>` | 派发 | 安排稍后的唤醒（`in 2h`、`at 09:00`、`at <ISO>`、`cron "0 9 * * 1-5"`）。标志与 `/loop` 相同 |
 | `/refine` | 派发 | 简短的只读审查，提出改进建议，位于 **记忆 → 改进** 下（每个对话每 20 分钟最多 1 次） |
-| `/vibe [task]` | 派发（内置） | 导演模式：只读工具加 5 个工作者动词，用于派生并行编辑器 |
 | `/compact` | 本地 → 服务器 | 将较早的历史汇总为压缩上下文（等待当前轮次结束） |
 | `/shake [tool_output\|images\|all]` | 本地 → 服务器 | 丢弃旧的工具输出或截图，不发起任何模型调用（默认 `tool_output`） |
 | `/context [agent]` | 本地 | 打开上下文浏览器标签页（`Context · <name>`），显示每一层的 token 成本 |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | 派发（内置） | 应用已安装的工作区技能（仓库技能使用 `/skill:<repo>:<name>`） |
 | `/<custom> [args]` | 派发（内置） | 运行位于 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 下的 Markdown 命令（`$1`、`$@`、`$ARGUMENTS`） |
 
-**魔法关键词（内置执行框架，代码块之外单独出现的小写形式）：** `ultrathink`（本轮最大推理力度）、`orchestrate`（并行委派与验证）。
+**魔法关键词（内置执行框架，代码块之外单独出现的小写形式）：** `ultrathink`（本轮最大推理力度）、`orchestrate`（将工作拆分为子会话，并验证每个结果）。
 
 ## 键盘快捷键
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | 下一个 / 上一个空间，或发送消息（编辑框） |
 | **差异查看器** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | 下一个 / 上一个文件 / 标记为已查看 / 折叠 / 文件列表 / 查找（`Enter`/`Shift+Enter`、`Esc`、`Cmd/Ctrl+C`） |
 | **工作区选择器** | `Cmd/Ctrl+N` / `Enter` | 新建工作区 / 打开所选项 |
-| **设置** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜索 / 下一页 / 上一页 / 新建智能体或仓库 / 重新扫描适配器 |
+| **设置** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜索 / 下一页 / 上一页 / 新建仓库 / 重新扫描适配器 |
 | **新闻流** | `J` / `K` / `Enter` / `S` / `R` | 下一条 / 上一条 / 打开 / 收藏 / 刷新 |
 | **个人资料** | `R` / `/` / `Cmd/Ctrl+F` | 刷新 / 聚焦搜索 |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`、`/tickets/:ticketId`、`/projects/:projectId` | — | 工单与项目 |
 | `/pull-requests`、`/compose`、`/:owner/:repo/:prNumber` | `?repo=`、`?space=`、`?tab=`、`?comment=`、`?commits=`、`?forge=` | PR 列表、编辑器、工作台 |
 | `/pipelines`、`/run`、`/:runId` | `?pipelineId=`、`?attempt=` | 流水线列表、启动器、运行详情 |
-| `/plans`、`/plans/:kind/:id` | — | 计划工作室（`orchestration` \| `document`） |
 | `/meetings`、`/record`、`/:meetingId` | — | 会议列表、录制器、会议纪要 |
 | `/calendar`、`/calendar/:eventId` | — | 日历视图与事件详情 |
 | `/newsfeed`、`/newsfeed/article/:articleId` | — | 订阅源与阅读器 |
-| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?agent=`、`?status=` | 用量、洞察、实时、质量、脚本 |
+| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?status=` | 用量、洞察、实时、质量、脚本 |
+| `/observability/runs`、`/observability/runs/:runId` | `?space=`、`?conversation=`、`?child_of=`、`?role=`、`?model=`、`?status=`、`?ended=` | 运行页面及单次运行 |
 | `/users/:login`、`/teams/:organization/:slug` | — | GitHub 用户与团队个人资料 |
 | `/api-keys` | — | API 密钥（仅 URL） |
 
 **设置路由**（`/settings` → `/settings/you/profile`）：
 
 - **个人：** `profile`（`?section=accounts`）、`appearance`、`audio`、`notifications`、`commits`、`desktop`、`devices`、`newsfeed`、`labs`。
-- **工作区：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`agents`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
+- **工作区：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`models`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
 - **服务器：** `connection`、`sso` *（所有者）*、`providers`（`?adapter=`）、`mcp` *（所有者/管理员）*、`voice`、`rigs`、`sandbox`、`people` *（所有者）*、`audit` *（所有者/管理员）*、`maintenance`（`?section=diagnostics\|backup\|about`）。
 
 ## 另请参阅

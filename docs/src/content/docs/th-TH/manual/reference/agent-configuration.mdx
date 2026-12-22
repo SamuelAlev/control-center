@@ -1,37 +1,58 @@
 ---
-title: การตั้งค่าเอเจนต์และวงจรชีวิตของตั๋วงาน
-description: ฟิลด์ของเอนทิตีเอเจนต์ อีนัม การตั้งค่า .agents/harness.json ฮุกของเชลล์ สถานะสด และการเปลี่ยนสถานะตั๋วงานพร้อมฟิลด์.
+title: การตั้งค่าการรัน การสนทนาย่อย และวงจรชีวิตของตั๋วงาน
+description: การตั้งค่าการรัน ฟิลด์และขีดจำกัดของการสนทนาย่อย การตั้งค่า .agents/harness.json ฮุกของเชลล์ และการเปลี่ยนสถานะกับฟิลด์ของตั๋วงาน
 slug: th-TH/คู่มือ/อ้างอิง/การตั้งค่าเอเจนต์
-sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
+sourceHash: b73d34c7182d04ce8708092c4c1f01c4883be05b
 ---
 
-## ฟิลด์ของเอนทิตีเอเจนต์
+## การตั้งค่าการรัน
+
+อะแดปเตอร์ โมเดล และความพยายามของการรัน (`RunSettings`):
 
 | ฟิลด์ | ชนิด | หมายเหตุ |
 | --- | --- | --- |
-| `id`, `workspaceId` | `String` | ID ที่ไม่ซ้ำและเวิร์กสเปซเจ้าของ (จำเป็น) |
-| `name`, `title` | `String` | ID สั้นสำหรับ `@`-mention และชื่อบทบาท (จำเป็น ห้ามว่าง) |
-| `agentMdPath` | `String` | พาธไปยังไฟล์นิยาม `.md` ของเอเจนต์ |
-| `reportsTo` | `String?` | ID ของเอเจนต์แม่ |
-| `skills` | `AgentSkills` | ชุด ID ของสกิลที่ไม่เปลี่ยนแปลงและไม่คำนึงตัวพิมพ์ |
-| `persona`, `systemPrompt` | `String?` | บุคลิกเชิงพฤติกรรม และ **คำสั่งของเอเจนต์** ที่ต่อท้าย |
-| `adapterId`, `modelId` | `String?` | `cc-harness` (ค่าเริ่มต้นเมื่อเป็น null) หรือ `claude-code`; ID ของโมเดล |
-| `effort` | `String?` | รหัสระดับการใช้เหตุผล (มาจาก `thinkingLevels` ของโมเดลที่เลือก) |
-| `contextSize` | `int?` | โทเคนบริบทสูงสุด (จำกัดค่าของตัวในตัว และแสดงมิเตอร์ของ Claude Code) |
-| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
-| `visibility` | `AgentVisibility` | `workspace` (ค่าเริ่มต้น) หรือ `private` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (ค่าเริ่มต้น), `paused` (หยุดเพราะงบ รอได้ ≤7 วัน), `archived` |
-| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | เพดานรายเดือนเป็นไมโครดอลลาร์ (`0` = ไม่จำกัด) หรือนโยบายที่ใช้ร่วมกัน |
-| `silenceTimeoutMinutes` | `int?` | ค่าที่แทนที่ (`1–240`) |
-| `maxConcurrentTasks` | `int` | ค่าเริ่มต้น `1` (ความจุการปรากฏตัว) |
-| `strictMode` | `bool` | เก็บเป็น **ตรวจตัวตนแบบเข้มงวด** ยังไม่ถูกใช้ตอนรันไทม์ |
-| `createdAt` | `DateTime` | เวลาที่สร้าง |
+| `adapterId` | `String` | อะแดปเตอร์: `cc-harness` (Control Center built-in) หรือ `claude-code` |
+| `modelId` | `String` | โมเดลที่อะแดปเตอร์แสดงรายการไว้สำหรับเวิร์กสเปซ (`list_models`, `runModels.list`) เขียนในรูป `adapter/model` |
+| `effort` | `String?` | หนึ่งในระดับความพยายามของโมเดล หรือไม่มีเลยสำหรับโมเดลที่ไม่มีระดับ |
 
-**`AgentLiveState` ที่คำนวณได้ (ลำดับการเรียง):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, เฉพาะต่อการรัน) → `succeeded` (4, เฉพาะต่อการรัน) → `idle` (5) → `neverRun` (6).
+**ที่มาของค่าเหล่านี้:**
+
+| การรัน | การตั้งค่า |
+| --- | --- |
+| เอเจนต์ของการสนทนา | ค่าของการสนทนาเอง มิฉะนั้นใช้ `default_run_settings` ของเวิร์กสเปซ |
+| เอเจนต์ของการสนทนาย่อย | ค่าของตัวเอง คือค่าที่ `spawn_agent` ระบุไว้ มิฉะนั้นใช้ค่าของการสนทนาหลัก ซึ่งถูกบันทึกลงในการสนทนาย่อยตอนที่เริ่ม |
+| ตัวตรวจ (`run_role = checker`) | ค่าของเป้าหมาย มิฉะนั้นใช้ค่าของสเปซ มิฉะนั้นใช้ค่าของการสนทนา |
+| ขั้นตอนของไปป์ไลน์ | เอเจนต์แบบอินไลน์ของขั้นตอนนั้น มิฉะนั้นใช้โหนดเอเจนต์ตัวแรกที่เชื่อมอยู่และกำหนดค่าเหล่านี้ มิฉะนั้นใช้ค่าเริ่มต้นของเวิร์กสเปซ |
+| งานสั้น (ชื่อ, `/btw`, `/handoff`, การสัมภาษณ์ `/goal`) | `small_task_run_settings` มิฉะนั้นใช้โมเดลที่เร็วของผู้ให้บริการของค่าเริ่มต้น มิฉะนั้นใช้ค่าเริ่มต้น ปิดไว้เมื่อไม่มีค่าใดเลย |
+
+การรันที่ไม่มีการตั้งค่าจะถูกปฏิเสธด้วย `run_settings_missing` อะแดปเตอร์ โมเดล หรือความพยายามที่ไม่รู้จักจะถูกปฏิเสธ ไม่มีการสลับเป็นค่าอื่นเด็ดขาด `conversation.setRunSettings` ต้องมีสิทธิ์เขียนในสเปซ และมีผลตั้งแต่การรันถัดไป การเปลี่ยนอะแดปเตอร์จะเริ่มเซสชันเนทีฟใหม่
+
+## การสนทนาย่อย
+
+การสนทนาย่อยคือแถวใน `conversations` ที่มีการสนทนาหลัก มีเพียงการสนทนาย่อยเท่านั้นที่ตั้งค่าฟิลด์เหล่านี้:
+
+| ฟิลด์ | ชนิด | หมายเหตุ |
+| --- | --- | --- |
+| `parentConversationId` | `String` | การสนทนาที่เอเจนต์ของมันเริ่มการสนทนาย่อยนี้ ในสเปซเดียวกัน |
+| `spawnDepth` | `int` | 1 สำหรับการสนทนาย่อยของราก และ 2 สำหรับการสนทนาย่อยของการสนทนาย่อย |
+| `title` | `String` | วัตถุประสงค์ของการสนทนา 1 ถึง 80 ตัวอักษร ไม่ซ้ำกันในหมู่การสนทนาย่อยของการสนทนาหลักเดียวกัน (การสนทนาย่อยที่ปิดแล้วยังคงเก็บชื่อของมันไว้) |
+| `task` | `String` | คำสั่งงานของการสนทนาย่อย ปักไว้บนสุดของแท็บ |
+| `runSettings` | `RunSettings` | อะแดปเตอร์ โมเดล และความพยายามที่การรันของมันใช้ |
+| `skills` | `List<String>?` | ข้อมูลอ้างอิงสกิล (`slug` หรือ `repo:<repoId>:<slug>`) ค่า null หมายถึงเสนอทุกสกิลที่การสนทนาหลักมี |
+| `readOnly` | `bool` | โปรไฟล์การรันแบบอ่านอย่างเดียว สืบทอดมาจากการรันหลักที่เป็นแบบอ่านอย่างเดียว |
+| `subAgentState` | enum | `running`, `queued` (รอช่องที่กำลังทำงาน), `idle` (ปลุกได้), `stopped` (ปิดแล้ว การเขียนในการสนทนานั้นจะเปิดใหม่) |
+
+การสนทนาย่อยจะอยู่ในโหมดเอเจนต์ (`chat`) เสมอ การรันของมันทำแทนบุคคลที่การรันของการสนทนาหลักทำแทน ส่วนการรันที่บุคคลเริ่มด้วยการเขียนในการสนทนาย่อยจะทำแทนบุคคลนั้น
+
+**ขีดจำกัด:** ความลึก 2 (ราก คือ 0) การสนทนาย่อยที่ยังไม่ปิดไม่เกิน 8 ต่อต้นไม้ การรันที่กำลังทำงานไม่เกิน 4 ต่อการสนทนาหลัก (ที่เหลือรอในคิว) ข้อความยาวได้ถึง 16,384 ตัวอักษร 10 ข้อความต่อคู่การสนทนาต่อนาที และ 100 ข้อความในต้นไม้ระหว่างข้อความของบุคคลแต่ละครั้ง (`agent_turn_ceiling`)
+
+**ชนิดการปฏิเสธ:** `agent_depth_exceeded`, `agent_turn_ceiling`, `agent_roster_full`, `agent_message_too_long`, `agent_rate_limited`, `agent_reply_cycle`, `agent_bad_reply`, `agent_bus_busy`, `agent_question_answered`, `agent_title_taken`, `agent_title_invalid`, `agent_unknown_title`, `agent_child_closed`, `agent_not_parent`, `agent_unknown_model`, `agent_skills_outside_parent`, `agent_spawn_failed` และ `budget_blocked` (การสร้างการสนทนาย่อยขณะที่[งบประมาณของเวิร์กสเปซ](/th-TH/คู่มือ/วิธีทำ/จัดการต้นทุน/#ตั้งงบประมาณรายเดือนของเวิร์กสเปซ)กำลังพักการรัน) สิ่งที่บุคคลทำกับการสนทนาย่อยไม่ได้: `conversation_child_mode` (เปลี่ยนโหมดของมัน) `conversation_child_archive` (เก็บถาวรด้วยตัวเอง ให้ปิดหรือเก็บถาวรรากของมันแทน) `conversation_child_fork` (แยกเป็นการสนทนาใหม่) `conversation_child_target` (เป้าหมาย ตารางเวลา กฎการปลุก การเริ่มตั๋วงาน สะพานแชต หรือเธรดที่ผูกกับมัน) และ `conversation_not_child` (การกระทำของการสนทนาย่อยกับราก) `/plan` ในการสนทนาย่อยถูกปฏิเสธในฐานะการเปลี่ยนโหมด ชื่อของการสนทนาย่อยมี 1 ถึง 80 ตัวอักษร ไม่ซ้ำกับพี่น้องโดยไม่สนตัวพิมพ์ และต้องไม่เป็น `parent`, `all` หรือ `you`
+
+**ข้อความ** (`agent_messages`): `from_conversation_id`, `to_conversation_id`, `kind` (`message`, `question`, `answer`, `progress`, `report`), `body`, `reply_to`, `created_at`, `delivered_at` ข้อความจะถูกบันทึกก่อนส่งถึง และโน้ต `progress` จะไม่เริ่มการรันเลย
 
 ## `.agents/harness.json` (ฮาร์เนสในตัว)
 
-โหลดจากไดเรกทอรีทำงานของการรันก่อน จากนั้นจาก `agents/<slug>/` (คีย์ทั้งหมดไม่บังคับ; `hooks` ในไฟล์นี้จะถูกเพิกเฉย):
+โหลดจากไดเรกทอรีทำงานของการรัน (คีย์ทั้งหมดไม่บังคับ; `hooks` ภายในไฟล์นี้จะถูกเพิกเฉย):
 
 | คีย์ | ค่าเริ่มต้น | ผล |
 | --- | --- | --- |
@@ -43,7 +64,7 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 
 ## ฮุกของเชลล์ (เฉพาะเจ้าของเซิร์ฟเวอร์)
 
-วางด้วยตนเองที่ `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (สคริปต์ที่รันได้พร้อม shebang หมดเวลา 30 วินาที และทำงานในแซนด์บ็อกซ์โดยไม่มีข้อมูลรับรองเลย):
+วางด้วยตนเองที่ `<data dir>/_agent_hooks/<workspace id>/hooks.json` ใช้กับทุกการรันของเวิร์กสเปซ (สคริปต์ที่รันได้พร้อม shebang หมดเวลาใน 30 วินาที และทำงานในแซนด์บ็อกซ์โดยไม่มีข้อมูลรับรองเลย):
 
 | คีย์ | เมื่อใด | พฤติกรรมของรหัสออก |
 | --- | --- | --- |
@@ -75,12 +96,14 @@ sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 - **ลำดับความสำคัญ (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
 - **ผู้ให้บริการ:** `local` (ค่าเริ่มต้น), `linear` (กระจกจากระยะไกล); `jira` และ `clickup` แสดงว่าจะมาเร็ว ๆ นี้ การซิงก์ GitHub Issues จะเก็บเป็น `provider: local` + `originKind: externalSync`.
 - **ที่มา:** `manual` (ค่าเริ่มต้น), `externalSync` (การดึงจากผู้ให้บริการภายนอก) ประกาศไว้แต่ยังไม่ได้ใช้: `pipelineStep`, `agentDelegation`, `recovery`.
+- **ผู้รับมอบหมาย:** บุคคล (`assignedUserId`) **เริ่มด้วย AI** (`tickets.startWithAi` หรือ `start_ticket_with_ai` จากการรัน) เปิดการสนทนาในสเปซของตั๋วงานด้วยโมเดลเริ่มต้นของเวิร์กสเปซ และเก็บไว้เป็น `conversationId` การปฏิเสธคือ `ticket_already_started`, `ticket_closed`, `ticket_space_missing` และ `run_settings_missing`
 - **ความสัมพันธ์:** ขอบที่เก็บไว้ `blocks`, `relates_to`, `duplicate_of` (พร้อม `parentTicketId`) สร้างค่า `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
 - **จุดคอขวดของการเปลี่ยนแปลงข้อมูล:** `TicketWorkflowService` ตรวจความเป็นเจ้าของเวิร์กสเปซ (`WorkspaceMismatchException`) ใช้การลองใหม่แบบ optimistic ด้วย `version` และบังคับใช้การเปลี่ยนสถานะเว้นแต่จะบังคับ.
-- **ฟิลด์กระจกเทียบกับฟิลด์ซ้อนทับ:** กระจก (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) เทียบกับซ้อนทับ (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
+- **ฟิลด์กระจกเทียบกับฟิลด์ซ้อนทับ:** กระจก (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) เทียบกับซ้อนทับ (`parentTicketId`, `projectId`, `assignedUserId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `conversationId`, `linkedPrIds`, `collaborators`)
 
 ## ดูเพิ่มเติม
 
-- [สร้างและกำหนดค่าเอเจนต์](/th-TH/คู่มือ/วิธีทำ/สร้างเอเจนต์/)
+- [เลือกโมเดลและความพยายาม](/th-TH/คู่มือ/วิธีทำ/เลือกโมเดลและความพยายาม/)
+- [การทำงานกับการสนทนาย่อยและสเปซแบบขนาน](/th-TH/คู่มือ/วิธีทำ/เอเจนต์แบบขนาน/)
 - [ตั๋วงานและโปรเจกต์](/th-TH/คู่มือ/วิธีทำ/จัดการตั๋วงาน/)
 - [ขั้นตอนไปป์ไลน์และเหตุการณ์โดเมน](/th-TH/คู่มือ/อ้างอิง/ขั้นตอนไปป์ไลน์/)

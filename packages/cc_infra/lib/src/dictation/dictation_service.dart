@@ -6,6 +6,7 @@ import 'package:cc_domain/features/meetings/domain/services/speech_activity_dete
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
+import 'package:cc_infra/src/speech/speech_front_end.dart';
 
 /// Server-side dictation transcription (PRD 25 §2). Reuses the meeting
 /// recorder's rolling-window transcriber, so a long dictation never hits the
@@ -23,6 +24,10 @@ import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
 /// One PCM16 (16 kHz mono) space per session, keyed by a server-minted id. The
 /// heavy decode already runs on the transcriber's worker isolate, off the
 /// server's main loop.
+///
+/// What reaches the recognizer goes through the [SpeechFrontEnd] first: only
+/// the stretches its gate takes for speech become windows, and a session
+/// started with noise suppression has what plays under the voice turned down.
 class DictationService {
   /// Creates a [DictationService] over [transcriber] (the installed ASR model).
   ///
@@ -31,9 +36,11 @@ class DictationService {
   /// kept it resident for the rest of the server's life.
   DictationService({
     required SpeechTranscriber transcriber,
+    required SpeechFrontEnd frontEnd,
     MeetingTranscriptionService? transcription,
     this._onIdle,
   }) : _transcriber = transcriber,
+       _frontEnd = frontEnd,
        _transcription =
            transcription ??
            MeetingTranscriptionService(
@@ -43,7 +50,8 @@ class DictationService {
              // The microphone is opened without automatic gain, and a
              // dictation has no echo to reject: a fixed loudness gate only
              // loses the words of a quiet voice.
-             detectorFactory: AdaptiveRmsSpeechActivityDetector.new,
+             detectorFactory: () =>
+                 frontEnd.gate(AdaptiveRmsSpeechActivityDetector()),
            );
 
   /// After this much of an open window, a dictation cuts at the next short
@@ -55,6 +63,7 @@ class DictationService {
   static const int dictationMaxWindowMs = 7000;
 
   final SpeechTranscriber _transcriber;
+  final SpeechFrontEnd _frontEnd;
   final MeetingTranscriptionService _transcription;
   final void Function()? _onIdle;
 
@@ -67,7 +76,10 @@ class DictationService {
   /// Starts a session for [workspaceId] and returns its id. The workspace is
   /// carried for isolation/audit even though a single dictation writes nothing
   /// to the DB — it exists only in memory until the client inserts the text.
-  String start(String workspaceId) {
+  ///
+  /// With [noiseSuppression] the audio is cleaned before it is transcribed
+  /// (see [SpeechFrontEnd.microphone]).
+  String start(String workspaceId, {required bool noiseSuppression}) {
     final id = 'dictation-$workspaceId-${_counter++}';
     final session = _DictationSession();
     _sessions[id] = session;
@@ -84,7 +96,10 @@ class DictationService {
 
     session.sub = _transcription
         .transcribe(
-          session.input.stream,
+          _frontEnd.microphone(
+            session.input.stream,
+            noiseSuppression: noiseSuppression,
+          ),
           onInterim: (window) {
             if (!session.output.isClosed) {
               session.output.add(

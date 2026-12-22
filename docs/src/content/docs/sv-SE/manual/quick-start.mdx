@@ -2,7 +2,7 @@
 title: Snabbstart
 description: Konfigurera Control Center och skicka din första uppgift till en AI-agent på fem minuter.
 slug: sv-SE/handbok/snabbstart
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Be dem om en inbjudnings- eller parkopplingslänk, klicka på **Klistra in en pa
    - **Du:** välj ditt användarnamn.
    - **Inloggning:** välj **Använd Control Centers appar** (snabbast), **Använd mina egna appar** (ett steg, **Skapa min GitHub-app** finns tillgänglig) eller **Använd en egen Connect-server**.
    - **Anslut:** logga in på GitHub eller klistra in en GitLab- eller Bitbucket-token.
-   - **Arbetsyta:** namnge din första arbetsyta. Den startar med sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`) plus de inbyggda pipelinerna.
+   - **Arbetsyta:** namnge din första arbetsyta. Den startar med de inbyggda pipelinerna.
    - **Sandlåda:** välj din inställning för sandlådor.
-   - **Adapter:** välj **Control Center (built-in)** och logga in hos en modellleverantör så att modellistan fylls i. Ditt val gäller alla sex seedade agenter.
    - **Röst (valfritt):** installera en talmodell på enheten för diktering, eller hoppa över det.
 
 3. **Lägg till ett repositorium**
 
    Öppna **Inställningar → Arbetsyta → Arkiv** och klicka på **Lägg till arkiv**. Bläddra bland mapparna på servermaskinen, markera en Git-checkout vars `origin` pekar på GitHub, GitLab eller Bitbucket och registrera den.
 
-4. **Kontrollera din agents modell**
+4. **Anslut en modellleverantör**
 
-   Öppna **Inställningar → Arbetsyta → Agenter**, välj `engineer` och kontrollera att **Adapter** och **Modell** är ifyllda. (Agenter i ytterligare arbetsytor som du skapar senare startar tomma och behöver att båda anges.)
+   Öppna **Inställningar → Server → Modellleverantörer** och logga in hos en leverantör. Claude Code räknas också som en: när Claude Code CLI är installerat på servermaskinen listas dess modeller, och du loggar in på samma sida (eller när dess första körning ber dig om det). Tills en modell kan köras i arbetsytan säger skrivfältet det och håller skickandet avstängt; ett klick på dess modellchip öppnar den här sidan. Meddelandet försvinner av sig självt när en modell listas, eller klicka på **Kontrollera igen**. Bara serverägaren kan ansluta en leverantör; alla andra ombeds att låta ägaren göra det.
 
 5. **Skicka en uppgift**
 
-   Klicka på **+** bredvid **Ytor** i sidofältet, ge ytan ett namn, lägg till `engineer` under **Lägg till agenter** och klicka på **Skapa**. Skriv en liten uppgift för ditt repo och tryck på Enter.
+   I sidofältet klickar du på **+** bredvid **Ytor**, namnger ytan och klickar på **Skapa**. Skriv en liten uppgift för ditt repo och tryck på Enter. Om arbetsytan inte har någon standardmodell ännu öppnas i stället **Modell och insats**: välj en modell, tryck på **Tillämpa** och tryck sedan på Enter igen (ditt utkast finns kvar i skrivfältet). Det första valet blir arbetsytans standardmodell, och ett kort meddelande säger var det ändras (**Inställningar → Arbetsyta → Modeller**). Om en modell redan kunde köras när du skapade arbetsytan (till exempel om Claude Code var installerat) startar arbetsytan med den modellen som standard, och din uppgift skickas direkt. Se [Välj modell och insats](/sv-SE/handbok/how-to-guider/valj-modell/).
 
    Control Center ger ytan en egen isolerad kopia av ditt repositorium. Din lokala utcheckning berörs aldrig.
 
 6. **Se den köras**
 
-   Skicka-knappen blir en stoppknapp medan agenten strömmar sitt resonemang, sina verktygsanrop och sina ändringar. När den är klar öppnar du **Inställningar → Arbetsyta → Agenter → `engineer` → Loggar** för att se körningssammanfattningen, varaktigheten och statusen.
+   Skicka-knappen blir en stoppknapp medan agenten strömmar sitt resonemang, sina verktygsanrop och sina ändringar. När den är klar öppnar du **Observability → Körningar** för att se körningens modell, varaktighet, status och loggar.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Be dem om en inbjudnings- eller parkopplingslänk, klicka på **Klistra in en pa
 
 - [Din första arbetsyta](/sv-SE/handbok/guider/forsta-arbetsyta/): gå igenom arbetsytor i lugn takt och se hur isoleringen fungerar
 - [Granska din första pull request](/sv-SE/handbok/guider/forsta-pr/): granska diffar, kommentera inline och slå ihop
-- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/): trådar, @-omnämnanden, lägen och grenar
-- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/): gör stora önskemål till en godkänd plan
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/): trådar, ytans minne, lägen och grenar
+- [Planera innan du bygger](/sv-SE/handbok/how-to-guider/ytor/#planera-innan-du-bygger): gör stora önskemål till en godkänd plan
 - [Telefonapp och enhetsparkoppling](/sv-SE/handbok/how-to-guider/para-enhet/): styr agenter och godkänn åtgärder på farten

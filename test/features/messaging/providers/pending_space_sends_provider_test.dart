@@ -44,7 +44,6 @@ class _FakeMessaging implements MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   }) async {

@@ -1,48 +1,48 @@
 ---
-title: Tickets, pipelines en orkestratie
-description: Hoe werk verloopt van losse tickets en bewaakte agentdelegatie naar herhaalbare DAG-pipelines en goedgekeurde orkestraties voor het hele team.
+title: Tickets, pipelines en subgesprekken
+description: Hoe werk verloopt van losse tickets die met AI zijn gestart, via subgesprekken die een taak splitsen, naar herhaalbare DAG-pipelines.
 slug: nl-NL/handleiding/concepten/tickets
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center biedt drie manieren om werk te organiseren, afhankelijk van hoe duidelijk de stappen zijn:
 
 | Als je wilt…                                       | Gebruik                                                                   |
 | --- | --- |
-| Eén taak bijhouden of aan één agent geven | **Tickets** (en berichten in een ruimte) |
+| Eén taak bijhouden of aan een agent geven | **Tickets** (en berichten in een ruimte) |
 | Een proces uitvoeren dat je al kent, altijd op dezelfde manier | **Pipelines** |
-| Een groot doel formuleren en een team het plan laten voorstellen | **Orkestratie** |
+| Een groot doel formuleren en een agent het laten splitsen en de delen laten volgen | **Orkestratie**-modus en subgesprekken |
 
-## Tickets en delegatie
+## Tickets en Start met AI
 
-Een **ticket** legt werk vast (titel, status, eigenaar, prioriteit, links, hiërarchie), niet de uitvoering. Een ticket aan een agent toewijzen registreert het eigenaarschap zonder een run te starten. (Toewijzen aan een **team** wekt de leider, en een pipeline-trigger **Ticket toegewezen** kan automatisch starten.)
+Een **ticket** legt werk vast (titel, status, eigenaar, prioriteit, links, hiërarchie), niet de uitvoering. Tickets worden aan personen toegewezen. **Start met AI** opent een gesprek in de ruimte van het ticket, met het standaardmodel van de werkruimte, waarvan de agent aan het ticket werkt; het ticket houdt een link naar dat gesprek bij, dus een tweede start opent het in plaats daarvan. Een pipeline-trigger **Ticket toegewezen** kan ook automatisch werk starten.
 
-- **Spiegel en overlay:** voor gesynchroniseerde trackers zoals Linear bezit de leverancier de *spiegel* (titel, beschrijving, prioriteit, status, labels, URL); Control Center bezit de *overlay* (toewijzing, delegatie, ruimtekoppeling, bovenliggend ticket, project, gekoppelde PR's). Verwijderen gebeurt alleen lokaal, dus gesynchroniseerde tickets kunnen bij de volgende synchronisatie terugkomen.
+- **Spiegel en overlay:** voor gesynchroniseerde trackers zoals Linear bezit de leverancier de *spiegel* (titel, beschrijving, prioriteit, status, labels, URL); Control Center bezit de *overlay* (toewijzing, koppelingen naar ruimte en gesprek, bovenliggend ticket, project, gekoppelde PR's). Verwijderen gebeurt alleen lokaal, dus gesynchroniseerde tickets kunnen bij de volgende synchronisatie terugkomen.
 - **Levenscyclusbewaking:** agenten moeten `backlog → open → inProgress → inReview → done` volgen (plus `blocked`, `failed`, `cancelled`). Mensen kunnen vrij elke status kiezen, inclusief het heropenen van afgeronde tickets.
-- **Bewaakte delegatie:** `delegate_task`, `delegate_ticket` en `ask_agent` voeren controles aan de serverkant uit: maximale ketendiepte **3**, geen cycli, delegatie-autonomie ≤ autonomie van de delegator, en een gedeelde budgetenvelop. Wanneer een kindticket wordt afgerond, wordt de delegerende agent gewekt.
+- **Het werk splitsen:** binnen het gesprek van het ticket geeft de agent delen door aan [subgesprekken](/nl-NL/handleiding/gidsen/parallelle-agenten/), die rapporteren terug zodra ze klaar zijn. Limieten van de server begrenzen diepte, aantal en berichtfrequentie.
 
 ## Pipelines (herhaalbare workflows)
 
 Een **pipeline** is een opgeslagen graaf van stappen; een **run** is één uitvoering met gedeelde status, kosten en hervatbaarheid na herstarts van de server.
 
 - **Staptype versus inhoud:** het *type* bepaalt de planning (na het succes van alle stappen, na het eindigen van alle stappen, of op een routertak); de *inhoud* is het werk (agentprompt, bashscript, PR-opmerking, goedkeuringspoort, doel).
+- **Agents leven in de pipeline:** een **Agent**-knoop bevat instructies, een model en inspanning, en een skilllijst. Stappen die een agent draaien, koppelen een of meer Agent-knopen, definiëren er zelf, of beide; niets wijst naar buiten de pipeline.
 - **Ruimtes en status:** een stap **Open conversation** maakt een gedeelde checkout voor downstream agentstappen (elke stap krijgt een eigen benoemd gesprek). Stappen geven data door via een gedeelde statustas met `{{key}}`-placeholders en reducers, in plaats van elkaar direct aan te roepen.
 - **Triggers:** handmatig, schema, webhook of 24 domeingebeurtenissen. Triggers die niet handmatig zijn, draaien zonder persoon (daarom vereist inschakelen meestal een werkruimtebeheerder). Acht van de 14 ingebouwde pipelines staan uitgeschakeld — **de pipelineschakelaar, niet de trigger, zet ze aan**.
 - **Ingebouwde pipelines:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` en `skill_analysis` staan altijd aan; `workspace_backup` staat standaard aan; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` en `pr_digest` staan uit.
-- **Vangnetten bij fouten:** stappen die langer dan 24 uur zijn opgeschort (behalve goedkeuringen van orkestraties en doelen) en niet-idempotente stappen die door een herstart zijn onderbroken, mislukken in plaats van blind opnieuw te draaien. Nieuwe pogingen gebruiken lineaire of exponentiële backoff voordat `continueOnFail` van toepassing is.
+- **Vangnetten bij fouten:** stappen die langer dan 24 uur zijn opgeschort (behalve doelen) en niet-idempotente stappen die door een herstart zijn onderbroken, mislukken in plaats van blind opnieuw te draaien. Nieuwe pogingen gebruiken lineaire of exponentiële backoff voordat `continueOnFail` van toepassing is.
 
-## Orkestratie (eenmaal plannen, deterministisch uitvoeren)
+## Orkestratie-modus (splitsen, volgen, rapporteren)
 
-Wanneer je een orkestrator (meestal `ceo`) een groot doel geeft, levert die een gestructureerd voorstel op: het herformulierde **doel**, **rollen** (bestaande of nieuwe aanstellingen), een **subticket-DAG**, optioneel **onderzoek of discussie**, **synthese** en een **budget**, verankerd aan een bovenliggend ticket en een gedeelde ruimte.
+Wanneer je een gesprek in **Orkestratie**-modus een groot doel geeft, bewerkt de agent zelf niets. Die splitst het werk in [subgesprekken](/nl-NL/handleiding/gidsen/parallelle-agenten/), elk met een titel en een op zichzelf staande taak, volgt ze terwijl ze terugrapporteren, controleert wat terugkomt en rapporteert aan jou. De subgesprekken bewerken zoals gewoonlijk, op dezelfde checkout. Wat er gestart mag worden, is begrensd door dezelfde limieten als elk subgesprek, door je guardrails (een run starten kan om goedkeuring vragen) en door het budget van de werkruimte.
 
-- **Agenten plannen, mensen keuren goed:** er is geen agenttool om een plan goed te keuren. Eenmaal goedgekeurd in Plan Studio zet een deterministische functie het om in een echte pipeline (nul LLM-aanroepen), stelt nieuwe rollen aan in een **team**, zet het bovenliggende ticket onder een **project** en start de run die namens jou handelt.
-- **Budgetplafond:** vóór elke nieuwe stap controleert de server de uitgaven tegen het budget. Bij het plafond wacht de run (lopende stappen maken af) tot de aanvrager op **Limiet verhogen** klikt.
+Een proces dat je telkens op dezelfde manier uitvoert, sla je liever op als pipeline. Een pipeline-run kan een **kostenlimiet** dragen: bij de limiet houdt de run in (lopende stappen maken af) totdat de aanvrager of een beheerder van de werkruimte op **Limiet verhogen** klikt.
 
 ## Gerelateerde gidsen
 
 - [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
 - [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
-- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
+- [Met subgesprekken en parallelle ruimtes werken](/nl-NL/handleiding/gidsen/parallelle-agenten/)
 
 ## Gerelateerde concepten
 

@@ -8,6 +8,7 @@ import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 /// How many schema-violating `submit_output` calls are tolerated before the
 /// run is failed (prevents an agent burning unbounded tokens re-trying).
@@ -42,10 +43,10 @@ class SubmitOutputTool extends McpTool {
   @override
   String get name => 'submit_output';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The run is the caller's own: its conversation comes from the run's
+  /// attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   /// Not for scripts: submitting the run's output lets the run end, and three
   /// rejected payloads fail it, so the model submits after reading each
@@ -56,7 +57,7 @@ class SubmitOutputTool extends McpTool {
   @override
   String get description =>
       'Submit the structured output payload for your current pipeline run. '
-      'Resolves your active run from agent_id. If the run declares an expected '
+      'If the run declares an expected '
       'output schema, the payload MUST validate against it: a non-conforming '
       'payload is rejected with the exact list of violations — read them, fix '
       'the payload and call submit_output again. After 3 rejections the run '
@@ -67,10 +68,7 @@ class SubmitOutputTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'Workspace ID.'},
-      'agent_id': {
-        'type': 'string',
-        'description': 'Your own agent id (resolves the active run).',
-      },
+      ...callerAgentProperties,
       'output': {
         'type': 'object',
         'description':
@@ -79,32 +77,35 @@ class SubmitOutputTool extends McpTool {
             'schema.',
       },
     },
-    'required': ['workspace_id', 'agent_id'],
+    'required': ['workspace_id'],
   };
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
       'workspace_id': ArgShape.string,
-      'agent_id': ArgShape.string,
       'output': ArgShape.object,
     });
     if (wrongType != null) {
       return CallResult.error(McpTool.missingArgument(wrongType));
     }
     final workspaceId = arguments['workspace_id'] as String?;
-    final agentId = arguments['agent_id'] as String?;
     if (workspaceId == null || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    if (agentId == null || agentId.isEmpty) {
-      return CallResult.error('Missing agent_id.');
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
 
-    final run = await _runLogs.activeRunForAgent(workspaceId, agentId);
+    final run = await _runLogs.activeRunFor(
+      workspaceId: workspaceId,
+      conversationId: caller.conversationId,
+    );
     if (run == null) {
       return CallResult.error(
-        'No active run found for agent $agentId. submit_output only applies '
+        'No active run found for you. submit_output only '
+        'applies '
         'to a pipeline-dispatched run that is still in progress.',
       );
     }

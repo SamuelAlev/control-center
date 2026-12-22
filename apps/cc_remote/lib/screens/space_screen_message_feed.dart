@@ -25,7 +25,7 @@ extension _SpaceMessageFeed on _SpaceScreenState {
                     loading: () => const CcSpinner(),
                     error: (e, _) => CcAlert(
                       title: l10n.messagesLoadFailed,
-                      description: Text('$e'),
+                      description: Text(refusalOrErrorText(l10n, e)),
                     ),
                     data: (message) => message == null
                         ? const SizedBox.shrink()
@@ -47,7 +47,7 @@ extension _SpaceMessageFeed on _SpaceScreenState {
                                   remoteSpaceLocation(
                                     workspaceId: widget.workspaceId,
                                     spaceId: widget.spaceId,
-                                    conversationId: widget.conversationId,
+                                    conversationId: widget.conversation.id,
                                   ),
                                 ),
                                 child: Text(l10n.jumpToLatest),
@@ -66,7 +66,7 @@ extension _SpaceMessageFeed on _SpaceScreenState {
                 CcEmptyState(
                   icon: AppIcons.triangleAlert,
                   message: l10n.messagesLoadFailed,
-                  description: '$e',
+                  description: refusalOrErrorText(l10n, e),
                 ),
                 CcButton(
                   onPressed: () =>
@@ -119,7 +119,7 @@ extension _SpaceMessageFeed on _SpaceScreenState {
                                     variant: CcButtonVariant.secondary,
                                     onPressed: () => context.push(
                                       remoteWorkspaceLocation(
-                                        '/spaces/${Uri.encodeComponent(widget.spaceId)}/history?conversation_id=${Uri.encodeQueryComponent(widget.conversationId)}',
+                                        '/spaces/${Uri.encodeComponent(widget.spaceId)}/history?conversation_id=${Uri.encodeQueryComponent(widget.conversation.id)}',
                                         widget.workspaceId,
                                       ),
                                     ),

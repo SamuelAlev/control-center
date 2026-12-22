@@ -9,6 +9,7 @@ import 'package:cc_persistence/database/daos/imported_authority_hold_dao.dart';
 import 'package:cc_persistence/database/schema/converged_database.dart';
 import 'package:cc_persistence/database/tables/workspace_routes_table.dart';
 import 'package:cc_persistence/database/utils/storage_errors.dart';
+import 'package:cc_persistence/database/workspace/agent_prompt_to_convert.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -26,6 +27,8 @@ final class StagedWorkspace {
     required this.sourceInstallId,
     required this.routes,
     required this.heldCount,
+    required this.agentPrompts,
+    required this.agentPromptsToken,
   });
 
   /// The workspace id the file named before it was re-keyed.
@@ -39,6 +42,17 @@ final class StagedWorkspace {
 
   /// How many grants were moved into holds.
   final int heldCount;
+
+  /// The instructions of the agent records converging the file removed (a
+  /// file from before schema 57), for the live database to keep
+  /// ([WorkspaceDatabase.keepAgentPromptsToConvert]) until the server turns
+  /// them into skills; empty for any other file.
+  final List<AgentPromptToConvert> agentPrompts;
+
+  /// The token binding [agentPrompts] to the staged file, which stores it
+  /// (`WorkspaceDatabase.storedAgentPromptsToken`); empty when there are
+  /// none.
+  final String agentPromptsToken;
 }
 
 /// Validates the copy of an imported workspace file at [stagedPath], in
@@ -94,11 +108,14 @@ Future<StagedWorkspace> prepareStagedWorkspace({
   try {
     final int held;
     final List<WorkspaceRoute> routes;
+    final AgentPromptsToConvert agentPrompts;
     try {
       await db.customSelect('SELECT 1').get();
       // Unconditionally: a file already at the current version is exactly
       // the one that would otherwise keep whatever someone added to it.
       await db.convergeSchema();
+      // Held in memory by this connection (it has no upgrade directory).
+      agentPrompts = await db.readAgentPromptsToConvert();
       // Converging drops every trigger, the server's own FTS triggers with
       // them; they are installed again by the next open.
       final converged = db;
@@ -143,6 +160,8 @@ Future<StagedWorkspace> prepareStagedWorkspace({
       sourceInstallId: meta.installId,
       routes: routes,
       heldCount: held,
+      agentPrompts: agentPrompts.prompts,
+      agentPromptsToken: agentPrompts.token,
     );
   } finally {
     if (!closed) {

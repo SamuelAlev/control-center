@@ -84,7 +84,6 @@ void main() {
     // main-id aliasing: the returned id is a fresh uuid.
     final spaceData = await client.call('messaging.createSpace', {
       'name': 'Build',
-      'agent_ids': const <String>[],
     });
     final spaceId =
         (spaceData['space'] as Map<String, dynamic>)['id'] as String;
@@ -219,7 +218,6 @@ void main() {
     // same workspace must not anchor a thread here.
     final otherData = await client.call('messaging.createSpace', {
       'name': 'Other',
-      'agent_ids': const <String>[],
     });
     final otherSpaceId =
         (otherData['space'] as Map<String, dynamic>)['id'] as String;
@@ -267,6 +265,13 @@ void main() {
       client.call('dispatch.sendUserMessage', {
         ...across,
         'content': 'injected',
+      }),
+      notHere,
+    );
+    await expectLater(
+      client.call('dispatch.reviewFeedbackAgent', {
+        ...across,
+        'prompt': 'injected',
       }),
       notHere,
     );
@@ -320,12 +325,65 @@ void main() {
       'space_id': spaceId,
       'conversation_id': standing,
     });
-    expect(
-      [
-        for (final m in untouched['messages'] as List)
-          (m as Map<String, dynamic>)['content'],
-      ],
-      isNot(contains('injected')),
+    expect([
+      for (final m in untouched['messages'] as List)
+        (m as Map<String, dynamic>)['content'],
+    ], isNot(contains('injected')));
+
+    // 8. Nothing is stored in an archived conversation or space, by the
+    // direct store either (`messaging.sendMessage`).
+    Matcher refusedAs(String kind) => throwsA(
+      isA<RemoteRpcException>().having(
+        (e) => (e.data as Map?)?['kind'],
+        'data.kind',
+        kind,
+      ),
     );
+    await client.call('conversation.archive', {'conversation_id': threadId});
+    final intoThread = {'space_id': spaceId, 'conversation_id': threadId};
+    await expectLater(
+      client.call('messaging.sendMessage', {
+        ...intoThread,
+        'content': 'into the archive',
+      }),
+      refusedAs('conversation_archived'),
+    );
+    await expectLater(
+      client.call('dispatch.sendUserMessage', {
+        ...intoThread,
+        'content': 'into the archive',
+      }),
+      refusedAs('conversation_archived'),
+    );
+    await expectLater(
+      client.call('dispatch.reviewFeedbackAgent', {
+        ...intoThread,
+        'prompt': 'into the archive',
+      }),
+      refusedAs('conversation_archived'),
+    );
+    await client.call('messaging.archiveSpace', {'space_id': otherSpaceId});
+    for (final (op, text) in [
+      ('messaging.sendMessage', 'content'),
+      ('dispatch.sendUserMessage', 'content'),
+      ('dispatch.reviewFeedbackAgent', 'prompt'),
+    ]) {
+      await expectLater(
+        client.call(op, {
+          'space_id': otherSpaceId,
+          text: 'into the archived space',
+        }),
+        refusedAs('space_archived'),
+        reason: op,
+      );
+    }
+    final archivedThread = await client.call('messaging.getMessages', {
+      'space_id': spaceId,
+      'conversation_id': threadId,
+    });
+    expect([
+      for (final m in archivedThread['messages'] as List)
+        (m as Map<String, dynamic>)['content'],
+    ], isNot(contains('into the archive')));
   });
 }

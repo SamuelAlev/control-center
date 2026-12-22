@@ -2,7 +2,7 @@
 title: Zamanlamalar ve olay uyandırmaları
 description: Yoklamak yerine ajanları bir aralıkla, cron ile ya da bir depo olayıyla sonradan uyandırın ve bekleyen uyandırmaları ile sınırları yönetin.
 slug: tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Ajanlar beklerken asla uyumaz ya da yoklama yapmaz. Bunun yerine siz ya da ajan bir **uyandırma** planlar — belirli bir saatte ya da bir olay gerçekleştiğinde bir çalıştırmayı başlatan ya da sürdüren, sunucu yeniden başlatmalarında hayatta kalan kalıcı bir veritabanı kaydı.
@@ -37,7 +37,7 @@ Ajanlar zamanlamalar için `wake_me` (en fazla 30 gün, varsayılan 7) ve **izle
 | `on:ticket:<id>` | Bilet sonuçlanır |
 | `on:pipeline_run:<id>` | Bir pipeline çalıştırması biter |
 
-Bir ajanın kendi eylemleri izlemelerini asla tetiklemez. Yerleşik harness’te, arka plan `bash` komutları çıktığında da ajanı uyandırır.
+Zamanlamalar, izlemeler ve `wake_me` üst düzey bir konuşmaya aittir: bir [alt sohbet](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) bunlara sahip olamaz (`conversation_child_target` ile reddedilir) ve zamanlama penceresi bir alt sohbeti hedef olarak sunmaz. Bir ajanın kendi eylemleri asla kendi izlemelerini tetiklemez. Yerleşik harness üzerinde, arka plandaki `bash` komutları çıktığında da ajanı uyandırır.
 
 ## Uyandırmaları inceleyin ve kontrol edin
 
@@ -64,7 +64,7 @@ Yöneticiler varsayılanları **Ayarlar → Çalışma alanı → Zamanlamalar**
 ## İlgili kılavuzlar
 
 - [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
-- [Ajanları paralel ve birlikte çalıştırın](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
+- [Alt sohbetlerle ve paralel alanlarla çalışma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
 - [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
 
 ## İlgili kavramlar

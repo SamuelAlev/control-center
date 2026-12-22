@@ -2,11 +2,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cc_domain/cc_domain.dart'
-    show NotFoundException, ValidationException, WorkspaceMismatchException;
+    show
+        ChildConversationRefusedException,
+        NotFoundException,
+        ValidationException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -56,6 +59,7 @@ class DaoMessagingRepository implements MessagingRepository {
   MessagingDao _dao(String workspaceId) => _dbs.of(workspaceId).messagingDao;
   RunTranscriptDao _transcripts(String workspaceId) =>
       _dbs.of(workspaceId).runTranscriptDao;
+
   /// Refuses [conversationId] when it is a conversation of another space
   /// than [spaceId].
   ///
@@ -88,10 +92,9 @@ class DaoMessagingRepository implements MessagingRepository {
     String? conversationId,
   ) async {
     if (conversationId == null) {
-      return _conversations(workspaceId).ensureStandingConversation(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-      );
+      return _conversations(
+        workspaceId,
+      ).ensureStandingConversation(workspaceId: workspaceId, spaceId: spaceId);
     }
     await _requireInSpace(workspaceId, spaceId, conversationId);
     return conversationId;
@@ -405,8 +408,7 @@ class DaoMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -481,19 +483,6 @@ class DaoMessagingRepository implements MessagingRepository {
           subjectRelation: const drift.Value('member'),
         ),
       );
-      for (final agentId in agentIds) {
-        await dao.insertParticipant(
-          RebacTuplesTableCompanion(
-            workspaceId: drift.Value(workspaceId),
-            objectType: const drift.Value('space'),
-            objectId: drift.Value(id),
-            relation: const drift.Value('participant'),
-            subjectType: const drift.Value('agent'),
-            subjectId: drift.Value(agentId),
-            subjectRelation: const drift.Value(''),
-          ),
-        );
-      }
 
       // Record the per-space repo selection. Null → no selection (all repos,
       // no rows); empty → "no repos", carried by the `noRepos` flag above.
@@ -536,17 +525,16 @@ class DaoMessagingRepository implements MessagingRepository {
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) async {
+    String userId,
+  ) async {
     await _dao(workspaceId).insertParticipant(
       RebacTuplesTableCompanion(
         workspaceId: drift.Value(workspaceId),
         objectType: const drift.Value('space'),
         objectId: drift.Value(spaceId),
         relation: const drift.Value('participant'),
-        subjectType: drift.Value(participantType.wireName),
-        subjectId: drift.Value(principalId),
+        subjectType: const drift.Value('user'),
+        subjectId: drift.Value(userId),
         subjectRelation: const drift.Value(''),
       ),
     );
@@ -589,11 +577,7 @@ class DaoMessagingRepository implements MessagingRepository {
     // The workspace MUST be stamped on the minted row: a `conversations` row
     // with a null `workspace_id` is invisible to `ConversationDao.listForSpace`
     // and the sync trigger fires only `WHEN NEW.workspace_id IS NOT NULL`.
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     // ONE transaction for the whole send. These three writes used to
     // auto-commit separately: three fsyncs and three rounds of trigger +
     // watch-subscriber invalidation per message, and an agent streaming
@@ -731,11 +715,7 @@ class DaoMessagingRepository implements MessagingRepository {
     String spaceId, {
     String? conversationId,
   }) async {
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     return _withTranscripts(
       workspaceId,
       await _dao(workspaceId).getMessages(convId),
@@ -751,11 +731,7 @@ class DaoMessagingRepository implements MessagingRepository {
     required String spaceId,
     String? conversationId,
   }) async {
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     final dao = _dao(workspaceId);
     final kinds = await dao.recentLiveMessageKinds(convId);
     final previous = kinds.length >= 2 ? kinds[1] : null;
@@ -781,11 +757,7 @@ class DaoMessagingRepository implements MessagingRepository {
     required String spaceId,
     String? conversationId,
   }) async {
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     final dao = _dao(workspaceId);
     final id =
         await dao.latestPlanMessageId(convId, pendingOnly: true) ??
@@ -804,12 +776,19 @@ class DaoMessagingRepository implements MessagingRepository {
   /// separate read so a compacted span still stands in for the history the
   /// tail no longer includes. The last agent turn is loaded on its own,
   /// because the run digest needs that one transcript.
+  ///
+  /// Only rows in the history ([messageInHistory]) fill the budget, and the
+  /// last agent turn is the newest turn of the conversation's agent (not its
+  /// checker) among the newest [turnScan] turns. The rows outside the
+  /// history are still returned: the prompt builder leaves them out on the
+  /// same predicate.
   Future<ConversationContextHistory> dispatchContextHistory({
     required String workspaceId,
     required String spaceId,
     required String conversationId,
     required int characterBudget,
     int pageSize = 48,
+    int turnScan = 32,
   }) async {
     // Named by the caller, never defaulted: falling back to the space's
     // standing conversation handed a run in any other conversation that one's
@@ -838,7 +817,8 @@ class DaoMessagingRepository implements MessagingRepository {
       for (final row in page) {
         final message = _mapper.messageToDomain(row.data);
         newestFirst.add(message);
-        if (!messageCountsTowardContextBudget(message)) {
+        if (!messageCountsTowardContextBudget(message) ||
+            !messageInHistory(message)) {
           continue;
         }
         counted += message.content.length;
@@ -854,7 +834,8 @@ class DaoMessagingRepository implements MessagingRepository {
       beforeSeconds = oldest.data.createdAt.millisecondsSinceEpoch ~/ 1000;
       beforeRowid = oldest.rowid;
     }
-    final turnId = await dao.latestContextAgentTurnId(convId);
+    final turns = await dao.latestContextAgentTurns(convId, limit: turnScan);
+    final turnId = turns.isEmpty ? null : turns.first.id;
     final lastAgentTurn = turnId == null
         ? null
         : await getMessageById(workspaceId, turnId);
@@ -930,11 +911,7 @@ class DaoMessagingRepository implements MessagingRepository {
     if (spaceId.isEmpty) {
       return null;
     }
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     final content = await _dao(workspaceId).firstHumanContent(convId);
     final trimmed = content?.trim();
     if (trimmed == null || trimmed.isEmpty) {
@@ -943,14 +920,14 @@ class DaoMessagingRepository implements MessagingRepository {
     return trimmed;
   }
 
-  /// Newest live message text from [agentId] in [conversationId].
+  /// Newest live message text from the agent of [conversationId] (its
+  /// checker's turns left out).
   ///
   /// One row of `content`. Null when that agent has not spoken.
   Future<String?> latestAgentContent({
     required String workspaceId,
     required String conversationId,
-    required String agentId,
-  }) => _dao(workspaceId).latestAgentContent(conversationId, agentId);
+  }) => _dao(workspaceId).latestAgentContent(conversationId);
 
   /// Messages a side-channel prompt would render, newest window only.
   ///
@@ -966,11 +943,7 @@ class DaoMessagingRepository implements MessagingRepository {
     required int maxChars,
     int pageSize = 32,
   }) async {
-    final convId = await _conversationIn(
-      workspaceId,
-      spaceId,
-      conversationId,
-    );
+    final convId = await _conversationIn(workspaceId, spaceId, conversationId);
     final dao = _dao(workspaceId);
     final newestFirst = <Message>[];
     var counted = 0;
@@ -1263,6 +1236,17 @@ class DaoMessagingRepository implements MessagingRepository {
   }) async {
     // The copy lands in [spaceId]: the source must already be there.
     await _requireInSpace(workspaceId, spaceId, conversationId);
+    final source = await _conversations(
+      workspaceId,
+    ).getById(workspaceId, conversationId);
+    // A fork is a root: a child's (a read-only reviewer's) would leave its
+    // tree and its confinement behind.
+    if (source?.parentConversationId != null) {
+      throw const ChildConversationRefusedException(
+        'A child conversation cannot be forked.',
+        kind: ChildConversationRefusedException.childForkKind,
+      );
+    }
     final dao = _dao(workspaceId);
     final tip = messageId ?? await dao.currentLeaf(conversationId);
     final path = tip == null
@@ -1271,9 +1255,6 @@ class DaoMessagingRepository implements MessagingRepository {
 
     final forkId = _uuid.v4();
     await dao.transaction(() async {
-      final source = await _conversations(
-        workspaceId,
-      ).getById(workspaceId, conversationId);
       await _conversations(workspaceId).insertConversation(
         ConversationsTableCompanion(
           id: drift.Value(forkId),
@@ -1431,8 +1412,8 @@ class DaoMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String principalId,
-  ) => _dao(workspaceId).removeParticipant(spaceId, principalId);
+    String userId,
+  ) => _dao(workspaceId).removeParticipant(spaceId, userId);
 
   @override
   Future<void> updateMessageEmbedding(

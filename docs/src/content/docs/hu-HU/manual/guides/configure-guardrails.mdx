@@ -2,7 +2,7 @@
 title: Korlátok és homokozó-szabályzatok
 description: Állítson be engedélyező, előbb kérdező és tiltó szabályokat az ügynökműveletekhez, alkalmazzon szabályzatsablonokat, tesztelje a szabályokat, és ellenőrizze a szerveren az OS-homokozót.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 A Control Center két egymástól független réteget érvényesít: a **korlátokat** (engedélyező / előbb kérdező / tiltó szabályok, amelyeket a szerver minden eszközhívásnál ellenőriz) és az **OS-homokozót** (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n), amelyet a szerver indításakor állítanak be.
@@ -11,16 +11,20 @@ A Control Center két egymástól független réteget érvényesít: a **korlát
 
 Ehhez az `admin` szerepkör szükséges. Nyissa meg a **Beállítások → Munkaterület → Ügynökjogosultságok** menüpontot:
 
-1. Válasszon hatókört: **Munkaterület**, **Ügynök** vagy **Tér**. A szűkebb hatókörök élveznek elsőbbséget (**Tér > Ügynök > Munkaterület > Módsablon > Alapértelmezés**).
+1. Válasszon hatókört: **Munkaterület** vagy **Tér**. A szűkebb hatókörök élveznek elsőbbséget (**Tér > Munkaterület > Mód-előbeállítás > Alapértelmezés**).
 2. Állítsa be minden műveletet **Engedélyezés**, **Előbb kérdezzen** vagy **Tiltás** értékre (a felülírás eltávolításához kattintson a **Törlés örököltre** gombra). A meg nem válaszolt **Előbb kérdezzen** kérdések automatikusan tiltásra kerülnek.
    - *Mindig kérdez:* a **Terek, pipeline-ok és futtatások törlése** és a **Pipeline-ok, triggerek és ütemezések módosítása** soha nem kínálja az **Engedélyezés** lehetőséget.
 3. **Sablonok:** a **Szabályzatsablonok** alatt alkalmazza a **Szigorú**, **Kiegyensúlyozott** vagy **Engedékeny** sablont (mindegyik tiltja a `main`, `master`, `release/*` és `production` ágakra történő push-t). A **Szabályzat másolása** / **Szabályzat beillesztése** gombokkal másolhatja át a szabályzatot munkaterületek között.
-4. **Mi lenne, ha? próba:** teszteljen egy műveletet + opcionális parancsot (pl. `git push origin main`), ügynököt, teret és módot, hogy lássa a pontos döntést és a győztes szabályt.
+4. **Mi lenne, ha? próba:** teszteljen egy műveletet + opcionális parancsot (pl. `git push origin main`), teret és módot, hogy lássa a pontos döntést és a győztes szabályt.
 
 ### Állandó jóváhagyások és az autonómia-tárcsa
 
 - **Állandó jóváhagyások (`Approve for 8 hours`):** a térre és a célra terjednek ki (pl. `feature/**` ágak). Tekintse át őket, vagy vonja vissza a **Visszavonás** gombbal a művelet sorában, a **Ügynökjogosultságok → Tér** alatt. Soha nem írják felül a **Tiltást**.
-- **Autonómia-tárcsa:** a tér **Résztvevők kezelése** részében állítsa be az egyes ügynököket: **Alapértelmezett** (= Cselekvés jóváhagyással), **Csak javaslat** (elutasítja a kapuzott műveleteket), **Cselekvés jóváhagyással** vagy **Szabad cselekvés** (kihagyja az alapértelmezett kérdéseket; a kifejezett **Előbb kérdezzen** szabályok továbbra is kérdeznek).
+- **Autonómia-tárcsa:** a tér **Résztvevők kezelése** részében állítsa be a tér ügynökeit: **Alapértelmezett** (= Cselekvés jóváhagyással), **Csak javaslat** (elutasítja a kapuzott műveleteket), **Cselekvés jóváhagyással** vagy **Szabad cselekvés** (kihagyja az alapértelmezett kérdéseket; a kifejezett **Előbb kérdezzen** szabályok továbbra is kérdeznek).
+
+### Gyermekbeszélgetések
+
+A [gyermekbeszélgetés](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/) indítása (`spawn_agent`) egy **Futtatások indítása más tereken és pipeline-okban** művelet (`runStart`), ezért alapértelmezés szerint minden indítás előtt megkérdezik a személyt, akinek nevében a futtatás dolgozik. Az a futtatás, amely senki nevében nem dolgozik (pipeline-automatizálás, botos pull request-átnézés), nem indíthat gyermekbeszélgetéseket. Ahhoz, hogy az ügynökök kérdezés nélkül indíthassák őket, állítsa ezt a műveletet **Engedélyezés**-re a munkaterületen vagy egy téren. Az **Orchestrálás** módban a gyermekek indítása és követése maga a mód munkája, és nem kérdezik róla.
 
 *Megjegyzés:* a **Hálózati hozzáférés** a futtatás indulásakor ellenőrződik — a **Tiltás** letiltja a homokozó hálózatát. A Claude Code fájlolvasásai megkerülik a hookokat (csak az OS-homokozó korlátozza őket).
 
@@ -47,7 +51,7 @@ macOS-en a bináris fájlok futtatása a home könyvtár mappáiból (az eszköz
 
 ## Kapcsolódó útmutatók
 
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Munka gyermekbeszélgetésekkel és párhuzamos terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
 - [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 - [Szerver és flotta-munkavégzők saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
 

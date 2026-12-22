@@ -1,16 +1,15 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/mode_enforcement_badge.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_adapter_enforcement_provider.dart';
-import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
+import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,31 +20,15 @@ import 'package:riverpod/misc.dart' show Override;
 
 const _workspaceId = 'ws-1';
 const _spaceId = 'ch-1';
-
-class _FakeActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
-  @override
-  String? build() => _workspaceId;
-}
-
-Agent _agent(String id, String? adapterId) => Agent(
-  id: id,
-  name: id,
-  title: 'Dev',
-  agentMdPath: '.kilo/$id.md',
+const _conversationId = 'conv-1';
+const _key = (
   workspaceId: _workspaceId,
-  skills: AgentSkills(const []),
-  adapterId: adapterId,
-  createdAt: DateTime.utc(2026),
+  spaceId: _spaceId,
+  conversationId: _conversationId,
 );
 
-SpaceParticipant _participant(String agentId) => SpaceParticipant(
-  id: 'p-$agentId',
-  spaceId: _spaceId,
-  principalId: agentId,
-  participantType: PrincipalType.agent,
-  role: 'member',
-  joinedAt: DateTime.utc(2026),
-);
+RunSettings _on(String adapterId) =>
+    RunSettings(adapterId: adapterId, modelId: 'model-x');
 
 Widget _wrap(Widget child) {
   return CcTheme(
@@ -58,17 +41,17 @@ Widget _wrap(Widget child) {
   );
 }
 
-List<Override> _overrides({
-  required List<Agent> agents,
-  required List<SpaceParticipant> participants,
-}) => [
-  activeWorkspaceIdProvider.overrideWith(_FakeActiveWorkspaceId.new),
-  workspaceAgentsProvider(
-    _workspaceId,
-  ).overrideWith((ref) => Stream.value(agents)),
-  spaceParticipantsProvider(
+/// The conversation runs on [main] (the workspace default; null when no
+/// model is set anywhere).
+List<Override> _overrides({required RunSettings? main}) => [
+  appPreferencesProvider.overrideWithValue(AppPreferences.inMemory({})),
+  runModelOptionsProvider(_workspaceId).overrideWith((ref) async => const []),
+  spaceConversationsProvider(
     _spaceId,
-  ).overrideWith((ref) => Stream.value(participants)),
+  ).overrideWith((ref) => Stream.value(const <Conversation>[])),
+  workspaceDefaultRunSettingsProvider(
+    _workspaceId,
+  ).overrideWith((ref) => Stream.value(main)),
 ];
 
 Future<void> _pumpBadge(
@@ -85,135 +68,88 @@ Future<void> _pumpBadge(
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
-      child: _wrap(ModeEnforcementBadge(spaceId: _spaceId, currentMode: mode)),
+      child: _wrap(ModeEnforcementBadge(settingsKey: _key, currentMode: mode)),
     ),
   );
-  // The participant and agent streams deliver asynchronously, and the provider
-  // now reports nothing until they have: "still loading" and "nothing
-  // configured" are different answers and only one of them may show a badge.
   await tester.pumpAndSettle();
 }
 
-/// A container whose participant and agent streams have already delivered, so a
+/// A container whose model stream has already delivered, so a
 /// synchronous read sees real data rather than the loading state.
-Future<ProviderContainer> _primed({
-  required List<Agent> agents,
-  required List<SpaceParticipant> participants,
-}) async {
-  final container = ProviderContainer(
-    overrides: _overrides(agents: agents, participants: participants),
-  );
+Future<ProviderContainer> _primed({required RunSettings? main}) async {
+  final container = ProviderContainer(overrides: _overrides(main: main));
   addTearDown(container.dispose);
-  // Both sources are autoDispose, so a bare `read(...future)` would tear the
-  // provider down before its stream emitted. Hold the subscriptions open for the
-  // life of the test instead.
+  // The sources are autoDispose: hold them open for the life of the test.
   final subscriptions = [
-    container.listen(spaceParticipantsProvider(_spaceId), (_, _) {}),
-    container.listen(workspaceAgentsProvider(_workspaceId), (_, _) {}),
+    container.listen(
+      workspaceDefaultRunSettingsProvider(_workspaceId),
+      (_, _) {},
+    ),
+    container.listen(conversationAdapterEnforcementProvider(_key), (_, _) {}),
   ];
   addTearDown(() {
     for (final s in subscriptions) {
       s.close();
     }
   });
-  await container.read(spaceParticipantsProvider(_spaceId).future);
-  await container.read(workspaceAgentsProvider(_workspaceId).future);
+  await container.read(
+    workspaceDefaultRunSettingsProvider(_workspaceId).future,
+  );
   return container;
 }
 
 void main() {
-  group('spaceAdapterEnforcementProvider', () {
-    test("resolves the agent's own adapter", () async {
-      final container = await _primed(
-        agents: [_agent('a1', 'claude-code')],
-        participants: [_participant('a1')],
-      );
+  group('conversationAdapterEnforcementProvider', () {
+    test("resolves the conversation's own lane", () async {
+      final container = await _primed(main: _on('claude-code'));
 
       final resolved = container.read(
-        spaceAdapterEnforcementProvider(_spaceId),
+        conversationAdapterEnforcementProvider(_key),
       );
       expect(resolved?.adapter.id, 'claude-code');
       expect(resolved?.enforcement.enforcesModeGuarantees, isFalse);
     });
 
-    test(
-      'an agent missing from the roster runs on the built-in loop',
-      () async {
-        final container = await _primed(
-          agents: const [],
-          participants: [_participant('ghost')],
-        );
-
-        final resolved = container.read(
-          spaceAdapterEnforcementProvider(_spaceId),
-        );
-        expect(resolved?.adapter.id, 'cc-harness');
-        expect(resolved?.enforcement.enforcesModeGuarantees, isTrue);
-      },
-    );
-
-    test('reports the weakest adapter when agents disagree', () async {
-      // A fully-enforced peer must never mask a sandbox-only one.
-      final container = await _primed(
-        agents: [_agent('a1', 'cc-harness'), _agent('a2', 'claude-code')],
-        participants: [_participant('a1'), _participant('a2')],
-      );
+    test('a lane the client does not know runs on the built-in loop', () async {
+      final container = await _primed(main: _on('openai'));
 
       final resolved = container.read(
-        spaceAdapterEnforcementProvider(_spaceId),
+        conversationAdapterEnforcementProvider(_key),
       );
-      expect(resolved?.adapter.id, 'claude-code');
-      expect(resolved?.enforcement.enforcesModeGuarantees, isFalse);
+      expect(resolved?.adapter.id, 'cc-harness');
+      expect(resolved?.enforcement.enforcesModeGuarantees, isTrue);
     });
 
-    test(
-      'an agent with no runner of its own reports the built-in loop',
-      () async {
-        // Which is what dispatch does with an agent that has no adapter set, so
-        // the badge cannot claim one thing while the run does another.
-        final container = await _primed(
-          agents: [_agent('a1', null)],
-          participants: [_participant('a1')],
-        );
+    test('is null when no model is set anywhere', () async {
+      // Nothing runs until a model is picked, so there is no guarantee to
+      // qualify.
+      final container = await _primed(main: null);
 
-        final resolved = container.read(
-          spaceAdapterEnforcementProvider(_spaceId),
-        );
-        expect(resolved?.adapter.id, 'cc-harness');
-        expect(resolved?.enforcement.enforcesModeGuarantees, isTrue);
-      },
-    );
-
-    test('is null for a space with no agent in it', () async {
-      // Nothing runs there until an agent is mentioned in, so there is no
-      // guarantee to qualify — and no device default to pretend with.
-      final container = await _primed(agents: const [], participants: const []);
-
-      expect(container.read(spaceAdapterEnforcementProvider(_spaceId)), isNull);
+      expect(
+        container.read(conversationAdapterEnforcementProvider(_key)),
+        isNull,
+      );
     });
 
-    test('is null while the roster is still loading', () async {
-      // Unknown, not "fine". Without this the badge would report the built-in
-      // loop's guarantees for a space full of Claude Code agents, for as long
-      // as the roster took to arrive.
+    test('is null while the model is still loading', () async {
       final container = ProviderContainer(
-        overrides: _overrides(agents: const [], participants: const []),
+        overrides: _overrides(main: _on('claude-code')),
       );
       addTearDown(container.dispose);
 
-      expect(container.read(spaceAdapterEnforcementProvider(_spaceId)), isNull);
+      expect(
+        container.read(conversationAdapterEnforcementProvider(_key)),
+        isNull,
+      );
     });
   });
 
   group('ModeEnforcementBadge', () {
-    testWidgets('warns in plan mode on a sandbox-only adapter', (tester) async {
+    testWidgets('warns in plan mode on a sandbox-only lane', (tester) async {
       await _pumpBadge(
         tester,
         mode: Mode.plan,
-        overrides: _overrides(
-          agents: [_agent('a1', 'claude-code')],
-          participants: [_participant('a1')],
-        ),
+        overrides: _overrides(main: _on('claude-code')),
       );
 
       expect(find.text('Degraded'), findsOneWidget);
@@ -234,10 +170,7 @@ void main() {
       await _pumpBadge(
         tester,
         mode: Mode.chat,
-        overrides: _overrides(
-          agents: [_agent('a1', 'claude-code')],
-          participants: [_participant('a1')],
-        ),
+        overrides: _overrides(main: _on('claude-code')),
       );
 
       expect(find.text('Degraded'), findsNothing);
@@ -247,20 +180,17 @@ void main() {
       await _pumpBadge(
         tester,
         mode: Mode.plan,
-        overrides: _overrides(
-          agents: [_agent('a1', 'cc-harness')],
-          participants: [_participant('a1')],
-        ),
+        overrides: _overrides(main: _on('cc-harness')),
       );
 
       expect(find.text('Degraded'), findsNothing);
     });
 
-    testWidgets('stays silent with no agent in the space', (tester) async {
+    testWidgets('stays silent with no model set', (tester) async {
       await _pumpBadge(
         tester,
         mode: Mode.plan,
-        overrides: _overrides(agents: const [], participants: const []),
+        overrides: _overrides(main: null),
       );
 
       expect(find.text('Degraded'), findsNothing);
@@ -270,10 +200,7 @@ void main() {
       await _pumpBadge(
         tester,
         mode: Mode.orchestrate,
-        overrides: _overrides(
-          agents: [_agent('a1', 'claude-code')],
-          participants: [_participant('a1')],
-        ),
+        overrides: _overrides(main: _on('claude-code')),
       );
 
       expect(find.text('Degraded'), findsOneWidget);
@@ -291,10 +218,7 @@ void main() {
       await _pumpBadge(
         tester,
         mode: Mode.plan,
-        overrides: _overrides(
-          agents: [_agent('a1', 'claude-code')],
-          participants: [_participant('a1')],
-        ),
+        overrides: _overrides(main: _on('claude-code')),
       );
 
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);

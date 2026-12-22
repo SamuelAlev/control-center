@@ -6,32 +6,24 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
 import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
 
-/// Whether `userId` may post in a space (the space's `post` permission).
-typedef MayPostInSpace =
-    Future<bool> Function({
-      required String workspaceId,
-      required String spaceId,
-      required String userId,
-    });
-
-/// Send space message tool.
+/// Send space message tool: a run posts a message into its own
+/// conversation, as itself.
 ///
-/// A run posts only where the person it acts for could: never into a space
-/// that person may not read ([HiddenSpacesForCaller]), and into a space other
-/// than the one the run works in only when that person may post there
-/// ([MayPostInSpace]). Either refusal reads as a missing space.
+/// The space and the conversation are the run's own, filled from its scope
+/// (forced: a value the model passes is replaced), and the sender is the
+/// calling conversation. A run never writes into another conversation with
+/// it: a foreign row in a conversation's history would read as that
+/// conversation's own words. Children and parents talk through the bus
+/// (`agent_send`), whose text reaches a model only inside the wake-data
+/// envelope. A space the person the run acts for can no longer read is
+/// refused ([HiddenSpacesForCaller]).
 class SendSpaceMessageTool extends McpScopedTool {
-  /// Creates a new [Send space message tool]. A host that wires neither gate
+  /// Creates a new [Send space message tool]. A host that wires no gate
   /// checks only that the space is the workspace's.
-  SendSpaceMessageTool({
-    required this._repository,
-    this._hiddenSpaces,
-    this._mayPost,
-  });
+  SendSpaceMessageTool({required this._repository, this._hiddenSpaces});
 
   final MessagingRepository _repository;
   final HiddenSpacesForCaller? _hiddenSpaces;
-  final MayPostInSpace? _mayPost;
 
   /// The in-process harness's call carries its run's attested scope.
   @override
@@ -45,21 +37,32 @@ class SendSpaceMessageTool extends McpScopedTool {
   @override
   String get name => 'send_message';
 
-  /// Not for scripts: it posts into a space as an agent, and the space's agents
-  /// answer (see [McpTool.scriptCallable]).
+  /// Not for scripts: it posts into the conversation as its agent (see
+  /// [McpTool.scriptCallable]).
   @override
   bool get scriptCallable => false;
 
   @override
   bool get isMutating => true;
 
+  /// The run's own space and conversation, whatever the model passes.
+  @override
+  Set<String> get forcedScopeKeys => const {'space_id', 'conversation_id'};
+
+  @override
+  Set<String> get requiredScopeKeys => const {
+    'workspace_id',
+    'space_id',
+    'conversation_id',
+  };
+
   @override
   String get description =>
-      'Sends a message into a space as the calling agent. The space '
-      'must belong to the given workspace. Pass conversation_id to target a '
-      'specific conversation (stream) inside the space — for example a thread '
-      'opened with start-thread semantics; omit it to post into the space\'s '
-      'standing conversation. Supersedes the old send_channel_message tool.';
+      'Posts a message into this conversation as you, before your final '
+      'answer (a progress note a person should see now). workspace_id, '
+      'space_id and conversation_id are filled from the session; values you '
+      'pass for them are ignored. To reach a child conversation or your '
+      'parent use agent_send.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -69,7 +72,10 @@ class SendSpaceMessageTool extends McpScopedTool {
         'type': 'string',
         'description': 'The workspace the space must belong to.',
       },
-      'space_id': {'type': 'string', 'description': 'The space ID.'},
+      'space_id': {
+        'type': 'string',
+        'description': 'This run\'s space. Filled from the session.',
+      },
       // One of `McpCallScope.callerIdentityKeys`: an agent run always sends
       // as itself.
       'sender_id': {
@@ -82,9 +88,7 @@ class SendSpaceMessageTool extends McpScopedTool {
       McpCallScope.callerConversationKey: callerConversationProperty,
       'conversation_id': {
         'type': 'string',
-        'description':
-            'Optional conversation (stream) id inside the space. Omit to use '
-            'the standing conversation.',
+        'description': 'This run\'s conversation. Filled from the session.',
       },
     },
     'required': ['workspace_id', 'space_id', 'sender_id', 'content'],
@@ -140,18 +144,13 @@ class SendSpaceMessageTool extends McpScopedTool {
         )) {
       return CallResult.error('Space belongs to a different workspace.');
     }
-    final scope = context.scope;
-    final person = (scope?.attested ?? false) ? scope?.actingUserId : null;
-    final mayPost = _mayPost;
-    if (mayPost != null &&
-        person != null &&
-        spaceId != scope?.spaceId &&
-        !await mayPost(
-          workspaceId: workspaceId,
-          spaceId: spaceId,
-          userId: person,
-        )) {
-      return CallResult.error('Space belongs to a different workspace.');
+    final conversationId = arguments['conversation_id'];
+    if (conversationId is! String ||
+        conversationId.isEmpty ||
+        conversationId != senderId) {
+      return CallResult.error(
+        'send_message posts only into the calling run\'s own conversation.',
+      );
     }
 
     await _repository.sendMessage(
@@ -160,9 +159,7 @@ class SendSpaceMessageTool extends McpScopedTool {
       senderId: senderId,
       content: content,
       senderType: 'agent',
-      conversationId: arguments['conversation_id'] is String
-          ? arguments['conversation_id'] as String
-          : null,
+      conversationId: conversationId,
     );
 
     return CallResult.success(

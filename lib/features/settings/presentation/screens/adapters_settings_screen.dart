@@ -10,9 +10,10 @@ class AdaptersSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adapterId = GoRouterState.of(
-      context,
-    ).uri.queryParameters[settingsAdapterQueryParam];
-    return AdaptersSettings(initialAdapterId: adapterId);
+    final uri = GoRouterState.of(context).uri;
+    return AdaptersSettings(
+      initialAdapterId: uri.queryParameters[settingsAdapterQueryParam],
+      openAt: settingsSectionOf(uri),
+    );
   }
 }

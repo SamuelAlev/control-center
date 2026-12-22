@@ -1,8 +1,8 @@
 ---
 title: Costs, observability, and diagnostics
-description: Track and cap agent spending, inspect live runs and script logs, and troubleshoot agents that fail to start.
+description: Track and cap agent spending, set a monthly workspace budget, find any run and its logs on the Runs page, and troubleshoot agents that fail to start.
 slug: en-GB/manual/guides/manage-costs
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Open **Observability** from the sidebar footer to inspect usage, costs, live agents, quality evals, and code mode executions (reads the newest 2,000 runs on the server). Prices come from models.dev (unpriced/local models record **$0**).
@@ -14,14 +14,15 @@ The **usage chip** in the title bar also shows live plan quota windows and prepa
 | Tab | What it shows |
 | --- | --- |
 | **Usage** | Total tokens, active streaks, 1-year activity calendar (Daily / Weekly / Cumulative), 7/30-day trends, and model split |
-| **Insights** | Cost charts filtered by range/agent/model/status/role, **Cost by role** (main / subagent / advisor), **Token model (5 axes)**, top agents, run list, and local-only frustration signal counts |
+| **Insights** | Cost charts filtered by range/conversation/model/status/role, **Cost by role** (**Main**: top-level conversations; **Sub-agents**: child conversations and the sub-agents a harness starts inside a run), **Token model (5 axes)**, top conversations, run list, and local-only frustration signal counts |
 | **Live** | Running agents with live transcript + **Kill agent**, fleet **Workers** & **Jobs**, and local-only usage **Configured limits** / goals (advisory only — they don't stop runs) |
 | **Quality** | Skill evaluation campaigns, recent-run benchmark (success rate, **Cost / task**, trials, copyable Markdown report), and eval suites |
+| **Runs** | Top-right button opening the [Runs page](#find-a-run): every agent run of the workspace with its logs |
 | **Code executions** | Top-right button listing every [code mode](/en-GB/manual/concepts/code-mode/) script, filterable by outcome, run, or agent |
 
 ## Cap autonomous spend and cut token use
 
-Interactive chat turns have no hard cap. Autonomous runs enforce these limits:
+Interactive chat turns have no cost cap of their own. Autonomous runs enforce these limits:
 
 | Run type | Default cap |
 | --- | --- |
@@ -29,18 +30,41 @@ Interactive chat turns have no hard cap. Autonomous runs enforce these limits:
 | Schedule / watch run | $5/run; $50 schedule cap (or `--budget` / workspace default) |
 | Post-goal review or `/refine` | $1 |
 
-When a capped run hits its ceiling, it stops (**Budget exhausted** for goals; **Raise cap** on pipeline runs held at an orchestration cap).
+When a capped run hits its ceiling, it stops (**Budget exhausted** for goals). A pipeline run held at its **Cost cap per run** waits until its requester or a workspace admin clicks **Raise cap** (see [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/#run-and-monitor)).
 
-**To reduce token use:** run `/compact` on long chats, lower **Reasoning effort** per agent, use cheaper models for triage/synthesizer agents, and inspect outlier transcripts in **Insights**.
+### Set a monthly workspace budget
+
+Open **Settings → Workspace → Models → Monthly budget**. Every member sees this month's spend (UTC calendar month) against the limit; only workspace admins can change it.
+
+1. Enter a **Monthly limit** in whole dollars (up to $1,000,000) and click **Save limit**. The bar switches to its warning colour at 80% of the limit.
+2. Leave **Hold unattended runs at the limit** on (the default) to make the limit binding. Turned off, reaching the limit only records a warning.
+3. To lift it, raise the limit or click **Remove limit**.
+
+When this month's spend reaches a binding limit:
+
+- Runs that start without someone typing (schedules, goals, pull request replies, child conversation reports) wait. The server checks again every minute and starts them once the limit is raised or removed, or the next month begins. A run still waiting after 7 days expires, with a note in its conversation.
+- Agents cannot start child conversations (`spawn_agent` is refused).
+- Runs already going finish, and a message a person sends still starts a run.
+
+**To reduce token use:** run `/compact` on long chats, lower the conversation's **Effort**, give **Model for short tasks** a small model, put read-only child conversations on cheaper models, and inspect outlier transcripts in **Insights**. See [Choose a model and effort](/en-GB/manual/guides/choose-a-model/).
+
+## Find a run
+
+The **Runs** page lists every agent run in the workspace, newest first: the runs of conversations and their child conversations, checkers, pipeline steps and scheduled runs. Each run is labelled with its conversation's path (`Release prep › Scout the callers`), and a checker's with **Checker**. Open it from the **Runs** button in **Observability** or **Agent runs** in the command palette.
+
+- **Filter** by **Space**, **Conversation** (or **Children of** one conversation), **Role** (agent or checker), **Model**, **Status** and **How it ended** (**Completed**, **Failed**, **Stopped by a person**, **Budget reached**, **Went silent**, **Usage limit**, **Server stopped**).
+- **Open a run** for its model, start, end and duration, the error, the summary, the run that started it and the runs it started, the transcript and the raw log (**Copy log path** gives the file on the server).
+
+The list loads 50 runs at a time; click **Load older runs** at the end to go further back.
 
 ## Diagnose an agent
 
 Work top down when an agent doesn't respond or fails:
 
-1. **Run logs:** open **Settings → Workspace → Agents → `<agent>` → Logs → View** for the raw event stream (**Stop** / **Kill running** controls live runs).
-   - *No runs:* message didn't `@`-mention the agent correctly; check step 2.
+1. **Run log:** find the run on the [Runs page](#find-a-run) and open its **Error** and **Raw log**.
+   - *No run:* the conversation has no model and the workspace no default; pick one in the composer (see [Choose a model and effort](/en-GB/manual/guides/choose-a-model/)), then check step 2.
    - *Immediate error:* launch failure, missing credential, or *"This server has no sandbox, so only its owner can run agents here"* (see [Guardrails and sandbox policies](/en-GB/manual/guides/configure-guardrails/)).
-   - *Stuck running:* stop it and check **Advanced → Silence timeout (minutes)**.
+   - *Went silent:* the run produced no output for 15 minutes (10 in Plan and Review) and was stopped.
 2. **Backend probe:** **Settings → Server → Model providers → Detected runners**. Click **Refresh** to re-probe the server host's `PATH`. (GUI-launched apps may miss shell-only `PATH` entries.)
 3. **Server health:** **Settings → Server → Connection & status**, or `curl http://localhost:9030/healthz`.
 4. **Host diagnostics:** **Settings → Server → Maintenance → Diagnostics & privacy** shows sandbox backends, embedding model status, and **Log level**.

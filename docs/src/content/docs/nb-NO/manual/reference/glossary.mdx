@@ -2,7 +2,7 @@
 title: Ordliste
 description: Forklaringer i klarspråk på sentrale begreper som brukes gjennomgående i Control Center.
 slug: nb-NO/handbok/referanse/ordliste
-sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
+sourceHash: e794f1dedf8d4fbbb4256432aea48b5dc80d0ddb
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,7 +12,7 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Arbeidsområde", "Et isolert prosjektområde med egen database for agenter, repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med /workspaces/<id>."],
+["Arbeidsområde", "Et isolert prosjektområde med egen database for repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med /workspaces/<id>."],
 ["Serverens eier", "Personen som først satte opp serveren. Bare de oppretter arbeidsområder, og bare de godkjenner eller kjører kjøring på verten utenfor en sandkasse (ulik en arbeidsområdeadministrator)."],
 ["Arbeidsområderolle", "Et medlems tillatelsesnivå i et arbeidsområde: eier, administrator, medlem, leser eller gjest."],
 ["Repo-tilgang", "Tilgang per repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Kode krever fortsatt leserettighet i brukerens egen pålogging hos kodevert."],
@@ -26,38 +26,41 @@ export const glossaryTerms = [
 ["Commit-signeringsnøkkel", "En SSH-signeringsnøkkel laget og lagret på serveren under Innstillinger → Deg → Commits, for å signere commitene dine på GitHub eller GitLab."],
 ["Område", "Et rom der personer og agenter samarbeider om ett tema, med isolerte repokopier som deles på tvers av samtalene."],
 ["Sidepanelmappe", "En arbeidsområdemappe som grupperer områder i sidepanelet. Privat til den deles; mappens roller gjelder for områder lagt i den."],
-["Samtale", "En meldingsstrøm i et område, med egen historikk og modus."],
+["Samtale", "En meldingsstrøm i et område, med egen historikk, modus og én agent. Den kan ha underordnede samtaler."],
 ["Tråd", "En ikke-nøstet samtale forankret til én melding i en annen samtale, som starter med ny agentkontekst."],
-["Modus", "Atferd per samtale: Agent (skrivbar), Plan (skrivebeskyttet), Orkestrer (skrivebeskyttet) eller Gjennomgang (satt av systemet, skrivebeskyttet)."],
-["Dokument", "En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer, agenter eller arbeidsområdet."],
+["Modus", "Atferd per samtale: Agent (skrivbar), Plan (skrivebeskyttet, ender i en plan du godkjenner), Orkestrer (deler arbeid opp i underordnede samtaler og redigerer ingenting selv), eller systemsatt Gjennomgang (skrivebeskyttet)."],
+["Dokument", "En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer eller arbeidsområdet."],
 ["Lerret", "Et whiteboard-dokument for figurer, piler, tegninger, medieinnbygginger og tekst, delt som alle andre dokumenter."],
 ["Følg, styr og ta over", "Følg speiler en medarbeiders skjerm. Styr legger veiledning i kø for en kjørende agent. Ta over setter kjøringer på pause slik at du trygt kan redigere arbeidstreet."],
-["Agent", "En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, adapter og modell."],
-["Adapter", "Kjøreren som utfører en agent: Control Center (built-in) eller Claude Code."],
+["Agent", "En modell som arbeider i én samtale. En samtale har én agent, og hver melding en person skriver i en samtale går til den."],
+["Underordnet samtale", "En samtale som en annen samtales agent startet for en del av en oppgave, med egen tittel, oppgave, modell og historikk. Den er nøstet under sin overordnede og rapporterer tilbake når den er ferdig."],
+["Kontrollør", "En skrivebeskyttet kjøring i samtalen den kontrollerer, med ny historikk, som gjennomgår et måls påstand eller agentens arbeid."],
+["Modell og innsats", "Modellen en samtale kjører på, og hvor hardt den resonnerer. Settes per samtale fra skrivefeltet, med en standard for arbeidsområdet."],
+["Adapter", "Adapteren som en modell kjører på: Control Center (built-in) eller Claude Code."],
 ["Kontopool", "To eller flere kontoer for én leverandør, eller for Claude Code, som roterer mellom hverandre: fastsatt, rundgang eller én om gangen."],
-["Ferdighet", "En gjenbrukbar instruksjonspakke, skannet og festet til en commit når den installeres fra GitHub (eller lastes fra et repos mappe for ferdigheter)."],
-["Team", "En navngitt gruppe agenter med en leder. Saker tildelt teamet vekker lederen."],
-["Kjøring", "Én kjøring av en agent, fra prompten til slutten, med egen transkripsjon, logg og kostnad."],
+["Ferdighet", "En gjenbrukbar instruksjonspakke: installert for arbeidsområdet fra GitHub (skannet og festet til en commit) eller levert i et repos ferdighetsmappe."],
+["Kjøring", "Én kjøring av en agent fra prompt til slutt, med egen transkripsjon, logg og kostnad, listet på Kjøringer-siden."],
 ["Vekking", "En varig databaseforespørsel om å starte eller fortsette en agentkjøring ved et tidspunkt eller en hendelse; overlever omstart av serveren."],
 ["Tidsplan", "En regel som vekker en agent med intervall, cron, tidspunkt eller selvstyrt forsinkelse, med grenser for kjøringer og kostnad."],
 ["Overvåking", "En regel som vekker en agent når en PR-sjekk/gjennomgang/sammenslåing, en miljøoppgave, en sak eller en pipeline-kjøring oppdateres."],
 ["Mål", "Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og gjennomgang bekrefter at det er ferdig, eller en person lukker det."],
-["Spørsmål", "Et sporet spørsmål til en jevnbyrdig agent under Generelt → Spørsmål; vekker den spørrende agenten én gang med resultatet."],
-["Forbedringsforslag", "En foreslått endring av minne, en policy, et agentnotat eller en ferdighet, laget etter et verifisert mål eller /refine. Krever godkjenning fra et menneske."],
-["Minne", "Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og private arbeidsnotater for agenter."],
-["Plan Studio", "Den visuelle grafredigereren for å inspisere, estimere, sammenligne, redigere og godkjenne planer og playbooker."],
-["Orkestrering", "Et stort mål delt opp i roller, delsaker og et syntesetrinn. Godkjenning gjør det deterministisk om til en pipeline."],
+["Rapport", "Den underordnede samtalens sluttsvar på arbeidet dens overordnede ga den, levert til den overordnede og som vekker agenten dens."],
+["Forbedringsforslag", "En foreslått endring av minne, policy eller ferdighet, laget etter et verifisert mål eller /refine. Krever godkjenning fra et menneske."],
+["Minne", "Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og arbeidsnotatene til hver samtale."],
+["Områdets minne", "Et områdes Markdown-tekst pluss tilknyttede saker og dokumenter, som leses av hver kjøring i området."],
+["Plan", "Det en samtale i Plan-modus leverer: et mål, steg og avklaringer som en person godkjenner, forbedrer eller avviser i samtalen. Å godkjenne starter samtalens agent på den."],
 ["Pipeline", "En gjenbrukbar DAG-arbeidsflyt av agentkjøringer, skript, rutere og godkjenninger, utløst manuelt eller automatisk."],
+["Agent-node", "En pipeline-node som holder instruksjoner, en modell og ferdigheter som agentkjørende steg kobler til. Den kjører aldri selv."],
 ["Handlingsklasse", "En av 18 lukkede effektkategorier (for eksempel gitPush eller fileDelete) som sikkerhetsreglene tillater, spør om først eller nekter."],
 ["Stående godkjenning", "En midlertidig, smal områderegel opprettet når du klikker «Godkjenn i 8 timer» på et godkjenningskort. Overstyrer aldri «Nekt»."],
-["Autonomivriden", "En innstilling per (område, agent): Standard, Bare foreslå, Handle med godkjenning eller Handle fritt."],
+["Autonomivriden", "En innstilling per område for dets agenter: Standard, Bare foreslå, Handle med godkjenning eller Handle fritt."],
 ["Sandkasse", "Operativsystemets innesperring rundt agentkommandoer (Seatbelt på macOS, bubblewrap på Linux/WSL2). Uten en starter bare serverens eiers kjøringer."],
 ["Agentkjøringens gateway", "Serverendepunktet som formidler agentens Git-henting og GitHub-pushing, og sjekker sikkerhetsregler med serverlagrede tokens."],
 ["Rig", "En engangsmaskin en agent styrer live (nettleser, Linux-skrivebord, Android, iOS Simulator eller terminal-VM)."],
 ["Isolert miljø", "Grensen for en VM-basert rig: egen kjerne, engangsdisk og et nettverk som nekter som standard."],
 ["Miljø", "En arbeidsområdedefinisjon av en stack per område som kjører (compose, CLI, prosess, oppgave eller skrivebordsapp), på verten eller i en rig."],
 ["Kodemodus", "Verktøyet repl, som kjører et låst JavaScript-skript som kaller andre verktøy og bare returnerer det agenten trenger."],
-["Direkte verktøy", "Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, ask_user, task, todo_write, search_memory, send_message, modusverb)."],
+["Direkte verktøy", "Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, ask_user, spawn_agent, todo_write, search_memory, send_message, modusverb)."],
 ["Bare-skript-verktøy", "Et verktøy som bare nås fra et repl-skript når kodemodus er tilgjengelig (lastes ved første bruk ellers)."],
 ["Nestet kall", "Et verktøykall i et repl-skript; passerer samme modusfilter, sikkerhetsregler og godkjenningsforespørsler som et direkte kall."],
 ["Kjører for kodemodus", "cc_codemode, prosessen som følger med og kjører repl-skript innenfor OS-låsing."],
@@ -103,7 +106,7 @@ export const glossaryTerms = [
 
 ## Arbeidsområder og personer
 
-**Arbeidsområde**: Et isolert prosjektområde med egen database for agenter, repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med `/workspaces/<id>`. Se [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/).
+**Arbeidsområde**: Et isolert prosjektområde med egen database for repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med `/workspaces/<id>`. Se [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/).
 
 **Serverens eier**: Personen som først satte opp serveren. Bare de oppretter arbeidsområder og godkjenner eller kjører kjøring på verten utenfor en sandkasse (ulik en arbeidsområdeadministrator). Se [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
 
@@ -135,13 +138,13 @@ export const glossaryTerms = [
 
 **Sidepanelmappe**: En arbeidsområdemappe som grupperer områder i sidepanelet. Privat til den deles; mappens roller gjelder for områder lagt i den.
 
-**Samtale**: En meldingsstrøm i et område, med egen historikk og modus.
+**Samtale**: En meldingsstrøm i et område, med egen historikk, modus og én agent. Den kan ha underordnede samtaler.
 
 **Tråd**: En ikke-nøstet samtale forankret til én melding i en annen samtale, som starter med ny agentkontekst.
 
-**Modus**: Atferd per samtale: **Agent** (skrivbar), **Plan** (skrivebeskyttet), **Orkestrer** (skrivebeskyttet) eller systemsatt **Gjennomgang** (skrivebeskyttet). Se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/#samtalemoduser).
+**Modus**: Atferd per samtale: **Agent** (skrivbar), **Plan** (skrivebeskyttet, ender i en plan du godkjenner), **Orkestrer** (deler arbeid opp i underordnede samtaler og redigerer ingenting selv), eller systemsatt **Gjennomgang** (skrivebeskyttet). Se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/#samtalemoduser).
 
-**Dokument**: En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer, agenter eller arbeidsområdet. Se [Dokumenter og lerret](/nb-NO/handbok/slik-gjor-du/dokumenter/).
+**Dokument**: En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer eller arbeidsområdet. Se [Dokumenter og lerret](/nb-NO/handbok/slik-gjor-du/dokumenter/).
 
 **Lerret**: Et whiteboard-dokument for figurer, piler, tegninger, medieinnbygginger og tekst, delt som alle andre dokumenter.
 
@@ -149,17 +152,21 @@ export const glossaryTerms = [
 
 ## Agenter og kjøringer
 
-**Agent**: En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, adapter og modell. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
+**Agent**: En modell som arbeider i én samtale. En samtale har én agent, og hver melding en person skriver i en samtale går til den. Se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/).
 
-**Adapter**: Kjøreren som utfører en agent: **Control Center (built-in)** eller **Claude Code**. Se [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/).
+**Underordnet samtale**: En samtale som en annen samtales agent startet for en del av en oppgave, med egen tittel, oppgave, modell og historikk. Den er nøstet under sin overordnede og rapporterer tilbake når den er ferdig. Se [Arbeid med underordnede samtaler og parallelle områder](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/).
+
+**Kontrollør**: En skrivebeskyttet kjøring i samtalen den kontrollerer, med ny historikk, som gjennomgår et måls påstand eller agentens arbeid.
+
+**Modell og resonneringsinnsats**: Modellen en samtale kjører på, og hvor hardt den resonnerer. Settes per samtale fra skrivefeltet, med en standard for arbeidsområdet. Se [Velg modell og resonneringsinnsats](/nb-NO/handbok/slik-gjor-du/velg-modell/).
+
+**Adapter**: Adapteren som en modell kjører på: **Control Center (built-in)** eller **Claude Code**. Se [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/).
 
 **Kontopool**: Flere pålogginger for én leverandør, eller for Claude Code, som roteres som fastsatt, rundgang eller én om gangen.
 
-**Ferdighet**: En gjenbrukbar instruksjonspakke, skannet og festet til en commit når den installeres fra GitHub (eller lastes fra et repos mappe for ferdigheter). Se [Ferdigheter og arbeidsområdeminne](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
+**Ferdighet**: En gjenbrukbar instruksjonspakke: installert for arbeidsområdet fra GitHub (skannet og festet til en commit) eller levert i et repos ferdighetsmappe. Se [Ferdigheter og arbeidsområdeminne](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
 
-**Team**: En navngitt gruppe agenter med en leder. Saker tildelt teamet vekker lederen. Se [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/#bygg-et-agentteam).
-
-**Kjøring**: Én kjøring av en agent, fra prompten til slutten, med egen transkripsjon, logg og kostnad.
+**Kjøring**: Én kjøring av en agent fra prompt til slutt, med egen transkripsjon, logg og kostnad, listet på Kjøringer-siden. Se [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#finn-en-kjøring).
 
 **Vekking**: En varig databaseforespørsel om å starte eller fortsette en agentkjøring ved et tidspunkt eller en hendelse; overlever omstart av serveren. Se [Tidsplaner og hendelsesvekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
 
@@ -169,17 +176,19 @@ export const glossaryTerms = [
 
 **Mål**: Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og gjennomgang bekrefter at det er ferdig, eller en person lukker det. Se [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
 
-**Spørsmål**: Et sporet spørsmål til en jevnbyrdig agent under **Generelt → Spørsmål**; vekker den spørrende agenten én gang med resultatet.
+**Rapport**: Et sluttsvar fra en underordnet samtale på arbeidet dens overordnede ga den, levert til den overordnede og som vekker dens agent.
 
-**Forbedringsforslag**: Et foreslått minne-, policy-, agentnotat- eller ferdighetsendring laget etter et verifisert mål eller `/refine`. Krever godkjenning fra et menneske.
+**Forbedringsforslag**: Et foreslått minne-, policy- eller ferdighetsendring laget etter et verifisert mål eller `/refine`. Krever godkjenning fra et menneske.
 
-**Minne**: Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og private arbeidsnotater for agenter. Se [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
+**Minne**: Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og arbeidsnotatene til hver samtale. Se [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
 
-**Plan Studio**: Den visuelle grafredigereren for å inspisere, estimere, sammenligne, redigere og godkjenne planer og playbooker. Se [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/).
+**Områdets minne**: Et områdes Markdown-tekst pluss vedlagte saker og dokumenter, som leses av hver kjøring i området. Se [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/#hold-et-områdeminne).
 
-**Orkestrering**: Et stort mål delt opp i roller, delsaker og et syntesetrinn. Godkjenning gjør det deterministisk om til en pipeline.
+**Plan**: Det en samtale i Plan-modus leverer: et mål, steg og avklaringer som en person godkjenner, forbedrer eller avviser i samtalen. Å godkjenne starter samtalens agent på den. Se [Planlegg før du bygger](/nb-NO/handbok/slik-gjor-du/omrader/#planlegg-før-du-bygger).
 
-**Pipeline**: En gjenbrukbar DAG-arbeidsflyt av agentkjøringer, skript, rutere og godkjenninger, utløst manuelt eller automatisk. Se [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/).
+**Pipeline**: En gjenbrukbar DAG-arbeidsflyt av agentkjøringer, skript, rutere og godkjenninger, utløst manuelt eller automatisk. Se [Saker, pipelines og underordnede samtaler](/nb-NO/handbok/konsepter/saker/).
+
+**Agent-node**: En pipeline-node som holder instruksjoner, en modell og ferdigheter som agentkjørende steg kobler til. Den kjører aldri selv. Se [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/#definer-agenten-et-steg-kjører).
 
 ## Sikkerhet og maskiner
 
@@ -187,7 +196,7 @@ export const glossaryTerms = [
 
 **Stående godkjenning**: En midlertidig, smal områderegel opprettet når du klikker **Godkjenn i 8 timer** på et godkjenningskort. Overstyrer aldri **Nekt**.
 
-**Autonomivriden**: En innstilling per (område, agent): **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
+**Autonomivriden**: En innstilling per område for dets agenter: **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
 
 **Sandkasse**: Operativsystemets innesperring rundt agentkommandoer (Seatbelt på macOS, bubblewrap på Linux/WSL2). Uten en starter bare serverens eiers kjøringer.
 
@@ -203,7 +212,7 @@ export const glossaryTerms = [
 
 **Kodemodus**: `repl`-verktøyet, som kjører et låst JavaScript-skript som kaller andre verktøy og bare returnerer det agenten trenger. Se [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Direkte verktøy**: Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, modusverb).
+**Direkte verktøy**: Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, modusverb).
 
 **Bare-skript-verktøy**: Et verktøy som bare nås fra et `repl`-skript når kodemodus er tilgjengelig (lastes ved første bruk ellers).
 

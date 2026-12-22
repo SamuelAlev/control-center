@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -28,7 +29,7 @@ typedef PendingRequestView = ({
   AgentInputKind kind,
   String summary,
   String runId,
-  String agentId,
+  RunRole runRole,
   String? requestedByUserId,
   String? goalId,
   String? spaceId,
@@ -214,10 +215,10 @@ class UnattendedRequests {
   /// stale and not inherited.
   static const Duration markerTtl = Duration(days: 7);
 
-  /// The workspace setting that records when [agentId]'s first unanswered
-  /// request in [conversationId] was made.
-  static String markerKeyOf(String agentId, String conversationId) =>
-      'unattended_wait:$agentId:$conversationId';
+  /// The workspace setting that records when the first unanswered request
+  /// of the [role] run in [conversationId] was made.
+  static String markerKeyOf(RunRole role, String conversationId) =>
+      'unattended_wait:${role.wire}:$conversationId';
 
   /// Whether [run] is one the server started: its expiry applies.
   static bool serverStarted(AgentRunLog run) {
@@ -246,7 +247,7 @@ class UnattendedRequests {
           kind: w.kind,
           summary: w.summary,
           runId: w.run.id,
-          agentId: w.run.agentId,
+          runRole: w.run.runRole,
           requestedByUserId: w.run.requestedByUserId,
           goalId: w.goal?.id,
           spaceId: w.run.spaceId ?? w.goal?.spaceId,
@@ -322,7 +323,7 @@ class UnattendedRequests {
     );
     final goal = await _ports.segmentGoalOf(event.workspaceId, run.id);
     final askedAt = approval?.createdAt ?? event.occurredAt;
-    final key = markerKeyOf(run.agentId, conversationId);
+    final key = markerKeyOf(run.runRole, conversationId);
     final since = await _since(event.workspaceId, key, run, goal, askedAt);
     final deadline = since.add(policy.expiry);
     final wait = _Wait(
@@ -549,7 +550,7 @@ class UnattendedRequests {
         reason == WakeReason.userMessage) {
       return;
     }
-    final key = markerKeyOf(event.agentId, conversationId);
+    final key = markerKeyOf(event.role, conversationId);
     if (await _ports.readSetting(event.workspaceId, key) != null) {
       await _ports.writeSetting(event.workspaceId, key, null);
     }
@@ -558,7 +559,8 @@ class UnattendedRequests {
   /// A person paused, resumed, cancelled or closed [goal]: its recorded
   /// unanswered stretch is forgotten, so a later request starts afresh.
   Future<void> forgetGoal(AgentGoalRun goal) async {
-    final key = markerKeyOf(goal.agentId, goal.conversationId);
+    // A goal's segments run as the conversation's own agent.
+    final key = markerKeyOf(RunRole.agent, goal.conversationId);
     final recorded = _Marker.parse(
       await _ports.readSetting(goal.workspaceId, key),
     );

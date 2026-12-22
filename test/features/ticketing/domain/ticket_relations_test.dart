@@ -61,7 +61,7 @@ class _FakeTicketRepo implements TicketRepository {
   Future<Ticket?> getByExternal(TicketProvider p, String key) async => null;
 
   @override
-  Future<List<Ticket>> forAgent(String w, String a) async => [];
+  Future<List<Ticket>> forAssignee(String w, String userId) async => [];
 
   @override
   Future<List<Ticket>> childrenOf(String w, String parentId) async => store

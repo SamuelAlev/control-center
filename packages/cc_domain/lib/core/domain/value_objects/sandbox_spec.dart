@@ -45,7 +45,6 @@ class SandboxSpec {
     required this.sessionId,
     required this.workspaceId,
     required this.bindMounts,
-    this.agentId,
     this.networkEnabled = true,
     this.egressAllowlist = const [],
     this.guestWorkdir,
@@ -64,9 +63,6 @@ class SandboxSpec {
 
   /// Workspace id this sandbox belongs to.
   final String workspaceId;
-
-  /// Agent id this sandbox is currently bound to, if any.
-  final String? agentId;
 
   /// One or more host→guest mounts. The sandbox only sees the host paths
   /// listed here; everything else is invisible (or read-only on macOS).
@@ -160,7 +156,6 @@ class SandboxSpec {
           runtimeType == other.runtimeType &&
           sessionId == other.sessionId &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
           const ListEquality<SandboxBindMount>().equals(
             bindMounts,
             other.bindMounts,
@@ -196,7 +191,6 @@ class SandboxSpec {
   int get hashCode => Object.hash(
     sessionId,
     workspaceId,
-    agentId,
     Object.hashAll(bindMounts),
     networkEnabled,
     Object.hashAll(egressAllowlist),

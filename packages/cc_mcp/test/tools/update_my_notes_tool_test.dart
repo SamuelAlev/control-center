@@ -18,11 +18,14 @@ void main() {
     });
 
     test('returns error for missing workspace_id', () async {
-      final result = await tool.run({'agent_id': 'a-1', 'content': 'notes'});
+      final result = await tool.run({
+        'caller_conversation_id': 'a-1',
+        'content': 'notes',
+      });
       expect(result.isError, isTrue);
     });
 
-    test('returns error for missing agent_id', () async {
+    test('returns error for missing conversation', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
         'content': 'notes',
@@ -33,7 +36,7 @@ void main() {
     test('returns error for missing content', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
       });
       expect(result.isError, isTrue);
     });
@@ -41,15 +44,15 @@ void main() {
     test('creates new memory when none exists', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': '# Fresh notes',
       });
 
       expect(result.isError, isFalse);
       expect(result.content.first.text, contains('"status":"updated"'));
-      expect(result.content.first.text, contains('"agent_id":"a-1"'));
+      expect(result.content.first.text, contains('"conversation_id":"a-1"'));
 
-      final saved = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final saved = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(saved, isNotNull);
       expect(saved!.content, '# Fresh notes');
       expect(saved.workspaceId, 'ws-1');
@@ -60,7 +63,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-existing',
           workspaceId: 'ws-1',
-          agentId: 'a-1',
+          conversationId: 'a-1',
           content: 'old notes',
           updatedAt: DateTime(2025),
         ),
@@ -68,14 +71,14 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'updated notes',
       });
 
       expect(result.isError, isFalse);
       expect(result.content.first.text, contains('"status":"updated"'));
 
-      final saved = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final saved = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(saved, isNotNull);
       expect(saved!.id, 'mem-existing');
       expect(saved.content, 'updated notes');
@@ -86,7 +89,7 @@ void main() {
         AgentWorkingMemory(
           id: 'mem-a2',
           workspaceId: 'ws-1',
-          agentId: 'a-2',
+          conversationId: 'a-2',
           content: 'a-2 notes',
           updatedAt: DateTime(2025),
         ),
@@ -94,34 +97,28 @@ void main() {
 
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'a-1 notes',
       });
 
-      final a2Mem = await fakeRepo.getByAgent('ws-1', 'a-2');
+      final a2Mem = await fakeRepo.getByConversation('ws-1', 'a-2');
       expect(a2Mem!.content, 'a-2 notes');
 
-      final a1Mem = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final a1Mem = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(a1Mem!.content, 'a-1 notes');
     });
 
     test('inputSchema has correct structure', () {
       final schema = tool.inputSchema;
       expect(schema['type'], 'object');
-      expect(
-        schema['required'],
-        containsAll(['workspace_id', 'agent_id', 'content']),
-      );
-      expect((schema['required'] as List).length, 3);
+      expect(schema['required'], containsAll(['workspace_id', 'content']));
+      expect((schema['required'] as List).length, 2);
       final props = schema['properties'] as Map<String, dynamic>;
       expect(props['workspace_id'], {
         'type': 'string',
         'description': 'The workspace ID.',
       });
-      expect(props['agent_id'], {
-        'type': 'string',
-        'description': 'The agent ID.',
-      });
+      expect(props.keys, contains('caller_conversation_id'));
       expect(props['content'], {
         'type': 'string',
         'description': 'New content for the notes (markdown).',
@@ -135,16 +132,16 @@ void main() {
     test('workspace_id as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 42,
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'notes',
       });
       expect(result.isError, isTrue);
     });
 
-    test('agent_id as int returns error', () async {
+    test('conversation as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 99,
+        'caller_conversation_id': 99,
         'content': 'notes',
       });
       expect(result.isError, isTrue);
@@ -153,7 +150,7 @@ void main() {
     test('content as int returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 123,
       });
       expect(result.isError, isTrue);
@@ -162,16 +159,16 @@ void main() {
     test('workspace_id as null returns error', () async {
       final result = await tool.run({
         'workspace_id': null,
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'notes',
       });
       expect(result.isError, isTrue);
     });
 
-    test('agent_id as null returns error', () async {
+    test('conversation as null returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': null,
+        'caller_conversation_id': null,
         'content': 'notes',
       });
       expect(result.isError, isTrue);
@@ -180,7 +177,7 @@ void main() {
     test('content as null returns error', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': null,
       });
       expect(result.isError, isTrue);
@@ -189,11 +186,11 @@ void main() {
     test('empty string content is accepted', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': '',
       });
       expect(result.isError, isFalse);
-      final saved = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final saved = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(saved, isNotNull);
       expect(saved!.content, '');
     });
@@ -207,11 +204,11 @@ void main() {
 
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': longContent,
       });
       expect(result.isError, isFalse);
-      final saved = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final saved = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(saved, isNotNull);
       expect(saved!.content, longContent);
     });
@@ -219,51 +216,51 @@ void main() {
     test('update twice in succession replaces first', () async {
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'first update',
       });
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'second update',
       });
-      final saved = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final saved = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(saved, isNotNull);
       expect(saved!.content, 'second update');
     });
 
-    test('response JSON has status=updated and agent_id', () async {
+    test('response JSON has status=updated and conversation', () async {
       final result = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'agent-x',
+        'caller_conversation_id': 'agent-x',
         'content': 'some notes',
       });
       expect(result.isError, isFalse);
       final text = result.content.first.text;
       expect(text, contains('"status":"updated"'));
-      expect(text, contains('"agent_id":"agent-x"'));
+      expect(text, contains('"conversation_id":"agent-x"'));
     });
 
     test(
-      'different workspace_id with same agent_id creates separate memory',
+      'different workspace_id with same conversation creates separate memory',
       () async {
         await tool.run({
           'workspace_id': 'ws-alpha',
-          'agent_id': 'a-1',
+          'caller_conversation_id': 'a-1',
           'content': 'alpha notes',
         });
         await tool.run({
           'workspace_id': 'ws-beta',
-          'agent_id': 'a-1',
+          'caller_conversation_id': 'a-1',
           'content': 'beta notes',
         });
 
-        final alphaMem = await fakeRepo.getByAgent('ws-alpha', 'a-1');
+        final alphaMem = await fakeRepo.getByConversation('ws-alpha', 'a-1');
         expect(alphaMem, isNotNull);
         expect(alphaMem!.content, 'alpha notes');
         expect(alphaMem.workspaceId, 'ws-alpha');
 
-        final betaMem = await fakeRepo.getByAgent('ws-beta', 'a-1');
+        final betaMem = await fakeRepo.getByConversation('ws-beta', 'a-1');
         expect(betaMem, isNotNull);
         expect(betaMem!.content, 'beta notes');
         expect(betaMem.workspaceId, 'ws-beta');
@@ -275,22 +272,22 @@ void main() {
     test('idempotent — same content twice preserves content', () async {
       final result1 = await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'repeat me',
       });
       expect(result1.isError, isFalse);
 
-      final afterFirst = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final afterFirst = await fakeRepo.getByConversation('ws-1', 'a-1');
       final firstId = afterFirst!.id;
       final firstContent = afterFirst.content;
 
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'repeat me',
       });
 
-      final afterSecond = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final afterSecond = await fakeRepo.getByConversation('ws-1', 'a-1');
       expect(afterSecond, isNotNull);
       expect(afterSecond!.content, firstContent);
       expect(afterSecond.id, firstId);
@@ -299,10 +296,10 @@ void main() {
     test('updated_at timestamp changes on each update', () async {
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'v1',
       });
-      final afterFirst = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final afterFirst = await fakeRepo.getByConversation('ws-1', 'a-1');
       final ts1 = afterFirst!.updatedAt;
 
       // Small delay to ensure timestamp would differ
@@ -310,10 +307,10 @@ void main() {
 
       await tool.run({
         'workspace_id': 'ws-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'a-1',
         'content': 'v2',
       });
-      final afterSecond = await fakeRepo.getByAgent('ws-1', 'a-1');
+      final afterSecond = await fakeRepo.getByConversation('ws-1', 'a-1');
       final ts2 = afterSecond!.updatedAt;
 
       expect(ts2, isNot(ts1));

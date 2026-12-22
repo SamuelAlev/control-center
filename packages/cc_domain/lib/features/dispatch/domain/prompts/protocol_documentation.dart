@@ -30,6 +30,7 @@ the closest matches. Use `search_files` when you only remember part of a name,
   list_memory_domains(workspace_id: "…")         — memory domains
   get_agent_run_logs(…)                          — agent run output
   get_messages / get_space_notes       — conversation state
+  read_space_memory(workspace_id: "…")           — this space's memory
   search_code / code_symbol / code_callers / …   — code index (prefer over grep)
 
 For a PR that is checked out into a local worktree, read the files and run

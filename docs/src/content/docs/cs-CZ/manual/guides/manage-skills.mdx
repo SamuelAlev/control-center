@@ -1,25 +1,31 @@
 ---
 title: Dovednosti a paměť pracovního prostoru
-description: Instaluj, skenuj a vyhodnocuj znovupoužitelné dovednosti agentů a kontroluj nebo opravuj fakta, zásady a návrhy vylepšení, které si agenti pamatují.
+description: Instalujte, skenujte a vyhodnocujte dovednosti pracovního prostoru, používejte dovednosti repozitářů a kontrolujte nebo opravujte fakta, politiky a návrhy vylepšení, která si agenti pamatují.
 slug: cs-CZ/prirucka/navody/sprava-skillu
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Dovednosti** agentům dávají znovupoužitelné instrukce pro specializované úkoly. **Paměť** ukládá, co se agenti o tvém pracovním prostoru dozvědí, jako vyhledatelná fakta, aktivní zásady a pracovní poznámky.
 
 ## Instalace a správa dovedností
 
-Otevři **Nastavení → Pracovní prostor → Dovednosti** (**Nainstalováno** obsahuje **Nová dovednost**; **Zdroje** vypisuje repozitáře GitHubu). Dovednosti jsou vázané na pracovní prostor a každá instalace i uložení nejdřív projde kontrolou dodavatelského řetězce (**Prošlo**, **Varování**, nebo **V karanténě** — instalace v karanténě vyžaduje zaškrtnutí výslovného přepsání; prošlý sken je jen kontrola vstupu, ne záruka).
+**Dovednost** je buď pro celý pracovní prostor (nainstalovaná zde, nabízená každému běhu pracovního prostoru), nebo je dodávána v **repozitáři** propojeném s pracovním prostorem.
+
+Otevřete **Nastavení → Pracovní prostor → Dovednosti** (**Nainstalováno** obsahuje **Nová dovednost** a vedle dovedností pracovního prostoru vypisuje dovednosti repozitářů; **Zdroje** vypisuje repozitáře GitHubu). Každá instalace a uložení nejdřív projde kontrolou dodavatelského řetězce (**Prošlo**, **Varování**, nebo **V karanténě** — instalace v karanténě vyžaduje zaškrtnutí výslovného přepsání; prošlý sken je jen kontrola vstupu, ne záruka).
 
 1. Na **Zdroje** klikni na **Přidat repozitář** a vlož URL GitHubu (např. `https://github.com/anthropics/skills`). Dovednosti jsou složky obsahující `SKILL.md`.
 2. Klikni na kartu dovednosti, prohlédni si její README, **Verdikt skenu** a počet souborů, a pak klikni na **Nainstalovat** (připne commit v `skills-lock.json`).
 3. Klikni na **Aktualizovat**, když se objeví **Dostupná aktualizace** (aktualizace v karanténě se odmítnou; tvoje aktuální připnutí zůstane).
-4. **Vyvolej** dovednost z libovolného editoru zpráv pomocí `/skill:<name>` (dovednost pracovního prostoru nebo agenta) nebo `/skill:<repo>:<name>` (dovednost vázaná na repozitář).
+4. **Vyvolejte** dovednost z libovolného editoru zpráv pomocí `/skill:<name>` (dovednost pracovního prostoru) nebo `/skill:<repo>:<name>` (dovednost repozitáře).
 5. **Odinstalovat** odstraní dovednost a její připnutí v zámku. Odebrání zdrojového repozitáře ponechá už nainstalované dovednosti.
 
-:::note[Dovednosti vázané na repozitář]
-Repozitáře mohou obsahovat dovednosti v `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` nebo `skills/`. Agenti automaticky načtou dovednosti aktivního repozitáře poté, co projdou stejným skenem (dovednost repozitáře v karanténě se zadrží bez možnosti přepsání).
+:::note[Dovednosti repozitářů]
+Repozitáře dodávají dovednosti v `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` nebo `skills/`. Běh načte dovednosti repozitářů naklonovaných v jeho prostoru až po stejném skenu (dovednosti repozitáře v karanténě se zadrží bez možnosti přepsání). Dovednost repozitáře se mění ve svém repozitáři, ne zde. Dovednosti repozitáře vidíte jen tehdy, když můžete číst repozitář.
 :::
+
+### Zúžení dovedností, které běh dostane
+
+Běh dostane ve výchozím nastavení každou dovednost pracovního prostoru. [Uzel Agent](/cs-CZ/prirucka/navody/vytvoreni-pipeline/#určení-agenta-kterého-krok-spouští) pipeline může místo toho zaškrtnout seznam dovedností pracovního prostoru a repozitářů (**Nabídnout všechny dovednosti** nechá všechny, včetně těch přidaných později), a agent může podřízené konverzaci při jejím spuštění předat seznam. Oba používají stejné odkazy: `<slug>` pro dovednost pracovního prostoru, `repo:<repoId>:<slug>` pro dovednost repozitáře.
 
 ## Vyhodnoť skill
 
@@ -44,10 +50,10 @@ Otevři **Nastavení → Pracovní prostor → Paměť** (agenti zapisují pamě
 
 - **Fakta:** hledej a filtruj podle typu, rozsahu (pracovní prostor nebo repozitář), **Nedávné** / **Jistota**, nebo **Nahrazeno**. Klikni na fakt a vyber **Upravit** nebo **Smazat**.
 - **Zásady:** seskupené podle oblasti. Použij **Deaktivovat** / **Aktivovat** (do promptů vstupují jen aktivní zásady), nebo otevři zásadu a uprav její pravidlo či roli, případně ji smaž.
-- **Vylepšení:** zkontroluj návrhy vytvořené po ověřeném cíli nebo `/refine` (fakta, zásady, poznámky agentů nebo úpravy dovedností). Klikni na **Přijmout** nebo **Odmítnout** (přijetí může být **Vráceno zpět**, pokud se od té doby nic nezměnilo). Návrhy dovedností a zásad pro celý pracovní prostor potřebují správce pracovního prostoru; úpravy dovedností vyžadují nejdřív **Spustit vyhodnocení**.
+- **Vylepšení:** zkontrolujte návrhy vzniklé po ověřeném cíli nebo `/refine` (fakta, politiky nebo úpravy dovedností). Klikněte na **Přijmout** nebo **Odmítnout** (přijetí lze **Vráceno zpět**, pokud se od té doby nezměnilo). Návrhy dovedností a politik pro celý pracovní prostor potřebují správce pracovního prostoru; úpravy dovedností vyžadují nejdřív **Spustit vyhodnocení**.
 - **Graf znalostí:** vizuální mapa oborů, témat, faktů a zásad; zásady přepínáš přímo z postranního panelu.
 
-Soukromý pracovní koncept agenta upravíš v **Nastavení → Pracovní prostor → Agenti → `<agent>` → Paměť**.
+To, co má jeden prostor pamatovat, patří místo toho do jeho [paměti prostoru](/cs-CZ/prirucka/navody/prostory/#uchovávání-paměti-prostoru).
 
 :::note[Sémantické vyhledávání]
 Agenti volají `search_memory`, aby seřadili fakta podle významu. Embeddingový model nainstaluj v **Nastavení → Server → Údržba → Sémantické vyhledávání** *dřív*, než agenti začnou zapisovat paměť (dřívější fakta se zpětně nevkládají do embeddingů).
@@ -55,7 +61,7 @@ Agenti volají `search_memory`, aby seřadili fakta podle významu. Embeddingov�
 
 ## Související návody
 
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
 - [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
 - [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
 

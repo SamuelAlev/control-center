@@ -2,7 +2,7 @@
 title: Scheman och händelseväckningar
 description: Väck agenter senare med ett intervall, cron eller en repohändelse i stället för att polla, och hantera väntande väckningar och gränser.
 slug: sv-SE/handbok/how-to-guider/scheman-vackningar
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agenter sover eller pollar aldrig medan de väntar. I stället schemalägger du, eller agenten schemalägger, en **väckning**: en beständig databaspost som startar eller fortsätter en körning vid en angiven tid eller när en händelse inträffar, och som överlever serveromstarter.
@@ -37,7 +37,7 @@ Agenter använder `wake_me` för scheman (högst 30 dagar, standard 7) och **bev
 | `on:ticket:<id>` | Ärendet avgörs |
 | `on:pipeline_run:<id>` | En pipeline-körning avslutas |
 
-En agents egna åtgärder utlöser aldrig dess bevakningar. I den inbyggda harnessen väcker även bakgrunds-`bash`-kommandon agenten när de avslutas.
+Scheman, bevakningar och `wake_me` hör till en konversation på översta nivån: ett [delsamtal](/sv-SE/handbok/how-to-guider/parallella-agenter/) kan inte ha dem (nekas med `conversation_child_target`), och schemadialogen erbjuder inte ett sådant som mål. En agents egna åtgärder utlöser aldrig dess bevakningar. I den inbyggda harnessen väcker även bakgrunds-`bash`-kommandon agenten när de avslutas.
 
 ## Granska och styr väckningar
 
@@ -64,7 +64,7 @@ Administratörer konfigurerar standardvärden under **Inställningar → Arbetsy
 ## Relaterade guider
 
 - [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
-- [Kör agenter parallellt och tillsammans](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+- [Arbeta med delsamtal och parallella ytor](/sv-SE/handbok/how-to-guider/parallella-agenter/)
 - [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
 
 ## Relaterade koncept

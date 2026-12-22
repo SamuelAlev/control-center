@@ -5,6 +5,7 @@ import 'package:cc_harness/tools.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_server_core/src/connect/sign_in_service.dart'
     show providerOAuthHttpOrigin;
+import 'package:cc_server_core/src/mcp_servers/mcp_server_authorizations.dart';
 import 'package:cc_server_core/src/mcp_servers/workspace_mcp_servers.dart';
 
 /// The MCP servers people configure by hand in a workspace.
@@ -31,7 +32,9 @@ import 'package:cc_server_core/src/mcp_servers/workspace_mcp_servers.dart';
 /// began it presents the confirmation code (`mcpServers.authorizeComplete`).
 ///
 /// Wire:
-///  * `mcpServers.list {scope}` → `{servers: [entry]}`;
+///  * `mcpServers.list {scope}` → `{servers: [entry], oauth_redirect_uri}`,
+///    the URL a pre-registered OAuth client has to allow (empty when this
+///    server advertises no reachable URL);
 ///  * `mcpServers.save {scope, …draft}` → `{server: entry}`;
 ///  * `mcpServers.delete {scope, id}`, `mcpServers.reconnect {scope, id}` →
 ///    `{ok}`;
@@ -97,8 +100,15 @@ List<RepoOp> buildConfiguredMcpServerOps({
           scopeOf(ctx),
           actorUserId: ctx.userId,
         );
+        final origin = providerOAuthHttpOrigin(pairingServerUrl);
+        final redirect = origin.isEmpty
+            ? ''
+            : McpServerAuthorizations.redirectUri(origin);
         if (entries.isEmpty) {
-          return const {'servers': <Map<String, dynamic>>[]};
+          return {
+            'servers': const <Map<String, dynamic>>[],
+            'oauth_redirect_uri': redirect,
+          };
         }
         final allowed = await rebac.listAccessibleIds(
           ctx.workspaceId!,
@@ -112,6 +122,7 @@ List<RepoOp> buildConfiguredMcpServerOps({
             for (final e in entries)
               if (allowed.contains(e.definition.id)) e.toJson(),
           ],
+          'oauth_redirect_uri': redirect,
         };
       },
     ),

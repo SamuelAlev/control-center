@@ -156,11 +156,11 @@ export const ro: LandingCopy = {
       {
         title: "Schimbarea conturilor",
         description:
-          "Alege conturile pe care le poate folosi fiecare agent și treci de la unul la altul fără să pierzi contextul rulării.",
+          "Adaugă mai multe conturi pentru un furnizor, apoi treci de la unul la altul fără să pierzi contextul rulării.",
         link: "Gestionează furnizorii de modele",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editorul grupurilor de conturi din Control Center, cu conturile disponibile pentru un agent.",
+        alt: "Editorul de grupuri de conturi din Control Center, cu conturile unui furnizor și rotația lor.",
       },
       {
         title: "Cotă de utilizare",
@@ -190,13 +190,13 @@ export const ro: LandingCopy = {
         alt: "Vizualizarea de observabilitate din Control Center cu agenți activi și analiza rulărilor.",
       },
       {
-        title: "Editoare de abilități și agenți",
+        title: "Modele și abilități",
         description:
-          "Editează abilitățile spațiului de lucru și configurează modelul, instrucțiunile și permisiunile fiecărui agent.",
+          "Alege un model și un efort pentru fiecare conversație, setează implicitul spațiului de lucru și editează abilitățile spațiului de lucru.",
         link: "Gestionează abilitățile",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Editorul de abilități și setările agenților din Control Center.",
+        alt: "Editorul de abilități și setările de model din Control Center.",
       },
     ],
     supporting: [
@@ -291,13 +291,13 @@ export const ro: LandingCopy = {
       {
         question: "Cât control am asupra unei rulări de agent?",
         answer:
-          "Fiecare conversație poate folosi Doar propune, Acționează cu aprobare sau Acționează liber. Permisiunile și un sandbox limitează în continuare acțiunile permise; cererile de aprobare fără cineva care să aprobe sunt refuzate. Limitele moi de buget avertizează, cele dure pun pauză, iar rulările păstrează un jurnal.",
+          "Fiecare spațiu poate folosi Doar propune, Acționează cu aprobare sau Acționează liber. Permisiunile și un sandbox limitează în continuare acțiunile permise; cererile de aprobare fără cineva care să aprobe sunt refuzate. Un buget lunar al spațiului de lucru poate ține rulările neasistate la limită; obiectivele și programele se opresc la plafoanele lor de cost, iar fiecare rulare păstrează un jurnal.",
         links: [{ label: "Vezi comenzile", href: "/ro-RO/#boundaries" }],
       },
       {
-        question: "Un plan Orchestrate angajează agenți automat?",
+        question: "Un plan pornește lucrul automat?",
         answer:
-          "Nu. Orchestrate poate cerceta și propune roluri, tichete copil și un plan, dar angajarea așteaptă o aprobare. Plan Studio se deschide din rândul planului în conversația de origine; atribuirea unui tichet nu pornește singură o rulare.",
+          "Nu. În modul Plan, agentul cercetează și livrează un plan în conversație, iar nimic nu rulează până nu îl aprobi acolo; îl poți și rafina sau respinge. Nici atribuirea unui tichet nu pornește singură o rulare.",
         links: [
           { label: "Urmărește fluxul exemplu", href: "/ro-RO/#workflows" },
         ],

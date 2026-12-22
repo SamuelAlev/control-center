@@ -60,7 +60,7 @@ Future<Map<String, dynamic>> _call(
     'workspace_id': 'ws',
     'space_id': 'ch-1',
     'node_message_id': 'msg-1',
-    'agent_id': 'architect',
+    'caller_conversation_id': 'conv-1',
     'reason': 'The framework handles this automatically.',
     ...overrides,
   });
@@ -88,7 +88,7 @@ void main() {
       expect(status.spaceId, 'ch-1');
       expect(status.nodeMessageId, 'msg-1');
       expect(status.status, ReviewNodeStatus.dismissed);
-      expect(status.actorLabel, 'architect');
+      expect(status.actorLabel, 'agent:conv-1');
       expect(status.reason, 'The framework handles this automatically.');
     });
 
@@ -98,7 +98,7 @@ void main() {
       expect(json['status'], 'dismissed');
       expect(json['previous_status'], 'open');
       expect(json['suppression_recorded'], isTrue);
-      expect(json['dismissed_by'], 'architect');
+      expect(json['dismissed_by'], 'conv-1');
     });
 
     test(
@@ -108,7 +108,7 @@ void main() {
           'workspace_id': 'ws',
           'space_id': 'ch-1',
           'node_message_id': 'msg-1',
-          'agent_id': 'architect',
+          'caller_conversation_id': 'conv-1',
           'reason': 'Handled by the framework.',
         });
         final value =
@@ -145,7 +145,7 @@ void main() {
         'workspace_id': 'ws',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'architect',
+        'caller_conversation_id': 'conv-1',
       });
       expect(result.isError, isTrue);
       expect(result.content.first.text, contains('reason'));
@@ -156,7 +156,7 @@ void main() {
       final result = await tool.call({
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a',
+        'caller_conversation_id': 'conv-1',
         'reason': 'r',
       });
       expect(result.isError, isTrue);
@@ -173,13 +173,7 @@ void main() {
     test('declares its schema without inventing new required args', () {
       expect(
         tool.inputSchema['required'],
-        containsAll([
-          'workspace_id',
-          'space_id',
-          'node_message_id',
-          'agent_id',
-          'reason',
-        ]),
+        containsAll(['workspace_id', 'space_id', 'node_message_id', 'reason']),
       );
     });
   });

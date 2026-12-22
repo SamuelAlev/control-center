@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/rigs/domain/entities/rig.dart';
 import 'package:cc_domain/features/rigs/domain/repositories/rig_repository.dart';
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_status.dart';
@@ -60,13 +61,13 @@ class RigEventListener {
   /// Visible for testing; [start] is what wires it to the bus.
   Future<void> onControlChanged(RigControlChanged event) async {
     final rig = await _rigs.getById(event.workspaceId, event.rigId);
-    final agentId = rig?.agentId;
-    if (agentId == null || agentId.isEmpty) {
+    final agent = _drivingAgent(rig);
+    if (agent == null) {
       return;
     }
     final controller = event.controller;
     // An agent taking (or holding) its own rig's lock is not news to itself.
-    if (controller != null && controller.isAgent && controller.id == agentId) {
+    if (controller != null && controller.isAgent && controller.id == agent.id) {
       return;
     }
     final where = _describe(rig, event.rigId);
@@ -78,7 +79,7 @@ class RigEventListener {
               'refused until control is released — observation '
               '(screenshots, extraction) still works, so keep narrating '
               'what you see rather than retrying the action.';
-    await _steer(event.workspaceId, agentId, event.rigId, message);
+    await _steer(event.workspaceId, agent, event.rigId, message);
   }
 
   /// The system reclaimed the machine (idle, TTL or memory-pressure eviction).
@@ -86,13 +87,13 @@ class RigEventListener {
   /// Visible for testing.
   Future<void> onReaped(RigReaped event) async {
     final rig = await _rigs.getById(event.workspaceId, event.rigId);
-    final agentId = event.agentId ?? rig?.agentId;
-    if (agentId == null || agentId.isEmpty) {
+    final agent = _drivingAgent(rig);
+    if (agent == null) {
       return;
     }
     await _steer(
       event.workspaceId,
-      agentId,
+      agent,
       event.rigId,
       'The rig was closed: ${_reasonPhrase(event.reason)}. '
       '${_describe(rig, event.rigId)} no longer exists and every action '
@@ -104,7 +105,7 @@ class RigEventListener {
   /// A rig closed. Only [RigCloseReason.backendFailure] steers.
   ///
   /// The idle/TTL closes are always published ALONGSIDE a [RigReaped] carrying
-  /// the same reason plus the driving agent, so acting on both would inject
+  /// the same reason, so acting on both would inject
   /// the same notice twice; `requested` and `serverShutdown` are not news, and
   /// `conversationEnded`/`workspaceGone` mean the work the agent was doing is
   /// over anyway.
@@ -115,13 +116,13 @@ class RigEventListener {
       return;
     }
     final rig = await _rigs.getById(event.workspaceId, event.rigId);
-    final agentId = rig?.agentId;
-    if (agentId == null || agentId.isEmpty) {
+    final agent = _drivingAgent(rig);
+    if (agent == null) {
       return;
     }
     await _steer(
       event.workspaceId,
-      agentId,
+      agent,
       event.rigId,
       'The rig was closed: ${_reasonPhrase(event.reason)}. '
       '${_describe(rig, event.rigId)} is gone. Re-open it via rig.open if '
@@ -142,15 +143,25 @@ class RigEventListener {
   /// (`rig:<id>`), never the person's: a compaction drops it.
   Future<void> _steer(
     String workspaceId,
-    String agentId,
+    AgentPrincipal agent,
     String rigId,
     String message,
   ) async {
-    final run = await _runLogs.activeRunForAgent(workspaceId, agentId);
+    final run = await _runLogs.activeRunFor(
+      workspaceId: workspaceId,
+      conversationId: agent.conversationId,
+    );
     if (run == null) {
       return;
     }
     await _steerRun(run.id, message, source: 'rig:$rigId');
+  }
+
+  /// The agent that opened [rig] (its creator, when an agent opened it): the
+  /// one whose live run hears about the rig.
+  static AgentPrincipal? _drivingAgent(Rig? rig) {
+    final creator = rig?.createdBy;
+    return creator is AgentPrincipal ? creator : null;
   }
 
   /// A rig lookup or a steer failing must never take the event bus down with

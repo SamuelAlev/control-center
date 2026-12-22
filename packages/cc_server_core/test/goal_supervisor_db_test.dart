@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/worktree_fingerprint_port.dart';
@@ -33,31 +32,10 @@ import 'helpers/test_database.dart';
 const _ws = 'ws-1';
 const _space = 'sp-1';
 const _conv = 'conv-1';
-const _agent = 'agent-1';
 const _person = 'user-1';
 
-class _Agents implements AgentRepository {
-  final agent = Agent(
-    id: _agent,
-    name: 'Ada',
-    title: 'Engineer',
-    agentMdPath: '/tmp/agent-1.md',
-    workspaceId: _ws,
-    skills: AgentSkills(const []),
-    createdAt: DateTime.utc(2026),
-  );
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == _ws && id == _agent ? agent : null;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(workspaceId == _ws ? [agent] : const []);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+/// What the conversation's orchestrator runs on, and so its review.
+final _main = RunSettings(adapterId: 'cc-harness', modelId: 'openai/gpt-5');
 
 class _Fingerprints implements WorktreeFingerprintPort {
   @override
@@ -121,7 +99,6 @@ void main() {
     await runLogs.upsert(
       AgentRunLog(
         id: id,
-        agentId: run.agentId,
         workspaceId: run.workspaceId,
         conversationId: run.conversationId,
         spaceId: run.spaceId,
@@ -144,10 +121,10 @@ void main() {
     );
     bus.publish(
       AgentRunSettled(
-        agentId: log.agentId,
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
+        role: RunRole.agent,
         runId: runId,
         status: RunStatus.completed,
         endReason: RunEndReason.completed,
@@ -168,11 +145,6 @@ void main() {
     await seedTestWorkspace(global, dbs, _ws);
     final db = dbs.of(_ws);
     await seedConversation(db, _conv, spaceId: _space);
-    await db.customStatement(
-      'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
-      'skills) VALUES (?, ?, ?, ?, ?, ?)',
-      [_agent, 'Ada', 'Engineer', '/tmp/agent-1.md', _ws, '[]'],
-    );
     goals = DaoAgentGoalRunRepository(dbs);
     wakes = DaoWakeRepository(dbs, clock: () => now);
     runLogs = DaoAgentRunLogRepository(dbs);
@@ -181,7 +153,6 @@ void main() {
     dispatched.clear();
     settled.clear();
     delegations = const [];
-    final agents = _Agents();
     queue = WakeQueueService(
       wakes: wakes,
       runLedger: runLogs,
@@ -193,12 +164,13 @@ void main() {
         workspaceActive: (ws) async => ws == _ws,
         conversationSpace: (ws, conv) async =>
             ws == _ws && conv == _conv ? _space : null,
-        agent: agents.getById,
+        isChild: (ws, conv) async => false,
+        targetRefusal: (ws, conv, role) async => null,
         isMember: (ws, user) async => true,
         takenOver: (ws, space) async => false,
-        budgetBlocked: (ws, agent) async => false,
+        budgetBlocked: (ws) async => false,
         liveSessions: (_) => const [],
-        hasLiveRun: (ws, conv, agentId) async => false,
+        hasLiveRun: (ws, conv, role) async => false,
         dispatch: (run) => supervisor.dispatchWakeRun(run, plain),
         postSystemRow:
             ({
@@ -240,7 +212,6 @@ void main() {
               required workspaceId,
               required spaceId,
               required conversationId,
-              required agentId,
               required contract,
             }) async => GoalChecksOutcome(
               status: GoalChecksStatus.ran,
@@ -249,22 +220,21 @@ void main() {
             ),
         fingerprintOf: progress.fingerprintOf,
         spaceCheckerOf: (ws, space) async => null,
-        agents: agents,
+        mainSettingsOf: (ws, conv) async => _main,
+        modelAvailable: (ws, settings) async => true,
         runLogs: runLogs,
       ),
       progress: progress,
       owedWork: GoalOwedWork(
         wakes: wakes,
         rules: null,
-        asks: null,
-        openDelegations:
-            (ws, {required conversationId, required agentId}) async =>
-                delegations,
+        conversations: DaoConversationRepository(dbs),
+        openDelegations: (ws, {required conversationId}) async => delegations,
       ),
-      agents: agents,
+      modelAvailable: (ws, settings) async => true,
       runLogs: runLogs,
       todos: null,
-      hasLiveRun: (ws, conv, agentId) async => false,
+      hasLiveRun: (ws, conv, role) async => false,
       eventBus: bus,
     );
     queue
@@ -290,7 +260,6 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
         userText: 'ship it',
         requestedByUserId: _person,
       );
@@ -330,7 +299,6 @@ void main() {
       delegations = const [];
       await supervisor.claimCompletion(
         _ws,
-        _agent,
         conversationId: _conv,
         callingRunId: 'run-2',
         summary: 'done',
@@ -371,7 +339,6 @@ void main() {
       final approvals = PendingConfirmationRegistry();
       final publisher = AgentAwaitingInputPublisher(
         eventBus: bus,
-        agents: _Agents(),
         clock: () => now,
       )..watch(confirmations: approvals);
       addTearDown(() async {
@@ -382,7 +349,6 @@ void main() {
         workspaceId: _ws,
         spaceId: _space,
         conversationId: _conv,
-        agentId: _agent,
         userText: 'ship it',
         requestedByUserId: _person,
       );
@@ -396,7 +362,6 @@ void main() {
           title: 'Run make deploy',
           detail: 'make deploy',
           workspaceId: _ws,
-          agentId: _agent,
           runId: 'run-1',
         ),
       );

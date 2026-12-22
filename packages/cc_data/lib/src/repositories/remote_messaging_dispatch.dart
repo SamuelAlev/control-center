@@ -1,7 +1,9 @@
+import 'package:cc_data/src/run_refusals.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
@@ -12,6 +14,11 @@ import 'package:cc_rpc/cc_rpc.dart';
 /// Space LIFECYCLE (open DM, create group, delete/clear space, remove participant) is pure
 /// persistence, so it forwards to the always-available `messaging.*` ops and works on EVERY
 /// host — including a pure-Dart headless server.
+///
+/// Every op that can start a run (send, dispatch, refine, retry) raises the typed run
+/// refusal (`runRefusalOf`) instead of the raw RPC error: a conversation with no model
+/// and no workspace default answers [RunSettingsMissingException], an `@handle` message
+/// the agent bus refuses answers [AgentBusRefusedException].
 class RemoteMessagingDispatch {
   /// Creates a [RemoteMessagingDispatch] over [_client].
   RemoteMessagingDispatch(this._client);
@@ -26,7 +33,7 @@ class RemoteMessagingDispatch {
     String content, {
     String? conversationId,
     Map<String, dynamic>? metadata,
-  }) => _client.call('dispatch.sendUserMessage', {
+  }) => _client.callForRun('dispatch.sendUserMessage', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
     'content': content,
@@ -34,31 +41,18 @@ class RemoteMessagingDispatch {
     'metadata': ?metadata,
   });
 
-  /// Adds [agentId] as a participant of [spaceId] in [workspaceId].
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) => _client.call('dispatch.addAgentToSpace', {
-    'workspace_id': workspaceId,
-    'space_id': spaceId,
-    'agent_id': agentId,
-    'rename_for_group': renameForGroup,
-  });
-
-  /// Removes [agentId] from [spaceId] in [workspaceId]. Space lifecycle is
-  /// DB-backed and served on every host (including a headless server), so it
-  /// uses the always-available `messaging.*` op rather than the dispatch-gated
-  /// one.
+  /// Removes the person [userId] from [spaceId] in [workspaceId]. Space
+  /// lifecycle is DB-backed and served on every host (including a headless
+  /// server), so it uses the always-available `messaging.*` op rather than the
+  /// dispatch-gated one.
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) => _client.call('messaging.removeParticipant', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
-    'agent_id': agentId,
+    'user_id': userId,
   });
 
   /// Deletes [spaceId] in [workspaceId] and its messages/participants.
@@ -124,15 +118,14 @@ class RemoteMessagingDispatch {
         'space_id': spaceId,
       });
 
-  /// Creates a space named [name] with [agentIds] in [workspaceId].
+  /// Creates a space named [name] in [workspaceId].
   ///
   /// [repoIds] null → the arg is omitted (all workspace repos); an EMPTY list
   /// is sent as-is and means "check out no repos" — the distinction must
   /// survive the wire.
   Future<SpaceDto> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     List<String>? repoIds,
@@ -142,7 +135,6 @@ class RemoteMessagingDispatch {
     final data = await _client.call('messaging.createSpace', {
       'workspace_id': workspaceId,
       'name': name,
-      'agent_ids': agentIds,
       'mode': mode.toDbValue(),
       'pipeline_run_id': ?pipelineRunId,
       'repo_ids': ?repoIds,
@@ -152,8 +144,10 @@ class RemoteMessagingDispatch {
     return SpaceDto.fromJson((data['space'] as Map).cast<String, dynamic>());
   }
 
-  /// Sends a user message into [workspaceId]'s [spaceId] and auto-dispatches
-  /// the space's agents.
+  /// Sends a user message into [workspaceId]'s [spaceId] and starts the
+  /// conversation's `main` run, or, for a message that opens with the
+  /// `@handle` of a live sub-agent, posts it to that sub-agent (the server
+  /// decides).
   ///
   /// [metadata] carries what the composer attached — `attachments`, each
   /// already uploaded and named by its `blob:sha256:` reference. It is the ONLY
@@ -167,24 +161,24 @@ class RemoteMessagingDispatch {
     String spaceId,
     String content, {
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
     String? idempotencyKey,
-  }) => _client.call('dispatch.sendAndDispatch', {
+  }) => _client.callForRun('dispatch.sendAndDispatch', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
     'content': content,
     'conversation_id': ?conversationId,
-    'structured_mentions': ?structuredMentions
-        ?.map((m) => {'agent_id': m.agentId, 'raw': m.raw})
-        .toList(),
     'entity_refs': ?entityRefs?.map((e) => e.toJson()).toList(),
     'metadata': ?metadata,
   }, idempotencyKey: idempotencyKey);
 
-  /// Dispatches [agentId] to respond in [spaceId]; returns the run-log id (or
-  /// null when the agent could not be resolved server-side).
+  /// Starts the `main` run of [conversationId] (null: the space's standing
+  /// conversation) in [spaceId]; returns the run-log id, or null when the
+  /// server started none. [runSettings] override the conversation's own for
+  /// this run only and are sent only when set. A run's instructions, skills
+  /// and pipeline step come only from the server's own pipeline path; the op
+  /// refuses them from a client (`dispatch_arg_reserved`), so none is sent.
   ///
   /// [requestedByUserId] is accepted for signature parity with the server-side
   /// port but is deliberately NOT sent over the wire: the server stamps the
@@ -194,57 +188,56 @@ class RemoteMessagingDispatch {
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
-    String? ticketId,
-    String? pipelineRunId,
-    String? pipelineStepId,
-    String? inReplyToAgentId,
-    String? requestedByUserId,
     String? conversationId,
+    String? ticketId,
+    String? requestedByUserId,
+    RunSettings? runSettings,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
   }) async {
-    final data = await _client.call('dispatch.dispatchAgent', {
+    final data = await _client.callForRun('dispatch.dispatchAgent', {
       'workspace_id': workspaceId,
       'space_id': spaceId,
-      'agent_id': agentId,
+      'conversation_id': ?conversationId,
       'prompt': prompt,
       'ticket_id': ?ticketId,
-      'pipeline_run_id': ?pipelineRunId,
-      'pipeline_step_id': ?pipelineStepId,
-      'in_reply_to_agent_id': ?inReplyToAgentId,
-      'conversation_id': ?conversationId,
+      'run_settings': ?runSettings?.toJson(),
       'expected_output_schema': ?expectedOutputSchema,
       'output_contract_mode': outputContractMode.toStorageString(),
     });
     return data['run_id'] as String?;
   }
 
-  /// Re-dispatches a pending plan in [workspaceId]'s [spaceId] with
-  /// [feedback].
+  /// Re-dispatches the pending plan of [conversationId] in [workspaceId]'s
+  /// [spaceId] with [feedback].
   Future<void> refinePlan({
     required String workspaceId,
     required String spaceId,
+    required String conversationId,
     required String feedback,
-  }) => _client.call('dispatch.refinePlan', {
+  }) => _client.callForRun('dispatch.refinePlan', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
+    'conversation_id': conversationId,
     'feedback': feedback,
   });
 
   /// Re-dispatches the agent of the failed turn [failedMessageId] in
-  /// [workspaceId]'s [spaceId].
+  /// [workspaceId]'s [spaceId], on [modelOverride] (`adapter/model`) and
+  /// [effortOverride] when set.
   Future<void> retryAgentTurn({
     required String workspaceId,
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
-  }) => _client.call('dispatch.retryAgentTurn', {
+    String? effortOverride,
+  }) => _client.callForRun('dispatch.retryAgentTurn', {
     'workspace_id': workspaceId,
     'space_id': spaceId,
     'failed_message_id': failedMessageId,
     'model_override': ?modelOverride,
+    'effort_override': ?effortOverride,
   });
 
   /// Stops the in-flight agent run [runLogId] (== the agent turn's message id)
@@ -490,7 +483,6 @@ class RemoteMessagingDispatch {
       empty: result['empty'] == true,
     );
   }
-
 }
 
 // Enum name→value lookups, built ONCE.

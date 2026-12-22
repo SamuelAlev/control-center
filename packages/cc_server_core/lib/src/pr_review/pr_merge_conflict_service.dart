@@ -1,14 +1,10 @@
-import 'package:cc_domain/cc_domain.dart'
-    show NotFoundException, ValidationException;
-import 'package:cc_domain/core/domain/entities/message.dart'
-    show MessageType, SenderType;
+import 'package:cc_domain/cc_domain.dart' show NotFoundException;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart'
-    show DefaultAnswererResolver, EnsurePrReviewSpace;
+    show EnsurePrReviewSpace;
 
 /// The head and base of a pull request, as the forge currently reports them.
 typedef PrMergeRefs = ({String title, String baseRef, String headRef});
@@ -74,20 +70,16 @@ class PrMergeConflictService {
     required this._refs,
     required this._conflictFiles,
     required this._ensureSpace,
-    required this._defaultAgent,
     required this._conversations,
     required this._messaging,
-    required this._messagingRepository,
     this._onWarning,
   });
 
   final PrMergeRefsLookup _refs;
   final PrConflictFilesLookup _conflictFiles;
   final EnsurePrReviewSpace _ensureSpace;
-  final DefaultAnswererResolver _defaultAgent;
   final ConversationRepository _conversations;
   final MessagingPort _messaging;
-  final MessagingRepository _messagingRepository;
   final void Function(String message)? _onWarning;
 
   /// The files PR #[prNumber] conflicts on against its base.
@@ -115,9 +107,10 @@ class PrMergeConflictService {
   }
 
   /// Starts an agent resolving PR #[prNumber]'s conflicts in a new
-  /// conversation of the PR's space, on behalf of [userId].
+  /// conversation of the PR's space, on behalf of [userId]. The conversation
+  /// runs on the workspace's default run settings.
   ///
-  /// Returns the space, conversation and agent it started, so the client can
+  /// Returns the space, conversation and run it started, so the client can
   /// take the operator straight to it.
   Future<Map<String, dynamic>> fixConflicts({
     required String workspaceId,
@@ -154,13 +147,6 @@ class PrMergeConflictService {
     if (spaceId == null || spaceId.isEmpty) {
       throw StateError('Could not prepare the pull request\'s workspace.');
     }
-    final agentId = await _resolveAgent(workspaceId, spaceId);
-    if (agentId == null) {
-      throw const ValidationException(
-        'This workspace has no agent to resolve the conflicts.',
-      );
-    }
-
     final conversation = await _conversations.create(
       workspaceId: workspaceId,
       spaceId: spaceId,
@@ -168,6 +154,9 @@ class PrMergeConflictService {
       // Resolving conflicts commits and pushes, in a space whose review
       // conversations are read-only.
       mode: Mode.chat,
+      runSettings: null,
+      instructions: null,
+      skills: null,
       createdByPrincipalId: userId,
     );
     final prompt = buildMergeConflictPrompt(
@@ -186,7 +175,6 @@ class PrMergeConflictService {
     final runId = await _messaging.dispatchAgent(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
       prompt: prompt,
       requestedByUserId: userId,
       conversationId: conversation.id,
@@ -198,7 +186,6 @@ class PrMergeConflictService {
     return {
       'space_id': spaceId,
       'conversation_id': conversation.id,
-      'agent_id': agentId,
       'run_id': runId,
     };
   }
@@ -214,39 +201,6 @@ class PrMergeConflictService {
       throw NotFoundException('Pull request $owner/$repo#$n was not found.');
     }
     return refs;
-  }
-
-  /// The agent that last spoke in the space (it already knows this PR), else
-  /// the workspace default, added to the roster so it can post there.
-  Future<String?> _resolveAgent(String workspaceId, String spaceId) async {
-    final messages = await _messagingRepository.getSpaceMessages(
-      workspaceId,
-      spaceId,
-    );
-    for (final message in messages.reversed) {
-      if (message.senderType == SenderType.agent &&
-          (message.messageType == MessageType.text ||
-              message.messageType == MessageType.agentTurn)) {
-        return message.senderId;
-      }
-    }
-    final fallback = await _defaultAgent(workspaceId);
-    if (fallback == null || fallback.isEmpty) {
-      return null;
-    }
-    final participants = await _messagingRepository.getParticipants(
-      workspaceId,
-      spaceId,
-    );
-    if (!participants.any((p) => p.principalId == fallback)) {
-      await _messaging.addAgentToSpace(
-        workspaceId,
-        spaceId,
-        fallback,
-        renameForGroup: false,
-      );
-    }
-    return fallback;
   }
 }
 

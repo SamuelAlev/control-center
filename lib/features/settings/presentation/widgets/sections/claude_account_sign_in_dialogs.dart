@@ -3,6 +3,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_login_command_block.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_sign_in_account_list.dart';
 import 'package:control_center/features/settings/providers/claude_account_providers.dart';
+import 'package:control_center/features/settings/providers/run_models_refresh.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/services.dart';
@@ -91,9 +92,14 @@ class _ClaudeSignInDialogState extends ConsumerState<_ClaudeSignInDialog> {
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop && !_rosterRead) {
+        if (!didPop) {
+          return;
+        }
+        if (!_rosterRead) {
           ref.invalidate(claudeAccountsProvider);
         }
+        // Whether Claude Code can run follows its sign-in.
+        refreshActiveRunModels(ref);
       },
       child: CcDialog(
         title: account == null

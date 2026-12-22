@@ -1,16 +1,14 @@
 part of 'agent_turn.dart';
 
-/// The agent's display name for [message]. Only the name is watched: watching
-/// the whole agent future rebuilt the transcript whenever any other field on
-/// the agent settled.
-String agentTurnName(WidgetRef ref, Message message) =>
-    ref.watch(
-      agentDetailProvider(
-        message.senderId,
-      ).select((async) => async.asData?.value?.name),
-    ) ??
-    message.metadata?['agentName'] as String? ??
-    message.senderId.substring(0, 4);
+/// The label of [message]'s author: the model that wrote it (see
+/// [agentMessageLabel]). A turn that records no model reads as plain
+/// "Assistant": every run posts its model, so such a turn predates that.
+String agentTurnName(WidgetRef ref, Message message) {
+  final model = message.metadata?[agentModelLabelKey];
+  return model is String && model.trim().isNotEmpty
+      ? agentMessageLabel(message)
+      : AppLocalizations.of(ref.context).agentAssistant;
+}
 
 /// The top of an agent turn: the small name-only header (unless
 /// [collapseHeader]) and the in-reply-to caption.
@@ -97,17 +95,11 @@ class _WakeOriginChip extends ConsumerWidget {
     if (reason == null) {
       return const SizedBox.shrink();
     }
-    final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final sourceAgentId = meta['wakeSourceAgentId'];
-    final sourceName = workspaceId != null && sourceAgentId is String
-        ? ref.watch(
-            workAgentNameProvider((
-              workspaceId: workspaceId,
-              agentId: sourceAgentId,
-            )),
-          )
-        : null;
-    final origin = wakeOriginLabel(l10n, reason, agentName: sourceName);
+    final origin = wakeOriginLabel(
+      l10n,
+      reason,
+      source: wakeSourceOf(meta['wakeSourceAddress']),
+    );
     final ids = meta['wakeIds'];
     final extraCount = ids is List && ids.length > 1 ? ids.length - 1 : 0;
     final label = extraCount > 0

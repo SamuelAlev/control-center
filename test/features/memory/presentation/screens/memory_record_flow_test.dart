@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/improvement_inbox_repository.dart';
@@ -19,7 +18,6 @@ import 'package:control_center/features/dispatch/providers/long_work_providers.d
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/memory/presentation/widgets/memory_fact_row.dart';
 import 'package:control_center/features/memory/providers/memory_providers.dart';
-import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/router/app_router.dart';
 import 'package:control_center/router/routes.dart';
@@ -84,17 +82,15 @@ MemoryFact _fact(String id, {String? supersededBy, String? content}) =>
       updatedAt: DateTime(2026),
     );
 
-MemoryPolicy _policy({List<String> sources = const [], AgentRole? role}) =>
-    MemoryPolicy(
-      id: 'p1',
-      workspaceId: _ws,
-      domain: 'engineering',
-      rule: 'Always write the spec first.',
-      sourceFactIds: sources,
-      requiredRole: role,
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-    );
+MemoryPolicy _policy({List<String> sources = const []}) => MemoryPolicy(
+  id: 'p1',
+  workspaceId: _ws,
+  domain: 'engineering',
+  rule: 'Always write the spec first.',
+  sourceFactIds: sources,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
 
 ImprovementProposalView _improvement({
   String id = 'imp-1',
@@ -106,7 +102,6 @@ ImprovementProposalView _improvement({
   proposal: ImprovementProposal(
     id: id,
     workspaceId: _ws,
-    agentId: 'agent-1',
     kind: kind,
     scope: ImprovementScope.workspace,
     operation: ImprovementOperation.add,
@@ -165,7 +160,6 @@ Future<({_FactRepo factRepo, _PolicyRepo policyRepo, GoRouter router})> _pump(
         workspaceImprovementsProvider(
           _ws,
         ).overrideWith((ref) => Stream.value(improvements)),
-        workAgentNameProvider.overrideWith((ref, key) => 'Ada'),
         workMemberNameProvider.overrideWith((ref, key) => 'Sam'),
         myWorkspaceRoleProvider.overrideWith((ref, ws) => WorkspaceRole.admin),
         codeFontFamilyProvider.overrideWith((ref) => 'monospace'),
@@ -283,23 +277,6 @@ void main() {
 
     await _tapText(tester, 'Back');
     expect(find.text('Memory'), findsOneWidget);
-  });
-
-  testWidgets('clearing a required role really clears it', (tester) async {
-    final repos = await _pump(tester, policies: [_policy(role: AgentRole.qa)]);
-
-    await _tapText(tester, 'Policies');
-    await _tapText(tester, 'Always write the spec first.');
-    await _tapText(tester, 'Edit');
-    await tester.tap(find.byType(CcSelect<AgentRole?>));
-    await tester.pumpAndSettle();
-    // The list opens on the current value, with "none" scrolled above it.
-    await tester.ensureVisible(find.text('None (all roles)'));
-    await tester.pumpAndSettle();
-    await _tapText(tester, 'None (all roles)');
-    await _tapText(tester, 'Save');
-
-    expect(repos.policyRepo.saved.single.requiredRole, isNull);
   });
 
   testWidgets('the policy list switch turns a policy off', (tester) async {
@@ -507,34 +484,36 @@ void main() {
     expect(find.text('Remember Thursday releases'), findsOneWidget);
   });
 
-  testWidgets('deep-linking to memoryImprovementsRoute selects Improvements tab', (
-    tester,
-  ) async {
-    final (:router, factRepo: _, policyRepo: _) = await _pump(
-      tester,
-      improvements: [_improvement()],
-      location: memoryImprovementsRoute(_ws),
-    );
+  testWidgets(
+    'deep-linking to memoryImprovementsRoute selects Improvements tab',
+    (tester) async {
+      final (:router, factRepo: _, policyRepo: _) = await _pump(
+        tester,
+        improvements: [_improvement()],
+        location: memoryImprovementsRoute(_ws),
+      );
 
-    expect(_at(router), memoryImprovementsRoute(_ws));
-    expect(find.text('Remember Thursday releases'), findsOneWidget);
-  });
+      expect(_at(router), memoryImprovementsRoute(_ws));
+      expect(find.text('Remember Thursday releases'), findsOneWidget);
+    },
+  );
 
-  testWidgets('deep-linking to memoryImprovementRoute opens page and Back lands on Improvements tab', (
-    tester,
-  ) async {
-    final (:router, factRepo: _, policyRepo: _) = await _pump(
-      tester,
-      improvements: [_improvement()],
-      location: memoryImprovementRoute(_ws, 'imp-1'),
-    );
+  testWidgets(
+    'deep-linking to memoryImprovementRoute opens page and Back lands on Improvements tab',
+    (tester) async {
+      final (:router, factRepo: _, policyRepo: _) = await _pump(
+        tester,
+        improvements: [_improvement()],
+        location: memoryImprovementRoute(_ws, 'imp-1'),
+      );
 
-    expect(find.byType(ImprovementPage), findsOneWidget);
+      expect(find.byType(ImprovementPage), findsOneWidget);
 
-    await _tapText(tester, 'All improvements');
-    expect(_at(router), memoryImprovementsRoute(_ws));
-    expect(find.text('Remember Thursday releases'), findsOneWidget);
-  });
+      await _tapText(tester, 'All improvements');
+      expect(_at(router), memoryImprovementsRoute(_ws));
+      expect(find.text('Remember Thursday releases'), findsOneWidget);
+    },
+  );
 
   testWidgets('accepted improvements link from their target fact and policy', (
     tester,

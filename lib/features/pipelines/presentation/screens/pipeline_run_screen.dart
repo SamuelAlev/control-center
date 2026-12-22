@@ -12,6 +12,7 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:control_center/shared/widgets/demo_unavailable.dart';
 import 'package:control_center/shared/widgets/page_wrapper.dart';
 import 'package:flutter/widgets.dart';
@@ -117,8 +118,7 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  // Keyed by pipeline so controllers reset when the selection
-                  // changes.
+                  // Keyed by pipeline: a new selection resets the controllers.
                   child: _RunForm(
                     key: ValueKey(selected.pipelineId),
                     name: selected.name,
@@ -178,7 +178,7 @@ class _PipelineRunScreenState extends ConsumerState<PipelineRunScreen> {
     } on Object catch (e) {
       if (mounted) {
         toaster.show(
-          l10n.pipelinesRunFailed(e.toString()),
+          l10n.pipelinesRunFailed(failureMessage(l10n, e)),
           variant: CcToastVariant.danger,
         );
       }

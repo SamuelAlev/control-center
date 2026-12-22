@@ -38,14 +38,8 @@ void main() {
     await seedTestWorkspace(global, dbs, workspaceId);
     final db = dbs.of(workspaceId);
     await db.customStatement(
-      'INSERT INTO agents '
-      '(id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES ('agent-1', 'agent-1', 'Agent', '', ?, '')",
-      [workspaceId],
-    );
-    await db.customStatement(
-      'INSERT INTO agent_run_logs (id, agent_id, workspace_id) '
-      "VALUES ('run-1', 'agent-1', ?)",
+      'INSERT INTO agent_run_logs (id, workspace_id) '
+      "VALUES ('run-1', ?)",
       [workspaceId],
     );
     executions = DaoCodeExecutionRepository(dbs);
@@ -98,7 +92,6 @@ void main() {
         inputSchema: const {'type': 'object'},
       ),
     ],
-    agentId: 'agent-1',
     fullOutputSink: sink,
   );
 
@@ -232,7 +225,6 @@ void main() {
           description: 'gone',
           limits: CodeModeLimits.defaults,
           tools: const [],
-          agentId: 'agent-1',
           spaceId: 'space-deleted',
         ),
         callNested: (r) async {

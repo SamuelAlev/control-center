@@ -2674,10 +2674,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // The dialog warns that a removed repo loses its folder, and NO agent
-      // picker is offered — agents are not editable here.
+      // The dialog warns that a removed repo loses its folder.
       expect(find.text(l10n.editSpaceReposWarning), findsOneWidget);
-      expect(find.text(l10n.addAgents), findsNothing);
 
       // Uncheck 'o/two' (the overlay row, not the field's selected label),
       // close the dropdown (Escape hides its panel), then save: the space

@@ -2,7 +2,7 @@
 title: Sandkasser og sikkerhetsbarrierer
 description: Hvordan uavhengige inneslutningslag begrenser en agents skadeomfang, hvordan den samlede policymotoren for tillat, spør og avvis fungerer, og hvordan pushes går gjennom Control Center.
 slug: nb-NO/handbok/konsepter/sandkasse-og-sikkerhet
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Sikkerhetsspørsmålet for KI-agenter er ikke *«er agenten til å stole på?»* — det er *«hvor stort er skadeomfanget når den gjør en feil?»* Control Center svarer på det med **uavhengige lag**, slik at de andre lagene fortsatt holder hvis ett ikke er tilgjengelig.
@@ -15,7 +15,7 @@ Ved oppstart velger `cc_server` én modus for hele serveren:
 - **Av (`--sandbox off`):** serverens eier lar eksplisitt alle medlemmers agenter kjøre uten begrensninger på verten.
 - **Utilgjengelig (`sandbox=unavailable`):** verten har ingen backend (Windows, eller Linux uten `bwrap`/`socat`). Bare kjøringer som **servereieren** står ansvarlig for, starter; alle andre avvises før legitimasjon utstedes.
 
-Målsjekker kjører i en engangssandkasse (stopper hvis ingen finnes); målgjennomganger kjører alltid skrivebeskyttet, uten `bash`, web eller underagenter.
+Målsjekker kjører i en engangssandkasse (stopper hvis ingen finnes); målgjennomganger kjører alltid skrivebeskyttet, uten `bash`, web eller underordnede samtaler.
 
 ## Forsvarslag som alltid er på
 
@@ -23,7 +23,7 @@ Selv uten en OS-sandkasse holder fem grenser på hver vert:
 
 1. **Isolerte repokopier:** hvert område jobber i sitt eget arbeidstre med kopi ved skriving (eller `git worktree` på Windows), aldri i den registrerte checkouten din.
 2. **Begrensning av filverktøyenes stier:** innebygde filverktøy løser stier (inkludert symlinker) mot arbeidstreet og vedleggene, og blokkerer skriving utenfor dem.
-3. **Verktøyflaten i moduser:** skrivebeskyttede moduser (`plan`, `review`, `orchestrate`) fjerner endrende verktøy og avviser endrende skallkommandoer helt.
+3. **Verktøyflaten i moduser:** skrivebeskyttede moduser (`plan`, `review`, `orchestrate`) fjerner endrende verktøy og avviser endrende skallkommandoer helt. En Orkestrer-samtale redigerer ikke noe selv; de underordnede samtalene den starter, er vanlige Agent-samtaler under de samme sikkerhetsskrankene.
 4. **Samlede sikkerhetsrammer:** hvert endrende verktøykall og skriptkall går gjennom én policymotor (tillat / spør først / avvis). Ubesvarte forespørsler avvises automatisk.
 5. **Formidlet legitimasjon og renset miljø:** GitHub-tokener med skrivebeskyttet tilgang per kjøring, som tilbakekalles ved avslutning, pluss fjernede `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
@@ -33,7 +33,7 @@ En agents `git` har null legitimasjon, og `gh`-tokenet er skrivebeskyttet. Hver 
 
 ## Sikkerhetsrammer: én policymotor, 18 handlingsklasser
 
-Hvert endrende verktøy knyttes til én eller flere av 18 lukkede handlingsklasser (evaluert på tvers av **Område > Agent > Arbeidsområde > Modusforhåndsinnstilling > Innebygd standard**; spesifisitet vinner først, og den mest restriktive vinner ved likhet):
+Hvert endrende verktøy knyttes til én eller flere av 18 lukkede handlingsklasser (evaluert på tvers av **Område > Arbeidsområde > Modusforhåndsinnstilling > Innebygd standard**; spesifisitet vinner først, og den mest restriktive vinner ved likhet):
 
 | Standard | Handlingsklasser |
 | --- | --- |

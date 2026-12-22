@@ -1,3 +1,4 @@
+import 'package:cc_domain/cc_domain.dart' show SpaceArchivedException;
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
@@ -30,7 +31,7 @@ void main() {
   });
 
   test('ensure mints one UNTITLED conversation, and is idempotent', () async {
-    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final space = await messaging.createSpace('ws-1', 'Build');
     // Fresh space: no conversations at all (no aliased seed row).
     expect(
       await conversations.listForSpace(workspaceId: 'ws-1', spaceId: space.id),
@@ -69,7 +70,7 @@ void main() {
     // standing row and each insert one, so opening a PR review space grew
     // three identical conversations named after it, beside the named ones its
     // reviewers had created.
-    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final space = await messaging.createSpace('ws-1', 'Build');
 
     final ids = await Future.wait([
       for (var i = 0; i < 5; i++)
@@ -85,7 +86,7 @@ void main() {
   });
 
   test('ensure returns the oldest conversation when several exist', () async {
-    final space = await messaging.createSpace('ws-1', 'Ops', const []);
+    final space = await messaging.createSpace('ws-1', 'Ops');
     final standing = await conversations.ensure(
       workspaceId: 'ws-1',
       spaceId: space.id,
@@ -95,6 +96,9 @@ void main() {
       spaceId: space.id,
       title: 'Side quest',
       mode: Mode.chat,
+      runSettings: null,
+      instructions: null,
+      skills: null,
     );
 
     final again = await conversations.ensure(
@@ -105,7 +109,7 @@ void main() {
   });
 
   test('archiving stamps when it happened and restoring clears it', () async {
-    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final space = await messaging.createSpace('ws-1', 'Build');
     final standing = await conversations.ensure(
       workspaceId: 'ws-1',
       spaceId: space.id,
@@ -134,7 +138,7 @@ void main() {
   });
 
   test('create stores a thread anchor and reads it back', () async {
-    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final space = await messaging.createSpace('ws-1', 'Build');
     final anchorId = await messaging.sendMessage(
       workspaceId: 'ws-1',
       spaceId: space.id,
@@ -148,6 +152,9 @@ void main() {
       spaceId: space.id,
       title: 'Follow-up',
       mode: Mode.chat,
+      runSettings: null,
+      instructions: null,
+      skills: null,
       anchorMessageId: anchorId,
     );
     expect(thread.isThread, isTrue);
@@ -171,7 +178,7 @@ void main() {
   test(
     'ensure skips archived conversations and threads, minting a fresh one',
     () async {
-      final space = await messaging.createSpace('ws-1', 'Ops', const []);
+      final space = await messaging.createSpace('ws-1', 'Ops');
       final standing = await conversations.ensure(
         workspaceId: 'ws-1',
         spaceId: space.id,
@@ -191,6 +198,9 @@ void main() {
         spaceId: space.id,
         title: 'Follow-up',
         mode: Mode.chat,
+        runSettings: null,
+        instructions: null,
+        skills: null,
         anchorMessageId: anchorId,
       );
       // Close the only unanchored conversation.
@@ -215,7 +225,7 @@ void main() {
   );
 
   test('thread summaries roll up replies, last reply and senders', () async {
-    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final space = await messaging.createSpace('ws-1', 'Build');
     final standing = await conversations.ensure(
       workspaceId: 'ws-1',
       spaceId: space.id,
@@ -233,6 +243,9 @@ void main() {
       spaceId: space.id,
       title: 'Follow-up',
       mode: Mode.chat,
+      runSettings: null,
+      instructions: null,
+      skills: null,
       anchorMessageId: anchorId,
     );
     for (final sender in ['user-1', 'agent-1', 'user-1']) {
@@ -263,5 +276,126 @@ void main() {
     expect(summary.participantIds.toSet(), {'user-1', 'agent-1'});
     // The parent stream is not a thread, so it contributes no row.
     expect(summaries.any((t) => t.threadId == standing.id), isFalse);
+  });
+
+  group('an archived space', () {
+    Future<Conversation> root(String spaceId) => conversations.create(
+      workspaceId: 'ws-1',
+      spaceId: spaceId,
+      title: 'Root',
+      mode: Mode.chat,
+      runSettings: null,
+      instructions: null,
+      skills: null,
+    );
+
+    test('mints no conversation: a root, a thread or a standing one is '
+        'refused (space_archived); restored, it mints again', () async {
+      final space = await messaging.createSpace('ws-1', 'Build');
+      final first = await root(space.id);
+      await messaging.archiveSpace('ws-1', space.id);
+
+      await expectLater(root(space.id), throwsA(isA<SpaceArchivedException>()));
+      await expectLater(
+        conversations.create(
+          workspaceId: 'ws-1',
+          spaceId: space.id,
+          title: 'Thread',
+          mode: Mode.chat,
+          runSettings: null,
+          instructions: null,
+          skills: null,
+          anchorMessageId: 'm-1',
+        ),
+        throwsA(isA<SpaceArchivedException>()),
+      );
+      // Its only root is open (a tree its archive did not take yet): ensure
+      // answers it and mints nothing.
+      expect(
+        (await conversations.ensure(workspaceId: 'ws-1', spaceId: space.id)).id,
+        first.id,
+      );
+
+      await messaging.unarchiveSpace('ws-1', space.id);
+      expect((await root(space.id)).spaceId, space.id);
+    });
+
+    test('ensure answers its newest archived root, and with none refuses '
+        '(space_archived)', () async {
+      final space = await messaging.createSpace('ws-1', 'Build');
+      final older = await root(space.id);
+      final newer = await root(space.id);
+      await conversations.archiveTree(
+        workspaceId: 'ws-1',
+        rootConversationId: older.id,
+      );
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await conversations.archiveTree(
+        workspaceId: 'ws-1',
+        rootConversationId: newer.id,
+      );
+      await messaging.archiveSpace('ws-1', space.id);
+
+      final standing = await conversations.ensure(
+        workspaceId: 'ws-1',
+        spaceId: space.id,
+      );
+      expect(standing.id, newer.id);
+      expect(standing.isArchived, isTrue);
+      expect(
+        await conversations.listForSpace(
+          workspaceId: 'ws-1',
+          spaceId: space.id,
+        ),
+        hasLength(2),
+      );
+
+      final empty = await messaging.createSpace('ws-1', 'Empty');
+      await messaging.archiveSpace('ws-1', empty.id);
+      await expectLater(
+        conversations.ensure(workspaceId: 'ws-1', spaceId: empty.id),
+        throwsA(isA<SpaceArchivedException>()),
+      );
+    });
+
+    test('a repeated archive keeps the first time on the space and on a '
+        'tree already archived', () async {
+      final space = await messaging.createSpace('ws-1', 'Build');
+      final conv = await root(space.id);
+      await messaging.archiveSpace('ws-1', space.id);
+      await conversations.archiveTree(
+        workspaceId: 'ws-1',
+        rootConversationId: conv.id,
+      );
+      final spaceAt = (await messaging.getSpaceById(
+        'ws-1',
+        space.id,
+      ))!.archivedAt;
+      final convAt = (await conversations.getById(
+        workspaceId: 'ws-1',
+        conversationId: conv.id,
+      ))!.archivedAt;
+      expect(spaceAt, isNotNull);
+      expect(convAt, isNotNull);
+
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await messaging.archiveSpace('ws-1', space.id);
+      await conversations.archiveTree(
+        workspaceId: 'ws-1',
+        rootConversationId: conv.id,
+      );
+
+      expect(
+        (await messaging.getSpaceById('ws-1', space.id))!.archivedAt,
+        spaceAt,
+      );
+      expect(
+        (await conversations.getById(
+          workspaceId: 'ws-1',
+          conversationId: conv.id,
+        ))!.archivedAt,
+        convAt,
+      );
+    });
   });
 }

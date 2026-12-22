@@ -4,29 +4,32 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
-/// Localized display support for [Mode].
-extension ModeL10n on Mode {
-  /// Human-readable label for display.
-  String get displayName => switch (this) {
-    Mode.chat => 'Agent',
-    Mode.plan => 'Plan',
-    Mode.review => 'Review',
-    Mode.orchestrate => 'Orchestrate',
-  };
+/// The modes the dropdown offers (Review is set by the work that starts a
+/// review, not picked).
+const List<Mode> selectableModes = [Mode.chat, Mode.plan, Mode.orchestrate];
 
-  /// Modes available for selection in the dropdown.
-  static List<Mode> get selectable => const [
-    Mode.chat,
-    Mode.plan,
-    Mode.orchestrate,
-  ];
-}
+/// The name of [mode] (`Mode.chat` is the Agent mode).
+String modeName(AppLocalizations l10n, Mode mode) => switch (mode) {
+  Mode.chat => l10n.modeAgent,
+  Mode.plan => l10n.modePlan,
+  Mode.review => l10n.modeReview,
+  Mode.orchestrate => l10n.modeOrchestrate,
+};
+
+/// What [mode] lets the conversation's agent do, for the selector's tooltip.
+String modeDescription(AppLocalizations l10n, Mode mode) => switch (mode) {
+  Mode.chat => l10n.modeAgentDescription,
+  Mode.plan => l10n.modePlanDescription,
+  Mode.review => l10n.modeReviewDescription,
+  Mode.orchestrate => l10n.modeOrchestrateDescription,
+};
 
 /// Compact mode selector rendered on the far-left of the composer toolbar.
 ///
 /// Displays the current [Mode] as a label (e.g. "Agent", "Plan") and opens a
-/// [CcMenu] with the selectable subset of modes. When [Mode.plan] is active the
-/// label is tinted with the brand accent so the restriction is visually obvious.
+/// [CcMenu] with the selectable subset of modes; hovering it says what the
+/// current mode lets the agent do. When [Mode.plan] is active the label is
+/// tinted with the brand accent so the restriction is visually obvious.
 class ModeDropdown extends StatelessWidget {
   /// Creates a [ModeDropdown].
   const ModeDropdown({
@@ -58,9 +61,9 @@ class ModeDropdown extends StatelessWidget {
       offset: const Offset(0, -4),
       minWidth: 160,
       items: [
-        for (final mode in ModeL10n.selectable)
+        for (final mode in selectableModes)
           CcMenuItem(
-            label: mode.displayName,
+            label: modeName(l10n, mode),
             icon: _iconFor(mode),
             onSelected: () => onChanged(mode),
           ),
@@ -68,44 +71,52 @@ class ModeDropdown extends StatelessWidget {
       // A narrow composer squeezes the picker: the label ellipsizes first, and
       // below the width the icon, chevron and padding need it collapses to a
       // square chip with just the mode icon.
-      target: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < _minLabelledWidth;
-          return Container(
-            height: _height,
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? (_height - 16) / 2 : 10,
-            ),
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: AppRadii.brLg,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(_iconFor(currentMode), size: 16, color: foregroundColor),
-                if (!compact) ...[
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      currentMode.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: foregroundColor,
+      target: CcTooltip(
+        message: modeDescription(l10n, currentMode),
+        placement: CcTooltipPlacement.top,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxWidth < _minLabelledWidth;
+            return Container(
+              height: _height,
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? (_height - 16) / 2 : 10,
+              ),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: AppRadii.brLg,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_iconFor(currentMode), size: 16, color: foregroundColor),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        modeName(l10n, currentMode),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: foregroundColor,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(AppIcons.chevronDown, size: 16, color: foregroundColor),
+                    const SizedBox(width: 4),
+                    Icon(
+                      AppIcons.chevronDown,
+                      size: 16,
+                      color: foregroundColor,
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

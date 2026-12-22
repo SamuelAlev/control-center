@@ -2,7 +2,7 @@
 title: Lệnh slash, phím tắt và tuyến
 description: Lệnh slash trong composer, từ khóa đặc biệt, phím tắt, ghi chú về khả năng truy cập và mọi tuyến URL của ứng dụng.
 slug: vi-VN/so-tay/tham-chieu/lenh-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Lệnh slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Điều phối | Lên lịch lượt đánh thức định kỳ bắt đầu ngay (tối thiểu 60 giây; bỏ `every` để tự điều chỉnh nhịp 1–60 phút). Cờ: `--max`, `--days` (mặc định 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Điều phối | Lên lịch lượt đánh thức sau này (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Cùng cờ với `/loop` |
 | `/refine` | Điều phối | Đánh giá ngắn chỉ đọc, đề xuất cải tiến dưới **Bộ nhớ → Cải tiến** (tối đa 1 lần / 20 phút mỗi cuộc hội thoại) |
-| `/vibe [task]` | Điều phối (tích hợp sẵn) | Chế độ đạo diễn: công cụ chỉ đọc + 5 động từ worker tạo các editor chạy song song |
 | `/compact` | Cục bộ → server | Tóm tắt lịch sử cũ hơn thành ngữ cảnh đã nén (chờ đến khi lượt kết thúc) |
 | `/shake [tool_output\|images\|all]` | Cục bộ → server | Bỏ kết quả công cụ cũ / ảnh chụp màn hình mà không cần lần gọi mô hình nào (mặc định `tool_output`) |
 | `/context [agent]` | Cục bộ | Mở tab trình khám phá ngữ cảnh (`Context · <name>`) hiển thị chi phí token theo từng lớp |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Điều phối (tích hợp sẵn) | Áp dụng một kỹ năng của workspace đã cài (hoặc `/skill:<repo>:<name>` cho kỹ năng của repo) |
 | `/<custom> [args]` | Điều phối (tích hợp sẵn) | Chạy lệnh Markdown trong `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` hoặc `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Từ khóa đặc biệt (harness tích hợp sẵn, viết thường đứng riêng ngoài khối code):** `ultrathink` (nỗ lực suy luận tối đa cho lượt), `orchestrate` (ủy thác song song + kiểm chứng).
+**Từ khóa đặc biệt (harness tích hợp sẵn, viết thường đứng riêng ngoài khối code):** `ultrathink` (mức suy luận tối đa cho lượt), `orchestrate` (chia thành hội thoại con + kiểm chứng từng kết quả).
 
 ## Phím tắt bàn phím
 
@@ -48,7 +47,7 @@ Nhấn `?` trong ứng dụng để xem bảng phím tắt. `Cmd` = `⌘` trên 
 | | `J` / `K` / `Enter` | Space tiếp theo / trước đó hoặc gửi tin nhắn (ô soạn thảo) |
 | **Trình xem diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Tệp tiếp theo / trước đó / đánh dấu đã xem / thu gọn / danh sách tệp / tìm (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Bộ chọn không gian làm việc** | `Cmd/Ctrl+N` / `Enter` | Không gian làm việc mới / mở mục đã chọn |
-| **Cài đặt** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Tìm kiếm / trang tiếp / trang trước / agent hoặc repo mới / quét lại bộ điều hợp |
+| **Cài đặt** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Tìm kiếm / trang tiếp / trang trước / repo mới / quét lại bộ điều hợp |
 | **Bảng tin** | `J` / `K` / `Enter` / `S` / `R` | Tiếp / trước / mở / đánh dấu / làm mới |
 | **Hồ sơ** | `R` / `/` / `Cmd/Ctrl+F` | Làm mới / chuyển đến ô tìm kiếm |
 
@@ -68,18 +67,18 @@ Nhấn `?` trong ứng dụng để xem bảng phím tắt. `Cmd` = `⌘` trên 
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Phiếu & dự án |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Danh sách PR, trình soạn thảo, bàn làm việc PR |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Danh sách pipeline, trình khởi chạy, chi tiết lần chạy |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Danh sách cuộc họp, trình ghi âm, bản tổng hợp |
 | `/calendar`, `/calendar/:eventId` | — | Chế độ xem lịch và chi tiết sự kiện |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Nguồn cấp & trình đọc |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Sử dụng, Phân tích, Trực tiếp, Chất lượng, script |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Sử dụng, Phân tích, Trực tiếp, Chất lượng, script |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Trang Lần chạy và một lần chạy |
 | `/users/:login`, `/teams/:organization/:slug` | — | Hồ sơ người dùng và nhóm GitHub |
 | `/api-keys` | — | Khóa API (chỉ URL) |
 
 **Đường dẫn cài đặt** (`/settings` → `/settings/you/profile`):
 
 - **Bạn:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Không gian làm việc:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Không gian làm việc:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Máy chủ:** `connection`, `sso` *(chủ sở hữu)*, `providers` (`?adapter=`), `mcp` *(chủ sở hữu/quản trị viên)*, `voice`, `rigs`, `sandbox`, `people` *(chủ sở hữu)*, `audit` *(chủ sở hữu/quản trị viên)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Xem thêm

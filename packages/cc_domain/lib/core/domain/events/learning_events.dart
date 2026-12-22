@@ -8,7 +8,6 @@ class ImprovementProposed implements DomainEvent {
     required this.workspaceId,
     required this.spaceId,
     required this.conversationId,
-    required this.agentId,
     required this.goalId,
     required this.proposalIds,
     required this.requestedByUserId,
@@ -24,9 +23,6 @@ class ImprovementProposed implements DomainEvent {
   /// Conversation the reviewed work happened in.
   final String conversationId;
 
-  /// The agent whose work was reviewed.
-  final String agentId;
-
   /// The verified goal the review followed, if any.
   final String? goalId;
 
@@ -41,14 +37,13 @@ class ImprovementProposed implements DomainEvent {
   final DateTime occurredAt;
 }
 
-/// A pipeline run's remaining steps are held because the orchestration that
-/// owns it reached its cost cap. Published once per hold.
+/// A pipeline run's remaining steps are held because the run reached its cost
+/// cap (`pipeline_runs.max_cost_micros`). Published once per hold.
 class PipelineRunHeld implements DomainEvent {
   /// Creates a [PipelineRunHeld] event.
   const PipelineRunHeld({
     required this.workspaceId,
     required this.pipelineRunId,
-    required this.orchestrationId,
     required this.spaceId,
     required this.reason,
     required this.capMicros,
@@ -63,13 +58,10 @@ class PipelineRunHeld implements DomainEvent {
   /// The held run.
   final String pipelineRunId;
 
-  /// The orchestration whose cap holds it.
-  final String orchestrationId;
-
-  /// The orchestration's space, if it has one.
+  /// The run's space, if it has one.
   final String? spaceId;
 
-  /// Why (`orchestration_budget`).
+  /// Why (`budget_cap`).
   final String reason;
 
   /// The cap, in micro-dollars.

@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/entities/agent_shell_output.dart';
 import 'package:cc_domain/core/domain/entities/agent_shell_process.dart';
 import 'package:cc_domain/core/domain/ports/agent_shell_process_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/process/agent_shell_file_output.dart';
 
@@ -78,7 +79,8 @@ class HarnessShellRegistry {
     required int pid,
     required String? workspaceId,
     required String? spaceId,
-    required String? agentId,
+    required String? conversationId,
+    required RunRole? runRole,
     required String command,
     void Function(String outputId)? onRegistered,
   }) {
@@ -94,7 +96,7 @@ class HarnessShellRegistry {
       pid: pid,
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId ?? '',
+      conversationId: conversationId,
       command: command,
       startedAt: DateTime.now(),
       origin: AgentShellOrigin.harness,
@@ -355,7 +357,7 @@ class AgentShellProcessService implements AgentShellProcessPort {
               outputId: record.id,
               workspaceId: workspaceId,
               spaceId: spaceId,
-              agentId: run.agentId,
+              conversationId: run.conversationId,
               runId: run.id,
               command: agentCommandOf(shell.command) ?? shell.command,
               startedAt: started,

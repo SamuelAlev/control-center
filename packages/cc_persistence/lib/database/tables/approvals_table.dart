@@ -3,7 +3,7 @@ import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart'
 import 'package:drift/drift.dart';
 
 /// Drift table for board approvals — durable, reviewable governance gates for
-/// high-stakes actions (plan-mode exit, merge decisions, release gates, hires).
+/// high-stakes actions (plan-mode exit, merge decisions, release gates).
 ///
 /// An approval moves through a decision state machine — `pending` → one of
 /// `approved` / `rejected` / `revision_requested` and a revision-requested

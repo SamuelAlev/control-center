@@ -2,22 +2,22 @@
 title: Toolcontext en codemodus
 description: Waarom agents vooraf een kleine set directe tools zien, hoe promptcaching warm blijft, en hoe codemodusscripts tools veilig aanroepen in een vergrendeld proces.
 slug: nl-NL/handleiding/concepten/codemodus
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Alle ~200 Control Center-tools bij elke beurt meesturen verspilt tokens en verslechtert de nauwkeurigheid van het model (de selectienauwkeurigheid daalt boven ~30–50 tools door overlappende beschrijvingen). Control Center lost beide op met een **kleine set directe tools**, **laden dat geschikt is voor de promptcache**, en **codemodus (`repl`)**.
 
 ## Directe, alleen-script- en uitgestelde tools
 
-1. **Directe set (~15 tools):** basis bestands- en shelltools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` en de resultaatwerkwoorden van de modus — die worden altijd volledig verzonden.
+1. **Directe set (~15 tools):** basis bestands- en shelltools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, en de resultaatwerkwoorden van de modus — die worden altijd volledig verzonden.
 2. **Alleen-scripttools (wanneer `repl` beschikbaar is):** worden binnen JavaScript-scripts bereikt via `tools.<name>(args)`. Hun schema's bereiken nooit de modelprompt, wat tokens bespaart en tussenresultaten buiten de context houdt.
-3. **Uitgestelde tools (geladen bij eerste gebruik):** tools die scripts niet mogen aanroepen (goedkeuringen, delegatie, skills, beleid, `eval`, `compact`) verschijnen alleen met hun naam en worden op verzoek geladen via `search_tools` (ingebouwde harness) of bij de eerste directe aanroep. Met `--tool-deferral=off` wordt uitstel uitgeschakeld, terwijl alleen-scripttools alleen-script blijven.
+3. **Uitgestelde tools (geladen bij eerste gebruik):** tools die scripts niet mogen aanroepen (goedkeuringen, runstarts, skills, beleid, `eval`, `compact`) verschijnen alleen met hun naam en worden op verzoek geladen via `search_tools` (ingebouwde harness) of bij de eerste directe aanroep. Met `--tool-deferral=off` wordt uitstel uitgeschakeld, terwijl alleen-scripttools alleen-script blijven.
 
 Externe MCP-clients zien altijd de volledige `tools/list` (alleen agentruns die door Control Center zijn gestart, krijgen het ingekorte `repl`-oppervlak).
 
 ## Promptcaching
 
-Promptcaches van providers matchen exacte bytevoorvoegsels (lezen kost ~10% van verse tokens en bespaart rate limits bij Anthropic). Om de trefferkans hoog te houden, **voegt de harness alleen toe**: nieuwe berichten aan het eind en nieuw geladen toolschema's *na* het gecachte toolblok. Tools en systeemprompt worden een uur gecached; subagents van dezelfde vorm spreiden hun start zodat broer- en zusagents de cache-invoer van het eerste kind lezen in plaats van die opnieuw op te bouwen.
+Promptcaches van providers matchen exacte bytevoorvoegsels (lezen kost ~10% van verse tokens en bespaart rate limits bij Anthropic). Om de trefferkans hoog te houden, **voegt de harness alleen toe**: nieuwe berichten aan het eind en nieuw geladen toolschema's *na* het gecachte toolblok. Tools en systeemprompt worden een uur gecached; subgesprekken van dezelfde vorm spreiden hun start, zodat broer- en zusgesprekken de cache-invoer van het eerste subgesprek lezen in plaats van die opnieuw op te bouwen.
 
 ## Codemodus (`repl`)
 

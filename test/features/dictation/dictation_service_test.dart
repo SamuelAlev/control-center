@@ -4,6 +4,7 @@ import 'package:cc_domain/features/meetings/domain/services/speech_activity_dete
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_infra/src/dictation/dictation_service.dart';
 import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
+import 'package:cc_infra/src/speech/speech_front_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Flags every chunk as speech so the windowing path never drops a window.
@@ -42,8 +43,45 @@ class _InitCountingTranscriber extends _FixedTranscriber {
   Future<void> initialize() async => initialized++;
 }
 
+/// Records what it was asked for and replaces a cleaned stream's audio with
+/// [marker] bytes of the same length.
+class _MarkingFrontEnd implements SpeechFrontEnd {
+  static const marker = 0x5a;
+  final List<bool> asked = [];
+  int gates = 0;
+
+  @override
+  SpeechActivityDetector gate(SpeechActivityDetector energy) {
+    gates++;
+    return _AlwaysSpeech();
+  }
+
+  @override
+  Stream<Uint8List> microphone(
+    Stream<Uint8List> pcm, {
+    required bool noiseSuppression,
+  }) {
+    asked.add(noiseSuppression);
+    return noiseSuppression
+        ? pcm.map((c) => Uint8List(c.length)..fillRange(0, c.length, marker))
+        : pcm;
+  }
+}
+
+/// Remembers the first byte of every window it is asked to decode.
+class _ProbeTranscriber extends _FixedTranscriber {
+  _ProbeTranscriber() : super('heard');
+  final List<int> firstBytes = [];
+  @override
+  Future<String> transcribeChunk(Uint8List pcm16) {
+    firstBytes.add(pcm16.first);
+    return super.transcribeChunk(pcm16);
+  }
+}
+
 void main() {
   DictationService service(String text) => DictationService(
+    frontEnd: const EnergyOnlySpeechFrontEnd(),
     transcriber: _FixedTranscriber('unused'),
     transcription: MeetingTranscriptionService(
       _FixedTranscriber(text),
@@ -55,11 +93,33 @@ void main() {
   // speech); enough for the final flush to emit one window on stop.
   final pcm = Uint8List(16000 * 2 * 2);
 
+  for (final suppress in [true, false]) {
+    test('the recognizer hears the microphone '
+        '${suppress ? 'cleaned' : 'as captured'} when noise suppression is '
+        '${suppress ? 'on' : 'off'}', () async {
+      final frontEnd = _MarkingFrontEnd();
+      final transcriber = _ProbeTranscriber();
+      final s = DictationService(transcriber: transcriber, frontEnd: frontEnd);
+      final id = s.start('ws1', noiseSuppression: suppress);
+      final collected = s.watch(id).toList();
+      s.ingest(id, 0, Uint8List(16000 * 2 * 2)..fillRange(0, 64000, 0x11));
+      await s.stop(id);
+      await collected.timeout(const Duration(seconds: 5));
+
+      expect(frontEnd.asked, [suppress]);
+      expect(frontEnd.gates, 1, reason: 'the gate comes from the front end');
+      expect(transcriber.firstBytes, isNotEmpty);
+      expect(transcriber.firstBytes.toSet(), {
+        suppress ? _MarkingFrontEnd.marker : 0x11,
+      });
+    });
+  }
+
   test(
     'start mints a workspace-scoped id; stop drains a final partial',
     () async {
       final s = service('hello world');
-      final id = s.start('ws1');
+      final id = s.start('ws1', noiseSuppression: false);
       expect(id, contains('ws1'));
 
       final collected = s.watch(id).toList();
@@ -85,6 +145,7 @@ void main() {
     'the words being spoken stream back tentatively before they settle',
     () async {
       final s = DictationService(
+        frontEnd: const EnergyOnlySpeechFrontEnd(),
         transcriber: _FixedTranscriber('unused'),
         transcription: MeetingTranscriptionService(
           _FixedTranscriber('hello world'),
@@ -92,7 +153,7 @@ void main() {
           interimEveryMs: 100,
         ),
       );
-      final id = s.start('ws1');
+      final id = s.start('ws1', noiseSuppression: false);
       final collected = s.watch(id).toList();
       // Half a second of speech in microphone-sized batches.
       for (var seq = 0; seq < 4; seq++) {
@@ -114,13 +175,14 @@ void main() {
   test('starting a session loads the model before the first decode', () async {
     final transcriber = _InitCountingTranscriber();
     final s = DictationService(
+      frontEnd: const EnergyOnlySpeechFrontEnd(),
       transcriber: transcriber,
       transcription: MeetingTranscriptionService(
         _FixedTranscriber('x'),
         detectorFactory: _AlwaysSpeech.new,
       ),
     );
-    final id = s.start('ws1');
+    final id = s.start('ws1', noiseSuppression: false);
     expect(transcriber.initialized, 1);
     await s.stop(id);
   });
@@ -128,6 +190,7 @@ void main() {
   test('the last session stopping reports idle, not before', () async {
     var idle = 0;
     final s = DictationService(
+      frontEnd: const EnergyOnlySpeechFrontEnd(),
       transcriber: _FixedTranscriber('unused'),
       transcription: MeetingTranscriptionService(
         _FixedTranscriber('x'),
@@ -135,8 +198,8 @@ void main() {
       ),
       onIdle: () => idle++,
     );
-    final a = s.start('ws1');
-    final b = s.start('ws1');
+    final a = s.start('ws1', noiseSuppression: false);
+    final b = s.start('ws1', noiseSuppression: false);
     expect(s.hasActiveSessions, isTrue);
 
     await s.stop(a);
@@ -154,7 +217,10 @@ void main() {
 
   test('two sessions get distinct ids', () {
     final s = service('x');
-    expect(s.start('ws1'), isNot(s.start('ws1')));
+    expect(
+      s.start('ws1', noiseSuppression: false),
+      isNot(s.start('ws1', noiseSuppression: false)),
+    );
   });
 
   test('a low voice is transcribed, not gated out as silence', () async {
@@ -178,8 +244,11 @@ void main() {
     final recording = audio.takeBytes();
 
     final windows = <int>[];
-    final s = DictationService(transcriber: _CountingTranscriber(windows));
-    final id = s.start('ws1');
+    final s = DictationService(
+      transcriber: _CountingTranscriber(windows),
+      frontEnd: const EnergyOnlySpeechFrontEnd(),
+    );
+    final id = s.start('ws1', noiseSuppression: false);
     final collected = s.watch(id).toList();
     var seq = 0;
     for (var off = 0; off < recording.length; off += 4096) {
@@ -201,13 +270,14 @@ void main() {
     Future<int> decodedBytes({required bool resend}) async {
       final windows = <int>[];
       final s = DictationService(
+        frontEnd: const EnergyOnlySpeechFrontEnd(),
         transcriber: _FixedTranscriber('unused'),
         transcription: MeetingTranscriptionService(
           _CountingTranscriber(windows),
           detectorFactory: _AlwaysSpeech.new,
         ),
       );
-      final id = s.start('ws1');
+      final id = s.start('ws1', noiseSuppression: false);
       final collected = s.watch(id).toList();
       s.ingest(id, 0, pcm);
       if (resend) {

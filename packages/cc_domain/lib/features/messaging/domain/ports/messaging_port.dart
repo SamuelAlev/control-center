@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 
@@ -38,18 +39,6 @@ class ConversationCompactionResult {
   final int compactedMessageCount;
 }
 
-/// A parsed structured agent mention.
-class StructuredMention {
-  /// Creates a [StructuredMention].
-  const StructuredMention({required this.agentId, required this.raw});
-
-  /// The agent ID extracted from the mention.
-  final String agentId;
-
-  /// The raw mention text.
-  final String raw;
-}
-
 /// Port for messaging space operations.
 ///
 /// **Workspace invariant:** every space-scoped operation takes the
@@ -76,25 +65,11 @@ abstract interface class MessagingPort {
     Map<String, dynamic>? metadata,
   });
 
-  /// Adds an agent to a space within [workspaceId].
-  ///
-  /// [renameForGroup] controls the DM→group nicety: when a two-participant
-  /// conversation gains a second agent, the space is renamed after its
-  /// members. Programmatic joins (a pipeline step dispatching a worker into the
-  /// room a plan was authored in) pass false — renaming the operator's
-  /// conversation out from under them is never what they asked for.
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  });
-
-  /// Removes an agent from a space within [workspaceId].
+  /// Removes the person [userId] from a space within [workspaceId].
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   );
 
   /// Deletes a space and its messages/participants within [workspaceId].
@@ -135,7 +110,7 @@ abstract interface class MessagingPort {
   /// (FK violation).
   Future<bool> spaceExists(String workspaceId, String spaceId);
 
-  /// Creates a space in [workspaceId] with zero or more agents. [mode] is
+  /// Creates a space in [workspaceId]. [mode] is
   /// the mode of the space's standing conversation: any mode but [Mode.chat]
   /// opens that conversation with the space, so the first message dispatched
   /// into the space already runs under it.
@@ -149,8 +124,7 @@ abstract interface class MessagingPort {
   /// its own branch cut from here, so nothing an agent commits lands on it.
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -161,9 +135,11 @@ abstract interface class MessagingPort {
 
   /// Creates a conversation inside an existing space; returns its id.
   ///
-  /// Conversations in a space are flat equals sharing worktree/roster.
-  /// [createdByPrincipalId] is whose stream (fan-out: the agent — so a reply
-  /// wakes that agent). [reuseExisting] returns the active conversation with
+  /// Conversations in a space are flat equals sharing the worktree.
+  /// [createdByPrincipalId] is the person who opened it, when one did.
+  /// [runSettings], [instructions] and [skills] are the conversation's own
+  /// (a pipeline step sets them from its agent; null takes the workspace
+  /// default, no extra instructions and every skill). [reuseExisting] returns the active conversation with
   /// the same [title] (off for humans; on for re-runnable machine callers).
   /// [mode] is the mode the conversation's runs work under; a reused
   /// conversation is set to it, so a rerun never inherits what an earlier
@@ -175,6 +151,9 @@ abstract interface class MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   });
 
@@ -190,7 +169,8 @@ abstract interface class MessagingPort {
   /// client, a bare test host) — provisioning is server-side work.
   Future<void> cancelSpaceProvisioning(String workspaceId, String spaceId);
 
-  /// Sends a user message and automatically dispatches agents. [entityRefs]
+  /// Sends a user message and starts or steers the run of the conversation
+  /// it is written in (a child conversation's too). [entityRefs]
   /// are `#`-tagged tickets/PRs/meetings persisted onto the message metadata.
   /// [senderUserId] attributes the message to the acting human.
   ///
@@ -206,15 +186,20 @@ abstract interface class MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   });
 
-  /// Dispatches an agent to respond in a space.
+  /// Dispatches the agent of [conversationId] (null: the space's
+  /// standing conversation) to respond in a space, on the conversation's
+  /// effective run settings (its own, else the workspace default; with
+  /// neither it throws `RunSettingsMissingException`, `run_settings_missing`).
   ///
-  /// The implementation resolves `agentName`, `workingDirectory` and
-  /// `adapterId` from the agent record so callers do not need to pass them.
+  /// [runSettings], [instructions] and [skills], when given, are this run's
+  /// in place of the conversation's own (a pipeline step's agent running in
+  /// a stream it did not open); the conversation's stored values stay as
+  /// they are.
+  ///
   /// [expectedOutputSchema] / [outputContractMode], when set, are stamped onto
   /// the created [AgentRunLog] so the `submit_output` path can enforce the
   /// pipeline output contract.
@@ -229,30 +214,33 @@ abstract interface class MessagingPort {
   /// `assignment`, `pipelineStep`, `childCompleted`. It is never taken from a
   /// client; a run the wake queue starts carries its wakes instead.
   /// Returns the run-log id of the dispatched run (the `submit_output` /
-  /// resume key), or null when the agent could not be resolved.
+  /// resume key), or null when the conversation could not be resolved.
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
     required WakeContext wakeContext,
-    String? conversationId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
   });
 
-  /// Marks a pending plan as refining and re-dispatches with feedback.
+  /// Marks the pending plan of [conversationId] (in [spaceId]) as refining
+  /// and re-dispatches that conversation's agent with feedback.
   ///
   /// [senderUserId] wrote the feedback: the stored message is theirs and the
   /// refining run acts for them, as a reply typed in the space would.
   Future<void> refinePlan({
     required String workspaceId,
     required String spaceId,
+    required String conversationId,
     required String feedback,
     String? senderUserId,
   });
@@ -261,8 +249,9 @@ abstract interface class MessagingPort {
   /// `runId`); stamps the failed message so retry hides.
   ///
   /// [workspaceId] must be the space's workspace (else the run is invisible /
-  /// unstoppable). [modelOverride] re-runs on a different model (same-model
-  /// retry often fails the same way).
+  /// unstoppable). [modelOverride] (`adapter/model`) and [effortOverride]
+  /// re-run on different settings (same-model retry often fails the same
+  /// way); either alone keeps the failed run's other values.
   ///
   /// [requestedByUserId] asked for the retry, and the new run acts for them
   /// (see [dispatchAgent]): never for whoever asked for the failed turn, and
@@ -272,6 +261,7 @@ abstract interface class MessagingPort {
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
+    String? effortOverride,
     String? requestedByUserId,
   });
 
@@ -383,7 +373,8 @@ abstract interface class MessagingPort {
   /// automatic pass this skips the context-pressure gate, but it still refuses
   /// while an agent turn is streaming in the space (the prune pass would
   /// race the live transcript writes) and when there is nothing old enough to
-  /// fold. [conversationId] selects the stream (defaults to `main`).
+  /// fold. [conversationId] selects the stream (defaults to the space's
+  /// standing conversation).
   Future<ConversationCompactionResult> compactConversation({
     required String workspaceId,
     required String spaceId,

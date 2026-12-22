@@ -60,8 +60,6 @@ final Map<String, BreadcrumbBuilder> breadcrumbRegistry = {
   pipelinesRoute(workspaceIdParam): _pipelinesCrumbs,
   runPipelineRoute(workspaceIdParam): _runPipelineCrumbs,
   '${pipelinesRoute(workspaceIdParam)}/:runId': _pipelineRunDetailCrumbs,
-  plansRoute(workspaceIdParam): _plansCrumbs,
-  '${plansRoute(workspaceIdParam)}/:kind/:id': _planStudioCrumbs,
   newsfeedRoute(workspaceIdParam): _newsfeedHomeCrumbs,
   '${newsfeedRoute(workspaceIdParam)}/article/:articleId':
       _newsfeedArticleCrumbs,
@@ -76,6 +74,8 @@ final Map<String, BreadcrumbBuilder> breadcrumbRegistry = {
   codeExecutionsRoute(workspaceIdParam): _codeExecutionsCrumbs,
   codeExecutionRoute(workspaceIdParam, codeExecutionIdParam):
       _codeExecutionsCrumbs,
+  runsRoute(workspaceIdParam): _runsCrumbs,
+  runRoute(workspaceIdParam, runIdParam): _runsCrumbs,
   // Settings breadcrumbs are DERIVED from `kSettingsNav`, so a page cannot
   // move between scopes and leave a stale trail. Each is three deep —
   // Settings › <scope> › <page> — which is what makes the scope legible from
@@ -328,6 +328,30 @@ List<CcBreadcrumbItem> _codeExecutionsCrumbs(
   ];
 }
 
+/// Observability › Runs, and › Run on an open run.
+List<CcBreadcrumbItem> _runsCrumbs(
+  WidgetRef ref,
+  BuildContext context,
+  GoRouterState state,
+  AppLocalizations l10n,
+) {
+  final workspaceId = state.pathParameters['workspaceId']!;
+  final record = state.pathParameters['runId'] != null;
+  return [
+    CcBreadcrumbItem(
+      onPress: () => context.go(observabilityRoute(workspaceId)),
+      child: Text(l10n.navObservability),
+    ),
+    CcBreadcrumbItem(
+      current: !record,
+      onPress: record ? () => context.go(runsRoute(workspaceId)) : null,
+      child: Text(l10n.runsPageTitle),
+    ),
+    if (record)
+      CcBreadcrumbItem(current: true, child: Text(l10n.runDetailRecord)),
+  ];
+}
+
 List<CcBreadcrumbItem> _manageWorkspacesCrumbs(
   WidgetRef ref,
   BuildContext context,
@@ -404,26 +428,6 @@ List<CcBreadcrumbItem> _pipelinesCrumbs(
   GoRouterState state,
   AppLocalizations l10n,
 ) => [CcBreadcrumbItem(current: true, child: Text(l10n.pipelinesScreenTitle))];
-
-List<CcBreadcrumbItem> _plansCrumbs(
-  WidgetRef ref,
-  BuildContext context,
-  GoRouterState state,
-  AppLocalizations l10n,
-) => [CcBreadcrumbItem(current: true, child: Text(l10n.plansTitle))];
-
-List<CcBreadcrumbItem> _planStudioCrumbs(
-  WidgetRef ref,
-  BuildContext context,
-  GoRouterState state,
-  AppLocalizations l10n,
-) => [
-  CcBreadcrumbItem(
-    onPress: () => context.go(plansRoute(state.pathParameters['workspaceId']!)),
-    child: Text(l10n.plansTitle),
-  ),
-  CcBreadcrumbItem(current: true, child: Text(l10n.planStudioTitle)),
-];
 
 List<CcBreadcrumbItem> _runPipelineCrumbs(
   WidgetRef ref,

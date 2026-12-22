@@ -1,45 +1,41 @@
 ---
 title: İlk ajanınızı gönderin
-description: Bir ajan oluşturun, bir alanda ona görev gönderin ve tamamlanan çalıştırmayı inceleyin.
+description: Bir model seçin, bir alanda bir ajana görev gönderin ve tamamlanan çalıştırmayı inceleyin.
 slug: tr-TR/kilavuz/ogreticiler/ilk-ajan
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ne oluşturacaksınız:** kendi yapılandırdığınız ajan, onunla konuşacağınız bir alan ve deponuzun yalıtılmış bir kopyası üzerinde çalışan tamamlanmış bir çalıştırma.
+**Ne oluşturacaksınız:** bir konuşmanın bulunduğu bir alan, deponuzun yalıtılmış bir kopyası üzerinde çalışan tamamlanmış bir çalıştırma ve Çalıştırmalar sayfasındaki kaydı.
 
 **Ön koşullar:** [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/) tamamlanmış olmalı; bu çalışma alanında kayıtlı bir depo ve bağlı en az bir model sağlayıcı bulunmalı.
 
 <Steps>
 
-1. **Ajan oluşturun**
+1. **Alan oluşturun**
 
-   **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın ve **Yeni** düğmesine tıklayın. **Ayarlar** sekmesinde şunları doldurun:
-   - **Ad:** `@` işaretinden sonra kullanılan kısa bir tanımlayıcı, ör. `alice`
-   - **Unvan:** ör. `Backend engineer`
-   - **Adaptör:** `Control Center (built-in)`
-   - **Model:** bağlı sağlayıcının sunduğu herhangi bir model
-
-   **Değişiklikleri kaydet** düğmesine tıklayın. Ajan, kadroda içi boş bir durum halkasıyla görünür.
-
-2. **Alan oluşturun**
-
-   Kenar çubuğunda **Alanlar** yanındaki **+** düğmesine tıklayın, alana bir ad verin, **Ajan ekle** altında yeni ajanınızı seçin, **Dahil edilecek repolar** altında deponuzu işaretli bırakın ve **Oluştur** düğmesine tıklayın.
+   Kenar çubuğunda **Alanlar** yanındaki **+** simgesine tıklayın, alana bir ad verin, **Dahil edilecek repolar** altında deponuzu işaretli bırakın ve **Oluştur** düğmesine tıklayın.
 
    Control Center, deponun ayrı bir kopyasını kendi dalında hazırlar. Yerel checkout'unuz asla düzenlenmez.
 
+2. **Bir model seçin**
+
+   Yazma alanının araç çubuğunda model çipine tıklayın. **Model ve efor** bölümünde bağlı sağlayıcınızdan bir model seçin; model düzeyler sunuyorsa **Efor** ayarlayın ve **Uygula** düğmesine tıklayın.
+
+   Çalışma alanınızda zaten bir varsayılan model varsa çip bunu gösterir ve bu adımı atlayabilirsiniz.
+
 3. **Görev gönderin**
 
-   Küçük ve doğrulanabilir bir görev yazın (ör. bir test eklemek, bir lint sorununu düzeltmek veya bir sembolü yeniden adlandırmak) ve Enter tuşuna basın. Alanda yalnızca bir ajan varsa ona `@` ile değinmeniz gerekmez.
+   Küçük ve doğrulanabilir bir görev yazın (ör. bir test eklemek, bir lint sorununu düzeltmek ya da bir sembolü yeniden adlandırmak) ve Enter tuşuna basın.
 
    Ajan düşüncelerini, araç çağrılarını ve düzenlemelerini akıtırken gönder düğmesi bir durdurma düğmesine dönüşür.
 
-4. **Çalıştırma günlüğünü inceleyin**
+4. **Çalıştırmayı kontrol edin**
 
-   Ajan bir soru sorarsa yanıtı doğrudan sohbette verin. Tamamlandığında **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın, ajanınızı seçin ve **Loglar** öğesini açın.
+   Ajan bir soru sorarsa yanıtı doğrudan sohbette verin. Bittiğinde kenar çubuğunun altındaki **Gözlemlenebilirlik** bölümünü açın ve **Çalıştırmalar** öğesine tıklayın.
 
-   Durumu, süresi, zaman damgaları ve çalıştığı adaptörü gösteren tek bir çalıştırma satırı görürsünüz; kadrodaki durum halkası dolu hale gelir.
+   Model, durum, süre ve nasıl sonlandığını gösteren tek bir satır görürsünüz. Dökümü ve ham günlüğü görmek için satıra tıklayın.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Bu sonucu bir pull request'e dönüştürmek mi istiyorsunuz? Aynı sohbette aja
 
 ## Özet
 
-Bir ajan oluşturdunuz, ona bir alan ve gerçek bir görev verdiniz ve deponuzun kendi kopyasında güvenli şekilde çalıştığını doğruladınız.
+Bir model seçtiniz, konuşmaya gerçek bir görev verdiniz ve çalıştırmanın deponuzun kendi kopyasında güvenle çalıştığını doğruladınız.
 
 **Sonraki:** farkları incelemek, yorum yapmak ve birleştirmek için [İlk pull request'inizi inceleyin](/tr-TR/kilavuz/ogreticiler/ilk-pr/). Daha fazla arka plan için [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/) sayfasına bakın.

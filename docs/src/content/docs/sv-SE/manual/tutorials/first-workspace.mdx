@@ -2,12 +2,12 @@
 title: Din första arbetsyta
 description: Skapa en arbetsyta, registrera ett repositorium och se hur arbetsytor hålls isolerade.
 slug: sv-SE/handbok/guider/forsta-arbetsyta
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Vad du bygger:** en projektarbetsyta med ett registrerat repositorium, en färdig agent och en andra tom arbetsyta som visar hur projekt hålls åtskilda.
+**Vad du bygger:** en projektarbetsyta med ett registrerat repositorium, en standardmodell och en andra tom arbetsyta som visar hur projekt hålls åtskilda.
 
 **Förkunskaper:** du behöver vara serverägare (är som standard fallet på en dator som kör sin egen server) och ha en Git-utcheckning på servermaskinen vars `origin` pekar på GitHub, GitLab eller Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Klicka på arbetsytechipet i namnlisten, välj **Lägg till arbetsyta…**, ange ett projektnamn (till exempel `api-service` eller `frontend-v2`) och klicka på **Lägg till arbetsyta**.
 
-   Control Center byter till den nya arbetsytan och skapar sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`) samt inbyggda pipelines. Öppna **Inställningar → Arbetsyta → Agenter** för att kontrollera att alla visas med tomma statusringar.
+   Control Center byter till den nya arbetsytan och lägger in de inbyggda pipelinerna. Öppna **Inställningar → Arbetsyta → Pipelines** för att se dem.
 
 2. **Lägg till ett repositorium**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Du bör se det listat med sitt `owner/repo`-namn och sin kodvärd.
 
-3. **Konfigurera en agent**
+3. **Kontrollera standardmodellen**
 
-   Agenter i en ny arbetsyta startar utan adapter eller modell. Öppna **Inställningar → Arbetsyta → Agenter**, välj `engineer`, ange **Adapter** till `Control Center (built-in)`, välj en **Modell** från en ansluten leverantör och klicka på **Spara ändringar**.
+   Öppna **Inställningar → Arbetsyta → Modeller**. **Standardmodell** visar den första modell arbetsytan kan köra; välj en annan modell och dess insats om du vill. Konversationer, pipelinesteg och scheman som inte anger någon modell kör på den.
 
-   (Anslut en leverantör under **Inställningar → Server → Modellleverantörer** om modellistan är tom.)
+   (Om den visar **Inte angiven** ansluter du en leverantör under **Inställningar → Server → Modellleverantörer** och väljer sedan en modell.)
 
 4. **Kontrollera arbetsytans isolering**
 
-   Skapa en andra arbetsyta från arbetsytechipet i namnlisten, precis som i steg 1. Lägg märke till att **Arkiv**, **Ytor**, ärenden och minne är tomma och att `engineer` ännu inte har någon adapter eller modell.
+   Skapa en andra arbetsyta från arbetsytechipet i namnlisten, precis som i steg 1. Lägg märke till att **Arkiv**, **Ytor**, ärenden och minne är tomma och att den andra arbetsytan har en egen standardmodell.
 
    Varje arbetsyta lagrar sina data i sin egen databasfil, så ingenting läcker mellan projekt. Byt tillbaka med arbetsytechipet i namnlisten eller med **Hantera arbetsytor**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Sammanfattning
 
-Du skapade en arbetsyta, registrerade ett repositorium, konfigurerade en agent och kontrollerade att en andra arbetsyta startar helt isolerad.
+Du skapade en arbetsyta, registrerade ett repositorium, kontrollerade dess standardmodell och verifierade att en andra arbetsyta startar helt isolerad.
 
 **Nästa:** [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) för att sätta din arbetsyta i arbete.

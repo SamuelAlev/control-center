@@ -1,40 +1,39 @@
 ---
 title: Tickety a projekty
-description: Zakládej a sleduj tickety, seskupuj je do projektů, přiřazuj vlastníky a předávej práci agentům.
+description: Zakládejte a sledujte tickety, seskupujte je do projektů, přiřazujte osoby a spouštějte práci na ticketu s AI.
 slug: cs-CZ/prirucka/navody/sprava-ticketu
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tickety sledují jednotky práce v rámci pracovního prostoru a ve výchozím stavu používají poskytovatele **Místní** (nebo Linear; viz [Linear a externí systémy ticketů](/cs-CZ/prirucka/navody/integrace-linear/)). **Projekty** seskupují tickety k společnému cíli lokálně.
 
 ## Založ ticket
 
-- **V aplikaci:** otevři **Tickety** v postranním panelu, klikni na **Nový ticket**, zadej **Název** (povinné) a volitelný markdownový **Popis**, vyplň **Stav** (`To do` nebo `Backlog`), **Priorita**, **Přiřazený** (osoba, agent nebo tým) a **Projekt**, pak klikni na **Vytvořit**. Zapni **Vytvořit další** pro rychlé zadávání.
+- **V aplikaci:** otevřete **Tickety** v postranním panelu, klikněte na **Nový ticket**, zadejte **Název** (povinný) a volitelný markdownový **Popis**, **Stav** (`To do` nebo `Backlog`), **Priorita**, **Přiřazený** (osobu) a **Projekt**, pak klikněte na **Vytvořit**. Pro rychlé zadávání zapněte **Vytvořit další**.
 - **Od agenta:** požádej v prostoru (např. *"Vytvoř ticket na opravu časového limitu přihlášení při pomalém připojení"*). Agent zavolá `create_ticket` a požádá o schválení.
 
 ## Aktualizace, označování, propojování a mazání ticketů
 
-- **Stav:** změň ho na panelu vlastností, v kontextové nabídce nebo ve plovoucím panelu pro výběr více položek. Tickety ve stavu **Hotovo** nebo **Zrušeno** můžeš kdykoli znovu otevřít. (Nastavit **Selhalo** mohou jen agenti; viz [Konfigurace agenta a životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#životní-cyklus-ticketu).)
+- **Stav:** změňte jej na panelu vlastností, v kontextové nabídce nebo v plovoucím panelu pro hromadný výběr. Tickety ve stavu **Hotovo** nebo **Zrušeno** lze kdykoli znovu otevřít. (Nastavit **Selhalo** mohou jen agenti; viz [Konfigurace agentů a životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#životní-cyklus-ticketu).)
 - **Štítky:** vyber jeden nebo více řádků zaškrtávacími políčky v seznamu ticketů, v plovoucím panelu otevři **Štítky** a vyber štítek, nebo zvol **Vymazat štítky**. Agenti mohou vytvářet nové štítky.
 - **Vztahy:** na kartě **Vztahy** u ticketu (nebo v kontextové nabídce → **Propojit s**) přidej **Podúkol…**, **Nadřazený…**, **Blokováno…**, **Blokuje…**, **Související s…**, nebo **Duplicita…**.
 - **Pull requesty:** propoj otevřené PR z karty **Propojené pull requesty**.
-- **Spolupracovníci:** přidej zapojené agenty přes **Přidat spolupracovníka** (zaznamená jen účast a žádný přístup nedává).
+- **Spolupracovníci:** přidejte zapojené osoby přes **Přidat spolupracovníka** (zaznamená jen účast a žádný přístup nedává).
 - **Smazání:** použij **Smazat ticket** na panelu vlastností, v kontextové nabídce nebo v plovoucím panelu.
 
 :::note[Externí systémy ticketů]
 Smazání synchronizovaného ticketu jej odstraní jen lokálně; může se znovu objevit při další synchronizaci, pokud ho nesmažeš i v externím systému.
 :::
 
-## Předání práce agentovi nebo týmu
+## Spuštění ticketu s AI
 
-Přiřazení ticketu jednotlivému agentovi jen zaznamená vlastnictví. Aby práce začala:
+Otevřete ticket a v jeho detailním panelu klikněte na **Spustit s AI**.
 
-1. Otevři (nebo založ) prostor a zmiň agenta přes `@`.
-2. V zprávě odkaž na ticket pomocí `#` (editor zpráv tickety automaticky doplňuje) a popiš, co chceš udělat.
+Control Center otevře novou konverzaci v prostoru ticketu s výchozím modelem pracovního prostoru a její agent začne na ticketu pracovat. Tlačítko pak nese popisek **Otevřít konverzaci**; průběh sledujte, odpovídejte na otázky a usměrňujte práci tam jako v jakékoli konverzaci. Požádáte-li jej, aby práci rozdělil, předá části [podřízeným konverzacím](/cs-CZ/prirucka/navody/paralelni-agenti/).
 
-Přiřazení ticketu na **tým** automaticky probudí vedoucího tohoto týmu, který deleguje podúkoly členům.
+Spustit s AI je odmítnuto u ticketu, který je hotový, selhal nebo je zrušený, který nepatří do žádného prostoru, nebo který už byl spuštěn (tlačítko pak nese **Otevřít konverzaci**). Pokud není nastaven výchozí model pracovního prostoru, vede vás **Otevřít nastavení modelů** do **Nastavení → Pracovní prostor → Modely** (viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)).
 
-Agenti mohou práci rozdělovat i sami pomocí `delegate_task`, který vytvoří podřízený ticket přiřazený jinému agentovi. Když podřízený ticket skončí, selže nebo se zruší, nadřazený agent se probudí. Server vynucuje maximální hloubku **3**, blokuje cykly a omezuje autonomii i rozpočet.
+Agent může ticket spustit stejným způsobem pomocí `start_ticket_with_ai`, v rámci ochranných pravidel prostoru. Aby se práce na ticketech spouštěla automaticky, použijte pipeline se spouštěčem **Ticket přiřazen**.
 
 ## Organizace práce pomocí projektů
 
@@ -46,17 +45,12 @@ Projekty jsou seskupení jen v Control Center (nesynchronizují se do Linearu).
 
 Každý přehled projektu ukazuje ukazatel postupu (hotovo z celkového počtu) a tickety seskupené podle stavu. Přes nabídku `…` použij **Označit jako dokončené** / **Označit jako aktivní**, **Archivovat** / **Obnovit**, **Upravit projekt**, nebo **Smazat projekt** (tickety zůstanou nezařazené). Agenti spravují tickety, ne projekty.
 
-:::note[Orchestrace]
-Schválení plánu v [Plan Studiu](/cs-CZ/prirucka/navody/plan-studio/) automaticky vytvoří projekt a zařadí do něj jeho nadřazený ticket.
-:::
-
 ## Související návody
 
 - [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
-- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Linear a externí systémy ticketů](/cs-CZ/prirucka/navody/integrace-linear/)
 
 ## Související koncepty
 
-- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Tickety, pipeline a podřízené konverzace](/cs-CZ/prirucka/koncepty/tickety/)

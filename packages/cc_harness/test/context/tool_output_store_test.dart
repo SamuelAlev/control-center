@@ -5,13 +5,13 @@ void main() {
   const scope = ToolOutputScope(
     workspaceId: 'ws',
     conversationId: 'conv',
-    agentId: 'agent',
+    runRole: 'agent',
   );
 
   const otherConversation = ToolOutputScope(
     workspaceId: 'ws',
     conversationId: 'other',
-    agentId: 'agent',
+    runRole: 'agent',
   );
 
   group('InMemoryToolOutputStore', () {
@@ -106,8 +106,8 @@ void main() {
       for (final bad in const [
         ToolOutputScope(workspaceId: 'ws', conversationId: '../c'),
         ToolOutputScope(workspaceId: 'ws', conversationId: 'a/b'),
-        ToolOutputScope(workspaceId: 'ws', agentId: 'a\\b'),
-        ToolOutputScope(workspaceId: 'ws', agentId: 'x\u0000y'),
+        ToolOutputScope(workspaceId: 'ws', runRole: 'a\\b'),
+        ToolOutputScope(workspaceId: 'ws', runRole: 'x\u0000y'),
       ]) {
         final reference = await store.put(
           ToolOutputWrite(scope: bad, toolName: 'bash', content: 'x'),
@@ -189,7 +189,7 @@ void main() {
         const ToolOutputScope(
           workspaceId: 'ws',
           conversationId: 'conv',
-          agentId: 'other',
+          runRole: 'other',
         ),
         reference!.handle,
       );
@@ -209,7 +209,7 @@ void main() {
         const ToolOutputScope(
           workspaceId: 'other-ws',
           conversationId: 'conv',
-          agentId: 'agent',
+          runRole: 'agent',
         ),
         reference!.handle,
       );
@@ -254,11 +254,11 @@ void main() {
 
     test('storage keys are injective for tricky id shapes', () {
       const cases = <ToolOutputScope>[
-        ToolOutputScope(workspaceId: 'ws', conversationId: 'a', agentId: 'b#c'),
-        ToolOutputScope(workspaceId: 'ws', conversationId: 'a#b', agentId: 'c'),
-        ToolOutputScope(workspaceId: 'ws', conversationId: 'a.b', agentId: 'c'),
-        ToolOutputScope(workspaceId: 'ws', conversationId: 'a_b', agentId: 'c'),
-        ToolOutputScope(workspaceId: 'ws', conversationId: 'a%b', agentId: 'c'),
+        ToolOutputScope(workspaceId: 'ws', conversationId: 'a', runRole: 'b#c'),
+        ToolOutputScope(workspaceId: 'ws', conversationId: 'a#b', runRole: 'c'),
+        ToolOutputScope(workspaceId: 'ws', conversationId: 'a.b', runRole: 'c'),
+        ToolOutputScope(workspaceId: 'ws', conversationId: 'a_b', runRole: 'c'),
+        ToolOutputScope(workspaceId: 'ws', conversationId: 'a%b', runRole: 'c'),
       ];
       final keys = {for (final c in cases) c.storageKey};
       expect(keys.length, cases.length);
@@ -276,14 +276,14 @@ void main() {
         const otherAgent = ToolOutputScope(
           workspaceId: 'ws',
           conversationId: 'conv',
-          agentId: 'agent-2',
+          runRole: 'agent-2',
         );
         // A conversation whose id EXTENDS this one's: the length-prefixed key
         // must keep the two apart.
         const longer = ToolOutputScope(
           workspaceId: 'ws',
           conversationId: 'conversation',
-          agentId: 'agent',
+          runRole: 'agent',
         );
         final mine = await store.put(
           const ToolOutputWrite(
@@ -465,7 +465,7 @@ void main() {
     const other = ToolOutputScope(
       workspaceId: 'ws1',
       conversationId: 'c2',
-      agentId: 'a1',
+      runRole: 'a1',
     );
 
     test('lists its own scope newest first, without the text', () async {

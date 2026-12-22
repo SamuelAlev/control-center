@@ -262,8 +262,7 @@ class SkillFieldLabel extends StatelessWidget {
   }
 }
 
-/// Shows a full scan report (verdict, capabilities, findings and the
-/// detached-agents notice when a quarantine was just enforced). Read-only —
+/// Shows a full scan report (verdict, capabilities and findings). Read-only —
 /// the actions live with the caller's flow.
 Future<void> showSkillScanReportDialog(
   BuildContext context, {
@@ -353,28 +352,6 @@ class _SkillScanReportDialog extends StatelessWidget {
                       SkillFindingTile(finding: f),
                   ],
                 ),
-              if (report.detachedAgents.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(AppIcons.shieldOff, size: 14, color: tokens?.danger),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.skillDetachedFromAgents(
-                          report.detachedAgents.join(', '),
-                        ),
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: tokens?.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),

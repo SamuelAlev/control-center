@@ -45,8 +45,7 @@ class TemplateRenderer {
         unresolved.add(ref);
         return '';
       }
-      // Structured values (orchestration sub-ticket outputs, discussion
-      // positions) render as pretty JSON so downstream prompts get the real
+      // Structured values (a step's JSON output) render as pretty JSON so downstream prompts get the real
       // shape, not Dart's `{a: b}` toString.
       final raw = (value is Map || value is List)
           ? _jsonEncoder.convert(value)

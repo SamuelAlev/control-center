@@ -47,6 +47,18 @@ const String audioInputDeviceIdKey = 'audio_input_device_id';
 /// machine's hardware.
 const String audioOutputDeviceKey = 'audio_output_device';
 
+/// Storage key for the microphone's input profile (a `VoiceInputProfile`
+/// name): how a dictation or a meeting recording treats the microphone before
+/// its audio is transcribed. Device-scoped, like the microphone choice: it
+/// describes the room and the hardware this machine sits in.
+const String voiceInputProfileKey = 'voice_input_profile';
+
+/// Storage key for the custom input profile's echo cancellation switch.
+const String voiceInputEchoCancellationKey = 'voice_input_echo_cancellation';
+
+/// Storage key for the custom input profile's noise suppression switch.
+const String voiceInputNoiseSuppressionKey = 'voice_input_noise_suppression';
+
 /// SharedPreferences key for the composer dictation push-to-talk mode. `true`
 /// = hold-to-talk (dictate while held, stop on release); `false`/absent =
 /// toggle (press once to start, again to stop).

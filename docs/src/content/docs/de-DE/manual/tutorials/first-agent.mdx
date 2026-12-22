@@ -1,45 +1,41 @@
 ---
 title: Deinen ersten Agenten starten
-description: Einen Agenten anlegen, ihm in einem Bereich eine Aufgabe senden und den abgeschlossenen Lauf prüfen.
+description: Wähle ein Modell, gib einem Agenten in einem Bereich eine Aufgabe und prüfe den abgeschlossenen Lauf.
 slug: de-DE/handbuch/tutorials/erster-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Was du baust:** einen eigenen, konfigurierten Agenten, einen Bereich, in dem du mit ihm sprichst, und einen abgeschlossenen Lauf auf einer isolierten Kopie deines Repositorys.
+**Was du baust:** einen Bereich mit einer Unterhaltung, einen abgeschlossenen Lauf, der auf einer isolierten Kopie deines Repositorys arbeitet, und seinen Eintrag auf der Seite Läufe.
 
 **Voraussetzungen:** [Dein erster Arbeitsbereich](/de-DE/handbuch/tutorials/erster-arbeitsbereich/) ist abgeschlossen, mit registriertem Repo und mindestens einem verbundenen Modellanbieter.
 
 <Steps>
 
-1. **Agenten anlegen**
+1. **Bereich anlegen**
 
-   Öffne **Einstellungen → Arbeitsbereich → Agenten** und klicke auf **Neu**. Fülle auf dem Tab **Einstellungen** Folgendes aus:
-   - **Name:** ein kurzer Bezeichner, der nach `@` steht, z. B. `alice`
-   - **Titel:** z. B. `Backend engineer`
-   - **Adapter:** `Control Center (built-in)`
-   - **Modell:** ein beliebiges Modell deines verbundenen Anbieters
-
-   Klicke auf **Änderungen speichern**. Der Agent erscheint in der Agentenliste mit einem leeren Statusring.
-
-2. **Bereich anlegen**
-
-   Klicke in der Seitenleiste neben **Bereiche** auf **+**, benenne den Bereich, wähle deinen neuen Agenten unter **Agenten hinzufügen** aus, lass dein Repo unter **Einzubeziehende Repos** angehakt und klicke auf **Erstellen**.
+   Klicke in der Seitenleiste neben **Bereiche** auf **+**, benenne den Bereich, lass dein Repo unter **Einzubeziehende Repos** angehakt und klicke auf **Erstellen**.
 
    Control Center bereitet eine eigene Kopie des Repos auf einem eigenen Branch vor. Dein lokaler Checkout wird nie verändert.
 
+2. **Modell wählen**
+
+   Klicke in der Werkzeugleiste des Eingabefelds auf den Modell-Chip. Wähle unter **Modell und Aufwand** ein Modell deines verbundenen Anbieters, stelle **Aufwand** ein, falls das Modell Stufen anbietet, und klicke auf **Anwenden**.
+
+   Wenn dein Arbeitsbereich bereits ein Standardmodell hat, zeigt der Chip es an, und du kannst diesen Schritt überspringen.
+
 3. **Aufgabe senden**
 
-   Tippe eine kleine, überprüfbare Aufgabe (etwa einen Test hinzufügen, ein Lint-Problem beheben oder ein Symbol umbenennen) und drücke Enter. Wenn nur ein Agent im Bereich ist, musst du ihn nicht mit `@` erwähnen.
+   Tippe eine kleine, überprüfbare Aufgabe (etwa einen Test hinzufügen, ein Lint-Problem beheben oder ein Symbol umbenennen) und drücke Enter.
 
    Die Senden-Schaltfläche wird zu einer Stopp-Schaltfläche, während der Agent seine Gedanken, Werkzeugaufrufe und Änderungen live überträgt.
 
-4. **Laufprotokoll prüfen**
+4. **Lauf prüfen**
 
-   Stellt der Agent eine Frage, beantworte sie direkt im Chat. Wenn er fertig ist, öffne **Einstellungen → Arbeitsbereich → Agenten**, wähle deinen Agenten aus und öffne **Protokolle**.
+   Stellt der Agent eine Frage, beantworte sie direkt im Chat. Wenn er fertig ist, öffne **Observability** in der Fußzeile der Seitenleiste und klicke auf **Läufe**.
 
-   Du siehst eine Laufzeile mit Status, Dauer, Zeitstempeln und Adapter, und der Ring in der Agentenliste wird ausgefüllt.
+   Du siehst eine Zeile mit Modell, Status, Dauer und Ergebnis. Klicke darauf, um das Transkript und das Rohprotokoll zu sehen.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Möchtest du das Ergebnis als Pull Request? Bitte den Agenten im selben Chat dar
 
 ## Rückblick
 
-Du hast einen Agenten angelegt, ihm einen Bereich und eine echte Aufgabe gegeben und bestätigt, dass er sicher in seiner eigenen Kopie deines Repositorys gelaufen ist.
+Du hast ein Modell gewählt, der Unterhaltung eine echte Aufgabe gegeben und bestätigt, dass der Lauf sicher in seiner eigenen Kopie deines Repositorys funktioniert hat.
 
 **Als Nächstes:** [Deinen ersten Pull Request prüfen](/de-DE/handbuch/tutorials/erster-pr/), um Diffs zu prüfen, zu kommentieren und zu mergen. Mehr Hintergrund findest du unter [Wie Agenten arbeiten](/de-DE/handbuch/konzepte/agentenmodell/).

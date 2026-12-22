@@ -6,7 +6,7 @@ import 'dart:ffi';
 /// `packages/cc_natives/native/inference/`.
 ///
 /// ONE library covers both on-device ML workloads — speech (offline ASR, Silero
-/// VAD, pyannote diarization, WeSpeaker voiceprints) and text embeddings —
+/// VAD, speech enhancement, pyannote diarization, WeSpeaker voiceprints) and text embeddings —
 /// because it statically links sherpa-onnx together with a single ONNX Runtime.
 const String inferenceLibraryBaseName = 'cc_inference';
 
@@ -16,7 +16,7 @@ const String inferenceLibraryEnvVar = 'CC_INFERENCE_DYLIB';
 /// The C ABI version this Dart binding speaks. Must equal the native's
 /// `cc_inference_abi_version()`; a mismatch refuses to bind — and therefore
 /// fails loudly — rather than misreading structs.
-const int ccInferenceAbiVersion = 2;
+const int ccInferenceAbiVersion = 3;
 
 /// `cc_spk_compute` / `cc_asr_transcribe` audio is 32-bit float mono at this
 /// rate; PCM16 conversion stays in Dart.
@@ -63,6 +63,11 @@ class CcInferenceBindings {
     required this.vadClear,
     required this.vadFlush,
     required this.vadDestroy,
+    required this.denoiseCreate,
+    required this.denoiseSampleRate,
+    required this.denoiseRun,
+    required this.denoiseFlush,
+    required this.denoiseDestroy,
     required this.diarCreate,
     required this.diarProcess,
     required this.diarSegmentsDestroy,
@@ -171,6 +176,38 @@ class CcInferenceBindings {
   /// `cc_vad_destroy` — NULL-safe.
   final void Function(Pointer<Void>) vadDestroy;
 
+  /// `cc_denoise_create` — NULL on failure. `kind` is one of
+  /// `CC_DENOISE_KIND_*`.
+  final Pointer<Void> Function(Pointer<Uint8> model, int kind, int numThreads)
+  denoiseCreate;
+
+  /// `cc_denoise_sample_rate` — the rate the model works at.
+  final int Function(Pointer<Void>) denoiseSampleRate;
+
+  /// `cc_denoise_run` — feeds samples, returns how many cleaned samples were
+  /// written (fewer or more than fed), -1 on failure.
+  final int Function(
+    Pointer<Void> handle,
+    Pointer<Float> samples,
+    int n,
+    int sampleRate,
+    Pointer<Float> out,
+    int outCapacity,
+  )
+  denoiseRun;
+
+  /// `cc_denoise_flush` — ends the stream and returns its held-back tail.
+  final int Function(
+    Pointer<Void> handle,
+    int sampleRate,
+    Pointer<Float> out,
+    int outCapacity,
+  )
+  denoiseFlush;
+
+  /// `cc_denoise_destroy` — NULL-safe.
+  final void Function(Pointer<Void>) denoiseDestroy;
+
   /// `cc_diar_create` — NULL on failure.
   final Pointer<Void> Function(
     Pointer<Uint8> segmentationModel,
@@ -234,97 +271,272 @@ class CcInferenceBindings {
         return null;
       }
       return CcInferenceBindings._(
-        lastError: lib.lookupFunction<Pointer<Uint8> Function(), Pointer<Uint8> Function()>(
-          'cc_inference_last_error',
-        ),
-        stringDestroy: lib.lookupFunction<Void Function(Pointer<Uint8>), void Function(Pointer<Uint8>)>(
-          'cc_string_destroy',
-        ),
-        embedderCreate: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Int32),
-          Pointer<Void> Function(Pointer<Uint8>, int)
-        >('cc_embedder_create'),
-        embedderRun: lib.lookupFunction<
-          Int32 Function(Pointer<Void>, Pointer<Int64>, Pointer<Int64>, Pointer<Int64>, IntPtr, Pointer<Float>, IntPtr, Pointer<Int32>),
-          int Function(Pointer<Void>, Pointer<Int64>, Pointer<Int64>, Pointer<Int64>, int, Pointer<Float>, int, Pointer<Int32>)
-        >('cc_embedder_run'),
-        embedderDestroy: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_embedder_destroy',
-        ),
-        asrCreateWhisper: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>),
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)
-        >('cc_asr_create_whisper'),
-        asrCreateTransducer: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>),
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>, Pointer<Uint8>)
-        >('cc_asr_create_transducer'),
-        asrTranscribe: lib.lookupFunction<
-          Pointer<Uint8> Function(Pointer<Void>, Pointer<Float>, IntPtr, Int32),
-          Pointer<Uint8> Function(Pointer<Void>, Pointer<Float>, int, int)
-        >('cc_asr_transcribe'),
-        asrDestroy: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_asr_destroy',
-        ),
-        vadCreate: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Float, Float, Float, Int32, Float),
-          Pointer<Void> Function(Pointer<Uint8>, double, double, double, int, double)
-        >('cc_vad_create'),
-        vadAccept: lib.lookupFunction<
-          Void Function(Pointer<Void>, Pointer<Float>, IntPtr),
-          void Function(Pointer<Void>, Pointer<Float>, int)
-        >('cc_vad_accept'),
-        vadIsDetected: lib.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>(
-          'cc_vad_is_detected',
-        ),
-        vadIsEmpty: lib.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>(
-          'cc_vad_is_empty',
-        ),
-        vadFront: lib.lookupFunction<
-          Int32 Function(Pointer<Void>, Pointer<Int64>, Pointer<Int32>),
-          int Function(Pointer<Void>, Pointer<Int64>, Pointer<Int32>)
-        >('cc_vad_front'),
-        vadPop: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_vad_pop',
-        ),
-        vadClear: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_vad_clear',
-        ),
-        vadFlush: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_vad_flush',
-        ),
-        vadDestroy: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_vad_destroy',
-        ),
-        diarCreate: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, Int32, Float, Float, Float),
-          Pointer<Void> Function(Pointer<Uint8>, Pointer<Uint8>, int, double, double, double)
-        >('cc_diar_create'),
-        diarProcess: lib.lookupFunction<
-          Int32 Function(Pointer<Void>, Pointer<Float>, IntPtr, Pointer<Pointer<CcDiarSegment>>, Pointer<IntPtr>),
-          int Function(Pointer<Void>, Pointer<Float>, int, Pointer<Pointer<CcDiarSegment>>, Pointer<IntPtr>)
-        >('cc_diar_process'),
-        diarSegmentsDestroy: lib.lookupFunction<
-          Void Function(Pointer<CcDiarSegment>, IntPtr),
-          void Function(Pointer<CcDiarSegment>, int)
-        >('cc_diar_segments_destroy'),
-        diarDestroy: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_diar_destroy',
-        ),
-        spkCreate: lib.lookupFunction<
-          Pointer<Void> Function(Pointer<Uint8>, Int32),
-          Pointer<Void> Function(Pointer<Uint8>, int)
-        >('cc_spk_create'),
-        spkDim: lib.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>(
-          'cc_spk_dim',
-        ),
-        spkCompute: lib.lookupFunction<
-          Int32 Function(Pointer<Void>, Pointer<Float>, IntPtr, Int32, Pointer<Float>, IntPtr),
-          int Function(Pointer<Void>, Pointer<Float>, int, int, Pointer<Float>, int)
-        >('cc_spk_compute'),
-        spkDestroy: lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
-          'cc_spk_destroy',
-        ),
+        lastError: lib
+            .lookupFunction<
+              Pointer<Uint8> Function(),
+              Pointer<Uint8> Function()
+            >('cc_inference_last_error'),
+        stringDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Uint8>),
+              void Function(Pointer<Uint8>)
+            >('cc_string_destroy'),
+        embedderCreate: lib
+            .lookupFunction<
+              Pointer<Void> Function(Pointer<Uint8>, Int32),
+              Pointer<Void> Function(Pointer<Uint8>, int)
+            >('cc_embedder_create'),
+        embedderRun: lib
+            .lookupFunction<
+              Int32 Function(
+                Pointer<Void>,
+                Pointer<Int64>,
+                Pointer<Int64>,
+                Pointer<Int64>,
+                IntPtr,
+                Pointer<Float>,
+                IntPtr,
+                Pointer<Int32>,
+              ),
+              int Function(
+                Pointer<Void>,
+                Pointer<Int64>,
+                Pointer<Int64>,
+                Pointer<Int64>,
+                int,
+                Pointer<Float>,
+                int,
+                Pointer<Int32>,
+              )
+            >('cc_embedder_run'),
+        embedderDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_embedder_destroy'),
+        asrCreateWhisper: lib
+            .lookupFunction<
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+              ),
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+              )
+            >('cc_asr_create_whisper'),
+        asrCreateTransducer: lib
+            .lookupFunction<
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+              ),
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+              )
+            >('cc_asr_create_transducer'),
+        asrTranscribe: lib
+            .lookupFunction<
+              Pointer<Uint8> Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                IntPtr,
+                Int32,
+              ),
+              Pointer<Uint8> Function(Pointer<Void>, Pointer<Float>, int, int)
+            >('cc_asr_transcribe'),
+        asrDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_asr_destroy'),
+        vadCreate: lib
+            .lookupFunction<
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Float,
+                Float,
+                Float,
+                Int32,
+                Float,
+              ),
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                double,
+                double,
+                double,
+                int,
+                double,
+              )
+            >('cc_vad_create'),
+        vadAccept: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>, Pointer<Float>, IntPtr),
+              void Function(Pointer<Void>, Pointer<Float>, int)
+            >('cc_vad_accept'),
+        vadIsDetected: lib
+            .lookupFunction<
+              Int32 Function(Pointer<Void>),
+              int Function(Pointer<Void>)
+            >('cc_vad_is_detected'),
+        vadIsEmpty: lib
+            .lookupFunction<
+              Int32 Function(Pointer<Void>),
+              int Function(Pointer<Void>)
+            >('cc_vad_is_empty'),
+        vadFront: lib
+            .lookupFunction<
+              Int32 Function(Pointer<Void>, Pointer<Int64>, Pointer<Int32>),
+              int Function(Pointer<Void>, Pointer<Int64>, Pointer<Int32>)
+            >('cc_vad_front'),
+        vadPop: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_vad_pop'),
+        vadClear: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_vad_clear'),
+        vadFlush: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_vad_flush'),
+        vadDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_vad_destroy'),
+        denoiseCreate: lib
+            .lookupFunction<
+              Pointer<Void> Function(Pointer<Uint8>, Int32, Int32),
+              Pointer<Void> Function(Pointer<Uint8>, int, int)
+            >('cc_denoise_create'),
+        denoiseSampleRate: lib
+            .lookupFunction<
+              Int32 Function(Pointer<Void>),
+              int Function(Pointer<Void>)
+            >('cc_denoise_sample_rate'),
+        denoiseRun: lib
+            .lookupFunction<
+              IntPtr Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                IntPtr,
+                Int32,
+                Pointer<Float>,
+                IntPtr,
+              ),
+              int Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                int,
+                int,
+                Pointer<Float>,
+                int,
+              )
+            >('cc_denoise_run'),
+        denoiseFlush: lib
+            .lookupFunction<
+              IntPtr Function(Pointer<Void>, Int32, Pointer<Float>, IntPtr),
+              int Function(Pointer<Void>, int, Pointer<Float>, int)
+            >('cc_denoise_flush'),
+        denoiseDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_denoise_destroy'),
+        diarCreate: lib
+            .lookupFunction<
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                Int32,
+                Float,
+                Float,
+                Float,
+              ),
+              Pointer<Void> Function(
+                Pointer<Uint8>,
+                Pointer<Uint8>,
+                int,
+                double,
+                double,
+                double,
+              )
+            >('cc_diar_create'),
+        diarProcess: lib
+            .lookupFunction<
+              Int32 Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                IntPtr,
+                Pointer<Pointer<CcDiarSegment>>,
+                Pointer<IntPtr>,
+              ),
+              int Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                int,
+                Pointer<Pointer<CcDiarSegment>>,
+                Pointer<IntPtr>,
+              )
+            >('cc_diar_process'),
+        diarSegmentsDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<CcDiarSegment>, IntPtr),
+              void Function(Pointer<CcDiarSegment>, int)
+            >('cc_diar_segments_destroy'),
+        diarDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_diar_destroy'),
+        spkCreate: lib
+            .lookupFunction<
+              Pointer<Void> Function(Pointer<Uint8>, Int32),
+              Pointer<Void> Function(Pointer<Uint8>, int)
+            >('cc_spk_create'),
+        spkDim: lib
+            .lookupFunction<
+              Int32 Function(Pointer<Void>),
+              int Function(Pointer<Void>)
+            >('cc_spk_dim'),
+        spkCompute: lib
+            .lookupFunction<
+              Int32 Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                IntPtr,
+                Int32,
+                Pointer<Float>,
+                IntPtr,
+              ),
+              int Function(
+                Pointer<Void>,
+                Pointer<Float>,
+                int,
+                int,
+                Pointer<Float>,
+                int,
+              )
+            >('cc_spk_compute'),
+        spkDestroy: lib
+            .lookupFunction<
+              Void Function(Pointer<Void>),
+              void Function(Pointer<Void>)
+            >('cc_spk_destroy'),
       );
     } on ArgumentError {
       // Missing symbol — an unrelated, truncated or stale dylib.

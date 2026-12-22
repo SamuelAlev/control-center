@@ -47,7 +47,6 @@ Map<String, dynamic> rigToWire(Rig rig) => {
   // addressed before slots existed — so a client that knows nothing about
   // slots reads exactly the rig it used to.
   if (rig.spec.slotId != null) 'slot_id': rig.spec.slotId,
-  if (rig.agentId != null) 'agent_id': rig.agentId,
   if (rig.workerId != null) 'worker_id': rig.workerId,
   if (rig.controller != null) 'controller': rig.controller!.wire,
   if (rig.controlHeldSince != null)

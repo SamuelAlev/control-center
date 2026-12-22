@@ -1,4 +1,5 @@
 import 'package:cc_data/src/wire_decode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
@@ -12,7 +13,7 @@ WakeView wakeViewFromWire(Map<String, dynamic> w) => WakeView(
   workspaceId: w['workspace_id'] as String,
   spaceId: w['space_id'] as String? ?? '',
   conversationId: w['conversation_id'] as String,
-  agentId: w['agent_id'] as String,
+  runRole: RunRole.fromWire(w['run_role'] as String?),
   reason:
       WakeReasonWire.tryParse(w['reason'] as String?) ??
       (throw FormatException('unknown wake reason ${w['reason']}')),
@@ -35,10 +36,10 @@ WakeView wakeViewFromWire(Map<String, dynamic> w) => WakeView(
   attempt: (w['attempt'] as num?)?.toInt() ?? 0,
   // The server's answer for this viewer; absent reads as "not yours".
   canRelease: w['can_release'] == true,
-  sourceAgentId: w['source_agent_id'] as String?,
+  sourceAddress: w['source_address'] as String?,
   goalId: w['goal_id'] as String?,
   ruleId: w['rule_id'] as String?,
-  askId: w['ask_id'] as String?,
+  messageId: w['message_id'] as String?,
 );
 
 /// Decodes a `wakes.deliverNow` receipt.

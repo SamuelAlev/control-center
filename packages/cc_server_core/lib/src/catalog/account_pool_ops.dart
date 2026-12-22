@@ -7,8 +7,8 @@ import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_host/cc_host.dart' show RepoOp;
 import 'package:cc_server_core/src/cc_server_runtime.dart' show accountPoolKey;
 
-/// `account_pools.get` and `.set`: which credentials a workspace (or one of
-/// its agents) may spend, in what order, and whether to drain them one at a
+/// `account_pools.get` and `.set`: which credentials a workspace's runs may
+/// spend, in what order, and whether to drain them one at a
 /// time or spread runs across them. ONE pair of ops for both lanes — the
 /// Claude Code adapter's account directories and a harness provider's stored
 /// credentials — because the thing being edited is identical: an ordered list
@@ -32,26 +32,11 @@ List<RepoOp> buildAccountPoolOps(WorkspaceSettingsRepository? settings) {
       minRole: WorkspaceRole.member,
       requiredArgs: ['lane'],
       handler: (ctx) async {
-        final lane = ctx.args['lane'] as String;
-        final agentId = ctx.args['agent_id'] as String?;
-        final key = accountPoolKey(lane, agentId);
+        final key = accountPoolKey(ctx.args['lane'] as String);
         if (key == null) {
           throw const NotFoundException('Unknown account pool lane');
         }
-        final raw = await settings.get(ctx.workspaceId!, key);
-        // The workspace pool is returned alongside an agent's own, so the
-        // editor can show what an unset agent would inherit rather than a
-        // misleading empty list.
-        final inheritedKey = agentId == null
-            ? null
-            : accountPoolKey(lane, null);
-        final inherited = inheritedKey == null
-            ? null
-            : await settings.get(ctx.workspaceId!, inheritedKey);
-        return {
-          'pool': _decodePool(raw),
-          if (inherited != null) 'inherited': _decodePool(inherited),
-        };
+        return {'pool': _decodePool(await settings.get(ctx.workspaceId!, key))};
       },
     ),
     RepoOp(
@@ -60,9 +45,7 @@ List<RepoOp> buildAccountPoolOps(WorkspaceSettingsRepository? settings) {
       minRole: WorkspaceRole.admin,
       requiredArgs: ['lane'],
       handler: (ctx) async {
-        final lane = ctx.args['lane'] as String;
-        final agentId = ctx.args['agent_id'] as String?;
-        final key = accountPoolKey(lane, agentId);
+        final key = accountPoolKey(ctx.args['lane'] as String);
         if (key == null) {
           throw const NotFoundException('Unknown account pool lane');
         }
@@ -74,8 +57,7 @@ List<RepoOp> buildAccountPoolOps(WorkspaceSettingsRepository? settings) {
           key,
           pool is Map<String, dynamic>
               ? jsonEncode(AccountPool.fromJson(pool).toJson())
-              // Null clears the pool, which is how an agent goes back to
-              // inheriting the workspace's.
+              // Null clears the pool.
               : null,
         );
         return {'ok': true};

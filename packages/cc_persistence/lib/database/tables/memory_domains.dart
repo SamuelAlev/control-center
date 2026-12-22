@@ -1,4 +1,3 @@
-import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
 import 'package:drift/drift.dart';
 
 @TableIndex(name: 'idx_memory_domains_name', columns: {#name}, unique: true)
@@ -21,12 +20,6 @@ class MemoryDomainsTable extends Table {
 
   /// When this domain was created.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-
-  /// Role that created this domain (`AgentRole.name`).
-  TextColumn get createdByRole => text().check(
-    // ignore: recursive_getters
-    createdByRole.isIn(SpacesStoredValues.agentRole),
-  )();
 
   @override
   String get tableName => 'memory_domains';

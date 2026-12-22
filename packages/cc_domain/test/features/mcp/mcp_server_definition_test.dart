@@ -49,7 +49,10 @@ void main() {
     });
 
     test('refuses names that would not make a short tool namespace', () {
-      expect(() => _def(name: 'has space'), _refused('mcp_server.invalid_name'));
+      expect(
+        () => _def(name: 'has space'),
+        _refused('mcp_server.invalid_name'),
+      );
       expect(() => _def(name: 'a' * 25), _refused('mcp_server.invalid_name'));
       expect(() => _def(name: '-lead'), _refused('mcp_server.invalid_name'));
       expect(_def(name: 'a' * 24).name, hasLength(24));
@@ -202,6 +205,109 @@ void main() {
         ).changesLaunch(previous),
         isTrue,
       );
+    });
+
+    group('a pre-registered OAuth client', () {
+      McpServerDefinition make(
+        McpServerDraft draft, [
+        McpServerDefinition? previous,
+      ]) => draft.toDefinition(
+        id: 'id-1',
+        workspaceId: 'ws-1',
+        userId: null,
+        previous: previous,
+        createdBy: 'u',
+        hostApprovedBy: null,
+        now: _t,
+      );
+      McpServerDraft remote({String? clientId, String? secret}) =>
+          McpServerDraft(
+            name: 'figma',
+            transport: McpServerTransport.http,
+            url: 'https://mcp.example.com/mcp',
+            oauthClientId: clientId,
+            oauthClientSecret: secret,
+          );
+
+      test('keeps its id on the definition and its secret off it', () {
+        final saved = make(remote(clientId: 'abc123', secret: 's3cret'));
+        expect(saved.oauthClientId, 'abc123');
+        expect(saved.hasOauthClientSecret, isTrue);
+        expect('${saved.toJson()}', isNot(contains('s3cret')));
+        expect(McpServerDefinition.fromJson(saved.toJson()), saved);
+      });
+
+      test('keeps the stored secret only while the id stays', () {
+        final saved = make(remote(clientId: 'abc123', secret: 's3cret'));
+        expect(
+          make(remote(clientId: 'abc123'), saved).hasOauthClientSecret,
+          isTrue,
+        );
+        expect(
+          make(remote(clientId: 'other'), saved).hasOauthClientSecret,
+          isFalse,
+        );
+        final cleared = make(remote(), saved);
+        expect(cleared.oauthClientId, isNull);
+        expect(cleared.hasOauthClientSecret, isFalse);
+      });
+
+      test('is refused malformed, secret-only or on a command server', () {
+        expect(
+          () => make(remote(clientId: 'has space')),
+          _refused('mcp_server.invalid_oauth_client'),
+        );
+        expect(
+          () => make(remote(secret: 's3cret')),
+          _refused('mcp_server.invalid_oauth_client'),
+        );
+        expect(
+          () => make(remote(clientId: 'abc', secret: 'line\nbreak')),
+          _refused('mcp_server.invalid_oauth_client'),
+        );
+        expect(
+          () => McpServerDraft.fromJson({
+            'name': 'x',
+            'transport': 'http',
+            'oauth_client_id': 7,
+          }),
+          _refused('mcp_server.invalid_oauth_client'),
+        );
+        final stdio = make(
+          McpServerDraft(
+            name: 'local',
+            transport: McpServerTransport.stdio,
+            command: 'x',
+            oauthClientId: 'abc123',
+            oauthClientSecret: 's3cret',
+          ),
+        );
+        expect(stdio.oauthClientId, isNull);
+        expect(stdio.hasOauthClientSecret, isFalse);
+      });
+
+      test('changing it is a launch change; keeping it is not', () {
+        final saved = make(remote(clientId: 'abc123', secret: 's3cret'));
+        expect(remote(clientId: 'abc123').changesLaunch(saved), isFalse);
+        expect(remote(clientId: 'abc123').changesOAuthClient(saved), isFalse);
+        expect(remote(clientId: 'other').changesLaunch(saved), isTrue);
+        expect(remote().changesOAuthClient(saved), isTrue);
+        expect(
+          remote(clientId: 'abc123', secret: 'new').changesLaunch(saved),
+          isTrue,
+        );
+      });
+
+      test('travels in the RPC arguments', () {
+        final back = McpServerDraft.fromJson(
+          remote(clientId: 'abc123', secret: 's3cret').toJson(),
+        );
+        expect(back.oauthClientId, 'abc123');
+        expect(back.oauthClientSecret, 's3cret');
+        final none = McpServerDraft.fromJson(remote().toJson());
+        expect(none.oauthClientId, isNull);
+        expect(none.oauthClientSecret, isNull);
+      });
     });
 
     test('reads the RPC arguments it writes', () {

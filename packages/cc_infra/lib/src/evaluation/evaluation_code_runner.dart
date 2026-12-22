@@ -134,25 +134,22 @@ class _NoExecutionRecords implements CodeExecutionRepository {
 class _CampaignStore implements CodeModeStoreRepository {
   final Map<String, Map<String, String>> _values = {};
 
-  String _key(String workspaceId, String conversationId, String agentId) =>
-      '$workspaceId\u0000$conversationId\u0000$agentId';
+  String _key(String workspaceId, String conversationId) =>
+      '$workspaceId\u0000$conversationId';
 
   @override
   Future<Map<String, String>> readAll(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
-  }) async =>
-      Map.of(_values[_key(workspaceId, conversationId, agentId)] ?? const {});
+  }) async => Map.of(_values[_key(workspaceId, conversationId)] ?? const {});
 
   @override
   Future<void> commit(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required List<CodeModeStoreWrite> writes,
   }) async {
-    final key = _key(workspaceId, conversationId, agentId);
+    final key = _key(workspaceId, conversationId);
     _values[key] = CodeModeStoreRules.apply(_values[key] ?? const {}, writes);
   }
 }

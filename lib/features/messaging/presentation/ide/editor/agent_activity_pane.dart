@@ -3,9 +3,9 @@ import 'package:cc_domain/core/domain/ports/run_transcript_relay_port.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
-import 'package:control_center/features/agents/providers/run_activity_providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/agent_activity_header.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
+import 'package:control_center/features/observability/providers/run_activity_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/server_stale_alert.dart';
@@ -28,7 +28,6 @@ class AgentActivityPane extends ConsumerStatefulWidget {
     required this.workspaceId,
     required this.spaceId,
     required this.runId,
-    required this.agentId,
     this.fallbackLabel,
   }) : _unavailable = false;
 
@@ -39,7 +38,6 @@ class AgentActivityPane extends ConsumerStatefulWidget {
     : workspaceId = '',
       spaceId = '',
       runId = '',
-      agentId = '',
       fallbackLabel = null,
       _unavailable = true;
 
@@ -51,9 +49,6 @@ class AgentActivityPane extends ConsumerStatefulWidget {
 
   /// The run whose activity is shown.
   final String runId;
-
-  /// The agent that executed the run.
-  final String agentId;
 
   /// The label the tab was opened with, shown until the run row resolves.
   final String? fallbackLabel;
@@ -143,7 +138,6 @@ class _AgentActivityPaneState extends ConsumerState<AgentActivityPane> {
           workspaceId: widget.workspaceId,
           spaceId: widget.spaceId,
           runId: widget.runId,
-          agentId: widget.agentId,
           run: runAsync.asData?.value,
           fallbackLabel: widget.fallbackLabel,
         ),

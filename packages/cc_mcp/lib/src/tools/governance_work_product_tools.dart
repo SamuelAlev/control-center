@@ -6,13 +6,13 @@ import 'package:cc_domain/features/governance/domain/services/work_product_servi
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 
 Map<String, dynamic> _productJson(WorkProduct w) => {
   'id': w.id,
   'title': w.title,
   'artifact_type': w.artifactType.name,
   'ticket_id': w.ticketId,
-  'agent_id': w.agentId,
   'current_revision_id': w.currentRevisionId,
   'updated_at': w.updatedAt.toIso8601String(),
 };
@@ -27,10 +27,10 @@ class CreateWorkProductTool extends McpTool {
   @override
   String get name => 'create_work_product';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The author is the agent calling: its conversation and handle come from
+  /// the run's attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -52,7 +52,7 @@ class CreateWorkProductTool extends McpTool {
         'description': 'Artifact kind (default document).',
       },
       'ticket_id': {'type': 'string', 'description': 'Owning task id.'},
-      'agent_id': {'type': 'string', 'description': 'Authoring agent id.'},
+      ...callerAgentProperties,
     },
     'required': ['workspace_id', 'title'],
   };
@@ -62,7 +62,6 @@ class CreateWorkProductTool extends McpTool {
     final wrongType = wrongArgumentType(arguments, const {
       'artifact_type': ArgShape.string,
       'ticket_id': ArgShape.string,
-      'agent_id': ArgShape.string,
     });
     if (wrongType != null) {
       return CallResult.error(McpTool.missingArgument(wrongType));
@@ -75,6 +74,10 @@ class CreateWorkProductTool extends McpTool {
     if (title is! String) {
       return CallResult.error('Missing or invalid argument: title');
     }
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
+    }
     final product = await _service.create(
       workspaceId: workspaceId,
       title: title,
@@ -82,7 +85,8 @@ class CreateWorkProductTool extends McpTool {
         arguments['artifact_type'] as String?,
       ),
       ticketId: arguments['ticket_id'] as String?,
-      agentId: arguments['agent_id'] as String?,
+      actorType: 'agent',
+      actorId: callerPrincipalId(caller.conversationId),
     );
     return CallResult.success(jsonEncode(_productJson(product)));
   }
@@ -98,10 +102,10 @@ class SaveWorkProductRevisionTool extends McpTool {
   @override
   String get name => 'save_work_product_revision';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The author is the agent calling: its conversation and handle come from
+  /// the run's attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -123,7 +127,7 @@ class SaveWorkProductRevisionTool extends McpTool {
         'type': 'string',
         'description': 'Revision this edit is based on (concurrency check).',
       },
-      'agent_id': {'type': 'string', 'description': 'Authoring agent id.'},
+      ...callerAgentProperties,
       'summary': {'type': 'string', 'description': 'What changed.'},
     },
     'required': ['workspace_id', 'work_product_id', 'content'],
@@ -133,7 +137,6 @@ class SaveWorkProductRevisionTool extends McpTool {
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final wrongType = wrongArgumentType(arguments, const {
       'base_revision_id': ArgShape.string,
-      'agent_id': ArgShape.string,
       'summary': ArgShape.string,
     });
     if (wrongType != null) {
@@ -151,12 +154,16 @@ class SaveWorkProductRevisionTool extends McpTool {
     if (content is! String) {
       return CallResult.error('Missing or invalid argument: content');
     }
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
+    }
     final revision = await _service.addRevision(
       workspaceId: workspaceId,
       workProductId: productId,
       content: content,
       baseRevisionId: arguments['base_revision_id'] as String?,
-      authorId: arguments['agent_id'] as String?,
+      authorId: callerPrincipalId(caller.conversationId),
       summary: arguments['summary'] as String?,
     );
     return CallResult.success(

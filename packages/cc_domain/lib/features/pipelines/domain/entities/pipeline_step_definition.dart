@@ -86,7 +86,7 @@ class PipelineStepDefinition {
   /// before this join fires.
   final List<String> waitForStepIds;
 
-  /// Per-node configuration: prompt template, agent role, I/O keys, etc.
+  /// Per-node configuration: prompt template, agent links, I/O keys, etc.
   final PipelineNodeConfig config;
 
   /// Canvas X coordinate (editor only; engine ignores).

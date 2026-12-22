@@ -79,7 +79,6 @@ void main() {
         workspaceId: 'ws',
         runId: 'run-1',
         conversationId: 'conv',
-        agentId: 'agent',
         spaceId: 'space',
         storeEnabled: false,
       ),

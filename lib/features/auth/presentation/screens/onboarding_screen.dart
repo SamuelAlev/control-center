@@ -4,7 +4,6 @@ import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/features/auth/presentation/screens/onboarding_model_steps.dart';
 import 'package:control_center/features/auth/presentation/screens/onboarding_steps.dart';
-import 'package:control_center/features/auth/presentation/widgets/onboarding_adapter_step.dart';
 import 'package:control_center/features/auth/presentation/widgets/onboarding_connect_step.dart';
 import 'package:control_center/features/auth/presentation/widgets/onboarding_connection_steps.dart';
 import 'package:control_center/features/auth/presentation/widgets/onboarding_flow_view.dart';
@@ -21,15 +20,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// First-run onboarding: confirm a username, (for the server owner) choose
-/// whose provider apps sign people in, connect a forge, add a workspace, set
-/// up agent sandboxing, choose a default adapter + model, then optionally
+/// whose provider apps sign people in, connect a forge, add a workspace,
+/// choose where its tickets live, set up agent sandboxing, then optionally
 /// fetch the local voice transcription model. The embedding and diarization
-/// models have no step: the server force-installs both at boot.
+/// models have no step: the server force-installs both at boot. No step picks
+/// a model: the composer asks for one on the first message, and sends a
+/// person with no connected provider to sign in to one.
 ///
 /// Every account walks it once, but only through the steps it is missing. An
 /// INVITED member of a ready workspace sees just "You": they were added to
 /// somebody else's workspace, so asking them to name one, or to set up the
-/// sandbox and runner its agents already have, misdescribes what happened and
+/// sandbox its agents already have, misdescribes what happened and
 /// leaves them with a stray second workspace.
 class OnboardingScreen extends ConsumerStatefulWidget {
   /// Creates the [OnboardingScreen].
@@ -78,10 +79,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   ///   IdP claim) and this is where they confirm or change it.
   /// * Without a connected forge, the server owner first decides whose apps
   ///   every forge sign-in uses, then the connect step signs in.
-  /// * Without a workspace, the workspace step creates one, and the sandbox,
-  ///   runner and voice steps set up what its agents run with. Someone who may
-  ///   not create workspaces gets none of these: they wait for an invite on
-  ///   the workspace picker instead.
+  /// * Without a workspace, the workspace step creates one, the tickets step
+  ///   picks its ticketing vendor (a workspace setting, so it cannot come
+  ///   earlier), and the sandbox and voice steps set up what its agents run
+  ///   with. Someone who may not create workspaces gets none of these: they
+  ///   wait for an invite on the workspace picker instead.
   List<OnboardingStepId> _planSteps() {
     final needsWorkspace =
         !(ref.read(workspacesProvider).value?.isNotEmpty ?? false) &&
@@ -95,8 +97,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (!hasForge) OnboardingStepId.connect,
       if (needsWorkspace) ...[
         OnboardingStepId.workspace,
+        OnboardingStepId.tickets,
         OnboardingStepId.sandbox,
-        OnboardingStepId.adapter,
         OnboardingStepId.voice,
       ],
     ];
@@ -154,10 +156,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           onBack: index == 0 ? null : back,
           onContinue: next,
         );
+      case OnboardingStepId.tickets:
+        return OnboardingTicketsStep(onBack: back, onContinue: next);
       case OnboardingStepId.sandbox:
         return OnboardingStepSandbox(onBack: back, onContinue: next);
-      case OnboardingStepId.adapter:
-        return OnboardingAdapterStep(onBack: back, onContinue: next);
       case OnboardingStepId.voice:
         return OnboardingVoiceStep(
           onBack: back,

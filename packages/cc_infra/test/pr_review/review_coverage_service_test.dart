@@ -86,8 +86,9 @@ void main() {
       changedFiles: changed,
       since: _passStart,
     );
-    expect(coverage.openedBy['eng'], ['lib/a.dart', 'lib/b.dart']);
-    expect(coverage.openedBy['qa'], ['lib/a.dart']);
+    // Reviewers are named by principal id: each one's conversation.
+    expect(coverage.openedBy['conv-eng'], ['lib/a.dart', 'lib/b.dart']);
+    expect(coverage.openedBy['conv-qa'], ['lib/a.dart']);
     expect(coverage.unread, ['lib/c.dart']);
     expect(coverage.quiet, ['lib/b.dart']);
     expect(coverage.findings.single.title, 'Await the write.');

@@ -15,7 +15,6 @@ Future<bool> resolveNetworkEgress(
   required Mode mode,
   required String label,
   String? spaceId,
-  String? agentId,
 }) async {
   if (guard == null || workspaceId == null || workspaceId.isEmpty) {
     return true;
@@ -25,7 +24,6 @@ Future<bool> resolveNetworkEgress(
       workspaceId: workspaceId,
       classes: const {ActionClass.networkEgress},
       spaceId: spaceId,
-      agentId: agentId,
       mode: mode,
     );
     return resolution.decision != ActionDecision.deny;

@@ -72,7 +72,7 @@ class _SpaceCommandSource implements CommandSource {
         items.add(
           CommandItem(
             id: 'conversation:$workspaceId:$spaceId:$conversationId',
-            label: conversationDisplayName(conversation, l10n),
+            label: conversationPathName(conversation, conversations, l10n),
             description: space.name.isEmpty ? l10n.spaceLabel : space.name,
             icon: AppIcons.messageSquareText,
             category: l10n.navConversations,

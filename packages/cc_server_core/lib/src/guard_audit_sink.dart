@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/code_mode/domain/services/utf8_bounds.dart';
 import 'package:cc_domain/features/evals/domain/value_objects/agent_config_hash.dart'
     show canonicalHash;
@@ -44,14 +45,19 @@ class GuardAuditSink {
     }
     _blocked.report(a);
     final command = a.command;
+    final conversationId = a.conversationId;
+    final agent = conversationId == null || conversationId.isEmpty
+        ? null
+        : AgentPrincipal(conversationId: conversationId).id;
     final decision = GuardDecision(
       id: const Uuid().v4(),
       workspaceId: a.workspaceId,
       occurredAt: DateTime.now(),
-      // The guard's callers are agents; the repo-op dispatcher records its
-      // own human-lane rows with actorType 'user'.
-      actorType: a.agentId == null ? 'system' : 'agent',
-      actorId: a.agentId ?? 'server',
+      // The guard's callers are agents (named by their principal id); the
+      // repo-op dispatcher records its own human-lane rows with actorType
+      // 'user'.
+      actorType: agent == null ? 'system' : 'agent',
+      actorId: agent ?? 'server',
       onBehalfOfUserId: a.onBehalfOfUserId,
       spaceId: a.spaceId,
       runId: a.runId,

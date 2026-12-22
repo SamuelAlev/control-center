@@ -129,11 +129,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Ορίστε τι μπορούν να κάνουν οι πράκτορες μόνοι τους, τι πρέπει να ρωτήσουν πρώτα και τι δεν επιτρέπεται ποτέ — ανά χώρο εργασίας, πράκτορα ή χώρο.';
+      'Αποφασίστε τι μπορούν να κάνουν οι πράκτορες μόνοι τους, τι πρέπει να ρωτήσουν πρώτα και τι δεν επιτρέπεται ποτέ — ανά χώρο εργασίας ή χώρο.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Ορίστε απόφαση για κάθε είδος ενέργειας. Οι κανόνες διαδέχονται: ο χώρος υπερκαλύπτει τον πράκτορα, ο πράκτορας τον χώρο εργασίας, ο χώρος εργασίας το προκαθορισμένο της λειτουργίας. Ισχύει ο πιο συγκεκριμένος κανόνας.';
+      'Ορίστε απόφαση για κάθε είδος ενέργειας. Οι κανόνες διαδέχονται: ο χώρος υπερκαλύπτει τον χώρο εργασίας, ο χώρος εργασίας το προκαθορισμένο της λειτουργίας. Ισχύει ο πιο συγκεκριμένος κανόνας.';
 
   @override
   String get guardrailLoading => 'Φόρτωση κανόνων…';
@@ -146,20 +146,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Χώρος εργασίας';
 
   @override
-  String get guardrailScopeAgent => 'Πράκτορας';
-
-  @override
   String get guardrailScopeSpace => 'Χώρος';
 
   @override
-  String get guardrailSelectAgent => 'Επιλέξτε πράκτορα';
-
-  @override
   String get guardrailSelectSpace => 'Επιλέξτε χώρο';
-
-  @override
-  String get guardrailNoAgents =>
-      'Δεν υπάρχουν ακόμη πράκτορες σε αυτόν τον χώρο εργασίας.';
 
   @override
   String get guardrailNoSpaces =>
@@ -674,9 +664,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get guardrailProbeCommandHint => 'π.χ. ⁨git push origin main⁩';
 
   @override
-  String get guardrailProbeAgentLabel => 'Πράκτορας (προαιρετικά)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Χώρος (προαιρετικά)';
 
   @override
@@ -716,12 +703,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Άνοιγμα δραστηριότητας';
-
-  @override
-  String get orgChart => 'Οργανόγραμμα';
-
-  @override
-  String get orgChartEmpty => 'Δεν υπάρχουν ακόμη πράκτορες';
 
   @override
   String get navCalendar => 'Ημερολόγιο';
@@ -1401,9 +1382,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get openInEditorPrompt => 'Άνοιγμα σε ποιον επεξεργαστή;';
 
   @override
-  String get ideNotInstalled => 'Δεν είναι εγκατεστημένο';
-
-  @override
   String openInIde(String editor) {
     return 'Άνοιγμα στο $editor';
   }
@@ -1796,9 +1774,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get import => 'Εισαγωγή';
 
   @override
-  String get noMatchingAgents => 'Κανένας πράκτορας δεν ταιριάζει με το φίλτρο';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Παρακολούθηση βίντεο στο $provider';
   }
@@ -1830,6 +1805,25 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Διαγραφή εισιτηρίου';
+
+  @override
+  String get ticketStartNeedsSpace => 'Δεν υπάρχει χώρος για εργασία';
+
+  @override
+  String get ticketStartWithAi => 'Έναρξη με AI';
+
+  @override
+  String get ticketOpenConversation => 'Άνοιγμα συνομιλίας';
+
+  @override
+  String get ticketStartNoModelTitle => 'Δεν υπάρχει προεπιλεγμένο μοντέλο';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Η έναρξη ενός εισιτηρίου με AI χρησιμοποιεί το προεπιλεγμένο μοντέλο του χώρου εργασίας, και δεν έχει οριστεί κανένα. Επιλέξτε ένα στις Ρυθμίσεις και ξεκινήστε ξανά.';
+
+  @override
+  String get ticketStartOpenModels => 'Άνοιγμα ρυθμίσεων μοντέλων';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1880,12 +1874,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Συνέχεια αν αποτύχει αυτό το βήμα';
-
-  @override
-  String get nodeConfigTeamId => 'ID ομάδας';
-
-  @override
-  String get nodeConfigDispatchMode => 'Λειτουργία αποστολής';
 
   @override
   String get nodeConfigOutputSchema => 'Σχήμα εξόδου (JSON)';
@@ -2393,9 +2381,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityTargetNote => 'σημείωση';
 
   @override
-  String get activityTargetOrchestration => 'ενορχήστρωση';
-
-  @override
   String get activityTargetPipelineRun => 'εκτέλεση pipeline';
 
   @override
@@ -2403,9 +2388,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'σχέδιο';
-
-  @override
-  String get activityTargetPlaybook => 'playbook';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2549,15 +2531,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get activityUpdatedActionItem => 'Ενημέρωσε ένα στοιχείο ενέργειας';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'Επιλέχθηκε ένα μοντέλο, που έγινε η προεπιλογή του χώρου εργασίας';
+
+  @override
   String adRulesCount(int count) {
     return '$count κανόνες διαφημίσεων';
   }
 
   @override
   String get adapter => 'Προσαρμογέας';
-
-  @override
-  String get adapterLabel => 'Προσαρμογέας';
 
   @override
   String get adapters => 'Προσαρμογείς';
@@ -2577,9 +2560,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Προσθήκη πρότασης';
-
-  @override
-  String get addAgents => 'Προσθήκη πρακτόρων';
 
   @override
   String get addEmoji => 'Προσθήκη emoji';
@@ -2663,33 +2643,46 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count πράκτορες',
-      one: '$count πράκτορας',
+      other: '$count σε εξέλιξη',
+      one: '1 σε εξέλιξη',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Διαδρομή Agent MD';
+  String get conversationShowChildren => 'Εμφάνιση θυγατρικών συνομιλιών';
+
+  @override
+  String get conversationHideChildren => 'Απόκρυψη θυγατρικών συνομιλιών';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'Επιλογές για $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'Άνοιγμα $parent';
+  }
+
+  @override
+  String get childConversationParent => 'Γονική συνομιλία';
+
+  @override
+  String get childConversationClose => 'Κλείσιμο';
+
+  @override
+  String get childConversationTask => 'Εργασία';
 
   @override
   String get agentName => 'Όνομα πράκτορα';
 
   @override
-  String get agentTitle => 'Τίτλος πράκτορα';
-
-  @override
-  String get agentUpdated => 'Ο πράκτορας ενημερώθηκε.';
-
-  @override
   String get agents => 'Πράκτορες';
-
-  @override
-  String get agentsMentionSection => 'Πράκτορες';
 
   @override
   String get usersMentionSection => 'Άτομα';
@@ -2717,10 +2710,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get all => 'Όλα';
-
-  @override
-  String get allAgentsAlreadyInSpace =>
-      'Όλοι οι πράκτορες είναι ήδη σε αυτόν τον χώρο.';
 
   @override
   String get allCommits => 'Όλα τα commits';
@@ -2831,9 +2820,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get attachImage => 'Επισύναψη εικόνας';
 
   @override
-  String get attachedAgents => 'Συνδεδεμένοι πράκτορες';
-
-  @override
   String get audioInput => 'Είσοδος ήχου';
 
   @override
@@ -2909,9 +2895,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Επιλογή γραμματοσειράς κώδικα';
-
-  @override
-  String get chooseRunner => 'Επιλέξτε τον εκτελεστή πρακτόρων.';
 
   @override
   String get clear => 'Καθαρισμός';
@@ -3043,10 +3026,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Ρυθμίστε ταυτότητες πρακτόρων, προτροπές, δεξιότητες και δείτε εκτελέσεις.';
-
-  @override
   String get configuredLabel => 'Ρυθμίστηκε.';
 
   @override
@@ -3063,14 +3042,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'Περιεχόμενο (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Μέγεθος παραθύρου πλαισίου';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Μοντέλο · $size';
-  }
 
   @override
   String get continueLabel => 'Συνέχεια';
@@ -3125,10 +3096,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get currentParticipants => 'Τρέχοντες συμμετέχοντες';
 
   @override
-  String get customSystemPrompt =>
-      'Προσαρμοσμένη προτροπή συστήματος για αυτόν τον πράκτορα...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3144,14 +3111,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get delete => 'Διαγραφή';
-
-  @override
-  String get deleteAgent => 'Διαγραφή πράκτορα';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'Διαγραφή του «$name»; Αυτή η ενέργεια δεν αναιρείται.';
-  }
 
   @override
   String get deleteSpace => 'Διαγραφή χώρου';
@@ -3204,9 +3163,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Ανιχνευμένοι εκτελεστές';
-
-  @override
-  String get detectingAdapters => 'Ανίχνευση προσαρμογέων…';
 
   @override
   String get detectingInputDevices => 'Ανίχνευση συσκευών εισόδου…';
@@ -3311,13 +3267,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get egSamuelAlev => 'π.χ. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'π.χ. Software Architect';
-
-  @override
   String get egTheVerge => 'π.χ. The Verge';
-
-  @override
-  String get egTokenLimit => 'π.χ. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3387,16 +3337,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get enabled => 'Ενεργοποιημένο';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Σφάλμα δημιουργίας πράκτορα: ⁨$error⁩';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Σφάλμα διαγραφής πράκτορα: ⁨$error⁩';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Σφάλμα: ⁨$error⁩';
   }
@@ -3435,11 +3375,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Αποτυχία φόρτωσης';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Αποτυχία φόρτωσης πρακτόρων: ⁨$error⁩';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3510,9 +3445,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Αρχεία';
-
-  @override
-  String get filterAgents => 'Φιλτράρισμα πρακτόρων...';
 
   @override
   String get filterFilesHint => 'Φιλτράρισμα αρχείων…';
@@ -3693,9 +3625,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get invite => 'Πρόσκληση';
 
   @override
-  String get inviteAgent => 'Πρόσκληση πράκτορα';
-
-  @override
   String get isolateAgentExecution => 'Απομονώστε την εκτέλεση των πρακτόρων.';
 
   @override
@@ -3712,9 +3641,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Εστίαση στην αναζήτηση';
-
-  @override
-  String get keybindingNewAgent => 'Νέος πράκτορας';
 
   @override
   String get keybindingNewWorkspace => 'Νέος χώρος εργασίας';
@@ -3814,13 +3740,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get level => 'Επίπεδο';
 
   @override
-  String get loadingAgents => 'Φόρτωση πρακτόρων…';
-
-  @override
   String get loadingModels => 'Φόρτωση μοντέλων…';
-
-  @override
-  String get loadingProviders => 'Φόρτωση παρόχων…';
 
   @override
   String get logLevel => 'Επίπεδο καταγραφής';
@@ -3866,9 +3786,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Γεγονότα και πολιτικές θα εμφανιστούν εδώ καθώς εργάζονται οι πράκτορες.';
 
   @override
-  String get memoryLabel => 'Μνήμη';
-
-  @override
   String get merge => 'Συγχώνευση';
 
   @override
@@ -3876,6 +3793,251 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'Μήνυμα… (@ για αναφορά, / για εντολές)';
+
+  @override
+  String get runSettingsDialogTitle => 'Μοντέλο και προσπάθεια';
+
+  @override
+  String get runSettingsSearchHint => 'Αναζήτηση μοντέλων';
+
+  @override
+  String get runSettingsUseDefault => 'Χρήση προεπιλογής χώρου εργασίας';
+
+  @override
+  String get runSettingsNoDefault =>
+      'Δεν έχει οριστεί προεπιλογή χώρου εργασίας';
+
+  @override
+  String get runSettingsNoModels =>
+      'Δεν υπάρχουν διαθέσιμα μοντέλα. Συνδέστε έναν πάροχο στις Ρυθμίσεις.';
+
+  @override
+  String get runSettingsEffort => 'Προσπάθεια';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'Προσπάθεια για $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Επιλέξτε μοντέλο';
+
+  @override
+  String get composerProviderSignInChip => 'Σύνδεση σε πάροχο';
+
+  @override
+  String get composerProviderMissingChip => 'Δεν υπάρχει διαθέσιμο μοντέλο';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας ακόμη. Συνδεθείτε σε έναν πάροχο μοντέλων για να συνομιλήσετε με έναν πράκτορα.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας ακόμη. Ζητήστε από τον κάτοχο του διακομιστή να συνδεθεί σε έναν πάροχο μοντέλων, ώστε να μπορείτε να συνομιλήσετε με έναν πράκτορα.';
+
+  @override
+  String get composerProviderNoticeAction => 'Άνοιγμα παρόχων';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'Δεν μπορεί να εκτελεστεί μοντέλο σε αυτόν τον χώρο εργασίας';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Δεν ήταν δυνατή η ανάγνωση της λίστας των μοντέλων που μπορεί να εκτελέσει αυτός ο χώρος εργασίας. Μπορείτε ακόμη να στείλετε μήνυμα.';
+
+  @override
+  String get composerProviderCheckAgain => 'Έλεγχος ξανά';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Δεν ήταν δυνατή η ανάγνωση των παρόχων μοντέλων αυτή τη στιγμή, οπότε δεν μπορεί να εμφανιστεί κανένα μοντέλο. Δοκιμάστε ξανά.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Δεν ήταν δυνατή η ανάγνωση των μοντέλων για $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Μοντέλο: $model. Αλλαγή μοντέλου και προσπάθειας';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Μοντέλο: $model, προσπάθεια: $effort. Αλλαγή μοντέλου και προσπάθειας';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (προεπιλογή χώρου εργασίας)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Αυτή η συνομιλία είναι αρχειοθετημένη. Επαναφέρετέ την για να ξεκινήσει ξανά ο πράκτοράς της.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Αυτός ο χώρος είναι αρχειοθετημένος. Επαναφέρετέ τον για να ξεκινήσουν ξανά οι πράκτορές του.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Αυτό το μοντέλο είναι πλέον η προεπιλογή του χώρου εργασίας. Αλλάξτε το στις Ρυθμίσεις → Χώρος εργασίας → Μοντέλα.';
+
+  @override
+  String get childStateHeld => 'Κρατημένη';
+
+  @override
+  String get childStateWaiting => 'Σε αναμονή';
+
+  @override
+  String get runSettingsMissing =>
+      'Επιλέξτε πρώτα ένα μοντέλο για αυτή τη συνομιλία';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'Μια θυγατρική συνομιλία σε αυτό το βάθος δεν μπορεί να ξεκινήσει άλλη.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Αυτή η συνομιλία έχει όσες θυγατρικές συνομιλίες μπορεί να κρατήσει. Κλείστε πρώτα μία.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Αυτό το μήνυμα είναι πολύ μεγάλο για να σταλεί σε πράκτορα.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Πάρα πολλά μηνύματα προς αυτόν τον πράκτορα ταυτόχρονα. Περιμένετε λίγο και δοκιμάστε ξανά.';
+
+  @override
+  String get refusalAgentReplyCycle =>
+      'Αυτοί οι πράκτορες ήδη περιμένουν ο ένας τον άλλον.';
+
+  @override
+  String get refusalAgentBadReply =>
+      'Αυτή η απάντηση δεν αντιστοιχεί σε μια ανοιχτή ερώτηση.';
+
+  @override
+  String get refusalAgentQuestionAnswered =>
+      'Αυτή η ερώτηση έχει ήδη απάντηση.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Μια άλλη θυγατρική συνομιλία εδώ έχει ήδη αυτόν τον τίτλο.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Ο τίτλος μιας θυγατρικής συνομιλίας πρέπει να έχει από 1 έως 80 χαρακτήρες και δεν μπορεί να είναι parent, all ή you.';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Καμία θυγατρική συνομιλία εδώ δεν έχει αυτόν τον τίτλο.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Αυτή η θυγατρική συνομιλία είναι κλειστή και δεν δέχεται άλλα μηνύματα.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Μόνο μια θυγατρική συνομιλία μπορεί να σταματήσει ή να κλείσει με αυτόν τον τρόπο.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Η λειτουργία μιας θυγατρικής συνομιλίας δεν μπορεί να αλλάξει.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Μια θυγατρική συνομιλία δεν μπορεί να χρησιμοποιηθεί εδώ. Επιλέξτε τη συνομιλία στην οποία ανήκει.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Μια θυγατρική συνομιλία αρχειοθετείται μαζί με τη συνομιλία στην οποία ανήκει. Κλείστε την αντί γι\' αυτό.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Αυτό το σχέδιο έχει ήδη εγκριθεί, απορριφθεί ή αντικατασταθεί.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Μόνο το άτομο για το οποίο ενεργεί αυτή η εκτέλεση μπορεί να την αλλάξει.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Το νέο όριο πρέπει να είναι μεγαλύτερο από το τρέχον όριο και από όσα έχουν δαπανηθεί, και το πολύ $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Κάποιος αύξησε πρώτα το όριο. Ελέγξτε το νέο όριο και δοκιμάστε ξανά.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Ο διακομιστής κρατά αυτή τη ρύθμιση· δεν μπορεί να αλλάξει εδώ.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Αυτή η συνομιλία και οι θυγατρικές της έχουν στείλει όσα μηνύματα επιτρέπει μία σειρά. Δοκιμάστε ξανά αφού ξεκινήσει η επόμενη σειρά της κύριας συνομιλίας.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Αυτή η συνομιλία και οι θυγατρικές της είναι απασχολημένες. Δοκιμάστε ξανά σε λίγο.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Αυτός ο χώρος εργασίας δεν μπορεί πια να χρησιμοποιήσει αυτό το μοντέλο. Επιλέξτε άλλο μοντέλο και δοκιμάστε ξανά.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Το μοντέλο προεπιλογής του χώρου εργασίας δεν μπορεί να εκτελεστεί σε αυτόν τον διακομιστή. Επιλέξτε ένα μοντέλο για αυτή τη συνομιλία ή αλλάξτε την προεπιλογή στις Ρυθμίσεις → Χώρος εργασίας → Μοντέλα.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Αυτό το μοντέλο δεν είναι γνωστό σε αυτόν τον διακομιστή. Επιλέξτε ένα μοντέλο από τη λίστα.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Αυτός ο προϋπολογισμός δεν είναι έγκυρος. Ελέγξτε το μηνιαίο όριο και το όριο προειδοποίησης.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Αυτός ο χώρος εργασίας δεν μπορεί να χρησιμοποιήσει αυτό το μοντέλο ελέγχου. Επιλέξτε άλλον ελεγκτή.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Μια θυγατρική συνομιλία δεν μπορεί να διακλαδωθεί. Διακλαδώστε αντί γι\' αυτήν την κύρια συνομιλία της.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Μόνο το άτομο για το οποίο εργάζεται αυτός ο πράκτορας ή ένας διαχειριστής του χώρου εργασίας μπορεί να απαντήσει σε αυτό το αίτημα.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Αυτό το είδος ενέργειας ζητά πάντα έγκριση. Ένας κανόνας δεν μπορεί να την επιτρέψει.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return 'Το $cap είναι το υψηλότερο όριο που μπορεί να έχει μια εκτέλεση.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'Αυτό το εισιτήριο έχει ήδη ξεκινήσει με AI.';
+
+  @override
+  String get refusalTicketClosed =>
+      'Ένα κλειστό εισιτήριο δεν μπορεί να ξεκινήσει με AI.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Αυτό το εισιτήριο δεν έχει χώρο όπου να ξεκινήσει συνομιλία.';
 
   @override
   String get navConversations => 'Χώροι';
@@ -3919,9 +4081,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get name => 'Όνομα';
-
-  @override
-  String get nameAndTitleRequired => 'Το όνομα και ο τίτλος είναι υποχρεωτικά.';
 
   @override
   String get nameAndUrlRequired => 'Απαιτούνται όνομα και URL';
@@ -3987,9 +4146,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν υπάρχει ενεργός χώρος εργασίας με αποθετήριο GitHub.';
 
   @override
-  String get noAgents => 'Κανένας πράκτορας';
-
-  @override
   String get noArticlesYet => 'Δεν υπάρχουν ακόμη άρθρα';
 
   @override
@@ -4035,10 +4191,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noMessagesYet => 'Δεν υπάρχουν ακόμη μηνύματα';
 
   @override
-  String get noModelsAdvertised =>
-      'Αυτός ο προσαρμογέας δεν διαφημίζει μοντέλα.';
-
-  @override
   String get noOpenPullRequests => 'Δεν υπάρχουν ανοιχτά pull requests';
 
   @override
@@ -4065,9 +4217,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get noWorkingMemory =>
       'Δεν υπάρχουν ακόμη σημειώσεις μνήμης εργασίας.';
-
-  @override
-  String get noneAllRoles => 'Κανένας (όλοι οι ρόλοι)';
 
   @override
   String get notAvailable => 'Μη διαθέσιμο';
@@ -4384,9 +4533,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get openStatus => 'Ανοιχτό';
 
   @override
-  String get optionalPersonaDescription => 'Προαιρετική περιγραφή περσόνας';
-
-  @override
   String get otherLabel => 'Άλλο';
 
   @override
@@ -4409,9 +4555,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Επικολλήστε την τιμή εδώ';
-
-  @override
-  String get persona => 'Περσόνα';
 
   @override
   String get policies => 'Πολιτικές';
@@ -4721,9 +4864,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get repoNoAccessBadge => 'Χωρίς πρόσβαση';
 
   @override
-  String get reportsTo => 'Αναφέρεται σε';
-
-  @override
   String reposCount(int count) {
     return 'Αποθετήρια ($count)';
   }
@@ -4771,9 +4911,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get requestedChanges => 'Ζητήθηκαν αλλαγές';
-
-  @override
-  String get requiredRoleOptional => 'Απαιτούμενος ρόλος (προαιρετικά)';
 
   @override
   String get requirements => 'Απαιτήσεις';
@@ -4835,9 +4972,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get runs => 'Εκτελέσεις';
-
-  @override
-  String get runsLabel => 'Εκτελέσεις';
 
   @override
   String get sandboxBackendNativeLabel => 'Εγγενές sandbox';
@@ -4923,10 +5057,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get searchInDiffHint => 'Αναζήτηση στο diff…';
 
   @override
-  String get searchOrTypeModel =>
-      'Αναζήτηση ή πληκτρολόγηση ονόματος μοντέλου…';
-
-  @override
   String get searchPlaceholder => 'Αναζήτηση…';
 
   @override
@@ -4944,26 +5074,10 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Επιλογή προσαρμογέα';
-
-  @override
-  String get selectAdapterFirst => 'Επιλέξτε πρώτα προσαρμογέα';
-
-  @override
-  String get selectAgentToReportTo =>
-      'Επιλέξτε πράκτορα στον οποίο αναφέρεται…';
-
-  @override
-  String get selectAnAgent => 'Επιλέξτε πράκτορα';
-
-  @override
   String get selectConversation => 'Επιλέξτε συνομιλία';
 
   @override
   String get selectLabel => 'Επιλογή';
-
-  @override
-  String get selectRunner => 'Επιλέξτε εκτελεστή';
 
   @override
   String get semanticSearch => 'Σημασιολογική αναζήτηση';
@@ -5016,6 +5130,17 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Πηγές';
+
+  @override
+  String get skillsGroupWorkspace => 'Χώρος εργασίας';
+
+  @override
+  String get skillsGroupRepositories => 'Αποθετήρια';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Αυτή η δεξιότητα περιλαμβάνεται στο $repo, οπότε αλλάζει εκεί. Κάθε εκτέλεση σε αυτόν τον χώρο εργασίας μπορεί να τη χρησιμοποιήσει.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5165,11 +5290,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αυτή η δεξιότητα τέθηκε σε καραντίνα από τον σαρωτή. Η εγκατάστασή της εκτελεί κώδικα στο μηχάνημά σας. Συνεχίστε μόνο αν εμπιστεύεστε την πηγή και έχετε εξετάσει τα ευρήματα.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'Σε καραντίνα και αποσυνδέθηκε από πράκτορες: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Δεν σαρώθηκε';
 
   @override
@@ -5273,9 +5393,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get onboardingStepSandbox => 'Sandbox';
 
   @override
-  String get onboardingStepAdapter => 'Προσαρμογέας';
-
-  @override
   String get onboardingStepVoice => 'Φωνή';
 
   @override
@@ -5283,9 +5400,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get stopped => 'Διακόπηκε';
-
-  @override
-  String get strictIdentityCheck => 'Αυστηρός έλεγχος ταυτότητας';
 
   @override
   String get success => 'Επιτυχία';
@@ -5310,9 +5424,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Προτροπή συστήματος';
-
-  @override
-  String get systemPromptLabel => 'Προτροπή συστήματος';
 
   @override
   String get talkToControlCenter => 'Μιλήστε στο Control Center.';
@@ -5375,9 +5486,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Άγνωστος';
-
-  @override
-  String get unnamedAgent => 'Ανώνυμος πράκτορας';
 
   @override
   String get updateLabel => 'Ενημέρωση';
@@ -5507,6 +5615,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'Πώς πρέπει η AI να δομεί και να τονίζει αυτές τις σημειώσεις;';
 
   @override
+  String get agentAssistant => 'Βοηθός';
+
+  @override
   String get workingMemory => 'Μνήμη εργασίας';
 
   @override
@@ -5520,8 +5631,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get workspaces => 'Χώροι εργασίας';
 
   @override
-  String get writePrivateNotes =>
-      'Γράψτε ιδιωτικές σημειώσεις, παρατηρήσεις, σχέδια...';
+  String get conversationWorkingMemoryHint =>
+      'Σημειώσεις, παρατηρήσεις και σχέδια που κρατούν οι εκτελέσεις αυτής της συνομιλίας μεταξύ των σειρών…';
 
   @override
   String get writeSkillContent =>
@@ -5911,6 +6022,21 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εισαγάγετε ακέραιο 1 ή μεγαλύτερο, ή αφήστε κενό για απεριόριστο.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Όριο κόστους ανά εκτέλεση';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Χωρίς όριο';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'Σε δολάρια. Μια εκτέλεση που το φτάνει μένει κρατημένη έως ότου κάποιος αυξήσει το όριό της. Αφήστε κενό για χωρίς όριο.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Εισαγάγετε ποσό μεγαλύτερο από μηδέν, έως $ceiling, ή αφήστε το κενό.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Είσοδοι';
 
   @override
@@ -6151,133 +6277,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Ομάδες';
-
-  @override
-  String get teamsAddTeam => 'Προσθήκη ομάδας';
-
-  @override
-  String get teamsLoadError => 'Δεν ήταν δυνατή η φόρτωση ομάδων';
-
-  @override
-  String get teamsEmptyTitle => 'Δεν υπάρχουν ακόμη ομάδες';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Ομαδοποιήστε πράκτορες ώστε η εργασία που ανατίθεται σε ομάδα να περνά από έναν ηγέτη που αναθέτει.';
-
-  @override
-  String get teamCreateTitle => 'Νέα ομάδα';
-
-  @override
-  String get teamEditTitle => 'Επεξεργασία ομάδας';
-
-  @override
-  String get teamNameLabel => 'Όνομα ομάδας';
-
-  @override
-  String get teamNameHint => 'π.χ. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Περιγραφή';
-
-  @override
-  String get teamDescriptionHint => 'Για τι είναι υπεύθυνη αυτή η ομάδα';
-
-  @override
-  String get teamLeaderLabel => 'Ηγέτης';
-
-  @override
-  String get teamLeaderHelp =>
-      'Ο συντονιστής που λαμβάνει την εργασία της ομάδας και την αναθέτει στο καταλληλότερο μέλος.';
-
-  @override
-  String get teamNoLeader => 'Χωρίς ηγέτη';
-
-  @override
-  String get teamInstructionsLabel => 'Οδηγίες λειτουργίας';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Προστίθενται στην ενημέρωση του ηγέτη — συμβάσεις ομάδας, κανόνες κλιμάκωσης, τόνος.';
-
-  @override
-  String get teamInstructionsHint => 'Προαιρετικά';
-
-  @override
-  String get teamSaved => 'Η ομάδα αποθηκεύτηκε';
-
-  @override
-  String get teamMembersError => 'Δεν ήταν δυνατή η φόρτωση μελών';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count μέλη',
-      one: '1 μέλος',
-      zero: 'Κανένα μέλος',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Προσθήκη μέλους';
-
-  @override
-  String get teamAddMemberTitle => 'Προσθήκη μελών';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Προσθήκη $count',
-      one: 'Προσθήκη 1',
-      zero: 'Προσθήκη',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Κάθε πράκτορας είναι ήδη σε αυτή την ομάδα.';
-
-  @override
-  String get teamRemoveMember => 'Αφαίρεση από την ομάδα';
-
-  @override
-  String get teamLeaderBadge => 'Ηγέτης';
-
-  @override
-  String get teamUnknownAgent => 'Άγνωστος πράκτορας';
-
-  @override
-  String get teamMembersEmpty => 'Δεν υπάρχουν ακόμη μέλη';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Προσθέστε πράκτορες ώστε ο ηγέτης να έχει άτομα για ανάθεση.';
-
-  @override
-  String get teamSelectPrompt => 'Επιλέξτε ομάδα';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Επιλέξτε ομάδα από τη λίστα ή δημιουργήστε μια νέα.';
-
-  @override
-  String get teamDeleteTitle => 'Διαγραφή ομάδας;';
-
-  @override
-  String teamDeleteBody(String name) {
-    return 'Η $name θα διαγραφεί. Οι πράκτορές της δεν επηρεάζονται.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Έχει ηγέτη';
-
-  @override
   String get pipelinesNav => 'Pipelines';
 
   @override
@@ -6285,7 +6284,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Επεξεργαστής μεταφοράς-και-απόθεσης για τα pipelines που ενορχηστρώνουν τους πράκτορές σας.';
+      'Επεξεργαστής μεταφοράς και απόθεσης για pipelines που αλυσιδώνουν εκτελέσεις πρακτόρων, ελέγχους και εγκρίσεις.';
 
   @override
   String get pipelinesNew => 'Νέο pipeline';
@@ -6377,9 +6376,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pipelineAddTrigger => 'Προσθήκη εναύσματος';
 
   @override
-  String get pipelineOnEvent => 'Σε γεγονός';
-
-  @override
   String get nodeConfigTitle => 'Ρύθμιση κόμβου';
 
   @override
@@ -6412,7 +6408,238 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Τιμή';
 
   @override
-  String get nodeSectionTask => 'Πράκτορας και προτροπή';
+  String get pipelineNodeSectionPrompt => 'Προτροπή';
+
+  @override
+  String get pipelineAgentsSection => 'Πράκτορες';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Δεν είναι συνδεδεμένος κόμβος Πράκτορα. Σύρετε από τη θύρα ενός κόμβου Πράκτορα στο κάτω άκρο αυτού του κόμβου για να τον συνδέσετε.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Εκτελείται με: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'προεπιλεγμένο μοντέλο του χώρου εργασίας';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'Προεπιλεγμένο μοντέλο χώρου εργασίας';
+
+  @override
+  String get pipelineAgentModelUnsetLinked =>
+      'Μοντέλο των συνδεδεμένων πρακτόρων';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'όλες οι δεξιότητες';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count δεξιότητες',
+      one: '1 δεξιότητα',
+      zero: 'καμία δεξιότητα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Ορισμός εδώ';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Εφαρμόζεται πάνω από τους συνδεδεμένους κόμβους Πράκτορα: η προτροπή του έρχεται μετά τη δική τους, το μοντέλο του υπερισχύει και οι δεξιότητές του προστίθενται στις δικές τους.';
+
+  @override
+  String get pipelineAgentsNotAnAgent =>
+      'Δεν είναι κόμβος Πράκτορα αυτού του pipeline';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Μετακίνηση πάνω';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Μετακίνηση κάτω';
+
+  @override
+  String get pipelineAgentsOpen => 'Εμφάνιση κόμβου';
+
+  @override
+  String get pipelineAgentsUnlink => 'Αποσύνδεση';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Πράκτορας';
+
+  @override
+  String get pipelineAgentEyebrow => 'Πράκτορας';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'Σύρετε σε έναν κόμβο για να συνδέσετε αυτόν τον πράκτορα';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Κόμβος πράκτορα $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Συνδέεται με';
+
+  @override
+  String get pipelineAgentUsedByNone =>
+      'Κανένας κόμβος δεν εκτελεί ακόμη αυτόν τον πράκτορα.';
+
+  @override
+  String get pipelineAgentName => 'Όνομα';
+
+  @override
+  String get pipelineAgentNameHint => 'Αναθεωρητής';
+
+  @override
+  String get pipelineAgentPrompt => 'Οδηγίες';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Ποιος είναι ο πράκτορας και πώς δουλεύει. Έρχεται πριν από την προτροπή κάθε κόμβου που τον εκτελεί.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Ελέγχετε τα pull requests για ορθότητα και ασφάλεια.';
+
+  @override
+  String get pipelineAgentModel => 'Μοντέλο';
+
+  @override
+  String get pipelineAgentSkills => 'Δεξιότητες';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Προσφορά όλων των δεξιοτήτων';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'Περιλαμβάνει δεξιότητες που προστίθενται αργότερα.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Αναζήτηση δεξιοτήτων';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString από $totalString επιλεγμένες',
+      one: '$selectedString από 1 επιλεγμένη',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Επιλογή όλων';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Κατάργηση επιλογής όλων';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Χώρος εργασίας';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Δεν έχουν εγκατασταθεί δεξιότητες χώρου εργασίας.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Δεν είναι πλέον διαθέσιμες';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Αυτός ο κόμβος εκτελεί πράκτορα, αλλά δεν ονομάζει κανέναν. Συνδέστε έναν κόμβο Πράκτορα ή ορίστε έναν εδώ.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'Συνδέει το “$name”, που δεν είναι κόμβος Πράκτορα αυτού του pipeline.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Αυτός ο κόμβος Πράκτορα δεν ορίζει τίποτα. Δώστε του οδηγίες, μοντέλο ή δεξιότητες.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Κανένας κόμβος δεν εκτελεί αυτόν τον πράκτορα. Συνδέστε τον σε έναν κόμβο που εκτελεί πράκτορα, ή αφαιρέστε τον.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Αυτός ο κόμβος δεν εκτελεί πράκτορα, οπότε δεν μπορεί να συνδέσει ή να ορίσει έναν.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Ένας κόμβος Πράκτορα δεν εκτελείται ποτέ στη ροή. Συνδέστε τον στην είσοδο πράκτορα ενός κόμβου αντί να τον καλωδιώσετε.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return 'Το “$ref” δεν είναι αναφορά δεξιότητας.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Επιλέξτε μαζί το μοντέλο και τον πάροχό του.';
+
+  @override
+  String get pipelineIssueError => 'Σφάλμα';
+
+  @override
+  String get pipelineIssueWarning => 'Προειδοποίηση';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count κόμβοι για διόρθωση',
+      one: '1 κόμβος για διόρθωση',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count κόμβοι για έλεγχο',
+      one: '1 κόμβος για έλεγχο',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (μη διαθέσιμο)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Μοντέλο';
 
   @override
   String get nodeSectionGoal => 'Προϋπολογισμός και συμβόλαιο';
@@ -6501,12 +6728,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Πώς ονομάζεται κάθε στοιχείο μέσα στην προτροπή, ως υποκατάστατο διπλών αγκίστρων. Αν το αφήσετε κενό, χρησιμοποιείται το item.';
-
-  @override
-  String get nodeConfigAgent => 'Πράκτορας';
-
-  @override
-  String get nodeConfigAgentHint => 'Επιλέξτε πράκτορα…';
 
   @override
   String get nodeConfigInputKeys => 'Κλειδιά εισόδου (χωρισμένα με κόμμα)';
@@ -6899,7 +7120,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Συνδέστε έναν κεντρικό κώδικα ώστε το Control Center να διαβάζει τα pull requests, τα issues και τις ανασκοπήσεις σας. Προαιρετικά συνδέστε πάροχο εισιτηρίων. Τα διαπιστευτήρια τα κρατά ο διακομιστής σας, ποτέ αυτό το μηχάνημα.';
+      'Συνδέστε έναν κεντρικό κώδικα ώστε το Control Center να διαβάζει τα pull requests, τα issues και τις ανασκοπήσεις σας. Τα διαπιστευτήρια τα κρατά ο διακομιστής σας, ποτέ αυτό το μηχάνημα.';
 
   @override
   String get triggerEventTicketAssigned => 'Ανατέθηκε εισιτήριο';
@@ -6994,7 +7215,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Υπερβαίνεται ένα όριο δαπανών χώρου εργασίας ή πράκτορα.';
+      'Υπερβαίνεται ένα όριο δαπανών χώρου εργασίας.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7190,12 +7411,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get assignTo => 'Ανάθεση σε…';
 
   @override
-  String get sectionMembers => 'Μέλη';
-
-  @override
-  String get sectionAgents => 'Πράκτορες';
-
-  @override
   String get notificationsTitle => 'Ειδοποιήσεις';
 
   @override
@@ -7220,9 +7435,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get markAllRead => 'Σήμανση όλων ως αναγνωσμένων';
-
-  @override
-  String get teamsNav => 'Ομάδες';
 
   @override
   String get noWorkspace => 'Χωρίς χώρο εργασίας';
@@ -7881,19 +8093,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Μετονομάστε έναν χώρο εργασίας και αλλάξτε το σήμα του — επιλέξτε έναν αριστερά για επεξεργασία.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count χώροι εργασίας',
-      one: '1 χώρος εργασίας',
-      zero: 'Κανένας χώρος εργασίας',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
@@ -7902,14 +8102,16 @@ class AppLocalizationsEl extends AppLocalizations {
       zero: 'Κανένα αποθετήριο',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents πράκτορες',
-      one: '1 πράκτορας',
-      zero: '0 πράκτορες',
+      other: '$members μέλη',
+      one: '1 μέλος',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Μέλη';
 
   @override
   String get identity => 'Ταυτότητα';
@@ -8693,59 +8895,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get orchestrate => 'Ενορχήστρωση';
 
   @override
-  String get orchestrationUnavailable => 'Η ενορχήστρωση δεν είναι διαθέσιμη';
-
-  @override
-  String get orchestrationApprove => 'Έγκριση σχεδίου';
-
-  @override
-  String get orchestrationReject => 'Απόρριψη';
-
-  @override
-  String get orchestrationCancel => 'Ακύρωση ενορχήστρωσης';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count ρόλοι — $hires νέες προσλήψεις';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count υποεισιτήρια';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Εκτιμώμενο κόστος: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total υποεισιτήρια ολοκληρώθηκαν';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Προτάθηκε';
-
-  @override
-  String get orchestrationStatusApproved => 'Εγκρίθηκε';
-
-  @override
-  String get orchestrationStatusExecuting => 'Εκτέλεση';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Σύνθεση';
-
-  @override
-  String get orchestrationStatusCompleted => 'Ολοκληρώθηκε';
-
-  @override
-  String get orchestrationStatusFailed => 'Απέτυχε';
-
-  @override
-  String get orchestrationStatusCancelled => 'Ακυρώθηκε';
-
-  @override
   String get messageFailed => 'Η εκτέλεση απέτυχε';
 
   @override
@@ -8759,13 +8908,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String replyingTo(String name) {
     return 'απάντηση στον/στην $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Χρονικό όριο σιωπής (λεπτά)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'π.χ. 15 — τερματισμός εκτέλεσης μετά από τόσο χρόνο χωρίς έξοδο';
 
   @override
   String get transcriptThinking => 'Σκέψη…';
@@ -9023,7 +9165,31 @@ class AppLocalizationsEl extends AppLocalizations {
   String get generalTodosEmpty => 'Δεν υπάρχουν ακόμη εκκρεμότητες';
 
   @override
-  String get generalAgentsEmpty => 'Κανένας πράκτορας σε εκτέλεση';
+  String agentsPanelStopChild(String title) {
+    return 'Διακοπή $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Ερώτηση';
+
+  @override
+  String get agentMessageKindAnswer => 'Απάντηση';
+
+  @override
+  String get agentMessageKindProgress => 'Πρόοδος';
+
+  @override
+  String get agentMessageKindReport => 'Αναφορά';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Μήνυμα από $from προς $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'Άνοιγμα $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Κανένα ανοιχτό τερματικό';
@@ -9452,7 +9618,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get feedbackNotHelpful => 'Αυτό δεν ήταν χρήσιμο';
 
   @override
-  String get modeChat => 'Συνομιλία';
+  String get modeAgent => 'Πράκτορας';
 
   @override
   String get modePlan => 'Σχέδιο';
@@ -9462,6 +9628,22 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Ενορχήστρωση';
+
+  @override
+  String get modeAgentDescription =>
+      'Εργάζεται πάνω στην ίδια την εργασία: διαβάζει, επεξεργάζεται αρχεία και εκτελεί εντολές.';
+
+  @override
+  String get modePlanDescription =>
+      'Διαβάζει και προτείνει ένα σχέδιο για έγκριση. Δεν αλλάζει τίποτα έως ότου εγκρίνετε.';
+
+  @override
+  String get modeReviewDescription =>
+      'Ελέγχει την εργασία και αναφέρει τα ευρήματα. Δεν αλλάζει τίποτα.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Αναθέτει την εργασία σε θυγατρικές συνομιλίες και τις επιβλέπει. Δεν μπορεί να επεξεργαστεί αρχεία ούτε να εκτελέσει εντολές το ίδιο.';
 
   @override
   String get editorTheme => 'Θέμα επεξεργαστή';
@@ -9786,10 +9968,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get agentFinished => 'Ο πράκτορας ολοκλήρωσε';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Συνδέστε έναν πάροχο για να δείτε μοντέλα.';
-
-  @override
   String get providerSignOut => 'Αποσύνδεση';
 
   @override
@@ -9898,12 +10076,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'Σύνδεση στο $provider';
   }
-
-  @override
-  String get providerLabel => 'Πάροχος';
-
-  @override
-  String get selectProviderToLogin => 'Επιλέξτε πάροχο για σύνδεση';
 
   @override
   String providerLoginFailed(String error) {
@@ -10514,242 +10686,7 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'Σχέδια';
-
-  @override
-  String get plansSubtitle => 'Ενεργά σχέδια, έγγραφα σχεδίων και playbooks';
-
-  @override
-  String get plansActiveSection => 'Ενεργά σχέδια';
-
-  @override
-  String get plansDocumentsSection => 'Έγγραφα σχεδίων';
-
-  @override
-  String get plansPlaybooksSection => 'Playbooks';
-
-  @override
-  String get plansNoActive => 'Δεν υπάρχουν ακόμη ενεργά σχέδια.';
-
-  @override
-  String get plansNoDocuments => 'Δεν υπάρχουν ακόμη έγγραφα σχεδίων.';
-
-  @override
-  String get plansNoPlaybooks => 'Δεν υπάρχουν ακόμη playbooks.';
-
-  @override
-  String get planNotFound => 'Το σχέδιο δεν βρέθηκε.';
-
-  @override
-  String get planOpenInStudio => 'Άνοιγμα';
-
-  @override
-  String get planNodeTitle => 'Τίτλος';
-
-  @override
-  String get planNodeDescription => 'Περιγραφή';
-
-  @override
-  String get planNodeDescriptionHint => 'Τι πρέπει να κάνει αυτό το βήμα…';
-
-  @override
-  String get planNodeApplyDescription => 'Εφαρμογή';
-
-  @override
-  String get planNodeRole => 'Ρόλος';
-
-  @override
-  String get planNodeDependencies => 'Εξαρτάται από';
-
-  @override
-  String get planNodeDependenciesHint => 'Προσθήκη εξάρτησης';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count εξαρτήσεις',
-      one: '1 εξάρτηση',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Χωρίς εξαρτήσεις, οπότε εκτελείται μόλις ξεκινήσει το σχέδιο';
-
-  @override
-  String get planNodeOutputSchema => 'Σχήμα εξόδου (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Εκτίμηση';
-
-  @override
-  String get planNodeProvenance => 'Προέλευση';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Έχει ήδη εκτελεστεί — η επεξεργασία διακλαδώνει το σχέδιο από εδώ.';
-
-  @override
-  String get planNewNodeTitle => 'Νέο βήμα';
-
-  @override
-  String get planEstimateNoHistory => 'Δεν υπάρχει ακόμη ιστορικό';
-
-  @override
-  String get planEstimateBlastUnknown => 'Ακτίνα επίδρασης: άγνωστη';
-
-  @override
-  String get planEstimatePartial => 'μερική';
-
-  @override
-  String get planEstimateAction => 'Εκτίμηση';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Διάρκεια $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Ακτίνα επίδρασης: $files αρχεία, $symbols σύμβολα';
-  }
-
-  @override
-  String get planApprove => 'Έγκριση σχεδίου';
-
-  @override
-  String get planApproveSelectedNodes => 'Έγκριση επιλεγμένων';
-
-  @override
   String get planReject => 'Απόρριψη';
-
-  @override
-  String get planCancel => 'Ακύρωση εκτέλεσης';
-
-  @override
-  String get planContinueNode => 'Συνέχεια κόμβου';
-
-  @override
-  String get planTotalNotEstimated => 'Δεν έχει εκτιμηθεί ακόμη';
-
-  @override
-  String get planBudgetExceeded => 'υπέρβαση προϋπολογισμού';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'προϋπολογισμός ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Εκδόσεις';
-
-  @override
-  String get planNoRevisions => 'Δεν υπάρχουν ακόμη αναθεωρήσεις.';
-
-  @override
-  String get planDiffIdentical => 'Καμία αλλαγή.';
-
-  @override
-  String get planDiffGoalChanged => 'Ο στόχος άλλαξε';
-
-  @override
-  String get planDiffBudgetChanged => 'Ο προϋπολογισμός άλλαξε';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'Αλλαγές από v$fromRev σε v$toRev';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'Προστέθηκε $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'Αφαιρέθηκε $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'Άλλαξε $node: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Προστέθηκε ακμή: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Αφαιρέθηκε ακμή: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Προστέθηκε ρόλος: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Αφαιρέθηκε ρόλος: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Επανεκχωρήθηκε ρόλος: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'Το σχέδιο επανασχεδιάστηκε: εγκρίνατε το v$approved, τώρα είναι v$current. Εξετάστε το diff πριν συνεχίσει.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Πραγματικό κόστος: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Εκτέλεση';
-
-  @override
-  String get planPlaybookDelete => 'Διαγραφή playbook';
-
-  @override
-  String get planPlaybookProposed =>
-      'Προτάθηκε σχέδιο — εγκρίνετέ το στο Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Εισιτήριο άγκυρας';
-
-  @override
-  String get planPlaybookPickTicket => 'Επιλέξτε εισιτήριο…';
-
-  @override
-  String get planPlaybookProposeRun => 'Πρόταση σχεδίου';
-
-  @override
-  String get planPlaybookRepoHint => 'Ένα ID αποθετηρίου';
-
-  @override
-  String get planPlaybookAgentHint => 'Ένα ID πράκτορα';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'Εκτέλεση $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count παράμετροι';
-  }
 
   @override
   String get recentLabel => 'Πρόσφατα';
@@ -10769,12 +10706,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Συντομεύσεις πληκτρολογίου';
-
-  @override
-  String get runPlaybookLabel => 'Εκτέλεση playbook';
-
-  @override
-  String get playbooksLabel => 'Playbooks';
 
   @override
   String get keybindingUndo => 'Αναίρεση';
@@ -11631,9 +11562,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get planApproveAndRun => 'Έγκριση και εκτέλεση';
 
   @override
-  String get planStatusDraft => 'Πρόχειρο';
-
-  @override
   String get planStatusProposed => 'Σχέδιο';
 
   @override
@@ -11648,6 +11576,35 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Αναθεώρηση $revision';
+  }
+
+  @override
+  String get planOpen => 'Άνοιγμα σχεδίου';
+
+  @override
+  String get planTabTitle => 'Σχέδιο';
+
+  @override
+  String get planRefineTitle => 'Βελτίωση του σχεδίου';
+
+  @override
+  String get planRefineHint => 'Τι πρέπει να αλλάξει;';
+
+  @override
+  String get planRejectTitle => 'Απόρριψη του σχεδίου';
+
+  @override
+  String get planRejectReasonHint => 'Γιατί; (προαιρετικό)';
+
+  @override
+  String get planStepsHeading => 'Βήματα';
+
+  @override
+  String get planClarificationsHeading => 'Διευκρινίσεις';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Εξαρτάται από $steps';
   }
 
   @override
@@ -11680,6 +11637,181 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Τεχνουργήματα';
+
+  @override
+  String get ideTabMemory => 'Μνήμη';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Αυτός ο χώρος δεν έχει ακόμη μνήμη';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Κάθε εκτέλεση σε αυτόν τον χώρο διαβάζει τη μνήμη του πριν ξεκινήσει. Γράψτε αποφάσεις, συμβάσεις και πού βρίσκονται τα πράγματα, και επισυνάψτε τα εισιτήρια και τα έγγραφα που έχουν σημασία.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Κάθε εκτέλεση σε αυτόν τον χώρο διαβάζει τη μνήμη του πριν ξεκινήσει. Κανείς δεν την έχει γράψει ακόμη.';
+
+  @override
+  String get spaceMemoryWrite => 'Εγγραφή μνήμης';
+
+  @override
+  String get spaceMemoryEdit => 'Επεξεργασία';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Αποφάσεις, συμβάσεις, πού βρίσκονται τα πράγματα, ανοιχτά ερωτήματα…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'Ενημερώθηκε από $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString από $limitString χαρακτήρες',
+      one: '$countString από 1 χαρακτήρα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          '$overString χαρακτήρες πάνω από το όριο. Κρατήστε τη μνήμη σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.',
+      one:
+          '1 χαρακτήρας πάνω από το όριο. Κρατήστε τη μνήμη σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Μπορείτε να διαβάσετε αυτή τη μνήμη, αλλά όχι να την αλλάξετε.';
+
+  @override
+  String get spaceMemoryConflictTitle => 'Η μνήμη άλλαξε όσο επεξεργαζόσασταν';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'Συγκρίνετε την αποθηκευμένη έκδοση με το προσχέδιό σας, και μετά φορτώστε την αποθηκευμένη έκδοση ή αποθηκεύστε το προσχέδιό σας από πάνω της.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Αποθηκευμένη έκδοση';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Το προσχέδιό σας';
+
+  @override
+  String get spaceMemoryConflictReload => 'Φόρτωση αποθηκευμένης έκδοσης';
+
+  @override
+  String get spaceMemoryConflictOverwrite =>
+      'Αποθήκευση του προσχεδίου μου από πάνω';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Επισυναπτόμενα';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString από $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Επισυνάψτε τα εισιτήρια και τα έγγραφα που κάθε εκτέλεση σε αυτόν τον χώρο πρέπει να γνωρίζει.';
+
+  @override
+  String get spaceMemoryAttach => 'Επισύναψη';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Η μνήμη χωρά το πολύ $limitString επισυνάψεις. Αφαιρέστε μία για να επισυνάψετε άλλη.',
+      one:
+          'Η μνήμη χωρά το πολύ 1 επισύναψη. Αφαιρέστε την για να επισυνάψετε άλλη.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Μη αναγνώσιμο για εσάς';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Διαγράφηκε ή βρίσκεται στον κάδο';
+
+  @override
+  String get spaceMemoryKindTicket => 'Εισιτήριο';
+
+  @override
+  String get spaceMemoryKindDocument => 'Έγγραφο';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Επισύναψη στη μνήμη του χώρου';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Αναζήτηση εισιτηρίων και εγγράφων';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Εισιτήρια';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Έγγραφα';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Δεν βρέθηκε τίποτα';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Επισυναπτόμενο';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Η μνήμη άλλαξε από τότε που την ανοίξατε. Φορτώστε την αποθηκευμένη έκδοση και δοκιμάστε ξανά.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Η μνήμη είναι πολύ μεγάλη. Κρατήστε την σύντομη και επισυνάψτε ένα έγγραφο για μεγαλύτερο υλικό.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Η μνήμη έχει ήδη όσες επισυνάψεις μπορεί να χωρέσει. Αφαιρέστε πρώτα μία.';
 
   @override
   String get artifactsEmptyTitle => 'Δεν υπάρχουν ακόμη τεχνουργήματα';
@@ -11960,9 +12092,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get obsAddFilter => 'Προσθήκη φίλτρου';
 
   @override
-  String get obsFilterAgent => 'Πράκτορας';
-
-  @override
   String get obsFilterModel => 'Μοντέλο';
 
   @override
@@ -12013,12 +12142,27 @@ class AppLocalizationsEl extends AppLocalizations {
   String get obsAgentsTitle => 'Πράκτορες';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Εμφάνιση και των $count πρακτόρων';
+  String get obsShowFewerConversations => 'Εμφάνιση λιγότερων';
+
+  @override
+  String get obsConversationsTitle => 'Συνομιλίες';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Εμφάνιση και των $count συνομιλιών',
+      one: 'Εμφάνιση 1 συνομιλίας',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Εμφάνιση λιγότερων';
+  String get obsColConversation => 'Συνομιλία';
+
+  @override
+  String get obsFilterConversation => 'Συνομιλία';
 
   @override
   String get obsRunsTitle => 'Εκτελέσεις';
@@ -12072,10 +12216,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get obsStatusError => 'Σφάλμα';
 
   @override
-  String get obsRosterLoadError =>
-      'Δεν ήταν δυνατή η φόρτωση του καταλόγου πρακτόρων.';
-
-  @override
   String get obsRosterEmpty => 'Δεν υπάρχουν ακόμη πράκτορες';
 
   @override
@@ -12102,11 +12242,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get obsRoleSubagents => 'Υποπράκτορες';
 
   @override
-  String get obsRoleAdvisor => 'Σύμβουλος';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Κύριος: $main · υποπράκτορες: $sub · σύμβουλος: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Κύριες: $main · υποπράκτορες: $sub';
   }
 
   @override
@@ -12440,12 +12577,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Αδρανής';
-
-  @override
-  String get obsAgentStatusParked => 'Σταθμευμένος';
-
-  @override
-  String get obsAgentStatusAborted => 'Ματαιώθηκε';
 
   @override
   String get obsAgentKindSub => 'Υπο';
@@ -12989,6 +13120,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Σημειώστε αυτό το εύρημα ως διορθωμένο. Σταματά να μετράει στην ανασκόπηση.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'Αναθεωρητής $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Απόρριψη';
 
   @override
@@ -13077,6 +13213,83 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Μόνο οι διαχειριστές του χώρου εργασίας μπορούν να τα αλλάξουν.';
+
+  @override
+  String get settingsModelsTitle => 'Μοντέλα';
+
+  @override
+  String get settingsModelsDescription =>
+      'Το μοντέλο και η προσπάθεια που παίρνει μια εκτέλεση όταν δεν ορίζεται κάποιο, και το μοντέλο που χρησιμοποιούν οι σύντομες εργασίες.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Προεπιλεγμένο μοντέλο';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Οι συνομιλίες, οι κόμβοι pipeline και τα χρονοδιαγράμματα που δεν ορίζουν μοντέλο εκτελούνται με αυτό. Μια συνομιλία μπορεί να το αλλάξει ανά πάσα στιγμή.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Δεν έχει οριστεί';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Χωρίς προεπιλογή, μια εκτέλεση που δεν ορίζει μοντέλο απορρίπτεται μέχρι να επιλεγεί κάποιο.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Μοντέλο για σύντομες εργασίες';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Οι τίτλοι, οι περιλήψεις και άλλες σύντομες εργασίες χρησιμοποιούν αυτό το μοντέλο. Το «Αυτόματο» επιλέγει γρήγορο μοντέλο από τον πάροχο του προεπιλεγμένου μοντέλου.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Αυτόματο';
+
+  @override
+  String get workspaceBudgetTitle => 'Μηνιαίος προϋπολογισμός';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Το μέγιστο που επιτρέπεται να κοστίσουν οι εκτελέσεις αυτού του χώρου εργασίας σε έναν ημερολογιακό μήνα, με βάση την UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return '$spent δαπανήθηκαν από $limit αυτόν τον μήνα ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return '$spent δαπανήθηκαν αυτόν τον μήνα. Δεν έχει οριστεί όριο.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Μηνιαίο όριο';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Εισαγάγετε ποσό μεγαλύτερο από μηδέν, έως $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Αποθήκευση ορίου';
+
+  @override
+  String get workspaceBudgetRemove => 'Κατάργηση ορίου';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Αναστολή εκτελέσεων χωρίς επιτήρηση στο όριο';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Όταν η δαπάνη του μήνα φτάσει το όριο, οι εκτελέσεις που ξεκινούν χωρίς να πληκτρολογεί κανείς (χρονοδιαγράμματα, στόχοι, απαντήσεις σε pull requests, αναφορές από θυγατρικές συνομιλίες) περιμένουν έως 7 ημέρες για υψηλότερο όριο ή τον επόμενο μήνα, και οι πράκτορες δεν μπορούν να ξεκινήσουν θυγατρικές συνομιλίες. Οι εκτελέσεις που ήδη τρέχουν ολοκληρώνονται, και ένα μήνυμα που στέλνει άτομο εξακολουθεί να ξεκινά εκτέλεση. Όταν είναι κλειστό, το να φτάσει το όριο καταγράφει μόνο μια προειδοποίηση.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Έχει φτάσει το μηνιαίο όριο';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Οι εκτελέσεις χωρίς άτομο που τις ξεκινά περιμένουν και οι πράκτορες δεν μπορούν να ξεκινήσουν θυγατρικές συνομιλίες. Αυξήστε ή αφαιρέστε το όριο για να προχωρήσουν, ή περιμένετε τον επόμενο μήνα.';
 
   @override
   String get chatMyAccountsTitle => 'Συνδεδεμένοι λογαριασμοί συνομιλίας';
@@ -13305,6 +13518,43 @@ class AppLocalizationsEl extends AppLocalizations {
   String get audioDevicesSection => 'Συσκευές ήχου';
 
   @override
+  String get inputProfileSection => 'Προφίλ εισόδου';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Απομόνωση φωνής';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Η φωνή σας στο προσκήνιο. Η μουσική, τα βίντεο και άλλοι ήχοι γύρω σας μειώνονται πριν από την απομαγνητοφώνηση υπαγορεύσεων και συσκέψεων.';
+
+  @override
+  String get inputProfileStudio => 'Studio';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Το μικρόφωνο όπως είναι, χωρίς επεξεργασία. Για ήσυχο χώρο ή μικρόφωνο που ήδη καθαρίζει μόνο του τον ήχο του.';
+
+  @override
+  String get inputProfileCustom => 'Προσαρμοσμένο';
+
+  @override
+  String get inputProfileCustomHint => 'Επιλέξτε εσείς την επεξεργασία.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Ακύρωση ηχούς';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Αφαιρεί από το μικρόφωνο ό,τι παίζει αυτός ο υπολογιστής, ώστε ένα βίντεο ή μια κλήση να μην καταγράφεται ως εσείς.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Καταστολή θορύβου';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Μειώνει τους ήχους που δεν είναι η φωνή σας πριν από την απομαγνητοφώνηση.';
+
+  @override
   String get voiceInputBehaviorSection => 'Υπαγόρευση και συσκέψεις';
 
   @override
@@ -13370,9 +13620,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Επιλογή πρακτόρων';
-
-  @override
   String get newConversation => 'Νέα συνομιλία';
 
   @override
@@ -13385,10 +13632,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Ο πράκτορας Content synthesizer λείπει ή δεν έχει runner που λειτουργεί';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Αναφέρετε έναν πράκτορα με @ για να ξεκινήσετε αυτή τη συνομιλία';
 
   @override
   String get conversationTitleGenerate => 'Δημιουργία';
@@ -13532,7 +13775,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contextSegmentDeferredTools => 'Εργαλεία κατ\' απαίτηση';
 
   @override
-  String get contextSegmentSubagents => 'Ορισμοί υποπρακτόρων';
+  String get contextSegmentSubagents => 'Θυγατρικές συνομιλίες';
 
   @override
   String get contextSegmentMemory => 'Μνήμη';
@@ -14284,14 +14527,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν έχει επισυναφθεί τίποτα ακόμη — χρησιμοποιούνται όλοι οι λογαριασμοί, με αυτή τη σειρά.';
 
   @override
-  String get accountPoolInheriting =>
-      'Κληρονομεί τους λογαριασμούς του χώρου εργασίας.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Επαναφορά στους λογαριασμούς του χώρου εργασίας';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'εκτός ποσόστωσης έως $when';
   }
@@ -14309,26 +14544,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'συνδεδεμένος λογαριασμός';
-
-  @override
-  String get agentAccountsTab => 'Λογαριασμοί';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle =>
-      'Πολλαπλοί λογαριασμοί Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Αυτός ο εκτελεστής συνδέεται ως ένας από τους $count λογαριασμούς Claude Code σε αυτόν τον κεντρικό υπολογιστή. Επιλέξτε ποιον, ή εναλλάξτε μεταξύ τους, στην καρτέλα Λογαριασμοί.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Ποιους λογαριασμούς χρησιμοποιούν οι εκτελέσεις αυτού του πράκτορα. Κάθε μπλοκ ξεκινά κληρονομώντας την επιλογή του χώρου εργασίας.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Τίποτα για εναλλαγή — συνδέστε πρώτα έναν δεύτερο λογαριασμό ή κλειδί.';
 
   @override
   String failedToPostReply(String error) {
@@ -14537,55 +14752,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η προσθήκη αποθετηρίου το κάνει checkout σε αυτόν τον χώρο· η αφαίρεση ενός διαγράφει τον φάκελό του.';
 
   @override
-  String get agentSectionIdentity => 'Ταυτότητα';
-
-  @override
-  String get agentSectionRuntime => 'Χρόνος εκτέλεσης';
-
-  @override
-  String get agentSectionGuardrails => 'Προστατευτικά κιγκλιδώματα';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count υφιστάμενοι',
-      one: '1 υφιστάμενος',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Φιλτράρισμα ομάδων…';
-
-  @override
-  String get teamsSummaryWithLeader => 'Με επικεφαλής';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ομάδες',
-      one: '1 ομάδα',
-      zero: 'Καμία ομάδα',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'Η διαγραφή του $name αφαιρεί το προφίλ του, τους συνδέσμους δεξιοτήτων και το ιστορικό εκτελέσεων. Αυτό δεν μπορεί να αναιρεθεί.';
-  }
-
-  @override
-  String get resetToDefault => 'Επαναφορά στην προεπιλογή';
-
-  @override
-  String get newAgent => 'Νέος πράκτορας';
-
-  @override
   String get newSkill => 'Νέα δεξιότητα';
 
   @override
@@ -14790,15 +14956,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get exportFailed => 'Δεν ήταν δυνατή η εγγραφή της εξαγωγής';
-
-  @override
-  String get contextCommandNoAgent =>
-      'Κανένας πράκτορας σε αυτή τη συνομιλία, οπότε δεν υπάρχει παράθυρο συμφραζομένων να ανοίξει';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'Κανένας πράκτορας με όνομα «$name» σε αυτή τη συνομιλία. Δοκιμάστε: $names';
-  }
 
   @override
   String get dumpCopied => 'Η απομαγνητοφώνηση αντιγράφηκε στο πρόχειρο';
@@ -15309,40 +15466,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get accountPoolClear => 'Εκκαθάριση λίστας';
 
   @override
-  String get selectModel => 'Επιλογή μοντέλου';
-
-  @override
-  String get allModels => 'Όλα τα μοντέλα';
-
-  @override
   String get noModelsMatchSearch =>
       'Κανένα μοντέλο δεν ταιριάζει με την αναζήτησή σας';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'Χρήση του “$id”';
-  }
-
-  @override
-  String get modelFree => 'Δωρεάν';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens έξοδος';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input είσοδος / $output έξοδος ανά 1M tokens';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Προσπάθεια συλλογισμού: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Υποστηρίζει προσπάθεια συλλογισμού';
 
   @override
   String profileTeamMembers(int count) {
@@ -16279,14 +16404,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Η εκτέλεση σταμάτησε επειδή ο λογαριασμός της δεν πιστοποιείται πλέον. Συνδεθείτε ξανά και επαναλάβετε τον γύρο.';
+      'Η εκτέλεση σταμάτησε επειδή δεν υπάρχει συνδεδεμένος λογαριασμός Claude Code ή η σύνδεσή του δεν λειτουργεί πλέον. Συνδεθείτε στις Ρυθμίσεις → Διακομιστής → Πάροχοι μοντέλων και επαναλάβετε τον γύρο.';
 
   @override
   String get transcriptSignInExpiredTitle => 'Η σύνδεση στον πάροχο έληξε';
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Η εκτέλεση σταμάτησε επειδή τα διαπιστευτήρια του παρόχου δεν λειτουργούν πλέον. Συνδέστε τον ξανά στις Ρυθμίσεις → Πάροχοι και επαναλάβετε τον γύρο.';
+      'Η εκτέλεση σταμάτησε επειδή τα διαπιστευτήρια του παρόχου μοντέλων δεν λειτουργούν πλέον. Συνδέστε τον ξανά στις Ρυθμίσεις → Διακομιστής → Πάροχοι μοντέλων και επαναλάβετε τον γύρο.';
 
   @override
   String get helpMenuLabel => 'Βοήθεια';
@@ -17764,6 +17889,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get onboardingStepSignIn => 'Σύνδεση';
 
   @override
+  String get onboardingStepTickets => 'Εισιτήρια';
+
+  @override
+  String get onboardingTicketsTitle => 'Πού βρίσκονται τα εισιτήριά σας;';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Κρατήστε τα εισιτήρια στο Control Center ή δουλέψτε με όσα έχει ήδη η ομάδα σας στο Linear. Με το Linear, συνδεθείτε ώστε ό,τι κάνετε εκεί να γίνεται στο όνομά σας. Μπορείτε να το αλλάξετε αργότερα στις Ρυθμίσεις → Χώρος εργασίας → Ενσωματώσεις.';
+
+  @override
   String get onboardingConnectTitle => 'Επιλέξτε πώς συνδέονται τα άτομα';
 
   @override
@@ -18643,6 +18778,18 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Το όνομα χρήστη σας είναι ο τρόπος που σας αναφέρουν οι άλλοι και πώς επισημαίνεται η δουλειά σας. Μπορείτε να το αλλάξετε αργότερα, μαζί με το όνομα εμφάνισης, στις Ρυθμίσεις → Εσείς → Προφίλ.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'Δώστε όνομα στον πρώτο σας χώρο εργασίας: ένα έργο, μια ομάδα ή μια πρωτοβουλία. Μπορείτε να προσθέσετε λογότυπο τώρα και να συνδέσετε αποθετήρια αργότερα στις Ρυθμίσεις → Χώρος εργασίας → Αποθετήρια.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Οι πράκτορες εκτελούνται μέσα σε sandbox, οπότε δεν μπορούν να αγγίξουν το υπόλοιπο μηχάνημά σας. Μπορείτε να παραλείψετε αυτό το βήμα τώρα και να το ενεργοποιήσετε αργότερα στις Ρυθμίσεις → Διακομιστής → Sandbox.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Επιλέξτε ένα μοντέλο ομιλίας και εγκαταστήστε το για να υπαγορεύετε μηνύματα στο πεδίο σύνταξης. Το Parakeet TDT v3, το προτεινόμενο μοντέλο, είναι γρήγορο και πολυγλωσσικό, και εκτελείται στον διακομιστή σας. Μπορείτε να παραλείψετε αυτό το βήμα και να το ενεργοποιήσετε αργότερα στις Ρυθμίσεις → Διακομιστής → Μοντέλα φωνής και συσκέψεων.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19613,6 +19760,25 @@ class AppLocalizationsEl extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Κεφαλίδες';
 
   @override
+  String get mcpServerOauthClientTitle => 'Πελάτης OAuth';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Μόνο για διακομιστή που συνδέει μόνο πελάτη καταχωρισμένο εκ των προτέρων σε αυτόν. Αφήστε το κενό και το Control Center καταχωρίζεται μόνο του.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Έχει αποθηκευτεί ένα μυστικό. Εισαγάγετε νέο για αντικατάσταση.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Εισαγάγετε client id χωρίς κενά. Το μυστικό πελάτη απαιτεί client id.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Αυτός ο διακομιστής συνδέει μόνο πελάτες καταχωρισμένους εκ των προτέρων. Επεξεργαστείτε τον διακομιστή και εισαγάγετε ένα OAuth client id.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Οι τιμές αποθηκεύονται ως μυστικά και δεν εμφανίζονται ξανά.';
 
@@ -19978,6 +20144,166 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ο διακομιστής δεν αναγνώρισε αυτή τη ρύθμιση.';
 
   @override
+  String get runsPageTitle => 'Εκτελέσεις';
+
+  @override
+  String get runsPageSubtitle =>
+      'Κάθε εκτέλεση πράκτορα σε αυτόν τον χώρο εργασίας, από την πιο πρόσφατη: σε τι εκτελέστηκε, πώς τελείωσε και τα αρχεία καταγραφής της.';
+
+  @override
+  String get runsFilterSpace => 'Χώρος';
+
+  @override
+  String get runsFilterConversation => 'Συνομιλία';
+
+  @override
+  String get runsFilterRole => 'Ρόλος';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'Θυγατρικές συνομιλίες του $title';
+  }
+
+  @override
+  String get runsFilterModel => 'Μοντέλο';
+
+  @override
+  String get runsFilterStatus => 'Κατάσταση';
+
+  @override
+  String get runsFilterEndReason => 'Πώς τελείωσε';
+
+  @override
+  String get runsFilterAll => 'Όλα';
+
+  @override
+  String get runsFilterClear => 'Καθαρισμός φίλτρων';
+
+  @override
+  String get runsEmpty => 'Δεν ταιριάζει καμία εκτέλεση';
+
+  @override
+  String get runsEmptyDescription =>
+      'Οι εκτελέσεις εμφανίζονται εδώ μόλις ένας πράκτορας αρχίσει να εργάζεται.';
+
+  @override
+  String get runsLoadOlder => 'Φόρτωση παλαιότερων εκτελέσεων';
+
+  @override
+  String get runsAllLoaded => 'Δεν υπάρχουν παλαιότερες εκτελέσεις';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Δεν ήταν δυνατή η φόρτωση παλαιότερων εκτελέσεων: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'Εκτέλεση σε $conversation, $status, ξεκίνησε $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'Σε εκτέλεση';
+
+  @override
+  String get runEndCompleted => 'Ολοκληρώθηκε';
+
+  @override
+  String get runEndError => 'Απέτυχε';
+
+  @override
+  String get runEndStoppedByUser => 'Διακόπηκε από άτομο';
+
+  @override
+  String get runEndBudget => 'Εξαντλήθηκε ο προϋπολογισμός';
+
+  @override
+  String get runEndSilence => 'Σιώπησε';
+
+  @override
+  String get runEndUsageLimit => 'Όριο χρήσης';
+
+  @override
+  String get runEndServerStopped => 'Ο διακομιστής σταμάτησε';
+
+  @override
+  String get runEndArchived => 'Σταμάτησε: η συνομιλία του αρχειοθετήθηκε';
+
+  @override
+  String get runDetailBack => 'Όλες οι εκτελέσεις';
+
+  @override
+  String get runDetailNotFound => 'Αυτή η εκτέλεση δεν είναι διαθέσιμη';
+
+  @override
+  String get runDetailStarted => 'Ξεκίνησε';
+
+  @override
+  String get runDetailEnded => 'Έληξε';
+
+  @override
+  String get runDetailDuration => 'Διάρκεια';
+
+  @override
+  String get runDetailModel => 'Μοντέλο';
+
+  @override
+  String get runDetailEndReason => 'Πώς τελείωσε';
+
+  @override
+  String get runDetailConversation => 'Συνομιλία';
+
+  @override
+  String get runDetailOpenConversation => 'Άνοιγμα συνομιλίας';
+
+  @override
+  String get runDetailError => 'Σφάλμα';
+
+  @override
+  String get runDetailSummary => 'Σύνοψη';
+
+  @override
+  String get runDetailParent => 'Ξεκίνησε από';
+
+  @override
+  String get runDetailChildren => 'Εκτελέσεις που ξεκίνησε';
+
+  @override
+  String get runDetailTranscript => 'Πρακτικό';
+
+  @override
+  String get runDetailRawLog => 'Ακατέργαστο αρχείο καταγραφής';
+
+  @override
+  String get runDetailLogPath => 'Αρχείο καταγραφής';
+
+  @override
+  String get runDetailCopyLogPath => 'Αντιγραφή διαδρομής αρχείου καταγραφής';
+
+  @override
+  String get runDetailNoLog => 'Αυτή η εκτέλεση δεν έγραψε αρχείο καταγραφής';
+
+  @override
+  String get runDetailLogTrimmed =>
+      'Οι παλαιότερες γραμμές περικόπηκαν από τον διακομιστή';
+
+  @override
+  String get runDetailLogFailed =>
+      'Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής';
+
+  @override
+  String get runDetailRecord => 'Εκτέλεση';
+
+  @override
+  String get agentsPanelViewLogs => 'Προβολή αρχείων καταγραφής';
+
+  @override
+  String get observabilityRunsButton => 'Εκτελέσεις';
+
+  @override
+  String get paletteRuns => 'Εκτελέσεις πρακτόρων';
+
+  @override
   String get codeExecutionsTitle => 'Εκτελέσεις κώδικα';
 
   @override
@@ -20016,9 +20342,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'Σενάρια από μία συνομιλία';
 
   @override
-  String get codeExecutionsScopeAgent => 'Σενάρια από έναν πράκτορα';
-
-  @override
   String get codeExecutionsShowAll => 'Εμφάνιση όλων';
 
   @override
@@ -20051,9 +20374,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get codeExecutionFactCalls => 'Κλήσεις εργαλείων';
 
   @override
-  String get codeExecutionFactAgent => 'Πράκτορας';
-
-  @override
   String get codeExecutionFactSurface => 'Εκτελέστηκε μέσω';
 
   @override
@@ -20073,9 +20393,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Σενάρια σε αυτήν την εκτέλεση';
-
-  @override
-  String get codeExecutionAgentScripts => 'Σενάρια αυτού του πράκτορα';
 
   @override
   String get codeExecutionScript => 'Σενάριο';
@@ -20265,24 +20582,36 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wakeOriginWatch => 'Παρακολούθηση';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Απάντηση από $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Απάντηση από τη γονική συνομιλία',
+      'other': 'Απάντηση από $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Απάντηση';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Μήνυμα από $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Μήνυμα από τη γονική συνομιλία',
+      'other': 'Μήνυμα από $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'Μήνυμα';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Ολοκληρωμένη εργασία από $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Ολοκληρωμένη εργασία από τη γονική συνομιλία',
+      'other': 'Ολοκληρωμένη εργασία από $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20311,13 +20640,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wakeKindAttempts => 'Η παράδοση απέτυχε τρεις φορές.';
 
   @override
-  String get wakeKindAgentDeleted => 'Ο πράκτορας δεν υπάρχει πια.';
+  String get wakeKindAgentDeleted => 'Η συνομιλία δεν υπάρχει πια.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Ο πράκτορας έχει αποσυρθεί.';
+  String get wakeKindAgentNotDispatchable => 'Η θυγατρική συνομιλία έκλεισε.';
 
   @override
-  String get wakeKindAgentPaused => 'Ο πράκτορας είναι σε παύση.';
+  String get wakeKindConversationArchived => 'Η συνομιλία έχει αρχειοθετηθεί.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20374,7 +20703,8 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ένας έλεγχος πριν από την παράδοση απέτυχε.';
 
   @override
-  String get wakeKindLimit => 'Αναμονή στο όριο χρήσης του παρόχου.';
+  String get wakeKindLimit =>
+      'Αναμονή να επαναφερθεί το όριο χρήσης του παρόχου.';
 
   @override
   String get wakeKindLimitRunLive =>
@@ -20537,45 +20867,87 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'ένας πράκτορας';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Ξύπνησε ο ελεγκτής για $countString αναμένοντα στοιχεία',
+      'unnamed':
+          'Ξύπνησε ο πράκτορας αυτής της συνομιλίας για $countString αναμένοντα στοιχεία',
+      'other': 'Ξύπνησε ο $agent για $countString αναμένοντα στοιχεία',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Ξύπνησε ο ελεγκτής',
+      'unnamed': 'Ξύπνησε ο πράκτορας αυτής της συνομιλίας',
+      'other': 'Ξύπνησε ο $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ξύπνησε ο $agent για $count αναμένοντα στοιχεία',
-      one: 'Ξύπνησε ο $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Μια αφύπνιση για τον ελεγκτή δεν παραδόθηκε.',
+      'unnamed':
+          'Μια αφύπνιση για τον πράκτορα αυτής της συνομιλίας δεν παραδόθηκε.',
+      'other': 'Μια αφύπνιση για τον $agent δεν παραδόθηκε.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'Μια αφύπνιση για τον $agent δεν παραδόθηκε.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Μια αφύπνιση για τον ελεγκτή χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.',
+      'unnamed':
+          'Μια αφύπνιση για τον πράκτορα αυτής της συνομιλίας χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.',
+      'other':
+          'Μια αφύπνιση για τον $agent χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'Μια αφύπνιση για τον $agent χάθηκε όσο ο διακομιστής ήταν εκτός λειτουργίας.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Ορίστηκε χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας.',
+      'other': 'Ορίστηκε χρονοδιάγραμμα για τον $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'Ορίστηκε χρονοδιάγραμμα για τον $agent.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'Το χρονοδιάγραμμα για τον $agent τελείωσε.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Το χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας τελείωσε.',
+      'other': 'Το χρονοδιάγραμμα για τον $agent τελείωσε.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Άνοιγμα χρονοδιαγράμματος';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return 'Ο $agent άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Ο πράκτορας αυτής της συνομιλίας άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:',
+      'other':
+          'Ο $agent άφησε αυτή τη σημείωση για τον εαυτό του, με τα δικά του λόγια:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20608,8 +20980,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get workFeedLimitParkCancel => 'Ακύρωση';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Κατάσταση που παραδόθηκε στον $agent μετά τη συμπύκνωση';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Κατάσταση που παραδόθηκε στον πράκτορα αυτής της συνομιλίας μετά τη συμπύκνωση',
+      'other': 'Κατάσταση που παραδόθηκε στον $agent μετά τη συμπύκνωση',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20733,18 +21110,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get goalRefusalContractInvalid =>
       'Το συμβόλαιο του στόχου δεν μπορεί να διαβαστεί.';
-
-  @override
-  String get goalRefusalCheckerUnknown =>
-      'Δεν υπάρχει πράκτορας με αυτό το όνομα.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Περισσότεροι από ένας πράκτορες έχουν αυτό το όνομα. Χρησιμοποιήστε το αναγνωριστικό του.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Ο ελεγκτής πρέπει να είναι άλλος πράκτορας από αυτόν που κάνει τη δουλειά.';
 
   @override
   String get goalRefusalCommandInvalid =>
@@ -20936,60 +21301,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get goalHoldDetailInput => 'Αναμονή για απάντηση στη συνομιλία.';
 
   @override
-  String get peerAsksSection => 'Ερωτήσεις';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'Προς $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Ερώτηση';
-
-  @override
-  String get peerAskKindConsult => 'Διαβούλευση';
-
-  @override
-  String get peerAskKindReview => 'Ανασκόπηση';
-
-  @override
-  String get peerAskStatusPending => 'Σε αναμονή';
-
-  @override
-  String get peerAskStatusAnswered => 'Απαντήθηκε';
-
-  @override
-  String get peerAskStatusFailed => 'Απέτυχε';
-
-  @override
-  String get peerAskStatusExpired => 'Έληξε';
-
-  @override
-  String get peerAskStatusCancelled => 'Ακυρώθηκε';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Ρωτήθηκε $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Λήγει $time';
-  }
-
-  @override
-  String get peerAskPromised => 'Υποσχέθηκε απάντηση';
-
-  @override
-  String get peerAskBackground => 'Στο παρασκήνιο';
-
-  @override
-  String get peerAskCancel => 'Ακύρωση ερώτησης';
-
-  @override
-  String get peerAskAlreadySettled => 'Αυτή η ερώτηση έχει ήδη ολοκληρωθεί.';
-
-  @override
   String get slashHintGoal =>
       'Δουλέψτε προς έναν στόχο μέχρι να ολοκληρωθεί. Επιλογές: --check, --checker, --fresh, --unattended';
 
@@ -21105,16 +21416,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get improvementKindPolicy => 'Πολιτική';
 
   @override
-  String get improvementKindAgentNote => 'Σημείωση πράκτορα';
-
-  @override
   String get improvementKindSkillEdit => 'Αλλαγή δεξιότητας';
 
   @override
   String get improvementKindSkillNew => 'Νέα δεξιότητα';
-
-  @override
-  String get improvementScopeAgent => 'Αυτός ο πράκτορας';
 
   @override
   String get improvementScopeRepository => 'Αυτό το αποθετήριο';
@@ -21325,9 +21630,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'Επεξεργασία του τι σημαίνει ολοκλήρωση';
-
-  @override
-  String get goalCheckerTitle => 'Ποιος ελέγχει αυτόν τον στόχο';
 
   @override
   String get goalCheckerLabel => 'Ελεγκτής';
@@ -21578,6 +21880,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'Κρατείται από $time: η συνομιλία διακόπηκε. Ένα μήνυμα εκεί, ή η συνέχιση των κρατημένων αφυπνίσεών της, την αφήνει να εκτελεστεί.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Επόμενα: $times';
   }
@@ -21678,12 +21985,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Επιλέξτε μια συνομιλία';
-
-  @override
-  String get scheduleAgentLabel => 'Πράκτορας';
-
-  @override
-  String get scheduleAgentHint => 'Επιλέξτε ποιος ξυπνά';
 
   @override
   String get scheduleNoteLabel => 'Από τι ξεκινά κάθε εκτέλεση';
@@ -21808,9 +22109,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get scheduleSectionFacts => 'Λεπτομέρειες';
 
   @override
-  String get scheduleFactAgent => 'Ξυπνά';
-
-  @override
   String get scheduleFactConversation => 'Σε';
 
   @override
@@ -21828,6 +22126,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Επόμενη ενεργοποίηση';
+
+  @override
+  String get scheduleFactHeld => 'Κρατείται';
 
   @override
   String get scheduleFactLast => 'Τελευταία ενεργοποίηση';
@@ -21993,8 +22294,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get improvementsBackToList => 'Όλες οι βελτιώσεις';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · προτάθηκε από τον $agent';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -22122,18 +22423,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'Ανά πράκτορα σε μια συνομιλία';
+  String get dispatchLimitPerConversation => 'Ανά συνομιλία';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει ένας πράκτορας σε μια συνομιλία.';
-
-  @override
-  String get dispatchLimitPerAgent => 'Ανά πράκτορα';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει ένας πράκτορας σε όλο τον χώρο εργασίας.';
+      'Ενεργά ή σε παύση χρονοδιαγράμματα που μπορεί να έχει μία συνομιλία.';
 
   @override
   String get dispatchLimitPerWorkspace => 'Στον χώρο εργασίας';
@@ -22188,10 +22482,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Στόχος';
-
-  @override
-  String get goalNodeNeedsAgent =>
-      'Επιλέξτε τον πράκτορα που επιδιώκει τον στόχο.';
 
   @override
   String get goalNodeNeedsObjective => 'Γράψτε τον αντικειμενικό σκοπό.';
@@ -22251,7 +22541,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Αυτή η εκτέλεση είναι σε αναμονή: η ενορχήστρωσή της έφτασε το όριο κόστους.';
+      'Αυτή η εκτέλεση κρατείται: έφτασε το όριο κόστους της.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22267,7 +22557,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Αύξηση ορίου';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Αύξηση του ορίου ενορχήστρωσης';
+  String get pipelineRunRaiseCapTitle =>
+      'Αύξηση του ορίου κόστους της εκτέλεσης';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22325,24 +22616,8 @@ class AppLocalizationsEl extends AppLocalizations {
       'Μια ανασκόπηση αυτής της συνομιλίας περιμένει ήδη να εκτελεστεί.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Αυτός ο πράκτορας δεν ανήκει σε αυτόν τον χώρο εργασίας.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Ήδη περιμένουν πολλές αφυπνίσεις εδώ. Δοκιμάστε ξανά όταν εκτελεστούν μερικές.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Μόνο το πρόσωπο για το οποίο ενεργεί αυτή η εκτέλεση μπορεί να την αλλάξει.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Το νέο όριο πρέπει να είναι μεγαλύτερο από το τρέχον όριο και από όσα έχουν δαπανηθεί, και το πολύ \$1,000.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Κάποιος αύξησε πρώτος το όριο. Ελέγξτε το νέο όριο και δοκιμάστε ξανά.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22361,30 +22636,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get workFeedOpenImprovement => 'Άνοιγμα βελτίωσης';
 
   @override
-  String get peerAskFailNoOutput => 'Τελείωσε χωρίς απάντηση.';
-
-  @override
-  String get peerAskFailRunFailed => 'Η εκτέλεσή του απέτυχε.';
-
-  @override
-  String get peerAskFailStoppedByPerson =>
-      'Ένα άτομο σταμάτησε την εκτέλεσή του.';
-
-  @override
-  String get peerAskFailBudget =>
-      'Η εκτέλεσή του έφτασε τον προϋπολογισμό της.';
-
-  @override
-  String get peerAskFailSilence => 'Η εκτέλεσή του σιώπησε και σταμάτησε.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Η εκτέλεσή του σταμάτησε στο όριο χρήσης του παρόχου.';
-
-  @override
-  String get peerAskFailNotDelivered => 'Η ερώτηση δεν παραδόθηκε ποτέ.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22401,7 +22652,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get wakeKindRuleFolded =>
-      'Την αντικατέστησε ένα μεταγενέστερο γεγονός.';
+      'Την αντικατέστησε ένα μεταγενέστερο γεγονός της ίδιας παρακολούθησης.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22572,8 +22823,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return 'Το χρονοδιάγραμμα για το $agent τέθηκε σε παύση από $person.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          '$person έβαλε σε παύση το χρονοδιάγραμμα για τον πράκτορα αυτής της συνομιλίας.',
+      'other': '$person έβαλε σε παύση το χρονοδιάγραμμα για τον $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22582,10 +22838,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Ο αντικειμενικός σκοπός';
-
-  @override
-  String get planNeedsWrite =>
-      'Η έγκριση ή η αλλαγή αυτού του σχεδίου απαιτεί πρόσβαση εγγραφής σε κάθε αποθετήριο αυτού του χώρου. Ένας διαχειριστής χώρου εργασίας μπορεί να τη χορηγήσει.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22619,11 +22871,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Επιλογή όλων των pull requests';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'Επαναφορά στην έκδοση $version';
-  }
 
   @override
   String get generalSectionWakes => 'Αφυπνίσεις';
@@ -23245,9 +23492,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23550,11 +23794,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Προσθέστε δεύτερο λογαριασμό για να ρυθμίσετε την εναλλαγή.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$count από $total ενεργά';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

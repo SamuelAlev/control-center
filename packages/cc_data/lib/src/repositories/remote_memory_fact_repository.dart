@@ -40,14 +40,6 @@ class RemoteMemoryFactRepository {
     return _facts(data);
   }
 
-  /// Facts authored by [agentId] in the bound workspace.
-  Future<List<MemoryFactDto>> getByAuthor(String agentId) async {
-    final data = await _client.call('memory_fact.getByAuthor', {
-      'agent_id': agentId,
-    });
-    return _facts(data);
-  }
-
   /// FTS5 search for [query] in the bound workspace. (Hybrid vector search is
   /// host-only; the thin client cannot ship a query embedding.)
   Future<List<MemoryFactDto>> search(String query) async {

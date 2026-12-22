@@ -301,8 +301,8 @@ typedef BackgroundLaunch =
 
 /// The live background commands of ONE run.
 ///
-/// Each run gets its own (the tool registry is built per run, nested runs
-/// included), so a subagent's commands die with the subagent's run.
+/// Each run gets its own (the tool registry is built per run), so a run's
+/// commands die with it.
 class BackgroundCommandRegistry {
   /// Creates an empty registry. [store] is where a finished command's full
   /// output is written so its handle outlives the run.

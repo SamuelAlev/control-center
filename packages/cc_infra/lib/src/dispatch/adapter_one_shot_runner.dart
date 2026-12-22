@@ -9,7 +9,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
-import 'package:cc_domain/features/agents/domain/services/content_synthesizer.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
@@ -65,9 +64,9 @@ typedef OneShotLauncher =
 ///
 /// Not a [DispatchSession]: no worktree, sandbox, MCP, or path locks — those
 /// would put provisioning on the chat send path for a tiny naming completion.
-/// Still honours the workspace/agent account pools and writes an [AgentRunLog]
-/// (+ NDJSON transcript under `<agentDir>/runs/`) when wired, so runs are
-/// observable under Agents → Logs without cluttering space/conversation trees.
+/// Still honours the workspace's account pools and writes an [AgentRunLog]
+/// (+ an NDJSON transcript in the workspace's one-shot runs directory) when
+/// wired, so runs are observable without cluttering conversation trees.
 /// - [AdapterTransport.harness]: in-process [LlmProviderPort]; supports
 ///   `maxTokens`, credential rotation, and token accounting.
 /// - [AdapterTransport.claudeCli]: `claude -p --output-format text` with no
@@ -100,7 +99,7 @@ class AdapterOneShotRunner {
     this._resolveHarnessRotation,
     this._onHarnessCredentialExhausted,
     this._runLogRepo,
-    this._agentDir,
+    this._runsDir,
   }) : _creds = credentials,
        _resolveBinary = resolveBinary ?? resolveBinaryPath,
        _launch = launcher ?? _spawnIoProcess,
@@ -114,21 +113,19 @@ class AdapterOneShotRunner {
   final OneShotLauncher _launch;
   final Iterable<Adapter> _adapters;
 
-  /// Resolves the Claude Code account plan for an agent/workspace.
+  /// Resolves the Claude Code account plan of the workspace's pool.
   final Future<ClaudeAccountPlan?> Function({
     String? workspaceId,
     String? conversationId,
-    String? agentId,
     String? accountId,
     String? workingDirectory,
   })?
   _resolveClaudeConfigDir;
 
   /// Orders a harness provider's stored credentials according to the
-  /// agent/workspace account pool.
+  /// workspace's account pool.
   final Future<AccountPoolOrder> Function({
-    String? workspaceId,
-    String? agentId,
+    required String workspaceId,
     required String providerId,
     required List<String> credentialIds,
   })?
@@ -144,8 +141,9 @@ class AdapterOneShotRunner {
   /// Persists [AgentRunLog] rows for completed/failed one-shot runs when wired.
   final AgentRunLogRepository? _runLogRepo;
 
-  /// Resolves the agent directory where NDJSON run transcripts are written.
-  final Future<String> Function(String workspaceId, String agentSlug)? _agentDir;
+  /// Resolves the workspace directory where one-shot NDJSON run transcripts
+  /// are written.
+  final Future<String> Function(String workspaceId)? _runsDir;
 
   /// Runs [prompt] under [systemPrompt] on [adapterId] with [modelId] and
   /// returns the reply text, or null when the adapter cannot run.
@@ -153,8 +151,9 @@ class AdapterOneShotRunner {
   /// [requestedByUserId] is the person whose message or action asked for it
   /// in [workspaceId]; null is nobody, which is never the server owner.
   ///
-  /// [agentId], [agentSlug], and [taskFamily] identify the synthesizing agent
-  /// for per-agent account pool selection and [AgentRunLog] attribution.
+  /// [conversationId] is the conversation the text is for, when there is
+  /// one: the composer's account pick there applies. [taskFamily] names the
+  /// feature in the [AgentRunLog] (`conversation_title`, `side_channel`, …).
   ///
   /// [timeout] is a hard wall-clock ceiling on the whole attempt including
   /// process spawn; the process is killed when it expires. [maxTokens] bounds
@@ -165,8 +164,7 @@ class AdapterOneShotRunner {
     required String? requestedByUserId,
     required String adapterId,
     String? modelId,
-    String? agentId,
-    String? agentSlug,
+    String? conversationId,
     String? taskFamily,
     required String systemPrompt,
     required String prompt,
@@ -180,17 +178,11 @@ class AdapterOneShotRunner {
     }
 
     final runLog =
-        (_runLogRepo != null &&
-            workspaceId != null &&
-            workspaceId.isNotEmpty &&
-            agentId != null &&
-            agentId.isNotEmpty)
+        (_runLogRepo != null && workspaceId != null && workspaceId.isNotEmpty)
         ? _OneShotRunLog(
             repo: _runLogRepo,
-            agentDir: _agentDir,
+            runsDir: _runsDir,
             workspaceId: workspaceId,
-            agentId: agentId,
-            agentSlug: agentSlug ?? kContentSynthesizerSlug,
             adapter: adapter,
             modelId: modelId,
             requestedByUserId: requestedByUserId,
@@ -201,7 +193,6 @@ class AdapterOneShotRunner {
     return switch (adapter.transport) {
       AdapterTransport.harness => _runHarness(
         workspaceId: workspaceId,
-        agentId: agentId,
         modelId: modelId,
         systemPrompt: systemPrompt,
         prompt: prompt,
@@ -211,7 +202,7 @@ class AdapterOneShotRunner {
       ),
       AdapterTransport.claudeCli => _runClaudeCli(
         workspaceId: workspaceId,
-        agentId: agentId,
+        conversationId: conversationId,
         adapter: adapter,
         // A plain completion, not an agent session. Without `--tools ''`
         // Claude Code keeps its built-in tools and its agentic system
@@ -231,7 +222,10 @@ class AdapterOneShotRunner {
           '--no-session-persistence',
           '--system-prompt',
           systemPrompt,
-          if (modelId != null && modelId.isNotEmpty) ...['--model', modelId],
+          if (modelId != null && modelId.isNotEmpty) ...[
+            '--model',
+            cliModelValue(modelId),
+          ],
         ],
         systemPrompt: systemPrompt,
         prompt: prompt,
@@ -253,7 +247,6 @@ class AdapterOneShotRunner {
 
   Future<String?> _runHarness({
     required String? workspaceId,
-    required String? agentId,
     required String? modelId,
     required String systemPrompt,
     required String prompt,
@@ -276,7 +269,7 @@ class AdapterOneShotRunner {
 
     final LlmProviderPort provider;
     final rotate = _resolveHarnessRotation;
-    if (rotate == null) {
+    if (rotate == null || workspaceId == null || workspaceId.isEmpty) {
       // Server-owned credential resolution (UI-saved key/OAuth + refresh). No
       // credential for the provider → nothing to call; skip quietly rather than
       // guessing another provider.
@@ -322,7 +315,6 @@ class AdapterOneShotRunner {
       try {
         final answer = await rotate(
           workspaceId: workspaceId,
-          agentId: agentId,
           providerId: providerId,
           credentialIds: [for (final c in usable) c.credentialId],
         );
@@ -509,7 +501,7 @@ class AdapterOneShotRunner {
 
   Future<String?> _runClaudeCli({
     required String? workspaceId,
-    required String? agentId,
+    required String? conversationId,
     required Adapter adapter,
     required List<String> args,
     required String systemPrompt,
@@ -529,7 +521,10 @@ class AdapterOneShotRunner {
       final resolvePlan = _resolveClaudeConfigDir;
       final plan = resolvePlan == null
           ? null
-          : await resolvePlan(workspaceId: workspaceId, agentId: agentId);
+          : await resolvePlan(
+              workspaceId: workspaceId,
+              conversationId: conversationId,
+            );
 
       if (plan?.refusal case final refusal?) {
         final msg = claudeRefusalDetail(refusal);
@@ -788,10 +783,8 @@ class AdapterOneShotRunner {
 final class _OneShotRunLog {
   _OneShotRunLog({
     required this.repo,
-    required this.agentDir,
+    required this.runsDir,
     required this.workspaceId,
-    required this.agentId,
-    required this.agentSlug,
     required this.adapter,
     required this.modelId,
     required this.requestedByUserId,
@@ -799,10 +792,8 @@ final class _OneShotRunLog {
   });
 
   final AgentRunLogRepository repo;
-  final Future<String> Function(String workspaceId, String agentSlug)? agentDir;
+  final Future<String> Function(String workspaceId)? runsDir;
   final String workspaceId;
-  final String agentId;
-  final String agentSlug;
   final Adapter adapter;
   final String? modelId;
   final String? requestedByUserId;
@@ -824,13 +815,13 @@ final class _OneShotRunLog {
     }
     _started = true;
     try {
-      final resolveDir = agentDir;
+      final resolveDir = runsDir;
       if (resolveDir != null) {
-        final dir = await resolveDir(workspaceId, agentSlug);
+        final dir = await resolveDir(workspaceId);
         final writer = RunLogWriter();
         await writer.open(
           agentDirHostPath: dir,
-          agentId: agentId,
+          label: taskFamily,
           workspaceId: workspaceId,
           cliName: adapter.cliName,
           modelId: modelId,
@@ -850,7 +841,6 @@ final class _OneShotRunLog {
       }
       final row = AgentRunLog(
         id: _runId,
-        agentId: agentId,
         workspaceId: workspaceId,
         startedAt: _startedAt,
         status: RunStatus.running,

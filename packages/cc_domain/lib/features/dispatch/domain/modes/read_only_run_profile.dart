@@ -42,12 +42,13 @@ abstract final class ReadOnlyRunProfile {
     'search_code', 'code_symbol', 'code_callers', 'code_callees',
     'code_impact', 'list_repos', 'stack_status', 'render_media',
     // The conversation, its checklist and its goal.
-    'get_messages', 'get_space_notes', 'todo_read', 'goal_status',
-    'agent_activity', 'list_agent_presence', 'list_agents', 'list_spaces',
+    'get_messages', 'get_space_notes', 'read_space_memory', 'todo_read',
+    'goal_status',
+    'agent_list', 'agent_activity', 'list_spaces',
     'list_space_folders', 'get_space', 'list_runs', 'show_in_app',
     'list_pipelines', 'get_pipeline', 'validate_pipeline',
     'list_pipeline_runs', 'get_pipeline_run', 'list_schedules',
-    'get_org_chart', 'list_wakes', 'list_goals', 'list_approvals',
+    'list_wakes', 'list_goals', 'list_approvals',
     // Tickets and work products.
     'list_tickets', 'get_ticket', 'list_ticket_relations',
     'list_work_products', 'get_work_product',
@@ -58,7 +59,7 @@ abstract final class ReadOnlyRunProfile {
     'list_skills', 'list_skill_updates', 'verify_skills',
     // Environments, machines, runtimes and the server.
     'environment_status', 'environment_logs', 'rig_list',
-    'list_runtime_health', 'list_workspaces',
+    'list_models', 'list_workspaces',
     'preview_trigger',
     // Feeds, read only.
     'list_feeds', 'list_articles', 'get_article',
@@ -71,8 +72,8 @@ abstract final class ReadOnlyRunProfile {
   /// Tools without a denied class that still change something (a row of
   /// this server, a person's attention, another run): refused.
   static const Set<String> stateTools = {
-    // Subagents and workers.
-    'task', 'vibe_spawn', 'vibe_send', 'vibe_wait', 'vibe_kill', 'vibe_list',
+    // Child conversations: starting, messaging, waiting on and stopping them.
+    'spawn_agent', 'agent_send', 'agent_wait', 'agent_stop',
     // The worktree's checkpoints.
     'checkpoint', 'rewind',
     // Network fetches: not needed to judge, and a way out for injected text.
@@ -86,16 +87,16 @@ abstract final class ReadOnlyRunProfile {
     'record_observation', 'consolidate_memory', 'harmonize_memory',
     'publish_artifact', 'revise_artifact',
     'create_document', 'edit_document', 'delete_document',
-    // Messages, peers and team state.
-    'send_message', 'request_peer_review', 'record_team_activity',
-    'agent_heartbeat', 'set_cohort_summary',
+    // Messages and cohort state.
+    'send_message', 'set_cohort_summary',
     // Reviews, plans and verdicts other than the run's own output.
     'add_review_node', 'add_review_diagram', 'confirm_review_node',
     'dismiss_review_node', 'resolve_review_node', 'finalize_review',
     'submit_plan', 'submit_reviewer_verdict', 'exit_plan_mode',
-    // Tickets, work products, playbooks, runtimes and feeds.
-    'add_ticket_collaborator', 'ticket_pr_link', 'create_work_product',
-    'save_work_product_revision', 'create_playbook',
+    // Tickets, work products, runtimes and feeds.
+    'add_ticket_collaborator', 'comment_on_ticket', 'ticket_pr_link',
+    'create_work_product',
+    'save_work_product_revision',
     'set_article_read', 'set_article_saved',
     'refresh_feeds',
     // Branches of the stack.
@@ -110,9 +111,21 @@ abstract final class ReadOnlyRunProfile {
   /// `storedKeys` read what earlier runs stored, `history`, `outputs` and
   /// `loadOutput` read the run's past.
   static const Set<String> scriptGlobalReads = {
-    'text', 'image', 'load', 'storedKeys', 'sleep', 'setTimeout',
-    'clearTimeout', 'limits', 'exit', 'models.embed', 'models.rank',
-    'models.classify', 'history', 'outputs', 'loadOutput',
+    'text',
+    'image',
+    'load',
+    'storedKeys',
+    'sleep',
+    'setTimeout',
+    'clearTimeout',
+    'limits',
+    'exit',
+    'models.embed',
+    'models.rank',
+    'models.classify',
+    'history',
+    'outputs',
+    'loadOutput',
   };
 
   /// The script's own functions that keep something past the script: a

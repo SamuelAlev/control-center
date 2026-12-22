@@ -497,12 +497,6 @@ abstract final class KeybindingRegistry {
       when: 'route =~ /^\\/settings/ && !textInputFocus',
     ),
     Keybinding.key(
-      id: 'settings.agents-new',
-      scope: '/settings/agents',
-      key: LogicalKeyboardKey.keyN,
-      cmd: true,
-    ),
-    Keybinding.key(
       id: 'settings.repos-add',
       scope: '/settings/repositories',
       key: LogicalKeyboardKey.keyN,
@@ -631,7 +625,6 @@ extension KeybindingL10n on Keybinding {
       'settings.next' => 'Next settings page',
       'settings.prev' => 'Previous settings page',
       'settings.search' => l10n.settingsSearchHint,
-      'settings.agents-new' => l10n.keybindingNewAgent,
       'settings.repos-add' => l10n.keybindingAddRepository,
       'settings.adapters-refresh' => l10n.keybindingRefresh,
       'newsfeed.refresh' => l10n.keybindingRefresh,

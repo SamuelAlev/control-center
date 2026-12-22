@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
 
 /// Renders a conversation as a self-contained HTML page.
 ///
@@ -40,7 +41,7 @@ String renderConversationHtml({
     final who = message.isUser
         ? 'You'
         : message.isAgentTurn
-        ? (message.metadata?['agentName'] as String? ?? 'Agent')
+        ? agentMessageLabel(message)
         : 'System';
     final role = message.isUser
         ? 'user'
@@ -128,7 +129,7 @@ String renderConversationMarkdown({
     final who = message.isUser
         ? 'You'
         : message.isAgentTurn
-        ? (message.metadata?['agentName'] as String? ?? 'Agent')
+        ? agentMessageLabel(message)
         : 'System';
     buffer.writeln('## $who — ${message.createdAt.toIso8601String()}');
     if (message.content.trim().isNotEmpty) {

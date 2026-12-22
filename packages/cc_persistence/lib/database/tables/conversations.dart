@@ -1,3 +1,4 @@
+import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:drift/drift.dart';
@@ -14,6 +15,21 @@ import 'package:drift/drift.dart';
   columns: {#anchorMessageId},
 )
 @TableIndex(name: 'idx_conversations_leafMessageId', columns: {#leafMessageId})
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX uq_conversations_child_title ON conversations '
+  '(parent_conversation_id, title_key) '
+  'WHERE parent_conversation_id IS NOT NULL',
+)
+// Full, not partial: it is the self-reference's cover, and the schema rules
+// accept only a full index as a foreign key's.
+@TableIndex.sql(
+  'CREATE INDEX idx_conversations_parent ON conversations '
+  '(parent_conversation_id)',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_conversations_sub_agent_state ON conversations '
+  '(sub_agent_state) WHERE sub_agent_state IS NOT NULL',
+)
 class ConversationsTable extends Table {
   /// Conversation id — its own uuid, never the owning space's.
   TextColumn get id => text()();
@@ -65,6 +81,27 @@ class ConversationsTable extends Table {
   /// a principal is a user (in `global.db`) or an agent.
   TextColumn get createdByPrincipalId => text().nullable()();
 
+  /// The lane its agent runs on; null (with [modelId]) for the workspace
+  /// default. Set together with [modelId].
+  TextColumn get adapterId => text().nullable()();
+
+  /// The model its agent runs, as [adapterId] names it.
+  TextColumn get modelId => text().nullable()();
+
+  /// The model's effort; null for its default.
+  TextColumn get effort => text().nullable()();
+
+  /// System prompt text its runs carry, set only by a pipeline step from its
+  /// Agent nodes; null for none.
+  TextColumn get instructions => text().nullable()();
+
+  /// JSON array of the skill refs its runs are offered; null offers every
+  /// workspace and repository skill.
+  TextColumn get skillsJson =>
+      text().nullable()
+      // ignore: recursive_getters
+      .check(isJsonArray(skillsJson))();
+
   /// The tip of the branch this conversation is currently on.
   ///
   /// Branching writes nothing: it moves this pointer, and the next message
@@ -80,9 +117,53 @@ class ConversationsTable extends Table {
     'REFERENCES conversation_messages(id) ON DELETE SET NULL',
   )();
 
+  /// The conversation whose agent started this one as a child; null for a
+  /// root (a person, a pipeline, a ticket or a bridge started it).
+  /// `CASCADE`: a child goes with its parent.
+  TextColumn get parentConversationId => text().nullable().customConstraint(
+    'NULL REFERENCES conversations(id) ON DELETE CASCADE',
+  )();
+
+  /// How deep in its tree: 0 for a root, 1 for a child, 2 for a grandchild.
+  IntColumn get spawnDepth => integer()
+      // ignore: recursive_getters
+      .check(spawnDepth.isBetweenValues(0, 2))
+      .withDefault(const Constant(0))();
+
+  /// A child's state (`SubAgentState.name`); null on a root.
+  TextColumn get subAgentState =>
+      text().nullable()
+      // ignore: recursive_getters
+      .check(subAgentState.isIn(SpacesStoredValues.subAgentState))();
+
+  /// A child's brief; null on a root.
+  TextColumn get task => text().nullable()();
+
+  /// A child's title as the bus compares titles (`AgentBusLimits.titleKey`:
+  /// blanks collapsed, case-folded beyond ASCII, which SQLite cannot do);
+  /// the sibling index is on it. Written with the title; null on a root.
+  TextColumn get titleKey => text().nullable()();
+
+  /// Whether a child's runs use the read-only run profile; false on a root.
+  BoolColumn get readOnly => boolean().withDefault(const Constant(false))();
+
+  /// A child's: the person the spawning run acted for; null for a bot run
+  /// and on a root. No key: users live in `global.db`.
+  TextColumn get requestedByUserId => text().nullable()();
+
+  /// A child's: the run that spawned it. A value, not a key: the run log
+  /// ages out on its own clock.
+  TextColumn get createdByRunId => text().nullable()();
+
   /// When the conversation was archived; null while it is active. Stamped
   /// and cleared with `status` (`ConversationDao.updateStatus`).
   DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  /// Whether its space's archive archived it (`SpaceTreeArchive`): the
+  /// space's restore reopens exactly these. Set with `status` only on a
+  /// conversation not archived yet, cleared on reopen.
+  BoolColumn get archivedWithSpace =>
+      boolean().withDefault(const Constant(false))();
 
   /// Created at.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -95,4 +176,23 @@ class ConversationsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  // Run settings name a lane and a model or nothing; the effort needs both.
+  // A child has a state, a depth, a brief and a title, and is a plain chat
+  // conversation (no thread anchor); a root has none of the child fields.
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((adapter_id IS NULL) = (model_id IS NULL))',
+    'CHECK (effort IS NULL OR model_id IS NOT NULL)',
+    'CHECK ((parent_conversation_id IS NULL) = (sub_agent_state IS NULL))',
+    'CHECK ((parent_conversation_id IS NULL) = (spawn_depth = 0))',
+    'CHECK ((parent_conversation_id IS NULL) = (title_key IS NULL))',
+    // ignore: no_adjacent_strings_in_list
+    'CHECK (parent_conversation_id IS NULL OR (anchor_message_id IS NULL '
+        "AND mode = 'chat' AND trim(task) <> ''))",
+    // ignore: no_adjacent_strings_in_list
+    'CHECK (parent_conversation_id IS NOT NULL OR '
+        '(task IS NULL AND read_only = 0))',
+    "CHECK (parent_conversation_id IS NULL OR trim(title) <> '')",
+  ];
 }

@@ -9,7 +9,7 @@ extension _DispatchSessionRunLog on DispatchSession {
     // The run log lives in this session's workspace; without one there is no
     // row (the repository refuses a workspace-less run log) to write.
     final ws = workspaceId;
-    if (id == null || repo == null || ws == null || ws.isEmpty) {
+    if (id == null || repo == null || ws.isEmpty) {
       return;
     }
     unawaited(() async {
@@ -47,7 +47,7 @@ extension _DispatchSessionRunLog on DispatchSession {
     // The run log lives in this session's workspace; without one there is no
     // row (the repository refuses a workspace-less run log) to write.
     final ws = workspaceId;
-    if (id == null || repo == null || ws == null || ws.isEmpty) {
+    if (id == null || repo == null || ws.isEmpty) {
       return;
     }
     unawaited(() async {
@@ -69,7 +69,7 @@ extension _DispatchSessionRunLog on DispatchSession {
     // The run log lives in this session's workspace; without one there is no
     // row (the repository refuses a workspace-less run log) to write.
     final ws = workspaceId;
-    if (id == null || repo == null || ws == null || ws.isEmpty) {
+    if (id == null || repo == null || ws.isEmpty) {
       return;
     }
     unawaited(() async {
@@ -123,7 +123,7 @@ extension _DispatchSessionRunLog on DispatchSession {
     // The run log lives in this session's workspace; without one there is no
     // row (the repository refuses a workspace-less run log) to write.
     final ws = workspaceId;
-    if (id == null || repo == null || ws == null || ws.isEmpty) {
+    if (id == null || repo == null || ws.isEmpty) {
       return;
     }
     final snapshot = jsonEncode({
@@ -185,7 +185,7 @@ extension _DispatchSessionRunLog on DispatchSession {
     // row (the repository refuses a workspace-less run log) to stamp — the
     // error event below is still emitted.
     final ws = workspaceId;
-    if (id != null && repo != null && ws != null && ws.isNotEmpty) {
+    if (id != null && repo != null && ws.isNotEmpty) {
       final reason = _endReason ?? RunEndReason.error;
       final resetsAt = _limitResetsAt;
       // What the run spent so far. The built-in harness's accounting writes
@@ -196,8 +196,8 @@ extension _DispatchSessionRunLog on DispatchSession {
       final cost = accounting == null ? _runEnd.usage.total : null;
       final write = () async {
         try {
-          // The harness's cost writes in flight, and its subagents' rollups
-          // into this row, land before the settlement reads the row back.
+          // The harness's cost writes in flight land before the settlement
+          // reads the row back.
           await accounting?.flush();
           final existing = await repo.getById(ws, id);
           if (existing != null && existing.completedAt == null) {

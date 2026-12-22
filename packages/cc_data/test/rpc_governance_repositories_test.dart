@@ -3,7 +3,6 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval_comment.dart';
 import 'package:cc_domain/features/governance/domain/entities/org_goal.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/agent_presence.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
@@ -11,8 +10,8 @@ import 'package:cc_domain/features/governance/domain/value_objects/org_goal_stat
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:test/test.dart';
 
-/// Exercises the governance read surface — [RpcGoalRepository],
-/// [RpcApprovalRepository] and [RpcAgentPresenceReader] — over an in-process
+/// Exercises the governance read surface — [RpcGoalRepository] and
+/// [RpcApprovalRepository] — over an in-process
 /// JSON-RPC host. Each adapter parses the server's wire maps (the `*ToWire`
 /// shapes in the host catalog) straight into the domain types. These tests pin
 /// the op name, the args shape, the entity-from-wire mapping, the notFound
@@ -43,8 +42,6 @@ void main() {
               'parent_goal_id': null,
               'description': 'The mission',
               'status': 'active',
-              'owner_agent_id': 'a-1',
-              'team_id': null,
               'target_ticket_id': null,
               'progress': 40,
               'created_at': '2026-07-01T09:00:00.000',
@@ -62,8 +59,6 @@ void main() {
         expect(g.parentGoalId, isNull);
         expect(g.description, 'The mission');
         expect(g.status, OrgGoalStatus.active);
-        expect(g.ownerAgentId, 'a-1');
-        expect(g.teamId, isNull);
         expect(g.targetTicketId, isNull);
         expect(g.progress, 40);
         expect(g.createdAt, DateTime(2026, 7, 1, 9));
@@ -77,13 +72,18 @@ void main() {
     test('watchByWorkspace tolerates a non-ISO created_at (epoch)', () async {
       host.snapshotFor('goals.watchForWorkspace', {
         'goals': [
-          {'id': 'g-1', 'workspace_id': 'ws-1', 'title': 'X', 'level': 'team'},
+          {
+            'id': 'g-1',
+            'workspace_id': 'ws-1',
+            'title': 'X',
+            'level': 'objective',
+          },
         ],
       });
       final repo = RpcGoalRepository(client);
       final g = (await repo.watchByWorkspace('ws-1').first).first;
       expect(g.createdAt, DateTime.fromMillisecondsSinceEpoch(0));
-      expect(g.level, OrgGoalLevel.team);
+      expect(g.level, OrgGoalLevel.objective);
     });
 
     test('listByWorkspace returns the first snapshot', () async {
@@ -393,46 +393,6 @@ void main() {
     test('addComment throws UnsupportedError', () async {
       final repo = RpcApprovalRepository(client);
       expect(() => repo.addComment(_comment('ws-1')), throwsUnsupportedError);
-    });
-  });
-
-  group('RpcAgentPresenceReader', () {
-    test('presenceForWorkspace maps the presence map', () async {
-      host.callResults['agent_presence.forWorkspace'] = {
-        'presence': {
-          'a-1': {
-            'availability': 'online',
-            'workload': 'working',
-            'running_count': 2,
-            'queued_count': 1,
-            'capacity': 3,
-          },
-          'a-2': {'availability': 'offline', 'workload': 'idle'},
-        },
-      };
-      final reader = RpcAgentPresenceReader(client);
-      final presence = await reader.presenceForWorkspace('ws-1');
-      expect(presence.length, 2);
-      final p1 = presence['a-1']!;
-      expect(p1.availability, AgentAvailability.online);
-      expect(p1.workload, Workload.working);
-      expect(p1.runningCount, 2);
-      expect(p1.queuedCount, 1);
-      expect(p1.capacity, 3);
-      // Missing counts default to 0 and an unknown availability → offline.
-      final p2 = presence['a-2']!;
-      expect(p2.availability, AgentAvailability.offline);
-      expect(p2.workload, Workload.idle);
-      expect(p2.runningCount, 0);
-      expect(p2.capacity, 0);
-      final call = host.lastCall('agent_presence.forWorkspace')!;
-      expect(call.args['workspace_id'], 'ws-1');
-    });
-
-    test('presenceForWorkspace returns empty when the key is absent', () async {
-      host.callResults['agent_presence.forWorkspace'] = const {};
-      final reader = RpcAgentPresenceReader(client);
-      expect(await reader.presenceForWorkspace('ws-1'), isEmpty);
     });
   });
 }

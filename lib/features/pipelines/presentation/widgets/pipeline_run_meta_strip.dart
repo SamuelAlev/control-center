@@ -1,6 +1,5 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
-import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_run_attempts.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_attempts_menu.dart';
@@ -75,9 +74,10 @@ class PipelineRunMetaStrip extends StatelessWidget {
     // PRD 25 §6: active run time, excluding idle stop→restart gaps.
     final duration = viewed?.activeDuration ?? run.activeDurationAt(now);
 
-    // Progress over the action steps (excluding the trigger and any terminal).
+    // Progress over the steps that do work (no trigger, terminal or Agent
+    // node).
     final stepIds = definition.steps
-        .where((s) => s.kind != StepKind.terminal && s.kind != StepKind.trigger)
+        .where((s) => s.kind.doesWork)
         .map((s) => s.id)
         .toSet();
     final latest = <String, PipelineStepRun>{};

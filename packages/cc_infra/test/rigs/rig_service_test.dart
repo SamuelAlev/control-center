@@ -540,7 +540,7 @@ void main() {
               slotId: slotId,
               idleTimeout: idleTimeout ?? const Duration(minutes: 15),
             ),
-      createdBy: const AgentPrincipal('a1'),
+      createdBy: const AgentPrincipal(conversationId: 'c1'),
       conversationId: conversationId,
       createdAt: DateTime.now(),
       lastActivityAt: DateTime.now(),
@@ -588,7 +588,7 @@ void main() {
           workspaceId: 'ws1',
           rigId: 'r1',
           action: const ComputerScreenshot(),
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         );
         expect(result.isError, isTrue);
         expect(result.text, contains('not open in this workspace'));
@@ -744,7 +744,7 @@ void main() {
       await service.takeControl(
         workspaceId: 'ws1',
         rigId: 'r1',
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       final rig = await service.takeControl(
         workspaceId: 'ws1',
@@ -765,7 +765,7 @@ void main() {
         service.takeControl(
           workspaceId: 'ws1',
           rigId: 'r1',
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         ),
         throwsA(isA<StateError>()),
       );
@@ -783,7 +783,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: 'r1',
         action: const ComputerClick(button: RigMouseButton.left),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(blocked.isError, isTrue);
       expect(blocked.text, contains('taken control'));
@@ -796,7 +796,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: 'r1',
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(observed.text, isNot(contains('taken control')));
     });
@@ -1006,7 +1006,7 @@ void main() {
           service.sendAudioInput(
             workspaceId: 'ws1',
             rigId: 'r1',
-            actor: const AgentPrincipal('a1'),
+            actor: const AgentPrincipal(conversationId: 'c1'),
             sessionId: 'capture',
             bytes: start || end ? Uint8List(0) : Uint8List.fromList([6]),
             sampleRate: 16000,
@@ -1078,7 +1078,7 @@ void main() {
       final sent = await service.sendAudioInput(
         workspaceId: 'ws1',
         rigId: 'r1',
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
         sessionId: 'capture-a',
         bytes: Uint8List.fromList([1, 2]),
         sampleRate: 16000,
@@ -1120,7 +1120,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: 'r1',
         data: RigClipboardData.ofText('hello'),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
 
       expect(blocked.isError, isTrue);
@@ -1141,7 +1141,7 @@ void main() {
         request: RigDropRequest(
           files: [RigFilePayload(name: 'a.txt', bytes: Uint8List(4))],
         ),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
 
       expect(blocked.isError, isTrue);
@@ -1162,7 +1162,7 @@ void main() {
       final read = await service.readClipboard(
         workspaceId: 'ws1',
         rigId: 'r1',
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
 
       // Empty because this fixture has no driver — the point is that it got
@@ -1464,7 +1464,7 @@ void main() {
           surface: RigSurface.computer,
           ttl: const Duration(seconds: 1),
         ),
-        createdBy: const AgentPrincipal('a1'),
+        createdBy: const AgentPrincipal(conversationId: 'c1'),
         createdAt: DateTime.now().subtract(const Duration(hours: 5)),
         lastActivityAt: DateTime.now(),
       );
@@ -2063,7 +2063,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: 'r1',
         action: const ComputerType('ghp_tokentokentoken'),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(
         jsonEncode(repository.actionLog.single.args),
@@ -2643,7 +2643,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: instance.rigId,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isTrue);
     });
@@ -2725,7 +2725,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isTrue);
       expect(result.text, contains('no open window'));
@@ -2783,7 +2783,7 @@ void main() {
           workspaceId: 'ws1',
           rigId: rig.id,
           action: action,
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         );
         expect(refused.isError, isTrue, reason: action.verb);
         expect(refused.text, contains('A person has taken control'));
@@ -2806,7 +2806,7 @@ void main() {
           workspaceId: 'ws1',
           rigId: rig.id,
           action: action,
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         );
         expect(result.isError, isFalse, reason: action.verb);
       }
@@ -2835,7 +2835,7 @@ void main() {
         workspaceId: 'ws2',
         rigId: rig.id,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isTrue);
       expect(windows.captures, isEmpty);
@@ -2860,7 +2860,7 @@ void main() {
           workspaceId: 'ws1',
           rigId: first.id,
           action: const WindowList(),
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         );
         expect(result.text, contains('window_id=300'));
       },
@@ -2884,7 +2884,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isFalse);
     });
@@ -2908,7 +2908,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       await Future<void>.delayed(Duration.zero);
       expect(repository.rigs[rig.id]!.display, RigDisplaySize(1024, 768));
@@ -2929,7 +2929,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const WindowList(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isFalse);
     });
@@ -2952,7 +2952,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const WindowList(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isFalse);
     });
@@ -2966,7 +2966,7 @@ void main() {
         workspaceId: 'ws1',
         rigId: rig.id,
         action: const ComputerScreenshot(),
-        actor: const AgentPrincipal('a1'),
+        actor: const AgentPrincipal(conversationId: 'c1'),
       );
       expect(result.isError, isTrue);
     });
@@ -3034,7 +3034,7 @@ void main() {
         await service.open(
           workspaceId: 'ws1',
           spec: RigSpec(surface: RigSurface.computer, conversationId: 'c2'),
-          openedBy: const AgentPrincipal('a1'),
+          openedBy: const AgentPrincipal(conversationId: 'c1'),
           budget: RigBudgetPolicy.refuse,
         );
       } on RigBudgetFullException catch (e) {
@@ -3069,7 +3069,7 @@ void main() {
         seed(id: 'desk');
         seed(id: 'web', surface: RigSurface.browser);
         seed(id: 'theirs', workspaceId: 'ws2', exec: true);
-        const actor = AgentPrincipal('a1');
+        const actor = AgentPrincipal(conversationId: 'c1');
         Future<String?> refusalOf(String rigId, List<String> argv) async =>
             (await service.exec(
               workspaceId: 'ws1',
@@ -3107,7 +3107,9 @@ void main() {
         isFalse,
       );
       expect(
-        RigService.admitsExec(terminal(const AgentPrincipal('a1'))),
+        RigService.admitsExec(
+          terminal(const AgentPrincipal(conversationId: 'c1')),
+        ),
         isFalse,
         reason: 'The write helper alone keeps a model out.',
       );
@@ -3121,14 +3123,14 @@ void main() {
         backend: EnclosureBackend.qemuHvf,
         status: const RigReady(),
         spec: RigSpec(surface: RigSurface.computer, conversationId: 'c1'),
-        createdBy: const AgentPrincipal('a1'),
+        createdBy: const AgentPrincipal(conversationId: 'c1'),
         controller: const UserPrincipal('pat'),
         createdAt: DateTime.now(),
         lastActivityAt: DateTime.now(),
       );
       repository.rigs[held.id] = held;
       service.debugRegister(held);
-      const actor = AgentPrincipal('a1');
+      const actor = AgentPrincipal(conversationId: 'c1');
       final exec = await service.exec(
         workspaceId: 'ws1',
         rigId: 'held',
@@ -3149,7 +3151,7 @@ void main() {
       () async {
         seed(id: 'theirs', workspaceId: 'ws2');
         seed(id: 'desk');
-        const actor = AgentPrincipal('a1');
+        const actor = AgentPrincipal(conversationId: 'c1');
         expect(
           (await service.park(
             workspaceId: 'ws1',
@@ -3190,7 +3192,7 @@ void main() {
         final outcome = await service.resume(
           workspaceId: 'ws1',
           rigId: 'env',
-          actor: const AgentPrincipal('a1'),
+          actor: const AgentPrincipal(conversationId: 'c1'),
         );
         expect(outcome.refusal, contains('environment'));
       },

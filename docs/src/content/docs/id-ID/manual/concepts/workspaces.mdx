@@ -2,7 +2,7 @@
 title: Ruang kerja dan multipemain
 description: Mengapa setiap proyek memiliki basis data terisolasi sendiri, bagaimana manusia dan agen berkolaborasi sebagai pelaku yang setara, dan bagaimana kehadiran berbeda dari data yang tersimpan.
 slug: id-ID/panduan-pengguna/konsep/ruang-kerja
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Sebuah **ruang kerja** adalah batas di sekitar satu proyek atau basis kode (misalnya `api-service` atau `frontend-v2`). Semua yang ada di dalamnya — agen, repositori, space, dokumen, tiket, memori, pipeline, dan anggota — tetap sepenuhnya terpisah dari setiap ruang kerja lainnya.
@@ -17,7 +17,7 @@ Karena isolasi ditegakkan oleh berkas terpisah, bukan oleh filter kueri, setiap 
 
 ## Membuat, mengekspor, dan menghapus ruang kerja
 
-Hanya **pemilik server** yang membuat ruang kerja (admin ruang kerja tidak bisa). Pembuatnya menjadi **pemilik** ruang kerja. Setiap ruang kerja baru dimulai dengan enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline bawaan, dan suite evaluasi awal.
+Hanya **pemilik server** yang membuat ruang kerja (admin ruang kerja tidak bisa). Pembuatnya menjadi **pemilik** ruang kerja. Setiap ruang kerja baru dimulai dengan pipeline bawaan dan suite eval awal; model default-nya diatur di bawah **Pengaturan → Ruang kerja → Model**.
 
 Karena ruang kerja adalah satu berkas basis data, mengekspor dan memindahkannya cukup dengan menyalin berkas (hanya basis data — lihat [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/)). Hanya **pemilik** ruang kerja yang dapat menghapus ruang kerja.
 

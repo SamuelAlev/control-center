@@ -25,12 +25,15 @@ abstract interface class AgentGoalRunRepository {
   /// [listByWorkspace].
   Future<List<AgentGoalRun>> listActive();
 
-  /// Returns the agent's currently active goal in [workspaceId], or null.
+  /// Returns the active goal of [conversationId] in [workspaceId], or null.
   ///
-  /// At most one goal per agent is active (a partial unique index), which
-  /// lets the `complete_goal` tool resolve "my goal" without the agent having
-  /// to carry the id through its prompt.
-  Future<AgentGoalRun?> getActiveForAgent(String workspaceId, String agentId);
+  /// At most one goal per conversation is active (a partial unique index),
+  /// which lets the `complete_goal` tool resolve "my goal" without the run
+  /// having to carry the id through its prompt.
+  Future<AgentGoalRun?> getActiveForConversation(
+    String workspaceId,
+    String conversationId,
+  );
 
   /// The active and paused goals in [workspaceId] that hold something,
   /// narrowed to [hold] when given, oldest first.

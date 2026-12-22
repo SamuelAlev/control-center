@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
@@ -10,7 +9,6 @@ import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/user.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
@@ -18,8 +16,7 @@ import 'package:cc_domain/core/domain/repositories/review_space_repository.dart'
 import 'package:cc_domain/core/domain/repositories/user_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
@@ -28,6 +25,8 @@ import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document_repository.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
@@ -38,10 +37,6 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart
 import 'package:cc_domain/features/meetings/domain/entities/meeting_speaker_label.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/newsfeed/domain/default_feeds.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration_status.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
@@ -51,15 +46,9 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_statu
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
-import 'package:cc_domain/features/plan_studio/domain/value_objects/plan_graph.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_cohort.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart';
-import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
@@ -83,11 +72,13 @@ import 'package:cc_server_core/src/demo/demo_pr_cache.dart';
 import 'package:cc_server_core/src/demo/demo_repo_files.dart';
 import 'package:cc_server_core/src/demo/demo_skills.dart';
 import 'package:cc_server_core/src/demo/demo_space_folder_seed.dart';
+import 'package:cc_server_core/src/demo/demo_sub_agent_seed.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 import 'package:cc_server_core/src/demo/fixtures/demo_fixtures.g.dart';
 import 'package:drift/drift.dart' as drift;
 
-/// Seeds a fresh demo workspace with the fictional Helix world (agents, PRs, tickets, feed).
+/// Seeds a fresh demo workspace with the fictional Helix world (conversations
+/// and their sub-agents, PRs, tickets, feed).
 ///
 /// Idempotent enough for pool refill; never touches non-demo workspaces.
 class DemoSeeder {
@@ -99,7 +90,6 @@ class DemoSeeder {
     required UserRepository userRepository,
     required WorkspaceMembershipRepository membershipRepository,
     required WorkspaceRepository workspaceRepository,
-    required AgentRepository agentRepository,
     required RepoRepository repoRepository,
     required MessagingRepository messagingRepository,
     required TicketRepository ticketRepository,
@@ -112,8 +102,6 @@ class DemoSeeder {
     required ReviewCohortRepository reviewCohortRepository,
     required ReviewSpaceRepository reviewSpaceRepository,
     required ReviewAxisResultRepository reviewAxisResultRepository,
-    required TeamRepository teamRepository,
-    required OrchestrationRepository orchestrationRepository,
     required PlanDocumentRepository planDocumentRepository,
     required IsolatedRepoRepository isolatedRepoRepository,
     this._baseSeed,
@@ -125,7 +113,6 @@ class DemoSeeder {
        _users = userRepository,
        _members = membershipRepository,
        _workspaces = workspaceRepository,
-       _agents = agentRepository,
        _repos = repoRepository,
        _messaging = messagingRepository,
        _tickets = ticketRepository,
@@ -138,8 +125,6 @@ class DemoSeeder {
        _reviewCohorts = reviewCohortRepository,
        _reviewSpaces = reviewSpaceRepository,
        _reviewAxes = reviewAxisResultRepository,
-       _teams = teamRepository,
-       _orchestrations = orchestrationRepository,
        _planDocuments = planDocumentRepository,
        _isolatedRepos = isolatedRepoRepository,
        _log = log ?? _noop,
@@ -153,7 +138,6 @@ class DemoSeeder {
   final UserRepository _users;
   final WorkspaceMembershipRepository _members;
   final WorkspaceRepository _workspaces;
-  final AgentRepository _agents;
   final RepoRepository _repos;
   final MessagingRepository _messaging;
   final TicketRepository _tickets;
@@ -166,12 +150,11 @@ class DemoSeeder {
   final ReviewCohortRepository _reviewCohorts;
   final ReviewSpaceRepository _reviewSpaces;
   final ReviewAxisResultRepository _reviewAxes;
-  final TeamRepository _teams;
-  final OrchestrationRepository _orchestrations;
   final PlanDocumentRepository _planDocuments;
   final IsolatedRepoRepository _isolatedRepos;
 
-  /// The product's own `WorkspaceSeeder` (CEO + specialists + pipelines).
+  /// The product's own `WorkspaceSeeder` (default run settings, skills and
+  /// pipelines).
   /// Run first so the demo's flavour data sits on top of a
   /// workspace that looks like any other.
   final Future<void> Function(String workspaceId)? _baseSeed;
@@ -220,11 +203,10 @@ class DemoSeeder {
     await _prunePipelines(workspaceId);
     await _seedMembers(workspaceId);
     await _seedRepos(workspaceId);
-    final agents = await _seedAgents(workspaceId);
-    await _seedTeam(workspaceId, agents);
-    // Tickets right after their assignees: worktrees, run logs, work products
-    // and the orchestration all keep a key to the ticket they serve.
-    await _seedTickets(workspaceId, agents);
+    const agents = kDemoAgents;
+    // Tickets first: worktrees, run logs and work products all keep a key
+    // to the ticket they serve.
+    await _seedTickets(workspaceId);
     await _seedPullRequests(workspaceId);
     final spaces = await _seedSpaces(workspaceId, agents);
     await _seedIsolatedRepos(workspaceId, spaces);
@@ -234,13 +216,13 @@ class DemoSeeder {
     await _seedFleet(workspaceId);
     await _seedPipelineRuns(workspaceId, spaces);
     await _seedTodos(workspaceId, spaces);
-    await _seedOrchestration(workspaceId, agents, spaces);
-    await _seedMemory(workspaceId, agents);
+    await _seedPlan(workspaceId, spaces);
+    await _seedMemory(workspaceId);
     await _seedMemoryPolicies(workspaceId);
     await _seedCalendar(workspaceId);
     await _seedMeetings(workspaceId);
     await _seedArtifacts(workspaceId, agents);
-    await _seedActivity(workspaceId, agents);
+    await _seedActivity(workspaceId, spaces);
     await _seedNotifications(workspaceId);
     await _seedAiReview(workspaceId, spaces);
     _log('seeded workspace $workspaceId');
@@ -294,89 +276,6 @@ class DemoSeeder {
     }
   }
 
-  /// Three flavour agents on top of whatever the product's own seeder created.
-  Future<List<Agent>> _seedAgents(String workspaceId) async {
-    final specs =
-        <({String id, String name, String title, List<String> skills})>[
-          (
-            id: 'demo-agent-reviewer',
-            name: 'Ravi',
-            title: 'Code reviewer',
-            skills: ['review', 'python', 'testing'],
-          ),
-          (
-            id: 'demo-agent-triage',
-            name: 'Juno',
-            title: 'Triage',
-            skills: ['triage', 'support', 'reproduction'],
-          ),
-          (
-            id: 'demo-agent-builder',
-            name: 'Wren',
-            title: 'Feature work',
-            skills: ['implementation', 'refactoring'],
-          ),
-        ];
-    final agents = <Agent>[];
-    for (final spec in specs) {
-      final agent = Agent(
-        id: spec.id,
-        name: spec.name,
-        title: spec.title,
-        agentMdPath: 'agents/${spec.name.toLowerCase()}/AGENTS.md',
-        workspaceId: workspaceId,
-        skills: AgentSkills(spec.skills),
-        createdAt: _now().subtract(const Duration(days: 90)),
-        adapterId: 'cc-harness',
-      );
-      await _agents.upsert(agent);
-      agents.add(agent);
-    }
-    return agents;
-  }
-
-  /// The in-product agent team review requests address as `helix/ml-eng`.
-  ///
-  /// Teams are agents, not humans: Ravi leads, Juno and Wren sit as members.
-  /// The forge slug on the PR fixtures is independent — this is what Settings
-  /// → Teams and a team-routed dispatch show.
-  Future<void> _seedTeam(String workspaceId, List<Agent> agents) async {
-    final ravi = agents[0];
-    final juno = agents[1];
-    final wren = agents[2];
-    final team = Team(
-      id: '$workspaceId:team-ml-eng',
-      workspaceId: workspaceId,
-      name: kDemoTeamName,
-      description:
-          'Eval harnesses, retrieval, the feature store and fine-tuning. '
-          'Ravi routes; Juno triages; Wren implements.',
-      leaderId: ravi.id,
-      instructions:
-          'Prefer a blocking comment with a concrete alternative over a '
-          'request-changes with no suggestion. Release cuts are Thursdays; '
-          'Maya decides what makes the cut.',
-      createdAt: _now().subtract(const Duration(days: 90)),
-    );
-    await _teams.insertTeam(team);
-    await _teams.addMember(
-      workspaceId,
-      TeamMember(
-        teamId: team.id,
-        agentId: ravi.id,
-        role: TeamMemberRole.leader,
-      ),
-    );
-    await _teams.addMember(
-      workspaceId,
-      TeamMember(teamId: team.id, agentId: juno.id),
-    );
-    await _teams.addMember(
-      workspaceId,
-      TeamMember(teamId: team.id, agentId: wren.id),
-    );
-  }
-
   /// Snapshot trees the conversation Explorer lists, without setting
   /// `space.repoIds` (that would send the provisioner at git/rift).
   Future<void> _seedIsolatedRepos(
@@ -422,7 +321,7 @@ class DemoSeeder {
   /// be waiting on.
   Future<List<({String id, String name})>> _seedSpaces(
     String workspaceId,
-    List<Agent> agents,
+    List<DemoAgent> agents,
   ) async {
     final maya = kDemoCast[0];
     final diego = kDemoCast[1];
@@ -433,11 +332,11 @@ class DemoSeeder {
         <
           ({
             String name,
-            List<String> agentIds,
+            List<DemoAgent> agents,
             List<
               ({
                 DemoPerson? person,
-                String? agentId,
+                DemoAgent? agent,
                 String text,
                 int minutesAgo,
               })
@@ -447,11 +346,11 @@ class DemoSeeder {
         >[
           (
             name: 'eval-review',
-            agentIds: [agents[0].id, agents[1].id],
+            agents: [agents[0], agents[1]],
             messages: [
               (
                 person: maya,
-                agentId: null,
+                agent: null,
                 text:
                     'Ravi, can you take a first pass on #412? Diego wants to land '
                     'it before the release cut.',
@@ -459,7 +358,7 @@ class DemoSeeder {
               ),
               (
                 person: null,
-                agentId: agents[0].id,
+                agent: agents[0],
                 text:
                     'Reading it now. The budget calculator itself is clean, but '
                     'two evals can share one run-group id and the retry path '
@@ -470,7 +369,7 @@ class DemoSeeder {
               ),
               (
                 person: diego,
-                agentId: null,
+                agent: null,
                 text:
                     'Good catch. Key the ledger by run-group id, or a lock '
                     'around the whole budget?',
@@ -478,7 +377,7 @@ class DemoSeeder {
               ),
               (
                 person: null,
-                agentId: agents[0].id,
+                agent: agents[0],
                 text:
                     'The key. A lock serializes every eval on the ledger '
                     'including the ones whose remaining tokens are nowhere near '
@@ -488,7 +387,7 @@ class DemoSeeder {
               ),
               (
                 person: maya,
-                agentId: null,
+                agent: null,
                 text: 'Agreed. Diego, want to fold it into this PR?',
                 minutesAgo: 240,
               ),
@@ -496,11 +395,11 @@ class DemoSeeder {
           ),
           (
             name: 'eval-progress',
-            agentIds: [agents[1].id],
+            agents: [agents[1]],
             messages: [
               (
                 person: tom,
-                agentId: null,
+                agent: null,
                 text:
                     'Two eval suites on HX-118 now. Both say long traces hang '
                     'at 99% while the grader is still running. Can we get a '
@@ -509,7 +408,7 @@ class DemoSeeder {
               ),
               (
                 person: null,
-                agentId: agents[1].id,
+                agent: agents[1],
                 text:
                     'It is not hanging. Progress reaches 100% when the last token '
                     'leaves the model, then `_finalize()` waits on a server-side '
@@ -522,7 +421,7 @@ class DemoSeeder {
               ),
               (
                 person: priya,
-                agentId: null,
+                agent: null,
                 text:
                     'So it is a reporting bug. I will add a distinct '
                     'grading-pending state rather than a percentage — hybrid '
@@ -531,7 +430,7 @@ class DemoSeeder {
               ),
               (
                 person: tom,
-                agentId: null,
+                agent: null,
                 text:
                     'Perfect. I will tell both suites their traces completed.',
                 minutesAgo: 1380,
@@ -540,11 +439,11 @@ class DemoSeeder {
           ),
           (
             name: 'eval-reports',
-            agentIds: [agents[2].id],
+            agents: [agents[2]],
             messages: [
               (
                 person: tom,
-                agentId: null,
+                agent: null,
                 text:
                     'Scheduled eval-score exports is next up — the research team '
                     'wants the week\'s runs in their inbox. A weekly digest too, '
@@ -553,7 +452,7 @@ class DemoSeeder {
               ),
               (
                 person: null,
-                agentId: agents[2].id,
+                agent: agents[2],
                 text:
                     'Storage and execution are mostly wiring — `CsvExporter` and '
                     '`EvalExportJob` already exist, and the cron parser from the '
@@ -565,7 +464,7 @@ class DemoSeeder {
               ),
               (
                 person: null,
-                agentId: agents[2].id,
+                agent: agents[2],
                 text:
                     'I would push back on the digest. It sounds small, but one '
                     'spanning several eval suites needs its own composition step '
@@ -574,7 +473,7 @@ class DemoSeeder {
               ),
               (
                 person: tom,
-                agentId: null,
+                agent: null,
                 text: 'Fine by me. Ship the simple one.',
                 minutesAgo: 2700,
               ),
@@ -582,11 +481,11 @@ class DemoSeeder {
           ),
           (
             name: 'general',
-            agentIds: const [],
+            agents: const [],
             messages: [
               (
                 person: maya,
-                agentId: null,
+                agent: null,
                 text:
                     'Release cut is Thursday. #412 and retriever #88 are the two '
                     'I want in. #409 stays draft.',
@@ -594,7 +493,7 @@ class DemoSeeder {
               ),
               (
                 person: priya,
-                agentId: null,
+                agent: null,
                 text:
                     '#81 has a failing test — the reranker timeout Diego flagged.',
                 minutesAgo: 72,
@@ -609,7 +508,6 @@ class DemoSeeder {
       final space = await _messaging.createSpace(
         workspaceId,
         seed.name,
-        seed.agentIds,
         // Explicitly NO repos: this is what sets `no_repos` and keeps
         // provisioning (and therefore git) entirely out of the picture.
         repoIds: const [],
@@ -623,34 +521,55 @@ class DemoSeeder {
           .updateSpaceProvisioningStatus(space.id, 'ready');
 
       for (final person in kDemoCast) {
-        await _messaging.addParticipant(
-          workspaceId,
-          space.id,
-          person.id,
-          participantType: PrincipalType.user,
-        );
+        await _messaging.addParticipant(workspaceId, space.id, person.id);
       }
+
+      // A space is a container for several conversations, not a single chat.
+      // Keep the standing conversation first (the PR and todo surfaces use
+      // it); it runs on the demo's run settings.
+      final standing = await conversations.ensure(
+        workspaceId: workspaceId,
+        spaceId: space.id,
+      );
+      await conversations.setRunSettings(
+        workspaceId: workspaceId,
+        conversationId: standing.id,
+        runSettings: kDemoRunSettings,
+      );
 
       String? firstMessageId;
       for (final message in seed.messages) {
         final messageId = await _messaging.sendMessage(
           workspaceId: workspaceId,
           spaceId: space.id,
+          conversationId: standing.id,
           content: message.text,
-          // A user message needs a REAL user id — the `'user'` sentinel was
-          // removed, and messaging throws without one.
-          senderId: message.agentId ?? message.person!.id,
-          senderType: message.agentId != null ? 'agent' : 'user',
+          // A user message needs a REAL user id; an agent's is its
+          // conversation's.
+          senderId: message.agent != null ? standing.id : message.person!.id,
+          senderType: message.agent != null ? 'agent' : 'user',
         );
         firstMessageId ??= messageId;
       }
-
-      // A space is a container for several conversations, not a single chat.
-      // Keep the standing conversation first (the PR and todo surfaces use it)
-      final standing = await conversations.ensure(
-        workspaceId: workspaceId,
-        spaceId: space.id,
+      // The sub-agents its agent spawned are its children, finished with
+      // their task.
+      await seedDemoChildren(
+        _dbs,
+        workspaceId,
+        parent: standing,
+        agents: seed.agents,
+        requestedByUserId: seed.messages
+            .where((m) => m.person != null)
+            .firstOrNull
+            ?.person
+            ?.id,
+        at: _now().subtract(
+          Duration(
+            minutes: seed.messages.isEmpty ? 0 : seed.messages.first.minutesAgo,
+          ),
+        ),
       );
+
       final standingTitle = switch (seed.name) {
         'eval-review' => 'PR #412 · Budget review',
         'eval-progress' => 'HX-118 · Grader progress',
@@ -668,6 +587,9 @@ class DemoSeeder {
           spaceId: space.id,
           title: 'Release gate · Shared run groups',
           mode: Mode.chat,
+          runSettings: kDemoRunSettings,
+          instructions: null,
+          skills: null,
           createdByPrincipalId: maya.id,
         );
         await _messaging.sendMessage(
@@ -684,12 +606,20 @@ class DemoSeeder {
           workspaceId: workspaceId,
           spaceId: space.id,
           conversationId: followUp.id,
-          senderId: agents[0].id,
+          senderId: followUp.id,
           senderType: 'agent',
           content:
               'Parallel retries are covered. I checked the ledger '
               'against two simultaneous grader runs; #412 still needs '
               'Diego’s test for the cancellation path.',
+        );
+        await seedDemoChildren(
+          _dbs,
+          workspaceId,
+          parent: followUp,
+          agents: [agents[0]],
+          requestedByUserId: maya.id,
+          at: _now().subtract(const Duration(hours: 3)),
         );
         if (firstMessageId != null) {
           final thread = await conversations.create(
@@ -697,6 +627,9 @@ class DemoSeeder {
             spaceId: space.id,
             title: 'Diego’s release timing',
             mode: Mode.chat,
+            runSettings: kDemoRunSettings,
+            instructions: null,
+            skills: null,
             anchorMessageId: firstMessageId,
             createdByPrincipalId: diego.id,
           );
@@ -716,6 +649,9 @@ class DemoSeeder {
           spaceId: space.id,
           title: 'HX-124 · Shared run-group walkthrough',
           mode: Mode.chat,
+          runSettings: kDemoRunSettings,
+          instructions: null,
+          skills: null,
           createdByPrincipalId: maya.id,
         );
         await _messaging.sendMessage(
@@ -725,9 +661,17 @@ class DemoSeeder {
           senderId: maya.id,
           senderType: 'user',
           content:
-              'Ravi, coordinate the HX-124 shared run-group budget fix '
-              'with Juno. For a live fictional replay, send '
-              '“@Ravi shared run-group walkthrough” in this conversation.',
+              'Coordinate the HX-124 shared run-group budget fix: Ravi '
+              'reviews, Juno checks the snapshot. For a live fictional '
+              'replay, send “shared run-group walkthrough” in this '
+              'conversation.',
+        );
+        await seedDemoWalkthroughBus(
+          _dbs,
+          workspaceId,
+          conversation: walkthrough,
+          requestedByUserId: maya.id,
+          at: _now().subtract(const Duration(minutes: 50)),
         );
       } else if (seed.name == 'eval-progress') {
         final followUp = await conversations.create(
@@ -735,6 +679,9 @@ class DemoSeeder {
           spaceId: space.id,
           title: 'Retriever #88 · Hybrid recall',
           mode: Mode.chat,
+          runSettings: kDemoRunSettings,
+          instructions: null,
+          skills: null,
           createdByPrincipalId: priya.id,
         );
         await _messaging.sendMessage(
@@ -751,11 +698,19 @@ class DemoSeeder {
           workspaceId: workspaceId,
           spaceId: space.id,
           conversationId: followUp.id,
-          senderId: agents[1].id,
+          senderId: followUp.id,
           senderType: 'agent',
           content:
               'The 95th-percentile set is back above baseline. Two '
               'timeout cases remain; I linked their traces in the PR.',
+        );
+        await seedDemoChildren(
+          _dbs,
+          workspaceId,
+          parent: followUp,
+          agents: [agents[1]],
+          requestedByUserId: priya.id,
+          at: _now().subtract(const Duration(hours: 20)),
         );
       }
       created.add((id: space.id, name: seed.name));
@@ -791,10 +746,10 @@ class DemoSeeder {
   }
 
   /// A year of finished runs plus one live triage, so usage, insights, the
-  /// benchmark and the live roster have history instead of a zero state.
+  /// benchmark and the active runs have history instead of a zero state.
   Future<void> _seedRuns(
     String workspaceId,
-    List<Agent> agents,
+    List<DemoAgent> agents,
     List<({String id, String name})> spaces,
   ) async {
     if (agents.isEmpty) {
@@ -803,11 +758,9 @@ class DemoSeeder {
     final specs = buildDemoObservabilityRuns(_now());
     for (var i = 0; i < specs.length; i++) {
       final spec = specs[i];
-      final agent = agents[spec.agentIndex % agents.length];
       await _runLogs.upsert(
         AgentRunLog(
           id: spec.id,
-          agentId: agent.id,
           workspaceId: workspaceId,
           spaceId: spaces.isEmpty ? null : spaces[i % spaces.length].id,
           startedAt: spec.startedAt,
@@ -836,6 +789,8 @@ class DemoSeeder {
     final releaseGate = conversations
         .where((c) => c.title == 'Release gate · Shared run groups')
         .single;
+    // Ravi, the release gate's child, is the run that asks.
+    final ravi = demoChildId(releaseGate.id, agents[0]);
     final approvalRunId = '$workspaceId:demo-run-push-approval';
     final requestedAt = _now().subtract(const Duration(minutes: 17));
     const approvalText =
@@ -868,8 +823,8 @@ class DemoSeeder {
     await _messaging.sendMessage(
       workspaceId: workspaceId,
       spaceId: reviewSpace.id,
-      conversationId: releaseGate.id,
-      senderId: agents[0].id,
+      conversationId: ravi,
+      senderId: ravi,
       senderType: 'agent',
       messageType: 'agent_turn',
       id: approvalRunId,
@@ -887,10 +842,10 @@ class DemoSeeder {
     await _runLogs.upsert(
       AgentRunLog(
         id: approvalRunId,
-        agentId: agents[0].id,
+        role: AgentRunRole.sub,
         workspaceId: workspaceId,
         spaceId: reviewSpace.id,
-        conversationId: releaseGate.id,
+        conversationId: ravi,
         ticketId: '$workspaceId:HX-124',
         startedAt: requestedAt,
         status: RunStatus.running,
@@ -1124,7 +1079,11 @@ class DemoSeeder {
   }
 
   /// A project and its tickets, including the one the triage script resolves.
-  Future<void> _seedTickets(String workspaceId, List<Agent> agents) async {
+  Future<void> _seedTickets(String workspaceId) async {
+    // Who owns each ticket: Maya leads, Priya triages, Diego builds.
+    final lead = kDemoCast[0].id;
+    final triage = kDemoCast[2].id;
+    final builder = kDemoCast[1].id;
     final now = _now();
     await _projects.insert(
       Project(
@@ -1145,7 +1104,7 @@ class DemoSeeder {
             String body,
             TicketStatus status,
             TicketPriority priority,
-            String? agentId,
+            String? assignee,
             int daysAgo,
           })
         >[
@@ -1162,7 +1121,7 @@ class DemoSeeder {
                 '"grading pending" state rather than a percentage.',
             status: TicketStatus.inProgress,
             priority: TicketPriority.high,
-            agentId: agents[1].id,
+            assignee: triage,
             daysAgo: 6,
           ),
           (
@@ -1171,7 +1130,7 @@ class DemoSeeder {
             body: 'Same root cause as HX-118. Linked and closed.',
             status: TicketStatus.cancelled,
             priority: TicketPriority.low,
-            agentId: null,
+            assignee: null,
             daysAgo: 5,
           ),
           (
@@ -1183,7 +1142,7 @@ class DemoSeeder {
                 'the run card with a remaining-tokens chip.',
             status: TicketStatus.inReview,
             priority: TicketPriority.high,
-            agentId: agents[0].id,
+            assignee: lead,
             daysAgo: 4,
           ),
           (
@@ -1195,7 +1154,7 @@ class DemoSeeder {
                 'state — a silent email failure is worse than no feature.',
             status: TicketStatus.open,
             priority: TicketPriority.medium,
-            agentId: agents[2].id,
+            assignee: builder,
             daysAgo: 3,
           ),
           (
@@ -1207,7 +1166,7 @@ class DemoSeeder {
                 'window.',
             status: TicketStatus.done,
             priority: TicketPriority.low,
-            agentId: agents[2].id,
+            assignee: builder,
             daysAgo: 2,
           ),
           (
@@ -1217,7 +1176,7 @@ class DemoSeeder {
                 'Deliberately split out of HX-129. Needs its own composition step.',
             status: TicketStatus.backlog,
             priority: TicketPriority.none,
-            agentId: null,
+            assignee: null,
             daysAgo: 1,
           ),
           (
@@ -1228,7 +1187,7 @@ class DemoSeeder {
                 'HX-118 pending state can explain slow completions.',
             status: TicketStatus.inProgress,
             priority: TicketPriority.medium,
-            agentId: agents[1].id,
+            assignee: triage,
             daysAgo: 8,
           ),
           (
@@ -1239,7 +1198,7 @@ class DemoSeeder {
                 'the hybrid pass should not hide the two timeout cases.',
             status: TicketStatus.inReview,
             priority: TicketPriority.high,
-            agentId: agents[1].id,
+            assignee: triage,
             daysAgo: 7,
           ),
           (
@@ -1250,7 +1209,7 @@ class DemoSeeder {
                 'flagging a change in model-family token spend.',
             status: TicketStatus.open,
             priority: TicketPriority.medium,
-            agentId: agents[0].id,
+            assignee: lead,
             daysAgo: 6,
           ),
           (
@@ -1261,7 +1220,7 @@ class DemoSeeder {
                 'silently dropping an email to the research team.',
             status: TicketStatus.backlog,
             priority: TicketPriority.high,
-            agentId: agents[2].id,
+            assignee: builder,
             daysAgo: 5,
           ),
           (
@@ -1272,7 +1231,7 @@ class DemoSeeder {
                 'HX-124 warnings can be checked after a sweep.',
             status: TicketStatus.open,
             priority: TicketPriority.medium,
-            agentId: null,
+            assignee: null,
             daysAgo: 4,
           ),
           (
@@ -1283,7 +1242,7 @@ class DemoSeeder {
                 'grader result, not one row per attempt.',
             status: TicketStatus.inProgress,
             priority: TicketPriority.high,
-            agentId: agents[2].id,
+            assignee: builder,
             daysAgo: 4,
           ),
           (
@@ -1294,7 +1253,7 @@ class DemoSeeder {
                 'failed model generation in HX-118 reports.',
             status: TicketStatus.inReview,
             priority: TicketPriority.medium,
-            agentId: agents[1].id,
+            assignee: triage,
             daysAgo: 3,
           ),
           (
@@ -1305,7 +1264,7 @@ class DemoSeeder {
                 'sweeps when computing HX-124 warnings.',
             status: TicketStatus.done,
             priority: TicketPriority.medium,
-            agentId: agents[0].id,
+            assignee: lead,
             daysAgo: 3,
           ),
           (
@@ -1316,7 +1275,7 @@ class DemoSeeder {
                 'beside its delivery timestamp.',
             status: TicketStatus.backlog,
             priority: TicketPriority.low,
-            agentId: null,
+            assignee: null,
             daysAgo: 2,
           ),
           (
@@ -1327,7 +1286,7 @@ class DemoSeeder {
                 'fixture revisions from the weekly comparison set.',
             status: TicketStatus.done,
             priority: TicketPriority.low,
-            agentId: agents[2].id,
+            assignee: builder,
             daysAgo: 1,
           ),
         ];
@@ -1351,7 +1310,7 @@ class DemoSeeder {
           status: ticket.status,
           priority: ticket.priority,
           projectId: 'demo-project-helix',
-          assignedAgentId: ticket.agentId,
+          assignedUserId: ticket.assignee,
           createdAt: createdAt,
           updatedAt: now.subtract(const Duration(hours: 2)),
           completedAt: ticket.status == TicketStatus.done
@@ -1362,42 +1321,17 @@ class DemoSeeder {
     }
   }
 
-  /// Wren's HX-129 plan: four work nodes in Plan Studio and an executing
-  /// orchestration on `eval-reports`. Status is `executing` rather than
-  /// `approved` so the cross-workspace materialization resume query does not
-  /// pick it up — there is no pipeline to resume.
-  Future<void> _seedOrchestration(
+  /// Wren's HX-129 plan on `eval-reports`: four steps, approved in the
+  /// space's standing conversation, whose agent carries it out.
+  Future<void> _seedPlan(
     String workspaceId,
-    List<Agent> agents,
     List<({String id, String name})> spaces,
   ) async {
-    final wren = agents[2];
-    final ravi = agents[0];
     final space = spaces.where((s) => s.name == kDemoPlanSpaceName).firstOrNull;
     if (space == null) {
       return;
     }
-    final proposal = _hx129Proposal(builderId: wren.id, reviewerId: ravi.id);
     final createdAt = _now().subtract(const Duration(hours: 48));
-    await _orchestrations.insert(
-      Orchestration(
-        id: '$workspaceId:orch-hx129',
-        workspaceId: workspaceId,
-        proposal: proposal,
-        createdAt: createdAt,
-        updatedAt: _now().subtract(const Duration(hours: 2)),
-        parentTicketId: '$workspaceId:HX-129',
-        spaceId: space.id,
-        orchestratorAgentId: wren.id,
-        status: OrchestrationStatus.executing,
-        revision: 1,
-        approvedRevision: 1,
-        teamId: '$workspaceId:team-ml-eng',
-        projectId: 'demo-project-helix',
-        estimatedCostMicros: 420000,
-        maxCostMicros: 2000000,
-      ),
-    );
     // A plan belongs to a conversation, never to the space itself: the
     // space's standing conversation holds it.
     final standing = await DaoConversationRepository(
@@ -1408,13 +1342,8 @@ class DemoSeeder {
         id: '$workspaceId:plan-hx129',
         workspaceId: workspaceId,
         conversationId: standing.id,
-        agentId: wren.id,
-        goal: proposal.goal,
-        graph: PlanGraph(
-          nodes: [
-            for (final t in proposal.subTickets) PlanNode.fromSubTicket(t),
-          ],
-        ),
+        goal: _hx129Goal,
+        graph: const PlanGraph(nodes: _hx129Steps),
         clarifications: const [
           PlanClarification(
             question:
@@ -1434,7 +1363,7 @@ class DemoSeeder {
   ///
   /// No embeddings: the demo runs FTS-only, which is the documented degrade
   /// while the on-device model is absent.
-  Future<void> _seedMemory(String workspaceId, List<Agent> agents) async {
+  Future<void> _seedMemory(String workspaceId) async {
     final facts = <({String domain, String topic, String content})>[
       (
         domain: 'codebase',
@@ -1501,7 +1430,6 @@ class DemoSeeder {
           content: fact.content,
           createdAt: drift.Value(createdAt),
           updatedAt: drift.Value(createdAt),
-          authoredByAgentId: drift.Value(agents[i % agents.length].id),
         ),
       );
     }
@@ -1513,14 +1441,13 @@ class DemoSeeder {
   /// agent learned, policies are what it is allowed to do with them. Seeding
   /// only facts left that half as an empty state.
   Future<void> _seedMemoryPolicies(String workspaceId) async {
-    final policies = <({String domain, String rule, AgentRole? role})>[
+    final policies = <({String domain, String rule})>[
       (
         domain: 'product',
         rule:
             'Prompt text, user utterances and dataset rows never enter a '
             'memory fact. Describe the eval suite and the model family, not '
             'the example.',
-        role: null,
       ),
       (
         domain: 'codebase',
@@ -1528,14 +1455,12 @@ class DemoSeeder {
             'A performance claim needs the measurement that produced it — the '
             'corpus, the before and the after. An unmeasured claim is an '
             'opinion and should be recorded as one.',
-        role: null,
       ),
       (
         domain: 'team',
         rule:
             'Facts about how a person prefers to work are recorded only when '
             'they said so themselves, never inferred from behaviour.',
-        role: null,
       ),
       (
         domain: 'product',
@@ -1543,7 +1468,6 @@ class DemoSeeder {
             'A token-budget commitment is only durable once the run-group id '
             'is in the ledger key; anything earlier is recorded as a '
             'proposal.',
-        role: AgentRole.ceo,
       ),
     ];
     final repo = DaoMemoryPolicyRepository(_dbs);
@@ -1556,7 +1480,6 @@ class DemoSeeder {
           workspaceId: workspaceId,
           domain: policy.domain,
           rule: policy.rule,
-          requiredRole: policy.role,
           createdAt: at,
           updatedAt: at,
         ),
@@ -2055,7 +1978,10 @@ class DemoSeeder {
   /// Work products (the artifacts surface): versioned documents an agent
   /// produced against a ticket, with one human revision on top so the
   /// revision history renders.
-  Future<void> _seedArtifacts(String workspaceId, List<Agent> agents) async {
+  Future<void> _seedArtifacts(
+    String workspaceId,
+    List<DemoAgent> agents,
+  ) async {
     final now = _now();
     final artifacts =
         <
@@ -2064,7 +1990,7 @@ class DemoSeeder {
             String title,
             WorkProductType type,
             String ticketId,
-            String agentId,
+            String author,
             String content,
             String humanEdit,
             int hoursAgo,
@@ -2075,7 +2001,7 @@ class DemoSeeder {
             title: 'Eval-bench checklist — nightly suite',
             type: WorkProductType.document,
             ticketId: '$workspaceId:HX-124',
-            agentId: agents[2].id,
+            author: agents[2].name,
             content:
                 '# Eval-bench checklist — nightly suite\n\n'
                 '## Caps\n\n'
@@ -2113,7 +2039,7 @@ class DemoSeeder {
             title: 'Retrieval ablation — identifier queries',
             type: WorkProductType.report,
             ticketId: '$workspaceId:HX-129',
-            agentId: agents[0].id,
+            author: agents[0].name,
             content:
                 '# Retrieval ablation — identifier queries\n\n'
                 'Five identifier queries against the 40k-chunk corpus:\n\n'
@@ -2144,7 +2070,6 @@ class DemoSeeder {
         title: artifact.title,
         artifactType: artifact.type,
         ticketId: artifact.ticketId,
-        agentId: artifact.agentId,
         createdAt: createdAt,
         updatedAt: now.subtract(const Duration(hours: 6)),
       );
@@ -2157,7 +2082,7 @@ class DemoSeeder {
           revisionNumber: 1,
           content: artifact.content,
           authorType: 'agent',
-          authorId: artifact.agentId,
+          authorId: artifact.author,
           summary: 'Initial draft',
           createdAt: createdAt,
         ),
@@ -2185,8 +2110,20 @@ class DemoSeeder {
   }
 
   /// An audit trail across the last two weeks.
-  Future<void> _seedActivity(String workspaceId, List<Agent> agents) async {
+  Future<void> _seedActivity(
+    String workspaceId,
+    List<({String id, String name})> spaces,
+  ) async {
     final dao = _dbs.of(workspaceId).activityLogDao;
+    // The agent entries are the agent's of the first space's standing
+    // conversation, named by its principal id.
+    final actor = spaces.isEmpty
+        ? null
+        : AgentPrincipal(
+            conversationId: (await DaoConversationRepository(
+              _dbs,
+            ).ensure(workspaceId: workspaceId, spaceId: spaces.first.id)).id,
+          ).id;
     final entries =
         <({String action, String entityType, String entityId, int hoursAgo})>[
           (
@@ -2239,8 +2176,7 @@ class DemoSeeder {
           id: 'demo-activity-$i',
           workspaceId: workspaceId,
           actorType: 'agent',
-          // `actorId` FKs `agents.id`, so it must name a row that exists.
-          actorId: drift.Value(agents[i % agents.length].id),
+          actorId: drift.Value(actor),
           action: entry.action,
           entityType: entry.entityType,
           entityId: drift.Value(entry.entityId),
@@ -2313,7 +2249,6 @@ class DemoSeeder {
             method: 'agent.run_completed',
             params: {
               'title': 'Ravi finished reviewing #412',
-              'agent_id': 'demo-agent-reviewer',
               'run_id': 'demo-run-0',
             },
             hoursAgo: 6,
@@ -2513,7 +2448,6 @@ class DemoSeeder {
         ConfirmationRequest(
           spaceId: idsByName[kDemoAgentSpaceName]!,
           workspaceId: workspaceId,
-          agentId: 'demo-agent-reviewer',
           title:
               'Ravi would like to push to feature/eval-budget-ledger. '
               'Do you accept?',
@@ -2538,19 +2472,16 @@ class DemoSeeder {
               if (run == null || run.status != RunStatus.running) {
                 return;
               }
-              final conversations = await DaoConversationRepository(_dbs)
-                  .listForSpace(
-                    workspaceId: workspaceId,
-                    spaceId: idsByName[kDemoAgentSpaceName]!,
-                  );
-              final releaseGate = conversations
-                  .where((c) => c.title == 'Release gate · Shared run groups')
-                  .single;
+              // Ravi's child conversation, where the run asked.
+              final conversationId = run.conversationId;
+              if (conversationId == null) {
+                return;
+              }
               await _messaging.sendMessage(
                 workspaceId: workspaceId,
                 spaceId: idsByName[kDemoAgentSpaceName]!,
-                conversationId: releaseGate.id,
-                senderId: 'demo-agent-reviewer',
+                conversationId: conversationId,
+                senderId: conversationId,
                 senderType: 'agent',
                 content: approved
                     ? 'Approval recorded for #412. This was a demo decision: '
@@ -2773,89 +2704,54 @@ class DemoSeeder {
   static String _fileBody(String repoName, String path) =>
       kDemoSnapshotFiles[repoName]?[path] ?? '# $path\n';
 
-  /// The four-node HX-129 plan Wren authored in `eval-reports`.
-  static OrchestrationProposal _hx129Proposal({
-    required String builderId,
-    required String reviewerId,
-  }) => OrchestrationProposal(
-    goal:
-        'Save a schedule against the week\'s eval runs and deliver it to '
-        'research, with a visible failure state when delivery does not land.',
-    roles: [
-      ProposedRole(
-        roleKey: 'builder',
-        title: 'Feature work',
-        existingAgentId: builderId,
-      ),
-      ProposedRole(
-        roleKey: 'reviewer',
-        title: 'Code reviewer',
-        existingAgentId: reviewerId,
-      ),
-    ],
-    subTickets: const [
-      ProposedSubTicket(
-        key: 'persist-schedule',
-        title: 'Persist an export schedule against a run group',
-        roleKey: 'builder',
-        description:
-            'Store the schedule next to the run group so a later export '
-            'job can load it without re-asking research for the window.',
-        priority: 'high',
-      ),
-      ProposedSubTicket(
-        key: 'csv-export',
-        title: 'Wire CsvExporter through EvalExportJob',
-        roleKey: 'builder',
-        description:
-            'CsvExporter and EvalExportJob already exist. Connect them so a '
-            'scheduled run writes the week\'s scores to a file the delivery '
-            'step can pick up.',
-        priority: 'high',
-      ),
-      ProposedSubTicket(
-        key: 'delivery-log',
-        title: 'Deliver to research with a visible failure log',
-        roleKey: 'builder',
-        description:
-            'An email that silently fails is worse than no feature. Log each '
-            'attempt and surface a failure state on the schedule row.',
-        dependsOn: ['csv-export', 'persist-schedule'],
-        priority: 'high',
-      ),
-      ProposedSubTicket(
-        key: 'cron-tz',
-        title: 'Honor the schedule\'s timezone',
-        roleKey: 'builder',
-        description:
-            'The pipeline-trigger cron parser already handles timezone '
-            'cases. Reuse it so a Monday 09:00 Europe/London schedule does '
-            'not fire at UTC.',
-        dependsOn: ['persist-schedule'],
-        priority: 'medium',
-      ),
-    ],
-    synthesis: const SynthesisSpec(
-      roleKey: 'builder',
-      prompt:
-          'Confirm the four pieces compose: a saved schedule exports the '
-          'week\'s scores and delivers them, or names the failure.',
-      outputSchema: {
-        'type': 'object',
-        'properties': {
-          'gaps': {
-            'type': 'array',
-            'items': {'type': 'string'},
-          },
-        },
-        'required': ['gaps'],
-      },
+  /// The goal of the HX-129 plan Wren authored in `eval-reports`.
+  static const String _hx129Goal =
+      'Save a schedule against the week\'s eval runs and deliver it to '
+      'research, with a visible failure state when delivery does not land.';
+
+  /// The four steps of the HX-129 plan.
+  static const List<PlanNode> _hx129Steps = [
+    PlanNode(
+      key: 'persist-schedule',
+      title: 'Persist an export schedule against a run group',
+      type: PlanNodeType.work,
+      description:
+          'Store the schedule next to the run group so a later export '
+          'job can load it without re-asking research for the window.',
+      priority: 'high',
     ),
-    budget: const BudgetSpec(
-      estimatedCostMicros: 420000,
-      maxCostMicros: 2000000,
+    PlanNode(
+      key: 'csv-export',
+      title: 'Wire CsvExporter through EvalExportJob',
+      type: PlanNodeType.work,
+      description:
+          'CsvExporter and EvalExportJob already exist. Connect them so a '
+          'scheduled run writes the week\'s scores to a file the delivery '
+          'step can pick up.',
+      priority: 'high',
     ),
-  );
+    PlanNode(
+      key: 'delivery-log',
+      title: 'Deliver to research with a visible failure log',
+      type: PlanNodeType.work,
+      description:
+          'An email that silently fails is worse than no feature. Log each '
+          'attempt and surface a failure state on the schedule row.',
+      dependsOn: ['csv-export', 'persist-schedule'],
+      priority: 'high',
+    ),
+    PlanNode(
+      key: 'cron-tz',
+      title: 'Honor the schedule\'s timezone',
+      type: PlanNodeType.work,
+      description:
+          'The pipeline-trigger cron parser already handles timezone '
+          'cases. Reuse it so a Monday 09:00 Europe/London schedule does '
+          'not fire at UTC.',
+      dependsOn: ['persist-schedule'],
+      priority: 'medium',
+    ),
+  ];
 
   /// A stable, filesystem-safe fragment of [url] for composing a row id.
   ///

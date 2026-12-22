@@ -38,7 +38,6 @@ class WakeRuleMapper {
         workspaceId: row.workspaceId,
         spaceId: row.spaceId,
         conversationId: row.conversationId,
-        agentId: row.agentId,
         trigger: trigger,
         note: row.note,
         deliver: deliver,
@@ -105,7 +104,6 @@ class WakeRuleMapper {
       workspaceId: Value(rule.workspaceId),
       spaceId: Value(rule.spaceId),
       conversationId: Value(rule.conversationId),
-      agentId: Value(rule.agentId),
       triggerKind: Value(trigger.kind),
       triggerAt: Value(trigger is OnceAt ? trigger.at : null),
       intervalSeconds: Value(

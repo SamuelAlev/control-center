@@ -11,7 +11,6 @@ class CodeExecutionQuery {
     this.limit = 50,
     this.runId,
     this.conversationId,
-    this.agentId,
     this.spaceId,
     this.toolCallId,
     this.hiddenSpaceIds = const {},
@@ -44,9 +43,6 @@ class CodeExecutionQuery {
 
   /// Only this conversation's executions.
   final String? conversationId;
-
-  /// Only this agent's executions.
-  final String? agentId;
 
   /// Only this space's executions.
   final String? spaceId;
@@ -178,7 +174,7 @@ abstract interface class CodeExecutionRepository {
   /// Records an admitted script: [execution], whose status is
   /// [CodeExecutionStatus.running], and its [source].
   ///
-  /// A conversation or agent the execution names that no longer exists in
+  /// A conversation the execution names that no longer exists in
   /// the workspace is recorded as none: who may read a record is decided by
   /// its space alone. A space that no longer exists is refused instead,
   /// because a record without one is readable by every member.
@@ -208,7 +204,7 @@ abstract interface class CodeExecutionRepository {
   /// passes. A call row already recorded is kept as it is, so a call
   /// appended while the finish was on its way cannot fail the finish.
   ///
-  /// The conversation, agent, space, description, start time and source
+  /// The conversation, space, description, start time and source
   /// recorded at [begin] are not touched. Throws [StateError] when the record
   /// is already finished (a finished record never changes), and
   /// [ArgumentError] when [execution] is still running or [payload] or a

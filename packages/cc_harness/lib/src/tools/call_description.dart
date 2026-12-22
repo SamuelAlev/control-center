@@ -6,9 +6,9 @@
 /// transcript legible — the chat row shows the description as its primary
 /// label and demotes the tool name to a subtitle.
 ///
-/// This is deliberately NOT injected on every tool via `toSchema()`:
-/// `task.description` is the subagent prompt and several MCP tools use
-/// `description` as a domain field, so a blanket key would collide. Tools
+/// This is deliberately NOT injected on every tool via `toSchema()`: several
+/// MCP tools use `description` as a domain field, so a blanket key would
+/// collide. Tools
 /// that need it opt in with [withRequiredCallDescription] +
 /// [missingCallDescription].
 library;

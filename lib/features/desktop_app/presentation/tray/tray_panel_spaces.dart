@@ -270,7 +270,12 @@ class _ConversationItem extends ConsumerWidget implements CcFluidHoverTarget {
       labelFontSize: kConversationLabelFontSize,
       extent: kConversationRowExtent,
       signal: conversationActivityMark(running: running, attention: unread),
-      label: conversationDisplayName(conversation, l10n),
+      label: conversationPathName(
+        conversation,
+        ref.watch(spaceConversationsProvider(conversation.spaceId)).value ??
+            const <Conversation>[],
+        l10n,
+      ),
       trailingLabel: formatCompactAge(
         context,
         runningSince ?? conversation.updatedAt,

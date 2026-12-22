@@ -166,7 +166,7 @@ extension on WakeRuleService {
           matches: (rule) => _targetOf(rule) == id,
           visible: (rule) => access.ticketWatchable(
             workspaceId: rule.workspaceId,
-            agentId: rule.agentId,
+            conversationId: rule.conversationId,
             ticketId: id,
           ),
           status: status,
@@ -243,11 +243,7 @@ extension on WakeRuleService {
       _gather(
         rule,
         event,
-        writeNow: await _ports.agentBusy(
-          ws,
-          rule.conversationId,
-          rule.agentId,
-        ),
+        writeNow: await _ports.agentBusy(ws, rule.conversationId),
       );
     }
   }
@@ -321,7 +317,6 @@ extension on WakeRuleService {
     for (final waiting in await _wakes.listPendingFor(
       ws,
       conversationId: rule.conversationId,
-      agentId: rule.agentId,
     )) {
       if (waiting.reason != WakeReason.watch ||
           waiting.detail.ruleId != rule.id ||
@@ -346,7 +341,6 @@ extension on WakeRuleService {
       workspaceId: ws,
       spaceId: rule.spaceId,
       conversationId: rule.conversationId,
-      agentId: rule.agentId,
       reason: WakeReason.watch,
       payload: _watchPayload(rule.note, event.details),
       detail: WakeDetail(

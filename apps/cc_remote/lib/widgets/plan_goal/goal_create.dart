@@ -1,13 +1,14 @@
 import 'package:cc_domain/cc_domain.dart' show ValidationException;
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_command.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:cc_remote/analytics.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/plan_goal/confirm_operation.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/plan_goal/work_target_picker.dart';
 import 'package:cc_remote/widgets/touch_target.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
@@ -43,7 +44,7 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
   final _segments = TextEditingController();
   final _checks = <TextEditingController>[TextEditingController()];
   String? _spaceId;
-  String? _agentId;
+  RunSettings? _model;
   bool _busy = false;
   ({String text, String? code})? _failure;
   String? _notice;
@@ -67,11 +68,9 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
   Future<void> _send() async {
     final l10n = AppLocalizations.of(context);
     final objective = _objective.text.trim();
-    final micros = parsePlanBudgetMicros(context, _budget.text);
-    final agentId = _agentId;
+    final micros = parseBudgetMicros(context, _budget.text);
     if (objective.isEmpty ||
         micros == null ||
-        agentId == null ||
         (widget.conversationId == null && _spaceId == null)) {
       return _fail(l10n.mobileGoalCreateInvalid);
     }
@@ -97,7 +96,7 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
     final confirmed = await confirmOperation(
       context,
       title: l10n.mobileGoalCreate,
-      description: l10n.mobileGoalCreateConfirm(planMoney(context, micros)),
+      description: l10n.mobileGoalCreateConfirm(formatMoney(context, micros)),
       action: l10n.mobileGoalCreate,
     );
     final launcher = ref.read(phoneWorkLauncherProvider);
@@ -116,10 +115,15 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
         spaceId: _spaceId,
       );
       if (!_allowed) return;
+      await launcher.useModel(
+        workspaceId: widget.workspaceId,
+        target: target,
+        model: _model,
+      );
+      if (!_allowed) return;
       final runId = await launcher.startGoal(
         workspaceId: widget.workspaceId,
         target: target,
-        agentId: agentId,
         body: body,
       );
       analytics.track(
@@ -128,7 +132,6 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
           workspaceId: widget.workspaceId,
           spaceId: target.spaceId,
           conversationId: target.conversationId,
-          agentId: agentId,
           budgetMicros: micros,
           accepted: runId != null,
         ),
@@ -142,6 +145,8 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
       setState(() => _notice = l10n.mobileGoalCreateSent);
     } on WorkTargetMissing {
       if (mounted) _fail(l10n.mobileGoalConversationMissing);
+    } on WorkTargetIsChild {
+      if (mounted) _fail(l10n.refusalConversationChildTarget);
     } catch (e) {
       if (!mounted) return;
       final failure = workFailure(l10n, e);
@@ -175,9 +180,11 @@ class _PhoneGoalCreateState extends ConsumerState<PhoneGoalCreate> {
           workspaceId: widget.workspaceId,
           askSpace: widget.conversationId == null,
           spaceId: _spaceId,
-          agentId: _agentId,
+          conversationId: widget.conversationId,
+          model: _model,
+          enabled: enabled,
           onSpace: (id) => setState(() => _spaceId = id),
-          onAgent: (id) => setState(() => _agentId = id),
+          onModel: (model) => setState(() => _model = model),
         ),
         const SizedBox(height: 12),
         CcTextArea(

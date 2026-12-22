@@ -250,11 +250,7 @@ class _AppliedLink extends StatelessWidget {
       ImprovementKind.policy => memoryPolicyRoute(p.workspaceId, ref),
       ImprovementKind.skillEdit ||
       ImprovementKind.skillNew => settingsSkillsRoute(p.workspaceId),
-      ImprovementKind.agentNote => null,
     };
-    if (target == null) {
-      return const SizedBox.shrink();
-    }
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
       child: Align(

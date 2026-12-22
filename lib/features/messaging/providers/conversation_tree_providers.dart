@@ -84,7 +84,10 @@ class ConversationBranchController {
   }
 }
 
-/// The branch controller.
-final conversationBranchControllerProvider = Provider.autoDispose(
+/// The branch controller. Kept alive: it holds nothing, and the tree sheet
+/// that calls it may close while a fork is under way, which would dispose an
+/// auto-disposed [Ref] before the fork's follow-up (tracking, the tree
+/// refresh) and report a fork that went through as failed.
+final conversationBranchControllerProvider = Provider(
   ConversationBranchController.new,
 );

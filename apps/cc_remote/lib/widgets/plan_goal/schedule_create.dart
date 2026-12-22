@@ -1,9 +1,10 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_schedule_repository.dart';
+import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/plan_goal/confirm_operation.dart';
-import 'package:cc_remote/widgets/plan_goal/plan_review.dart';
 import 'package:cc_remote/widgets/plan_goal/work_target_picker.dart';
 import 'package:cc_remote/widgets/work/work_text.dart';
 import 'package:cc_remote/work_kind_text.dart';
@@ -41,7 +42,7 @@ class _PhoneScheduleCreateState extends ConsumerState<PhoneScheduleCreate> {
   final _days = TextEditingController();
   _Cadence _cadence = _Cadence.minutes;
   String? _spaceId;
-  String? _agentId;
+  RunSettings? _model;
   bool _busy = false;
   ({String text, String? code})? _failure;
   String? _notice;
@@ -73,14 +74,10 @@ class _PhoneScheduleCreateState extends ConsumerState<PhoneScheduleCreate> {
     final interval = _positive(_interval.text);
     final selfPaced = _cadence == _Cadence.selfPaced;
     final capText = _cap.text.trim();
-    final cap = capText.isEmpty
-        ? null
-        : parsePlanBudgetMicros(context, capText);
+    final cap = capText.isEmpty ? null : parseBudgetMicros(context, capText);
     final daysText = _days.text.trim();
     final days = daysText.isEmpty ? null : _positive(daysText);
-    final agentId = _agentId;
     if (note.isEmpty ||
-        agentId == null ||
         (widget.conversationId == null && _spaceId == null) ||
         (!selfPaced && interval == null) ||
         (capText.isNotEmpty && cap == null) ||
@@ -120,11 +117,16 @@ class _PhoneScheduleCreateState extends ConsumerState<PhoneScheduleCreate> {
         spaceId: _spaceId,
       );
       if (!_allowed) return;
+      await launcher.useModel(
+        workspaceId: widget.workspaceId,
+        target: target,
+        model: _model,
+      );
+      if (!_allowed) return;
       await repo.create(
         widget.workspaceId,
         WakeRuleDraft(
           conversationId: target.conversationId,
-          agentId: agentId,
           note: note,
           when: when,
           costCapMicros: cap,
@@ -137,6 +139,8 @@ class _PhoneScheduleCreateState extends ConsumerState<PhoneScheduleCreate> {
       setState(() => _notice = l10n.scheduleCreated);
     } on WorkTargetMissing {
       if (mounted) _fail(l10n.mobileGoalConversationMissing);
+    } on WorkTargetIsChild {
+      if (mounted) _fail(l10n.refusalConversationChildTarget);
     } catch (e) {
       if (!mounted) return;
       final failure = workFailure(l10n, e, schedule: true);
@@ -178,9 +182,11 @@ class _PhoneScheduleCreateState extends ConsumerState<PhoneScheduleCreate> {
           workspaceId: widget.workspaceId,
           askSpace: widget.conversationId == null,
           spaceId: _spaceId,
-          agentId: _agentId,
+          conversationId: widget.conversationId,
+          model: _model,
+          enabled: enabled,
           onSpace: (id) => setState(() => _spaceId = id),
-          onAgent: (id) => setState(() => _agentId = id),
+          onModel: (model) => setState(() => _model = model),
         ),
         const SizedBox(height: 12),
         Text(l10n.scheduleCadence, style: secondary),

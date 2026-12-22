@@ -143,8 +143,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
@@ -225,7 +224,7 @@ class _FakeMessagingRepository implements MessagingRepository {
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String userId,
   ) async {}
 
   @override
@@ -290,7 +289,7 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'nonexistent',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'ch-1',
       });
 
       expect(result.isError, isTrue);
@@ -301,7 +300,7 @@ void main() {
         Message(
           id: 'msg-1',
           spaceId: 'ch-1',
-          conversationId: 'ch-1',
+          conversationId: 'conv-a1',
           senderId: 'a-1',
           senderType: SenderType.agent,
           content: 'Bug found',
@@ -315,13 +314,13 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-2',
+        'caller_conversation_id': 'ch-1',
       });
 
       expect(result.isError, isFalse);
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
-      expect(data['confirmed_by'], contains('a-2'));
+      expect(data['confirmed_by'], contains('ch-1'));
       expect(data['confirmation_count'], 1);
       final value =
           asScriptSees(nestedResultValue(result))! as Map<String, Object?>;
@@ -346,7 +345,7 @@ void main() {
         Message(
           id: 'msg-1',
           spaceId: 'ch-1',
-          conversationId: 'ch-1',
+          conversationId: 'conv-a1',
           senderId: 'a-1',
           senderType: SenderType.agent,
           content: 'Bug',
@@ -360,7 +359,7 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-2',
+        'caller_conversation_id': 'ch-1',
       });
 
       final data =
@@ -371,7 +370,7 @@ void main() {
     Message dismissedNode({required bool automated}) => Message(
       id: 'msg-1',
       spaceId: 'ch-1',
-      conversationId: 'ch-1',
+      conversationId: 'conv-a1',
       senderId: 'a-1',
       senderType: SenderType.agent,
       content: 'Bug found',
@@ -394,7 +393,7 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-2',
+        'caller_conversation_id': 'ch-1',
       });
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
@@ -402,7 +401,7 @@ void main() {
       final stored = repository.updatedMetadata['msg-1']!;
       expect(stored['status'], 'consensus_ready');
       expect(stored.containsKey('statusReason'), isFalse);
-      expect(stored['statusUpdatedBy'], 'a-2');
+      expect(stored['statusUpdatedBy'], 'ch-1');
     });
 
     test('never undoes a person\'s dismissal', () async {
@@ -411,7 +410,7 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-2',
+        'caller_conversation_id': 'ch-1',
       });
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
@@ -428,7 +427,7 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-1',
+        'caller_conversation_id': 'conv-a1',
       });
       expect(result.isError, isTrue);
     });
@@ -438,7 +437,7 @@ void main() {
         Message(
           id: 'msg-1',
           spaceId: 'ch-1',
-          conversationId: 'ch-1',
+          conversationId: 'conv-a1',
           senderId: 'a-1',
           senderType: SenderType.agent,
           content: 'Bug',
@@ -452,7 +451,8 @@ void main() {
         'workspace_id': 'ws-1',
         'space_id': 'ch-1',
         'node_message_id': 'msg-1',
-        'agent_id': 'a-1', // same as senderId
+        // The author's own conversation.
+        'caller_conversation_id': 'conv-a1',
       });
 
       expect(result.isError, isTrue);

@@ -1,15 +1,11 @@
 import 'package:cc_domain/cc_domain.dart' show ImprovementRefusedException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/wake.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
-import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -39,26 +35,6 @@ class _Queue implements WakeQueueService {
     enqueued.add(wake);
     return true;
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
-}
-
-class _Agents implements AgentRepository {
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      workspaceId == _ws && id == 'agent-1'
-      ? Agent(
-          id: 'agent-1',
-          name: 'builder',
-          title: 'Builder',
-          agentMdPath: 'agents/builder.md',
-          workspaceId: _ws,
-          skills: AgentSkills(const []),
-          createdAt: _created,
-        )
-      : null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -97,12 +73,6 @@ class _NoMemoryPolicyRepository implements MemoryPolicyRepository {
       throw UnsupportedError('${invocation.memberName}');
 }
 
-class _NoAgentWorkingMemoryRepository implements AgentWorkingMemoryRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
-}
-
 class _NoRepoRepository implements RepoRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -124,10 +94,9 @@ ImprovementProposal _proposal(
   return ImprovementProposal(
     id: id,
     workspaceId: workspaceId,
-    agentId: 'agent-1',
     conversationId: 'conv-1',
     kind: ImprovementKind.memoryFact,
-    scope: ImprovementScope.agent,
+    scope: ImprovementScope.workspace,
     operation: ImprovementOperation.add,
     change: 'Run the migrations before the tests.',
     expected: 'No failed first test run.',
@@ -146,8 +115,7 @@ void main() {
     dbs = createTestWorkspaceDatabases(global: global);
     for (final ws in [_ws, _other]) {
       await seedTestWorkspace(global, dbs, ws);
-      // The rows reference an agent and a conversation this test does not
-      // need.
+      // The rows reference a conversation this test does not need.
       await dbs.of(ws).customStatement('PRAGMA foreign_keys = OFF');
     }
     proposals = DaoImprovementProposalRepository(dbs);
@@ -167,7 +135,6 @@ void main() {
       wakeQueue: () => queue,
       wakes: DaoWakeRepository(dbs),
       goals: DaoAgentGoalRunRepository(dbs),
-      agents: _Agents(),
       runLogs: _NoAgentRunLogRepository(),
       proposals: proposals,
       messages: _NoMessagingRepository(),
@@ -183,7 +150,6 @@ void main() {
       workspaceId: _ws,
       spaceId: 'space-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
       requestedByUserId: 'user-1',
     );
 
@@ -225,7 +191,6 @@ void main() {
       apply: DaoImprovementApply(dbs, facts: DaoMemoryFactRepository(dbs)),
       facts: _NoMemoryFactRepository(),
       policies: _NoMemoryPolicyRepository(),
-      notes: _NoAgentWorkingMemoryRepository(),
       repos: _NoRepoRepository(),
       filesystem: _NoWorkspaceFilesystemPort(),
       scanner: null,

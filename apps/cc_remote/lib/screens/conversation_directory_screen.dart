@@ -4,6 +4,7 @@ import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_bus_limits.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/conversation_feed.dart';
@@ -13,6 +14,7 @@ import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/messaging/conversation_directory_results.dart';
 import 'package:cc_remote/widgets/messaging/detail_header.dart';
 import 'package:cc_remote/widgets/phone_text_editor.dart';
+import 'package:cc_remote/work_kind_text.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +75,19 @@ class _DirectoryState extends ConsumerState<ConversationDirectoryScreen> {
         workspace != ref.read(activeWorkspaceIdProvider).value) {
       return;
     }
+    // A child's title is checked the way the server checks it: 1 to 80
+    // characters, none of the reserved addresses (`parent`, `all`, `you`).
+    if (conversation != null && conversation.isChild) {
+      final normalised = AgentBusLimits.normaliseTitle(name);
+      if (normalised.isEmpty ||
+          normalised.length > AgentBusLimits.maxTitleLength ||
+          AgentBusLimits.reservedTitleKeys.contains(
+            AgentBusLimits.titleKey(normalised),
+          )) {
+        setState(() => _error = l10n.refusalAgentTitleInvalid);
+        return;
+      }
+    }
     await _run((workspace, repo) async {
       if (conversation != null) {
         await repo.rename(
@@ -86,6 +101,10 @@ class _DirectoryState extends ConsumerState<ConversationDirectoryScreen> {
           spaceId: widget.spaceId,
           title: name,
           mode: Mode.chat,
+          // The first send writes the model the composer shows.
+          runSettings: null,
+          instructions: null,
+          skills: null,
         );
         if (mounted && ref.read(activeWorkspaceIdProvider).value == workspace) {
           unawaited(
@@ -191,8 +210,8 @@ class _DirectoryState extends ConsumerState<ConversationDirectoryScreen> {
           ),
           if (_error != null)
             CcAlert(
-              title: l10n.messagesLoadFailed,
-              description: Text('$_error'),
+              title: l10n.mobileActionFailed,
+              description: Text(refusalOrErrorText(l10n, _error!)),
               variant: CcAlertVariant.danger,
             ),
           Expanded(

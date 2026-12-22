@@ -8,6 +8,7 @@ import 'package:cc_domain/features/meetings/domain/repositories/meeting_reposito
     show MeetingRepository;
 import 'package:cc_domain/features/meetings/domain/services/meeting_audio_capture_port.dart';
 import 'package:control_center/core/infrastructure/audio/pcm_uplink.dart';
+import 'package:control_center/core/infrastructure/audio/voice_input_profile_settings.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/demo_providers.dart';
@@ -103,7 +104,8 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
 
     // 1) Browser capture first — fail before creating a host meeting if the mic
     // is denied or no system audio is shared.
-    final capture = ref.read(meetingAudioCaptureFactoryProvider)();
+    final processing = ref.read(voiceInputProcessingProvider);
+    final capture = ref.read(meetingAudioCaptureFactoryProvider)(processing);
     try {
       await capture.start();
     } on MeetingCaptureException catch (e) {
@@ -132,6 +134,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       meetingId = await control.startRecording(
         title: (title ?? '').trim(),
         mode: mode.name,
+        noiseSuppression: processing.noiseSuppression,
       );
     } catch (e) {
       await capture.stop();

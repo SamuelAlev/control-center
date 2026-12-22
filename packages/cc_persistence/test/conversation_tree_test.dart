@@ -1,4 +1,7 @@
+import 'package:cc_domain/cc_domain.dart'
+    show ChildConversationRefusedException;
 import 'package:cc_persistence/cc_persistence.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:test/test.dart';
 
 import 'helpers/test_database.dart';
@@ -201,6 +204,46 @@ void main() {
         expect(original.nodes.map((n) => n.preview), ['one']);
       },
     );
+
+    test('a child conversation is not forked: a fork is a root, and a '
+        "read-only reviewer's work would leave its confinement", () async {
+      await send('one');
+      final root = await conversationId();
+      final rootWs =
+          (await db
+                  .customSelect(
+                    'SELECT workspace_id FROM conversations WHERE id = ?',
+                    variables: [Variable.withString(root)],
+                  )
+                  .getSingle())
+              .read<String>('workspace_id');
+      await db.customStatement(
+        'INSERT INTO conversations (id, space_id, workspace_id, title, '
+        'parent_conversation_id, spawn_depth, sub_agent_state, task, '
+        "read_only, title_key) VALUES ('kid', 'sp', ?, 'Reviewer', ?, 1, "
+        "'idle', 'Review.', 1, 'reviewer')",
+        [rootWs, root],
+      );
+
+      await expectLater(
+        repo.forkConversation(
+          workspaceId: 'ws',
+          spaceId: 'sp',
+          conversationId: 'kid',
+        ),
+        throwsA(
+          isA<ChildConversationRefusedException>().having(
+            (e) => e.code,
+            'kind',
+            ChildConversationRefusedException.childForkKind,
+          ),
+        ),
+      );
+      final count = await db
+          .customSelect('SELECT count(*) AS n FROM conversations')
+          .getSingle();
+      expect(count.read<int>('n'), 2);
+    });
 
     test('forks from a named message rather than the tip', () async {
       final a = await send('one');

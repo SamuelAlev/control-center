@@ -2,7 +2,7 @@
 title: Tujuan jangka panjang
 description: Beri agen sebuah sasaran yang dikejarnya lintas run terbatas dan restart hingga pemeriksaan dan tinjauan memastikan bahwa sasaran itu selesai.
 slug: id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Sebuah **tujuan** adalah pekerjaan yang terus dikejar agen lintas run terbatas (**segmen**) dan restart server, hingga pemeriksaan verifikasi dan tinjauan memastikan pekerjaan itu selesai, seseorang menutupnya, atau batas tercapai. Agen tidak dapat menutup tujuan hanya dengan mengklaim bahwa tujuan itu sudah selesai.
@@ -21,18 +21,18 @@ Ketik `/goal` di kolom pesan percakapan (`/goal` saja akan membuka wawancara ter
 | `--max <N>` | Jumlah maksimum segmen (bawaan tanpa batas) |
 | `--days <N>` | Tenggat waktu dalam hari dari sekarang |
 | `--check "<cmd>"` | Perintah yang harus lulus sebelum selesai (maks. 5; dijalankan di sandbox worktree) |
-| `--checker <agent>` | Agen terpisah yang meninjau klaim selesai (nama atau id) |
+| `--checker <adapter/model>` | Model yang meninjau klaim selesai, seperti dicetak `list_models` |
 | `--fresh` | Mulai setiap segmen hanya dari catatan tujuan, tanpa riwayat percakapan |
 | `--unattended wait` \| `assume` | Apakah menjeda saat ada pertanyaan yang belum dijawab, atau menganggap jawabannya setelah 10 menit |
 
-Satu tujuan aktif per agen per ruang kerja. Anda dapat menyertakan bagian terstruktur (`## Success criteria` hingga 12, `## Boundaries`, `## Stop conditions`, dan `## Checks` — hingga 5, 300 dtk bawaan / 1.800 dtk maksimum, atau `environment task <name>`).
+Satu tujuan aktif per percakapan. Anda dapat menyertakan bagian terstruktur (`## Success criteria` hingga 12, `## Boundaries`, `## Stop conditions`, dan `## Checks` — hingga 5, 300 dtk bawaan / 1.800 dtk maksimum, atau `environment task <name>`).
 
 ## Cara tujuan berkembang dan selesai
 
 Setelah setiap segmen, server memeriksa kemajuan:
 
 - **Ada kemajuan:** memulai segmen berikutnya.
-- **Menunggu pengingat yang disiapkan** (jadwal, pemantauan, pertanyaan, atau tiket yang didelegasikan): menunggu pengingat tersebut.
+- **Menunggu pengingat yang disiapkan** (jadwal, pantauan, atau percakapan anak): menunggu pengingat tersebut.
 - **Tidak ada kemajuan (3 berturut-turut):** dijeda (*Tidak ada kemajuan pada segmen terakhirnya*).
 - **Gagal (3 berturut-turut):** tujuan gagal.
 - **Bertanya kepada seseorang:** dijeda (**Perlu seseorang**).
@@ -41,7 +41,7 @@ Setelah setiap segmen, server memeriksa kemajuan:
 Saat agen memanggil `complete_goal` dengan bukti:
 
 1. **Pemeriksaan dijalankan** di dalam sandbox (tidak pernah langsung di host; jika tidak ada sandbox, tujuan dihentikan untuk ditangani seseorang).
-2. **Peninjau mengevaluasi** hasilnya (checker tujuan, checker space, atau agen itu sendiri; tinjauan mandiri ditandai **Diverifikasi oleh dirinya sendiri**). Menggunakan checker dari penyedia lain menghindari titik buta.
+2. **Peninjau mengevaluasi** hasilnya (pemeriksa tujuan, jika tidak ada maka pemeriksa space, jika tidak ada maka model percakapan itu sendiri; tinjauan mandiri ditandai **Diverifikasi oleh dirinya sendiri**). Menggunakan pemeriksa dari penyedia yang berbeda menghindari titik buta.
 3. **Vonis:** *Selesai* menuntaskan tujuan. *Belum selesai* mengirim temuan kembali ke agen (setelah 3 penolakan atau vonis yang tidak pasti, tujuan menunggu Anda).
 
 ## Aturan mengikuti, mengendalikan, dan tanpa pengawasan
@@ -55,7 +55,7 @@ Pantau kemajuan di kartu **Tujuan** pada panel **Umum**, tab **Tujuan** lengkap 
 
 ## Perbaikan setelah tujuan
 
-Setelah verifikasi lulus (atau pada `/refine`), tinjauan singkat hanya-baca (maks. `$1`) dapat mengusulkan fakta memori, kebijakan, catatan agen, atau perubahan skill di bawah **Pengaturan → Ruang kerja → Memori → Peningkatan**. Tidak ada yang berubah sampai diterima (perubahan skill dan kebijakan ruang kerja memerlukan admin; perubahan skill memerlukan evaluasi terlebih dahulu).
+Setelah verifikasi lulus (atau pada `/refine`), tinjauan singkat hanya-baca (maks. `$1`) dapat mengusulkan fakta memori, kebijakan, atau suntingan skill di bawah **Pengaturan → Ruang kerja → Memori → Perbaikan**. Tidak ada yang berubah sampai diterima (suntingan skill dan kebijakan ruang kerja memerlukan admin; suntingan skill memerlukan evaluasi terlebih dahulu).
 
 Tujuan juga dapat berjalan di dalam pipeline menggunakan langkah **Pursue a goal** (`goal.pursue`).
 

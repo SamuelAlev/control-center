@@ -89,12 +89,8 @@ void main() {
     );
   });
 
-  test('a human ticket assignment pings only the assignee', () {
-    const p = {
-      'workspace_id': 'ws-1',
-      'assignee_type': 'user',
-      'assigned_agent_id': 'teammate',
-    };
+  test('a ticket assignment pings only the assignee', () {
+    const p = {'workspace_id': 'ws-1', 'assigned_user_id': 'teammate'};
     expect(targets('notifications/ticket_assigned', p, 'me'), isFalse);
     expect(targets('notifications/ticket_assigned', p, 'teammate'), isTrue);
   });

@@ -1,40 +1,39 @@
 ---
 title: Tiket dan proyek
-description: Buat dan lacak tiket, kelompokkan ke dalam proyek, tetapkan pemilik, dan delegasikan pekerjaan ke agen.
+description: Buat dan lacak tiket, kelompokkan ke dalam proyek, tugaskan orang, dan mulai pekerjaan pada sebuah tiket dengan AI.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-tiket
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Tiket melacak unit pekerjaan di dalam ruang kerja menggunakan penyedia **Lokal** secara default (atau Linear; lihat [Linear dan pelacak eksternal](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)). **Proyek** mengelompokkan tiket menuju tujuan bersama secara lokal.
 
 ## Buat tiket
 
-- **Di aplikasi:** buka **Tiket** di sidebar, klik **Tiket baru**, masukkan **Judul** (wajib) plus **Deskripsi** markdown opsional, **Status** (`To do` atau `Backlog`), **Prioritas**, **Penerima tugas** (orang, agen, atau tim), dan **Proyek**, lalu klik **Buat**. Aktifkan **Buat lagi** untuk entri cepat.
+- **Di aplikasi:** buka **Tiket** di sidebar, klik **Tiket baru**, masukkan **Judul** (wajib) plus **Deskripsi** markdown opsional, **Status** (`To do` atau `Backlog`), **Prioritas**, **Penerima tugas** (orang), dan **Proyek**, lalu klik **Buat**. Aktifkan **Buat lagi** untuk entri cepat.
 - **Dari agen:** minta di space (mis. *"Buat tiket untuk memperbaiki timeout login pada koneksi lambat"*). Agen memanggil `create_ticket` dan meminta persetujuan.
 
 ## Perbarui, beri label, tautkan, dan hapus tiket
 
-- **Status:** ubah dari rail properti, menu klik kanan, atau bilah mengambang multi-pilih. Buka kembali tiket **Selesai** atau **Dibatalkan** kapan saja. (Hanya agen yang menetapkan **Gagal**; lihat [Konfigurasi agen dan siklus hidup tiket](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/#siklus-hidup-tiket).)
+- **Status:** ubah dari rail properti, menu klik kanan, atau bilah mengambang multi-pilih. Buka kembali tiket **Selesai** atau **Dibatalkan** kapan saja. (Hanya agen yang menetapkan **Gagal**; lihat [Pengaturan run, percakapan anak, dan siklus hidup tiket](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/#siklus-hidup-tiket).)
 - **Label:** pilih satu atau lebih baris melalui kotak centang di daftar tiket, buka **Label** di bilah mengambang, lalu pilih label (atau **Hapus label**). Agen dapat membuat label baru.
 - **Relasi:** pada kartu **Relasi** tiket (atau klik kanan → **Hubungkan ke**), tambahkan **Sub-isu dari…**, **Induk dari…**, **Diblokir oleh…**, **Memblokir…**, **Terkait dengan…**, atau **Duplikat dari…**.
 - **Pull request:** tautkan PR yang terbuka dari kartu **Pull request tertaut**.
-- **Kolaborator:** tambahkan agen yang terlibat dari **Tambah kolaborator** (hanya mencatat partisipasi; tidak memberi akses).
+- **Kolaborator:** tambahkan orang yang terlibat dari **Tambah kolaborator** (hanya mencatat partisipasi; tidak memberi akses).
 - **Hapus:** gunakan **Hapus tiket** di rail properti, menu klik kanan, atau bilah mengambang.
 
 :::note[Pelacak eksternal]
 Menghapus tiket yang tersinkron hanya menghapusnya secara lokal; tiket itu dapat muncul kembali pada sinkronisasi berikutnya kecuali dihapus di pelacak eksternal.
 :::
 
-## Delegasikan pekerjaan ke agen atau tim
+## Mulai tiket dengan AI
 
-Menetapkan tiket ke agen individual hanya mencatat kepemilikan. Untuk memulai pekerjaan:
+Buka tiket dan klik **Mulai dengan AI** di panel detailnya.
 
-1. Buka (atau buat) sebuah space dan `@`-mention agen tersebut.
-2. Rujuk tiket dengan `#` (penyusun pesan melengkapi tiket secara otomatis) dan jelaskan apa yang ingin Anda kerjakan.
+Control Center membuka percakapan baru di space tiket dengan model default ruang kerja, dan agennya mulai mengerjakan tiket. Tombolnya kemudian berbunyi **Buka percakapan**; ikuti pekerjaannya, jawab pertanyaan, dan arahkan di sana seperti percakapan lain. Minta agen memecah pekerjaan dan ia akan menyerahkan bagian-bagiannya ke [percakapan anak](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/).
 
-Menetapkan tiket ke **tim** memicu pemimpin tim secara otomatis, yang mendelegasikan sub-tugas kepada anggota.
+Mulai dengan AI ditolak untuk tiket yang selesai, gagal, atau dibatalkan, yang tidak termasuk ke space mana pun, atau yang sudah dimulai (tombolnya kemudian berbunyi **Buka percakapan**). Tanpa model default ruang kerja, **Buka pengaturan model** membawa Anda ke **Pengaturan → Ruang kerja → Model** (lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)).
 
-Agen juga dapat membagi pekerjaan sendiri dengan `delegate_task`, yang membuat tiket anak yang ditetapkan kepada agen lain. Saat tiket anak itu selesai, gagal, atau dibatalkan, agen induk ikut dibangunkan. Server menerapkan kedalaman maksimum **3**, memblokir siklus, dan membatasi otonomi serta anggaran.
+Agen dapat memulai tiket dengan cara yang sama melalui `start_ticket_with_ai`, di bawah pagar pengaman space. Untuk memulai pekerjaan pada tiket secara otomatis, gunakan pipeline dengan pemicu **Tiket ditugaskan**.
 
 ## Mengatur pekerjaan dengan proyek
 
@@ -46,17 +45,12 @@ Proyek adalah pengelompokan khusus Control Center (tidak disinkronkan ke Linear)
 
 Setiap ikhtisar proyek menampilkan bilah kemajuan selesai-dari-total dan tiket yang dikelompokkan berdasarkan status. Gunakan menu `…` untuk **Tandai selesai** / **Tandai aktif**, **Arsipkan** / **Pulihkan**, **Edit proyek**, atau **Hapus proyek** (tiket tetap tidak dikelompokkan dalam proyek). Agen mengelola tiket, bukan proyek.
 
-:::note[Orkestrasi]
-Menyetujui rencana di [Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) secara otomatis membuat proyek dan menempatkan tiket induknya di sana.
-:::
-
 ## Panduan terkait
 
 - [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Bekerja dengan percakapan anak dan space paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
 - [Linear dan pelacak eksternal](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)
 
 ## Konsep terkait
 
-- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan percakapan anak](/id-ID/panduan-pengguna/konsep/tiket/)

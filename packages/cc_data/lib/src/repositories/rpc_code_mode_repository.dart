@@ -68,7 +68,6 @@ class RpcCodeModeRepository {
       'run_id': ?query.runId,
       'tool_call_id': ?query.toolCallId,
       'conversation_id': ?query.conversationId,
-      'agent_id': ?query.agentId,
       'space_id': ?query.spaceId,
       if (query.statuses.isNotEmpty)
         'statuses': [for (final s in query.statuses) s.wire],

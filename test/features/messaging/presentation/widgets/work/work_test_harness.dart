@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cc_data/cc_data.dart' show RpcAgentGoalRunRepository;
 import 'package:cc_domain/cc_domain.dart' show UserDto;
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/repositories/conversation_peer_asks_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_wakes_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/goal_run_view.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart';
@@ -35,7 +34,7 @@ WakeView wakeView({
   String? stateReason,
   bool canRelease = true,
   String headline = 'your goal continues, segment 3',
-  String? sourceAgentId,
+  String? sourceAddress,
   DateTime? notBefore,
   DateTime? expiresAt,
   int attempt = 0,
@@ -44,7 +43,6 @@ WakeView wakeView({
   workspaceId: kTestWorkspaceId,
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   reason: reason,
   origin: reason.wire,
   headline: headline,
@@ -56,7 +54,7 @@ WakeView wakeView({
   createdAt: past,
   canRelease: canRelease,
   attempt: attempt,
-  sourceAgentId: sourceAgentId,
+  sourceAddress: sourceAddress,
 );
 
 /// Records every wake call; its watch is overridden at the provider.
@@ -133,25 +131,6 @@ class FakeHeldSteeringRepository implements HeldSteeringRepository {
   }
 }
 
-/// Records ask cancels.
-class FakePeerAsksRepository implements ConversationPeerAsksRepository {
-  /// Calls.
-  final calls = <String>[];
-
-  /// What `cancel` answers.
-  bool cancelResult = true;
-
-  @override
-  Stream<List<PeerAskView>> watchForConversation(String w, String c) =>
-      const Stream.empty();
-
-  @override
-  Future<bool> cancel(String workspaceId, String askId) async {
-    calls.add('cancel:$workspaceId:$askId');
-    return cancelResult;
-  }
-}
-
 /// Records goal controls; its watches are overridden at the provider.
 class FakeGoalRepository extends RpcAgentGoalRunRepository {
   /// Creates the fake over a channel nobody answers.
@@ -197,14 +176,12 @@ RemoteRpcException refusal(String kind) =>
     RemoteRpcException(-32001, 'refused (server words)', {'kind': kind});
 
 /// The overrides every work-surface test shares: the workspace, the fakes,
-/// and agent names (`agent-2` is Ada, `agent-3` is Ben).
+/// and the members the client knows by name.
 List<Override> workOverrides({
   FakeWakesRepository? wakes,
   FakeHeldSteeringRepository? held,
-  FakePeerAsksRepository? asks,
   FakeGoalRepository? goals,
   List<WakeView> wakeList = const [],
-  List<PeerAskView> askList = const [],
 }) => [
   activeWorkspaceIdOverride(),
   conversationWakesRepositoryProvider.overrideWithValue(
@@ -213,25 +190,16 @@ List<Override> workOverrides({
   heldSteeringRepositoryProvider.overrideWithValue(
     held ?? FakeHeldSteeringRepository(),
   ),
-  conversationPeerAsksRepositoryProvider.overrideWithValue(
-    asks ?? FakePeerAsksRepository(),
-  ),
   agentGoalRunRepositoryProvider.overrideWithValue(
     goals ?? FakeGoalRepository(),
   ),
   conversationWakesProvider.overrideWith((ref, key) => Stream.value(wakeList)),
-  conversationPeerAsksProvider.overrideWith(
-    (ref, key) => Stream.value(askList),
-  ),
   // The viewer is u-1; u-2 is a member the client knows by name.
   currentUserIdProvider.overrideWithValue('u-1'),
   usersByIdProvider.overrideWith(
     (ref) => Stream.value({
       'u-2': UserDto(id: 'u-2', handle: 'grace', displayName: 'Grace'),
     }),
-  ),
-  workAgentNameProvider.overrideWith(
-    (ref, key) => const {'agent-2': 'Ada', 'agent-3': 'Ben'}[key.agentId],
   ),
 ];
 

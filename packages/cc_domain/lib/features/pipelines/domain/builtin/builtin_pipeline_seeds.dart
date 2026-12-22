@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/events/pr_events.dart'
     show ExternalPrDetected;
 import 'package:cc_domain/features/meetings/domain/services/meeting_outcome.dart';
+import 'package:cc_domain/features/pipelines/domain/builtin/builtin_agent_nodes.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
@@ -12,7 +13,6 @@ import 'package:cc_domain/features/pr_review/domain/services/finding_thread_repl
     show kReviewFindingRepliesStateKey;
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart'
     show kReviewLevelStateKey;
-import 'package:cc_domain/features/teams/domain/entities/team.dart' show Team;
 
 part 'index_code_pipeline_seed.dart';
 part 'meeting_summary_pipeline_seed.dart';
@@ -110,9 +110,10 @@ class BuiltInBodyKeys {
   /// the node carry a `routeKey` that must match.
   static const String condition = 'pipeline.condition';
 
-  /// Dispatches a whole [Team] (all members in parallel, or via a leader)
-  /// instead of a single agent, suspending until the members' tasks finish.
-  static const String teamDispatch = 'team.dispatch';
+  /// The Agent node (`agent.definition`): a resource step holding a prompt,
+  /// skills and a model that the nodes running an agent link. It is never
+  /// scheduled, so no body is registered under this key.
+  static const String agentDefine = 'agent.define';
 
   /// Human / agent approval gate. Suspends until an approver completes the
   /// approval task (via the `approve_step` / `reject_step` MCP tools).
@@ -193,64 +194,12 @@ class BuiltInBodyKeys {
   /// moment the meeting opens instead of being mixed lazily on the UI thread.
   /// No-op when no audio was retained. See `registerMeetingBodies`.
   static const String meetingAssemblePlayback = 'meeting.assemblePlayback';
-
-  /// Orchestration join: at the end of the work DAG, writes failure sentinels
-  /// for any sub-ticket that produced no output and flips the orchestration to
-  /// `synthesizing`. Keeps downstream `{{out_<key>}}` placeholders resolvable.
-  static const String orchestrationMarkPhase = 'orchestration.markPhase';
-
-  /// Orchestration deliverable persist: writes the synthesis output to the
-  /// parent ticket, completes it, posts the deliverable and marks the
-  /// orchestration `completed`.
-  static const String orchestrationPersistDeliverable =
-      'orchestration.persistDeliverable';
-
-  /// Orchestration partial-approval gate (PRD 17 §4): completes immediately
-  /// when the step's node key is in the orchestration's approved set, else
-  /// suspends until a later approval resumes it. Exempt from the suspended
-  /// liveness backstop — waiting days for an explicit approval is its job.
-  static const String orchestrationAwaitApproval =
-      'orchestration.awaitApproval';
 }
 
 /// The `extras` key of a [BuiltInBodyKeys.prReviewComment] step holding the
 /// comment to post; `{{key}}` values render escaped (raw: the run's PR, a
 /// valid `author`, `consolidated_findings`). Without it: the findings.
 const String kPrCommentMessageKey = 'message';
-
-/// Agent IDs the built-in `pr_review` pipeline references. These are the
-/// UUIDs of the workspace's seeded specialist agents (qa / architect /
-/// engineer / librarian).
-class BuiltInAgentIds {
-  /// Creates a [BuiltInAgentIds].
-  const BuiltInAgentIds({
-    required this.qa,
-    required this.architect,
-    required this.engineer,
-    required this.librarian,
-    required this.ceo,
-    String? coder,
-  }) : coder = coder ?? engineer;
-
-  /// QA reviewer agent id.
-  final String qa;
-
-  /// Architecture reviewer agent id.
-  final String architect;
-
-  /// Engineer agent id (used as the consolidator).
-  final String engineer;
-
-  /// Librarian agent id.
-  final String librarian;
-
-  /// CEO agent id (used as the consolidator).
-  final String ceo;
-
-  /// Coder agent id used by `ticket_to_pr` / `ci_autofix` to write code.
-  /// Defaults to [engineer] when not separately seeded.
-  final String coder;
-}
 
 /// Identifiers of the `index_code` pipeline, named once because three surfaces
 /// outside the pipeline itself address it: the repo index button starts it, the
@@ -274,7 +223,6 @@ class IndexCodePipeline {
   static const String analyzeInputKey = 'analyze_architecture';
 
   /// The router that reads [analyzeInputKey] and gates the analysis branch.
-  /// Present only in the librarian-bearing form of the pipeline.
   static const String analyzeGateStepId = 'if_analyze';
 
   /// The branch [analyzeGateStepId] takes when the analysis is not asked for.
@@ -333,7 +281,7 @@ class SkillAnalysisPipeline {
 
 // Shared input field builders for the built-in manual-run pipelines. These are
 // seed defaults (data layer, no BuildContext) so the English labels/help are
-// hardcoded — same convention as the built-in agent/prompt copy in this file.
+// hardcoded — same convention as the built-in prompt copy in this file.
 
 PipelineInput _repoFullNameInput() => PipelineInput(
   key: 'repo_full_name',
@@ -380,14 +328,13 @@ const String _spaceStepId = 'space';
 
 /// Entry node that opens the run's one space (+ checkout).
 ///
-/// [repoIds] exact scope (`[]` = none). [agentIds] always-on roster.
+/// [repoIds] exact scope (`[]` = none).
 /// [pr] → PR room at head. [awaitReady] → `repoLocalPath`. [after] (and the
 /// router branch [afterRouteKey]) when the room opens behind a gate. [conversationTitle] → first stream /
 /// [kPipelineConversationStateKey]. [spaceName] names the room (not [label]);
 /// omit on `pr: true`.
 PipelineStepDefinition _spaceStep({
   required String label,
-  required List<String> agentIds,
   String? spaceName,
   List<String> repoIds = const [],
   String? mode,
@@ -416,10 +363,6 @@ PipelineStepDefinition _spaceStep({
       repoIds: repoIds,
       outputKey: kPipelineSpaceStateKey,
       extras: {
-        // Deduped: `BuiltInAgentIds.coder` falls back to the engineer when no
-        // dedicated coder is seeded, so a pipeline naming both would otherwise
-        // store the same id twice.
-        'agentIds': agentIds.toSet().toList(),
         if (spaceName case final String name) 'spaceName': name,
         if (mode case final String value) 'mode': value,
         if (pr) 'pr': true,
@@ -512,29 +455,24 @@ PipelineStepDefinition _afterSpace(PipelineStepDefinition step) {
 }
 
 /// Seeds for the workspace identified by [workspaceId]. Returns one
-/// [PipelineDefinition] per built-in pipeline, each rewritten so it begins
-/// with the mandatory [StepKind.trigger] entry node (see [_triggerFirst]).
-List<PipelineDefinition> builtInPipelineSeeds({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+/// [PipelineDefinition] per built-in pipeline, each carrying the Agent nodes
+/// its steps link ([withBuiltInAgentNodes]) and rewritten so it begins with
+/// the mandatory [StepKind.trigger] entry node (see [_triggerFirst]).
+List<PipelineDefinition> builtInPipelineSeeds({required String workspaceId}) {
   return [
-    _prReviewSeed(workspaceId: workspaceId, agentIds: agentIds),
+    _prReviewSeed(workspaceId: workspaceId),
     _externalPrWelcomeSeed(workspaceId: workspaceId),
     _repoCleanupSeed(workspaceId: workspaceId),
-    _crossReviewSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _ticketToPrSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _prTriageSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _preMergeGateSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _releaseNotesSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _depAuditSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _prDigestSeed(workspaceId: workspaceId, agentIds: agentIds),
-    _indexCodeSeed(
-      workspaceId: workspaceId,
-      librarianAgentId: agentIds.librarian,
-    ),
-    _meetingSummarySeed(workspaceId: workspaceId, agentIds: agentIds),
-  ].map(_triggerFirst).toList();
+    _crossReviewSeed(workspaceId: workspaceId),
+    _ticketToPrSeed(workspaceId: workspaceId),
+    _prTriageSeed(workspaceId: workspaceId),
+    _preMergeGateSeed(workspaceId: workspaceId),
+    _releaseNotesSeed(workspaceId: workspaceId),
+    _depAuditSeed(workspaceId: workspaceId),
+    _prDigestSeed(workspaceId: workspaceId),
+    _indexCodeSeed(workspaceId: workspaceId),
+    _meetingSummarySeed(workspaceId: workspaceId),
+  ].map(withBuiltInAgentNodes).map(_triggerFirst).toList();
 }
 
 /// Weekly, agentless workspace snapshot and retention. The dependency edge is
@@ -596,15 +534,15 @@ PipelineDefinition _workspaceBackupSeed({required String workspaceId}) {
 }
 
 /// Rewrites [def] so it begins with the mandatory [StepKind.trigger] entry
-/// node. The seed's own entry work-node — the first non-terminal step authored
-/// with no inbound edges — is rewired to fire from the trigger and the trigger
+/// node. The seed's own entry work-node — the first step that does work
+/// authored with no inbound edges — is rewired to fire from the trigger and the trigger
 /// node is prepended just to its left. What actually *starts* a run (manual /
 /// event / schedule) is tracked separately as `PipelineTrigger` rows, seeded
 /// alongside the pipeline.
 PipelineDefinition _triggerFirst(PipelineDefinition def) {
   const triggerId = 'trigger';
   final entry = def.steps.firstWhere(
-    (s) => s.kind != StepKind.terminal && s.triggers.isEmpty,
+    (s) => s.kind.doesWork && s.triggers.isEmpty,
   );
   final triggerNode = PipelineStepDefinition(
     id: triggerId,
@@ -755,10 +693,7 @@ PipelineDefinition _repoCleanupSeed({required String workspaceId}) {
 /// a different specialist mix: security, performance, accessibility.
 /// Takes a PR number as state input. Reuses promptAgent for reviewers
 /// and prReview.comment for the final post.
-PipelineDefinition _crossReviewSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _crossReviewSeed({required String workspaceId}) {
   const securityId = 'security_review';
   const perfId = 'perf_review';
   const a11yId = 'a11y_review';
@@ -767,7 +702,7 @@ PipelineDefinition _crossReviewSeed({
 
   PipelineStepDefinition specialist({
     required String stepId,
-    required String agentId,
+    required BuiltInAgent agent,
     required String label,
     required String prompt,
     required double y,
@@ -780,7 +715,7 @@ PipelineDefinition _crossReviewSeed({
         StepTrigger(sourceStepIds: [_spaceStepId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentId,
+        agentRefs: [agent.stepId],
         inputKeys: const [
           'repo_local_path',
           'pr_title',
@@ -806,12 +741,6 @@ PipelineDefinition _crossReviewSeed({
     // `repoLocalPath`, which is the key every prompt below reads.
     _spaceStep(
       label: 'Cross-review #{{pr_number}}',
-      agentIds: [
-        agentIds.architect,
-        agentIds.engineer,
-        agentIds.librarian,
-        agentIds.ceo,
-      ],
       pr: true,
       awaitReady: true,
       x: 0,
@@ -819,7 +748,7 @@ PipelineDefinition _crossReviewSeed({
     ),
     specialist(
       stepId: securityId,
-      agentId: agentIds.architect,
+      agent: BuiltInAgent.security,
       label: 'Security review',
       prompt:
           'You are a security reviewer. The PR branch is checked out at '
@@ -835,7 +764,7 @@ PipelineDefinition _crossReviewSeed({
     ),
     specialist(
       stepId: perfId,
-      agentId: agentIds.engineer,
+      agent: BuiltInAgent.performance,
       label: 'Performance review',
       prompt:
           'You are a performance reviewer. The PR branch is checked out at '
@@ -851,7 +780,7 @@ PipelineDefinition _crossReviewSeed({
     ),
     specialist(
       stepId: a11yId,
-      agentId: agentIds.librarian,
+      agent: BuiltInAgent.librarian,
       label: 'Accessibility review',
       prompt:
           'You are an accessibility reviewer. The PR branch is checked out '
@@ -874,7 +803,7 @@ PipelineDefinition _crossReviewSeed({
       ],
       waitForStepIds: const [securityId, perfId, a11yId],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         inputKeys: const [
           'security_review_findings',
           'perf_review_findings',
@@ -945,10 +874,7 @@ PipelineDefinition _crossReviewSeed({
 /// push it and open a draft PR (`open_pull_request`), runs a self-review in
 /// parallel and posts the review as a PR comment from the server. Trigger
 /// payload: repoFullName, ticketId, ticketTitle, ticketBody.
-PipelineDefinition _ticketToPrSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _ticketToPrSeed({required String workspaceId}) {
   const setupId = 'setup_branch';
   const implementId = 'implement';
   const findPrId = 'find_pr';
@@ -965,7 +891,6 @@ PipelineDefinition _ticketToPrSeed({
     _spaceStep(
       label: 'Create space for ticket {{ticket_id}}',
       spaceName: 'Implement {{ticket_id}} · {{ticket_title}}',
-      agentIds: [agentIds.coder, agentIds.engineer],
       repoIds: const ['{{repo_id}}'],
       awaitReady: true,
       y: 120,
@@ -1004,7 +929,7 @@ PipelineDefinition _ticketToPrSeed({
         StepTrigger(sourceStepIds: [setupId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.coder,
+        agentRefs: [BuiltInAgent.engineer.stepId],
         label: 'Implement ticket',
         inputKeys: const [
           'repo_local_path',
@@ -1076,7 +1001,7 @@ PipelineDefinition _ticketToPrSeed({
       // `open_pull_request` opens the PR on the server, on the requester's own
       // token. Both meet the workspace's push / open-PR rules.
       config: PipelineNodeConfig(
-        agentId: agentIds.coder,
+        agentRefs: [BuiltInAgent.engineer.stepId],
         label: 'Open draft PR',
         inputKeys: const ['repo_local_path', 'ticket_id', 'ticket_title'],
         extras: _inRunSpace('Open draft PR'),
@@ -1104,7 +1029,7 @@ PipelineDefinition _ticketToPrSeed({
         StepTrigger(sourceStepIds: [implementId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.engineer,
+        agentRefs: [BuiltInAgent.engineer.stepId],
         label: 'Self review',
         inputKeys: const ['repo_local_path', 'ticket_title'],
         extras: _inRunSpace('Self review'),
@@ -1181,17 +1106,14 @@ PipelineDefinition _ticketToPrSeed({
 
 /// Classifies an incoming PR and routes to a tailored review depending on the
 /// class, saving agent tokens on trivial PRs. Demonstrates the router.
-PipelineDefinition _prTriageSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _prTriageSeed({required String workspaceId}) {
   const classifyId = 'classify';
   const switchId = 'route';
 
   PipelineStepDefinition branchReview({
     required String stepId,
     required String routeKey,
-    required String agentId,
+    required BuiltInAgent agent,
     required String label,
     required String prompt,
     required double y,
@@ -1204,7 +1126,7 @@ PipelineDefinition _prTriageSeed({
         StepTrigger(sourceStepIds: const [switchId], routeKey: routeKey),
       ],
       config: PipelineNodeConfig(
-        agentId: agentId,
+        agentRefs: [agent.stepId],
         label: label,
         inputKeys: const ['repo_local_path', 'pr_title', 'pr_number'],
         // The chosen branch's reviewer joins the run's room when it is
@@ -1246,7 +1168,6 @@ PipelineDefinition _prTriageSeed({
     // linked checkout. See `_spaceStep`.
     _spaceStep(
       label: 'PR triage #{{pr_number}}',
-      agentIds: [agentIds.qa],
       pr: true,
       awaitReady: true,
       x: 0,
@@ -1260,7 +1181,7 @@ PipelineDefinition _prTriageSeed({
         StepTrigger(sourceStepIds: [_spaceStepId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.qa,
+        agentRefs: [BuiltInAgent.qa.stepId],
         label: 'Classify PR',
         inputKeys: const ['repo_local_path', 'pr_title', 'pr_number'],
         extras: _inRunSpace('Classify PR'),
@@ -1301,7 +1222,7 @@ PipelineDefinition _prTriageSeed({
     branchReview(
       stepId: 'docs_review',
       routeKey: 'docs',
-      agentId: agentIds.librarian,
+      agent: BuiltInAgent.librarian,
       label: 'Docs check',
       prompt:
           'Docs-only PR at `{{repo_local_path}}` (#{{pr_number}} — '
@@ -1312,7 +1233,7 @@ PipelineDefinition _prTriageSeed({
     branchReview(
       stepId: 'security_review',
       routeKey: 'security',
-      agentId: agentIds.architect,
+      agent: BuiltInAgent.security,
       label: 'Security review',
       prompt:
           'Security-sensitive PR at `{{repo_local_path}}` (#{{pr_number}} — '
@@ -1323,7 +1244,7 @@ PipelineDefinition _prTriageSeed({
     branchReview(
       stepId: 'standard_review',
       routeKey: 'standard',
-      agentId: agentIds.engineer,
+      agent: BuiltInAgent.engineer,
       label: 'Standard review',
       prompt:
           'PR at `{{repo_local_path}}` (#{{pr_number}} — {{pr_title}}). '
@@ -1387,10 +1308,7 @@ PipelineDefinition _prTriageSeed({
 ///
 /// It never merges. No pipeline step merges as the bot: merging stays a
 /// person's action on the PR page, so an approval marks the PR ready for them.
-PipelineDefinition _preMergeGateSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _preMergeGateSeed({required String workspaceId}) {
   const reviewId = 'review';
   const gateId = 'gate';
   const routeId = 'route';
@@ -1402,7 +1320,6 @@ PipelineDefinition _preMergeGateSeed({
     // linked checkout. See `_spaceStep`.
     _spaceStep(
       label: 'Pre-merge gate #{{pr_number}}',
-      agentIds: [agentIds.engineer, agentIds.ceo],
       pr: true,
       awaitReady: true,
       x: 0,
@@ -1416,7 +1333,7 @@ PipelineDefinition _preMergeGateSeed({
         StepTrigger(sourceStepIds: [_spaceStepId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.engineer,
+        agentRefs: [BuiltInAgent.engineer.stepId],
         label: 'Review',
         inputKeys: const ['repo_local_path', 'pr_title', 'pr_number'],
         extras: _inRunSpace('Review'),
@@ -1437,7 +1354,7 @@ PipelineDefinition _preMergeGateSeed({
         StepTrigger(sourceStepIds: [reviewId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         label: 'Approval gate',
         inputKeys: const ['consolidated_findings', 'pr_number'],
         extras: _inRunSpace('Approval gate'),
@@ -1535,13 +1452,10 @@ PipelineDefinition _preMergeGateSeed({
   );
 }
 
-// Tier 2 — Release notes compiler (on PrMerged)
+// Tier 2 — Release notes compiler (run by hand on a merged PR)
 
 /// Collects the merged commit range and drafts a categorized changelog entry.
-PipelineDefinition _releaseNotesSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _releaseNotesSeed({required String workspaceId}) {
   const collectId = 'collect';
   const draftId = 'draft';
 
@@ -1575,7 +1489,6 @@ PipelineDefinition _releaseNotesSeed({
     _spaceStep(
       label: 'Create space for release notes #{{pr_number}}',
       spaceName: 'Release notes · PR #{{pr_number}}',
-      agentIds: [agentIds.librarian],
       after: const [collectId],
       x: 280,
     ),
@@ -1587,7 +1500,7 @@ PipelineDefinition _releaseNotesSeed({
         StepTrigger(sourceStepIds: [_spaceStepId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.librarian,
+        agentRefs: [BuiltInAgent.librarian.stepId],
         label: 'Draft release notes',
         inputKeys: const ['commit_log'],
         extras: _inRunSpace('Draft release notes'),
@@ -1616,8 +1529,8 @@ PipelineDefinition _releaseNotesSeed({
     workspaceId: workspaceId,
     name: 'Release notes',
     description:
-        'On a merged PR, collects the commit range and drafts a categorized '
-        'changelog entry. Triggered on PrMerged. Provide repo_full_name + pr_number.',
+        'For a merged PR, collects its commits and drafts a categorized '
+        'changelog entry. Run it with repo_full_name + pr_number.',
     isBuiltIn: true,
     isEnabled: false,
     inputs: [_repoFullNameInput(), _prNumberInput()],
@@ -1632,10 +1545,7 @@ PipelineDefinition _releaseNotesSeed({
 /// language so we never burn agent tokens auditing a manifest the repo doesn't
 /// have. The surviving branches converge on a consolidation join; skipped
 /// branches don't stall it.
-PipelineDefinition _depAuditSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _depAuditSeed({required String workspaceId}) {
   const consolidateId = 'consolidate';
 
   // A `fileExists` router that routes "true" when any of [manifests] is present
@@ -1686,7 +1596,7 @@ PipelineDefinition _depAuditSeed({
         StepTrigger(sourceStepIds: [checkId], routeKey: 'true'),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.architect,
+        agentRefs: [BuiltInAgent.security.stepId],
         label: label,
         inputKeys: const ['repo_local_path'],
         // Up to five auditors run off the same clone. Each keeps its own
@@ -1713,7 +1623,6 @@ PipelineDefinition _depAuditSeed({
     _spaceStep(
       label: 'Create space for {{repo_name}} dependency audit',
       spaceName: 'Dependency audit · {{repo_name}}',
-      agentIds: [agentIds.architect, agentIds.ceo],
       repoIds: const ['{{repo_id}}'],
       awaitReady: true,
       x: 0,
@@ -1807,7 +1716,7 @@ PipelineDefinition _depAuditSeed({
         'audit_yarn',
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentRefs: [BuiltInAgent.lead.stepId],
         label: 'Consolidate audit',
         inputKeys: const [
           'audit_dart_findings',
@@ -1861,10 +1770,7 @@ PipelineDefinition _depAuditSeed({
 
 /// Gathers open + recently-merged PRs and posts a stand-up digest to a space.
 /// Provide repoFullName + spaceId (the latter via trigger payload / state).
-PipelineDefinition _prDigestSeed({
-  required String workspaceId,
-  required BuiltInAgentIds agentIds,
-}) {
+PipelineDefinition _prDigestSeed({required String workspaceId}) {
   const gatherId = 'gather';
   const gateId = 'if_prs';
   const summarizeId = 'summarize';
@@ -1906,7 +1812,6 @@ PipelineDefinition _prDigestSeed({
     _spaceStep(
       label: 'Create space for {{repo_name}} PR digest',
       spaceName: 'PR digest · {{repo_name}}',
-      agentIds: [agentIds.librarian],
       after: const [gateId],
       afterRouteKey: 'true',
       x: 560,
@@ -1919,7 +1824,7 @@ PipelineDefinition _prDigestSeed({
         StepTrigger(sourceStepIds: [_spaceStepId]),
       ],
       config: PipelineNodeConfig(
-        agentId: agentIds.librarian,
+        agentRefs: [BuiltInAgent.librarian.stepId],
         label: 'Summarize digest',
         inputKeys: const ['pr_json'],
         extras: _inRunSpace('Summarize digest'),
@@ -1982,15 +1887,16 @@ PipelineDefinition _prDigestSeed({
   );
 }
 
-/// Background code indexing, triggered by `RepoAdded`. A single self-contained
-/// step walks the repo, extracts symbols/edges with tree-sitter (in worker
-/// isolates) and ingests them into the code graph. Enabled by default; the
-/// step no-ops gracefully when the tree-sitter natives aren't installed.
-/// The agentless built-in code-indexing pipeline for [workspaceId]. Exposed so
-/// it can be ensured independently of the agent-based pipelines (e.g. a startup
-/// re-seed for workspaces created before the pipeline existed).
-PipelineDefinition indexCodePipeline(String workspaceId) =>
-    _triggerFirst(_indexCodeSeed(workspaceId: workspaceId));
+/// Background code indexing, triggered by `RepoAdded`. The index step walks
+/// the repo, extracts symbols/edges with tree-sitter (in worker isolates) and
+/// ingests them into the code graph; a run that asks for it then has the
+/// librarian record architecture facts. Enabled by default; the step no-ops
+/// gracefully when the tree-sitter natives aren't installed. The same
+/// definition [builtInPipelineSeeds] returns for `index_code`, exposed so it
+/// can be ensured on its own.
+PipelineDefinition indexCodePipeline(String workspaceId) => _triggerFirst(
+  withBuiltInAgentNodes(_indexCodeSeed(workspaceId: workspaceId)),
+);
 
 /// The `skill_analysis` builtin (the skills antivirus as a pipeline): one
 /// agentless scan step over the workspace's installed skills. Agentless, so

@@ -1,20 +1,19 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/ticketing/presentation/ticket_view_mode.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/new_ticket_dialog.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticket_assignee_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu_keys.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_detail_panel.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_property_pickers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -62,10 +61,12 @@ class TicketsScreen extends ConsumerWidget {
 
     final boardAsync = ref.watch(ticketBoardProvider(workspaceId));
     final viewMode = ref.watch(ticketViewModeProvider);
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
-    final agentNames = {for (final a in agents) a.id: a.name};
+    // The current person reads as "You", everyone else by name.
+    final me = ref.watch(currentUserIdProvider);
+    final assigneeNames = {
+      ...ref.watch(ticketAssigneeNamesProvider(workspaceId)),
+      ?me: l10n.messageAuthorYou,
+    };
 
     return ColoredBox(
       color: t.canvas,
@@ -105,7 +106,7 @@ class TicketsScreen extends ConsumerWidget {
                       if (viewMode == TicketViewMode.board) {
                         return _BoardView(
                           board: board,
-                          agentNames: agentNames,
+                          assigneeNames: assigneeNames,
                           workspaceId: workspaceId,
                           onOpen: (id) {
                             ref
@@ -122,7 +123,7 @@ class TicketsScreen extends ConsumerWidget {
                       }
                       final master = _MasterList(
                         board: board,
-                        agentNames: agentNames,
+                        assigneeNames: assigneeNames,
                         selectedTicketId: selectedTicketId,
                         workspaceId: workspaceId,
                       );
@@ -282,20 +283,19 @@ class _ViewToggle extends StatelessWidget {
   }
 }
 
-
 /// The left (master) pane: the status-grouped ticket list. The currently open
 /// ticket is highlighted. The bulk-action bar floats over the whole frame (see
 /// [TicketsScreen.build]), not just this pane.
 class _MasterList extends StatelessWidget {
   const _MasterList({
     required this.board,
-    required this.agentNames,
+    required this.assigneeNames,
     required this.selectedTicketId,
     required this.workspaceId,
   });
 
   final Map<TicketStatus, List<Ticket>> board;
-  final Map<String, String> agentNames;
+  final Map<String, String> assigneeNames;
   final String? selectedTicketId;
   final String workspaceId;
 
@@ -303,24 +303,23 @@ class _MasterList extends StatelessWidget {
   Widget build(BuildContext context) {
     return _TicketListView(
       board: board,
-      agentNames: agentNames,
+      assigneeNames: assigneeNames,
       selectedTicketId: selectedTicketId,
       workspaceId: workspaceId,
     );
   }
 }
 
-
 class _TicketListView extends StatelessWidget {
   const _TicketListView({
     required this.board,
-    required this.agentNames,
+    required this.assigneeNames,
     required this.selectedTicketId,
     required this.workspaceId,
   });
 
   final Map<TicketStatus, List<Ticket>> board;
-  final Map<String, String> agentNames;
+  final Map<String, String> assigneeNames;
   final String? selectedTicketId;
   final String workspaceId;
 
@@ -361,32 +360,16 @@ class _TicketListView extends StatelessWidget {
           _BoardRow(:final ticket) => _TicketListRow(
             key: ValueKey(ticket.id),
             ticket: ticket,
-            assigneeName: _assigneeName(
-              AppLocalizations.of(context),
-              ticket,
-              agentNames,
-            ),
+            assigneeName: switch (ticket.assignedUserId) {
+              final id? => assigneeNames[id] ?? id,
+              null => null,
+            },
             isOpen: ticket.id == selectedTicketId,
             workspaceId: workspaceId,
           ),
         };
       },
     );
-  }
-
-  String? _assigneeName(
-    AppLocalizations l10n,
-    Ticket ticket,
-    Map<String, String> agentNames,
-  ) {
-    final id = ticket.assignedAgentId;
-    if (id == null) {
-      return null;
-    }
-    if (ticket.isAssignedToUser) {
-      return l10n.messageAuthorYou;
-    }
-    return agentNames[id] ?? id;
   }
 }
 
@@ -612,7 +595,6 @@ class _RowCheckbox extends StatelessWidget {
   }
 }
 
-
 /// A floating bar pinned to the bottom-center of the list view while one or
 /// more tickets are selected. Offers status / priority / delete across the
 /// whole selection, plus a clear-selection control.
@@ -634,9 +616,6 @@ class _BulkActionBar extends ConsumerWidget {
     // connected server (e.g. in widget tests / offline).
     late final workflow = ref.read(ticketWorkflowServiceProvider);
     final ids = selection.toList();
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
     // The selected tickets (for label union math) + the workspace's label
     // universe (existing labels are what a bulk pick offers).
     final allTickets =
@@ -758,76 +737,24 @@ class _BulkActionBar extends ConsumerWidget {
               onTap: toggle,
               child: _BarChipLabel(icon: AppIcons.user, label: l10n.assignee),
             ),
-            menu: (context, toggle) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CcTile(
-                    leading: const TicketAssigneeAvatar(name: null, size: 18),
-                    title: l10n.unassigned,
-                    onTap: () {
-                      unawaited(
-                        runTicketWrite(
-                          () => Future.wait([
-                            for (final id in ids)
-                              workflow.assign(id, workspaceId: workspaceId),
-                          ]),
+            menu: (context, toggle) => TicketAssigneeMenu(
+              workspaceId: workspaceId,
+              selectedUserId: null,
+              onPick: (userId) {
+                unawaited(
+                  runTicketWrite(
+                    () => Future.wait([
+                      for (final id in ids)
+                        workflow.assign(
+                          id,
+                          workspaceId: workspaceId,
+                          assignedUserId: userId,
                         ),
-                      );
-                      toggle();
-                    },
+                    ]),
                   ),
-                  CcTile(
-                    leading: TicketAssigneeAvatar(
-                      name: l10n.messageAuthorYou,
-                      size: 18,
-                    ),
-                    title: l10n.messageAuthorYou,
-                    onTap: () {
-                      final me = ref.read(currentUserIdProvider);
-                      if (me == null) {
-                        return;
-                      }
-                      unawaited(
-                        runTicketWrite(
-                          () => Future.wait([
-                            for (final id in ids)
-                              workflow.assign(
-                                id,
-                                workspaceId: workspaceId,
-                                assigneeId: me,
-                                assigneeType: PrincipalType.user,
-                              ),
-                          ]),
-                        ),
-                      );
-                      toggle();
-                    },
-                  ),
-                  for (final a in agents)
-                    CcTile(
-                      leading: TicketAssigneeAvatar(name: a.name, size: 18),
-                      title: a.name,
-                      onTap: () {
-                        unawaited(
-                          runTicketWrite(
-                            () => Future.wait([
-                              for (final id in ids)
-                                workflow.assign(
-                                  id,
-                                  workspaceId: workspaceId,
-                                  assigneeId: a.id,
-                                ),
-                            ]),
-                          ),
-                        );
-                        toggle();
-                      },
-                    ),
-                ],
-              ),
+                );
+                toggle();
+              },
             ),
           ),
           const SizedBox(width: 6),
@@ -1023,17 +950,16 @@ class _BarDivider extends StatelessWidget {
   }
 }
 
-
 class _BoardView extends StatelessWidget {
   const _BoardView({
     required this.board,
-    required this.agentNames,
+    required this.assigneeNames,
     required this.onOpen,
     required this.workspaceId,
   });
 
   final Map<TicketStatus, List<Ticket>> board;
-  final Map<String, String> agentNames;
+  final Map<String, String> assigneeNames;
   final ValueChanged<String> onOpen;
   final String workspaceId;
 
@@ -1047,7 +973,7 @@ class _BoardView extends StatelessWidget {
           _BoardColumn(
             status: column,
             tickets: board[column] ?? const [],
-            agentNames: agentNames,
+            assigneeNames: assigneeNames,
             onOpen: onOpen,
             workspaceId: workspaceId,
           ),
@@ -1060,14 +986,14 @@ class _BoardColumn extends StatelessWidget {
   const _BoardColumn({
     required this.status,
     required this.tickets,
-    required this.agentNames,
+    required this.assigneeNames,
     required this.onOpen,
     required this.workspaceId,
   });
 
   final TicketStatus status;
   final List<Ticket> tickets;
-  final Map<String, String> agentNames;
+  final Map<String, String> assigneeNames;
   final ValueChanged<String> onOpen;
   final String workspaceId;
 
@@ -1115,7 +1041,7 @@ class _BoardColumn extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _TicketCard(
                   ticket: tickets[i],
-                  assigneeName: agentNames[tickets[i].assignedAgentId],
+                  assigneeName: assigneeNames[tickets[i].assignedUserId],
                   onOpen: onOpen,
                   workspaceId: workspaceId,
                 ),
@@ -1144,7 +1070,6 @@ class _TicketCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final isUser = ticket.isAssignedToUser;
     final card = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onSecondaryTapDown: (details) => showTicketContextMenu(
@@ -1177,12 +1102,8 @@ class _TicketCard extends ConsumerWidget {
               children: [
                 TicketPriorityIndicator(priority: ticket.priority),
                 const Spacer(),
-                if (assigneeName != null || isUser)
-                  TicketAssigneeAvatar(
-                    name: isUser
-                        ? AppLocalizations.of(context).messageAuthorYou
-                        : assigneeName,
-                  ),
+                if (assigneeName != null)
+                  TicketAssigneeAvatar(name: assigneeName),
               ],
             ),
           ],

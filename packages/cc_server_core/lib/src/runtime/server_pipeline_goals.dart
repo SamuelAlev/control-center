@@ -15,18 +15,17 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_stat
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_pipeline_link.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
-import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/goal_pursue_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/goal_pursuit_port.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_budget_gate.dart';
-import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
-    show kPipelineRequestedByKey;
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_host/cc_host.dart' show CcHostLog;
 import 'package:cc_infra/cc_infra.dart'
     show GoalSupervisor, kImprovementGoalField;
+import 'package:cc_server_core/src/catalog/pipeline_run_cap_ops.dart'
+    show pipelineRunRequester, pipelineRunSpace;
 
 /// How long a pursued goal's wake waits before the cap is checked again.
 const Duration kBudgetWakeDeferral = Duration(minutes: 5);
@@ -52,9 +51,9 @@ const Duration kBudgetWakeDeferral = Duration(minutes: 5);
 ///   cap. A run that ended or went away while the server was down is caught
 ///   at boot ([recover]) and at the goal's next wake.
 /// - [WakeAdmissionGuard]: a linked goal's wake (the improvement review of
-///   its completion too) waits while the orchestration that owns the run is
-///   at its cap, and the run is held; otherwise its run spends at most the
-///   lower of what is left of the goal and of the orchestration.
+///   its completion too) waits while the pipeline run is at its cap, and the
+///   run is held; otherwise its run spends at most the lower of what is left
+///   of the goal and of the pipeline run.
 class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
   /// Creates the binding.
   PipelineGoalPursuits({
@@ -71,7 +70,7 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
 
   PipelineEngine? _engine;
   PipelineRunRepository? _runs;
-  OrchestrationBudgetGate? _gate;
+  PipelineRunCapGate? _gate;
 
   final List<StreamSubscription<Object?>> _subs = [];
 
@@ -80,7 +79,7 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
   void bind({
     required PipelineEngine engine,
     required PipelineRunRepository runs,
-    required OrchestrationBudgetGate gate,
+    required PipelineRunCapGate gate,
   }) {
     _engine = engine;
     _runs = runs;
@@ -108,7 +107,7 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
       );
   }
 
-  /// Boot recovery: held runs are watched for a raised cap again, and an
+  /// Boot recovery: held runs whose cap was raised meanwhile resume, and an
   /// active linked goal whose pipeline run ended or went away while the
   /// server was down is cancelled.
   Future<void> recover() async {
@@ -142,7 +141,6 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required String objective,
     required GoalContract? contract,
     required int costCapMicros,
@@ -158,7 +156,6 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
-        agentId: agentId,
         objective: objective,
         contract: contract,
         costCapMicros: costCapMicros,
@@ -169,9 +166,12 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
       );
     } on GoalAlreadyActiveException {
       // A restart between the start and the step recording the goal's id:
-      // the agent's active goal is this step's when its row says so. Any
-      // other active goal of the agent refuses.
-      final active = await _goals.getActiveForAgent(workspaceId, agentId);
+      // the conversation's active goal is this step's when its row says so.
+      // Any other active goal of the conversation refuses.
+      final active = await _goals.getActiveForConversation(
+        workspaceId,
+        conversationId,
+      );
       if (active == null ||
           active.workspaceId != workspaceId ||
           active.pipeline != link) {
@@ -280,9 +280,6 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
   /// Cancels the linked goals of [pipelineRunId] that are still going: the
   /// run ended, and its cap no longer stands over them.
   Future<void> onPipelineEnded(String workspaceId, String pipelineRunId) async {
-    // A run held at its cap and then cancelled or failed is never resumed,
-    // so its orchestration watch would otherwise last as long as the server.
-    _gate?.forget(pipelineRunId);
     for (final goal in await _goals.listForPipelineRun(
       workspaceId,
       pipelineRunId,
@@ -325,16 +322,16 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
         return const WakeAdmission.skip(kPipelineRunEndedSkip);
       }
       // The review of a completion may outlive its run (the goal finished
-      // the last step), but never the orchestration's cap.
+      // the last step), but never the run's cap.
       final left = await gate.remainder(ws, link.pipelineRunId);
       if (left != null && left <= 0) {
-        return const WakeAdmission.skip(kOrchestrationBudgetHoldReason);
+        return const WakeAdmission.skip(kBudgetCapHoldReason);
       }
       return _within(goal, left);
     }
     if (await engine.holdIfOverBudget(ws, link.pipelineRunId)) {
       return WakeAdmission.defer(
-        reason: kOrchestrationBudgetHoldReason,
+        reason: kBudgetCapHoldReason,
         until: now.add(kBudgetWakeDeferral),
       );
     }
@@ -342,7 +339,7 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
     if (left != null && left <= 0) {
       // Spent past the cap since the check: held at the next one.
       return WakeAdmission.defer(
-        reason: kOrchestrationBudgetHoldReason,
+        reason: kBudgetCapHoldReason,
         until: now.add(kBudgetWakeDeferral),
       );
     }
@@ -350,17 +347,16 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
   }
 
   /// Admits within the lowest of what is left: of [goal] and of its
-  /// orchestration ([orchestrationLeft], null when it has no cap). A goal
-  /// with nothing left does not lift the orchestration's bound: its own
-  /// segment is the goal's guard's to refuse, and a review of its completion
-  /// runs within the orchestration's remainder. Nothing left of the
-  /// orchestration skips the wake (`orchestration_budget`).
-  static WakeAdmission _within(AgentGoalRun goal, int? orchestrationLeft) {
-    if (orchestrationLeft != null && orchestrationLeft <= 0) {
-      return const WakeAdmission.skip(kOrchestrationBudgetHoldReason);
+  /// pipeline run ([runLeft], null when it has no cap). A goal with nothing
+  /// left does not lift the run's bound: its own segment is the goal's
+  /// guard's to refuse, and a review of its completion runs within the run's
+  /// remainder. Nothing left of the run skips the wake (`budget_cap`).
+  static WakeAdmission _within(AgentGoalRun goal, int? runLeft) {
+    if (runLeft != null && runLeft <= 0) {
+      return const WakeAdmission.skip(kBudgetCapHoldReason);
     }
     final goalLeft = goal.costCapMicros - goal.costMicros;
-    final bounds = [?orchestrationLeft, if (goalLeft > 0) goalLeft];
+    final bounds = [?runLeft, if (goalLeft > 0) goalLeft];
     if (bounds.isEmpty) {
       return const WakeAdmission.admit();
     }
@@ -380,14 +376,15 @@ const Duration kGoalRecordWaitStep = Duration(milliseconds: 100);
 /// The skip reason of a linked goal's wake whose pipeline run ended.
 const String kPipelineRunEndedSkip = 'pipeline_run_ended';
 
-/// [PipelineBudgetGate] over the orchestration that owns a run: at or past
-/// its `maxCostMicros` (a positive cap) the run is held. The first hold is
-/// told once ([PipelineRunHeld] → a `review` notification, and a system row
-/// in the orchestration's space); a raised cap resumes the run.
-class OrchestrationBudgetGate implements PipelineBudgetGate {
+/// [PipelineBudgetGate] over a run's own cap (`pipeline_runs.max_cost_micros`,
+/// copied from its pipeline when it started): at or past it the run is held.
+/// The hold is told once ([PipelineRunHeld] → a `review` notification, and a
+/// system row in the run's space). A raise (`pipeline_run.raiseCap`) resumes
+/// the run itself; [rewatchHeld] resumes, at boot, a run whose cap was raised
+/// while the server was down.
+class PipelineRunCapGate implements PipelineBudgetGate {
   /// Creates the gate.
-  OrchestrationBudgetGate({
-    required this._orchestrations,
+  PipelineRunCapGate({
     required this._runs,
     required this._messages,
     required this._eventBus,
@@ -395,52 +392,36 @@ class OrchestrationBudgetGate implements PipelineBudgetGate {
     required this._now,
   });
 
-  final OrchestrationRepository _orchestrations;
   final PipelineRunRepository _runs;
   final MessagingRepository _messages;
   final DomainEventBus _eventBus;
   final PipelineEngine Function() _engine;
   final DateTime Function() _now;
 
-  /// Held runs watched for a raised cap, by run id.
-  final Map<String, StreamSubscription<Object?>> _watches = {};
-
-  /// What the orchestration that owns run [runId] has left to spend, or
-  /// null when it has no cap (or no orchestration owns the run).
+  /// What run [runId] has left to spend under its cap, or null when it has
+  /// no cap (or is not a run of [workspaceId]).
   Future<int?> remainder(String workspaceId, String runId) async {
-    final orchestration = await _orchestrations.forPipelineRun(
-      workspaceId,
-      runId,
-    );
-    final cap = orchestration?.maxCostMicros;
-    if (cap == null || cap <= 0) {
+    final run = await _runs.getRun(runId);
+    final cap = run?.maxCostMicros;
+    if (run == null || run.workspaceId != workspaceId || cap == null) {
       return null;
     }
-    final run = await _runs.getRun(runId);
-    return cap -
-        (run != null && run.workspaceId == workspaceId
-            ? run.totalCostMicros
-            : 0);
+    return cap - run.totalCostMicros;
   }
 
   @override
   Future<PipelineBudgetHold?> check(PipelineRun run) async {
-    final orchestration = await _orchestrations.forPipelineRun(
-      run.workspaceId,
-      run.id,
-    );
-    final cap = orchestration?.maxCostMicros;
-    if (orchestration == null || cap == null || cap <= 0) {
+    final fresh = await _runs.getRun(run.id);
+    final cap = (fresh ?? run).maxCostMicros;
+    if (cap == null) {
       return null;
     }
-    final spent = (await _runs.getRun(run.id))?.totalCostMicros ?? 0;
+    final spent = (fresh ?? run).totalCostMicros;
     if (spent < cap) {
       return null;
     }
-    _watch(run.workspaceId, run.id, orchestration.id);
     return PipelineBudgetHold(
-      reason: kOrchestrationBudgetHoldReason,
-      orchestrationId: orchestration.id,
+      reason: kBudgetCapHoldReason,
       capMicros: cap,
       spentMicros: spent,
       heldAt: _now(),
@@ -449,28 +430,20 @@ class OrchestrationBudgetGate implements PipelineBudgetGate {
 
   @override
   Future<void> onHeld(PipelineRun run, PipelineBudgetHold hold) async {
-    final orchestration = await _orchestrations.forPipelineRun(
-      run.workspaceId,
-      run.id,
-    );
-    final requester = run.triggerPayload?[kPipelineRequestedByKey];
+    final spaceId = pipelineRunSpace(run);
     _eventBus.publish(
       PipelineRunHeld(
         workspaceId: run.workspaceId,
         pipelineRunId: run.id,
-        orchestrationId: hold.orchestrationId,
-        spaceId: orchestration?.spaceId,
+        spaceId: spaceId,
         reason: hold.reason,
         capMicros: hold.capMicros,
         spentMicros: hold.spentMicros,
-        requestedByUserId: requester is String && requester.isNotEmpty
-            ? requester
-            : null,
+        requestedByUserId: pipelineRunRequester(run),
         occurredAt: _now(),
       ),
     );
-    final spaceId = orchestration?.spaceId;
-    if (spaceId != null && spaceId.isNotEmpty) {
+    if (spaceId != null) {
       await _messages.sendMessage(
         workspaceId: run.workspaceId,
         spaceId: spaceId,
@@ -484,39 +457,13 @@ class OrchestrationBudgetGate implements PipelineBudgetGate {
 
   /// The system row a hold posts.
   static String budgetHoldNotice(PipelineBudgetHold hold) =>
-      'This orchestration reached its cost cap '
+      'This pipeline run reached its cost cap '
       '(${formatUsdMicros(hold.spentMicros)} spent of '
       '${formatUsdMicros(hold.capMicros)}). Its remaining steps are held; '
       'raise the cap to resume.';
 
-  void _watch(String workspaceId, String runId, String orchestrationId) {
-    if (_watches.containsKey(runId)) {
-      return;
-    }
-    _watches[runId] = _orchestrations
-        .watchById(workspaceId, orchestrationId)
-        .listen((orchestration) {
-          if (orchestration == null) {
-            return;
-          }
-          unawaited(
-            _engine()
-                .resumeHeld(workspaceId, runId)
-                .then((resumed) async {
-                  final run = await _runs.getRun(runId);
-                  if (resumed || run == null || run.isTerminal) {
-                    await _watches.remove(runId)?.cancel();
-                  }
-                })
-                .catchError((Object e) {
-                  CcHostLog.warning('budget hold $runId: resume failed: $e');
-                }),
-          );
-        });
-  }
-
-  /// After a restart: watches every held run again, and resumes the ones
-  /// whose cap was raised while the server was down.
+  /// After a restart: resumes the held runs whose cap was raised while the
+  /// server was down.
   Future<void> rewatchHeld() async {
     for (final run in await _runs.nonTerminalRuns()) {
       if (!run.state.containsKey(kBudgetHoldStateKey)) {
@@ -526,16 +473,5 @@ class OrchestrationBudgetGate implements PipelineBudgetGate {
         await _engine().resumeHeld(run.workspaceId, run.id);
       }
     }
-  }
-
-  /// Stops watching the orchestration of run [runId], which ended.
-  void forget(String runId) => unawaited(_watches.remove(runId)?.cancel());
-
-  /// Stops watching.
-  Future<void> dispose() async {
-    for (final sub in _watches.values) {
-      await sub.cancel();
-    }
-    _watches.clear();
   }
 }

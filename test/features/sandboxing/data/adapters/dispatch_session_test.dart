@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -17,6 +18,7 @@ import 'package:cc_domain/core/domain/value_objects/sandbox_spec.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
 import 'package:cc_infra/src/dispatch/backend_registry.dart';
 import 'package:cc_infra/src/dispatch/dispatch_session.dart';
@@ -71,31 +73,6 @@ class FakeSandboxPort implements SandboxPort {
   Future<void> destroy(SandboxHandle handle) async {}
 }
 
-class FakeAgentRepository implements AgentRepository {
-  Agent? agentToReturn;
-
-  @override
-  Stream<List<Agent>> watchAll() => Stream.value([]);
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) => Stream.value([]);
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async => agentToReturn;
-
-  @override
-  Future<Agent?> findByWorkspaceAndName(
-    String workspaceId,
-    String name,
-  ) async => null;
-
-  @override
-  Future<void> upsert(Agent agent) async {}
-
-  @override
-  Future<void> delete(String workspaceId, String id) async {}
-}
-
 class FakeAgentRunLogRepository implements AgentRunLogRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -106,12 +83,6 @@ class FakeAgentRunLogRepository implements AgentRunLogRepository {
     String pipelineStepId,
   ) async => const [];
 
-  @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => null;
-
   AgentRunLog? logToReturn;
   AgentRunLog? lastUpserted;
 
@@ -120,10 +91,6 @@ class FakeAgentRunLogRepository implements AgentRunLogRepository {
     String workspaceId,
     String pipelineRunId,
   ) async => const [];
-  @override
-  Stream<List<AgentRunLog>> watchByAgent(String workspaceId, String agentId) =>
-      Stream.value([]);
-
   @override
   Stream<List<AgentRunLog>> watchRecent(int limit) => Stream.value([]);
 
@@ -217,9 +184,19 @@ class ControllableSandboxPort extends FakeSandboxPort {
 /// before it reaches `onResolveHandle`/`exec`.
 Future<String?> _fakeResolveBinary(String binary) async => '/usr/bin/$binary';
 
+/// The orchestrator of conversation `conv-1` in workspace `ws-1`.
+RunActor _actor({
+  String workspaceId = 'ws-1',
+  String conversationId = 'conv-1',
+  String modelId = 'test-model',
+}) => RunActor(
+  workspaceId: workspaceId,
+  conversationId: conversationId,
+  settings: RunSettings(adapterId: 'claude-code', modelId: modelId),
+);
+
 SandboxDispatchDeps _makeDeps({
   FakeSandboxPort? sandbox,
-  FakeAgentRepository? agentRepo,
   FakeAgentRunLogRepository? runLogRepo,
   DomainEventBus? eventBus,
 }) {
@@ -228,7 +205,6 @@ SandboxDispatchDeps _makeDeps({
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: sandbox ?? FakeSandboxPort(),
-    agentRepo: agentRepo ?? FakeAgentRepository(),
     runLogRepo: runLogRepo,
     eventBus: eventBus,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -250,7 +226,6 @@ DispatchSession _makeSession({
 }) {
   return DispatchSession(
     freshHistory: false,
-    readOnly: false,
     deps: deps ?? _makeDeps(),
     onResolveHandle:
         ({required sessionId, required spec, required emit}) async =>
@@ -260,11 +235,8 @@ DispatchSession _makeSession({
     cliName: cliName,
     prompt: prompt,
     agentDirHostPath: '/tmp/test-agent',
-    modelId: 'test-model',
     callerEnv: {'HOME': '/tmp'},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
+    actor: _actor(),
     runLogId: null,
     mode: mode,
     resolveBinary: resolveBinary,
@@ -278,7 +250,6 @@ void main() {
   group('SandboxDispatchDeps', () {
     test('stores all fields', () {
       final sandbox = FakeSandboxPort();
-      final agentRepo = FakeAgentRepository();
       final runLogRepo = FakeAgentRunLogRepository();
       final eventBus = DomainEventBus();
 
@@ -287,14 +258,12 @@ void main() {
           posture: HostExecutionPosture.offByOwner,
         ),
         sandbox: sandbox,
-        agentRepo: agentRepo,
         runLogRepo: runLogRepo,
         eventBus: eventBus,
         backendRegistry: buildBackendRegistry(),
       );
 
       expect(deps.sandbox, same(sandbox));
-      expect(deps.agentRepo, same(agentRepo));
       expect(deps.runLogRepo, same(runLogRepo));
       expect(deps.eventBus, same(eventBus));
     });
@@ -310,7 +279,6 @@ void main() {
 
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: deps,
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async =>
@@ -323,11 +291,8 @@ void main() {
         cliName: 'claude',
         prompt: 'test prompt',
         agentDirHostPath: '/tmp/agent',
-        modelId: 'gpt-4',
         callerEnv: {'HOME': '/home'},
-        agentId: 'agent-1',
-        workspaceId: 'ws-1',
-        conversationId: 'conv-1',
+        actor: _actor(modelId: 'gpt-4'),
         runLogId: 'log-1',
         mode: Mode.chat,
         ticketId: 'TICKET-42',
@@ -341,7 +306,7 @@ void main() {
       expect(session.agentDirHostPath, '/tmp/agent');
       expect(session.modelId, 'gpt-4');
       expect(session.callerEnv, {'HOME': '/home'});
-      expect(session.agentId, 'agent-1');
+      expect(session.runRole, RunRole.agent);
       expect(session.workspaceId, 'ws-1');
       expect(session.conversationId, 'conv-1');
       expect(session.runLogId, 'log-1');
@@ -353,7 +318,6 @@ void main() {
     test('optional fields default to null', () {
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: _makeDeps(),
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async =>
@@ -366,19 +330,12 @@ void main() {
         cliName: 'claude',
         prompt: '',
         agentDirHostPath: '/tmp',
-        modelId: null,
         callerEnv: {},
-        agentId: null,
-        workspaceId: null,
-        conversationId: null,
+        actor: _actor(),
         runLogId: null,
         mode: Mode.chat,
       );
 
-      expect(session.modelId, isNull);
-      expect(session.agentId, isNull);
-      expect(session.workspaceId, isNull);
-      expect(session.conversationId, isNull);
       expect(session.runLogId, isNull);
       expect(session.ticketId, isNull);
       expect(session.wakeContext, isNull);
@@ -563,14 +520,14 @@ void main() {
       final events = <AgentProcessEvent>[];
       session.controller.stream.listen(events.add);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       await Future<void>.delayed(Duration.zero);
 
       final debugEvents = events.whereType<DebugEvent>().toList();
       expect(debugEvents, isNotEmpty);
       final terminationMsg = debugEvents.any(
-        (e) => e.content.contains('stopped by request'),
+        (e) => e.content.contains('stopped (stopped_by_user)'),
       );
       expect(terminationMsg, isTrue);
     });
@@ -580,7 +537,7 @@ void main() {
       final events = <AgentProcessEvent>[];
       session.controller.stream.listen(events.add);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       await Future<void>.delayed(Duration.zero);
 
@@ -593,7 +550,7 @@ void main() {
     test('closes controller', () async {
       final session = _makeSession();
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.controller.isClosed, isTrue);
     });
@@ -606,7 +563,7 @@ void main() {
       session.eventsSub = sc.stream.listen((_) {});
       expect(session.eventsSub, isNotNull);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.eventsSub, isNull);
     });
@@ -619,7 +576,7 @@ void main() {
       );
       expect(session.silenceTimer, isNotNull);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.silenceTimer, isNull);
     });
@@ -656,7 +613,7 @@ void main() {
       final session = _makeSession();
 
       await session.stop(summary: kRunStoppedByShutdownSummary);
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.controller.isClosed, isTrue);
     });
@@ -664,7 +621,7 @@ void main() {
     test('stop after terminate does not throw', () async {
       final session = _makeSession();
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       await session.stop(summary: kRunStoppedByShutdownSummary);
 
       expect(session.controller.isClosed, isTrue);
@@ -713,7 +670,6 @@ void main() {
       var called = false;
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: _makeDeps(),
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async {
@@ -728,11 +684,8 @@ void main() {
         cliName: 'claude',
         prompt: '',
         agentDirHostPath: '/tmp',
-        modelId: null,
         callerEnv: {},
-        agentId: null,
-        workspaceId: null,
-        conversationId: null,
+        actor: _actor(),
         runLogId: null,
         mode: Mode.chat,
       );
@@ -756,7 +709,6 @@ void main() {
       String? cooled;
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: _makeDeps(),
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async =>
@@ -771,11 +723,8 @@ void main() {
         cliName: 'claude',
         prompt: '',
         agentDirHostPath: '/tmp',
-        modelId: null,
         callerEnv: {},
-        agentId: null,
-        workspaceId: null,
-        conversationId: null,
+        actor: _actor(),
         runLogId: null,
         mode: Mode.chat,
       );
@@ -786,17 +735,16 @@ void main() {
   });
 
   // -----------------------------------------------------------------------
-  // Per-agent bind-mount isolation (Task 5: cwd rw, convRoot/repos rw,
-  // agentConfigDir ro; sibling agent folders never mounted)
+  // Bind-mount isolation: cwd rw, convRoot/repos rw, the workspace skills
+  // ro; sibling overlays never mounted
   // -----------------------------------------------------------------------
   group('bind mounts', () {
     test(
-      'fallback dispatch (no agentConfigDir) mounts a single writable cwd',
+      'fallback dispatch (no overlay, no skills) mounts a single writable cwd',
       () async {
         SandboxSpec? captured;
         final session = DispatchSession(
           freshHistory: false,
-          readOnly: false,
           deps: _makeDeps(),
           onResolveHandle:
               ({required sessionId, required spec, required emit}) async {
@@ -811,11 +759,8 @@ void main() {
           cliName: 'claude',
           prompt: '',
           agentDirHostPath: '/tmp/agent',
-          modelId: null,
           callerEnv: {},
-          agentId: null,
-          workspaceId: null,
-          conversationId: null,
+          actor: _actor(),
           runLogId: null,
           mode: Mode.chat,
           resolveBinary: _fakeResolveBinary,
@@ -837,7 +782,7 @@ void main() {
     );
 
     test(
-      'per-agent overlay mounts cwd rw, agentConfigDir ro, shared repos rw',
+      'an overlay mounts cwd rw, the workspace skills ro, shared repos rw',
       () async {
         final tempDir = await Directory.systemTemp.createTemp(
           'dispatch_mounts_',
@@ -845,9 +790,9 @@ void main() {
         try {
           final convRoot = '${tempDir.path}/ws/conversations/ch';
           final cwd = '$convRoot/agents/dev';
-          final agentConfigDir = '${tempDir.path}/ws/agents/dev';
+          final skillsDir = '${tempDir.path}/ws/skills';
           await Directory(cwd).create(recursive: true);
-          await Directory(agentConfigDir).create(recursive: true);
+          await Directory(skillsDir).create(recursive: true);
           // Shared conversation repos (must exist to be mounted).
           await Directory('$convRoot/repos').create(recursive: true);
           // A sibling agent folder that must NEVER be reachable.
@@ -856,7 +801,6 @@ void main() {
           SandboxSpec? captured;
           final session = DispatchSession(
             freshHistory: false,
-            readOnly: false,
             deps: _makeDeps(),
             onResolveHandle:
                 ({required sessionId, required spec, required emit}) async {
@@ -871,12 +815,9 @@ void main() {
             cliName: 'claude',
             prompt: '',
             agentDirHostPath: cwd,
-            agentConfigDir: agentConfigDir,
-            modelId: null,
+            skillsDir: skillsDir,
             callerEnv: {},
-            agentId: null,
-            workspaceId: null,
-            conversationId: null,
+            actor: _actor(),
             runLogId: null,
             mode: Mode.chat,
             resolveBinary: _fakeResolveBinary,
@@ -892,9 +833,7 @@ void main() {
           final cwdMount = mounts.firstWhere((m) => m.hostPath == cwd);
           expect(cwdMount.readOnly, isFalse);
 
-          final cfgMount = mounts.firstWhere(
-            (m) => m.hostPath == agentConfigDir,
-          );
+          final cfgMount = mounts.firstWhere((m) => m.hostPath == skillsDir);
           expect(cfgMount.readOnly, isTrue);
 
           final reposMount = mounts.firstWhere(
@@ -1026,7 +965,7 @@ void main() {
       );
       expect(session.silenceTimer, isNotNull);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.silenceTimer, isNull);
     });
@@ -1083,7 +1022,7 @@ void main() {
       session.eventsSub = sc.stream.listen((_) {});
       expect(session.eventsSub, isNotNull);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
 
       expect(session.eventsSub, isNull);
     });
@@ -1592,7 +1531,6 @@ void main() {
       final runLogRepo = FakeAgentRunLogRepository()
         ..logToReturn = AgentRunLog(
           id: 'run-log-1',
-          agentId: 'agent-1',
           workspaceId: 'ws-1',
           status: RunStatus.running,
           startedAt: DateTime.now(),
@@ -1601,7 +1539,6 @@ void main() {
       final events = <AgentProcessEvent>[];
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: _makeDeps(runLogRepo: runLogRepo),
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async =>
@@ -1614,17 +1551,14 @@ void main() {
         cliName: 'claude',
         prompt: '',
         agentDirHostPath: '/tmp',
-        modelId: null,
         callerEnv: {},
-        agentId: 'agent-1',
-        workspaceId: 'ws-1',
-        conversationId: null,
+        actor: _actor(),
         runLogId: 'run-log-1',
         mode: Mode.chat,
       );
       session.controller.stream.listen(events.add);
 
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -1636,14 +1570,13 @@ void main() {
     test('terminate no-ops when runLogId is null', () async {
       final session = _makeSession();
       // Should not throw when runLogId is null.
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       expect(session.controller.isClosed, isTrue);
     });
 
     test('terminate no-ops when runLogRepo is null', () async {
       final session = DispatchSession(
         freshHistory: false,
-        readOnly: false,
         deps: _makeDeps(runLogRepo: null),
         onResolveHandle:
             ({required sessionId, required spec, required emit}) async =>
@@ -1656,17 +1589,14 @@ void main() {
         cliName: 'claude',
         prompt: '',
         agentDirHostPath: '/tmp',
-        modelId: null,
         callerEnv: {},
-        agentId: 'agent-1',
-        workspaceId: 'ws-1',
-        conversationId: null,
+        actor: _actor(),
         runLogId: 'run-log-1',
         mode: Mode.chat,
       );
 
       // Should not throw when runLogRepo is null even with a runLogId.
-      await session.terminate();
+      await session.terminate(endReason: RunEndReason.stoppedByUser);
       expect(session.controller.isClosed, isTrue);
     });
   });

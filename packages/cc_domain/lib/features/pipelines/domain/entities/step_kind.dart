@@ -32,4 +32,14 @@ enum StepKind {
 
   /// A terminal node. Pipeline completes when a terminal step finishes.
   terminal,
+
+  /// A definition other steps read, never a step of the run: the engine never
+  /// schedules it, it has no triggers and no step-run row. The Agent node
+  /// (`agent.definition`) is one; agent-running nodes link it through
+  /// [PipelineNodeConfig.agentRefs].
+  resource;
+
+  /// Whether a step of this kind does work in a run: everything but the
+  /// trigger and terminal sentinels and [resource] definitions.
+  bool get doesWork => this != trigger && this != terminal && this != resource;
 }

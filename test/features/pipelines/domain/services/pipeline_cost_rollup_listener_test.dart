@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_cost_rollup_listener.dart';
@@ -29,13 +30,11 @@ class FakePipelineRunRepository implements PipelineRunRepository {
 
 AgentRunLog _log({
   required String id,
-  String agentId = 'agent-1',
   String? pipelineRunId = 'pr-1',
   int costMicros = 1000000,
   int tokens = 500,
 }) => AgentRunLog(
   id: id,
-  agentId: agentId,
   workspaceId: 'ws-1',
   status: RunStatus.completed,
   startedAt: DateTime(2026),
@@ -46,10 +45,9 @@ AgentRunLog _log({
 
 AgentRunSettled _event({
   String runId = 'log-1',
-  String agentId = 'agent-1',
   String workspaceId = 'ws-1',
 }) => AgentRunSettled(
-  agentId: agentId,
+  role: RunRole.agent,
   workspaceId: workspaceId,
   spaceId: null,
   conversationId: 'conv-1',

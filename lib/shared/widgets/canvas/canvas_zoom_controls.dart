@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// canvases put the same control in the same corner.
 const double kCanvasControlInset = AppSpacing.lg;
 
-/// The floating zoom control shared by the app's node canvases — the plan studio DAG, the
-/// memory knowledge graph and the agent org chart.
+/// The floating zoom control shared by the app's node canvases: the pipeline
+/// editor, the memory knowledge graph, mermaid diagrams and graph viewports.
 /// Every canvas was navigable by gesture ALONE: drag to pan, pinch or ⌘-scroll to zoom.
 class CanvasZoomControls extends StatelessWidget {
   /// Creates a [CanvasZoomControls].

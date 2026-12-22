@@ -1,38 +1,21 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/value_objects/retry_meta.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
 import 'package:cc_persistence/cc_persistence.dart';
-import 'package:cc_persistence/database/tables/agent_run_logs.dart'
-    show AgentRunLogsTable;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
-
-/// Helper: insert an agent row so FK constraints on [AgentRunLogsTable] are
-/// satisfied.
-Future<void> _seedAgent(WorkspaceDatabase db, String id, String workspaceId) =>
-    db
-        .into(db.agentsTable)
-        .insert(
-          AgentsTableCompanion.insert(
-            id: id,
-            name: 'agent-$id',
-            title: 'Agent $id',
-            agentMdPath: '/agents/$id.md',
-            workspaceId: workspaceId,
-            skills: 'dart',
-          ),
-        );
 
 /// Minimal domain entity for tests.  Only set fields that matter for the
 /// scenario under test.
 AgentRunLog _makeLog({
   String id = 'log-1',
-  String agentId = 'agent-1',
+  RunRole runRole = RunRole.agent,
   String? workspaceId = 'ws-1',
   String? conversationId,
   String? ticketId,
@@ -61,7 +44,7 @@ AgentRunLog _makeLog({
 }) {
   return AgentRunLog(
     id: id,
-    agentId: agentId,
+    runRole: runRole,
     workspaceId: workspaceId,
     conversationId: conversationId,
     ticketId: ticketId,
@@ -104,8 +87,6 @@ void main() {
     await seedTestWorkspace(global, dbs, 'ws-1');
     await seedTestWorkspace(global, dbs, 'ws-2');
     repo = DaoAgentRunLogRepository(dbs);
-    // FK prerequisite for run logs: the agent row, in ws-1's own database.
-    await _seedAgent(dbs.of('ws-1'), 'agent-1', 'ws-1');
     // The conversations, spaces and tickets the logs below point at.
     for (final ws in ['ws-1', 'ws-2']) {
       final db = dbs.of(ws);
@@ -137,14 +118,13 @@ void main() {
       final fetched = await repo.getById('ws-1', 'log-1');
       expect(fetched, isNotNull);
       expect(fetched!.id, 'log-1');
-      expect(fetched.agentId, 'agent-1');
+      expect(fetched.runRole, RunRole.agent);
       expect(fetched.status, RunStatus.completed);
     });
 
     test('round-trips all fields including nullable ones', () async {
       final log = AgentRunLog(
         id: 'full-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
         ticketId: 'ticket-1',
@@ -156,18 +136,14 @@ void main() {
         adapter: 'openai',
         pid: 12345,
         logPath: '/tmp/run.log',
-        cost: const RunCost(
-          inputTokens: 100,
-          outputTokens: 50,
-          costMicros: 15,
-        ),
+        cost: const RunCost(inputTokens: 100, outputTokens: 50, costMicros: 15),
         liveness: RunLiveness.failed,
         errorFamily: RunErrorFamily.transientUpstream,
         lastOutputAt: DateTime(2025, 1, 2, 12),
         contextSnapshotJson: '{"key": "val"}',
         retry: const RetryMeta(parentRunId: 'parent-1', attempt: 3),
       );
-      await seedRunLog(dbs.of('ws-1'), 'parent-1', agentId: 'agent-1');
+      await seedRunLog(dbs.of('ws-1'), 'parent-1');
       await repo.upsert(log);
 
       final fetched = await repo.getById('ws-1', 'full-1');
@@ -230,7 +206,6 @@ void main() {
     test('handles run with minimal fields', () async {
       final minimal = AgentRunLog(
         id: 'minimal-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         startedAt: DateTime(2025),
         status: RunStatus.pending,
@@ -245,69 +220,177 @@ void main() {
     });
   });
 
-  // ── watchByAgent ────────────────────────────────────────────────────────
+  // ── activeRunFor / spentMicrosSince ──────────────────────────────────
 
-  group('watchByAgent', () {
-    test('emits empty list when agent has no logs', () async {
-      final logs = await repo.watchByAgent('ws-1', 'agent-1').first;
-      expect(logs, isEmpty);
+  group('activeRunFor', () {
+    test('is null when the role has no unfinished run', () async {
+      await repo.upsert(
+        _makeLog(conversationId: 'conv-1', completedAt: DateTime(2025, 6, 2)),
+      );
+      expect(
+        await repo.activeRunFor(workspaceId: 'ws-1', conversationId: 'conv-1'),
+        isNull,
+      );
     });
 
-    test('emits logs for the given agent', () async {
-      await repo.upsert(_makeLog());
-      await repo.upsert(_makeLog(id: 'log-2'));
+    test('returns the unfinished run of that role only', () async {
+      await repo.upsert(
+        _makeLog(
+          id: 'main-run',
+          conversationId: 'conv-1',
+          status: RunStatus.running,
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'checker-run',
+          runRole: RunRole.checker,
+          conversationId: 'conv-1',
+          status: RunStatus.running,
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'other-conv',
+          conversationId: 'conv-2',
+          status: RunStatus.running,
+        ),
+      );
 
-      final logs = await repo.watchByAgent('ws-1', 'agent-1').first;
-      expect(logs.length, 2);
-      expect(logs.map((l) => l.id), containsAll(['log-1', 'log-2']));
+      final checker = await repo.activeRunFor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        role: RunRole.checker,
+      );
+      expect(checker?.id, 'checker-run');
+      expect(checker?.runRole, RunRole.checker);
+      expect(
+        (await repo.activeRunFor(
+          workspaceId: 'ws-1',
+          conversationId: 'conv-1',
+        ))?.id,
+        'main-run',
+      );
+      expect(
+        await repo.activeRunFor(
+          workspaceId: 'ws-2',
+          conversationId: 'conv-1',
+          role: RunRole.checker,
+        ),
+        isNull,
+      );
     });
+  });
 
-    test('does not emit logs from other agents', () async {
-      await _seedAgent(dbs.of('ws-1'), 'agent-2', 'ws-1');
-      await repo.upsert(_makeLog());
-      await repo.upsert(_makeLog(id: 'log-2', agentId: 'agent-2'));
+  group('runDigests', () {
+    test('per conversation with a run: whether an agent run is open and its '
+        'newest agent run, in one read, within the workspace', () async {
+      await seedParents(dbs.of('ws-1'), conversations: ['conv-3']);
+      await repo.upsert(
+        _makeLog(
+          id: 'old',
+          conversationId: 'conv-1',
+          startedAt: DateTime(2025, 6, 1),
+          completedAt: DateTime(2025, 6, 1, 1),
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'new',
+          conversationId: 'conv-1',
+          startedAt: DateTime(2025, 6, 2),
+          completedAt: DateTime(2025, 6, 2, 1),
+          summary: 'the newest',
+        ),
+      );
+      // A checker run is newer, and open: neither the newest agent run nor
+      // an open agent run.
+      await repo.upsert(
+        _makeLog(
+          id: 'check',
+          runRole: RunRole.checker,
+          conversationId: 'conv-1',
+          startedAt: DateTime(2025, 6, 3),
+          status: RunStatus.running,
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'live',
+          conversationId: 'conv-2',
+          status: RunStatus.running,
+        ),
+      );
+      // Only a checker ran in conv-3.
+      await repo.upsert(
+        _makeLog(
+          id: 'only-check',
+          runRole: RunRole.checker,
+          conversationId: 'conv-3',
+          completedAt: DateTime(2025, 6, 1, 1),
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'elsewhere',
+          workspaceId: 'ws-2',
+          conversationId: 'conv-1',
+          startedAt: DateTime(2025, 7, 1),
+        ),
+      );
 
-      final logs = await repo.watchByAgent('ws-1', 'agent-1').first;
-      expect(logs.length, 1);
-      expect(logs.single.id, 'log-1');
+      final digests = await repo.runDigests('ws-1', [
+        'conv-1',
+        'conv-2',
+        'conv-3',
+        'never-ran',
+      ]);
+      expect(digests.keys, unorderedEquals(['conv-1', 'conv-2', 'conv-3']));
+      expect(digests['conv-1']!.openAgentRun, isFalse);
+      expect(digests['conv-1']!.newestAgentRun?.id, 'new');
+      expect(digests['conv-1']!.newestAgentRun?.summary, 'the newest');
+      expect(digests['conv-2']!.openAgentRun, isTrue);
+      expect(digests['conv-2']!.newestAgentRun?.id, 'live');
+      expect(digests['conv-3']!.openAgentRun, isFalse);
+      expect(digests['conv-3']!.newestAgentRun, isNull);
+      expect(await repo.runDigests('ws-1', const []), isEmpty);
     });
+  });
 
-    test('emits updated list after insert', () async {
-      final stream = repo.watchByAgent('ws-1', 'agent-1');
+  group('spentMicrosSince', () {
+    test('sums the cost of the workspace runs started since', () async {
+      await repo.upsert(
+        _makeLog(
+          id: 'before',
+          startedAt: DateTime.utc(2025, 1, 1),
+          cost: const RunCost(costMicros: 5),
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'after-1',
+          startedAt: DateTime.utc(2025, 3, 1),
+          cost: const RunCost(costMicros: 7),
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'after-2',
+          startedAt: DateTime.utc(2025, 3, 2),
+          cost: const RunCost(costMicros: 11),
+        ),
+      );
+      await repo.upsert(
+        _makeLog(
+          id: 'other-ws',
+          workspaceId: 'ws-2',
+          startedAt: DateTime.utc(2025, 3, 2),
+          cost: const RunCost(costMicros: 13),
+        ),
+      );
 
-      await repo.upsert(_makeLog(id: 'log-1'));
-      await repo.upsert(_makeLog(id: 'log-2'));
-
-      final logs = await stream.first;
-      expect(logs.length, 2);
-    });
-
-    test('emits updated list after update', () async {
-      await repo.upsert(_makeLog(status: RunStatus.pending));
-
-      final stream = repo.watchByAgent('ws-1', 'agent-1');
-
-      // First emission already has the pending log.
-      final first = await stream.first;
-      expect(first.single.status, RunStatus.pending);
-
-      // Update the same log.
-      await repo.upsert(_makeLog(status: RunStatus.error));
-
-      // A new emission should follow.
-      // We restart a fresh listen to catch the updated state after the
-      // update.
-      final afterUpdate = await repo.watchByAgent('ws-1', 'agent-1').first;
-      expect(afterUpdate.single.status, RunStatus.error);
-    });
-
-    test('logs are ordered by startedAt descending', () async {
-      await repo.upsert(_makeLog(id: 'older', startedAt: DateTime(2025, 1)));
-      await repo.upsert(_makeLog(id: 'newer', startedAt: DateTime(2025, 6)));
-
-      final logs = await repo.watchByAgent('ws-1', 'agent-1').first;
-      expect(logs[0].id, 'newer');
-      expect(logs[1].id, 'older');
+      expect(await repo.spentMicrosSince('ws-1', DateTime.utc(2025, 2)), 18);
+      expect(await repo.spentMicrosSince('ws-2', DateTime.utc(2025, 2)), 13);
     });
   });
 
@@ -315,14 +398,12 @@ void main() {
 
   group('nonTerminal', () {
     test('reads unfinished runs from every registered workspace', () async {
-      await _seedAgent(dbs.of('ws-2'), 'agent-2', 'ws-2');
       await repo.upsert(_makeLog(id: 'ws1-running', status: RunStatus.running));
       await repo.upsert(_makeLog(id: 'ws1-done'));
       await repo.upsert(_makeLog(id: 'ws1-error', status: RunStatus.error));
       await repo.upsert(
         _makeLog(
           id: 'ws2-pending',
-          agentId: 'agent-2',
           workspaceId: 'ws-2',
           status: RunStatus.pending,
           startedAt: DateTime(2025, 12),
@@ -334,13 +415,11 @@ void main() {
     });
 
     test('the workspace watch sees only its own unfinished runs', () async {
-      await _seedAgent(dbs.of('ws-2'), 'agent-2', 'ws-2');
       await repo.upsert(_makeLog(id: 'ws1-running', status: RunStatus.running));
       await repo.upsert(_makeLog(id: 'ws1-done'));
       await repo.upsert(
         _makeLog(
           id: 'ws2-running',
-          agentId: 'agent-2',
           workspaceId: 'ws-2',
           status: RunStatus.running,
         ),
@@ -389,14 +468,12 @@ void main() {
     /// stream per REGISTERED workspace and re-sorts newest-first, because
     /// concatenating per-workspace lists would leave them interleaved.
     test('merges every registered workspace, newest first', () async {
-      await _seedAgent(dbs.of('ws-2'), 'agent-2', 'ws-2');
       await repo.upsert(
         _makeLog(id: 'ws1-middle', startedAt: DateTime(2025, 6)),
       );
       await repo.upsert(
         _makeLog(
           id: 'ws2-newest',
-          agentId: 'agent-2',
           workspaceId: 'ws-2',
           startedAt: DateTime(2025, 12),
         ),
@@ -404,7 +481,6 @@ void main() {
       await repo.upsert(
         _makeLog(
           id: 'ws2-oldest',
-          agentId: 'agent-2',
           workspaceId: 'ws-2',
           startedAt: DateTime(2025),
         ),
@@ -414,10 +490,10 @@ void main() {
       expect(recent.map((l) => l.id), ['ws2-newest', 'ws1-middle']);
 
       // ...while the workspace-scoped read sees only its own file.
-      expect(
-        (await repo.watchByAgent('ws-2', 'agent-2').first).map((l) => l.id),
-        ['ws2-newest', 'ws2-oldest'],
-      );
+      expect((await repo.page('ws-2', limit: 10)).map((l) => l.id), [
+        'ws2-newest',
+        'ws2-oldest',
+      ]);
     });
   });
 
@@ -462,11 +538,9 @@ void main() {
     );
 
     test('excludes logs with different workspaceId', () async {
-      await _seedAgent(dbs.of('ws-2'), 'agent-2', 'ws-2');
       await repo.upsert(
         _makeLog(
           id: 'ws1-log',
-          agentId: 'agent-1',
           conversationId: 'conv-1',
           workspaceId: 'ws-1',
           completedAt: null,
@@ -476,7 +550,6 @@ void main() {
       await repo.upsert(
         _makeLog(
           id: 'ws2-log',
-          agentId: 'agent-2',
           conversationId: 'conv-1',
           workspaceId: 'ws-2',
           completedAt: null,
@@ -622,17 +695,6 @@ void main() {
     });
 
     test(
-      'watchByAgent returns empty for agent with no logs but other agent has logs',
-      () async {
-        await _seedAgent(dbs.of('ws-1'), 'agent-2', 'ws-1');
-        await repo.upsert(_makeLog(id: 'log-1', agentId: 'agent-2'));
-
-        final logs = await repo.watchByAgent('ws-1', 'agent-1').first;
-        expect(logs, isEmpty);
-      },
-    );
-
-    test(
       'watchActiveByConversation with completedAt: null but completed status',
       () async {
         // completedAt: null + status: completed is unusual but possible
@@ -720,7 +782,7 @@ void main() {
         id: 'retry-test',
         retry: const RetryMeta(parentRunId: 'parent-run', attempt: 5),
       );
-      await seedRunLog(dbs.of('ws-1'), 'parent-run', agentId: 'agent-1');
+      await seedRunLog(dbs.of('ws-1'), 'parent-run');
       await repo.upsert(log);
 
       final fetched = await repo.getById('ws-1', 'retry-test');
@@ -779,10 +841,7 @@ void main() {
     test('a cost of unknown provenance reads as estimated', () async {
       final log = _makeLog(
         id: 'unknown-basis',
-        cost: const RunCost(
-          inputTokens: 5,
-          costMicros: 120000,
-        ),
+        cost: const RunCost(inputTokens: 5, costMicros: 120000),
       );
       await repo.upsert(log);
 
@@ -800,7 +859,7 @@ void main() {
         taskFamily: 'refactor',
         parentRunId: 'parent-1',
       );
-      await seedRunLog(dbs.of('ws-1'), 'parent-1', agentId: 'agent-1');
+      await seedRunLog(dbs.of('ws-1'), 'parent-1');
       await repo.upsert(log);
 
       final fetched = await repo.getById('ws-1', 'hierarchy');
@@ -1189,7 +1248,7 @@ void main() {
       expect(fetched!.wakeIds, ['wake-b', 'wake-a']);
       expect(fetched.endReason, isNull);
       // A list read carries them too: they live on the run-log row.
-      final listed = await repo.watchByAgent('ws-1', 'agent-1').first;
+      final listed = await repo.page('ws-1', limit: 10);
       expect(listed.single.wakeIds, ['wake-b', 'wake-a']);
     });
 
@@ -1198,7 +1257,9 @@ void main() {
 
       final raw = await dbs
           .of('ws-1')
-          .customSelect("SELECT wake_ids FROM agent_run_logs WHERE id = 'plain'")
+          .customSelect(
+            "SELECT wake_ids FROM agent_run_logs WHERE id = 'plain'",
+          )
           .getSingle();
       expect(raw.read<String>('wake_ids'), '[]');
       expect((await repo.getById('ws-1', 'plain'))!.wakeIds, isEmpty);

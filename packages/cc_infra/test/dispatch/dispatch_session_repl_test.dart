@@ -6,7 +6,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -23,6 +22,7 @@ import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limi
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_backend.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_transcript_port.dart';
@@ -42,6 +42,7 @@ import 'package:cc_infra/src/harness/repl_tool.dart';
 import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _NoopSandbox implements SandboxPort {
@@ -52,11 +53,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -304,12 +300,9 @@ typedef _Started = ({
   AgentLoopConfig config,
 });
 
-/// Runs the real loop with a provider that calls `repl`. With [spawnChild],
-/// the session's own run calls `task` instead and the subagent calls `repl`.
+/// Runs the real loop with a provider that calls `repl`.
 class _Loop implements AgentLoop {
-  _Loop({this.spawnChild = false, this.observe = false, this.readHandle});
-
-  final bool spawnChild;
+  _Loop({this.observe = false, this.readHandle});
 
   /// Calls `read_output` on this handle before the run's `repl` turn, and
   /// keeps what it answered in [read].
@@ -361,17 +354,6 @@ class _Loop implements AgentLoop {
           toolName: 'bash',
           result: HarnessToolResult(content: 'line of output\n' * 40000),
           context: context!,
-        );
-        yield const LoopDone(LoopDoneReason.completed);
-      }();
-    }
-    if (spawnChild && started.length == 1) {
-      return () async* {
-        final task = tools.firstWhere((t) => t.name == 'task');
-        await task.execute(
-          const {'description': 'look around', 'label': 'scout'},
-          (context ?? const HarnessToolContext(workingDirectory: '.'))
-              .withToolCallId('call-task'),
         );
         yield const LoopDone(LoopDoneReason.completed);
       }();
@@ -436,7 +418,6 @@ _Session _build({
     ),
     sandboxManager: readOnly ? _PassThroughSandbox() : null,
     sandbox: _NoopSandbox(),
-    agentRepo: _UnusedAgentRepo(),
     runLogRepo: runLogs,
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -460,8 +441,13 @@ _Session _build({
     toolOutputStore: toolOutputStore,
   );
   final session = DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: 'openai/test-model',
+      readOnly: readOnly,
+    ),
     freshHistory: false,
-    readOnly: readOnly,
     deps: deps,
     onResolveHandle:
         ({
@@ -478,11 +464,7 @@ _Session _build({
     cliName: 'cc-harness',
     prompt: 'go',
     agentDirHostPath: dir.path,
-    modelId: 'openai/test-model',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     spaceId: 'space-1',
     runLogId: runLogId,
     mode: Mode.chat,
@@ -555,7 +537,6 @@ void main() {
     expect(request.runId, 'run-1');
     expect(request.parentToolCallId, 'call_repl');
     expect(request.conversationId, 'conv-1');
-    expect(request.agentId, 'agent-1');
     expect(request.spaceId, 'space-1');
     expect(request.storeEnabled, isTrue);
     expect(request.limits, _limits);
@@ -674,93 +655,6 @@ void main() {
     expect(debug, everyElement(isNot(contains('settings unreadable'))));
   });
 
-  test('a subagent\'s repl uses the same service under the child\'s own run '
-      'id, and its prompt lists the script-only tools', () async {
-    final executions = _Executions(calls: [('lookup_thing', const {})]);
-    final h = _build(loop: _Loop(spawnChild: true), executions: executions);
-
-    await _drain(h.session);
-
-    expect(h.loop.started, hasLength(2));
-    final child = h.loop.started.last;
-    expect(child.tools.first, isA<ReplTool>());
-    final request = executions.requests.single;
-    final childRow = h.runLogs.rows.singleWhere(
-      (row) => row.parentRunId == 'run-1',
-    );
-    expect(request.runId, childRow.id);
-    expect(request.runId, isNot('run-1'));
-    expect(request.parentToolCallId, 'call_kid');
-    // A subagent's scripts get no store (it runs as its parent's agent, and
-    // the store is keyed by conversation and agent), while the record still
-    // names the conversation and the agent.
-    expect(request.storeEnabled, isFalse);
-    expect(request.agentId, 'agent-1');
-    expect(request.conversationId, 'conv-1');
-    expect(executions.seen.single.outcome.status, NestedCallStatus.completed);
-    expect(child.config.systemPrompt, contains('callable from `repl`'));
-    expect(child.config.systemPrompt, contains('`lookup_thing`'));
-  });
-
-  test("a run's scripts read its own past: the main run its conversation, "
-      'a subagent its own run, never an id a script chose', () async {
-    final transcripts = _PastTranscripts();
-    final outputs = InMemoryToolOutputStore();
-    final executions = _Executions(calls: [('lookup_thing', const {})]);
-    final h = _build(
-      loop: _Loop(spawnChild: true),
-      executions: executions,
-      toolOutputStore: outputs,
-      scriptPast: ScriptPastSources(
-        transcripts: transcripts,
-        hiddenSpaces:
-            ({
-              required String workspaceId,
-              String? callerConversationId,
-            }) async {
-              transcripts.asked.add(
-                'hidden $workspaceId $callerConversationId',
-              );
-              return const {};
-            },
-      ),
-    );
-
-    await _drain(h.session);
-
-    final request = executions.requests.single;
-    final childRow = h.runLogs.rows.singleWhere(
-      (row) => row.parentRunId == 'run-1',
-    );
-    expect(request.readOnly, isFalse);
-    final past = request.past!;
-    await past.history(start: null, limit: 50, roles: null, tools: null);
-    expect(transcripts.asked, [
-      'hidden ws-1 conv-1',
-      'pageRun ws-1/${childRow.id}',
-    ]);
-    // The child keeps a value under its parent's store scope; it reads it
-    // back, and only what its own run stored is listed.
-    final parentOnly = await outputs.put(
-      const ToolOutputWrite(
-        scope: ToolOutputScope(
-          workspaceId: 'ws-1',
-          conversationId: 'conv-1',
-          agentId: 'agent-1',
-        ),
-        toolName: 'bash',
-        content: 'parent',
-      ),
-    );
-    final handle = newToolOutputHandle();
-    expect(await past.keep(handle: handle, label: 'l', content: 'c'), isTrue);
-    expect([for (final e in await past.outputs()) e.handle], [handle]);
-    expect(
-      (await past.readOutput(parentOnly!.handle, offset: 0, limit: 10)).status,
-      ToolOutputReadStatus.notFound,
-    );
-  });
-
   test("a main run's past is its conversation", () async {
     final transcripts = _PastTranscripts();
     final executions = _Executions(calls: [('lookup_thing', const {})]);
@@ -782,7 +676,12 @@ void main() {
 
     final request = executions.requests.single;
     expect(request.readOnly, isFalse);
-    await request.past!.history(start: null, limit: 50, roles: null, tools: null);
+    await request.past!.history(
+      start: null,
+      limit: 50,
+      roles: null,
+      tools: null,
+    );
     expect(transcripts.asked, ['page ws-1/conv-1']);
   });
 
@@ -807,11 +706,11 @@ void main() {
       const worker = ToolOutputScope(
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
-        agentId: 'agent-1',
+        runRole: 'agent',
       );
       final written = store.writes.single;
       if (readOnly) {
-        expect(written.scope.agentId, 'agent-1#ro:run-1');
+        expect(written.scope.runRole, 'agent#ro:run-1');
         expect(written.scope.conversationId, 'conv-1');
         // Retired when the run ended.
         expect(await store.list(written.scope), isEmpty);
@@ -831,7 +730,7 @@ void main() {
     const worker = ToolOutputScope(
       workspaceId: 'ws-1',
       conversationId: 'conv-1',
-      agentId: 'agent-1',
+      runRole: 'agent',
     );
     final store = _SpyStore();
     final stored = await store.put(
@@ -892,7 +791,7 @@ void main() {
     final run = h.session.run();
     await executions.started.future;
     expect(executions.ended, isFalse);
-    await h.session.terminate();
+    await h.session.terminate(endReason: RunEndReason.stoppedByUser);
     await run;
 
     expect(endedAtDone, isTrue);

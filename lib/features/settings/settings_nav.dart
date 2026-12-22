@@ -309,10 +309,10 @@ const List<SettingsNavGroup> kSettingsNav = [
         detailRoutes: [_environmentDetailRoute],
       ),
       SettingsNavItem(
-        id: 'workspace.agents',
-        icon: AppIcons.bot,
-        label: _agentsLabel,
-        route: settingsAgentsRoute,
+        id: 'workspace.models',
+        icon: AppIcons.cpu,
+        label: _modelsLabel,
+        route: settingsModelsRoute,
       ),
       SettingsNavItem(
         id: 'workspace.skills',
@@ -507,7 +507,7 @@ String _integrationsLabel(AppLocalizations l) =>
     l.settingsWorkspaceIntegrations;
 String _meetingsLabel(AppLocalizations l) => l.navMeetings;
 String _membersLabel(AppLocalizations l) => l.membersNav;
-String _agentsLabel(AppLocalizations l) => l.agents;
+String _modelsLabel(AppLocalizations l) => l.settingsModelsTitle;
 String _repositoriesLabel(AppLocalizations l) => l.repositories;
 String _environmentsLabel(AppLocalizations l) => l.environmentsTitle;
 String _skillsLabel(AppLocalizations l) => l.skills;

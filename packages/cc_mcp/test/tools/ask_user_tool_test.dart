@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart' show JsonRpcRequest;
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_execution_status.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_approval_budget.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
@@ -95,7 +96,6 @@ void main() {
                 'workspace_id': 'ws-other',
                 'space_id': 'space-other',
                 'conversation_id': 'conv-standing',
-                'agent_id': 'agent-other',
                 'question': 'Which?',
               },
             },
@@ -103,7 +103,7 @@ void main() {
           ),
           scope: const McpCallScope(
             workspaceId: 'ws1',
-            agentId: 'agent1',
+            runRole: RunRole.agent,
             spaceId: 'space1',
             conversationId: 'conv-side',
           ),
@@ -112,7 +112,6 @@ void main() {
         expect(port.seen!.workspaceId, 'ws1');
         expect(port.seen!.spaceId, 'space1');
         expect(port.seen!.conversationId, 'conv-side');
-        expect(port.seen!.askedByAgentId, 'agent1');
       },
     );
 

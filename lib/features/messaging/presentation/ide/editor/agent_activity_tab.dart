@@ -18,7 +18,6 @@ EditorTab agentActivityTab({
   required String workspaceId,
   required String spaceId,
   required String runId,
-  required String agentId,
   required String label,
   required String fallbackLabel,
 }) {
@@ -35,7 +34,6 @@ EditorTab agentActivityTab({
       'workspaceId': workspaceId,
       'spaceId': spaceId,
       'runId': runId,
-      'agentId': agentId,
       // Kept so the strip reads correctly before any data lands and after a
       // restore even when the run row is gone.
       'label': resolved,

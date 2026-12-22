@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_mcp/src/tools/caller_agent.dart';
+import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
 import 'package:uuid/uuid.dart';
 
-/// Optional MCP tool a reviewer subagent calls at the end of its pass to
+/// Optional MCP tool a reviewer run calls at the end of its pass to
 /// attach a per-reviewer ship/hold/block verdict to the space.
 ///
 /// `finalize_review` synthesizes the CEO verdict from finding priorities
@@ -17,6 +19,11 @@ class SubmitReviewerVerdictTool extends McpTool {
 
   @override
   String get name => 'submit_reviewer_verdict';
+
+  /// The reviewer is the agent calling: its handle and conversation come
+  /// from the run's attested scope.
+  @override
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
@@ -33,10 +40,7 @@ class SubmitReviewerVerdictTool extends McpTool {
         'description': 'The workspace the review space belongs to.',
       },
       'space_id': {'type': 'string', 'description': 'The review space ID.'},
-      'reviewer_id': {
-        'type': 'string',
-        'description': 'The reviewer agent ID submitting the verdict.',
-      },
+      'reviewer_id': callerConversationProperty,
       'verdict': {
         'type': 'string',
         'enum': ['ship', 'hold', 'block'],

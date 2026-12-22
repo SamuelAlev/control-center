@@ -163,7 +163,6 @@
     }
   },
   "nodeConfigReducerHelp": "Como fundir quando esta chave de saída já tem um valor",
-  "nodeConfigTeamId": "ID da equipa",
   "activityTargetFile": "um ficheiro",
   "activityTargetProvider": "um fornecedor",
   "activityTargetTeam": "uma equipa",
@@ -214,16 +213,6 @@
   "prCloneProgressFetchingSubtitle": "A obter o branch base e a ref do PR…",
   "prCloneProgressComputingSubtitle": "A executar git diff localmente…",
   "delete": "Eliminar",
-  "deleteAgent": "Eliminar agente",
-  "deleteAgentConfirm": "Eliminar \"{name}\"? Esta ação não pode ser desfeita.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Eliminar espaço",
   "deleteConfirmName": "Eliminar \"{name}\"?",
   "@deleteConfirmName": {
@@ -266,15 +255,6 @@
   "embeddingRedownloadBody": "Os ficheiros do modelo existente serão eliminados e descarregados novamente. A pesquisa semântica ficará indisponível até o descarregamento ser concluído.",
   "embeddingRemoveBody": "A pesquisa semântica será desativada até você reinstalá-la. Você pode instalá-la novamente a qualquer momento.",
   "redownloadDiarizationModel": "Descarregar novamente o modelo de diarização",
-  "errorDeletingAgent": "Erro ao eliminar agente: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "extractingModel": "A extrair modelo… {pct}%",
   "@extractingModel": {
     "description": "Extraction progress for voice model",
@@ -299,9 +279,7 @@
   "filesMentionSection": "Ficheiros",
   "keybindingFocusSearch": "Focar na pesquisa",
   "letsPluginTools": "Vamos ligar as suas ferramentas.",
-  "loadingAgents": "A carregar agentes…",
   "loadingModels": "A carregar modelos…",
-  "loadingProviders": "A carregar fornecedores…",
   "logs": "Registos",
   "manageParticipants": "Gerir participantes",
   "manageWorkspaces": "Gerir espaços de trabalho",
@@ -346,7 +324,6 @@
   "terminalStreamReconnecting": "transmissão interrompida — a voltar a ligar…",
   "save": "Guardar",
   "savingEllipsis": "A guardar…",
-  "searchOrTypeModel": "Pesquisar ou introduzir o nome de um modelo…",
   "semanticSearch": "Pesquisa semântica",
   "settingsLabel": "Definições",
   "settingsLanguageDescription": "Escolher o idioma da aplicação.",
@@ -394,30 +371,6 @@
   "workspaceScopedSkills": "Ficheiros de habilidades com escopo do espaço de trabalho anexados aos agentes.",
   "convertToDraftConfirm": "Este pull request voltará a ser um rascunho. As pedidos de revisão pendentes serão descartadas e ele não poderá ser fundido até que o marques como pronto novamente.",
   "invalidDomain": "Introduza um domínio válido (ex. exemplo.com)",
-  "teamsLoadError": "Não foi possível carregar as equipas",
-  "teamsEmptyTitle": "Nenhuma equipa ainda",
-  "teamsEmptyDescription": "Agrupe agentes em equipas para que o trabalho atribuído a uma equipa seja encaminhado por um líder que delega.",
-  "teamCreateTitle": "Nova equipa",
-  "teamEditTitle": "Editar equipa",
-  "teamNameLabel": "Nome da equipa",
-  "teamDescriptionHint": "Pelo que esta equipa é responsável",
-  "teamLeaderHelp": "O coordenador que recebe o trabalho atribuído à equipa e delega ao membro mais adequado.",
-  "teamInstructionsHelp": "Anexadas ao briefing do líder — convenções da equipa, regras de escalonamento, tom.",
-  "teamSaved": "Equipa guardada",
-  "teamNoAgentsToAdd": "Todos os agentes já estão nesta equipa.",
-  "teamRemoveMember": "Remover da equipa",
-  "teamSelectPrompt": "Selecione uma equipa",
-  "teamSelectPromptDescription": "Escolha uma equipa da lista ou crie uma nova.",
-  "teamDeleteTitle": "Eliminar equipa?",
-  "teamDeleteBody": "{name} será eliminada. Seus agentes não são afetados.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "pipelineDeleteConfirmTitle": "Eliminar pipeline?",
   "pipelineDeleteConfirmBody": "Eliminar o pipeline {name}? Não é possível desfazer.",
   "@pipelineDeleteConfirmBody": {
@@ -435,7 +388,6 @@
   "conditionFilePaths": "Caminhos de ficheiro",
   "triggerEventPrMerged": "PR fundida",
   "ticketingProvider": "Fornecedor de tickets",
-  "connectGitHubAndTicketing": "Ligue um alojamento de código para que o Control Center possa ler os teus pull requests, issues e revisões. Opcionalmente conecta um fornecedor de tickets. As credenciais ficam no teu servidor, nunca nesta máquina.",
   "bulkDeleteTitle": "Eliminar tickets",
   "bulkDeleteMessage": "Eliminar {count} tickets selecionados? Isso não pode ser desfeito.",
   "@bulkDeleteMessage": {
@@ -636,7 +588,6 @@
   "mcpStatusConnecting": "A ligar…",
   "providersAndModels": "Fornecedores e modelos",
   "providersAndModelsDescription": "Liste todos os fornecedores que o agente integrado pode usar — defina uma chave de API ou entre pelo navegador, veja os modelos e preços de cada fornecedor ligado e controle quais fornecedores este espaço de trabalho pode usar.",
-  "harnessConnectProviderForModels": "Ligue um fornecedor para ver os modelos.",
   "providerWaitingForBrowser": "A aguardar a sua autorização no navegador…",
   "providerConnectedApiKey": "Ligado via chave de API",
   "providerConnectedOauth": "Ligado",
@@ -681,19 +632,6 @@
   "deviceNeverSeen": "Nunca ligado",
   "profileSaved": "Perfil guardado",
   "notesSaveFailed": "Não foi possível guardar a nota",
-  "planEstimateBlastRadius": "Raio de impacto: {files} ficheiros, {symbols} símbolos",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planPlaybookDelete": "Eliminar playbook",
   "cheatSheetThisScreen": "Esta ecrã",
   "inboxSeverityWaiting": "A aguardar",
   "inboxSectionNeedsYourReview": "A aguardar a sua revisão",
@@ -922,14 +860,6 @@
     "placeholders": {
       "method": {
         "type": "String"
-      }
-    }
-  },
-  "agentClaudeAccountsNoticeBody": "Este executor entra com uma das {count} contas do Claude Code neste host. Escolha qual, ou alterne entre elas, no separador Contas.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -1326,14 +1256,11 @@
   "importHoldsExplainer": "Uma cópia restaurada não pode conceder nada neste servidor por conta própria. Estas permissões estavam nela: aceite uma para a conceder novamente, ou rejeite-a para a remover.",
   "importHoldUnknown": "Uma permissão que esta versão da aplicação não consegue descrever",
   "importHoldNotApplied": "Nada foi concedido: a quem ou a que ela se destinava já não está neste espaço de trabalho.",
-  "wakeKindAgentDeleted": "O agente já não existe.",
   "wakeKindLiveRunOtherOptions": "A execução ativa do agente aqui corre de outra forma, então este despertar inicia uma execução própria depois dela.",
-  "wakeKindLimit": "A aguardar que o limite de utilização do fornecedor seja redefinido.",
   "wakeKindLimitRunLive": "A aguardar que a execução no limite de utilização termine.",
   "wakeStripHeader": "{count, plural, =1{1 despertar a aguardar} other{{count} despertares a aguardar}}",
   "wakeReceiptWaiting": "Ainda a aguardar. {reason}",
   "heldSteeringDelete": "Eliminar mensagem retida",
-  "workFeedWoke": "{count, plural, =1{Despertou {agent}} other{Despertou {agent} por {count} itens a aguardar}}",
   "workFeedLimitParkHeld": "Em pausa no limite de utilização de {provider}. O limite é redefinido às {time}.",
   "workFeedLimitParkPending": "Em pausa no limite de utilização de {provider}. Retoma às {time}.",
   "workFeedLimitParkResumed": "Retomado após o limite de utilização de {provider}.",
@@ -1355,7 +1282,6 @@
   "goalHoldDetailStalledWaiting": "A aguardar, após segmentos sem progresso.",
   "goalHoldDetailLimitParks": "Atingiu os limites de utilização com muita frequência. Reveja e retome.",
   "goalHoldDetailInput": "A aguardar uma resposta na conversa.",
-  "peerAskStatusPending": "A aguardar",
   "notifGoalNeedsReview": "Um objetivo aguarda a sua revisão",
   "notifWaitingDigest": "{count, plural, =1{1 item à sua espera} other{{count} itens à sua espera}}",
   "inboxGoalNeedsPerson": "Objetivo precisa de si",
@@ -1399,8 +1325,6 @@
   "workFeedLimitParkOutcomeSkipped": "Não retomado após o limite de utilização de {provider} ({time}).",
   "improvementRefusalQueued": "Uma revisão desta conversa já está a aguardar para correr.",
   "workRefusalWakeQueueFull": "Já há despertares demais a aguardar aqui. Tente novamente quando alguns tiverem corrido.",
-  "orchestrationRefusalCapChanged": "Alguém aumentou o limite antes. Verifique o novo limite e tente novamente.",
-  "peerAskFailUsageLimit": "A execução dele parou no limite de utilização do fornecedor.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 mensagem retida no limite de utilização} other{{count} mensagens retidas no limite de utilização}}",
   "goalCardWaitingNext": "A aguardar o que ele preparou · verifica novamente até {time}",
   "raiseCapAtMost": "Introduza no máximo {max}.",
@@ -1414,7 +1338,6 @@
   "steeringRefusalHeldByLimitAt": "Mensagens que uma pausa por limite de utilização retém não podem ser enviadas manualmente enquanto ela aguarda. O limite é redefinido às {time}.",
   "improvementEvaluationIncomplete": "A avaliação não correu por completo.",
   "schedulePresetHourly": "De hora em hora, em ponto",
-  "orchestrationRefusalNotYours": "Apenas a pessoa em nome de quem esta execução atua pode alterá-la.",
   "goalCardApproveNotYours": "Apenas a pessoa que iniciou a execução do pipeline pode aprovar a conclusão deste objetivo.",
   "documentCanvasToolLaser": "Apontador laser",
   "documentCanvasToolLock": "Manter a ferramenta ativa depois de desenhar",

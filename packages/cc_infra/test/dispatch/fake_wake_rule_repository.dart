@@ -48,7 +48,6 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
   Future<WakeRuleLimit?> insertWithinLimits(
     WakeRule rule, {
     required int perConversation,
-    required int perAgent,
     required int perWorkspace,
     required WakeLineageCap? lineage,
   }) async {
@@ -56,18 +55,12 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
       for (final r in _ws(rule.workspaceId).values)
         if (_open.contains(r.status)) r,
     ];
-    if (open
-            .where(
-              (r) =>
-                  r.agentId == rule.agentId &&
-                  r.conversationId == rule.conversationId,
-            )
-            .length >=
-        perConversation) {
+    final inConversation = [
+      for (final r in open)
+        if (r.conversationId == rule.conversationId) r,
+    ];
+    if (inConversation.length >= perConversation) {
       return WakeRuleLimit.conversation;
-    }
-    if (open.where((r) => r.agentId == rule.agentId).length >= perAgent) {
-      return WakeRuleLimit.agent;
     }
     if (open.length >= perWorkspace) {
       return WakeRuleLimit.workspace;
@@ -296,19 +289,6 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
   );
 
   @override
-  Future<List<WakeRule>> listForAgent(
-    String workspaceId,
-    String agentId, {
-    Set<WakeRuleStatus>? statuses,
-  }) async => _newest(
-    _ws(workspaceId).values.where(
-      (r) =>
-          r.agentId == agentId &&
-          (statuses == null || statuses.contains(r.status)),
-    ),
-  );
-
-  @override
   Future<List<WakeRule>> listActiveByEvent(
     String workspaceId,
     WakeEventKind kind,
@@ -327,14 +307,10 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
   Future<List<WakeRule>> listCreatedByRun(
     String workspaceId, {
     required String conversationId,
-    required String agentId,
     required String runId,
   }) async => _newest(
     _ws(workspaceId).values.where(
-      (r) =>
-          r.conversationId == conversationId &&
-          r.agentId == agentId &&
-          r.createdByRunId == runId,
+      (r) => r.conversationId == conversationId && r.createdByRunId == runId,
     ),
   );
 
@@ -346,9 +322,8 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
   Future<List<WakeRule>> listByRoot(
     String workspaceId,
     String rootRuleId,
-  ) async => _newest(
-    _ws(workspaceId).values.where((r) => r.rootRuleId == rootRuleId),
-  );
+  ) async =>
+      _newest(_ws(workspaceId).values.where((r) => r.rootRuleId == rootRuleId));
 
   @override
   Future<List<WakeRule>> listByRequester(
@@ -364,18 +339,14 @@ class FakeWakeRuleRepository implements WakeRuleRepository {
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   @override
-  Future<int> countActive(
-    String workspaceId, {
-    String? agentId,
-    String? conversationId,
-  }) async => _ws(workspaceId).values
-      .where(
-        (r) =>
-            r.isActive &&
-            (agentId == null || r.agentId == agentId) &&
-            (conversationId == null || r.conversationId == conversationId),
-      )
-      .length;
+  Future<int> countActive(String workspaceId, {String? conversationId}) async =>
+      _ws(workspaceId).values
+          .where(
+            (r) =>
+                r.isActive &&
+                (conversationId == null || r.conversationId == conversationId),
+          )
+          .length;
 
   @override
   Stream<List<WakeRule>> watchForConversation(

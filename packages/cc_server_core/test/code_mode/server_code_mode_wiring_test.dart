@@ -5,6 +5,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/code_mode/domain/entities/code_execution.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/code_execution_port.dart';
 import 'package:cc_domain/features/code_mode/domain/ports/script_past_port.dart';
@@ -36,16 +37,10 @@ void main() {
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, workspaceId);
     final db = dbs.of(workspaceId);
-    await db.customStatement(
-      'INSERT INTO agents '
-      '(id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES ('agent-1', 'agent-1', 'Agent', '', ?, '')",
-      [workspaceId],
-    );
     for (final run in ['run-old', 'run-new']) {
       await db.customStatement(
-        'INSERT INTO agent_run_logs (id, agent_id, workspace_id) '
-        "VALUES (?, 'agent-1', ?)",
+        'INSERT INTO agent_run_logs (id, workspace_id) '
+        'VALUES (?, ?)',
         [run, workspaceId],
       );
     }
@@ -81,7 +76,6 @@ void main() {
         sourceHash: 'ab' * 32,
         sourceBytes: 8,
         limits: CodeModeLimits.defaults,
-        agentId: 'agent-1',
         description: 'x',
       ),
       source: 'return 1',
@@ -122,7 +116,6 @@ void main() {
             description: 'after boot',
             limits: CodeModeLimits.defaults,
             tools: const [],
-            agentId: 'agent-1',
           ),
           callNested: (r) => throw StateError('no calls'),
         )
@@ -173,10 +166,10 @@ void main() {
     expect(codeMode.mcpPasts.length, 2);
     events.publish(
       AgentRunSettled(
-        agentId: 'agent-1',
         workspaceId: workspaceId,
         spaceId: null,
         conversationId: 'conv-1',
+        role: RunRole.agent,
         runId: 'run-mcp',
         status: RunStatus.completed,
         endReason: RunEndReason.completed,

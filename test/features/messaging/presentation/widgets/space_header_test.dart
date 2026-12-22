@@ -1,24 +1,30 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/cc_domain.dart' show UserDto;
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
+import 'package:cc_domain/features/settings/domain/entities/run_model_option.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/core/providers/storage_providers.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/manage_space_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_header.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
+
+import '../../../../helpers/active_workspace.dart';
 
 final testSpace = Space(
   id: 'ch-1',
@@ -34,53 +40,60 @@ final unnamedSpace = Space(
   updatedAt: DateTime(2024),
 );
 
-final agentParticipant = SpaceParticipant(
+final workspaceSpace = Space(
+  id: 'ch-1',
+  workspaceId: 'ws-1',
+  name: 'General',
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+);
+
+final openConversation = Conversation(
+  id: 'conv-1',
+  workspaceId: 'ws-1',
+  spaceId: 'ch-1',
+  title: 'Release notes',
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+);
+
+final person = SpaceParticipant(
   id: 'p-1',
   spaceId: 'ch-1',
-  principalId: 'agent-1',
-  participantType: PrincipalType.agent,
+  userId: 'u-1',
   role: 'member',
   joinedAt: DateTime(2024),
 );
 
-final agentParticipant2 = SpaceParticipant(
+final person2 = SpaceParticipant(
   id: 'p-2',
   spaceId: 'ch-1',
-  principalId: 'agent-2',
-  participantType: PrincipalType.agent,
+  userId: 'u-2',
   role: 'member',
   joinedAt: DateTime(2024),
 );
 
-final agent = Agent(
-  id: 'agent-1',
-  name: 'Architect',
-  title: 'Software Architect',
-  agentMdPath: '/path',
-  workspaceId: 'ws-1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2024),
-);
-
-final agent2 = Agent(
-  id: 'agent-2',
-  name: 'Reviewer',
-  title: 'Code Reviewer',
-  agentMdPath: '/path2',
-  workspaceId: 'ws-1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2024),
-);
-
-final agent3 = Agent(
-  id: 'agent-3',
-  name: 'Builder',
-  title: 'Build Engineer',
-  agentMdPath: '/path3',
-  workspaceId: 'ws-1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2024),
-);
+/// The model sources the header's subtitle reads: the workspace default is
+/// [workspaceDefault], and Claude X is the only model the lanes list.
+List<Override> _models({RunSettings? workspaceDefault}) => [
+  appPreferencesProvider.overrideWithValue(AppPreferences.inMemory({})),
+  runModelOptionsProvider('ws-1').overrideWith(
+    (ref) async => [
+      RunModelOption(
+        adapterId: 'anthropic',
+        adapterName: 'Anthropic',
+        modelId: 'claude-x',
+        name: 'Claude X',
+      ),
+    ],
+  ),
+  spaceConversationsProvider(
+    'ch-1',
+  ).overrideWith((ref) => Stream.value(const <Conversation>[])),
+  workspaceDefaultRunSettingsProvider(
+    'ws-1',
+  ).overrideWith((ref) => Stream.value(workspaceDefault)),
+];
 
 void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
@@ -97,10 +110,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -118,10 +132,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('General'), findsOneWidget);
-      expect(find.text('1 agent'), findsOneWidget);
     });
 
-    testWidgets('renders space with plural agents', (tester) async {
+    Future<void> pumpOpen(
+      WidgetTester tester, {
+      RunSettings? workspaceDefault,
+    }) async {
       tester.view.physicalSize = const Size(800, 100);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -132,44 +148,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            spaceParticipantsProvider('ch-1').overrideWith(
-              (ref) => Stream.value([agentParticipant, agentParticipant2]),
-            ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            agentDetailProvider('agent-2').overrideWith((ref) async => agent2),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: SpaceHeader(space: testSpace, onManage: () {}),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('2 agents'), findsOneWidget);
-    });
-
-    testWidgets('renders space with no agents', (tester) async {
-      tester.view.physicalSize = const Size(800, 100);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(workspaceDefault: workspaceDefault),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value(const [])),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -177,7 +160,11 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
-                body: SpaceHeader(space: testSpace, onManage: () {}),
+                body: SpaceHeader(
+                  space: workspaceSpace,
+                  conversation: openConversation,
+                  onManage: () {},
+                ),
               ),
             ),
           ),
@@ -185,8 +172,25 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
+    }
 
-      expect(find.text('No agents'), findsOneWidget);
+    testWidgets('names the model the next run starts on', (tester) async {
+      await pumpOpen(
+        tester,
+        workspaceDefault: RunSettings(
+          adapterId: 'anthropic',
+          modelId: 'claude-x',
+        ),
+      );
+
+      expect(find.text('Claude X'), findsOneWidget);
+    });
+
+    testWidgets('asks for a model when none is set anywhere', (tester) async {
+      await pumpOpen(tester);
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      expect(find.text(l10n.runSettingsChoose), findsOneWidget);
     });
 
     testWidgets('renders unnamed space as Space', (tester) async {
@@ -200,10 +204,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-unnamed',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -234,10 +239,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -271,6 +277,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
             ).overrideWith((ref) => Stream.value(const [])),
@@ -298,15 +306,24 @@ void main() {
   });
 
   group('SpaceHeader long title', () {
-    // The header is a fixed 56px band. A long space name used to wrap to two
-    // lines, pushing the "1 agent" subtitle 2px past the bottom edge (a
+    // The header is a fixed 56px band. A long name used to wrap to two
+    // lines, pushing the model subtitle 2px past the bottom edge (a
     // RenderFlex overflow with debug stripes over the subtitle).
     const longName =
         'AI-Generated PR Summaries — Automated summaries from diff + conversation';
 
     final longSpace = Space(
       id: 'ch-1',
-      name: longName,
+      workspaceId: 'ws-1',
+      name: 'General',
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final longConversation = Conversation(
+      id: 'conv-1',
+      workspaceId: 'ws-1',
+      spaceId: 'ch-1',
+      title: longName,
       createdAt: DateTime(2024),
       updatedAt: DateTime(2024),
     );
@@ -323,10 +340,16 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(
+              workspaceDefault: RunSettings(
+                adapterId: 'anthropic',
+                modelId: 'claude-x',
+              ),
+            ),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -334,7 +357,11 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
-                body: SpaceHeader(space: longSpace, onManage: () {}),
+                body: SpaceHeader(
+                  space: longSpace,
+                  conversation: longConversation,
+                  onManage: () {},
+                ),
               ),
             ),
           ),
@@ -353,7 +380,7 @@ void main() {
       expect(tester.getSize(find.byType(SpaceHeader)).height, 56);
       // One line of titleSmall — not two. The subtitle still has room below it.
       expect(tester.getSize(find.text(longName)).height, lessThan(28));
-      expect(find.text('1 agent'), findsOneWidget);
+      expect(find.text('Claude X'), findsOneWidget);
     });
 
     testWidgets('discloses the full name on hover', (tester) async {
@@ -382,6 +409,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
             ).overrideWith((ref) => Stream.value(const [])),
@@ -450,10 +479,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -515,10 +545,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
+            ).overrideWith((ref) => Stream.value([person])),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -567,11 +598,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
             ).overrideWith((ref) => Stream.value(participants)),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            agentDetailProvider('agent-2').overrideWith((ref) async => agent2),
           ],
           child: CcTheme(
             data: CcThemeData.light(),
@@ -603,13 +634,13 @@ void main() {
     // 390 is the reported overflow (a 358px row once the band's padding is
     // paid); 300 and 160 are a split editor and a pane dragged nearly shut.
     for (final width in [390.0, 300.0, 160.0]) {
-      for (final agents in [
-        [agentParticipant],
-        [agentParticipant, agentParticipant2],
+      for (final people in [
+        [person],
+        [person, person2],
       ]) {
-        testWidgets('${width.toInt()}px, ${agents.length} agent(s): '
+        testWidgets('${width.toInt()}px, ${people.length} participant(s): '
             'no overflow', (tester) async {
-          await pumpAt(tester, width, participants: agents);
+          await pumpAt(tester, width, participants: people);
 
           expect(tester.takeException(), isNull);
           expect(button(AppIcons.moreHorizontal), findsOneWidget);
@@ -618,7 +649,7 @@ void main() {
     }
 
     testWidgets('a wide pane keeps every action inline', (tester) async {
-      await pumpAt(tester, 800, participants: [agentParticipant]);
+      await pumpAt(tester, 800, participants: [person]);
 
       expect(button(AppIcons.moreHorizontal), findsNothing);
       expect(button(AppIcons.users), findsOneWidget);
@@ -627,7 +658,7 @@ void main() {
     testWidgets('search stays inline and take-over folds first', (
       tester,
     ) async {
-      await pumpAt(tester, 390, participants: [agentParticipant]);
+      await pumpAt(tester, 390, participants: [person]);
 
       expect(button(AppIcons.search), findsOne);
       expect(button(AppIcons.userCheck), findsNothing);
@@ -638,7 +669,7 @@ void main() {
       await pumpAt(
         tester,
         160,
-        participants: [agentParticipant],
+        participants: [person],
         onManage: () => managed = true,
       );
 
@@ -652,7 +683,10 @@ void main() {
   });
 
   group('ManageSpaceDialog', () {
-    testWidgets('renders manage dialog for channel', (tester) async {
+    Future<void> pumpDialog(
+      WidgetTester tester,
+      List<SpaceParticipant> participants,
+    ) async {
       tester.view.physicalSize = const Size(800, 600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -663,13 +697,20 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            activeWorkspaceIdOverride('ws-1'),
+            ..._models(),
             spaceParticipantsProvider(
               'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith(
-              (ref) => Stream.value([agent, agent2, agent3]),
+            ).overrideWith((ref) => Stream.value(participants)),
+            usersByIdProvider.overrideWith(
+              (ref) => Stream.value({
+                'u-1': UserDto(
+                  id: 'u-1',
+                  handle: 'grace',
+                  displayName: 'Grace',
+                ),
+              }),
             ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
             workspacesProvider.overrideWith((ref) => Stream.value(const [])),
           ],
           child: CcTheme(
@@ -684,316 +725,40 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    testWidgets('lists the people in the space, and invites no agent', (
+      tester,
+    ) async {
+      await pumpDialog(tester, [person]);
 
       expect(find.text('Manage participants'), findsOneWidget);
       expect(find.text('Current participants'), findsOneWidget);
-      expect(find.text('Invite agent'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
+      expect(find.text('Grace'), findsOneWidget);
+      expect(find.text('Invite agent'), findsNothing);
     });
 
-    testWidgets('renders participant row with agent name', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Architect'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('shows invite list with available agents', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith(
-              (ref) => Stream.value([agent, agent2, agent3]),
-            ),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Reviewer'), findsOneWidget);
-      expect(find.text('Builder'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('shows message when all agents are in channel', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+    testWidgets('a participant row offers remove', (tester) async {
+      await pumpDialog(tester, [person]);
 
       expect(
-        find.text('All agents are already in this space.'),
+        find.byWidgetPredicate(
+          (w) => w is CcIconButton && w.tooltip == 'Remove',
+        ),
         findsOneWidget,
       );
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('shows dropdown for many available agents', (tester) async {
-      tester.view.physicalSize = const Size(800, 700);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final manyAgents = List.generate(
-        10,
-        (i) => Agent(
-          id: 'agent-$i',
-          name: 'Agent $i',
-          title: 'Title $i',
-          agentMdPath: '/path$i',
-          workspaceId: 'ws-1',
-          skills: AgentSkills([]),
-          createdAt: DateTime(2024),
-        ),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value(const [])),
-            agentsProvider.overrideWith((ref) => Stream.value(manyAgents)),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Select an agent'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('remove button shown on participant rows', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.byIcon(AppIcons.x), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('participant row shows agent title', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value([agentParticipant])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent])),
-            agentDetailProvider('agent-1').overrideWith((ref) async => agent),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Software Architect'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
     });
 
     testWidgets('close button present', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value(const [])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent])),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await pumpDialog(tester, [person]);
 
       expect(find.text('Close'), findsOneWidget);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
     });
 
     testWidgets('no current participants section when empty', (tester) async {
-      tester.view.physicalSize = const Size(800, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            spaceParticipantsProvider(
-              'ch-1',
-            ).overrideWith((ref) => Stream.value(const [])),
-            agentsProvider.overrideWith((ref) => Stream.value([agent, agent2])),
-            workspacesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
-          child: CcTheme(
-            data: CcThemeData.light(),
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(body: ManageSpaceDialog(spaceId: 'ch-1')),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await pumpDialog(tester, const []);
 
       expect(find.text('Current participants'), findsNothing);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
     });
   });
 }

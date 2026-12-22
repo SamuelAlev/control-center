@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -21,7 +20,6 @@ void main() {
       expect(policy.domain, 'tech-stack');
       expect(policy.rule, 'Use Drift for all database operations');
       expect(policy.active, isTrue);
-      expect(policy.requiredRole, isNull);
       expect(policy.sourceFactIds, isEmpty);
     });
 
@@ -59,14 +57,12 @@ void main() {
         workspaceId: 'ws-1',
         domain: 'security',
         rule: 'old rule',
-        requiredRole: AgentRole.security,
         createdAt: now,
         updatedAt: now,
       );
       final updated = policy.copyWith(rule: 'new rule', active: false);
       expect(updated.rule, 'new rule');
       expect(updated.active, isFalse);
-      expect(updated.requiredRole, AgentRole.security);
       expect(policy.rule, 'old rule');
     });
 
@@ -90,48 +86,6 @@ void main() {
         updatedAt: now,
       );
       expect(a, equals(b));
-    });
-
-    test('copyWith with clearRequiredRole sets requiredRole to null', () {
-      final policy = MemoryPolicy(
-        id: 'p-1',
-        workspaceId: 'ws-1',
-        domain: 'security',
-        rule: 'rule',
-        requiredRole: AgentRole.security,
-        createdAt: now,
-        updatedAt: now,
-      );
-      final updated = policy.copyWith(clearRequiredRole: true);
-      expect(updated.requiredRole, isNull);
-    });
-
-    test('copyWith retains requiredRole when clearRequiredRole is false', () {
-      final policy = MemoryPolicy(
-        id: 'p-1',
-        workspaceId: 'ws-1',
-        domain: 'security',
-        rule: 'rule',
-        requiredRole: AgentRole.security,
-        createdAt: now,
-        updatedAt: now,
-      );
-      final updated = policy.copyWith();
-      expect(updated.requiredRole, AgentRole.security);
-    });
-
-    test('copyWith replaces requiredRole explicitly', () {
-      final policy = MemoryPolicy(
-        id: 'p-1',
-        workspaceId: 'ws-1',
-        domain: 'security',
-        rule: 'rule',
-        requiredRole: AgentRole.security,
-        createdAt: now,
-        updatedAt: now,
-      );
-      final updated = policy.copyWith(requiredRole: AgentRole.ceo);
-      expect(updated.requiredRole, AgentRole.ceo);
     });
 
     test('hashCode is equal for equal policies', () {

@@ -1,48 +1,48 @@
 ---
-title: Tichete, pipeline-uri și orchestrare
-description: Cum curge munca de la tichete individuale și delegare cu gardă de siguranță a agenților până la pipeline-uri DAG repetabile și orchestrări aprobate ale întregii echipe.
+title: Tichete, pipeline-uri și conversații copil
+description: Cum curge munca de la tichete individuale pornite cu IA, prin conversații copil care împart o sarcină, până la pipeline-uri DAG repetabile.
 slug: ro-RO/manual/concepte/tichete
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center oferă trei moduri de a organiza munca, în funcție de cât de clari sunt pașii:
 
 | Când vrei să…                                    | Folosește                                                 |
 | --- | --- |
-| Urmărești o singură sarcină sau o predai unui singur agent | **Tichete** (și mesajele dintr-un spațiu) |
+| Urmărești o singură sarcină sau o predai unui agent | **Tichete** (și mesajele dintr-un spațiu) |
 | Rulezi un proces pe care îl cunoști deja, la fel de fiecare dată | **Pipeline-uri** |
-| Spui un obiectiv mare și lași o echipă să propună planul | **Orchestrare** |
+| Spui un obiectiv mare și lași un agent să-l împartă și să urmărească părțile | Modul **Orchestrează** și conversațiile copil |
 
-## Tichete și delegare
+## Tichete și Pornește cu IA
 
-Un **tichet** înregistrează munca (titlu, stare, proprietar, prioritate, legături, ierarhie), nu execuția. Atribuirea unui tichet unui agent înregistrează proprietatea fără a porni o rulare. (Atribuirea unei **echipe** trezește liderul, iar un declanșator de pipeline **Tichet asignat** poate porni automat.)
+Un **tichet** înregistrează munca (titlu, stare, proprietar, prioritate, legături, ierarhie), nu execuția. Tichetele sunt atribuite persoanelor. **Pornește cu IA** deschide o conversație în spațiul tichetului, pe modelul implicit al spațiului de lucru, al cărei agent lucrează la tichet; tichetul păstrează o legătură către acea conversație, astfel încât a doua pornire o deschide pe ea. Un declanșator de pipeline **Tichet asignat** poate porni și el lucrul automat.
 
 - **Oglindă + suprapunere:** pentru trackere sincronizate, cum ar fi Linear, furnizorul deține *oglinda* (titlu, descriere, prioritate, stare, etichete, URL); Control Center deține *suprapunerea* (atribuirea, delegarea, legătura cu spațiul, părintele, proiectul, PR-urile legate). Ștergerea este doar locală, deci tichetele sincronizate pot reapărea la următoarea sincronizare.
 - **Garduri ale ciclului de viață:** agenții trebuie să urmeze `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Oamenii pot alege liber orice stare, inclusiv redeschiderea tichetelor finalizate.
-- **Delegare cu gardă:** `delegate_task`, `delegate_ticket` și `ask_agent` rulează verificări pe server: adâncime maximă a lanțului **3**, fără cicluri, autonomia delegatului ≤ autonomia delegatorului și un plic comun de buget. Când un tichet copil se încheie, agentul care a delegat este trezit.
+- **Împărțirea muncii:** în conversația tichetului, agentul predă părți unor [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/), care raportează înapoi când termină. Limitele serverului fixează adâncimea, numărul și rata mesajelor.
 
 ## Pipeline-uri (fluxuri de lucru repetabile)
 
 Un **pipeline** este un graf salvat de pași; o **rulare** este o execuție cu stare comună, costuri și capacitatea de a continua după reporniri ale serverului.
 
 - **Tipul pasului față de corp:** *tipul* controlează programarea (după ce toți au reușit, după ce toți au terminat sau pe o ramură a unui router); *corpul* este munca (prompt pentru agent, script bash, comentariu PR, poartă de aprobare, obiectiv).
+- **Agenții trăiesc în pipeline:** un nod **Agent** are instrucțiuni, un model, efort și o listă de abilități. Pașii care rulează agenți leagă unul sau mai multe noduri Agent, le definesc pe ale lor sau pe amândouă; nimic nu duce în afara pipeline-ului.
 - **Camere și stare:** un pas **Open conversation** creează un checkout comun pentru pașii agenților de mai jos (fiecare pas își are propria conversație numită). Pașii transmit date printr-un sac de stare comun, prin substituenți `{{key}}` și reductori, în loc să se apeleze direct unul pe altul.
 - **Declanșatoare:** manual, programat, webhook sau 24 de evenimente de domeniu. Declanșatoarele care nu sunt manuale rulează fără o persoană (așa că activarea lor cere de obicei un admin de spațiu de lucru). Opt din cele 14 pipeline-uri încorporate sunt livrate dezactivate: **comutatorul pipeline-ului, nu declanșatorul, le pornește**.
 - **Încorporate:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` și `skill_analysis` sunt mereu active; `workspace_backup` este activat implicit; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` și `pr_digest` sunt livrate dezactivate.
-- **Plase de siguranță la eșec:** pașii suspendați mai mult de 24 de ore (cu excepția aprobărilor de orchestrare și a obiectivelor) și pașii neidempotenți întrerupți de o repornire eșuează în loc să se reruleze orbește. Reîncercările folosesc backoff liniar sau exponențial înainte să se aplice `continueOnFail`.
+- **Plase de siguranță la eșec:** pașii suspendați mai mult de 24 de ore (cu excepția obiectivelor) și pașii neidempotenți întrerupți de o repornire eșuează în loc să se reruleze orbește. Reîncercările folosesc backoff liniar sau exponențial înainte ca `continueOnFail` să se aplice.
 
-## Orchestrare (plan o singură dată, rulare deterministă)
+## Modul Orchestrează (împarte, urmărește, raportează)
 
-Când dai unui orchestrator (de obicei `ceo`) un obiectiv mare, acesta returnează o propunere structurată: **obiectivul** reformulat, **roluri** (existente sau noi angajate), **DAG-ul de sub-tichete**, **cercetare/discuție** opțională, **sinteză** și un **buget**, ancorată de un tichet părinte și de un spațiu comun.
+Când dai unei conversații în modul **Orchestrează** un obiectiv mare, agentul ei nu editează nimic singur: împarte munca în [conversații copil](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/), fiecare cu un titlu și o sarcină de sine stătătoare, le urmărește pe măsură ce raportează înapoi, verifică ce vine și îți raportează ție. Copiii lui editează ca de obicei, pe aceeași copie de lucru. Ce poate porni este limitat de aceleași limite ca orice conversație copil, de garanțiile tale (pornirea unei rulări poate cere aprobare) și de bugetul spațiului de lucru.
 
-- **Agenții planifică, oamenii aprobă:** niciun instrument de agent nu poate aproba un plan. Odată aprobat în Plan Studio, o funcție deterministă îl transformă într-un pipeline real (zero apeluri LLM), angajează roluri noi într-o **echipă**, depune tichetul părinte sub un **proiect** și pornește rularea acționând în numele tău.
-- **Plafon de buget:** înainte de fiecare pas nou, serverul verifică cheltuielile față de buget. Când se atinge plafonul, rularea se oprește (pașii în curs se termină) până când solicitantul apasă **Mărește plafonul**.
+Pentru un proces pe care îl rulezi mereu la fel, salvează-l în schimb ca pipeline. O rulare de pipeline poate avea un **plafon de cost**: când ajunge la plafon, rularea se oprește (pașii în curs se termină) până când solicitantul sau un administrator al spațiului de lucru apasă **Mărește plafonul**.
 
 ## Ghiduri conexe
 
 - [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
 - [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
-- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
+- [Lucrul cu conversațiile copil și cu spațiile paralele](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
 
 ## Concepte conexe
 

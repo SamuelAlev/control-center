@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart';
 
 export 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart';
@@ -7,15 +8,15 @@ export 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart
 ///
 /// Layout: `spaces/<spaceId>/repos/<repo>/` (shared CoW worktrees) and
 /// `agents/<overlay>/` (returned cwd: AGENTS.md + `.agents` + `repos`
-/// symlinks), named by [agentOverlayDirName]. Every conversation in a space
-/// shares `repos/`; a conversation id is never a worktree key, but it does key
-/// the overlay, so two conversations can run the same agent at once.
+/// symlinks), named by [conversationOverlayDirName]. Every conversation in a
+/// space shares `repos/`; a conversation id is never a worktree key, but a
+/// conversation's id and the run's role key the overlay its runs work in.
 /// `.mcp.json` is not provisioned here — cc_server derives it at dispatch.
 /// Never substitutes a directory: a provision that did not produce an overlay
 /// says why ([SpaceWorkspaceUnavailable]) and the caller decides.
 abstract interface class RepoWorkspaceProvisionerPort {
-  /// Ensures the space root, its isolated worktrees and the per-agent overlay
-  /// at `agents/<agentOverlayDirName(agentSlug, conversationId)>/`.
+  /// Ensures the space root, its isolated worktrees and the per-tree overlay
+  /// at `agents/<conversationOverlayDirName(rootConversationId)>/`.
   ///
   /// Branch from the ticket key/title else [spaceScratchBranch]; fetches the
   /// latest base when a remote and token are available. A PR head ref is
@@ -53,6 +54,16 @@ abstract interface class RepoWorkspaceProvisionerPort {
   /// Only the surface that re-provisions calls this — a stop that any passing
   /// caller could undo by asking for a working directory would not be a stop.
   void clearSpaceProvisioningCancellation(String workspaceId, String spaceId);
+
+  /// Deletes [conversationId]'s overlays in the space (one per run role,
+  /// [conversationOverlayDirName]), never following a link; the space's
+  /// shared worktrees stay. For a conversation closed for good, with no run
+  /// live: a later run makes a fresh overlay.
+  Future<void> removeConversationOverlays({
+    required String workspaceId,
+    required String spaceId,
+    required String conversationId,
+  });
 
   /// Tears down every worktree for a space, scoped to [workspaceId].
   Future<void> releaseSpace({
@@ -111,12 +122,12 @@ abstract interface class RepoWorkspaceProvisionerPort {
 /// has no ticket and is not checking out a pull request.
 const String kSpaceScratchBranchPrefix = 'space/';
 
-/// The directory the provisioner creates per-agent overlays under:
-/// `<spaceRoot>/agents/<agentOverlayDirName(…)>`.
+/// The directory the provisioner creates per-tree overlays under:
+/// `<spaceRoot>/agents/<conversationOverlayDirName(…)>`.
 const String kAgentOverlaysDirName = 'agents';
 
 /// The space root owning [overlayDir] — `spaces/<spaceId>` — or null when
-/// [overlayDir] is not one of its per-agent overlays (`<spaceRoot>/agents/…`).
+/// [overlayDir] is not one of its per-tree overlays (`<spaceRoot>/agents/…`).
 ///
 /// Read by the sandbox exec-grant provenance: a tree the provisioner made for
 /// a run alone carries implicit exec authority, and that has to be read off the
@@ -148,25 +159,38 @@ String spaceScratchBranch(String spaceId) {
   return '$kSpaceScratchBranchPrefix$short';
 }
 
-/// The overlay directory name, under `spaces/<spaceId>/agents/`, for
-/// [agentSlug] working in [conversationId].
+/// The overlay a provision with no conversation gets (`_space`).
+const String kSpaceOverlayDirName = '_space';
+
+/// The overlay directory name, under `spaces/<spaceId>/agents/`, for the
+/// runs of [role] in [conversationId]: the conversation's id for its agent,
+/// `<id>_<role>` for another role (a checker).
 ///
-/// Per conversation because the overlay holds per-run state: the derived
-/// `.mcp.json` carries the conversation id the MCP server scopes tool calls to,
-/// and the repo-skill projection rewrites `AGENTS.md` and `.claude/skills` for
-/// the repo the run is in. Shared by two conversations, a run started in one
-/// rewrote the files the other was reading, so the dispatch path lock queued
-/// them instead and one conversation sat silent until the other finished.
-/// A sibling of the bare-slug overlay (same depth) so `../../repos` and every
-/// `dirname(dirname(cwd))` derivation still land on the space root.
+/// Per conversation and role because the overlay holds what one run is
+/// handed: the repo-skill projection rewrites `AGENTS.md` and
+/// `.claude/skills` for the repo the run is in and the skills its selection
+/// names, and a read-only run gets none of the checkout's. Runs of one tree
+/// (a parent and its children) and the checker of a conversation run at the
+/// same time, so a shared overlay let one run rewrite what another was
+/// reading, a reviewer's instructions included. The path lock queues the
+/// runs of one overlay. Every overlay is a sibling of the space overlay
+/// (same depth) so `../../repos` (the worktrees every conversation of the
+/// space shares) and every `dirname(dirname(cwd))` derivation still land on
+/// the space root.
 ///
-/// No conversation (or one whose id is not a plain token) keeps the bare
-/// slug: a ticket or pipeline run has nothing to collide with, and an id that
-/// could carry a separator never becomes a path segment.
-String agentOverlayDirName(String agentSlug, String? conversationId) {
+/// No conversation (or one whose id is not a plain token) gets
+/// [kSpaceOverlayDirName]: a provision of the space alone has nothing to
+/// collide with, and an id that could carry a separator never becomes a path
+/// segment.
+String conversationOverlayDirName(
+  String? conversationId, {
+  required RunRole role,
+}) {
   if (conversationId == null ||
       !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(conversationId)) {
-    return agentSlug;
+    return kSpaceOverlayDirName;
   }
-  return '$agentSlug--$conversationId';
+  return role == RunRole.agent
+      ? conversationId
+      : '${conversationId}_${role.wire}';
 }

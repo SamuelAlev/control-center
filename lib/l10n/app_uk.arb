@@ -57,16 +57,13 @@
   "ideAgentActivity": "Активність агента",
   "keybindingPushToTalk": "Натисніть, щоб говорити",
   "agentPermissions": "Дозволи агента",
-  "agentPermissionsSettingsDescription": "Визначте, що агенти можуть робити самостійно, про що мають спершу запитати, а чого не можуть ніколи — для робочого простору, агента чи простору.",
-  "agentPermissionsMatrixDescription": "Задайте рішення для кожного типу дії. Правила каскадні: простір перевизначає агента, агент — робочий простір, робочий простір — пресет режиму. Перемагає найконкретніше правило.",
+  "agentPermissionsSettingsDescription": "Визначте, що агенти можуть робити самостійно, про що мають спершу запитати, а чого не можуть ніколи — для робочого простору або простору.",
+  "agentPermissionsMatrixDescription": "Задайте рішення для кожного типу дії. Правила каскадні: простір перевизначає робочий простір, робочий простір — пресет режиму. Перемагає найконкретніше правило.",
   "guardrailLoading": "Завантаження правил…",
   "guardrailRulesLoadFailed": "Не вдалося завантажити правила дозволів.",
   "guardrailScopeWorkspace": "Робочий простір",
-  "guardrailScopeAgent": "Агент",
   "guardrailScopeSpace": "Простір",
-  "guardrailSelectAgent": "Виберіть агента",
   "guardrailSelectSpace": "Виберіть простір",
-  "guardrailNoAgents": "У цьому робочому просторі ще немає агентів.",
   "guardrailNoSpaces": "У цьому робочому просторі ще немає просторів.",
   "guardrailClassFileDelete": "Видалити файл",
   "guardrailClassFileWriteOutsideWorktree": "Запис поза робочим деревом",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Дія",
   "guardrailProbeCommandLabel": "Команда (необов’язково)",
   "guardrailProbeCommandHint": "напр. git push origin main",
-  "guardrailProbeAgentLabel": "Агент (необов’язково)",
   "guardrailProbeSpaceLabel": "Простір (необов’язково)",
   "guardrailProbeNone": "Немає",
   "guardrailProbeModeLabel": "Режим",
@@ -326,8 +322,6 @@
   "obsStatTokens": "токени",
   "obsStatTools": "інструменти",
   "openAgentActivity": "Відкрити активність",
-  "orgChart": "Оргструктура",
-  "orgChartEmpty": "Ще немає агентів",
   "navCalendar": "Календар",
   "serverConnection": "Підключення до сервера",
   "serverModeLocal": "Запускати в цьому застосунку",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "У якому редакторі відкрити?",
-  "ideNotInstalled": "Не встановлено",
   "openInIde": "Відкрити в {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Копіювати відносний шлях",
   "nameRequired": "Потрібна назва",
   "import": "Імпортувати",
-  "noMatchingAgents": "Немає агентів, які відповідають фільтру",
   "watchVideoOn": "Дивитися відео на {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Видалити тікет",
+  "ticketStartNeedsSpace": "Немає простору для роботи",
+  "ticketStartWithAi": "Почати з ШІ",
+  "ticketOpenConversation": "Відкрити розмову",
+  "ticketStartNoModelTitle": "Немає типової моделі",
+  "ticketStartNoModelBody": "Запуск тікета з ШІ використовує типову модель робочого простору, а її не задано. Виберіть модель у налаштуваннях і спробуйте знову.",
+  "ticketStartOpenModels": "Відкрити налаштування моделей",
   "deleteTicketConfirm": "Видалити «{title}»? Цю дію не можна скасувати.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Таймаут (мс)",
   "nodeConfigRetryAttempts": "Спроби повтору",
   "nodeConfigContinueOnFail": "Продовжити, якщо цей крок не вдався",
-  "nodeConfigTeamId": "ID команди",
-  "nodeConfigDispatchMode": "Режим диспетчеризації",
   "nodeConfigOutputSchema": "Схема виводу (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema, якій має відповідати вивід кроку",
   "diffLineDisplay": "Довгі рядки в diff",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "політика пам'яті",
   "activityTargetFeed": "стрічка",
   "activityTargetNote": "нотатка",
-  "activityTargetOrchestration": "оркестрація",
   "activityTargetPipelineRun": "запуск конвеєра",
   "activityTargetPipelineTrigger": "тригер конвеєра",
   "activityTargetPlan": "план",
-  "activityTargetPlaybook": "плейбук",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "рев'ю",
   "activityTargetProcess": "процес",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Оновлено пов'язані репозиторії",
   "activityUnlinkedRepo": "Від'єднано репозиторій",
   "activityUpdatedActionItem": "Оновлено пункт дії",
+  "activityAdoptedFirstModelPick": "Вибрано модель, яка стала типовою для робочого простору",
   "adRulesCount": "{count} ad rules",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Адаптер",
-  "adapterLabel": "Адаптер",
   "adapters": "Адаптери",
   "adaptersAutoDetected": "Автоматично виявлені раннери агентів, доступні на цій машині. Встановіть відсутні CLI-інструменти, щоб увімкнути додаткових раннерів.",
   "add": "Додати",
   "addAComment": "Додати коментар",
   "addAReaction": "Додати реакцію",
   "addASuggestion": "Додати пропозицію",
-  "addAgents": "Додати агентів",
   "addEmoji": "Додати емодзі",
   "addFeed": "Додати стрічку",
   "addressBarHint": "Введіть URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Додавання…",
   "agent": "Агент",
   "conversationCount": "{count, plural, one{{count} розмова} few{{count} розмови} many{{count} розмов} other{{count} розмови}}",
-  "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Шлях до MD агента",
+  "conversationChildrenRunning": "{count, plural, one{{count} працює} few{{count} працюють} many{{count} працюють} other{{count} працюють}}",
+  "conversationShowChildren": "Показати дочірні розмови",
+  "conversationHideChildren": "Сховати дочірні розмови",
+  "conversationTreeMenu": "Параметри для {title}",
+  "childConversationOpenParent": "Відкрити {parent}",
+  "childConversationParent": "Батьківська розмова",
+  "childConversationClose": "Закрити",
+  "childConversationTask": "Завдання",
   "agentName": "Назва агента",
-  "agentTitle": "Заголовок агента",
-  "agentUpdated": "Агента оновлено.",
   "agents": "Агенти",
-  "agentsMentionSection": "Агенти",
   "usersMentionSection": "Люди",
   "ticketsMentionSection": "Тікети",
   "pullRequestsMentionSection": "Pull requests",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Зустріч",
   "aiReview": "AI-рев'ю",
   "all": "Усі",
-  "allAgentsAlreadyInSpace": "Усі агенти вже в цьому просторі.",
   "allCommits": "Усі коміти",
   "allSources": "Усі джерела",
   "allow": "Дозволити",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Попросити AI зробити рев'ю цього PR",
   "assignees": "Призначені",
   "attachImage": "Прикріпити зображення",
-  "attachedAgents": "Прикріплені агенти",
   "audioInput": "Аудіовхід",
   "audioOutput": "Аудіовихід",
   "authenticationToken": "Токен автентифікації",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Перевірка…",
   "chooseAppFont": "Обрати шрифт програми",
   "chooseCodeFont": "Обрати шрифт коду",
-  "chooseRunner": "Оберіть раннер агента.",
   "clear": "Очистити",
   "clickToRetry": "Натисніть, щоб повторити",
   "close": "Закрити",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Налаштуйте ідентичності агентів, промпти, навички та переглядайте запуски.",
   "configuredLabel": "Налаштовано.",
   "confirmedBy": "Підтверджено",
   "consensus": "Консенсус",
   "contentHint": "Що варто запам’ятати",
   "contentLabel": "Вміст",
   "contentMarkdown": "Вміст (Markdown)",
-  "contextWindowSize": "Розмір вікна контексту",
-  "modelContextChip": "Модель · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Продовжити",
   "conversationMode": "Режим",
   "cookieRulesCount": "{count} cookie rules",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Створити pull request",
   "createdByMe": "Створені мною",
   "currentParticipants": "Поточні учасники",
-  "customSystemPrompt": "Власний системний промпт для цього агента...",
   "daysAgo": "{count, plural, one{{count} день тому} few{{count} дні тому} many{{count} днів тому} other{{count} днів тому}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Деактивувати",
   "delete": "Видалити",
-  "deleteAgent": "Видалити агента",
-  "deleteAgentConfirm": "Видалити «{name}»? Цю дію не можна скасувати.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Видалити простір",
   "deleteConfirmName": "Видалити «{name}»?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Виявлені раннери",
-  "detectingAdapters": "Виявлення адаптерів…",
   "detectingInputDevices": "Виявлення пристроїв введення…",
   "detectionFailed": "Не вдалося виявити: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "напр. control-center",
   "egPlatform": "напр. Platform",
   "egSamuelAlev": "напр. SamuelAlev",
-  "egSoftwareArchitect": "напр. Software Architect",
   "egTheVerge": "напр. The Verge",
-  "egTokenLimit": "напр. 128000",
   "embeddingInstallFailed": "Не вдалося встановити: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Увімкнути сповіщення",
   "enableSandboxing": "Увімкнути пісочницю",
   "enabled": "Увімкнено",
-  "errorCreatingAgent": "Помилка створення агента: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Помилка видалення агента: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Помилка: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Не вдалося",
   "failedToLoad": "Не вдалося завантажити",
-  "failedToLoadAgents": "Не вдалося завантажити агентів: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Не вдалося завантажити стрічки: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Файли",
-  "filterAgents": "Фільтрувати агентів...",
   "filterFilesHint": "Фільтрувати файли…",
   "filterLists": "Фільтрувати списки",
   "filterSkillsPlaceholder": "Фільтрувати навички…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Запросити",
-  "inviteAgent": "Запросити агента",
   "isolateAgentExecution": "Ізолювати виконання агента.",
   "justNow": "Щойно",
   "keepSandboxing": "Залишити пісочницю",
   "keybindingAddRepository": "Додати репозиторій",
   "keybindingCommandPalette": "Палітра команд",
   "keybindingFocusSearch": "Фокус на пошук",
-  "keybindingNewAgent": "Новий агент",
   "keybindingNewWorkspace": "Новий робочий простір",
   "keybindingNextArticle": "Наступна стаття",
   "keybindingNextSpace": "Наступний простір",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Менше",
   "letsPluginTools": "Підключімо ваші інструменти.",
   "level": "Рівень",
-  "loadingAgents": "Завантаження агентів…",
   "loadingModels": "Завантаження моделей…",
-  "loadingProviders": "Завантаження провайдерів…",
   "logLevel": "Рівень журналу",
   "logs": "Журнали",
   "low": "Низький",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP-сервер",
   "medium": "Середній",
   "memoryDataHint": "Факти й політики з’являтимуться тут під час роботи агентів.",
-  "memoryLabel": "Пам’ять",
   "merge": "Злити",
   "merged": "Злито",
   "messagePlaceholder": "Повідомлення… (@ — згадати, / — команди)",
+  "runSettingsDialogTitle": "Модель і зусилля",
+  "runSettingsSearchHint": "Пошук моделей",
+  "runSettingsUseDefault": "Використовувати типову для робочого простору",
+  "runSettingsNoDefault": "Типову для робочого простору не задано",
+  "runSettingsNoModels": "Моделей немає. Підключіть провайдера в налаштуваннях.",
+  "runSettingsEffort": "Зусилля",
+  "runSettingsEffortSemantics": "Зусилля для {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Виберіть модель",
+  "composerProviderSignInChip": "Увійдіть до провайдера",
+  "composerProviderMissingChip": "Немає доступної моделі",
+  "composerProviderNoticeOwner": "У цьому робочому просторі ще немає моделі, яка може працювати. Увійдіть до провайдера моделей, щоб спілкуватися з агентом.",
+  "composerProviderNoticeMember": "У цьому робочому просторі ще немає моделі, яка може працювати. Попросіть власника сервера увійти до провайдера моделей, щоб ви могли спілкуватися з агентом.",
+  "composerProviderNoticeAction": "Відкрити провайдери",
+  "composerProviderSendBlocked": "У цьому робочому просторі немає моделі, яка може працювати",
+  "composerModelsUnknownNotice": "Не вдалося прочитати список моделей, які може запускати цей робочий простір. Ви все одно можете надіслати повідомлення.",
+  "composerProviderCheckAgain": "Перевірити ще раз",
+  "runSettingsModelsUnreadable": "Провайдери моделей зараз не вдалося прочитати, тож жодну модель не можна показати. Спробуйте ще раз.",
+  "runSettingsLanesUnread": "Не вдалося прочитати моделі для {lanes}.",
+  "runSettingsChipSemantics": "Модель: {model}. Змінити модель і зусилля",
+  "runSettingsChipSemanticsEffort": "Модель: {model}, зусилля: {effort}. Змінити модель і зусилля",
+  "runSettingsDefaultTooltip": "{label} (типова для робочого простору)",
+  "refusalConversationArchived": "Цю розмову архівовано. Розархівуйте її, щоб знову запустити агента.",
+  "refusalSpaceArchived": "Цей простір архівовано. Розархівуйте його, щоб знову запустити агентів.",
+  "runSettingsBecameWorkspaceDefault": "Тепер ця модель є типовою для робочого простору. Змінити її можна в Налаштування → Робочий простір → Моделі.",
+  "childStateHeld": "Утримано",
+  "childStateWaiting": "Очікування",
+  "runSettingsMissing": "Спершу виберіть модель для цієї розмови",
+  "refusalAgentDepthExceeded": "Дочірня розмова такої глибини не може запустити іншу.",
+  "refusalAgentRosterFull": "У цій розмові вже стільки дочірніх розмов, скільки вона може утримувати. Спочатку закрийте одну.",
+  "refusalAgentMessageTooLong": "Це повідомлення занадто довге, щоб надіслати його агенту.",
+  "refusalAgentRateLimited": "Забагато повідомлень цьому агенту одночасно. Зачекайте трохи і спробуйте знову.",
+  "refusalAgentReplyCycle": "Ці агенти вже очікують один одного.",
+  "refusalAgentBadReply": "Ця відповідь не відповідає жодному відкритому питанню.",
+  "refusalAgentQuestionAnswered": "На це питання вже є відповідь.",
+  "refusalAgentTitleTaken": "Інша дочірня розмова тут уже має таку назву.",
+  "refusalAgentTitleInvalid": "Назва дочірньої розмови має містити від 1 до 80 символів і не може бути «parent», «all» або «you».",
+  "refusalAgentUnknownTitle": "Тут немає дочірньої розмови з такою назвою.",
+  "refusalAgentChildClosed": "Цю дочірню розмову закрито, і вона більше не приймає повідомлень.",
+  "refusalConversationNotChild": "Так можна зупинити або закрити лише дочірню розмову.",
+  "refusalConversationChildMode": "Режим дочірньої розмови не можна змінити.",
+  "refusalConversationChildTarget": "Дочірню розмову тут не можна використати. Виберіть розмову, до якої вона належить.",
+  "refusalConversationChildArchive": "Дочірня розмова архівується разом із розмовою, до якої належить. Натомість закрийте її.",
+  "refusalPlanAlreadyDecided": "Цей план уже схвалено, відхилено або замінено.",
+  "refusalPipelineRunNotYours": "Змінити це може лише особа, від імені якої працює запуск.",
+  "refusalPipelineCapInvalid": "Новий ліміт має бути вищим за поточний і за вже витрачене та не більшим за {ceiling}.",
+  "refusalPipelineCapChanged": "Спершу хтось підняв ліміт. Перевірте новий ліміт і спробуйте ще раз.",
+  "refusalWorkspaceSettingReserved": "Сервер зберігає це налаштування; тут його не можна змінити.",
+  "refusalAgentTurnCeiling": "Ця розмова та її дочірні розмови вже надіслали стільки повідомлень, скільки дозволяє один хід. Спробуйте знову після початку наступного ходу основної розмови.",
+  "refusalAgentBusBusy": "Ця розмова та її дочірні розмови зайняті. Спробуйте ще раз за мить.",
+  "refusalRunSettingsUnavailable": "Робочий простір більше не може запускати цю модель. Виберіть іншу модель і спробуйте ще раз.",
+  "refusalRunSettingsDefaultUnavailable": "Типова модель робочого простору не може працювати на цьому сервері. Виберіть модель для цієї розмови або змініть типову в Налаштування → Робочий простір → Моделі.",
+  "refusalModelOverrideInvalid": "Сервер не знає цієї моделі. Виберіть модель зі списку.",
+  "refusalWorkspaceBudgetInvalid": "Цей бюджет некоректний. Перевірте місячний ліміт і поріг попередження.",
+  "refusalGoalCheckerUnavailable": "Робочий простір не може запускати цю модель перевіряльника. Виберіть іншого перевіряльника.",
+  "refusalConversationChildFork": "Дочірню розмову не можна розгалузити. Натомість розгалузіть її основну розмову.",
+  "refusalApprovalAuthorityRequired": "Відповісти на цей запит може лише особа, для якої працює цей агент, або адміністратор робочого простору.",
+  "refusalPersonAnswersEveryTime": "Цей тип дій завжди запитує підтвердження. Правило не може його дозволити.",
+  "raiseCapAtMaximum": "{cap} — найвищий ліміт, який може мати запуск.",
+  "refusalTicketAlreadyStarted": "Цей тікет уже запущено з ШІ.",
+  "refusalTicketClosed": "Закритий тікет не можна запустити з ШІ.",
+  "refusalTicketSpaceMissing": "Для цього тікета немає простору, де можна почати розмову.",
   "navConversations": "Простори",
   "microphonePermissionDenied": "Доступ до мікрофона відхилено.",
   "minutesAgo": "{count, plural, one{{count} хвилину тому} few{{count} хвилини тому} many{{count} хвилин тому} other{{count} хвилин тому}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Більше",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Назва",
-  "nameAndTitleRequired": "Назва й заголовок обов’язкові.",
   "nameAndUrlRequired": "Потрібні назва й URL",
   "nameLabel": "Назва",
   "nativeSandboxAvailable": "Нативна пісочниця доступна на {platform}.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Не вибрано активний робочий простір або репозиторій.",
   "noActiveWorkspaceCreate": "Немає активного робочого простору",
   "noActiveWorkspaceGithub": "Немає активного робочого простору з репозиторієм GitHub.",
-  "noAgents": "Немає агентів",
   "noArticlesYet": "Ще немає статей",
   "noArticlesYetBody": "Тут з’являтимуться статті з ваших стрічок.",
   "noExecutionLogsYet": "Ще немає журналів виконання",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Немає відповідних Google Fonts.",
   "noMemoryData": "Ще немає даних пам’яті",
   "noMessagesYet": "Повідомлень ще немає",
-  "noModelsAdvertised": "Цей адаптер не оголошує моделі.",
   "noOpenPullRequests": "Немає відкритих pull request",
   "noPolicies": "Політик ще немає",
   "noReposInWorkspaceYet": "У цьому робочому просторі ще немає репозиторіїв",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "Збережені статті з’являться тут.",
   "noSystemFonts": "Системних шрифтів не виявлено.",
   "noWorkingMemory": "Нотаток у робочій пам’яті ще немає.",
-  "noneAllRoles": "Немає (усі ролі)",
   "notAvailable": "Недоступно",
   "notConfiguredLabel": "Не налаштовано.",
   "notFoundLabel": "Не знайдено",
@@ -2552,7 +2537,6 @@
   "openLabel": "Відкрити",
   "openOnGithub": "Відкрити на GitHub",
   "openStatus": "Відкритий",
-  "optionalPersonaDescription": "Необов’язковий опис персони",
   "otherLabel": "Інше",
   "ownerOrganization": "Власник / організація",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Пройдено",
   "pasteValueHere": "Вставте значення сюди",
-  "persona": "Персона",
   "policies": "Політики",
   "policiesHint": "Політики з’являться тут, щойно агенти підвищать факти.",
   "policy": "Політика",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Немає доступу",
-  "reportsTo": "Керівник",
   "reposCount": "Репозиторії ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Запросити зміни",
   "requested": "Запитано",
   "requestedChanges": "Запитані зміни",
-  "requiredRoleOptional": "Обов'язкова роль (необов'язково)",
   "requirements": "Вимоги",
   "reset": "Скинути",
   "resolved": "Розв'язано",
@@ -2687,7 +2668,6 @@
   "running": "Виконується",
   "runningLabel": "виконується",
   "runs": "Запуски",
-  "runsLabel": "Запуски",
   "sandboxBackendNativeLabel": "Нативна пісочниця",
   "sandboxBackendMicrovmLabel": "Ізольована VM",
   "sandboxBackendNoneLabel": "Без ізоляції",
@@ -2721,7 +2701,6 @@
   "searchGifs": "Шукати GIF",
   "searchGifsHint": "Шукати в KLIPY",
   "searchInDiffHint": "Шукати в diff…",
-  "searchOrTypeModel": "Шукати або ввести назву моделі…",
   "searchPlaceholder": "Пошук…",
   "searching": "Пошук…",
   "secondsAgo": "{count, plural, one{{count} секунду тому} few{{count} секунди тому} many{{count} секунд тому} other{{count} секунд тому}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Вибрати адаптер",
-  "selectAdapterFirst": "Спочатку виберіть адаптер",
-  "selectAgentToReportTo": "Вибрати агента для звіту…",
-  "selectAnAgent": "Вибрати агента",
   "selectConversation": "Вибрати розмову",
   "selectLabel": "Вибрати",
-  "selectRunner": "Вибрати runner",
   "semanticSearch": "Семантичний пошук",
   "send": "Надіслати",
   "sendFirstMessage": "Надіслати перше повідомлення",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Джерела",
+  "skillsGroupWorkspace": "Робочий простір",
+  "skillsGroupRepositories": "Репозиторії",
+  "skillsRepoSkillReadOnly": "Ця навичка постачається в {repo}, тож змінюється там. Кожен запуск у цьому робочому просторі може її використовувати.",
   "skillSourcesDisclaimer": "Скіли встановлюються з доданих репозиторіїв GitHub. Метадані репозиторію ненадійні — справжній сигнал безпеки дає антивірусне сканування.",
   "skillSourcesEmpty": "Немає репозиторіїв скілів",
   "skillSourcesEmptyHint": "Додайте репозиторій GitHub, щоб переглянути його скіли.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "На карантині",
   "skillPreviewVerdictWarn": "Попередження",
   "skillQuarantineWarning": "Сканер помістив цей скіл на карантин. Установлення запускає код на вашому комп’ютері. Продовжуйте лише якщо довіряєте джерелу й переглянули виявлення.",
-  "skillDetachedFromAgents": "На карантині й від’єднано від агентів: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Не скановано",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Вручну",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Підключення",
   "onboardingStepWorkspace": "Робочий простір",
   "onboardingStepSandbox": "Пісочниця",
-  "onboardingStepAdapter": "Адаптер",
   "onboardingStepVoice": "Голос",
   "stop": "Зупинити",
   "stopped": "Зупинено",
-  "strictIdentityCheck": "Сувора перевірка ідентичності",
   "success": "Успіх",
   "successLabel": "Успіх",
   "suggestion": "Пропозиція",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Системне за замовчуванням",
   "systemFonts": "Системні шрифти",
   "systemPrompt": "Системний промпт",
-  "systemPromptLabel": "Системний промпт",
   "talkToControlCenter": "Говоріть із Control Center.",
   "taskMentionSection": "Завдання",
   "testLabel": "Тест",
@@ -2994,7 +2960,6 @@
   "unavailable": "Недоступно",
   "unifiedDiff": "Уніфікований diff",
   "unknownAuthor": "Невідомий",
-  "unnamedAgent": "Безіменний агент",
   "updateLabel": "Оновити",
   "updateToken": "Оновити токен",
   "updatedDaysAgo": "Оновлено {count} д. тому",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "напр. огляд спринту",
   "meetingTemplateInstructionsLabel": "Інструкції",
   "meetingTemplateInstructionsHint": "Як ШІ має структурувати й акцентувати ці нотатки?",
+  "agentAssistant": "Асистент",
   "workingMemory": "Робоча пам’ять",
   "workspaceName": "Назва робочого простору",
   "workspaceScopedSkills": "Файли навичок робочого простору, прикріплені до агентів.",
   "workspaces": "Робочі простори",
-  "writePrivateNotes": "Пишіть приватні нотатки, спостереження, плани...",
+  "conversationWorkingMemoryHint": "Нотатки, спостереження та плани, які запуски цієї розмови зберігають між ходами…",
   "writeSkillContent": "Напишіть вміст навички тут (Markdown)…",
   "yearsAgo": "{count, plural, one{{count} рік тому} few{{count} роки тому} many{{count} років тому} other{{count} років тому}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Залиште порожнім для необмеженої кількості. Додаткові запуски чекають у черзі й стартують, коли звільняються слоти.",
   "pipelineRunSettingsMaxParallelHint": "Необмежено",
   "pipelineRunSettingsMaxParallelInvalid": "Введіть ціле число від 1 або залиште порожнім для необмеженої кількості.",
+  "pipelineRunSettingsCostCap": "Ліміт витрат на запуск",
+  "pipelineRunSettingsCostCapHint": "Без ліміту",
+  "pipelineRunSettingsCostCapHelp": "У доларах. Запуск, що досягає ліміту, утримується, доки хтось не підніме його ліміт. Залиште порожнім, щоб ліміту не було.",
+  "pipelineRunSettingsCostCapInvalid": "Введіть суму більше нуля, але не більше {ceiling}, або залиште поле порожнім.",
   "pipelineRunSettingsInputsTitle": "Входи",
   "pipelineRunSettingsAddInput": "Додати вхід",
   "pipelineRunSettingsNoInputs": "Ще немає входів.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Команди",
-  "teamsAddTeam": "Додати команду",
-  "teamsLoadError": "Не вдалося завантажити команди",
-  "teamsEmptyTitle": "Команд ще немає",
-  "teamsEmptyDescription": "Об'єднуйте агентів у команди, щоб призначена команді робота проходила через лідера, який делегує.",
-  "teamCreateTitle": "Нова команда",
-  "teamEditTitle": "Редагувати команду",
-  "teamNameLabel": "Назва команди",
-  "teamNameHint": "напр. Frontend",
-  "teamDescriptionLabel": "Опис",
-  "teamDescriptionHint": "За що відповідає ця команда",
-  "teamLeaderLabel": "Лідер",
-  "teamLeaderHelp": "Координатор, який отримує призначену команді роботу й делегує її найвідповіднішому учаснику.",
-  "teamNoLeader": "Без лідера",
-  "teamInstructionsLabel": "Інструкції роботи",
-  "teamInstructionsHelp": "Додається до брифінгу лідера — командні правила, ескалація, тон.",
-  "teamInstructionsHint": "Необов'язково",
-  "teamSaved": "Команду збережено",
-  "teamMembersError": "Не вдалося завантажити учасників",
-  "teamMemberCount": "{count, plural, =0{Немає учасників} one{1 учасник} few{{count} учасники} many{{count} учасників} other{{count} учасників}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Додати учасника",
-  "teamAddMemberTitle": "Додати учасників",
-  "teamAddMembersCount": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Усі агенти вже в цій команді.",
-  "teamRemoveMember": "Вилучити з команди",
-  "teamLeaderBadge": "Лідер",
-  "teamUnknownAgent": "Невідомий агент",
-  "teamMembersEmpty": "Ще немає учасників",
-  "teamMembersEmptyDescription": "Додайте агентів, щоб лідер мав кому делегувати.",
-  "teamSelectPrompt": "Виберіть команду",
-  "teamSelectPromptDescription": "Виберіть команду зі списку або створіть нову.",
-  "teamDeleteTitle": "Видалити команду?",
-  "teamDeleteBody": "{name} буде видалено. Агенти команди не зміняться.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Є лідер",
   "pipelinesNav": "Конвеєри",
   "pipelinesTitle": "Конвеєри",
-  "pipelinesSubtitle": "Редактор із перетягуванням для конвеєрів, які оркеструють ваших агентів.",
+  "pipelinesSubtitle": "Редактор із перетягуванням для конвеєрів, що послідовно пов’язують запуски агентів, перевірки та схвалення.",
   "pipelinesNew": "Новий конвеєр",
   "pipelinesEmpty": "Ще немає конвеєрів. Створіть перший, щоб почати.",
   "pipelineBuiltInBadge": "Вбудований",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Тригери",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Додати тригер",
-  "pipelineOnEvent": "За подією",
   "nodeConfigTitle": "Конфігурація вузла",
   "nodeConfigLabel": "Мітка",
   "nodeConfigRoomFromNode": "Відкрито вузлом {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "З чого починає викликаний конвеєр. Введіть значення або плейсхолдер у подвійних фігурних дужках, щоб передати значення з цього запуску. Плейсхолдер без інших символів передає значення без змін, тож список залишається списком. Вони мають пріоритет над ключами входу з такою самою назвою.",
   "nodeConfigCallInputName": "Назва поля",
   "nodeConfigCallInputValue": "Значення",
-  "nodeSectionTask": "Агент і промпт",
+  "pipelineNodeSectionPrompt": "Промпт",
+  "pipelineAgentsSection": "Агенти",
+  "pipelineAgentsNoneLinked": "Вузол агента не прив’язано. Перетягніть із порту вузла агента на нижній край цього вузла, щоб прив’язати.",
+  "pipelineAgentsResolved": "Запускається з: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "типова модель робочого простору",
+  "pipelineAgentModelUnsetDefault": "Типова модель робочого простору",
+  "pipelineAgentModelUnsetLinked": "Модель прив’язаних агентів",
+  "pipelineAgentSkillsAllShort": "усі навички",
+  "pipelineAgentSkillsSome": "{count, plural, =0{без навичок} one{{count} навичка} few{{count} навички} many{{count} навичок} other{{count} навички}}",
+  "pipelineAgentDefineHere": "Задати тут",
+  "pipelineAgentDefineHereHelp": "Застосовується поверх прив’язаних вузлів агентів: його промпт іде після їхніх, його модель має пріоритет, а його навички додаються до їхніх.",
+  "pipelineAgentsNotAnAgent": "Не вузол агента цього конвеєра",
+  "pipelineAgentsMoveUp": "Перемістити вище",
+  "pipelineAgentsMoveDown": "Перемістити нижче",
+  "pipelineAgentsOpen": "Показати вузол",
+  "pipelineAgentsUnlink": "Відв'язати",
+  "pipelineAgentNodeTitle": "Агент",
+  "pipelineAgentEyebrow": "Агент",
+  "pipelineAgentDragToLink": "Перетягніть на вузол, щоб прив’язати цього агента",
+  "pipelineAgentTileSemantics": "Вузол агента {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Прив’язано до",
+  "pipelineAgentUsedByNone": "Жоден вузол ще не запускає цього агента.",
+  "pipelineAgentName": "Назва",
+  "pipelineAgentNameHint": "Рев’юер",
+  "pipelineAgentPrompt": "Інструкції",
+  "pipelineAgentPromptHelp": "Хто такий агент і як він працює. Іде перед промптом кожного вузла, який його запускає.",
+  "pipelineAgentPromptHint": "Ви переглядаєте запити на злиття на коректність і безпеку.",
+  "pipelineAgentModel": "Модель",
+  "pipelineAgentSkills": "Навички",
+  "pipelineAgentSkillsAll": "Надати всі навички",
+  "pipelineAgentSkillsAllHelp": "Включає навички, додані пізніше.",
+  "pipelineAgentSkillsSearch": "Пошук навичок",
+  "pipelineAgentSkillsCount": "{total, plural, one{{selected} з {total} вибрано} few{{selected} з {total} вибрано} many{{selected} з {total} вибрано} other{{selected} з {total} вибрано}}",
+  "pipelineAgentSkillsSelectAll": "Вибрати всі",
+  "pipelineAgentSkillsSelectNone": "Скасувати вибір",
+  "pipelineAgentSkillsWorkspaceGroup": "Робочий простір",
+  "pipelineAgentSkillsWorkspaceEmpty": "Навичок робочого простору не встановлено.",
+  "pipelineAgentSkillsMissingGroup": "Більше недоступні",
+  "pipelineIssueAgentMissing": "Цей вузол запускає агента, але не вказує жодного. Прив’яжіть вузол агента або задайте його тут.",
+  "pipelineIssueAgentRefInvalid": "Прив’язано «{name}», який не є вузлом агента цього конвеєра.",
+  "pipelineIssueAgentNodeEmpty": "Цей вузол агента нічого не визначає. Додайте інструкції, модель або навички.",
+  "pipelineIssueAgentNodeUnlinked": "Жоден вузол не запускає цього агента. Прив’яжіть його до вузла, який запускає агента, або видаліть.",
+  "pipelineIssueAgentLinkMisplaced": "Цей вузол не запускає агента, тож не може прив’язати або визначити його.",
+  "pipelineIssueAgentNodeWired": "Вузол агента ніколи не запускається в потоці. Прив’яжіть його до входу агента вузла замість з’єднання.",
+  "pipelineIssueAgentSkillInvalid": "«{ref}» не є посиланням на навичку.",
+  "pipelineIssueAgentModelIncomplete": "Виберіть модель і її провайдера разом.",
+  "pipelineIssueError": "Помилка",
+  "pipelineIssueWarning": "Попередження",
+  "pipelineIssuesBlocking": "{count, plural, one{{count} вузол для виправлення} few{{count} вузли для виправлення} many{{count} вузлів для виправлення} other{{count} вузла для виправлення}}",
+  "pipelineIssuesWarnings": "{count, plural, one{{count} вузол для перевірки} few{{count} вузли для перевірки} many{{count} вузлів для перевірки} other{{count} вузла для перевірки}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (недоступно)",
+  "modelFieldLabel": "Модель",
   "nodeSectionGoal": "Бюджет і контракт",
   "nodeSectionData": "Входи і вихід",
   "nodeSectionFlow": "Коли запускається",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Запускати, коли",
   "nodeConfigStartWhenAny": "Завершується будь-який вхідний крок",
   "nodeConfigStartWhenAll": "Завершилися всі вхідні кроки",
-  "nodeConfigAgent": "Агент",
-  "nodeConfigAgentHint": "Виберіть агента…",
   "nodeConfigInputKeys": "Ключі входу (через кому)",
   "nodeConfigInputKeysHelp": "Ключі стану, які споживає цей вузол. Використовуються для підстановки плейсхолдерів у промпті.",
   "nodeConfigRepos": "Репозиторії для клонування",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Репозиторій",
   "pipelineRunNoRepos": "У цьому робочому просторі ще немає репозиторіїв.",
   "ticketingProvider": "Провайдер тікетів",
-  "connectGitHubAndTicketing": "Підключіть хост коду, щоб Control Center міг читати ваші pull requests, issues і reviews. За бажанням підключіть провайдера тікетів. Облікові дані зберігаються на вашому сервері, а не на цій машині.",
+  "connectGitHubAndTicketing": "Підключіть хост коду, щоб Control Center міг читати ваші pull requests, issues і reviews. Облікові дані зберігаються на вашому сервері, а не на цій машині.",
   "triggerEventTicketAssigned": "Тікет призначено",
   "triggerEventTicketCreated": "Тікет створено",
   "triggerEventTicketStatusChanged": "Статус тікета змінено",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Тікет успішно завершується.",
   "triggerTicketFailedHelp": "Запуск агента не вдався, і тікет позначено як невдалий.",
   "triggerTicketCancelledHelp": "Тікет скасовується і не продовжиться.",
-  "triggerBudgetCrossedHelp": "Перевищено ліміт витрат робочого простору або агента.",
+  "triggerBudgetCrossedHelp": "Перевищено ліміт витрат робочого простору.",
   "triggerTicketAssignedHelp": "Тікет призначається особі, агенту або команді.",
   "triggerMeetingRecordingStoppedHelp": "Запис зустрічі закінчується.",
   "triggerSkillUpdatedHelp": "Навичку встановлюють або оновлюють.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Призначити…",
-  "sectionMembers": "Учасники",
-  "sectionAgents": "Агенти",
   "notificationsTitle": "Сповіщення",
   "notificationsTooltip": "Сповіщення",
   "notificationsEmpty": "Усе переглянуто",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Позначити як непрочитане",
   "notificationsEntryActions": "Дії зі сповіщенням",
   "markAllRead": "Позначити все як прочитане",
-  "teamsNav": "Команди",
   "noWorkspace": "Немає робочого простору",
   "selectWorkspace": "Виберіть робочий простір",
   "navMemory": "Пам'ять",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Завантаження перевірок…",
   "noChecksYet": "Перевірки ще не запускалися",
   "noChangesToReview": "Немає змін для рев’ю",
-  "checksFailingCount": "{count} не пройдено",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Показати більше",
   "showLess": "Показати менше",
   "backToPullRequests": "Назад до pull requests",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Перейменуйте робочий простір і змініть його позначку — виберіть його ліворуч, щоб редагувати.",
-  "workspaceCount": "{count, plural, =0{Немає робочих просторів} one{1 робочий простір} few{{count} робочі простори} many{{count} робочих просторів} other{{count} робочих просторів}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Немає репозиторіїв} one{1 репозиторій} few{{repos} репозиторії} many{{repos} репозиторіїв} other{{repos} репозиторіїв}} · {agents, plural, =0{0 агентів} one{1 агент} few{{agents} агенти} many{{agents} агентів} other{{agents} агентів}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Немає репозиторіїв} one{{repos} репозиторій} few{{repos} репозиторії} many{{repos} репозиторіїв} other{{repos} репозиторію}} · {members, plural, one{{members} учасник} few{{members} учасники} many{{members} учасників} other{{members} учасника}}",
+  "workspaceFactMembers": "Учасники",
   "identity": "Ідентичність",
   "uploadImage": "Завантажити зображення",
   "failedToSaveLogo": "Не вдалося зберегти зображення логотипа. Переконайтеся, що програма може прочитати вибраний файл.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Утримуйте, щоб зупинити запис",
   "meetingToolbarSemanticLabel": "Панель запису зустрічі",
   "orchestrate": "Оркеструвати",
-  "orchestrationUnavailable": "Оркестрація недоступна",
-  "orchestrationApprove": "Затвердити план",
-  "orchestrationReject": "Відхилити",
-  "orchestrationCancel": "Скасувати оркестрацію",
-  "orchestrationRolesSummary": "{count} ролей — {hires} нових наймів",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} підтікетів",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Орієнтовна вартість: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} підтікетів виконано",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Запропоновано",
-  "orchestrationStatusApproved": "Затверджено",
-  "orchestrationStatusExecuting": "Виконується",
-  "orchestrationStatusSynthesizing": "Синтез",
-  "orchestrationStatusCompleted": "Завершено",
-  "orchestrationStatusFailed": "Не вдалося",
-  "orchestrationStatusCancelled": "Скасовано",
   "messageFailed": "Запуск не вдався",
   "turnLimitReached": "Зупинено на ліміті ходів — дайте відповідь, щоб продовжити",
   "retried": "Повторно",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Тайм-аут тиші (хвилини)",
-  "silenceTimeoutHint": "напр. 15 — зупинити запуск після цього часу без виводу",
   "transcriptThinking": "Думаю…",
   "transcriptThoughtFor": "Міркував {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Агенти",
   "generalSectionTerminals": "Термінали",
   "generalTodosEmpty": "Ще немає задач",
-  "generalAgentsEmpty": "Немає запущених агентів",
+  "agentsPanelStopChild": "Зупинити {title}",
+  "agentMessageKindQuestion": "Питання",
+  "agentMessageKindAnswer": "Відповідь",
+  "agentMessageKindProgress": "Прогрес",
+  "agentMessageKindReport": "Звіт",
+  "agentMessageRowSemantics": "Повідомлення від {from} до {to}",
+  "agentMessageOpenConversation": "Відкрити {title}",
   "generalTerminalsEmpty": "Немає відкритих терміналів",
   "generalSectionBrowsers": "Браузери",
   "generalSectionComputers": "Комп'ютери",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Це було корисно",
   "feedbackNotHelpful": "Це не допомогло",
-  "modeChat": "Чат",
+  "modeAgent": "Агент",
   "modePlan": "План",
   "modeReview": "Огляд",
   "modeOrchestrate": "Оркестрація",
+  "modeAgentDescription": "Працює над самим завданням: читає, редагує файли та запускає команди.",
+  "modePlanDescription": "Читає й пропонує план, який ви схвалюєте. Нічого не змінює, доки ви не схвалите.",
+  "modeReviewDescription": "Перевіряє роботу й повідомляє про знахідки. Нічого не змінює.",
+  "modeOrchestrateDescription": "Делегує роботу дочірнім розмовам і керує ними. Сам редагувати файли чи запускати команди не може.",
   "editorTheme": "Тема редактора",
   "editorThemeDescription": "Імпортуйте колірну тему VS Code, щоб вбудований diff і редактор відповідали вашій IDE.",
   "editorThemePasteHint": "Вставте вміст JSON-файлу колірної теми VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Посилання скопійовано",
   "agentResponding": "Агент відповідає",
   "agentFinished": "Агент завершив",
-  "harnessConnectProviderForModels": "Підключіть провайдера, щоб побачити моделі.",
   "providerSignOut": "Вийти",
   "providerWaitingForDeviceCode": "Очікуємо підтвердження коду в браузері…",
   "providerDeviceCodeHint": "Переконайтеся, що код збігається з тим, що в браузері, і підтвердіть.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Провайдер",
-  "selectProviderToLogin": "Виберіть провайдера для входу",
   "providerLoginFailed": "Не вдалося увійти: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Плани",
-  "plansSubtitle": "Активні плани, документи планів і плейбуки",
-  "plansActiveSection": "Активні плани",
-  "plansDocumentsSection": "Документи планів",
-  "plansPlaybooksSection": "Плейбуки",
-  "plansNoActive": "Ще немає активних планів.",
-  "plansNoDocuments": "Ще немає документів планів.",
-  "plansNoPlaybooks": "Ще немає плейбуків.",
-  "planNotFound": "План не знайдено.",
-  "planOpenInStudio": "Відкрити",
-  "planNodeTitle": "Назва",
-  "planNodeDescription": "Опис",
-  "planNodeDescriptionHint": "Що має робити цей крок…",
-  "planNodeApplyDescription": "Застосувати",
-  "planNodeRole": "Роль",
-  "planNodeDependencies": "Залежить від",
-  "planNodeDependenciesHint": "Додати залежність",
-  "planNodeDependencyCount": "{count, plural, one{{count} залежність} few{{count} залежності} many{{count} залежностей} other{{count} залежності}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Немає залежностей, тож цей крок запускається одразу після старту плану",
-  "planNodeOutputSchema": "Схема виводу (JSON)",
-  "planNodeEstimate": "Оцінка",
-  "planNodeProvenance": "Походження",
-  "planNodeAlreadyExecuted": "Уже виконано — редагування відгалужує план звідси.",
-  "planNewNodeTitle": "Новий крок",
-  "planEstimateNoHistory": "Історії ще немає",
-  "planEstimateBlastUnknown": "Радіус впливу: невідомо",
-  "planEstimatePartial": "частково",
-  "planEstimateAction": "Оцінити",
-  "planEstimateDuration": "Тривалість {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Радіус впливу: {files} файлів, {symbols} символів",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Затвердити план",
-  "planApproveSelectedNodes": "Затвердити вибрані",
   "planReject": "Відхилити",
-  "planCancel": "Скасувати запуск",
-  "planContinueNode": "Продовжити вузол",
-  "planTotalNotEstimated": "Ще не оцінено",
-  "planBudgetExceeded": "понад бюджет",
-  "planBudgetCeiling": "бюджет ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Версії",
-  "planNoRevisions": "Ревізій ще немає.",
-  "planDiffIdentical": "Змін немає.",
-  "planDiffGoalChanged": "Ціль змінено",
-  "planDiffBudgetChanged": "Бюджет змінено",
-  "planDiffHeader": "Зміни з v{fromRev} до v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Додано {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Видалено {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Змінено {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Додано ребро: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Видалено ребро: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Додано роль: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Видалено роль: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Роль перепризначено: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "План переплановано: ви затвердили v{approved}, зараз це v{current}. Перегляньте зміни, перш ніж він продовжиться.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Фактична вартість: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Запустити",
-  "planPlaybookDelete": "Видалити плейбук",
-  "planPlaybookProposed": "Запропоновано план — затвердьте його в Plan Studio.",
-  "planPlaybookAnchorTicket": "Опорний тікет",
-  "planPlaybookPickTicket": "Виберіть тікет…",
-  "planPlaybookProposeRun": "Запропонувати план",
-  "planPlaybookRepoHint": "id репозиторію",
-  "planPlaybookAgentHint": "id агента",
-  "planPlaybookRunTitle": "Запуск {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} параметрів",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Останні",
   "cheatSheetTitle": "Сполучення клавіш",
   "cheatSheetGlobal": "Глобальні",
   "cheatSheetThisScreen": "Цей екран",
   "cheatSheetReservedInBrowser": "Зарезервовано браузером",
   "keybindingCheatSheet": "Сполучення клавіш",
-  "runPlaybookLabel": "Запустити плейбук",
-  "playbooksLabel": "Плейбуки",
   "keybindingUndo": "Відмінити",
   "keybindingRedo": "Повторити",
   "undone": "Відмінено",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Схвалити й запустити",
-  "planStatusDraft": "Чернетка",
   "planStatusProposed": "План",
   "planStatusApproved": "План схвалено",
   "planStatusRejected": "План відхилено",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Відкрити план",
+  "planTabTitle": "План",
+  "planRefineTitle": "Уточнити план",
+  "planRefineHint": "Що має змінитися?",
+  "planRejectTitle": "Відхилити план",
+  "planRejectReasonHint": "Чому? (необов’язково)",
+  "planStepsHeading": "Кроки",
+  "planClarificationsHeading": "Уточнення",
+  "planDependsOn": "Залежить від {steps}",
   "modeDegraded": "Обмежено",
   "modeDegradedTooltip": "Режим {mode} на {adapter} покладається лише на пісочницю; власні файлові інструменти агента не перехоплюються.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Копіювати",
   "artifactCopied": "Артефакт скопійовано",
   "artifactsTabLabel": "Артефакти",
+  "ideTabMemory": "Пам’ять",
+  "spaceMemoryEmptyTitle": "Цей простір ще не має пам’яті",
+  "spaceMemoryEmptyBody": "Кожен запуск у цьому просторі читає свою пам’ять, перш ніж почати. Записуйте рішення, домовленості та де що знаходиться, і прикріпіть тікети й документи, які важливі.",
+  "spaceMemoryEmptyReadOnly": "Кожен запуск у цьому просторі читає свою пам’ять, перш ніж почати. Її ще ніхто не написав.",
+  "spaceMemoryWrite": "Написати пам’ять",
+  "spaceMemoryEdit": "Редагувати",
+  "spaceMemoryEditorHint": "Рішення, домовленості, де що знаходиться, відкриті питання…",
+  "spaceMemoryUpdatedBy": "Оновив {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, one{{count} із {limit} символу} few{{count} із {limit} символів} many{{count} із {limit} символів} other{{count} із {limit} символів}}",
+  "spaceMemoryTooLong": "{over, plural, one{{over} символ понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.} few{{over} символи понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.} many{{over} символів понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.} other{{over} символів понад ліміт. Тримайте пам’ять короткою і прикріплюйте документ для довшого матеріалу.}}",
+  "spaceMemoryReadOnly": "Ви можете читати цю пам’ять, але не змінювати її.",
+  "spaceMemoryConflictTitle": "Пам’ять змінилася, поки ви її редагували",
+  "spaceMemoryConflictBody": "Порівняйте збережену версію з вашою чернеткою, потім завантажте збережену версію або збережіть свою чернетку поверх неї.",
+  "spaceMemoryConflictLatest": "Збережена версія",
+  "spaceMemoryConflictDraft": "Ваша чернетка",
+  "spaceMemoryConflictReload": "Завантажити збережену версію",
+  "spaceMemoryConflictOverwrite": "Зберегти мою чернетку поверх неї",
+  "spaceMemoryAttachmentsTitle": "Прикріплено",
+  "spaceMemoryAttachmentsCount": "{count} з {limit}",
+  "spaceMemoryAttachmentsEmpty": "Прикріпіть тікети та документи, про які мають знати всі запуски в цьому просторі.",
+  "spaceMemoryAttach": "Прикріпити",
+  "spaceMemoryAttachmentsFull": "{limit, plural, one{Пам’ять утримує не більше {limit} вкладення. Видаліть його, щоб прикріпити інше.} few{Пам’ять утримує не більше {limit} вкладення. Видаліть одне, щоб прикріпити інше.} many{Пам’ять утримує не більше {limit} вкладень. Видаліть одне, щоб прикріпити інше.} other{Пам’ять утримує не більше {limit} вкладень. Видаліть одне, щоб прикріпити інше.}}",
+  "spaceMemoryAttachmentNotReadable": "Недоступно для вас",
+  "spaceMemoryAttachmentMissing": "Видалено або в кошику",
+  "spaceMemoryKindTicket": "Тікет",
+  "spaceMemoryKindDocument": "Документ",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Прикріпити до пам’яті простору",
+  "spaceMemoryPickerSearch": "Пошук тікетів і документів",
+  "spaceMemoryPickerTickets": "Тікети",
+  "spaceMemoryPickerDocuments": "Документи",
+  "spaceMemoryPickerNoMatches": "Нічого не знайдено",
+  "spaceMemoryPickerAttached": "Прикріплено",
+  "spaceMemoryRefusalConflict": "Пам’ять змінилася після того, як ви її відкрили. Завантажте збережену версію і спробуйте знову.",
+  "spaceMemoryRefusalTooLong": "Пам’ять занадто довга. Тримайте її короткою і прикріпіть документ для довшого матеріалу.",
+  "spaceMemoryRefusalAttachmentsFull": "Пам’ять уже містить стільки вкладень, скільки може. Спершу видаліть одне.",
   "artifactsEmptyTitle": "Артефактів ще немає",
   "artifactsEmptyBody": "Коли агент опублікує тут таблицю, діаграму чи схему, вона з’явиться в цьому списку.",
   "artifactRevisionPickerLabel": "Ревізія",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Останні 30 днів",
   "obsRangeAll": "Весь час",
   "obsAddFilter": "Додати фільтр",
-  "obsFilterAgent": "Агент",
   "obsFilterModel": "Модель",
   "obsFilterStatus": "Статус",
   "obsFilterRole": "Роль",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Запуски",
   "obsLegendErrors": "Помилки",
   "obsAgentsTitle": "Агенти",
-  "obsShowAllAgents": "Показати всіх {count} агентів",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Показати менше",
+  "obsShowFewerConversations": "Показати менше",
+  "obsConversationsTitle": "Розмови",
+  "obsShowAllConversations": "{count, plural, one{Показати {count} розмову} few{Показати всі {count} розмови} many{Показати всі {count} розмов} other{Показати всі {count} розмов}}",
+  "obsColConversation": "Розмова",
+  "obsFilterConversation": "Розмова",
   "obsRunsTitle": "Запуски",
   "obsNoRunsInRange": "У цьому діапазоні немає запусків",
   "obsColTime": "Час",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Виконується",
   "obsStatusCompleted": "Завершено",
   "obsStatusError": "Помилка",
-  "obsRosterLoadError": "Не вдалося завантажити список агентів.",
   "obsRosterEmpty": "Агентів ще немає",
   "obsRosterEmptyDescription": "Запустіть агента — він з’явиться тут наживо: статус, поточний інструмент, токени, вартість.",
   "obsKillAgent": "Зупинити агента",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Куди витрачає цей робочий простір, за роллю агента",
   "obsRoleMain": "Основний",
   "obsRoleSubagents": "Субагенти",
-  "obsRoleAdvisor": "Радник",
-  "obsRoleCaption": "Основний: {main} · субагенти: {sub} · радник: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Основні: {main} · субагенти: {sub}",
   "obsTotal": "Разом",
   "obsTokenModelTitle": "Модель токенів (5 осей)",
   "obsTokenModelSubtitle": "Усі токени, витрачені цим робочим простором, за осями",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Очікує",
-  "obsAgentStatusParked": "Припарковано",
-  "obsAgentStatusAborted": "Перервано",
   "obsAgentKindSub": "Суб",
   "noChecksOnCommit": "На цьому коміті перевірки ще не запускалися.",
   "checksSummaryRunning": "{count, plural, one{Виконується — 1 завдання} few{Виконується — {count} завдання} many{Виконується — {count} завдань} other{Виконується — {count} завдань}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Рев’ю на іншому рівні",
   "reviewFindingResolve": "Виправлено",
   "reviewFindingResolveHint": "Позначити знахідку як виправлену. Вона більше не враховується в рев’ю.",
+  "reviewConfirmerLabel": "Рев’юер {number}",
   "reviewFindingDismiss": "Відхилити",
   "reviewFindingDismissHint": "Це не справжня проблема. Рецензенти більше не позначатимуть цей шаблон у майбутніх PR.",
   "reviewFindingReopen": "Відкрити знову",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Промпт для AI-агентів",
   "reviewCopyAiPrompt": "Копіювати промпт",
   "settingsWorkspaceAdminOnly": "Змінювати це можуть лише адміністратори робочого простору.",
+  "settingsModelsTitle": "Моделі",
+  "settingsModelsDescription": "Модель і зусилля, які отримує запуск, якщо ніщо не вказує інше, і модель, яку використовують короткі завдання.",
+  "settingsModelsDefaultTitle": "Типова модель",
+  "settingsModelsDefaultDescription": "Розмови, вузли конвеєра та розклади без вказаної моделі працюють з цією. Розмова може змінити її будь-коли.",
+  "settingsModelsDefaultUnset": "Не задано",
+  "settingsModelsDefaultMissing": "Без типової моделі запуск, який не вказує модель, відхиляється, доки хтось її не вибере.",
+  "settingsModelsSmallTaskTitle": "Модель для коротких завдань",
+  "settingsModelsSmallTaskDescription": "Назви, зведення та інші короткі завдання використовують цю модель. «Автоматично» вибирає швидку модель від провайдера типової моделі.",
+  "settingsModelsSmallTaskAutomatic": "Автоматично",
+  "workspaceBudgetTitle": "Місячний бюджет",
+  "workspaceBudgetDescription": "Найбільше, що можуть коштувати запуски цього робочого простору за один календарний місяць, за UTC.",
+  "workspaceBudgetSpentOf": "Витрачено {spent} з {limit} цього місяця ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "Витрачено {spent} цього місяця. Ліміт не задано.",
+  "workspaceBudgetLimitLabel": "Місячний ліміт",
+  "workspaceBudgetLimitInvalid": "Введіть суму більше нуля, але не більше {max}.",
+  "workspaceBudgetSave": "Зберегти ліміт",
+  "workspaceBudgetRemove": "Видалити ліміт",
+  "workspaceBudgetHardStopTitle": "Утримувати запуски без нагляду на межі ліміту",
+  "workspaceBudgetHardStopDescription": "Коли витрати цього місяця досягають ліміту, запуски, які стартують без введення людиною (розклади, цілі, відповіді на PR, звіти від дочірніх розмов), утримуються до 7 днів, доки не з’явиться вищий ліміт або не настане наступний місяць, а агенти не можуть створювати дочірні розмови. Запуски, що вже виконуються, завершуються, а повідомлення від людини все одно запускає запуск. Коли вимкнено, досягнення ліміту лише фіксує попередження.",
+  "workspaceBudgetBlockedTitle": "Місячний ліміт досягнуто",
+  "workspaceBudgetBlockedBody": "Запуски без участі людини очікують, а агенти не можуть створювати дочірні розмови. Підніміть або приберіть ліміт, щоб вони продовжили, або зачекайте наступного місяця.",
   "chatMyAccountsTitle": "Прив'язані облікові записи чату",
   "settingsServerSso": "Єдиний вхід",
   "settingsServerSsoDescription": "Вхід через SAML і OpenID Connect із підготовкою користувачів",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Аудіо",
   "settingsAudioDescription": "Мікрофон, диктування, виявлення нарад і вивід саундскейпу.",
   "audioDevicesSection": "Аудіопристрої",
+  "inputProfileSection": "Профіль вхідного сигналу",
+  "inputProfileVoiceIsolation": "Ізоляція голосу",
+  "inputProfileVoiceIsolationHint": "Ваш голос на передньому плані. Музика, відео та інші звуки навколо приглушуються перед тим, як диктування й наради перетворюються на текст.",
+  "inputProfileStudio": "Студія",
+  "inputProfileStudioHint": "Мікрофон без жодної обробки. Для тихої кімнати або мікрофона, який уже сам очищає свій звук.",
+  "inputProfileCustom": "Власні",
+  "inputProfileCustomHint": "Оберіть обробку самостійно.",
+  "inputProfileEchoCancellation": "Придушення відлуння",
+  "inputProfileEchoCancellationHint": "Прибирає з мікрофона те, що відтворює цей комп'ютер, щоб відео чи дзвінок не записувалися як ваш голос.",
+  "inputProfileNoiseSuppression": "Придушення шуму",
+  "inputProfileNoiseSuppressionHint": "Приглушує звуки, які не є вашим голосом, перш ніж їх перетворити на текст.",
   "voiceInputBehaviorSection": "Диктування й наради",
   "audioOutputDeviceTitle": "Пристрій виводу",
   "audioOutputDefaultHint": "Увесь звук застосунку відтворюється через системний вивід за замовчуванням.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Вибрати агентів",
   "newConversation": "Нова розмова",
   "untitledConversation": "Розмова без назви",
   "conversationTitleOptionalHint": "Необов’язково — залиште порожнім, і модель назв задасть назву автоматично",
   "contentSynthesizerUnavailable": "Агента Content synthesizer немає, або в нього немає робочого раннера",
-  "conversationNeedsAgent": "Згадайте агента через @, щоб почати цю розмову",
   "conversationTitleGenerate": "Згенерувати",
   "conversationTitleNoMessages": "Спершу надішліть повідомлення. Назва створюється на його основі.",
   "conversationTitleGenerateFailed": "Не вдалося згенерувати назву. Спробуйте ще раз.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Визначення інструментів",
   "contextSegmentMcpTools": "MCP і динамічні інструменти",
   "contextSegmentDeferredTools": "Інструменти, що завантажуються за потреби",
-  "contextSegmentSubagents": "Визначення субагентів",
+  "contextSegmentSubagents": "Дочірні розмови",
   "contextSegmentMemory": "Пам'ять",
   "contextSegmentConversation": "Розмова",
   "contextSegmentRunner": "Промпт виконавця, інструменти та робота ходу",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Перемістити вгору",
   "accountPoolMoveDown": "Перемістити вниз",
   "accountPoolUsingAll": "Нічого ще не приєднано — використовуються всі облікові записи, у цьому порядку.",
-  "accountPoolInheriting": "Успадковуються облікові записи робочого простору.",
-  "accountPoolResetToWorkspace": "Скинути до облікових записів робочого простору",
   "accountPoolCoolingOff": "квота вичерпана до {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "обліковий запис із входом",
-  "agentAccountsTab": "Облікові записи",
-  "agentClaudeAccountsNoticeTitle": "Кілька облікових записів Claude Code",
-  "agentClaudeAccountsNoticeBody": "Цей раннер входить як один із {count} облікових записів Claude Code на цьому хості. Оберіть потрібний або налаштуйте ротацію на вкладці «Облікові записи».",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Які облікові записи використовують запуски цього агента. Кожен блок спочатку успадковує вибір робочого простору.",
-  "agentAccountsNothingToRotate": "Немає що ротувати — спочатку підключіть другий обліковий запис або ключ.",
   "failedToPostReply": "Не вдалося опублікувати відповідь: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Редагувати репозиторії",
   "editSpaceReposTitle": "Репозиторії простору",
   "editSpaceReposWarning": "Додавання репозиторію вивантажує його в цей простір; вилучення видаляє його теку.",
-  "agentSectionIdentity": "Ідентичність",
-  "agentSectionRuntime": "Середовище виконання",
-  "agentSectionGuardrails": "Обмеження",
-  "orgChartReportCount": "{count, plural, one{1 підлеглий} few{{count} підлеглі} many{{count} підлеглих} other{{count} підлеглих}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Фільтрувати команди…",
-  "teamsSummaryWithLeader": "З лідером",
-  "teamCountLabel": "{count, plural, =0{Немає команд} one{1 команда} few{{count} команди} many{{count} команд} other{{count} команд}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "Видалення {name} прибере його профіль, зв’язки з навичками та історію запусків. Цю дію не можна скасувати.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Скинути до типових",
-  "newAgent": "Новий агент",
   "newSkill": "Нова навичка",
   "newItemAction": "Новий",
   "zoomIn": "Збільшити",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Не вдалося записати експорт",
-  "contextCommandNoAgent": "У цій розмові немає агента, тож вікно контексту відкрити не можна",
-  "contextCommandNoSuchAgent": "У цій розмові немає агента «{name}». Спробуйте: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Транскрипт скопійовано в буфер обміну",
   "messageQueueHint": "Продовжуйте вводити, щоб поставити подальші зміни в чергу",
   "steerNow": "Скоригувати",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Прив'яжіть інший обліковий запис у налаштуваннях облікових записів цього агента або робочого простору чи очистіть список, щоб використовувати типовий. Запуск продовжиться сам.",
   "accountPoolAllRemoved": "Усі облікові записи з цього списку видалено з сервера. Прив'яжіть інший або очистіть список.",
   "accountPoolClear": "Очистити список",
-  "selectModel": "Вибрати модель",
-  "allModels": "Усі моделі",
   "noModelsMatchSearch": "Жодна модель не відповідає пошуку",
-  "useCustomModelId": "Використати «{id}»",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Безплатно",
-  "modelOutputTokens": "{tokens} виводу",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} введення / {output} виведення за 1 млн токенів",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Зусилля міркування: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Підтримує зусилля міркування",
   "profileTeamMembers": "Учасників: {count}",
   "noPrsByTeamInWorkspace": "У цьому робочому просторі немає запитів на злиття від {team}",
   "profilePrStateFilterLabel": "Фільтрувати запити на злиття за станом",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Це вікно закриється автоматично після завершення входу.",
   "claudeSignInClosesItselfAll": "Це вікно закриється автоматично після входу в усі облікові записи.",
   "transcriptClaudeSignInExpiredTitle": "Термін входу в Claude Code минув",
-  "transcriptClaudeSignInExpiredBody": "Запуск зупинено, бо його обліковий запис більше не проходить автентифікацію. Увійдіть знову, а потім повторіть хід.",
+  "transcriptClaudeSignInExpiredBody": "Запуск зупинено, бо не ввійдено в обліковий запис Claude Code або вхід більше не працює. Увійдіть у Налаштування → Сервер → Постачальники моделей, а потім повторіть хід.",
   "transcriptSignInExpiredTitle": "Термін входу до провайдера минув",
-  "transcriptSignInExpiredBody": "Запуск зупинено, бо облікові дані провайдера більше не працюють. Перепідключіть його в Налаштування → Провайдери, а потім повторіть хід.",
+  "transcriptSignInExpiredBody": "Запуск зупинено, бо облікові дані провайдера більше не працюють. Перепідключіть їх у Налаштування → Сервер → Постачальники моделей, а потім повторіть хід.",
   "helpMenuLabel": "Довідка",
   "helpWhatsNew": "Що нового",
   "helpReportProblem": "Повідомити про проблему",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Ключ змінено. Усім, хто входив через Connect, потрібно ввійти знову.",
   "connectCliLabel": "З термінала",
   "onboardingStepSignIn": "Вхід",
+  "onboardingStepTickets": "Тікети",
+  "onboardingTicketsTitle": "Де зберігаються ваші тікети?",
+  "onboardingTicketsSubtitle": "Зберігайте тікети в Control Center або працюйте з тими, що вже є у вашій команді в Linear. З Linear увійдіть, щоб те, що ви робите там, виконувалося від вашого імені. Ви можете змінити це пізніше в Налаштування → Робочий простір → Інтеграції.",
   "onboardingConnectTitle": "Виберіть, як люди входитимуть",
   "onboardingConnectSubtitle": "Control Center працює з GitHub, Google Calendar, Linear, Slack і пошуком GIF через застосунки, зареєстровані в кожного провайдера. Виберіть, чиї застосунки використовує цей сервер. Це можна змінити пізніше в Налаштування → Сервер → Єдиний вхід.",
   "onboardingConnectOwnNext": "Створіть застосунок GitHub для цього сервера зараз або додайте свої застосунки пізніше в Налаштування → Сервер → Єдиний вхід.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Ви",
   "onboardingYouTitle": "Оберіть ім'я користувача",
   "onboardingYouSubtitle": "Ім'я користувача — це те, як люди згадують вас і як позначається ваша робота. Ви можете змінити його й відображуване ім'я пізніше в Налаштування → Ви → Профіль.",
+  "onboardingWorkspaceSubtitle": "Назвіть свій перший робочий простір: проєкт, команду або ініціативу. Логотип можна додати зараз, а репозиторії пов’язати пізніше в Налаштування → Робочий простір → Репозиторії.",
+  "onboardingSandboxSubtitle": "Агенти працюють у пісочниці, тож не можуть торкатися решти вашого комп’ютера. Можна пропустити цей крок і ввімкнути його пізніше в Налаштування → Сервер → Пісочниця.",
+  "onboardingVoiceSubtitle": "Виберіть модель мовлення та встановіть її, щоб диктувати повідомлення в поле введення. Parakeet TDT v3, рекомендована модель, швидка й багатомовна, і працює на вашому сервері. Можна пропустити цей крок і ввімкнути його пізніше в Налаштування → Сервер → Моделі голосу та зустрічей.",
   "signInErrorAccountAlreadyBound": "Цей обліковий запис {provider} уже підключено до іншої людини на цьому сервері. Увійдіть з іншим обліковим записом {provider}.",
   "forgeTokenExpiresOn": "Токен спливає {date}",
   "forgeTokenExpiredOn": "Токен сплив {date}. Вставте новий, щоб продовжувати роботу.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Введіть URL http або https без імені користувача, пароля та #fragment.",
   "mcpServerEnvLabel": "Змінні середовища",
   "mcpServerHeadersLabel": "Заголовки",
+  "mcpServerOauthClientTitle": "OAuth-клієнт",
+  "mcpServerOauthClientDescription": "Лише для сервера, який дозволяє входити тільки клієнтам, зареєстрованим у ньому заздалегідь. Залиште поле порожнім, і Control Center зареєструється сам.",
+  "mcpServerOauthClientSecretStored": "Секрет збережено. Введіть новий, щоб замінити його.",
+  "mcpServerOauthClientInvalid": "Введіть ID клієнта без пробілів. Секрет клієнта потребує ID клієнта.",
+  "mcpServerRegistrationRefused": "Цей сервер дозволяє входити лише клієнтам, зареєстрованим у ньому заздалегідь. Відредагуйте сервер і введіть ID клієнта OAuth.",
   "mcpServerSecretsDescription": "Значення зберігаються як секрети й більше ніколи не показуються.",
   "mcpServerHeadersExample": "Наприклад, заголовок Authorization з bearer-токеном.",
   "mcpServerEnvAdd": "Додати змінну",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "Сервер не знає одного з цих лімітів.",
   "codeModeRefusedLimitOutOfRange": "Один із цих лімітів виходить за межі, дозволені сервером.",
   "codeModeRefusedUnknownSetting": "Сервер не розпізнав це налаштування.",
+  "runsPageTitle": "Запуски",
+  "runsPageSubtitle": "Усі запуски агентів у цьому робочому просторі, найновіші спершу: на чому працювали, як завершилися і їхні логи.",
+  "runsFilterSpace": "Простір",
+  "runsFilterConversation": "Розмова",
+  "runsFilterRole": "Роль",
+  "runsFilterChildrenOf": "Дочірні розмови для {title}",
+  "runsFilterModel": "Модель",
+  "runsFilterStatus": "Статус",
+  "runsFilterEndReason": "Як завершився",
+  "runsFilterAll": "Усі",
+  "runsFilterClear": "Очистити фільтри",
+  "runsEmpty": "Немає відповідних запусків",
+  "runsEmptyDescription": "Запуски з’являються тут, щойно агент починає роботу.",
+  "runsLoadOlder": "Завантажити старіші запуски",
+  "runsAllLoaded": "Старіших запусків немає",
+  "runsLoadOlderFailed": "Не вдалося завантажити старіші запуски: {reason}",
+  "runsRowLabel": "Запуск у {conversation}, {status}, розпочато {started}",
+  "runsDurationRunning": "Виконується",
+  "runEndCompleted": "Завершено",
+  "runEndError": "Не вдалося",
+  "runEndStoppedByUser": "Зупинено людиною",
+  "runEndBudget": "Ліміт бюджету досягнуто",
+  "runEndSilence": "Замовк",
+  "runEndUsageLimit": "Ліміт використання",
+  "runEndServerStopped": "Сервер зупинено",
+  "runEndArchived": "Зупинено: його розмову архівовано",
+  "runDetailBack": "Усі запуски",
+  "runDetailNotFound": "Цей запуск недоступний",
+  "runDetailStarted": "Почато",
+  "runDetailEnded": "Завершено",
+  "runDetailDuration": "Тривалість",
+  "runDetailModel": "Модель",
+  "runDetailEndReason": "Як завершився",
+  "runDetailConversation": "Розмова",
+  "runDetailOpenConversation": "Відкрити розмову",
+  "runDetailError": "Помилка",
+  "runDetailSummary": "Зведення",
+  "runDetailParent": "Запустив",
+  "runDetailChildren": "Запуски, які він почав",
+  "runDetailTranscript": "Транскрипт",
+  "runDetailRawLog": "Сирий лог",
+  "runDetailLogPath": "Файл логу",
+  "runDetailCopyLogPath": "Копіювати шлях до логу",
+  "runDetailNoLog": "Цей запуск не записав логу",
+  "runDetailLogTrimmed": "Старіші рядки обрізав сервер",
+  "runDetailLogFailed": "Не вдалося прочитати лог",
+  "runDetailRecord": "Запуск",
+  "agentsPanelViewLogs": "Переглянути логи",
+  "observabilityRunsButton": "Запуски",
+  "paletteRuns": "Запуски агентів",
   "codeExecutionsTitle": "Виконання коду",
   "codeExecutionsSubtitle": "Скрипти, які агенти запускали в цьому робочому просторі, з усіма викликами інструментів.",
   "codeExecutionsEmpty": "Тут ще не запускався жоден скрипт.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 результат} few{{count} результати} many{{count} результатів} other{{count} результату}}",
   "codeExecutionsScopeRun": "Скрипти одного запуску",
   "codeExecutionsScopeConversation": "Скрипти однієї розмови",
-  "codeExecutionsScopeAgent": "Скрипти одного агента",
   "codeExecutionsShowAll": "Показати всі",
   "codeExecutionUntitled": "Скрипт без назви",
   "codeExecutionRecord": "Запис",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Почато",
   "codeExecutionFactDuration": "Тривалість",
   "codeExecutionFactCalls": "Виклики інструментів",
-  "codeExecutionFactAgent": "Агент",
   "codeExecutionFactSurface": "Запущено через",
   "codeExecutionSurfaceHarness": "Вбудований агент",
   "codeExecutionSurfaceMcp": "Зовнішній агент",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Пікова пам’ять",
   "codeExecutionOpenConversation": "Відкрити розмову",
   "codeExecutionRunScripts": "Скрипти в цьому запуску",
-  "codeExecutionAgentScripts": "Скрипти цього агента",
   "codeExecutionScript": "Скрипт",
   "codeExecutionConsole": "Консоль",
   "codeExecutionOutputTruncated": "Вивід скорочено, щоб він вмістився у збережене.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Рев’ю цілі",
   "wakeOriginSchedule": "Розклад",
   "wakeOriginWatch": "Спостереження",
-  "wakeOriginReplyFrom": "Відповідь від {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Відповідь від батьківської розмови} other{Відповідь від {agent}}}",
   "wakeOriginReply": "Відповідь",
-  "wakeOriginMessageFrom": "Повідомлення від {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Повідомлення від батьківської розмови} other{Повідомлення від {agent}}}",
   "wakeOriginMessage": "Повідомлення",
-  "wakeOriginWorkFinishedBy": "Завершена робота від {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Завершена робота від батьківської розмови} other{Завершена робота від {agent}}}",
   "wakeOriginWorkFinished": "Завершена робота",
   "wakeOriginLimitReset": "Скидання ліміту",
   "wakeOriginRecovery": "Відновлення",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Рев’ю покращень",
   "wakeKindStopped": "Утримано, бо людина зупинила запуск.",
   "wakeKindAttempts": "Доставити не вдалося тричі.",
-  "wakeKindAgentDeleted": "Агента більше не існує.",
-  "wakeKindAgentNotDispatchable": "Агента виведено з роботи.",
-  "wakeKindAgentPaused": "Агента призупинено.",
+  "wakeKindAgentDeleted": "Розмови більше не існує.",
+  "wakeKindAgentNotDispatchable": "Дочірню розмову закрито.",
+  "wakeKindConversationArchived": "Розмову архівовано.",
   "wakeKindPersonRemoved": "Людина, від імені якої це діє, покинула робочий простір.",
   "wakeKindBudgetBlocked": "Бюджет блокує запуск.",
   "wakeKindTakeOver": "Людина перейняла робоче дерево.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Надіслати утримані повідомлення",
   "heldSteeringDelete": "Видалити утримане повідомлення",
   "heldSteeringReleased": "{count, plural, =0{Нічого не було утримано.} one{Надіслано {count} утримане повідомлення.} few{Надіслано {count} утримані повідомлення.} many{Надіслано {count} утриманих повідомлень.} other{Надіслано {count} утриманих повідомлень.}}",
-  "workAgentUnknown": "агент",
-  "workFeedWoke": "{count, plural, one{Розбуджено {agent}: у черзі було {count}} few{Розбуджено {agent}: у черзі було {count}} many{Розбуджено {agent}: у черзі було {count}} other{Розбуджено {agent}: у черзі було {count}}}",
-  "workFeedWakeSkipped": "Пробудження для {agent} не доставлено.",
-  "workFeedWakeMissed": "Пробудження для {agent} пропущено, поки сервер був вимкнений.",
-  "workFeedScheduleCreated": "Розклад для {agent} встановлено.",
-  "workFeedScheduleEnded": "Розклад для {agent} завершився.",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{Розбуджено перевіряльника: у черзі було {count}} unnamed{Розбуджено агента цієї розмови: у черзі було {count}} other{Розбуджено {agent}: у черзі було {count}}}} few{{who, select, checker{Розбуджено перевіряльника: у черзі було {count}} unnamed{Розбуджено агента цієї розмови: у черзі було {count}} other{Розбуджено {agent}: у черзі було {count}}}} many{{who, select, checker{Розбуджено перевіряльника: у черзі було {count}} unnamed{Розбуджено агента цієї розмови: у черзі було {count}} other{Розбуджено {agent}: у черзі було {count}}}} other{{who, select, checker{Розбуджено перевіряльника: у черзі було {count}} unnamed{Розбуджено агента цієї розмови: у черзі було {count}} other{Розбуджено {agent}: у черзі було {count}}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Пробудження для перевіряльника не доставлено.} unnamed{Пробудження для агента цієї розмови не доставлено.} other{Пробудження для {agent} не доставлено.}}",
+  "workFeedWakeMissed": "{who, select, checker{Пробудження для перевіряльника пропущено, поки сервер був вимкнений.} unnamed{Пробудження для агента цієї розмови пропущено, поки сервер був вимкнений.} other{Пробудження для {agent} пропущено, поки сервер був вимкнений.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Розклад для агента цієї розмови встановлено.} other{Розклад для {agent} встановлено.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Розклад для агента цієї розмови завершився.} other{Розклад для {agent} завершився.}}",
   "workFeedOpenSchedule": "Відкрити розклад",
-  "workFeedNoteFromAgent": "{agent} залишив собі цю нотатку своїми словами:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Агент цієї розмови залишив собі цю нотатку своїми словами:} other{{agent} залишив собі цю нотатку своїми словами:}}",
   "workFeedNoteFromPerson": "Нагадування, яке встановила людина:",
   "workFeedLimitParkHeld": "Призупинено на ліміті використання {provider}. Ліміт скинеться о {time}.",
   "workFeedLimitParkPending": "Призупинено на ліміті використання {provider}. Продовжиться о {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Більше не очікує на ліміті використання {provider}.",
   "workFeedLimitParkResume": "Продовжити",
   "workFeedLimitParkCancel": "Скасувати",
-  "workFeedStillInFlight": "Стан, передано {agent} після стиснення",
+  "workFeedStillInFlight": "{who, select, unnamed{Стан, передано агенту цієї розмови після стиснення} other{Стан, передано {agent} після стиснення}}",
   "workFeedShowDetails": "Показати подробиці",
   "workFeedHideDetails": "Сховати подробиці",
   "workFeedCommandRefused": "Сервер відхилив команду.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Це може зробити лише людина, яка розпочала цю ціль.",
   "goalRefusalNotPaused": "Спершу призупиніть ціль.",
   "goalRefusalContractInvalid": "Контракт цілі не вдалося прочитати.",
-  "goalRefusalCheckerUnknown": "Немає агента з такою назвою.",
-  "goalRefusalCheckerAmbiguous": "Є кілька агентів з такою назвою. Використайте його ідентифікатор.",
-  "goalRefusalCheckerIsGoalAgent": "Перевіряльник має бути іншим агентом, ніж той, що виконує роботу.",
   "goalRefusalCommandInvalid": "Цю команду /goal не вдалося прочитати.",
   "goalCardWorking": "Працює · сегмент {segment}",
   "goalCardWaiting": "Очікує на наступне пробудження",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "Її твердження, що ціль виконано, чекає на перевірку.",
   "goalHoldDetailLimitParks": "Занадто часто упиралась у ліміти використання. Перегляньте її, а потім продовжте.",
   "goalHoldDetailInput": "Очікування відповіді в розмові.",
-  "peerAsksSection": "Запити",
-  "peerAskTo": "Для {agent}",
-  "peerAskKindAsk": "Питання",
-  "peerAskKindConsult": "Консультація",
-  "peerAskKindReview": "Рев’ю",
-  "peerAskStatusPending": "Очікування",
-  "peerAskStatusAnswered": "Відповіли",
-  "peerAskStatusFailed": "Помилка",
-  "peerAskStatusExpired": "Минув строк",
-  "peerAskStatusCancelled": "Скасовано",
-  "peerAskAsked": "Запитано {time}",
-  "peerAskExpires": "Спливає {time}",
-  "peerAskPromised": "Обіцяв відповісти",
-  "peerAskBackground": "У фоні",
-  "peerAskCancel": "Скасувати запит",
-  "peerAskAlreadySettled": "Цей запит уже завершився.",
   "slashHintGoal": "Працювати до виконання цілі. Прапорці: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Повторювати завдання з інтервалом або у темпі агента",
   "slashHintSchedule": "Запустити завдання пізніше: через 2 год, о 09:00 або за cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Рішення щодо цієї пропозиції може ухвалити лише адміністратор робочого простору.",
   "improvementKindMemoryFact": "Факт пам’яті",
   "improvementKindPolicy": "Політика",
-  "improvementKindAgentNote": "Нотатка агента",
   "improvementKindSkillEdit": "Зміна навички",
   "improvementKindSkillNew": "Нова навичка",
-  "improvementScopeAgent": "Цей агент",
   "improvementScopeRepository": "Цей репозиторій",
   "improvementScopeWorkspace": "Весь робочий простір",
   "improvementStatusProposed": "Запропоновано",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Зупинитися і запитати, коли",
   "goalContractStopWhenHint": "Міграція видалила б дані",
   "goalContractEditTitle": "Змінити, що означає готово",
-  "goalCheckerTitle": "Хто перевіряє цю ціль",
   "goalCheckerLabel": "Перевіряльник",
   "goalCheckerNone": "Без окремого перевіряльника",
   "goalCheckerNoneWeaker": "Без окремого перевіряльника агент перевіряє власну роботу, а це виявляє менше.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Власник: {name}",
   "scheduleRunsSkips": "{runs, plural, one{{runs} запуск} few{{runs} запуски} many{{runs} запусків} other{{runs} запусків}}, {skips, plural, =0{без пропусків} one{{skips} пропуск} few{{skips} пропуски} many{{skips} пропусків} other{{skips} пропусків}}",
   "scheduleExpires": "Завершується {time}",
+  "scheduleHeldSince": "Утримується з {time}: розмову зупинено. Повідомлення в ній або відновлення її утриманих пробуджень дозволяє розкладу знову спрацьовувати.",
   "scheduleNextFires": "Наступні: {times}",
   "schedulesTitle": "Розклади",
   "schedulesSubtitle": "Розклади, цикли й спостереження, які пробуджують агентів.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Виберіть простір",
   "scheduleConversationLabel": "Розмова",
   "scheduleConversationHint": "Виберіть розмову",
-  "scheduleAgentLabel": "Агент",
-  "scheduleAgentHint": "Виберіть, хто пробуджується",
   "scheduleNoteLabel": "З чого починається кожен запуск",
   "scheduleNoteHint": "Підсумуйте, що змінилося за ніч, і позначте все заблоковане.",
   "scheduleExpiresInDays": "Завершується через (днів)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Продовжити",
   "scheduleOpenChainRoot": "Відкрити перший розклад цього ланцюжка",
   "scheduleSectionFacts": "Подробиці",
-  "scheduleFactAgent": "Пробуджує",
   "scheduleFactConversation": "У",
   "scheduleConversationUnknown": "Розмова, яку ви можете не бачити",
   "scheduleFactOwner": "Власник",
   "scheduleNoOwner": "Ніхто",
   "scheduleFactNextFires": "Наступні спрацювання",
   "scheduleFactNext": "Наступне спрацювання",
+  "scheduleFactHeld": "Утримується",
   "scheduleFactLast": "Останнє спрацювання",
   "scheduleFactRuns": "Запуски",
   "scheduleRunsNoCap": "{count, plural, one{{count} запуск, без ліміту} few{{count} запуски, без ліміту} many{{count} запусків, без ліміту} other{{count} запусків, без ліміту}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Як адміністратор, ви вирішуєте щодо цього: воно змінює навичку або політику для всього робочого простору.",
   "improvementNeedsCampaign": "Перед прийняттям цієї зміни навички запустіть оцінку, яку вона проходить.",
   "improvementsBackToList": "Усі покращення",
-  "improvementMeta": "{kind} · {scope} · запропонував {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Прийняти",
   "improvementAcceptedDone": "Прийнято.",
   "improvementReject": "Відхилити",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Ліміти розкладів",
   "dispatchLimitsSubtitle": "Обмеження, скільки розкладів і спостережень можуть мати агенти, та їхні типові значення.",
   "dispatchLimitRange": "Від 1 до {max}",
-  "dispatchLimitPerConversation": "На агента в розмові",
-  "dispatchLimitPerConversationHelp": "Активні або призупинені розклади, які один агент може мати в одній розмові.",
-  "dispatchLimitPerAgent": "На агента",
-  "dispatchLimitPerAgentHelp": "Активні або призупинені розклади, які один агент може мати в усьому робочому просторі.",
+  "dispatchLimitPerConversation": "На розмову",
+  "dispatchLimitPerConversationHelp": "Активні або призупинені розклади, які може мати одна розмова.",
   "dispatchLimitPerWorkspace": "У робочому просторі",
   "dispatchLimitPerWorkspaceHelp": "Активні або призупинені розклади в усьому робочому просторі.",
   "dispatchLimitCostCap": "Типовий ліміт вартості (долари)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "У {zone}, часовий пояс вище.",
   "dispatchDigestHourRange": "Від 0 до 23",
   "goalRecordCrumb": "Ціль",
-  "goalNodeNeedsAgent": "Виберіть агента, який виконує ціль.",
   "goalNodeNeedsObjective": "Напишіть завдання.",
   "goalNodeContractInvalid": "У контракті є поле, що перевищує ліміт; його не буде збережено, доки це не виправлено.",
   "goalNodeBudget": "Бюджет (долари)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Завдання",
   "pipelineRunGoalStep": "Крок {step} виконує ціль",
   "pipelineRunOpenGoal": "Відкрити ціль",
-  "pipelineRunHeldBudget": "Запуск утримано: його оркестрація досягла ліміту вартості.",
+  "pipelineRunHeldBudget": "Цей запуск утримується: він досяг свого ліміту витрат.",
   "pipelineRunHeldOther": "Запуск утримано ({reason}).",
   "pipelineRunHeldSpent": "Витрачено {spent} з {cap}. Підніміть ліміт, і запуск продовжиться.",
   "pipelineRunRaiseCap": "Підняти ліміт",
-  "pipelineRunRaiseCapTitle": "Підняти ліміт оркестрації",
+  "pipelineRunRaiseCapTitle": "Підняти ліміт витрат запуску",
   "pipelineRunCapRaised": "Ліміт піднято. Запуск незабаром продовжиться.",
   "goalLaunchChecks": "Перевірки",
   "goalLaunchChecksHelp": "Команди, які мають пройти, перш ніж ціль можна буде завершити. Необов’язково.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Після ліміту використання {provider} запуск не продовжено ({time}).",
   "workFeedCommandRefusedNamed": "Команду /{command} відхилено.",
   "improvementRefusalQueued": "Перегляд цієї розмови вже чекає на запуск.",
-  "improvementRefusalAgentNotFound": "Цей агент не належить до цього робочого простору.",
   "workRefusalWakeQueueFull": "Тут уже чекає забагато пробуджень. Спробуйте, коли деякі запустяться.",
-  "orchestrationRefusalCapInvalid": "Новий ліміт має бути вищим за поточний і за витрачене, і не більше $1,000.",
-  "orchestrationRefusalCapChanged": "Хтось підняв ліміт раніше. Перегляньте новий ліміт і спробуйте знову.",
   "workFeedCapRaised": "{person} підняв ліміт запуску з {oldCap} до {newCap}.",
   "workFeedPersonUnknown": "Людина",
   "workFeedApplyIncomplete": "Прийняту зміну навички {skill} не вдалося завершити, бо навичку тим часом змінили. Пропозицію відкочено.",
   "workFeedOpenImprovement": "Відкрити покращення",
-  "peerAskFailNoOutput": "Він завершився без відповіді.",
-  "peerAskFailRunFailed": "Його запуск завершився з помилкою.",
-  "peerAskFailStoppedByPerson": "Людина зупинила його запуск.",
-  "peerAskFailBudget": "Його запуск досяг свого бюджету.",
-  "peerAskFailSilence": "Його запуск замовк і його зупинили.",
-  "peerAskFailUsageLimit": "Його запуск зупинився на ліміті використання провайдера.",
-  "peerAskFailNotDelivered": "Питання так і не доставили.",
   "heldSteeringLimitHeader": "{count, plural, one{{count} повідомлення утримано на ліміті використання} few{{count} повідомлення утримано на ліміті використання} many{{count} повідомлень утримано на ліміті використання} other{{count} повідомлень утримано на ліміті використання}}",
-  "wakeKindRuleFolded": "Його замінила пізніша подія.",
+  "wakeKindRuleFolded": "Його замінила пізніша подія того самого спостереження.",
   "goalCardWaitingNext": "Чекає на те, що налаштувало · перевірить знову до {time}",
   "raiseCapAtMost": "Введіть не більше {max}.",
   "raiseCapNowAt": "Ліміт тепер {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "По буднях о 09:00",
   "schedulePresetDaily": "Щодня о 09:00",
   "schedulePresetHourly": "Щогодини, на початку години",
-  "orchestrationRefusalNotYours": "Змінити це може лише особа, від імені якої працює запуск.",
   "heldSteeringLimitNote": "Їх буде надіслано, коли особа, для якої працює запуск, продовжить його. Якщо його не продовжать протягом 7 днів після скидання, їх буде утримано для цієї особи.",
   "heldSteeringLimitResetsAt": "Ліміт скидається о {time}. Їх буде надіслано, коли особа, для якої працює запуск, продовжить його.",
   "workFeedLimitParkExpires": "Спливає {time}",
-  "workFeedSchedulePaused": "{person} призупинив розклад для {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} призупинив розклад для агента цієї розмови.} other{{person} призупинив розклад для {agent}.}}",
   "goalCardApproveNotYours": "Схвалити завершення цілі може лише особа, яка запустила конвеєр.",
   "goalCardObjective": "Завдання цілі",
-  "planNeedsWrite": "Схвалення або зміна цього плану потребує доступу на запис до кожного репозиторію в цьому просторі. Адміністратор робочого простору може його надати.",
   "scheduleSpentWithChain": "{spent} із {cap}, враховуючи кожен розклад у ланцюжку",
   "mcpServersSettingsSubtitle": "Вбудований MCP-сервер Control Center і MCP-сервери, інструменти яких отримують запуски агентів у цьому робочому просторі.",
   "mcpPersonalServers": "Ваші MCP-сервери",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (не перевірено)",
   "prRowSelect": "Вибрати {title}",
   "prTableSelectAll": "Вибрати всі pull requests",
-  "planVersionRewind": "Повернути до версії {version}",
   "messageAuthorYou": "Ви",
   "systemMessageLabel": "Системне повідомлення: {content}",
   "retryUploadNamed": "Повторити завантаження {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Початок і кінець, у 24-годинному форматі.",
   "settingsMembersInviteAdminOnly": "Запрошувати учасників може лише адміністратор робочого простору.",
   "accountPoolNeedsSecondAccount": "Щоб налаштувати ротацію, додайте другий обліковий запис.",
-  "settingsCountOfTotalOn": "увімкнено {count} з {total}",
   "settingsSandboxBackendNeedsSandboxing": "Щоб вибрати механізм, увімкніть пісочницю.",
   "settingsPreviewSampleHeading": "Pull request готовий до перевірки",
   "settingsPreviewSampleBody": "Два агенти завершили свої зміни, і всі перевірки пройшли.",

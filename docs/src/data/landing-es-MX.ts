@@ -156,11 +156,11 @@ export const esMx: LandingCopy = {
       {
         title: "Cambio de cuentas",
         description:
-          "Elige qué cuentas puede usar cada agente y alterna entre ellas sin perder el contexto de la ejecución.",
+          "Agrega varias cuentas de un proveedor y alterna entre ellas sin perder el contexto de la ejecución.",
         link: "Administrar proveedores de modelos",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Editor de grupos de cuentas de Control Center con las cuentas disponibles para un agente.",
+        alt: "Editor de grupos de cuentas de Control Center con las cuentas de un proveedor y su rotación.",
       },
       {
         title: "Cuota de uso",
@@ -190,13 +190,13 @@ export const esMx: LandingCopy = {
         alt: "Vista de observabilidad de Control Center con agentes activos y datos sobre sus ejecuciones.",
       },
       {
-        title: "Editores de habilidades y agentes",
+        title: "Modelos y skills",
         description:
-          "Edita las habilidades del espacio de trabajo y configura el modelo, las instrucciones y los permisos de cada agente.",
+          "Elige un modelo y esfuerzo por conversación, define el predeterminado del espacio de trabajo y edita las skills del espacio de trabajo.",
         link: "Administrar habilidades",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Editor de habilidades y configuración de agentes de Control Center.",
+        alt: "Editor de skills y ajustes de modelos de Control Center.",
       },
     ],
     supporting: [
@@ -291,13 +291,13 @@ export const esMx: LandingCopy = {
       {
         question: "¿Cuánto control tengo sobre la ejecución de un agente?",
         answer:
-          "Cada conversación puede usar Solo proponer, Actuar con aprobación o Actuar libremente. Los permisos y un entorno aislado siguen limitando las acciones permitidas; las solicitudes de aprobación sin alguien que apruebe se deniegan. Los límites de presupuesto suaves avisan, los duros pausan, y las ejecuciones quedan registradas.",
+          "Cada espacio puede usar Solo proponer, Actuar con aprobación o Actuar libremente. Los permisos y un entorno aislado siguen acotando las acciones permitidas; las solicitudes de aprobación sin nadie que apruebe se deniegan. Un presupuesto mensual del espacio de trabajo puede retener las ejecuciones desatendidas al llegar a su límite; los objetivos y las programaciones se detienen en sus límites de coste por ejecución, y cada ejecución conserva un registro.",
         links: [{ label: "Ver los controles", href: "/es-MX/#boundaries" }],
       },
       {
-        question: "¿Un plan de Orchestrate contrata agentes automáticamente?",
+        question: "¿Un plan inicia el trabajo automáticamente?",
         answer:
-          "No. Orchestrate puede investigar y proponer roles, tickets hijos y un plan, pero la contratación espera una aprobación. Plan Studio se abre desde la fila del plan en la conversación de origen; asignar un ticket no inicia una ejecución por sí solo.",
+          "No. En modo Plan el agente investiga y entrega un plan en la conversación, y nada se ejecuta hasta que lo apruebes ahí; también puedes refinarlo o rechazarlo. Asignar un ticket por sí solo tampoco inicia una ejecución.",
         links: [
           { label: "Seguir el flujo de ejemplo", href: "/es-MX/#workflows" },
         ],

@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -82,7 +83,6 @@ class _FakeMcpTool extends McpTool {
             'type': 'object',
             'properties': {
               'workspace_id': {'type': 'string'},
-              'agent_id': {'type': 'string'},
               'query': {'type': 'string'},
             },
           };
@@ -129,7 +129,8 @@ void main() {
     const ctx = HarnessToolContext(
       workingDirectory: '.',
       workspaceId: 'ws1',
-      agentId: 'a1',
+      conversationId: 'conv-1',
+      runRole: 'agent',
     );
 
     test('a hidden argument leaves the model-facing schema', () {
@@ -143,9 +144,6 @@ void main() {
       final props = bridge.inputSchema['properties'] as Map<String, dynamic>;
       expect(props.containsKey('workspace_id'), isFalse);
       expect(props.containsKey('query'), isTrue);
-      // `agent_id` stays: on some tools it names the CALLER and on others a
-      // TARGET, so the model must remain able to choose it.
-      expect(props.containsKey('agent_id'), isTrue);
     });
 
     test('a hidden argument is dropped from `required` too', () {
@@ -176,28 +174,23 @@ void main() {
       expect(inner.lastArgs?['workspace_id'], 'ws1');
     });
 
-    test('delegation always uses the run agent as caller', () async {
+    test("a caller identity always names the run's conversation", () async {
       final inner = _FakeMcpTool(
         schema: const {
           'type': 'object',
           'properties': {
-            'from_agent_id': {'type': 'string'},
-            'delegated_by_agent_id': {'type': 'string'},
+            'sender_id': {'type': 'string'},
           },
-          'required': ['from_agent_id', 'delegated_by_agent_id'],
+          'required': ['sender_id'],
         },
       );
       final bridge = McpToolBridge(
         inner,
-        hiddenScopeParams: const {'from_agent_id', 'delegated_by_agent_id'},
+        hiddenScopeParams: const {'sender_id'},
       );
       expect(bridge.inputSchema['required'], isEmpty);
-      await bridge.execute(const {
-        'from_agent_id': 'spoofed',
-        'delegated_by_agent_id': 'spoofed',
-      }, ctx);
-      expect(inner.lastArgs?['from_agent_id'], 'a1');
-      expect(inner.lastArgs?['delegated_by_agent_id'], 'a1');
+      await bridge.execute(const {'sender_id': 'spoofed'}, ctx);
+      expect(inner.lastArgs?['sender_id'], 'conv-1');
     });
 
     test('the MCP tool own schema is untouched', () {
@@ -256,26 +249,22 @@ void main() {
       );
     });
 
-    test(
-      'injects workspace_id and agent_id from context when omitted',
-      () async {
-        final tool = _FakeMcpTool();
-        final bridge = McpToolBridge(tool);
-        final result = await bridge.execute(
-          {'query': 'auth'},
-          const HarnessToolContext(
-            workingDirectory: '.',
-            workspaceId: 'ws-1',
-            agentId: 'agent-1',
-          ),
-        );
-        expect(result.isError, isFalse);
-        expect(result.content, 'facts');
-        expect(tool.lastArgs?['workspace_id'], 'ws-1');
-        expect(tool.lastArgs?['agent_id'], 'agent-1');
-        expect(tool.lastArgs?['query'], 'auth');
-      },
-    );
+    test('injects workspace_id from context', () async {
+      final tool = _FakeMcpTool();
+      final bridge = McpToolBridge(tool);
+      final result = await bridge.execute(
+        {'query': 'auth'},
+        const HarnessToolContext(
+          workingDirectory: '.',
+          workspaceId: 'ws-1',
+          runRole: 'agent',
+        ),
+      );
+      expect(result.isError, isFalse);
+      expect(result.content, 'facts');
+      expect(tool.lastArgs?['workspace_id'], 'ws-1');
+      expect(tool.lastArgs?['query'], 'auth');
+    });
 
     test("hands the tool the run's own attested scope, with its run", () async {
       final tool = _RunScopedMcpTool();
@@ -284,14 +273,14 @@ void main() {
         const HarnessToolContext(
           workingDirectory: '.',
           workspaceId: 'ws-1',
-          agentId: 'agent-1',
+          runRole: 'agent',
           conversationId: 'conv-1',
         ),
       );
       final scope = tool.lastScope!;
       expect(scope.attested, isTrue);
       expect(scope.runLogId, 'run-3');
-      expect(scope.agentId, 'agent-1');
+      expect(scope.runRole, RunRole.agent);
       expect(scope.conversationId, 'conv-1');
       expect(tool.lastArgs?['workspace_id'], 'ws-1');
     });
@@ -429,7 +418,7 @@ void main() {
         'so, whatever its name', () {
       expect(
         McpToolBridge(
-          _NamedMcpTool('consult_agent', scriptCallable: false),
+          _NamedMcpTool('agent_stop', scriptCallable: false),
         ).scriptCallable,
         isFalse,
       );

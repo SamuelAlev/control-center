@@ -2,7 +2,7 @@
 title: Întâlniri și calendar
 description: Cum funcționează captura locală a întâlnirilor, transcrierea și etichetele vorbitorilor, unde părăsesc datele mașina și cum rămâne Google Calendar sincronizat.
 slug: ro-RO/manual/concepte/intalniri
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 O **întâlnire** este un apel înregistrat și transcris, cu note, elemente de acțiune și decizii. Un **eveniment din calendar** este o programare sincronizată din Google Calendar. Le poți lega între ele, deși rămân înregistrări separate în același spațiu de lucru.
@@ -16,6 +16,7 @@ Scrierea rezumatului rulează ca o tură normală a agentului (pipeline-ul `meet
 :::
 
 - **Captură pe două canale:** microfonul tău (`You`) și sunetul sistemului (`Others`) se înregistrează separat prin API-uri native ale sistemului de operare, fără driver (Core Audio taps pe macOS, WASAPI loopback pe Windows, PipeWire/PulseAudio pe Linux). În browser, partajează un tab sau un ecran cu sunet activat.
+- **Profil de intrare:** **Setări → Tu → Audio** stabilește cum este tratat microfonul înainte ca vorbirea să fie transcrisă, atât pentru întâlniri, cât și pentru dictare. **Izolare vocală** (implicită) anulează ce redă acest calculator prin microfon și reduce muzica, videoclipurile și celelalte sunete din jurul vocii tale; **Studio** nu aplică nicio procesare; **Personalizat** stabilește anularea ecoului și reducerea zgomotului pe rând. O voce de la un televizor sau de la o altă persoană din cameră, auzită cât timp ești tăcut, este tot vorbire și poate fi transcrisă.
 - **Modele vocale:** se descarcă la prima pornire și se încarcă la pornirea serverului (repornește după ce schimbi în **Setări → Server → Modele vocale și de întâlniri**): Parakeet TDT 0.6B v3 (implicit, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) sau Whisper base.en (~198 MB).
 - **Profiluri vocale:** redenumirea unui vorbitor poate salva amprenta lui vocală pentru recunoaștere automată în întâlnirile viitoare ale spațiului de lucru.
 - **Stocare:** audio brut rămâne în `<dataDir>/meetings/<meetingId>/` fără ștergere automată. Agenții nu au niciun instrument pentru a citi direct întâlnirile; deciziile ajung la ei doar dacă sunt adăugate în memorie.
@@ -37,4 +38,4 @@ Conturile de calendar aparțin unui singur spațiu de lucru și unui singur memb
 ## Concepte conexe
 
 - [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)
-- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
+- [Tichete, pipeline-uri și conversații copil](/ro-RO/manual/concepte/tichete/)

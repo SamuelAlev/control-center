@@ -29,7 +29,6 @@ class ReplRunIdentity {
     required this.readOnly,
     required this.past,
     this.conversationId,
-    this.agentId,
     this.spaceId,
     this.storeEnabled = true,
   }) {
@@ -55,14 +54,12 @@ class ReplRunIdentity {
   /// The conversation, when the run has a real one. `store()` needs it.
   final String? conversationId;
 
-  /// The agent, when the run has a real one. `store()` needs it.
-  final String? agentId;
-
   /// The space, when the run has one.
   final String? spaceId;
 
   /// Whether scripts may use the store ([CodeExecutionRequest.storeEnabled]):
-  /// false for a subagent, which runs as its parent's agent.
+  /// the store is the conversation's, so only its agent (never a checker)
+  /// keeps values in it.
   final bool storeEnabled;
 
   /// Whether the run is read-only ([CodeExecutionRequest.readOnly]).
@@ -74,8 +71,7 @@ class ReplRunIdentity {
 }
 
 /// Whether one run's scripts still run: shared by the run's [ReplTool] and
-/// its `search_tools`, and by nothing else, so a subagent (which binds its own
-/// `repl`) has its own.
+/// its `search_tools`, and by nothing else, so every run has its own.
 ///
 /// Once the host refuses one of the run's scripts for a reason no other
 /// script would have escaped ([CodeExecutionErrorKind.withdrawsScripts]),
@@ -278,7 +274,6 @@ class ReplTool extends HarnessTool {
           readOnly: _run.readOnly,
           past: _run.past,
           conversationId: _run.conversationId,
-          agentId: _run.agentId,
           spaceId: _run.spaceId,
           timeoutMs: parsed.timeoutMs,
           maxOutputTokens: parsed.maxOutputTokens,

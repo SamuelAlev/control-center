@@ -40,7 +40,7 @@ extension _SpaceMessages on _SpaceScreenState {
         if (client == null) throw StateError('Connection unavailable');
         await RpcConversationReadRepository(
           client,
-        ).markConversationRead(widget.workspaceId, widget.conversationId, '');
+        ).markConversationRead(widget.workspaceId, widget.conversation.id, '');
         _lastReadId = id;
       } catch (error) {
         _set(() => _readError = error);
@@ -149,7 +149,7 @@ extension _SpaceMessages on _SpaceScreenState {
                     remoteSpaceLocation(
                       workspaceId: widget.workspaceId,
                       spaceId: widget.spaceId,
-                      conversationId: widget.conversationId,
+                      conversationId: widget.conversation.id,
                       messageId: message.id,
                     ),
                   )

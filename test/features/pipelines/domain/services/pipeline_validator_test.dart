@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_agent_spec.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
@@ -113,23 +114,22 @@ void main() {
           'conversation.promptAgent',
           const PipelineNodeConfig(extras: room),
         ),
-        [contains('has no agent'), contains('has no prompt')],
+        unorderedEquals([contains('names none'), contains('has no prompt')]),
       );
       expect(
         errorsFor(
           'conversation.promptAgent',
-          const PipelineNodeConfig(agentId: 'a', prompt: 'Do it', extras: room),
+          const PipelineNodeConfig(
+            agent: PipelineAgentSpec(prompt: 'You ship small changes.'),
+            prompt: 'Do it',
+            extras: room,
+          ),
         ),
         isEmpty,
       );
-      expect(
-        errorsFor('human.gate', const PipelineNodeConfig(extras: room)),
-        [contains('has no agent')],
-      );
-      expect(
-        errorsFor('team.dispatch', const PipelineNodeConfig(extras: room)),
-        [contains('has no team'), contains('has no prompt')],
-      );
+      expect(errorsFor('human.gate', const PipelineNodeConfig(extras: room)), [
+        contains('names none'),
+      ]);
     });
   });
 
@@ -2055,7 +2055,7 @@ void main() {
           config: PipelineNodeConfig(
             label: 'Work',
             outputKey: 'result',
-            agentId: 'agent-1',
+            agent: const PipelineAgentSpec(prompt: 'You ship small changes.'),
             prompt: 'Do it',
             extras: room == null ? const {} : {'spaceId': room},
           ),

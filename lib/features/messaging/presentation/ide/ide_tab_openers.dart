@@ -370,7 +370,6 @@ class IdeTabOpeners {
         workspaceId: workspaceId,
         spaceId: spaceId,
         runId: target.runId,
-        agentId: target.agentId,
         label: target.label,
         fallbackLabel: AppLocalizations.of(_host.context).ideAgentActivity,
       ),
@@ -382,7 +381,6 @@ class IdeTabOpeners {
   /// notify every transcript cell on each layout rebuild.
   void openSubagentRun({required String runId, required String label}) =>
       openAgentActivity((
-        agentId: '',
         runId: runId,
         label: label,
         isSubAgent: true,

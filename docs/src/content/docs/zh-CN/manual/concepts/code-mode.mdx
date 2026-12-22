@@ -2,22 +2,22 @@
 title: 工具上下文与代码模式
 description: 智能体为何预先只看到一小组直接工具、提示词缓存如何保持预热，以及代码模式脚本如何在锁定的进程中安全地调用工具。
 slug: zh-CN/手册/概念/代码模式
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 每一轮都发送全部约 200 个 Control Center 工具既浪费 token，又会降低模型准确度（由于描述相互重叠，工具数量超过约 30–50 个后，选择准确率会下降）。Control Center 通过**一小组直接工具**、**对提示词缓存友好的加载方式**，以及**代码模式（`repl`）** 来同时解决这两个问题。
 
 ## 直接工具、仅脚本工具与延迟工具
 
-1. **直接工具集（约 15 个工具）：** 核心文件与 shell 工具（`read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`）、`ask_user`、`task`、`todo_write`、`search_memory`、`send_message`，以及该模式的交付动词——始终完整发送。
+1. **直接工具集（约 15 个工具）：** 核心文件与 shell 工具（`read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`）、`ask_user`、`spawn_agent`、`todo_write`、`search_memory`、`send_message`，以及该模式的交付动词，始终完整发送。
 2. **仅脚本工具（在 `repl` 可用时）：** 通过 `tools.<name>(args)` 在 JavaScript 脚本内调用。它们的 schema 从不进入模型提示词，从而节省 token，并使中间结果不占用上下文。
-3. **延迟工具（首次使用时加载）：** 脚本不得调用的工具（审批、委派、技能、策略、`eval`、`compact`）仅以名称出现，并通过 `search_tools`（内置 harness）或首次直接调用按需加载。使用 `--tool-deferral=off` 时，延迟机制关闭，而仅脚本工具仍保持仅脚本可用。
+3. **延迟工具（首次使用时加载）：** 脚本不得调用的工具（审批、运行启动、技能、策略、`eval`、`compact`）仅以名称出现，并通过 `search_tools`（内置 harness）或首次直接调用按需加载。使用 `--tool-deferral=off` 时，延迟机制关闭，而仅限脚本的工具仍只能由脚本调用。
 
 外部 MCP 客户端始终看到完整的 `tools/list`（只有由 Control Center 启动的智能体运行才会收到精简后的 `repl` 界面）。
 
 ## 提示缓存
 
-提供方的提示词缓存按精确的字节前缀匹配（在 Anthropic 上，读取成本约为新 token 的 10%，并能节省速率限额）。为保持较高的命中率，harness **只追加**：新消息追加在末尾，新加载的工具 schema 则追加在已缓存的工具块*之后*。工具与系统提示词缓存一小时；形态相同的子智能体会错开启动时间，使同级智能体读取第一个子智能体的缓存条目，而不是重新构建。
+提供方的提示词缓存按精确的字节前缀匹配（在 Anthropic 上，读取成本约为新 token 的 10%，并能节省速率限额）。为保持较高的命中率，harness **只追加**：新消息追加在末尾，新加载的工具 schema 则追加在已缓存的工具块*之后*。工具与系统提示词缓存一小时；形态相同的子会话会错开启动时间，使同级会话读取第一个子会话的缓存条目，而不是重新构建。
 
 ## 代码模式（`repl`）
 

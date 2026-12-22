@@ -147,8 +147,9 @@ class PolicyTemplates {
 
   /// Parses exported JSON back into rules for [workspaceId].
   ///
-  /// Entries that name no effect (neither a class nor a command prefix) are
-  /// skipped rather than imported as something they are not.
+  /// Entries that name no effect (neither a class nor a command prefix) or
+  /// an unknown scope are skipped rather than imported as something they are
+  /// not.
   List<ActionPolicyRule> import(
     List<dynamic> json, {
     required String workspaceId,
@@ -168,14 +169,19 @@ class PolicyTemplates {
       if (cls == null && (prefix == null || prefix.isEmpty)) {
         continue;
       }
+      final scopeWire = map['scope_type'] as String? ?? 'workspace';
+      final scope = ActionScopeType.values
+          .where((s) => s.wire == scopeWire)
+          .firstOrNull;
+      if (scope == null) {
+        continue;
+      }
       final rawConstraint = map['constraint'];
       rules.add(
         ActionPolicyRule(
           id: idFactory(),
           workspaceId: workspaceId,
-          scopeType: ActionScopeType.fromWire(
-            map['scope_type'] as String? ?? 'workspace',
-          ),
+          scopeType: scope,
           scopeId: map['scope_id'] as String? ?? '',
           actionClass: cls,
           commandPrefix: cls == null ? prefix : null,

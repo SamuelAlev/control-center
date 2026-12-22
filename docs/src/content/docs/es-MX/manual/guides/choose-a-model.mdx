@@ -1,0 +1,76 @@
+---
+title: Elegir un modelo y esfuerzo
+description: Elige el modelo y el esfuerzo de razonamiento con los que se ejecuta una conversación, cámbialos a mitad de conversación, y define el predeterminado del espacio de trabajo y el modelo para tareas cortas.
+slug: es-MX/manual/guias/elegir-modelo
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Cada conversación se ejecuta con un **modelo** y un nivel de **esfuerzo**. El modelo proviene de un proveedor conectado y se ejecuta en un carril (**Control Center (integrado)** o **Claude Code**); el esfuerzo es uno de los niveles que acepta ese modelo. Las instrucciones provienen de tus mensajes, de la memoria del espacio y de las skills del espacio de trabajo.
+
+## Antes de empezar
+
+- Conecta un proveedor de modelos en **Ajustes → Servidor → Proveedores de modelos**, o instala la CLI de Claude Code en la máquina del servidor. Consulta [Proveedores de modelos y adaptadores](/es-MX/manual/guias/adaptadores/).
+- La lista de modelos muestra solo los modelos de los proveedores que el espacio de trabajo permite.
+
+## Cuando aún no puede ejecutarse ningún modelo
+
+Puedes abrir una conversación y escribir un mensaje antes de que cualquier modelo pueda ejecutarse en el espacio de trabajo, pero ningún agente podrá responderlo todavía. Mientras el servidor no liste ningún modelo para el espacio de trabajo (no hay ningún proveedor conectado, no está instalada la CLI de Claude Code en el servidor, o ninguno que el espacio de trabajo permita):
+
+- Un aviso sobre el cuadro de redacción lo indica, y la etiqueta del modelo dice **Inicia sesión en un proveedor**.
+- El botón de enviar está desactivado. Tu borrador se conserva.
+- El propietario del servidor puede hacer clic en la etiqueta del modelo o en **Abrir proveedores** para ir a **Ajustes → Servidor → Proveedores de modelos** e iniciar sesión allí.
+- Cualquier otra persona ve **No hay ningún modelo disponible** y se le pide que el propietario del servidor inicie sesión en un proveedor, ya que solo el propietario del servidor puede conectar proveedores.
+- El aviso desaparece solo, sin reiniciar, en cuanto aparece un modelo en la lista: al volver de Ajustes, al volver a la aplicación o al hacer clic en **Volver a comprobar**.
+
+En el teléfono, el mismo aviso indica la página de escritorio o web en la que hay que iniciar sesión, porque el teléfono no tiene página de proveedores, y ofrece **Intentar de nuevo**.
+
+Si el servidor no puede leer ahora mismo la lista de modelos de un proveedor, el aviso dice que no se pudo leer la lista. Entonces nada se bloquea: puedes seguir enviando, y **Volver a comprobar** (o **Reintentar** en **Modelo y esfuerzo**) vuelve a leer la lista.
+
+Claude Code muestra los modelos que informa su CLI en el servidor. Si el servidor no puede leer esa lista (la CLI no responde), Claude Code ofrece sus familias de modelos (Opus, Sonnet, Haiku y Fable) sin niveles de esfuerzo; un modelo de Claude Code que ya está configurado en una conversación o como predeterminado sigue en uso, y la propia ejecución muestra si Claude Code puede ejecutarlo. **Modelo y esfuerzo** indica entonces bajo la lista que no pudo leer los modelos de Claude Code, con **Reintentar** para volver a leerlos. La lista también se vuelve a leer al abrir **Modelo y esfuerzo** o al volver a la app, así que muestra los modelos reales cuando la CLI responde (por ejemplo, después de que inicies sesión).
+
+## Elige el modelo de una conversación
+
+1. En la barra de herramientas del cuadro de redacción, haz clic en la etiqueta del modelo junto al selector de modo.
+2. En **Modelo y esfuerzo**, busca o desplázate por la lista. Los modelos se agrupan por carril.
+3. Mueve el deslizador de **Esfuerzo**. Muestra los niveles del modelo resaltado y se oculta para un modelo sin niveles.
+4. Pulsa `Enter` o haz clic en **Aplicar**.
+
+Elige **Usar el predeterminado del espacio de trabajo** para quitar la elección propia de la conversación y seguir el predeterminado del espacio de trabajo en su lugar. No se ofrece cuando el servidor no puede ejecutar el predeterminado.
+
+Una conversación nueva empieza con el último modelo que elegiste en este espacio de trabajo, o con el predeterminado del espacio de trabajo si no has elegido ninguno. Si no existe ninguno de los dos, al enviar se abre primero **Modelo y esfuerzo** y tu borrador se conserva. Un modelo que elegiste antes y que el espacio de trabajo ya no puede ejecutar (se desconectó su proveedor, o el proveedor dejó de listarlo) se olvida en vez de enviarse. Si un mensaje, un hilo nuevo o el traspaso a **Preguntar a la IA** de un conflicto de un pull request se rechaza porque el espacio de trabajo ya no puede ejecutar su modelo, Control Center lo indica y abre **Modelo y esfuerzo**, para que elijas otro y sigas. Cuando la conversación no tiene modelo propio y el predeterminado del espacio de trabajo es el que este servidor no puede ejecutar (por ejemplo, si su carril no está instalado en el servidor), el mensaje indica que el predeterminado no puede ejecutarse, y **Modelo y esfuerzo** se abre sin **Usar el predeterminado del espacio de trabajo**. Un envío que se rechaza de nuevo después de tu elección indica el motivo. **Reintentar** en un turno fallido se rechaza del mismo modo cuando este servidor no puede ejecutar el modelo de la conversación (o el predeterminado al que recurre), y lo indica; elige otro modelo con el selector y después reintenta.
+
+## Cambia el modelo a mitad de una conversación
+
+Abre la etiqueta del modelo y elige otro modelo en cualquier momento. El cambio se aplica desde la siguiente ejecución; una ejecución que ya está en curso mantiene el modelo con el que empezó.
+
+- **Mismo carril:** la siguiente ejecución continúa la sesión de la conversación.
+- **Otro carril** (del integrado a Claude Code o viceversa): la siguiente ejecución inicia una sesión nueva y recibe en su lugar el historial reciente de la conversación (hasta 50,000 caracteres).
+
+Cualquier persona que pueda escribir en el espacio puede cambiar el modelo de una conversación. Las conversaciones hijas empiezan con el modelo de su conversación padre, salvo que el agente elija otro para ellas; consulta [Trabajar con conversaciones hijas](/es-MX/manual/guias/agentes-en-paralelo/).
+
+:::tip[Mantén calientes las cachés de prompts]
+Cada cambio de modelo o de esfuerzo inicia una caché fría. Cambia cuando cambie la tarea, no turno por turno.
+:::
+
+## Define el modelo predeterminado del espacio de trabajo y el de tareas cortas
+
+Abre **Ajustes → Espacio de trabajo → Modelos**. Solo los administradores del espacio de trabajo pueden cambiar estos valores.
+
+- **Modelo predeterminado:** el modelo con el que se ejecuta una conversación, un nodo de pipeline o una programación que no nombra ningún modelo. Un espacio de trabajo nuevo empieza con un modelo que el servidor puede ejecutar al crearse (por ejemplo, un modelo de Claude Code si su CLI ya está instalada para entonces). Si todavía no puede ejecutarse ninguno, no tiene ninguno hasta el primer modelo que alguien elija para una conversación de nivel superior; esa elección se convierte en el predeterminado, y un mensaje breve lo indica y dice dónde cambiarlo. Una elección de un carril cuya lista no pudo leerse (por ejemplo, las familias de modelos de Claude Code) se ejecuta, pero nunca se convierte en el predeterminado. Una elección posterior nunca lo reemplaza, y una elección para un hilo o una conversación hija nunca lo establece. El registro de actividad lo anota como la elección del miembro que pasa a ser el predeterminado del espacio de trabajo. Cámbialo aquí. Sin predeterminado, una ejecución que no nombra modelo se rechaza (una activación omitida de una programación y un envío rechazado lo indican) hasta que alguien elija uno.
+- **Modelo para tareas cortas:** títulos de conversaciones, respuestas de `/btw` y `/handoff`, y la entrevista de `/goal`. **Automático** elige un modelo rápido del proveedor del modelo predeterminado. Sin predeterminado y sin modelo para tareas cortas, estas funciones están desactivadas.
+- **Presupuesto mensual:** lo máximo que pueden costar en un mes las ejecuciones del espacio de trabajo; consulta [Establecer un presupuesto mensual del espacio de trabajo](/es-MX/manual/guias/administrar-costos/#establece-un-presupuesto-mensual-del-espacio-de-trabajo).
+
+## Revisa qué modelo usó una ejecución
+
+Abre **Observabilidad → Ejecuciones** (o **Ejecuciones de agentes** en la paleta de comandos). Cada ejecución muestra el modelo con el que se ejecutó; filtra por **Modelo** para comparar. Consulta [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/#encuentra-una-ejecución).
+
+## Guías relacionadas
+
+- [Proveedores de modelos y adaptadores](/es-MX/manual/guias/adaptadores/)
+- [Trabajar con conversaciones hijas](/es-MX/manual/guias/agentes-en-paralelo/)
+- [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/)
+
+## Conceptos relacionados
+
+- [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)
+- [Contexto de herramientas y modo código](/es-MX/manual/conceptos/modo-codigo/)

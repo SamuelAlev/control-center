@@ -52,6 +52,7 @@ String mcpToolCacheFingerprint(McpServerConfig config) {
     'url': config.url,
     'auth': config.auth.wire,
     'scopes': [...config.oauthScopes]..sort(),
+    if (config.oauthClientId != null) 'client': config.oauthClientId,
     'env': {for (final k in sortedEnv) k: config.env[k]},
     // Header VALUES are secrets (bearer tokens); hash the pair rather than
     // storing it, so the fingerprint still changes when a token rotates but

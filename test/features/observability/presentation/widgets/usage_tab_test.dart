@@ -27,7 +27,6 @@ AgentRunLog _run({
 }) {
   return AgentRunLog(
     id: id,
-    agentId: 'ceo',
     workspaceId: 'ws1',
     startedAt: startedAt,
     status: RunStatus.completed,

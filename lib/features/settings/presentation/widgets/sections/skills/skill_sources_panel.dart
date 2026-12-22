@@ -2,7 +2,7 @@ import 'package:cc_domain/features/skills/domain/scanner/skill_scan_types.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/skills/skill_scan_widgets.dart';
-import 'package:control_center/features/settings/presentation/widgets/skills_settings.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
 import 'package:control_center/features/settings/providers/skill_source_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -100,27 +100,32 @@ class _SkillSourcesPanelState extends ConsumerState<SkillSourcesPanel> {
                     });
                   }
                   return SettingsMasterDetail(
-                  railWidth: 250,
-                  railPadding: const EdgeInsetsDirectional.fromSTEB(12, 12, 0, 0),
-                  rail: _SourceRail(
-                    sources: sources,
-                    selectedSourceId: _selectedSourceId,
-                    workspaceId: widget.workspaceId,
-                    onSelect: _selectSource,
-                    onAdded: _selectSource,
-                  ),
-                  detail: _SourceDetailPane(
-                    sources: sources,
-                    sourceId: _selectedSourceId,
-                    selectedPath: _selectedPath,
-                    workspaceId: widget.workspaceId,
-                    onOpenSkill: (path) =>
-                        setState(() => _selectedPath = path),
-                    onBack: () => setState(() => _selectedPath = null),
-                    onSourcesChanged: () => ref.invalidate(
-                      skillSourcesProvider(widget.workspaceId),
+                    railWidth: 250,
+                    railPadding: const EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      12,
+                      0,
+                      0,
                     ),
-                  ),
+                    rail: _SourceRail(
+                      sources: sources,
+                      selectedSourceId: _selectedSourceId,
+                      workspaceId: widget.workspaceId,
+                      onSelect: _selectSource,
+                      onAdded: _selectSource,
+                    ),
+                    detail: _SourceDetailPane(
+                      sources: sources,
+                      sourceId: _selectedSourceId,
+                      selectedPath: _selectedPath,
+                      workspaceId: widget.workspaceId,
+                      onOpenSkill: (path) =>
+                          setState(() => _selectedPath = path),
+                      onBack: () => setState(() => _selectedPath = null),
+                      onSourcesChanged: () => ref.invalidate(
+                        skillSourcesProvider(widget.workspaceId),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -390,10 +395,7 @@ class _SourceBrowsePaneState extends ConsumerState<_SourceBrowsePane> {
                       const SizedBox(height: 4),
                       Text(
                         l10n.failedWithError(source.lastError!),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: tokens?.danger,
-                        ),
+                        style: TextStyle(fontSize: 11, color: tokens?.danger),
                       ),
                     ],
                   ],
@@ -406,9 +408,8 @@ class _SourceBrowsePaneState extends ConsumerState<_SourceBrowsePane> {
                 size: CcButtonSize.sm,
                 tooltip: l10n.skillSourceRefresh,
                 semanticLabel: l10n.skillSourceRefresh,
-                onPressed: () => ref.invalidate(
-                  skillSourceListingsProvider(source.id),
-                ),
+                onPressed: () =>
+                    ref.invalidate(skillSourceListingsProvider(source.id)),
               ),
               const SizedBox(width: 8),
               CcIconButton(
@@ -468,13 +469,12 @@ class _SourceBrowsePaneState extends ConsumerState<_SourceBrowsePane> {
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.only(bottom: 16),
-                  gridDelegate:
-                      const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 300,
-                        mainAxisSpacing: AppSpacing.sm,
-                        crossAxisSpacing: AppSpacing.sm,
-                        childAspectRatio: 1.55,
-                      ),
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 300,
+                    mainAxisSpacing: AppSpacing.sm,
+                    crossAxisSpacing: AppSpacing.sm,
+                    childAspectRatio: 1.55,
+                  ),
                   itemCount: filtered.length,
                   itemBuilder: (context, index) => _SkillCard(
                     skill: filtered[index],
@@ -554,7 +554,9 @@ class _SkillCard extends StatelessWidget {
                 ? tokens?.hover
                 : tokens?.bgSecondary,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: tokens?.borderSecondary ?? const Color(0x00000000)),
+            border: Border.all(
+              color: tokens?.borderSecondary ?? const Color(0x00000000),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -649,6 +651,7 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
     }
     return detail?.scan.verdict == SkillScanVerdict.quarantine;
   }
+
   Future<void> _install({required bool update}) async {
     if (_busy) {
       return;
@@ -736,10 +739,9 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
       ref.invalidate(skillListProvider(widget.workspaceId));
       ref.invalidate(skillSourceListingsProvider(widget.source.id));
       if (mounted) {
-        CcToastScope.of(context).show(
-          l10n.skillUninstalled(slug),
-          variant: CcToastVariant.success,
-        );
+        CcToastScope.of(
+          context,
+        ).show(l10n.skillUninstalled(slug), variant: CcToastVariant.success);
       }
     } on Object catch (e) {
       if (mounted) {
@@ -761,9 +763,10 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
     final listings = listingsAsync.asData?.value;
     final listing = listings == null ? null : _listing(listings);
     final detailAsync = ref.watch(
-      skillSourceDetailProvider(
-        (sourceId: widget.source.id, path: widget.path),
-      ),
+      skillSourceDetailProvider((
+        sourceId: widget.source.id,
+        path: widget.path,
+      )),
     );
     final detail = detailAsync.asData?.value;
     final quarantined = _isQuarantine(detail);
@@ -843,10 +846,7 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
                 '${widget.source.fullName} · ${widget.path}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: tokens?.textTertiary,
-                ),
+                style: TextStyle(fontSize: 11, color: tokens?.textTertiary),
               ),
             ],
           ),
@@ -907,19 +907,13 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
                 const SizedBox(width: 10),
                 Text(
                   l10n.skillPreviewLlmReviewed,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: tokens?.textTertiary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: tokens?.textTertiary),
                 ),
               ],
               const Spacer(),
               Text(
                 l10n.skillSourceFilesCount(detail.fileCount),
-                style: TextStyle(
-                  fontSize: 11,
-                  color: tokens?.textTertiary,
-                ),
+                style: TextStyle(fontSize: 11, color: tokens?.textTertiary),
               ),
             ],
           ),
@@ -1005,7 +999,11 @@ class _SkillDetailViewState extends ConsumerState<_SkillDetailView> {
 
 /// A centered icon + message used for the panel's empty / error states.
 class _SourcesEmptyMessage extends StatelessWidget {
-  const _SourcesEmptyMessage({required this.icon, required this.text, this.hint});
+  const _SourcesEmptyMessage({
+    required this.icon,
+    required this.text,
+    this.hint,
+  });
 
   final IconData icon;
   final String text;

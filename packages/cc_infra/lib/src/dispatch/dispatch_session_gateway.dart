@@ -15,7 +15,7 @@ extension _DispatchSessionGateway on DispatchSession {
   }) async {
     final gateway = deps.agentRunGateway;
     final ws = workspaceId;
-    if (gateway == null || ws == null || ws.isEmpty) {
+    if (gateway == null || ws.isEmpty) {
       return const _RunEnvironmentAccess();
     }
     final signProgram = identity?.signingKey == null
@@ -27,7 +27,7 @@ extension _DispatchSessionGateway on DispatchSession {
     final lease = _gatewayLease = await gateway.open(
       AgentRunGrant(
         workspaceId: ws,
-        conversationId: conversationId ?? dispatchId,
+        conversationId: conversationId,
         // Only an agent CLI is handed the MCP endpoint and the secret for it;
         // the harness calls its tools in-process.
         mcpEndpoint:
@@ -39,7 +39,7 @@ extension _DispatchSessionGateway on DispatchSession {
         // The owner's `stop` and `preCompact` scripts, which the settings
         // file then registers as Claude Code's own Stop and PreCompact hooks.
         claudeTurnHooks: claudeCli ? await _claudeTurnHooks() : null,
-        agentId: agentId,
+        runRole: runRole,
         spaceId: spaceId,
         mode: mode,
         actingUserId: requestedByUserId,
@@ -102,10 +102,7 @@ extension _DispatchSessionGateway on DispatchSession {
     if (hookFolder == null) {
       return null;
     }
-    final config = await HarnessRunConfig.load(
-      const [],
-      hookBase: hookFolder,
-    );
+    final config = await HarnessRunConfig.load(const [], hookBase: hookFolder);
     if (config.hookStop == null && config.hookPreCompact == null) {
       return null;
     }
@@ -128,11 +125,7 @@ extension _DispatchSessionGateway on DispatchSession {
     final environments = deps.environments?.target;
     final ws = workspaceId;
     final space = spaceId;
-    if (environments == null ||
-        ws == null ||
-        ws.isEmpty ||
-        space == null ||
-        space.isEmpty) {
+    if (environments == null || ws.isEmpty || space == null || space.isEmpty) {
       return const _RunEnvironmentAccess();
     }
     try {
@@ -233,7 +226,6 @@ extension _DispatchSessionGateway on DispatchSession {
     deps.actionGuard,
     workspaceId: workspaceId,
     spaceId: spaceId,
-    agentId: agentId,
     mode: mode,
     label: 'dispatch $dispatchId',
   );
@@ -251,6 +243,11 @@ extension _DispatchSessionGateway on DispatchSession {
       CcInfraLog.error('dispatch $dispatchId: lease close failed', e, st);
     } finally {
       await _removeEnvironmentShims();
+      try {
+        await _removeMcpConfig();
+      } on Object catch (e) {
+        CcInfraLog.warning('dispatch $dispatchId: MCP config not removed: $e');
+      }
     }
   }
 

@@ -1,29 +1,63 @@
-import 'package:cc_domain/cc_domain.dart' show AgentDto, SpaceDto;
+import 'package:cc_domain/cc_domain.dart' show SpaceDto;
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/providers.dart';
+import 'package:cc_remote/run_settings_providers.dart';
+import 'package:cc_remote/widgets/run_settings/run_settings_sheet.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The space (when no conversation is given) and agent a new goal or
-/// schedule runs with. Only the workspace's spaces and active agents show.
+/// The space (when no conversation is given) and the model a new goal or
+/// schedule runs on. Only the workspace's visible spaces show; the model is
+/// the conversation's own until the person picks one, which is then written
+/// to the conversation before the work starts.
 class WorkTargetPicker extends ConsumerWidget {
   const WorkTargetPicker({
     super.key,
     required this.workspaceId,
     required this.askSpace,
     required this.spaceId,
-    required this.agentId,
+    required this.conversationId,
+    required this.model,
     required this.onSpace,
-    required this.onAgent,
+    required this.onModel,
+    this.enabled = true,
   });
 
   final String workspaceId;
   final bool askSpace;
   final String? spaceId;
-  final String? agentId;
+
+  /// The conversation the work goes to, when known; its model is shown
+  /// until the person picks another.
+  final String? conversationId;
+
+  /// The picked model; null keeps the conversation's.
+  final RunSettings? model;
   final ValueChanged<String> onSpace;
-  final ValueChanged<String> onAgent;
+  final ValueChanged<RunSettings?> onModel;
+  final bool enabled;
+
+  Future<void> _pickModel(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final pick = await showRunSettingsSheet(
+      context,
+      workspaceId: workspaceId,
+      current: model,
+      fallbackLabel: l10n.workModelConversation,
+      fallbackDetail: l10n.workModelConversationDetail,
+      offerFallback: true,
+    );
+    switch (pick) {
+      case RunSettingsPicked(:final settings):
+        onModel(settings);
+      case RunSettingsFallback():
+        onModel(null);
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,12 +72,21 @@ class WorkTargetPicker extends ConsumerWidget {
               s.archivedAt == null,
         )
         .toList();
-    final agents = ref.watch(agentsProvider);
-    final eligible = (agents.value ?? const <AgentDto>[])
-        .where(
-          (a) => a.workspaceId == workspaceId && a.lifecycleStatus == 'active',
-        )
-        .toList();
+    final options = ref.watch(phoneRunModelsProvider(workspaceId)).value;
+    final picked = model;
+    final conversationId = this.conversationId;
+    final current =
+        (conversationId == null
+            ? null
+            : ref
+                  .watch(
+                    phoneConversationOwnRunSettingsProvider((
+                      workspaceId: workspaceId,
+                      conversationId: conversationId,
+                    )),
+                  )
+                  .value) ??
+        ref.watch(phoneWorkspaceDefaultRunSettingsProvider(workspaceId)).value;
     final secondary = CcTypography.bodySm.copyWith(color: t.textSecondary);
     final danger = CcTypography.bodySm.copyWith(color: t.textErrorPrimary);
     Widget choice(String label, bool selected, VoidCallback onPressed) =>
@@ -81,25 +124,24 @@ class WorkTargetPicker extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
-        Text(l10n.mobileGoalChooseAgent, style: secondary),
+        Text(l10n.workModel, style: secondary),
         const SizedBox(height: 6),
-        if (agents.isLoading) const Center(child: CcSpinner(size: 20)),
-        if (agents.hasError) Text(agents.error.toString(), style: danger),
-        if (agents.hasValue && eligible.isEmpty)
-          Text(l10n.mobileGoalNoAgents, style: secondary),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final agent in eligible)
-              choice(
-                agentId == agent.id
-                    ? l10n.mobileGoalSelectedAgent(agent.name)
-                    : agent.name,
-                agentId == agent.id,
-                () => onAgent(agent.id),
-              ),
-          ],
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CcButton(
+            size: CcButtonSize.lg,
+            variant: CcButtonVariant.secondary,
+            onPressed: enabled ? () => _pickModel(context) : null,
+            child: Text(
+              picked != null
+                  ? runSettingsLabel(picked, options)
+                  : current != null
+                  ? runSettingsLabel(current, options)
+                  : l10n.workModelConversation,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
       ],
     );

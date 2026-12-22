@@ -2,7 +2,7 @@
 title: Fornitori di modelli e adattatori
 description: Collega i fornitori di modelli, passa dal runner integrato a Claude Code, ruota gli account e regola il contesto degli strumenti e la cache dei prompt.
 slug: it-IT/manuale/guide/adapter
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Tutta la configurazione di runner e provider si trova in **Impostazioni → Server → Fornitori di modelli**. Le credenziali sono globali al server (condivise tra gli spazi di lavoro) e il rilevamento controlla sempre il `PATH` dell'**host del server**.
@@ -28,7 +28,7 @@ In **Provider e modelli**, clicca una riga del provider per collegarlo:
 
 Per limitare un provider a uno spazio di lavoro, disattiva il suo interruttore **consenti**.
 
-Assegna un adattatore e un modello per agente in **Impostazioni → Spazio di lavoro → Agenti**. Prezzi e finestre di contesto provengono da [models.dev](https://models.dev) (i modelli non elencati funzionano comunque, con prezzo sconosciuto). Gli agenti iniziali dei nuovi spazi di lavoro partono non impostati e ricadono sul default Anthropic integrato finché non vengono configurati.
+Scegli il modello su cui gira una conversazione dal compositore, e il modello predefinito dello spazio di lavoro in **Impostazioni → Spazio di lavoro → Modelli**; vedi [Scegliere un modello e lo sforzo](/it-IT/manuale/guide/scegli-modello-e-sforzo/). Prezzi e finestre di contesto provengono da [models.dev](https://models.dev) (i modelli non elencati funzionano comunque, con prezzo sconosciuto).
 
 ## Ruota tra più account
 
@@ -38,7 +38,7 @@ Aggiungi altri accessi con **Aggiungi account** (in **Account Claude Code**) o *
 - **Round robin:** avanza a ogni dispatch.
 - **Uno alla volta:** esaurisci un account prima di passare al successivo.
 
-Gli account esauriti mostrano **fuori quota fino a** il reset e vengono saltati automaticamente. Puoi sovrascrivere la rotazione per agente nella sua scheda **Account** (**Torna agli account dello spazio di lavoro** ripristina l'ereditarietà).
+Gli account esauriti mostrano **fuori quota fino al** reset e vengono saltati automaticamente.
 
 ### Account Claude Code e compattazione
 
@@ -48,24 +48,24 @@ Control Center crea directory di configurazione isolate per ogni account di Clau
 Gli **Argomenti aggiuntivi** e le **Variabili d'ambiente** di ogni adattatore restano sul tuo dispositivo e non vengono inviati alle esecuzioni sul server. Inserisci invece le credenziali in **Fornitori di modelli**.
 :::
 
-### Sintetizzatore di contenuti
+### Attività brevi
 
-L'agente **Sintetizzatore di contenuti** predefinito scrive i titoli delle conversazioni, le risposte `/btw`, i documenti `/handoff` e le interviste `/goal`. Assegnagli un modello piccolo e veloce, modifica la sua persona per regolare tono e lunghezza, oppure eliminalo per disattivare queste funzioni.
+I titoli delle conversazioni, le risposte di `/btw` e `/handoff` e l'intervista di `/goal` girano sul **Modello per le attività brevi** dello spazio di lavoro (**Impostazioni → Spazio di lavoro → Modelli**). Scegli un modello piccolo e veloce; **Automatico** ne sceglie uno dal fornitore del modello predefinito.
 
 ## Regola il contesto degli strumenti e la cache dei prompt
 
 Per i dettagli sul motivo per cui gli agenti caricano solo un sottoinsieme di strumenti per richiesta, vedi [Contesto degli strumenti e modalità codice](/it-IT/manuale/concetti/modalita-codice/).
 
 - **Ispeziona il prompt:** fai clic sull'indicatore di utilizzo del contesto nell'intestazione di una conversazione → **Vedi altro** (oppure esegui `/context`). Controlla **Definizioni degli strumenti** / **MCP e strumenti dinamici** (set diretto) e **Strumenti caricati su richiesta** (indice differito; vuoto quando `--tool-deferral=off`).
-- **Correggi le scelte errate degli strumenti:** apri il log di esecuzione (**Agenti → Log → Visualizza**) e cerca `[harness] loaded N deferred tool(s)`:
+- **Correggi le scelte sbagliate degli strumenti:** apri l'esecuzione dalla [pagina Esecuzioni](/it-IT/manuale/guide/gestisci-costi/#trovare-unesecuzione), poi il suo **Log grezzo**, e cerca `[harness] loaded N deferred tool(s)`:
   - *Nessuna voce registrata e l'agente ha detto che lo strumento mancava:* problema del prompt — digli di cercarlo.
   - *Ricerca registrata, nessuno strumento caricato:* recupero mancato — aggiungi alla descrizione dello strumento MCP parole chiave sinonime più ricche.
   - *Strumento sbagliato scelto:* le descrizioni sembrano troppo simili — uniscile oppure differenziale chiaramente.
-- **Mantieni alti i tassi di riuso della cache:** controlla **Osservabilità → Approfondimenti → Tasso di cache**. Evita di cambiare modello o lo sforzo di ragionamento a metà conversazione, compatta in profondità piuttosto che di frequente, e tieni i timestamp fuori dalle istruzioni statiche.
+- **Mantieni alti i tassi di riuso della cache:** controlla **Osservabilità → Panoramica → Tasso di cache**. Evita di cambiare modello o sforzo a ogni turno, compatta in profondità piuttosto che di frequente, e tieni i timestamp fuori dalle istruzioni statiche.
 
 ## Guide correlate
 
-- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
+- [Scegliere un modello e lo sforzo](/it-IT/manuale/guide/scegli-modello-e-sforzo/)
 - [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 - [Collega client e server MCP](/it-IT/manuale/guide/server-mcp/)
 

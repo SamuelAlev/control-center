@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/src/blobs/blob_store.dart';
@@ -675,7 +676,9 @@ class MediaRenderService implements MediaRenderPort {
       request.workspaceId,
       bytes,
       mediaType: mediaType,
-      creatorId: request.agentId,
+      creatorId: AgentPrincipal(
+        conversationId: request.conversationId,
+      ).id,
     );
     operation.checkActive();
     if (blob == null) {

@@ -18,7 +18,6 @@ import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/enriched_pull_request.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_harness/slash_command.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/meetings/providers/meeting_providers.dart';
@@ -26,14 +25,13 @@ import 'package:control_center/features/messaging/presentation/widgets/composer/
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/repo_file_search_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
-import 'package:control_center/features/settings/presentation/widgets/skills_settings.dart'
+import 'package:control_center/features/settings/providers/skill_list_providers.dart'
     show SkillInfo, skillListProvider;
 import 'package:control_center/features/settings/providers/skill_security_providers.dart'
     show RepoSkillDto, repoSkillListProvider;
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_source.dart';
-import 'package:control_center/shared/widgets/composer/mention/sources/agent_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/document_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/file_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/meeting_mention_source.dart';
@@ -71,9 +69,10 @@ String entityMentionToken(String? preferred, String fallbackText, String id) {
 
 /// Assembles the full mention-source list for a messaging composer (space
 /// input bar and thread reply bar share this so they never drift). `@` sources
-/// (agents/spaces/files/scratchpad) plus `#` entity sources (tickets/PRs/
-/// meetings), all fed workspace-scoped data resolved here so the shared
-/// composer never depends on feature providers.
+/// (people, spaces, files,
+/// scratchpad) plus `#` entity sources (tickets/PRs/meetings), all fed
+/// workspace-scoped data resolved here so the shared composer never depends
+/// on feature providers.
 ///
 /// PR autocomplete watches the workspace's PR list (`prsByRepoProvider`, which
 /// is keepAlive, batched and shared with the PR list screen); tickets and
@@ -83,10 +82,8 @@ List<MentionSource> buildMessagingMentionSources(
   String? workspaceId, {
   String? spaceId,
   required Map<String, String> commandHints,
+  required Set<String> omitCommands,
 }) {
-  final agents = workspaceId != null
-      ? ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const []
-      : ref.watch(agentsProvider).value ?? const [];
   // Human `@mention` roster (PRD 16 §15): the workspace's members joined
   // against the live user directory for handle + display name.
   final Map<String, UserDto> usersById =
@@ -156,7 +153,6 @@ List<MentionSource> buildMessagingMentionSources(
             const <RepoSkillDto>[];
 
   return <MentionSource>[
-    AgentMentionSource(agents),
     if (memberMentionItems.isNotEmpty) UserMentionSource(memberMentionItems),
     SpaceMentionSource([
       for (final c in spaces) SpaceMentionItem(id: c.id, name: c.name),
@@ -202,14 +198,15 @@ List<MentionSource> buildMessagingMentionSources(
       ]),
     SlashCommandSource([
       for (final c in kMessagingSlashCommands)
-        commandHints[c.name] == null
-            ? c
-            : SlashCommand(
-                name: c.name,
-                description: commandHints[c.name]!,
-                icon: c.icon,
-                badge: c.badge,
-              ),
+        if (!omitCommands.contains(c.name))
+          commandHints[c.name] == null
+              ? c
+              : SlashCommand(
+                  name: c.name,
+                  description: commandHints[c.name]!,
+                  icon: c.icon,
+                  badge: c.badge,
+                ),
       // Skills carry their own `skill:` namespace so they never collide with
       // the builtins above — a skill named `plan` or `compact` was otherwise
       // shadowed for good, and every skill added narrowed the names a future

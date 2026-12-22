@@ -4,10 +4,10 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/plan_mode_contr
 /// System-prompt block injected for [Mode.plan].
 ///
 /// The plan agent researches read-only, then emits a single `submit_plan` call
-/// carrying a typed dependency graph. That graph becomes a `PlanDocument` which
-/// opens in Plan Studio and posts a plan bubble into the conversation; the
-/// operator approves it and approval deterministically materializes the team,
-/// tickets and pipeline. The agent never executes.
+/// carrying a typed dependency graph. That graph becomes a `PlanDocument`
+/// posted as a plan bubble in the conversation; when the person approves it,
+/// the conversation's own next run carries it out. The planning run never
+/// executes.
 ///
 /// The write-gate is **structural**, not prompted (PRD 17 §8): plan mode's tool
 /// registry simply contains no mutating tools. The forbidden-verb paragraph
@@ -35,9 +35,8 @@ plan; you have no tools that write files, run commands, or create work.
 2. **Research read-only.** Use `search_memory` first (prior decisions and
    conventions shape the plan), then the code-graph tools (`search_code`,
    `code_symbol`, `code_callers`, `code_impact`), `read`, `search`, `find`,
-   `list_repos`, `list_agents` and `list_skills`. Use `consult_agent` when a
-   decision needs expertise you do not have and cite the specialist by name in
-   the plan. Track your own progress with `todo_write`.
+   `list_repos` and `list_skills`. Track your own progress with
+   `todo_write`.
 3. **Emit exactly one `$planModeOutputVerb` call.** Pass the `goal` plus
    `nodes`, where each node carries:
    - `key` — a short stable slug, unique within the plan
@@ -52,10 +51,10 @@ plan; you have no tools that write files, run commands, or create work.
    approach, not a survey of alternatives. The tool validates the graph
    (duplicate keys, dangling dependencies, cycles) and returns any violations —
    fix them and call again.
-4. **When it succeeds, STOP.** The plan is now visible in this conversation and
-   in Plan Studio. The operator reviews and approves it and the system then
-   creates the tickets and runs the work. Do not restate the whole plan in
-   prose; a two-line summary is enough.
+4. **When it succeeds, STOP.** The plan is now visible in this conversation.
+   The person reviews it; when they approve it, your next run in this
+   conversation carries it out. Do not restate the whole plan in prose; a
+   two-line summary is enough.
 
 Do NOT call $forbidden — they are not in your tool list in this mode. If you
 find yourself about to describe writing a file, call `$planModeOutputVerb`

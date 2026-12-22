@@ -5,6 +5,8 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -12,11 +14,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_harness/context.dart'
     show serializeHarnessHistory, splitPinnedEvidence;
 import 'package:cc_harness/loop.dart'
-    show
-        SteeringChannel,
-        SteeringMessage,
-        SteeringQueue,
-        laneMessageOrigin;
+    show SteeringChannel, SteeringMessage, SteeringQueue, laneMessageOrigin;
 import 'package:cc_harness/messages.dart'
     show HarnessMessage, HarnessMessageOrigin;
 import 'package:cc_persistence/cc_persistence.dart';
@@ -131,14 +129,14 @@ class _FakeAgentRunLogRepository implements AgentRunLogRepository {
 
 AgentRunLog _run(
   String id, {
-  required String agentId,
+  RunRole runRole = RunRole.agent,
   RunStatus status = RunStatus.running,
   AgentRunRole role = AgentRunRole.main,
   String? spaceId,
   String? conversationId,
 }) => AgentRunLog(
   id: id,
-  agentId: agentId,
+  runRole: runRole,
   status: status,
   role: role,
   spaceId: spaceId,
@@ -240,8 +238,8 @@ void main() {
         'take-over and posts a system message', () async {
       pausable.add('run-pausable');
       runLogs.activeByConversationSeeds['ws1:ch1'] = [
-        _run('run-pausable', agentId: 'a1'),
-        _run('run-stubborn', agentId: 'a2'),
+        _run('run-pausable'),
+        _run('run-stubborn', role: AgentRunRole.sub),
       ];
 
       final marker = await service.begin(
@@ -291,9 +289,7 @@ void main() {
     test('handBack posts the diff summary, steers + resumes paused runs and '
         'clears the marker', () async {
       pausable.add('run-pausable');
-      runLogs.activeByConversationSeeds['ws1:ch1'] = [
-        _run('run-pausable', agentId: 'a1'),
-      ];
+      runLogs.activeByConversationSeeds['ws1:ch1'] = [_run('run-pausable')];
       await service.begin(
         workspaceId: 'ws1',
         spaceId: 'ch1',
@@ -326,9 +322,7 @@ void main() {
     test('the hand-back steers the diff as the server and only the note as '
         'the person, so a compaction pins only the note', () async {
       pausable.add('run-pausable');
-      runLogs.activeByConversationSeeds['ws1:ch1'] = [
-        _run('run-pausable', agentId: 'a1'),
-      ];
+      runLogs.activeByConversationSeeds['ws1:ch1'] = [_run('run-pausable')];
       await service.begin(
         workspaceId: 'ws1',
         spaceId: 'ch1',
@@ -345,8 +339,11 @@ void main() {
       expect(steered.map((s) => s.source), ['takeover', null]);
       expect(steered.first.message, contains('1 file(s) changed'));
       expect(steered.first.message, isNot(contains('public API')));
-      expect(steered.last.message, 'Note from Ada: Keep the public API '
-          'unchanged.');
+      expect(
+        steered.last.message,
+        'Note from Ada: Keep the public API '
+        'unchanged.',
+      );
 
       final lane = SteeringQueue();
       for (final s in steered) {
@@ -422,9 +419,7 @@ void main() {
 
     test('a failing hand-back step never leaves the marker behind', () async {
       pausable.add('run-pausable');
-      runLogs.activeByConversationSeeds['ws1:ch1'] = [
-        _run('run-pausable', agentId: 'a1'),
-      ];
+      runLogs.activeByConversationSeeds['ws1:ch1'] = [_run('run-pausable')];
       await service.begin(
         workspaceId: 'ws1',
         spaceId: 'ch1',
@@ -498,10 +493,10 @@ void main() {
         <
           ({
             String spaceId,
-            String? conversationId,
-            String agentId,
+            String conversationId,
             String workspaceId,
             String prompt,
+            String sourceRunId,
           })
         >[];
     var clock = DateTime(2026, 1, 1);
@@ -538,19 +533,17 @@ void main() {
         dispatchChecker:
             ({
               required String spaceId,
-              required String? conversationId,
-              required String agentId,
+              required String conversationId,
               required String prompt,
               required String workspaceId,
-              required String sourceAgentId,
               required String sourceRunId,
             }) async {
               dispatches.add((
                 spaceId: spaceId,
                 conversationId: conversationId,
-                agentId: agentId,
                 workspaceId: workspaceId,
                 prompt: prompt,
+                sourceRunId: sourceRunId,
               ));
             },
         isGoalRun:
@@ -568,28 +561,28 @@ void main() {
       await db.close();
     });
 
-    /// A finished run of [agentId] in the space `ch1`, in a conversation
+    /// A finished run of [runRole] in the space `ch1`, in a conversation
     /// whose id is not the space's, and the event its settlement publishes.
     AgentRunSettled finished(
       String runId, {
-      required String agentId,
+      RunRole runRole = RunRole.agent,
       AgentRunRole role = AgentRunRole.main,
       String? spaceId = 'ch1',
       RunEndReason reason = RunEndReason.completed,
     }) {
       runLogs.byId[runId] = _run(
         runId,
-        agentId: agentId,
+        runRole: runRole,
         status: RunStatus.completed,
         role: role,
         spaceId: spaceId,
         conversationId: 'conv-7',
       );
       return AgentRunSettled(
-        agentId: agentId,
         workspaceId: 'ws1',
         spaceId: spaceId,
         conversationId: 'conv-7',
+        role: runRole,
         runId: runId,
         status: reason == RunEndReason.completed
             ? RunStatus.completed
@@ -604,28 +597,20 @@ void main() {
       );
     }
 
-    Future<void> setChecker() async {
-      // The checker is an agent of the workspace; the setting goes with it.
-      await dbs
-          .of('ws1')
-          .customStatement(
-            'INSERT OR IGNORE INTO agents '
-            '(id, name, title, agent_md_path, workspace_id, skills) '
-            "VALUES ('checker-agent', 'Checker', 'Agent', '', 'ws1', '')",
-          );
-      await DaoSpaceCheckerRepository(
-        dbs,
-      ).setChecker('ws1', 'ch1', 'checker-agent');
-    }
+    Future<void> setChecker() => DaoSpaceCheckerRepository(dbs).setChecker(
+      'ws1',
+      'ch1',
+      RunSettings(adapterId: 'cc-harness', modelId: 'openai/gpt-x'),
+    );
 
-    test("a configured checker reviews another agent's completed main run, "
+    test("a configured checker reviews the orchestrator's completed run, "
         "in the run's space and conversation", () async {
       await setChecker();
 
-      eventBus.publish(finished('run-1', agentId: 'worker-agent'));
+      eventBus.publish(finished('run-1'));
 
       await _pumpUntil(() => dispatches.isNotEmpty);
-      expect(dispatches.single.agentId, 'checker-agent');
+      expect(dispatches.single.sourceRunId, 'run-1');
       // The space is the run's, not the event's conversation id.
       expect(dispatches.single.spaceId, 'ch1');
       expect(dispatches.single.conversationId, 'conv-7');
@@ -635,9 +620,7 @@ void main() {
     test('a run outside any space is not reviewed', () async {
       await setChecker();
 
-      eventBus.publish(
-        finished('run-1', agentId: 'worker-agent', spaceId: null),
-      );
+      eventBus.publish(finished('run-1', spaceId: null));
 
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
@@ -646,19 +629,17 @@ void main() {
     test("the checker's own completion never re-triggers", () async {
       await setChecker();
 
-      eventBus.publish(finished('run-1', agentId: 'checker-agent'));
+      eventBus.publish(finished('run-1', runRole: RunRole.checker));
 
       // Give the async handler a chance to run, then assert nothing fired.
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
     });
 
-    test('a sub-agent run never triggers a review (main runs only)', () async {
+    test('a child conversation run never triggers a review', () async {
       await setChecker();
 
-      eventBus.publish(
-        finished('run-sub', agentId: 'worker-agent', role: AgentRunRole.sub),
-      );
+      eventBus.publish(finished('run-sub', role: AgentRunRole.sub));
 
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
@@ -667,18 +648,18 @@ void main() {
     test('the cooldown suppresses a burst', () async {
       await setChecker();
 
-      eventBus.publish(finished('run-1', agentId: 'worker-1'));
+      eventBus.publish(finished('run-1'));
       await _pumpUntil(() => dispatches.length == 1);
 
       // A second completion moments later, within the cooldown, is absorbed.
       clock = clock.add(const Duration(seconds: 5));
-      eventBus.publish(finished('run-2', agentId: 'worker-2'));
+      eventBus.publish(finished('run-2'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, hasLength(1));
 
       // Past the cooldown window, the next completion dispatches again.
       clock = clock.add(const Duration(minutes: 3));
-      eventBus.publish(finished('run-3', agentId: 'worker-3'));
+      eventBus.publish(finished('run-3'));
       await _pumpUntil(() => dispatches.length == 2);
     });
 
@@ -690,34 +671,22 @@ void main() {
         ..add('run-goal-review');
 
       eventBus
-        ..publish(finished('run-goal', agentId: 'worker-agent'))
-        ..publish(finished('run-goal-review', agentId: 'reviewer-agent'));
+        ..publish(finished('run-goal'))
+        ..publish(finished('run-goal-review'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
 
-      eventBus.publish(finished('run-plain', agentId: 'worker-agent'));
+      eventBus.publish(finished('run-plain'));
       await _pumpUntil(() => dispatches.isNotEmpty);
-      expect(dispatches.single.agentId, 'checker-agent');
+      expect(dispatches.single.sourceRunId, 'run-plain');
     });
 
     test('a stopped run is not reviewed', () async {
       await setChecker();
 
       eventBus
-        ..publish(
-          finished(
-            'run-stopped',
-            agentId: 'worker-agent',
-            reason: RunEndReason.stoppedByUser,
-          ),
-        )
-        ..publish(
-          finished(
-            'run-shutdown',
-            agentId: 'worker-agent',
-            reason: RunEndReason.serverStopped,
-          ),
-        );
+        ..publish(finished('run-stopped', reason: RunEndReason.stoppedByUser))
+        ..publish(finished('run-shutdown', reason: RunEndReason.serverStopped));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
     });
@@ -725,14 +694,12 @@ void main() {
     test('a run that failed is still reviewed', () async {
       await setChecker();
 
-      eventBus.publish(
-        finished('run-err', agentId: 'worker-agent', reason: RunEndReason.error),
-      );
+      eventBus.publish(finished('run-err', reason: RunEndReason.error));
       await _pumpUntil(() => dispatches.isNotEmpty);
     });
 
     test('no checker configured means nothing dispatches', () async {
-      eventBus.publish(finished('run-1', agentId: 'worker-1'));
+      eventBus.publish(finished('run-1'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(dispatches, isEmpty);
     });

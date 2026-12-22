@@ -17,7 +17,7 @@ class RemoteContextRepository {
 
   final RemoteRpcClient _client;
 
-  /// The persistent context breakdown for ([conversationId], [agentId])
+  /// The persistent context breakdown for the agent of [conversationId]
   /// inside [spaceId] and [workspaceId].
   ///
   /// [includeContent] asks the server to carry every part's verbatim text (the
@@ -26,14 +26,12 @@ class RemoteContextRepository {
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     bool includeContent = false,
   }) async {
     final data = await _client.call('context.inspect', {
       'workspace_id': workspaceId,
       'space_id': spaceId,
       'conversation_id': conversationId,
-      'agent_id': agentId,
       'include_content': includeContent,
     });
     return ContextInspection.fromJson(

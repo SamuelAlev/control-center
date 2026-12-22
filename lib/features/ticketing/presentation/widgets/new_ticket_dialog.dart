@@ -1,16 +1,15 @@
 import 'dart:math' as math;
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_priority.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/project_visuals.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticket_assignee_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_property_pickers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_assignee_providers.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -62,10 +61,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
   final _descriptionFocus = FocusNode();
   TicketPriority _priority = TicketPriority.none;
   TicketStatus _status = TicketStatus.open;
-  String? _assignedAgentId;
-
-  /// Whether [_assignedAgentId] names the signed-in user (vs an agent).
-  bool _assigneeIsUser = false;
+  String? _assignedUserId;
   String? _projectId;
   bool _createMore = false;
   bool _submitting = false;
@@ -83,17 +79,6 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
     _titleFocus.dispose();
     _descriptionFocus.dispose();
     super.dispose();
-  }
-
-  String? _assigneeName(Map<String, String> agentNames) {
-    final id = _assignedAgentId;
-    if (id == null) {
-      return null;
-    }
-    if (_assigneeIsUser) {
-      return 'You';
-    }
-    return agentNames[id] ?? id;
   }
 
   Future<void> _submit() async {
@@ -114,10 +99,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
             provider: ref.read(activeTicketProviderProvider),
             priority: _priority,
             status: _status,
-            assignedAgentId: _assignedAgentId,
-            assigneeType: _assigneeIsUser
-                ? PrincipalType.user
-                : PrincipalType.agent,
+            assignedUserId: _assignedUserId,
             projectId: _projectId,
           );
       if (!mounted) {
@@ -151,11 +133,6 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final workspaceId = widget.workspaceId;
-    final agents =
-        ref.watch(workspaceAgentsProvider(workspaceId)).asData?.value ??
-        const <Agent>[];
-    final agentNames = {for (final a in agents) a.id: a.name};
 
     // The fixed 540pt width clipped the dialog (and anything anchored to its
     // right side) on windows narrower than 540 — clamp to the viewport.
@@ -255,7 +232,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
                       children: [
                         _statusChip(l10n),
                         _priorityChip(l10n),
-                        _assigneeChip(l10n, agents, agentNames),
+                        _assigneeChip(l10n),
                         _projectChip(l10n, widget.workspaceId),
                       ],
                     ),
@@ -455,13 +432,14 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
     );
   }
 
-  Widget _assigneeChip(
-    AppLocalizations l10n,
-    List<Agent> agents,
-    Map<String, String> agentNames,
-  ) {
+  Widget _assigneeChip(AppLocalizations l10n) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final name = _assigneeName(agentNames);
+    final me = ref.watch(currentUserIdProvider);
+    final people = ref.watch(ticketAssigneesProvider(widget.workspaceId));
+    final picked = people.where((p) => p.userId == _assignedUserId).firstOrNull;
+    final name = picked == null
+        ? null
+        : ticketAssigneeOptionLabel(l10n, picked, me: me);
     return TicketPropertyPicker(
       trigger: (context, toggle) => TicketTriggerChip(
         bordered: true,
@@ -482,88 +460,14 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
           ],
         ),
       ),
-      menu: (context, toggle) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CcTile(
-              selected: _assignedAgentId == null,
-              leading: const TicketAssigneeAvatar(name: null, size: 20),
-              title: l10n.unassigned,
-              onTap: () {
-                setState(() {
-                  _assignedAgentId = null;
-                  _assigneeIsUser = false;
-                });
-                toggle();
-              },
-            ),
-            const CcDivider(),
-            _MenuSectionLabel(label: l10n.sectionMembers),
-            CcTile(
-              selected: _assigneeIsUser,
-              leading: const TicketAssigneeAvatar(name: 'You', size: 20),
-              title: 'You',
-              onTap: () {
-                final me = ref.read(currentUserIdProvider);
-                if (me != null) {
-                  setState(() {
-                    _assignedAgentId = me;
-                    _assigneeIsUser = true;
-                  });
-                }
-                toggle();
-              },
-            ),
-            if (agents.isNotEmpty) ...[
-              const CcDivider(),
-              _MenuSectionLabel(label: l10n.sectionAgents),
-              for (final a in agents)
-                CcTile(
-                  selected: !_assigneeIsUser && _assignedAgentId == a.id,
-                  leading: TicketAssigneeAvatar(name: a.name, size: 20),
-                  title: a.name,
-                  trailing: !_assigneeIsUser && _assignedAgentId == a.id
-                      ? const Icon(AppIcons.check, size: 16)
-                      : null,
-                  onTap: () {
-                    setState(() {
-                      _assignedAgentId = a.id;
-                      _assigneeIsUser = false;
-                    });
-                    toggle();
-                  },
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A small caption-cased header that titles a section of menu rows, used to
-/// label a group of tiles within a menu.
-class _MenuSectionLabel extends StatelessWidget {
-  const _MenuSectionLabel({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.3,
-          color: t.textTertiary,
-        ),
+      menu: (context, toggle) => TicketAssigneeMenu(
+        workspaceId: widget.workspaceId,
+        selectedUserId: _assignedUserId,
+        avatarSize: 20,
+        onPick: (userId) {
+          setState(() => _assignedUserId = userId);
+          toggle();
+        },
       ),
     );
   }

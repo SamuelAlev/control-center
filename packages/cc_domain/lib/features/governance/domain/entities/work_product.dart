@@ -10,7 +10,6 @@ class WorkProduct {
     required this.title,
     this.artifactType = WorkProductType.document,
     this.ticketId,
-    this.agentId,
     this.currentRevisionId,
     required this.createdAt,
     required this.updatedAt,
@@ -35,9 +34,6 @@ class WorkProduct {
   /// Ticket this artifact is a deliverable of, if any.
   final String? ticketId;
 
-  /// Authoring / owning agent, if any.
-  final String? agentId;
-
   /// Head revision id, or null before the first revision.
   final String? currentRevisionId;
 
@@ -58,8 +54,6 @@ class WorkProduct {
     WorkProductType? artifactType,
     String? ticketId,
     bool removeTicketId = false,
-    String? agentId,
-    bool removeAgentId = false,
     String? currentRevisionId,
     bool removeCurrentRevisionId = false,
     DateTime? createdAt,
@@ -71,7 +65,6 @@ class WorkProduct {
       title: title ?? this.title,
       artifactType: artifactType ?? this.artifactType,
       ticketId: removeTicketId ? null : (ticketId ?? this.ticketId),
-      agentId: removeAgentId ? null : (agentId ?? this.agentId),
       currentRevisionId: removeCurrentRevisionId
           ? null
           : (currentRevisionId ?? this.currentRevisionId),
@@ -90,7 +83,6 @@ class WorkProduct {
           title == other.title &&
           artifactType == other.artifactType &&
           ticketId == other.ticketId &&
-          agentId == other.agentId &&
           currentRevisionId == other.currentRevisionId &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
@@ -102,7 +94,6 @@ class WorkProduct {
     title,
     artifactType,
     ticketId,
-    agentId,
     currentRevisionId,
     createdAt,
     updatedAt,
@@ -143,7 +134,8 @@ class WorkProductRevision {
   /// The revision this one was edited from (optimistic-concurrency base).
   final String? baseRevisionId;
 
-  /// Actor type that authored the revision.
+  /// Actor type that authored the revision: `agent` for a run (then
+  /// [authorId] is the run id), `user` for a person, `system`.
   final String authorType;
 
   /// Identifier of the authoring actor, if known.

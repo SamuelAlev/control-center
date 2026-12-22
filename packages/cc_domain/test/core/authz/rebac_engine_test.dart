@@ -443,10 +443,7 @@ class _FakeMembership implements RebacMembershipLookup {
     'u-admin': WorkspaceRole.admin,
     'u1': WorkspaceRole.member,
     'u2': WorkspaceRole.member,
-  };
-  final Map<String, String> agents = {
-    'a1': 'coder',
-    'a2': 'reviewer',
+    'u3': WorkspaceRole.member,
   };
 
   @override
@@ -457,16 +454,8 @@ class _FakeMembership implements RebacMembershipLookup {
     if (workspaceId != 'ws1') {
       return null;
     }
-    return switch (principal.type) {
-      'user' => users[principal.id],
-      'agent' => agents.containsKey(principal.id) ? WorkspaceRole.member : null,
-      _ => null,
-    };
+    return principal.type == 'user' ? users[principal.id] : null;
   }
-
-  @override
-  Future<String?> agentRole(String workspaceId, String agentId) async =>
-      workspaceId == 'ws1' ? agents[agentId] : null;
 }
 
 void main() {
@@ -504,8 +493,6 @@ void main() {
       rebac: rebac,
       events: events,
     );
-    await write(RebacObject.team('t1'), 'member', RebacSubject.agent('a1'));
-    await write(RebacObject.team('t1'), 'leader', RebacSubject.user('u1'));
   });
 
   tearDown(() => events.dispose());
@@ -542,20 +529,11 @@ void main() {
         ),
         throwsA(isA<NotFoundException>()),
       );
-      await expectLater(
-        service.getDetail(
-          workspaceId: 'ws1',
-          actor: RebacSubject.agent('a1'),
-          documentId: doc.id,
-        ),
-        throwsA(isA<NotFoundException>()),
-      );
-
       await Future<void>.delayed(Duration.zero);
       expect(emitted.map((e) => e.documentId), contains(doc.id));
     });
 
-    test('sharing with user, agent, team#member, team#leader, and workspace#member works', () async {
+    test('sharing with a user and with workspace#member works', () async {
       final doc = await service.create(
         workspaceId: 'ws1',
         actor: RebacSubject.user('u2'),
@@ -564,26 +542,22 @@ void main() {
         content: '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"spec"}],"edges":[]}',
       );
 
-      // Grant team:t1#member editor access (a1 is member, u1 is leader, a2 is neither).
+      // Grant u1 editor access; u3 has no grant.
       await service.grant(
         workspaceId: 'ws1',
         actor: RebacSubject.user('u2'),
         documentId: doc.id,
         relation: DocumentRelation.editor,
-        subject: RebacSubject.teamMembers('t1'),
+        subject: RebacSubject.user('u1'),
       );
 
-      final a1Caps = await rebac.capabilities('ws1', RebacSubject.agent('a1'), doc.id);
-      expect(a1Caps.canView, isTrue);
-      expect(a1Caps.canEdit, isTrue);
-      expect(a1Caps.canShare, isFalse);
-
-      // Human team leader u1 also matches team:t1#member!
       final u1Caps = await rebac.capabilities('ws1', RebacSubject.user('u1'), doc.id);
+      expect(u1Caps.canView, isTrue);
       expect(u1Caps.canEdit, isTrue);
+      expect(u1Caps.canShare, isFalse);
 
-      final a2Caps = await rebac.capabilities('ws1', RebacSubject.agent('a2'), doc.id);
-      expect(a2Caps.canView, isFalse);
+      final u3Caps = await rebac.capabilities('ws1', RebacSubject.user('u3'), doc.id);
+      expect(u3Caps.canView, isFalse);
 
       // Viewer gets view, but update throws DocumentPermissionDeniedException.
       await service.grant(
@@ -591,12 +565,12 @@ void main() {
         actor: RebacSubject.user('u2'),
         documentId: doc.id,
         relation: DocumentRelation.viewer,
-        subject: RebacSubject.agent('a2'),
+        subject: RebacSubject.user('u3'),
       );
       await expectLater(
         service.update(
           workspaceId: 'ws1',
-          actor: RebacSubject.agent('a2'),
+          actor: RebacSubject.user('u3'),
           documentId: doc.id,
           title: 'Hijack',
         ),
@@ -614,7 +588,7 @@ void main() {
       expect(
         await rebac.checkDocument(
           'ws1',
-          RebacSubject.agent('a2'),
+          RebacSubject.user('u-admin'),
           doc.id,
           DocumentPermission.view,
         ),
@@ -698,11 +672,11 @@ void main() {
       );
     });
 
-    test('optimistic concurrency conflict and agent co-ownership', () async {
+    test('optimistic concurrency conflict and co-ownership', () async {
       final doc = await service.create(
         workspaceId: 'ws1',
-        actor: RebacSubject.agent('a1'),
-        title: 'Agent Draft',
+        actor: RebacSubject.user('u2'),
+        title: 'Draft',
         coOwnerUserId: 'u1',
       );
       final u1Caps = await rebac.capabilities('ws1', RebacSubject.user('u1'), doc.id);
@@ -711,11 +685,11 @@ void main() {
       final rev1 = doc.currentRevisionId!;
       final updated = await service.update(
         workspaceId: 'ws1',
-        actor: RebacSubject.agent('a1'),
+        actor: RebacSubject.user('u2'),
         documentId: doc.id,
         content: 'v2',
         baseRevisionId: rev1,
-        summary: 'Agent update',
+        summary: 'Second draft',
       );
       expect(updated.currentRevisionId, isNot(rev1));
 
@@ -755,7 +729,7 @@ void main() {
         isFalse,
       );
       expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.space('s-priv'), 'view'),
+        await rebac.check('ws1', RebacSubject.user('u3'), RebacObject.space('s-priv'), 'view'),
         isFalse,
       );
       // Workspace admin can delete/share even without direct view.
@@ -803,7 +777,7 @@ void main() {
 
     test('repo grants + workspace#admin implicit write', () async {
       await write(RebacObject.repo('r1'), 'read', RebacSubject.user('u2'));
-      await write(RebacObject.repo('r1'), 'write', RebacSubject.teamMembers('t1'));
+      await write(RebacObject.repo('r1'), 'write', RebacSubject.user('u1'));
 
       expect(
         await rebac.check('ws1', RebacSubject.user('u2'), RebacObject.repo('r1'), 'read'),
@@ -814,16 +788,11 @@ void main() {
         isFalse,
       );
       expect(
-        await rebac.check('ws1', RebacSubject.agent('a2'), RebacObject.repo('r1'), 'read'),
+        await rebac.check('ws1', RebacSubject.user('u3'), RebacObject.repo('r1'), 'read'),
         isFalse,
       );
-      // u1 is team leader -> team:t1#member -> write, and a1 is team member -> write.
       expect(
         await rebac.check('ws1', RebacSubject.user('u1'), RebacObject.repo('r1'), 'write'),
-        isTrue,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.repo('r1'), 'write'),
         isTrue,
       );
       // Admin always has write.
@@ -833,66 +802,17 @@ void main() {
       );
     });
 
-    test('memory_domain supports agent_role#member and denied exclusions', () async {
-      await write(
-        RebacObject.memoryDomain('architecture'),
-        'writer',
-        RebacSubject.agentRoleMembers('coder'),
-      );
-      await write(
-        RebacObject.memoryDomain('architecture'),
-        'reader',
-        RebacSubject.agentRoleMembers('reviewer'),
-      );
-      // Explicit deny on agent:a1 overrides role grant!
-      await write(
-        RebacObject.memoryDomain('architecture'),
-        'denied',
-        RebacSubject.agent('a1'),
-      );
-
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.memoryDomain('architecture'), 'read'),
-        isFalse,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.memoryDomain('architecture'), 'write'),
-        isFalse,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a2'), RebacObject.memoryDomain('architecture'), 'read'),
-        isTrue,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a2'), RebacObject.memoryDomain('architecture'), 'write'),
-        isFalse,
-      );
-    });
-
-    test('agent, mcp_server, meeting, calendar_account, ticket namespaces', () async {
-      await write(RebacObject.agent('a1'), 'owner', RebacSubject.user('u1'));
-      await write(RebacObject.mcpServer('mcp1'), 'caller', RebacSubject.agent('a1'));
+    test('mcp_server, meeting, calendar_account, ticket namespaces', () async {
+      await write(RebacObject.mcpServer('mcp1'), 'caller', RebacSubject.user('u3'));
       await write(RebacObject.meeting('m1'), 'viewer', RebacSubject.user('u2'));
       await write(RebacObject.calendarAccount('cal1'), 'owner', RebacSubject.user('u1'));
 
       expect(
-        await rebac.check('ws1', RebacSubject.user('u1'), RebacObject.agent('a1'), 'run'),
+        await rebac.check('ws1', RebacSubject.user('u3'), RebacObject.mcpServer('mcp1'), 'call'),
         isTrue,
       );
       expect(
-        await rebac.check('ws1', RebacSubject.user('u2'), RebacObject.agent('a1'), 'view'),
-        isFalse,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.user('u-admin'), RebacObject.agent('a1'), 'manage'),
-        isTrue,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.mcpServer('mcp1'), 'call'),
-        isTrue,
-      );
-      expect(
-        await rebac.check('ws1', RebacSubject.agent('a1'), RebacObject.mcpServer('mcp1'), 'manage'),
+        await rebac.check('ws1', RebacSubject.user('u3'), RebacObject.mcpServer('mcp1'), 'manage'),
         isFalse,
       );
       expect(
@@ -929,14 +849,14 @@ void main() {
       );
 
       // Co-owner non-member is ignored.
-      final agentDoc = await service.create(
+      final coOwnedDoc = await service.create(
         workspaceId: 'ws1',
-        actor: RebacSubject.agent('a1'),
+        actor: RebacSubject.user('u2'),
         title: 'Scoped CoOwner',
         coOwnerUserId: 'outsider',
       );
       expect(
-        await rebac.checkDocument('ws1', RebacSubject.user('outsider'), agentDoc.id, DocumentPermission.view),
+        await rebac.checkDocument('ws1', RebacSubject.user('outsider'), coOwnedDoc.id, DocumentPermission.view),
         isFalse,
       );
 
@@ -1385,7 +1305,7 @@ void main() {
       );
       for (final outsider in [
         RebacSubject.user('not-a-member'),
-        RebacSubject.agent('not-an-agent'),
+        RebacSubject(type: 'agent', id: 'conv-1/main'),
       ]) {
         await expectLater(
           service.grant(
@@ -1444,11 +1364,11 @@ void main() {
       );
     });
 
-    test('a document an agent made for a person is theirs, not shared', () async {
+    test('a document made with a person as co-owner is theirs, not shared', () async {
       final doc = await service.create(
         workspaceId: 'ws1',
-        actor: RebacSubject.agent('a1'),
-        title: 'Agent report',
+        actor: RebacSubject.user('u2'),
+        title: 'Report',
         coOwnerUserId: 'u1',
       );
       final mine = await service.listSummaries(

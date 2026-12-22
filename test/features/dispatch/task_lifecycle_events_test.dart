@@ -22,7 +22,6 @@ void main() {
       taskId: 'run-1',
       seq: 3,
       workspaceId: 'ws1',
-      agentId: 'a1',
       occurredAt: now,
     );
     final wire = running.toWire();
@@ -30,7 +29,7 @@ void main() {
     expect(wire['seq'], 3);
     expect(wire['phase'], 'running');
     expect(wire['workspace_id'], 'ws1');
-    expect(wire['agent_id'], 'a1');
+    expect(wire.containsKey('handle'), isFalse);
   });
 
   test('TaskWaitingLocalDirectory carries the locked path + holder', () {

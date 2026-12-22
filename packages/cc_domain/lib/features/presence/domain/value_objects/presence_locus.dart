@@ -34,11 +34,6 @@ sealed class PresenceLocus {
         );
       case 'tk':
         return TicketLocus(ticketId: text('id') ?? '');
-      case 'plan':
-        return PlanNodeLocus(
-          orchestrationId: text('o') ?? '',
-          nodeId: text('n') ?? '',
-        );
       default:
         return null;
     }
@@ -173,35 +168,4 @@ class TicketLocus extends PresenceLocus {
 
   @override
   int get hashCode => Object.hash('tk', ticketId);
-}
-
-/// Viewing / editing a plan node (an orchestration proposal step).
-class PlanNodeLocus extends PresenceLocus {
-  /// Creates a [PlanNodeLocus].
-  const PlanNodeLocus({required this.orchestrationId, required this.nodeId});
-
-  /// The orchestration id.
-  final String orchestrationId;
-
-  /// The plan node id.
-  final String nodeId;
-
-  @override
-  Map<String, dynamic> toWire() => {
-    't': 'plan',
-    'o': orchestrationId,
-    'n': nodeId,
-  };
-
-  @override
-  String get label => 'plan';
-
-  @override
-  bool operator ==(Object other) =>
-      other is PlanNodeLocus &&
-      other.orchestrationId == orchestrationId &&
-      other.nodeId == nodeId;
-
-  @override
-  int get hashCode => Object.hash('plan', orchestrationId, nodeId);
 }

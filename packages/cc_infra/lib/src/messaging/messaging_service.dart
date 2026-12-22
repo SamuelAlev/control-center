@@ -1,15 +1,18 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:cc_domain/cc_domain.dart' show WorkspaceMismatchException;
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/cc_domain.dart'
+    show
+        AppException,
+        ConversationArchivedException,
+        SpaceArchivedException,
+        WorkspaceMismatchException;
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
-import 'package:cc_domain/core/domain/services/agent_mention_parser.dart';
 import 'package:cc_domain/core/domain/services/user_mention_parser.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/file_reference.dart';
@@ -17,31 +20,43 @@ import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_message_label.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart'
+    show runRoleMetadataKey;
 import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/dispatch_reply_hints.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/dispatch/guided_goal_service.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
-import 'package:cc_infra/src/messaging/agent_responder_resolver.dart';
 import 'package:cc_infra/src/messaging/agent_stream_processor.dart';
 import 'package:cc_infra/src/messaging/agent_turn_retrier.dart';
-import 'package:cc_infra/src/messaging/agent_working_directory.dart';
+import 'package:cc_infra/src/messaging/child_conversation_runs.dart';
 import 'package:cc_infra/src/messaging/conversation_compaction_service.dart';
 import 'package:cc_infra/src/messaging/conversation_side_channel_service.dart';
 import 'package:cc_infra/src/messaging/conversation_title_service.dart';
+import 'package:cc_infra/src/messaging/dispatch_or_say.dart';
 import 'package:cc_infra/src/messaging/mention_principals.dart';
-import 'package:cc_infra/src/messaging/mention_wakes.dart';
 import 'package:cc_infra/src/messaging/person_goal_command.dart';
 import 'package:cc_infra/src/messaging/prompt_attachments.dart';
+import 'package:cc_infra/src/messaging/run_actor_resolver.dart';
 import 'package:cc_infra/src/messaging/steering_queue_service.dart';
+
+part 'messaging_archive_gate.dart';
+part 'messaging_plan_refinement.dart';
+part 'messaging_reply_hints.dart';
+part 'messaging_retry.dart';
+part 'messaging_stream_reuse.dart';
 
 /// Resolves `@<document>` references for a message after verifying the
 /// sender's ReBAC `view` permission.
@@ -52,13 +67,25 @@ typedef DocumentContextResolver =
       required List<EntityRef> entityRefs,
     });
 
+/// The display name of [settings]' model in the workspace's catalog, or null
+/// when the catalog has none (the model id is shown instead).
+typedef ModelLabelOf =
+    Future<String?> Function(String workspaceId, RunSettings settings);
+
 /// Service implementing the [MessagingPort] contract.
+///
+/// A person's message always starts the agent of the conversation it is
+/// written in, on the conversation's effective run settings
+/// ([RunActorResolver.forMessage]); in a child conversation that is the
+/// child's agent, and the run reports nothing to its parent.
 class MessagingService implements MessagingPort {
   /// Creates a [MessagingService].
   MessagingService(
     this._repo, {
-    this._agentRepo,
     this._conversationRepo,
+    this._actors,
+    this._childRuns,
+    this._modelLabelOf,
     required this._agentDispatchService,
     required this.streamRegistry,
     required this._streamProcessor,
@@ -98,7 +125,19 @@ class MessagingService implements MessagingPort {
     String? conversationId,
   })?
   _latestPlanMessage;
-  final AgentRepository? _agentRepo;
+
+  /// Who a run is: the conversation's settings, the workspace default.
+  /// Null (a test that never dispatches) dispatches nothing.
+  final RunActorResolver? _actors;
+
+  /// The child conversations: a person writing in a closed child reopens
+  /// it, and a child's run marks it running. Null (a host without child
+  /// conversations, a test) skips both.
+  final ChildConversationRuns? _childRuns;
+
+  /// The model display name written on each agent turn
+  /// ([agentModelLabelKey]). Null writes the model id.
+  final ModelLabelOf? _modelLabelOf;
 
   /// Gives the human's attachments a body an agent can open — see
   /// [PromptAttachmentResolver]. Null (a host with no blob store, a test)
@@ -185,25 +224,16 @@ class MessagingService implements MessagingPort {
   final ConversationTitleService? _titleService;
 
   /// Resolves the fallback author for programmatic "user" messages (pipeline
-  /// steps, team dispatch) that have no acting human in context: the server
+  /// steps, wakes) that have no acting human in context: the server
   /// owner. Null in tests that never exercise those paths.
   final Future<String?> Function()? _resolveDefaultUserId;
 
-  /// Lists a workspace's human members for `@handle` mention resolution
+  /// Lists a workspace's human members for `@person` mention resolution
   /// (PRD 16 §15). Null in tests/contexts with no identity layer wired — human
-  /// mentions then simply never resolve (agent mentions are unaffected).
+  /// mentions then simply never resolve.
   final Future<List<MentionableMember>> Function(String workspaceId)?
   _listMembers;
-  final _mentionParser = const AgentMentionParser();
   final _userMentionParser = const UserMentionParser();
-
-  /// Wakes the teammates an agent's finished turn `@mentions`, through the
-  /// wake queue (its `sink` is bound by the runtime).
-  late final MentionWakes mentionWakes = MentionWakes(
-    _agentRepo,
-    _repo,
-    addAgentToSpace,
-  );
 
   /// The author id for a human message: the acting user when supplied, else
   /// the owner fallback. Loud when neither exists — messages are never
@@ -252,6 +282,9 @@ class MessagingService implements MessagingPort {
     required String title,
     required Mode mode,
     String? createdByPrincipalId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     bool reuseExisting = false,
   }) async {
     final repo = _conversationRepo;
@@ -264,31 +297,20 @@ class MessagingService implements MessagingPort {
     if (!await _repo.spaceExists(workspaceId, spaceId)) {
       return null;
     }
+    await _refuseArchivedSpace(workspaceId, spaceId);
     if (reuseExisting) {
-      // Match on the trimmed title and only against ACTIVE streams: an
-      // archived thread was closed deliberately, and reopening it by writing
-      // into it would be a stranger decision than opening a fresh one.
-      final wanted = title.trim().toLowerCase();
-      final siblings = await repo.listForSpace(
+      final reused = await _reusedStream(
+        repo,
         workspaceId: workspaceId,
         spaceId: spaceId,
+        title: title,
+        mode: mode,
+        runSettings: runSettings,
+        instructions: instructions,
+        skills: skills,
       );
-      for (final c in siblings) {
-        if (!c.isArchived &&
-            !c.isThread &&
-            c.title.trim().toLowerCase() == wanted) {
-          // The caller's mode, not what an earlier attempt (or a person
-          // since) left on the row: a rerun of a read-only step must not
-          // find its stream writable.
-          if (c.mode != mode) {
-            await repo.setMode(
-              workspaceId: workspaceId,
-              conversationId: c.id,
-              mode: mode,
-            );
-          }
-          return c.id;
-        }
+      if (reused != null) {
+        return reused;
       }
     }
     final conversation = await repo.create(
@@ -296,6 +318,9 @@ class MessagingService implements MessagingPort {
       spaceId: spaceId,
       title: title,
       mode: mode,
+      runSettings: runSettings,
+      instructions: instructions,
+      skills: skills,
       createdByPrincipalId: createdByPrincipalId,
     );
     return conversation.id;
@@ -304,8 +329,7 @@ class MessagingService implements MessagingPort {
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -320,7 +344,6 @@ class MessagingService implements MessagingPort {
     return SpaceFactory(repository: _repo, eventBus: _eventBus).create(
       workspaceId,
       name,
-      agentIds,
       mode: mode,
       pipelineRunId: pipelineRunId,
       createdByUserId: createdByUserId,
@@ -352,6 +375,7 @@ class MessagingService implements MessagingPort {
     String? conversationId,
     Map<String, dynamic>? metadata,
   }) async {
+    await _refuseArchivedTarget(workspaceId, spaceId, conversationId);
     // Resolved once and reused: it is both the stored author and — on the
     // event below — what lets a client tell its own operator's message from
     // everyone else's.
@@ -429,7 +453,6 @@ class MessagingService implements MessagingPort {
     String content, {
     String? senderUserId,
     String? conversationId,
-    List<StructuredMention>? structuredMentions,
     List<EntityRef>? entityRefs,
     Map<String, dynamic>? metadata,
   }) async {
@@ -452,124 +475,104 @@ class MessagingService implements MessagingPort {
       for (final a in attachments)
         if (a.isImage && a.isUploaded) a.path,
     ];
-    final agentRepo = _agentRepo;
-    if (agentRepo == null) {
-      await sendUserMessage(
-        workspaceId,
-        spaceId,
-        content,
-        senderUserId: senderUserId,
-        conversationId: conversationId,
-        metadata: baseMetadata,
-      );
-      _maybeGenerateTitle(
-        workspaceId: workspaceId,
-        senderUserId: senderUserId,
-        spaceId: spaceId,
-        conversationId: conversationId,
-      );
-      return;
-    }
 
-    final allAgents = await agentRepo.watchByWorkspace(workspaceId).first;
-    if (allAgents.isEmpty) {
-      await sendUserMessage(
-        workspaceId,
-        spaceId,
-        content,
-        senderUserId: senderUserId,
-        conversationId: conversationId,
-        metadata: baseMetadata,
-      );
-      _maybeGenerateTitle(
-        workspaceId: workspaceId,
-        senderUserId: senderUserId,
-        spaceId: spaceId,
-        conversationId: conversationId,
-      );
-      return;
-    }
-
-    final mentions = _mentionParser.parseMentions(content);
-
-    final mentionedAgents = <String, Agent>{};
-    final agentClaimedTokens = <String>{};
-    for (final name in mentions) {
-      final agent = allAgents
-          .where(
-            (a) =>
-                a.name.toLowerCase() == name ||
-                a.name.toLowerCase().startsWith(name),
-          )
-          .firstOrNull;
-      if (agent != null) {
-        mentionedAgents[agent.id] = agent;
-        agentClaimedTokens.add(name);
-        await addAgentToSpace(workspaceId, spaceId, agent.id);
-      }
-    }
-
-    // PRD 16 §15: any `@token` that did not resolve to an agent is tried
-    // against the workspace's human members, by handle. A resolved human
-    // mention never dispatches anything — it rides the message's metadata
-    // purely for notification routing (PRD 16 §7).
+    // PRD 16 §15: an `@token` is tried against the workspace's human members,
+    // by handle. A resolved human mention never dispatches anything — it
+    // rides the message's metadata purely for notification routing (§7).
     final listMembers = _listMembers;
     final mentionedUsers = listMembers != null
         ? _userMentionParser.resolveMentions(
             content,
             await listMembers(workspaceId),
-            excludeTokens: agentClaimedTokens,
           )
         : const <MentionableMember>[];
-
-    final resolvedMentions = <MessageMention>[
-      for (final a in mentionedAgents.values)
-        MessageMention(
-          principalId: a.id,
-          raw: '@${a.name}',
-          principalType: PrincipalType.agent,
-        ),
-      for (final u in mentionedUsers)
-        MessageMention(
-          principalId: u.id,
-          raw: '@${u.handle}',
-          principalType: PrincipalType.user,
-        ),
-    ];
-    final mergedMetadata = resolvedMentions.isEmpty
+    final mergedMetadata = mentionedUsers.isEmpty
         ? baseMetadata
         : <String, dynamic>{
             ...?baseMetadata,
-            'mentions': [for (final m in resolvedMentions) m.toJson()],
+            'mentions': [
+              for (final u in mentionedUsers)
+                MessageMention(
+                  principalId: u.id,
+                  raw: '@${u.handle}',
+                  principalType: PrincipalType.user,
+                ).toJson(),
+            ],
           };
+
+    final actors = _actors;
+    final convId =
+        conversationId ?? await _standingConversationId(workspaceId, spaceId);
+    if (actors == null || convId == null) {
+      await sendUserMessage(
+        workspaceId,
+        spaceId,
+        content,
+        senderUserId: senderUserId,
+        conversationId: conversationId,
+        metadata: mergedMetadata,
+      );
+      _maybeGenerateTitle(
+        workspaceId: workspaceId,
+        senderUserId: senderUserId,
+        spaceId: spaceId,
+        conversationId: conversationId,
+      );
+      return;
+    }
+
+    // The agent needs a model it can run before anything is stored: with
+    // none, the send is refused (`run_settings_missing`) and the composer
+    // keeps the text. A message from a chat bridge (`chat`) has no
+    // composer: it is stored with a row saying why nothing runs, then
+    // refused.
+    // Nothing is stored in an archived conversation or space, whoever sends.
+    await _refuseArchivedId(workspaceId, convId);
+    AppException? refused;
+    try {
+      await actors.forMessage(workspaceId, convId);
+    } on AppException catch (e) {
+      if (!refusesRunSettings(e) || metadata?['chat'] == null) {
+        rethrow;
+      }
+      refused = e;
+    }
+    // A stopped child reopens when its tree has room, before anything is
+    // stored; otherwise the send is refused (`agent_roster_full`).
+    if (refused == null) {
+      await reopenForPerson(workspaceId, convId, text: content);
+    }
 
     await sendUserMessage(
       workspaceId,
       spaceId,
       content,
       senderUserId: senderUserId,
-      conversationId: conversationId,
+      conversationId: convId,
       metadata: mergedMetadata,
     );
+    if (refused != null) {
+      await sayRunNotStarted(_repo, workspaceId, spaceId, convId, refused);
+      throw refused;
+    }
 
     // Automatic titling: one fire-and-forget pass, never on the send path.
-    // The service itself is off unless the WORKSPACE has a title model set,
-    // and only ever renames conversations still carrying a default title.
+    // The service itself is off unless the workspace has a short-task
+    // model, and only ever renames conversations still carrying a default
+    // title.
     _maybeGenerateTitle(
       workspaceId: workspaceId,
       senderUserId: senderUserId,
       spaceId: spaceId,
-      conversationId: conversationId,
+      conversationId: convId,
     );
 
     await dispatchResponderForText(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      conversationId: conversationId,
+      conversationId: convId,
       content: content,
       senderUserId: senderUserId,
-      mentionedAgents: mentionedAgents,
-      allAgents: allAgents,
       attachments: attachments,
       promptImageRefs: promptImageRefs,
       entityRefs: entityRefs ?? const [],
@@ -615,86 +618,8 @@ class MessagingService implements MessagingPort {
     );
   }
 
-  /// Previous-message and last-agent facts for [dispatchResponderForText].
-  ///
-  /// The injected query reads two indexes. Without it, one getMessages
-  /// scan answers both facts so the fallback still does not load the
-  /// conversation twice.
-  Future<DispatchReplyHints> _replyHints({
-    required String workspaceId,
-    required String spaceId,
-    String? conversationId,
-  }) async {
-    final load = _dispatchReplyHints;
-    if (load != null) {
-      return load(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        conversationId: conversationId,
-      );
-    }
-    final priorMessages = await _repo.getMessages(
-      workspaceId,
-      spaceId,
-      conversationId: conversationId,
-    );
-    final previous = priorMessages.length >= 2
-        ? priorMessages[priorMessages.length - 2]
-        : null;
-    final lastAgent = priorMessages.reversed
-        .where(
-          (m) =>
-              m.senderType == SenderType.agent &&
-              (m.messageType == MessageType.text ||
-                  m.messageType == MessageType.agentTurn),
-        )
-        .firstOrNull;
-    return DispatchReplyHints(
-      previousIsPendingPlan:
-          previous != null &&
-          previous.isPlan &&
-          previous.planStatus == 'pending',
-      lastAgentSenderId: lastAgent?.senderId,
-    );
-  }
-
-  /// The plan row a refinement updates, or a StateError when there is none.
-  ///
-  /// [conversationId] scopes the lookup to the conversation the feedback was
-  /// typed in; null means the space's standing conversation.
-  Future<Message> _planToRefine(
-    String workspaceId,
-    String spaceId, {
-    String? conversationId,
-  }) async {
-    final load = _latestPlanMessage;
-    if (load != null) {
-      final plan = await load(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        conversationId: conversationId,
-      );
-      if (plan == null) {
-        throw StateError('No plan found in space $spaceId');
-      }
-      return plan;
-    }
-    final messages = await _repo.getMessages(
-      workspaceId,
-      spaceId,
-      conversationId: conversationId,
-    );
-    return messages.reversed.firstWhere(
-      (m) => m.isPlan && m.planStatus == 'pending',
-      orElse: () => messages.reversed.firstWhere(
-        (m) => m.isPlan,
-        orElse: () => throw StateError('No plan found in space $spaceId'),
-      ),
-    );
-  }
-
-  /// The responder half of a user message: decides which agent(s) should
-  /// answer [content] and dispatches them.
+  /// The dispatch half of a person's message: starts the conversation's
+  /// agent with [content] (or the command it is).
   ///
   /// Factored out of [sendAndDispatch] (which calls it after persisting the
   /// message) so the steering queue's run-end conversion can reuse it — its
@@ -712,19 +637,11 @@ class MessagingService implements MessagingPort {
     String? conversationId,
     required String content,
     String? senderUserId,
-    Map<String, Agent> mentionedAgents = const {},
-    List<Agent>? allAgents,
     List<MessageAttachment> attachments = const [],
     List<String> promptImageRefs = const [],
     List<EntityRef> entityRefs = const [],
   }) async {
-    final agentRepo = _agentRepo;
-    if (agentRepo == null) {
-      return;
-    }
-    final roster =
-        allAgents ?? await agentRepo.watchByWorkspace(workspaceId).first;
-    if (roster.isEmpty) {
+    if (_actors == null) {
       return;
     }
 
@@ -740,7 +657,6 @@ class MessagingService implements MessagingPort {
       spaceId: spaceId,
       conversationId: conversationId,
     );
-    final stripped = _mentionParser.stripMentions(content);
 
     if (hints.previousIsPendingPlan) {
       // The reply to a pending plan IS the feedback, and it is already stored
@@ -757,7 +673,7 @@ class MessagingService implements MessagingPort {
         feedback: await withAttachmentPaths(
           workspaceId: workspaceId,
           spaceId: spaceId,
-          text: stripped.isEmpty ? content : stripped,
+          text: content,
           attachments: attachments,
         ),
         requestedByUserId: senderUserId,
@@ -767,7 +683,7 @@ class MessagingService implements MessagingPort {
       return;
     }
 
-    if (stripped.isEmpty && mentionedDocuments.isEmpty) {
+    if (content.trim().isEmpty && mentionedDocuments.isEmpty) {
       return;
     }
 
@@ -784,94 +700,56 @@ class MessagingService implements MessagingPort {
     final promptText = await withAttachmentPaths(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      text: stripped.isEmpty ? content : stripped,
+      text: content,
       attachments: attachments,
     );
 
-    final Map<String, Agent> targets;
-    if (mentionedAgents.isNotEmpty) {
-      targets = mentionedAgents;
-    } else {
-      final participants = await _repo.getParticipants(workspaceId, spaceId);
-      final participantAgentIds = participants
-          .where((p) => !p.isUser)
-          .map((p) => p.principalId)
-          .toSet();
-      final availableAgents = roster
-          .where((a) => participantAgentIds.contains(a.id))
-          .toList();
-
-      final lastAgentSenderId = hints.lastAgentSenderId;
-
-      // The conversation's owner, when it has one: a fan-out opens a stream
-      // per agent and records whose it is. Without it, a reply typed into
-      // "QA review" before QA had said anything fell through to "the first
-      // top-level agent in the space" — which, in a review space holding
-      // three reviewers, is a coin toss.
-      Agent? owner;
-      final ownerId = conversationId == null
-          ? null
-          : (await _conversationRepo?.getById(
-              workspaceId: workspaceId,
-              conversationId: conversationId,
-            ))?.createdByPrincipalId;
-      if (ownerId != null && ownerId.isNotEmpty) {
-        owner = roster.where((a) => a.id == ownerId).firstOrNull;
-      }
-
-      final agent = AgentResponderResolver.resolveDefault(
-        agents: availableAgents,
-        lastAgentSenderId: lastAgentSenderId,
-        leadHint: owner,
-      );
-      targets = agent != null ? {agent.id: agent} : {};
-    }
-
     final person = senderUserId; // A sender: a person typed it.
     final goalHandler = _goalCommandHandler;
-    final startsGoal =
-        goalHandler != null &&
+    if (goalHandler != null &&
         person != null &&
         person.isNotEmpty &&
-        isPersonCommand(promptText);
-    for (final agent in targets.values) {
-      if (startsGoal) {
-        unawaited(
-          startGoalFromMessage(
-            goalHandler,
-            workspaceId: workspaceId,
-            spaceId: spaceId,
-            agentId: agent.id,
-            prompt: promptText,
-            requestedByUserId: person,
-            conversationId: conversationId,
-            say: commandRefusalPoster(
-              _repo,
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              conversationId: conversationId,
-            ),
-          ),
-        );
-        continue;
-      }
+        isPersonCommand(promptText)) {
       unawaited(
-        dispatchAgent(
+        startGoalFromMessage(
+          goalHandler,
           workspaceId: workspaceId,
           spaceId: spaceId,
-          agentId: agent.id,
           prompt: promptText,
-          // The human whose message triggered these runs: their git identity
-          // co-authors the agents' commits and their own GitHub token (when
-          // stored) backs the runs.
-          requestedByUserId: senderUserId,
-          wakeContext: const WakeContext.userMessage(),
+          requestedByUserId: person,
           conversationId: conversationId,
-          promptImageRefs: promptImageRefs,
-          mentionedDocuments: mentionedDocuments,
+          say: commandRefusalPoster(
+            _repo,
+            workspaceId: workspaceId,
+            spaceId: spaceId,
+            conversationId: conversationId,
+          ),
         ),
       );
+      return;
     }
+    unawaited(
+      dispatchOrSay(
+        _repo,
+        workspaceId,
+        spaceId,
+        conversationId,
+        dispatchAgentRun(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          prompt: promptText,
+          // The human whose message triggered this run: their git identity
+          // co-authors the agent's commits and their own GitHub token (when
+          // stored) backs the run.
+          requestedByUserId: senderUserId,
+          wakeContext: const WakeContext.userMessage(),
+          promptImageRefs: promptImageRefs,
+          mentionedDocuments: mentionedDocuments,
+          freshHistory: false,
+        ),
+      ),
+    );
   }
 
   /// [text] with every `@[file:<name>]` reference replaced by the path the
@@ -907,53 +785,6 @@ class MessagingService implements MessagingPort {
   }
 
   @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async {
-    final participants = await _repo.getParticipants(workspaceId, spaceId);
-    final alreadyPresent = participants.any(
-      (p) => !p.isUser && p.principalId == agentId,
-    );
-    if (alreadyPresent) {
-      return;
-    }
-
-    if (renameForGroup && participants.length == 2) {
-      final existingAgent = participants.where((p) => !p.isUser).firstOrNull;
-      final existing = existingAgent == null
-          ? null
-          : await _agentRepo?.getById(workspaceId, existingAgent.principalId);
-      final existingName = existing?.name ?? '';
-      final newAgent = await _agentRepo?.getById(workspaceId, agentId);
-      final newName = newAgent?.name ?? agentId;
-      final groupName = [
-        existingName,
-        newName,
-      ].where((n) => n.isNotEmpty).join(', ');
-      if (groupName.isNotEmpty) {
-        await _repo.updateSpaceName(workspaceId, spaceId, groupName);
-      }
-    }
-
-    await _repo.addParticipant(workspaceId, spaceId, agentId);
-
-    final agent = await _agentRepo?.getById(workspaceId, agentId);
-    final name = agent?.name ?? agentId;
-
-    await _repo.sendMessage(
-      workspaceId: workspaceId,
-      spaceId: spaceId,
-      content: '$name joined the space',
-      senderId: 'system',
-      senderType: 'system',
-      messageType: 'system',
-    );
-  }
-
-  @override
   Future<bool> spaceExists(String workspaceId, String spaceId) =>
       _repo.spaceExists(workspaceId, spaceId);
 
@@ -979,157 +810,126 @@ class MessagingService implements MessagingPort {
   Future<void> refinePlan({
     required String workspaceId,
     required String spaceId,
+    required String conversationId,
     required String feedback,
     String? senderUserId,
-  }) async {
-    // The explicit refine action carries feedback no message holds yet, so it
-    // is stored here, in the plan's own conversation. The send path, whose
-    // message is already stored, goes straight to [_refinePlanWithFeedback].
-    final pendingPlan = await _planToRefine(workspaceId, spaceId);
-    await sendUserMessage(
-      workspaceId,
-      spaceId,
-      feedback,
-      senderUserId: senderUserId,
-      conversationId: pendingPlan.conversationId,
-    );
-    await _refinePlanWithFeedback(
-      workspaceId: workspaceId,
-      spaceId: spaceId,
-      conversationId: pendingPlan.conversationId,
-      feedback: feedback,
-      requestedByUserId: senderUserId,
-      plan: pendingPlan,
-      mentionedDocuments: await documentsMentionedIn(
-        workspaceId: workspaceId,
-        senderUserId: senderUserId,
-        text: feedback,
-      ),
-    );
-  }
-
-  /// Marks the plan being refined as `refining` and dispatches its author
-  /// with [feedback]. Stores NOTHING: the feedback's message must already be
-  /// in the conversation.
-  ///
-  /// [feedback] is prompt text — attachment references already expanded to
-  /// paths — and [promptImageRefs] ride the turn as images, exactly as a
-  /// normal reply's would, as do the [mentionedDocuments] the feedback
-  /// names. [plan] skips the lookup when the caller has it.
-  Future<void> _refinePlanWithFeedback({
-    required String workspaceId,
-    required String spaceId,
-    required String? conversationId,
-    required String feedback,
-    required List<MentionedDocumentContext> mentionedDocuments,
-    String? requestedByUserId,
-    List<String> promptImageRefs = const [],
-    Message? plan,
-  }) async {
-    final pendingPlan =
-        plan ??
-        await _planToRefine(
-          workspaceId,
-          spaceId,
-          conversationId: conversationId,
-        );
-
-    final existingMeta = Map<String, dynamic>.from(pendingPlan.metadata ?? {});
-    existingMeta['planStatus'] = 'refining';
-    await _repo.updateMessage(
-      workspaceId,
-      pendingPlan.id,
-      content: pendingPlan.content,
-      metadata: existingMeta,
-    );
-
-    final agent = await _agentRepo?.getById(workspaceId, pendingPlan.senderId);
-    if (agent != null) {
-      unawaited(
-        dispatchAgent(
-          workspaceId: workspaceId,
-          spaceId: spaceId,
-          agentId: agent.id,
-          prompt:
-              'The user provided feedback on your plan: $feedback. '
-              'Please refine the plan accordingly and produce an updated plan.',
-          requestedByUserId: requestedByUserId,
-          wakeContext: const WakeContext.userMessage(),
-          conversationId: pendingPlan.conversationId,
-          promptImageRefs: promptImageRefs,
-          mentionedDocuments: mentionedDocuments,
-        ),
-      );
-    }
-  }
+  }) => _refinePlanFromAction(
+    workspaceId: workspaceId,
+    spaceId: spaceId,
+    conversationId: conversationId,
+    feedback: feedback,
+    senderUserId: senderUserId,
+  );
 
   @override
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
     required WakeContext wakeContext,
-    String? conversationId,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
-    List<String> promptImageRefs = const [],
-    List<MentionedDocumentContext> mentionedDocuments = const [],
-    String? modelOverride,
   }) async {
+    final actors = _actors;
+    final convId =
+        conversationId ?? await _standingConversationId(workspaceId, spaceId);
+    if (actors == null || convId == null) {
+      return null;
+    }
+    final RunActor actor;
+    if (runSettings != null) {
+      final conversation = await actors.conversation(workspaceId, convId);
+      if (conversation == null) {
+        return null;
+      }
+      actor = RunActor(
+        workspaceId: workspaceId,
+        conversationId: convId,
+        settings: runSettings,
+        instructions: instructions ?? conversation.instructions,
+        skills: skills ?? conversation.skills,
+        task: conversation.task,
+        readOnly: conversation.readOnly,
+      );
+    } else {
+      final own = await actors.forConversation(workspaceId, convId);
+      actor = instructions == null && skills == null
+          ? own
+          : RunActor(
+              workspaceId: workspaceId,
+              conversationId: convId,
+              settings: own.settings,
+              instructions: instructions ?? own.instructions,
+              skills: skills ?? own.skills,
+              task: own.task,
+              readOnly: own.readOnly,
+            );
+    }
     return dispatchAgentRun(
-      freshHistory: false,
-      readOnly: false,
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
+      conversationId: convId,
+      actor: actor,
       prompt: prompt,
       ticketId: ticketId,
       pipelineRunId: pipelineRunId,
       pipelineStepId: pipelineStepId,
-      inReplyToAgentId: inReplyToAgentId,
       requestedByUserId: requestedByUserId,
       wakeContext: wakeContext,
-      conversationId: conversationId,
       expectedOutputSchema: expectedOutputSchema,
       outputContractMode: outputContractMode,
-      promptImageRefs: promptImageRefs,
-      mentionedDocuments: mentionedDocuments,
-      modelOverride: modelOverride,
+      freshHistory: false,
     );
   }
 
-  /// The plain agent dispatch; [freshHistory], [readOnly]: see `AgentDispatchPort.start`.
+  /// Dispatches one run of [runRole] (or the given [actor]) in
+  /// [conversationId] (null: the space's standing conversation) and streams
+  /// its turn into the conversation. The wake queue, the bus between
+  /// conversations and the person's message all start runs here.
   ///
-  /// [mentionChain]: the agents whose `@mentions` led here, oldest first,
-  /// without [agentId] (empty when a person, ticket, pipeline or tool started
-  /// it); the wake chain's depth and cycle guards read it. Memory only.
+  /// [actor], when given, is who runs (a run with overridden settings);
+  /// otherwise [runRole] is resolved ([RunActorResolver.forRole]; [goalId]
+  /// names the goal a checker run reviews). [readOnly] makes the run
+  /// read-only whatever the actor says; [freshHistory]: see
+  /// `AgentDispatchPort.start`. [parentRunId] places a run under the run
+  /// that started it. A run in a child conversation is always a child run.
+  ///
+  /// Throws `RunSettingsMissingException` when the conversation or the
+  /// checker has no model, and `ConversationArchivedException` (or its
+  /// `SpaceArchivedException`) when the conversation or its space is
+  /// archived, before the run or once it was prepared (it is stopped then).
+  /// Returns the run id (== the agent turn's message id), or null when the
+  /// conversation could not be resolved or a person holds the worktree.
   Future<String?> dispatchAgentRun({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
+    String? conversationId,
+    RunRole runRole = RunRole.agent,
+    RunActor? actor,
+    String? goalId,
     required String prompt,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
     required WakeContext wakeContext,
-    String? conversationId,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
     int? costCapMicros,
-    List<String> mentionChain = const [],
     List<String> promptImageRefs = const [],
     List<MentionedDocumentContext> mentionedDocuments = const [],
-    String? modelOverride,
     required bool freshHistory,
-    required bool readOnly,
+    bool readOnly = false,
+    AgentRunRole role = AgentRunRole.main,
+    String? parentRunId,
   }) async {
     if (prompt.isEmpty) {
       return null;
@@ -1137,11 +937,16 @@ class MessagingService implements MessagingPort {
     // The conversation (stream) this run belongs to. A caller that names none
     // (a ticket, a pipeline step, the chat bridge) lands in the space's
     // standing conversation — resolved, never guessed: conversation ids are
-    // their own uuids since the Space cutover, so the old `?? spaceId`
-    // aliasing now points at a row that does not exist. The run only ever sees
+    // their own uuids, so a space id names no row. The run only ever sees
     // this conversation's history and its turn is posted back into it.
     final convId =
-        conversationId ?? await _standingConversationId(workspaceId, spaceId);
+        actor?.conversationId ??
+        conversationId ??
+        await _standingConversationId(workspaceId, spaceId);
+    final actors = _actors;
+    if (convId == null || (actor == null && actors == null)) {
+      return null;
+    }
 
     // Take-over gate: while a human holds the conversation's worktree, no
     // agent may be dispatched into it — resuming into a half-finished human
@@ -1157,74 +962,31 @@ class MessagingService implements MessagingPort {
         senderId: 'system',
         senderType: 'system',
         messageType: 'system',
+        conversationId: convId,
       );
       return null;
     }
 
-    final agent = await _agentRepo?.getById(workspaceId, agentId);
-    final agentName = agent?.name ?? agentId;
-    // Attribute the turn to the agent that triggered it (a consult or a
-    // delegation) so multi-agent rooms read as a conversation.
-    final inReplyToAgentName = inReplyToAgentId == null
-        ? null
-        : (await _agentRepo?.getById(workspaceId, inReplyToAgentId))?.name;
-    final workingDirectory = agent != null
-        ? workingDirectoryFromAgentMdPath(agent.agentMdPath)
-        : '/tmp';
-    final adapterId = agent?.adapterId;
-    // Build the mention context so the agent knows who's in the space —
-    // both agent teammates and human members (PRD 16 §15: principals).
-    MentionContext? mentionContext;
-    final roster = <MentionRosterEntry>[];
-    try {
-      final participants = await _repo.getParticipants(workspaceId, spaceId);
-      for (final p in participants) {
-        if (!p.isUser && p.principalId != agentId) {
-          final teammate = await _agentRepo?.getById(
-            workspaceId,
-            p.principalId,
-          );
-          roster.add(
-            MentionRosterEntry.agent(
-              agentId: p.principalId,
-              name: teammate?.name ?? p.principalId,
-              isTopLevel: teammate?.isTopLevel ?? false,
-            ),
-          );
-        }
-      }
-    } catch (_) {
-      // Best-effort — participant lookup failure shouldn't block dispatch.
+    var who =
+        actor ??
+        await actors!.forRole(workspaceId, convId, runRole, goalId: goalId);
+    if (readOnly && !who.readOnly) {
+      who = who.asReadOnly();
     }
-    final listMembers = _listMembers;
-    if (listMembers != null) {
-      try {
-        for (final m in await listMembers(workspaceId)) {
-          roster.add(
-            MentionRosterEntry.user(userId: m.id, name: m.displayName),
-          );
-        }
-      } catch (_) {
-        // Best-effort.
-      }
-    }
-    if (roster.isNotEmpty) {
-      mentionContext = MentionContext(
-        // Who actually summoned this turn. An agent-authored `@mention` names
-        // the mentioning AGENT — attributing its wake to the human who happens
-        // to own the run told the woken agent to answer the wrong party.
-        summonedBy: inReplyToAgentName ?? requestedByUserId ?? 'user',
-        spaceRoster: roster,
-      );
-    }
+    Future<Conversation?> read() => _storedConversation(workspaceId, convId);
+    final before = await read();
+    // An archived tree or space starts nothing, whoever asks.
+    await _refuseArchived(workspaceId, before);
+    final isChild = before?.isChild ?? false;
+    final modelLabel =
+        await _modelLabelOf?.call(workspaceId, who.settings) ??
+        who.settings.modelId;
 
     final result = await _agentDispatchService.dispatch(
-      agentId: agentId,
+      actor: who,
       prompt: prompt,
-      workingDirectory: workingDirectory,
-      adapterId: adapterId,
-      workspaceId: workspaceId,
-      conversationId: convId,
+      freshHistory: freshHistory,
+      wakeContext: wakeContext,
       spaceId: spaceId,
       ticketId: ticketId,
       pipelineRunId: pipelineRunId,
@@ -1232,15 +994,19 @@ class MessagingService implements MessagingPort {
       requestedByUserId: requestedByUserId,
       expectedOutputSchema: expectedOutputSchema,
       outputContractMode: outputContractMode,
-      wakeContext: wakeContext,
-      mentionContext: mentionContext,
+      // The agent of a child conversation always runs as a child run.
+      role: isChild && who.role == RunRole.agent ? AgentRunRole.sub : role,
+      parentRunId: parentRunId ?? who.parentRunId,
       costCapMicros: costCapMicros,
       promptImageRefs: promptImageRefs,
       mentionedDocuments: mentionedDocuments,
-      modelOverride: modelOverride,
-      freshHistory: freshHistory,
-      readOnly: readOnly,
     );
+    // Running only from a live state: a close that landed while the run was
+    // prepared stays, and stops the run once it exists (below).
+    final stoppedMeanwhile =
+        isChild &&
+        who.role == RunRole.agent &&
+        !(await _childRuns?.runStarting(workspaceId, convId) ?? true);
 
     final messageId = result.runLog.id;
 
@@ -1250,15 +1016,16 @@ class MessagingService implements MessagingPort {
       workspaceId: workspaceId,
       spaceId: spaceId,
       content: '',
-      senderId: agentId,
+      // The agent of the conversation writes the turn; a checker's turn is
+      // marked so the conversation tells it apart.
+      senderId: convId,
       senderType: 'agent',
       messageType: 'agent_turn',
       id: messageId,
       metadata: {
-        'agentName': agentName,
+        agentModelLabelKey: modelLabel,
         'streamComplete': false,
-        'inReplyToAgentId': ?inReplyToAgentId,
-        'inReplyToAgentName': ?inReplyToAgentName,
+        if (who.role != RunRole.agent) runRoleMetadataKey: who.role.wire,
       },
       conversationId: convId,
     );
@@ -1268,72 +1035,32 @@ class MessagingService implements MessagingPort {
       dispatchResult: result,
       workspaceId: workspaceId,
       spaceId: spaceId,
-      agentId: agentId,
-      agentName: agentName,
+      runRole: who.role,
+      modelLabel: modelLabel,
       messageId: messageId,
       conversationId: convId,
-      workingDirectory: workingDirectory,
+      workingDirectory: result.workingDirectory,
       // Threaded onto the completed turn's `MessageReceived` notification
       // (PRD 16 §7) so a notification receiver can tell "my run" from
       // "someone else's run" and suppress the latter.
       requestedByUserId: requestedByUserId,
-      // A run without a conversation, or a read-only one, wakes nobody.
-      onTurnCompleted: convId == null || readOnly
-          ? null
-          : (content) => mentionWakes.wakeMentioned(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              conversationId: convId,
-              senderAgentId: agentId,
-              senderAgentName: agentName,
-              senderRunId: messageId,
-              content: content,
-              chain: mentionChain,
-            ),
     );
+    if (stoppedMeanwhile) {
+      await _agentDispatchService.stopRun(workspaceId, messageId);
+    } else {
+      await _stopIfArchived(
+        workspaceId,
+        await read(),
+        messageId,
+        refuse: pipelineStepId == null,
+      );
+    }
 
     return messageId;
   }
 
   /// The one place a failed turn is retried from; see [AgentTurnRetrier].
-  late final _retrier = AgentTurnRetrier(_repo, dispatchAgent, _retryInput);
-
-  /// [message] as the send that first dispatched it handed it to its run
-  /// ([dispatchResponderForText]): mentions stripped, every `@[file:…]` token
-  /// given a path the agent can open, pictures riding the turn as images, and
-  /// its documents resolved for [requestedByUserId], the person retrying.
-  Future<RetryInput?> _retryInput({
-    required String workspaceId,
-    required Message message,
-    String? requestedByUserId,
-  }) async {
-    final attachments = MessageAttachment.attachmentsFromMetadata(
-      message.metadata,
-    );
-    final mentionedDocuments = await documentsMentionedIn(
-      workspaceId: workspaceId,
-      senderUserId: requestedByUserId,
-      text: message.content,
-      entityRefs: message.entityRefs,
-    );
-    final stripped = _mentionParser.stripMentions(message.content);
-    if (stripped.isEmpty && mentionedDocuments.isEmpty) {
-      return null;
-    }
-    return (
-      prompt: await withAttachmentPaths(
-        workspaceId: workspaceId,
-        spaceId: message.spaceId,
-        text: stripped.isEmpty ? message.content : stripped,
-        attachments: attachments,
-      ),
-      promptImageRefs: [
-        for (final a in attachments)
-          if (a.isImage && a.isUploaded) a.path,
-      ],
-      mentionedDocuments: mentionedDocuments,
-    );
-  }
+  late final _retrier = AgentTurnRetrier(_repo, _retryDispatch, _retryInput);
 
   @override
   Future<void> retryAgentTurn({
@@ -1341,14 +1068,50 @@ class MessagingService implements MessagingPort {
     required String spaceId,
     required String failedMessageId,
     String? modelOverride,
+    String? effortOverride,
     String? requestedByUserId,
-  }) => _retrier.retry(
-    workspaceId: workspaceId,
-    spaceId: spaceId,
-    failedMessageId: failedMessageId,
-    modelOverride: modelOverride,
-    requestedByUserId: requestedByUserId,
-  );
+  }) async {
+    if (requestedByUserId != null) {
+      final failed = await _repo.getMessageById(workspaceId, failedMessageId);
+      final conversationId = failed?.conversationId;
+      if (conversationId != null) {
+        await reopenForPerson(workspaceId, conversationId);
+      }
+    }
+    await _retrier.retry(
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      failedMessageId: failedMessageId,
+      modelOverride: modelOverride,
+      effortOverride: effortOverride,
+      requestedByUserId: requestedByUserId,
+    );
+  }
+
+  /// Before a person's own action starts a run of [conversationId] (a
+  /// message, a retry, a plan's refinement): a stopped child conversation
+  /// reopens when its tree has room, else the action is refused
+  /// (`agent_roster_full`). Nothing for a root or an unknown conversation.
+  /// A child's mode is fixed: a `/plan` message ([text]) is refused
+  /// (`conversation_child_mode`) before anything is stored, and so is any
+  /// action in an archived conversation (`conversation_archived`) or space
+  /// (`space_archived`).
+  Future<void> reopenForPerson(
+    String workspaceId,
+    String conversationId, {
+    String? text,
+  }) async {
+    final actors = _actors;
+    final conversation = actors == null
+        ? null
+        : await actors.conversation(workspaceId, conversationId);
+    await _refuseArchived(workspaceId, conversation);
+    final runs = _childRuns;
+    if (runs != null && conversation != null) {
+      refusePlanInChild(conversation, text);
+      await runs.beforePersonMessage(conversation);
+    }
+  }
 
   /// Stops the in-flight agent run identified by [runLogId] (== the agent
   /// turn's message id) within [workspaceId]. Delegates to the dispatch service,
@@ -1498,9 +1261,8 @@ class MessagingService implements MessagingPort {
     return outcome.wire;
   }
 
-  /// Fallback window, in tokens, when the space's agent has no configured
-  /// `contextSize` (the window only feeds the pressure gate, which a forced
-  /// compaction skips anyway).
+  /// The window, in tokens, a forced compaction is planned against (it only
+  /// feeds the pressure gate, which a forced compaction skips anyway).
   static const int _defaultContextWindowTokens = 200000;
 
   @override
@@ -1633,24 +1395,12 @@ class MessagingService implements MessagingPort {
         );
       }
     }
-    // Window + turn label come from the space's agent when it is
-    // unambiguous (a DM); multi-agent rooms fall back to the defaults.
-    Agent? agent;
-    final participants = await _repo.getParticipants(workspaceId, spaceId);
-    final agentIds = [
-      for (final p in participants)
-        if (!p.isUser) p.principalId,
-    ];
-    if (agentIds.length == 1) {
-      agent = await _agentRepo?.getById(workspaceId, agentIds.first);
-    }
-    final windowTokens = agent?.contextSize ?? _defaultContextWindowTokens;
     final outcome = await service.maintain(
       workspaceId: workspaceId,
       spaceId: spaceId,
       conversationId: conversationId,
-      contextWindowTokens: windowTokens,
-      self: (id: agent?.id, name: agent?.name ?? 'assistant'),
+      contextWindowTokens: _defaultContextWindowTokens,
+      agentName: 'assistant',
       force: true,
     );
     return ConversationCompactionResult(
@@ -1716,13 +1466,13 @@ class MessagingService implements MessagingPort {
   Future<void> clearSpaceMessages(String workspaceId, String spaceId) =>
       _repo.clearSpaceMessages(workspaceId, spaceId);
 
-  /// Removes a participant from a space.
+  /// Removes the person [userId] from a space.
   @override
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String agentId,
-  ) => _repo.removeParticipant(workspaceId, spaceId, agentId);
+    String userId,
+  ) => _repo.removeParticipant(workspaceId, spaceId, userId);
 
   void _notifyMessageReceived({
     required String workspaceId,

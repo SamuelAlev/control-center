@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 MessageDto _message(
   String id, {
-  String senderId = 'agent-1',
+  String senderId = 'c1',
   String senderType = 'agent',
   String messageType = 'agent_turn',
   Object? metadata,
@@ -20,14 +20,37 @@ MessageDto _message(
 void main() {
   const failed = {'error': true};
 
-  test("Retry is offered on an agent's newest turn, when it failed", () {
+  test("Retry is offered on the agent's newest turn, when it failed", () {
     expect(
       retryableTurnIds([
         _message('older-failure', metadata: failed),
         _message('newest-failure', metadata: failed),
-        _message('other-agent', senderId: 'agent-2', metadata: failed),
       ]),
-      {'newest-failure', 'other-agent'},
+      {'newest-failure'},
+    );
+  });
+
+  test("the checker's newest failed turn is retried on its own, beside the "
+      "agent's", () {
+    expect(
+      retryableTurnIds([
+        _message('agent-failure', metadata: failed),
+        _message(
+          'checker-failure',
+          metadata: const {'error': true, 'run_role': 'checker'},
+        ),
+      ]),
+      {'agent-failure', 'checker-failure'},
+    );
+  });
+
+  test("a newer checker turn does not replace the agent's failure", () {
+    expect(
+      retryableTurnIds([
+        _message('agent-failure', metadata: failed),
+        _message('checker-ok', metadata: const {'run_role': 'checker'}),
+      ]),
+      {'agent-failure'},
     );
   });
 

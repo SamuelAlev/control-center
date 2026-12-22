@@ -1,71 +1,94 @@
 ---
-title: Ejecutar agentes en paralelo y en conjunto
-description: Evita choques de archivos con espacios separados, deja que los agentes se pregunten y deleguen entre sí, o dirige trabajadores en segundo plano con /vibe.
+title: Trabaja con conversaciones hijas y espacios en paralelo
+description: Reparte el trabajo entre espacios, deja que el agente de una conversación inicie conversaciones hijas, sigue sus mensajes e informes, escribe en ellas y deténlas o ciérralas.
 slug: es-MX/manual/guias/agentes-en-paralelo
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Como cada espacio obtiene su propia copia aislada y rama de tus repositorios, **el espacio es la unidad de aislamiento**, no el agente.
-
-- **Espacios distintos** = copias de trabajo y ramas separadas (seguro para ediciones en paralelo).
-- **Mismo espacio** = copia de trabajo y rama compartidas (bueno para colaborar, por ejemplo, uno edita mientras otro revisa — las escrituras simultáneas en el mismo archivo se sobrescriben entre sí).
+Cada espacio tiene su propia copia y rama de tus repositorios, así que **el espacio es la unidad de aislamiento**. Dentro de un espacio, el agente de una conversación puede entregar partes de una tarea a **conversaciones hijas** que se ejecutan junto a él en la misma copia de trabajo. Una conversación hija es una conversación normal con su propio agente, tarea, modelo e historial; aparece anidada bajo la conversación que la inició.
 
 ## Elegir el patrón adecuado
 
 | Objetivo | Usa |
 | --- | --- |
 | Tareas de programación independientes al mismo tiempo | **Espacios separados**, uno por tarea |
-| Dos agentes discutiendo o editando + revisando un mismo cambio | **Un solo espacio**, mencionando a ambos con `@` |
-| Un agente que dirige varias subtareas en paralelo | **Modo vibe** (`/vibe`) |
-| Flujo fijo de distribución (por ejemplo, revisión de PR) | Un [pipeline](/es-MX/manual/guias/crear-pipeline/) o una [orquestación](/es-MX/manual/guias/plan-studio/) |
+| Una tarea con partes que pueden correr en paralelo (investigación, ediciones por paquete, una segunda opinión) | **Conversaciones hijas**, iniciadas por el agente de una conversación |
+| Dos temas en la misma copia de trabajo | **Dos conversaciones** en un espacio (las escrituras simultáneas al mismo archivo se pisan entre sí) |
+| Un agente que solo divide el trabajo y lo sigue | Una conversación en modo **Orquestación** |
+| Un reparto fijo que ejecutas una y otra vez | Un [pipeline](/es-MX/manual/guias/crear-pipeline/) |
 
-Sigue todo lo que se ejecuta en el espacio de trabajo en **Observabilidad → En vivo**, donde puedes inspeccionar las transcripciones y detener ejecuciones individuales.
+Las colisiones entre espacios aparecen como conflictos de fusión normales de Git cuando se fusiona el segundo pull request. Revisa qué toca un cambio con el [grafo de código](/es-MX/manual/guias/agregar-repos/#buscar-código-con-el-grafo-de-código) antes de dividirlo.
 
-### Evitar conflictos de fusión
+## Pide conversaciones hijas
 
-Asigna a cada agente un módulo o ámbito de archivos distinto y revisa primero las dependencias con el [grafo de código](/es-MX/manual/guias/agregar-repos/#buscar-código-con-el-grafo-de-código). Las colisiones entre espacios aparecen como conflictos de fusión normales de Git al fusionar el segundo PR.
+Indica cómo dividir el trabajo, y el agente llama a `spawn_agent` una vez por parte:
 
-## Agentes que se preguntan y delegan trabajo entre sí
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Los agentes no tienen que consultar en bucle ni quedarse inactivos esperando a sus compañeros. Cuando un agente necesita ayuda, llama a:
+Cada conversación hija recibe:
 
-- **`ask_agent`:** espera una respuesta (600 s por defecto, máximo 1,800 s) o se ejecuta **en segundo plano**. Al terminar (o si falla o caduca tras 24 h), quien preguntó se reactiva una vez con el resultado.
-- **`consult_agent`:** añade al espacio al especialista con mejor coincidencia de skills y le envía un brief.
-- **`request_peer_review`:** solicita una segunda opinión sobre un hallazgo de revisión.
-- **`send_to_agent`:** envía un mensaje de una sola vía.
-- **`delegate_task`:** crea un ticket hijo con seguimiento asignado a otro agente y reactiva a quien delegó cuando se resuelve.
-- **`agent_activity`:** revisa lo que está haciendo otro agente sin reactivarlo.
+- un **título** (`Scout the callers`, `Migrate billing`), único entre las hijas de la misma conversación;
+- su **tarea**, escrita por el agente que la inició para que la hija no necesite nada más para empezar;
+- un **modelo** y un **esfuerzo**, los de su conversación padre salvo que el agente nombre otro (`list_models` muestra lo que el espacio de trabajo puede ejecutar);
+- las skills que elige el agente y, opcionalmente, herramientas de **solo lectura**.
 
-Consulta y cancela las preguntas pendientes en la sección **General → Preguntas** de la conversación (**Cancelar pregunta** impide reactivar a quien preguntó; no detiene la ejecución de quien responde).
+Una conversación hija trabaja en la misma copia de trabajo y rama que su padre, actúa en nombre de la misma persona y nunca tiene más herramientas que su conversación padre. Dale a cada una sus propios archivos, o hazla de solo lectura, para que no se sobrescriban entre sí.
 
-**Límites aplicados por el servidor:**
+En modo **Orquestación**, el agente no edita nada por sí mismo: divide el trabajo en conversaciones hijas, les da seguimiento y te informa de vuelta. Sus conversaciones hijas editan como de costumbre.
+
+## Sigue el trabajo
+
+- **En la barra lateral:** las conversaciones hijas aparecen bajo su padre, con sangría, cada una con un indicador de carga mientras se ejecuta y su propio contador de no leídos. Una hija detenida aparece atenuada. Pliega una conversación para ocultar sus hijas; una conversación plegada muestra cuántas están en ejecución.
+- **En el feed de la conversación padre:** los mensajes entre ambas aparecen como filas compactas (de quién, para quién y un tipo: **Pregunta**, **Respuesta**, **Progreso** o **Informe**), con el título de la conversación. Haz clic en el título del otro extremo para abrirlo.
+- **En la sección Agentes** del panel **General** de una conversación: el agente propio de la conversación y después sus hijas directas, con su estado (en ejecución, en cola, en espera, retenida, inactiva o detenida), modelo, esfuerzo y tarea. El encabezado de la pestaña de una hija muestra el mismo estado y el motivo de la espera. En el teléfono, la vista de progreso de la conversación las lista de la misma manera. Haz clic en una hija para abrirla en su propia pestaña.
+- **En la [página de Ejecuciones](/es-MX/manual/guias/administrar-costos/#encuentra-una-ejecución):** cada ejecución lleva la ruta de su conversación, como `Release prep › Scout the callers`. Filtra para ver las hijas de una conversación.
+
+Cuando el agente de una conversación hija termina el trabajo que le dio su padre, su respuesta final llega al padre como un **Informe** y reactiva el agente del padre. Una hija envía sus preguntas a su padre.
+
+Un mensaje a una hija solo cuenta como entregado cuando una de sus ejecuciones lo toma. Hasta entonces, la hija muestra el motivo:
+
+- **En cola:** su padre ya ejecuta cuatro hijas; empieza cuando una termina.
+- **En espera:** su ejecución espera algo que se libera solo o caduca, como el presupuesto del espacio de trabajo, que una persona tome el control de la copia de trabajo o un límite de frecuencia. El motivo aparece debajo de su estado.
+- **Retenida:** una persona la detuvo, y no se ejecuta nada hasta que alguien escriba en ella o reanude su trabajo retenido.
+
+Si la primera ejecución de una hija, o un mensaje dirigido a ella, termina sin ejecutarse (caducó o fue rechazado), la hija queda inactiva y su padre recibe un informe que dice que no arrancó o que no leyó el mensaje.
+
+## Escribe en una conversación hija
+
+Una conversación hija se abre como una pestaña de chat normal. Su encabezado muestra el título del padre (haz clic para abrir el padre), la tarea de la hija fijada arriba, y **Cerrar**. Puedes escribir en ella, reintentar un turno fallido, cambiar su modelo y renombrarla. Siempre está en modo Agente. Una ejecución que inicias en una hija no envía un informe al padre: hablas con la hija.
+
+## Detén o cierra una conversación hija
+
+- **Detén su ejecución:** haz clic en **Detener** en su fila de la sección **Agentes**, o en el botón de detener de su pestaña. La ejecución termina y la hija sigue abierta; espera hasta que alguien escriba en ella.
+- **Ciérrala:** haz clic en **Cerrar** en el encabezado de su pestaña. Su ejecución se detiene, sus reactivaciones pendientes se cancelan y su padre ya no puede escribirle. Escribir en ella después la reabre, siempre que la raíz tenga cupo para otra hija.
+- **Todo lo que está debajo de una conversación:** detén la ejecución del padre. Las ejecuciones de cada hija en curso o en cola bajo él también se detienen; las hijas quedan inactivas, con lo que saben. Nada las vuelve a activar hasta que escribas en ellas.
+
+Una conversación hija se archiva junto con la conversación en la cima de su árbol, nunca por sí sola. Archivar el árbol, o su espacio, detiene todas las ejecuciones que contiene (la ejecución muestra **Detenida: su conversación se archivó** en la página Ejecuciones, no como un fallo).
+
+## Límites
+
+El servidor aplica estos límites:
 
 | Límite | Valor |
 | --- | --- |
-| Profundidad máxima de cadena para preguntas/delegaciones | 3 |
-| Preguntas pendientes por agente que pregunta / por agente destino | 10 / 20 |
-| Mensajes entre cualquier par de agentes | 10 por minuto |
-
-La delegación también bloquea los ciclos y nunca concede más autonomía ni presupuesto del que tiene el agente que delega.
-
-## Dirigir trabajadores en segundo plano (`/vibe`)
-
-En el **modo vibe** (solo con el adaptador integrado), el agente de la conversación se convierte en un **director** con herramientas de solo lectura y cinco verbos de trabajador. Escribe los briefs y verifica los archivos modificados mientras hasta **8 trabajadores en segundo plano** hacen la edición.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Los trabajadores empiezan sin historial de conversación, así que los buenos briefs nombran archivos y comandos exactos, y qué significa «terminado». Los trabajadores terminan cuando termina la ejecución y siguen los mismos guardrails y solicitudes de aprobación. Para pasos secuenciales que dependen unos de otros, usa un [pipeline](/es-MX/manual/guias/crear-pipeline/) o [Plan Studio](/es-MX/manual/guias/plan-studio/) en su lugar.
+| Anidamiento | Una conversación inicia hijas; una hija puede iniciar hijas una vez más, no más profundo |
+| Conversaciones hijas abiertas | 8 por árbol que no estén cerradas |
+| En ejecución al mismo tiempo | 4 por padre; el resto espera en cola |
+| Longitud del mensaje | 16,384 caracteres |
+| Mensajes entre dos conversaciones | 10 por minuto |
+| Mensajes en un árbol | 100 entre un mensaje de una persona en cualquiera de sus conversaciones y el siguiente |
 
 ## Guías relacionadas
 
+- [Elegir un modelo y esfuerzo](/es-MX/manual/guias/elegir-modelo/)
 - [Espacios y conversaciones](/es-MX/manual/guias/espacios/)
-- [Crear y configurar agentes](/es-MX/manual/guias/crear-agente/)
 - [Programaciones y reactivaciones por eventos](/es-MX/manual/guias/programaciones-reactivaciones/)
 - [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/)
 
 ## Conceptos relacionados
 
 - [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)
-- [Tickets, pipelines y orquestación](/es-MX/manual/conceptos/tickets/)
+- [Tickets, pipelines y conversaciones hijas](/es-MX/manual/conceptos/tickets/)

@@ -126,11 +126,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'Chọn việc agent được tự làm, phải hỏi trước, hoặc không bao giờ được làm — theo không gian làm việc, agent hoặc space.';
+      'Chọn việc agent được tự làm, phải hỏi trước, hoặc không bao giờ được làm — theo không gian làm việc hoặc không gian.';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'Đặt quyết định cho từng loại tác động. Quy tắc xếp tầng: space ghi đè agent, ghi đè không gian làm việc, ghi đè preset chế độ. Quy tắc cụ thể nhất thắng.';
+      'Đặt quyết định cho từng loại tác động. Quy tắc xếp tầng: không gian ghi đè không gian làm việc, ghi đè preset chế độ. Quy tắc cụ thể nhất thắng.';
 
   @override
   String get guardrailLoading => 'Đang tải quy tắc…';
@@ -142,20 +142,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guardrailScopeWorkspace => 'Không gian làm việc';
 
   @override
-  String get guardrailScopeAgent => 'Agent';
-
-  @override
   String get guardrailScopeSpace => 'Space';
 
   @override
-  String get guardrailSelectAgent => 'Chọn một agent';
-
-  @override
   String get guardrailSelectSpace => 'Chọn một space';
-
-  @override
-  String get guardrailNoAgents =>
-      'Chưa có agent nào trong không gian làm việc này.';
 
   @override
   String get guardrailNoSpaces =>
@@ -666,9 +656,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guardrailProbeCommandHint => 'vd. git push origin main';
 
   @override
-  String get guardrailProbeAgentLabel => 'Agent (tùy chọn)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'Không gian (tùy chọn)';
 
   @override
@@ -708,12 +695,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'Mở hoạt động';
-
-  @override
-  String get orgChart => 'Sơ đồ tổ chức';
-
-  @override
-  String get orgChartEmpty => 'Chưa có agent';
 
   @override
   String get navCalendar => 'Lịch';
@@ -1380,9 +1361,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openInEditorPrompt => 'Mở trong trình soạn thảo nào?';
 
   @override
-  String get ideNotInstalled => 'Chưa cài đặt';
-
-  @override
   String openInIde(String editor) {
     return 'Mở trong $editor';
   }
@@ -1773,9 +1751,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get import => 'Nhập';
 
   @override
-  String get noMatchingAgents => 'Không có agent nào khớp bộ lọc của bạn';
-
-  @override
   String watchVideoOn(String provider) {
     return 'Xem video trên $provider';
   }
@@ -1807,6 +1782,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteTicket => 'Xóa phiếu';
+
+  @override
+  String get ticketStartNeedsSpace => 'Chưa có không gian để làm việc';
+
+  @override
+  String get ticketStartWithAi => 'Bắt đầu với AI';
+
+  @override
+  String get ticketOpenConversation => 'Mở cuộc trò chuyện';
+
+  @override
+  String get ticketStartNoModelTitle => 'Chưa có mô hình mặc định';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'Bắt đầu phiếu bằng AI sẽ dùng mô hình mặc định của không gian làm việc, nhưng chưa có mô hình nào được đặt. Hãy chọn một mô hình trong Cài đặt rồi bắt đầu lại.';
+
+  @override
+  String get ticketStartOpenModels => 'Mở cài đặt mô hình';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1857,12 +1851,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'Tiếp tục nếu bước này thất bại';
-
-  @override
-  String get nodeConfigTeamId => 'ID nhóm';
-
-  @override
-  String get nodeConfigDispatchMode => 'Chế độ điều phối';
 
   @override
   String get nodeConfigOutputSchema => 'Lược đồ đầu ra (JSON)';
@@ -2367,9 +2355,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activityTargetNote => 'ghi chú';
 
   @override
-  String get activityTargetOrchestration => 'điều phối';
-
-  @override
   String get activityTargetPipelineRun => 'lần chạy quy trình';
 
   @override
@@ -2377,9 +2362,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'kế hoạch';
-
-  @override
-  String get activityTargetPlaybook => 'kịch bản';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2522,15 +2504,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activityUpdatedActionItem => 'Đã cập nhật mục hành động';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'Đã chọn một mô hình và mô hình này trở thành mặc định của không gian làm việc';
+
+  @override
   String adRulesCount(int count) {
     return '$count quy tắc quảng cáo';
   }
 
   @override
   String get adapter => 'Bộ điều hợp';
-
-  @override
-  String get adapterLabel => 'Bộ điều hợp';
 
   @override
   String get adapters => 'Bộ điều hợp';
@@ -2550,9 +2533,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addASuggestion => 'Thêm đề xuất';
-
-  @override
-  String get addAgents => 'Thêm agent';
 
   @override
   String get addEmoji => 'Thêm emoji';
@@ -2636,33 +2616,46 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agents',
-      one: '1 agent',
+      other: '$count đang hoạt động',
+      one: '1 đang hoạt động',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'Đường dẫn Agent MD';
+  String get conversationShowChildren => 'Hiện hội thoại con';
+
+  @override
+  String get conversationHideChildren => 'Ẩn hội thoại con';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return 'Tùy chọn cho $title';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return 'Mở $parent';
+  }
+
+  @override
+  String get childConversationParent => 'Hội thoại cha';
+
+  @override
+  String get childConversationClose => 'Đóng';
+
+  @override
+  String get childConversationTask => 'Tác vụ';
 
   @override
   String get agentName => 'Tên agent';
 
   @override
-  String get agentTitle => 'Tiêu đề agent';
-
-  @override
-  String get agentUpdated => 'Đã cập nhật agent.';
-
-  @override
   String get agents => 'Agent';
-
-  @override
-  String get agentsMentionSection => 'Agent';
 
   @override
   String get usersMentionSection => 'Mọi người';
@@ -2690,10 +2683,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get all => 'Tất cả';
-
-  @override
-  String get allAgentsAlreadyInSpace =>
-      'Tất cả agent đã có trong không gian này.';
 
   @override
   String get allCommits => 'Tất cả commit';
@@ -2801,9 +2790,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get attachImage => 'Đính kèm ảnh';
 
   @override
-  String get attachedAgents => 'Agent đã gắn';
-
-  @override
   String get audioInput => 'Đầu vào âm thanh';
 
   @override
@@ -2879,9 +2865,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'Chọn phông chữ mã';
-
-  @override
-  String get chooseRunner => 'Chọn trình chạy agent của bạn.';
 
   @override
   String get clear => 'Xóa';
@@ -3010,10 +2993,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'Cấu hình danh tính agent, prompt, kỹ năng và xem các lần chạy.';
-
-  @override
   String get configuredLabel => 'Đã cấu hình.';
 
   @override
@@ -3030,14 +3009,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'Nội dung (Markdown)';
-
-  @override
-  String get contextWindowSize => 'Kích thước cửa sổ ngữ cảnh';
-
-  @override
-  String modelContextChip(String size) {
-    return 'Mô hình · $size';
-  }
 
   @override
   String get continueLabel => 'Tiếp tục';
@@ -3092,10 +3063,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get currentParticipants => 'Người tham gia hiện tại';
 
   @override
-  String get customSystemPrompt =>
-      'Lời nhắc hệ thống tùy chỉnh cho agent này...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3111,14 +3078,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get delete => 'Xóa';
-
-  @override
-  String get deleteAgent => 'Xóa agent';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return 'Xóa \"$name\"? Không thể hoàn tác.';
-  }
 
   @override
   String get deleteSpace => 'Xóa không gian';
@@ -3170,9 +3129,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detectedRunners => 'Runner đã phát hiện';
-
-  @override
-  String get detectingAdapters => 'Đang phát hiện adapter…';
 
   @override
   String get detectingInputDevices => 'Đang phát hiện thiết bị nhập…';
@@ -3276,13 +3232,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get egSamuelAlev => 'vd. SamuelAlev';
 
   @override
-  String get egSoftwareArchitect => 'vd. Software Architect';
-
-  @override
   String get egTheVerge => 'vd. The Verge';
-
-  @override
-  String get egTokenLimit => 'vd. 128000';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3352,16 +3302,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get enabled => 'Đã bật';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'Lỗi khi tạo agent: $error';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'Lỗi khi xóa agent: $error';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'Lỗi: $error';
   }
@@ -3400,11 +3340,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get failedToLoad => 'Không thể tải';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'Không thể tải agents: $error';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3475,9 +3410,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'Tệp';
-
-  @override
-  String get filterAgents => 'Lọc agents...';
 
   @override
   String get filterFilesHint => 'Lọc tệp…';
@@ -3654,9 +3586,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get invite => 'Mời';
 
   @override
-  String get inviteAgent => 'Mời agent';
-
-  @override
   String get isolateAgentExecution => 'Cô lập quá trình chạy agent.';
 
   @override
@@ -3673,9 +3602,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'Tập trung ô tìm kiếm';
-
-  @override
-  String get keybindingNewAgent => 'Agent mới';
 
   @override
   String get keybindingNewWorkspace => 'Không gian làm việc mới';
@@ -3775,13 +3701,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get level => 'Mức';
 
   @override
-  String get loadingAgents => 'Đang tải agent…';
-
-  @override
   String get loadingModels => 'Đang tải mô hình…';
-
-  @override
-  String get loadingProviders => 'Đang tải nhà cung cấp…';
 
   @override
   String get logLevel => 'Mức nhật ký';
@@ -3827,9 +3747,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông tin và chính sách sẽ xuất hiện ở đây khi agent làm việc.';
 
   @override
-  String get memoryLabel => 'Bộ nhớ';
-
-  @override
   String get merge => 'Hợp nhất';
 
   @override
@@ -3837,6 +3754,249 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'Tin nhắn… (@ để nhắc, / cho lệnh)';
+
+  @override
+  String get runSettingsDialogTitle => 'Mô hình và mức suy luận';
+
+  @override
+  String get runSettingsSearchHint => 'Tìm mô hình';
+
+  @override
+  String get runSettingsUseDefault => 'Dùng mặc định của không gian làm việc';
+
+  @override
+  String get runSettingsNoDefault =>
+      'Chưa đặt mặc định cho không gian làm việc';
+
+  @override
+  String get runSettingsNoModels =>
+      'Chưa có mô hình nào. Hãy kết nối một nhà cung cấp trong Cài đặt.';
+
+  @override
+  String get runSettingsEffort => 'Mức suy luận';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return 'Mức suy luận cho $model';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model, $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'Chọn mô hình';
+
+  @override
+  String get composerProviderSignInChip => 'Đăng nhập vào nhà cung cấp';
+
+  @override
+  String get composerProviderMissingChip => 'Chưa có mô hình khả dụng';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'Chưa có mô hình nào chạy được trong không gian làm việc này. Hãy đăng nhập vào nhà cung cấp mô hình để trò chuyện với agent.';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'Chưa có mô hình nào chạy được trong không gian làm việc này. Hãy nhờ chủ sở hữu máy chủ đăng nhập vào nhà cung cấp mô hình để bạn có thể trò chuyện với agent.';
+
+  @override
+  String get composerProviderNoticeAction => 'Mở nhà cung cấp';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'Chưa có mô hình nào chạy được trong không gian làm việc này';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'Không đọc được danh sách mô hình mà không gian làm việc này có thể chạy. Bạn vẫn có thể gửi tin nhắn.';
+
+  @override
+  String get composerProviderCheckAgain => 'Kiểm tra lại';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'Lúc này không đọc được danh sách mô hình từ các nhà cung cấp, nên chưa thể liệt kê mô hình nào. Hãy thử lại.';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return 'Không đọc được mô hình của $lanes.';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'Mô hình: $model. Đổi mô hình và mức suy luận';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'Mô hình: $model, mức suy luận: $effort. Đổi mô hình và mức suy luận';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (mặc định của không gian làm việc)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'Hội thoại này đã được lưu trữ. Hãy bỏ lưu trữ để khởi động lại agent.';
+
+  @override
+  String get refusalSpaceArchived =>
+      'Không gian này đã được lưu trữ. Hãy bỏ lưu trữ để khởi động lại agent.';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'Mô hình này giờ là mặc định của không gian làm việc. Thay đổi trong Cài đặt → Không gian làm việc → Mô hình.';
+
+  @override
+  String get childStateHeld => 'Đang giữ';
+
+  @override
+  String get childStateWaiting => 'Đang chờ';
+
+  @override
+  String get runSettingsMissing =>
+      'Hãy chọn mô hình cho cuộc trò chuyện này trước';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'Hội thoại con ở mức sâu nhất này không thể bắt đầu thêm hội thoại con khác.';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'Hội thoại này đã có đủ số hội thoại con tối đa. Hãy đóng một hội thoại trước.';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'Tin nhắn này quá dài để gửi cho agent.';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'Gửi quá nhiều tin nhắn cho agent đó cùng lúc. Hãy đợi một chút rồi thử lại.';
+
+  @override
+  String get refusalAgentReplyCycle => 'Các agent này đang chờ lẫn nhau.';
+
+  @override
+  String get refusalAgentBadReply =>
+      'Câu trả lời này không khớp với câu hỏi đang mở nào.';
+
+  @override
+  String get refusalAgentQuestionAnswered => 'Câu hỏi này đã có câu trả lời.';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'Đã có hội thoại con khác ở đây mang tiêu đề đó.';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'Tiêu đề hội thoại con phải có từ 1 đến 80 ký tự và không được là parent, all hoặc you.';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'Không có hội thoại con nào ở đây mang tiêu đề đó.';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'Hội thoại con đó đã đóng và không nhận thêm tin nhắn nào.';
+
+  @override
+  String get refusalConversationNotChild =>
+      'Chỉ có thể dừng hoặc đóng hội thoại con theo cách này.';
+
+  @override
+  String get refusalConversationChildMode =>
+      'Không thể đổi chế độ của hội thoại con.';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'Không thể dùng hội thoại con ở đây. Hãy chọn hội thoại mà nó thuộc về.';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'Hội thoại con được lưu trữ cùng hội thoại mà nó thuộc về. Hãy đóng nó thay vì lưu trữ.';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'Kế hoạch này đã được phê duyệt, từ chối hoặc thay thế.';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'Chỉ người mà lần chạy này thay mặt mới có thể thay đổi nó.';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'Giới hạn mới phải cao hơn giới hạn hiện tại và số tiền đã chi, và không vượt quá $ceiling.';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'Ai đó đã nâng giới hạn trước. Hãy kiểm tra giới hạn mới rồi thử lại.';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'Máy chủ giữ cài đặt này; không thể thay đổi tại đây.';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'Hội thoại này và các hội thoại con của nó đã gửi đủ số tin nhắn mà một lượt cho phép. Hãy thử lại sau khi lượt tiếp theo của hội thoại chính bắt đầu.';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'Hội thoại này và các hội thoại con của nó đang bận. Hãy thử lại sau ít phút.';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'Không gian làm việc này không còn chạy được mô hình đó. Hãy chọn mô hình khác rồi thử lại.';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'Mô hình mặc định của không gian làm việc không thể chạy trên máy chủ này. Hãy chọn một mô hình cho hội thoại này, hoặc đổi mặc định trong Cài đặt → Không gian làm việc → Mô hình.';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'Máy chủ này không nhận ra mô hình đó. Hãy chọn một mô hình trong danh sách.';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'Ngân sách này không hợp lệ. Hãy kiểm tra giới hạn hàng tháng và ngưỡng cảnh báo.';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'Không gian làm việc này không thể chạy mô hình kiểm tra đó. Hãy chọn bộ kiểm tra khác.';
+
+  @override
+  String get refusalConversationChildFork =>
+      'Không thể nhân bản hội thoại con. Hãy nhân bản hội thoại chính thay thế.';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'Chỉ người mà agent này làm việc cho, hoặc quản trị viên không gian làm việc, mới có thể trả lời yêu cầu này.';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'Loại hành động này luôn hỏi. Quy tắc không thể cho phép nó.';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap là giới hạn cao nhất mà một lần chạy có thể có.';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'Phiếu này đã được bắt đầu bằng AI.';
+
+  @override
+  String get refusalTicketClosed =>
+      'Không thể bắt đầu bằng AI cho phiếu đã đóng.';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'Phiếu này không có không gian nào để bắt đầu hội thoại.';
 
   @override
   String get navConversations => 'Không gian';
@@ -3880,9 +4040,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get name => 'Tên';
-
-  @override
-  String get nameAndTitleRequired => 'Cần có tên và tiêu đề.';
 
   @override
   String get nameAndUrlRequired => 'Cần có tên và URL';
@@ -3946,9 +4103,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không có không gian làm việc với repo GitHub.';
 
   @override
-  String get noAgents => 'Không có agent';
-
-  @override
   String get noArticlesYet => 'Chưa có bài viết';
 
   @override
@@ -3991,9 +4145,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noMessagesYet => 'Chưa có tin nhắn';
 
   @override
-  String get noModelsAdvertised => 'Adapter này chưa công bố model nào.';
-
-  @override
   String get noOpenPullRequests => 'Không có pull request đang mở';
 
   @override
@@ -4018,9 +4169,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'Chưa có ghi chú bộ nhớ làm việc.';
-
-  @override
-  String get noneAllRoles => 'Không (tất cả vai trò)';
 
   @override
   String get notAvailable => 'Không khả dụng';
@@ -4338,9 +4486,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openStatus => 'Mở';
 
   @override
-  String get optionalPersonaDescription => 'Mô tả persona tùy chọn';
-
-  @override
   String get otherLabel => 'Khác';
 
   @override
@@ -4363,9 +4508,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'Dán giá trị vào đây';
-
-  @override
-  String get persona => 'Persona';
 
   @override
   String get policies => 'Chính sách';
@@ -4665,9 +4807,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get repoNoAccessBadge => 'Không có quyền';
 
   @override
-  String get reportsTo => 'Báo cáo cho';
-
-  @override
   String reposCount(int count) {
     return 'Kho lưu trữ ($count)';
   }
@@ -4715,9 +4854,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get requestedChanges => 'Thay đổi được yêu cầu';
-
-  @override
-  String get requiredRoleOptional => 'Vai trò bắt buộc (tùy chọn)';
 
   @override
   String get requirements => 'Yêu cầu';
@@ -4780,9 +4916,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get runs => 'Lần chạy';
-
-  @override
-  String get runsLabel => 'Lần chạy';
 
   @override
   String get sandboxBackendNativeLabel => 'Sandbox gốc';
@@ -4868,9 +5001,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchInDiffHint => 'Tìm trong diff…';
 
   @override
-  String get searchOrTypeModel => 'Tìm hoặc nhập tên model…';
-
-  @override
   String get searchPlaceholder => 'Tìm kiếm…';
 
   @override
@@ -4888,25 +5018,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'Chọn adapter';
-
-  @override
-  String get selectAdapterFirst => 'Hãy chọn adapter trước';
-
-  @override
-  String get selectAgentToReportTo => 'Chọn agent để báo cáo…';
-
-  @override
-  String get selectAnAgent => 'Chọn một agent';
-
-  @override
   String get selectConversation => 'Chọn cuộc hội thoại';
 
   @override
   String get selectLabel => 'Chọn';
-
-  @override
-  String get selectRunner => 'Chọn runner';
 
   @override
   String get semanticSearch => 'Tìm kiếm ngữ nghĩa';
@@ -4958,6 +5073,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'Nguồn';
+
+  @override
+  String get skillsGroupWorkspace => 'Không gian làm việc';
+
+  @override
+  String get skillsGroupRepositories => 'Kho lưu trữ';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'Kỹ năng này nằm trong $repo, nên thay đổi ở đó. Mọi lần chạy trong không gian làm việc này đều có thể dùng nó.';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5104,11 +5230,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Skill này đã bị bộ quét cách ly. Cài đặt sẽ chạy mã trên máy của bạn. Chỉ tiếp tục nếu bạn tin nguồn và đã xem các phát hiện.';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'Đã cách ly và tách khỏi agent: $agents';
-  }
-
-  @override
   String get skillNotScanned => 'Chưa quét';
 
   @override
@@ -5210,9 +5331,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingStepSandbox => 'Sandbox';
 
   @override
-  String get onboardingStepAdapter => 'Adapter';
-
-  @override
   String get onboardingStepVoice => 'Giọng nói';
 
   @override
@@ -5220,9 +5338,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stopped => 'Đã dừng';
-
-  @override
-  String get strictIdentityCheck => 'Kiểm tra danh tính nghiêm ngặt';
 
   @override
   String get success => 'Thành công';
@@ -5247,9 +5362,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Prompt hệ thống';
-
-  @override
-  String get systemPromptLabel => 'Prompt hệ thống';
 
   @override
   String get talkToControlCenter => 'Nói chuyện với Control Center.';
@@ -5312,9 +5424,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'Không xác định';
-
-  @override
-  String get unnamedAgent => 'Agent chưa đặt tên';
 
   @override
   String get updateLabel => 'Cập nhật';
@@ -5443,6 +5552,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'AI nên cấu trúc và nhấn mạnh ghi chú này thế nào?';
 
   @override
+  String get agentAssistant => 'Trợ lý';
+
+  @override
   String get workingMemory => 'Bộ nhớ làm việc';
 
   @override
@@ -5456,7 +5568,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workspaces => 'Không gian làm việc';
 
   @override
-  String get writePrivateNotes => 'Viết ghi chú riêng, nhận xét, kế hoạch...';
+  String get conversationWorkingMemoryHint =>
+      'Ghi chú, quan sát và kế hoạch mà các lần chạy của cuộc trò chuyện này giữ lại giữa các lượt…';
 
   @override
   String get writeSkillContent => 'Viết nội dung skill tại đây (Markdown)…';
@@ -5840,6 +5953,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhập số nguyên từ 1 trở lên, hoặc để trống nếu không giới hạn.';
 
   @override
+  String get pipelineRunSettingsCostCap => 'Giới hạn chi phí mỗi lần chạy';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'Không giới hạn';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'Tính bằng đô la. Lần chạy nào đạt đến mức này sẽ bị giữ lại cho đến khi ai đó nâng giới hạn. Để trống nếu không giới hạn.';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'Nhập số tiền lớn hơn 0, tối đa $ceiling, hoặc để trống.';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'Đầu vào';
 
   @override
@@ -6079,133 +6207,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'Nhóm';
-
-  @override
-  String get teamsAddTeam => 'Thêm nhóm';
-
-  @override
-  String get teamsLoadError => 'Không tải được nhóm';
-
-  @override
-  String get teamsEmptyTitle => 'Chưa có nhóm';
-
-  @override
-  String get teamsEmptyDescription =>
-      'Gom các agent thành nhóm để công việc giao cho nhóm đi qua trưởng nhóm rồi được phân công.';
-
-  @override
-  String get teamCreateTitle => 'Nhóm mới';
-
-  @override
-  String get teamEditTitle => 'Sửa nhóm';
-
-  @override
-  String get teamNameLabel => 'Tên nhóm';
-
-  @override
-  String get teamNameHint => 'vd. Frontend';
-
-  @override
-  String get teamDescriptionLabel => 'Mô tả';
-
-  @override
-  String get teamDescriptionHint => 'Nhóm này chịu trách nhiệm việc gì';
-
-  @override
-  String get teamLeaderLabel => 'Trưởng nhóm';
-
-  @override
-  String get teamLeaderHelp =>
-      'Người điều phối nhận công việc giao cho nhóm và phân công cho thành viên phù hợp nhất.';
-
-  @override
-  String get teamNoLeader => 'Không có trưởng nhóm';
-
-  @override
-  String get teamInstructionsLabel => 'Hướng dẫn vận hành';
-
-  @override
-  String get teamInstructionsHelp =>
-      'Được thêm vào briefing của trưởng nhóm — quy ước nhóm, quy tắc leo thang, giọng điệu.';
-
-  @override
-  String get teamInstructionsHint => 'Không bắt buộc';
-
-  @override
-  String get teamSaved => 'Đã lưu nhóm';
-
-  @override
-  String get teamMembersError => 'Không tải được thành viên';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count thành viên',
-      one: '1 thành viên',
-      zero: 'Không có thành viên',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'Thêm thành viên';
-
-  @override
-  String get teamAddMemberTitle => 'Thêm thành viên';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count',
-      one: 'Add 1',
-      zero: 'Add',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'Mọi agent đều đã trong nhóm này.';
-
-  @override
-  String get teamRemoveMember => 'Gỡ khỏi nhóm';
-
-  @override
-  String get teamLeaderBadge => 'Trưởng nhóm';
-
-  @override
-  String get teamUnknownAgent => 'Agent không xác định';
-
-  @override
-  String get teamMembersEmpty => 'Chưa có thành viên';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'Thêm agent để trưởng nhóm có người giao việc.';
-
-  @override
-  String get teamSelectPrompt => 'Chọn nhóm';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'Chọn một nhóm từ danh sách, hoặc tạo nhóm mới.';
-
-  @override
-  String get teamDeleteTitle => 'Xóa nhóm?';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '$name sẽ bị xóa. Các agent trong nhóm không bị ảnh hưởng.';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'Có trưởng nhóm';
-
-  @override
   String get pipelinesNav => 'Pipelines';
 
   @override
@@ -6213,7 +6214,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'Trình soạn kéo thả cho các quy trình điều phối agent.';
+      'Trình soạn kéo thả cho các quy trình nối các lần chạy agent, bước kiểm tra và phê duyệt.';
 
   @override
   String get pipelinesNew => 'Quy trình mới';
@@ -6303,9 +6304,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pipelineAddTrigger => 'Thêm bộ kích hoạt';
 
   @override
-  String get pipelineOnEvent => 'Khi có sự kiện';
-
-  @override
   String get nodeConfigTitle => 'Cấu hình nút';
 
   @override
@@ -6338,7 +6336,236 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nodeConfigCallInputValue => 'Giá trị';
 
   @override
-  String get nodeSectionTask => 'Agent và prompt';
+  String get pipelineNodeSectionPrompt => 'Prompt của nút';
+
+  @override
+  String get pipelineAgentsSection => 'Agent';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'Chưa liên kết node Agent nào. Kéo từ cổng của một node Agent tới cạnh dưới của node này để liên kết.';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'Chạy với: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault =>
+      'mô hình mặc định của không gian làm việc';
+
+  @override
+  String get pipelineAgentModelUnsetDefault =>
+      'Mô hình mặc định của không gian làm việc';
+
+  @override
+  String get pipelineAgentModelUnsetLinked =>
+      'Mô hình của các agent được liên kết';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'mọi kỹ năng';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kỹ năng',
+      one: '1 kỹ năng',
+      zero: 'không có kỹ năng nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'Định nghĩa tại đây';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'Áp dụng thêm lên các node Agent được liên kết: prompt của nó đứng sau prompt của họ, mô hình của nó được ưu tiên, và kỹ năng của nó được cộng thêm vào kỹ năng của họ.';
+
+  @override
+  String get pipelineAgentsNotAnAgent =>
+      'Không phải node Agent của quy trình này';
+
+  @override
+  String get pipelineAgentsMoveUp => 'Chuyển lên';
+
+  @override
+  String get pipelineAgentsMoveDown => 'Chuyển xuống';
+
+  @override
+  String get pipelineAgentsOpen => 'Hiện node';
+
+  @override
+  String get pipelineAgentsUnlink => 'Hủy liên kết';
+
+  @override
+  String get pipelineAgentNodeTitle => 'Agent';
+
+  @override
+  String get pipelineAgentEyebrow => 'Agent';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'Kéo tới một node để liên kết agent này';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'Node Agent $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'Được liên kết với';
+
+  @override
+  String get pipelineAgentUsedByNone => 'Chưa có node nào chạy agent này.';
+
+  @override
+  String get pipelineAgentName => 'Tên';
+
+  @override
+  String get pipelineAgentNameHint => 'Người review';
+
+  @override
+  String get pipelineAgentPrompt => 'Hướng dẫn';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'Agent là ai và hoạt động thế nào. Phần này đứng trước prompt của mỗi node chạy nó.';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'Bạn review pull request về tính đúng đắn và bảo mật.';
+
+  @override
+  String get pipelineAgentModel => 'Mô hình';
+
+  @override
+  String get pipelineAgentSkills => 'Kỹ năng';
+
+  @override
+  String get pipelineAgentSkillsAll => 'Cung cấp mọi kỹ năng';
+
+  @override
+  String get pipelineAgentSkillsAllHelp => 'Bao gồm cả kỹ năng thêm sau.';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'Tìm kỹ năng';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString trên $totalString đã chọn',
+      one: '$selectedString trên 1 đã chọn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'Chọn tất cả';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'Bỏ chọn tất cả';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'Không gian làm việc';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'Chưa cài kỹ năng nào của không gian làm việc.';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'Không còn khả dụng';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'Nút này chạy một agent nhưng chưa chỉ định tên. Hãy liên kết một nút Agent hoặc tạo một agent ngay tại đây.';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return 'Liên kết “$name”, không phải node Agent của quy trình này.';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'Node Agent này chưa định nghĩa gì. Hãy đặt hướng dẫn, mô hình hoặc kỹ năng cho nó.';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'Không có node nào chạy agent này. Hãy liên kết nó với một node chạy agent, hoặc xóa nó.';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'Node này không chạy agent nên không thể liên kết hay định nghĩa agent.';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'Nút Agent không bao giờ chạy trong luồng. Hãy liên kết nó với đầu vào agent của một nút thay vì nối dây.';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref” không phải là tham chiếu kỹ năng hợp lệ.';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'Hãy chọn cả mô hình và nhà cung cấp của nó.';
+
+  @override
+  String get pipelineIssueError => 'Lỗi';
+
+  @override
+  String get pipelineIssueWarning => 'Cảnh báo';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count node cần sửa',
+      one: '1 node cần sửa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count node cần kiểm tra',
+      one: '1 node cần kiểm tra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (không khả dụng)';
+  }
+
+  @override
+  String get modelFieldLabel => 'Mô hình';
 
   @override
   String get nodeSectionGoal => 'Ngân sách và hợp đồng';
@@ -6425,12 +6652,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'Tên của mỗi phần tử trong prompt, dưới dạng placeholder ngoặc nhọn kép. Để trống để dùng item.';
-
-  @override
-  String get nodeConfigAgent => 'Agent';
-
-  @override
-  String get nodeConfigAgentHint => 'Chọn agent…';
 
   @override
   String get nodeConfigInputKeys => 'Khóa đầu vào (cách nhau bằng dấu phẩy)';
@@ -6821,7 +7042,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'Kết nối máy chủ mã nguồn để Control Center đọc pull request, issue và đánh giá của bạn. Có thể kết nối thêm nhà cung cấp phiếu. Thông tin xác thực được lưu trên máy chủ của bạn, không phải trên máy này.';
+      'Kết nối máy chủ mã nguồn để Control Center đọc pull request, issue và đánh giá của bạn. Thông tin xác thực được lưu trên máy chủ của bạn, không phải trên máy này.';
 
   @override
   String get triggerEventTicketAssigned => 'Phiếu được gán';
@@ -6914,7 +7135,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'Vượt giới hạn chi tiêu của không gian làm việc hoặc tác nhân.';
+      'Giới hạn chi tiêu của không gian làm việc bị vượt quá.';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7106,12 +7327,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get assignTo => 'Gán cho…';
 
   @override
-  String get sectionMembers => 'Thành viên';
-
-  @override
-  String get sectionAgents => 'Agents';
-
-  @override
   String get notificationsTitle => 'Thông báo';
 
   @override
@@ -7136,9 +7351,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get markAllRead => 'Đánh dấu tất cả đã đọc';
-
-  @override
-  String get teamsNav => 'Nhóm';
 
   @override
   String get noWorkspace => 'Không có không gian làm việc';
@@ -7793,35 +8005,25 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đổi tên không gian làm việc và thay đổi biểu tượng — chọn một mục bên trái để chỉnh sửa.';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count không gian làm việc',
-      one: '1 không gian làm việc',
-      zero: 'Không có không gian làm việc',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
-      other: '$repos repo',
-      one: '1 repo',
-      zero: 'Không có repo',
+      other: '$repos kho',
+      one: '1 kho',
+      zero: 'Chưa có kho',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents agent',
-      one: '1 agent',
-      zero: '0 agent',
+      other: '$members thành viên',
+      one: '1 thành viên',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'Thành viên';
 
   @override
   String get identity => 'Danh tính';
@@ -8597,59 +8799,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get orchestrate => 'Điều phối';
 
   @override
-  String get orchestrationUnavailable => 'Điều phối không khả dụng';
-
-  @override
-  String get orchestrationApprove => 'Duyệt kế hoạch';
-
-  @override
-  String get orchestrationReject => 'Từ chối';
-
-  @override
-  String get orchestrationCancel => 'Hủy điều phối';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count vai trò — $hires tuyển mới';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count phiếu con';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'Chi phí ước tính: \$$amount';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total phiếu con hoàn tất';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'Đề xuất';
-
-  @override
-  String get orchestrationStatusApproved => 'Đã duyệt';
-
-  @override
-  String get orchestrationStatusExecuting => 'Đang thực thi';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'Đang tổng hợp';
-
-  @override
-  String get orchestrationStatusCompleted => 'Hoàn tất';
-
-  @override
-  String get orchestrationStatusFailed => 'Thất bại';
-
-  @override
-  String get orchestrationStatusCancelled => 'Đã hủy';
-
-  @override
   String get messageFailed => 'Chạy thất bại';
 
   @override
@@ -8663,13 +8812,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String replyingTo(String name) {
     return 'đang trả lời $name';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'Hết hạn im lặng (phút)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'vd. 15 — kết thúc lần chạy sau khoảng thời gian này nếu không có đầu ra';
 
   @override
   String get transcriptThinking => 'Đang suy nghĩ…';
@@ -8922,7 +9064,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get generalTodosEmpty => 'Chưa có việc cần làm';
 
   @override
-  String get generalAgentsEmpty => 'Không có agent nào đang chạy';
+  String agentsPanelStopChild(String title) {
+    return 'Dừng $title';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'Câu hỏi';
+
+  @override
+  String get agentMessageKindAnswer => 'Trả lời';
+
+  @override
+  String get agentMessageKindProgress => 'Tiến độ';
+
+  @override
+  String get agentMessageKindReport => 'Báo cáo';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return 'Tin nhắn từ $from tới $to';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return 'Mở $title';
+  }
 
   @override
   String get generalTerminalsEmpty => 'Không có terminal nào đang mở';
@@ -9346,7 +9512,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedbackNotHelpful => 'Điều này không hữu ích';
 
   @override
-  String get modeChat => 'Trò chuyện';
+  String get modeAgent => 'Agent';
 
   @override
   String get modePlan => 'Kế hoạch';
@@ -9356,6 +9522,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'Điều phối';
+
+  @override
+  String get modeAgentDescription =>
+      'Làm việc trên nhiệm vụ: đọc, chỉnh sửa tệp và chạy lệnh.';
+
+  @override
+  String get modePlanDescription =>
+      'Đọc và đề xuất kế hoạch để bạn phê duyệt. Không thay đổi gì cho đến khi bạn làm vậy.';
+
+  @override
+  String get modeReviewDescription =>
+      'Rà soát công việc và báo cáo các phát hiện. Không thay đổi gì.';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'Giao công việc cho các hội thoại con và giám sát chúng. Tự nó không thể chỉnh sửa tệp hoặc chạy lệnh.';
 
   @override
   String get editorTheme => 'Chủ đề trình soạn thảo';
@@ -9675,10 +9857,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get agentFinished => 'Agent đã xong';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'Kết nối nhà cung cấp để xem mô hình.';
-
-  @override
   String get providerSignOut => 'Đăng xuất';
 
   @override
@@ -9785,12 +9963,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return 'Đăng nhập vào $provider';
   }
-
-  @override
-  String get providerLabel => 'Nhà cung cấp';
-
-  @override
-  String get selectProviderToLogin => 'Chọn nhà cung cấp để đăng nhập';
 
   @override
   String providerLoginFailed(String error) {
@@ -10396,243 +10568,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Studio kế hoạch';
-
-  @override
-  String get plansTitle => 'Kế hoạch';
-
-  @override
-  String get plansSubtitle =>
-      'Kế hoạch đang hoạt động, tài liệu kế hoạch và playbook';
-
-  @override
-  String get plansActiveSection => 'Kế hoạch đang hoạt động';
-
-  @override
-  String get plansDocumentsSection => 'Tài liệu kế hoạch';
-
-  @override
-  String get plansPlaybooksSection => 'Playbook';
-
-  @override
-  String get plansNoActive => 'Chưa có kế hoạch đang hoạt động.';
-
-  @override
-  String get plansNoDocuments => 'Chưa có tài liệu kế hoạch.';
-
-  @override
-  String get plansNoPlaybooks => 'Chưa có playbook.';
-
-  @override
-  String get planNotFound => 'Không tìm thấy kế hoạch.';
-
-  @override
-  String get planOpenInStudio => 'Mở';
-
-  @override
-  String get planNodeTitle => 'Tiêu đề';
-
-  @override
-  String get planNodeDescription => 'Mô tả';
-
-  @override
-  String get planNodeDescriptionHint => 'Bước này nên làm gì…';
-
-  @override
-  String get planNodeApplyDescription => 'Áp dụng';
-
-  @override
-  String get planNodeRole => 'Vai trò';
-
-  @override
-  String get planNodeDependencies => 'Phụ thuộc vào';
-
-  @override
-  String get planNodeDependenciesHint => 'Thêm phụ thuộc';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count phụ thuộc',
-      one: '1 phụ thuộc',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'Không có phụ thuộc, nên bước này chạy ngay khi kế hoạch bắt đầu';
-
-  @override
-  String get planNodeOutputSchema => 'Lược đồ đầu ra (JSON)';
-
-  @override
-  String get planNodeEstimate => 'Ước tính';
-
-  @override
-  String get planNodeProvenance => 'Xuất xứ';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'Đã chạy — chỉnh sửa sẽ rẽ nhánh kế hoạch từ đây.';
-
-  @override
-  String get planNewNodeTitle => 'Bước mới';
-
-  @override
-  String get planEstimateNoHistory => 'Chưa có lịch sử';
-
-  @override
-  String get planEstimateBlastUnknown => 'Phạm vi ảnh hưởng: chưa rõ';
-
-  @override
-  String get planEstimatePartial => 'một phần';
-
-  @override
-  String get planEstimateAction => 'Ước tính';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'Thời lượng $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'Phạm vi ảnh hưởng: $files tệp, $symbols ký hiệu';
-  }
-
-  @override
-  String get planApprove => 'Phê duyệt kế hoạch';
-
-  @override
-  String get planApproveSelectedNodes => 'Phê duyệt mục đã chọn';
-
-  @override
   String get planReject => 'Từ chối';
-
-  @override
-  String get planCancel => 'Hủy lần chạy';
-
-  @override
-  String get planContinueNode => 'Tiếp tục nút';
-
-  @override
-  String get planTotalNotEstimated => 'Chưa ước tính';
-
-  @override
-  String get planBudgetExceeded => 'vượt ngân sách';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'ngân sách ≤ \$$amount';
-  }
-
-  @override
-  String get planVersionsTitle => 'Phiên bản';
-
-  @override
-  String get planNoRevisions => 'Chưa có bản sửa đổi.';
-
-  @override
-  String get planDiffIdentical => 'Không có thay đổi.';
-
-  @override
-  String get planDiffGoalChanged => 'Mục tiêu đã đổi';
-
-  @override
-  String get planDiffBudgetChanged => 'Ngân sách đã đổi';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'Thay đổi từ v$fromRev đến v$toRev';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return 'Đã thêm $node';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return 'Đã xóa $node';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return 'Đã sửa $node: $fields';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'Đã thêm cạnh: $edge';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'Đã xóa cạnh: $edge';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'Đã thêm vai trò: $role';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'Đã xóa vai trò: $role';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'Đã gán lại vai trò: $role';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'Kế hoạch đã lập lại: bạn đã phê duyệt v$approved, hiện là v$current. Xem diff trước khi tiếp tục.';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'Chi phí thực: \$$amount';
-  }
-
-  @override
-  String get planPlaybookRun => 'Chạy';
-
-  @override
-  String get planPlaybookDelete => 'Xóa playbook';
-
-  @override
-  String get planPlaybookProposed =>
-      'Đã đề xuất kế hoạch — phê duyệt trong Plan Studio.';
-
-  @override
-  String get planPlaybookAnchorTicket => 'Phiếu neo';
-
-  @override
-  String get planPlaybookPickTicket => 'Chọn phiếu…';
-
-  @override
-  String get planPlaybookProposeRun => 'Đề xuất kế hoạch';
-
-  @override
-  String get planPlaybookRepoHint => 'Một id repository';
-
-  @override
-  String get planPlaybookAgentHint => 'Một id agent';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return 'Chạy $name';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count tham số';
-  }
 
   @override
   String get recentLabel => 'Gần đây';
@@ -10651,12 +10587,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'Phím tắt';
-
-  @override
-  String get runPlaybookLabel => 'Chạy playbook';
-
-  @override
-  String get playbooksLabel => 'Playbook';
 
   @override
   String get keybindingUndo => 'Hoàn tác';
@@ -11508,9 +11438,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planApproveAndRun => 'Phê duyệt và chạy';
 
   @override
-  String get planStatusDraft => 'Nháp';
-
-  @override
   String get planStatusProposed => 'Kế hoạch';
 
   @override
@@ -11525,6 +11452,35 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'Phiên bản $revision';
+  }
+
+  @override
+  String get planOpen => 'Mở kế hoạch';
+
+  @override
+  String get planTabTitle => 'Kế hoạch';
+
+  @override
+  String get planRefineTitle => 'Điều chỉnh kế hoạch';
+
+  @override
+  String get planRefineHint => 'Cần thay đổi gì?';
+
+  @override
+  String get planRejectTitle => 'Từ chối kế hoạch';
+
+  @override
+  String get planRejectReasonHint => 'Vì sao? (không bắt buộc)';
+
+  @override
+  String get planStepsHeading => 'Các bước';
+
+  @override
+  String get planClarificationsHeading => 'Thông tin cần làm rõ';
+
+  @override
+  String planDependsOn(String steps) {
+    return 'Phụ thuộc vào $steps';
   }
 
   @override
@@ -11557,6 +11513,181 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'Tạo tác';
+
+  @override
+  String get ideTabMemory => 'Bộ nhớ';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'Không gian này chưa có bộ nhớ';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'Mọi lần chạy trong không gian này đều đọc bộ nhớ trước khi bắt đầu. Hãy ghi lại các quyết định, quy ước và vị trí của mọi thứ, rồi đính kèm các phiếu và tài liệu quan trọng.';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'Mỗi lần chạy trong không gian này đều đọc bộ nhớ trước khi bắt đầu. Chưa ai viết nội dung cho nó.';
+
+  @override
+  String get spaceMemoryWrite => 'Viết bộ nhớ';
+
+  @override
+  String get spaceMemoryEdit => 'Sửa';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'Quyết định, quy ước, vị trí các thứ, câu hỏi còn mở…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return 'Cập nhật bởi $name $time';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString trên $limitString ký tự',
+      one: '$countString trên 1 ký tự',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          'Vượt quá $overString ký tự so với giới hạn. Hãy giữ bộ nhớ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.',
+      one:
+          'Vượt quá 1 ký tự so với giới hạn. Hãy giữ bộ nhớ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'Bạn có thể đọc bộ nhớ này nhưng không thể thay đổi.';
+
+  @override
+  String get spaceMemoryConflictTitle =>
+      'Bộ nhớ đã thay đổi trong lúc bạn đang sửa';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'So sánh bản đã lưu với bản nháp của bạn, rồi tải bản đã lưu hoặc lưu bản nháp của bạn đè lên nó.';
+
+  @override
+  String get spaceMemoryConflictLatest => 'Bản đã lưu';
+
+  @override
+  String get spaceMemoryConflictDraft => 'Bản nháp của bạn';
+
+  @override
+  String get spaceMemoryConflictReload => 'Tải bản đã lưu';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'Lưu bản nháp của tôi đè lên';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'Đã đính kèm';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString trên $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'Đính kèm các phiếu và tài liệu mà mọi lần chạy trong không gian này cần biết.';
+
+  @override
+  String get spaceMemoryAttach => 'Đính kèm';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Bộ nhớ chỉ giữ tối đa $limitString tệp đính kèm. Hãy xóa một mục để đính kèm mục khác.',
+      one:
+          'Bộ nhớ chỉ giữ tối đa 1 tệp đính kèm. Hãy xóa mục đó để đính kèm mục khác.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'Bạn không có quyền đọc';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'Đã xóa hoặc nằm trong thùng rác';
+
+  @override
+  String get spaceMemoryKindTicket => 'Phiếu';
+
+  @override
+  String get spaceMemoryKindDocument => 'Tài liệu';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'Đính kèm vào bộ nhớ của không gian';
+
+  @override
+  String get spaceMemoryPickerSearch => 'Tìm phiếu và tài liệu';
+
+  @override
+  String get spaceMemoryPickerTickets => 'Các phiếu';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'Tài liệu';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'Không có kết quả nào khớp';
+
+  @override
+  String get spaceMemoryPickerAttached => 'Đã đính kèm';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'Bộ nhớ đã thay đổi kể từ khi bạn mở nó. Hãy tải bản đã lưu rồi thử lại.';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'Bộ nhớ quá dài. Hãy giữ ngắn gọn và đính kèm tài liệu cho nội dung dài hơn.';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'Bộ nhớ đã giữ tối đa số tệp đính kèm. Hãy xóa một mục trước.';
 
   @override
   String get artifactsEmptyTitle => 'Chưa có tạo tác';
@@ -11837,9 +11968,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get obsAddFilter => 'Thêm bộ lọc';
 
   @override
-  String get obsFilterAgent => 'Agent';
-
-  @override
   String get obsFilterModel => 'Mô hình';
 
   @override
@@ -11890,12 +12018,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get obsAgentsTitle => 'Agent';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'Hiện tất cả $count agent';
+  String get obsShowFewerConversations => 'Ẩn bớt';
+
+  @override
+  String get obsConversationsTitle => 'Cuộc trò chuyện';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hiện tất cả $count cuộc trò chuyện',
+      one: 'Hiện 1 cuộc trò chuyện',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'Hiện ít hơn';
+  String get obsColConversation => 'Cuộc trò chuyện';
+
+  @override
+  String get obsFilterConversation => 'Cuộc trò chuyện';
 
   @override
   String get obsRunsTitle => 'Lần chạy';
@@ -11949,9 +12092,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get obsStatusError => 'Lỗi';
 
   @override
-  String get obsRosterLoadError => 'Không tải được danh sách agent.';
-
-  @override
   String get obsRosterEmpty => 'Chưa có agent';
 
   @override
@@ -11978,11 +12118,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get obsRoleSubagents => 'Subagent';
 
   @override
-  String get obsRoleAdvisor => 'Cố vấn';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'Chính: $main · subagent: $sub · cố vấn: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'Chính: $main · subagent: $sub';
   }
 
   @override
@@ -12314,12 +12451,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'Nhàn rỗi';
-
-  @override
-  String get obsAgentStatusParked => 'Đỗ';
-
-  @override
-  String get obsAgentStatusAborted => 'Đã hủy';
 
   @override
   String get obsAgentKindSub => 'Sub';
@@ -12855,6 +12986,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đánh dấu phát hiện này là đã sửa. Nó không còn tính vào review.';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'Người review $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'Bỏ qua';
 
   @override
@@ -12943,6 +13079,83 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'Chỉ quản trị viên không gian làm việc mới được thay đổi.';
+
+  @override
+  String get settingsModelsTitle => 'Mô hình';
+
+  @override
+  String get settingsModelsDescription =>
+      'Mô hình và mức suy luận mà một lần chạy dùng khi không có gì chỉ định, và mô hình mà các tác vụ ngắn dùng.';
+
+  @override
+  String get settingsModelsDefaultTitle => 'Mô hình mặc định';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'Cuộc trò chuyện, node quy trình và lịch không chỉ định mô hình sẽ chạy với mô hình này. Một cuộc trò chuyện có thể đổi nó bất cứ lúc nào.';
+
+  @override
+  String get settingsModelsDefaultUnset => 'Chưa đặt';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'Khi không có mặc định, một lần chạy không chỉ định mô hình sẽ bị từ chối cho đến khi có người chọn một mô hình.';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'Mô hình cho tác vụ ngắn';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'Tiêu đề, tóm tắt và các tác vụ ngắn khác dùng mô hình này. Tự động chọn một mô hình nhanh từ nhà cung cấp của mô hình mặc định.';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'Tự động';
+
+  @override
+  String get workspaceBudgetTitle => 'Ngân sách hàng tháng';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'Mức chi tối đa mà các lần chạy của không gian làm việc này được phép tốn trong một tháng dương lịch, tính theo UTC.';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return 'Đã chi $spent trên $limit trong tháng này ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return 'Đã chi $spent trong tháng này. Chưa đặt giới hạn.';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'Giới hạn hàng tháng';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'Nhập số tiền lớn hơn 0, tối đa $max.';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'Lưu giới hạn';
+
+  @override
+  String get workspaceBudgetRemove => 'Xóa giới hạn';
+
+  @override
+  String get workspaceBudgetHardStopTitle =>
+      'Giữ các lần chạy không có người theo dõi ở mức giới hạn';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'Khi chi tiêu trong tháng này đạt giới hạn, các lần chạy bắt đầu mà không cần ai gõ (lịch, mục tiêu, trả lời pull request, báo cáo từ hội thoại con) sẽ chờ tối đa 7 ngày để có giới hạn cao hơn hoặc sang tháng sau, và agent không thể bắt đầu hội thoại con. Các lần chạy đang diễn ra sẽ hoàn tất, và tin nhắn người dùng gửi vẫn khởi động một lần chạy. Khi tắt, đạt giới hạn chỉ ghi lại một cảnh báo.';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'Đã đạt giới hạn hàng tháng';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'Các lần chạy không do ai gõ đang chờ, và agent không thể bắt đầu hội thoại con. Hãy nâng hoặc bỏ giới hạn để chúng tiếp tục, hoặc chờ đến tháng sau.';
 
   @override
   String get chatMyAccountsTitle => 'Tài khoản chat đã liên kết';
@@ -13163,6 +13376,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get audioDevicesSection => 'Thiết bị âm thanh';
 
   @override
+  String get inputProfileSection => 'Hồ sơ đầu vào';
+
+  @override
+  String get inputProfileVoiceIsolation => 'Cách ly giọng nói';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'Giọng bạn được ưu tiên. Nhạc, video và âm thanh khác xung quanh bạn sẽ được giảm nhỏ trước khi phần đọc chính tả và cuộc họp được chuyển thành văn bản.';
+
+  @override
+  String get inputProfileStudio => 'Phòng thu';
+
+  @override
+  String get inputProfileStudioHint =>
+      'Micro thu đúng như hiện có, không xử lý gì thêm. Dành cho phòng yên tĩnh hoặc micro đã tự làm sạch âm thanh.';
+
+  @override
+  String get inputProfileCustom => 'Tùy chỉnh';
+
+  @override
+  String get inputProfileCustomHint => 'Tự chọn cách xử lý âm thanh.';
+
+  @override
+  String get inputProfileEchoCancellation => 'Khử tiếng vọng';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'Loại bỏ âm thanh máy tính này đang phát khỏi micro, để video hoặc cuộc gọi không bị ghi thành lời của bạn.';
+
+  @override
+  String get inputProfileNoiseSuppression => 'Khử tiếng ồn';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'Giảm các âm thanh không phải giọng nói trước khi được chuyển thành văn bản.';
+
+  @override
   String get voiceInputBehaviorSection => 'Đọc chính tả và cuộc họp';
 
   @override
@@ -13227,9 +13477,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'Chọn agent';
-
-  @override
   String get newConversation => 'Cuộc trò chuyện mới';
 
   @override
@@ -13242,10 +13489,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Không có tác tử Content synthesizer hoặc nó không có trình chạy hoạt động';
-
-  @override
-  String get conversationNeedsAgent =>
-      'Nhắc một tác tử bằng @ để bắt đầu cuộc trò chuyện này';
 
   @override
   String get conversationTitleGenerate => 'Tạo';
@@ -13389,7 +13632,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contextSegmentDeferredTools => 'Công cụ tải khi cần';
 
   @override
-  String get contextSegmentSubagents => 'Định nghĩa subagent';
+  String get contextSegmentSubagents => 'Hội thoại con';
 
   @override
   String get contextSegmentMemory => 'Bộ nhớ';
@@ -14131,14 +14374,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa gắn gì — mọi tài khoản đều được dùng, theo thứ tự này.';
 
   @override
-  String get accountPoolInheriting =>
-      'Đang kế thừa tài khoản của không gian làm việc.';
-
-  @override
-  String get accountPoolResetToWorkspace =>
-      'Đặt lại theo tài khoản của không gian làm việc';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'hết hạn mức đến $when';
   }
@@ -14156,25 +14391,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'tài khoản đã đăng nhập';
-
-  @override
-  String get agentAccountsTab => 'Tài khoản';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => 'Nhiều tài khoản Claude Code';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'Runner này đăng nhập bằng một trong $count tài khoản Claude Code trên máy này. Chọn tài khoản, hoặc luân phiên giữa chúng, trong tab Tài khoản.';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'Tài khoản mà các lần chạy của agent này dùng. Mỗi khối bắt đầu bằng cách kế thừa lựa chọn của không gian làm việc.';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'Không có gì để luân phiên — hãy kết nối thêm một tài khoản hoặc khóa trước.';
 
   @override
   String failedToPostReply(String error) {
@@ -14382,55 +14598,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thêm kho lưu trữ sẽ checkout vào không gian này; gỡ một kho sẽ xóa thư mục của nó.';
 
   @override
-  String get agentSectionIdentity => 'Danh tính';
-
-  @override
-  String get agentSectionRuntime => 'Runtime';
-
-  @override
-  String get agentSectionGuardrails => 'Rào chắn';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cấp dưới',
-      one: '1 cấp dưới',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'Lọc nhóm…';
-
-  @override
-  String get teamsSummaryWithLeader => 'Có trưởng nhóm';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nhóm',
-      one: '1 nhóm',
-      zero: 'Không có nhóm',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return 'Xóa $name sẽ gỡ hồ sơ, liên kết skill và lịch sử chạy. Không thể hoàn tác.';
-  }
-
-  @override
-  String get resetToDefault => 'Đặt lại mặc định';
-
-  @override
-  String get newAgent => 'Agent mới';
-
-  @override
   String get newSkill => 'Skill mới';
 
   @override
@@ -14632,15 +14799,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get exportFailed => 'Không ghi được bản xuất';
-
-  @override
-  String get contextCommandNoAgent =>
-      'Không có agent trong hội thoại này, nên không có cửa sổ ngữ cảnh để mở';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'Không có agent tên “$name” trong hội thoại này. Thử: $names';
-  }
 
   @override
   String get dumpCopied => 'Đã sao chép bản ghi vào bảng tạm';
@@ -15141,40 +15299,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountPoolClear => 'Xóa danh sách';
 
   @override
-  String get selectModel => 'Chọn mô hình';
-
-  @override
-  String get allModels => 'Tất cả mô hình';
-
-  @override
   String get noModelsMatchSearch =>
       'Không có mô hình nào khớp với tìm kiếm của bạn';
-
-  @override
-  String useCustomModelId(String id) {
-    return 'Dùng “$id”';
-  }
-
-  @override
-  String get modelFree => 'Miễn phí';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens đầu ra';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return '$input đầu vào / $output đầu ra trên 1M token';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'Mức suy luận: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'Hỗ trợ mức suy luận';
 
   @override
   String profileTeamMembers(int count) {
@@ -16097,7 +16223,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'Lần chạy đã dừng vì tài khoản của nó không còn xác thực được. Hãy đăng nhập lại rồi thử lại lượt này.';
+      'Lần chạy đã dừng vì không có tài khoản Claude Code nào đăng nhập, hoặc đăng nhập không còn hoạt động. Hãy đăng nhập trong Cài đặt → Máy chủ → Nhà cung cấp mô hình, rồi thử lại lượt này.';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -16105,7 +16231,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'Lần chạy đã dừng vì thông tin xác thực của nhà cung cấp không còn hoạt động. Hãy kết nối lại trong Cài đặt → Nhà cung cấp rồi thử lại lượt này.';
+      'Lần chạy đã dừng vì thông tin xác thực của nhà cung cấp mô hình không còn hoạt động. Hãy kết nối lại trong Cài đặt → Máy chủ → Nhà cung cấp mô hình, rồi thử lại lượt này.';
 
   @override
   String get helpMenuLabel => 'Trợ giúp';
@@ -17566,6 +17692,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingStepSignIn => 'Đăng nhập';
 
   @override
+  String get onboardingStepTickets => 'Phiếu';
+
+  @override
+  String get onboardingTicketsTitle => 'Phiếu của bạn được lưu ở đâu?';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'Giữ phiếu trong Control Center, hoặc làm việc với các phiếu mà nhóm bạn đã có trong Linear. Khi dùng Linear, hãy đăng nhập để những việc bạn làm ở đó được thực hiện dưới tên bạn. Bạn có thể thay đổi điều này sau trong Cài đặt → Không gian làm việc → Tích hợp.';
+
+  @override
   String get onboardingConnectTitle => 'Chọn cách mọi người đăng nhập';
 
   @override
@@ -18432,6 +18568,18 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'Tên người dùng là cách mọi người nhắc đến bạn và cách công việc của bạn được gắn nhãn. Bạn có thể đổi tên này và tên hiển thị sau trong Cài đặt → Bạn → Hồ sơ.';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'Đặt tên cho không gian làm việc đầu tiên: một dự án, một nhóm hoặc một sáng kiến. Bạn có thể thêm logo ngay bây giờ và liên kết kho lưu trữ sau trong Cài đặt → Không gian làm việc → Kho lưu trữ.';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'Agent chạy trong sandbox nên không thể chạm vào phần còn lại của máy bạn. Bạn có thể bỏ qua bây giờ và bật sau trong Cài đặt → Máy chủ → Sandbox.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Chọn một mô hình giọng nói và cài đặt để đọc chính tả vào ô soạn tin. Parakeet TDT v3, mô hình được đề xuất, nhanh và đa ngôn ngữ, và chạy trên máy chủ của bạn. Bạn có thể bỏ qua bây giờ và bật sau trong Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp.';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19394,6 +19542,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mcpServerHeadersLabel => 'Tiêu đề';
 
   @override
+  String get mcpServerOauthClientTitle => 'Client OAuth';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'Chỉ dành cho máy chủ chỉ cho phép đăng nhập từ client đã được đăng ký trước. Để trống thì Control Center sẽ tự đăng ký.';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'Đã lưu một bí mật. Nhập bí mật mới để thay thế.';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'Nhập id client không có khoảng trắng. Bí mật client cần có id client.';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'Máy chủ này chỉ đăng nhập client đã được đăng ký trước. Hãy sửa máy chủ và nhập id client OAuth.';
+
+  @override
   String get mcpServerSecretsDescription =>
       'Giá trị được lưu như bí mật và sẽ không hiển thị lại.';
 
@@ -19759,6 +19926,164 @@ class AppLocalizationsVi extends AppLocalizations {
       'Máy chủ không nhận ra cài đặt đó.';
 
   @override
+  String get runsPageTitle => 'Lần chạy';
+
+  @override
+  String get runsPageSubtitle =>
+      'Mọi lần chạy của agent trong không gian làm việc này, mới nhất trước: chạy trên gì, kết thúc thế nào và nhật ký của nó.';
+
+  @override
+  String get runsFilterSpace => 'Không gian';
+
+  @override
+  String get runsFilterConversation => 'Cuộc trò chuyện';
+
+  @override
+  String get runsFilterRole => 'Vai trò';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return 'Hội thoại con của $title';
+  }
+
+  @override
+  String get runsFilterModel => 'Mô hình';
+
+  @override
+  String get runsFilterStatus => 'Trạng thái';
+
+  @override
+  String get runsFilterEndReason => 'Cách kết thúc';
+
+  @override
+  String get runsFilterAll => 'Tất cả';
+
+  @override
+  String get runsFilterClear => 'Xóa bộ lọc';
+
+  @override
+  String get runsEmpty => 'Không có lần chạy nào khớp';
+
+  @override
+  String get runsEmptyDescription =>
+      'Lần chạy sẽ hiện ở đây ngay khi một agent bắt đầu làm việc.';
+
+  @override
+  String get runsLoadOlder => 'Tải các lần chạy cũ hơn';
+
+  @override
+  String get runsAllLoaded => 'Không còn lần chạy cũ hơn';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'Không tải được các lần chạy cũ hơn: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return 'Lần chạy trong $conversation, $status, bắt đầu $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'Đang chạy';
+
+  @override
+  String get runEndCompleted => 'Hoàn tất';
+
+  @override
+  String get runEndError => 'Thất bại';
+
+  @override
+  String get runEndStoppedByUser => 'Người dùng đã dừng';
+
+  @override
+  String get runEndBudget => 'Đã chạm giới hạn ngân sách';
+
+  @override
+  String get runEndSilence => 'Im lặng quá lâu';
+
+  @override
+  String get runEndUsageLimit => 'Giới hạn sử dụng';
+
+  @override
+  String get runEndServerStopped => 'Máy chủ đã dừng';
+
+  @override
+  String get runEndArchived => 'Đã dừng: hội thoại đã được lưu trữ';
+
+  @override
+  String get runDetailBack => 'Tất cả lần chạy';
+
+  @override
+  String get runDetailNotFound => 'Lần chạy này không khả dụng';
+
+  @override
+  String get runDetailStarted => 'Bắt đầu';
+
+  @override
+  String get runDetailEnded => 'Đã kết thúc';
+
+  @override
+  String get runDetailDuration => 'Thời lượng';
+
+  @override
+  String get runDetailModel => 'Mô hình';
+
+  @override
+  String get runDetailEndReason => 'Cách kết thúc';
+
+  @override
+  String get runDetailConversation => 'Cuộc trò chuyện';
+
+  @override
+  String get runDetailOpenConversation => 'Mở cuộc trò chuyện';
+
+  @override
+  String get runDetailError => 'Lỗi';
+
+  @override
+  String get runDetailSummary => 'Tóm tắt';
+
+  @override
+  String get runDetailParent => 'Được khởi động bởi';
+
+  @override
+  String get runDetailChildren => 'Các lần chạy nó khởi động';
+
+  @override
+  String get runDetailTranscript => 'Bản ghi';
+
+  @override
+  String get runDetailRawLog => 'Nhật ký gốc';
+
+  @override
+  String get runDetailLogPath => 'Tệp nhật ký';
+
+  @override
+  String get runDetailCopyLogPath => 'Sao chép đường dẫn nhật ký';
+
+  @override
+  String get runDetailNoLog => 'Lần chạy này không ghi nhật ký';
+
+  @override
+  String get runDetailLogTrimmed => 'Máy chủ đã cắt bớt các dòng cũ hơn';
+
+  @override
+  String get runDetailLogFailed => 'Không đọc được nhật ký';
+
+  @override
+  String get runDetailRecord => 'Lần chạy';
+
+  @override
+  String get agentsPanelViewLogs => 'Xem nhật ký';
+
+  @override
+  String get observabilityRunsButton => 'Lần chạy';
+
+  @override
+  String get paletteRuns => 'Các lượt chạy của agent';
+
+  @override
   String get codeExecutionsTitle => 'Thực thi code';
 
   @override
@@ -19797,9 +20122,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tập lệnh từ một cuộc trò chuyện';
 
   @override
-  String get codeExecutionsScopeAgent => 'Tập lệnh của một agent';
-
-  @override
   String get codeExecutionsShowAll => 'Hiện tất cả';
 
   @override
@@ -19832,9 +20154,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get codeExecutionFactCalls => 'Lệnh gọi công cụ';
 
   @override
-  String get codeExecutionFactAgent => 'Agent';
-
-  @override
   String get codeExecutionFactSurface => 'Chạy qua';
 
   @override
@@ -19854,9 +20173,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'Tập lệnh trong lần chạy này';
-
-  @override
-  String get codeExecutionAgentScripts => 'Tập lệnh của agent này';
 
   @override
   String get codeExecutionScript => 'Tập lệnh';
@@ -20045,24 +20361,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wakeOriginWatch => 'Theo dõi';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return 'Phản hồi từ $agent';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Phản hồi từ hội thoại cha',
+      'other': 'Phản hồi từ $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'Phản hồi';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return 'Tin nhắn từ $agent';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Tin nhắn từ hội thoại cha',
+      'other': 'Tin nhắn từ $agent',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'Tin nhắn';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return 'Công việc đã xong từ $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'Công việc đã xong từ hội thoại cha',
+      'other': 'Công việc đã xong từ $agent',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20090,13 +20418,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wakeKindAttempts => 'Gửi không thành công ba lần.';
 
   @override
-  String get wakeKindAgentDeleted => 'Agent không còn tồn tại.';
+  String get wakeKindAgentDeleted => 'Hội thoại không còn tồn tại.';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'Agent đã ngừng hoạt động.';
+  String get wakeKindAgentNotDispatchable => 'Hội thoại con đã bị đóng.';
 
   @override
-  String get wakeKindAgentPaused => 'Agent đang tạm dừng.';
+  String get wakeKindConversationArchived => 'Hội thoại đã được lưu trữ.';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20151,7 +20479,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một bước kiểm tra trước khi gửi đã thất bại.';
 
   @override
-  String get wakeKindLimit => 'Đang chờ tại giới hạn sử dụng của nhà cung cấp.';
+  String get wakeKindLimit =>
+      'Đang chờ giới hạn sử dụng của nhà cung cấp được đặt lại.';
 
   @override
   String get wakeKindLimitRunLive =>
@@ -20312,45 +20641,82 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'một agent';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Đã đánh thức bộ kiểm tra cho $countString mục đang chờ',
+      'unnamed':
+          'Đã đánh thức agent của hội thoại này cho $countString mục đang chờ',
+      'other': 'Đã đánh thức $agent cho $countString mục đang chờ',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'Đã đánh thức bộ kiểm tra',
+      'unnamed': 'Đã đánh thức agent của hội thoại này',
+      'other': 'Đã đánh thức $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Đã đánh thức $agent để xử lý $count mục đang chờ',
-      one: 'Đã đánh thức $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'Lượt đánh thức cho bộ kiểm tra chưa được gửi.',
+      'unnamed': 'Lượt đánh thức cho agent của hội thoại này chưa được gửi.',
+      'other': 'Lượt đánh thức cho $agent chưa được gửi.',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return 'Lượt đánh thức cho $agent chưa được gửi.';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker':
+          'Lượt đánh thức cho bộ kiểm tra đã bị bỏ lỡ khi máy chủ đang tắt.',
+      'unnamed':
+          'Lượt đánh thức cho agent của hội thoại này đã bị bỏ lỡ khi máy chủ đang tắt.',
+      'other': 'Lượt đánh thức cho $agent đã bị bỏ lỡ khi máy chủ đang tắt.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'Lượt đánh thức cho $agent đã bị bỏ lỡ khi máy chủ đang tắt.';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Đã đặt lịch cho agent của hội thoại này.',
+      'other': 'Đã đặt lịch cho $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return 'Đã đặt lịch cho $agent.';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return 'Lịch của $agent đã kết thúc.';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Lịch của agent của hội thoại này đã kết thúc.',
+      'other': 'Lịch của $agent đã kết thúc.',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'Mở lịch';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent đã để lại ghi chú này cho chính mình, bằng lời của nó:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed':
+          'Agent của hội thoại này đã để lại ghi chú này cho chính mình, bằng lời của nó:',
+      'other': '$agent đã để lại ghi chú này cho chính mình, bằng lời của nó:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20383,8 +20749,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workFeedLimitParkCancel => 'Hủy';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'Trạng thái được giao cho $agent sau khi nén';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'Trạng thái được giao cho agent của hội thoại này sau khi nén',
+      'other': 'Trạng thái được giao cho $agent sau khi nén',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20503,17 +20873,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get goalRefusalContractInvalid =>
       'Không đọc được hợp đồng của mục tiêu.';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'Không có agent nào có tên đó.';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'Có nhiều agent cùng tên đó. Hãy dùng id của agent.';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'Bộ kiểm tra phải là một agent khác với agent đang thực hiện công việc.';
 
   @override
   String get goalRefusalCommandInvalid => 'Lệnh /goal này không đọc được.';
@@ -20704,60 +21063,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đang chờ câu trả lời trong cuộc trò chuyện.';
 
   @override
-  String get peerAsksSection => 'Yêu cầu';
-
-  @override
-  String peerAskTo(String agent) {
-    return 'Gửi tới $agent';
-  }
-
-  @override
-  String get peerAskKindAsk => 'Câu hỏi';
-
-  @override
-  String get peerAskKindConsult => 'Tham vấn';
-
-  @override
-  String get peerAskKindReview => 'Đánh giá';
-
-  @override
-  String get peerAskStatusPending => 'Đang chờ';
-
-  @override
-  String get peerAskStatusAnswered => 'Đã trả lời';
-
-  @override
-  String get peerAskStatusFailed => 'Thất bại';
-
-  @override
-  String get peerAskStatusExpired => 'Đã hết hạn';
-
-  @override
-  String get peerAskStatusCancelled => 'Đã hủy';
-
-  @override
-  String peerAskAsked(String time) {
-    return 'Đã hỏi lúc $time';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return 'Hết hạn lúc $time';
-  }
-
-  @override
-  String get peerAskPromised => 'Đã hứa sẽ trả lời';
-
-  @override
-  String get peerAskBackground => 'Chạy nền';
-
-  @override
-  String get peerAskCancel => 'Hủy yêu cầu';
-
-  @override
-  String get peerAskAlreadySettled => 'Yêu cầu này đã được xử lý xong.';
-
-  @override
   String get slashHintGoal =>
       'Làm việc hướng tới mục tiêu cho đến khi xong. Cờ: --check, --checker, --fresh, --unattended';
 
@@ -20872,16 +21177,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get improvementKindPolicy => 'Chính sách';
 
   @override
-  String get improvementKindAgentNote => 'Ghi chú agent';
-
-  @override
   String get improvementKindSkillEdit => 'Thay đổi skill';
 
   @override
   String get improvementKindSkillNew => 'Skill mới';
-
-  @override
-  String get improvementScopeAgent => 'Agent này';
 
   @override
   String get improvementScopeRepository => 'Kho lưu trữ này';
@@ -21094,9 +21393,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'Sửa định nghĩa hoàn thành';
-
-  @override
-  String get goalCheckerTitle => 'Ai kiểm tra mục tiêu này';
 
   @override
   String get goalCheckerLabel => 'Bộ kiểm tra';
@@ -21344,6 +21640,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return 'Bị giữ từ $time: hội thoại đã bị dừng. Một tin nhắn ở đó, hoặc tiếp tục các lượt đánh thức đang bị giữ, sẽ cho nó chạy lại.';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'Tiếp theo: $times';
   }
@@ -21444,12 +21745,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'Chọn một cuộc trò chuyện';
-
-  @override
-  String get scheduleAgentLabel => 'Agent';
-
-  @override
-  String get scheduleAgentHint => 'Chọn agent sẽ được đánh thức';
 
   @override
   String get scheduleNoteLabel => 'Mỗi lần chạy bắt đầu từ';
@@ -21574,9 +21869,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleSectionFacts => 'Chi tiết';
 
   @override
-  String get scheduleFactAgent => 'Đánh thức';
-
-  @override
   String get scheduleFactConversation => 'Trong';
 
   @override
@@ -21594,6 +21886,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'Kích hoạt tiếp theo';
+
+  @override
+  String get scheduleFactHeld => 'Bị giữ';
 
   @override
   String get scheduleFactLast => 'Kích hoạt gần nhất';
@@ -21759,8 +22054,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get improvementsBackToList => 'Tất cả cải tiến';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · do $agent đề xuất';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21888,19 +22183,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation =>
-      'Mỗi agent trong một cuộc trò chuyện';
+  String get dispatchLimitPerConversation => 'Mỗi hội thoại';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'Số lịch đang hoạt động hoặc tạm dừng mà một agent được giữ trong một cuộc trò chuyện.';
-
-  @override
-  String get dispatchLimitPerAgent => 'Mỗi agent';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'Số lịch đang hoạt động hoặc tạm dừng mà một agent được giữ trên toàn không gian làm việc.';
+      'Số lịch đang hoạt động hoặc tạm dừng mà một hội thoại có thể có.';
 
   @override
   String get dispatchLimitPerWorkspace => 'Trong không gian làm việc';
@@ -21955,9 +22242,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Mục tiêu';
-
-  @override
-  String get goalNodeNeedsAgent => 'Chọn agent sẽ theo đuổi mục tiêu.';
 
   @override
   String get goalNodeNeedsObjective => 'Hãy viết mục tiêu cần đạt.';
@@ -22017,7 +22301,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'Lần chạy này bị giữ: điều phối của nó đã đạt giới hạn chi phí.';
+      'Lần chạy này đang bị giữ: nó đã đạt giới hạn chi phí.';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -22033,7 +22317,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pipelineRunRaiseCap => 'Tăng giới hạn';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'Tăng giới hạn điều phối';
+  String get pipelineRunRaiseCapTitle => 'Nâng giới hạn chi phí của lần chạy';
 
   @override
   String get pipelineRunCapRaised =>
@@ -22091,24 +22375,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một đánh giá cho cuộc trò chuyện này đã đang chờ chạy.';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'Agent đó không thuộc không gian làm việc này.';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'Đã có quá nhiều lượt đánh thức đang chờ ở đây. Hãy thử lại sau khi một số đã chạy.';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'Chỉ người mà lần chạy này thay mặt mới có thể thay đổi.';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'Giới hạn mới phải lớn hơn giới hạn hiện tại và số tiền đã chi, và tối đa 1.000 USD.';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'Có người đã tăng giới hạn trước. Hãy kiểm tra giới hạn mới và thử lại.';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22127,29 +22395,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workFeedOpenImprovement => 'Mở cải tiến';
 
   @override
-  String get peerAskFailNoOutput => 'Nó kết thúc mà không có câu trả lời.';
-
-  @override
-  String get peerAskFailRunFailed => 'Lần chạy của nó đã thất bại.';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'Một người đã dừng lần chạy của nó.';
-
-  @override
-  String get peerAskFailBudget => 'Lần chạy của nó đã đạt ngân sách.';
-
-  @override
-  String get peerAskFailSilence =>
-      'Lần chạy của nó im lặng quá lâu và đã bị dừng.';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'Lần chạy của nó đã dừng ở giới hạn sử dụng của nhà cung cấp.';
-
-  @override
-  String get peerAskFailNotDelivered => 'Câu hỏi chưa bao giờ được gửi đi.';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22165,7 +22410,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các tin nhắn này sẽ được gửi khi người mà lần chạy phục vụ tiếp tục lần chạy. Nếu không được tiếp tục trong vòng 7 ngày kể từ lúc đặt lại, chúng sẽ được giữ cho người đó.';
 
   @override
-  String get wakeKindRuleFolded => 'Một sự kiện sau đó đã thay thế nó.';
+  String get wakeKindRuleFolded =>
+      'Một sự kiện sau đó của cùng theo dõi đã thay thế nó.';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22336,8 +22582,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person đã tạm dừng lịch của $agent.';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person đã tạm dừng lịch của agent của hội thoại này.',
+      'other': '$person đã tạm dừng lịch của $agent.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22346,10 +22596,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'Mục tiêu cần đạt';
-
-  @override
-  String get planNeedsWrite =>
-      'Phê duyệt hoặc thay đổi kế hoạch này cần quyền ghi trên mọi kho lưu trữ trong space này. Quản trị viên không gian làm việc có thể cấp quyền.';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22383,11 +22629,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'Chọn tất cả pull request';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'Khôi phục về phiên bản $version';
-  }
 
   @override
   String get generalSectionWakes => 'Lượt đánh thức';
@@ -23007,9 +23248,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23310,11 +23548,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'Thêm tài khoản thứ hai để thiết lập luân phiên.';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$count trên $total đang bật';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

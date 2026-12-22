@@ -4,12 +4,14 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
 import 'package:cc_domain/core/domain/services/cosine_similarity.dart';
 import 'package:cc_domain/core/domain/value_objects/money.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/prompt_builder.dart'
     show PromptBuilder, PromptConversationEntry, PromptConversationProvenance;
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/services/agent_turn_retry_policy.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_context_history.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/still_in_flight_row.dart';
 
@@ -28,8 +30,9 @@ class BuildConversationContextUseCase {
   final ConversationRepository? _conversationRepository;
   final EmbeddingPort? _embeddingPort;
 
-  /// Paged history for [execute]. Null keeps the full-conversation scan,
-  /// which tests and hosts without the fast query use.
+  /// Paged history for [execute] ([messageInHistory]). Null keeps the
+  /// full-conversation scan, which tests and hosts without the fast query
+  /// use.
   final Future<ConversationContextHistory> Function({
     required String workspaceId,
     required String spaceId,
@@ -53,19 +56,22 @@ class BuildConversationContextUseCase {
   /// message of a sibling conversation) and the anchor is not already in the
   /// fetched rows, one seed line is prepended; the parent stream's history is
   /// never copied.
+  ///
+  /// The history is the conversation's own feed without agent traffic
+  /// ([messageInHistory]): a child conversation reads only its own turns
+  /// because they are the only ones in it. [readerRole] is the role of the
+  /// run reading it: its own role's turns read as `you`.
   Future<String> execute({
     required String workspaceId,
     required String spaceId,
-    required String selfAgentId,
-    required String selfAgentName,
+    RunRole readerRole = RunRole.agent,
     required String taskDescription,
     required int characterBudget,
     required String conversationId,
   }) async => (await executeStructured(
     workspaceId: workspaceId,
     spaceId: spaceId,
-    selfAgentId: selfAgentId,
-    selfAgentName: selfAgentName,
+    readerRole: readerRole,
     taskDescription: taskDescription,
     characterBudget: characterBudget,
     conversationId: conversationId,
@@ -78,8 +84,7 @@ class BuildConversationContextUseCase {
   Future<ConversationContextParts> executeStructured({
     required String workspaceId,
     required String spaceId,
-    required String selfAgentId,
-    required String selfAgentName,
+    RunRole readerRole = RunRole.agent,
     required String taskDescription,
     required int characterBudget,
     required String conversationId,
@@ -121,7 +126,7 @@ class BuildConversationContextUseCase {
             conversationId: anchor.conversationId,
           );
           threadSeed =
-              'Replying to ${_anchorSenderLabel(anchor, selfAgentId, selfAgentName)} in '
+              'Replying to ${_senderLabel(anchor, null, null)} in '
               '"${parent?.title ?? 'conversation'}": ${anchor.content}';
         }
       }
@@ -154,8 +159,9 @@ class BuildConversationContextUseCase {
         continue;
       }
       // See [messageCountsTowardContextBudget]: summaries, system, ticket,
-      // review, queued steering, and compacted rows stay out of the window.
-      if (messageCountsTowardContextBudget(m)) {
+      // review, queued steering, and compacted rows stay out of the window,
+      // and so does agent traffic ([messageInHistory]).
+      if (messageCountsTowardContextBudget(m) && messageInHistory(m)) {
         verbatimCandidates.add(m);
       }
     }
@@ -218,7 +224,9 @@ class BuildConversationContextUseCase {
           final byId = {for (final m in hydrated) m.id: m};
           semanticHits = [
             for (final id in topIds)
-              if (byId[id] case final msg? when !msg.compacted) msg,
+              if (byId[id] case final msg?
+                  when !msg.compacted && messageInHistory(msg))
+                msg,
           ];
         }
 
@@ -231,21 +239,24 @@ class BuildConversationContextUseCase {
     }
 
     final built = buildConversationContextParts(
-      // The server's newest "Still in flight" block for this agent: a system
+      // The server's newest "Still in flight" block for this role: a system
       // row the window leaves out like every other, placed where it sits.
-      stillInFlight: newestStillInFlightRow(allMessages, selfAgentId),
+      stillInFlight: newestStillInFlightRow(allMessages, role: readerRole),
       spaceId: spaceId,
-      selfAgentId: selfAgentId,
-      selfAgentName: selfAgentName,
+      readerConversationId: conversationId,
+      readerRole: readerRole,
       messages: allMessages,
       verbatimWindow: verbatimWindow,
       summaries: summaries,
       semanticHits: semanticHits,
-      lastRunDigest: buildLastRunDigest(switch (history) {
-        null => allMessages,
-        ConversationContextHistory(:final lastAgentTurn?) => [lastAgentTurn],
-        _ => const <Message>[],
-      }),
+      lastRunDigest: buildLastRunDigest([
+        for (final m in switch (history) {
+          null => allMessages,
+          ConversationContextHistory(:final lastAgentTurn?) => [lastAgentTurn],
+          _ => const <Message>[],
+        })
+          if (messageInHistory(m)) m,
+      ]),
     );
     if (threadSeed.isEmpty) {
       return built;
@@ -282,7 +293,7 @@ String buildLastRunDigest(List<Message> messages) {
     return '';
   }
   final meta = last.metadata ?? const <String, dynamic>{};
-  final agentName = meta['agentName'] as String? ?? last.senderId;
+  final agent = _senderLabel(last, null, null);
   final outcome = meta['outcome'] as String? ?? 'completed';
   final tools = <String, int>{};
   try {
@@ -294,8 +305,7 @@ String buildLastRunDigest(List<Message> messages) {
   } catch (_) {
     // A trace that fails to decode still yields the outcome line.
   }
-  final buf = StringBuffer()
-    ..write('Agent $agentName\'s last run ended: $outcome.');
+  final buf = StringBuffer()..write('The last run of $agent ended: $outcome.');
   if (tools.isNotEmpty) {
     final parts = tools.entries
         .map((e) => e.value > 1 ? '${e.key}×${e.value}' : e.key)
@@ -336,8 +346,8 @@ class ConversationContextParts {
 /// Pure-function version of conversation context building for testability.
 String buildConversationContextPure({
   required String spaceId,
-  required String selfAgentId,
-  required String selfAgentName,
+  required String readerConversationId,
+  RunRole readerRole = RunRole.agent,
   required List<Message> messages,
   required List<Message> verbatimWindow,
   required List<Message> summaries,
@@ -345,8 +355,8 @@ String buildConversationContextPure({
   String lastRunDigest = '',
 }) => buildConversationContextParts(
   spaceId: spaceId,
-  selfAgentId: selfAgentId,
-  selfAgentName: selfAgentName,
+  readerConversationId: readerConversationId,
+  readerRole: readerRole,
   messages: messages,
   verbatimWindow: verbatimWindow,
   summaries: summaries,
@@ -365,8 +375,8 @@ String buildConversationContextPure({
 /// every resumed session.
 ConversationContextParts buildConversationContextParts({
   required String spaceId,
-  required String selfAgentId,
-  required String selfAgentName,
+  required String readerConversationId,
+  RunRole readerRole = RunRole.agent,
   required List<Message> messages,
   required List<Message> verbatimWindow,
   required List<Message> summaries,
@@ -377,8 +387,11 @@ ConversationContextParts buildConversationContextParts({
   final blocks = <String>[];
   final entries = <PromptConversationEntry>[];
 
+  // A turn is the reader's own only when its conversation wrote it: an agent
+  // row another conversation's id signs (or a pre-upgrade agent id) is
+  // somebody else's words.
   PromptConversationProvenance provenanceOf(Message m) =>
-      m.senderId == selfAgentId
+      _ownTurn(m, readerConversationId, readerRole)
       ? PromptConversationProvenance.self
       : PromptConversationProvenance.other;
 
@@ -421,7 +434,7 @@ ConversationContextParts buildConversationContextParts({
     final buf = StringBuffer('### Possibly relevant earlier messages\n');
     for (final m in semanticHits) {
       final line =
-          '- [${_senderLabel(m, selfAgentId, selfAgentName)} · ${_fmtTime(m.createdAt)}] ${m.content.trimRight()}';
+          '- [${_senderLabel(m, readerConversationId, readerRole)} · ${_fmtTime(m.createdAt)}] ${m.content.trimRight()}';
       buf.writeln(line);
       entries.add(
         PromptConversationEntry(
@@ -461,7 +474,7 @@ ConversationContextParts buildConversationContextParts({
         placeInFlight(buf);
       }
       final line =
-          '- [${_senderLabel(m, selfAgentId, selfAgentName)} · ${_fmtTime(m.createdAt)}] ${m.content.trimRight()}';
+          '- [${_senderLabel(m, readerConversationId, readerRole)} · ${_fmtTime(m.createdAt)}] ${m.content.trimRight()}';
       buf.writeln(line);
       entries.add(
         PromptConversationEntry(
@@ -491,31 +504,39 @@ ConversationContextParts buildConversationContextParts({
 String _contentRevision(Message m) =>
     PromptBuilder.promptRevisionOf(m.content.trimRight());
 
-/// The name to put in a thread's anchor seed line.
-///
-/// Falls back through the same sources the transcript renderer uses — the
-/// running agent's own name, "the user", the turn's recorded `agentName` —
-/// before it will show a raw id, because "Replying to
-/// 3f9c1a20-…" tells the model nothing about who it is answering.
-String _anchorSenderLabel(Message m, String selfAgentId, String selfAgentName) {
-  if (m.senderId == selfAgentId) {
-    return selfAgentName;
-  }
-  if (m.isUser) {
-    return 'the user';
-  }
-  final name = (m.metadata ?? const <String, dynamic>{})['agentName'];
-  return (name is String && name.isNotEmpty) ? name : m.senderId;
-}
+/// Whether [m] is a turn of the reading run: an agent row its own
+/// conversation ([readerConversationId]) wrote, in its own role.
+bool _ownTurn(Message m, String readerConversationId, RunRole readerRole) =>
+    m.senderType == SenderType.agent &&
+    m.senderId == readerConversationId &&
+    AgentTurnRetryPolicy.roleOf(m) == readerRole;
 
-String _senderLabel(Message m, String selfAgentId, String selfAgentName) {
-  if (m.senderId == selfAgentId) {
-    return 'you';
-  }
+/// How a message's sender reads in the window: `you` for a turn of the
+/// reading run ([_ownTurn]), `user` for a person, `system` for the server,
+/// `checker` for a checker's turn of the same conversation, and `assistant`
+/// for any other agent row (another conversation's, or a pre-upgrade
+/// agent's). Without a reader (a digest, a thread's anchor) a conversation's
+/// own checker turn still reads `checker`.
+String _senderLabel(
+  Message m,
+  String? readerConversationId,
+  RunRole? readerRole,
+) {
   if (m.isUser) {
     return 'user';
   }
-  return selfAgentName;
+  if (m.isSystemAuthored) {
+    return 'system';
+  }
+  if (readerConversationId != null &&
+      readerRole != null &&
+      _ownTurn(m, readerConversationId, readerRole)) {
+    return 'you';
+  }
+  final checker =
+      AgentTurnRetryPolicy.roleOf(m) == RunRole.checker &&
+      (readerConversationId == null || m.senderId == readerConversationId);
+  return checker ? 'checker' : 'assistant';
 }
 
 String _fmtTime(DateTime dt) {

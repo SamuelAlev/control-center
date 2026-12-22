@@ -21,7 +21,7 @@ void main() {
     String? description,
     String? rawStatus,
     String? spaceId,
-    String? assignedAgentId,
+    String? assignedUserId,
   }) {
     return Ticket(
       id: id,
@@ -38,7 +38,7 @@ void main() {
       description: description,
       rawStatus: rawStatus,
       spaceId: spaceId,
-      assignedAgentId: assignedAgentId,
+      assignedUserId: assignedUserId,
       createdAt: DateTime(2024, 1, 1),
       updatedAt: DateTime(2024, 1, 1),
     );
@@ -76,13 +76,13 @@ void main() {
       final updated = t.copyWith(
         title: 'New',
         status: TicketStatus.inProgress,
-        assignedAgentId: 'a1',
+        assignedUserId: 'a1',
         spaceId: 'chan-1',
         priority: TicketPriority.high,
       );
       expect(updated.title, 'New');
       expect(updated.status, TicketStatus.inProgress);
-      expect(updated.assignedAgentId, 'a1');
+      expect(updated.assignedUserId, 'a1');
       expect(updated.spaceId, 'chan-1');
       expect(updated.priority, TicketPriority.high);
       // Untouched fields are preserved.
@@ -91,12 +91,12 @@ void main() {
     });
 
     test('copyWith clear-flags null out nullable fields', () {
-      final t = makeTicket(assignedAgentId: 'a1', spaceId: 'chan-1');
+      final t = makeTicket(assignedUserId: 'a1', spaceId: 'chan-1');
       final updated = t.copyWith(
-        removeAssignedAgentId: true,
+        removeAssignedUserId: true,
         removeSpaceId: true,
       );
-      expect(updated.assignedAgentId, isNull);
+      expect(updated.assignedUserId, isNull);
       expect(updated.spaceId, isNull);
     });
 

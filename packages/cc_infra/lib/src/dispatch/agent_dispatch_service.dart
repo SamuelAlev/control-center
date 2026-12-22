@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
@@ -9,39 +9,39 @@ import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/services/run_liveness_classifier.dart';
-import 'package:cc_domain/core/domain/services/slugify.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_actor.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/isolation/path_lock_manager.dart';
 import 'package:cc_domain/features/dispatch/domain/modes/read_only_run_profile.dart';
 import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
-import 'package:cc_domain/features/dispatch/domain/registry/agent_ref.dart';
-import 'package:cc_domain/features/dispatch/domain/registry/agent_registry.dart';
 import 'package:cc_domain/features/dispatch/domain/services/run_settlement.dart';
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart'
     show nonCommandTurnInput;
-import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
-import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart'
     show wakeRunIsQuiet;
 import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
+import 'package:cc_domain/features/memory/domain/ports/space_memory_port.dart';
 import 'package:cc_domain/features/observability/domain/doom_loop_detector.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart'
     show ReadOnlyRunUnavailableException;
-import 'package:cc_infra/cc_infra.dart'
-    show WorkspaceFilesystemService, HireAgentUseCase;
+import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_infra/src/dispatch/claude_refusal_message.dart';
 import 'package:cc_infra/src/dispatch/dispatch_session.dart'
-    show kRunStoppedByUserSummary;
+    show kRunArchivedSummary, kRunStoppedByUserSummary;
 import 'package:cc_infra/src/dispatch/limit_park_service.dart';
+import 'package:cc_infra/src/dispatch/person_run_held_wakes.dart';
+import 'package:cc_infra/src/dispatch/run_skills.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
+import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 /// Result of a successful agent dispatch.
@@ -51,7 +51,8 @@ class AgentDispatchResult {
     required this.stream,
     required this.dispatchId,
     required this.runLog,
-    this.agent,
+    required this.actor,
+    required this.workingDirectory,
     this.quiet = false,
   });
 
@@ -64,8 +65,11 @@ class AgentDispatchResult {
   /// Run log tracking the agent's execution.
   final AgentRunLog runLog;
 
-  /// The agent that was dispatched, if resolved.
-  final Agent? agent;
+  /// Who runs: the conversation's agent and its run settings.
+  final RunActor actor;
+
+  /// The directory the run works in (its overlay in the space).
+  final String workingDirectory;
 
   /// Whether only schedule and watch wakes started the run: its closing
   /// message notifies no one unless the run fails or mentions them.
@@ -80,8 +84,8 @@ class AgentDispatchService {
     required this._dispatchUseCase,
     this._runLogRepo,
     this._repoProvisioner,
-    this._registry,
     this._filesystemPort,
+    this._skillMayLink,
     this._pathLock,
     this._eventBus,
     this.adapterLaunchOverrides,
@@ -90,23 +94,22 @@ class AgentDispatchService {
     this.onHarnessCredentialExhausted,
     this.credentialGate,
     this.limitParks,
+    required this._spaceMemory,
   });
 
   final AgentDispatchPort _agentDispatch;
   final DispatchAgentUseCase _dispatchUseCase;
   final AgentRunLogRepository? _runLogRepo;
 
-  /// Optional filesystem port used to heal the dispatched agent's global skill
-  /// links (`syncAgentSkillLinks`) before provisioning, so the per-agent
-  /// overlay's `.agents` symlink resolves the current skill set. Null skips the
-  /// heal (skills are expected to already be synced from hire/update).
+  /// The workspace's directories: where a run's overlay lives when the space
+  /// checks out nothing, and the workspace skills its selection links into
+  /// the overlay. Null (a test host) runs in a temporary directory and offers
+  /// no workspace skills.
   final WorkspaceFilesystemPort? _filesystemPort;
 
-  /// Process-global registry that tracks every live agent and its work-aware
-  /// activity. Optional: when null, dispatch behaves exactly as before (the
-  /// roster is simply not populated). Injected with the process-global instance
-  /// at the composition root.
-  final AgentRegistry? _registry;
+  /// The skills quarantine: a workspace skill it refuses is neither linked
+  /// into a run's overlay nor listed in its prompt. Null: none is refused.
+  final SkillLinkGate? _skillMayLink;
 
   /// Resolver for per-adapter argv + env overrides (YOLO flags, API keys).
   ///
@@ -114,10 +117,6 @@ class AgentDispatchService {
   /// to a process on this host and env overrides are host credentials, so they
   /// bound what any agent on this machine may do regardless of which workspace
   /// asked. Null leaves both empty.
-  ///
-  /// This went unwired for a long time — the only production construction site
-  /// omitted it — which meant per-adapter args and env edited in settings had
-  /// no effect on how agents launched. Keep it wired.
   final Future<({List<String> args, Map<String, String> env})> Function(
     String adapterId,
   )?
@@ -125,24 +124,23 @@ class AgentDispatchService {
 
   /// Resolves the Claude Code account dir for a run (`CLAUDE_CONFIG_DIR`), or
   /// null when the CLI should use its own credential. Server-scoped (dir is
-  /// on this host). Takes conversation so the composer's per-conversation pick
-  /// applies on every entry point; explicit `accountId` wins.
+  /// on this host). Takes the conversation so the composer's
+  /// per-conversation pick applies on every entry point; an explicit
+  /// `accountId` wins. Account pools are the workspace's.
   /// `workingDirectory` is required for workspace-trust (per config dir) so
   /// project `permissions.allow` is not silently dropped.
   final Future<ClaudeAccountPlan?> Function({
     String? workspaceId,
     String? conversationId,
-    String? agentId,
     String? accountId,
     String? workingDirectory,
   })?
   resolveClaudeConfigDir;
 
-  /// Orders a harness provider's stored credentials for one run — the harness
-  /// half of account pools. See `DispatchSession.onResolveHarnessRotation`.
+  /// Orders a harness provider's stored credentials for one run: the
+  /// workspace's account pool. See `DispatchSession.onResolveHarnessRotation`.
   final Future<AccountPoolOrder> Function({
-    String? workspaceId,
-    String? agentId,
+    required String workspaceId,
     required String providerId,
     required List<String> credentialIds,
   })?
@@ -170,9 +168,14 @@ class AgentDispatchService {
   /// start when the queue resumed it first. Null keeps the park in memory.
   final LimitParkService? Function()? limitParks;
 
-  /// Provisions/reuses the per-conversation working root with isolated repo
-  /// worktrees and returns it as the agent's working directory. Optional —
-  /// when null, the passed [dispatch] working directory is used unchanged.
+  /// The wakes a person's stop held, which their next message's run of the
+  /// conversation's agent delivers ([PersonRunHeldWakes]; the wake queue, set once it
+  /// exists). Null takes none.
+  PersonRunHeldWakes? heldWakes;
+
+  /// Provisions/reuses the space's working root with isolated repo worktrees
+  /// and the run's overlay in it. Optional: when null, the overlay is a plain
+  /// directory in the space.
   final RepoWorkspaceProvisionerPort? _repoProvisioner;
 
   /// Serializes dispatches that share a working directory: a run requesting a
@@ -180,6 +183,10 @@ class AgentDispatchService {
   /// surfacing as a `waiting_local_directory` task state. Null disables the
   /// feature (dispatches never park on a path).
   final PathLockManager? _pathLock;
+
+  /// The memory of each run's space, rendered into its prompt as the person
+  /// the run acts for may see it.
+  final SpaceMemoryPromptPort _spaceMemory;
 
   /// Event bus used to publish the `waiting_local_directory` task state when a
   /// dispatch parks on a held path, and `AgentRunSettled` when this service
@@ -196,6 +203,28 @@ class AgentDispatchService {
         : RunSettlement(runLogs: repo, eventBus: _eventBus);
   }
 
+  /// The memory of [actor]'s space as [requestedByUserId] (null: nobody)
+  /// may see it, or null without a memory. A failed read logs and leaves the
+  /// section out: the run still starts.
+  Future<String?> _spaceMemorySection(
+    RunActor actor,
+    String? requestedByUserId,
+  ) async {
+    try {
+      return await _spaceMemory.promptSectionFor(
+        workspaceId: actor.workspaceId,
+        conversationId: actor.conversationId,
+        actingUserId: requestedByUserId,
+      );
+    } on Object catch (error) {
+      CcInfraLog.warning(
+        'AgentDispatchService: space memory of conversation '
+        '${actor.conversationId} left out: $error',
+      );
+      return null;
+    }
+  }
+
   /// Maps a live run log id to the dispatch id of its in-flight process, so a
   /// specific run can be stopped without cross-killing other concurrent
   /// dispatches. Entries are added on [dispatch] and removed when the run
@@ -204,30 +233,28 @@ class AgentDispatchService {
 
   final _uuid = const Uuid();
 
-  /// Dispatches an agent to process a prompt, returning a stream of events and metadata.
-  ///
-  /// [workspaceId] owns the run: it scopes the run log, the conversation
-  /// worktree and the live-agent roster entry. A run cannot be recorded without
-  /// it, so it is required rather than resolved.
+  /// Dispatches [actor] (one agent of one conversation, on its run settings)
+  /// to process [prompt], returning a stream of events and metadata.
   ///
   /// [requestedByUserId] is the human on whose behalf the run executes; it is
   /// threaded to the dispatch port so the run's git commits carry an honest
-  /// co-author trailer and per-user credentials apply. Null attributes the run
-  /// to the server owner.
+  /// co-author trailer and per-user credentials apply. Null is a run nobody
+  /// asked for.
   ///
   /// [freshHistory] starts the run with no history from before it (no
   /// conversation window in the prompt, no resumed transcript or native
-  /// session); [readOnly] runs it with the review mode's capabilities. See
-  /// `AgentDispatchPort.start`.
+  /// session); `actor.readOnly` runs it with the review mode's capabilities.
+  /// See `AgentDispatchPort.start`.
+  ///
+  /// [role], [parentRunId] and [spawnToolCallId] place a child run (a child
+  /// conversation's, or a lane's own subagent) under the run that started it.
+  /// Throws `RunSettingsUnavailableException` when the actor's lane is not
+  /// one this server has, or its model or effort is not a plain value.
   Future<AgentDispatchResult> dispatch({
-    required String agentId,
+    required RunActor actor,
     required String prompt,
-    required String workingDirectory,
-    required String workspaceId,
     required bool freshHistory,
-    required bool readOnly,
-    String? adapterId,
-    String? conversationId,
+    required WakeContext wakeContext,
     String? spaceId,
     String? ticketId,
     String? pipelineRunId,
@@ -235,16 +262,64 @@ class AgentDispatchService {
     String? requestedByUserId,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
-    required WakeContext wakeContext,
-    MentionContext? mentionContext,
     AgentRunRole role = AgentRunRole.main,
-    String? parentAgentId,
+    String? parentRunId,
+    String? spawnToolCallId,
     int? costCapMicros,
     String? claudeAccountId,
     List<String> promptImageRefs = const [],
     List<MentionedDocumentContext> mentionedDocuments = const [],
-    String? modelOverride,
   }) async {
+    final readOnly = actor.readOnly;
+    final workspaceId = actor.workspaceId;
+    final conversationId = actor.conversationId;
+    // A person's message to the conversation's agent first takes what their
+    // stop held there, so this run reads it in its wake-data envelope; a
+    // refusal holds it again.
+    final held = heldWakes;
+    final person = requestedByUserId;
+    final taking =
+        held == null ||
+            actor.role != RunRole.agent ||
+            wakeContext.wakeReason != WakeReason.userMessage ||
+            wakeContext.hasWakes ||
+            person == null ||
+            person.isEmpty
+        ? null
+        : await held.takeForPersonRun(
+            workspaceId,
+            conversationId,
+            userId: person,
+          );
+    if (taking != null) {
+      try {
+        final result = await dispatch(
+          actor: actor,
+          prompt: prompt,
+          freshHistory: freshHistory,
+          wakeContext: taking,
+          spaceId: spaceId,
+          ticketId: ticketId,
+          pipelineRunId: pipelineRunId,
+          pipelineStepId: pipelineStepId,
+          requestedByUserId: requestedByUserId,
+          expectedOutputSchema: expectedOutputSchema,
+          outputContractMode: outputContractMode,
+          role: role,
+          parentRunId: parentRunId,
+          spawnToolCallId: spawnToolCallId,
+          costCapMicros: costCapMicros,
+          claudeAccountId: claudeAccountId,
+          promptImageRefs: promptImageRefs,
+          mentionedDocuments: mentionedDocuments,
+        );
+        await held!.takenBy(workspaceId, taking, runId: result.runLog.id);
+        return result;
+      } on Object {
+        await held!.notTaken(workspaceId, taking);
+        rethrow;
+      }
+    }
     // A read-only run needs the sandbox: refused here, before any run row,
     // preparation or credential wait, so its wake is skipped with the kind
     // and no failed run is left behind (the session checks again).
@@ -253,87 +328,62 @@ class AgentDispatchService {
     }
     final startedAt = DateTime.now();
     final preparationClock = Stopwatch()..start();
-    // Prepare the dispatch (resolve agent + build prompt) FIRST so we can derive
-    // the per-agent slug and heal its skills before provisioning the
-    // conversation overlay cwd. `workingDirectory` here is the agent's global
-    // dir (the fallback / symlink-target source); the resolved cwd is computed
-    // below and threaded into the actual process spawn.
     // Only a signed-in person's message can act as a command. Any other
     // run's text that opens with a slash is fenced, so no backend (a
     // resumed Claude session gets the bare text) reads it as one.
     final commandsAllowed = wakeContext.allowsCommands(
       requestedByUserId: requestedByUserId,
     );
+    final adapter = DispatchAgentUseCase.adapterFor(actor);
+    final skills = RunSkills(_filesystemPort, mayLink: _skillMayLink);
+    final offered = await skills.workspaceSkillsFor(actor);
     final prepared = await _dispatchUseCase.execute(
-      workspaceId: workspaceId,
-      agentId: agentId,
+      actor: actor,
       prompt: commandsAllowed ? prompt : nonCommandTurnInput(prompt),
       freshHistory: freshHistory,
       spaceId: spaceId,
-      conversationId: conversationId,
-      adapterId: adapterId,
+      spaceMemory: await _spaceMemorySection(actor, requestedByUserId),
       wakeContext: wakeContext,
-      mentionContext: mentionContext,
+      // The built-in harness lists the skills in its own system prompt, with
+      // the path to read; every other lane gets the index in the prompt.
+      skills: adapter.transport == AdapterTransport.harness
+          ? const []
+          : [for (final skill in offered) skill.promptSkill],
     );
     // A read-only run only where its backend holds it to reading: refused
     // here, still before any run row, on one that cannot (ACP).
-    if (readOnly && !ReadOnlyRunProfile.enforcedOn(prepared.transport)) {
+    if (readOnly &&
+        !ReadOnlyRunProfile.enforcedOn(prepared.adapter.transport)) {
       throw const ReadOnlyRunUnavailableException.backend();
     }
     final contextReadyMs = preparationClock.elapsedMilliseconds;
 
-    final agent = prepared.agent;
-    final agentSlug = agentSlugFor(agent, agentId);
-
-    // Heal the global agent dir's skill links so the per-agent overlay's
-    // `.agents` symlink resolves the current skill set. Best-effort: a failure
-    // is logged and never blocks dispatch (skills are normally synced at
-    // hire/update time).
-    final fs = _filesystemPort;
-    if (fs != null && agent != null && workspaceId.isNotEmpty) {
-      try {
-        await fs.syncAgentSkillLinks(
-          workspaceId,
-          agentSlug,
-          agent.skills.toList(),
-        );
-      } catch (e, st) {
-        CcInfraLog.warning(
-          'AgentDispatchService: skill heal failed for $agentSlug: $e\n$st',
-        );
-      }
-    }
-
-    // Resolve the per-agent overlay cwd (AGENTS.md + .agents + repos symlinks)
-    // with isolated CoW worktrees. Reuses any worktree pre-provisioned for a
-    // ticket; [workingDirectory] (the agent dir) when there is nothing to
-    // isolate. A failed preparation refuses the dispatch.
+    // The run's overlay in the space: its conversation's and role's own
+    // directory next to the space's shared worktrees, which every
+    // conversation of the space works in. A failed preparation refuses the
+    // dispatch.
     final resolvedWorkingDirectory = await _resolveWorkingDirectory(
       workspaceId: workspaceId,
-      // The SPACE owns the copy-on-write worktree (its conversations share
-      // it), and a conversation id can no longer stand in for it — a run with
-      // no space simply falls back to the agent's own directory.
       spaceId: spaceId,
-      // The conversation keys the overlay, though: it holds the run's
-      // `.mcp.json` and repo-skill projection, so each conversation gets its
-      // own and two of them run the same agent side by side.
       conversationId: conversationId,
+      runRole: actor.role,
       ticketId: ticketId,
-      agentSlug: agentSlug,
-      agentConfigDir: workingDirectory,
-      fallback: workingDirectory,
     );
 
     // Stopped while we were waiting for the clone. Refuse LOUDLY rather than
-    // starting the agent in the fallback directory: the caller asked for a run
-    // in a workspace that no longer exists, and silently running it somewhere
-    // else is the failure this guard exists to prevent. Thrown before the run
-    // log is written, so nothing terminal is left behind either.
+    // starting the agent somewhere else: the caller asked for a run in a
+    // workspace that no longer exists. Thrown before the run log is written,
+    // so nothing terminal is left behind either.
     if (_spaceProvisioningStopped(workspaceId, spaceId)) {
       throw StateError(
         'Dispatch refused: preparation of space $spaceId was stopped',
       );
     }
+    // The workspace skills the actor's selection offers, linked into the
+    // overlay's `.agents/skills` (read-only through the skills mount). The
+    // overlay is this conversation's and role's alone.
+    await skills.linkInto(resolvedWorkingDirectory, offered);
+    final skillsDir = await skills.workspaceSkillsDir(workspaceId);
 
     final runLogId = _uuid.v4();
 
@@ -345,46 +395,41 @@ class AgentDispatchService {
     // Resolved (and, when it refuses, gated) BEFORE the path lock on purpose. A
     // run parked on a credential can sit there for minutes, and holding the
     // working directory's lease for that whole time would park every other
-    // dispatch into the same worktree behind a run that has not started.
+    // dispatch into the same overlay behind a run that has not started.
     final claudePlan = await _resolveClaudeAccounts(
       workspaceId: workspaceId,
-      conversationId: prepared.effectiveConversationId,
-      agentId: agentId,
+      conversationId: conversationId,
       accountId: claudeAccountId,
       spaceId: spaceId,
-      agentName: prepared.agent?.name,
       runLogId: runLogId,
       parks: limitParks?.call(),
-      // Built only for a park: a dispatch with no workspace or run id has
-      // nothing a park could resume.
-      parkRun: () => workspaceId.isEmpty || runLogId.isEmpty
-          ? null
-          : LimitParkRun(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              conversationId: prepared.effectiveConversationId,
-              agentId: agentId,
-              runId: runLogId,
-              requestedByUserId: requestedByUserId,
-              wakeReason: wakeContext.wakeReason,
-              wakeIds: wakeContext.wakeIds,
-              adapter: prepared.resolvedAdapterId,
-              modelId: modelOverride ?? prepared.agent?.modelId,
-            ),
+      parkRun: () => LimitParkRun(
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        conversationId: conversationId,
+        runRole: actor.role,
+        runId: runLogId,
+        requestedByUserId: requestedByUserId,
+        wakeReason: wakeContext.wakeReason,
+        // A person's run is theirs whatever held wakes it took: a restart
+        // keeps its park (the taken wakes go back to the queue).
+        wakeIds: wakeContext.takesHeld ? const [] : wakeContext.wakeIds,
+        adapter: actor.settings.adapterId,
+        modelId: actor.settings.modelId,
+      ),
     );
 
     // Park this run when another in-flight run owns the same working directory:
     // the path lock serializes same-path dispatches and surfaces the wait as a
     // `waiting_local_directory` task state. Released when the run's event stream
-    // ends. No-op (acquires instantly) when the feature is off or the path is
-    // free. The overlay is per agent AND conversation, so this only queues a
-    // second run of one agent in one conversation; other conversations in the
-    // space run alongside it.
+    // ends. The overlay is one conversation's and role's, so the lock only
+    // queues a second run of one role in one conversation; the tree's other
+    // conversations, and the conversation's checker, run alongside it.
     PathLockHandle? pathLockHandle;
     final pathLock = _pathLock;
     if (pathLock != null) {
       pathLockHandle = await pathLock.acquire(
-        resolvedWorkingDirectory,
+        '$resolvedWorkingDirectory#$conversationId#${actor.role.wire}',
         runLogId,
         onWait: (holder) => _eventBus?.publish(
           TaskWaitingLocalDirectory(
@@ -393,7 +438,7 @@ class AgentDispatchService {
             lockedPath: resolvedWorkingDirectory,
             holderTaskId: holder,
             workspaceId: workspaceId,
-            agentId: agentId,
+            conversationId: conversationId,
             occurredAt: DateTime.now(),
           ),
         ),
@@ -401,41 +446,35 @@ class AgentDispatchService {
     }
 
     // Everything from here to the hand-off runs under the lock, so a throw in
-    // between must give it back. Without this the lease leaked: the release is
-    // wired to the event stream's `done`, and a dispatch that failed BEFORE
-    // there was a stream (the account plan, the process spawn) left the path
-    // held by a run that no longer existed. Every later dispatch into that same
-    // working directory then parked forever — no process, no run log, and a
-    // pipeline step suspended on a task that was never created. That is a wedge
-    // only a server restart clears, and it is silent.
+    // between must give it back: the release is wired to the event stream's
+    // `done`, and a dispatch that failed BEFORE there was a stream would
+    // otherwise leave the path held by a run that no longer exists.
     try {
       // Resolve per-adapter argv + env overrides (YOLO flags, API keys) from the
       // app-layer resolver when wired; otherwise both stay empty.
-      final overrides =
-          prepared.resolvedAdapterId == null || adapterLaunchOverrides == null
+      final overrides = adapterLaunchOverrides == null
           ? const (args: <String>[], env: <String, String>{})
-          : await adapterLaunchOverrides!(prepared.resolvedAdapterId!);
+          : await adapterLaunchOverrides!(actor.settings.adapterId);
       final runLog = AgentRunLog(
         id: runLogId,
-        agentId: agentId,
+        runRole: actor.role,
         workspaceId: workspaceId,
-        conversationId: prepared.effectiveConversationId,
-        // The space the run belongs to. It used to be left null and read back
-        // as `spaceId ?? conversationId`, which only worked while the two ids
-        // were the same value.
+        conversationId: conversationId,
         spaceId: spaceId,
         ticketId: ticketId,
         startedAt: startedAt,
         status: RunStatus.pending,
-        adapter: prepared.resolvedAdapterId,
-        modelId: modelOverride ?? prepared.agent?.modelId,
-        effort: prepared.agent?.effort ?? 'default',
+        adapter: actor.settings.adapterId,
+        modelId: actor.settings.modelId,
+        effort: actor.settings.effort ?? 'default',
         taskFamily: prepared.mode.name,
         pipelineRunId: pipelineRunId,
         pipelineStepId: pipelineStepId,
         expectedOutputSchema: expectedOutputSchema,
         outputContractMode: outputContractMode,
         role: role,
+        parentRunId: parentRunId,
+        spawnToolCallId: spawnToolCallId,
         // Who the run is for, on the row itself, so it survives a restart:
         // the settlement of a run reaped at boot, killed, or closed by
         // `completeIfActive` names it from here. Null for a server run.
@@ -454,6 +493,8 @@ class AgentDispatchService {
       );
       await _runLogRepo?.upsert(runLog);
       final handle = _agentDispatch.start(
+        actor: actor,
+        freshHistory: freshHistory,
         cliName: prepared.cliName,
         prompt: prepared.effectivePrompt,
         // The structured prompt, so a native-resumed runner can build the
@@ -474,30 +515,18 @@ class AgentDispatchService {
         // command parser on any lane (null here).
         userText: commandsAllowed ? prepared.rawUserText : null,
         workingDirectory: resolvedWorkingDirectory,
-        // The agent's global config dir (AGENTS.md + .agents source) is mounted
-        // read-only alongside the writable cwd so the overlay symlinks resolve.
-        agentConfigDir: workingDirectory,
-        // A retry-with-a-different-model overrides the agent's configured
-        // one for this run only; the agent record is untouched.
-        modelId: modelOverride ?? prepared.agent?.modelId,
-        agentId: agentId,
-        agentName: prepared.agent?.name,
-        workspaceId: workspaceId,
-        conversationId: prepared.effectiveConversationId,
+        // The workspace skills the overlay's links point into, mounted
+        // read-only beside the writable overlay.
+        skillsDir: skillsDir,
         spaceId: spaceId,
         runLogId: runLogId,
         ticketId: ticketId,
         requestedByUserId: requestedByUserId,
         wakeContext: wakeContext,
         mode: prepared.mode,
-        freshHistory: freshHistory,
-        readOnly: readOnly,
         // Blob references for images the human attached to the triggering
         // message; the dispatch session resolves them per workspace.
         imagePaths: promptImageRefs.isEmpty ? null : promptImageRefs,
-        silenceTimeoutMinutes: prepared.agent?.silenceTimeoutMinutes,
-        effortLevel: prepared.agent?.effort,
-        contextWindowTokens: prepared.agent?.contextSize,
         adapterArgsOverride: overrides.args,
         adapterEnvOverride: overrides.env,
         claudeConfigDir: claudePlan?.accounts.firstOrNull?.configDir,
@@ -516,37 +545,13 @@ class AgentDispatchService {
 
       _runToDispatch[runLogId] = handle.dispatchId;
 
-      // Track the agent in the process-global registry so the work-aware roster
-      // can show who is alive and what they are doing. Only workspace-scoped
-      // dispatches join the roster (workspace is the isolation boundary); a
-      // workspace-less one-shot run is not part of any workspace's roster.
-      final trackedRegistry = (_registry != null && workspaceId.isNotEmpty)
-          ? _registry
-          : null;
-      if (trackedRegistry != null) {
-        trackedRegistry.register(
-          RegisterAgentInput(
-            id: agentId,
-            displayName: prepared.agent?.name ?? agentId,
-            workspaceId: workspaceId,
-            conversationId: prepared.effectiveConversationId,
-            dispatchId: handle.dispatchId,
-            // Mirror the run's role into the live roster so the Agent Hub shows
-            // main vs sub vs advisor. Names align across the two enums.
-            kind: AgentKind.values.byName(role.name),
-            parentId: parentAgentId,
-          ),
-        );
-      }
-
       // Per-dispatch repeating-tool-call guard (PRD 06 #3). Detects the agent
       // calling the same tool with identical args N times in a row and flags the
-      // run as looping so it surfaces in observability (and, with the harness,
-      // can be steered/aborted before it burns unbounded tokens).
+      // run as looping so it surfaces in observability.
       final doomLoop = DoomLoopDetector();
-      // Latch so the loop side effects (roster notice + the looping-liveness DB
-      // write) fire exactly once per dispatch, not on every subsequent identical
-      // tool call once the streak is past threshold.
+      // Latch so the looping-liveness DB write fires exactly once per
+      // dispatch, not on every subsequent identical tool call once the streak
+      // is past threshold.
       var loopMarked = false;
       var timingsEmitted = false;
       void emitPreparationTimings(EventSink<AgentProcessEvent> sink) {
@@ -571,10 +576,9 @@ class AgentDispatchService {
       }
 
       return AgentDispatchResult(
-        // Tap the event stream to keep the roster live: tool calls become the
-        // agent's current activity and the terminal DoneEvent flips it to idle.
-        // The transformer preserves cancellation and the source stream kind.
-        // Preparation timings precede even an immediate startup error.
+        // Tap the event stream for the doom-loop guard. The transformer
+        // preserves cancellation and the source stream kind. Preparation
+        // timings precede even an immediate startup error.
         stream: _withLockRelease(
           handle.events.transform(
             StreamTransformer<
@@ -583,17 +587,10 @@ class AgentDispatchService {
             >.fromHandlers(
               handleData: (event, sink) {
                 emitPreparationTimings(sink);
-                if (trackedRegistry != null) {
-                  _updateRegistryFromEvent(trackedRegistry, agentId, event);
-                }
                 if (!loopMarked) {
                   final loopingTool = _recordDoomLoop(doomLoop, event);
                   if (loopingTool != null) {
                     loopMarked = true;
-                    trackedRegistry?.setActivity(
-                      agentId,
-                      'doom loop: $loopingTool',
-                    );
                     unawaited(_markLooping(workspaceId, runLogId));
                   }
                 }
@@ -613,8 +610,11 @@ class AgentDispatchService {
         ),
         dispatchId: handle.dispatchId,
         runLog: runLog,
-        agent: prepared.agent,
-        quiet: wakeRunIsQuiet([for (final w in wakeContext.wakes) w.reason]),
+        actor: actor,
+        workingDirectory: resolvedWorkingDirectory,
+        quiet:
+            !wakeContext.takesHeld &&
+            wakeRunIsQuiet([for (final w in wakeContext.wakes) w.reason]),
       );
     } on Object catch (error) {
       pathLockHandle?.release();
@@ -711,37 +711,15 @@ class AgentDispatchService {
     );
   }
 
-  /// Reflects a single dispatch event into the registry: a tool call sets the
-  /// agent's current activity (normalized by the registry) and the terminal
-  /// [DoneEvent] marks the agent idle. Other events are roster-irrelevant.
-  void _updateRegistryFromEvent(
-    AgentRegistry registry,
-    String agentId,
-    AgentProcessEvent event,
-  ) {
-    switch (event) {
-      case ToolCallEvent(:final toolName):
-        if (toolName.isNotEmpty) {
-          registry.setActivity(agentId, toolName);
-        }
-      case DoneEvent():
-        registry.setStatus(agentId, AgentStatus.idle);
-      default:
-        break;
-    }
-  }
-
   /// Resolves Claude Code accounts, parking instead of failing when none can
   /// serve. Re-resolves from scratch after each unblock (stale dir must not
   /// resume). Re-parks if the fresh plan still refuses; registry deadline
   /// bounds the wait. Non-usable exits return the refusal for the session.
   Future<ClaudeAccountPlan?> _resolveClaudeAccounts({
     required String workspaceId,
-    required String? conversationId,
-    required String? agentId,
+    required String conversationId,
     required String? accountId,
     required String? spaceId,
-    required String? agentName,
     required String runLogId,
     required LimitParkService? parks,
     required LimitParkRun? Function() parkRun,
@@ -753,7 +731,6 @@ class AgentDispatchService {
     Future<ClaudeAccountPlan?> resolveOnce() => resolve(
       workspaceId: workspaceId,
       conversationId: conversationId,
-      agentId: agentId,
       accountId: accountId,
     );
 
@@ -785,8 +762,6 @@ class AgentDispatchService {
           workspaceId: workspaceId,
           spaceId: spaceId,
           conversationId: conversationId,
-          agentId: agentId,
-          agentName: agentName,
         ),
         // Re-resolving IS the probe: it re-reads the registry, re-mirrors each
         // credential from the keychain and re-reads plan headroom, which is the
@@ -829,71 +804,73 @@ class AgentDispatchService {
     return provisioner.isSpaceProvisioningCancelled(workspaceId, spaceId);
   }
 
-  /// Resolves the agent's working directory to the per-agent overlay in the
-  /// SPACE's root (sharing the space's isolated repo worktrees), or returns
-  /// [fallback] (the agent dir) when no provisioner is wired, there is no
-  /// space+workspace context, or the space checks out no repo. Throws when
-  /// the space's preparation failed.
-  ///
-  /// [agentSlug] and [conversationId] key the overlay
-  /// (`agents/<agentOverlayDirName>/`); [agentConfigDir] is the
-  /// agent's global dir — the symlink-target source for the overlay's AGENTS.md
-  /// + `.agents`.
+  /// The run's overlay: `<spaceRoot>/agents/<conversationOverlayDirName>`
+  /// (its conversation and role), next to the space's shared worktrees
+  /// (`../../repos`) when the space checks any out. What a run is handed
+  /// there (`AGENTS.md`, its skill links) is never another run's to rewrite.
+  /// Throws when the space's preparation failed.
   Future<String> _resolveWorkingDirectory({
     required String workspaceId,
     required String? spaceId,
-    required String? conversationId,
+    required String conversationId,
+    required RunRole runRole,
     required String? ticketId,
-    required String agentSlug,
-    String? agentConfigDir,
-    required String fallback,
   }) async {
-    final provisioner = _repoProvisioner;
-    if (provisioner == null ||
-        workspaceId.isEmpty ||
-        spaceId == null ||
-        spaceId.isEmpty) {
-      return fallback;
-    }
-    final workspace = await provisioner.ensureSpaceWorkspace(
-      SpaceWorkspaceRequest(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        agentSlug: agentSlug,
-        conversationId: conversationId,
-        agentConfigDir: agentConfigDir,
-        ticketId: ticketId,
-      ),
+    final overlayName = conversationOverlayDirName(
+      conversationId,
+      role: runRole,
     );
-    return switch (workspace) {
-      SpaceWorkspaceReady(:final path) => path,
-      // Nothing to isolate: the agent works in its own directory.
-      SpaceWorkspaceUnavailable(
-        reason: SpaceWorkspaceUnavailableReason.noRepos,
-      ) =>
-        fallback,
-      // The caller refuses the run ([_spaceProvisioningStopped]).
-      SpaceWorkspaceUnavailable(
-        reason: SpaceWorkspaceUnavailableReason.cancelled,
-      ) =>
-        fallback,
-      // Running the agent in its global directory instead would do the work
-      // against none of the space's repos, and nobody would know.
-      SpaceWorkspaceUnavailable(
-        reason: SpaceWorkspaceUnavailableReason.failed,
-        :final message,
-      ) =>
-        throw StateError(
-          'Dispatch refused: space $spaceId could not be prepared: $message',
+    final provisioner = _repoProvisioner;
+    if (provisioner != null && spaceId != null && spaceId.isNotEmpty) {
+      final workspace = await provisioner.ensureSpaceWorkspace(
+        SpaceWorkspaceRequest(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          runRole: runRole,
+          ticketId: ticketId,
         ),
-    };
+      );
+      switch (workspace) {
+        case SpaceWorkspaceReady(:final path):
+          return path;
+        case SpaceWorkspaceUnavailable(
+          reason: SpaceWorkspaceUnavailableReason.noRepos ||
+              SpaceWorkspaceUnavailableReason.cancelled,
+        ):
+          // Nothing to isolate (or stopped: the caller refuses the run):
+          // the overlay is a plain directory in the space.
+          break;
+        // Running somewhere else instead would do the work against none of
+        // the space's repos, and nobody would know.
+        case SpaceWorkspaceUnavailable(
+          reason: SpaceWorkspaceUnavailableReason.failed,
+          :final message,
+        ):
+          throw StateError(
+            'Dispatch refused: space $spaceId could not be prepared: $message',
+          );
+      }
+    }
+    final fs = _filesystemPort;
+    final String root;
+    if (fs == null) {
+      root = p.join(Directory.systemTemp.path, 'cc-runs', workspaceId);
+    } else if (spaceId != null && spaceId.isNotEmpty) {
+      root = await fs.ensureSpaceDir(workspaceId, spaceId);
+    } else {
+      root = p.join(await fs.workspaceDir(workspaceId), 'runs');
+    }
+    final dir = p.join(root, kAgentOverlaysDirName, overlayName);
+    await Directory(dir).create(recursive: true);
+    return dir;
   }
 
   /// Marks [runLog] completed (idempotent) and forgets its dispatch mapping.
   ///
   /// The workspace comes from [AgentRunLog.workspaceId] — the run owns it. A run
   /// log with no workspace was never persisted (the repository rejects it), so
-  /// there is no row to complete and only the roster is updated.
+  /// there is no row to complete and only the dispatch mapping is updated.
   ///
   /// [latency] carries the run's observed stage timings (submitted →
   /// firstModelDelta → firstUsefulText), and [verification] the independent
@@ -920,9 +897,6 @@ class AgentDispatchService {
     bool resumedNativeSession = false,
   }) async {
     _runToDispatch.remove(runLog.id);
-    // The run is over: the agent stays in the roster but goes idle. Idempotent
-    // with the DoneEvent tap (setStatus no-ops when already idle).
-    _registry?.setStatus(runLog.agentId, AgentStatus.idle);
     final workspaceId = runLog.workspaceId;
     if (workspaceId == null || workspaceId.isEmpty) {
       return;
@@ -974,7 +948,7 @@ class AgentDispatchService {
     }
     await _propagateCostToParent(
       workspaceId,
-      runLog.agentId,
+      existing.parentRunId,
       cost?.costMicros ?? 0,
     );
   }
@@ -983,7 +957,7 @@ class AgentDispatchService {
   /// observation per stage.
   ///
   /// Merge rather than replace: the row may already carry timings recorded by
-  /// an earlier write (a subagent's own recorder, a mid-run flush), and the
+  /// an earlier write (a mid-run flush), and the
   /// earliest boundary is the one that means "time to first".
   static RunLatencyProfile _mergeLatency(
     RunLatencyProfile existing,
@@ -993,12 +967,11 @@ class AgentDispatchService {
   /// Stamps [cost] with the run's wall-clock duration when nothing upstream
   /// measured one.
   ///
-  /// A subagent times itself (`DispatchSession._spawnSubagent` — it has no
-  /// process for the reaper to time), but a TOP-LEVEL run's duration can only
-  /// come from `UsageEvent.durationMs` and the built-in harness emits usage
-  /// without it. Left alone, every main run persists `durationMs: null` and its
-  /// activity header reads "—". Measured here, at the one place that already
-  /// knows both ends of the run, so it holds for every adapter.
+  /// A run's duration can otherwise only come from `UsageEvent.durationMs`,
+  /// and the built-in harness emits usage without it. Left alone, every run
+  /// persists `durationMs: null` and its activity header reads "—". Measured
+  /// here, at the one place that already knows both ends of the run, so it
+  /// holds for every adapter.
   RunCost? _timed(RunCost? cost, DateTime startedAt, DateTime completedAt) {
     final elapsed = completedAt.difference(startedAt).inMilliseconds;
     if (cost == null) {
@@ -1023,35 +996,21 @@ class AgentDispatchService {
     );
   }
 
-  /// Rolls a dispatched child's final reported spend into its spawning
-  /// parent's active run. Internal task children complete by a separate path.
-  /// The database increment is atomic across dispatch services and processes.
-  ///
-  /// The parent run is looked up inside [workspaceId] — the child's own
-  /// workspace. A spawning parent always shares it: a subagent cannot cross the
-  /// isolation boundary.
+  /// Rolls a child run's final reported spend into the run that started it
+  /// ([parentRunId]). The database increment is atomic across dispatch
+  /// services and processes, and the parent always shares the child's
+  /// workspace: a child run lives in its parent's tree.
   Future<void> _propagateCostToParent(
     String workspaceId,
-    String agentId,
+    String? parentRunId,
     int amountMicros,
   ) async {
-    if (amountMicros <= 0) {
-      return;
-    }
-    final parentId = _registry?.get(agentId)?.parentId;
-    if (parentId == null) {
-      return;
-    }
-    final parentRun = await _runLogRepo?.activeRunForAgent(
-      workspaceId,
-      parentId,
-    );
-    if (parentRun == null) {
+    if (amountMicros <= 0 || parentRunId == null || parentRunId.isEmpty) {
       return;
     }
     await _runLogRepo?.addChildCostMicros(
       workspaceId,
-      parentRun.id,
+      parentRunId,
       amountMicros,
     );
   }
@@ -1078,9 +1037,6 @@ class AgentDispatchService {
     DateTime? limitResetsAt,
   }) async {
     _runToDispatch.remove(runLog.id);
-    // The run ended (in error): the agent goes idle but stays registered so it
-    // can be re-dispatched. A hard kill maps to `aborted`, not here.
-    _registry?.setStatus(runLog.agentId, AgentStatus.idle);
     final workspaceId = runLog.workspaceId;
     if (workspaceId == null || workspaceId.isEmpty) {
       return;
@@ -1168,46 +1124,39 @@ class AgentDispatchService {
   /// Either way the run settles as [RunEndReason.stoppedByUser]: the session's
   /// terminate stamps that reason itself, and this close writes it when the
   /// session had nothing to stamp.
-  Future<void> stopRun(String workspaceId, String runLogId) async {
+  Future<void> stopRun(String workspaceId, String runLogId) =>
+      _stop(workspaceId, runLogId, RunEndReason.stoppedByUser);
+
+  /// Stops the run [runLogId] as [stopRun] does, because its conversation's
+  /// tree was archived: it settles as [RunEndReason.archived], which holds
+  /// nothing for a person afterwards.
+  Future<void> stopRunArchived(String workspaceId, String runLogId) =>
+      _stop(workspaceId, runLogId, RunEndReason.archived);
+
+  Future<void> _stop(
+    String workspaceId,
+    String runLogId,
+    RunEndReason endReason,
+  ) async {
     final dispatchId = _runToDispatch.remove(runLogId);
     if (dispatchId != null) {
-      await _agentDispatch.stopDispatch(dispatchId);
+      await _agentDispatch.stopDispatch(dispatchId, endReason: endReason);
     }
     final existing = await _runLogRepo?.getById(workspaceId, runLogId);
     if (existing != null && existing.completedAt == null) {
-      // The run was stopped: the agent goes idle (still registered and
-      // re-dispatchable). The id comes from the run log so the registry stays
-      // in sync even when only the run id is known.
-      _registry?.setStatus(existing.agentId, AgentStatus.idle);
       await _settlement?.settle(
         existing.copyWith(
           completedAt: DateTime.now(),
           status: RunStatus.error,
-          summary: kRunStoppedByUserSummary,
+          summary: endReason == RunEndReason.archived
+              ? kRunArchivedSummary
+              : kRunStoppedByUserSummary,
         ),
-        endReason: RunEndReason.stoppedByUser,
+        endReason: endReason,
         writeCost: false,
       );
     }
   }
-}
-
-/// Derives the per-agent slug used to key the conversation overlay cwd. The
-/// slug mirrors [WorkspaceFilesystemService.agentDir] / [HireAgentUseCase]:
-/// `slugify(agent.name)`; falls back to the agent id (or `oneshot`) when no
-/// agent was resolved.
-///
-/// Top-level and public so the context-inspection path resolves the SAME
-/// overlay key a dispatch would — a second slug rule would point the explorer
-/// at a directory the run never reads.
-String agentSlugFor(Agent? agent, String agentId) {
-  if (agent != null && agent.name.isNotEmpty) {
-    final slug = slugify(agent.name);
-    if (slug.isNotEmpty) {
-      return slug;
-    }
-  }
-  return agentId.isNotEmpty ? agentId : 'oneshot';
 }
 
 /// The Claude Code accounts one dispatch may use, plus how to report a limit.

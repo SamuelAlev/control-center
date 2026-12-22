@@ -30,11 +30,13 @@ void main() {
       workdirOf:
           ({
             required workspaceId,
-            required agentId,
             required spaceId,
             required conversationId,
+            required runRole,
           }) {
-            workdirAsks.add('$workspaceId/$agentId/$spaceId/$conversationId');
+            workdirAsks.add(
+              '$workspaceId/$spaceId/$conversationId/${runRole.wire}',
+            );
             return '/work/run-1';
           },
       readyTimeout: const Duration(milliseconds: 200),
@@ -80,8 +82,7 @@ void main() {
       expect(spec.worktreePath, '/work/run-1');
       expect(spec.forgeTokenScope, ForgeTokenScope.read);
       expect(spec.openedByUserId, isNull);
-      expect(spec.agentId, 'a1');
-      expect(workdirAsks.single, 'ws1/a1/c1/conv-1');
+      expect(workdirAsks.single, 'ws1/c1/conv-1/agent');
       expect(out['surface'], 'terminal');
     },
   );

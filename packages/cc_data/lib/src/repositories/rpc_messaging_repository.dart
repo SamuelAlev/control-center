@@ -8,7 +8,6 @@ import 'package:cc_data/src/repositories/rpc_messaging_port.dart'
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update_codec.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
@@ -94,9 +93,7 @@ class RpcMessagingRepository
       SpaceParticipant(
         id: d.id,
         spaceId: d.spaceId,
-        principalId: d.principalId,
-        participantType:
-            PrincipalType.fromWire(d.participantType) ?? PrincipalType.agent,
+        userId: d.userId,
         role: d.role,
         joinedAt: d.joinedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
       );
@@ -509,9 +506,8 @@ class RpcMessagingRepository
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
-    String principalId, {
-    PrincipalType participantType = PrincipalType.agent,
-  }) => _remote.addParticipant(workspaceId, spaceId, principalId);
+    String userId,
+  ) => _remote.addParticipant(workspaceId, spaceId, userId);
 
   // ---- Host-owned surface: space lifecycle, embeddings, compaction. ----
   // The UI reaches these through the server-side `MessagingService` (Dao-backed
@@ -519,8 +515,7 @@ class RpcMessagingRepository
   @override
   Future<Space> createSpace(
     String workspaceId,
-    String name,
-    List<String> agentIds, {
+    String name, {
     Mode mode = Mode.chat,
     String? pipelineRunId,
     String? createdByUserId,
@@ -637,7 +632,7 @@ class RpcMessagingRepository
   Future<void> removeParticipant(
     String workspaceId,
     String spaceId,
-    String principalId,
+    String userId,
   ) => throw UnsupportedError('removeParticipant is host-side only');
 
   @override

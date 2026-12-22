@@ -14,8 +14,6 @@ import 'package:cc_remote/screens/inbox_screen.dart';
 import 'package:cc_remote/screens/messaging_screen.dart';
 import 'package:cc_remote/screens/newsfeed_screen.dart';
 import 'package:cc_remote/screens/permissions_screen.dart';
-import 'package:cc_remote/screens/plan_detail_screen.dart';
-import 'package:cc_remote/screens/plans_screen.dart';
 import 'package:cc_remote/screens/pr_detail_screen.dart';
 import 'package:cc_remote/screens/pr_screen.dart';
 import 'package:cc_remote/screens/schedules_screen.dart';
@@ -102,23 +100,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/credentials',
         builder: (_, state) => _scoped(state, const CredentialsScreen()),
-      ),
-      GoRoute(
-        path: '/plans',
-        builder: (context, state) => _scoped(
-          state,
-          RemoteDetailPage(
-            title: AppLocalizations.of(context).mobilePlans,
-            child: const PlansScreen(),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/plans/:planId',
-        builder: (_, state) => _scoped(
-          state,
-          PlanDetailScreen(planId: state.pathParameters['planId']!),
-        ),
       ),
       GoRoute(
         path: '/goals',

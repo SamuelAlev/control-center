@@ -24,7 +24,7 @@ class ActivityEntry {
   /// The action performed (e.g. `ticket_assigned`, `run_completed`).
   final String action;
 
-  /// Entity type acted on (`ticket` / `run` / `orchestration`).
+  /// Entity type acted on (`ticket` / `run`).
   final String entityType;
 
   /// When it happened.

@@ -2,7 +2,7 @@
 title: Långlivade mål
 description: Ge en agent ett mål som den arbetar mot över avgränsade körningar tills kontroller och en granskning bekräftar att det är klart.
 slug: sv-SE/handbok/how-to-guider/arbeta-mot-mal
-sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
+sourceHash: 6be936afae7ea21fac9e9ae4265894352cc4c66d
 ---
 
 Ett **mål** är arbete som en agent fortsätter med över avgränsade körningar (**segment**) och serveromstarter tills verifieringskontroller och en granskning bekräftar att det är klart, en person stänger det eller en gräns nås. En agent kan inte stänga ett mål bara genom att påstå att det är klart.
@@ -21,18 +21,18 @@ Skriv `/goal` i en konversations skrivfält (enbart `/goal` öppnar en guidad in
 | `--max <N>` | Högst antal segment (standard obegränsat) |
 | `--days <N>` | Tidsgräns i dagar från nu |
 | `--check "<cmd>"` | Kommando som måste lyckas innan målet avslutas (högst 5; körs i worktree-sandlåda) |
-| `--checker <agent>` | Separat agent som granskar påståendet att det är klart (namn eller id) |
+| `--checker <adapter/model>` | Modell som granskar påståendet att det är klart, så som `list_models` skriver ut den |
 | `--fresh` | Starta varje segment enbart från målet och dess anteckningar, utan chatthistorik |
 | `--unattended wait` \| `assume` | Om den ska pausa vid obesvarade frågor eller anta efter 10 min |
 
-Ett aktivt mål per agent och arbetsyta. Du kan ta med strukturerade avsnitt (`## Success criteria` upp till 12, `## Boundaries`, `## Stop conditions` och `## Checks` — upp till 5, 300 s som standard / 1 800 s högst, eller `environment task <name>`).
+Ett aktivt mål per konversation. Du kan ta med strukturerade avsnitt (`## Success criteria` upp till 12, `## Boundaries`, `## Stop conditions` och `## Checks` — upp till 5, 300 s som standard / 1 800 s högst, eller `environment task <name>`).
 
 ## Hur ett mål fortskrider och avslutas
 
 Efter varje segment kontrollerar servern framstegen:
 
 - **Gjorde framsteg:** startar nästa segment.
-- **Väntar på en väckning som satts upp** (schema, bevakning, fråga eller delegerat ärende): väntar på den.
+- **Väntar på en väckning som satts upp** (schema, bevakning eller delsamtal): väntar på den.
 - **Inga framsteg (3 i rad):** pausas (*Inga framsteg under de senaste segmenten*).
 - **Misslyckades (3 i rad):** målet misslyckas.
 - **Ställer en fråga till en person:** pausas (**Behöver en person**).
@@ -41,7 +41,7 @@ Efter varje segment kontrollerar servern framstegen:
 När agenten anropar `complete_goal` med bevis:
 
 1. **Kontroller körs** i en sandlåda (aldrig direkt på värden; om ingen sandlåda finns stoppas målet för en person).
-2. **En granskare utvärderar** resultatet (målets kontrollant, ytans kontrollant eller agenten själv; självgranskning markeras **Verifierad av sig själv**). Att använda en kontrollant hos en annan leverantör undviker blinda fläckar.
+2. **En granskare utvärderar** resultatet (målets granskare, annars ytans granskare, annars konversationens egen modell; självgranskning markeras **Verifierad av sig själv**). Att använda en granskare hos en annan leverantör undviker blinda fläckar.
 3. **Utfall:** *Klart* avslutar målet. *Inte klart* skickar fynden tillbaka till agenten (efter 3 avvisningar eller ett osäkert utfall väntar målet på dig).
 
 ## Uppföljning, styrning och regler för obevakad körning
@@ -55,7 +55,7 @@ Följ framstegen på kortet **Mål** i panelen **Allmänt**, på hela fliken **M
 
 ## Förbättringar efter ett mål
 
-När verifieringen godkänts (eller vid `/refine`) kan en kort skrivskyddad granskning (högst `$1`) föreslå minnesfakta, policyer, agentanteckningar eller skill-ändringar under **Inställningar → Arbetsyta → Minne → Förbättringar**. Ingenting ändras förrän det godkänns (skill-ändringar och arbetsytepolicyer kräver en admin, och skill-ändringar kräver en utvärdering först).
+När verifieringen godkänts (eller vid `/refine`) kan en kort skrivskyddad granskning (högst `$1`) föreslå minnesfakta, policyer eller skill-ändringar under **Inställningar → Arbetsyta → Minne → Förbättringar**. Ingenting ändras förrän det godkänns (skill-ändringar och arbetsytepolicyer kräver en administratör, och skill-ändringar kräver en utvärdering först).
 
 Mål kan också köras i pipelines med steget **Pursue a goal** (`goal.pursue`).
 

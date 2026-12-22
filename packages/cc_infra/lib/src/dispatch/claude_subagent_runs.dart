@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/services/run_settlement.dart';
@@ -28,7 +29,7 @@ class ClaudeSubagentRuns {
   ClaudeSubagentRuns({
     required this.parentRunId,
     required this.workspaceId,
-    required this.agentId,
+    required this.runRole,
     this.spaceId,
     this.conversationId,
     this.modelId,
@@ -46,7 +47,7 @@ class ClaudeSubagentRuns {
   final String workspaceId;
 
   /// The agent running the parent; its subagents run as it.
-  final String agentId;
+  final RunRole runRole;
 
   /// The space the parent runs in, so the rows reach its AGENTS tree.
   final String? spaceId;
@@ -248,13 +249,12 @@ class ClaudeSubagentRuns {
       workingDirectory: workingDirectory,
       workspaceId: workspaceId,
       mediaRenderer: mediaRenderer,
-      agentId: agentId,
       spaceId: spaceId,
       conversationId: conversationId,
       blobStore: blobStore,
       row: AgentRunLog(
         id: runId,
-        agentId: agentId,
+        runRole: runRole,
         workspaceId: workspaceId,
         spaceId: spaceId,
         conversationId: conversationId,
@@ -284,7 +284,6 @@ class _ChildRun {
     required String workspaceId,
     required BlobStore? blobStore,
     required MediaRenderPort? mediaRenderer,
-    required String agentId,
     required String? spaceId,
     required String? conversationId,
   }) : media = ReadMediaCapture(
@@ -293,7 +292,6 @@ class _ChildRun {
          workspaceId: workspaceId,
          store: workingDirectory == null ? null : blobStore,
          renderer: mediaRenderer,
-         agentId: agentId,
          spaceId: spaceId,
          conversationId: conversationId,
        );

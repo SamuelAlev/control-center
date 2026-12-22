@@ -2,7 +2,7 @@
 title: Schutzregeln und Sandbox-Richtlinien
 description: Lege Regeln für Zulassen, Zuerst fragen oder Verweigern für Agentenaktionen fest, wende Richtlinienvorlagen an, teste Regeln und prüfe die Betriebssystem-Sandbox auf deinem Server.
 slug: de-DE/handbuch/anleitungen/schutzregeln-konfigurieren
-sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
+sourceHash: 64d78795e923d70cb8cb3df010cc72099bc599bf
 ---
 
 Control Center erzwingt zwei voneinander unabhängige Ebenen: **Schutzregeln** (Regeln für Zulassen, Zuerst fragen und Verweigern, die bei jedem Tool-Aufruf serverseitig geprüft werden) und die **Betriebssystem-Sandbox** (Seatbelt unter macOS, bubblewrap unter Linux/WSL2), die beim Start des Servers konfiguriert wird.
@@ -11,16 +11,20 @@ Control Center erzwingt zwei voneinander unabhängige Ebenen: **Schutzregeln** (
 
 Erfordert die Rolle `admin`. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**:
 
-1. Wähle einen Geltungsbereich: **Arbeitsbereich**, **Agent** oder **Bereich**. Engere Geltungsbereiche haben Vorrang (**Bereich > Agent > Arbeitsbereich > Modus-Voreinstellung > Standard**).
+1. Wähle einen Geltungsbereich: **Arbeitsbereich** oder **Bereich**. Engere Geltungsbereiche haben Vorrang (**Bereich > Arbeitsbereich > Modus-Voreinstellung > Standard**).
 2. Setze jede Aktion auf **Zulassen**, **Zuerst fragen** oder **Verweigern** (klicke auf **Auf geerbten Wert zurücksetzen**, um eine Überschreibung zu entfernen). Unbeantwortete Abfragen von **Zuerst fragen** werden automatisch verweigert.
    - *Fragt immer nach:* **Bereiche, Pipelines und Läufe löschen** sowie **Pipelines, Trigger und Zeitpläne ändern** bieten nie **Zulassen** an.
 3. **Vorlagen:** Wende unter **Richtlinienvorlagen** **Streng**, **Ausgewogen** oder **Freizügig** an (alle verweigern Pushes auf `main`, `master`, `release/*` und `production`). Verwende **Richtlinie kopieren** / **Richtlinie einfügen**, um Richtlinien zwischen Arbeitsbereichen zu übertragen.
-4. **Was-wäre-wenn-Prüfung:** Teste eine Aktion mit optionalem Befehl (z. B. `git push origin main`), Agent, Bereich und Modus, um die genaue Entscheidung und die entscheidende Regel zu sehen.
+4. **Was-wäre-wenn-Prüfung:** teste eine Aktion mit optionalem Befehl (z. B. `git push origin main`), Bereich und Modus, um die genaue Entscheidung und die entscheidende Regel zu sehen.
 
 ### Dauerhafte Freigaben und Autonomieregler
 
 - **Dauerhafte Freigaben (`Approve for 8 hours`):** gelten für den Bereich und das Ziel (z. B. `feature/**`-Branches). Prüfe sie oder **widerrufe** sie in der Zeile der jeweiligen Aktion unter **Agent-Berechtigungen → Bereich**. Sie überschreiben nie eine **Verweigern**-Regel.
-- **Autonomieregler:** Lege im Bereich unter **Teilnehmer verwalten** für jeden Agenten fest: **Standard** (= Mit Genehmigung handeln), **Nur vorschlagen** (lehnt genehmigungspflichtige Aktionen ab), **Mit Genehmigung handeln** oder **Frei handeln** (überspringt Standardabfragen; ausdrückliche **Zuerst fragen**-Regeln fragen weiterhin nach).
+- **Autonomieregler:** stelle in einem Bereich unter **Teilnehmer verwalten** die Agenten des Bereichs auf **Standard** (= Mit Genehmigung handeln), **Nur vorschlagen** (lehnt genehmigungspflichtige Aktionen ab), **Mit Genehmigung handeln** oder **Frei handeln** (überspringt Standardabfragen; ausdrückliche **Zuerst fragen**-Regeln fragen weiterhin nach).
+
+### Unterkonversationen
+
+Eine [Unterkonversation](/de-DE/handbuch/anleitungen/parallele-agenten/) zu starten (`spawn_agent`) ist eine Aktion **Läufe in anderen Bereichen und Pipelines starten** (`runStart`). Deshalb wird standardmäßig die Person, für die der Lauf handelt, vor jedem Start gefragt. Ein Lauf, der für niemanden handelt (Pipeline-Automatisierung, eine Überprüfung eines Pull Requests durch einen Bot), kann keine Unterkonversationen starten. Damit Agenten sie ohne Nachfrage starten dürfen, stelle diese Aktion für den Arbeitsbereich oder einen Bereich auf **Erlauben**. Im Modus **Orchestrierung** gehören das Starten und Verfolgen von Unterkonversationen zur Arbeit des Modus selbst, und dafür wird nicht nachgefragt.
 
 *Hinweis:* **Auf das Netzwerk zugreifen** wird beim Start des Laufs geprüft — **Verweigern** deaktiviert das Sandbox-Netzwerk. Dateizugriffe zum Lesen von Claude Code umgehen Hooks (begrenzt nur durch die Betriebssystem-Sandbox).
 
@@ -47,7 +51,7 @@ Unter macOS fragt das Ausführen von Binärdateien aus Ordnern im Home-Verzeichn
 
 ## Verwandte Anleitungen
 
-- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Mit Unterkonversationen und parallelen Bereichen arbeiten](/de-DE/handbuch/anleitungen/parallele-agenten/)
 - [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 - [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
 

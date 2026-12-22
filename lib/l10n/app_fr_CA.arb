@@ -50,7 +50,6 @@
   "wakeKindGoalReviewStale": "L'objectif a changé depuis la demande de cette révision.",
   "goalRefusalNotInReview": "Cet objectif n'attend pas de révision.",
   "goalCardNeedsReview": "En attente de révision : il affirme être terminé, et rien ne l'a confirmé",
-  "peerAskKindReview": "Révision",
   "notifGoalNeedsReview": "Un objectif attend votre révision",
   "inboxGoalNeedsReview": "L'objectif attend une révision",
   "improvementRefusalReviewCooldown": "Cette conversation a été révisée récemment. Réessayez plus tard.",

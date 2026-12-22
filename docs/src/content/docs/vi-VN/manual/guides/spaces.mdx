@@ -1,8 +1,8 @@
 ---
 title: Space và cuộc hội thoại
-description: Tạo phòng cho người và agent, trò chuyện, điều hướng agent đang chạy, nhắc đồng đội bằng @ và phân nhánh các cuộc hội thoại.
+description: Tạo phòng cho người và agent, trò chuyện, điều hướng agent đang chạy, giữ bộ nhớ Space, nhắc đồng đội và phân nhánh các cuộc hội thoại.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/space
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 Một **space** là một phòng nơi bạn, đồng đội và các agent AI cùng làm việc về một chủ đề. Nếu bạn đính kèm kho mã, space sẽ có bản sao cô lập riêng của từng kho (được checkout dưới `repos/<name>/`) để agent không bao giờ chạm vào tệp cục bộ của bạn. Bỏ chọn kho mã với công việc không phải mã như đặc tả, nghiên cứu hoặc lập kế hoạch.
@@ -10,7 +10,7 @@ Một **space** là một phòng nơi bạn, đồng đội và các agent AI c�
 ## Tạo một space
 
 1. Nhấp **+** bên cạnh **Không gian** trên thanh bên.
-2. Đặt tên cho space, tùy chọn thêm agent và chọn một **Thư mục**.
+2. Đặt tên cho space và tùy chọn chọn một **Thư mục**.
 3. Trong **Repo cần đưa vào**, giữ các kho mã mà chủ đề này cần (mặc định đã chọn tất cả; bỏ chọn tất cả cho một phòng chung).
 4. Nhấp **Tạo**.
 
@@ -29,9 +29,9 @@ Gõ vào ô soạn thảo và nhấn Enter.
 - **Lệnh slash:** gõ `/` để xem `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` và nhiều lệnh khác. Xem [Lệnh slash, phím tắt và đường dẫn](/vi-VN/so-tay/tham-chieu/lenh-slash/).
 - **Sửa tin nhắn đã gửi:** di chuột qua một tin nhắn để sửa. Chọn **Hoàn nguyên về đó** để quay lại các tin nhắn và thay đổi tệp (có thể hoàn tác), hoặc **Gửi như tin nhắn mới**.
 
-Khi một agent đang chạy, văn bản thuần sẽ thành một **thẻ điều hướng** trong hàng đợi, được chèn vào ranh giới lượt tiếp theo. Nhấp **Điều hướng** để gửi nó trước các thẻ khác, hoặc **Dừng và gửi** (khi không agent nào nhận được điều hướng) để dừng và gửi ngay. Tin nhắn có chứa `@mention` hoặc bắt đầu bằng `/` không bao giờ điều hướng; chúng luôn được gửi bình thường.
+Mọi tin nhắn bạn gửi đều đến agent của hội thoại bạn viết trong đó, trên mô hình của hội thoại (xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/)). Khi đang chạy, văn bản thuần sẽ thành một **thẻ điều hướng** trong hàng đợi, được chèn vào ranh giới lượt tiếp theo. Nhấn **Điều hướng** để gửi nó lên trước các thẻ khác, hoặc **Dừng và gửi** (khi lần chạy không thể nhận điều hướng) để dừng và gửi ngay. Tin nhắn bắt đầu bằng `/` không bao giờ điều hướng.
 
-Để dừng mọi agent trong cuộc hội thoại, xóa nội dung ô soạn thảo và nhấp nút **dừng**. Để chỉ dừng một agent, dùng tab hoạt động của nó hoặc **Quan sát → Trực tiếp**. Khi dừng, các thẻ điều hướng đang chờ (**Gửi các tin nhắn đang giữ**) và các lượt đánh thức sẽ được giữ lại (nhấp chip lượt đánh thức trong tiêu đề hoặc **Tiếp tục tất cả** trong **Chung → Lượt đánh thức**).
+Để dừng agent của hội thoại, xóa khung soạn thảo và nhấn nút **dừng**: lần chạy của nó dừng, và các lần chạy của mọi [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/) đang chạy hoặc đang xếp hàng bên dưới cũng dừng; mỗi hội thoại con vẫn còn, nhàn rỗi, với những gì nó biết. Để dừng một hội thoại con, dùng **Dừng** ở hàng của nó trong mục **Agent** của bảng **Chung**, hoặc nút dừng trong tab riêng của nó (xem [Dừng hoặc đóng một hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/#dừng-hoặc-đóng-một-hội-thoại-con)). Khi dừng, các thẻ điều hướng đang chờ (**Gửi các tin nhắn đang giữ**) và các lượt đánh thức cũng được giữ lại (nhấn chip lượt đánh thức trên tiêu đề, hoặc **Tiếp tục tất cả** trong **Chung → Lượt đánh thức**). Các lượt đánh thức đến sau khi dừng cũng bị giữ. Tin nhắn tiếp theo của bạn trong hội thoại sẽ đưa mọi thứ mà lần dừng đã giữ, kể cả báo cáo của hội thoại con, vào lần chạy của nó; bạn cũng có thể tiếp tục chúng.
 
 ### Phê duyệt và câu hỏi
 
@@ -43,48 +43,74 @@ Khi một agent đang chạy, văn bản thuần sẽ thành một **thẻ đi�
 
 Trong một lần chạy do bạn khởi động, bạn có thể yêu cầu bằng tiếng Anh thông thường: *"tạo một space riêng cho việc tái cấu trúc billing với api-server"*, hoặc yêu cầu đổi tên/lưu trữ space, dừng/tiếp tục lần chạy, hoặc quản lý pipeline và lịch. Agent hành động với quyền của bạn và yêu cầu phê duyệt (việc xóa hoặc thay đổi các tự động hóa chạy không có người giám sát luôn hỏi mỗi lần, không có tùy chọn 8 giờ).
 
-## Nhắc agent và đồng đội bằng @
+## Giữ bộ nhớ Space
 
-Gõ `@` để tự động hoàn thành tên agent hoặc đồng đội, hoặc viết trực tiếp tên:
+Một Space có một **bộ nhớ**: một văn bản Markdown ngắn cùng các phiếu và tài liệu đính kèm. Mọi lần chạy trong Space đều đọc nó trước khi bắt đầu, trong mọi hội thoại, nên điều một hội thoại học được sẽ đến được hội thoại tiếp theo.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Mở tab **Bộ nhớ** của Space (cạnh **Ghi chú** và **Tạo tác**) và nhấn **Viết bộ nhớ**, hoặc **Sửa** khi nó đã có nội dung.
+2. Viết ra các quyết định, quy ước, vị trí của mọi thứ và các câu hỏi còn mở trong cùng trình soạn thảo Markdown như tài liệu (thanh định dạng, khối `/`, và các chế độ sửa, chia đôi và xem trước), rồi nhấn **Lưu**; trước đó chưa có gì được lưu. Tối đa 65.536 ký tự, được đếm ở dưới trình soạn thảo; một lần chạy đọc 12.000 ký tự đầu tiên.
+3. Nhấn **Đính kèm** và chọn tối đa 20 phiếu hoặc tài liệu của không gian làm việc. Một lần chạy thấy tiêu đề, trạng thái và một đoạn trích ngắn của từng mục. Nhấn vào một tệp đính kèm để mở nó; những người có thể sửa bộ nhớ cũng có thể gỡ nó.
 
-- **Agent:** các agent được nhắc sẽ tự động tham gia space và chạy song song. Khi không có `@mention`, Control Center sẽ chọn người phản hồi gần nhất, chủ cuộc hội thoại, hoặc agent cấp cao nhất đầu tiên.
-- **Khớp tên:** khớp chính xác hoặc khớp tiền tố, không phân biệt hoa thường (`@arch` khớp với `architect`). Các lượt nhắc trong ô soạn thảo dừng ở dấu gạch ngang, dấu chấm hoặc khoảng trắng, nên hãy đặt tên agent bằng một từ hoặc dùng dấu gạch dưới. `@alice` đứng một mình không có tác vụ thì không gửi gì cả.
-- **Đồng đội:** bất kỳ `@token` nào không khớp với agent sẽ thông báo cho thành viên không gian làm việc đó mà không khởi động lần chạy agent nào.
-- **Nhắc giữa các agent:** khi lượt của một agent kết thúc suôn sẻ, tối đa ba `@mentions` chính xác (giữ nguyên dấu gạch ngang) sẽ đánh thức các agent đó với giới hạn độ sâu 3 và không có vòng lặp (`A → B → A`). Để bàn giao đáng tin cậy bên ngoài space, agent dùng `send_to_agent`, `ask_agent` hoặc `delegate_task`.
+- **Ai có thể thay đổi:** bất kỳ ai có thể viết vào Space. Những người khác đọc nó với ghi chú *Bạn có thể đọc bộ nhớ này nhưng không thể thay đổi.* Agent giữ nó cập nhật bằng `update_space_memory`, `attach_to_space_memory` và `detach_from_space_memory`, dưới các rào chắn của Space. Một lần chạy không đại diện cho ai, chẳng hạn một lần do lịch hoặc webhook khởi tạo, có thể đọc bộ nhớ nhưng không thể thay đổi.
+- **Tệp đính kèm:** bạn và một lần chạy chỉ thấy một tệp đính kèm nếu bạn (hoặc người mà lần chạy đại diện) có thể đọc phiếu hoặc tài liệu đó; nếu không, nó hiển thị là **Bạn không có quyền đọc** cho những người có thể sửa bộ nhớ, để họ có thể gỡ nó, và hoàn toàn không hiển thị với những người khác. Một mục đã bị xóa hiển thị là **Đã xóa hoặc nằm trong thùng rác**.
+- **Xung đột:** nếu ai đó đã lưu bộ nhớ trong lúc bạn đang sửa, lần lưu của bạn bị từ chối và tab hiển thị **Bản đã lưu** bên cạnh **Bản nháp của bạn**. Nhấn **Tải bản đã lưu** để bỏ bản nháp của bạn, hoặc **Lưu bản nháp của tôi đè lên**.
+
+Xóa Space sẽ xóa bộ nhớ của nó. Kiến thức cho toàn bộ không gian làm việc thuộc về [bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/#xem-lại-và-sửa-bộ-nhớ-không-gian-làm-việc).
+
+## Nhắc đồng đội
+
+Gõ `@` để nhắc một thành viên không gian làm việc. Họ được thông báo; một lượt nhắc không khởi chạy lần chạy nào. Agent của hội thoại trả lời mọi tin nhắn và tự nó giao việc cho các [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/).
 
 ## Cuộc hội thoại, luồng và chế độ
 
-Một space chứa nhiều **cuộc hội thoại** dùng chung các bản sao kho mã. Dùng menu `+` của trình soạn thảo → **Cuộc trò chuyện mới** để chạy các chủ đề song song. Đóng một tab sẽ lưu trữ nó (`Cmd/Ctrl+Shift+T` hoặc **Cuộc trò chuyện đã lưu trữ** sẽ khôi phục nó).
+Một space chứa nhiều **cuộc hội thoại** dùng chung các bản sao kho mã. Dùng menu `+` của trình soạn thảo → **Cuộc trò chuyện mới** để chạy các chủ đề song song. Đóng một tab sẽ lưu trữ nó (`Cmd/Ctrl+Shift+T` hoặc **Cuộc trò chuyện đã lưu trữ** sẽ khôi phục nó). Lưu trữ một hội thoại cũng lưu trữ các hội thoại con của nó và dừng các lần chạy của chúng; một tin nhắn hoặc lần thử lại trong hội thoại đã lưu trữ sẽ bị từ chối với *Hội thoại này đã được lưu trữ. Hãy bỏ lưu trữ để agent của nó chạy lại.*, và bản nháp của bạn vẫn được giữ. Lưu trữ một space cũng lưu trữ mọi hội thoại trong đó theo cách tương tự, và không có gì bắt đầu trong đó cho đến khi được khôi phục: một hội thoại, luồng hoặc tin nhắn mới ở đó sẽ bị từ chối với *Space này đã được lưu trữ. Hãy khôi phục để agent của nó chạy lại.* Khôi phục space sẽ mở lại các hội thoại mà lần lưu trữ đã đóng. Mở một space đã lưu trữ sẽ hiển thị hội thoại gần nhất của nó; một space chưa từng có hội thoại nào sẽ cho biết nó đã được lưu trữ và đưa ra **Khôi phục** (**Mở lại không gian** trên điện thoại).
 
 Di chuột qua bất kỳ tin nhắn nào và chọn **Bắt đầu luồng** để tạo một cuộc hội thoại không lồng nhau, neo vào tin nhắn đó mà không sao chép lịch sử của cuộc hội thoại mẹ.
 
-Đặt **chế độ** của cuộc hội thoại từ phía bên trái thanh công cụ ô soạn thảo (`Shift+Tab` chuyển đổi Agent/Plan). Một huy hiệu sẽ cảnh báo nếu adapter của agent không thể áp dụng chế độ đã chọn.
+Đặt **chế độ** của hội thoại từ phía bên trái thanh công cụ khung soạn thảo (`Shift+Tab` chuyển đổi Agent/Plan). Một huy hiệu cảnh báo nếu adapter của agent không thể áp dụng chế độ đã chọn. Một [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/) luôn ở chế độ Agent: nó không hiển thị điều khiển chế độ và không cung cấp `/plan`.
+
+| Chế độ | Agent làm gì |
+| --- | --- |
+| **Agent** | Viết mã, gỡ lỗi và trả lời câu hỏi |
+| **Kế hoạch** | Nghiên cứu chỉ đọc và đưa ra một kế hoạch để duyệt |
+| **Điều phối** | Chia công việc thành các hội thoại con, theo dõi chúng và báo cáo lại; tự nó không chỉnh sửa gì |
+
+## Lập kế hoạch trước khi xây dựng
+
+Khi một tác vụ quá lớn hoặc rủi ro để lao thẳng vào chỉnh sửa, hãy yêu cầu một kế hoạch trước. Chuyển hội thoại sang chế độ **Kế hoạch**, nhấn `Shift+Tab`, hoặc gõ `/plan <request>` (không dùng trong hội thoại con, vốn luôn ở chế độ Agent).
+
+1. Agent đọc các tệp và hỏi các câu hỏi làm rõ mà không chỉnh sửa gì.
+2. Agent gửi kế hoạch dưới dạng một thẻ trong hội thoại: mục tiêu, các bước và những làm rõ mà nó đã dựa vào. Một lần chạy kết thúc mà không có kế hoạch sẽ đăng một cảnh báo rõ ràng; hãy đọc cảnh báo đó, đừng chỉ nhìn vào huy hiệu *đã hoàn thành*.
+3. Nhấp **Mở kế hoạch** để đọc trong tab riêng của nó.
+4. Quyết định, trên thẻ hoặc trong tab:
+   - **Phê duyệt và chạy:** cuộc hội thoại quay về chế độ **Agent** và agent của nó bắt đầu thực hiện kế hoạch ngay, nhân danh bạn.
+   - **Tinh chỉnh kế hoạch:** nêu những gì cần thay đổi; agent sửa kế hoạch và gửi một kế hoạch mới. Trả lời trong cuộc hội thoại khi kế hoạch đang chờ quyết định cũng có tác dụng tương tự.
+   - **Từ chối:** tùy chọn nêu lý do. Không có gì được chạy.
+
+Một kế hoạch chỉ được quyết định một lần. Khi phê duyệt một kế hoạch, mọi kế hoạch cũ hơn của cuộc hội thoại vẫn đang chờ sẽ được đánh dấu là đã thay thế. Trên điện thoại, mở kế hoạch từ mục **Tiến độ** của cuộc hội thoại để phê duyệt hoặc từ chối.
 
 ## Phân nhánh, nhân bản hoặc xuất một cuộc hội thoại
 
 Chạy `/tree` để xem cây tin nhắn (nhánh đang dùng được đánh dấu **Trên nhánh này**):
 
 - **Tiếp tục từ đây:** di chuyển con trỏ để tin nhắn tiếp theo của bạn thử một hướng mới mà không mất các tin nhắn cũ. Các tệp kho mã của bạn giữ nguyên.
-- **Nhân bản thành cuộc hội thoại mới:** sao chép lịch sử đến điểm đó vào một cuộc hội thoại mới trong cùng space.
+- **Nhân bản thành cuộc hội thoại mới:** sao chép lịch sử đến điểm đó vào một cuộc hội thoại mới trong cùng space. Hội thoại con không được nhân bản, nên cây hội thoại của nó không hiển thị tùy chọn này.
 - **Hoàn nguyên về đây:** ẩn các tin nhắn sau đó và khôi phục các tệp kho mã về lượt đó (có thể hoàn tác bằng **Hoàn tác hoàn nguyên**).
 
 Xuất bất kỳ bản ghi nào bằng `/export` (HTML độc lập với các thẻ công cụ thu gọn được) hoặc `/dump` (sao chép Markdown vào clipboard của bạn).
 
 ## Quản lý người tham gia và thư mục thanh bên
 
-Nhấp biểu tượng người trong tiêu đề space (**Quản lý người tham gia**) để thêm/xóa agent hoặc đặt **Tự chủ** của từng agent trong space này: **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**.
+Nhấp biểu tượng người trong tiêu đề space (**Quản lý người tham gia**) để xem ai đang có trong space và đặt hai thứ cho các agent của nó:
+
+- **Checker:** mô hình rà soát các lần chạy đã hoàn tất và các khẳng định về mục tiêu trong space này, hoặc **Không có**.
+- **Tự chủ:** mức độ các agent trong space này được tự hành động: **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**.
 
 Nhóm các space vào **Thư mục** bằng cách nhấp chuột phải vào danh sách thanh bên (**Thư mục mới**) hoặc kéo một space lên space khác. Nhấp chuột phải vào một thư mục để ghim, đổi tên, tùy chỉnh (biểu tượng/emoji/chữ lồng và màu), sắp xếp lại, xóa, hoặc **Chia sẻ…** (Viewer, Editor hoặc Owner; vai trò thư mục áp dụng xuống các space trong thư mục, tuy quyền truy cập kho mã vẫn được áp dụng). Sắp xếp space theo **Tin nhắn người dùng gần nhất**, **Ngày tạo** hoặc **Thủ công**.
 
 ## Hướng dẫn liên quan
 
-- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
-- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/)
 - [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 

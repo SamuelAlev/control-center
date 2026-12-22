@@ -13,7 +13,6 @@ WakeRule _rule(WakeTrigger trigger) => WakeRule(
   workspaceId: 'ws',
   spaceId: 'sp',
   conversationId: 'c',
-  agentId: 'a',
   trigger: trigger,
   note: 'n',
   costCapMicros: 100,

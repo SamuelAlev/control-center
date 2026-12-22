@@ -26,12 +26,17 @@ void main() {
       () async {
         final port = RpcMeetingRecordingControl(client);
         expect(
-          await port.startRecording(title: 'Standup', mode: 'transcribe'),
+          await port.startRecording(
+            title: 'Standup',
+            mode: 'transcribe',
+            noiseSuppression: false,
+          ),
           'm-1',
         );
         final call = host.lastCall('meeting.startRecording')!;
         expect(call.args['title'], 'Standup');
         expect(call.args['mode'], 'transcribe');
+        expect(call.args['noise_suppression'], isFalse);
       },
     );
 

@@ -5,7 +5,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
@@ -33,6 +32,7 @@ import 'package:cc_infra/src/dispatch/person_removal_service.dart'
     show kRunStoppedPersonRemovedSummary;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// How a run ends: one terminal sequence however it got there, a stop that
@@ -47,11 +47,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -116,7 +111,11 @@ class _RowRunLogRepo extends _UnusedRunLogRepo {
   Duration costWriteDelay = Duration.zero;
 
   @override
-  Future<void> updateCost(String workspaceId, String runId, RunCost cost) async {
+  Future<void> updateCost(
+    String workspaceId,
+    String runId,
+    RunCost cost,
+  ) async {
     await Future<void>.delayed(costWriteDelay);
     if (runId == row.id) {
       row = row.copyWith(cost: cost);
@@ -305,14 +304,17 @@ void main() {
     final tempDir = Directory.systemTemp.createTempSync('cc_session_end_');
     addTearDown(() => deleteDirBestEffort(tempDir));
     return DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: const HostExecutionGate(
           posture: HostExecutionPosture.offByOwner,
         ),
         sandbox: _NoopSandbox(),
-        agentRepo: _UnusedAgentRepo(),
         runLogRepo: runLogRepo ?? _UnusedRunLogRepo(),
         eventBus: eventBus,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -353,11 +355,7 @@ void main() {
       cliName: cliName,
       prompt: 'hello',
       agentDirHostPath: tempDir.path,
-      modelId: 'openai/test-model',
       callerEnv: callerEnv,
-      agentId: 'agent-1',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       runLogId: 'run-1',
       mode: Mode.chat,
     );
@@ -372,7 +370,7 @@ void main() {
     final running = s.run();
     await loop.started.future;
 
-    await s.terminate();
+    await s.terminate(endReason: RunEndReason.stoppedByUser);
     await running;
     await closed.future.timeout(const Duration(seconds: 5));
 
@@ -384,7 +382,7 @@ void main() {
     final errors = events.whereType<ErrorEvent>().map((e) => e.content);
     expect(errors, contains(kRunStoppedByUserSummary));
     // A second stop changes nothing.
-    await s.terminate();
+    await s.terminate(endReason: RunEndReason.stoppedByUser);
     expect(events.whereType<DoneEvent>(), hasLength(1));
   });
 
@@ -415,7 +413,6 @@ void main() {
     final repo = _RowRunLogRepo(
       AgentRunLog(
         id: 'run-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
         spaceId: 'space-1',
@@ -452,7 +449,6 @@ void main() {
     final repo = _RowRunLogRepo(
       AgentRunLog(
         id: 'run-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
         spaceId: 'space-1',
@@ -486,7 +482,6 @@ void main() {
     final repo = _RowRunLogRepo(
       AgentRunLog(
         id: 'run-1',
-        agentId: 'agent-1',
         workspaceId: 'ws-1',
         conversationId: 'conv-1',
         spaceId: 'space-1',
@@ -506,7 +501,7 @@ void main() {
     final running = s.run();
     await loop.started.future;
 
-    await s.terminate();
+    await s.terminate(endReason: RunEndReason.stoppedByUser);
     await running;
     await closed.future.timeout(const Duration(seconds: 5));
     await Future<void>.delayed(const Duration(milliseconds: 100));

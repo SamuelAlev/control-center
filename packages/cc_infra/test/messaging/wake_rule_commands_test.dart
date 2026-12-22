@@ -26,7 +26,6 @@ class _Service implements WakeRuleService {
       workspaceId: request.workspaceId,
       spaceId: 'sp-1',
       conversationId: request.conversationId,
-      agentId: request.agentId,
       trigger: switch (request.when) {
         'next' => const SelfPaced(),
         final String w when w.startsWith('in:') => OnceAt(
@@ -68,7 +67,6 @@ void main() {
           ({
             required String workspaceId,
             required String spaceId,
-            required String agentId,
             required String prompt,
             required String requestedByUserId,
             String? conversationId,
@@ -80,7 +78,6 @@ void main() {
           ({
             required String workspaceId,
             required String spaceId,
-            required String agentId,
             required String prompt,
             required String requestedByUserId,
             String? conversationId,
@@ -113,7 +110,6 @@ void main() {
       handler(
         workspaceId: 'ws-1',
         spaceId: 'sp-1',
-        agentId: 'agent-1',
         prompt: prompt,
         requestedByUserId: 'user-1',
         conversationId: conversationId,

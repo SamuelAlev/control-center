@@ -29,9 +29,9 @@ void main() {
     // Stage 2 governance: custom roles, the authorization audit trail and
     // the install-wide managed policy clamp.
     'roles', 'audit', 'managed_policy',
-    'agentGoalRuns', 'agent_presence', 'agent_run_log', 'agent_working_memory',
-    'agents', 'approval_routing', 'approvals', 'autonomy',
-    'blob', 'cache', 'calendar', 'changelog', 'chat',
+    'agentGoalRuns', 'agent_run_log', 'agent_working_memory',
+    'approval_routing', 'approvals', 'autonomy',
+    'blob', 'budget', 'cache', 'calendar', 'changelog', 'chat',
     'checker', 'claude', 'claude_accounts', 'codeGraph', 'codeServer',
     // Code mode: its status, settings and execution records.
     'codeMode',
@@ -47,12 +47,12 @@ void main() {
     'invites', 'isolated_repo', 'kimi', 'mcp',
     // Each workspace's own configured MCP servers.
     'mcpServers',
-    'meeting', 'members', 'memory_access_grant', 'memory_domain',
+    'meeting', 'members', 'memory_domain',
     'memory_fact', 'memory_policy', 'messaging', 'models',
     'newsfeed', 'notes', 'notifications', 'oauth',
-    'openai', 'orchestration', 'pairing', 'pipeline',
-    'pipeline_run', 'pipeline_trigger', 'plan',
-    'playbook', 'pr', 'pr_lifecycle', 'pr_review',
+    'openai', 'pairing', 'pipeline',
+    'pipeline_run', 'pipeline_trigger',
+    'pr', 'pr_lifecycle', 'pr_review',
     'prefs', 'presence', 'process', 'project',
     'providerApps', 'provider_policy', 'providers', 'push', 'reactions',
     // Object grants (relationship tuples) on what a workspace shares.
@@ -60,14 +60,17 @@ void main() {
     'repos', 'review_hub', 'review_space', 'review_studio',
     // Space environments and their definitions.
     'environment', 'environments',
-    'rig', 'sandbox', 'server', 'server_settings',
+    // A space's memory: what every run in the space reads.
+    'spaceMemory',
+    'rig',
+    // The models a workspace's runs can use, as a person picks one.
+    'runModels',
+    'sandbox', 'server', 'server_settings',
     'serviceStatus', 'skills', 'soundscape',
     'sso', 'stack', 'steering', 'subscriptions',
-    'takeover', 'team', 'telemetry', 'terminal', 'ticket_link',
+    'takeover', 'telemetry', 'terminal', 'ticket_link',
     'ticket_sync', 'ticketing', 'tickets', 'todos',
     'usage', 'users', 'voice_profile',
-    // The asks an agent waits on in a conversation, and a person's cancel.
-    'peerAsks',
     // Improvement proposals and a person's decisions on them.
     'improvements',
     // A conversation's waiting wakes: watch, cancel, release, deliver now.

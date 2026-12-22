@@ -57,16 +57,13 @@
   "ideAgentActivity": "Ügynöktevékenység",
   "keybindingPushToTalk": "Nyomva beszélhet",
   "agentPermissions": "Ügynökjogosultságok",
-  "agentPermissionsSettingsDescription": "Határozza meg, mit tehetnek az ügynökök maguktól, miről kell előbb kérdezniük, és mit soha — munkaterületenként, ügynökönként vagy térenként.",
-  "agentPermissionsMatrixDescription": "Állítson be döntést minden hatásfajtához. A szabályok kaszkádolnak: a tér felülírja az ügynököt, az ügynök a munkaterületet, a munkaterület a módkészletet. A legspecifikusabb szabály érvényesül.",
+  "agentPermissionsSettingsDescription": "Határozza meg, mit tehetnek az ügynökök maguktól, miről kell előbb kérdezniük, és mit soha — munkaterületenként vagy térenként.",
+  "agentPermissionsMatrixDescription": "Állítson be döntést minden hatásfajtához. A szabályok kaszkádolnak: a tér felülírja a munkaterületet, a munkaterület a módkészletet. A legspecifikusabb szabály érvényesül.",
   "guardrailLoading": "Szabályok betöltése…",
   "guardrailRulesLoadFailed": "Nem sikerült betölteni a jogosultsági szabályokat.",
   "guardrailScopeWorkspace": "Munkaterület",
-  "guardrailScopeAgent": "Ügynök",
   "guardrailScopeSpace": "Tér",
-  "guardrailSelectAgent": "Ügynök kiválasztása",
   "guardrailSelectSpace": "Tér kiválasztása",
-  "guardrailNoAgents": "Még nincsenek ügynökök ebben a munkaterületben.",
   "guardrailNoSpaces": "Még nincsenek terek ebben a munkaterületben.",
   "guardrailClassFileDelete": "Fájl törlése",
   "guardrailClassFileWriteOutsideWorktree": "Írás a worktree-n kívül",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "Művelet",
   "guardrailProbeCommandLabel": "Parancs (nem kötelező)",
   "guardrailProbeCommandHint": "pl. git push origin main",
-  "guardrailProbeAgentLabel": "Ügynök (nem kötelező)",
   "guardrailProbeSpaceLabel": "Tér (nem kötelező)",
   "guardrailProbeNone": "Nincs",
   "guardrailProbeModeLabel": "Mód",
@@ -326,8 +322,6 @@
   "obsStatTokens": "tokenek",
   "obsStatTools": "eszközök",
   "openAgentActivity": "Tevékenység megnyitása",
-  "orgChart": "Szervezeti ábra",
-  "orgChartEmpty": "Még nincsenek ügynökök",
   "navCalendar": "Naptár",
   "serverConnection": "Szerverkapcsolat",
   "serverModeLocal": "Futtatás ebben az alkalmazásban",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "Melyik szerkesztőben nyissa meg?",
-  "ideNotInstalled": "Nincs telepítve",
   "openInIde": "Megnyitás itt: {editor}",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "Relatív útvonal másolása",
   "nameRequired": "A név kötelező",
   "import": "Importálás",
-  "noMatchingAgents": "Nincs a szűrőre illeszkedő ügynök",
   "watchVideoOn": "Videó megtekintése itt: {provider}",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "Jegy törlése",
+  "ticketStartNeedsSpace": "Nincs tér a munkához",
+  "ticketStartWithAi": "Indítás AI-val",
+  "ticketOpenConversation": "Beszélgetés megnyitása",
+  "ticketStartNoModelTitle": "Nincs alapértelmezett modell",
+  "ticketStartNoModelBody": "A jegy AI-val való indítása a munkaterület alapértelmezett modelljét használja, de nincs modell beállítva. Válasszon egyet a Beállításokban, majd indítsa újra.",
+  "ticketStartOpenModels": "Modellbeállítások megnyitása",
   "deleteTicketConfirm": "Törli a(z) „{title}” jegyet? Ezt nem lehet visszavonni.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "Időtúllépés (ms)",
   "nodeConfigRetryAttempts": "Újrapróbálkozások",
   "nodeConfigContinueOnFail": "Folytatás, ha ez a lépés sikertelen",
-  "nodeConfigTeamId": "Csapat-ID",
-  "nodeConfigDispatchMode": "Kiosztási mód",
   "nodeConfigOutputSchema": "Kimeneti séma (JSON)",
   "nodeConfigOutputSchemaHelp": "JSON Schema, amelyet a lépés kimenetének ki kell elégítenie",
   "diffLineDisplay": "Hosszú sorok a diffeekben",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "memóriaszabályzat",
   "activityTargetFeed": "hírfolyam",
   "activityTargetNote": "jegyzet",
-  "activityTargetOrchestration": "orchestráció",
   "activityTargetPipelineRun": "pipeline-futtatás",
   "activityTargetPipelineTrigger": "pipeline-trigger",
   "activityTargetPlan": "terv",
-  "activityTargetPlaybook": "playbook",
   "activityTargetPullRequest": "pull request",
   "activityTargetReview": "átnézés",
   "activityTargetProcess": "folyamat",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "Összekapcsolt tárolók frissítve",
   "activityUnlinkedRepo": "Tároló leválasztva",
   "activityUpdatedActionItem": "Teendő frissítve",
+  "activityAdoptedFirstModelPick": "Olyan modellt választott, amely a munkaterület alapértelmezettje lett",
   "adRulesCount": "{count} hirdetési szabály",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "Adapter",
-  "adapterLabel": "Adapter",
   "adapters": "Adapterek",
   "adaptersAutoDetected": "Ezen a gépen automatikusan felismert ügynökfuttatók. Telepítse a hiányzó CLI-eszközöket további futtatók engedélyezéséhez.",
   "add": "Hozzáadás",
   "addAComment": "Megjegyzés hozzáadása",
   "addAReaction": "Reakció hozzáadása",
   "addASuggestion": "Javaslat hozzáadása",
-  "addAgents": "Ügynökök hozzáadása",
   "addEmoji": "Emoji hozzáadása",
   "addFeed": "Hírfolyam hozzáadása",
   "addressBarHint": "URL megadása",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "Hozzáadás…",
   "agent": "Ügynök",
   "conversationCount": "{count, plural, one{{count} beszélgetés} other{{count} beszélgetés}}",
-  "agentCount": "{count, plural, one{{count} ügynök} other{{count} ügynök}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Agent MD útvonal",
+  "conversationChildrenRunning": "{count, plural, =1{1 dolgozik} other{{count} dolgozik}}",
+  "conversationShowChildren": "Gyermekbeszélgetések megjelenítése",
+  "conversationHideChildren": "Gyermekbeszélgetések elrejtése",
+  "conversationTreeMenu": "{title} lehetőségei",
+  "childConversationOpenParent": "{parent} megnyitása",
+  "childConversationParent": "Szülőbeszélgetés",
+  "childConversationClose": "Lezárás",
+  "childConversationTask": "Feladat",
   "agentName": "Ügynök neve",
-  "agentTitle": "Ügynök címe",
-  "agentUpdated": "Ügynök frissítve.",
   "agents": "Ügynökök",
-  "agentsMentionSection": "Ügynökök",
   "usersMentionSection": "Emberek",
   "ticketsMentionSection": "Jegyek",
   "pullRequestsMentionSection": "Pull requestek",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "Megbeszélés",
   "aiReview": "AI-átnézés",
   "all": "Mind",
-  "allAgentsAlreadyInSpace": "Minden ügynök már ebben a térben van.",
   "allCommits": "Minden commit",
   "allSources": "Minden forrás",
   "allow": "Engedélyezés",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "Kérje meg az AI-t, hogy nézze át ezt a PR-t",
   "assignees": "Hozzárendeltek",
   "attachImage": "Kép csatolása",
-  "attachedAgents": "Csatolt ügynökök",
   "audioInput": "Hangbemenet",
   "audioOutput": "Hangkimenet",
   "authenticationToken": "Hitelesítési token",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "Ellenőrzés…",
   "chooseAppFont": "Alkalmazás betűtípusának választása",
   "chooseCodeFont": "Kódbetűtípus választása",
-  "chooseRunner": "Válassza ki az ügynökfuttatót.",
   "clear": "Törlés",
   "clickToRetry": "Kattintson az újrapróbáláshoz",
   "close": "Bezárás",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "Ügynökidentitások, promptok, készségek beállítása és futtatások megtekintése.",
   "configuredLabel": "Beállítva.",
   "confirmedBy": "Megerősítette",
   "consensus": "Konszenzus",
   "contentHint": "Mit kell megjegyezni",
   "contentLabel": "Tartalom",
   "contentMarkdown": "Tartalom (Markdown)",
-  "contextWindowSize": "Kontextusablak mérete",
-  "modelContextChip": "Modell · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "Folytatás",
   "conversationMode": "Mód",
   "cookieRulesCount": "{count} cookie-szabály",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "Pull request létrehozása",
   "createdByMe": "Általam létrehozva",
   "currentParticipants": "Jelenlegi résztvevők",
-  "customSystemPrompt": "Egyéni rendszerprompt ehhez az ügynökhöz...",
   "daysAgo": "{count, plural, one{# napja} other{# napja}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "Deaktiválás",
   "delete": "Törlés",
-  "deleteAgent": "Ügynök törlése",
-  "deleteAgentConfirm": "Törli a(z) „{name}” ügynököt? Ezt nem lehet visszavonni.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "Tér törlése",
   "deleteConfirmName": "Törli: „{name}”?",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "Felismert futtatók",
-  "detectingAdapters": "Adapterek felismerése…",
   "detectingInputDevices": "Bemeneti eszközök felismerése…",
   "detectionFailed": "A felismerés sikertelen: {error}",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "pl. control-center",
   "egPlatform": "pl. Platform",
   "egSamuelAlev": "pl. SamuelAlev",
-  "egSoftwareArchitect": "pl. Software Architect",
   "egTheVerge": "pl. The Verge",
-  "egTokenLimit": "pl. 128000",
   "embeddingInstallFailed": "A telepítés sikertelen: {error}",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "Értesítések engedélyezése",
   "enableSandboxing": "Homokozó engedélyezése",
   "enabled": "Engedélyezve",
-  "errorCreatingAgent": "Hiba az ügynök létrehozásakor: {error}",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "Hiba az ügynök törlésekor: {error}",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "Hiba: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "Sikertelen",
   "failedToLoad": "Nem sikerült betölteni",
-  "failedToLoadAgents": "Nem sikerült betölteni az ügynököket: {error}",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "Nem sikerült betölteni a hírfolyamokat: {error}",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "Fájlok",
-  "filterAgents": "Ügynökök szűrése...",
   "filterFilesHint": "Fájlok szűrése…",
   "filterLists": "Szűrőlisták",
   "filterSkillsPlaceholder": "Készségek szűrése…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "Meghívás",
-  "inviteAgent": "Ügynök meghívása",
   "isolateAgentExecution": "Ügynökfuttatás elszigetelése.",
   "justNow": "Épp most",
   "keepSandboxing": "Homokozó megtartása",
   "keybindingAddRepository": "Tároló hozzáadása",
   "keybindingCommandPalette": "Parancspaletta",
   "keybindingFocusSearch": "Keresés fókusza",
-  "keybindingNewAgent": "Új ügynök",
   "keybindingNewWorkspace": "Új munkaterület",
   "keybindingNextArticle": "Következő cikk",
   "keybindingNextSpace": "Következő tér",
@@ -2206,9 +2136,7 @@
   "lessLabel": "Kevesebb",
   "letsPluginTools": "Csatlakoztassuk az eszközeit.",
   "level": "Szint",
-  "loadingAgents": "Ügynökök betöltése…",
   "loadingModels": "Modellek betöltése…",
-  "loadingProviders": "Szolgáltatók betöltése…",
   "logLevel": "Naplózási szint",
   "logs": "Naplók",
   "low": "Alacsony",
@@ -2222,10 +2150,71 @@
   "mcpServer": "MCP-szerver",
   "medium": "Közepes",
   "memoryDataHint": "A tények és szabályzatok itt jelennek meg, ahogy az ügynökök dolgoznak.",
-  "memoryLabel": "Memória",
   "merge": "Összefésülés",
   "merged": "Összefésülve",
   "messagePlaceholder": "Üzenet… (@ említéshez, / parancsokhoz)",
+  "runSettingsDialogTitle": "Modell és erőfeszítés",
+  "runSettingsSearchHint": "Modellek keresése",
+  "runSettingsUseDefault": "Munkaterület alapértelmezettjének használata",
+  "runSettingsNoDefault": "Nincs munkaterület-alapértelmezett beállítva",
+  "runSettingsNoModels": "Nincs elérhető modell. Csatlakoztasson szolgáltatót a Beállításokban.",
+  "runSettingsEffort": "Erőfeszítés",
+  "runSettingsEffortSemantics": "Erőfeszítés ehhez: {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Válasszon modellt",
+  "composerProviderSignInChip": "Jelentkezz be egy szolgáltatóba",
+  "composerProviderMissingChip": "Nincs elérhető modell",
+  "composerProviderNoticeOwner": "Ebben a munkaterületen még nem futhat modell. Jelentkezz be egy modellszolgáltatóba, hogy ügynökkel beszélgethess.",
+  "composerProviderNoticeMember": "Ebben a munkaterületen még nem futhat modell. Kérd meg a szerver tulajdonosát, hogy jelentkezzen be egy modellszolgáltatóba, hogy ügynökkel beszélgethess.",
+  "composerProviderNoticeAction": "Szolgáltatók megnyitása",
+  "composerProviderSendBlocked": "Ebben a munkaterületen nem futhat modell",
+  "composerModelsUnknownNotice": "A munkaterület futtatható modelljeinek listáját nem sikerült beolvasni. Üzenetet így is küldhetsz.",
+  "composerProviderCheckAgain": "Újra ellenőrzés",
+  "runSettingsModelsUnreadable": "A modellszolgáltatók adatait most nem sikerült beolvasni, ezért nincs listázható modell. Próbáld újra.",
+  "runSettingsLanesUnread": "Nem sikerült beolvasni a következők modelljeit: {lanes}.",
+  "runSettingsChipSemantics": "Modell: {model}. Modell és erőfeszítés módosítása",
+  "runSettingsChipSemanticsEffort": "Modell: {model}, erőfeszítés: {effort}. Modell és erőfeszítés módosítása",
+  "runSettingsDefaultTooltip": "{label} (munkaterület-alapértelmezett)",
+  "refusalConversationArchived": "Ez a beszélgetés archivált. Az ügynök újraindításához vond vissza az archiválást.",
+  "refusalSpaceArchived": "Ez a tér archivált. Az ügynökei újraindításához állítsd vissza.",
+  "runSettingsBecameWorkspaceDefault": "Ez a modell lett a munkaterület alapértelmezettje. Módosítsd a Beállítások → Munkaterület → Modellek menüpontban.",
+  "childStateHeld": "Visszatartva",
+  "childStateWaiting": "Várakozik",
+  "runSettingsMissing": "Először válasszon modellt ehhez a beszélgetéshez",
+  "refusalAgentDepthExceeded": "Ezen a mélységen lévő gyermekbeszélgetés nem indíthat másikat.",
+  "refusalAgentRosterFull": "Ennek a beszélgetésnek annyi gyermekbeszélgetése van, amennyit tartani tud. Előbb zárjon be egyet.",
+  "refusalAgentMessageTooLong": "Ez az üzenet túl hosszú ahhoz, hogy egy ügynöknek elküldjék.",
+  "refusalAgentRateLimited": "Túl sok üzenet érkezett ennek az ügynöknek egyszerre. Várjon egy kicsit, és próbálja újra.",
+  "refusalAgentReplyCycle": "Ezek az ügynökök már egymásra várnak.",
+  "refusalAgentBadReply": "Ez a válasz nem illik egyetlen nyitott kérdéshez sem.",
+  "refusalAgentQuestionAnswered": "Erre a kérdésre már van válasz.",
+  "refusalAgentTitleTaken": "Egy másik gyermekbeszélgetésnek már van ilyen címe itt.",
+  "refusalAgentTitleInvalid": "A gyermekbeszélgetés címének 1 és 80 karakter közötti hosszúságúnak kell lennie, és nem lehet parent, all vagy you.",
+  "refusalAgentUnknownTitle": "Itt egyetlen gyermekbeszélgetésnek sincs ilyen címe.",
+  "refusalAgentChildClosed": "Ez a gyermekbeszélgetés le van zárva, nem fogad több üzenetet.",
+  "refusalConversationNotChild": "Csak gyermekbeszélgetés állítható le vagy zárható le így.",
+  "refusalConversationChildMode": "Gyermekbeszélgetés módja nem módosítható.",
+  "refusalConversationChildTarget": "Gyermekbeszélgetés itt nem használható. Válassza ki azt a beszélgetést, amelyhez tartozik.",
+  "refusalConversationChildArchive": "A gyermekbeszélgetés a hozzá tartozó beszélgetéssel együtt archiválódik. Helyette zárja le.",
+  "refusalPlanAlreadyDecided": "Ezt a tervet már jóváhagyták, elutasították vagy lecserélték.",
+  "refusalPipelineRunNotYours": "Csak az a személy módosíthatja ezt a futtatást, akiért a futtatás dolgozik.",
+  "refusalPipelineCapInvalid": "Az új limitnek a jelenlegi limit és az eddig elköltött összeg fölött kell lennie, és legfeljebb {ceiling} lehet.",
+  "refusalPipelineCapChanged": "Valaki előbb emelte meg a limitet. Nézze meg az új limitet, és próbálja újra.",
+  "refusalWorkspaceSettingReserved": "A szerver megtartja ezt a beállítást; itt nem módosítható.",
+  "refusalAgentTurnCeiling": "Ez a beszélgetés és gyermekbeszélgetései annyi üzenetet küldtek, amennyit egy kör megenged. Próbálja újra a főbeszélgetés következő körének indulása után.",
+  "refusalAgentBusBusy": "Ez a beszélgetés és gyermekbeszélgetései foglaltak. Próbálja újra egy pillanat múlva.",
+  "refusalRunSettingsUnavailable": "Ez a munkaterület már nem tudja futtatni ezt a modellt. Válasszon másik modellt, és próbálja újra.",
+  "refusalRunSettingsDefaultUnavailable": "A munkaterület alapértelmezett modellje nem futhat ezen a szerveren. Válassz modellt ehhez a beszélgetéshez, vagy módosítsd az alapértelmezettet a Beállítások → Munkaterület → Modellek menüpontban.",
+  "refusalModelOverrideInvalid": "Ezt a modellt a szerver nem ismeri. Válasszon modellt a listából.",
+  "refusalWorkspaceBudgetInvalid": "Ez a költségkeret nem érvényes. Ellenőrizze a havi korlátot és a figyelmeztetési küszöböt.",
+  "refusalGoalCheckerUnavailable": "Ez a munkaterület nem tudja futtatni ezt az ellenőrzőmodellt. Válasszon másik ellenőrzőt.",
+  "refusalConversationChildFork": "Gyermekbeszélgetés nem ágaztatható el. Helyette a főbeszélgetést ágaztassa el.",
+  "refusalApprovalAuthorityRequired": "Erre a kérésre csak az a személy válaszolhat, akinek az ügynök dolgozik, vagy munkaterület-adminisztrátor.",
+  "refusalPersonAnswersEveryTime": "Ez a fajta művelet mindig kérdez. Szabály nem engedélyezheti.",
+  "raiseCapAtMaximum": "{cap} a legmagasabb költségkorlát, amelyet egy futtatás kaphat.",
+  "refusalTicketAlreadyStarted": "Ezt a jegyet már elindították AI-val.",
+  "refusalTicketClosed": "Lezárt jegy nem indítható AI-val.",
+  "refusalTicketSpaceMissing": "Ennek a jegynek nincs tere, ahol beszélgetést lehetne indítani.",
   "navConversations": "Terek",
   "microphonePermissionDenied": "Mikrofonengedély megtagadva.",
   "minutesAgo": "{count, plural, one{# perce} other{# perce}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "Több",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Név",
-  "nameAndTitleRequired": "A név és a cím kötelező.",
   "nameAndUrlRequired": "Név és URL kötelező",
   "nameLabel": "Név",
   "nativeSandboxAvailable": "A natív homokozó elérhető {platform} rendszeren.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "Nincs aktív munkaterület vagy kiválasztott tároló.",
   "noActiveWorkspaceCreate": "Nincs aktív munkaterület",
   "noActiveWorkspaceGithub": "Nincs aktív munkaterület GitHub-tárolóval.",
-  "noAgents": "Nincsenek ügynökök",
   "noArticlesYet": "Még nincsenek cikkek",
   "noArticlesYetBody": "A hírfolyamok cikkei itt jelennek meg.",
   "noExecutionLogsYet": "Még nincsenek futtatási naplók",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "Nincs illeszkedő Google Fonts.",
   "noMemoryData": "Még nincsenek memóriaadatok",
   "noMessagesYet": "Még nincsenek üzenetek",
-  "noModelsAdvertised": "Ez az adapter nem hirdet modelleket.",
   "noOpenPullRequests": "Nincsenek nyitott pull requestek",
   "noPolicies": "Még nincsenek szabályzatok",
   "noReposInWorkspaceYet": "Még nincsenek tárolók ebben a munkaterületben",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "A mentett cikkek itt jelennek meg.",
   "noSystemFonts": "Nem találhatók rendszerbetűtípusok.",
   "noWorkingMemory": "Még nincsenek munkamemória-jegyzetek.",
-  "noneAllRoles": "Nincs (minden szerep)",
   "notAvailable": "Nem elérhető",
   "notConfiguredLabel": "Nincs beállítva.",
   "notFoundLabel": "Nem található",
@@ -2552,7 +2537,6 @@
   "openLabel": "Megnyitás",
   "openOnGithub": "Megnyitás a GitHubon",
   "openStatus": "Nyitott",
-  "optionalPersonaDescription": "Opcionális persona leírása",
   "otherLabel": "Egyéb",
   "ownerOrganization": "Tulajdonos / szervezet",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "Sikeres",
   "pasteValueHere": "Illessze be az értéket ide",
-  "persona": "Persona",
   "policies": "Szabályzatok",
   "policiesHint": "A szabályzatok itt jelennek meg, amikor az ügynökök tényeket emelnek.",
   "policy": "Szabályzat",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "Nincs hozzáférés",
-  "reportsTo": "Felettese",
   "reposCount": "Tárolók ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "Módosítás kérése",
   "requested": "Kérve",
   "requestedChanges": "Kért módosítások",
-  "requiredRoleOptional": "Kötelező szerep (nem kötelező)",
   "requirements": "Követelmények",
   "reset": "Visszaállítás",
   "resolved": "Megoldva",
@@ -2687,7 +2668,6 @@
   "running": "Fut",
   "runningLabel": "fut",
   "runs": "Futtatások",
-  "runsLabel": "Futtatások",
   "sandboxBackendNativeLabel": "Natív homokozó",
   "sandboxBackendMicrovmLabel": "Elszigetelt VM",
   "sandboxBackendNoneLabel": "Nincs elszigetelés",
@@ -2721,7 +2701,6 @@
   "searchGifs": "GIF-ek keresése",
   "searchGifsHint": "Keresés a KLIPY-n",
   "searchInDiffHint": "Keresés a diffben…",
-  "searchOrTypeModel": "Modellnév keresése vagy gépelése…",
   "searchPlaceholder": "Keresés…",
   "searching": "Keresés…",
   "secondsAgo": "{count, plural, one{# másodperce} other{# másodperce}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "Adapter kiválasztása",
-  "selectAdapterFirst": "Először válasszon adaptert",
-  "selectAgentToReportTo": "Felettes ügynök kiválasztása…",
-  "selectAnAgent": "Ügynök kiválasztása",
   "selectConversation": "Beszélgetés kiválasztása",
   "selectLabel": "Kiválasztás",
-  "selectRunner": "Futtató kiválasztása",
   "semanticSearch": "Szemantikus keresés",
   "send": "Küldés",
   "sendFirstMessage": "Az első üzenet küldése",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "Források",
+  "skillsGroupWorkspace": "Munkaterület",
+  "skillsGroupRepositories": "Tárolók",
+  "skillsRepoSkillReadOnly": "Ez a készség a(z) {repo} tárolóban található, ezért ott módosítható. A munkaterület minden futtatása használhatja.",
   "skillSourcesDisclaimer": "A készségek az Ön által hozzáadott GitHub-tárolókból települnek. A tároló metaadatai nem megbízhatók — a valódi biztonsági jel az antivírus-vizsgálat.",
   "skillSourcesEmpty": "Nincsenek készségtárolók",
   "skillSourcesEmptyHint": "Adjon hozzá egy GitHub-tárolót a készségeinek böngészéséhez.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "Karanténban",
   "skillPreviewVerdictWarn": "Figyelmeztetés",
   "skillQuarantineWarning": "Ezt a készséget a vizsgáló karanténba helyezte. A telepítése kódot futtat a gépén. Csak akkor folytassa, ha megbízik a forrásban, és átnézte a megállapításokat.",
-  "skillDetachedFromAgents": "Karanténba helyezve és leválasztva az ügynökökről: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Nincs vizsgálva",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "Kézi",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "Csatlakozás",
   "onboardingStepWorkspace": "Munkaterület",
   "onboardingStepSandbox": "Homokozó",
-  "onboardingStepAdapter": "Adapter",
   "onboardingStepVoice": "Hang",
   "stop": "Leállítás",
   "stopped": "Leállítva",
-  "strictIdentityCheck": "Szigorú identitásellenőrzés",
   "success": "Siker",
   "successLabel": "Siker",
   "suggestion": "Javaslat",
@@ -2965,7 +2932,6 @@
   "systemDefault": "Rendszer alapértelmezett",
   "systemFonts": "Rendszerbetűtípusok",
   "systemPrompt": "Rendszerprompt",
-  "systemPromptLabel": "Rendszerprompt",
   "talkToControlCenter": "Beszéljen a Control Centerrel.",
   "taskMentionSection": "Feladat",
   "testLabel": "Teszt",
@@ -2994,7 +2960,6 @@
   "unavailable": "Nem elérhető",
   "unifiedDiff": "Egységes diff",
   "unknownAuthor": "Ismeretlen",
-  "unnamedAgent": "Névtelen ügynök",
   "updateLabel": "Frissítés",
   "updateToken": "Token frissítése",
   "updatedDaysAgo": "Frissítve {count} n. ezelőtt",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "pl. Sprint review",
   "meetingTemplateInstructionsLabel": "Utasítások",
   "meetingTemplateInstructionsHint": "Hogyan strukturálja és hangsúlyozza az AI ezeket a jegyzeteket?",
+  "agentAssistant": "Asszisztens",
   "workingMemory": "Munkamemória",
   "workspaceName": "Munkaterület neve",
   "workspaceScopedSkills": "Munkaterület-hatókörű készségfájlok, amelyek ügynökökhöz vannak csatolva.",
   "workspaces": "Munkaterületek",
-  "writePrivateNotes": "Írjon privát jegyzeteket, megfigyeléseket, terveket...",
+  "conversationWorkingMemoryHint": "Jegyzetek, megfigyelések és tervek, amelyeket a beszélgetés futtatásai a körök között megőriznek…",
   "writeSkillContent": "Írja ide a készség tartalmát (Markdown)…",
   "yearsAgo": "{count, plural, one{# éve} other{# éve}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Hagyja üresen a korlátlanhoz. A további futtatások várólistára kerülnek, és a helyek felszabadulásakor indulnak.",
   "pipelineRunSettingsMaxParallelHint": "Korlátlan",
   "pipelineRunSettingsMaxParallelInvalid": "Adjon meg legalább 1-es egész számot, vagy hagyja üresen a korlátlanhoz.",
+  "pipelineRunSettingsCostCap": "Költségkorlát futtatásonként",
+  "pipelineRunSettingsCostCapHint": "Nincs korlát",
+  "pipelineRunSettingsCostCapHelp": "Dollárban. Az a futtatás, amely eléri, addig tartva marad, amíg valaki meg nem emeli a korlátját. Üresen hagyva nincs korlát.",
+  "pipelineRunSettingsCostCapInvalid": "Adjon meg nullánál nagyobb összeget, legfeljebb {ceiling} értékig, vagy hagyja üresen.",
   "pipelineRunSettingsInputsTitle": "Bemenetek",
   "pipelineRunSettingsAddInput": "Bemenet hozzáadása",
   "pipelineRunSettingsNoInputs": "Még nincsenek bemenetek.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "Csapatok",
-  "teamsAddTeam": "Csapat hozzáadása",
-  "teamsLoadError": "Nem sikerült betölteni a csapatokat",
-  "teamsEmptyTitle": "Még nincsenek csapatok",
-  "teamsEmptyDescription": "Csoportosítsa az ügynököket csapatokba, hogy a csapathoz rendelt munka egy vezetőn keresztül fusson, aki delegál.",
-  "teamCreateTitle": "Új csapat",
-  "teamEditTitle": "Csapat szerkesztése",
-  "teamNameLabel": "Csapat neve",
-  "teamNameHint": "pl. Frontend",
-  "teamDescriptionLabel": "Leírás",
-  "teamDescriptionHint": "Mire felelős ez a csapat",
-  "teamLeaderLabel": "Vezető",
-  "teamLeaderHelp": "A koordinátor, aki a csapathoz rendelt munkát kapja, és a legalkalmasabb tagnak delegálja.",
-  "teamNoLeader": "Nincs vezető",
-  "teamInstructionsLabel": "Működési utasítások",
-  "teamInstructionsHelp": "A vezető eligazításához fűzve — csapatkonvenciók, eszkalációs szabályok, hangnem.",
-  "teamInstructionsHint": "Nem kötelező",
-  "teamSaved": "Csapat mentve",
-  "teamMembersError": "Nem sikerült betölteni a tagokat",
-  "teamMemberCount": "{count, plural, =0{Nincsenek tagok} one{# tag} other{# tag}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "Tag hozzáadása",
-  "teamAddMemberTitle": "Tagok hozzáadása",
-  "teamAddMembersCount": "{count, plural, =0{Hozzáadás} one{1 hozzáadása} other{{count} hozzáadása}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "Minden ügynök már ebben a csapatban van.",
-  "teamRemoveMember": "Eltávolítás a csapatból",
-  "teamLeaderBadge": "Vezető",
-  "teamUnknownAgent": "Ismeretlen ügynök",
-  "teamMembersEmpty": "Még nincsenek tagok",
-  "teamMembersEmptyDescription": "Adjon hozzá ügynököket, hogy a vezetőnek legyen kinek delegálnia.",
-  "teamSelectPrompt": "Csapat kiválasztása",
-  "teamSelectPromptDescription": "Válasszon csapatot a listából, vagy hozzon létre egy újat.",
-  "teamDeleteTitle": "Törli a csapatot?",
-  "teamDeleteBody": "A(z) {name} törlődik. Az ügynökeit nem érinti.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "Van vezetője",
   "pipelinesNav": "Pipeline-ok",
   "pipelinesTitle": "Pipeline-ok",
-  "pipelinesSubtitle": "Húzd-és-ejtsd szerkesztő a pipeline-okhoz, amelyek az ügynökeit orchestrálják.",
+  "pipelinesSubtitle": "Húzd-és-ejtsd szerkesztő a pipeline-okhoz, amelyek ügynökfuttatásokat, ellenőrzéseket és jóváhagyásokat láncolnak össze.",
   "pipelinesNew": "Új pipeline",
   "pipelinesEmpty": "Még nincsenek pipeline-ok. Hozzon létre egyet a kezdéshez.",
   "pipelineBuiltInBadge": "Beépített",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "Triggerek",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Trigger hozzáadása",
-  "pipelineOnEvent": "Eseményre",
   "nodeConfigTitle": "Csomópont beállítása",
   "nodeConfigLabel": "Címke",
   "nodeConfigRoomFromNode": "{node} nyitja",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "Ezekkel az értékekkel indul a hívott pipeline. Adjon meg egy értéket, vagy dupla kapcsos helyőrzőt, amellyel egy értéket átad ebből a futásból. Az önálló helyőrző változatlanul adja át az értéket, így a lista lista marad. Ezek felülírják az azonos nevű bemeneti kulcsokat.",
   "nodeConfigCallInputName": "Bemenet neve",
   "nodeConfigCallInputValue": "Érték",
-  "nodeSectionTask": "Ügynök és prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Ügynökök",
+  "pipelineAgentsNoneLinked": "Nincs csatolt ügynök-csomópont. Húzzon egy ügynök-csomópont kimenetétől ennek a csomópontnak az alsó széléig a csatoláshoz.",
+  "pipelineAgentsResolved": "Ezzel fut: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "munkaterület alapértelmezett modellje",
+  "pipelineAgentModelUnsetDefault": "Munkaterület alapértelmezett modellje",
+  "pipelineAgentModelUnsetLinked": "A csatolt ügynökök modellje",
+  "pipelineAgentSkillsAllShort": "minden készség",
+  "pipelineAgentSkillsSome": "{count, plural, =0{nincs készség} =1{1 készség} other{{count} készség}}",
+  "pipelineAgentDefineHere": "Itt határozza meg",
+  "pipelineAgentDefineHereHelp": "A csatolt ügynök-csomópontokra épül: a promptja az övékük után következik, a modellje élvez elsőbbséget, a készségei pedig hozzáadódnak az övékhez.",
+  "pipelineAgentsNotAnAgent": "Nem ennek a pipeline-nak egy Agent csomópontja",
+  "pipelineAgentsMoveUp": "Feljebb",
+  "pipelineAgentsMoveDown": "Lejjebb",
+  "pipelineAgentsOpen": "Csomópont megjelenítése",
+  "pipelineAgentsUnlink": "Leválasztás",
+  "pipelineAgentNodeTitle": "Ügynök",
+  "pipelineAgentEyebrow": "Ügynök",
+  "pipelineAgentDragToLink": "Húzza egy csomópontra, hogy ehhez az ügynökhöz csatolja",
+  "pipelineAgentTileSemantics": "Ügynök-csomópont: {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Csatolva ehhez",
+  "pipelineAgentUsedByNone": "Még egyetlen csomópont sem futtatja ezt az ügynököt.",
+  "pipelineAgentName": "Név",
+  "pipelineAgentNameHint": "Felülvizsgáló",
+  "pipelineAgentPrompt": "Utasítások",
+  "pipelineAgentPromptHelp": "Hogy kicsoda az ügynök és hogyan dolgozik. Minden általa futtatott csomópont promptja előtt áll.",
+  "pipelineAgentPromptHint": "Pull requestek helyességét és biztonságát ellenőrzi.",
+  "pipelineAgentModel": "Modell",
+  "pipelineAgentSkills": "Készségek",
+  "pipelineAgentSkillsAll": "Minden készség felajánlása",
+  "pipelineAgentSkillsAllHelp": "A később hozzáadott készségeket is tartalmazza.",
+  "pipelineAgentSkillsSearch": "Készségek keresése",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} a 1-ből kiválasztva} other{{selected} a {total}-ból kiválasztva}}",
+  "pipelineAgentSkillsSelectAll": "Mind kijelölése",
+  "pipelineAgentSkillsSelectNone": "Kijelölés törlése",
+  "pipelineAgentSkillsWorkspaceGroup": "Munkaterület",
+  "pipelineAgentSkillsWorkspaceEmpty": "Nincs telepített munkaterület-készség.",
+  "pipelineAgentSkillsMissingGroup": "Már nem érhető el",
+  "pipelineIssueAgentMissing": "Ez a csomópont ügynököt futtat, de nem nevez meg egyet sem. Csatoljon egy ügynök-csomópontot, vagy határozzon meg egyet itt.",
+  "pipelineIssueAgentRefInvalid": "A(z) „{name}” hivatkozás nem ebben a pipeline-ban található Agent csomópont.",
+  "pipelineIssueAgentNodeEmpty": "Ez az ügynök-csomópont nem határoz meg semmit. Adjon neki utasítást, modellt vagy készséget.",
+  "pipelineIssueAgentNodeUnlinked": "Ezt az ügynököt egyetlen csomópont sem futtatja. Csatolja egy ügynököt futtató csomóponthoz, vagy törölje.",
+  "pipelineIssueAgentLinkMisplaced": "Ez a csomópont nem futtat ügynököt, ezért nem csatolhat és nem határozhat meg egyet sem.",
+  "pipelineIssueAgentNodeWired": "Az ügynök-csomópont soha nem fut le a folyamatban. Csatolja egy csomópont ügynökbemenetéhez, ahelyett hogy bekötné.",
+  "pipelineIssueAgentSkillInvalid": "A(z) „{ref}” nem érvényes készséghivatkozás.",
+  "pipelineIssueAgentModelIncomplete": "Válassza ki a modellt és a szolgáltatóját együtt.",
+  "pipelineIssueError": "Hiba",
+  "pipelineIssueWarning": "Figyelmeztetés",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 csomópont javítandó} other{{count} csomópont javítandó}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 csomópont ellenőrzendő} other{{count} csomópont ellenőrzendő}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (nem elérhető)",
+  "modelFieldLabel": "Modell",
   "nodeSectionGoal": "Keret és szerződés",
   "nodeSectionData": "Bemenet és kimenet",
   "nodeSectionFlow": "Mikor fut",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "Indítás, ha",
   "nodeConfigStartWhenAny": "Bármelyik bejövő lépés befejeződik",
   "nodeConfigStartWhenAll": "Az összes bejövő lépés befejeződött",
-  "nodeConfigAgent": "Ügynök",
-  "nodeConfigAgentHint": "Ügynök kiválasztása…",
   "nodeConfigInputKeys": "Bemeneti kulcsok (vesszővel elválasztva)",
   "nodeConfigInputKeysHelp": "Állapotkulcsok, amelyeket ez a csomópont fogyaszt. A prompt helyőrző-helyettesítéséhez.",
   "nodeConfigRepos": "Klónozandó tárolók",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "Tároló",
   "pipelineRunNoRepos": "Még nincsenek tárolók ebben a munkaterületben.",
   "ticketingProvider": "Jegykezelő szolgáltató",
-  "connectGitHubAndTicketing": "Csatlakoztasson egy kódforgalmazót, hogy a Control Center olvashassa a pull requestjeit, issue-jait és átnézéseit. Opcionálisan csatlakoztasson jegykezelő szolgáltatót. A hitelesítő adatokat a szervere tartja, soha nem ez a gép.",
+  "connectGitHubAndTicketing": "Csatlakoztasson egy kódforgalmazót, hogy a Control Center olvashassa a pull requestjeit, issue-jait és átnézéseit. A hitelesítő adatokat a szervere tartja, soha nem ez a gép.",
   "triggerEventTicketAssigned": "Jegy hozzárendelve",
   "triggerEventTicketCreated": "Jegy létrehozva",
   "triggerEventTicketStatusChanged": "Jegy állapota megváltozott",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "Egy jegy sikeresen befejeződik.",
   "triggerTicketFailedHelp": "Egy ügynökfutás meghiúsult, és a jegyet sikertelennek jelölik.",
   "triggerTicketCancelledHelp": "Egy jegyet törölnek, és nem folytatódik.",
-  "triggerBudgetCrossedHelp": "Egy munkaterület- vagy ügynökköltési limitet átlépnek.",
+  "triggerBudgetCrossedHelp": "Átléptek egy munkaterületi költési limitet.",
   "triggerTicketAssignedHelp": "Egy jegyet személyhez, ügynökhöz vagy csapathoz rendelnek.",
   "triggerMeetingRecordingStoppedHelp": "Egy megbeszélés felvétele véget ér.",
   "triggerSkillUpdatedHelp": "Egy készséget telepítenek vagy frissítenek.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "Hozzárendelés…",
-  "sectionMembers": "Tagok",
-  "sectionAgents": "Ügynökök",
   "notificationsTitle": "Értesítések",
   "notificationsTooltip": "Értesítések",
   "notificationsEmpty": "Minden elolvasva",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "Olvasatlannak jelölés",
   "notificationsEntryActions": "Értesítési műveletek",
   "markAllRead": "Mind olvasottnak jelölése",
-  "teamsNav": "Csapatok",
   "noWorkspace": "Nincs munkaterület",
   "selectWorkspace": "Munkaterület kiválasztása",
   "navMemory": "Memória",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "Ellenőrzések betöltése…",
   "noChecksYet": "Még nem futott ellenőrzés",
   "noChangesToReview": "Nincs átnézendő változás",
-  "checksFailingCount": "{count} sikertelen",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "Több megjelenítése",
   "showLess": "Kevesebb megjelenítése",
   "backToPullRequests": "Vissza a pull requestekhez",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "Nevezzen át egy munkaterületet, és módosítsa a jelét — válasszon egyet a bal oldalon a szerkesztéshez.",
-  "workspaceCount": "{count, plural, =0{Nincsenek munkaterületek} one{# munkaterület} other{# munkaterület}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, =0{Nincsenek tárolók} one{# tároló} other{# tároló}} · {agents, plural, =0{0 ügynök} one{# ügynök} other{# ügynök}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{Nincs tároló} =1{1 tároló} other{{repos} tároló}} · {members, plural, =1{1 tag} other{{members} tag}}",
+  "workspaceFactMembers": "Tagok",
   "identity": "Identitás",
   "uploadImage": "Kép feltöltése",
   "failedToSaveLogo": "Nem sikerült menteni a logóképet. Győződjön meg róla, hogy az alkalmazás olvashatja a kijelölt fájlt.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "Nyomva tartva leállítja a felvételt",
   "meetingToolbarSemanticLabel": "Megbeszélésfelvétel eszköztár",
   "orchestrate": "Orchestrálás",
-  "orchestrationUnavailable": "Az orchestráció nem elérhető",
-  "orchestrationApprove": "Terv jóváhagyása",
-  "orchestrationReject": "Elutasítás",
-  "orchestrationCancel": "Orchestráció megszakítása",
-  "orchestrationRolesSummary": "{count} szerep — {hires} új felvétel",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} aljegy",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "Becsült költség: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "{done}/{total} aljegy kész",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "Javasolt",
-  "orchestrationStatusApproved": "Jóváhagyva",
-  "orchestrationStatusExecuting": "Végrehajtás",
-  "orchestrationStatusSynthesizing": "Összegzés",
-  "orchestrationStatusCompleted": "Befejezve",
-  "orchestrationStatusFailed": "Sikertelen",
-  "orchestrationStatusCancelled": "Megszakítva",
   "messageFailed": "A futtatás sikertelen",
   "turnLimitReached": "Megállt a körkorlátnál — válaszoljon a folytatáshoz",
   "retried": "Újrapróbálva",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Csend időtúllépés (perc)",
-  "silenceTimeoutHint": "pl. 15 — futtatás leállítása ennyi ideig tartó kimenet nélkül",
   "transcriptThinking": "Gondolkodás…",
   "transcriptThoughtFor": "Gondolkodott {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "Ügynökök",
   "generalSectionTerminals": "Terminálok",
   "generalTodosEmpty": "Még nincsenek teendők",
-  "generalAgentsEmpty": "Nincsenek futó ügynökök",
+  "agentsPanelStopChild": "{title} leállítása",
+  "agentMessageKindQuestion": "Kérdés",
+  "agentMessageKindAnswer": "Válasz",
+  "agentMessageKindProgress": "Előrehaladás",
+  "agentMessageKindReport": "Jelentés",
+  "agentMessageRowSemantics": "Üzenet innen: {from}, ide: {to}",
+  "agentMessageOpenConversation": "{title} megnyitása",
   "generalTerminalsEmpty": "Nincsenek nyitott terminálok",
   "generalSectionBrowsers": "Böngészők",
   "generalSectionComputers": "Számítógépek",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "Ez hasznos volt",
   "feedbackNotHelpful": "Ez nem volt hasznos",
-  "modeChat": "Csevegés",
+  "modeAgent": "Ügynök",
   "modePlan": "Terv",
   "modeReview": "Átnézés",
   "modeOrchestrate": "Orchestrálás",
+  "modeAgentDescription": "A feladaton dolgozik: olvas, fájlokat szerkeszt és parancsokat futtat.",
+  "modePlanDescription": "Olvas, és jóváhagyásra tervet javasol. Addig nem változtat semmit, amíg Ön nem hagyja jóvá.",
+  "modeReviewDescription": "Átnézi a munkát, és megállapításokról számol be. Semmit nem változtat.",
+  "modeOrchestrateDescription": "A munkát gyermekbeszélgetésekre bízza, és felügyeli azokat. Maga nem szerkeszthet fájlokat és nem futtathat parancsokat.",
   "editorTheme": "Szerkesztőtéma",
   "editorThemeDescription": "Importáljon egy VS Code színtémát, hogy a beágyazott diff és szerkesztő illeszkedjen az IDE-jéhez.",
   "editorThemePasteHint": "Illessze be egy VS Code színtéma JSON-fájl tartalmát",
@@ -5105,7 +4995,6 @@
   "linkCopied": "Hivatkozás másolva",
   "agentResponding": "Az ügynök válaszol",
   "agentFinished": "Az ügynök befejezte",
-  "harnessConnectProviderForModels": "Csatlakoztasson egy szolgáltatót a modellek megtekintéséhez.",
   "providerSignOut": "Kijelentkezés",
   "providerWaitingForDeviceCode": "Várakozás, hogy megerősítse a kódot a böngészőjében…",
   "providerDeviceCodeHint": "Ellenőrizze, hogy ez a kód megegyezik a böngészőben láthatóval, majd hagyja jóvá.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "Szolgáltató",
-  "selectProviderToLogin": "Válasszon szolgáltatót a bejelentkezéshez",
   "providerLoginFailed": "A bejelentkezés sikertelen: {error}",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "Plan Studio",
-  "plansTitle": "Tervek",
-  "plansSubtitle": "Aktív tervek, tervdokumentumok és playbookok",
-  "plansActiveSection": "Aktív tervek",
-  "plansDocumentsSection": "Tervdokumentumok",
-  "plansPlaybooksSection": "Playbookok",
-  "plansNoActive": "Még nincsenek aktív tervek.",
-  "plansNoDocuments": "Még nincsenek tervdokumentumok.",
-  "plansNoPlaybooks": "Még nincsenek playbookok.",
-  "planNotFound": "A terv nem található.",
-  "planOpenInStudio": "Megnyitás",
-  "planNodeTitle": "Cím",
-  "planNodeDescription": "Leírás",
-  "planNodeDescriptionHint": "Mit kell tennie ennek a lépésnek…",
-  "planNodeApplyDescription": "Alkalmazás",
-  "planNodeRole": "Szerep",
-  "planNodeDependencies": "Függ ettől",
-  "planNodeDependenciesHint": "Függőség hozzáadása",
-  "planNodeDependencyCount": "{count, plural, one{# függőség} other{# függőség}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Nincsenek függőségek, ezért ez a terv indításakor azonnal fut",
-  "planNodeOutputSchema": "Kimeneti séma (JSON)",
-  "planNodeEstimate": "Becslés",
-  "planNodeProvenance": "Származás",
-  "planNodeAlreadyExecuted": "Már végrehajtva — a szerkesztés innen ágaztatja a tervet.",
-  "planNewNodeTitle": "Új lépés",
-  "planEstimateNoHistory": "Még nincs előzmény",
-  "planEstimateBlastUnknown": "Hatósugár: ismeretlen",
-  "planEstimatePartial": "részleges",
-  "planEstimateAction": "Becslés",
-  "planEstimateDuration": "Időtartam {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Hatósugár: {files} fájl, {symbols} szimbólum",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Terv jóváhagyása",
-  "planApproveSelectedNodes": "Kijelöltek jóváhagyása",
   "planReject": "Elutasítás",
-  "planCancel": "Futtatás megszakítása",
-  "planContinueNode": "Csomópont folytatása",
-  "planTotalNotEstimated": "Még nincs becsülve",
-  "planBudgetExceeded": "túllépi a keretet",
-  "planBudgetCeiling": "keret ≤ ${amount}",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Verziók",
-  "planNoRevisions": "Még nincsenek revíziók.",
-  "planDiffIdentical": "Nincsenek változások.",
-  "planDiffGoalChanged": "A cél változott",
-  "planDiffBudgetChanged": "A keret változott",
-  "planDiffHeader": "Változások v{fromRev} → v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Hozzáadva: {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Eltávolítva: {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Módosítva {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Él hozzáadva: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Él eltávolítva: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Szerep hozzáadva: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Szerep eltávolítva: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Szerep újraosztva: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Terv újratervezve: a v{approved} verziót hagyta jóvá, most v{current}. Nézze át a diffet a folytatás előtt.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Tényleges költség: ${amount}",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Futtatás",
-  "planPlaybookDelete": "Playbook törlése",
-  "planPlaybookProposed": "Terv javasolva — hagyja jóvá a Plan Studióban.",
-  "planPlaybookAnchorTicket": "Horgonyjegy",
-  "planPlaybookPickTicket": "Jegy kiválasztása…",
-  "planPlaybookProposeRun": "Terv javaslása",
-  "planPlaybookRepoHint": "Egy tároló-ID",
-  "planPlaybookAgentHint": "Egy ügynök-ID",
-  "planPlaybookRunTitle": "{name} futtatása",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} paraméter",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "Legutóbbi",
   "cheatSheetTitle": "Billentyűparancsok",
   "cheatSheetGlobal": "Globális",
   "cheatSheetThisScreen": "Ez a képernyő",
   "cheatSheetReservedInBrowser": "Böngésző által foglalt",
   "keybindingCheatSheet": "Billentyűparancsok",
-  "runPlaybookLabel": "Playbook futtatása",
-  "playbooksLabel": "Playbookok",
   "keybindingUndo": "Visszavonás",
   "keybindingRedo": "Mégis",
   "undone": "Visszavonva",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "Jóváhagyás és futtatás",
-  "planStatusDraft": "Piszkozat",
   "planStatusProposed": "Terv",
   "planStatusApproved": "Terv jóváhagyva",
   "planStatusRejected": "Terv elutasítva",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "Terv megnyitása",
+  "planTabTitle": "Terv",
+  "planRefineTitle": "Terv finomítása",
+  "planRefineHint": "Mit kell változtatni?",
+  "planRejectTitle": "Terv elutasítása",
+  "planRejectReasonHint": "Miért? (nem kötelező)",
+  "planStepsHeading": "Lépések",
+  "planClarificationsHeading": "Pontosítások",
+  "planDependsOn": "Ettől függ: {steps}",
   "modeDegraded": "Csökkentett",
   "modeDegradedTooltip": "A(z) {mode} mód a(z) {adapter} adapteren csak a homokozóra támaszkodik; az ügynök saját fájleszközeit nem fogják el.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "Másolás",
   "artifactCopied": "Artifact másolva",
   "artifactsTabLabel": "Artifactok",
+  "ideTabMemory": "Memória",
+  "spaceMemoryEmptyTitle": "Ennek a térnek még nincs memóriája",
+  "spaceMemoryEmptyBody": "Ebben a térben minden futtatás az elindulása előtt beolvassa a memóriáját. Írja le a döntéseket, a konvenciókat és azt, hol mi található, és csatolja a fontos jegyeket és dokumentumokat.",
+  "spaceMemoryEmptyReadOnly": "Ebben a térben minden futtatás az elindulása előtt beolvassa a memóriáját. Még senki sem írta meg.",
+  "spaceMemoryWrite": "Memória írása",
+  "spaceMemoryEdit": "Szerkesztés",
+  "spaceMemoryEditorHint": "Döntések, konvenciók, hol mi található, nyitott kérdések…",
+  "spaceMemoryUpdatedBy": "Frissítette: {name}, {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} / 1 karakter} other{{count} / {limit} karakter}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 karakterrel lépi túl a limitet. Tartsa rövidre a memóriát, a hosszabb anyaghoz pedig csatoljon dokumentumot.} other{{over} karakterrel lépi túl a limitet. Tartsa rövidre a memóriát, a hosszabb anyaghoz pedig csatoljon dokumentumot.}}",
+  "spaceMemoryReadOnly": "Ezt a memóriát olvashatja, de nem módosíthatja.",
+  "spaceMemoryConflictTitle": "A memória megváltozott, amíg szerkesztette",
+  "spaceMemoryConflictBody": "Hasonlítsa össze a mentett változatot a vázlatával, majd töltse be a mentett változatot, vagy írja felül vele a vázlatát.",
+  "spaceMemoryConflictLatest": "Mentett változat",
+  "spaceMemoryConflictDraft": "Az Ön vázlata",
+  "spaceMemoryConflictReload": "Mentett változat betöltése",
+  "spaceMemoryConflictOverwrite": "Vázlatom mentése felülírással",
+  "spaceMemoryAttachmentsTitle": "Csatolva",
+  "spaceMemoryAttachmentsCount": "{count} / {limit}",
+  "spaceMemoryAttachmentsEmpty": "Csatolja azokat a jegyeket és dokumentumokat, amelyeket ennek a térnek minden futtatásának ismernie kell.",
+  "spaceMemoryAttach": "Csatolás",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{A memória legfeljebb 1 csatolmányt tarthat. Távolítsa el, hogy másikat csatolhasson.} other{A memória legfeljebb {limit} csatolmányt tarthat. Távolítson el egyet, hogy másikat csatolhasson.}}",
+  "spaceMemoryAttachmentNotReadable": "Önnek nem olvasható",
+  "spaceMemoryAttachmentMissing": "Törölve vagy a kukában",
+  "spaceMemoryKindTicket": "Jegy",
+  "spaceMemoryKindDocument": "Dokumentum",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Csatolás a tér memóriájához",
+  "spaceMemoryPickerSearch": "Jegyek és dokumentumok keresése",
+  "spaceMemoryPickerTickets": "Jegyek",
+  "spaceMemoryPickerDocuments": "Dokumentumok",
+  "spaceMemoryPickerNoMatches": "Nincs találat",
+  "spaceMemoryPickerAttached": "Csatolva",
+  "spaceMemoryRefusalConflict": "A memória azóta változott, hogy megnyitotta. Töltse be a mentett változatot, és próbálja újra.",
+  "spaceMemoryRefusalTooLong": "A memória túl hosszú. Tartsa rövidre, a hosszabb anyagot csatolt dokumentumként adja meg.",
+  "spaceMemoryRefusalAttachmentsFull": "A memóriában már a megengedett számú csatolmány van. Előbb távolítson el egyet.",
   "artifactsEmptyTitle": "Még nincsenek artifactok",
   "artifactsEmptyBody": "Ha egy ügynök táblázatot, diagramot vagy ábrát tesz ide közzé, az ebben a listában jelenik meg.",
   "artifactRevisionPickerLabel": "Revízió",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "Elmúlt 30 nap",
   "obsRangeAll": "Teljes időszak",
   "obsAddFilter": "Szűrő hozzáadása",
-  "obsFilterAgent": "Ügynök",
   "obsFilterModel": "Modell",
   "obsFilterStatus": "Állapot",
   "obsFilterRole": "Szerep",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "Futtatások",
   "obsLegendErrors": "Hibák",
   "obsAgentsTitle": "Ügynökök",
-  "obsShowAllAgents": "Mind a {count} ügynök megjelenítése",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Kevesebb megjelenítése",
+  "obsShowFewerConversations": "Kevesebb megjelenítése",
+  "obsConversationsTitle": "Beszélgetések",
+  "obsShowAllConversations": "{count, plural, =1{1 beszélgetés megjelenítése} other{Mind a {count} beszélgetés megjelenítése}}",
+  "obsColConversation": "Beszélgetés",
+  "obsFilterConversation": "Beszélgetés",
   "obsRunsTitle": "Futtatások",
   "obsNoRunsInRange": "Nincs futtatás ebben a tartományban",
   "obsColTime": "Idő",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "Fut",
   "obsStatusCompleted": "Befejezve",
   "obsStatusError": "Hiba",
-  "obsRosterLoadError": "Nem sikerült betölteni az ügynökök névsorát.",
   "obsRosterEmpty": "Még nincsenek ügynökök",
   "obsRosterEmptyDescription": "Osszon ki egy ügynököt, és élőben megjelenik itt — állapot, aktuális eszköz, tokenek, költség.",
   "obsKillAgent": "Ügynök kilövése",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "Hol költ ez a munkaterület, ügynökszerep szerint",
   "obsRoleMain": "Fő",
   "obsRoleSubagents": "Alügynökök",
-  "obsRoleAdvisor": "Tanácsadó",
-  "obsRoleCaption": "Fő: {main} · alügynökök: {sub} · tanácsadó: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Főfolyamat: {main} · alügynökök: {sub}",
   "obsTotal": "Összesen",
   "obsTokenModelTitle": "Tokenmodell (5 tengely)",
   "obsTokenModelSubtitle": "Minden token, amelyet ez a munkaterület elköltött, tengely szerint",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "Tétlen",
-  "obsAgentStatusParked": "Parkolva",
-  "obsAgentStatusAborted": "Megszakítva",
   "obsAgentKindSub": "Al",
   "noChecksOnCommit": "Ezen a commiton még nem futott ellenőrzés.",
   "checksSummaryRunning": "{count, plural, one{Fut — 1 feladat} other{Fut — {count} feladat}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "Átnézés más szinten",
   "reviewFindingResolve": "Javítva",
   "reviewFindingResolveHint": "Jelölje ezt a megállapítást javítottnak. Többé nem számít az átnézés ellen.",
+  "reviewConfirmerLabel": "{number}. felülvizsgáló",
   "reviewFindingDismiss": "Elvetés",
   "reviewFindingDismissHint": "Nem valódi probléma. Az átnézők a jövőbeli PR-eken nem jelzik ezt a mintát.",
   "reviewFindingReopen": "Újranyitás",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "Prompt AI-ügynököknek",
   "reviewCopyAiPrompt": "Prompt másolása",
   "settingsWorkspaceAdminOnly": "Csak a munkaterület adminjai módosíthatják ezeket.",
+  "settingsModelsTitle": "Modellek",
+  "settingsModelsDescription": "A modell és az erőfeszítés, amelyet a futtatás kap, ha nincs megnevezve, és az a modell, amelyet a rövid feladatok használnak.",
+  "settingsModelsDefaultTitle": "Alapértelmezett modell",
+  "settingsModelsDefaultDescription": "Azok a beszélgetések, pipeline-csomópontok és ütemezések, amelyek nem neveznek meg modellt, ezzel a modellel futnak. Egy beszélgetés bármikor megváltoztathatja.",
+  "settingsModelsDefaultUnset": "Nincs beállítva",
+  "settingsModelsDefaultMissing": "Alapértelmezett nélkül a modellt nem nevező futtatás mindaddig vissza lesz utasítva, amíg valaki nem választ egyet.",
+  "settingsModelsSmallTaskTitle": "Modell a rövid feladatokhoz",
+  "settingsModelsSmallTaskDescription": "Címek, összefoglalók és más rövid feladatok ezt a modellt használják. Az automatikus az alapértelmezett modell szolgáltatójától választ egy gyors modellt.",
+  "settingsModelsSmallTaskAutomatic": "Automatikus",
+  "workspaceBudgetTitle": "Havi költségkeret",
+  "workspaceBudgetDescription": "Ennyi lehet a munkaterület futtatásainak legfeljebb költsége egy naptári hónapban, UTC szerint számolva.",
+  "workspaceBudgetSpentOf": "{spent} elköltve ebből: {limit} ebben a hónapban ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} elköltve ebben a hónapban. Nincs limit beállítva.",
+  "workspaceBudgetLimitLabel": "Havi limit",
+  "workspaceBudgetLimitInvalid": "Adjon meg nullánál nagyobb összeget, legfeljebb {max}.",
+  "workspaceBudgetSave": "Limit mentése",
+  "workspaceBudgetRemove": "Limit eltávolítása",
+  "workspaceBudgetHardStopTitle": "Felügyelet nélküli futtatások tartása a limitnél",
+  "workspaceBudgetHardStopDescription": "Amikor a havi költés eléri a limitet, azok a futtatások, amelyek anélkül indulnak, hogy valaki gépelne (ütemezések, célok, pull request-válaszok, gyermekbeszélgetések jelentései), legfeljebb 7 napig várnak magasabb limitre vagy a következő hónapra, az ügynökök pedig nem indíthatnak gyermekbeszélgetéseket. A már futó futtatások befejeződnek, és a személy által küldött üzenet továbbra is elindít egy futtatást. Kikapcsolva a limit elérése csak figyelmeztetést rögzít.",
+  "workspaceBudgetBlockedTitle": "A havi limit elérve",
+  "workspaceBudgetBlockedBody": "A felügyelet nélküli futtatások várakoznak, és az ügynökök nem indíthatnak gyermekbeszélgetéseket. Emelje meg vagy törölje a limitet, hogy továbbmehessenek, vagy várjon a következő hónapig.",
   "chatMyAccountsTitle": "Összekapcsolt csevegőfiókok",
   "settingsServerSso": "Egyszeri bejelentkezés",
   "settingsServerSsoDescription": "SAML és OpenID Connect bejelentkezés felhasználó-provisioninggel",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "Hang",
   "settingsAudioDescription": "Mikrofon, diktálás, megbeszélésészlelés és hangtájkimenet.",
   "audioDevicesSection": "Hangeszközök",
+  "inputProfileSection": "Bemeneti profil",
+  "inputProfileVoiceIsolation": "Hangizoláció",
+  "inputProfileVoiceIsolationHint": "A hangod az előtérben van. A környezetedben lévő zene, videó és más hangok halkabbak lesznek a diktálás és a megbeszélések átírása előtt.",
+  "inputProfileStudio": "Stúdió",
+  "inputProfileStudioHint": "A mikrofon feldolgozás nélkül, olyan, amilyen. Csendes szobához, vagy olyan mikrofonhoz, amely már maga tisztítja a hangot.",
+  "inputProfileCustom": "Egyéni",
+  "inputProfileCustomHint": "Válaszd ki magad a feldolgozást.",
+  "inputProfileEchoCancellation": "Visszhangszűrés",
+  "inputProfileEchoCancellationHint": "Kiszűri a mikrofonból azt, amit ez a számítógép lejátszik, így egy videó vagy hívás hangja nem kerül le úgy, mintha te mondtad volna.",
+  "inputProfileNoiseSuppression": "Zajcsökkentés",
+  "inputProfileNoiseSuppressionHint": "Az átírás előtt halkítja azokat a hangokat, amelyek nem a te hangod.",
   "voiceInputBehaviorSection": "Diktálás és megbeszélések",
   "audioOutputDeviceTitle": "Kimeneti eszköz",
   "audioOutputDefaultHint": "Minden alkalmazáshang a rendszer alapértelmezett kimenetén szól.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "Ügynökök kiválasztása",
   "newConversation": "Új beszélgetés",
   "untitledConversation": "Névtelen beszélgetés",
   "conversationTitleOptionalHint": "Nem kötelező — hagyja üresen, és a címmodell automatikusan elnevezi",
   "contentSynthesizerUnavailable": "A Content synthesizer ügynök hiányzik, vagy nincs működő futtatója",
-  "conversationNeedsAgent": "A beszélgetés elindításához említsen meg egy ügynököt @ jellel",
   "conversationTitleGenerate": "Generálás",
   "conversationTitleNoMessages": "Előbb küldjön egy üzenetet. A cím abból készül.",
   "conversationTitleGenerateFailed": "Nem sikerült címet generálni. Próbálja újra.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "Eszközdefiníciók",
   "contextSegmentMcpTools": "MCP- és dinamikus eszközök",
   "contextSegmentDeferredTools": "Igény szerint betöltött eszközök",
-  "contextSegmentSubagents": "Alügynök-definíciók",
+  "contextSegmentSubagents": "Gyermekbeszélgetések",
   "contextSegmentMemory": "Memória",
   "contextSegmentConversation": "Beszélgetés",
   "contextSegmentRunner": "Futtató prompt, eszközök és kör munkája",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "Mozgatás fel",
   "accountPoolMoveDown": "Mozgatás le",
   "accountPoolUsingAll": "Még semmi sincs csatolva — minden fiók használatban van, ebben a sorrendben.",
-  "accountPoolInheriting": "A munkaterület fiókjainak öröklése.",
-  "accountPoolResetToWorkspace": "Visszaállítás a munkaterület fiókjaira",
   "accountPoolCoolingOff": "kvótán kívül eddig: {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "bejelentkezett fiók",
-  "agentAccountsTab": "Fiókok",
-  "agentClaudeAccountsNoticeTitle": "Több Claude Code fiók",
-  "agentClaudeAccountsNoticeBody": "Ez a futtató a hoszt {count} Claude Code fiókja közül egyikként jelentkezik be. Válassza ki, melyiket, vagy forogjon közöttük a Fiókok lapon.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "Mely fiókokat használják ennek az ügynöknek a futtatásai. Minden blokk a munkaterület választását örökli kezdetben.",
-  "agentAccountsNothingToRotate": "Nincs mit forgatni — előbb csatlakoztasson egy második fiókot vagy kulcsot.",
   "failedToPostReply": "Nem sikerült elküldeni a választ: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "Tárolók szerkesztése",
   "editSpaceReposTitle": "Tér tárolói",
   "editSpaceReposWarning": "Egy tároló hozzáadása checkoutolja ebbe a térbe; egy eltávolítása törli a mappáját.",
-  "agentSectionIdentity": "Identitás",
-  "agentSectionRuntime": "Futtatókörnyezet",
-  "agentSectionGuardrails": "Korlátok",
-  "orgChartReportCount": "{count, plural, one{# beosztott} other{# beosztott}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "Csapatok szűrése…",
-  "teamsSummaryWithLeader": "Vezetővel",
-  "teamCountLabel": "{count, plural, =0{Nincsenek csapatok} one{# csapat} other{# csapat}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "A(z) {name} törlése eltávolítja a profilját, a készséghivatkozásait és a futtatási előzményeit. Ezt nem lehet visszavonni.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "Visszaállítás az alapértelmezettre",
-  "newAgent": "Új ügynök",
   "newSkill": "Új készség",
   "newItemAction": "Új",
   "zoomIn": "Nagyítás",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "Nem sikerült megírni az exportot",
-  "contextCommandNoAgent": "Nincs ügynök ebben a beszélgetésben, így nincs megnyitható kontextusablak",
-  "contextCommandNoSuchAgent": "Nincs „{name}” nevű ügynök ebben a beszélgetésben. Próbálja: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "Átirat a vágólapra másolva",
   "messageQueueHint": "Folytassa a gépelést a további módosítások várólistára tételéhez",
   "steerNow": "Irányítás",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "Rendelj hozzá másik fiókot ennek az ügynöknek vagy a munkaterületnek a fiókbeállításaiban, vagy ürítsd ki a listát az alapértelmezett használatához. A futás magától folytatódik.",
   "accountPoolAllRemoved": "A lista összes fiókját eltávolították a szerverről. Rendelj hozzá egy másikat, vagy ürítsd ki a listát.",
   "accountPoolClear": "Lista ürítése",
-  "selectModel": "Modell kiválasztása",
-  "allModels": "Összes modell",
   "noModelsMatchSearch": "Egyetlen modell sem felel meg a keresésnek",
-  "useCustomModelId": "„{id}” használata",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Ingyenes",
-  "modelOutputTokens": "{tokens} kimenet",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} bemenet / {output} kimenet 1M tokenenként",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Gondolkodási erőfeszítés: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Támogatja a gondolkodási erőfeszítést",
   "profileTeamMembers": "Tagok: {count}",
   "noPrsByTeamInWorkspace": "Nincs pull request a(z) {team} csapattól ebben a munkaterületen",
   "profilePrStateFilterLabel": "Pull requestek szűrése állapot szerint",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "Ez a párbeszédablak magától bezárul, amint a bejelentkezés befejeződik.",
   "claudeSignInClosesItselfAll": "Ez a párbeszédablak magától bezárul, amint minden fiók bejelentkezett.",
   "transcriptClaudeSignInExpiredTitle": "A Claude Code-bejelentkezés lejárt",
-  "transcriptClaudeSignInExpiredBody": "A futás leállt, mert a fiókja már nem hitelesít. Jelentkezz be újra, majd próbáld újra a kört.",
+  "transcriptClaudeSignInExpiredBody": "A futás leállt, mert nincs bejelentkezett Claude Code-fiók, vagy a bejelentkezése már nem működik. Jelentkezz be a Beállítások → Szerver → Modellszolgáltatók alatt, majd próbáld újra a kört.",
   "transcriptSignInExpiredTitle": "A szolgáltatói bejelentkezés lejárt",
-  "transcriptSignInExpiredBody": "A futás leállt, mert a szolgáltató hitelesítő adata már nem működik. Csatlakoztasd újra a Beállítások → Szolgáltatók alatt, majd próbáld újra a kört.",
+  "transcriptSignInExpiredBody": "A futás leállt, mert a modellszolgáltató hitelesítő adata már nem működik. Csatlakoztasd újra a Beállítások → Szerver → Modellszolgáltatók alatt, majd próbáld újra a kört.",
   "helpMenuLabel": "Súgó",
   "helpWhatsNew": "Újdonságok",
   "helpReportProblem": "Probléma jelentése",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "Kulcs lecserélve. Mindenkinek, aki a Connecten keresztül jelentkezett be, újra be kell jelentkeznie.",
   "connectCliLabel": "Terminálból",
   "onboardingStepSignIn": "Bejelentkezés",
+  "onboardingStepTickets": "Jegyek",
+  "onboardingTicketsTitle": "Hol tartja a jegyeit?",
+  "onboardingTicketsSubtitle": "Tartsa a jegyeket a Control Centerben, vagy dolgozzon azokon, amelyek csapatának már megvannak a Linearban. A Linearral jelentkezzen be, hogy ott végzett munkáját az ön nevében végezzék el. Ezt később a Beállítások → Munkaterület → Integrációk menüpontban módosíthatja.",
   "onboardingConnectTitle": "Válaszd ki, hogyan jelentkeznek be az emberek",
   "onboardingConnectSubtitle": "A Control Center az egyes szolgáltatóknál regisztrált alkalmazásokon keresztül működik együtt a GitHubbal, a Google Calendarral, a Linearrel, a Slackkel és a GIF-kereséssel. Válaszd ki, kinek az alkalmazásait használja ez a szerver. Később módosíthatod itt: Beállítások → Szerver → Egyszeri bejelentkezés.",
   "onboardingConnectOwnNext": "Hozz létre most egy GitHub-alkalmazást ehhez a szerverhez, vagy add hozzá később az alkalmazásaidat itt: Beállítások → Szerver → Egyszeri bejelentkezés.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "Ön",
   "onboardingYouTitle": "Válassza ki a felhasználónevét",
   "onboardingYouSubtitle": "A felhasználóneve az, ahogyan az emberek megemlítik, és ez alapján lesz megjelölve a munkája. Később a Beállítások → Ön → Profil menüpontban módosíthatja a felhasználónevét és a megjelenítendő nevét.",
+  "onboardingWorkspaceSubtitle": "Nevezd el az első munkaterületedet: egy projektet, csapatot vagy kezdeményezést. Most adhatsz hozzá logót, a tárolókat később a Beállítások → Munkaterület → Tárolók alatt kapcsolhatod hozzá.",
+  "onboardingSandboxSubtitle": "Az ügynökök homokozóban futnak, így nem férhetnek hozzá a gép többi részéhez. Most kihagyhatod, és később a Beállítások → Szerver → Homokozó alatt kapcsolhatod be.",
+  "onboardingVoiceSubtitle": "Válassz beszédmodellt, és telepítsd, hogy üzeneteket diktálhass a szerkesztőbe. A Parakeet TDT v3, az ajánlott modell, gyors és többnyelvű, és a szerveren fut. Ezt most kihagyhatod, és később a Beállítások → Szerver → Hang- és megbeszélésmodellek alatt kapcsolhatod be.",
   "signInErrorAccountAlreadyBound": "Ez a(z) {provider}-fiók már másik személyhez van csatlakoztatva ezen a szerveren. Jelentkezzen be egy másik {provider}-fiókkal.",
   "forgeTokenExpiresOn": "A token lejár: {date}",
   "forgeTokenExpiredOn": "A token lejárt: {date}. Illessze be az újat, hogy tovább működjön.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "Adjon meg egy http vagy https URL-t felhasználónév, jelszó vagy #fragment nélkül.",
   "mcpServerEnvLabel": "Környezeti változók",
   "mcpServerHeadersLabel": "Fejlécek",
+  "mcpServerOauthClientTitle": "OAuth-kliens",
+  "mcpServerOauthClientDescription": "Csak olyan szerverhez, amely csak az előre hozzá regisztrált klienst engedi be. Hagyja üresen, és a Control Center maga regisztrálja magát.",
+  "mcpServerOauthClientSecretStored": "Titok van tárolva. Új megadásával lecserélheti.",
+  "mcpServerOauthClientInvalid": "Adjon meg szóköz nélküli kliensazonosítót. A klienstitokhoz kliensazonosító szükséges.",
+  "mcpServerRegistrationRefused": "Ez a szerver csak az előre regisztrált klienseket engedi be. Szerkessze a szervert, és adjon meg egy OAuth kliensazonosítót.",
   "mcpServerSecretsDescription": "Az értékek titokként tárolódnak, és nem jelennek meg újra.",
   "mcpServerHeadersExample": "Például egy Authorization fejléc bearer tokennel.",
   "mcpServerEnvAdd": "Változó hozzáadása",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "A szerver nem ismeri ezek egyikét.",
   "codeModeRefusedLimitOutOfRange": "Ezek egyike a szerver által megengedett tartományon kívül esik.",
   "codeModeRefusedUnknownSetting": "A szerver nem ismerte fel ezt a beállítást.",
+  "runsPageTitle": "Futtatások",
+  "runsPageSubtitle": "A munkaterület összes ügynökfuttatása, a legújabbtól kezdve: mivel futottak, hogyan értek véget, és a naplóik.",
+  "runsFilterSpace": "Tér",
+  "runsFilterConversation": "Beszélgetés",
+  "runsFilterRole": "Szerep",
+  "runsFilterChildrenOf": "{title} gyermekbeszélgetései",
+  "runsFilterModel": "Modell",
+  "runsFilterStatus": "Állapot",
+  "runsFilterEndReason": "Hogyan ért véget",
+  "runsFilterAll": "Mind",
+  "runsFilterClear": "Szűrők törlése",
+  "runsEmpty": "Nincs a feltételeknek megfelelő futtatás",
+  "runsEmptyDescription": "A futtatások itt jelennek meg, amint egy ügynök dolgozni kezd.",
+  "runsLoadOlder": "Régebbi futtatások betöltése",
+  "runsAllLoaded": "Nincs régebbi futtatás",
+  "runsLoadOlderFailed": "A régebbi futtatásokat nem sikerült betölteni: {reason}",
+  "runsRowLabel": "Futtatás itt: {conversation}, {status}, elindítva: {started}",
+  "runsDurationRunning": "Fut",
+  "runEndCompleted": "Befejezve",
+  "runEndError": "Sikertelen",
+  "runEndStoppedByUser": "Személy állította le",
+  "runEndBudget": "Költségkeret elérve",
+  "runEndSilence": "Elhallgatott",
+  "runEndUsageLimit": "Használati limit",
+  "runEndServerStopped": "A szerver leállt",
+  "runEndArchived": "Leállítva: a beszélgetése archiválva lett",
+  "runDetailBack": "Összes futtatás",
+  "runDetailNotFound": "Ez a futtatás nem érhető el",
+  "runDetailStarted": "Elindítva",
+  "runDetailEnded": "Véget ért",
+  "runDetailDuration": "Időtartam",
+  "runDetailModel": "Modell",
+  "runDetailEndReason": "Hogyan ért véget",
+  "runDetailConversation": "Beszélgetés",
+  "runDetailOpenConversation": "Beszélgetés megnyitása",
+  "runDetailError": "Hiba",
+  "runDetailSummary": "Összefoglaló",
+  "runDetailParent": "Elindította",
+  "runDetailChildren": "Általa indított futtatások",
+  "runDetailTranscript": "Átirat",
+  "runDetailRawLog": "Nyers napló",
+  "runDetailLogPath": "Naplófájl",
+  "runDetailCopyLogPath": "Naplóútvonal másolása",
+  "runDetailNoLog": "Ez a futtatás nem írt naplót",
+  "runDetailLogTrimmed": "A szerver levágta a régebbi sorokat",
+  "runDetailLogFailed": "A naplót nem sikerült beolvasni",
+  "runDetailRecord": "Futtatás",
+  "agentsPanelViewLogs": "Naplók megtekintése",
+  "observabilityRunsButton": "Futtatások",
+  "paletteRuns": "Ügynökfuttatások",
   "codeExecutionsTitle": "Kódfuttatások",
   "codeExecutionsSubtitle": "Az ügynökök által ebben a munkaterületen futtatott szkriptek, az összes általuk indított eszközhívással.",
   "codeExecutionsEmpty": "Itt még nem futott szkript.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 eredmény} other{{count} eredmény}}",
   "codeExecutionsScopeRun": "Szkriptek egy futtatásból",
   "codeExecutionsScopeConversation": "Szkriptek egy beszélgetésből",
-  "codeExecutionsScopeAgent": "Szkriptek egy ügynöktől",
   "codeExecutionsShowAll": "Összes megjelenítése",
   "codeExecutionUntitled": "Névtelen szkript",
   "codeExecutionRecord": "Felvétel",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "Elindítva",
   "codeExecutionFactDuration": "Időtartam",
   "codeExecutionFactCalls": "Eszközhívások",
-  "codeExecutionFactAgent": "Ügynök",
   "codeExecutionFactSurface": "Futtatva ezen keresztül",
   "codeExecutionSurfaceHarness": "Beépített ügynök",
   "codeExecutionSurfaceMcp": "Külső ügynök",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "Csúcsmemória",
   "codeExecutionOpenConversation": "Beszélgetés megnyitása",
   "codeExecutionRunScripts": "Szkriptek ebben a futtatásban",
-  "codeExecutionAgentScripts": "Szkriptek ettől az ügynöktől",
   "codeExecutionScript": "Szkript",
   "codeExecutionConsole": "Konzol",
   "codeExecutionOutputTruncated": "A kimenet a megtartott méretre lett vágva.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "Cél-átnézés",
   "wakeOriginSchedule": "Ütemezés",
   "wakeOriginWatch": "Figyelő",
-  "wakeOriginReplyFrom": "Válasz tőle: {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Válasz a szülőbeszélgetéstől} other{Válasz tőle: {agent}}}",
   "wakeOriginReply": "Válasz",
-  "wakeOriginMessageFrom": "Üzenet tőle: {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Üzenet a szülőbeszélgetéstől} other{Üzenet tőle: {agent}}}",
   "wakeOriginMessage": "Üzenet",
-  "wakeOriginWorkFinishedBy": "Befejezett munka tőle: {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Befejezett munka a szülőbeszélgetéstől} other{Befejezett munka tőle: {agent}}}",
   "wakeOriginWorkFinished": "Befejezett munka",
   "wakeOriginLimitReset": "Korlát visszaállása",
   "wakeOriginRecovery": "Helyreállítás",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "Fejlesztési átnézés",
   "wakeKindStopped": "A futtatást valaki leállította, ezért visszatartva.",
   "wakeKindAttempts": "A kézbesítés háromszor sikertelen volt.",
-  "wakeKindAgentDeleted": "Az ügynök már nem létezik.",
-  "wakeKindAgentNotDispatchable": "Az ügynök nyugdíjazva van.",
-  "wakeKindAgentPaused": "Az ügynök szüneteltetve van.",
+  "wakeKindAgentDeleted": "A beszélgetés már nem létezik.",
+  "wakeKindAgentNotDispatchable": "A gyermekbeszélgetést lezárták.",
+  "wakeKindConversationArchived": "A beszélgetés archiválva van.",
   "wakeKindPersonRemoved": "Az a személy, akinek a nevében fut, kilépett a munkaterületről.",
   "wakeKindBudgetBlocked": "Egy költségkeret blokkolja a futtatást.",
   "wakeKindTakeOver": "Egy személy átvette a worktree-t.",
@@ -9843,7 +9527,7 @@
   "wakeKindServerStopped": "A szerver újraindítása leállította a futtatást.",
   "wakeKindServerRestarted": "A szerver újraindult egy személy futtatása közben.",
   "wakeKindGuardFailed": "A kézbesítés előtti ellenőrzés sikertelen volt.",
-  "wakeKindLimit": "A szolgáltató használati korlátjánál vár.",
+  "wakeKindLimit": "A szolgáltató használati korlátjának visszaállására vár.",
   "wakeKindLimitRunLive": "A használati korlátnál lévő futtatás végére vár.",
   "wakeKindWakeMissed": "A szerver leállása alatt kimaradt.",
   "wakeKindPipelineRunEnded": "A hozzá tartozó pipeline-futtatás véget ért.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "Visszatartott üzenetek küldése",
   "heldSteeringDelete": "Visszatartott üzenet törlése",
   "heldSteeringReleased": "{count, plural, =0{Nincs visszatartott üzenet.} =1{1 visszatartott üzenet elküldve.} other{{count} visszatartott üzenet elküldve.}}",
-  "workAgentUnknown": "egy ügynök",
-  "workFeedWoke": "{count, plural, =1{Felébresztette: {agent}} other{Felébresztette: {agent}, {count} várakozó elem miatt}}",
-  "workFeedWakeSkipped": "{agent} egyik ébresztőjét nem kézbesítettük.",
-  "workFeedWakeMissed": "{agent} egyik ütemezett ébresztője kimaradt a szerver leállása alatt.",
-  "workFeedScheduleCreated": "Ütemezés beállítva: {agent}.",
-  "workFeedScheduleEnded": "{agent} ütemezése véget ért.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Felébresztette az ellenőrzőt} unnamed{Felébresztette ennek a beszélgetésnek az ügynökét} other{Felébresztette: {agent}}}} other{{who, select, checker{Felébresztette az ellenőrzőt {count} várakozó elem miatt} unnamed{Felébresztette ennek a beszélgetésnek az ügynökét {count} várakozó elem miatt} other{Felébresztette: {agent}, {count} várakozó elem miatt}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Az ellenőrzőnek szóló ébresztést nem kézbesítettük.} unnamed{Ennek a beszélgetésnek az ügynökének szóló ébresztést nem kézbesítettük.} other{{agent} egyik ébresztőjét nem kézbesítettük.}}",
+  "workFeedWakeMissed": "{who, select, checker{A szerver leállása alatt kimaradt az ellenőrzőnek szóló ébresztés.} unnamed{A szerver leállása alatt kimaradt ennek a beszélgetésnek az ügynökének szóló ébresztés.} other{{agent} egyik ütemezett ébresztője kimaradt a szerver leállása alatt.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Ütemezés beállítva ennek a beszélgetésnek az ügynökéhez.} other{Ütemezés beállítva: {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{Ennek a beszélgetésnek az ügynökének ütemezése véget ért.} other{{agent} ütemezése véget ért.}}",
   "workFeedOpenSchedule": "Ütemezés megnyitása",
-  "workFeedNoteFromAgent": "{agent} saját szavaival hagyott magának ezt a jegyzetet:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{Ennek a beszélgetésnek az ügynöke saját szavaival hagyott magának ezt a jegyzetet:} other{{agent} saját szavaival hagyott magának ezt a jegyzetet:}}",
   "workFeedNoteFromPerson": "Egy személy által beállított emlékeztető:",
   "workFeedLimitParkHeld": "{provider} használati korlátján szüneteltetve. A korlát ekkor áll vissza: {time}.",
   "workFeedLimitParkPending": "{provider} használati korlátján szüneteltetve. Ekkor folytatódik: {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "Már nem vár {provider} használati korlátjára.",
   "workFeedLimitParkResume": "Folytatás",
   "workFeedLimitParkCancel": "Mégse",
-  "workFeedStillInFlight": "A tömörítés után {agent} számára átadott állapot",
+  "workFeedStillInFlight": "{who, select, unnamed{A tömörítés után ennek a beszélgetésnek az ügynöke számára átadott állapot} other{A tömörítés után {agent} számára átadott állapot}}",
   "workFeedShowDetails": "Részletek megjelenítése",
   "workFeedHideDetails": "Részletek elrejtése",
   "workFeedCommandRefused": "A parancsot a szerver elutasította.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "Ezt csak az teheti meg, aki ezt a célt indította.",
   "goalRefusalNotPaused": "Előbb szüneteltesse a célt.",
   "goalRefusalContractInvalid": "A cél szerződését nem lehet beolvasni.",
-  "goalRefusalCheckerUnknown": "Nincs ilyen nevű ügynök.",
-  "goalRefusalCheckerAmbiguous": "Több ügynöknek is ez a neve. Használja az azonosítóját.",
-  "goalRefusalCheckerIsGoalAgent": "Az ellenőrzőnek más ügynöknek kell lennie, mint annak, amelyik a munkát végzi.",
   "goalRefusalCommandInvalid": "Ezt a /goal parancsot nem lehet értelmezni.",
   "goalCardWorking": "Fut · {segment}. szakasz",
   "goalCardWaiting": "A következő ébresztőre vár",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "A késznek jelölését egy ellenőrzés várja.",
   "goalHoldDetailLimitParks": "Túl gyakran érte el a használati korlátot. Nézze át, majd folytassa.",
   "goalHoldDetailInput": "Válaszra vár a beszélgetésben.",
-  "peerAsksSection": "Kérdések",
-  "peerAskTo": "Neki: {agent}",
-  "peerAskKindAsk": "Kérdés",
-  "peerAskKindConsult": "Konzultáció",
-  "peerAskKindReview": "Átnézés",
-  "peerAskStatusPending": "Vár",
-  "peerAskStatusAnswered": "Megválaszolva",
-  "peerAskStatusFailed": "Sikertelen",
-  "peerAskStatusExpired": "Lejárt",
-  "peerAskStatusCancelled": "Törölve",
-  "peerAskAsked": "Feltéve: {time}",
-  "peerAskExpires": "Lejár: {time}",
-  "peerAskPromised": "Megígérte, hogy válaszol",
-  "peerAskBackground": "Háttérben",
-  "peerAskCancel": "Kérdés törlése",
-  "peerAskAlreadySettled": "Ez a kérdés már le van zárva.",
   "slashHintGoal": "Dolgozzon egy célon, amíg kész nincs. Kapcsolók: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Ismételjen egy feladatot adott időközönként vagy az ügynök ütemében",
   "slashHintSchedule": "Futtasson egy feladatot később: 2h múlva, 09:00-kor vagy cron szerint",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "Erről a javaslatról csak egy munkaterület-adminisztrátor dönthet.",
   "improvementKindMemoryFact": "Memóriatény",
   "improvementKindPolicy": "Szabályzat",
-  "improvementKindAgentNote": "Ügynök-jegyzet",
   "improvementKindSkillEdit": "Készségmódosítás",
   "improvementKindSkillNew": "Új készség",
-  "improvementScopeAgent": "Ez az ügynök",
   "improvementScopeRepository": "Ez a tároló",
   "improvementScopeWorkspace": "Az egész munkaterület",
   "improvementStatusProposed": "Javasolt",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "Álljon meg és kérdezzen, ha",
   "goalContractStopWhenHint": "Egy migráció adatot törölne",
   "goalContractEditTitle": "Kész feltételeinek szerkesztése",
-  "goalCheckerTitle": "Ki ellenőrzi ezt a célt",
   "goalCheckerLabel": "Ellenőrző",
   "goalCheckerNone": "Nincs külön ellenőrző",
   "goalCheckerNoneWeaker": "Külön ellenőrző nélkül az ügynök a saját munkáját nézi át, ami kevesebbet fog meg.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "Tulajdonos: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 futtatás} other{{runs} futtatás}}, {skips, plural, =0{nincs kihagyás} =1{1 kihagyás} other{{skips} kihagyás}}",
   "scheduleExpires": "Véget ér: {time}",
+  "scheduleHeldSince": "Visszatartva ettől: {time}. A beszélgetést leállították. Egy üzenet ott, vagy a visszatartott ébresztők folytatása újra elindítja.",
   "scheduleNextFires": "Következő: {times}",
   "schedulesTitle": "Ütemezések",
   "schedulesSubtitle": "Ütemezések, ciklusok és figyelők, amelyek felébresztik az ügynököket.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "Válasszon egy teret",
   "scheduleConversationLabel": "Beszélgetés",
   "scheduleConversationHint": "Válasszon egy beszélgetést",
-  "scheduleAgentLabel": "Ügynök",
-  "scheduleAgentHint": "Válassza ki, ki ébredjen",
   "scheduleNoteLabel": "Mivel kezdődik minden futtatás",
   "scheduleNoteHint": "Foglalja össze, mi változott éjszaka, és jelezzen minden blokkolt dolgot.",
   "scheduleExpiresInDays": "Véget ér (napban)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "Folytatás",
   "scheduleOpenChainRoot": "A lánc első ütemezésének megnyitása",
   "scheduleSectionFacts": "Részletek",
-  "scheduleFactAgent": "Ébreszti",
   "scheduleFactConversation": "Itt:",
   "scheduleConversationUnknown": "Egy beszélgetés, amelyet nem láthat",
   "scheduleFactOwner": "Tulajdonos",
   "scheduleNoOwner": "Senki",
   "scheduleFactNextFires": "Következő indítások",
   "scheduleFactNext": "Következő indítás",
+  "scheduleFactHeld": "Visszatartva",
   "scheduleFactLast": "Utoljára indult",
   "scheduleFactRuns": "Futtatások",
   "scheduleRunsNoCap": "{count, plural, =1{1 futtatás, nincs korlát} other{{count} futtatás, nincs korlát}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "Adminisztrátorként Ön dönt erről: egy készséget vagy szabályzatot módosít az egész munkaterületen.",
   "improvementNeedsCampaign": "Sikeres kiértékelést futtasson, mielőtt elfogadja ezt a készségmódosítást.",
   "improvementsBackToList": "Összes fejlesztés",
-  "improvementMeta": "{kind} · {scope} · javasolta: {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Elfogadás",
   "improvementAcceptedDone": "Elfogadva.",
   "improvementReject": "Elutasítás",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "Ütemezési korlátok",
   "dispatchLimitsSubtitle": "Hány ütemezést és figyelőt tarthatnak az ügynökök, és azok alapértékei.",
   "dispatchLimitRange": "1 és {max} között",
-  "dispatchLimitPerConversation": "Ügynökönként egy beszélgetésben",
-  "dispatchLimitPerConversationHelp": "Aktív vagy szüneteltetett ütemezések, amelyeket egy ügynök egy beszélgetésben tarthat.",
-  "dispatchLimitPerAgent": "Ügynökönként",
-  "dispatchLimitPerAgentHelp": "Aktív vagy szüneteltetett ütemezések, amelyeket egy ügynök az egész munkaterületen tarthat.",
+  "dispatchLimitPerConversation": "Beszélgetésenként",
+  "dispatchLimitPerConversationHelp": "Aktív vagy szüneteltetett ütemezések, amelyeket egy beszélgetés tarthat.",
   "dispatchLimitPerWorkspace": "A munkaterületen",
   "dispatchLimitPerWorkspaceHelp": "Aktív vagy szüneteltetett ütemezések az egész munkaterületen.",
   "dispatchLimitCostCap": "Alapértelmezett költségplafon (dollár)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "A(z) {zone} időzóna szerint, a fenti időzónában.",
   "dispatchDigestHourRange": "0 és 23 között",
   "goalRecordCrumb": "Cél",
-  "goalNodeNeedsAgent": "Válassza ki a célt követő ügynököt.",
   "goalNodeNeedsObjective": "Írja le a célkitűzést.",
   "goalNodeContractInvalid": "A szerződés egyik mezője meghaladja a korlátot; a javítás előtt nem mentődik.",
   "goalNodeBudget": "Keret (dollár)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "Célkitűzés",
   "pipelineRunGoalStep": "A(z) {step} lépés célon dolgozik",
   "pipelineRunOpenGoal": "Cél megnyitása",
-  "pipelineRunHeldBudget": "Ez a futtatás vissza van tartva: az orchestráció elérte a költségplafonját.",
+  "pipelineRunHeldBudget": "Ez a futtatás vissza van tartva: elérte a költségkorlátját.",
   "pipelineRunHeldOther": "Ez a futtatás vissza van tartva ({reason}).",
   "pipelineRunHeldSpent": "Elköltve: {spent} a(z) {cap} keretből. Emelje a plafont, és a futtatás folytatódik.",
   "pipelineRunRaiseCap": "Plafon emelése",
-  "pipelineRunRaiseCapTitle": "Az orchestrációs plafon emelése",
+  "pipelineRunRaiseCapTitle": "A futtatás költségkorlátjának emelése",
   "pipelineRunCapRaised": "A plafon emelve. A futtatás rövidesen folytatódik.",
   "goalLaunchChecks": "Ellenőrzések",
   "goalLaunchChecksHelp": "Parancsok, amelyeknek sikeresnek kell lenniük, mielőtt a cél befejeződhet. Opcionális.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "Nem folytatódott {provider} használati korlátja után ({time}).",
   "workFeedCommandRefusedNamed": "A(z) /{command} parancsot a szerver elutasította.",
   "improvementRefusalQueued": "Ennek a beszélgetésnek egy átnézése már futásra vár.",
-  "improvementRefusalAgentNotFound": "Ez az ügynök nem tartozik ehhez a munkaterülethez.",
   "workRefusalWakeQueueFull": "Itt már túl sok ébresztő vár. Próbálja újra, ha néhány lefutott.",
-  "orchestrationRefusalCapInvalid": "Az új plafonnak a jelenlegi plafon és az elköltött összeg fölött kell lennie, és legfeljebb $1,000 lehet.",
-  "orchestrationRefusalCapChanged": "Valaki már előbb emelte a plafont. Ellenőrizze az új plafont, és próbálja újra.",
   "workFeedCapRaised": "{person} a futtatás plafonját {oldCap}-ról {newCap}-ra emelte.",
   "workFeedPersonUnknown": "Valaki",
   "workFeedApplyIncomplete": "A(z) {skill} készség elfogadott módosítását nem lehetett befejezni, mert a készség időközben változott. A javaslatot visszavonták.",
   "workFeedOpenImprovement": "Fejlesztés megnyitása",
-  "peerAskFailNoOutput": "Válasz nélkül ért véget.",
-  "peerAskFailRunFailed": "A futtatása sikertelen volt.",
-  "peerAskFailStoppedByPerson": "Egy személy leállította a futtatását.",
-  "peerAskFailBudget": "A futtatása elérte a költségkeretét.",
-  "peerAskFailSilence": "A futtatása elhallgatott, ezért leállították.",
-  "peerAskFailUsageLimit": "A futtatása a szolgáltató használati korlátjánál állt meg.",
-  "peerAskFailNotDelivered": "A kérdés soha nem jutott el.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 üzenet visszatartva a használati korlátnál} other{{count} üzenet visszatartva a használati korlátnál}}",
-  "wakeKindRuleFolded": "Egy későbbi esemény felváltotta.",
+  "wakeKindRuleFolded": "Ugyanennek a figyelőnek egy későbbi eseménye vette át a helyét.",
   "goalCardWaitingNext": "A felállított munkára vár · újra ránéz: {time}",
   "raiseCapAtMost": "Legfeljebb {max} adjon meg.",
   "raiseCapNowAt": "A plafon most {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "Hétköznapokon 09:00-kor",
   "schedulePresetDaily": "Minden nap 09:00-kor",
   "schedulePresetHourly": "Óránként, egész órakor",
-  "orchestrationRefusalNotYours": "Csak az a személy módosíthatja, akinek a nevében ez a futtatás dolgozik.",
   "heldSteeringLimitNote": "Ezeket akkor küldjük el, amikor a futtatás szerinti személy folytatja. Ha a visszaállítás után 7 napon belül nem folytatja, ennek a személynek visszatartva maradnak.",
   "heldSteeringLimitResetsAt": "A limit {time}-kor áll vissza. Ezeket akkor küldjük el, amikor a futtatás szerinti személy folytatja.",
   "workFeedLimitParkExpires": "Lejár: {time}",
-  "workFeedSchedulePaused": "{person} szüneteltette {agent} ütemezését.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} szüneteltette ennek a beszélgetésnek az ügynökének ütemezését.} other{{person} szüneteltette {agent} ütemezését.}}",
   "goalCardApproveNotYours": "Csak a pipeline-futtatást indító személy hagyhatja jóvá ennek a célnak a lezárását.",
   "goalCardObjective": "A célkitűzés",
-  "planNeedsWrite": "A terv jóváhagyásához vagy módosításához írási jogosultság kell ennek a térnek minden tárolójához. Munkaterület-adminisztrátor megadhatja.",
   "scheduleSpentWithChain": "{spent} a(z) {cap} keretből, beleszámítva a láncban lévő összes ütemezést",
   "mcpServersSettingsSubtitle": "A beépített MCP-szerver, valamint azok az MCP-szerverek, amelyek eszközeit a munkaterület ügynökfutásai megkapják.",
   "mcpPersonalServers": "Saját MCP-szerverei",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (nem ellenőrzött)",
   "prRowSelect": "{title} kijelölése",
   "prTableSelectAll": "Összes pull request kijelölése",
-  "planVersionRewind": "Visszaállítás erre a verzióra: {version}",
   "messageAuthorYou": "Ön",
   "systemMessageLabel": "Rendszer: {content}",
   "retryUploadNamed": "{name} feltöltésének újrapróbálása",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "Kezdés és befejezés, 24 órás formátumban.",
   "settingsMembersInviteAdminOnly": "Csak munkaterület-adminisztrátor hívhat meg tagokat.",
   "accountPoolNeedsSecondAccount": "Adjon hozzá egy második fiókot a váltakozás beállításához.",
-  "settingsCountOfTotalOn": "{count} / {total} bekapcsolva",
   "settingsSandboxBackendNeedsSandboxing": "Kapcsolja be a sandboxingot a backend kiválasztásához.",
   "settingsPreviewSampleHeading": "Pull request kész az átnézésre",
   "settingsPreviewSampleBody": "Két ügynök befejezte a módosításait, és minden ellenőrzés sikeres volt.",

@@ -125,11 +125,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get agentPermissionsSettingsDescription =>
-      'طے کریں کہ ایجنٹ خود کیا کر سکتے ہیں، پہلے کس بارے میں پوچھیں، یا کبھی نہ کریں — فی ورک اسپیس، ایجنٹ، یا اسپیس۔';
+      'طے کریں کہ ایجنٹس خود کیا کر سکتے ہیں، کس چیز پر پہلے پوچھنا ہے، اور کیا وہ کبھی نہیں کر سکتے — ورک اسپیس یا اسپیس کے لحاظ سے۔';
 
   @override
   String get agentPermissionsMatrixDescription =>
-      'ہر قسم کے اثر کے لیے فیصلہ سیٹ کریں۔ قواعد کی ترتیب: اسپیس ایجنٹ پر غالب، ایجنٹ ورک اسپیس پر، ورک اسپیس موڈ پری سیٹ پر۔ سب سے مخصوص قاعدہ لاگو ہوتا ہے۔';
+      'ہر قسم کے اثر کے لیے فیصلہ مقرر کریں۔ قواعد آبشار کی طرح لاگو ہوتے ہیں: اسپیس، ورک اسپیس پر غالب ہے، اور ورک اسپیس موڈ پری سیٹ پر۔ سب سے مخصوص قاعدہ جیتتا ہے۔';
 
   @override
   String get guardrailLoading => 'قواعد لوڈ ہو رہے ہیں…';
@@ -141,19 +141,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guardrailScopeWorkspace => 'ورک اسپیس';
 
   @override
-  String get guardrailScopeAgent => 'ایجنٹ';
-
-  @override
   String get guardrailScopeSpace => 'اسپیس';
 
   @override
-  String get guardrailSelectAgent => 'ایجنٹ منتخب کریں';
-
-  @override
   String get guardrailSelectSpace => 'اسپیس منتخب کریں';
-
-  @override
-  String get guardrailNoAgents => 'اس ورک اسپیس میں ابھی کوئی ایجنٹ نہیں۔';
 
   @override
   String get guardrailNoSpaces => 'اس ورک اسپیس میں ابھی کوئی اسپیس نہیں۔';
@@ -659,9 +650,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guardrailProbeCommandHint => 'مثال: ⁨git push origin main⁩';
 
   @override
-  String get guardrailProbeAgentLabel => 'ایجنٹ (اختیاری)';
-
-  @override
   String get guardrailProbeSpaceLabel => 'اسپیس (اختیاری)';
 
   @override
@@ -701,12 +689,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get openAgentActivity => 'سرگرمی کھولیں';
-
-  @override
-  String get orgChart => 'آرگ چارٹ';
-
-  @override
-  String get orgChartEmpty => 'ابھی کوئی ایجنٹ نہیں';
 
   @override
   String get navCalendar => 'کیلنڈر';
@@ -1374,9 +1356,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openInEditorPrompt => 'کس ایڈیٹر میں کھولیں؟';
 
   @override
-  String get ideNotInstalled => 'انسٹال نہیں';
-
-  @override
   String openInIde(String editor) {
     return '⁨$editor⁩ میں کھولیں';
   }
@@ -1767,9 +1746,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get import => 'درآمد';
 
   @override
-  String get noMatchingAgents => 'آپ کے فلٹر سے کوئی ایجنٹ میل نہیں کھاتا';
-
-  @override
   String watchVideoOn(String provider) {
     return 'ویڈیو ⁨$provider⁩ پر دیکھیں';
   }
@@ -1801,6 +1777,25 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get deleteTicket => 'ٹکٹ حذف کریں';
+
+  @override
+  String get ticketStartNeedsSpace => 'کام کرنے کے لیے کوئی اسپیس نہیں';
+
+  @override
+  String get ticketStartWithAi => 'AI کے ساتھ شروع کریں';
+
+  @override
+  String get ticketOpenConversation => 'گفتگو کھولیں';
+
+  @override
+  String get ticketStartNoModelTitle => 'کوئی ڈیفالٹ ماڈل نہیں';
+
+  @override
+  String get ticketStartNoModelBody =>
+      'ٹکٹ کو AI کے ساتھ شروع کرنے پر ورک اسپیس کا ڈیفالٹ ماڈل استعمال ہوتا ہے، اور وہ مقرر نہیں ہے۔ ترتیبات میں ایک ماڈل چنیں، پھر دوبارہ شروع کریں۔';
+
+  @override
+  String get ticketStartOpenModels => 'ماڈل کی ترتیبات کھولیں';
 
   @override
   String deleteTicketConfirm(String title) {
@@ -1851,12 +1846,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get nodeConfigContinueOnFail => 'اگر یہ مرحلہ ناکام ہو تو جاری رکھیں';
-
-  @override
-  String get nodeConfigTeamId => 'Team ID';
-
-  @override
-  String get nodeConfigDispatchMode => 'ڈسپیچ موڈ';
 
   @override
   String get nodeConfigOutputSchema => 'آؤٹ پٹ اسکیما (JSON)';
@@ -2362,9 +2351,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get activityTargetNote => 'نوٹ';
 
   @override
-  String get activityTargetOrchestration => 'آرکیسٹریشن';
-
-  @override
   String get activityTargetPipelineRun => 'پائپ لائن رن';
 
   @override
@@ -2372,9 +2358,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get activityTargetPlan => 'پلان';
-
-  @override
-  String get activityTargetPlaybook => 'پلے بک';
 
   @override
   String get activityTargetPullRequest => 'pull request';
@@ -2513,15 +2496,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get activityUpdatedActionItem => 'ایکشن آئٹم اپ ڈیٹ کیا';
 
   @override
+  String get activityAdoptedFirstModelPick =>
+      'ایک ایسا ماڈل چنا جو ورک اسپیس کا ڈیفالٹ بن گیا';
+
+  @override
   String adRulesCount(int count) {
     return '$count اشتہاری قواعد';
   }
 
   @override
   String get adapter => 'اڈاپٹر';
-
-  @override
-  String get adapterLabel => 'اڈاپٹر';
 
   @override
   String get adapters => 'اڈاپٹرز';
@@ -2541,9 +2525,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get addASuggestion => 'تجویز شامل کریں';
-
-  @override
-  String get addAgents => 'ایجنٹس شامل کریں';
 
   @override
   String get addEmoji => 'ایموجی شامل کریں';
@@ -2627,33 +2608,46 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String agentCount(int count) {
+  String conversationChildrenRunning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ایجنٹس',
-      one: '$count ایجنٹ',
+      other: '$count کام کر رہی ہیں',
+      one: '1 کام کر رہی ہے',
     );
     return '$_temp0';
   }
 
   @override
-  String get agentMdPath => 'ایجنٹ MD پاتھ';
+  String get conversationShowChildren => 'ذیلی گفتگوئیں دکھائیں';
+
+  @override
+  String get conversationHideChildren => 'ذیلی گفتگوئیں چھپائیں';
+
+  @override
+  String conversationTreeMenu(String title) {
+    return '$title کے اختیارات';
+  }
+
+  @override
+  String childConversationOpenParent(String parent) {
+    return '$parent کھولیں';
+  }
+
+  @override
+  String get childConversationParent => 'والد گفتگو';
+
+  @override
+  String get childConversationClose => 'بند کریں';
+
+  @override
+  String get childConversationTask => 'کام';
 
   @override
   String get agentName => 'ایجنٹ کا نام';
 
   @override
-  String get agentTitle => 'ایجنٹ کا عنوان';
-
-  @override
-  String get agentUpdated => 'ایجنٹ اپ ڈیٹ ہو گیا۔';
-
-  @override
   String get agents => 'ایجنٹس';
-
-  @override
-  String get agentsMentionSection => 'ایجنٹس';
 
   @override
   String get usersMentionSection => 'لوگ';
@@ -2681,9 +2675,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get all => 'سب';
-
-  @override
-  String get allAgentsAlreadyInSpace => 'تمام ایجنٹس پہلے سے اس اسپیس میں ہیں۔';
 
   @override
   String get allCommits => 'تمام کمیٹس';
@@ -2791,9 +2782,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get attachImage => 'تصویر منسلک کریں';
 
   @override
-  String get attachedAgents => 'منسلک ایجنٹس';
-
-  @override
   String get audioInput => 'آڈیو ان پٹ';
 
   @override
@@ -2868,9 +2856,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get chooseCodeFont => 'کوڈ فونٹ منتخب کریں';
-
-  @override
-  String get chooseRunner => 'اپنا ایجنٹ رنر منتخب کریں۔';
 
   @override
   String get clear => 'صاف کریں';
@@ -3001,10 +2986,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get configureAgentIdentities =>
-      'ایجنٹ شناختیں، پرامپٹس، مہارتیں کنفیگر کریں اور رنز دیکھیں۔';
-
-  @override
   String get configuredLabel => 'کنفیگر شدہ۔';
 
   @override
@@ -3021,14 +3002,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get contentMarkdown => 'مواد (Markdown)';
-
-  @override
-  String get contextWindowSize => 'سیاق ونڈو سائز';
-
-  @override
-  String modelContextChip(String size) {
-    return 'ماڈل · ⁨$size⁩';
-  }
 
   @override
   String get continueLabel => 'جاری رکھیں';
@@ -3083,9 +3056,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get currentParticipants => 'موجودہ شرکاء';
 
   @override
-  String get customSystemPrompt => 'اس ایجنٹ کے لیے حسبِ ضرورت سسٹم پرامپٹ...';
-
-  @override
   String daysAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3101,14 +3071,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get delete => 'حذف کریں';
-
-  @override
-  String get deleteAgent => 'ایجنٹ حذف کریں';
-
-  @override
-  String deleteAgentConfirm(String name) {
-    return '\"⁨$name⁩\" حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
-  }
 
   @override
   String get deleteSpace => 'اسپیس حذف کریں';
@@ -3160,9 +3122,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get detectedRunners => 'دریافت شدہ رنرز';
-
-  @override
-  String get detectingAdapters => 'اڈاپٹرز دریافت ہو رہے ہیں…';
 
   @override
   String get detectingInputDevices => 'ان پٹ ڈیوائسز دریافت ہو رہی ہیں…';
@@ -3266,13 +3225,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get egSamuelAlev => 'مثال: ⁨SamuelAlev⁩';
 
   @override
-  String get egSoftwareArchitect => 'مثال: ⁨Software Architect⁩';
-
-  @override
   String get egTheVerge => 'مثال: ⁨The Verge⁩';
-
-  @override
-  String get egTokenLimit => 'مثال: ⁨128000⁩';
 
   @override
   String embeddingInstallFailed(String error) {
@@ -3342,16 +3295,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get enabled => 'فعال';
 
   @override
-  String errorCreatingAgent(String error) {
-    return 'ایجنٹ بناتے ہوئے خرابی: ⁨$error⁩';
-  }
-
-  @override
-  String errorDeletingAgent(String error) {
-    return 'ایجنٹ حذف کرتے ہوئے خرابی: ⁨$error⁩';
-  }
-
-  @override
   String errorWithDetail(String error) {
     return 'خرابی: ⁨$error⁩';
   }
@@ -3390,11 +3333,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get failedToLoad => 'لوڈ نہیں ہو سکا';
-
-  @override
-  String failedToLoadAgents(String error) {
-    return 'ایجنٹس لوڈ نہیں ہو سکے: ⁨$error⁩';
-  }
 
   @override
   String failedToLoadFeeds(String error) {
@@ -3465,9 +3403,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get filesMentionSection => 'فائلیں';
-
-  @override
-  String get filterAgents => 'ایجنٹس فلٹر کریں...';
 
   @override
   String get filterFilesHint => 'فائلیں فلٹر کریں…';
@@ -3644,9 +3579,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get invite => 'مدعو کریں';
 
   @override
-  String get inviteAgent => 'ایجنٹ مدعو کریں';
-
-  @override
   String get isolateAgentExecution => 'ایجنٹ عمل درآمد الگ کریں۔';
 
   @override
@@ -3663,9 +3595,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get keybindingFocusSearch => 'تلاش پر فوکس';
-
-  @override
-  String get keybindingNewAgent => 'نیا ایجنٹ';
 
   @override
   String get keybindingNewWorkspace => 'نیا ورک اسپیس';
@@ -3764,13 +3693,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get level => 'سطح';
 
   @override
-  String get loadingAgents => 'ایجنٹس لوڈ ہو رہے ہیں…';
-
-  @override
   String get loadingModels => 'ماڈلز لوڈ ہو رہے ہیں…';
-
-  @override
-  String get loadingProviders => 'فراہم کنندگان لوڈ ہو رہے ہیں…';
 
   @override
   String get logLevel => 'لاگ لیول';
@@ -3816,9 +3739,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایجنٹس کے کام کے ساتھ فیکٹس اور پالیسیاں یہاں نظر آئیں گی۔';
 
   @override
-  String get memoryLabel => 'میموری';
-
-  @override
   String get merge => 'مرج';
 
   @override
@@ -3826,6 +3746,248 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get messagePlaceholder => 'پیغام… (ذکر کے لیے @، کمانڈز کے لیے /)';
+
+  @override
+  String get runSettingsDialogTitle => 'ماڈل اور ریزننگ کا زور';
+
+  @override
+  String get runSettingsSearchHint => 'ماڈلز تلاش کریں';
+
+  @override
+  String get runSettingsUseDefault => 'ورک اسپیس کا ڈیفالٹ استعمال کریں';
+
+  @override
+  String get runSettingsNoDefault => 'ورک اسپیس کا کوئی ڈیفالٹ مقرر نہیں';
+
+  @override
+  String get runSettingsNoModels =>
+      'کوئی ماڈل دستیاب نہیں۔ ترتیبات میں کوئی فراہم کنندہ جوڑیں۔';
+
+  @override
+  String get runSettingsEffort => 'ریزننگ کا زور';
+
+  @override
+  String runSettingsEffortSemantics(String model) {
+    return '$model کے لیے ریزننگ کا زور';
+  }
+
+  @override
+  String runSettingsModelRowSemantics(String model, String lane) {
+    return '$model، $lane';
+  }
+
+  @override
+  String get runSettingsChoose => 'ایک ماڈل چنیں';
+
+  @override
+  String get composerProviderSignInChip => 'فراہم کنندہ میں سائن ان کریں';
+
+  @override
+  String get composerProviderMissingChip => 'کوئی ماڈل دستیاب نہیں';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      'اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے کسی ماڈل فراہم کنندہ میں سائن ان کریں۔';
+
+  @override
+  String get composerProviderNoticeMember =>
+      'اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا۔ ایجنٹ سے گفتگو کے لیے سرور کے مالک سے کہیں کہ کسی ماڈل فراہم کنندہ میں سائن ان کریں۔';
+
+  @override
+  String get composerProviderNoticeAction => 'فراہم کنندگان کھولیں';
+
+  @override
+  String get composerProviderSendBlocked =>
+      'اس ورک اسپیس میں ابھی کوئی ماڈل نہیں چل سکتا';
+
+  @override
+  String get composerModelsUnknownNotice =>
+      'اس ورک اسپیس کے چلا سکنے والے ماڈلز کی فہرست نہیں پڑھی جا سکی۔ آپ پھر بھی پیغام بھیج سکتے ہیں۔';
+
+  @override
+  String get composerProviderCheckAgain => 'دوبارہ چیک کریں';
+
+  @override
+  String get runSettingsModelsUnreadable =>
+      'فراہم کنندگان کی فہرستیں ابھی نہیں پڑھی جا سکیں، اس لیے کوئی ماڈل دکھایا نہیں جا سکتا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '$lanes کے ماڈلز پڑھے نہیں جا سکے۔';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return 'ماڈل: $model۔ ماڈل اور زور تبدیل کریں';
+  }
+
+  @override
+  String runSettingsChipSemanticsEffort(String model, String effort) {
+    return 'ماڈل: $model، زور: $effort۔ ماڈل اور زور تبدیل کریں';
+  }
+
+  @override
+  String runSettingsDefaultTooltip(String label) {
+    return '$label (ورک اسپیس ڈیفالٹ)';
+  }
+
+  @override
+  String get refusalConversationArchived =>
+      'یہ گفتگو آرکائیو ہے۔ ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔';
+
+  @override
+  String get refusalSpaceArchived =>
+      'یہ اسپیس آرکائیو ہے۔ اس کے ایجنٹ دوبارہ شروع کرنے کے لیے اسے آرکائیو سے نکالیں۔';
+
+  @override
+  String get runSettingsBecameWorkspaceDefault =>
+      'یہ ماڈل اب ورک اسپیس کا ڈیفالٹ ہے۔ اسے ترتیبات → ورک اسپیس → ماڈلز میں تبدیل کریں۔';
+
+  @override
+  String get childStateHeld => 'روکی گئی';
+
+  @override
+  String get childStateWaiting => 'انتظار میں';
+
+  @override
+  String get runSettingsMissing => 'پہلے اس گفتگو کے لیے ایک ماڈل چنیں';
+
+  @override
+  String get refusalAgentDepthExceeded =>
+      'اس گہرائی پر موجود ذیلی گفتگو کوئی اور ذیلی گفتگو شروع نہیں کر سکتی۔';
+
+  @override
+  String get refusalAgentRosterFull =>
+      'اس گفتگو میں اتنی ذیلی گفتگوئیں کھلی ہیں جتنی یہ رکھ سکتی ہے۔ پہلے ایک کو بند کریں۔';
+
+  @override
+  String get refusalAgentMessageTooLong =>
+      'وہ پیغام ایجنٹ کو بھیجنے کے لیے بہت لمبا ہے۔';
+
+  @override
+  String get refusalAgentRateLimited =>
+      'اس ایجنٹ کو بیک وقت بہت سے پیغامات گئے ہیں۔ ذرا انتظار کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalAgentReplyCycle =>
+      'وہ ایجنٹس پہلے ہی ایک دوسرے کے جواب کا انتظار کر رہے ہیں۔';
+
+  @override
+  String get refusalAgentBadReply =>
+      'وہ جواب کسی کھلے سوال سے مطابقت نہیں رکھتا۔';
+
+  @override
+  String get refusalAgentQuestionAnswered =>
+      'اس سوال کا جواب پہلے ہی دیا جا چکا ہے۔';
+
+  @override
+  String get refusalAgentTitleTaken =>
+      'یہاں ایک اور ذیلی گفتگو کا یہی عنوان ہے۔';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      'ذیلی گفتگو کا عنوان 1 سے 80 حروف کا ہونا چاہیے اور parent، all یا you نہیں ہو سکتا۔';
+
+  @override
+  String get refusalAgentUnknownTitle =>
+      'یہاں کسی ذیلی گفتگو کا یہ عنوان نہیں ہے۔';
+
+  @override
+  String get refusalAgentChildClosed =>
+      'وہ ذیلی گفتگو بند ہو چکی ہے اور اب کوئی پیغام قبول نہیں کرتی۔';
+
+  @override
+  String get refusalConversationNotChild =>
+      'صرف ذیلی گفتگو کو اس طرح روکا یا بند کیا جا سکتا ہے۔';
+
+  @override
+  String get refusalConversationChildMode =>
+      'ذیلی گفتگو کا موڈ تبدیل نہیں کیا جا سکتا۔';
+
+  @override
+  String get refusalConversationChildTarget =>
+      'ذیلی گفتگو یہاں استعمال نہیں ہو سکتی۔ وہ گفتگو چنیں جس کی یہ ذیلی گفتگو ہے۔';
+
+  @override
+  String get refusalConversationChildArchive =>
+      'ذیلی گفتگو اپنی والد گفتگو کے ساتھ آرکائیو ہوتی ہے۔ اس کے بجائے اسے بند کریں۔';
+
+  @override
+  String get refusalPlanAlreadyDecided =>
+      'یہ پلان پہلے ہی منظور، مسترد یا تبدیل ہو چکا ہے۔';
+
+  @override
+  String get refusalPipelineRunNotYours =>
+      'صرف وہ شخص جس کی جانب سے یہ رن چلتا ہے، اس میں تبدیلی کر سکتا ہے۔';
+
+  @override
+  String refusalPipelineCapInvalid(String ceiling) {
+    return 'نئی حد موجودہ حد اور خرچ شدہ رقم سے زیادہ ہونی چاہیے، اور $ceiling تک ہو سکتی ہے۔';
+  }
+
+  @override
+  String get refusalPipelineCapChanged =>
+      'کسی اور نے پہلے حد بڑھا دی ہے۔ نئی حد دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalWorkspaceSettingReserved =>
+      'یہ ترتیب سرور رکھتا ہے؛ یہاں اسے تبدیل نہیں کیا جا سکتا۔';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      'اس گفتگو اور اس کی ذیلی گفتگوؤں نے ایک باری میں جتنے پیغام بھیجنے کی اجازت ہے، اتنے بھیج دیے ہیں۔ مرکزی گفتگو کی اگلی باری شروع ہونے کے بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalAgentBusBusy =>
+      'یہ گفتگو اور اس کی ذیلی گفتگوئیں مصروف ہیں۔ ایک لمحے بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalRunSettingsUnavailable =>
+      'یہ ورک اسپیس اب وہ ماڈل نہیں چلا سکتا۔ کوئی اور ماڈل چنیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      'اس ورک اسپیس کا ڈیفالٹ ماڈل اس سرور پر نہیں چل سکتا۔ اس گفتگو کے لیے ایک ماڈل چنیں، یا ترتیبات → ورک اسپیس → ماڈلز میں ڈیفالٹ تبدیل کریں۔';
+
+  @override
+  String get refusalModelOverrideInvalid =>
+      'یہ ماڈل اس سرور کو معلوم نہیں۔ فہرست سے ماڈل چنیں۔';
+
+  @override
+  String get refusalWorkspaceBudgetInvalid =>
+      'یہ بجٹ درست نہیں ہے۔ ماہانہ حد اور انتباہی حد دیکھیں۔';
+
+  @override
+  String get refusalGoalCheckerUnavailable =>
+      'یہ ورک اسپیس وہ چیکر ماڈل نہیں چلا سکتا۔ کوئی اور چیکر چنیں۔';
+
+  @override
+  String get refusalConversationChildFork =>
+      'ذیلی گفتگو کو فورک نہیں کیا جا سکتا۔ اس کی مرکزی گفتگو کو فورک کریں۔';
+
+  @override
+  String get refusalApprovalAuthorityRequired =>
+      'صرف وہ شخص جس کے لیے یہ ایجنٹ کام کرتا ہے، یا ورک اسپیس کا ایڈمن، اس درخواست کا جواب دے سکتا ہے۔';
+
+  @override
+  String get refusalPersonAnswersEveryTime =>
+      'اس قسم کی کارروائی ہمیشہ پوچھتی ہے۔ کوئی قاعدہ اس کی اجازت نہیں دے سکتا۔';
+
+  @override
+  String raiseCapAtMaximum(String cap) {
+    return '$cap کسی رن کی سب سے زیادہ حد ہے۔';
+  }
+
+  @override
+  String get refusalTicketAlreadyStarted =>
+      'اس ٹکٹ پر پہلے ہی AI سے کام شروع ہو چکا ہے۔';
+
+  @override
+  String get refusalTicketClosed => 'بند ٹکٹ پر AI سے کام شروع نہیں ہو سکتا۔';
+
+  @override
+  String get refusalTicketSpaceMissing =>
+      'اس ٹکٹ کے پاس گفتگو شروع کرنے کے لیے کوئی اسپیس نہیں ہے۔';
 
   @override
   String get navConversations => 'اسپیسز';
@@ -3869,9 +4031,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get name => 'نام';
-
-  @override
-  String get nameAndTitleRequired => 'نام اور عنوان ضروری ہیں۔';
 
   @override
   String get nameAndUrlRequired => 'نام اور URL ضروری';
@@ -3935,9 +4094,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'GitHub ریپو والا کوئی فعال ورک اسپیس نہیں۔';
 
   @override
-  String get noAgents => 'کوئی ایجنٹ نہیں';
-
-  @override
   String get noArticlesYet => 'ابھی کوئی مضمون نہیں';
 
   @override
@@ -3979,9 +4135,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noMessagesYet => 'ابھی کوئی پیغام نہیں';
 
   @override
-  String get noModelsAdvertised => 'اس اڈاپٹر نے کوئی ماڈل نہیں بتایا۔';
-
-  @override
   String get noOpenPullRequests => 'کوئی کھلا pull request نہیں';
 
   @override
@@ -4007,9 +4160,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noWorkingMemory => 'ابھی کوئی ورکنگ میموری نوٹس نہیں۔';
-
-  @override
-  String get noneAllRoles => 'کوئی نہیں (تمام کردار)';
 
   @override
   String get notAvailable => 'دستیاب نہیں';
@@ -4325,9 +4475,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openStatus => 'کھلا';
 
   @override
-  String get optionalPersonaDescription => 'اختیاری شخصیت کی تفصیل';
-
-  @override
   String get otherLabel => 'دیگر';
 
   @override
@@ -4350,9 +4497,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get pasteValueHere => 'ویلیو یہاں پیسٹ کریں';
-
-  @override
-  String get persona => 'شخصیت';
 
   @override
   String get policies => 'پالیسیاں';
@@ -4649,9 +4793,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get repoNoAccessBadge => 'رسائی نہیں';
 
   @override
-  String get reportsTo => 'رپورٹ کرتا ہے';
-
-  @override
   String reposCount(int count) {
     return 'ریپوزٹریز ($count)';
   }
@@ -4698,9 +4839,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get requestedChanges => 'مانگی گئی تبدیلیاں';
-
-  @override
-  String get requiredRoleOptional => 'ضروری کردار (اختیاری)';
 
   @override
   String get requirements => 'ضروریات';
@@ -4763,9 +4901,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get runs => 'رنز';
-
-  @override
-  String get runsLabel => 'رنز';
 
   @override
   String get sandboxBackendNativeLabel => 'نیٹو سینڈ باکس';
@@ -4851,9 +4986,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get searchInDiffHint => 'Diff میں تلاش…';
 
   @override
-  String get searchOrTypeModel => 'ماڈل نام تلاش کریں یا ٹائپ کریں…';
-
-  @override
   String get searchPlaceholder => 'تلاش…';
 
   @override
@@ -4871,25 +5003,10 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get selectAdapter => 'اڈاپٹر منتخب کریں';
-
-  @override
-  String get selectAdapterFirst => 'پہلے اڈاپٹر منتخب کریں';
-
-  @override
-  String get selectAgentToReportTo => 'رپورٹ کرنے کے لیے ایجنٹ منتخب کریں…';
-
-  @override
-  String get selectAnAgent => 'ایجنٹ منتخب کریں';
-
-  @override
   String get selectConversation => 'گفتگو منتخب کریں';
 
   @override
   String get selectLabel => 'منتخب کریں';
-
-  @override
-  String get selectRunner => 'رنر منتخب کریں';
 
   @override
   String get semanticSearch => 'سیمانٹک تلاش';
@@ -4941,6 +5058,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get skillsSourcesTab => 'ذرائع';
+
+  @override
+  String get skillsGroupWorkspace => 'ورک اسپیس';
+
+  @override
+  String get skillsGroupRepositories => 'ریپوزٹریز';
+
+  @override
+  String skillsRepoSkillReadOnly(String repo) {
+    return 'یہ مہارت $repo میں آتی ہے، اس لیے یہ وہیں بدلے گی۔ اس ورک اسپیس کا ہر رن اسے استعمال کر سکتا ہے۔';
+  }
 
   @override
   String get skillSourcesDisclaimer =>
@@ -5089,11 +5217,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'اسکینر نے اس مہارت کو قرنطینہ کیا۔ انسٹال کرنے سے آپ کی مشین پر کوڈ چلتا ہے۔ صرف اس صورت میں جاری رکھیں جب آپ ماخذ پر بھروسہ کریں اور نتائج دیکھ چکے ہوں۔';
 
   @override
-  String skillDetachedFromAgents(String agents) {
-    return 'قرنطینہ اور ایجنٹس سے الگ: ⁨$agents⁩';
-  }
-
-  @override
   String get skillNotScanned => 'اسکین نہیں ہوا';
 
   @override
@@ -5195,9 +5318,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get onboardingStepSandbox => 'سینڈ باکس';
 
   @override
-  String get onboardingStepAdapter => 'اڈاپٹر';
-
-  @override
   String get onboardingStepVoice => 'آواز';
 
   @override
@@ -5205,9 +5325,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get stopped => 'رک گیا';
-
-  @override
-  String get strictIdentityCheck => 'سخت شناخت چیک';
 
   @override
   String get success => 'کامیابی';
@@ -5232,9 +5349,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get systemPrompt => 'سسٹم پرامپٹ';
-
-  @override
-  String get systemPromptLabel => 'سسٹم پرامپٹ';
 
   @override
   String get talkToControlCenter => 'Control Center سے بات کریں۔';
@@ -5297,9 +5411,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get unknownAuthor => 'نامعلوم';
-
-  @override
-  String get unnamedAgent => 'بے نام ایجنٹ';
 
   @override
   String get updateLabel => 'اپ ڈیٹ';
@@ -5427,6 +5538,9 @@ class AppLocalizationsUr extends AppLocalizations {
       'AI ان نوٹس کو کیسے ترتیب دے اور کس پر زور دے؟';
 
   @override
+  String get agentAssistant => 'اسسٹنٹ';
+
+  @override
   String get workingMemory => 'ورکنگ میموری';
 
   @override
@@ -5440,7 +5554,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get workspaces => 'ورک اسپیسز';
 
   @override
-  String get writePrivateNotes => 'نجی نوٹس، مشاہدات، پلانز لکھیں...';
+  String get conversationWorkingMemoryHint =>
+      'وہ نوٹس، مشاہدات اور منصوبے جو اس گفتگو کے رنز ہر باری کے درمیان محفوظ رکھتے ہیں…';
 
   @override
   String get writeSkillContent => 'اپنی مہارت کا مواد یہاں لکھیں (Markdown)…';
@@ -5821,6 +5936,21 @@ class AppLocalizationsUr extends AppLocalizations {
       '1 یا اس سے زیادہ کا پورا عدد درج کریں، یا لامحدود کے لیے خالی چھوڑیں۔';
 
   @override
+  String get pipelineRunSettingsCostCap => 'ہر رن کی لاگت کی حد';
+
+  @override
+  String get pipelineRunSettingsCostCapHint => 'کوئی حد نہیں';
+
+  @override
+  String get pipelineRunSettingsCostCapHelp =>
+      'ڈالر میں۔ جو رن اس حد تک پہنچے وہ کسی کے حد بڑھانے تک روکا جائے گا۔ خالی چھوڑیں تو کوئی حد نہیں۔';
+
+  @override
+  String pipelineRunSettingsCostCapInvalid(String ceiling) {
+    return 'صفر سے زیادہ رقم درج کریں، $ceiling تک، یا خالی چھوڑ دیں۔';
+  }
+
+  @override
   String get pipelineRunSettingsInputsTitle => 'ان پٹس';
 
   @override
@@ -6060,133 +6190,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get teamsTitle => 'ٹیمز';
-
-  @override
-  String get teamsAddTeam => 'ٹیم شامل کریں';
-
-  @override
-  String get teamsLoadError => 'ٹیمز لوڈ نہیں ہو سکیں';
-
-  @override
-  String get teamsEmptyTitle => 'ابھی کوئی ٹیم نہیں';
-
-  @override
-  String get teamsEmptyDescription =>
-      'ایجنٹس کو ٹیموں میں گروپ کریں تاکہ ٹیم کو تفویض کام لیڈر کے ذریعے جائے جو تفویض کرے۔';
-
-  @override
-  String get teamCreateTitle => 'نئی ٹیم';
-
-  @override
-  String get teamEditTitle => 'ٹیم میں ترمیم';
-
-  @override
-  String get teamNameLabel => 'ٹیم کا نام';
-
-  @override
-  String get teamNameHint => 'مثال: فرنٹ اینڈ';
-
-  @override
-  String get teamDescriptionLabel => 'تفصیل';
-
-  @override
-  String get teamDescriptionHint => 'اس ٹیم کی ذمہ داری کیا ہے';
-
-  @override
-  String get teamLeaderLabel => 'لیڈر';
-
-  @override
-  String get teamLeaderHelp =>
-      'کوآرڈینیٹر جو ٹیم کو تفویض کام وصول کرتا ہے اور موزوں رکن کو تفویض کرتا ہے۔';
-
-  @override
-  String get teamNoLeader => 'کوئی لیڈر نہیں';
-
-  @override
-  String get teamInstructionsLabel => 'عملی ہدایات';
-
-  @override
-  String get teamInstructionsHelp =>
-      'لیڈر کی بریفنگ کے ساتھ جڑتی ہیں — ٹیم روایات، اسکیلیشن قواعد، لہجہ۔';
-
-  @override
-  String get teamInstructionsHint => 'اختیاری';
-
-  @override
-  String get teamSaved => 'ٹیم محفوظ ہو گئی';
-
-  @override
-  String get teamMembersError => 'اراکین لوڈ نہیں ہو سکے';
-
-  @override
-  String teamMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count اراکین',
-      one: '1 رکن',
-      zero: 'کوئی رکن نہیں',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamAddMember => 'رکن شامل کریں';
-
-  @override
-  String get teamAddMemberTitle => 'اراکین شامل کریں';
-
-  @override
-  String teamAddMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count شامل کریں',
-      one: '1 شامل کریں',
-      zero: 'شامل کریں',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamNoAgentsToAdd => 'ہر ایجنٹ پہلے سے اس ٹیم میں ہے۔';
-
-  @override
-  String get teamRemoveMember => 'ٹیم سے ہٹائیں';
-
-  @override
-  String get teamLeaderBadge => 'لیڈر';
-
-  @override
-  String get teamUnknownAgent => 'نامعلوم ایجنٹ';
-
-  @override
-  String get teamMembersEmpty => 'ابھی کوئی رکن نہیں';
-
-  @override
-  String get teamMembersEmptyDescription =>
-      'ایجنٹس شامل کریں تاکہ لیڈر کے پاس تفویض کرنے والے ہوں۔';
-
-  @override
-  String get teamSelectPrompt => 'ٹیم منتخب کریں';
-
-  @override
-  String get teamSelectPromptDescription =>
-      'فہرست سے ٹیم منتخب کریں، یا نئی بنائیں۔';
-
-  @override
-  String get teamDeleteTitle => 'ٹیم حذف کریں؟';
-
-  @override
-  String teamDeleteBody(String name) {
-    return '⁨$name⁩ حذف ہو جائے گی۔ اس کے ایجنٹس متاثر نہیں ہوتے۔';
-  }
-
-  @override
-  String get teamHasLeaderTooltip => 'لیڈر ہے';
-
-  @override
   String get pipelinesNav => 'پائپ لائنز';
 
   @override
@@ -6194,7 +6197,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get pipelinesSubtitle =>
-      'آپ کے ایجنٹس کو آرکیسٹریٹ کرنے والی پائپ لائنز کے لیے ڈریگ اینڈ ڈراپ ایڈیٹر۔';
+      'ایجنٹ رنز، چیکس اور منظوریوں کو جوڑنے والی پائپ لائنز کے لیے ڈریگ اینڈ ڈراپ ایڈیٹر۔';
 
   @override
   String get pipelinesNew => 'نئی پائپ لائن';
@@ -6285,9 +6288,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineAddTrigger => 'ٹرگر شامل کریں';
 
   @override
-  String get pipelineOnEvent => 'ایونٹ پر';
-
-  @override
   String get nodeConfigTitle => 'نوڈ کنفیگ';
 
   @override
@@ -6320,7 +6320,233 @@ class AppLocalizationsUr extends AppLocalizations {
   String get nodeConfigCallInputValue => 'ویلیو';
 
   @override
-  String get nodeSectionTask => 'ایجنٹ اور پرامپٹ';
+  String get pipelineNodeSectionPrompt => 'پرامپٹ';
+
+  @override
+  String get pipelineAgentsSection => 'ایجنٹس';
+
+  @override
+  String get pipelineAgentsNoneLinked =>
+      'کوئی ایجنٹ نوڈ منسلک نہیں ہے۔ ایجنٹ نوڈ کے پورٹ سے اس نوڈ کے نیچے والے کنارے تک گھسیٹیں تاکہ اسے جوڑا جا سکے۔';
+
+  @override
+  String pipelineAgentsResolved(String model, String skills) {
+    return 'اس کے ساتھ چلے گا: $model · $skills';
+  }
+
+  @override
+  String get pipelineAgentModelWorkspaceDefault => 'ورک اسپیس کا ڈیفالٹ ماڈل';
+
+  @override
+  String get pipelineAgentModelUnsetDefault => 'ورک اسپیس کا ڈیفالٹ ماڈل';
+
+  @override
+  String get pipelineAgentModelUnsetLinked => 'منسلک ایجنٹس کا ماڈل';
+
+  @override
+  String get pipelineAgentSkillsAllShort => 'ہر مہارت';
+
+  @override
+  String pipelineAgentSkillsSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مہارتیں',
+      one: '1 مہارت',
+      zero: 'کوئی مہارت نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentDefineHere => 'یہاں متعین کریں';
+
+  @override
+  String get pipelineAgentDefineHereHelp =>
+      'منسلک ایجنٹ نوڈز کے اوپر لاگو ہوتا ہے: اس کا پرامپٹ ان کے بعد آتا ہے، اس کا ماڈل غالب آتا ہے، اور اس کی مہارتیں ان کی مہارتوں میں شامل ہوتی ہیں۔';
+
+  @override
+  String get pipelineAgentsNotAnAgent => 'اس پائپ لائن کا ایجنٹ نوڈ نہیں';
+
+  @override
+  String get pipelineAgentsMoveUp => 'اوپر لے جائیں';
+
+  @override
+  String get pipelineAgentsMoveDown => 'نیچے لے جائیں';
+
+  @override
+  String get pipelineAgentsOpen => 'نوڈ دکھائیں';
+
+  @override
+  String get pipelineAgentsUnlink => 'ان لنک';
+
+  @override
+  String get pipelineAgentNodeTitle => 'ایجنٹ';
+
+  @override
+  String get pipelineAgentEyebrow => 'ایجنٹ';
+
+  @override
+  String get pipelineAgentDragToLink =>
+      'اس ایجنٹ کو جوڑنے کے لیے کسی نوڈ تک گھسیٹیں';
+
+  @override
+  String pipelineAgentTileSemantics(String name) {
+    return 'ایجنٹ نوڈ $name';
+  }
+
+  @override
+  String pipelineAgentTileSubtitle(String model, String skills) {
+    return '$model · $skills';
+  }
+
+  @override
+  String get pipelineAgentUsedBy => 'منسلک ہے';
+
+  @override
+  String get pipelineAgentUsedByNone => 'ابھی تک کوئی نوڈ یہ ایجنٹ نہیں چلاتا۔';
+
+  @override
+  String get pipelineAgentName => 'نام';
+
+  @override
+  String get pipelineAgentNameHint => 'ریویور';
+
+  @override
+  String get pipelineAgentPrompt => 'ہدایات';
+
+  @override
+  String get pipelineAgentPromptHelp =>
+      'ایجنٹ کون ہے اور کیسے کام کرتا ہے۔ یہ ہر اس نوڈ کے پرامپٹ سے پہلے آتا ہے جو اسے چلاتا ہے۔';
+
+  @override
+  String get pipelineAgentPromptHint =>
+      'آپ پل ریکوئسٹس کی درستگی اور سیکیورٹی کا جائزہ لیتے ہیں۔';
+
+  @override
+  String get pipelineAgentModel => 'ماڈل';
+
+  @override
+  String get pipelineAgentSkills => 'مہارتیں';
+
+  @override
+  String get pipelineAgentSkillsAll => 'ہر مہارت دیں';
+
+  @override
+  String get pipelineAgentSkillsAllHelp =>
+      'بعد میں شامل ہونے والی مہارتیں بھی شامل ہیں۔';
+
+  @override
+  String get pipelineAgentSkillsSearch => 'مہارتیں تلاش کریں';
+
+  @override
+  String pipelineAgentSkillsCount(int selected, int total) {
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$selectedString از $totalString منتخب',
+      one: '$selectedString از 1 منتخب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pipelineAgentSkillsSelectAll => 'سب منتخب کریں';
+
+  @override
+  String get pipelineAgentSkillsSelectNone => 'کوئی منتخب نہ کریں';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceGroup => 'ورک اسپیس';
+
+  @override
+  String get pipelineAgentSkillsWorkspaceEmpty =>
+      'کوئی ورک اسپیس مہارت انسٹال نہیں ہے۔';
+
+  @override
+  String get pipelineAgentSkillsMissingGroup => 'اب دستیاب نہیں';
+
+  @override
+  String get pipelineIssueAgentMissing =>
+      'یہ نوڈ ایجنٹ چلاتا ہے مگر کوئی نام نہیں دیتا۔ ایک ایجنٹ نوڈ جوڑیں یا یہاں ایک متعین کریں۔';
+
+  @override
+  String pipelineIssueAgentRefInvalid(String name) {
+    return '“$name” کو جوڑا گیا ہے، جو اس پائپ لائن کا ایجنٹ نوڈ نہیں ہے۔';
+  }
+
+  @override
+  String get pipelineIssueAgentNodeEmpty =>
+      'یہ ایجنٹ نوڈ کچھ متعین نہیں کرتا۔ اسے ہدایات، ماڈل یا مہارتیں دیں۔';
+
+  @override
+  String get pipelineIssueAgentNodeUnlinked =>
+      'کوئی نوڈ یہ ایجنٹ نہیں چلاتا۔ اسے ایسے نوڈ سے جوڑیں جو ایجنٹ چلاتا ہے، یا ہٹا دیں۔';
+
+  @override
+  String get pipelineIssueAgentLinkMisplaced =>
+      'یہ نوڈ کوئی ایجنٹ نہیں چلاتا، اس لیے یہ کسی کو جوڑ یا متعین نہیں کر سکتا۔';
+
+  @override
+  String get pipelineIssueAgentNodeWired =>
+      'ایجنٹ نوڈ پائپ لائن کے بہاؤ میں کبھی نہیں چلتا۔ اسے وائر کرنے کے بجائے کسی نوڈ کے ایجنٹ ان پٹ سے جوڑیں۔';
+
+  @override
+  String pipelineIssueAgentSkillInvalid(String ref) {
+    return '“$ref” مہارت کا حوالہ نہیں ہے۔';
+  }
+
+  @override
+  String get pipelineIssueAgentModelIncomplete =>
+      'فراہم کنندہ اور ماڈل ایک ساتھ چنیں۔';
+
+  @override
+  String get pipelineIssueError => 'خرابی';
+
+  @override
+  String get pipelineIssueWarning => 'تنبیہ';
+
+  @override
+  String pipelineIssuesBlocking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نوڈز درست کریں',
+      one: '1 نوڈ درست کریں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pipelineIssuesWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نوڈز چیک کریں',
+      one: '1 نوڈ چیک کریں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelFieldOption(String name, String lane) {
+    return '$name · $lane';
+  }
+
+  @override
+  String modelFieldUnavailable(String ref) {
+    return '$ref (دستیاب نہیں)';
+  }
+
+  @override
+  String get modelFieldLabel => 'ماڈل';
 
   @override
   String get nodeSectionGoal => 'بجٹ اور معاہدہ';
@@ -6407,12 +6633,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get nodeConfigLoopItemHelp =>
       'پرامپٹ میں ہر آئٹم کو جو نام دیا جائے، ڈبل بریس پلیس ہولڈر کے طور پر۔ item استعمال کرنے کے لیے خالی چھوڑیں۔';
-
-  @override
-  String get nodeConfigAgent => 'ایجنٹ';
-
-  @override
-  String get nodeConfigAgentHint => 'ایجنٹ منتخب کریں…';
 
   @override
   String get nodeConfigInputKeys => 'ان پٹ کلیدیں (کاما سے جدا)';
@@ -6802,7 +7022,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get connectGitHubAndTicketing =>
-      'کوڈ ہوسٹ منسلک کریں تاکہ Control Center آپ کے pull requests، ایشوز اور ریویوز پڑھ سکے۔ اختیاری طور پر ٹکٹنگ فراہم کنندہ منسلک کریں۔ کریڈینشلز آپ کے سرور پر رہتے ہیں، اس مشین پر نہیں۔';
+      'کوڈ ہوسٹ منسلک کریں تاکہ Control Center آپ کے pull requests، ایشوز اور ریویوز پڑھ سکے۔ کریڈینشلز آپ کے سرور پر رہتے ہیں، اس مشین پر نہیں۔';
 
   @override
   String get triggerEventTicketAssigned => 'ٹکٹ تفویض ہوا';
@@ -6891,7 +7111,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get triggerBudgetCrossedHelp =>
-      'ورک اسپیس یا ایجنٹ کی خرچ حد پار ہوتی ہے۔';
+      'ایک ورک اسپیس کی خرچ حد پار ہو جاتی ہے۔';
 
   @override
   String get triggerTicketAssignedHelp =>
@@ -7082,12 +7302,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get assignTo => 'تفویض کریں…';
 
   @override
-  String get sectionMembers => 'اراکین';
-
-  @override
-  String get sectionAgents => 'ایجنٹس';
-
-  @override
   String get notificationsTitle => 'اطلاعات';
 
   @override
@@ -7112,9 +7326,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get markAllRead => 'سب پڑھا ہوا نشان زد کریں';
-
-  @override
-  String get teamsNav => 'ٹیمز';
 
   @override
   String get noWorkspace => 'کوئی ورک اسپیس نہیں';
@@ -7769,19 +7980,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'ورک اسپیس کا نام بدلیں اور اس کا نشان تبدیل کریں — ترمیم کے لیے بائیں سے ایک منتخب کریں۔';
 
   @override
-  String workspaceCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ورک اسپیسز',
-      one: '1 ورک اسپیس',
-      zero: 'کوئی ورک اسپیس نہیں',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String workspaceReposAgents(int repos, int agents) {
+  String workspaceReposMembers(int repos, int members) {
     String _temp0 = intl.Intl.pluralLogic(
       repos,
       locale: localeName,
@@ -7790,14 +7989,16 @@ class AppLocalizationsUr extends AppLocalizations {
       zero: 'کوئی ریپو نہیں',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      agents,
+      members,
       locale: localeName,
-      other: '$agents ایجنٹس',
-      one: '1 ایجنٹ',
-      zero: '0 ایجنٹس',
+      other: '$members اراکین',
+      one: '1 رکن',
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get workspaceFactMembers => 'اراکین';
 
   @override
   String get identity => 'شناخت';
@@ -8574,59 +8775,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get orchestrate => 'آرکیسٹریٹ';
 
   @override
-  String get orchestrationUnavailable => 'آرکیسٹریشن دستیاب نہیں';
-
-  @override
-  String get orchestrationApprove => 'پلان منظور کریں';
-
-  @override
-  String get orchestrationReject => 'مسترد کریں';
-
-  @override
-  String get orchestrationCancel => 'آرکیسٹریشن منسوخ کریں';
-
-  @override
-  String orchestrationRolesSummary(int count, int hires) {
-    return '$count کردار — $hires نئی بھرتیاں';
-  }
-
-  @override
-  String orchestrationSubTicketsSummary(int count) {
-    return '$count ذیلی ٹکٹس';
-  }
-
-  @override
-  String orchestrationEstimatedCost(String amount) {
-    return 'تخمینی لاگت: ⁨\$$amount⁩';
-  }
-
-  @override
-  String orchestrationProgress(int done, int total) {
-    return '$done/$total ذیلی ٹکٹس مکمل';
-  }
-
-  @override
-  String get orchestrationStatusProposed => 'تجویز کردہ';
-
-  @override
-  String get orchestrationStatusApproved => 'منظور';
-
-  @override
-  String get orchestrationStatusExecuting => 'عمل درآمد';
-
-  @override
-  String get orchestrationStatusSynthesizing => 'ترکیب';
-
-  @override
-  String get orchestrationStatusCompleted => 'مکمل';
-
-  @override
-  String get orchestrationStatusFailed => 'ناکام';
-
-  @override
-  String get orchestrationStatusCancelled => 'منسوخ';
-
-  @override
   String get messageFailed => 'رن ناکام';
 
   @override
@@ -8640,13 +8788,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String replyingTo(String name) {
     return '⁨$name⁩ کو جواب';
   }
-
-  @override
-  String get silenceTimeoutLabel => 'خاموشی ٹائم آؤٹ (منٹ)';
-
-  @override
-  String get silenceTimeoutHint =>
-      'مثال: 15 — اتنے دیر بغیر آؤٹ پٹ کے رن ختم کریں';
 
   @override
   String get transcriptThinking => 'سوچ رہا ہے…';
@@ -8899,7 +9040,31 @@ class AppLocalizationsUr extends AppLocalizations {
   String get generalTodosEmpty => 'ابھی کوئی todo نہیں';
 
   @override
-  String get generalAgentsEmpty => 'کوئی ایجنٹ نہیں چل رہا';
+  String agentsPanelStopChild(String title) {
+    return '$title روکیں';
+  }
+
+  @override
+  String get agentMessageKindQuestion => 'سوال';
+
+  @override
+  String get agentMessageKindAnswer => 'جواب';
+
+  @override
+  String get agentMessageKindProgress => 'پیش رفت';
+
+  @override
+  String get agentMessageKindReport => 'رپورٹ';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '$from سے $to کو پیغام';
+  }
+
+  @override
+  String agentMessageOpenConversation(String title) {
+    return '$title کھولیں';
+  }
 
   @override
   String get generalTerminalsEmpty => 'کوئی ٹرمینل کھلا نہیں';
@@ -9322,7 +9487,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get feedbackNotHelpful => 'یہ مفید نہیں تھا';
 
   @override
-  String get modeChat => 'چیٹ';
+  String get modeAgent => 'ایجنٹ';
 
   @override
   String get modePlan => 'پلان';
@@ -9332,6 +9497,22 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get modeOrchestrate => 'آرکیسٹریٹ';
+
+  @override
+  String get modeAgentDescription =>
+      'کام خود کرتا ہے: پڑھتا ہے، فائلیں بدلتا ہے اور کمانڈز چلاتا ہے۔';
+
+  @override
+  String get modePlanDescription =>
+      'پلان پڑھ کر تجویز کرتا ہے تاکہ آپ منظور کریں۔ آپ کے منظور کرنے تک کچھ نہیں بدلتا۔';
+
+  @override
+  String get modeReviewDescription =>
+      'ریویو کرتا ہے اور نتائج بتاتا ہے۔ کچھ نہیں بدلتا۔';
+
+  @override
+  String get modeOrchestrateDescription =>
+      'کام ذیلی گفتگوؤں کو سونپتا ہے اور ان کی نگرانی کرتا ہے۔ یہ خود فائلیں نہیں بدل سکتا اور نہ کمانڈز چلا سکتا ہے۔';
 
   @override
   String get editorTheme => 'ایڈیٹر تھیم';
@@ -9651,10 +9832,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get agentFinished => 'ایجنٹ ختم ہوا';
 
   @override
-  String get harnessConnectProviderForModels =>
-      'ماڈلز دیکھنے کے لیے فراہم کنندہ منسلک کریں۔';
-
-  @override
   String get providerSignOut => 'سائن آؤٹ';
 
   @override
@@ -9761,12 +9938,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String providerLoginDialogTitle(String provider) {
     return '⁨$provider⁩ میں لاگ اِن';
   }
-
-  @override
-  String get providerLabel => 'فراہم کنندہ';
-
-  @override
-  String get selectProviderToLogin => 'لاگ اِن کے لیے فراہم کنندہ منتخب کریں';
 
   @override
   String providerLoginFailed(String error) {
@@ -10370,242 +10541,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get planStudioTitle => 'Plan Studio';
-
-  @override
-  String get plansTitle => 'پلانز';
-
-  @override
-  String get plansSubtitle => 'فعال پلانز، پلان دستاویزات اور پلی بکس';
-
-  @override
-  String get plansActiveSection => 'فعال پلانز';
-
-  @override
-  String get plansDocumentsSection => 'پلان دستاویزات';
-
-  @override
-  String get plansPlaybooksSection => 'پلے بکس';
-
-  @override
-  String get plansNoActive => 'ابھی کوئی فعال پلان نہیں۔';
-
-  @override
-  String get plansNoDocuments => 'ابھی کوئی پلان دستاویز نہیں۔';
-
-  @override
-  String get plansNoPlaybooks => 'ابھی کوئی پلی بک نہیں۔';
-
-  @override
-  String get planNotFound => 'پلان نہیں ملا۔';
-
-  @override
-  String get planOpenInStudio => 'کھولیں';
-
-  @override
-  String get planNodeTitle => 'عنوان';
-
-  @override
-  String get planNodeDescription => 'تفصیل';
-
-  @override
-  String get planNodeDescriptionHint => 'اس مرحلے کو کیا کرنا چاہیے…';
-
-  @override
-  String get planNodeApplyDescription => 'لاگو کریں';
-
-  @override
-  String get planNodeRole => 'کردار';
-
-  @override
-  String get planNodeDependencies => 'انحصار';
-
-  @override
-  String get planNodeDependenciesHint => 'انحصار شامل کریں';
-
-  @override
-  String planNodeDependencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count انحصار',
-      one: '1 انحصار',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get planNodeNoDependencies =>
-      'کوئی انحصار نہیں، اس لیے پلان شروع ہوتے ہی یہ چلتا ہے';
-
-  @override
-  String get planNodeOutputSchema => 'آؤٹ پٹ اسکیما (JSON)';
-
-  @override
-  String get planNodeEstimate => 'تخمینہ';
-
-  @override
-  String get planNodeProvenance => 'ماخذ';
-
-  @override
-  String get planNodeAlreadyExecuted =>
-      'پہلے چل چکا ہے — یہاں سے ترمیم پلان کو فورک کرتی ہے۔';
-
-  @override
-  String get planNewNodeTitle => 'نیا مرحلہ';
-
-  @override
-  String get planEstimateNoHistory => 'ابھی کوئی ہسٹری نہیں';
-
-  @override
-  String get planEstimateBlastUnknown => 'اثر کا دائرہ: نامعلوم';
-
-  @override
-  String get planEstimatePartial => 'جزوی';
-
-  @override
-  String get planEstimateAction => 'تخمینہ';
-
-  @override
-  String planEstimateDuration(String range) {
-    return 'مدت $range';
-  }
-
-  @override
-  String planEstimateBlastRadius(int files, int symbols) {
-    return 'اثر کا دائرہ: $files فائلیں، $symbols سمبلز';
-  }
-
-  @override
-  String get planApprove => 'پلان منظور کریں';
-
-  @override
-  String get planApproveSelectedNodes => 'منتخب منظور کریں';
-
-  @override
   String get planReject => 'مسترد کریں';
-
-  @override
-  String get planCancel => 'رن منسوخ کریں';
-
-  @override
-  String get planContinueNode => 'نوڈ جاری رکھیں';
-
-  @override
-  String get planTotalNotEstimated => 'ابھی تخمینہ نہیں';
-
-  @override
-  String get planBudgetExceeded => 'بجٹ سے زیادہ';
-
-  @override
-  String planBudgetCeiling(String amount) {
-    return 'بجٹ ≤ ⁨\$$amount⁩';
-  }
-
-  @override
-  String get planVersionsTitle => 'ورژنز';
-
-  @override
-  String get planNoRevisions => 'ابھی کوئی ریویژن نہیں۔';
-
-  @override
-  String get planDiffIdentical => 'کوئی تبدیلی نہیں۔';
-
-  @override
-  String get planDiffGoalChanged => 'ہدف بدلا';
-
-  @override
-  String get planDiffBudgetChanged => 'بجٹ بدلا';
-
-  @override
-  String planDiffHeader(int fromRev, int toRev) {
-    return 'v⁨$fromRev⁩ سے v⁨$toRev⁩ تک تبدیلیاں';
-  }
-
-  @override
-  String planDiffAdded(String node) {
-    return '⁨$node⁩ شامل ہوا';
-  }
-
-  @override
-  String planDiffRemoved(String node) {
-    return '⁨$node⁩ ہٹایا گیا';
-  }
-
-  @override
-  String planDiffChanged(String node, String fields) {
-    return '⁨$node⁩ بدلا: ⁨$fields⁩';
-  }
-
-  @override
-  String planDiffEdgeAdded(String edge) {
-    return 'کنارہ شامل: ⁨$edge⁩';
-  }
-
-  @override
-  String planDiffEdgeRemoved(String edge) {
-    return 'کنارہ ہٹایا: ⁨$edge⁩';
-  }
-
-  @override
-  String planDiffRoleAdded(String role) {
-    return 'کردار شامل: ⁨$role⁩';
-  }
-
-  @override
-  String planDiffRoleRemoved(String role) {
-    return 'کردار ہٹایا: ⁨$role⁩';
-  }
-
-  @override
-  String planDiffRoleReassigned(String role) {
-    return 'کردار دوبارہ تفویض: ⁨$role⁩';
-  }
-
-  @override
-  String planReplanBanner(int approved, int current) {
-    return 'پلان دوبارہ بنا: آپ نے v⁨$approved⁩ منظور کیا، اب v⁨$current⁩ ہے۔ جاری رہنے سے پہلے diff دیکھیں۔';
-  }
-
-  @override
-  String planLiveActualCost(String amount) {
-    return 'اصل لاگت: ⁨\$$amount⁩';
-  }
-
-  @override
-  String get planPlaybookRun => 'چلائیں';
-
-  @override
-  String get planPlaybookDelete => 'پلے بک حذف کریں';
-
-  @override
-  String get planPlaybookProposed =>
-      'پلان تجویز ہوا — Plan Studio میں منظور کریں۔';
-
-  @override
-  String get planPlaybookAnchorTicket => 'اینکر ٹکٹ';
-
-  @override
-  String get planPlaybookPickTicket => 'ٹکٹ منتخب کریں…';
-
-  @override
-  String get planPlaybookProposeRun => 'پلان تجویز کریں';
-
-  @override
-  String get planPlaybookRepoHint => 'ریپوزٹری ID';
-
-  @override
-  String get planPlaybookAgentHint => 'ایجنٹ ID';
-
-  @override
-  String planPlaybookRunTitle(String name) {
-    return '⁨$name⁩ چلائیں';
-  }
-
-  @override
-  String planPlaybookParamCount(int count) {
-    return '$count پیرامز';
-  }
 
   @override
   String get recentLabel => 'حالیہ';
@@ -10624,12 +10560,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get keybindingCheatSheet => 'کی بورڈ شارٹ کٹس';
-
-  @override
-  String get runPlaybookLabel => 'پلے بک چلائیں';
-
-  @override
-  String get playbooksLabel => 'پلے بکس';
 
   @override
   String get keybindingUndo => 'انڈو';
@@ -11479,9 +11409,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get planApproveAndRun => 'منظور کریں اور چلائیں';
 
   @override
-  String get planStatusDraft => 'ڈرافٹ';
-
-  @override
   String get planStatusProposed => 'پلان';
 
   @override
@@ -11496,6 +11423,35 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String planRevisionLabel(int revision) {
     return 'ریویژن $revision';
+  }
+
+  @override
+  String get planOpen => 'پلان کھولیں';
+
+  @override
+  String get planTabTitle => 'پلان';
+
+  @override
+  String get planRefineTitle => 'پلان میں ترمیم کریں';
+
+  @override
+  String get planRefineHint => 'کیا بدلنا چاہیے؟';
+
+  @override
+  String get planRejectTitle => 'پلان مسترد کریں';
+
+  @override
+  String get planRejectReasonHint => 'کیوں؟ (اختیاری)';
+
+  @override
+  String get planStepsHeading => 'مراحل';
+
+  @override
+  String get planClarificationsHeading => 'وضاحتیں';
+
+  @override
+  String planDependsOn(String steps) {
+    return '$steps پر منحصر ہے';
   }
 
   @override
@@ -11528,6 +11484,180 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get artifactsTabLabel => 'آرٹیفیکٹس';
+
+  @override
+  String get ideTabMemory => 'میموری';
+
+  @override
+  String get spaceMemoryEmptyTitle => 'اس اسپیس کی ابھی کوئی میموری نہیں';
+
+  @override
+  String get spaceMemoryEmptyBody =>
+      'اس اسپیس کا ہر رن شروع ہونے سے پہلے اپنی میموری پڑھتا ہے۔ فیصلے، روایات اور چیزیں کہاں ہیں لکھیں، اور وہ ٹکٹس اور دستاویزات منسلک کریں جو اہم ہیں۔';
+
+  @override
+  String get spaceMemoryEmptyReadOnly =>
+      'اس اسپیس کا ہر رن شروع ہونے سے پہلے اپنی میموری پڑھتا ہے۔ ابھی تک کسی نے نہیں لکھی۔';
+
+  @override
+  String get spaceMemoryWrite => 'میموری لکھیں';
+
+  @override
+  String get spaceMemoryEdit => 'ترمیم';
+
+  @override
+  String get spaceMemoryEditorHint =>
+      'فیصلے، روایات، چیزیں کہاں ہیں، کھلے سوالات…';
+
+  @override
+  String spaceMemoryUpdatedBy(String name, String time) {
+    return '$name نے $time اپ ڈیٹ کیا';
+  }
+
+  @override
+  String spaceMemoryCharacterCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '$countString میں سے $limitString حروف',
+      one: '$countString میں سے 1 حرف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spaceMemoryTooLong(int over) {
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      over,
+      locale: localeName,
+      other:
+          'حد سے $overString حروف زیادہ ہیں۔ میموری مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔',
+      one:
+          'حد سے 1 حرف زیادہ ہے۔ میموری مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryReadOnly =>
+      'آپ یہ میموری پڑھ سکتے ہیں مگر اسے بدل نہیں سکتے۔';
+
+  @override
+  String get spaceMemoryConflictTitle => 'ترمیم کے دوران میموری بدل گئی';
+
+  @override
+  String get spaceMemoryConflictBody =>
+      'محفوظ شدہ ورژن کا اپنے مسودے سے موازنہ کریں، پھر محفوظ ورژن لوڈ کریں یا اپنا مسودہ اس کے اوپر محفوظ کریں۔';
+
+  @override
+  String get spaceMemoryConflictLatest => 'محفوظ ورژن';
+
+  @override
+  String get spaceMemoryConflictDraft => 'آپ کا مسودہ';
+
+  @override
+  String get spaceMemoryConflictReload => 'محفوظ ورژن لوڈ کریں';
+
+  @override
+  String get spaceMemoryConflictOverwrite => 'میرا مسودہ اس کے اوپر محفوظ کریں';
+
+  @override
+  String get spaceMemoryAttachmentsTitle => 'منسلک';
+
+  @override
+  String spaceMemoryAttachmentsCount(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString میں سے $limitString';
+  }
+
+  @override
+  String get spaceMemoryAttachmentsEmpty =>
+      'وہ ٹکٹس اور دستاویزات منسلک کریں جن کا اس اسپیس کے ہر رن کو علم ہونا چاہیے۔';
+
+  @override
+  String get spaceMemoryAttach => 'منسلک کریں';
+
+  @override
+  String spaceMemoryAttachmentsFull(int limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'میموری زیادہ سے زیادہ $limitString منسلکات رکھ سکتی ہے۔ دوسرا منسلک کرنے کے لیے ایک ہٹائیں۔',
+      one:
+          'میموری زیادہ سے زیادہ 1 منسلک رکھ سکتی ہے۔ دوسرا منسلک کرنے کے لیے اسے ہٹائیں۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMemoryAttachmentNotReadable => 'آپ کے لیے قابل مطالعہ نہیں';
+
+  @override
+  String get spaceMemoryAttachmentMissing => 'حذف شدہ یا ردی میں';
+
+  @override
+  String get spaceMemoryKindTicket => 'ٹکٹ';
+
+  @override
+  String get spaceMemoryKindDocument => 'دستاویز';
+
+  @override
+  String spaceMemoryAttachmentLabel(String title, String state) {
+    return '$title · $state';
+  }
+
+  @override
+  String get spaceMemoryPickerTitle => 'اسپیس میموری میں منسلک کریں';
+
+  @override
+  String get spaceMemoryPickerSearch => 'ٹکٹس اور دستاویزات تلاش کریں';
+
+  @override
+  String get spaceMemoryPickerTickets => 'ٹکٹس';
+
+  @override
+  String get spaceMemoryPickerDocuments => 'دستاویزات';
+
+  @override
+  String get spaceMemoryPickerNoMatches => 'کچھ بھی مطابق نہیں';
+
+  @override
+  String get spaceMemoryPickerAttached => 'منسلک';
+
+  @override
+  String get spaceMemoryRefusalConflict =>
+      'میموری آپ کے کھولنے کے بعد بدل گئی ہے۔ محفوظ ورژن لوڈ کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get spaceMemoryRefusalTooLong =>
+      'میموری بہت لمبی ہے۔ اسے مختصر رکھیں اور لمبے مواد کے لیے دستاویز منسلک کریں۔';
+
+  @override
+  String get spaceMemoryRefusalAttachmentsFull =>
+      'میموری پہلے ہی زیادہ سے زیادہ منسلکات رکھتی ہے۔ پہلے ایک ہٹائیں۔';
 
   @override
   String get artifactsEmptyTitle => 'ابھی کوئی آرٹیفیکٹ نہیں';
@@ -11808,9 +11938,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get obsAddFilter => 'فلٹر شامل کریں';
 
   @override
-  String get obsFilterAgent => 'ایجنٹ';
-
-  @override
   String get obsFilterModel => 'ماڈل';
 
   @override
@@ -11861,12 +11988,27 @@ class AppLocalizationsUr extends AppLocalizations {
   String get obsAgentsTitle => 'ایجنٹس';
 
   @override
-  String obsShowAllAgents(int count) {
-    return 'تمام $count ایجنٹس دکھائیں';
+  String get obsShowFewerConversations => 'کم دکھائیں';
+
+  @override
+  String get obsConversationsTitle => 'گفتگوئیں';
+
+  @override
+  String obsShowAllConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمام $count گفتگوئیں دکھائیں',
+      one: '1 گفتگو دکھائیں',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get obsShowFewerAgents => 'کم دکھائیں';
+  String get obsColConversation => 'گفتگو';
+
+  @override
+  String get obsFilterConversation => 'گفتگو';
 
   @override
   String get obsRunsTitle => 'رنز';
@@ -11920,9 +12062,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get obsStatusError => 'خرابی';
 
   @override
-  String get obsRosterLoadError => 'ایجنٹ روسٹر لوڈ نہیں ہو سکا۔';
-
-  @override
   String get obsRosterEmpty => 'ابھی کوئی ایجنٹ نہیں';
 
   @override
@@ -11949,11 +12088,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get obsRoleSubagents => 'ذیلی ایجنٹس';
 
   @override
-  String get obsRoleAdvisor => 'مشیر';
-
-  @override
-  String obsRoleCaption(String main, String sub, String advisor) {
-    return 'مین: $main · ذیلی ایجنٹس: $sub · مشیر: $advisor';
+  String obsRoleSplitCaption(String main, String sub) {
+    return 'مرکزی: $main · ذیلی ایجنٹس: $sub';
   }
 
   @override
@@ -12284,12 +12420,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get obsAgentStatusIdle => 'بیکار';
-
-  @override
-  String get obsAgentStatusParked => 'پارک شدہ';
-
-  @override
-  String get obsAgentStatusAborted => 'منسوخ';
 
   @override
   String get obsAgentKindSub => 'ذیلی';
@@ -12825,6 +12955,11 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس نتیجے کو درست نشان زد کریں۔ یہ ریویو کے خلاف گننا بند ہو جاتا ہے۔';
 
   @override
+  String reviewConfirmerLabel(int number) {
+    return 'ریویور $number';
+  }
+
+  @override
   String get reviewFindingDismiss => 'برطرف کریں';
 
   @override
@@ -12913,6 +13048,82 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get settingsWorkspaceAdminOnly =>
       'صرف ورک اسپیس ایڈمنز یہ بدل سکتے ہیں۔';
+
+  @override
+  String get settingsModelsTitle => 'ماڈلز';
+
+  @override
+  String get settingsModelsDescription =>
+      'وہ ماڈل اور زور جو کسی رن کو ملتا ہے جب کوئی نام نہ دے، اور وہ ماڈل جو مختصر کاموں کے لیے استعمال ہوتا ہے۔';
+
+  @override
+  String get settingsModelsDefaultTitle => 'ڈیفالٹ ماڈل';
+
+  @override
+  String get settingsModelsDefaultDescription =>
+      'گفتگوئیں، پائپ لائن نوڈز اور شیڈولز جو کوئی ماڈل نہیں دیتے، اسی کے ساتھ چلتے ہیں۔ گفتگو اسے کسی بھی وقت بدل سکتی ہے۔';
+
+  @override
+  String get settingsModelsDefaultUnset => 'مقرر نہیں';
+
+  @override
+  String get settingsModelsDefaultMissing =>
+      'ڈیفالٹ کے بغیر، جو رن کوئی ماڈل نہیں دیتا وہ اس وقت تک روکا جاتا ہے جب تک کوئی ایک نہ چنے۔';
+
+  @override
+  String get settingsModelsSmallTaskTitle => 'مختصر کاموں کے لیے ماڈل';
+
+  @override
+  String get settingsModelsSmallTaskDescription =>
+      'عنوانات، خلاصے اور دیگر مختصر کام یہ ماڈل استعمال کرتے ہیں۔ خودکار ڈیفالٹ ماڈل کے فراہم کنندہ سے ایک تیز ماڈل چنتا ہے۔';
+
+  @override
+  String get settingsModelsSmallTaskAutomatic => 'خودکار';
+
+  @override
+  String get workspaceBudgetTitle => 'ماہانہ بجٹ';
+
+  @override
+  String get workspaceBudgetDescription =>
+      'اس ورک اسپیس کے رنز ایک کیلنڈر مہینے میں زیادہ سے زیادہ جتنا خرچ کر سکتے ہیں، UTC کے حساب سے۔';
+
+  @override
+  String workspaceBudgetSpentOf(String spent, String limit, int percent) {
+    return 'اس مہینے $spent خرچ ہوئے، $limit میں سے ($percent%)';
+  }
+
+  @override
+  String workspaceBudgetSpentNoLimit(String spent) {
+    return 'اس مہینے $spent خرچ ہوئے۔ کوئی حد مقرر نہیں ہے۔';
+  }
+
+  @override
+  String get workspaceBudgetLimitLabel => 'ماہانہ حد';
+
+  @override
+  String workspaceBudgetLimitInvalid(String max) {
+    return 'صفر سے زیادہ رقم درج کریں، $max تک۔';
+  }
+
+  @override
+  String get workspaceBudgetSave => 'حد محفوظ کریں';
+
+  @override
+  String get workspaceBudgetRemove => 'حد ہٹائیں';
+
+  @override
+  String get workspaceBudgetHardStopTitle => 'حد پر غیر نگرانی رنز روکیں';
+
+  @override
+  String get workspaceBudgetHardStopDescription =>
+      'جب اس مہینے کا خرچ ماہانہ حد تک پہنچتا ہے تو وہ رنز جو کسی کے ٹائپ کیے بغیر شروع ہوتے ہیں (شیڈیولز، اہداف، PR کے جوابات، ذیلی گفتگوؤں کی رپورٹس) اونچی حد یا اگلے مہینے تک 7 دن انتظار کرتے ہیں، اور ایجنٹس ذیلی گفتگوئیں شروع نہیں کر سکتے۔ جو رنز پہلے سے چل رہے ہیں وہ مکمل ہوں گے، اور شخص کا بھیجا ہوا پیغام اب بھی رن شروع کرتا ہے۔ بند ہونے پر حد تک پہنچنے سے صرف انتباہ درج ہوتا ہے۔';
+
+  @override
+  String get workspaceBudgetBlockedTitle => 'ماہانہ حد پوری ہو گئی';
+
+  @override
+  String get workspaceBudgetBlockedBody =>
+      'غیر نگرانی والے رنز انتظار میں ہیں اور ایجنٹس ذیلی گفتگوئیں شروع نہیں کر سکتے۔ انہیں چلنے دینے کے لیے حد بڑھائیں یا ہٹائیں، یا اگلے مہینے تک انتظار کریں۔';
 
   @override
   String get chatMyAccountsTitle => 'لنک شدہ چیٹ اکاؤنٹس';
@@ -13133,6 +13344,43 @@ class AppLocalizationsUr extends AppLocalizations {
   String get audioDevicesSection => 'آڈیو ڈیوائسز';
 
   @override
+  String get inputProfileSection => 'ان پٹ پروفائل';
+
+  @override
+  String get inputProfileVoiceIsolation => 'وائس آئسولیشن';
+
+  @override
+  String get inputProfileVoiceIsolationHint =>
+      'آپ کی آواز نمایاں۔ ڈکٹیشن اور میٹنگز کو ٹرانسکرائب کرنے سے پہلے آپ کے ارد گرد کی موسیقی، ویڈیو اور دیگر آوازیں مدھم کر دی جاتی ہیں۔';
+
+  @override
+  String get inputProfileStudio => 'اسٹوڈیو';
+
+  @override
+  String get inputProfileStudioHint =>
+      'مائیکروفون جیسا ہے ویسا، بغیر کسی پروسیسنگ کے۔ پرسکون کمرے یا ایسے مائیکروفون کے لیے جو خود ہی اپنی آواز صاف کرتا ہو۔';
+
+  @override
+  String get inputProfileCustom => 'حسبِ ضرورت';
+
+  @override
+  String get inputProfileCustomHint => 'پروسیسنگ خود منتخب کریں۔';
+
+  @override
+  String get inputProfileEchoCancellation => 'ایکو کینسلیشن';
+
+  @override
+  String get inputProfileEchoCancellationHint =>
+      'اس کمپیوٹر پر چلنے والی آواز کو مائیکروفون سے نکال دیتا ہے، تاکہ ویڈیو یا کال کو آپ کی آواز کے طور پر نہ لکھا جائے۔';
+
+  @override
+  String get inputProfileNoiseSuppression => 'شور دبانا';
+
+  @override
+  String get inputProfileNoiseSuppressionHint =>
+      'ٹرانسکرائب ہونے سے پہلے آپ کی آواز کے علاوہ آوازیں کم کرتا ہے۔';
+
+  @override
   String get voiceInputBehaviorSection => 'ڈکٹیشن اور میٹنگز';
 
   @override
@@ -13197,9 +13445,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get selectAgents => 'ایجنٹس منتخب کریں';
-
-  @override
   String get newConversation => 'نئی گفتگو';
 
   @override
@@ -13212,10 +13457,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get contentSynthesizerUnavailable =>
       'Content synthesizer ایجنٹ موجود نہیں یا اس کے پاس کام کرنے والا رنر نہیں';
-
-  @override
-  String get conversationNeedsAgent =>
-      'یہ گفتگو شروع کرنے کے لیے @ سے کسی ایجنٹ کا ذکر کریں';
 
   @override
   String get conversationTitleGenerate => 'بنائیں';
@@ -13359,7 +13600,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get contextSegmentDeferredTools => 'طلب پر لوڈ ٹولز';
 
   @override
-  String get contextSegmentSubagents => 'ذیلی ایجنٹ تعریفیں';
+  String get contextSegmentSubagents => 'ذیلی گفتگوئیں';
 
   @override
   String get contextSegmentMemory => 'میموری';
@@ -14099,12 +14340,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'ابھی کچھ منسلک نہیں — ہر اکاؤنٹ اس ترتیب سے استعمال ہوتا ہے۔';
 
   @override
-  String get accountPoolInheriting => 'ورک اسپیس کے اکاؤنٹس وراثت میں۔';
-
-  @override
-  String get accountPoolResetToWorkspace => 'ورک اسپیس کے اکاؤنٹس پر ری سیٹ';
-
-  @override
   String accountPoolCoolingOff(String when) {
     return 'کوٹا ختم تا $when';
   }
@@ -14122,25 +14357,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get providerSignedInAccount => 'سائن اِن اکاؤنٹ';
-
-  @override
-  String get agentAccountsTab => 'اکاؤنٹس';
-
-  @override
-  String get agentClaudeAccountsNoticeTitle => 'متعدد Claude Code اکاؤنٹس';
-
-  @override
-  String agentClaudeAccountsNoticeBody(int count) {
-    return 'یہ رنر اس ہوسٹ کے $count Claude Code اکاؤنٹس میں سے ایک کے طور پر سائن اِن کرتا ہے۔ کون سا، یا ان کے درمیان روٹیٹ، اکاؤنٹس ٹیب میں منتخب کریں۔';
-  }
-
-  @override
-  String get agentAccountsDescription =>
-      'اس ایجنٹ کے رنز کون سے اکاؤنٹس استعمال کرتے ہیں۔ ہر بلاک ورک اسپیس کا انتخاب وراثت میں شروع ہوتا ہے۔';
-
-  @override
-  String get agentAccountsNothingToRotate =>
-      'روٹیٹ کرنے کو کچھ نہیں — پہلے دوسرا اکاؤنٹ یا کلید منسلک کریں۔';
 
   @override
   String failedToPostReply(String error) {
@@ -14348,55 +14564,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'ریپوزٹری شامل کرنا اسے اس اسپیس میں چیک آؤٹ کرتا ہے؛ ہٹانا اس کا فولڈر حذف کرتا ہے۔';
 
   @override
-  String get agentSectionIdentity => 'شناخت';
-
-  @override
-  String get agentSectionRuntime => 'رن ٹائم';
-
-  @override
-  String get agentSectionGuardrails => 'گارڈریلز';
-
-  @override
-  String orgChartReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count رپورٹس',
-      one: '1 رپورٹ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get teamsFilterHint => 'ٹیمز فلٹر کریں…';
-
-  @override
-  String get teamsSummaryWithLeader => 'لیڈر کے ساتھ';
-
-  @override
-  String teamCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ٹیمز',
-      one: '1 ٹیم',
-      zero: 'کوئی ٹیم نہیں',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String agentDeleteLongDescription(String name) {
-    return '⁨$name⁩ حذف کرنے سے اس کا پروفائل، مہارت لنکس اور رن ہسٹری ہٹ جاتی ہے۔ یہ واپس نہیں ہو سکتا۔';
-  }
-
-  @override
-  String get resetToDefault => 'ڈیفالٹ پر ری سیٹ';
-
-  @override
-  String get newAgent => 'نیا ایجنٹ';
-
-  @override
   String get newSkill => 'نئی مہارت';
 
   @override
@@ -14596,15 +14763,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get exportFailed => 'برآمد نہیں لکھا جا سکا';
-
-  @override
-  String get contextCommandNoAgent =>
-      'اس گفتگو میں کوئی ایجنٹ نہیں، اس لیے کھولنے کے لیے سیاق ونڈو نہیں';
-
-  @override
-  String contextCommandNoSuchAgent(String name, String names) {
-    return 'اس گفتگو میں \"⁨$name⁩\" نام کا کوئی ایجنٹ نہیں۔ آزمائیں: ⁨$names⁩';
-  }
 
   @override
   String get dumpCopied => 'ٹرانسکرپٹ کلپ بورڈ پر کاپی ہو گیا';
@@ -15108,39 +15266,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get accountPoolClear => 'فہرست صاف کریں';
 
   @override
-  String get selectModel => 'ماڈل منتخب کریں';
-
-  @override
-  String get allModels => 'تمام ماڈلز';
-
-  @override
   String get noModelsMatchSearch => 'آپ کی تلاش سے کوئی ماڈل مماثل نہیں';
-
-  @override
-  String useCustomModelId(String id) {
-    return '“$id” استعمال کریں';
-  }
-
-  @override
-  String get modelFree => 'مفت';
-
-  @override
-  String modelOutputTokens(String tokens) {
-    return '$tokens آؤٹ پٹ';
-  }
-
-  @override
-  String modelPricePerMTokens(String input, String output) {
-    return 'فی 1M ٹوکن $input ان پٹ / $output آؤٹ پٹ';
-  }
-
-  @override
-  String modelEffortLevels(String levels) {
-    return 'ریزننگ کا زور: $levels';
-  }
-
-  @override
-  String get modelSupportsReasoning => 'ریزننگ کے زور کی معاونت کرتا ہے';
 
   @override
   String profileTeamMembers(int count) {
@@ -16064,7 +16190,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      'رن رک گیا کیونکہ اس کا اکاؤنٹ اب تصدیق نہیں ہوتا۔ دوبارہ سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔';
+      'رن رک گیا کیونکہ کوئی Claude Code اکاؤنٹ سائن ان نہیں ہے، یا اس کا سائن ان اب کام نہیں کرتا۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں سائن ان کریں، پھر یہ باری دوبارہ آزمائیں۔';
 
   @override
   String get transcriptSignInExpiredTitle =>
@@ -16072,7 +16198,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get transcriptSignInExpiredBody =>
-      'رن رک گیا کیونکہ فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ اسے ترتیبات ← فراہم کنندگان میں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔';
+      'رن رک گیا کیونکہ اس کے فراہم کنندہ کی اسناد اب کام نہیں کرتیں۔ ترتیبات → سرور → ماڈل فراہم کنندگان میں انہیں دوبارہ جوڑیں، پھر یہ باری دوبارہ آزمائیں۔';
 
   @override
   String get helpMenuLabel => 'مدد';
@@ -17527,6 +17653,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get onboardingStepSignIn => 'سائن اِن';
 
   @override
+  String get onboardingStepTickets => 'ٹکٹس';
+
+  @override
+  String get onboardingTicketsTitle => 'آپ کے ٹکٹس کہاں رہتے ہیں؟';
+
+  @override
+  String get onboardingTicketsSubtitle =>
+      'ٹکٹس Control Center میں رکھیں، یا وہ ٹکٹس کام کریں جو آپ کی ٹیم کے پاس پہلے سے Linear میں ہیں۔ Linear کے ساتھ، سائن ان کریں تاکہ وہاں آپ کے کیے گئے کام آپ کے نام سے ہوں۔ آپ یہ بعد میں سیٹنگز → ورک اسپیس → انٹیگریشنز میں تبدیل کر سکتے ہیں۔';
+
+  @override
   String get onboardingConnectTitle => 'منتخب کریں کہ لوگ کیسے سائن اِن کریں';
 
   @override
@@ -18397,6 +18533,18 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get onboardingYouSubtitle =>
       'آپ کا یوزر نیم وہ ہے جس سے لوگ آپ کا ذکر کرتے ہیں اور آپ کے کام پر لیبل لگتا ہے۔ آپ اسے اور اپنا ڈسپلے نام بعد میں ترتیبات ← آپ ← پروفائل میں بدل سکتے ہیں۔';
+
+  @override
+  String get onboardingWorkspaceSubtitle =>
+      'اپنے پہلے ورک اسپیس کا نام رکھیں: کوئی پروجیکٹ، ٹیم یا اقدام۔ ابھی لوگو شامل کر سکتے ہیں اور ریپوزٹریز بعد میں ترتیبات → ورک اسپیس → ریپوزٹریز میں جوڑ سکتے ہیں۔';
+
+  @override
+  String get onboardingSandboxSubtitle =>
+      'ایجنٹ سینڈ باکس کے اندر چلتے ہیں، اس لیے وہ آپ کی مشین کے باقی حصے کو نہیں چھو سکتے۔ آپ اسے ابھی چھوڑ سکتے ہیں اور بعد میں ترتیبات → سرور → سینڈ باکس میں آن کر سکتے ہیں۔';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'ایک اسپیچ ماڈل چنیں اور اسے انسٹال کریں تاکہ پیغامات کمپوزر میں ڈکٹیٹ ہو سکیں۔ Parakeet TDT v3، تجویز کردہ ماڈل، تیز اور کثیر لسانی ہے، اور یہ آپ کے سرور پر چلتا ہے۔ آپ اسے ابھی چھوڑ سکتے ہیں اور بعد میں ترتیبات → سرور → آواز اور میٹنگ ماڈلز میں آن کر سکتے ہیں۔';
 
   @override
   String signInErrorAccountAlreadyBound(String provider) {
@@ -19357,6 +19505,25 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mcpServerHeadersLabel => 'ہیڈرز';
 
   @override
+  String get mcpServerOauthClientTitle => 'OAuth client';
+
+  @override
+  String get mcpServerOauthClientDescription =>
+      'صرف ایسے سرور کے لیے جو پہلے سے رجسٹرڈ کلائنٹ کے علاوہ کسی کلائنٹ کو سائن ان نہیں کرنے دیتا۔ اسے خالی چھوڑیں تو Control Center خود کو رجسٹر کر لیتا ہے۔';
+
+  @override
+  String get mcpServerOauthClientSecretStored =>
+      'ایک سیکرٹ محفوظ ہے۔ اسے بدلنے کے لیے نیا درج کریں۔';
+
+  @override
+  String get mcpServerOauthClientInvalid =>
+      'بغیر خالی جگہ کے client id درج کریں۔ client secret کے لیے client id درکار ہے۔';
+
+  @override
+  String get mcpServerRegistrationRefused =>
+      'یہ سرور صرف ایسے کلائنٹس کو سائن ان کرتا ہے جو اس میں پہلے سے رجسٹر ہوں۔ سرور میں ترمیم کریں اور OAuth client id درج کریں۔';
+
+  @override
   String get mcpServerSecretsDescription =>
       'ویلیوز سیکرٹ کے طور پر محفوظ ہوتی ہیں اور دوبارہ کبھی نہیں دکھائی جاتیں۔';
 
@@ -19721,6 +19888,164 @@ class AppLocalizationsUr extends AppLocalizations {
   String get codeModeRefusedUnknownSetting => 'سرور نے یہ ترتیب نہیں پہچانی۔';
 
   @override
+  String get runsPageTitle => 'رنز';
+
+  @override
+  String get runsPageSubtitle =>
+      'اس ورک اسپیس کا ہر ایجنٹ رن، نئے سے پرانے کی ترتیب میں: کس پر چلا، کیسے ختم ہوا اور اس کے لاگز۔';
+
+  @override
+  String get runsFilterSpace => 'اسپیس';
+
+  @override
+  String get runsFilterConversation => 'گفتگو';
+
+  @override
+  String get runsFilterRole => 'کردار';
+
+  @override
+  String runsFilterChildrenOf(String title) {
+    return '$title کی ذیلی گفتگوئیں';
+  }
+
+  @override
+  String get runsFilterModel => 'ماڈل';
+
+  @override
+  String get runsFilterStatus => 'اسٹیٹس';
+
+  @override
+  String get runsFilterEndReason => 'کیسے ختم ہوا';
+
+  @override
+  String get runsFilterAll => 'سب';
+
+  @override
+  String get runsFilterClear => 'فلٹرز صاف کریں';
+
+  @override
+  String get runsEmpty => 'کوئی رن مطابق نہیں';
+
+  @override
+  String get runsEmptyDescription =>
+      'جیسے ہی کوئی ایجنٹ کام شروع کرتا ہے، رنز یہاں ظاہر ہوتے ہیں۔';
+
+  @override
+  String get runsLoadOlder => 'پرانے رنز لوڈ کریں';
+
+  @override
+  String get runsAllLoaded => 'کوئی پرانا رن نہیں';
+
+  @override
+  String runsLoadOlderFailed(String reason) {
+    return 'پرانے رنز لوڈ نہیں ہو سکے: $reason';
+  }
+
+  @override
+  String runsRowLabel(String conversation, String status, String started) {
+    return '$conversation میں رن، $status، شروع: $started';
+  }
+
+  @override
+  String get runsDurationRunning => 'جاری ہے';
+
+  @override
+  String get runEndCompleted => 'مکمل';
+
+  @override
+  String get runEndError => 'ناکام';
+
+  @override
+  String get runEndStoppedByUser => 'ایک شخص نے روکا';
+
+  @override
+  String get runEndBudget => 'بجٹ کی حد پوری ہو گئی';
+
+  @override
+  String get runEndSilence => 'خاموش ہو گیا';
+
+  @override
+  String get runEndUsageLimit => 'استعمال کی حد';
+
+  @override
+  String get runEndServerStopped => 'سرور رک گیا';
+
+  @override
+  String get runEndArchived => 'رک گیا: اس کی گفتگو آرکائیو کر دی گئی تھی';
+
+  @override
+  String get runDetailBack => 'تمام رنز';
+
+  @override
+  String get runDetailNotFound => 'یہ رن دستیاب نہیں ہے';
+
+  @override
+  String get runDetailStarted => 'شروع ہوا';
+
+  @override
+  String get runDetailEnded => 'ختم';
+
+  @override
+  String get runDetailDuration => 'مدت';
+
+  @override
+  String get runDetailModel => 'ماڈل';
+
+  @override
+  String get runDetailEndReason => 'کیسے ختم ہوا';
+
+  @override
+  String get runDetailConversation => 'گفتگو';
+
+  @override
+  String get runDetailOpenConversation => 'گفتگو کھولیں';
+
+  @override
+  String get runDetailError => 'خرابی';
+
+  @override
+  String get runDetailSummary => 'خلاصہ';
+
+  @override
+  String get runDetailParent => 'اسے شروع کیا';
+
+  @override
+  String get runDetailChildren => 'اس کے شروع کردہ رنز';
+
+  @override
+  String get runDetailTranscript => 'ٹرانسکرپٹ';
+
+  @override
+  String get runDetailRawLog => 'خام لاگ';
+
+  @override
+  String get runDetailLogPath => 'لاگ فائل';
+
+  @override
+  String get runDetailCopyLogPath => 'لاگ کا راستہ کاپی کریں';
+
+  @override
+  String get runDetailNoLog => 'اس رن نے کوئی لاگ نہیں لکھا';
+
+  @override
+  String get runDetailLogTrimmed => 'پرانی سطریں سرور نے کاٹ دیں';
+
+  @override
+  String get runDetailLogFailed => 'لاگ پڑھا نہیں جا سکا';
+
+  @override
+  String get runDetailRecord => 'رن';
+
+  @override
+  String get agentsPanelViewLogs => 'لاگز دیکھیں';
+
+  @override
+  String get observabilityRunsButton => 'رنز';
+
+  @override
+  String get paletteRuns => 'ایجنٹ رنز';
+
+  @override
   String get codeExecutionsTitle => 'کوڈ ایگزیکیوشنز';
 
   @override
@@ -19758,9 +20083,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get codeExecutionsScopeConversation => 'ایک گفتگو کے اسکرپٹس';
 
   @override
-  String get codeExecutionsScopeAgent => 'ایک ایجنٹ کے اسکرپٹس';
-
-  @override
   String get codeExecutionsShowAll => 'سب دکھائیں';
 
   @override
@@ -19793,9 +20115,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get codeExecutionFactCalls => 'ٹول کالز';
 
   @override
-  String get codeExecutionFactAgent => 'ایجنٹ';
-
-  @override
   String get codeExecutionFactSurface => 'کے ذریعے چلا';
 
   @override
@@ -19815,9 +20134,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get codeExecutionRunScripts => 'اس رن کے اسکرپٹس';
-
-  @override
-  String get codeExecutionAgentScripts => 'اس ایجنٹ کے اسکرپٹس';
 
   @override
   String get codeExecutionScript => 'اسکرپٹ';
@@ -20006,24 +20322,36 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeOriginWatch => 'نگرانی';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '$agent کا جواب';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا جواب',
+      'other': '$agent کا جواب',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginReply => 'جواب';
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '$agent کا پیغام';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا پیغام',
+      'other': '$agent کا پیغام',
+    });
+    return '$_temp0';
   }
 
   @override
   String get wakeOriginMessage => 'پیغام';
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent کا مکمل کیا ہوا کام';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': 'والد گفتگو کا مکمل کیا ہوا کام',
+      'other': '$agent کا مکمل کیا ہوا کام',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20051,13 +20379,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeKindAttempts => 'ڈیلیوری تین بار ناکام ہوئی۔';
 
   @override
-  String get wakeKindAgentDeleted => 'ایجنٹ اب موجود نہیں۔';
+  String get wakeKindAgentDeleted => 'گفتگو اب موجود نہیں۔';
 
   @override
-  String get wakeKindAgentNotDispatchable => 'ایجنٹ ریٹائر ہو چکا ہے۔';
+  String get wakeKindAgentNotDispatchable => 'ذیلی گفتگو بند ہو چکی ہے۔';
 
   @override
-  String get wakeKindAgentPaused => 'ایجنٹ توقف پر ہے۔';
+  String get wakeKindConversationArchived => 'گفتگو آرکائیو ہو چکی ہے۔';
 
   @override
   String get wakeKindPersonRemoved =>
@@ -20111,7 +20439,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeKindGuardFailed => 'ڈیلیوری سے پہلے ایک جانچ ناکام ہوئی۔';
 
   @override
-  String get wakeKindLimit => 'فراہم کنندہ کی استعمال کی حد پر انتظار۔';
+  String get wakeKindLimit =>
+      'فراہم کنندہ کی استعمال کی حد کے ری سیٹ ہونے کا انتظار۔';
 
   @override
   String get wakeKindLimitRunLive => 'استعمال کی حد پر رن ختم ہونے کا انتظار۔';
@@ -20270,45 +20599,80 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get workAgentUnknown => 'ایک ایجنٹ';
+  String workFeedWoke(int count, String who, String agent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
 
-  @override
-  String workFeedWoke(int count, String agent) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '$countString انتظار کرنے والی چیزوں کے لیے چیکر کو جگایا',
+      'unnamed':
+          '$countString انتظار کرنے والی چیزوں کے لیے اس گفتگو کے ایجنٹ کو جگایا',
+      'other': '$countString انتظار کرنے والی چیزوں کے لیے $agent کو جگایا',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': 'چیکر کو جگایا',
+      'unnamed': 'اس گفتگو کے ایجنٹ کو جگایا',
+      'other': '$agent کو جگایا',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$agent کو $count انتظار کرنے والی چیزوں کے لیے جگایا گیا',
-      one: '$agent کو جگایا گیا',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workFeedWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'چیکر کے لیے ایک بیداری نہیں بھیجی گئی۔',
+      'unnamed': 'اس گفتگو کے ایجنٹ کے لیے ایک بیداری نہیں بھیجی گئی۔',
+      'other': '$agent کے لیے ایک بیداری نہیں بھیجی گئی۔',
+    });
     return '$_temp0';
   }
 
   @override
-  String workFeedWakeSkipped(String agent) {
-    return '$agent کے لیے ایک بیداری نہیں بھیجی گئی۔';
+  String workFeedWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': 'سرور بند ہونے کے دوران چیکر کے لیے ایک بیداری چھوٹ گئی۔',
+      'unnamed':
+          'سرور بند ہونے کے دوران اس گفتگو کے ایجنٹ کے لیے ایک بیداری چھوٹ گئی۔',
+      'other': 'سرور بند ہونے کے دوران $agent کے لیے ایک بیداری چھوٹ گئی۔',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedWakeMissed(String agent) {
-    return 'سرور بند ہونے کے دوران $agent کے لیے ایک بیداری چھوٹ گئی۔';
+  String workFeedScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ کے لیے شیڈول مقرر کیا گیا۔',
+      'other': '$agent کے لیے شیڈول مقرر کیا گیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workFeedScheduleCreated(String agent) {
-    return '$agent کے لیے شیڈول مقرر کیا گیا۔';
-  }
-
-  @override
-  String workFeedScheduleEnded(String agent) {
-    return '$agent کا شیڈول ختم ہو گیا۔';
+  String workFeedScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ کا شیڈول ختم ہو گیا۔',
+      'other': '$agent کا شیڈول ختم ہو گیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
   String get workFeedOpenSchedule => 'شیڈول کھولیں';
 
   @override
-  String workFeedNoteFromAgent(String agent) {
-    return '$agent نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:';
+  String workFeedNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'اس گفتگو کے ایجنٹ نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:',
+      'other': '$agent نے اپنے لیے یہ نوٹ اپنے الفاظ میں چھوڑا:',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20341,8 +20705,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get workFeedLimitParkCancel => 'منسوخ کریں';
 
   @override
-  String workFeedStillInFlight(String agent) {
-    return 'کمپیکٹ ہونے کے بعد $agent کو دی گئی حالت';
+  String workFeedStillInFlight(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': 'کمپیکٹ ہونے کے بعد اس گفتگو کے ایجنٹ کو دی گئی حالت',
+      'other': 'کمپیکٹ ہونے کے بعد $agent کو دی گئی حالت',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -20458,17 +20826,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalRefusalContractInvalid => 'ہدف کا معاہدہ پڑھا نہیں جا سکتا۔';
-
-  @override
-  String get goalRefusalCheckerUnknown => 'اس نام کا کوئی ایجنٹ نہیں ہے۔';
-
-  @override
-  String get goalRefusalCheckerAmbiguous =>
-      'اس نام کے ایک سے زیادہ ایجنٹ ہیں۔ اس کا id استعمال کریں۔';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent =>
-      'چیکر کام کرنے والے ایجنٹ کے علاوہ کوئی اور ایجنٹ ہونا چاہیے۔';
 
   @override
   String get goalRefusalCommandInvalid => 'یہ /goal کمانڈ پڑھی نہیں جا سکتی۔';
@@ -20654,60 +21011,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goalHoldDetailInput => 'گفتگو میں جواب کا انتظار۔';
 
   @override
-  String get peerAsksSection => 'سوالات';
-
-  @override
-  String peerAskTo(String agent) {
-    return '$agent کو';
-  }
-
-  @override
-  String get peerAskKindAsk => 'سوال';
-
-  @override
-  String get peerAskKindConsult => 'مشورہ';
-
-  @override
-  String get peerAskKindReview => 'ریویو';
-
-  @override
-  String get peerAskStatusPending => 'انتظار میں';
-
-  @override
-  String get peerAskStatusAnswered => 'جواب دیا گیا';
-
-  @override
-  String get peerAskStatusFailed => 'ناکام';
-
-  @override
-  String get peerAskStatusExpired => 'ختم';
-
-  @override
-  String get peerAskStatusCancelled => 'منسوخ';
-
-  @override
-  String peerAskAsked(String time) {
-    return '$time پر پوچھا';
-  }
-
-  @override
-  String peerAskExpires(String time) {
-    return '$time پر ختم';
-  }
-
-  @override
-  String get peerAskPromised => 'جواب کا وعدہ کیا';
-
-  @override
-  String get peerAskBackground => 'پس منظر میں';
-
-  @override
-  String get peerAskCancel => 'سوال منسوخ کریں';
-
-  @override
-  String get peerAskAlreadySettled => 'یہ سوال پہلے ہی طے ہو چکا ہے۔';
-
-  @override
   String get slashHintGoal =>
       'ہدف مکمل ہونے تک اس پر کام کریں۔ فلیگز: --check, --checker, --fresh, --unattended';
 
@@ -20821,16 +21124,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get improvementKindPolicy => 'پالیسی';
 
   @override
-  String get improvementKindAgentNote => 'ایجنٹ نوٹ';
-
-  @override
   String get improvementKindSkillEdit => 'مہارت میں تبدیلی';
 
   @override
   String get improvementKindSkillNew => 'نئی مہارت';
-
-  @override
-  String get improvementScopeAgent => 'یہ ایجنٹ';
 
   @override
   String get improvementScopeRepository => 'یہ ریپوزٹری';
@@ -21037,9 +21334,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalContractEditTitle => 'طے کریں کہ مکمل ہونے کا مطلب کیا ہے';
-
-  @override
-  String get goalCheckerTitle => 'یہ ہدف کون جانچے گا';
 
   @override
   String get goalCheckerLabel => 'چیکر';
@@ -21287,6 +21581,11 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String scheduleHeldSince(String time) {
+    return '$time سے روکا ہوا: گفتگو روکی گئی تھی۔ وہاں ایک پیغام، یا اس کی روکی گئی بیداریوں کو دوبارہ شروع کرنا، اسے چلنے دیتا ہے۔';
+  }
+
+  @override
   String scheduleNextFires(String times) {
     return 'اگلا: $times';
   }
@@ -21384,12 +21683,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get scheduleConversationHint => 'ایک گفتگو منتخب کریں';
-
-  @override
-  String get scheduleAgentLabel => 'ایجنٹ';
-
-  @override
-  String get scheduleAgentHint => 'منتخب کریں کون جاگے';
 
   @override
   String get scheduleNoteLabel => 'ہر رن کس بات سے شروع ہو';
@@ -21512,9 +21805,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get scheduleSectionFacts => 'تفصیلات';
 
   @override
-  String get scheduleFactAgent => 'جگاتا ہے';
-
-  @override
   String get scheduleFactConversation => 'میں';
 
   @override
@@ -21531,6 +21821,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get scheduleFactNext => 'اگلا رن';
+
+  @override
+  String get scheduleFactHeld => 'روکا ہوا';
 
   @override
   String get scheduleFactLast => 'آخری بار چلا';
@@ -21696,8 +21989,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get improvementsBackToList => 'تمام بہتریاں';
 
   @override
-  String improvementMeta(String kind, String scope, String agent) {
-    return '$kind · $scope · $agent نے تجویز کیا';
+  String improvementMetaKindScope(String kind, String scope) {
+    return '$kind · $scope';
   }
 
   @override
@@ -21825,18 +22118,11 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get dispatchLimitPerConversation => 'گفتگو میں فی ایجنٹ';
+  String get dispatchLimitPerConversation => 'فی گفتگو';
 
   @override
   String get dispatchLimitPerConversationHelp =>
-      'ایک گفتگو میں ایک ایجنٹ جتنے فعال یا توقف والے شیڈول رکھ سکتا ہے۔';
-
-  @override
-  String get dispatchLimitPerAgent => 'فی ایجنٹ';
-
-  @override
-  String get dispatchLimitPerAgentHelp =>
-      'پورے ورک اسپیس میں ایک ایجنٹ جتنے فعال یا توقف والے شیڈول رکھ سکتا ہے۔';
+      'فعال یا توقف والے شیڈول جتنے ایک گفتگو رکھ سکتی ہے۔';
 
   @override
   String get dispatchLimitPerWorkspace => 'ورک اسپیس میں';
@@ -21891,9 +22177,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'ہدف';
-
-  @override
-  String get goalNodeNeedsAgent => 'وہ ایجنٹ چنیں جو ہدف پر کام کرے۔';
 
   @override
   String get goalNodeNeedsObjective => 'مقصد لکھیں۔';
@@ -21953,7 +22236,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get pipelineRunHeldBudget =>
-      'یہ رن روکا ہوا ہے: اس کی آرکیسٹریشن اپنی لاگت کی حد تک پہنچ گئی۔';
+      'یہ رن روکا ہوا ہے: یہ اپنی لاگت کی حد تک پہنچ گیا۔';
 
   @override
   String pipelineRunHeldOther(String reason) {
@@ -21969,7 +22252,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineRunRaiseCap => 'حد بڑھائیں';
 
   @override
-  String get pipelineRunRaiseCapTitle => 'آرکیسٹریشن کی حد بڑھائیں';
+  String get pipelineRunRaiseCapTitle => 'رن کی لاگت کی حد بڑھائیں';
 
   @override
   String get pipelineRunCapRaised => 'حد بڑھا دی گئی۔ رن جلد ہی جاری ہوگا۔';
@@ -22026,24 +22309,8 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس گفتگو کا ایک ریویو پہلے ہی چلنے کے انتظار میں ہے۔';
 
   @override
-  String get improvementRefusalAgentNotFound =>
-      'یہ ایجنٹ اس ورک اسپیس کا ایجنٹ نہیں ہے۔';
-
-  @override
   String get workRefusalWakeQueueFull =>
       'یہاں پہلے ہی بہت زیادہ بیداریاں انتظار میں ہیں۔ کچھ چل جانے کے بعد دوبارہ کوشش کریں۔';
-
-  @override
-  String get orchestrationRefusalNotYours =>
-      'صرف وہ شخص بدل سکتا ہے جس کے لیے یہ رن کام کرتا ہے۔';
-
-  @override
-  String get orchestrationRefusalCapInvalid =>
-      'نئی حد موجودہ حد اور خرچ شدہ رقم سے زیادہ ہونی چاہیے، اور زیادہ سے زیادہ \$1,000۔';
-
-  @override
-  String get orchestrationRefusalCapChanged =>
-      'کسی نے پہلے حد بڑھا دی ہے۔ نئی حد دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
   String workFeedCapRaised(String person, String oldCap, String newCap) {
@@ -22062,28 +22329,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get workFeedOpenImprovement => 'بہتری کھولیں';
 
   @override
-  String get peerAskFailNoOutput => 'یہ بغیر جواب کے ختم ہو گیا۔';
-
-  @override
-  String get peerAskFailRunFailed => 'اس کا رن ناکام ہو گیا۔';
-
-  @override
-  String get peerAskFailStoppedByPerson => 'ایک شخص نے اس کا رن روک دیا۔';
-
-  @override
-  String get peerAskFailBudget => 'اس کا رن اپنے بجٹ تک پہنچ گیا۔';
-
-  @override
-  String get peerAskFailSilence => 'اس کا رن خاموش ہو گیا اور روک دیا گیا۔';
-
-  @override
-  String get peerAskFailUsageLimit =>
-      'اس کا رن فراہم کنندہ کی استعمال کی حد پر رک گیا۔';
-
-  @override
-  String get peerAskFailNotDelivered => 'سوال کبھی پہنچایا نہیں گیا۔';
-
-  @override
   String heldSteeringLimitHeader(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -22099,7 +22344,8 @@ class AppLocalizationsUr extends AppLocalizations {
       'یہ اس وقت بھیجے جاتے ہیں جب وہ شخص جس کے لیے رن کام کرتا ہے اسے جاری رکھے۔ اگر ری سیٹ کے 7 دن کے اندر جاری نہ کیا جائے تو یہ اس شخص کے لیے روکے رہتے ہیں۔';
 
   @override
-  String get wakeKindRuleFolded => 'ایک بعد کے واقعے نے اس کی جگہ لے لی۔';
+  String get wakeKindRuleFolded =>
+      'اسی نگرانی کا ایک بعد کا واقعہ اس کی جگہ لے چکا ہے۔';
 
   @override
   String goalCardWaitingNext(String time) {
@@ -22269,8 +22515,12 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String workFeedSchedulePaused(String person, String agent) {
-    return '$person نے $agent کا شیڈول موقوف کیا۔';
+  String workFeedSchedulePaused(String person, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$person نے اس گفتگو کے ایجنٹ کا شیڈول موقوف کیا۔',
+      'other': '$person نے $agent کا شیڈول موقوف کیا۔',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -22279,10 +22529,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalCardObjective => 'مقصد';
-
-  @override
-  String get planNeedsWrite =>
-      'اس پلان کی منظوری یا تبدیلی کے لیے اس اسپیس کی ہر ریپوزٹری پر لکھنے کی رسائی درکار ہے۔ ورک اسپیس ایڈمن یہ رسائی دے سکتا ہے۔';
 
   @override
   String scheduleSpentWithChain(String spent, String cap) {
@@ -22316,11 +22562,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get prTableSelectAll => 'تمام pull requests منتخب کریں';
-
-  @override
-  String planVersionRewind(int version) {
-    return 'ورژن $version پر واپس جائیں';
-  }
 
   @override
   String get generalSectionWakes => 'بیداریاں';
@@ -22941,9 +23182,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentShareAgentsGroup => 'Agents';
 
   @override
-  String get documentShareTeamsGroup => 'Teams';
-
-  @override
   String documentShareInheritedFrom(String parentTitle) {
     return 'Inherited from $parentTitle';
   }
@@ -23245,11 +23483,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get accountPoolNeedsSecondAccount =>
       'گردش ترتیب دینے کے لیے دوسرا اکاؤنٹ شامل کریں۔';
-
-  @override
-  String settingsCountOfTotalOn(int count, int total) {
-    return '$total میں سے $count آن';
-  }
 
   @override
   String get settingsSandboxBackendNeedsSandboxing =>

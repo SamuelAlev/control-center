@@ -39,8 +39,7 @@ enum PresenceAvailability {
       value == 'idle' ? PresenceAvailability.idle : PresenceAvailability.online;
 }
 
-/// A soft-claim on a shared mutable entity ("agent is editing this ticket",
-/// "Sam is editing the worktree") — conflict *visibility*, not a lock
+/// A soft-claim on a shared mutable entity ("Sam is editing the worktree") — conflict *visibility*, not a lock
 /// (PRD 16 §14). Ephemeral: claims ride presence and die with it.
 class SoftClaim {
   /// Creates a [SoftClaim].
@@ -82,10 +81,10 @@ class SoftClaim {
 /// One participant's ephemeral presence (PRD 16 §1). Never persisted (the
 /// awareness rule): it lives in the server's in-memory hub, expires ~30s after
 /// the last update and is broadcast to workspace members only, each seeing
-/// the loci their own repo grants reach. The server publishes humans; agent
-/// state comes from the run log, not this lane.
+/// the loci their own repo grants reach. Presence is people only; what an
+/// agent is doing comes from its run, not this lane.
 class ParticipantPresence {
-  /// Creates a [ParticipantPresence].
+  /// Creates a [ParticipantPresence]; [principal] must be a person.
   ParticipantPresence({
     required this.principal,
     required this.displayName,
@@ -95,13 +94,22 @@ class ParticipantPresence {
     this.spotlightSpaceId,
     this.claims = const [],
     DateTime? updatedAt,
-  }) : updatedAt = updatedAt ?? DateTime.now();
+  }) : updatedAt = updatedAt ?? DateTime.now() {
+    if (principal.isAgent) {
+      throw ArgumentError.value(
+        principal.wire,
+        'principal',
+        'presence is people only',
+      );
+    }
+  }
 
-  /// Parses from wire; throws [FormatException] on a principal-less entry.
+  /// Parses from wire; throws [FormatException] on an entry that names no
+  /// person.
   factory ParticipantPresence.fromWire(Map<String, dynamic> wire) {
     final principal = Principal.tryParse(wire['p'] as String? ?? '');
-    if (principal == null) {
-      throw const FormatException('presence entry has no principal');
+    if (principal == null || principal.isAgent) {
+      throw const FormatException('presence entry names no person');
     }
     return ParticipantPresence(
       principal: principal,
@@ -122,7 +130,7 @@ class ParticipantPresence {
     );
   }
 
-  /// Who this is — humans and agents are co-equal principals here.
+  /// The person this is.
   final Principal principal;
 
   /// Display name for the roster (denormalized so the roster needs no join).
@@ -145,9 +153,6 @@ class ParticipantPresence {
 
   /// Server receipt time of the latest update (drives expiry).
   final DateTime updatedAt;
-
-  /// Whether this participant is an agent.
-  bool get isAgent => principal.isAgent;
 
   /// Serializes to wire.
   Map<String, dynamic> toWire() => {

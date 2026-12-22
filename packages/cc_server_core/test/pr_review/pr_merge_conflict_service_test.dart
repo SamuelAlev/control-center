@@ -1,20 +1,17 @@
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_server_core/src/pr_review/pr_merge_conflict_service.dart';
 import 'package:test/test.dart';
 
 class _Messaging implements MessagingPort {
   final sent = <({String content, String? conversationId, String? user})>[];
-  final dispatched = <({String agentId, String? conversationId})>[];
-  final added = <String>[];
+  final dispatched = <({String? conversationId, String? user})>[];
 
   @override
   Future<void> sendUserMessage(
@@ -34,48 +31,22 @@ class _Messaging implements MessagingPort {
   Future<String?> dispatchAgent({
     required String workspaceId,
     required String spaceId,
-    required String agentId,
     required String prompt,
+    String? conversationId,
     String? ticketId,
     String? pipelineRunId,
     String? pipelineStepId,
-    String? inReplyToAgentId,
     String? requestedByUserId,
-    WakeContext? wakeContext,
-    String? conversationId,
+    required WakeContext wakeContext,
+    RunSettings? runSettings,
+    String? instructions,
+    List<String>? skills,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
   }) async {
-    dispatched.add((agentId: agentId, conversationId: conversationId));
+    dispatched.add((conversationId: conversationId, user: requestedByUserId));
     return 'run-1';
   }
-
-  @override
-  Future<void> addAgentToSpace(
-    String workspaceId,
-    String spaceId,
-    String agentId, {
-    bool renameForGroup = true,
-  }) async => added.add(agentId);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _MessagingRepo implements MessagingRepository {
-  _MessagingRepo({this.messages = const []});
-
-  final List<Message> messages;
-
-  @override
-  Future<List<Message>> getSpaceMessages(String workspaceId, String spaceId) =>
-      Future.value(messages);
-
-  @override
-  Future<List<SpaceParticipant>> getParticipants(
-    String workspaceId,
-    String spaceId,
-  ) async => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -91,6 +62,9 @@ class _Conversations implements ConversationRepository {
     required String spaceId,
     required String title,
     required Mode mode,
+    required RunSettings? runSettings,
+    required String? instructions,
+    required List<String>? skills,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -111,23 +85,11 @@ class _Conversations implements ConversationRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Message _agentSaid(String agentId) => Message(
-  id: 'm1',
-  spaceId: 'space-1',
-  conversationId: 'main',
-  senderId: agentId,
-  senderType: SenderType.agent,
-  content: 'hi',
-  messageType: MessageType.text,
-  createdAt: DateTime.utc(2026),
-);
-
 void main() {
   late _Messaging messaging;
   late _Conversations conversations;
 
   PrMergeConflictService build({
-    List<Message> messages = const [],
     Future<List<String>> Function()? files,
     PrMergeRefs? refs = (title: 'T', baseRef: 'main', headRef: 'feat'),
   }) => PrMergeConflictService(
@@ -148,10 +110,8 @@ void main() {
           required prNumber,
           required title,
         }) async => 'space-1',
-    defaultAgent: (_) async => 'ceo',
     conversations: conversations,
     messaging: messaging,
-    messagingRepository: _MessagingRepo(messages: messages),
   );
 
   setUp(() {
@@ -185,20 +145,20 @@ void main() {
     );
   });
 
-  test('fix posts the request as the caller and dispatches into a new '
-      'conversation, to the agent that already spoke', () async {
-    final result = await build(messages: [_agentSaid('reviewer')])
-        .fixConflicts(
-          workspaceId: 'ws',
-          owner: 'o',
-          repo: 'r',
-          prNumber: 7,
-          userId: 'u1',
-        );
+  test('fix posts the request as the caller and starts the orchestrator of '
+      'a new conversation, for the caller', () async {
+    final result = await build().fixConflicts(
+      workspaceId: 'ws',
+      owner: 'o',
+      repo: 'r',
+      prNumber: 7,
+      userId: 'u1',
+    );
 
     expect(result['space_id'], 'space-1');
     expect(result['conversation_id'], 'conv-1');
-    expect(result['agent_id'], 'reviewer');
+    expect(result['run_id'], 'run-1');
+    expect(result, isNot(contains('agent_id')));
     expect(conversations.titles, ['Resolve merge conflicts']);
     // A pull request's space reviews read-only; resolving a conflict commits
     // and pushes, so its conversation is opened writable.
@@ -206,22 +166,7 @@ void main() {
     expect(messaging.sent.single.user, 'u1');
     expect(messaging.sent.single.conversationId, 'conv-1');
     expect(messaging.sent.single.content, contains('- `a.dart`'));
-    expect(messaging.dispatched.single, (
-      agentId: 'reviewer',
-      conversationId: 'conv-1',
-    ));
-    expect(messaging.added, isEmpty);
-  });
-
-  test('an empty space gets the default agent, added to the roster', () async {
-    await build().fixConflicts(
-      workspaceId: 'ws',
-      owner: 'o',
-      repo: 'r',
-      prNumber: 7,
-    );
-    expect(messaging.added, ['ceo']);
-    expect(messaging.dispatched.single.agentId, 'ceo');
+    expect(messaging.dispatched.single, (conversationId: 'conv-1', user: 'u1'));
   });
 
   test('a failed conflict probe still starts the fix', () async {

@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/entities/agent_working_memory.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
@@ -46,3 +47,15 @@ typedef MemoryRecordRef = ({
   MemoryRecordKind kind,
   String id,
 });
+
+/// Streams the working memory of one conversation: the notes its runs keep
+/// between turns, or null before any were written.
+final conversationWorkingMemoryProvider =
+    StreamProvider.family<
+      AgentWorkingMemory?,
+      ({String workspaceId, String conversationId})
+    >(
+      (ref, key) => ref
+          .watch(agentWorkingMemoryRepositoryProvider)
+          .watchByConversation(key.workspaceId, key.conversationId),
+    );

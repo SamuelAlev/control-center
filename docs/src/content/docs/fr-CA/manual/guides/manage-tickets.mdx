@@ -1,40 +1,39 @@
 ---
 title: Tickets et projets
-description: Créez et suivez des tickets, regroupez-les en projets, attribuez des responsables et déléguez le travail aux agents.
+description: Créer et suivre des tickets, les regrouper en projets, assigner des personnes et démarrer le travail sur un ticket avec l’IA.
 slug: fr-CA/manuel/guides/gerer-tickets
-sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
+sourceHash: 52a7fa4b703556411f7c03239a115e5e0c3ad6ab
 ---
 
 Les tickets suivent des unités de travail dans un espace de travail, par défaut avec le fournisseur **Local** (ou Linear ; voir [Linear et les outils de suivi externes](/fr-CA/manuel/guides/integration-linear/)). Les **Projets** regroupent localement des tickets autour d'un objectif commun.
 
 ## Créer un ticket
 
-- **Dans l'application :** ouvrez **Tickets** dans la barre latérale, cliquez sur **Nouveau ticket**, saisissez un **Titre** (obligatoire) et, au besoin, une **Description** en markdown, un **Statut** (`To do` ou `Backlog`), une **Priorité**, un **Assigné à** (personne, agent ou équipe) et un **Projet**, puis cliquez sur **Créer**. Activez **En créer d'autres** pour une saisie rapide.
+- **Dans l’application :** ouvrez **Tickets** dans la barre latérale, cliquez sur **Nouveau ticket**, saisissez un **Titre** (obligatoire) et, au besoin, une **Description** en markdown, un **Statut** (`To do` ou `Backlog`), une **Priorité**, un **Assigné à** (personne) et un **Projet**, puis cliquez sur **Créer**. Activez **En créer d'autres** pour une saisie rapide.
 - **Depuis un agent :** demandez dans un espace (par exemple *« Créer un ticket pour corriger le délai d'expiration de connexion sur les connexions lentes »*). L'agent appelle `create_ticket` et demande une approbation.
 
 ## Mettre à jour, étiqueter, lier et supprimer des tickets
 
-- **Statut :** modifiez-le depuis le panneau des propriétés, le menu contextuel ou la barre flottante de sélection multiple. Rouvrez à tout moment les tickets **Terminé** ou **Cancelled**. (Seuls les agents définissent **Failed** ; voir [Configuration des agents et cycle de vie des tickets](/fr-CA/manuel/reference/configuration-des-agents/#cycle-de-vie-des-tickets).)
+- **Statut :** modifiez-le depuis le panneau des propriétés, le menu contextuel ou la barre flottante de sélection multiple. Rouvrez à tout moment les tickets **Terminé** ou **Annulé**. (Seuls les agents définissent **Échoué** ; voir [Réglages d’exécution, sous-conversations et cycle de vie des tickets](/fr-CA/manuel/reference/configuration-des-agents/#cycle-de-vie-des-tickets).)
 - **Étiquettes :** sélectionnez une ou plusieurs lignes à l'aide des cases à cocher de la liste des tickets, ouvrez **Étiquettes** dans la barre flottante, puis choisissez une étiquette (ou **Effacer les étiquettes**). Les agents peuvent créer de nouvelles étiquettes.
 - **Relations :** sur la carte **Relations** d'un ticket (ou clic droit → **Lier à**), ajoutez **Sous-tâche de…**, **Parent de…**, **Bloqué par…**, **Bloque…**, **Lié à…** ou **Doublon de…**.
 - **Pull requests :** liez les pull requests ouvertes depuis la carte **Pull requests liées**.
-- **Collaborateurs :** ajoutez les agents concernés depuis **Ajouter un collaborateur** (cela enregistre seulement la participation ; cela n'accorde aucun accès).
+- **Collaborateurs :** ajoutez les personnes concernées depuis **Ajouter un collaborateur** (cela enregistre seulement la participation ; cela n’accorde aucun accès).
 - **Supprimer :** utilisez **Supprimer le ticket** dans le panneau des propriétés, le menu contextuel ou la barre flottante.
 
 :::note[Outils de suivi externes]
 La suppression d'un ticket synchronisé ne le retire que localement ; il peut réapparaître à la prochaine synchronisation, sauf s'il est supprimé dans l'outil de suivi externe.
 :::
 
-## Déléguer le travail à un agent ou à une équipe
+## Démarrer un ticket avec l’IA
 
-Attribuer un ticket à un agent précis n'enregistre que la responsabilité. Pour lancer le travail :
+Ouvrez le ticket et cliquez sur **Démarrer avec l’IA** dans son panneau de détails.
 
-1. Ouvrez ou créez un espace et mentionnez l'agent avec `@`.
-2. Référencez le ticket avec `#` (le compositeur complète automatiquement les tickets) et décrivez ce que vous voulez faire.
+Control Center ouvre une nouvelle conversation dans l’espace du ticket, sur le modèle par défaut de l’espace de travail, et son agent se met à travailler le ticket. Le bouton affiche alors **Ouvrir la conversation** ; suivez le travail, répondez aux questions et guidez-le là comme dans n’importe quelle conversation. Demandez-lui de répartir le travail, et il confiera des parties à des [sous-conversations](/fr-CA/manuel/guides/agents-en-parallele/).
 
-Attribuer un ticket à une **équipe** relance automatiquement le responsable de l'équipe, qui délègue les sous-tâches aux membres.
+Démarrer avec l’IA est refusé pour un ticket terminé, échoué ou annulé, qui n’appartient à aucun espace, ou qui a déjà été démarré (le bouton affiche alors **Ouvrir la conversation**). Sans modèle par défaut dans l’espace de travail, **Ouvrir les paramètres des modèles** vous mène à **Paramètres → Espace de travail → Modèles** (voir [Choisir un modèle et un effort](/fr-CA/manuel/guides/choisir-modele/)).
 
-Les agents peuvent aussi répartir le travail eux-mêmes avec `delegate_task`, en créant un ticket enfant assigné à un autre agent. Lorsque ce ticket enfant se termine, échoue ou est annulé, l'agent parent est relancé. Le serveur impose une profondeur maximale de **3**, bloque les cycles et plafonne l'autonomie et le budget.
+Un agent peut démarrer un ticket de la même façon avec `start_ticket_with_ai`, sous les garde-fous de l’espace. Pour lancer le travail sur les tickets automatiquement, utilisez un pipeline avec un déclencheur **Ticket assigné**.
 
 ## Organiser le travail avec des projets
 
@@ -46,17 +45,12 @@ Les projets sont des regroupements propres à Control Center (ils ne se synchron
 
 Chaque aperçu de projet affiche une barre de progression indiquant le nombre de tickets terminés sur le total, ainsi que les tickets regroupés par statut. Utilisez le menu `…` pour **Marquer comme terminé** / **Marquer comme actif**, **Archiver** / **Restaurer**, **Modifier le projet** ou **Supprimer le projet** (les tickets sont conservés sans projet). Les agents gèrent les tickets, pas les projets.
 
-:::note[Orchestrations]
-Approuver un plan dans [Plan Studio](/fr-CA/manuel/guides/plan-studio/) crée automatiquement un projet et y range son ticket parent.
-:::
-
 ## Guides connexes
 
 - [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
-- [Créer et configurer des agents](/fr-CA/manuel/guides/creer-agent/)
-- [Mode Plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/)
+- [Travailler avec les sous-conversations et les espaces parallèles](/fr-CA/manuel/guides/agents-en-parallele/)
 - [Linear et les outils de suivi externes](/fr-CA/manuel/guides/integration-linear/)
 
 ## Concepts connexes
 
-- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/)
+- [Tickets, pipelines et sous-conversations](/fr-CA/manuel/concepts/tickets/)

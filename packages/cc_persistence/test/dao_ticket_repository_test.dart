@@ -20,8 +20,7 @@ Ticket _ticket({
   DateTime? createdAt,
   DateTime? updatedAt,
   int version = 0,
-  String? assignedAgentId,
-  String? assignedTeamId,
+  String? assignedUserId,
   String? parentTicketId,
   String? spaceId,
   String? externalKey,
@@ -41,8 +40,7 @@ Ticket _ticket({
     createdAt: createdAt ?? now,
     updatedAt: updatedAt ?? now,
     version: version,
-    assignedAgentId: assignedAgentId,
-    assignedTeamId: assignedTeamId,
+    assignedUserId: assignedUserId,
     parentTicketId: parentTicketId,
     spaceId: spaceId,
     externalKey: externalKey,
@@ -57,13 +55,13 @@ Ticket _ticket({
 TicketCollaborator _collaborator({
   String id = 'c-1',
   String ticketId = 't-1',
-  String principalId = 'agent-1',
+  String userId = 'user-1',
   DateTime? joinedAt,
 }) {
   return TicketCollaborator(
     id: id,
     ticketId: ticketId,
-    principalId: principalId,
+    userId: userId,
     joinedAt: joinedAt ?? DateTime(2026, 6, 1),
   );
 }
@@ -152,26 +150,26 @@ void main() {
       await repo.insert(_ticket(id: 't-1'));
       await repo.addCollaborator(
         'ws-1',
-        _collaborator(ticketId: 't-1', principalId: 'alice'),
+        _collaborator(ticketId: 't-1', userId: 'alice'),
       );
       await repo.delete('t-1', workspaceId: 'ws-1');
       expect(await repo.getCollaborators('ws-1', 't-1'), isEmpty);
     });
   });
 
-  group('forAgent', () {
-    test('returns tickets assigned to the agent in the workspace', () async {
+  group('forAssignee', () {
+    test('returns tickets assigned to the person in the workspace', () async {
       await repo.insert(
-        _ticket(id: 't-1', workspaceId: 'ws-1', assignedAgentId: 'a1'),
+        _ticket(id: 't-1', workspaceId: 'ws-1', assignedUserId: 'u1'),
       );
       await repo.insert(
-        _ticket(id: 't-2', workspaceId: 'ws-1', assignedAgentId: 'a2'),
+        _ticket(id: 't-2', workspaceId: 'ws-1', assignedUserId: 'u2'),
       );
       await repo.insert(
-        _ticket(id: 't-3', workspaceId: 'ws-2', assignedAgentId: 'a1'),
+        _ticket(id: 't-3', workspaceId: 'ws-2', assignedUserId: 'u1'),
       );
 
-      final result = await repo.forAgent('ws-1', 'a1');
+      final result = await repo.forAssignee('ws-1', 'u1');
       expect(result.map((t) => t.id), ['t-1']);
     });
   });
@@ -181,19 +179,19 @@ void main() {
       await repo.insert(_ticket(id: 't-1'));
       await repo.addCollaborator(
         'ws-1',
-        _collaborator(id: 'c1', ticketId: 't-1', principalId: 'alice'),
+        _collaborator(id: 'c1', ticketId: 't-1', userId: 'alice'),
       );
       await repo.addCollaborator(
         'ws-1',
-        _collaborator(id: 'c2', ticketId: 't-1', principalId: 'bob'),
+        _collaborator(id: 'c2', ticketId: 't-1', userId: 'bob'),
       );
 
       var collabs = await repo.getCollaborators('ws-1', 't-1');
-      expect(collabs.map((c) => c.principalId), containsAll(['alice', 'bob']));
+      expect(collabs.map((c) => c.userId), containsAll(['alice', 'bob']));
 
       await repo.removeCollaborator('ws-1', 't-1', 'alice');
       collabs = await repo.getCollaborators('ws-1', 't-1');
-      expect(collabs.map((c) => c.principalId), ['bob']);
+      expect(collabs.map((c) => c.userId), ['bob']);
     });
   });
 
@@ -312,12 +310,12 @@ void main() {
       await repo.insert(_ticket(id: 't-1'));
       await repo.addCollaborator(
         'ws-1',
-        _collaborator(id: 'c1', ticketId: 't-1', principalId: 'alice'),
+        _collaborator(id: 'c1', ticketId: 't-1', userId: 'alice'),
       );
       final loaded = await repo.getById('ws-1', 't-1');
       expect(loaded, isNotNull);
       expect(loaded!.collaborators, hasLength(1));
-      expect(loaded.collaborators.single.principalId, 'alice');
+      expect(loaded.collaborators.single.userId, 'alice');
     });
   });
 
@@ -339,12 +337,12 @@ void main() {
     });
 
     test('watchByAssignee is workspace-scoped', () async {
-      await repo.insert(_ticket(id: 't-1', assignedAgentId: 'a-1'));
+      await repo.insert(_ticket(id: 't-1', assignedUserId: 'u-1'));
       await repo.insert(
-        _ticket(id: 't-2', workspaceId: 'ws-2', assignedAgentId: 'a-1'),
+        _ticket(id: 't-2', workspaceId: 'ws-2', assignedUserId: 'u-1'),
       );
 
-      final rows = await repo.watchByAssignee('ws-1', 'a-1').first;
+      final rows = await repo.watchByAssignee('ws-1', 'u-1').first;
       expect(rows.map((t) => t.id), ['t-1']);
     });
 
@@ -352,11 +350,11 @@ void main() {
       await repo.insert(_ticket(id: 't-1'));
       await repo.addCollaborator(
         'ws-1',
-        _collaborator(id: 'c1', ticketId: 't-1', principalId: 'alice'),
+        _collaborator(id: 'c1', ticketId: 't-1', userId: 'alice'),
       );
 
       final rows = await repo.watchCollaborators('ws-1', 't-1').first;
-      expect(rows.map((c) => c.principalId), ['alice']);
+      expect(rows.map((c) => c.userId), ['alice']);
     });
   });
 
@@ -530,65 +528,33 @@ void main() {
     Ticket delegated(
       String id, {
       String workspaceId = 'ws-1',
-      String agent = 'agent-1',
       String conversation = 'conv-1',
       TicketStatus status = TicketStatus.open,
-    }) => _ticket(id: id, workspaceId: workspaceId, status: status).copyWith(
-      delegatedByAgentId: agent,
-      delegatedFromConversationId: conversation,
-    );
+    }) => _ticket(
+      id: id,
+      workspaceId: workspaceId,
+      status: status,
+    ).copyWith(delegatedFromConversationId: conversation);
 
-    test('lists the agent\'s unfinished delegations from the conversation, '
-        'in its own workspace only', () async {
-      // `delegated_by_agent_id` references the workspace's agents.
-      for (final ws in ['ws-1', 'ws-2']) {
-        final db = dbs.of(ws);
-        for (final agent in ['agent-1', 'agent-2']) {
-          await db
-              .into(db.agentsTable)
-              .insert(
-                AgentsTableCompanion.insert(
-                  id: agent,
-                  name: agent,
-                  title: 'Engineer',
-                  agentMdPath: '/a/$agent.md',
-                  workspaceId: ws,
-                  skills: '',
-                ),
-              );
-        }
-      }
+    test('lists the unfinished delegations from the conversation, in its '
+        'own workspace only', () async {
       await repo.insert(delegated('open'));
       await repo.insert(delegated('blocked', status: TicketStatus.blocked));
       await repo.insert(delegated('done', status: TicketStatus.done));
       await repo.insert(delegated('cancelled', status: TicketStatus.cancelled));
-      await repo.insert(delegated('other-agent', agent: 'agent-2'));
       await repo.insert(delegated('other-conv', conversation: 'conv-2'));
       await repo.insert(_ticket(id: 'not-delegated'));
       await repo.insert(delegated('elsewhere', workspaceId: 'ws-2'));
 
+      expect(await repo.openDelegatedFrom('ws-1', conversationId: 'conv-1'), [
+        'blocked',
+        'open',
+      ]);
+      expect(await repo.openDelegatedFrom('ws-2', conversationId: 'conv-1'), [
+        'elsewhere',
+      ]);
       expect(
-        await repo.openDelegatedFrom(
-          'ws-1',
-          conversationId: 'conv-1',
-          agentId: 'agent-1',
-        ),
-        ['blocked', 'open'],
-      );
-      expect(
-        await repo.openDelegatedFrom(
-          'ws-2',
-          conversationId: 'conv-1',
-          agentId: 'agent-1',
-        ),
-        ['elsewhere'],
-      );
-      expect(
-        await repo.openDelegatedFrom(
-          'ws-1',
-          conversationId: 'conv-9',
-          agentId: 'agent-1',
-        ),
+        await repo.openDelegatedFrom('ws-1', conversationId: 'conv-9'),
         isEmpty,
       );
     });

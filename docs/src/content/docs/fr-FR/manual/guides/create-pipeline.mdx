@@ -1,11 +1,11 @@
 ---
 title: Pipelines et déclencheurs
-description: Créez des workflows DAG réutilisables, reliez des déclencheurs manuels, par événement, planifiés ou webhook, exécutez-les, puis surveillez les étapes en échec et récupérez-les.
+description: Créez des workflows DAG répétables, définissez les agents qu’exécutent leurs étapes, reliez des déclencheurs manuels, par événement, planifiés ou webhook, et surveillez ou récupérez les étapes en échec.
 slug: fr-FR/manuel/guides/creer-pipeline
-sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
+sourceHash: 97bf7e9764b88b70fdf7ae6f7fa81c0d3ccac445
 ---
 
-Un **pipeline** est un workflow réutilisable, sous forme de graphe, composé d’exécutions d’agents, de scripts shell, de routeurs et d’approbations. Gérez les définitions sous **Paramètres → Espace de travail → Pipelines**, et lancez-les ou surveillez-les sous **Pipelines** dans la barre latérale.
+Un **pipeline** est un workflow réutilisable, sous forme de graphe, composé d’exécutions d’agents, de scripts shell, de routeurs et d’approbations. Chaque étape qui exécute un agent indique quel agent elle utilise, via un nœud **Agent** ou sa propre définition. Gérez les définitions sous **Paramètres → Espace de travail → Pipelines**, et lancez-les ou surveillez-les sous **Pipelines** dans la barre latérale.
 
 Tous les types de nœuds et les charges utiles des déclencheurs figurent dans [Étapes de pipeline et événements de domaine](/fr-FR/manuel/reference/etapes-de-pipeline/).
 
@@ -13,19 +13,34 @@ Tous les types de nœuds et les charges utiles des déclencheurs figurent dans [
 
 1. Ouvrez **Paramètres → Espace de travail → Pipelines**, cliquez sur **Nouveau pipeline** et renommez-le. (Les pipelines intégrés sont en lecture seule : cliquez sur **Dupliquer** pour en personnaliser un.)
 2. Faites glisser des nœuds depuis la **Bibliothèque de nœuds** sur le canevas et reliez le port de sortie de chaque nœud au port d’entrée du nœud suivant (survolez un fil → **Retirer la connexion**).
-   - **Les nœuds d’agent** (invite, répartition d’équipe, boucle pour chaque, approbation, objectif) exigent un espace : reliez en amont un nœud **Open conversation** (avec dépôts et branche) ou choisissez un espace existant.
-3. Sélectionnez un nœud pour configurer son **Nom**, son **Agent / modèle d’invite** (utilisez **Insérer une variable** pour les espaces réservés `{{key}}`), sa **Clé de sortie**, son **Démarrer quand**, sa **Clé de route** (après les routeurs), son **Délai d'expiration (ms)**, ses **Tentatives de réessai**, **Continuer si cette étape échoue**, son **Réducteur** et son **Schéma de sortie (JSON)**.
-4. Cliquez sur **Enregistrer**, puis vérifiez que l’**interrupteur d’activation** du pipeline est activé dans la liste (les pipelines désactivés ne s’exécutent jamais).
+   - **Nœuds qui exécutent un agent** (invite, boucle pour chaque, approbation, objectif) exigent un espace : reliez en amont un nœud **Ouvrir la conversation** (avec dépôts et branche) ou choisissez un espace existant.
+3. Donnez à chaque nœud qui exécute un agent son agent (voir [Définir l’agent qu’une étape exécute](#définir-lagent-quexécute-une-étape)).
+4. Sélectionnez un nœud pour configurer son **Nom**, son **Modèle de prompt** (utilisez **Insérer une variable** pour les espaces réservés `{{key}}`), sa **Clé de sortie**, son **Démarrer quand**, sa **Clé de route** (après les routeurs), son **Délai d'expiration (ms)**, ses **Tentatives de réessai**, **Continuer si cette étape échoue**, son **Réducteur** et son **Schéma de sortie (JSON)**.
+5. Cliquez sur **Enregistrer**, puis vérifiez que l’**interrupteur d’activation** du pipeline est activé dans la liste (les pipelines désactivés ne s’exécutent jamais).
 
 :::note[Étapes de script bash]
 Seuls les administrateurs de l’espace de travail peuvent enregistrer des étapes bash. Les scripts s’exécutent dans le bac à sable du système d’exploitation de l’hôte (échec fermé si indisponible), partagent un même répertoire pendant toute l’exécution et peuvent lire (sans écrire) un dépôt GitHub lié via `gh` / `git clone`.
 :::
 
+## Définir l’agent qu’exécute une étape
+
+Un agent se définit dans le pipeline lui-même : ses instructions, son modèle et son effort, et les compétences qui lui sont proposées.
+
+1. Faites glisser un nœud **Agent** depuis la bibliothèque de nœuds sur le canevas. Dans son inspecteur, définissez :
+   - **Nom** (par ex. `Reviewer`) ;
+   - **Instructions** : qui est l’agent et comment il travaille, placées avant le prompt de chaque nœud qui l’exécute ;
+   - **Modèle** : un modèle et un effort, ou vide pour le défaut de l’espace de travail ;
+   - **Compétences** : cochez des compétences de l’espace de travail et des dépôts, ou **Proposer toutes les compétences** (ce qui inclut celles ajoutées plus tard).
+2. Tirez depuis le port du nœud Agent jusqu’au bord inférieur de chaque nœud qui doit l’exécuter. Le lien s’affiche en pointillés ; un nœud Agent peut servir plusieurs nœuds, et un nœud peut en relier plusieurs.
+3. Pour ajuster un seul nœud, ouvrez sa section **Agents** et utilisez **Définir ici**. Ce que vous y réglez s’ajoute aux nœuds Agent liés : ses instructions viennent après les leurs, son modèle l’emporte, et ses compétences s’ajoutent aux leurs. Un nœud peut aussi utiliser **Définir ici** seul, sans nœud Agent.
+
+Le nœud Agent ne s’exécute jamais dans le flux ; ne le reliez pas entre les étapes. La puce des problèmes signale un nœud qui exécute un agent sans en nommer, un lien vers quelque chose qui n’est pas un nœud Agent, et un nœud Agent que personne ne relie. Les pipelines intégrés portent leurs propres nœuds Agent, chacun constitué d’un prompt d’instructions et d’un ensemble de compétences, sur le modèle par défaut de l’espace de travail, étiquetés selon ce que fait l’agent (Ingénieur, QA, Architecte, Sécurité, Performance, Responsable, Documentaliste) ; un pipeline intégré n’ajoute que ceux que ses étapes relient. Dupliquez un pipeline intégré pour modifier les instructions, le modèle ou les compétences de ses nœuds Agent.
+
 ## Ajouter des déclencheurs et des entrées
 
 Faites glisser des déclencheurs depuis la section **Déclencheurs** de la bibliothèque de nœuds, reliez-les à votre étape de départ, sélectionnez le déclencheur et activez **Activé** (les modifications des déclencheurs s’enregistrent automatiquement ; un seul déclencheur par type d’événement et un seul webhook par pipeline) :
 
-- **Exécution manuelle :** permet de lancer depuis **Pipelines → Exécuter le pipeline**. Déclarez ici des **Entrées** typées (Texte, Multiligne, Nombre, Interrupteur, Sélection, Dépôt) et, facultativement, des **Exécutions parallèles max**.
+- **Exécution manuelle :** permet de lancer depuis **Pipelines → Exécuter le pipeline**. Déclarez ici des **Entrées** typées (Texte, Multiligne, Nombre, Interrupteur, Sélection, Dépôt), facultativement des **Exécutions parallèles max** et un **Plafond de coût par exécution** (en dollars entiers).
 - **Déclencheur d’événement :** se déclenche sur des événements de domaine comme **PR fusionnée**, **Ticket assigné** ou **Environnement prêt** (filtrez **Statut de la PR modifié** par `merged`, `closed`, `approved`, `opened` ou `reopened`).
 - **Planification :** accepte un cron à 5 champs (`0 9 * * 1`) ou `every:<seconds>`, un **Fuseau horaire** IANA facultatif (UTC par défaut) et **En cas d'exécutions manquées** (**Exécuter une fois** ou **Ignorer**).
 - **Webhook :** génère un chemin secret `POST /webhooks/<token>`. Les requêtes doivent transmettre `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (sinon `401 invalid signature`). Les doublons sont ignorés grâce à la clé de déduplication.
@@ -40,17 +55,17 @@ Activer les déclencheurs non manuels exige un administrateur de l’espace de t
 
 Cliquez sur une étape du graphe pour inspecter **Entrée**, **Sortie** (`submit_output` ou stdout), **Erreur** / **Skipped** (motif), **Démarré / Durée / Tentatives précédentes**, **Coût** et l’**Activité de l’agent** en direct.
 
-- **Suspended** est normal en attendant un agent ou une approbation (délai de 24 h, sauf pour les orchestrations et les étapes **Pursue a goal**).
+- **Suspended** est normal en attendant un agent ou une approbation (délai de 24 h, sauf pour les étapes **Pursue a goal**).
+- **Mise en attente au plafond de coût :** une exécution d’un pipeline doté d’un **Plafond de coût par exécution** cesse de démarrer des étapes lorsque ses dépenses atteignent le plafond. La personne qui l’a lancée, ou un administrateur de l’espace de travail, clique sur **Relever le plafond** sur la page de l’exécution et saisit un montant plus élevé ; l’exécution reprend là où elle s’était arrêtée.
 - **Récupérer :** corrigez la cause (variable `{{key}}` manquante, délai en ms, code de sortie bash, non-concordance de schéma ou salle manquante), puis cliquez sur **Réessayer** sur une exécution en échec ou annulée. Les étapes terminées ou ignorées conservent leurs sorties.
 - **Arrêter :** sélectionnez l’étape active et cliquez sur **Arrêter l'exécution** (cela fait échouer l’exécution). Utilisez l’icône horloge pour inspecter les tentatives précédentes, ou **Supprimer** pour supprimer l’exécution.
 
 ## Guides connexes
 
-- [Mode Plan et Plan Studio](/fr-FR/manuel/guides/plan-studio/)
 - [Examiner et fusionner les pull requests](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
 - [Objectifs de longue durée](/fr-FR/manuel/guides/poursuivre-objectif/)
 
 ## Concepts connexes
 
-- [Tickets, pipelines et orchestration](/fr-FR/manuel/concepts/tickets/)
+- [Tickets, pipelines et sous-conversations](/fr-FR/manuel/concepts/tickets/)
 - [Référence des étapes de pipeline et des événements de domaine](/fr-FR/manuel/reference/etapes-de-pipeline/)

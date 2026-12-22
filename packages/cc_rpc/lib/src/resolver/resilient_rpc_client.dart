@@ -715,8 +715,6 @@ final class _ResilientResources implements RemoteResources {
 const _safeSubscriptions = <String>{
   'workspace.watchAll',
   'workspace.watchReposForWorkspace',
-  'agents.watchForWorkspace',
-  'agents.watchAll',
   'pr.watchOpenForWorkspace',
   'pr.watchForSpaceBranches',
   'pr.watchNeedsMyReviewCount',
@@ -764,7 +762,6 @@ const _safeSubscriptions = <String>{
   'messaging.watchUserPromptHistory',
   'conversation.watchForSpace',
   'conversation.watchThreadSummaries',
-  'agent_run_log.watchByAgent',
   'agent_run_log.watchByConversation',
   'agent_run_log.watchBySpace',
   'agent_run_log.watchRecent',

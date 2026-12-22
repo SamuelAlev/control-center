@@ -1,8 +1,8 @@
 ---
 title: Custos, observabilidade e diagnósticos
-description: Acompanhe e limite os gastos dos agentes, inspecione execuções ao vivo e registos de scripts, e resolva problemas com agentes que não arrancam.
+description: Acompanhe e limite a despesa dos agentes, defina um orçamento mensal do espaço de trabalho, encontre qualquer execução e os seus registos na página Execuções, e resolva problemas de agentes que não arrancam.
 slug: pt-PT/manual/guias/gerir-custos
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Abra **Observabilidade** no rodapé da barra lateral para inspecionar o consumo, os custos, os agentes em execução, as avaliações de qualidade e as execuções de modo de código (lê as 2000 execuções mais recentes no servidor). Os preços vêm do models.dev (modelos sem preço ou locais registam **$0**).
@@ -14,14 +14,15 @@ O **chip de uso** na barra de título também mostra as janelas de quota do plan
 | Separador | O que mostra |
 | --- | --- |
 | **Uso** | Total de tokens, sequências de atividade, calendário de atividade de 1 ano (Diário / Semanal / Cumulativo), tendências de 7/30 dias e divisão por modelo |
-| **Resumo** | Gráficos de custos filtrados por intervalo, agente, modelo, estado ou função, **Custo por função** (principal / subagente / consultor), **Modelo de tokens (5 eixos)**, principais agentes, lista de execuções e contagens de sinais de frustração apenas locais |
+| **Resumo** | Gráficos de custos filtrados por intervalo, conversa, modelo, estado ou função, **Custo por função** (**Principal**: conversas de topo; **Subagentes**: conversas filhas e os subagentes que um harness inicia dentro de uma execução), **Modelo de tokens (5 eixos)**, principais conversas, lista de execuções e contagens de sinais de frustração apenas locais |
 | **Ao vivo** | Agentes em execução com transcrição em tempo real e **Terminar agente**, **Trabalhadores** e **Trabalhos** da frota, e **Limites configurados** / objetivos apenas locais (apenas consultivos, não param execuções) |
 | **Qualidade** | Campanhas de avaliação de competências, referência das execuções recentes (taxa de sucesso, **Custo / tarefa**, ensaios, relatório em Markdown copiável) e conjuntos de avaliação |
+| **Execuções** | Botão no canto superior direito que abre a [página Execuções](#encontrar-uma-execução): cada execução de agente do espaço de trabalho, com os seus registos |
 | **Execuções de código** | Botão no canto superior direito que lista todos os scripts do [modo de código](/pt-PT/manual/conceitos/modo-de-codigo/), filtráveis por resultado, execução ou agente |
 
 ## Limitar gastos autónomos e reduzir o consumo de tokens
 
-As mensagens de chat interativas não têm limite rígido. As execuções autónomas aplicam estes limites:
+As mensagens de conversa interativas não têm limite de custo próprio. As execuções autónomas aplicam estes limites:
 
 | Tipo de execução | Limite predefinido |
 | --- | --- |
@@ -29,18 +30,41 @@ As mensagens de chat interativas não têm limite rígido. As execuções autón
 | Programação / execução de monitor | $5/execução; limite de $50 por programação (ou `--budget` / predefinição do espaço de trabalho) |
 | Revisão pós-objetivo ou `/refine` | $1 |
 
-Quando uma execução com limite atinge o máximo, para (**Orçamento esgotado** nos objetivos; **Aumentar limite** nas execuções de pipeline retidas num limite de orquestração).
+Quando uma execução com limite atinge o máximo, para (**Orçamento esgotado** nos objetivos). Uma execução de pipeline retida no seu **Limite de custo por execução** espera até que o solicitante ou um administrador do espaço de trabalho clique em **Aumentar limite** (veja [Pipelines e gatilhos](/pt-PT/manual/guias/criar-pipeline/#executar-e-monitorizar)).
 
-**Para reduzir o consumo de tokens:** execute `/compact` em conversas longas, baixe o **Esforço de raciocínio** de cada agente, use modelos mais baratos para os agentes de triagem e de síntese, e inspecione as transcrições atípicas no **Resumo**.
+### Definir um orçamento mensal do espaço de trabalho
+
+Abra **Definições → Espaço de trabalho → Modelos → Orçamento mensal**. Todos os membros veem a despesa deste mês (mês civil UTC) face ao limite; só os administradores do espaço de trabalho o podem alterar.
+
+1. Introduza um **Limite mensal** em dólares inteiros (até 1 000 000 $) e clique em **Salvar limite**. A barra passa para a cor de aviso aos 80% do limite.
+2. Deixe **Reter execuções não supervisionadas no limite** ativo (predefinição) para que o limite seja vinculativo. Desligado, atingir o limite regista apenas um aviso.
+3. Para o levantar, aumente o limite ou clique em **Remover limite**.
+
+Quando a despesa deste mês atinge um limite vinculativo:
+
+- As execuções que arrancam sem que alguém escreva (programações, objetivos, respostas a pull requests, relatórios de conversas filhas) ficam em espera. O servidor verifica de novo a cada minuto e inicia-as assim que o limite for aumentado ou removido, ou quando começar o mês seguinte. Uma execução que continue em espera ao fim de 7 dias expira, com uma nota na sua conversa.
+- Os agentes não podem iniciar conversas filhas (`spawn_agent` é recusado).
+- As execuções já em curso terminam, e uma mensagem que uma pessoa envie continua a iniciar uma execução.
+
+**Para reduzir o consumo de tokens:** execute `/compact` em conversas longas, baixe o **Esforço** da conversa, dê ao **Modelo para tarefas curtas** um modelo pequeno, coloque as conversas filhas só de leitura em modelos mais baratos, e inspecione as transcrições atípicas no **Resumo**. Veja [Escolher um modelo e esforço](/pt-PT/manual/guias/escolher-modelo-e-esforco/).
+
+## Encontrar uma execução
+
+A página **Execuções** lista cada execução de agente do espaço de trabalho, da mais recente para a mais antiga: as execuções de conversas e das suas conversas filhas, verificadores, passos de pipeline e execuções agendadas. Cada execução tem o nome do caminho da sua conversa (`Release prep › Scout the callers`), e a de um verificador traz **Verificador**. Abra-a a partir do botão **Execuções** em **Observabilidade** ou em **Execuções dos agentes** na paleta de comandos.
+
+- **Filtre** por **Espaço**, **Conversa** (ou **Filhas de** uma conversa), **Função** (agente ou verificador), **Modelo**, **Estado** e **Como terminou** (**Concluída**, **Falhou**, **Parada por uma pessoa**, **Orçamento esgotado**, **Ficou sem resposta**, **Limite de uso**, **Servidor parado**).
+- **Abra uma execução** para ver o seu modelo, início, fim e duração, o erro, o resumo, a execução que a iniciou e as que ela iniciou, a transcrição e o registro bruto (**Copiar caminho do registro** indica o ficheiro no servidor).
+
+A lista carrega 50 execuções de cada vez; clique em **Carregar execuções anteriores** no fim para recuar mais.
 
 ## Diagnosticar um agente
 
 Trabalhe de cima para baixo quando um agente não responder ou falhar:
 
-1. **Registos de execução:** abra **Definições → Espaço de trabalho → Agentes → `<agent>` → Registos → Ver** para ver o fluxo bruto de eventos (os controlos **Parar** / **Encerrar em execução** atuam sobre as execuções ativas).
-   - *Nenhuma execução:* a mensagem não mencionou corretamente o agente com `@`; verifique o passo 2.
+1. **Registro de execução:** encontre a execução na [página Execuções](#encontrar-uma-execução) e abra o seu **Erro** e o **Registro bruto**.
+   - *Nenhuma execução:* a conversa não tem modelo e o espaço de trabalho não tem predefinição; escolha um no compositor (veja [Escolher um modelo e esforço](/pt-PT/manual/guias/escolher-modelo-e-esforco/)) e depois verifique o passo 2.
    - *Erro imediato:* falha no arranque, credencial em falta ou *«Este servidor não tem sandbox, por isso só o respetivo proprietário pode executar agentes aqui»* (veja [Barreiras de proteção e políticas de sandbox](/pt-PT/manual/guias/configurar-guardrails/)).
-   - *Preso em execução:* pare-o e verifique **Avançado → Tempo limite de silêncio (minutos)**.
+   - *Ficou sem resposta:* a execução não produziu saída durante 15 minutos (10 em Plano e Revisão) e foi parada.
 2. **Verificação do backend:** **Definições → Servidor → Fornecedores de modelos → Executores detetados**. Clique em **Atualizar** para voltar a verificar o `PATH` do anfitrião do servidor. (As aplicações iniciadas pela interface gráfica podem não ver as entradas de `PATH` exclusivas da shell.)
 3. **Estado do servidor:** **Definições → Servidor → Ligação e status**, ou `curl http://localhost:9030/healthz`.
 4. **Diagnóstico do anfitrião:** **Definições → Servidor → Manutenção → Diagnóstico e privacidade** indica os backends de sandbox, o estado do modelo de embedding e o **Nível de log**.

@@ -1,45 +1,41 @@
 ---
 title: Odešlete prvního agenta
-description: Vytvoř agenta, pošli mu úkol v prostoru a zkontroluj dokončený běh.
+description: Vyber model, pošli agentovi úkol v prostoru a zkontroluj dokončený běh.
 slug: cs-CZ/prirucka/tutorialy/prvni-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Co vytvoříš:** vlastního nastaveného agenta, prostor, ve kterém s ním budeš komunikovat, a jeden dokončený běh nad izolovanou kopií tvého repozitáře.
+**Co vytvoříš:** prostor s konverzací, jeden dokončený běh nad izolovanou kopií tvého repozitáře a jeho záznam na stránce Běhy.
 
 **Předpoklady:** dokončený [Váš první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/), se zaregistrovaným repozitářem a aspoň jedním připojeným poskytovatelem modelů.
 
 <Steps>
 
-1. **Vytvoř agenta**
+1. **Vytvoř prostor**
 
-   Otevři **Nastavení → Pracovní prostor → Agenti** a klikni na **Nové**. Na kartě **Nastavení** vyplň:
-   - **Jméno:** krátký identifikátor používaný za `@`, například `alice`
-   - **Pozice:** např. `Backend engineer`
-   - **Adaptér:** `Control Center (built-in)`
-   - **Model:** libovolný model od tvého připojeného poskytovatele
-
-   Klikni na **Uložit změny**. Agent se objeví v seznamu s prázdným stavovým kroužkem.
-
-2. **Vytvoř prostor**
-
-   Klikni na **+** vedle **Prostory** v postranním panelu, pojmenuj prostor, vyber svého nového agenta pod **Přidat agenty**, nech zaškrtnutý svůj repozitář pod **Repozitáře k zahrnutí** a klikni na **Vytvořit**.
+   Klikni na **+** vedle **Prostory** v postranním panelu, pojmenuj prostor, nech zaškrtnutý svůj repozitář pod **Repozitáře k zahrnutí** a klikni na **Vytvořit**.
 
    Control Center připraví samostatnou kopii repozitáře na vlastní větvi. Tvůj lokální checkout se nikdy neupravuje.
 
+2. **Vyber model**
+
+   V panelu nástrojů pole pro zprávy klikni na štítek modelu. V části **Model a úsilí** vyber model od připojeného poskytovatele, nastav **Úsilí**, pokud model nabízí úrovně, a klikni na **Použít**.
+
+   Pokud pracovní prostor už má výchozí model, štítek ho ukáže a tenhle krok můžeš přeskočit.
+
 3. **Pošli úkol**
 
-   Napiš malý, ověřitelný úkol (například přidání testu, opravu lint chyby nebo přejmenování symbolu) a stiskni Enter. Když je v prostoru jen jeden agent, nemusíš ho označovat zmínkou `@`.
+   Napiš malý, ověřitelný úkol (například přidání testu, opravu lint chyby nebo přejmenování symbolu) a stiskni Enter.
 
    Tlačítko odeslání se během streamování myšlenek, volání nástrojů a úprav agentem změní na tlačítko zastavení.
 
-4. **Zkontroluj protokol běhu**
+4. **Zkontroluj běh**
 
-   Pokud se agent zeptá, odpověz přímo v chatu. Až skončí, otevři **Nastavení → Pracovní prostor → Agenti**, vyber svého agenta a otevři **Protokoly**.
+   Pokud se agent zeptá, odpověz přímo v chatu. Až skončí, otevři **Observabilita** v zápatí postranního panelu a klikni na **Běhy**.
 
-   Uvidíš jeden řádek běhu se stavem, dobou trvání, časovými značkami a adaptérem a kolečko v soupisce se vyplní.
+   Uvidíš jeden řádek s modelem, stavem, dobou trvání a tím, jak skončil. Klikni na něj a zobrazí se přepis a surový protokol.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Chceš z výsledku udělat pull request? Požádej agenta ve stejném chatu. Př
 
 ## Shrnutí
 
-Vytvořil jsi agenta, dal mu prostor a skutečný úkol a ověřil jsi, že běžel bezpečně ve vlastní kopii tvého repozitáře.
+Vybral jsi model, zadal konverzaci skutečný úkol a ověřil, že běh proběhl bezpečně ve vlastní kopii tvého repozitáře.
 
 **Další:** [Zkontroluj první pull request](/cs-CZ/prirucka/tutorialy/prvni-pr/), kde prohlédneš diffy, přidáš komentáře a sloučíš PR. Více na pozadí najdeš v [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/).

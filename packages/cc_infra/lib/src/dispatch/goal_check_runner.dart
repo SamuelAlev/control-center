@@ -110,13 +110,12 @@ final class GoalCheckRunner {
     toolchain: true,
   );
 
-  /// Runs [contract]'s checks for [agentId]'s goal in [conversationId] of
-  /// [spaceId] in [workspaceId].
+  /// Runs [contract]'s checks for the goal of [conversationId] in [spaceId]
+  /// of [workspaceId], on behalf of the conversation's agent.
   Future<GoalChecksOutcome> run({
     required String workspaceId,
     required String spaceId,
     required String conversationId,
-    required String agentId,
     required GoalContract contract,
   }) async {
     final fingerprint = await _fingerprint(workspaceId, conversationId);
@@ -141,7 +140,7 @@ final class GoalCheckRunner {
     if (workdir != null) {
       try {
         spawn = confined
-            ? await _confined(manager, sessionId, workspaceId, agentId, workdir)
+            ? await _confined(manager, sessionId, workspaceId, workdir)
             : _Spawn.unconfined;
       } on Object catch (e) {
         // The sandbox could not be set up: as without one, nothing runs.
@@ -155,7 +154,12 @@ final class GoalCheckRunner {
       for (final check in checks) {
         if (check.where == GoalCheckLocation.environment) {
           results.add(
-            await _environmentCheck(workspaceId, spaceId, agentId, check),
+            await _environmentCheck(
+              workspaceId,
+              spaceId,
+              conversationId,
+              check,
+            ),
           );
         } else if (workdir == null || spawn == null) {
           results.add(
@@ -239,21 +243,18 @@ final class GoalCheckRunner {
     SandboxManager manager,
     String sessionId,
     String workspaceId,
-    String agentId,
     String workdir,
   ) async {
     final config = await processSandboxConfig(
       processSandboxSpec(
         sessionId: sessionId,
         workspaceId: workspaceId,
-        agentId: agentId,
         workdir: workdir,
         networkEnabled: await resolveNetworkEgress(
           actionGuard,
           workspaceId: workspaceId,
           mode: Mode.chat,
           label: 'goal check',
-          agentId: agentId,
         ),
         mode: Mode.chat,
         protectedPaths: await _protected(workspaceId),
@@ -358,7 +359,7 @@ final class GoalCheckRunner {
   Future<GoalCheckResult> _environmentCheck(
     String workspaceId,
     String spaceId,
-    String agentId,
+    String conversationId,
     GoalCheck check,
   ) async {
     final port = environments;
@@ -368,7 +369,12 @@ final class GoalCheckRunner {
     final EnvironmentRun run;
     try {
       run = await port
-          .runTask(workspaceId, spaceId, check.run, by: AgentPrincipal(agentId))
+          .runTask(
+            workspaceId,
+            spaceId,
+            check.run,
+            by: AgentPrincipal(conversationId: conversationId),
+          )
           .timeout(Duration(seconds: check.timeoutSeconds));
     } on TimeoutException {
       // The task keeps running in the environment; only the wait ends.

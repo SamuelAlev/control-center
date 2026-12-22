@@ -1,35 +1,46 @@
 import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('a conversation gets its own overlay next to the bare slug', () {
-    expect(agentOverlayDirName('dev', 'conv-1'), 'dev--conv-1');
-    expect(agentOverlayDirName('dev', null), 'dev');
+  test('each conversation, and its checker, gets an overlay of its own', () {
+    expect(conversationOverlayDirName('conv-1', role: RunRole.agent), 'conv-1');
+    expect(
+      conversationOverlayDirName('conv-1', role: RunRole.checker),
+      'conv-1_checker',
+    );
+    expect(
+      conversationOverlayDirName(null, role: RunRole.agent),
+      kSpaceOverlayDirName,
+    );
   });
 
   test('an id that is not a plain token never becomes a path segment', () {
-    expect(agentOverlayDirName('dev', '../x'), 'dev');
-    expect(agentOverlayDirName('dev', 'a/b'), 'dev');
-    expect(agentOverlayDirName('dev', ''), 'dev');
+    for (final id in ['../x', 'a/b', '']) {
+      expect(
+        conversationOverlayDirName(id, role: RunRole.checker),
+        kSpaceOverlayDirName,
+      );
+    }
   });
 
   group('spaceRootForOverlay (exec-grant provenance)', () {
     test('reads the space root off a per-agent overlay', () {
-      // Both overlay shapes the provisioner creates: with and without a
-      // conversation suffix.
+      // Both overlay shapes the provisioner creates: a tree's own and the
+      // space's.
       expect(
-        spaceRootForOverlay('/data/spaces/s1/agents/dev--conv-1'),
+        spaceRootForOverlay('/data/spaces/s1/agents/conv-1'),
         '/data/spaces/s1',
       );
       expect(
-        spaceRootForOverlay('/data/spaces/s1/agents/dev'),
+        spaceRootForOverlay('/data/spaces/s1/agents/_space'),
         '/data/spaces/s1',
       );
     });
 
     test('tolerates a trailing separator', () {
       expect(
-        spaceRootForOverlay('/data/spaces/s1/agents/dev--conv-1/'),
+        spaceRootForOverlay('/data/spaces/s1/agents/conv-1/'),
         '/data/spaces/s1',
       );
     });

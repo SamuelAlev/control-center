@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/services/run_settlement.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,6 @@ AgentRunLog _running({
   String? requestedByUserId = 'user-1',
 }) => AgentRunLog(
   id: id,
-  agentId: 'agent-1',
   workspaceId: 'ws-1',
   spaceId: 'space-1',
   conversationId: 'conv-1',
@@ -69,7 +69,7 @@ void main() {
     expect(row!.status, RunStatus.completed);
     expect(row.endReason, RunEndReason.completed);
     final event = settled.single;
-    expect(event.agentId, 'agent-1');
+    expect(event.role, RunRole.agent);
     expect(event.workspaceId, 'ws-1');
     expect(event.spaceId, 'space-1');
     expect(event.conversationId, 'conv-1');
@@ -128,8 +128,13 @@ void main() {
     expect(settled[1].limitResetsAt, isNull);
   });
 
-  test('a subagent row is written but not announced', () async {
-    final sub = _running(id: 'run-sub', role: AgentRunRole.sub);
+  test("a lane subagent's row is written but not announced; a child "
+      "conversation's run is", () async {
+    final sub = _running(
+      id: 'run-sub',
+      role: AgentRunRole.sub,
+      parentRunId: 'run-parent',
+    ).copyWith(spawnToolCallId: 'tool-1');
     final child = _running(id: 'run-child', parentRunId: 'run-parent');
     runLogs
       ..seed(sub)
@@ -148,7 +153,7 @@ void main() {
     );
     await flush();
 
-    expect(settled, isEmpty);
+    expect(settled.map((e) => e.runId), ['run-child']);
     expect(
       (await runLogs.getById('ws-1', 'run-sub'))!.status,
       RunStatus.completed,

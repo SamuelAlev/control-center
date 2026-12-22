@@ -365,9 +365,7 @@ class _HarnessProviderLoginPanelState
       status: () => pollHarnessOAuth(ref, flowId),
       onSettled: (status) {
         if (status.state == HarnessOAuthState.completed) {
-          ref
-            ..invalidate(harnessProvidersProvider)
-            ..invalidate(harnessModelsProvider);
+          refreshProviderLists(ref);
           widget.onConnected?.call();
           if (mounted) {
             setState(() {
@@ -405,9 +403,7 @@ class _HarnessProviderLoginPanelState
       await completeHarnessOAuth(ref, flowId: flowId, code: code);
       _pollTimer?.cancel();
       _codeController.clear();
-      ref
-        ..invalidate(harnessProvidersProvider)
-        ..invalidate(harnessModelsProvider);
+      refreshProviderLists(ref);
       widget.onConnected?.call();
       if (mounted) {
         setState(() {

@@ -1,0 +1,76 @@
+---
+title: Pilih model dan usaha
+description: Pilih model dan usaha penaakulan yang dijalankan oleh perbualan, tukarkannya semasa perbualan, dan tetapkan lalai ruang kerja serta model untuk tugas pendek.
+slug: ms-MY/manual-pengguna/panduan-cara/pilih-model
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Setiap perbualan berjalan pada satu **model** dan satu tahap **usaha**. Model datang daripada pembekal yang disambungkan dan berjalan pada satu laluan (**Control Center (terbina dalam)** atau **Claude Code**); usaha ialah salah satu tahap yang diterima oleh model itu. Arahan datang daripada mesej anda, memori ruang dan kemahiran ruang kerja.
+
+## Sebelum anda mula
+
+- Sambungkan penyedia model di bawah **Tetapan → Pelayan → Penyedia model**, atau pasang CLI Claude Code pada mesin pelayan. Lihat [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
+- Senarai model hanya menunjukkan model bagi pembekal yang dibenarkan oleh ruang kerja.
+
+## Bila tiada model boleh dijalankan lagi
+
+Anda boleh membuka perbualan dan menulis mesej sebelum sebarang model boleh dijalankan dalam ruang kerja, tetapi tiada ejen boleh menjawabnya lagi. Selagi pelayan tidak menyenaraikan sebarang model untuk ruang kerja (tiada penyedia disambungkan, CLI Claude Code tidak dipasang pada pelayan, atau tiada yang dibenarkan oleh ruang kerja):
+
+- Notis di atas komposer menyatakannya, dan cip model berbunyi **Log masuk ke penyedia**.
+- Butang hantar dimatikan. Draf anda kekal.
+- Pemilik pelayan boleh klik cip model atau **Buka penyedia** untuk pergi ke **Tetapan → Pelayan → Penyedia model** dan log masuk di sana.
+- Orang lain melihat **Tiada model tersedia** dan diminta supaya pemilik pelayan log masuk ke penyedia, kerana hanya pemilik pelayan boleh menyambung penyedia.
+- Notis itu hilang dengan sendirinya, tanpa but semula, sebaik sahaja model disenaraikan: apabila anda kembali dari Tetapan, apabila anda beralih semula ke aplikasi, atau apabila anda klik **Semak semula**.
+
+Pada telefon, notis yang sama menamakan halaman desktop atau web untuk log masuk, kerana telefon tiada halaman penyedia, dan menawarkan **Cuba lagi**.
+
+Jika pelayan tidak dapat membaca senarai model penyedia buat masa ini, notis itu menyatakan bahawa senarai tidak dapat dibaca sebaliknya. Tiada apa-apa disekat ketika itu: anda masih boleh menghantar, dan **Semak semula** (atau **Cuba semula** dalam **Model dan usaha**) membaca senarai itu semula.
+
+Claude Code menyenaraikan model yang dilaporkan oleh CLI pada pelayan. Jika pelayan tidak dapat membaca senarai itu (CLI tidak menjawabnya), Claude Code menawarkan keluarga modelnya (Opus, Sonnet, Haiku dan Fable) tanpa tahap usaha, model Claude Code yang sudah ditetapkan pada perbualan atau sebagai lalai kekal digunakan, dan larian itu sendiri menunjukkan sama ada Claude Code boleh menjalankannya. **Model dan usaha** kemudian menyatakan di bawah senarai bahawa ia tidak dapat membaca model Claude Code, dengan **Cuba semula** untuk membacanya semula. Senarai itu juga dibaca semula apabila anda membuka **Model dan usaha** atau kembali ke apl, jadi ia menunjukkan model sebenar sebaik sahaja CLI menjawab (selepas anda log masuk, contohnya).
+
+## Pilih model untuk perbualan
+
+1. Pada bar alat komposer, klik cip model di sebelah pemilih mod.
+2. Dalam **Model dan usaha**, cari atau tatal senarai. Model dikumpulkan mengikut laluan.
+3. Gerakkan peluncur **Usaha**. Ia menunjukkan tahap bagi model yang diserlahkan dan disembunyikan untuk model tanpa tahap.
+4. Tekan `Enter` atau klik **Terapkan**.
+
+Pilih **Guna lalai ruang kerja** untuk membuang pilihan perbualan itu sendiri dan mengikut lalai ruang kerja sebaliknya. Pilihan ini tidak ditawarkan apabila pelayan tidak dapat menjalankan lalai itu.
+
+Perbualan baharu bermula pada model terakhir yang anda pilih dalam ruang kerja ini, atau pada lalai ruang kerja jika anda belum memilih. Jika kedua-duanya tiada, menghantar akan membuka **Model dan usaha** dahulu dan mengekalkan draf anda; hantar semula selepas anda memilih. Model yang anda pilih sebelum ini yang tidak lagi boleh dijalankan oleh ruang kerja (penyedianya diputuskan, atau penyedia berhenti menyenaraikannya) dilupakan dan bukannya dihantar. Jika mesej, utas baharu atau hand-off **Tanya AI** bagi konflik pull request ditolak kerana ruang kerja tidak lagi boleh menjalankan modelnya, Control Center memberitahu hal itu dan membuka **Model dan usaha**, supaya anda boleh memilih model lain dan meneruskan. Apabila perbualan tidak mempunyai model sendiri dan lalai ruang kerja ialah yang tidak dapat dijalankan oleh pelayan ini (contohnya, lorongnya tidak dipasang pada pelayan), mesej itu memberitahu lalai tidak dapat dijalankan, dan **Model dan usaha** dibuka tanpa **Guna lalai ruang kerja**. Penghantaran yang ditolak sekali lagi selepas anda memilih akan menerangkan sebabnya. **Cuba semula** pada giliran yang gagal ditolak dengan cara yang sama apabila pelayan ini tidak dapat menjalankan model perbualan (atau lalai yang digunakan sebagai ganti), dan ia menyatakannya; pilih model lain dengan cip, kemudian cuba semula.
+
+## Tukar model semasa perbualan
+
+Buka cip dan pilih model lain pada bila-bila masa. Perubahan itu terpakai pada larian seterusnya; larian yang sedang distrim kekal pada model yang dimulakannya.
+
+- **Laluan sama:** larian seterusnya meneruskan sesi perbualan.
+- **Laluan lain** (terbina dalam kepada Claude Code atau sebaliknya): larian seterusnya memulakan sesi baharu dan menerima sebaliknya sejarah perbualan terkini (sehingga 50,000 aksara).
+
+Sesiapa yang boleh menulis ke ruang boleh menukar model perbualan. Perbualan anak bermula pada model induknya melainkan ejen memilih model lain untuk mereka; lihat [Bekerja dengan perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/).
+
+:::tip[Kekalkan cache prompt tetap aktif]
+Setiap pertukaran model atau usaha memulakan cache yang sejuk. Tukar apabila tugas berubah, bukan giliran demi giliran.
+:::
+
+## Tetapkan lalai ruang kerja dan model untuk tugas pendek
+
+Buka **Tetapan → Ruang kerja → Model**. Hanya pentadbir ruang kerja boleh menukar ini.
+
+- **Model lalai:** apa yang dijalankan oleh perbualan, nod pipeline atau jadual yang tidak menamakan model. Ruang kerja baharu bermula pada model yang boleh dijalankan oleh pelayan semasa ruang kerja dicipta (contohnya model Claude Code, jika CLI-nya dipasang menjelang itu). Jika belum ada apa-apa yang boleh dijalankan, ruang kerja tidak mempunyai model sehingga model pertama yang dipilih seseorang untuk perbualan peringkat atas; pilihan itu menjadi lalai, dan mesej ringkas menyatakannya serta di mana untuk menukarnya. Pilihan daripada lorong yang senarainya tidak dapat dibaca (contohnya keluarga model Claude Code) dijalankan tetapi tidak sekali-kali menjadi lalai. Pilihan kemudian tidak pernah menggantikannya, dan pilihan untuk utas atau perbualan anak tidak sekali-kali menetapkannya. Log aktiviti merekodkannya sebagai pilihan ahli menjadi lalai ruang kerja. Tukarkannya di sini. Tanpa lalai, larian yang tidak menamakan model ditolak (larian jadual yang dilangkau dan penghantaran yang ditolak kedua-duanya menyatakannya) sehingga seseorang memilih satu.
+- **Model untuk tugas pendek:** tajuk perbualan, balasan `/btw` dan `/handoff`, dan temu bual `/goal`. **Automatik** memilih model pantas daripada pembekal model lalai. Tanpa lalai dan tanpa model tugas pendek, ciri-ciri ini dimatikan.
+- **Bajet bulanan:** jumlah paling banyak yang boleh dibelanjakan oleh larian ruang kerja dalam sebulan; lihat [Tetapkan bajet ruang kerja bulanan](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#tetapkan-bajet-ruang-kerja-bulanan).
+
+## Semak model yang digunakan oleh larian
+
+Buka **Kebolehcerapan → Larian** (atau **Larian ejen** dalam palet arahan). Setiap larian menyenaraikan model yang dijalankannya; tapis mengikut **Model** untuk membandingkan. Lihat [Kos, kebolehcerapan dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#cari-larian).
+
+## Panduan berkaitan
+
+- [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
+- [Bekerja dengan perbualan anak](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
+- [Kos, kebolehcerapan dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+
+## Konsep berkaitan
+
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)

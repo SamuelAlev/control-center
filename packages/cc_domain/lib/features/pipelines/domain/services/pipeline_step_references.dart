@@ -56,7 +56,6 @@ List<PipelineStepReference> pipelineStepReferences(
     template(extras[key], 'extras.$key');
   }
   template(extras[kPrCommentMessageKey], 'extras.$kPrCommentMessageKey');
-  template(extras['agentIds'], 'extras.agentIds');
   if (step.bodyKey == BuiltInBodyKeys.createSpace) {
     template(extras['conversationTitle'], 'extras.conversationTitle');
   }

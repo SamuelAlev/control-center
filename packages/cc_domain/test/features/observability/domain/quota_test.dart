@@ -21,7 +21,6 @@ AgentRunLog _run({
   _runSeq++;
   return AgentRunLog(
     id: 'run-$_runSeq',
-    agentId: 'agent-1',
     startedAt: startedAt,
     status: RunStatus.completed,
     adapter: adapter,

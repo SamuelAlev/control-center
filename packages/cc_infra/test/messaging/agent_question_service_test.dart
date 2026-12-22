@@ -36,7 +36,6 @@ void main() {
   AgentQuestionRequest request({
     String spaceId = 'c1',
     String conversationId = 'conv-side',
-    String? askedByAgentId = 'agent-1',
     String? askedByName,
     List<AgentQuestionOption> options = const [],
     bool allowFreeText = false,
@@ -53,7 +52,6 @@ void main() {
       options: options,
       allowFreeText: allowFreeText,
       multiSelect: multiSelect,
-      askedByAgentId: askedByAgentId,
       askedByName: askedByName,
       origin: origin,
     );
@@ -68,7 +66,7 @@ void main() {
       id: id,
       spaceId: 'c1',
       conversationId: conversationId,
-      senderId: 'agent-1',
+      senderId: 'main',
       senderType: SenderType.agent,
       content: 'Pick one',
       messageType: MessageType.userQuestion,
@@ -176,7 +174,7 @@ void main() {
       expect(sent.conversationId, 'conv-side');
       expect(sent.messageType, 'user_question');
       expect(sent.content, 'Pick one');
-      expect(sent.senderId, 'agent-1');
+      expect(sent.senderId, 'conv-side');
       expect(sent.metadata!['question'], 'Pick one');
       expect(sent.metadata!['context'], 'need input');
       expect(sent.metadata!['allowFreeText'], isTrue);

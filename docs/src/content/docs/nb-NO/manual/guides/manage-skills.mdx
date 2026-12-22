@@ -1,25 +1,31 @@
 ---
 title: Ferdigheter og minne i arbeidsområdet
-description: Installer, skann og evaluer gjenbrukbare agentferdigheter, og gå gjennom eller korriger fakta, retningslinjer og forbedringsforslag som agenter husker.
+description: Installer, skann og evaluer arbeidsområdets ferdigheter, bruk repositoriets ferdigheter, og gå gjennom eller korriger fakta, policyer og forbedringsforslag som agentene husker.
 slug: nb-NO/handbok/slik-gjor-du/administrer-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Ferdigheter** gir agenter gjenbrukbare instruksjoner for spesialiserte oppgaver. **Minne** lagrer det agenter lærer om arbeidsområdet ditt, som søkbare fakta, aktive retningslinjer og arbeidsnotater.
 
 ## Installer og administrer ferdigheter
 
-Åpne **Innstillinger → Arbeidsområde → Ferdigheter** (**Installert** inkluderer **Ny ferdighet**; **Kilder** lister GitHub-repoer). Ferdigheter er avgrenset til arbeidsområdet, og hver installasjon og lagring passerer en skanning for forsyningskjeden først (**Bestått**, **Warning** eller **I karantene** — installasjoner i karantene krever at du huker av for en eksplisitt overstyring; en bestått skanning er en adgangssjekk, ikke en garanti).
+En ferdighet er enten **arbeidsområdedekkende** (installert her, tilbudt hver kjøring i arbeidsområdet) eller følger med i et **repositorium** koblet til arbeidsområdet.
+
+Åpne **Innstillinger → Arbeidsområde → Ferdigheter** (**Installert** inkluderer **Ny ferdighet** og lister repositorienes ferdigheter ved siden av arbeidsområdets; **Kilder** lister GitHub-repoer). Hver installasjon og lagring passerer først en skanning for forsyningskjeden (**Bestått**, **Warning** eller **I karantene** — installasjoner i karantene krever at du huker av for en eksplisitt overstyring; en bestått skanning er en adgangssjekk, ikke en garanti).
 
 1. På **Kilder** klikker du **Legg til arkiv** og limer inn en GitHub-URL (f.eks. `https://github.com/anthropics/skills`). Ferdigheter er mapper som inneholder en `SKILL.md`.
 2. Klikk et ferdighetskort for å gå gjennom README, **Skanningsutfall** og antall filer, og klikk deretter **Installer** (fester committen i `skills-lock.json`).
 3. Klikk **Oppdater** når **Oppdatering tilgjengelig** vises (oppdateringer i karantene avvises; din nåværende fiksering forblir).
-4. **Kall** fra skrivefeltet med `/skill:<name>` (arbeidsområde- eller agentferdighet) eller `/skill:<repo>:<name>` (repo-avgrenset ferdighet).
+4. **Kall** fra hvilken som helst skriveboks med `/skill:<name>` (ferdighet i arbeidsområdet) eller `/skill:<repo>:<name>` (ferdighet i et repositorium).
 5. **Avinstaller** fjerner ferdigheten og låsefestingen. Fjerning av et kilderepo beholder ferdigheter som allerede er installert.
 
-:::note[Repo-avgrensede ferdigheter]
-Repoer kan levere ferdigheter i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. Agenter laster automatisk det aktive repoets ferdigheter etter at de har passert samme skanning (ferdigheter i karantene holdes tilbake uten noen overstyring).
+:::note[Ferdigheter i repositorier]
+Repoer leverer ferdigheter i `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. En kjøring laster ferdighetene i repositoriene som er sjekket ut i området, etter den samme skanningen (ferdigheter i karantene fra repoer holdes tilbake uten noen overstyring). En repositorieferdighet endres i sitt repositorium, ikke her. Du ser et repositoriums ferdigheter bare hvis du kan lese repositoriet.
 :::
+
+### Snevre inn ferdighetene en kjøring får
+
+Som standard tilbys en kjøring alle arbeidsområdets ferdigheter. En pipelines [Agent-node](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/#definer-agenten-et-steg-kjører) kan i stedet krysse av for en liste med arbeidsområdets og repositoriets ferdigheter (**Tilby alle ferdigheter** beholder alle, også de som legges til senere), og en agent kan gi en underordnet samtale en liste når den starter en. Begge bruker de samme referansene: `<slug>` for en ferdighet i arbeidsområdet, `repo:<repoId>:<slug>` for en repositorieferdighet.
 
 ## Evaluer en skill
 
@@ -44,10 +50,10 @@ På abonnementsplaner er budsjett en stoppgrense for bruk tilsvarende API-priser
 
 - **Fakta:** søk og filtrer etter type, omfang (arbeidsområde eller repo), **Nylig**, **Sikkerhet** eller **Erstattet**. Klikk et faktum for å bruke **Rediger** eller **Slett**.
 - **Retningslinjer:** gruppert etter domene. Bruk **Deaktiver** / **Aktiver** (bare aktive retningslinjer kommer med i prompter), eller åpne en for å redigere regelen eller rollen, eller slette den.
-- **Forbedringer:** gå gjennom forslag som opprettes etter et verifisert mål eller `/refine` (fakta, retningslinjer, agentnotater eller ferdighetsendringer). Klikk **Godta** eller **Avvis** (en godkjenning kan **Rullet tilbake** hvis den ikke er endret siden). Ferdighets- og retningslinjeforslag for hele arbeidsområdet krever en arbeidsområdeadministrator; ferdighetsendringer krever **Kjør evaluering** først.
+- **Forbedringer:** gå gjennom forslag som opprettes etter et verifisert mål eller `/refine` (fakta, policyer eller ferdighetsendringer). Klikk **Godta** eller **Avvis** (en godkjenning kan **Rullet tilbake** hvis den ikke er endret siden). Ferdighets- og policyforslag for hele arbeidsområdet krever en arbeidsområdeadministrator; ferdighetsendringer krever **Kjør evaluering** først.
 - **Kunnskapsgraf:** visuelt kart over domener, emner, fakta og retningslinjer; slå retningslinjer av og på direkte fra sidepanelet.
 
-For å redigere en agents private arbeidsnotater åpner du **Innstillinger → Arbeidsområde → Agenter → `<agent>` → Minne**.
+Det et område bør huske, hører hjemme i [områdets minne](/nb-NO/handbok/slik-gjor-du/omrader/#hold-et-områdeminne) i stedet.
 
 :::note[Semantisk søk]
 Agenter kaller `search_memory` for å rangere fakta etter betydning. Installer embedding-modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** *før* agenter skriver minne: fakta som ble skrevet tidligere, blir aldri embeddet.
@@ -55,7 +61,7 @@ Agenter kaller `search_memory` for å rangere fakta etter betydning. Installer e
 
 ## Relaterte guider
 
-- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
 - [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
 - [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
 

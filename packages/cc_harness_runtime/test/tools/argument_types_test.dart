@@ -8,7 +8,6 @@ import 'package:cc_harness_runtime/src/tools/file_search_tool.dart';
 import 'package:cc_harness_runtime/src/tools/find_tool.dart';
 import 'package:cc_harness_runtime/src/tools/read_tool.dart';
 import 'package:cc_harness_runtime/src/tools/search_tool.dart';
-import 'package:cc_harness_runtime/src/tools/task_tool.dart';
 import 'package:test/test.dart';
 
 /// A model that sends an argument with the wrong JSON type gets the tool's
@@ -56,15 +55,6 @@ void main() {
     }, 'limit');
   });
 
-  test('task', () async {
-    final task = TaskTool(_NeverSpawns());
-    const base = {'description': 'd', 'label': 'l'};
-    await expectRefused(task, {'description': 1, 'label': 'l'}, 'description');
-    await expectRefused(task, {...base, 'subagent_type': 3}, 'subagent_type');
-    await expectRefused(task, {...base, 'model': 1}, 'model');
-    await expectRefused(task, {...base, 'effort': true}, 'effort');
-  });
-
   test('bash', () async {
     final bash = BashTool(
       _NeverRuns(),
@@ -94,12 +84,6 @@ class _NoFiles implements FileSearchPort {
     required String root,
     int limit = 25,
   }) async => const [];
-}
-
-class _NeverSpawns implements SubagentSpawner {
-  @override
-  Future<SubagentResult> spawn(SubagentSpawnRequest request) =>
-      throw StateError('must not spawn');
 }
 
 class _NeverRuns implements HarnessCommandRunner {

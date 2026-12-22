@@ -1,28 +1,26 @@
 ---
 title: Gedächtnis und Code-Intelligenz
-description: Wie der Arbeitsbereichs-Speicher (Fakten, Richtlinien, Notizblöcke) in die Prompts der Agenten gelangt und wie Code-Graph, LSP, strukturelle Suche und Debugger einander ergänzen.
+description: Wie das Arbeitsbereichs-Gedächtnis (Fakten, Richtlinien, Arbeitsnotizen) und das Bereichs-Gedächtnis in die Prompts der Agenten gelangen und wie Code-Graph, LSP, strukturelle Suche und Debugger einander ergänzen.
 slug: de-DE/handbuch/konzepte/gedaechtnis-und-wissen
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center gibt Agenten zwei Arten dauerhaften Bewusstseins: **Gedächtnis** (was dein Team entschieden und gelernt hat) und **Code-Intelligenz** (was dein Code definiert, aufruft und kompiliert).
 
-## Arbeitsbereichs-Gedächtnis: Fakten, Richtlinien und Notizblöcke
+## Gedächtnis: Fakten, Richtlinien, Bereichs-Gedächtnis und Arbeitsnotizen
 
 | Ebene | Zweck | Wie sie den Prompt erreicht |
 | --- | --- | --- |
 | **Fakten** | Wissen mit Vertrauenswert (Konventionen, Ergebnisse, Entscheidungen) | Wird über `search_memory` gesucht (plus eine kleine Stichwortauswahl beim Dispatch) |
 | **Richtlinien** | Regeln, die Agenten befolgen müssen, nach Bereich gruppiert | **Alle aktiven Richtlinien** werden ungefiltert in jeden Dispatch eingefügt |
-| **Arbeitsspeicher** | Privater Notizblock pro Agent | Wird wortgetreu in den Prompt dieses Agenten eingefügt |
+| **Bereichs-Gedächtnis** | Ein Markdown-Text pro Bereich plus angehängte Tickets und Dokumente, geschrieben von Personen und Agenten | Jeder Lauf im Bereich erhält ihn als Daten: die ersten 12.000 Zeichen und den Titel, Status und Auszug jedes Anhangs, den die Person des Laufs lesen kann |
+| **Arbeitsnotizen** | Der Notizblock einer Unterhaltung (`get_my_notes`, `update_my_notes`), vom Agenten der Unterhaltung gelesen und geschrieben | Wird wortgetreu in die Läufe der Unterhaltung eingefügt |
 
 - **Verlauf statt Überschreiben:** widerspricht ein Fakt einem alten, ersetzt er diesen, statt ihn zu überschreiben, und behält so eine Prüfspur.
 - **Geltungsbereich:** Domänen sind entweder arbeitsbereichsweit oder auf ein Repository beschränkt (Fakten innerhalb eines Repositorys, die sich auf dieses beziehen, stehen dort höher).
-- **Dispatch-Präambel:** enthält jede aktive Richtlinie, den Notizblock des Agenten und bis zu 5 per Stichwort passende Fakten (~1.200 Zeichen, nur für Aufgaben ab 20 Zeichen). Agenten rufen `search_memory` für die hybride Stichwort- und semantische Suche auf (die semantische Suche setzt voraus, dass das Embedding-Modell installiert ist, *bevor* Fakten geschrieben werden).
-- **Wer schreibt:** Agenten schreiben über `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` und `harmonize_memory`. Nach einem verifizierten Ziel oder `/refine` warten vorgeschlagene **Verbesserungen** auf Freigabe durch einen Menschen.
-
-:::note[Berechtigungen zum Lesen des Gedächtnisses]
-Lesezugriffe auf das Gedächtnis sind standardmäßig erlaubt: fehlende `memory_access_grant.*`-Einträge gelten als `read`, während Richtlinien-Schreibvorgänge (`propose_policy`) ein ausdrückliches `write` erfordern. Schreibe einen ausdrücklichen `none`-Eintrag, wenn eine Rolle eine Domäne nicht lesen darf.
-:::
+- **Dispatch-Präambel:** enthält jede aktive Richtlinie, das Bereichs-Gedächtnis, die Arbeitsnotizen der Unterhaltung und bis zu 5 per Stichwort passende Fakten (~1.200 Zeichen, nur für Aufgaben ab 20 Zeichen). Agenten rufen `search_memory` für die hybride Stichwort- und semantische Suche auf (die semantische Suche setzt voraus, dass das Embedding-Modell installiert ist, *bevor* Fakten geschrieben werden).
+- **Wer schreibt:** Agenten schreiben über `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` und `harmonize_memory`. Nach einem verifizierten Ziel oder `/refine` warten vorgeschlagene **Verbesserungen** auf Freigabe durch einen Menschen. Das Bereichs-Gedächtnis wird mit `update_space_memory`, `attach_to_space_memory` und `detach_from_space_memory` geschrieben.
+- **Bereichs-Gedächtnis im Vergleich zum Arbeitsbereichs-Gedächtnis:** Fakten und Richtlinien gelten für den ganzen Arbeitsbereich; das Bereichs-Gedächtnis hält fest, was ein Thema über seine Unterhaltungen hinweg braucht. Siehe [Ein Bereichs-Gedächtnis pflegen](/de-DE/handbuch/anleitungen/bereiche/#ein-bereichs-gedächtnis-pflegen).
 
 ## Code-Intelligenz: vier sich ergänzende Werkzeuge
 

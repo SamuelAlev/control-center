@@ -1,4 +1,3 @@
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
@@ -24,12 +23,12 @@ import 'package:drift/drift.dart';
 /// filters on ends with those two columns and the order comes from the index.
 @TableIndex(name: 'idx_agent_run_logs_started', columns: {#startedAt, #id})
 @TableIndex(
-  name: 'idx_agent_run_logs_agent_started',
-  columns: {#agentId, #startedAt, #id},
-)
-@TableIndex(
   name: 'idx_agent_run_logs_conversation_started',
   columns: {#conversationId, #startedAt, #id},
+)
+@TableIndex(
+  name: 'idx_agent_run_logs_conversation_role_started',
+  columns: {#conversationId, #runRole, #startedAt, #id},
 )
 @TableIndex(
   name: 'idx_agent_run_logs_space_started',
@@ -58,13 +57,12 @@ class AgentRunLogsTable extends Table {
   /// Id.
   TextColumn get id => text()();
 
-  /// The agent that performed the run.
-  ///
-  /// `CASCADE` because the column is required (`AgentRunLog.agentId` is
-  /// non-null), so the run cannot outlive its agent as a `SET NULL` row:
-  /// deleting an agent is the confirmed "delete it with its history" act.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
+  /// Who in [conversationId] ran: a `RunRole` name (`agent` for the
+  /// conversation's agent, `checker` for its checker).
+  TextColumn get runRole => text()
+      // ignore: recursive_getters
+      .check(runRole.isIn(AgentsStoredValues.runRole))
+      .withDefault(const Constant('agent'))();
 
   /// The workspace the run was executed in (this file's workspace).
   TextColumn get workspaceId => text()();

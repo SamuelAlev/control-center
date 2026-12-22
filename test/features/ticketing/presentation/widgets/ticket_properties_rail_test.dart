@@ -1,7 +1,5 @@
-import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/cc_domain.dart' show WorkspaceMemberDto;
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
@@ -11,7 +9,6 @@ import 'package:cc_domain/features/ticketing/domain/entities/ticket_provider.dar
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_properties_rail.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_property_pickers.dart';
@@ -22,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/test_wrap.dart';
+import '../helpers/ticket_people.dart';
 
 /// A [PrsByRepoNotifier] that always returns an empty state without
 /// watching any real providers (no database, no API, no CLI probe).
@@ -54,7 +52,7 @@ class _StubTicketRepository implements TicketRepository {
   @override
   Future<Ticket?> getByExternal(TicketProvider p, String ek) async => null;
   @override
-  Future<List<Ticket>> forAgent(String w, String a) async => [];
+  Future<List<Ticket>> forAssignee(String w, String userId) async => [];
   @override
   Future<List<Ticket>> childrenOf(String w, String p) async => [];
   @override
@@ -88,23 +86,12 @@ class _StubTicketRepository implements TicketRepository {
   ) async => [];
 }
 
-Agent _agent(String id, String name) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/agents/$id.md',
-  workspaceId: 'ws1',
-  skills: AgentSkills([]),
-  createdAt: DateTime(2026),
-);
-
 Ticket _ticket({
   String id = 't1',
   String title = 'Test Ticket',
   TicketStatus status = TicketStatus.open,
   TicketPriority priority = TicketPriority.none,
-  String? assignedAgentId,
-  PrincipalType assigneeType = PrincipalType.agent,
+  String? assignedUserId,
   String? projectId,
   List<TicketCollaborator> collaborators = const [],
 }) => Ticket(
@@ -113,15 +100,14 @@ Ticket _ticket({
   title: title,
   status: status,
   priority: priority,
-  assignedAgentId: assignedAgentId,
-  assigneeType: assigneeType,
+  assignedUserId: assignedUserId,
   projectId: projectId,
   collaborators: collaborators,
   createdAt: DateTime(2026, 1, 1),
   updatedAt: DateTime(2026, 1, 1),
 );
 
-Widget _wrapRail(Ticket ticket, {List<Agent> agents = const []}) {
+Widget _wrapRail(Ticket ticket, {List<WorkspaceMemberDto> people = const []}) {
   const repo = _StubTicketRepository();
   final bus = DomainEventBus();
   final workflow = TicketWorkflowService(repository: repo, eventBus: bus);
@@ -130,9 +116,7 @@ Widget _wrapRail(Ticket ticket, {List<Agent> agents = const []}) {
     overrides: [
       ticketRepositoryProvider.overrideWithValue(repo),
       ticketWorkflowServiceProvider.overrideWithValue(workflow),
-      workspaceAgentsProvider.overrideWith(
-        (ref, workspaceId) => Stream.value(agents),
-      ),
+      ...ticketPeopleOverrides(others: people),
       workspaceProjectsProvider.overrideWith(
         (ref, workspaceId) => Stream.value(const <Project>[]),
       ),
@@ -199,15 +183,13 @@ void main() {
     });
 
     testWidgets('renders unassigned when no assignee', (tester) async {
-      await tester.pumpWidget(_wrapRail(_ticket(assignedAgentId: null)));
+      await tester.pumpWidget(_wrapRail(_ticket(assignedUserId: null)));
       expect(find.text('Unassigned'), findsOneWidget);
     });
 
     testWidgets('renders user assignee as You', (tester) async {
       await tester.pumpWidget(
-        _wrapRail(
-          _ticket(assignedAgentId: 'user-1', assigneeType: PrincipalType.user),
-        ),
+        _wrapRail(_ticket(assignedUserId: kTicketTestMe)),
       );
       expect(find.text('You'), findsAtLeast(1));
     });
@@ -230,14 +212,14 @@ void main() {
           TicketCollaborator(
             id: 'c1',
             ticketId: 't1',
-            principalId: 'agent-1',
+            userId: 'u-alice',
             role: TicketCollaboratorRole.collaborator,
             joinedAt: DateTime(2026, 1, 1),
           ),
         ],
       );
       await tester.pumpWidget(
-        _wrapRail(ticket, agents: [_agent('agent-1', 'Alice')]),
+        _wrapRail(ticket, people: [ticketTestMember('u-alice', 'Alice')]),
       );
       await tester.pump();
 
@@ -297,36 +279,13 @@ void main() {
       expect(find.text('Linked pull requests'), findsOneWidget);
     });
 
-    testWidgets('collaborator name renders for non-user collaborator', (
-      tester,
-    ) async {
+    testWidgets('the signed-in collaborator shows as You', (tester) async {
       final ticket = _ticket(
         collaborators: [
           TicketCollaborator(
             id: 'c1',
             ticketId: 't1',
-            principalId: 'agent-bob',
-            role: TicketCollaboratorRole.collaborator,
-            joinedAt: DateTime(2026, 1, 1),
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        _wrapRail(ticket, agents: [_agent('agent-bob', 'Bob')]),
-      );
-      await tester.pump();
-
-      expect(find.text('Bob'), findsAtLeast(1));
-    });
-
-    testWidgets('collaborator shows as You for isUser', (tester) async {
-      final ticket = _ticket(
-        collaborators: [
-          TicketCollaborator(
-            id: 'c1',
-            ticketId: 't1',
-            principalId: 'user-1',
-            collaboratorType: PrincipalType.user,
+            userId: kTicketTestMe,
             role: TicketCollaboratorRole.collaborator,
             joinedAt: DateTime(2026, 1, 1),
           ),
@@ -335,7 +294,6 @@ void main() {
       await tester.pumpWidget(_wrapRail(ticket));
       await tester.pump();
 
-      // The collaborator name should show 'You' since isUser is true.
       expect(find.text('You'), findsAtLeast(1));
     });
 

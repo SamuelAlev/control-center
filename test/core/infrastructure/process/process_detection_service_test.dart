@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_infra/src/process/process_detection_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,11 +22,6 @@ class _FakeAgentRunLogRepository implements AgentRunLogRepository {
     String pipelineStepId,
   ) async => const [];
 
-  @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => null;
   final List<AgentRunLog> _logs;
 
   /// Serves only unfinished runs, as the store's status filter does.
@@ -85,47 +79,12 @@ class _FakeAgentRunLogRepository implements AgentRunLogRepository {
     String pipelineRunId,
   ) async => const [];
   @override
-  Stream<List<AgentRunLog>> watchByAgent(String workspaceId, String agentId) =>
-      Stream.value(_logs.where((l) => l.agentId == agentId).toList());
-
-  @override
   Future<AgentRunLog?> getById(String workspaceId, String id) async => _logs
       .cast<AgentRunLog?>()
       .firstWhere((l) => l?.id == id, orElse: () => null);
 
   @override
   Future<void> upsert(AgentRunLog log) async {}
-}
-
-class _FakeAgentRepository implements AgentRepository {
-  _FakeAgentRepository(this._agents);
-  final List<Agent> _agents;
-
-  @override
-  Stream<List<Agent>> watchAll() => Stream.value(_agents);
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      Stream.value(_agents.where((a) => a.workspaceId == workspaceId).toList());
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      _agents.cast<Agent?>().firstWhere((a) => a?.id == id, orElse: () => null);
-
-  @override
-  Future<Agent?> findByWorkspaceAndName(
-    String workspaceId,
-    String name,
-  ) async => _agents.cast<Agent?>().firstWhere(
-    (a) => a?.workspaceId == workspaceId && a?.name == name,
-    orElse: () => null,
-  );
-
-  @override
-  Future<void> upsert(Agent agent) async {}
-
-  @override
-  Future<void> delete(String workspaceId, String id) async {}
 }
 
 class _FakeWorkspaceRepository implements WorkspaceRepository {
@@ -176,13 +135,11 @@ class _FakeWorkspaceRepository implements WorkspaceRepository {
 
 AgentRunLog _runningLog({
   String id = 'log-1',
-  String agentId = 'agent-1',
   String? workspaceId,
   int? pid = 1,
 }) {
   return AgentRunLog(
     id: id,
-    agentId: agentId,
     workspaceId: workspaceId,
     startedAt: DateTime(2024),
     status: RunStatus.running,
@@ -192,10 +149,30 @@ AgentRunLog _runningLog({
 
 void main() {
   group('ProcessDetectionService', () {
+    test('a run is named by its model, a checker run marked', () {
+      AgentRunLog run({RunRole role = RunRole.agent, String? model}) =>
+          AgentRunLog(
+            id: 'log-1',
+            startedAt: DateTime(2024),
+            status: RunStatus.running,
+            modelId: model,
+            adapter: 'claude',
+            runRole: role,
+          );
+
+      expect(ProcessDetectionService.runLabel(run(model: 'opus')), 'opus');
+      expect(
+        ProcessDetectionService.runLabel(
+          run(role: RunRole.checker, model: 'opus'),
+        ),
+        'opus · checker',
+      );
+      expect(ProcessDetectionService.runLabel(run()), 'claude');
+    });
+
     test('detect returns empty list when no running logs', () async {
       final service = ProcessDetectionService(
         runLogRepo: _FakeAgentRunLogRepository([]),
-        agentRepo: _FakeAgentRepository([]),
         workspaceRepo: _FakeWorkspaceRepository([]),
       );
 
@@ -208,7 +185,6 @@ void main() {
         runLogRepo: _FakeAgentRunLogRepository([
           _runningLog(id: 'log-1', pid: null),
         ]),
-        agentRepo: _FakeAgentRepository([]),
         workspaceRepo: _FakeWorkspaceRepository([]),
       );
 
@@ -221,13 +197,11 @@ void main() {
         runLogRepo: _FakeAgentRunLogRepository([
           AgentRunLog(
             id: 'log-1',
-            agentId: 'agent-1',
             startedAt: DateTime(2024),
             status: RunStatus.completed,
             pid: 42,
           ),
         ]),
-        agentRepo: _FakeAgentRepository([]),
         workspaceRepo: _FakeWorkspaceRepository([]),
       );
 
@@ -242,7 +216,6 @@ void main() {
         runLogRepo: _FakeAgentRunLogRepository([
           _runningLog(workspaceId: 'ws-a', pid: child.pid),
         ]),
-        agentRepo: _FakeAgentRepository([]),
         workspaceRepo: _FakeWorkspaceRepository([]),
       );
 
@@ -265,7 +238,6 @@ void main() {
           runLogRepo: _FakeAgentRunLogRepository([
             _runningLog(workspaceId: 'ws-a', pid: child.pid),
           ]),
-          agentRepo: _FakeAgentRepository([]),
           workspaceRepo: _FakeWorkspaceRepository([]),
         );
         bool alive(int target) =>

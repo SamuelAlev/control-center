@@ -106,7 +106,7 @@ void main() {
       workingDirectory: dir.path,
       workspaceId: 'ws',
       conversationId: 'conv',
-      agentId: 'agent',
+      runRole: 'agent',
     );
   });
   tearDown(() => dir.deleteSync(recursive: true));

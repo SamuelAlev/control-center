@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -32,6 +31,7 @@ import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _NoopSandbox implements SandboxPort {
@@ -42,11 +42,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -159,8 +154,12 @@ void main() {
     addTearDown(lsp.dispose);
     final loop = _ToolCallingLoop(manager, tempDir.path);
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws-1',
+        conversationId: 'conv-1',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: const HostExecutionGate(
           posture: HostExecutionPosture.sandboxed,
@@ -169,7 +168,6 @@ void main() {
         sandboxManager: manager,
         confirmationPort: _Approve(),
         lspSupervisor: lsp,
-        agentRepo: _UnusedAgentRepo(),
         runLogRepo: _UnusedRunLogRepo(),
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -199,11 +197,7 @@ void main() {
       cliName: 'cc-harness',
       prompt: 'do the thing',
       agentDirHostPath: tempDir.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent-1',
-      workspaceId: 'ws-1',
-      conversationId: 'conv-1',
       spaceId: 'space-1',
       runLogId: 'run-1',
       requestedByUserId: 'olga',
@@ -216,7 +210,7 @@ void main() {
     expect(loop.bashOutput, contains('hi'));
     expect(
       loop.openDuringRun,
-      containsAll(['harness-agent-1::conv-1::d1', 'lsp-agent-1::conv-1::d1']),
+      containsAll(['harness-agent::conv-1::d1', 'lsp-agent::conv-1::d1']),
       reason: 'both tools ran in their own per-run sessions',
     );
     expect(manager.sessionIds, isEmpty);

@@ -19,7 +19,16 @@ abstract interface class MeetingRecordingControlPort {
   /// Starts a recording on the host and returns the server-minted meeting id
   /// (used for [ingestAudio] / [stopRecording] and the `meeting.watchSegments`
   /// subscription). [mode] is a `MeetingMode` name (`remote` / `inPerson`).
-  Future<String> startRecording({required String title, required String mode});
+  ///
+  /// With [noiseSuppression] the host turns down what is not the voice in
+  /// the microphone channel (music, a television, room noise) before it
+  /// transcribes; the audio it keeps is the audio as sent either way. It is
+  /// the input profile's choice (`VoiceInputProcessing.noiseSuppression`).
+  Future<String> startRecording({
+    required String title,
+    required String mode,
+    required bool noiseSuppression,
+  });
 
   /// Streams one PCM16 (16 kHz mono) [pcm] batch on [channel] (`me` = mic,
   /// `them` = system/screenshare audio) into the host session for [meetingId].

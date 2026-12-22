@@ -254,7 +254,7 @@ class _ExpandedBody extends StatelessWidget {
               style: CcTypography.label.copyWith(color: tokens.textTertiary),
             ),
             const SizedBox(height: AppSpacing.xs),
-            ReviewFindingConfirmers(agentIds: payload.confirmedBy),
+            ReviewFindingConfirmers(confirmedBy: payload.confirmedBy),
           ],
           if (payload.statusUpdatedBy != null ||
               payload.statusReason != null ||

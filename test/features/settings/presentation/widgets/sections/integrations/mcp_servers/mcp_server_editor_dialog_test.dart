@@ -5,6 +5,7 @@ import 'package:cc_domain/features/mcp/domain/value_objects/mcp_server_draft.dar
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/mcp/providers/workspace_mcp_servers_provider.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/integrations/mcp_servers/mcp_server_editor_dialog.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../../../helpers/test_wrap.dart';
+import 'fake_workspace_mcp_server_control.dart';
 
 /// The shared editor: what it sends for a command server and a remote one,
 /// with write-only values as set/remove by name.
@@ -37,12 +39,18 @@ void main() {
     final drafts = <McpServerDraft>[];
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [canUseHostProvider.overrideWithValue(owner)],
+        overrides: [
+          canUseHostProvider.overrideWithValue(owner),
+          workspaceMcpServerControlProvider.overrideWithValue(
+            FakeWorkspaceMcpServerControl(),
+          ),
+        ],
         child: testWrapWithToastOverlay(
           Builder(
             builder: (context) => CcButton(
               onPressed: () => showMcpServerEditor(
                 context,
+                workspaceId: 'ws-1',
                 scope: scope,
                 existing: existing,
                 onSave: (draft) async {
@@ -219,6 +227,102 @@ void main() {
     expect(draft.headerSet, {'Authorization': 'Bearer t'});
     expect(draft.headerRemove, isEmpty);
     expect(draft.envSet, isEmpty);
+    expect(draft.oauthClientId, isNull);
+    expect(draft.oauthClientSecret, isNull);
+  });
+
+  testWidgets('the OAuth client sits under Advanced, closed until opened or '
+      'until it holds something wrong', (tester) async {
+    final drafts = await open(tester, scope: McpServerScope.personal);
+    await tester.enterText(field(l10n.nameLabel), 'figma');
+    await tester.enterText(
+      field(l10n.mcpServerUrlLabel),
+      'https://mcp.example.com/mcp',
+    );
+    expect(find.text(l10n.advanced), findsOneWidget);
+    expect(find.text(l10n.providerClientId), findsNothing);
+
+    await tester.tap(find.text(l10n.advanced));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(l10n.providerClientId), 'has space');
+
+    // Closed again, the typed value stays and its error reopens the section.
+    await tester.tap(find.text(l10n.advanced));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.providerClientId), findsNothing);
+    await tester.tap(find.widgetWithText(CcButton, l10n.save));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.mcpServerOauthClientInvalid), findsOneWidget);
+    expect(drafts, isEmpty);
+
+    await tester.enterText(field(l10n.providerClientId), 'abc123');
+    await save(tester);
+    expect(drafts.single.oauthClientId, 'abc123');
+  });
+
+  testWidgets('a remote server takes a pre-registered OAuth client and shows '
+      'the redirect URL it has to allow', (tester) async {
+    final created = DateTime.utc(2026, 12, 20);
+    final drafts = await open(
+      tester,
+      existing: McpServerDefinition(
+        id: 'srv-9',
+        workspaceId: 'ws-1',
+        name: 'figma',
+        transport: McpServerTransport.http,
+        url: 'https://mcp.example.com/mcp',
+        oauthClientId: 'abc123',
+        hasOauthClientSecret: true,
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+
+    expect(find.text(l10n.mcpServerOauthClientTitle), findsOneWidget);
+    expect(
+      find.text('https://cc.example.com/oauth/mcp/callback'),
+      findsOneWidget,
+    );
+    // The stored secret is never shown, only that there is one.
+    expect(find.text(l10n.mcpServerOauthClientSecretStored), findsOneWidget);
+
+    // Nothing typed: the client stays, and no secret is sent.
+    await save(tester);
+    expect(drafts.single.oauthClientId, 'abc123');
+    expect(drafts.single.oauthClientSecret, isNull);
+  });
+
+  testWidgets('another client id keeps no stored secret, and a secret needs '
+      'a client id', (tester) async {
+    final created = DateTime.utc(2026, 12, 20);
+    final drafts = await open(
+      tester,
+      existing: McpServerDefinition(
+        id: 'srv-9',
+        workspaceId: 'ws-1',
+        name: 'figma',
+        transport: McpServerTransport.http,
+        url: 'https://mcp.example.com/mcp',
+        oauthClientId: 'abc123',
+        hasOauthClientSecret: true,
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+
+    await tester.enterText(field(l10n.providerClientId), '');
+    await tester.enterText(field(l10n.providerClientSecret), 'new-secret');
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.mcpServerOauthClientSecretStored), findsNothing);
+    await tester.tap(find.widgetWithText(CcButton, l10n.save));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.mcpServerOauthClientInvalid), findsOneWidget);
+    expect(drafts, isEmpty);
+
+    await tester.enterText(field(l10n.providerClientId), 'another');
+    await save(tester);
+    expect(drafts.single.oauthClientId, 'another');
+    expect(drafts.single.oauthClientSecret, 'new-secret');
   });
 
   testWidgets('only the server owner is offered a personal command server', (

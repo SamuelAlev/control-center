@@ -59,7 +59,7 @@ void main() {
             builder: (_, _) => child,
           ),
           GoRoute(
-            path: settingsAgentsRoute(workspaceIdParam),
+            path: settingsModelsRoute(workspaceIdParam),
             builder: (_, _) => child,
           ),
           GoRoute(

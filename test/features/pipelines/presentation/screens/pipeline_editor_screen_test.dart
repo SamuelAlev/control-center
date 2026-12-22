@@ -10,7 +10,6 @@ import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigge
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
-import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipeline_editor_screen.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_config_editor.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_editor_canvas.dart';
@@ -22,7 +21,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../fakes/fake_agent_repository.dart';
 import '../../../../helpers/test_wrap.dart';
 
 const _workspaceId = 'ws-1';
@@ -255,11 +253,8 @@ Widget _wrap(_FakePipelineRepo repo, _FakeTriggerRepo triggers) {
       reposForWorkspaceProvider(
         _workspaceId,
       ).overrideWith((ref) => Stream.value(const [])),
-      agentRepositoryProvider.overrideWithValue(FakeAgentRepository()),
     ],
-    child: testWrap(
-      const PipelineEditorScreen(pipelineId: _pipelineId),
-    ),
+    child: testWrap(const PipelineEditorScreen(pipelineId: _pipelineId)),
   );
 }
 
@@ -440,7 +435,7 @@ void main() {
       expect(find.text('Unsaved changes'), findsNothing);
     });
 
-    testWidgets('the cap edited in the trigger panel saves with the draft', (
+    testWidgets('the caps edited in the trigger panel save with the draft', (
       tester,
     ) async {
       final repo = _FakePipelineRepo(
@@ -455,19 +450,22 @@ void main() {
       await tester.pump();
       expect(find.text('Unsaved changes'), findsNothing);
 
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(TriggerNodePanel),
-          matching: find.byType(CcTextField),
-        ),
-        '2',
+      // The concurrency field, then the cost cap in whole dollars.
+      final fields = find.descendant(
+        of: find.byType(TriggerNodePanel),
+        matching: find.byType(CcTextField),
       );
+      expect(fields, findsNWidgets(2));
+      await tester.enterText(fields.first, '2');
       await tester.pump();
       expect(find.text('Unsaved changes'), findsOneWidget);
+      await tester.enterText(fields.last, '5');
+      await tester.pump();
 
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(repo.lastUpsert?.maxParallelRuns, 2);
+      expect(repo.lastUpsert?.maxCostMicros, 5000000);
     });
 
     testWidgets('selecting a trigger node shows the trigger panel', (

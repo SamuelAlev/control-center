@@ -2,7 +2,7 @@
 title: Model sağlayıcıları ve adaptörler
 description: Model sağlayıcılarını bağlayın, yerleşik çalıştırıcı ile Claude Code arasında geçiş yapın, hesapları döndürün ve araç bağlamını ile istem önbelleklemeyi ayarlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/adaptorler
-sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
+sourceHash: 2e44f476fe4000333d2f13ad4eb9548f9babdbe7
 ---
 
 Tüm çalıştırıcı ve sağlayıcı kurulumu **Ayarlar → Sunucu → Model sağlayıcıları** altındadır. Kimlik bilgileri sunucu genelindedir (çalışma alanları arasında paylaşılır) ve algılama her zaman **sunucu ana makinesinin** `PATH`'ini yoklar.
@@ -28,7 +28,7 @@ Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini ve diğerleri, yerleşik ada
 
 Bir sağlayıcıyı tek bir çalışma alanı için kısıtlamak istiyorsanız, **izin ver** anahtarını kapatın.
 
-Ajan başına bir adaptör ve model atayın: **Ayarlar → Çalışma alanı → Ajanlar** altında. Fiyatlar ve bağlam pencereleri [models.dev](https://models.dev) adresinden gelir (listede olmayan modeller bilinmeyen fiyatla yine de çalışır). Yeni çalışma alanlarındaki hazır ajanlar ayarlanmamış olarak başlar ve yapılandırılana kadar yerleşik Anthropic varsayılanına geri döner.
+Bir konuşmanın çalışacağı modeli yazma alanından, çalışma alanı varsayılanını ise **Ayarlar → Çalışma alanı → Modeller** altından seçin; bkz. [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/). Fiyatlar ve bağlam pencereleri [models.dev](https://models.dev) adresinden gelir (listede olmayan modeller yine de bilinmeyen fiyatla çalışır).
 
 ## Birden fazla hesapta döndürme
 
@@ -38,7 +38,7 @@ Ek girişler eklemek için **Hesap ekle** (**Claude Code hesapları** altında) 
 - **Sırayla:** her gönderimde bir sonraki hesaba geçer.
 - **Tek tek:** diğerine geçmeden önce bir hesabın kotasını tüketir.
 
-Kotası tükenmiş hesaplar **sıfırlanana kadar kota dışı** olarak gösterilir ve otomatik olarak atlanır. Döndürmeyi ajan başına, ajanın kendi **Hesaplar** sekmesinde geçersiz kılabilirsiniz (**Çalışma alanının hesaplarına sıfırla** devralmayı geri yükler).
+Kotası tükenmiş hesaplar **sıfırlanana kadar kota dışı** olarak gösterilir ve otomatik olarak atlanır.
 
 ### Claude Code hesapları ve sıkıştırma
 
@@ -48,24 +48,24 @@ Control Center, her Claude Code hesabı için yalıtılmış yapılandırma dizi
 Adaptör başına **Ek argümanlar** ve **Ortam değişkenleri** cihazınızda kalır ve sunucu çalıştırmalarına gönderilmez. Kimlik bilgilerini bunun yerine **Model sağlayıcıları** bölümüne koyun.
 :::
 
-### İçerik sentezleyici
+### Kısa işler
 
-Varsayılan olarak gelen **İçerik sentezleyici** ajanı konuşma başlıklarını, `/btw` yanıtlarını, `/handoff` belgelerini ve `/goal` görüşmelerini yazar. Ona küçük ve hızlı bir model verin; ton ve uzunluğu ayarlamak için persona'sını düzenleyin ya da bu özellikleri devre dışı bırakmak için silin.
+Konuşma başlıkları, `/btw` ve `/handoff` yanıtları ile `/goal` görüşmesi, çalışma alanının **Kısa işler için model** ayarını kullanır (**Ayarlar → Çalışma alanı → Modeller**). Ona küçük ve hızlı bir model verin; **Otomatik** seçeneği varsayılan modelin sağlayıcısından birini seçer.
 
 ## Araç bağlamını ve istem önbelleklemeyi ayarlayın
 
 Ajanların her istekte neden yalnızca bir araç alt kümesini yüklediğine dair ayrıntılar için [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) sayfasına bakın.
 
 - **İstemi inceleyin:** bir konuşma üstbilgisindeki bağlam kullanımı göstergesine tıklayın → **Daha fazlasını gör** (ya da `/context` komutunu çalıştırın). **Araç tanımları** / **MCP ve dinamik araçlar** (doğrudan küme) ve **İstek üzerine yüklenen araçlar** (ertelenmiş dizin; `--tool-deferral=off` olduğunda boş) alanlarını kontrol edin.
-- **Kötü araç seçimlerini düzeltin:** çalıştırma günlüğünü açın (**Ajanlar → Günlükler → Görüntüle**) ve `[harness] loaded N deferred tool(s)` ifadesini arayın:
+- **Kötü araç seçimlerini düzeltin:** [Çalıştırmalar sayfasında](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#bir-çalıştırmayı-bulma) çalıştırmayı açın, ardından **Ham günlük** bölümüne gidin ve `[harness] loaded N deferred tool(s)` ifadesini arayın:
   - *Günlük yok ve ajan aracın eksik olduğunu söyledi:* bu bir istem sorunu; ona aracı aramasını söyleyin.
   - *Arama günlüğe kaydedildi, ancak hiçbir şey yüklenmedi:* erişim kaçırması; MCP aracının açıklamasına daha zengin eş anlamlı anahtar kelimeler ekleyin.
   - *Yanlış araç seçildi:* açıklamalar birbirine fazla benziyor; bunları birleştirin ya da net biçimde ayırt edin.
-- **Önbellek isabet oranlarını yüksek tutun:** **Gözlemlenebilirlik → Öngörüler → Önbellek oranı** bölümünü kontrol edin. Bir konuşmanın ortasında model ya da akıl yürütme çabasını değiştirmekten kaçının, sıkıştırmayı sık yapmak yerine derinlemesine yapın ve zaman damgalarını statik talimatların dışında tutun.
+- **Önbellek isabet oranlarını yüksek tutun:** **Gözlemlenebilirlik → İçgörüler → Önbellek oranı** bölümünü kontrol edin. Her turda model ya da efor değiştirmekten kaçının, sık sık değil derinlemesine sıkıştırın ve zaman damgalarını statik talimatların dışında tutun.
 
 ## İlgili kılavuzlar
 
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/)
 - [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 - [MCP istemcilerini ve sunucularını bağlayın](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
 

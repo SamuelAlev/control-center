@@ -99,16 +99,6 @@ void main() {
         isNull,
       );
     });
-
-    test('PlanNodeLocus has no direct route', () {
-      expect(
-        routeForLocus(
-          workspaceId,
-          const PlanNodeLocus(orchestrationId: 'orch-1', nodeId: 'node-1'),
-        ),
-        isNull,
-      );
-    });
   });
 
   group('FollowedPrincipalNotifier', () {

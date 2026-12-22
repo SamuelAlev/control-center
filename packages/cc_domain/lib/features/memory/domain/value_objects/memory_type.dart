@@ -127,8 +127,8 @@ enum MemoryType {
     return MemoryType.fact;
   }
 
-  /// Human-readable, sentence-case display label (mirrors the `AgentRole.label`
-  /// precedent — short enum labels live on the enum, not in l10n).
+  /// Human-readable, sentence-case display label (short enum labels live on
+  /// the enum, not in l10n).
   String get label {
     switch (this) {
       case MemoryType.fact:

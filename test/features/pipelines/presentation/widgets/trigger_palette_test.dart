@@ -22,11 +22,6 @@ void main() {
         types.toSet(),
         hasLength(3 + EventPayloadMapper.knownEventTypes.length),
       );
-      expect(
-        entries.where((e) => e.title == l10n.pipelineOnEvent),
-        isEmpty,
-        reason: 'the generic On event card is replaced by per-event rows',
-      );
     });
 
     test('domain event rows have a human description, not the type name', () {

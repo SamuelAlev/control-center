@@ -3,7 +3,6 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart'
     show conversationReadRepositoryProvider;
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_helpers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
@@ -21,10 +20,10 @@ import '../../../../../helpers/fake_conversation_read_repository.dart';
 /// The window a freshly opened conversation ships: [kSpaceFeedLiveWindow].
 const int _windowSize = kSpaceFeedLiveWindow;
 
-/// A conversation of [_windowSize] agent turns, each from a DIFFERENT agent.
+/// A conversation of [_windowSize] agent turns whose transcripts are elided.
 ///
-/// The distinct sender is the instrument: an agent row watches
-/// `agentDetailProvider(message.senderId)` as it builds, so the set of agent
+/// The elided transcript is the instrument: an agent row watches
+/// `messageDetailProvider(message.id)` as it builds, so the set of message
 /// ids the container was ever asked for IS the set of rows that were built —
 /// including the ones built off-screen purely to be measured and thrown away,
 /// which is exactly what this test is here to bound.
@@ -34,7 +33,7 @@ List<Message> _window() => List.generate(
     id: 'm$i',
     spaceId: 'ch-1',
     conversationId: 'ch-1',
-    senderId: 'agent-$i',
+    senderId: 'main',
     senderType: SenderType.agent,
     content: 'Turn $i',
     messageType: MessageType.agentTurn,
@@ -107,17 +106,13 @@ Future<Set<String>> _openFeed(
         conversationReadRepositoryProvider.overrideWithValue(
           FakeConversationReadRepository(),
         ),
-        for (var i = 0; i < _windowSize; i++)
-          agentDetailProvider('agent-$i').overrideWith((ref) async {
-            built.add('agent-$i');
-            return null;
-          }),
         // A row that gets as far as fetching its elided transcript would dial
         // the server; the point of the test is that most rows never do.
         for (var i = 0; i < _windowSize; i++)
-          messageDetailProvider(
-            'm$i',
-          ).overrideWith((ref) => Stream.value(null)),
+          messageDetailProvider('m$i').overrideWith((ref) {
+            built.add('m$i');
+            return Stream.value(null);
+          }),
       ],
       child: MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,

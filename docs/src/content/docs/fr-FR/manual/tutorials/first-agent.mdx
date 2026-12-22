@@ -1,45 +1,41 @@
 ---
 title: Lancer votre premier agent
-description: Créez un agent, envoyez-lui une tâche dans un espace et examinez l’exécution terminée.
+description: Choisissez un modèle, confiez une tâche à un agent dans un espace et examinez l’exécution terminée.
 slug: fr-FR/manuel/tutoriels/premier-agent
-sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
+sourceHash: 3e58426a8cf00bae76c63f8fe1d98a4f29253762
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ce que vous allez construire :** votre propre agent configuré, un espace pour lui parler et une exécution terminée sur une copie isolée de votre dépôt.
+**Ce que vous allez construire :** un espace avec une conversation, une exécution terminée qui travaille sur une copie isolée de votre dépôt, et son entrée sur la page Exécutions.
 
 **Prérequis :** [Votre premier espace de travail](/fr-FR/manuel/tutoriels/premier-espace-de-travail/) terminé, avec un dépôt enregistré et au moins un fournisseur de modèles connecté.
 
 <Steps>
 
-1. **Créer un agent**
+1. **Créer un espace**
 
-   Ouvrez **Paramètres → Espace de travail → Agents** et cliquez sur **Nouveaux**. Dans l’onglet **Paramètres**, renseignez :
-   - **Nom :** un identifiant court utilisé après `@`, par exemple `alice`
-   - **Titre :** par ex. `Backend engineer`
-   - **Adaptateur :** `Control Center (built-in)`
-   - **Modèle :** n’importe quel modèle proposé par votre fournisseur connecté
-
-   Cliquez sur **Enregistrer les modifications**. L’agent apparaît dans l’effectif avec un anneau de statut vide.
-
-2. **Créer un espace**
-
-   Cliquez sur **+** à côté de **Espaces** dans la barre latérale, nommez l’espace, sélectionnez votre nouvel agent sous **Ajouter des agents**, laissez votre dépôt coché sous **Dépôts à inclure**, puis cliquez sur **Créer**.
+   Cliquez sur **+** à côté de **Espaces** dans la barre latérale, donnez un nom à l’espace, laissez votre dépôt coché sous **Dépôts à inclure**, puis cliquez sur **Créer**.
 
    Control Center prépare une copie séparée du dépôt sur sa propre branche. Votre checkout local n’est jamais modifié.
 
+2. **Choisissez un modèle**
+
+   Dans la barre d’outils de la zone de saisie, cliquez sur la puce du modèle. Dans **Modèle et effort**, choisissez un modèle de votre fournisseur connecté, réglez **Effort de raisonnement** si le modèle propose des niveaux, puis cliquez sur **Appliquer**.
+
+   Si votre espace de travail a déjà un modèle par défaut, la puce l’affiche et vous pouvez passer cette étape.
+
 3. **Envoyer une tâche**
 
-   Saisissez une tâche petite et vérifiable (comme ajouter un test, corriger un problème de lint ou renommer un symbole) puis appuyez sur Enter. Avec un seul agent dans l’espace, vous n’avez pas besoin de le mentionner avec `@`.
+   Saisissez une tâche petite et vérifiable (comme ajouter un test, corriger un problème de lint ou renommer un symbole) puis appuyez sur Enter.
 
    Le bouton d’envoi se transforme en bouton d’arrêt pendant que l’agent diffuse ses réflexions, appels d’outils et modifications.
 
-4. **Consulter le journal d’exécution**
+4. **Consultez l’exécution**
 
-   Si l’agent pose une question, répondez directement dans la conversation. Une fois terminé, ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez votre agent, puis ouvrez **Journaux**.
+   Si l’agent pose une question, répondez directement dans la conversation. Une fois terminé, ouvrez **Observabilité** dans le pied de la barre latérale et cliquez sur **Exécutions**.
 
-   Vous verrez une ligne d’exécution avec son état, sa durée, ses horodatages et son adaptateur, et l’anneau de l’effectif devient plein.
+   Vous verrez une ligne par exécution avec le modèle, le statut, la durée et la façon dont elle s’est terminée. Cliquez dessus pour la transcription et le journal brut.
 
 </Steps>
 
@@ -47,6 +43,6 @@ Voulez-vous transformer le résultat en demande de tirage (pull request) ? Deman
 
 ## Récapitulatif
 
-Vous avez créé un agent, lui avez donné un espace et une tâche réelle, et vérifié qu’il s’est exécuté en toute sécurité dans sa propre copie de votre dépôt.
+Vous avez choisi un modèle, donné à la conversation une vraie tâche, et vérifié que l’exécution s’est déroulée en toute sécurité dans sa propre copie de votre dépôt.
 
 **Ensuite :** [Examiner votre première demande de tirage](/fr-FR/manuel/tutoriels/premiere-pr/) pour inspecter les diffs, commenter et fusionner. Pour plus de contexte, voir [Fonctionnement des agents](/fr-FR/manuel/concepts/modele-agent/).

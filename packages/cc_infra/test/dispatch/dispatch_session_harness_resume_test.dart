@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_event.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_handle.dart';
@@ -23,6 +25,7 @@ import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/harness/file_transcript_store.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 class _Sandbox implements SandboxPort {
@@ -30,11 +33,6 @@ class _Sandbox implements SandboxPort {
   SandboxBackend get backend => SandboxBackend.none;
   @override
   Stream<SandboxEvent> events(SandboxHandle handle) => const Stream.empty();
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Agents implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -61,6 +59,54 @@ class _Credentials implements ProviderCredentialStore {
     String? accountLabel,
     String? credentialId,
   }) async {}
+}
+
+/// The run log as the lane check reads it: the agent's last run was on
+/// [lastAdapter] (none when null). Every write is accepted and dropped.
+class _RunLogs implements AgentRunLogRepository {
+  String? lastAdapter;
+
+  @override
+  Stream<List<AgentRunLog>> watchByConversation(
+    String workspaceId,
+    String conversationId,
+  ) => Stream.value([
+    if (lastAdapter != null)
+      AgentRunLog(
+        id: 'earlier',
+        workspaceId: workspaceId,
+        conversationId: conversationId,
+        startedAt: DateTime.utc(2026),
+        status: RunStatus.completed,
+        adapter: lastAdapter,
+      ),
+  ]);
+
+  @override
+  Future<void> upsert(AgentRunLog log) async {}
+
+  @override
+  Future<AgentRunLog?> getById(String workspaceId, String id) async => null;
+
+  @override
+  Future<bool> updateRuntime(
+    String workspaceId,
+    String runId, {
+    int? pid,
+    bool markRunning = false,
+    String? logPath,
+    String? contextSnapshotJson,
+    DateTime? lastOutputAt,
+    RunLiveness? liveness,
+    RunErrorFamily? errorFamily,
+    String? summary,
+    String? modelId,
+    String? effort,
+    String? taskFamily,
+  }) async => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 AgentPromptParts _parts(
@@ -97,13 +143,14 @@ void main() {
   late HttpServer server;
   late List<Map<String, dynamic>> requests;
   late int runNumber;
+  late _RunLogs runLogs;
 
   FileHarnessTranscriptStore store() =>
       FileHarnessTranscriptStore(workspaceDir: (_) => root.path);
   final key = FileHarnessTranscriptStore.keyFor(
     workspaceId: 'ws',
     conversationId: 'conversation',
-    agentId: 'agent',
+    runRole: RunRole.agent,
   );
 
   setUp(() async {
@@ -111,6 +158,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     requests = [];
     runNumber = 0;
+    runLogs = _RunLogs();
     server.listen((request) async {
       final body =
           jsonDecode(await utf8.decoder.bind(request).join())
@@ -150,15 +198,19 @@ void main() {
   Future<String> run(AgentPromptParts parts) async {
     runNumber++;
     final session = DispatchSession(
+      actor: testRunActor(
+        workspaceId: 'ws',
+        conversationId: 'conversation',
+        adapterId: 'cc-harness',
+        modelId: 'openai/test-model',
+      ),
       freshHistory: false,
-      readOnly: false,
       deps: SandboxDispatchDeps(
         hostExecution: const HostExecutionGate(
           posture: HostExecutionPosture.offByOwner,
         ),
         sandbox: _Sandbox(),
-        agentRepo: _Agents(),
-        runLogRepo: null,
+        runLogRepo: runLogs.lastAdapter == null ? null : runLogs,
         eventBus: null,
         resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
             AgentCommitIdentity.person((
@@ -190,11 +242,7 @@ void main() {
       userText: parts.userText,
       promptParts: parts,
       agentDirHostPath: root.path,
-      modelId: 'openai/test-model',
       callerEnv: const {},
-      agentId: 'agent',
-      workspaceId: 'ws',
-      conversationId: 'conversation',
       runLogId: 'run-$runNumber',
       mode: Mode.chat,
     );
@@ -202,7 +250,7 @@ void main() {
     final subscription = session.controller.stream.listen(events.add);
     await session.run().timeout(const Duration(seconds: 15));
     await subscription.cancel();
-    expect(events.whereType<ErrorEvent>(), isEmpty);
+    expect(events.whereType<ErrorEvent>().map((e) => e.content), isEmpty);
     final messages = requests.last['messages'] as List;
     final user = messages.cast<Map<Object?, Object?>>().lastWhere(
       (message) => message['role'] == 'user',
@@ -279,4 +327,21 @@ void main() {
       expect(stable, isNot(contains('new-standing-constraint')));
     },
   );
+
+  test('a run back from another lane resumes nothing from before the '
+      'detour and saves its own history for the next run', () async {
+    await run(_parts('before-the-detour', const []));
+    // The agent then ran on another lane; this run is the first back.
+    runLogs.lastAdapter = 'claude-code';
+    final back = await run(_parts('first-back', const []));
+    expect(back, isNot(contains('before-the-detour')));
+    // The first run back gets the full context, as a first run does.
+    expect(back, contains('standing-one'));
+    expect(back, contains('memory-exact-requirement'));
+    runLogs.lastAdapter = 'cc-harness';
+    await run(_parts('next', const []));
+    final history = jsonEncode(requests.last['messages']);
+    expect(history, contains('first-back'));
+    expect(history, isNot(contains('before-the-detour')));
+  });
 }

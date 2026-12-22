@@ -94,7 +94,7 @@ void main() {
 
   group('SandboxSpec', () {
     test(
-      'defaults: networkEnabled=true, egressAllowlist=[], mode=chat, agentId=null, guestWorkdir=null',
+      'defaults: networkEnabled=true, egressAllowlist=[], mode=chat, guestWorkdir=null',
       () {
         const spec = SandboxSpec(
           sessionId: 's1',
@@ -105,7 +105,6 @@ void main() {
         expect(spec.networkEnabled, true);
         expect(spec.egressAllowlist, isEmpty);
         expect(spec.mode, Mode.chat);
-        expect(spec.agentId, isNull);
         expect(spec.guestWorkdir, isNull);
       },
     );
@@ -116,7 +115,6 @@ void main() {
         sessionId: 's1',
         workspaceId: 'w1',
         bindMounts: [mount],
-        agentId: 'agent-1',
         networkEnabled: false,
         egressAllowlist: ['*.example.com'],
         guestWorkdir: '/work',
@@ -126,7 +124,6 @@ void main() {
       expect(spec.sessionId, 's1');
       expect(spec.workspaceId, 'w1');
       expect(spec.bindMounts, const [mount]);
-      expect(spec.agentId, 'agent-1');
       expect(spec.networkEnabled, false);
       expect(spec.egressAllowlist, const ['*.example.com']);
       expect(spec.guestWorkdir, '/work');
@@ -139,7 +136,6 @@ void main() {
         sessionId: 's1',
         workspaceId: 'w1',
         bindMounts: [mount],
-        agentId: 'a1',
         networkEnabled: false,
         egressAllowlist: ['*.example.com'],
         guestWorkdir: '/work',
@@ -149,7 +145,6 @@ void main() {
         sessionId: 's1',
         workspaceId: 'w1',
         bindMounts: [mount],
-        agentId: 'a1',
         networkEnabled: false,
         egressAllowlist: ['*.example.com'],
         guestWorkdir: '/work',
@@ -169,23 +164,6 @@ void main() {
     test('not equal when workspaceId differs', () {
       const a = SandboxSpec(sessionId: 's1', workspaceId: 'w1', bindMounts: []);
       const b = SandboxSpec(sessionId: 's1', workspaceId: 'w2', bindMounts: []);
-
-      expect(a, isNot(equals(b)));
-    });
-
-    test('not equal when agentId differs', () {
-      const a = SandboxSpec(
-        sessionId: 's1',
-        workspaceId: 'w1',
-        bindMounts: [],
-        agentId: 'a1',
-      );
-      const b = SandboxSpec(
-        sessionId: 's1',
-        workspaceId: 'w1',
-        bindMounts: [],
-        agentId: 'a2',
-      );
 
       expect(a, isNot(equals(b)));
     });

@@ -13,7 +13,7 @@ void main() {
     // What the pipeline tool files share; their test covers it.
     'pipeline_tool_support.dart',
     'memory_repo_scope_arg.dart',
-    'peer_agent_messaging.dart',
+    'caller_agent.dart',
   };
 
   /// Multi-tool files covered by a named aggregator rather than 1:1.

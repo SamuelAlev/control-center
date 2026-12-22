@@ -1,17 +1,16 @@
 import 'package:cc_data/cc_data.dart' show RigBackendView;
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/mcp/domain/ports/workspace_mcp_server_control.dart';
 import 'package:cc_domain/features/newsfeed/domain/entities/rss_feed.dart';
 import 'package:cc_infra/cc_infra.dart'
     show DiarizationModelInfo, EmbeddingModelInfo, VoiceModelInfo;
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/settings_registry.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/mcp/providers/workspace_mcp_servers_provider.dart';
 import 'package:control_center/features/newsfeed/providers/newsfeed_providers.dart';
 import 'package:control_center/features/rigs/providers/rig_providers.dart';
 import 'package:control_center/features/settings/providers/settings_search_providers.dart';
+import 'package:control_center/features/settings/providers/skill_list_providers.dart';
+import 'package:control_center/features/settings/providers/skill_source_providers.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/features/settings/settings_nav.dart';
 import 'package:control_center/features/settings/settings_search.dart';
@@ -201,14 +200,10 @@ void main() {
   });
 
   group('names from the pages\' data', () {
-    final agent = Agent(
-      id: 'agent-1',
+    const skill = SkillInfo(
       name: 'Release Shepherd',
-      title: 'Ships the train',
-      agentMdPath: '.cc/agent-1.md',
-      workspaceId: kTestWorkspaceId,
-      skills: AgentSkills(const []),
-      createdAt: DateTime(2026),
+      content: '',
+      description: 'Ships the train',
     );
     final feed = RssFeed(
       id: 'feed-1',
@@ -238,9 +233,8 @@ void main() {
               ),
             ],
           ),
-          workspaceAgentsProvider.overrideWith(
-            (ref, workspaceId) => Stream.value([agent]),
-          ),
+          skillListProvider.overrideWith((ref, workspaceId) async => [skill]),
+          skillSourcesProvider.overrideWith((ref, workspaceId) async => []),
           feedsProvider.overrideWith((ref) => Stream.value([feed])),
           workspaceMcpServersProvider.overrideWith(
             (ref, key) async =>
@@ -254,7 +248,8 @@ void main() {
       // The provider is auto-dispose: hold it while the lists arrive.
       container.listen(settingsSearchEntriesProvider, (_, _) {});
       await container.read(rigCapabilitiesProvider.future);
-      await container.read(workspaceAgentsProvider(kTestWorkspaceId).future);
+      await container.read(skillListProvider(kTestWorkspaceId).future);
+      await container.read(skillSourcesProvider(kTestWorkspaceId).future);
       await container.read(feedsProvider.future);
       await container.read(
         workspaceMcpServersProvider((
@@ -282,12 +277,12 @@ void main() {
       expect(first.match, 'iOS Simulator');
     });
 
-    test('an agent, a feed and an MCP server find their pages', () async {
+    test('a skill, a feed and an MCP server find their pages', () async {
       final live = await liveEntries();
 
-      final byAgent = searchIn(live, 'release shep').first;
-      expect(byAgent.item.id, 'workspace.agents');
-      expect(byAgent.match, 'Release Shepherd');
+      final bySkill = searchIn(live, 'release shep').first;
+      expect(bySkill.item.id, 'workspace.skills');
+      expect(bySkill.match, 'Release Shepherd');
 
       final byFeed = searchIn(live, 'lobsters').first;
       expect(byFeed.item.id, 'you.newsfeed');
@@ -350,17 +345,15 @@ void main() {
           overrides: [
             activeWorkspaceIdOverride(null),
             isDemoServerProvider.overrideWithValue(false),
-            workspaceAgentsProvider.overrideWith(
-              (ref, workspaceId) => Stream.value([agent]),
-            ),
+            skillListProvider.overrideWith((ref, workspaceId) async => [skill]),
           ],
         );
         addTearDown(container.dispose);
         container
           ..listen(settingsSearchEntriesProvider, (_, _) {})
           // Loaded all the same: the source is what keeps them out.
-          ..listen(workspaceAgentsProvider(kTestWorkspaceId), (_, _) {});
-        await container.read(workspaceAgentsProvider(kTestWorkspaceId).future);
+          ..listen(skillListProvider(kTestWorkspaceId), (_, _) {});
+        await container.read(skillListProvider(kTestWorkspaceId).future);
         final live = container.read(settingsSearchEntriesProvider);
         expect(live.where((e) => e.name == 'Release Shepherd'), isEmpty);
       },

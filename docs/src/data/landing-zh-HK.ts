@@ -150,11 +150,11 @@ export const zhHk: LandingCopy = {
       },
       {
         title: "切換帳戶",
-        description: "揀好每個代理可以用嘅帳戶，再按需要切換，執行時嘅上下文都唔會丟失。",
+        description: "為同一個供應商加入多個帳戶，然後輪流使用，運行嘅上下文都唔會丟失。",
         link: "管理模型供應商",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Control Center 帳戶池編輯器，顯示代理可以用嘅帳戶。",
+        alt: "Control Center 帳戶池編輯器，顯示供應商嘅帳戶同輪替設定。",
       },
       {
         title: "使用配額",
@@ -181,12 +181,12 @@ export const zhHk: LandingCopy = {
         alt: "Control Center 執行監察檢視，顯示即時運作嘅代理同執行分析。",
       },
       {
-        title: "技能與代理編輯器",
-        description: "編輯工作空間技能，設定每個代理嘅模型、指令同權限。",
+        title: "模型與技能",
+        description: "為每個對話揀模型同推理力度，設定工作區預設值，並編輯工作區技能。",
         link: "管理技能",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Control Center 技能編輯器同代理設定介面。",
+        alt: "Control Center 技能編輯器同模型設定介面。",
       },
     ],
     supporting: [
@@ -274,13 +274,13 @@ export const zhHk: LandingCopy = {
       {
         question: "我對一次代理執行有幾多控制？",
         answer:
-          "每個對話都可以使用僅提出建議、經核准後行動或者自由行動。權限同沙箱仍然限制允許嘅操作；冇核准人時，核准請求會被拒絕。軟預算上限會警告，硬上限會暫停，執行會留低記錄。",
+          "每個空間都可以用僅提出建議、經核准後行動或自由行動。權限同沙箱仍然限制允許嘅操作；冇核准人時，核准請求會被拒絕。每月工作區預算達到上限時，會暫停無人值守嘅運行；目標同排程會在其費用上限停止，而每次運行都會留低記錄。",
         links: [{ label: "查看呢啲控制", href: "/zh-HK/#boundaries" }],
       },
       {
-        question: "Orchestrate 計劃會唔會自動聘用代理？",
+        question: "計畫會唔會自動開始工作？",
         answer:
-          "唔會。Orchestrate 可以調查並提議角色、子工單同一份計劃，但聘用要等核准。Plan Studio 由發起對話入面嘅計劃列打開；只指派工單並唔會開始一次執行。",
+          "唔會。喺規劃模式下，代理會調查並喺對話入面交付一份計畫，喺你核准之前唔會運行任何嘢；你亦可以修訂或拒絕。單純指派工單亦唔會開始運行。",
         links: [{ label: "跟住範例工作流程", href: "/zh-HK/#workflows" }],
       },
       {

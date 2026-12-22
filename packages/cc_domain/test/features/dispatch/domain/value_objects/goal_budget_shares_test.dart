@@ -7,7 +7,6 @@ AgentGoalRun _goal({required int cap, required int spent}) => AgentGoalRun(
   workspaceId: 'ws-1',
   spaceId: 'sp-1',
   conversationId: 'conv-1',
-  agentId: 'agent-1',
   userText: 'Ship it',
   costCapMicros: cap,
   costMicros: spent,

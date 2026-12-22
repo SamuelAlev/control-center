@@ -20,7 +20,6 @@ class PermissionClassRow extends StatelessWidget {
     required this.local,
     required this.scopeType,
     required this.scopeId,
-    required this.agentContextId,
     required this.mode,
     required this.canEdit,
     required this.draft,
@@ -36,7 +35,6 @@ class PermissionClassRow extends StatelessWidget {
   final List<ActionPolicyRule> local;
   final ActionScopeType scopeType;
   final String scopeId;
-  final String? agentContextId;
   final Mode mode;
   final bool canEdit;
   final ActionDecision? draft;
@@ -56,7 +54,6 @@ class PermissionClassRow extends StatelessWidget {
       actionClass,
       rules: rules,
       spaceId: scopeType == ActionScopeType.space ? scopeId : null,
-      agentId: scopeType == ActionScopeType.agent ? scopeId : agentContextId,
       mode: mode,
       now: DateTime.now(),
     );
@@ -79,7 +76,6 @@ class PermissionClassRow extends StatelessWidget {
         : resolution.decision;
     final source = switch (resolution.source) {
       'workspace' => l.permissionWorkspaceScope,
-      'agent' => l.permissionAgentScope,
       'space' => l.permissionSpaceScope,
       'preset' => l.permissionModePreset,
       _ => l.permissionBuiltInDefault,

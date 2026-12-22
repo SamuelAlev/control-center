@@ -34,21 +34,6 @@ class WatchdogAdvisor implements Advisor {
          extraInstructions: extraInstructions,
        );
 
-  WatchdogAdvisor._fresh(WatchdogAdvisor of)
-    : _provider = of._provider,
-      _model = of._model,
-      _system = of._system,
-      _maxConvoMessages = of._maxConvoMessages,
-      _maxConsecutiveFailures = of._maxConsecutiveFailures,
-      _guard = AdvisorEmissionGuard();
-
-  /// A reviewer with this one's provider, model and instructions but none of
-  /// its state — no conversation, cursor, failure count or dedupe memory.
-  ///
-  /// For a nested run (a subagent): its history is a different transcript, so
-  /// sharing this advisor's cursor would skip or re-read the wrong messages.
-  WatchdogAdvisor fresh() => WatchdogAdvisor._fresh(this);
-
   final LlmProviderPort _provider;
   final String? _model;
   final String _system;

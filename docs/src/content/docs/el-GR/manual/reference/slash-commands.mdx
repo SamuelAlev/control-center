@@ -2,7 +2,7 @@
 title: Εντολές slash, συντομεύσεις και διαδρομές
 description: Εντολές του composer, λέξεις-κλειδιά, συντομεύσεις πληκτρολογίου, σημειώσεις προσβασιμότητας και κάθε διαδρομή URL της εφαρμογής.
 slug: el-GR/εγχειρίδιο/αναφορά/εντολές-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Εντολές slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Αποστολή | Προγραμματίζει επαναλαμβανόμενη αφύπνιση που ξεκινά τώρα (ελάχιστο 60s· χωρίς `every` για αυτορυθμιζόμενο διάστημα 1–60 λεπτών). Σημαίες: `--max`, `--days` (προεπιλογή 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Αποστολή | Προγραμματίζει μεταγενέστερη αφύπνιση (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Ίδιες σημαίες με το `/loop` |
 | `/refine` | Αποστολή | Σύντομη ανάγνωση μόνο για ανάγνωση που προτείνει βελτιώσεις στο **Μνήμη → Βελτιώσεις** (μέγ. 1 ανά 20 λεπτά ανά συνομιλία) |
-| `/vibe [task]` | Αποστολή (ενσωματωμένη) | Λειτουργία διευθυντή: εργαλεία μόνο ανάγνωσης και 5 ρήματα εργατών που ξεκινούν παράλληλους επεξεργαστές |
 | `/compact` | Τοπικά → διακομιστής | Σύνοψη παλαιότερου ιστορικού σε συμπιεσμένο πλαίσιο (περιμένετε να τελειώσει η σειρά) |
 | `/shake [tool_output\|images\|all]` | Τοπικά → διακομιστής | Απόρριψη παλαιών εξόδων εργαλείων / στιγμιότυπων χωρίς κλήσεις μοντέλου (προεπιλογή `tool_output`) |
 | `/context [agent]` | Τοπικά | Άνοιγμα καρτέλας εξερεύνησης πλαισίου (`Context · <name>`) που δείχνει το κόστος σε tokens ανά επίπεδο |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Αποστολή (ενσωματωμένη) | Εφαρμογή εγκατεστημένης δεξιότητας χώρου εργασίας (ή `/skill:<repo>:<name>` για δεξιότητες αποθετηρίου) |
 | `/<custom> [args]` | Αποστολή (ενσωματωμένη) | Εκτέλεση εντολής Markdown από τους φακέλους `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` ή `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Μαγικές λέξεις-κλειδιά (ενσωματωμένο πλαίσιο, αυτόνομες με πεζά γράμματα εκτός μπλοκ κώδικα):** `ultrathink` (μέγιστη προσπάθεια συλλογισμού για τη σειρά), `orchestrate` (παράλληλη ανάθεση και επαλήθευση).
+**Μαγικές λέξεις-κλειδιά (ενσωματωμένο πλαίσιο, αυτόνομες με πεζά γράμματα εκτός μπλοκ κώδικα):** `ultrathink` (μέγιστη προσπάθεια συλλογισμού για τη σειρά), `orchestrate` (χωρισμός σε θυγατρικές συνομιλίες και επαλήθευση κάθε αποτελέσματος).
 
 ## Συντομεύσεις πληκτρολογίου
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | Επόμενος / προηγούμενος χώρος ή αποστολή μηνύματος (σύνθεση) |
 | **Προβολή diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Επόμενο / προηγούμενο αρχείο / σήμανση ως προβεβλημένου / σύμπτυξη / λίστα αρχείων / εύρεση (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Επιλογέας χώρου εργασίας** | `Cmd/Ctrl+N` / `Enter` | Νέος χώρος εργασίας / άνοιγμα επιλεγμένου |
-| **Ρυθμίσεις** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Αναζήτηση / επόμενη / προηγούμενη σελίδα / νέος πράκτορας ή αποθετήριο / επανασάρωση προσαρμογέων |
+| **Ρυθμίσεις** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Αναζήτηση / επόμενη / προηγούμενη σελίδα / νέο αποθετήριο / επανασάρωση προσαρμογέων |
 | **Ροή ειδήσεων** | `J` / `K` / `Enter` / `S` / `R` | Επόμενο / προηγούμενο / άνοιγμα / σελιδοδείκτης / ανανέωση |
 | **Προφίλ** | `R` / `/` / `Cmd/Ctrl+F` | Ανανέωση / εστίαση αναζήτησης |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Εισιτήρια και έργα |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Λίστα PR, σύνθεση, πάγκος εργασίας |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Λίστα pipelines, εκκινητής, λεπτομέρειες εκτέλεσης |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Λίστα συσκέψεων, εγγραφή, σύνοψη |
 | `/calendar`, `/calendar/:eventId` | — | Προβολές ημερολογίου και λεπτομέρειες συμβάντος |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Ροές και αναγνώστης |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Χρήση, Πληροφορίες, Ζωντανά, Ποιότητα, σενάρια |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Χρήση, Πληροφορίες, Ζωντανά, Ποιότητα, σενάρια |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Σελίδα Εκτελέσεις και μία εκτέλεση |
 | `/users/:login`, `/teams/:organization/:slug` | — | Προφίλ χρήστη και ομάδας GitHub |
 | `/api-keys` | — | Κλειδιά API (μόνο URL) |
 
 **Διαδρομές ρυθμίσεων** (`/settings` → `/settings/you/profile`):
 
 - **Εσείς:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Χώρος εργασίας:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Χώρος εργασίας:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Διακομιστής:** `connection`, `sso` *(κάτοχος)*, `providers` (`?adapter=`), `mcp` *(κάτοχος/διαχειριστές)*, `voice`, `rigs`, `sandbox`, `people` *(κάτοχος)*, `audit` *(κάτοχος/διαχειριστές)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Δείτε επίσης

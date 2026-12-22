@@ -2,7 +2,7 @@
 title: פקודות קו נטוי, קיצורי מקלדת ונתיבים
 description: פקודות קו נטוי של תיבת הכתיבה, מילות מפתח מיוחדות, קיצורי מקלדת, הערות נגישות וכל נתיב כתובת של האפליקציה.
 slug: he-IL/מדריך-למשתמש/עזר/פקודות-קו-נטוי
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## פקודות קו נטוי
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | שיגור | תזמון השכמה חוזרת שמתחילה עכשיו (מינימום 60 שניות; בלי `every` לתזמון עצמי של 1–60 דקות). דגלים: `--max`, `--days` (ברירת מחדל 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | שיגור | תזמון השכמה מאוחרת יותר (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). אותם דגלים כמו `/loop` |
 | `/refine` | שיגור | סקירה קצרה לקריאה בלבד שמציעה שיפורים תחת **זיכרון ← שיפורים** (עד פעם אחת ב-20 דקות לכל שיחה) |
-| `/vibe [task]` | שיגור (מובנה) | מצב מנהל: כלים לקריאה בלבד ו-5 פעולות עובד שמפעילות עורכים במקביל |
 | `/compact` | מקומי → שרת | סיכום של ההיסטוריה הישנה להקשר מכווץ (המתינו עד שהתור מסתיים) |
 | `/shake [tool_output\|images\|all]` | מקומי → שרת | הסרת פלטי כלים ישנים או צילומי מסך ישנים בלי קריאות למודל (ברירת המחדל היא `tool_output`) |
 | `/context [agent]` | מקומי | פתיחת לשונית סייר ההקשר (`Context · <name>`) שמציגה את עלות הטוקנים לכל שכבה |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | שיגור (מובנה) | הפעלת מיומנות מותקנת של סביבת העבודה (או `/skill:<repo>:<name>` למיומנויות של מאגר) |
 | `/<custom> [args]` | שיגור (מובנה) | הרצת פקודת Markdown שנמצאת תחת `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` או `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**מילות קסם מובנות (של הרתמה, כמילה עצמאית באותיות קטנות מחוץ לבלוקי קוד):** `ultrathink` (מאמץ נימוק מרבי לתור), `orchestrate` (האצלה מקבילה ואימות).
+**מילות קסם מובנות (של הרתמה, כמילה עצמאית באותיות קטנות מחוץ לבלוקי קוד):** `ultrathink` (מאמץ נימוק מרבי לתור), `orchestrate` (פיצול לשיחות-משנה ואימות של כל תוצאה).
 
 ## קיצורי מקלדת
 
@@ -48,7 +47,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | | `J` / `K` / `Enter` | המרחב הבא / הקודם, או שליחת הודעה (בשדה ההודעה) |
 | **מציג ההבדלים** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | הקובץ הבא / הקודם / סימון כנצפה / כיווץ / רשימת הקבצים / חיפוש (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **בוחר סביבות העבודה** | `Cmd/Ctrl+N` / `Enter` | סביבת עבודה חדשה / פתיחת הנבחרת |
-| **הגדרות** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | חיפוש / הדף הבא / הקודם / סוכן או מאגר חדשים / סריקה מחדש של המתאמים |
+| **הגדרות** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | חיפוש / הדף הבא / הקודם / מאגר חדש / סריקה מחדש של המתאמים |
 | **עדכוני חדשות** | `J` / `K` / `Enter` / `S` / `R` | הבא / הקודם / פתיחה / הוספה לסימניות / רענון |
 | **פרופילים** | `R` / `/` / `Cmd/Ctrl+F` | רענון / מיקוד בשדה החיפוש |
 
@@ -68,18 +67,18 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | כרטיסים ופרויקטים |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | רשימת בקשות משיכה, מסך יצירת בקשת משיכה, סביבת העבודה לבקשת המשיכה |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | רשימת הפייפליינים, משגר הרצה, פירוט הרצה |
-| `/plans`, `/plans/:kind/:id` | — | סטודיו התכנון (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | רשימת פגישות, מקליט, סיכום הפגישה |
 | `/calendar`, `/calendar/:eventId` | — | תצוגות לוח שנה ופרטי אירוע |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | הזנות וקורא |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | שימוש, תובנות, חי, איכות, סקריפטים |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | שימוש, תובנות, חי, איכות, סקריפטים |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | עמוד ההרצות והרצה אחת |
 | `/users/:login`, `/teams/:organization/:slug` | — | פרופילי משתמשים וצוותים ב-GitHub |
 | `/api-keys` | — | מפתחות API (לפי כתובת URL בלבד) |
 
 **נתיבי הגדרות** (`/settings` → `/settings/you/profile`):
 
 - **אישי:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **סביבת עבודה:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **סביבת עבודה:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **שרת:** `connection`, `sso` *(בעלים)*, `providers` (`?adapter=`), `mcp` *(בעלים/מנהלים)*, `voice`, `rigs`, `sandbox`, `people` *(בעלים)*, `audit` *(בעלים/מנהלים)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## ראו גם

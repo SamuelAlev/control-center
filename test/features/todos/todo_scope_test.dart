@@ -19,7 +19,6 @@ const _runScope = McpCallScope(
   workspaceId: 'workspace',
   conversationId: 'run',
   spaceId: 'space',
-  agentId: 'agent',
 );
 
 class _Todos implements TodoRepository {
@@ -114,7 +113,6 @@ void main() {
               workspaceId: scope?.workspaceId,
               conversationId: scope?.conversationId,
               spaceId: scope?.spaceId,
-              agentId: scope?.agentId,
             ),
           );
           return (isError: result.isError, text: result.content);

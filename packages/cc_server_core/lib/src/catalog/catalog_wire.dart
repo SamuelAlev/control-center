@@ -9,7 +9,6 @@ import 'package:cc_domain/core/domain/entities/directory_listing.dart';
 import 'package:cc_domain/core/domain/entities/github_team_profile.dart';
 import 'package:cc_domain/core/domain/entities/ide_editor.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
-import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/memory_policy.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
@@ -22,21 +21,18 @@ import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/entities/workspace_invite.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
-import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
-import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart';
+import 'package:cc_domain/features/dispatch/domain/plan/plan_document.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval_comment.dart';
 import 'package:cc_domain/features/governance/domain/entities/org_goal.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/agent_presence.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart';
 import 'package:cc_domain/features/meetings/domain/entities/voice_profile.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
@@ -45,7 +41,6 @@ import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.d
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
-import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
 import 'package:cc_domain/features/model_routing/domain/repositories/provider_policy_repository.dart';
 import 'package:cc_domain/features/model_routing/domain/services/usage_tracker.dart';
@@ -55,7 +50,6 @@ import 'package:cc_domain/features/notifications/domain/entities/notification_fe
 import 'package:cc_domain/features/notifications/domain/entities/notification_item_state.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_read_mark.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
-import 'package:cc_domain/features/orchestration/domain/entities/orchestration.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_input.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
@@ -65,9 +59,6 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.d
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_trigger.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/orchestration_revision.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/playbook.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/github_profile_activity.dart';
@@ -93,8 +84,6 @@ import 'package:cc_domain/features/settings/domain/entities/acp_model.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_domain/features/skills/domain/entities/skill_source.dart';
 import 'package:cc_domain/features/subscriptions/subscriptions.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
@@ -114,6 +103,7 @@ import 'package:path/path.dart' as p;
 
 /// A person's own RPC dispatch (`dispatch.dispatchAgent`): no client names one.
 const WakeContext personDispatchWakeContext = WakeContext.userMessage();
+
 /// Maps a [Ticket] to the `TicketDto` wire shape (`cc_domain`).
 ///
 /// The shape is LOSSLESS: every persisted field rides the wire so a thin client
@@ -128,7 +118,7 @@ Map<String, dynamic> ticketToWire(Ticket t) => {
   'status': t.status.name,
   'priority': t.priority.name,
   'provider': t.provider.name,
-  'assignee': ?t.assignedAgentId,
+  'assignee': ?t.assignedUserId,
   'url': ?t.url,
   'workspace_id': t.workspaceId,
   'description': ?t.description,
@@ -136,8 +126,7 @@ Map<String, dynamic> ticketToWire(Ticket t) => {
   'labels': t.labels,
   'parent_ticket_id': ?t.parentTicketId,
   'project_id': ?t.projectId,
-  'assigned_team_id': ?t.assignedTeamId,
-  'delegated_by_agent_id': ?t.delegatedByAgentId,
+  'conversation_id': ?t.conversationId,
   'delegated_from_conversation_id': ?t.delegatedFromConversationId,
   'space_id': ?t.spaceId,
   'error_message': ?t.errorMessage,
@@ -188,9 +177,7 @@ Ticket ticketFromWire(Map<String, dynamic> w) {
     labels: (w['labels'] as List?)?.whereType<String>().toList() ?? const [],
     parentTicketId: w['parent_ticket_id'] as String?,
     projectId: w['project_id'] as String?,
-    assignedAgentId: w['assignee'] as String?,
-    assignedTeamId: w['assigned_team_id'] as String?,
-    delegatedByAgentId: w['delegated_by_agent_id'] as String?,
+    assignedUserId: w['assignee'] as String?,
     spaceId: w['space_id'] as String?,
     errorMessage: w['error_message'] as String?,
     linkedPrIds:
@@ -215,8 +202,7 @@ Ticket ticketFromWire(Map<String, dynamic> w) {
 Map<String, dynamic> collaboratorToWire(TicketCollaborator c) => {
   'id': c.id,
   'ticket_id': c.ticketId,
-  'principal_id': c.principalId,
-  'collaborator_type': c.collaboratorType.wireName,
+  'user_id': c.userId,
   'role': c.role.toStorageString(),
   'joined_at': c.joinedAt.toIso8601String(),
 };
@@ -227,10 +213,7 @@ TicketCollaborator collaboratorFromWire(Map<String, dynamic> w) =>
     TicketCollaborator(
       id: w['id'] as String,
       ticketId: w['ticket_id'] as String,
-      principalId: w['principal_id'] as String,
-      collaboratorType:
-          PrincipalType.fromWire(w['collaborator_type'] as String?) ??
-          PrincipalType.agent,
+      userId: w['user_id'] as String,
       role: TicketCollaboratorRole.fromStorage(w['role'] as String?),
       joinedAt: w['joined_at'] is String
           ? DateTime.parse(w['joined_at'] as String)
@@ -307,8 +290,6 @@ Map<String, dynamic> orgGoalToWire(OrgGoal g) => {
   'parent_goal_id': ?g.parentGoalId,
   'description': ?g.description,
   'status': g.status.name,
-  'owner_agent_id': ?g.ownerAgentId,
-  'team_id': ?g.teamId,
   'target_ticket_id': ?g.targetTicketId,
   'progress': g.progress,
   'created_at': g.createdAt.toIso8601String(),
@@ -403,16 +384,6 @@ Map<String, dynamic> approvalCommentToWire(ApprovalComment c) => {
   'created_at': c.createdAt.toIso8601String(),
 };
 
-/// Maps an [AgentPresence] to its wire shape (the availability × workload
-/// dimensions as `.name`, plus the running / queued / capacity counts).
-Map<String, dynamic> agentPresenceToWire(AgentPresence p) => {
-  'availability': p.availability.name,
-  'workload': p.workload.name,
-  'running_count': p.runningCount,
-  'queued_count': p.queuedCount,
-  'capacity': p.capacity,
-};
-
 /// Maps a [MemoryFact] to the `MemoryFactDto` wire shape (enum field as `.name`).
 Map<String, dynamic> memoryFactToWire(MemoryFact f) => {
   'id': f.id,
@@ -423,8 +394,6 @@ Map<String, dynamic> memoryFactToWire(MemoryFact f) => {
   'source_observation_ids': f.sourceObservationIds,
   'confidence': f.confidence,
   'superseded_by': ?f.supersededBy,
-  'authored_by_agent_id': ?f.authoredByAgentId,
-  'authored_by_role': ?f.authoredByRole?.name,
   'memory_type': f.memoryType.wireName,
   'veracity': f.veracity.wireName,
   'mention_count': f.mentionCount,
@@ -449,10 +418,6 @@ MemoryFact memoryFactFromWire(Map<String, dynamic> w) {
         .toList(),
     confidence: (w['confidence'] as num?)?.toDouble() ?? 1.0,
     supersededBy: w['superseded_by'] as String?,
-    authoredByAgentId: w['authored_by_agent_id'] as String?,
-    authoredByRole: w['authored_by_role'] == null
-        ? null
-        : AgentRole.values.asNameMap()[w['authored_by_role']],
     memoryType: MemoryType.parse(w['memory_type'] as String?),
     veracity: MemoryVeracity.parse(w['veracity'] as String?),
     mentionCount: (w['mention_count'] as num?)?.toInt() ?? 1,
@@ -465,7 +430,7 @@ MemoryFact memoryFactFromWire(Map<String, dynamic> w) {
 /// `.name`, timestamps as ISO-8601, cost flattened to token columns).
 Map<String, dynamic> agentRunLogToWire(AgentRunLog l) => {
   'id': l.id,
-  'agent_id': l.agentId,
+  'run_role': l.runRole.wire,
   'workspace_id': ?l.workspaceId,
   'conversation_id': ?l.conversationId,
   'ticket_id': ?l.ticketId,
@@ -526,46 +491,6 @@ Map<String, dynamic> agentRunLogToWire(AgentRunLog l) => {
   'wake_reason': ?l.wakeReason?.wire,
 };
 
-/// Maps a [Team] to the `TeamDto` wire shape (timestamp as ISO-8601).
-Map<String, dynamic> teamToWire(Team t) => {
-  'id': t.id,
-  'workspace_id': t.workspaceId,
-  'name': t.name,
-  if (t.description != null) 'description': t.description,
-  if (t.leaderId != null) 'leader_id': t.leaderId,
-  if (t.instructions != null) 'instructions': t.instructions,
-  'created_at': t.createdAt.toIso8601String(),
-};
-
-/// Reconstructs a [Team] from a `TeamDto` wire map (the inverse of
-/// [teamToWire]), used by the `team.insertTeam` / `team.updateTeam` ops.
-Team teamFromWire(Map<String, dynamic> w) => Team(
-  id: w['id'] as String,
-  workspaceId: w['workspace_id'] as String? ?? '',
-  name: w['name'] as String? ?? '',
-  description: w['description'] as String?,
-  leaderId: w['leader_id'] as String?,
-  instructions: w['instructions'] as String?,
-  createdAt: w['created_at'] is String
-      ? DateTime.parse(w['created_at'] as String)
-      : DateTime.fromMillisecondsSinceEpoch(0),
-);
-
-/// Maps a [TeamMember] to the `TeamMemberDto` wire shape (role as `.name`).
-Map<String, dynamic> teamMemberToWire(TeamMember m) => {
-  'team_id': m.teamId,
-  'agent_id': m.agentId,
-  'role': m.role.toStorageString(),
-};
-
-/// Reconstructs a [TeamMember] from a `TeamMemberDto` wire map (the inverse of
-/// [teamMemberToWire]), used by the `team.addMember` op.
-TeamMember teamMemberFromWire(Map<String, dynamic> w) => TeamMember(
-  teamId: w['team_id'] as String? ?? '',
-  agentId: w['agent_id'] as String? ?? '',
-  role: TeamMemberRole.fromString(w['role'] as String? ?? 'member'),
-);
-
 /// Maps a [MemoryDomain] to the `MemoryDomainDto` wire shape.
 Map<String, dynamic> memoryDomainToWire(MemoryDomain d) => {
   'id': d.id,
@@ -573,7 +498,6 @@ Map<String, dynamic> memoryDomainToWire(MemoryDomain d) => {
   'name': d.name,
   'label': d.label,
   if (d.description != null) 'description': d.description,
-  'created_by_role': d.createdByRole,
   'created_at': d.createdAt.toIso8601String(),
 };
 
@@ -585,34 +509,10 @@ MemoryDomain memoryDomainFromWire(Map<String, dynamic> w) => MemoryDomain(
   name: w['name'] as String? ?? '',
   label: w['label'] as String? ?? '',
   description: w['description'] as String?,
-  createdByRole: w['created_by_role'] as String? ?? '',
   createdAt: w['created_at'] is String
       ? DateTime.parse(w['created_at'] as String)
       : DateTime.fromMillisecondsSinceEpoch(0),
 );
-
-/// Maps a [MemoryAccessGrant] to the `MemoryAccessGrantDto` wire shape (enum
-/// fields as `.name`).
-Map<String, dynamic> memoryAccessGrantToWire(MemoryAccessGrant g) => {
-  'workspace_id': g.workspaceId,
-  'agent_role': g.agentRole.name,
-  'memory_domain': g.memoryDomain,
-  'permission': g.permission.name,
-};
-
-/// Reconstructs a [MemoryAccessGrant] from a `MemoryAccessGrantDto` wire map
-/// (the inverse of [memoryAccessGrantToWire]), used by the
-/// `memory_access_grant.upsert` / `.upsertAll` ops.
-MemoryAccessGrant memoryAccessGrantFromWire(Map<String, dynamic> w) =>
-    MemoryAccessGrant(
-      workspaceId: w['workspace_id'] as String? ?? '',
-      agentRole:
-          AgentRole.values.asNameMap()[w['agent_role']] ?? AgentRole.general,
-      memoryDomain: w['memory_domain'] as String? ?? '',
-      permission:
-          MemoryPermission.values.asNameMap()[w['permission']] ??
-          MemoryPermission.none,
-    );
 
 /// Maps a [Repo] to the `RepoDto` wire shape.
 ///
@@ -796,6 +696,14 @@ Map<String, dynamic> conversationToWire(Conversation c) => {
   'anchor_message_id': ?c.anchorMessageId,
   'created_by_principal_id': ?c.createdByPrincipalId,
   'archived_at': ?c.archivedAt?.toIso8601String(),
+  'run_settings': ?c.runSettings?.toJson(),
+  'instructions': ?c.instructions,
+  'skills': ?c.skills,
+  'parent_conversation_id': ?c.parentConversationId,
+  'spawn_depth': c.spawnDepth,
+  'sub_agent_state': ?c.subAgentState?.wire,
+  'task': ?c.task,
+  'read_only': c.readOnly,
   'created_at': c.createdAt.toIso8601String(),
   'updated_at': c.updatedAt.toIso8601String(),
 };
@@ -1081,31 +989,10 @@ Map<String, dynamic> userActivityToWire(UserActivityEntry e) => UserActivityDto(
 Map<String, dynamic> spaceParticipantToWire(SpaceParticipant p) => {
   'id': p.id,
   'space_id': p.spaceId,
-  'principal_id': p.principalId,
-  'participant_type': p.participantType.wireName,
+  'user_id': p.userId,
   'role': p.role,
   'joined_at': p.joinedAt.toIso8601String(),
 };
-
-/// Decodes the `dispatch.sendAndDispatch` `structured_mentions` arg (a list of
-/// `{agent_id, raw}` maps) into [StructuredMention]s, dropping malformed
-/// entries. Returns null when absent so the port's own default applies.
-List<StructuredMention>? structuredMentionsFromWire(Object? raw) {
-  if (raw is! List) {
-    return null;
-  }
-  final out = <StructuredMention>[];
-  for (final entry in raw) {
-    if (entry is Map) {
-      final agentId = entry['agent_id'];
-      final mentionRaw = entry['raw'];
-      if (agentId is String && mentionRaw is String) {
-        out.add(StructuredMention(agentId: agentId, raw: mentionRaw));
-      }
-    }
-  }
-  return out;
-}
 
 /// Decodes the `dispatch.sendAndDispatch` `entity_refs` arg (a list of
 /// [EntityRef] JSON maps) via [EntityRef.tryFromJson], dropping unrecognized
@@ -1310,7 +1197,7 @@ String slugForSkillPath(String skillFilePath) {
 Map<String, dynamic> agentWorkingMemoryToWire(AgentWorkingMemory m) => {
   'id': m.id,
   'workspace_id': m.workspaceId,
-  'agent_id': m.agentId,
+  'conversation_id': m.conversationId,
   'content': m.content,
   'updated_at': m.updatedAt.toIso8601String(),
 };
@@ -1322,22 +1209,20 @@ AgentWorkingMemory agentWorkingMemoryFromWire(Map<String, dynamic> w) =>
     AgentWorkingMemory(
       id: w['id'] as String,
       workspaceId: w['workspace_id'] as String? ?? '',
-      agentId: w['agent_id'] as String? ?? '',
+      conversationId: w['conversation_id'] as String? ?? '',
       content: w['content'] as String? ?? '',
       updatedAt: w['updated_at'] is String
           ? DateTime.parse(w['updated_at'] as String)
           : DateTime.fromMillisecondsSinceEpoch(0),
     );
 
-/// Maps a [MemoryPolicy] to the `MemoryPolicyDto` wire shape (`required_role`
-/// as `.name`).
+/// Maps a [MemoryPolicy] to the `MemoryPolicyDto` wire shape.
 Map<String, dynamic> memoryPolicyToWire(MemoryPolicy p) => {
   'id': p.id,
   'workspace_id': p.workspaceId,
   'domain': p.domain,
   'rule': p.rule,
   'source_fact_ids': p.sourceFactIds,
-  'required_role': ?p.requiredRole?.name,
   'active': p.active,
   'created_at': p.createdAt.toIso8601String(),
   'updated_at': p.updatedAt.toIso8601String(),
@@ -1357,9 +1242,6 @@ MemoryPolicy memoryPolicyFromWire(Map<String, dynamic> w) {
     sourceFactIds: ((w['source_fact_ids'] as List?) ?? const [])
         .map((s) => s.toString())
         .toList(),
-    requiredRole: w['required_role'] == null
-        ? null
-        : AgentRole.values.asNameMap()[w['required_role']],
     active: w['active'] as bool? ?? true,
     createdAt: parse(w['created_at']),
     updatedAt: parse(w['updated_at']),
@@ -1560,12 +1442,11 @@ String requireStringArg(Map<String, dynamic> args, String key) {
 
 /// The integer arg [key] of [args] (a JSON number). Missing, mistyped or
 /// non-finite is refused as [requireStringArg] refuses.
-int requireIntArg(Map<String, dynamic> args, String key) =>
-    switch (args[key]) {
-      final int value => value,
-      final num value when value.isFinite => value.toInt(),
-      _ => throw NotFoundException('Missing or invalid argument: $key'),
-    };
+int requireIntArg(Map<String, dynamic> args, String key) => switch (args[key]) {
+  final int value => value,
+  final num value when value.isFinite => value.toInt(),
+  _ => throw NotFoundException('Missing or invalid argument: $key'),
+};
 
 /// The ISO-8601 instant arg [key] of [args], refused as [requireStringArg]
 /// refuses when missing or unparseable.
@@ -1703,6 +1584,7 @@ Map<String, dynamic> pipelineRunToWire(
   'parent_step_id': ?r.parentStepId,
   'pipeline_version': r.pipelineVersion,
   'total_cost_micros': r.totalCostMicros,
+  'max_cost_micros': ?r.maxCostMicros,
   'total_tokens': r.totalTokens,
   'dry_run': r.dryRun,
 };
@@ -1738,6 +1620,7 @@ Map<String, dynamic> pipelineToWire(PipelineDefinition d) => {
   'is_built_in': d.isBuiltIn,
   'is_enabled': d.isEnabled,
   'max_parallel_runs': ?d.maxParallelRuns,
+  'max_cost_micros': ?d.maxCostMicros,
   'version': d.version,
 };
 
@@ -1762,29 +1645,28 @@ Map<String, dynamic> pipelineTriggerToWire(StepTrigger t) => {
   'routeKey': ?t.routeKey,
 };
 
-/// Reconstructs a [PipelineDefinition] from a `PipelineDto` wire map
-/// (the inverse of [pipelineToWire]), used by the
-/// `pipeline.upsert` op.
-PipelineDefinition pipelineFromWire(Map<String, dynamic> w) {
-  return PipelineDefinition(
-    pipelineId: w['pipeline_id'] as String,
-    workspaceId: w['workspace_id'] as String,
-    name: w['name'] as String? ?? '',
-    description: w['description'] as String?,
-    steps: ((w['steps'] as List?) ?? const [])
-        .whereType<Map<Object?, Object?>>()
-        .map((s) => pipelineStepFromWire(s.cast<String, dynamic>()))
-        .toList(),
-    inputs: ((w['inputs'] as List?) ?? const [])
-        .whereType<Map<Object?, Object?>>()
-        .map((i) => PipelineInput.fromJson(i.cast<String, dynamic>()))
-        .toList(),
-    isBuiltIn: w['is_built_in'] as bool? ?? false,
-    isEnabled: w['is_enabled'] as bool? ?? true,
-    maxParallelRuns: (w['max_parallel_runs'] as num?)?.toInt(),
-    version: (w['version'] as num?)?.toInt() ?? 1,
-  );
-}
+/// Reconstructs a [PipelineDefinition] from a `PipelineDto` wire map (the
+/// inverse of [pipelineToWire]), used by the `pipeline.upsert` op.
+PipelineDefinition pipelineFromWire(Map<String, dynamic> w) =>
+    PipelineDefinition(
+      pipelineId: w['pipeline_id'] as String,
+      workspaceId: w['workspace_id'] as String,
+      name: w['name'] as String? ?? '',
+      description: w['description'] as String?,
+      steps: ((w['steps'] as List?) ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map((s) => pipelineStepFromWire(s.cast<String, dynamic>()))
+          .toList(),
+      inputs: ((w['inputs'] as List?) ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map((i) => PipelineInput.fromJson(i.cast<String, dynamic>()))
+          .toList(),
+      isBuiltIn: w['is_built_in'] as bool? ?? false,
+      isEnabled: w['is_enabled'] as bool? ?? true,
+      maxParallelRuns: (w['max_parallel_runs'] as num?)?.toInt(),
+      maxCostMicros: (w['max_cost_micros'] as num?)?.toInt(),
+      version: (w['version'] as num?)?.toInt() ?? 1,
+    );
 
 /// Reconstructs a [PipelineStepDefinition] from its wire map (the inverse of
 /// [pipelineStepToWire]).
@@ -1814,12 +1696,10 @@ PipelineStepDefinition pipelineStepFromWire(Map<String, dynamic> s) {
 
 /// Reconstructs a [StepTrigger] from its wire map (the inverse of
 /// [pipelineTriggerToWire]).
-StepTrigger pipelineTriggerFromWire(Map<String, dynamic> t) {
-  return StepTrigger(
-    sourceStepIds: (t['sourceStepIds'] as List?)?.cast<String>() ?? const [],
-    routeKey: t['routeKey'] as String?,
-  );
-}
+StepTrigger pipelineTriggerFromWire(Map<String, dynamic> t) => StepTrigger(
+  sourceStepIds: (t['sourceStepIds'] as List?)?.cast<String>() ?? const [],
+  routeKey: t['routeKey'] as String?,
+);
 
 /// Maps a [PipelineTrigger] to the `PipelineTriggerDto` wire shape (`match` as
 /// a JSON object, timestamps as ISO-8601).
@@ -1897,50 +1777,11 @@ Map<String, dynamic> ticketSyncLogToWire(TicketSyncLogEntry e) => {
   'created_at': e.createdAt.toIso8601String(),
 };
 
-/// Maps an [Orchestration] to the `OrchestrationDto` wire shape (proposal as
-/// its canonical JSON string, status as `.name`, timestamps ISO-8601).
-Map<String, dynamic> orchestrationToWire(Orchestration o) => {
-  'id': o.id,
-  'workspace_id': o.workspaceId,
-  'proposal_json': o.proposal.toJsonString(),
-  'parent_ticket_id': ?o.parentTicketId,
-  'space_id': ?o.spaceId,
-  'orchestrator_agent_id': ?o.orchestratorAgentId,
-  'status': o.status.toStorageString(),
-  'revision': o.revision,
-  'approved_revision': ?o.approvedRevision,
-  'pipeline_id': ?o.pipelineId,
-  'pipeline_run_id': ?o.pipelineRunId,
-  'team_id': ?o.teamId,
-  'project_id': ?o.projectId,
-  'estimated_cost_micros': ?o.estimatedCostMicros,
-  'max_cost_micros': ?o.maxCostMicros,
-  'hired_agent_ids': o.hiredAgentIds,
-  'approved_node_keys': ?o.approvedNodeKeys,
-  'error_message': ?o.errorMessage,
-  'created_at': o.createdAt.toIso8601String(),
-  'updated_at': o.updatedAt.toIso8601String(),
-  'completed_at': ?o.completedAt?.toIso8601String(),
-};
-
-/// Maps an [OrchestrationRevision] snapshot to its wire shape.
-Map<String, dynamic> orchestrationRevisionToWire(OrchestrationRevision r) => {
-  'id': r.id,
-  'workspace_id': r.workspaceId,
-  'orchestration_id': r.orchestrationId,
-  'revision': r.revision,
-  'proposal_json': r.proposal.toJsonString(),
-  'authored_by': r.authoredBy,
-  'author_kind': r.authorKind,
-  'created_at': r.createdAt.toIso8601String(),
-};
-
 /// Maps a [PlanDocument] to its wire shape (body as canonical JSON string).
 Map<String, dynamic> planDocumentToWire(PlanDocument d) => {
   'id': d.id,
   'workspace_id': d.workspaceId,
   'conversation_id': d.conversationId,
-  'agent_id': d.agentId,
   'plan_json': d.bodyToJsonString(),
   'status': d.status.name,
   'revision': d.revision,
@@ -1962,7 +1803,6 @@ Map<String, dynamic> workProductToWire(WorkProduct w) => {
   'title': w.title,
   'artifact_type': w.artifactType.name,
   'ticket_id': ?w.ticketId,
-  'agent_id': ?w.agentId,
   'current_revision_id': ?w.currentRevisionId,
   'created_at': w.createdAt.toIso8601String(),
   'updated_at': w.updatedAt.toIso8601String(),
@@ -1980,19 +1820,6 @@ Map<String, dynamic> workProductRevisionToWire(WorkProductRevision r) => {
   'author_id': ?r.authorId,
   'summary': ?r.summary,
   'created_at': r.createdAt.toIso8601String(),
-};
-
-/// Maps a [Playbook] to its wire shape.
-Map<String, dynamic> playbookToWire(Playbook p) => {
-  'id': p.id,
-  'workspace_id': p.workspaceId,
-  'name': p.name,
-  'description': p.description,
-  'params_json': p.paramsToJsonString(),
-  'source_proposal_json': p.sourceProposal.toJsonString(),
-  'version': p.version,
-  'created_at': p.createdAt.toIso8601String(),
-  'updated_at': p.updatedAt.toIso8601String(),
 };
 
 //
@@ -2832,35 +2659,19 @@ typedef WorktreeCheckoutFn =
       bool detach,
     });
 
-/// Cancels the orchestration `(workspaceId, orchestrationId)` and its pipelines,
-/// SERVER-SIDE through the server's orchestration use-cases.
-typedef OrchestrationActionFn =
-    Future<void> Function(String workspaceId, String orchestrationId);
-
-/// Approves an orchestration for [approvedByUserId], the person who pressed
-/// approve: it hires agents and starts pipelines that record them as their
-/// requester.
-typedef OrchestrationApproveFn =
-    Future<void> Function(
-      String workspaceId,
-      String orchestrationId, {
-      String? approvedByUserId,
-    });
-
 /// Dispatches an agent to address PR-review findings in a space, SERVER-SIDE
 /// against the workspace's on-disk checkout. The server resolves the working
 /// directory from the bound `workspaceId`; a client never names a server path.
 typedef ReviewDispatchFn =
     Future<void> Function({
       required String workspaceId,
-      required String agentId,
       required String prompt,
       required String spaceId,
       // Optional parenthesis to run the fix in, so it doesn't clutter the
       // space's standing conversation. Null → the standing conversation.
       String? conversationId,
       // The session user the fix run executes for (commit co-author trailer +
-      // per-user credential selection). Null attributes to the server owner.
+      // per-user credential selection).
       String? requestedByUserId,
     });
 

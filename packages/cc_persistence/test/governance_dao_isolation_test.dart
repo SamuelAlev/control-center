@@ -1,5 +1,5 @@
-import 'package:cc_domain/features/agents/domain/services/budget_policy_service.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
+import 'package:cc_domain/features/governance/domain/entities/budget_policy.dart';
 import 'package:cc_domain/features/governance/domain/entities/org_goal.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
@@ -101,13 +101,7 @@ void main() {
   test('budget policies are isolated by workspace', () async {
     final repo = DaoBudgetPolicyRepository(dbs);
     await repo.upsertPolicy(
-      const BudgetPolicy(
-        id: 'p1',
-        workspaceId: 'ws1',
-        scopeType: 'agent',
-        scopeId: 'a1',
-        monthlyBudgetMicros: 1000,
-      ),
+      BudgetPolicy(id: 'p1', workspaceId: 'ws1', monthlyBudgetMicros: 1000),
     );
     expect(await repo.getPolicyById('ws2', 'p1'), isNull);
     expect((await repo.getPolicyById('ws1', 'p1'))?.monthlyBudgetMicros, 1000);

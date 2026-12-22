@@ -136,8 +136,8 @@ class HarnessToolSearchTool extends HarnessTool {
   final ReplLane? _lane;
 
   /// The same search for a run whose script-only tools are [scriptOnly]: a
-  /// `repl` bound after a surface narrowed them (the `/vibe` orchestrator
-  /// keeps none) must not have its search point at tools no script reaches.
+  /// `repl` bound after a surface narrowed them must not have its search
+  /// point at tools no script reaches.
   /// `lane` is that `repl`'s script state.
   HarnessToolSearchTool withScriptOnly(
     List<HarnessTool> scriptOnly, {

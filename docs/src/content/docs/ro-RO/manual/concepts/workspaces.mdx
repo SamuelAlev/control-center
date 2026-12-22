@@ -2,7 +2,7 @@
 title: Spații de lucru și multiplayer
 description: De ce fiecare proiect trăiește în propria bază de date izolată, cum colaborează oamenii și agenții ca actori egali și cum diferă prezența de datele salvate.
 slug: ro-RO/manual/concepte/spatii-de-lucru
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 Un **spațiu de lucru** este limita din jurul unui proiect sau al unei baze de cod (de exemplu `api-service` sau `frontend-v2`). Totul din interiorul lui (agenți, depozite, spații, documente, tichete, memorie, pipeline-uri și membri) rămâne complet separat de orice alt spațiu de lucru.
@@ -17,7 +17,7 @@ Pentru că izolarea este aplicată prin fișiere separate, nu printr-un filtru d
 
 ## Crearea, exportul și ștergerea spațiilor de lucru
 
-Doar **proprietarul serverului** creează spații de lucru (un admin de spațiu de lucru nu poate). Creatorul devine **proprietar** al spațiului de lucru. Fiecare spațiu nou pornește cu șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline-uri încorporate și suite de evaluare de pornire.
+Doar **proprietarul serverului** creează spații de lucru (un admin de spațiu de lucru nu poate). Creatorul devine **proprietar** al spațiului de lucru. Fiecare spațiu de lucru nou pornește cu pipeline-urile încorporate și cu suitele de evaluare de pornire; modelul său implicit se setează la **Setări → Spațiu de lucru → Modele**.
 
 Deoarece un spațiu de lucru este un singur fișier de bază de date, exportul și mutarea lui înseamnă o copiere de fișier (doar bazele de date, vezi [Backup și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/)). Doar cel care este **proprietar** al spațiului de lucru îl poate șterge.
 

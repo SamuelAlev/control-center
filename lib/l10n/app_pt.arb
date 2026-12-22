@@ -66,16 +66,13 @@
   "dictationHoldToTalkDescription": "Mantenha o botão do microfone ou o atalho para ditar e solte para parar. Quando desativado, prima uma vez para iniciar e novamente para parar.",
   "keybindingPushToTalk": "Premir para falar",
   "agentPermissions": "Permissões dos agentes",
-  "agentPermissionsSettingsDescription": "Decida o que os agentes podem fazer sozinhos, o que devem perguntar primeiro ou o que nunca podem fazer — por espaço de trabalho, agente ou espaço.",
-  "agentPermissionsMatrixDescription": "Defina uma decisão para cada tipo de efeito. As regras têm precedência: o espaço sobrepõe-se ao agente, que se sobrepõe ao espaço de trabalho.",
+  "agentPermissionsSettingsDescription": "Defina o que os agentes podem fazer sozinhos, o que devem perguntar antes ou o que nunca podem fazer — por espaço de trabalho ou espaço.",
+  "agentPermissionsMatrixDescription": "Defina uma decisão para cada tipo de efeito. As regras se sobrepõem em cascata: o espaço sobrepõe o espaço de trabalho, que sobrepõe o padrão do modo. A regra mais específica prevalece.",
   "guardrailLoading": "A carregar regras…",
   "guardrailRulesLoadFailed": "Não foi possível carregar as regras de permissão.",
   "guardrailScopeWorkspace": "Espaço de trabalho",
-  "guardrailScopeAgent": "Agente",
   "guardrailScopeSpace": "Espaço",
-  "guardrailSelectAgent": "Selecionar um agente",
   "guardrailSelectSpace": "Selecionar um espaço",
-  "guardrailNoAgents": "Ainda não há agentes neste espaço de trabalho.",
   "guardrailNoSpaces": "Ainda não há espaços neste espaço de trabalho.",
   "guardrailClassFileDelete": "Eliminar um ficheiro",
   "guardrailClassFileWriteOutsideWorktree": "Escrever fora da árvore de trabalho",
@@ -289,7 +286,6 @@
   "guardrailProbeActionLabel": "Ação",
   "guardrailProbeCommandLabel": "Comando (opcional)",
   "guardrailProbeCommandHint": "ex. git push origin main",
-  "guardrailProbeAgentLabel": "Agente (opcional)",
   "guardrailProbeSpaceLabel": "Espaço (opcional)",
   "guardrailProbeNone": "Nenhum",
   "guardrailProbeModeLabel": "Modo",
@@ -297,8 +293,6 @@
   "guardrailProbeSource": "Origem:",
   "guardrailAdapterHarness": "Harness integrado",
   "guardrailAdapterClaudeCli": "Claude CLI",
-  "orgChart": "Organograma",
-  "orgChartEmpty": "Ainda não há agentes",
   "navCalendar": "Calendário",
   "serverConnection": "Conexão com o servidor",
   "serverModeLocal": "Executar neste aplicativo",
@@ -478,7 +472,6 @@
   "calendarRsvpCountAwaiting": "{count} pendentes",
   "calendarLeadMinutesOption": "{count} minutos",
   "openInEditorPrompt": "Abrir em qual editor?",
-  "ideNotInstalled": "Não instalado",
   "openInIde": "Abrir no {editor}",
   "failedToOpenInIde": "Não foi possível abrir o {editor}: {error}",
   "profileSearchHint": "Pesquisar pull requests…",
@@ -591,7 +584,6 @@
   "copyRelativePath": "Copiar caminho relativo",
   "nameRequired": "O nome é obrigatório",
   "import": "Importar",
-  "noMatchingAgents": "Nenhum agente corresponde ao filtro",
   "watchVideoOn": "Assistir ao vídeo no {provider}",
   "@@locale": "pt",
   "branchTemplate": "Modelo de nome de branch",
@@ -601,6 +593,12 @@
   "deletePipelineRunConfirm": "Excluir esta execução de \"{pipeline}\"? Esta ação não pode ser desfeita.",
   "errorDeletingPipelineRun": "Erro ao excluir a execução do pipeline: {error}",
   "deleteTicket": "Excluir ticket",
+  "ticketStartNeedsSpace": "Sem espaço para trabalhar",
+  "ticketStartWithAi": "Começar com IA",
+  "ticketOpenConversation": "Abrir conversa",
+  "ticketStartNoModelTitle": "Sem modelo padrão",
+  "ticketStartNoModelBody": "Começar um ticket com IA usa o modelo padrão do espaço de trabalho, e nenhum está definido. Escolha um em Configurações e comece de novo.",
+  "ticketStartOpenModels": "Abrir configurações de modelo",
   "deleteTicketConfirm": "Excluir \"{title}\"? Esta ação não pode ser desfeita.",
   "errorDeletingTicket": "Erro ao excluir o ticket: {error}",
   "deleteWorkspaceConfirm": "Excluir \"{name}\"? Os repositórios vinculados no disco não são afetados.",
@@ -614,23 +612,12 @@
   "nodeConfigTimeoutMs": "Tempo limite (ms)",
   "nodeConfigRetryAttempts": "Tentativas de repetição",
   "nodeConfigContinueOnFail": "Continuar se esta etapa falhar",
-  "nodeConfigTeamId": "ID da equipe",
-  "nodeConfigDispatchMode": "Modo de despacho",
   "nodeConfigOutputSchema": "Esquema de saída (JSON)",
   "nodeConfigOutputSchemaHelp": "Esquema JSON que a saída da etapa deve satisfazer",
   "diffLineDisplay": "Linhas longas nos diffs",
   "diffLineDisplayDescription": "Quebrar linhas longas ou rolá-las horizontalmente",
   "diffLineWrap": "Quebrar",
   "diffLineScroll": "Rolar horizontalmente",
-  "@acrossNRepos": {
-    "description": "Summary label showing how many repos the filters cover",
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "compact"
-      }
-    }
-  },
   "actions": "Ações",
   "@actions": {
     "description": "Actions"
@@ -718,13 +705,6 @@
   },
   "activityVerbInvited": "Convidou {target}",
   "@activityVerbInvited": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "@activityVerbRevoked": {
     "placeholders": {
       "target": {
         "type": "String"
@@ -858,11 +838,9 @@
   "activityTargetMemoryPolicy": "uma política de memória",
   "activityTargetFeed": "um feed",
   "activityTargetNote": "uma nota",
-  "activityTargetOrchestration": "uma orquestração",
   "activityTargetPipelineRun": "uma execução de pipeline",
   "activityTargetPipelineTrigger": "um gatilho de pipeline",
   "activityTargetPlan": "um plano",
-  "activityTargetPlaybook": "um playbook",
   "activityTargetPullRequest": "um pull request",
   "activityTargetReview": "uma revisão",
   "activityTargetProcess": "um processo",
@@ -908,6 +886,7 @@
   "activityUpdatedLinkedRepos": "Atualizou os repositórios vinculados",
   "activityUnlinkedRepo": "Desvinculou um repositório",
   "activityUpdatedActionItem": "Atualizou um item de ação",
+  "activityAdoptedFirstModelPick": "Escolheu um modelo que passou a ser o padrão do espaço de trabalho",
   "adRulesCount": "{count} regras de anúncios",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -918,14 +897,12 @@
     }
   },
   "adapter": "Adaptador",
-  "adapterLabel": "Adaptador",
   "adapters": "Adaptadores",
   "adaptersAutoDetected": "Executores de agentes detectados automaticamente nesta máquina. Instale as ferramentas CLI ausentes para habilitar executores adicionais.",
   "add": "Adicionar",
   "addAComment": "Adicionar um comentário",
   "addAReaction": "Adicionar uma reação",
   "addASuggestion": "Adicionar uma sugestão",
-  "addAgents": "Adicionar agentes",
   "addEmoji": "Adicionar emoji",
   "addFeed": "Adicionar feed",
   "addressBarHint": "Inserir um URL",
@@ -959,32 +936,19 @@
     "description": "Agent"
   },
   "conversationCount": "{count, plural, =1{1 conversa} other{{count} conversas}}",
-  "agentCount": "{count, plural, =1{1 agente} other{{count} agentes}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "Caminho MD do agente",
+  "conversationChildrenRunning": "{count, plural, =1{1 trabalhando} other{{count} trabalhando}}",
+  "conversationShowChildren": "Mostrar conversas filhas",
+  "conversationHideChildren": "Ocultar conversas filhas",
+  "conversationTreeMenu": "Opções de {title}",
+  "childConversationOpenParent": "Abrir {parent}",
+  "childConversationParent": "Conversa pai",
+  "childConversationClose": "Fechar",
+  "childConversationTask": "Tarefa",
   "agentName": "Nome do agente",
-  "agentTitle": "Título do agente",
-  "agentUpdated": "Agente atualizado.",
   "agents": "Agentes",
   "@agents": {
     "description": "Agents"
   },
-  "@agentsCount": {
-    "description": "Locale string for agentsCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentsMentionSection": "Agentes",
   "usersMentionSection": "Pessoas",
   "ticketsMentionSection": "Tickets",
   "pullRequestsMentionSection": "Pull requests",
@@ -994,10 +958,6 @@
   "entityRefMeetingFallback": "Reunião",
   "aiReview": "Revisão IA",
   "all": "Tudo",
-  "allAgentsAlreadyInSpace": "Todos os agentes já estão neste espaço.",
-  "@allAgentsAlreadyInSpace": {
-    "description": "All agents are already in this space."
-  },
   "allCommits": "Todos os commits",
   "allSources": "Todas as fontes",
   "@allSources": {
@@ -1066,7 +1026,6 @@
   "askAiReviewDescription": "Pedir à IA para revisar esta PR",
   "assignees": "Responsáveis",
   "attachImage": "Anexar imagem",
-  "attachedAgents": "Agentes anexados",
   "audioInput": "Entrada de áudio",
   "audioOutput": "Saída de áudio",
   "authenticationToken": "Token de autenticação",
@@ -1098,7 +1057,6 @@
   "checkingEllipsis": "Verificando…",
   "chooseAppFont": "Escolher fonte do app",
   "chooseCodeFont": "Escolher fonte de código",
-  "chooseRunner": "Escolha seu executor de agentes.",
   "clear": "Limpar",
   "clickToRetry": "Clique para tentar novamente",
   "@clickToRetry": {
@@ -1159,7 +1117,6 @@
       }
     }
   },
-  "configureAgentIdentities": "Configurar identidades, prompts e habilidades dos agentes, e ver execuções.",
   "configuredLabel": "Configurado.",
   "confirmedBy": "Confirmado por",
   "@confirmedBy": {
@@ -1175,19 +1132,6 @@
     "description": "Label for fact content field"
   },
   "contentMarkdown": "Conteúdo (Markdown)",
-  "contextWindowSize": "Tamanho da janela de contexto",
-  "modelContextChip": "Modelo · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "@contextWindowSize": {
-    "description": "Locale string for contextWindowSize"
-  },
   "continueLabel": "Continuar",
   "conversationMode": "Modo",
   "cookieRulesCount": "{count} regras de cookies",
@@ -1222,15 +1166,12 @@
   "@currentParticipants": {
     "description": "Current participants"
   },
-  "customSystemPrompt": "Prompt do sistema personalizado para este agente...",
   "daysAgo": "{count, plural, =1{há 1 dia} other{há {count} dias}}",
   "deactivate": "Desativar",
   "@deactivate": {
     "description": "Button to deactivate a policy"
   },
   "delete": "Excluir",
-  "deleteAgent": "Excluir agente",
-  "deleteAgentConfirm": "Excluir \"{name}\"? Esta ação não pode ser desfeita.",
   "deleteSpace": "Excluir espaço",
   "deleteConfirmName": "Excluir \"{name}\"?",
   "deleteFact": "Excluir fato",
@@ -1256,7 +1197,6 @@
   },
   "detectedBackend": "Detectado: {label}",
   "detectedRunners": "Executores detectados",
-  "detectingAdapters": "Detectando adaptadores…",
   "detectingInputDevices": "A detetar dispositivos de entrada…",
   "@detectingInputDevices": {
     "description": "Detecting input devices…"
@@ -1324,12 +1264,7 @@
   "@egSamuelAlev": {
     "description": "e.g. SamuelAlev"
   },
-  "egSoftwareArchitect": "ex: Arquiteto de Software",
   "egTheVerge": "ex: The Verge",
-  "egTokenLimit": "ex: 128000",
-  "@egTokenLimit": {
-    "description": "Locale string for egTokenLimit"
-  },
   "embeddingInstallFailed": "Falha na instalação: {error}",
   "embeddingInstalled": "Modelo de embedding local instalado. Busca híbrida habilitada.",
   "embeddingModel": "Modelo de embedding (ONNX)",
@@ -1359,8 +1294,6 @@
   "@enabled": {
     "description": "Status label for enabled state"
   },
-  "errorCreatingAgent": "Erro ao criar agente: {error}",
-  "errorDeletingAgent": "Erro ao excluir agente: {error}",
   "errorWithDetail": "Erro: {error}",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1406,7 +1339,6 @@
   },
   "failed": "Falhou",
   "failedToLoad": "Falha ao carregar",
-  "failedToLoadAgents": "Falha ao carregar agentes: {error}",
   "failedToLoadFeeds": "Falha ao carregar feeds: {error}",
   "failedToLoadGifs": "Falha ao carregar GIFs",
   "@failedToLoadGifs": {
@@ -1450,7 +1382,6 @@
     }
   },
   "filesMentionSection": "Arquivos",
-  "filterAgents": "Filtrar agentes...",
   "filterFilesHint": "Filtrar ficheiros...",
   "@filterFilesHint": {
     "description": "Placeholder text in the file filter field"
@@ -1548,10 +1479,6 @@
     }
   },
   "invite": "Convidar",
-  "inviteAgent": "Convidar agente",
-  "@inviteAgent": {
-    "description": "Invite agent"
-  },
   "isolateAgentExecution": "Isolar a execução de agentes.",
   "justNow": "agora mesmo",
   "keepSandboxing": "Manter sandboxing",
@@ -1566,10 +1493,6 @@
   "keybindingFocusSearch": "Focar na busca",
   "@keybindingFocusSearch": {
     "description": "Locale string for keybindingFocusSearch"
-  },
-  "keybindingNewAgent": "Novo agente",
-  "@keybindingNewAgent": {
-    "description": "Locale string for keybindingNewAgent"
   },
   "keybindingNewWorkspace": "Novo espaço de trabalho",
   "@keybindingNewWorkspace": {
@@ -1684,9 +1607,7 @@
   "lessLabel": "Menos",
   "letsPluginTools": "Vamos conectar suas ferramentas.",
   "level": "Nível",
-  "loadingAgents": "Carregando agentes…",
   "loadingModels": "Carregando modelos…",
-  "loadingProviders": "Carregando fornecedores…",
   "logLevel": "Nível de log",
   "logs": "Registros",
   "low": "Baixo",
@@ -1709,10 +1630,71 @@
   "@memoryDataHint": {
     "description": "Hint text for empty knowledge graph"
   },
-  "memoryLabel": "Memória",
   "merge": "Merge",
   "merged": "Mesclado",
   "messagePlaceholder": "Mensagem… (@ para mencionar, / para comandos)",
+  "runSettingsDialogTitle": "Modelo e esforço",
+  "runSettingsSearchHint": "Pesquisar modelos",
+  "runSettingsUseDefault": "Usar padrão do espaço de trabalho",
+  "runSettingsNoDefault": "Nenhum padrão do espaço de trabalho está definido",
+  "runSettingsNoModels": "Não há modelos disponíveis. Conecte um provedor em Configurações.",
+  "runSettingsEffort": "Esforço",
+  "runSettingsEffortSemantics": "Esforço para {model}",
+  "runSettingsModelRowSemantics": "{model}, {lane}",
+  "runSettingsChoose": "Escolher um modelo",
+  "composerProviderSignInChip": "Entre em um fornecedor",
+  "composerProviderMissingChip": "Nenhum modelo disponível",
+  "composerProviderNoticeOwner": "Nenhum modelo pode ser executado neste espaço de trabalho ainda. Entre em um fornecedor de modelos para conversar com um agente.",
+  "composerProviderNoticeMember": "Nenhum modelo pode ser executado neste espaço de trabalho ainda. Peça ao proprietário do servidor para entrar em um fornecedor de modelos, para que você possa conversar com um agente.",
+  "composerProviderNoticeAction": "Abrir fornecedores",
+  "composerProviderSendBlocked": "Nenhum modelo pode ser executado neste espaço de trabalho",
+  "composerModelsUnknownNotice": "Não foi possível ler a lista de modelos que este espaço de trabalho pode executar. Você ainda pode enviar uma mensagem.",
+  "composerProviderCheckAgain": "Verificar novamente",
+  "runSettingsModelsUnreadable": "Não foi possível ler os fornecedores de modelos agora, então nenhum modelo pode ser listado. Tente novamente.",
+  "runSettingsLanesUnread": "Não foi possível ler os modelos de {lanes}.",
+  "runSettingsChipSemantics": "Modelo: {model}. Alterar modelo e esforço",
+  "runSettingsChipSemanticsEffort": "Modelo: {model}, esforço: {effort}. Alterar modelo e esforço",
+  "runSettingsDefaultTooltip": "{label} (padrão do espaço de trabalho)",
+  "refusalConversationArchived": "Esta conversa está arquivada. Desarquive-a para iniciar o agente novamente.",
+  "refusalSpaceArchived": "Este espaço está arquivado. Restaure-o para iniciar os agentes novamente.",
+  "runSettingsBecameWorkspaceDefault": "Este modelo agora é o padrão do espaço de trabalho. Altere-o em Configurações → Espaço de trabalho → Modelos.",
+  "childStateHeld": "Retido",
+  "childStateWaiting": "Aguardando",
+  "runSettingsMissing": "Escolha primeiro um modelo para esta conversa",
+  "refusalAgentDepthExceeded": "Uma conversa filha neste nível de profundidade não pode iniciar outra.",
+  "refusalAgentRosterFull": "Esta conversa já tem o máximo de conversas filhas abertas. Feche uma primeiro.",
+  "refusalAgentMessageTooLong": "Essa mensagem é longa demais para enviar a um agente.",
+  "refusalAgentRateLimited": "Muitas mensagens para esse agente ao mesmo tempo. Aguarde um momento e tente de novo.",
+  "refusalAgentReplyCycle": "Esses agentes já estão esperando um pelo outro.",
+  "refusalAgentBadReply": "Essa resposta não corresponde a uma pergunta em aberto.",
+  "refusalAgentQuestionAnswered": "Essa pergunta já tem resposta.",
+  "refusalAgentTitleTaken": "Outra conversa filha aqui já tem esse título.",
+  "refusalAgentTitleInvalid": "O título de uma conversa filha deve ter de 1 a 80 caracteres e não pode ser \"parent\", \"all\" nem \"you\".",
+  "refusalAgentUnknownTitle": "Nenhuma conversa filha aqui tem esse título.",
+  "refusalAgentChildClosed": "Essa conversa filha está fechada e não recebe mais mensagens.",
+  "refusalConversationNotChild": "Só uma conversa filha pode ser parada ou fechada desta forma.",
+  "refusalConversationChildMode": "O modo de uma conversa filha não pode ser alterado.",
+  "refusalConversationChildTarget": "Uma conversa filha não pode ser usada aqui. Escolha a conversa a que ela pertence.",
+  "refusalConversationChildArchive": "Uma conversa filha é arquivada junto com a conversa a que pertence. Feche-a em vez disso.",
+  "refusalPlanAlreadyDecided": "Este plano já foi aprovado, rejeitado ou substituído.",
+  "refusalPipelineRunNotYours": "Só a pessoa em nome de quem esta execução atua pode alterá-la.",
+  "refusalPipelineCapInvalid": "O novo limite deve estar acima do limite atual e do valor já gasto, e no máximo {ceiling}.",
+  "refusalPipelineCapChanged": "Alguém aumentou o limite primeiro. Confira o novo limite e tente novamente.",
+  "refusalWorkspaceSettingReserved": "O servidor mantém esta configuração; ela não pode ser alterada aqui.",
+  "refusalAgentTurnCeiling": "Esta conversa e suas conversas filhas já enviaram tantas mensagens quanto um turno permite. Tente novamente depois que o próximo turno da conversa principal começar.",
+  "refusalAgentBusBusy": "Esta conversa e suas conversas filhas estão ocupadas. Tente novamente em instantes.",
+  "refusalRunSettingsUnavailable": "Este espaço de trabalho não pode mais executar esse modelo. Escolha outro modelo e tente novamente.",
+  "refusalRunSettingsDefaultUnavailable": "O modelo padrão do espaço de trabalho não pode ser executado neste servidor. Escolha um modelo para esta conversa ou altere o padrão em Configurações → Espaço de trabalho → Modelos.",
+  "refusalModelOverrideInvalid": "Este servidor não conhece esse modelo. Escolha um modelo da lista.",
+  "refusalWorkspaceBudgetInvalid": "Este orçamento não é válido. Confira o limite mensal e o limite de alerta.",
+  "refusalGoalCheckerUnavailable": "Este espaço de trabalho não pode executar esse modelo de verificação. Escolha outro verificador.",
+  "refusalConversationChildFork": "Uma conversa filha não pode ser bifurcada. Bifurque a conversa principal.",
+  "refusalApprovalAuthorityRequired": "Só a pessoa para quem este agente trabalha ou um administrador do espaço de trabalho pode responder a esta solicitação.",
+  "refusalPersonAnswersEveryTime": "Este tipo de ação sempre pergunta. Uma regra não pode permiti-la.",
+  "raiseCapAtMaximum": "{cap} é o limite mais alto que uma execução pode ter.",
+  "refusalTicketAlreadyStarted": "Este ticket já foi iniciado com IA.",
+  "refusalTicketClosed": "Um ticket fechado não pode ser iniciado com IA.",
+  "refusalTicketSpaceMissing": "Este ticket não tem um espaço para iniciar uma conversa.",
   "navConversations": "Espaços",
   "microphonePermissionDenied": "Permissão do microfone negada.",
   "@microphonePermissionDenied": {
@@ -1725,7 +1707,6 @@
   "moreLabel": "Mais",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "Nome",
-  "nameAndTitleRequired": "Nome e título são obrigatórios.",
   "nameAndUrlRequired": "Nome e URL são obrigatórios",
   "@nameAndUrlRequired": {
     "description": "Locale string for nameAndUrlRequired"
@@ -1766,7 +1747,6 @@
   "noActiveWorkspace": "Nenhum espaço de trabalho ou repositório ativo selecionado.",
   "noActiveWorkspaceCreate": "Nenhum espaço de trabalho ativo",
   "noActiveWorkspaceGithub": "Nenhum espaço de trabalho ativo com um repositório do GitHub.",
-  "noAgents": "Nenhum agente",
   "noArticlesYet": "Ainda não há artigos",
   "@noArticlesYet": {
     "description": "Locale string for noArticlesYet"
@@ -1810,7 +1790,6 @@
     "description": "Empty state for knowledge graph"
   },
   "noMessagesYet": "Nenhuma mensagem ainda",
-  "noModelsAdvertised": "Nenhum modelo divulgado por este adaptador.",
   "noOpenPullRequests": "Nenhum pull request aberto",
   "noPolicies": "Ainda não há políticas",
   "@noPolicies": {
@@ -1843,7 +1822,6 @@
   "@noWorkingMemory": {
     "description": "Empty state for agent working memory"
   },
-  "noneAllRoles": "Nenhum (todos os papéis)",
   "notAvailable": "Indisponível",
   "@notAvailable": {
     "description": "Not available status label"
@@ -2169,7 +2147,6 @@
   "openLabel": "Abrir",
   "openOnGithub": "Abrir no GitHub",
   "openStatus": "Aberto",
-  "optionalPersonaDescription": "Descrição opcional da persona",
   "otherLabel": "Outro",
   "ownerOrganization": "Proprietário / Organização",
   "@ownerOrganization": {
@@ -2181,10 +2158,6 @@
   "p3": "P3",
   "passed": "Passou",
   "pasteValueHere": "Cole o valor aqui",
-  "persona": "Persona",
-  "@persona": {
-    "description": "Locale string for persona"
-  },
   "policies": "Políticas",
   "policiesHint": "As políticas aparecerão aqui quando os agentes promoverem factos.",
   "@policiesHint": {
@@ -2255,7 +2228,6 @@
   "replyEllipsis": "Responder…",
   "repoRemovedFromWorkspace": "{name} será removido deste espaço de trabalho. Os arquivos locais no disco não são afetados.",
   "repoNoAccessBadge": "Sem acesso",
-  "reportsTo": "Reporta-se a",
   "reposCount": "Repositórios ({count})",
   "reposDescription": "Os checkouts locais que este espaço de trabalho utiliza.",
   "repositories": "Repositórios",
@@ -2269,10 +2241,6 @@
   "requestChanges": "Solicitar alterações",
   "requested": "Solicitado",
   "requestedChanges": "Alterações solicitadas",
-  "requiredRoleOptional": "Função necessária (opcional)",
-  "@requiredRoleOptional": {
-    "description": "Label for required role dropdown in policy edit"
-  },
   "requirements": "Requisitos",
   "reset": "Redefinir",
   "resolved": "Resolvido",
@@ -2314,10 +2282,6 @@
     "description": "running label"
   },
   "runs": "Execuções",
-  "runsLabel": "Execuções",
-  "@runsLabel": {
-    "description": "Runs label"
-  },
   "sandboxBackendNativeLabel": "Native sandbox",
   "sandboxBackendMicrovmLabel": "VM isolada",
   "@sandboxBackendNativeLabel": {
@@ -2405,7 +2369,6 @@
   "@searchInDiffHint": {
     "description": "Placeholder text in the diff search field"
   },
-  "searchOrTypeModel": "Pesquisar ou digitar o nome de um modelo…",
   "searchPlaceholder": "Procurar...",
   "@searchPlaceholder": {
     "description": "Locale string for searchPlaceholder"
@@ -2415,16 +2378,8 @@
     "description": "Locale string for searching"
   },
   "secondsAgo": "{count, plural, =1{há 1 segundo} other{há {count} segundos}}",
-  "selectAdapter": "Selecionar adaptador",
-  "selectAdapterFirst": "Selecione um adaptador primeiro",
-  "selectAgentToReportTo": "Selecione o agente para reportar…",
-  "selectAnAgent": "Selecionar um agente",
-  "@selectAnAgent": {
-    "description": "Select an agent"
-  },
   "selectConversation": "Selecionar uma conversa",
   "selectLabel": "Selecionar",
-  "selectRunner": "Selecionar um executor",
   "semanticSearch": "Busca semântica",
   "send": "Enviar",
   "sendFirstMessage": "Enviar a primeira mensagem",
@@ -2454,6 +2409,9 @@
   "@skillsSourcesTab": {
     "description": "Label of the Sources tab on the Skills settings page"
   },
+  "skillsGroupWorkspace": "Espaço de trabalho",
+  "skillsGroupRepositories": "Repositórios",
+  "skillsRepoSkillReadOnly": "Esta habilidade vem em {repo}, então muda lá. Toda execução deste espaço de trabalho pode usá-la.",
   "skillSourcesDisclaimer": "As skills são instaladas de repositórios GitHub que você adicionar. Os metadados do repositório não são confiáveis — a análise antivírus é o verdadeiro sinal de segurança.",
   "@skillSourcesDisclaimer": {
     "description": "Disclaimer on the skill sources panel"
@@ -2608,14 +2566,6 @@
   "skillPreviewVerdictQuarantine": "Em quarentena",
   "skillPreviewVerdictWarn": "Aviso",
   "skillQuarantineWarning": "Esta habilidade foi colocada em quarentena pelo analisador. Instalá-la executa código na sua máquina. Continue apenas se confiar na fonte e tiver revisado os achados.",
-  "skillDetachedFromAgents": "Em quarentena e desvinculado dos agentes: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "Não analisado",
   "@skillNotScanned": {},
   "skillOriginGithub": "GitHub",
@@ -2694,16 +2644,11 @@
   "onboardingStepConnect": "Conectar",
   "onboardingStepWorkspace": "Espaço de trabalho",
   "onboardingStepSandbox": "Sandbox",
-  "onboardingStepAdapter": "Adaptador",
   "onboardingStepVoice": "Voz",
   "stop": "Parar",
   "stopped": "Parado",
   "@stopped": {
     "description": "Status label for stopped state"
-  },
-  "strictIdentityCheck": "Verificação rigorosa de identidade",
-  "@strictIdentityCheck": {
-    "description": "Locale string for strictIdentityCheck"
   },
   "success": "Sucesso",
   "successLabel": "Sucesso",
@@ -2719,7 +2664,6 @@
   },
   "systemFonts": "Fontes do sistema",
   "systemPrompt": "Prompt do sistema",
-  "systemPromptLabel": "Prompt do sistema",
   "talkToControlCenter": "Fale com o Control Center.",
   "taskMentionSection": "Tarefa",
   "testLabel": "Testar",
@@ -2763,7 +2707,6 @@
   "unavailable": "Indisponível",
   "unifiedDiff": "Diff unificado",
   "unknownAuthor": "Desconhecido",
-  "unnamedAgent": "Agente sem nome",
   "updateLabel": "Atualizar",
   "@updateLabel": {
     "description": "Generic update button label"
@@ -2848,11 +2791,12 @@
   "meetingTemplateNameHint": "ex. Revisão de sprint",
   "meetingTemplateInstructionsLabel": "Instruções",
   "meetingTemplateInstructionsHint": "Como a IA deve estruturar e enfatizar estas notas?",
+  "agentAssistant": "Assistente",
   "workingMemory": "Memória de trabalho",
   "workspaceName": "Nome do espaço de trabalho",
   "workspaceScopedSkills": "Arquivos de habilidades com escopo do espaço de trabalho anexados aos agentes.",
   "workspaces": "Espaços de trabalho",
-  "writePrivateNotes": "Escreva notas privadas, observações, planos...",
+  "conversationWorkingMemoryHint": "Notas, observações e planos que as execuções desta conversa guardam entre os turnos…",
   "writeSkillContent": "Escreva o conteúdo da habilidade aqui (Markdown)…",
   "yearsAgo": "{count, plural, =1{há 1 ano} other{há {count} anos}}",
   "yesterday": "ontem",
@@ -3099,6 +3043,10 @@
   "pipelineRunSettingsMaxParallelHelp": "Deixe vazio para ilimitado. As execuções extra ficam numa fila e começam assim que houver espaço.",
   "pipelineRunSettingsMaxParallelHint": "Ilimitado",
   "pipelineRunSettingsMaxParallelInvalid": "Introduza um número inteiro igual ou superior a 1, ou deixe vazio para ilimitado.",
+  "pipelineRunSettingsCostCap": "Limite de custo por execução",
+  "pipelineRunSettingsCostCapHint": "Sem limite",
+  "pipelineRunSettingsCostCapHelp": "Em dólares. Uma execução que o atingir fica retida até alguém aumentar o limite. Deixe vazio para não ter limite.",
+  "pipelineRunSettingsCostCapInvalid": "Insira um valor acima de zero, até {ceiling}, ou deixe vazio.",
   "pipelineRunSettingsInputsTitle": "Entradas",
   "pipelineRunSettingsAddInput": "Adicionar entrada",
   "pipelineRunSettingsNoInputs": "Ainda sem entradas.",
@@ -3179,22 +3127,6 @@
   "pipelineStatusSkipped": "Skipped",
   "@pipelineStatusSkipped": {
     "description": "Pipeline status: skipped"
-  },
-  "@pipelineRunDuration": {
-    "description": "Duration of a pipeline run in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "@pipelineStepDuration": {
-    "description": "Duration of a pipeline step in seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
   },
   "pipelineRunStepProgress": "{completed} de {total} etapas",
   "@pipelineRunStepProgress": {
@@ -3310,49 +3242,9 @@
   "relativeMinutesAgo": "{count, plural, =1{há 1 min} other{há {count} min}}",
   "relativeHoursAgo": "{count, plural, =1{há 1 hora} other{há {count} horas}}",
   "relativeDaysAgo": "{count, plural, =1{há 1 dia} other{há {count} dias}}",
-  "teamsTitle": "Teams",
-  "@teamsTitle": {
-    "description": "Title for the teams settings screen"
-  },
-  "teamsAddTeam": "Add team",
-  "@teamsAddTeam": {
-    "description": "Button to add a new team"
-  },
-  "teamsLoadError": "Não foi possível carregar as equipes",
-  "teamsEmptyTitle": "Nenhuma equipe ainda",
-  "teamsEmptyDescription": "Agrupe agentes em equipes para que o trabalho atribuído a uma equipe seja encaminhado por um líder que delega.",
-  "teamCreateTitle": "Nova equipe",
-  "teamEditTitle": "Editar equipe",
-  "teamNameLabel": "Nome da equipe",
-  "teamNameHint": "ex.: Frontend",
-  "teamDescriptionLabel": "Descrição",
-  "teamDescriptionHint": "Pelo que esta equipe é responsável",
-  "teamLeaderLabel": "Líder",
-  "teamLeaderHelp": "O coordenador que recebe o trabalho atribuído à equipe e delega ao membro mais adequado.",
-  "teamNoLeader": "Sem líder",
-  "teamInstructionsLabel": "Instruções operacionais",
-  "teamInstructionsHelp": "Anexadas ao briefing do líder — convenções da equipe, regras de escalonamento, tom.",
-  "teamInstructionsHint": "Opcional",
-  "teamSaved": "Equipe salva",
-  "teamMembersError": "Não foi possível carregar os membros",
-  "teamMemberCount": "{count, plural, =0{Nenhum membro} =1{1 membro} other{{count} membros}}",
-  "teamAddMember": "Adicionar membro",
-  "teamAddMemberTitle": "Adicionar membros",
-  "teamAddMembersCount": "{count, plural, =0{Adicionar} =1{Adicionar 1} other{Adicionar {count}}}",
-  "teamNoAgentsToAdd": "Todos os agentes já estão nesta equipe.",
-  "teamRemoveMember": "Remover da equipe",
-  "teamLeaderBadge": "Líder",
-  "teamUnknownAgent": "Agente desconhecido",
-  "teamMembersEmpty": "Nenhum membro ainda",
-  "teamMembersEmptyDescription": "Adicione agentes para que o líder tenha pessoas a quem delegar.",
-  "teamSelectPrompt": "Selecione uma equipe",
-  "teamSelectPromptDescription": "Escolha uma equipe da lista ou crie uma nova.",
-  "teamDeleteTitle": "Excluir equipe?",
-  "teamDeleteBody": "{name} será excluída. Seus agentes não são afetados.",
-  "teamHasLeaderTooltip": "Tem um líder",
   "pipelinesNav": "Pipelines",
   "pipelinesTitle": "Pipelines",
-  "pipelinesSubtitle": "Editor de arrastar e soltar para as pipelines que orquestram seus agentes.",
+  "pipelinesSubtitle": "Editor de arrastar e soltar para pipelines que encadeiam execuções de agentes, verificações e aprovações.",
   "pipelinesNew": "Novo pipeline",
   "pipelinesEmpty": "Ainda não há pipelines. Crie um para começar.",
   "pipelineBuiltInBadge": "Integrado",
@@ -3379,7 +3271,6 @@
   "nodeCategoryTriggers": "Gatilhos",
   "triggerEventWebhook": "Webhook",
   "pipelineAddTrigger": "Adicionar um gatilho",
-  "pipelineOnEvent": "Em evento",
   "nodeConfigTitle": "Configuração do nó",
   "nodeConfigLabel": "Rótulo",
   "nodeConfigInputKeys": "Chaves de entrada (separadas por vírgula)",
@@ -3447,7 +3338,60 @@
   "nodeConfigCallInputsHelp": "Com o que o pipeline começa. Escreva um valor ou um placeholder com chaves duplas para passar um valor desta execução. Um placeholder sozinho passa o valor sem alterações, por isso uma lista continua a ser lista. Estes têm prioridade sobre as chaves de entrada com o mesmo nome.",
   "nodeConfigCallInputName": "Nome da entrada",
   "nodeConfigCallInputValue": "Valor",
-  "nodeSectionTask": "Agente e prompt",
+  "pipelineNodeSectionPrompt": "Prompt",
+  "pipelineAgentsSection": "Agentes",
+  "pipelineAgentsNoneLinked": "Nenhum nó de Agente está vinculado. Arraste da porta de um nó de Agente até a borda inferior deste nó para vincular.",
+  "pipelineAgentsResolved": "Executa com: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "modelo padrão do espaço de trabalho",
+  "pipelineAgentModelUnsetDefault": "Modelo padrão do espaço de trabalho",
+  "pipelineAgentModelUnsetLinked": "Modelo dos agentes vinculados",
+  "pipelineAgentSkillsAllShort": "todas as habilidades",
+  "pipelineAgentSkillsSome": "{count, plural, =0{nenhuma habilidade} =1{1 habilidade} other{{count} habilidades}}",
+  "pipelineAgentDefineHere": "Definir aqui",
+  "pipelineAgentDefineHereHelp": "Aplica-se por cima dos nós de Agente vinculados: o prompt dele vem depois do deles, o modelo dele prevalece e as habilidades dele são somadas às deles.",
+  "pipelineAgentsNotAnAgent": "Não é um nó de Agente deste pipeline",
+  "pipelineAgentsMoveUp": "Mover para cima",
+  "pipelineAgentsMoveDown": "Mover para baixo",
+  "pipelineAgentsOpen": "Mostrar nó",
+  "pipelineAgentsUnlink": "Desvincular",
+  "pipelineAgentNodeTitle": "Agente",
+  "pipelineAgentEyebrow": "Agente",
+  "pipelineAgentDragToLink": "Arraste para um nó para vincular este agente",
+  "pipelineAgentTileSemantics": "Nó de agente {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "Vinculado a",
+  "pipelineAgentUsedByNone": "Nenhum nó executa este agente ainda.",
+  "pipelineAgentName": "Nome",
+  "pipelineAgentNameHint": "Revisor",
+  "pipelineAgentPrompt": "Instruções",
+  "pipelineAgentPromptHelp": "Quem é o agente e como ele trabalha. Vem antes do prompt de cada nó que o executa.",
+  "pipelineAgentPromptHint": "Revisa pull requests quanto a correção e segurança.",
+  "pipelineAgentModel": "Modelo",
+  "pipelineAgentSkills": "Habilidades",
+  "pipelineAgentSkillsAll": "Oferecer todas as habilidades",
+  "pipelineAgentSkillsAllHelp": "Inclui as habilidades adicionadas depois.",
+  "pipelineAgentSkillsSearch": "Pesquisar habilidades",
+  "pipelineAgentSkillsCount": "{total, plural, =1{{selected} de 1 selecionada} other{{selected} de {total} selecionadas}}",
+  "pipelineAgentSkillsSelectAll": "Selecionar tudo",
+  "pipelineAgentSkillsSelectNone": "Desmarcar tudo",
+  "pipelineAgentSkillsWorkspaceGroup": "Espaço de trabalho",
+  "pipelineAgentSkillsWorkspaceEmpty": "Nenhuma habilidade do espaço de trabalho instalada.",
+  "pipelineAgentSkillsMissingGroup": "Não está mais disponível",
+  "pipelineIssueAgentMissing": "Este nó executa um agente, mas não indica nenhum. Vincule um nó de Agente ou defina um aqui.",
+  "pipelineIssueAgentRefInvalid": "Vincula “{name}”, que não é um nó de Agente deste pipeline.",
+  "pipelineIssueAgentNodeEmpty": "Este nó de Agente não define nada. Dê a ele instruções, um modelo ou habilidades.",
+  "pipelineIssueAgentNodeUnlinked": "Nenhum nó executa este agente. Vincule-o a um nó que execute um agente ou remova-o.",
+  "pipelineIssueAgentLinkMisplaced": "Este nó não executa nenhum agente, então não pode vincular nem definir um.",
+  "pipelineIssueAgentNodeWired": "Um nó de Agente nunca executa no fluxo. Conecte-o à entrada de agente de um nó em vez de ligá-lo por fio.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” não é uma referência de habilidade.",
+  "pipelineIssueAgentModelIncomplete": "Escolha o modelo e o respectivo provedor juntos.",
+  "pipelineIssueError": "Erro",
+  "pipelineIssueWarning": "Aviso",
+  "pipelineIssuesBlocking": "{count, plural, =1{1 nó para corrigir} other{{count} nós para corrigir}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{1 nó para verificar} other{{count} nós para verificar}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (indisponível)",
+  "modelFieldLabel": "Modelo",
   "nodeSectionGoal": "Orçamento e contrato",
   "nodeSectionData": "Entradas e saída",
   "nodeSectionFlow": "Condições de execução",
@@ -3461,8 +3405,6 @@
   "nodeConfigStartWhen": "Iniciar quando",
   "nodeConfigStartWhenAny": "Qualquer passo de entrada termina",
   "nodeConfigStartWhenAll": "Todos os passos de entrada terminaram",
-  "nodeConfigAgent": "Agente",
-  "nodeConfigAgentHint": "Escolher um agente…",
   "nodeConfigScript": "Script bash",
   "nodeConfigScriptHelp": "Executado com bash -c no sandbox do sistema operacional. GH_TOKEN e GITHUB_TOKEN contêm um token somente leitura para o repositório vinculado. Os placeholders são colocados entre aspas e substituídos antes da execução.",
   "signInErrorNotAdmin": "Só um administrador ou proprietário do workspace do Slack pode conectá-lo ao Control Center pela primeira vez. Peça a um deles que adicione o app.",
@@ -3534,7 +3476,7 @@
   "pipelineInputTypeRepo": "Repositório",
   "pipelineRunNoRepos": "Ainda não há repositórios neste workspace.",
   "ticketingProvider": "Provedor de tickets",
-  "connectGitHubAndTicketing": "Conecte um alojamento de código para que o Control Center possa ler os teus pull requests, issues e revisões. Opcionalmente conecta um fornecedor de tickets. As credenciais ficam no teu servidor, nunca nesta máquina.",
+  "connectGitHubAndTicketing": "Conecte um alojamento de código para que o Control Center possa ler os teus pull requests, issues e revisões. As credenciais ficam no teu servidor, nunca nesta máquina.",
   "triggerEventTicketAssigned": "Ticket atribuído",
   "triggerEventTicketCreated": "Ticket criado",
   "triggerEventTicketStatusChanged": "Status do ticket alterado",
@@ -3560,7 +3502,7 @@
   "triggerTicketCompletedHelp": "Um ticket termina com sucesso.",
   "triggerTicketFailedHelp": "Uma execução do agente falhou e o ticket é marcado como falho.",
   "triggerTicketCancelledHelp": "Um ticket é cancelado e não continuará.",
-  "triggerBudgetCrossedHelp": "Um limite de gasto do espaço de trabalho ou do agente é ultrapassado.",
+  "triggerBudgetCrossedHelp": "Um limite de gasto do espaço de trabalho é ultrapassado.",
   "triggerTicketAssignedHelp": "Um ticket é atribuído a uma pessoa, um agente ou uma equipe.",
   "triggerMeetingRecordingStoppedHelp": "A gravação de uma reunião termina.",
   "triggerSkillUpdatedHelp": "Uma habilidade é instalada ou atualizada.",
@@ -3620,8 +3562,6 @@
   "bulkDeleteTitle": "Excluir tickets",
   "bulkDeleteMessage": "Excluir {count} tickets selecionados? Isso não pode ser desfeito.",
   "assignTo": "Atribuir a…",
-  "sectionMembers": "Membros",
-  "sectionAgents": "Agentes",
   "notificationsTitle": "Notificações",
   "notificationsTooltip": "Notificações",
   "notificationsEmpty": "Está tudo em dia",
@@ -3630,7 +3570,6 @@
   "notificationsMarkUnread": "Marcar como não lida",
   "notificationsEntryActions": "Ações da notificação",
   "markAllRead": "Marcar tudo como lido",
-  "teamsNav": "Equipas",
   "noWorkspace": "Nenhum espaço de trabalho",
   "selectWorkspace": "Selecionar um espaço de trabalho",
   "navMemory": "Memória",
@@ -3715,7 +3654,6 @@
   "loadingChecks": "Carregando verificações…",
   "noChecksYet": "Nenhuma verificação executada ainda",
   "noChangesToReview": "Nenhuma alteração para revisar",
-  "checksFailingCount": "{count} com falha",
   "showMore": "Mostrar mais",
   "showLess": "Mostrar menos",
   "backToPullRequests": "Voltar para as pull requests",
@@ -3776,8 +3714,8 @@
   "clearAll": "Limpar tudo",
   "reviewSummary": "{prs, plural, =1{1 PR aguardando} other{{prs} PRs aguardando}} sua revisão em {repos, plural, =1{1 repositório} other{{repos} repositórios}}",
   "manageWorkspacesSubtitle": "Renomeie um espaço e altere a sua marca — escolha um à esquerda para editá-lo.",
-  "workspaceCount": "{count, plural, =0{Nenhum espaço} =1{1 espaço} other{{count} espaços}}",
-  "workspaceReposAgents": "{repos, plural, =0{Nenhum repositório} =1{1 repositório} other{{repos} repositórios}} · {agents, plural, =0{0 agentes} =1{1 agente} other{{agents} agentes}}",
+  "workspaceReposMembers": "{repos, plural, =0{Nenhum repositório} =1{1 repositório} other{{repos} repositórios}} · {members, plural, =1{1 membro} other{{members} membros}}",
+  "workspaceFactMembers": "Membros",
   "identity": "Identidade",
   "uploadImage": "Enviar imagem",
   "failedToSaveLogo": "Falha ao salvar o logo. Verifique se o app pode ler o arquivo selecionado.",
@@ -3985,21 +3923,6 @@
   "meetingToolbarHoldToStop": "Mantenha pressionado para parar a gravação",
   "meetingToolbarSemanticLabel": "Barra de gravação de reunião",
   "orchestrate": "Orquestrar",
-  "orchestrationUnavailable": "Orquestração indisponível",
-  "orchestrationApprove": "Aprovar plano",
-  "orchestrationReject": "Rejeitar",
-  "orchestrationCancel": "Cancelar orquestração",
-  "orchestrationRolesSummary": "{count} funções — {hires} novas contratações",
-  "orchestrationSubTicketsSummary": "{count} subtarefas",
-  "orchestrationEstimatedCost": "Custo estimado: {amount} $",
-  "orchestrationProgress": "{done}/{total} subtarefas concluídas",
-  "orchestrationStatusProposed": "Proposto",
-  "orchestrationStatusApproved": "Aprovado",
-  "orchestrationStatusExecuting": "Em execução",
-  "orchestrationStatusSynthesizing": "Sintetizando",
-  "orchestrationStatusCompleted": "Concluído",
-  "orchestrationStatusFailed": "Falhou",
-  "orchestrationStatusCancelled": "Cancelado",
   "messageFailed": "Execução falhou",
   "turnLimitReached": "Limite de turnos atingido — responde para continuar",
   "retried": "Repetido",
@@ -4011,8 +3934,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "Tempo de silêncio (minutos)",
-  "silenceTimeoutHint": "ex. 15 — encerra um run após esse tempo sem saída",
   "transcriptThinking": "Pensando…",
   "transcriptThoughtFor": "Pensou por {duration}",
   "transcriptStatusMakingEdits": "Fazendo edições…",
@@ -4081,7 +4002,13 @@
   "generalSectionAgents": "Agentes",
   "generalSectionTerminals": "Terminais",
   "generalTodosEmpty": "Sem tarefas",
-  "generalAgentsEmpty": "Nenhum agente em execução",
+  "agentsPanelStopChild": "Parar {title}",
+  "agentMessageKindQuestion": "Pergunta",
+  "agentMessageKindAnswer": "Resposta",
+  "agentMessageKindProgress": "Progresso",
+  "agentMessageKindReport": "Relatório",
+  "agentMessageRowSemantics": "Mensagem de {from} para {to}",
+  "agentMessageOpenConversation": "Abrir {title}",
   "generalTerminalsEmpty": "Nenhum terminal aberto",
   "generalSectionBrowsers": "Navegadores",
   "generalSectionComputers": "Computadores",
@@ -4214,10 +4141,14 @@
   "resetsIn": "Redefine em {duration}",
   "feedbackHelpful": "Isto foi útil",
   "feedbackNotHelpful": "Isto não foi útil",
-  "modeChat": "Conversa",
+  "modeAgent": "Agente",
   "modePlan": "Plano",
   "modeReview": "Revisão",
   "modeOrchestrate": "Orquestração",
+  "modeAgentDescription": "Trabalha na própria tarefa: lê, edita arquivos e executa comandos.",
+  "modePlanDescription": "Lê e propõe um plano para você aprovar. Não altera nada até você aprovar.",
+  "modeReviewDescription": "Revisa o trabalho e informa as conclusões. Não altera nada.",
+  "modeOrchestrateDescription": "Delega o trabalho a conversas filhas e as supervisiona. Não pode editar arquivos nem executar comandos.",
   "editorTheme": "Tema do editor",
   "editorThemeDescription": "Importe um tema de cores do VS Code para que o diff e o editor incorporados combinem com o seu IDE.",
   "editorThemePasteHint": "Cole o conteúdo de um ficheiro de tema de cores do VS Code",
@@ -4317,16 +4248,8 @@
   "newMessages": "Novo",
   "copyLink": "Copiar link",
   "linkCopied": "Link copiado",
-  "@newMessagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "agentResponding": "Agente respondendo",
   "agentFinished": "Agente concluído",
-  "harnessConnectProviderForModels": "Conecte um fornecedor para ver os modelos.",
   "providerSignOut": "Terminar sessão",
   "providerWaitingForDeviceCode": "A aguardar que confirmes o código no navegador…",
   "providerDeviceCodeHint": "Verifica se este código corresponde ao mostrado no navegador e depois aprova.",
@@ -4365,8 +4288,6 @@
       }
     }
   },
-  "providerLabel": "Fornecedor",
-  "selectProviderToLogin": "Selecione um fornecedor para entrar",
   "providerLoginFailed": "Falha no login: {error}",
   "providerWaitingForBrowser": "Aguardando sua autorização no navegador…",
   "providerPasteCodeHint": "Ou cole o código do seu navegador",
@@ -4751,404 +4672,9 @@
       }
     }
   },
-  "planStudioTitle": "Estúdio de plano",
-  "@planStudioTitle": {
-    "description": "Plan Studio: planStudioTitle"
-  },
-  "plansTitle": "Planos",
-  "@plansTitle": {
-    "description": "Plan Studio: plansTitle"
-  },
-  "plansSubtitle": "Planos ativos, documentos de plano e playbooks",
-  "@plansSubtitle": {
-    "description": "Plan Studio: plansSubtitle"
-  },
-  "plansActiveSection": "Planos ativos",
-  "@plansActiveSection": {
-    "description": "Plan Studio: plansActiveSection"
-  },
-  "plansDocumentsSection": "Documentos de plano",
-  "@plansDocumentsSection": {
-    "description": "Plan Studio: plansDocumentsSection"
-  },
-  "plansPlaybooksSection": "Playbooks",
-  "@plansPlaybooksSection": {
-    "description": "Plan Studio: plansPlaybooksSection"
-  },
-  "plansNoActive": "Ainda não há planos ativos.",
-  "@plansNoActive": {
-    "description": "Plan Studio: plansNoActive"
-  },
-  "plansNoDocuments": "Ainda não há documentos de plano.",
-  "@plansNoDocuments": {
-    "description": "Plan Studio: plansNoDocuments"
-  },
-  "plansNoPlaybooks": "Ainda não há playbooks.",
-  "@plansNoPlaybooks": {
-    "description": "Plan Studio: plansNoPlaybooks"
-  },
-  "planNotFound": "Plano não encontrado.",
-  "@planNotFound": {
-    "description": "Plan Studio: planNotFound"
-  },
-  "planOpenInStudio": "Abrir",
-  "@planOpenInStudio": {
-    "description": "Plan Studio: planOpenInStudio"
-  },
-  "planNodeTitle": "Título",
-  "@planNodeTitle": {
-    "description": "Plan Studio: planNodeTitle"
-  },
-  "planNodeDescription": "Descrição",
-  "@planNodeDescription": {
-    "description": "Plan Studio: planNodeDescription"
-  },
-  "planNodeDescriptionHint": "O que este passo deve fazer…",
-  "@planNodeDescriptionHint": {
-    "description": "Plan Studio: planNodeDescriptionHint"
-  },
-  "planNodeApplyDescription": "Aplicar",
-  "@planNodeApplyDescription": {
-    "description": "Plan Studio: planNodeApplyDescription"
-  },
-  "planNodeRole": "Função",
-  "@planNodeRole": {
-    "description": "Plan Studio: planNodeRole"
-  },
-  "planNodeDependencies": "Depende de",
-  "@planNodeDependencies": {
-    "description": "Plan Studio: planNodeDependencies"
-  },
-  "planNodeDependenciesHint": "Adicionar uma dependência",
-  "@planNodeDependenciesHint": {
-    "description": "Plan Studio: placeholder on the node dependency picker"
-  },
-  "planNodeDependencyCount": "{count, plural, =1{1 dependência} other{{count} dependências}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "Sem dependências, começa assim que o plano iniciar",
-  "@planNodeNoDependencies": {
-    "description": "Plan Studio: hint shown when a node has no dependencies"
-  },
-  "planNodeOutputSchema": "Esquema de saída (JSON)",
-  "@planNodeOutputSchema": {
-    "description": "Plan Studio: planNodeOutputSchema"
-  },
-  "planNodeEstimate": "Estimativa",
-  "@planNodeEstimate": {
-    "description": "Plan Studio: planNodeEstimate"
-  },
-  "planNodeProvenance": "Proveniência",
-  "@planNodeProvenance": {
-    "description": "Plan Studio: planNodeProvenance"
-  },
-  "planNodeAlreadyExecuted": "Já executado — editar bifurca o plano a partir daqui.",
-  "@planNodeAlreadyExecuted": {
-    "description": "Plan Studio: planNodeAlreadyExecuted"
-  },
-  "planNewNodeTitle": "Novo passo",
-  "@planNewNodeTitle": {
-    "description": "Plan Studio: planNewNodeTitle"
-  },
-  "planEstimateNoHistory": "Ainda sem histórico",
-  "@planEstimateNoHistory": {
-    "description": "Plan Studio: planEstimateNoHistory"
-  },
-  "planEstimateBlastUnknown": "Raio de impacto: desconhecido",
-  "@planEstimateBlastUnknown": {
-    "description": "Plan Studio: planEstimateBlastUnknown"
-  },
-  "planEstimatePartial": "parcial",
-  "@planEstimatePartial": {
-    "description": "Plan Studio: planEstimatePartial"
-  },
-  "planEstimateAction": "Estimar",
-  "@planEstimateAction": {
-    "description": "Plan Studio: planEstimateAction"
-  },
-  "planEstimateDuration": "Duração {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "Raio de impacto: {files} arquivos, {symbols} símbolos",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "Aprovar plano",
-  "@planApprove": {
-    "description": "Plan Studio: planApprove"
-  },
-  "planApproveSelectedNodes": "Aprovar selecionados",
-  "@planApproveSelectedNodes": {
-    "description": "Plan Studio: planApproveSelectedNodes"
-  },
   "planReject": "Rejeitar",
   "@planReject": {
     "description": "Plan Studio: planReject"
-  },
-  "planCancel": "Cancelar execução",
-  "@planCancel": {
-    "description": "Plan Studio: planCancel"
-  },
-  "planContinueNode": "Continuar nó",
-  "@planContinueNode": {
-    "description": "Plan Studio: planContinueNode"
-  },
-  "planTotalNotEstimated": "Ainda não estimado",
-  "@planTotalNotEstimated": {
-    "description": "Plan Studio: planTotalNotEstimated"
-  },
-  "planBudgetExceeded": "acima do orçamento",
-  "@planBudgetExceeded": {
-    "description": "Plan Studio: planBudgetExceeded"
-  },
-  "planBudgetCeiling": "orçamento ≤ {amount} $",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "Versões",
-  "@planVersionsTitle": {
-    "description": "Plan Studio: planVersionsTitle"
-  },
-  "planNoRevisions": "Ainda sem revisões.",
-  "@planNoRevisions": {
-    "description": "Plan Studio: planNoRevisions"
-  },
-  "planDiffIdentical": "Sem alterações.",
-  "@planDiffIdentical": {
-    "description": "Plan Studio: planDiffIdentical"
-  },
-  "planDiffGoalChanged": "Objetivo alterado",
-  "@planDiffGoalChanged": {
-    "description": "Plan Studio: planDiffGoalChanged"
-  },
-  "planDiffBudgetChanged": "Orçamento alterado",
-  "@planDiffBudgetChanged": {
-    "description": "Plan Studio: planDiffBudgetChanged"
-  },
-  "planDiffHeader": "Alterações de v{fromRev} para v{toRev}",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "Adicionado {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "Removido {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "Alterado {node}: {fields}",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "Aresta adicionada: {edge}",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "Aresta removida: {edge}",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "Função adicionada: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "Função removida: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "Função reatribuída: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "Plano replanejado: você aprovou v{approved}, agora é v{current}. Revise as diferenças.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "Custo real: {amount} $",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "Executar",
-  "@planPlaybookRun": {
-    "description": "Plan Studio: planPlaybookRun"
-  },
-  "planPlaybookDelete": "Excluir playbook",
-  "@planPlaybookDelete": {
-    "description": "Plan Studio: planPlaybookDelete"
-  },
-  "planPlaybookProposed": "Plano proposto — aprove-o no Estúdio de plano.",
-  "@planPlaybookProposed": {
-    "description": "Plan Studio: planPlaybookProposed"
-  },
-  "planPlaybookAnchorTicket": "Ticket de âncora",
-  "@planPlaybookAnchorTicket": {
-    "description": "Plan Studio: planPlaybookAnchorTicket"
-  },
-  "planPlaybookPickTicket": "Escolher um ticket…",
-  "@planPlaybookPickTicket": {
-    "description": "Plan Studio: planPlaybookPickTicket"
-  },
-  "planPlaybookProposeRun": "Propor plano",
-  "@planPlaybookProposeRun": {
-    "description": "Plan Studio: planPlaybookProposeRun"
-  },
-  "planPlaybookRepoHint": "Um id de repositório",
-  "@planPlaybookRepoHint": {
-    "description": "Plan Studio: planPlaybookRepoHint"
-  },
-  "planPlaybookAgentHint": "Um id de agente",
-  "@planPlaybookAgentHint": {
-    "description": "Plan Studio: planPlaybookAgentHint"
-  },
-  "planPlaybookRunTitle": "Executar {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} parâmetros",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioFilesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioBlockingAxes": {
-    "placeholders": {
-      "axes": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioBreakingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioChangedRegion": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "@reviewStudioAffectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@reviewStudioTransitiveAt": {
-    "placeholders": {
-      "depth": {
-        "type": "int"
-      }
-    }
   },
   "recentLabel": "Recente",
   "cheatSheetTitle": "Atalhos de teclado",
@@ -5156,8 +4682,6 @@
   "cheatSheetThisScreen": "Esta tela",
   "cheatSheetReservedInBrowser": "Reservado pelo navegador",
   "keybindingCheatSheet": "Atalhos de teclado",
-  "runPlaybookLabel": "Executar playbook",
-  "playbooksLabel": "Playbooks",
   "keybindingUndo": "Desfazer",
   "keybindingRedo": "Refazer",
   "undone": "Desfeito",
@@ -5425,10 +4949,6 @@
   "@planApproveAndRun": {
     "description": "Button that approves a plan and starts the work"
   },
-  "planStatusDraft": "Rascunho",
-  "@planStatusDraft": {
-    "description": "Plan status label: being authored"
-  },
   "planStatusProposed": "Plano",
   "@planStatusProposed": {
     "description": "Plan status label: submitted, awaiting review"
@@ -5454,6 +4974,15 @@
       }
     }
   },
+  "planOpen": "Abrir plano",
+  "planTabTitle": "Plano",
+  "planRefineTitle": "Refinar o plano",
+  "planRefineHint": "O que deve mudar?",
+  "planRejectTitle": "Rejeitar o plano",
+  "planRejectReasonHint": "Por quê? (opcional)",
+  "planStepsHeading": "Etapas",
+  "planClarificationsHeading": "Esclarecimentos",
+  "planDependsOn": "Depende de {steps}",
   "modeDegraded": "Degradado",
   "modeDegradedTooltip": "O modo {mode} em {adapter} depende apenas do isolamento; as ferramentas de ficheiros do agente não são interceptadas.",
   "@modeDegradedTooltip": {
@@ -5499,6 +5028,42 @@
   "@artifactsTabLabel": {
     "description": "Side-panel tab listing a conversation's artifacts"
   },
+  "ideTabMemory": "Memória",
+  "spaceMemoryEmptyTitle": "Este espaço ainda não tem memória",
+  "spaceMemoryEmptyBody": "Toda execução deste espaço lê a memória antes de começar. Anote decisões, convenções e onde as coisas estão, e anexe os tickets e documentos que importam.",
+  "spaceMemoryEmptyReadOnly": "Toda execução deste espaço lê a memória antes de começar. Ninguém a escreveu ainda.",
+  "spaceMemoryWrite": "Escrever memória",
+  "spaceMemoryEdit": "Editar",
+  "spaceMemoryEditorHint": "Decisões, convenções, onde estão as coisas, questões em aberto…",
+  "spaceMemoryUpdatedBy": "Atualizada por {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} de 1 caractere} other{{count} de {limit} caracteres}}",
+  "spaceMemoryTooLong": "{over, plural, =1{1 caractere acima do limite. Mantenha a memória curta e anexe um documento para conteúdo mais longo.} other{{over} caracteres acima do limite. Mantenha a memória curta e anexe um documento para conteúdo mais longo.}}",
+  "spaceMemoryReadOnly": "Você pode ler esta memória, mas não alterá-la.",
+  "spaceMemoryConflictTitle": "A memória mudou enquanto você editava",
+  "spaceMemoryConflictBody": "Compare a versão salva com seu rascunho e depois carregue a versão salva ou salve seu rascunho por cima.",
+  "spaceMemoryConflictLatest": "Versão salva",
+  "spaceMemoryConflictDraft": "Seu rascunho",
+  "spaceMemoryConflictReload": "Carregar versão salva",
+  "spaceMemoryConflictOverwrite": "Salvar meu rascunho por cima",
+  "spaceMemoryAttachmentsTitle": "Anexados",
+  "spaceMemoryAttachmentsCount": "{count} de {limit}",
+  "spaceMemoryAttachmentsEmpty": "Anexe os tickets e documentos que todas as execuções deste espaço devem conhecer.",
+  "spaceMemoryAttach": "Anexar",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{A memória comporta no máximo 1 anexo. Remova-o para anexar outro.} other{A memória comporta no máximo {limit} anexos. Remova um para anexar outro.}}",
+  "spaceMemoryAttachmentNotReadable": "Não legível para você",
+  "spaceMemoryAttachmentMissing": "Excluído ou na lixeira",
+  "spaceMemoryKindTicket": "Ticket",
+  "spaceMemoryKindDocument": "Documento",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "Anexar à memória do espaço",
+  "spaceMemoryPickerSearch": "Pesquisar tickets e documentos",
+  "spaceMemoryPickerTickets": "Tickets",
+  "spaceMemoryPickerDocuments": "Documentos",
+  "spaceMemoryPickerNoMatches": "Nada corresponde",
+  "spaceMemoryPickerAttached": "Anexado",
+  "spaceMemoryRefusalConflict": "A memória mudou desde que você a abriu. Carregue a versão salva e tente de novo.",
+  "spaceMemoryRefusalTooLong": "A memória é longa demais. Mantenha-a curta e anexe um documento para conteúdo mais longo.",
+  "spaceMemoryRefusalAttachmentsFull": "A memória já tem tantos anexos quantos pode ter. Remova um primeiro.",
   "artifactsEmptyTitle": "Ainda sem artefatos",
   "@artifactsEmptyTitle": {
     "description": "Empty state title for the artifacts panel"
@@ -5716,7 +5281,6 @@
   "obsRangeLast30d": "Últimos 30 dias",
   "obsRangeAll": "Desde sempre",
   "obsAddFilter": "Adicionar filtro",
-  "obsFilterAgent": "Agente",
   "obsFilterModel": "Modelo",
   "obsFilterStatus": "Estado",
   "obsFilterRole": "Função",
@@ -5740,15 +5304,11 @@
   "obsLegendRuns": "Execuções",
   "obsLegendErrors": "Erros",
   "obsAgentsTitle": "Agentes",
-  "obsShowAllAgents": "Mostrar os {count} agentes",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "Mostrar menos",
+  "obsShowFewerConversations": "Mostrar menos",
+  "obsConversationsTitle": "Conversas",
+  "obsShowAllConversations": "{count, plural, =1{Mostrar 1 conversa} other{Mostrar todas as {count} conversas}}",
+  "obsColConversation": "Conversa",
+  "obsFilterConversation": "Conversa",
   "obsRunsTitle": "Execuções",
   "obsNoRunsInRange": "Sem execuções neste período",
   "obsColTime": "Hora",
@@ -5766,7 +5326,6 @@
   "obsStatusRunning": "Em curso",
   "obsStatusCompleted": "Concluída",
   "obsStatusError": "Erro",
-  "obsRosterLoadError": "Não foi possível carregar a lista de agentes.",
   "obsRosterEmpty": "Ainda sem agentes",
   "obsRosterEmptyDescription": "Execute um agente e ele aparecerá aqui ao vivo — estado, ferramenta atual, tokens, custo.",
   "obsKillAgent": "Terminar agente",
@@ -5775,21 +5334,7 @@
   "obsCostByRoleSubtitle": "Onde este espaço gasta, por função do agente",
   "obsRoleMain": "Principal",
   "obsRoleSubagents": "Subagentes",
-  "obsRoleAdvisor": "Consultor",
-  "obsRoleCaption": "Principal: {main} · subagentes: {sub} · consultor: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "Principal: {main} · subagentes: {sub}",
   "obsTotal": "Total",
   "obsTokenModelTitle": "Modelo de tokens (5 eixos)",
   "obsTokenModelSubtitle": "Todos os tokens gastos por este espaço, por eixo",
@@ -5808,13 +5353,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@obsTokensSuffix": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
       }
     }
   },
@@ -5960,8 +5498,6 @@
     }
   },
   "obsAgentStatusIdle": "Inativo",
-  "obsAgentStatusParked": "Estacionado",
-  "obsAgentStatusAborted": "Abortado",
   "obsAgentKindSub": "Subagente",
   "noChecksOnCommit": "Nenhuma verificação foi executada neste commit.",
   "@noChecksOnCommit": {
@@ -6002,14 +5538,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@checksFailingBadge": {
-    "description": "Badge counting failing checks",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -6575,6 +6103,7 @@
   "askAiReviewAtLevel": "Rever com outro nível",
   "reviewFindingResolve": "Corrigido",
   "reviewFindingResolveHint": "Marcar este achado como corrigido. Deixa de contar na revisão.",
+  "reviewConfirmerLabel": "Revisor {number}",
   "reviewFindingDismiss": "Descartar",
   "reviewFindingDismissHint": "Não é um problema real. Os revisores deixam de assinalar este padrão.",
   "reviewFindingReopen": "Reabrir",
@@ -6601,6 +6130,27 @@
   "reviewAiAgentPrompt": "Instrução para agentes de IA",
   "reviewCopyAiPrompt": "Copiar instrução",
   "settingsWorkspaceAdminOnly": "Apenas administradores do espaço de trabalho podem alterar isso.",
+  "settingsModelsTitle": "Modelos",
+  "settingsModelsDescription": "O modelo e o esforço que uma execução recebe quando nada indica outro, e o modelo que as tarefas curtas usam.",
+  "settingsModelsDefaultTitle": "Modelo padrão",
+  "settingsModelsDefaultDescription": "Conversas, nós de pipeline e programações que não indicam modelo executam com este. Uma conversa pode alterá-lo a qualquer momento.",
+  "settingsModelsDefaultUnset": "Não definido",
+  "settingsModelsDefaultMissing": "Sem padrão, uma execução que não indica modelo é recusada até alguém escolher um.",
+  "settingsModelsSmallTaskTitle": "Modelo para tarefas curtas",
+  "settingsModelsSmallTaskDescription": "Títulos, resumos e outras tarefas curtas usam este modelo. Automático escolhe um modelo rápido do provedor do modelo padrão.",
+  "settingsModelsSmallTaskAutomatic": "Automático",
+  "workspaceBudgetTitle": "Orçamento mensal",
+  "workspaceBudgetDescription": "O máximo que as execuções deste espaço de trabalho podem custar em um mês civil, contado em UTC.",
+  "workspaceBudgetSpentOf": "{spent} gastos de {limit} este mês ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "{spent} gastos este mês. Nenhum limite está definido.",
+  "workspaceBudgetLimitLabel": "Limite mensal",
+  "workspaceBudgetLimitInvalid": "Insira um valor acima de zero, até {max}.",
+  "workspaceBudgetSave": "Salvar limite",
+  "workspaceBudgetRemove": "Remover limite",
+  "workspaceBudgetHardStopTitle": "Reter execuções não supervisionadas no limite",
+  "workspaceBudgetHardStopDescription": "Quando o gasto do mês atingir o limite, as execuções que começam sem que alguém digite nada (programações, objetivos, respostas a pull requests, relatórios de conversas filhas) ficam aguardando até 7 dias por um limite maior ou pelo próximo mês, e os agentes não podem iniciar conversas filhas. As execuções já em andamento terminam, e uma mensagem enviada por uma pessoa ainda inicia uma execução. Quando desativado, atingir o limite apenas registra um aviso.",
+  "workspaceBudgetBlockedTitle": "O limite mensal foi atingido",
+  "workspaceBudgetBlockedBody": "As execuções não supervisionadas estão aguardando e os agentes não podem iniciar conversas filhas. Aumente ou remova o limite para liberá-las, ou aguarde o próximo mês.",
   "chatMyAccountsTitle": "Contas de chat vinculadas",
   "settingsServerSso": "Início de sessão único",
   "settingsServerSsoDescription": "Início de sessão SAML e OpenID Connect com provisionamento de utilizadores",
@@ -6705,20 +6255,23 @@
   "settingsAudio": "Áudio",
   "settingsAudioDescription": "Microfone, ditado, deteção de reuniões e saída das paisagens sonoras.",
   "audioDevicesSection": "Dispositivos de áudio",
+  "inputProfileSection": "Perfil de entrada",
+  "inputProfileVoiceIsolation": "Isolamento de voz",
+  "inputProfileVoiceIsolationHint": "Sua voz em primeiro plano. Música, vídeos e outros sons ao redor são reduzidos antes de o ditado e as reuniões serem transcritos.",
+  "inputProfileStudio": "Estúdio",
+  "inputProfileStudioHint": "O microfone como ele é, sem processamento. Para um ambiente silencioso ou um microfone que já limpa o próprio som.",
+  "inputProfileCustom": "Personalizado",
+  "inputProfileCustomHint": "Escolha o processamento por conta própria.",
+  "inputProfileEchoCancellation": "Cancelamento de eco",
+  "inputProfileEchoCancellationHint": "Remove do microfone o que este computador está reproduzindo, para que um vídeo ou uma chamada não seja registrado como se fosse você.",
+  "inputProfileNoiseSuppression": "Supressão de ruído",
+  "inputProfileNoiseSuppressionHint": "Reduz sons que não são a sua voz antes de a fala ser transcrita.",
   "voiceInputBehaviorSection": "Ditado e reuniões",
   "audioOutputDeviceTitle": "Dispositivo de saída",
   "audioOutputDefaultHint": "Todo o som da aplicação é reproduzido pela saída predefinida do sistema.",
   "audioOutputGone": "O dispositivo de saída selecionado já não está ligado — é usada a saída predefinida do sistema até escolheres outro.",
   "reviewHubIntroBody": "Os agentes analisam o diff, mapeiam as áreas de alteração e chegam a um veredito de consenso.",
   "reviewHubAlreadyRunning": "Já há uma revisão em andamento para este pull request",
-  "@reviewHubCiTouchesFile": {
-    "description": "A CI frame correlated to a changed file",
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
   "reviewHubDeltaSummary": "Desde a última revisão: {resolved} resolvidos · {added} novos · {open} ainda abertos",
   "@reviewHubDeltaSummary": {
     "description": "Strip: what moved since the previous review pass",
@@ -6770,27 +6323,14 @@
       }
     }
   },
-  "@reviewHubStatsSummary": {
-    "description": "Review effectiveness counters",
-    "placeholders": {
-      "made": {
-        "type": "int"
-      },
-      "addressed": {
-        "type": "int"
-      }
-    }
-  },
   "webConnectStayConnected": "Manter a ligação neste dispositivo",
   "webConnectStayConnectedDetail": "Manter a ligação neste dispositivo (guarda a sua chave neste navegador)",
   "failedToCreateWorkspace": "Não foi possível criar o espaço de trabalho: {error}",
   "committedRelative": "submetido {relative}",
-  "selectAgents": "Selecionar agentes",
   "newConversation": "Nova conversa",
   "untitledConversation": "Conversa sem título",
   "conversationTitleOptionalHint": "Opcional — deixe vazio e o modelo de títulos a nomeia automaticamente",
   "contentSynthesizerUnavailable": "O agente Content synthesizer não existe ou não tem um runner funcionando",
-  "conversationNeedsAgent": "Mencione um agente com @ para começar esta conversa",
   "conversationTitleGenerate": "Gerar",
   "conversationTitleNoMessages": "Envie uma mensagem primeiro. O título é gerado a partir dela.",
   "conversationTitleGenerateFailed": "Não foi possível gerar um título. Tente novamente.",
@@ -6829,7 +6369,7 @@
   "contextSegmentToolDefinitions": "Definições de ferramentas",
   "contextSegmentMcpTools": "MCP e ferramentas dinâmicas",
   "contextSegmentDeferredTools": "Ferramentas carregadas sob demanda",
-  "contextSegmentSubagents": "Definições de subagentes",
+  "contextSegmentSubagents": "Conversas filhas",
   "contextSegmentMemory": "Memória",
   "contextSegmentConversation": "Conversa",
   "contextSegmentRunner": "Prompt do executor, ferramentas e trabalho do turno",
@@ -7055,18 +6595,11 @@
   "accountPoolMoveUp": "Mover para cima",
   "accountPoolMoveDown": "Mover para baixo",
   "accountPoolUsingAll": "Nada associado — todas as contas são usadas, por esta ordem.",
-  "accountPoolInheriting": "Herda as contas da área de trabalho.",
-  "accountPoolResetToWorkspace": "Voltar às contas da área de trabalho",
   "accountPoolCoolingOff": "sem quota até {when}",
   "accountPoolSignedOut": "sessão terminada",
   "accountPoolExpired": "sessão expirada",
   "accountPoolLoadFailed": "Não foi possível carregar a rotação: {error}",
   "providerSignedInAccount": "conta com sessão iniciada",
-  "agentAccountsTab": "Contas",
-  "agentClaudeAccountsNoticeTitle": "Várias contas do Claude Code",
-  "agentClaudeAccountsNoticeBody": "Este executor entra com uma das {count} contas do Claude Code neste host. Escolha qual, ou alterne entre elas, na aba Contas.",
-  "agentAccountsDescription": "Que contas as execuções deste agente usam. Cada bloco herda inicialmente a escolha da área de trabalho.",
-  "agentAccountsNothingToRotate": "Nada para rodar — ligue primeiro uma segunda conta ou chave.",
   "failedToPostReply": "Não foi possível publicar a resposta: {error}",
   "failedToPostComment": "Não foi possível publicar o comentário: {error}",
   "commentOnLine": "Linha {line}",
@@ -7288,16 +6821,6 @@
   "@editSpaceReposWarning": {
     "description": "Caption in the repository dialog warning that a removed repository loses its folder from the space"
   },
-  "agentSectionIdentity": "Identidade",
-  "agentSectionRuntime": "Execução",
-  "agentSectionGuardrails": "Salvaguardas",
-  "orgChartReportCount": "{count, plural, =1{1 subordinado} other{{count} subordinados}}",
-  "teamsFilterHint": "Filtrar equipas…",
-  "teamsSummaryWithLeader": "Com responsável",
-  "teamCountLabel": "{count, plural, =0{Sem equipas} =1{1 equipa} other{{count} equipas}}",
-  "agentDeleteLongDescription": "Eliminar {name} remove o seu perfil, as suas ligações de competências e o seu histórico de execução. Esta ação não pode ser anulada.",
-  "resetToDefault": "Repor predefinições",
-  "newAgent": "Novo agente",
   "newSkill": "Nova competência",
   "newItemAction": "Novo",
   "zoomIn": "Aproximar",
@@ -7372,8 +6895,6 @@
   "conversationTreeSwitched": "Vai continuar a partir dessa mensagem",
   "exportSaved": "Guardado em {path}",
   "exportFailed": "Não foi possível escrever a exportação",
-  "contextCommandNoAgent": "Nenhum agente nesta conversa, portanto não há janela de contexto para abrir",
-  "contextCommandNoSuchAgent": "Nenhum agente chamado “{name}” nesta conversa. Tente: {names}",
   "dumpCopied": "Transcrição copiada para a área de transferência",
   "messageQueueHint": "Continue digitando para enfileirar os próximos ajustes",
   "steerNow": "Orientar",
@@ -7548,46 +7069,7 @@
   "credentialGateAccountsRemovedHint": "Associe outra conta nas configurações de contas deste agente ou do espaço de trabalho, ou limpe a lista para usar a padrão. A execução continua sozinha.",
   "accountPoolAllRemoved": "Todas as contas desta lista foram removidas do servidor. Associe outra ou limpe a lista.",
   "accountPoolClear": "Limpar a lista",
-  "selectModel": "Selecionar modelo",
-  "allModels": "Todos os modelos",
   "noModelsMatchSearch": "Nenhum modelo corresponde à sua pesquisa",
-  "useCustomModelId": "Usar “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "Gratuito",
-  "modelOutputTokens": "{tokens} de saída",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} de entrada / {output} de saída por 1M de tokens",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "Esforço de raciocínio: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "Suporta esforço de raciocínio",
   "profileTeamMembers": "Membros: {count}",
   "noPrsByTeamInWorkspace": "Nenhum pull request de {team} neste espaço de trabalho",
   "profilePrStateFilterLabel": "Filtrar pull requests por estado",
@@ -7870,9 +7352,9 @@
   "claudeSignInClosesItself": "Esta janela é fechada automaticamente assim que o login for concluído.",
   "claudeSignInClosesItselfAll": "Esta janela é fechada automaticamente assim que o login for concluído em todas as contas.",
   "transcriptClaudeSignInExpiredTitle": "Login do Claude Code expirado",
-  "transcriptClaudeSignInExpiredBody": "A execução parou porque a conta dela não autentica mais. Entre novamente e tente o turno outra vez.",
+  "transcriptClaudeSignInExpiredBody": "A execução parou porque nenhuma conta do Claude Code está conectada ou o login dela não funciona mais. Entre em Configurações → Servidor → Provedores de modelos e depois tente o turno outra vez.",
   "transcriptSignInExpiredTitle": "Login do provedor expirado",
-  "transcriptSignInExpiredBody": "A execução parou porque a credencial do provedor não funciona mais. Reconecte-o em Configurações → Provedores e tente o turno outra vez.",
+  "transcriptSignInExpiredBody": "A execução parou porque a credencial do fornecedor não funciona mais. Reconecte-a em Configurações → Servidor → Provedores de modelos e depois tente o turno outra vez.",
   "helpMenuLabel": "Ajuda",
   "helpWhatsNew": "Novidades",
   "helpReportProblem": "Relatar um problema",
@@ -8276,6 +7758,9 @@
   "connectRotateKeyDone": "Chave trocada. Quem entrou pelo Connect precisa entrar de novo.",
   "connectCliLabel": "Pelo terminal",
   "onboardingStepSignIn": "Login",
+  "onboardingStepTickets": "Tickets",
+  "onboardingTicketsTitle": "Onde ficam guardados os teus tickets?",
+  "onboardingTicketsSubtitle": "Guarda os tickets no Control Center ou trabalha nos que a tua equipa já tem no Linear. Com o Linear, inicia sessão para que o que fazes lá fique feito em teu nome. Podes mudar isto mais tarde em Definições → Espaço de trabalho → Integrações.",
   "onboardingConnectTitle": "Escolha como as pessoas entram",
   "onboardingConnectSubtitle": "O Control Center funciona com GitHub, Google Calendar, Linear, Slack e a busca de GIFs por meio de apps registrados em cada provedor. Escolha de quem são os apps que este servidor usa. Você pode mudar isso depois em Configurações → Servidor → Início de sessão único.",
   "onboardingConnectOwnNext": "Crie agora um app do GitHub para este servidor ou adicione seus apps depois em Configurações → Servidor → Início de sessão único.",
@@ -8533,6 +8018,9 @@
   "onboardingStepYou": "Você",
   "onboardingYouTitle": "Escolha seu nome de usuário",
   "onboardingYouSubtitle": "Seu nome de usuário é como as pessoas mencionam você e como o seu trabalho é identificado. Você pode alterá-lo, junto com seu nome de exibição, depois em Configurações → Você → Perfil.",
+  "onboardingWorkspaceSubtitle": "Dê um nome ao seu primeiro espaço de trabalho: um projeto, uma equipe ou uma iniciativa. Você pode adicionar um logotipo agora e vincular repositórios depois em Configurações → Espaço de trabalho → Repositórios.",
+  "onboardingSandboxSubtitle": "Os agentes são executados dentro de uma sandbox, então não conseguem acessar o restante da sua máquina. Você pode pular isso agora e ativá-lo depois em Configurações → Servidor → Sandbox.",
+  "onboardingVoiceSubtitle": "Escolha um modelo de fala e instale-o para ditar mensagens no campo de mensagem. O Parakeet TDT v3, o modelo recomendado, é rápido e multilíngue, e é executado no seu servidor. Você pode pular isso e ativá-lo depois em Configurações → Servidor → Modelos de voz e reunião.",
   "signInErrorAccountAlreadyBound": "Esta conta de {provider} já está conectada a outra pessoa neste servidor. Entre com outra conta de {provider}.",
   "forgeTokenExpiresOn": "O token expira em {date}",
   "forgeTokenExpiredOn": "O token expirou em {date}. Cole um novo para continuar funcionando.",
@@ -8794,6 +8282,11 @@
   "mcpServerUrlInvalid": "Insira uma URL http ou https sem nome de usuário, senha nem #fragment.",
   "mcpServerEnvLabel": "Variáveis de ambiente",
   "mcpServerHeadersLabel": "Cabeçalhos",
+  "mcpServerOauthClientTitle": "Cliente OAuth",
+  "mcpServerOauthClientDescription": "Somente para um servidor que aceita o login apenas de um cliente registrado nele antecipadamente. Deixe em branco e o Control Center se registra sozinho.",
+  "mcpServerOauthClientSecretStored": "Um segredo está salvo. Digite um novo para substituí-lo.",
+  "mcpServerOauthClientInvalid": "Insira um id de cliente sem espaços. Um segredo de cliente precisa de um id de cliente.",
+  "mcpServerRegistrationRefused": "Este servidor só autentica clientes registrados nele antecipadamente. Edite o servidor e insira um id de cliente OAuth.",
   "mcpServerSecretsDescription": "Os valores são salvos como segredos e não são mostrados novamente.",
   "mcpServerHeadersExample": "Por exemplo, um cabeçalho Authorization com um token bearer.",
   "mcpServerEnvAdd": "Adicionar variável",
@@ -8872,6 +8365,56 @@
   "codeModeRefusedLimitUnknown": "O servidor não conhece um destes limites.",
   "codeModeRefusedLimitOutOfRange": "Um destes limites está fora do que o servidor permite.",
   "codeModeRefusedUnknownSetting": "O servidor não reconheceu essa configuração.",
+  "runsPageTitle": "Execuções",
+  "runsPageSubtitle": "Todas as execuções de agentes deste espaço de trabalho, da mais recente para a mais antiga: em que modelo rodaram, como terminaram e seus registros.",
+  "runsFilterSpace": "Espaço",
+  "runsFilterConversation": "Conversa",
+  "runsFilterRole": "Função",
+  "runsFilterChildrenOf": "Conversas filhas de {title}",
+  "runsFilterModel": "Modelo",
+  "runsFilterStatus": "Status",
+  "runsFilterEndReason": "Como terminou",
+  "runsFilterAll": "Todas",
+  "runsFilterClear": "Limpar filtros",
+  "runsEmpty": "Nenhuma execução corresponde",
+  "runsEmptyDescription": "As execuções aparecem aqui assim que um agente começa a trabalhar.",
+  "runsLoadOlder": "Carregar execuções anteriores",
+  "runsAllLoaded": "Não há execuções anteriores",
+  "runsLoadOlderFailed": "Não foi possível carregar as execuções anteriores: {reason}",
+  "runsRowLabel": "Execução em {conversation}, {status}, iniciada {started}",
+  "runsDurationRunning": "Em andamento",
+  "runEndCompleted": "Concluída",
+  "runEndError": "Falhou",
+  "runEndStoppedByUser": "Parada por uma pessoa",
+  "runEndBudget": "Orçamento esgotado",
+  "runEndSilence": "Ficou sem resposta",
+  "runEndUsageLimit": "Limite de uso",
+  "runEndServerStopped": "Servidor parado",
+  "runEndArchived": "Parado: a conversa foi arquivada",
+  "runDetailBack": "Todas as execuções",
+  "runDetailNotFound": "Esta execução não está disponível",
+  "runDetailStarted": "Iniciada",
+  "runDetailEnded": "Encerrada",
+  "runDetailDuration": "Duração",
+  "runDetailModel": "Modelo",
+  "runDetailEndReason": "Como terminou",
+  "runDetailConversation": "Conversa",
+  "runDetailOpenConversation": "Abrir conversa",
+  "runDetailError": "Erro",
+  "runDetailSummary": "Resumo",
+  "runDetailParent": "Iniciada por",
+  "runDetailChildren": "Execuções que iniciou",
+  "runDetailTranscript": "Transcrição",
+  "runDetailRawLog": "Registro bruto",
+  "runDetailLogPath": "Arquivo de registro",
+  "runDetailCopyLogPath": "Copiar caminho do registro",
+  "runDetailNoLog": "Esta execução não gravou registro",
+  "runDetailLogTrimmed": "As linhas mais antigas foram cortadas pelo servidor",
+  "runDetailLogFailed": "Não foi possível ler o registro",
+  "runDetailRecord": "Execução",
+  "agentsPanelViewLogs": "Ver registros",
+  "observabilityRunsButton": "Execuções",
+  "paletteRuns": "Execuções dos agentes",
   "codeExecutionsTitle": "Execuções de código",
   "codeExecutionsSubtitle": "Scripts que os agentes executaram neste espaço de trabalho, com cada chamada de ferramenta que fizeram.",
   "codeExecutionsEmpty": "Nenhum script foi executado aqui ainda.",
@@ -8881,7 +8424,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{1 resultado} other{{count} resultados}}",
   "codeExecutionsScopeRun": "Scripts de uma execução",
   "codeExecutionsScopeConversation": "Scripts de uma conversa",
-  "codeExecutionsScopeAgent": "Scripts de um agente",
   "codeExecutionsShowAll": "Mostrar tudo",
   "codeExecutionUntitled": "Script sem título",
   "codeExecutionRecord": "Registro",
@@ -8892,7 +8434,6 @@
   "codeExecutionFactStarted": "Iniciado",
   "codeExecutionFactDuration": "Duração",
   "codeExecutionFactCalls": "Chamadas de ferramentas",
-  "codeExecutionFactAgent": "Agente",
   "codeExecutionFactSurface": "Executado por",
   "codeExecutionSurfaceHarness": "Agente integrado",
   "codeExecutionSurfaceMcp": "Agente externo",
@@ -8900,7 +8441,6 @@
   "codeExecutionFactMemory": "Pico de memória",
   "codeExecutionOpenConversation": "Abrir conversa",
   "codeExecutionRunScripts": "Scripts desta execução",
-  "codeExecutionAgentScripts": "Scripts deste agente",
   "codeExecutionScript": "Script",
   "codeExecutionConsole": "Console",
   "codeExecutionOutputTruncated": "A saída foi cortada para caber no que é mantido.",
@@ -8959,11 +8499,11 @@
   "wakeOriginGoalReview": "Revisão do objetivo",
   "wakeOriginSchedule": "Programação",
   "wakeOriginWatch": "Monitor",
-  "wakeOriginReplyFrom": "Resposta de {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{Resposta da conversa pai} other{Resposta de {agent}}}",
   "wakeOriginReply": "Resposta",
-  "wakeOriginMessageFrom": "Mensagem de {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{Mensagem da conversa pai} other{Mensagem de {agent}}}",
   "wakeOriginMessage": "Mensagem",
-  "wakeOriginWorkFinishedBy": "Trabalho concluído por {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{Trabalho concluído pela conversa pai} other{Trabalho concluído por {agent}}}",
   "wakeOriginWorkFinished": "Trabalho concluído",
   "wakeOriginLimitReset": "Limite redefinido",
   "wakeOriginRecovery": "Recuperação",
@@ -8972,9 +8512,9 @@
   "wakeOriginImprovementReview": "Revisão de melhorias",
   "wakeKindStopped": "Retido porque uma pessoa parou a execução.",
   "wakeKindAttempts": "A entrega falhou três vezes.",
-  "wakeKindAgentDeleted": "O agente não existe mais.",
-  "wakeKindAgentNotDispatchable": "O agente está desativado.",
-  "wakeKindAgentPaused": "O agente está em pausa.",
+  "wakeKindAgentDeleted": "A conversa não existe mais.",
+  "wakeKindAgentNotDispatchable": "A conversa filha foi fechada.",
+  "wakeKindConversationArchived": "A conversa foi arquivada.",
   "wakeKindPersonRemoved": "A pessoa em nome de quem o despertar atua saiu do espaço de trabalho.",
   "wakeKindBudgetBlocked": "Um orçamento bloqueia a execução.",
   "wakeKindTakeOver": "Uma pessoa assumiu o worktree.",
@@ -9025,14 +8565,13 @@
   "heldSteeringResume": "Enviar mensagens retidas",
   "heldSteeringDelete": "Excluir mensagem retida",
   "heldSteeringReleased": "{count, plural, =0{Nenhuma mensagem estava retida.} =1{1 mensagem retida enviada.} other{{count} mensagens retidas enviadas.}}",
-  "workAgentUnknown": "um agente",
-  "workFeedWoke": "{count, plural, =1{Despertou {agent}} other{Despertou {agent} por {count} itens aguardando}}",
-  "workFeedWakeSkipped": "Um despertar para {agent} não foi entregue.",
-  "workFeedWakeMissed": "Um despertar para {agent} foi perdido enquanto o servidor estava fora do ar.",
-  "workFeedScheduleCreated": "Programação criada para {agent}.",
-  "workFeedScheduleEnded": "A programação de {agent} terminou.",
+  "workFeedWoke": "{count, plural, =1{{who, select, checker{Despertou o verificador} unnamed{Despertou o agente desta conversa} other{Despertou {agent}}}} other{{who, select, checker{Despertou o verificador para {count} itens aguardando} unnamed{Despertou o agente desta conversa para {count} itens aguardando} other{Despertou {agent} para {count} itens aguardando}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{Um despertar para o verificador não foi entregue.} unnamed{Um despertar para o agente desta conversa não foi entregue.} other{Um despertar para {agent} não foi entregue.}}",
+  "workFeedWakeMissed": "{who, select, checker{Um despertar para o verificador foi perdido enquanto o servidor estava fora do ar.} unnamed{Um despertar para o agente desta conversa foi perdido enquanto o servidor estava fora do ar.} other{Um despertar para {agent} foi perdido enquanto o servidor estava fora do ar.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{Programação criada para o agente desta conversa.} other{Programação criada para {agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{A programação do agente desta conversa terminou.} other{A programação de {agent} terminou.}}",
   "workFeedOpenSchedule": "Abrir programação",
-  "workFeedNoteFromAgent": "{agent} deixou esta nota para si mesmo, com as próprias palavras:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{O agente desta conversa deixou esta nota para si mesmo, com as próprias palavras:} other{{agent} deixou esta nota para si mesmo, com as próprias palavras:}}",
   "workFeedNoteFromPerson": "Um lembrete que uma pessoa definiu:",
   "workFeedLimitParkHeld": "Pausado no limite de uso de {provider}. O limite é redefinido às {time}.",
   "workFeedLimitParkPending": "Pausado no limite de uso de {provider}. Retoma às {time}.",
@@ -9040,7 +8579,7 @@
   "workFeedLimitParkGone": "Não está mais aguardando o limite de uso de {provider}.",
   "workFeedLimitParkResume": "Retomar",
   "workFeedLimitParkCancel": "Cancelar",
-  "workFeedStillInFlight": "Estado passado para {agent} após a compactação",
+  "workFeedStillInFlight": "{who, select, unnamed{Estado passado ao agente desta conversa após a compactação} other{Estado passado para {agent} após a compactação}}",
   "workFeedShowDetails": "Mostrar detalhes",
   "workFeedHideDetails": "Ocultar detalhes",
   "workFeedCommandRefused": "O comando foi recusado.",
@@ -9075,9 +8614,6 @@
   "goalRefusalNotYours": "Só a pessoa que iniciou este objetivo pode fazer isso.",
   "goalRefusalNotPaused": "Pause o objetivo primeiro.",
   "goalRefusalContractInvalid": "O contrato do objetivo não pode ser lido.",
-  "goalRefusalCheckerUnknown": "Nenhum agente tem esse nome.",
-  "goalRefusalCheckerAmbiguous": "Mais de um agente tem esse nome. Use o id dele.",
-  "goalRefusalCheckerIsGoalAgent": "O verificador deve ser outro agente, não aquele que faz o trabalho.",
   "goalRefusalCommandInvalid": "Este comando /goal não pode ser lido.",
   "goalCardWorking": "Trabalhando · segmento {segment}",
   "goalCardWaiting": "Aguardando o próximo despertar",
@@ -9129,22 +8665,6 @@
   "goalHoldDetailClaimPending": "A afirmação de que está concluído aguarda uma verificação.",
   "goalHoldDetailLimitParks": "Atingiu os limites de uso com muita frequência. Revise e retome.",
   "goalHoldDetailInput": "Aguardando uma resposta na conversa.",
-  "peerAsksSection": "Perguntas",
-  "peerAskTo": "Para {agent}",
-  "peerAskKindAsk": "Pergunta",
-  "peerAskKindConsult": "Consulta",
-  "peerAskKindReview": "Revisão",
-  "peerAskStatusPending": "Aguardando",
-  "peerAskStatusAnswered": "Respondida",
-  "peerAskStatusFailed": "Falhou",
-  "peerAskStatusExpired": "Expirada",
-  "peerAskStatusCancelled": "Cancelada",
-  "peerAskAsked": "Perguntada em {time}",
-  "peerAskExpires": "Expira em {time}",
-  "peerAskPromised": "Prometeu uma resposta",
-  "peerAskBackground": "Em segundo plano",
-  "peerAskCancel": "Cancelar pergunta",
-  "peerAskAlreadySettled": "Essa pergunta já foi resolvida.",
   "slashHintGoal": "Trabalhe em direção a um objetivo até ele ser concluído. Opções: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "Repita uma tarefa a cada intervalo ou no ritmo do agente",
   "slashHintSchedule": "Execute uma tarefa depois: em 2h, às 09:00 ou com cron",
@@ -9172,10 +8692,8 @@
   "improvementRefusalAdminRequired": "Só um administrador do espaço de trabalho pode decidir sobre esta proposta.",
   "improvementKindMemoryFact": "Fato da memória",
   "improvementKindPolicy": "Política",
-  "improvementKindAgentNote": "Nota do agente",
   "improvementKindSkillEdit": "Mudança de habilidade",
   "improvementKindSkillNew": "Nova habilidade",
-  "improvementScopeAgent": "Este agente",
   "improvementScopeRepository": "Este repositório",
   "improvementScopeWorkspace": "Todo o espaço de trabalho",
   "improvementStatusProposed": "Proposta",
@@ -9231,7 +8749,6 @@
   "goalContractStopWhen": "Pare e pergunte quando",
   "goalContractStopWhenHint": "Uma migração apagaria dados",
   "goalContractEditTitle": "Editar o que significa concluído",
-  "goalCheckerTitle": "Quem verifica este objetivo",
   "goalCheckerLabel": "Verificador",
   "goalCheckerNone": "Sem verificador separado",
   "goalCheckerNoneWeaker": "Sem um verificador separado, o agente revisa o próprio trabalho, o que detecta menos problemas.",
@@ -9293,6 +8810,7 @@
   "scheduleOwnedBy": "Responsável: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{1 execução} other{{runs} execuções}}, {skips, plural, =0{nenhum pulo} =1{1 pulo} other{{skips} pulos}}",
   "scheduleExpires": "Termina em {time}",
+  "scheduleHeldSince": "Retida desde {time}: a conversa foi parada. Uma mensagem nela, ou retomar os despertares retidos, a faz executar novamente.",
   "scheduleNextFires": "Próximas: {times}",
   "schedulesTitle": "Programações",
   "schedulesSubtitle": "Programações, loops e monitores que despertam agentes.",
@@ -9316,8 +8834,6 @@
   "scheduleSpaceHint": "Escolha um espaço",
   "scheduleConversationLabel": "Conversa",
   "scheduleConversationHint": "Escolha uma conversa",
-  "scheduleAgentLabel": "Agente",
-  "scheduleAgentHint": "Escolha quem desperta",
   "scheduleNoteLabel": "Com o que cada execução começa",
   "scheduleNoteHint": "Resuma o que mudou durante a noite e sinalize o que está bloqueado.",
   "scheduleExpiresInDays": "Termina após (dias)",
@@ -9353,13 +8869,13 @@
   "scheduleResume": "Retomar",
   "scheduleOpenChainRoot": "Abrir a primeira programação desta cadeia",
   "scheduleSectionFacts": "Detalhes",
-  "scheduleFactAgent": "Desperta",
   "scheduleFactConversation": "Em",
   "scheduleConversationUnknown": "Uma conversa que você pode não ver",
   "scheduleFactOwner": "Responsável",
   "scheduleNoOwner": "Ninguém",
   "scheduleFactNextFires": "Próximos disparos",
   "scheduleFactNext": "Próximo disparo",
+  "scheduleFactHeld": "Retida",
   "scheduleFactLast": "Último disparo",
   "scheduleFactRuns": "Execuções",
   "scheduleRunsNoCap": "{count, plural, =1{1 execução, sem limite} other{{count} execuções, sem limite}}",
@@ -9399,7 +8915,7 @@
   "improvementAdminDecides": "Como administrador, você decide sobre esta: ela altera uma habilidade ou uma política do espaço inteiro.",
   "improvementNeedsCampaign": "Execute uma avaliação aprovada antes de aceitar esta mudança de habilidade.",
   "improvementsBackToList": "Todas as melhorias",
-  "improvementMeta": "{kind} · {scope} · proposta por {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "Aceitar",
   "improvementAcceptedDone": "Aceita.",
   "improvementReject": "Rejeitar",
@@ -9434,10 +8950,8 @@
   "dispatchLimitsLabel": "Limites de programação",
   "dispatchLimitsSubtitle": "Limites de quantas programações e monitores os agentes podem manter, e seus padrões.",
   "dispatchLimitRange": "De 1 a {max}",
-  "dispatchLimitPerConversation": "Por agente em uma conversa",
-  "dispatchLimitPerConversationHelp": "Programações ativas ou em pausa que um agente pode manter em uma conversa.",
-  "dispatchLimitPerAgent": "Por agente",
-  "dispatchLimitPerAgentHelp": "Programações ativas ou em pausa que um agente pode manter em todo o espaço de trabalho.",
+  "dispatchLimitPerConversation": "Por conversa",
+  "dispatchLimitPerConversationHelp": "Programações ativas ou em pausa que uma conversa pode manter.",
   "dispatchLimitPerWorkspace": "No espaço de trabalho",
   "dispatchLimitPerWorkspaceHelp": "Programações ativas ou em pausa em todo o espaço de trabalho.",
   "dispatchLimitCostCap": "Limite de custo padrão (dólares)",
@@ -9453,7 +8967,6 @@
   "dispatchDigestHourHelp": "Em {zone}, o fuso horário acima.",
   "dispatchDigestHourRange": "0 a 23",
   "goalRecordCrumb": "Objetivo",
-  "goalNodeNeedsAgent": "Escolha o agente que conduz o objetivo.",
   "goalNodeNeedsObjective": "Escreva o objetivo.",
   "goalNodeContractInvalid": "O contrato tem um campo acima do limite; ele não é salvo até ser corrigido.",
   "goalNodeBudget": "Orçamento (dólares)",
@@ -9469,11 +8982,11 @@
   "nodeConfigObjective": "Objetivo",
   "pipelineRunGoalStep": "A etapa {step} conduz um objetivo",
   "pipelineRunOpenGoal": "Abrir objetivo",
-  "pipelineRunHeldBudget": "Esta execução está retida: a orquestração atingiu o limite de custo.",
+  "pipelineRunHeldBudget": "Esta execução está retida: atingiu o limite de custo.",
   "pipelineRunHeldOther": "Esta execução está retida ({reason}).",
   "pipelineRunHeldSpent": "Gastou {spent} de {cap}. Aumente o limite e a execução continua.",
   "pipelineRunRaiseCap": "Aumentar limite",
-  "pipelineRunRaiseCapTitle": "Aumentar o limite de orquestração",
+  "pipelineRunRaiseCapTitle": "Aumentar o limite de custo da execução",
   "pipelineRunCapRaised": "Limite aumentado. A execução continua em breve.",
   "goalLaunchChecks": "Verificações",
   "goalLaunchChecksHelp": "Comandos que precisam passar antes de o objetivo poder terminar. Opcional.",
@@ -9487,23 +9000,13 @@
   "workFeedLimitParkOutcomeSkipped": "Não retomado após o limite de uso de {provider} ({time}).",
   "workFeedCommandRefusedNamed": "O comando /{command} foi recusado.",
   "improvementRefusalQueued": "Uma revisão desta conversa já está aguardando para rodar.",
-  "improvementRefusalAgentNotFound": "Este agente não pertence a este espaço de trabalho.",
   "workRefusalWakeQueueFull": "Já há despertares demais aguardando aqui. Tente de novo quando alguns tiverem rodado.",
-  "orchestrationRefusalCapInvalid": "O novo limite deve ser maior que o limite atual e que o valor já gasto, e no máximo $1,000.",
-  "orchestrationRefusalCapChanged": "Alguém aumentou o limite antes. Verifique o novo limite e tente de novo.",
   "workFeedCapRaised": "{person} aumentou o limite de gasto da execução de {oldCap} para {newCap}.",
   "workFeedPersonUnknown": "Uma pessoa",
   "workFeedApplyIncomplete": "Uma mudança aceita na habilidade {skill} não pôde ser concluída, porque a habilidade mudou nesse meio-tempo. A proposta foi revertida.",
   "workFeedOpenImprovement": "Abrir melhoria",
-  "peerAskFailNoOutput": "Terminou sem uma resposta.",
-  "peerAskFailRunFailed": "A execução dele falhou.",
-  "peerAskFailStoppedByPerson": "Uma pessoa interrompeu a execução dele.",
-  "peerAskFailBudget": "A execução dele atingiu o orçamento.",
-  "peerAskFailSilence": "A execução dele ficou em silêncio e foi interrompida.",
-  "peerAskFailUsageLimit": "A execução dele parou no limite de uso do fornecedor.",
-  "peerAskFailNotDelivered": "A pergunta nunca foi entregue.",
   "heldSteeringLimitHeader": "{count, plural, =1{1 mensagem retida no limite de uso} other{{count} mensagens retidas no limite de uso}}",
-  "wakeKindRuleFolded": "Um evento posterior o substituiu.",
+  "wakeKindRuleFolded": "Um evento posterior do mesmo monitor ocupou o seu lugar.",
   "goalCardWaitingNext": "Aguardando o que ele preparou · verifica de novo até {time}",
   "raiseCapAtMost": "Digite no máximo {max}.",
   "raiseCapNowAt": "O limite agora é {cap}.",
@@ -9549,14 +9052,12 @@
   "schedulePresetWeekdays": "Dias úteis às 09:00",
   "schedulePresetDaily": "Todos os dias às 09:00",
   "schedulePresetHourly": "A cada hora, em ponto",
-  "orchestrationRefusalNotYours": "Somente a pessoa em nome de quem esta execução atua pode alterá-la.",
   "heldSteeringLimitNote": "Elas são enviadas quando a pessoa para quem a execução trabalha a retomar. Se não for retomada em até 7 dias após a redefinição, ficam retidas para essa pessoa.",
   "heldSteeringLimitResetsAt": "O limite é redefinido às {time}. Elas são enviadas quando a pessoa para quem a execução trabalha a retomar.",
   "workFeedLimitParkExpires": "Expira em {time}",
-  "workFeedSchedulePaused": "{person} pausou a programação de {agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{{person} pausou a programação do agente desta conversa.} other{{person} pausou a programação de {agent}.}}",
   "goalCardApproveNotYours": "Somente a pessoa que iniciou a execução do pipeline pode aprovar a conclusão deste objetivo.",
   "goalCardObjective": "O objetivo",
-  "planNeedsWrite": "Aprovar ou alterar este plano exige acesso de escrita a todos os repositórios deste espaço. Um administrador do espaço de trabalho pode conceder esse acesso.",
   "scheduleSpentWithChain": "{spent} de {cap}, contando cada programação da sua cadeia",
   "mcpServersSettingsSubtitle": "O servidor MCP integrado e os servidores MCP cujas ferramentas as execuções de agentes neste espaço de trabalho recebem.",
   "mcpPersonalServers": "Seus servidores MCP",
@@ -9581,7 +9082,6 @@
   "ccUnverifiedLabel": "{label} (não verificado)",
   "prRowSelect": "Selecionar {title}",
   "prTableSelectAll": "Selecionar todos os pull requests",
-  "planVersionRewind": "Restaurar para a versão {version}",
   "messageAuthorYou": "Você",
   "systemMessageLabel": "Sistema: {content}",
   "retryUploadNamed": "Tentar o upload de {name} novamente",
@@ -9780,7 +9280,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -9873,7 +9372,6 @@
   "notificationsQuietHoursWindowHint": "Início e fim, no formato de 24 horas.",
   "settingsMembersInviteAdminOnly": "Somente um administrador do workspace pode convidar membros.",
   "accountPoolNeedsSecondAccount": "Adicione uma segunda conta para configurar o rodízio.",
-  "settingsCountOfTotalOn": "{count} de {total} ativados",
   "settingsSandboxBackendNeedsSandboxing": "Ative o sandboxing para escolher um backend.",
   "settingsPreviewSampleHeading": "Pull request pronto para revisão",
   "settingsPreviewSampleBody": "Dois agentes concluíram as alterações e todas as verificações passaram.",

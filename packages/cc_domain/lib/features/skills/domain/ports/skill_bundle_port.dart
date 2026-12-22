@@ -93,7 +93,7 @@ abstract interface class SkillBundlePort {
   /// install with a `SkillScanBlockedException`. [allowQuarantineOverride]
   /// permits an explicit, recorded operator override of a quarantine verdict.
   /// The skill's capability manifest is additionally resolved against the
-  /// PRD 24 action policy (in [spaceId]/[agentId] scope) before the write: a
+  /// PRD 24 action policy (in [spaceId] scope) before the write: a
   /// skill demanding a capability the workspace policy denies is blocked
   /// *before* install, not at runtime (PRD 23 §2 ties PRD 24).
   ///
@@ -109,7 +109,6 @@ abstract interface class SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   });
 
@@ -147,7 +146,6 @@ abstract interface class SkillBundlePort {
     String? ref,
     bool allowQuarantineOverride,
     String? spaceId,
-    String? agentId,
     String? actingUserId,
   });
 
@@ -185,7 +183,7 @@ abstract interface class SkillBundlePort {
   /// and returns the verdict without writing skill content. Scan-only like
   /// [previewFiles]: returns even a `quarantine` verdict. When the verdict is
   /// `quarantine` the lock entry is upserted (adopting an unmanaged skill as
-  /// `manual`-origin) so the quarantine is durable and enforcement (agent-link
+  /// `manual`-origin) so the quarantine is durable and enforcement (run overlay
   /// filtering) can see it; other verdicts leave the lock untouched. Throws
   /// [StateError] when the skill is absent on disk or no scanner is wired.
   Future<SkillScanResult> scanInstalled({
@@ -209,7 +207,6 @@ abstract interface class SkillBundlePort {
     required String content,
     bool allowQuarantineOverride,
     String? spaceId,
-    String? agentId,
   });
 
   /// The security posture of every skill installed in the workspace: lock

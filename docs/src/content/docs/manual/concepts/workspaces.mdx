@@ -15,7 +15,7 @@ Because isolation is enforced by separate files rather than a query filter, ever
 
 ## Creating, exporting, and deleting workspaces
 
-Only the **server owner** creates workspaces (a workspace admin cannot). The creator becomes the workspace **owner**. Every new workspace starts seeded with six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), built-in pipelines, and starter eval suites.
+Only the **server owner** creates workspaces (a workspace admin cannot). The creator becomes the workspace **owner**. Every new workspace starts with the built-in pipelines and starter eval suites; its default model is set under **Settings → Workspace → Models**.
 
 Because a workspace is a single database file, exporting and moving it is a file copy (databases only — see [Back up and restore](/manual/guides/back-up-and-restore/)). Only the workspace **owner** can delete a workspace.
 

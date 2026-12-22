@@ -11,17 +11,15 @@ import 'package:cc_infra/src/log/cc_infra_log.dart';
 /// The execution service as one dispatch session sees it: the server's one
 /// [CodeExecutionPort], with the two things a run adds around each script.
 ///
-/// - **Origins, per loop.** Each loop of the session (the top-level run and
-///   every subagent, at any depth) has a [RunScriptOrigins] of its own and
-///   runs its scripts through [forLoop] with it. Before the first nested
+/// - **Origins, per loop.** The session's loop has a [RunScriptOrigins] of
+///   its own and runs its scripts through [forLoop] with it. Before the first nested
 ///   call of a script reaches the gate, the execution id the service chose
 ///   is registered in that loop's origins (`begin`), and removed when the
 ///   script ends (`end`). The approval card of a script's call, the form of
 ///   a script's question and a script's `bash` command then name the
 ///   execution the service records, including a `#<n>` id after a repeated
-///   tool call id, and never another loop's script that happens to share
-///   the parent tool call id (a provider can reuse `call_0` in a child).
-/// - **Teardown, per session.** Every script of every loop is also bound to
+///   tool call id.
+/// - **Teardown, per session.** Every script of the run is also bound to
 ///   the run's own end: [close] cancels whatever is still running and waits
 ///   until each script has ended, which is when the service has seen its
 ///   runner process exit. The session calls it before it reports itself
@@ -33,13 +31,12 @@ import 'package:cc_infra/src/log/cc_infra_log.dart';
 ///   gateway raises for the run (a push or an environment command one of the
 ///   run's commands makes) counts against it like a card for its own call.
 ///
-/// - **Slots, per session.** Every script of every loop is sent as one run
-///   tree's ([CodeExecutionRequest.runTree], a key of this instance), so
-///   the run and its subagents together hold at most half of their
-///   workspace's runner slots; past that their scripts wait in the same
-///   queue as everyone's.
+/// - **Slots, per session.** Every script of the run is sent as one run
+///   tree's ([CodeExecutionRequest.runTree], a key of this instance), so the
+///   run holds at most half of its workspace's runner slots; past that its
+///   scripts wait in the same queue as everyone's.
 ///
-/// One instance per session, shared by its subagents' loops.
+/// One instance per session.
 final class RunCodeExecutions {
   /// Wraps [_service] for one dispatch session whose gateway lease is
   /// `gateway` (null when the run has none).

@@ -2,7 +2,7 @@
 title: Comenzi slash, scurtături și rute
 description: Comenzi slash din compozitor, cuvinte-cheie magice, scurtături de la tastatură, note de accesibilitate și fiecare rută URL a aplicației.
 slug: ro-RO/manual/referinta/comenzi-slash
-sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
+sourceHash: 0c5ff8c591ce220fb75f2849fc52e51e26f05248
 ---
 
 ## Comenzi slash
@@ -16,7 +16,6 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/loop [every <interval>] [flags] <prompt>` | Trimitere | Programează o trezire recurentă care pornește acum (minimum 60 s; omite `every` pentru 1–60 min auto-reglate). Opțiuni: `--max`, `--days` (implicit 30), `--budget` |
 | `/schedule <when> [flags] <prompt>` | Trimitere | Programează o trezire ulterioară (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Aceleași opțiuni ca la `/loop` |
 | `/refine` | Trimitere | Scurtă revizuire doar de citire care propune îmbunătățiri sub **Memorie → Îmbunătățiri** (maximum 1 la 20 de minute per conversație) |
-| `/vibe [task]` | Trimitere (integrată) | Mod director: instrumente doar de citire + 5 verbe de worker care pornesc editori în paralel |
 | `/compact` | Local → server | Rezumă istoricul mai vechi într-un context compactat (așteaptă până se termină tura) |
 | `/shake [tool_output\|images\|all]` | Local → server | Elimină rezultatele vechi ale instrumentelor și capturile de ecran fără apeluri de model (implicit `tool_output`) |
 | `/context [agent]` | Local | Deschide fila explorator de context (`Context · <name>`), care arată costul în token-i pe fiecare strat |
@@ -29,7 +28,7 @@ sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 | `/skill:<name> [args]` | Trimitere (integrată) | Aplică o abilitate instalată în spațiul de lucru (sau `/skill:<repo>:<name>` pentru abilitățile depozitelor) |
 | `/<custom> [args]` | Trimitere (integrată) | Rulează comanda Markdown din `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` sau `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-**Cuvinte magice (integrate în harness, scrise cu minuscule, separat, în afara blocurilor de cod):** `ultrathink` (efort maxim de raționament pentru tură), `orchestrate` (delegare în paralel + verificare).
+**Cuvinte magice (integrate în harness, scrise cu minuscule, separat, în afara blocurilor de cod):** `ultrathink` (efort maxim de raționament pentru tură), `orchestrate` (împarte în conversații copil și verifică fiecare rezultat).
 
 ## Scurtături de tastatură
 
@@ -48,7 +47,7 @@ Apasă `?` în aplicație pentru fișa cu scurtături. `Cmd` = `⌘` pe macOS, `
 | | `J` / `K` / `Enter` | Spațiul următor / anterior sau trimite mesajul (compozitor) |
 | **Vizualizatorul de diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Fișierul următor / anterior / marchează ca vizualizat / restrânge / lista fișierelor / caută (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
 | **Selectorul de spații de lucru** | `Cmd/Ctrl+N` / `Enter` | Spațiu de lucru nou / deschide selectatul |
-| **Setări** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Caută / pagina următoare / anterioară / agent sau depozit nou / rescanează adaptoarele |
+| **Setări** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Caută / pagina următoare / anterioară / depozit nou / rescanează adaptoarele |
 | **Flux de știri** | `J` / `K` / `Enter` / `S` / `R` | Următorul / anterior / deschide / salvează / reîmprospătează |
 | **Profiluri** | `R` / `/` / `Cmd/Ctrl+F` | Reîmprospătează / mută focusul pe căutare |
 
@@ -68,18 +67,18 @@ Apasă `?` în aplicație pentru fișa cu scurtături. `Cmd` = `⌘` pe macOS, `
 | `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tichete și proiecte |
 | `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Lista PR-urilor, compozitorul, bancul de lucru |
 | `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista pipeline-urilor, lansatorul, detaliul rulării |
-| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
 | `/meetings`, `/record`, `/:meetingId` | — | Lista întâlnirilor, înregistratorul, rezumatul întâlnirii |
 | `/calendar`, `/calendar/:eventId` | — | Vizualizările calendarului și detaliul evenimentului |
 | `/newsfeed`, `/newsfeed/article/:articleId` | — | Fluxuri și cititor |
-| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilizare, Analize, Live, Calitate, scripturi |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?status=` | Utilizare, Analize, Live, Calitate, scripturi |
+| `/observability/runs`, `/observability/runs/:runId` | `?space=`, `?conversation=`, `?child_of=`, `?role=`, `?model=`, `?status=`, `?ended=` | Pagina Rulări și o rulare |
 | `/users/:login`, `/teams/:organization/:slug` | — | Profiluri de utilizator și de echipă GitHub |
 | `/api-keys` | — | Chei API (doar URL) |
 
 **Rutele setărilor** (`/settings` → `/settings/you/profile`):
 
 - **Tu:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
-- **Spațiu de lucru:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Spațiu de lucru:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `models`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
 - **Server:** `connection`, `sso` *(proprietar)*, `providers` (`?adapter=`), `mcp` *(proprietar/administratori)*, `voice`, `rigs`, `sandbox`, `people` *(proprietar)*, `audit` *(proprietar/administratori)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Vezi și

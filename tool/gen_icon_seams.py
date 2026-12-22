@@ -405,7 +405,7 @@ CCUI_MEMBERS = {
 }
 
 REMOTE_MEMBERS = {
-    'arrowDown', 'arrowLeft', 'arrowRight', 'bookmark', 'bookmarkCheck', 'bot',
+    'archive', 'arrowDown', 'arrowLeft', 'arrowRight', 'bookmark', 'bookmarkCheck', 'bot',
     'calendar', 'calendarDays', 'check', 'chevronDown', 'chevronRight',
     'chevronsDown', 'circleCheck', 'circleDashed', 'circleDot', 'circleSlash',
     'circleX', 'clock', 'cloudOff', 'code', 'columns3', 'cornerDownLeft',

@@ -2,7 +2,7 @@
 title: Koble til MCP-klienter og -servere
 description: Eksponer Control Centers verktøy over MCP til eksterne editorer og CLI-er, og koble eksterne arbeidsområde- eller personlige MCP-servere til agentene dine.
 slug: nb-NO/handbok/slik-gjor-du/mcp-server
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center fungerer på **begge sider** av MCP: den tilbyr sitt eget verktøyregister til eksterne klienter (som Claude Code eller editorer), og den kobler seg til tredjeparts MCP-servere slik at agentene dine kan bruke verktøyene deres.
@@ -48,6 +48,7 @@ Verktøy fra tilkoblede servere vises for både den innebygde harnessen og Claud
    - **HTTP / SSE:** URL og hemmelige headere (offentlige URL-er fungerer med en gang; `localhost`/private IP-adresser krever godkjenning fra **servereieren**). Personlige medlemsservere er bare URL-baserte, med mindre du er servereieren.
 2. Lagre og kontroller at den viser **Tilkoblet** med et antall verktøy. Hemmeligheter kan bare skrives og vises aldri igjen.
 3. **OAuth-innlogging:** hvis en URL-server viser **Trenger autorisasjon**, klikk **Logg på**, godkjenn i nettleseren, og lim inn koden som returneres. (Administratorer logger på arbeidsområdeservere for alle kjøringer; personlige innlogginger dekker bare dine kjøringer.)
+4. **OAuth-klient (bare hvis innloggingen avvises):** noen servere logger bare inn klienter som er registrert hos dem på forhånd. Registrer et OAuth-program hos leverandøren, tillat **Redirect URI** som redigeringsprogrammet viser, og rediger deretter serveren. Under **Avansert** skriver du inn **Client id** (og **Client secret**, hvis leverandøren har utstedt en). Hemmeligheten er bare skrivbar: den kan skrives inn, men vises aldri igjen. Endring av klienten logger serveren av.
 
 ## Relaterte guider
 

@@ -18,11 +18,13 @@ import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/auth/presentation/screens/onboarding_chrome.dart';
 import 'package:control_center/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:control_center/features/auth/presentation/widgets/onboarding_you_step.dart';
+import 'package:control_center/features/auth/providers/oauth_providers.dart';
 import 'package:control_center/features/auth/providers/onboarding_providers.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/identity/providers/account_profile_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/sandboxing/providers/sandboxing_providers.dart';
+import 'package:control_center/features/ticketing/presentation/widgets/ticketing_connection_card.dart';
 import 'package:control_center/features/workspaces/presentation/widgets/no_workspace_state.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -445,7 +447,9 @@ void main() {
     expect(find.text('Give your work a home.'), findsNothing);
   });
 
-  testWidgets('a first run shows five steps', (tester) async {
+  testWidgets('a first run shows five steps, none of them picks a model', (
+    tester,
+  ) async {
     await pumpOnboarding(tester);
     expect(
       find.descendant(
@@ -581,8 +585,8 @@ void main() {
     for (final label in const [
       'Connect',
       'Workspace',
+      'Tickets',
       'Sandbox',
-      'Adapter',
       'Voice',
     ]) {
       expect(
@@ -639,7 +643,7 @@ void main() {
   // =========================================================================
 
   testWidgets(
-    'creating the workspace advances to the sandbox step instead of navigating away',
+    'creating the workspace advances to the next steps instead of navigating away',
     (tester) async {
       await pumpOnboarding(
         tester,
@@ -654,9 +658,16 @@ void main() {
           sandboxDetectionProvider.overrideWith(
             (ref) => Future.value(macNativeDetection),
           ),
+          oauthLanesProvider.overrideWith((ref, workspaceId) async => const {}),
+          oauthConnectionsProvider.overrideWith(
+            (ref, workspaceId) async => const {},
+          ),
         ],
       );
       await advanceToWorkspaceStep(tester);
+      // The vendor is a workspace setting: before the workspace exists there
+      // is nothing to save a pick to, so the connect step does not ask.
+      expect(find.byType(TicketingConnectionCard), findsNothing);
 
       await tester.enterText(find.byType(CcTextField), 'Acme');
       await tester.pump();
@@ -671,11 +682,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       // Regression: the create provider used to `go(inboxRoute(id))` the moment
-      // the insert landed, unmounting onboarding mid-flow — the sandbox,
-      // adapter and voice steps never rendered. The flow must
-      // continue: step 3 is the sandbox step.
-      expect(find.text('Isolate agent execution.'), findsOneWidget);
+      // the insert landed, unmounting onboarding mid-flow — the tickets,
+      // sandbox and voice steps never rendered. The flow must
+      // continue: step 3 asks where the new workspace's tickets live.
+      expect(find.text('Where do your tickets live?'), findsOneWidget);
+      expect(find.byType(TicketingConnectionCard), findsOneWidget);
       expect(find.text('Give your work a home.'), findsNothing);
+
+      // Optional: Continue never waits on a vendor or a sign-in.
+      final next = find.widgetWithText(CcButton, 'Continue');
+      await tester.ensureVisible(next);
+      await tester.pump();
+      await tester.tap(next);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Isolate agent execution.'), findsOneWidget);
     },
   );
 
@@ -714,8 +736,8 @@ void main() {
       for (final label in const [
         'Connect',
         'Workspace',
+        'Tickets',
         'Sandbox',
-        'Adapter',
         'Voice',
       ]) {
         expect(
@@ -767,7 +789,7 @@ void main() {
 
       expect(find.byType(OnboardingYouStep), findsOneWidget);
       final indicator = find.byKey(const Key('onboarding-step-indicator'));
-      for (final label in const ['Workspace', 'Sandbox', 'Adapter', 'Voice']) {
+      for (final label in const ['Workspace', 'Tickets', 'Sandbox', 'Voice']) {
         expect(
           find.descendant(of: indicator, matching: find.text(label)),
           findsNothing,

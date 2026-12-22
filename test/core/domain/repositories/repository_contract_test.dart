@@ -1,17 +1,14 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/cache_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -160,95 +157,6 @@ void main() {
       final stream = repo.watchReposForWorkspace('ws-1');
       final repos = await stream.first;
       expect(repos, isA<List<Repo>>());
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // AgentRepository
-  // ---------------------------------------------------------------------------
-  group('AgentRepository', () {
-    test('contract — upsert creates and getById retrieves', () async {
-      final repo = _TestAgentRepository();
-      final agent = _testAgent('agent-1', 'builder', 'ws-1');
-
-      await repo.upsert(agent);
-      final found = await repo.getById('ws-1', 'agent-1');
-
-      expect(found, isNotNull);
-      expect(found!.id, 'agent-1');
-      expect(found.name, 'builder');
-    });
-
-    test('contract — getById returns null for missing', () async {
-      final repo = _TestAgentRepository();
-      expect(await repo.getById('ws-1', 'nonexistent'), isNull);
-    });
-
-    test('contract — upsert updates existing', () async {
-      final repo = _TestAgentRepository();
-      await repo.upsert(_testAgent('a-1', 'alpha', 'ws-1'));
-      await repo.upsert(_testAgent('a-1', 'beta', 'ws-1'));
-
-      final found = await repo.getById('ws-1', 'a-1');
-      expect(found!.name, 'beta');
-      expect(found.workspaceId, 'ws-1');
-    });
-
-    test('contract — getById does not resolve across workspaces', () async {
-      final repo = _TestAgentRepository();
-      await repo.upsert(_testAgent('a-1', 'alpha', 'ws-1'));
-
-      // The id is a uuid, not an access boundary: the workspace selects where
-      // it is looked up, so a foreign workspace finds nothing.
-      expect(await repo.getById('ws-2', 'a-1'), isNull);
-    });
-
-    test('contract — findByWorkspaceAndName', () async {
-      final repo = _TestAgentRepository();
-      await repo.upsert(_testAgent('a-1', 'explorer', 'ws-1'));
-      await repo.upsert(_testAgent('a-2', 'explorer', 'ws-2'));
-
-      final inWs1 = await repo.findByWorkspaceAndName('ws-1', 'explorer');
-      expect(inWs1, isNotNull);
-      expect(inWs1!.id, 'a-1');
-
-      final missing = await repo.findByWorkspaceAndName('ws-3', 'explorer');
-      expect(missing, isNull);
-    });
-
-    test('contract — delete removes agent', () async {
-      final repo = _TestAgentRepository();
-      await repo.upsert(_testAgent('a-1', 'temp', 'ws-1'));
-      await repo.delete('ws-1', 'a-1');
-      expect(await repo.getById('ws-1', 'a-1'), isNull);
-    });
-
-    test('contract — delete ignores an id from another workspace', () async {
-      final repo = _TestAgentRepository();
-      await repo.upsert(_testAgent('a-1', 'keep', 'ws-1'));
-      await repo.delete('ws-2', 'a-1');
-      expect(await repo.getById('ws-1', 'a-1'), isNotNull);
-    });
-
-    test('contract — watchAll emits on upsert', () async {
-      final repo = _TestAgentRepository();
-      final future = repo.watchAll().first;
-
-      await repo.upsert(_testAgent('a-1', 'alpha', 'ws-1'));
-      final agents = await future;
-      expect(agents.any((a) => a.id == 'a-1'), isTrue);
-    });
-
-    test('contract — watchByWorkspace filters', () async {
-      final repo = _TestAgentRepository();
-      final future = repo.watchByWorkspace('ws-1').first;
-
-      await repo.upsert(_testAgent('a-1', 'alpha', 'ws-1'));
-      await repo.upsert(_testAgent('a-2', 'beta', 'ws-2'));
-
-      final agents = await future;
-      expect(agents.length, 1);
-      expect(agents.first.id, 'a-1');
     });
   });
 
@@ -746,52 +654,6 @@ class _TestWorkspaceRepository implements WorkspaceRepository {
   }
 }
 
-class _TestAgentRepository implements AgentRepository {
-  /// Agents keyed by `workspaceId|agentId` — an agent id is unique only inside
-  /// its own workspace's database.
-  final Map<String, Agent> _agents = {};
-  final _controller = StreamController<List<Agent>>.broadcast();
-
-  String _key(String workspaceId, String id) => '$workspaceId|$id';
-
-  void _emit() => _controller.add(_agents.values.toList());
-
-  @override
-  Stream<List<Agent>> watchAll() => _controller.stream;
-
-  @override
-  Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      _controller.stream.map(
-        (agents) => agents.where((a) => a.workspaceId == workspaceId).toList(),
-      );
-
-  @override
-  Future<Agent?> getById(String workspaceId, String id) async =>
-      _agents[_key(workspaceId, id)];
-
-  @override
-  Future<Agent?> findByWorkspaceAndName(String workspaceId, String name) async {
-    for (final a in _agents.values) {
-      if (a.workspaceId == workspaceId && a.name == name) {
-        return a;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<void> upsert(Agent agent) async {
-    _agents[_key(agent.workspaceId, agent.id)] = agent;
-    _emit();
-  }
-
-  @override
-  Future<void> delete(String workspaceId, String id) async {
-    _agents.remove(_key(workspaceId, id));
-    _emit();
-  }
-}
-
 class _TestRepoRepository implements RepoRepository {
   /// Repos keyed by workspace, each list in the operator's manual order. A repo
   /// id is per-workspace, so the same checkout in two workspaces is two rows.
@@ -1034,16 +896,6 @@ class _TestIsolatedRepoRepository implements IsolatedRepoRepository {
 
 Workspace _testWorkspace(String id, String name) =>
     Workspace(id: id, name: name, createdAt: _testDate, updatedAt: _testDate);
-
-Agent _testAgent(String id, String name, String workspaceId) => Agent(
-  id: id,
-  name: name,
-  title: name,
-  agentMdPath: '/agents/$name.md',
-  workspaceId: workspaceId,
-  skills: AgentSkills(['coding']),
-  createdAt: _testDate,
-);
 
 Repo _testRepo(String id, String name) => Repo(
   id: id,

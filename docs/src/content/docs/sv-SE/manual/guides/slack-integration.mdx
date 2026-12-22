@@ -2,10 +2,10 @@
 title: Slack och chattbryggor
 description: Anslut Slack utan publik URL, koppla medlemskonton, anpassa boten och styr agenter eller skapa ärendeutkast från trådar.
 slug: sv-SE/handbok/how-to-guider/slack-integration
-sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
+sourceHash: 7233b66a24f351e33c4bcab5fd6b44d5676290d8
 ---
 
-Koppla en arbetsyta till **Slack** så att teammedlemmar kan `@`-nämna agenter, följa svar i trådar och skapa ärendeutkast direkt från Slack. Bryggan ansluter *utåt* via Socket Mode, så servern behöver **ingen publik URL, ingen tunnel och ingen öppen port**.
+Koppla en arbetsyta till **Slack** så att teammedlemmar kan nämna boten för att sätta en agent i arbete, följa svar i trådar och skapa ärendeutkast direkt från Slack. Bryggan ansluter *utåt* över Socket Mode, så servern behöver **ingen publik URL, ingen tunnel och ingen öppen port**.
 
 Kräver rollen `owner` eller `admin` i arbetsytan samt behörighet att installera Slack-appar.
 
@@ -69,7 +69,8 @@ Detta skapar ett privat **utkast** som väntar under **Inställningar → Du →
 <summary>Felsökning</summary>
 
 - **`Connection error`:** kontrollera `invalid_auth` / `token_revoked` (klistra in tokenen igen) eller `missing_scope` (lägg till behörigheten, installera om i Slack och återanslut).
-- **Boten ignorerar nämningar:** kontrollera att `/invite @bot` är gjort, att kontot är länkat, att rollen är `member` eller högre (inte `viewer`/`guest`) och att arbetsytan har minst en agent.
+- **Boten ignorerar nämningar:** kontrollera att `/invite @bot` är gjort, att kontot är länkat och att rollen är `member` eller högre (inte `viewer`/`guest`).
+- **Boten svarar ”The run could not start”:** konversationen har ingen modell den kan köra. Ditt meddelande sparas i ytan; ange en standardmodell under **Inställningar → Arbetsyta → Modeller**, eller välj en för konversationen, och skicka igen.
 - **Hela svar i stället för strömning:** Slacks strömnings-API kräver Agents & AI Apps på en betald plan. Meddelanden över 40 000 tecken kapas vid 39 000 tecken, med en länk till hela transkriptet.
 
 </details>

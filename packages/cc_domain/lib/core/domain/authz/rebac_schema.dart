@@ -120,16 +120,9 @@ class RebacSchema {
     }
     switch (subject.type) {
       case 'user':
-      case 'agent':
         if (subject.relation != null) {
           throw ValidationException(
             'Subject ${subject.canonical} must not specify a userset relation.',
-          );
-        }
-      case 'team':
-        if (subject.relation != 'member' && subject.relation != 'leader') {
-          throw const ValidationException(
-            'Team subject relation must be "member" or "leader".',
           );
         }
       case 'workspace':
@@ -145,12 +138,6 @@ class RebacSchema {
             'Workspace subject relation must be "member", "admin", or "owner".',
           );
         }
-      case 'agent_role':
-        if (subject.relation != 'member') {
-          throw const ValidationException(
-            'Agent role subject relation must be "member".',
-          );
-        }
       default:
         throw ValidationException(
           'Unsupported ReBAC subject type "${subject.type}".',
@@ -158,22 +145,7 @@ class RebacSchema {
     }
     // A grant is only accepted in a shape its feature enforces. A tuple the
     // enforcing code never reads would be listed as access (or as a denial)
-    // that does not exist.
-    if (objectType == 'memory_domain' && subject.type != 'agent_role') {
-      throw const ValidationException(
-        'Memory access is granted per agent role.',
-      );
-    }
-    if (objectType == 'team') {
-      final wanted = relation == 'manager' ? 'user' : 'agent';
-      if (subject.type != wanted || subject.relation != null) {
-        throw const ValidationException(
-          'A team is managed by people and made of agents.',
-        );
-      }
-    }
-    // A folder's grants reach every space filed in it. Team seats are agents,
-    // so a team (or an agent) on a folder would hand agents those spaces.
+    // that does not exist. A folder's grants reach every space filed in it.
     if (objectType == 'space_folder' &&
         subject.type != 'user' &&
         subject.type != 'workspace') {
@@ -188,10 +160,9 @@ class RebacSchema {
     }
     if (objectType == 'document' &&
         relation == 'owner' &&
-        subject.type != 'user' &&
-        subject.type != 'agent') {
+        subject.type != 'user') {
       throw const ValidationException(
-        'Only individual users or agents can be assigned owner.',
+        'Only individual users can be assigned owner.',
       );
     }
   }
@@ -333,30 +304,6 @@ class RebacSchema {
       },
     ),
     const RebacNamespace(
-      objectType: 'team',
-      // `leader` and `member` are the roster (agents). `manager` is the person
-      // who runs the team: who is on a team decides what its members reach, so
-      // changing it is never open to every workspace member.
-      relations: {'leader', 'member', 'manager'},
-      permissions: {
-        'share': RebacPermissionRule(
-          directRelations: {'manager'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'manage': RebacPermissionRule(
-          directRelations: {'manager'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'member': RebacPermissionRule(
-          directRelations: {'leader', 'member'},
-        ),
-        'view': RebacPermissionRule(
-          directRelations: {'leader', 'member'},
-          implicitMinWorkspaceRole: WorkspaceRole.member,
-        ),
-      },
-    ),
-    const RebacNamespace(
       objectType: 'ticket',
       relations: {'assignee', 'collaborator', 'reviewer', 'parent'},
       structuralRelations: {'parent'},
@@ -402,45 +349,6 @@ class RebacSchema {
         'view': RebacPermissionRule(
           directRelations: {'owner', 'editor', 'viewer'},
           implicitMinWorkspaceRole: WorkspaceRole.member,
-        ),
-      },
-    ),
-    const RebacNamespace(
-      objectType: 'memory_domain',
-      relations: {'writer', 'reader', 'denied'},
-      permissions: {
-        'share': RebacPermissionRule(
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'write': RebacPermissionRule(
-          directRelations: {'writer'},
-          excludedRelations: {'denied'},
-        ),
-        'read': RebacPermissionRule(
-          directRelations: {'writer', 'reader'},
-          excludedRelations: {'denied'},
-        ),
-      },
-    ),
-    const RebacNamespace(
-      objectType: 'agent',
-      relations: {'owner', 'runner', 'viewer'},
-      permissions: {
-        'share': RebacPermissionRule(
-          directRelations: {'owner'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'manage': RebacPermissionRule(
-          directRelations: {'owner'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'run': RebacPermissionRule(
-          directRelations: {'owner', 'runner'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
-        ),
-        'view': RebacPermissionRule(
-          directRelations: {'owner', 'runner', 'viewer'},
-          implicitMinWorkspaceRole: WorkspaceRole.admin,
         ),
       },
     ),

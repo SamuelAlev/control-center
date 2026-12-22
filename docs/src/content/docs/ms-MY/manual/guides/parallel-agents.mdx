@@ -1,71 +1,94 @@
 ---
-title: Jalankan ejen secara selari dan bersama
-description: Elakkan perlanggaran fail dengan ruang berasingan, benarkan ejen bertanya dan mewakilkan antara satu sama lain, atau arahkan pekerja latar belakang dengan /vibe.
+title: Bekerja dengan perbualan anak dan ruang selari
+description: Bahagikan kerja merentas ruang, benarkan ejen sesuatu perbualan memulakan perbualan anak, ikuti mesej dan laporan mereka, tulis di dalamnya, dan hentikan atau tutupnya.
 slug: ms-MY/manual-pengguna/panduan-cara/ejen-selari
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Oleh kerana setiap ruang mendapat salinan dan cabang terpencil sendiri bagi repositori anda, **ruang ialah unit pengasingan**, bukan ejen.
-
-- **Ruang berbeza** = checkout dan cabang berasingan (selamat untuk suntingan selari).
-- **Ruang sama** = checkout dan cabang dikongsi (baik untuk kerjasama, cth. satu menyunting manakala yang lain menyemak; tulisan serentak pada fail yang sama akan saling menimpa).
+Setiap ruang mendapat salinan dan cabangnya sendiri bagi repositori anda, jadi **ruang ialah unit pengasingan**. Dalam satu ruang, ejen perbualan boleh menyerahkan bahagian tugas kepada **perbualan anak** yang berjalan di sebelahnya pada checkout yang sama. Perbualan anak ialah perbualan biasa dengan ejen, tugas, model dan sejarahnya sendiri; ia kelihatan bersarang di bawah perbualan yang memulakannya.
 
 ## Pilih corak yang betul
 
 | Matlamat | Guna |
 | --- | --- |
 | Tugas pengekodan bebas pada masa yang sama | **Ruang berasingan**, satu bagi setiap tugas |
-| Dua ejen berbincang atau menyunting + menyemak satu perubahan | **Satu ruang**, dengan `@`-menyebut kedua-duanya |
-| Satu ejen mengarahkan beberapa sub-tugas selari | **Mod vibe** (`/vibe`) |
-| Aliran kerja agih-keluar tetap (cth. semakan PR) | [Pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) atau [orkestrasi](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) |
+| Satu tugas dengan bahagian yang boleh berjalan serentak (penyelidikan, suntingan setiap pakej, pendapat kedua) | **Perbualan anak**, dimulakan oleh ejen satu perbualan |
+| Dua topik pada checkout yang sama | **Dua perbualan** dalam satu ruang (tulisan serentak pada fail yang sama saling menimpa) |
+| Ejen yang hanya membahagikan kerja dan mengikutinya | Perbualan dalam mod **Orkestrakan** |
+| Agihan keluar tetap yang anda jalankan berulang kali | [Pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) |
 
-Pantau semua yang berjalan merentas ruang kerja dalam **Kebolehcerapan → Langsung**, tempat anda boleh memeriksa transkrip dan menghentikan larian individu.
+Pertembungan merentas ruang muncul sebagai konflik gabungan Git biasa apabila permintaan tarik kedua digabungkan. Semak apa yang disentuh oleh sesuatu perubahan dengan [graf kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/#cari-kod-dengan-graf-kod) sebelum anda membahagikannya.
 
-### Elakkan konflik gabungan
+## Minta perbualan anak
 
-Berikan setiap ejen skop modul atau fail yang berbeza, dan semak kebergantungan dengan [graf kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/#cari-kod-dengan-graf-kod) dahulu. Perlanggaran merentas ruang muncul sebagai konflik gabungan Git biasa apabila menggabungkan PR kedua.
+Nyatakan cara kerja dibahagikan, dan ejen memanggil `spawn_agent` sekali bagi setiap bahagian:
 
-## Ejen bertanya dan mewakilkan antara satu sama lain
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Ejen tidak perlu membuat tinjauan atau duduk tidak aktif menunggu rakan sepasukan. Apabila satu ejen memerlukan bantuan, ia memanggil:
+Setiap perbualan anak mendapat:
 
-- **`ask_agent`:** menunggu balasan (lalai 600s, maksimum 1,800s) atau berjalan **di latar belakang**. Apabila selesai (atau gagal atau tamat tempoh selepas 24 jam), penanya menerima panggilan bangun sekali dengan hasilnya.
-- **`consult_agent`:** menambah pakar yang paling sepadan mengikut kemahiran ke dalam ruang dan menghantar taklimat ringkas.
-- **`request_peer_review`:** meminta pendapat kedua mengenai penemuan semakan.
-- **`send_to_agent`:** menghantar mesej sehala.
-- **`delegate_task`:** mencipta tiket anak yang dijejak dan ditetapkan kepada ejen lain, serta mencetuskan panggilan bangun kepada pendelegasi apabila ia selesai.
-- **`agent_activity`:** memeriksa apa yang sedang dilakukan ejen lain tanpa mencetuskan panggilan bangun kepadanya.
+- **tajuk** (`Scout the callers`, `Migrate billing`), unik dalam kalangan anak bagi perbualan yang sama;
+- **tugasnya**, ditulis oleh ejen yang memulakannya supaya anak tidak memerlukan apa-apa lagi untuk bermula;
+- **model** dan **usaha**, model induknya melainkan ejen menamakan yang lain (`list_models` menunjukkan apa yang boleh dijalankan oleh ruang kerja);
+- kemahiran yang dipilih oleh ejen, dan secara pilihan alat **baca sahaja**.
 
-Lihat dan batalkan soalan tertunggu dalam bahagian **Umum → Soalan** perbualan (**Batalkan soalan** menghalang panggilan bangun kepada penanya; ia tidak menghentikan larian penjawab).
+Perbualan anak berfungsi pada checkout dan cabang yang sama dengan induknya, bertindak untuk orang yang sama, dan tidak pernah mempunyai lebih banyak alat daripada induknya. Berikan setiap satu failnya sendiri, atau jadikannya baca sahaja, supaya mereka tidak saling menimpa.
 
-**Had yang dikuatkuasakan pelayan:**
+Dalam mod **Orkestrakan**, ejen tidak menyunting apa-apa sendiri: ia membahagikan kerja kepada perbualan anak, mengikutinya dan melaporkan kembali kepada anda. Anak-anaknya menyunting seperti biasa.
+
+## Ikuti kerjanya
+
+- **Dalam bar sisi:** perbualan anak duduk di bawah induknya, berinden, setiap satu dengan pemuat berputar semasa ia berjalan dan kiraan belum dibacanya sendiri. Perbualan anak yang dihentikan dimalapkan. Lipat sesuatu perbualan untuk menyembunyikan anak-anaknya; perbualan yang dilipat menunjukkan berapa banyak daripadanya sedang berjalan.
+- **Dalam suapan induk:** mesej antara kedua-duanya kelihatan sebagai baris padat (daripada, kepada, dan jenis: **Soalan**, **Jawapan**, **Kemajuan** atau **Laporan**), dinamakan mengikut tajuk perbualan. Klik tajuk hujung yang satu lagi untuk membukanya.
+- **Dalam bahagian Ejen** panel **Umum** perbualan: ejen perbualan itu sendiri, kemudian anak-anak langsungnya dengan keadaan (sedang berjalan, beratur, menunggu, ditahan, melahu atau dihentikan), model, usaha dan tugas. Pengepala tab seorang anak menunjukkan keadaan yang sama, dan sebab ia menunggu. Pada telefon, paparan kemajuan perbualan menyenaraikannya dengan cara yang sama. Klik seorang anak untuk membukanya dalam tab sendiri.
+- **Pada [halaman Larian](/ms-MY/manual-pengguna/panduan-cara/urus-kos/#cari-larian):** setiap larian dilabelkan dengan laluan perbualannya, seperti `Release prep › Scout the callers`. Tapis kepada anak-anak bagi satu perbualan.
+
+Apabila ejen perbualan anak selesai kerja yang diberikan induknya, jawapan akhirnya sampai kepada induk sebagai **Laporan** dan membangunkan ejen induk. Perbualan anak menghantar soalannya kepada induknya.
+
+Mesej kepada anak hanya dikira sebagai dihantar apabila salah satu larianya menerimanya. Sehingga itu, anak menunjukkan sebabnya:
+
+- **Beratur:** induknya sudah menjalankan empat anak; ia bermula apabila salah satu selesai.
+- **Menunggu:** larian anak menunggu sesuatu yang hilang dengan sendirinya atau tamat tempoh, seperti bajet ruang kerja, pengambilalihan worktree oleh seseorang atau had kadar. Sebab itu dipaparkan di bawah keadaannya.
+- **Ditahan:** seseorang menghentikannya, dan tiada apa dijalankan sehingga seseorang menulis dalamnya atau menyambung semula kerja yang ditahannya.
+
+Jika larian pertama anak, atau mesej kepadanya, tamat tanpa larian (ia tamat tempoh, atau ditolak), anak kekal melahu dan induknya menerima laporan yang menyatakan ia tidak bermula atau tidak membaca mesej itu.
+
+## Menulis dalam perbualan anak
+
+Perbualan anak dibuka sebagai tab sembang biasa. Pengepalanya menunjukkan tajuk induk (klik untuk membuka induk), tugas anak yang disematkan di atas, dan **Tutup**. Anda boleh menulis di dalamnya, mencuba semula giliran yang gagal, menukar modelnya dan menamakannya semula. Ia sentiasa dalam mod Ejen. Larian yang anda mulakan dalam anak tidak menghantar laporan kepada induk: anda sedang bercakap dengan anak itu.
+
+## Hentikan atau tutup perbualan anak
+
+- **Hentikan lariannya:** klik **Henti** pada barisnya dalam bahagian **Ejen**, atau butang henti dalam tabnya. Larian itu tamat dan anak kekal terbuka; ia menunggu sehingga seseorang menulis di dalamnya.
+- **Tutupnya:** klik **Tutup** dalam pengepala tabnya. Lariannya dihentikan, panggilan bangunnya yang tertangguh dibatalkan dan induknya tidak lagi boleh menulis kepadanya. Menulis di dalamnya kemudian membukanya semula, selagi akar mempunyai ruang untuk anak lain.
+- **Semua di bawah sesuatu perbualan:** hentikan larian induk. Larian setiap anak yang sedang berjalan atau beratur di bawahnya turut berhenti; anak-anak kekal, melahu, dengan apa yang mereka tahu. Tiada apa yang membangunkan mereka semula sehingga anda menulis di dalamnya.
+
+Perbualan anak diarkibkan bersama perbualan di puncak pokoknya, tidak sekali-kali secara sendirian. Mengarkibkan pokok itu, atau ruangnya, menghentikan setiap larian di dalamnya (larian itu memaparkan **Dihentikan: perbualannya telah diarkibkan** pada halaman Larian, bukan sebagai kegagalan).
+
+## Had
+
+Pelayan menguatkuasakan had-had ini:
 
 | Had | Nilai |
 | --- | --- |
-| Kedalaman rantaian maksimum bagi soalan atau pendelegasian | 3 |
-| Soalan tertunggak bagi setiap ejen yang bertanya / ejen sasaran | 10 / 20 |
-| Mesej antara mana-mana pasangan ejen | 10 setiap minit |
-
-Pendelegasian juga menyekat kitaran dan tidak sekali-kali memberikan autonomi atau bajet yang lebih banyak daripada yang dimiliki ejen pendelegasi.
-
-## Arahkan pekerja latar belakang (`/vibe`)
-
-Dalam **mod vibe** (penyesuai terbina sahaja), ejen perbualan menjadi **pengarah** dengan alat baca sahaja serta lima kata kerja pekerja. Ia menulis taklimat dan mengesahkan fail yang diubah suai, manakala sehingga **8 pekerja latar belakang** melakukan penyuntingan.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Pekerja bermula tanpa sejarah perbualan, jadi taklimat yang baik menamakan fail, arahan yang tepat dan maksud "selesai". Pekerja tamat apabila larian tamat dan mengikuti pagar pengaman serta gesaan kelulusan yang sama. Untuk langkah berjujukan yang saling bergantung, gunakan [pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) atau [Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) sebagai gantinya.
+| Peringkat bersarang | Perbualan memulakan anak; anak boleh memulakan anak lagi sekali, tidak lebih dalam |
+| Perbualan anak terbuka | 8 bagi setiap pokok yang tidak ditutup |
+| Berjalan serentak | 4 bagi setiap induk; selebihnya beratur |
+| Panjang mesej | 16,384 aksara |
+| Mesej antara dua perbualan | 10 setiap minit |
+| Mesej dalam satu pokok | 100 antara mesej seseorang dalam mana-mana perbualannya dan yang seterusnya |
 
 ## Panduan berkaitan
 
+- [Pilih model dan usaha](/ms-MY/manual-pengguna/panduan-cara/pilih-model/)
 - [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
 - [Jadual dan panggilan bangun peristiwa](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/)
-- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+- [Kos, kebolehcerapan dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 
 ## Konsep berkaitan
 
 - [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
-- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan perbualan anak](/ms-MY/manual-pengguna/konsep/tiket/)

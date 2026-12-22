@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show kReviewSecondPass;
@@ -21,6 +22,13 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:uuid/uuid.dart';
+
+/// Who wrote [node], as `confirmedBy` and the review's reads name reviewers:
+/// an agent's principal id (the conversation it filed in: each reviewer is
+/// its own child conversation), a person's user id.
+String reviewNodeAuthor(Message node) => node.senderType == SenderType.agent
+    ? AgentPrincipal(conversationId: node.conversationId).id
+    : node.senderId;
 
 /// The outcome of a finalized review.
 class ReviewFinalization {
@@ -91,8 +99,7 @@ class ReviewFinalizer {
     FindingDeduplicator? deduplicator,
     ComputeReviewVerdictUseCase? computeVerdict,
     this._fingerprinter = const FindingFingerprinter(),
-    this._estimateEffort =
-        const EstimateReviewEffortUseCase(),
+    this._estimateEffort = const EstimateReviewEffortUseCase(),
   }) : _deduplicator = deduplicator ?? const FindingDeduplicator(),
        _computeVerdict = computeVerdict ?? const ComputeReviewVerdictUseCase();
 
@@ -199,7 +206,7 @@ class ReviewFinalizer {
 
     for (final cluster in dedup.clusters) {
       final canonicalNode = openById[cluster.canonical.id]!;
-      final canonicalAuthor = canonicalNode.message.senderId;
+      final canonicalAuthor = reviewNodeAuthor(canonicalNode.message);
       final existingPeers = canonicalNode.payload.confirmedBy
           .where((id) => id != canonicalAuthor)
           .toList();
@@ -214,9 +221,9 @@ class ReviewFinalizer {
               .copyWith(duplicateOf: canonicalNode.message.id)
               .toMetadata(),
         );
-        if (dupNode.message.senderId != canonicalAuthor &&
-            !mergedPeers.contains(dupNode.message.senderId)) {
-          mergedPeers.add(dupNode.message.senderId);
+        final dupAuthor = reviewNodeAuthor(dupNode.message);
+        if (dupAuthor != canonicalAuthor && !mergedPeers.contains(dupAuthor)) {
+          mergedPeers.add(dupAuthor);
         }
         for (final peer in dupNode.payload.confirmedBy) {
           if (peer != canonicalAuthor && !mergedPeers.contains(peer)) {
@@ -263,8 +270,9 @@ class ReviewFinalizer {
       final payload = entry.payload;
       // Defensive: drop the author from confirmedBy in case a buggy caller
       // wrote it in.
+      final author = reviewNodeAuthor(entry.message);
       final peers = payload.confirmedBy
-          .where((id) => id != entry.message.senderId)
+          .where((id) => id != author)
           .toList(growable: false);
       final classified = _ClassifiedNode(
         message: entry.message,
@@ -525,7 +533,7 @@ class ReviewFinalizer {
             filePath: payload.anchor.filePath,
             line: payload.anchor.lineNumber,
             lineEnd: payload.anchor.lineEnd,
-            reviewer: node.senderId,
+            reviewer: reviewNodeAuthor(node),
           ),
         );
       }
@@ -997,7 +1005,7 @@ class ReviewFinalizer {
     final incompleteNote = incompletePasses.isEmpty
         ? null
         : '**Not fully reviewed.** ${incompletePasses.map((p) => 'The $p '
-              'review did not complete').join('. ')}. That area is not '
+                  'review did not complete').join('. ')}. That area is not '
               'covered by this verdict.';
     final demoted = <_ClassifiedNode>[];
     void split(List<_ClassifiedNode> from, List<_ClassifiedNode> into) {

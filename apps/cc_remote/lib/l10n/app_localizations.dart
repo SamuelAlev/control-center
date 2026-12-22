@@ -1101,18 +1101,6 @@ abstract class AppLocalizations {
   /// **'Reassign'**
   String get reassign;
 
-  /// Agent chooser empty-state title.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents'**
-  String get noAgents;
-
-  /// Agent chooser empty-state description.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign an agent from this workspace.'**
-  String get noAgentsDescription;
-
   /// Ticket status: open.
   ///
   /// In en, this message translates to:
@@ -1833,12 +1821,6 @@ abstract class AppLocalizations {
   /// **'Permissions and audit'**
   String get mobilePermissions;
 
-  /// No description provided for @mobilePlans.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans'**
-  String get mobilePlans;
-
   /// No description provided for @mobileGoals.
   ///
   /// In en, this message translates to:
@@ -2115,12 +2097,6 @@ abstract class AppLocalizations {
   /// **'Assigned'**
   String get mobileTicketAssignedFilter;
 
-  /// No description provided for @mobileTicketAgentsLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load agents'**
-  String get mobileTicketAgentsLoadFailed;
-
   /// No description provided for @mobileTicketSearch.
   ///
   /// In en, this message translates to:
@@ -2229,29 +2205,11 @@ abstract class AppLocalizations {
   /// **'Workspace'**
   String get permissionWorkspaceScope;
 
-  /// No description provided for @permissionAgentScope.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent'**
-  String get permissionAgentScope;
-
   /// No description provided for @permissionSpaceScope.
   ///
   /// In en, this message translates to:
   /// **'Space'**
   String get permissionSpaceScope;
-
-  /// No description provided for @permissionAgentContext.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent acting in this space'**
-  String get permissionAgentContext;
-
-  /// No description provided for @permissionNoAgentContext.
-  ///
-  /// In en, this message translates to:
-  /// **'No agent selected'**
-  String get permissionNoAgentContext;
 
   /// No description provided for @permissionTargetsFailed.
   ///
@@ -2396,12 +2354,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Effective for this scope without action arguments. Conditional grants below apply only to matching requests; the server makes the final decision.'**
   String get permissionEffectiveDescription;
-
-  /// No description provided for @permissionSpaceAgentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'No agent selected. Agent-specific rules are omitted until you choose one above.'**
-  String get permissionSpaceAgentNote;
 
   /// No description provided for @permissionScopedGrants.
   ///
@@ -2619,47 +2571,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load authorization history'**
   String get permissionAuditFailed;
 
-  /// No description provided for @mobilePlansLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load plans'**
-  String get mobilePlansLoadFailed;
-
-  /// No description provided for @mobilePlansEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No plans yet'**
-  String get mobilePlansEmpty;
-
-  /// No description provided for @mobilePlansEmptyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Plans submitted by agents will appear here for review.'**
-  String get mobilePlansEmptyDescription;
-
-  /// No description provided for @mobilePlanTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan'**
-  String get mobilePlanTitle;
-
   /// No description provided for @mobilePlanMissing.
   ///
   /// In en, this message translates to:
   /// **'This plan is no longer available in this workspace.'**
   String get mobilePlanMissing;
-
-  /// No description provided for @mobilePlanStepCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} steps'**
-  String mobilePlanStepCount(int count);
-
-  /// No description provided for @mobilePlanDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get mobilePlanDraft;
 
   /// No description provided for @mobilePlanProposed.
   ///
@@ -2685,42 +2601,6 @@ abstract class AppLocalizations {
   /// **'Superseded'**
   String get mobilePlanSuperseded;
 
-  /// No description provided for @mobilePlanExecuting.
-  ///
-  /// In en, this message translates to:
-  /// **'Executing'**
-  String get mobilePlanExecuting;
-
-  /// No description provided for @mobilePlanSynthesizing.
-  ///
-  /// In en, this message translates to:
-  /// **'Synthesizing'**
-  String get mobilePlanSynthesizing;
-
-  /// No description provided for @mobilePlanCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get mobilePlanCompleted;
-
-  /// No description provided for @mobilePlanFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get mobilePlanFailed;
-
-  /// No description provided for @mobilePlanCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get mobilePlanCancelled;
-
-  /// No description provided for @mobilePlanRevision.
-  ///
-  /// In en, this message translates to:
-  /// **'Revision {revision}'**
-  String mobilePlanRevision(String revision);
-
   /// No description provided for @mobilePlanSteps.
   ///
   /// In en, this message translates to:
@@ -2745,114 +2625,6 @@ abstract class AppLocalizations {
   /// **'Depends on {keys}'**
   String mobilePlanDependsOn(String keys);
 
-  /// No description provided for @mobilePlanStepCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated up to {cost}'**
-  String mobilePlanStepCost(String cost);
-
-  /// No description provided for @mobilePlanSelect.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get mobilePlanSelect;
-
-  /// No description provided for @mobilePlanSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected'**
-  String get mobilePlanSelected;
-
-  /// No description provided for @mobilePlanEstimate.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate cost'**
-  String get mobilePlanEstimate;
-
-  /// No description provided for @mobilePlanEstimateRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate the plan before approving execution.'**
-  String get mobilePlanEstimateRequired;
-
-  /// No description provided for @mobilePlanEstimatedCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated cost: {low}–{high}'**
-  String mobilePlanEstimatedCost(String low, String high);
-
-  /// No description provided for @mobilePlanCostUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'not available'**
-  String get mobilePlanCostUnknown;
-
-  /// No description provided for @mobilePlanNoHardCap.
-  ///
-  /// In en, this message translates to:
-  /// **'no hard cap'**
-  String get mobilePlanNoHardCap;
-
-  /// No description provided for @mobilePlanExceedsBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'The estimate exceeds the configured budget. Review before approving.'**
-  String get mobilePlanExceedsBudget;
-
-  /// No description provided for @mobilePlanPartialEstimate.
-  ///
-  /// In en, this message translates to:
-  /// **'This estimate covers the entire plan; selected steps may cost less.'**
-  String get mobilePlanPartialEstimate;
-
-  /// No description provided for @mobilePlanConfirmAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Start the entire plan?'**
-  String get mobilePlanConfirmAll;
-
-  /// No description provided for @mobilePlanConfirmSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Start selected steps?'**
-  String get mobilePlanConfirmSelected;
-
-  /// No description provided for @mobilePlanExecutionConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'Approving starts execution and can incur charges. Estimated high cost: {cost}. Budget cap: {cap}.'**
-  String mobilePlanExecutionConfirmation(String cost, String cap);
-
-  /// No description provided for @mobilePlanApproveAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve all and run'**
-  String get mobilePlanApproveAll;
-
-  /// No description provided for @mobilePlanApproveSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve selected and run'**
-  String get mobilePlanApproveSelected;
-
-  /// No description provided for @mobilePlanWiden.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve additional steps'**
-  String get mobilePlanWiden;
-
-  /// No description provided for @mobilePlanWidenConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Release {count} more steps to execute? They can incur charges. Existing execution cost cap: {cap}.'**
-  String mobilePlanWidenConfirm(String count, String cap);
-
-  /// No description provided for @mobilePlanChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'The plan changed during review. Reopen the latest revision and estimate it again.'**
-  String get mobilePlanChanged;
-
   /// No description provided for @mobilePlanReject.
   ///
   /// In en, this message translates to:
@@ -2865,41 +2637,23 @@ abstract class AppLocalizations {
   /// **'Reject this plan? It will not execute.'**
   String get mobilePlanRejectConfirm;
 
-  /// No description provided for @mobilePlanStop.
+  /// Button on a plan card: approves the plan and starts the work
   ///
   /// In en, this message translates to:
-  /// **'Stop execution'**
-  String get mobilePlanStop;
+  /// **'Approve and run'**
+  String get mobilePlanApproveAndRun;
 
-  /// No description provided for @mobilePlanStopConfirm.
+  /// Title of the confirmation before approving a plan on the phone
   ///
   /// In en, this message translates to:
-  /// **'Stop this plan\'s execution? Work already completed will not be undone.'**
-  String get mobilePlanStopConfirm;
+  /// **'Approve this plan?'**
+  String get mobilePlanApproveConfirmTitle;
 
-  /// No description provided for @mobilePlanRunId.
+  /// Body of the confirmation before approving a plan on the phone
   ///
   /// In en, this message translates to:
-  /// **'Execution run: {runId}'**
-  String mobilePlanRunId(String runId);
-
-  /// No description provided for @mobilePlanExecutionPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Approval accepted. Waiting for the execution record…'**
-  String get mobilePlanExecutionPending;
-
-  /// No description provided for @mobilePlanProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{completed} of {total} execution steps completed'**
-  String mobilePlanProgress(String completed, String total);
-
-  /// No description provided for @mobilePlanOpenConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'Open conversation'**
-  String get mobilePlanOpenConversation;
+  /// **'The conversation\'s agent starts carrying it out now. The run can incur charges.'**
+  String get mobilePlanApproveConfirm;
 
   /// No description provided for @mobileGoalsTitle.
   ///
@@ -3044,24 +2798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a space before starting a goal.'**
   String get mobileGoalNoSpaces;
-
-  /// No description provided for @mobileGoalChooseAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Run with agent'**
-  String get mobileGoalChooseAgent;
-
-  /// No description provided for @mobileGoalNoAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an active agent before starting a goal.'**
-  String get mobileGoalNoAgents;
-
-  /// No description provided for @mobileGoalSelectedAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} selected'**
-  String mobileGoalSelectedAgent(String name);
 
   /// No description provided for @mobileGoalObjectiveHint.
   ///
@@ -3405,12 +3141,6 @@ abstract class AppLocalizations {
   /// **'Space name'**
   String get mobileSpacesName;
 
-  /// No description provided for @mobileSpacesAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents'**
-  String get mobileSpacesAgents;
-
   /// No description provided for @mobileSpacesMembers.
   ///
   /// In en, this message translates to:
@@ -3453,29 +3183,53 @@ abstract class AppLocalizations {
   /// **'Mode'**
   String get mobileSpacesMode;
 
-  /// No description provided for @mobileSpacesModeChat.
+  /// Name of the Agent conversation mode (a noun): the agent works on the task itself. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
-  /// **'Chat'**
-  String get mobileSpacesModeChat;
+  /// **'Agent'**
+  String get modeAgent;
 
-  /// No description provided for @mobileSpacesModeReview.
+  /// Name of the Review conversation mode (a noun): the agent reviews and reports. Shown wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
-  /// **'Review (read-only)'**
-  String get mobileSpacesModeReview;
+  /// **'Review'**
+  String get modeReview;
 
-  /// No description provided for @mobileSpacesModePlan.
+  /// Name of the Plan conversation mode (a noun): the agent reads and proposes a plan. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
-  /// **'Plan (read-only)'**
-  String get mobileSpacesModePlan;
+  /// **'Plan'**
+  String get modePlan;
 
-  /// No description provided for @mobileSpacesModeOrchestrate.
+  /// Name of the Orchestrate conversation mode (a noun naming the mode, not a command): the agent splits work into child conversations. Shown in the composer's mode selector and wherever a conversation's mode is named
   ///
   /// In en, this message translates to:
   /// **'Orchestrate'**
-  String get mobileSpacesModeOrchestrate;
+  String get modeOrchestrate;
+
+  /// What the Agent mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Works on the task itself: reads, edits files and runs commands.'**
+  String get modeAgentDescription;
+
+  /// What the Plan mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Reads and proposes a plan for you to approve. Changes nothing until you do.'**
+  String get modePlanDescription;
+
+  /// What the Review mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews the work and reports findings. Changes nothing.'**
+  String get modeReviewDescription;
+
+  /// What the Orchestrate mode lets the conversation's agent do: the tooltip of the composer's mode selector and the line under the mode choice on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Delegates the work to child conversations and supervises them. It cannot edit files or run commands itself.'**
+  String get modeOrchestrateDescription;
 
   /// No description provided for @mobileSpacesAutonomy.
   ///
@@ -3578,12 +3332,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agent running'**
   String get mobileSpacesRunning;
-
-  /// No description provided for @mobileSpacesNoAgents.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents in this workspace'**
-  String get mobileSpacesNoAgents;
 
   /// No description provided for @mobileSpacesNoMembers.
   ///
@@ -3939,12 +3687,6 @@ abstract class AppLocalizations {
   /// **'Context and limits'**
   String get progressContext;
 
-  /// No description provided for @progressNoAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'No agent to inspect'**
-  String get progressNoAgent;
-
   /// No description provided for @progressContextReading.
   ///
   /// In en, this message translates to:
@@ -3974,12 +3716,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% of context window'**
   String progressContextPercent(String percent);
-
-  /// No description provided for @progressMonthlyBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Configured monthly agent limit: {amount}'**
-  String progressMonthlyBudget(String amount);
 
   /// No description provided for @progressConversationTokens.
   ///
@@ -4029,10 +3765,10 @@ abstract class AppLocalizations {
   /// **'Deferred tools'**
   String get progressContextDeferred;
 
-  /// No description provided for @progressContextSubagents.
+  /// Context breakdown category (a noun) in the Progress screen: the rules for starting child conversations and the list of this conversation's children
   ///
   /// In en, this message translates to:
-  /// **'Subagents'**
+  /// **'Child conversations'**
   String get progressContextSubagents;
 
   /// No description provided for @progressContextRunner.
@@ -4148,6 +3884,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open plan'**
   String get progressOpenPlan;
+
+  /// Button (a verb phrase) on the plan card in the Progress screen: folds the plan's steps away
+  ///
+  /// In en, this message translates to:
+  /// **'Hide plan'**
+  String get progressHidePlan;
 
   /// No description provided for @progressOpenDiff.
   ///
@@ -4602,7 +4344,7 @@ abstract class AppLocalizations {
   /// Body of the notice in a turn that failed because its Claude Code account stopped authenticating
   ///
   /// In en, this message translates to:
-  /// **'The run stopped because its account no longer authenticates. Sign in again, then retry the turn.'**
+  /// **'The run stopped because no Claude Code account is signed in, or its sign-in no longer works. Sign in under Settings → Server → Model providers, then retry the turn.'**
   String get transcriptClaudeSignInExpiredBody;
 
   /// Title of the notice in a turn that failed because its model provider credential stopped working
@@ -4614,7 +4356,7 @@ abstract class AppLocalizations {
   /// Body of the notice in a turn that failed because its model provider credential stopped working
   ///
   /// In en, this message translates to:
-  /// **'The run stopped because its provider credential no longer works. Reconnect it in Settings → Providers, then retry the turn.'**
+  /// **'The run stopped because its provider credential no longer works. Reconnect it in Settings → Server → Model providers, then retry the turn.'**
   String get transcriptSignInExpiredBody;
 
   /// Permission class: running commands on the host outside any sandbox, at an agent's request
@@ -5130,20 +4872,20 @@ abstract class AppLocalizations {
   /// Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A "wake" is something that will start or continue an agent's work later
   ///
   /// In en, this message translates to:
-  /// **'The agent no longer exists.'**
+  /// **'The conversation no longer exists.'**
   String get wakeKindAgentDeleted;
 
   /// Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A "wake" is something that will start or continue an agent's work later
   ///
   /// In en, this message translates to:
-  /// **'The agent is retired.'**
+  /// **'The child conversation was closed.'**
   String get wakeKindAgentNotDispatchable;
 
-  /// Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A "wake" is something that will start or continue an agent's work later
+  /// Why a wake was skipped (state reason conversation_archived), shown under the wake in a conversation's progress view: the conversation, with its whole tree, was archived, so nothing runs in it until a person reopens it
   ///
   /// In en, this message translates to:
-  /// **'The agent is paused.'**
-  String get wakeKindAgentPaused;
+  /// **'The conversation is archived.'**
+  String get wakeKindConversationArchived;
 
   /// Why a wake waits, is held or was not delivered, shown under the wake in a conversation's progress view. A "wake" is something that will start or continue an agent's work later
   ///
@@ -5316,7 +5058,7 @@ abstract class AppLocalizations {
   /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
   ///
   /// In en, this message translates to:
-  /// **'This agent already has an active goal.'**
+  /// **'This conversation already has an active goal.'**
   String get goalRefusalAlreadyActive;
 
   /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
@@ -5364,24 +5106,6 @@ abstract class AppLocalizations {
   /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
   ///
   /// In en, this message translates to:
-  /// **'No agent has that name.'**
-  String get goalRefusalCheckerUnknown;
-
-  /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
-  ///
-  /// In en, this message translates to:
-  /// **'More than one agent has that name.'**
-  String get goalRefusalCheckerAmbiguous;
-
-  /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
-  ///
-  /// In en, this message translates to:
-  /// **'The checker must be another agent than the one doing the work.'**
-  String get goalRefusalCheckerIsGoalAgent;
-
-  /// Shown when the server refused an action on a goal (a long-running task an agent pursues until it is verified done)
-  ///
-  /// In en, this message translates to:
   /// **'This goal can\'t be read:'**
   String get goalRefusalCommandInvalid;
 
@@ -5418,7 +5142,7 @@ abstract class AppLocalizations {
   /// Shown when the server refused creating or changing a schedule (a prompt an agent runs again and again)
   ///
   /// In en, this message translates to:
-  /// **'This conversation or agent already has as many schedules as it may.'**
+  /// **'This conversation already has as many schedules as it may.'**
   String get wakeRuleRefusalLimitReached;
 
   /// Shown when the server refused creating or changing a schedule (a prompt an agent runs again and again)
@@ -5817,12 +5541,6 @@ abstract class AppLocalizations {
   /// **'Verified by {agent}'**
   String goalVerifiedBy(String agent);
 
-  /// The goal's own agent reviewed its claim
-  ///
-  /// In en, this message translates to:
-  /// **'Verified by itself (no separate checker)'**
-  String get goalVerifiedBySelf;
-
   /// A person approved completion without a passing verification
   ///
   /// In en, this message translates to:
@@ -6135,12 +5853,6 @@ abstract class AppLocalizations {
   /// **'Ended'**
   String get scheduleStatusEnded;
 
-  /// Which agent a schedule wakes. {agent} is the agent's name
-  ///
-  /// In en, this message translates to:
-  /// **'Wakes {agent}'**
-  String scheduleWakes(String agent);
-
   /// When a schedule runs next. {time} is a short date and clock time
   ///
   /// In en, this message translates to:
@@ -6369,29 +6081,23 @@ abstract class AppLocalizations {
   /// **'Improvement review'**
   String get wakeOriginImprovementReview;
 
-  /// Label: a wake raised by another agent's reply. {agent} is that agent's name
+  /// Origin chip on a waiting wake and a work feed row: an agent answered a question. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Reply from {agent}'**
-  String wakeOriginReplyFrom(String agent);
+  /// **'{source, select, parent{Reply from the parent conversation} other{Reply from {agent}}}'**
+  String wakeOriginReplyFrom(String source, String agent);
 
-  /// Label: a wake raised by another agent's message. {agent} is that agent's name
+  /// Origin chip on a waiting wake and a work feed row: another conversation's agent sent a message. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Message from {agent}'**
-  String wakeOriginMessageFrom(String agent);
+  /// **'{source, select, parent{Message from the parent conversation} other{Message from {agent}}}'**
+  String wakeOriginMessageFrom(String source, String agent);
 
-  /// Label: a wake raised by another agent finishing work. {agent} is that agent's name
+  /// Origin chip on a waiting wake and a work feed row: a child conversation finished its work. source is parent (the parent conversation raised it) or named; agent is the title of the child conversation that raised it, used only when source is named
   ///
   /// In en, this message translates to:
-  /// **'Finished work from {agent}'**
-  String wakeOriginWorkFinishedBy(String agent);
-
-  /// Which agent a waiting wake will wake. {agent} is the agent's name
-  ///
-  /// In en, this message translates to:
-  /// **'For {agent}'**
-  String wakeFor(String agent);
+  /// **'{source, select, parent{Finished work from the parent conversation} other{Finished work from {agent}}}'**
+  String wakeOriginWorkFinishedBy(String source, String agent);
 
   /// When a wake is due. {time} is a short date and clock time
   ///
@@ -6669,12 +6375,6 @@ abstract class AppLocalizations {
   /// **'An improvement review of this conversation is already waiting to run.'**
   String get improvementRefusalQueued;
 
-  /// Why a /refine command was refused: the named agent is not in this workspace
-  ///
-  /// In en, this message translates to:
-  /// **'That agent is not an agent of this workspace.'**
-  String get improvementRefusalAgentNotFound;
-
   /// Why sending held messages was refused: they are held by a usage-limit pause, not by a stop
   ///
   /// In en, this message translates to:
@@ -6717,41 +6417,47 @@ abstract class AppLocalizations {
   /// **'Held by the server. You can remove them.'**
   String get heldSteeringOtherTitle;
 
-  /// Conversation row: an agent was woken to run. {agent} is the agent name; {count} is how many wakes the run delivered
+  /// Conversation row in the work feed: the wake queue started a run. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named; count is how many waiting items the run took
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Woke {agent}} other{Woke {agent} for {count} waiting items}}'**
-  String workRowWoke(int count, String agent);
+  /// **'{count, plural, =1{{who, select, checker{Woke the checker} unnamed{Woke this conversation\'s agent} other{Woke {agent}}}} other{{who, select, checker{Woke the checker for {count} waiting items} unnamed{Woke this conversation\'s agent for {count} waiting items} other{Woke {agent} for {count} waiting items}}}}'**
+  String workRowWoke(int count, String who, String agent);
 
-  /// Conversation row: a scheduled wake was missed while the server was down. {agent} is the agent name
+  /// Conversation row in the work feed: a scheduled wake was missed. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'A wake for {agent} was missed while the server was down.'**
-  String workRowWakeMissed(String agent);
+  /// **'{who, select, checker{A wake for the checker was missed while the server was down.} unnamed{A wake for this conversation\'s agent was missed while the server was down.} other{A wake for {agent} was missed while the server was down.}}'**
+  String workRowWakeMissed(String who, String agent);
 
-  /// Conversation row: a wake was skipped; the reason follows. {agent} is the agent name
+  /// Conversation row in the work feed: a wake was skipped; the reason follows. who is checker (a check of the conversation's work), unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'A wake for {agent} was not delivered.'**
-  String workRowWakeSkipped(String agent);
+  /// **'{who, select, checker{A wake for the checker was not delivered.} unnamed{A wake for this conversation\'s agent was not delivered.} other{A wake for {agent} was not delivered.}}'**
+  String workRowWakeSkipped(String who, String agent);
 
-  /// Conversation row: a schedule was created. {agent} is the agent name
+  /// Line on a waiting wake card in the Progress screen: the wake will start a check of the conversation's work
   ///
   /// In en, this message translates to:
-  /// **'Schedule set for {agent}.'**
-  String workRowScheduleCreated(String agent);
+  /// **'For the checker'**
+  String get wakeForChecker;
 
-  /// Conversation row: a schedule ended; the reason follows. {agent} is the agent name
+  /// Conversation row in the work feed: a schedule, loop or watch was created. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'{agent}\'s schedule ended.'**
-  String workRowScheduleEnded(String agent);
+  /// **'{who, select, unnamed{Schedule set for this conversation\'s agent.} other{Schedule set for {agent}.}}'**
+  String workRowScheduleCreated(String who, String agent);
 
-  /// Conversation row heading over the note an agent left on its schedule. {agent} is the agent name
+  /// Conversation row in the work feed: a schedule ended; the reason follows. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
   ///
   /// In en, this message translates to:
-  /// **'Schedule note from {agent}:'**
-  String workRowNoteFromAgent(String agent);
+  /// **'{who, select, unnamed{The schedule for this conversation\'s agent ended.} other{The schedule for {agent} ended.}}'**
+  String workRowScheduleEnded(String who, String agent);
+
+  /// Conversation row in the work feed: a schedule fired and shows the note its agent wrote; the note follows as a quotation. who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, unnamed{This conversation\'s agent left this note for itself, in its own words:} other{{agent} left this note for itself, in its own words:}}'**
+  String workRowNoteFromAgent(String who, String agent);
 
   /// Conversation row heading over the note a person left on a schedule
   ///
@@ -6825,11 +6531,161 @@ abstract class AppLocalizations {
   /// **'You need write access to this space\'s repositories to steer a run that acts for someone else.'**
   String get steeringRefusalNeedsWrite;
 
-  /// Conversation row: a person paused a schedule. {name} is that person; {agent} is the agent the schedule wakes
+  /// Refusal (data.kind plan_already_decided): approving or rejecting a plan someone already decided
   ///
   /// In en, this message translates to:
-  /// **'{name} paused the schedule for {agent}.'**
-  String workRowSchedulePaused(String name, String agent);
+  /// **'This plan was already approved, rejected or replaced.'**
+  String get refusalPlanAlreadyDecided;
+
+  /// Refusal (data.kind conversation_not_child): stopping or closing a conversation that is not a child conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Only a child conversation can be stopped or closed this way.'**
+  String get refusalConversationNotChild;
+
+  /// Refusal (data.kind agent_child_closed): writing to a child conversation that was closed
+  ///
+  /// In en, this message translates to:
+  /// **'That child conversation is closed and takes no more messages.'**
+  String get refusalAgentChildClosed;
+
+  /// Refusal (data.kind conversation_child_target): a child conversation picked as a schedule, wake rule, goal, ticket or chat-bridge target
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation cannot be used here. Pick the conversation it belongs to.'**
+  String get refusalConversationChildTarget;
+
+  /// Refusal (data.kind conversation_child_mode): changing a child conversation's mode, or typing /plan in it
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation\'s mode cannot be changed.'**
+  String get refusalConversationChildMode;
+
+  /// Refusal (data.kind conversation_child_archive): archiving a child conversation on its own
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation is archived with the conversation it belongs to. Close it instead.'**
+  String get refusalConversationChildArchive;
+
+  /// Refusal (data.kind conversation_child_fork): forking a child conversation
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation cannot be forked. Fork its main conversation instead.'**
+  String get refusalConversationChildFork;
+
+  /// Refusal (data.kind agent_turn_ceiling): the conversations of one tree reached the per-turn message ceiling
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation and its child conversations have sent as many messages as one turn allows. Try again after the main conversation\'s next turn starts.'**
+  String get refusalAgentTurnCeiling;
+
+  /// Refusal (data.kind agent_bus_busy): the tree's message bus stayed busy too long; trying again works
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation and its child conversations are busy. Try again in a moment.'**
+  String get refusalAgentBusBusy;
+
+  /// Refusal (data.kind agent_roster_full): the conversation tree already has as many open child conversations as it may; closing one frees a place
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has as many child conversations as it can hold. Close one first.'**
+  String get refusalAgentRosterFull;
+
+  /// Refusal (data.kind agent_title_taken): a child conversation title already used in this conversation tree
+  ///
+  /// In en, this message translates to:
+  /// **'Another child conversation here already has that title.'**
+  String get refusalAgentTitleTaken;
+
+  /// Refusal (data.kind agent_title_invalid) and rename dialog validation: a child conversation title that is empty, too long, or one of the reserved addresses parent, all and you (kept in English: they are the words agents address each other by)
+  ///
+  /// In en, this message translates to:
+  /// **'A child conversation\'s title must be 1 to 80 characters and cannot be parent, all or you.'**
+  String get refusalAgentTitleInvalid;
+
+  /// Refusal (data.kind run_settings_unavailable): the chosen model or lane is not one the workspace can run
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace cannot run that model anymore. Choose another model and try again.'**
+  String get refusalRunSettingsUnavailable;
+
+  /// Refusal (data.kind run_settings_unavailable, data.source workspace_default): the conversation has no model of its own and the workspace default names a model or lane this server cannot run (for example Claude Code is not installed on it)
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace default model cannot run on this server. Choose a model for this conversation, or change the default in Settings → Workspace → Models on the desktop or web app.'**
+  String get refusalRunSettingsDefaultUnavailable;
+
+  /// Refusal (data.kind goal_checker_unavailable): a goal checker the workspace cannot run
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace cannot run that checker model. Choose another checker.'**
+  String get refusalGoalCheckerUnavailable;
+
+  /// Refusal (data.kind approval_authority_required): answering an approval someone else must answer
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person this agent works for, or a workspace admin, can answer this request.'**
+  String get refusalApprovalAuthorityRequired;
+
+  /// Refusal (data.kind person_answers_every_time): storing an allow rule for an action class a person answers every time
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of action always asks. A rule cannot allow it.'**
+  String get refusalPersonAnswersEveryTime;
+
+  /// A request the server refused because its database stayed locked by other work; retrying shortly works
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s database is busy right now. Try again in a moment.'**
+  String get refusalStorageBusy;
+
+  /// A request the server refused because its disk is full
+  ///
+  /// In en, this message translates to:
+  /// **'The server is out of disk space, so nothing can be saved. The server owner has to free some up.'**
+  String get refusalStorageFull;
+
+  /// A request that hit damage in the workspace's database file on the server
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace\'s data is damaged. The server owner has to restore it from a backup.'**
+  String get refusalStorageDamaged;
+
+  /// A change refused because the workspace's database failed an integrity check; it serves reads until the server owner restores it
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace is read-only until the server owner restores it from a backup, so changes can\'t be saved.'**
+  String get refusalStorageReadOnly;
+
+  /// A request for data the server cannot open because a newer server version wrote it
+  ///
+  /// In en, this message translates to:
+  /// **'This data was written by a newer version of the server. Update the server, then try again.'**
+  String get refusalStorageNewerSchema;
+
+  /// A request the server refused because a database file on its disk is not one it wrote
+  ///
+  /// In en, this message translates to:
+  /// **'The server found a database file it didn\'t write. The server owner has to check the server\'s data folder.'**
+  String get refusalStorageForeignFile;
+
+  /// A request that named a workspace which was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace was deleted.'**
+  String get refusalWorkspaceDeleted;
+
+  /// The same request was sent again while the first one is still running on the server
+  ///
+  /// In en, this message translates to:
+  /// **'This request is still being processed. Wait for it to finish, then check the result.'**
+  String get refusalIdempotencyInProgress;
+
+  /// Conversation row in the work feed: someone other than its person paused a schedule. name is who paused it; who is unnamed (the conversation's title is not loaded yet) or named; agent is the conversation's title, used only when who is named
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, unnamed{{name} paused the schedule for this conversation\'s agent.} other{{name} paused the schedule for {agent}.}}'**
+  String workRowSchedulePaused(String name, String who, String agent);
 
   /// Verification row label when the reviewer judged a goal with no criteria as one item: the objective itself
   ///
@@ -6842,6 +6698,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waits for your answer'**
   String get notifDigestRequest;
+
+  /// Tickets: the list of people a ticket can be assigned to failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the workspace\'s people'**
+  String get mobileTicketAssigneesLoadFailed;
+
+  /// Ticket assignee chooser: the workspace has no members to pick
+  ///
+  /// In en, this message translates to:
+  /// **'No one in this workspace to assign'**
+  String get mobileTicketNoAssignees;
+
+  /// Ticket assignee chooser: clears the ticket's assignee
+  ///
+  /// In en, this message translates to:
+  /// **'Unassign'**
+  String get mobileTicketUnassign;
+
+  /// Ticket detail: opens a conversation in the ticket's space that works on the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Start with AI'**
+  String get ticketStartWithAi;
+
+  /// Ticket detail: opens the conversation already working on the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'Open AI conversation'**
+  String get ticketOpenAiConversation;
+
+  /// Start with AI refused: the workspace has no default model
+  ///
+  /// In en, this message translates to:
+  /// **'No model to start with. Set a workspace default model on the desktop app first.'**
+  String get ticketStartNoModel;
+
+  /// Start with AI refused: the ticket is closed
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is closed.'**
+  String get ticketStartClosed;
+
+  /// Start with AI refused: the ticket belongs to no space
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket has no space to work in.'**
+  String get ticketStartNoSpace;
+
+  /// Start with AI refused: a conversation already works on the ticket
+  ///
+  /// In en, this message translates to:
+  /// **'A conversation is already working on this ticket.'**
+  String get ticketStartAlreadyStarted;
+
+  /// Title of the sheet that picks the model and effort a conversation runs on
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get runSettingsTitle;
+
+  /// Model sheet: the list of models failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load models'**
+  String get runSettingsModelsFailed;
+
+  /// Model sheet: no provider offers a model
+  ///
+  /// In en, this message translates to:
+  /// **'No models are available. Connect a provider on the desktop app.'**
+  String get runSettingsNoModels;
+
+  /// Model sheet: heading above the picked model's effort levels
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get runSettingsEffort;
+
+  /// Model sheet: effort choice that leaves the model's own default
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get runSettingsEffortDefault;
+
+  /// Model sheet: row that clears the conversation's own model so the workspace default applies
+  ///
+  /// In en, this message translates to:
+  /// **'Use workspace default'**
+  String get runSettingsWorkspaceDefault;
+
+  /// Model sheet: detail under the workspace default row when the workspace has none
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace default is set'**
+  String get runSettingsNoWorkspaceDefault;
+
+  /// Composer model chip when nothing is set: no conversation model, no earlier pick, no workspace default
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a model'**
+  String get runSettingsPickModel;
+
+  /// Composer model chip for the server owner while no model can run in the workspace (the server lists none)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to a provider'**
+  String get runSettingsProviderSignIn;
+
+  /// Composer model chip for someone other than the server owner while no model can run in the workspace (the server lists none)
+  ///
+  /// In en, this message translates to:
+  /// **'No model available'**
+  String get runSettingsProviderMissing;
+
+  /// Notice above the composer, shown to the server owner while the server lists no model for this workspace. The phone has no providers page, so it names the desktop and web settings page
+  ///
+  /// In en, this message translates to:
+  /// **'No model can run in this workspace yet. Sign in to a model provider in Settings → Server → Model providers on the desktop or web app to chat with an agent.'**
+  String get composerProviderNoticeOwner;
+
+  /// Notice above the composer, shown to anyone other than the server owner while the server lists no model for this workspace; only the server owner may connect a provider
+  ///
+  /// In en, this message translates to:
+  /// **'No model can run in this workspace yet. Ask the server owner to sign in to a model provider so you can chat with an agent.'**
+  String get composerProviderNoticeMember;
+
+  /// Notice above the composer while the server's model list could not be read (or every provider's list failed), so it is unknown whether a model can run; sending is not blocked. Shown with a button that reads the list again
+  ///
+  /// In en, this message translates to:
+  /// **'The list of models this workspace can run could not be read. You can still send a message.'**
+  String get composerModelsUnknownNotice;
+
+  /// Model sheet: shown under "Couldn't load models" when the list is empty only because the server could not read the providers' model lists (not because none is connected); a Retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'The model providers could not be read just now, so no model can be listed. Try again.'**
+  String get runSettingsModelsUnreadable;
+
+  /// Model sheet: a quiet line under the list while the model lists of some providers or CLI lanes could not be read just now (for example Claude Code's model check failed), so the list shows only what could be read; a Retry button follows that reads them again
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the models of {lanes}.'**
+  String runSettingsLanesUnread(String lanes);
+
+  /// Screen reader label of the composer model chip. {model} is the model and effort, e.g. 'Claude Sonnet 4.5 · High'
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}. Change model'**
+  String runSettingsChipSemantics(String model);
+
+  /// Composer model chip: marks that the shown model is the workspace default
+  ///
+  /// In en, this message translates to:
+  /// **'default'**
+  String get runSettingsDefaultMarker;
+
+  /// Label of an agent's message that records no model name
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get agentAssistant;
+
+  /// Agent message row: the message asks a question and waits for an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get agentMessageKindQuestion;
+
+  /// Agent message row: the message answers a question
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get agentMessageKindAnswer;
+
+  /// Agent message row: the message is a progress note
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get agentMessageKindProgress;
+
+  /// Label (a noun) on an agent message row: the final answer a child conversation's agent sent its parent
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get agentMessageKindReport;
+
+  /// Screen-reader label of a message between two conversations' agents in the work feed. from and to are the conversations' titles
+  ///
+  /// In en, this message translates to:
+  /// **'Message from {from} to {to}'**
+  String agentMessageRowSemantics(String from, String to);
+
+  /// Agent message row: expands a long report
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get agentMessageShowMore;
+
+  /// Agent message row: folds a long report
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get agentMessageShowLess;
+
+  /// Status (an adjective) of a child conversation in the Progress screen: it waits for a message
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get progressSubAgentIdle;
+
+  /// Status (an adjective) of a child conversation in the Progress screen: it was closed for good
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get progressSubAgentStopped;
+
+  /// Fact (an adjective) about a child conversation in the Progress screen: it cannot change files
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get progressSubAgentReadOnly;
+
+  /// Button (a verb) on a child conversation in the Progress screen: stops its live run
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get progressStopSubAgent;
+
+  /// Section heading (a noun) in the Progress screen: the conversation's child conversations
+  ///
+  /// In en, this message translates to:
+  /// **'Child conversations'**
+  String get progressChildConversations;
+
+  /// Empty state of the child conversations section in the Progress screen
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation\'s agent has not started any child conversations'**
+  String get progressNoChildConversations;
+
+  /// Status (an adjective) of a child conversation in the Progress screen: its run waits to start
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get progressChildQueued;
+
+  /// Screen-reader label of a child conversation row in the Progress screen; opens it. title is the child conversation's title
+  ///
+  /// In en, this message translates to:
+  /// **'Open {title}'**
+  String progressOpenChild(String title);
+
+  /// Title of the confirmation before stopping a child conversation's live run. title is the child conversation's title
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {title}?'**
+  String progressStopChildTitle(String title);
+
+  /// Body of the confirmation before stopping a child conversation's live run
+  ///
+  /// In en, this message translates to:
+  /// **'Its live run stops. The child conversation stays open, and it runs again when you write in it.'**
+  String get progressStopChildBody;
+
+  /// Button (a verb) on a child conversation's row in Progress: closes the child for good (its run stops, its pending wakes are cancelled, its parent can no longer write to it)
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get progressCloseChild;
+
+  /// Title of the confirmation before closing a child conversation. title is the child conversation's title
+  ///
+  /// In en, this message translates to:
+  /// **'Close {title}?'**
+  String progressCloseChildTitle(String title);
+
+  /// Body of the confirmation before closing a child conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Its run stops and its pending wakes are cancelled. Its parent can no longer write to it; writing in it yourself opens it again.'**
+  String get progressCloseChildBody;
+
+  /// Names (a noun) a run that checked the conversation agent's work, in the Progress run list
+  ///
+  /// In en, this message translates to:
+  /// **'Checker'**
+  String get progressRunChecker;
+
+  /// Names (a noun) a run a harness started inside another run (not a child conversation), in the Progress run list
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-agent'**
+  String get progressRunSubagent;
+
+  /// Goal checker choice: no checker of the goal's own, so the space's checker reviews, else the conversation's model
+  ///
+  /// In en, this message translates to:
+  /// **'Default checker'**
+  String get goalCheckerDefault;
+
+  /// Detail under the default goal checker choice
+  ///
+  /// In en, this message translates to:
+  /// **'The space\'s checker, or the conversation\'s model'**
+  String get goalCheckerDefaultDetail;
+
+  /// Goal detail: the model that reviews the goal's claim. {model} is the model and effort
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by {model}'**
+  String goalCheckerModel(String model);
+
+  /// New goal or schedule: label above the model choice
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get workModel;
+
+  /// New goal or schedule: keeps the model the conversation is set to
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation\'s model'**
+  String get workModelConversation;
+
+  /// Detail under the choice that keeps the conversation's model
+  ///
+  /// In en, this message translates to:
+  /// **'What the conversation runs on, or the workspace default'**
+  String get workModelConversationDetail;
+
+  /// Refusal (data.kind conversation_archived) of a message, retry or agent start in an archived conversation or in a conversation whose tree or space was archived; the draft is kept
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is archived. Unarchive it to start its agent again.'**
+  String get refusalConversationArchived;
+
+  /// Refusal (data.kind space_archived): a new conversation, thread, fork or reopened conversation, or any message or run, in a space that is archived; restoring the space lifts it
+  ///
+  /// In en, this message translates to:
+  /// **'This space is archived. Restore it to start its agents again.'**
+  String get refusalSpaceArchived;
+
+  /// Status badge of a child conversation whose next run, or a message to it, is held because a person stopped it; nothing runs until a person resumes it
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get childStateHeld;
+
+  /// Status badge of a child conversation whose next run, or a message to it, waits for something that clears by itself or expires (a budget, a person's take-over of the worktree, a rate cap); the reason shows under it
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get childStateWaiting;
+
+  /// A goal or schedule was refused because no model is set. 'Settings → Workspace → Models' names the desktop and web settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a model first: this conversation has none and the workspace has no default. The default is set in Settings → Workspace → Models on the desktop or web app.'**
+  String get workRunSettingsMissing;
 }
 
 class _AppLocalizationsDelegate

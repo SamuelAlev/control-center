@@ -206,7 +206,7 @@ void main() {
         {'fileId': upload.id, 'path': ref, 'name': 'a'},
       ],
     };
-    final spaceId = (await messaging.createSpace('ws', 'General', const [])).id;
+    final spaceId = (await messaging.createSpace('ws', 'General')).id;
     final first = await messaging.sendMessage(
       workspaceId: 'ws',
       spaceId: spaceId,

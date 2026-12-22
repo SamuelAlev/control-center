@@ -5,7 +5,7 @@ import 'package:cc_persistence/mappers/work_product_mapper.dart'
     show WorkProductMapper;
 import 'package:test/test.dart';
 
-import 'helpers/seed_agents.dart';
+import 'helpers/seed_parents.dart';
 import 'helpers/test_database.dart';
 
 /// Covers [DaoWorkProductRepository] + [WorkProductMapper] end-to-end: the work
@@ -22,7 +22,7 @@ void main() {
     await seedTestWorkspace(global, dbs, 'w-2');
     repo = DaoWorkProductRepository(dbs);
     for (final ws in ['w-1', 'w-2']) {
-      await seedParents(dbs.of(ws), agents: ['a-1'], tickets: ['tk-1']);
+      await seedParents(dbs.of(ws), tickets: ['tk-1']);
     }
   });
 
@@ -36,14 +36,12 @@ void main() {
     String ws = 'w-1',
     WorkProductType type = WorkProductType.document,
     String? ticketId,
-    String? agentId,
   }) => WorkProduct(
     id: id,
     workspaceId: ws,
     title: 'Title $id',
     artifactType: type,
     ticketId: ticketId,
-    agentId: agentId,
     createdAt: DateTime.utc(2025, 1, 1),
     updatedAt: DateTime.utc(2025, 1, 1),
   );
@@ -51,12 +49,12 @@ void main() {
   group('DaoWorkProductRepository products', () {
     test('upsert + getById round-trips through the mapper', () async {
       await repo.upsert(
-        product(id: 'wp-1', type: WorkProductType.plan, agentId: 'a-1'),
+        product(id: 'wp-1', type: WorkProductType.plan, ticketId: 'tk-1'),
       );
       final fetched = await repo.getById('w-1', 'wp-1');
       expect(fetched?.title, 'Title wp-1');
       expect(fetched?.artifactType, WorkProductType.plan);
-      expect(fetched?.agentId, 'a-1');
+      expect(fetched?.ticketId, 'tk-1');
     });
 
     test('forTicket is workspace-scoped', () async {

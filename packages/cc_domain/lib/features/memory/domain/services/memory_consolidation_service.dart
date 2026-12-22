@@ -10,24 +10,24 @@ class MemoryConsolidationService {
   const MemoryConsolidationService({
     required WorkingMemoryItemRepository workingMemory,
     required this._recordFact,
-    this.maxItemsPerAgent = 50,
+    this.maxItemsPerConversation = 50,
   }) : _working = workingMemory;
 
   final WorkingMemoryItemRepository _working;
   final RecordMemoryFactUseCase _recordFact;
 
-  /// Count-based eviction cap per agent (after TTL eviction).
-  final int maxItemsPerAgent;
+  /// Count-based eviction cap per conversation (after TTL eviction).
+  final int maxItemsPerConversation;
 
   /// The memory domain consolidated working items land in.
   static const String consolidatedDomain = 'working-memory';
 
-  /// Runs a consolidation pass. When [agentId] is given, only that agent's hot
-  /// tier is consolidated; otherwise the whole workspace is. Returns the audit
-  /// report (also persisted).
+  /// Runs a consolidation pass. When [conversationId] is given, only that
+  /// conversation's hot tier is consolidated; otherwise the whole workspace
+  /// is. Returns the audit report (also persisted).
   Future<ConsolidationPassReport> sleep({
     required String workspaceId,
-    String? agentId,
+    String? conversationId,
     DateTime? now,
   }) async {
     final startedAt = now ?? DateTime.now();
@@ -36,25 +36,27 @@ class MemoryConsolidationService {
     final ttlEvicted = await _working.deleteExpired(workspaceId, startedAt);
 
     // 2. Load surviving items.
-    final items = agentId != null
-        ? await _working.getForAgent(workspaceId, agentId)
+    final items = conversationId != null
+        ? await _working.getForConversation(workspaceId, conversationId)
         : await _working.getForWorkspace(workspaceId);
 
-    // 3. Count-based eviction (oldest-first beyond the per-agent cap).
+    // 3. Count-based eviction (oldest-first beyond the per-conversation cap).
     var countEvicted = 0;
-    final byAgent = <String, List<WorkingMemoryItem>>{};
+    final byConversation = <String, List<WorkingMemoryItem>>{};
     for (final item in items) {
-      byAgent.putIfAbsent(item.agentId, () => <WorkingMemoryItem>[]).add(item);
+      byConversation
+          .putIfAbsent(item.conversationId, () => <WorkingMemoryItem>[])
+          .add(item);
     }
     final keep = <WorkingMemoryItem>[];
     final overflowIds = <String>[];
-    for (final agentItems in byAgent.values) {
-      // items arrive newest-first; keep the newest [maxItemsPerAgent].
-      for (var i = 0; i < agentItems.length; i++) {
-        if (i < maxItemsPerAgent) {
-          keep.add(agentItems[i]);
+    for (final conversationItems in byConversation.values) {
+      // items arrive newest-first; keep the newest [maxItemsPerConversation].
+      for (var i = 0; i < conversationItems.length; i++) {
+        if (i < maxItemsPerConversation) {
+          keep.add(conversationItems[i]);
         } else {
-          overflowIds.add(agentItems[i].id);
+          overflowIds.add(conversationItems[i].id);
         }
       }
     }
@@ -75,10 +77,9 @@ class MemoryConsolidationService {
       final result = await _recordFact.record(
         workspaceId: workspaceId,
         domain: consolidatedDomain,
-        topic: item.sessionId ?? 'agent ${_short(item.agentId)}',
+        topic: item.sessionId ?? 'conversation ${_short(item.conversationId)}',
         content: item.content,
         confidence: item.importance.clamp(0.0, 1.0),
-        authoredByAgentId: item.agentId,
         memoryType: item.memoryType,
         veracity: item.veracity,
       );
@@ -101,7 +102,7 @@ class MemoryConsolidationService {
 
     final report = ConsolidationPassReport(
       workspaceId: workspaceId,
-      agentId: agentId,
+      conversationId: conversationId,
       itemsConsidered: items.length,
       factsCreated: created,
       factsUpdated: updated,

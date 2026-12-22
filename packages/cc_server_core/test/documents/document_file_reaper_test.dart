@@ -223,11 +223,7 @@ void main() {
       rebacRepository: tuples,
       rebac: RebacEngine(
         repository: tuples,
-        membership: ServerRebacMembershipLookup(
-          members: members,
-          agents: DaoAgentRepository(dbs),
-          teams: TeamRepositoryImpl(dbs),
-        ),
+        membership: ServerRebacMembershipLookup(members: members),
       ),
       events: bus,
     );

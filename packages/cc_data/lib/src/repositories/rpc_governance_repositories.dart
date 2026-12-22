@@ -6,7 +6,6 @@ import 'package:cc_domain/features/governance/domain/entities/approval_comment.d
 import 'package:cc_domain/features/governance/domain/entities/org_goal.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/agent_presence.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
@@ -14,11 +13,11 @@ import 'package:cc_domain/features/governance/domain/value_objects/org_goal_stat
 import 'package:cc_rpc/cc_rpc.dart';
 
 // Governance (PRD 09) read surface over RPC — the thin-client data path for the
-// goal hierarchy, board approvals + their comment threads and computed agent
-// presence. These adapters parse the server's wire maps (the `*ToWire` shapes
-// in `remote_rpc_catalog.dart`) straight into the domain types. The host owns
-// persistence + the decision/heartbeat state machines, so every WRITE method
-// throws — writes flow through the governance MCP tools server-side, never here.
+// goal hierarchy and board approvals + their comment threads. These adapters
+// parse the server's wire maps (the `*ToWire` shapes in `remote_rpc_catalog.dart`)
+// straight into the domain types. The host owns persistence + the decision state
+// machine, so every WRITE method throws — writes flow through the governance MCP
+// tools server-side, never here.
 
 OrgGoal _goalFromWire(Map<String, dynamic> w) => OrgGoal(
   id: w['id'] as String,
@@ -28,8 +27,6 @@ OrgGoal _goalFromWire(Map<String, dynamic> w) => OrgGoal(
   parentGoalId: w['parent_goal_id'] as String?,
   description: w['description'] as String?,
   status: OrgGoalStatus.fromStorage(w['status'] as String?),
-  ownerAgentId: w['owner_agent_id'] as String?,
-  teamId: w['team_id'] as String?,
   targetTicketId: w['target_ticket_id'] as String?,
   progress: (w['progress'] as num?)?.toInt() ?? 0,
   createdAt: wireDateOrEpoch(w['created_at']),
@@ -68,16 +65,6 @@ ApprovalComment _commentFromWire(Map<String, dynamic> w) => ApprovalComment(
   authorId: w['author_id'] as String?,
   body: w['body'] as String? ?? '',
   createdAt: wireDateOrEpoch(w['created_at']),
-);
-
-AgentPresence _presenceFromWire(Map<String, dynamic> w) => AgentPresence(
-  availability:
-      _agentAvailabilityByName[w['availability'] as String?] ??
-      AgentAvailability.offline,
-  workload: _workloadByName[w['workload'] as String?] ?? Workload.idle,
-  runningCount: (w['running_count'] as num?)?.toInt() ?? 0,
-  queuedCount: (w['queued_count'] as num?)?.toInt() ?? 0,
-  capacity: (w['capacity'] as num?)?.toInt() ?? 0,
 );
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
@@ -224,42 +211,3 @@ class RpcApprovalRepository implements ApprovalRepository {
   Future<void> addComment(ApprovalComment comment) =>
       throw UnsupportedError('Approvals are managed on the server host.');
 }
-
-/// Reads computed agent presence (availability × workload) over RPC, keyed by
-/// agent id. Not a domain repository — the host composes presence from several
-/// repositories, so the client only reads the result.
-class RpcAgentPresenceReader {
-  /// Creates an [RpcAgentPresenceReader] over the given client.
-  RpcAgentPresenceReader(this._client);
-
-  final RemoteRpcClient _client;
-
-  /// Presence for every agent in [workspaceId], keyed by agent id.
-  Future<Map<String, AgentPresence>> presenceForWorkspace(
-    String workspaceId,
-  ) async {
-    final data = await _client.call('agent_presence.forWorkspace', {
-      'workspace_id': workspaceId,
-    });
-    final raw = data['presence'];
-    if (raw is! Map) {
-      return const {};
-    }
-    return {
-      for (final entry in raw.entries)
-        entry.key as String: _presenceFromWire(
-          (entry.value as Map).cast<String, dynamic>(),
-        ),
-    };
-  }
-}
-
-// Enum name→value lookups, built ONCE.
-//
-// `EnumType.values.asNameMap()` ALLOCATES A NEW MAP on every call, and
-// these run per field per row per emission — the delta path re-maps a whole
-// table on every frame, so a single ticket change built four fresh maps per
-// ticket in the workspace.
-final Map<String, AgentAvailability> _agentAvailabilityByName =
-    AgentAvailability.values.asNameMap();
-final Map<String, Workload> _workloadByName = Workload.values.asNameMap();

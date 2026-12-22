@@ -285,16 +285,15 @@ void main() {
       });
     });
 
-    test('the card names the run, agent and conversation that asked', () async {
+    test('the card names the run and conversation that asked', () async {
       final port = _FakePort(true);
       await serviceWith(port).approvedRoots(
         workspaceId: 'ws1',
         candidateRoots: const [worktree],
-        asker: (runId: 'run-1', agentId: 'agent-1', conversationId: 'conv-1'),
+        asker: (runId: 'run-1', conversationId: 'conv-1'),
       );
       final card = port.asked.single;
       expect(card.runId, 'run-1');
-      expect(card.agentId, 'agent-1');
       expect(card.conversationId, 'conv-1');
     });
 
@@ -656,7 +655,7 @@ void main() {
           workspaceId: 'ws1',
           deniedPath: tool,
           candidateRoots: const [worktree],
-          asker: (runId: 'run-1', agentId: null, conversationId: null),
+          asker: (runId: 'run-1', conversationId: null),
         ),
         isNull,
       );

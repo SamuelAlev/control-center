@@ -7,7 +7,6 @@ import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/git_repo_inspector_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
@@ -35,6 +34,7 @@ import 'package:cc_infra/src/dispatch/dispatch_session.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 /// Pins the agent-lane forge-identity contract of [DispatchSession]:
@@ -101,11 +101,6 @@ class _FakeInspector implements GitRepoInspectorPort {
     }
     return resolved;
   }
-}
-
-class _UnusedAgentRepo implements AgentRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _UnusedRunLogRepo implements AgentRunLogRepository {
@@ -241,7 +236,6 @@ class _OneKey implements CommitSigningPort {
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: _NoopSandbox(),
-    agentRepo: _UnusedAgentRepo(),
     runLogRepo: _UnusedRunLogRepo(),
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async {
@@ -261,8 +255,12 @@ class _OneKey implements CommitSigningPort {
     agentRunGateway: gateway,
   );
   final session = DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: 'openai/test-model',
+    ),
     freshHistory: false,
-    readOnly: false,
     deps: deps,
     onResolveHandle:
         ({
@@ -279,12 +277,7 @@ class _OneKey implements CommitSigningPort {
     cliName: 'cc-harness',
     prompt: 'do the thing',
     agentDirHostPath: agentDir.path,
-    agentConfigDir: inSpace ? '${tempDir.path}/config' : null,
-    modelId: 'openai/test-model',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     spaceId: inSpace ? 'space-1' : null,
     runLogId: 'run-1',
     requestedByUserId: requestedByUserId,

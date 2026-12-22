@@ -1,48 +1,48 @@
 ---
-title: Zgłoszenia, potoki i orkiestracja
-description: Jak praca przepływa od pojedynczych zgłoszeń, przez delegowanie z zabezpieczeniami, po powtarzalne potoki DAG i zatwierdzone orkiestracje całych zespołów.
+title: Zgłoszenia, potoki i rozmowy podrzędne
+description: Jak praca przepływa od pojedynczych zgłoszeń rozpoczętych z AI, przez rozmowy podrzędne dzielące zadanie, po powtarzalne potoki DAG.
 slug: pl-PL/podrecznik/koncepcje/zgloszenia
-sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
+sourceHash: 56198b95fdbfe043c0a576244b6de1914fb1f812
 ---
 
 Control Center oferuje trzy sposoby organizowania pracy, zależnie od tego, jak jasne są kroki:
 
 | Jeśli chcesz…                                     | Użyj                                                       |
 | --- | --- |
-| Prowadź jedno zadanie albo przekaż je jednemu agentowi | **Zgłoszenia** (i wiadomości w przestrzeni) |
+| Śledzić jedno zadanie albo przekazać je agentowi | **Zgłoszenia** (i wiadomości w przestrzeni) |
 | Uruchamiaj znany proces zawsze w ten sam sposób | **Potoki** |
-| Sformułuj duży cel i pozwól zespołowi zaproponować plan | **Orkiestracja** |
+| Sformułować duży cel i pozwolić agentowi podzielić go i śledzić części | Tryb **Orkiestracja** i rozmowy podrzędne |
 
-## Zgłoszenia i delegowanie
+## Zgłoszenia i Rozpocznij z AI
 
-Samo **zgłoszenie** zapisuje pracę (tytuł, status, właściciela, priorytet, linki, hierarchię), a nie jej wykonanie. Przypisanie zgłoszenia agentowi rejestruje własność bez uruchamiania przebiegu. (Przypisanie zgłoszenia, którego odbiorcą jest **zespół**, budzi lidera, a wyzwalacz potoku **Przypisano zgłoszenie** może uruchomić się automatycznie.)
+**Zgłoszenie** zapisuje pracę (tytuł, status, właściciela, priorytet, linki, hierarchię), a nie jej wykonanie. Zgłoszenia są przypisywane osobom. **Rozpocznij z AI** otwiera rozmowę w przestrzeni zgłoszenia, na domyślnym modelu obszaru roboczego; jej agent pracuje nad zgłoszeniem. Zgłoszenie zachowuje link do tej rozmowy, więc ponowne rozpoczęcie otwiera ją zamiast tworzyć nową. Wyzwalacz potoku **Przypisano zgłoszenie** może też uruchomić pracę automatycznie.
 
-- **Lustro i nakładka:** w przypadku zsynchronizowanych systemów śledzenia, takich jak Linear, dostawca posiada *lustro* (tytuł, opis, priorytet, status, etykiety, URL); Control Center posiada *nakładkę* (przypisanie, delegowanie, powiązanie z przestrzenią, rodzic, projekt, powiązane pull requesty). Usunięcie działa tylko lokalnie, więc zsynchronizowane zgłoszenia mogą pojawić się ponownie przy następnej synchronizacji.
+- **Lustro i nakładka:** w przypadku zsynchronizowanych systemów śledzenia, takich jak Linear, dostawca posiada *lustro* (tytuł, opis, priorytet, status, etykiety, URL); Control Center posiada *nakładkę* (osoba przypisana, powiązania z przestrzenią i rozmową, rodzic, projekt, powiązane pull requesty). Usunięcie działa tylko lokalnie, więc zsynchronizowane zgłoszenia mogą pojawić się ponownie przy następnej synchronizacji.
 - **Ograniczenia cyklu życia:** agenci muszą przestrzegać `backlog → open → inProgress → inReview → done` (oraz `blocked`, `failed`, `cancelled`). Ludzie mogą wybrać dowolny status, łącznie z ponownym otwieraniem zakończonych zgłoszeń.
-- **Delegowanie z zabezpieczeniami:** `delegate_task`, `delegate_ticket` i `ask_agent` uruchamiają sprawdzenia po stronie serwera: maksymalna głębokość łańcucha **3**, brak cykli, autonomia delegowanego ≤ autonomia delegującego oraz wspólna koperta budżetowa. Gdy zgłoszenie podrzędne zostanie zakończone, agent delegujący zostaje wybudzony.
+- **Dzielenie pracy:** w rozmowie zgłoszenia agent przekazuje części [rozmowom podrzędnym](/pl-PL/podrecznik/poradniki/agenci-rownolegle/), które zgłaszają wyniki po zakończeniu. Limity serwera ograniczają głębokość, liczbę i tempo wiadomości.
 
 ## Potoki (powtarzalne przepływy pracy)
 
 Zapisany graf kroków to **potok**; jedno wykonanie z wspólnym stanem, kosztami i wznawialnością po restartach serwera to **uruchomienie**.
 
 - **Rodzaj kroku a treść:** *rodzaj* określa harmonogramowanie (po sukcesie wszystkich, po zakończeniu wszystkich lub na gałęzi routera); *treść* to właściwa praca (prompt agenta, skrypt bash, komentarz PR, bramka zatwierdzenia, cel).
+- **Agenci działają w potoku:** węzeł **Agent** przechowuje instrukcje, model i wysiłek oraz listę umiejętności. Kroki uruchamiające agentów łączą się z jednym lub kilkoma węzłami Agent, definiują własne albo oba rodzaje naraz; nic nie wskazuje poza potok.
 - **Pokoje i stan:** krok **Open conversation** tworzy wspólny katalog roboczy dla kolejnych kroków agenta (każdy krok ma własną nazwaną rozmowę). Kroki przekazują dane przez wspólną mapę stanu za pomocą symboli zastępczych `{{key}}` i reduktorów, zamiast wywoływać się nawzajem.
 - **Wyzwalacze:** ręczne, harmonogram, webhook lub 24 zdarzenia domenowe. Wyzwalacze nieręczne działają bez udziału człowieka (dlatego ich włączenie zwykle wymaga administratora obszaru roboczego). Osiem z 14 wbudowanych potoków jest domyślnie wyłączonych — **przełącznik potoku, a nie wyzwalacz, je włącza**.
 - **Wbudowane:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` i `skill_analysis` są zawsze włączone; `workspace_backup` jest domyślnie włączony; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` i `pr_digest` są domyślnie wyłączone.
-- **Zabezpieczenia awaryjne:** kroki wstrzymane na dłużej niż 24 h (poza zatwierdzeniami orkiestracji i celami) oraz kroki nieidempotentne przerwane przez restart kończą się niepowodzeniem zamiast ślepo się powtarzać. Ponowienia korzystają z liniowego lub wykładniczego opóźnienia, zanim zastosowane zostanie `continueOnFail`.
+- **Zabezpieczenia awaryjne:** kroki wstrzymane na dłużej niż 24 h (poza celami) oraz kroki nieidempotentne przerwane przez restart kończą się niepowodzeniem zamiast ślepo się powtarzać. Ponowienia korzystają z liniowego lub wykładniczego opóźnienia, zanim zastosowane zostanie `continueOnFail`.
 
-## Orkiestracja (zaplanuj raz, wykonuj deterministycznie)
+## Tryb Orkiestracja (dzielenie, śledzenie, zgłaszanie)
 
-Gdy dasz orkiestratorowi (zwykle `ceo`) duży cel, zwraca on ustrukturyzowaną propozycję: powtórzony **cel**, **role** (istniejące lub nowo zatrudnione), **DAG podzadań**, opcjonalne **badania/dyskusję**, **syntezę** i **budżet**, zakotwiczoną w zgłoszeniu nadrzędnym i wspólnej przestrzeni.
+Gdy dasz rozmowie w trybie **Orkiestracja** duży cel, jej agent niczego sam nie edytuje: dzieli pracę na [rozmowy podrzędne](/pl-PL/podrecznik/poradniki/agenci-rownolegle/), każda z tytułem i samodzielnym zadaniem, śledzi je, gdy zgłaszają wyniki, sprawdza, co wraca, i przekazuje Ci wynik. Rozmowy podrzędne edytują jak zwykle, w tym samym checkoucie. To, co może uruchomić, ogranicza ten sam zestaw limitów co każdą rozmowę podrzędną, Twoje zabezpieczenia (rozpoczęcie uruchomienia może wymagać zatwierdzenia) i budżet obszaru roboczego.
 
-- **Agenci planują, ludzie zatwierdzają:** nie istnieje narzędzie agenta do zatwierdzania planu. Po zatwierdzeniu w Plan Studio deterministyczna funkcja zamienia go w prawdziwy potok (zero wywołań LLM), zatrudnia nowe role, po czym **zespół** je przyjmuje, a **projekt** obejmuje zgłoszenie nadrzędne i uruchamia przebieg w Twoim imieniu.
-- **Limit budżetu:** przed każdym nowym krokiem serwer sprawdza wydatki względem budżetu. Po osiągnięciu limitu przebieg się wstrzymuje (trwające kroki kończą się), aż zlecający kliknie **Podnieś limit**.
+Proces, który uruchamiasz za każdym razem tak samo, zapisz zamiast tego jako potok. Uruchomienie potoku może mieć **limit kosztów**: po jego osiągnięciu uruchomienie się wstrzymuje (trwające kroki się kończą), aż zlecający albo administrator obszaru roboczego kliknie **Podnieś limit**.
 
 ## Powiązane poradniki
 
 - [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 - [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
-- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
+- [Praca z rozmowami podrzędnymi i równoległymi przestrzeniami](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
 
 ## Powiązane koncepcje
 

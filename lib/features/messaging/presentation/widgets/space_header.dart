@@ -7,12 +7,14 @@ import 'package:control_center/features/messaging/presentation/widgets/space_hea
 import 'package:control_center/features/messaging/presentation/widgets/space_search_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/wake_status_chip.dart';
 import 'package:control_center/features/messaging/providers/conversation_checkpoint_providers.dart';
+import 'package:control_center/features/messaging/providers/conversation_run_settings_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_takeover_provider.dart';
 import 'package:control_center/features/presence/presentation/widgets/whos_here_strip.dart';
 import 'package:control_center/features/presence/providers/presence_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/run_model_options_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,15 +41,11 @@ class SpaceHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final participantsAsync = ref.watch(spaceParticipantsProvider(space.id));
-    final participants = participantsAsync.value ?? const [];
     // The wire never carries the "reverted" flag, so a session-scoped notifier
     // tracks whether this space has a revert the user can still undo (redo).
     final hasUndoableRevert = ref.watch(
       spaceHasUndoableRevertProvider(space.id),
     );
-    final agents = participants.where((p) => !p.isUser).toList();
-    final meteredAgentId = ref.watch(spaceMeteredAgentIdProvider(space.id));
     final l10n = AppLocalizations.of(context);
 
     final conversation = this.conversation;
@@ -66,9 +64,21 @@ class SpaceHeader extends ConsumerWidget {
       fontWeight: FontWeight.w600,
       color: tokens.textPrimary,
     );
-    final subtitle = agents.isEmpty
-        ? l10n.noAgents
-        : l10n.agentCount(agents.length);
+    // What the conversation's next run starts on.
+    final workspaceId = space.workspaceId;
+    final runSettings = conversation == null || workspaceId == null
+        ? null
+        : ref.watch(
+            conversationRunSettingsProvider((
+              workspaceId: workspaceId,
+              spaceId: space.id,
+              conversationId: conversation.id,
+            )),
+          );
+    final subtitle = runSettings == null
+        ? ''
+        : runSettingsLine(runSettings.effective, runSettings.options) ??
+              l10n.runSettingsChoose;
 
     final isPresenting =
         ref.watch(myPresenceProvider).spotlightSpaceId == space.id;
@@ -146,9 +156,7 @@ class SpaceHeader extends ConsumerWidget {
           // the meter and the who's-here avatars are paid for. A narrow pane
           // (split editors, a docked terminal) folds the overflow into a
           // "More" menu instead of overflowing the fixed band.
-          final meterWidth = meteredAgentId == null || conversation == null
-              ? 0.0
-              : _meterWidth + (agents.length > 1 ? _meterAgentWidth : 0);
+          final meterWidth = conversation == null ? 0.0 : _meterWidth;
           final visitorsWidth = visitorCount * _visitorWidth;
           final wakeWidth = hasWakes ? _wakeChipWidth : 0.0;
           // Past the point where even a zero-width title leaves no room for
@@ -214,11 +222,7 @@ class SpaceHeader extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Context-window telemetry. A space can hold several agents but
-              // only ONE window fits in the header, so the meter follows
-              // whichever agent last worked here (see
-              // [spaceMeteredAgentIdProvider]) and names whose window it is
-              // reading as soon as there is more than one.
+              // Context-window telemetry of the conversation's agent.
               if (showWakeChip) ...[
                 WakeStatusChip(
                   spaceId: space.id,
@@ -228,11 +232,9 @@ class SpaceHeader extends ConsumerWidget {
               ],
               if (showMeter) ...[
                 ContextMeterChip(
-                  key: ValueKey((conversation!.id, meteredAgentId)),
+                  key: ValueKey(conversation!.id),
                   spaceId: space.id,
                   conversationId: conversation.id,
-                  agentId: meteredAgentId!,
-                  showAgent: agents.length > 1,
                 ),
                 const SizedBox(width: _meterGap),
               ],
@@ -276,7 +278,6 @@ class SpaceHeader extends ConsumerWidget {
   static const double _meterGap = 8;
   static const double _wakeChipWidth = 88 + _meterGap;
   // The attributing avatar (16) and its gap (6).
-  static const double _meterAgentWidth = 22;
   // PresenceAvatarChip (22 + 2×1.5 padding + 2×1.5 follow ring) + 4 lead.
   static const double _visitorWidth = 32;
 }

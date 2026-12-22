@@ -1,25 +1,31 @@
 ---
 title: Skill dan memori ruang kerja
-description: Pasang, pindai, dan evaluasi skill agen yang dapat digunakan ulang, serta tinjau atau koreksi fakta, kebijakan, dan usulan perbaikan yang diingat agen.
+description: Pasang, pindai, dan evaluasi skill ruang kerja, gunakan skill repositori, serta tinjau atau koreksi fakta, kebijakan, dan usulan perbaikan yang diingat agen.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-skill
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 **Skill** memberi agen instruksi yang dapat digunakan ulang untuk tugas khusus. **Memori** menyimpan apa yang dipelajari agen tentang ruang kerja Anda sebagai fakta yang dapat dicari, kebijakan aktif, dan catatan kerja.
 
 ## Pasang dan kelola skill
 
-Buka **Pengaturan → Ruang kerja → Skill** (**Terpasang** mencakup **Skill baru**; **Sumber** mencantumkan repositori GitHub). Skill bersifat terbatas ruang kerja, dan setiap pemasangan atau penyimpanan melewati pemindaian rantai pasokan terlebih dahulu (**Lulus**, **Peringatan**, atau **Dikarantina**; pemasangan yang dikarantina memerlukan centang override eksplisit; pemindaian yang lulus hanya pemeriksaan kelayakan, bukan jaminan).
+Sebuah skill bersifat **lingkup ruang kerja** (dipasang di sini, ditawarkan ke setiap run ruang kerja) atau dikirim dalam **repositori** yang ditautkan ke ruang kerja.
+
+Buka **Pengaturan → Ruang kerja → Skill** (**Terpasang** mencakup **Skill baru** dan mencantumkan skill repositori di samping skill ruang kerja; **Sumber** mencantumkan repositori GitHub). Setiap pemasangan atau penyimpanan melewati pemindaian rantai pasokan terlebih dahulu (**Lulus**, **Peringatan**, atau **Dikarantina** — pemasangan yang dikarantina memerlukan centang override eksplisit; pemindaian yang lulus hanya pemeriksaan kelayakan, bukan jaminan).
 
 1. Pada **Sumber**, klik **Tambah repositori** dan tempel URL GitHub (mis. `https://github.com/anthropics/skills`). Skill berupa folder yang berisi `SKILL.md`.
 2. Klik kartu skill untuk meninjau README-nya, **Putusan pemindaian**, dan jumlah file, lalu klik **Pasang** (menyematkan commit di `skills-lock.json`).
 3. Klik **Perbarui** saat **Pembaruan tersedia** muncul (pembaruan yang dikarantina ditolak; pin Anda saat ini tetap).
-4. **Panggil** dari composer mana pun dengan `/skill:<name>` (skill ruang kerja atau agen) atau `/skill:<repo>:<name>` (skill terbatas repositori).
+4. **Panggil** dari kolom pesan mana pun dengan `/skill:<name>` (skill ruang kerja) atau `/skill:<repo>:<name>` (skill repositori).
 5. **Copot** akan menghapus skill dan pin lock-nya. Menghapus repositori sumber tetap menyimpan skill yang sudah terpasang.
 
-:::note[Skill terbatas repositori]
-Repositori dapat menyertakan skill di `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Agen otomatis memuat skill repositori aktif setelah lulus pemindaian yang sama (skill repositori yang dikarantina ditahan tanpa override).
+:::note[Skill repositori]
+Repositori menyertakan skill di `.agents/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Sebuah run memuat skill dari repositori yang di-checkout di space-nya setelah pemindaian yang sama (skill repositori yang dikarantina ditahan tanpa override). Skill repositori berubah di repositorinya, bukan di sini. Anda hanya melihat skill sebuah repositori jika Anda dapat membaca repositori tersebut.
 :::
+
+### Persempit skill yang diterima run
+
+Secara default, run ditawarkan setiap skill ruang kerja. [Node Agen](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/#tentukan-agen-yang-dijalankan-langkah) pipeline dapat mencentang daftar skill ruang kerja dan repositori sebagai gantinya (**Tawarkan semua skill** menyimpan semuanya, termasuk yang ditambahkan kemudian), dan agen dapat memberi percakapan anak daftar saat memulainya. Keduanya memakai referensi yang sama: `<slug>` untuk skill ruang kerja, `repo:<repoId>:<slug>` untuk skill repositori.
 
 ## Evaluasi skill
 
@@ -44,10 +50,10 @@ Buka **Pengaturan → Ruang kerja → Memori** (agen menulis memori; Anda yang m
 
 - **Fakta:** cari dan saring berdasarkan jenis, cakupan (ruang kerja atau repositori), **Terbaru** / **Keyakinan**, atau **Digantikan**. Klik fakta untuk **Edit** atau **Hapus**.
 - **Kebijakan:** dikelompokkan per domain. Gunakan **Nonaktifkan** / **Aktifkan** (hanya kebijakan aktif yang masuk ke prompt), atau buka salah satu untuk mengedit aturan atau perannya, atau menghapusnya.
-- **Usulan perbaikan:** tinjau usulan yang dibuat setelah tujuan yang terverifikasi atau `/refine` (fakta, kebijakan, catatan agen, atau suntingan skill). Klik **Terima** atau **Tolak** (penerimaan dapat **Dikembalikan** jika tidak berubah sejak itu). Usulan skill dan kebijakan seluruh ruang kerja memerlukan admin ruang kerja; suntingan skill memerlukan **Jalankan evaluasi** terlebih dahulu.
+- **Usulan perbaikan:** tinjau usulan yang dibuat setelah tujuan yang terverifikasi atau `/refine` (fakta, kebijakan, atau suntingan skill). Klik **Terima** atau **Tolak** (penerimaan dapat **Dikembalikan** jika tidak berubah sejak itu). Usulan skill dan kebijakan seluruh ruang kerja memerlukan admin ruang kerja; suntingan skill memerlukan **Jalankan evaluasi** terlebih dahulu.
 - **Graf pengetahuan:** peta visual domain, topik, fakta, dan kebijakan; aktifkan atau nonaktifkan kebijakan langsung dari panel samping.
 
-Untuk menyunting scratchpad kerja pribadi agen, buka **Pengaturan → Ruang kerja → Agen → `<agent>` → Memori**.
+Apa yang harus diingat satu space diletakkan di [memori space](/id-ID/panduan-pengguna/panduan-praktis/space/#simpan-memori-space) sebagai gantinya.
 
 :::note[Pencarian semantik]
 Agen memanggil `search_memory` untuk memeringkat fakta berdasarkan makna. Pasang model embedding di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** *sebelum* agen menulis memori (fakta sebelumnya tidak di-embed secara otomatis).
@@ -55,7 +61,7 @@ Agen memanggil `search_memory` untuk memeringkat fakta berdasarkan makna. Pasang
 
 ## Panduan terkait
 
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
 - [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
 - [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
 

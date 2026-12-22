@@ -2,7 +2,7 @@
 title: cc_server CLI 与备份
 description: CLI 标志、环境变量、子命令、退出码、数据目录布局、备份快照格式、校验和传输路由。
 slug: zh-CN/手册/参考/cc-server-cli
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 优先级依次为 CLI 标志、环境变量、`.env`、默认值。**未知标志会被静默忽略**（无效的 `--code-mode-*` 值除外，它们会以退出码 `78` 退出）。
@@ -54,11 +54,11 @@ sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 默认路径：`~/Library/Application Support/control-center`（macOS）、`%APPDATA%\control-center`（Windows）、`$XDG_DATA_HOME/control-center`（Linux）。权限保持为 `0700`。
 
 - **核心：** `global.db`、`server_identity.json`、`secrets.json`（`0600`）、`pre_upgrade/`、`logs/`、`models/`、`models_dev/`、`claude-accounts/`、`code-server/`、`_agent_hooks/`、`wip_rescues/`、`media_cache/`、`font_cache/`、`filter_lists/`、`codemode/`、`meetings/<id>/`、`rigs/{images,smolvm,smolvm-packs,tls,run}/`。
-- **每个工作区（`<workspaceId>/`）：** `workspace.db`、`code_index.db` *（重建）*、`cache.db` *（重建）*、`blobs/`、`skills/`、`agents/`、`chat_credentials/`、`pre_upgrade/`、`spaces/`、`pr_clones/`。
+- **每个工作区（`<workspaceId>/`）：** `workspace.db`、`code_index.db` *（重建）*、`cache.db` *（重建）*、`blobs/`、`skills/`、`chat_credentials/`、`pre_upgrade/`、`spaces/`、`pr_clones/`。
 
 ## 备份、导出与导入
 
-所有备份都使用实时 SQLite `VACUUM INTO`，且**仅包含未加密的数据库**（绝不包含 `secrets.json`、`blobs/`、`skills/`、`agents/`、`chat_credentials/` 或 `meetings/`）。
+所有备份都使用实时 SQLite `VACUUM INTO`，且**仅限数据库，未加密**（绝不包含 `secrets.json`、`blobs/`、`skills/`、`chat_credentials/` 或 `meetings/`）。
 
 | 产物 | 路径 | 操作（仅限桌面端/Web；手机被阻止） |
 | --- | --- | --- |

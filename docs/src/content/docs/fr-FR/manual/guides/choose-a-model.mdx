@@ -1,0 +1,76 @@
+---
+title: Choisir un modèle et un effort
+description: Choisir le modèle et l’effort de raisonnement sur lesquels s’exécute une conversation, les changer en cours de conversation, et définir le défaut de l’espace de travail et le modèle des tâches courtes.
+slug: fr-FR/manuel/guides/choisir-modele
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Chaque conversation s’exécute sur un **modèle** et un niveau d’**effort**. Le modèle provient d’un fournisseur connecté et s’exécute sur une voie (**Control Center (intégré)** ou **Claude Code**) ; l’effort est l’un des niveaux que ce modèle accepte. Les instructions viennent de vos messages, de la mémoire de l’espace et des compétences de l’espace de travail.
+
+## Avant de commencer
+
+- Connectez un fournisseur de modèles sous **Paramètres → Serveur → Fournisseurs de modèles**, ou installez la CLI Claude Code sur la machine serveur. Voir [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/).
+- Seuls les modèles des fournisseurs autorisés par l’espace de travail apparaissent dans la liste.
+
+## Quand aucun modèle ne peut encore s’exécuter
+
+Vous pouvez ouvrir une conversation et écrire un message avant qu’un modèle puisse s’exécuter dans l’espace de travail, mais aucun agent ne pourra encore y répondre. Tant que le serveur ne liste aucun modèle pour l’espace de travail (aucun fournisseur connecté, CLI Claude Code non installée sur le serveur, ou aucun autorisé par l’espace de travail) :
+
+- Un avis au-dessus de la zone de saisie l’indique, et la puce du modèle affiche **Se connecter à un fournisseur**.
+- Le bouton d’envoi est désactivé. Votre brouillon est conservé.
+- Le propriétaire du serveur peut cliquer sur la puce du modèle ou sur **Ouvrir les fournisseurs** pour aller dans **Paramètres → Serveur → Fournisseurs de modèles** et s’y connecter.
+- Les autres voient **Aucun modèle disponible** et sont invités à demander au propriétaire du serveur de se connecter à un fournisseur, car seul le propriétaire du serveur peut connecter des fournisseurs.
+- L’avis disparaît de lui-même, sans redémarrage, dès qu’un modèle est listé : au retour depuis les Paramètres, quand vous revenez dans l’application, ou quand vous cliquez sur **Vérifier à nouveau**.
+
+Sur le téléphone, le même avis indique la page du bureau ou du web où se connecter, car le téléphone n’a pas de page des fournisseurs, et propose **Réessayer**.
+
+Si le serveur ne peut pas lire la liste de modèles d’un fournisseur pour le moment, l’avis indique à la place que la liste n’a pas pu être lue. Rien n’est alors bloqué : vous pouvez toujours envoyer, et **Vérifier à nouveau** (ou **Réessayer** dans **Modèle et effort**) relit la liste.
+
+Claude Code liste les modèles que signale son CLI sur le serveur. Si le serveur ne peut pas lire cette liste (le CLI ne répond pas), Claude Code propose ses familles de modèles (Opus, Sonnet, Haiku et Fable) sans niveaux d’effort ; un modèle Claude Code déjà défini sur une conversation ou par défaut reste utilisé, et l’exécution elle-même indique si Claude Code peut le lancer. **Modèle et effort** indique alors sous la liste qu’il n’a pas pu lire les modèles de Claude Code, avec **Réessayer** pour les lire à nouveau. La liste est aussi relue lorsque vous ouvrez **Modèle et effort** ou que vous revenez à l’application, afin d’afficher les vrais modèles dès que le CLI répond (après que vous vous y êtes connecté, par exemple).
+
+## Choisir le modèle d’une conversation
+
+1. Dans la barre d’outils de la zone de saisie, cliquez sur la puce du modèle à côté du sélecteur de mode.
+2. Dans **Modèle et effort**, recherchez ou faites défiler la liste. Les modèles sont regroupés par voie.
+3. Déplacez le curseur **Effort de raisonnement**. Il affiche les niveaux du modèle en surbrillance et est masqué pour un modèle sans niveaux.
+4. Appuyez sur `Enter` ou cliquez sur **Appliquer**.
+
+Choisissez **Utiliser le défaut de l’espace de travail** pour abandonner le choix propre à la conversation et suivre à la place le défaut de l’espace de travail. Elle n’est pas proposée lorsque le serveur ne peut pas exécuter ce défaut.
+
+Une nouvelle conversation démarre sur le dernier modèle que vous avez choisi dans cet espace de travail, ou sur le défaut de l’espace de travail si vous n’en avez pas choisi. Si aucun des deux n’existe, l’envoi ouvre d’abord **Modèle et effort** et conserve votre brouillon ; renvoyez le message après votre choix. Un modèle choisi précédemment que l’espace de travail ne peut plus exécuter (son fournisseur a été déconnecté, ou le fournisseur ne le liste plus) est oublié au lieu d’être envoyé. Si un message, un nouveau fil ou la transmission **Demander à l’IA** d’un conflit de demande de tirage est refusé parce que l’espace de travail ne peut plus exécuter son modèle, Control Center l’indique et ouvre **Modèle et effort**, pour que vous en choisissiez un autre et poursuiviez. Lorsque la conversation n’a pas de modèle propre et que le défaut de l’espace de travail est celui que ce serveur ne peut pas exécuter (par exemple, sa voie n’est pas installée sur le serveur), le message indique que le défaut ne peut pas être exécuté, et **Modèle et effort** s’ouvre sans **Utiliser le défaut de l’espace de travail**. Un envoi refusé à nouveau après votre choix indique la raison. **Réessayer** sur un tour échoué est refusé de la même façon lorsque ce serveur ne peut pas exécuter le modèle de la conversation (ou le défaut vers lequel elle se replie), et le dit ; choisissez un autre modèle avec la puce, puis réessayez.
+
+## Changer de modèle en cours de conversation
+
+Ouvrez la puce et choisissez un autre modèle à tout moment. Le changement s’applique à partir de l’exécution suivante ; une exécution déjà en cours de diffusion garde le modèle avec lequel elle a démarré.
+
+- **Même voie :** l’exécution suivante poursuit la session de la conversation.
+- **Autre voie** (passage à Claude Code ou retour vers la voie intégrée) : l’exécution suivante démarre une nouvelle session et reçoit à la place l’historique récent de la conversation (jusqu’à 50 000 caractères).
+
+Toute personne pouvant écrire dans l’espace peut changer le modèle d’une conversation. Les sous-conversations démarrent sur le modèle de leur parent, sauf si l’agent leur en choisit un autre ; voir [Travailler avec les sous-conversations](/fr-FR/manuel/guides/agents-en-parallele/).
+
+:::tip[Garder les caches de prompt au chaud]
+Chaque changement de modèle ou d’effort démarre un cache froid. Changez quand la tâche change, pas tour par tour.
+:::
+
+## Définir le défaut de l’espace de travail et le modèle des tâches courtes
+
+Ouvrez **Paramètres → Espace de travail → Modèles**. Seuls les administrateurs de l’espace de travail peuvent modifier ces réglages.
+
+- **Modèle par défaut :** ce sur quoi s’exécute une conversation, un nœud de pipeline ou une planification qui ne désigne aucun modèle. Un nouvel espace de travail démarre sur un modèle que le serveur peut exécuter au moment de sa création (un modèle Claude Code, par exemple, si sa CLI est installée à ce moment-là). Si rien ne peut encore s’exécuter, il n’en a pas tant que la première personne n’a pas choisi un modèle pour une conversation de premier niveau ; ce choix devient le défaut, et un court message l’indique et précise où le modifier. Un choix provenant d’une voie dont la liste n’a pas pu être lue (les familles de modèles de Claude Code, par exemple) s’exécute, mais ne devient jamais le défaut. Un choix ultérieur ne le remplace jamais, et un choix pour un fil ou une sous-conversation ne le définit jamais. Le journal d’activité enregistre ce choix comme le choix d’un membre devenu le modèle par défaut de l’espace de travail. Modifiez-le ici. Sans défaut, une exécution qui ne désigne aucun modèle est refusée (une activation de planification ignorée et un envoi refusé l’indiquent tous deux) tant que quelqu’un n’en a pas choisi un.
+- **Modèle pour les tâches courtes :** titres de conversation, réponses `/btw` et `/handoff`, et entretien `/goal`. **Automatique** choisit un modèle rapide parmi le fournisseur du modèle par défaut. Sans défaut ni modèle pour les tâches courtes, ces fonctions sont désactivées.
+- **Budget mensuel :** le montant maximal que les exécutions de l’espace de travail peuvent coûter en un mois ; voir [Définir un budget mensuel de l’espace de travail](/fr-FR/manuel/guides/gerer-couts/#définir-un-budget-mensuel-de-lespace-de-travail).
+
+## Vérifier le modèle utilisé par une exécution
+
+Ouvrez **Observabilité → Exécutions** (ou **Exécutions des agents** dans la palette de commandes). Chaque exécution indique le modèle sur lequel elle a tourné ; filtrez par **Modèle** pour comparer. Voir [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/#trouver-une-exécution).
+
+## Guides pratiques
+
+- [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/)
+- [Travailler avec les sous-conversations](/fr-FR/manuel/guides/agents-en-parallele/)
+- [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
+
+## Concepts connexes
+
+- [Comment fonctionnent les agents](/fr-FR/manuel/concepts/modele-agent/)
+- [Contexte d’outils et mode code](/fr-FR/manuel/concepts/mode-code/)

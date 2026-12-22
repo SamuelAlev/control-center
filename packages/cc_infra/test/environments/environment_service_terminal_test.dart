@@ -327,7 +327,9 @@ void main() {
       definition();
       createNeedsSudo();
 
-      await blockedStart(by: const AgentPrincipal('agent-1'));
+      await blockedStart(
+        by: const AgentPrincipal(conversationId: 'c-1'),
+      );
     });
 
     test('for a sign-in, which is another command to run', () async {

@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
@@ -18,12 +17,9 @@ import 'package:drift/drift.dart';
 /// from `conversation_goals` (the per-conversation working goal). Workspace
 /// isolation: [workspaceId] is the boundary and every read filters by it
 /// (`AgentGoalRunDao.listActive` is the single documented cross-workspace
-/// exception, for the reconciler). A goal goes with its space, its
-/// conversation and its agent: without any of them it can never dispatch.
-@TableIndex(
-  name: 'idx_agent_goal_runs_agent_status',
-  columns: {#agentId, #status},
-)
+/// exception, for the reconciler). A goal goes with its space and its
+/// conversation: without either it can never dispatch. It is pursued by the
+/// conversation's `main` agent.
 @TableIndex(name: 'idx_agent_goal_runs_status', columns: {#status, #createdAt})
 @TableIndex(name: 'idx_agent_goal_runs_created', columns: {#createdAt})
 @TableIndex(name: 'idx_agent_goal_runs_space', columns: {#spaceId})
@@ -32,16 +28,12 @@ import 'package:drift/drift.dart';
   columns: {#conversationId},
 )
 @TableIndex(name: 'idx_agent_goal_runs_active_run', columns: {#activeRunId})
-@TableIndex(
-  name: 'idx_agent_goal_runs_pipeline_run',
-  columns: {#pipelineRunId},
-)
-// One active goal per agent: each workspace has its own file, so this is one
-// per agent per workspace. The repository turns a violation into
+@TableIndex(name: 'idx_agent_goal_runs_pipeline_run', columns: {#pipelineRunId})
+// One active goal per conversation. The repository turns a violation into
 // `GoalAlreadyActiveException`.
 @TableIndex.sql(
-  'CREATE UNIQUE INDEX uq_agent_goal_runs_active_agent '
-  "ON agent_goal_runs (agent_id) WHERE status = 'active'",
+  'CREATE UNIQUE INDEX uq_agent_goal_runs_active_conversation '
+  "ON agent_goal_runs (conversation_id) WHERE status = 'active'",
 )
 class AgentGoalRunsTable extends Table {
   /// Unique goal identifier.
@@ -57,10 +49,6 @@ class AgentGoalRunsTable extends Table {
   /// Conversation (stream) the runs see and post into.
   TextColumn get conversationId =>
       text().references(ConversationsTable, #id, onDelete: KeyAction.cascade)();
-
-  /// Agent pursuing the goal.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
 
   /// The objective, verbatim (the `/goal` body).
   TextColumn get userText => text()();
@@ -175,10 +163,17 @@ class AgentGoalRunsTable extends Table {
       )
       .withDefault(const Constant('wait'))();
 
-  /// The agent that reviews completion claims; null for the space's checker
-  /// or the goal's own agent. A value, not a key: a removed checker falls
-  /// back to those.
-  TextColumn get checkerAgentId => text().nullable()();
+  /// The lane of the model that reviews completion claims; null (with
+  /// [checkerModelId]) for the space's checker, else the goal's own run
+  /// settings. Set together with [checkerModelId].
+  TextColumn get checkerAdapterId => text().nullable()();
+
+  /// The model that reviews completion claims, as [checkerAdapterId] names
+  /// it.
+  TextColumn get checkerModelId => text().nullable()();
+
+  /// The reviewing model's effort; null for its default.
+  TextColumn get checkerEffort => text().nullable()();
 
   /// The last verification (`GoalVerification`) as a JSON object.
   TextColumn get verification =>
@@ -212,4 +207,11 @@ class AgentGoalRunsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  // A checker names a lane and a model or nothing; the effort needs both.
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((checker_adapter_id IS NULL) = (checker_model_id IS NULL))',
+    'CHECK (checker_effort IS NULL OR checker_model_id IS NOT NULL)',
+  ];
 }

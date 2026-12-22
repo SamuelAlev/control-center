@@ -9,7 +9,6 @@ void main() {
       final c = PipelineNodeConfig.fromJson({
         'prompt': 'do {{x}}',
         'script': 'run.sh',
-        'agentId': 'a-1',
         'inputKeys': ['x'],
         'repoIds': ['r-1', '{{repo_id}}'],
         'outputKey': 'out',
@@ -19,12 +18,9 @@ void main() {
         'retryPolicy': {'maxAttempts': 3, 'backoff': 'linear'},
         'continueOnFail': true,
         'timeoutMs': 5000,
-        'teamId': 't-1',
-        'dispatchMode': 'parallel',
         'extras': {'k': 'v'},
       });
       expect(c.prompt, 'do {{x}}');
-      expect(c.agentId, 'a-1');
       expect(c.inputKeys, ['x']);
       expect(c.repoIds, ['r-1', '{{repo_id}}']);
       expect(c.outputKey, 'out');
@@ -33,8 +29,6 @@ void main() {
       expect(c.retryPolicy?.maxAttempts, 3);
       expect(c.continueOnFail, isTrue);
       expect(c.timeoutMs, 5000);
-      expect(c.teamId, 't-1');
-      expect(c.dispatchMode, 'parallel');
       expect(c.extras['k'], 'v');
     });
 
@@ -50,7 +44,7 @@ void main() {
     test('toJson round-trips through fromJson', () {
       const original = PipelineNodeConfig(
         prompt: 'p',
-        agentId: 'a',
+        agentRefs: ['agent_qa'],
         inputKeys: ['x', 'y'],
         repoIds: ['r-1'],
         outputKey: 'o',
@@ -59,7 +53,7 @@ void main() {
       );
       final roundTripped = PipelineNodeConfig.fromJson(original.toJson());
       expect(roundTripped.prompt, 'p');
-      expect(roundTripped.agentId, 'a');
+      expect(roundTripped.agentRefs, ['agent_qa']);
       expect(roundTripped.inputKeys, ['x', 'y']);
       expect(roundTripped.repoIds, ['r-1']);
       expect(roundTripped.outputKey, 'o');
@@ -79,12 +73,12 @@ void main() {
     test('changes a field and preserves the rest', () {
       const base = PipelineNodeConfig(
         prompt: 'p',
-        agentId: 'a',
+        agentRefs: ['agent_qa'],
         outputKey: 'o',
       );
       final next = base.copyWith(prompt: 'new');
       expect(next.prompt, 'new');
-      expect(next.agentId, 'a');
+      expect(next.agentRefs, ['agent_qa']);
       expect(next.outputKey, 'o');
     });
   });

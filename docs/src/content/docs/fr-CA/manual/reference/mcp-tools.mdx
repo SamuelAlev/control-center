@@ -2,18 +2,18 @@
 title: Outils MCP et outils d’agent intégrés
 description: Catalogue complet des outils MCP enregistrés par cc_server, des outils d’agent intégrés, des listes d’autorisation par mode et des restrictions du mode code.
 slug: fr-CA/manuel/reference/outils-mcp
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server` expose un seul registre MCP (JSON-RPC 2.0, `2024-11-05`) à `POST /mcp` et `GET /sse` sur le port `9030` (**184 outils** sur un serveur complet avec graphe de code et exécuteur du mode code). Les serveurs MCP externes n’apparaissent dans leurs propres couches (`mcp__<name>__<tool>`) que pour les exécutions d’agents, jamais pour les jetons MCP externes ni pour les appareils jumelés.
+`cc_server` expose un seul registre MCP (JSON-RPC 2.0, `2024-11-05`) à `POST /mcp` et `GET /sse` sur le port `9030` (**179 outils** sur un serveur complet avec graphe de code et exécuteur du mode code ; `repl` n’est listé qu’aux exécutions d’agents, si bien qu’un client MCP externe en voit 178). Les serveurs MCP externes n’apparaissent dans leurs propres couches (`mcp__<name>__<tool>`) que pour les exécutions d’agents, jamais pour les jetons MCP externes ni pour les appareils jumelés.
 
 Tous les outils à portée d’espace de travail exigent **`workspace_id`** (exceptions globales : `list_workspaces` et les outils du fil d’actualités; facultatif pour `search_tool_bm25` et `list_my_tools`).
 
 ## Outils directs, réservés aux scripts et chargés au premier usage
 
 Lorsque le mode code (`repl`) est disponible :
-- **Directs (toujours envoyés) :** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, ainsi que les outils intégrés `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, et les verbes des modes actifs (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Non appelables depuis les scripts (chargés au premier usage) :** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, ainsi que `create_ticket` *avec* `assignee`, et les outils intégrés `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Directs (toujours envoyés) :** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, ainsi que `spawn_agent`, les outils intégrés `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, et les verbes des modes actifs (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode` ; en mode Orchestration aussi `agent_wait`).
+- **Non appelables depuis les scripts (chargés au premier usage) :** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, ainsi que `create_ticket` *avec* `assignee`, et les outils intégrés `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Réservés aux scripts :** tout autre outil (y compris les serveurs MCP connectés). Si les scripts ne peuvent pas s’exécuter, ces outils sont chargés au premier usage.
 
 ## Catalogue des outils MCP
@@ -25,24 +25,35 @@ Lorsque le mode code (`repl`) est disponible :
 | `search_tool_bm25` / `list_my_tools` | Rechercher par mot-clé ou lister les outils appelables dans le mode actuel |
 | `repl` | Exécuter du JavaScript qui appelle `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Lister les espaces de travail (global ; sans `workspace_id`) |
-| `list_agents` | Lister les agents enregistrés dans un espace de travail |
+| `list_models` | Modèles que les exécutions de l’espace de travail peuvent utiliser, sous la forme `adapter/model` avec leurs niveaux d’effort |
 | `list_repos` | Lister les dépôts enregistrés (chemins des arbres de travail pour les appelants agents) |
 | `render_media` | Rendre une image, jusqu’à quatre images de vidéo ou d’animation, ou jusqu’à quatre pages PDF |
 
-### Messagerie entre pairs, délégation, relances et objectifs
+### Sous-conversations, relances et objectifs
 
-*(Profondeur maximale de 3, détection des cycles, limite de 10 par minute par paire, plafonds d’autonomie et de budget.)*
+Les outils de sous-conversation n’agissent que sur la propre conversation de l’appelant, ses sous-conversations et son parent, et ne prennent aucun identifiant de conversation. Les sous-conversations sont désignées par leur titre. *(Profondeur 2, 8 sous-conversations non fermées par arbre, 4 exécutions en cours par parent, messages de 16 384 caractères, 10 messages par minute et par paire.)*
 
 | Outil | Rôle |
 | --- | --- |
-| `send_to_agent` | Message à sens unique (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Demander à un pair (`mode: wait` par défaut 600 s, maximum 1 800 s, ou `background`) |
-| `delegate_task` | Créer un ticket enfant suivi assigné à un autre agent |
-| `consult_agent` | Ajouter le spécialiste le mieux adapté selon ses compétences et lui transmettre une consigne |
-| `agent_activity` | Lire le statut, l’outil et les messages d’un autre agent sans le réveiller |
+| `spawn_agent` | Démarre une sous-conversation en arrière-plan (`title`, `task`, `model?` sous la forme `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`) ; renvoie son `title`, s’il est `queued` et une `note` ; la sous-conversation est désignée par son titre par la suite. Par défaut, le modèle de l’appelant |
+| `agent_send` | Envoie un message à une sous-conversation par son titre, à `all` vos sous-conversations ou à votre `parent` (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`) ; un destinataire inactif est relancé, une note `progress` ne relance personne ; le résultat nomme chaque remise par son titre (`injected`, `consumed`, `woken`, `queued` ou `held`) |
+| `agent_wait` | Attend que des sous-conversations se stabilisent ou qu’un message arrive (`titles?`, `timeout_seconds` de 1 à 240, 120 par défaut) ; se termine avec les messages, les sous-conversations `settled` et celles `held` parce qu’une personne les a arrêtées |
+| `agent_list` | Vos sous-conversations : titre, état, modèle, effort, tâche, messages non lus, coût jusqu’à présent |
+| `agent_stop` | Arrête définitivement une de vos sous-conversations (`title`) ; elle ne reçoit plus aucun message |
+| `agent_activity` | Lit le statut, l’outil en cours et les derniers messages d’un agent sans le relancer (`agent` : le titre d’une sous-conversation ou `parent`, ou `run_id`) |
 | `wake_me` | Planifier une relance (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Lister ou annuler les planifications, surveillances et relances en attente de cet agent |
 | `goal_status` / `complete_goal` | Lire l’état de l’objectif actif, ou soumettre une demande d’achèvement pour vérification |
+
+### Mémoire de l’espace
+
+N’agit que sur l’espace propre à l’appelant ; les écritures sont des mutations de l’espace de travail soumises aux garde-fous de l’espace.
+
+| Outil | Rôle |
+| --- | --- |
+| `read_space_memory` | Le texte complet de la mémoire avec sa révision, et ses pièces jointes |
+| `update_space_memory` | Ajoute au texte ou le remplace (`mode`, `text`, `expected_revision`, obligatoire pour un remplacement) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Joint ou détache un ticket ou un document (20 au maximum) |
 
 ### Compétences, plans, artefacts et documents
 
@@ -51,10 +62,9 @@ Lorsque le mode code (`repl`) est disponible :
 | `list_skills` / `create_skill` | Lister les compétences de l’espace de travail ou en créer une à partir d’un fichier Markdown |
 | `install_skill` / `update_skill` | Installer ou mettre à jour une compétence GitHub à une référence épinglée (sous contrôle d’analyse) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Vérifier les mises à jour, contrôler les empreintes ou épingler une compétence locale dans `skills-lock.json` |
-| `submit_plan` | Livrable du mode plan (`PlanDocument` dans Plan Studio) |
-| `create_playbook` / `run_playbook` | Enregistrer ou instancier un modèle de plan paramétré `{{param}}` |
+| `submit_plan` | Livrable du mode Plan : un plan dans la conversation qu’une personne approuve, affine ou rejette |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publier, réviser ou lire des artefacts à blocs enrichis |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Accéder aux documents et canevas de l’espace de travail partagés avec l’agent (`edit_document` exige `base_revision_id`) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Accède aux documents et canevas de l’espace de travail que la personne de l’exécution peut ouvrir (`edit_document` exige `base_revision_id`) |
 
 ### Demandes de tirage, piles et messagerie
 
@@ -73,32 +83,32 @@ Lorsque le mode code (`repl`) est disponible :
 Agit au nom du membre demandeur (refusé pour les exécutions sans propriétaire). Les suppressions et les modifications d’automatisation demandent toujours une confirmation (`controlPlaneDelete` / `automationChange`).
 
 - **Espaces et conversations :** `get_space` *(lecture)*, `create_space`, `update_space`, `share_space`, `delete_space` *(demande toujours une confirmation)*, `create_conversation`, `update_conversation`.
-- **Exécutions :** `list_runs` *(lecture)*, `stop_run`, `pause_run` *(intégrés seulement)*, `resume_run`, `message_agent_in_space`.
+- **Exécutions :** `list_runs` *(lecture)*, `stop_run`, `pause_run` *(intégrés seulement)*, `resume_run`.
+- **Tickets :** `start_ticket_with_ai` (ouvre une conversation dans l’espace du ticket, sur le modèle par défaut de l’espace de travail).
 - **Pipelines :** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(lecture)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(demande toujours une confirmation)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(demande toujours une confirmation)*; `list_pipeline_runs`, `get_pipeline_run` *(lecture)*; `start_pipeline`, `retry_pipeline_run`.
 - **Planifications :** `list_schedules` *(lecture)*, `save_schedule` *(demande toujours une confirmation)*, `pause_schedule`, `delete_schedule` *(demande toujours une confirmation)*.
 - **Navigation :** `show_in_app` (transforme une entité ou une page de paramètres en lien dans l’application).
 
 ### Revue, mémoire, gouvernance et graphe de code
 
-- **Revue :** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Revue :** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Mémoire :** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Gouvernance :** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Gouvernance :** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Graphe de code (20 langages) :** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Tickets, pipelines, orchestration, fil d’actualités, environnements et rigs
+### Tickets, pipelines, fil d’actualités, environnements et rigs
 
-- **Tickets :** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Équipes et pipelines :** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orchestration :** `propose_orchestration`.
+- **Tickets :** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipelines :** `preview_trigger`, `submit_output`.
 - **Fil d’actualités (global) :** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Environnements (exécutions d’agents seulement) :** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rigs (exécutions d’agents seulement) :** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Filtrage par mode et approbations
 
-- **`chat` :** tous les outils. **`plan` :** lecture seule, plus mémoire, artefacts, documents, graphe de code, relances, `submit_plan`, `exit_plan_mode`, `environment_status` et `environment_logs`. **`review` :** revue, communication, lectures, verbes complets des tickets, plus `environment_status` et `environment_logs`. **`orchestrate` :** lecture et recherche, plus `propose_orchestration`, `create_playbook` et `run_playbook`.
+- **`chat`:** tous les outils. **`plan`:** lecture seule + mémoire/artefacts/documents/graphe de code/relances/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** revue + communication + lectures + verbes complets des tickets + `environment_status`/`environment_logs`. **`orchestrate`:** lecture et recherche, mémoire, graphe de code, les outils de sous-conversation (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (dans sa propre conversation) et les outils d’exécution communs à tous les modes (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`) ; aucun outil qui écrit des fichiers, exécute des commandes ou modifie des tickets.
 - **`requiresApproval` explicites :** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Aucun outil n’existe pour :** embaucher, modifier ou congédier des agents, créer des espaces de travail, gérer des projets, établir un diagnostic (`doctor`), ou lire le calendrier, les réunions et les transcriptions.
+- **Aucun outil n’existe pour :** créer des espaces de travail, gérer des projets, établir un diagnostic (`doctor`), ou lire le calendrier, les réunions et les transcriptions.
 
 ## Outils d’agent intégrés (harnais seulement)
 
@@ -113,7 +123,6 @@ Non exposés par le protocole MCP externe.
 | `bash_output` / `bash_kill` | `exec` | `handle` (4 commandes d’arrière-plan simultanées au maximum) | Réservé aux scripts |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Direct |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (respecte la politique réseau) | Réservé aux scripts |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direct |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤ 1 000 caractères) | Premier usage |
 | `search_tools` | `read` | `query`, `limit` (charge les schémas trouvés) | Direct (si des outils différés existent) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Réservé aux scripts |
@@ -121,7 +130,6 @@ Non exposés par le protocole MCP externe.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Réservé aux scripts |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`) ; adaptateurs : `dart`, `debugpy`, `lldb`, `delve` | Réservé aux scripts |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (4 images au maximum par cellule) | Premier usage |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier` : `fast`\|`good`) | Direct (mode vibe) |
 
 ### Limites du mode code (`repl`)
 

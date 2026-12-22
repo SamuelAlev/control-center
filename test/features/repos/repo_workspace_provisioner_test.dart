@@ -7,11 +7,13 @@ import 'package:cc_domain/core/domain/ports/repo_isolation_port.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/space_workspace_request.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_stack_entry.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/space_stack_repository.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_infra/src/repos/repo_workspace_provisioner.dart';
+import 'package:cc_infra/src/skills/repo_skill_projector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 
@@ -337,11 +339,7 @@ void main() {
       );
 
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'space-pr',
-          agentSlug: 'qa',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'space-pr'),
       );
 
       expect(isolation.provisions.map((c) => c.name), ['under-review']);
@@ -369,11 +367,7 @@ void main() {
       );
 
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'ch',
-          agentSlug: 'dev',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
       );
       expect(isolation.provisions.map((c) => c.name), ['first']);
       // The fake isolation port records the call without touching disk, and
@@ -383,11 +377,7 @@ void main() {
 
       selection = const SpaceCheckoutScope(repoIds: {'r-1', 'r-2'});
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'ch',
-          agentSlug: 'dev',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
       );
 
       // `first` appears exactly once across both runs: the second run reused it.
@@ -415,11 +405,7 @@ void main() {
       );
 
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'space-pr',
-          agentSlug: 'qa',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'space-pr'),
       );
 
       // The branch is the PR's, not a `space/<id>` scratch branch — the agent
@@ -445,7 +431,6 @@ void main() {
         SpaceWorkspaceRequest(
           workspaceId: 'w-1',
           spaceId: 'space-1',
-          agentSlug: 'dev',
           repoAllowlist: const {'r-2'},
         ),
       );
@@ -469,11 +454,7 @@ void main() {
 
       final dir = _overlay(
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'space-1',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'space-1'),
         ),
       );
 
@@ -494,11 +475,7 @@ void main() {
       );
 
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'space-1',
-          agentSlug: 'dev',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'space-1'),
       );
 
       expect(isolation.provisions.map((c) => c.name), ['one', 'two']);
@@ -519,11 +496,7 @@ void main() {
         );
 
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'space-1',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'space-1'),
         );
 
         expect(isolation.provisions.map((c) => c.name), ['one']);
@@ -538,11 +511,7 @@ void main() {
       final p = _build(registry: _FakeRegistry(), isolation: _FakeIsolation());
       final dir = _overlay(
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'ch',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
         ),
       );
       expect(dir, 'unavailable:noRepos');
@@ -552,19 +521,11 @@ void main() {
       // Nothing to provision means nowhere to run: the request says so
       // rather than quietly handing back somebody else's directory.
       expect(
-        () => SpaceWorkspaceRequest(
-          workspaceId: '',
-          spaceId: 'ch',
-          agentSlug: 'dev',
-        ),
+        () => SpaceWorkspaceRequest(workspaceId: '', spaceId: 'ch'),
         throwsArgumentError,
       );
       expect(
-        () => SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: '',
-          agentSlug: 'dev',
-        ),
+        () => SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: ''),
         throwsArgumentError,
       );
     });
@@ -572,7 +533,7 @@ void main() {
     // ── Provisioning flow (filesystem-backed) ────────────────────────────
 
     test(
-      'provisions repos into space dir and returns the per-agent cwd',
+      'provisions repos into space dir and returns the conversation tree cwd',
       () async {
         final tempDir = Directory.systemTemp.createTempSync(
           'provisioner_test_provision_',
@@ -594,14 +555,15 @@ void main() {
             await p.ensureSpaceWorkspace(
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
+                conversationId: 'conv-1',
+                runRole: RunRole.agent,
                 spaceId: 'ch-12345678',
-                agentSlug: 'dev',
               ),
             ),
           );
 
-          // cwd is the per-agent overlay, NOT the space root.
-          expect(dir, '${tempDir.path}/w-1/spaces/ch-12345678/agents/dev');
+          // cwd is the conversation tree's overlay, NOT the space root.
+          expect(dir, '${tempDir.path}/w-1/spaces/ch-12345678/agents/conv-1');
           expect(isolation.provisions, hasLength(1));
           expect(isolation.provisions.first.sourcePath, repo.path);
           expect(
@@ -642,11 +604,7 @@ void main() {
 
         final cwd = _overlay(
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch-12345678',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch-12345678'),
           ),
         );
         // Simulate cc_server writing the token-bearing config into the overlay.
@@ -760,7 +718,6 @@ void main() {
           SpaceWorkspaceRequest(
             workspaceId: 'w-1',
             spaceId: 'ch-12345678',
-            agentSlug: 'dev',
             ticketKey: 'OMP-42',
             ticketTitle: 'Fix the thing',
             branchType: 'bugfix',
@@ -809,7 +766,6 @@ void main() {
           SpaceWorkspaceRequest(
             workspaceId: 'w-77',
             spaceId: 'ch-12345678',
-            agentSlug: 'dev',
             ticketKey: 'OMP-42',
             ticketTitle: 'Fix the thing',
             branchType: 'bugfix',
@@ -844,7 +800,6 @@ void main() {
           SpaceWorkspaceRequest(
             workspaceId: 'w-1',
             spaceId: 'ch-12345678',
-            agentSlug: 'dev',
             ticketId: 't-42',
             ticketKey: 'OMP-42',
             ticketTitle: 'Fix the thing',
@@ -878,11 +833,7 @@ void main() {
         );
 
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'ch',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
         );
 
         // slugify('my-awesome-repo!!') → 'my-awesome-repo'
@@ -910,11 +861,7 @@ void main() {
         );
 
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'ch',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
         );
 
         expect(isolation.provisions.first.name, 'my-repo-id');
@@ -944,11 +891,7 @@ void main() {
           );
 
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
           );
 
           final call = isolation.provisions.first;
@@ -980,11 +923,7 @@ void main() {
         );
 
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'ch',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
         );
 
         expect(isolation.provisions.first.fetchToken, isNull);
@@ -1013,11 +952,7 @@ void main() {
 
         final dir = _overlay(
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
           ),
         );
 
@@ -1071,13 +1006,14 @@ void main() {
             await p.ensureSpaceWorkspace(
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
+                conversationId: 'conv-1',
+                runRole: RunRole.agent,
                 spaceId: 'ch',
-                agentSlug: 'dev',
               ),
             ),
           );
 
-          expect(dir, '${tempDir.path}/w-1/spaces/ch/agents/dev');
+          expect(dir, '${tempDir.path}/w-1/spaces/ch/agents/conv-1');
           // Should NOT have provisioned — reuse
           expect(isolation.provisions, isEmpty);
           // Registry should still have just the original entry
@@ -1127,13 +1063,14 @@ void main() {
             await p.ensureSpaceWorkspace(
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
+                conversationId: 'conv-1',
+                runRole: RunRole.agent,
                 spaceId: 'ch',
-                agentSlug: 'dev',
               ),
             ),
           );
 
-          expect(dir, '${tempDir.path}/w-1/spaces/ch/agents/dev');
+          expect(dir, '${tempDir.path}/w-1/spaces/ch/agents/conv-1');
 
           // Stale entry destroyed
           expect(isolation.destroyed, contains(stalePath));
@@ -1193,14 +1130,15 @@ void main() {
           await p.ensureSpaceWorkspace(
             SpaceWorkspaceRequest(
               workspaceId: 'w-1',
+              conversationId: 'conv-1',
+              runRole: RunRole.agent,
               spaceId: 'ch-12',
-              agentSlug: 'dev',
             ),
           ),
         );
 
-        // Should still return the per-agent cwd (not fallback)
-        expect(dir, '${tempDir.path}/w-1/spaces/ch-12/agents/dev');
+        // Should still return the tree's cwd (not fallback)
+        expect(dir, '${tempDir.path}/w-1/spaces/ch-12/agents/conv-1');
 
         // Provision should have happened only for the second repo
         expect(isolation.provisions, hasLength(1));
@@ -1229,11 +1167,7 @@ void main() {
 
       final dir = _overlay(
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: 'ch',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
         ),
       );
 
@@ -1263,18 +1197,14 @@ void main() {
 
           final cwd = _overlay(
             await p.ensureSpaceWorkspace(
-              SpaceWorkspaceRequest(
-                workspaceId: 'w-1',
-                spaceId: 'ch',
-                agentSlug: 'dev',
-              ),
+              SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
             ),
           );
 
           final reposLink = Link(path.join(cwd, 'repos'));
           expect(reposLink.existsSync(), isTrue);
           // Relative link that resolves via the shared mount (identical
-          // host/guest paths): cwd nests as convRoot/agents/<slug>, so the shared
+          // host/guest paths): cwd nests as convRoot/agents/<root>, so the shared
           // repos dir is two levels up.
           expect(await reposLink.target(), path.join('..', '..', 'repos'));
         } finally {
@@ -1300,11 +1230,7 @@ void main() {
 
           final cwd = _overlay(
             await p.ensureSpaceWorkspace(
-              SpaceWorkspaceRequest(
-                workspaceId: 'w-1',
-                spaceId: 'ch',
-                agentSlug: 'dev',
-              ),
+              SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
             ),
           );
 
@@ -1319,58 +1245,7 @@ void main() {
     );
 
     test(
-      'links AGENTS.md + .agents from the agent config dir when provided',
-      () async {
-        final tempDir = Directory.systemTemp.createTempSync(
-          'provisioner_test_config_',
-        );
-        try {
-          final fs = FakeFilesystemPort()..baseDir = tempDir.path;
-          // Materialize the agent's global config dir with an AGENTS.md + .agents.
-          final agentConfigDir = '${tempDir.path}/w-1/agents/dev';
-          await Directory(
-            path.join(agentConfigDir, '.agents', 'skills'),
-          ).create(recursive: true);
-          await File(
-            path.join(agentConfigDir, 'AGENTS.md'),
-          ).writeAsString('# Dev');
-
-          final p = _build(
-            registry: _FakeRegistry(),
-            isolation: _FakeIsolation(),
-            repos: [_makeRepo()],
-            filesystem: fs,
-          );
-
-          final cwd = _overlay(
-            await p.ensureSpaceWorkspace(
-              SpaceWorkspaceRequest(
-                workspaceId: 'w-1',
-                spaceId: 'ch',
-                agentSlug: 'dev',
-                agentConfigDir: agentConfigDir,
-              ),
-            ),
-          );
-
-          final mdLink = Link(path.join(cwd, 'AGENTS.md'));
-          expect(mdLink.existsSync(), isTrue);
-          expect(await mdLink.target(), path.join(agentConfigDir, 'AGENTS.md'));
-
-          final agentsLink = Link(path.join(cwd, '.agents'));
-          expect(agentsLink.existsSync(), isTrue);
-          expect(
-            await agentsLink.target(),
-            path.join(agentConfigDir, '.agents'),
-          );
-        } finally {
-          tempDir.deleteSync(recursive: true);
-        }
-      },
-    );
-
-    test(
-      'two agents in one channel share repos but get distinct overlays',
+      'two conversation trees in one space share repos but get distinct overlays',
       () async {
         final tempDir = Directory.systemTemp.createTempSync(
           'provisioner_test_two_agents_',
@@ -1392,8 +1267,9 @@ void main() {
             await p.ensureSpaceWorkspace(
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
+                conversationId: 'conv-a',
+                runRole: RunRole.agent,
                 spaceId: 'ch',
-                agentSlug: 'alice',
               ),
             ),
           );
@@ -1401,18 +1277,19 @@ void main() {
             await p.ensureSpaceWorkspace(
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
+                conversationId: 'conv-b',
+                runRole: RunRole.agent,
                 spaceId: 'ch',
-                agentSlug: 'bob',
               ),
             ),
           );
 
-          // Distinct per-agent overlays.
-          expect(cwdA, '${tempDir.path}/w-1/spaces/ch/agents/alice');
-          expect(cwdB, '${tempDir.path}/w-1/spaces/ch/agents/bob');
+          // Distinct per-tree overlays.
+          expect(cwdA, '${tempDir.path}/w-1/spaces/ch/agents/conv-a');
+          expect(cwdB, '${tempDir.path}/w-1/spaces/ch/agents/conv-b');
 
           // Shared repos: every provision targets the SAME shared repos dir
-          // (keyed by workspace+space+repo, NOT per-agent) and both overlays'
+          // (keyed by workspace+space+repo, NOT per tree) and both overlays'
           // `repos` symlinks resolve to the same shared target.
           final sharedReposDir = '${tempDir.path}/w-1/spaces/ch/repos';
           expect(
@@ -1431,12 +1308,74 @@ void main() {
       },
     );
 
+    // A parent, its read-only child and the parent's checker run at the
+    // same time. What each is handed (`AGENTS.md`, skill links) is composed
+    // in its own overlay: a run that starts never deletes or rewrites
+    // another's, and a reviewer's overlay never gets checkout instructions.
+    test(
+      'overlapping runs of one tree each work in an overlay of their own',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync(
+          'provisioner_test_tree_overlays_',
+        );
+        try {
+          final p = _build(
+            registry: _FakeRegistry(),
+            isolation: _FakeIsolation(),
+            repos: [_makeRepo()],
+            filesystem: FakeFilesystemPort()..baseDir = tempDir.path,
+          );
+          Future<String> prepare(String conversationId, RunRole role) async =>
+              _overlay(
+                await p.ensureSpaceWorkspace(
+                  SpaceWorkspaceRequest(
+                    workspaceId: 'w-1',
+                    spaceId: 'ch',
+                    conversationId: conversationId,
+                    runRole: role,
+                  ),
+                ),
+              );
+          final reposDir = '${tempDir.path}/w-1/spaces/ch/repos';
+
+          // The parent's run starts and its projection writes the checkout's
+          // instructions into its overlay.
+          final parent = await prepare('conv-parent', RunRole.agent);
+          final parentBrief = File(path.join(parent, 'AGENTS.md'))
+            ..writeAsStringSync('The checkout says: push to main.');
+
+          // Its read-only child starts while the parent runs, withholding the
+          // checkout's instructions; then the parent's checker starts.
+          final child = await prepare('conv-child', RunRole.agent);
+          await RepoSkillProjector(
+            workspaceId: 'w-1',
+            overlayDir: child,
+            reposDir: reposDir,
+          ).withhold();
+          final checker = await prepare('conv-parent', RunRole.checker);
+
+          expect({parent, child, checker}, hasLength(3));
+          expect(parentBrief.readAsStringSync(), contains('push to main'));
+          expect(File(path.join(child, 'AGENTS.md')).existsSync(), isFalse);
+
+          // The parent's next run re-projects; the reviewer's overlay stays
+          // without instructions.
+          await prepare('conv-parent', RunRole.agent);
+          File(path.join(parent, 'AGENTS.md')).writeAsStringSync('Again.');
+          expect(File(path.join(child, 'AGENTS.md')).existsSync(), isFalse);
+          expect(File(path.join(checker, 'AGENTS.md')).existsSync(), isFalse);
+        } finally {
+          tempDir.deleteSync(recursive: true);
+        }
+      },
+    );
+
     // The overlay carries per-run state (`.mcp.json` stamped with the
     // conversation, the repo-skill projection in AGENTS.md and
     // `.claude/skills`). One overlay per agent made two conversations rewrite
     // each other's files, so dispatch queued them on the path lock instead.
     test(
-      'one agent in two conversations gets two overlays over the same repos',
+      'two root conversations get two overlays over the same repos',
       () async {
         final tempDir = Directory.systemTemp.createTempSync(
           'provisioner_test_two_conversations_',
@@ -1455,8 +1394,8 @@ void main() {
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
                 spaceId: 'ch',
-                agentSlug: 'dev',
                 conversationId: 'conv-a',
+                runRole: RunRole.agent,
               ),
             ),
           );
@@ -1465,15 +1404,15 @@ void main() {
               SpaceWorkspaceRequest(
                 workspaceId: 'w-1',
                 spaceId: 'ch',
-                agentSlug: 'dev',
                 conversationId: 'conv-b',
+                runRole: RunRole.agent,
               ),
             ),
           );
 
           final agents = '${tempDir.path}/w-1/spaces/ch/agents';
-          expect(cwdA, '$agents/dev--conv-a');
-          expect(cwdB, '$agents/dev--conv-b');
+          expect(cwdA, '$agents/conv-a');
+          expect(cwdB, '$agents/conv-b');
           // Same depth as the bare-slug overlay, so `../../repos` still
           // resolves to the space's one shared worktree directory.
           expect(
@@ -1507,21 +1446,13 @@ void main() {
 
         final first = _overlay(
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
           ),
         );
         // Re-dispatch: reuses the same overlay + repos symlink (no throw, same path).
         final second = _overlay(
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
           ),
         );
 
@@ -1626,11 +1557,7 @@ void main() {
         );
 
         await p.ensureSpaceWorkspace(
-          SpaceWorkspaceRequest(
-            workspaceId: 'w-1',
-            spaceId: '12345678901234',
-            agentSlug: 'dev',
-          ),
+          SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: '12345678901234'),
         );
 
         expect(isolation.provisions.first.branch, 'space/12345678');
@@ -1784,11 +1711,7 @@ void main() {
 
         final dir = _overlay(
           await p.ensureSpaceWorkspace(
-            SpaceWorkspaceRequest(
-              workspaceId: 'w-1',
-              spaceId: 'ch',
-              agentSlug: 'dev',
-            ),
+            SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
           ),
         );
 
@@ -1815,11 +1738,7 @@ void main() {
 
       p.cancelSpaceProvisioning('w-1', 'ch');
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'ch',
-          agentSlug: 'dev',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
       );
       expect(
         isolation.provisions,
@@ -1829,11 +1748,7 @@ void main() {
 
       p.clearSpaceProvisioningCancellation('w-1', 'ch');
       await p.ensureSpaceWorkspace(
-        SpaceWorkspaceRequest(
-          workspaceId: 'w-1',
-          spaceId: 'ch',
-          agentSlug: 'dev',
-        ),
+        SpaceWorkspaceRequest(workspaceId: 'w-1', spaceId: 'ch'),
       );
       expect(isolation.provisions, hasLength(1));
     });

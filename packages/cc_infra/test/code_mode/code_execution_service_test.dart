@@ -179,7 +179,6 @@ void main() {
     String callId = 'call_1',
     CodeModeLimits? limits,
     String? conversationId = 'conv-1',
-    String? agentId = 'agent-1',
     int? maxOutputTokens,
     Future<ToolOutputReference?> Function(String)? sink,
   }) => CodeExecutionRequest(
@@ -194,7 +193,6 @@ void main() {
     limits: limits ?? CodeModeLimits(),
     tools: _tools,
     conversationId: conversationId,
-    agentId: agentId,
     spaceId: 'space-1',
     maxOutputTokens: maxOutputTokens,
     fullOutputSink: sink,
@@ -207,7 +205,6 @@ void main() {
     String callId = 'call_1',
     CodeModeLimits? limits,
     String? conversationId = 'conv-1',
-    String? agentId = 'agent-1',
     int? maxOutputTokens,
     CancellationToken cancel = CancellationToken.none,
     Future<ToolOutputReference?> Function(String)? sink,
@@ -219,7 +216,6 @@ void main() {
       callId: callId,
       limits: limits,
       conversationId: conversationId,
-      agentId: agentId,
       maxOutputTokens: maxOutputTokens,
       sink: sink,
     ),
@@ -798,7 +794,7 @@ void main() {
       expect(r.execution.status, CodeExecutionStatus.completed);
       expect(r.result.text, contains('key:RangeError'));
       expect(r.result.text, contains('value:RangeError'));
-      expect(store.values['conv-1|agent-1'], {'ok': '2'});
+      expect(store.values['conv-1'], {'ok': '2'});
     });
 
     test(
@@ -823,7 +819,7 @@ void main() {
       final compact = jsonEncode(List.filled(n, 0));
       final spaced = '[${List.filled(n, '0').join(', ')}]';
       expect(spaced.length - compact.length, n - 1);
-      store.values['conv-1|agent-1'] = {
+      store.values['conv-1'] = {
         for (var i = 0; i < 4; i++) 'a$i': spaced,
       };
       final loaded = 4 * compact.length;

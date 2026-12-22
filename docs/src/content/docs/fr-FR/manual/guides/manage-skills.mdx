@@ -1,25 +1,31 @@
 ---
 title: Compétences et mémoire de l'espace de travail
-description: Installer, analyser et évaluer des compétences réutilisables pour les agents, et relire ou corriger les faits, politiques et propositions d'amélioration que les agents retiennent.
+description: Installez, analysez et évaluez les compétences de l’espace de travail, utilisez les compétences des dépôts, et relisez ou corrigez les faits, politiques et propositions d’amélioration que les agents retiennent.
 slug: fr-FR/manuel/guides/gerer-skills
-sourceHash: 64322514a0de65664948bcf949ba63662711c567
+sourceHash: 294641ada592b0c565cfcf0145c4a87562d3a7d3
 ---
 
 Les **Compétences** donnent aux agents des instructions réutilisables pour des tâches spécialisées. La **Mémoire** conserve ce que les agents apprennent sur votre espace de travail sous forme de faits consultables, de politiques actives et de notes de travail.
 
 ## Installer et gérer les compétences
 
-Ouvrez **Paramètres → Espace de travail → Compétences** (**Installée** regroupe **Nouvelle compétence** ; **Sources** liste les dépôts GitHub). Les compétences sont propres à l'espace de travail, et chaque installation ou enregistrement passe d'abord une analyse de chaîne d'approvisionnement (**Réussi**, **Avertissement** ou **En quarantaine** ; les installations en quarantaine exigent de cocher une dérogation explicite ; une analyse réussie est un contrôle d'admission, non une garantie).
+Une compétence est soit **à l’échelle de l’espace de travail** (installée ici, proposée à chaque exécution de l’espace de travail), soit fournie par un **dépôt** lié à l’espace de travail.
+
+Ouvrez **Paramètres → Espace de travail → Compétences** (**Installée** inclut **Nouvelle compétence** et liste à côté de celles de l’espace de travail les compétences des dépôts ; **Sources** liste les dépôts GitHub). Chaque installation ou enregistrement passe d’abord une analyse de la chaîne d’approvisionnement (**Réussi**, **Avertissement** ou **En quarantaine** — les installations en quarantaine exigent de cocher une dérogation explicite ; une analyse réussie est un contrôle d’admission, non une garantie).
 
 1. Dans **Sources**, cliquez sur **Ajouter un dépôt** et collez une URL GitHub (par exemple `https://github.com/anthropics/skills`). Les compétences sont des dossiers contenant un `SKILL.md`.
 2. Cliquez sur une carte de compétence pour examiner son README, son **Verdict d'analyse** et son nombre de fichiers, puis cliquez sur **Installer** (épingle le commit dans `skills-lock.json`).
 3. Cliquez sur **Mettre à jour** lorsque **Mise à jour disponible** apparaît (les mises à jour en quarantaine sont refusées ; votre épingle actuelle reste en place).
-4. **Invoquer** depuis n'importe quel compositeur avec `/skill:<name>` (compétence de l'espace de travail ou de l'agent) ou `/skill:<repo>:<name>` (compétence propre à un dépôt).
+4. **Invoquer** depuis n’importe quelle zone de saisie avec `/skill:<name>` (compétence de l’espace de travail) ou `/skill:<repo>:<name>` (compétence d’un dépôt).
 5. **Désinstaller** supprime la compétence et son épingle. Retirer un dépôt source conserve les compétences déjà installées.
 
-:::note[Compétences propres à un dépôt]
-Les dépôts peuvent fournir leurs propres compétences dans `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Les agents chargent automatiquement les compétences du dépôt actif après la même analyse (les compétences de dépôt en quarantaine sont retenues, sans dérogation possible).
+:::note[Compétences de dépôt]
+Les dépôts fournissent des compétences dans `.agents/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Une exécution charge les compétences des dépôts extraits dans son espace après la même analyse (les compétences de dépôt en quarantaine sont retenues, sans dérogation possible). Une compétence de dépôt évolue dans son dépôt, pas ici. Vous ne voyez les compétences d’un dépôt que si vous pouvez lire ce dépôt.
 :::
+
+### Restreindre les compétences d’une exécution
+
+Par défaut, une exécution se voit proposer toutes les compétences de l’espace de travail. Le [nœud Agent](/fr-FR/manuel/guides/creer-pipeline/#définir-lagent-quexécute-une-étape) d’un pipeline peut cocher une liste de compétences de l’espace de travail et des dépôts à la place (**Proposer toutes les compétences** les garde toutes, y compris celles ajoutées plus tard), et un agent peut donner à une sous-conversation une liste lorsqu’il la démarre. Les deux utilisent les mêmes références : `<slug>` pour une compétence de l’espace de travail, `repo:<repoId>:<slug>` pour une compétence de dépôt.
 
 ## Évaluer un skill
 
@@ -44,10 +50,10 @@ Ouvrez **Paramètres → Espace de travail → Mémoire** (les agents écrivent 
 
 - **Faits :** recherchez et filtrez par type, par portée (espace de travail ou dépôt), par **Récent** / **Confiance**, ou par **Remplacé**. Cliquez sur un fait pour le **Modifier** ou le **Supprimer**.
 - **Politiques :** regroupées par domaine. Utilisez **Désactiver** / **Activer** (seules les politiques actives entrent dans les invites), ou ouvrez-en une pour modifier sa règle ou son rôle, ou la supprimer.
-- **Améliorations :** examinez les propositions créées après un objectif vérifié ou un `/refine` (faits, politiques, notes d'agent ou modifications de compétence). Cliquez sur **Accepter** ou **Rejeter** (une acceptation peut être **Annulée** si rien n'a changé depuis). Les propositions de compétence et de politique à l'échelle de l'espace de travail exigent un administrateur ; les modifications de compétence exigent d'abord **Lancer une évaluation**.
+- **Améliorations :** examinez les propositions créées après un objectif vérifié ou un `/refine` (faits, politiques ou modifications de compétences). Cliquez sur **Accepter** ou **Rejeter** (une acceptation peut être **Annulée** si rien n’a changé depuis). Les propositions de compétences et de politiques à l’échelle de l’espace de travail exigent un administrateur de l’espace de travail ; les modifications de compétences exigent d’abord **Lancer une évaluation**.
 - **Graphe de connaissances :** carte visuelle des domaines, sujets, faits et politiques ; activez ou désactivez les politiques directement depuis le panneau latéral.
 
-Pour modifier le bloc-notes de travail privé d'un agent, ouvrez **Paramètres → Espace de travail → Agents → `<agent>` → Mémoire**.
+Ce qu’un seul espace doit retenir va plutôt dans sa [mémoire de l’espace](/fr-FR/manuel/guides/espaces/#garder-une-mémoire-de-lespace).
 
 :::note[Recherche sémantique]
 Les agents appellent `search_memory` pour classer les faits par sens. Installez le modèle d'embedding sous **Paramètres → Serveur → Maintenance → Recherche sémantique** *avant* que les agents n'écrivent en mémoire (les faits antérieurs ne sont pas vectorisés rétroactivement).
@@ -55,7 +61,7 @@ Les agents appellent `search_memory` pour classer les faits par sens. Installez 
 
 ## Guides connexes
 
-- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Créer un pipeline](/fr-FR/manuel/guides/creer-pipeline/)
 - [Objectifs de longue durée](/fr-FR/manuel/guides/poursuivre-objectif/)
 - [Espaces et conversations](/fr-FR/manuel/guides/espaces/)
 

@@ -2,7 +2,7 @@
 title: Bắt đầu nhanh
 description: Cài đặt Control Center và gửi tác vụ đầu tiên cho một AI agent trong năm phút.
 slug: vi-VN/so-tay/bat-dau-nhanh
-sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
+sourceHash: 57c6d5bd1e4e3d5855b7abdb1b85e3d5ecd0e79b
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -26,28 +26,27 @@ Hãy nhờ họ gửi liên kết mời hoặc liên kết ghép nối, nhấp *
    - **Bạn:** chọn tên người dùng của bạn.
    - **Đăng nhập:** chọn **Dùng ứng dụng của Control Center** (nhanh nhất), **Dùng ứng dụng của riêng tôi** (có sẵn **Tạo ứng dụng GitHub của tôi** chỉ trong một bước), hoặc **Dùng máy chủ Connect tùy chỉnh**.
    - **Kết nối:** đăng nhập GitHub, hoặc dán token GitLab hoặc Bitbucket.
-   - **Không gian làm việc:** đặt tên cho không gian làm việc đầu tiên. Không gian này khởi tạo sẵn sáu agent (`ceo`, `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`) cùng các pipeline tích hợp sẵn.
+   - **Không gian làm việc:** đặt tên cho không gian làm việc đầu tiên. Không gian này bắt đầu cùng các pipeline tích hợp sẵn.
    - **Sandbox:** chọn tùy chọn sandbox của bạn.
-   - **Adapter:** chọn **Control Center (built-in)** và đăng nhập vào một nhà cung cấp mô hình để danh sách mô hình hiện ra. Lựa chọn của bạn áp dụng cho cả sáu agent được tạo sẵn.
    - **Giọng nói (tùy chọn):** cài một mô hình giọng nói chạy trên thiết bị để đọc chính tả, hoặc bỏ qua bước này.
 
 3. **Thêm kho mã**
 
    Mở **Cài đặt → Không gian làm việc → Kho lưu trữ** và nhấp **Thêm kho lưu trữ**. Duyệt các thư mục trên máy chủ, chọn một checkout Git có `origin` trỏ tới GitHub, GitLab hoặc Bitbucket, rồi đăng ký nó.
 
-4. **Kiểm tra mô hình của agent**
+4. **Kết nối một nhà cung cấp mô hình**
 
-   Mở **Cài đặt → Không gian làm việc → Agent**, chọn `engineer`, rồi xác nhận **Adapter** và **Mô hình** đã được điền. (Các agent trong những không gian làm việc khác mà bạn tạo sau này sẽ bắt đầu trống và cần đặt cả hai.)
+   Mở **Cài đặt → Máy chủ → Nhà cung cấp mô hình** và đăng nhập vào một nhà cung cấp. Claude Code cũng được tính là một nhà cung cấp: khi Claude Code CLI đã được cài trên máy chủ, các mô hình của nó sẽ được liệt kê, và bạn đăng nhập vào nó trên cùng trang này (hoặc khi lần chạy đầu tiên của nó yêu cầu). Cho đến khi có mô hình chạy được trong không gian làm việc, khung soạn thảo sẽ thông báo điều đó và vẫn chặn gửi; nhấn vào chip mô hình sẽ mở trang này. Thông báo sẽ tự biến mất khi đã có mô hình được liệt kê, hoặc nhấn **Kiểm tra lại**. Chỉ chủ sở hữu máy chủ mới kết nối được nhà cung cấp; người khác sẽ được yêu cầu nhờ chủ sở hữu làm việc đó.
 
 5. **Gửi một tác vụ**
 
-   Trên thanh bên, nhấp **+** bên cạnh **Không gian**, đặt tên cho space, thêm `engineer` trong **Thêm agent**, rồi nhấp **Tạo**. Nhập một tác vụ nhỏ cho kho mã của bạn và nhấn Enter.
+   Trong thanh bên, nhấn **+** cạnh **Không gian**, đặt tên cho space, rồi nhấn **Tạo**. Gõ một tác vụ nhỏ cho kho mã của bạn và nhấn Enter. Nếu không gian làm việc chưa có mô hình mặc định, **Mô hình và mức suy luận** sẽ mở ra thay thế: chọn một mô hình, nhấn **Áp dụng**, rồi nhấn Enter lần nữa (bản nháp của bạn vẫn nằm trong khung soạn thảo). Lựa chọn đầu tiên đó trở thành mô hình mặc định của không gian làm việc, và một thông báo ngắn sẽ nói nơi để đổi (**Cài đặt → Không gian làm việc → Mô hình**). Nếu một mô hình đã có thể chạy khi bạn tạo không gian làm việc (ví dụ, Claude Code đã được cài), không gian làm việc sẽ bắt đầu với mô hình đó làm mặc định và tác vụ của bạn được gửi đi ngay. Xem [Chọn mô hình và mức suy luận](/vi-VN/so-tay/huong-dan-thuc-hanh/chon-mo-hinh-va-muc-suy-luan/).
 
    Control Center cấp cho space một bản sao cô lập riêng của kho mã. Bản checkout cục bộ của bạn không bao giờ bị đụng tới.
 
 6. **Theo dõi khi chạy**
 
-   Nút gửi sẽ đổi thành nút dừng trong khi agent truyền luồng lập luận, lời gọi công cụ và chỉnh sửa của nó. Khi xong, mở **Cài đặt → Không gian làm việc → Agent → `engineer` → Nhật ký** để xem tóm tắt lần chạy, thời lượng và trạng thái.
+   Nút gửi sẽ đổi thành nút dừng trong khi agent truyền luồng lập luận, lời gọi công cụ và các chỉnh sửa của nó. Khi xong, mở **Quan sát → Lần chạy** để xem mô hình, thời lượng, trạng thái và nhật ký của lần chạy.
 
 </Steps>
 
@@ -55,6 +54,6 @@ Hãy nhờ họ gửi liên kết mời hoặc liên kết ghép nối, nhấp *
 
 - [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/): đi qua không gian làm việc từ từ và xem cách cô lập hoạt động
 - [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/): đọc diff, bình luận và merge
-- [Space và cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/): luồng, @-mention, chế độ và phân nhánh
-- [Chế độ Plan và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/): biến các yêu cầu lớn thành kế hoạch đã được phê duyệt
+- [Space và cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/): luồng, bộ nhớ Space, chế độ và phân nhánh
+- [Lên kế hoạch trước khi xây dựng](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#lập-kế-hoạch-trước-khi-xây-dựng): biến các yêu cầu lớn thành một kế hoạch đã được phê duyệt
 - [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/): điều khiển agent và phê duyệt hành động khi đang di chuyển

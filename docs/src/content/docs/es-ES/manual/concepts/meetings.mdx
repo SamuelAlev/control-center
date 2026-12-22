@@ -2,7 +2,7 @@
 title: Reuniones y calendario
 description: Cómo funcionan la captura local de reuniones, la transcripción y las etiquetas de hablante, dónde salen los datos de la máquina y cómo se mantiene sincronizado Google Calendar.
 slug: es-ES/manual/conceptos/reuniones
-sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
+sourceHash: 8606900c61647f08299db4eda66f8412ad7f977b
 ---
 
 Una llamada grabada y transcrita con notas, elementos de acción y decisiones es **una reunión**. Un **evento de calendario** es una cita programada sincronizada desde Google Calendar. Puedes vincularlos entre sí, aunque siguen siendo registros separados dentro de un mismo espacio de trabajo.
@@ -16,6 +16,7 @@ Escribir el resumen se ejecuta como un turno normal del agente (pipeline `meetin
 :::
 
 - **Captura de dos canales:** tu micrófono (`You`) y el audio del sistema (`Others`) se graban por separado mediante APIs del sistema sin controladores (Core Audio taps en macOS, WASAPI loopback en Windows, PipeWire/PulseAudio en Linux). En el navegador, comparte una pestaña o pantalla con el audio activado.
+- **Perfil de entrada:** **Ajustes → Tú → Audio** decide cómo se trata el micrófono antes de transcribir la voz, tanto para las reuniones como para el dictado. **Aislamiento de voz** (el predeterminado) cancela lo que este equipo reproduce por el micrófono y baja la música, el vídeo y otros sonidos por debajo de tu voz; **Estudio** no aplica ningún procesamiento; **Personalizado** configura la cancelación de eco y la supresión de ruido por separado. Una voz procedente de un televisor o de otra persona en la sala, que se oye mientras guardas silencio, sigue siendo voz y puede transcribirse.
 - **Modelos de voz:** se descargan en el primer arranque y se cargan al iniciar el servidor (reinicia después de cambiarlos en **Ajustes → Servidor → Modelos de voz y reuniones**): Parakeet TDT 0.6B v3 (predeterminado, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) o Whisper base.en (~198 MB).
 - **Perfiles de voz:** al renombrar a un hablante, puedes guardar su huella de voz para reconocerlo automáticamente en futuras reuniones del espacio de trabajo.
 - **Almacenamiento:** el audio sin procesar se guarda en `<dataDir>/meetings/<meetingId>/` sin eliminación automática. Los agentes no tienen ninguna herramienta para leer las reuniones directamente; las decisiones solo les llegan si se añaden a la memoria.
@@ -37,4 +38,4 @@ Las cuentas de calendario pertenecen a un espacio de trabajo y a un miembro (var
 ## Conceptos relacionados
 
 - [Espacios de trabajo y multijugador](/es-ES/manual/conceptos/espacios-de-trabajo/)
-- [Tickets, pipelines y orquestación](/es-ES/manual/conceptos/tickets/)
+- [Tickets, pipelines y conversaciones hijas](/es-ES/manual/conceptos/tickets/)

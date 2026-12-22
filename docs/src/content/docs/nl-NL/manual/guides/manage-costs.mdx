@@ -1,8 +1,8 @@
 ---
 title: Kosten, observeerbaarheid en diagnose
-description: Houd de uitgaven van agents bij en begrens die, inspecteer live runs en scriptlogboeken, en los problemen op met agents die niet starten.
+description: Houd de uitgaven van agents bij en begrens ze, stel een maandbudget voor de werkruimte in, vind elke run en zijn logs op de Runs-pagina, en los problemen op met agents die niet starten.
 slug: nl-NL/handleiding/gidsen/kosten-beheren
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Open **Observeerbaarheid** in de voettekst van de zijbalk om gebruik, kosten, live agents, kwaliteitsevaluaties en codemodus-uitvoeringen te bekijken (leest de nieuwste 2.000 runs op de server). Prijzen komen van models.dev (niet-geprijsde of lokale modellen registreren **$0**).
@@ -14,14 +14,15 @@ De **gebruikschip** in de titelbalk toont ook live quotumvensters van abonnement
 | Tabblad | Wat het toont |
 | --- | --- |
 | **Gebruik** | Totaal aantal tokens, actieve reeksen, activiteitskalender van 1 jaar (Dagelijks / Wekelijks / Cumulatief), trends van 7/30 dagen en modelverdeling |
-| **Overzicht** | Kostengrafieken gefilterd op bereik, agent, model, status of rol, **Kosten per rol** (hoofd / subagent / adviseur), **Tokenmodel (5 assen)**, topagents, runlijst en alleen lokale aantallen frustratiesignalen |
+| **Overzicht** | Kostengrafieken gefilterd op bereik, gesprek, model, status en rol, **Kosten per rol** (**Hoofdagent**: gesprekken op het hoogste niveau; **Subagents**: subgesprekken en de subagents die een harness binnen een run start), **Tokenmodel (5 assen)**, bovenste gesprekken, runlijst en alleen lokale aantallen frustratiesignalen |
 | **Live** | Draaiende agents met live transcript en **Agent stoppen**, fleet-**Workers** en **Jobs**, en alleen lokale **Geconfigureerde limieten** / doelen (alleen adviserend; ze stoppen runs niet) |
 | **Kwaliteit** | Campagnes voor skillevaluatie, benchmark van recente runs (slagingspercentage, **Kosten / taak**, trials, kopieerbaar Markdown-rapport) en evaluatiesuites |
+| **Runs** | Knop rechtsboven die de [Runs-pagina](#een-run-vinden) opent: elke agentrun van de werkruimte met zijn logs |
 | **Codeuitvoeringen** | Knop rechtsboven die elk [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script toont, filterbaar op resultaat, run of agent |
 
 ## Autonome uitgaven begrenzen en tokengebruik verminderen
 
-Interactieve chatbeurten hebben geen harde limiet. Autonome runs hanteren deze limieten:
+Interactieve chatbeurten hebben geen eigen kostenlimiet. Autonome runs hanteren deze limieten:
 
 | Type run | Standaardlimiet |
 | --- | --- |
@@ -29,18 +30,41 @@ Interactieve chatbeurten hebben geen harde limiet. Autonome runs hanteren deze l
 | Schema- / bewakingsrun | $5 per run; schemalimiet van $50 (of `--budget` / standaard van de werkruimte) |
 | Review na het doel of `/refine` | $1 |
 
-Wanneer een run met limiet zijn plafond bereikt, stopt hij (**Budget uitgeput** voor doelen; **Limiet verhogen** bij pipelineruns die zijn vastgehouden op een orkestratielimiet).
+Wanneer een run met limiet zijn plafond bereikt, stopt hij (**Budget uitgeput** voor doelen). Een pipeline-run die is vastgehouden bij zijn **Kostenlimiet per run**, wacht totdat de aanvrager of een beheerder van de werkruimte op **Limiet verhogen** klikt (zie [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/#uitvoeren-en-bewaken)).
 
-**Om tokengebruik te verlagen:** voer `/compact` uit in lange chats, verlaag de **Reasoning-inspanning** per agent, gebruik goedkopere modellen voor triage- en synthesizeragents, en bekijk afwijkende transcripten in **Overzicht**.
+### Een maandbudget voor de werkruimte instellen
+
+Open **Instellingen → Werkruimte → Modellen → Maandbudget**. Elk lid ziet de uitgaven van deze maand (kalendermaand in UTC) ten opzichte van de limiet; alleen beheerders van de werkruimte kunnen die wijzigen.
+
+1. Voer een **Maandlimiet** in hele dollars (tot $1.000.000) en klik op **Limiet opslaan**. De balk schakelt naar zijn waarschuwingskleur bij 80% van de limiet.
+2. Laat **Runs zonder toezicht vasthouden bij de limiet** aan (de standaard) om de limiet bindend te maken. Uitgeschakeld levert het bereiken van de limiet alleen een waarschuwing op.
+3. Om hem op te heffen, verhoog je de limiet of klik je op **Limiet verwijderen**.
+
+Wanneer de uitgaven van deze maand een bindende limiet bereiken:
+
+- Runs die starten zonder dat iemand typt (schema's, doelen, antwoorden op pull requests, rapporten van subgesprekken) wachten. De server controleert elke minuut opnieuw en start ze zodra de limiet is verhoogd of verwijderd, of de volgende maand begint. Een run die na 7 dagen nog wacht, vervalt, met een notitie in zijn gesprek.
+- Agents kunnen geen subgesprekken starten (`spawn_agent` wordt geweigerd).
+- Runs die al lopen, worden afgerond, en een bericht dat een persoon stuurt, start nog steeds een run.
+
+**Om tokengebruik te verlagen:** voer `/compact` uit in lange chats, verlaag de **Inspanning** van het gesprek, geef **Model voor korte taken** een klein model, zet alleen-lezen subgesprekken op goedkopere modellen en bekijk afwijkende transcripten in **Overzicht**. Zie [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/).
+
+## Een run vinden
+
+De **Runs**-pagina toont elke agentrun in de werkruimte, nieuwste eerst: de runs van gesprekken en hun subgesprekken, checkers, pipelinestappen en geplande runs. Elke run krijgt het pad van zijn gesprek als label (`Release prep › Scout the callers`), en die van een checker krijgt het label **Checker**. Open hem via de knop **Runs** in **Observeerbaarheid** of via **Agentruns** in het opdrachtenpalet.
+
+- **Filter** op **Ruimte**, **Gesprek** (of **Kinderen van** één gesprek), **Rol** (agent of checker), **Model**, **Status** en **Hoe het eindigde** (**Voltooid**, **Mislukt**, **Gestopt door een persoon**, **Budget bereikt**, **Zonder reactie**, **Gebruikslimiet**, **Server gestopt**).
+- **Open een run** voor zijn model, start, einde en duur, de fout, de samenvatting, de run die hem startte en de runs die hij startte, het transcript en het ruwe log (**Logpad kopiëren** geeft het bestand op de server).
+
+De lijst laadt 50 runs tegelijk; klik aan het einde op **Oudere runs laden** om verder terug te gaan.
 
 ## Een agent diagnosticeren
 
 Werk van boven naar beneden wanneer een agent niet reageert of faalt:
 
-1. **Run-logboeken:** open **Instellingen → Werkruimte → Agents → `<agent>` → Logboeken → Bekijken** voor de ruwe gebeurtenisstroom (**Stoppen** / **Actieve stoppen** bedienen actieve runs).
-   - *Geen runs:* het bericht heeft de agent niet correct met `@` vermeld; controleer stap 2.
+1. **Runlogboek:** zoek de run op de [Runs-pagina](#een-run-vinden) en open zijn **Fout** en **Ruwe log**.
+   - *Geen run:* het gesprek heeft geen model en de werkruimte geen standaard; kies er een in het invoerveld (zie [Een model en inspanning kiezen](/nl-NL/handleiding/gidsen/model-en-inspanning-kiezen/)) en controleer daarna stap 2.
    - *Directe fout:* startfout, ontbrekende credential, of *„Deze server heeft geen sandbox, dus alleen de eigenaar ervan kan hier agents uitvoeren“* (zie [Guardrails en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)).
-   - *Blijft hangen:* stop de run en controleer **Geavanceerd → Time-out bij stilte (minuten)**.
+   - *Zonder reactie:* de run leverde 15 minuten lang geen uitvoer (10 in Plan en Review) en is gestopt.
 2. **Backend-probe:** **Instellingen → Server → Modelproviders → Gedetecteerde runners**. Klik op **Vernieuwen** om de `PATH` van de serverhost opnieuw te controleren. (Apps die via de grafische interface zijn gestart, missen soms shell-only `PATH`-items.)
 3. **Serverstatus:** **Instellingen → Server → Verbinding en status**, of `curl http://localhost:9030/healthz`.
 4. **Hostdiagnose:** **Instellingen → Server → Onderhoud → Diagnose en privacy** toont de sandboxbackends, de status van het embeddingmodel en het **Logniveau**.

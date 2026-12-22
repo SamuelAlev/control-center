@@ -12,7 +12,6 @@ import 'package:cc_infra/src/messaging/space_turn_relay.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/ask_user/ask_user_card.dart';
 import 'package:control_center/features/messaging/presentation/widgets/ask_user/ask_user_summary.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/question_bubble.dart';
@@ -20,6 +19,7 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/s
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_turn_row_views.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
+import 'package:control_center/features/messaging/providers/active_runs_providers.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:flutter/widgets.dart';
@@ -170,7 +170,6 @@ void main() {
               conversationId: 'conversation',
             )).overrideWithValue(const AsyncData(null)),
             codeFontFamilyProvider.overrideWith((ref) => 'monospace'),
-            agentDetailProvider('agent-1').overrideWith((ref) async => null),
             messageDetailProvider('run').overrideWith(
               (ref) => Stream.value(
                 Message(

@@ -5,7 +5,8 @@ import 'package:cc_domain/features/mcp/domain/entities/mcp_server_definition.dar
 /// Secret values travel one way. [envSet] and [headerSet] write values,
 /// [envRemove] and [headerRemove] drop them, and a name in neither keeps the
 /// value it already has, so an edit never needs the values it cannot read
-/// back.
+/// back. [oauthClientSecret] is the same: sent, it is written; left out, the
+/// stored one is kept for as long as [oauthClientId] stays what it was.
 class McpServerDraft {
   /// Creates a draft. Validation happens in [toDefinition], against the
   /// definition it replaces.
@@ -21,6 +22,8 @@ class McpServerDraft {
     Set<String> envRemove = const {},
     Map<String, String> headerSet = const {},
     Set<String> headerRemove = const {},
+    this.oauthClientId,
+    this.oauthClientSecret,
   }) : args = List.unmodifiable(args),
        envSet = Map.unmodifiable(envSet),
        envRemove = Set.unmodifiable(envRemove),
@@ -40,6 +43,8 @@ class McpServerDraft {
     envRemove: _strings(json['env_remove'], 'env').toSet(),
     headerSet: _stringMap(json['header_set'], 'header'),
     headerRemove: _strings(json['header_remove'], 'header').toSet(),
+    oauthClientId: _oauthString(json['oauth_client_id'])?.trim(),
+    oauthClientSecret: _oauthString(json['oauth_client_secret']),
   );
 
   /// The longest secret value accepted.
@@ -78,6 +83,14 @@ class McpServerDraft {
   /// Headers to drop.
   final Set<String> headerRemove;
 
+  /// The OAuth client registered with the server's provider in advance, or
+  /// null for none (http, sse).
+  final String? oauthClientId;
+
+  /// The secret of [oauthClientId] to write, or null to write none. A client
+  /// id that changed keeps no secret but the one sent with it.
+  final String? oauthClientSecret;
+
   /// The definition this draft makes of [previous] (null when adding), with
   /// [id], [workspaceId] and [userId] (whose own server it is; null for the
   /// workspace's) decided by the caller, never by the draft.
@@ -99,6 +112,10 @@ class McpServerDraft {
     _checkValues();
     final sameTransport = previous?.transport == transport;
     final remote = transport.isRemote;
+    final clientId = remote ? oauthClientId : null;
+    if (clientId == null && remote && oauthClientSecret != null) {
+      throw McpServerDefinitionException.invalid('oauth_client');
+    }
     final keptEnv = sameTransport ? previous!.envNames : const <String>[];
     final keptHeaders = sameTransport
         ? previous!.headerNames
@@ -131,6 +148,13 @@ class McpServerDraft {
               ...headerSet.keys,
             ]
           : const [],
+      oauthClientId: clientId,
+      hasOauthClientSecret:
+          clientId != null &&
+          (oauthClientSecret != null ||
+              (previous != null &&
+                  previous.oauthClientId == clientId &&
+                  previous.hasOauthClientSecret)),
       enabled: enabled,
       createdBy: previous?.createdBy ?? createdBy,
       hostApprovedBy: hostApprovedBy,
@@ -155,7 +179,7 @@ class McpServerDraft {
       return true;
     }
     if (transport.isRemote) {
-      return previous.url != url?.trim();
+      return previous.url != url?.trim() || changesOAuthClient(previous);
     }
     if (previous.command != command?.trim() ||
         previous.args.length != args.length) {
@@ -168,6 +192,12 @@ class McpServerDraft {
     }
     return false;
   }
+
+  /// Whether applying this draft to [previous] changes the OAuth client the
+  /// server signs in as: a sign-in made as another client is no longer its.
+  bool changesOAuthClient(McpServerDefinition previous) =>
+      transport.isRemote &&
+      (previous.oauthClientId != oauthClientId || oauthClientSecret != null);
 
   /// The snake_case wire shape.
   Map<String, dynamic> toJson() => {
@@ -182,6 +212,8 @@ class McpServerDraft {
     'env_remove': envRemove.toList(),
     'header_set': headerSet,
     'header_remove': headerRemove.toList(),
+    if (oauthClientId != null) 'oauth_client_id': oauthClientId,
+    if (oauthClientSecret != null) 'oauth_client_secret': oauthClientSecret,
   };
 
   @override
@@ -197,7 +229,9 @@ class McpServerDraft {
       _mapEq(other.envSet, envSet) &&
       _setEq(other.envRemove, envRemove) &&
       _mapEq(other.headerSet, headerSet) &&
-      _setEq(other.headerRemove, headerRemove);
+      _setEq(other.headerRemove, headerRemove) &&
+      other.oauthClientId == oauthClientId &&
+      other.oauthClientSecret == oauthClientSecret;
 
   @override
   int get hashCode => Object.hash(
@@ -214,6 +248,8 @@ class McpServerDraft {
       headerSet.entries.map((e) => '${e.key}=${e.value}'),
     ),
     Object.hashAllUnordered(headerRemove),
+    oauthClientId,
+    oauthClientSecret,
   );
 
   static bool _listEq(List<String> a, List<String> b) {
@@ -249,6 +285,12 @@ class McpServerDraft {
         throw McpServerDefinitionException.invalid('header');
       }
     }
+    final secret = oauthClientSecret;
+    if (secret != null &&
+        (secret.length > maxValueLength ||
+            secret.contains(RegExp(r'[\x00-\x1F\x7F]')))) {
+      throw McpServerDefinitionException.invalid('oauth_client');
+    }
   }
 
   /// [names] minus [removed], comparing header names without case; the
@@ -269,6 +311,18 @@ class McpServerDraft {
 
   static String? _optionalString(Object? raw) =>
       raw is String && raw.trim().isNotEmpty ? raw : null;
+
+  /// A client id or secret from the wire: absent or empty is none, anything
+  /// but a string is refused.
+  static String? _oauthString(Object? raw) {
+    if (raw == null || raw == '') {
+      return null;
+    }
+    if (raw is! String) {
+      throw McpServerDefinitionException.invalid('oauth_client');
+    }
+    return raw;
+  }
 
   static List<String> _strings(Object? raw, String field) {
     if (raw == null) {

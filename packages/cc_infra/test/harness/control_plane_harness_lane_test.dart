@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
@@ -16,7 +17,7 @@ void main() {
     networkEnabled: false,
     env: const {},
     workspaceId: 'ws-own',
-    agentId: 'agent-1',
+    runRole: RunRole.agent,
     conversationId: 'conv-1',
     spaceId: 'sp-1',
     runLogId: 'log-1',
@@ -28,7 +29,7 @@ void main() {
   const context = HarnessToolContext(
     workingDirectory: '.',
     workspaceId: 'ws-own',
-    agentId: 'agent-1',
+    runRole: 'agent',
     conversationId: 'conv-1',
     spaceId: 'sp-1',
   );

@@ -2,7 +2,7 @@
 title: 파이프라인 단계와 도메인 이벤트
 description: 단계 종류, 노드 라이브러리, 본문 키 34개, 실행 상태, 구성 필드, 트리거 이벤트, 페이로드 변수에 대한 레퍼런스입니다.
 slug: ko-KR/매뉴얼/레퍼런스/파이프라인-단계
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## 단계 종류(`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | 라우트 키를 반환하며, 일치하는 나가는 `routeKey` 간선만 실행하고 나머지는 건너뜁니다 |
 | `forEach` | `listen`과 같은 방식으로 일정이 잡힙니다. `flow.forEach`는 항목 프롬프트를 이어 붙여 한 번에 디스패치합니다 |
 | `terminal` | 완료 센티널(편집기가 자동으로 추가) |
+| `resource` | 다른 단계가 읽는 정의(에이전트 노드). 예약되지 않으며 트리거도, 단계 실행 행도 없음 |
 
 ## 노드 라이브러리
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | PR 댓글 게시 | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | 리뷰어 / 사용자 지정 / 통합 | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | 목표 추구 | `listen` | `goal.pursue` |
+| `agent.definition` | 에이전트 | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | 스페이스에 게시 / 알림 보내기 | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | 라우터(switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | 팀 디스패치 | `listen` | `team.dispatch` |
 | `human.gate` | 승인 게이트 | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | 항목별 반복 / 하위 파이프라인 호출 | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | 워크트리 정리 | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 핵심 단계 본문 구성
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. 호스트 OS 샌드박스(`<cc_root>/pipelines/<runId>/`)에서 실행됩니다. `repo_full_name`이 설정되어 있으면 읽기 전용 `GH_TOKEN`을 사용하며, `<stepId>_runDir`에 씁니다.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id`를 게시합니다.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. `submit_output`을 수집하며, 해결되지 않은 `{{key}}`가 있으면 실패합니다.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. 24시간 일시 중지 시간 제한에서 제외됩니다.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id`를 게시합니다.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). 하나의 출력 포트로 에이전트 실행 노드의 에이전트 입력에 연결되며, 흐름에 직접 엮이지 않습니다.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. `submit_output`을 수집하며, 해결되지 않은 `{{key}}`가 있으면 실패합니다.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. 24시간 일시 중지 제한에서 제외됩니다.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) 또는 `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** `repo_full_name`, `pr_number`(트리거 페이로드에서만), `consolidated_findings` 또는 `extras.message`(`@` 멘션은 무력화됨)를 읽습니다.
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey`(기본값 `approval_decision`), `outputSchema`(`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey`(단일 이어 붙인 디스패치).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (기본값 `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (단일 연결 디스패치).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey`(자기 재귀 불가).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** 오래된 워크트리 정리(`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, 또는 전체 스윕), 백업/정리(`extras.retentionDays`, 기본값 30), tree-sitter 인덱스, 스킬 스캔.
-- **내부 본문:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **내부 본문:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## 실행 및 단계 상태, 결과, 구성
 
-- **상태:** `Pending`, `Queued`(동시성 상한), `Running`, `Suspended`(오케스트레이션 승인과 목표를 제외하고 24시간 상한), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **상태:** `Pending`, `Queued` (동시성 상한), `Running`, `Suspended` (24시간 상한, 목표 제외), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **`StepResult` 팩토리:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (연결된 에이전트 노드의 ID, 순서대로), `agent` (인라인 `PipelineAgentSpec`), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **에이전트 해석:** 에이전트를 실행하는 노드에는 연결된 에이전트 노드 하나 이상 또는 인라인 `agent`가 필요합니다(`agentMissing`). 참조는 에이전트 노드를 지정해야 합니다(`agentRefInvalid`). 지침은 연결된 프롬프트를 연결 순서대로, 그다음 인라인 프롬프트를 쓰고, 스킬은 그 합집합입니다(아무것도 설정하지 않으면 모든 스킬을 제공). 모델과 추론 강도는 인라인 값이 있으면 그것을, 없으면 값을 설정한 첫 번째 연결 노드의 값을, 그것도 없으면 워크스페이스 기본값을 씁니다.
 
 ## 트리거 도메인 이벤트(24개)
 
@@ -63,7 +65,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | **PR** | 외부 PR 열림 | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR 게시됨 | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | PR 상태 변경됨 *(필터 가능)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR 병합됨 | `PrMerged` | `pr_id`, `agent_id` |
+| | PR 병합됨 | `PrMerged` | `pr_id` |
 | | PR 헤드 변경됨 | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | 리뷰가 오래됨 | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **티켓** | 티켓 생성됨 | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## 함께 보기
 
 - [파이프라인과 트리거](/ko-KR/매뉴얼/사용-가이드/파이프라인-만들기/)
-- [티켓, 파이프라인, 오케스트레이션](/ko-KR/매뉴얼/개념/티켓/)
-- [에이전트 구성과 티켓 수명 주기](/ko-KR/매뉴얼/레퍼런스/에이전트-구성/)
+- [티켓, 파이프라인, 하위 대화](/ko-KR/매뉴얼/개념/티켓/)
+- [실행 설정, 하위 대화, 티켓 수명 주기](/ko-KR/매뉴얼/레퍼런스/에이전트-구성/)

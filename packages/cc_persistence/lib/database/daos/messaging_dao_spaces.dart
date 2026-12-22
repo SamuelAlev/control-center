@@ -57,7 +57,7 @@ mixin _SpaceRows
               (t) =>
                   t.objectType.equals('space') &
                   t.objectId.equals(spaceId) &
-                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectType.equals('user') &
                   t.subjectRelation.equals('') &
                   t.relation.isIn(const [
                     'owner',
@@ -103,12 +103,21 @@ mixin _SpaceRows
       );
 
   /// Stamps (or clears, when [archivedAt] is null) a space's archive time.
-  /// `updatedAt` is deliberately untouched: archiving is a hide, not an
-  /// activity, so a restored space keeps its recency position in the list.
+  /// A space already archived keeps its time: a repeated or retried archive
+  /// does not move it. Its restore reopens the conversation trees its
+  /// archive marked (`conversations.archived_with_space`), not by time.
+  /// `updatedAt` is deliberately untouched:
+  /// archiving is a hide, not an activity, so a restored space keeps its
+  /// recency position in the list.
   Future<void> setSpaceArchived(String spaceId, DateTime? archivedAt) =>
-      (update(spacesTable)..where((t) => t.id.equals(spaceId))).write(
-        SpacesTableCompanion(archivedAt: Value(archivedAt)),
-      );
+      (update(spacesTable)..where(
+            (t) =>
+                t.id.equals(spaceId) &
+                (archivedAt == null
+                    ? const Constant(true)
+                    : t.archivedAt.isNull()),
+          ))
+          .write(SpacesTableCompanion(archivedAt: Value(archivedAt)));
 
   /// Marks whether a space is hidden from user-facing space lists and
   /// navigation.
@@ -142,19 +151,19 @@ mixin _SpaceRows
     await _deleteSpaceActivity(spaceId);
   });
 
-  /// Removes a single participant (agent or user) from a space.
+  /// Removes a person's participant seat from a space.
   ///
   /// The `participant` seat only. An `owner`, `editor` or `viewer` grant is
   /// who may open the space, not who sits in it, and is taken away through
   /// the grant path (which asks for `share`): removing a seat must never be a
   /// way to lock an owner out of their own space.
-  Future<void> removeParticipant(String spaceId, String principalId) =>
+  Future<void> removeParticipant(String spaceId, String userId) =>
       (delete(rebacTuplesTable)..where(
             (t) =>
                 t.objectType.equals('space') &
                 t.objectId.equals(spaceId) &
-                t.subjectType.isIn(const ['user', 'agent']) &
-                t.subjectId.equals(principalId) &
+                t.subjectType.equals('user') &
+                t.subjectId.equals(userId) &
                 t.subjectRelation.equals('') &
                 t.relation.equals('participant'),
           ))

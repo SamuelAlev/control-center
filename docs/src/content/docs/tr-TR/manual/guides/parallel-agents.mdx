@@ -1,71 +1,94 @@
 ---
-title: Ajanları paralel ve birlikte çalıştırma
-description: Ayrı alanlarla dosya çakışmalarını önleyin, ajanların birbirine soru sormasına ve iş devretmesine izin verin ya da /vibe ile arka plan çalışanlarını yönlendirin.
+title: Alt sohbetlerle ve paralel alanlarla çalışma
+description: İşi alanlara bölün, bir konuşmanın ajanının alt sohbet başlatmasına izin verin, onların mesajlarını ve raporlarını takip edin, onlara yazın ya da onları durdurun veya kapatın.
 slug: tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Her alan, depolarınızın kendi yalıtılmış kopyasını ve dalını aldığı için **izolasyon birimi ajan değil, alandır**.
-
-- **Farklı alanlar** = ayrı çalışma kopyaları ve dallar (paralel düzenlemeler için güvenli).
-- **Aynı alan** = paylaşılan çalışma kopyası ve dal (işbirliği için iyi, ör. biri düzenlerken diğeri inceler; aynı dosyaya eşzamanlı yazmalar birbirinin üzerine yazar).
+Her alan, depolarınızın kendi kopyasını ve dalını alır; bu nedenle **alan, yalıtımın birimidir**. Bir alanın içinde, bir konuşmanın ajanı görevin parçalarını, aynı çalışma kopyasında yanında çalışan **alt sohbetlere** devredebilir. Bir alt sohbet, kendi ajanı, görevi, modeli ve geçmişi olan sıradan bir konuşmadır; onu başlatan konuşmanın altında iç içe görünür.
 
 ## Doğru deseni seçme
 
 | Hedef | Kullanın |
 | --- | --- |
 | Aynı anda bağımsız kodlama görevleri | **Ayrı alanlar**, görev başına bir tane |
-| Bir değişikliği tartışan veya düzenleyip inceleyen iki ajan | **Tek alan**, ikisini de `@` ile anarak |
-| Birden fazla paralel alt görevi yöneten tek bir ajan | **Vibe modu** (`/vibe`) |
-| Sabit yayılım iş akışı (ör. PR incelemesi) | Bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) veya [orkestrasyon](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) |
+| Yan yana çalışabilen parçaları olan tek bir görev (araştırma, paket başına düzenlemeler, ikinci bir görüş) | **Alt sohbetler**, bir konuşmanın ajanı tarafından başlatılır |
+| Aynı çalışma kopyasında iki konu | Bir alanda **iki konuşma** (aynı dosyaya eşzamanlı yazımlar birbirinin üzerine yazar) |
+| Yalnızca işi bölen ve takip eden bir ajan | **Orkestrasyon** modundaki bir konuşma |
+| Tekrar tekrar çalıştırdığınız sabit bir yayılım | Bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) |
 
-Çalışma alanında çalışan her şeyi **Gözlemlenebilirlik → Canlı** bölümünde izleyin; burada transkriptleri inceleyebilir ve tek tek çalıştırmaları durdurabilirsiniz.
+Alanlar arasındaki çakışmalar, ikinci çekme isteği birleştirildiğinde olağan Git birleştirme çakışmaları olarak görünür. Bölmeden önce bir değişikliğin neye dokunduğunu [kod grafiği](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/#kod-grafiğiyle-kod-arayın) ile kontrol edin.
 
-### Birleştirme çakışmalarından kaçınma
+## Alt sohbetler isteme
 
-Her ajana ayrı bir modül veya dosya kapsamı verin ve önce bağımlılıkları [kod grafiği](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/#kod-grafiğiyle-kod-arayın) ile kontrol edin. Alanlar arasındaki çakışmalar, ikinci PR birleştirilirken normal Git birleştirme çakışmaları olarak görünür.
+İşin nasıl bölüneceğini söyleyin; ajan her parça için bir kez `spawn_agent` çağırır:
 
-## Ajanların birbirine soru sorması ve iş devretmesi
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Ajanların takım arkadaşlarını yoklaması veya onları boşuna beklemesi gerekmez. Bir ajanın yardıma ihtiyacı olduğunda şunu çağırır:
+Her alt sohbet şunları alır:
 
-- **`ask_agent`:** bir yanıt bekler (varsayılan 600 sn, en fazla 1.800 sn) ya da **arka planda** çalışır. Tamamlandığında (ya da 24 saat sonra başarısız veya süresi dolmuş olarak), soran ajan sonuçla bir kez uyandırılır.
-- **`consult_agent`:** becerilerine göre en uygun uzmanı alana ekler ve ona bir brif gönderir.
-- **`request_peer_review`:** bir inceleme bulgusu hakkında ikinci bir görüş ister.
-- **`send_to_agent`:** tek yönlü bir ileti gönderir.
-- **`delegate_task`:** başka bir ajana atanmış, izlenen bir alt bilet oluşturur ve sonuçlandığında devreden ajanı uyandırır.
-- **`agent_activity`:** başka bir ajanı uyandırmadan neler yaptığını inceler.
+- aynı konuşmanın alt öğeleri arasında benzersiz olan bir **başlık** (`Scout the callers`, `Migrate billing`);
+- onu başlatan ajan tarafından yazılmış bir **görev**; alt sohbetin başlamak için başka bir şeye ihtiyacı olmaz;
+- bir **model** ve **efor**; ajan başka birini belirtmedikçe üst öğesininki (`list_models` çalışma alanının neyi çalıştırabildiğini gösterir);
+- ajanın seçtiği beceriler ve isteğe bağlı olarak **salt okunur** araçlar.
 
-Bekleyen soruları konuşmanın **Genel → Sorular** bölümünde görüntüleyin ve iptal edin (**Soruyu iptal et** soranı uyandırmayı engeller; yanıtlayanın çalıştırmasını durdurmaz).
+Bir alt sohbet, üst öğesiyle aynı çalışma kopyası ve dalda çalışır, aynı kişi adına hareket eder ve asla üst öğesinden daha fazla araca sahip olmaz. Her birine kendi dosyalarını verin ya da salt okunur yapın; böylece birbirlerinin üzerine yazmazlar.
 
-**Sunucu tarafından uygulanan sınırlar:**
+**Orkestrasyon** modunda ajan kendisi hiçbir şeyi düzenlemez: işi alt sohbetlere böler, onları takip eder ve size rapor verir. Alt sohbetleri her zamanki gibi düzenler.
+
+## İşi takip etme
+
+- **Kenar çubuğunda:** alt sohbetler üst öğelerinin altında, girintili olarak durur; her biri çalıştığı sürece bir dönen simge ve kendi okunmamış sayısıyla birlikte gösterilir. Durdurulmuş bir alt sohbet soluk görünür. Alt öğelerini gizlemek için bir konuşmayı daraltın; daraltılmış bir konuşma, içindeki çalışan alt öğe sayısını gösterir.
+- **Üst öğenin akışında:** ikisi arasındaki iletiler kompakt satırlar olarak görünür (kimden, kime ve bir tür: **Soru**, **Yanıt**, **İlerleme** ya da **Rapor**), konuşma başlığına göre adlandırılır. Diğer ucun başlığına tıklayarak onu açın.
+- **Ajanlar bölümünde:** bir konuşmanın **Genel** panelinde konuşmanın kendi ajanı, ardından durumu (çalışıyor, sırada, bekliyor, askıda, boşta ya da durdurulmuş), modeli, eforu ve görevi ile doğrudan alt öğeleri görünür. Bir alt öğenin sekme başlığı aynı durumu ve neden beklediğini gösterir. Telefonda, konuşmanın ilerleme görünümü bunları aynı biçimde listeler. Bir alt öğeye tıklayarak onu kendi sekmesinde açın.
+- **[Çalıştırmalar sayfasında](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/#bir-çalıştırmayı-bulma):** her çalıştırma, konuşmasının yolu ile etiketlenir, örneğin `Release prep › Scout the callers`. Bir konuşmanın yalnızca alt öğelerine göre süzün.
+
+Bir alt sohbetin ajanı, üst öğesinin verdiği işi bitirdiğinde, son yanıtı üst öğeye **Rapor** olarak ulaşır ve üst öğenin ajanını uyandırır. Bir alt sohbet sorularını üst öğesine gönderir.
+
+Bir alt öğeye gönderilen bir mesaj, ancak çalıştırmalarından biri onu aldığında iletilmiş sayılır. O zamana kadar alt öğe nedenini gösterir:
+
+- **Sırada:** üst öğesi zaten dört alt öğe çalıştırıyor; biri bittiğinde başlar.
+- **Bekliyor:** çalıştırması, kendiliğinden kalkan ya da süresi dolan bir şeyi bekliyor; örneğin çalışma alanı bütçesi, bir kişinin çalışma ağacını devralması ya da bir hız sınırı. Neden, durumunun altında görünür.
+- **Askıda:** bir kişi onu durdurdu; biri ona yazana ya da askıdaki işini sürdürene kadar hiçbir şey çalışmaz.
+
+Bir alt öğenin ilk çalıştırması ya da ona gönderilen bir mesaj bir çalıştırma olmadan biterse (süresi dolduysa ya da reddedildiyse), alt öğe boşta kalır ve üst öğesi, başlamadığını ya da mesajı okumadığını söyleyen bir rapor alır.
+
+## Alt sohbete yazma
+
+Bir alt sohbet, sıradan bir sohbet sekmesi olarak açılır. Üst kısmında üst öğenin başlığı (onu açmak için tıklayın), en üstte sabitlenmiş alt sohbetin görevi ve **Kapat** görünür. Ona yazabilir, başarısız bir turu yeniden deneyebilir, modelini değiştirebilir ve adını değiştirebilirsiniz. Her zaman Ajan modundadır. Bir alt sohbette başlattığınız çalıştırma üst öğeye rapor göndermez: alt sohbetle konuşuyorsunuz.
+
+## Alt sohbeti durdurma veya kapatma
+
+- **Çalışmasını durdurun:** **Ajanlar** bölümündeki satırında **Durdur** düğmesine ya da kendi sekmesindeki durdurma düğmesine tıklayın. Çalıştırma biter ve alt sohbet açık kalır; biri ona yazana kadar bekler.
+- **Kapatın:** sekmesinin başlığındaki **Kapat** düğmesine tıklayın. Çalıştırması durur, bekleyen uyandırmaları iptal edilir ve üst öğesi artık ona yazamaz. Daha sonra ona yazmak, kökte başka bir alt sohbet için yer olduğu sürece onu yeniden açar.
+- **Bir konuşmanın altındaki her şey:** üst öğenin çalışmasını durdurun. Altındaki çalışan ya da sırada bekleyen her alt öğenin çalıştırmaları da durur; alt öğeler, bildikleriyle birlikte boşta kalarak yerinde durur. Siz onlara yazana kadar onları yeniden uyandıracak bir şey olmaz.
+
+Bir alt sohbet, kendi başına değil, ağacının tepesindeki konuşmayla birlikte arşivlenir. Ağacı ya da alanını arşivlemek, içindeki her çalıştırmayı durdurur (Çalıştırmalar sayfasında çalıştırma, bir hata olarak değil, **Durduruldu: konuşması arşivlendi** olarak görünür).
+
+## Sınırlar
+
+Sunucu bunları uygular:
 
 | Sınır | Değer |
 | --- | --- |
-| Soru ve devirler için en fazla zincir derinliği | 3 |
-| Soran ajan / hedef ajan başına bekleyen sorular | 10 / 20 |
-| Herhangi bir ajan çifti arasındaki mesajlar | Dakikada 10 |
-
-Devretme ayrıca döngüleri engeller ve devreden ajanın sahip olduğundan fazla özerklik ya da bütçe asla vermez.
-
-## Arka plan çalışanlarını yönlendirme (`/vibe`)
-
-**Vibe modunda** (yalnızca yerleşik adaptör), sohbetin ajanı salt okunur araçlara ve beş çalışan komutuna sahip bir **yönetmen** olur. Brifleri yazar ve değişen dosyaları doğrular; en fazla **8 arka plan çalışanı** düzenleme işini yapar.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Çalışanlar konuşma geçmişi olmadan başlar; bu nedenle iyi brifler tam dosyaları, komutları ve “tamamlandı”nın ne anlama geldiğini belirtir. Çalışanlar çalıştırma bitince sona erer ve aynı korumalara ve onay istemlerine uyar. Birbirine bağlı sıralı adımlar için bunun yerine bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) veya [Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) kullanın.
+| İç içe geçme | Bir konuşma alt öğeler başlatır; bir alt öğe bir kez daha alt öğe başlatabilir, daha derine değil |
+| Açık alt sohbetler | Kapatılmamış, ağaç başına 8 |
+| Aynı anda çalışan | Üst öğe başına 4; geri kalanı sıraya girer |
+| Mesaj uzunluğu | 16.384 karakter |
+| İki konuşma arasındaki mesajlar | Dakikada 10 |
+| Bir ağaçtaki mesajlar | Bir kişinin, ağacın konuşmalarından herhangi birindeki mesajı ile sonrakisi arasında 100 |
 
 ## İlgili kılavuzlar
 
+- [Model ve efor seçme](/tr-TR/kilavuz/nasil-yapilir/model-ve-efor-secme/)
 - [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
 - [Zamanlamalar ve olay uyandırmaları](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/)
 - [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 
 ## İlgili kavramlar
 
 - [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
-- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Biletler, pipeline'lar ve alt sohbetler](/tr-TR/kilavuz/kavramlar/biletler/)

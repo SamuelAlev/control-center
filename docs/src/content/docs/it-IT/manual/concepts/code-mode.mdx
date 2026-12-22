@@ -2,22 +2,22 @@
 title: Strumenti di contesto e modalità codice
 description: Perché gli agenti vedono un piccolo insieme di strumenti diretti in anticipo, come la cache dei prompt resta calda e come gli script della modalità codice chiamano gli strumenti in sicurezza in un processo bloccato.
 slug: it-IT/manuale/concetti/modalita-codice
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Inviare tutti i ~200 strumenti di Control Center a ogni turno spreca token e riduce la precisione del modello (la precisione nella selezione cala oltre ~30–50 strumenti a causa delle descrizioni sovrapposte). Control Center risolve entrambi i problemi con un **piccolo insieme di strumenti diretti**, un **caricamento compatibile con la cache dei prompt** e la **modalità codice (`repl`)**.
 
 ## Strumenti diretti, solo da script e differiti
 
-1. **Insieme diretto (~15 strumenti):** strumenti core per file e shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` e i verbi di risultato della modalità, sempre inviati per intero.
+1. **Insieme diretto (~15 strumenti):** strumenti core per file e shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message` e i verbi di risultato della modalità, sempre inviati per intero.
 2. **Strumenti solo da script (quando `repl` è disponibile):** raggiunti dentro gli script JavaScript tramite `tools.<name>(args)`. I loro schemi non arrivano mai al prompt del modello, risparmiando token e tenendo i risultati intermedi fuori dal contesto.
-3. **Strumenti differiti (caricati al primo uso):** strumenti che gli script non possono chiamare (approvazioni, delega, skill, policy, `eval`, `compact`) compaiono solo per nome e si caricano su richiesta tramite `search_tools` (harness integrato) o alla prima chiamata diretta. Con `--tool-deferral=off`, la differitura si disattiva mentre lo strumento solo da script resta solo da script.
+3. **Strumenti differiti (caricati al primo uso):** strumenti che gli script non possono chiamare (approvazioni, avvio di esecuzioni, skill, policy, `eval`, `compact`) compaiono solo per nome e si caricano su richiesta tramite `search_tools` (harness integrato) o alla prima chiamata diretta. Con `--tool-deferral=off`, la differitura si disattiva mentre gli strumenti solo da script restano solo da script.
 
 I client MCP esterni vedono sempre il `tools/list` completo (solo le esecuzioni di agenti avviate da Control Center ricevono la superficie ridotta `repl`).
 
 ## La cache dei prompt
 
-Le cache dei prompt dei provider confrontano prefissi di byte esatti (le letture costano circa il 10% dei token freschi e risparmiano i limiti di frequenza su Anthropic). Per mantenere alti i tassi di hit, l'harness **aggiunge soltanto**: nuovi messaggi in fondo e schemi degli strumenti appena caricati *dopo* il blocco degli strumenti in cache. Strumenti e prompt di sistema restano in cache per un'ora; i subagent della stessa forma sfalsano l'avvio così i fratelli leggono la voce di cache del primo figlio invece di ricostruirla.
+Le cache dei prompt dei provider confrontano prefissi di byte esatti (le letture costano circa il 10% dei token freschi e risparmiano i limiti di frequenza su Anthropic). Per mantenere alti i tassi di hit, l'harness **aggiunge soltanto**: nuovi messaggi in fondo e schemi degli strumenti appena caricati *dopo* il blocco degli strumenti in cache. Strumenti e prompt di sistema restano in cache per un'ora; le conversazioni figlie della stessa forma sfalsano l'avvio così i fratelli leggono la voce di cache della prima figlia invece di ricostruirla.
 
 ## Modalità codice (`repl`)
 

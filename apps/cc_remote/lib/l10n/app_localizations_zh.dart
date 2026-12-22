@@ -508,12 +508,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reassign => '重新分配';
 
   @override
-  String get noAgents => '暂无智能体';
-
-  @override
-  String get noAgentsDescription => '从此工作区中分配一位座席。';
-
-  @override
   String get statusOpen => '待处理';
 
   @override
@@ -932,9 +926,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mobilePermissions => '权限与审计';
 
   @override
-  String get mobilePlans => '计划';
-
-  @override
   String get mobileGoals => '监督目标';
 
   @override
@@ -1080,9 +1071,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mobileTicketAssignedFilter => '已分配';
 
   @override
-  String get mobileTicketAgentsLoadFailed => '无法加载智能体';
-
-  @override
   String get mobileTicketSearch => '搜索工单';
 
   @override
@@ -1137,16 +1125,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionWorkspaceScope => '工作区';
 
   @override
-  String get permissionAgentScope => '智能体';
-
-  @override
   String get permissionSpaceScope => '空间';
-
-  @override
-  String get permissionAgentContext => '在此空间中执行操作的智能体';
-
-  @override
-  String get permissionNoAgentContext => '未选择智能体';
 
   @override
   String get permissionTargetsFailed => '无法加载范围目标';
@@ -1220,9 +1199,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get permissionEffectiveDescription =>
       '在不指定操作参数时，此范围内的有效规则如下。下方的条件授权仅适用于匹配的请求；最终由服务器裁定。';
-
-  @override
-  String get permissionSpaceAgentNote => '未选择智能体。请在上方选择智能体，以查看专属规则。';
 
   @override
   String get permissionScopedGrants => '此范围内的规则';
@@ -1361,27 +1337,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionAuditFailed => '无法加载授权记录';
 
   @override
-  String get mobilePlansLoadFailed => '无法加载计划';
-
-  @override
-  String get mobilePlansEmpty => '暂无计划';
-
-  @override
-  String get mobilePlansEmptyDescription => '智能体提交的计划将在此显示，供你评审。';
-
-  @override
-  String get mobilePlanTitle => '规划';
-
-  @override
   String get mobilePlanMissing => '此计划已不在当前工作区中。';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count 个步骤';
-  }
-
-  @override
-  String get mobilePlanDraft => '草稿';
 
   @override
   String get mobilePlanProposed => '等待评审';
@@ -1394,26 +1350,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mobilePlanSuperseded => '已替代';
-
-  @override
-  String get mobilePlanExecuting => '执行中';
-
-  @override
-  String get mobilePlanSynthesizing => '汇总中';
-
-  @override
-  String get mobilePlanCompleted => '已完成';
-
-  @override
-  String get mobilePlanFailed => '失败';
-
-  @override
-  String get mobilePlanCancelled => '已取消';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return '修订 $revision';
-  }
 
   @override
   String get mobilePlanSteps => '步骤';
@@ -1430,94 +1366,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return '预估最高 $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => '选择';
-
-  @override
-  String get mobilePlanSelected => '已选中';
-
-  @override
-  String get mobilePlanEstimate => '估算费用';
-
-  @override
-  String get mobilePlanEstimateRequired => '请先估算计划费用，再批准执行。';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return '预估费用：$low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => '不可用';
-
-  @override
-  String get mobilePlanNoHardCap => '无硬性上限';
-
-  @override
-  String get mobilePlanExceedsBudget => '预估费用超出设定预算。请在批准前核查。';
-
-  @override
-  String get mobilePlanPartialEstimate => '此费用估算涵盖整个计划；所选步骤的费用可能更低。';
-
-  @override
-  String get mobilePlanConfirmAll => '开始执行整个计划？';
-
-  @override
-  String get mobilePlanConfirmSelected => '开始执行所选步骤？';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return '批准后将开始执行，可能产生费用。预估费用上限：$cost。预算上限：$cap。';
-  }
-
-  @override
-  String get mobilePlanApproveAll => '全部批准并执行';
-
-  @override
-  String get mobilePlanApproveSelected => '批准所选步骤并执行';
-
-  @override
-  String get mobilePlanWiden => '批准更多步骤';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return '允许再执行 $count 个步骤？这些步骤可能产生费用。当前执行费用上限：$cap。';
-  }
-
-  @override
-  String get mobilePlanChanged => '计划在评审期间发生变化。请打开最新修订版并重新估算。';
-
-  @override
   String get mobilePlanReject => '拒绝计划';
 
   @override
   String get mobilePlanRejectConfirm => '拒绝此计划？计划将不会执行。';
 
   @override
-  String get mobilePlanStop => '停止执行';
+  String get mobilePlanApproveAndRun => '批准并运行';
 
   @override
-  String get mobilePlanStopConfirm => '停止执行此计划？已完成的工作不会撤销。';
+  String get mobilePlanApproveConfirmTitle => '要批准此计划吗？';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return '执行编号：$runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending => '已批准。正在等待执行记录…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '已完成 $completed/$total 个执行步骤';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => '打开对话';
+  String get mobilePlanApproveConfirm => '此会话的智能体现在开始执行。该运行可能产生费用。';
 
   @override
   String get mobileGoalsTitle => '监督目标';
@@ -1596,17 +1457,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mobileGoalNoSpaces => '请先创建空间，再启动目标。';
-
-  @override
-  String get mobileGoalChooseAgent => '运行智能体';
-
-  @override
-  String get mobileGoalNoAgents => '请先添加使用中的智能体，再启动目标。';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '已选择 $name';
-  }
 
   @override
   String get mobileGoalObjectiveHint => '希望智能体实现什么目标？';
@@ -1784,9 +1634,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mobileSpacesName => '空间名称';
 
   @override
-  String get mobileSpacesAgents => '智能体';
-
-  @override
   String get mobileSpacesMembers => '人员';
 
   @override
@@ -1808,16 +1655,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mobileSpacesMode => '模式';
 
   @override
-  String get mobileSpacesModeChat => '聊天';
+  String get modeAgent => '智能体';
 
   @override
-  String get mobileSpacesModeReview => '评审（只读）';
+  String get modeReview => '审查';
 
   @override
-  String get mobileSpacesModePlan => '规划（只读）';
+  String get modePlan => '规划';
 
   @override
-  String get mobileSpacesModeOrchestrate => '编排';
+  String get modeOrchestrate => '编排';
+
+  @override
+  String get modeAgentDescription => '直接处理任务本身：读取文件、编辑文件并运行命令。';
+
+  @override
+  String get modePlanDescription => '阅读并提出计划供你批准。在你批准之前不做任何更改。';
+
+  @override
+  String get modeReviewDescription => '审查工作并报告发现的问题。不做任何更改。';
+
+  @override
+  String get modeOrchestrateDescription => '将工作委派给子会话并监督它们。它自己不能编辑文件或运行命令。';
 
   @override
   String get mobileSpacesAutonomy => '自主权限覆盖设置';
@@ -1869,9 +1728,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mobileSpacesRunning => '智能体运行中';
-
-  @override
-  String get mobileSpacesNoAgents => '此工作区中没有智能体';
 
   @override
   String get mobileSpacesNoMembers => '没有其他工作区成员';
@@ -2065,9 +1921,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get progressContext => '上下文与限制';
 
   @override
-  String get progressNoAgent => '没有可查看的智能体';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used/$window 个 token';
   }
@@ -2084,11 +1937,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String progressContextPercent(String percent) {
     return '占上下文窗口的 $percent%';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return '已配置的智能体月度上限：$amount';
   }
 
   @override
@@ -2120,7 +1968,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get progressContextDeferred => '延迟加载的工具';
 
   @override
-  String get progressContextSubagents => '子智能体';
+  String get progressContextSubagents => '子会话';
 
   @override
   String get progressContextRunner => '外部运行器';
@@ -2184,6 +2032,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get progressOpenPlan => '打开计划';
+
+  @override
+  String get progressHidePlan => '隐藏计划';
 
   @override
   String progressOpenDiff(String label) {
@@ -2424,14 +2275,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '运行已停止，因为其账户无法再通过身份验证。请重新登录，然后重试此轮。';
+      '运行已停止，因为未登录 Claude Code 账户，或其登录已失效。请在 设置 → 服务器 → 模型提供商 中登录，然后重试此轮。';
 
   @override
   String get transcriptSignInExpiredTitle => '提供方登录已过期';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '运行已停止，因为其提供方凭据已失效。请在 设置 → 提供方 中重新连接，然后重试此轮。';
+      '运行已停止，因为其提供商凭据已失效。请在 设置 → 服务器 → 模型提供商 中重新连接，然后重试此轮。';
 
   @override
   String get permissionHostExecution => '在主机上运行命令';
@@ -2798,13 +2649,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeKindAttempts => '投递失败三次。';
 
   @override
-  String get wakeKindAgentDeleted => '该智能体已不存在。';
+  String get wakeKindAgentDeleted => '该会话已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '该智能体已退役。';
+  String get wakeKindAgentNotDispatchable => '子会话已关闭。';
 
   @override
-  String get wakeKindAgentPaused => '该智能体已暂停。';
+  String get wakeKindConversationArchived => '该会话已归档。';
 
   @override
   String get wakeKindPersonRemoved => '其所代表的人员已离开工作区。';
@@ -2891,7 +2742,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeRefusalSettled => '此唤醒已经结束。';
 
   @override
-  String get goalRefusalAlreadyActive => '此智能体已有一个进行中的目标。';
+  String get goalRefusalAlreadyActive => '此会话已有一个进行中的目标。';
 
   @override
   String get goalRefusalNotInReview => '此目标未在等待评审。';
@@ -2915,15 +2766,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goalRefusalContractInvalid => '无法读取目标的约定。';
 
   @override
-  String get goalRefusalCheckerUnknown => '没有名为此的智能体。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多个智能体使用此名称。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '检查器必须是执行工作的智能体以外的另一个智能体。';
-
-  @override
   String get goalRefusalCommandInvalid => '无法读取此目标：';
 
   @override
@@ -2942,7 +2784,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeRuleRefusalExpiryRequired => '请设置结束日期或运行次数。';
 
   @override
-  String get wakeRuleRefusalLimitReached => '此会话或智能体的定时数量已达上限。';
+  String get wakeRuleRefusalLimitReached => '此会话的定时数量已达上限。';
 
   @override
   String get wakeRuleRefusalInvalidWhen => '无法识别该时间。';
@@ -3195,9 +3037,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get goalVerifiedBySelf => '由其自身验证（没有单独的检查器）';
-
-  @override
   String get goalClosedByPerson => '由人工在没有通过检查的情况下关闭';
 
   @override
@@ -3387,11 +3226,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleStatusEnded => '已结束';
 
   @override
-  String scheduleWakes(String agent) {
-    return '唤醒 $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return '下次运行 $time';
   }
@@ -3554,23 +3388,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wakeOriginImprovementReview => '改进评审';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '来自 $agent 的回复';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的回复',
+      'other': '来自 $agent 的回复',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '来自 $agent 的消息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的消息',
+      'other': '来自 $agent 的消息',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '唤醒 $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '来自父会话的已完成工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3756,9 +3597,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get improvementRefusalQueued => '此会话的评审已在排队等待运行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '该智能体不属于此工作区。';
-
-  @override
   String get steeringRefusalHeldByLimit => '在用量限额处挂起的消息无法手动发送。它们将等待暂停的运行继续。';
 
   @override
@@ -3789,43 +3627,78 @@ class AppLocalizationsZh extends AppLocalizations {
   String get heldSteeringOtherTitle => '由服务器挂起。你可以移除它们。';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '已为 $countString 个等待项唤醒检查器',
+      'unnamed': '已为 $countString 个等待项唤醒此会话的智能体',
+      'other': '已为 $countString 个等待项唤醒 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '已唤醒检查器',
+      'unnamed': '已唤醒此会话的智能体',
+      'other': '已唤醒 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已为 $countString 个等待项唤醒 $agent',
-      one: '已唤醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '服务器关闭期间错过了给检查器的唤醒。',
+      'unnamed': '服务器关闭期间错过了给此会话智能体的唤醒。',
+      'other': '服务器关闭期间错过了给 $agent 的唤醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '服务器关闭期间错过了给 $agent 的唤醒。';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未投递给检查器的唤醒。',
+      'unnamed': '未投递给此会话智能体的唤醒。',
+      'other': '未投递给 $agent 的唤醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '未投递给 $agent 的唤醒。';
+  String get wakeForChecker => '用于检查器';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已为此会话的智能体设置定时。',
+      'other': '已为 $agent 设置定时。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '已为 $agent 设置定时。';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此会话智能体的定时已结束。',
+      'other': '$agent 的定时已结束。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent 的定时已结束。';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '来自 $agent 的定时便签：';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此会话的智能体以自己的话留下了这条便签：',
+      'other': '$agent 以其自己的话留下了这条便签：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3874,8 +3747,91 @@ class AppLocalizationsZh extends AppLocalizations {
   String get steeringRefusalNeedsWrite => '你需要此空间仓库的写入权限，才能引导代表他人的运行。';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name 暂停了 $agent 的定时。';
+  String get refusalPlanAlreadyDecided => '该计划已被批准、拒绝或替换。';
+
+  @override
+  String get refusalConversationNotChild => '只有子会话可以通过这种方式停止或关闭。';
+
+  @override
+  String get refusalAgentChildClosed => '该子会话已关闭，不再接收消息。';
+
+  @override
+  String get refusalConversationChildTarget => '子会话不能在此使用。请选择它所属的会话。';
+
+  @override
+  String get refusalConversationChildMode => '子会话的模式无法更改。';
+
+  @override
+  String get refusalConversationChildArchive => '子会话会随其所属会话一起归档。请改为关闭它。';
+
+  @override
+  String get refusalConversationChildFork => '子会话不能分叉。请改为分叉其主会话。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此会话及其子会话发送的消息数已达到单轮允许的上限。请等主会话的下一轮开始后再试。';
+
+  @override
+  String get refusalAgentBusBusy => '此会话及其子会话正忙。请稍后再试。';
+
+  @override
+  String get refusalAgentRosterFull => '此会话的子会话数量已达上限，请先关闭一个。';
+
+  @override
+  String get refusalAgentTitleTaken => '此处的其他子会话已使用该标题。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子会话的标题必须为 1 到 80 个字符，且不能是 parent、all 或 you。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作区已无法运行该模型。请选择其他模型后重试。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作区默认模型无法在此服务器上运行。请为此会话选择一个模型，或在桌面或网页应用的 设置 → 工作区 → 模型 中更改默认模型。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作区无法运行该检查器模型。请选择其他检查器。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有该智能体所代表的成员或工作区管理员可以回答此请求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '这类操作总是需要确认，规则无法允许它。';
+
+  @override
+  String get refusalStorageBusy => '服务器的数据库目前繁忙，请稍后再试。';
+
+  @override
+  String get refusalStorageFull => '服务器磁盘已满，无法保存任何内容。服务器所有者需要先释放一些空间。';
+
+  @override
+  String get refusalStorageDamaged => '此工作区的数据已损坏。服务器所有者需要从备份中恢复。';
+
+  @override
+  String get refusalStorageReadOnly => '在服务器所有者从备份中恢复之前，此工作区为只读，无法保存更改。';
+
+  @override
+  String get refusalStorageNewerSchema => '这些数据由更新版本的服务器写入。请更新服务器后再试。';
+
+  @override
+  String get refusalStorageForeignFile =>
+      '服务器发现了一个不是它写入的数据库文件。服务器所有者需要检查服务器的数据文件夹。';
+
+  @override
+  String get refusalWorkspaceDeleted => '此工作区已被删除。';
+
+  @override
+  String get refusalIdempotencyInProgress => '此请求仍在处理中。请等待其完成后再查看结果。';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name 暂停了此会话智能体的定时。',
+      'other': '$name 暂停了 $agent 的定时。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3883,6 +3839,203 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notifDigestRequest => '等待你的回答';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed => '无法加载工作区的成员';
+
+  @override
+  String get mobileTicketNoAssignees => '此工作区没有可分配的成员';
+
+  @override
+  String get mobileTicketUnassign => '取消分配';
+
+  @override
+  String get ticketStartWithAi => '用 AI 开始';
+
+  @override
+  String get ticketOpenAiConversation => '打开 AI 对话';
+
+  @override
+  String get ticketStartNoModel => '没有可用于开始的模型。请先在桌面应用中设置工作区默认模型。';
+
+  @override
+  String get ticketStartClosed => '此工单已关闭。';
+
+  @override
+  String get ticketStartNoSpace => '此工单没有可工作的空间。';
+
+  @override
+  String get ticketStartAlreadyStarted => '已有对话在处理此工单。';
+
+  @override
+  String get runSettingsTitle => '模型';
+
+  @override
+  String get runSettingsModelsFailed => '无法加载模型';
+
+  @override
+  String get runSettingsNoModels => '没有可用的模型。请先在桌面应用中连接提供方。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String get runSettingsEffortDefault => '默认';
+
+  @override
+  String get runSettingsWorkspaceDefault => '使用工作区默认值';
+
+  @override
+  String get runSettingsNoWorkspaceDefault => '未设置工作区默认值';
+
+  @override
+  String get runSettingsPickModel => '选择模型';
+
+  @override
+  String get runSettingsProviderSignIn => '登录提供商';
+
+  @override
+  String get runSettingsProviderMissing => '没有可用模型';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      '此工作区暂时无法运行任何模型。请在桌面或网页应用的 设置 → 服务器 → 模型提供商 中登录模型提供商，以便与智能体聊天。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作区暂时无法运行任何模型。请让服务器所有者登录模型提供商，以便你与智能体聊天。';
+
+  @override
+  String get composerModelsUnknownNotice => '无法读取此工作区可运行的模型列表。你仍然可以发送消息。';
+
+  @override
+  String get runSettingsModelsUnreadable => '模型提供商暂时无法读取，因此无法列出任何模型。请重试。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '无法读取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。更改模型';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => '默认';
+
+  @override
+  String get agentAssistant => '助手';
+
+  @override
+  String get agentMessageKindQuestion => '问题';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '进度';
+
+  @override
+  String get agentMessageKindReport => '报告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '从 $from 发送给 $to 的消息';
+  }
+
+  @override
+  String get agentMessageShowMore => '显示更多';
+
+  @override
+  String get agentMessageShowLess => '收起';
+
+  @override
+  String get progressSubAgentIdle => '空闲';
+
+  @override
+  String get progressSubAgentStopped => '已停止';
+
+  @override
+  String get progressSubAgentReadOnly => '只读';
+
+  @override
+  String get progressStopSubAgent => '停止';
+
+  @override
+  String get progressChildConversations => '子会话';
+
+  @override
+  String get progressNoChildConversations => '此会话的智能体尚未启动任何子会话';
+
+  @override
+  String get progressChildQueued => '排队中';
+
+  @override
+  String progressOpenChild(String title) {
+    return '打开$title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '停止$title？';
+  }
+
+  @override
+  String get progressStopChildBody => '其当前运行将停止。子会话保持打开，你在其中发言时会重新运行。';
+
+  @override
+  String get progressCloseChild => '关闭';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '关闭 $title？';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      '该子会话的运行将停止，其待处理的唤醒将被取消。其父会话将无法再向它写入；你亲自在其中发送消息即可重新打开。';
+
+  @override
+  String get progressRunChecker => '检查器';
+
+  @override
+  String get progressRunSubagent => '子智能体';
+
+  @override
+  String get goalCheckerDefault => '默认检查者';
+
+  @override
+  String get goalCheckerDefaultDetail => '空间的检查者，或对话的模型';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '由 $model 检查';
+  }
+
+  @override
+  String get workModel => '模型';
+
+  @override
+  String get workModelConversation => '对话的模型';
+
+  @override
+  String get workModelConversationDetail => '对话所用的模型，或工作区默认值';
+
+  @override
+  String get refusalConversationArchived => '此会话已归档。请取消归档后再重新启动其智能体。';
+
+  @override
+  String get refusalSpaceArchived => '此空间已归档。请恢复它，以重新启动其智能体。';
+
+  @override
+  String get childStateHeld => '已挂起';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get workRunSettingsMissing => '请先选择模型：此对话没有模型，且工作区也没有默认值。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3906,6 +4059,45 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get permissionNotInEffect => '此操作設為拒絕時不生效';
+
+  @override
+  String get mobilePlanApproveAndRun => '核准並執行';
+
+  @override
+  String get mobilePlanApproveConfirmTitle => '要批准此計畫嗎？';
+
+  @override
+  String get mobilePlanApproveConfirm => '對話的代理會立即開始執行計畫。此執行可能會產生費用。';
+
+  @override
+  String get modeAgent => '代理';
+
+  @override
+  String get modeReview => '審查';
+
+  @override
+  String get modePlan => '規劃';
+
+  @override
+  String get modeOrchestrate => '編排';
+
+  @override
+  String get modeAgentDescription => '親自處理任務：閱讀、編輯檔案並執行指令。';
+
+  @override
+  String get modePlanDescription => '閱讀並提出計畫供你批准。在你批准前不作任何變更。';
+
+  @override
+  String get modeReviewDescription => '檢閱工作並回報發現的問題。不作任何變更。';
+
+  @override
+  String get modeOrchestrateDescription => '將工作委派給子對話並加以監督。本身不能編輯檔案或執行指令。';
+
+  @override
+  String get progressContextSubagents => '子對話';
+
+  @override
+  String get progressHidePlan => '隱藏計畫';
 
   @override
   String get credentialsConnectCodePrompt => '確認代碼';
@@ -3936,6 +4128,14 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String get credentialsSignInPhoneUnreachable =>
       '無法從手機安全存取此伺服器的登入回傳地址。請在桌面應用程式中登入，或請伺服器擁有者設定公開的 HTTPS 地址。';
+
+  @override
+  String get transcriptClaudeSignInExpiredBody =>
+      '執行已停止，因為沒有登入任何 Claude Code 帳號，或其登入已失效。請在 設定 → 伺服器 → 模型供應商 中登入，然後重試此回合。';
+
+  @override
+  String get transcriptSignInExpiredBody =>
+      '執行已停止，因為其供應商憑證已失效。請在 設定 → 伺服器 → 模型供應商 中重新連接，然後重試此回合。';
 
   @override
   String get permissionHostExecution => '在主機上執行指令';
@@ -4302,13 +4502,13 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeKindAttempts => '傳遞已失敗三次。';
 
   @override
-  String get wakeKindAgentDeleted => '代理已不存在。';
+  String get wakeKindAgentDeleted => '對話已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '此代理已退役。';
+  String get wakeKindAgentNotDispatchable => '該子對話已關閉。';
 
   @override
-  String get wakeKindAgentPaused => '代理已暫停。';
+  String get wakeKindConversationArchived => '對話已封存。';
 
   @override
   String get wakeKindPersonRemoved => '其代表的人已離開工作區。';
@@ -4396,7 +4596,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeRefusalSettled => '此喚醒已經完結。';
 
   @override
-  String get goalRefusalAlreadyActive => '此代理已有進行中的目標。';
+  String get goalRefusalAlreadyActive => '此對話已有進行中的目標。';
 
   @override
   String get goalRefusalNotInReview => '此目標並未等待審核。';
@@ -4420,15 +4620,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get goalRefusalContractInvalid => '無法讀取目標的約定內容。';
 
   @override
-  String get goalRefusalCheckerUnknown => '沒有代理使用此名稱。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多於一個代理使用此名稱。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '審核代理必須是執行工作的代理以外的另一個代理。';
-
-  @override
   String get goalRefusalCommandInvalid => '無法讀取此目標：';
 
   @override
@@ -4447,7 +4638,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeRuleRefusalExpiryRequired => '請設定結束日期或執行次數。';
 
   @override
-  String get wakeRuleRefusalLimitReached => '此對話或此代理的排程數量已達上限。';
+  String get wakeRuleRefusalLimitReached => '此對話的排程數量已達上限。';
 
   @override
   String get wakeRuleRefusalInvalidWhen => '無法讀取該時間。';
@@ -4700,9 +4891,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get goalVerifiedBySelf => '由其自身驗證（沒有另設審核代理）';
-
-  @override
   String get goalClosedByPerson => '由人手在沒有通過檢查的情況下結束';
 
   @override
@@ -4893,11 +5081,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get scheduleStatusEnded => '已結束';
 
   @override
-  String scheduleWakes(String agent) {
-    return '喚醒 $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return '下次執行 $time';
   }
@@ -5060,23 +5243,30 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get wakeOriginImprovementReview => '改進審核';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '來自 $agent 的回覆';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的回覆',
+      'other': '來自 $agent 的回覆',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '來自 $agent 的訊息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的訊息',
+      'other': '來自 $agent 的訊息',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '為 $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話已完成的工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -5262,9 +5452,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get improvementRefusalQueued => '此對話的改進審核已在等待執行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '該代理不屬於此工作區。';
-
-  @override
   String get steeringRefusalHeldByLimit => '用量上限處保留的訊息不能手動傳送。它們會等待暫停的執行繼續。';
 
   @override
@@ -5294,43 +5481,78 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get heldSteeringOtherTitle => '由伺服器保留。你可以將其移除。';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '已為 $countString 個等待中項目喚醒檢查器',
+      'unnamed': '已為 $countString 個等待中項目喚醒此對話的代理',
+      'other': '已為 $countString 個等待中項目喚醒 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '已喚醒檢查器',
+      'unnamed': '已喚醒此對話的代理',
+      'other': '已喚醒 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已為 $countString 個等待中項目喚醒 $agent',
-      one: '已喚醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '伺服器關閉期間錯過了檢查器的喚醒。',
+      'unnamed': '伺服器關閉期間錯過了此對話代理的喚醒。',
+      'other': '伺服器關閉期間錯過了 $agent 的喚醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '伺服器關閉期間錯過了 $agent 的喚醒。';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未能傳遞檢查器的喚醒。',
+      'unnamed': '未能傳遞此對話代理的喚醒。',
+      'other': '未能傳遞 $agent 的喚醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '未能傳遞 $agent 的喚醒。';
+  String get wakeForChecker => '為檢查器';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已為此對話的代理設定排程。',
+      'other': '已為 $agent 設定排程。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '已為 $agent 設定排程。';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話代理的排程已結束。',
+      'other': '$agent 的排程已結束。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent 的排程已結束。';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '$agent 的排程備註：';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話的代理為自己留下此備註，原文如下：',
+      'other': '$agent 為自己留下此備註，原文如下：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -5378,8 +5600,91 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get steeringRefusalNeedsWrite => '你需要此空間儲存庫嘅寫入權限，才可以引導代表其他人執行嘅執行。';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name 已暫停 $agent 嘅排程。';
+  String get refusalPlanAlreadyDecided => '此計畫已獲批准、被拒絕或已被取代。';
+
+  @override
+  String get refusalConversationNotChild => '只有子對話可以用這種方式停止或關閉。';
+
+  @override
+  String get refusalAgentChildClosed => '該子對話已關閉，不再接收訊息。';
+
+  @override
+  String get refusalConversationChildTarget => '無法在此使用子對話。請選擇它所屬的對話。';
+
+  @override
+  String get refusalConversationChildMode => '無法變更子對話的模式。';
+
+  @override
+  String get refusalConversationChildArchive => '子對話會隨所屬對話一併封存。請改為關閉它。';
+
+  @override
+  String get refusalConversationChildFork => '無法分支子對話。請改為分支其主對話。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此對話及其子對話已發送一輪所允許的訊息數量上限。請待主對話的下一輪開始後再試。';
+
+  @override
+  String get refusalAgentBusBusy => '此對話及其子對話目前忙碌中。請稍後再試。';
+
+  @override
+  String get refusalAgentRosterFull => '此對話已達可容納的子對話數量上限。請先關閉一個。';
+
+  @override
+  String get refusalAgentTitleTaken => '此處的另一個子對話已使用該標題。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子對話的標題須為 1 至 80 個字元，且不能是 parent、all 或 you。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作區已無法執行該模型。請選擇其他模型後再試。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作區預設模型無法在此伺服器上執行。請為此對話選擇一個模型，或在桌面或網頁版應用程式的 設定 → 工作區 → 模型 中變更預設值。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作區無法執行該檢查器模型。請選擇其他檢查器。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有此代理所代表的人或工作區管理員可以回覆此請求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '此類動作每次都會詢問，規則無法允許。';
+
+  @override
+  String get refusalStorageBusy => '伺服器的資料庫而家忙碌中，請稍後再試。';
+
+  @override
+  String get refusalStorageFull => '伺服器的磁碟已滿，無法儲存任何內容。伺服器擁有者需要先釋放一些空間。';
+
+  @override
+  String get refusalStorageDamaged => '此工作區的資料已損壞。伺服器擁有者需要從備份還原。';
+
+  @override
+  String get refusalStorageReadOnly => '在伺服器擁有者從備份還原之前，此工作區為唯讀，無法儲存變更。';
+
+  @override
+  String get refusalStorageNewerSchema => '這份資料是由較新版本的伺服器寫入。請更新伺服器後再試一次。';
+
+  @override
+  String get refusalStorageForeignFile =>
+      '伺服器發現一個並非它寫入的資料庫檔案。伺服器擁有者需要檢查伺服器的資料夾。';
+
+  @override
+  String get refusalWorkspaceDeleted => '此工作區已被刪除。';
+
+  @override
+  String get refusalIdempotencyInProgress => '此要求仍在處理中。請等它完成後再查看結果。';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name 已暫停此對話代理嘅排程。',
+      'other': '$name 已暫停 $agent 嘅排程。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -5387,6 +5692,203 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get notifDigestRequest => '等待你回覆';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed => '無法載入工作區的成員';
+
+  @override
+  String get mobileTicketNoAssignees => '此工作區沒有可指派的成員';
+
+  @override
+  String get mobileTicketUnassign => '取消指派';
+
+  @override
+  String get ticketStartWithAi => '以 AI 開始';
+
+  @override
+  String get ticketOpenAiConversation => '開啟 AI 對話';
+
+  @override
+  String get ticketStartNoModel => '沒有可用於開始的模型。請先在桌面應用程式中設定工作區的預設模型。';
+
+  @override
+  String get ticketStartClosed => '此工單已關閉。';
+
+  @override
+  String get ticketStartNoSpace => '此工單沒有可供工作的空間。';
+
+  @override
+  String get ticketStartAlreadyStarted => '已有對話正在處理此工單。';
+
+  @override
+  String get runSettingsTitle => '模型';
+
+  @override
+  String get runSettingsModelsFailed => '無法載入模型';
+
+  @override
+  String get runSettingsNoModels => '沒有可用的模型。請在桌面應用程式中連接供應商。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String get runSettingsEffortDefault => '預設';
+
+  @override
+  String get runSettingsWorkspaceDefault => '使用工作區預設';
+
+  @override
+  String get runSettingsNoWorkspaceDefault => '工作區未設定預設';
+
+  @override
+  String get runSettingsPickModel => '選擇模型';
+
+  @override
+  String get runSettingsProviderSignIn => '登入供應商';
+
+  @override
+  String get runSettingsProviderMissing => '沒有可用的模型';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      '此工作區暫時無法執行任何模型。請在桌面或網頁版應用程式的 設定 → 伺服器 → 模型供應商 中登入模型供應商，以便與代理對話。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作區暫時無法執行任何模型。請伺服器擁有者登入模型供應商，以便你與代理對話。';
+
+  @override
+  String get composerModelsUnknownNotice => '無法讀取此工作區可執行的模型清單。你仍可傳送訊息。';
+
+  @override
+  String get runSettingsModelsUnreadable => '剛才無法讀取模型供應商，因此無法列出任何模型。請再試一次。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '無法讀取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。更改模型';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => '預設';
+
+  @override
+  String get agentAssistant => '助理';
+
+  @override
+  String get agentMessageKindQuestion => '問題';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '進度';
+
+  @override
+  String get agentMessageKindReport => '報告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '由 $from 發送給 $to 的訊息';
+  }
+
+  @override
+  String get agentMessageShowMore => '顯示更多';
+
+  @override
+  String get agentMessageShowLess => '顯示較少';
+
+  @override
+  String get progressSubAgentIdle => '閒置';
+
+  @override
+  String get progressSubAgentStopped => '已停止';
+
+  @override
+  String get progressSubAgentReadOnly => '唯讀';
+
+  @override
+  String get progressStopSubAgent => '停止';
+
+  @override
+  String get progressChildConversations => '子對話';
+
+  @override
+  String get progressNoChildConversations => '此對話的代理尚未開始任何子對話';
+
+  @override
+  String get progressChildQueued => '已排入佇列';
+
+  @override
+  String progressOpenChild(String title) {
+    return '開啟$title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '要停止$title嗎？';
+  }
+
+  @override
+  String get progressStopChildBody => '其目前的執行會停止。子對話會保持開啟，你在其中發送訊息時它會再次執行。';
+
+  @override
+  String get progressCloseChild => '關閉';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '要關閉 $title 嗎？';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      '其執行將會停止，待處理的喚醒會取消。其父對話將無法再寫入此子對話；由你親自在其中撰寫，即會重新開啟。';
+
+  @override
+  String get progressRunChecker => '檢查器';
+
+  @override
+  String get progressRunSubagent => '子代理';
+
+  @override
+  String get goalCheckerDefault => '預設檢查器';
+
+  @override
+  String get goalCheckerDefaultDetail => '空間的檢查器，或對話的模型';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '由 $model 檢查';
+  }
+
+  @override
+  String get workModel => '模型';
+
+  @override
+  String get workModelConversation => '對話的模型';
+
+  @override
+  String get workModelConversationDetail => '對話所用的模型，或工作區預設';
+
+  @override
+  String get refusalConversationArchived => '此對話已封存。請取消封存，以再次啟動其代理。';
+
+  @override
+  String get refusalSpaceArchived => '此空間已封存。請取消封存，以再次啟動其代理。';
+
+  @override
+  String get childStateHeld => '已保留';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get workRunSettingsMissing => '請先選擇模型：此對話未設定模型，而工作區也沒有預設。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -5895,12 +6397,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get reassign => '重新指派';
 
   @override
-  String get noAgents => '沒有代理';
-
-  @override
-  String get noAgentsDescription => '從此工作區指派代理。';
-
-  @override
   String get statusOpen => '開啟';
 
   @override
@@ -6319,9 +6815,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mobilePermissions => '權限與稽核';
 
   @override
-  String get mobilePlans => '計畫';
-
-  @override
   String get mobileGoals => '監督目標';
 
   @override
@@ -6467,9 +6960,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mobileTicketAssignedFilter => '已指派';
 
   @override
-  String get mobileTicketAgentsLoadFailed => '無法載入代理';
-
-  @override
   String get mobileTicketSearch => '搜尋工單';
 
   @override
@@ -6524,16 +7014,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get permissionWorkspaceScope => '工作區';
 
   @override
-  String get permissionAgentScope => '代理';
-
-  @override
   String get permissionSpaceScope => '空間';
-
-  @override
-  String get permissionAgentContext => '在此空間中執行操作的代理';
-
-  @override
-  String get permissionNoAgentContext => '未選擇代理';
 
   @override
   String get permissionTargetsFailed => '無法載入範圍目標';
@@ -6607,9 +7088,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get permissionEffectiveDescription =>
       '在不指定操作引數時，此範圍內的有效規則如下。下方的條件授權僅適用於符合的請求；最終由伺服器裁定。';
-
-  @override
-  String get permissionSpaceAgentNote => '未選擇代理。請在上方選擇代理，以查看專屬規則。';
 
   @override
   String get permissionScopedGrants => '此範圍內的規則';
@@ -6748,27 +7226,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get permissionAuditFailed => '無法載入授權紀錄';
 
   @override
-  String get mobilePlansLoadFailed => '無法載入計畫';
-
-  @override
-  String get mobilePlansEmpty => '尚無計畫';
-
-  @override
-  String get mobilePlansEmptyDescription => '代理提交的計畫將在此顯示，供你審查。';
-
-  @override
-  String get mobilePlanTitle => '規劃';
-
-  @override
   String get mobilePlanMissing => '此計畫已不在目前工作區中。';
-
-  @override
-  String mobilePlanStepCount(int count) {
-    return '$count 個步驟';
-  }
-
-  @override
-  String get mobilePlanDraft => '草稿';
 
   @override
   String get mobilePlanProposed => '等待審查';
@@ -6781,26 +7239,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mobilePlanSuperseded => '已取代';
-
-  @override
-  String get mobilePlanExecuting => '執行中';
-
-  @override
-  String get mobilePlanSynthesizing => '彙整中';
-
-  @override
-  String get mobilePlanCompleted => '已完成';
-
-  @override
-  String get mobilePlanFailed => '失敗';
-
-  @override
-  String get mobilePlanCancelled => '已取消';
-
-  @override
-  String mobilePlanRevision(String revision) {
-    return '修訂版 $revision';
-  }
 
   @override
   String get mobilePlanSteps => '步驟';
@@ -6817,94 +7255,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String mobilePlanStepCost(String cost) {
-    return '預估最高 $cost';
-  }
-
-  @override
-  String get mobilePlanSelect => '選擇';
-
-  @override
-  String get mobilePlanSelected => '已選中';
-
-  @override
-  String get mobilePlanEstimate => '估算費用';
-
-  @override
-  String get mobilePlanEstimateRequired => '請先估算計畫費用，再核准執行。';
-
-  @override
-  String mobilePlanEstimatedCost(String low, String high) {
-    return '預估費用：$low–$high';
-  }
-
-  @override
-  String get mobilePlanCostUnknown => '不可用';
-
-  @override
-  String get mobilePlanNoHardCap => '無硬性上限';
-
-  @override
-  String get mobilePlanExceedsBudget => '預估費用超出設定預算。請在核准前確認。';
-
-  @override
-  String get mobilePlanPartialEstimate => '此費用估算涵蓋整個計畫；所選步驟的費用可能更低。';
-
-  @override
-  String get mobilePlanConfirmAll => '開始執行整個計畫？';
-
-  @override
-  String get mobilePlanConfirmSelected => '開始執行所選步驟？';
-
-  @override
-  String mobilePlanExecutionConfirmation(String cost, String cap) {
-    return '核准後將開始執行，可能產生費用。預估費用上限：$cost。預算上限：$cap。';
-  }
-
-  @override
-  String get mobilePlanApproveAll => '全部核准並執行';
-
-  @override
-  String get mobilePlanApproveSelected => '核准所選步驟並執行';
-
-  @override
-  String get mobilePlanWiden => '核准更多步驟';
-
-  @override
-  String mobilePlanWidenConfirm(String count, String cap) {
-    return '允許再執行 $count 個步驟？這些步驟可能產生費用。目前執行費用上限：$cap。';
-  }
-
-  @override
-  String get mobilePlanChanged => '計畫在審查期間發生變化。請開啟最新修訂版並重新估算。';
-
-  @override
   String get mobilePlanReject => '拒絕計畫';
 
   @override
   String get mobilePlanRejectConfirm => '拒絕此計畫？計畫將不會執行。';
 
   @override
-  String get mobilePlanStop => '停止執行';
+  String get mobilePlanApproveAndRun => '核准並執行';
 
   @override
-  String get mobilePlanStopConfirm => '停止執行此計畫？已完成的工作不會撤銷。';
+  String get mobilePlanApproveConfirmTitle => '要核准此計畫嗎？';
 
   @override
-  String mobilePlanRunId(String runId) {
-    return '執行編號：$runId';
-  }
-
-  @override
-  String get mobilePlanExecutionPending => '已核准。正在等待執行紀錄…';
-
-  @override
-  String mobilePlanProgress(String completed, String total) {
-    return '已完成 $completed/$total 個執行步驟';
-  }
-
-  @override
-  String get mobilePlanOpenConversation => '開啟對話';
+  String get mobilePlanApproveConfirm => '此對話的代理會立即開始執行。此次執行可能產生費用。';
 
   @override
   String get mobileGoalsTitle => '監督目標';
@@ -6983,17 +7346,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mobileGoalNoSpaces => '請先建立空間，再啟動目標。';
-
-  @override
-  String get mobileGoalChooseAgent => '使用代理執行';
-
-  @override
-  String get mobileGoalNoAgents => '請先新增使用中的代理，再啟動目標。';
-
-  @override
-  String mobileGoalSelectedAgent(String name) {
-    return '已選擇 $name';
-  }
 
   @override
   String get mobileGoalObjectiveHint => '希望代理實現什麼目標？';
@@ -7171,9 +7523,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mobileSpacesName => '空間名稱';
 
   @override
-  String get mobileSpacesAgents => '代理';
-
-  @override
   String get mobileSpacesMembers => '人員';
 
   @override
@@ -7195,16 +7544,28 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get mobileSpacesMode => '模式';
 
   @override
-  String get mobileSpacesModeChat => '聊天';
+  String get modeAgent => '代理';
 
   @override
-  String get mobileSpacesModeReview => '審查（唯讀）';
+  String get modeReview => '審查';
 
   @override
-  String get mobileSpacesModePlan => '規劃（唯讀）';
+  String get modePlan => '規劃';
 
   @override
-  String get mobileSpacesModeOrchestrate => '編排';
+  String get modeOrchestrate => '編排';
+
+  @override
+  String get modeAgentDescription => '直接處理任務本身：讀取、編輯檔案並執行指令。';
+
+  @override
+  String get modePlanDescription => '讀取並提出計畫供你核准。在你核准前不會變更任何內容。';
+
+  @override
+  String get modeReviewDescription => '檢閱工作並回報發現的問題。不會變更任何內容。';
+
+  @override
+  String get modeOrchestrateDescription => '把工作交給子對話並監督它們。本身不能編輯檔案或執行指令。';
 
   @override
   String get mobileSpacesAutonomy => '自主程度覆寫設定';
@@ -7256,9 +7617,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mobileSpacesRunning => '代理執行中';
-
-  @override
-  String get mobileSpacesNoAgents => '此工作區中沒有代理';
 
   @override
   String get mobileSpacesNoMembers => '沒有其他工作區成員';
@@ -7452,9 +7810,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get progressContext => '上下文與限制';
 
   @override
-  String get progressNoAgent => '沒有可查看的代理';
-
-  @override
   String progressContextReading(String used, String window) {
     return '$used/$window 個 token';
   }
@@ -7471,11 +7826,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String progressContextPercent(String percent) {
     return '占上下文視窗的 $percent%';
-  }
-
-  @override
-  String progressMonthlyBudget(String amount) {
-    return '已設定的代理月度上限：$amount';
   }
 
   @override
@@ -7507,7 +7857,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get progressContextDeferred => '延遲載入的工具';
 
   @override
-  String get progressContextSubagents => '子代理';
+  String get progressContextSubagents => '子對話';
 
   @override
   String get progressContextRunner => '外部執行器';
@@ -7571,6 +7921,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get progressOpenPlan => '開啟計畫';
+
+  @override
+  String get progressHidePlan => '隱藏計畫';
 
   @override
   String progressOpenDiff(String label) {
@@ -7810,14 +8163,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get transcriptClaudeSignInExpiredBody =>
-      '執行已停止，因為其帳號無法再通過驗證。請重新登入，然後重試此回合。';
+      '執行已停止，因為未登入任何 Claude Code 帳號，或其登入已無法使用。請在 設定 → 伺服器 → 模型供應商 中登入，然後重試此回合。';
 
   @override
   String get transcriptSignInExpiredTitle => '提供者登入已過期';
 
   @override
   String get transcriptSignInExpiredBody =>
-      '執行已停止，因為其提供者憑證已失效。請在 設定 → 提供者 中重新連線，然後重試此回合。';
+      '執行已停止，因為其提供者憑證已無法使用。請在 設定 → 伺服器 → 模型供應商 中重新連線，然後重試此回合。';
 
   @override
   String get permissionHostExecution => '在主機上執行指令';
@@ -8184,13 +8537,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeKindAttempts => '傳送失敗三次。';
 
   @override
-  String get wakeKindAgentDeleted => '此代理已不存在。';
+  String get wakeKindAgentDeleted => '此對話已不存在。';
 
   @override
-  String get wakeKindAgentNotDispatchable => '此代理已退役。';
+  String get wakeKindAgentNotDispatchable => '子對話已關閉。';
 
   @override
-  String get wakeKindAgentPaused => '此代理已暫停。';
+  String get wakeKindConversationArchived => '此對話已封存。';
 
   @override
   String get wakeKindPersonRemoved => '此喚醒所代表的人員已離開工作區。';
@@ -8278,7 +8631,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeRefusalSettled => '此喚醒已經處理完畢。';
 
   @override
-  String get goalRefusalAlreadyActive => '此代理已有進行中的目標。';
+  String get goalRefusalAlreadyActive => '此對話已有進行中的目標。';
 
   @override
   String get goalRefusalNotInReview => '此目標並未等待檢閱。';
@@ -8302,15 +8655,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get goalRefusalContractInvalid => '無法讀取目標的合約。';
 
   @override
-  String get goalRefusalCheckerUnknown => '沒有名為此名稱的代理。';
-
-  @override
-  String get goalRefusalCheckerAmbiguous => '有多個代理使用此名稱。';
-
-  @override
-  String get goalRefusalCheckerIsGoalAgent => '檢查器必須是執行工作的代理以外的另一個代理。';
-
-  @override
   String get goalRefusalCommandInvalid => '無法讀取此目標：';
 
   @override
@@ -8329,7 +8673,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeRuleRefusalExpiryRequired => '請設定結束日期或執行次數。';
 
   @override
-  String get wakeRuleRefusalLimitReached => '此對話或代理已達到可建立排程的數量上限。';
+  String get wakeRuleRefusalLimitReached => '此對話已達到可建立排程的數量上限。';
 
   @override
   String get wakeRuleRefusalInvalidWhen => '無法讀取該時間。';
@@ -8582,9 +8926,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get goalVerifiedBySelf => '由其自身驗證（沒有另外的檢查器）';
-
-  @override
   String get goalClosedByPerson => '由人員在未通過驗證的情況下結束';
 
   @override
@@ -8774,11 +9115,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get scheduleStatusEnded => '已結束';
 
   @override
-  String scheduleWakes(String agent) {
-    return '喚醒 $agent';
-  }
-
-  @override
   String scheduleNext(String time) {
     return '下次執行 $time';
   }
@@ -8941,23 +9277,30 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get wakeOriginImprovementReview => '改進檢閱';
 
   @override
-  String wakeOriginReplyFrom(String agent) {
-    return '來自 $agent 的回覆';
+  String wakeOriginReplyFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的回覆',
+      'other': '來自 $agent 的回覆',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginMessageFrom(String agent) {
-    return '來自 $agent 的訊息';
+  String wakeOriginMessageFrom(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的訊息',
+      'other': '來自 $agent 的訊息',
+    });
+    return '$_temp0';
   }
 
   @override
-  String wakeOriginWorkFinishedBy(String agent) {
-    return '$agent 完成的工作';
-  }
-
-  @override
-  String wakeFor(String agent) {
-    return '給 $agent';
+  String wakeOriginWorkFinishedBy(String source, String agent) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'parent': '來自父對話的已完成工作',
+      'other': '$agent 完成的工作',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -9143,9 +9486,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get improvementRefusalQueued => '此對話的改進檢閱已在等待執行。';
 
   @override
-  String get improvementRefusalAgentNotFound => '指定的代理不屬於此工作區。';
-
-  @override
   String get steeringRefusalHeldByLimit => '用量上限所保留的訊息無法手動傳送。它們會等待暫停的執行繼續。';
 
   @override
@@ -9175,43 +9515,78 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get heldSteeringOtherTitle => '由伺服器保留。你可以移除它們。';
 
   @override
-  String workRowWoke(int count, String agent) {
+  String workRowWoke(int count, String who, String agent) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '為 $countString 個等待項目喚醒了檢查器',
+      'unnamed': '為 $countString 個等待項目喚醒了此對話的代理',
+      'other': '為 $countString 個等待項目喚醒了 $agent',
+    });
+    String _temp1 = intl.Intl.selectLogic(who, {
+      'checker': '喚醒了檢查器',
+      'unnamed': '喚醒了此對話的代理',
+      'other': '喚醒了 $agent',
+    });
+    String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '為 $countString 個等待項目喚醒了 $agent',
-      one: '已喚醒 $agent',
+      other: '$_temp0',
+      one: '$_temp1',
     );
+    return '$_temp2';
+  }
+
+  @override
+  String workRowWakeMissed(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '伺服器關閉期間，錯過了給檢查器的喚醒。',
+      'unnamed': '伺服器關閉期間，錯過了給此對話代理的喚醒。',
+      'other': '伺服器關閉期間，錯過了給 $agent 的喚醒。',
+    });
     return '$_temp0';
   }
 
   @override
-  String workRowWakeMissed(String agent) {
-    return '伺服器關閉期間，錯過了給 $agent 的喚醒。';
+  String workRowWakeSkipped(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'checker': '未傳送給檢查器的喚醒。',
+      'unnamed': '未傳送給此對話代理的喚醒。',
+      'other': '未傳送給 $agent 的喚醒。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowWakeSkipped(String agent) {
-    return '未傳送給 $agent 的喚醒。';
+  String get wakeForChecker => '給檢查器';
+
+  @override
+  String workRowScheduleCreated(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '已為此對話的代理設定排程。',
+      'other': '已為 $agent 設定排程。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleCreated(String agent) {
-    return '已為 $agent 設定排程。';
+  String workRowScheduleEnded(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話代理的排程已結束。',
+      'other': '$agent 的排程已結束。',
+    });
+    return '$_temp0';
   }
 
   @override
-  String workRowScheduleEnded(String agent) {
-    return '$agent 的排程已結束。';
-  }
-
-  @override
-  String workRowNoteFromAgent(String agent) {
-    return '來自 $agent 的排程備註：';
+  String workRowNoteFromAgent(String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '此對話的代理以其自己的話，為自己留下這則備註：',
+      'other': '$agent 以其自己的話，為自己留下這則備註：',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -9259,8 +9634,91 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get steeringRefusalNeedsWrite => '你需要此空間儲存庫的寫入權限，才能引導代表其他人的執行。';
 
   @override
-  String workRowSchedulePaused(String name, String agent) {
-    return '$name 已暫停 $agent 的排程。';
+  String get refusalPlanAlreadyDecided => '此計畫已核准、拒絕或取代。';
+
+  @override
+  String get refusalConversationNotChild => '只有子對話可以這樣停止或關閉。';
+
+  @override
+  String get refusalAgentChildClosed => '該子對話已關閉，不再接受訊息。';
+
+  @override
+  String get refusalConversationChildTarget => '子對話無法在此使用。請選擇它所屬的對話。';
+
+  @override
+  String get refusalConversationChildMode => '無法變更子對話的模式。';
+
+  @override
+  String get refusalConversationChildArchive => '子對話會隨所屬的對話一併封存。請改為關閉它。';
+
+  @override
+  String get refusalConversationChildFork => '子對話無法分叉。請改為分叉其主對話。';
+
+  @override
+  String get refusalAgentTurnCeiling =>
+      '此對話及其子對話已達單一回合允許的訊息上限。請在主對話的下一個回合開始後再試。';
+
+  @override
+  String get refusalAgentBusBusy => '此對話及其子對話目前忙碌中。請稍後再試。';
+
+  @override
+  String get refusalAgentRosterFull => '此對話的子對話數已達上限。請先關閉一個。';
+
+  @override
+  String get refusalAgentTitleTaken => '此處的其他子對話已使用該標題。';
+
+  @override
+  String get refusalAgentTitleInvalid =>
+      '子對話的標題必須為 1 到 80 個字元，且不可為 parent、all 或 you。';
+
+  @override
+  String get refusalRunSettingsUnavailable => '此工作區已無法執行該模型。請選擇其他模型後再試一次。';
+
+  @override
+  String get refusalRunSettingsDefaultUnavailable =>
+      '工作區預設模型無法在此伺服器上執行。請為此對話選擇一個模型，或在桌面版或網頁版的 設定 → 工作區 → 模型 中變更預設值。';
+
+  @override
+  String get refusalGoalCheckerUnavailable => '此工作區無法執行該檢查器模型。請選擇其他檢查器。';
+
+  @override
+  String get refusalApprovalAuthorityRequired => '只有此代理所服務的人或工作區管理員可以回覆此請求。';
+
+  @override
+  String get refusalPersonAnswersEveryTime => '此類動作一律需要詢問，規則無法允許。';
+
+  @override
+  String get refusalStorageBusy => '伺服器的資料庫目前忙碌中，請稍後再試。';
+
+  @override
+  String get refusalStorageFull => '伺服器的磁碟已滿，無法儲存任何內容。伺服器擁有者需要先釋放一些空間。';
+
+  @override
+  String get refusalStorageDamaged => '此工作區的資料已損毀。伺服器擁有者需要從備份還原。';
+
+  @override
+  String get refusalStorageReadOnly => '在伺服器擁有者從備份還原之前，此工作區為唯讀，無法儲存變更。';
+
+  @override
+  String get refusalStorageNewerSchema => '這份資料是由較新版本的伺服器寫入。請更新伺服器後再試一次。';
+
+  @override
+  String get refusalStorageForeignFile =>
+      '伺服器發現一個並非它寫入的資料庫檔案。伺服器擁有者需要檢查伺服器的資料夾。';
+
+  @override
+  String get refusalWorkspaceDeleted => '此工作區已被刪除。';
+
+  @override
+  String get refusalIdempotencyInProgress => '此要求仍在處理中。請等它完成後再查看結果。';
+
+  @override
+  String workRowSchedulePaused(String name, String who, String agent) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'unnamed': '$name 已暫停此對話代理的排程。',
+      'other': '$name 已暫停 $agent 的排程。',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -9268,4 +9726,201 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get notifDigestRequest => '等待你的回答';
+
+  @override
+  String get mobileTicketAssigneesLoadFailed => '無法載入工作區的成員';
+
+  @override
+  String get mobileTicketNoAssignees => '工作區中沒有可指派的人';
+
+  @override
+  String get mobileTicketUnassign => '取消指派';
+
+  @override
+  String get ticketStartWithAi => '以 AI 開始';
+
+  @override
+  String get ticketOpenAiConversation => '開啟 AI 對話';
+
+  @override
+  String get ticketStartNoModel => '尚無可用來開始的模型。請先在桌面應用程式設定工作區預設模型。';
+
+  @override
+  String get ticketStartClosed => '此工單已關閉。';
+
+  @override
+  String get ticketStartNoSpace => '此工單沒有可工作的空間。';
+
+  @override
+  String get ticketStartAlreadyStarted => '已有對話正在處理此工單。';
+
+  @override
+  String get runSettingsTitle => '模型';
+
+  @override
+  String get runSettingsModelsFailed => '無法載入模型';
+
+  @override
+  String get runSettingsNoModels => '沒有可用的模型。請先在桌面應用程式連接供應商。';
+
+  @override
+  String get runSettingsEffort => '推理力度';
+
+  @override
+  String get runSettingsEffortDefault => '預設';
+
+  @override
+  String get runSettingsWorkspaceDefault => '使用工作區預設值';
+
+  @override
+  String get runSettingsNoWorkspaceDefault => '尚未設定工作區預設值';
+
+  @override
+  String get runSettingsPickModel => '選擇模型';
+
+  @override
+  String get runSettingsProviderSignIn => '登入供應商';
+
+  @override
+  String get runSettingsProviderMissing => '沒有可用的模型';
+
+  @override
+  String get composerProviderNoticeOwner =>
+      '此工作區目前還沒有可執行的模型。請在桌面版或網頁版的 設定 → 伺服器 → 模型供應商 中登入模型供應商，之後即可與代理對話。';
+
+  @override
+  String get composerProviderNoticeMember =>
+      '此工作區目前還沒有可執行的模型。請伺服器擁有者登入模型供應商，之後你就能與代理對話。';
+
+  @override
+  String get composerModelsUnknownNotice => '無法讀取此工作區可執行的模型清單。你仍可傳送訊息。';
+
+  @override
+  String get runSettingsModelsUnreadable => '剛才無法讀取模型供應商，因此無法列出任何模型。請再試一次。';
+
+  @override
+  String runSettingsLanesUnread(String lanes) {
+    return '無法讀取 $lanes 的模型。';
+  }
+
+  @override
+  String runSettingsChipSemantics(String model) {
+    return '模型：$model。變更模型';
+  }
+
+  @override
+  String get runSettingsDefaultMarker => '預設';
+
+  @override
+  String get agentAssistant => '助理';
+
+  @override
+  String get agentMessageKindQuestion => '問題';
+
+  @override
+  String get agentMessageKindAnswer => '回答';
+
+  @override
+  String get agentMessageKindProgress => '進度';
+
+  @override
+  String get agentMessageKindReport => '報告';
+
+  @override
+  String agentMessageRowSemantics(String from, String to) {
+    return '從 $from 傳給 $to 的訊息';
+  }
+
+  @override
+  String get agentMessageShowMore => '顯示更多';
+
+  @override
+  String get agentMessageShowLess => '顯示較少';
+
+  @override
+  String get progressSubAgentIdle => '閒置';
+
+  @override
+  String get progressSubAgentStopped => '已停止';
+
+  @override
+  String get progressSubAgentReadOnly => '唯讀';
+
+  @override
+  String get progressStopSubAgent => '停止';
+
+  @override
+  String get progressChildConversations => '子對話';
+
+  @override
+  String get progressNoChildConversations => '此對話的代理尚未開始任何子對話';
+
+  @override
+  String get progressChildQueued => '排隊中';
+
+  @override
+  String progressOpenChild(String title) {
+    return '開啟 $title';
+  }
+
+  @override
+  String progressStopChildTitle(String title) {
+    return '要停止 $title 嗎？';
+  }
+
+  @override
+  String get progressStopChildBody => '其目前的執行會停止。子對話仍保持開啟，當你在其中傳送訊息時會再次執行。';
+
+  @override
+  String get progressCloseChild => '關閉';
+
+  @override
+  String progressCloseChildTitle(String title) {
+    return '要關閉 $title 嗎？';
+  }
+
+  @override
+  String get progressCloseChildBody =>
+      '其執行會停止，待處理的喚醒會取消。其父對話將無法再寫入它；你自己在其中寫入訊息時會再次開啟。';
+
+  @override
+  String get progressRunChecker => '檢查器';
+
+  @override
+  String get progressRunSubagent => '子代理';
+
+  @override
+  String get goalCheckerDefault => '預設檢查者';
+
+  @override
+  String get goalCheckerDefaultDetail => '空間的檢查者，或對話的模型';
+
+  @override
+  String goalCheckerModel(String model) {
+    return '由 $model 檢查';
+  }
+
+  @override
+  String get workModel => '模型';
+
+  @override
+  String get workModelConversation => '對話的模型';
+
+  @override
+  String get workModelConversationDetail => '對話所使用的模型，或工作區預設值';
+
+  @override
+  String get refusalConversationArchived => '此對話已封存。取消封存後才能再次啟動其代理。';
+
+  @override
+  String get refusalSpaceArchived => '此空間已封存。取消封存後才能再次啟動其代理。';
+
+  @override
+  String get childStateHeld => '已保留';
+
+  @override
+  String get childStateWaiting => '等待中';
+
+  @override
+  String get workRunSettingsMissing => '請先選擇模型：此對話沒有模型，且工作區也沒有預設值。';
 }

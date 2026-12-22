@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart' show NotFoundException;
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
@@ -14,15 +15,12 @@ import 'package:cc_harness_runtime/cc_harness_runtime.dart';
 import 'package:cc_infra/src/dispatch/adapter_one_shot_runner.dart';
 import 'package:cc_infra/src/dispatch/host_execution_gate.dart';
 import 'package:cc_infra/src/dispatch/one_shot_confinement.dart';
-import 'package:cc_infra/src/messaging/content_synthesizer_resolver.dart';
 import 'package:cc_infra/src/messaging/conversation_title_service.dart';
 import 'package:test/test.dart';
 
-import '../helpers/fake_agent_roster.dart';
-
 /// Exercises [ConversationTitleService] with canned providers and in-memory
-/// fakes. Covers: off without a content synthesizer agent (no call, no
-/// rename), the agent's runner/model/persona reaching the completion,
+/// fakes. Covers: off without the workspace's small-task model (no call, no
+/// rename), that model reaching the completion with the service's own prompt,
 /// qualified-model parsing, the default-title-only guard (an EMPTY title is
 /// the one auto-minted state and is renamed; any non-empty title — typed,
 /// pipeline-set or legacy — is left alone), missing-credential skip,
@@ -38,14 +36,14 @@ void main() {
 
   late _FakeFactory factory;
   late _FakeCredStore creds;
-  late FakeAgentRoster agents;
+  late Map<String, RunSettings> small;
   late _FakeConversations conversations;
   late _FakeMessaging messaging;
 
   setUp(() {
     factory = _FakeFactory();
     creds = _FakeCredStore();
-    agents = FakeAgentRoster();
+    small = {};
     conversations = _FakeConversations();
     messaging = _FakeMessaging();
   });
@@ -56,24 +54,17 @@ void main() {
       credentials: creds,
       factory: factory,
     ),
-    synthesizer: ContentSynthesizerResolver(agents),
+    settingsOf: (ws) async => small[ws],
     conversationRepo: conversations,
     messagingRepo: messaging,
     settleGrace: Duration.zero,
   );
 
-  /// Gives the workspace a content synthesizer on the built-in harness with
-  /// [model] — the agent is what switches titling on, so every generating
-  /// test must add it.
-  void useHarness([String model = 'anthropic/x', String? persona]) {
-    agents.put(
-      contentSynthesizerAgent(
-        workspaceId: workspaceId,
-        adapterId: 'cc-harness',
-        modelId: model,
-        persona: persona,
-      ),
-    );
+  /// Gives the workspace a small-task model on the built-in harness:
+  /// [model]. The model is what switches titling on, so every generating
+  /// test must set it.
+  void useHarness([String model = 'anthropic/x']) {
+    small[workspaceId] = RunSettings(adapterId: 'cc-harness', modelId: model);
   }
 
   Conversation conversationWithTitle(String title) => Conversation(
@@ -100,11 +91,11 @@ void main() {
     id: id,
     spaceId: spaceId,
     conversationId: 'conv-1',
-    senderId: 'agent-1',
+    senderId: 'main',
     senderType: SenderType.agent,
     content: content,
     messageType: MessageType.agentTurn,
-    metadata: const {'agentName': 'engineer'},
+    metadata: const {'modelLabel': 'Sonnet'},
     createdAt: DateTime(2026, 1, 1),
   );
 
@@ -116,7 +107,7 @@ void main() {
         conversationId: conversationId,
       );
 
-  test('no content synthesizer → off: no LLM call, no rename', () async {
+  test('no small-task model → off: no LLM call, no rename', () async {
     conversations.put(conversationWithTitle(''));
     messaging.messages = [humanMessage('How do I rebase?')];
     factory.reply = 'Git rebase question';
@@ -127,9 +118,10 @@ void main() {
     expect(conversations.renames, isEmpty);
   });
 
-  test('another workspace\'s synthesizer does not run this one', () async {
-    agents.put(
-      contentSynthesizerAgent(workspaceId: 'other', adapterId: 'cc-harness'),
+  test("another workspace's model does not run this one", () async {
+    small['other'] = RunSettings(
+      adapterId: 'cc-harness',
+      modelId: 'anthropic/x',
     );
     conversations.put(conversationWithTitle(''));
     messaging.messages = [humanMessage('How do I rebase?')];
@@ -140,31 +132,10 @@ void main() {
     expect(conversations.renames, isEmpty);
   });
 
-  test(
-    'synthesizer with no runner → the built-in loop, like any agent',
-    () async {
-      agents.put(contentSynthesizerAgent(workspaceId: workspaceId));
-      conversations.put(conversationWithTitle(''));
-      messaging.messages = [humanMessage('How do I rebase?')];
-      factory.reply = 'Git rebase question';
-
-      await send();
-
-      // parseModel(null) defaults the provider and leaves the model unset, so
-      // the provider picks its own.
-      expect(factory.calls.single.providerId, 'anthropic');
-      expect(factory.calls.single.model, isNull);
-      expect(conversations.renames, hasLength(1));
-    },
-  );
-
-  test('synthesizer on an unknown adapter → the built-in loop', () async {
-    agents.put(
-      contentSynthesizerAgent(
-        workspaceId: workspaceId,
-        adapterId: 'not-an-adapter',
-        modelId: 'anthropic/x',
-      ),
+  test('a model on an unknown adapter titles nothing', () async {
+    small[workspaceId] = RunSettings(
+      adapterId: 'not-an-adapter',
+      modelId: 'anthropic/x',
     );
     conversations.put(conversationWithTitle(''));
     messaging.messages = [humanMessage('How do I rebase?')];
@@ -172,8 +143,8 @@ void main() {
 
     await send();
 
-    expect(factory.calls.single.model, 'x');
-    expect(conversations.renames, hasLength(1));
+    expect(factory.calls, isEmpty);
+    expect(conversations.renames, isEmpty);
   });
 
   test(
@@ -373,7 +344,7 @@ void main() {
       prompt,
       contains(
         'User: How do I rebase?\n\n'
-        'engineer: Use git rebase -i.\n\n'
+        'Sonnet: Use git rebase -i.\n\n'
         'User: And resolve conflicts?',
       ),
     );
@@ -390,7 +361,7 @@ void main() {
         credentials: creds,
         factory: factory,
       ),
-      synthesizer: ContentSynthesizerResolver(agents),
+      settingsOf: (ws) async => small[ws],
       conversationRepo: conversations,
       messagingRepo: messaging,
       settleGrace: Duration.zero,
@@ -417,7 +388,7 @@ void main() {
 
     expect(
       factory.calls.single.prompt,
-      contains('User: How do I rebase?\n\n[…]\n\nengineer: Use git rebase -i.'),
+      contains('User: How do I rebase?\n\n[…]\n\nSonnet: Use git rebase -i.'),
     );
   });
 
@@ -491,25 +462,7 @@ void main() {
     },
   );
 
-  test('system prompt is the persona, then the titling contract', () async {
-    useHarness('anthropic/x', 'Titles in French, at most four words.');
-    conversations.put(conversationWithTitle(''));
-    messaging.messages = [humanMessage('hi')];
-    factory.reply = 'T';
-
-    await send();
-
-    final system = factory.calls.single.config.systemPrompt!;
-    expect(system, startsWith('Titles in French, at most four words.'));
-    expect(system, contains('Reply with the title alone'));
-    expect(system, contains("Sorry, I can't assist with that."));
-    expect(
-      system.indexOf('Titles in French'),
-      lessThan(system.indexOf('Reply with the title alone')),
-    );
-  });
-
-  test('a blank persona leaves the titling contract alone', () async {
+  test("the system prompt is the service's own titling prompt", () async {
     useHarness('anthropic/x');
     conversations.put(conversationWithTitle(''));
     messaging.messages = [humanMessage('hi')];
@@ -518,7 +471,20 @@ void main() {
     await send();
 
     final system = factory.calls.single.config.systemPrompt!;
-    expect(system, startsWith('You name chat conversations.'));
+    expect(system, ConversationTitleService.taskPrompt);
+    expect(system, contains('sentence case'));
+  });
+
+  test('the small-task model reaches the completion', () async {
+    useHarness('anthropic/claude-haiku-4-5');
+    conversations.put(conversationWithTitle(''));
+    messaging.messages = [humanMessage('How do I rebase?')];
+    factory.reply = 'Git rebase question';
+
+    await send();
+
+    expect(factory.calls.single.providerId, 'anthropic');
+    expect(factory.calls.single.model, 'claude-haiku-4-5');
   });
 
   test('first-message lookup does not scan the conversation', () async {
@@ -532,7 +498,7 @@ void main() {
         credentials: creds,
         factory: factory,
       ),
-      synthesizer: ContentSynthesizerResolver(agents),
+      settingsOf: (ws) async => small[ws],
       conversationRepo: conversations,
       messagingRepo: messaging,
       firstHumanContent:
@@ -671,7 +637,7 @@ void main() {
       expect(conversations.renames, isEmpty);
     });
 
-    test('no content synthesizer → unavailable, no call', () async {
+    test('no small-task model → unavailable, no call', () async {
       conversations.put(conversationWithTitle(''));
       messaging.messages = [humanMessage('How do I rebase?')];
 

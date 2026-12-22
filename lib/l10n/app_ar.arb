@@ -57,16 +57,13 @@
   "ideAgentActivity": "نشاط الوكيل",
   "keybindingPushToTalk": "اضغط للتحدث",
   "agentPermissions": "أذونات الوكلاء",
-  "agentPermissionsSettingsDescription": "حدد ما يمكن للوكلاء فعله من تلقاء أنفسهم، وما يجب أن يستأذنوا بشأنه أولًا، وما لا يمكنهم فعله أبدًا — لكل مساحة عمل أو وكيل أو مساحة.",
-  "agentPermissionsMatrixDescription": "عيّن قرارًا لكل نوع من التأثيرات. القواعد متسلسلة: المساحة تتجاوز الوكيل، والوكيل يتجاوز مساحة العمل، ومساحة العمل تتجاوز الإعداد المسبق للوضع. القاعدة الأكثر تحديدًا هي التي تسري.",
+  "agentPermissionsSettingsDescription": "حدد ما يمكن للوكلاء فعله من تلقاء أنفسهم، وما يجب أن يستأذنوا بشأنه أولًا، وما لا يمكنهم فعله أبدًا — لكل مساحة عمل أو مساحة.",
+  "agentPermissionsMatrixDescription": "عيّن قرارًا لكل نوع من التأثيرات. القواعد متسلسلة: المساحة تتجاوز مساحة العمل، ومساحة العمل تتجاوز الإعداد المسبق للوضع. القاعدة الأكثر تحديدًا هي التي تسري.",
   "guardrailLoading": "جارٍ تحميل القواعد…",
   "guardrailRulesLoadFailed": "تعذّر تحميل قواعد الأذونات.",
   "guardrailScopeWorkspace": "مساحة العمل",
-  "guardrailScopeAgent": "الوكيل",
   "guardrailScopeSpace": "المساحة",
-  "guardrailSelectAgent": "اختر وكيلًا",
   "guardrailSelectSpace": "اختر مساحة",
-  "guardrailNoAgents": "لا يوجد وكلاء في مساحة العمل هذه بعد.",
   "guardrailNoSpaces": "لا توجد مساحات في مساحة العمل هذه بعد.",
   "guardrailClassFileDelete": "حذف ملف",
   "guardrailClassFileWriteOutsideWorktree": "الكتابة خارج شجرة العمل",
@@ -305,7 +302,6 @@
   "guardrailProbeActionLabel": "الإجراء",
   "guardrailProbeCommandLabel": "الأمر (اختياري)",
   "guardrailProbeCommandHint": "مثال: ⁨git push origin main⁩",
-  "guardrailProbeAgentLabel": "الوكيل (اختياري)",
   "guardrailProbeSpaceLabel": "المساحة (اختياري)",
   "guardrailProbeNone": "بلا",
   "guardrailProbeModeLabel": "الوضع",
@@ -326,8 +322,6 @@
   "obsStatTokens": "الرموز",
   "obsStatTools": "الأدوات",
   "openAgentActivity": "فتح النشاط",
-  "orgChart": "الهيكل التنظيمي",
-  "orgChartEmpty": "لا يوجد وكلاء بعد",
   "navCalendar": "التقويم",
   "serverConnection": "اتصال الخادم",
   "serverModeLocal": "التشغيل داخل هذا التطبيق",
@@ -614,7 +608,6 @@
     }
   },
   "openInEditorPrompt": "فتح في أي محرر؟",
-  "ideNotInstalled": "غير مثبّت",
   "openInIde": "فتح في ⁨{editor}⁩",
   "@openInIde": {
     "placeholders": {
@@ -786,7 +779,6 @@
   "copyRelativePath": "نسخ المسار النسبي",
   "nameRequired": "الاسم مطلوب",
   "import": "استيراد",
-  "noMatchingAgents": "لا وكلاء يطابقون عامل التصفية",
   "watchVideoOn": "مشاهدة الفيديو على ⁨{provider}⁩",
   "@watchVideoOn": {
     "description": "Fallback label for an embedded video that can't render inline; tapping opens the provider's site in the browser.",
@@ -826,6 +818,12 @@
     }
   },
   "deleteTicket": "حذف التذكرة",
+  "ticketStartNeedsSpace": "لا توجد مساحة للعمل فيها",
+  "ticketStartWithAi": "ابدأ بالذكاء الاصطناعي",
+  "ticketOpenConversation": "فتح المحادثة",
+  "ticketStartNoModelTitle": "لا يوجد نموذج افتراضي",
+  "ticketStartNoModelBody": "يستخدم بدء تذكرة بالذكاء الاصطناعي النموذج الافتراضي لمساحة العمل، ولم يُحدَّد أي نموذج. اختر نموذجًا من الإعدادات، ثم ابدأ من جديد.",
+  "ticketStartOpenModels": "فتح إعدادات النماذج",
   "deleteTicketConfirm": "هل تريد حذف \"{title}\"؟ لا يمكن التراجع عن هذا.",
   "@deleteTicketConfirm": {
     "description": "Confirmation body when deleting a ticket",
@@ -879,8 +877,6 @@
   "nodeConfigTimeoutMs": "المهلة (مللي ثانية)",
   "nodeConfigRetryAttempts": "محاولات الإعادة",
   "nodeConfigContinueOnFail": "المتابعة إذا فشلت هذه الخطوة",
-  "nodeConfigTeamId": "معرّف الفريق",
-  "nodeConfigDispatchMode": "وضع الإرسال",
   "nodeConfigOutputSchema": "مخطط الإخراج (JSON)",
   "nodeConfigOutputSchemaHelp": "مخطط JSON الذي يجب أن يطابقه إخراج الخطوة",
   "diffLineDisplay": "الأسطر الطويلة في الفروق",
@@ -1444,11 +1440,9 @@
   "activityTargetMemoryPolicy": "سياسة الذاكرة",
   "activityTargetFeed": "الموجز",
   "activityTargetNote": "الملاحظة",
-  "activityTargetOrchestration": "التنسيق",
   "activityTargetPipelineRun": "تشغيل خط الأنابيب",
   "activityTargetPipelineTrigger": "مشغّل خط الأنابيب",
   "activityTargetPlan": "الخطة",
-  "activityTargetPlaybook": "دليل التشغيل",
   "activityTargetPullRequest": "طلب السحب",
   "activityTargetReview": "المراجعة",
   "activityTargetProcess": "العملية",
@@ -1494,6 +1488,7 @@
   "activityUpdatedLinkedRepos": "حدّث المستودعات المرتبطة",
   "activityUnlinkedRepo": "ألغى ربط مستودع",
   "activityUpdatedActionItem": "حدّث بند إجراء",
+  "activityAdoptedFirstModelPick": "اختير نموذج أصبح الافتراضي لمساحة العمل",
   "adRulesCount": "{count} من قواعد الإعلانات",
   "@adRulesCount": {
     "description": "Locale string for adRulesCount",
@@ -1504,14 +1499,12 @@
     }
   },
   "adapter": "المحوّل",
-  "adapterLabel": "المحوّل",
   "adapters": "المحوّلات",
   "adaptersAutoDetected": "مشغّلات الوكلاء المكتشفة تلقائيًا والمتاحة على هذا الجهاز. ثبّت أي أدوات CLI مفقودة لتمكين مشغّلات إضافية.",
   "add": "إضافة",
   "addAComment": "إضافة تعليق",
   "addAReaction": "إضافة تفاعل",
   "addASuggestion": "إضافة اقتراح",
-  "addAgents": "إضافة وكلاء",
   "addEmoji": "إضافة رمز تعبيري",
   "addFeed": "إضافة موجز",
   "addressBarHint": "أدخل عنوان URL",
@@ -1541,21 +1534,16 @@
   "addingEllipsis": "جارٍ الإضافة…",
   "agent": "الوكيل",
   "conversationCount": "{count, plural, zero{{count} محادثات} one{{count} محادثة} two{{count} محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}",
-  "agentCount": "{count, plural, zero{{count} وكلاء} one{{count} وكيل} two{{count} وكيلان} few{{count} وكلاء} many{{count} وكيلًا} other{{count} وكيل}}",
-  "@agentCount": {
-    "description": "Agent count label",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentMdPath": "مسار ملف Markdown للوكيل",
+  "conversationChildrenRunning": "{count, plural, zero{لا شيء قيد العمل} one{واحد قيد العمل} two{اثنان قيد العمل} few{{count} قيد العمل} many{{count} قيد العمل} other{{count} قيد العمل}}",
+  "conversationShowChildren": "إظهار المحادثات الفرعية",
+  "conversationHideChildren": "إخفاء المحادثات الفرعية",
+  "conversationTreeMenu": "خيارات {title}",
+  "childConversationOpenParent": "فتح {parent}",
+  "childConversationParent": "المحادثة الأصل",
+  "childConversationClose": "إغلاق",
+  "childConversationTask": "المهمة",
   "agentName": "اسم الوكيل",
-  "agentTitle": "لقب الوكيل",
-  "agentUpdated": "تم تحديث الوكيل.",
   "agents": "الوكلاء",
-  "agentsMentionSection": "الوكلاء",
   "usersMentionSection": "الأشخاص",
   "ticketsMentionSection": "التذاكر",
   "pullRequestsMentionSection": "طلبات السحب",
@@ -1565,7 +1553,6 @@
   "entityRefMeetingFallback": "اجتماع",
   "aiReview": "مراجعة الذكاء الاصطناعي",
   "all": "الكل",
-  "allAgentsAlreadyInSpace": "جميع الوكلاء موجودون بالفعل في هذه المساحة.",
   "allCommits": "جميع الإيداعات",
   "allSources": "جميع المصادر",
   "allow": "السماح",
@@ -1603,7 +1590,6 @@
   "askAiReviewDescription": "اطلب من الذكاء الاصطناعي مراجعة هذا الـ PR",
   "assignees": "المُسند إليهم",
   "attachImage": "إرفاق صورة",
-  "attachedAgents": "الوكلاء المرفقون",
   "audioInput": "إدخال الصوت",
   "audioOutput": "إخراج الصوت",
   "authenticationToken": "رمز وصول المصادقة",
@@ -1629,7 +1615,6 @@
   "checkingEllipsis": "جارٍ التحقق…",
   "chooseAppFont": "اختيار خط التطبيق",
   "chooseCodeFont": "اختيار خط التعليمات البرمجية",
-  "chooseRunner": "اختر مشغّل الوكيل.",
   "clear": "مسح",
   "clickToRetry": "انقر لإعادة المحاولة",
   "close": "إغلاق",
@@ -1702,23 +1687,12 @@
       }
     }
   },
-  "configureAgentIdentities": "اضبط هويات الوكلاء والموجّهات والمهارات واعرض عمليات التشغيل.",
   "configuredLabel": "تم الضبط.",
   "confirmedBy": "تم التأكيد بواسطة",
   "consensus": "الإجماع",
   "contentHint": "ما الذي يجب تذكّره",
   "contentLabel": "المحتوى",
   "contentMarkdown": "المحتوى (Markdown)",
-  "contextWindowSize": "حجم نافذة السياق",
-  "modelContextChip": "النموذج · {size}",
-  "@modelContextChip": {
-    "description": "Preset chip that restores the selected model's context window",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "continueLabel": "متابعة",
   "conversationMode": "الوضع",
   "cookieRulesCount": "{count} من قواعد ملفات تعريف الارتباط",
@@ -1750,7 +1724,6 @@
   "createPullRequest": "إنشاء طلب سحب",
   "createdByMe": "من إنشائي",
   "currentParticipants": "المشاركون الحاليون",
-  "customSystemPrompt": "موجّه نظام مخصص لهذا الوكيل...",
   "daysAgo": "{count, plural, zero{قبل {count} يوم} one{قبل يوم واحد} two{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
   "@daysAgo": {
     "description": "Relative time: days ago with ICU plural",
@@ -1762,16 +1735,6 @@
   },
   "deactivate": "إلغاء التفعيل",
   "delete": "حذف",
-  "deleteAgent": "حذف الوكيل",
-  "deleteAgentConfirm": "هل تريد حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
-  "@deleteAgentConfirm": {
-    "description": "Delete agent confirmation",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "deleteSpace": "حذف المساحة",
   "deleteConfirmName": "هل تريد حذف \"{name}\"؟",
   "@deleteConfirmName": {
@@ -1818,7 +1781,6 @@
     }
   },
   "detectedRunners": "المشغّلات المكتشفة",
-  "detectingAdapters": "جارٍ اكتشاف المحوّلات…",
   "detectingInputDevices": "جارٍ اكتشاف أجهزة الإدخال…",
   "detectionFailed": "فشل الاكتشاف: ⁨{error}⁩",
   "@detectionFailed": {
@@ -1867,9 +1829,7 @@
   "egControlCenter": "مثال: control-center",
   "egPlatform": "مثال: Platform",
   "egSamuelAlev": "مثال: SamuelAlev",
-  "egSoftwareArchitect": "مثال: مهندس برمجيات",
   "egTheVerge": "مثال: The Verge",
-  "egTokenLimit": "مثال: 128000",
   "embeddingInstallFailed": "فشل التثبيت: ⁨{error}⁩",
   "@embeddingInstallFailed": {
     "description": "Embedding model install failure",
@@ -1904,24 +1864,6 @@
   "enableNotifications": "تمكين الإشعارات",
   "enableSandboxing": "تمكين البيئة المعزولة",
   "enabled": "ممكّن",
-  "errorCreatingAgent": "خطأ في إنشاء الوكيل: ⁨{error}⁩",
-  "@errorCreatingAgent": {
-    "description": "Error creating a new agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "errorDeletingAgent": "خطأ في حذف الوكيل: ⁨{error}⁩",
-  "@errorDeletingAgent": {
-    "description": "Error deleting an agent",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "errorWithDetail": "خطأ: ⁨{error}⁩",
   "@errorWithDetail": {
     "description": "Error message with detail",
@@ -1975,15 +1917,6 @@
   },
   "failed": "فشل",
   "failedToLoad": "فشل التحميل",
-  "failedToLoadAgents": "فشل تحميل الوكلاء: ⁨{error}⁩",
-  "@failedToLoadAgents": {
-    "description": "Error loading agents list",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoadFeeds": "فشل تحميل الموجزات: ⁨{error}⁩",
   "@failedToLoadFeeds": {
     "description": "Error loading newsfeed",
@@ -2069,7 +2002,6 @@
     }
   },
   "filesMentionSection": "الملفات",
-  "filterAgents": "تصفية الوكلاء...",
   "filterFilesHint": "تصفية الملفات…",
   "filterLists": "قوائم التصفية",
   "filterSkillsPlaceholder": "تصفية المهارات…",
@@ -2166,14 +2098,12 @@
     }
   },
   "invite": "دعوة",
-  "inviteAgent": "دعوة وكيل",
   "isolateAgentExecution": "عزل تنفيذ الوكلاء.",
   "justNow": "الآن",
   "keepSandboxing": "الإبقاء على البيئة المعزولة",
   "keybindingAddRepository": "إضافة مستودع",
   "keybindingCommandPalette": "لوحة الأوامر",
   "keybindingFocusSearch": "التركيز على البحث",
-  "keybindingNewAgent": "وكيل جديد",
   "keybindingNewWorkspace": "مساحة عمل جديدة",
   "keybindingNextArticle": "المقال التالي",
   "keybindingNextSpace": "المساحة التالية",
@@ -2206,9 +2136,7 @@
   "lessLabel": "أقل",
   "letsPluginTools": "لنوصّل أدواتك.",
   "level": "المستوى",
-  "loadingAgents": "جارٍ تحميل الوكلاء…",
   "loadingModels": "جارٍ تحميل النماذج…",
-  "loadingProviders": "جارٍ تحميل الموفّرين…",
   "logLevel": "مستوى السجل",
   "logs": "السجلات",
   "low": "منخفض",
@@ -2222,10 +2150,71 @@
   "mcpServer": "خادم MCP",
   "medium": "متوسط",
   "memoryDataHint": "ستظهر الحقائق والسياسات هنا أثناء عمل الوكلاء.",
-  "memoryLabel": "الذاكرة",
   "merge": "دمج",
   "merged": "تم الدمج",
   "messagePlaceholder": "اكتب رسالة… (@ للإشارة، / للأوامر)",
+  "runSettingsDialogTitle": "النموذج والجهد",
+  "runSettingsSearchHint": "البحث عن النماذج",
+  "runSettingsUseDefault": "استخدام الافتراضي لمساحة العمل",
+  "runSettingsNoDefault": "لم يُحدَّد نموذج افتراضي لمساحة العمل",
+  "runSettingsNoModels": "لا توجد نماذج متاحة. اربط مزوّدًا في الإعدادات.",
+  "runSettingsEffort": "الجهد",
+  "runSettingsEffortSemantics": "الجهد لـ{model}",
+  "runSettingsModelRowSemantics": "{model}، {lane}",
+  "runSettingsChoose": "اختر نموذجًا",
+  "composerProviderSignInChip": "سجّل الدخول إلى مزوّد",
+  "composerProviderMissingChip": "لا يوجد نموذج متاح",
+  "composerProviderNoticeOwner": "لا يمكن تشغيل أي نموذج في مساحة العمل هذه بعد. سجّل الدخول إلى مزوّد نماذج للدردشة مع وكيل.",
+  "composerProviderNoticeMember": "لا يمكن تشغيل أي نموذج في مساحة العمل هذه بعد. اطلب من مالك الخادم تسجيل الدخول إلى مزوّد نماذج حتى تتمكن من الدردشة مع وكيل.",
+  "composerProviderNoticeAction": "فتح المزوّدين",
+  "composerProviderSendBlocked": "لا يمكن تشغيل أي نموذج في مساحة العمل هذه",
+  "composerModelsUnknownNotice": "تعذّر قراءة قائمة النماذج التي يمكن لمساحة العمل هذه تشغيلها. ما زال بإمكانك إرسال رسالة.",
+  "composerProviderCheckAgain": "تحقّق مرة أخرى",
+  "runSettingsModelsUnreadable": "تعذّرت قراءة مزوّدي النماذج الآن، فلا يمكن عرض أي نموذج. حاول مرة أخرى.",
+  "runSettingsLanesUnread": "تعذّرت قراءة نماذج {lanes}.",
+  "runSettingsChipSemantics": "النموذج: {model}. تغيير النموذج والجهد",
+  "runSettingsChipSemanticsEffort": "النموذج: {model}، الجهد: {effort}. تغيير النموذج والجهد",
+  "runSettingsDefaultTooltip": "{label} (الافتراضي لمساحة العمل)",
+  "refusalConversationArchived": "هذه المحادثة مؤرشفة. ألغِ أرشفتها لبدء وكيلها من جديد.",
+  "refusalSpaceArchived": "هذه المساحة مؤرشفة. ألغِ أرشفتها لبدء وكلائها من جديد.",
+  "runSettingsBecameWorkspaceDefault": "أصبح هذا النموذج الافتراضي لمساحة العمل. غيّره من الإعدادات → مساحة العمل → النماذج.",
+  "childStateHeld": "محتجز",
+  "childStateWaiting": "في الانتظار",
+  "runSettingsMissing": "اختر نموذجًا لهذه المحادثة أولًا",
+  "refusalAgentDepthExceeded": "لا يمكن لمحادثة فرعية بهذا العمق أن تبدأ محادثة أخرى.",
+  "refusalAgentRosterFull": "وصلت هذه المحادثة إلى أقصى عدد من المحادثات الفرعية. أغلق واحدة أولاً.",
+  "refusalAgentMessageTooLong": "هذه الرسالة طويلة جداً لإرسالها إلى وكيل.",
+  "refusalAgentRateLimited": "رسائل كثيرة إلى هذا الوكيل في وقت واحد. انتظر لحظة وحاول مرة أخرى.",
+  "refusalAgentReplyCycle": "هذان الوكيلان ينتظر أحدهما الآخر بالفعل.",
+  "refusalAgentBadReply": "هذه الإجابة لا تطابق سؤالاً مفتوحاً.",
+  "refusalAgentQuestionAnswered": "لهذا السؤال إجابة بالفعل.",
+  "refusalAgentTitleTaken": "توجد محادثة فرعية أخرى هنا بهذا العنوان بالفعل.",
+  "refusalAgentTitleInvalid": "يجب أن يكون عنوان المحادثة الفرعية بين حرف واحد و80 حرفاً، ولا يمكن أن يكون «parent» أو «all» أو «you».",
+  "refusalAgentUnknownTitle": "لا توجد محادثة فرعية هنا بهذا العنوان.",
+  "refusalAgentChildClosed": "هذه المحادثة الفرعية مغلقة ولا تقبل رسائل أخرى.",
+  "refusalConversationNotChild": "لا يمكن إيقاف أو إغلاق إلا محادثة فرعية بهذه الطريقة.",
+  "refusalConversationChildMode": "لا يمكن تغيير وضع المحادثة الفرعية.",
+  "refusalConversationChildTarget": "لا يمكن استخدام محادثة فرعية هنا. اختر المحادثة التي تتبعها.",
+  "refusalConversationChildArchive": "تُؤرشَف المحادثة الفرعية مع المحادثة التي تتبعها. أغلقها بدلاً من ذلك.",
+  "refusalPlanAlreadyDecided": "تمت الموافقة على هذه الخطة أو رفضها أو استبدالها بالفعل.",
+  "refusalPipelineRunNotYours": "لا يمكن تغييره إلا الشخص الذي يعمل هذا التشغيل باسمه.",
+  "refusalPipelineCapInvalid": "يجب أن يكون السقف الجديد أعلى من السقف الحالي والمبلغ المنفق، وألا يتجاوز {ceiling}.",
+  "refusalPipelineCapChanged": "رفع شخص ما السقف قبلك. تحقق من السقف الجديد وحاول مرة أخرى.",
+  "refusalWorkspaceSettingReserved": "يحتفظ الخادم بهذا الإعداد؛ لا يمكن تغييره هنا.",
+  "refusalAgentTurnCeiling": "أرسلت هذه المحادثة ومحادثاتها الفرعية أقصى عدد من الرسائل تسمح به الدورة الواحدة. حاول مرة أخرى بعد بدء الدورة التالية للمحادثة الرئيسية.",
+  "refusalAgentBusBusy": "هذه المحادثة ومحادثاتها الفرعية مشغولة. حاول مرة أخرى بعد لحظة.",
+  "refusalRunSettingsUnavailable": "لم تعد مساحة العمل قادرة على تشغيل هذا النموذج. اختر نموذجاً آخر وحاول مرة أخرى.",
+  "refusalRunSettingsDefaultUnavailable": "لا يمكن تشغيل النموذج الافتراضي لمساحة العمل على هذا الخادم. اختر نموذجًا لهذه المحادثة، أو غيّر الافتراضي في الإعدادات → مساحة العمل → النماذج.",
+  "refusalModelOverrideInvalid": "هذا النموذج غير معروف لدى هذا الخادم. اختر نموذجاً من القائمة.",
+  "refusalWorkspaceBudgetInvalid": "هذه الميزانية غير صالحة. تحقق من الحد الشهري وعتبة التنبيه.",
+  "refusalGoalCheckerUnavailable": "لا تستطيع مساحة العمل تشغيل نموذج المدقق هذا. اختر مدققاً آخر.",
+  "refusalConversationChildFork": "لا يمكن تفريع محادثة فرعية. فرّع محادثتها الرئيسية بدلاً من ذلك.",
+  "refusalApprovalAuthorityRequired": "لا يمكن الرد على هذا الطلب إلا من الشخص الذي يعمل الوكيل لصالحه، أو من مسؤول مساحة العمل.",
+  "refusalPersonAnswersEveryTime": "هذا النوع من الإجراءات يسأل دائماً. لا يمكن لقاعدة أن تسمح به.",
+  "raiseCapAtMaximum": "{cap} هو أعلى سقف يمكن أن يصل إليه التشغيل.",
+  "refusalTicketAlreadyStarted": "بدأ العمل على هذه التذكرة بالذكاء الاصطناعي بالفعل.",
+  "refusalTicketClosed": "لا يمكن بدء العمل على تذكرة مغلقة بالذكاء الاصطناعي.",
+  "refusalTicketSpaceMissing": "لا توجد مساحة لبدء محادثة فيها لهذه التذكرة.",
   "navConversations": "المساحات",
   "microphonePermissionDenied": "تم رفض إذن الميكروفون.",
   "minutesAgo": "{count, plural, zero{منذ أقل من دقيقة} one{منذ دقيقة واحدة} two{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}",
@@ -2251,7 +2240,6 @@
   "moreLabel": "المزيد",
   "mozillaUserAgent": "Mozilla/5.0 …",
   "name": "الاسم",
-  "nameAndTitleRequired": "الاسم والعنوان مطلوبان.",
   "nameAndUrlRequired": "الاسم وعنوان URL مطلوبان",
   "nameLabel": "الاسم",
   "nativeSandboxAvailable": "البيئة المعزولة الأصلية متوفرة على ⁨{platform}⁩.",
@@ -2286,7 +2274,6 @@
   "noActiveWorkspace": "لا توجد مساحة عمل نشطة أو مستودع محدد.",
   "noActiveWorkspaceCreate": "لا توجد مساحة عمل نشطة",
   "noActiveWorkspaceGithub": "لا توجد مساحة عمل نشطة تحتوي على مستودع GitHub.",
-  "noAgents": "لا يوجد وكلاء",
   "noArticlesYet": "لا توجد مقالات بعد",
   "noArticlesYetBody": "ستظهر مقالات موجزاتك هنا.",
   "noExecutionLogsYet": "لا توجد سجلات تنفيذ بعد",
@@ -2300,7 +2287,6 @@
   "noMatchingGoogleFonts": "لا توجد خطوط Google مطابقة.",
   "noMemoryData": "لا توجد بيانات ذاكرة بعد",
   "noMessagesYet": "لا توجد رسائل بعد",
-  "noModelsAdvertised": "لا توجد نماذج معلنة من هذا المحوّل.",
   "noOpenPullRequests": "لا توجد طلبات سحب مفتوحة",
   "noPolicies": "لا توجد سياسات بعد",
   "noReposInWorkspaceYet": "لا توجد مستودعات في مساحة العمل هذه بعد",
@@ -2309,7 +2295,6 @@
   "noSavedArticlesBody": "ستظهر المقالات التي تحفظها هنا.",
   "noSystemFonts": "لم يتم اكتشاف خطوط نظام.",
   "noWorkingMemory": "لا توجد ملاحظات ذاكرة عمل بعد.",
-  "noneAllRoles": "بلا (جميع الأدوار)",
   "notAvailable": "غير متوفر",
   "notConfiguredLabel": "غير مكوّن.",
   "notFoundLabel": "غير موجود",
@@ -2552,7 +2537,6 @@
   "openLabel": "فتح",
   "openOnGithub": "فتح على GitHub",
   "openStatus": "مفتوح",
-  "optionalPersonaDescription": "وصف اختياري للشخصية",
   "otherLabel": "أخرى",
   "ownerOrganization": "المالك / المؤسسة",
   "p0": "P0",
@@ -2561,7 +2545,6 @@
   "p3": "P3",
   "passed": "ناجح",
   "pasteValueHere": "الصق القيمة هنا",
-  "persona": "الشخصية",
   "policies": "السياسات",
   "policiesHint": "ستظهر السياسات هنا عندما يرقّي الوكلاء الحقائق.",
   "policy": "سياسة",
@@ -2628,7 +2611,6 @@
     }
   },
   "repoNoAccessBadge": "بلا وصول",
-  "reportsTo": "يتبع لـ",
   "reposCount": "المستودعات ({count})",
   "@reposCount": {
     "description": "Section label with repo count",
@@ -2666,7 +2648,6 @@
   "requestChanges": "طلب تغييرات",
   "requested": "مطلوب",
   "requestedChanges": "طُلبت تغييرات",
-  "requiredRoleOptional": "الدور المطلوب (اختياري)",
   "requirements": "المتطلبات",
   "reset": "إعادة التعيين",
   "resolved": "تم الحل",
@@ -2687,7 +2668,6 @@
   "running": "قيد التشغيل",
   "runningLabel": "قيد التشغيل",
   "runs": "عمليات التشغيل",
-  "runsLabel": "عمليات التشغيل",
   "sandboxBackendNativeLabel": "بيئة معزولة أصلية",
   "sandboxBackendMicrovmLabel": "جهاز VM في حاوية معزولة",
   "sandboxBackendNoneLabel": "بلا عزل",
@@ -2721,7 +2701,6 @@
   "searchGifs": "البحث عن صور GIF",
   "searchGifsHint": "البحث في KLIPY",
   "searchInDiffHint": "البحث في الفرق…",
-  "searchOrTypeModel": "ابحث أو اكتب اسم نموذج…",
   "searchPlaceholder": "بحث…",
   "searching": "جارٍ البحث…",
   "secondsAgo": "{count, plural, zero{منذ أقل من ثانية} one{منذ ثانية واحدة} two{منذ ثانيتين} few{منذ {count} ثوانٍ} many{منذ {count} ثانية} other{منذ {count} ثانية}}",
@@ -2733,13 +2712,8 @@
       }
     }
   },
-  "selectAdapter": "تحديد المحوّل",
-  "selectAdapterFirst": "حدد محوّلًا أولًا",
-  "selectAgentToReportTo": "حدد الوكيل الذي يتبع له…",
-  "selectAnAgent": "حدد وكيلًا",
   "selectConversation": "حدد محادثة",
   "selectLabel": "تحديد",
-  "selectRunner": "حدد مشغّلًا",
   "semanticSearch": "البحث الدلالي",
   "send": "إرسال",
   "sendFirstMessage": "أرسل الرسالة الأولى",
@@ -2779,6 +2753,9 @@
     }
   },
   "skillsSourcesTab": "المصادر",
+  "skillsGroupWorkspace": "مساحة العمل",
+  "skillsGroupRepositories": "المستودعات",
+  "skillsRepoSkillReadOnly": "تُرفَق هذه المهارة في {repo}، لذا تتغيّر هناك. يستطيع كل تشغيل في مساحة العمل هذه استخدامها.",
   "skillSourcesDisclaimer": "تُثبَّت المهارات من مستودعات GitHub التي تضيفها. البيانات الوصفية للمستودع غير موثوقة — فحص مكافحة الفيروسات هو إشارة الأمان الحقيقية.",
   "skillSourcesEmpty": "لا توجد مستودعات مهارات",
   "skillSourcesEmptyHint": "أضف مستودع GitHub لتصفح مهاراته.",
@@ -2884,14 +2861,6 @@
   "skillPreviewVerdictQuarantine": "محجورة",
   "skillPreviewVerdictWarn": "تحذير",
   "skillQuarantineWarning": "حجر الماسح هذه المهارة. تثبيتها يشغّل تعليمات برمجية على جهازك. تابع فقط إذا كنت تثق بالمصدر وراجعت النتائج.",
-  "skillDetachedFromAgents": "تم الحجر والفصل عن الوكلاء: {agents}",
-  "@skillDetachedFromAgents": {
-    "placeholders": {
-      "agents": {
-        "type": "String"
-      }
-    }
-  },
   "skillNotScanned": "لم تُفحص",
   "skillOriginGithub": "GitHub",
   "skillOriginManual": "يدوي",
@@ -2952,11 +2921,9 @@
   "onboardingStepConnect": "الاتصال",
   "onboardingStepWorkspace": "مساحة العمل",
   "onboardingStepSandbox": "البيئة المعزولة",
-  "onboardingStepAdapter": "المحوّل",
   "onboardingStepVoice": "الصوت",
   "stop": "إيقاف",
   "stopped": "متوقف",
-  "strictIdentityCheck": "التحقق الصارم من الهوية",
   "success": "نجاح",
   "successLabel": "نجاح",
   "suggestion": "اقتراح",
@@ -2965,7 +2932,6 @@
   "systemDefault": "الافتراضي للنظام",
   "systemFonts": "خطوط النظام",
   "systemPrompt": "موجّه النظام",
-  "systemPromptLabel": "موجّه النظام",
   "talkToControlCenter": "تحدث إلى Control Center.",
   "taskMentionSection": "المهمة",
   "testLabel": "اختبار",
@@ -2994,7 +2960,6 @@
   "unavailable": "غير متوفر",
   "unifiedDiff": "فرق موحّد",
   "unknownAuthor": "غير معروف",
-  "unnamedAgent": "وكيل بلا اسم",
   "updateLabel": "تحديث",
   "updateToken": "تحديث رمز الوصول",
   "updatedDaysAgo": "حُدّث قبل {count} يوم",
@@ -3062,11 +3027,12 @@
   "meetingTemplateNameHint": "مثال: مراجعة السبرنت",
   "meetingTemplateInstructionsLabel": "التعليمات",
   "meetingTemplateInstructionsHint": "كيف ينبغي للذكاء الاصطناعي هيكلة هذه الملاحظات وما الذي يبرزه فيها؟",
+  "agentAssistant": "المساعد",
   "workingMemory": "الذاكرة العاملة",
   "workspaceName": "اسم مساحة العمل",
   "workspaceScopedSkills": "ملفات مهارات على نطاق مساحة العمل مرفقة بالوكلاء.",
   "workspaces": "مساحات العمل",
-  "writePrivateNotes": "اكتب ملاحظات خاصة ومشاهدات وخططًا...",
+  "conversationWorkingMemoryHint": "ملاحظات ومشاهدات وخطط تحتفظ بها تشغيلات هذه المحادثة بين الأدوار…",
   "writeSkillContent": "اكتب محتوى مهارتك هنا (Markdown)…",
   "yearsAgo": "{count, plural, zero{قبل {count} سنة} one{قبل سنة واحدة} two{قبل سنتين} few{قبل {count} سنوات} many{قبل {count} سنة} other{قبل {count} سنة}}",
   "@yearsAgo": {
@@ -3257,6 +3223,10 @@
   "pipelineRunSettingsMaxParallelHelp": "اتركه فارغًا لعدد غير محدود. تنتظر التشغيلات الإضافية في قائمة انتظار وتبدأ عند توفر أماكن.",
   "pipelineRunSettingsMaxParallelHint": "غير محدود",
   "pipelineRunSettingsMaxParallelInvalid": "أدخل عددًا صحيحًا قيمته 1 أو أكثر، أو اتركه فارغًا لعدد غير محدود.",
+  "pipelineRunSettingsCostCap": "سقف التكلفة لكل تشغيل",
+  "pipelineRunSettingsCostCapHint": "بلا سقف",
+  "pipelineRunSettingsCostCapHelp": "بالدولار. يُحتجز التشغيل الذي يصل إليه حتى يرفع أحد سقفه. اتركه فارغاً لعدم وجود سقف.",
+  "pipelineRunSettingsCostCapInvalid": "أدخل مبلغاً أكبر من صفر، حتى {ceiling}، أو اتركه فارغاً.",
   "pipelineRunSettingsInputsTitle": "المدخلات",
   "pipelineRunSettingsAddInput": "إضافة مدخل",
   "pipelineRunSettingsNoInputs": "لا مدخلات بعد.",
@@ -3420,67 +3390,9 @@
       }
     }
   },
-  "teamsTitle": "الفرق",
-  "teamsAddTeam": "إضافة فريق",
-  "teamsLoadError": "تعذّر تحميل الفرق",
-  "teamsEmptyTitle": "لا فرق بعد",
-  "teamsEmptyDescription": "اجمع الوكلاء في فرق بحيث يمر العمل المُسنَد إلى فريق عبر قائد يفوّضه.",
-  "teamCreateTitle": "فريق جديد",
-  "teamEditTitle": "تعديل الفريق",
-  "teamNameLabel": "اسم الفريق",
-  "teamNameHint": "مثال: الواجهة الأمامية",
-  "teamDescriptionLabel": "الوصف",
-  "teamDescriptionHint": "ما الذي يتولاه هذا الفريق",
-  "teamLeaderLabel": "القائد",
-  "teamLeaderHelp": "المنسّق الذي يستلم العمل المُسنَد إلى الفريق ويفوّضه إلى العضو الأنسب.",
-  "teamNoLeader": "بلا قائد",
-  "teamInstructionsLabel": "تعليمات التشغيل",
-  "teamInstructionsHelp": "تُلحق بإحاطة القائد — أعراف الفريق وقواعد التصعيد والنبرة.",
-  "teamInstructionsHint": "اختياري",
-  "teamSaved": "تم حفظ الفريق",
-  "teamMembersError": "تعذّر تحميل الأعضاء",
-  "teamMemberCount": "{count, plural, zero{لا أعضاء} one{عضو واحد} two{عضوان} few{{count} أعضاء} many{{count} عضوًا} other{{count} عضو}}",
-  "@teamMemberCount": {
-    "description": "Header label showing how many members a team has",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamAddMember": "إضافة عضو",
-  "teamAddMemberTitle": "إضافة أعضاء",
-  "teamAddMembersCount": "{count, plural, zero{إضافة} one{إضافة 1} two{إضافة {count}} few{إضافة {count}} many{إضافة {count}} other{إضافة {count}}}",
-  "@teamAddMembersCount": {
-    "description": "Confirm button in the add-member picker, reflecting the selection count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamNoAgentsToAdd": "كل الوكلاء في هذا الفريق بالفعل.",
-  "teamRemoveMember": "إزالة من الفريق",
-  "teamLeaderBadge": "القائد",
-  "teamUnknownAgent": "وكيل غير معروف",
-  "teamMembersEmpty": "لا أعضاء بعد",
-  "teamMembersEmptyDescription": "أضف وكلاء ليكون لدى القائد من يفوّض إليهم.",
-  "teamSelectPrompt": "حدد فريقًا",
-  "teamSelectPromptDescription": "اختر فريقًا من القائمة، أو أنشئ فريقًا جديدًا.",
-  "teamDeleteTitle": "حذف الفريق؟",
-  "teamDeleteBody": "سيُحذف {name}. لن يتأثر وكلاؤه.",
-  "@teamDeleteBody": {
-    "description": "Body of the delete-team confirmation dialog",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "teamHasLeaderTooltip": "له قائد",
   "pipelinesNav": "خطوط الأنابيب",
   "pipelinesTitle": "خطوط الأنابيب",
-  "pipelinesSubtitle": "محرر سحب وإفلات لخطوط الأنابيب التي تنسّق وكلاءك.",
+  "pipelinesSubtitle": "محرر سحب وإفلات لخطوط الأنابيب التي تربط تشغيلات الوكلاء والفحوص والموافقات.",
   "pipelinesNew": "خط أنابيب جديد",
   "pipelinesEmpty": "لا خطوط أنابيب بعد. أنشئ واحدًا للبدء.",
   "pipelineBuiltInBadge": "مدمج",
@@ -3515,7 +3427,6 @@
   "nodeCategoryTriggers": "المشغّلات",
   "triggerEventWebhook": "ويب هوك",
   "pipelineAddTrigger": "إضافة مشغّل",
-  "pipelineOnEvent": "عند حدث",
   "nodeConfigTitle": "إعدادات العقدة",
   "nodeConfigLabel": "التسمية",
   "nodeConfigRoomFromNode": "مفتوحة بواسطة {node}",
@@ -3539,7 +3450,60 @@
   "nodeConfigCallInputsHelp": "ما يبدأ به خط الأنابيب. اكتب قيمة، أو عنصرًا نائبًا بين قوسين مزدوجين لتمرير قيمة من هذا التشغيل. العنصر النائب وحده يمرر القيمة كما هي، فتبقى القائمة قائمة. وتتقدم هذه القيم على مفاتيح الإدخال التي تحمل الاسم نفسه.",
   "nodeConfigCallInputName": "اسم المدخل",
   "nodeConfigCallInputValue": "القيمة",
-  "nodeSectionTask": "الوكيل والموجّه",
+  "pipelineNodeSectionPrompt": "الموجّه",
+  "pipelineAgentsSection": "الوكلاء",
+  "pipelineAgentsNoneLinked": "لم تُربط أي عقدة وكيل. اسحب من منفذ عقدة الوكيل إلى الحافة السفلية لهذه العقدة لربطها.",
+  "pipelineAgentsResolved": "يعمل بـ: {model} · {skills}",
+  "pipelineAgentModelWorkspaceDefault": "النموذج الافتراضي لمساحة العمل",
+  "pipelineAgentModelUnsetDefault": "النموذج الافتراضي لمساحة العمل",
+  "pipelineAgentModelUnsetLinked": "نموذج الوكلاء المرتبطين",
+  "pipelineAgentSkillsAllShort": "كل المهارات",
+  "pipelineAgentSkillsSome": "{count, plural, =0{بلا مهارات} =1{مهارة واحدة} =2{مهارتان} few{{count} مهارات} many{{count} مهارة} other{{count} مهارة}}",
+  "pipelineAgentDefineHere": "التعريف هنا",
+  "pipelineAgentDefineHereHelp": "يُطبَّق فوق عقد الوكلاء المرتبطة: يأتي موجّهه بعد موجّهاتها، ويغلب نموذجه، وتُضاف مهاراته إلى مهاراتها.",
+  "pipelineAgentsNotAnAgent": "ليست عقدة وكيل في خط الأنابيب هذا",
+  "pipelineAgentsMoveUp": "نقل لأعلى",
+  "pipelineAgentsMoveDown": "نقل لأسفل",
+  "pipelineAgentsOpen": "إظهار العقدة",
+  "pipelineAgentsUnlink": "إلغاء الربط",
+  "pipelineAgentNodeTitle": "الوكيل",
+  "pipelineAgentEyebrow": "الوكيل",
+  "pipelineAgentDragToLink": "اسحب إلى عقدة لربط هذا الوكيل بها",
+  "pipelineAgentTileSemantics": "عقدة الوكيل {name}",
+  "pipelineAgentTileSubtitle": "{model} · {skills}",
+  "pipelineAgentUsedBy": "مرتبطة بـ",
+  "pipelineAgentUsedByNone": "لا تشغّل أي عقدة هذا الوكيل بعد.",
+  "pipelineAgentName": "الاسم",
+  "pipelineAgentNameHint": "المراجع",
+  "pipelineAgentPrompt": "التعليمات",
+  "pipelineAgentPromptHelp": "من هو الوكيل وكيف يعمل. يأتي قبل موجّه كل عقدة تشغّله.",
+  "pipelineAgentPromptHint": "تراجع طلبات السحب من حيث الصحة والأمان.",
+  "pipelineAgentModel": "النموذج",
+  "pipelineAgentSkills": "المهارات",
+  "pipelineAgentSkillsAll": "عرض كل المهارات",
+  "pipelineAgentSkillsAllHelp": "يشمل المهارات المضافة لاحقًا.",
+  "pipelineAgentSkillsSearch": "البحث عن المهارات",
+  "pipelineAgentSkillsCount": "{total, plural, zero{{selected} من {total} محدد} one{{selected} من {total} محدد} two{{selected} من {total} محددين} few{{selected} من {total} محددة} many{{selected} من {total} محدداً} other{{selected} من {total} محدداً}}",
+  "pipelineAgentSkillsSelectAll": "تحديد الكل",
+  "pipelineAgentSkillsSelectNone": "إلغاء تحديد الكل",
+  "pipelineAgentSkillsWorkspaceGroup": "مساحة العمل",
+  "pipelineAgentSkillsWorkspaceEmpty": "لم تُثبَّت أي مهارات في مساحة العمل.",
+  "pipelineAgentSkillsMissingGroup": "لم تعد متاحة",
+  "pipelineIssueAgentMissing": "تشغّل هذه العقدة وكيلًا لكنها لا تسمّي أيًّا. اربط عقدة وكيل، أو عرّف واحدًا هنا.",
+  "pipelineIssueAgentRefInvalid": "تربط “{name}”، وهي ليست عقدة وكيل في خط الأنابيب هذا.",
+  "pipelineIssueAgentNodeEmpty": "عقدة الوكيل هذه لا تحدد شيئًا. أعطها تعليمات أو نموذجًا أو مهارات.",
+  "pipelineIssueAgentNodeUnlinked": "لا تشغّل أي عقدة هذا الوكيل. اربطه بعقدة تشغّل وكيلًا، أو احذفه.",
+  "pipelineIssueAgentLinkMisplaced": "لا تشغّل هذه العقدة أي وكيل، لذا لا يمكنها ربط وكيل أو تعريفه.",
+  "pipelineIssueAgentNodeWired": "لا تعمل عقدة الوكيل أبدًا في التدفق. اربطها بمدخل الوكيل في عقدة بدلًا من توصيلها بسلك.",
+  "pipelineIssueAgentSkillInvalid": "“{ref}” ليست مرجع مهارة.",
+  "pipelineIssueAgentModelIncomplete": "اختر النموذج ومزوّده معًا.",
+  "pipelineIssueError": "خطأ",
+  "pipelineIssueWarning": "تحذير",
+  "pipelineIssuesBlocking": "{count, plural, =1{عقدة واحدة تحتاج إلى إصلاح} =2{عقدتان تحتاجان إلى إصلاح} few{{count} عُقد تحتاج إلى إصلاح} many{{count} عقدة تحتاج إلى إصلاح} other{{count} عقدة تحتاج إلى إصلاح}}",
+  "pipelineIssuesWarnings": "{count, plural, =1{عقدة واحدة تحتاج إلى مراجعة} =2{عقدتان تحتاجان إلى مراجعة} few{{count} عُقد تحتاج إلى مراجعة} many{{count} عقدة تحتاج إلى مراجعة} other{{count} عقدة تحتاج إلى مراجعة}}",
+  "modelFieldOption": "{name} · {lane}",
+  "modelFieldUnavailable": "{ref} (غير متاح)",
+  "modelFieldLabel": "النموذج",
   "nodeSectionGoal": "الميزانية والعقد",
   "nodeSectionData": "المدخلات والإخراج",
   "nodeSectionFlow": "متى يعمل",
@@ -3553,8 +3517,6 @@
   "nodeConfigStartWhen": "البدء عند",
   "nodeConfigStartWhenAny": "انتهاء أي خطوة واردة",
   "nodeConfigStartWhenAll": "انتهاء كل الخطوات الواردة",
-  "nodeConfigAgent": "الوكيل",
-  "nodeConfigAgentHint": "اختر وكيلًا…",
   "nodeConfigInputKeys": "مفاتيح الإدخال (مفصولة بفواصل)",
   "nodeConfigInputKeysHelp": "مفاتيح الحالة التي تستهلكها هذه العقدة. تُستخدم لاستبدال العناصر النائبة في الموجّه.",
   "nodeConfigRepos": "المستودعات المطلوب استنساخها",
@@ -3716,7 +3678,7 @@
   "pipelineInputTypeRepo": "مستودع",
   "pipelineRunNoRepos": "لا مستودعات في مساحة العمل هذه بعد.",
   "ticketingProvider": "مزوّد التذاكر",
-  "connectGitHubAndTicketing": "اربط مستضيف كود ليتمكن Control Center من قراءة طلبات السحب والمشكلات والمراجعات الخاصة بك. اربط مزوّد تذاكر إن شئت. بيانات الاعتماد يحتفظ بها خادمك، لا هذا الجهاز أبدًا.",
+  "connectGitHubAndTicketing": "اربط مستضيف كود ليتمكن Control Center من قراءة طلبات السحب والمشكلات والمراجعات الخاصة بك. بيانات الاعتماد يحتفظ بها خادمك، لا هذا الجهاز أبدًا.",
   "triggerEventTicketAssigned": "إسناد تذكرة",
   "triggerEventTicketCreated": "تم إنشاء تذكرة",
   "triggerEventTicketStatusChanged": "تغيرت حالة التذكرة",
@@ -3742,7 +3704,7 @@
   "triggerTicketCompletedHelp": "تكتمل تذكرة بنجاح.",
   "triggerTicketFailedHelp": "فشل تشغيل وكيل وتُعلَّم التذكرة كفاشلة.",
   "triggerTicketCancelledHelp": "تُلغى تذكرة ولن تُتابع.",
-  "triggerBudgetCrossedHelp": "يُتجاوز حد إنفاق لمساحة عمل أو وكيل.",
+  "triggerBudgetCrossedHelp": "يُتجاوز حد إنفاق لمساحة العمل.",
   "triggerTicketAssignedHelp": "تُسند تذكرة إلى شخص أو وكيل أو فريق.",
   "triggerMeetingRecordingStoppedHelp": "ينتهي تسجيل اجتماع.",
   "triggerSkillUpdatedHelp": "يُثبَّت مهارة أو تُحدَّث.",
@@ -3816,8 +3778,6 @@
     }
   },
   "assignTo": "إسناد إلى…",
-  "sectionMembers": "الأعضاء",
-  "sectionAgents": "الوكلاء",
   "notificationsTitle": "الإشعارات",
   "notificationsTooltip": "الإشعارات",
   "notificationsEmpty": "اطلعت على كل شيء",
@@ -3834,7 +3794,6 @@
   "notificationsMarkUnread": "وضع علامة غير مقروء",
   "notificationsEntryActions": "إجراءات الإشعار",
   "markAllRead": "وضع علامة مقروء على الكل",
-  "teamsNav": "الفرق",
   "noWorkspace": "لا مساحة عمل",
   "selectWorkspace": "حدد مساحة عمل",
   "navMemory": "الذاكرة",
@@ -4106,15 +4065,6 @@
   "loadingChecks": "جارٍ تحميل الفحوصات…",
   "noChecksYet": "لم تُشغَّل أي فحوصات بعد",
   "noChangesToReview": "لا توجد تغييرات للمراجعة",
-  "checksFailingCount": "{count} فاشلة",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showMore": "عرض المزيد",
   "showLess": "عرض أقل",
   "backToPullRequests": "العودة إلى طلبات السحب",
@@ -4202,27 +4152,8 @@
     }
   },
   "manageWorkspacesSubtitle": "أعد تسمية مساحة العمل وغيّر شعارها — اختر واحدة من القائمة الجانبية لتحريرها.",
-  "workspaceCount": "{count, plural, zero{لا توجد مساحات عمل} one{مساحة عمل واحدة} two{مساحتا عمل} few{{count} مساحات عمل} many{{count} مساحة عمل} other{{count} مساحة عمل}}",
-  "@workspaceCount": {
-    "description": "Count of workspaces shown in the page eyebrow",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "workspaceReposAgents": "{repos, plural, zero{لا مستودعات} one{مستودع واحد} two{مستودعان} few{{repos} مستودعات} many{{repos} مستودعًا} other{{repos} مستودع}} · {agents, plural, zero{0 وكلاء} one{وكيل واحد} two{وكيلان} few{{agents} وكلاء} many{{agents} وكيلًا} other{{agents} وكيل}}",
-  "@workspaceReposAgents": {
-    "description": "Workspace list row subtitle: repository and agent counts",
-    "placeholders": {
-      "repos": {
-        "type": "int"
-      },
-      "agents": {
-        "type": "int"
-      }
-    }
-  },
+  "workspaceReposMembers": "{repos, plural, =0{لا مستودعات} =1{مستودع واحد} =2{مستودعان} few{{repos} مستودعات} many{{repos} مستودعًا} other{{repos} مستودعًا}} · {members, plural, =1{عضو واحد} =2{عضوان} few{{members} أعضاء} many{{members} عضوًا} other{{members} عضوًا}}",
+  "workspaceFactMembers": "الأعضاء",
   "identity": "الهوية",
   "uploadImage": "رفع صورة",
   "failedToSaveLogo": "تعذر حفظ صورة الشعار. تأكد من أن التطبيق يمكنه قراءة الملف المحدد.",
@@ -4532,55 +4463,6 @@
   "meetingToolbarHoldToStop": "اضغط مطولًا لإيقاف التسجيل",
   "meetingToolbarSemanticLabel": "شريط أدوات تسجيل الاجتماع",
   "orchestrate": "تنسيق",
-  "orchestrationUnavailable": "التنسيق غير متاح",
-  "orchestrationApprove": "الموافقة على الخطة",
-  "orchestrationReject": "رفض",
-  "orchestrationCancel": "إلغاء التنسيق",
-  "orchestrationRolesSummary": "{count} أدوار — {hires} تعيينات جديدة",
-  "@orchestrationRolesSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "hires": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationSubTicketsSummary": "{count} تذاكر فرعية",
-  "@orchestrationSubTicketsSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationEstimatedCost": "التكلفة التقديرية: ${amount}",
-  "@orchestrationEstimatedCost": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "orchestrationProgress": "اكتمل {done}/{total} من التذاكر الفرعية",
-  "@orchestrationProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "orchestrationStatusProposed": "مقترح",
-  "orchestrationStatusApproved": "موافق عليه",
-  "orchestrationStatusExecuting": "قيد التنفيذ",
-  "orchestrationStatusSynthesizing": "قيد التجميع",
-  "orchestrationStatusCompleted": "مكتمل",
-  "orchestrationStatusFailed": "فشل",
-  "orchestrationStatusCancelled": "ملغى",
   "messageFailed": "فشل التشغيل",
   "turnLimitReached": "توقف عند حد الأدوار — رُدّ للمتابعة",
   "retried": "أعيدت المحاولة",
@@ -4592,8 +4474,6 @@
       }
     }
   },
-  "silenceTimeoutLabel": "مهلة الصمت (بالدقائق)",
-  "silenceTimeoutHint": "مثال: 15 — إنهاء التشغيل بعد هذه المدة دون أي مخرجات",
   "transcriptThinking": "جارٍ التفكير…",
   "transcriptThoughtFor": "فكّر لمدة {duration}",
   "@transcriptThoughtFor": {
@@ -4754,7 +4634,13 @@
   "generalSectionAgents": "الوكلاء",
   "generalSectionTerminals": "الطرفيات",
   "generalTodosEmpty": "لا توجد مهام بعد",
-  "generalAgentsEmpty": "لا يوجد وكلاء قيد التشغيل",
+  "agentsPanelStopChild": "إيقاف {title}",
+  "agentMessageKindQuestion": "سؤال",
+  "agentMessageKindAnswer": "الإجابة",
+  "agentMessageKindProgress": "التقدم",
+  "agentMessageKindReport": "التقرير",
+  "agentMessageRowSemantics": "رسالة من {from} إلى {to}",
+  "agentMessageOpenConversation": "فتح {title}",
   "generalTerminalsEmpty": "لا توجد طرفيات مفتوحة",
   "generalSectionBrowsers": "المتصفحات",
   "generalSectionComputers": "أجهزة الكمبيوتر",
@@ -5000,10 +4886,14 @@
   },
   "feedbackHelpful": "كان هذا مفيدًا",
   "feedbackNotHelpful": "لم يكن هذا مفيدًا",
-  "modeChat": "دردشة",
+  "modeAgent": "الوكيل",
   "modePlan": "تخطيط",
   "modeReview": "مراجعة",
   "modeOrchestrate": "تنسيق",
+  "modeAgentDescription": "يعمل على المهمة نفسها: يقرأ الملفات ويعدّلها وينفّذ الأوامر.",
+  "modePlanDescription": "يقرأ ويقترح خطة لتوافق عليها. لا يغيّر شيئاً حتى توافق عليها.",
+  "modeReviewDescription": "يراجع العمل ويرفع النتائج. لا يغيّر شيئاً.",
+  "modeOrchestrateDescription": "يُسند العمل إلى المحادثات الفرعية ويشرف عليها. ولا يمكنه تعديل الملفات أو تنفيذ الأوامر بنفسه.",
   "editorTheme": "سمة المحرر",
   "editorThemeDescription": "استورد سمة ألوان VS Code لكي يطابق المحرر وعارض الفروق المضمّنان بيئة التطوير لديك.",
   "editorThemePasteHint": "الصق محتويات ملف JSON لسمة ألوان VS Code",
@@ -5105,7 +4995,6 @@
   "linkCopied": "تم نسخ الرابط",
   "agentResponding": "الوكيل يرد",
   "agentFinished": "انتهى الوكيل",
-  "harnessConnectProviderForModels": "اربط مزودًا لعرض النماذج.",
   "providerSignOut": "تسجيل الخروج",
   "providerWaitingForDeviceCode": "في انتظار تأكيدك للرمز في المتصفح…",
   "providerDeviceCodeHint": "تحقق من تطابق هذا الرمز مع الرمز المعروض في متصفحك، ثم وافق.",
@@ -5179,8 +5068,6 @@
       }
     }
   },
-  "providerLabel": "المزود",
-  "selectProviderToLogin": "اختر مزودًا لتسجيل الدخول",
   "providerLoginFailed": "فشل تسجيل الدخول: ⁨{error}⁩",
   "@providerLoginFailed": {
     "placeholders": {
@@ -5587,227 +5474,13 @@
       }
     }
   },
-  "planStudioTitle": "استوديو الخطط",
-  "plansTitle": "الخطط",
-  "plansSubtitle": "الخطط النشطة ومستندات الخطط وكتيبات التشغيل",
-  "plansActiveSection": "الخطط النشطة",
-  "plansDocumentsSection": "مستندات الخطط",
-  "plansPlaybooksSection": "كتيبات التشغيل",
-  "plansNoActive": "لا توجد خطط نشطة بعد.",
-  "plansNoDocuments": "لا توجد مستندات خطط بعد.",
-  "plansNoPlaybooks": "لا توجد كتيبات تشغيل بعد.",
-  "planNotFound": "لم يُعثر على الخطة.",
-  "planOpenInStudio": "فتح",
-  "planNodeTitle": "العنوان",
-  "planNodeDescription": "الوصف",
-  "planNodeDescriptionHint": "ما الذي ينبغي أن تفعله هذه الخطوة…",
-  "planNodeApplyDescription": "تطبيق",
-  "planNodeRole": "الدور",
-  "planNodeDependencies": "يعتمد على",
-  "planNodeDependenciesHint": "إضافة تبعية",
-  "planNodeDependencyCount": "{count, plural, zero{بلا تبعيات} one{تبعية واحدة} two{تبعيتان} few{{count} تبعيات} many{{count} تبعية} other{{count} تبعية}}",
-  "@planNodeDependencyCount": {
-    "description": "Plan Studio: selected count on the node dependency picker",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "planNodeNoDependencies": "لا توجد تبعيات، لذا تعمل هذه الخطوة فور بدء الخطة",
-  "planNodeOutputSchema": "مخطط المخرجات (JSON)",
-  "planNodeEstimate": "تقدير",
-  "planNodeProvenance": "المصدر",
-  "planNodeAlreadyExecuted": "نُفّذت بالفعل — التحرير يفرّع الخطة من هنا.",
-  "planNewNodeTitle": "خطوة جديدة",
-  "planEstimateNoHistory": "لا يوجد سجل بعد",
-  "planEstimateBlastUnknown": "نطاق التأثير: غير معروف",
-  "planEstimatePartial": "جزئي",
-  "planEstimateAction": "تقدير",
-  "planEstimateDuration": "المدة {range}",
-  "@planEstimateDuration": {
-    "description": "Plan Studio: planEstimateDuration",
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "planEstimateBlastRadius": "نطاق التأثير: {files} من الملفات و{symbols} من الرموز",
-  "@planEstimateBlastRadius": {
-    "description": "Plan Studio: planEstimateBlastRadius",
-    "placeholders": {
-      "files": {
-        "type": "int"
-      },
-      "symbols": {
-        "type": "int"
-      }
-    }
-  },
-  "planApprove": "الموافقة على الخطة",
-  "planApproveSelectedNodes": "الموافقة على المحدد",
   "planReject": "رفض",
-  "planCancel": "إلغاء التشغيل",
-  "planContinueNode": "متابعة العقدة",
-  "planTotalNotEstimated": "لم يُقدَّر بعد",
-  "planBudgetExceeded": "تجاوز الميزانية",
-  "planBudgetCeiling": "الميزانية ≤ ⁨${amount}⁩",
-  "@planBudgetCeiling": {
-    "description": "Plan Studio: planBudgetCeiling",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planVersionsTitle": "الإصدارات",
-  "planNoRevisions": "لا توجد إصدارات بعد.",
-  "planDiffIdentical": "لا توجد تغييرات.",
-  "planDiffGoalChanged": "تغيّر الهدف",
-  "planDiffBudgetChanged": "تغيّرت الميزانية",
-  "planDiffHeader": "التغييرات من ⁨v{fromRev}⁩ إلى ⁨v{toRev}⁩",
-  "@planDiffHeader": {
-    "description": "Plan Studio: planDiffHeader",
-    "placeholders": {
-      "fromRev": {
-        "type": "int"
-      },
-      "toRev": {
-        "type": "int"
-      }
-    }
-  },
-  "planDiffAdded": "أُضيفت {node}",
-  "@planDiffAdded": {
-    "description": "Plan Studio: planDiffAdded",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRemoved": "أُزيلت {node}",
-  "@planDiffRemoved": {
-    "description": "Plan Studio: planDiffRemoved",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffChanged": "تغيّرت {node}: ⁨{fields}⁩",
-  "@planDiffChanged": {
-    "description": "Plan Studio: planDiffChanged",
-    "placeholders": {
-      "node": {
-        "type": "String"
-      },
-      "fields": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeAdded": "أُضيفت حافة: ⁨{edge}⁩",
-  "@planDiffEdgeAdded": {
-    "description": "Plan Studio: planDiffEdgeAdded",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffEdgeRemoved": "أُزيلت حافة: ⁨{edge}⁩",
-  "@planDiffEdgeRemoved": {
-    "description": "Plan Studio: planDiffEdgeRemoved",
-    "placeholders": {
-      "edge": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleAdded": "أُضيف دور: {role}",
-  "@planDiffRoleAdded": {
-    "description": "Plan Studio: planDiffRoleAdded",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleRemoved": "أُزيل دور: {role}",
-  "@planDiffRoleRemoved": {
-    "description": "Plan Studio: planDiffRoleRemoved",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planDiffRoleReassigned": "أُعيد إسناد دور: {role}",
-  "@planDiffRoleReassigned": {
-    "description": "Plan Studio: planDiffRoleReassigned",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
-  "planReplanBanner": "أُعيد تخطيط الخطة: لقد وافقت على ⁨v{approved}⁩ وهي الآن ⁨v{current}⁩. راجع الفروق قبل أن تتابع.",
-  "@planReplanBanner": {
-    "description": "Plan Studio: planReplanBanner",
-    "placeholders": {
-      "approved": {
-        "type": "int"
-      },
-      "current": {
-        "type": "int"
-      }
-    }
-  },
-  "planLiveActualCost": "التكلفة الفعلية: ⁨${amount}⁩",
-  "@planLiveActualCost": {
-    "description": "Plan Studio: planLiveActualCost",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookRun": "تشغيل",
-  "planPlaybookDelete": "حذف كتيب التشغيل",
-  "planPlaybookProposed": "تم اقتراح الخطة — وافق عليها في استوديو الخطط.",
-  "planPlaybookAnchorTicket": "التذكرة المرجعية",
-  "planPlaybookPickTicket": "اختر تذكرة…",
-  "planPlaybookProposeRun": "اقتراح خطة",
-  "planPlaybookRepoHint": "معرّف مستودع",
-  "planPlaybookAgentHint": "معرّف وكيل",
-  "planPlaybookRunTitle": "تشغيل {name}",
-  "@planPlaybookRunTitle": {
-    "description": "Plan Studio: planPlaybookRunTitle",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planPlaybookParamCount": "{count} من المعاملات",
-  "@planPlaybookParamCount": {
-    "description": "Plan Studio: planPlaybookParamCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recentLabel": "الأخيرة",
   "cheatSheetTitle": "اختصارات لوحة المفاتيح",
   "cheatSheetGlobal": "عام",
   "cheatSheetThisScreen": "هذه الشاشة",
   "cheatSheetReservedInBrowser": "محجوز للمتصفح",
   "keybindingCheatSheet": "اختصارات لوحة المفاتيح",
-  "runPlaybookLabel": "تشغيل كتيب التشغيل",
-  "playbooksLabel": "كتيبات التشغيل",
   "keybindingUndo": "تراجع",
   "keybindingRedo": "إعادة",
   "undone": "تم التراجع",
@@ -6275,7 +5948,6 @@
     }
   },
   "planApproveAndRun": "الموافقة والتشغيل",
-  "planStatusDraft": "مسودة",
   "planStatusProposed": "خطة",
   "planStatusApproved": "تمت الموافقة على الخطة",
   "planStatusRejected": "رُفضت الخطة",
@@ -6289,6 +5961,15 @@
       }
     }
   },
+  "planOpen": "فتح الخطة",
+  "planTabTitle": "الخطة",
+  "planRefineTitle": "تحسين الخطة",
+  "planRefineHint": "ما الذي يجب أن يتغير؟",
+  "planRejectTitle": "رفض الخطة",
+  "planRejectReasonHint": "لماذا؟ (اختياري)",
+  "planStepsHeading": "الخطوات",
+  "planClarificationsHeading": "إيضاحات",
+  "planDependsOn": "يعتمد على {steps}",
   "modeDegraded": "منقوص",
   "modeDegradedTooltip": "وضع {mode} على ⁨{adapter}⁩ يعتمد على البيئة المعزولة فقط؛ أدوات الملفات الخاصة بالوكيل لا تُعترَض.",
   "@modeDegradedTooltip": {
@@ -6317,6 +5998,42 @@
   "artifactCopy": "نسخ",
   "artifactCopied": "تم نسخ المخرَج",
   "artifactsTabLabel": "المخرَجات",
+  "ideTabMemory": "الذاكرة",
+  "spaceMemoryEmptyTitle": "لا تحتوي هذه المساحة على ذاكرة بعد",
+  "spaceMemoryEmptyBody": "يقرأ كل تشغيل في هذه المساحة ذاكرتها قبل أن يبدأ. دوِّن القرارات والاتفاقيات ومكان الأشياء، وأرفق التذاكر والمستندات المهمة.",
+  "spaceMemoryEmptyReadOnly": "يقرأ كل تشغيل في هذه المساحة ذاكرتها قبل أن يبدأ. لم يكتبها أحد بعد.",
+  "spaceMemoryWrite": "كتابة الذاكرة",
+  "spaceMemoryEdit": "تعديل",
+  "spaceMemoryEditorHint": "القرارات والاتفاقيات ومكان الأشياء والأسئلة المفتوحة…",
+  "spaceMemoryUpdatedBy": "حدّثها {name} {time}",
+  "spaceMemoryCharacterCount": "{limit, plural, =1{{count} من حرف واحد} =2{{count} من حرفين} few{{count} من {limit} حروف} many{{count} من {limit} حرفًا} other{{count} من {limit} حرفًا}}",
+  "spaceMemoryTooLong": "{over, plural, =1{حرف واحد فوق الحد. أبقِ الذاكرة قصيرة، وأرفق مستندًا لما هو أطول.} =2{حرفان فوق الحد. أبقِ الذاكرة قصيرة، وأرفق مستندًا لما هو أطول.} few{{over} حروف فوق الحد. أبقِ الذاكرة قصيرة، وأرفق مستندًا لما هو أطول.} many{{over} حرفًا فوق الحد. أبقِ الذاكرة قصيرة، وأرفق مستندًا لما هو أطول.} other{{over} حرفًا فوق الحد. أبقِ الذاكرة قصيرة، وأرفق مستندًا لما هو أطول.}}",
+  "spaceMemoryReadOnly": "يمكنك قراءة هذه الذاكرة لكن لا يمكنك تغييرها.",
+  "spaceMemoryConflictTitle": "تغيّرت الذاكرة أثناء تحريرك لها",
+  "spaceMemoryConflictBody": "قارن النسخة المحفوظة بمسودتك، ثم حمّل النسخة المحفوظة أو احفظ مسودتك فوقها.",
+  "spaceMemoryConflictLatest": "النسخة المحفوظة",
+  "spaceMemoryConflictDraft": "مسودتك",
+  "spaceMemoryConflictReload": "تحميل النسخة المحفوظة",
+  "spaceMemoryConflictOverwrite": "حفظ مسودتي فوقها",
+  "spaceMemoryAttachmentsTitle": "المرفقات",
+  "spaceMemoryAttachmentsCount": "{count} من {limit}",
+  "spaceMemoryAttachmentsEmpty": "أرفق التذاكر والمستندات التي يجب أن تعرفها كل تشغيلات هذه المساحة.",
+  "spaceMemoryAttach": "إرفاق",
+  "spaceMemoryAttachmentsFull": "{limit, plural, =1{تحتوي الذاكرة على مرفق واحد كحد أقصى. أزله لإرفاق آخر.} =2{تحتوي الذاكرة على مرفقين كحد أقصى. أزل واحدًا لإرفاق آخر.} few{تحتوي الذاكرة على {limit} مرفقات كحد أقصى. أزل واحدًا لإرفاق آخر.} many{تحتوي الذاكرة على {limit} مرفقًا كحد أقصى. أزل واحدًا لإرفاق آخر.} other{تحتوي الذاكرة على {limit} مرفقًا كحد أقصى. أزل واحدًا لإرفاق آخر.}}",
+  "spaceMemoryAttachmentNotReadable": "غير قابل للقراءة بالنسبة لك",
+  "spaceMemoryAttachmentMissing": "محذوف أو في سلة المهملات",
+  "spaceMemoryKindTicket": "تذكرة",
+  "spaceMemoryKindDocument": "مستند",
+  "spaceMemoryAttachmentLabel": "{title} · {state}",
+  "spaceMemoryPickerTitle": "إرفاق بذاكرة المساحة",
+  "spaceMemoryPickerSearch": "البحث في التذاكر والمستندات",
+  "spaceMemoryPickerTickets": "التذاكر",
+  "spaceMemoryPickerDocuments": "المستندات",
+  "spaceMemoryPickerNoMatches": "لا توجد نتائج مطابقة",
+  "spaceMemoryPickerAttached": "مرفق",
+  "spaceMemoryRefusalConflict": "تغيّرت الذاكرة منذ فتحتها. حمّل النسخة المحفوظة وحاول مرة أخرى.",
+  "spaceMemoryRefusalTooLong": "الذاكرة طويلة جدًا. أبقها قصيرة، وأرفق مستندًا لما هو أطول.",
+  "spaceMemoryRefusalAttachmentsFull": "تحتوي الذاكرة بالفعل على أكبر عدد من المرفقات يمكنها استيعابه. أزل واحدًا أولًا.",
   "artifactsEmptyTitle": "لا مخرَجات بعد",
   "artifactsEmptyBody": "عندما ينشر وكيل جدولًا أو مخططًا أو رسمًا بيانيًا هنا، سيظهر في هذه القائمة.",
   "artifactRevisionPickerLabel": "النسخة",
@@ -6459,7 +6176,6 @@
   "obsRangeLast30d": "آخر 30 يومًا",
   "obsRangeAll": "كل الوقت",
   "obsAddFilter": "إضافة عامل تصفية",
-  "obsFilterAgent": "الوكيل",
   "obsFilterModel": "النموذج",
   "obsFilterStatus": "الحالة",
   "obsFilterRole": "الدور",
@@ -6483,15 +6199,11 @@
   "obsLegendRuns": "التشغيلات",
   "obsLegendErrors": "الأخطاء",
   "obsAgentsTitle": "الوكلاء",
-  "obsShowAllAgents": "عرض جميع الوكلاء ({count})",
-  "@obsShowAllAgents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "obsShowFewerAgents": "عرض أقل",
+  "obsShowFewerConversations": "إظهار أقل",
+  "obsConversationsTitle": "المحادثات",
+  "obsShowAllConversations": "{count, plural, =1{اعرض محادثة واحدة} =2{اعرض المحادثتين} few{اعرض كل المحادثات ({count})} many{اعرض كل المحادثات ({count})} other{اعرض كل المحادثات ({count})}}",
+  "obsColConversation": "المحادثة",
+  "obsFilterConversation": "المحادثة",
   "obsRunsTitle": "التشغيلات",
   "obsNoRunsInRange": "لا تشغيلات في هذا النطاق",
   "obsColTime": "الوقت",
@@ -6509,7 +6221,6 @@
   "obsStatusRunning": "قيد التشغيل",
   "obsStatusCompleted": "مكتمل",
   "obsStatusError": "خطأ",
-  "obsRosterLoadError": "تعذّر تحميل قائمة الوكلاء.",
   "obsRosterEmpty": "لا وكلاء بعد",
   "obsRosterEmptyDescription": "أرسل وكيلًا وسيظهر هنا مباشرة — الحالة والأداة الحالية والرموز والتكلفة.",
   "obsKillAgent": "إنهاء الوكيل",
@@ -6518,21 +6229,7 @@
   "obsCostByRoleSubtitle": "أين تُنفِق مساحة العمل هذه، حسب دور الوكيل",
   "obsRoleMain": "رئيسي",
   "obsRoleSubagents": "الوكلاء الفرعيون",
-  "obsRoleAdvisor": "مستشار",
-  "obsRoleCaption": "الرئيسي: {main} · الوكلاء الفرعيون: {sub} · المستشار: {advisor}",
-  "@obsRoleCaption": {
-    "placeholders": {
-      "main": {
-        "type": "String"
-      },
-      "sub": {
-        "type": "String"
-      },
-      "advisor": {
-        "type": "String"
-      }
-    }
-  },
+  "obsRoleSplitCaption": "الرئيسية: {main} · الوكلاء الفرعيون: {sub}",
   "obsTotal": "الإجمالي",
   "obsTokenModelTitle": "نموذج الرموز (5 محاور)",
   "obsTokenModelSubtitle": "كل رمز أنفقته مساحة العمل هذه، حسب المحور",
@@ -6696,8 +6393,6 @@
     }
   },
   "obsAgentStatusIdle": "خامل",
-  "obsAgentStatusParked": "مركون",
-  "obsAgentStatusAborted": "أُجهِض",
   "obsAgentKindSub": "فرعي",
   "noChecksOnCommit": "لم تُشغَّل أي فحوصات على هذا الإيداع.",
   "checksSummaryRunning": "{count, plural, zero{قيد التشغيل — بلا مهام} one{قيد التشغيل — مهمة واحدة} two{قيد التشغيل — مهمتان} few{قيد التشغيل — {count} مهام} many{قيد التشغيل — {count} مهمة} other{قيد التشغيل — {count} مهمة}}",
@@ -7205,6 +6900,7 @@
   "askAiReviewAtLevel": "المراجعة بمستوى مختلف",
   "reviewFindingResolve": "تم الإصلاح",
   "reviewFindingResolveHint": "ضع علامة على هذه الملاحظة كمُصلَحة. لن تُحتسب بعد الآن ضد المراجعة.",
+  "reviewConfirmerLabel": "المراجع {number}",
   "reviewFindingDismiss": "تجاهل",
   "reviewFindingDismissHint": "ليست مشكلة حقيقية. سيتوقف المراجعون عن الإشارة إلى هذا النمط في طلبات السحب المستقبلية.",
   "reviewFindingReopen": "إعادة فتح",
@@ -7263,6 +6959,27 @@
   "reviewAiAgentPrompt": "موجّه لوكلاء الذكاء الاصطناعي",
   "reviewCopyAiPrompt": "نسخ الموجّه",
   "settingsWorkspaceAdminOnly": "لا يمكن تغيير هذه الإعدادات إلا لمسؤولي مساحة العمل.",
+  "settingsModelsTitle": "النماذج",
+  "settingsModelsDescription": "النموذج والجهد اللذان يعمل بهما التشغيل حين لا يسمّي أحد أيًّا منهما، والنموذج الذي تستخدمه المهام القصيرة.",
+  "settingsModelsDefaultTitle": "النموذج الافتراضي",
+  "settingsModelsDefaultDescription": "تعمل المحادثات وعقد خطوط الأنابيب والجدولات التي لا تسمّي نموذجًا بهذا النموذج. يمكن للمحادثة تغييره في أي وقت.",
+  "settingsModelsDefaultUnset": "غير مُحدَّد",
+  "settingsModelsDefaultMissing": "بلا نموذج افتراضي، يُرفض أي تشغيل لا يسمّي نموذجًا حتى يختار أحد نموذجًا.",
+  "settingsModelsSmallTaskTitle": "نموذج المهام القصيرة",
+  "settingsModelsSmallTaskDescription": "تستخدم العناوين والملخصات والمهام القصيرة الأخرى هذا النموذج. يختار “تلقائي” نموذجًا سريعًا من مزوّد النموذج الافتراضي.",
+  "settingsModelsSmallTaskAutomatic": "تلقائي",
+  "workspaceBudgetTitle": "الميزانية الشهرية",
+  "workspaceBudgetDescription": "أقصى ما يمكن أن تكلّفه تشغيلات مساحة العمل هذه في شهر تقويمي واحد، محسوبًا بالتوقيت العالمي المنسّق.",
+  "workspaceBudgetSpentOf": "أُنفق {spent} من {limit} هذا الشهر ({percent}%)",
+  "workspaceBudgetSpentNoLimit": "أُنفق {spent} هذا الشهر. لم يُحدَّد حد.",
+  "workspaceBudgetLimitLabel": "الحد الشهري",
+  "workspaceBudgetLimitInvalid": "أدخل مبلغاً أكبر من صفر، حتى {max}.",
+  "workspaceBudgetSave": "حفظ الحد",
+  "workspaceBudgetRemove": "إزالة الحد",
+  "workspaceBudgetHardStopTitle": "إيقاف التشغيلات غير المراقبة عند الحد",
+  "workspaceBudgetHardStopDescription": "عندما يبلغ إنفاق هذا الشهر الحد، تنتظر التشغيلات التي تبدأ دون أن يكتب أحد شيئاً (الجدولة والأهداف وردود PR والتقارير الواردة من المحادثات الفرعية) حتى 7 أيام بانتظار حد أعلى أو حلول الشهر التالي، ولا يستطيع الوكلاء بدء محادثات فرعية. تكتمل التشغيلات الجارية، وتبدأ أي رسالة يرسلها شخص تشغيلاً. عند إيقاف الخيار، لا يسجّل بلوغ الحد سوى تحذير.",
+  "workspaceBudgetBlockedTitle": "بلغ الحد الشهري",
+  "workspaceBudgetBlockedBody": "التشغيلات التي لم يبدأها أحد بالكتابة تنتظر، ولا يستطيع الوكلاء بدء محادثات فرعية. ارفع الحد أو أزله ليمضي، أو انتظر الشهر التالي.",
   "chatMyAccountsTitle": "حسابات الدردشة المرتبطة",
   "settingsServerSso": "تسجيل الدخول الموحّد",
   "settingsServerSsoDescription": "تسجيل الدخول عبر SAML وOpenID Connect مع توفير المستخدمين",
@@ -7351,6 +7068,17 @@
   "settingsAudio": "الصوت",
   "settingsAudioDescription": "الميكروفون والإملاء واكتشاف الاجتماعات وإخراج المشهد الصوتي.",
   "audioDevicesSection": "أجهزة الصوت",
+  "inputProfileSection": "ملف الإدخال",
+  "inputProfileVoiceIsolation": "عزل الصوت",
+  "inputProfileVoiceIsolationHint": "صوتك في المقدمة. تُخفَّض مستويات الموسيقى والفيديو وأي أصوات أخرى حولك قبل تحويل الإملاء والاجتماعات إلى نص.",
+  "inputProfileStudio": "استوديو",
+  "inputProfileStudioHint": "الميكروفون كما هو، دون أي معالجة. مناسب لغرفة هادئة أو لميكروفون ينظف صوته بنفسه.",
+  "inputProfileCustom": "مخصص",
+  "inputProfileCustomHint": "اختر المعالجة بنفسك.",
+  "inputProfileEchoCancellation": "إلغاء الصدى",
+  "inputProfileEchoCancellationHint": "يزيل من الميكروفون ما يشغّله هذا الكمبيوتر، فلا يُسجَّل الفيديو أو المكالمة على أنه أنت.",
+  "inputProfileNoiseSuppression": "إلغاء الضوضاء",
+  "inputProfileNoiseSuppressionHint": "يخفض الأصوات التي ليست صوتك قبل تحويله إلى نص.",
   "voiceInputBehaviorSection": "الإملاء والاجتماعات",
   "audioOutputDeviceTitle": "جهاز الإخراج",
   "audioOutputDefaultHint": "يُشغَّل كل صوت التطبيق عبر مخرج النظام الافتراضي.",
@@ -7428,12 +7156,10 @@
       }
     }
   },
-  "selectAgents": "اختر الوكلاء",
   "newConversation": "محادثة جديدة",
   "untitledConversation": "محادثة بلا عنوان",
   "conversationTitleOptionalHint": "اختياري — اتركه فارغًا وسيسميه نموذج العناوين تلقائيًا",
   "contentSynthesizerUnavailable": "وكيل Content synthesizer غير موجود أو ليس لديه مشغّل يعمل",
-  "conversationNeedsAgent": "اذكر وكيلًا باستخدام @ لبدء هذه المحادثة",
   "conversationTitleGenerate": "توليد",
   "conversationTitleNoMessages": "أرسل رسالة أولًا، فالعنوان يُولَّد منها.",
   "conversationTitleGenerateFailed": "تعذّر توليد عنوان. حاول مرة أخرى.",
@@ -7512,7 +7238,7 @@
   "contextSegmentToolDefinitions": "تعريفات الأدوات",
   "contextSegmentMcpTools": "أدوات MCP والأدوات الديناميكية",
   "contextSegmentDeferredTools": "أدوات تُحمَّل عند الطلب",
-  "contextSegmentSubagents": "تعريفات الوكلاء الفرعيين",
+  "contextSegmentSubagents": "المحادثات الفرعية",
   "contextSegmentMemory": "الذاكرة",
   "contextSegmentConversation": "المحادثة",
   "contextSegmentRunner": "موجّه المشغّل وأدواته وعمل الدورة",
@@ -7785,8 +7511,6 @@
   "accountPoolMoveUp": "نقل لأعلى",
   "accountPoolMoveDown": "نقل لأسفل",
   "accountPoolUsingAll": "لا شيء مرفق بعد — تُستخدم كل الحسابات بهذا الترتيب.",
-  "accountPoolInheriting": "يرث حسابات مساحة العمل.",
-  "accountPoolResetToWorkspace": "إعادة التعيين إلى حسابات مساحة العمل",
   "accountPoolCoolingOff": "نفدت الحصة حتى {when}",
   "@accountPoolCoolingOff": {
     "placeholders": {
@@ -7806,18 +7530,6 @@
     }
   },
   "providerSignedInAccount": "الحساب المسجّل دخوله",
-  "agentAccountsTab": "الحسابات",
-  "agentClaudeAccountsNoticeTitle": "حسابات Claude Code متعددة",
-  "agentClaudeAccountsNoticeBody": "يسجّل هذا المشغّل الدخول بأحد حسابات Claude Code البالغ عددها {count} على هذا المضيف. اختر أيها، أو ناوب بينها، من تبويب الحسابات.",
-  "@agentClaudeAccountsNoticeBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentAccountsDescription": "أي الحسابات تستخدمها عمليات تشغيل هذا الوكيل. كل كتلة تبدأ وارثةً اختيار مساحة العمل.",
-  "agentAccountsNothingToRotate": "لا شيء للتناوب — صِل حسابًا ثانيًا أو مفتاحًا أولاً.",
   "failedToPostReply": "تعذّر نشر الرد: {error}",
   "@failedToPostReply": {
     "description": "Toast shown when replying to an inline review comment failed",
@@ -7980,40 +7692,6 @@
   "editSpaceRepos": "تحرير المستودعات",
   "editSpaceReposTitle": "مستودعات المساحة",
   "editSpaceReposWarning": "إضافة مستودع تنشئ نسخة منه داخل هذه المساحة؛ وإزالته تحذف مجلده.",
-  "agentSectionIdentity": "الهوية",
-  "agentSectionRuntime": "وقت التشغيل",
-  "agentSectionGuardrails": "الضوابط",
-  "orgChartReportCount": "{count, plural, zero{لا مرؤوسين} one{مرؤوس واحد} two{مرؤوسان} few{{count} مرؤوسين} many{{count} مرؤوسًا} other{{count} مرؤوس}}",
-  "@orgChartReportCount": {
-    "description": "Badge on an org-chart card counting an agent’s direct reports",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "teamsFilterHint": "تصفية الفرق…",
-  "teamsSummaryWithLeader": "لديها قائد",
-  "teamCountLabel": "{count, plural, zero{لا فرق} one{فريق واحد} two{فريقان} few{{count} فرق} many{{count} فريقًا} other{{count} فريق}}",
-  "@teamCountLabel": {
-    "description": "Live count above the teams rail",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "agentDeleteLongDescription": "حذف {name} يزيل ملفه التعريفي وروابط مهاراته وسجل تشغيله. لا يمكن التراجع عن هذا.",
-  "@agentDeleteLongDescription": {
-    "description": "Danger-zone body in the agent settings form, above the delete button",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "resetToDefault": "إعادة التعيين إلى الافتراضي",
-  "newAgent": "وكيل جديد",
   "newSkill": "مهارة جديدة",
   "newItemAction": "جديد",
   "zoomIn": "تكبير",
@@ -8127,19 +7805,6 @@
     }
   },
   "exportFailed": "تعذّرت كتابة التصدير",
-  "contextCommandNoAgent": "لا يوجد وكيل في هذه المحادثة، فلا توجد نافذة سياق لفتحها",
-  "contextCommandNoSuchAgent": "لا يوجد وكيل باسم «{name}» في هذه المحادثة. جرّب: {names}",
-  "@contextCommandNoSuchAgent": {
-    "description": "Toast when /context names an agent that is not in the space.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "dumpCopied": "نُسخ نص المحادثة إلى الحافظة",
   "messageQueueHint": "واصل الكتابة لوضع تغييرات لاحقة في قائمة الانتظار",
   "steerNow": "توجيه",
@@ -8402,46 +8067,7 @@
   "credentialGateAccountsRemovedHint": "أرفق حسابًا آخر في إعدادات حسابات هذا الوكيل أو مساحة العمل، أو امسح القائمة لاستخدام الحساب الافتراضي. سيكمل التشغيل تلقائيًا.",
   "accountPoolAllRemoved": "تمت إزالة كل الحسابات في هذه القائمة من الخادم. أرفق حسابًا آخر، أو امسح القائمة.",
   "accountPoolClear": "مسح القائمة",
-  "selectModel": "اختيار النموذج",
-  "allModels": "كل النماذج",
   "noModelsMatchSearch": "لا توجد نماذج مطابقة لبحثك",
-  "useCustomModelId": "استخدام “{id}”",
-  "@useCustomModelId": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "modelFree": "مجاني",
-  "modelOutputTokens": "{tokens} إخراج",
-  "@modelOutputTokens": {
-    "placeholders": {
-      "tokens": {
-        "type": "String"
-      }
-    }
-  },
-  "modelPricePerMTokens": "{input} إدخال / {output} إخراج لكل مليون رمز",
-  "@modelPricePerMTokens": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "modelEffortLevels": "جهد الاستدلال: {levels}",
-  "@modelEffortLevels": {
-    "placeholders": {
-      "levels": {
-        "type": "String"
-      }
-    }
-  },
-  "modelSupportsReasoning": "يدعم جهد الاستدلال",
   "profileTeamMembers": "الأعضاء: {count}",
   "noPrsByTeamInWorkspace": "لا توجد طلبات سحب من {team} في مساحة العمل هذه",
   "profilePrStateFilterLabel": "تصفية طلبات السحب حسب الحالة",
@@ -8724,9 +8350,9 @@
   "claudeSignInClosesItself": "تُغلق هذه النافذة تلقائيًا بعد اكتمال تسجيل الدخول.",
   "claudeSignInClosesItselfAll": "تُغلق هذه النافذة تلقائيًا بعد تسجيل دخول جميع الحسابات.",
   "transcriptClaudeSignInExpiredTitle": "انتهت صلاحية تسجيل الدخول إلى Claude Code",
-  "transcriptClaudeSignInExpiredBody": "توقف التشغيل لأن حسابه لم يعد يجتاز المصادقة. سجّل الدخول مرة أخرى، ثم أعد محاولة الدور.",
+  "transcriptClaudeSignInExpiredBody": "توقف التشغيل لأنه لا يوجد حساب Claude Code مسجّل الدخول، أو لأن تسجيل الدخول لم يعد يعمل. سجّل الدخول من الإعدادات → الخادم → مزوّدو النماذج، ثم أعد محاولة الدور.",
   "transcriptSignInExpiredTitle": "انتهت صلاحية تسجيل الدخول إلى المزوّد",
-  "transcriptSignInExpiredBody": "توقف التشغيل لأن بيانات اعتماد المزوّد لم تعد تعمل. أعد ربطه من الإعدادات ← المزوّدون، ثم أعد محاولة الدور.",
+  "transcriptSignInExpiredBody": "توقف التشغيل لأن بيانات اعتماد المزوّد لم تعد تعمل. أعِد ربطه من الإعدادات → الخادم → مزوّدو النماذج، ثم أعد محاولة الدور.",
   "helpMenuLabel": "مساعدة",
   "helpWhatsNew": "ما الجديد",
   "helpReportProblem": "الإبلاغ عن مشكلة",
@@ -9130,6 +8756,9 @@
   "connectRotateKeyDone": "تم تدوير المفتاح. على كل من سجّل الدخول عبر Connect تسجيل الدخول مجددًا.",
   "connectCliLabel": "من الطرفية",
   "onboardingStepSignIn": "تسجيل الدخول",
+  "onboardingStepTickets": "التذاكر",
+  "onboardingTicketsTitle": "أين تُحفظ تذاكرك؟",
+  "onboardingTicketsSubtitle": "احتفظ بالتذاكر في Control Center، أو اعمل على التذاكر التي لدى فريقك في Linear. مع Linear، سجّل الدخول ليُنفَّذ ما تفعله هناك باسمك. يمكنك تغيير هذا لاحقًا في الإعدادات → مساحة العمل → التكاملات.",
   "onboardingConnectTitle": "اختر طريقة تسجيل دخول الأشخاص",
   "onboardingConnectSubtitle": "يعمل Control Center مع GitHub وGoogle Calendar وLinear وSlack والبحث عن صور GIF عبر تطبيقات مسجّلة لدى كل مزوّد. اختر تطبيقات مَن يستخدمها هذا الخادم. يمكنك تغيير ذلك لاحقًا في الإعدادات ← الخادم ← تسجيل الدخول الموحّد.",
   "onboardingConnectOwnNext": "أنشئ الآن تطبيق GitHub لهذا الخادم، أو أضف تطبيقاتك لاحقًا في الإعدادات ← الخادم ← تسجيل الدخول الموحّد.",
@@ -9387,6 +9016,9 @@
   "onboardingStepYou": "أنت",
   "onboardingYouTitle": "اختر اسم المستخدم الخاص بك",
   "onboardingYouSubtitle": "اسم المستخدم هو الطريقة التي يذكرك بها الناس، وبه يُنسب عملك إليك. يمكنك تغييره واسم العرض لاحقًا من الإعدادات ← أنت ← الملف الشخصي.",
+  "onboardingWorkspaceSubtitle": "سمِّ مساحة عملك الأولى: مشروع أو فريق أو مبادرة. يمكنك إضافة شعار الآن وربط المستودعات لاحقًا من الإعدادات → مساحة العمل → المستودعات.",
+  "onboardingSandboxSubtitle": "تعمل الوكلاء داخل بيئة العزل، لذلك لا يمكنها الوصول إلى بقية جهازك. يمكنك تخطي هذه الخطوة الآن وتفعيلها لاحقًا من الإعدادات → الخادم → البيئة المعزولة.",
+  "onboardingVoiceSubtitle": "اختر نموذج تحويل الكلام إلى نص وثبّته لإملاء الرسائل في محرِّر الرسائل. يُعد Parakeet TDT v3 النموذج الموصى به، وهو سريع ويدعم عدة لغات، ويعمل على خادمك. يمكنك تخطي هذه الخطوة وتفعيلها لاحقًا من الإعدادات → الخادم → نماذج الصوت والاجتماعات.",
   "signInErrorAccountAlreadyBound": "حساب {provider} هذا مرتبط بالفعل بشخص آخر على هذا الخادم. سجّل الدخول بحساب {provider} مختلف.",
   "forgeTokenExpiresOn": "تنتهي صلاحية الرمز في {date}",
   "forgeTokenExpiredOn": "انتهت صلاحية الرمز في {date}. الصق رمزًا جديدًا لمواصلة العمل.",
@@ -9648,6 +9280,11 @@
   "mcpServerUrlInvalid": "أدخل عنوان http أو https بدون اسم مستخدم أو كلمة مرور أو #fragment.",
   "mcpServerEnvLabel": "متغيرات البيئة",
   "mcpServerHeadersLabel": "الترويسات",
+  "mcpServerOauthClientTitle": "عميل OAuth",
+  "mcpServerOauthClientDescription": "لخادم يسمح بتسجيل الدخول لتطبيق مسجَّل لديه مسبقًا فقط. اتركه فارغًا وسيسجّل Control Center نفسه.",
+  "mcpServerOauthClientSecretStored": "تم تخزين سر. أدخل سرًا جديدًا لاستبداله.",
+  "mcpServerOauthClientInvalid": "أدخل معرّف عميل بلا مسافات. يتطلب سر العميل معرّف عميل.",
+  "mcpServerRegistrationRefused": "لا يسمح هذا الخادم بتسجيل الدخول إلا لتطبيقات مسجَّلة لديه مسبقًا. عدّل الخادم وأدخل معرّف عميل OAuth.",
   "mcpServerSecretsDescription": "تُخزَّن القيم كأسرار ولا تُعرض مرة أخرى.",
   "mcpServerHeadersExample": "مثال: ترويسة Authorization برمز bearer.",
   "mcpServerEnvAdd": "إضافة متغير",
@@ -9726,6 +9363,56 @@
   "codeModeRefusedLimitUnknown": "لا يعرف الخادم أحد هذه الحدود.",
   "codeModeRefusedLimitOutOfRange": "أحد هذه الحدود خارج ما يسمح به الخادم.",
   "codeModeRefusedUnknownSetting": "لم يتعرّف الخادم على هذا الإعداد.",
+  "runsPageTitle": "التشغيلات",
+  "runsPageSubtitle": "كل تشغيل للوكلاء في مساحة العمل هذه، الأحدث أولًا: على ماذا عمل، وكيف انتهى، وسجلاته.",
+  "runsFilterSpace": "المساحة",
+  "runsFilterConversation": "المحادثة",
+  "runsFilterRole": "الدور",
+  "runsFilterChildrenOf": "المحادثات الفرعية لـ{title}",
+  "runsFilterModel": "النموذج",
+  "runsFilterStatus": "الحالة",
+  "runsFilterEndReason": "كيف انتهى",
+  "runsFilterAll": "الكل",
+  "runsFilterClear": "مسح عوامل التصفية",
+  "runsEmpty": "لا توجد تشغيلات مطابقة",
+  "runsEmptyDescription": "تظهر التشغيلات هنا بمجرد أن يبدأ أحد الوكلاء العمل.",
+  "runsLoadOlder": "تحميل التشغيلات الأقدم",
+  "runsAllLoaded": "لا توجد تشغيلات أقدم",
+  "runsLoadOlderFailed": "تعذّر تحميل التشغيلات الأقدم: {reason}",
+  "runsRowLabel": "التشغيل في {conversation}، {status}، بدأ {started}",
+  "runsDurationRunning": "قيد التشغيل",
+  "runEndCompleted": "اكتمل",
+  "runEndError": "فشل",
+  "runEndStoppedByUser": "أوقفه شخص",
+  "runEndBudget": "بلغت الميزانية حدها",
+  "runEndSilence": "توقف عن الاستجابة",
+  "runEndUsageLimit": "حد الاستخدام",
+  "runEndServerStopped": "توقف الخادم",
+  "runEndArchived": "أُوقف: تمت أرشفة محادثته",
+  "runDetailBack": "كل التشغيلات",
+  "runDetailNotFound": "هذا التشغيل غير متاح",
+  "runDetailStarted": "بدأ",
+  "runDetailEnded": "انتهى",
+  "runDetailDuration": "المدة",
+  "runDetailModel": "النموذج",
+  "runDetailEndReason": "كيف انتهى",
+  "runDetailConversation": "المحادثة",
+  "runDetailOpenConversation": "فتح المحادثة",
+  "runDetailError": "خطأ",
+  "runDetailSummary": "الملخص",
+  "runDetailParent": "بدأه",
+  "runDetailChildren": "التشغيلات التي بدأها",
+  "runDetailTranscript": "النص المفرّغ",
+  "runDetailRawLog": "السجل الخام",
+  "runDetailLogPath": "ملف السجل",
+  "runDetailCopyLogPath": "نسخ مسار السجل",
+  "runDetailNoLog": "لم يكتب هذا التشغيل أي سجل",
+  "runDetailLogTrimmed": "حذف الخادم الأسطر الأقدم",
+  "runDetailLogFailed": "تعذّرت قراءة السجل",
+  "runDetailRecord": "التشغيل",
+  "agentsPanelViewLogs": "عرض السجلات",
+  "observabilityRunsButton": "التشغيلات",
+  "paletteRuns": "تشغيلات الوكلاء",
   "codeExecutionsTitle": "تنفيذات الكود",
   "codeExecutionsSubtitle": "السكربتات التي شغّلها الوكلاء في مساحة العمل هذه، مع كل استدعاء أداة أجروه.",
   "codeExecutionsEmpty": "لم يُشغَّل أي سكربت هنا بعد.",
@@ -9735,7 +9422,6 @@
   "codeExecutionsOutcomeCount": "{count, plural, =1{نتيجة واحدة} two{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
   "codeExecutionsScopeRun": "سكربتات من تشغيل واحد",
   "codeExecutionsScopeConversation": "سكربتات من محادثة واحدة",
-  "codeExecutionsScopeAgent": "سكربتات من وكيل واحد",
   "codeExecutionsShowAll": "إظهار الكل",
   "codeExecutionUntitled": "سكربت بلا عنوان",
   "codeExecutionRecord": "السجل",
@@ -9746,7 +9432,6 @@
   "codeExecutionFactStarted": "بدأ",
   "codeExecutionFactDuration": "المدة",
   "codeExecutionFactCalls": "استدعاءات الأدوات",
-  "codeExecutionFactAgent": "الوكيل",
   "codeExecutionFactSurface": "شُغّل عبر",
   "codeExecutionSurfaceHarness": "وكيل مدمج",
   "codeExecutionSurfaceMcp": "وكيل خارجي",
@@ -9754,7 +9439,6 @@
   "codeExecutionFactMemory": "أقصى ذاكرة",
   "codeExecutionOpenConversation": "فتح المحادثة",
   "codeExecutionRunScripts": "السكربتات في هذا التشغيل",
-  "codeExecutionAgentScripts": "سكربتات هذا الوكيل",
   "codeExecutionScript": "السكربت",
   "codeExecutionConsole": "الوحدة الطرفية",
   "codeExecutionOutputTruncated": "قُصّ المخرج ليناسب ما يُحفظ.",
@@ -9813,11 +9497,11 @@
   "wakeOriginGoalReview": "مراجعة الهدف",
   "wakeOriginSchedule": "الجدولة",
   "wakeOriginWatch": "المراقبة",
-  "wakeOriginReplyFrom": "ردّ من {agent}",
+  "wakeOriginReplyFrom": "{source, select, parent{ردّ من المحادثة الأصل} other{ردّ من {agent}}}",
   "wakeOriginReply": "ردّ",
-  "wakeOriginMessageFrom": "رسالة من {agent}",
+  "wakeOriginMessageFrom": "{source, select, parent{رسالة من المحادثة الأصل} other{رسالة من {agent}}}",
   "wakeOriginMessage": "رسالة",
-  "wakeOriginWorkFinishedBy": "عمل منجز من {agent}",
+  "wakeOriginWorkFinishedBy": "{source, select, parent{عمل منجز من المحادثة الأصل} other{عمل منجز من {agent}}}",
   "wakeOriginWorkFinished": "عمل منجز",
   "wakeOriginLimitReset": "إعادة ضبط الحد",
   "wakeOriginRecovery": "الاستعادة",
@@ -9826,9 +9510,9 @@
   "wakeOriginImprovementReview": "مراجعة التحسينات",
   "wakeKindStopped": "محتجز لأن شخصًا أوقف التشغيل.",
   "wakeKindAttempts": "فشل التسليم ثلاث مرات.",
-  "wakeKindAgentDeleted": "الوكيل لم يعد موجودًا.",
-  "wakeKindAgentNotDispatchable": "الوكيل مُتقاعد.",
-  "wakeKindAgentPaused": "الوكيل متوقف مؤقتًا.",
+  "wakeKindAgentDeleted": "المحادثة لم تعد موجودة.",
+  "wakeKindAgentNotDispatchable": "أُغلقت المحادثة الفرعية.",
+  "wakeKindConversationArchived": "أُرشفت المحادثة.",
   "wakeKindPersonRemoved": "الشخص الذي يعمل الإيقاظ باسمه غادر مساحة العمل.",
   "wakeKindBudgetBlocked": "الميزانية تمنع التشغيل.",
   "wakeKindTakeOver": "تولّى شخص شجرة العمل.",
@@ -9879,14 +9563,13 @@
   "heldSteeringResume": "إرسال الرسائل المحتجزة",
   "heldSteeringDelete": "حذف الرسالة المحتجزة",
   "heldSteeringReleased": "{count, plural, =0{لم تُحتجز أي رسالة.} =1{أُرسلت رسالة محتجزة واحدة.} two{أُرسلت رسالتان محتجزتان.} few{أُرسلت {count} رسائل محتجزة.} many{أُرسلت {count} رسالةً محتجزة.} other{أُرسلت {count} رسالة محتجزة.}}",
-  "workAgentUnknown": "وكيل",
-  "workFeedWoke": "{count, plural, =1{أيقظ {agent}} two{أيقظ {agent} لأجل عنصرين في الانتظار} few{أيقظ {agent} لأجل {count} عناصر في الانتظار} many{أيقظ {agent} لأجل {count} عنصرًا في الانتظار} other{أيقظ {agent} لأجل {count} عنصر في الانتظار}}",
-  "workFeedWakeSkipped": "لم يُسلَّم إيقاظ لـ{agent}.",
-  "workFeedWakeMissed": "فات إيقاظ لـ{agent} أثناء توقف الخادم.",
-  "workFeedScheduleCreated": "تم ضبط جدولة لـ{agent}.",
-  "workFeedScheduleEnded": "انتهت جدولة {agent}.",
+  "workFeedWoke": "{count, plural, one{{who, select, checker{أيقظ المدقق} unnamed{أيقظ وكيل المحادثة} other{أيقظ {agent}}}} two{{who, select, checker{أيقظ المدقق لعنصرين} unnamed{أيقظ وكيل المحادثة لعنصرين} other{أيقظ {agent} لعنصرين}}} few{{who, select, checker{أيقظ المدقق لـ{count} عناصر} unnamed{أيقظ وكيل المحادثة لـ{count} عناصر} other{أيقظ {agent} لـ{count} عناصر}}} many{{who, select, checker{أيقظ المدقق لـ{count} عنصراً} unnamed{أيقظ وكيل المحادثة لـ{count} عنصراً} other{أيقظ {agent} لـ{count} عنصراً}}} other{{who, select, checker{أيقظ المدقق لـ{count} عنصر} unnamed{أيقظ وكيل المحادثة لـ{count} عنصر} other{أيقظ {agent} لـ{count} عنصر}}}}",
+  "workFeedWakeSkipped": "{who, select, checker{لم يُسلَّم إيقاظ المدقق.} unnamed{لم يُسلَّم إيقاظ وكيل هذه المحادثة.} other{لم يُسلَّم إيقاظ لـ{agent}.}}",
+  "workFeedWakeMissed": "{who, select, checker{فات إيقاظ المدقق أثناء توقف الخادم.} unnamed{فات إيقاظ وكيل هذه المحادثة أثناء توقف الخادم.} other{فات إيقاظ لـ{agent} أثناء توقف الخادم.}}",
+  "workFeedScheduleCreated": "{who, select, unnamed{تم ضبط جدولة لوكيل هذه المحادثة.} other{تم ضبط جدولة لـ{agent}.}}",
+  "workFeedScheduleEnded": "{who, select, unnamed{انتهت جدولة وكيل هذه المحادثة.} other{انتهت جدولة {agent}.}}",
   "workFeedOpenSchedule": "فتح الجدولة",
-  "workFeedNoteFromAgent": "ترك {agent} هذه الملاحظة لنفسه، بكلماته:",
+  "workFeedNoteFromAgent": "{who, select, unnamed{ترك وكيل هذه المحادثة هذه الملاحظة لنفسه، بكلماته:} other{ترك {agent} هذه الملاحظة لنفسه، بكلماته:}}",
   "workFeedNoteFromPerson": "تذكير وضعه شخص:",
   "workFeedLimitParkHeld": "متوقف عند حد استخدام {provider}. يُعاد ضبط الحد في {time}.",
   "workFeedLimitParkPending": "متوقف عند حد استخدام {provider}. يُستأنف في {time}.",
@@ -9894,7 +9577,7 @@
   "workFeedLimitParkGone": "لم يعد في انتظار حد استخدام {provider}.",
   "workFeedLimitParkResume": "استئناف",
   "workFeedLimitParkCancel": "إلغاء",
-  "workFeedStillInFlight": "الحالة التي سلّمها {agent} بعد الضغط",
+  "workFeedStillInFlight": "{who, select, unnamed{الحالة التي سلّمها وكيل هذه المحادثة بعد الضغط} other{الحالة التي سلّمها {agent} بعد الضغط}}",
   "workFeedShowDetails": "عرض التفاصيل",
   "workFeedHideDetails": "إخفاء التفاصيل",
   "workFeedCommandRefused": "رفض الخادم الأمر.",
@@ -9929,9 +9612,6 @@
   "goalRefusalNotYours": "الشخص الذي بدأ هذا الهدف وحده يستطيع فعل ذلك.",
   "goalRefusalNotPaused": "أوقف الهدف مؤقتًا أولًا.",
   "goalRefusalContractInvalid": "تعذّرت قراءة عقد الهدف.",
-  "goalRefusalCheckerUnknown": "لا يوجد وكيل بهذا الاسم.",
-  "goalRefusalCheckerAmbiguous": "أكثر من وكيل يحمل هذا الاسم. استخدم معرّفه.",
-  "goalRefusalCheckerIsGoalAgent": "يجب أن يكون المدقق وكيلًا غير الوكيل الذي ينفذ العمل.",
   "goalRefusalCommandInvalid": "تعذّرت قراءة أمر /goal هذا.",
   "goalCardWorking": "قيد العمل · المقطع {segment}",
   "goalCardWaiting": "في انتظار إيقاظه التالي",
@@ -9983,22 +9663,6 @@
   "goalHoldDetailClaimPending": "ادعاؤه بأنه تم ينتظر فحصًا.",
   "goalHoldDetailLimitParks": "تجاوز حدود الاستخدام مرات كثيرة. راجعه، ثم استأنف.",
   "goalHoldDetailInput": "في انتظار رد في المحادثة.",
-  "peerAsksSection": "الأسئلة",
-  "peerAskTo": "إلى {agent}",
-  "peerAskKindAsk": "سؤال",
-  "peerAskKindConsult": "استشارة",
-  "peerAskKindReview": "مراجعة",
-  "peerAskStatusPending": "في الانتظار",
-  "peerAskStatusAnswered": "تمت الإجابة",
-  "peerAskStatusFailed": "فشل",
-  "peerAskStatusExpired": "منتهٍ",
-  "peerAskStatusCancelled": "أُلغي",
-  "peerAskAsked": "سُئل {time}",
-  "peerAskExpires": "ينتهي {time}",
-  "peerAskPromised": "وعد بالإجابة",
-  "peerAskBackground": "في الخلفية",
-  "peerAskCancel": "إلغاء السؤال",
-  "peerAskAlreadySettled": "حُسم هذا السؤال من قبل.",
   "slashHintGoal": "اعمل نحو هدف حتى يتم. الخيارات: --check, --checker, --fresh, --unattended",
   "slashHintLoop": "كرّر مهمة كل فاصل زمني، أو وفق وتيرة الوكيل",
   "slashHintSchedule": "شغّل مهمة لاحقًا: خلال 2h أو عند 09:00 أو وفق cron",
@@ -10026,10 +9690,8 @@
   "improvementRefusalAdminRequired": "مسؤول مساحة العمل وحده يستطيع الحسم في هذا الاقتراح.",
   "improvementKindMemoryFact": "معلومة في الذاكرة",
   "improvementKindPolicy": "سياسة",
-  "improvementKindAgentNote": "ملاحظة وكيل",
   "improvementKindSkillEdit": "تغيير مهارة",
   "improvementKindSkillNew": "مهارة جديدة",
-  "improvementScopeAgent": "هذا الوكيل",
   "improvementScopeRepository": "هذا المستودع",
   "improvementScopeWorkspace": "مساحة العمل بأكملها",
   "improvementStatusProposed": "مقترح",
@@ -10085,7 +9747,6 @@
   "goalContractStopWhen": "توقف واسأل عندما",
   "goalContractStopWhenHint": "قد يحذف الترحيل بيانات",
   "goalContractEditTitle": "تعديل المطلوب للإنجاز",
-  "goalCheckerTitle": "من يدقق هذا الهدف",
   "goalCheckerLabel": "المدقق",
   "goalCheckerNone": "لا يوجد مدقق منفصل",
   "goalCheckerNoneWeaker": "دون مدقق منفصل يراجع الوكيل عمله بنفسه، وهذا يلتقط أقل.",
@@ -10147,6 +9808,7 @@
   "scheduleOwnedBy": "المسؤول: {name}",
   "scheduleRunsSkips": "{runs, plural, =1{تشغيل واحد} two{تشغيلان} few{{runs} تشغيلات} many{{runs} تشغيلًا} other{{runs} تشغيل}}، {skips, plural, =0{لا تخطٍّ} =1{تخطٍّ واحد} two{تخطيان} few{{skips} تخطيات} many{{skips} تخطيًا} other{{skips} تخطٍّ}}",
   "scheduleExpires": "تنتهي {time}",
+  "scheduleHeldSince": "محتجزة منذ {time}: أُوقفت المحادثة. وتعود إلى التشغيل برسالة تُرسل فيها، أو باستئناف إيقاظاتها المحتجزة.",
   "scheduleNextFires": "التالي: {times}",
   "schedulesTitle": "الجدولات",
   "schedulesSubtitle": "جدولات وحلقات ومراقبات توقظ الوكلاء.",
@@ -10170,8 +9832,6 @@
   "scheduleSpaceHint": "اختر مساحة",
   "scheduleConversationLabel": "المحادثة",
   "scheduleConversationHint": "اختر محادثة",
-  "scheduleAgentLabel": "الوكيل",
-  "scheduleAgentHint": "اختر من يُوقَظ",
   "scheduleNoteLabel": "ما يبدأ منه كل تشغيل",
   "scheduleNoteHint": "لخّص ما تغيّر طوال الليل، واذكر أي شيء متعطل.",
   "scheduleExpiresInDays": "تنتهي بعد (أيام)",
@@ -10207,13 +9867,13 @@
   "scheduleResume": "استئناف",
   "scheduleOpenChainRoot": "فتح أول جدولة في هذه السلسلة",
   "scheduleSectionFacts": "التفاصيل",
-  "scheduleFactAgent": "يوقظ",
   "scheduleFactConversation": "في",
   "scheduleConversationUnknown": "محادثة لا تستطيع رؤيتها",
   "scheduleFactOwner": "المسؤول",
   "scheduleNoOwner": "لا أحد",
   "scheduleFactNextFires": "الأوقات التالية",
   "scheduleFactNext": "التنفيذ التالي",
+  "scheduleFactHeld": "محتجزة",
   "scheduleFactLast": "آخر تنفيذ",
   "scheduleFactRuns": "التشغيلات",
   "scheduleRunsNoCap": "{count, plural, =1{تشغيل واحد، بلا حد} two{تشغيلان، بلا حد} few{{count} تشغيلات، بلا حد} many{{count} تشغيلًا، بلا حد} other{{count} تشغيل، بلا حد}}",
@@ -10253,7 +9913,7 @@
   "improvementAdminDecides": "بصفتك مسؤولًا، أنت من يحسم في هذا، لأنه يغيّر مهارة أو سياسة لمساحة العمل كلها.",
   "improvementNeedsCampaign": "شغّل تقييمًا ناجحًا قبل قبول تغيير هذه المهارة.",
   "improvementsBackToList": "كل التحسينات",
-  "improvementMeta": "{kind} · {scope} · اقترحه {agent}",
+  "improvementMetaKindScope": "{kind} · {scope}",
   "improvementAccept": "قبول",
   "improvementAcceptedDone": "قُبل.",
   "improvementReject": "رفض",
@@ -10288,10 +9948,8 @@
   "dispatchLimitsLabel": "حدود الجدولة",
   "dispatchLimitsSubtitle": "سقوف لعدد الجدولات والمراقبات التي يجوز للوكلاء امتلاكها، والقيم الافتراضية.",
   "dispatchLimitRange": "من 1 إلى {max}",
-  "dispatchLimitPerConversation": "لكل وكيل في المحادثة",
-  "dispatchLimitPerConversationHelp": "الجدولات النشطة أو المتوقفة مؤقتًا التي يجوز لوكيل واحد امتلاكها في محادثة واحدة.",
-  "dispatchLimitPerAgent": "لكل وكيل",
-  "dispatchLimitPerAgentHelp": "الجدولات النشطة أو المتوقفة مؤقتًا التي يجوز لوكيل واحد امتلاكها في مساحة العمل.",
+  "dispatchLimitPerConversation": "لكل محادثة",
+  "dispatchLimitPerConversationHelp": "الجدولات النشطة أو المتوقفة مؤقتًا التي يجوز لمحادثة واحدة امتلاكها.",
   "dispatchLimitPerWorkspace": "في مساحة العمل",
   "dispatchLimitPerWorkspaceHelp": "الجدولات النشطة أو المتوقفة مؤقتًا في مساحة العمل بأكملها.",
   "dispatchLimitCostCap": "حد التكلفة الافتراضي (بالدولار)",
@@ -10307,7 +9965,6 @@
   "dispatchDigestHourHelp": "في {zone}، وهي المنطقة الزمنية أعلاه.",
   "dispatchDigestHourRange": "من 0 إلى 23",
   "goalRecordCrumb": "هدف",
-  "goalNodeNeedsAgent": "اختر الوكيل الذي يعمل على الهدف.",
   "goalNodeNeedsObjective": "اكتب الغاية.",
   "goalNodeContractInvalid": "في العقد حقل تجاوز حده؛ لن يُحفظ حتى يُصحَّح.",
   "goalNodeBudget": "الميزانية (بالدولار)",
@@ -10323,11 +9980,11 @@
   "nodeConfigObjective": "الغاية",
   "pipelineRunGoalStep": "الخطوة {step} تعمل على هدف",
   "pipelineRunOpenGoal": "فتح الهدف",
-  "pipelineRunHeldBudget": "هذا التشغيل محتجز: بلغ التنسيق حد تكلفته.",
+  "pipelineRunHeldBudget": "هذا التشغيل محتجز: بلغ حد تكلفته.",
   "pipelineRunHeldOther": "هذا التشغيل محتجز ({reason}).",
   "pipelineRunHeldSpent": "أُنفق {spent} من {cap}. ارفع الحد ليستمر التشغيل.",
   "pipelineRunRaiseCap": "رفع الحد",
-  "pipelineRunRaiseCapTitle": "رفع حد التنسيق",
+  "pipelineRunRaiseCapTitle": "رفع سقف تكلفة التشغيل",
   "pipelineRunCapRaised": "رُفع الحد. سيستمر التشغيل قريبًا.",
   "goalLaunchChecks": "الفحوصات",
   "goalLaunchChecksHelp": "أوامر يجب أن تنجح قبل أن يستطيع الهدف الانتهاء. اختياري.",
@@ -10341,23 +9998,13 @@
   "workFeedLimitParkOutcomeSkipped": "لم يُستأنف بعد حد الاستخدام لدى {provider} ({time}).",
   "workFeedCommandRefusedNamed": "رُفض الأمر /{command}.",
   "improvementRefusalQueued": "مراجعة هذه المحادثة تنتظر التشغيل بالفعل.",
-  "improvementRefusalAgentNotFound": "هذا الوكيل ليس وكيلًا في مساحة العمل هذه.",
   "workRefusalWakeQueueFull": "توجد إيقاظات كثيرة تنتظر هنا بالفعل. حاول مرة أخرى بعد أن يعمل بعضها.",
-  "orchestrationRefusalCapInvalid": "يجب أن يكون الحد الجديد أعلى من الحد الحالي وممّا أُنفق، وألا يتجاوز $1,000.",
-  "orchestrationRefusalCapChanged": "رفع شخص ما الحد قبلك. تحقق من الحد الجديد وحاول مرة أخرى.",
   "workFeedCapRaised": "رفع {person} حد إنفاق التشغيل من {oldCap} إلى {newCap}.",
   "workFeedPersonUnknown": "شخص ما",
   "workFeedApplyIncomplete": "تعذّر إكمال تغيير مقبول على المهارة {skill}، لأن المهارة تغيّرت في الأثناء. أُرجع الاقتراح.",
   "workFeedOpenImprovement": "فتح التحسين",
-  "peerAskFailNoOutput": "انتهى دون إجابة.",
-  "peerAskFailRunFailed": "فشل تشغيله.",
-  "peerAskFailStoppedByPerson": "أوقف شخص تشغيله.",
-  "peerAskFailBudget": "بلغ تشغيله ميزانيته.",
-  "peerAskFailSilence": "توقف تشغيله عن الاستجابة فأُوقف.",
-  "peerAskFailUsageLimit": "توقف تشغيله عند حد استخدام المزوّد.",
-  "peerAskFailNotDelivered": "لم يُسلَّم السؤال أبدًا.",
   "heldSteeringLimitHeader": "{count, plural, =1{رسالة واحدة محتجزة عند حد الاستخدام} two{رسالتان محتجزتان عند حد الاستخدام} few{{count} رسائل محتجزة عند حد الاستخدام} many{{count} رسالةً محتجزة عند حد الاستخدام} other{{count} رسالة محتجزة عند حد الاستخدام}}",
-  "wakeKindRuleFolded": "حلّ حدث أحدث محلّه.",
+  "wakeKindRuleFolded": "حلّ مكانه حدث لاحق من المراقبة نفسها.",
   "goalCardWaitingNext": "في انتظار ما أعدّه · يتحقق مجددًا بحلول {time}",
   "raiseCapAtMost": "أدخل {max} كحدٍّ أقصى.",
   "raiseCapNowAt": "صار الحد الآن {cap}.",
@@ -10403,14 +10050,12 @@
   "schedulePresetWeekdays": "أيام الأسبوع الساعة 09:00",
   "schedulePresetDaily": "كل يوم الساعة 09:00",
   "schedulePresetHourly": "كل ساعة، عند الدقيقة صفر",
-  "orchestrationRefusalNotYours": "لا يمكن تغييره إلا للشخص الذي يعمل هذا التشغيل لصالحه.",
   "heldSteeringLimitNote": "تُرسل هذه الرسائل عندما يستأنف الشخص الذي يعمل التشغيل لصالحه. إذا لم يُستأنف خلال 7 أيام من إعادة التعيين، تُحتجز لدى هذا الشخص.",
   "heldSteeringLimitResetsAt": "يُعاد تعيين الحد في {time}. تُرسل هذه الرسائل عندما يستأنف الشخص الذي يعمل التشغيل لصالحه.",
   "workFeedLimitParkExpires": "ينتهي {time}",
-  "workFeedSchedulePaused": "أوقف {person} الجدولة الخاصة بـ{agent}.",
+  "workFeedSchedulePaused": "{who, select, unnamed{أوقف {person} الجدولة الخاصة بوكيل هذه المحادثة.} other{أوقف {person} الجدولة الخاصة بـ{agent}.}}",
   "goalCardApproveNotYours": "يمكن للشخص الذي بدأ تشغيل خط الأنابيب وحده الموافقة على إكمال هذا الهدف.",
   "goalCardObjective": "الغاية",
-  "planNeedsWrite": "الموافقة على هذه الخطة أو تعديلها تحتاج إلى صلاحية الكتابة في كل مستودع في هذه المساحة. يمكن لمسؤول مساحة العمل منحها.",
   "scheduleSpentWithChain": "{spent} من {cap}، مع احتساب كل جدولة في سلسلتها",
   "mcpServersSettingsSubtitle": "خادم MCP المدمج، وخوادم MCP التي تحصل عمليات تشغيل الوكلاء في هذه المساحة على أدواتها.",
   "mcpPersonalServers": "خوادم MCP الخاصة بك",
@@ -10435,7 +10080,6 @@
   "ccUnverifiedLabel": "{label} (غير متحقق منه)",
   "prRowSelect": "تحديد {title}",
   "prTableSelectAll": "تحديد كل طلبات السحب",
-  "planVersionRewind": "الرجوع إلى الإصدار {version}",
   "messageAuthorYou": "أنت",
   "systemMessageLabel": "النظام: {content}",
   "retryUploadNamed": "إعادة محاولة رفع {name}",
@@ -10634,7 +10278,6 @@
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
-  "documentShareTeamsGroup": "Teams",
   "documentShareInheritedFrom": "Inherited from {parentTitle}",
   "documentShareRevoke": "Revoke access",
   "documentShareAccessList": "Who has access",
@@ -10727,7 +10370,6 @@
   "notificationsQuietHoursWindowHint": "وقت البداية والنهاية، بنظام 24 ساعة.",
   "settingsMembersInviteAdminOnly": "لا يستطيع دعوة الأعضاء إلا مسؤول مساحة العمل.",
   "accountPoolNeedsSecondAccount": "أضف حسابا ثانيا لإعداد التناوب.",
-  "settingsCountOfTotalOn": "{count} من {total} مفعّل",
   "settingsSandboxBackendNeedsSandboxing": "فعّل Sandboxing لاختيار الواجهة الخلفية.",
   "settingsPreviewSampleHeading": "طلب السحب جاهز للمراجعة",
   "settingsPreviewSampleBody": "أنهى وكيلان تغييراتهما ونجحت جميع الفحوص.",

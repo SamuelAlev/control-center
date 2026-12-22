@@ -24,7 +24,7 @@ void main() {
   const scope = ToolOutputScope(
     workspaceId: 'ws1',
     conversationId: 'c1',
-    agentId: 'a1',
+    runRole: 'a1',
   );
 
   String scopeDir(String workspace, ToolOutputScope at) =>
@@ -280,7 +280,7 @@ void main() {
         const otherScope = ToolOutputScope(
           workspaceId: 'ws1',
           conversationId: 'c2',
-          agentId: 'a1',
+          runRole: 'a1',
         );
         await put('conversation two output', at: otherScope);
         final reference = await put('conversation one secret');
@@ -302,7 +302,7 @@ void main() {
         const ToolOutputScope(
           workspaceId: 'ws1',
           conversationId: 'c1',
-          agentId: 'a2',
+          runRole: 'a2',
         ),
         reference.handle,
       );
@@ -337,7 +337,7 @@ void main() {
           at: const ToolOutputScope(
             workspaceId: 'ws1',
             conversationId: 'c.1',
-            agentId: 'a1',
+            runRole: 'a1',
           ),
         );
         final underscored = await put(
@@ -345,7 +345,7 @@ void main() {
           at: const ToolOutputScope(
             workspaceId: 'ws1',
             conversationId: 'c_1',
-            agentId: 'a1',
+            runRole: 'a1',
           ),
         );
         expect(
@@ -354,7 +354,7 @@ void main() {
             const ToolOutputScope(
               workspaceId: 'ws1',
               conversationId: 'c.1',
-              agentId: 'a1',
+              runRole: 'a1',
             ),
           ),
           isNot(
@@ -363,7 +363,7 @@ void main() {
               const ToolOutputScope(
                 workspaceId: 'ws1',
                 conversationId: 'c_1',
-                agentId: 'a1',
+                runRole: 'a1',
               ),
             ),
           ),
@@ -372,7 +372,7 @@ void main() {
           const ToolOutputScope(
             workspaceId: 'ws1',
             conversationId: 'c.1',
-            agentId: 'a1',
+            runRole: 'a1',
           ),
           underscored.handle,
         );
@@ -381,7 +381,7 @@ void main() {
           const ToolOutputScope(
             workspaceId: 'ws1',
             conversationId: 'c.1',
-            agentId: 'a1',
+            runRole: 'a1',
           ),
           dotted.handle,
         );
@@ -436,7 +436,7 @@ void main() {
         ToolOutputScope(
           workspaceId: 'ws1',
           conversationId: 'c',
-          agentId: 'a/../b',
+          runRole: 'a/../b',
         ),
         ToolOutputScope(workspaceId: 'ws1', conversationId: 'c\u0000x'),
       ]) {
@@ -699,12 +699,12 @@ void main() {
         const otherAgent = ToolOutputScope(
           workspaceId: 'ws1',
           conversationId: 'c1',
-          agentId: 'a2',
+          runRole: 'a2',
         );
         const longerConversation = ToolOutputScope(
           workspaceId: 'ws1',
           conversationId: 'c1x',
-          agentId: 'a1',
+          runRole: 'a1',
         );
         final mine = await put('mine');
         final sibling = await put('sibling', at: otherAgent);
@@ -738,7 +738,7 @@ void main() {
       const other = ToolOutputScope(
         workspaceId: 'ws1',
         conversationId: 'c1',
-        agentId: 'a2',
+        runRole: 'a2',
       );
       final mine = await put('mine');
       final theirs = await put('theirs', at: other);
@@ -835,7 +835,7 @@ void main() {
     const other = ToolOutputScope(
       workspaceId: 'ws1',
       conversationId: 'c2',
-      agentId: 'a1',
+      runRole: 'a1',
     );
 
     test('lists its own scope newest first from the metadata', () async {

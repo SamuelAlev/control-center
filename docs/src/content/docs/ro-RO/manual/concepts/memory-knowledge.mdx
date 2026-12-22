@@ -1,28 +1,26 @@
 ---
 title: Memorie și inteligență asupra codului
-description: Cum ajunge memoria spațiului de lucru (fapte, politici, notițe de lucru) la prompturile agenților și cum se completează graful de cod, LSP, căutarea structurală și depanatorul.
+description: Cum ajung la prompturile agenților memoria din spațiul de lucru (fapte, politici, notițe de lucru) și memorie din spațiu, și cum se completează graful de cod, LSP, căutarea structurală și depanatorul.
 slug: ro-RO/manual/concepte/memorie-si-cunostinte
-sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
+sourceHash: 4c7ce01921d503acb752483b5f8d6cdaa61b0c0d
 ---
 
 Control Center le oferă agenților două tipuri de conștientizare durabilă: **memoria** (ce a decis și a învățat echipa ta) și **inteligența asupra codului** (ce definește, apelează și compilează codul tău).
 
-## Memorie din spațiul de lucru: fapte, politici și notițe de lucru
+## Memorie: fapte, politici, memorie din spațiu și notițe de lucru
 
 | Strat | Scop | Cum ajunge în prompt |
 | --- | --- | --- |
 | **Fapte** | Cunoștințe cu un scor de încredere (convenții, rezultate, decizii) | Căutate prin `search_memory` (plus o mică listă de cuvinte-cheie la trimitere) |
 | **Politici** | Reguli pe care agenții trebuie să le urmeze, grupate pe domeniu | **Toate politicile active** sunt injectate în fiecare trimitere, nefiltrat |
-| **Memorie de lucru** | Notițe private, pe agent | Injectată în promptul acelui agent exact cum este |
+| **Memorie din spațiu** | Un text Markdown pentru fiecare spațiu, plus tichetele și documentele atașate, scris de persoane și de agenți | Fiecare rulare din spațiu o primește ca date: primele 12.000 de caractere și titlul, starea și fragmentul fiecărui atașament pe care îl poate citi persoana pentru care rulează |
+| **Notițe de lucru** | Ciorna unei conversații (`get_my_notes`, `update_my_notes`), citită și scrisă de agentul conversației | Injectate în rulările conversației exact cum sunt |
 
 - **Istoric în loc de suprascriere:** contrazicerea unui fapt îl înlocuiește pe cel vechi în loc să-l suprascrie, păstrând o pistă de audit.
 - **Domeniu:** domeniile sunt fie la nivelul întregului spațiu de lucru, fie legate de un singur depozit (faptele legate de depozit au rang mai înalt în acel depozit).
-- **Preambul de trimitere:** include fiecare politică activă, notițele de lucru ale agentului și până la 5 fapte potrivite după cuvinte-cheie (~1.200 de caractere, doar pentru sarcini de ≥20 de caractere). Agenții apelează `search_memory` pentru reamintire hibridă, pe cuvinte-cheie și semantică (reamintirea semantică necesită ca modelul de embedding să fie instalat *înainte* de a scrie faptele).
-- **Cine scrie:** agenții scriu prin `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` și `harmonize_memory`. După un obiectiv verificat sau un `/refine`, **îmbunătățirile** propuse așteaptă aprobarea unui om.
-
-:::note[Permisiuni de citire a memoriei]
-Citirile din memorie sunt permisive la eroare implicit: intrările `memory_access_grant.*` lipsă au valoarea `read` implicit, în timp ce scrierile de politici (`propose_policy`) necesită `write` explicit. Scrie o acordare explicită `none` dacă un rol nu trebuie să citească un domeniu.
-:::
+- **Preambulul de trimitere:** include fiecare politică activă, memorie din spațiu, notițele de lucru ale conversației și până la 5 fapte potrivite după cuvinte-cheie (~1.200 de caractere, doar pentru sarcini de ≥20 de caractere). Agenții apelează `search_memory` pentru reamintire hibridă, pe cuvinte-cheie și semantică (reamintirea semantică cere ca modelul de embedding să fie instalat *înainte* de a scrie faptele).
+- **Cine scrie:** agenții scriu prin `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` și `harmonize_memory`. După un obiectiv verificat sau un `/refine`, **îmbunătățirile** propuse așteaptă aprobarea unui om. Memorie din spațiu se scrie cu `update_space_memory`, `attach_to_space_memory` și `detach_from_space_memory`.
+- **Memorie din spațiu față de memorie din spațiul de lucru:** faptele și politicile se aplică întregului spațiu de lucru; memorie din spațiu ține ce are nevoie un subiect în toate conversațiile lui. Vezi [Păstrează o memorie din spațiu](/ro-RO/manual/ghiduri-practice/spatii/#păstrează-o-memorie-din-spațiu).
 
 ## Inteligență asupra codului: patru instrumente complementare
 

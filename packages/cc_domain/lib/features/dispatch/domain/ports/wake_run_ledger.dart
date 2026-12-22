@@ -6,8 +6,8 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.
 /// The wake queue reads it after a restart (a claimed wake whose id is on a
 /// run that took it was delivered) and appends to it when a run drains a
 /// wake pushed into its lane, so the run's settlement names the wakes it
-/// actually took. Separate from `AgentRunLogRepository` on purpose: two
-/// methods only the queue needs.
+/// actually took, and asks when a conversation's last run ended. Separate
+/// from `AgentRunLogRepository` on purpose: methods only the queue needs.
 abstract interface class WakeRunLedger {
   /// The newest run in [workspaceId] whose wake ids contain [wakeId], or
   /// null when no run carries it.
@@ -20,6 +20,10 @@ abstract interface class WakeRunLedger {
     String runId,
     List<String> wakeIds,
   );
+
+  /// When the newest ended run of [conversationId] ended, or null when no
+  /// run there ended.
+  Future<DateTime?> lastRunEndedIn(String workspaceId, String conversationId);
 }
 
 /// A run that carries a wake, as [WakeRunLedger.runForWake] reads it.

@@ -12,7 +12,8 @@ import 'package:drift/drift.dart';
 ///
 /// It holds no secret. Environment variable and header values live in the
 /// server's secrets store; a row keeps only their names ([envNamesJson],
-/// [headerNamesJson]).
+/// [headerNamesJson]). An OAuth client's secret lives there too; a row keeps
+/// the client id and whether a secret is stored.
 class McpServersTable extends Table {
   /// Server id.
   TextColumn get id => text()();
@@ -57,6 +58,15 @@ class McpServersTable extends Table {
       // ignore: recursive_getters
       .check(isJsonArray(headerNamesJson))
       .withDefault(const Constant('[]'))();
+
+  /// The OAuth client registered with the server's provider in advance, or
+  /// null to register on the fly (http and sse only).
+  TextColumn get oauthClientId => text().nullable()();
+
+  /// Whether a secret is stored for [oauthClientId]. The secret itself is
+  /// not stored here.
+  BoolColumn get oauthClientSecretSet =>
+      boolean().withDefault(const Constant(false))();
 
   /// Whether it is dialled at all.
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();

@@ -7,10 +7,12 @@ import 'package:cc_domain/features/memory/domain/usecases/extract_memory_use_cas
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/caller_agent.dart';
 import 'package:uuid/uuid.dart';
 
-/// MCP tool that writes an item to the agent's hot working-memory tier. A
-/// consolidation pass later rolls consolidatable items into durable facts.
+/// MCP tool that writes an item to the hot working-memory tier of the calling
+/// agent's conversation. A consolidation pass later rolls consolidatable
+/// items into durable facts.
 ///
 /// With `extract: true`, the content is also passively mined for facts /
 /// preferences / instructions, which are recorded immediately as durable facts.
@@ -29,14 +31,13 @@ class RememberTool extends McpTool {
   @override
   String get name => 'remember';
 
-  /// `agent_id` names the calling agent, never a target: forced from the
-  /// call scope, so a run cannot act as another agent.
+  /// The conversation is the calling run's own, from its attested scope.
   @override
-  Set<String> get forcedScopeKeys => const {'agent_id'};
+  Set<String> get requiredScopeKeys => callerAgentScopeKeys;
 
   @override
   String get description =>
-      'Adds a note to your hot working memory for the current session. '
+      "Adds a note to this conversation's hot working memory. "
       'Bounded (TTL + count): a later consolidation pass rolls durable items '
       '(facts, decisions, learnings, preferences) into long-term memory and '
       'evicts the rest. Set "extract": true to also mine the text for facts, '
@@ -47,7 +48,7 @@ class RememberTool extends McpTool {
     'type': 'object',
     'properties': {
       'workspace_id': {'type': 'string', 'description': 'The workspace ID.'},
-      'agent_id': {'type': 'string', 'description': 'Your agent ID.'},
+      ...callerAgentProperties,
       'content': {'type': 'string', 'description': 'The note to remember.'},
       'memory_type': {
         'type': 'string',
@@ -75,7 +76,7 @@ class RememberTool extends McpTool {
             'When true, also extract durable facts from the content now.',
       },
     },
-    'required': ['workspace_id', 'agent_id', 'content'],
+    'required': ['workspace_id', 'content'],
   };
 
   @override
@@ -90,16 +91,16 @@ class RememberTool extends McpTool {
       return CallResult.error(McpTool.missingArgument(wrongType));
     }
     final workspaceId = arguments['workspace_id'];
-    final agentId = arguments['agent_id'];
     final content = arguments['content'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
     }
-    if (agentId is! String) {
-      return CallResult.error('Missing or invalid argument: agent_id');
-    }
     if (content is! String || content.trim().isEmpty) {
       return CallResult.error('Missing or invalid argument: content');
+    }
+    final caller = callerAgentOf(arguments);
+    if (caller == null) {
+      return callerAgentRefusal(name);
     }
 
     final type = MemoryType.parse(arguments['memory_type'] as String?);
@@ -113,7 +114,7 @@ class RememberTool extends McpTool {
       WorkingMemoryItem(
         id: id,
         workspaceId: workspaceId,
-        agentId: agentId,
+        conversationId: caller.conversationId,
         content: content,
         sessionId: sessionId,
         memoryType: type,
@@ -131,7 +132,6 @@ class RememberTool extends McpTool {
       extracted = await _extractMemory.extractAndRecord(
         workspaceId: workspaceId,
         text: content,
-        authoredByAgentId: agentId,
       );
     }
 

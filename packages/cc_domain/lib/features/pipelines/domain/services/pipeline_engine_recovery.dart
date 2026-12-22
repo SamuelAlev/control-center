@@ -101,18 +101,14 @@ extension _PipelineRecovery on PipelineEngine {
         // Liveness backstop: a step suspended longer than the timeout is waiting
         // on tickets that will never complete (e.g. an agent that neither
         // completed its ticket nor ended its run). Fail it rather than re-run /
-        // hang the run forever. Approval gates (PRD 17 §4 partial approval)
-        // are exempt: waiting days for an explicit human approval is their
-        // job and re-running the gate body below re-checks the approved set.
+        // hang the run forever.
         //
         // It measures THIS attempt: re-firing the body below re-stamps the
         // row's start, because the agents it dispatches are new ones. So the
         // clock a resume restarts is the clock on work that restarted with it,
         // and the backstop only ever fails a step that sat still for the whole
         // timeout inside one attempt.
-        final awaitsApproval = stepDef.config.extras['awaitApproval'] == true;
-        if (!awaitsApproval &&
-            sr.status == PipelineStepStatus.suspended &&
+        if (sr.status == PipelineStepStatus.suspended &&
             now.difference(sr.startedAt) > suspendedStepTimeout) {
           await _failStep(
             run: run,
@@ -215,28 +211,66 @@ extension _PipelineRecovery on PipelineEngine {
     final suspended = suspendedRuns.reduce(
       (a, b) => b.startedAt.isAfter(a.startedAt) ? b : a,
     );
+    // Its body is still working: the body asks for this resume again once
+    // its suspension is written ([PipelineEngine._resumeDeferred]).
+    if (_bodyOpen.contains(suspended.id)) {
+      _resumeDeferred.add(suspended.id);
+      return;
+    }
 
     final workspaceId = run.workspaceId;
     final definition = await _definitionFor(run);
     final stepDef = definition?.step(stepId);
-    final outputKey = stepDef?.config.outputKey;
-    if (outputKey != null && outputKey.isNotEmpty && stepDef != null) {
-      try {
-        final allRuns = await agentRunLogRepository.forPipelineStep(
+
+    // The step settles on the runs of THIS attempt once none of them is still
+    // working, whoever asks: the settlement listener and the body's re-ask
+    // ([PipelineEngine._resumeDeferred]) are held to the same rule. A resume
+    // says that some run of the step settled, not which, and an earlier
+    // attempt's run can settle while this attempt's run works (a timed-out
+    // body stops its run late; a cancelled sibling's stop lands after a
+    // retry). Harvested then, the step failed for a payload the live run had
+    // not written yet, or completed under a working agent. The live run's own
+    // settlement resumes it.
+    //
+    // Runs are scoped to (run, step), not to one attempt. The cutoff drops
+    // runs started before this row's start, which a re-fire (retry,
+    // crash-resume) restamps; the attempts of a node's retry policy share the
+    // row, so their runs stay in and are waited for too.
+    final List<AgentRunLog> runs;
+    try {
+      runs = [
+        for (final r in await agentRunLogRepository.forPipelineStep(
           workspaceId,
           pipelineRunId,
           stepId,
+        ))
+          if (!r.startedAt.isBefore(suspended.startedAt)) r,
+      ];
+    } on Object catch (e, st) {
+      // Failed, not left open: nothing would ask for this resume again.
+      CcDomainLog.error('PipelineEngine: reading the step runs failed', e, st);
+      if (definition != null && stepDef != null) {
+        await _handleStepFailure(
+          run: run,
+          definition: definition,
+          stepDef: stepDef,
+          stepRunId: suspended.id,
+          error: 'Reading the step runs failed: $e',
         );
-        // Runs are scoped to (run, step), not to one step-run attempt. The
-        // startedAt cutoff drops runs minted before THIS suspension's step
-        // run started (covering the retry() path, which inserts a fresh
-        // step-run row). What survives is then reconciled by cardinality below
-        // so a single-object node never collapses 0-or-many payloads into a
+      }
+      return;
+    }
+    if (runs.any((r) => r.isActive)) {
+      return;
+    }
+
+    final outputKey = stepDef?.config.outputKey;
+    if (outputKey != null && outputKey.isNotEmpty && stepDef != null) {
+      try {
+        // What survives the cutoff is reconciled by cardinality below so a
+        // single-object node never collapses 0-or-many payloads into a
         // List — validating a List against an object schema reports the
         // misleading "expected object, got array" and hides the real failure.
-        final runs = allRuns
-            .where((r) => !r.startedAt.isBefore(suspended.startedAt))
-            .toList();
         final schema = stepDef.config.outputSchema;
         final isObjectContract = schema != null && schema['type'] == 'object';
         // A run recorded as failed has no deliverable, whatever it left behind:
@@ -304,8 +338,8 @@ extension _PipelineRecovery on PipelineEngine {
           return;
         }
 
-        // Some runs failed but others delivered — a fan-out (forEach / team
-        // dispatch) that partly worked. The step still advances on what it got,
+        // Some runs failed but others delivered — a fan-out (a forEach
+        // step) that partly worked. The step still advances on what it got,
         // but the drop is said out loud: a silently shortened payload list is
         // the shape that produced a confident report from three reviewers who
         // had never run.
@@ -334,7 +368,7 @@ extension _PipelineRecovery on PipelineEngine {
           }
         } else if (runs.isNotEmpty) {
           // Schemaless node, or an array-rooted schema → may legitimately fan
-          // out to several runs (forEach / team dispatch). Preserve the
+          // out to several runs (forEach). Preserve the
           // historical shape: one payload unwraps a `{result: ...}`
           // convenience; multiple payloads stay a List.
           final payloads = withOutput.map((r) => r.outputJson!).toList();

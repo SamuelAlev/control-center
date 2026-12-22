@@ -3,11 +3,11 @@ import 'package:drift/drift.dart';
 
 /// Drift table for budget policies.
 ///
-/// A policy caps monthly spend for a scope (agent / team / company). The soft
-/// threshold fires a warning; the hard limit auto-pauses the scope. Cost rolls
-/// up per-agent → per-team → per-company. Workspace-scoped: every read filters
-/// by [workspaceId]. One policy per scope (`uq_budget_policy_scope`), which
-/// `BudgetDao.upsertPolicy` writes against.
+/// A policy caps the workspace's monthly spend (scope `workspace`, scope id
+/// the workspace id). The soft threshold fires a warning; with the hard stop
+/// on, an exhausted budget refuses every wake and spawn. One policy per
+/// scope (`uq_budget_policy_scope`), which `BudgetDao.upsertPolicy` writes
+/// against.
 @TableIndex(
   name: 'uq_budget_policy_scope',
   columns: {#scopeType, #scopeId},

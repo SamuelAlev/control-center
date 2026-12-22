@@ -2,6 +2,8 @@
 library;
 
 import 'package:cc_domain/cc_domain.dart' show MessageDto, UserDto;
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_remote/conversation_feed.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/widgets/messaging/space_message_tile.dart';
 import 'package:cc_remote/widgets/messaging/work_system_row.dart';
@@ -45,7 +47,21 @@ void main() {
       myUserId: 'u1',
       users: _users,
     ),
-    overrides: workOverrides(rpc()),
+    overrides: [
+      ...workOverrides(rpc()),
+      remoteConversationsProvider('s1').overrideWith(
+        (ref) => Stream.value([
+          Conversation(
+            id: 'c1',
+            workspaceId: ws,
+            spaceId: 's1',
+            title: 'Checkout',
+            createdAt: DateTime.utc(2026, 12),
+            updatedAt: DateTime.utc(2026, 12),
+          ),
+        ]),
+      ),
+    ],
     direction: direction,
   );
 
@@ -65,15 +81,33 @@ void main() {
         'kind': 'wake',
         'wakeIds': ['w1', 'w2'],
         'wakeReason': 'peer_reply',
-        'wakeSourceAgentId': 'a2',
+        'wakeSourceAddress': 'Scout the API',
         'wakeHeadline': 'Reply **ready**',
-        'wakeAgentId': 'a1',
       }, content: 'Woke Builder: [reply from Reviewer] English text'),
     );
-    expect(find.text(l.workRowWoke(2, 'Builder')), findsOneWidget);
-    expect(find.text(l.wakeOriginReplyFrom('Reviewer')), findsOneWidget);
+    expect(find.text(l.workRowWoke(2, 'named', 'Checkout')), findsOneWidget);
+    expect(
+      find.text(l.wakeOriginReplyFrom('named', 'Scout the API')),
+      findsOneWidget,
+    );
     expect(find.text('Reply **ready**'), findsOneWidget);
     expect(find.textContaining('English text'), findsNothing);
+  });
+
+  testWidgets('a wake of the checker names the checker; its source the '
+      'parent conversation', (tester) async {
+    await pump(
+      tester,
+      _row({
+        'kind': 'wake',
+        'wakeReason': 'peer_message',
+        'wakeSourceAddress': 'parent',
+        'wakeRunRole': 'checker',
+      }),
+      direction: TextDirection.rtl,
+    );
+    expect(find.text(l.workRowWoke(1, 'checker', '')), findsOneWidget);
+    expect(find.text(l.wakeOriginMessageFrom('parent', '')), findsOneWidget);
   });
 
   testWidgets('a skipped wake names its kind; a missed slot is a skip of '
@@ -82,14 +116,16 @@ void main() {
       tester,
       _row({
         'kind': 'wake_skipped',
-        'wakeSkipKind': 'agent_paused',
+        'wakeSkipKind': 'conversation_archived',
         'wakeReason': 'schedule',
         'wakeHeadline': 'Nightly check',
-        'wakeAgentId': 'a1',
       }),
     );
-    expect(find.text(l.workRowWakeSkipped('Builder')), findsOneWidget);
-    expect(find.text(l.wakeKindAgentPaused), findsOneWidget);
+    expect(
+      find.text(l.workRowWakeSkipped('named', 'Checkout')),
+      findsOneWidget,
+    );
+    expect(find.text(l.wakeKindConversationArchived), findsOneWidget);
     expect(find.text('Nightly check'), findsOneWidget);
 
     await pump(
@@ -99,21 +135,19 @@ void main() {
         'wakeSkipKind': 'wake_missed',
         'wakeReason': 'schedule',
         'wakeHeadline': 'Nightly check',
-        'wakeAgentId': 'a1',
       }),
     );
-    expect(find.text(l.workRowWakeMissed('Builder')), findsOneWidget);
+    expect(find.text(l.workRowWakeMissed('named', 'Checkout')), findsOneWidget);
     expect(find.text(l.wakeKindWakeMissed), findsNothing);
 
     await pump(
       tester,
-      _row({
-        'kind': 'wake_skipped',
-        'wakeSkipKind': 'brand_new_kind',
-        'wakeAgentId': 'gone',
-      }),
+      _row({'kind': 'wake_skipped', 'wakeSkipKind': 'brand_new_kind'}),
     );
-    expect(find.text(l.workRowWakeSkipped(l.agent)), findsOneWidget);
+    expect(
+      find.text(l.workRowWakeSkipped('named', 'Checkout')),
+      findsOneWidget,
+    );
     expect(find.text(l.workKindUnknown), findsOneWidget);
     expect(find.text('brand_new_kind'), findsOneWidget);
   });
@@ -167,7 +201,7 @@ void main() {
     await pump(
       tester,
       _row({
-        'kind': 'orchestration_cap_raised',
+        'kind': 'pipeline_cap_raised',
         'orchestration_id': 'o1',
         'old_micros': 5000000,
         'new_micros': 10000000,
@@ -194,14 +228,12 @@ void main() {
   testWidgets('schedule rows open the schedule', (tester) async {
     await pump(
       tester,
-      _row({
-        'kind': 'wake_rule_ended',
-        'ruleId': 'r1',
-        'endReason': 'run_cap',
-        'agentId': 'a1',
-      }),
+      _row({'kind': 'wake_rule_ended', 'ruleId': 'r1', 'endReason': 'run_cap'}),
     );
-    expect(find.text(l.workRowScheduleEnded('Builder')), findsOneWidget);
+    expect(
+      find.text(l.workRowScheduleEnded('named', 'Checkout')),
+      findsOneWidget,
+    );
     expect(find.text(l.wakeRuleEndRunCap), findsOneWidget);
     await tapLabel(tester, l.workRowOpenSchedule);
     expect(find.text('Opened /schedules/r1?workspace_id=$ws'), findsOneWidget);
@@ -209,11 +241,11 @@ void main() {
 
   testWidgets('a schedule created, a note from the agent and from a person, '
       'and a cap raised without amounts', (tester) async {
-    await pump(
-      tester,
-      _row({'kind': 'wake_rule_created', 'ruleId': 'r1', 'agentId': 'a1'}),
+    await pump(tester, _row({'kind': 'wake_rule_created', 'ruleId': 'r1'}));
+    expect(
+      find.text(l.workRowScheduleCreated('named', 'Checkout')),
+      findsOneWidget,
     );
-    expect(find.text(l.workRowScheduleCreated('Builder')), findsOneWidget);
     expect(find.text(l.workRowOpenSchedule), findsOneWidget);
 
     await pump(
@@ -221,11 +253,13 @@ void main() {
       _row({
         'kind': 'wake_rule_note',
         'ruleId': 'r1',
-        'agentId': 'a1',
         'noteAuthor': 'agent',
       }, content: 'Check the **deploy**'),
     );
-    expect(find.text(l.workRowNoteFromAgent('Builder')), findsOneWidget);
+    expect(
+      find.text(l.workRowNoteFromAgent('named', 'Checkout')),
+      findsOneWidget,
+    );
     expect(find.text('Check the **deploy**'), findsOneWidget);
 
     await pump(
@@ -233,7 +267,6 @@ void main() {
       _row({
         'kind': 'wake_rule_note',
         'ruleId': 'r1',
-        'agentId': 'a1',
         'noteAuthor': 'person',
       }, content: 'Look at the logs'),
     );
@@ -241,7 +274,7 @@ void main() {
 
     await pump(
       tester,
-      _row({'kind': 'orchestration_cap_raised', 'user_id': 'nobody'}),
+      _row({'kind': 'pipeline_cap_raised', 'user_id': 'nobody'}),
     );
     expect(find.text(l.workRowCapRaisedNoAmounts(l.teammate)), findsOneWidget);
   });
@@ -252,12 +285,11 @@ void main() {
       _row({
         'kind': 'wake_rule_paused',
         'ruleId': 'r1',
-        'agentId': 'a1',
         'pausedByUserId': 'u1',
       }, content: 'English row text'),
     );
     expect(
-      find.text(l.workRowSchedulePaused('Sam', 'Builder')),
+      find.text(l.workRowSchedulePaused('Sam', 'named', 'Checkout')),
       findsOneWidget,
     );
     expect(find.text('English row text'), findsNothing);

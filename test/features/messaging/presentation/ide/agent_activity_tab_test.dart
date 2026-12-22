@@ -13,7 +13,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-1',
         runId: 'run-1',
-        agentId: 'agent-1',
         label: 'scout',
         fallbackLabel: 'Agent activity',
       );
@@ -27,7 +26,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-1',
         runId: 'run-1',
-        agentId: 'agent-1',
         label: 'scout',
         fallbackLabel: 'Agent activity',
       );
@@ -35,7 +33,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-2',
         runId: 'run-1',
-        agentId: 'other',
         label: 'different label',
         fallbackLabel: 'Agent activity',
       );
@@ -43,7 +40,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-1',
         runId: 'run-2',
-        agentId: 'agent-1',
         label: 'scout',
         fallbackLabel: 'Agent activity',
       );
@@ -58,7 +54,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-1',
         runId: 'run-1',
-        agentId: 'agent-1',
         label: 'scout',
         fallbackLabel: 'Agent activity',
       );
@@ -66,7 +61,7 @@ void main() {
       expect(tab.args['workspaceId'], 'ws-1');
       expect(tab.args['spaceId'], 'c-1');
       expect(tab.args['runId'], 'run-1');
-      expect(tab.args['agentId'], 'agent-1');
+      expect(tab.args.containsKey('agentId'), isFalse);
       expect(tab.args['label'], 'scout');
     });
 
@@ -75,7 +70,6 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: 'c-1',
         runId: 'run-1',
-        agentId: 'agent-1',
         label: 'scout',
         fallbackLabel: 'Agent activity',
       );
@@ -95,7 +89,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'c-1',
           runId: 'run-1',
-          agentId: 'agent-1',
           label: 'scout the repo',
           fallbackLabel: 'Agent activity',
         );
@@ -109,7 +102,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'c-1',
           runId: 'run-1',
-          agentId: 'agent-1',
           label: long,
           fallbackLabel: 'Agent activity',
         );
@@ -123,7 +115,6 @@ void main() {
           workspaceId: 'ws-1',
           spaceId: 'c-1',
           runId: 'run-1',
-          agentId: 'agent-1',
           label: '   ',
           fallbackLabel: 'Agent activity',
         );

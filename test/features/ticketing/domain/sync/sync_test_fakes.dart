@@ -46,8 +46,9 @@ class FakeTicketRepository implements TicketRepository {
       .where((t) => t.provider == p && t.externalKey == key)
       .firstOrNull;
   @override
-  Future<List<Ticket>> forAgent(String w, String agentId) async => store.values
-      .where((t) => t.workspaceId == w && t.assignedAgentId == agentId)
+  Future<List<Ticket>> forAssignee(String w, String userId) async => store
+      .values
+      .where((t) => t.workspaceId == w && t.assignedUserId == userId)
       .toList();
   @override
   Future<List<Ticket>> childrenOf(String w, String parentId) async => store
@@ -64,7 +65,7 @@ class FakeTicketRepository implements TicketRepository {
   @override
   Stream<List<Ticket>> watchByAssignee(String w, String a) => Stream.value(
     store.values
-        .where((t) => t.workspaceId == w && t.assignedAgentId == a)
+        .where((t) => t.workspaceId == w && t.assignedUserId == a)
         .toList(),
   );
   @override
@@ -74,7 +75,7 @@ class FakeTicketRepository implements TicketRepository {
     }
     final list = collaborators.putIfAbsent(c.ticketId, () => []);
     list
-      ..removeWhere((e) => e.principalId == c.principalId)
+      ..removeWhere((e) => e.userId == c.userId)
       ..add(c);
   }
 
@@ -83,7 +84,7 @@ class FakeTicketRepository implements TicketRepository {
     if (store[t]?.workspaceId != w) {
       return;
     }
-    collaborators[t]?.removeWhere((e) => e.principalId == a);
+    collaborators[t]?.removeWhere((e) => e.userId == a);
   }
 
   @override

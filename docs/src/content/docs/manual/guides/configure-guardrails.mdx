@@ -9,16 +9,20 @@ Control Center enforces two independent layers: **guardrails** (allow / ask firs
 
 Requires the `admin` role. Open **Settings → Workspace → Agent permissions**:
 
-1. Pick a scope: **Workspace**, **Agent**, or **Space**. Narrower scopes win (**Space > Agent > Workspace > Mode preset > Default**).
+1. Pick a scope: **Workspace** or **Space**. Narrower scopes win (**Space > Workspace > Mode preset > Default**).
 2. Set each action to **Allow**, **Ask first**, or **Deny** (click **Clear to inherited** to remove an override). Unanswered **Ask first** prompts deny automatically.
    - *Always asks:* **Delete spaces, pipelines and runs** and **Change pipelines, triggers and schedules** never offer **Allow**.
 3. **Templates:** under **Policy templates**, apply **Strict**, **Balanced**, or **Permissive** (all deny pushes to `main`, `master`, `release/*`, and `production`). Use **Copy policy** / **Paste policy** to copy across workspaces.
-4. **What if? probe:** test an action + optional command (e.g. `git push origin main`), agent, space, and mode to see the exact decision and winning rule.
+4. **What if? probe:** test an action + optional command (e.g. `git push origin main`), space, and mode to see the exact decision and winning rule.
 
 ### Standing approvals and autonomy dial
 
 - **Standing approvals (`Approve for 8 hours`):** scoped to the space and target (e.g. `feature/**` branches). Review or **Revoke** them under the action's row at **Agent permissions → Space**. They never override a **Deny**.
-- **Autonomy dial:** in a space's **Manage participants**, set each agent to **Default** (= Act with approval), **Propose only** (refuses gated actions), **Act with approval**, or **Act freely** (skips default prompts; explicit **Ask first** rules still ask).
+- **Autonomy dial:** in a space's **Manage participants**, set the space's agents to **Default** (= Act with approval), **Propose only** (refuses gated actions), **Act with approval**, or **Act freely** (skips default prompts; explicit **Ask first** rules still ask).
+
+### Child conversations
+
+Starting a [child conversation](/manual/guides/parallel-agents/) (`spawn_agent`) is a **Start runs in other spaces and pipelines** action (`runStart`), so by default the person the run acts for is asked before each one. A run that acts for nobody (pipeline automation, a bot pull request review) cannot start child conversations. To let agents start them without asking, set that action to **Allow** for the workspace or a space. In **Orchestrate** mode starting and following children is the mode's own work and is not asked about.
 
 *Note:* **Access the network** is checked at run start — **Deny** disables the sandbox network. Claude Code's file reads bypass hooks (bounded only by the OS sandbox).
 
@@ -45,7 +49,7 @@ On macOS, running binaries from home-directory folders outside toolchains/worktr
 
 ## Related guides
 
-- [Create and configure agents](/manual/guides/create-agent/)
+- [Work with child conversations and parallel spaces](/manual/guides/parallel-agents/)
 - [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
 - [Self-host a server and fleet workers](/manual/guides/run-headless-server/)
 

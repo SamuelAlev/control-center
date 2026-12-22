@@ -429,7 +429,14 @@ void main() {
           'bodyKey': 'conversation.promptAgent',
           'config': {
             'prompt': 'Review {{file}}',
-            'agentId': 'agent-abc',
+            'agent': {
+              'prompt': 'You review code.',
+              'skills': ['review'],
+              'adapterId': 'claude',
+              'modelId': 'opus',
+              'effort': 'high',
+              'label': 'Reviewer',
+            },
             'inputKeys': ['file', 'context'],
             'outputKey': 'review',
             'label': 'Review Node',
@@ -442,8 +449,6 @@ void main() {
             },
             'continueOnFail': true,
             'timeoutMs': 30000,
-            'teamId': 'team-1',
-            'dispatchMode': 'allParallel',
             'extras': {'customKey': 'customValue'},
           },
         },
@@ -467,7 +472,12 @@ void main() {
       final step = result.steps.first;
       final config = step.config;
       expect(config.prompt, 'Review {{file}}');
-      expect(config.agentId, 'agent-abc');
+      expect(config.agent?.prompt, 'You review code.');
+      expect(config.agent?.skills, ['review']);
+      expect(config.agent?.adapterId, 'claude');
+      expect(config.agent?.modelId, 'opus');
+      expect(config.agent?.effort, 'high');
+      expect(config.agent?.label, 'Reviewer');
       expect(config.inputKeys, ['file', 'context']);
       expect(config.outputKey, 'review');
       expect(config.label, 'Review Node');
@@ -479,8 +489,6 @@ void main() {
       expect(config.retryPolicy!.initialDelayMs, 500);
       expect(config.continueOnFail, true);
       expect(config.timeoutMs, 30000);
-      expect(config.teamId, 'team-1');
-      expect(config.dispatchMode, 'allParallel');
       expect(config.extras, {'customKey': 'customValue'});
     });
 

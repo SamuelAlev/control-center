@@ -106,7 +106,8 @@ class EvalRunView {
   final String? scorecardJson;
 }
 
-/// An agent's measured reliability, for the autonomy dial (PRD 21 §7).
+/// A model's measured reliability on its lane, for the autonomy dial (PRD 21
+/// §7).
 class ReliabilityView {
   /// Creates a [ReliabilityView].
   const ReliabilityView({
@@ -134,8 +135,9 @@ class ReliabilityView {
   final List<String> rationale;
 }
 
-/// Client access to agent evals (PRD 21): live suites/runs/recordings/goldens,
-/// suite CRUD, batch runs, golden blessing and reliability — over `evals.*`.
+/// Client access to evals (PRD 21): live suites/runs/recordings/goldens, suite
+/// CRUD, batch runs, golden blessing and reliability — over `evals.*`. Goldens
+/// and reliability are keyed by the lane and model they measure.
 class RpcEvalsClient {
   /// Creates an [RpcEvalsClient] over the RPC [_client].
   RpcEvalsClient(this._client);
@@ -190,15 +192,18 @@ class RpcEvalsClient {
     return (data['scorecard'] as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
-  /// Blesses a recording as a golden for an agent.
+  /// Blesses a recording as a golden for the model [modelId] on the lane
+  /// [adapterId].
   Future<String> blessGolden({
-    required String agentId,
+    required String adapterId,
+    required String modelId,
     required String recordingId,
     String mode = 'deterministic',
     String name = '',
   }) async {
     final data = await _client.call('evals.blessGolden', {
-      'agent_id': agentId,
+      'adapter_id': adapterId,
+      'model_id': modelId,
       'recording_id': recordingId,
       'mode': mode,
       'name': name,
@@ -206,9 +211,16 @@ class RpcEvalsClient {
     return data['id'] as String? ?? '';
   }
 
-  /// The measured reliability for an agent.
-  Future<ReliabilityView> reliability(String agentId) async {
-    final data = await _client.call('evals.reliability', {'agent_id': agentId});
+  /// The measured reliability of the model [modelId] on the lane
+  /// [adapterId].
+  Future<ReliabilityView> reliability({
+    required String adapterId,
+    required String modelId,
+  }) async {
+    final data = await _client.call('evals.reliability', {
+      'adapter_id': adapterId,
+      'model_id': modelId,
+    });
     return ReliabilityView.fromWire(
       (data['reliability'] as Map?)?.cast<String, dynamic>() ?? const {},
     );

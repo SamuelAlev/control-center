@@ -54,17 +54,13 @@ class EvalsDao extends DatabaseAccessor<WorkspaceDatabase>
           ))
           .getSingleOrNull();
 
-  /// Recordings in [workspaceId], newest first (optionally filtered by agent).
+  /// Recordings in [workspaceId], newest first.
   Future<List<SessionRecordingsTableData>> recordings(
     String workspaceId, {
-    String? agentId,
     int limit = 200,
   }) {
     final q = select(sessionRecordingsTable)
-      ..where((t) {
-        final base = t.workspaceId.equals(workspaceId);
-        return agentId == null ? base : base & t.agentId.equals(agentId);
-      })
+      ..where((t) => t.workspaceId.equals(workspaceId))
       ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
       ..limit(limit);
     return q.get();
@@ -105,15 +101,18 @@ class EvalsDao extends DatabaseAccessor<WorkspaceDatabase>
             ..where((t) => t.workspaceId.equals(workspaceId) & t.id.equals(id)))
           .getSingleOrNull();
 
-  /// Enabled goldens for [agentId] within [workspaceId].
-  Future<List<GoldenSessionsTableData>> goldensForAgent(
-    String workspaceId,
-    String agentId,
-  ) =>
+  /// Enabled goldens of the model [modelId] on [adapterId] within
+  /// [workspaceId].
+  Future<List<GoldenSessionsTableData>> goldensForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) =>
       (select(goldenSessionsTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
-                t.agentId.equals(agentId) &
+                t.adapterId.equals(adapterId) &
+                t.modelId.equals(modelId) &
                 t.enabled.equals(true),
           ))
           .get();
@@ -273,45 +272,54 @@ class EvalsDao extends DatabaseAccessor<WorkspaceDatabase>
   Future<void> upsertConfigVersion(AgentConfigVersionsTableCompanion entry) =>
       into(agentConfigVersionsTable).insertOnConflictUpdate(entry);
 
-  /// The live config version for [agentId] within [workspaceId], or null.
+  /// The live config version of the model [modelId] on [adapterId] within
+  /// [workspaceId], or null.
   Future<AgentConfigVersionsTableData?> liveConfigVersion(
-    String workspaceId,
-    String agentId,
-  ) =>
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) =>
       (select(agentConfigVersionsTable)
             ..where(
               (t) =>
                   t.workspaceId.equals(workspaceId) &
-                  t.agentId.equals(agentId) &
+                  t.adapterId.equals(adapterId) &
+                  t.modelId.equals(modelId) &
                   t.status.equals('live'),
             )
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
             ..limit(1))
           .getSingleOrNull();
 
-  /// A config version by (agent, hash) within [workspaceId], or null.
+  /// A config version by (lane, model, hash) within [workspaceId], or null.
   Future<AgentConfigVersionsTableData?> configVersionByHash(
-    String workspaceId,
-    String agentId,
-    String configHash,
-  ) =>
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+    required String configHash,
+  }) =>
       (select(agentConfigVersionsTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
-                t.agentId.equals(agentId) &
+                t.adapterId.equals(adapterId) &
+                t.modelId.equals(modelId) &
                 t.configHash.equals(configHash),
           ))
           .getSingleOrNull();
 
-  /// All config versions for [agentId] within [workspaceId], newest first.
-  Future<List<AgentConfigVersionsTableData>> configVersionsForAgent(
-    String workspaceId,
-    String agentId,
-  ) =>
+  /// All config versions of the model [modelId] on [adapterId] within
+  /// [workspaceId], newest first.
+  Future<List<AgentConfigVersionsTableData>> configVersionsForModel(
+    String workspaceId, {
+    required String adapterId,
+    required String modelId,
+  }) =>
       (select(agentConfigVersionsTable)
             ..where(
               (t) =>
-                  t.workspaceId.equals(workspaceId) & t.agentId.equals(agentId),
+                  t.workspaceId.equals(workspaceId) &
+                  t.adapterId.equals(adapterId) &
+                  t.modelId.equals(modelId),
             )
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .get();

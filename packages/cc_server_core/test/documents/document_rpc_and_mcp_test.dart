@@ -11,18 +11,14 @@ import 'package:cc_domain/cc_domain.dart'
         ValidationException;
 import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
-import 'package:cc_domain/core/domain/entities/agent.dart';
-import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
-import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
-import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_icon.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_permission.dart';
-import 'package:cc_domain/features/teams/domain/entities/team.dart';
-import 'package:cc_domain/features/teams/domain/entities/team_member.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart' show BlobStore;
 import 'package:cc_mcp/cc_mcp.dart';
@@ -42,7 +38,6 @@ void main() {
   late DocumentService service;
   late DaoDocumentRepository docRepo;
   late DaoRebacRepository rebacRepo;
-  late DaoAgentRunLogRepository runLogs;
   late Map<String, RepoOp> ops;
   late Map<String, WatchQuery> watches;
   late ListDocumentsTool listTool;
@@ -77,33 +72,16 @@ void main() {
         joinedAt: now,
       ),
     );
-    final agentRepo = DaoAgentRepository(dbs);
-    for (final aid in const ['agent-1', 'agent-2', 'agent-team-1']) {
-      await agentRepo.upsert(
-        Agent(
-          id: aid,
-          workspaceId: 'ws1',
-          name: aid,
-          title: aid,
-          skills: AgentSkills(const []),
-          agentMdPath: '/tmp/$aid/AGENTS.md',
-          createdAt: now,
-        ),
-      );
-    }
 
     blobStore = BlobStore(
       workspaceDir: (ws) => '${tempDir.path}/$ws',
     );
     docRepo = DaoDocumentRepository(dbs);
     rebacRepo = DaoRebacRepository(dbs);
-    runLogs = DaoAgentRunLogRepository(dbs);
     final rebac = RebacEngine(
       repository: rebacRepo,
       membership: ServerRebacMembershipLookup(
         members: DaoWorkspaceMembershipRepository(dbs),
-        agents: DaoAgentRepository(dbs),
-        teams: TeamRepositoryImpl(dbs),
       ),
     );
     final eventBus = DomainEventBus();
@@ -148,10 +126,7 @@ void main() {
         return (base64Data: base64Encode(bytes), mediaType: 'image/png');
       },
     );
-    createTool = CreateDocumentTool(
-      service: service,
-      runLogRepository: runLogs,
-    );
+    createTool = CreateDocumentTool(service: service);
     editTool = EditDocumentTool(service: service);
     deleteTool = DeleteDocumentTool(service: service);
   });
@@ -294,7 +269,7 @@ void main() {
       );
     });
 
-    test('workspace#member and team#member grants + watch revocation', () async {
+    test('workspace#member grants + watch revocation', () async {
       final now = DateTime.now().toUtc();
       await DaoWorkspaceMembershipRepository(dbs).upsert(
         WorkspaceMember(
@@ -305,20 +280,6 @@ void main() {
           joinedAt: now,
         ),
       );
-      final teams = TeamRepositoryImpl(dbs);
-      await teams.insertTeam(
-        Team(
-          id: 't-eng',
-          workspaceId: 'ws1',
-          name: 'Engineering',
-          createdAt: now,
-        ),
-      );
-      await teams.addMember(
-        'ws1',
-        TeamMember(teamId: 't-eng', agentId: 'agent-team-1'),
-      );
-
       final docRes = await callOp('documents.create', 'alice', {
         'title': 'Team Spec',
         'kind': 'text',
@@ -330,20 +291,8 @@ void main() {
         'object_type': 'document',
         'object_id': docId,
         'relation': 'viewer',
-        'subject': 'team:t-eng#member',
-      });
-      await callOp('rebac.grant', 'alice', {
-        'object_type': 'document',
-        'object_id': docId,
-        'relation': 'viewer',
         'subject': 'workspace:ws1#member',
       });
-
-      final agentTeamDocs = await service.listSummaries(
-        workspaceId: 'ws1',
-        actor: RebacSubject.agent('agent-team-1'),
-      );
-      expect(agentTeamDocs.map((s) => s.document.id), contains(docId));
 
       final bobList = await callOp('documents.list', 'bob', {
         'filter': 'shared',
@@ -670,27 +619,28 @@ void main() {
   });
 
   group('Agent MCP Document Tools + ReBAC', () {
-    test('create_document co-owns with human requester; edit & delete obey ReBAC', () async {
-      final now = DateTime.now().toUtc();
-      await runLogs.upsert(
-        AgentRunLog(
-          id: 'run-1',
-          agentId: 'agent-1',
-          workspaceId: 'ws1',
-          status: RunStatus.running,
-          startedAt: now,
-          requestedByUserId: 'alice',
-          wakeReason: WakeReason.userMessage,
-        ),
-      );
+    // A run's attested scope: the tools act as the person it acts for.
+    McpCallScope runFor(String? person) => McpCallScope(
+      workspaceId: 'ws1',
+      conversationId: 'conv-1',
+      runRole: RunRole.agent,
+      attested: true,
+      runId: 'run-1',
+      actingUserId: person,
+    );
 
-      final createRes = await createTool.run({
+    test('a run acts as its person: create_document makes them the owner; '
+        'read, edit and delete obey their ReBAC; a run for nobody is '
+        'refused', () async {
+      final alice = runFor('alice');
+      final bob = runFor('bob');
+
+      final createRes = await createTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'title': 'Agent Canvas',
         'kind': 'canvas',
         'content': '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"box A -> box B"}],"edges":[]}',
-      });
+      }, alice);
       expect(createRes.isError, isFalse);
       final createdJson =
           jsonDecode(createRes.content.first.text) as Map<String, dynamic>;
@@ -700,34 +650,32 @@ void main() {
       expect(createdJson.containsKey('canvas_warnings'), isFalse);
 
       // A canvas holds JSON Canvas: any other body is refused, by name.
-      final notCanvas = await createTool.run({
+      final notCanvas = await createTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'title': 'Old Format',
         'kind': 'canvas',
         'content': 'box A -> box B',
-      });
+      }, alice);
       expect(notCanvas.isError, isTrue);
       expect(notCanvas.content.first.text, contains('JSON Canvas'));
 
       // What the board will leave out is said back to the agent that wrote
       // it; the body is stored as written.
-      final lossy = await createTool.run({
+      final lossy = await createTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'title': 'Lossy Canvas',
         'kind': 'canvas',
         'content':
             '{"nodes":[{"id":"a","type":"hologram","x":0,"y":0,"width":8,'
             '"height":8}],"edges":[{"id":"e","fromNode":"a","toNode":"gone"}]}',
-      });
+      }, alice);
       expect(lossy.isError, isFalse);
       expect(
         (jsonDecode(lossy.content.first.text) as Map)['canvas_warnings'],
         isNotEmpty,
       );
 
-      // Requester Alice was auto-granted owner!
+      // The person the run acts for owns what it created.
       final aliceDetail = await service.getDetail(
         workspaceId: 'ws1',
         actor: RebacSubject.user('alice'),
@@ -735,86 +683,96 @@ void main() {
       );
       expect(aliceDetail.capabilities.canDelete, isTrue);
 
+      // A run with no person to act for is refused before anything runs.
+      final nobody = await createTool.callForRun({
+        'workspace_id': 'ws1',
+        'title': 'Nobody',
+        'kind': 'text',
+        'content': 'x',
+      }, runFor(null));
+      expect(nobody.isError, isTrue);
+
       // Update preview so read_document returns PNG image + text payload
       await service.updatePreview(
         workspaceId: 'ws1',
-        actor: RebacSubject.agent('agent-1'),
+        actor: RebacSubject.user('alice'),
         documentId: docId,
         blobRef: 'blob:sha256:${'a' * 64}',
         revisionId: rev1,
       );
 
-      final readRes = await readTool.run({
+      final readRes = await readTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'document_id': docId,
-      });
+      }, alice);
       expect(readRes.isError, isFalse);
       expect(readRes.content.any((c) => c.type == 'image'), isTrue);
 
-      // Unshared agent-2 cannot list or read or edit
-      final listOther = await listTool.run({
-        'workspace_id': 'ws1',
-        'agent_id': 'agent-2',
-      });
+      // A run for Bob, who has not been shared it, cannot list, read or edit.
+      final listOther = await listTool.callForRun({'workspace_id': 'ws1'}, bob);
       final otherDocs =
           (jsonDecode(listOther.content.first.text) as Map)['documents'] as List;
       expect(otherDocs, isEmpty);
 
-      final readDenied = await readTool.run({
+      final readDenied = await readTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-2',
         'document_id': docId,
-      });
+      }, bob);
       expect(readDenied.isError, isTrue);
 
-      // Share read-only (viewer) with agent-2 -> can read, cannot edit
+      // Shared read-only (viewer) with Bob: his run can read, not edit.
       await service.grant(
         workspaceId: 'ws1',
         actor: RebacSubject.user('alice'),
         documentId: docId,
         relation: DocumentRelation.viewer,
-        subject: RebacSubject.agent('agent-2'),
+        subject: RebacSubject.user('bob'),
       );
-      final editDenied = await editTool.run({
+      final readShared = await readTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-2',
+        'document_id': docId,
+      }, bob);
+      expect(readShared.isError, isFalse);
+      final editDenied = await editTool.callForRun({
+        'workspace_id': 'ws1',
         'document_id': docId,
         'base_revision_id': rev1,
         'content': 'nope',
-      });
+      }, bob);
       expect(editDenied.isError, isTrue);
 
-      // Agent-1 performs surgical edit with concurrency check
-      final editRes = await editTool.run({
+      // Alice's run performs a surgical edit with a concurrency check.
+      final editRes = await editTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'document_id': docId,
         'base_revision_id': rev1,
         'old_text': 'box B',
         'new_text': 'box C',
-      });
+      }, alice);
       expect(editRes.isError, isFalse);
       final editedJson =
           jsonDecode(editRes.content.first.text) as Map<String, dynamic>;
       expect(editedJson['current_revision_id'], isNot(rev1));
 
       // Stale base_revision_id fails cleanly
-      final staleRes = await editTool.run({
+      final staleRes = await editTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'document_id': docId,
         'base_revision_id': rev1,
         'content': 'stale',
-      });
+      }, alice);
       expect(staleRes.isError, isTrue);
 
-      // Delete works for owner agent-1
-      final delRes = await deleteTool.run({
+      // Bob's run may not delete it; Alice's may.
+      final bobDelete = await deleteTool.callForRun({
         'workspace_id': 'ws1',
-        'agent_id': 'agent-1',
         'document_id': docId,
-      });
+      }, bob);
+      expect(bobDelete.isError, isTrue);
+      final delRes = await deleteTool.callForRun({
+        'workspace_id': 'ws1',
+        'document_id': docId,
+      }, alice);
       expect(delRes.isError, isFalse);
     });
   });

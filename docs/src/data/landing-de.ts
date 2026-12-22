@@ -157,11 +157,11 @@ export const de: LandingCopy = {
       {
         title: "Kontowechsel",
         description:
-          "Wähle die Konten, die jeder Agent nutzen darf, und wechsle zwischen ihnen, ohne den Kontext des Laufs zu verlieren.",
+          "Füge mehrere Konten für einen Anbieter hinzu und wechsle dann zwischen ihnen, ohne den Kontext des Laufs zu verlieren.",
         link: "Modellanbieter verwalten",
         kind: "accounts",
         href: "/manual/guides/adapters/",
-        alt: "Kontopool-Editor in Control Center mit den für einen Agenten verfügbaren Konten.",
+        alt: "Editor für Kontopools in Control Center, der die Konten eines Anbieters und die Rotation zeigt.",
       },
       {
         title: "Nutzungskontingent",
@@ -191,13 +191,13 @@ export const de: LandingCopy = {
         alt: "Übersicht in Control Center mit aktiven Agenten und Einblicken in ihre Läufe.",
       },
       {
-        title: "Editoren für Skills und Agenten",
+        title: "Modelle und Skills",
         description:
-          "Bearbeite Skills im Arbeitsbereich und konfiguriere für jeden Agenten Modell, Anweisungen und Berechtigungen.",
+          "Wähle Modell und Aufwand pro Unterhaltung, lege den Standard des Arbeitsbereichs fest und bearbeite Skills im Arbeitsbereich.",
         link: "Skills verwalten",
         kind: "editors",
         href: "/manual/guides/manage-skills/",
-        alt: "Skill-Editor und Agenteneinstellungen in Control Center.",
+        alt: "Skill-Editor und Modelleinstellungen in Control Center.",
       },
     ],
     supporting: [
@@ -290,13 +290,13 @@ export const de: LandingCopy = {
       {
         question: "Wie viel Kontrolle habe ich über einen Agentenlauf?",
         answer:
-          "Für jedes Gespräch kannst du „Nur vorschlagen“, „Mit Freigabe handeln“ oder „Eigenständig handeln“ wählen. Berechtigungen und eine Sandbox begrenzen weiterhin die erlaubten Aktionen; ohne zuständige Person werden Freigabeanfragen abgelehnt. Weiche Budgetgrenzen warnen, harte pausieren, und Ausführungen werden protokolliert.",
+          "Jeder Bereich kann Nur vorschlagen, Mit Genehmigung handeln oder Frei handeln verwenden. Berechtigungen und eine Sandbox begrenzen weiterhin die erlaubten Aktionen; Genehmigungsanfragen ohne Genehmiger werden abgelehnt. Ein monatliches Budget des Arbeitsbereichs kann unbeaufsichtigte Läufe an seiner Grenze anhalten; Ziele und Zeitpläne stoppen bei ihren Kostenobergrenzen, und jeder Lauf behält ein Protokoll.",
         links: [{ label: "Steuerung ansehen", href: "/de-DE/#boundaries" }],
       },
       {
-        question: "Bindet ein Orchestrierungsplan automatisch Agenten ein?",
+        question: "Startet ein Plan die Arbeit automatisch?",
         answer:
-          "Nein. Die Orchestrierung kann Rollen, untergeordnete Tickets und einen Plan recherchieren und vorschlagen, doch weitere Agenten werden erst nach Freigabe eingebunden. Der Planeditor öffnet sich über die Planzeile im ursprünglichen Gespräch; eine Ticketzuweisung allein startet keinen Lauf.",
+          "Nein. Im Modus Plan recherchiert der Agent und liefert einen Plan in der Unterhaltung; bis du ihn dort genehmigst, läuft nichts. Du kannst ihn auch verfeinern oder ablehnen. Auch eine Ticketzuweisung allein startet keinen Lauf.",
         links: [{ label: "Beispielablauf ansehen", href: "/de-DE/#workflows" }],
       },
       {

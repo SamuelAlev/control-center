@@ -2,12 +2,12 @@
 title: Votre premier espace de travail
 description: Créez un espace de travail, enregistrez un dépôt et découvrez comment les espaces de travail restent isolés.
 slug: fr-FR/manuel/tutoriels/premier-espace-de-travail
-sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
+sourceHash: d71646f06df769f2b7ef114df259417e1e51e769
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Ce que vous allez construire :** un espace de travail de projet avec un dépôt enregistré, un agent prêt à l’emploi et un second espace de travail vide qui montre comment les projets restent séparés.
+**Ce que vous allez construire :** un espace de travail de projet avec un dépôt enregistré, un modèle par défaut, et un second espace de travail vide qui montre comment les projets restent séparés.
 
 **Prérequis :** vous devez être propriétaire du serveur (c’est le cas par défaut sur un ordinateur qui exécute son propre serveur), et disposer d’un checkout Git sur la machine serveur dont `origin` pointe vers GitHub, GitLab ou Bitbucket.
 
@@ -17,7 +17,7 @@ import { Steps } from '@astrojs/starlight/components';
 
    Cliquez sur la pastille d’espace de travail dans la barre de titre, choisissez **Ajouter un espace de travail…**, saisissez un nom de projet (par exemple `api-service` ou `frontend-v2`), puis cliquez sur **Ajouter un espace de travail**.
 
-   Control Center bascule vers le nouvel espace de travail et amorce six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) ainsi que les pipelines intégrés. Ouvrez **Paramètres → Espace de travail → Agents** pour vérifier qu’ils apparaissent tous avec un anneau de statut vide.
+   Control Center bascule vers le nouvel espace de travail et amorce les pipelines intégrés. Ouvrez **Paramètres → Espace de travail → Pipelines** pour les voir.
 
 2. **Ajouter un dépôt**
 
@@ -25,15 +25,15 @@ import { Steps } from '@astrojs/starlight/components';
 
    Il doit apparaître dans la liste avec son nom `owner/repo` et son hébergeur de code.
 
-3. **Configurer un agent**
+3. **Vérifiez le modèle par défaut**
 
-   Les agents d’un nouvel espace de travail démarrent sans adaptateur ni modèle. Ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez `engineer`, définissez **Adaptateur** sur `Control Center (built-in)`, choisissez un **Modèle** parmi ceux d’un fournisseur connecté, puis cliquez sur **Enregistrer les modifications**.
+   Ouvrez **Paramètres → Espace de travail → Modèles**. **Modèle par défaut** affiche le premier modèle que l’espace de travail peut exécuter ; choisissez-en un autre, ainsi que son effort de raisonnement, si vous préférez. Les conversations, étapes de pipeline et planifications qui ne nomment aucun modèle s’exécutent avec celui-ci.
 
-   (Connectez un fournisseur dans **Paramètres → Serveur → Fournisseurs de modèles** si la liste des modèles est vide.)
+   (Si elle affiche **Non défini**, connectez un fournisseur dans **Paramètres → Serveur → Fournisseurs de modèles**, puis choisissez un modèle.)
 
 4. **Vérifier l’isolation de l’espace de travail**
 
-   Créez un second espace de travail depuis la pastille de la barre de titre, comme à l’étape 1. Remarquez que **Dépôts**, **Espaces**, les tickets et la mémoire sont vides, et que `engineer` n’a encore ni adaptateur ni modèle.
+   Créez un second espace de travail depuis la pastille de la barre de titre, comme à l’étape 1. Remarquez que **Dépôts**, **Espaces**, les tickets et la mémoire sont vides, et que le second espace de travail a son propre modèle par défaut.
 
    Chaque espace de travail stocke ses données dans son propre fichier de base de données, afin que rien ne fuite entre les projets. Basculez à nouveau via la pastille de la barre de titre ou **Gérer les espaces de travail**.
 
@@ -41,6 +41,6 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## Récapitulatif
 
-Vous avez créé un espace de travail, enregistré un dépôt, configuré un agent et vérifié qu’un second espace de travail démarre complètement isolé.
+Vous avez créé un espace de travail, enregistré un dépôt, vérifié son modèle par défaut, et constaté qu’un second espace de travail démarre entièrement isolé.
 
 **Ensuite :** [Lancer votre premier agent](/fr-FR/manuel/tutoriels/premier-agent/) pour mettre votre espace de travail au travail.

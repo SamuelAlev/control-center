@@ -24,7 +24,6 @@ class Rig {
     required this.lastActivityAt,
     this.display,
     this.conversationId,
-    this.agentId,
     this.workerId,
     this.controller,
     this.controlHeldSince,
@@ -70,9 +69,6 @@ class Rig {
 
   /// The conversation it belongs to, when opened from one.
   final String? conversationId;
-
-  /// The agent driving it, when an agent opened it.
-  final String? agentId;
 
   /// The fleet worker hosting it, when it is not local.
   final String? workerId;
@@ -188,7 +184,6 @@ class Rig {
     display: clearDisplay ? null : (display ?? this.display),
     createdBy: createdBy,
     conversationId: conversationId,
-    agentId: agentId,
     workerId: clearWorkerId ? null : (workerId ?? this.workerId),
     controller: controller ?? this.controller,
     controlHeldSince: clearControlHeldSince
@@ -212,7 +207,6 @@ class Rig {
     display: display,
     createdBy: createdBy,
     conversationId: conversationId,
-    agentId: agentId,
     workerId: workerId,
     createdAt: createdAt,
     readyAt: readyAt,
@@ -246,7 +240,6 @@ class Rig {
           other.display == display &&
           other.createdBy == createdBy &&
           other.conversationId == conversationId &&
-          other.agentId == agentId &&
           other.workerId == workerId &&
           other.controller == controller &&
           other.controlHeldSince == controlHeldSince &&
@@ -267,7 +260,6 @@ class Rig {
     display,
     createdBy,
     conversationId,
-    agentId,
     workerId,
     controller,
     controlHeldSince,

@@ -2,27 +2,46 @@ import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
-import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/output_contract_prompt.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart'
     show kPipelineSpaceModeStateKey, kPipelineSpaceStateKey;
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
     show kPipelineRequestedByKey;
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_agent.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resume_listener.dart'
     show PipelineStepResumeListener;
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
+import 'package:cc_domain/src/errors/app_exceptions.dart'
+    show ConversationArchivedException;
 
-/// Shared execution primitive for message-step bodies (promptAgent,
-/// teamDispatch, forEach, human.gate). Posts the rendered prompt (+ output-
-/// contract footer) into a conversation, dispatches each agent (stamping the
-/// contract on the run), and suspends until those runs finish.
-/// [PipelineStepResumeListener] advances when every run is terminal; the
-/// engine harvests each run's `outputJson`.
+/// Step [ctx]'s definition from the run's pinned pipeline and the agent it
+/// runs ([resolvePipelineStepAgent]), or null when the step is missing.
+Future<(PipelineStepDefinition, ResolvedStepAgent)?> pipelineStepAgentOf(
+  PipelineContext ctx,
+  PipelineRepository pipelines,
+) async {
+  final definition = await ctx.pinnedDefinition(pipelines);
+  final step = definition?.step(ctx.stepId);
+  if (definition == null || step == null) {
+    return null;
+  }
+  return (step, resolvePipelineStepAgent(step, definition));
+}
+
+/// Shared execution primitive for message-step bodies (promptAgent, forEach,
+/// human.gate). Posts the rendered prompt (+ output-contract footer) into a
+/// conversation opened with [agent]'s settings, instructions and skills,
+/// dispatches the conversation's agent (stamping the contract on the
+/// run), and suspends until that run finishes.
+/// [PipelineStepResumeListener] advances when the run is terminal; the engine
+/// harvests its `outputJson`.
 /// [spaceId] (`extras['spaceId']`, may be `{{key}}`) runs in that existing
 /// room — how plan approval continues the authored conversation. Without it,
 /// ad-hoc nodes spin up a hidden conversation.
@@ -36,10 +55,9 @@ import 'package:cc_domain/features/pipelines/domain/services/template_renderer.d
 Future<StepResult> dispatchConversationStep({
   required PipelineContext ctx,
   required MessagingPort messagingPort,
-  required AgentDispatchPort agentDispatchPort,
   required StepProcessRegistry stepProcessRegistry,
   required PipelineRunRepository runRepository,
-  required List<String> agentIds,
+  required ResolvedStepAgent agent,
   required String prompt,
   String? label,
   Map<String, dynamic>? outputSchema,
@@ -49,10 +67,6 @@ Future<StepResult> dispatchConversationStep({
   String? conversationTitle,
   required String? modeName,
 }) async {
-  if (agentIds.isEmpty) {
-    return StepResult.failed('dispatchConversationStep: no agents to dispatch');
-  }
-
   final workspaceId = ctx.workspaceId;
 
   // Dry run: don't create a conversation; echo what would have happened.
@@ -60,23 +74,27 @@ Future<StepResult> dispatchConversationStep({
     return StepResult.ok(mutatedState: mutatedState);
   }
 
-  // Kill hook first so a stop covers checkout-wait and mid-dispatch.
-  // Stops agents only — the room's provisioning is cancelled by whoever
-  // opened it; ending a step must not interrupt siblings' checkout.
+  // Kill hook first so a stop covers checkout-wait and mid-dispatch. It
+  // stops only the run this step dispatched, never another run of the
+  // conversation (a node room's standing stream is a person's), and never the
+  // room's provisioning, which is cancelled by whoever opened it.
   var stopped = false;
+  String? dispatchedRunId;
+  Future<void> stopDispatched() async {
+    final runId = dispatchedRunId;
+    if (runId == null) {
+      return;
+    }
+    try {
+      await messagingPort.stopRun(workspaceId, runId);
+    } on Object catch (e, st) {
+      CcDomainLog.error('dispatchConversationStep: stopRun failed', e, st);
+    }
+  }
+
   stepProcessRegistry.register(ctx.stepRunId, () async {
     stopped = true;
-    for (final agentId in agentIds) {
-      try {
-        await agentDispatchPort.stopAllForAgent(agentId);
-      } on Object catch (e, st) {
-        CcDomainLog.error(
-          'dispatchConversationStep: stopAllForAgent failed',
-          e,
-          st,
-        );
-      }
-    }
+    await stopDispatched();
   });
 
   // Resolve room (required; never created here), in order: prior step-run
@@ -107,26 +125,6 @@ Future<StepResult> dispatchConversationStep({
   }
   final targetSpaceId = resolved;
 
-  // The dispatched agents must be in the room's roster — they are working in it
-  // and the space sidebar is where the operator looks to see who. Idempotent,
-  // so an agent already present is untouched; `renameForGroup: false` keeps a
-  // worker joining from renaming the operator's conversation after its members.
-  for (final agentId in agentIds) {
-    try {
-      await messagingPort.addAgentToSpace(
-        workspaceId,
-        targetSpaceId,
-        agentId,
-        renameForGroup: false,
-      );
-    } on Object catch (e, st) {
-      CcDomainLog.warning(
-        'dispatchConversationStep: Failed to add agent $agentId to space '
-        '$targetSpaceId: $e\n$st',
-      );
-    }
-  }
-
   if (stopped) {
     return StepResult.failed(
       'dispatchConversationStep: the step was stopped before dispatch',
@@ -136,7 +134,8 @@ Future<StepResult> dispatchConversationStep({
   // Every step opens its OWN named stream inside the shared room, falling back
   // to a name derived from the step when the node declares no title. Steps
   // share one room by design; without separate streams a fan-out interleaves
-  // every agent's turns into one unreadable thread.
+  // every agent's turns into one unreadable thread. The stream is opened as
+  // the step's agent, so a person replying in it later talks to that agent.
   //
   // The node's room is the exception: a step pointed at a conversation someone
   // authored writes into that conversation, which is the whole point of naming
@@ -157,17 +156,17 @@ Future<StepResult> dispatchConversationStep({
           ctx: ctx,
           spaceId: targetSpaceId,
         ),
-        // Whose stream this is. A one-agent step owns its conversation, so a
-        // human replying in it wakes THAT agent instead of whichever one the
-        // space's roster lists first — the roster is space-wide, and a review
-        // space holds every reviewer.
-        createdByPrincipalId: agentIds.length == 1 ? agentIds.single : null,
+        runSettings: agent.settings,
+        instructions: agent.instructions,
+        skills: agent.skills,
         // A step's named stream is identified by its title inside the room: a
         // rerun continues the thread the last attempt wrote in instead of
         // leaving the room holding two "QA review" conversations with no way
         // to tell which one the live agent is in.
         reuseExisting: true,
       );
+    } on ConversationArchivedException {
+      return _archived(targetSpaceId);
     } on Object catch (e, st) {
       CcDomainLog.warning(
         'dispatchConversationStep: Failed to open conversation "$title" in '
@@ -190,74 +189,74 @@ Future<StepResult> dispatchConversationStep({
   }
 
   // 2. Post the rendered prompt + the output-contract footer as the seed
-  //    message the agents read.
+  //    message the agent reads.
   final footer = outputSchema != null
       ? renderOutputContract(outputSchema, mode: outputContractMode)
       : '';
   final seed = footer.isEmpty ? prompt : '$prompt\n$footer';
-  await messagingPort.sendUserMessage(
-    workspaceId,
-    targetSpaceId,
-    seed,
-    conversationId: targetConversationId,
-  );
-
-  // 3. Dispatch each agent into the conversation, stamping the contract onto
-  //    its run. Collect the run ids — they are the new "tasks" the step waits on.
-  final runIds = <String>[];
-  for (final agentId in agentIds) {
-    // Re-checked per agent: dispatch waits for the space's workspace to be
-    // ready, so a stop can land between two agents of the same step.
-    if (stopped) {
-      break;
-    }
-    final runId = await messagingPort.dispatchAgent(
-      spaceId: targetSpaceId,
-      agentId: agentId,
-      prompt: seed,
-      workspaceId: workspaceId,
-      pipelineRunId: ctx.pipelineRunId,
-      pipelineStepId: ctx.stepId,
-      wakeContext: WakeContext(
-        wakeReason: WakeReason.pipelineStep,
-        // A step's run is the pipeline's, never an agent's direct dispatch.
-        startedByRunId: null,
-        pipelineRunId: ctx.pipelineRunId,
-      ),
-      // The member the run acts for, from the engine-written trigger payload
-      // only (never step state, which an agent's output can write).
-      requestedByUserId: switch (ctx.triggerPayload?[kPipelineRequestedByKey]) {
-        final String id when id.isNotEmpty => id,
-        _ => null,
-      },
+  try {
+    await messagingPort.sendUserMessage(
+      workspaceId,
+      targetSpaceId,
+      seed,
       conversationId: targetConversationId,
-      expectedOutputSchema: outputSchema,
-      outputContractMode: outputContractMode,
     );
-    if (runId != null) {
-      runIds.add(runId);
-    }
+  } on ConversationArchivedException {
+    return _archived(targetSpaceId);
   }
 
+  // 3. Dispatch the conversation's agent, stamping the contract onto
+  //    its run. Its run id is the "task" the step waits on.
+  final runId = await messagingPort.dispatchAgent(
+    spaceId: targetSpaceId,
+    prompt: seed,
+    workspaceId: workspaceId,
+    pipelineRunId: ctx.pipelineRunId,
+    pipelineStepId: ctx.stepId,
+    wakeContext: WakeContext(
+      wakeReason: WakeReason.pipelineStep,
+      // A step's run is the pipeline's, never an agent's direct dispatch.
+      startedByRunId: null,
+      pipelineRunId: ctx.pipelineRunId,
+    ),
+    // The member the run acts for, from the engine-written trigger payload
+    // only (never step state, which an agent's output can write).
+    requestedByUserId: switch (ctx.triggerPayload?[kPipelineRequestedByKey]) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    },
+    conversationId: targetConversationId,
+    // The run is the step's agent whatever stream it lands in: a reused
+    // stream an earlier attempt opened, or the standing conversation of a
+    // room someone authored, whose own settings stay as they are.
+    runSettings: agent.settings,
+    instructions: agent.instructions,
+    skills: agent.skills,
+    expectedOutputSchema: outputSchema,
+    outputContractMode: outputContractMode,
+  );
+  dispatchedRunId = runId;
+
   if (stopped) {
-    // Anything that did start before the stop was already killed by the hook;
-    // suspending on those runs would wait for turns that will never arrive.
+    // The stop landed while the dispatch was in flight, before the hook knew
+    // the run: stop it here rather than leave it working for a step that has
+    // already ended.
+    await stopDispatched();
     return StepResult.failed(
       'dispatchConversationStep: the step was stopped during dispatch',
     );
   }
 
-  if (runIds.isEmpty) {
+  if (runId == null) {
     return StepResult.failed(
-      'dispatchConversationStep: no agent runs were dispatched',
+      'dispatchConversationStep: no agent run was dispatched',
     );
   }
 
-  // 4. Suspend until every dispatched run finishes.
-  return StepResult.suspendUntilTasksComplete(
-    runIds,
-    mutatedState: mutatedState,
-  );
+  // 4. Suspend until the dispatched run finishes.
+  return StepResult.suspendUntilTasksComplete([
+    runId,
+  ], mutatedState: mutatedState);
 }
 
 /// The mode of the stream a step opens in [spaceId].
@@ -295,6 +294,13 @@ Mode? pipelineModeNamed(String? name) => switch (name) {
   _ => null,
 };
 
+/// The step's end when its room (or the stream it would write in) is
+/// archived: nothing is seeded or started there.
+StepResult _archived(String spaceId) => StepResult.failed(
+  'dispatchConversationStep: space $spaceId is archived; restore it to run '
+  'this step there',
+);
+
 /// The room this RUN is working in, or empty when none is open yet.
 ///
 /// Written by a `messaging.createSpace` entry node, and — for the ad-hoc
@@ -314,7 +320,7 @@ String _runRoomOf(PipelineContext ctx) {
 /// re-attaching an interrupted step, or a retry re-opening a failed one — and
 /// records the room on that row (see the `updateStepRun(spaceId:)` below). Not
 /// reading it back is what made a rerun clone a whole second worktree and
-/// dispatch its agents into a room the operator was not watching.
+/// dispatch its agent into a room the operator was not watching.
 ///
 /// A failure to read is a fallback to the normal resolution, never a failure
 /// of the step: the worst case is the behaviour that shipped before this.

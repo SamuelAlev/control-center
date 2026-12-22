@@ -1,5 +1,4 @@
 import 'package:cc_persistence/database/tables/agent_goal_runs_table.dart';
-import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
@@ -10,8 +9,7 @@ import 'package:drift/drift.dart';
 /// Changes the learning review proposes after a goal passed verification
 /// (`ImprovementProposal`). Nothing changes until a person accepts one.
 ///
-/// A proposal goes with its agent (`CASCADE`): it would change that agent's
-/// knowledge. It outlives the conversation, the space, the campaign and the
+/// A proposal outlives the conversation, the space, the campaign and the
 /// goal it came from (`SET NULL`): a pending decision is still the person's
 /// to make, and an accepted one is the record of what was written.
 @TableIndex(
@@ -24,24 +22,13 @@ import 'package:drift/drift.dart';
   name: 'idx_improvement_proposals_conversation',
   columns: {#conversationId},
 )
-@TableIndex(
-  name: 'idx_improvement_proposals_campaign',
-  columns: {#campaignId},
-)
-@TableIndex(
-  name: 'idx_improvement_proposals_agent_status',
-  columns: {#agentId, #status},
-)
+@TableIndex(name: 'idx_improvement_proposals_campaign', columns: {#campaignId})
 class ImprovementProposalsTable extends Table {
   /// Unique proposal id.
   TextColumn get id => text()();
 
   /// Owning workspace (this file's workspace).
   TextColumn get workspaceId => text()();
-
-  /// The agent whose work was reviewed. `CASCADE`.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
 
   /// The space the work happened in. `SET NULL`.
   TextColumn get spaceId => text().nullable().references(

@@ -1,14 +1,15 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
 import 'package:cc_domain/core/domain/ports/pr_worktree_port.dart';
 import 'package:cc_domain/core/domain/ports/repo_workspace_provisioner_port.dart';
-import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
+import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/sub_agent_state.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 
 /// Garbage-collects isolated repo worktrees when a unit ends.
@@ -18,12 +19,14 @@ import 'package:cc_infra/src/log/cc_infra_log.dart';
 ///   → tear down the ticket's worktrees + branches;
 /// - a conversation is deleted ([SpaceDeleted]) → tear down its
 ///   worktrees;
-/// - a PR is merged ([PrMerged]) → resolve the review space(s) for the PR,
-///   tear down their worktrees and auto-archive their conversations (the PR
-///   workbench closes; history is kept and reopenable);
+/// - a child conversation closed for good → its overlays, once no run of
+///   it is live;
 /// - a PR is merged, closed or approved by the local user
 ///   ([PullRequestStatusChanged]) → tear down the ephemeral "open in editor"
 ///   worktree materialized for that PR.
+///
+/// A merged PR's own space is not closed here (nothing on the server
+/// publishes `PrMerged`); a person archives it.
 ///
 /// Follows the long-lived listener shape of `TicketDispatcher`.
 class WorktreeGcListener {
@@ -31,20 +34,20 @@ class WorktreeGcListener {
   WorktreeGcListener({
     required this._eventBus,
     required this._provisioner,
-    required this._reviewSpaces,
     required this._prWorktrees,
     this._conversations,
+    this._runLogs,
   });
 
   final DomainEventBus _eventBus;
   final RepoWorkspaceProvisionerPort _provisioner;
-  final ReviewSpaceRepository _reviewSpaces;
   final PrWorktreePort _prWorktrees;
 
-  /// Optional: when wired, a merged PR's space conversations are archived
-  /// (the workbench closes automatically). Null → worktrees are still GC'd but
-  /// the conversations stay active.
+  /// Optional: a closed child's overlays go once no run of it is live.
   final ConversationRepository? _conversations;
+
+  /// Optional, with [_conversations]: whether a closed child still runs.
+  final AgentRunLogRepository? _runLogs;
 
   final List<StreamSubscription<dynamic>> _subs = [];
 
@@ -85,7 +88,21 @@ class WorktreeGcListener {
       }),
     );
     _subs.add(
-      _eventBus.on<PrMerged>().listen((e) => _guard(() => _onPrMerged(e))),
+      _eventBus.on<AgentRunSettled>().listen((e) {
+        final conversationId = e.conversationId;
+        if (conversationId != null) {
+          _guard(() => _dropClosedOverlays(e.workspaceId, conversationId));
+        }
+      }),
+    );
+    // A child closed for good leaves its overlays behind; they go once no
+    // run of it is live (its last run's settle, or the close itself).
+    _subs.add(
+      _eventBus.on<ChildConversationStateChanged>().listen((e) {
+        if (e.state == SubAgentState.stopped) {
+          _guard(() => _dropClosedOverlays(e.workspaceId, e.conversationId));
+        }
+      }),
     );
     // Ephemeral "open in editor" PR worktrees: drop them when the PR reaches a
     // terminal state or the local user approves it (the review is done). This
@@ -120,40 +137,29 @@ class WorktreeGcListener {
     _subs.clear();
   }
 
-  Future<void> _onPrMerged(PrMerged event) async {
-    final assocs = await _reviewSpaces
-        .watchByWorkspace(event.workspaceId)
-        .first;
-    final matches = assocs.where((a) => a.prExternalId == event.prId);
-    for (final assoc in matches) {
-      await _provisioner.releaseSpace(
-        workspaceId: event.workspaceId,
-        spaceId: assoc.spaceId,
-      );
-      // Auto-archive the PR workbench's conversations (kept + reopenable).
-      await _archiveConversations(event.workspaceId, assoc.spaceId);
-    }
-  }
-
-  Future<void> _archiveConversations(String workspaceId, String spaceId) async {
-    final repo = _conversations;
-    if (repo == null) {
+  /// Removes [conversationId]'s overlays when it is a child closed for good
+  /// with no run live. Needs [_conversations] and [_runLogs].
+  Future<void> _dropClosedOverlays(String ws, String conversationId) async {
+    final conversations = _conversations;
+    final runLogs = _runLogs;
+    if (conversations == null || runLogs == null) {
       return;
     }
-    final convs = await repo.listForSpace(
-      workspaceId: workspaceId,
-      spaceId: spaceId,
+    final child = await conversations.getById(
+      workspaceId: ws,
+      conversationId: conversationId,
     );
-    for (final c in convs) {
-      if (c.status == ConversationStatus.archived) {
-        continue;
-      }
-      await repo.setStatus(
-        workspaceId: workspaceId,
-        conversationId: c.id,
-        status: ConversationStatus.archived,
-      );
+    if (child == null ||
+        !child.isChild ||
+        child.subAgentState != SubAgentState.stopped ||
+        (await runLogs.activeByConversation(ws, conversationId)).isNotEmpty) {
+      return;
     }
+    await _provisioner.removeConversationOverlays(
+      workspaceId: ws,
+      spaceId: child.spaceId,
+      conversationId: conversationId,
+    );
   }
 
   void _guard(Future<void> Function() action) {

@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/retry_meta.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:test/test.dart';
 
 /// Covers the RunErrorFamily / RunLiveness tryParse fallbacks and the
@@ -58,7 +59,7 @@ void main() {
   group('AgentRunLog value equality', () {
     AgentRunLog full() => AgentRunLog(
       id: 'r1',
-      agentId: 'a1',
+      runRole: RunRole.checker,
       workspaceId: 'ws',
       conversationId: 'c',
       ticketId: 't',

@@ -2,22 +2,22 @@
 title: Konteks alat dan mod kod
 description: Sebab ejen melihat set alat langsung yang kecil di hadapan, cara cache prompt kekal panas, dan cara skrip mod kod memanggil alat dengan selamat dalam proses yang dikunci.
 slug: ms-MY/manual-pengguna/konsep/mod-kod
-sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
+sourceHash: 8594c8919e7dce3a37ac57de6afd20197189b287
 ---
 
 Menghantar semua ~200 alat Control Center pada setiap giliran membazirkan token dan menjejaskan ketepatan model (ketepatan pemilihan menurun melebihi ~30–50 alat disebabkan penerangan yang bertindih). Control Center menyelesaikan kedua-duanya dengan **set alat langsung yang kecil**, **pemuatan mesra cache prompt**, dan **mod kod (`repl`)**.
 
 ## Alat langsung, alat skrip sahaja, dan alat tertangguh
 
-1. **Set langsung (~15 alat):** alat fail/shell teras (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, dan kata kerja hasil mod — sentiasa dihantar sepenuhnya.
+1. **Set langsung (~15 alat):** alat fail/shell teras (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `spawn_agent`, `todo_write`, `search_memory`, `send_message`, dan kata kerja hasil mod — sentiasa dihantar sepenuhnya.
 2. **Alat skrip sahaja (apabila `repl` tersedia):** dicapai di dalam skrip JavaScript melalui `tools.<name>(args)`. Skema mereka tidak sekali-kali sampai ke prompt model, menjimatkan token dan memastikan hasil perantaraan tidak masuk ke dalam konteks.
-3. **Alat tertangguh (dimuatkan pada penggunaan pertama):** alat yang skrip tidak boleh panggil (kelulusan, delegasi, kemahiran, dasar, `eval`, `compact`) hanya muncul mengikut nama dan dimuatkan atas permintaan melalui `search_tools` (harness terbina) atau panggilan langsung pertama. Dengan `--tool-deferral=off`, penangguhan dimatikan manakala skrip sahaja kekal skrip sahaja.
+3. **Alat tertangguh (dimuatkan pada penggunaan pertama):** alat yang skrip tidak boleh panggil (kelulusan, permulaan larian, kemahiran, dasar, `eval`, `compact`) hanya muncul mengikut nama dan dimuatkan atas permintaan melalui `search_tools` (harness terbina) atau panggilan langsung pertama. Dengan `--tool-deferral=off`, penangguhan dimatikan manakala alat skrip sahaja kekal skrip sahaja.
 
 Klien MCP luaran sentiasa melihat `tools/list` penuh (hanya larian ejen yang dimulakan oleh Control Center menerima permukaan `repl` yang dipangkas).
 
 ## Caching prompt
 
-Cache prompt pembekal sepadan dengan awalan bait yang tepat (bacaan kos ~10% daripada token segar dan menjimatkan had kadar pada Anthropic). Untuk mengekalkan kadar capaian yang tinggi, harness **hanya menambah**: mesej baharu di hujung dan skema alat yang baru dimuatkan *selepas* blok alat yang dicache. Alat dan prompt sistem dicache selama sejam; subejen berbentuk sama memperlahankan permulaan supaya adik-beradik membaca entri cache anak pertama dan bukannya membina semula.
+Cache prompt pembekal sepadan dengan awalan bait yang tepat (bacaan kos kira-kira 10% daripada token segar dan menjimatkan had kadar pada Anthropic). Untuk mengekalkan kadar capaian yang tinggi, harness **hanya menambah**: mesej baharu di hujung dan skema alat yang baru dimuatkan *selepas* blok alat yang dicache. Alat dan prompt sistem dicache selama sejam; perbualan anak yang berbentuk sama memperlahankan permulaan supaya adik-beradik membaca entri cache anak pertama dan bukannya membina semula.
 
 ## Mod kod (`repl`)
 

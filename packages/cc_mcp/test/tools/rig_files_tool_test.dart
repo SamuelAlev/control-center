@@ -43,9 +43,9 @@ void main() {
       workdirOf:
           ({
             required workspaceId,
-            required agentId,
             required spaceId,
             required conversationId,
+            required runRole,
           }) => workdirAnswer,
     );
   });

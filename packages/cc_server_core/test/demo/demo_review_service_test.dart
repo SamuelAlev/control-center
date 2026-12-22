@@ -26,24 +26,9 @@ void main() {
     global = createTestGlobalDatabase();
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, workspaceId);
-    // The reviewer the scripted review files its report as; the demo seed
-    // creates it in a real demo workspace.
-    await dbs.of(workspaceId).customStatement(
-      'INSERT INTO agents '
-      '(id, name, title, agent_md_path, workspace_id, skills) '
-      "VALUES ('demo-agent-reviewer', 'Ravi', 'Reviewer', '', ?, '')",
-      [workspaceId],
-    );
     final pipelines = PipelineRepositoryImpl(dbs);
     final review = builtInPipelineSeeds(
       workspaceId: workspaceId,
-      agentIds: const BuiltInAgentIds(
-        qa: 'qa',
-        architect: 'architect',
-        engineer: 'engineer',
-        librarian: 'librarian',
-        ceo: 'ceo',
-      ),
     ).firstWhere((definition) => definition.pipelineId == 'pr_review');
     await pipelines.upsert(review);
     await _cachePr(

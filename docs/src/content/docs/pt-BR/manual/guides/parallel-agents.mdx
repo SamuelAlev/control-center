@@ -1,71 +1,94 @@
 ---
-title: Execute agentes em paralelo e em conjunto
-description: Evite colisões de arquivos com espaços separados, deixe agentes perguntarem e delegarem uns aos outros, ou direcione workers em segundo plano com /vibe.
+title: Trabalhe com conversas filhas e espaços paralelos
+description: Divida o trabalho entre espaços, deixe o agente de uma conversa iniciar conversas filhas, acompanhe as suas mensagens e relatórios, escreva nelas, e pare-as ou feche-as.
 slug: pt-BR/manual/guias/agentes-em-paralelo
-sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
+sourceHash: 1252928ebece5604681850a770afe942d30fa68c
 ---
 
-Como cada espaço recebe sua própria cópia isolada e branch dos seus repositórios, **o espaço é a unidade de isolamento**, não o agente.
-
-- **Espaços diferentes** = checkouts e branches separados (seguro para edições paralelas).
-- **Mesmo espaço** = checkout e branch compartilhados (bom para colaborar, por exemplo, uma pessoa edita enquanto outra revisa; gravações simultâneas no mesmo arquivo se sobrescrevem).
+Cada espaço recebe a própria cópia e branch dos seus repositórios, então **o espaço é a unidade de isolamento**. Dentro de um espaço, o agente de uma conversa pode repassar partes de uma tarefa para **conversas filhas** que rodam ao lado dela, no mesmo checkout. Uma conversa filha é uma conversa comum, com o próprio agente, tarefa, modelo e histórico; ela aparece aninhada sob a conversa que a iniciou.
 
 ## Escolher o padrão certo
 
 | Objetivo | Use |
 | --- | --- |
 | Tarefas de programação independentes ao mesmo tempo | **Espaços separados**, um por tarefa |
-| Dois agentes discutindo ou editando, e revisando uma mudança | **Um espaço**, mencionando os dois com `@` |
-| Um agente dirigindo várias subtarefas paralelas | **Modo vibe** (`/vibe`) |
-| Fluxo fixo de fan-out (por exemplo, revisão de PR) | Um [pipeline](/pt-BR/manual/guias/criar-pipeline/) ou uma [orquestração](/pt-BR/manual/guias/plan-studio/) |
+| Uma tarefa com partes que podem rodar lado a lado (pesquisa, edições por pacote, uma segunda opinião) | **Conversas filhas**, iniciadas pelo agente de uma conversa |
+| Dois assuntos no mesmo checkout | **Duas conversas** em um espaço (gravações simultâneas no mesmo arquivo se sobrescrevem) |
+| Um agente que só divide o trabalho e o acompanha | Uma conversa no modo **Orquestração** |
+| Um fan-out fixo que você executa repetidamente | Um [pipeline](/pt-BR/manual/guias/criar-pipeline/) |
 
-Acompanhe tudo o que está em execução no espaço de trabalho em **Observabilidade → Ao vivo**, onde você pode inspecionar transcrições e parar execuções individuais.
+Colisões entre espaços aparecem como conflitos comuns de merge do Git quando o segundo PR é integrado. Antes de dividir uma mudança, verifique o que ela toca com o [grafo de código](/pt-BR/manual/guias/adicionar-repos/#pesquisar-código-com-o-grafo-de-código).
 
-### Evitar conflitos de merge
+## Pedir conversas filhas
 
-Dê a cada agente um módulo ou escopo de arquivos distinto e verifique as dependências no [grafo de código](/pt-BR/manual/guias/adicionar-repos/#pesquisar-código-com-o-grafo-de-código) antes. Colisões entre espaços aparecem como conflitos normais de merge do Git ao fazer o merge do segundo PR.
+Diga como dividir o trabalho, e o agente chama `spawn_agent` uma vez por parte:
 
-## Agentes perguntando e delegando uns aos outros
+```text
+Split this migration: one child conversation per package under packages/,
+each on the cheapest model, and a read-only scout that lists every caller first.
+```
 
-Agentes não precisam ficar consultando nem ociosos esperando colegas. Quando um agente precisa de ajuda, ele chama:
+Cada conversa filha recebe:
 
-- **`ask_agent`:** aguarda uma resposta (padrão de 600 s, máximo de 1.800 s) ou roda **em segundo plano**. Quando terminar (ou falhar ou expirar após 24 h), quem perguntou é despertado uma vez com o resultado.
-- **`consult_agent`:** adiciona ao espaço o especialista mais compatível pelas skills e despacha um briefing.
-- **`request_peer_review`:** solicita uma segunda opinião sobre uma constatação de revisão.
-- **`send_to_agent`:** envia uma mensagem unidirecional.
-- **`delegate_task`:** cria um ticket filho rastreado, atribuído a outro agente, e desperta o delegador quando ele é concluído.
-- **`agent_activity`:** inspeciona o que outro agente está fazendo, sem despertá-lo.
+- um **título** (`Scout the callers`, `Migrate billing`), único entre as filhas da mesma conversa;
+- a sua **tarefa**, escrita pelo agente que a iniciou, para que a filha não precise de mais nada para começar;
+- um **modelo** e um **esforço**, os do pai, a menos que o agente indique outro (`list_models` mostra o que o espaço de trabalho pode executar);
+- as skills que o agente seleciona e, opcionalmente, ferramentas **somente leitura**.
 
-Veja e cancele as perguntas pendentes na seção **Geral → Perguntas** da conversa (**Cancelar pergunta** impede que quem perguntou seja despertado; não interrompe a execução de quem respondeu).
+Uma conversa filha trabalha no mesmo checkout e branch que o pai, age em nome da mesma pessoa e nunca tem mais ferramentas que o pai. Dê a cada uma os seus próprios arquivos, ou torne-a somente leitura, para que não se sobrescrevam.
 
-**Limites impostos pelo servidor:**
+No modo **Orquestração**, o agente não edita nada por conta própria: ele divide o trabalho em conversas filhas, acompanha-as e reporta de volta a você. As filhas editam normalmente.
+
+## Acompanhar o trabalho
+
+- **Na barra lateral:** conversas filhas ficam sob a conversa pai, com recuo, cada uma com um indicador giratório enquanto roda e a sua própria contagem de não lidas. Uma filha parada fica esmaecida. Recolha uma conversa para ocultar as filhas; uma conversa recolhida mostra quantas delas estão em execução.
+- **No feed do pai:** as mensagens entre as duas aparecem como linhas compactas (de, para e um tipo: **Pergunta**, **Resposta**, **Progresso** ou **Relatório**), identificadas pelo título da conversa. Clique no título da outra ponta para abri-la.
+- **Na seção Agentes** do painel **Geral** de uma conversa: o agente da própria conversa, depois as filhas diretas com estado (em execução, na fila, aguardando, pausada, ociosa ou parada), modelo, esforço e tarefa. O cabeçalho da aba de uma filha mostra o mesmo estado e o motivo da espera. No celular, a visão de progresso da conversa lista-as da mesma forma. Clique em uma filha para abri-la na sua própria aba.
+- **Na [página de Execuções](/pt-BR/manual/guias/gerenciar-custos/#encontrar-uma-execução):** cada execução é identificada pelo caminho da sua conversa, como `Release prep › Scout the callers`. Filtre pelas filhas de uma conversa.
+
+Quando o agente de uma conversa filha termina o trabalho que o pai lhe deu, a resposta final chega ao pai como um **Relatório** e acorda o agente do pai. Uma filha envia as suas perguntas ao pai.
+
+Uma mensagem a uma filha só conta como entregue quando uma das suas execuções a recebe. Até lá, a filha mostra o motivo:
+
+- **Na fila:** a conversa pai já executa quatro filhas; a filha começa quando uma delas terminar.
+- **Aguardando:** a execução espera algo que se libera sozinho ou expira, como o orçamento do espaço de trabalho, a tomada do worktree por uma pessoa ou um limite de taxa. O motivo aparece sob o estado.
+- **Pausada:** uma pessoa a parou, e nada roda até que alguém escreva nela ou retome o trabalho pausado.
+
+Se a primeira execução de uma filha, ou uma mensagem para ela, acaba sem uma execução (expirou ou foi recusada), a filha fica ociosa e a conversa pai recebe um relatório informando que ela não começou ou não leu a mensagem.
+
+## Escrever em uma conversa filha
+
+Uma conversa filha abre como uma aba de chat comum. O cabeçalho mostra o título do pai (clique nele para abrir o pai), a tarefa da filha fixada no topo e **Fechar**. Você pode escrever nela, tentar de novo um turno que falhou, trocar o modelo dela e renomeá-la. Ela está sempre no modo Agente. Uma execução que você inicia em uma filha não envia relatório ao pai: você está conversando com a filha.
+
+## Parar ou fechar uma conversa filha
+
+- **Parar a execução dela:** clique em **Parar** na linha dela na seção **Agentes**, ou no botão de parar na aba dela. A execução termina e a filha continua aberta; ela aguarda até que alguém escreva nela.
+- **Fechá-la:** clique em **Fechar** no cabeçalho da aba dela. A execução dela para, os despertares pendentes são cancelados e o pai não pode mais escrever nela. Escrever nela depois a reabre, enquanto a raiz tiver espaço para outra filha.
+- **Tudo abaixo de uma conversa:** pare a execução do pai. As execuções de todas as filhas em andamento ou na fila sob ele também param; as filhas continuam, ociosas, com o que sabem. Nada as acorda de novo até que você escreva nelas.
+
+Uma conversa filha é arquivada junto com a conversa no topo da sua árvore, nunca sozinha. Arquivar a árvore, ou o seu espaço, para cada execução nela (a execução mostra **Parada: a conversa foi arquivada** na página de Execuções, e não como falha).
+
+## Limites
+
+O servidor impõe estes limites:
 
 | Limite | Valor |
 | --- | --- |
-| Profundidade máxima de cadeia para perguntas e delegações | 3 |
-| Perguntas pendentes por agente que pergunta / por agente alvo | 10 / 20 |
-| Mensagens entre qualquer par de agentes | 10 por minuto |
-
-A delegação também bloqueia ciclos e nunca concede mais autonomia ou orçamento do que o agente delegador possui.
-
-## Dirigir workers em segundo plano (`/vibe`)
-
-No **modo vibe** (somente o adaptador integrado), o agente da conversa vira um **diretor**, com ferramentas somente leitura e cinco verbos de worker. Ele escreve os briefings e verifica os arquivos alterados enquanto até **8 workers em segundo plano** fazem a edição.
-
-```text
-/vibe migrate the auth module to the new session API
-```
-
-Workers começam sem histórico da conversa, então bons briefings nomeiam arquivos exatos, comandos e o que significa “concluído”. Workers terminam quando a execução termina e seguem os mesmos guardrails e pedidos de aprovação. Para etapas sequenciais que dependem umas das outras, use um [pipeline](/pt-BR/manual/guias/criar-pipeline/) ou o [Plan Studio](/pt-BR/manual/guias/plan-studio/).
+| Aninhamento | Uma conversa inicia filhas; uma filha pode iniciar filhas mais uma vez, mas não mais fundo |
+| Conversas filhas abertas | 8 por árvore que não estejam fechadas |
+| Em execução ao mesmo tempo | 4 por pai; as demais ficam na fila |
+| Tamanho da mensagem | 16.384 caracteres |
+| Mensagens entre duas conversas | 10 por minuto |
+| Mensagens em uma árvore | 100 entre uma mensagem de uma pessoa, em qualquer das suas conversas, e a seguinte |
 
 ## Guias relacionados
 
+- [Escolher um modelo e esforço](/pt-BR/manual/guias/escolher-modelo-e-esforco/)
 - [Espaços e conversas](/pt-BR/manual/guias/espacos/)
-- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
 - [Programações e despertares por eventos](/pt-BR/manual/guias/programacoes-e-despertares/)
 - [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
 
 ## Conceitos relacionados
 
 - [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/)
-- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)
+- [Tickets, pipelines e conversas filhas](/pt-BR/manual/conceitos/tickets/)

@@ -2,7 +2,7 @@
 title: Fazer backup e restaurar
 description: Tire instantâneos da instalação em tempo real, agende backups de espaços de trabalho, mova espaços de trabalho entre servidores e sincronize cópias fora do host.
 slug: pt-BR/manual/guias/backup-e-restauracao
-sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
+sourceHash: 68e71bd8b32ccdbaa475c00e05fd6b24e6a9ed88
 ---
 
 Gerencie instantâneos e transferências em **Configurações → Servidor → Manutenção → Backup e restauração** (app desktop ou web; não disponível em celulares). O layout dos instantâneos, os limites e as regras de validação estão em [referência do CLI e de backups do cc_server](/pt-BR/manual/referencia/cc-server-cli/#backup-exportação-e-importação).
@@ -12,7 +12,7 @@ Gerencie instantâneos e transferências em **Configurações → Servidor → M
 - **Restauração de espaço de trabalho (de qualquer origem):** proprietário do servidor que também é proprietário desse espaço de trabalho.
 
 :::caution[Apenas bancos de dados, sem criptografia]
-Os backups contêm apenas bancos SQLite — **não** `secrets.json` (chaves de pareamento, logins de provedores, SSO, webhooks), imagens coladas (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ou `meetings/`. Guarde as cópias de forma privada e copie essas pastas separadamente se for reconstruir um host.
+Os backups contêm apenas bancos SQLite — **não** `secrets.json` (chaves de pareamento, logins de provedores, SSO, webhooks), imagens coladas (`blobs/`), `chat_credentials/`, `skills/` ou `meetings/`. Guarde as cópias de forma privada e copie essas pastas separadamente se for reconstruir um host.
 :::
 
 ## Criar instantâneos e agendar backups

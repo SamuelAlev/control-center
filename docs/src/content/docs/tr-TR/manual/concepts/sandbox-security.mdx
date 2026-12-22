@@ -2,7 +2,7 @@
 title: Sandbox'lar ve koruma önlemleri
 description: Bağımsız kapsama katmanlarının bir ajanın etki alanını nasıl sınırladığı, birleşik izin ver/sor/reddet politika motorunun nasıl çalıştığı ve push işlemlerinin Control Center üzerinden nasıl geçtiği.
 slug: tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 AI ajanları için güvenlik sorusu *«ajan güvenilir mi?»* değil, *«bir hata yaptığında etki alanı ne kadar?»* sorusudur. Control Center bu soruyu **bağımsız katmanlarla** yanıtlar; böylece biri kullanılamaz olsa bile diğerleri yine de geçerli kalır.
@@ -15,7 +15,7 @@ Başlangıçta `cc_server` tüm sunucu için tek bir mod seçer:
 - **Kapalı (`--sandbox off`):** sunucu sahibi, her üyenin ajanlarını açıkça ana makinede sandbox'sız çalıştırır.
 - **Kullanılamaz (`sandbox=unavailable`):** ana makinede sandbox arka ucu yok (Windows veya `bwrap`/`socat` eksik Linux). Yalnızca **sunucu sahibine** karşı sorumlu olunan çalıştırmalar başlar; diğer herkesin çalıştırmaları, kimlik bilgisi üretilmeden önce reddedilir.
 
-Hedef kontrolleri tek seferlik bir sandbox içinde çalışır (biri yoksa durur); hedef incelemeleri her zaman salt okunur çalışır, `bash`, web veya alt ajan yoktur.
+Hedef denetimleri tek seferlik bir sandbox içinde çalışır (biri yoksa durur); hedef incelemeleri her zaman salt okunur çalışır ve `bash`, web ya da alt sohbet içermez.
 
 ## Her zaman açık savunma katmanları
 
@@ -23,7 +23,7 @@ Hedef kontrolleri tek seferlik bir sandbox içinde çalışır (biri yoksa durur
 
 1. **Yalıtılmış depo kopyaları:** her alan kendi kopyala-yaz worktree'sinde (veya Windows'ta `git worktree`) çalışır; asla kayıtlı kontrol çıkışınızda çalışmaz.
 2. **Dosya aracı yol sınırlaması:** yerleşik dosya araçları yolları (symlink'ler dahil) worktree ve eklere göre çözer ve bunların dışındaki yazmaları engeller.
-3. **Mod araç yüzeyi:** salt okunur modlar (`plan`, `review`, `orchestrate`) değiştirici araçları çıkarır ve değiştirici kabuk komutlarını doğrudan reddeder.
+3. **Mod araç yüzeyi:** salt okunur modlar (`plan`, `review`, `orchestrate`) değiştirici araçları çıkarır ve değiştirici kabuk komutlarını doğrudan reddeder. Bir Orkestrasyon konuşması kendisi hiçbir şeyi düzenlemez; başlattığı alt sohbetler aynı koruma önlemleri altındaki sıradan Ajan konuşmalarıdır.
 4. **Birleşik koruma önlemleri:** her değiştirici araç çağrısı ve betik çağrısı tek bir politika motorundan geçer (izin ver / önce sor / reddet). Yanıtlanmayan istemler otomatik olarak reddedilir.
 5. **Aracılı kimlik bilgileri ve temizlenmiş ortam:** çalıştırma başına, çalışma bitince iptal edilen salt okunur GitHub belirteçleri, ayrıca `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` kaldırılır.
 
@@ -33,7 +33,7 @@ Bir ajanın `git`'i sıfır kimlik bilgisi taşır ve `gh` belirteci salt okunur
 
 ## Koruma önlemleri: tek politika motoru, 18 eylem sınıfı
 
-Her değiştirici araç, 18 kapalı eylem sınıfından bir veya daha fazlasına eşlenir (**Alan > Ajan > Çalışma alanı > Mod ön ayarı > Yerleşik varsayılan** sırasıyla değerlendirilir; önce özgüllük kazanır, eşitlikte en kısıtlayıcı olan kazanır):
+Her değiştirici araç, 18 kapalı eylem sınıfından bir ya da daha fazlasına eşlenir (**Alan > Çalışma alanı > Mod ön ayarı > Yerleşik varsayılan** sırasıyla değerlendirilir; önce özgüllük kazanır, eşitlikte en kısıtlayıcı olan kazanır):
 
 | Varsayılan | Eylem sınıfları |
 | --- | --- |

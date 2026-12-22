@@ -16,7 +16,6 @@ void main() {
       final event = PrMerged(
         prId: 'pr-123',
         workspaceId: workspaceId,
-        agentId: 'agent-abc',
         occurredAt: DateTime.now(),
       );
       final payload = EventPayloadMapper.toPayload(event);
@@ -104,48 +103,18 @@ void main() {
 
   group('builtInPipelineSeeds', () {
     test('returns 13 seeds', () {
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       expect(seeds.length, 12);
     });
 
     test('all seeds have unique pipelineIds', () {
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       final ids = seeds.map((s) => s.pipelineId).toSet();
       expect(ids.length, seeds.length);
     });
 
     test('all seeds have at least one step and one terminal step', () {
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       for (final seed in seeds) {
         expect(
           seed.steps.isNotEmpty,
@@ -164,17 +133,7 @@ void main() {
     });
 
     test('all seeds start with a start step', () {
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       for (final seed in seeds) {
         // Every pipeline must begin with exactly one trigger entry node.
         final triggers = seed.steps
@@ -189,17 +148,7 @@ void main() {
     });
 
     test('built-in pipeline enabled defaults', () {
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       final seedMap = {for (final s in seeds) s.pipelineId: s};
       // Existing built-ins remain enabled.
       expect(seedMap['pr_review']!.isEnabled, isTrue);
@@ -224,7 +173,7 @@ void main() {
         BuiltInBodyKeys.messagingPostSpace,
         BuiltInBodyKeys.notify,
         BuiltInBodyKeys.condition,
-        BuiltInBodyKeys.teamDispatch,
+        BuiltInBodyKeys.agentDefine,
         BuiltInBodyKeys.humanGate,
         BuiltInBodyKeys.cleanupRepos,
         BuiltInBodyKeys.indexCode,
@@ -237,17 +186,7 @@ void main() {
         BuiltInBodyKeys.meetingAddActionItems,
         BuiltInBodyKeys.meetingAddDecisions,
       };
-      const agentIds = BuiltInAgentIds(
-        qa: 'qa-id',
-        architect: 'arch-id',
-        engineer: 'eng-id',
-        librarian: 'lib-id',
-        ceo: 'ceo-id',
-      );
-      final seeds = builtInPipelineSeeds(
-        workspaceId: workspaceId,
-        agentIds: agentIds,
-      );
+      final seeds = builtInPipelineSeeds(workspaceId: workspaceId);
       for (final seed in seeds) {
         for (final step in seed.steps) {
           if (step.kind == StepKind.terminal) {

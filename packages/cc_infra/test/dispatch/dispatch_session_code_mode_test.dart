@@ -6,7 +6,6 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/confirmation_port.dart';
 import 'package:cc_domain/core/domain/ports/credential_broker_port.dart';
 import 'package:cc_domain/core/domain/ports/sandbox_port.dart';
-import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/sandbox_backend.dart';
@@ -42,6 +41,7 @@ import 'package:cc_infra/src/harness/repl_tool.dart' show ReplTool;
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/test_run_actor.dart';
 import '../helpers/windows_safe_delete.dart';
 
 const _replCallId = 'call_repl';
@@ -54,11 +54,6 @@ class _NoopSandbox implements SandboxPort {
   Stream<SandboxEvent> events(SandboxHandle handle) =>
       const Stream<SandboxEvent>.empty();
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _UnusedAgentRepo implements AgentRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -263,16 +258,15 @@ typedef _Started = ({
 });
 
 /// Records what every loop was started with. The first (the session's own
-/// run) either runs the real loop with [script] as its `repl`, or calls
-/// `task` when [spawnChild]; any later run is a subagent and ends at once.
+/// run) runs the real loop with [script] as its `repl`; any later run ends
+/// at once.
 class _CodeModeLoop implements AgentLoop {
-  _CodeModeLoop({this.script, this.spawnChild = false, this.whileRunning});
+  _CodeModeLoop({this.script, this.whileRunning});
 
   final Future<String> Function(ToolReentry reentry)? script;
 
   /// Runs once, when the session's own run starts (its lease open).
   final void Function()? whileRunning;
-  final bool spawnChild;
   final started = <_Started>[];
   final events = <AgentLoopEvent>[];
   String? replOutput;
@@ -300,17 +294,6 @@ class _CodeModeLoop implements AgentLoop {
       return Stream.value(const LoopDone(LoopDoneReason.completed));
     }
     whileRunning?.call();
-    if (spawnChild) {
-      return () async* {
-        final task = tools.firstWhere((t) => t.name == 'task');
-        await task.execute(
-          const {'description': 'look around', 'label': 'scout'},
-          (context ?? const HarnessToolContext(workingDirectory: '.'))
-              .withToolCallId('call-task'),
-        );
-        yield const LoopDone(LoopDoneReason.completed);
-      }();
-    }
     final body = script;
     if (body == null) {
       return Stream.value(const LoopDone(LoopDoneReason.completed));
@@ -363,7 +346,6 @@ _Session _build({
       posture: HostExecutionPosture.offByOwner,
     ),
     sandbox: _NoopSandbox(),
-    agentRepo: _UnusedAgentRepo(),
     runLogRepo: runLogs,
     eventBus: null,
     resolveCommitIdentity: (_, {workspaceId, runLogId, forge}) async =>
@@ -382,8 +364,12 @@ _Session _build({
     agentRunGateway: gateway,
   );
   final session = DispatchSession(
+    actor: testRunActor(
+      workspaceId: 'ws-1',
+      conversationId: 'conv-1',
+      modelId: 'openai/test-model',
+    ),
     freshHistory: false,
-    readOnly: false,
     deps: deps,
     onResolveHandle:
         ({
@@ -400,11 +386,7 @@ _Session _build({
     cliName: 'cc-harness',
     prompt: 'go',
     agentDirHostPath: dir.path,
-    modelId: 'openai/test-model',
     callerEnv: const {},
-    agentId: 'agent-1',
-    workspaceId: 'ws-1',
-    conversationId: 'conv-1',
     spaceId: 'space-1',
     runLogId: runLogId,
     mode: Mode.chat,
@@ -727,33 +709,6 @@ void main() {
     // The harness calls its tools in-process: its secret opens no MCP call.
     expect(grant?.mcpEndpoint, isFalse);
     expect(h.loop.started.single.tools.first.name, 'repl');
-  });
-
-  test('a subagent gets repl as its parent does', () async {
-    final h = _build(loop: _CodeModeLoop(spawnChild: true));
-
-    await _drain(h.session);
-
-    expect(h.loop.started, hasLength(2));
-    final child = h.loop.started.last;
-    expect(child.tools.first.name, 'repl');
-    expect(_names(child.scriptTools), contains('lookup_thing'));
-    expect(child.deferredTools.where((t) => t.scriptCallable), isEmpty);
-  });
-
-  test('a subagent keeps a tool a script may not call deferred, as its '
-      'parent does', () async {
-    final h = _build(
-      loop: _CodeModeLoop(spawnChild: true),
-      extraMcpTools: [_McpTool('hand_off', scriptCallable: false)],
-    );
-
-    await _drain(h.session);
-
-    final child = h.loop.started.last;
-    expect(_names(child.tools).take(2), ['repl', 'search_tools']);
-    expect(_names(child.deferredTools), contains('hand_off'));
-    expect(_names(child.scriptTools), isNot(contains('hand_off')));
   });
 
   group('a script\'s card', () {

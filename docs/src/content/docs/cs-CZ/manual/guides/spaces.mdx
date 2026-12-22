@@ -1,8 +1,8 @@
 ---
 title: Prostory a konverzace
-description: Vytvářej místnosti pro lidi a agenty, chatuj, usměrňuj běžící agenty, označuj členy týmu přes @zmínku a větvi konverzace.
+description: Vytvářej místnosti pro lidi a agenty, chatuj, usměrňuj běžící agenty, spravuj paměť prostoru, označuj členy týmu a větvi konverzace.
 slug: cs-CZ/prirucka/navody/prostory
-sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
+sourceHash: 424e8658147260ce73214d840a29cee4790c0d74
 ---
 
 **Prostor** je místnost, ve které ty, tvoji kolegové a agenti AI pracujete společně na jednom tématu. Pokud připojíš repozitáře, prostor dostane vlastní izolovanou kopii každého repozitáře (zkopírovanou do `repos/<name>/`), takže agenti nikdy nesahají na tvé lokální soubory. U úkolů mimo kód, jako jsou specifikace, výzkum nebo plánování, repozitáře nezaškrtávej.
@@ -10,7 +10,7 @@ sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ## Založ prostor
 
 1. Klikni na **+** vedle **Prostory** v postranním panelu.
-2. Pojmenuj prostor, volitelně přidej agenty a vyber **Složku**.
+2. Pojmenujte prostor a volitelně nastavte pole **Složka**.
 3. V části **Repozitáře k zahrnutí** ponech repozitáře, které téma potřebuje (všechny jsou ve výchozím stavu zaškrtnuté; pro obecnou místnost je odškrtni všechny).
 4. Klikni na **Vytvořit**.
 
@@ -29,9 +29,9 @@ Piš do editoru a stiskni Enter.
 - **Lomítkové příkazy:** napiš `/` pro `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` a další. Viz [Lomítkové příkazy, zkratky a trasy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/).
 - **Úprava odeslané zprávy:** najeď na zprávu a uprav ji. Vyber **Vrátit se tam**, aby se vrátily zprávy a změny souborů (lze vrátit zpět), nebo **Odeslat jako novou zprávu**.
 
-Když už agent běží, prostý text se změní na frontovanou **kartu usměrnění**, která se vloží na další hranici tahu. Klikni na **Usměrnit**, aby se odeslala před ostatními kartami, nebo na **Zastavit a odeslat** (když žádný agent nemůže přijmout usměrnění), aby se zastavil a hned odeslal. Zprávy obsahující `@mention` nebo začínající `/` se nikdy neusměrňují; vždy se odešlou normálně.
+Každá zpráva, kterou odešlete, míří k agentovi konverzace, do které píšete, na modelu konverzace (viz [Výběr modelu a úsilí](/cs-CZ/prirucka/navody/vyber-modelu-a-usili/)). Zatímco už agent běží, prostý text se změní na frontovanou **kartu usměrnění**, která se vloží na další hranici tahu. Kliknutím na **Usměrnit** ji pošlete před ostatními kartami, nebo kliknutím na **Zastavit a odeslat** (když běh usměrnění nepřijme) ji pošlete okamžitě a běh zastavíte. Zprávy začínající `/` se nikdy neusměrňují.
 
-Chceš-li zastavit všechny agenty v konverzaci, vymaž editor a klikni na tlačítko **zastavit**. Chceš-li zastavit jen jednoho, použij jeho záložku aktivity nebo **Observabilita → Živé**. Zastavení podrží čekající karty usměrnění (**Odeslat podržené zprávy**) a probuzení (klikni na čip probuzení v záhlaví nebo na **Pokračovat ve všech** v **Obecné → Probuzení**).
+Chcete-li zastavit agenta konverzace, vyprázdněte editor a klikněte na tlačítko **stop**: jeho běh se zastaví, stejně tak běhy všech běžících nebo čekajících [podřízených konverzací](/cs-CZ/prirucka/navody/paralelni-agenti/) pod ním; každá zůstane nečinná se svými znalostmi. Chcete-li zastavit jednu podřízenou konverzaci, použijte **Zastavit** na jejím řádku v sekci **Agenti** panelu **Obecné**, nebo tlačítko zastavení na její vlastní kartě (viz [Zastavení nebo zavření podřízené konverzace](/cs-CZ/prirucka/navody/paralelni-agenti/#zastavení-nebo-zavření-podřízené-konverzace)). Zastavení podrží čekající karty usměrnění (**Odeslat podržené zprávy**) a probuzení (klikněte na čip probuzení v záhlaví nebo na **Pokračovat ve všech** v **Obecné → Probuzení**). Probuzení, která přijdou po zastavení, se také podrží. Vaše další zpráva v konverzaci převezme do svého běhu vše, co zastavení podrželo, včetně hlášení podřízených konverzací; můžete je také obnovit.
 
 ### Schválení a dotazy
 
@@ -43,48 +43,74 @@ Chceš-li zastavit všechny agenty v konverzaci, vymaž editor a klikni na tlač
 
 V běhu, který jsi spustil, můžeš prostě napsat: *„vytvoř soukromý prostor pro refaktor fakturace s api-server“*, nebo požádat o přejmenování či archivaci prostorů, zastavení nebo obnovení běhů, případně správu pipeline a plánů. Agent jedná s tvými oprávněními a žádá o schválení (mazání nebo změna automatizací běžících bez dozoru se vždy ptá znovu, bez možnosti 8 hodin).
 
-## Zmiňování agentů a členů týmu
+## Uchovávání paměti prostoru
 
-Napiš `@` pro automatické doplnění agentů nebo členů týmu, nebo napiš jméno přímo:
+Prostor má jednu **paměť**: krátký Markdown text a k němu připojené tickety a dokumenty. Každý běh v prostoru ji před startem přečte, v každé konverzaci, takže to, co se dozví jedna konverzace, dojde k další.
 
-```text
-@alice fix the login bug
-@alice refactor auth. @bob write tests for it.
-```
+1. Otevřete záložku **Paměť** prostoru (vedle **Poznámky** a **Artefakty**) a klikněte na **Napsat paměť**, nebo na **Upravit**, jakmile má text.
+2. Zapište rozhodnutí, konvence, kde co je, a otevřené otázky do stejného Markdown editoru jako dokumenty (panel formátování, bloky `/` a zobrazení upravit, rozdělit a náhled), pak klikněte na **Uložit**; dřív se nic neuloží. Až 65 536 znaků, počítáno v editoru; běh přečte prvních 12 000.
+3. Klikněte na **Připojit** a vyberte až 20 ticketů nebo dokumentů pracovního prostoru. Běh vidí název, stav a krátký výňatek každého z nich. Kliknutím na přílohu ji otevřete; lidé, kteří mohou paměť upravovat, ji mohou také odebrat.
 
-- **Agenti:** zmínění agenti se automaticky připojí k prostoru a běží paralelně. Bez `@mention` vybere Control Center posledního odpovídajícího, vlastníka konverzace, nebo prvního agenta nejvyšší úrovně.
-- **Shoda jmen:** přesná shoda nebo shoda podle začátku bez ohledu na velikost písmen (`@arch` odpovídá `architect`). Zmínky v editoru končí u pomlček, teček nebo mezer, proto pojmenuj agenty jedním slovem nebo s podtržítky. Samotné `@alice` bez úkolu nic nespustí.
-- **Členové týmu:** každý `@token`, který neodpovídá agentovi, upozorní daného člena pracovního prostoru, aniž by spustil běh agenta.
-- **Zmínky mezi agenty:** když agentův tah skončí čistě, až tři přesné `@mentions` (včetně pomlček) probudí tyto agenty s hloubkou 3 a bez cyklů (`A → B → A`). Pro spolehlivé předávání mimo prostor agenti používají `send_to_agent`, `ask_agent` nebo `delegate_task`.
+- **Kdo ji může měnit:** kdokoli, kdo může do prostoru zapisovat. Ostatní ji čtou s poznámkou *Tuto paměť můžete číst, ale neměnit.* Agenti ji udržují aktuální pomocí `update_space_memory`, `attach_to_space_memory` a `detach_from_space_memory` v rámci ochranných pravidel prostoru. Běh, který nejedná za žádnou osobu, například ten, který spustil plán nebo webhook, může paměť číst, ale ne měnit.
+- **Přílohy:** vy i běh vidíte přílohu jen tehdy, když ji (vy nebo osoba, za kterou běh jedná) můžete číst; jinak se lidem, kteří mohou paměť upravovat, zobrazí jako **Pro vás nečitelné**, aby ji mohli odebrat, a ostatním se nezobrazí vůbec. Smazaná se zobrazí jako **Smazáno nebo v koši**.
+- **Konflikty:** pokud někdo paměť uložil, zatímco jste ji upravovali, vaše uložení se odmítne a v záložce se vedle **Váš koncept** zobrazí **Uložená verze**. Kliknutím na **Načíst uloženou verzi** zahodíte svůj koncept, nebo na **Přepsat ji mým konceptem**.
+
+Smazáním prostoru se smaže i jeho paměť. Znalosti pro celý pracovní prostor patří do [paměti pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/#kontrola-a-oprava-paměti-pracovního-prostoru).
+
+## Zmiňování členů týmu
+
+Napište `@` a zmíníte člena pracovního prostoru. Dostane upozornění; zmínka žádný běh nespustí. Agent konverzace odpovídá na každou zprávu a práci předává [podřízeným konverzacím](/cs-CZ/prirucka/navody/paralelni-agenti/) sám.
 
 ## Konverzace, vlákna a režimy
 
-Jeden prostor obsahuje více **konverzací**, které sdílejí stejné kopie repozitářů. Pro paralelní témata použij v nabídce `+` editoru → **Nová konverzace**. Zavření karty ji archivuje (`Cmd/Ctrl+Shift+T` nebo **Archivované konverzace** ji obnoví).
+Jeden prostor obsahuje více **konverzací**, které sdílejí stejné kopie repozitářů. Pro paralelní témata použij v nabídce `+` editoru → **Nová konverzace**. Zavření karty ji archivuje (`Cmd/Ctrl+Shift+T` nebo **Archivované konverzace** ji obnoví). Archivace konverzace archivuje i její podřízené konverzace a zastaví jejich běhy; odeslání zprávy nebo opakování v archivované konverzaci je odmítnuto s hláškou *Tato konverzace je archivována. Zruš archivaci, aby se její agent znovu spustil.*, a váš koncept zůstane. Archivace prostoru archivuje stejným způsobem každou konverzaci v něm a nic v něm se nespustí, dokud nebude obnoven: nová konverzace, vlákno nebo zpráva tam je odmítnuta s hláškou *Tento prostor je archivován. Obnov jej, aby se jeho agenti znovu spustili.* Obnovení prostoru znovu otevře konverzace, které jeho archivace zavřela. Otevření archivovaného prostoru ukáže jeho nejnovější konverzaci; prostor, který žádnou konverzaci nikdy neměl, oznámí, že je archivován, a nabídne **Obnovit** (na telefonu **Znovu otevřít prostor**).
 
 Najeď na libovolnou zprávu a zvol **Začít vlákno**. Vytvoří se nevnořená konverzace ukotvená k té zprávě, bez kopírování historie nadřazené konverzace.
 
-Nastav **režim** konverzace na levé straně panelu nástrojů nad editorem (`Shift+Tab` přepíná mezi Agent/Plán). Odznak upozorní, pokud adaptér agenta nedokáže vybraný režim vynutit.
+Nastavte **režim** konverzace z levé strany panelu nástrojů nad editorem (`Shift+Tab` přepíná mezi Agent a Plán). Odznak upozorní, pokud adaptér agenta nedokáže zvolený režim vynutit. [Podřízená konverzace](/cs-CZ/prirucka/navody/paralelni-agenti/) je vždy v režimu Agent: nezobrazuje ovladač režimu a nenabízí `/plan`.
+
+| Režim | Co agent dělá |
+| --- | --- |
+| **Agent** | Píše kód, ladí a odpovídá na otázky |
+| **Plán** | Zkoumá jen pro čtení a předá plán ke schválení |
+| **Orchestrace** | Rozdělí práci na podřízené konverzace, sleduje je a hlásí výsledek; sama nic neupravuje |
+
+## Plánování před stavbou
+
+Když je úkol příliš velký nebo riskantní na to, aby se do něj rovnou pustilo s úpravami, požádejte nejdřív o plán. Přepněte konverzaci do režimu **Plán**, stiskněte `Shift+Tab`, nebo napište `/plan <request>` (v podřízené konverzaci ne, ta zůstává v režimu Agent).
+
+1. Agent čte soubory a klade upřesňující otázky, aniž by cokoli upravoval.
+2. Plán doručí jako kartu v konverzaci: cíl, kroky a upřesnění, na která se spoléhal. Běh, který skončí bez plánu, zveřejní viditelné varování; přečtěte si je, ne jen odznak *dokončeno*.
+3. Klikni na **Otevřít plán** a přečti si plán v jeho vlastní záložce.
+4. Rozhodni na kartě, nebo v záložce:
+   - **Schválit a spustit:** konverzace se vrátí do režimu **Agent** a její agent se hned pustí do plánu jako ty.
+   - **Upřesnit plán:** napiš, co změnit; agent plán přepracuje a dodá nový. Odpověď v konverzaci, zatímco plán čeká na rozhodnutí, dělá totéž.
+   - **Zamítnout:** volitelně napiš, proč. Nic se nespustí.
+
+Plán se rozhoduje jednou. Schválení jednoho plánu označí každý starší plán konverzace, který ještě čeká, jako nahrazený. V telefonu otevři plán z výstupů **Průběh** konverzace a schval ho, nebo zamítni.
 
 ## Větvení, forkování nebo export konverzace
 
 Spusť `/tree` pro zobrazení stromu zpráv (aktivní větev je označena **Na této větvi**):
 
 - **Pokračovat odsud:** přesune ukazatel, takže tvoje další zpráva zkusí nový směr bez ztráty starých zpráv. Soubory repozitáře zůstanou nedotčeny.
-- **Forknout do nové konverzace:** zkopíruje historii až do tohoto bodu do nové konverzace ve stejném prostoru.
+- **Forknout do nové konverzace:** zkopíruje historii až do tohoto bodu do nové konverzace ve stejném prostoru. Podřízená konverzace se neforkuje, takže její strom tuto možnost nenabízí.
 - **Vrátit sem:** skryje pozdější zprávy a vrátí soubory repozitáře do stavu z tohoto tahu (lze vrátit přes **Vrátit zpět vrácení**).
 
 Jakýkoli přepis exportuj příkazem `/export` (samostatné HTML se sbalitelnými kartami nástrojů) nebo `/dump` (zkopíruje Markdown do schránky).
 
 ## Správa účastníků a složek v postranním panelu
 
-Klikni na ikonu lidí v záhlaví prostoru (**Spravovat účastníky**) a přidej nebo odeber agenty, nebo nastav jejich **Autonomii** v tomto prostoru: **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
+Klikni na ikonu lidí v záhlaví prostoru (**Spravovat účastníky**), abys viděl, kdo je v prostoru, a nastavil dvě věci pro jeho agenty:
+
+- **Kontrolor:** model, který kontroluje dokončené běhy a tvrzení cílů v tomto prostoru, nebo **Žádný**.
+- **Autonomie:** jak samostatně mohou agenti v tomto prostoru jednat: **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
 
 Prostory seskupíš do **Složky** pravým kliknutím na seznam v postranním panelu (**Nová složka**) nebo přetažením jednoho prostoru na jiný. Pravým kliknutím na složku ji můžeš připnout, přejmenovat, přizpůsobit (ikona, emoji, monogram a barva), přeřadit, smazat nebo **Sdílet…** (Divák, Editor nebo Vlastník; role složky se přenášejí na prostory v ní, přístup k repozitářům se ale stále uplatňuje). Prostory seřadíš podle **Poslední zpráva uživatele**, **Vytvořeno** nebo **Ručně**.
 
 ## Související návody
 
-- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
-- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
+- [Práce s podřízenými konverzacemi a paralelními prostory](/cs-CZ/prirucka/navody/paralelni-agenti/)
 - [Dokumenty a plátna](/cs-CZ/prirucka/navody/dokumenty/)
 - [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
 

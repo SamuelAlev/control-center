@@ -131,7 +131,8 @@ void main() {
         expect(lib.byId('condition.fileExists'), isNotNull);
         expect(lib.byId('condition.anyOf'), isNotNull);
         expect(lib.byId('condition.allOf'), isNotNull);
-        expect(lib.byId('team.dispatch'), isNotNull);
+        expect(lib.byId('team.dispatch'), isNull);
+        expect(lib.byId(kAgentNodeTypeId)!.defaultKind, StepKind.resource);
         expect(lib.byId('human.gate'), isNotNull);
         expect(lib.byId('flow.forEach'), isNotNull);
         expect(lib.byId('flow.callPipeline'), isNotNull);
@@ -277,15 +278,6 @@ void main() {
       expect(allOf.defaultConfig.extras['predicate'], isNotNull);
       final predicate = allOf.defaultConfig.extras['predicate'] as Map;
       expect(predicate['type'], 'and');
-    });
-
-    test('team.dispatch has dispatchMode and reducer', () {
-      final lib = defaultNodeTypeLibrary();
-      final team = lib.byId('team.dispatch')!;
-      expect(team.defaultKind, StepKind.listen);
-      expect(team.defaultConfig.dispatchMode, 'allParallel');
-      expect(team.defaultConfig.reducer, 'append');
-      expect(team.defaultConfig.outputKey, 'team_findings');
     });
 
     test('human.gate has listen kind', () {

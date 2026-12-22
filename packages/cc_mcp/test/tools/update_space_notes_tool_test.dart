@@ -44,10 +44,7 @@ void main() {
   });
 
   test('missing workspace_id is refused', () async {
-    final result = await tool.run({
-      'space_id': 'space-1',
-      'content': 'hello',
-    });
+    final result = await tool.run({'space_id': 'space-1', 'content': 'hello'});
     expect(result.isError, isTrue);
     expect(result.content.first.text, contains('workspace_id'));
   });
@@ -57,6 +54,7 @@ void main() {
       'workspace_id': 'ws-1',
       'space_id': 'space-other',
       'content': 'hello',
+      'caller_conversation_id': 'conv-1',
     });
     expect(result.isError, isTrue);
     expect(result.content.first.text, contains('different workspace'));
@@ -67,11 +65,11 @@ void main() {
       'workspace_id': 'ws-1',
       'space_id': 'space-1',
       'content': 'handoff notes',
-      'agent_id': 'agent-1',
+      'caller_conversation_id': 'conv-1',
     });
     expect(result.isError, isFalse);
     expect(notes.lastContent, 'handoff notes');
-    expect(notes.lastUpdatedBy, 'agent:agent-1');
+    expect(notes.lastUpdatedBy, 'agent:conv-1');
     final body = jsonDecode(result.content.first.text) as Map<String, dynamic>;
     expect(body['content'], 'handoff notes');
   });

@@ -93,6 +93,7 @@ class McpServerFormErrors {
     this.url = false,
     this.envName,
     this.headerName,
+    this.oauthClient = false,
   });
 
   /// The name is not a valid server name.
@@ -110,9 +111,17 @@ class McpServerFormErrors {
   /// The first new header name that is not valid or is reserved.
   final String? headerName;
 
+  /// The OAuth client id is not one, or a secret was typed without it.
+  final bool oauthClient;
+
   /// Whether nothing is wrong.
   bool get isEmpty =>
-      !name && !command && !url && envName == null && headerName == null;
+      !name &&
+      !command &&
+      !url &&
+      !oauthClient &&
+      envName == null &&
+      headerName == null;
 }
 
 /// The editor's fields as typed.
@@ -128,6 +137,8 @@ class McpServerFormInput {
     required this.enabled,
     required this.env,
     required this.headers,
+    required this.oauthClientId,
+    required this.oauthClientSecret,
   });
 
   /// The server name.
@@ -153,6 +164,12 @@ class McpServerFormInput {
 
   /// Header edits (http, sse).
   final McpSecretEdits headers;
+
+  /// The pre-registered OAuth client's id, empty for none (http, sse).
+  final String oauthClientId;
+
+  /// A new secret for that client, empty to keep what is stored (http, sse).
+  final String oauthClientSecret;
 }
 
 /// Splits the arguments field: one argument per line, blank lines skipped,
@@ -187,6 +204,13 @@ McpServerFormErrors validateMcpServerForm(McpServerFormInput input) {
     headerName: stdio
         ? null
         : firstBad(input.headers.addedNames, McpServerNames.isAllowedHeader),
+    oauthClient:
+        !stdio &&
+        (input.oauthClientId.trim().isEmpty
+            ? input.oauthClientSecret.isNotEmpty
+            : !McpServerNames.oauthClientId.hasMatch(
+                input.oauthClientId.trim(),
+              )),
   );
 }
 
@@ -213,6 +237,12 @@ McpServerDraft buildMcpServerDraft(
     headerRemove: stdio
         ? const {}
         : input.headers.toRemove(keepStored: keepStored),
+    oauthClientId: stdio || input.oauthClientId.trim().isEmpty
+        ? null
+        : input.oauthClientId.trim(),
+    oauthClientSecret: stdio || input.oauthClientSecret.isEmpty
+        ? null
+        : input.oauthClientSecret,
   );
 }
 
@@ -229,4 +259,5 @@ McpServerDraft mcpServerEnabledDraft(
   args: definition.args,
   url: definition.url,
   enabled: enabled,
+  oauthClientId: definition.oauthClientId,
 );

@@ -2,7 +2,7 @@
 title: Lịch và lượt đánh thức theo sự kiện
 description: Đánh thức agent sau theo khoảng thời gian, cron, hoặc sự kiện kho mã thay vì thăm dò, và quản lý các lượt đánh thức đang chờ cùng giới hạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc
-sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
+sourceHash: d3bc8581eace837f69e2f423100bbf2cd0569439
 ---
 
 Agent không bao giờ ngủ hay thăm dò khi chờ. Thay vào đó, bạn hoặc agent lên lịch một **lượt đánh thức** — một mục cơ sở dữ liệu bền vững bắt đầu hoặc tiếp tục một lần chạy vào thời điểm đã đặt hoặc khi có sự kiện, và vẫn tồn tại qua các lần khởi động lại máy chủ.
@@ -37,7 +37,7 @@ Agent dùng `wake_me` cho lịch (tối đa 30 ngày, mặc định 7) và **the
 | `on:ticket:<id>` | Phiếu kết thúc |
 | `on:pipeline_run:<id>` | Lần chạy pipeline kết thúc |
 
-Hành động của chính agent không bao giờ kích hoạt các theo dõi của nó. Trên harness tích hợp sẵn, các lệnh `bash` chạy nền cũng đánh thức agent khi chúng kết thúc.
+Lịch, theo dõi và `wake_me` thuộc về một hội thoại cấp cao nhất: một [hội thoại con](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/) không thể có chúng (bị từ chối với `conversation_child_target`), và hộp thoại lịch không đưa nó ra làm mục tiêu. Hành động của chính agent không bao giờ kích hoạt các theo dõi của nó. Trên harness tích hợp sẵn, các lệnh `bash` chạy nền cũng đánh thức agent khi chúng kết thúc.
 
 ## Xem và điều khiển lượt đánh thức
 
@@ -64,7 +64,7 @@ Quản trị viên cấu hình mặc định trong **Cài đặt → Không gian
 ## Hướng dẫn liên quan
 
 - [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
-- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Làm việc với hội thoại con và các Space song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
 - [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
 
 ## Khái niệm liên quan

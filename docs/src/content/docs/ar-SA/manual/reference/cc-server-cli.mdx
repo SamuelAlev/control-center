@@ -2,7 +2,7 @@
 title: واجهة سطر أوامر cc_server والنسخ الاحتياطية
 description: خيارات سطر الأوامر، ومتغيرات البيئة، والأوامر الفرعية، ورموز الخروج، وتخطيط دليل البيانات، وصيغة لقطة النسخ الاحتياطي، والتحقق، ومسارات النقل.
 slug: ar-SA/دليل-المستخدم/مرجع/سطر-أوامر-cc-server
-sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
+sourceHash: 91c5e89e8fd5200a494f49870da4430c8a5edf24
 ---
 
 تتقدم خيارات سطر الأوامر على متغيرات البيئة، وهذه تتقدم على `.env`، وهو يتقدم على القيم الافتراضية. **تُتجاهل الخيارات غير المعروفة بصمت** (باستثناء القيم غير الصالحة لـ `--code-mode-*` فتخرج بالرمز `78`).
@@ -54,11 +54,11 @@ sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 الافتراضيات: `~/Library/Application Support/control-center` (macOS)، و`%APPDATA%\control-center` (Windows)، و`$XDG_DATA_HOME/control-center` (Linux). يُحفظ بالصلاحيات `0700`.
 
 - **الأساسي:** `global.db`، و`server_identity.json`، و`secrets.json` (`0600`)، و`pre_upgrade/`، و`logs/`، و`models/`، و`models_dev/`، و`claude-accounts/`، و`code-server/`، و`_agent_hooks/`، و`wip_rescues/`، و`media_cache/`، و`font_cache/`، و`filter_lists/`، و`codemode/`، و`meetings/<id>/`، و`rigs/{images,smolvm,smolvm-packs,tls,run}/`.
-- **لكل مساحة عمل (`<workspaceId>/`):** `workspace.db`، و`code_index.db` *(يُعاد بناؤه)*، و`cache.db` *(يُعاد بناؤه)*، و`blobs/`، و`skills/`، و`agents/`، و`chat_credentials/`، و`pre_upgrade/`، و`spaces/`، و`pr_clones/`.
+- **لكل مساحة عمل (`<workspaceId>/`):** `workspace.db`، و`code_index.db` *(يُعاد بناؤه)*، و`cache.db` *(يُعاد بناؤه)*، و`blobs/`، و`skills/`، و`chat_credentials/`، و`pre_upgrade/`، و`spaces/`، و`pr_clones/`.
 
 ## النسخ الاحتياطي والتصدير والاستيراد
 
-تستخدم كل النسخ الاحتياطية `VACUUM INTO` على SQLite الحية، وتحتوي على **قواعد البيانات فقط، غير مشفّرة** (لا تتضمن أبدًا `secrets.json` أو `blobs/` أو `skills/` أو `agents/` أو `chat_credentials/` أو `meetings/`).
+تستخدم كل النسخ الاحتياطية `VACUUM INTO` على SQLite الحية، وتحتوي على **قواعد البيانات فقط، غير مشفّرة** (لا تتضمن أبدًا `secrets.json` أو `blobs/` أو `skills/` أو `chat_credentials/` أو `meetings/`).
 
 | العنصر | المسار | العمليات (سطح المكتب والويب فقط؛ الهاتف محجوب) |
 | --- | --- | --- |

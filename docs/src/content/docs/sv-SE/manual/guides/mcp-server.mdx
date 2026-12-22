@@ -2,7 +2,7 @@
 title: Anslut MCP-klienter och -servrar
 description: Exponera Control Centers verktyg över MCP för externa editorer och CLI:er, och koppla externa MCP-servrar för arbetsytan eller personliga MCP-servrar till dina agenter.
 slug: sv-SE/handbok/how-to-guider/mcp-server
-sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
+sourceHash: 6bbfcc3d7e6fb8a8c3a7fa897923505004b51b5b
 ---
 
 Control Center fungerar på **båda sidor** av MCP: den exponerar sitt egna verktygsregister för externa klienter (som Claude Code eller editorer) och ansluter till MCP-servrar från tredje part så att dina agenter kan använda deras verktyg.
@@ -48,6 +48,7 @@ Verktyg från anslutna servrar visas för både den inbyggda harnessen och Claud
    - **HTTP / SSE:** URL och hemliga headers (offentliga URL:er fungerar direkt; `localhost` och privata IP-adresser kräver godkännande av **serverägaren**). Personliga medlemsservrar är endast URL-baserade om du inte är serverägaren.
 2. Spara och kontrollera att den visar **Ansluten** med ett antal verktyg. Hemligheter kan bara skrivas in och visas aldrig igen.
 3. **OAuth-inloggning:** om en URL-server visar **Behöver auktorisering** klickar du på **Logga in**, godkänner i webbläsaren och klistrar in den returnerade koden. (Administratörer loggar in på arbetsytans servrar för alla körningar; personliga inloggningar gäller endast dina körningar.)
+4. **OAuth-klient (endast om inloggningen nekas):** vissa servrar loggar bara in klienter som har registrerats hos dem i förväg. Registrera en OAuth-applikation hos leverantören, tillåt **Redirect URI** som redigeraren visar, redigera sedan servern och ange **Klient-ID** (och **Klienthemlighet**, om leverantören har utfärdat en) under **Avancerat**. Hemligheten är skrivskyddad: den kan anges men visas aldrig igen, och ändrar du klienten loggas servern ut.
 
 ## Relaterade guider
 

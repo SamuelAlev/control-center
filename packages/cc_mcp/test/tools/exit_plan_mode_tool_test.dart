@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
 import 'package:cc_domain/features/governance/domain/entities/approval_comment.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
@@ -80,10 +81,11 @@ class _FakeRunLogs implements AgentRunLogRepository {
   final AgentRunLog? _run;
 
   @override
-  Future<AgentRunLog?> activeRunForAgent(
-    String workspaceId,
-    String agentId,
-  ) async => _run;
+  Future<AgentRunLog?> activeRunFor({
+    required String workspaceId,
+    required String conversationId,
+    RunRole role = RunRole.agent,
+  }) async => _run;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -114,7 +116,6 @@ AgentRunLog _run({
   String? conversationId = 'chan-1',
 }) => AgentRunLog(
   id: 'run-1',
-  agentId: 'a1',
   workspaceId: workspaceId,
   spaceId: 'space-1',
   conversationId: conversationId,
@@ -144,7 +145,10 @@ void main() {
     'first call opens a pending plan_exit approval; no mode flip yet',
     () async {
       final tool = build(_run());
-      final result = await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+      final result = await tool.run({
+        'workspace_id': 'ws1',
+        'caller_conversation_id': 'chan-1',
+      });
 
       expect(result.isError, isFalse);
       final json =
@@ -158,7 +162,7 @@ void main() {
       expect(approval.status, ApprovalStatus.pending);
       expect(approval.linkedEntityType, 'conversation');
       expect(approval.linkedEntityId, 'chan-1');
-      expect(approval.requestedById, 'a1');
+      expect(approval.requestedById, 'chan-1');
 
       // The conversation has NOT left plan mode.
       expect(conversations.flips, isEmpty);
@@ -169,8 +173,14 @@ void main() {
     'a second call while pending stays pending and opens no duplicate',
     () async {
       final tool = build(_run());
-      await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
-      final again = await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+      await tool.run({
+        'workspace_id': 'ws1',
+        'caller_conversation_id': 'chan-1',
+      });
+      final again = await tool.run({
+        'workspace_id': 'ws1',
+        'caller_conversation_id': 'chan-1',
+      });
 
       final json = jsonDecode(again.content.first.text) as Map<String, dynamic>;
       expect(json['status'], 'pending');
@@ -183,7 +193,10 @@ void main() {
     'once approved, the next call flips the conversation out of plan mode',
     () async {
       final tool = build(_run());
-      await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+      await tool.run({
+        'workspace_id': 'ws1',
+        'caller_conversation_id': 'chan-1',
+      });
       // Human approves.
       await workflow.decide(
         approvals.rows.single.id,
@@ -191,7 +204,10 @@ void main() {
         decision: ApprovalDecision.approve,
       );
 
-      final result = await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+      final result = await tool.run({
+        'workspace_id': 'ws1',
+        'caller_conversation_id': 'chan-1',
+      });
       final json =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(json['status'], 'approved');
@@ -204,16 +220,29 @@ void main() {
     },
   );
 
+  test('refuses a caller that is not an agent run', () async {
+    final tool = build(_run());
+    final result = await tool.run({'workspace_id': 'ws1'});
+    expect(result.isError, isTrue);
+    expect(approvals.rows, isEmpty);
+  });
+
   test('errors when the agent has no active run', () async {
     final tool = build(null);
-    final result = await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+    final result = await tool.run({
+      'workspace_id': 'ws1',
+      'caller_conversation_id': 'chan-1',
+    });
     expect(result.isError, isTrue);
     expect(approvals.rows, isEmpty);
   });
 
   test('rejects a run that belongs to a different workspace', () async {
     final tool = build(_run(workspaceId: 'other-ws'));
-    final result = await tool.run({'workspace_id': 'ws1', 'agent_id': 'a1'});
+    final result = await tool.run({
+      'workspace_id': 'ws1',
+      'caller_conversation_id': 'chan-1',
+    });
     expect(result.isError, isTrue);
     expect(approvals.rows, isEmpty);
   });

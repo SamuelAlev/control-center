@@ -1,0 +1,76 @@
+---
+title: Wybór modelu i wysiłku
+description: Wybierz model i poziom wysiłku rozumowania, na których działa rozmowa, zmieniaj je w trakcie rozmowy oraz ustaw domyślny model obszaru roboczego i model do krótkich zadań.
+slug: pl-PL/podrecznik/poradniki/wybor-modelu-i-wysilku
+sourceHash: e4d6fcb2b4f5345161eec633fe2b580f789838ce
+---
+
+Każda rozmowa działa na jednym **modelu** i jednym poziomie **wysiłku**. Model pochodzi od podłączonego dostawcy i działa na torze (**Control Center (wbudowany)** lub **Claude Code**); wysiłek to jeden z poziomów, które dany model przyjmuje. Instrukcje pochodzą z Twoich wiadomości, pamięci przestrzeni i umiejętności obszaru roboczego.
+
+## Zanim zaczniesz
+
+- Połącz dostawcę modeli w **Ustawienia → Serwer → Dostawcy modeli** albo zainstaluj CLI Claude Code na maszynie serwera. Zobacz [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/).
+- Lista modeli pokazuje tylko modele dostawców dozwolonych w obszarze roboczym.
+
+## Gdy żaden model nie może jeszcze działać
+
+Możesz otworzyć rozmowę i napisać wiadomość, zanim w obszarze roboczym będzie mógł działać jakikolwiek model, ale żaden agent nie może jeszcze na nią odpowiedzieć. Dopóki serwer nie wyświetla żadnego modelu dla obszaru roboczego (nie jest połączony żaden dostawca, nie jest zainstalowane CLI Claude Code na serwerze albo żaden nie jest dozwolony w obszarze roboczym):
+
+- Nad polem wiadomości widać komunikat o tym, a etykieta modelu brzmi **Zaloguj się do dostawcy**.
+- Przycisk wysyłania jest wyłączony. Twój szkic zostaje.
+- Właściciel serwera może kliknąć etykietę modelu albo **Otwórz dostawców**, aby przejść do **Ustawienia → Serwer → Dostawcy modeli** i zalogować się tam.
+- Pozostali widzą **Brak dostępnego modelu** i są proszeni, by właściciel serwera zalogował się do dostawcy, ponieważ tylko właściciel serwera może łączyć dostawców.
+- Powiadomienie znika samo, bez ponownego uruchamiania, gdy tylko model zostanie wyświetlony: po powrocie z Ustawień, po przełączeniu z powrotem do aplikacji albo po kliknięciu **Sprawdź ponownie**.
+
+Na telefonie ten sam komunikat wskazuje stronę na komputerze lub w przeglądarce, na której trzeba się zalogować, ponieważ telefon nie ma strony dostawców, i oferuje przycisk **Spróbuj ponownie**.
+
+Jeśli serwer nie może teraz odczytać listy modeli dostawcy, komunikat zamiast tego mówi, że listy nie udało się odczytać. Wtedy nic nie jest zablokowane: nadal możesz wysłać wiadomość, a **Sprawdź ponownie** (albo **Spróbuj ponownie** w **Model i wysiłek**) odczytuje listę jeszcze raz.
+
+Claude Code wyświetla modele, o których jego CLI na serwerze informuje. Jeśli serwer nie może odczytać tej listy (CLI na nią nie odpowiada), Claude Code oferuje swoje rodziny modeli (Opus, Sonnet, Haiku i Fable) bez poziomów wysiłku. Model Claude Code już ustawiony w rozmowie albo jako domyślny pozostaje w użyciu, a samo uruchomienie pokazuje, czy Claude Code może go uruchomić. **Model i wysiłek** informuje wtedy pod listą, że nie udało się odczytać modeli Claude Code, z przyciskiem **Ponów**, aby odczytać je ponownie. Lista jest też odczytywana ponownie, gdy otworzysz **Model i wysiłek** albo wrócisz do aplikacji, dzięki czemu pokazuje prawdziwe modele, gdy CLI odpowie (na przykład po zalogowaniu się w nim).
+
+## Wybierz model dla rozmowy
+
+1. Na pasku narzędzi pola wiadomości kliknij etykietę modelu obok wyboru trybu.
+2. W **Model i wysiłek** wyszukaj na liście albo przewiń ją. Modele są pogrupowane według toru.
+3. Przesuń suwak **Wysiłek**. Pokazuje on poziomy wyróżnionego modelu i jest ukryty dla modelu bez poziomów.
+4. Naciśnij `Enter` albo kliknij **Zastosuj**.
+
+Wybierz **Użyj domyślnego dla obszaru roboczego**, aby porzucić własny wybór rozmowy i zamiast tego korzystać z domyślnego ustawienia obszaru roboczego. Nie jest oferowany, gdy serwer nie może uruchomić domyślnego ustawienia.
+
+Nowa rozmowa zaczyna się od ostatnio wybranego modelu w tym obszarze roboczym albo od domyślnego modelu obszaru roboczego, jeśli nic nie wybrano. Jeśli nie ma żadnego z nich, wysłanie najpierw otwiera **Model i wysiłek** i zachowuje Twój szkic; wyślij ponownie po wybraniu modelu. Wcześniej wybrany model, którego obszar roboczy nie może już uruchomić (jego dostawca został odłączony albo dostawca przestał go wyświetlać), zostaje zapomniany zamiast być użyty. Jeśli wiadomość, nowy wątek albo przekazanie **Zapytaj AI** z konfliktu w pull requeście zostaje odrzucone, bo obszar roboczy nie może już uruchomić swojego modelu, Control Center to mówi i otwiera **Model i wysiłek**, abyś mógł wybrać inny i kontynuować. Jeśli rozmowa nie ma własnego modelu, a domyślny model obszaru roboczego to taki, którego ten serwer nie może uruchomić (na przykład jego ścieżka uruchamiania nie jest zainstalowana na serwerze), wiadomość informuje, że domyślnego modelu nie da się uruchomić, a **Model i wysiłek** otwiera się bez **Użyj domyślnego dla obszaru roboczego**. Wysłanie odrzucone ponownie po Twoim wyborze podaje powód. **Ponów** przy nieudanej turze jest odrzucane w ten sam sposób, gdy ten serwer nie może uruchomić modelu rozmowy (ani domyślnego, do którego się cofa), i to zostaje powiedziane; wybierz inny model przy znaczniku modelu, a potem ponów.
+
+## Zmiana modelu w trakcie rozmowy
+
+Otwórz etykietę i w każdej chwili wybierz inny model. Zmiana działa od następnego uruchomienia; uruchomienie, które już się strumieniuje, zachowuje model, na którym się rozpoczęło.
+
+- **Ten sam tor:** następne uruchomienie kontynuuje sesję rozmowy.
+- **Inny tor** (z wbudowanego do Claude Code albo odwrotnie): następne uruchomienie rozpoczyna nową sesję i zamiast tego otrzymuje ostatnią historię rozmowy (do 50 000 znaków).
+
+Każdy, kto może pisać w przestrzeni, może zmienić model rozmowy. Rozmowy podrzędne zaczynają na modelu swojej rozmowy nadrzędnej, chyba że agent wybierze dla nich inny; zobacz [Praca z rozmowami podrzędnymi](/pl-PL/podrecznik/poradniki/agenci-rownolegle/).
+
+:::tip[Utrzymuj ciepłe pamięci podręczne promptów]
+Każda zmiana modelu lub wysiłku uruchamia zimną pamięć podręczną. Przełączaj, gdy zmienia się zadanie, a nie z tury na turę.
+:::
+
+## Ustaw domyślny model obszaru roboczego i model do krótkich zadań
+
+Otwórz **Ustawienia → Obszar roboczy → Modele**. Tylko administratorzy obszaru roboczego mogą zmieniać te ustawienia.
+
+- **Domyślny model:** to, na czym działa rozmowa, węzeł potoku lub harmonogram, który nie wskazuje modelu. Nowy obszar roboczy zaczyna z modelem, który serwer może uruchomić w chwili jego utworzenia (na przykład model Claude Code, jeśli jego CLI jest wtedy zainstalowane). Jeśli nic jeszcze nie może działać, domyślnego modelu nie ma, dopóki ktoś nie wybierze pierwszego modelu dla rozmowy najwyższego poziomu; ten wybór staje się domyślnym, a krótka wiadomość mówi o tym i o tym, gdzie go zmienić. Wybór z ścieżki uruchamiania, której listy nie udało się odczytać (na przykład rodziny modeli Claude Code), działa, ale nigdy nie staje się domyślny. Późniejszy wybór go nie zastępuje, a wybór dla wątku lub rozmowy podrzędnej nigdy go nie ustawia. Dziennik aktywności zapisuje to jako wybór członka, który stał się domyślnym modelem obszaru roboczego. Zmień go tutaj. Bez domyślnego modelu uruchomienie, które nie wskazuje modelu, zostaje odrzucone (pominięte uruchomienie harmonogramu i odrzucone wysłanie mówią o tym), dopóki ktoś nie wybierze jednego.
+- **Model do krótkich zadań:** tytuły rozmów, odpowiedzi na `/btw` i `/handoff` oraz wywiad `/goal`. **Automatyczny** wybiera szybki model od dostawcy domyślnego modelu. Bez domyślnego modelu i bez modelu do krótkich zadań te funkcje są wyłączone.
+- **Miesięczny budżet:** najwięcej, ile uruchomienia obszaru roboczego mogą kosztować w miesiącu; zobacz [Ustaw miesięczny budżet obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#ustaw-miesięczny-budżet-obszaru-roboczego).
+
+## Sprawdź, jaki model użyło uruchomienie
+
+Otwórz **Obserwowalność → Uruchomienia** (albo **Uruchomienia agentów** w palecie poleceń). Każde uruchomienie pokazuje model, na którym działało; filtruj według **Model**, aby porównać. Zobacz [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/#znajdź-uruchomienie).
+
+## Powiązane poradniki
+
+- [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/)
+- [Praca z rozmowami podrzędnymi](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+
+## Powiązane koncepcje
+
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)

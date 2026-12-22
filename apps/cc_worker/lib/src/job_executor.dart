@@ -331,8 +331,8 @@ class JobExecutor {
       final prompt = spec.prompt?.trim();
       _emit(TextEvent(
         content: prompt == null || prompt.isEmpty
-            ? 'agent ${spec.agentId}: no command and no prompt supplied'
-            : 'agent ${spec.agentId} prompt: $prompt',
+            ? 'agent run: no command and no prompt supplied'
+            : 'agent run prompt: $prompt',
       ));
       return (
         success: true,

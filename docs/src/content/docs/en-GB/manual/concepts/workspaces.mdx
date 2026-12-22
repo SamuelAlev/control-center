@@ -2,7 +2,7 @@
 title: Workspaces and multiplayer
 description: Why each project lives in its own isolated database, how humans and agents collaborate as co-equal actors, and how presence differs from saved data.
 slug: en-GB/manual/concepts/workspaces
-sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
+sourceHash: 8c68b4c607f551504c7c2f777a42f984499c66d3
 ---
 
 A **workspace** is the boundary around one project or codebase (for example `api-service` or `frontend-v2`). Everything inside it — agents, repositories, spaces, documents, tickets, memory, pipelines, and members — stays completely separate from every other workspace.
@@ -17,7 +17,7 @@ Because isolation is enforced by separate files rather than a query filter, ever
 
 ## Creating, exporting, and deleting workspaces
 
-Only the **server owner** creates workspaces (a workspace admin cannot). The creator becomes the workspace **owner**. Every new workspace starts seeded with six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), built-in pipelines, and starter eval suites.
+Only the **server owner** creates workspaces (a workspace admin cannot). The creator becomes the workspace **owner**. Every new workspace starts with the built-in pipelines and starter eval suites; its default model is set under **Settings → Workspace → Models**.
 
 Because a workspace is a single database file, exporting and moving it is a file copy (databases only — see [Back up and restore](/en-GB/manual/guides/back-up-and-restore/)). Only the workspace **owner** can delete a workspace.
 

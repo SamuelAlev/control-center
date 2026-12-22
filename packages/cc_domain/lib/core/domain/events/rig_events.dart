@@ -84,7 +84,7 @@ class RigReaped implements DomainEvent {
     required this.rigId,
     required this.reason,
     required this.occurredAt,
-    this.agentId,
+    this.conversationId,
   });
 
   /// Owning workspace.
@@ -96,8 +96,8 @@ class RigReaped implements DomainEvent {
   /// Idle timeout or TTL.
   final RigCloseReason reason;
 
-  /// The agent that was driving it, when there was one.
-  final String? agentId;
+  /// The conversation whose run was driving it, when there was one.
+  final String? conversationId;
 
   @override
   final DateTime occurredAt;

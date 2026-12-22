@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/ports/run_credential_gate_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/run_role.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
 import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
@@ -44,14 +45,12 @@ void main() {
     Future<ClaudeAccountPlan?> Function({
       String? workspaceId,
       String? conversationId,
-      String? agentId,
       String? accountId,
       String? workingDirectory,
     })?
     resolveClaudeConfigDir,
     Future<AccountPoolOrder> Function({
-      String? workspaceId,
-      String? agentId,
+      required String workspaceId,
       required String providerId,
       required List<String> credentialIds,
     })?
@@ -62,7 +61,7 @@ void main() {
     })?
     onHarnessCredentialExhausted,
     AgentRunLogRepository? runLogRepo,
-    Future<String> Function(String workspaceId, String agentSlug)? agentDir,
+    Future<String> Function(String workspaceId)? runsDir,
   }) => AdapterOneShotRunner(
     credentials: creds,
     confinement: confinement,
@@ -75,13 +74,12 @@ void main() {
     resolveHarnessRotation: resolveHarnessRotation,
     onHarnessCredentialExhausted: onHarnessCredentialExhausted,
     runLogRepo: runLogRepo,
-    agentDir: agentDir,
+    runsDir: runsDir,
   );
 
   Future<String?> complete(
     String adapterId, {
     String? modelId,
-    String? agentId,
     String? taskFamily,
     AdapterOneShotRunner? customRunner,
   }) => (customRunner ?? runner()).complete(
@@ -89,7 +87,6 @@ void main() {
     requestedByUserId: 'olga',
     adapterId: adapterId,
     modelId: modelId,
-    agentId: agentId,
     taskFamily: taskFamily,
     systemPrompt: 'Name it.',
     prompt: 'How do I rebase?',
@@ -162,16 +159,15 @@ void main() {
           const LlmTextDelta('Pooled title'),
         ];
         final exhausted = <({String providerId, String credentialId})>[];
-        String? rotationAgentId;
+        String? rotationWorkspace;
         final r = runner(
           resolveHarnessRotation:
               ({
-                workspaceId,
-                agentId,
+                required workspaceId,
                 required providerId,
                 required credentialIds,
               }) async {
-                rotationAgentId = agentId;
+                rotationWorkspace = workspaceId;
                 return (
                   order: [k2.credentialId, k1.credentialId].reversed.toList(),
                   refusal: null,
@@ -189,12 +185,11 @@ void main() {
         final out = await complete(
           'cc-harness',
           modelId: 'anthropic/haiku',
-          agentId: 'synth-1',
           customRunner: r,
         );
 
         expect(out, 'Pooled title');
-        expect(rotationAgentId, 'synth-1');
+        expect(rotationWorkspace, 'ws-1');
         expect(exhausted, [
           (providerId: 'anthropic', credentialId: k1.credentialId),
         ]);
@@ -212,8 +207,7 @@ void main() {
       final r = runner(
         resolveHarnessRotation:
             ({
-              workspaceId,
-              agentId,
+              required workspaceId,
               required providerId,
               required credentialIds,
             }) async => (
@@ -230,7 +224,6 @@ void main() {
         complete(
           'cc-harness',
           modelId: 'anthropic/haiku',
-          agentId: 'synth-1',
           customRunner: r,
         ),
         throwsA(isA<StateError>()),
@@ -282,22 +275,19 @@ void main() {
     });
 
     test(
-      'passes CLAUDE_CONFIG_DIR from resolveClaudeConfigDir with workspaceId and agentId',
+      'passes CLAUDE_CONFIG_DIR from resolveClaudeConfigDir with the workspace',
       () async {
         launcher.stdoutLines = ['Titled'];
         String? seenWorkspace;
-        String? seenAgent;
         final r = runner(
           resolveClaudeConfigDir:
               ({
                 workspaceId,
                 conversationId,
-                agentId,
                 accountId,
                 workingDirectory,
               }) async {
                 seenWorkspace = workspaceId;
-                seenAgent = agentId;
                 return const ClaudeAccountPlan(
                   accounts: [
                     (accountId: 'acc-1', configDir: '/data/claude-accounts/acc-1'),
@@ -308,13 +298,11 @@ void main() {
 
         final out = await complete(
           'claude-code',
-          agentId: 'synth-agent',
           customRunner: r,
         );
 
         expect(out?.trim(), 'Titled');
         expect(seenWorkspace, 'ws-1');
-        expect(seenAgent, 'synth-agent');
         expect(
           launcher.spawns.single.environment?['CLAUDE_CONFIG_DIR'],
           '/data/claude-accounts/acc-1',
@@ -343,7 +331,6 @@ void main() {
               ({
                 workspaceId,
                 conversationId,
-                agentId,
                 accountId,
                 workingDirectory,
               }) async => ClaudeAccountPlan(
@@ -359,7 +346,6 @@ void main() {
 
         final out = await complete(
           'claude-code',
-          agentId: 'synth-agent',
           customRunner: r,
         );
 
@@ -398,7 +384,6 @@ void main() {
               ({
                 workspaceId,
                 conversationId,
-                agentId,
                 accountId,
                 workingDirectory,
               }) async => ClaudeAccountPlan(
@@ -414,7 +399,6 @@ void main() {
 
         final out = await complete(
           'claude-code',
-          agentId: 'synth-agent',
           customRunner: r,
         );
 
@@ -440,7 +424,6 @@ void main() {
               ({
                 workspaceId,
                 conversationId,
-                agentId,
                 accountId,
                 workingDirectory,
               }) async => const ClaudeAccountPlan(
@@ -452,7 +435,7 @@ void main() {
         );
 
         await expectLater(
-          complete('claude-code', agentId: 'synth-agent', customRunner: r),
+          complete('claude-code', customRunner: r),
           throwsA(
             isA<StateError>()
                 .having((e) => e.message, 'message', contains('Unknown model'))
@@ -475,7 +458,6 @@ void main() {
               ({
                 workspaceId,
                 conversationId,
-                agentId,
                 accountId,
                 workingDirectory,
               }) async => const ClaudeAccountPlan(
@@ -489,7 +471,7 @@ void main() {
         );
 
         await expectLater(
-          complete('claude-code', agentId: 'synth-agent', customRunner: r),
+          complete('claude-code', customRunner: r),
           throwsA(
             isA<StateError>().having(
               (e) => e.message,
@@ -511,13 +493,12 @@ void main() {
       launcher.stdoutLines = ['Recorded title'];
       final r = runner(
         runLogRepo: repo,
-        agentDir: (ws, slug) async => '${tmpDir.path}/$ws/agents/$slug',
+        runsDir: (ws) async => '${tmpDir.path}/$ws/runs',
       );
 
       final out = await complete(
         'claude-code',
         modelId: 'haiku',
-        agentId: 'synth-1',
         taskFamily: 'title',
         customRunner: r,
       );
@@ -526,7 +507,7 @@ void main() {
       expect(repo.rows, hasLength(1));
       final row = repo.rows.values.single;
       expect(row.status, RunStatus.completed);
-      expect(row.agentId, 'synth-1');
+      expect(row.runRole, RunRole.agent);
       expect(row.workspaceId, 'ws-1');
       expect(row.spaceId, isNull);
       expect(row.conversationId, isNull);
@@ -560,13 +541,12 @@ void main() {
       ];
       final r = runner(
         runLogRepo: repo,
-        agentDir: (ws, slug) async => '${tmpDir.path}/$ws/agents/$slug',
+        runsDir: (ws) async => '${tmpDir.path}/$ws/runs',
       );
 
       await expectLater(
         complete(
           'claude-code',
-          agentId: 'synth-1',
           taskFamily: 'title',
           customRunner: r,
         ),
@@ -594,7 +574,6 @@ void main() {
 
       final out = await complete(
         'claude-code',
-        agentId: 'synth-1',
         taskFamily: 'title',
         customRunner: r,
       );

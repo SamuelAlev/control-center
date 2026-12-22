@@ -206,6 +206,47 @@ void main() {
   });
 
   group('ModeToolPolicy', () {
+    test('orchestrate mode reads, delegates and talks, and writes nothing', () {
+      for (final tool in [
+        ModeToolPolicy.spawnAgentTool,
+        'agent_send',
+        'agent_wait',
+        'agent_list',
+        'agent_stop',
+        'send_message',
+        'get_messages',
+        'read',
+        'list_tickets',
+        'get_ticket',
+      ]) {
+        expect(
+          ModeToolPolicy.isAllowed(tool, Mode.orchestrate),
+          isTrue,
+          reason: tool,
+        );
+      }
+      for (final tool in [
+        'write',
+        'edit',
+        'apply_patch',
+        'bash',
+        'create_ticket',
+        'close_ticket',
+        'submit_plan',
+        'propose_orchestration',
+      ]) {
+        expect(
+          ModeToolPolicy.isAllowed(tool, Mode.orchestrate),
+          isFalse,
+          reason: tool,
+        );
+      }
+      expect(
+        ModeToolPolicy.allowListFor(Mode.orchestrate),
+        ModeToolPolicy.orchestrateAllowed,
+      );
+    });
+
     test('repl is a run-mechanics tool admitted in every mode', () {
       expect(ModeToolPolicy.runMechanicsTools, contains('repl'));
       for (final mode in Mode.values) {
@@ -223,11 +264,52 @@ void main() {
         'bash',
         'read_output',
         'ask_user',
-        'task',
+        'spawn_agent',
         'todo_write',
         'search_memory',
         'send_message',
       });
+    });
+
+    test('the sub-agent tools are admitted in every mode, and only '
+        'spawn_agent is direct', () {
+      for (final mode in Mode.values) {
+        for (final name in ModeToolPolicy.subAgentTools) {
+          expect(
+            ModeToolPolicy.isAllowed(name, mode),
+            isTrue,
+            reason: '$name in $mode',
+          );
+        }
+      }
+      expect(
+        ModeToolPolicy.directTools.intersection(ModeToolPolicy.subAgentTools),
+        {'spawn_agent'},
+      );
+    });
+
+    test('no mode admits a removed agent tool', () {
+      const removed = {
+        'task',
+        'send_to_agent',
+        'ask_agent',
+        'consult_agent',
+        'delegate_task',
+        'delegate_ticket',
+        'message_agent_in_space',
+        'request_peer_review',
+        'list_agents',
+      };
+      for (final mode in [Mode.review, Mode.plan, Mode.orchestrate]) {
+        for (final name in removed) {
+          expect(
+            ModeToolPolicy.isAllowed(name, mode),
+            isFalse,
+            reason: '$name in $mode',
+          );
+        }
+      }
+      expect(ModeToolPolicy.directTools.intersection(removed), isEmpty);
     });
 
     test('each mode adds its own loop to the direct set', () {
@@ -242,7 +324,7 @@ void main() {
       expect(ModeToolPolicy.directNamesFor(Mode.plan), contains('submit_plan'));
       expect(
         ModeToolPolicy.directNamesFor(Mode.orchestrate),
-        contains('propose_orchestration'),
+        containsAll([ModeToolPolicy.spawnAgentTool, 'agent_wait']),
       );
       for (final mode in Mode.values) {
         expect(

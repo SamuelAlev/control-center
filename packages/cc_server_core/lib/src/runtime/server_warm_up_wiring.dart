@@ -15,6 +15,7 @@ void _scheduleWarmUps({
   required ManagedModelControl embeddingModelControl,
   required ManagedModelControl diarizationModelControl,
   required SelectableVoiceModelControl voiceModelControl,
+  required ModelSpeechFrontEnd speechFrontEnd,
 }) {
   // Says, loudly, in the server log the desktop pipes through, whether the
   // inference native loads in THIS pure-Dart process: the #1 cause of "audio
@@ -99,5 +100,9 @@ void _scheduleWarmUps({
     unawaited(embeddingModelControl.install());
     unawaited(diarizationModelControl.install());
     unawaited(voiceModelControl.install());
+    // The speech gate and noise suppression models (9 MB together). A boot
+    // that already has them only reads their paths; until a first download
+    // lands, recordings use the loudness gate and unprocessed audio.
+    unawaited(speechFrontEnd.ensureInstalled());
   }
 }

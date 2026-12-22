@@ -2,18 +2,18 @@
 title: MCP ve yerleşik ajan araçları
 description: cc_server tarafından kaydedilen MCP araçlarının ve yerleşik harness araçlarının, mod izin listelerinin ve kod modu kısıtlamalarının eksiksiz kataloğu.
 slug: tr-TR/kilavuz/referans/mcp-araclari
-sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
+sourceHash: 77cdab95f255ae51b1276b50c4746204046444b1
 ---
 
-`cc_server`, `9030` numaralı portta `POST /mcp` ve `GET /sse` üzerinden tek bir MCP (JSON-RPC 2.0, `2024-11-05`) kaydı sunar (kod grafiği ve kod modu runner'ı içeren tam sunucuda **184 araç**). Harici MCP sunucuları, kendi katmanlarında (`mcp__<name>__<tool>`) yalnızca ajan çalıştırmalarına görünür; harici MCP belirteçlerine ve eşleştirilmiş cihazlara asla görünmez.
+`cc_server`, `9030` numaralı portta `POST /mcp` ve `GET /sse` üzerinden tek bir MCP (JSON-RPC 2.0, `2024-11-05`) kaydı sunar (kod grafiği ve kod modu runner'ı içeren tam bir sunucuda **179 araç**; `repl` yalnızca ajan çalıştırmalarına listelenir, bu yüzden harici bir MCP istemcisi 178 görür). Harici MCP sunucuları, kendi katmanlarında (`mcp__<name>__<tool>`) yalnızca ajan çalıştırmalarına görünür (harici MCP belirteçlerine ya da eşleştirilmiş cihazlara asla görünmez).
 
 Çalışma alanına bağlı tüm araçlar **`workspace_id`** ister (küresel istisnalar: `list_workspaces`, haber akışı araçları; `search_tool_bm25` ve `list_my_tools` üzerinde isteğe bağlıdır).
 
 ## Doğrudan, yalnızca betik ve ilk kullanımda yüklenen araçlar
 
 Kod modu (`repl`) kullanılabildiğinde:
-- **Doğrudan (her zaman gönderilir):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, ayrıca yerleşik `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` ve etkin mod fiilleri (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
-- **Betiklerden çağrılamaz (ilk kullanımda yüklenir):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, ayrıca `assignee` *ile* birlikte `create_ticket` ve yerleşik `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Doğrudan (her zaman gönderilir):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, ayrıca `spawn_agent`, yerleşik `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` ve etkin mod fiilleri (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`; Orkestrasyon modunda ayrıca `agent_wait`).
+- **Betiklerden çağrılamaz (ilk kullanımda yüklenir):** `arm_pipeline_trigger`, `assign_ticket`, `comment_approval`, `create_approval`, `create_skill`, `decide_approval`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `pin_skill`, `propose_policy`, `reassign_ticket`, `repl`, `resume_run`, `retry_pipeline_run`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `share_space`, `start_ai_review`, `start_pipeline`, `start_ticket_with_ai`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, ayrıca `assignee` *ile* `create_ticket` ve yerleşik `eval`, `checkpoint`, `rewind`, `compact`, `search_tools`.
 - **Yalnızca betik:** diğer her araç (bağlı MCP sunucuları dahil). Betikler çalıştırılamazsa bunun yerine ilk kullanımda yüklenirler.
 
 ## MCP araç kataloğu
@@ -25,24 +25,35 @@ Kod modu (`repl`) kullanılabildiğinde:
 | `search_tool_bm25` / `list_my_tools` | Geçerli modda çağrılabilen araçları anahtar kelimeyle arar veya listeler |
 | `repl` | `tools.<id>(args)` çağıran JavaScript çalıştırır (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
 | `list_workspaces` | Çalışma alanlarını listeler (küresel; `workspace_id` yok) |
-| `list_agents` | Bir çalışma alanındaki kayıtlı ajanları listeler |
+| `list_models` | Çalışma alanının çalıştırmalarının kullanabileceği modeller; `adapter/model` biçiminde, efor düzeyleriyle birlikte |
 | `list_repos` | Kayıtlı depoları listeler (ajan çağrıcılar için çalışma ağacı yolları) |
 | `render_media` | Bir görseli, en fazla 4 video veya animasyon karesini ya da en fazla 4 PDF sayfasını görsel olarak işler |
 
-### Eşler arası mesajlaşma, devretme, uyandırmalar ve hedefler
+### Alt sohbetler, uyandırmalar ve hedefler
 
-*(Derinlik sınırı 3, döngü denetimi, çift başına dakikada 10 istek hız sınırı, özerklik ve bütçe tavanları.)*
+Alt sohbet araçları yalnızca çağıranın kendi konuşmasına, onun alt sohbetlerine ve üst konuşmasına etki eder; konuşma kimliği almazlar. Alt sohbetler başlıklarıyla adreslenir. *(Derinlik 2, ağaç başına durdurulmamış 8 alt sohbet, üst öğe başına 4 çalışan, 16.384 karakterlik iletiler, iki konuşma arasında dakikada 10 ileti.)*
 
 | Araç | Amaç |
 | --- | --- |
-| `send_to_agent` | Tek yönlü mesaj (`woken` / `queued_behind_run` / `refused`) |
-| `ask_agent` | Eşe sor (`mode: wait` varsayılan 600 sn, en fazla 1.800 sn; ya da `background`) |
-| `delegate_task` | Bir görevi izlenen bir alt bilet olarak başka bir ajana devreder |
-| `consult_agent` | Yeteneklerine göre en uygun uzmanı ekler ve ona brifingini gönderir |
-| `agent_activity` | Başka bir ajanın durumunu, geçerli aracını ve mesajlarını onu uyandırmadan okur |
+| `spawn_agent` | Arka planda bir alt sohbet başlatır (`title`, `task`, `model?` olarak `adapter/model`, `effort?`, `skills?`, `read_only?`, `context?`); `title` değerini, `queued` olup olmadığını ve bir `note` döndürür; alt sohbet bundan sonra başlığıyla adreslenir. Varsayılan olarak çağıranın modelini kullanır |
+| `agent_send` | Bir alt sohbete başlıkla, tüm alt sohbetlerinize `all` ile ya da üst öğenize `parent` ile ileti gönderir (`to`, `text`, `expects_reply?`, `progress?`, `reply_to?`); boşta olan alıcı uyandırılır, bir `progress` notu kimseyi uyandırmaz; sonuç her teslimi başlığıyla belirtir (`injected`, `consumed`, `woken`, `queued` ya da `held`) |
+| `agent_wait` | Alt sohbetlerin durulmasını ya da bir iletinin gelmesini bekler (`titles?`, `timeout_seconds` 1–240, varsayılan 120); iletilerle, `settled` olan alt sohbetlerle ve bir kişi tarafından durdurulduğu için `held` olanlarla biter |
+| `agent_list` | Alt sohbetleriniz: başlık, durum, model, efor, görev, okunmamış iletiler, şimdiye kadarki maliyet |
+| `agent_stop` | Size ait bir alt sohbeti kalıcı olarak durdurur (`title`); artık ileti almaz |
+| `agent_activity` | Bir ajanın durumunu, geçerli aracını ve son iletilerini onu uyandırmadan okur (`agent`: bir alt sohbetin başlığı ya da `parent`, ya da `run_id`) |
 | `wake_me` | Uyandırmayı zamanlar (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
 | `list_wakes` / `cancel_wake` | Bu ajanın zamanlamalarını, izlemelerini ve bekleyen uyandırmalarını listeler veya iptal eder |
 | `goal_status` / `complete_goal` | Etkin hedef durumunu okur veya doğrulama için tamamlandı iddiası gönderir |
+
+### Alan belleği
+
+Yalnızca çağıranın kendi alanında işlem yapar; yazmalar, alanın koruma kurallarına tabi çalışma alanı değişiklikleridir.
+
+| Araç | Amaç |
+| --- | --- |
+| `read_space_memory` | Revizyonuyla birlikte tam bellek metni ve ekleri |
+| `update_space_memory` | Metne ekler ya da metni değiştirir (`mode`, `text`, `expected_revision`; değiştirme için zorunlu) |
+| `attach_to_space_memory` / `detach_from_space_memory` | Bir bileti ya da belgeyi ekler ya da çıkarır (en fazla 20) |
 
 ### Beceriler, planlar, artifact'ler ve belgeler
 
@@ -51,10 +62,9 @@ Kod modu (`repl`) kullanılabildiğinde:
 | `list_skills` / `create_skill` | Çalışma alanı becerilerini listeler veya Markdown'dan yeni beceri oluşturur |
 | `install_skill` / `update_skill` | GitHub becerisini sabitlenmiş referansta kurar veya günceller (tarama kapısından geçmesi gerekir) |
 | `list_skill_updates` / `verify_skills` / `pin_skill` | Güncellemeleri denetler, karmaları doğrular veya yerel beceriyi `skills-lock.json` içinde sabitler |
-| `submit_plan` | Plan modunun çıktısı (Plan Studio'daki `PlanDocument`) |
-| `create_playbook` / `run_playbook` | Parametreli `{{param}}` plan şablonunu kaydeder veya örnekler |
+| `submit_plan` | Plan modunun çıktısı: kişinin konuşmada onayladığı, iyileştirdiği ya da reddettiği bir plan |
 | `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Zengin blok artifact'lerini yayımlar, revize eder veya okur |
-| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Ajanla paylaşılan çalışma alanı belgelerine ve tuvallerine erişir (`edit_document` `base_revision_id` ister) |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Çalıştırmanın kişisinin açabildiği çalışma alanı belgelerine ve tuvallerine erişir (`edit_document` için `base_revision_id` gerekir) |
 
 ### Çekme istekleri, yığınlar ve mesajlaşma
 
@@ -73,32 +83,32 @@ Kod modu (`repl`) kullanılabildiğinde:
 İsteyen üye olarak hareket eder (sahipsiz çalıştırmalar için reddedilir). Silme ve otomasyon değişiklikleri her seferinde onay ister (`controlPlaneDelete` / `automationChange`).
 
 - **Alanlar ve konuşmalar:** `get_space` *(okuma)*, `create_space`, `update_space`, `share_space`, `delete_space` *(her zaman onay ister)*, `create_conversation`, `update_conversation`.
-- **Çalıştırmalar:** `list_runs` *(okuma)*, `stop_run`, `pause_run` *(yalnızca yerleşik)*, `resume_run`, `message_agent_in_space`.
+- **Çalıştırmalar:** `list_runs` *(okuma)*, `stop_run`, `pause_run` *(yalnızca yerleşik)*, `resume_run`.
+- **Biletler:** `start_ticket_with_ai` (çalışma alanının varsayılan modeliyle biletin alanında bir konuşma açar).
 - **Pipeline'lar:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(okuma)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(her zaman onay ister)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(her zaman onay ister)*; `list_pipeline_runs`, `get_pipeline_run` *(okuma)*; `start_pipeline`, `retry_pipeline_run`.
 - **Zamanlamalar:** `list_schedules` *(okuma)*, `save_schedule` *(her zaman onay ister)*, `pause_schedule`, `delete_schedule` *(her zaman onay ister)*.
 - **Gezinme:** `show_in_app` (bir varlığı veya ayar sayfasını uygulama içi bağlantıya çözümler).
 
 ### İnceleme, bellek, yönetişim ve kod grafiği
 
-- **İnceleme:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **İnceleme:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
 - **Bellek:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
-- **Yönetişim:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Yönetişim:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
 - **Kod grafiği (20 dil):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
 
-### Biletler, pipeline'lar, orkestrasyon, haber akışı, ortamlar ve rig'ler
+### Biletler, pipeline'lar, haber akışı, ortamlar ve rig'ler
 
-- **Biletler:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
-- **Ekipler ve pipeline'lar:** `record_team_activity`, `preview_trigger`, `submit_output`.
-- **Orkestrasyon:** `propose_orchestration`.
+- **Biletler:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Pipeline'lar:** `preview_trigger`, `submit_output`.
 - **Haber akışı (küresel):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
 - **Ortamlar (yalnızca ajan çalıştırmaları):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
 - **Rig'ler (yalnızca ajan çalıştırmaları):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
 
 ### Mod kapılama ve onaylar
 
-- **`chat`:** tüm araçlar. **`plan`:** salt okunur araçlar ile bellek, artifact'ler, belgeler, kod grafiği, uyandırmalar, `submit_plan`, `exit_plan_mode`, `environment_status` ve `environment_logs`. **`review`:** inceleme, iletişim, okumalar, tam bilet fiilleri ile `environment_status` ve `environment_logs`. **`orchestrate`:** okuma ve araştırma ile `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **`chat`:** tüm araçlar. **`plan`:** salt okunur + bellek/artifact'ler/belgeler/kod grafiği/uyandırmalar/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** inceleme + iletişim + okumalar + tam bilet fiilleri + `environment_status`/`environment_logs`. **`orchestrate`:** okuma ve araştırma, bellek, kod grafiği, alt sohbet araçları (`spawn_agent`, `agent_send`, `agent_wait`, `agent_list`, `agent_stop`, `agent_activity`), `send_message` (kendi konuşmasına) ve her modun sahip olduğu çalıştırma araçları (`ask_user`, `todo_write`, `repl`, `wake_me`, `list_wakes`, `cancel_wake`); dosya yazan, komut çalıştıran ya da biletleri değiştiren hiçbir araç yok.
 - **Açık `requiresApproval` araçları:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-- **Hiçbir araç yok:** ajanları işe alma, düzenleme veya çıkarma; çalışma alanı oluşturma; proje yönetme; tanılama (`doctor`); takvim, toplantı veya döküm okuma.
+- **Hiçbir araç yok:** çalışma alanı oluşturma, proje yönetme, tanılama (`doctor`), ya da takvim, toplantı veya döküm okuma.
 
 ## Yerleşik ajan araçları (yalnızca harness)
 
@@ -113,7 +123,6 @@ Harici MCP üzerinden sunulmaz.
 | `bash_output` / `bash_kill` | `exec` | `handle` (en fazla 4 eşzamanlı arka plan komutu) | Yalnızca betik |
 | `read_output` | `read` | `handle`, `offset`, `limit` | Doğrudan |
 | `web_fetch` / `web_search` | `exec` | `url` / `query` (ağ politikasını izler) | Yalnızca betik |
-| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Doğrudan |
 | `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (en fazla 1.000 karakter) | İlk kullanımda |
 | `search_tools` | `read` | `query`, `limit` (eşleşen şemaları yükler) | Doğrudan (ertelenmiş araçlar varsa) |
 | `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Yalnızca betik |
@@ -121,7 +130,6 @@ Harici MCP üzerinden sunulmaz.
 | `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Yalnızca betik |
 | `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapters: `dart`, `debugpy`, `lldb`, `delve` | Yalnızca betik |
 | `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (en fazla 4 görsel/hücre) | İlk kullanımda |
-| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Doğrudan (vibe modu) |
 
 ### Kod modu (`repl`) sınırları
 

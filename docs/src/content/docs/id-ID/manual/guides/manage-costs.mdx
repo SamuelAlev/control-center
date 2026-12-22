@@ -1,8 +1,8 @@
 ---
 title: Biaya, observabilitas, dan diagnostik
-description: Lacak dan batasi pengeluaran agen, periksa run yang berjalan dan log skrip, serta atasi masalah agen yang gagal dimulai.
+description: Lacak dan batasi pengeluaran agen, atur anggaran bulanan ruang kerja, temukan run beserta log-nya di halaman Run, dan atasi masalah agen yang gagal dimulai.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-biaya
-sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
+sourceHash: 498c90c4b79470797bf4fb53da87d9631edd5b08
 ---
 
 Buka **Observabilitas** dari footer sidebar untuk memeriksa penggunaan, biaya, agen yang berjalan, evaluasi kualitas, dan eksekusi mode kode (membaca 2.000 run terbaru di server). Harga berasal dari models.dev (model tanpa harga atau lokal mencatat **$0**).
@@ -14,14 +14,15 @@ Buka **Observabilitas** dari footer sidebar untuk memeriksa penggunaan, biaya, a
 | Tab | Yang ditampilkan |
 | --- | --- |
 | **Penggunaan** | Total token, rangkaian aktif, kalender aktivitas 1 tahun (Harian / Mingguan / Kumulatif), tren 7/30 hari, dan pembagian model |
-| **Wawasan** | Grafik biaya yang difilter berdasarkan rentang/agen/model/status/peran, **Biaya menurut peran** (utama / subagen / penasihat), **Model token (5 sumbu)**, agen teratas, daftar run, dan jumlah sinyal frustrasi yang hanya lokal |
+| **Wawasan** | Grafik biaya yang difilter berdasarkan rentang/percakapan/model/status/peran, **Biaya menurut peran** (**Utama**: percakapan tingkat atas; **Subagen**: percakapan anak dan subagen yang dimulai harness di dalam run), **Model token (5 sumbu)**, percakapan teratas, daftar run, dan jumlah sinyal frustrasi yang hanya lokal |
 | **Langsung** | Agen yang berjalan dengan transkrip langsung + **Hentikan agen**, **Pekerja** & **Job** fleet, serta **Batas terkonfigurasi** / tujuan yang hanya lokal (hanya saran, tidak menghentikan run) |
 | **Kualitas** | Kampanye evaluasi skill, benchmark run terbaru (tingkat keberhasilan, **Biaya / tugas**, percobaan, laporan Markdown yang dapat disalin), dan suite evaluasi |
+| **Run** | Tombol di kanan atas yang membuka [halaman Run](#temukan-sebuah-run): setiap run agen di ruang kerja beserta log-nya |
 | **Eksekusi kode** | Tombol kanan atas yang mencantumkan setiap skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/), dapat disaring berdasarkan hasil, run, atau agen |
 
 ## Batasi pengeluaran otonom dan pangkas penggunaan token
 
-Obrolan interaktif tidak memiliki batas keras. Run otonom menerapkan batas berikut:
+Giliran obrolan interaktif tidak memiliki batas biaya sendiri. Run otonom menerapkan batas berikut:
 
 | Jenis run | Batas default |
 | --- | --- |
@@ -29,18 +30,41 @@ Obrolan interaktif tidak memiliki batas keras. Run otonom menerapkan batas berik
 | Run jadwal / pantauan | $5 per run; batas jadwal $50 (atau `--budget` / default ruang kerja) |
 | Tinjauan pascatujuan atau `/refine` | $1 |
 
-Saat run yang memiliki batas mencapai plafonnya, run berhenti (**Anggaran habis** untuk tujuan; **Naikkan batas** pada run pipeline yang ditahan di batas orkestrasi).
+Saat run yang memiliki batas mencapai plafonnya, run berhenti (**Anggaran habis** untuk tujuan). Run pipeline yang ditahan di **Batas biaya per run** menunggu sampai peminta atau admin ruang kerja mengklik **Naikkan batas** (lihat [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/#jalankan-dan-pantau)).
 
-**Untuk mengurangi penggunaan token:** jalankan `/compact` pada obrolan panjang, turunkan **Upaya penalaran** per agen, gunakan model yang lebih murah untuk agen triase dan sintesis, dan periksa transkrip yang menyimpang di **Wawasan**.
+### Atur anggaran bulanan ruang kerja
+
+Buka **Pengaturan → Ruang kerja → Model → Anggaran bulanan**. Setiap anggota melihat pengeluaran bulan ini (bulan kalender UTC) terhadap batas; hanya admin ruang kerja yang dapat mengubahnya.
+
+1. Masukkan **Batas bulanan** dalam dolar penuh (hingga $1.000.000) dan klik **Simpan batas**. Bilah beralih ke warna peringatannya pada 80% dari batas.
+2. Biarkan **Tahan run tanpa pengawasan di batas** aktif (default) agar batas itu mengikat. Jika dimatikan, mencapai batas hanya mencatat peringatan.
+3. Untuk mencabutnya, naikkan batas atau klik **Hapus batas**.
+
+Saat pengeluaran bulan ini mencapai batas yang mengikat:
+
+- Run yang dimulai tanpa seseorang mengetik (jadwal, tujuan, balasan pull request, laporan percakapan anak) menunggu. Server memeriksa lagi setiap menit dan memulainya begitu batas dinaikkan atau dihapus, atau bulan berikutnya dimulai. Run yang masih menunggu setelah 7 hari kedaluwarsa, dengan catatan di percakapannya.
+- Agen tidak dapat memulai percakapan anak (`spawn_agent` ditolak).
+- Run yang sudah berjalan tetap selesai, dan pesan yang dikirim seseorang tetap memulai run.
+
+**Untuk mengurangi penggunaan token:** jalankan `/compact` pada obrolan panjang, turunkan **Upaya** percakapan, beri **Model untuk tugas singkat** model yang kecil, pindahkan percakapan anak hanya-baca ke model yang lebih murah, dan periksa transkrip yang menyimpang di **Wawasan**. Lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/).
+
+## Temukan sebuah run
+
+Halaman **Run** mencantumkan setiap run agen di ruang kerja, dari yang terbaru: run percakapan dan percakapan anaknya, pemeriksa, langkah pipeline, dan run terjadwal. Setiap run diberi label dengan jalur percakapannya (`Release prep › Scout the callers`), dan run pemeriksa dengan **Pemeriksa**. Buka halaman ini dari tombol **Run** di **Observabilitas** atau **Run agen** di palet perintah.
+
+- **Filter** menurut **Space**, **Percakapan** (atau **Anak dari** satu percakapan), **Peran** (agen atau pemeriksa), **Model**, **Status**, dan **Cara berakhir** (**Selesai**, **Gagal**, **Dihentikan oleh seseorang**, **Batas anggaran tercapai**, **Tidak ada respons**, **Batas penggunaan**, **Server dihentikan**).
+- **Buka run** untuk melihat modelnya, waktu mulai, selesai dan durasinya, error, ringkasannya, run yang memulainya dan run yang dimulainya, transkrip, serta log mentah (**Salin path log** memberikan file di server).
+
+Daftar memuat 50 run sekaligus; klik **Muat run yang lebih lama** di akhir untuk kembali lebih jauh.
 
 ## Mendiagnosis agen
 
 Kerjakan dari atas ke bawah saat agen tidak merespons atau gagal:
 
-1. **Log run:** buka **Pengaturan → Ruang kerja → Agen → `<agent>` → Log → Lihat** untuk aliran event mentah (**Berhenti** / **Hentikan yang berjalan** mengendalikan run yang sedang berjalan).
-   - *Tidak ada run:* pesan tidak me-mention agen dengan `@` secara benar; periksa langkah 2.
+1. **Log run:** cari run di [halaman Run](#temukan-sebuah-run) lalu buka **Error** dan **Log mentah**.
+   - *Tidak ada run:* percakapan tidak memiliki model dan ruang kerja tidak memiliki default; pilih salah satu di kolom pesan (lihat [Pilih model dan upaya](/id-ID/panduan-pengguna/panduan-praktis/choose-a-model/)), lalu periksa langkah 2.
    - *Kesalahan langsung:* kegagalan peluncuran, kredensial yang hilang, atau *"Server ini tidak memiliki sandbox, jadi hanya pemiliknya yang dapat menjalankan agen di sini"* (lihat [Kebijakan guardrail dan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)).
-   - *Macet berjalan:* hentikan run, lalu periksa **Lanjutan → Batas waktu diam (menit)**.
+   - *Tidak ada respons:* run tidak menghasilkan output selama 15 menit (10 menit di Rencana dan Tinjauan) dan dihentikan.
 2. **Probe backend:** **Pengaturan → Server → Penyedia model → Runner terdeteksi**. Klik **Segarkan** untuk memeriksa ulang `PATH` host server. (Aplikasi yang dijalankan lewat GUI mungkin melewatkan entri `PATH` yang hanya ada di shell.)
 3. **Kesehatan server:** **Pengaturan → Server → Koneksi & status**, atau `curl http://localhost:9030/healthz`.
 4. **Diagnostik host:** **Pengaturan → Server → Pemeliharaan → Diagnostik & privasi** menampilkan backend sandbox, status model embedding, dan **Level log**.

@@ -2,7 +2,7 @@
 title: Kotak pasir dan pagar keselamatan
 description: Bagaimana lapisan pengasingan bebas menghadkan jejari impak ejen, cara enjin dasar bersatu benarkan, tanya dahulu atau tolak berfungsi, dan bagaimana tolakan (push) melalui Control Center.
 slug: ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan
-sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
+sourceHash: 6972ac8b6e7ca2fd40a55fcd441aa9fabd23591a
 ---
 
 Soalan keselamatan untuk ejen AI bukanlah *"adakah ejen itu boleh dipercayai?"* — ia ialah *"apakah jejari impak apabila ia membuat kesilapan?"* Control Center menjawab itu dengan **lapisan bebas**, supaya jika satu tidak tersedia, yang lain tetap berfungsi.
@@ -15,7 +15,7 @@ Semasa permulaan, `cc_server` memilih satu mod untuk keseluruhan pelayan:
 - **Mati (`--sandbox off`):** pemilik pelayan secara eksplisit menjalankan setiap ejen ahli tanpa kurungan pada hos.
 - **Tidak tersedia (`sandbox=unavailable`):** hos tiada bahagian belakang sandbox (Windows, atau Linux tanpa `bwrap`/`socat`). Hanya larian yang bertanggungjawab kepada **pemilik pelayan** dimulakan; semua yang lain ditolak sebelum kelayakan dijana.
 
-Semakan matlamat berjalan di dalam sandbox sekali guna (berhenti jika tiada sandbox wujud); semakan semula matlamat sentiasa berjalan secara baca sahaja tanpa `bash`, web, atau subejen.
+Semakan matlamat berjalan di dalam kotak pasir sekali guna (berhenti jika tiada kotak pasir wujud); semakan semula matlamat sentiasa berjalan secara baca sahaja tanpa `bash`, web, atau perbualan anak.
 
 ## Lapisan pertahanan sentiasa aktif
 
@@ -23,7 +23,7 @@ Walaupun tanpa sandbox OS, lima sempadan kekal pada setiap hos:
 
 1. **Salinan repositori terasing:** setiap ruang bekerja dalam salinan pokok kerjanya sendiri yang copy-on-write (atau `git worktree` pada Windows), tidak sekali-kali dalam checkout berdaftar anda.
 2. **Kurungan laluan alat fail:** alat fail terbina dalam menyelesaikan laluan (termasuk pautan simbolik) berbanding pokok kerja dan lampiran, dan menyekat penulisan di luar kedua-duanya.
-3. **Permukaan alat mod:** mod baca sahaja (`plan`, `review`, `orchestrate`) membuang alat yang mengubah keadaan dan menolak arahan shell yang mengubah keadaan secara terus.
+3. **Permukaan alat mod:** mod baca sahaja (`plan`, `review`, `orchestrate`) membuang alat yang mengubah keadaan dan menolak terus arahan shell yang mengubah keadaan. Perbualan Orkestrakan tidak menyunting apa-apa sendiri; perbualan anak yang dimulakannya ialah perbualan Ejen biasa di bawah pagar pengaman yang sama.
 4. **Pagar keselamatan bersatu:** setiap panggilan alat yang mengubah keadaan dan setiap panggilan skrip melalui satu enjin dasar (benarkan / tanya dahulu / tolak). Gesaan yang tidak dijawab ditolak secara automatik.
 5. **Kelayakan melalui broker & persekitaran yang dibersihkan:** token GitHub baca sahaja bagi setiap larian, dibatalkan apabila keluar, serta `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` dibuang.
 
@@ -33,7 +33,7 @@ Ejen `git` tidak memegang sebarang kelayakan, dan token `gh`nya hanya baca. Seti
 
 ## Pagar keselamatan: satu enjin dasar, 18 kelas tindakan
 
-Setiap alat yang mengubah keadaan dipetakan kepada satu atau lebih daripada 18 kelas tindakan tertutup (dinilai merentasi **Ruang > Ejen > Ruang kerja > Pratetap mod > Lalai terbina dalam**; kekhususan menang dahulu, dan yang paling ketat memutuskan seri):
+Setiap alat yang mengubah keadaan dipetakan kepada satu atau lebih daripada 18 kelas tindakan tertutup (dinilai merentasi **Ruang > Ruang kerja > Pratetap mod > Lalai terbina dalam**; kekhususan menang dahulu, dan yang paling ketat memutuskan seri):
 
 | Lalai | Kelas tindakan |
 | --- | --- |

@@ -62,7 +62,6 @@ class TerminalSession {
     required this.sessionId,
     required this.spaceId,
     required this.workspaceId,
-    this.agentId = '',
     this.backend,
     this.attachSessionId,
   });
@@ -79,9 +78,6 @@ class TerminalSession {
 
   /// Workspace id (for diagnostic purposes).
   final String workspaceId;
-
-  /// Bound agent id, if any.
-  final String agentId;
 
   /// The `SandboxBackend` name to REQUEST for this shell (e.g. `microvm` for
   /// a terminal inside an enclosed VM), or null for the server's default.
@@ -101,19 +97,12 @@ class TerminalSession {
           sessionId == other.sessionId &&
           spaceId == other.spaceId &&
           workspaceId == other.workspaceId &&
-          agentId == other.agentId &&
           backend == other.backend &&
           attachSessionId == other.attachSessionId;
 
   @override
-  int get hashCode => Object.hash(
-    sessionId,
-    spaceId,
-    workspaceId,
-    agentId,
-    backend,
-    attachSessionId,
-  );
+  int get hashCode =>
+      Object.hash(sessionId, spaceId, workspaceId, backend, attachSessionId);
 }
 
 /// Interactive xterm-rendered terminal attached, over RPC, to a PTY the

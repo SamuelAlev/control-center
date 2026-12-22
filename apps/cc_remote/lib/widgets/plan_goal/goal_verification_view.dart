@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/run_settings.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/goal_review_prompt.dart'
     show goalReviewObjectiveCriterion;
@@ -13,19 +14,20 @@ import 'package:flutter/widgets.dart';
 /// The last verification of a goal's claim: when it ran, what the agent
 /// claimed, each check's result (with the tail of its output), the
 /// reviewer's verdict per criterion and its concerns, and who verified it:
-/// another agent, the goal's own agent, or a person who closed it.
+/// the model the review ran on, or a person who closed it (nothing while no
+/// review has run).
 /// The claim, the evidence, the output and the concerns are data.
 class GoalVerificationView extends StatelessWidget {
   const GoalVerificationView({
     super.key,
     required this.goal,
-    required this.agentName,
+    required this.modelLabel,
   });
 
   final AgentGoalRun goal;
 
-  /// The display name of an agent id, or null when unknown.
-  final String? Function(String agentId) agentName;
+  /// How a model choice reads (`Model · effort`).
+  final String Function(RunSettings settings) modelLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -81,19 +83,19 @@ class GoalVerificationView extends StatelessWidget {
               ),
           ],
         ],
-        const SizedBox(height: 4),
-        Text(_verifiedBy(l, v), style: secondary),
+        if (_verifiedBy(l, v) case final by?) ...[
+          const SizedBox(height: 4),
+          Text(by, style: secondary),
+        ],
       ],
     );
   }
 
-  String _verifiedBy(AppLocalizations l, GoalVerification v) {
+  /// Who closed or reviewed the claim; null while no review has run.
+  String? _verifiedBy(AppLocalizations l, GoalVerification v) {
     if (v.approvedByUserId != null) return l.goalClosedByPerson;
-    final reviewer = v.reviewerAgentId;
-    if (reviewer == null || reviewer == goal.agentId) {
-      return l.goalVerifiedBySelf;
-    }
-    return l.goalVerifiedBy(agentName(reviewer) ?? reviewer);
+    final reviewer = v.reviewer;
+    return reviewer == null ? null : l.goalVerifiedBy(modelLabel(reviewer));
   }
 }
 

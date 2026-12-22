@@ -2,7 +2,7 @@
 title: Các bước pipeline và sự kiện miền
 description: Loại bước, thư viện nút, 34 khóa body, trạng thái lần chạy, các trường cấu hình, sự kiện trigger và biến payload.
 slug: vi-VN/so-tay/tham-chieu/buoc-quy-trinh
-sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
+sourceHash: 352175879551bb439a8fa92d55126f57a652d898
 ---
 
 ## Loại bước (`StepKind`)
@@ -15,6 +15,7 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `router` | Trả về một khóa tuyến; chỉ kích hoạt cạnh `routeKey` đi ra khớp và bỏ qua các cạnh khác |
 | `forEach` | Được lên lịch như `listen`; `flow.forEach` gửi một lần với các prompt của mục đã nối lại |
 | `terminal` | Cờ hiệu hoàn tất (trình soạn thảo tự thêm) |
+| `resource` | Một định nghĩa mà các bước khác đọc (node Agent). Không bao giờ được lên lịch, không có trình kích hoạt, không có hàng bước chạy |
 
 ## Thư viện nút
 
@@ -25,9 +26,9 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 | `prReview.comment` | Đăng bình luận PR | `listen` | `prReview.comment` |
 | `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Tùy chỉnh / Tổng hợp | `listen` / `join` | `conversation.promptAgent` |
 | `goal.pursue` | Theo đuổi một mục tiêu | `listen` | `goal.pursue` |
+| `agent.definition` | Node Agent | `resource` | `agent.define` |
 | `messaging.postSpace` / `pipeline.notify` | Đăng lên space / Gửi thông báo | `listen` | `messaging.postSpace` / `pipeline.notify` |
 | `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Bộ định tuyến (switch / fileExists) | `router` | `pipeline.condition` |
-| `team.dispatch` | Điều phối nhóm | `listen` | `team.dispatch` |
 | `human.gate` | Cổng phê duyệt | `listen` | `human.gate` |
 | `flow.forEach` / `flow.callPipeline` | Lặp từng mục / Gọi pipeline con | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
 | `repos.cleanup` | Dọn dẹp worktree | `listen` | `repos.cleanup` |
@@ -36,23 +37,24 @@ sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ## Cấu hình body của bước chính
 
 - **`pipeline.bashScript`:** `script`, `outputKey`. Chạy trong sandbox của hệ điều hành trên máy chủ (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` chỉ đọc nếu `repo_full_name` được đặt; ghi `<stepId>_runDir`.
-- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Xuất bản `pipeline_space_id`.
-- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Thu nhận `submit_output`; thất bại khi còn `{{key}}` chưa được phân giải.
-- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Được miễn khỏi thời gian chờ 24 giờ của trạng thái tạm ngưng.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Xuất bản `pipeline_space_id`.
+- **`agent.define`:** `agent` (`prompt`, `skills`, `adapterId`, `modelId`, `effort`, `label`). Được liên kết qua cổng đầu ra duy nhất của nó đến đầu vào agent của các node chạy agent; không bao giờ được nối vào luồng.
+- **`conversation.promptAgent`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Thu nhận `submit_output`; thất bại khi còn `{{key}}` chưa được phân giải.
+- **`goal.pursue`:** `agentRefs`, `agent`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Được miễn khỏi thời gian chờ tạm ngưng 24 giờ.
 - **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) hoặc `extras.switchKey` + `cases[]` + `default`.
 - **`prReview.comment`:** đọc `repo_full_name`, `pr_number` (chỉ trong payload của trigger), `consolidated_findings` hoặc `extras.message` (các `@`-mention đã được vô hiệu hóa).
-- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
-- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (mặc định `approval_decision`), `outputSchema` (`{decision, reason}`).
-- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (một lần gửi duy nhất đã nối các mục).
+- **`human.gate`:** `agentRefs`, `agent`, `prompt?`, `outputKey` (mặc định `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentRefs`, `agent`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (một lần gửi duy nhất đã nối các mục).
 - **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (không tự gọi đệ quy).
 - **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** dọn các worktree cũ (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, hoặc quét toàn bộ), sao lưu/cắt tỉa (`extras.retentionDays`, mặc định 30), chỉ mục tree-sitter, quét kỹ năng.
-- **Body nội bộ:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+- **Thân nội bộ:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
 
 ## Trạng thái, kết quả và cấu hình của lần chạy và bước
 
-- **Trạng thái:** `Pending`, `Queued` (giới hạn đồng thời), `Running`, `Suspended` (giới hạn 24 giờ, trừ phê duyệt điều phối và mục tiêu), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Trạng thái:** `Pending`, `Queued` (giới hạn đồng thời), `Running`, `Suspended` (giới hạn 24 giờ, trừ mục tiêu), `Completed`, `Failed`, `Skipped`, `Cancelled`.
 - **Factory của `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
-- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentRefs` (id của các node Agent đã liên kết, theo thứ tự), `agent` (`PipelineAgentSpec` nội tuyến), `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+- **Phân giải agent:** một node chạy agent cần ít nhất một node Agent được liên kết hoặc một `agent` nội tuyến (`agentMissing`); một tham chiếu phải trỏ đến một node Agent (`agentRefInvalid`). Chỉ dẫn là các prompt được liên kết theo thứ tự liên kết, rồi đến prompt nội tuyến; kỹ năng là hợp của chúng (nếu không đặt gì thì cung cấp mọi kỹ năng); mô hình và mức suy luận là của phần nội tuyến, nếu không có thì của node được liên kết đầu tiên có đặt chúng, nếu không có thì mặc định của không gian làm việc.
 
 ## Sự kiện miền kích hoạt trigger (24)
 
@@ -63,7 +65,7 @@ Mọi lần chạy đều nhận `workspace_id`, `pipeline_run_id`, `step_id` v�
 | **PR** | PR bên ngoài được mở | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
 | | PR đã xuất bản | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
 | | Trạng thái PR đã đổi *(có thể lọc)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
-| | PR đã merge | `PrMerged` | `pr_id`, `agent_id` |
+| | PR đã merge | `PrMerged` | `pr_id` |
 | | Đầu PR đã đổi | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
 | | Đánh giá đã lỗi thời | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
 | **Phiếu** | Phiếu đã tạo | `TicketCreated` | `ticket_id` |
@@ -91,5 +93,5 @@ Mọi lần chạy đều nhận `workspace_id`, `pipeline_run_id`, `step_id` v�
 ## Xem thêm
 
 - [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
-- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
-- [Cấu hình agent và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/)
+- [Phiếu, pipeline và hội thoại con](/vi-VN/so-tay/khai-niem/phieu/)
+- [Cài đặt lần chạy, hội thoại con và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/)
